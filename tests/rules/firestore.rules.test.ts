@@ -8,7 +8,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 
 const RULES_FILE = process.env.RULES_FILE ?? 'firestore.rules'
 const rules = readFileSync(RULES_FILE, 'utf8')
@@ -44,8 +44,8 @@ describe('event log', () => {
   const bucket = () => doc(ownerDb(), 'users', OWNER, 'log', '20261204_wabc12_0')
 
   it('creates a bucket and appends events with merge writes', async () => {
-    await assertSucceeds(setDoc(bucket(), { ev: ev('wabc12_1') }, { merge: true }))
-    await assertSucceeds(setDoc(bucket(), { ev: ev('wabc12_2') }, { merge: true }))
+    await assertSucceeds(setDoc(bucket(), { ev: ev('wabc12_1'), u: serverTimestamp() }, { merge: true }))
+    await assertSucceeds(setDoc(bucket(), { ev: ev('wabc12_2'), u: serverTimestamp() }, { merge: true }))
     const snap = await getDoc(bucket())
     if (Object.keys(snap.data()?.ev ?? {}).length !== 2) throw new Error('expected 2 events')
   })

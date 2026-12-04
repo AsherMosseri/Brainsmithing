@@ -93,3 +93,7 @@ export type Ev = ReviewEv | AttemptEv | GradeEv | SessionEv | FixEv | SettingEv
 
 /** An event with its id, as held in memory after reading buckets. */
 export type Stored = Ev & { id: string }
+
+/** An event before the store stamps its time and id (Omit applied to each member of the union). */
+type DistOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
+export type NewEv = DistOmit<Ev, 't'>
