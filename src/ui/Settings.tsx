@@ -7,6 +7,7 @@ import { saveBackup } from '../app/backup.ts'
 import { canSignIn, firebase, PRODUCTION_HOST, signIn } from '../app/firebase.ts'
 import { twelveHour, type Length, type Theme } from '../engine/settings.ts'
 import { BedtimeForm } from './Bedtime.tsx'
+import { Checks } from './Checks.tsx'
 import { useApp, useSettings } from './ctx.tsx'
 import { Header } from './Header.tsx'
 
@@ -122,6 +123,8 @@ export function SettingsScreen() {
           <input ref={file} type="file" accept=".gz,application/gzip" hidden onChange={(e) => void restore(e)} />
         </div>
       </section>
+
+      <Checks />
 
       <section className="section">
         <button type="button" className="linkish" onClick={() => router.go('about')}>About, credits and licences</button>

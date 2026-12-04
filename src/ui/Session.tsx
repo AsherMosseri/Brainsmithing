@@ -2,7 +2,7 @@
 // when a trick is new, and a check-in at each block's end. The runner decides
 // everything about grading and order; this screen only shows and times.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { display, press, type Key } from '../app/keypad.ts'
 import { actionFor, isPhysicalKey, isTextEntry, type Action, type Context } from '../app/shortcuts.ts'
 import { copyTexts, needsCopyCheck } from '../engine/copy.ts'
@@ -60,10 +60,12 @@ export function SessionScreen() {
 function Runner({ run, first, onPause }: { run: MentalSession; first: View; onPause: () => void }) {
   const [view, setView] = useState<View>(first)
   const [busy, setBusy] = useState(false)
+  const inflight = useRef(false)
   const step = async (f: () => Promise<View>) => {
-    if (busy) return
+    if (inflight.current) return
+    inflight.current = true
     setBusy(true)
-    try { setView(await f()) } finally { setBusy(false) }
+    try { setView(await f()) } finally { inflight.current = false; setBusy(false) }
   }
   return <><Screen run={run} view={view} busy={busy} step={step} onPause={onPause} /><ShortcutSheet /></>
 }
@@ -110,8 +112,9 @@ function ShortcutSheet() {
 /** Global key handling for a session screen, by the shortcut rules. */
 function useKeys(ctx: Context, on: (a: Action) => void) {
   const ref = useRef({ ctx, on })
-  useEffect(() => { ref.current = { ctx, on } })
-  useEffect(() => {
+  // Layout effects run before paint, so a key pressed the moment a screen appears is never lost or sent to the old one.
+  useLayoutEffect(() => { ref.current = { ctx, on } })
+  useLayoutEffect(() => {
     const fn = (e: KeyboardEvent) => {
       if (isPhysicalKey(e)) document.body.classList.add('kb')
       const a = actionFor(e, ref.current.ctx)
@@ -211,16 +214,18 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const type = (k: Key, by: Input) => { if (fb || yesno) return; typedBy.current = by; setRaw((r) => press(r, k)) }
   // After a choice, focus moves to Check, so Enter checks rather than choosing again.
   const choose = (a: 'yes' | 'no', by: Input) => { if (fb) return; typedBy.current = by; setRaw(a); requestAnimationFrame(() => checkBtn.current?.focus({ preventScroll: true })) }
+  const inflight = useRef(false)
   const check = async (resp = raw) => {
-    if (busy) return
+    if (inflight.current) return
     if (fb) { onNext(); return }
     if (!(yesno ? resp === 'yes' || resp === 'no' : ready)) return
+    inflight.current = true
     setBusy(true)
     const ms = Math.round(performance.now() - t0.current)
     const visible = !hidden.current && document.visibilityState === 'visible'
     try {
       setFb(await run.answer(resp, ms, { visible, hinted: hint, inp: typedBy.current ?? likelyInput() }))
-    } finally { setBusy(false) }
+    } finally { inflight.current = false; setBusy(false) }
   }
   const showHint = () => { if (slot.stepsHelp && !fb) setHint(true) }
 
@@ -236,6 +241,8 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
     if (fixed) return
     if (k === 'right') await run.iWasRight(); else await run.report()
     setFixed(k)
+    // The button turns disabled; let Enter go on to the next item rather than stall on it.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   }
 
   const showSkill = view.block === 'lesson' || view.block === 'rebuild' || view.block === 'practice'

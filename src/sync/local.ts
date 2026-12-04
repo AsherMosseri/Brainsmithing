@@ -98,6 +98,13 @@ export async function allEvents(s: LocalStore): Promise<Stored[]> {
   return (await req(s.db.transaction('events').objectStore('events').getAll())) as Stored[]
 }
 
+/** The events with these ids (missing ones are skipped). */
+export async function getEvents(s: LocalStore, ids: readonly string[]): Promise<Stored[]> {
+  const os = s.db.transaction('events').objectStore('events')
+  const out = await Promise.all(ids.map((id) => req(os.get(id) as IDBRequest<Stored | undefined>)))
+  return out.filter((e): e is Stored => e !== undefined)
+}
+
 /** Events with time >= t (for folding on top of a snapshot). */
 export async function eventsFrom(s: LocalStore, t: number): Promise<Stored[]> {
   const idx = s.db.transaction('events').objectStore('events').index('t')
