@@ -13,7 +13,7 @@ import { groupOf, isFluency, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
-export const FOLD_VERSION = 2
+export const FOLD_VERSION = 3
 
 /** A predicted success at or above this, answered wrong, is a surprise miss. */
 export const SURPRISE_P = 0.8
@@ -67,11 +67,13 @@ export interface Derived {
   fixed: Record<string, 'right' | 'void'>
   /** Correct copy-a-number times (ms) per device and input method, newest last, at most COPY_KEPT. */
   copy: Record<string, Partial<Record<Input, number[]>>>
+  /** Per question (a bank item at its content version, or a generator version at a tier): attempts, misses, summed predicted P. */
+  items: Record<string, { n: number; wrong: number; p: number }>
 }
 
 export const empty = (): Derived => ({
   fv: FOLD_VERSION, subjects: {}, skills: {}, cards: {}, settings: {}, marks: {}, credit: {}, lastAgain: {}, hist: {},
-  anomalies: [], days: {}, lastEnd: null, last: null, fixed: {}, copy: {},
+  anomalies: [], days: {}, lastEnd: null, last: null, fixed: {}, copy: {}, items: {},
 })
 
 export const COPY_KEPT = 10
@@ -139,6 +141,9 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   d.subjects[subj] = s1
   const times = ok && fluency && rtValid(timed) ? [...k0.times, e.ms].slice(-20) : k0.times
   const last3 = [...k0.last3, !ok && p >= SURPRISE_P].slice(-3)
+  const key = itemKey(e)
+  const it = d.items[key] ?? { n: 0, wrong: 0, p: 0 }
+  d.items[key] = { n: it.n + 1, wrong: it.wrong + (ok ? 0 : 1), p: it.p + p }
   d.skills[skillId] = { v: k1.v, n: k1.n, attempts: k0.attempts + 1, times, lastT: e.t, last3 }
   const now = new Date(e.t)
   const today = studyDay(now)
@@ -155,6 +160,24 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   }
   // Retries recover a lapse; they don't earn credit for prerequisites.
   if (g === Grade.Good && graph && cardId === skillId && e.blk !== 'retry') applyCredit(d, sch, graph, skillId, now)
+}
+
+/** "mm.a6@1:2" for a generator version at a tier (decoys keep their "/d"), "item@cv" for a bank item. */
+export const itemKey = (e: { k: 'at'; gen: string; tier: number } | { k: 'rv'; item: string; cv: number }) =>
+  e.k === 'at' ? `${e.gen}:${e.tier}` : `${e.item}@${e.cv}`
+
+export const CHECK_RULE = { attempts: 3, wrong: 2, meanP: 0.85 } as const
+
+/**
+ * Questions to check by hand: missed at least twice in 3+ tries although the
+ * model expected them right (mean predicted P at least 0.85). A broken
+ * generator or a wrong answer key looks like this.
+ */
+export function checkList(d: Derived): string[] {
+  return Object.entries(d.items)
+    .filter(([, x]) => x.n >= CHECK_RULE.attempts && x.wrong >= CHECK_RULE.wrong && x.p / x.n >= CHECK_RULE.meanP)
+    .map(([k]) => k)
+    .sort()
 }
 
 function tally(d: Derived, day: number, ms: number, rv: number) {
