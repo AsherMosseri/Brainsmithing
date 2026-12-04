@@ -21,6 +21,8 @@ import type { Block, BlockKind, Plan, Slot } from '../../engine/session.ts'
 import { buttonBias, nudgeBias, shouldStopLesson, target, type BlockKind as TargetKind } from '../../engine/targets.ts'
 import type { NewEv, Stored } from '../../sync/events.ts'
 import { byId } from '../../gen/mental/index.ts'
+import { parseTyped } from '../../gen/dec.ts'
+import { firstWrongStep, type Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step } from '../../gen/mental/types.ts'
 import { GRAPH, SUBJECT } from './catalog.ts'
 import { answerText, check, serve, type Served } from './items.ts'
@@ -47,6 +49,8 @@ export interface Feedback {
   ok: boolean
   answer: string
   steps: Step[]
+  /** The step that went wrong, when the code can tell (misses only). */
+  misstep: Misstep | null
   /** A twin of this item comes next. */
   twin: boolean
   gate?: 'passed' | 'failed' | 'setback'
@@ -315,7 +319,10 @@ export class MentalSession {
       this.pending = { slot: { tech: slot.tech, role: 'twin', tier: served.tier }, tw: { id: ev.id, review: isReview, placed } }
     }
 
-    return { ok, answer: answerText(problem), steps: t.steps(problem), twin: this.pending !== null, gate, stopped, eventId: ev.id }
+    const steps = t.steps(problem)
+    const typed = problem.answer.kind === 'num' && !ok ? parseTyped(resp) : null
+    const misstep = typed && problem.answer.kind === 'num' ? firstWrongStep(steps, problem.answer.value, typed, problem.answer.places) : null
+    return { ok, answer: answerText(problem), steps, misstep, twin: this.pending !== null, gate, stopped, eventId: ev.id }
   }
 
   /** After an Again (or a missed practice twin): re-ask after 3 other items, and again at the end. */
