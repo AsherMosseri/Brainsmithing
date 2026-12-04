@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest'
+import { EXPLANATIONS, MIX_INTRO, equations, lintExplanation } from './content.ts'
+import { TECHNIQUES } from './index.ts'
+
+const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ')
+
+describe('explanation checks', () => {
+  it('finds equations and chains', () => {
+    const tidy = (pairs: [string, string][]) => pairs.map(([a, b]) => [a.trim(), b.trim().replace(/[.,]$/, '')])
+    expect(tidy(equations('So 196 + 4 = 200, and 200 + 3 = 203.'))).toEqual([['196 + 4', '200'], ['200 + 3', '203']])
+    expect(tidy(equations('Here 1,000 − 617 = 383 = 400 − 17.'))).toEqual([['1,000 − 617', '383'], ['383', '400 − 17']])
+  })
+  it('passes a good explanation and catches the usual mistakes', () => {
+    const ok = { id: 'x', v: 1, explanation: `${words(30)} Take 100 − 37 = 63, then $4.99 + $3 = $7.99, and 2 × 1,250 = 2,500.` }
+    expect(lintExplanation(ok)).toEqual([])
+    const bad = (text: string) => lintExplanation({ id: 'x', v: 1, explanation: `${words(30)} ${text}` })
+    expect(bad('Then 100 − 37 = 73.')[0]).toMatch(/false equation/)
+    expect(bad('Then 100 - 37 is 63.')[0]).toMatch(/hyphen/)
+    expect(bad('Then 4 x 25 is 100.')[0]).toMatch(/×/)
+    expect(bad('It is simply done.')[0]).toMatch(/hype/)
+    expect(bad('Great work!')[0]).toMatch(/exclamation/)
+    expect(lintExplanation({ id: 'x', v: 1, explanation: words(121) })[0]).toMatch(/121 words/)
+  })
+})
+
+describe('strand A explanations', () => {
+  it('cover every technique plus the mixed round, and pass the checks', () => {
+    if (EXPLANATIONS.size === 0) return // written by the content pipeline; checked once present
+    for (const t of TECHNIQUES) expect(EXPLANATIONS.has(t.id), t.id).toBe(true)
+    expect(EXPLANATIONS.has(MIX_INTRO)).toBe(true)
+    const errs = [...EXPLANATIONS.values()].flatMap((e) => lintExplanation(e).map((m) => `${e.id}: ${m}`))
+    expect(errs).toEqual([])
+  })
+})

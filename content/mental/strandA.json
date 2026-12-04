@@ -1,0 +1,96 @@
+{
+  "licence": "CC-BY-SA-4.0",
+  "attribution": "Written for Brainsmithing; checked by code and a blind solver.",
+  "items": [
+    {
+      "id": "mm.a1",
+      "v": 1,
+      "explanation": "When a small number would carry you past a ten, use that ten as a stepping stone. Start from the bigger number, see how far it is from the next ten, and split the small number into that amount and the rest. For 8 + 5, split 5 into 2 and 3, so 8 + 2 = 10 and then 10 + 3 = 13. For 5 + 9, start from the 9 instead. At a hundred it works the same way: for 298 + 7, use 2 to reach 300, then add 5. If you don't cross a ten, as in 53 + 4, there is nothing to split, so add directly.",
+      "origin": null
+    },
+    {
+      "id": "mm.a2",
+      "v": 1,
+      "explanation": "Taking a number away from 100 or 1,000 usually means borrowing across zeros, and this rule avoids that. Subtract each digit from 9, except the last, which you subtract from 10, then read the results left to right. For 100 − 38, you get 9 − 3 = 6 and 10 − 8 = 2, so the answer is 62. Give the number one digit per zero (48 becomes 048 against 1,000) and drop a leading zero in the answer. To make change, use the rule on the cents, as two digits, to reach the next dollar, then count whole dollars from there to the amount paid. If the number ends in 0, as in 1,000 − 940, subtract directly.",
+      "origin": "“All from 9 and the last from 10” is the Nikhilam sutra of Vedic mathematics, published by Bharati Krishna Tirthaji in 1965."
+    },
+    {
+      "id": "mm.a3",
+      "v": 1,
+      "explanation": "To double or halve a large number, break it into place values and work from the left. Double or halve each part, then add the pieces. To double 3,470, double 3,000, 400 and 70 to get 6,000, 800 and 140, and 6,000 + 800 + 140 = 6,940. Halving works the same way: half of 476 is 200, 35 and 3, and 200 + 35 + 3 = 238. A part with an odd digit leaves a 5 one place to the right, as half of 70 is 35 and half of 7 is 3.5. If the number has only one nonzero digit, like 600, there is nothing to split, so work it in one step.",
+      "origin": null
+    },
+    {
+      "id": "mm.a4",
+      "v": 1,
+      "explanation": "Adding from the left gives you the biggest part of the answer first, which is easier to hold in your head. Keep the first number whole. Add the tens of the second number to it, then add the ones. For 46 + 27, first 46 + 20 = 66, then 66 + 7 = 73. That last step crosses 70, so make a ten on the way: 66 + 4 = 70, and 3 more is 73. When the second number ends in 8 or 9, as in 17 + 39, it is faster to add the next ten, 40, and then take back what you added extra (1 here, 2 for 38).",
+      "origin": null
+    },
+    {
+      "id": "mm.a5",
+      "v": 1,
+      "explanation": "This is the same plan you used for two-digit numbers, with one more place. Keep the first number whole and add the second number one place at a time: its hundreds, then its tens, then its ones. For 418 + 235, go 418 + 200 = 618, then 618 + 30 = 648, then 648 + 5 = 653. Skip any place the second number doesn't have. A step may cross a hundred, as 895 + 30 = 925 does; make the hundred on the way if that helps. When the second number sits just under a round number, as 399 or 238 do, add 400 or 240 instead and take back the 1 or 2 extra.",
+      "origin": null
+    },
+    {
+      "id": "mm.a6",
+      "v": 1,
+      "explanation": "When the number you are adding ends in 7, 8 or 9, or a price ends in 95 to 99 cents, it sits just below a round number. Round it up, add the round number, then take back the extra. For 47 + 29, add 30 instead: 47 + 30 = 77. Since 30 is 1 more than 29, take 1 back: 77 − 1 = 76. For a price like $3.95, add $4 and take back 5 cents. With several prices, round each one up, add the whole dollars, then take back all the cents you rounded up by in one step. If the number ends in a low digit, like 801, rounding doesn't help; add left to right.",
+      "origin": null
+    },
+    {
+      "id": "mm.a7",
+      "v": 1,
+      "explanation": "Split the number you are taking away into its places, then take them off one at a time, biggest first: the hundreds, then the tens, then the ones. Keep a single running result in your head as you go. For 86 − 32, take away the 30 first: 86 − 30 = 56. Then take away the 2: 56 − 2 = 54. Working from the left gives you the biggest part of the answer first, the same order you say a number out loud. When the number you subtract ends in 8 or 9, like 19 or 48, it is quicker to take away the next ten (20 or 50) and add back the difference (1 or 2).",
+      "origin": null
+    },
+    {
+      "id": "mm.a8",
+      "v": 1,
+      "explanation": "When the number you are taking away ends in 7, 8 or 9, round it up to the next ten, which is easier to subtract. Take away the round number, then add back the amount you rounded up by, because you took away that much too many. For 92 − 38, take away 40: 92 − 40 = 52. You took 2 too many, so 52 + 2 = 54. Watch the direction: when adding you take the extra back off, but when subtracting you put it back on. If the number ends in a low digit, like 13, rounding doesn't help; subtract it left to right as usual.",
+      "origin": null
+    },
+    {
+      "id": "mm.a9",
+      "v": 1,
+      "explanation": "When the bigger number sits just past a round hundred or thousand, subtracting in columns means lots of borrowing. Instead, count up across the gap. First count from the smaller number up to the round number, adding whole hundreds where needed: 268 up to 300 is 32, and 534 up to 700 is 166. Then add the short hop from the round number to the bigger one. For 302 − 268, it is 32 up to 300 and 2 more to reach 302, so the gap is 32 + 2 = 34. If no digit on top is smaller than the one below it, as in 879 − 638, nothing needs borrowing; subtract left to right instead.",
+      "origin": "Cashiers have long given change this way, counting up from the price to the amount paid."
+    },
+    {
+      "id": "mm.a10",
+      "v": 1,
+      "explanation": "The gap between two numbers stays the same if you move both of them up by the same amount. Use that to make the number you are taking away round. If it ends in 6, 7, 8 or 9, work out how much it needs to reach the next ten, add that amount to both numbers, then subtract. For 53 − 28, add 2 to both: 55 − 30 = 25, and 53 − 28 = 25 too. It works like two people's ages: years later, the difference between them hasn't changed. When the number you take away ends in a low digit, as in 274 − 42, skip the shift and subtract left to right.",
+      "origin": null
+    },
+    {
+      "id": "mm.a11",
+      "v": 1,
+      "explanation": "When you add a list, you do not have to go in order. Look first for pairs whose last digits add to 10, like 7 and 3, or 46 and 24. Each pair lands on a round number: 46 + 24 = 70. With money, look for cents that add to 100, so $2.35 and $4.65 make exactly $7. Add each pair, then add those round totals and any numbers left over. If no two numbers pair up, as in 89 + 12 + 35, searching gains you nothing, so add the list in order.",
+      "origin": null
+    },
+    {
+      "id": "mm.a12",
+      "v": 1,
+      "explanation": "A decimal a little under a whole number, like 3.9, 4.95 or 9.75, is awkward as it stands. Use the whole number instead, then fix the result by the gap. When adding, you added a little too much, so take the gap off: for 2.6 + 3.9, work out 2.6 + 4 = 6.6, then 6.6 − 0.1 = 6.5. When subtracting, you took away too much, so add the gap back: for 10 − 4.95, work out 10 − 5 = 5, then 5 + 0.05 = 5.05. If both are a little under a whole number, round the second one. If neither is, as in 22.64 + 4.02, work it out directly.",
+      "origin": null
+    },
+    {
+      "id": "mm.a13",
+      "v": 1,
+      "explanation": "With negative numbers, work with the sizes first and choose the sign last. For −9 + 4 or 4 − 9, find the difference between the sizes: 9 − 4 = 5. Then ask which size is bigger. In −9 + 4, the negative 9 outweighs the 4, so the answer is −5. In 4 − 9, you take away more than you have, so the answer is −5 as well. If the positive number has the bigger size, as in −4 + 9, the answer is positive 5. When you start below zero and take away more, as in −9 − 4, add the sizes instead: 9 + 4 = 13, so the answer is −13.",
+      "origin": "In 628, the Indian mathematician Brahmagupta wrote down rules like these, treating negative numbers as debts and positive ones as fortunes."
+    },
+    {
+      "id": "mm.a14",
+      "v": 1,
+      "explanation": "To check an addition, find the digit sum of each number: add its digits, and keep adding until one digit is left. For 386, that is 3 + 8 + 6 = 17, and 1 + 7 = 8. Find the digit sum of each number you added, add those, and shrink the total to one digit too. Then find the digit sum of the answer. If the two digits differ, the sum is wrong. If they match, the check passes, but it catches many mistakes, not all. Swapping two digits, like writing 583 for 538, keeps the same digit sum, so that slip gets through. When a sum passes, still glance at the order of its digits.",
+      "origin": "Known as casting out nines, this check is centuries old and was used by medieval Arabic and European arithmeticians to test their sums."
+    },
+    {
+      "id": "mm.a15",
+      "v": 1,
+      "explanation": "This round mixes all the addition and subtraction methods you know, and some items need no method at all. Before you work each one, take a moment to look at the numbers. A 7, 8 or 9 at the end might call for rounding, a list might hide pairs that make ten, and a sum like 53 + 4 is quick as it stands. Decide which method fits, or none, then work it. When two methods fit, either is fine.",
+      "origin": null
+    }
+  ]
+}
