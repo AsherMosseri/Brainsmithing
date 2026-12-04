@@ -19,7 +19,7 @@ beforeAll(async () => { sch = await createSchedulers() })
 const DAY = 86_400_000
 const start = new Date(2026, 11, 7, 17).getTime()
 
-interface DayLog { day: number; mode: string; planned: number; cap: number; ms: number; budgetMs: number; learning: number; started: number; maxOverdue: number }
+interface DayLog { day: number; mode: string; planned: number; cap: number; ms: number; budgetMs: number; learning: number; started: number; maxOverdue: number; left: number; cards: number; fresh: number }
 
 async function simulate(days: number, skip: (day: number) => boolean, seed: string): Promise<DayLog[]> {
   const learner = rng(`learner:${seed}`)
@@ -65,10 +65,12 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
       learning: ORDER.filter((id) => beingLearned(d, id, today)).length,
       started: ORDER.filter((id) => d.marks[id]?.started === today).length - startedBefore,
       maxOverdue: overdue.length ? Math.max(...overdue) : 0,
+      // Due cards the session's review cap left for another day.
+      left: Object.values(d.cards).filter((c) => isDue(c, today) && !reviewedToday(c, today)).length,
+      cards: Object.keys(d.cards).length,
+      // Tricks never placed or started.
+      fresh: ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
     })
-    // Every due card was either reviewed today or left for tomorrow under the cap.
-    const left = Object.values(d.cards).filter((c) => isDue(c, today) && !reviewedToday(c, today)).length
-    if (plan.mode === 'normal') expect(left).toBeLessThanOrEqual(Math.max(0, Object.keys(d.cards).length))
   }
   return logs
 }
@@ -91,3 +93,25 @@ describe('six weeks of sessions', () => {
     for (const l of logs.slice(1)) if (l.budgetMs > 0) expect(l.ms, `day ${l.day}`).toBeLessThanOrEqual(l.budgetMs + 8 * 60_000)
   })
 })
+
+describe('a year of sessions', () => {
+  it('never lets the backlog grow, and catch-up clears a two-week break', { timeout: 120_000 }, async () => {
+    // Six days a week, plus a two-week break in the middle of the year.
+    const BREAK = [196, 210]
+    const logs = await simulate(365, (day) => day % 7 === 6 || (day >= BREAK[0] && day < BREAK[1]), 'year1')
+    // Overflow (due cards a session's cap left over) clears within 2 sessions, outside catch-up.
+    for (const [i, l] of logs.entries()) {
+      if (l.mode !== 'normal' || l.left === 0) continue
+      expect(logs.slice(i + 1, i + 3).some((x) => x.left === 0), `day ${l.day}`).toBe(true)
+    }
+    // The backlog doesn't grow: the second half of the year leaves no more over than the first.
+    const half = (a: number, b: number) => Math.max(0, ...logs.filter((l) => l.day >= a && l.day < b && l.mode === 'normal').map((l) => l.left))
+    expect(half(182, 365)).toBeLessThanOrEqual(Math.max(2, half(0, 182)))
+    // Catch-up after the break ends within 9 sessions (the load simulation's 8 to 9 for two weeks).
+    const after = logs.filter((l) => l.day >= BREAK[1])
+    expect(after.findIndex((l) => l.mode === 'normal')).toBeLessThanOrEqual(9)
+    // Every strand-A trick is placed or started within 4 months.
+    expect(logs.find((l) => l.day >= 120)!.fresh).toBe(0)
+  })
+})
+
