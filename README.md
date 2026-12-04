@@ -1,1 +1,12 @@
 # Brainsmithing
+
+A personal learning app: short daily sessions that mix quick brain games with
+short deep dives, and pick the work for you. Mental math and math come first.
+
+- Vite + React + TypeScript, installable as a web app
+- Firebase (Google sign-in, Firestore) for sync across devices
+- Deployed on Vercel
+
+Device checks: `/diag`.
+
+Code is MIT. Question-bank content is CC BY-SA 4.0.

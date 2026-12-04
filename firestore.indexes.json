@@ -1,0 +1,8 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "log", "fieldPath": "ev", "indexes": [] },
+    { "collectionGroup": "subs", "fieldPath": "text", "indexes": [] },
+    { "collectionGroup": "subs", "fieldPath": "prompt", "indexes": [] }
+  ]
+}

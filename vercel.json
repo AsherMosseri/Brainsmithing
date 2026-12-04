@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/__/auth/:path*", "destination": "https://brainsmithing.firebaseapp.com/__/auth/:path*" },
+    { "source": "/__/firebase/:path*", "destination": "https://brainsmithing.firebaseapp.com/__/firebase/:path*" },
+    { "source": "/diag", "destination": "/diag/index.html" },
+    { "source": "/((?!api/|__/|bank/|diag).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/__/(.*)",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

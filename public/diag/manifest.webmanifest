@@ -1,0 +1,10 @@
+{
+  "name": "Brainsmithing checks",
+  "short_name": "BS Checks",
+  "id": "/diag",
+  "start_url": "/diag",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f2ef",
+  "theme_color": "#f2f2ef"
+}
