@@ -119,3 +119,9 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 
 **37. Source Serif 4 isn't used in the samples.** It has a Reserved Font Name ("Source"), and subsetting makes a Modified Version that couldn't keep the name. If Graph Paper wins, passages use another OFL serif with no reserved name, or the unmodified upstream file.
 
+**38. Mental math's "pick your method" rounds (A15, and B16 later) are round types, not cards.** They mix the strand's other techniques, and each item is logged and scheduled under its own technique. A card for "the mix" would double-count reviews.
+
+**39. Under FSRS-7's default weights, "faded" comes mostly from surprise misses.** The model's forgetting curve has a long slow tail: a vocabulary card with two Good reviews still predicts 0.67 recall after 2,000 days, so the "retention − 0.30" cutoff is rarely reached on its own. No change for now; revisit when the FSRS-6 vs FSRS-7 comparison runs at 4–6 weeks.
+
+**40. Generated items carry a canonical expression that an independent exact evaluator re-checks.** Every strand A technique passes 10,000 seeds per tier plus decoys, and a snapshot of fixed seeds fails if output changes without a version bump.
+
