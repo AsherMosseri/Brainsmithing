@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { createRouter, isAppPath, screenOf, type WinLike } from './router.ts'
+
+function fakeWin(path: string) {
+  const stack = [path]
+  let i = 0
+  let pop: (() => void) | null = null
+  const win: WinLike = {
+    location: { get pathname() { return stack[i] } },
+    history: {
+      pushState: (_d, _u, url) => { stack.splice(i + 1); stack.push(url); i++ },
+      replaceState: (_d, _u, url) => { stack[i] = url },
+    },
+    addEventListener: (_t, fn) => { pop = fn },
+    removeEventListener: () => { pop = null },
+  }
+  return { win, stack: () => stack.slice(0, i + 1), back: () => { i--; pop?.() } }
+}
+
+describe('router', () => {
+  it('maps paths to screens, sending unknown ones home', () => {
+    expect(screenOf('/stats')).toBe('stats')
+    expect(screenOf('/settings/')).toBe('settings')
+    expect(screenOf('/nope')).toBe('home')
+    expect(screenOf('/')).toBe('home')
+  })
+  it('leaves server paths to the server', () => {
+    for (const p of ['/__/auth/handler', '/api/grade', '/diag/', '/diag', '/samples/', '/licenses.txt', '/bank/mm.1.json']) expect(isAppPath(p), p).toBe(false)
+    for (const p of ['/', '/stats', '/session', '/diagram']) expect(isAppPath(p), p).toBe(true)
+  })
+  it('pushes history entries, never a hash, and follows Back', () => {
+    const f = fakeWin('/')
+    const r = createRouter(f.win)
+    const seen: string[] = []
+    r.subscribe((s) => seen.push(s))
+    r.go('session')
+    r.go('session') // no duplicate entry
+    expect(f.stack()).toEqual(['/', '/session'])
+    f.back()
+    expect(r.current()).toBe('home')
+    expect(seen).toEqual(['session', 'home'])
+    r.go('stats', { replace: true })
+    expect(f.stack()).toEqual(['/stats'])
+    expect(f.stack().some((p) => p.includes('#'))).toBe(false)
+  })
+  it('tidies an unknown start path without adding an entry', () => {
+    const f = fakeWin('/old-link')
+    const r = createRouter(f.win)
+    expect(r.current()).toBe('home')
+    expect(f.stack()).toEqual(['/'])
+  })
+})
