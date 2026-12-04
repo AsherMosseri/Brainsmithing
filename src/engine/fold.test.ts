@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { rng } from './rng.ts'
 import { createSchedulers, type Schedulers } from './fsrs.ts'
-import { empty, fold, needsRefold } from './fold.ts'
+import { checkList, empty, fold, needsRefold } from './fold.ts'
 import { eventId } from '../sync/ids.ts'
 import type { AttemptEv, Stored } from '../sync/events.ts'
 import { studyDay } from './day.ts'
@@ -210,5 +210,18 @@ describe('fold rules on the graph', () => {
     const report: Stored = { id: eventId('waaaaa', seq++), k: 'fx', t: day(0) + 5000, ref: evs[0].id, fix: 'report' }
     expect(needsRefold(snap, [report])).toBe(false)
     expect(fold(sch, [report], snap).anomalies).toEqual([evs[0].id])
+  })
+})
+
+describe('check list', () => {
+  it('flags a question missed twice in three tries when it was expected right, and not a hard one', async () => {
+    let n = 0
+    const at = (gen: string, b: number, ok: boolean) => ({
+      k: 'at', skill: 'mm.a1', gen, seed: n, tier: 2, prompt: 'x', ans: '1', resp: ok ? '1' : '2', ok, ms: 3000, b, g: null,
+      t: 1_000_000 + n * 1000, id: `waaaaa_${String(n++).padStart(6, '0')}`,
+    }) as Stored
+    const d = fold(sch, [at('mm.a1@1', -5, false), at('mm.a1@1', -5, true), at('mm.a1@1', -5, false), at('mm.a2@1', 0, false), at('mm.a2@1', 0, false), at('mm.a2@1', 0, true)])
+    expect(d.items['mm.a1@1:2']).toMatchObject({ n: 3, wrong: 2 })
+    expect(checkList(d)).toEqual(['mm.a1@1:2'])
   })
 })
