@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { actionFor, isControl, isPhysicalKey, type Context } from './shortcuts.ts'
+
+const el = (tagName: string, attrs: Record<string, string> = {}, editable = false) => ({
+  tagName, isContentEditable: editable,
+  getAttribute: (n: string) => attrs[n] ?? null,
+  hasAttribute: (n: string) => n in attrs,
+})
+const body = el('BODY')
+const keypad: Context = { single: true, input: 'keypad' }
+const choices: Context = { single: true, input: { choices: 3 } }
+const off: Context = { single: false, input: { choices: 4 } }
+
+describe('shortcuts', () => {
+  it('types on the keypad, whether or not single-key shortcuts are on', () => {
+    expect(actionFor({ key: '7', target: body }, keypad)).toEqual({ do: 'type', key: '7' })
+    expect(actionFor({ key: 'Backspace', target: body }, keypad)).toEqual({ do: 'type', key: 'del' })
+    expect(actionFor({ key: '-', target: body }, { ...keypad, single: false })).toEqual({ do: 'type', key: '−' })
+  })
+  it('answers 1-4 only within the choices shown, and only with single-key shortcuts on', () => {
+    expect(actionFor({ key: '2', target: body }, choices)).toEqual({ do: 'choose', n: 2 })
+    expect(actionFor({ key: '4', target: body }, choices)).toBeNull()
+    expect(actionFor({ key: '2', target: body }, off)).toBeNull()
+  })
+  it('leaves Enter and Space to a focused control', () => {
+    expect(actionFor({ key: 'Enter', target: body }, keypad)).toEqual({ do: 'check' })
+    expect(actionFor({ key: 'Enter', target: el('BUTTON') }, keypad)).toBeNull()
+    expect(actionFor({ key: ' ', target: el('DIV', { role: 'button' }) }, choices)).toBeNull()
+    expect(actionFor({ key: ' ', target: el('A', { href: '/stats' }) }, choices)).toBeNull()
+    expect(actionFor({ key: ' ', target: el('A') }, choices)).toEqual({ do: 'reveal' })
+  })
+  it('stays out of text fields except for Escape', () => {
+    expect(actionFor({ key: 'h', target: el('INPUT') }, keypad)).toBeNull()
+    expect(actionFor({ key: '5', target: el('DIV', {}, true) }, keypad)).toBeNull()
+    expect(actionFor({ key: 'Escape', target: el('TEXTAREA') }, keypad)).toEqual({ do: 'pause' })
+  })
+  it('turns letter shortcuts off with the setting, and ignores modified keys', () => {
+    expect(actionFor({ key: 'H', target: body }, keypad)).toEqual({ do: 'hint' })
+    expect(actionFor({ key: 'r', target: body }, choices)).toEqual({ do: 'replay' })
+    expect(actionFor({ key: '?', target: body }, choices)).toEqual({ do: 'help' })
+    expect(actionFor({ key: 'h', target: body }, off)).toBeNull()
+    expect(actionFor({ key: 'Escape', target: body }, off)).toEqual({ do: 'pause' })
+    expect(actionFor({ key: 'r', metaKey: true, target: body }, choices)).toBeNull()
+    expect(actionFor({ key: '1', isComposing: true, target: body }, choices)).toBeNull()
+  })
+  it('shows key hints after a real keypress, not a lone modifier', () => {
+    expect(isPhysicalKey({ key: 'Shift' })).toBe(false)
+    expect(isPhysicalKey({ key: 'Tab' })).toBe(true)
+    expect(isControl(null)).toBe(false)
+  })
+})
