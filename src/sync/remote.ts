@@ -1,0 +1,64 @@
+// Firestore side of the event log. Rules for every write here:
+// - never write an empty map (merge would treat it as an overwrite)
+// - never update(): it fails on a missing bucket and the queued write is dropped
+// - no transactions on the answer path (they fail offline)
+
+import {
+  collection, doc, getDocsFromServer, query, serverTimestamp, setDoc, Timestamp, where, type Firestore,
+} from 'firebase/firestore'
+import { placeEvent, type OpenBucket } from './buckets.ts'
+import type { Ev } from './events.ts'
+
+/** Re-read buckets changed up to this long before the last sync, to cover clock and commit races. */
+export const OVERLAP_MS = 120_000
+
+export interface Pending {
+  id: string
+  ev: Ev
+}
+
+/** Group events into bucket writes (pure). */
+export function bucketWrites(writer: string, open: OpenBucket | null, items: readonly Pending[]) {
+  const writes = new Map<string, Record<string, Ev>>()
+  let cur = open
+  for (const { id, ev } of items) {
+    cur = placeEvent(cur, writer, id, ev)
+    const m = writes.get(cur.id) ?? {}
+    m[id] = ev
+    writes.set(cur.id, m)
+  }
+  return { open: cur, writes }
+}
+
+const logCol = (db: Firestore, uid: string) => collection(db, 'users', uid, 'log')
+
+/**
+ * Queue events for the server. The writes land in the local cache at once; the
+ * returned `acked` promise resolves only when the server confirms (it stays
+ * pending while offline, which is what the "n unsynced" badge counts).
+ */
+export function appendEvents(db: Firestore, uid: string, writer: string, open: OpenBucket | null, items: readonly Pending[]) {
+  if (items.length === 0) return { open, acked: Promise.resolve() }
+  const { open: next, writes } = bucketWrites(writer, open, items)
+  const acked = Promise.all(
+    [...writes].map(([bid, ev]) => setDoc(doc(logCol(db, uid), bid), { ev, u: serverTimestamp() }, { merge: true })),
+  ).then(() => undefined)
+  return { open: next, acked }
+}
+
+/**
+ * Buckets the server changed since `sinceMs` (minus the overlap), or all of
+ * them on a fresh device. Throws when offline; the caller keeps the local copy.
+ */
+export async function fetchSince(db: Firestore, uid: string, sinceMs: number | null) {
+  const q = sinceMs === null ? logCol(db, uid) : query(logCol(db, uid), where('u', '>', Timestamp.fromMillis(sinceMs - OVERLAP_MS)))
+  const snap = await getDocsFromServer(q)
+  let maxU = sinceMs ?? 0
+  const buckets: Record<string, Ev>[] = []
+  for (const d of snap.docs) {
+    const data = d.data() as { ev?: Record<string, Ev>; u?: Timestamp }
+    if (data.ev) buckets.push(data.ev)
+    if (data.u) maxU = Math.max(maxU, data.u.toMillis())
+  }
+  return { buckets, maxU, reads: snap.size }
+}

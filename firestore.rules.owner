@@ -16,11 +16,12 @@ service cloud.firestore {
       allow read, write: if isOwner(uid);
 
       // Append-only event log: one bucket per device per day. New event keys
-      // may be added; existing ones can never change or disappear.
+      // may be added; existing ones can never change or disappear. `u` is the
+      // server time of the last write, used to fetch only changed buckets.
       match /log/{bucket} {
         allow read, create: if isOwner(uid);
         allow update: if isOwner(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ev'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ev', 'u'])
           && request.resource.data.ev.diff(resource.data.ev).removedKeys().size() == 0
           && request.resource.data.ev.diff(resource.data.ev).changedKeys().size() == 0;
         allow delete: if false;
