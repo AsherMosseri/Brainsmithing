@@ -315,5 +315,62 @@ describe('swapping blocks', () => {
     }
     expect(swappedTo).not.toBeNull()
   })
+
+  it('rebuilds a faded trick after the reviews: re-teach, 3 at 0.90, 2 at 0.80, no FSRS grade, once a day', async () => {
+    const w = newWorld(day0)
+    // Slow baseline answers place nothing, so the first lesson teaches a trick and cards it.
+    await session(w, (v) => [right(v), v.served.slot.role === 'baseline' ? 30_000 : 2500])
+    const today = studyDay(new Date(at(1)))
+    const tech = Object.keys(w.d.cards).find((id) => statusOf(w.d, id, today) === 'learning')!
+    expect(tech).toBeDefined()
+    // Two surprise misses in the last three attempts mark it faded.
+    w.d.skills[tech] = { ...w.d.skills[tech], last3: [true, false, true] }
+    w.clock = at(1)
+    const from = w.events.length
+    const plan = await session(w, (v) => [right(v), 2500])
+    const kinds = plan.blocks.map((b) => b.kind)
+    expect(kinds).toContain('rebuild')
+    expect(kinds.indexOf('rebuild')).toBeGreaterThan(Math.max(kinds.indexOf('warmup'), kinds.indexOf('review')))
+    expect(plan.line).toMatch(/refresher on/)
+    expect(kinds.includes('lesson') ? plan.blocks.find((b) => b.kind === 'lesson')!.tech : null).not.toBe(plan.blocks.find((b) => b.kind === 'rebuild')!.tech)
+    const rb = plan.blocks.find((b) => b.kind === 'rebuild')!
+    expect(rb.slots.map((x) => x.role)).toEqual(['explain', 'practice', 'practice', 'practice', 'practice', 'practice'])
+    expect(rb.slots.slice(1).map((x) => x.pt)).toEqual([0.9, 0.9, 0.9, 0.8, 0.8])
+    const rebuilt = attempts(since(w, from)).filter((e) => e.blk === 'rebuild')
+    expect(rebuilt).toHaveLength(5)
+    expect(rebuilt.every((e) => e.g === null)).toBe(true)
+    expect(marks(since(w, from), tech)).toContain('rebuilt')
+    // A second session the same day doesn't rebuild it again.
+    w.d.skills[tech] = { ...w.d.skills[tech], last3: [true, false, true] }
+    const again = planDay({ d: w.d, now: new Date(w.clock), len: 10, light: false, paused: false }, rng('again'))
+    expect(again.blocks.some((b) => b.kind === 'rebuild')).toBe(false)
+  })
+
+  it('opens a skill untouched for 30 days at 0.90 or easier', async () => {
+    const w = newWorld(day0)
+    await session(w, (v) => [right(v), 2500])
+    // An easier-going bias puts the warm-up target at 0.80, so the stale rule is what lifts the first items.
+    w.clock = at(31)
+    const t = nextTime(w.clock, w.events.at(-1)!.t)
+    const st = { k: 'st', key: 'bias.mm', val: -0.1, t, id: eventId('waaaaa', w.seq++) } as Stored
+    w.events.push(st)
+    const { fold } = await import('../../engine/fold.ts')
+    const { GRAPH } = await import('./catalog.ts')
+    w.d = fold(sch, [st], w.d, GRAPH)
+    const first: number[] = [], later: number[] = []
+    const seenTech = new Set<string>()
+    await session(w, (v) => {
+      const role = v.served.slot.role
+      if (role !== 'baseline' && role !== 'probe') {
+        const stale = (w.d.skills[v.served.slot.tech]?.lastT ?? 0) > 0 && !seenTech.has(v.served.slot.tech)
+        ;(stale ? first : later).push(v.served.pt!)
+        seenTech.add(v.served.slot.tech)
+      }
+      return [right(v), 2500]
+    })
+    expect(first.length).toBeGreaterThan(0)
+    expect(Math.min(...first)).toBeGreaterThanOrEqual(0.9)
+    expect(Math.min(...later)).toBeLessThan(0.9)
+  })
 })
 

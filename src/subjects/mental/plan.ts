@@ -5,7 +5,7 @@
 
 import { studyDay } from '../../engine/day.ts'
 import type { Derived } from '../../engine/fold.ts'
-import { isDue, reviewedToday } from '../../engine/fsrs.ts'
+import { band, isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
 import { medianMs } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
@@ -26,6 +26,9 @@ export const GATE = { items: 6, needed: 5, lastClean: 3 } as const
 export const BASELINE_PER_TECH = 2
 /** A lesson's untimed part takes about this long. */
 export const LESSON_MINUTES = 5
+/** A rebuild block: the explanation again, then 5 items. */
+export const REBUILD_MINUTES = 2
+export const REBUILD_P = [0.9, 0.9, 0.9, 0.8, 0.8] as const
 export const MAX_LEARNING = 2
 export const GAP_DAYS = 3
 export const CATCHUP_FACTOR = 1.5
@@ -40,6 +43,8 @@ export interface DayInput {
   light: boolean
   /** Pause switch: no new tricks. */
   paused: boolean
+  /** For the recall-based faded band; without it only surprise misses mark a trick faded. */
+  sch?: Schedulers
 }
 
 /** Seconds per mental-math item including feedback, from Asher's own times when there are some. */
@@ -86,6 +91,27 @@ export function readyNew(d: Derived, today: number): string[] {
   const st = statuses(d, today)
   const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
   return ORDER.filter((id) => st.get(id) === 'new' && probed(d, id) && ready(id))
+}
+
+/**
+ * Faded tricks: 2 surprise misses in the last 3 attempts, or recall under
+ * retention minus 0.30. During catch-up only surprise misses count, so a
+ * long-unseen card gets its normal review first and only a miss rebuilds it.
+ */
+export function fadedTechs(d: Derived, now: Date, opts: { sch?: Schedulers; catchup: boolean }): string[] {
+  const today = studyDay(now)
+  return ORDER.filter((id) => {
+    const s = statusOf(d, id, today)
+    if (s !== 'learning' && s !== 'known') return false
+    if ((d.skills[id]?.last3.filter(Boolean).length ?? 0) >= 2) return true
+    const card = d.cards[id]
+    return !opts.catchup && opts.sch !== undefined && card !== undefined && band(opts.sch, card, now) === 'faded'
+  })
+}
+
+/** Re-teach, then 3 items at 0.90 and 2 at 0.80. Elo-only practice: never an FSRS review. */
+export function rebuildSlots(tech: string): Slot[] {
+  return [{ tech, role: 'explain', tier: 1 }, ...REBUILD_P.map((pt): Slot => ({ tech, role: 'practice', pt }))]
 }
 
 export function lessonSlots(tech: string): Slot[] {
@@ -210,7 +236,10 @@ export function planDay(input: DayInput, r: Rng): Plan {
   let reviewCap = Math.floor((m.review * 60) / secs)
   if (catchup) reviewCap = Math.min(reviewCap, Math.max(1, Math.round(CATCHUP_FACTOR * avgReviews(d, today))))
 
-  const lesson = chooseLesson(d, today, { paused, catchup })
+  // One faded trick a session gets a rebuild; a new trick waits a day when there is one.
+  const rebuild = fadedTechs(d, input.now, { sch: input.sch, catchup }).find((id) => d.marks[id]?.rebuilt !== today)
+  const pick = chooseLesson(d, today, { paused, catchup })
+  const lesson = rebuild && pick && !pick.continuing ? null : pick
   const blocks: Block[] = []
   // On a day a new trick starts, its lesson replaces the warm-up round.
   const warm = lesson && !lesson.continuing ? [] : warmupSlots(d, today, r)
@@ -222,6 +251,10 @@ export function planDay(input: DayInput, r: Rng): Plan {
   if (reviewList.length) blocks.push({ kind: 'review', slots: reviewList.map((tech): Slot => ({ tech, role: 'review' })), budgetS: m.review * 60 })
   const unusedReview = Math.max(0, m.review * 60 - (warmDue.length + reviewList.length) * secs)
   let deepS = m.deep * 60 + unusedReview
+  if (rebuild) {
+    blocks.push({ kind: 'rebuild', tech: rebuild, slots: rebuildSlots(rebuild), budgetS: null })
+    deepS -= REBUILD_MINUTES * 60
+  }
   if (lesson) {
     blocks.push({ kind: 'lesson', tech: lesson.tech, slots: lessonSlots(lesson.tech), budgetS: null })
     deepS -= LESSON_MINUTES * 60
@@ -236,6 +269,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const parts: string[] = []
   if (warm.length) parts.push('a mental-math warm-up')
   if (reviewList.length) parts.push(`${plural(reviewList.length, 'trick', 'tricks')} to review`)
+  if (rebuild) parts.push(`a refresher on ${byId.get(rebuild)!.title.toLowerCase()}`)
   const title = lesson ? byId.get(lesson.tech)!.title.toLowerCase() : ''
   const deep = lesson ? (lesson.continuing ? `back to ${title}` : `a new trick: ${title}`)
     : blocks.some((b) => b.kind === 'practice') ? 'practice' : ''
@@ -249,7 +283,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
     line = `Catching up: about ${plural(sessions, 'session', 'sessions')} left. ${line}`
   }
   // A block ends when its items run out or its budget does, whichever comes first.
-  const minutes = Math.round(blocks.reduce((s, b) => s + (b.kind === 'lesson' ? LESSON_MINUTES * 60 : Math.min(b.budgetS ?? Infinity, b.slots.length * secs)), 0) / 60)
+  const minutes = Math.round(blocks.reduce((s, b) => s + (b.kind === 'lesson' ? LESSON_MINUTES * 60 : b.kind === 'rebuild' ? REBUILD_MINUTES * 60 : Math.min(b.budgetS ?? Infinity, b.slots.length * secs)), 0) / 60)
   return { mode, blocks, minutes, line, due: due.length, planned }
 }
 
@@ -288,7 +322,7 @@ export function mixedSlots(d: Derived, today: number, r: Rng, n: number): Slot[]
  * blocks have none: the scheduler owns review timing, and placement runs once.
  */
 export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternative[] {
-  if (b.defer || b.kind === 'review' || b.kind === 'baseline') return []
+  if (b.defer || b.kind === 'review' || b.kind === 'baseline' || b.kind === 'rebuild') return []
   const today = studyDay(now)
   const size = b.slots.length
   const out: Alternative[] = []

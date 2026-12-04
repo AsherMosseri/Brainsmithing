@@ -93,7 +93,7 @@ export interface FixEv extends Base {
 export interface MarkEv extends Base {
   k: 'mk'
   skill: string
-  mark: 'started' | 'placed' | 'passed' | 'gate-fail' | 'setback' | 'stopped'
+  mark: 'started' | 'placed' | 'passed' | 'gate-fail' | 'setback' | 'stopped' | 'rebuilt'
 }
 
 /** A settings change. Folded newest-wins, ties broken by writer. */

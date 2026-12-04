@@ -11,6 +11,8 @@ import { DECOY_SKILL, GRAPH, SUBJECT } from './catalog.ts'
 
 export interface Served {
   slot: Slot
+  /** The success target the item was chosen for. */
+  pt?: number
   /** Skill the attempt is logged under. */
   skill: string
   tier: Tier

@@ -29,12 +29,18 @@ export function buttonBias(bias: number, choice: 'harder' | 'same' | 'easier'): 
   return round2(clamp(bias + d, -0.1, 0.1))
 }
 
+/** Frustration guard: three wrong in a row makes the next item an easy one. */
+export const frustrated = (recent: readonly boolean[]) => recent.length >= 3 && recent.slice(-3).every((x) => !x)
+
 export function target(kind: BlockKind, bias: number, recent: readonly boolean[] = []): number {
   if (kind === 'placement') return P_TARGET.placement
-  // Frustration guard: three wrong in a row makes the next item an easy one.
-  if (recent.length >= 3 && recent.slice(-3).every((x) => !x)) return 0.95
+  if (frustrated(recent)) return 0.95
   return clamp(P_TARGET[kind] + bias, 0.65, 0.95)
 }
+
+/** A skill untouched this long opens at OPEN_STALE_P or easier. */
+export const STALE_MS = 30 * 86_400_000
+export const OPEN_STALE_P = 0.9
 
 /** In a learn block, 5 of the last 8 wrong stops the lesson (switch subject, retry later). */
 export function shouldStopLesson(learnAnswers: readonly boolean[]): boolean {

@@ -4,7 +4,7 @@
 
 import type { Tier } from '../gen/mental/types.ts'
 
-export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice'
+export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild'
 
 export type Role =
   | 'baseline' | 'probe' | 'review' | 'practice' | 'decoy'
@@ -20,6 +20,8 @@ export interface Slot {
   fade?: 1 | 2
   /** Lesson gate items: whether "Show steps" is offered. */
   stepsHelp?: boolean
+  /** Success target for this item, instead of the block's (rebuild items: 0.90, then 0.80). */
+  pt?: number
 }
 
 export interface Block {
