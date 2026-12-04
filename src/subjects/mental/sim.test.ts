@@ -8,7 +8,7 @@ import { createSchedulers, isDue, reviewedToday, type Schedulers } from '../../e
 import { rng } from '../../engine/rng.ts'
 import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
-import { beingLearned, ORDER, statusOf } from './catalog.ts'
+import { beingLearned, needsPractice, ORDER, statusOf } from './catalog.ts'
 import { answerText } from './items.ts'
 import { itemSeconds, MAX_LEARNING, MINUTES, planDay } from './plan.ts'
 import { MentalSession } from './runner.ts'
@@ -19,7 +19,7 @@ beforeAll(async () => { sch = await createSchedulers() })
 const DAY = 86_400_000
 const start = new Date(2026, 11, 7, 17).getTime()
 
-interface DayLog { day: number; mode: string; planned: number; cap: number; ms: number; budgetMs: number; learning: number; started: number; maxOverdue: number; left: number; cards: number; fresh: number }
+interface DayLog { day: number; mode: string; planned: number; cap: number; ms: number; budgetMs: number; learning: number; started: number; maxOverdue: number; left: number; cards: number; fresh: number; needs: boolean; practiceS: number }
 
 async function simulate(days: number, skip: (day: number) => boolean, seed: string): Promise<DayLog[]> {
   const learner = rng(`learner:${seed}`)
@@ -32,6 +32,7 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
     const today = studyDay(new Date(clock))
     const overdue = Object.values(d.cards).filter((c) => isDue(c, today)).map((c) => today - c.dueDay)
     const plan = planDay({ d, now: new Date(clock), len: 10, light: false, paused: false }, rng(`${seed}:${day}`))
+    const needs = needsPractice(d, today)
     const startedBefore = ORDER.filter((id) => d.marks[id]?.started === today).length
     const record = async (ev: NewEv): Promise<Stored> => {
       const t = nextTime(clock, lastT); lastT = t
@@ -70,6 +71,8 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
       cards: Object.keys(d.cards).length,
       // Tricks never placed or started.
       fresh: ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
+      needs,
+      practiceS: plan.blocks.filter((b) => b.kind === 'practice').reduce((s, b) => s + (b.budgetS ?? 0), 0),
     })
   }
   return logs
@@ -112,6 +115,8 @@ describe('a year of sessions', () => {
     expect(after.findIndex((l) => l.mode === 'normal')).toBeLessThanOrEqual(9)
     // Every strand-A trick is placed or started within 4 months.
     expect(logs.find((l) => l.day >= 120)!.fresh).toBe(0)
+    // No practice block when nothing needs practice (decision 49).
+    for (const l of logs) if (!l.needs) expect(l.practiceS, `day ${l.day}`).toBe(0)
   })
 })
 
