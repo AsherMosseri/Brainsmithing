@@ -144,7 +144,7 @@ B_CSS = r'''
 }
 body {
   background-color: var(--paper);
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); /* the graph-paper grid; design-lint: allow gradient */
   background-size: 24px 24px;
   font-variation-settings: 'MONO' 0, 'CASL' 0;
 }
