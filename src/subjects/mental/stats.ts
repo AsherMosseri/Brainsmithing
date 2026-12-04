@@ -20,7 +20,12 @@ export interface TrickStat {
   band: Band | null
   /** Median of the last valid correct times, seconds. */
   medianS: number | null
+  /** The hardest tier handled, in plain words ("3-digit additions with two carries"), or null. */
+  handles: string | null
 }
+
+/** A tier counts as handled with at least this many tries and at most this share wrong. */
+export const HANDLED = { tries: 5, wrong: 0.2 } as const
 
 export interface MentalStats {
   pref: number | null
@@ -33,6 +38,23 @@ export interface MentalStats {
   fading: string[]
   /** Review minutes per day for the next 30 days (today first). */
   forecast: number[]
+  /** Median time of valid correct answers per strand, seconds. */
+  strandMedianS: Record<string, number>
+}
+
+const median = (xs: readonly number[]) => {
+  const s = [...xs].sort((a, b) => a - b)
+  return s.length ? Math.round(s[Math.floor(s.length / 2)] / 100) / 10 : null
+}
+
+/** The hardest tier with enough tries and few enough misses. */
+export function handledTier(d: Derived, id: string): 1 | 2 | 3 | null {
+  const t = byId.get(id)!
+  for (const tier of [3, 2, 1] as const) {
+    const x = d.items[`${t.id}@${t.v}:${tier}`]
+    if (x && x.n >= HANDLED.tries && x.wrong / x.n <= HANDLED.wrong) return tier
+  }
+  return null
 }
 
 export function mentalStats(d: Derived, sch: Schedulers, now: Date): MentalStats {
@@ -44,13 +66,13 @@ export function mentalStats(d: Derived, sch: Schedulers, now: Date): MentalStats
     counts[status]++
     const k = d.skills[id]
     const card = d.cards[id]
-    const times = k?.times ?? []
-    const sorted = [...times].sort((a, b) => a - b)
+    const tier = handledTier(d, id)
     return {
       id, title: byId.get(id)!.title, status,
       pref: k && theta !== undefined ? pref(theta, k.v) : null,
       band: card ? band(sch, card, now) : null,
-      medianS: sorted.length ? Math.round(sorted[Math.floor(sorted.length / 2)] / 100) / 10 : null,
+      medianS: median(k?.times ?? []),
+      handles: tier ? byId.get(id)!.ranges[tier - 1] : null,
     }
   })
   let right = 0, of = 0
@@ -67,5 +89,9 @@ export function mentalStats(d: Derived, sch: Schedulers, now: Date): MentalStats
     retention: cards.length ? recallable / cards.length : null,
     fading: tricks.filter((t) => t.band === 'fading' || t.band === 'faded' || (d.skills[t.id]?.last3.filter(Boolean).length ?? 0) >= 2).map((t) => t.id),
     forecast,
+    strandMedianS: Object.fromEntries([...new Set(ORDER.map((id) => byId.get(id)!.strand))].flatMap((st) => {
+      const m = median(ORDER.filter((id) => byId.get(id)!.strand === st).flatMap((id) => d.skills[id]?.times ?? []))
+      return m === null ? [] : [[st, m]]
+    })),
   }
 }

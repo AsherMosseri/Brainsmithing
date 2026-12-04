@@ -31,4 +31,18 @@ describe('strand A explanations', () => {
     const errs = [...EXPLANATIONS.values()].flatMap((e) => lintExplanation(e).map((m) => `${e.id}: ${m}`))
     expect(errs).toEqual([])
   })
+
+  it('describes every tier of every technique in a short plain phrase', () => {
+    for (const t of TECHNIQUES) {
+      expect(t.ranges, t.id).toHaveLength(3)
+      for (const r of t.ranges) {
+        expect(r.length, `${t.id}: ${r}`).toBeGreaterThan(5)
+        expect(r.length, `${t.id}: ${r}`).toBeLessThanOrEqual(60)
+        expect(r, t.id).toMatch(/^[A-Z0-9$]/)
+        expect(r, t.id).not.toMatch(/[—!]|\.$/)
+      }
+      expect(new Set(t.ranges).size, t.id).toBe(3)
+    }
+  })
 })
+

@@ -11,8 +11,8 @@ beforeAll(async () => { sch = await createSchedulers() })
 const DAY = 86_400_000
 const T0 = new Date(2026, 11, 7, 18).getTime()
 let n = 0
-const at = (t: number, skill: string, ok: boolean, g: 1 | 2 | 3 | null): Stored =>
-  ({ k: 'at', skill, gen: `${skill}@1`, seed: n, tier: 1, prompt: 'x', ans: '1', resp: ok ? '1' : '2', ok, ms: 2500 + n * 10, b: -1, g, vis: true, t, id: `waaaaa_${String(n++).padStart(6, '0')}` }) as Stored
+const at = (t: number, skill: string, ok: boolean, g: 1 | 2 | 3 | null, tier = 1): Stored =>
+  ({ k: 'at', skill, gen: `${skill}@1`, seed: n, tier, prompt: 'x', ans: '1', resp: ok ? '1' : '2', ok, ms: 2500 + n * 10, b: -1, g, vis: true, t, id: `waaaaa_${String(n++).padStart(6, '0')}` }) as Stored
 
 describe('mental-math stats', () => {
   it('is empty before any work', () => {
@@ -41,4 +41,19 @@ describe('mental-math stats', () => {
     expect(st.retention).not.toBeNull()
     expect(st.forecast.reduce((a, b) => a + b, 0)).toBeGreaterThan(0)
   })
+
+  it('names the hardest tier handled, and medians by strand', () => {
+    // mm.a4: tier 2 handled (5 tries, 1 wrong); tier 3 tried but 2 of 5 wrong.
+    const evs = [
+      ...[true, true, false, true, true].map((ok, i) => at(T0 + i * 60_000, 'mm.a4', ok, null, 2)),
+      ...[true, false, true, false, true].map((ok, i) => at(T0 + (10 + i) * 60_000, 'mm.a4', ok, null, 3)),
+      ...[true, true, true, true].map((ok, i) => at(T0 + (20 + i) * 60_000, 'mm.a7', ok, null, 1)),
+    ]
+    const st = mentalStats(fold(sch, evs, undefined, GRAPH), sch, new Date(T0 + DAY))
+    expect(st.tricks.find((t) => t.id === 'mm.a4')!.handles).toBe('2-digit sums with a carry')
+    expect(st.tricks.find((t) => t.id === 'mm.a7')!.handles).toBeNull() // only 4 tries
+    expect(st.strandMedianS.A).toBeGreaterThan(2)
+    expect(Object.keys(st.strandMedianS)).toEqual(['A'])
+  })
 })
+
