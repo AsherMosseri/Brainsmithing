@@ -40,6 +40,8 @@ export interface Technique {
   prereqs: readonly string[]
   /** Soft time targets in seconds per tier (starting guesses). */
   softTime: readonly [number, number, number]
+  /** What each tier asks, in plain words, for Stats ("3-digit additions with two carries"). */
+  ranges: readonly [string, string, string]
   gen(r: Rng, tier: Tier): Problem
   decoy?(r: Rng, tier: Tier): Problem
   /** Whether the trick is the right tool for these numbers. */

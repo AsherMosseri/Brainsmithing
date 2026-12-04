@@ -84,6 +84,7 @@ const A1: Technique = {
   id: 'mm.a1', v: 1, strand: 'A', title: 'Make a ten', prereqs: [],
   when: 'Adding a small number that carries you past a ten (or a hundred).',
   softTime: [3, 4, 6],
+  ranges: ['Two 1-digit numbers past 10', '2-digit plus 1-digit, past a ten', '3-digit plus 1-digit, past a hundred'],
   gen(r, tier) {
     const [a, b] = until(() => {
       if (tier === 1) { const a = r.int(2, 9), b = r.int(2, 9); return a + b >= 11 ? [a, b] : null }
@@ -133,6 +134,7 @@ const A2: Technique = {
   id: 'mm.a2', v: 1, strand: 'A', title: 'Distance to 100 or 1,000', prereqs: ['mm.a1'],
   when: 'Taking a number away from 100 or 1,000, or making change: every digit from 9, the last from 10.',
   softTime: [3, 5, 8],
+  ranges: ['100 minus a 2-digit number', '1,000 minus a 3-digit number', 'Change from $20, $50 or $100'],
   gen(r, tier) {
     if (tier === 1) {
       const n = until(() => { const n = r.int(11, 89); return ones(n) ? n : null })
@@ -190,6 +192,7 @@ const A3: Technique = {
   id: 'mm.a3', v: 1, strand: 'A', title: 'Doubling and halving', prereqs: [],
   when: 'Doubling or halving any number: work on each place from the left, then add.',
   softTime: [3, 5, 8],
+  ranges: ['Doubling 2-digit numbers', 'Doubling and halving 3-digit numbers', '4-digit numbers and decimals'],
   gen(r, tier) {
     let n: Dec, op: 'double' | 'half'
     if (tier === 1) { n = I(until(() => { const x = r.int(13, 49); return ones(x) ? x : null })); op = 'double' }
@@ -224,6 +227,7 @@ const A4: Technique = {
   id: 'mm.a4', v: 1, strand: 'A', title: 'Adding left to right', prereqs: ['mm.a1'],
   when: 'Adding two 2-digit numbers: add the tens first, then the ones.',
   softTime: [3, 4, 6],
+  ranges: ['2-digit sums with no carry', '2-digit sums with a carry', '2-digit sums past 100'],
   gen(r, tier) { return a4Pick(this.id, r, tier, false) },
   decoy(r, tier) { return a4Pick(this.id, r, tier, true) },
   applies: (p) => ones(pnum(p, 'b')) >= 1 && ones(pnum(p, 'b')) <= 7,
@@ -251,6 +255,7 @@ const A5: Technique = {
   id: 'mm.a5', v: 1, strand: 'A', title: 'Adding 3-digit numbers left to right', prereqs: ['mm.a4'],
   when: 'Adding to a 3-digit number: hundreds, then tens, then ones.',
   softTime: [5, 7, 9],
+  ranges: ['3-digit additions with no carry', '3-digit additions with one carry', '3-digit additions with two carries'],
   gen(r, tier) {
     const [a, b] = until(() => {
       const a = r.int(101, 999)
@@ -285,6 +290,7 @@ const A6: Technique = {
   id: 'mm.a6', v: 1, strand: 'A', title: 'Round up, then take back (adding)', prereqs: ['mm.a4'],
   when: 'Adding a number that ends in 7, 8 or 9 (or 97-99, or a price like $4.99).',
   softTime: [3, 5, 8],
+  ranges: ['2-digit plus a number ending in 7, 8 or 9', '3-digit plus a number just under a hundred', 'Two prices ending in .95 to .99'],
   gen(r, tier) {
     if (tier === 1) {
       const a = r.int(11, 89), b = r.int(1, 8) * 10 + r.int(7, 9)
@@ -348,6 +354,7 @@ const A7: Technique = {
   id: 'mm.a7', v: 1, strand: 'A', title: 'Subtracting left to right', prereqs: ['mm.a4'],
   when: 'Subtracting: take away the hundreds and tens first, then the ones.',
   softTime: [4, 5, 8],
+  ranges: ['2-digit subtraction, no borrowing', '2-digit subtraction with borrowing', '3-digit subtraction with borrowing'],
   gen(r, tier) {
     const [a, b] = until(() => {
       const bo = r.int(1, 5)
@@ -391,6 +398,7 @@ const A8: Technique = {
   id: 'mm.a8', v: 1, strand: 'A', title: 'Round up, then give back (subtracting)', prereqs: ['mm.a7'],
   when: 'Subtracting a number that ends in 7, 8 or 9: take away the round number, then add back.',
   softTime: [4, 5, 7],
+  ranges: ['2-digit minus a number ending in 7, 8 or 9', '3-digit minus a 2-digit number ending in 7, 8 or 9', '3-digit minus a 3-digit number ending in 7, 8 or 9'],
   gen(r, tier) { return a8Pick(this.id, r, tier, false) },
   decoy(r, tier) { return a8Pick(this.id, r, tier, true) },
   applies: (p) => ones(pnum(p, 'b')) >= 7,
@@ -420,6 +428,7 @@ const A9: Technique = {
   id: 'mm.a9', v: 1, strand: 'A', title: 'Count up', prereqs: ['mm.a2'],
   when: 'Subtracting from a number just past a round hundred or thousand (503 − 278): count up from the smaller one.',
   softTime: [4, 6, 9],
+  ranges: ['Just past 100, minus a 2-digit number', 'Just past a hundred, minus a 3-digit number', 'Just past a thousand, minus a 4-digit number'],
   gen(r, tier) {
     const [a, b] = until(() => {
       if (tier === 1) return [100 + r.int(0, 9), r.int(51, 99)]
@@ -459,6 +468,7 @@ const A10: Technique = {
   id: 'mm.a10', v: 1, strand: 'A', title: 'Shift both numbers', prereqs: ['mm.a7'],
   when: 'Subtracting a number that ends in 6-9: add the same amount to both so the second one is round.',
   softTime: [4, 5, 8],
+  ranges: ['2-digit minus a number ending in 6 to 9', '3-digit minus a 2-digit number ending in 6 to 9', '3-digit minus a 3-digit number ending in 6 to 9'],
   gen(r, tier) {
     const [a, b] = until(() => {
       const a = tier === 1 ? r.int(21, 99) : r.int(110, 999)
@@ -508,6 +518,7 @@ const A11: Technique = {
   id: 'mm.a11', v: 1, strand: 'A', title: 'Add a list by pairing tens', prereqs: ['mm.a1', 'mm.a5'],
   when: 'Adding a list: first pair up numbers that make a ten (or a whole dollar).',
   softTime: [6, 10, 14],
+  ranges: ['Lists of 1-digit numbers', 'Lists of 2-digit numbers', 'Lists of prices'],
   gen(r, tier) { return a11Pick(this.id, r, tier, false) },
   decoy(r, tier) { return a11Pick(this.id, r, tier, true) },
   applies: (p) => findPairs((p.params.xs as string[]).map((x) => dec(x)), p.tier === 3).length >= 2,
@@ -563,6 +574,7 @@ const A12: Technique = {
   id: 'mm.a12', v: 1, strand: 'A', title: 'Round decimals, then adjust', prereqs: ['mm.a6'],
   when: 'Adding or subtracting a decimal just under a whole number (2.9, 3.99, 3.75): use the whole number, then fix up.',
   softTime: [5, 7, 10],
+  ranges: ['Tenths, rounding one up', 'Prices, rounding one up', 'Tenths with prices, rounding one up'],
   gen(r, tier) { return a12Pick(this.id, r, tier, false) },
   decoy(r, tier) { return a12Pick(this.id, r, tier, true) },
   applies(p) {
@@ -614,6 +626,7 @@ const A13: Technique = {
   id: 'mm.a13', v: 1, strand: 'A', title: 'Negative numbers', prereqs: ['mm.a7'],
   when: 'Adding and subtracting with negatives: find the difference, then decide the sign.',
   softTime: [4, 6, 9],
+  ranges: ['Negatives with 1-digit numbers', 'Negatives with 2-digit numbers', 'Negatives with 3-digit numbers or decimals'],
   gen(r, tier) {
     const decimals = tier === 3 && r.bool() // tier 3: both whole 3-digit numbers, or both decimals
     const pickN = (): Dec => tier === 1 ? I(r.int(1, 9)) : tier === 2 ? I(r.int(11, 99))
@@ -659,6 +672,7 @@ const A14: Technique = {
   id: 'mm.a14', v: 1, strand: 'A', title: 'Check a sum with digit sums', prereqs: ['mm.a5'],
   when: 'Checking an addition: the digit sums of the parts must match the digit sum of the answer.',
   softTime: [8, 12, 16],
+  ranges: ['Checking 2-digit sums', 'Checking 3-digit sums', 'Checking 4-digit sums or three numbers'],
   gen(r, tier) {
     const xs = a14Addends(r, tier)
     const real = xs.reduce((s, x) => s + x, 0)
