@@ -110,3 +110,12 @@ There's no Firebase Hosting site behind the proxy to serve it. That's harmless, 
 
 **33. npm audit advisories are accepted for now, because none of the affected code ships to the browser.**
 The moderate ones are in workbox-build's dependency tree (glob, minimatch), which only runs at build time. The high one is `@grpc/grpc-js`, pulled in by `@firebase/firestore`; only Firestore's Node build imports it, and its browser build has no reference to it (checked). Revisit when upstream releases fixes.
+
+**34. FTC coaching ships right after slice 1a, before more mental math and math.** The season is running now, and the league tournament (the first judging and alliance selection) comes about five weeks after it ships. The learner chose this timing.
+
+**35. In season, coaching gets two deep dives a week (three before an event) and up to 1.5 new cards a day until about 30 match-day cards are in. Game-specific cards retire at season end.** The rules change every year, so keeping last season's cards in rotation would cost reviews for nothing. General coaching cards stay.
+
+**36. FTCScout is the live data source; the FTC Events API isn't used; nothing is scraped.** FTCScout needs no key and allows cross-origin calls. The Events API's token can't be public, and FIRST's terms ban scraping.
+
+**37. Source Serif 4 isn't used in the samples.** It has a Reserved Font Name ("Source"), and subsetting makes a Modified Version that couldn't keep the name. If Graph Paper wins, passages use another OFL serif with no reserved name, or the unmodified upstream file.
+
