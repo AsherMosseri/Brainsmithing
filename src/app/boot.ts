@@ -5,6 +5,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth'
 import { createSchedulers } from '../engine/fsrs.ts'
 import { GRAPH } from '../subjects/mental/catalog.ts'
 import { openLocal } from '../sync/local.ts'
+import { measureSkew } from '../sync/clock.ts'
 import { firestoreRemote } from '../sync/remote.ts'
 import { EventStore } from '../sync/store.ts'
 import { canSignIn, finishRedirect, firebase, isOwner } from './firebase.ts'
@@ -18,6 +19,8 @@ export interface Booted {
   /** Signed in as the owner and connected; false for a guest (local-only) or signed out. */
   signedIn: () => User | null
   onUser: (fn: (u: User | null) => void) => () => void
+  /** Server time minus this device's, in ms, or null before the first check (or offline). Flag when isSkewed. */
+  clockSkew: () => number | null
 }
 
 export async function boot(): Promise<Booted> {
@@ -27,6 +30,9 @@ export async function boot(): Promise<Booted> {
     random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
   })
   let user: User | null = null
+  let skew: number | null = null
+  const checkClock = () => { void measureSkew().then((s) => { if (s !== null) skew = s }) }
+  checkClock()
   const listeners = new Set<(u: User | null) => void>()
   if (canSignIn(location.host)) {
     const { auth, db } = firebase()
@@ -37,7 +43,7 @@ export async function boot(): Promise<Booted> {
       for (const fn of listeners) fn(user)
       if (user && !connected) {
         connected = true
-        const pull = () => { void store.pull().catch(() => undefined) }
+        const pull = () => { void store.pull().catch(() => undefined); checkClock() }
         void store.connect(firestoreRemote(db, user.uid, store.writer, local)).catch(() => undefined)
         addEventListener('focus', pull)
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull() })
@@ -50,5 +56,6 @@ export async function boot(): Promise<Booted> {
     store,
     signedIn: () => user,
     onUser: (fn) => { listeners.add(fn); return () => listeners.delete(fn) },
+    clockSkew: () => skew,
   }
 }

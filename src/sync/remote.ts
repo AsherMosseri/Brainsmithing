@@ -9,6 +9,8 @@ import {
 import { mergeBuckets, placeEvent, type OpenBucket } from './buckets.ts'
 import type { Ev } from './events.ts'
 import { getMeta, setMeta, type LocalStore } from './local.ts'
+import { addUsage, overLimit, type Usage } from './usage.ts'
+import { studyDay } from '../engine/day.ts'
 import type { Pending, Remote } from './store.ts'
 
 /** Re-read buckets changed up to this long before the last sync, to cover clock and commit races. */
@@ -35,12 +37,12 @@ const logCol = (db: Firestore, uid: string) => collection(db, 'users', uid, 'log
  * pending while offline, which is what the "n unsynced" badge counts).
  */
 export function appendEvents(db: Firestore, uid: string, writer: string, open: OpenBucket | null, items: readonly Pending[]) {
-  if (items.length === 0) return { open, acked: Promise.resolve() }
+  if (items.length === 0) return { open, acked: Promise.resolve(), writes: 0 }
   const { open: next, writes } = bucketWrites(writer, open, items)
   const acked = Promise.all(
     [...writes].map(([bid, ev]) => setDoc(doc(logCol(db, uid), bid), { ev, u: serverTimestamp() }, { merge: true })),
   ).then(() => undefined)
-  return { open: next, acked }
+  return { open: next, acked, writes: writes.size }
 }
 
 /**
@@ -66,19 +68,28 @@ export async function fetchSince(db: Firestore, uid: string, sinceMs: number | n
  */
 export function firestoreRemote(db: Firestore, uid: string, writer: string, local: LocalStore): Remote {
   let chain: Promise<unknown> = Promise.resolve()
+  /** This device's billed reads and writes today, for the dev-only alert. */
+  const count = async (reads: number, writes: number) => {
+    const u = addUsage((await getMeta<Usage>(local, 'fsUsage')) ?? null, studyDay(new Date()), reads, writes)
+    await setMeta(local, 'fsUsage', u)
+    const over = overLimit(u)
+    if (import.meta.env.DEV && over.length) console.warn(`Firestore usage today: ${u.reads} reads, ${u.writes} writes (over the ${over.join(' and ')} alert)`)
+  }
   return {
     append(items) {
       const placed = chain.then(async () => {
         const open = (await getMeta<OpenBucket>(local, 'openBucket')) ?? null
         const w = appendEvents(db, uid, writer, open, items)
         await setMeta(local, 'openBucket', w.open)
+        await count(0, w.writes)
         return w.acked
       })
       chain = placed.catch(() => undefined)
       return placed.then((acked) => acked)
     },
     async fetchSince(since) {
-      const { buckets, maxU } = await fetchSince(db, uid, since)
+      const { buckets, maxU, reads } = await fetchSince(db, uid, since)
+      await count(Math.max(1, reads), 0) // a query that matches nothing still bills one read
       return { events: mergeBuckets(buckets), maxU }
     },
     waitForPending: () => waitForPendingWrites(db),
