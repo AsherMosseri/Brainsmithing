@@ -1,0 +1,251 @@
+// A day's mental-math session while it is the only subject (slice 1a).
+// The numbers are the plan's: 10/20/30-minute sessions, reviews at most 40%,
+// a 10-item warm-up round (4 learning, 4 review, 2 decoys), a lesson gate of
+// 5 of 6 including the last 3, at most 2 tricks being learned at once.
+
+import { studyDay } from '../../engine/day.ts'
+import type { Derived } from '../../engine/fold.ts'
+import { isDue, reviewedToday } from '../../engine/fsrs.ts'
+import { medianMs } from '../../engine/timing.ts'
+import type { Rng } from '../../engine/rng.ts'
+import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
+import { byId } from '../../gen/mental/index.ts'
+import { GRAPH, ORDER, probed, statusOf, type Status } from './catalog.ts'
+
+export type Length = 10 | 20 | 30
+
+/** Minutes per part of a session, by length. "deep" is the lesson or practice. */
+export const MINUTES: Record<Length, { warmup: number; review: number; deep: number }> = {
+  10: { warmup: 2, review: 4, deep: 4 },
+  20: { warmup: 3, review: 8, deep: 9 },
+  30: { warmup: 3, review: 12, deep: 15 },
+}
+export const LIGHT_MINUTES = 10
+export const ROUND = { learning: 4, review: 4, decoy: 2 } as const
+export const GATE = { items: 6, needed: 5, lastClean: 3 } as const
+export const BASELINE_PER_TECH = 2
+/** A lesson's untimed part takes about this long. */
+export const LESSON_MINUTES = 5
+export const MAX_LEARNING = 2
+export const GAP_DAYS = 3
+export const CATCHUP_FACTOR = 1.5
+/** Seconds of reading feedback per item, on top of answering. */
+export const FEEDBACK_S = 4
+
+export interface DayInput {
+  d: Derived
+  now: Date
+  len: Length
+  /** After bedtime: light review only. */
+  light: boolean
+  /** Pause switch: no new tricks. */
+  paused: boolean
+}
+
+/** Seconds per mental-math item including feedback, from Asher's own times when there are some. */
+export function itemSeconds(d: Derived): number {
+  const times = ORDER.flatMap((id) => d.skills[id]?.times ?? [])
+  const m = medianMs(times)
+  return Math.round((m === null ? 8 : m / 1000) + FEEDBACK_S)
+}
+
+export function statuses(d: Derived, today: number): Map<string, Status> {
+  return new Map(ORDER.map((id) => [id, statusOf(d, id, today)]))
+}
+
+/** Due technique cards, oldest due first, and the most advanced first within a day (so implicit credit lands first). */
+export function dueTechs(d: Derived, today: number): string[] {
+  return ORDER.filter((id) => {
+    const c = d.cards[id]
+    return c !== undefined && isDue(c, today) && !reviewedToday(c, today)
+  }).sort((a, b) => d.cards[a].dueDay - d.cards[b].dueDay || (GRAPH.depth.get(b) ?? 0) - (GRAPH.depth.get(a) ?? 0))
+}
+
+export interface LessonPick {
+  tech: string
+  continuing: boolean
+}
+
+/** Continue a started lesson, or start the next new trick whose prerequisites are being learned or known. */
+export function chooseLesson(d: Derived, today: number, opts: { paused: boolean; catchup: boolean }): LessonPick | null {
+  if (opts.paused) return null
+  const st = statuses(d, today)
+  const continuing = ORDER.find((id) => st.get(id) === 'lesson')
+  if (continuing) return { tech: continuing, continuing: true }
+  if (opts.catchup) return null
+  const learning = [...st.values()].filter((s) => s === 'lesson' || s === 'learning' || s === 'setback').length
+  if (learning >= MAX_LEARNING) return null
+  // One new trick a day while mental math is the only subject (my call).
+  if (ORDER.some((id) => d.marks[id]?.started === today)) return null
+  const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
+  const next = ORDER.find((id) => st.get(id) === 'new' && probed(d, id) && ready(id))
+  return next ? { tech: next, continuing: false } : null
+}
+
+export function lessonSlots(tech: string): Slot[] {
+  return [
+    { tech, role: 'explain', tier: 1 },
+    { tech, role: 'example', tier: 1, fade: 1 },
+    { tech, role: 'example', tier: 1, fade: 2 },
+    ...Array.from({ length: GATE.items }, (_, i): Slot => ({
+      tech, role: 'gate', tier: i < 2 ? 1 : 2, stepsHelp: i < GATE.items - GATE.lastClean,
+    })),
+  ]
+}
+
+export function baselineSlots(): Slot[] {
+  return Array.from({ length: BASELINE_PER_TECH }, () => ORDER.map((tech): Slot => ({ tech, role: 'baseline', tier: 2 }))).flat()
+}
+
+/** Reorder so no technique appears more than twice in a row (keeps the order otherwise). */
+export function spread(slots: Slot[]): Slot[] {
+  const out: Slot[] = []
+  const rest = [...slots]
+  while (rest.length) {
+    const i = rest.findIndex((s) => !(out.length >= 2 && out.at(-1)!.tech === s.tech && out.at(-2)!.tech === s.tech))
+    out.push(...rest.splice(i === -1 ? 0 : i, 1))
+  }
+  return out
+}
+
+/**
+ * The warm-up round: 4 learning, 4 review (due ones first) and 2 decoys. A
+ * technique the placement check hasn't seen gets a probe pair in place of two
+ * review items. Empty when nothing has been learned or placed yet.
+ */
+export function warmupSlots(d: Derived, today: number, r: Rng): Slot[] {
+  const st = statuses(d, today)
+  const learning = ORDER.filter((id) => st.get(id) === 'learning')
+  const known = ORDER.filter((id) => st.get(id) === 'known')
+  if (learning.length + known.length === 0) return []
+  const due = new Set(dueTechs(d, today))
+  const staleFirst = (ids: string[]) => [...ids].sort((a, b) =>
+    Number(due.has(b)) - Number(due.has(a)) || (d.skills[a]?.lastT ?? 0) - (d.skills[b]?.lastT ?? 0))
+  const cycle = (ids: string[], n: number) => (ids.length ? Array.from({ length: n }, (_, i) => ids[i % ids.length]) : [])
+  const learnPick = cycle(staleFirst(learning), ROUND.learning)
+  const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
+  const probe = ORDER.find((id) => st.get(id) === 'new' && !probed(d, id) && ready(id))
+  const reviewN = ROUND.review + (ROUND.learning - learnPick.length) - (probe ? 2 : 0)
+  const reviewPool = staleFirst(known.length ? known : learning)
+  const reviewPick = cycle(reviewPool, Math.max(0, reviewN))
+  const decoyPool = [...learning, ...known].filter((id) => byId.get(id)?.decoy)
+  const decoys = decoyPool.length ? Array.from({ length: ROUND.decoy }, () => r.pick(decoyPool)) : []
+  const slots: Slot[] = [
+    ...learnPick.map((tech): Slot => ({ tech, role: 'practice' })),
+    ...reviewPick.map((tech): Slot => ({ tech, role: 'review' })),
+    ...decoys.map((tech): Slot => ({ tech, role: 'decoy', decoy: true })),
+  ]
+  const mixed = spread(r.shuffle(slots))
+  // Probes go first, as a pair, so a miss can stop the branch before it's used elsewhere.
+  return probe ? [{ tech: probe, role: 'probe', tier: 2 }, { tech: probe, role: 'probe', tier: 2 }, ...mixed] : mixed
+}
+
+/** Practice for the deep-dive slot: blocked items on tricks being learned, then mixed rounds with decoys. */
+export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[] {
+  const st = statuses(d, today)
+  const learning = ORDER.filter((id) => st.get(id) === 'learning')
+  const pool = ORDER.filter((id) => st.get(id) === 'learning' || st.get(id) === 'known')
+  if (pool.length === 0) return []
+  const blocked = learning.flatMap((tech) => Array.from({ length: 3 }, (): Slot => ({ tech, role: 'practice' })))
+  const decoyPool = pool.filter((id) => byId.get(id)?.decoy)
+  const mixed: Slot[] = []
+  while (blocked.length + mixed.length < n) {
+    const round: Slot[] = Array.from({ length: 8 }, (): Slot => ({ tech: r.pick(pool), role: 'practice' }))
+    if (decoyPool.length) round.push({ tech: r.pick(decoyPool), role: 'decoy', decoy: true }, { tech: r.pick(decoyPool), role: 'decoy', decoy: true })
+    mixed.push(...spread(r.shuffle(round)))
+  }
+  return [...blocked, ...mixed].slice(0, n)
+}
+
+/** Mean explicit reviews per active day over the last 28 days. */
+export function avgReviews(d: Derived, today: number): number {
+  const active = Object.entries(d.days).filter(([k, v]) => Number(k) > today - 28 && Number(k) < today && v.ms > 0)
+  return active.length ? active.reduce((s, [, v]) => s + v.rv, 0) / active.length : 0
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+export function planDay(input: DayInput, r: Rng): Plan {
+  const { d, len, light, paused } = input
+  const today = studyDay(input.now)
+  const secs = itemSeconds(d)
+  const due = dueTechs(d, today)
+  const anyMental = ORDER.some((id) => d.skills[id] !== undefined)
+
+  if (light) {
+    const cap = Math.floor((LIGHT_MINUTES * 60) / secs)
+    const slots = due.slice(0, cap).map((tech): Slot => ({ tech, role: 'review' }))
+    const line = slots.length
+      ? `Light review: ${plural(slots.length, 'trick', 'tricks')}, then done for today.`
+      : 'Nothing due. Done for today; this keeps until tomorrow.'
+    return {
+      mode: 'light', due: due.length, planned: slots.length, line,
+      minutes: Math.max(1, Math.round((slots.length * secs) / 60)),
+      blocks: slots.length ? [{ kind: 'review', slots, budgetS: LIGHT_MINUTES * 60 }] : [],
+    }
+  }
+
+  if (!anyMental) {
+    const base = baselineSlots()
+    return {
+      mode: 'first', due: 0, planned: 0,
+      line: 'A quick mental-math check to see what you already know, then your first trick.',
+      minutes: Math.round((base.length * secs) / 60) + LESSON_MINUTES,
+      blocks: [
+        { kind: 'baseline', slots: base, budgetS: null },
+        {
+          kind: 'lesson', slots: [], budgetS: null,
+          resolve: (dd) => {
+            const pick = chooseLesson(dd, today, { paused, catchup: false })
+            return pick ? { tech: pick.tech, slots: lessonSlots(pick.tech) } : null
+          },
+        },
+      ],
+    }
+  }
+
+  const m = MINUTES[len]
+  const gap = d.lastEnd ? today - d.lastEnd.day : 0
+  const catchup = gap >= GAP_DAYS || d.settings.catchup?.val === true
+  let reviewCap = Math.floor((m.review * 60) / secs)
+  if (catchup) reviewCap = Math.min(reviewCap, Math.max(1, Math.round(CATCHUP_FACTOR * avgReviews(d, today))))
+
+  const lesson = chooseLesson(d, today, { paused, catchup })
+  const blocks: Block[] = []
+  // On a day a new trick starts, its lesson replaces the warm-up round.
+  const warm = lesson && !lesson.continuing ? [] : warmupSlots(d, today, r)
+  // Due items in the warm-up are that day's reviews; they count against the cap.
+  const dueInWarm = due.filter((id) => warm.some((s) => s.tech === id && !s.decoy && s.role !== 'probe'))
+  const warmDue = dueInWarm.slice(0, reviewCap)
+  if (warm.length) blocks.push({ kind: 'warmup', slots: warm, budgetS: Math.max(m.warmup * 60, warm.length * secs) })
+  const reviewList = due.filter((id) => !warmDue.includes(id)).slice(0, Math.max(0, reviewCap - warmDue.length))
+  if (reviewList.length) blocks.push({ kind: 'review', slots: reviewList.map((tech): Slot => ({ tech, role: 'review' })), budgetS: m.review * 60 })
+  const unusedReview = Math.max(0, m.review * 60 - (warmDue.length + reviewList.length) * secs)
+  let deepS = m.deep * 60 + unusedReview
+  if (lesson) {
+    blocks.push({ kind: 'lesson', tech: lesson.tech, slots: lessonSlots(lesson.tech), budgetS: null })
+    deepS -= LESSON_MINUTES * 60
+  }
+  if (deepS >= 120) {
+    const practice = practiceSlots(d, today, r)
+    if (practice.length) blocks.push({ kind: 'practice', slots: practice, budgetS: deepS })
+  }
+
+  const planned = warmDue.length + reviewList.length
+  const parts: string[] = []
+  if (warm.length) parts.push('a mental-math warm-up')
+  if (reviewList.length) parts.push(`${plural(reviewList.length, 'trick', 'tricks')} to review`)
+  const title = lesson ? byId.get(lesson.tech)!.title.toLowerCase() : ''
+  const deep = lesson ? (lesson.continuing ? `back to ${title}` : `a new trick: ${title}`)
+    : blocks.some((b) => b.kind === 'practice') ? 'practice' : ''
+  let line = parts.length ? parts.join(', ') : ''
+  if (deep) line = line ? `${line}, then ${deep}` : deep
+  line = line ? line[0].toUpperCase() + line.slice(1) + '.' : 'Nothing to do today. This keeps until tomorrow.'
+  const mode: Mode = catchup ? 'catchup' : 'normal'
+  if (catchup && due.length > planned) {
+    const sessions = Math.ceil(due.length / Math.max(1, reviewCap))
+    line = `Catching up: about ${plural(sessions, 'session', 'sessions')} left. ${line}`
+  }
+  const minutes = Math.round(blocks.reduce((s, b) => s + (b.budgetS ?? (b.kind === 'lesson' ? LESSON_MINUTES * 60 : b.slots.length * secs)), 0) / 60)
+  return { mode, blocks, minutes, line, due: due.length, planned }
+}

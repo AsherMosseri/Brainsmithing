@@ -3,7 +3,7 @@
 // ~150k events.
 
 /** Event kinds. */
-export type Kind = 'rv' | 'at' | 'gr' | 'ss' | 'fx' | 'st'
+export type Kind = 'rv' | 'at' | 'gr' | 'ss' | 'fx' | 'st' | 'mk'
 
 interface Base {
   k: Kind
@@ -56,6 +56,8 @@ export interface AttemptEv extends Base {
   /** Which block the attempt was in (warm-up, review, learn, placement, ...). */
   blk?: string
   self?: boolean
+  /** For a twin: the id of the missed attempt it follows. Its grade is the pair's grade. */
+  tw?: string
 }
 
 /** A writing, speech or handwriting grade pointing at a submission. */
@@ -73,13 +75,23 @@ export interface SessionEv extends Base {
   k: 'ss'
   phase: 'start' | 'end'
   len?: number
+  /** At the end: due reviews the session didn't reach (they wait for tomorrow). */
+  left?: number
 }
 
 /** A correction ("I was right", a typo) pointing at another event. */
 export interface FixEv extends Base {
   k: 'fx'
   ref: string
-  fix: 'right' | 'void'
+  /** right: re-score as correct. void: drop it. report: flag it for checking, scoring unchanged. */
+  fix: 'right' | 'void' | 'report'
+}
+
+/** A skill milestone: lesson started, placed by a probe, lesson gate passed or failed, set back a day, lesson stopped. */
+export interface MarkEv extends Base {
+  k: 'mk'
+  skill: string
+  mark: 'started' | 'placed' | 'passed' | 'gate-fail' | 'setback' | 'stopped'
 }
 
 /** A settings change. Folded newest-wins, ties broken by writer. */
@@ -89,7 +101,7 @@ export interface SettingEv extends Base {
   val: unknown
 }
 
-export type Ev = ReviewEv | AttemptEv | GradeEv | SessionEv | FixEv | SettingEv
+export type Ev = ReviewEv | AttemptEv | GradeEv | SessionEv | FixEv | SettingEv | MarkEv
 
 /** An event with its id, as held in memory after reading buckets. */
 export type Stored = Ev & { id: string }

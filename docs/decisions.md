@@ -125,3 +125,17 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 
 **40. Generated items carry a canonical expression that an independent exact evaluator re-checks.** Every strand A technique passes 10,000 seeds per tier plus decoys, and a snapshot of fixed seeds fails if output changes without a version bump.
 
+
+**41. Mental-math prerequisite edges weigh 0.35.** A trick exercises its prerequisites without fully reviewing them, so implicit credit is partial: about three Goods on a trick add up to one credited review of each prerequisite. Tunable once real review data exists.
+
+**42. One new trick a day while mental math is the only subject.** At most 2 tricks are being learned at once anyway; this keeps a second same-day session from starting another.
+
+**43. Placement needs right and reasonably quick.** A trick is placed when both of its check items are right, each within 1.5 times the trick's soft time plus this device's time to copy a number. Right but slow means the trick is taught, since speed is what the trick is for.
+
+**44. The twin-first rule covers placed tricks.** A placed trick gets a card only when a miss is followed by a missed twin; a miss with a correct twin is a slip.
+
+**45. A failure pulls only direct dependents forward**, to within round(1 / edge weight) days: tomorrow on a main-chain edge, 3 days on a mental-math edge.
+
+**46. "Recent lapse" for implicit credit means an Again in the last 14 days.** Credit that can't be applied waits, capped at 2.
+
+**47. Retries wait out a lesson's gate** and come back right after it, so a lesson's six gate items aren't interrupted.

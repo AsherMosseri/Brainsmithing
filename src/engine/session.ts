@@ -1,0 +1,49 @@
+// The shapes a day's plan is made of. A plan is a list of blocks; each block
+// is a list of slots ("a review item for A6"), and the runner turns each slot
+// into a concrete item when it's served, so difficulty tracks the latest estimate.
+
+import type { Tier } from '../gen/mental/types.ts'
+import type { Derived } from './fold.ts'
+
+export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice'
+
+export type Role =
+  | 'baseline' | 'probe' | 'review' | 'practice' | 'decoy'
+  | 'explain' | 'example' | 'gate' | 'twin' | 'retry'
+
+export interface Slot {
+  tech: string
+  role: Role
+  decoy?: boolean
+  /** Fixed tier (lessons, placement); otherwise chosen to match the target difficulty. */
+  tier?: Tier
+  /** Faded example: how many of the last worked steps are hidden. */
+  fade?: 1 | 2
+  /** Lesson gate items: whether "Show steps" is offered. */
+  stepsHelp?: boolean
+}
+
+export interface Block {
+  kind: BlockKind
+  /** The lesson's or practice's technique, when it has one. */
+  tech?: string
+  slots: Slot[]
+  /** Soft time budget in seconds; null runs every slot (baseline, lesson). */
+  budgetS: number | null
+  /** Chooses the block's content when it starts (the first session's lesson depends on the baseline). */
+  resolve?: (d: Derived) => { tech: string; slots: Slot[] } | null
+}
+
+export type Mode = 'first' | 'normal' | 'light' | 'catchup'
+
+export interface Plan {
+  mode: Mode
+  blocks: Block[]
+  /** Rough length, for the home screen. */
+  minutes: number
+  /** One plain sentence for the home screen. */
+  line: string
+  /** Due reviews today, and how many fit in this session. */
+  due: number
+  planned: number
+}
