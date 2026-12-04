@@ -77,9 +77,15 @@ export function chooseLesson(d: Derived, today: number, opts: { paused: boolean;
   if (learning >= MAX_LEARNING) return null
   // One new trick a day while mental math is the only subject (my call).
   if (ORDER.some((id) => d.marks[id]?.started === today)) return null
-  const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
-  const next = ORDER.find((id) => st.get(id) === 'new' && probed(d, id) && ready(id))
+  const next = readyNew(d, today)[0]
   return next ? { tech: next, continuing: false } : null
+}
+
+/** New tricks whose prerequisites are being learned or known, in curriculum order. */
+export function readyNew(d: Derived, today: number): string[] {
+  const st = statuses(d, today)
+  const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
+  return ORDER.filter((id) => st.get(id) === 'new' && probed(d, id) && ready(id))
 }
 
 export function lessonSlots(tech: string): Slot[] {
@@ -249,3 +255,63 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const minutes = Math.round(blocks.reduce((s, b) => s + (b.budgetS ?? (b.kind === 'lesson' ? LESSON_MINUTES * 60 : b.slots.length * secs)), 0) / 60)
   return { mode, blocks, minutes, line, due: due.length, planned }
 }
+
+// ---------- swapping a block ----------
+
+export interface Alternative {
+  /** Shown on the swap button, e.g. "Focus on Make a ten". */
+  label: string
+  block: Block
+}
+
+/** The weakest trick in use: lowest skill estimate, then the longest unseen. */
+export function weakest(d: Derived, today: number): string | null {
+  const st = statuses(d, today)
+  const pool = ORDER.filter((id) => st.get(id) === 'learning' || st.get(id) === 'known')
+  if (!pool.length) return null
+  return [...pool].sort((a, b) => (d.skills[a]?.v ?? 0) - (d.skills[b]?.v ?? 0) || (d.skills[a]?.lastT ?? 0) - (d.skills[b]?.lastT ?? 0))[0]
+}
+
+/** A "pick your method" round: every trick in use mixed, about 3 in 10 decoys or no-trick items. */
+export function mixedSlots(d: Derived, today: number, r: Rng, n: number): Slot[] {
+  const st = statuses(d, today)
+  const pool = ORDER.filter((id) => st.get(id) === 'learning' || st.get(id) === 'known')
+  if (!pool.length) return []
+  const decoyPool = pool.filter((id) => byId.get(id)?.decoy)
+  const decoys = decoyPool.length ? Math.round(n * 0.3) : 0
+  const slots: Slot[] = [
+    ...Array.from({ length: n - decoys }, (): Slot => ({ tech: r.pick(pool), role: 'practice' })),
+    ...Array.from({ length: decoys }, (): Slot => ({ tech: r.pick(decoyPool), role: 'decoy', decoy: true })),
+  ]
+  return spread(r.shuffle(slots))
+}
+
+/**
+ * Up to 2 alternatives for a block that hasn't started. Review and placement
+ * blocks have none: the scheduler owns review timing, and placement runs once.
+ */
+export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternative[] {
+  if (b.resolve || b.kind === 'review' || b.kind === 'baseline') return []
+  const today = studyDay(now)
+  const size = b.slots.length
+  const out: Alternative[] = []
+  const weak = weakest(d, today)
+  if (b.kind === 'lesson') {
+    const continuing = b.tech !== undefined && statuses(d, today).get(b.tech) === 'lesson'
+    const other = continuing ? undefined : readyNew(d, today).find((id) => id !== b.tech)
+    if (other) out.push({ label: `Learn ${byId.get(other)!.title} instead`, block: { kind: 'lesson', tech: other, slots: lessonSlots(other), budgetS: null } })
+    const practice = practiceSlots(d, today, r)
+    if (practice.length) out.push({ label: 'Practice instead', block: { kind: 'practice', slots: practice, budgetS: LESSON_MINUTES * 60 } })
+    return out
+  }
+  if (weak) out.push({ label: `Focus on ${byId.get(weak)!.title}`, block: { kind: b.kind, slots: Array.from({ length: size }, (): Slot => ({ tech: weak, role: 'practice' })), budgetS: b.budgetS } })
+  const mixed = mixedSlots(d, today, r, size)
+  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS } })
+  return out
+}
+
+/** The plan with block i swapped (from the home screen, before Begin). */
+export function swapBlock(plan: Plan, i: number, alt: Alternative): Plan {
+  return { ...plan, blocks: plan.blocks.map((b, k) => (k === i ? alt.block : b)) }
+}
+
