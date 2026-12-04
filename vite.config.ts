@@ -1,12 +1,15 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { licenses } from './scripts/vite-licenses.ts'
 
 const FIREBASE_HOST = 'https://brainsmithing.firebaseapp.com'
 
 export default defineConfig({
   plugins: [
     react(),
+    // The service worker is built on its own; Workbox goes in by name.
+    licenses({ extra: ['workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'workbox-expiration'] }),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
@@ -24,7 +27,7 @@ export default defineConfig({
         theme_color: '#f2f2ef',
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2,txt}'],
         // /diag is a standalone page served from the network, never the app shell.
         globIgnores: ['diag/**', 'samples/**'],
       },
