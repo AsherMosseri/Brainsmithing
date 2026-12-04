@@ -1,0 +1,48 @@
+import type { Rng } from '../../engine/rng.ts'
+import type { Dec } from '../dec.ts'
+
+export type Tier = 1 | 2 | 3
+export type Strand = 'A' | 'B' | 'C' | 'D' | 'E'
+
+export type Answer =
+  | { kind: 'num'; value: Dec; places: number }
+  | { kind: 'yesno'; value: boolean }
+
+/** One worked line, shown after a miss with the learner's own numbers. */
+export interface Step {
+  text: string
+  /** The running value after this line, when there is one. */
+  value?: Dec
+}
+
+export interface Problem {
+  tech: string
+  tier: Tier
+  /** A decoy: the trick doesn't apply here, or another trick is clearly better. */
+  decoy: boolean
+  /** JSON-safe numbers the item was built from (decimals as strings). */
+  params: Record<string, string | number | boolean | string[]>
+  prompt: string
+  /** Canonical arithmetic for the independent check, e.g. "50 − 43.27". */
+  expr: string
+  answer: Answer
+  /** Item difficulty for the ability model (hand-set, re-fitted offline). */
+  b: number
+}
+
+export interface Technique {
+  id: string
+  /** Generator version: bump whenever output for a fixed seed changes. */
+  v: number
+  strand: Strand
+  title: string
+  when: string
+  prereqs: readonly string[]
+  /** Soft time targets in seconds per tier (starting guesses). */
+  softTime: readonly [number, number, number]
+  gen(r: Rng, tier: Tier): Problem
+  decoy?(r: Rng, tier: Tier): Problem
+  /** Whether the trick is the right tool for these numbers. */
+  applies(p: Problem): boolean
+  steps(p: Problem): Step[]
+}
