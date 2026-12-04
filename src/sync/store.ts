@@ -176,6 +176,10 @@ export class EventStore {
     return new Response(stream).blob()
   }
 
+  /** When this device last saved a backup (for the 14-day nudge). */
+  async lastBackup(): Promise<number | null> { return (await getMeta<number>(this.local, 'lastBackup')) ?? null }
+  async markBackedUp(): Promise<void> { await setMeta(this.local, 'lastBackup', this.now()) }
+
   /** Add a backup's events (already-known ones are skipped), re-send the new ones, and rebuild. */
   importBackup(file: Blob): Promise<{ added: number }> {
     return this.serial(async () => {
