@@ -1,0 +1,43 @@
+// After a miss, point at the first step that went wrong, but only when the
+// code can tell. Steps that carry a running value form a chain; each one
+// changes the total by a known amount. A wrong answer that is off by exactly
+// minus that amount means the step was skipped; off by minus twice that
+// amount means it went the wrong way (added instead of took back). Anything
+// else (a dropped carry, a slip inside a step) stays unmarked, and so does an
+// answer off by a power of ten above its last place (10 on a whole number,
+// 0.1 on cents), which a dropped carry explains just as well.
+
+import { abs, add, cmp, eq, neg, sub, type Dec } from '../dec.ts'
+import type { Step } from './types.ts'
+
+export interface Misstep {
+  /** Index into the steps array. */
+  step: number
+  kind: 'skipped' | 'backwards'
+}
+
+export function firstWrongStep(steps: readonly Step[], answer: Dec, resp: Dec, places = 0): Misstep | null {
+  const off = sub(resp, answer)
+  if (off.n === 0n) return null
+  if (powerOfTen(abs(off)) && cmp(abs(off), { n: 1n, s: places }) > 0) return null
+  let prev: Dec | undefined
+  for (let i = 0; i < steps.length; i++) {
+    const v = steps[i].value
+    if (v === undefined) continue
+    if (prev !== undefined) {
+      const change = sub(v, prev)
+      if (change.n !== 0n) {
+        if (eq(off, neg(change))) return { step: i, kind: 'skipped' }
+        if (eq(off, neg(add(change, change)))) return { step: i, kind: 'backwards' }
+      }
+    }
+    prev = v
+  }
+  return null
+}
+
+function powerOfTen(d: Dec): boolean {
+  let n = d.n
+  while (n % 10n === 0n) n /= 10n
+  return n === 1n
+}
