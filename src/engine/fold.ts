@@ -1,23 +1,45 @@
 // Derived state is a pure, versioned fold over the event log in canonical
 // order, with corrections applied first. Any two devices holding the same
-// events compute the same state.
+// events (and the same skill graph) compute the same state.
 
 import type { Stored } from '../sync/events.ts'
 import { compareEvents, parseEventId } from '../sync/ids.ts'
-import { update, type Estimate } from './elo.ts'
-import { newCard, review, type CardState, type Schedulers } from './fsrs.ts'
+import { studyDay } from './day.ts'
+import { initialBeta, predict, update, type Estimate } from './elo.ts'
+import { newCard, review, reviewedToday, type CardState, type Schedulers } from './fsrs.ts'
 import { Grade } from './grades.ts'
+import { creditTargets, pullDays, type SkillGraph } from './graph.ts'
 import { groupOf, isFluency, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
 export const FOLD_VERSION = 1
 
+/** A predicted success at or above this, answered wrong, is a surprise miss. */
+export const SURPRISE_P = 0.8
+/** A lapse this many days back or fewer blocks implicit credit. */
+export const RECENT_LAPSE_DAYS = 14
+/** Implicit credit skips cards harder than this (FSRS difficulty, 1-10). */
+export const CREDIT_MAX_DIFFICULTY = 7
+
 export interface SkillState extends Estimate {
   attempts: number
   /** Valid correct times (ms), newest last, at most 20. */
   times: number[]
   lastT: number
+  /** The last 3 attempts: true where it was a surprise miss. */
+  last3: boolean[]
+}
+
+export interface Marks {
+  started?: number
+  placed?: number
+  passed?: number
+  /** Lesson gate failures on one study day. */
+  gateFails?: { day: number; n: number }
+  setback?: number
+  /** Lessons stopped by the frustration guard on one study day. */
+  stops?: { day: number; n: number }
 }
 
 export interface Derived {
@@ -26,69 +48,149 @@ export interface Derived {
   skills: Record<string, SkillState>
   cards: Record<string, CardState>
   settings: Record<string, { val: unknown; t: number; w: string }>
+  marks: Record<string, Marks>
+  /** Implicit credit waiting to become a review, per skill card. */
+  credit: Record<string, number>
+  /** Study day of each card's last Again. */
+  lastAgain: Record<string, number>
+  /** The first graded review of each day per card, newest last, at most 3. */
+  hist: Record<string, { day: number; g: Grade }[]>
+  /** Event ids marked "I was right" or reported, oldest first. */
+  anomalies: string[]
+  /** Per study day, the last DAYS_KEPT days: explicit reviews sent, and answering time. */
+  days: Record<number, { rv: number; ms: number }>
+  /** The last session end: its study day and how many due reviews it left. */
+  lastEnd: { day: number; left: number } | null
   /** Last folded event, for resuming. */
   last: { id: string; t: number } | null
   /** Event ids voided or re-scored by corrections. */
   fixed: Record<string, 'right' | 'void'>
 }
 
-export const empty = (): Derived => ({ fv: FOLD_VERSION, subjects: {}, skills: {}, cards: {}, settings: {}, last: null, fixed: {} })
+export const empty = (): Derived => ({
+  fv: FOLD_VERSION, subjects: {}, skills: {}, cards: {}, settings: {}, marks: {}, credit: {}, lastAgain: {}, hist: {},
+  anomalies: [], days: {}, lastEnd: null, last: null, fixed: {},
+})
 
-function clone(d: Derived): Derived {
-  return structuredClone(d)
-}
+export const DAYS_KEPT = 40
 
-/** Corrections are applied first: an "I was right" re-scores an attempt; a void drops it. */
+/** Corrections are applied first: an "I was right" re-scores an attempt; a void drops it. Reports don't change scoring. */
 function corrections(events: readonly Stored[], prior: Derived['fixed']): Derived['fixed'] {
   const out = { ...prior }
-  for (const e of events) if (e.k === 'fx') out[e.ref] = e.fix
+  for (const e of events) if (e.k === 'fx' && e.fix !== 'report') out[e.ref] = e.fix
   return out
 }
 
-function applyAnswer(
-  d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k: 'rv' }),
-) {
+/** A skill's ability estimate, or for an unseen skill the starting value from its prerequisites. */
+export function betaOf(d: Derived, skill: string, graph?: SkillGraph): number {
+  const k = d.skills[skill]
+  if (k) return k.v
+  const pre = (graph?.prereqs.get(skill) ?? []).map((e) => d.skills[e.id]?.v).filter((v): v is number => v !== undefined)
+  return initialBeta(pre)
+}
+
+const difficulty = (sch: Schedulers, c: CardState) => (sch.primary === '7' ? c.c7.difficulty : c.c6.difficulty)
+
+/** A Good on a skill credits its prerequisites; a full point of credit becomes a Good review (once a day). */
+function applyCredit(d: Derived, sch: Schedulers, g: SkillGraph, skill: string, now: Date) {
+  const today = studyDay(now)
+  for (const { id, w } of creditTargets(g, skill)) {
+    let credit = (d.credit[id] ?? 0) + w
+    const card = d.cards[id]
+    const lapsed = d.lastAgain[id] !== undefined && today - d.lastAgain[id] <= RECENT_LAPSE_DAYS
+    if (credit >= 1 && card && !reviewedToday(card, today) && !lapsed && difficulty(sch, card) <= CREDIT_MAX_DIFFICULTY) {
+      d.cards[id] = review(sch, card, Grade.Good, now)
+      credit -= 1
+    }
+    d.credit[id] = Math.min(2, Math.round(credit * 1000) / 1000)
+  }
+}
+
+/** A failure pulls the skills built on it forward, sooner for heavier edges. */
+function pullForward(d: Derived, g: SkillGraph, skill: string, today: number) {
+  for (const { id, w } of g.dependents.get(skill) ?? []) {
+    const card = d.cards[id]
+    if (card) d.cards[id] = { ...card, dueDay: Math.min(card.dueDay, today + pullDays(w)) }
+  }
+}
+
+function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k: 'rv' }), graph?: SkillGraph) {
   const fix = d.fixed[e.id]
   if (fix === 'void') return
   const ok = fix === 'right' ? true : e.ok
-  // A re-scored first review becomes Good; a wrong retry was never sent, so it stays unsent.
-  const g = fix === 'right' && e.g === Grade.Again ? Grade.Good : e.g
+  let g = e.g
+  // A re-scored review becomes Good. A twin carries the pair's grade, so re-scoring the
+  // missed first attempt also makes the pair Good. A wrong retry was never sent and stays unsent.
+  if (g !== null && (fix === 'right' || (e.k === 'at' && e.tw !== undefined && d.fixed[e.tw] === 'right'))) g = Grade.Good
   const skillId = e.skill
   const subj = subjectOf(skillId)
   const s0 = d.subjects[subj] ?? { v: 0, n: 0 }
-  const k0 = d.skills[skillId] ?? { v: 0, n: 0, attempts: 0, times: [], lastT: 0 }
+  const k0: SkillState = d.skills[skillId] ?? { v: betaOf(d, skillId, graph), n: 0, attempts: 0, times: [], lastT: 0, last3: [] }
+  const c = e.k === 'rv' ? (e.c ?? 0) : 0
+  const p = predict(s0.v, k0.v, e.b, c)
   const timed = { ms: e.ms, visible: e.vis === true, hinted: e.hint }
   const fluency = isFluency(skillId)
   const score = eloScore(ok, fluency, timed, medianMs(k0.times))
-  const { subj: s1, skill: k1 } = update(s0, k0, e.b, score, {
-    c: e.k === 'rv' ? e.c : 0,
-    w: e.self ? 0.5 : 1,
-    placement: e.blk === 'placement',
-  })
+  const { subj: s1, skill: k1 } = update(s0, k0, e.b, score, { c, w: e.self ? 0.5 : 1, placement: e.blk === 'placement' })
   d.subjects[subj] = s1
   const times = ok && fluency && rtValid(timed) ? [...k0.times, e.ms].slice(-20) : k0.times
-  d.skills[skillId] = { ...k1, attempts: k0.attempts + 1, times, lastT: e.t }
-  if (g !== null) {
-    const cardId = e.k === 'rv' ? e.card : skillId
-    const now = new Date(e.t)
-    const c0 = d.cards[cardId] ?? newCard(sch, cardId, groupOf(cardId), now)
-    d.cards[cardId] = review(sch, c0, g, now)
+  const last3 = [...k0.last3, !ok && p >= SURPRISE_P].slice(-3)
+  d.skills[skillId] = { v: k1.v, n: k1.n, attempts: k0.attempts + 1, times, lastT: e.t, last3 }
+  const now = new Date(e.t)
+  const today = studyDay(now)
+  tally(d, today, Math.min(e.ms, 120_000), g === null ? 0 : 1)
+  if (g === null) return
+  const cardId = e.k === 'rv' ? e.card : skillId
+  const c0 = d.cards[cardId] ?? newCard(sch, cardId, groupOf(cardId), now)
+  d.cards[cardId] = review(sch, c0, g, now)
+  const h = d.hist[cardId] ?? []
+  if (h.at(-1)?.day !== today) d.hist[cardId] = [...h, { day: today, g }].slice(-3)
+  if (g === Grade.Again) {
+    d.lastAgain[cardId] = today
+    if (graph && cardId === skillId) pullForward(d, graph, skillId, today)
   }
+  // Retries recover a lapse; they don't earn credit for prerequisites.
+  if (g === Grade.Good && graph && cardId === skillId && e.blk !== 'retry') applyCredit(d, sch, graph, skillId, now)
+}
+
+function tally(d: Derived, day: number, ms: number, rv: number) {
+  const cur = d.days[day] ?? { rv: 0, ms: 0 }
+  d.days[day] = { rv: cur.rv + rv, ms: cur.ms + ms }
+  for (const k of Object.keys(d.days)) if (Number(k) <= day - DAYS_KEPT) delete d.days[Number(k)]
+}
+
+function applyMark(d: Derived, e: Stored & { k: 'mk' }) {
+  const day = studyDay(new Date(e.t))
+  const m = { ...d.marks[e.skill] }
+  const bump = (x: { day: number; n: number } | undefined) => ({ day, n: x?.day === day ? x.n + 1 : 1 })
+  switch (e.mark) {
+    case 'started': m.started ??= day; break
+    case 'placed': m.placed ??= day; break
+    case 'passed': m.passed ??= day; break
+    case 'gate-fail': m.gateFails = bump(m.gateFails); break
+    case 'setback': m.setback = day; break
+    case 'stopped': m.stops = bump(m.stops); break
+  }
+  d.marks[e.skill] = m
 }
 
 /**
  * Fold `events` (any order; they're sorted here) on top of `from`. Every event
  * must be newer than `from.last`; otherwise re-fold from an earlier snapshot
- * (see needsRefold).
+ * (see needsRefold). The skill graph turns on implicit credit and pull-forward.
  */
-export function fold(sch: Schedulers, events: readonly Stored[], from: Derived = empty()): Derived {
+export function fold(sch: Schedulers, events: readonly Stored[], from: Derived = empty(), graph?: SkillGraph): Derived {
   const evs = [...events].sort(compareEvents)
-  const d = clone(from)
+  const d = structuredClone(from)
   d.fixed = corrections(evs, d.fixed)
   for (const e of evs) {
     if (d.last && compareEvents(e, d.last) <= 0) throw new Error(`event ${e.id} is not after ${d.last.id}; re-fold`)
-    if (e.k === 'at' || e.k === 'rv') applyAnswer(d, sch, e)
-    else if (e.k === 'st') {
+    if (e.k === 'at' || e.k === 'rv') applyAnswer(d, sch, e, graph)
+    else if (e.k === 'mk') applyMark(d, e)
+    else if (e.k === 'ss' && e.phase === 'end') d.lastEnd = { day: studyDay(new Date(e.t)), left: e.left ?? 0 }
+    else if (e.k === 'fx' && (e.fix === 'right' || e.fix === 'report')) {
+      if (!d.anomalies.includes(e.ref)) d.anomalies.push(e.ref)
+    } else if (e.k === 'st') {
       const w = parseEventId(e.id).writer
       const cur = d.settings[e.key]
       if (!cur || e.t > cur.t || (e.t === cur.t && w > cur.w)) d.settings[e.key] = { val: e.val, t: e.t, w }
@@ -100,13 +202,14 @@ export function fold(sch: Schedulers, events: readonly Stored[], from: Derived =
 
 /**
  * New events can be folded onto a snapshot only if all of them sort after it
- * and none corrects an event the snapshot already folded.
+ * and none re-scores or voids an event the snapshot already folded.
  */
 export function needsRefold(snapshot: Derived, incoming: readonly Stored[]): boolean {
   if (snapshot.fv !== FOLD_VERSION) return true
   const last = snapshot.last
   if (!last) return false
-  return incoming.some((e) => compareEvents(e, last) <= 0 || (e.k === 'fx' && !(e.ref in snapshot.fixed) && refBefore(e.ref, last, incoming)))
+  return incoming.some((e) => compareEvents(e, last) <= 0
+    || (e.k === 'fx' && e.fix !== 'report' && !(e.ref in snapshot.fixed) && refBefore(e.ref, last, incoming)))
 }
 
 function refBefore(ref: string, last: { id: string; t: number }, incoming: readonly Stored[]): boolean {

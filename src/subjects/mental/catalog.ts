@@ -1,0 +1,56 @@
+// Mental math as the engine sees it: skills, their graph, and each
+// technique's status for the planner.
+
+import { pref } from '../../engine/elo.ts'
+import type { Derived } from '../../engine/fold.ts'
+import { Grade } from '../../engine/grades.ts'
+import { buildGraph, type Edge } from '../../engine/graph.ts'
+import { TECHNIQUES } from '../../gen/mental/index.ts'
+
+export const SUBJECT = 'mm'
+
+/** Decoy items are logged under one skill: spotting when no trick is needed. */
+export const DECOY_SKILL = 'mm.decoy'
+
+/**
+ * Mental-math prerequisite edges are partial: a trick exercises its
+ * prerequisites without fully reviewing them (my call; tunable).
+ */
+export const EDGE_W = 0.35
+
+export const SKILLS: readonly { id: string; prereqs: Edge[] }[] = TECHNIQUES.map((t) => ({
+  id: t.id,
+  prereqs: t.prereqs.map((id) => ({ id, w: EDGE_W })),
+}))
+
+export const GRAPH = buildGraph(SKILLS)
+
+/** Curriculum order (Benjamin's). */
+export const ORDER: readonly string[] = TECHNIQUES.map((t) => t.id)
+
+export type Status = 'new' | 'setback' | 'lesson' | 'learning' | 'known'
+
+/** Passed (or carded), then two later reviews on different days both Good, and Pref at least 0.85. */
+export function mastered(d: Derived, id: string): boolean {
+  const after = d.marks[id]?.passed ?? -Infinity
+  const h = (d.hist[id] ?? []).filter((x) => x.day > after).slice(-2)
+  if (h.length < 2 || h.some((x) => x.g !== Grade.Good)) return false
+  return pref(d.subjects[SUBJECT]?.v ?? 0, d.skills[id]?.v ?? 0) >= 0.85
+}
+
+/**
+ * new: never taught or placed. lesson: lesson started, gate not yet passed.
+ * setback: two gate failures today. learning: has a card, not yet mastered.
+ * known: placed by a probe, or mastered.
+ */
+export function statusOf(d: Derived, id: string, today: number): Status {
+  const m = d.marks[id] ?? {}
+  if (m.setback === today) return 'setback'
+  if (d.cards[id]) return mastered(d, id) ? 'known' : 'learning'
+  if (m.placed !== undefined) return 'known'
+  if (m.started !== undefined) return 'lesson'
+  return 'new'
+}
+
+/** Probed: the placement check (baseline or probe) has seen it. */
+export const probed = (d: Derived, id: string) => d.skills[id] !== undefined || d.marks[id] !== undefined

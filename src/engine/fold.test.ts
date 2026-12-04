@@ -100,3 +100,115 @@ describe('fold', () => {
     expect(needsRefold(empty(), evs)).toBe(false)
   })
 })
+
+import { buildGraph, creditTargets, pullDays } from './graph.ts'
+
+describe('skill graph', () => {
+  const g = buildGraph([
+    { id: 'mm.a', prereqs: [] },
+    { id: 'mm.b', prereqs: [{ id: 'mm.a', w: 1 }] },
+    { id: 'mm.c', prereqs: [{ id: 'mm.b', w: 1 }, { id: 'mm.a', w: 0.3 }] },
+    { id: 'mm.d', prereqs: [{ id: 'mm.c', w: 0.35 }] },
+  ])
+  it('computes depth and dependents', () => {
+    expect(g.depth.get('mm.a')).toBe(0)
+    expect(g.depth.get('mm.d')).toBe(3)
+    expect(g.dependents.get('mm.a')?.map((e) => e.id).sort()).toEqual(['mm.b', 'mm.c'])
+  })
+  it('credits prerequisites with 0.8 decay per extra hop, best path, dropping below 0.2', () => {
+    expect(creditTargets(g, 'mm.c')).toEqual([{ id: 'mm.a', w: 0.8 }, { id: 'mm.b', w: 1 }])
+    expect(creditTargets(g, 'mm.d')).toEqual([{ id: 'mm.a', w: 0.224 }, { id: 'mm.b', w: 0.28 }, { id: 'mm.c', w: 0.35 }])
+    expect(creditTargets(buildGraph([{ id: 'x', prereqs: [] }, { id: 'y', prereqs: [{ id: 'x', w: 0.19 }] }]), 'y')).toEqual([])
+  })
+  it('rejects cycles and unknown prerequisites', () => {
+    expect(() => buildGraph([{ id: 'x', prereqs: [{ id: 'y', w: 1 }] }, { id: 'y', prereqs: [{ id: 'x', w: 1 }] }])).toThrow(/cycle/)
+    expect(() => buildGraph([{ id: 'x', prereqs: [{ id: 'z', w: 1 }] }])).toThrow(/unknown/)
+  })
+  it('pulls heavier edges forward sooner', () => {
+    expect(pullDays(1)).toBe(1)
+    expect(pullDays(0.35)).toBe(3)
+  })
+})
+
+describe('fold rules on the graph', () => {
+  const g = buildGraph([
+    { id: 'mm.a', prereqs: [] },
+    { id: 'mm.b', prereqs: [{ id: 'mm.a', w: 0.5 }] },
+  ])
+  const day = (d: number, h = 18) => new Date(2026, 11, 7 + d, h).getTime()
+  let seq = 0
+  const ev = (t: number, extra: Partial<AttemptEv>): Stored => at('waaaaa', seq++, t, extra)
+
+  it('turns two half-weight credits into one Good review of the prerequisite, once a day', () => {
+    seq = 0
+    const base = [ev(day(0), { skill: 'mm.a', g: 3 }), ev(day(0, 19), { skill: 'mm.b', g: 3 })]
+    const d0 = fold(sch, base, empty(), g)
+    expect(d0.credit['mm.a']).toBe(0.5)
+    expect(d0.cards['mm.a'].c7.reps).toBe(1)
+    const d1 = fold(sch, [ev(day(9), { skill: 'mm.b', g: 3 })], d0, g)
+    expect(d1.credit['mm.a']).toBe(0)
+    expect(d1.cards['mm.a'].c7.reps).toBe(2)
+    expect(d1.cards['mm.a'].lastDay).toBe(studyDay(new Date(day(9))))
+    // Implicit reviews don't count as explicit history.
+    expect(d1.hist['mm.a'].length).toBe(1)
+  })
+
+  it('gives no credit from retries or to a card that lapsed recently', () => {
+    seq = 100
+    const d0 = fold(sch, [
+      ev(day(0), { skill: 'mm.a', g: 1, ok: false }),
+      ev(day(0, 19), { skill: 'mm.b', g: 3 }),
+      ev(day(0, 20), { skill: 'mm.b', g: 3, blk: 'retry' }),
+    ], empty(), g)
+    expect(d0.credit['mm.a']).toBe(0.5)
+    const d1 = fold(sch, [ev(day(5), { skill: 'mm.b', g: 3 })], d0, g)
+    expect(d1.credit['mm.a']).toBe(1) // lapse 5 days ago blocks the conversion; credit waits
+    expect(d1.cards['mm.a'].c7.reps).toBe(1)
+  })
+
+  it('pulls dependents forward after an Again', () => {
+    seq = 200
+    const d0 = fold(sch, [ev(day(0), { skill: 'mm.a', g: 3 }), ev(day(0, 19), { skill: 'mm.b', g: 3 })], empty(), g)
+    expect(d0.cards['mm.b'].dueDay).toBeGreaterThan(studyDay(new Date(day(3))))
+    const d1 = fold(sch, [ev(day(1), { skill: 'mm.a', g: 1, ok: false })], d0, g)
+    expect(d1.cards['mm.b'].dueDay).toBe(studyDay(new Date(day(1))) + 2)
+    expect(d1.lastAgain['mm.a']).toBe(studyDay(new Date(day(1))))
+  })
+
+  it('re-scores a twin pair when the first miss is marked "I was right"', () => {
+    seq = 300
+    const first = ev(day(0), { skill: 'mm.a', ok: false, g: null })
+    const twin = ev(day(0) + 9000, { skill: 'mm.a', ok: true, g: 2, tw: first.id })
+    const plain = fold(sch, [first, twin])
+    const fx: Stored = { id: eventId('waaaaa', seq++), k: 'fx', t: day(0) + 60_000, ref: first.id, fix: 'right' }
+    const fixed = fold(sch, [first, twin, fx])
+    expect(plain.hist['mm.a'][0].g).toBe(2)
+    expect(fixed.hist['mm.a'][0].g).toBe(3)
+    expect(fixed.anomalies).toEqual([first.id])
+  })
+
+  it('tracks surprise misses, marks and history', () => {
+    seq = 400
+    const evs: Stored[] = []
+    // Build up a strong estimate, then miss an easy item twice.
+    for (let i = 0; i < 30; i++) evs.push(ev(day(0) + i * 10_000, { skill: 'mm.a', b: -2.5 }))
+    evs.push(ev(day(1), { skill: 'mm.a', b: -2.5, ok: false }), ev(day(1) + 5000, { skill: 'mm.a', b: -2.5, ok: false }))
+    evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: day(1) + 6000, skill: 'mm.a', mark: 'gate-fail' })
+    evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: day(1) + 7000, skill: 'mm.a', mark: 'gate-fail' })
+    evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: day(1) + 8000, skill: 'mm.a', mark: 'placed' })
+    evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: day(2), skill: 'mm.a', mark: 'placed' })
+    const d = fold(sch, evs)
+    expect(d.skills['mm.a'].last3.filter(Boolean).length).toBe(2)
+    expect(d.marks['mm.a'].gateFails).toEqual({ day: studyDay(new Date(day(1))), n: 2 })
+    expect(d.marks['mm.a'].placed).toBe(studyDay(new Date(day(1))))
+  })
+
+  it("doesn't re-fold for a report", () => {
+    seq = 500
+    const evs = [ev(day(0), {}), ev(day(0) + 1000, {})]
+    const snap = fold(sch, evs)
+    const report: Stored = { id: eventId('waaaaa', seq++), k: 'fx', t: day(0) + 5000, ref: evs[0].id, fix: 'report' }
+    expect(needsRefold(snap, [report])).toBe(false)
+    expect(fold(sch, [report], snap).anomalies).toEqual([evs[0].id])
+  })
+})
