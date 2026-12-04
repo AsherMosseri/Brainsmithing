@@ -1,0 +1,68 @@
+// The app shell: boot the data side, then show the screen the path names.
+// Theme follows the setting, except light review (after bedtime) is dark.
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { boot, type Booted } from '../app/boot.ts'
+import { registerServiceWorker } from '../app/register-sw.ts'
+import { createRouter } from '../app/router.ts'
+import { applyTheme, themeFor } from '../app/theme.ts'
+import { isLight } from '../engine/settings.ts'
+import { About } from './About.tsx'
+import { Ctx, useNow, useScreen, useSettings, type AppCtx } from './ctx.tsx'
+import { Home } from './Home.tsx'
+import { SessionScreen } from './Session.tsx'
+import { SettingsScreen } from './Settings.tsx'
+import { Stats } from './Stats.tsx'
+
+let booting: Promise<Booted> | null = null
+const router = createRouter()
+
+export default function App() {
+  const [booted, setBooted] = useState<Booted | null>(null)
+  const [failed, setFailed] = useState<string | null>(null)
+  const [updateReady, setUpdateReady] = useState<(() => void) | null>(null)
+  const wantNewRef = useRef(false)
+  useEffect(() => {
+    booting ??= boot()
+    booting.then(setBooted, (e: unknown) => setFailed(e instanceof Error ? e.message : String(e)))
+    registerServiceWorker((apply) => setUpdateReady(() => apply))
+  }, [])
+  const ctx = useMemo<AppCtx | null>(() => (booted ? { booted, router, wantNewRef, updateReady } : null), [booted, updateReady])
+  if (failed) {
+    return (
+      <main className="screen">
+        <h1 className="page-title">This device couldn't open its saved answers</h1>
+        <p className="prose">{failed}</p>
+        <p className="prose">Private browsing, or a browser setting that blocks site storage, can cause this. Your answers on other devices are safe.</p>
+      </main>
+    )
+  }
+  if (!ctx) return <main className="screen" aria-busy="true" />
+  return (
+    <Ctx.Provider value={ctx}>
+      <Theme />
+      <Screens />
+    </Ctx.Provider>
+  )
+}
+
+function Screens() {
+  const screen = useScreen(router)
+  useEffect(() => { window.scrollTo(0, 0) }, [screen])
+  switch (screen) {
+    case 'session': return <SessionScreen />
+    case 'stats': return <Stats />
+    case 'settings': return <SettingsScreen />
+    case 'about': return <About />
+    default: return <Home />
+  }
+}
+
+/** Keeps the theme in step with the setting and the clock (bedtime starts light review, which is dark). */
+function Theme() {
+  const s = useSettings()
+  const now = useNow()
+  const shown = themeFor(s.theme, isLight(now, s))
+  useEffect(() => { applyTheme(shown) }, [shown])
+  return null
+}

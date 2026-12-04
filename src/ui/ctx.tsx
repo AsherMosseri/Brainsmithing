@@ -1,0 +1,48 @@
+// What every screen can reach: the booted data side, the router, and the
+// current derived state (re-rendered whenever the event log changes).
+
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react'
+import type { Booted } from '../app/boot.ts'
+import type { Router, Screen } from '../app/router.ts'
+import type { Derived } from '../engine/fold.ts'
+import { settingsOf, type Settings } from '../engine/settings.ts'
+import type { Input } from '../sync/events.ts'
+
+export interface AppCtx {
+  booted: Booted
+  router: Router
+  /** Begin was tapped: the session screen may start a new session (otherwise it only resumes). */
+  wantNewRef: { current: boolean }
+  updateReady: (() => void) | null
+}
+
+export const Ctx = createContext<AppCtx | null>(null)
+
+export function useApp(): AppCtx {
+  const c = useContext(Ctx)
+  if (!c) throw new Error('no app context')
+  return c
+}
+
+export function useDerived(): Derived {
+  const { booted } = useApp()
+  return useSyncExternalStore((fn) => booted.store.subscribe(fn), () => booted.store.derived)
+}
+
+export function useSettings(): Settings {
+  return settingsOf(useDerived())
+}
+
+export function useScreen(router: Router): Screen {
+  return useSyncExternalStore((fn) => router.subscribe(fn), () => router.current())
+}
+
+/** The time, refreshed every `every` ms (plans and bedtime depend on it). */
+export function useNow(every = 60_000): Date {
+  const [t, setT] = useState(() => Date.now())
+  useEffect(() => { const id = setInterval(() => setT(Date.now()), every); return () => clearInterval(id) }, [every])
+  return new Date(t)
+}
+
+/** The input this device most likely answers with, before it types anything. */
+export const likelyInput = (): Input => (matchMedia('(pointer: coarse)').matches ? 'pad' : 'kbd')

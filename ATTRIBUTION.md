@@ -22,8 +22,8 @@ Dev-only tools that never ship and produce no content (Vite, TypeScript, Vitest,
 | Firebase JS SDK | Google sign-in (Auth) and Firestore sync. The `/diag` page loads it from gstatic | Apache-2.0 | In use now |
 | Workbox | Service worker precaching and routing | MIT | In use now |
 | vite-plugin-pwa | Builds the service worker and web manifest | MIT | In use now |
-| ts-fsrs 6.0.1 | FSRS spaced-repetition scheduler | MIT | Planned |
-| srs-kit | Dependency of ts-fsrs | BSD-3-Clause | Planned |
+| ts-fsrs 6.0.1 | FSRS spaced-repetition scheduler | MIT | In use now |
+| srs-kit | Dependency of ts-fsrs | BSD-3-Clause | In use now |
 | `@open-spaced-repetition/binding-wasm32-wasip1` | FSRS optimizer, run in a Worker once there's enough review data | *To confirm* | Planned |
 | KaTeX 0.19.1 | Math display | MIT | Planned |
 | MathLive 0.111.4 | Math expression input (lazy-loaded) | MIT | Planned |

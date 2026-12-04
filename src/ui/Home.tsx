@@ -1,0 +1,125 @@
+// Today: one plain sentence of plan with its minutes, the length, and Begin.
+// Notes appear only when they need doing (install, backup, sync, clock).
+
+import { useEffect, useMemo, useState } from 'react'
+import { needsBackupNudge, saveBackup } from '../app/backup.ts'
+import { canSignIn } from '../app/firebase.ts'
+import { currentEnv, installAdvice } from '../app/install.ts'
+import { dayStart, studyDay } from '../engine/day.ts'
+import { isSkewed } from '../sync/clock.ts'
+import type { Length } from '../engine/settings.ts'
+import { settingsOf } from '../engine/settings.ts'
+import type { MentalSession } from '../subjects/mental/runner.ts'
+import { BedtimeForm } from './Bedtime.tsx'
+import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
+import { minutesText } from './format.ts'
+import { Header } from './Header.tsx'
+import { previewPlan, resumable } from './session.ts'
+
+const LENGTHS: Length[] = [10, 20, 30]
+
+export function Home() {
+  const { booted, router, wantNewRef, updateReady } = useApp()
+  const now = useNow()
+  const { store, sch } = booted
+  const d = useDerived()
+  const s = settingsOf(d)
+  const at = now.getTime()
+  const plan = useMemo(() => previewPlan(d, sch, store.writer, new Date(at)), [d, sch, store.writer, at])
+  const [paused, setPaused] = useState<MentalSession | null>(null)
+  const [hideInstall, setHideInstall] = useState(false)
+  const [backupDue, setBackupDue] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const today = studyDay(now)
+
+  useEffect(() => {
+    let live = true
+    void resumable(store, sch, likelyInput()).then((r) => { if (live) setPaused(r) })
+    return () => { live = false }
+  }, [store, sch, d.last?.id])
+
+  useEffect(() => {
+    const days = Object.keys(d.days).map(Number)
+    const first = days.length ? dayStart(Math.min(...days)).getTime() : null
+    void store.lastBackup().then((b) => setBackupDue(needsBackupNudge(b, first, now.getTime())))
+  }, [store, d.days]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const begin = () => { wantNewRef.current = !paused; router.go('session') }
+  const end = async () => { if (!paused) return; setBusy(true); await paused.stop(); setPaused(null); setBusy(false) }
+  const setLen = (len: Length) => { if (len !== s.len) void store.record({ k: 'st', key: 'len', val: len }) }
+  const backup = async () => {
+    const r = await saveBackup(await store.exportBackup(), new Date())
+    if (r !== 'cancelled') { await store.markBackedUp(); setBackupDue(false) }
+  }
+
+  const snap = paused?.snapshot()
+  const doneToday = d.lastEnd?.day === today && !paused
+  const askBedtime = s.bedtime === null && d.settings['asked.bedtime'] === undefined
+  const install = !hideInstall && installAdvice(currentEnv()) === 'ios'
+  const user = booted.signedIn()
+  const signInHere = canSignIn(location.host)
+  const unsynced = store.sync.unsyncedSince !== null || store.sync.pending > 0
+  const skew = booted.clockSkew()
+  const nothing = plan.blocks.length === 0
+
+  let line = plan.line
+  if (snap) {
+    line = snap.answered ? `Paused, ${snap.answered === 1 ? '1 answer' : `${snap.answered} answers`} in.` : 'Paused before the first answer.'
+  } else if (doneToday) line = nothing ? 'Done for today. This keeps until tomorrow.' : 'Done for today. Anything more is extra.'
+
+  return (
+    <div className="screen home">
+      <Header at="home" />
+      {updateReady && !snap && (
+        <div className="banner" role="status"><span>A new version is ready.</span><button type="button" className="linkish" onClick={updateReady}>Update now</button></div>
+      )}
+      {askBedtime ? <BedtimeForm first /> : null}
+      <div className="plan">
+        <p className="plan-label">Today</p>
+        <h1 className="plan-line">{line}</h1>
+        {doneToday && !nothing && <p className="plan-time">If you want more: {plan.line.charAt(0).toLowerCase() + plan.line.slice(1)}</p>}
+        {!snap && !nothing && <p className="plan-time">{minutesText(plan.minutes)}</p>}
+        {snap && <p className="plan-time">It picks up exactly where you stopped, any time today.</p>}
+      </div>
+      {!snap && !nothing && plan.mode !== 'light' && plan.mode !== 'first' && (
+        <div className="lengths" role="radiogroup" aria-label="Session length">
+          {LENGTHS.map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={s.len === m} onClick={() => setLen(m)}>{m} min</button>
+          ))}
+        </div>
+      )}
+      <div className="notes">
+        {plan.mode === 'light' && <p className="note">It’s past your bedtime, so today is light review only. Everything else keeps until tomorrow.</p>}
+        {s.paused && <p className="note"><strong>Paused.</strong> No new tricks until you turn Pause off in Settings; reviews still come due.</p>}
+        {install && (
+          <p className="note">
+            <strong>Add Brainsmithing to your Home Screen.</strong> In Safari, tap Share, then Add to Home Screen, and open it from there.
+            Safari clears a site’s saved answers after 7 days without a visit; the Home Screen app keeps them.{' '}
+            <button type="button" className="linkish" onClick={() => setHideInstall(true)}>Not now</button>
+          </p>
+        )}
+        {backupDue && (
+          <p className="note">
+            It’s been 2 weeks since this device saved a backup.{' '}
+            <button type="button" className="linkish" onClick={() => void backup()}>Save a backup</button>
+          </p>
+        )}
+        {!user && signInHere && <p className="note">Not signed in, so answers stay on this device. Sign in from Settings to sync them.</p>}
+        {user && unsynced && <p className="note">Some answers haven’t reached the server yet. They’re safe on this device and sync when you’re online.</p>}
+        {isSkewed(skew) && skew !== null && (
+          <p className="note">This device’s clock is off by about {Math.round(Math.abs(skew) / 60_000)} minutes. Set it to update automatically, or reviews may land on the wrong day.</p>
+        )}
+      </div>
+      <div className="actionbar">
+        {snap ? (
+          <>
+            <button type="button" className="primary" onClick={begin}>Resume</button>
+            <button type="button" className="quiet" disabled={busy} onClick={() => void end()}>End this session</button>
+          </>
+        ) : !nothing ? (
+          <button type="button" className={doneToday ? 'secondary' : 'primary'} onClick={begin}>{doneToday ? 'Start another' : 'Begin'}</button>
+        ) : null}
+      </div>
+    </div>
+  )
+}

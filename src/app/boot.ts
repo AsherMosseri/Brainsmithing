@@ -2,7 +2,7 @@
 // from it at once), then the server once Asher is signed in.
 
 import { onAuthStateChanged, type User } from 'firebase/auth'
-import { createSchedulers } from '../engine/fsrs.ts'
+import { createSchedulers, type Schedulers } from '../engine/fsrs.ts'
 import { GRAPH } from '../subjects/mental/catalog.ts'
 import { openLocal } from '../sync/local.ts'
 import { measureSkew } from '../sync/clock.ts'
@@ -16,6 +16,7 @@ export const SYNC_EVERY_MS = 5 * 60_000
 
 export interface Booted {
   store: EventStore
+  sch: Schedulers
   /** Signed in as the owner and connected; false for a guest (local-only) or signed out. */
   signedIn: () => User | null
   onUser: (fn: (u: User | null) => void) => () => void
@@ -54,6 +55,7 @@ export async function boot(): Promise<Booted> {
   void navigator.storage?.persist?.()
   return {
     store,
+    sch,
     signedIn: () => user,
     onUser: (fn) => { listeners.add(fn); return () => listeners.delete(fn) },
     clockSkew: () => skew,
