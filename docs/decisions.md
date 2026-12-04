@@ -1,0 +1,112 @@
+# Decisions
+
+Calls the build agent made on its own, where it would otherwise have marked an option "Recommended" and asked. Each has a short reason. The learner can veto any of them. [`PLAN.md`](../PLAN.md) cites these as D1–D33.
+
+## Engine
+
+**1. One engine for every subject.** One ability model (Elo) and one scheduler (FSRS-7, with an FSRS-6 shadow), plus the twin-first lapse rule. No per-subject ladders or level systems.
+The planner never has to special-case a subject. In the load sim, mental math's separate 1/3/7/14/30/45 ladder cost 56% more reviews than FSRS.
+
+**2. `maximumInterval` is 365 days.** This reverses an earlier 180.
+The load sim showed a 180-day cap costs about 2.7 extra review minutes a day by month 24.
+
+**3. Correct same-day retries go to FSRS as Good.** This reverses an earlier first-attempt-only rule.
+In the sim, it cut yearly reviews by 28–54%, depending on how noisy recall is. A wrong retry is never sent, so there's still at most one Again per card per day.
+
+**4. Hard only for hints and skill slips, and Easy is never sent.**
+One Hard pushes FSRS difficulty from 3.5 to 6.1, so it's kept for clear signals and never inferred from response time. Leaving out Easy keeps one simple grade map across every subject.
+
+**5. Reviews take at most 40% of a session.** This reverses an earlier 50%.
+It's the load sim's default, and it protects deep-dive time. Overflow waits for the next day, oldest due first, so a session never runs over.
+
+**6. Mental math's share of the review budget is raised to 10%.**
+Mental math has its own warm-up round on 4 days a week, and its review items count toward the review block.
+
+**7. Vocabulary uses the 0.85-retention scheduler, and multiple choice never feeds an FSRS card unless recognition is the goal.**
+Pace is the binding limit, and 0.85 buys about 35% more words for about 3 points less recall. Feeding recognition wins into a recall card inflates its stability and sets up a lapse.
+
+**8. Every card keeps an FSRS-6 shadow state from day 1.** After 4–6 weeks, the better-calibrated model does the scheduling.
+FSRS-7 is only weeks old and not yet in Anki. State is rebuilt from events, so switching models costs nothing.
+
+## Data
+
+**9. An event-log data model, with no derived state on the server in v1.** The client writes grading results itself; there's no Admin SDK service account, and the Anthropic workspace limit is the real guard on spend.
+Firestore's offline merge is last-write-wins per document, so editable card documents lose reviews when two devices are used offline. A shared server checkpoint was over-engineered for one learner and added its own failure modes.
+
+**10. The app strongly guides a Home Screen install on iPhone and iPad.**
+Safari clears the storage of a site used in a tab after 7 days without use, taking unsynced answers with it. Home Screen apps keep their own data.
+
+**11. Backups go through the share sheet, with a 14-day nudge.**
+The Spark plan has no backups, and plain downloads fail inside iOS Home Screen apps.
+
+**12. Handwriting photos stay only on the device, for 30 days.**
+Cloud Storage needs the paid Blaze plan on every project since Feb 3, 2026, and only the grade, transcript and feedback need to sync.
+
+## Content and media
+
+**13. Italian starts in week 5 of the language track,** at about one dive every 2 weeks with 20-minute sessions, or weekly at 30.
+Italian is taught through Spanish, so the Spanish rebuild gets a head start. If Spanish writing errors rise after Italian starts, Italian pauses.
+
+**14. Browser speech first, plus human recordings.** Pre-rendered open TTS is used only if the learner's ear rejects the device voices.
+The brief asks for the browser's free speech tools, and generated sentences can only use runtime speech. Human recordings add real regional accents.
+
+**15. Speaking is built record-first.** Recognition is added only where the device check shows it works.
+WebKit bug 321436 makes every recognition session after the first go deaf on iOS 27, while record-and-compare works everywhere.
+
+**16. KaTeX for math display, and no notifications.**
+KaTeX renders synchronously and emits MathML alongside its HTML for screen readers. Push notifications would need paid Firebase infrastructure, and they cut against the no-streaks, no-pressure brief.
+
+**17. No paid non-Anthropic verifier, and the local open-weight checker is skipped for now.**
+The brief rules out paid AI for questions. Independence comes from code oracles, grounded quotes and the learner's random audits, and the build machine lacks the disk space for a local model.
+
+**18. No written content ships unchecked.** A mini-pipeline runs from slice 1a, its strand-A pilot cost is reported, and the full pilot runs in phase 2 before the big writing run.
+The pilot already caught real grading errors (2 of 5 Spanish items graded wrong), and measuring cost early replaces a modelled estimate.
+
+**19. The writing-grading evaluation runs before any writing score counts.** Haiku only: a task type that fails ships as feedback-only, and Sonnet is a phase-5 question.
+A score shouldn't count until it's shown stable and resistant to padding and injection. Sonnet costs about 20 times as much and runs on the sponsor's budget, so that call belongs to the learner and the account owner.
+
+**20. Accuracy is shown only where it means something** (success at review, known-band checks, re-checks), next to `Pref`.
+Adaptive targeting keeps raw % correct near 80% whatever happens, so on its own it misleads.
+
+**21. SAT formats enter through English from phase 2.** Dedicated SAT deep dives start in the year before the scored tests.
+In the sim, carding one SAT skill a day costs about 15 review minutes a day, and an early PSAT sitting is only a rehearsal.
+
+**22. "How computers work" ships with phase 4's STEM banks, ahead of the Java track.**
+It needs no CheerpJ, so it doesn't have to wait for the Java device check or the private-course plumbing.
+
+## Design and process
+
+**23. Three design directions get rendered, and the learner picks one.**
+Picking from rendered samples on the real devices is more reliable than picking from descriptions.
+
+**24. The order of phases 2–6 is asked at the end of phase 1,** with each option's dated stakes (upcoming exams and the robotics season).
+The brief asks to be told what's next after phase 1, and the right order depends on what's coming up then.
+
+**25. A phase 0 comes before phase 1.** It holds the setup and the device checks phase 1 needs, about 20 minutes of the learner's time. The other checks run when their phase starts.
+Sign-in, offline storage and Firestore have to work on the real devices before anything is built on top of them.
+
+**26. Phase 1 ships in three slices** (the app with mental-math strand A, then strands B–C, then math), each deployed on its own. Mental-math strands D–E wait until the learner's pace gets near them.
+Each slice is usable alone. At 30–50 techniques a year, strands D–E are more than a year out.
+
+**27. The public repo is de-identified by default, with the full plan and raw research in a private repository.** Content is CC BY-SA 4.0, and code is MIT.
+The learner is a minor and the repo is public. CC BY-SA 4.0 is compatible with every CC0, CC BY and CC BY-SA input the bank uses.
+
+**28. Calendar tagging is rules plus one-tap tags, with no AI.**
+Paid AI is scoped to grading only, and title prefixes plus unit, chapter and section patterns tag most events.
+
+## Phase 0 build
+
+**29. Phase 0 doesn't register the service worker yet.** The `/diag` sign-in check runs without it, and sign-in is re-checked with it at the end of slice 1a.
+A service worker that answers `/__/auth/handler` with the app shell breaks sign-in in Home Screen apps. Checking sign-in first without one, then again once the denylisted worker is registered, separates a proxy problem from a service-worker problem.
+
+**30. `/diag` is a standalone static page that loads the Firebase JS SDK from gstatic.**
+It has to run before the app shell exists, and outside the app bundle and the service worker, so a build or caching problem can't hide a device failure.
+
+**31. The Google sign-in provider is configured from a gitignored `firebase.private.json`.**
+The provider config holds a support email, which doesn't belong in a public repo.
+
+**32. `/__/firebase/init.json` returning 404 is accepted.**
+There's no Firebase Hosting site behind the proxy to serve it. That's harmless, because the auth handler and iframe don't fetch it (checked).
+
+**33. npm audit advisories are accepted for now, because none of the affected code ships to the browser.**
+The moderate ones are in workbox-build's dependency tree (glob, minimatch), which only runs at build time. The high one is `@grpc/grpc-js`, pulled in by `@firebase/firestore`; only Firestore's Node build imports it, and its browser build has no reference to it (checked). Revisit when upstream releases fixes.
