@@ -10,7 +10,7 @@ import { medianMs } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
 import { byId } from '../../gen/mental/index.ts'
-import { beingLearned, GRAPH, ORDER, probed, statusOf, type Status } from './catalog.ts'
+import { beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
 export type Length = 10 | 20 | 30
 
@@ -147,20 +147,20 @@ export function warmupSlots(d: Derived, today: number, r: Rng): Slot[] {
 }
 
 /** Practice for the deep-dive slot: blocked items on tricks being learned, then mixed rounds with decoys. */
+/**
+ * Practice sized to need (decision 49): 3 in a row for each trick that needs
+ * work, then one mixed round across every trick so far. No filler: when
+ * nothing needs work, it's the mixed round alone, and planDay skips it.
+ */
 export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[] {
   const st = statuses(d, today)
-  const learning = ORDER.filter((id) => st.get(id) === 'learning')
   const pool = ORDER.filter((id) => st.get(id) === 'learning' || st.get(id) === 'known')
   if (pool.length === 0) return []
-  const blocked = learning.flatMap((tech) => Array.from({ length: 3 }, (): Slot => ({ tech, role: 'practice' })))
+  const blocked = practiceTargets(d, today).flatMap((tech) => Array.from({ length: 3 }, (): Slot => ({ tech, role: 'practice' })))
   const decoyPool = pool.filter((id) => byId.get(id)?.decoy)
-  const mixed: Slot[] = []
-  while (blocked.length + mixed.length < n) {
-    const round: Slot[] = Array.from({ length: 8 }, (): Slot => ({ tech: r.pick(pool), role: 'practice' }))
-    if (decoyPool.length) round.push({ tech: r.pick(decoyPool), role: 'decoy', decoy: true }, { tech: r.pick(decoyPool), role: 'decoy', decoy: true })
-    mixed.push(...spread(r.shuffle(round)))
-  }
-  return [...blocked, ...mixed].slice(0, n)
+  const round: Slot[] = Array.from({ length: 8 }, (): Slot => ({ tech: r.pick(pool), role: 'practice' }))
+  if (decoyPool.length) round.push({ tech: r.pick(decoyPool), role: 'decoy', decoy: true }, { tech: r.pick(decoyPool), role: 'decoy', decoy: true })
+  return [...blocked, ...spread(r.shuffle(round))].slice(0, n)
 }
 
 /** Mean explicit reviews per active day over the last 28 days. */
@@ -232,7 +232,8 @@ export function planDay(input: DayInput, r: Rng): Plan {
     blocks.push({ kind: 'lesson', tech: lesson.tech, slots: lessonSlots(lesson.tech), budgetS: null })
     deepS -= LESSON_MINUTES * 60
   }
-  if (deepS >= 120) {
+  const practiceWorthIt = needsPractice(d, today)
+  if (deepS >= 120 && practiceWorthIt) {
     const practice = practiceSlots(d, today, r)
     if (practice.length) blocks.push({ kind: 'practice', slots: practice, budgetS: deepS })
   }
@@ -247,12 +248,14 @@ export function planDay(input: DayInput, r: Rng): Plan {
   let line = parts.length ? parts.join(', ') : ''
   if (deep) line = line ? `${line}, then ${deep}` : deep
   line = line ? line[0].toUpperCase() + line.slice(1) + '.' : 'Nothing to do today. This keeps until tomorrow.'
+  if (!lesson && !practiceWorthIt && blocks.length) line += ' Everything else is solid, so that’s all for today.'
   const mode: Mode = catchup ? 'catchup' : 'normal'
   if (catchup && due.length > planned) {
     const sessions = Math.ceil(due.length / Math.max(1, reviewCap))
     line = `Catching up: about ${plural(sessions, 'session', 'sessions')} left. ${line}`
   }
-  const minutes = Math.round(blocks.reduce((s, b) => s + (b.budgetS ?? (b.kind === 'lesson' ? LESSON_MINUTES * 60 : b.slots.length * secs)), 0) / 60)
+  // A block ends when its items run out or its budget does, whichever comes first.
+  const minutes = Math.round(blocks.reduce((s, b) => s + (b.kind === 'lesson' ? LESSON_MINUTES * 60 : Math.min(b.budgetS ?? Infinity, b.slots.length * secs)), 0) / 60)
   return { mode, blocks, minutes, line, due: due.length, planned }
 }
 

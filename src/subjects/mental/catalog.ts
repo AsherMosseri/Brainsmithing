@@ -30,13 +30,31 @@ export const ORDER: readonly string[] = TECHNIQUES.map((t) => t.id)
 
 export type Status = 'new' | 'setback' | 'lesson' | 'learning' | 'known'
 
+/** The Pref a trick needs to count as mastered. */
+export const MASTER_PREF = 0.85
+
 /** Passed (or carded), then two later reviews on different days both Good, and Pref at least 0.85. */
 export function mastered(d: Derived, id: string): boolean {
   const after = d.marks[id]?.passed ?? -Infinity
   const h = (d.hist[id] ?? []).filter((x) => x.day > after).slice(-2)
   if (h.length < 2 || h.some((x) => x.g !== Grade.Good)) return false
-  return pref(d.subjects[SUBJECT]?.v ?? 0, d.skills[id]?.v ?? 0) >= 0.85
+  return pref(d.subjects[SUBJECT]?.v ?? 0, d.skills[id]?.v ?? 0) >= MASTER_PREF
 }
+
+/**
+ * Worth a practice block: a trick still being learned, or a solid one that has
+ * been practised and whose Pref is under the mastery bar. Otherwise practice
+ * is repetition with nothing to gain (decision 49).
+ */
+export function practiceTargets(d: Derived, today: number): string[] {
+  const th = d.subjects[SUBJECT]?.v ?? 0
+  return ORDER.filter((id) => {
+    const s = statusOf(d, id, today)
+    return s === 'learning' || (s === 'known' && d.skills[id] !== undefined && pref(th, d.skills[id].v) < MASTER_PREF)
+  })
+}
+
+export const needsPractice = (d: Derived, today: number) => practiceTargets(d, today).length > 0
 
 /**
  * Being learned: taught (not placed), and not yet back Good on a later day
