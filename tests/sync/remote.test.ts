@@ -1,10 +1,17 @@
 // Runs against the Firestore emulator with the owner-only rules:
 //   RULES_FILE=firestore.rules.owner npm run test:rules
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { doc, getDoc, type Firestore } from 'firebase/firestore'
-import { appendEvents, fetchSince } from '../../src/sync/remote.ts'
+import { appendEvents, fetchSince, firestoreRemote } from '../../src/sync/remote.ts'
+import { openLocal, getMeta } from '../../src/sync/local.ts'
+import { EventStore } from '../../src/sync/store.ts'
+import { createSchedulers } from '../../src/engine/fsrs.ts'
+import { rng } from '../../src/engine/rng.ts'
+import { GRAPH } from '../../src/subjects/mental/catalog.ts'
 import { mergeBuckets } from '../../src/sync/buckets.ts'
 import { eventId } from '../../src/sync/ids.ts'
 import type { AttemptEv } from '../../src/sync/events.ts'
@@ -69,4 +76,37 @@ describe.runIf(deployable)('event log against the emulator', () => {
     const snap = await getDoc(doc(db(), 'users', OWNER!, 'log', w1.open!.id))
     expect(Object.keys(snap.data()!.ev).sort()).toEqual(['waaaaa_000000', 'waaaaa_000001'])
   })
+
+  it('syncs two event stores through Firestore, and a restart keeps filling the same bucket', async () => {
+    const sch = await createSchedulers()
+    const clock = { t: new Date(2026, 11, 7, 18).getTime() }
+    const mk = async (name: string) => {
+      const local = await openLocal(name, new IDBFactory())
+      const store = await EventStore.open({ local, sch, graph: GRAPH, random: rng(name).next, now: () => clock.t })
+      return { local, store }
+    }
+    const a = await mk('ea'), b = await mk('eb')
+    await a.store.connect(firestoreRemote(db(), OWNER!, a.store.writer, a.local))
+    await b.store.connect(firestoreRemote(db(), OWNER!, b.store.writer, b.local))
+    for (let i = 0; i < 5; i++) {
+      clock.t += 60_000
+      await a.store.record({ ...at(clock.t, i), g: i === 0 ? 3 : null } as never)
+    }
+    await new Promise((r) => setTimeout(r, 200))
+    const pulled = await b.store.pull()
+    expect(pulled.fresh).toBe(5)
+    expect(b.store.derived.skills['mm.a1'].attempts).toBe(5)
+    expect(b.store.derived.cards['mm.a1']).toBeDefined()
+    const open = await getMeta<{ id: string; count: number }>(a.local, 'openBucket')
+    expect(open?.count).toBe(5)
+    // Restart A: same writer, same open bucket, the next event lands in it.
+    const a2 = await EventStore.open({ local: a.local, sch, graph: GRAPH, random: rng('x').next, now: () => clock.t })
+    await a2.connect(firestoreRemote(db(), OWNER!, a2.writer, a.local))
+    clock.t += 60_000
+    await a2.record({ ...at(clock.t, 9), g: null } as never)
+    await new Promise((r) => setTimeout(r, 200))
+    expect((await getMeta<{ id: string; count: number }>(a.local, 'openBucket'))).toMatchObject({ id: open!.id, count: 6 })
+    expect((await b.store.pull()).fresh).toBe(1)
+  })
 })
+

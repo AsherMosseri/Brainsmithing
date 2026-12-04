@@ -120,3 +120,15 @@ export async function snapshotBefore(s: LocalStore, t = Infinity): Promise<Deriv
   const ok = all.filter((d) => (d.last ? d.last.t < t : true)).sort((a, b) => (b.last?.t ?? 0) - (a.last?.t ?? 0))
   return ok[0] ?? null
 }
+
+/** Drop snapshots that don't include events from time t on (older events just arrived), so no re-fold starts from one. */
+export async function dropSnapshotsFrom(s: LocalStore, t: number): Promise<void> {
+  const tx = s.db.transaction(['snapshots', 'meta'], 'readwrite')
+  const store = tx.objectStore('snapshots')
+  const keys = (await req(store.getAllKeys())) as number[]
+  const vals = (await req(store.getAll())) as Derived[]
+  let dropped = false
+  vals.forEach((d, i) => { if (!d.last || d.last.t >= t) { store.delete(keys[i]); dropped = true } })
+  if (dropped) tx.objectStore('meta').delete('snapDay')
+  await done(tx)
+}
