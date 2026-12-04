@@ -16,6 +16,11 @@ export interface ReviewEv extends Base {
   k: 'rv'
   card: string
   item: string
+  skill: string
+  /** Item difficulty used. */
+  b: number
+  /** Guess floor (1/k for multiple choice), when not 0. */
+  c?: number
   /** Content version of the item. */
   cv: number
   /** FSRS grade sent (1-3), or null for a practice attempt that isn't a review. */
@@ -25,6 +30,9 @@ export interface ReviewEv extends Base {
   /** The page stayed visible and focused (timing is valid). */
   vis?: boolean
   hint?: boolean
+  /** Self-graded (counts at half weight). */
+  self?: boolean
+  blk?: string
 }
 
 /** An attempt on a generated item. The rendered prompt and answer are kept so history survives generator changes. */
@@ -47,6 +55,7 @@ export interface AttemptEv extends Base {
   hint?: boolean
   /** Which block the attempt was in (warm-up, review, learn, placement, ...). */
   blk?: string
+  self?: boolean
 }
 
 /** A writing, speech or handwriting grade pointing at a submission. */
