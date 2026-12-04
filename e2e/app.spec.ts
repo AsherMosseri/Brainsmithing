@@ -1,0 +1,117 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// A first launch, end to end, signed out (guest, local only): the bedtime
+// question, the timing check, the mental-math baseline, the first lesson,
+// Pause and resume across a reload, then Stats and Settings. Answers are
+// worked out from the prompt so both right and wrong feedback get shown.
+
+const SHOTS = process.env.SHOTS // a folder: save screenshots there when set
+
+async function shot(page: Page, name: string) {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
+}
+
+/** The right answer for a strand A prompt, as typed keys. */
+function solve(prompt: string): string {
+  const p = prompt.replace(/−/g, '-').replace(/,/g, '').replace(/\$/g, '')
+  const digitRoot = (n: number) => (n === 0 ? 0 : 1 + ((Math.abs(n) - 1) % 9))
+  const check = /^Does (.+) = (\d+) pass the digit-sum check\?$/.exec(p)
+  if (check) {
+    const sum = check[1].split('+').reduce((a, x) => a + Number(x), 0)
+    return digitRoot(sum) === digitRoot(Number(check[2])) ? 'yes' : 'no'
+  }
+  const change = /^Change from (\d+) for ([\d.]+)$/.exec(p)
+  let v: number
+  if (change) v = Number(change[1]) - Number(change[2])
+  else if (/^Double /.test(p)) v = 2 * Number(p.slice(7))
+  else if (/^Half of /.test(p)) v = Number(p.slice(8)) / 2
+  else v = Function(`return (${p})`)() as number
+  return String(Math.round(v * 1000) / 1000).replace('-', '−')
+}
+
+async function answer(page: Page, right: boolean) {
+  const prompt = (await page.locator('.prompt').first().textContent()) ?? ''
+  let a = solve(prompt)
+  if (!right) a = a === 'yes' ? 'no' : a === 'no' ? 'yes' : a === '1' ? '2' : '1'
+  if (a === 'yes' || a === 'no') await page.getByRole('button', { name: a === 'yes' ? /^Yes/ : /^No/ }).click()
+  else for (const ch of a) await page.keyboard.press(ch === '−' ? '-' : ch)
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.verdict')).toBeVisible()
+}
+
+test.use({ viewport: { width: 390, height: 844 } })
+
+test('first launch: baseline, first lesson, pause and resume, stats', async ({ page }) => {
+  test.setTimeout(120_000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('quick mental-math check')
+  await shot(page, '01-home-first')
+  await page.getByRole('button', { name: 'Not now' }).first().click()
+  await expect(page.getByText('One thing first')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Begin' }).click()
+  await expect(page.getByRole('heading', { name: /timing check/ })).toBeVisible()
+  await shot(page, '02-copy-intro')
+  await page.getByRole('button', { name: /^Start/ }).click()
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('.count')).toHaveText(`${i + 1} of 5`)
+    const n = ((await page.locator('.prompt').textContent()) ?? '').replace(/,/g, '')
+    for (const ch of n) await page.keyboard.press(ch)
+    if (i === 0) await shot(page, '03-copy-item')
+    await page.keyboard.press('Enter')
+  }
+
+  // The baseline: answer most right, a few wrong, until its block ends.
+  await expect(page.locator('.sess-head .block')).toHaveText('Getting a baseline')
+  let n = 0
+  while (await page.locator('.prompt').count()) {
+    await answer(page, n % 5 !== 3)
+    if (n === 0) await shot(page, '04-item-right')
+    if (n === 0 && await page.locator('.keypad').count()) await expect(page.locator('.keypad')).toHaveCSS('opacity', '0.45')
+    if (n === 3) await shot(page, '05-item-wrong')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.verdict')).toHaveCount(0)
+    n++
+    if (n > 60) throw new Error('the baseline never ended')
+    if (await page.getByRole('heading', { name: /baseline done/ }).count()) break
+  }
+  await expect(page.getByRole('heading', { name: /baseline done/ })).toBeVisible()
+  await shot(page, '06-baseline-done')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: /baseline done/ })).toHaveCount(0)
+
+  // The first lesson (if the baseline left any trick to teach): explanation, then items.
+  if (await page.getByText('Worked example').count()) {
+    await shot(page, '07-explain')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.worked')).toHaveCount(0)
+    await answer(page, true)
+    await shot(page, '08-lesson-item')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.verdict')).toHaveCount(0)
+  }
+
+  // Pause, reload (iOS closing the app), and carry on where it was.
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible()
+  await shot(page, '09-home-paused')
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible()
+  await page.getByRole('button', { name: 'Resume' }).click()
+  await expect(page.locator('.sess-head')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: 'End this session' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Done for today')
+  await shot(page, '10-home-done')
+
+  await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByRole('heading', { name: 'Mental math' })).toBeVisible()
+  await shot(page, '11-stats')
+  await page.getByRole('link', { name: 'Settings' }).click()
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await shot(page, '12-settings')
+  expect(errors).toEqual([])
+})

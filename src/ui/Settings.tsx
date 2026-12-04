@@ -1,0 +1,133 @@
+// Settings: session length, bedtime, timer, shortcuts, theme, Pause, sync,
+// offline storage and backups. Every change is an `st` event, so all devices agree.
+
+import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react'
+import { signOut } from 'firebase/auth'
+import { saveBackup } from '../app/backup.ts'
+import { canSignIn, firebase, PRODUCTION_HOST, signIn } from '../app/firebase.ts'
+import type { Length, Theme } from '../engine/settings.ts'
+import { BedtimeForm } from './Bedtime.tsx'
+import { useApp, useSettings } from './ctx.tsx'
+import { time12 } from './format.ts'
+import { Header } from './Header.tsx'
+
+export function SettingsScreen() {
+  const { booted, router } = useApp()
+  const { store } = booted
+  const s = useSettings()
+  const user = useSyncExternalStore((fn) => booted.onUser(fn), () => booted.signedIn())
+  const [editBed, setEditBed] = useState(false)
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const file = useRef<HTMLInputElement>(null)
+  useEffect(() => { void navigator.storage?.persisted?.().then(setPersisted) }, [])
+
+  const set = (key: string, val: unknown) => void store.record({ k: 'st', key, val })
+  const toggle = (key: 'timer' | 'shortcuts' | 'paused', label: string, help: string) => (
+    <label className="toggle">
+      <span>{label}<small>{help}</small></span>
+      <input type="checkbox" checked={s[key]} onChange={(e) => set(key, e.target.checked)} />
+    </label>
+  )
+  const radio = <T extends string | number>(label: string, value: T, options: [T, string][], key: string) => (
+    <div className="field">
+      <span>{label}</span>
+      <div className="lengths" role="radiogroup" aria-label={label}>
+        {options.map(([v, text]) => (
+          <button key={String(v)} type="button" role="radio" aria-checked={value === v} onClick={() => { if (v !== value) set(key, v) }}>{text}</button>
+        ))}
+      </div>
+    </div>
+  )
+  const backup = async () => {
+    const r = await saveBackup(await store.exportBackup(), new Date())
+    if (r !== 'cancelled') { await store.markBackedUp(); setMsg(r === 'shared' ? 'Backup saved.' : 'Backup downloaded.') }
+  }
+  const restore = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    try {
+      const { added } = await store.importBackup(f)
+      setMsg(added ? `Restored ${added} answers and settings from the backup.` : 'Everything in that backup was already here.')
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : 'That file could not be read.')
+    }
+  }
+  const keepOffline = async () => {
+    const ok = (await navigator.storage?.persist?.()) ?? false
+    setPersisted(ok)
+    setMsg(ok ? 'This device will keep the app and your answers.' : 'The browser didn’t agree to keep storage. Adding the app to the Home Screen usually fixes that.')
+  }
+
+  return (
+    <div className="screen">
+      <Header at="settings" />
+      <h1 className="page-title">Settings</h1>
+      {msg && <p className="banner" role="status"><span>{msg}</span><button type="button" className="linkish" onClick={() => setMsg(null)}>OK</button></p>}
+
+      <section className="section">
+        <h2>Sessions</h2>
+        {radio<Length>('Session length', s.len, [[10, '10 min'], [20, '20 min'], [30, '30 min']], 'len')}
+        {toggle('timer', 'Countdown timer', 'Counts down from twice your usual time on each trick. It never affects scoring.')}
+        {toggle('paused', 'Pause new material', 'For competition weeks, trips or sick days. Reviews still come due; new tricks wait.')}
+      </section>
+
+      <section className="section">
+        {editBed || !s.bedtime ? (
+          <BedtimeForm onDone={() => setEditBed(false)} />
+        ) : (
+          <>
+            <h2>Bedtime</h2>
+            <ul className="rows">
+              <li><span className="k">School nights</span><span className="v">{time12(s.bedtime.school)} to {time12(s.wake?.school ?? '06:30')}</span></li>
+              <li><span className="k">Weekends</span><span className="v">{time12(s.bedtime.weekend)} to {time12(s.wake?.weekend ?? '08:30')}</span></li>
+              <li><span className="k">Wind-down</span><span className="v">{s.windDown ? `${s.windDown} minutes before` : 'Off'}</span></li>
+            </ul>
+            <button type="button" className="linkish" onClick={() => setEditBed(true)}>Change</button>
+          </>
+        )}
+      </section>
+
+      <section className="section">
+        <h2>Look and keys</h2>
+        {radio<Theme>('Theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'theme')}
+        {toggle('shortcuts', 'Single-key shortcuts', 'H for steps, 1 and 2 for choices, and ? for the list. Enter and Esc always work.')}
+      </section>
+
+      <section className="section">
+        <h2>Sync</h2>
+        {user ? (
+          <>
+            <p className="lead">Signed in. Answers sync across your devices.</p>
+            <button type="button" className="secondary" onClick={() => void signOut(firebase().auth)}>Sign out</button>
+          </>
+        ) : canSignIn(location.host) ? (
+          <>
+            <p className="lead">Not signed in: answers stay on this device until you sign in.</p>
+            <button type="button" className="secondary" onClick={() => void signIn(firebase().auth).catch(() => signIn(firebase().auth, 'popup'))}>Sign in with Google</button>
+          </>
+        ) : (
+          <p className="lead">This is a preview copy, so answers stay on this device. Sign-in works at {PRODUCTION_HOST}.</p>
+        )}
+      </section>
+
+      <section className="section">
+        <h2>This device</h2>
+        <ul className="rows">
+          <li><span className="k">Keep the app and answers offline</span><span className="v">{persisted ? 'On' : <button type="button" className="linkish" onClick={() => void keepOffline()}>Turn on</button>}</span></li>
+        </ul>
+        <div className="fb-actions">
+          <button type="button" className="secondary" onClick={() => void backup()}>Save a backup</button>
+          <button type="button" className="secondary" onClick={() => file.current?.click()}>Restore a backup</button>
+          <input ref={file} type="file" accept=".gz,application/gzip" hidden onChange={(e) => void restore(e)} />
+        </div>
+      </section>
+
+      <section className="section">
+        <button type="button" className="linkish" onClick={() => router.go('about')}>About, credits and licences</button>
+      </section>
+      <div className="spacer" />
+    </div>
+  )
+}
