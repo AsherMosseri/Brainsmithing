@@ -52,9 +52,9 @@ What follows from these:
 
 - **Relevance sets order, never scope.** School, test prep and the optional tracks decide what comes first. Nothing is cut for not applying yet. Taxes are the example: federal income tax, every kind of state income tax (none, flat, graduated), payroll/FICA, sales, property, capital gains, self-employment, W-2/W-4/1099, and filing.
 - Math starts near the end of Algebra 1 / start of Algebra 2, probes backward for gaps, then runs ahead (Algebra 2 → precalc → calculus, plus statistics and discrete math).
-- Science leads with the current biology class. Chemistry and physics run ahead of school.
-- Geography and history lead with AP Human Geography prep, then broaden.
-- Engineering aligns with the school's engineering design course and with FTC mechanical design.
+- Science leads with the current school science course. The other sciences run ahead of school.
+- Geography and history lead with prep for the current AP social-science course, then broaden.
+- Engineering aligns with the current school engineering course and with FTC mechanical design.
 - English starts at the learner's current school level: literary analysis, argument, research writing.
 - The SAT section is digital SAT/PSAT prep (they share a format).
 - Spanish is a rebuild track: heavy listening, then speaking, reading and writing, with grammar in maintenance.
@@ -599,7 +599,7 @@ This replaces a separate 1/3/7/14/30/45 ladder for mental math (in the sim it co
   - The course comes from the title prefix. Courses the learner excludes are dropped entirely.
   - Type: test, quiz, exam, examen, midterm, final, spot check, homework, project, presentation, review day.
   - Unit, chapter and section regexes: `U3`, `Unit 3`, `Chapter 4`, `4.7`.
-  - A per-course map turns those into skills: biology chapter numbers map to the class textbook's chapters, math section numbers map once the textbook is confirmed, and AP unit numbers are College Board units.
+  - A per-course map turns those into skills: science chapter numbers map to the class textbook's chapters, math section numbers map once the textbook is confirmed, and AP unit numbers are College Board units.
   - An event the rules can't tag gets a one-tap tag from the learner in the day-after prompt or the Sunday check-in. No AI is used here, because paid AI covers grading only.
 - **Prep windows:** tests 5–7 days out, quizzes 2–3, writing and FRQs 3–4. Inside a window, the tagged skills get priority, and the plan line says so: "Unit test Thursday: 6 min of review today."
 - **The day after** a dated assessment: one tap, *Fine / Rough / Skip*. Rough makes those skills' cards due tomorrow, the same way a failure flows forward, and gives them prep-window priority for 7 days. FSRS sets every interval after that.
@@ -714,25 +714,25 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 
 ### Science (phase 4, school-aligned)
 - **Map:** NGSS core ideas (about 80 nodes) across life, physical and earth science plus engineering.
-- **The current biology class leads:** macromolecules, cells and transport, photosynthesis and respiration, mitosis versus meiosis, then a preview of DNA and genetics. It's aligned by chapter to the class textbook, but the textbook's text is never copied.
+- **The current school science course leads.** For a biology year that's macromolecules, cells and transport, photosynthesis and respiration, mitosis versus meiosis, then a preview of DNA and genetics. It's aligned by chapter to the class textbook, but the textbook's text is never copied.
 - **Item types:**
   - Two-tier predict-and-explain items.
   - Generated calculations and graphs: Punnett squares, dilutions, kinematics, stoichiometry, data reading.
   - "How stuff works" items.
-- **Chemistry and physics** run ahead of school.
+- **The other sciences** run ahead of school.
 - **PhET sims** are embedded (CC BY-NC 4.0, attributed) on iPad and Mac only.
 - **Sources:** OpenStax (CC BY-NC-SA, and its terms forbid LLM use) and CK-12 are never used.
 
-### Geography, history, AP Human Geography (phase 4)
-- **AP Human Geography prep leads,** aimed at the May exam.
-  - Format: 60 multiple-choice questions in 60 minutes, then 3 FRQs in 75 minutes (7 points each).
+### Geography, history and AP prep (phase 4)
+- **Prep for the current AP social-science course leads,** aimed at its May exam.
+  - Format follows the exam's published structure (multiple choice, then FRQs).
   - Items are original stimulus-based multiple choice plus FRQ practice: self-checked against an original rubric, then Haiku-graded once writing ships.
   - Calendar unit numbers map straight to College Board units.
 - **Maps and flags** come from Wikidata (CC0), Natural Earth and flag-icons (MIT): countries-50m plus Tuvalu added by hand, and a QID crosswalk. All map and flag items are generated.
 - **History:** dates from Wikidata with calendar-model handling. Items on how events connect are hand-written.
 
 ### Engineering (phase 4)
-- End-of-course clusters from the school's engineering design course, design-process items, and generated statics and gear-ratio items.
+- End-of-course clusters from the current school engineering course, design-process items, and generated statics and gear-ratio items.
 - FTC mechanical ties.
 - Content rule: Tacoma Narrows is taught as flutter, not resonance.
 
@@ -837,7 +837,7 @@ Speed is an item parameter on a ladder of 4.5, 5.5, 6.5 and 7.5 syllables per se
 
 **Italian through Spanish** (D13). It starts in week 5 of the language track, at about one dive every 2 weeks at 20 minutes, or weekly at 30. Spanish and Italian never share a dive, except an occasional "es o it?" contrast drill. Italian has its own voice and accent color.
 - **First: a pronunciation and spelling bridge.**
-  - About 15 Spanish→Italian sound correspondences (-ción→-zione, -dad→-tà, ue→o/uo, ie→e/ie, h-→f-, ll-→chi/pi/fi, ñ→gn, …), built as a rules engine.
+  - About 15 Spanish→Italian sound correspondences (-ción→-zione, -idad→-ità, ue→o/uo, ie→e/ie, h-→f-, ll-→chi/pi/fi, ñ→gn, …), built as a rules engine.
   - The engine generates "predict the Italian word" items from the top 3,000 Italian words that have Spanish cognates. Subagents verify each one.
   - False-friend practice items from it.wikipedia (CC BY-SA): about 370 glossary entries plus 56 in the article, trimmed to 150 and verified, since the source has real errors. Only the ones the learner misses become cards.
 - **Which misses get carded** (both languages): missed words wait in a queue ranked by word frequency, and intake draws from the top.
@@ -883,6 +883,30 @@ Speed is an item parameter on a ladder of 4.5, 5.5, 6.5 and 7.5 syllables per se
 - headphones or AirPods;
 - whether an adult sponsor will do the one-time Common Voice download (the site requires 18+);
 - a preferred Latin American accent.
+
+### FTC drive coach (coaching slice, right after 1a)
+The learner is the drive coach for their FTC team in the 2026–27 game, BIOBUZZ. The track trains four areas: rules and scoring, strategy and scouting, communication, and judging and the portfolio. The season runs league meets, then a league tournament, which brings the first judging and alliance selection. Team-specific data (the team number, events, results) lives in Firestore settings and live API calls, never in the repo.
+
+**Four strands, 58 skills, about 75 FSRS cards.** Everything else is Elo-only practice.
+- **R. Rules and scoring (21 skills).** Generated items with an independent checker: score a match state, FLOWER ownership, ranking points, NECTAR count, foul and pin arithmetic, ranking and tiebreakers, Question Box deadlines. The checker is a scoring engine validated against every published FTCScout score breakdown (3,830 at the time). Bank scenarios cover coach-specific rules, pre-match rules, AUTO, robot interaction, element rules, replays and inspection. Cards hold point values, ranking-point thresholds, timer cues, the coach's allowed Driver Station actions, Question Box rules and defined terms.
+- **S. Strategy and scouting (14 skills).** Predicting scores from OPR, computing OPR by hand on a mini event, spotting noisy statistics, classifying a match as favoured, losing or toss-up, "can we get the SWARM RP?", tip planning against the robot's real cycle time, endgame expected value, defence and pin risk, scouting-form design, mock alliance selection on real league data, advancement and league ranking, and turning data into a partner plan.
+- **C. Communication (12 skills).**
+  - The team's callout vocabulary as cards.
+  - A timed-calls drill: the app plays a generated match timeline with original tones (never FIRST's audio), and the learner makes each call inside a time window. Record-first speaking: keyword spotting where recognition works, self-rating otherwise.
+  - Closed-loop calls; branching partner-conversation role-plays (ask first, cover a 6-point agenda); the power-imbalance case; when to override the plan; a calming routine; a 4-question debrief; Question Box phrasing that cites the rule; talking to inspectors; integrity under pressure.
+  - Haiku feedback on transcripts joins in phase 5.
+- **J. Judging and portfolio (11 skills).** Required vs encouraged award criteria (cards), matching evidence to awards, portfolio rules, an on-device portfolio checker (pdf.js: page count, file size, page size, link annotations, QR-like images, full-name patterns), 5-minute presentation timing, answering paraphrased judge questions (the real question bank is never committed), how Inspire is ranked, what judges can't consider, remote-interview logistics. Haiku feedback against the season's judging feedback form joins in phase 5.
+
+**Live data.** FTCScout needs no key and allows cross-origin calls, so the app reads team and event data directly. The FTC Events API needs a token that can't sit in a public client, so it isn't used. Nothing is scraped.
+
+**Team Updates** (weekly, mid-season).
+- Each item stores its source: manual version, sections, rule and table numbers, and the date checked. Numeric rules live only in a dated config that the engine reads.
+- Each week the new Team Update is downloaded by hand into a gitignored folder. A script marks items whose rules changed as stale and pulls them from sessions until a subagent re-checks or rewrites them.
+- A weekly regression run checks the engine against new FTCScout breakdowns. The rules in force are pinned per event, as of its drivers' meeting.
+
+**Copyright.** The game manual has no licence, and FIRST's terms forbid modified or republished text. The repo holds original paraphrases with rule numbers and its own field schematics: no manual text, figures, judge-question wording or FIRST audio. The About page carries FIRST's trademark disclaimer.
+
+**Time and cards in season** (D34–D35): two deep dives a week, three in the week before an event (a prep window, like a school test), coaching drills in the optional extras block, and up to 1.5 new cards a day until about 30 match-day cards are in. Game-specific cards retire at season end, because the game changes every year; general coaching cards stay.
 
 ### Coding: Java for FTC (phase 6) and how computers work (phase 4)
 - **Java:** see the Java section above. CheerpJ runs real Java 8 in the browser. The track starts at Unit 0 #05, never shows course solutions, and offers a hint ladder.
@@ -1187,6 +1211,10 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
   - The planner property tests run against each slice's real catalog.
   - There's no close until word of the day and trivia ship in phase 2.
 
+**FTC coaching slice** (right after 1a, before 1b; about 1–2 weeks). Details under *FTC drive coach*.
+- Week 1: the scoring engine and checker, rules and scoring generators, the first ~30 cards, about 60 coach-rule, pre-match and Question Box scenarios, the callout vocabulary and timed-calls drill, and an offline pre-match checklist and timing card.
+- Week 2: strategy drills on live league data, partner-conversation and debrief role-plays, award-criteria cards, the portfolio checker, and presentation and interview practice.
+
 **Slice 1b: more mental math** (about 2–4 days)
 - Strands B and C (38 techniques): generators, verify, steps, decoys and explanations.
 - Sprint.
@@ -1214,8 +1242,8 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 
 **Phase 4:**
 - School calendar sync.
-- School-aligned biology, with chemistry and physics ahead.
-- AP Human Geography, geography and history.
+- School-aligned science, with the other sciences ahead.
+- AP social-science prep, geography and history.
 - Engineering.
 - How computers work.
 - SAT/PSAT.
