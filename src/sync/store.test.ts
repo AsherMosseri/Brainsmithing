@@ -152,5 +152,15 @@ describe('event store', () => {
     expect(biggest).toBe(12)
     expect(b.derived).toEqual(a.derived)
   })
+
+  it('keeps the session in progress on the device, BigInt answers included', async () => {
+    const clock = { t: T0 }
+    const a = await device('a7', clock)
+    expect(await a.savedSession()).toBeNull()
+    await a.keepSession({ v: 1, answer: 1225n })
+    expect(await a.savedSession()).toEqual({ v: 1, answer: 1225n })
+    await a.keepSession(null)
+    expect(await a.savedSession()).toBeNull()
+  })
 })
 

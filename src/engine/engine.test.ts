@@ -227,3 +227,14 @@ describe('scorer', () => {
     expect(best([{ p: 0.8, sinceS: 5, n: 3 }, { p: 0.75, sinceS: 3600, n: 3 }], 0.8)).toBe(1)
   })
 })
+
+describe('rng state', () => {
+  it('resumes from a saved state with the same stream', async () => {
+    const { rng: make, rngFrom } = await import('./rng.ts')
+    const a = make('resume')
+    for (let i = 0; i < 37; i++) a.next()
+    const b = rngFrom(a.state())
+    expect(Array.from({ length: 50 }, () => b.next())).toEqual(Array.from({ length: 50 }, () => a.next()))
+    expect(() => rngFrom([1, 2, 3])).toThrow()
+  })
+})

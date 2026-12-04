@@ -184,6 +184,14 @@ export class EventStore {
   async lastBackup(): Promise<number | null> { return (await getMeta<number>(this.local, 'lastBackup')) ?? null }
   async markBackedUp(): Promise<void> { await setMeta(this.local, 'lastBackup', this.now()) }
 
+  /**
+   * The session in progress on this device, kept after every step so it
+   * resumes if iOS closes the app. Device-only (never synced); the subject's
+   * runner checks it's still current before using it.
+   */
+  async savedSession<T>(): Promise<T | null> { return (await getMeta<T>(this.local, 'session')) ?? null }
+  async keepSession(snap: unknown): Promise<void> { await setMeta(this.local, 'session', snap ?? null) }
+
   /** Add a backup's events (already-known ones are skipped), re-send the new ones, and rebuild. */
   importBackup(file: Blob): Promise<{ added: number }> {
     return this.serial(async () => {

@@ -3,7 +3,6 @@
 // into a concrete item when it's served, so difficulty tracks the latest estimate.
 
 import type { Tier } from '../gen/mental/types.ts'
-import type { Derived } from './fold.ts'
 
 export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice'
 
@@ -30,8 +29,12 @@ export interface Block {
   slots: Slot[]
   /** Soft time budget in seconds; null runs every slot (baseline, lesson). */
   budgetS: number | null
-  /** Chooses the block's content when it starts (the first session's lesson depends on the baseline). */
-  resolve?: (d: Derived) => { tech: string; slots: Slot[] } | null
+  /**
+   * Content chosen by the subject's runner when the block starts: 'lesson'
+   * picks the next trick then (the first session's lesson depends on the
+   * baseline). Plain data, so a plan can be saved and resumed.
+   */
+  defer?: 'lesson'
 }
 
 export type Mode = 'first' | 'normal' | 'light' | 'catchup'
