@@ -48,12 +48,14 @@ export class EventStore {
   private readonly local: LocalStore
   private readonly sch: Schedulers
   private readonly graph: SkillGraph | undefined
+  private readonly foldBig: FoldMany
   private readonly now: () => number
 
-  private constructor(local: LocalStore, sch: Schedulers, graph: SkillGraph | undefined, writer: string, derived: Derived, sync: SyncState, now: () => number) {
+  private constructor(local: LocalStore, sch: Schedulers, graph: SkillGraph | undefined, foldBig: FoldMany, writer: string, derived: Derived, sync: SyncState, now: () => number) {
     this.local = local
     this.sch = sch
     this.graph = graph
+    this.foldBig = foldBig
     this.writer = writer
     this.derived = derived
     this.sync = sync
@@ -61,17 +63,19 @@ export class EventStore {
   }
 
   /** Open the device's log and rebuild derived state from the newest snapshot plus later events. */
-  static async open(opts: { local: LocalStore; sch: Schedulers; graph?: SkillGraph; random: () => number; now?: () => number }) {
+  static async open(opts: { local: LocalStore; sch: Schedulers; graph?: SkillGraph; random: () => number; now?: () => number; foldMany?: FoldMany; workerMin?: number }) {
     const { local, sch, graph } = opts
+    const min = opts.workerMin ?? WORKER_MIN
+    const foldBig: FoldMany = (evs, from) => (opts.foldMany && evs.length >= min ? opts.foldMany(evs, from) : Promise.resolve(fold(sch, evs, from, graph)))
     const writer = await writerId(local, opts.random)
-    const derived = await rebuild(local, sch, graph)
+    const derived = await rebuild(local, foldBig)
     const sync: SyncState = {
       pending: 0,
       unsyncedSince: (await getMeta<number>(local, 'unsyncedSince')) ?? null,
       failed: 0,
       lastSync: (await getMeta<number>(local, 'syncedU')) ?? null,
     }
-    return new EventStore(local, sch, graph, writer, derived, sync, opts.now ?? Date.now)
+    return new EventStore(local, sch, graph, foldBig, writer, derived, sync, opts.now ?? Date.now)
   }
 
   subscribe(fn: () => void): () => void {
@@ -137,7 +141,7 @@ export class EventStore {
         if (needsRefold(this.derived, fresh)) {
           this.derived = await this.refoldFrom(fresh)
           refolded = true
-        } else this.derived = fold(this.sch, fresh, this.derived, this.graph)
+        } else this.derived = await this.foldBig(fresh, this.derived)
         await this.maybeSnapshot()
       }
       await setMeta(this.local, 'syncedU', maxU)
@@ -155,7 +159,7 @@ export class EventStore {
     const snap = await validSnapshot(this.local, t0)
     await dropSnapshotsFrom(this.local, t0)
     const rest = snap?.last ? [...byId.values()].filter((e) => compareEvents(e, snap.last!) > 0) : [...byId.values()]
-    return fold(this.sch, rest, snap ?? undefined, this.graph)
+    return this.foldBig(rest, snap ?? undefined)
   }
 
   /** Keep one snapshot per study day, so a re-fold never starts far back. */
@@ -190,7 +194,7 @@ export class EventStore {
       const fresh = await putEvents(this.local, ok)
       if (fresh.length) {
         await dropSnapshotsFrom(this.local, Math.min(...fresh.map((e) => e.t)))
-        this.derived = await rebuild(this.local, this.sch, this.graph, true)
+        this.derived = await rebuild(this.local, this.foldBig, true)
         await this.maybeSnapshot()
         this.push(fresh)
       }
@@ -202,13 +206,17 @@ export class EventStore {
 
 export const BACKUP_FORMAT = 'brainsmithing-backup'
 
+/** Folds this many events or more go to foldMany (a Web Worker in the app), so the screen never freezes. */
+export const WORKER_MIN = 2000
+export type FoldMany = (events: Stored[], from: Derived | undefined) => Promise<Derived>
+
 async function validSnapshot(local: LocalStore, before = Infinity): Promise<Derived | null> {
   const s = await snapshotBefore(local, before)
   return s && s.fv === FOLD_VERSION ? s : null
 }
 
-async function rebuild(local: LocalStore, sch: Schedulers, graph: SkillGraph | undefined, fromScratch = false): Promise<Derived> {
+async function rebuild(local: LocalStore, foldBig: FoldMany, fromScratch = false): Promise<Derived> {
   const snap = fromScratch ? null : await validSnapshot(local)
   const rest = snap?.last ? (await eventsFrom(local, snap.last.t)).filter((e) => compareEvents(e, snap.last!) > 0) : await allEvents(local)
-  return fold(sch, rest, snap ?? undefined, graph)
+  return foldBig(rest, snap ?? undefined)
 }

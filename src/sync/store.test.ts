@@ -136,4 +136,21 @@ describe('event store', () => {
     expect(a.sync.failed).toBe(1)
     expect(a.derived.skills['mm.a1'].attempts).toBe(1)
   })
+
+  it('sends big folds to foldMany (a worker in the app) and gets the same state', async () => {
+    const clock = { t: T0 }
+    const a = await device('a6', clock)
+    for (let i = 0; i < 12; i++) { clock.t = T0 + i * 3_600_000; await a.record(attempt('mm.a4', i % 3 !== 0, i % 4 === 0 ? 3 : null)) }
+    const blob = await a.exportBackup()
+    let calls = 0, biggest = 0
+    const foldMany = async (evs: Stored[], from: Parameters<typeof fold>[2]) => { calls++; biggest = Math.max(biggest, evs.length); return fold(sch, evs, from, GRAPH) }
+    const local = await openLocal('b6', new IDBFactory())
+    const b = await EventStore.open({ local, sch, graph: GRAPH, random: rng('b6').next, now: () => clock.t, foldMany, workerMin: 10 })
+    expect(calls).toBe(0) // an empty log stays on the main thread
+    await b.importBackup(blob)
+    expect(calls).toBe(1)
+    expect(biggest).toBe(12)
+    expect(b.derived).toEqual(a.derived)
+  })
 })
+

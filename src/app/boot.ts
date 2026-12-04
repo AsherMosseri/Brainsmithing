@@ -8,6 +8,7 @@ import { openLocal } from '../sync/local.ts'
 import { firestoreRemote } from '../sync/remote.ts'
 import { EventStore } from '../sync/store.ts'
 import { canSignIn, finishRedirect, firebase, isOwner } from './firebase.ts'
+import { workerFold } from './fold-in-worker.ts'
 
 /** Sync on focus and every 5 minutes while open; no always-on listeners (each would bill reads). */
 export const SYNC_EVERY_MS = 5 * 60_000
@@ -21,7 +22,10 @@ export interface Booted {
 
 export async function boot(): Promise<Booted> {
   const [local, sch] = await Promise.all([openLocal(), createSchedulers()])
-  const store = await EventStore.open({ local, sch, graph: GRAPH, random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32 })
+  const store = await EventStore.open({
+    local, sch, graph: GRAPH, foldMany: workerFold(),
+    random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
+  })
   let user: User | null = null
   const listeners = new Set<(u: User | null) => void>()
   if (canSignIn(location.host)) {
