@@ -9,6 +9,8 @@ export interface Rng {
   pick<T>(items: readonly T[]): T
   bool(p?: number): boolean
   shuffle<T>(items: readonly T[]): T[]
+  /** The generator's position, to resume it later with rngFrom. */
+  state(): number[]
 }
 
 /** 32-bit FNV-1a hash of a string. */
@@ -31,7 +33,19 @@ export function rng(seed: number | string): Rng {
     z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35)
     return (z ^ (z >>> 16)) >>> 0
   }
-  let a = split(), b = split(), c = split(), d = split()
+  const r = sfc32([split(), split(), split(), split()])
+  for (let i = 0; i < 12; i++) r.next()
+  return r
+}
+
+/** Resume a generator from a saved state(). */
+export function rngFrom(state: readonly number[]): Rng {
+  if (state.length !== 4 || state.some((x) => !Number.isInteger(x) || x < 0 || x > 0xffffffff)) throw new RangeError('bad rng state')
+  return sfc32(state)
+}
+
+function sfc32(init: readonly number[]): Rng {
+  let [a, b, c, d] = init.map((x) => x >>> 0)
   const next = () => {
     const t = (((a + b) >>> 0) + d) >>> 0
     d = (d + 1) >>> 0
@@ -41,7 +55,6 @@ export function rng(seed: number | string): Rng {
     c = (c + t) >>> 0
     return t / 4294967296
   }
-  for (let i = 0; i < 12; i++) next()
   const int = (lo: number, hi: number) => {
     if (!Number.isInteger(lo) || !Number.isInteger(hi) || hi < lo) throw new RangeError(`int(${lo}, ${hi})`)
     return lo + Math.floor(next() * (hi - lo + 1))
@@ -62,5 +75,7 @@ export function rng(seed: number | string): Rng {
       }
       return out
     },
+    // Unsigned, same bits: every step is bitwise or mod 2^32.
+    state: () => [a >>> 0, b >>> 0, c >>> 0, d >>> 0],
   }
 }

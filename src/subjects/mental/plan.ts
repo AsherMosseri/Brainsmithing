@@ -193,20 +193,14 @@ export function planDay(input: DayInput, r: Rng): Plan {
 
   if (!anyMental) {
     const base = baselineSlots()
+    // The first trick is picked once the baseline shows what's already known (Pause skips it).
+    const blocks: Block[] = [{ kind: 'baseline', slots: base, budgetS: null }]
+    if (!paused) blocks.push({ kind: 'lesson', slots: [], budgetS: null, defer: 'lesson' })
     return {
       mode: 'first', due: 0, planned: 0,
-      line: 'A quick mental-math check to see what you already know, then your first trick.',
-      minutes: Math.round((base.length * secs) / 60) + LESSON_MINUTES,
-      blocks: [
-        { kind: 'baseline', slots: base, budgetS: null },
-        {
-          kind: 'lesson', slots: [], budgetS: null,
-          resolve: (dd) => {
-            const pick = chooseLesson(dd, today, { paused, catchup: false })
-            return pick ? { tech: pick.tech, slots: lessonSlots(pick.tech) } : null
-          },
-        },
-      ],
+      line: paused ? 'A quick mental-math check to see what you already know.' : 'A quick mental-math check to see what you already know, then your first trick.',
+      minutes: Math.round((base.length * secs) / 60) + (paused ? 0 : LESSON_MINUTES),
+      blocks,
     }
   }
 
@@ -294,7 +288,7 @@ export function mixedSlots(d: Derived, today: number, r: Rng, n: number): Slot[]
  * blocks have none: the scheduler owns review timing, and placement runs once.
  */
 export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternative[] {
-  if (b.resolve || b.kind === 'review' || b.kind === 'baseline') return []
+  if (b.defer || b.kind === 'review' || b.kind === 'baseline') return []
   const today = studyDay(now)
   const size = b.slots.length
   const out: Alternative[] = []

@@ -16,7 +16,7 @@ import { fold, type Derived } from '../../engine/fold.ts'
 import { isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
 import { Grade } from '../../engine/grades.ts'
 import { pref } from '../../engine/elo.ts'
-import { rng, type Rng } from '../../engine/rng.ts'
+import { rng, rngFrom, type Rng } from '../../engine/rng.ts'
 import type { Block, BlockKind, Plan, Slot } from '../../engine/session.ts'
 import { buttonBias, nudgeBias, shouldStopLesson, target, type BlockKind as TargetKind } from '../../engine/targets.ts'
 import type { Input, NewEv, Stored } from '../../sync/events.ts'
@@ -26,7 +26,7 @@ import { firstWrongStep, type Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step } from '../../gen/mental/types.ts'
 import { GRAPH, SUBJECT } from './catalog.ts'
 import { answerText, check, serve, type Served } from './items.ts'
-import { alternatives, GATE, type Alternative } from './plan.ts'
+import { alternatives, chooseLesson, GATE, lessonSlots, type Alternative } from './plan.ts'
 
 export interface RunnerDeps {
   sch: Schedulers
@@ -37,6 +37,41 @@ export interface RunnerDeps {
   seed: string
   /** This device's time to copy a number (ms); placement allows for it. */
   copyMs?: number
+  /**
+   * Called after every step with the session's state, or null once it ends.
+   * The app keeps it on the device, so a session iOS closed mid-way resumes
+   * exactly where it was (same item, lesson gate, retries).
+   */
+  save?: (snap: SessionSnap | null) => void | Promise<void>
+}
+
+export const SNAP_VERSION = 1
+
+/** Everything a session needs to carry on: structured-clone data (exact answers are BigInt), kept in IndexedDB. */
+export interface SessionSnap {
+  v: typeof SNAP_VERSION
+  /** The study day it belongs to; a session never resumes on another day. */
+  day: number
+  seed: string
+  rng: number[]
+  plan: Plan
+  /** The newest event when this was saved. Anything recorded since (a crash between the two, or another device) makes it stale. */
+  lastRecId: string | null
+  bi: number
+  queue: Slot[]
+  blockMs: number
+  view: View | null
+  answeredCurrent: boolean
+  pending: Pending | null
+  retries: Pending[]
+  endRetry: string[]
+  wrapping: boolean
+  answered: number
+  right: number
+  recent: boolean[]
+  lesson: { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean }[] } | null
+  placement: [string, { ok: boolean; ms: number; tier: number }[]][]
+  lastEvent: Stored | null
 }
 
 export type View =
@@ -59,7 +94,7 @@ export interface Feedback {
   eventId: string
 }
 
-interface Pending {
+export interface Pending {
   slot: Slot
   /** For a twin: the missed attempt and whether it was a review, or a placed trick without a card. */
   tw?: { id: string; review: boolean; placed: boolean }
@@ -75,7 +110,7 @@ const SLOW_FACTOR = 1.5
 
 export class MentalSession {
   private d: Derived
-  private readonly r: Rng
+  private r: Rng
   private bi = -1
   private queue: Slot[] = []
   private blockMs = 0
@@ -92,15 +127,70 @@ export class MentalSession {
   private placement = new Map<string, { ok: boolean; ms: number; tier: number }[]>()
   private lastEvent: Stored | null = null
   private ended = false
+  /** The item on screen has been answered (next() comes next). */
+  private answeredCurrent = false
+  private lastRecId: string | null
+  private day: number
 
   private readonly deps: RunnerDeps
-  private readonly plan: Plan
+  private plan: Plan
 
   constructor(deps: RunnerDeps, plan: Plan) {
     this.deps = deps
     this.plan = plan
     this.d = deps.derived
     this.r = rng(deps.seed)
+    this.lastRecId = deps.derived.last?.id ?? null
+    this.day = this.today()
+  }
+
+  /** The state to save. The view and plan are copied, so later steps don't change a saved snapshot. */
+  snapshot(): SessionSnap {
+    return structuredClone({
+      v: SNAP_VERSION, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
+      lastRecId: this.lastRecId, bi: this.bi, queue: this.queue, blockMs: this.blockMs, view: this.view,
+      answeredCurrent: this.answeredCurrent, pending: this.pending, retries: this.retries, endRetry: this.endRetry,
+      wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, lesson: this.lesson,
+      placement: [...this.placement], lastEvent: this.lastEvent,
+    })
+  }
+
+  /**
+   * A session from a saved snapshot, or null when it can't safely carry on:
+   * another version, another day, or events recorded since it was saved.
+   */
+  static restore(deps: RunnerDeps, snap: SessionSnap): MentalSession | null {
+    if (snap.v !== SNAP_VERSION || snap.seed !== deps.seed) return null
+    if (snap.day !== studyDay(new Date(deps.now()))) return null
+    if ((deps.derived.last?.id ?? null) !== snap.lastRecId) return null
+    const s = new MentalSession(deps, snap.plan)
+    s.r = rngFrom(snap.rng)
+    s.bi = snap.bi
+    s.queue = snap.queue
+    s.blockMs = snap.blockMs
+    s.view = snap.view
+    s.answeredCurrent = snap.answeredCurrent
+    s.pending = snap.pending
+    s.retries = snap.retries
+    s.endRetry = snap.endRetry
+    s.wrapping = snap.wrapping
+    s.answered = snap.answered
+    s.right = snap.right
+    s.recent = snap.recent
+    s.lesson = snap.lesson
+    s.placement = new Map(snap.placement)
+    s.lastEvent = snap.lastEvent
+    return s
+  }
+
+  /** The screen to show after restore(): the same item, or the next one if it was already answered. */
+  async resume(): Promise<View> {
+    if (this.view?.type === 'item' && this.answeredCurrent) return this.next()
+    return this.current()
+  }
+
+  private async persist(): Promise<void> {
+    await this.deps.save?.(this.ended ? null : this.snapshot())
   }
 
   get derived(): Derived { return this.d }
@@ -109,6 +199,7 @@ export class MentalSession {
   private async rec(ev: NewEv): Promise<Stored> {
     const s = await this.deps.record(ev)
     this.d = fold(this.deps.sch, [s], this.d, GRAPH)
+    this.lastRecId = s.id
     return s
   }
   private today() { return studyDay(new Date(this.deps.now())) }
@@ -119,6 +210,7 @@ export class MentalSession {
     await this.rec({ k: 'ss', phase: 'start', len: this.plan.minutes })
     if (this.plan.mode === 'catchup' && this.d.settings.catchup?.val !== true) await this.rec({ k: 'st', key: 'catchup', val: true })
     await this.enterBlock(0)
+    await this.persist()
     return this.current()
   }
 
@@ -128,11 +220,12 @@ export class MentalSession {
     this.lesson = null
     const b = this.block
     if (!b) return this.advance()
-    if (b.resolve) {
-      const got = b.resolve(this.d)
-      if (!got) return this.enterBlock(i + 1)
-      b.tech = got.tech
-      b.slots = got.slots
+    if (b.defer === 'lesson') {
+      const pick = chooseLesson(this.d, this.today(), { paused: false, catchup: false })
+      if (!pick) return this.enterBlock(i + 1)
+      b.tech = pick.tech
+      b.slots = lessonSlots(pick.tech)
+      delete b.defer
     }
     this.queue = [...b.slots]
     if (b.kind === 'lesson' && b.tech) {
@@ -145,6 +238,7 @@ export class MentalSession {
   private serveSlot(slot: Slot, block: BlockKind) {
     const pt = target(BLK_TARGET[block], this.bias(), this.recent)
     const served = serve(slot, this.d, pt, this.r)
+    this.answeredCurrent = false
     this.view = slot.role === 'explain' ? { type: 'explain', served, block: 'lesson' } : { type: 'item', served, block, n: this.answered + 1 }
   }
 
@@ -192,13 +286,15 @@ export class MentalSession {
     if (choice && choice !== 'same') await this.rec({ k: 'st', key: `bias.${SUBJECT}`, val: buttonBias(this.bias(), choice) })
     if (swapTo && this.plan.blocks[this.bi + 1]) this.plan.blocks[this.bi + 1] = swapTo.block
     await this.enterBlock(this.bi + 1)
+    await this.persist()
     return this.current()
   }
 
   /** Continue past an explanation, or past feedback to the next item. */
   async next(): Promise<View> {
-    if (this.view?.type === 'explain') { await this.advance(); return this.current() }
+    if (this.view?.type === 'item' && !this.answeredCurrent) throw new Error('answer the item first')
     await this.advance()
+    await this.persist()
     return this.current()
   }
 
@@ -226,12 +322,14 @@ export class MentalSession {
     this.endRetry = []
     this.pending = null
     await this.finish()
+    await this.persist()
     return this.current()
   }
 
   async answer(resp: string, ms: number, opts: { visible: boolean; hinted?: boolean; inp?: Input }): Promise<Feedback> {
     const v = this.view
     if (v?.type !== 'item') throw new Error('no item to answer')
+    if (this.answeredCurrent) throw new Error('already answered')
     const { served } = v
     const { slot, problem } = served
     const t = byId.get(slot.tech)!
@@ -302,6 +400,7 @@ export class MentalSession {
       ...(slot.role === 'twin' && pend?.tw ? { tw: pend.tw.id } : {}),
     })
     for (const m of marks) await this.rec(m)
+    this.answeredCurrent = true
     this.lastEvent = ev
     this.answered++
     if (ok) this.right++
@@ -333,6 +432,7 @@ export class MentalSession {
     const steps = t.steps(problem)
     const typed = problem.answer.kind === 'num' && !ok ? parseTyped(resp) : null
     const misstep = typed && problem.answer.kind === 'num' ? firstWrongStep(steps, problem.answer.value, typed, problem.answer.places) : null
+    await this.persist()
     return { ok, answer: answerText(problem), steps, misstep, twin: this.pending !== null, gate, stopped, eventId: ev.id }
   }
 
@@ -366,11 +466,13 @@ export class MentalSession {
   async iWasRight(): Promise<void> {
     if (!this.lastEvent) return
     await this.rec({ k: 'fx', ref: this.lastEvent.id, fix: 'right' })
+    await this.persist()
   }
 
   /** Report the last item for checking (scoring unchanged). */
   async report(): Promise<void> {
     if (!this.lastEvent) return
     await this.rec({ k: 'fx', ref: this.lastEvent.id, fix: 'report' })
+    await this.persist()
   }
 }
