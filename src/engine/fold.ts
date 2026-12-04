@@ -2,7 +2,7 @@
 // order, with corrections applied first. Any two devices holding the same
 // events (and the same skill graph) compute the same state.
 
-import type { Stored } from '../sync/events.ts'
+import type { Input, Stored } from '../sync/events.ts'
 import { compareEvents, parseEventId } from '../sync/ids.ts'
 import { studyDay } from './day.ts'
 import { initialBeta, predict, update, type Estimate } from './elo.ts'
@@ -13,7 +13,7 @@ import { groupOf, isFluency, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
-export const FOLD_VERSION = 1
+export const FOLD_VERSION = 2
 
 /** A predicted success at or above this, answered wrong, is a surprise miss. */
 export const SURPRISE_P = 0.8
@@ -65,12 +65,16 @@ export interface Derived {
   last: { id: string; t: number } | null
   /** Event ids voided or re-scored by corrections. */
   fixed: Record<string, 'right' | 'void'>
+  /** Correct copy-a-number times (ms) per device and input method, newest last, at most COPY_KEPT. */
+  copy: Record<string, Partial<Record<Input, number[]>>>
 }
 
 export const empty = (): Derived => ({
   fv: FOLD_VERSION, subjects: {}, skills: {}, cards: {}, settings: {}, marks: {}, credit: {}, lastAgain: {}, hist: {},
-  anomalies: [], days: {}, lastEnd: null, last: null, fixed: {},
+  anomalies: [], days: {}, lastEnd: null, last: null, fixed: {}, copy: {},
 })
+
+export const COPY_KEPT = 10
 
 export const DAYS_KEPT = 40
 
@@ -194,6 +198,9 @@ export function fold(sch: Schedulers, events: readonly Stored[], from: Derived =
       const w = parseEventId(e.id).writer
       const cur = d.settings[e.key]
       if (!cur || e.t > cur.t || (e.t === cur.t && w > cur.w)) d.settings[e.key] = { val: e.val, t: e.t, w }
+    } else if (e.k === 'cp' && e.resp === e.text && d.fixed[e.id] !== 'void') {
+      const dev = (d.copy[parseEventId(e.id).writer] ??= {})
+      dev[e.inp] = [...(dev[e.inp] ?? []), e.ms].slice(-COPY_KEPT)
     }
     d.last = { id: e.id, t: e.t }
   }

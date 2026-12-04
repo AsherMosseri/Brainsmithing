@@ -3,7 +3,7 @@
 // ~150k events.
 
 /** Event kinds. */
-export type Kind = 'rv' | 'at' | 'gr' | 'ss' | 'fx' | 'st' | 'mk'
+export type Kind = 'rv' | 'at' | 'gr' | 'ss' | 'fx' | 'st' | 'mk' | 'cp'
 
 interface Base {
   k: Kind
@@ -58,6 +58,8 @@ export interface AttemptEv extends Base {
   self?: boolean
   /** For a twin: the id of the missed attempt it follows. Its grade is the pair's grade. */
   tw?: string
+  /** How the answer was typed: on-screen keypad or a hardware keyboard. */
+  inp?: Input
 }
 
 /** A writing, speech or handwriting grade pointing at a submission. */
@@ -101,7 +103,22 @@ export interface SettingEv extends Base {
   val: unknown
 }
 
-export type Ev = ReviewEv | AttemptEv | GradeEv | SessionEv | FixEv | SettingEv | MarkEv
+export type Input = 'pad' | 'kbd'
+
+/**
+ * One copy-a-number item: the time to type a shown number, per device (the
+ * event's writer) and input method. It sets the speed baseline for fluency
+ * timing and placement, and never touches the ability model.
+ */
+export interface CopyEv extends Base {
+  k: 'cp'
+  text: string
+  resp: string
+  ms: number
+  inp: Input
+}
+
+export type Ev = ReviewEv | AttemptEv | GradeEv | SessionEv | FixEv | SettingEv | MarkEv | CopyEv
 
 /** An event with its id, as held in memory after reading buckets. */
 export type Stored = Ev & { id: string }
