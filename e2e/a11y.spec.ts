@@ -75,3 +75,19 @@ test('a session with the keyboard only', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible()
 })
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+  test('no blinking caret, and transitions are 120 ms or less', async ({ page }) => {
+    await page.goto('/')
+    await page.locator('form').getByRole('button', { name: 'Not now' }).click()
+    await page.getByRole('button', { name: 'Begin' }).click()
+    await page.getByRole('button', { name: /^Start/ }).click()
+    await expect(page.locator('.caret')).toHaveCSS('animation-name', 'none')
+    await copyCheck(page)
+    await page.keyboard.press('1')
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.verdict')).toBeVisible()
+    if (await page.locator('.keypad').count()) await expect(page.locator('.keypad')).toHaveCSS('transition-duration', '0.12s')
+  })
+})
