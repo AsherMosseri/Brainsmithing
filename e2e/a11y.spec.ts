@@ -59,12 +59,8 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('a session with the keyboard only', async ({ page }) => {
   await page.goto('/')
-  // Tab to Begin (past the bedtime form) and press Enter.
-  for (let i = 0; i < 30; i++) {
-    await page.keyboard.press('Tab')
-    if (await page.evaluate(() => document.activeElement?.textContent === 'Begin')) break
-  }
-  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Begin' })).toBeVisible()
+  await page.keyboard.press('Enter') // Enter on Today begins (Safari doesn't Tab to buttons by default)
   await expect(page.getByRole('heading', { name: /timing check/ })).toBeVisible()
   await page.keyboard.press('Enter')
   await copyCheck(page)

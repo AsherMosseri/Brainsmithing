@@ -1,10 +1,11 @@
 // Today: one plain sentence of plan with its minutes, the length, and Begin.
 // Notes appear only when they need doing (install, backup, sync, clock).
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { needsBackupNudge, saveBackup } from '../app/backup.ts'
 import { canSignIn } from '../app/firebase.ts'
 import { currentEnv, installAdvice } from '../app/install.ts'
+import { isControl } from '../app/shortcuts.ts'
 import { dayStart, studyDay } from '../engine/day.ts'
 import { isSkewed } from '../sync/clock.ts'
 import type { Length } from '../engine/settings.ts'
@@ -45,6 +46,19 @@ export function Home() {
   }, [store, d.days]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const begin = () => { wantNewRef.current = !paused; router.go('session') }
+  // Enter starts (or resumes) from anywhere on Today that isn't a control: Safari doesn't Tab to buttons by default.
+  const beginRef = useRef(begin)
+  useEffect(() => { beginRef.current = begin })
+  useEffect(() => {
+    const fn = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isControl(e.target)) return
+      if (!document.querySelector('.home .actionbar .primary, .home .actionbar .secondary')) return
+      e.preventDefault()
+      beginRef.current()
+    }
+    document.addEventListener('keydown', fn)
+    return () => document.removeEventListener('keydown', fn)
+  }, [])
   const end = async () => { if (!paused) return; setBusy(true); await paused.stop(); setPaused(null); setBusy(false) }
   const setLen = (len: Length) => { if (len !== s.len) void store.record({ k: 'st', key: 'len', val: len }) }
   const backup = async () => {
