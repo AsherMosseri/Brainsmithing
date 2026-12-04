@@ -18,7 +18,7 @@ import { Grade } from '../../engine/grades.ts'
 import { pref } from '../../engine/elo.ts'
 import { rng, rngFrom, type Rng } from '../../engine/rng.ts'
 import type { Block, BlockKind, Plan, Slot } from '../../engine/session.ts'
-import { buttonBias, nudgeBias, shouldStopLesson, target, type BlockKind as TargetKind } from '../../engine/targets.ts'
+import { buttonBias, frustrated, nudgeBias, OPEN_STALE_P, shouldStopLesson, STALE_MS, target, type BlockKind as TargetKind } from '../../engine/targets.ts'
 import type { Input, NewEv, Stored } from '../../sync/events.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { parseTyped } from '../../gen/dec.ts'
@@ -76,7 +76,7 @@ export interface SessionSnap {
 
 export type View =
   | { type: 'item'; served: Served; block: BlockKind; n: number }
-  | { type: 'explain'; served: Served; block: 'lesson' }
+  | { type: 'explain'; served: Served; block: 'lesson' | 'rebuild' }
   | { type: 'block-end'; block: BlockKind; rate: boolean }
   | { type: 'done'; answered: number; right: number }
 
@@ -102,7 +102,7 @@ export interface Pending {
   after?: number
 }
 
-const BLK_TARGET: Record<BlockKind, TargetKind> = { baseline: 'placement', warmup: 'warmup', review: 'review', lesson: 'practice', practice: 'practice' }
+const BLK_TARGET: Record<BlockKind, TargetKind> = { baseline: 'placement', warmup: 'warmup', review: 'review', lesson: 'practice', practice: 'practice', rebuild: 'practice' }
 /** Seconds per item for feedback, counted against a block's budget. */
 const FEEDBACK_MS = 3000
 const RETRY_AFTER = 3
@@ -232,14 +232,28 @@ export class MentalSession {
       this.lesson = { tech: b.tech, answers: [], gate: [] }
       await this.rec({ k: 'mk', skill: b.tech, mark: 'started' })
     }
+    if (b.kind === 'rebuild' && b.tech) await this.rec({ k: 'mk', skill: b.tech, mark: 'rebuilt' })
     return this.advance()
   }
 
   private serveSlot(slot: Slot, block: BlockKind) {
-    const pt = target(BLK_TARGET[block], this.bias(), this.recent)
-    const served = serve(slot, this.d, pt, this.r)
+    const pt = this.targetFor(slot, block)
+    const served: Served = { ...serve(slot, this.d, pt, this.r), pt }
     this.answeredCurrent = false
-    this.view = slot.role === 'explain' ? { type: 'explain', served, block: 'lesson' } : { type: 'item', served, block, n: this.answered + 1 }
+    this.view = slot.role === 'explain' ? { type: 'explain', served, block: block === 'rebuild' ? 'rebuild' : 'lesson' } : { type: 'item', served, block, n: this.answered + 1 }
+  }
+
+  /**
+   * The success target for an item: the slot's own (rebuild) or the block's,
+   * except three misses in a row ask an easy one, and a skill untouched for
+   * 30 days opens at 0.90 or easier. Placement keeps its own target.
+   */
+  private targetFor(slot: Slot, block: BlockKind): number {
+    const placement = block === 'baseline' || slot.role === 'baseline' || slot.role === 'probe'
+    let pt = slot.pt !== undefined && !placement && !frustrated(this.recent) ? slot.pt : target(BLK_TARGET[block], this.bias(), this.recent)
+    const lastT = this.d.skills[slot.tech]?.lastT ?? 0
+    if (!placement && lastT > 0 && this.deps.now() - lastT >= STALE_MS) pt = Math.max(pt, OPEN_STALE_P)
+    return pt
   }
 
   /** Pick what to show next: a pending twin, a due retry, the block's next slot, or the end of the block. */
@@ -345,8 +359,9 @@ export class MentalSession {
     let gate: Feedback['gate']
     let stopped = false
     const marks: NewEv[] = []
+    // Rebuild items are practice after re-teaching, never the card's review.
     const isReview = !slot.decoy && card !== undefined && isDue(card, today) && !reviewedToday(card, today)
-      && ['review', 'practice'].includes(slot.role)
+      && ['review', 'practice'].includes(slot.role) && v.block !== 'rebuild'
 
     switch (slot.role) {
       case 'review':

@@ -13,7 +13,7 @@ import { groupOf, isFluency, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
-export const FOLD_VERSION = 3
+export const FOLD_VERSION = 4
 
 /** A predicted success at or above this, answered wrong, is a surprise miss. */
 export const SURPRISE_P = 0.8
@@ -40,6 +40,8 @@ export interface Marks {
   setback?: number
   /** Lessons stopped by the frustration guard on one study day. */
   stops?: { day: number; n: number }
+  /** The last day a rebuild block ran for it (once a day at most). */
+  rebuilt?: number
 }
 
 export interface Derived {
@@ -197,6 +199,7 @@ function applyMark(d: Derived, e: Stored & { k: 'mk' }) {
     case 'gate-fail': m.gateFails = bump(m.gateFails); break
     case 'setback': m.setback = day; break
     case 'stopped': m.stops = bump(m.stops); break
+    case 'rebuilt': m.rebuilt = day; break
   }
   d.marks[e.skill] = m
 }

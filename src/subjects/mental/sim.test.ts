@@ -31,7 +31,7 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
     let clock = start + day * DAY
     const today = studyDay(new Date(clock))
     const overdue = Object.values(d.cards).filter((c) => isDue(c, today)).map((c) => today - c.dueDay)
-    const plan = planDay({ d, now: new Date(clock), len: 10, light: false, paused: false }, rng(`${seed}:${day}`))
+    const plan = planDay({ d, now: new Date(clock), len: 10, light: false, paused: false, sch }, rng(`${seed}:${day}`))
     const needs = needsPractice(d, today)
     const startedBefore = ORDER.filter((id) => d.marks[id]?.started === today).length
     const record = async (ev: NewEv): Promise<Stored> => {
