@@ -12,5 +12,7 @@ export default defineConfig({
   webServer: { command: 'npx vite preview --port 4173 --strictPort', url: 'http://localhost:4173', reuseExistingServer: !process.env.CI },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Safari's engine, which Asher's iPhone and iPad run. Service-worker response checks are Chromium-only.
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /service-worker\.spec/ },
   ],
 })
