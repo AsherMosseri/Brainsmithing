@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BS Checks">
+<link rel="manifest" href="/diag/manifest.webmanifest">
+<title>Brainsmithing device checks</title>
+<script>
+  try { var f = localStorage.getItem('diag.force'); if (f) document.documentElement.dataset.force = f } catch (e) {}
+</script>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f2f2ef, #1b1c1e);
+  --card: light-dark(#fbfbf9, #232427);
+  --ink: light-dark(#1d1f22, #e6e4df);
+  --mute: light-dark(#5d6066, #a3a29d);
+  --line: light-dark(#d9d8d2, #3a3c40);
+  --accent: light-dark(#2c4f86, #9db8e6);
+  --ok: light-dark(#1f5fa8, #8fbaf0);
+  --bad: light-dark(#a84b0c, #f0a46a);
+  font: 17px/1.5 ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: var(--ink); background: var(--paper);
+}
+:root[data-force='light'] { color-scheme: light only; }
+:root[data-force='dark'] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 40em; margin: 0 auto; padding: max(1.5rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom)); }
+h1 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 .25rem; }
+h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+p { margin: .25rem 0 .75rem; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+.m { color: var(--mute); font-size: .92rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+button { font: inherit; font-size: .95rem; min-height: 44px; padding: .5rem .85rem; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+button.p { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+button:disabled { opacity: .5; }
+input[type=text] { font: inherit; font-size: 16px; padding: .45rem .6rem; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); width: 10em; }
+pre.log { white-space: pre-wrap; word-break: break-word; font: 13px/1.45 ui-monospace, Menlo, monospace; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; max-height: 14em; overflow: auto; margin: .5rem 0 0; }
+pre.log:empty { display: none; }
+textarea { width: 100%; min-height: 10em; font: 13px/1.45 ui-monospace, Menlo, monospace; background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: .5rem; }
+ol { padding-left: 1.3rem; margin: .25rem 0; }
+li { margin: .3rem 0; }
+.uid { font: 15px ui-monospace, Menlo, monospace; word-break: break-all; }
+.sw { display: flex; gap: .5rem; flex-wrap: wrap; }
+.sw div { flex: 1 1 7em; border: 1px solid var(--line); border-radius: 8px; padding: .5rem; font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Brainsmithing device checks</h1>
+  <p class="m" id="env"></p>
+  <p><label>iOS / iPadOS / macOS version: <input type="text" id="osv" placeholder="e.g. 27.2" autocomplete="off" autocapitalize="off"></label></p>
+
+  <section>
+    <h2>Steps for this device</h2>
+    <ol>
+      <li><b>Sign-in proxy:</b> tap <i>Check proxy</i>. It should say OK.</li>
+      <li><b>Sign in</b> with Google. The first time, tap <i>Copy uid</i> and send it to Claude. The cloud-sync check works only after Claude adds it.</li>
+      <li><b>Storage:</b> tap <i>Ask to keep storage</i>, then <i>Mark this storage</i>.</li>
+      <li><b>Dark mode:</b> answer the dark-mode question below.</li>
+      <li><b>Home Screen app:</b> Share › Add to Home Screen, open the new <i>BS Checks</i> icon, and do steps 1–4 again inside it.</li>
+      <li><b>Killed mid-sign-in</b> (Home Screen app only): Sign out › Sign in › when the Google page shows, swipe the app away. Reopen it. Within about 8 seconds it should show signed out, not hang.</li>
+      <li><b>Cloud sync</b> (once Claude has your uid): run the cloud-sync steps in that box.</li>
+      <li><b>Offline storage:</b> tap <i>Store 50 MB</i>, close the app fully, reopen, tap <i>Check stored data</i>.</li>
+      <li>Tap <b>Copy results</b> at the bottom and paste them to Claude. Do this in the Safari tab <i>and</i> in the Home Screen app.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>1. Sign-in</h2>
+    <p class="m">Uses this site as the sign-in domain ("Option 3"). Turn this on only to compare: <label><input type="checkbox" id="fbDefault"> use firebaseapp.com instead</label></p>
+    <div class="row">
+      <button id="proxy">Check proxy</button>
+      <button class="p" id="signin">Sign in with Google</button>
+      <button id="popup">Sign in (popup)</button>
+      <button id="signout">Sign out</button>
+    </div>
+    <p id="who" class="m">Not signed in.</p>
+    <div class="row" id="uidrow" hidden><span class="uid" id="uid"></span><button id="copyuid">Copy uid</button></div>
+    <pre class="log" id="log-auth"></pre>
+  </section>
+
+  <section>
+    <h2>2. Cloud sync (offline and back)</h2>
+    <p class="m">This works only after Claude has added your uid. Until then it says "permission denied", which is expected.</p>
+    <ol class="m">
+      <li>Online: tap <i>Online write + read</i>.</li>
+      <li>Turn on Airplane Mode (and make sure Wi-Fi is off). Tap <i>Write while offline</i>.</li>
+      <li>Still offline, close the app fully and reopen it. The page checks that the offline write survived.</li>
+      <li>Turn Airplane Mode off. Within about 30 seconds this box should say <b>synced</b>.</li>
+    </ol>
+    <div class="row">
+      <button class="p" id="fsOnline">Online write + read</button>
+      <button id="fsOffline">Write while offline</button>
+      <button id="fsCheck">Check pending</button>
+    </div>
+    <pre class="log" id="log-fs"></pre>
+  </section>
+
+  <section>
+    <h2>3. Storage</h2>
+    <div class="row">
+      <button class="p" id="persist">Ask to keep storage</button>
+      <button id="mark">Mark this storage</button>
+    </div>
+    <div class="row">
+      <button id="bulk">Store 50 MB</button>
+      <button id="bulkCheck">Check stored data</button>
+      <button id="bulkDel">Delete test data</button>
+    </div>
+    <pre class="log" id="log-st"></pre>
+  </section>
+
+  <section>
+    <h2>4. Dark mode</h2>
+    <p class="m">Switch the device to dark mode. If your Safari offers to darken pages for you ("Adaptive Dark Mode"), turn that on too. This page draws its own dark colors. Safari should leave them alone.</p>
+    <div class="sw">
+      <div style="background:var(--paper)">Page<br><span id="swPaper"></span></div>
+      <div style="background:var(--card)">Card<br><span id="swCard"></span></div>
+      <div style="color:var(--accent)">Accent text</div>
+    </div>
+    <p id="scheme" class="m"></p>
+    <p>In dark mode, is the <b>Page</b> box a near-black grey with light text, and does everything look evenly dark, not washed out or oddly tinted?</p>
+    <div class="row">
+      <button id="dmOk">Looks right</button>
+      <button id="dmBad">Colors look changed</button>
+      <button id="dmNa">Not in dark mode / no such setting</button>
+    </div>
+    <p class="m">Extra: <button id="forceLight">Force light</button> <button id="forceAuto">Back to automatic</button>. With the device in dark mode, forced light should stay light.</p>
+    <div class="row">
+      <button id="flOk">Forced light stayed light</button>
+      <button id="flBad">Forced light got darkened</button>
+    </div>
+    <pre class="log" id="log-dm"></pre>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <textarea id="summary" readonly></textarea>
+    <div class="row">
+      <button class="p" id="copy">Copy results</button>
+      <button id="clear">Clear saved results</button>
+    </div>
+    <pre class="log" id="log-env"></pre>
+  </section>
+</main>
+
+<script type="module">
+const FB_VERSION = '13.4.0'
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDCLccvd5DvBK0G2ZWYijUNuplR2fTgAWI',
+  authDomain: 'brainsmithing.firebaseapp.com',
+  projectId: 'brainsmithing',
+  appId: '1:359295247203:web:9ed8c133823021ae856956',
+  messagingSenderId: '359295247203',
+}
+
+/* ---------- basics ---------- */
+const $ = (id) => document.getElementById(id)
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) } catch { return d } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} },
+}
+const clock = (d = new Date()) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })
+const mb = (n) => n == null ? '?' : (n / 1048576).toFixed(1) + ' MB'
+const ua = navigator.userAgent
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+const device = /iPhone/.test(ua) ? 'iPhone' : (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? 'iPad' : /Macintosh/.test(ua) ? 'Mac' : 'Other'
+const browser = /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : 'Safari'
+const ctx = `${device}-${browser}-${standalone ? 'app' : 'tab'}`
+const ctxLabel = `${device} · ${browser} · ${standalone ? 'Home Screen app' : 'browser tab'}`
+const launches = LS.get('diag.launches', 0) + 1; LS.set('diag.launches', launches)
+const navType = performance.getEntriesByType?.('navigation')[0]?.type ?? 'unknown'
+let results = LS.get('diag.results', {})
+let logs = LS.get('diag.logs', {})
+
+function log(sec, msg) {
+  (logs[sec] = logs[sec] || []).push(clock() + '  ' + msg)
+  if (logs[sec].length > 200) logs[sec].splice(0, logs[sec].length - 200)
+  LS.set('diag.logs', logs)
+  const el = $('log-' + sec)
+  if (el) { el.textContent = logs[sec].join('\n'); el.scrollTop = el.scrollHeight }
+}
+function renderLogs() {
+  document.querySelectorAll('pre.log').forEach((el) => { const s = el.id.slice(4); el.textContent = (logs[s] || []).join('\n'); el.scrollTop = el.scrollHeight })
+}
+function setResult(k, v) { results[ctx + ' ' + k] = v; LS.set('diag.results', results); renderSummary() }
+function summaryText() {
+  const lines = [
+    `Brainsmithing device checks, ${new Date().toLocaleDateString('en-US')} ${clock()}`,
+    `Context: ${ctxLabel} | OS: ${$('osv').value || '?'} | page load #${launches}`,
+    `UA: ${ua}`, '',
+  ]
+  Object.keys(results).sort().forEach((k) => lines.push(`${k}: ${results[k]}`))
+  return lines.join('\n')
+}
+function renderSummary() { $('summary').value = summaryText() }
+const on = (id, fn) => $(id).addEventListener('click', () => { Promise.resolve(fn()).catch((e) => log('env', 'Error: ' + (e.code || '') + ' ' + e.message)) })
+
+$('osv').value = LS.get('diag.osv', '')
+$('osv').addEventListener('change', () => { LS.set('diag.osv', $('osv').value); renderSummary() })
+$('env').textContent = `${ctxLabel} · page load #${launches} (${navType})`
+renderLogs(); renderSummary()
+log('env', `Page load #${launches} (${navType}) in ${ctxLabel}. persist API: ${!!navigator.storage?.persist}. Online: ${navigator.onLine}.`)
+
+async function copyText(t, sec) {
+  try { await navigator.clipboard.writeText(t); log(sec, 'Copied.') }
+  catch { const s = $('summary'); s.value = t; s.focus(); s.select(); log(sec, 'Copy was blocked. The text is selected in the Results box; copy it by hand.') }
+}
+on('copy', () => copyText(summaryText(), 'env'))
+on('clear', () => { results = {}; logs = {}; LS.set('diag.results', results); LS.set('diag.logs', logs); renderLogs(); renderSummary() })
+
+/* ---------- 1. sign-in ---------- */
+$('fbDefault').checked = LS.get('diag.fbDefault', false)
+$('fbDefault').addEventListener('change', () => { LS.set('diag.fbDefault', $('fbDefault').checked); log('auth', 'Reload the page for this to take effect.') })
+let fb = null
+async function fbInit() {
+  if (fb) return fb
+  const cfg = { ...FIREBASE_CONFIG }
+  if (!$('fbDefault').checked) cfg.authDomain = location.host
+  const appMod = await import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-app.js`)
+  const A = await import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-auth.js`)
+  const F = await import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-firestore.js`)
+  const app = appMod.initializeApp(cfg)
+  const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence], popupRedirectResolver: A.browserPopupRedirectResolver })
+  const db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) })
+  fb = { A, F, auth, db, user: null }
+  log('auth', `Firebase ${FB_VERSION} ready. Sign-in domain: ${cfg.authDomain}${cfg.authDomain === location.host ? ' (this site)' : ' (firebaseapp.com)'}.`)
+  A.onAuthStateChanged(auth, (u) => {
+    fb.user = u
+    $('who').textContent = u ? `Signed in as ${u.email}` : 'Not signed in.'
+    $('uidrow').hidden = !u
+    $('uid').textContent = u ? u.uid : ''
+    if (u) { setResult('1.signedIn', 'yes'); fsResume() }
+  })
+  return fb
+}
+
+on('proxy', async () => {
+  for (const path of ['/__/auth/handler', '/__/auth/iframe']) {
+    const t = performance.now()
+    try {
+      const r = await fetch(path, { cache: 'no-store' })
+      const body = await r.text()
+      const isApp = body.includes('<div id="root">')
+      const ok = r.ok && !isApp
+      log('auth', `${path}: HTTP ${r.status}, ${body.length} bytes, ${Math.round(performance.now() - t)} ms${isApp ? ', but it returned the app page (FAIL)' : ''}.`)
+      setResult('1.proxy ' + path, ok ? 'OK' : `FAIL ${r.status}${isApp ? ' app-page' : ''}`)
+    } catch (e) { log('auth', `${path}: ${e.message}`); setResult('1.proxy ' + path, 'FAIL ' + e.message) }
+  }
+})
+
+on('signin', async () => {
+  const f = await fbInit()
+  LS.set('diag.redirectPending', { t: Date.now(), ctx: ctxLabel })
+  log('auth', 'Starting redirect sign-in…')
+  await f.A.signInWithRedirect(f.auth, new f.A.GoogleAuthProvider())
+})
+on('popup', async () => {
+  const f = await fbInit()
+  const t = performance.now()
+  try {
+    const r = await f.A.signInWithPopup(f.auth, new f.A.GoogleAuthProvider())
+    log('auth', `Popup OK: ${r.user.email} in ${Math.round((performance.now() - t) / 1000)} s.`); setResult('1.popup', 'PASS')
+  } catch (e) { log('auth', `Popup FAIL: ${e.code || e.message}`); setResult('1.popup', 'FAIL ' + (e.code || e.message)) }
+})
+on('signout', async () => { const f = await fbInit(); await f.A.signOut(f.auth); log('auth', 'Signed out.') })
+on('copyuid', () => copyText($('uid').textContent, 'auth'))
+
+async function authOnLoad() {
+  const pending = LS.get('diag.redirectPending', null)
+  const t = performance.now()
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))
+  try {
+    const f = await fbInit()
+    const r = await Promise.race([f.A.getRedirectResult(f.auth), timeout])
+    const ms = Math.round(performance.now() - t)
+    if (!pending) { log('auth', `getRedirectResult: ${r?.user ? r.user.email : 'none'} in ${ms} ms.`); return }
+    const secs = Math.round((Date.now() - pending.t) / 1000)
+    LS.set('diag.redirectPending', null)
+    if (r?.user) { log('auth', `REDIRECT OK: ${r.user.email}, ${secs} s after starting. getRedirectResult took ${ms} ms.`); setResult('1.redirect', `PASS (${secs} s)`) }
+    else { log('auth', `A sign-in started ${secs} s ago, but no result came back (${ms} ms). Expected after swiping the app away mid-sign-in; otherwise a FAIL.`); setResult('1.redirectNoResult', `settled to signed-out in ${ms} ms, ${secs} s after starting`) }
+  } catch (e) {
+    const ms = Math.round(performance.now() - t)
+    if (e.message === 'timeout') { log('auth', 'getRedirectResult hung for 8 s. The app would show the signed-out screen here.'); setResult('1.redirectHang', 'hung > 8 s') }
+    else { log('auth', `Redirect ERROR after ${ms} ms: ${e.code || ''} ${e.message}`); if (pending) setResult('1.redirect', 'FAIL ' + (e.code || e.message)) }
+    if (pending) LS.set('diag.redirectPending', null)
+  }
+}
+authOnLoad()
+
+/* ---------- 2. cloud sync ---------- */
+const PENDING = 'diag.fsPending'
+function needUser() { if (!fb?.user) throw new Error('Sign in first.'); return fb }
+function ref(f, id) { return f.F.doc(f.db, 'users', f.user.uid, 'diag', id) }
+
+on('fsOnline', async () => {
+  const f = needUser()
+  const id = `online-${ctx}`
+  const t = performance.now()
+  try {
+    await f.F.setDoc(ref(f, id), { ctx: ctxLabel, at: f.F.serverTimestamp(), load: launches })
+    const s = await f.F.getDocFromServer(ref(f, id))
+    const ms = Math.round(performance.now() - t)
+    log('fs', `Online write + server read: ${s.exists() ? 'OK' : 'missing'} in ${ms} ms.`)
+    setResult('2.online', s.exists() ? `PASS ${ms} ms` : 'FAIL missing')
+  } catch (e) { log('fs', `Online FAIL: ${e.code || e.message}`); setResult('2.online', 'FAIL ' + (e.code || e.message)) }
+})
+
+on('fsOffline', async () => {
+  const f = needUser()
+  if (navigator.onLine) log('fs', 'The device still reports being online. For a real test, turn on Airplane Mode first.')
+  const id = `offline-${ctx}-${Date.now()}`
+  const list = LS.get(PENDING, []); list.push({ id, t: Date.now() }); LS.set(PENDING, list)
+  f.F.setDoc(ref(f, id), { ctx: ctxLabel, writtenAt: Date.now(), load: launches })
+    .then(() => { log('fs', `${id}: server confirmed the write.`) })
+    .catch((e) => log('fs', `${id}: write rejected: ${e.code || e.message}`))
+  try {
+    const s = await f.F.getDocFromCache(ref(f, id))
+    log('fs', `Offline write ${s.exists() ? 'is readable from the local cache' : 'is NOT in the local cache'} (online: ${navigator.onLine}).`)
+    setResult('2.offlineWrite', s.exists() ? 'PASS (in cache)' : 'FAIL (not in cache)')
+  } catch (e) { log('fs', `Cache read FAIL: ${e.code || e.message}`); setResult('2.offlineWrite', 'FAIL ' + (e.code || e.message)) }
+  log('fs', 'Now close the app fully, reopen it while still offline, then turn Airplane Mode off.')
+})
+
+let resumed = false
+async function fsResume() {
+  if (resumed) return
+  resumed = true
+  await fsCheck(true)
+  const f = fb
+  f.F.waitForPendingWrites(f.db).then(() => { log('fs', 'All local writes have reached the server.'); fsCheck(false) })
+  window.addEventListener('online', () => setTimeout(() => fsCheck(false), 3000))
+}
+async function fsCheck(firstLoad) {
+  const f = fb; if (!f?.user) return
+  const list = LS.get(PENDING, [])
+  if (!list.length) { if (!firstLoad) log('fs', 'No offline writes waiting.'); return }
+  const left = []
+  for (const p of list) {
+    let cached = false, server = false
+    try { cached = (await f.F.getDocFromCache(ref(f, p.id))).exists() } catch {}
+    if (navigator.onLine) { try { server = (await f.F.getDocFromServer(ref(f, p.id))).exists() } catch {} }
+    const age = Math.round((Date.now() - p.t) / 1000)
+    if (server) { log('fs', `${p.id}: synced to the server (${age} s after the offline write).`); setResult('2.synced', `PASS (${age} s after write)`) }
+    else {
+      left.push(p)
+      log('fs', `${p.id}: ${cached ? 'still in the local cache' : 'NOT in the local cache'}, not on the server yet (online: ${navigator.onLine}).`)
+      if (firstLoad) setResult('2.survivesRelaunch', cached ? 'PASS' : 'FAIL (lost on relaunch)')
+    }
+  }
+  LS.set(PENDING, left)
+}
+on('fsCheck', () => fsCheck(false))
+
+/* ---------- 3. storage ---------- */
+on('persist', async () => {
+  const s = navigator.storage
+  if (!s?.persist) { log('st', 'No storage.persist() here.'); setResult('3.persist', 'no API'); return }
+  const before = await s.persisted(), granted = await s.persist(), after = await s.persisted()
+  const est = await s.estimate()
+  log('st', `persisted before: ${before}, persist() → ${granted}, after: ${after}. Usage ${mb(est.usage)} of ${mb(est.quota)}.`)
+  setResult('3.persist', `${granted} (quota ${mb(est.quota)})`)
+})
+on('mark', () => {
+  const marks = LS.get('diag.markers', [])
+  if (!marks.includes(ctxLabel)) marks.push(ctxLabel)
+  LS.set('diag.markers', marks)
+  log('st', `Markers this storage can see: ${marks.join('; ')}. One marker in the Home Screen app after marking the tab too = separate storage.`)
+  setResult('3.markersSeen', marks.join(' + '))
+})
+on('bulk', async () => {
+  const c = await caches.open('diag-bulk')
+  const chunk = new Uint8Array(1048576)
+  for (let i = 0; i < chunk.length; i += 4096) chunk[i] = i & 255
+  const t = performance.now()
+  for (let i = 0; i < 50; i++) await c.put(`/diag-bulk/${i}`, new Response(chunk, { headers: { 'content-type': 'application/octet-stream' } }))
+  const est = await navigator.storage?.estimate?.()
+  log('st', `Stored 50 × 1 MB in ${Math.round(performance.now() - t)} ms. Usage now ${mb(est?.usage)} of ${mb(est?.quota)}. Close the app fully, reopen, then tap Check stored data.`)
+  LS.set('diag.bulkAt', Date.now())
+})
+on('bulkCheck', async () => {
+  const c = await caches.open('diag-bulk')
+  const n = (await c.keys()).length
+  const at = LS.get('diag.bulkAt', null)
+  const ago = at ? Math.round((Date.now() - at) / 60000) + ' min' : '?'
+  log('st', `${n} of 50 test entries still stored (stored ${ago} ago, page load #${launches}).`)
+  setResult('3.bulk', `${n}/50 after ${ago}`)
+})
+on('bulkDel', async () => { await caches.delete('diag-bulk'); LS.set('diag.bulkAt', null); log('st', 'Test data deleted.') })
+
+/* ---------- 4. dark mode ---------- */
+function showScheme() {
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches
+  $('scheme').textContent = `Device setting: ${dark ? 'dark' : 'light'}. Forced: ${document.documentElement.dataset.force || 'no'}. Page background: ${getComputedStyle(document.body).backgroundColor}.`
+  $('swPaper').textContent = dark ? '#1b1c1e' : '#f2f2ef'
+  $('swCard').textContent = dark ? '#232427' : '#fbfbf9'
+}
+showScheme()
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showScheme)
+const dm = (k, v) => () => { log('dm', `${k}: ${v}`); setResult('4.' + k, v) }
+on('dmOk', dm('darkMode', 'looks right'))
+on('dmBad', dm('darkMode', 'COLORS CHANGED'))
+on('dmNa', dm('darkMode', 'n/a'))
+on('flOk', dm('forcedLight', 'stayed light'))
+on('flBad', dm('forcedLight', 'DARKENED'))
+on('forceLight', () => { document.documentElement.dataset.force = 'light'; try { localStorage.setItem('diag.force', 'light') } catch {} showScheme() })
+on('forceAuto', () => { delete document.documentElement.dataset.force; try { localStorage.removeItem('diag.force') } catch {} showScheme() })
+</script>
+</body>
+</html>
