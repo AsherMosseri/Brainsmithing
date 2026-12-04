@@ -70,7 +70,11 @@ test('first launch: baseline, first lesson, pause and resume, stats', async ({ p
     await answer(page, n % 5 !== 3)
     if (n === 0) await shot(page, '04-item-right')
     if (n === 0 && await page.locator('.keypad').count()) await expect(page.locator('.keypad')).toHaveCSS('opacity', '0.45')
-    if (n === 3) await shot(page, '05-item-wrong')
+    if (n === 3) {
+      await shot(page, '05-item-wrong')
+      await page.getByRole('button', { name: 'I was right' }).click()
+      await expect(page.getByRole('button', { name: 'Counted as right' })).toBeDisabled()
+    }
     await page.keyboard.press('Enter')
     await expect(page.locator('.verdict')).toHaveCount(0)
     n++
@@ -112,6 +116,8 @@ test('first launch: baseline, first lesson, pause and resume, stats', async ({ p
   await shot(page, '11-stats')
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Questions to check' })).toBeVisible()
+  await expect(page.getByText('Marked right.')).toBeVisible()
   await shot(page, '12-settings')
   expect(errors).toEqual([])
 })

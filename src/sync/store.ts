@@ -9,7 +9,7 @@ import type { SkillGraph } from '../engine/graph.ts'
 import type { Ev, NewEv, Stored } from './events.ts'
 import { compareEvents } from './ids.ts'
 import {
-  allEvents, dropSnapshotsFrom, eventsFrom, getMeta, putEvents, putSnapshot, record, setMeta, snapshotBefore, writerId, type LocalStore,
+  allEvents, dropSnapshotsFrom, eventsFrom, getEvents, getMeta, putEvents, putSnapshot, record, setMeta, snapshotBefore, writerId, type LocalStore,
 } from './local.ts'
 
 export interface Pending {
@@ -179,6 +179,9 @@ export class EventStore {
     const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))
     return new Response(stream).blob()
   }
+
+  /** Events by id, from this device's copy of the log (for the list of reported questions). */
+  events(ids: readonly string[]): Promise<Stored[]> { return getEvents(this.local, ids) }
 
   /** When this device last saved a backup (for the 14-day nudge). */
   async lastBackup(): Promise<number | null> { return (await getMeta<number>(this.local, 'lastBackup')) ?? null }
