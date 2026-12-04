@@ -109,7 +109,7 @@ export function Home() {
           <p className="note">
             <strong>Add Brainsmithing to your Home Screen.</strong> In Safari, tap Share, then Add to Home Screen, and open it from there.
             Safari clears a site’s saved answers after 7 days without a visit; the Home Screen app keeps them.{' '}
-            <button type="button" className="linkish" onClick={() => setHideInstall(true)}>Not now</button>
+            <button type="button" className="linkish" onClick={() => setHideInstall(true)}>Hide this tip</button>
           </p>
         )}
         {backupDue && (
