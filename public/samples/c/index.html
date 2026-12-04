@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sample C: Field Notes</title>
+<script>try { var t = localStorage.getItem('samples.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch (e) {}</script>
+<link rel="preload" href="/samples/fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/samples/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/samples/base.css">
+<style>
+@font-face { font-family: 'Alegreya'; src: url(/samples/fonts/alegreya.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url(/samples/fonts/alegreya-sans-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url(/samples/fonts/alegreya-sans-500.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Alegreya Sans'; src: url(/samples/fonts/alegreya-sans-700.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+:root {
+  --paper: light-dark(#eef0ea, #151915);
+  --surface: light-dark(#f7f8f3, #1d221d);
+  --ink: light-dark(#23271f, #e1e4d9);
+  --mute: light-dark(#5c6355, #a0a796);
+  --line: light-dark(#d0d3c6, #323a31);
+  --moss: light-dark(#466a3b, #9bbb8a);
+  --ochre: light-dark(#9b6c16, #d7ae5b);
+  --accent: var(--moss);
+  --on-accent: light-dark(#f6f7f1, #121611);
+  --right: light-dark(#255da6, #8db4ec);
+  --wrong: light-dark(#bb5714, #ee9f67);
+  --font-ui: 'Alegreya Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-note: 'Alegreya', Georgia, serif;
+}
+body { font-size: 18px; }
+@media (min-width: 600px) { body { font-size: 20px; } }
+.contours { position: absolute; bottom: 96px; right: 0; width: 190px; color: var(--moss); opacity: .3; pointer-events: none; }
+@media (max-height: 700px) { .contours { display: none; } }
+.date { display: inline-block; font-weight: 500; font-size: .85rem; padding: 3px 10px; border: 1px solid var(--moss); border-radius: 3px; color: var(--moss); background: var(--paper); position: relative; }
+.tabs { position: relative; }
+.plan-label { font-family: var(--font-note); font-style: italic; color: var(--ochre); font-size: 1.05rem; }
+.plan-line { font-family: var(--font-note); font-weight: 500; font-size: 1.85rem; line-height: 1.25; margin-top: 4px; position: relative; }
+.lengths button { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; color: var(--mute); font-weight: 500; }
+.lengths button[aria-checked='true'] { border-color: var(--moss); color: var(--moss); background: var(--surface); box-shadow: inset 0 0 0 1px var(--moss); }
+.lately h2 { font-family: var(--font-note); font-style: italic; font-weight: 400; font-size: 1.1rem; color: var(--ochre); margin-bottom: 2px; }
+.lately li { border-bottom: 1px solid var(--line); padding: 10px 0; }
+.lately .k { font-family: var(--font-note); font-size: 1.05rem; }
+.lately .v { font-size: .9rem; }
+.primary { background: var(--moss); color: var(--on-accent); border-radius: 8px; font-weight: 700; font-size: 1.05rem; }
+.primary:disabled { opacity: .4; }
+.block { font-family: var(--font-note); font-style: italic; color: var(--ochre); }
+.progress span { background: var(--moss); }
+.prompt { font-family: var(--font-note); font-size: 3.2rem; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+.prompt .op { color: var(--ochre); }
+.answer { font-family: var(--font-note); font-size: 2.5rem; font-weight: 500; border-bottom: 1px solid var(--moss); }
+body[data-result='wrong'] #typed { text-decoration: line-through 2px var(--wrong); }
+.hint { font-size: .95rem; color: var(--moss); text-decoration: underline 1px; text-underline-offset: 4px; }
+.hint-text { font-family: var(--font-note); font-style: italic; }
+.feedback { margin-top: 24px; }
+.fb-inner { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid currentColor; border-radius: 4px; padding: 12px 14px; transform-origin: top; transform: perspective(600px) rotateX(-12deg); opacity: 0; transition: transform 240ms ease-out, opacity 200ms ease-out; }
+.feedback.open .fb-inner { transform: none; opacity: 1; }
+body[data-result='right'] .fb-inner { color: var(--right); }
+body[data-result='wrong'] .fb-inner { color: var(--wrong); }
+.why { color: var(--ink); font-family: var(--font-note); font-size: 1.08rem; }
+.item.leaving { opacity: 0; transform: translateY(-6px); }
+.item.entering { opacity: 0; transform: translateY(6px); transition: none; }
+.keypad button { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-weight: 500; font-size: 1.4rem; }
+</style>
+</head>
+<body data-screen="home">
+<div class="samplebar"><a href="/samples">All samples</a><span class="sb-name">C: Field Notes</span><button id="themeBtn" type="button">Theme: Auto</button></div>
+
+<section class="screen home" id="home" aria-label="Today">
+  <svg class="contours" viewBox="0 0 220 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">
+    <path d="M170 18c22 4 38 22 36 44s-20 40-46 44-52-6-60-26 4-46 26-56 26-10 44-6z"/>
+    <path d="M166 34c15 3 26 15 24 30s-14 27-31 29-35-4-40-17 3-30 17-37 18-7 30-5z"/>
+    <path d="M161 50c8 2 14 9 13 17s-8 14-17 15-18-2-21-9 2-16 9-20 9-4 16-3z"/>
+    <path d="M58 150c-10-18-4-38 14-50s46-14 64-2 22 34 10 50"/>
+    <path d="M80 152c-6-12-2-25 10-33s30-9 41-1 14 22 6 33"/>
+  </g></svg>
+  <header class="home-head"><p class="date" id="date"></p><nav class="tabs" aria-label="Sections"><a href="#" aria-current="page">Today</a><a href="#">Stats</a><a href="#">Settings</a></nav></header>
+  <div class="plan">
+    <p class="plan-label">Today</p>
+    <h1 class="plan-line" id="planLine"></h1>
+    <p class="plan-time" id="planTime"></p>
+  </div>
+  <div class="lengths" role="radiogroup" aria-label="Session length">
+    <button type="button" role="radio" data-len="10">10 min</button><button type="button" role="radio" data-len="20">20 min</button><button type="button" role="radio" data-len="30">30 min</button>
+  </div>
+  <p class="home-note" id="homeNote" hidden></p>
+  <div class="lately">
+    <h2>Lately</h2>
+    <ul>
+      <li><span class="k">Multiplying by 25</span><span class="dots"></span><span class="v">new this week</span></li>
+      <li><span class="k">Squaring numbers ending in 5</span><span class="dots"></span><span class="v">fading</span></li>
+      <li><span class="k">Factoring trinomials</span><span class="dots"></span><span class="v">4 of 6 steps passed</span></li>
+      <li><span class="k">Spanish listening</span><span class="dots"></span><span class="v">up since last month</span></li>
+    </ul>
+  </div>
+  <div class="actionbar"><button type="button" class="primary" id="begin">Begin</button></div>
+</section>
+
+<section class="screen session" id="session" aria-label="Session">
+  <header class="sess-head"><button type="button" class="quiet" id="pause">Pause</button><p class="block">Warm-up</p><p class="count"><span id="n">1</span> of 10</p></header>
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+  <div class="item" id="item">
+    <p class="skill" id="skill"></p>
+    <p class="prompt" id="prompt"></p>
+    <div class="answer empty" id="answer"><span id="typed"></span><span class="caret" aria-hidden="true"></span></div>
+    <button type="button" class="quiet hint" id="hint">Show steps</button>
+    <p class="hint-text" id="hintText" hidden></p>
+    <div class="feedback" id="feedback" aria-live="polite"><div class="fb-inner"><p class="verdict" id="verdict"></p><p class="why" id="why"></p><p class="yours" id="yours"></p></div></div>
+  </div>
+  <div class="pad">
+    <div class="keypad" role="group" aria-label="Number keypad"><button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="−" aria-label="Minus">−</button><button type="button" data-key="0">0</button><button type="button" data-key="del" aria-label="Delete"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M9.5 6.5h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-11L3.5 13z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.5 10l6 6M18.5 10l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div class="actionbar"><button type="button" class="primary" id="check" disabled>Check</button></div>
+  </div>
+</section>
+<script>document.querySelectorAll('.tabs a').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault() }) })</script>
+<script type="module" src="/samples/shared.js"></script>
+</body>
+</html>

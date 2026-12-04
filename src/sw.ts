@@ -14,7 +14,7 @@ precacheAndRoute(self.__WB_MANIFEST)
 // installed Home Screen app.
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('index.html'), {
-    denylist: [/^\/__\//, /^\/api\//, /^\/bank\//, /^\/diag/],
+    denylist: [/^\/__\//, /^\/api\//, /^\/bank\//, /^\/diag/, /^\/samples/],
   }),
 )
 
