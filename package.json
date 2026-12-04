@@ -8,12 +8,14 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-brainsmithing \"vitest run tests/rules\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-brainsmithing \"vitest run tests/rules\"",
+    "test": "vitest run src"
   },
   "dependencies": {
     "firebase": "13.4.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "ts-fsrs": "6.0.1"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
