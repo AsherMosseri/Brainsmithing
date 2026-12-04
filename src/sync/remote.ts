@@ -4,18 +4,15 @@
 // - no transactions on the answer path (they fail offline)
 
 import {
-  collection, doc, getDocsFromServer, query, serverTimestamp, setDoc, Timestamp, where, type Firestore,
+  collection, doc, getDocsFromServer, query, serverTimestamp, setDoc, Timestamp, waitForPendingWrites, where, type Firestore,
 } from 'firebase/firestore'
-import { placeEvent, type OpenBucket } from './buckets.ts'
+import { mergeBuckets, placeEvent, type OpenBucket } from './buckets.ts'
 import type { Ev } from './events.ts'
+import { getMeta, setMeta, type LocalStore } from './local.ts'
+import type { Pending, Remote } from './store.ts'
 
 /** Re-read buckets changed up to this long before the last sync, to cover clock and commit races. */
 export const OVERLAP_MS = 120_000
-
-export interface Pending {
-  id: string
-  ev: Ev
-}
 
 /** Group events into bucket writes (pure). */
 export function bucketWrites(writer: string, open: OpenBucket | null, items: readonly Pending[]) {
@@ -61,4 +58,29 @@ export async function fetchSince(db: Firestore, uid: string, sinceMs: number | n
     if (data.u) maxU = Math.max(maxU, data.u.toMillis())
   }
   return { buckets, maxU, reads: snap.size }
+}
+
+/**
+ * The store's server side on Firestore. The open bucket (which part this
+ * device is filling today) is kept on the device so restarts keep filling it.
+ */
+export function firestoreRemote(db: Firestore, uid: string, writer: string, local: LocalStore): Remote {
+  let chain: Promise<unknown> = Promise.resolve()
+  return {
+    append(items) {
+      const placed = chain.then(async () => {
+        const open = (await getMeta<OpenBucket>(local, 'openBucket')) ?? null
+        const w = appendEvents(db, uid, writer, open, items)
+        await setMeta(local, 'openBucket', w.open)
+        return w.acked
+      })
+      chain = placed.catch(() => undefined)
+      return placed.then((acked) => acked)
+    },
+    async fetchSince(since) {
+      const { buckets, maxU } = await fetchSince(db, uid, since)
+      return { events: mergeBuckets(buckets), maxU }
+    },
+    waitForPending: () => waitForPendingWrites(db),
+  }
 }
