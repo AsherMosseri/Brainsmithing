@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { empty, fold } from './fold.ts'
 import { createSchedulers } from './fsrs.ts'
-import { DEFAULTS, isLight, minutesToBed, settingsOf, twelveHour, type Settings } from './settings.ts'
+import { DEFAULTS, isLight, isWindDown, minutesToBed, settingsOf, twelveHour, type Settings } from './settings.ts'
 import type { Stored } from '../sync/events.ts'
 
 const s: Settings = { ...DEFAULTS, bedtime: { school: '22:00', weekend: '23:00' }, wake: { school: '06:30', weekend: '09:00' } }
@@ -52,4 +52,18 @@ describe('settings', () => {
   it('shows 12-hour times', () => {
     expect(['21:45', '00:30', '12:00', '07:05'].map(twelveHour)).toEqual(['9:45 pm', '12:30 am', '12:00 pm', '7:05 am'])
   })
+
+  it('winds down in the set minutes before bedtime, and not once light review starts', () => {
+    const w: Settings = { ...s, windDown: 30 }
+    expect(isWindDown(at(3, 21, 29), w)).toBe(false) // Thursday, bed 10:00 pm
+    expect(isWindDown(at(3, 21, 30), w)).toBe(true)
+    expect(isWindDown(at(3, 21, 59), w)).toBe(true)
+    expect(isWindDown(at(3, 22, 0), w)).toBe(false) // light review from here
+    expect(isWindDown(at(4, 22, 40), w)).toBe(true) // Friday, bed 11:00 pm
+    expect(isWindDown(at(3, 21, 45), s)).toBe(false) // off
+    const late: Settings = { ...w, bedtime: { school: '00:30', weekend: '00:30' } }
+    expect(isWindDown(at(4, 0, 10), late)).toBe(true) // the evening of Thursday, after midnight
+    expect(isWindDown(at(3, 23, 50), late)).toBe(false)
+  })
 })
+

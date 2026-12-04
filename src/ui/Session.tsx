@@ -7,6 +7,7 @@ import { display, press, type Key } from '../app/keypad.ts'
 import { actionFor, isPhysicalKey, isTextEntry, type Action, type Context } from '../app/shortcuts.ts'
 import { copyTexts, needsCopyCheck } from '../engine/copy.ts'
 import { rng } from '../engine/rng.ts'
+import { isWindDown } from '../engine/settings.ts'
 import { EXPLANATIONS } from '../gen/mental/content.ts'
 import { byId } from '../gen/mental/index.ts'
 import type { Step } from '../gen/mental/types.ts'
@@ -14,7 +15,7 @@ import { plain } from '../gen/dec.ts'
 import type { Input } from '../sync/events.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
-import { likelyInput, useApp, useDerived, useSettings } from './ctx.tsx'
+import { likelyInput, useApp, useDerived, useNow, useSettings } from './ctx.tsx'
 import { blockLabel, titleOf } from './format.ts'
 import { Backspace, Miss, Right } from './icons.tsx'
 import { openSession, resumable } from './session.ts'
@@ -171,6 +172,7 @@ function StepList({ steps, hideLast = 0, off }: { steps: Step[]; hideLast?: numb
 function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: Extract<View, { type: 'item' }>; onNext: () => void; onPause: () => void }) {
   const s = useSettings()
   const d = useDerived()
+  const calm = isWindDown(useNow(), s)
   const { served } = view
   const { problem, slot } = served
   const tech = byId.get(slot.tech)!
@@ -197,10 +199,10 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const median = times.length >= 3 ? [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)] : null
   const [left, setLeft] = useState<number | null>(null)
   useEffect(() => {
-    if (!s.timer || median === null || fb) return
+    if (!s.timer || calm || median === null || fb) return
     const id = setInterval(() => setLeft(Math.max(0, Math.ceil((2 * median - (performance.now() - t0.current)) / 1000))), 250)
     return () => clearInterval(id)
-  }, [s.timer, median, fb])
+  }, [s.timer, calm, median, fb])
 
   const steps = tech.steps(problem)
   const example = slot.role === 'example' && slot.fade ? slot.fade : 0
@@ -255,9 +257,9 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
             ))}
           </div>
         ) : (
-          <div className={`answer${raw ? '' : ' empty'}`} aria-label="Your answer" aria-live="off">
+          <output className={`answer${raw ? '' : ' empty'}`} aria-label="Your answer" aria-live="off">
             <span>{display(raw)}</span><span className="caret" aria-hidden="true" />
-          </div>
+          </output>
         )}
         {slot.stepsHelp && !fb && !hint && (
           <div className="hint-row"><button type="button" className="linkish" onClick={showHint}>Show steps<span className="kbd-hint">H</span></button></div>
@@ -437,7 +439,7 @@ function CopyCheck({ onDone, onPause }: { onDone: () => void; onPause: () => voi
           <>
             <p className="skill">Type this number</p>
             <p className="prompt">{display(texts[i])}</p>
-            <div className={`answer${raw ? '' : ' empty'}`} aria-label="Your answer"><span>{display(raw)}</span><span className="caret" aria-hidden="true" /></div>
+            <output className={`answer${raw ? '' : ' empty'}`} aria-label="Your answer" aria-live="off"><span>{display(raw)}</span><span className="caret" aria-hidden="true" /></output>
           </>
         )}
       </div>

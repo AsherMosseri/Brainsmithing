@@ -3,7 +3,7 @@
 import type { MouseEvent } from 'react'
 import { pathOf, type Screen } from '../app/router.ts'
 import { useApp, useNow } from './ctx.tsx'
-import { longDate } from './format.ts'
+import { longDate, shortDate } from './format.ts'
 
 const TABS: [Screen, string][] = [['home', 'Today'], ['stats', 'Stats'], ['settings', 'Settings']]
 
@@ -17,7 +17,7 @@ export function Header({ at }: { at: Screen }) {
   }
   return (
     <header className="home-head">
-      <p className="date">{longDate(now)}</p>
+      <p className="date"><span className="long">{longDate(now)}</span><span className="short" aria-hidden="true">{shortDate(now)}</span></p>
       <nav className="tabs" aria-label="Sections">
         {TABS.map(([s, label]) => (
           <a key={s} href={pathOf(s)} onClick={go(s)} aria-current={at === s ? 'page' : undefined}>{label}</a>

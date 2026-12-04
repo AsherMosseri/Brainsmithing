@@ -178,3 +178,14 @@ body:not(.kb) .kbd-hint { display: none; }
 .sheet { position: fixed; inset: auto 0 0 0; z-index: 10; max-width: 680px; margin: 0 auto; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
 .sheet h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
 .sheet kbd { font: inherit; font-weight: 600; }
+/* Short screens (iPhone SE, or 200% zoom): keep the whole keypad above the action bar. */
+@media (max-height: 640px) {
+  .session .item { padding-top: 12px; }
+  .prompt { font-size: 2rem; margin-top: 6px; }
+  .answer { font-size: 1.7rem; margin-top: 8px; }
+  .keypad { gap: 6px; }
+  .keypad button { min-height: 46px; }
+  .actionbar { padding-top: 8px; }
+}
+.date .short { display: none; }
+@media (max-width: 359px) { .date .long { display: none; } .date .short { display: inline; } }

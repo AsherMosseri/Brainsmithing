@@ -7,7 +7,7 @@ import type { Derived } from '../engine/fold.ts'
 import type { Schedulers } from '../engine/fsrs.ts'
 import { rng } from '../engine/rng.ts'
 import type { Plan } from '../engine/session.ts'
-import { isLight, settingsOf } from '../engine/settings.ts'
+import { isLight, isWindDown, settingsOf } from '../engine/settings.ts'
 import { copyMs, DEFAULT_COPY_MS } from '../engine/copy.ts'
 import type { Input } from '../sync/events.ts'
 import type { EventStore } from '../sync/store.ts'
@@ -19,7 +19,11 @@ export const seedFor = (writer: string, d: Derived, now: Date) => `${writer}:${s
 /** Today's plan as Begin would start it. */
 export function previewPlan(d: Derived, sch: Schedulers, writer: string, now: Date): Plan {
   const s = settingsOf(d)
-  return planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused, sch }, rng(`${seedFor(writer, d, now)}:plan`))
+  // Wind-down (before bedtime) works like Pause for new tricks.
+  const calm = isWindDown(now, s)
+  const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch }, rng(`${seedFor(writer, d, now)}:plan`))
+  if (calm && !s.paused && plan.blocks.length) plan.line = `Winding down before bed, so no new tricks tonight. ${plan.line}`
+  return plan
 }
 
 function deps(store: EventStore, sch: Schedulers, seed: string, inp: Input, now: () => number): RunnerDeps {
