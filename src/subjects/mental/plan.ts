@@ -10,7 +10,7 @@ import { medianMs } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
 import { byId } from '../../gen/mental/index.ts'
-import { GRAPH, ORDER, probed, statusOf, type Status } from './catalog.ts'
+import { beingLearned, GRAPH, ORDER, probed, statusOf, type Status } from './catalog.ts'
 
 export type Length = 10 | 20 | 30
 
@@ -73,7 +73,7 @@ export function chooseLesson(d: Derived, today: number, opts: { paused: boolean;
   const continuing = ORDER.find((id) => st.get(id) === 'lesson')
   if (continuing) return { tech: continuing, continuing: true }
   if (opts.catchup) return null
-  const learning = [...st.values()].filter((s) => s === 'lesson' || s === 'learning' || s === 'setback').length
+  const learning = ORDER.filter((id) => beingLearned(d, id, today)).length
   if (learning >= MAX_LEARNING) return null
   // One new trick a day while mental math is the only subject (my call).
   if (ORDER.some((id) => d.marks[id]?.started === today)) return null

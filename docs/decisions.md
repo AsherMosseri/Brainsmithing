@@ -139,3 +139,5 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 **46. "Recent lapse" for implicit credit means an Again in the last 14 days.** Credit that can't be applied waits, capped at 2.
 
 **47. Retries wait out a lesson's gate** and come back right after it, so a lesson's six gate items aren't interrupted.
+
+**48. "Being learned" ends at the first good review on a later day, not at mastery.** The 2-at-once cap on new tricks counts a trick from its lesson until it has passed and then come back Good on a later day. A six-week simulation that counted until mastery (two later Goods and Pref at least 0.85) started only 2 tricks in 6 weeks, because growing review intervals keep a trick short of mastery for 30 to 40 days. With this rule the same simulation starts 7, about 1.2 a week. A placed trick that lapses into a card is a review, not new learning, so it doesn't count. Mastery stays what Stats reports.

@@ -39,6 +39,20 @@ export function mastered(d: Derived, id: string): boolean {
 }
 
 /**
+ * Being learned: taught (not placed), and not yet back Good on a later day
+ * after passing its lesson. The 2-at-once cap on new tricks counts these.
+ * (Counting until mastered stalled intake for a month per trick in the
+ * six-week simulation: decision 48.)
+ */
+export function beingLearned(d: Derived, id: string, today: number): boolean {
+  const m = d.marks[id]
+  if (!m || m.placed !== undefined || m.started === undefined) return false
+  if (m.passed === undefined) return true
+  if (statusOf(d, id, today) === 'known') return false
+  return !(d.hist[id] ?? []).some((x) => x.day > m.passed! && x.g === Grade.Good)
+}
+
+/**
  * new: never taught or placed. lesson: lesson started, gate not yet passed.
  * setback: two gate failures today. learning: has a card, not yet mastered.
  * known: placed by a probe, or mastered.
