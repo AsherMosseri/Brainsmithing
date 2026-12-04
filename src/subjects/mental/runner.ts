@@ -19,7 +19,7 @@ import { pref } from '../../engine/elo.ts'
 import { rng, type Rng } from '../../engine/rng.ts'
 import type { Block, BlockKind, Plan, Slot } from '../../engine/session.ts'
 import { buttonBias, nudgeBias, shouldStopLesson, target, type BlockKind as TargetKind } from '../../engine/targets.ts'
-import type { NewEv, Stored } from '../../sync/events.ts'
+import type { Input, NewEv, Stored } from '../../sync/events.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { parseTyped } from '../../gen/dec.ts'
 import { firstWrongStep, type Misstep } from '../../gen/mental/diagnose.ts'
@@ -229,7 +229,7 @@ export class MentalSession {
     return this.current()
   }
 
-  async answer(resp: string, ms: number, opts: { visible: boolean; hinted?: boolean }): Promise<Feedback> {
+  async answer(resp: string, ms: number, opts: { visible: boolean; hinted?: boolean; inp?: Input }): Promise<Feedback> {
     const v = this.view
     if (v?.type !== 'item') throw new Error('no item to answer')
     const { served } = v
@@ -298,7 +298,7 @@ export class MentalSession {
     const ev = await this.rec({
       k: 'at', skill: served.skill, gen: `${t.id}@${t.v}${slot.decoy ? '/d' : ''}`, seed: served.seed, tier: served.tier,
       prompt: problem.prompt, ans: answerText(problem), resp, ok, ms, b: problem.b, g,
-      vis: opts.visible, ...(hinted ? { hint: true } : {}), blk,
+      vis: opts.visible, ...(hinted ? { hint: true } : {}), ...(opts.inp ? { inp: opts.inp } : {}), blk,
       ...(slot.role === 'twin' && pend?.tw ? { tw: pend.tw.id } : {}),
     })
     for (const m of marks) await this.rec(m)
