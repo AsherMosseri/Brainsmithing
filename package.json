@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:rules": "firebase emulators:exec --only firestore --project demo-brainsmithing \"vitest run tests --no-file-parallelism\"",
-    "test": "vitest run src"
+    "test": "vitest run src",
+    "lint:design": "node scripts/design-lint.mjs --self-test && node scripts/design-lint.mjs",
+    "lint:pronouns": "node scripts/pronouns.mjs --self-test && node scripts/pronouns.mjs"
   },
   "dependencies": {
     "firebase": "13.4.0",
