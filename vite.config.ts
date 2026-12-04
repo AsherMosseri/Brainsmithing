@@ -30,6 +30,8 @@ export default defineConfig({
       },
     }),
   ],
+  // The fold worker is an ES module (iOS 15+ supports module workers).
+  worker: { format: 'es' },
   server: {
     // Same-origin sign-in on localhost too (Firebase "Option 3").
     proxy: {
