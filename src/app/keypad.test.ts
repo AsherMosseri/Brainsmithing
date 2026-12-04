@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { parseTyped, plain } from '../gen/dec.ts'
+import { display, fromKeyboard, MAX_DIGITS, press, type Key } from './keypad.ts'
+
+const type = (keys: Key[], from = '') => keys.reduce(press, from)
+
+describe('keypad', () => {
+  it('types numbers, decimals and negatives, and reads back exactly', () => {
+    const cases: [Key[], string][] = [
+      [['1', '2', '3', '4'], '1234'],
+      [['.', '5'], '0.5'],
+      [['−', '3', '5'], '−35'],
+      [['3', '5', '−'], '−35'],
+      [['3', '.', '0', '6'], '3.06'],
+    ]
+    for (const [keys, raw] of cases) {
+      expect(type(keys)).toBe(raw)
+      expect(plain(parseTyped(type(keys))!)).toBe(raw.replace('−', '-').replace(/^(-?)\./, '$10.'))
+    }
+  })
+  it('refuses a second point, leading zeros, and too many digits or places', () => {
+    expect(type(['1', '.', '2', '.', '3'])).toBe('1.23')
+    expect(type(['0', '0', '7'])).toBe('7')
+    expect(type(['−', '0', '4'])).toBe('−4')
+    expect(type(Array.from({ length: MAX_DIGITS + 3 }, () => '9' as Key)).length).toBe(MAX_DIGITS)
+    expect(type(['1', '.', '2', '3', '4', '5'])).toBe('1.234')
+  })
+  it('deletes and clears', () => {
+    expect(type(['−', '5', 'del'])).toBe('−')
+    expect(type(['−', '5', 'del', 'del'])).toBe('')
+    expect(type(['4', '2', 'clear'])).toBe('')
+  })
+  it('shows thousands commas, keeping a trailing point while typing', () => {
+    expect(display('1234567')).toBe('1,234,567')
+    expect(display('−1234.5')).toBe('−1,234.5')
+    expect(display('1000.')).toBe('1,000.')
+    expect(display('')).toBe('')
+  })
+  it('maps hardware keys', () => {
+    expect(['7', '.', ',', '-', 'Backspace', 'Delete', 'Enter', 'h'].map(fromKeyboard)).toEqual(['7', '.', '.', '−', 'del', 'clear', null, null])
+  })
+})
