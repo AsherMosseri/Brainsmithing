@@ -26,7 +26,7 @@ export default defineConfig({
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         // /diag is a standalone page served from the network, never the app shell.
-        globIgnores: ['diag/**'],
+        globIgnores: ['diag/**', 'samples/**'],
       },
     }),
   ],

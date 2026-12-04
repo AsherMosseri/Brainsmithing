@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sample A: Reading Room</title>
+<script>try { var t = localStorage.getItem('samples.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch (e) {}</script>
+<link rel="preload" href="/samples/fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/samples/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/samples/base.css">
+<style>
+@font-face { font-family: 'Literata'; src: url(/samples/fonts/literata.woff2) format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url(/samples/fonts/atkinson-next.woff2) format('woff2'); font-weight: 300 700; font-display: swap; }
+:root {
+  --paper: light-dark(#f2f2ef, #15171b);
+  --surface: light-dark(#fafaf8, #1d2025);
+  --ink: light-dark(#1f2531, #e3e1da);
+  --mute: light-dark(#5a6170, #9aa0aa);
+  --line: light-dark(#d6d6cf, #30343b);
+  --accent: light-dark(#2c4f86, #9bb4e0);
+  --on-accent: light-dark(#f7f7f4, #121418);
+  --right: light-dark(#2c4f86, #9bb4e0);
+  --wrong: light-dark(#a9500f, #e5a06a);
+  --font-ui: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+  --font-read: 'Literata', Georgia, serif;
+}
+.date { color: var(--mute); font-size: .88rem; }
+.plan-label { font-family: var(--font-read); font-style: italic; color: var(--mute); }
+.plan-line { font-family: var(--font-read); font-weight: 400; font-size: 1.75rem; line-height: 1.28; margin-top: 6px; font-variation-settings: 'opsz' 32; }
+.lengths { gap: 4px; }
+.lengths button { background: none; border: 0; padding: 0 10px; color: var(--mute); text-decoration: underline transparent 2px; text-underline-offset: 8px; transition: text-decoration-color 160ms, color 160ms; }
+.lengths button:first-child { padding-left: 0; }
+.lengths button[aria-checked='true'] { color: var(--ink); text-decoration-color: var(--accent); }
+.lately h2 { font-family: var(--font-read); font-style: italic; font-weight: 400; font-size: 1.05rem; color: var(--mute); margin-bottom: 4px; }
+.lately .k { font-family: var(--font-read); }
+.lately .dots { border-bottom: 1.5px dotted var(--line); transform: translateY(-5px); }
+.lately .v { font-size: .9rem; }
+.primary { background: var(--accent); color: var(--on-accent); border-radius: 6px; font-weight: 600; letter-spacing: .01em; }
+.primary:disabled { opacity: .4; }
+.block { font-family: var(--font-read); font-style: italic; }
+.prompt { font-family: var(--font-read); font-size: 3.1rem; font-weight: 400; font-variation-settings: 'opsz' 60; }
+.prompt .op { color: var(--mute); }
+.answer { font-family: var(--font-read); font-size: 2.4rem; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+body[data-result] .answer::after { content: ''; }
+body[data-result='right'] .answer::after, body[data-result='wrong'] .answer::after { content: '1'; font-family: var(--font-ui); font-size: .9rem; color: var(--mute); align-self: flex-start; margin-left: 4px; }
+body[data-result='wrong'] #typed { text-decoration: line-through 2px var(--wrong); }
+.hint { font-size: .92rem; text-decoration: underline 1px; text-underline-offset: 4px; }
+.feedback { margin-top: 26px; }
+.fb-inner { opacity: 0; transition: opacity 240ms ease-out; }
+.feedback.open .fb-inner { opacity: 1; }
+.fb-inner::before { content: ''; display: block; width: 3.5rem; border-top: 1px solid var(--mute); margin-bottom: 12px; }
+.verdict { font-weight: 600; padding-left: 12px; border-left: 4px solid currentColor; }
+.verdict::before { content: '1'; font-weight: 400; font-size: .8rem; color: var(--mute); align-self: flex-start; }
+.why, .yours { padding-left: 16px; }
+.why { font-family: var(--font-read); font-size: 1.02rem; }
+.item.leaving { opacity: 0; transform: translateX(-10px); }
+.item.entering { opacity: 0; transform: translateX(10px); transition: none; }
+.keypad button { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-weight: 500; }
+</style>
+</head>
+<body data-screen="home">
+<div class="samplebar"><a href="/samples">All samples</a><span class="sb-name">A: Reading Room</span><button id="themeBtn" type="button">Theme: Auto</button></div>
+
+<section class="screen home" id="home" aria-label="Today">
+
+  <header class="home-head"><p class="date" id="date"></p><nav class="tabs" aria-label="Sections"><a href="#" aria-current="page">Today</a><a href="#">Stats</a><a href="#">Settings</a></nav></header>
+  <div class="plan">
+    <p class="plan-label">Today</p>
+    <h1 class="plan-line" id="planLine"></h1>
+    <p class="plan-time" id="planTime"></p>
+  </div>
+  <div class="lengths" role="radiogroup" aria-label="Session length">
+    <button type="button" role="radio" data-len="10">10 min</button><button type="button" role="radio" data-len="20">20 min</button><button type="button" role="radio" data-len="30">30 min</button>
+  </div>
+  <p class="home-note" id="homeNote" hidden></p>
+  <div class="lately">
+    <h2>Lately</h2>
+    <ul>
+      <li><span class="k">Multiplying by 25</span><span class="dots"></span><span class="v">new this week</span></li>
+      <li><span class="k">Squaring numbers ending in 5</span><span class="dots"></span><span class="v">fading</span></li>
+      <li><span class="k">Factoring trinomials</span><span class="dots"></span><span class="v">4 of 6 steps passed</span></li>
+      <li><span class="k">Spanish listening</span><span class="dots"></span><span class="v">up since last month</span></li>
+    </ul>
+  </div>
+  <div class="actionbar"><button type="button" class="primary" id="begin">Begin</button></div>
+</section>
+
+<section class="screen session" id="session" aria-label="Session">
+  <header class="sess-head"><button type="button" class="quiet" id="pause">Pause</button><p class="block">Warm-up</p><p class="count"><span id="n">1</span> of 10</p></header>
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+  <div class="item" id="item">
+    <p class="skill" id="skill"></p>
+    <p class="prompt" id="prompt"></p>
+    <div class="answer empty" id="answer"><span id="typed"></span><span class="caret" aria-hidden="true"></span></div>
+    <button type="button" class="quiet hint" id="hint">Show steps</button>
+    <p class="hint-text" id="hintText" hidden></p>
+    <div class="feedback" id="feedback" aria-live="polite"><div class="fb-inner"><p class="verdict" id="verdict"></p><p class="why" id="why"></p><p class="yours" id="yours"></p></div></div>
+  </div>
+  <div class="pad">
+    <div class="keypad" role="group" aria-label="Number keypad"><button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="−" aria-label="Minus">−</button><button type="button" data-key="0">0</button><button type="button" data-key="del" aria-label="Delete"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M9.5 6.5h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-11L3.5 13z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.5 10l6 6M18.5 10l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+    <div class="actionbar"><button type="button" class="primary" id="check" disabled>Check</button></div>
+  </div>
+</section>
+<script>document.querySelectorAll('.tabs a').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault() }) })</script>
+<script type="module" src="/samples/shared.js"></script>
+</body>
+</html>
