@@ -5,10 +5,9 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } f
 import { signOut } from 'firebase/auth'
 import { saveBackup } from '../app/backup.ts'
 import { canSignIn, firebase, PRODUCTION_HOST, signIn } from '../app/firebase.ts'
-import type { Length, Theme } from '../engine/settings.ts'
+import { twelveHour, type Length, type Theme } from '../engine/settings.ts'
 import { BedtimeForm } from './Bedtime.tsx'
 import { useApp, useSettings } from './ctx.tsx'
-import { time12 } from './format.ts'
 import { Header } from './Header.tsx'
 
 export function SettingsScreen() {
@@ -80,8 +79,8 @@ export function SettingsScreen() {
           <>
             <h2>Bedtime</h2>
             <ul className="rows">
-              <li><span className="k">School nights</span><span className="v">{time12(s.bedtime.school)} to {time12(s.wake?.school ?? '06:30')}</span></li>
-              <li><span className="k">Weekends</span><span className="v">{time12(s.bedtime.weekend)} to {time12(s.wake?.weekend ?? '08:30')}</span></li>
+              <li><span className="k">School nights</span><span className="v">{twelveHour(s.bedtime.school)} to {twelveHour(s.wake?.school ?? '06:30')}</span></li>
+              <li><span className="k">Weekends</span><span className="v">{twelveHour(s.bedtime.weekend)} to {twelveHour(s.wake?.weekend ?? '08:30')}</span></li>
               <li><span className="k">Wind-down</span><span className="v">{s.windDown ? `${s.windDown} minutes before` : 'Off'}</span></li>
             </ul>
             <button type="button" className="linkish" onClick={() => setEditBed(true)}>Change</button>

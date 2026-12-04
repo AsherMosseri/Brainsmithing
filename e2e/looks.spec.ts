@@ -8,6 +8,7 @@ const SIZES = [
   { name: 'phone-dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark' as const },
   { name: 'ipad-light', viewport: { width: 820, height: 1180 }, colorScheme: 'light' as const },
   { name: 'mac-dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark' as const },
+  { name: 'zoom200', viewport: { width: 320, height: 568 }, colorScheme: 'light' as const },
 ]
 
 for (const size of SIZES) {

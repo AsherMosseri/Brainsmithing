@@ -77,3 +77,10 @@ export function twelveHour(hhmm: string): string {
   const h12 = h % 12 === 0 ? 12 : h % 12
   return `${h12}:${String(m).padStart(2, '0')} ${suffix}`
 }
+
+/** In the wind-down window: the set number of minutes before tonight's bedtime (off when windDown is null). Calmer sessions then: no new tricks, no timer. */
+export function isWindDown(now: Date, s: Settings, isSchoolNight: (eveningOf: Date) => boolean = schoolNight): boolean {
+  if (s.windDown === null || isLight(now, s, isSchoolNight)) return false
+  const m = minutesToBed(now, s, isSchoolNight)
+  return m !== null && m > 0 && m <= s.windDown
+}
