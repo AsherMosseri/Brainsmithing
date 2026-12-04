@@ -6,7 +6,7 @@ import { rng } from '../../engine/rng.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import type { AttemptEv, NewEv, Stored } from '../../sync/events.ts'
 import { MentalSession, type View } from './runner.ts'
-import { planDay, type Length } from './plan.ts'
+import { alternatives, planDay, swapBlock, type Length } from './plan.ts'
 import { answerText } from './items.ts'
 import { statusOf } from './catalog.ts'
 
@@ -254,3 +254,66 @@ describe('planning', () => {
     expect(plan.blocks.some((b) => b.kind === 'lesson' && !b.tech)).toBe(false)
   })
 })
+
+describe('swapping blocks', () => {
+  it('offers a focused round and a pick-your-method round for a warm-up, the same size', async () => {
+    const w = newWorld(day0)
+    await session(w, baselinePolicy)
+    w.clock = at(1)
+    const plan = planDay({ d: w.d, now: new Date(w.clock), len: 10, light: false, paused: true }, rng(6))
+    const warm = plan.blocks.find((b) => b.kind === 'warmup')!
+    const alts = alternatives(warm, w.d, new Date(w.clock), rng(7))
+    expect(alts.map((a) => a.label)).toEqual([expect.stringMatching(/^Focus on /), 'Pick-your-method round'])
+    for (const a of alts) { expect(a.block.kind).toBe('warmup'); expect(a.block.slots.length).toBe(warm.slots.length) }
+    expect(new Set(alts[0].block.slots.map((x) => x.tech)).size).toBe(1)
+    expect(alts[1].block.slots.filter((x) => x.decoy).length).toBe(3)
+    const review = { kind: 'review' as const, slots: [{ tech: 'mm.a1', role: 'review' as const }], budgetS: 240 }
+    expect(alternatives(review, w.d, new Date(w.clock), rng(7))).toEqual([])
+  })
+
+  it('swaps a new trick for practice from the home screen without starting it', async () => {
+    const w = newWorld(day0)
+    await session(w, baselinePolicy)
+    w.clock = at(1)
+    const plan = planDay({ d: w.d, now: new Date(w.clock), len: 10, light: false, paused: false }, rng(8))
+    const i = plan.blocks.findIndex((b) => b.kind === 'lesson')
+    const tech = plan.blocks[i].tech!
+    const alts = alternatives(plan.blocks[i], w.d, new Date(w.clock), rng(9))
+    const practice = alts.find((a) => a.label === 'Practice instead')!
+    expect(practice.block.kind).toBe('practice')
+    for (const a of alts.filter((x) => x.label.startsWith('Learn '))) expect(a.block.tech).not.toBe(tech)
+    const swapped = swapBlock(plan, i, practice)
+    expect(swapped.blocks[i]).toBe(practice.block)
+    expect(plan.blocks[i].kind).toBe('lesson') // the original plan is untouched
+  })
+
+  it('swaps the next block at a block end', async () => {
+    const w = newWorld(day0)
+    await session(w, baselinePolicy)
+    w.clock = at(1)
+    const plan = planDay({ d: w.d, now: new Date(w.clock), len: 20, light: false, paused: true }, rng(10))
+    expect(plan.blocks.length).toBeGreaterThanOrEqual(2)
+    let lastT = w.events.at(-1)!.t
+    const record = async (ev: NewEv): Promise<Stored> => {
+      const t = nextTime(w.clock, lastT); lastT = t
+      const st = { ...ev, t, id: eventId('waaaaa', w.seq++) } as Stored
+      w.events.push(st); return st
+    }
+    const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed: 'swap', copyMs: 2000 }, plan)
+    let v = await run.start()
+    let swappedTo: string | null = null
+    for (let guard = 0; guard < 300 && v.type !== 'done'; guard++) {
+      if (v.type === 'item') {
+        if (swappedTo && v.block === 'practice') { expect(v.served.slot.tech).toBe(swappedTo); break }
+        w.clock += 3000; await run.answer(right(v), 3000, { visible: true }); w.clock += 2000; v = await run.next()
+      } else if (v.type === 'explain') v = await run.next()
+      else if (v.type === 'block-end') {
+        const alts = run.nextAlternatives()
+        const focus = alts.find((a) => a.label.startsWith('Focus on '))
+        if (!swappedTo && focus) { swappedTo = focus.block.slots[0].tech; v = await run.rate('same', focus) } else v = await run.rate()
+      }
+    }
+    expect(swappedTo).not.toBeNull()
+  })
+})
+

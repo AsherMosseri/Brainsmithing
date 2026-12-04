@@ -26,7 +26,7 @@ import { firstWrongStep, type Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step } from '../../gen/mental/types.ts'
 import { GRAPH, SUBJECT } from './catalog.ts'
 import { answerText, check, serve, type Served } from './items.ts'
-import { GATE } from './plan.ts'
+import { alternatives, GATE, type Alternative } from './plan.ts'
 
 export interface RunnerDeps {
   sch: Schedulers
@@ -176,10 +176,21 @@ export class MentalSession {
     this.view = { type: 'block-end', block: b.kind, rate: b.kind !== 'baseline' }
   }
 
-  /** The Harder / Same / Easier buttons at a block's end (or skip). Then on to the next block. */
-  async rate(choice?: 'harder' | 'same' | 'easier'): Promise<View> {
+  /** At a block's end: what the next block could be swapped for (up to 2). */
+  nextAlternatives(): Alternative[] {
+    if (this.view?.type !== 'block-end') return []
+    const next = this.plan.blocks[this.bi + 1]
+    return next ? alternatives(next, this.d, new Date(this.deps.now()), this.r) : []
+  }
+
+  /**
+   * The Harder / Same / Easier buttons at a block's end (or skip). Then on to
+   * the next block, or to the alternative picked for it.
+   */
+  async rate(choice?: 'harder' | 'same' | 'easier', swapTo?: Alternative): Promise<View> {
     if (this.view?.type !== 'block-end') throw new Error('not at a block end')
     if (choice && choice !== 'same') await this.rec({ k: 'st', key: `bias.${SUBJECT}`, val: buttonBias(this.bias(), choice) })
+    if (swapTo && this.plan.blocks[this.bi + 1]) this.plan.blocks[this.bi + 1] = swapTo.block
     await this.enterBlock(this.bi + 1)
     return this.current()
   }
