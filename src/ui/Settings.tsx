@@ -64,7 +64,6 @@ export function SettingsScreen() {
     <div className="screen">
       <Header at="settings" />
       <h1 className="page-title">Settings</h1>
-      {msg && <p className="banner" role="status"><span>{msg}</span><button type="button" className="linkish" onClick={() => setMsg(null)}>OK</button></p>}
 
       <section className="section">
         <h2>Sessions</h2>
@@ -122,6 +121,8 @@ export function SettingsScreen() {
           <button type="button" className="secondary" onClick={() => file.current?.click()}>Restore a backup</button>
           <input ref={file} type="file" accept=".gz,application/gzip" hidden onChange={(e) => void restore(e)} />
         </div>
+        {/* Next to the buttons that set it: at the top of the page it showed off-screen on a phone or iPad. */}
+        {msg && <p className="banner" role="status"><span>{msg}</span><button type="button" className="linkish" onClick={() => setMsg(null)}>OK</button></p>}
       </section>
 
       <Checks />

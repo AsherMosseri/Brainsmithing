@@ -118,6 +118,9 @@ test('first launch: baseline, first lesson, pause and resume, stats', async ({ p
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Questions to check' })).toBeVisible()
   await expect(page.getByText('Marked right.')).toBeVisible()
+  // The confirmation shows where the button is, not scrolled off at the top.
+  await page.getByRole('button', { name: 'Save a backup' }).click()
+  await expect(page.getByText('Backup downloaded.')).toBeInViewport()
   await shot(page, '12-settings')
   expect(errors).toEqual([])
 })
