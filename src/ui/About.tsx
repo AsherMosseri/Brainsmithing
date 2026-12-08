@@ -1,6 +1,37 @@
 // About: what the app is, where its pieces come from, and their licences.
 
+import { useState } from 'react'
+import { BIG_N, BIG_TARGET_MS, QUICK_N, QUICK_TARGET_MS, runSpeedCheck, type SpeedResult } from '../app/speed-check.ts'
+import { workerFold } from '../app/fold-in-worker.ts'
+import { useApp } from './ctx.tsx'
 import { Header } from './Header.tsx'
+
+const n = (x: number) => x.toLocaleString('en-US')
+
+/** Device check C12: how fast this device works out progress from the answer history. */
+function SpeedCheck() {
+  const { booted } = useApp()
+  const [state, setState] = useState<'idle' | 'running' | SpeedResult | Error>('idle')
+  const run = async () => {
+    setState('running')
+    try { setState(await runSpeedCheck(booted.sch, workerFold())) } catch (e) { setState(e instanceof Error ? e : new Error(String(e))) }
+  }
+  return (
+    <section className="section">
+      <h2>Speed check</h2>
+      <p className="lead">Times how fast this device works out your progress from a made-up history of answers. Nothing is saved. Takes up to half a minute.</p>
+      {state === 'running' ? <p role="status">Running…</p>
+        : state instanceof Error ? <p role="status">The check failed: {state.message}</p>
+        : state !== 'idle' ? (
+          <ul className="rows" role="status">
+            <li><span className="k">{n(QUICK_N)} answers, as at startup<small>Target under {n(QUICK_TARGET_MS)} ms.</small></span><span className="v">{n(Math.round(state.quickMs))} ms</span></li>
+            <li><span className="k">{n(BIG_N)} answers, in the background<small>Target under {BIG_TARGET_MS / 1000} seconds.</small></span><span className="v">{(state.bigMs / 1000).toFixed(1)} s</span></li>
+          </ul>
+        ) : null}
+      {state !== 'running' && <button type="button" className="secondary" onClick={() => void run()}>{state === 'idle' ? 'Run the speed check' : 'Run it again'}</button>}
+    </section>
+  )
+}
 
 export function About() {
   return (
@@ -20,6 +51,7 @@ export function About() {
           <li><span className="k">App code<small>MIT licence.</small></span></li>
         </ul>
       </section>
+      <SpeedCheck />
       <section className="section">
         <h2>Licences</h2>
         <p className="lead">The full notice of every package bundled into the app: <a href="/licenses.txt">licenses.txt</a>.</p>
