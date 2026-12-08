@@ -189,3 +189,8 @@ body:not(.kb) .kbd-hint { display: none; }
 }
 .date .short { display: none; }
 @media (max-width: 359px) { .date .long { display: none; } .date .short { display: inline; } }
+/* The Home Screen app as a window on an iPad: its three window dots sit over the
+   top-left of the page (over the date and over Pause), so screens start below them. */
+.windowed .screen { padding-top: calc(env(safe-area-inset-top) + 32px); }
+.windowed .sheet { padding-top: 16px; }
+

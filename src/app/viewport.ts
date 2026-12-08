@@ -12,8 +12,7 @@ export function inNarrowWebAppWindow(env: { standalone: boolean; innerWidth: num
 }
 
 export function nudgeViewportScale(): void {
-  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
-  if (!inNarrowWebAppWindow({ standalone, innerWidth, screenWidth: screen.width, screenHeight: screen.height })) return
+  if (!inNarrowWebAppWindow({ standalone: standalone(), innerWidth, screenWidth: screen.width, screenHeight: screen.height })) return
   const meta = document.querySelector('meta[name="viewport"]')
   const content = meta?.getAttribute('content')
   if (!meta || !content) return
@@ -21,9 +20,41 @@ export function nudgeViewportScale(): void {
   requestAnimationFrame(() => requestAnimationFrame(() => meta.setAttribute('content', content)))
 }
 
-/** Once the page has drawn, and again whenever the app comes back to the front. */
+/**
+ * The Home Screen app shown as a window on an iPad (split screen, Slide Over,
+ * a resized window): the window's own controls (three dots, top-left) sit over
+ * the page there, so screens start below them. Touch only, so a Mac web app
+ * (whose title bar sits outside the page) is left alone.
+ */
+export function isWindowedWebApp(env: { standalone: boolean; touchPoints: number; landscape: boolean; innerWidth: number; screenWidth: number; screenHeight: number }): boolean {
+  if (!env.standalone || env.touchPoints < 2) return false
+  const fullWidth = env.landscape ? Math.max(env.screenWidth, env.screenHeight) : Math.min(env.screenWidth, env.screenHeight)
+  return env.innerWidth < fullWidth - 1
+}
+
+function standalone(): boolean {
+  return matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+}
+
+function markWindowed(): void {
+  const on = isWindowedWebApp({
+    standalone: standalone(), touchPoints: navigator.maxTouchPoints, landscape: matchMedia('(orientation: landscape)').matches,
+    innerWidth, screenWidth: screen.width, screenHeight: screen.height,
+  })
+  document.documentElement.classList.toggle('windowed', on)
+}
+
+/**
+ * Right away, then a few times while the page settles (a nudge only at load
+ * didn't help on the iPad, 12/8), and again whenever the app comes back to the
+ * front. The windowed mark follows every resize.
+ */
 export function watchViewportScale(): void {
+  markWindowed()
+  addEventListener('resize', markWindowed)
+  nudgeViewportScale()
+  for (const ms of [150, 600, 1500]) setTimeout(nudgeViewportScale, ms)
   addEventListener('load', () => requestAnimationFrame(nudgeViewportScale), { once: true })
   addEventListener('pageshow', (e) => { if (e.persisted) nudgeViewportScale() })
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') nudgeViewportScale() })
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { markWindowed(); nudgeViewportScale() } })
 }
