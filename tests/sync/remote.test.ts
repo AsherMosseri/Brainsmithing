@@ -1,5 +1,5 @@
 // Runs against the Firestore emulator with the owner-only rules:
-//   RULES_FILE=firestore.rules.owner npm run test:rules
+//   npm run test:rules
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { readFileSync } from 'node:fs'

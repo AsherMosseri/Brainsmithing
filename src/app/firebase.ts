@@ -19,11 +19,11 @@ export const FIREBASE_CONFIG = {
 }
 
 /**
- * The owner's uid, also written into firestore.rules. Null until Asher signs in
- * on /diag; until then any Google account gets past the app's own check, and
- * the rules still deny every read and write.
+ * The owner's uid, also written into firestore.rules (a uid isn't a secret).
+ * Any other Google account is signed out again and sees nothing: the rules deny
+ * it every read and write.
  */
-export const OWNER_UID: string | null = null
+export const OWNER_UID: string | null = 'u3OZcnfeGXgOnw4dsHOSHZKy5fD2'
 
 export const PRODUCTION_HOST = 'brainsmithing.vercel.app'
 
