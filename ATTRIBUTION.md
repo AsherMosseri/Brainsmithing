@@ -45,7 +45,7 @@ Dev-only tools that never ship and produce no content (Vite, TypeScript, Vitest,
 
 ## Fonts
 
-All are self-hosted woff2 subsets, shipped with their OFL.txt. Only the fonts of the design direction picked from `/samples` will ship.
+All are self-hosted woff2 subsets, shipped with their OFL.txt. Only the fonts of the design direction picked from `/samples` ship in the app: Field Notes (C) was picked, so the app ships Alegreya and Alegreya Sans. The others stay only in `/samples`.
 
 | Font | Used for | Licence | Status |
 |---|---|---|---|
@@ -53,7 +53,7 @@ All are self-hosted woff2 subsets, shipped with their OFL.txt. Only the fonts of
 | Atkinson Hyperlegible Next | UI text (direction A) | SIL OFL 1.1 | In use in `/samples` (subset, licence in `public/samples/fonts/`) |
 | Recursive | UI, math and code (direction B) | SIL OFL 1.1 | In use in `/samples` (subset, licence in `public/samples/fonts/`) |
 | Source Serif 4 | Passages (direction B), only if B is picked | SIL OFL 1.1 **with Reserved Font Name "Source"**, so only the unmodified upstream file may keep the name (D37) | Planned, may be replaced |
-| Alegreya and Alegreya Sans | All text (direction C) | SIL OFL 1.1 | In use in `/samples` (subset, licence in `public/samples/fonts/`) |
+| Alegreya and Alegreya Sans | All text (direction C, the one picked) | SIL OFL 1.1, no reserved font name | **In the app**: subsets built from the google/fonts upstream files (Latin-1, punctuation, arrows, maths symbols; Alegreya regular and italic as variable fonts, Alegreya Sans 400/500/700) in `src/assets/fonts/`, licences in `public/fonts/` and linked from About. Also in `/samples` |
 | Playwrite US Trad and Playwrite US Modern (TypeTogether) | The cursive and print handwriting models, whose stroke paths are derived from these fonts and committed under the OFL with its copyright line | SIL OFL 1.1, no reserved font name | Planned |
 | MathLive's math fonts | Rendering inside the expression editor, copied into `public/` | *To confirm* | Planned |
 

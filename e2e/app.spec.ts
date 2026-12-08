@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test'
 const SHOTS = process.env.SHOTS // a folder: save screenshots there when set
 
 async function shot(page: Page, name: string) {
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, animations: 'disabled' })
 }
 
 /** The right answer for a strand A prompt, as typed keys. */

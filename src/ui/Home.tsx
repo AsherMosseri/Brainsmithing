@@ -15,6 +15,7 @@ import { BedtimeForm } from './Bedtime.tsx'
 import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
 import { minutesText } from './format.ts'
 import { Header } from './Header.tsx'
+import { Contours } from './icons.tsx'
 import { previewPlan, resumable } from './session.ts'
 
 const LENGTHS: Length[] = [10, 20, 30]
@@ -83,6 +84,7 @@ export function Home() {
 
   return (
     <div className="screen home">
+      <Contours />
       <Header at="home" />
       {updateReady && !snap && (
         <div className="banner" role="status"><span>A new version is ready.</span><button type="button" className="linkish" onClick={updateReady}>Update now</button></div>

@@ -5,6 +5,10 @@ import { expect, test, type Page } from '@playwright/test'
 // dark, and a run that uses only the keyboard.
 
 async function scan(page: Page, where: string) {
+  // Let motion (the feedback unfold) finish: axe reads colours mid-fade otherwise.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity) // not the caret blink
+    .map((a) => a.finished.catch(() => undefined))))
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   const found = r.violations.map((v) => `${where}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`)
   expect(found, found.join('\n')).toEqual([])

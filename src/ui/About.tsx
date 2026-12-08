@@ -16,6 +16,7 @@ export function About() {
         <ul className="rows">
           <li><span className="k">Mental-math explanations<small>Written for Brainsmithing and checked by code and a blind solver. CC BY-SA 4.0.</small></span></li>
           <li><span className="k">Scheduling<small>ts-fsrs (MIT) and srs-kit (BSD-3-Clause), from the Open Spaced Repetition project.</small></span></li>
+          <li><span className="k">Type<small>Alegreya and Alegreya Sans by the Alegreya Project Authors (Huerta Tipográfica), SIL Open Font License 1.1: <a href="/fonts/OFL-Alegreya.txt">Alegreya</a>, <a href="/fonts/OFL-AlegreyaSans.txt">Alegreya Sans</a>.</small></span></li>
           <li><span className="k">App code<small>MIT licence.</small></span></li>
         </ul>
       </section>

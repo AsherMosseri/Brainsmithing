@@ -23,8 +23,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#f2f2ef',
-        theme_color: '#f2f2ef',
+        background_color: '#eef0ea',
+        theme_color: '#eef0ea',
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,woff2,txt}'],

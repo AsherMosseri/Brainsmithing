@@ -14,3 +14,16 @@ export const Backspace = () => (
     <path d="M12.5 10l6 6M18.5 10l-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
   </svg>
 )
+
+/** Field Notes' motif: a few survey contour lines in the corner of Today. Decorative only. */
+export const Contours = () => (
+  <svg className="contours" viewBox="0 0 220 160" aria-hidden="true">
+    <g fill="none" stroke="currentColor" strokeWidth="1">
+      <path d="M170 18c22 4 38 22 36 44s-20 40-46 44-52-6-60-26 4-46 26-56 26-10 44-6z" />
+      <path d="M166 34c15 3 26 15 24 30s-14 27-31 29-35-4-40-17 3-30 17-37 18-7 30-5z" />
+      <path d="M161 50c8 2 14 9 13 17s-8 14-17 15-18-2-21-9 2-16 9-20 9-4 16-3z" />
+      <path d="M58 150c-10-18-4-38 14-50s46-14 64-2 22 34 10 50" />
+      <path d="M80 152c-6-12-2-25 10-33s30-9 41-1 14 22 6 33" />
+    </g>
+  </svg>
+)
