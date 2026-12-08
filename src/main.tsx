@@ -1,11 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { watchViewportScale } from './app/viewport.ts'
+import { watchWindowed } from './app/viewport.ts'
 import App from './ui/App.tsx'
 import './ui/base.css'
 import './ui/field-notes.css'
 
-watchViewportScale()
+watchWindowed()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

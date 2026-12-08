@@ -154,3 +154,5 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 
 **54. Settings messages show next to their buttons.** "Backup saved." and the storage messages used to render at the top of Settings, off-screen on a phone or iPad when the button had been scrolled to; the iPad device check (C15) caught it. They now render inside the section that set them, and an end-to-end test checks the message is in view.
 
+**55. iPad windows start screens below the window dots.** As a window (split screen, Slide Over, a resized window), the Home Screen app on an iPad has the window's three dots over the top-left of the page, where the date and Pause sit. The app marks that case (standalone, touch, narrower than the screen in its orientation) and pads screens down 32 px; full screen shows no dots and is left alone. Confirmed on the iPad. A sub-second half-scale flash when the app opens in split screen is iPadOS's (a Safari tab doesn't do it); re-applying the viewport didn't change it, so the app doesn't try.
+
