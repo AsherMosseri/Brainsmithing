@@ -73,7 +73,7 @@ export function drillTimeline(r: Rng, cycleS: number, parkS = 6): DrillEvent[] {
   let tips = 0
   while (t - cycleS > lastCycleAt) {
     t -= cycleS
-    add(t + 2, 'loaded', 'The robot has a full load at the HIVE.', 'tip-now')
+    add(t + WINDOW, 'loaded', 'The robot has a full load at the HIVE.', 'tip-now')
     add(t, 'tipped', 'The HIVE tips.', tips < G.nectar.inArea && t > G.timing.nectarOpens ? 'nectar-in' : 'good-tip')
     tips++
   }
