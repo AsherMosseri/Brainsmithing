@@ -4,27 +4,16 @@ import { targetB } from '../../engine/elo.ts'
 import { betaOf, type Derived } from '../../engine/fold.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Slot } from '../../engine/session.ts'
-import { eq, parseTyped, plain } from '../../gen/dec.ts'
 import { byId, makeItem } from '../../gen/mental/index.ts'
 import type { Problem, Tier } from '../../gen/mental/types.ts'
+import type { Served } from '../items.ts'
 import { DECOY_SKILL, GRAPH, SUBJECT } from './catalog.ts'
-
-export interface Served {
-  slot: Slot
-  /** The success target the item was chosen for. */
-  pt?: number
-  /** Skill the attempt is logged under. */
-  skill: string
-  tier: Tier
-  seed: number
-  problem: Problem
-}
 
 /** Candidates drawn per item when matching a target difficulty. */
 export const DRAWS = 24
 const SEED_MAX = 2 ** 31 - 1
 
-export function serve(slot: Slot, d: Derived, pt: number, r: Rng): Served {
+export function serveMental(slot: Slot, d: Derived, pt: number, r: Rng): Served {
   const t = byId.get(slot.tech)
   if (!t) throw new Error(`unknown technique ${slot.tech}`)
   const decoy = slot.decoy === true
@@ -48,14 +37,4 @@ export function serve(slot: Slot, d: Derived, pt: number, r: Rng): Served {
   return { slot, skill, tier, seed, problem: decoy ? makeItem(t, seed, tier, true) : problem }
 }
 
-export const answerText = (p: Problem) =>
-  p.answer.kind === 'num' ? plain(p.answer.value, p.answer.places) : p.answer.value ? 'yes' : 'no'
-
-export function check(p: Problem, resp: string): boolean {
-  if (p.answer.kind === 'yesno') {
-    const r = resp.trim().toLowerCase()
-    return r === 'yes' ? p.answer.value : r === 'no' ? !p.answer.value : false
-  }
-  const x = parseTyped(resp)
-  return x !== null && eq(x, p.answer.value)
-}
+export { answerText, check, type Served } from '../items.ts'

@@ -24,7 +24,7 @@ export function SettingsScreen() {
   useEffect(() => { void navigator.storage?.persisted?.().then(setPersisted) }, [])
 
   const set = (key: string, val: unknown) => void store.record({ k: 'st', key, val })
-  const toggle = (key: 'timer' | 'shortcuts' | 'paused', label: string, help: string) => (
+  const toggle = (key: 'timer' | 'shortcuts' | 'paused' | 'ftc', label: string, help: string) => (
     <label className="toggle">
       <span>{label}<small>{help}</small></span>
       <input type="checkbox" checked={s[key]} onChange={(e) => set(key, e.target.checked)} />
@@ -71,7 +71,8 @@ export function SettingsScreen() {
         <h2>Sessions</h2>
         {radio<Length>('Session length', s.len, [[10, '10 min'], [20, '20 min'], [30, '30 min']], 'len')}
         {toggle('timer', 'Countdown timer', 'Counts down from twice your usual time on each trick. It never affects scoring.')}
-        {toggle('paused', 'Pause new material', 'For competition weeks, trips or sick days. Reviews still come due; new tricks wait.')}
+        {toggle('paused', 'Pause new material', 'For competition weeks, trips or sick days. Reviews still come due; new tricks and cards wait.')}
+        {toggle('ftc', 'FTC drive coaching', 'Match-day cards in reviews, a few new ones a day, and FTC practice twice a week (three times in the week before an event). Turn it off when the season ends.')}
       </section>
 
       <section className="section">

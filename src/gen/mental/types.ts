@@ -8,6 +8,12 @@ export type Answer =
   | { kind: 'num'; value: Dec; places: number }
   | { kind: 'yesno'; value: boolean }
 
+/** Say or recall it, reveal the answer, then rate yourself (routines and lists on cards; no generator makes these). */
+export interface SelfAnswer { kind: 'self'; text: string }
+
+/** What a served item can ask for: a generator's answer, or a card's self-rated one. */
+export type ItemAnswer = Answer | SelfAnswer
+
 /** One worked line, shown after a miss with the learner's own numbers. */
 export interface Step {
   text: string

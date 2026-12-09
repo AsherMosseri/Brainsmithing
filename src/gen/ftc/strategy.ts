@@ -35,7 +35,7 @@ function s1(r: Rng, tier: Tier): FtcProblem {
   if (tier === 1) {
     return {
       gen: 'ftc.s1', tier, b: B[tier], params: { a, b },
-      prompt: `Your team's OPR is ${a} and your partner's is ${b}.\nWhat score does OPR predict for your alliance (before fouls)?`,
+      prompt: `Your team’s OPR is ${a} and your partner’s is ${b}.\nWhat score does OPR predict for your alliance (before fouls)?`,
       answer: num(a + b), steps: ['OPR is the points a team adds to its alliance, so an alliance is predicted to score the two OPRs added.', `${a} + ${b} = ${a + b}.`], src: {},
     }
   }
@@ -43,7 +43,7 @@ function s1(r: Rng, tier: Tier): FtcProblem {
   if (tier === 2) {
     return {
       gen: 'ftc.s1', tier, b: B[tier], params: { a, b, c, d },
-      prompt: `OPRs: your team ${a}, your partner ${b}; opponents ${c} and ${d}.\nBy how many points does OPR predict you'll win? (Negative if you'd lose.)`,
+      prompt: `OPRs: your team ${a}, your partner ${b}; opponents ${c} and ${d}.\nBy how many points does OPR predict you’ll win? (Negative if you’d lose.)`,
       answer: num(m), steps: [`Yours: ${a} + ${b} = ${us}. Theirs: ${c} + ${d} = ${them}.`, `${us} − ${them} = ${m}.`], src: {},
     }
   }
@@ -101,7 +101,7 @@ function s5(r: Rng, tier: Tier): FtcProblem {
   }
   return {
     gen: 'ftc.s5', tier, b: B[tier], params: { ours, partner },
-    prompt: `Your robot reliably ${desc(ours)}. Your partner's robot usually ${desc(partner)}.\nHow many more LEAVE or PARK points does the alliance need for SWARM?`,
+    prompt: `Your robot reliably ${desc(ours)}. Your partner’s robot usually ${desc(partner)}.\nHow many more LEAVE or PARK points does the alliance need for SWARM?`,
     answer: { kind: 'num', value: dec(need), places: 0 },
     steps: [`SWARM needs ${G.rp.swarm} from LEAVE and PARK (AUTO and the end together).`, `You: ${pts(ours)}. Partner: ${pts(partner)}. Together ${have}.`,
       need === 0 ? 'Already there: protect it (park on time).' : `${G.rp.swarm} − ${have} = ${need}: ${need <= P.park ? `one more PARK (${P.park}) does it` : need <= P.park + P.leave ? `a partner LEAVE (${P.leave}) and a PARK (${P.park})` : 'more than one extra achievement'}; agree who does it before the match.`],
@@ -117,7 +117,7 @@ function s6(r: Rng, tier: Tier): FtcProblem {
     const n = Math.floor((G.timing.teleop - park) / cycle)
     return {
       gen: 'ftc.s6', tier, b: B[tier], params: { cycle, park, t: G.timing.teleop },
-      prompt: `Your robot's tip cycle (load, drive, launch) takes ${cycle} s and getting to the LOADING ZONE to PARK takes ${park} s.\nHow many tips can you plan in a full TELEOP (${clock(G.timing.teleop)})?`,
+      prompt: `Your robot’s tip cycle (load, drive, launch) takes ${cycle} s and getting to the LOADING ZONE to PARK takes ${park} s.\nHow many tips can you plan in a full TELEOP (${clock(G.timing.teleop)})?`,
       answer: num(n), steps: [`Leave ${park} s to PARK: ${G.timing.teleop} − ${park} = ${G.timing.teleop - park} s for cycles.`, `${G.timing.teleop - park} ÷ ${cycle} = ${((G.timing.teleop - park) / cycle).toFixed(1)}, so ${n} full cycles.`], src: {},
     }
   }
@@ -134,7 +134,7 @@ function s6(r: Rng, tier: Tier): FtcProblem {
   const reach = done + left >= G.rp.pollinator1
   return {
     gen: 'ftc.s6', tier, b: B[tier], params: { cycle, park, t, done },
-    prompt: `Your alliance has ${pl(done, 'tip')} so far. Field timer ${clock(t)}, cycle ${cycle} s, PARK ${park} s, and your partner can't tip.\nCan you still reach the first POLLINATOR ranking point (${G.rp.pollinator1} tips) and PARK?`,
+    prompt: `Your alliance has ${pl(done, 'tip')} so far. Field timer ${clock(t)}, cycle ${cycle} s, PARK ${park} s, and your partner can’t tip.\nCan you still reach the first POLLINATOR ranking point (${G.rp.pollinator1} tips) and PARK?`,
     answer: yes(reach),
     steps: [`Tips that still fit: (${t} − ${park}) ÷ ${cycle} → ${left}.`, `${done} + ${left} = ${done + left} ${reach ? '≥' : '<'} ${G.rp.pollinator1}: ${reach ? 'yes, go for it' : 'no; bank the PARK and SWARM instead'}.`],
     src: { tables: ['10-3'] },
@@ -161,9 +161,9 @@ function s7(r: Rng, tier: Tier): FtcProblem {
   if (tier === 2) {
     return {
       gen: 'ftc.s7', tier, b: B[tier], params: { q },
-      prompt: `There's time for one tip try or a PARK, not both. Your tips land about ${q} times in 10.\nOn average, how many points is the tip try worth? (PARK is a sure ${P.park}.)`,
+      prompt: `There’s time for one tip try or a PARK, not both. Your tips land about ${q} times in 10.\nOn average, how many points is the tip try worth? (PARK is a sure ${P.park}.)`,
       answer: num(ev, Number.isInteger(ev) ? 0 : 1),
-      steps: [`${P.tip} points × ${q}/10 = ${ev}.`, ev > P.park ? `More than PARK's ${P.park}: on points alone, try the tip.` : `No better than PARK's ${P.park}: PARK.`],
+      steps: [`${P.tip} points × ${q}/10 = ${ev}.`, ev > P.park ? `More than PARK’s ${P.park}: on points alone, try the tip.` : `No better than PARK’s ${P.park}: PARK.`],
       src: { tables: ['10-2'] },
     }
   }
@@ -173,7 +173,7 @@ function s7(r: Rng, tier: Tier): FtcProblem {
   const doPark = completes || ev <= P.park
   return {
     gen: 'ftc.s7', tier, b: B[tier], params: { q, have },
-    prompt: `Qualification match. Time for one tip try or a PARK, not both. Tips land about ${q} times in 10. Your alliance has ${have} LEAVE and PARK points so far (SWARM needs ${G.rp.swarm}), and one more tip can't reach a POLLINATOR ranking point.\nShould you PARK?`,
+    prompt: `Qualification match. Time for one tip try or a PARK, not both. Tips land about ${q} times in 10. Your alliance has ${have} LEAVE and PARK points so far (SWARM needs ${G.rp.swarm}), and one more tip can’t reach a POLLINATOR ranking point.\nShould you PARK?`,
     answer: yes(doPark),
     steps: [
       `The tip try is worth ${ev} points on average; PARK is ${P.park}${completes ? ` and takes the alliance to ${have + P.park}, which earns SWARM` : have >= G.rp.swarm ? ', and SWARM is already earned' : `, but ${have} + ${P.park} still falls short of SWARM`}.`,

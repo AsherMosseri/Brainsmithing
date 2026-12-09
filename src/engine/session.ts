@@ -4,11 +4,14 @@
 
 import type { Tier } from '../gen/mental/types.ts'
 
-export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild'
+/** 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive. */
+export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild' | 'new' | 'dive' | 'recall'
 
 export type Role =
   | 'baseline' | 'probe' | 'review' | 'practice' | 'decoy'
   | 'explain' | 'example' | 'gate' | 'twin' | 'retry'
+  /** A new card's first recall, later in the session it was taught: its first review. */
+  | 'first'
 
 export interface Slot {
   tech: string

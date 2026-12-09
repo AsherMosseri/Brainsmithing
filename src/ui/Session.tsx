@@ -14,8 +14,9 @@ import { rng } from '../engine/rng.ts'
 import { isLight, isWindDown } from '../engine/settings.ts'
 import { EXPLANATIONS } from '../gen/mental/content.ts'
 import { byId } from '../gen/mental/index.ts'
-import type { Step } from '../gen/mental/types.ts'
+import type { ItemAnswer, Step } from '../gen/mental/types.ts'
 import { plain } from '../gen/dec.ts'
+import { SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
 import type { Input } from '../sync/events.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
@@ -205,8 +206,12 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const calm = isWindDown(now, s) || isLight(now, s)
   const { served } = view
   const { problem, slot } = served
-  const tech = byId.get(slot.tech)!
   const yesno = problem.answer.kind === 'yesno'
+  // A self-rated card: recall it, show the answer, then say how it went.
+  const self = problem.answer.kind === 'self'
+  const [revealed, setRevealed] = useState(false)
+  const revealMs = useRef(0)
+  const revealBox = useRef<HTMLDivElement>(null)
   const [raw, setRaw] = useState('')
   const [hint, setHint] = useState(false)
   const [fb, setFb] = useState<Feedback | null>(null)
@@ -240,21 +245,30 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
     return () => clearInterval(id)
   }, [timed, median, fb])
 
-  const steps = tech.steps(problem)
+  const steps = stepsOf(served)
   const example = slot.role === 'example' && slot.fade ? slot.fade : 0
-  const ready = yesno ? raw === 'yes' || raw === 'no' : raw !== '' && raw !== '−' && !raw.endsWith('.')
+  const ready = self ? false : yesno ? raw === 'yes' || raw === 'no' : raw !== '' && raw !== '−' && !raw.endsWith('.')
 
-  const type = (k: Key, by: Input) => { if (fb || yesno || inflight.current) return; typedBy.current = by; setRaw((r) => press(r, k)) }
+  const type = (k: Key, by: Input) => { if (fb || yesno || self || inflight.current) return; typedBy.current = by; setRaw((r) => press(r, k)) }
   // After a choice, focus moves to Check, so Enter checks rather than choosing again.
   const choose = (a: 'yes' | 'no', by: Input) => { if (fb || inflight.current) return; typedBy.current = by; setRaw(a); requestAnimationFrame(() => checkBtn.current?.focus({ preventScroll: true })) }
+  const reveal = () => {
+    if (!self || revealed || fb) return
+    revealMs.current = Math.round(performance.now() - t0.current)
+    setRevealed(true)
+  }
+  useEffect(() => { if (revealed) arrive(revealBox.current) }, [revealed])
   const check = async (resp = raw) => {
     if (inflight.current) return
     if (fb) { onNext(); return }
-    if (!(yesno ? resp === 'yes' || resp === 'no' : ready)) return
+    if (self && !revealed) { reveal(); return }
+    const valid = self ? (SELF_RATINGS as readonly string[]).includes(resp) : yesno ? resp === 'yes' || resp === 'no' : ready
+    if (!valid) return
     inflight.current = true
     setBusy(true)
     setSent(resp)
-    const ms = Math.round(performance.now() - t0.current)
+    // A self-rated card is timed to the reveal: rating takes no recall.
+    const ms = self ? revealMs.current : Math.round(performance.now() - t0.current)
     const visible = !away.current && document.visibilityState === 'visible'
     try {
       setFb(await run.answer(resp, ms, { visible, hinted: hint, inp: typedBy.current ?? likelyInput() }))
@@ -262,9 +276,11 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   }
   const showHint = () => { if (slot.stepsHelp && !fb) setHint(true) }
 
-  useKeys({ single: s.shortcuts, input: fb ? null : yesno ? { choices: 2 } : 'keypad' }, (a) => {
+  useKeys({ single: s.shortcuts, input: fb ? null : self ? (revealed ? { choices: 3 } : null) : yesno ? { choices: 2 } : 'keypad' }, (a) => {
     if (a.do === 'type') type(a.key, 'kbd')
+    else if (a.do === 'choose' && self) void check(SELF_RATINGS[a.n - 1])
     else if (a.do === 'choose') choose(a.n === 1 ? 'yes' : 'no', 'kbd')
+    else if (a.do === 'reveal') reveal()
     else if (a.do === 'check') void check()
     else if (a.do === 'hint') showHint()
     else if (a.do === 'pause') onPause()
@@ -279,16 +295,33 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   }
 
   // The trick's name shows only in blocks about one trick (lessons, refreshers, blocked practice). Mixed rounds are for picking the method, and a name would also give the decoys away.
-  const showSkill = view.block === 'lesson' || view.block === 'rebuild' || (view.block === 'practice' && slot.blocked === true)
+  // A card's topic always shows: cards have no decoys to give away.
+  const showSkill = served.card !== undefined || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
   const long = problem.prompt.length > 18
   return (
     <div className={`screen session${fb ? ' answered-pad' : ''}`}>
       <SessHead label={blockLabel(view.block, slot.tech)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
       <div className={`item${fb ? ' answered' : ''}`}>
-        {showSkill && !slot.decoy && <p className="skill">{tech.title}</p>}
+        {showSkill && !slot.decoy && <p className="skill">{titleOf(served.card !== undefined ? served.skill : slot.tech)}</p>}
         <h1 ref={prompt} tabIndex={-1} className={`prompt${long ? ' long' : ''}`}>{problem.prompt}</h1>
         {example > 0 && <StepList steps={steps} hideLast={example} />}
-        {yesno ? (
+        {self ? (
+          revealed && (
+            <div ref={revealBox} tabIndex={-1} className="reveal">
+              <p className="skill">The answer</p>
+              <p className="explain-text">{answerShown(problem.answer)}</p>
+              {!fb && (
+                <div className="choices three" role="group" aria-label="How did it go?">
+                  {SELF_RATINGS.map((r, i) => (
+                    <button key={r} type="button" disabled={busy} onClick={() => void check(r)}>
+                      {RATING_LABEL[r]}{s.shortcuts && <Hint k={String(i + 1)} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        ) : yesno ? (
           <div className="choices" role="group" aria-label="Your answer">
             {(['yes', 'no'] as const).map((a, i) => (
               <button key={a} type="button" aria-pressed={raw === a} disabled={!!fb} onClick={() => choose(a, likelyInput())}
@@ -313,10 +346,11 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
               <>
                 <p className={`verdict ${fb.ok ? 'right' : 'wrong'}`}>
                   {fb.ok ? <Right /> : <Miss />}
-                  <span>{fb.ok ? 'Right.' : missText(fb.answer)}</span>
+                  <span>{self ? `${RATING_LABEL[sent as SelfRating]}.` : fb.ok ? 'Right.' : missText(fb.answer)}</span>
                 </p>
-                {!fb.ok && <p className="yours">{yoursText(sent)}</p>}
-                {!fb.ok && <StepList steps={fb.steps} off={fb.misstep} />}
+                {!fb.ok && !self && <p className="yours">{yoursText(sent)}</p>}
+                {(!fb.ok || served.card !== undefined) && fb.steps.length > 0 && <StepList steps={fb.steps} off={fb.misstep} />}
+                {fb.retry && <p className="gate-note">It comes back later in this session.</p>}
                 {fb.gate === 'passed' && <p className="gate-note">Lesson passed. {titleOf(slot.tech)} now comes back in reviews.</p>}
                 {fb.gate === 'failed' && <p className="gate-note">Not passed yet. A fresh set of six comes next, with the explanation first.</p>}
                 {fb.gate === 'setback' && <p className="gate-note">That’s enough of this trick for today. It comes back tomorrow.</p>}
@@ -327,25 +361,84 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
           </div>
           {fb && (
             <div className="fb-actions">
-              {!fb.ok && <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('right')}>{fixed === 'right' ? 'Counted as right' : 'I was right'}</button>}
+              {!fb.ok && !self && <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('right')}>{fixed === 'right' ? 'Counted as right' : 'I was right'}</button>}
               <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('report')}>{fixed === 'report' ? 'Reported' : 'Report a problem'}</button>
             </div>
           )}
         </div>
       </div>
       <div className="pad">
-        {!yesno && <Keypad disabled={!!fb || busy} onKey={(k) => type(k, 'pad')} />}
-        <div className="actionbar">
-          <button ref={checkBtn} type="button" className="primary" disabled={busy || (!fb && !ready)} onClick={() => void check()}>
-            {fb ? 'Next' : 'Check'}<Hint k="Enter" />
-          </button>
-        </div>
+        {!yesno && !self && <Keypad disabled={!!fb || busy} onKey={(k) => type(k, 'pad')} />}
+        {!(self && revealed && !fb) && (
+          <div className="actionbar">
+            <button ref={checkBtn} type="button" className="primary" disabled={busy || (!fb && !ready && !(self && !revealed))} onClick={() => void check()}>
+              {fb ? 'Next' : self ? 'Show answer' : 'Check'}<Hint k="Enter" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
+const RATING_LABEL: Record<SelfRating, string> = { got: 'Got it', close: 'Close', missed: 'Missed' }
+
+/** An answer as the screen shows it. */
+const answerShown = (a: ItemAnswer) => a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.text
+
 function ExplainScreen({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
+  if (view.block === 'new' || view.block === 'dive') return <FtcExplain view={view} onNext={onNext} onPause={onPause} />
+  return <TrickExplain view={view} onNext={onNext} onPause={onPause} />
+}
+
+/** A new FTC card (question, answer, why) or a new FTC skill's worked example. */
+function FtcExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
+  const s = useSettings()
+  const { served } = view
+  const card = served.card !== undefined
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { arrive(heading.current) }, [])
+  useKeys({ single: s.shortcuts, input: null }, (a) => {
+    if (a.do === 'check' || a.do === 'reveal') onNext()
+    else if (a.do === 'pause') onPause()
+  })
+  const cites = served.cites?.length ? <p className="origin">In the competition manual: {served.cites.join(', ')}.</p> : null
+  return (
+    <div className="screen session">
+      <SessHead label={card ? 'New FTC card' : 'FTC practice'} onPause={onPause} />
+      <div className="item">
+        {card ? (
+          <>
+            <p className="skill">{titleOf(served.skill)}</p>
+            <h1 ref={heading} tabIndex={-1} className="prompt long">{served.problem.prompt}</h1>
+            <div className="worked">
+              <p className="skill">The answer</p>
+              <p className="explain-text">{answerShown(served.problem.answer)}</p>
+              {(served.lines ?? []).map((l) => <p key={l} className="prose">{l}</p>)}
+            </div>
+            <p className="lead">It comes back at the end of this session, then on later days.</p>
+          </>
+        ) : (
+          <>
+            <h1 ref={heading} tabIndex={-1} className="page-title">{titleOf(served.skill)}</h1>
+            <div className="worked">
+              <p className="skill">Worked example</p>
+              <p className="prompt long">{served.problem.prompt}</p>
+              <StepList steps={stepsOf(served)} />
+              <p className="yours">Answer: {answerShown(served.problem.answer)}</p>
+            </div>
+          </>
+        )}
+        {cites}
+      </div>
+      <div className="actionbar">
+        <button type="button" className="primary" onClick={onNext}>{card ? 'Continue' : 'Try one'}<Hint k="Enter" /></button>
+      </div>
+    </div>
+  )
+}
+
+function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   const s = useSettings()
   const { problem, slot } = view.served
   const tech = byId.get(slot.tech)!
@@ -367,8 +460,8 @@ function ExplainScreen({ view, onNext, onPause }: { view: Extract<View, { type: 
         <div className="worked">
           <p className="skill">Worked example</p>
           <p className="prompt">{problem.prompt}</p>
-          <StepList steps={tech.steps(problem)} />
-          <p className="yours">Answer: {problem.answer.kind === 'num' ? display(plain(problem.answer.value, problem.answer.places).replace('-', '−')) : problem.answer.value ? 'Yes' : 'No'}</p>
+          <StepList steps={stepsOf(view.served)} />
+          <p className="yours">Answer: {answerShown(problem.answer)}</p>
         </div>
       </div>
       <div className="actionbar">

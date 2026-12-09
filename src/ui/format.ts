@@ -2,7 +2,7 @@
 
 import { display } from '../app/keypad.ts'
 import type { BlockKind } from '../engine/session.ts'
-import { byId } from '../gen/mental/index.ts'
+import { titleOf } from '../subjects/items.ts'
 
 const yesNo = (a: string) => a === 'yes' || a === 'no'
 /** An answer as typed or keyed ("-1234.5" or "−1234.5" -> "−1,234.5"); yes and no stay lower case, mid-sentence. */
@@ -26,7 +26,7 @@ export const shortDate = (d: Date) => d.toLocaleDateString('en-US', { weekday: '
 
 export const minutesText = (m: number) => (m <= 1 ? 'About a minute' : `About ${m} minutes`)
 
-export const titleOf = (tech: string) => byId.get(tech)?.title ?? tech
+export { titleOf }
 
 export function blockLabel(kind: BlockKind, tech?: string): string {
   switch (kind) {
@@ -36,6 +36,9 @@ export function blockLabel(kind: BlockKind, tech?: string): string {
     case 'lesson': return tech ? `New: ${titleOf(tech)}` : 'New trick'
     case 'practice': return 'Practice'
     case 'rebuild': return tech ? `Refresher: ${titleOf(tech)}` : 'Refresher'
+    case 'new': return 'New FTC cards'
+    case 'dive': return 'FTC practice'
+    case 'recall': return 'Quick check'
   }
 }
 

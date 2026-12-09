@@ -9,7 +9,10 @@
 // - After an Again: re-ask after 3 other items and again at the end of the
 //   session. Each correct retry sends Good; a wrong one is re-taught, never sent.
 // - A placed trick (no card) whose twin is also missed gets a card (Again).
-// - Everything else is Elo-only practice.
+// - Cards (FTC) have one item each, so no twin: a card's first recall (the
+//   session it's taught) and each due review send Good when right (Hard after
+//   a hint or a "close"), Again when missed, and an Again gets the same retries.
+// - Everything else is Elo-only practice, FTC dives included.
 
 import { studyDay } from '../../engine/day.ts'
 import { fold, type Derived } from '../../engine/fold.ts'
@@ -20,12 +23,14 @@ import { rng, rngFrom, type Rng } from '../../engine/rng.ts'
 import type { Block, BlockKind, Plan, Slot } from '../../engine/session.ts'
 import { buttonBias, frustrated, nudgeBias, OPEN_STALE_P, shouldStopLesson, STALE_MS, target, type BlockKind as TargetKind } from '../../engine/targets.ts'
 import type { Input, NewEv, Stored } from '../../sync/events.ts'
+import { subjectOf } from '../../engine/subjects.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { parseTyped } from '../../gen/dec.ts'
 import { firstWrongStep, type Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step } from '../../gen/mental/types.ts'
+import { cardById, DRILL_SKILLS, FTC } from '../ftc/catalog.ts'
+import { answerText, check, serve, servable, stepsOf, type Served } from '../items.ts'
 import { GRAPH, SUBJECT } from './catalog.ts'
-import { answerText, check, serve, type Served } from './items.ts'
 import { alternatives, chooseLesson, GATE, lessonSlots, type Alternative } from './plan.ts'
 
 export interface RunnerDeps {
@@ -94,15 +99,17 @@ export interface SessionSnap {
  */
 export function sessionKey(d: Derived): string {
   let answers = 0
-  for (const k of Object.values(d.skills)) answers += k.attempts
+  for (const [id, k] of Object.entries(d.skills)) if (!DRILL_SKILLS.has(id)) answers += k.attempts
   const marks = Object.keys(d.marks).sort().map((id) => [id, Object.entries(d.marks[id]).sort(([a], [b]) => (a < b ? -1 : 1))])
   const own = (key: string) => d.settings[key]?.t ?? 0
-  return JSON.stringify([answers, marks, d.lastEnd, Object.keys(d.fixed).length, d.anomalies.length, own(`bias.${SUBJECT}`), own('catchup')])
+  // FTC's bias joins only once set, so sessions saved before FTC existed stay current.
+  const ftcBias = own(`bias.${FTC}`)
+  return JSON.stringify([answers, marks, d.lastEnd, Object.keys(d.fixed).length, d.anomalies.length, own(`bias.${SUBJECT}`), own('catchup'), ...(ftcBias ? [ftcBias] : [])])
 }
 
 export type View =
   | { type: 'item'; served: Served; block: BlockKind; n: number }
-  | { type: 'explain'; served: Served; block: 'lesson' | 'rebuild' }
+  | { type: 'explain'; served: Served; block: 'lesson' | 'rebuild' | 'new' | 'dive' }
   | { type: 'block-end'; block: BlockKind; rate: boolean }
   | { type: 'done'; answered: number; right: number }
 
@@ -117,6 +124,8 @@ export interface Feedback {
   gate?: 'passed' | 'failed' | 'setback'
   /** The frustration guard stopped the lesson. */
   stopped?: boolean
+  /** A missed card comes back later in this session. */
+  retry?: boolean
   eventId: string
 }
 
@@ -128,7 +137,15 @@ export interface Pending {
   after?: number
 }
 
-const BLK_TARGET: Record<BlockKind, TargetKind> = { baseline: 'placement', warmup: 'warmup', review: 'review', lesson: 'practice', practice: 'practice', rebuild: 'practice' }
+const BLK_TARGET: Record<BlockKind, TargetKind> = {
+  baseline: 'placement', warmup: 'warmup', review: 'review', lesson: 'practice', practice: 'practice', rebuild: 'practice',
+  new: 'review', recall: 'review', dive: 'practice',
+}
+
+/** The subject whose Harder / Same / Easier a block's end sets: FTC for a dive, mental math for its own blocks and the review. */
+const blockSubject = (k: BlockKind) => (k === 'dive' ? FTC : SUBJECT)
+/** Teaching and recalling today's new cards have no difficulty to rate. */
+const rated = (k: BlockKind) => k !== 'baseline' && k !== 'new' && k !== 'recall'
 /** Seconds per item for feedback, counted against a block's budget. */
 const FEEDBACK_MS = 3000
 const RETRY_AFTER = 3
@@ -231,7 +248,7 @@ export class MentalSession {
   }
   private today() { return studyDay(new Date(this.deps.now())) }
   private get block(): Block | undefined { return this.plan.blocks[this.bi] }
-  private bias() { const v = this.d.settings[`bias.${SUBJECT}`]?.val; return typeof v === 'number' ? v : 0 }
+  private bias(subject = SUBJECT) { const v = this.d.settings[`bias.${subject}`]?.val; return typeof v === 'number' ? v : 0 }
 
   async start(): Promise<View> {
     await this.rec({ k: 'ss', phase: 'start', len: this.plan.minutes })
@@ -260,6 +277,7 @@ export class MentalSession {
       await this.rec({ k: 'mk', skill: b.tech, mark: 'started' })
     }
     if (b.kind === 'rebuild' && b.tech) await this.rec({ k: 'mk', skill: b.tech, mark: 'rebuilt' })
+    if (b.kind === 'dive') await this.rec({ k: 'mk', skill: FTC, mark: 'dive' })
     return this.advance()
   }
 
@@ -267,7 +285,8 @@ export class MentalSession {
     const pt = this.targetFor(slot, block)
     const served: Served = { ...serve(slot, this.d, pt, this.r), pt }
     this.answeredCurrent = false
-    this.view = slot.role === 'explain' ? { type: 'explain', served, block: block === 'rebuild' ? 'rebuild' : 'lesson' } : { type: 'item', served, block, n: this.answered + 1 }
+    const explainAs = block === 'rebuild' || block === 'new' || block === 'dive' ? block : 'lesson'
+    this.view = slot.role === 'explain' ? { type: 'explain', served, block: explainAs } : { type: 'item', served, block, n: this.answered + 1 }
   }
 
   /**
@@ -277,7 +296,7 @@ export class MentalSession {
    */
   private targetFor(slot: Slot, block: BlockKind): number {
     const placement = block === 'baseline' || slot.role === 'baseline' || slot.role === 'probe'
-    let pt = slot.pt !== undefined && !placement && !frustrated(this.recent) ? slot.pt : target(BLK_TARGET[block], this.bias(), this.recent)
+    let pt = slot.pt !== undefined && !placement && !frustrated(this.recent) ? slot.pt : target(BLK_TARGET[block], this.bias(subjectOf(slot.tech)), this.recent)
     const lastT = this.d.skills[slot.tech]?.lastT ?? 0
     if (!placement && lastT > 0 && this.deps.now() - lastT >= STALE_MS) pt = Math.max(pt, OPEN_STALE_P)
     return pt
@@ -304,10 +323,10 @@ export class MentalSession {
 
   private async endBlock() {
     const b = this.block!
-    const last10 = this.recent.slice(-10)
-    const nudged = nudgeBias(this.bias(), last10)
-    if (nudged !== this.bias()) await this.rec({ k: 'st', key: `bias.${SUBJECT}`, val: nudged })
-    this.view = { type: 'block-end', block: b.kind, rate: b.kind !== 'baseline' }
+    const subject = blockSubject(b.kind)
+    const nudged = nudgeBias(this.bias(subject), this.recent.slice(-10))
+    if (rated(b.kind) && nudged !== this.bias(subject)) await this.rec({ k: 'st', key: `bias.${subject}`, val: nudged })
+    this.view = { type: 'block-end', block: b.kind, rate: rated(b.kind) }
   }
 
   /** At a block's end: what the next block could be swapped for (up to 2). */
@@ -323,7 +342,8 @@ export class MentalSession {
    */
   async rate(choice?: 'harder' | 'same' | 'easier', swapTo?: Alternative): Promise<View> {
     if (this.view?.type !== 'block-end') throw new Error('not at a block end')
-    if (choice && choice !== 'same') await this.rec({ k: 'st', key: `bias.${SUBJECT}`, val: buttonBias(this.bias(), choice) })
+    const subject = blockSubject(this.view.block)
+    if (choice && choice !== 'same') await this.rec({ k: 'st', key: `bias.${subject}`, val: buttonBias(this.bias(subject), choice) })
     if (swapTo && this.plan.blocks[this.bi + 1]) this.plan.blocks[this.bi + 1] = swapTo.block
     await this.enterBlock(this.bi + 1)
     await this.persist()
@@ -348,7 +368,7 @@ export class MentalSession {
     if (!this.ended) {
       this.ended = true
       const today = this.today()
-      const left = Object.values(this.d.cards).filter((c) => byId.has(c.id) && isDue(c, today) && !reviewedToday(c, today)).length
+      const left = Object.values(this.d.cards).filter((c) => servable(c.id) && isDue(c, today) && !reviewedToday(c, today)).length
       await this.rec({ k: 'ss', phase: 'end', left, day: this.day })
       if (left === 0 && this.d.settings.catchup?.val === true) await this.rec({ k: 'st', key: 'catchup', val: false })
     }
@@ -372,11 +392,12 @@ export class MentalSession {
     if (this.answeredCurrent) throw new Error('already answered')
     const { served } = v
     const { slot, problem } = served
-    const t = byId.get(slot.tech)!
+    const t = byId.get(slot.tech)
     const ok = check(problem, resp)
     const today = this.today()
     const hinted = opts.hinted === true || slot.role === 'example'
-    const card = this.d.cards[served.skill]
+    const cardId = served.card ?? served.skill
+    const card = this.d.cards[cardId]
     const pend = this.pending
     this.pending = null
 
@@ -384,12 +405,22 @@ export class MentalSession {
     let twinNext = false
     let gate: Feedback['gate']
     let stopped = false
+    let retry = false
     const marks: NewEv[] = []
     // Rebuild items are practice after re-teaching, never the card's review.
     const isReview = !slot.decoy && card !== undefined && isDue(card, today) && !reviewedToday(card, today)
       && ['review', 'practice'].includes(slot.role) && v.block !== 'rebuild'
 
-    switch (slot.role) {
+    if (served.card !== undefined) {
+      // A card: no twin. Its first recall, or a due review, is graded; an Again comes back as retries.
+      const fresh = card === undefined || (isDue(card, today) && !reviewedToday(card, today))
+      if (slot.role === 'retry') {
+        if (ok && resp !== 'close' && this.d.lastAgain[cardId] === today) g = Grade.Good
+      } else if (fresh && (slot.role === 'first' || slot.role === 'review')) {
+        g = !ok ? Grade.Again : hinted || resp === 'close' ? Grade.Hard : Grade.Good
+      }
+      if (g === Grade.Again) { this.scheduleRetry(slot.tech); retry = true }
+    } else switch (slot.role) {
       case 'review':
       case 'practice':
         if (isReview && ok) g = hinted ? Grade.Hard : Grade.Good
@@ -434,12 +465,18 @@ export class MentalSession {
     }
 
     const blk = slot.role === 'retry' ? 'retry' : slot.role === 'baseline' || slot.role === 'probe' ? 'placement' : v.block
-    const ev = await this.rec({
-      k: 'at', skill: served.skill, gen: `${t.id}@${t.v}${slot.decoy ? '/d' : ''}`, seed: served.seed, tier: served.tier,
-      prompt: problem.prompt, ans: answerText(problem), resp, ok, ms, b: problem.b, g,
-      vis: opts.visible, ...(hinted ? { hint: true } : {}), ...(opts.inp ? { inp: opts.inp } : {}), blk,
-      ...(slot.role === 'twin' && pend?.tw ? { tw: pend.tw.id } : {}),
-    })
+    const self = problem.answer.kind === 'self'
+    const ev = served.card !== undefined
+      ? await this.rec({
+        k: 'rv', card: served.card, item: served.card, skill: served.skill, b: problem.b, cv: cardById.get(served.card)?.v ?? 1, g, ok, ms,
+        vis: opts.visible, ...(hinted ? { hint: true } : {}), ...(self ? { self: true } : {}), blk, resp,
+      })
+      : await this.rec({
+        k: 'at', skill: served.skill, gen: served.gen ?? `${t!.id}@${t!.v}${slot.decoy ? '/d' : ''}`, seed: served.seed, tier: served.tier,
+        prompt: problem.prompt, ans: answerText(problem), resp, ok, ms, b: problem.b, g,
+        vis: opts.visible, ...(hinted ? { hint: true } : {}), ...(opts.inp ? { inp: opts.inp } : {}), blk,
+        ...(slot.role === 'twin' && pend?.tw ? { tw: pend.tw.id } : {}),
+      })
     for (const m of marks) await this.rec(m)
     this.answeredCurrent = true
     this.lastEvent = ev
@@ -474,11 +511,11 @@ export class MentalSession {
       this.pending = { slot: { tech: slot.tech, role: 'twin', tier: served.tier }, tw: { id: ev.id, review: isReview, placed } }
     }
 
-    const steps = t.steps(problem)
+    const steps = stepsOf(served)
     const typed = problem.answer.kind === 'num' && !ok ? parseTyped(resp) : null
     const misstep = typed && problem.answer.kind === 'num' ? firstWrongStep(steps, problem.answer.value, typed, problem.answer.places) : null
     await this.persist()
-    return { ok, answer: answerText(problem), steps, misstep, twin: this.pending !== null, gate, stopped, eventId: ev.id }
+    return { ok, answer: answerText(problem), steps, misstep, twin: this.pending !== null, gate, stopped, retry, eventId: ev.id }
   }
 
   /** After an Again (or a missed practice twin): re-ask after 3 other items, and again at the end. */

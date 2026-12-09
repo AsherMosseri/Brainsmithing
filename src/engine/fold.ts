@@ -44,6 +44,8 @@ export interface Marks {
   rebuilt?: number
   /** The first day after it passed that a review of it came back Good (not a retry): it stops counting as being learned. */
   backGood?: number
+  /** For a subject (skill id "ftc"): study days of its deep dives, the last 14 days. */
+  dives?: number[]
 }
 
 export interface Derived {
@@ -280,6 +282,7 @@ function applyMark(d: Derived, e: Stored & { k: 'mk' }) {
     // A second stop runs a prerequisite review, whether it comes the same day or a later one.
     case 'stopped': m.stops = { day, n: (m.stops?.n ?? 0) + 1 }; break
     case 'rebuilt': m.rebuilt = day; break
+    case 'dive': m.dives = [...(m.dives ?? []).filter((x) => x > day - 14 && x !== day), day]; break
   }
   d.marks[e.skill] = m
 }

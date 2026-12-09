@@ -39,6 +39,8 @@ export interface ReviewEv extends Base {
   /** Self-graded (counts at half weight). */
   self?: boolean
   blk?: string
+  /** What was answered: typed text, yes or no, or a self-rating (got, close, missed). */
+  resp?: string
 }
 
 /** An attempt on a generated item. The rendered prompt and answer are kept so history survives generator changes. */
@@ -101,7 +103,7 @@ export interface FixEv extends Base {
 export interface MarkEv extends Base {
   k: 'mk'
   skill: string
-  mark: 'started' | 'placed' | 'passed' | 'gate-fail' | 'setback' | 'stopped' | 'rebuilt'
+  mark: 'started' | 'placed' | 'passed' | 'gate-fail' | 'setback' | 'stopped' | 'rebuilt' | 'dive'
 }
 
 /** A settings change. Folded newest-wins, ties broken by writer. */

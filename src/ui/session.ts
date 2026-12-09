@@ -22,7 +22,7 @@ export function previewPlan(d: Derived, sch: Schedulers, writer: string, now: Da
   const s = settingsOf(d)
   // Wind-down (before bedtime) works like Pause for new tricks.
   const calm = isWindDown(now, s)
-  const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch }, rng(`${seedFor(writer, d, now)}:plan`))
+  const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch, ftc: s.ftc }, rng(`${seedFor(writer, d, now)}:plan`))
   if (calm && !s.paused && plan.blocks.length) plan.line = `Winding down before bed, so no new tricks tonight. ${plan.line}`
   return plan
 }

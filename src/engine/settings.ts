@@ -17,10 +17,12 @@ export interface Settings {
   shortcuts: boolean
   theme: Theme
   paused: boolean
+  /** FTC drive coaching in sessions (cards, dives). On in season; off retires it from sessions. */
+  ftc: boolean
 }
 
 export const DEFAULTS: Settings = {
-  len: 10, bedtime: null, wake: null, windDown: null, timer: false, shortcuts: true, theme: 'auto', paused: false,
+  len: 10, bedtime: null, wake: null, windDown: null, timer: false, shortcuts: true, theme: 'auto', paused: false, ftc: true,
 }
 
 const KEYS = Object.keys(DEFAULTS) as (keyof Settings)[]

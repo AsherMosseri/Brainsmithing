@@ -54,7 +54,7 @@ function r1(r: Rng, tier: Tier): FtcProblem {
     const t = late ? r.int(5, 40) : r.int(80, 115)
     return {
       gen: 'ftc.r1', tier, b: B[tier], params: { kind: 'flower', t },
-      prompt: `TELEOP, field timer ${clock(t)}. May a robot put its alliance's NECTAR into a FLOWER now?`,
+      prompt: `TELEOP, field timer ${clock(t)}. May a robot put its alliance’s NECTAR into a FLOWER now?`,
       answer: yes(t <= open),
       steps: [`NECTAR may go into FLOWERS only once the field timer reaches ${clock(open)} (G410).`, t <= open ? `${clock(t)} is after that, so yes.` : `${clock(t)} is before that: each NECTAR would be a MAJOR FOUL.`],
       src: { rules: ['G410'] },
@@ -70,7 +70,7 @@ function r1(r: Rng, tier: Tier): FtcProblem {
       answer: yes(ok),
       steps: t <= open
         ? [`From ${clock(open)}, the human player may enter all their remaining NECTAR (G426).`, 'So yes.']
-        : [`Before ${clock(open)}, the human player may enter one NECTAR per tip of their alliance's HIVE (G426).`, entered < tips ? `${tips} tips, ${entered} entered: one more is allowed.` : `${tips} tips and ${entered} already entered: another would be a MINOR FOUL.`],
+        : [`Before ${clock(open)}, the human player may enter one NECTAR per tip of their alliance’s HIVE (G426).`, entered < tips ? `${tips} tips, ${entered} entered: one more is allowed.` : `${tips} tips and ${entered} already entered: another would be a MINOR FOUL.`],
       src: { rules: ['G426'] },
     }
   }
@@ -263,7 +263,7 @@ function r7(r: Rng, tier: Tier): FtcProblem {
     const shown = rps.map((x, i) => (i === sur ? `${x} (a surrogate match)` : String(x))).join(', ')
     return {
       gen: 'ftc.r7', tier, b: B[tier],
-      prompt: `A team's ranking points in its qualification matches: ${shown}.\nWhat is its ranking score?`,
+      prompt: `A team’s ranking points in its qualification matches: ${shown}.\nWhat is its ranking score?`,
       answer: num(value, 2),
       steps: [`Ranking score is the average ranking points per match${sur >= 0 ? ', leaving out surrogate matches' : ''} (Table 13-1).`, `${counted.join(' + ')} = ${sum}; ${sum} ÷ ${counted.length} = ${(sum / counted.length).toString()}.`],
       params: { rps, sur }, src: { tables: ['13-1'], rules: ['13.6.3'] },
@@ -318,7 +318,7 @@ function r9(r: Rng, tier: Tier): FtcProblem {
   const against = r.pick(['against the perimeter wall', 'against the HIVE', 'against a FLOWER wall', 'in a corner'])
   const start = r.int(len + 5, 115)
   const majors = pinMajors(len)
-  const rule = `A pin may last ${G.pinSeconds} seconds; past that it's a MAJOR FOUL, and another for every further ${G.pinSeconds} seconds it isn't corrected (G421).`
+  const rule = `A pin may last ${G.pinSeconds} seconds; past that it’s a MAJOR FOUL, and another for every further ${G.pinSeconds} seconds it isn’t corrected (G421).`
   if (tier === 1) {
     return {
       gen: 'ftc.r9', tier, b: B[tier], prompt: `Your robot pins an opponent ${against} for ${len} seconds before backing off.\nHow many MAJOR FOULS is that?`,

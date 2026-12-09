@@ -104,6 +104,9 @@ a { color: var(--accent); }
 .choices { display: flex; gap: 12px; margin-top: 18px; }
 .choices button { min-height: 54px; min-width: 7em; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-size: 1.15rem; }
 .choices button[aria-pressed='true'] { border-color: var(--accent); border-width: 2px; }
+.choices.three button { min-width: 0; flex: 1; }
+.reveal { margin-top: 18px; }
+.reveal .explain-text { margin-top: 4px; }
 .hint-row { display: flex; gap: 20px; flex-wrap: wrap; }
 .hint-text { margin-top: 4px; color: var(--mute); }
 .feedback { margin-top: 20px; }

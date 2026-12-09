@@ -5,11 +5,11 @@
 // craft cards (season: false) stay.
 
 import { dec } from '../../gen/dec.ts'
-import type { Answer } from '../../gen/mental/types.ts'
+import type { Answer, ItemAnswer } from '../../gen/mental/types.ts'
 import { BIOBUZZ as G } from './biobuzz.ts'
 
 /** A keypad number, yes or no, or (for routines and lists) say it, reveal, and rate yourself. */
-export type CardAnswer = Answer | { kind: 'self'; text: string }
+export type CardAnswer = ItemAnswer
 
 export interface Card {
   id: string
@@ -22,6 +22,8 @@ export interface Card {
   src: { rules?: string[]; tables?: string[]; sections?: string[] }
   /** Specific to this season's game: retires when the season ends. */
   season: boolean
+  /** Content version: bump when the question or answer changes (1 when absent). */
+  v?: number
 }
 
 const n = (x: number): Answer => ({ kind: 'num', value: dec(x), places: 0 })
