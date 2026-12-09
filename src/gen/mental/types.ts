@@ -11,8 +11,13 @@ export type Answer =
 /** One worked line, shown after a miss with the learner's own numbers. */
 export interface Step {
   text: string
-  /** The running value after this line, when there is one. */
+  /**
+   * The running value after this line, when there is one. A line that works
+   * out a separate part (a pair's sum, one place doubled) carries none.
+   */
   value?: Dec
+  /** The line only gives the answer its sign: it can be left out, but not done the wrong way. */
+  sign?: true
 }
 
 export interface Problem {

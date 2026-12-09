@@ -43,7 +43,10 @@ function make(
   return { tech, tier, decoy, params, prompt, expr, answer: { kind: 'num', value: norm(value), places }, b: Math.round(b * 100) / 100 }
 }
 
+/** A worked line; `value` only when it is the running total (see Step). */
 const line = (text: string, value?: Dec): Step => (value ? { text, value } : { text })
+/** A line that only gives the answer its sign. */
+const signLine = (text: string, value: Dec): Step => ({ text, value, sign: true })
 
 /** Steps for a decoy where rounding the second number is the better trick. */
 function roundInstead(a: number, b: number, plus: boolean): Step[] {
@@ -51,7 +54,7 @@ function roundInstead(a: number, b: number, plus: boolean): Step[] {
   const mid = plus ? a + round : a - round, value = plus ? a + b : a - b
   return [
     line(`Quicker to round: ${S(a)} ${plus ? '+' : '−'} ${S(round)} = ${S(mid)}`, I(mid)),
-    line(`then ${plus ? `take back ${over}` : `add back ${over}`}: ${S(value)}`, I(value)),
+    line(`then ${plus ? `take back ${over}: ${S(mid)} − ${over}` : `add back ${over}: ${S(mid)} + ${over}`} = ${S(value)}`, I(value)),
   ]
 }
 
@@ -106,11 +109,13 @@ const A1: Technique = {
   steps(p) {
     const a = pnum(p, 'a'), b = pnum(p, 'b')
     if (!this.applies(p)) return [line(`${S(a)} + ${b} = ${S(a + b)}, with no ten to cross.`, I(a + b))]
-    const fill = 10 - ones(a), mid = a + fill
+    // Start from the bigger number, as the explanation says (5 + 9 starts from the 9).
+    const [big, small] = a >= b ? [a, b] : [b, a]
+    const fill = 10 - ones(big), mid = big + fill
     return [
-      line(`Split ${b} into ${fill} and ${b - fill}.`),
-      line(`${S(a)} + ${fill} = ${S(mid)}`, I(mid)),
-      line(`${S(mid)} + ${b - fill} = ${S(a + b)}`, I(a + b)),
+      line(a >= b ? `Split ${small} into ${fill} and ${small - fill}.` : `Start from the ${big}: split ${small} into ${fill} and ${small - fill}.`),
+      line(`${S(big)} + ${fill} = ${S(mid)}`, I(mid)),
+      line(`${S(mid)} + ${small - fill} = ${S(a + b)}`, I(a + b)),
     ]
   },
 }
@@ -202,29 +207,41 @@ const A3: Technique = {
         : tenths(until(() => { const x = r.int(101, 999); return ones(x) ? x : null }))
       op = r.bool() ? 'double' : 'half'
     }
-    const value = op === 'double' ? mul(n, I(2)) : mul(n, dec('0.5'))
     // Halving an odd number adds a decimal place, which is harder.
-    const b = [-1.8, -0.9, 0.2][tier - 1] + (op === 'half' && norm(value).s > norm(n).s ? 0.2 : 0)
-    const prompt = op === 'double' ? `Double ${S(n)}` : `Half of ${S(n)}`
-    const expr = op === 'double' ? `2 × ${P(n)}` : `${P(n)} ÷ 2`
-    return make(this.id, tier, false, { n: P(n), op }, prompt, expr, value, norm(value).s, b)
+    return a3Make(this.id, tier, false, n, op, (v) => [-1.8, -0.9, 0.2][tier - 1] + (op === 'half' && norm(v).s > norm(n).s ? 0.2 : 0))
   },
-  applies: () => true,
+  decoy(r, tier) {
+    // One nonzero digit (600, 0.7): nothing to split, so it's one step.
+    let n: Dec, op: 'double' | 'half'
+    if (tier === 1) { n = I(r.int(2, 9) * 10); op = 'double' }
+    else if (tier === 2) { n = I(r.int(1, 9) * 100); op = r.bool() ? 'double' : 'half' }
+    else { n = r.bool() ? I(r.int(1, 9) * 1000) : tenths(r.int(1, 9)); op = r.bool() ? 'double' : 'half' }
+    return a3Make(this.id, tier, true, n, op, () => [-2.4, -1.8, -1.2][tier - 1])
+  },
+  applies: (p) => parts(pdec(p, 'n')).length > 1,
   steps(p) {
     const n = pdec(p, 'n'), dbl = p.params.op === 'double'
     const f = (x: Dec) => (dbl ? mul(x, I(2)) : mul(x, dec('0.5')))
     const ps = parts(n)
-    const lines = ps.map((x) => line(`${dbl ? 'Double' : 'Half of'} ${S(x)} = ${S(f(x))}`, f(x)))
+    if (ps.length === 1) return [line(`${dbl ? 'Double' : 'Half of'} ${S(n)} = ${S(f(n))}: one nonzero digit, so no splitting needed.`, f(n))]
+    // Each place is a separate part, not a running total, so only the sum carries a value.
+    const lines = ps.map((x) => line(`${dbl ? 'Double' : 'Half of'} ${S(x)} = ${S(f(x))}`))
     const total = ps.reduce((s, x) => add(s, f(x)), I(0))
-    if (ps.length > 1) lines.push(line(`${ps.map((x) => S(f(x))).join(' + ')} = ${S(total)}`, total))
+    lines.push(line(`${ps.map((x) => S(f(x))).join(' + ')} = ${S(total)}`, total))
     return lines
   },
+}
+function a3Make(id: string, tier: Tier, decoy: boolean, n: Dec, op: 'double' | 'half', b: (value: Dec) => number): Problem {
+  const value = op === 'double' ? mul(n, I(2)) : mul(n, dec('0.5'))
+  const prompt = op === 'double' ? `Double ${S(n)}` : `Half of ${S(n)}`
+  const expr = op === 'double' ? `2 × ${P(n)}` : `${P(n)} ÷ 2`
+  return make(id, tier, decoy, { n: P(n), op }, prompt, expr, value, norm(value).s, b(value))
 }
 
 // ---------- A4 Left-to-right 2-digit + 2-digit ----------
 
 const A4: Technique = {
-  id: 'mm.a4', v: 1, strand: 'A', title: 'Adding left to right', prereqs: ['mm.a1'],
+  id: 'mm.a4', v: 2, strand: 'A', title: 'Adding left to right', prereqs: ['mm.a1'],
   when: 'Adding two 2-digit numbers: add the tens first, then the ones.',
   softTime: [3, 4, 6],
   ranges: ['2-digit sums with no carry', '2-digit sums with a carry', '2-digit sums past 100'],
@@ -241,9 +258,12 @@ function a4Pick(id: string, r: Rng, tier: Tier, decoy: boolean): Problem {
   const [a, b] = until(() => {
     const a = r.int(11, 98), b = r.int(1, 9) * 10 + (decoy ? r.int(8, 9) : r.int(1, 7))
     if (!ones(a)) return null
-    const ok = tier === 1 ? ones(a) + ones(b) <= 9 && tens(a) + tens(b) <= 9
-      : tier === 2 ? ones(a) + ones(b) >= 10 && a + b < 100
-        : a + b >= 100
+    const carry = ones(a) + ones(b) >= 10
+    // Rounding only wins a decoy when the ones would carry: 21 + 48 is as quick left to right.
+    const ok = decoy ? carry && (tier === 3 ? a + b >= 100 : a + b < 100)
+      : tier === 1 ? ones(a) + ones(b) <= 9 && tens(a) + tens(b) <= 9
+        : tier === 2 ? carry && a + b < 100
+          : a + b >= 100
     return ok ? [a, b] : null
   })
   return make(id, tier, decoy, { a, b }, `${a} + ${b}`, `${a} + ${b}`, I(a + b), 0, decoy ? -1.2 : [-1.8, -1.0, -0.6][tier - 1])
@@ -288,7 +308,7 @@ const A5: Technique = {
 
 const A6: Technique = {
   id: 'mm.a6', v: 1, strand: 'A', title: 'Round up, then take back (adding)', prereqs: ['mm.a4'],
-  when: 'Adding a number that ends in 7, 8 or 9 (or 97-99, or a price like $4.99).',
+  when: 'Adding a number that ends in 7, 8 or 9 (or 97 to 99, or a price like $4.99).',
   softTime: [3, 5, 8],
   ranges: ['2-digit plus a number ending in 7, 8 or 9', '3-digit plus a number just under a hundred', 'Two prices ending in .95 to .99'],
   gen(r, tier) {
@@ -424,20 +444,27 @@ function a8Pick(id: string, r: Rng, tier: Tier, decoy: boolean): Problem {
 
 // ---------- A9 Count up from the smaller number ----------
 
+/** Whether column subtraction a − b borrows anywhere: some digit on top is smaller than the one below it. */
+function borrows(a: number, b: number): boolean {
+  for (; b > 0; a = Math.floor(a / 10), b = Math.floor(b / 10)) if (a % 10 < b % 10) return true
+  return false
+}
+
 const A9: Technique = {
-  id: 'mm.a9', v: 1, strand: 'A', title: 'Count up', prereqs: ['mm.a2'],
+  id: 'mm.a9', v: 2, strand: 'A', title: 'Count up', prereqs: ['mm.a2'],
   when: 'Subtracting from a number just past a round hundred or thousand (503 − 278): count up from the smaller one.',
   softTime: [4, 6, 9],
   ranges: ['Just past 100, minus a 2-digit number', 'Just past a hundred, minus a 3-digit number', 'Just past a thousand, minus a 4-digit number'],
   gen(r, tier) {
     const [a, b] = until(() => {
       if (tier === 1) return [100 + r.int(0, 9), r.int(51, 99)]
+      // With nothing to borrow (405 − 205), left to right is quicker: that's the decoy.
       if (tier === 2) {
-        const h = r.int(2, 9), b = r.int(Math.max(101, (h - 3) * 100), h * 100 - 1)
-        return b % 100 ? [h * 100 + r.int(0, 9), b] : null
+        const h = r.int(2, 9), b = r.int(Math.max(101, (h - 3) * 100), h * 100 - 1), a = h * 100 + r.int(0, 9)
+        return b % 100 && borrows(a, b) ? [a, b] : null
       }
-      const th = r.int(2, 9), b = r.int((th - 1) * 1000 + 1, th * 1000 - 1)
-      return b % 100 ? [th * 1000 + r.int(0, 9), b] : null
+      const th = r.int(2, 9), b = r.int((th - 1) * 1000 + 1, th * 1000 - 1), a = th * 1000 + r.int(0, 9)
+      return b % 100 && borrows(a, b) ? [a, b] : null
     })
     return make(this.id, tier, false, { a, b }, `${S(a)} − ${S(b)}`, `${a} − ${b}`, I(a - b), 0, [-1.0, -0.4, 0.3][tier - 1])
   },
@@ -450,7 +477,7 @@ const A9: Technique = {
   },
   applies(p) {
     const a = pnum(p, 'a'), b = pnum(p, 'b')
-    return a % 100 <= 9 && b < a - ones(a)
+    return a % 100 <= 9 && b < a - ones(a) && borrows(a, b)
   },
   steps(p) {
     const a = pnum(p, 'a'), b = pnum(p, 'b')
@@ -466,7 +493,7 @@ const A9: Technique = {
 
 const A10: Technique = {
   id: 'mm.a10', v: 1, strand: 'A', title: 'Shift both numbers', prereqs: ['mm.a7'],
-  when: 'Subtracting a number that ends in 6-9: add the same amount to both so the second one is round.',
+  when: 'Subtracting a number that ends in 6 to 9: add the same amount to both so the second one is round.',
   softTime: [4, 5, 8],
   ranges: ['2-digit minus a number ending in 6 to 9', '3-digit minus a 2-digit number ending in 6 to 9', '3-digit minus a 3-digit number ending in 6 to 9'],
   gen(r, tier) {
@@ -531,7 +558,8 @@ const A11: Technique = {
     const subtotals: Dec[] = []
     for (const [i, j] of pairs) {
       const s = add(xs[i], xs[j])
-      out.push(line(`${S(xs[i], places)} + ${S(xs[j], places)} = ${S(s, places)}`, s))
+      // A pair's sum stands alone (not a running total), so it carries no value.
+      out.push(line(`${S(xs[i], places)} + ${S(xs[j], places)} = ${S(s, places)}`))
       subtotals.push(s)
     }
     const rest = xs.filter((_, i) => !used.has(i))
@@ -628,33 +656,48 @@ const A13: Technique = {
   softTime: [4, 6, 9],
   ranges: ['Negatives with 1-digit numbers', 'Negatives with 2-digit numbers', 'Negatives with 3-digit numbers or decimals'],
   gen(r, tier) {
-    const decimals = tier === 3 && r.bool() // tier 3: both whole 3-digit numbers, or both decimals
-    const pickN = (): Dec => tier === 1 ? I(r.int(1, 9)) : tier === 2 ? I(r.int(11, 99))
-      : !decimals ? I(r.int(101, 999)) : tenths(until(() => { const x = r.int(11, 999); return ones(x) ? x : null }))
-    const [x, y] = until(() => { const x = pickN(), y = pickN(); return eq(x, y) ? null : [x, y] })
+    const [x, y] = a13Pair(r, tier)
     const form = r.pick(['-a+b', 'a-b', '-a-b'] as const)
     // a - b is only a negatives question when b is bigger
     const [a, b] = form === 'a-b' && cmp(x, y) > 0 ? [y, x] : [x, y]
-    const expr = form === '-a+b' ? `−${P(a)} + ${P(b)}` : form === 'a-b' ? `${P(a)} − ${P(b)}` : `−${P(a)} − ${P(b)}`
-    const value = form === '-a+b' ? sub(b, a) : form === 'a-b' ? sub(a, b) : sub(dec(0), add(a, b))
-    const prompt = expr.replace(/\d[\d.]*/g, (m) => S(dec(m)))
-    return make(this.id, tier, false, { a: P(a), b: P(b), form }, prompt, expr, value, norm(value).s, [-1.6, -0.6, 0.2][tier - 1])
+    return a13Make(this.id, tier, false, a, b, form, [-1.6, -0.6, 0.2][tier - 1])
   },
-  applies: () => true,
+  decoy(r, tier) {
+    // Both numbers positive and the first one bigger: a plain subtraction, no negatives.
+    const [x, y] = a13Pair(r, tier)
+    const [a, b] = cmp(x, y) > 0 ? [x, y] : [y, x]
+    return a13Make(this.id, tier, true, a, b, 'a-b', [-2.0, -1.2, -0.4][tier - 1])
+  },
+  applies: (p) => !(p.params.form === 'a-b' && cmp(pdec(p, 'a'), pdec(p, 'b')) > 0),
   steps(p) {
     const a = pdec(p, 'a'), b = pdec(p, 'b'), form = p.params.form
     const value = p.answer.kind === 'num' ? p.answer.value : I(0)
+    if (!this.applies(p)) return [line(`${S(a)} − ${S(b)} = ${S(value)}: no negatives here, so subtract as usual.`, value)]
     if (form === '-a-b') {
       const s = add(a, b)
-      return [line(`${S(a)} + ${S(b)} = ${S(s)}`, s), line(`Both go down, so the answer is ${S(value)}`, value)]
+      return [line(`${S(a)} + ${S(b)} = ${S(s)}`, s), signLine(`Both go down, so the answer is ${S(value)}`, value)]
     }
     const [big, small] = cmp(a, b) < 0 ? [b, a] : [a, b]
     const diff = sub(big, small)
+    // Talk about sizes: −9 is smaller than 4, but its size outweighs it.
     const why = form === '-a+b'
-      ? (eq(big, b) ? `${S(b)} is bigger, so the answer is positive: ${S(value)}` : `The negative ${S(a)} is bigger, so the answer is ${S(value)}`)
+      ? (eq(big, b) ? `${S(b)} outweighs the negative ${S(a)}, so the answer is positive: ${S(value)}` : `The negative ${S(a)} outweighs the ${S(b)}, so the answer is ${S(value)}`)
       : `You take away more than you have, so the answer is ${S(value)}`
-    return [line(`${S(big)} − ${S(small)} = ${S(diff)}`, diff), line(why, value)]
+    return [line(`${S(big)} − ${S(small)} = ${S(diff)}`, diff), signLine(why, value)]
   },
+}
+/** Two different sizes for the tier; tier 3 is both whole 3-digit numbers, or both decimals. */
+function a13Pair(r: Rng, tier: Tier): [Dec, Dec] {
+  const decimals = tier === 3 && r.bool()
+  const pickN = (): Dec => tier === 1 ? I(r.int(1, 9)) : tier === 2 ? I(r.int(11, 99))
+    : !decimals ? I(r.int(101, 999)) : tenths(until(() => { const x = r.int(11, 999); return ones(x) ? x : null }))
+  return until(() => { const x = pickN(), y = pickN(); return eq(x, y) ? null : [x, y] })
+}
+function a13Make(id: string, tier: Tier, decoy: boolean, a: Dec, b: Dec, form: '-a+b' | 'a-b' | '-a-b', difficulty: number): Problem {
+  const expr = form === '-a+b' ? `−${P(a)} + ${P(b)}` : form === 'a-b' ? `${P(a)} − ${P(b)}` : `−${P(a)} − ${P(b)}`
+  const value = form === '-a+b' ? sub(b, a) : form === 'a-b' ? sub(a, b) : sub(dec(0), add(a, b))
+  const prompt = expr.replace(/\d[\d.]*/g, (m) => S(dec(m)))
+  return make(id, tier, decoy, { a: P(a), b: P(b), form }, prompt, expr, value, norm(value).s, difficulty)
 }
 
 // ---------- A14 Check a sum with digit sums ----------
@@ -668,8 +711,11 @@ const reduceLine = (n: bigint): string => {
   return out
 }
 
+// No decoy: the question is whether a sum passes the check, and the check
+// applies to every sum. A swapped-digit sum passes it, so asked this way its
+// answer is Yes, the same as blind use of the check.
 const A14: Technique = {
-  id: 'mm.a14', v: 1, strand: 'A', title: 'Check a sum with digit sums', prereqs: ['mm.a5'],
+  id: 'mm.a14', v: 2, strand: 'A', title: 'Check a sum with digit sums', prereqs: ['mm.a5'],
   when: 'Checking an addition: the digit sums of the parts must match the digit sum of the answer.',
   softTime: [8, 12, 16],
   ranges: ['Checking 2-digit sums', 'Checking 3-digit sums', 'Checking 4-digit sums or three numbers'],
@@ -677,24 +723,16 @@ const A14: Technique = {
     const xs = a14Addends(r, tier)
     const real = xs.reduce((s, x) => s + x, 0)
     const right = r.bool()
+    // A wrong claim must not give itself away by size: small sums get small
+    // slips, and it keeps the real sum's digit count and beats every number added.
+    const slips = tier === 1 ? [1, 2, 10, 20] : [1, 2, 10, 20, 100, 200]
     const claimed = right ? real : until(() => {
-      const e = r.pick([1, 2, 10, 20, 100, 200]) * (r.bool() ? 1 : -1)
-      return real + e > 0 && e % 9 !== 0 ? real + e : null
+      const e = r.pick(slips) * (r.bool() ? 1 : -1), c = real + e
+      return e % 9 !== 0 && String(c).length === String(real).length && xs.every((x) => c > x) ? c : null
     })
-    return a14Make(this.id, tier, false, xs, claimed, [-1.0, -0.4, 0.2][tier - 1])
+    return a14Make(this.id, tier, xs, claimed, [-1.0, -0.4, 0.2][tier - 1])
   },
-  decoy(r, tier) {
-    const [xs, claimed] = until(() => {
-      const xs = a14Addends(r, tier)
-      const d = String(xs.reduce((s, x) => s + x, 0)).split('')
-      const i = r.int(d.length > 2 ? 1 : 0, d.length - 2) // keep the leading digit so the size stays believable
-      if (d[i] === d[i + 1] || (i === 0 && d[i + 1] === '0')) return null
-      ;[d[i], d[i + 1]] = [d[i + 1], d[i]]
-      return [xs, Number(d.join(''))] as const
-    })
-    return a14Make(this.id, tier, true, xs, claimed, 0.4)
-  },
-  applies: (p) => !p.decoy,
+  applies: () => true,
   steps(p) {
     const xs = (p.params.xs as string[]).map((x) => BigInt(x)), claimed = BigInt(p.params.claimed as string)
     const roots = xs.map(digitRoot)
@@ -704,10 +742,6 @@ const A14: Technique = {
     out.push(line(`Answer: ${reduceLine(claimed)}`))
     const match = digitRoot(BigInt(sumRoots)) === digitRoot(claimed)
     out.push(line(match ? 'They match, so the check passes.' : "They don't match, so the sum is wrong."))
-    if (p.decoy) {
-      const real = xs.reduce((s, x) => s + x, 0n)
-      out.push(line(`But it is wrong: the real sum is ${S(dec(real))}. Swapped digits keep the same digit sum, so this check can't catch them.`))
-    }
     return out
   },
 }
@@ -716,11 +750,11 @@ function a14Addends(r: Rng, tier: Tier): number[] {
   if (tier === 2) return [r.int(101, 999), r.int(101, 999)]
   return r.bool() ? [r.int(1001, 9999), r.int(101, 9999)] : [r.int(101, 999), r.int(101, 999), r.int(101, 999)]
 }
-function a14Make(id: string, tier: Tier, decoy: boolean, xs: number[], claimed: number, b: number): Problem {
+function a14Make(id: string, tier: Tier, xs: number[], claimed: number, b: number): Problem {
   const expr = xs.join(' + ')
   const passes = digitRoot(BigInt(xs.reduce((s, x) => s + x, 0))) === digitRoot(BigInt(claimed))
   return {
-    tech: id, tier, decoy, b,
+    tech: id, tier, decoy: false, b,
     params: { xs: xs.map(String), claimed: String(claimed) },
     prompt: `Does ${xs.map((x) => S(x)).join(' + ')} = ${S(claimed)} pass the digit-sum check?`,
     expr,
@@ -730,6 +764,12 @@ function a14Make(id: string, tier: Tier, decoy: boolean, xs: number[], claimed: 
 
 // ---------- A15 Mixed round ----------
 
+/**
+ * The tricks a "pick your method" round (A15, a round type: decision 38) draws
+ * from, once each is in use. Its introduction (MIX_INTRO) promises "all the
+ * addition and subtraction methods you know", so the digit-sum check (A14), a
+ * yes/no way to check a sum, stays out.
+ */
 export const MIX_A = ['mm.a1', 'mm.a2', 'mm.a3', 'mm.a4', 'mm.a5', 'mm.a6', 'mm.a7', 'mm.a8', 'mm.a9', 'mm.a10', 'mm.a11', 'mm.a12', 'mm.a13'] as const
 
 export const STRAND_A: readonly Technique[] = [A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14]

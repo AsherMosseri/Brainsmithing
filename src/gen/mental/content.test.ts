@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXPLANATIONS, MIX_INTRO, equations, lintExplanation } from './content.ts'
 import { TECHNIQUES } from './index.ts'
+import { MIX_A } from './strandA.ts'
 
 const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ')
 
@@ -32,6 +33,13 @@ describe('strand A explanations', () => {
     expect(errs).toEqual([])
   })
 
+  it('mixes every addition and subtraction trick in the pick-your-method round, as its introduction says', () => {
+    // The digit-sum check (A14) checks a sum; it isn't a way to work one out.
+    expect([...MIX_A]).toEqual(TECHNIQUES.map((t) => t.id).filter((id) => id !== 'mm.a14'))
+    expect(EXPLANATIONS.get(MIX_INTRO)?.explanation).toMatch(/^This round mixes all the addition and subtraction methods you know/)
+    expect(TECHNIQUES.some((t) => t.id === MIX_INTRO)).toBe(false) // a round type, not a card (decision 38)
+  })
+
   it('describes every tier of every technique in a short plain phrase', () => {
     for (const t of TECHNIQUES) {
       expect(t.ranges, t.id).toHaveLength(3)
@@ -43,6 +51,11 @@ describe('strand A explanations', () => {
       }
       expect(new Set(t.ranges).size, t.id).toBe(3)
     }
+  })
+
+  it('never uses a hyphen for a minus or a range in the lines shown with a trick', () => {
+    // "ends in 6-9" reads as a subtraction; write "6 to 9".
+    for (const t of TECHNIQUES) for (const s of [t.when, ...t.ranges]) expect(s, t.id).not.toMatch(/\d\s?-\s?\d/)
   })
 })
 

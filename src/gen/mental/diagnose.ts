@@ -2,10 +2,13 @@
 // code can tell. Steps that carry a running value form a chain; each one
 // changes the total by a known amount. A wrong answer that is off by exactly
 // minus that amount means the step was skipped; off by minus twice that
-// amount means it went the wrong way (added instead of took back). Anything
+// amount means it went the wrong way (added instead of took back). A step
+// that only sets the sign can be skipped but has no wrong way. Anything
 // else (a dropped carry, a slip inside a step) stays unmarked, and so does an
 // answer off by a power of ten above its last place (10 on a whole number,
-// 0.1 on cents), which a dropped carry explains just as well.
+// 0.1 on cents), which a dropped carry explains just as well. Lines that work
+// out separate parts (pair sums, one place doubled) carry no running value,
+// so they are never blamed.
 
 import { abs, add, cmp, eq, neg, sub, type Dec } from '../dec.ts'
 import type { Step } from './types.ts'
@@ -28,7 +31,7 @@ export function firstWrongStep(steps: readonly Step[], answer: Dec, resp: Dec, p
       const change = sub(v, prev)
       if (change.n !== 0n) {
         if (eq(off, neg(change))) return { step: i, kind: 'skipped' }
-        if (eq(off, neg(add(change, change)))) return { step: i, kind: 'backwards' }
+        if (!steps[i].sign && eq(off, neg(add(change, change)))) return { step: i, kind: 'backwards' }
       }
     }
     prev = v
