@@ -30,3 +30,6 @@ firebase.private.json
 .vercel
 test-results/
 playwright-report/
+
+# The FIRST manual and Team Updates, downloaded by hand (never committed)
+private/

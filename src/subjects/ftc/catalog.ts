@@ -12,11 +12,14 @@ import { RULES, type FtcGenerator } from '../../gen/ftc/rules.ts'
 import { STRATEGY } from '../../gen/ftc/strategy.ts'
 import { JUDGING } from '../../gen/ftc/judging.ts'
 import { CARDS, type Card } from './cards.ts'
+import { STALE } from './stale.ts'
 
 export const FTC = 'ftc'
 
 export const GENERATORS: readonly FtcGenerator[] = [...RULES, ...STRATEGY, ...JUDGING]
 export const genById: ReadonlyMap<string, FtcGenerator> = new Map(GENERATORS.map((g) => [g.id, g]))
+/** Generators not held back by a Team Update (see stale.ts). */
+export const liveGenerators = (stale: ReadonlySet<string> = STALE): FtcGenerator[] => GENERATORS.filter((g) => !stale.has(g.id))
 export const cardById: ReadonlyMap<string, Card> = new Map(CARDS.map((c) => [c.id, c]))
 
 /** Skills practised only on the Coach screen (timed calls, mock selection): a paused session ignores them. */
@@ -69,11 +72,11 @@ export function inPrep(d: Derived, today: number): boolean {
   return next !== null && next > today && next - today <= PREP_DAYS
 }
 
-/** Due FTC cards, oldest due first. */
-export function dueCards(d: Derived, today: number): string[] {
+/** Due FTC cards, oldest due first. One held back by a Team Update waits (still due) until it's re-checked. */
+export function dueCards(d: Derived, today: number, stale: ReadonlySet<string> = STALE): string[] {
   return CARDS.map((c) => c.id).filter((id) => {
     const c = d.cards[id]
-    return c !== undefined && isDue(c, today) && !reviewedToday(c, today)
+    return c !== undefined && isDue(c, today) && !reviewedToday(c, today) && !stale.has(id)
   }).sort((a, b) => d.cards[a].dueDay - d.cards[b].dueDay)
 }
 
@@ -101,10 +104,10 @@ export function startedToday(d: Derived, today: number): number {
  * New cards for today: 2 and 1 on alternate days (1.5 a day) while any card
  * is still to start (decision 84), less any already started today.
  */
-export function newCards(d: Derived, today: number): Card[] {
+export function newCards(d: Derived, today: number, stale: ReadonlySet<string> = STALE): Card[] {
   const quota = today % 2 === 0 ? 2 : 1
   const n = Math.max(0, quota - startedToday(d, today))
-  return INTRO_ORDER.filter((c) => d.cards[c.id] === undefined).slice(0, n)
+  return INTRO_ORDER.filter((c) => d.cards[c.id] === undefined && !stale.has(c.id)).slice(0, n)
 }
 
 /**
@@ -131,9 +134,11 @@ export function weakestSkill(d: Derived, ids: readonly string[]): string | undef
  * weakest: 3 in a row each. Then a mixed round over the other skills
  * practised so far, never more than 2 of one in a row.
  */
-export function diveSlots(d: Derived, r: Rng, n = 12): Slot[] {
-  const seen = GENERATORS.filter((g) => d.skills[g.id] !== undefined).map((g) => g.id)
-  const unseen = GENERATORS.filter((g) => d.skills[g.id] === undefined).map((g) => g.id)
+export function diveSlots(d: Derived, r: Rng, n = 12, stale: ReadonlySet<string> = STALE): Slot[] {
+  const live = liveGenerators(stale)
+  if (!live.length) return []
+  const seen = live.filter((g) => d.skills[g.id] !== undefined).map((g) => g.id)
+  const unseen = live.filter((g) => d.skills[g.id] === undefined).map((g) => g.id)
   const focus = unseen.length ? unseen.slice(0, seen.length < 3 ? 2 : 1) : [weakestSkill(d, seen)!]
   const head = focus.flatMap((tech): Slot[] => {
     const isNew = unseen.includes(tech)

@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type MouseEvent, type RefObject } from 'react'
 import { CHECKLIST, TIMING } from '../subjects/ftc/checklist.ts'
 import { cleanCycle, cleanDate, cleanEvent, cleanTeam, coachSettings, CYCLE, KEYS, SEASON, type CoachSettings } from '../subjects/ftc/team.ts'
+import { STALE, STALE_SINCE } from '../subjects/ftc/stale.ts'
 import { checkCount, loadTicks, saveTicks, tickKey } from '../subjects/ftc/ticks.ts'
 import { Drill, type DrillMode } from './CoachDrill.tsx'
 import { EvidenceLog, Presentation } from './CoachJudging.tsx'
@@ -110,7 +111,7 @@ function Checklist() {
             return (
               <label key={c.id} className="check">
                 <input type="checkbox" checked={ticks.has(key)} onChange={(e) => flip(key, e.target.checked)} />
-                <span>{c.text}{c.rules && <small>{c.rules.length > 1 ? 'Rules' : 'Rule'} {c.rules.join(', ')}</small>}</span>
+                <span>{c.text}{c.rules && <small>{c.rules.length > 1 ? 'Rules' : 'Rule'} {c.rules.join(', ')}</small>}{STALE.has(`check.${c.id}`) && <Changed />}</span>
               </label>
             )
           })}
@@ -126,6 +127,9 @@ function Checklist() {
   )
 }
 
+/** A line whose rule a Team Update changed, until it's re-checked. */
+const Changed = () => <small className="changed">{STALE_SINCE ?? 'A Team Update'} changed this rule: check the manual until this line is updated.</small>
+
 function TimingCard() {
   return (
     <section className="section" aria-labelledby="coach-timing">
@@ -133,7 +137,7 @@ function TimingCard() {
       <dl className="timing">
         {TIMING.map((l) => (
           <div key={l.label}>
-            <dt>{l.label}{l.rules && <small>{l.rules.length > 1 ? 'Rules' : 'Rule'} {l.rules.join(', ')}</small>}</dt>
+            <dt>{l.label}{l.rules && <small>{l.rules.length > 1 ? 'Rules' : 'Rule'} {l.rules.join(', ')}</small>}{STALE.has(`timing.${l.label}`) && <Changed />}</dt>
             <dd>{l.value}</dd>
           </div>
         ))}

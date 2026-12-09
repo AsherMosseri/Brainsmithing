@@ -14,7 +14,7 @@ import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
 import { EXPLANATIONS, MIX_INTRO } from '../../gen/mental/content.ts'
 import { MIX_A } from '../../gen/mental/strandA.ts'
 import { byId } from '../../gen/mental/index.ts'
-import { CARD_S, cardById, DIVE_ITEM_S, diveSlots, diveToday, dueCards, GENERATORS as FTC_GENERATORS, MIN_DIVE_MINUTES, newCards, TEACH_S, titleFtc, weakestSkill } from '../ftc/catalog.ts'
+import { CARD_S, cardById, DIVE_ITEM_S, diveSlots, diveToday, dueCards, liveGenerators, MIN_DIVE_MINUTES, newCards, TEACH_S, titleFtc, weakestSkill } from '../ftc/catalog.ts'
 import { beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
 export type Length = 10 | 20 | 30
@@ -377,9 +377,10 @@ export function planDay(input: DayInput, r: Rng): Plan {
   }
   const practiceWorthIt = needsPractice(d, today)
   let dived = false
-  if (dive && deepS >= MIN_DIVE_MINUTES * 60) {
-    const slots = diveSlots(d, r, Math.max(4, Math.floor(deepS / DIVE_ITEM_S) + 1))
-    blocks.push({ kind: 'dive', slots, budgetS: deepS })
+  // No dive when a Team Update has held back every FTC skill.
+  const diving = dive && deepS >= MIN_DIVE_MINUTES * 60 ? diveSlots(d, r, Math.max(4, Math.floor(deepS / DIVE_ITEM_S) + 1)) : []
+  if (diving.length) {
+    blocks.push({ kind: 'dive', slots: diving, budgetS: deepS })
     dived = true
   } else if (deepS >= 120 && practiceWorthIt) {
     const practice = practiceSlots(d, today, r)
@@ -469,7 +470,7 @@ export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternati
   const out: Alternative[] = []
   if (b.kind === 'dive') {
     // The weakest FTC skill practised so far, or mental math instead (the dive then tries again another day).
-    const w = weakestSkill(d, FTC_GENERATORS.map((g) => g.id).filter((id) => d.skills[id] !== undefined))
+    const w = weakestSkill(d, liveGenerators().map((g) => g.id).filter((id) => d.skills[id] !== undefined))
     if (w) out.push({ label: `Focus on ${titleFtc(w) ?? w}`, block: { kind: 'dive', slots: Array.from({ length: size }, (): Slot => ({ tech: w, role: 'practice', blocked: true })), budgetS: b.budgetS } })
     const practice = practiceSlots(d, today, r)
     if (practice.length) out.push({ label: 'Mental-math practice instead', block: { kind: 'practice', slots: practice, budgetS: b.budgetS } })

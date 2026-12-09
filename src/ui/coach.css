@@ -129,3 +129,6 @@
 .real-feedback { margin-top: 16px; display: grid; gap: 6px; }
 .real-feedback p { margin: 0; text-wrap: pretty; }
 .real-note { color: var(--mute); font-size: .85rem; margin-top: 14px; }
+
+/* a line a Team Update changed */
+.check small.changed, .timing small.changed { color: var(--wrong); }
