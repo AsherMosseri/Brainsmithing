@@ -143,7 +143,8 @@ body:not(.kb) .kbd-hint { display: none; }
 
 /* lists for stats and settings */
 .section { margin-top: 28px; }
-.section h2 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
+.section h2, .section h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
+.subject-name { font-size: 1.3rem; font-weight: 600; margin: 36px 0 0; text-wrap: balance; }
 .lead { color: var(--mute); max-width: 34em; text-wrap: pretty; }
 .section .lead { font-size: .92rem; margin-bottom: 10px; }
 .rows li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }

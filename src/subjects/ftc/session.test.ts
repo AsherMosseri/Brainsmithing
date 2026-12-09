@@ -15,6 +15,7 @@ import { answerText } from '../items.ts'
 import { planDay, type Length } from '../mental/plan.ts'
 import { MentalSession, sessionKey, type View } from '../mental/runner.ts'
 import { cardById, INTRO_ORDER } from './catalog.ts'
+import { ftcStats, hasFtc } from './stats.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -100,6 +101,15 @@ describe('a day with FTC on', () => {
     for (const e of dive) expect(e).toMatchObject({ g: null, blk: 'dive' })
     expect(dive[0].gen).toMatch(/^ftc\.[rs]\d+@1$/)
     expect(w.d.marks.ftc?.dives).toEqual([studyDay(new Date(at(1)))])
+    // Stats: the taught cards are started and due again later; practised skills are listed.
+    expect(hasFtc(w.d)).toBe(true)
+    const st = ftcStats(w.d, sch, new Date(at(1)))
+    expect(st.cards).toEqual({ started: taught.length, total: 34, due: 0 })
+    expect(st.pref).not.toBeNull()
+    expect(st.skills.length).toBeGreaterThan(0)
+    expect(st.skills.reduce((t, k) => t + k.attempts, 0)).toBe(dive.length)
+    expect(st.forecast.slice(1).reduce((a, b) => a + b, 0)).toBeGreaterThan(0)
+    expect(st.reviewSuccess).toEqual({ right: 0, of: 0 })
   })
 
   it('brings a due card back in the review, and doesn’t dive two days running', async () => {

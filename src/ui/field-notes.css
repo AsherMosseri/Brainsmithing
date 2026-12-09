@@ -34,7 +34,8 @@ body { font-size: 18px; }
 /* header */
 .date { font-weight: 500; font-size: .85rem; padding: 3px 10px; border: 1px solid var(--moss); border-radius: 3px; color: var(--moss); background: var(--paper); }
 .page-title { font-family: var(--font-read); font-weight: 500; font-size: 1.85rem; line-height: 1.2; }
-.section h2, .sheet h2 { font-family: var(--font-read); font-style: italic; font-weight: 400; font-size: 1.15rem; color: var(--ochre); }
+.subject-name { font-family: var(--font-read); font-weight: 500; font-size: 1.45rem; padding-top: 20px; border-top: 1px solid var(--line); }
+.section h2, .section h3, .sheet h2 { font-family: var(--font-read); font-style: italic; font-weight: 400; font-size: 1.15rem; color: var(--ochre); }
 
 /* today */
 .plan-label { font-family: var(--font-read); font-style: italic; color: var(--ochre); font-size: 1.05rem; }

@@ -147,6 +147,13 @@ test('day 2: new FTC cards taught, a dive, and the cards recalled at the end', a
   expect(seen.recall).toBe(seen.teach)
   expect(seen.diveExplain).toBeGreaterThan(0)
   expect(seen.dive).toBeGreaterThan(2)
+  // Stats: an FTC part next to mental math, counting today's cards and practice.
+  await page.getByRole('button', { name: 'Back to today' }).click()
+  await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'FTC drive coaching' })).toBeVisible()
+  await expect(page.locator('.rows li').filter({ hasText: 'Started' })).toContainText(`${seen.teach} of 34`)
+  await expect(page.getByRole('heading', { level: 3, name: 'Practice' })).toBeVisible()
+  await look(page, 'ftc-07-stats')
   expect(errors).toEqual([])
 })
 })
