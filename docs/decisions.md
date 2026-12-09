@@ -1,6 +1,6 @@
 # Decisions
 
-Calls the build agent made on its own, where it would otherwise have marked an option "Recommended" and asked. Each has a short reason. The learner can veto any of them. [`PLAN.md`](../PLAN.md) cites these as D1–D33.
+Calls the build agent made on its own, where it would otherwise have marked an option "Recommended" and asked. Each has a short reason. The learner can veto any of them. [`PLAN.md`](../PLAN.md) cites them by number (D1, D2, …) and lists the ones made after it was written at its end.
 
 ## Engine
 
@@ -156,3 +156,28 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 
 **55. iPad windows start screens below the window dots.** As a window (split screen, Slide Over, a resized window), the Home Screen app on an iPad has the window's three dots over the top-left of the page, where the date and Pause sit. The app marks that case (standalone, touch, narrower than the screen in its orientation) and pads screens down 32 px; full screen shows no dots and is left alone. Confirmed on the iPad. A sub-second half-scale flash when the app opens in split screen is iPadOS's (a Safari tab doesn't do it); re-applying the viewport didn't change it, so the app doesn't try.
 
+## Slice 1a review
+
+**56. The coaching answers shape the first week.** The learner presses the drive-station buttons, so the match-start procedure becomes match-day cards. The team has no callout words yet, so the app ships a short starter list for the learner to propose, and the timed-calls drill teaches it. Tip planning uses the robot's real cycle time as a setting, and endgame drills leave out scoring the robot can't do yet. The learner will be the student representative at alliance selection, so mock selection on real league data moves into week 1. There's no portfolio draft yet, so judging starts with an evidence log, and the portfolio checker waits for a draft.
+
+**57. Every unconfirmed event waits in an outbox on the device.** Each event this device records goes into an IndexedDB outbox in the same transaction that stores it, and leaves only when the server confirms it or sends it back in a sync. The outbox is sent at every sign-in and every launch, so events recorded while signed out, before sign-in finished, or in a session the app closed before the server answered are never lost. Signing out detaches the server. The "n unsynced" note counts the outbox. This replaces the plan's count of unanswered write promises, which lived only in memory: the end-of-slice review found three ways an answer could stay on the device for good.
+
+**58. Re-folding is the store's job, and a snapshot has to prove it's complete.** Recording re-folds from a snapshot when the new event sorts before something already folded, or re-scores an earlier answer ("I was right"), so the device that taps it sees the change at once. A snapshot is used only if it's this fold version, holds exactly as many events as the log up to its last one, and nothing after it re-scores what it folded; otherwise an older snapshot, or a full fold. Tabs of the app tell each other about new events over a BroadcastChannel and re-fold. When another device's clock runs up to 5 minutes ahead, a new event is stamped just after the newest event this device has seen, so it still sorts last.
+
+**59. "I was right" on a twin pair.** Correcting the missed first try means there was no slip: the pair sends Good (nothing for a placed trick). Correcting the twin means the first miss was a slip: Hard (nothing for a placed trick, which never gets a card from a slip). A correct retry sends nothing once the Again it followed is corrected, so a card never gets a second review that day.
+
+**60. The FSRS-6 shadow counts study days too, and due days count whole intervals.** FSRS-6 counts elapsed time in UTC calendar days, so an evening review in the US landed on the next day; it now gets noon UTC of the study day. A card's due day is today plus its interval rounded to whole days (at least 1), so a daylight-saving change inside the interval can't move it.
+
+**61. A second frustration stop counts across days.** Two stops of the same lesson run a prerequisite review whether they come the same day or days apart. Passing the lesson resets the count.
+
+**62. Implicit credit flows only from graded Goods** (a first review of the day, or a passed lesson gate; never a retry), not from Elo-only practice answers. The plan's "FIRe credit still applies" to Elo-only attempts is read narrowly: credit from every correct warm-up answer would turn practice into reviews by the back door, and decision 41's weights assume Goods. Revisit at the 4–6 week check of explicit reviews on credited cards.
+
+**63. Study days use the zone of the device doing the fold, for now.** Two devices in different zones, or one that travels, can fold the same events into slightly different days. Every event now records its UTC offset (`z`), so a later fold can count each day where it happened. The switch waits until it matters (the learner travels across zones), because it changes every past fold.
+
+**64. Predicted recall isn't stored.** Both models' card states are rebuilt from the log, so the 4–6 week model comparison replays the log and computes each review's predicted recall from both models then. Storing them would add two numbers to every review and no information.
+
+**65. Stats show the 30-day change in predicted accuracy.** The fold keeps each subject's and skill's estimate as each study day ended, for the last 70 days (older days merge into one entry, so nothing drops out). Stats shows the change over the last 30 days next to the 30 days before, a 60-day line, and each trick's predicted accuracy.
+
+**66. A refused share inside the Home Screen app is a failed backup.** Downloads save nothing inside an iOS Home Screen app, so falling back to one there marked the backup done when nothing was saved. Elsewhere the download fallback stays.
+
+**67. Another Google account is signed out at once, with a note saying so.** The rules refuse it everything anyway; staying signed in would only hide that nothing syncs.

@@ -2,7 +2,7 @@
 
 Brainsmithing is a personal learning web app, installable as a PWA, built for one learner, Asher. Each session mixes quick brain games with short deep dives, and the app decides what to work on.
 
-This is the public, de-identified version of the build plan. The raw research lives in a private repository. Calls the build agent made on its own, where it would otherwise have asked, are logged with their reasons in [`docs/decisions.md`](docs/decisions.md) and cited here as D1–D33. The learner can overturn any of them. Third-party sources and licences are listed in [`ATTRIBUTION.md`](ATTRIBUTION.md).
+This is the public, de-identified version of the build plan. The raw research lives in a private repository. Calls the build agent made on its own, where it would otherwise have asked, are logged with their reasons in [`docs/decisions.md`](docs/decisions.md) and cited here by number (D1, D2, …). The ones made after this plan was written are listed at the end. The learner can overturn any of them. Third-party sources and licences are listed in [`ATTRIBUTION.md`](ATTRIBUTION.md).
 
 ## Requirements
 
@@ -906,7 +906,7 @@ The learner is the drive coach for their FTC team in the 2026–27 game, BIOBUZZ
 
 **Copyright.** The game manual has no licence, and FIRST's terms forbid modified or republished text. The repo holds original paraphrases with rule numbers and its own field schematics: no manual text, figures, judge-question wording or FIRST audio. The About page carries FIRST's trademark disclaimer.
 
-**Time and cards in season** (D34–D35): two deep dives a week, three in the week before an event (a prep window, like a school test), coaching drills in the optional extras block, and up to 1.5 new cards a day until about 30 match-day cards are in. Game-specific cards retire at season end, because the game changes every year; general coaching cards stay.
+**Time and cards in season** (D35): two deep dives a week, three in the week before an event (a prep window, like a school test), coaching drills in the optional extras block, and up to 1.5 new cards a day until about 30 match-day cards are in. Game-specific cards retire at season end, because the game changes every year; general coaching cards stay.
 
 ### Coding: Java for FTC (phase 6) and how computers work (phase 4)
 - **Java:** see the Java section above. CheerpJ runs real Java 8 in the browser. The track starts at Unit 0 #05, never shows course solutions, and offers a hint ladder.
@@ -1357,3 +1357,40 @@ These were asked before phase 0 and answered by the learner:
   - 20 minutes alone buys about 3 new cards a day plus word of the day. Spanish gets 1–2 short dives a week, math 1 (about 1–3 new skills a week), and each human subject one about every 8 weeks. Handwriting would need an extra iPad block.
   - 30 minutes buys about 4 new cards a day plus word of the day (extrapolated). Every deep-dive figure doubles, and handwriting fits as the second dive on iPad days.
   - The chosen option keeps the 20-minute core pace. Extras, brain games, long reading and handwriting go in the optional block on days the learner wants it, and skipped days cost nothing.
+
+## Changes since this plan
+
+Calls made during the build, each with its reason in [`docs/decisions.md`](docs/decisions.md). Where one differs from the text above, the decision wins.
+
+- D36: FTCScout is the live data source; the FTC Events API isn't used; nothing is scraped.
+- D37: Source Serif 4 isn't used in the samples.
+- D38: Mental math's "pick your method" rounds (A15, and B16 later) are round types, not cards.
+- D39: Under FSRS-7's default weights, "faded" comes mostly from surprise misses.
+- D40: Generated items carry a canonical expression that an independent exact evaluator re-checks.
+- D41: Mental-math prerequisite edges weigh 0.35.
+- D42: One new trick a day while mental math is the only subject.
+- D43: Placement needs right and reasonably quick.
+- D44: The twin-first rule covers placed tricks.
+- D45: A failure pulls only direct dependents forward.
+- D46: "Recent lapse" for implicit credit means an Again in the last 14 days.
+- D47: Retries wait out a lesson's gate.
+- D48: "Being learned" ends at the first good review on a later day, not at mastery.
+- D49: Practice is sized to need, not to fill the time.
+- D50: A session resumes exactly after iOS closes the app.
+- D51: Rebuilds, stale skills and the known-band check in mental math.
+- D52: Pause keeps the session; ending it is its own tap.
+- D53: Field Notes is the design (the learner's pick from `/samples`).
+- D54: Settings messages show next to their buttons.
+- D55: iPad windows start screens below the window dots.
+- D56: The coaching answers shape the first week.
+- D57: Every unconfirmed event waits in an outbox on the device.
+- D58: Re-folding is the store's job, and a snapshot has to prove it's complete.
+- D59: "I was right" on a twin pair.
+- D60: The FSRS-6 shadow counts study days too, and due days count whole intervals.
+- D61: A second frustration stop counts across days.
+- D62: Implicit credit flows only from graded Goods.
+- D63: Study days use the zone of the device doing the fold, for now.
+- D64: Predicted recall isn't stored.
+- D65: Stats show the 30-day change in predicted accuracy.
+- D66: A refused share inside the Home Screen app is a failed backup.
+- D67: Another Google account is signed out at once, with a note saying so.
