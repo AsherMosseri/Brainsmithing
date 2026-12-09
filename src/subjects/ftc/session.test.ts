@@ -12,7 +12,7 @@ import type { Plan } from '../../engine/session.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import type { AttemptEv, NewEv, ReviewEv, Stored } from '../../sync/events.ts'
 import { answerText } from '../items.ts'
-import { planDay, type Length } from '../mental/plan.ts'
+import { alternatives, planDay, type Length } from '../mental/plan.ts'
 import { MentalSession, sessionKey, type View } from '../mental/runner.ts'
 import { cardById, INTRO_ORDER } from './catalog.ts'
 import { ftcStats, hasFtc } from './stats.ts'
@@ -152,6 +152,43 @@ const cardPlan = (ids: string[]): Plan => ({
     { kind: 'new', slots: ids.map((tech) => ({ tech, role: 'explain' })), budgetS: null },
     { kind: 'recall', slots: ids.map((tech) => ({ tech, role: 'first' })), budgetS: null },
   ],
+})
+
+describe('swapping an FTC block', () => {
+  it('a dive swaps for its weakest skill or for mental-math practice; new cards and their recall don’t swap', async () => {
+    const w = await pastBaseline()
+    w.clock = at(1)
+    await run(w, right)
+    w.clock = at(3)
+    const plan = planDay({ d: w.d, now: new Date(w.clock), len: 20, light: false, paused: false, ftc: true }, rng('swap'))
+    const dive = plan.blocks.find((b) => b.kind === 'dive')!
+    const alts = alternatives(dive, w.d, new Date(w.clock), rng(3))
+    expect(alts.map((a) => a.block.kind)).toEqual(['dive', 'practice'])
+    expect(alts[0].label).toMatch(/^Focus on /)
+    const focus = alts[0].block.slots
+    expect(focus.every((sl) => sl.tech === focus[0].tech && sl.tech.startsWith('ftc.') && sl.blocked)).toBe(true)
+    expect(alts[1].block.slots.every((sl) => sl.tech.startsWith('mm.'))).toBe(true)
+    for (const k of ['new', 'recall'] as const) {
+      const b = plan.blocks.find((x) => x.kind === k)
+      if (b) expect(alternatives(b, w.d, new Date(w.clock), rng(3))).toEqual([])
+    }
+  })
+
+  it('a dive swapped for mental math leaves no dive mark, so it tries again the next day', async () => {
+    const w = await pastBaseline()
+    w.clock = at(1)
+    const plan = planDay({ d: w.d, now: new Date(w.clock), len: 20, light: false, paused: false, ftc: true }, rng('swap2'))
+    const i = plan.blocks.findIndex((b) => b.kind === 'dive')
+    const alt = alternatives(plan.blocks[i], w.d, new Date(w.clock), rng(4)).find((a) => a.block.kind === 'practice')
+    expect(alt).toBeDefined()
+    const swapped = { ...plan, blocks: plan.blocks.map((b, k) => (k === i ? alt!.block : b)) }
+    const from = w.events.length
+    await run(w, right, { plan: swapped })
+    expect(w.events.slice(from).some((e) => e.k === 'mk' && e.mark === 'dive')).toBe(false)
+    w.clock = at(2)
+    const next = planDay({ d: w.d, now: new Date(w.clock), len: 20, light: false, paused: false, ftc: true }, rng('swap3'))
+    expect(next.blocks.some((b) => b.kind === 'dive')).toBe(true)
+  })
 })
 
 describe('grading a card', () => {

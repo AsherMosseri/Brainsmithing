@@ -429,7 +429,7 @@ export class MentalSession {
       case 'twin':
         if (pend?.tw?.review) g = ok ? Grade.Hard : Grade.Again
         else if (pend?.tw?.placed && !ok) g = Grade.Again
-        if (!ok) this.scheduleRetry(slot.tech)
+        if (!ok) { this.scheduleRetry(slot.tech); retry = true }
         break
       case 'retry':
         if (ok && this.d.lastAgain[served.skill] === today) g = Grade.Good

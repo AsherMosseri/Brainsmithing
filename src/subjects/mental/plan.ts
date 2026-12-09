@@ -14,7 +14,7 @@ import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
 import { EXPLANATIONS, MIX_INTRO } from '../../gen/mental/content.ts'
 import { MIX_A } from '../../gen/mental/strandA.ts'
 import { byId } from '../../gen/mental/index.ts'
-import { CARD_S, cardById, DIVE_ITEM_S, diveSlots, diveToday, dueCards, MIN_DIVE_MINUTES, newCards, TEACH_S } from '../ftc/catalog.ts'
+import { CARD_S, cardById, DIVE_ITEM_S, diveSlots, diveToday, dueCards, GENERATORS as FTC_GENERATORS, MIN_DIVE_MINUTES, newCards, TEACH_S, titleFtc, weakestSkill } from '../ftc/catalog.ts'
 import { beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
 export type Length = 10 | 20 | 30
@@ -462,10 +462,19 @@ export function mixedSlots(d: Derived, today: number, r: Rng, n: number): Slot[]
  * blocks have none: the scheduler owns review timing, and placement runs once.
  */
 export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternative[] {
-  if (b.defer || b.kind === 'review' || b.kind === 'baseline' || b.kind === 'rebuild') return []
+  // New cards and their recall have no stand-in: they are the day's intake and its check.
+  if (b.defer || b.kind === 'review' || b.kind === 'baseline' || b.kind === 'rebuild' || b.kind === 'new' || b.kind === 'recall') return []
   const today = studyDay(now)
   const size = b.slots.length
   const out: Alternative[] = []
+  if (b.kind === 'dive') {
+    // The weakest FTC skill practised so far, or mental math instead (the dive then tries again another day).
+    const w = weakestSkill(d, FTC_GENERATORS.map((g) => g.id).filter((id) => d.skills[id] !== undefined))
+    if (w) out.push({ label: `Focus on ${titleFtc(w) ?? w}`, block: { kind: 'dive', slots: Array.from({ length: size }, (): Slot => ({ tech: w, role: 'practice', blocked: true })), budgetS: b.budgetS } })
+    const practice = practiceSlots(d, today, r)
+    if (practice.length) out.push({ label: 'Mental-math practice instead', block: { kind: 'practice', slots: practice, budgetS: b.budgetS } })
+    return out
+  }
   const weak = weakest(d, today)
   if (b.kind === 'lesson') {
     const continuing = b.tech !== undefined && statuses(d, today).get(b.tech) === 'lesson'

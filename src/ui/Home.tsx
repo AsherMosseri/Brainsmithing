@@ -1,7 +1,7 @@
 // Today: one plain sentence of plan with its minutes, the length, and Begin.
 // Notes appear only when they need doing (install, backup, sync, clock).
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { needsBackupNudge, saved, saveBackup } from '../app/backup.ts'
 import { canSignIn } from '../app/firebase.ts'
 import { currentEnv, installAdvice } from '../app/install.ts'
@@ -55,9 +55,10 @@ export function Home() {
 
   const begin = () => { wantNewRef.current = !paused; router.go('session') }
   // Enter starts (or resumes) from anywhere on Today that isn't a control: Safari doesn't Tab to buttons by default.
+  // Layout effects, so the listener is there before Begin is painted: a key pressed the moment it shows still begins.
   const beginRef = useRef(begin)
-  useEffect(() => { beginRef.current = begin })
-  useEffect(() => {
+  useLayoutEffect(() => { beginRef.current = begin })
+  useLayoutEffect(() => {
     const fn = (e: KeyboardEvent) => {
       // A held Enter (say, from Done's "Back to today") doesn't start another session.
       if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isControl(e.target)) return

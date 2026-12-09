@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { scan, solve } from './helpers'
 
 // FTC in a real session: day 1 is mental math's baseline, then the clock moves
 // a day and the session teaches new FTC cards, runs a dive, and recalls the
@@ -35,28 +35,6 @@ async function look(page: Page, name: string) {
   })
   expect(hidden, `${name}: ${hidden}px of the content is under the action bar`).toBeLessThanOrEqual(0)
   await scan(page, name)
-}
-
-async function scan(page: Page, where: string) {
-  await page.evaluate(() => Promise.all(document.getAnimations()
-    .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-    .map((a) => a.finished.catch(() => undefined))))
-  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze()
-  const found = r.violations.map((v) => `${where}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`)
-  expect(found, found.join('\n')).toEqual([])
-}
-
-/** A mental-math prompt's answer as keys, or null for anything else (FTC items). */
-function solve(prompt: string): string | null {
-  const p = prompt.replace(/−/g, '-').replace(/,/g, '').replace(/\$/g, '')
-  const change = /^Change from (\d+) for ([\d.]+)$/.exec(p)
-  let v: number
-  if (change) v = Number(change[1]) - Number(change[2])
-  else if (/^Double \d/.test(p)) v = 2 * Number(p.slice(7))
-  else if (/^Half of \d/.test(p)) v = Number(p.slice(8)) / 2
-  else if (/^[\d\s+\-×*/().]+$/.test(p)) v = Function(`return (${p})`)() as number
-  else return null
-  return String(Math.round(v * 1000) / 1000)
 }
 
 const block = (page: Page) => page.locator('.sess-head .block')
