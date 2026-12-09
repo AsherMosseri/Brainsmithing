@@ -11,10 +11,11 @@ precacheAndRoute(self.__WB_MANIFEST)
 // Firebase's sign-in helpers (/__/), serverless functions (/api/), question-bank
 // chunks (/bank/) and the device diagnostics page (/diag). Without this denylist
 // the shell would swallow /__/auth/handler and sign-in would break in the
-// installed Home Screen app.
+// installed Home Screen app. /emulator/ is the Auth emulator's stand-in for
+// /__/auth in the signed-in e2e run; nothing serves it in production.
 registerRoute(
   new NavigationRoute(createHandlerBoundToURL('index.html'), {
-    denylist: [/^\/__\//, /^\/api\//, /^\/bank\//, /^\/diag/, /^\/samples/],
+    denylist: [/^\/__\//, /^\/api\//, /^\/bank\//, /^\/diag/, /^\/samples/, /^\/emulator\//],
   }),
 )
 

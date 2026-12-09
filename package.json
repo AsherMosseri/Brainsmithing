@@ -9,10 +9,12 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:rules": "firebase emulators:exec --only firestore --project demo-brainsmithing \"vitest run tests --no-file-parallelism\"",
-    "test": "vitest run src",
+    "test": "vitest run src scripts",
     "lint:design": "node scripts/design-lint.mjs --self-test && node scripts/design-lint.mjs",
     "lint:pronouns": "node scripts/pronouns.mjs --self-test && node scripts/pronouns.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:signed-in": "node scripts/e2e-signed-in.mjs",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "firebase": "13.4.0",
