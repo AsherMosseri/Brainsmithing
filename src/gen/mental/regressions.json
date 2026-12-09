@@ -1,0 +1,11 @@
+[
+  {
+    "gen": "mm.a1@1",
+    "tier": 1,
+    "seed": 1,
+    "prompt": "4 + 9",
+    "resp": "13",
+    "expect": "right",
+    "note": "Format example: paste a line from Checks › Copy for a report, then say whether the answer should count."
+  }
+]
