@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { boot, type Booted } from '../app/boot.ts'
 import { registerServiceWorker } from '../app/register-sw.ts'
 import { createRouter } from '../app/router.ts'
-import { applyTheme, themeFor } from '../app/theme.ts'
+import { applyTheme, cacheTheme, lightWindows, themeFor } from '../app/theme.ts'
 import { isLight } from '../engine/settings.ts'
 import { About } from './About.tsx'
 import { Ctx, useNow, useScreen, useSettings, type AppCtx } from './ctx.tsx'
@@ -64,5 +64,9 @@ function Theme() {
   const now = useNow()
   const shown = themeFor(s.theme, isLight(now, s))
   useEffect(() => { applyTheme(shown) }, [shown])
+  // What index.html's head script needs at the next launch: refreshed daily and when the setting or the times change.
+  const day = now.toDateString()
+  const times = JSON.stringify({ bedtime: s.bedtime, wake: s.wake })
+  useEffect(() => { cacheTheme(s.theme, lightWindows(new Date(), JSON.parse(times))) }, [s.theme, times, day])
   return null
 }
