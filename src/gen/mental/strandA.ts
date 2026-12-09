@@ -43,7 +43,10 @@ function make(
   return { tech, tier, decoy, params, prompt, expr, answer: { kind: 'num', value: norm(value), places }, b: Math.round(b * 100) / 100 }
 }
 
+/** A worked line; `value` only when it is the running total (see Step). */
 const line = (text: string, value?: Dec): Step => (value ? { text, value } : { text })
+/** A line that only gives the answer its sign. */
+const signLine = (text: string, value: Dec): Step => ({ text, value, sign: true })
 
 /** Steps for a decoy where rounding the second number is the better trick. */
 function roundInstead(a: number, b: number, plus: boolean): Step[] {
@@ -51,7 +54,7 @@ function roundInstead(a: number, b: number, plus: boolean): Step[] {
   const mid = plus ? a + round : a - round, value = plus ? a + b : a - b
   return [
     line(`Quicker to round: ${S(a)} ${plus ? '+' : '−'} ${S(round)} = ${S(mid)}`, I(mid)),
-    line(`then ${plus ? `take back ${over}` : `add back ${over}`}: ${S(value)}`, I(value)),
+    line(`then ${plus ? `take back ${over}: ${S(mid)} − ${over}` : `add back ${over}: ${S(mid)} + ${over}`} = ${S(value)}`, I(value)),
   ]
 }
 
@@ -214,9 +217,11 @@ const A3: Technique = {
     const n = pdec(p, 'n'), dbl = p.params.op === 'double'
     const f = (x: Dec) => (dbl ? mul(x, I(2)) : mul(x, dec('0.5')))
     const ps = parts(n)
-    const lines = ps.map((x) => line(`${dbl ? 'Double' : 'Half of'} ${S(x)} = ${S(f(x))}`, f(x)))
+    if (ps.length === 1) return [line(`${dbl ? 'Double' : 'Half of'} ${S(n)} = ${S(f(n))}: one nonzero digit, so no splitting needed.`, f(n))]
+    // Each place is a separate part, not a running total, so only the sum carries a value.
+    const lines = ps.map((x) => line(`${dbl ? 'Double' : 'Half of'} ${S(x)} = ${S(f(x))}`))
     const total = ps.reduce((s, x) => add(s, f(x)), I(0))
-    if (ps.length > 1) lines.push(line(`${ps.map((x) => S(f(x))).join(' + ')} = ${S(total)}`, total))
+    lines.push(line(`${ps.map((x) => S(f(x))).join(' + ')} = ${S(total)}`, total))
     return lines
   },
 }
@@ -531,7 +536,8 @@ const A11: Technique = {
     const subtotals: Dec[] = []
     for (const [i, j] of pairs) {
       const s = add(xs[i], xs[j])
-      out.push(line(`${S(xs[i], places)} + ${S(xs[j], places)} = ${S(s, places)}`, s))
+      // A pair's sum stands alone (not a running total), so it carries no value.
+      out.push(line(`${S(xs[i], places)} + ${S(xs[j], places)} = ${S(s, places)}`))
       subtotals.push(s)
     }
     const rest = xs.filter((_, i) => !used.has(i))
@@ -646,14 +652,15 @@ const A13: Technique = {
     const value = p.answer.kind === 'num' ? p.answer.value : I(0)
     if (form === '-a-b') {
       const s = add(a, b)
-      return [line(`${S(a)} + ${S(b)} = ${S(s)}`, s), line(`Both go down, so the answer is ${S(value)}`, value)]
+      return [line(`${S(a)} + ${S(b)} = ${S(s)}`, s), signLine(`Both go down, so the answer is ${S(value)}`, value)]
     }
     const [big, small] = cmp(a, b) < 0 ? [b, a] : [a, b]
     const diff = sub(big, small)
+    // Talk about sizes: −9 is smaller than 4, but its size outweighs it.
     const why = form === '-a+b'
-      ? (eq(big, b) ? `${S(b)} is bigger, so the answer is positive: ${S(value)}` : `The negative ${S(a)} is bigger, so the answer is ${S(value)}`)
+      ? (eq(big, b) ? `${S(b)} outweighs the negative ${S(a)}, so the answer is positive: ${S(value)}` : `The negative ${S(a)} outweighs the ${S(b)}, so the answer is ${S(value)}`)
       : `You take away more than you have, so the answer is ${S(value)}`
-    return [line(`${S(big)} − ${S(small)} = ${S(diff)}`, diff), line(why, value)]
+    return [line(`${S(big)} − ${S(small)} = ${S(diff)}`, diff), signLine(why, value)]
   },
 }
 
