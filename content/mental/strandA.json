@@ -10,9 +10,9 @@
     },
     {
       "id": "mm.a2",
-      "v": 1,
+      "v": 2,
       "explanation": "Taking a number away from 100 or 1,000 usually means borrowing across zeros, and this rule avoids that. Subtract each digit from 9, except the last, which you subtract from 10, then read the results left to right. For 100 − 38, you get 9 − 3 = 6 and 10 − 8 = 2, so the answer is 62. Give the number one digit per zero (48 becomes 048 against 1,000) and drop a leading zero in the answer. To make change, use the rule on the cents, as two digits, to reach the next dollar, then count whole dollars from there to the amount paid. If the number ends in 0, as in 1,000 − 940, subtract directly.",
-      "origin": "“All from 9 and the last from 10” is the Nikhilam sutra of Vedic mathematics, published by Bharati Krishna Tirthaji in 1965."
+      "origin": "“All from 9 and the last from 10” is the Nikhilam sutra, set out by Bharati Krishna Tirthaji in Vedic Mathematics (published 1965)."
     },
     {
       "id": "mm.a3",
