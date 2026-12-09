@@ -204,7 +204,7 @@ function TeamForm({ cfg }: { cfg: CoachSettings }) {
         {input('team', 'Team number', 'Your team makes its own choices in the mock selection.', { inputMode: 'numeric', autoComplete: 'off', maxLength: 6 })}
         {input('event', 'Event code', `From the event’s FTCScout address: ftcscout.org/events/${SEASON}/ then the code.`, { autoComplete: 'off', autoCapitalize: 'characters', spellCheck: false, maxLength: 20 })}
         {input('cycle', 'Tip cycle, in seconds', 'Load, drive and launch, timed on the real robot. The drill paces its tips with it.', { type: 'number', inputMode: 'numeric', min: CYCLE.min, max: CYCLE.max, step: 1 })}
-        {input('next', 'Next event', null, { type: 'date' })}
+        {input('next', 'Next event', 'In the 7 days before it, sessions plan three FTC dives instead of two.', { type: 'date' })}
         <div className="fb-actions">
           <button type="submit" className="secondary">Save</button>
         </div>

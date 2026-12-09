@@ -132,6 +132,14 @@ test('day 2: new FTC cards taught, a dive, and the cards recalled at the end', a
   await expect(page.locator('.rows li').filter({ hasText: 'Started' })).toContainText(new RegExp(`^Started${seen.teach} of \\d+$`))
   await expect(page.getByRole('heading', { level: 3, name: 'Practice' })).toBeVisible()
   await look(page, 'ftc-07-stats')
+  // Turned off at season's end: the Coach tab goes too.
+  await expect(page.getByRole('link', { name: 'Coach' })).toBeVisible()
+  await page.getByRole('link', { name: 'Settings' }).click()
+  // The switch follows the saved setting, so it flips a moment after the click.
+  const ftcSwitch = page.getByRole('checkbox', { name: /^FTC drive coaching/ })
+  await ftcSwitch.click()
+  await expect(ftcSwitch).not.toBeChecked()
+  await expect(page.getByRole('link', { name: 'Coach' })).toHaveCount(0)
   expect(errors).toEqual([])
 })
 })

@@ -72,7 +72,7 @@ export function SettingsScreen() {
         {radio<Length>('Session length', s.len, [[10, '10 min'], [20, '20 min'], [30, '30 min']], 'len')}
         {toggle('timer', 'Countdown timer', 'Counts down from twice your usual time on each trick. It never affects scoring.')}
         {toggle('paused', 'Pause new material', 'For competition weeks, trips or sick days. Reviews still come due; new tricks and cards wait.')}
-        {toggle('ftc', 'FTC drive coaching', 'Match-day cards in reviews, a few new ones a day, and FTC practice twice a week (three times in the week before an event). Turn it off when the season ends.')}
+        {toggle('ftc', 'FTC drive coaching', 'Match-day cards in reviews, a few new ones a day, FTC practice twice a week (three times in the week before an event), and the Coach screen. Turn it off when the season ends.')}
       </section>
 
       <section className="section">
