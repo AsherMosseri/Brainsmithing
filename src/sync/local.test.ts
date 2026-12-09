@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { rng } from '../engine/rng.ts'
 import { createSchedulers, type Schedulers } from '../engine/fsrs.ts'
 import { fold } from '../engine/fold.ts'
-import { allEvents, eventsFrom, getMeta, openLocal, putEvents, putSnapshot, record, snapshotBefore, writerId } from './local.ts'
+import { allEvents, eventsFrom, getMeta, openLocal, outboxCount, outboxIds, putEvents, putSnapshot, record, snapshotBefore, writerId } from './local.ts'
 import type { AttemptEv } from './events.ts'
 
 let sch: Schedulers
@@ -63,5 +63,33 @@ describe('local store', () => {
     const all = await snapshotBefore(s)
     expect(all?.last?.t).toBe(5)
     expect(await snapshotBefore(s, 3)).toBeNull()
+  })
+})
+
+describe('upgrade to the outbox (version 2)', () => {
+  it("queues this device's own events from a version-1 database, and no one else's", async () => {
+    const idb = new IDBFactory()
+    // A version-1 database as the first release left it.
+    await new Promise<void>((resolve, reject) => {
+      const open = idb.open('v1', 1)
+      open.onupgradeneeded = () => {
+        const db = open.result
+        db.createObjectStore('events', { keyPath: 'id' }).createIndex('t', 't')
+        db.createObjectStore('meta')
+        db.createObjectStore('snapshots')
+        const tx = open.transaction!
+        tx.objectStore('meta').put('wmine1', 'writer')
+        for (const [id, t] of [['wmine1_000000', 1], ['wother_000000', 2], ['wmine1_000001', 3]] as const) {
+          tx.objectStore('events').put({ id, t, k: 'st', key: 'x', val: t })
+        }
+      }
+      open.onsuccess = () => { open.result.close(); resolve() }
+      open.onerror = () => reject(open.error)
+    })
+    const s = await openLocal('v1', idb)
+    expect((await outboxIds(s)).sort()).toEqual(['wmine1_000000', 'wmine1_000001'])
+    expect(await outboxCount(s)).toBe(2)
+    // A fresh database starts with an empty outbox.
+    expect(await outboxCount(await openLocal('fresh', idb))).toBe(0)
   })
 })

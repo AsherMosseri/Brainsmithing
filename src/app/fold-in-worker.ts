@@ -6,7 +6,8 @@ import type { FoldMany } from '../sync/store.ts'
 
 type Reply = { id: number; d?: Derived; error?: string }
 
-export function workerFold(): FoldMany {
+/** `primary` must match the main thread's schedulers, so big and small folds schedule alike. */
+export function workerFold(primary: '7' | '6'): FoldMany {
   let worker: Worker | null = null
   let next = 0
   const waiting = new Map<number, { resolve: (d: Derived) => void; reject: (e: Error) => void }>()
@@ -24,6 +25,6 @@ export function workerFold(): FoldMany {
     }
     const id = next++
     waiting.set(id, { resolve, reject })
-    worker.postMessage({ id, events, from })
+    worker.postMessage({ id, events, from, primary })
   })
 }

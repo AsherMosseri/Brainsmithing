@@ -9,6 +9,12 @@ interface Base {
   k: Kind
   /** Epoch ms, strictly increasing per writer: max(now, lastT + 1). */
   t: number
+  /**
+   * The device's UTC offset when recorded, in minutes east of UTC. Not read
+   * yet: study days still come from the folding device's zone (decision 63);
+   * it lets a later fold count each event in the zone it happened in.
+   */
+  z?: number
 }
 
 /** A review of a bank item (card, item and content version, grade, right or wrong, ms). */

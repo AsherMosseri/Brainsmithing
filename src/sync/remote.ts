@@ -6,7 +6,7 @@
 import {
   collection, doc, getDocsFromServer, query, serverTimestamp, setDoc, Timestamp, waitForPendingWrites, where, type Firestore,
 } from 'firebase/firestore'
-import { mergeBuckets, placeEvent, type OpenBucket } from './buckets.ts'
+import { dateKey, mergeBuckets, placeEvent, type OpenBucket } from './buckets.ts'
 import type { Ev } from './events.ts'
 import { getMeta, setMeta, type LocalStore } from './local.ts'
 import { addUsage, overLimit, type Usage } from './usage.ts'
@@ -16,12 +16,12 @@ import type { Pending, Remote } from './store.ts'
 /** Re-read buckets changed up to this long before the last sync, to cover clock and commit races. */
 export const OVERLAP_MS = 120_000
 
-/** Group events into bucket writes (pure). */
-export function bucketWrites(writer: string, open: OpenBucket | null, items: readonly Pending[]) {
+/** Group events into bucket writes (pure). `date` is the write day; by default each event's own day. */
+export function bucketWrites(writer: string, open: OpenBucket | null, items: readonly Pending[], date?: string) {
   const writes = new Map<string, Record<string, Ev>>()
   let cur = open
   for (const { id, ev } of items) {
-    cur = placeEvent(cur, writer, id, ev)
+    cur = placeEvent(cur, writer, id, ev, date ?? dateKey(ev.t))
     const m = writes.get(cur.id) ?? {}
     m[id] = ev
     writes.set(cur.id, m)
@@ -36,9 +36,9 @@ const logCol = (db: Firestore, uid: string) => collection(db, 'users', uid, 'log
  * returned `acked` promise resolves only when the server confirms (it stays
  * pending while offline, which is what the "n unsynced" badge counts).
  */
-export function appendEvents(db: Firestore, uid: string, writer: string, open: OpenBucket | null, items: readonly Pending[]) {
+export function appendEvents(db: Firestore, uid: string, writer: string, open: OpenBucket | null, items: readonly Pending[], date?: string) {
   if (items.length === 0) return { open, acked: Promise.resolve(), writes: 0 }
-  const { open: next, writes } = bucketWrites(writer, open, items)
+  const { open: next, writes } = bucketWrites(writer, open, items, date)
   const acked = Promise.all(
     [...writes].map(([bid, ev]) => setDoc(doc(logCol(db, uid), bid), { ev, u: serverTimestamp() }, { merge: true })),
   ).then(() => undefined)
@@ -77,15 +77,19 @@ export function firestoreRemote(db: Firestore, uid: string, writer: string, loca
   }
   return {
     append(items) {
+      // Only choosing the bucket is serialized (it reads and updates the open
+      // bucket). The writes themselves go to Firestore's queue at once: waiting
+      // for each server confirmation here would hold every later answer in memory
+      // while offline, and lose them when the app closes.
       const placed = chain.then(async () => {
         const open = (await getMeta<OpenBucket>(local, 'openBucket')) ?? null
-        const w = appendEvents(db, uid, writer, open, items)
+        const w = appendEvents(db, uid, writer, open, items, dateKey(Date.now()))
         await setMeta(local, 'openBucket', w.open)
         await count(0, w.writes)
-        return w.acked
+        return { acked: w.acked }
       })
       chain = placed.catch(() => undefined)
-      return placed.then((acked) => acked)
+      return placed.then((p) => p.acked)
     },
     async fetchSince(since) {
       const { buckets, maxU, reads } = await fetchSince(db, uid, since)

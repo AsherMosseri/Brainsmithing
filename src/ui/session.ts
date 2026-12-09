@@ -31,6 +31,7 @@ function deps(store: EventStore, sch: Schedulers, seed: string, inp: Input, now:
   return {
     sch, derived: d, seed, now,
     record: (ev) => store.record(ev),
+    current: () => store.derived,
     copyMs: d.copy[store.writer]?.[inp]?.length ? copyMs(d, store.writer, inp) : DEFAULT_COPY_MS,
     save: (snap) => store.keepSession(snap),
   }

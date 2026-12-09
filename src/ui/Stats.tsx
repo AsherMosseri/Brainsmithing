@@ -3,7 +3,9 @@
 // the review load ahead, and the number ranges each trick is handled at.
 
 import { useMemo } from 'react'
-import type { Status } from '../subjects/mental/catalog.ts'
+import { SUBJECT, type Status } from '../subjects/mental/catalog.ts'
+import { studyDay } from '../engine/day.ts'
+import { prefChange, prefSeries } from '../engine/trend.ts'
 import { mentalStats } from '../subjects/mental/stats.ts'
 import { useApp, useDerived, useNow } from './ctx.tsx'
 import { pct, titleOf } from './format.ts'
@@ -18,6 +20,9 @@ export function Stats() {
   const now = useNow()
   const at = now.getTime()
   const st = useMemo(() => mentalStats(d, booted.sch, new Date(at)), [d, booted.sch, at])
+  const today = studyDay(new Date(at))
+  const change = useMemo(() => prefChange(d, SUBJECT, today), [d, today])
+  const series = useMemo(() => prefSeries(d, SUBJECT, today, 60), [d, today])
   const started = st.tricks.filter((t) => t.status !== 'new')
   const seenNote = d.settings['seen.mixedNote']?.val === true
   const maxDay = Math.max(1, ...st.forecast)
@@ -40,6 +45,8 @@ export function Stats() {
             <h2>Predicted accuracy</h2>
             <p className="big">{pct(st.pref)}</p>
             <p className="lead">The chance you’d get a standard mental-math item right today. Practice is pitched near 80% on purpose, so this, not your session score, is the number that shows progress.</p>
+            {change.last30 !== null && <p className="lead">{changeLine(change.last30, change.prev30)}</p>}
+            <Trend series={series} />
           </section>
           <section className="section">
             <h2>Remembering</h2>
@@ -76,7 +83,7 @@ export function Stats() {
                 {started.map((t) => (
                   <li key={t.id}>
                     <span className="k">{t.title}{t.handles && <small>Handles {t.handles.charAt(0).toLowerCase()}{t.handles.slice(1)}</small>}</span>
-                    <span className="v">{STATUS[t.status]}{t.medianS !== null ? <small>{t.medianS} s</small> : null}</span>
+                    <span className="v">{STATUS[t.status]}{t.pref !== null ? <small>{pct(t.pref)} predicted</small> : null}{t.medianS !== null ? <small>{t.medianS} s</small> : null}</span>
                   </li>
                 ))}
               </ul>
@@ -98,3 +105,35 @@ export function Stats() {
     </div>
   )
 }
+
+const points = (n: number) => `${Math.abs(n)} point${Math.abs(n) === 1 ? '' : 's'}`
+const moved = (n: number) => (n === 0 ? 'no change' : `${n > 0 ? 'up' : 'down'} ${points(n)}`)
+
+/** "Up 6 points over the last 30 days (the 30 before: up 3)." */
+function changeLine(last30: number, prev30: number | null): string {
+  const first = moved(last30)
+  const line = `${first.charAt(0).toUpperCase()}${first.slice(1)} over the last 30 days`
+  return prev30 === null ? `${line}.` : `${line} (the 30 days before: ${moved(prev30)}).`
+}
+
+/** Predicted accuracy as each of the last 60 study days ended; the first 30 days are lighter. */
+function Trend({ series }: { series: (number | null)[] }) {
+  const known = series.map((v, i) => ({ v, i })).filter((p): p is { v: number; i: number } => p.v !== null)
+  if (known.length < 2) return null
+  const lo = Math.max(0, Math.min(...known.map((p) => p.v)) - 0.05), hi = Math.min(1, Math.max(...known.map((p) => p.v)) + 0.05)
+  const x = (i: number) => (i / (series.length - 1)) * 300
+  const y = (v: number) => 60 - ((v - lo) / Math.max(hi - lo, 0.01)) * 56
+  const line = (ps: typeof known) => ps.map((p) => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')
+  const half = series.length / 2
+  const before = known.filter((p) => p.i <= half), after = known.filter((p) => p.i >= half - 1)
+  const first = known[0], last = known[known.length - 1]
+  return (
+    <svg className="forecast" viewBox="0 0 300 64" preserveAspectRatio="none" role="img"
+      aria-label={`Predicted accuracy over the last ${series.length} days: from ${pct(first.v)} to ${pct(last.v)}`}>
+      {before.length > 1 && <polyline points={line(before)} fill="none" stroke="currentColor" strokeOpacity=".4" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />}
+      {after.length > 1 && <polyline points={line(after)} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+      <line x1={x(half)} x2={x(half)} y1="0" y2="63" stroke="currentColor" strokeOpacity=".2" />
+    </svg>
+  )
+}
+

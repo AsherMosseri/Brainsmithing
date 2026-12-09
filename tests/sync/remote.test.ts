@@ -5,9 +5,9 @@ import { IDBFactory } from 'fake-indexeddb'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { doc, getDoc, type Firestore } from 'firebase/firestore'
+import { disableNetwork, doc, enableNetwork, getDoc, type Firestore } from 'firebase/firestore'
 import { appendEvents, fetchSince, firestoreRemote } from '../../src/sync/remote.ts'
-import { openLocal, getMeta } from '../../src/sync/local.ts'
+import { openLocal, getMeta, outboxCount } from '../../src/sync/local.ts'
 import { EventStore } from '../../src/sync/store.ts'
 import { createSchedulers } from '../../src/engine/fsrs.ts'
 import { rng } from '../../src/engine/rng.ts'
@@ -108,5 +108,26 @@ describe.runIf(deployable)('event log against the emulator', () => {
     expect((await getMeta<{ id: string; count: number }>(a.local, 'openBucket'))).toMatchObject({ id: open!.id, count: 6 })
     expect((await b.store.pull()).fresh).toBe(1)
   })
-})
 
+  it('queues every answer recorded offline with Firestore at once, and empties the outbox once the server has them', async () => {
+    const sch = await createSchedulers()
+    const clock = { t: new Date(2026, 11, 7, 18).getTime() }
+    const local = await openLocal('off', new IDBFactory())
+    const store = await EventStore.open({ local, sch, graph: GRAPH, random: rng('off').next, now: () => clock.t })
+    const fs = db()
+    await store.connect(firestoreRemote(fs, OWNER!, store.writer, local))
+    await disableNetwork(fs)
+    for (let i = 0; i < 4; i++) { clock.t += 60_000; await store.record({ ...at(clock.t, i), g: null } as never) }
+    await new Promise((r) => setTimeout(r, 200))
+    // Each write was placed without waiting for the one before it to reach the server.
+    expect((await getMeta<{ count: number }>(local, 'openBucket'))?.count).toBe(4)
+    expect(await outboxCount(local)).toBe(4)
+    await enableNetwork(fs)
+    for (let k = 0; k < 50 && (await outboxCount(local)) > 0; k++) await new Promise((r) => setTimeout(r, 100))
+    expect(await outboxCount(local)).toBe(0)
+    expect(store.sync.pending).toBe(0)
+    const open = await getMeta<{ id: string }>(local, 'openBucket')
+    const snap = await getDoc(doc(fs, 'users', OWNER!, 'log', open!.id))
+    expect(Object.keys(snap.data()!.ev)).toHaveLength(4)
+  })
+})

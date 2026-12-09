@@ -13,7 +13,7 @@ import { groupOf, isFluency, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
-export const FOLD_VERSION = 4
+export const FOLD_VERSION = 5
 
 /** A predicted success at or above this, answered wrong, is a surprise miss. */
 export const SURPRISE_P = 0.8
@@ -38,7 +38,7 @@ export interface Marks {
   /** Lesson gate failures on one study day. */
   gateFails?: { day: number; n: number }
   setback?: number
-  /** Lessons stopped by the frustration guard on one study day. */
+  /** Lessons stopped by the frustration guard since the lesson started (day of the last one). */
   stops?: { day: number; n: number }
   /** The last day a rebuild block ran for it (once a day at most). */
   rebuilt?: number
@@ -65,22 +65,32 @@ export interface Derived {
   lastEnd: { day: number; left: number } | null
   /** Last folded event, for resuming. */
   last: { id: string; t: number } | null
+  /** How many events are folded in, so a snapshot that missed some can be told apart. */
+  n: number
   /** Event ids voided or re-scored by corrections. */
   fixed: Record<string, 'right' | 'void'>
   /** Correct copy-a-number times (ms) per device and input method, newest last, at most COPY_KEPT. */
   copy: Record<string, Partial<Record<Input, number[]>>>
   /** Per question (a bank item at its content version, or a generator version at a tier): attempts, misses, summed predicted P. */
   items: Record<string, { n: number; wrong: number; p: number }>
+  /**
+   * Per study day, the last TREND_DAYS days: each subject's ability and each
+   * skill's estimate as that day ended, for the ones answered that day. Stats
+   * draws the 30-day improvement from it.
+   */
+  trend: Record<number, { th: Record<string, number>; b: Record<string, number> }>
 }
 
 export const empty = (): Derived => ({
   fv: FOLD_VERSION, subjects: {}, skills: {}, cards: {}, settings: {}, marks: {}, credit: {}, lastAgain: {}, hist: {},
-  anomalies: [], days: {}, lastEnd: null, last: null, fixed: {}, copy: {}, items: {},
+  anomalies: [], days: {}, lastEnd: null, last: null, n: 0, fixed: {}, copy: {}, items: {}, trend: {},
 })
 
 export const COPY_KEPT = 10
 
 export const DAYS_KEPT = 40
+/** Enough for the last 30 days against the 30 before, plus slack. */
+export const TREND_DAYS = 70
 
 /** Corrections are applied first: an "I was right" re-scores an attempt; a void drops it. Reports don't change scoring. */
 function corrections(events: readonly Stored[], prior: Derived['fixed']): Derived['fixed'] {
@@ -126,11 +136,10 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   const fix = d.fixed[e.id]
   if (fix === 'void') return
   const ok = fix === 'right' ? true : e.ok
-  let g = e.g
-  // A re-scored review becomes Good. A twin carries the pair's grade, so re-scoring the
-  // missed first attempt also makes the pair Good. A wrong retry was never sent and stays unsent.
-  if (g !== null && (fix === 'right' || (e.k === 'at' && e.tw !== undefined && d.fixed[e.tw] === 'right'))) g = Grade.Good
   const skillId = e.skill
+  const cardId = e.k === 'rv' ? e.card : skillId
+  const today = studyDay(new Date(e.t))
+  const g = rescored(d, e, fix, cardId, today)
   const subj = subjectOf(skillId)
   const s0 = d.subjects[subj] ?? { v: 0, n: 0 }
   const k0: SkillState = d.skills[skillId] ?? { v: betaOf(d, skillId, graph), n: 0, attempts: 0, times: [], lastT: 0, last3: [] }
@@ -147,11 +156,15 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   const it = d.items[key] ?? { n: 0, wrong: 0, p: 0 }
   d.items[key] = { n: it.n + 1, wrong: it.wrong + (ok ? 0 : 1), p: it.p + p }
   d.skills[skillId] = { v: k1.v, n: k1.n, attempts: k0.attempts + 1, times, lastT: e.t, last3 }
+  if (!d.trend[today]) {
+    d.trend[today] = { th: {}, b: {} }
+    trimTrend(d, today)
+  }
+  d.trend[today].th[subj] = s1.v
+  d.trend[today].b[skillId] = k1.v
   const now = new Date(e.t)
-  const today = studyDay(now)
   tally(d, today, Math.min(e.ms, 120_000), g === null ? 0 : 1)
   if (g === null) return
-  const cardId = e.k === 'rv' ? e.card : skillId
   const c0 = d.cards[cardId] ?? newCard(sch, cardId, groupOf(cardId), now)
   d.cards[cardId] = review(sch, c0, g, now)
   const h = d.hist[cardId] ?? []
@@ -162,6 +175,27 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   }
   // Retries recover a lapse; they don't earn credit for prerequisites.
   if (g === Grade.Good && graph && cardId === skillId && e.blk !== 'retry') applyCredit(d, sch, graph, skillId, now)
+}
+
+/**
+ * The grade an answer sends once "I was right" corrections are applied. A
+ * twin carries its pair's grade: a review twin sends Hard when right (a slip)
+ * and Again when wrong; a placed trick's twin sends nothing when right and
+ * Again (which creates its card) when wrong. A review twin needs a card, so
+ * no card means the placed path. A wrong retry was never sent and stays unsent.
+ */
+function rescored(d: Derived, e: Stored & ({ k: 'at' } | { k: 'rv' }), fix: 'right' | undefined, cardId: string, today: number): Grade | null {
+  let g = e.g
+  if (g === null) return null
+  const tw = e.k === 'at' ? e.tw : undefined
+  if (tw !== undefined) {
+    const placed = d.cards[cardId] === undefined
+    if (d.fixed[tw] === 'right') g = placed ? null : Grade.Good // the first try was right after all: no slip
+    else if (fix === 'right') g = placed ? null : Grade.Hard // the twin was right: a slip
+  } else if (fix === 'right') g = Grade.Good
+  // A retry only follows today's Again. If that Again was re-scored, a retry would be a second review today.
+  if (g !== null && e.blk === 'retry' && d.lastAgain[cardId] !== today) g = null
+  return g
 }
 
 /** "mm.a6@1:2" for a generator version at a tier (decoys keep their "/d"), "item@cv" for a bank item. */
@@ -182,6 +216,24 @@ export function checkList(d: Derived): string[] {
     .sort()
 }
 
+/**
+ * Days that leave the trend window merge into one entry at its edge, newest
+ * value winning, so a subject or skill not answered for a while still has a
+ * value to carry forward.
+ */
+function trimTrend(d: Derived, today: number) {
+  const edge = today - TREND_DAYS
+  const old = Object.keys(d.trend).map(Number).filter((k) => k <= edge).sort((a, b) => a - b)
+  if (old.length === 0 || (old.length === 1 && old[0] === edge)) return
+  const base: Derived['trend'][number] = { th: {}, b: {} }
+  for (const k of old) {
+    Object.assign(base.th, d.trend[k].th)
+    Object.assign(base.b, d.trend[k].b)
+    delete d.trend[k]
+  }
+  d.trend[edge] = base
+}
+
 function tally(d: Derived, day: number, ms: number, rv: number) {
   const cur = d.days[day] ?? { rv: 0, ms: 0 }
   d.days[day] = { rv: cur.rv + rv, ms: cur.ms + ms }
@@ -195,10 +247,11 @@ function applyMark(d: Derived, e: Stored & { k: 'mk' }) {
   switch (e.mark) {
     case 'started': m.started ??= day; break
     case 'placed': m.placed ??= day; break
-    case 'passed': m.passed ??= day; break
+    case 'passed': m.passed ??= day; delete m.stops; break
     case 'gate-fail': m.gateFails = bump(m.gateFails); break
     case 'setback': m.setback = day; break
-    case 'stopped': m.stops = bump(m.stops); break
+    // A second stop runs a prerequisite review, whether it comes the same day or a later one.
+    case 'stopped': m.stops = { day, n: (m.stops?.n ?? 0) + 1 }; break
     case 'rebuilt': m.rebuilt = day; break
   }
   d.marks[e.skill] = m
@@ -229,6 +282,7 @@ export function fold(sch: Schedulers, events: readonly Stored[], from: Derived =
       dev[e.inp] = [...(dev[e.inp] ?? []), e.ms].slice(-COPY_KEPT)
     }
     d.last = { id: e.id, t: e.t }
+    d.n++
   }
   return d
 }

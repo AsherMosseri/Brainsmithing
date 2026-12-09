@@ -34,11 +34,12 @@ export interface OpenBucket {
 }
 
 /**
- * Where the next event goes. Starts a new part when the date changes or the
- * current part would pass either cap.
+ * Where the next event goes: the bucket for `date`, the day it's written (an
+ * older event re-sent today goes into today's bucket, so an old day's full
+ * part never grows past the caps). Starts a new part when the date changes or
+ * the current part would pass either cap.
  */
-export function placeEvent(cur: OpenBucket | null, writer: string, id: string, ev: Ev): OpenBucket {
-  const date = dateKey(ev.t)
+export function placeEvent(cur: OpenBucket | null, writer: string, id: string, ev: Ev, date = dateKey(ev.t)): OpenBucket {
   const size = evBytes(id, ev)
   if (cur && cur.date === date && cur.count + 1 <= MAX_EVENTS && cur.bytes + size <= MAX_BYTES) {
     return { ...cur, count: cur.count + 1, bytes: cur.bytes + size }

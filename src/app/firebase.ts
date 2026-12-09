@@ -65,9 +65,17 @@ export function firebase(): Firebase {
 export const REDIRECT_TIMEOUT_MS = 8000
 
 /** Finish a sign-in redirect if one is in flight. Null when there was none, or it timed out. */
-export async function finishRedirect(auth: Auth): Promise<User | null> {
-  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), REDIRECT_TIMEOUT_MS))
-  const result = getRedirectResult(auth).then((r) => r?.user ?? null, () => null)
+/**
+ * Finish a sign-in redirect, giving up after REDIRECT_TIMEOUT_MS (an app killed
+ * mid-redirect). `error` is Firebase's code ("auth/unauthorized-domain",
+ * "auth/network-request-failed", ...) so Settings can say why it didn't finish.
+ */
+export async function finishRedirect(auth: Auth): Promise<{ user: User | null; error: string | null }> {
+  const timeout = new Promise<{ user: null; error: null }>((resolve) => setTimeout(() => resolve({ user: null, error: null }), REDIRECT_TIMEOUT_MS))
+  const result = getRedirectResult(auth).then(
+    (r) => ({ user: r?.user ?? null, error: null }),
+    (e: unknown) => ({ user: null, error: (e as { code?: string })?.code ?? String(e) }),
+  )
   return Promise.race([result, timeout])
 }
 

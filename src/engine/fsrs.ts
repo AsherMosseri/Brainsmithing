@@ -52,27 +52,38 @@ export interface CardState {
   lastDay: number | null
 }
 
+/**
+ * FSRS-6 counts elapsed time in whole UTC calendar days, so an evening review
+ * in the US would land on the next day. It gets noon UTC of the study day
+ * instead, which makes its day count the study-day count. (FSRS-7 counts
+ * fractional days, so it gets the real time.)
+ */
+export const clock6 = (now: Date) => new Date(studyDay(now) * DAY_MS + DAY_MS / 2)
+const DAY_MS = 86_400_000
+
 export function newCard(sch: Schedulers, id: string, group: Group, now: Date): CardState {
   return {
     id,
     group,
     c7: sch.v7[group].newCard({ now, cardId: id }),
-    c6: sch.v6[group].newCard({ now, cardId: id }),
+    c6: sch.v6[group].newCard({ now: clock6(now), cardId: id }),
     dueDay: studyDay(now),
     lastDay: null,
   }
 }
 
 /**
- * Send one review to both models. The due day is clamped to tomorrow or later,
- * because FSRS-7's built-in fast trace schedules an Again seconds away.
+ * Send one review to both models. The due day is the interval in whole study
+ * days from today, at least tomorrow: FSRS-7's built-in fast trace schedules an
+ * Again seconds away, and counting from the due time instead would shift a day
+ * when a daylight-saving change falls inside the interval.
  */
 export function review(sch: Schedulers, st: CardState, grade: Grade, now: Date): CardState {
   const c7 = sch.v7[st.group].review({ card: st.c7, grade, now }).card
-  const c6 = sch.v6[st.group].review({ card: st.c6, grade, now }).card
+  const c6 = sch.v6[st.group].review({ card: st.c6, grade, now: clock6(now) }).card
   const today = studyDay(now)
-  const due = sch.primary === '7' ? c7.dueAt : c6.dueAt
-  return { ...st, c7, c6, dueDay: Math.max(studyDay(due), today + 1), lastDay: today }
+  const days = sch.primary === '7' ? c7.scheduledDays : c6.scheduledDays
+  return { ...st, c7, c6, dueDay: today + Math.max(1, Math.round(days)), lastDay: today }
 }
 
 export const isDue = (st: CardState, today: number) => st.dueDay <= today
@@ -80,12 +91,17 @@ export const isDue = (st: CardState, today: number) => st.dueDay <= today
 /** True when today's first review has already been sent (later attempts are retries). */
 export const reviewedToday = (st: CardState, today: number) => st.lastDay === today
 
-/** Predicted recall from both models, logged before each review for the 4-6 week comparison. */
+/**
+ * Predicted recall from both models. Nothing stores these: the 4-6 week
+ * comparison replays the event log and calls this before each review (the
+ * states are rebuilt from events, so the replay gives the same numbers).
+ */
 export function retrievability(sch: Schedulers, st: CardState, now: Date): { r7: number; r6: number } {
   if (st.lastDay === null) return { r7: 0, r6: 0 }
   const s7 = sch.v7[st.group], s6 = sch.v6[st.group]
+  const n6 = clock6(now)
   const r7 = s7.model.forgettingCurve(st.c7, s7.chrono.difference(st.c7.lastReviewAt ?? now, now))
-  const r6 = s6.model.forgettingCurve(st.c6, s6.chrono.difference(st.c6.lastReviewAt ?? now, now))
+  const r6 = s6.model.forgettingCurve(st.c6, s6.chrono.difference(st.c6.lastReviewAt ?? n6, n6))
   return { r7, r6 }
 }
 

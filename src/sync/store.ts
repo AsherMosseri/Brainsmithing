@@ -6,10 +6,11 @@ import { studyDay } from '../engine/day.ts'
 import { FOLD_VERSION, fold, needsRefold, type Derived } from '../engine/fold.ts'
 import type { Schedulers } from '../engine/fsrs.ts'
 import type { SkillGraph } from '../engine/graph.ts'
-import type { Ev, NewEv, Stored } from './events.ts'
-import { compareEvents } from './ids.ts'
+import type { Ev, Kind, NewEv, Stored } from './events.ts'
+import { compareEvents, parseEventId } from './ids.ts'
 import {
-  allEvents, dropSnapshotsFrom, eventsFrom, getEvents, getMeta, putEvents, putSnapshot, record, setMeta, snapshotBefore, writerId, type LocalStore,
+  addOutbox, allEvents, clearOutbox, countThrough, dropSnapshotsFrom, eventsFrom, getEvents, getMeta, outboxCount, outboxIds, putEvents,
+  putSnapshot, record, setMeta, snapshotsBefore, writerId, type LocalStore,
 } from './local.ts'
 
 export interface Pending {
@@ -27,13 +28,26 @@ export interface Remote {
 }
 
 export interface SyncState {
-  /** Writes this launch the server hasn't confirmed. */
+  /** This device's events the server hasn't confirmed (the outbox; kept across restarts). */
   pending: number
-  /** Set while anything is unconfirmed, kept across restarts: when it started. */
+  /** Set while the outbox isn't empty, kept across restarts: when it started. */
   unsyncedSince: number | null
-  /** Writes the server refused (they are kept on the device). */
+  /** Sends the server refused this launch (the events stay in the outbox and go again at the next sign-in). */
   failed: number
   lastSync: number | null
+}
+
+/** Events re-sent per write batch (a few buckets at most). */
+const SEND_CHUNK = 400
+/** Another device's clock may run this far ahead before this device's events stop sorting after its events. */
+const FLOOR_MS = 5 * 60_000
+const KINDS: ReadonlySet<Kind> = new Set(['rv', 'at', 'gr', 'ss', 'fx', 'st', 'mk', 'cp'])
+
+/** An event as a backup or another device could hand it over: a valid id, a time and a known kind. */
+export function wellFormed(e: unknown): e is Stored {
+  const x = e as Partial<Stored> | null
+  if (!x || typeof x.id !== 'string' || typeof x.t !== 'number' || !Number.isFinite(x.t) || !KINDS.has(x.k as Kind)) return false
+  try { parseEventId(x.id); return true } catch { return false }
 }
 
 const strip = ({ id, ...ev }: Stored): Pending => ({ id, ev: ev as Ev })
@@ -43,6 +57,9 @@ export class EventStore {
   readonly writer: string
   sync: SyncState
   private remote: Remote | null = null
+  /** Ids handed to the server and not yet answered, so a re-send doesn't send them twice. */
+  private readonly inflight = new Set<string>()
+  private channel: BroadcastChannel | null = null
   private readonly listeners = new Set<() => void>()
   private chain: Promise<unknown> = Promise.resolve()
   private readonly local: LocalStore
@@ -62,20 +79,29 @@ export class EventStore {
     this.now = now
   }
 
-  /** Open the device's log and rebuild derived state from the newest snapshot plus later events. */
-  static async open(opts: { local: LocalStore; sch: Schedulers; graph?: SkillGraph; random: () => number; now?: () => number; foldMany?: FoldMany; workerMin?: number }) {
+  /**
+   * Open the device's log and rebuild derived state from the newest usable
+   * snapshot plus later events. `channel` names a BroadcastChannel shared with
+   * the app's other tabs, so each folds the events the others record.
+   */
+  static async open(opts: { local: LocalStore; sch: Schedulers; graph?: SkillGraph; random: () => number; now?: () => number; foldMany?: FoldMany; workerMin?: number; channel?: string }) {
     const { local, sch, graph } = opts
     const min = opts.workerMin ?? WORKER_MIN
     const foldBig: FoldMany = (evs, from) => (opts.foldMany && evs.length >= min ? opts.foldMany(evs, from) : Promise.resolve(fold(sch, evs, from, graph)))
     const writer = await writerId(local, opts.random)
     const derived = await rebuild(local, foldBig)
-    const sync: SyncState = {
-      pending: 0,
-      unsyncedSince: (await getMeta<number>(local, 'unsyncedSince')) ?? null,
-      failed: 0,
-      lastSync: (await getMeta<number>(local, 'syncedU')) ?? null,
+    const now = opts.now ?? Date.now
+    const pending = await outboxCount(local)
+    let unsyncedSince = (await getMeta<number>(local, 'unsyncedSince')) ?? null
+    if (pending > 0 && unsyncedSince === null) await setMeta(local, 'unsyncedSince', unsyncedSince = now())
+    if (pending === 0 && unsyncedSince !== null) await setMeta(local, 'unsyncedSince', unsyncedSince = null)
+    const sync: SyncState = { pending, unsyncedSince, failed: 0, lastSync: (await getMeta<number>(local, 'syncedU')) ?? null }
+    const store = new EventStore(local, sch, graph, foldBig, writer, derived, sync, now)
+    if (opts.channel && typeof BroadcastChannel === 'function') {
+      store.channel = new BroadcastChannel(opts.channel)
+      store.channel.onmessage = (m: MessageEvent<{ ids?: string[] }>) => { if (Array.isArray(m.data?.ids)) void store.fromOtherTab(m.data.ids) }
     }
-    return new EventStore(local, sch, graph, foldBig, writer, derived, sync, opts.now ?? Date.now)
+    return store
   }
 
   subscribe(fn: () => void): () => void {
@@ -91,42 +117,92 @@ export class EventStore {
     return p
   }
 
-  /** Connect the server once signed in, push anything this device holds that it hasn't sent, then sync. */
+  /**
+   * Connect the server once the owner is signed in: send everything in the
+   * outbox (events recorded before sign-in, while signed out, or that never got
+   * an answer), then fetch what other devices wrote.
+   */
   async connect(remote: Remote): Promise<void> {
     this.remote = remote
-    if (this.sync.unsyncedSince !== null) void remote.waitForPending().then(() => this.markSynced())
+    this.sync.failed = 0
+    await this.flush()
     await this.pull()
+  }
+
+  /** Signed out: keep recording on the device only (the outbox holds it all for the next sign-in). */
+  disconnect(): void {
+    this.remote = null
+  }
+
+  /** Send every outbox event that isn't already on its way. */
+  async flush(): Promise<void> {
+    if (!this.remote) return
+    const ids = (await outboxIds(this.local)).filter((id) => !this.inflight.has(id))
+    const evs = (await getEvents(this.local, ids)).sort(compareEvents)
+    // An id with no event behind it can't be sent; drop it so the outbox can empty.
+    const missing = ids.filter((id) => !evs.some((e) => e.id === id))
+    if (missing.length) await clearOutbox(this.local, missing)
+    for (let i = 0; i < evs.length; i += SEND_CHUNK) this.send(evs.slice(i, i + SEND_CHUNK))
+    await this.refreshPending()
   }
 
   record(ev: NewEv): Promise<Stored> {
     return this.serial(async () => {
-      const s = await record(this.local, this.writer, ev, this.now())
-      this.derived = fold(this.sch, [s], this.derived, this.graph)
-      this.push([s])
+      const now = this.now()
+      const seen = this.derived.last?.t
+      const floor = seen !== undefined && seen >= now && seen - now <= FLOOR_MS ? seen + 1 : 0
+      const s = await record(this.local, this.writer, ev, now, floor)
+      // Queued before folding, so even a fold that fails can't keep it off the server.
+      this.send([s])
+      await this.refreshPending(false)
+      // An event that sorts before the newest folded one (another device's clock is far
+      // ahead) or an "I was right" on an answer already folded needs a re-fold.
+      this.derived = needsRefold(this.derived, [s]) ? await this.refoldFrom([s]) : fold(this.sch, [s], this.derived, this.graph)
       await this.maybeSnapshot()
+      this.channel?.postMessage({ ids: [s.id] })
       this.emit()
       return s
     })
   }
 
-  private push(evs: Stored[]) {
-    if (!this.remote || evs.length === 0) return
-    this.sync.pending += evs.length
-    if (this.sync.unsyncedSince === null) {
-      this.sync.unsyncedSince = this.now()
-      void setMeta(this.local, 'unsyncedSince', this.sync.unsyncedSince)
-    }
-    this.remote.append(evs.map(strip)).then(
-      () => { this.sync.pending -= evs.length; if (this.sync.pending === 0) void this.remote?.waitForPending().then(() => this.markSynced()); this.emit() },
-      () => { this.sync.pending -= evs.length; this.sync.failed += evs.length; this.emit() },
+  private send(evs: Stored[]) {
+    const remote = this.remote
+    if (!remote || evs.length === 0) return
+    const ids = evs.map((e) => e.id)
+    for (const id of ids) this.inflight.add(id)
+    remote.append(evs.map(strip)).then(
+      async () => {
+        for (const id of ids) this.inflight.delete(id)
+        await clearOutbox(this.local, ids)
+        await this.refreshPending()
+      },
+      () => {
+        for (const id of ids) this.inflight.delete(id)
+        this.sync.failed += ids.length
+        this.emit()
+      },
     )
   }
 
-  private async markSynced() {
-    if (this.sync.pending > 0) return
-    this.sync.unsyncedSince = null
-    await setMeta(this.local, 'unsyncedSince', null)
-    this.emit()
+  /** Recount the outbox and keep the "unsynced since" flag in step with it. */
+  private async refreshPending(notify = true) {
+    this.sync.pending = await outboxCount(this.local)
+    const since = this.sync.pending === 0 ? null : (this.sync.unsyncedSince ?? this.now())
+    if (since !== this.sync.unsyncedSince) {
+      this.sync.unsyncedSince = since
+      await setMeta(this.local, 'unsyncedSince', since)
+    }
+    if (notify) this.emit()
+  }
+
+  /** Another tab recorded these: fold them in (a re-fold, since they can sort anywhere among this tab's). */
+  private fromOtherTab(ids: string[]): Promise<void> {
+    return this.serial(async () => {
+      const evs = await getEvents(this.local, ids)
+      if (!evs.length) return
+      this.derived = await this.refoldFrom(evs)
+      await this.refreshPending()
+    })
   }
 
   /** Fetch what other devices wrote and merge it. Throws when offline (the device copy stays). */
@@ -134,7 +210,11 @@ export class EventStore {
     return this.serial(async () => {
       if (!this.remote) return { fresh: 0, refolded: false }
       const since = (await getMeta<number>(this.local, 'syncedU')) ?? null
-      const { events, maxU } = await this.remote.fetchSince(since)
+      const { events: got, maxU } = await this.remote.fetchSince(since)
+      const events = got.filter(wellFormed)
+      // Anything the server sent back is on the server, this device's own events included.
+      await clearOutbox(this.local, events.map((e) => e.id))
+      await this.refreshPending(false)
       const fresh = await putEvents(this.local, events)
       let refolded = false
       if (fresh.length) {
@@ -151,15 +231,14 @@ export class EventStore {
     })
   }
 
-  /** Re-fold from the newest snapshot that predates every new event (and anything they correct). */
+  /** Re-fold from the newest usable snapshot that predates every new event (and anything they correct). */
   private async refoldFrom(fresh: readonly Stored[]): Promise<Derived> {
-    const byId = new Map((await allEvents(this.local)).map((e) => [e.id, e]))
+    const all = await allEvents(this.local)
+    const byId = new Map(all.map((e) => [e.id, e]))
     let t0 = Math.min(...fresh.map((e) => e.t))
     for (const e of fresh) if (e.k === 'fx') t0 = Math.min(t0, byId.get(e.ref)?.t ?? -Infinity)
-    const snap = await validSnapshot(this.local, t0)
     await dropSnapshotsFrom(this.local, t0)
-    const rest = snap?.last ? [...byId.values()].filter((e) => compareEvents(e, snap.last!) > 0) : [...byId.values()]
-    return this.foldBig(rest, snap ?? undefined)
+    return foldFromBest(this.local, this.foldBig, all, t0)
   }
 
   /** Keep one snapshot per study day, so a re-fold never starts far back. */
@@ -199,15 +278,19 @@ export class EventStore {
   importBackup(file: Blob): Promise<{ added: number }> {
     return this.serial(async () => {
       const text = await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text()
-      const data = JSON.parse(text) as { format?: string; events?: Stored[] }
+      const data = JSON.parse(text) as { format?: string; events?: unknown[] }
       if (data.format !== BACKUP_FORMAT || !Array.isArray(data.events)) throw new Error('This file is not a Brainsmithing backup.')
-      const ok = data.events.filter((e) => typeof e?.id === 'string' && typeof e.t === 'number' && typeof e.k === 'string')
+      // A malformed event would break every later fold (and so every launch): skip it.
+      const ok = data.events.filter(wellFormed)
       const fresh = await putEvents(this.local, ok)
       if (fresh.length) {
+        // The server may not have them (a backup from a device that never synced): send them all.
+        await addOutbox(this.local, fresh.map((e) => e.id))
         await dropSnapshotsFrom(this.local, Math.min(...fresh.map((e) => e.t)))
         this.derived = await rebuild(this.local, this.foldBig, true)
         await this.maybeSnapshot()
-        this.push(fresh)
+        await this.flush()
+        await this.refreshPending(false)
       }
       this.emit()
       return { added: fresh.length }
@@ -221,13 +304,27 @@ export const BACKUP_FORMAT = 'brainsmithing-backup'
 export const WORKER_MIN = 2000
 export type FoldMany = (events: Stored[], from: Derived | undefined) => Promise<Derived>
 
-async function validSnapshot(local: LocalStore, before = Infinity): Promise<Derived | null> {
-  const s = await snapshotBefore(local, before)
-  return s && s.fv === FOLD_VERSION ? s : null
+/**
+ * A snapshot can carry on only if it's this fold version, holds every stored
+ * event up to its last one (another tab, or a crash mid-merge, can leave it
+ * short), and nothing after it re-scores an event it already folded.
+ */
+async function usable(local: LocalStore, snap: Derived, rest: readonly Stored[]): Promise<boolean> {
+  if (snap.fv !== FOLD_VERSION || typeof snap.n !== 'number') return false
+  if (snap.last && (await countThrough(local, snap.last)) !== snap.n) return false
+  return !needsRefold(snap, rest)
+}
+
+/** Fold from the newest usable snapshot before time t (all events when none is). */
+async function foldFromBest(local: LocalStore, foldBig: FoldMany, all: readonly Stored[] | null, before = Infinity): Promise<Derived> {
+  for (const snap of await snapshotsBefore(local, before)) {
+    const after = snap.last ? (all ? all.filter((e) => e.t >= snap.last!.t) : await eventsFrom(local, snap.last.t)) : (all ?? await allEvents(local))
+    const rest = snap.last ? after.filter((e) => compareEvents(e, snap.last!) > 0) : after
+    if (await usable(local, snap, rest)) return foldBig([...rest], snap)
+  }
+  return foldBig(all ? [...all] : await allEvents(local), undefined)
 }
 
 async function rebuild(local: LocalStore, foldBig: FoldMany, fromScratch = false): Promise<Derived> {
-  const snap = fromScratch ? null : await validSnapshot(local)
-  const rest = snap?.last ? (await eventsFrom(local, snap.last.t)).filter((e) => compareEvents(e, snap.last!) > 0) : await allEvents(local)
-  return foldBig(rest, snap ?? undefined)
+  return fromScratch ? foldBig(await allEvents(local), undefined) : foldFromBest(local, foldBig, null)
 }

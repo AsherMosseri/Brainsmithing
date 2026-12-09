@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { rng } from './rng.ts'
 import { createSchedulers, type Schedulers } from './fsrs.ts'
-import { checkList, empty, fold, needsRefold } from './fold.ts'
+import { checkList, empty, fold, FOLD_VERSION, needsRefold } from './fold.ts'
 import { eventId } from '../sync/ids.ts'
 import type { AttemptEv, Stored } from '../sync/events.ts'
 import { studyDay } from './day.ts'
@@ -177,14 +177,53 @@ describe('fold rules on the graph', () => {
 
   it('re-scores a twin pair when the first miss is marked "I was right"', () => {
     seq = 300
+    // A carded trick (the review twin path): an earlier Good made the card.
+    const card = ev(day(0) - 9 * 86_400_000, { skill: 'mm.a', ok: true, g: 3 })
     const first = ev(day(0), { skill: 'mm.a', ok: false, g: null })
     const twin = ev(day(0) + 9000, { skill: 'mm.a', ok: true, g: 2, tw: first.id })
-    const plain = fold(sch, [first, twin])
+    const plain = fold(sch, [card, first, twin])
     const fx: Stored = { id: eventId('waaaaa', seq++), k: 'fx', t: day(0) + 60_000, ref: first.id, fix: 'right' }
-    const fixed = fold(sch, [first, twin, fx])
-    expect(plain.hist['mm.a'][0].g).toBe(2)
-    expect(fixed.hist['mm.a'][0].g).toBe(3)
+    const fixed = fold(sch, [card, first, twin, fx])
+    expect(plain.hist['mm.a'].at(-1)!.g).toBe(2)
+    expect(fixed.hist['mm.a'].at(-1)!.g).toBe(3)
     expect(fixed.anomalies).toEqual([first.id])
+  })
+
+  it('grades a re-scored missed twin as a slip (Hard), and a placed trick gets no card from it', () => {
+    seq = 350
+    const card = ev(day(0) - 9 * 86_400_000, { skill: 'mm.a', ok: true, g: 3 })
+    const first = ev(day(0), { skill: 'mm.a', ok: false, g: null })
+    const twin = ev(day(0) + 9000, { skill: 'mm.a', ok: false, g: 1, tw: first.id })
+    const fxTwin: Stored = { id: eventId('waaaaa', seq++), k: 'fx', t: day(0) + 60_000, ref: twin.id, fix: 'right' }
+    const carded = fold(sch, [card, first, twin, fxTwin])
+    expect(carded.hist['mm.a'].at(-1)!.g).toBe(2)
+    expect(carded.lastAgain['mm.a']).toBeUndefined()
+    // No card before: the placed path. A missed twin would card it; re-scored, it doesn't.
+    const placed = fold(sch, [first, twin, fxTwin])
+    expect(placed.cards['mm.a']).toBeUndefined()
+    const fxFirst: Stored = { id: eventId('waaaaa', seq++), k: 'fx', t: day(0) + 61_000, ref: first.id, fix: 'right' }
+    expect(fold(sch, [first, twin, fxFirst]).cards['mm.a']).toBeUndefined()
+  })
+
+  it("drops a retry's Good once the Again it followed is re-scored (no second review that day)", () => {
+    seq = 380
+    const card = ev(day(0) - 9 * 86_400_000, { skill: 'mm.a', ok: true, g: 3 })
+    const first = ev(day(0), { skill: 'mm.a', ok: false, g: null })
+    const twin = ev(day(0) + 9000, { skill: 'mm.a', ok: false, g: 1, tw: first.id })
+    const retry = ev(day(0) + 90_000, { skill: 'mm.a', ok: true, g: 3, blk: 'retry' })
+    const plain = fold(sch, [card, first, twin, retry])
+    expect(plain.cards['mm.a'].c7.reps).toBe(3)
+    const fx: Stored = { id: eventId('waaaaa', seq++), k: 'fx', t: day(0) + 95_000, ref: twin.id, fix: 'right' }
+    const fixed = fold(sch, [card, first, twin, retry, fx])
+    expect(fixed.cards['mm.a'].c7.reps).toBe(2)
+  })
+
+  it('counts lesson stops across days until the lesson passes', () => {
+    seq = 390
+    const mk = (t: number, mark: 'stopped' | 'passed'): Stored => ({ id: eventId('waaaaa', seq++), k: 'mk', t, skill: 'mm.a', mark })
+    const d = fold(sch, [mk(day(0), 'stopped'), mk(day(1), 'stopped')])
+    expect(d.marks['mm.a'].stops?.n).toBe(2)
+    expect(fold(sch, [mk(day(2), 'passed')], d).marks['mm.a'].stops).toBeUndefined()
   })
 
   it('tracks surprise misses, marks and history', () => {
@@ -223,5 +262,17 @@ describe('check list', () => {
     const d = fold(sch, [at('mm.a1@1', -5, false), at('mm.a1@1', -5, true), at('mm.a1@1', -5, false), at('mm.a2@1', 0, false), at('mm.a2@1', 0, false), at('mm.a2@1', 0, true)])
     expect(d.items['mm.a1@1:2']).toMatchObject({ n: 3, wrong: 2 })
     expect(checkList(d)).toEqual(['mm.a1@1:2'])
+  })
+})
+
+describe('fold inputs', () => {
+  it('pins the skill graph to FOLD_VERSION (change an edge or weight: bump FOLD_VERSION and update this pin)', async () => {
+    const { GRAPH } = await import('../subjects/mental/catalog.ts')
+    const { HOP_DECAY, MIN_CREDIT } = await import('./graph.ts')
+    const edges = [...GRAPH.prereqs].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.map((e) => `${e.id}:${e.w}`).join(',')}`)
+    const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
+    let h = 2166136261
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0
+    expect({ FOLD_VERSION, graph: h.toString(16) }).toEqual({ FOLD_VERSION: 5, graph: '10c9c43e' })
   })
 })

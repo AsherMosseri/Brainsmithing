@@ -6,8 +6,9 @@ import { fold } from '../engine/fold.ts'
 import { rng } from '../engine/rng.ts'
 import { GRAPH } from '../subjects/mental/catalog.ts'
 import type { AttemptEv, Ev, NewEv, Stored } from './events.ts'
-import { openLocal } from './local.ts'
-import { EventStore, type Pending, type Remote } from './store.ts'
+import { outboxCount, openLocal, putEvents } from './local.ts'
+import { eventId } from './ids.ts'
+import { BACKUP_FORMAT, EventStore, type Pending, type Remote } from './store.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -162,5 +163,137 @@ describe('event store', () => {
     await a.keepSession(null)
     expect(await a.savedSession()).toBeNull()
   })
+
+  // ---------- the outbox (review findings sync-1, sync-2, platform-1) ----------
+
+  const tick = () => new Promise((r) => setTimeout(r, 10))
+
+  it('sends what was recorded before sign-in once the owner signs in', async () => {
+    const server = new FakeServer(), clock = { t: T0 }
+    const a = await device('o1', clock)
+    await a.record({ k: 'st', key: 'bedtime', val: '10:00 pm' })
+    await a.record(attempt('mm.a1', true, 3))
+    expect(a.sync.pending).toBe(2)
+    await a.connect(server.remote({ online: true }))
+    await tick()
+    expect(server.ev.size).toBe(2)
+    expect(a.sync.pending).toBe(0)
+    expect(a.sync.unsyncedSince).toBeNull()
+  })
+
+  it('keeps every offline answer when the app closes before reconnecting, and sends them at the next launch', async () => {
+    const server = new FakeServer(), clock = { t: T0 }
+    const local = await openLocal('o2', new IDBFactory())
+    const a = await EventStore.open({ local, sch, graph: GRAPH, random: rng('o2').next, now: () => clock.t })
+    await a.connect(server.remote({ online: false })).catch(() => undefined)
+    for (let i = 0; i < 5; i++) { clock.t += 60_000; await a.record(attempt('mm.a2', i % 2 === 0, null)) }
+    expect(server.ev.size).toBe(0)
+    // The app closes; the in-memory queue is gone. Next launch, online:
+    const again = await EventStore.open({ local, sch, graph: GRAPH, random: rng('o2').next, now: () => clock.t })
+    expect(again.sync.pending).toBe(5)
+    expect(again.sync.unsyncedSince).not.toBeNull()
+    await again.connect(server.remote({ online: true }))
+    await tick()
+    expect(server.ev.size).toBe(5)
+    expect(again.sync.pending).toBe(0)
+  })
+
+  it('re-sends writes the server refused at the next sign-in, and records nothing to the server while signed out', async () => {
+    const server = new FakeServer(), clock = { t: T0 }
+    const a = await device('o3', clock)
+    await a.connect(server.remote({ online: true }, { refuse: true }))
+    await a.record(attempt('mm.a1', true, null))
+    await tick()
+    expect(a.sync.failed).toBe(1)
+    expect(a.sync.pending).toBe(1)
+    a.disconnect()
+    await a.record(attempt('mm.a1', false, null))
+    expect(server.ev.size).toBe(0)
+    await a.connect(server.remote({ online: true }))
+    await tick()
+    expect(server.ev.size).toBe(2)
+    expect(a.sync.pending).toBe(0)
+    expect(a.sync.failed).toBe(0)
+  })
+
+  // ---------- re-folds (engine-1, engine-2, sync-6, sync-7) ----------
+
+  it('re-scores "I was right" at once on the device that recorded it', async () => {
+    const clock = { t: T0 }
+    const a = await device('r1', clock)
+    await a.record(attempt('mm.a2', true, 3))
+    clock.t += 3 * 86_400_000
+    const miss = await a.record(attempt('mm.a2', false, null))
+    clock.t += 5_000
+    const twin = await a.record({ ...attempt('mm.a2', false, 1), tw: miss.id } as NewEv)
+    clock.t += 5_000
+    await a.record({ k: 'fx', ref: twin.id, fix: 'right' })
+    const everything = await allOf(a)
+    expect(a.derived).toEqual(fold(sch, everything, undefined, GRAPH))
+    expect(a.derived.lastAgain['mm.a2']).toBeUndefined()
+  })
+
+  it("records after pulling another device's event stamped ahead of this clock, and still sends it", async () => {
+    const server = new FakeServer(), clockA = { t: T0 }, clockB = { t: T0 + 3 * 60_000 }
+    const a = await device('s1', clockA), b = await device('s2', clockB)
+    await a.connect(server.remote({ online: true })); await b.connect(server.remote({ online: true }))
+    await b.record(attempt('mm.a1', true, 3))
+    await tick()
+    await a.pull()
+    const s = await a.record(attempt('mm.a1', true, null))
+    expect(s.t).toBeGreaterThan(clockB.t)
+    await tick()
+    expect(server.ev.has(s.id)).toBe(true)
+    // Far ahead (an hour): this event sorts first, and a re-fold keeps the state right.
+    clockB.t += 3_600_000
+    await b.record(attempt('mm.a4', true, 3))
+    await tick()
+    await a.pull()
+    clockA.t += 1000
+    const late = await a.record(attempt('mm.a4', false, null))
+    await tick()
+    expect(server.ev.has(late.id)).toBe(true)
+    expect(a.derived).toEqual(fold(sch, await allOf(a), undefined, GRAPH))
+  })
+
+  it('folds what another tab records, and a snapshot that missed events is never used', async () => {
+    const clock = { t: T0 }
+    const idb = new IDBFactory()
+    const name = `tabs-${Math.random()}`
+    const tab = async () => EventStore.open({ local: await openLocal('tabs', idb), sch, graph: GRAPH, random: rng('tabs').next, now: () => clock.t, channel: name })
+    const a = await tab(), b = await tab()
+    await a.record(attempt('mm.a1', true, 3))
+    clock.t += 1000
+    await b.record(attempt('mm.a2', true, 3))
+    await tick()
+    const truth = fold(sch, await allOf(a), undefined, GRAPH)
+    expect(a.derived).toEqual(truth)
+    expect(b.derived).toEqual(truth)
+    // An event stored but never folded (a crash mid-merge): the newest snapshot no longer counts.
+    const local = await openLocal('tabs', idb)
+    await putEvents(local, [{ ...attempt('mm.a4', false, null), id: eventId('wzzzzz', 0), t: T0 + 500 } as Stored])
+    const c = await EventStore.open({ local, sch, graph: GRAPH, random: rng('tabs').next, now: () => clock.t })
+    expect(c.derived).toEqual(fold(sch, await allOf(c), undefined, GRAPH))
+    expect(c.derived.skills['mm.a4']).toBeDefined()
+  })
+
+  it('skips malformed events in a backup instead of breaking every later launch, and sends the new ones', async () => {
+    const clock = { t: T0 }
+    const good = { ...attempt('mm.a1', true, 3), id: eventId('wqqqqq', 0), t: T0 - 1000 }
+    const json = JSON.stringify({ format: BACKUP_FORMAT, version: 1, events: [good, { ...good, id: 'not-an-id' }, { ...good, id: eventId('wqqqqq', 1), k: 'zz' }] })
+    const blob = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).blob()
+    const local = await openLocal('bk', new IDBFactory())
+    const a = await EventStore.open({ local, sch, graph: GRAPH, random: rng('bk').next, now: () => clock.t })
+    expect(await a.importBackup(blob)).toEqual({ added: 1 })
+    expect(await outboxCount(local)).toBe(1)
+    const again = await EventStore.open({ local, sch, graph: GRAPH, random: rng('bk').next, now: () => clock.t })
+    expect(again.derived.skills['mm.a1'].attempts).toBe(1)
+  })
 })
+
+async function allOf(s: EventStore): Promise<Stored[]> {
+  const blob = await s.exportBackup()
+  const text = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text()
+  return (JSON.parse(text) as { events: Stored[] }).events
+}
 

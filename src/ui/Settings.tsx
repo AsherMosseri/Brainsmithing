@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react'
 import { signOut } from 'firebase/auth'
-import { saveBackup } from '../app/backup.ts'
+import { saved, saveBackup } from '../app/backup.ts'
 import { canSignIn, firebase, PRODUCTION_HOST, signIn } from '../app/firebase.ts'
 import { twelveHour, type Length, type Theme } from '../engine/settings.ts'
 import { BedtimeForm } from './Bedtime.tsx'
@@ -41,7 +41,8 @@ export function SettingsScreen() {
   )
   const backup = async () => {
     const r = await saveBackup(await store.exportBackup(), new Date())
-    if (r !== 'cancelled') { await store.markBackedUp(); setMsg(r === 'shared' ? 'Backup saved.' : 'Backup downloaded.') }
+    if (saved(r)) { await store.markBackedUp(); setMsg(r === 'shared' ? 'Backup saved.' : 'Backup downloaded.') }
+    else if (r === 'failed') setMsg('The backup didn’t save. Tap Save a backup again.')
   }
   const restore = async (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]

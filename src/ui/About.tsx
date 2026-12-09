@@ -14,7 +14,7 @@ function SpeedCheck() {
   const [state, setState] = useState<'idle' | 'running' | SpeedResult | Error>('idle')
   const run = async () => {
     setState('running')
-    try { setState(await runSpeedCheck(booted.sch, workerFold())) } catch (e) { setState(e instanceof Error ? e : new Error(String(e))) }
+    try { setState(await runSpeedCheck(booted.sch, workerFold(booted.sch.primary))) } catch (e) { setState(e instanceof Error ? e : new Error(String(e))) }
   }
   return (
     <section className="section">

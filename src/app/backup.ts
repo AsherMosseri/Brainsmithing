@@ -25,7 +25,11 @@ export function saveRoute(env: { canShareFiles: boolean; coarsePointer: boolean 
   return env.canShareFiles && env.coarsePointer ? 'share' : 'download'
 }
 
-export type SaveResult = 'shared' | 'downloaded' | 'cancelled'
+/** failed: nothing was saved (the share sheet refused, inside the Home Screen app, where a download would save nothing either). */
+export type SaveResult = 'shared' | 'downloaded' | 'cancelled' | 'failed'
+
+/** Only these mean a file was saved, so only these clear the 14-day nudge. */
+export const saved = (r: SaveResult) => r === 'shared' || r === 'downloaded'
 
 export async function saveBackup(blob: Blob, now: Date): Promise<SaveResult> {
   const name = backupName(now)
@@ -40,7 +44,10 @@ export async function saveBackup(blob: Blob, now: Date): Promise<SaveResult> {
       return 'shared'
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled'
-      // Anything else (no user gesture, a share target error): fall back to a download.
+      // Anything else (no user gesture, a share target error). Inside an iOS Home
+      // Screen app a download saves nothing, so say it failed; elsewhere, download.
+      const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
+      if (standalone) return 'failed'
     }
   }
   const url = URL.createObjectURL(blob)

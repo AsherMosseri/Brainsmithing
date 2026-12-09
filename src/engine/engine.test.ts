@@ -122,15 +122,32 @@ describe('fsrs adapter', () => {
     expect(reviewedToday(c, today)).toBe(true)
   })
 
-  it('counts intervals in local study days, evenings included', () => {
+  it('counts intervals in local study days at any hour, DST changes included', () => {
     const r = rng(7)
-    for (let i = 0; i < 300; i++) {
-      // Hours 5-23 avoid the 4:00 am edge, which a DST shift could cross.
-      const now = new Date(2026, r.int(0, 11), r.int(1, 28), r.int(5, 23), r.int(0, 59))
+    for (let i = 0; i < 400; i++) {
+      const now = new Date(2026, r.int(0, 11), r.int(1, 28), r.int(0, 23), r.int(0, 59))
       let c = newCard(sch, `card${i}`, i % 2 ? 'core' : 'vocab', now)
       c = review(sch, c, Grade.Good, now)
       expect(c.dueDay - studyDay(now)).toBe(Math.max(1, Math.round(c.c7.scheduledDays)))
     }
+    // Reviews near 4:00 am with a DST change inside the interval (US dates).
+    for (const now of [new Date(2027, 2, 13, 3, 30), new Date(2026, 9, 28, 4, 30), new Date(2026, 9, 21, 4, 30)]) {
+      let c = newCard(sch, 'dst', 'core', now)
+      for (let k = 0; k < 4; k++) c = review(sch, c, Grade.Good, new Date(now.getTime() + k * 86_400_000))
+      const last = new Date(now.getTime() + 3 * 86_400_000)
+      expect(c.dueDay - studyDay(last)).toBe(Math.max(1, Math.round(c.c7.scheduledDays)))
+    }
+  })
+
+  it('gives the FSRS-6 shadow study days too, so an evening review is not counted as the next day', () => {
+    // Two Goods one study day apart; only the time of the first differs (5:30 pm vs 9:30 pm).
+    const run = (h: number) => {
+      const a = new Date(2026, 11, 7, h, 30), b = new Date(2026, 11, 8, 18)
+      let c = newCard(sch, 'shadow', 'core', a)
+      c = review(sch, review(sch, c, Grade.Good, a), Grade.Good, b)
+      return c.c6.stability
+    }
+    expect(run(21)).toBeCloseTo(run(17), 6)
   })
 
   it('is deterministic for the same card id and history', () => {

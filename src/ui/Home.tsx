@@ -2,7 +2,7 @@
 // Notes appear only when they need doing (install, backup, sync, clock).
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { needsBackupNudge, saveBackup } from '../app/backup.ts'
+import { needsBackupNudge, saved, saveBackup } from '../app/backup.ts'
 import { canSignIn } from '../app/firebase.ts'
 import { currentEnv, installAdvice } from '../app/install.ts'
 import { isControl } from '../app/shortcuts.ts'
@@ -64,7 +64,7 @@ export function Home() {
   const setLen = (len: Length) => { if (len !== s.len) void store.record({ k: 'st', key: 'len', val: len }) }
   const backup = async () => {
     const r = await saveBackup(await store.exportBackup(), new Date())
-    if (r !== 'cancelled') { await store.markBackedUp(); setBackupDue(false) }
+    if (saved(r)) { await store.markBackedUp(); setBackupDue(false) }
   }
 
   const snap = paused?.snapshot()

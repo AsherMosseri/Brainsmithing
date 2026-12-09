@@ -32,6 +32,12 @@ export interface RunnerDeps {
   sch: Schedulers
   derived: Derived
   record: (ev: NewEv) => Promise<Stored>
+  /**
+   * Derived state as it stands after the last record (the store's, which
+   * re-folds when needed: an "I was right" on an earlier answer, another
+   * device's events). Without it the session folds each event itself.
+   */
+  current?: () => Derived
   now: () => number
   /** Seeds item choice; differs per session. */
   seed: string
@@ -198,7 +204,7 @@ export class MentalSession {
 
   private async rec(ev: NewEv): Promise<Stored> {
     const s = await this.deps.record(ev)
-    this.d = fold(this.deps.sch, [s], this.d, GRAPH)
+    this.d = this.deps.current ? this.deps.current() : fold(this.deps.sch, [s], this.d, GRAPH)
     this.lastRecId = s.id
     return s
   }

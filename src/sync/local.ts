@@ -3,9 +3,13 @@
 
 import type { Derived } from '../engine/fold.ts'
 import type { NewEv, Stored } from './events.ts'
-import { eventId, newWriterId, nextTime } from './ids.ts'
+import { compareEvents, eventId, newWriterId, nextTime } from './ids.ts'
 
-const VERSION = 1
+/**
+ * 1: events, meta, snapshots. 2: the outbox, the ids of this device's events
+ * the server hasn't confirmed yet (re-sent at every sign-in until it does).
+ */
+const VERSION = 2
 
 export interface LocalStore {
   db: IDBDatabase
@@ -27,12 +31,35 @@ function done(tx: IDBTransaction): Promise<void> {
 
 export async function openLocal(name = 'brainsmithing', idb: IDBFactory = indexedDB): Promise<LocalStore> {
   const open = idb.open(name, VERSION)
-  open.onupgradeneeded = () => {
+  open.onupgradeneeded = (e) => {
     const db = open.result
-    const evs = db.createObjectStore('events', { keyPath: 'id' })
-    evs.createIndex('t', 't')
-    db.createObjectStore('meta')
-    db.createObjectStore('snapshots')
+    const tx = open.transaction!
+    if (e.oldVersion < 1) {
+      const evs = db.createObjectStore('events', { keyPath: 'id' })
+      evs.createIndex('t', 't')
+      db.createObjectStore('meta')
+      db.createObjectStore('snapshots')
+    }
+    if (e.oldVersion < 2) {
+      const outbox = db.createObjectStore('outbox')
+      if (e.oldVersion >= 1) {
+        // Version 1 kept no record of what reached the server (and never sent
+        // events recorded before sign-in), so queue every event this device wrote.
+        // Re-sending one the server already has is harmless: the value is identical.
+        const w = tx.objectStore('meta').get('writer')
+        w.onsuccess = () => {
+          const writer = w.result as string | undefined
+          if (!writer) return
+          const cur = tx.objectStore('events').openKeyCursor()
+          cur.onsuccess = () => {
+            const c = cur.result
+            if (!c) return
+            if (String(c.key).startsWith(`${writer}_`)) outbox.put(1, c.key)
+            c.continue()
+          }
+        }
+      }
+    }
   }
   return { db: await req(open) }
 }
@@ -63,22 +90,47 @@ async function locked<T>(name: string, f: () => Promise<T>): Promise<T> {
 
 /**
  * Record a new event from this device: allocate the next sequence number and
- * a strictly increasing time, and store it, all in one transaction.
+ * a strictly increasing time, store it and put it in the outbox, all in one
+ * transaction. `floor` is a time the event must not sort before (the newest
+ * event this device has already folded, when another device's clock runs a
+ * little ahead).
  */
-export function record(s: LocalStore, writer: string, ev: NewEv, now = Date.now()): Promise<Stored> {
+export function record(s: LocalStore, writer: string, ev: NewEv, now = Date.now(), floor = 0): Promise<Stored> {
   return locked('brainsmithing-seq', async () => {
-    const tx = s.db.transaction(['meta', 'events'], 'readwrite')
+    const tx = s.db.transaction(['meta', 'events', 'outbox'], 'readwrite')
     const meta = tx.objectStore('meta')
     const seq = ((await req(meta.get('seq'))) as number | undefined) ?? 0
     const lastT = ((await req(meta.get('lastT'))) as number | undefined) ?? 0
-    const t = nextTime(now, lastT)
-    const stored = { ...ev, t, id: eventId(writer, seq) } as Stored
+    const t = nextTime(Math.max(now, floor), lastT)
+    const stored = { ...ev, t, z: -new Date(t).getTimezoneOffset(), id: eventId(writer, seq) } as Stored
     meta.put(seq + 1, 'seq')
     meta.put(t, 'lastT')
     tx.objectStore('events').put(stored)
+    tx.objectStore('outbox').put(1, stored.id)
     await done(tx)
     return stored
   })
+}
+
+/** Ids waiting for the server to confirm them. */
+export async function outboxIds(s: LocalStore): Promise<string[]> {
+  return (await req(s.db.transaction('outbox').objectStore('outbox').getAllKeys())) as string[]
+}
+export async function outboxCount(s: LocalStore): Promise<number> {
+  return req(s.db.transaction('outbox').objectStore('outbox').count())
+}
+export async function addOutbox(s: LocalStore, ids: readonly string[]): Promise<void> {
+  if (!ids.length) return
+  const tx = s.db.transaction('outbox', 'readwrite')
+  for (const id of ids) tx.objectStore('outbox').put(1, id)
+  await done(tx)
+}
+/** The server has these now. */
+export async function clearOutbox(s: LocalStore, ids: readonly string[]): Promise<void> {
+  if (!ids.length) return
+  const tx = s.db.transaction('outbox', 'readwrite')
+  for (const id of ids) tx.objectStore('outbox').delete(id)
+  await done(tx)
 }
 
 /** Add events read from the server (ids already exist elsewhere; re-adding is harmless). Returns the ones that were new. */
@@ -123,9 +175,25 @@ export async function putSnapshot(s: LocalStore, day: number, d: Derived, keep =
 
 /** The newest snapshot whose last event is strictly before time t (or any, if t is omitted). */
 export async function snapshotBefore(s: LocalStore, t = Infinity): Promise<Derived | null> {
+  return (await snapshotsBefore(s, t))[0] ?? null
+}
+
+/** Snapshots whose last event is strictly before time t, newest first. */
+export async function snapshotsBefore(s: LocalStore, t = Infinity): Promise<Derived[]> {
   const all = (await req(s.db.transaction('snapshots').objectStore('snapshots').getAll())) as Derived[]
-  const ok = all.filter((d) => (d.last ? d.last.t < t : true)).sort((a, b) => (b.last?.t ?? 0) - (a.last?.t ?? 0))
-  return ok[0] ?? null
+  return all.filter((d) => (d.last ? d.last.t < t : true)).sort((a, b) => (b.last?.t ?? 0) - (a.last?.t ?? 0))
+}
+
+/**
+ * How many stored events sort at or before `last` in canonical order. A
+ * snapshot that folded fewer missed some (another tab wrote them, or the app
+ * stopped between storing pulled events and re-folding), so it can't be used.
+ */
+export async function countThrough(s: LocalStore, last: { id: string; t: number }): Promise<number> {
+  const idx = s.db.transaction('events').objectStore('events').index('t')
+  const upTo = await req(idx.count(IDBKeyRange.upperBound(last.t)))
+  const same = (await req(idx.getAll(IDBKeyRange.only(last.t)))) as Stored[]
+  return upTo - same.filter((e) => compareEvents(e, last) > 0).length
 }
 
 /** Drop snapshots that don't include events from time t on (older events just arrived), so no re-fold starts from one. */

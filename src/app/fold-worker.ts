@@ -7,12 +7,14 @@ import { createSchedulers } from '../engine/fsrs.ts'
 import { GRAPH } from '../subjects/mental/catalog.ts'
 import type { Stored } from '../sync/events.ts'
 
-const sch = createSchedulers()
+/** One scheduler set per primary model, made on first use. */
+const made = new Map<'7' | '6', ReturnType<typeof createSchedulers>>()
 
-self.onmessage = async (e: MessageEvent<{ id: number; events: Stored[]; from?: Derived }>) => {
-  const { id, events, from } = e.data
+self.onmessage = async (e: MessageEvent<{ id: number; events: Stored[]; from?: Derived; primary: '7' | '6' }>) => {
+  const { id, events, from, primary } = e.data
   try {
-    self.postMessage({ id, d: fold(await sch, events, from, GRAPH) })
+    if (!made.has(primary)) made.set(primary, createSchedulers(primary))
+    self.postMessage({ id, d: fold(await made.get(primary)!, events, from, GRAPH) })
   } catch (err) {
     self.postMessage({ id, error: err instanceof Error ? err.message : String(err) })
   }
