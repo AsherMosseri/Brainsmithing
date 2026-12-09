@@ -14,9 +14,17 @@ const SECURITY_HEADERS: Record<string, string> = Object.fromEntries(
 )
 
 // Same-origin sign-in on localhost too (Firebase "Option 3").
-const PROXY = {
+const PROXY: Record<string, { target: string; changeOrigin?: boolean }> = {
   '/__/auth': { target: FIREBASE_HOST, changeOrigin: true },
   '/__/firebase': { target: FIREBASE_HOST, changeOrigin: true },
+}
+// Under the emulators (the signed-in e2e run, or VITE_EMULATORS=1 npm run dev)
+// the Auth emulator answers on the app's own origin too, as the real sign-in
+// helper does. Across origins, WebKit partitions the helper frame's storage and
+// the app never sees the sign-in result.
+const authEmulator = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? (process.env.VITE_EMULATORS === '1' ? '127.0.0.1:9099' : null)
+if (authEmulator) {
+  for (const path of ['/emulator', '/identitytoolkit.googleapis.com', '/securetoken.googleapis.com']) PROXY[path] = { target: `http://${authEmulator}` }
 }
 
 export default defineConfig({

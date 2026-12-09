@@ -44,18 +44,30 @@ export interface Firebase {
 
 let fb: Firebase | null = null
 
+/**
+ * Builds with VITE_EMULATORS=1 (the signed-in e2e run) talk to the local Auth
+ * and Firestore emulators, as a demo- project, which the emulators never
+ * forward to a real one. The Auth emulator is reached through the app's own
+ * origin (vite.config.ts proxies it, as Vercel proxies the real sign-in
+ * helper); Firestore directly, on firebase.json's port unless the e2e script
+ * sets VITE_FIRESTORE_EMULATOR_PORT.
+ */
+const EMULATORS = import.meta.env.VITE_EMULATORS === '1'
+const EMULATOR_PROJECT = 'demo-brainsmithing'
+
 export function firebase(): Firebase {
   if (fb) return fb
-  const emulators = import.meta.env.VITE_EMULATORS === '1'
-  const app = initializeApp({ ...FIREBASE_CONFIG, authDomain: emulators ? FIREBASE_CONFIG.authDomain : location.host })
+  const app = initializeApp(EMULATORS
+    ? { ...FIREBASE_CONFIG, projectId: EMULATOR_PROJECT }
+    : { ...FIREBASE_CONFIG, authDomain: location.host })
   const auth = initializeAuth(app, {
     persistence: [indexedDBLocalPersistence, browserLocalPersistence],
     popupRedirectResolver: browserPopupRedirectResolver,
   })
   const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
-  if (emulators) {
-    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
-    connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  if (EMULATORS) {
+    connectAuthEmulator(auth, location.origin, { disableWarnings: true })
+    connectFirestoreEmulator(db, '127.0.0.1', Number(import.meta.env.VITE_FIRESTORE_EMULATOR_PORT ?? 8080))
   }
   fb = { app, auth, db }
   return fb
