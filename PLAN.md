@@ -51,7 +51,7 @@ Restated from the learner's brief:
 What follows from these:
 
 - **Relevance sets order, never scope.** School, test prep and the optional tracks decide what comes first. Nothing is cut for not applying yet. Taxes are the example: federal income tax, every kind of state income tax (none, flat, graduated), payroll/FICA, sales, property, capital gains, self-employment, W-2/W-4/1099, and filing.
-- Math starts near the end of Algebra 1 / start of Algebra 2, probes backward for gaps, then runs ahead (Algebra 2 → precalc → calculus, plus statistics and discrete math).
+- Math starts at the learner's current course, probes backward for gaps, then runs ahead (through precalc and calculus, plus statistics and discrete math).
 - Science leads with the current school science course. The other sciences run ahead of school.
 - Geography and history lead with prep for the current AP social-science course, then broaden.
 - Engineering aligns with the current school engineering course and with FTC mechanical design.
@@ -654,12 +654,12 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - Generators also emit worked-solution `steps()` for examples and feedback.
   - CI runs 10,000 seeds per tier on changed generators and about 500 on the rest, plus a nightly full run. A strand only ships after all its generators pass 10,000. Snapshot tests fail when a fixed seed's output changes without a version bump.
 - **Order:**
-  - **Honest pace:** math's share allows roughly 1–3 new skills a week, about 50–150 a year. With gaps first and statistics or contest work mixed in, Algebra 2 gets under half of that. So in the first school year, "ahead of school" mostly means prep-window reinforcement, with precalc starting the following summer, unless the learner gives math more time.
+  - **Honest pace:** math's share allows roughly 1–3 new skills a week, about 50–150 a year. With gaps first and statistics or contest work mixed in, the current course gets under half of that. So in the first school year, "ahead of school" mostly means prep-window reinforcement, with precalc starting the following summer, unless the learner gives math more time.
   - Gaps first: new-learning slots go 2:1 to gaps versus current-course skills that don't depend on them.
-  - Then the current Algebra 2 class, scoped to the school's course description: no trig or conics; adds matrices, the binomial and remainder theorems, probability, sequences, piecewise functions and interest.
+  - Then the current math course, scoped to the school's course description.
   - Then precalc and calculus.
   - Statistics, discrete and contest strands mix in at about 1 slot in 4.
-  - Inside a school prep window, tagged Algebra 2 sections jump the queue.
+  - Inside a school prep window, tagged sections of the current course jump the queue.
 - **Placement:** a 30-question free-response diagnostic in 3 blocks of 10 across the first sessions, with an "I haven't learned this" button.
   - The pool only goes one course above the learner's current class.
   - Skills inferred as known (not directly tested) are marked *known (placed)* and get no card. The monthly check, and any later miss, catches wrong guesses.
@@ -714,7 +714,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 
 ### Science (phase 4, school-aligned)
 - **Map:** NGSS core ideas (about 80 nodes) across life, physical and earth science plus engineering.
-- **The current school science course leads.** For a biology year that's macromolecules, cells and transport, photosynthesis and respiration, mitosis versus meiosis, then a preview of DNA and genetics. It's aligned by chapter to the class textbook, but the textbook's text is never copied.
+- **The current school science course leads.** It's aligned by chapter to the class textbook, but the textbook's text is never copied.
 - **Item types:**
   - Two-tier predict-and-explain items.
   - Generated calculations and graphs: Punnett squares, dilutions, kinematics, stoichiometry, data reading.
