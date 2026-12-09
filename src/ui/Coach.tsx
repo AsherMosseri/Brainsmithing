@@ -1,7 +1,7 @@
 // Coach: the drive coach's screen. For the queue, the pre-match checklist and
 // the timing card (plain data, so they work in airplane mode). For practice,
-// the timed-calls drill (skill C2) and a mock alliance selection on live
-// FTCScout data (S10). For judging, a presentation timer (J4) and the evidence
+// the timed-calls drill (skill C2), calling real matches (S4) and a mock
+// alliance selection (S10), both on live FTCScout data. For judging, a presentation timer (J4) and the evidence
 // log. Then the team settings. The team number, event code and evidence live
 // only in `st` settings events, never in the code.
 
@@ -11,6 +11,7 @@ import { cleanCycle, cleanDate, cleanEvent, cleanTeam, coachSettings, CYCLE, KEY
 import { checkCount, loadTicks, saveTicks, tickKey } from '../subjects/ftc/ticks.ts'
 import { Drill, type DrillMode } from './CoachDrill.tsx'
 import { EvidenceLog, Presentation } from './CoachJudging.tsx'
+import { RealMatches } from './CoachMatches.tsx'
 import { MockSelection } from './CoachSelection.tsx'
 import { useApp, useDerived } from './ctx.tsx'
 import { arrive } from './focus.ts'
@@ -50,6 +51,7 @@ export function CoachScreen() {
         </div>
         <div className="coach-col">
           <DrillSetup cfg={cfg} mode={mode} setMode={setMode} onStart={() => start(mode)} head={drillHead} />
+          <RealMatches cfg={cfg} />
           <MockSelection cfg={cfg} />
           <Presentation />
           <EvidenceLog />
@@ -62,7 +64,7 @@ export function CoachScreen() {
 }
 
 const PARTS: [string, string][] = [
-  ['coach-checks', 'Checklist'], ['coach-timing', 'Timing'], ['coach-drill', 'Timed calls'], ['coach-select', 'Mock selection'],
+  ['coach-checks', 'Checklist'], ['coach-timing', 'Timing'], ['coach-drill', 'Timed calls'], ['coach-matches', 'Real matches'], ['coach-select', 'Mock selection'],
   ['coach-present', 'Presentation'], ['coach-evidence', 'Evidence log'], ['coach-team', 'Team'],
 ]
 

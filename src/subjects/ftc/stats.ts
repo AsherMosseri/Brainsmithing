@@ -8,7 +8,7 @@ import type { Derived } from '../../engine/fold.ts'
 import { band, recall, RETENTION, type Schedulers } from '../../engine/fsrs.ts'
 import { studyDay } from '../../engine/day.ts'
 import { CARDS } from './cards.ts'
-import { CARD_S, dueCards, FTC, GENERATORS, titleFtc } from './catalog.ts'
+import { CARD_S, DRILL_SKILLS, dueCards, FTC, GENERATORS, titleFtc } from './catalog.ts'
 
 export interface FtcSkillStat { id: string; title: string; pref: number | null; attempts: number }
 
@@ -22,7 +22,7 @@ export interface FtcStats {
   retention: number | null
   /** Questions of cards whose recall has dropped well below target. */
   fading: string[]
-  /** Practice skills answered at least once, in catalog order. */
+  /** Practice skills answered at least once: dive skills in catalog order, then the Coach drills. */
   skills: FtcSkillStat[]
   /** Card review minutes per day for the next 30 days (today first). */
   forecast: number[]
@@ -48,10 +48,11 @@ export function ftcStats(d: Derived, sch: Schedulers, now: Date): FtcStats {
     reviewSuccess: { right, of },
     retention: cards.length ? recallable / cards.length : null,
     fading: started.filter((c) => { const b = band(sch, d.cards[c.id], now); return b === 'fading' || b === 'faded' }).map((c) => c.q),
-    skills: GENERATORS.filter((g) => d.skills[g.id] !== undefined).map((g) => ({
-      id: g.id, title: titleFtc(g.id) ?? g.id,
-      pref: theta !== undefined ? pref(theta, d.skills[g.id].v) : null,
-      attempts: d.skills[g.id].attempts,
+    // Dive practice, then the Coach screen's drills.
+    skills: [...GENERATORS.map((g) => g.id), ...DRILL_SKILLS].filter((id) => d.skills[id] !== undefined).map((id) => ({
+      id, title: titleFtc(id) ?? id,
+      pref: theta !== undefined ? pref(theta, d.skills[id].v) : null,
+      attempts: d.skills[id].attempts,
     })),
     forecast: Array.from({ length: 30 }, (_, i) =>
       Math.round((cards.filter((c) => (i === 0 ? c.dueDay <= today : c.dueDay === today + i)).length * CARD_S) / 6) / 10),

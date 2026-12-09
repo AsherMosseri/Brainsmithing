@@ -22,6 +22,14 @@ const TEAMS = [
   { season: 2026, eventCode: 'XTEST', teamNumber: 900099, isRemote: false, stats: null },
 ]
 const TEAMS_URL = 'https://api.ftcscout.org/rest/v1/events/2026/XTEST/teams'
+const MATCHES_URL = 'https://api.ftcscout.org/rest/v1/events/2026/XTEST/matches'
+const qual = (id: number, red: number[], blue: number[], rs: number, bs: number, played = true) => ({
+  eventCode: 'XTEST', id, hasBeenPlayed: played, tournamentLevel: 'Quals',
+  scores: played ? { red: { totalPointsNp: rs }, blue: { totalPointsNp: bs } } : null,
+  teams: [...red.map((t) => ({ alliance: 'Red', teamNumber: t })), ...blue.map((t) => ({ alliance: 'Blue', teamNumber: t }))],
+})
+// Q1 has the learner's team (900002) on Red: OPR 50 + 80 against 30 + 25. Q2 doesn't: 60 + 40 against 50 + 30, and Red loses.
+const MATCHES = [qual(1, [900001, 900002], [900003, 900004], 120, 60), qual(2, [900005, 900006], [900001, 900003], 70, 95), qual(3, [900007, 900008], [900009, 900010], 0, 0, false)]
 
 async function scan(page: Page, where: string) {
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))))
@@ -287,6 +295,47 @@ test.describe('Coach', () => {
     const sel = page.getByRole('region', { name: 'Mock alliance selection' })
     await sel.getByRole('button', { name: 'Load XTEST rankings' }).click()
     await expect(sel).toContainText('FTCScout has no rankings for XTEST yet.')
+  })
+
+  test('real matches: call each played match from the right side, see the working and the real score, and each call is recorded', async ({ page }) => {
+    await page.route(TEAMS_URL, (r) => r.fulfill({ json: TEAMS }))
+    await page.route(MATCHES_URL, (r) => r.fulfill({ json: MATCHES }))
+    await openCoach(page)
+    await saveTeam(page)
+    const real = page.getByRole('region', { name: 'Real matches' })
+    await real.getByRole('button', { name: 'Load XTEST matches' }).click()
+    await expect(real).toContainText('Match 1 of 2.')
+    for (let n = 0; n < 2; n++) {
+      const id = Number(/(\d+)$/.exec((await real.getByRole('heading', { level: 3 }).textContent()) ?? '')![1])
+      if (id === 1) {
+        await expect(real).toContainText('Going in, Your alliance (Red) was:')
+        await real.getByRole('button', { name: 'Favoured' }).click()
+        await expect(real.locator('.verdict')).toHaveText('Right.')
+        await expect(real).toContainText('Red: 50.0 + 80.0 = 130.0. Blue: 30.0 + 25.0 = 55.0.')
+        await expect(real).toContainText('Red won by 60, as OPR said.')
+      } else {
+        expect(id).toBe(2)
+        await expect(real).toContainText('Going in, Red was:')
+        await real.getByRole('button', { name: 'Toss-up' }).click()
+        await expect(real.locator('.verdict')).toHaveText('Not quite. OPR says favoured.')
+        await expect(real).toContainText('A predicted margin of +20.0 for Red, more than 15: favoured.')
+        await expect(real).toContainText('An upset: Red lost by 25.')
+        await expect(real.getByRole('button', { name: 'Favoured' })).toBeDisabled()
+      }
+      if (n === 0) await scan(page, 'real matches, after a call')
+      await expect(real.getByRole('button', { name: n === 0 ? 'Next match' : 'Finish' })).toBeFocused()
+      await page.keyboard.press('Enter')
+    }
+    await expect(real.getByRole('heading', { level: 3 })).toHaveText('That’s all 2 matches')
+    await expect(real).toContainText('1 of 2 called right.')
+    const calls = await page.evaluate(() => new Promise<{ skill: string; ok: boolean; g: unknown }[]>((resolve) => {
+      const open = indexedDB.open('brainsmithing')
+      open.onsuccess = () => {
+        const q = open.result.transaction('events').objectStore('events').getAll()
+        q.onsuccess = () => { resolve((q.result as { k: string; skill: string; ok: boolean; g: unknown }[]).filter((e) => e.k === 'at' && e.skill === 'ftc.s4')); open.result.close() }
+      }
+    }))
+    expect(calls.map((c) => [c.ok, c.g]).sort()).toEqual([[false, null], [true, null]])
   })
 
   test('team settings save as settings, read back after a reload, and refuse bad values', async ({ page }) => {

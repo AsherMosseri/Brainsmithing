@@ -111,6 +111,11 @@ describe('a day with FTC on', () => {
     expect(st.skills.reduce((t, k) => t + k.attempts, 0)).toBe(dive.length)
     expect(st.forecast.slice(1).reduce((a, b) => a + b, 0)).toBeGreaterThan(0)
     expect(st.reviewSuccess).toEqual({ right: 0, of: 0 })
+    // Coach drills follow the dive skills in Stats, by name.
+    w.d.skills['ftc.s4'] = { v: 0, n: 2, attempts: 2, times: [], lastT: at(1), last3: [] }
+    const after = ftcStats(w.d, sch, new Date(at(1))).skills
+    expect(after.at(-1)).toMatchObject({ id: 'ftc.s4', title: 'Calling real matches', attempts: 2 })
+    expect(after.slice(0, -1).map((k) => k.id)).toEqual(st.skills.map((k) => k.id))
   })
 
   it('brings a due card back in the review, and doesn’t dive two days running', async () => {
@@ -232,6 +237,7 @@ describe('a paused session', () => {
     const d = empty()
     const key = sessionKey(d)
     d.skills['ftc.c2'] = { v: 0.2, n: 4, attempts: 4, times: [], lastT: 1, last3: [] }
+    d.skills['ftc.s4'] = { v: -0.1, n: 2, attempts: 2, times: [], lastT: 1, last3: [] }
     expect(sessionKey(d)).toBe(key)
     d.skills['ftc.r3'] = { v: 0.2, n: 1, attempts: 1, times: [], lastT: 1, last3: [] }
     expect(sessionKey(d)).not.toBe(key)

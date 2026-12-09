@@ -118,3 +118,14 @@
 .evidence li { padding: 10px 0 0; border-bottom: 1px solid var(--line); }
 .evidence li p { margin: 0; text-wrap: pretty; }
 .evidence .ev-meta, .evidence .ev-proof { color: var(--mute); font-size: .9rem; }
+
+/* real matches */
+.real-count { color: var(--mute); font-size: .9rem; margin: 4px 0 10px; }
+.real-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0 0; }
+.real-sides dt { font-weight: 600; }
+.real-sides dd { margin: 6px 0 0; display: flex; justify-content: space-between; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.real-sides dd span { color: var(--mute); }
+.real-q { margin-top: 16px; }
+.real-feedback { margin-top: 16px; display: grid; gap: 6px; }
+.real-feedback p { margin: 0; text-wrap: pretty; }
+.real-note { color: var(--mute); font-size: .85rem; margin-top: 14px; }

@@ -20,7 +20,7 @@ export const genById: ReadonlyMap<string, FtcGenerator> = new Map(GENERATORS.map
 export const cardById: ReadonlyMap<string, Card> = new Map(CARDS.map((c) => [c.id, c]))
 
 /** Skills practised only on the Coach screen (timed calls, mock selection): a paused session ignores them. */
-export const DRILL_SKILLS: ReadonlySet<string> = new Set(['ftc.c2', 'ftc.s10'])
+export const DRILL_SKILLS: ReadonlySet<string> = new Set(['ftc.c2', 'ftc.s4', 'ftc.s10'])
 
 /** Plain names for the skills cards review, in our own words (the track's skill map). */
 export const SKILL_NAMES: Readonly<Record<string, string>> = {
@@ -38,6 +38,9 @@ export const SKILL_NAMES: Readonly<Record<string, string>> = {
   'ftc.j3': 'Portfolio rules',
   'ftc.j4': 'The judging interview',
   'ftc.j8': 'What judges set aside',
+  // Coach-screen drills
+  'ftc.c2': 'Timed calls',
+  'ftc.s4': 'Calling real matches',
 }
 
 export const titleFtc = (id: string): string | undefined =>
