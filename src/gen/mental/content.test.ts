@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXPLANATIONS, MIX_INTRO, equations, lintExplanation } from './content.ts'
 import { TECHNIQUES } from './index.ts'
+import { MIX_A } from './strandA.ts'
 
 const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ')
 
@@ -30,6 +31,13 @@ describe('strand A explanations', () => {
     expect(EXPLANATIONS.has(MIX_INTRO)).toBe(true)
     const errs = [...EXPLANATIONS.values()].flatMap((e) => lintExplanation(e).map((m) => `${e.id}: ${m}`))
     expect(errs).toEqual([])
+  })
+
+  it('mixes every addition and subtraction trick in the pick-your-method round, as its introduction says', () => {
+    // The digit-sum check (A14) checks a sum; it isn't a way to work one out.
+    expect([...MIX_A]).toEqual(TECHNIQUES.map((t) => t.id).filter((id) => id !== 'mm.a14'))
+    expect(EXPLANATIONS.get(MIX_INTRO)?.explanation).toMatch(/^This round mixes all the addition and subtraction methods you know/)
+    expect(TECHNIQUES.some((t) => t.id === MIX_INTRO)).toBe(false) // a round type, not a card (decision 38)
   })
 
   it('describes every tier of every technique in a short plain phrase', () => {
