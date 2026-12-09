@@ -1,14 +1,14 @@
 // Settings: session length, bedtime, timer, shortcuts, theme, Pause, sync,
 // offline storage and backups. Every change is an `st` event, so all devices agree.
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { signOut } from 'firebase/auth'
 import { saved, saveBackup } from '../app/backup.ts'
 import { canSignIn, firebase, PRODUCTION_HOST, signIn } from '../app/firebase.ts'
 import { twelveHour, type Length, type Theme } from '../engine/settings.ts'
 import { BedtimeForm } from './Bedtime.tsx'
 import { Checks } from './Checks.tsx'
-import { useApp, useSettings } from './ctx.tsx'
+import { useApp, useAuth, useSettings } from './ctx.tsx'
 import { Header } from './Header.tsx'
 import { Status } from './Status.tsx'
 
@@ -16,7 +16,7 @@ export function SettingsScreen() {
   const { booted, router } = useApp()
   const { store } = booted
   const s = useSettings()
-  const user = useSyncExternalStore((fn) => booted.onUser(fn), () => booted.signedIn())
+  const { user, known, refused, error } = useAuth()
   const [editBed, setEditBed] = useState(false)
   const [persisted, setPersisted] = useState<boolean | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -105,7 +105,9 @@ export function SettingsScreen() {
           </>
         ) : canSignIn(location.host) ? (
           <>
-            <p className="lead">Not signed in: answers stay on this device until you sign in.</p>
+            <p className="lead">{known ? 'Not signed in: answers stay on this device until you sign in.' : 'Checking sign-in…'}</p>
+            {refused && <p className="note" role="status">{refused} isn’t the account this app belongs to, so it was signed out. Sign in with the app’s own Google account.</p>}
+            {error && !refused && <p className="note" role="status">Sign-in didn’t finish ({error}). Try again; if it keeps failing, note the code.</p>}
             <button type="button" className="secondary" onClick={() => void signIn(firebase().auth).catch(() => signIn(firebase().auth, 'popup'))}>Sign in with Google</button>
           </>
         ) : (

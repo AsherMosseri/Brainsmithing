@@ -13,7 +13,7 @@ import { settingsOf } from '../engine/settings.ts'
 import type { MentalSession } from '../subjects/mental/runner.ts'
 import { BedtimeForm } from './Bedtime.tsx'
 import { FirstSwap } from './FirstSwap.tsx'
-import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
+import { likelyInput, useApp, useAuth, useDerived, useNow } from './ctx.tsx'
 import { backupText, minutesText } from './format.ts'
 import { Header } from './Header.tsx'
 import { Contours } from './icons.tsx'
@@ -84,7 +84,7 @@ export function Home() {
   const doneToday = d.lastEnd?.day === today && !paused
   const askBedtime = s.bedtime === null && d.settings['asked.bedtime'] === undefined
   const install = !hideInstall && installAdvice(currentEnv()) === 'ios'
-  const user = booted.signedIn()
+  const { user, known: authKnown } = useAuth()
   const signInHere = canSignIn(location.host)
   const unsynced = store.sync.unsyncedSince !== null || store.sync.pending > 0
   const skew = booted.clockSkew()
@@ -135,7 +135,7 @@ export function Home() {
             <button type="button" className="linkish" onClick={() => void backup()}>Save a backup</button>
           </p>
         )}
-        {!user && signInHere && <p className="note">Not signed in, so answers stay on this device. Sign in from Settings to sync them.</p>}
+        {!user && authKnown && signInHere && <p className="note">Not signed in, so answers stay on this device. Sign in from Settings to sync them.</p>}
         {user && unsynced && <p className="note">Some answers haven’t reached the server yet. They’re safe on this device and sync when you’re online.</p>}
         {isSkewed(skew) && skew !== null && (
           <p className="note">This device’s clock is off by about {Math.round(Math.abs(skew) / 60_000)} minutes. Set it to update automatically, or reviews may land on the wrong day.</p>

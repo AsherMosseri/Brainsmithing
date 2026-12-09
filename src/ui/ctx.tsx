@@ -29,6 +29,23 @@ export function useDerived(): Derived {
   return useSyncExternalStore((fn) => booted.store.subscribe(fn), () => booted.store.derived)
 }
 
+export interface AuthView {
+  user: ReturnType<Booted['signedIn']>
+  /** Firebase has said whether anyone is signed in (until then, say nothing about it). */
+  known: boolean
+  /** The email of a non-owner account that was just signed out. */
+  refused: string | null
+  /** The error code from a sign-in redirect that didn't finish. */
+  error: string | null
+}
+
+/** Sign-in state, re-rendered when any part of it changes (not just the user). */
+export function useAuth(): AuthView {
+  const { booted } = useApp()
+  useSyncExternalStore((fn) => booted.onUser(fn), () => `${booted.signedIn()?.uid ?? ''}|${booted.authKnown()}|${booted.refused() ?? ''}|${booted.signInError() ?? ''}`)
+  return { user: booted.signedIn(), known: booted.authKnown(), refused: booted.refused(), error: booted.signInError() }
+}
+
 export function useSettings(): Settings {
   return settingsOf(useDerived())
 }
