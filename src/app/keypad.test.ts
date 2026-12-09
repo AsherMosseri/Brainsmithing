@@ -37,6 +37,13 @@ describe('keypad', () => {
     expect(display('')).toBe('')
   })
   it('maps hardware keys', () => {
-    expect(['7', '.', ',', '-', 'Backspace', 'Delete', 'Enter', 'h'].map(fromKeyboard)).toEqual(['7', '.', '.', '−', 'del', 'clear', null, null])
+    expect(['7', '.', ',', '-', 'Backspace', 'Delete', 'Enter', 'h'].map((k) => fromKeyboard(k))).toEqual(['7', '.', null, '−', 'del', 'clear', null, null])
+    expect(fromKeyboard(',', 'NumpadDecimal')).toBe('.')
+  })
+  it('reads a typed thousands comma as grouping, not a point', () => {
+    const typed = (s: string) => [...s].map((ch) => fromKeyboard(ch)).filter((k): k is Key => k !== null).reduce(press, '')
+    expect(typed('1,017')).toBe('1017')
+    expect(plain(parseTyped(typed('1,017'))!)).toBe('1017')
+    expect(typed('1,000')).toBe('1000')
   })
 })

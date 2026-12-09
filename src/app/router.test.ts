@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createRouter, isAppPath, screenOf, type WinLike } from './router.ts'
+import { createRouter, screenOf, type WinLike } from './router.ts'
 
 function fakeWin(path: string) {
   const stack = [path]
@@ -23,10 +23,6 @@ describe('router', () => {
     expect(screenOf('/settings/')).toBe('settings')
     expect(screenOf('/nope')).toBe('home')
     expect(screenOf('/')).toBe('home')
-  })
-  it('leaves server paths to the server', () => {
-    for (const p of ['/__/auth/handler', '/api/grade', '/diag/', '/diag', '/samples/', '/licenses.txt', '/bank/mm.1.json']) expect(isAppPath(p), p).toBe(false)
-    for (const p of ['/', '/stats', '/session', '/diagram']) expect(isAppPath(p), p).toBe(true)
   })
   it('pushes history entries, never a hash, and follows Back', () => {
     const f = fakeWin('/')

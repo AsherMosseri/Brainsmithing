@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actionFor, isControl, isPhysicalKey, type Context } from './shortcuts.ts'
+import { actionFor, isControl, isHeld, isPhysicalKey, type Context } from './shortcuts.ts'
 
 const el = (tagName: string, attrs: Record<string, string> = {}, editable = false) => ({
   tagName, isContentEditable: editable,
@@ -42,6 +42,18 @@ describe('shortcuts', () => {
     expect(actionFor({ key: 'Escape', target: body }, off)).toEqual({ do: 'pause' })
     expect(actionFor({ key: 'r', metaKey: true, target: body }, choices)).toBeNull()
     expect(actionFor({ key: '1', isComposing: true, target: body }, choices)).toBeNull()
+  })
+  it('ignores a held Enter or Space, but lets Backspace and digits repeat', () => {
+    expect(actionFor({ key: 'Enter', repeat: true, target: body }, keypad)).toBeNull()
+    expect(actionFor({ key: ' ', repeat: true, target: body }, choices)).toBeNull()
+    expect(isHeld({ key: 'Enter', repeat: true })).toBe(true)
+    expect(isHeld({ key: 'Enter' })).toBe(false)
+    expect(actionFor({ key: 'Backspace', repeat: true, target: body }, keypad)).toEqual({ do: 'type', key: 'del' })
+    expect(actionFor({ key: '4', repeat: true, target: body }, keypad)).toEqual({ do: 'type', key: '4' })
+  })
+  it('types a numeric keypad decimal as a point, and skips a thousands comma', () => {
+    expect(actionFor({ key: ',', target: body }, keypad)).toBeNull()
+    expect(actionFor({ key: ',', code: 'NumpadDecimal', target: body }, keypad)).toEqual({ do: 'type', key: '.' })
   })
   it('shows key hints after a real keypress, not a lone modifier', () => {
     expect(isPhysicalKey({ key: 'Shift' })).toBe(false)

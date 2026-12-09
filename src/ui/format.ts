@@ -1,7 +1,25 @@
 // Words and numbers as the screens show them.
 
+import { display } from '../app/keypad.ts'
 import type { BlockKind } from '../engine/session.ts'
 import { byId } from '../gen/mental/index.ts'
+
+const yesNo = (a: string) => a === 'yes' || a === 'no'
+/** An answer as typed or keyed ("-1234.5" or "−1234.5" -> "−1,234.5"); yes and no stay lower case, mid-sentence. */
+const shown = (a: string) => (yesNo(a) ? a : display(a.replace('-', '−')))
+
+/** The verdict after a miss, with the right answer. */
+export const missText = (answer: string) => (yesNo(answer) ? `Not quite. The answer is ${answer}.` : `Not quite. It’s ${shown(answer)}.`)
+/** What was answered, under a miss. */
+export const yoursText = (resp: string) => (yesNo(resp) ? `You chose ${resp}.` : `You wrote ${shown(resp)}.`)
+
+const WEEK = 7 * 86_400_000
+/** The backup nudge: since this device's last backup, or that it has never saved one. */
+export function backupText(lastBackup: number | null, now: number): string {
+  if (lastBackup === null) return 'This device hasn’t saved a backup yet.'
+  const weeks = Math.max(2, Math.floor((now - lastBackup) / WEEK))
+  return `It’s been ${weeks} weeks since this device saved a backup.`
+}
 
 export const longDate = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
 export const shortDate = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })

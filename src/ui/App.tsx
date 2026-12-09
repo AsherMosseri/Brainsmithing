@@ -4,11 +4,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { boot, type Booted } from '../app/boot.ts'
 import { registerServiceWorker } from '../app/register-sw.ts'
-import { createRouter } from '../app/router.ts'
-import { applyTheme, themeFor } from '../app/theme.ts'
+import { createRouter, type Screen } from '../app/router.ts'
+import { applyTheme, cacheTheme, lightWindows, themeFor } from '../app/theme.ts'
 import { isLight } from '../engine/settings.ts'
 import { About } from './About.tsx'
 import { Ctx, useNow, useScreen, useSettings, type AppCtx } from './ctx.tsx'
+import { arrive } from './focus.ts'
 import { Home } from './Home.tsx'
 import { SessionScreen } from './Session.tsx'
 import { SettingsScreen } from './Settings.tsx'
@@ -41,14 +42,21 @@ export default function App() {
   return (
     <Ctx.Provider value={ctx}>
       <Theme />
-      <Screens />
+      <main><Screens /></main>
     </Ctx.Provider>
   )
 }
 
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing' }
+
 function Screens() {
   const screen = useScreen(router)
-  useEffect(() => { window.scrollTo(0, 0) }, [screen])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.title = TITLES[screen]
+    // A session moves focus itself, item by item (Session.tsx).
+    if (screen !== 'session') arrive(document.querySelector<HTMLElement>('main h1'))
+  }, [screen])
   switch (screen) {
     case 'session': return <SessionScreen />
     case 'stats': return <Stats />
@@ -64,5 +72,9 @@ function Theme() {
   const now = useNow()
   const shown = themeFor(s.theme, isLight(now, s))
   useEffect(() => { applyTheme(shown) }, [shown])
+  // What index.html's head script needs at the next launch: refreshed daily and when the setting or the times change.
+  const day = now.toDateString()
+  const times = JSON.stringify({ bedtime: s.bedtime, wake: s.wake })
+  useEffect(() => { cacheTheme(s.theme, lightWindows(new Date(), JSON.parse(times))) }, [s.theme, times, day])
   return null
 }

@@ -20,14 +20,17 @@ function SpeedCheck() {
     <section className="section">
       <h2>Speed check</h2>
       <p className="lead">Times how fast this device works out your progress from a made-up history of answers. Nothing is saved. Takes up to half a minute.</p>
-      {state === 'running' ? <p role="status">Running…</p>
-        : state instanceof Error ? <p role="status">The check failed: {state.message}</p>
-        : state !== 'idle' ? (
-          <ul className="rows" role="status">
-            <li><span className="k">{n(QUICK_N)} answers, as at startup<small>Target under {n(QUICK_TARGET_MS)} ms.</small></span><span className="v">{n(Math.round(state.quickMs))} ms</span></li>
-            <li><span className="k">{n(BIG_N)} answers, in the background<small>Target under {BIG_TARGET_MS / 1000} seconds.</small></span><span className="v">{(state.bigMs / 1000).toFixed(1)} s</span></li>
-          </ul>
-        ) : null}
+      {/* Always in the page, so each result is announced; the list keeps its list role inside it. (.rows only styles what's inside.) */}
+      <div className="rows" role="status">
+        {state === 'running' ? <p>Running…</p>
+          : state instanceof Error ? <p>The check failed: {state.message}</p>
+          : state !== 'idle' ? (
+            <ul>
+              <li><span className="k">{n(QUICK_N)} answers, as at startup<small>Target under {n(QUICK_TARGET_MS)} ms.</small></span><span className="v">{n(Math.round(state.quickMs))} ms</span></li>
+              <li><span className="k">{n(BIG_N)} answers, in the background<small>Target under {BIG_TARGET_MS / 1000} seconds.</small></span><span className="v">{(state.bigMs / 1000).toFixed(1)} s</span></li>
+            </ul>
+          ) : null}
+      </div>
       {state !== 'running' && <button type="button" className="secondary" onClick={() => void run()}>{state === 'idle' ? 'Run the speed check' : 'Run it again'}</button>}
     </section>
   )
@@ -37,7 +40,7 @@ export function About() {
   return (
     <div className="screen">
       <Header at="about" />
-      <h1 className="page-title">About Brainsmithing</h1>
+      <h1 className="page-title" tabIndex={-1}>About Brainsmithing</h1>
       <div className="prose">
         <p>A learning app that picks what to work on each day: short sessions that mix quick practice with deeper lessons, reviewed just before you’d forget. No streaks, no levels, nothing that nags.</p>
         <p>Questions in mental math and math are made by code, so they never run out, and every one is checked by a second, independent calculation.</p>
@@ -47,14 +50,14 @@ export function About() {
         <ul className="rows">
           <li><span className="k">Mental-math explanations<small>Written for Brainsmithing and checked by code and a blind solver. CC BY-SA 4.0.</small></span></li>
           <li><span className="k">Scheduling<small>ts-fsrs (MIT) and srs-kit (BSD-3-Clause), from the Open Spaced Repetition project.</small></span></li>
-          <li><span className="k">Type<small>Alegreya and Alegreya Sans by the Alegreya Project Authors (Huerta Tipográfica), SIL Open Font License 1.1: <a href="/fonts/OFL-Alegreya.txt">Alegreya</a>, <a href="/fonts/OFL-AlegreyaSans.txt">Alegreya Sans</a>.</small></span></li>
+          <li><span className="k">Type<small>Alegreya and Alegreya Sans by the Alegreya Project Authors (Huerta Tipográfica), SIL Open Font License 1.1: <a href="/fonts/OFL-Alegreya.txt" target="_blank" rel="noopener">Alegreya</a>, <a href="/fonts/OFL-AlegreyaSans.txt" target="_blank" rel="noopener">Alegreya Sans</a>.</small></span></li>
           <li><span className="k">App code<small>MIT licence.</small></span></li>
         </ul>
       </section>
       <SpeedCheck />
       <section className="section">
         <h2>Licences</h2>
-        <p className="lead">The full notice of every package bundled into the app: <a href="/licenses.txt">licenses.txt</a>.</p>
+        <p className="lead">The full notice of every package bundled into the app: <a href="/licenses.txt" target="_blank" rel="noopener">licenses.txt</a>.</p>
       </section>
       <div className="spacer" />
     </div>

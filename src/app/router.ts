@@ -6,9 +6,6 @@ export type Screen = 'home' | 'session' | 'stats' | 'settings' | 'about'
 const PATHS: Record<Screen, string> = { home: '/', session: '/session', stats: '/stats', settings: '/settings', about: '/about' }
 const BY_PATH = new Map(Object.entries(PATHS).map(([s, p]) => [p, s as Screen]))
 
-/** Paths the server answers itself (sign-in proxy, functions, test pages, static files); links there load normally. */
-const SERVER = [/^\/__\//, /^\/api\//, /^\/bank\//, /^\/diag(\/|$)/, /^\/samples(\/|$)/, /\.[a-z0-9]+$/i]
-
 export const pathOf = (s: Screen) => PATHS[s]
 
 /** The screen for a path; unknown paths go home. A trailing slash is ignored. */
@@ -16,9 +13,6 @@ export function screenOf(pathname: string): Screen {
   const p = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
   return BY_PATH.get(p) ?? 'home'
 }
-
-/** Whether a same-origin link should switch screens in the app rather than load a page. */
-export const isAppPath = (pathname: string) => !SERVER.some((re) => re.test(pathname))
 
 export interface WinLike {
   location: { pathname: string }

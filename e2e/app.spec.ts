@@ -39,6 +39,35 @@ async function answer(page: Page, right: boolean) {
   await expect(page.locator('.verdict')).toBeVisible()
 }
 
+/** From a fresh Today to the first baseline item, copying the five numbers with the keyboard or the on-screen keypad. */
+async function toBaseline(page: Page, by: 'keys' | 'pad' = 'keys') {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Not now' }).first().click()
+  await page.getByRole('button', { name: 'Begin' }).click()
+  await page.getByRole('button', { name: /^Start/ }).click()
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('.count')).toHaveText(`${i + 1} of 5`)
+    const n = ((await page.locator('.prompt').textContent()) ?? '').replace(/,/g, '')
+    for (const ch of n) {
+      if (by === 'keys') await page.keyboard.press(ch)
+      else await page.getByRole('button', { name: ch, exact: true }).click()
+    }
+    if (by === 'keys') await page.keyboard.press('Enter')
+    else await page.getByRole('button', { name: /^Next/ }).click()
+  }
+  await expect(page.locator('.sess-head .block')).toHaveText('Getting a baseline')
+}
+
+/** Answers right until a typed (not yes/no) item is on screen. */
+async function toTypedItem(page: Page) {
+  for (let i = 0; await page.getByRole('button', { name: /^Yes/ }).count(); i++) {
+    if (i > 20) throw new Error('no typed item')
+    await answer(page, true)
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.verdict')).toHaveCount(0)
+  }
+}
+
 test.use({ viewport: { width: 390, height: 844 } })
 
 test('first launch: baseline, first lesson, pause and resume, stats', async ({ page }) => {
@@ -121,6 +150,89 @@ test('first launch: baseline, first lesson, pause and resume, stats', async ({ p
   // The confirmation shows where the button is, not scrolled off at the top.
   await page.getByRole('button', { name: 'Save a backup' }).click()
   await expect(page.getByText('Backup downloaded.')).toBeInViewport()
+  // Announced: the status region was in the page, empty, before the message arrived.
+  await expect(page.getByRole('status').filter({ hasText: 'Backup downloaded.' })).toHaveCount(1)
   await shot(page, '12-settings')
   expect(errors).toEqual([])
+})
+
+test('keys pressed while an answer is saved don’t change it', async ({ page }) => {
+  await toBaseline(page)
+  await toTypedItem(page)
+  const right = solve((await page.locator('.prompt').first().textContent()) ?? '')
+  const wrong = right === '1' ? '2' : '1'
+  await page.keyboard.press(wrong)
+  // Enter, then a digit in the same moment, before the answer has been saved.
+  await page.evaluate(() => { for (const key of ['Enter', '6']) document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })) })
+  await expect(page.locator('.verdict')).toBeVisible()
+  await expect(page.locator('.yours')).toHaveText(`You wrote ${wrong}.`)
+  await expect(page.locator('.answer')).toHaveText(wrong)
+})
+
+test('the timing check runs once on a device, whichever input it was typed with', async ({ page }) => {
+  // A desktop browser expects the keyboard; the numbers are clicked on the keypad instead.
+  await toBaseline(page, 'pad')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'End this session' }).click()
+  await page.getByRole('button', { name: 'Start another' }).click()
+  await expect(page.locator('.sess-head .block')).toBeVisible()
+  await expect(page.locator('.sess-head .block')).not.toHaveText('Timing check')
+})
+
+test('Next stays on screen under long feedback on a short phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 })
+  await toBaseline(page)
+  await toTypedItem(page)
+  await answer(page, false)
+  await expect(page.locator('.feedback .steps')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(page.getByRole('button', { name: /^Next/ })).toBeInViewport({ ratio: 1 })
+})
+
+test('“Hide for now” keeps the install tip away until the app is next opened', async ({ browser }) => {
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  })
+  const page = await ctx.newPage()
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Not now' }).click()
+  const tip = page.getByText('Add Brainsmithing to your Home Screen.')
+  await expect(tip).toBeVisible()
+  await page.getByRole('button', { name: 'Hide for now' }).click()
+  await expect(tip).toHaveCount(0)
+  await page.getByRole('link', { name: 'Stats' }).click()
+  await page.getByRole('link', { name: 'Today' }).click()
+  await expect(page.getByRole('button', { name: 'Begin' })).toBeVisible()
+  await expect(tip).toHaveCount(0)
+  await page.reload()
+  await expect(tip).toBeVisible()
+  await ctx.close()
+})
+
+test('Enter after clicking a block-end choice goes on with that choice', async ({ page }) => {
+  test.setTimeout(120_000)
+  await toBaseline(page)
+  // A few misses leave tricks to teach, so a lesson follows the baseline.
+  for (let n = 0; !(await page.getByRole('heading', { name: /baseline done/ }).count()); n++) {
+    if (n > 60) throw new Error('the baseline never ended')
+    await answer(page, n % 4 !== 1)
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.verdict')).toHaveCount(0)
+  }
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Worked example')).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.worked')).toHaveCount(0)
+  for (let n = 0; !(await page.getByRole('heading', { name: /done\.$/ }).count()); n++) {
+    if (n > 30) throw new Error('the lesson never ended')
+    await answer(page, true)
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.verdict')).toHaveCount(0)
+  }
+  const ended = (await page.getByRole('heading', { level: 1 }).textContent()) ?? ''
+  await page.getByRole('radio', { name: 'Harder' }).click()
+  await expect(page.getByRole('radio', { name: 'Harder' })).toBeChecked()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: ended })).toHaveCount(0)
 })
