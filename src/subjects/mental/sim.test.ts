@@ -10,7 +10,7 @@ import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import { beingLearned, needsPractice, ORDER, statusOf } from './catalog.ts'
 import { answerText } from './items.ts'
-import { itemSeconds, MAX_LEARNING, MINUTES, planDay } from './plan.ts'
+import { itemSeconds, LIGHT_MINUTES, MAX_LEARNING, MINUTES, planDay, type Length } from './plan.ts'
 import { MentalSession } from './runner.ts'
 
 let sch: Schedulers
@@ -19,9 +19,16 @@ beforeAll(async () => { sch = await createSchedulers() })
 const DAY = 86_400_000
 const start = new Date(2026, 11, 7, 17).getTime()
 
-interface DayLog { day: number; mode: string; planned: number; cap: number; ms: number; budgetMs: number; learning: number; started: number; maxOverdue: number; left: number; cards: number; fresh: number; needs: boolean; practiceS: number }
+interface DayLog { day: number; mode: string; kinds: string[]; planned: number; cap: number; ms: number; budgetMs: number; learning: number; started: number; maxOverdue: number; left: number; cards: number; fresh: number; needs: boolean; practiceS: number }
 
-async function simulate(days: number, skip: (day: number) => boolean, seed: string): Promise<DayLog[]> {
+interface SimOpts {
+  len?: Length
+  /** Days the session starts after bedtime (light review only). */
+  light?: (day: number) => boolean
+}
+
+async function simulate(days: number, skip: (day: number) => boolean, seed: string, opts: SimOpts = {}): Promise<DayLog[]> {
+  const len = opts.len ?? 10
   const learner = rng(`learner:${seed}`)
   let d: Derived = empty()
   let seq = 0, lastT = 0
@@ -31,7 +38,9 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
     let clock = start + day * DAY
     const today = studyDay(new Date(clock))
     const overdue = Object.values(d.cards).filter((c) => isDue(c, today)).map((c) => today - c.dueDay)
-    const plan = planDay({ d, now: new Date(clock), len: 10, light: false, paused: false, sch }, rng(`${seed}:${day}`))
+    const light = opts.light?.(day) ?? false
+    const plan = planDay({ d, now: new Date(clock), len, light, paused: false, sch }, rng(`${seed}:${day}`))
+    const secs = itemSeconds(d)
     const needs = needsPractice(d, today)
     const startedBefore = ORDER.filter((id) => d.marks[id]?.started === today).length
     const record = async (ev: NewEv): Promise<Stored> => {
@@ -58,8 +67,9 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
     expect(v.type).toBe('done')
     d = run.derived
     logs.push({
-      day, mode: plan.mode, planned: plan.planned,
-      cap: Math.floor((MINUTES[10].review * 60) / itemSeconds(d)),
+      day, mode: plan.mode, kinds: plan.blocks.map((b) => b.kind), planned: plan.planned,
+      // The review cap as planned (from the seconds per item before the session).
+      cap: Math.floor(((light ? LIGHT_MINUTES : MINUTES[len].review) * 60) / secs),
       ms: clock - t0,
       budgetMs: plan.blocks.reduce((s, b) => s + (b.budgetS ?? 0), 0) * 1000,
       // Tricks being learned (a placed trick that lapses into a card is a review, not new learning).
@@ -118,5 +128,51 @@ describe('a year of sessions', () => {
     // No practice block when nothing needs practice (decision 49).
     for (const l of logs) if (!l.needs) expect(l.practiceS, `day ${l.day}`).toBe(0)
   })
+})
+
+describe('two years of sessions at each length', () => {
+  // Six days a week, a week off in month 7 and two weeks off in month 16, and
+  // now and then a session after bedtime (light review only).
+  const BREAKS = [[200, 207], [480, 494]]
+  const off = (day: number) => day % 7 === 6 || BREAKS.some(([a, b]) => day >= a && day < b)
+  const late = (day: number) => day % 13 === 5
+
+  for (const len of [10, 20, 30] as const) {
+    it(`${len}-minute sessions keep the planner’s promises at months 1, 3, 12 and 24`, { timeout: 120_000 }, async () => {
+      const logs = await simulate(730, off, `two-years:${len}`, { len, light: late })
+      for (const l of logs) {
+        expect(l.learning, `day ${l.day}`).toBeLessThanOrEqual(MAX_LEARNING)
+        expect(l.started, `day ${l.day}`).toBeLessThanOrEqual(1)
+        expect(l.planned, `day ${l.day}`).toBeLessThanOrEqual(l.cap)
+        if (late(l.day)) {
+          // After bedtime: reviews only, nothing new, about 10 minutes at most.
+          expect(l.mode, `day ${l.day}`).toBe('light')
+          expect(l.kinds.every((k) => k === 'review'), `day ${l.day}`).toBe(true)
+          expect(l.started, `day ${l.day}`).toBe(0)
+          expect(l.ms, `day ${l.day}`).toBeLessThanOrEqual((LIGHT_MINUTES + 1) * 60_000)
+        } else if (l.day > 0 && l.budgetMs > 0) expect(l.ms, `day ${l.day}`).toBeLessThanOrEqual(l.budgetMs + 8 * 60_000)
+      }
+      for (const month of [1, 3, 12, 24]) {
+        const window = logs.filter((l) => l.day >= (month - 1) * 30 && l.day < month * 30)
+        expect(window.length, `month ${month}`).toBeGreaterThan(20)
+        // Carried-over overflow clears within about 2 sessions (outside catch-up).
+        for (const l of window) {
+          if (l.mode !== 'normal' || l.left === 0) continue
+          const i = logs.indexOf(l)
+          expect(logs.slice(i + 1, i + 3).some((x) => x.left === 0), `month ${month}, day ${l.day}`).toBe(true)
+        }
+        // The backlog doesn't grow week over week.
+        const weekly = [0, 1, 2, 3].map((w) => Math.max(0, ...window.filter((l) => l.mode === 'normal' && Math.floor((l.day - (month - 1) * 30) / 7) === w).map((l) => l.left)))
+        for (let w = 1; w < weekly.length; w++) expect(weekly[w], `month ${month}, week ${w + 1}: ${weekly.join(', ')}`).toBeLessThanOrEqual(Math.max(2, weekly[w - 1]))
+      }
+      // Catch-up after each break ends within 9 sessions (the load simulation's 6 for a week, 8 to 9 for two).
+      for (const [, end] of BREAKS) {
+        const after = logs.filter((l) => l.day >= end && l.mode !== 'light')
+        expect(after.findIndex((l) => l.mode === 'normal'), `after day ${end}`).toBeLessThanOrEqual(9)
+      }
+      // Every strand-A trick is placed or started within 4 months.
+      expect(logs.find((l) => l.day >= 120)!.fresh).toBe(0)
+    })
+  }
 })
 
