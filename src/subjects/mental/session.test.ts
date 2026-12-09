@@ -20,11 +20,13 @@ type Policy = (v: ItemView, ctx: { seen: Map<string, number> }) => [string, numb
 const right = (v: ItemView): string => answerText(v.served.problem)
 const wrong = (v: ItemView): string => (v.served.problem.answer.kind === 'yesno' ? (right(v) === 'yes' ? 'no' : 'yes') : '999999')
 
-interface World { d: Derived; events: Stored[]; clock: number; seq: number }
-const newWorld = (start: Date): World => ({ d: empty(), events: [], clock: start.getTime(), seq: 0 })
+/** `n` counts sessions: seeds come from it, not the clock, whose epoch differs by time zone. */
+interface World { d: Derived; events: Stored[]; clock: number; seq: number; n: number }
+const newWorld = (start: Date): World => ({ d: empty(), events: [], clock: start.getTime(), seq: 0, n: 0 })
 
 async function session(w: World, policy: Policy, opts: { len?: Length; light?: boolean; paused?: boolean; seed?: string } = {}) {
-  const plan = planDay({ d: w.d, now: new Date(w.clock), len: opts.len ?? 10, light: opts.light ?? false, paused: opts.paused ?? false }, rng(opts.seed ?? String(w.clock)))
+  const seed = opts.seed ?? `w${w.n++}`
+  const plan = planDay({ d: w.d, now: new Date(w.clock), len: opts.len ?? 10, light: opts.light ?? false, paused: opts.paused ?? false }, rng(seed))
   let lastT = w.events.at(-1)?.t ?? 0
   const record = async (ev: NewEv): Promise<Stored> => {
     const t = nextTime(w.clock, lastT)
@@ -33,7 +35,7 @@ async function session(w: World, policy: Policy, opts: { len?: Length; light?: b
     w.events.push(s)
     return s
   }
-  const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed: opts.seed ?? String(w.clock), copyMs: 2000 }, plan)
+  const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed, copyMs: 2000 }, plan)
   let v = await run.start()
   const seen = new Map<string, number>()
   for (let guard = 0; guard < 500 && v.type !== 'done'; guard++) {
