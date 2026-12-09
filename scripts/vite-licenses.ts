@@ -3,12 +3,16 @@
 // strips these notices from the shipped JS, and MIT, BSD and the like require
 // them; the About screen links to this file. The service worker is built
 // separately, so its packages (Workbox) are listed by name in `extra`.
+// A package that ships no licence file (Firebase's) gets the standard text of
+// the licence it names, from scripts/licenses/<SPDX id>.txt. One with neither
+// fails the build, unless it's listed in `allowMissing`.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
 const LICENSE_FILE = /^(licen[sc]e|copying|notice)(\.(md|txt))?$/i
+const STORED = join(import.meta.dirname, 'licenses')
 
 /** "/x/node_modules/@scope/pkg/dist/a.js" -> the package's root folder, innermost node_modules. */
 export function packageRoot(id: string): string | null {
@@ -20,9 +24,9 @@ export function packageRoot(id: string): string | null {
   return join(clean.slice(0, i), 'node_modules', name)
 }
 
-interface Pkg { name: string; version: string; license: string; text: string }
+export interface Pkg { name: string; version: string; license: string; text: string }
 
-function readPkg(root: string): Pkg | null {
+export function readPkg(root: string): Pkg | null {
   const pj = join(root, 'package.json')
   if (!existsSync(pj)) return null
   const p = JSON.parse(readFileSync(pj, 'utf8')) as { name: string; version: string; license?: string | { type: string } }
@@ -31,7 +35,43 @@ function readPkg(root: string): Pkg | null {
   return { name: p.name, version: p.version, license, text: file ? readFileSync(join(root, file), 'utf8').trim() : '' }
 }
 
-export function licenses(opts: { extra?: string[]; file?: string } = {}): Plugin {
+/** The standard text of an SPDX licence id, when scripts/licenses has it. */
+export function storedText(license: string, dir = STORED): string | null {
+  if (!/^[A-Za-z0-9.+-]+$/.test(license)) return null
+  const f = join(dir, `${license}.txt`)
+  return existsSync(f) ? readFileSync(f, 'utf8').trim() : null
+}
+
+/** licenses.txt's body, and the packages left with no licence text at all. */
+export function notices(pkgs: readonly Pkg[], opts: { allowMissing?: readonly string[]; stored?: (license: string) => string | null } = {}) {
+  const stored = opts.stored ?? storedText
+  const byName = new Map(pkgs.map((p) => [`${p.name}@${p.version}`, p]))
+  const list = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
+  const missing: string[] = []
+  // Packages with the same notice text (Firebase's many parts, Workbox's) share one copy.
+  const groups = new Map<string, Pkg[]>()
+  for (const p of list) {
+    let text = p.text
+    if (!text) {
+      const std = stored(p.license)
+      if (std) text = `No license file is shipped with this package. This is the standard text of the license it names (${p.license}).\n\n${std}`
+      else {
+        if (!opts.allowMissing?.includes(p.name)) missing.push(p.name)
+        text = `License: ${p.license}. No license file is shipped with this package.`
+      }
+    }
+    groups.set(text, [...(groups.get(text) ?? []), p])
+  }
+  const rule = '='.repeat(72)
+  const body = [
+    'Brainsmithing includes these open-source packages. Their notices follow.',
+    '',
+    ...[...groups].map(([text, ps]) => `${rule}\n${ps.map((p) => `${p.name} ${p.version} (${p.license})`).join('\n')}\n${rule}\n${text}\n`),
+  ].join('\n')
+  return { body, missing }
+}
+
+export function licenses(opts: { extra?: string[]; file?: string; allowMissing?: string[] } = {}): Plugin {
   return {
     name: 'brainsmithing-licenses',
     apply: 'build',
@@ -40,22 +80,11 @@ export function licenses(opts: { extra?: string[]; file?: string } = {}): Plugin
       for (const id of this.getModuleIds()) { const r = packageRoot(id); if (r) roots.add(r) }
       for (const name of opts.extra ?? []) roots.add(join(process.cwd(), 'node_modules', name))
       const pkgs = [...roots].map(readPkg).filter((p): p is Pkg => p !== null)
-      const byName = new Map(pkgs.map((p) => [`${p.name}@${p.version}`, p]))
-      const list = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
-      const missing = list.filter((p) => !p.text)
-      if (missing.length) this.warn(`no license file in: ${missing.map((p) => p.name).join(', ')}`)
-      // Packages with the same notice text (Firebase's many parts, Workbox's) share one copy.
-      const groups = new Map<string, Pkg[]>()
-      for (const p of list) {
-        const text = p.text || `License: ${p.license}. No license file is shipped with this package.`
-        groups.set(text, [...(groups.get(text) ?? []), p])
+      const { body, missing } = notices(pkgs, opts)
+      if (missing.length) {
+        this.error(`No license text for ${missing.join(', ')}. Add the standard text as scripts/licenses/<SPDX id>.txt, `
+          + 'or list the package in allowMissing (vite.config.ts) once its terms are checked.')
       }
-      const rule = '='.repeat(72)
-      const body = [
-        'Brainsmithing includes these open-source packages. Their notices follow.',
-        '',
-        ...[...groups].map(([text, ps]) => `${rule}\n${ps.map((p) => `${p.name} ${p.version} (${p.license})`).join('\n')}\n${rule}\n${text}\n`),
-      ].join('\n')
       this.emitFile({ type: 'asset', fileName: opts.file ?? 'licenses.txt', source: body })
     },
   }
