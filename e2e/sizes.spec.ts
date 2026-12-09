@@ -95,7 +95,7 @@ for (const size of SIZES) {
 
         await page.keyboard.press('Escape')
         await expect(page.getByRole('button', { name: 'Resume' })).toBeInViewport()
-        for (const tab of ['Stats', 'Settings']) {
+        for (const tab of ['Stats', 'Coach', 'Settings']) {
           await page.getByRole('link', { name: tab }).click()
           await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
           await fitsWidth(page, tab)

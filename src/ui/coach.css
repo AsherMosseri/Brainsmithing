@@ -1,0 +1,93 @@
+/* Coach: the checklist, timing card, timed-calls drill, mock selection and
+   team settings. Tokens and type come from base.css and field-notes.css;
+   this file only lays out what's new. main.tsx loads it after them, so its
+   rules win ties with theirs. */
+
+/* two columns from 900 px: match day on the left, practice and team on the right */
+@media (min-width: 900px) {
+  .coach { max-width: 1040px; }
+  .coach-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: start; }
+}
+
+/* the checklist */
+.checks { border: 0; margin: 16px 0 0; padding: 0; min-width: 0; }
+.checks legend { padding: 0; margin-bottom: 2px; font-weight: 600; }
+.check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; text-wrap: pretty; }
+.check input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.check small { display: block; color: var(--mute); font-size: .85rem; }
+.check:has(input:checked) > span { color: var(--mute); }
+.coach .fb-actions { flex-wrap: wrap; margin-top: 12px; }
+.coach .banner { margin-top: 12px; }
+
+/* the timing card */
+.timing div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.timing dt small { display: block; color: var(--mute); font-size: .85rem; }
+.timing dd { text-wrap: pretty; }
+
+/* team settings */
+.coach .field > label { font-weight: 500; justify-self: start; }
+.coach .field input:not([type='checkbox']) { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); width: 100%; max-width: 14em; }
+.coach .field input[aria-invalid='true'] { border-color: var(--wrong); }
+.field-err { color: var(--wrong) !important; }
+.coach form .fb-actions { margin-top: 16px; }
+
+/* the drill */
+.sess-head .stop { justify-self: end; text-align: right; }
+.drill .item { display: flex; flex-direction: column; }
+.drill-phase { font-family: var(--font-read); font-style: italic; color: var(--ochre); font-size: 1.1rem; }
+.drill-clock { font-size: 4.2rem; line-height: 1; font-weight: 500; letter-spacing: .01em; margin-top: 4px; }
+.drill .drill-cue { margin-top: 18px; min-height: 2.6em; }
+.drill-feedback { margin-top: 14px; min-height: 2em; }
+.drill-note { color: var(--mute); text-wrap: pretty; }
+.calls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.calls button { min-height: 56px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-weight: 500; font-size: 1.15rem; line-height: 1.2; touch-action: manipulation; }
+.calls button[aria-pressed='true'] { border-color: var(--accent); border-width: 2px; }
+.calls button:disabled:not([aria-pressed='true']) { opacity: .5; }
+.rate-call { display: grid; gap: 10px; margin-top: 8px; }
+.rate-call .calls { grid-template-columns: repeat(3, 1fr); }
+.drill .pad > .drill-note, .drill .pad > .rate-call, .drill .pad > .calls { margin-top: 12px; }
+/* In one column the pad's contents sit at the foot of the screen: keep them off the edge and the home indicator. */
+.drill .pad > :last-child { margin-bottom: max(20px, env(safe-area-inset-bottom)); }
+.drill .pad > .actionbar:last-child { margin-bottom: 0; }
+@media (min-width: 900px) {
+  .drill .pad { padding-bottom: 24px; }
+  .drill-clock { font-size: 5rem; }
+}
+@media (max-height: 640px) {
+  .drill .item { padding-top: 8px; }
+  .drill-clock { font-size: 3rem; }
+  .calls button { min-height: 48px; }
+}
+
+/* the drill's results */
+.drill-done .rows li { align-items: flex-start; }
+.drill-done .rows .k strong { font-weight: 600; margin-left: 6px; }
+.drill-done .rows .v { flex: 0 1 auto; max-width: 45%; display: inline-flex; justify-content: flex-end; gap: 6px; text-wrap: pretty; }
+.drill-done .rows .v.right { color: var(--right); }
+.drill-done .rows .v.wrong { color: var(--wrong); }
+.drill-done .rate-call { margin-top: 20px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+@media (min-width: 600px) {
+  .drill-done .actionbar { display: flex; flex-wrap: wrap; gap: 12px; }
+  .drill-done .actionbar .primary { width: auto; padding: 0 24px; }
+}
+
+/* mock selection */
+.ranks { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.ranks caption { caption-side: top; text-align: left; color: var(--mute); font-size: .9rem; padding-bottom: 4px; }
+.ranks th, .ranks td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.ranks th { color: var(--mute); font-weight: 500; font-size: .85rem; }
+.ranks .num { text-align: right; }
+.ranks tr.mine td { font-weight: 600; background: var(--surface); }
+.ranks small { color: var(--mute); font-weight: 400; font-size: .85rem; }
+.mock { margin-top: 8px; }
+.mock-turn { font-family: var(--font-read); font-weight: 500; font-size: 1.25rem; margin: 12px 0 8px; text-wrap: balance; }
+.mock .lead { margin-top: 8px; }
+.picks { margin-top: 12px; }
+.picks button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 14px; }
+.pick-team { font-weight: 600; }
+.pick-meta { color: var(--mute); font-size: .9rem; text-align: right; }
+.mock-picks { margin-top: 16px; display: grid; gap: 6px; text-wrap: pretty; }
+.mock-picks li { padding-left: 10px; border-left: 4px solid var(--accent); }
+.mock-ranks, .mock-log { margin-top: 16px; }
+.mock-ranks summary, .mock-log summary { padding: 10px 0; cursor: pointer; color: var(--accent); }
+.mock-log ol { list-style: decimal; padding-left: 1.4em; display: grid; gap: 4px; }

@@ -21,6 +21,7 @@ describe('router', () => {
   it('maps paths to screens, sending unknown ones home', () => {
     expect(screenOf('/stats')).toBe('stats')
     expect(screenOf('/settings/')).toBe('settings')
+    expect(screenOf('/coach')).toBe('coach')
     expect(screenOf('/nope')).toBe('home')
     expect(screenOf('/')).toBe('home')
   })

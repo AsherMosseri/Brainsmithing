@@ -8,6 +8,7 @@ import { createRouter, type Screen } from '../app/router.ts'
 import { applyTheme, cacheTheme, lightWindows, themeFor } from '../app/theme.ts'
 import { isLight } from '../engine/settings.ts'
 import { About } from './About.tsx'
+import { CoachScreen } from './Coach.tsx'
 import { Ctx, useNow, useScreen, useSettings, type AppCtx } from './ctx.tsx'
 import { arrive } from './focus.ts'
 import { Home } from './Home.tsx'
@@ -47,7 +48,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -62,6 +63,7 @@ function Screens() {
     case 'stats': return <Stats />
     case 'settings': return <SettingsScreen />
     case 'about': return <About />
+    case 'coach': return <CoachScreen />
     default: return <Home />
   }
 }

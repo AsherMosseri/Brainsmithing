@@ -30,6 +30,20 @@ describe('callouts and the timed-calls drill', () => {
     }
   })
 
+  it('keeps the tip calls: a full load and its tip are a window apart, so neither drops the other', () => {
+    let nectar = 0, good = 0
+    for (let s = 0; s < 500; s++) {
+      const ev = drillTimeline(rng(`drill:${s}`), 10 + (s % 15))
+      if (ev.some((e) => e.call === 'nectar-in')) nectar++
+      if (ev.some((e) => e.call === 'good-tip')) good++
+      for (let i = 1; i < ev.length; i++) expect(ev[i - 1].at - ev[i].at).toBeGreaterThanOrEqual(3)
+      // Before 1:00 a tip lets the human player put one NECTAR in; from 1:00 it's just confirmed.
+      for (const e of ev) if (e.call === 'nectar-in') expect(e.at).toBeGreaterThan(G.timing.nectarOpens)
+    }
+    expect(nectar).toBe(500)
+    expect(good).toBe(500)
+  })
+
   it('spots a call by its keywords in a transcript', () => {
     expect(heard('tip-now', 'tip now!')).toBe(true)
     expect(heard('park-now', 'go PARK')).toBe(true)

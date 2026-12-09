@@ -30,6 +30,7 @@ for (const scheme of ['light', 'dark'] as const) {
     const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } })
     const page = await ctx.newPage()
     await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await scan(page, 'home, first run')
     // The page's h1 (the plan) comes before the bedtime question's h2.
     expect(await page.locator('h1, h2').first().evaluate((h) => h.tagName)).toBe('H1')
@@ -56,7 +57,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.keyboard.press('Escape')
     await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible()
     await scan(page, 'home, paused')
-    for (const tab of ['Stats', 'Settings']) {
+    for (const tab of ['Stats', 'Coach', 'Settings']) {
       await page.getByRole('link', { name: tab }).click()
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await scan(page, tab)
@@ -74,7 +75,7 @@ test('the open section is marked by more than colour, and every tab is a 44 px t
   await page.goto('/stats')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   const tabs = page.getByRole('navigation', { name: 'Sections' }).getByRole('link')
-  await expect(tabs).toHaveCount(3)
+  await expect(tabs).toHaveCount(4)
   for (const tab of await tabs.all()) {
     const box = (await tab.boundingBox())!
     expect(box.height).toBeGreaterThanOrEqual(44)
