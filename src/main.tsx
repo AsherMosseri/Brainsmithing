@@ -4,6 +4,7 @@ import { watchWindowed } from './app/viewport.ts'
 import App from './ui/App.tsx'
 import './ui/base.css'
 import './ui/field-notes.css'
+import './ui/coach.css'
 
 watchWindowed()
 

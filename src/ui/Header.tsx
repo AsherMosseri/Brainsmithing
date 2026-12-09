@@ -5,7 +5,7 @@ import { pathOf, type Screen } from '../app/router.ts'
 import { useApp, useNow } from './ctx.tsx'
 import { longDate, shortDate } from './format.ts'
 
-const TABS: [Screen, string][] = [['home', 'Today'], ['stats', 'Stats'], ['settings', 'Settings']]
+const TABS: [Screen, string][] = [['home', 'Today'], ['stats', 'Stats'], ['coach', 'Coach'], ['settings', 'Settings']]
 
 export function Header({ at }: { at: Screen }) {
   const { router } = useApp()
