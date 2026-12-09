@@ -31,7 +31,7 @@ export interface MentalStats {
   pref: number | null
   tricks: TrickStat[]
   counts: Record<Status, number>
-  /** First reviews of the day that came back Good or Hard, over the last 30 days. */
+  /** First reviews of the day over the last 30 days, and those right the first time (Good). The lesson pass isn't a review. */
   reviewSuccess: { right: number; of: number }
   /** Share of cards predicted recallable today (R at or above the group's retention). */
   retention: number | null
@@ -42,9 +42,16 @@ export interface MentalStats {
   strandMedianS: Record<string, number>
 }
 
-const median = (xs: readonly number[]) => {
-  const s = [...xs].sort((a, b) => a - b)
-  return s.length ? Math.round(s[Math.floor(s.length / 2)] / 100) / 10 : null
+/**
+ * Median time in seconds (to 0.1), the way the engine takes it: on log time,
+ * the middle two averaged for an even count. Not medianMs itself, which keeps
+ * only the last 20 times (a strand's times are every trick's, end to end).
+ */
+const median = (ms: readonly number[]) => {
+  const s = ms.map(Math.log).sort((a, b) => a - b)
+  if (!s.length) return null
+  const m = s.length >> 1
+  return Math.round(Math.exp(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) / 100) / 10
 }
 
 /** The hardest tier with enough tries and few enough misses. */
@@ -75,8 +82,19 @@ export function mentalStats(d: Derived, sch: Schedulers, now: Date): MentalStats
       handles: tier ? byId.get(id)!.ranges[tier - 1] : null,
     }
   })
+  // hist holds each card's first graded answer per day: the lesson pass (always
+  // Good, and not a review) is left out, and only Good was right the first
+  // time (Hard is a missed review its twin rescued). hist keeps only a card's
+  // last 3 days, so this sees at most 3 reviews per trick.
   let right = 0, of = 0
-  for (const id of ORDER) for (const h of d.hist[id] ?? []) if (h.day > today - 30) { of++; if (h.g !== Grade.Again) right++ }
+  for (const id of ORDER) {
+    const passed = d.marks[id]?.passed
+    for (const h of d.hist[id] ?? []) {
+      if (h.day <= today - 30 || h.day === passed) continue
+      of++
+      if (h.g === Grade.Good) right++
+    }
+  }
   const cards = ORDER.map((id) => d.cards[id]).filter((c) => c !== undefined)
   const recallable = cards.filter((c) => recall(sch, c, now) >= RETENTION[c.group]).length
   const secs = itemSeconds(d)
