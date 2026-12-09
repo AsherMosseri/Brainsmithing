@@ -1,6 +1,7 @@
 // Opening a session: resume the one in progress on this device if it's still
 // current, or plan a new one. The plan's seed comes from this device, the day
-// and the newest event, so the home screen's preview is exactly what Begin runs.
+// and the newest event, so the home screen's preview is exactly what Begin runs,
+// including a first block swapped there.
 
 import { studyDay } from '../engine/day.ts'
 import type { Derived } from '../engine/fold.ts'
@@ -11,8 +12,8 @@ import { isLight, isWindDown, settingsOf } from '../engine/settings.ts'
 import { copyMs, DEFAULT_COPY_MS } from '../engine/copy.ts'
 import type { Input } from '../sync/events.ts'
 import type { EventStore } from '../sync/store.ts'
-import { planDay } from '../subjects/mental/plan.ts'
-import { MentalSession, type RunnerDeps, type SessionSnap, type View } from '../subjects/mental/runner.ts'
+import { alternatives, planDay, swapBlock, type Alternative } from '../subjects/mental/plan.ts'
+import { MentalSession, sessionKey, type RunnerDeps, type SessionSnap, type View } from '../subjects/mental/runner.ts'
 
 export const seedFor = (writer: string, d: Derived, now: Date) => `${writer}:${studyDay(now)}:${d.last?.id ?? 'none'}`
 
@@ -24,6 +25,34 @@ export function previewPlan(d: Derived, sch: Schedulers, writer: string, now: Da
   const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch }, rng(`${seedFor(writer, d, now)}:plan`))
   if (calm && !s.paused && plan.blocks.length) plan.line = `Winding down before bed, so no new tricks tonight. ${plan.line}`
   return plan
+}
+
+/** What the plan's first block could be swapped for on Today, before Begin. */
+export function firstAlternatives(d: Derived, plan: Plan, writer: string, now: Date): Alternative[] {
+  const first = plan.blocks[0]
+  return first ? alternatives(first, d, now, rng(`${seedFor(writer, d, now)}:swap`)) : []
+}
+
+/**
+ * Everything a plan depends on, for keeping a swap until Begin: the day, the
+ * answers and marks, and the settings. The copy-a-number check a device's first
+ * Begin runs doesn't count, so a swap survives it.
+ */
+const planKey = (writer: string, d: Derived, now: Date) =>
+  `${writer}:${studyDay(now)}:${sessionKey(d)}:${JSON.stringify(Object.keys(d.settings).sort().map((k) => [k, d.settings[k].t]))}`
+
+/** The swapped plan Begin starts, while nothing it depends on has changed since it was picked. */
+let swapped: { key: string; label: string; plan: Plan } | null = null
+
+/** Swap the first block of `plan` (as previewed) for `alt`, or keep the plan with null. */
+export function swapFirst(d: Derived, writer: string, now: Date, plan: Plan, alt: Alternative | null) {
+  // A copy: the runner fills in blocks as it goes, and the preview shares them.
+  swapped = alt && { key: planKey(writer, d, now), label: alt.label, plan: structuredClone(swapBlock(plan, 0, alt)) }
+}
+
+/** The label of the swap Begin would use, if it's still current. */
+export function firstSwap(d: Derived, writer: string, now: Date): string | null {
+  return swapped?.key === planKey(writer, d, now) ? swapped.label : null
 }
 
 function deps(store: EventStore, sch: Schedulers, seed: string, inp: Input, now: () => number): RunnerDeps {
@@ -48,11 +77,13 @@ export async function resumable(store: EventStore, sch: Schedulers, inp: Input, 
 export interface Opened { run: MentalSession; view: View; resumed: boolean }
 
 export async function openSession(store: EventStore, sch: Schedulers, inp: Input, now: () => number = Date.now): Promise<Opened> {
+  const pick = swapped
+  swapped = null
   const old = await resumable(store, sch, inp, now)
   if (old) return { run: old, view: await old.resume(), resumed: true }
   const at = new Date(now())
   const seed = seedFor(store.writer, store.derived, at)
-  const plan = previewPlan(store.derived, sch, store.writer, at)
+  const plan = pick?.key === planKey(store.writer, store.derived, at) ? pick.plan : previewPlan(store.derived, sch, store.writer, at)
   const run = new MentalSession(deps(store, sch, seed, inp, now), plan)
   return { run, view: await run.start(), resumed: false }
 }

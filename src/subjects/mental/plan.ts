@@ -9,6 +9,7 @@ import { band, isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.t
 import { medianMs } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
+import { EXPLANATIONS, MIX_INTRO } from '../../gen/mental/content.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
@@ -356,6 +357,8 @@ export interface Alternative {
   /** Shown on the swap button, e.g. "Focus on Make a ten". */
   label: string
   block: Block
+  /** What the round is, shown when it's picked (the pick-your-method round's A15 introduction). */
+  intro?: string
 }
 
 /** The weakest trick in use: lowest skill estimate, then the longest unseen. */
@@ -400,7 +403,7 @@ export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternati
   }
   if (weak) out.push({ label: `Focus on ${byId.get(weak)!.title}`, block: { kind: b.kind, slots: Array.from({ length: size }, (): Slot => ({ tech: weak, role: 'practice' })), budgetS: b.budgetS } })
   const mixed = mixedSlots(d, today, r, size)
-  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS } })
+  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS }, intro: EXPLANATIONS.get(MIX_INTRO)?.explanation })
   return out
 }
 

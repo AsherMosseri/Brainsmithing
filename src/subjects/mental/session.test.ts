@@ -450,6 +450,9 @@ describe('swapping blocks', () => {
     for (const a of alts) { expect(a.block.kind).toBe('warmup'); expect(a.block.slots.length).toBe(warm.slots.length) }
     expect(new Set(alts[0].block.slots.map((x) => x.tech)).size).toBe(1)
     expect(alts[1].block.slots.filter((x) => x.decoy).length).toBe(3)
+    // Picking the mixed round shows the A15 introduction; the focused round needs none.
+    expect(alts[1].intro).toMatch(/some items need no method/)
+    expect(alts[0].intro).toBeUndefined()
     const review = { kind: 'review' as const, slots: [{ tech: 'mm.a1', role: 'review' as const }], budgetS: 240 }
     expect(alternatives(review, w.d, new Date(w.clock), rng(7))).toEqual([])
   })

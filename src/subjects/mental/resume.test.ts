@@ -10,7 +10,7 @@ import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
-import { openSession, resumable } from '../../ui/session.ts'
+import { firstAlternatives, firstSwap, openSession, previewPlan, resumable, swapFirst } from '../../ui/session.ts'
 import { GRAPH } from './catalog.ts'
 import { answerText } from './items.ts'
 import { planDay } from './plan.ts'
@@ -184,5 +184,37 @@ describe('opening a session from Today', () => {
     expect(again).not.toBeNull()
     expect(await store.savedSession()).not.toBeNull()
     expect(await again!.resume()).toEqual(at)
+  })
+
+  it('starts the plan with the first block swapped on Today, through the copy check, until something changes', async () => {
+    const clock = { t: T0 }
+    const store = await device(clock)
+    const now = () => clock.t
+    const o = await openSession(store, sch, 'kbd', now)
+    expect(await play(o.run, o.view, clock)).toMatchObject({ type: 'done' })
+    clock.t = T0 + DAY
+    const today = () => new Date(clock.t)
+    const plan = previewPlan(store.derived, sch, store.writer, today())
+    const alts = firstAlternatives(store.derived, plan, store.writer, today())
+    expect(alts.length).toBeGreaterThan(0)
+    const alt = alts.at(-1)!
+    swapFirst(store.derived, store.writer, today(), plan, alt)
+    expect(firstSwap(store.derived, store.writer, today())).toBe(alt.label)
+    // A device's first Begin runs the copy-a-number check; the swap holds.
+    await store.record({ k: 'cp', text: '4,182', resp: '4,182', ms: 1500, inp: 'pad' })
+    clock.t += 60_000
+    const swapped = await openSession(store, sch, 'kbd', now)
+    expect(swapped.run.snapshot().plan.blocks[0]).toEqual(alt.block)
+    expect(swapped.run.snapshot().plan.blocks.slice(1)).toEqual(plan.blocks.slice(1))
+    await swapped.run.stop()
+    // A swap picked before a settings change is dropped: Begin runs the plan as it now stands.
+    const plan2 = previewPlan(store.derived, sch, store.writer, today())
+    const alt2 = firstAlternatives(store.derived, plan2, store.writer, today()).at(-1)!
+    swapFirst(store.derived, store.writer, today(), plan2, alt2)
+    await store.record({ k: 'st', key: 'len', val: 20 })
+    expect(firstSwap(store.derived, store.writer, today())).toBeNull()
+    const fresh = previewPlan(store.derived, sch, store.writer, today())
+    const plain = await openSession(store, sch, 'kbd', now)
+    expect(plain.run.snapshot().plan.blocks[0]).toEqual(fresh.blocks[0])
   })
 })
