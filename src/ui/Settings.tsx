@@ -10,6 +10,7 @@ import { BedtimeForm } from './Bedtime.tsx'
 import { Checks } from './Checks.tsx'
 import { useApp, useSettings } from './ctx.tsx'
 import { Header } from './Header.tsx'
+import { Status } from './Status.tsx'
 
 export function SettingsScreen() {
   const { booted, router } = useApp()
@@ -63,7 +64,7 @@ export function SettingsScreen() {
   return (
     <div className="screen">
       <Header at="settings" />
-      <h1 className="page-title">Settings</h1>
+      <h1 className="page-title" tabIndex={-1}>Settings</h1>
 
       <section className="section">
         <h2>Sessions</h2>
@@ -122,7 +123,7 @@ export function SettingsScreen() {
           <input ref={file} type="file" accept=".gz,application/gzip" hidden onChange={(e) => void restore(e)} />
         </div>
         {/* Next to the buttons that set it: at the top of the page it showed off-screen on a phone or iPad. */}
-        {msg && <p className="banner" role="status"><span>{msg}</span><button type="button" className="linkish" onClick={() => setMsg(null)}>OK</button></p>}
+        <Status msg={msg}><button type="button" className="linkish" onClick={() => setMsg(null)}>OK</button></Status>
       </section>
 
       <Checks />

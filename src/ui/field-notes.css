@@ -64,7 +64,7 @@ body { font-size: 18px; }
 
 /* Feedback unfolds like a folded note: a short tilt from the top edge. Reduced
    motion turns the animation off (base.css). */
-.feedback:not(:empty) { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; transform-origin: top; animation: unfold 240ms ease-out; }
+.feedback.shown { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; transform-origin: top; animation: unfold 240ms ease-out; }
 .feedback .verdict { padding-left: 10px; }
 @keyframes unfold { from { opacity: 0; transform: perspective(600px) rotateX(-12deg); } }
 
@@ -73,5 +73,5 @@ body { font-size: 18px; }
 @media (max-height: 640px) {
   .prompt { font-size: 2rem; }
   .answer { font-size: 1.7rem; }
-  .feedback:not(:empty) { padding: 8px 10px; }
+  .feedback.shown { padding: 8px 10px; }
 }

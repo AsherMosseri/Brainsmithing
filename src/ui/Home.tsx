@@ -13,12 +13,16 @@ import { settingsOf } from '../engine/settings.ts'
 import type { MentalSession } from '../subjects/mental/runner.ts'
 import { BedtimeForm } from './Bedtime.tsx'
 import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
-import { minutesText } from './format.ts'
+import { backupText, minutesText } from './format.ts'
 import { Header } from './Header.tsx'
 import { Contours } from './icons.tsx'
 import { previewPlan, resumable } from './session.ts'
+import { Status } from './Status.tsx'
 
 const LENGTHS: Length[] = [10, 20, 30]
+
+/** "Hide for now" keeps the install tip away until the app is next opened (decision 10 wants it back then). */
+let installHidden = false
 
 export function Home() {
   const { booted, router, wantNewRef, updateReady } = useApp()
@@ -29,9 +33,11 @@ export function Home() {
   const at = now.getTime()
   const plan = useMemo(() => previewPlan(d, sch, store.writer, new Date(at)), [d, sch, store.writer, at])
   const [paused, setPaused] = useState<MentalSession | null>(null)
-  const [hideInstall, setHideInstall] = useState(false)
-  const [backupDue, setBackupDue] = useState(false)
+  const [hideInstall, setHideInstall] = useState(installHidden)
+  // The last backup's time (null: never) when a nudge is due, else undefined.
+  const [backupDue, setBackupDue] = useState<number | null | undefined>(undefined)
   const [busy, setBusy] = useState(false)
+  const beginBtn = useRef<HTMLButtonElement>(null)
   const today = studyDay(now)
 
   useEffect(() => {
@@ -43,7 +49,7 @@ export function Home() {
   useEffect(() => {
     const days = Object.keys(d.days).map(Number)
     const first = days.length ? dayStart(Math.min(...days)).getTime() : null
-    void store.lastBackup().then((b) => setBackupDue(needsBackupNudge(b, first, now.getTime())))
+    void store.lastBackup().then((b) => setBackupDue(needsBackupNudge(b, first, now.getTime()) ? b : undefined))
   }, [store, d.days]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const begin = () => { wantNewRef.current = !paused; router.go('session') }
@@ -52,7 +58,8 @@ export function Home() {
   useEffect(() => { beginRef.current = begin })
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isControl(e.target)) return
+      // A held Enter (say, from Done's "Back to today") doesn't start another session.
+      if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isControl(e.target)) return
       if (!document.querySelector('.home .actionbar .primary, .home .actionbar .secondary')) return
       e.preventDefault()
       beginRef.current()
@@ -61,10 +68,15 @@ export function Home() {
     return () => document.removeEventListener('keydown', fn)
   }, [])
   const end = async () => { if (!paused) return; setBusy(true); await paused.stop(); setPaused(null); setBusy(false) }
-  const setLen = (len: Length) => { if (len !== s.len) void store.record({ k: 'st', key: 'len', val: len }) }
+  const setLen = (len: Length) => {
+    if (len !== s.len) void store.record({ k: 'st', key: 'len', val: len })
+    // Focus moves on to Begin, so Enter begins rather than pressing the length again.
+    beginBtn.current?.focus({ preventScroll: true })
+  }
+  const hide = () => { installHidden = true; setHideInstall(true) }
   const backup = async () => {
     const r = await saveBackup(await store.exportBackup(), new Date())
-    if (r !== 'cancelled') { await store.markBackedUp(); setBackupDue(false) }
+    if (r !== 'cancelled') { await store.markBackedUp(); setBackupDue(undefined) }
   }
 
   const snap = paused?.snapshot()
@@ -86,13 +98,12 @@ export function Home() {
     <div className="screen home">
       <Contours />
       <Header at="home" />
-      {updateReady && !snap && (
-        <div className="banner" role="status"><span>A new version is ready.</span><button type="button" className="linkish" onClick={updateReady}>Update now</button></div>
-      )}
-      {askBedtime ? <BedtimeForm first /> : null}
+      <Status msg={updateReady && !snap ? 'A new version is ready.' : null}>
+        <button type="button" className="linkish" onClick={updateReady ?? undefined}>Update now</button>
+      </Status>
       <div className="plan">
         <p className="plan-label">Today</p>
-        <h1 className="plan-line">{line}</h1>
+        <h1 className="plan-line" tabIndex={-1}>{line}</h1>
         {doneToday && !nothing && <p className="plan-time">If you want more: {plan.line.charAt(0).toLowerCase() + plan.line.slice(1)}</p>}
         {!snap && !nothing && <p className="plan-time">{minutesText(plan.minutes)}</p>}
         {snap && <p className="plan-time">It picks up exactly where you stopped, any time today.</p>}
@@ -104,6 +115,8 @@ export function Home() {
           ))}
         </div>
       )}
+      {/* After the plan's heading, so the page's h1 comes first. */}
+      {askBedtime ? <BedtimeForm first /> : null}
       <div className="notes">
         {plan.mode === 'light' && <p className="note">It’s past your bedtime, so today is light review only. Everything else keeps until tomorrow.</p>}
         {s.paused && <p className="note"><strong>Paused.</strong> No new tricks until you turn Pause off in Settings; reviews still come due.</p>}
@@ -111,12 +124,12 @@ export function Home() {
           <p className="note">
             <strong>Add Brainsmithing to your Home Screen.</strong> In Safari, tap Share, then Add to Home Screen, and open it from there.
             Safari clears a site’s saved answers after 7 days without a visit; the Home Screen app keeps them.{' '}
-            <button type="button" className="linkish" onClick={() => setHideInstall(true)}>Hide this tip</button>
+            <button type="button" className="linkish" onClick={hide}>Hide for now</button>
           </p>
         )}
-        {backupDue && (
+        {backupDue !== undefined && (
           <p className="note">
-            It’s been 2 weeks since this device saved a backup.{' '}
+            {backupText(backupDue, now.getTime())}{' '}
             <button type="button" className="linkish" onClick={() => void backup()}>Save a backup</button>
           </p>
         )}
@@ -133,7 +146,7 @@ export function Home() {
             <button type="button" className="quiet" disabled={busy} onClick={() => void end()}>End this session</button>
           </>
         ) : !nothing ? (
-          <button type="button" className={doneToday ? 'secondary' : 'primary'} onClick={begin}>{doneToday ? 'Start another' : 'Begin'}</button>
+          <button ref={beginBtn} type="button" className={doneToday ? 'secondary' : 'primary'} onClick={begin}>{doneToday ? 'Start another' : 'Begin'}</button>
         ) : null}
       </div>
     </div>
