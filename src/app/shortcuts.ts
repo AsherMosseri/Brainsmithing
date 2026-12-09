@@ -27,6 +27,10 @@ export interface Context {
 
 export interface KeyLike {
   key: string
+  /** The physical key (KeyboardEvent.code), to tell a numeric keypad's decimal key from a comma. */
+  code?: string
+  /** An auto-repeat from holding the key down. */
+  repeat?: boolean
   metaKey?: boolean
   ctrlKey?: boolean
   altKey?: boolean
@@ -57,14 +61,20 @@ export function isControl(target: unknown): boolean {
   return role !== null && role !== undefined && CONTROL_ROLES.has(role)
 }
 
+/**
+ * Enter or Space held down. A repeat never checks, continues or presses a
+ * focused button, so holding Enter can't skip past feedback before it's read.
+ */
+export const isHeld = (e: KeyLike) => e.repeat === true && (e.key === 'Enter' || e.key === ' ')
+
 export function actionFor(e: KeyLike, ctx: Context): Action | null {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return null
+  if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isHeld(e)) return null
   if (e.key === 'Escape') return { do: 'pause' }
   if (isTextEntry(e.target)) return null
   if (e.key === 'Enter') return isControl(e.target) ? null : { do: 'check' }
   if (e.key === ' ') return isControl(e.target) ? null : { do: 'reveal' }
   if (ctx.input === 'keypad') {
-    const k = fromKeyboard(e.key)
+    const k = fromKeyboard(e.key, e.code)
     if (k) return { do: 'type', key: k }
   } else if (ctx.input && ctx.single && /^[1-9]$/.test(e.key) && Number(e.key) <= Math.min(4, ctx.input.choices)) {
     return { do: 'choose', n: Number(e.key) }

@@ -39,10 +39,15 @@ export function display(raw: string): string {
   return (neg ? MINUS : '') + grouped + rest
 }
 
-/** A hardware key to a keypad key, or null. Enter, Escape and H are handled by the screen. */
-export function fromKeyboard(key: string): Key | null {
+/**
+ * A hardware key to a keypad key, or null. Enter, Escape and H are handled by
+ * the screen. A typed comma is a thousands separator, as in the prompts, so it's
+ * ignored (display() groups digits anyway); only a numeric keypad's decimal key,
+ * which types "," on some layouts, is a point.
+ */
+export function fromKeyboard(key: string, code?: string): Key | null {
   if (/^[0-9]$/.test(key)) return key as Key
-  if (key === '.' || key === ',') return '.'
+  if (key === '.' || (key === ',' && code === 'NumpadDecimal')) return '.'
   if (key === '-' || key === MINUS || key === '–') return MINUS
   if (key === 'Backspace') return 'del'
   if (key === 'Delete') return 'clear'
