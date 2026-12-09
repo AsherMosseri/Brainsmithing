@@ -25,6 +25,12 @@ function independent(p: FtcProblem): number | boolean {
       while (t - x.cycle >= x.park) { t -= x.cycle; n++ }
       return p.tier === 3 ? (x.done + n >= 4) : n
     }
+    case 'ftc.s7': {
+      if (p.tier === 1) return x.cycle + x.park <= x.t
+      const ev = 2 * x.q
+      if (p.tier === 2) return ev
+      return (x.have < 16 && x.have + 5 >= 16) || ev <= 5
+    }
   }
   throw new Error(p.gen)
 }

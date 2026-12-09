@@ -141,9 +141,52 @@ function s6(r: Rng, tier: Tier): FtcProblem {
   }
 }
 
+// ---------- S7: the endgame, one more tip or PARK ----------
+// FLOWER attempts are left out while the robot can't place NECTAR.
+
+function s7(r: Rng, tier: Tier): FtcProblem {
+  const cycle = r.int(10, 25), park = r.int(4, 8)
+  const P = G.points
+  if (tier === 1) {
+    const t = r.int(Math.max(park + 2, cycle - 6), cycle + park + 8)
+    const both = cycle + park <= t
+    return {
+      gen: 'ftc.s7', tier, b: B[tier], params: { t, cycle, park },
+      prompt: `Field timer ${clock(t)}, robot loaded at the LOADING ZONE. A tip takes ${cycle} s and getting back to PARK takes ${park} s.\nIs there time for one more tip and a PARK?`,
+      answer: yes(both), steps: [`${cycle} + ${park} = ${cycle + park} s needed, ${t} s left: ${both ? 'yes, go' : 'no'}.`], src: { tables: ['10-2'] },
+    }
+  }
+  const q = r.int(2, 9)
+  const ev = (P.tip * q) / 10
+  if (tier === 2) {
+    return {
+      gen: 'ftc.s7', tier, b: B[tier], params: { q },
+      prompt: `There's time for one tip try or a PARK, not both. Your tips land about ${q} times in 10.\nOn average, how many points is the tip try worth? (PARK is a sure ${P.park}.)`,
+      answer: num(ev, Number.isInteger(ev) ? 0 : 1),
+      steps: [`${P.tip} points × ${q}/10 = ${ev}.`, ev > P.park ? `More than PARK's ${P.park}: on points alone, try the tip.` : `No better than PARK's ${P.park}: PARK.`],
+      src: { tables: ['10-2'] },
+    }
+  }
+  // Tier 3: the SWARM ranking point is at stake.
+  const have = r.pick([8, 11, 13, 16])
+  const completes = have < G.rp.swarm && have + P.park >= G.rp.swarm
+  const doPark = completes || ev <= P.park
+  return {
+    gen: 'ftc.s7', tier, b: B[tier], params: { q, have },
+    prompt: `Qualification match. Time for one tip try or a PARK, not both. Tips land about ${q} times in 10. Your alliance has ${have} LEAVE and PARK points so far (SWARM needs ${G.rp.swarm}), and one more tip can't reach a POLLINATOR ranking point.\nShould you PARK?`,
+    answer: yes(doPark),
+    steps: [
+      `The tip try is worth ${ev} points on average; PARK is ${P.park}${completes ? ` and takes the alliance to ${have + P.park}, which earns SWARM` : have >= G.rp.swarm ? ', and SWARM is already earned' : `, but ${have} + ${P.park} still falls short of SWARM`}.`,
+      completes ? 'Rankings sort by ranking score first and points only break ties (Table 13-1), so the sure ranking point wins: PARK.' : doPark ? 'No ranking point turns on it, and PARK is worth as much or more: PARK.' : 'No ranking point turns on it, and the tip try is worth more: go for the tip.',
+    ],
+    src: { tables: ['10-2', '10-3', '13-1'] },
+  }
+}
+
 export const STRATEGY: readonly FtcGenerator[] = [
   { id: 'ftc.s1', v: 1, title: 'Predict a match from OPR', gen: s1 },
   { id: 'ftc.s2', v: 1, title: 'OPR by hand', gen: s2 },
   { id: 'ftc.s5', v: 1, title: 'Can we get SWARM?', gen: s5 },
   { id: 'ftc.s6', v: 1, title: 'Tips against the clock', gen: s6 },
+  { id: 'ftc.s7', v: 1, title: 'Endgame: one more tip or PARK', gen: s7 },
 ]
