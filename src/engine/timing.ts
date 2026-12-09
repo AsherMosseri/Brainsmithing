@@ -13,7 +13,12 @@ export const rtValid = (t: Timed) => t.visible && !t.hinted && t.ms >= 300 && t.
 
 /** Median of the last 20 valid correct times (in ms), computed on log time. */
 export function medianMs(validCorrectMs: readonly number[]): number | null {
-  const xs = validCorrectMs.slice(-20).map(Math.log).sort((a, b) => a - b)
+  return logMedian(validCorrectMs.slice(-20))
+}
+
+/** Median on log time, the middle two averaged for an even count, over every value given. */
+export function logMedian(ms: readonly number[]): number | null {
+  const xs = ms.map(Math.log).sort((a, b) => a - b)
   if (xs.length === 0) return null
   const m = xs.length >> 1
   return Math.exp(xs.length % 2 ? xs[m] : (xs[m - 1] + xs[m]) / 2)

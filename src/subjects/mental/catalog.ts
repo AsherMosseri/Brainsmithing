@@ -68,6 +68,7 @@ export function beingLearned(d: Derived, id: string, today: number): boolean {
   const passed = passedDay(d, id)
   if (passed === undefined) return true
   if (statusOf(d, id, today) === 'known') return false
+  if (m.backGood !== undefined) return false
   return !(d.hist[id] ?? []).some((x) => x.day > passed && x.g === Grade.Good)
 }
 

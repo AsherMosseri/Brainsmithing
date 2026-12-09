@@ -349,7 +349,7 @@ export class MentalSession {
       this.ended = true
       const today = this.today()
       const left = Object.values(this.d.cards).filter((c) => byId.has(c.id) && isDue(c, today) && !reviewedToday(c, today)).length
-      await this.rec({ k: 'ss', phase: 'end', left })
+      await this.rec({ k: 'ss', phase: 'end', left, day: this.day })
       if (left === 0 && this.d.settings.catchup?.val === true) await this.rec({ k: 'st', key: 'catchup', val: false })
     }
     this.view = { type: 'done', answered: this.answered, right: this.right }

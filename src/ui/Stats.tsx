@@ -66,7 +66,7 @@ export function Stats() {
           )}
           <section className="section">
             <h2>Review time ahead</h2>
-            <p className="lead">{total > 0 ? `Minutes of review a day for the next 30 days: ${Math.round(total)} in all.` : 'Nothing comes due in the next 30 days yet.'}</p>
+            <p className="lead">{total > 0 ? `Minutes of review a day for the next 30 days: ${total < 1 ? 'under a minute' : `${Math.round(total * 10) / 10}`} in all.` : 'Nothing comes due in the next 30 days yet.'}</p>
             {total > 0 && <svg className="forecast" viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label={`Today ${st.forecast[0]} minutes; most in a day ${maxDay} minutes`}>
               {st.forecast.map((m, i) => {
                 const h = (m / maxDay) * 60

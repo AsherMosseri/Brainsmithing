@@ -85,6 +85,8 @@ export interface SessionEv extends Base {
   len?: number
   /** At the end: due reviews the session didn't reach (they wait for tomorrow). */
   left?: number
+  /** At the end: the study day the session started on (a session ended after midnight still counts for its own day). */
+  day?: number
 }
 
 /** A correction ("I was right", a typo) pointing at another event. */

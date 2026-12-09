@@ -5,7 +5,6 @@
 import { pref } from '../../engine/elo.ts'
 import type { Derived } from '../../engine/fold.ts'
 import { band, recall, RETENTION, type Band, type Schedulers } from '../../engine/fsrs.ts'
-import { Grade } from '../../engine/grades.ts'
 import { studyDay } from '../../engine/day.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { ORDER, SUBJECT, statusOf, type Status } from './catalog.ts'
@@ -82,17 +81,14 @@ export function mentalStats(d: Derived, sch: Schedulers, now: Date): MentalStats
       handles: tier ? byId.get(id)!.ranges[tier - 1] : null,
     }
   })
-  // hist holds each card's first graded answer per day: the lesson pass (always
-  // Good, and not a review) is left out, and only Good was right the first
-  // time (Hard is a missed review its twin rescued). hist keeps only a card's
-  // last 3 days, so this sees at most 3 reviews per trick.
+  // The first try at each day's review of a due card (Derived.firsts), over
+  // the last 30 days: no lesson passes, twins, decoys or retries.
   let right = 0, of = 0
   for (const id of ORDER) {
-    const passed = d.marks[id]?.passed
-    for (const h of d.hist[id] ?? []) {
-      if (h.day <= today - 30 || h.day === passed) continue
+    for (const f of d.firsts[id] ?? []) {
+      if (f.day <= today - 30) continue
       of++
-      if (h.g === Grade.Good) right++
+      if (f.ok) right++
     }
   }
   const cards = ORDER.map((id) => d.cards[id]).filter((c) => c !== undefined)

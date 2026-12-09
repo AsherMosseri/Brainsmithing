@@ -181,3 +181,23 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 **66. A refused share inside the Home Screen app is a failed backup.** Downloads save nothing inside an iOS Home Screen app, so falling back to one there marked the backup done when nothing was saved. Elsewhere the download fallback stays.
 
 **67. Another Google account is signed out at once, with a note saying so.** The rules refuse it everything anyway; staying signed in would only hide that nothing syncs.
+
+**68. Review success counts every first try in the last 30 days.** The fold keeps each card's first try at each day's review while it's due (FOLD_VERSION 6): no lesson passes, placement, twins, decoys, rebuilds or retries, and a twin-rescued miss counts as a miss. Stats read it instead of the review history, which keeps only a card's last 3 days.
+
+**69. "Came back Good" is a permanent mark.** Decision 48's end of "being learned" is now recorded when it happens (a `backGood` mark: the first Good review on a day after the lesson passed, never a retry), so it no longer depends on a 3-day history window.
+
+**70. A session's end records the day it started.** A session started before 4:00 am's day boundary and ended after it still counts for its own study day.
+
+**71. A paused session survives settings changes** (amends decision 50). It's dropped only when answers (from any device), marks, session ends, corrections or the runner's own bias and catch-up settings change. A bedtime, theme, timer or length change, or a copy-a-number check, keeps it.
+
+**72. A placed trick missed twice in a rebuild still gets its card** (amends decision 51). Rebuild items never send a grade for a trick that has a card, but decision 44's placed-trick twin rule applies in a rebuild too: a placed trick that misses an item and its twin right after re-teaching gets a card with Again.
+
+**73. Decoys.** A3 and A13 have decoys now (one nonzero digit to double or halve; a plain subtraction with the bigger number first), and a decoy takes the tier the trick's own items would get at that moment. A14 has none: it asks whether a sum passes the digit-sum check, and every sum's answer is what the check gives, so a decoy can't differ. A real one would need A14 to ask whether the sum is right (a question for the learner). A4, A9 and A14 moved to version 2, so their per-item check counts restart.
+
+**74. The pick-your-method round draws from A1–A13 only.** A14's yes/no check isn't a way to add or subtract. Practice's closing mixed round still covers every trick so far (decision 49). A15's introduction shows each time the round is picked, on Today or at a block's end.
+
+**75. Catch-up, placement and rounds.** The catch-up gap counts from the study day of the last answer, and "about N sessions left" shows only when one session won't clear the backlog. A baseline trick is placed as soon as both its items are answered, so ending early keeps the placements. A decoy counts as its trick for "never more than 2 in a row", and blocked practice shows the trick's name.
+
+**76. Focus and keys.** Focus moves to each new problem or screen heading (never at launch, never out of a control in use). Holding Enter or Space repeats nothing. A typed comma is a thousands separator unless it comes from a numeric keypad. The countdown never shows in lessons, refreshers, the baseline or after bedtime. An answer's time stops counting when the window loses focus.
+
+**77. The intake formula waits for the multi-subject planner.** The monthly intake recompute, the onboarding ramp (50%, 75%, 100%) and skill-family interleaving need a second subject to mean anything; decision 42 stands in until the FTC coaching slice adds one.

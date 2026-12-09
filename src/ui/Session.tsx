@@ -25,6 +25,7 @@ import { blockLabel, missText, titleOf, yoursText } from './format.ts'
 import { Backspace, Miss, Right } from './icons.tsx'
 import { openSession, resumable } from './session.ts'
 import { baselineInput, countdownShown, mostUsed, watchAway } from './timing.ts'
+import { medianMs } from '../engine/timing.ts'
 
 type State =
   | { k: 'loading' }
@@ -230,7 +231,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
 
   // The optional timer counts down from twice this trick's median time; it never grades.
   const times = d.skills[served.skill]?.times ?? []
-  const median = times.length >= 3 ? [...times].sort((a, b) => a - b)[Math.floor(times.length / 2)] : null
+  const median = times.length >= 3 ? medianMs(times) : null
   const timed = countdownShown({ timer: s.timer, block: view.block, calm })
   const [left, setLeft] = useState<number | null>(null)
   useEffect(() => {
@@ -277,8 +278,8 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
     checkBtn.current?.focus({ preventScroll: true })
   }
 
-  // The trick's name shows only in blocks about one trick. Mixed rounds are for picking the method, and a name would also give the decoys away.
-  const showSkill = view.block === 'lesson' || view.block === 'rebuild'
+  // The trick's name shows only in blocks about one trick (lessons, refreshers, blocked practice). Mixed rounds are for picking the method, and a name would also give the decoys away.
+  const showSkill = view.block === 'lesson' || view.block === 'rebuild' || (view.block === 'practice' && slot.blocked === true)
   const long = problem.prompt.length > 18
   return (
     <div className={`screen session${fb ? ' answered-pad' : ''}`}>

@@ -273,6 +273,6 @@ describe('fold inputs', () => {
     const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
     let h = 2166136261
     for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0
-    expect({ FOLD_VERSION, graph: h.toString(16) }).toEqual({ FOLD_VERSION: 5, graph: '10c9c43e' })
+    expect({ FOLD_VERSION, graph: h.toString(16) }).toEqual({ FOLD_VERSION: 6, graph: '10c9c43e' })
   })
 })

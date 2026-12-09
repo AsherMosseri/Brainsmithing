@@ -22,6 +22,8 @@ export interface Slot {
   stepsHelp?: boolean
   /** Success target for this item, instead of the block's (rebuild items: 0.90, then 0.80). */
   pt?: number
+  /** One trick practised several in a row (not a mixed round), so the trick's name can show. */
+  blocked?: true
 }
 
 export interface Block {

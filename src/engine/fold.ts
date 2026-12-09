@@ -6,14 +6,14 @@ import type { Input, Stored } from '../sync/events.ts'
 import { compareEvents, parseEventId } from '../sync/ids.ts'
 import { studyDay } from './day.ts'
 import { initialBeta, predict, update, type Estimate } from './elo.ts'
-import { newCard, review, reviewedToday, type CardState, type Schedulers } from './fsrs.ts'
+import { isDue, newCard, review, reviewedToday, type CardState, type Schedulers } from './fsrs.ts'
 import { Grade } from './grades.ts'
 import { creditTargets, pullDays, type SkillGraph } from './graph.ts'
 import { groupOf, isFluency, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
-export const FOLD_VERSION = 5
+export const FOLD_VERSION = 6
 
 /** A predicted success at or above this, answered wrong, is a surprise miss. */
 export const SURPRISE_P = 0.8
@@ -42,6 +42,8 @@ export interface Marks {
   stops?: { day: number; n: number }
   /** The last day a rebuild block ran for it (once a day at most). */
   rebuilt?: number
+  /** The first day after it passed that a review of it came back Good (not a retry): it stops counting as being learned. */
+  backGood?: number
 }
 
 export interface Derived {
@@ -57,6 +59,12 @@ export interface Derived {
   lastAgain: Record<string, number>
   /** The first graded review of each day per card, newest last, at most 3. */
   hist: Record<string, { day: number; g: Grade }[]>
+  /**
+   * Per card, the first try at each day's review of it while due (no twins,
+   * decoys, lessons, placement, rebuilds or retries), for the last
+   * FIRSTS_DAYS days: whether it was right. Stats' review success reads it.
+   */
+  firsts: Record<string, { day: number; ok: boolean }[]>
   /** Event ids marked "I was right" or reported, oldest first. */
   anomalies: string[]
   /** Per study day, the last DAYS_KEPT days: explicit reviews sent, and answering time. */
@@ -83,10 +91,13 @@ export interface Derived {
 
 export const empty = (): Derived => ({
   fv: FOLD_VERSION, subjects: {}, skills: {}, cards: {}, settings: {}, marks: {}, credit: {}, lastAgain: {}, hist: {},
-  anomalies: [], days: {}, lastEnd: null, last: null, n: 0, fixed: {}, copy: {}, items: {}, trend: {},
+  anomalies: [], days: {}, lastEnd: null, last: null, n: 0, fixed: {}, copy: {}, items: {}, trend: {}, firsts: {},
 })
 
 export const COPY_KEPT = 10
+export const FIRSTS_DAYS = 30
+/** Blocks whose answers can be a card's review (the others are lessons, placement, rebuilds and retries). */
+const REVIEW_BLOCKS = new Set(['review', 'warmup', 'practice'])
 
 export const DAYS_KEPT = 40
 /** Enough for the last 30 days against the 30 before, plus slack. */
@@ -163,18 +174,34 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   d.trend[today].th[subj] = s1.v
   d.trend[today].b[skillId] = k1.v
   const now = new Date(e.t)
+  noteFirst(d, e, cardId, ok, today)
   tally(d, today, Math.min(e.ms, 120_000), g === null ? 0 : 1)
   if (g === null) return
   const c0 = d.cards[cardId] ?? newCard(sch, cardId, groupOf(cardId), now)
   d.cards[cardId] = review(sch, c0, g, now)
   const h = d.hist[cardId] ?? []
   if (h.at(-1)?.day !== today) d.hist[cardId] = [...h, { day: today, g }].slice(-3)
+  const m = d.marks[cardId]
+  if (g === Grade.Good && cardId === skillId && e.blk !== 'retry' && m?.passed !== undefined && today > m.passed && m.backGood === undefined) {
+    d.marks[cardId] = { ...m, backGood: today }
+  }
   if (g === Grade.Again) {
     d.lastAgain[cardId] = today
     if (graph && cardId === skillId) pullForward(d, graph, skillId, today)
   }
   // Retries recover a lapse; they don't earn credit for prerequisites.
   if (g === Grade.Good && graph && cardId === skillId && e.blk !== 'retry') applyCredit(d, sch, graph, skillId, now)
+}
+
+/** Record the day's first try at a due card's review (see Derived.firsts). */
+function noteFirst(d: Derived, e: Stored & ({ k: 'at' } | { k: 'rv' }), cardId: string, ok: boolean, today: number) {
+  if (e.k === 'at' && (e.gen.endsWith('/d') || e.tw !== undefined || !REVIEW_BLOCKS.has(e.blk ?? ''))) return
+  if (e.k === 'rv' && e.blk !== undefined && !REVIEW_BLOCKS.has(e.blk)) return
+  const card = d.cards[cardId]
+  if (!card || !isDue(card, today) || reviewedToday(card, today)) return
+  const f = d.firsts[cardId] ?? []
+  if (f.at(-1)?.day === today) return
+  d.firsts[cardId] = [...f.filter((x) => x.day > today - FIRSTS_DAYS), { day: today, ok }]
 }
 
 /**
@@ -270,7 +297,7 @@ export function fold(sch: Schedulers, events: readonly Stored[], from: Derived =
     if (d.last && compareEvents(e, d.last) <= 0) throw new Error(`event ${e.id} is not after ${d.last.id}; re-fold`)
     if (e.k === 'at' || e.k === 'rv') applyAnswer(d, sch, e, graph)
     else if (e.k === 'mk') applyMark(d, e)
-    else if (e.k === 'ss' && e.phase === 'end') d.lastEnd = { day: studyDay(new Date(e.t)), left: e.left ?? 0 }
+    else if (e.k === 'ss' && e.phase === 'end') d.lastEnd = { day: e.day ?? studyDay(new Date(e.t)), left: e.left ?? 0 }
     else if (e.k === 'fx' && (e.fix === 'right' || e.fix === 'report')) {
       if (!d.anomalies.includes(e.ref)) d.anomalies.push(e.ref)
     } else if (e.k === 'st') {

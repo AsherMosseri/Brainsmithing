@@ -6,10 +6,11 @@
 import { studyDay } from '../../engine/day.ts'
 import type { Derived } from '../../engine/fold.ts'
 import { band, isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
-import { medianMs } from '../../engine/timing.ts'
+import { logMedian } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
 import { EXPLANATIONS, MIX_INTRO } from '../../gen/mental/content.ts'
+import { MIX_A } from '../../gen/mental/strandA.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
@@ -50,8 +51,8 @@ export interface DayInput {
 
 /** Seconds per mental-math item including feedback, from Asher's own times when there are some. */
 export function itemSeconds(d: Derived): number {
-  const times = ORDER.flatMap((id) => d.skills[id]?.times ?? [])
-  const m = medianMs(times)
+  // Every trick's times (medianMs would keep only the last 20, all from the last trick listed).
+  const m = logMedian(ORDER.flatMap((id) => d.skills[id]?.times ?? []))
   return Math.round((m === null ? 8 : m / 1000) + FEEDBACK_S)
 }
 
@@ -227,7 +228,7 @@ export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[]
   const st = statuses(d, today)
   const pool = ORDER.filter((id) => st.get(id) === 'learning' || st.get(id) === 'known')
   if (pool.length === 0) return []
-  const blocked = practiceTargets(d, today).flatMap((tech) => Array.from({ length: 3 }, (): Slot => ({ tech, role: 'practice' })))
+  const blocked = practiceTargets(d, today).flatMap((tech) => Array.from({ length: 3 }, (): Slot => ({ tech, role: 'practice', blocked: true })))
   const decoyPool = pool.filter((id) => byId.get(id)?.decoy)
   const round: Slot[] = [
     ...dealt(pool, 8, r).map((tech): Slot => ({ tech, role: 'practice' })),
@@ -372,7 +373,8 @@ export function weakest(d: Derived, today: number): string | null {
 /** A "pick your method" round: every trick in use mixed, about 3 in 10 decoys or no-trick items. */
 export function mixedSlots(d: Derived, today: number, r: Rng, n: number): Slot[] {
   const st = statuses(d, today)
-  const pool = ORDER.filter((id) => st.get(id) === 'learning' || st.get(id) === 'known')
+  // The pick-your-method round is strand A's addition and subtraction methods (MIX_A), so A14's yes/no check stays out.
+  const pool = ORDER.filter((id) => (MIX_A as readonly string[]).includes(id) && (st.get(id) === 'learning' || st.get(id) === 'known'))
   if (!pool.length) return []
   const decoyPool = pool.filter((id) => byId.get(id)?.decoy)
   const decoys = decoyPool.length ? Math.round(n * 0.3) : 0
@@ -401,7 +403,7 @@ export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternati
     if (practice.length) out.push({ label: 'Practice instead', block: { kind: 'practice', slots: practice, budgetS: LESSON_MINUTES * 60 } })
     return out
   }
-  if (weak) out.push({ label: `Focus on ${byId.get(weak)!.title}`, block: { kind: b.kind, slots: Array.from({ length: size }, (): Slot => ({ tech: weak, role: 'practice' })), budgetS: b.budgetS } })
+  if (weak) out.push({ label: `Focus on ${byId.get(weak)!.title}`, block: { kind: b.kind, slots: Array.from({ length: size }, (): Slot => ({ tech: weak, role: 'practice', blocked: true })), budgetS: b.budgetS } })
   const mixed = mixedSlots(d, today, r, size)
   if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS }, intro: EXPLANATIONS.get(MIX_INTRO)?.explanation })
   return out
