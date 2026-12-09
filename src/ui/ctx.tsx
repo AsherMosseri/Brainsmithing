@@ -46,6 +46,17 @@ export function useAuth(): AuthView {
   return { user: booted.signedIn(), known: booted.authKnown(), refused: booted.refused(), error: booted.signInError() }
 }
 
+/**
+ * Whether answers are still waiting for the server. The store mutates its sync
+ * counters in place and a confirmation doesn't change the folded state, so
+ * this watches the counters themselves (useDerived alone would miss it).
+ */
+export function useUnsynced(): boolean {
+  const { booted } = useApp()
+  const { store } = booted
+  return useSyncExternalStore((fn) => store.subscribe(fn), () => store.sync.unsyncedSince !== null || store.sync.pending > 0)
+}
+
 export function useSettings(): Settings {
   return settingsOf(useDerived())
 }

@@ -76,7 +76,8 @@ for (const size of SIZES) {
         await expect(input).toBeInViewport({ ratio: 1 })
         await expect(page.getByRole('button', { name: /^Check/ })).toBeInViewport({ ratio: 1 })
         await apart(page.locator('.sess-head'), page.locator('.prompt'), 'the session head and the prompt')
-        const [item, pad] = [await page.locator('.session .item').boundingBox(), await page.locator('.session .pad').boundingBox()]
+        // The keypad itself: below 900 px its wrapper is display: contents (the action bar sticks to the screen), so it has no box.
+        const [item, pad] = [await page.locator('.session .item').boundingBox(), await input.boundingBox()]
         if (wide) expect(pad!.x, 'two panes: the keypad sits right of the item').toBeGreaterThanOrEqual(item!.x + item!.width)
         else expect(pad!.y, 'one column: the keypad sits below the item').toBeGreaterThanOrEqual(item!.y + item!.height - 1)
         await fitsWidth(page, 'an item')

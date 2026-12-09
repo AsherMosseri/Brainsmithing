@@ -168,13 +168,7 @@ test('signed in: answers reach the log, and one made offline survives a reload',
 })
 
 test('several answers offline, a reload, then back online: every one lands', async ({ page, context }) => {
-  // Known bugs, being fixed in src/sync: firestoreRemote.append chains each
-  // write behind the previous one's server confirmation, so offline only the
-  // first write of a launch reaches Firestore's queue and a reload loses the
-  // rest (a slow first confirmation strands online answers the same way); and
-  // the answer made after the reload, before sign-in finishes starting up,
-  // is never sent (review finding platform-1 b). Remove test.fail() once fixed.
-  test.fail()
+  // Review finding platform-1 b: every write is in the outbox before it's sent, so nothing waits on a confirmation.
   await page.goto('/')
   await waitForServiceWorker(page)
   await signIn(page)
@@ -189,13 +183,13 @@ test('several answers offline, a reload, then back online: every one lands', asy
   await pause(page)
   await context.setOffline(false)
   await expectAllLanded(page, 13)
+  await waitUntilConfirmed(page)
+  await page.getByRole('link', { name: 'Today' }).click()
+  await expect(page.getByText('Some answers haven’t reached the server yet')).toHaveCount(0)
 })
 
 test('answers made before signing in are sent once signed in', async ({ page }) => {
-  // Known bug, being fixed in src/sync: events recorded before store.connect()
-  // are never pushed; connect only waits for writes already queued (review
-  // finding platform-1 a). Remove test.fail() once fixed.
-  test.fail()
+  // Review finding platform-1 a: connecting sends the whole outbox, including answers made before sign-in.
   await page.goto('/')
   await begin(page)
   await answer(page, 2)
@@ -208,11 +202,7 @@ test('answers made before signing in are sent once signed in', async ({ page }) 
 })
 
 test('answers made while signed out are sent after signing back in', async ({ page }) => {
-  // Known bug, being fixed in src/sync and boot.ts: after signing out the
-  // remote stays attached, so these writes go out unauthenticated, the rules
-  // refuse them, and signing back in never re-sends them (review finding
-  // platform-1 c). Remove test.fail() once fixed.
-  test.fail()
+  // Review finding platform-1 c: signing out detaches the server; signing back in sends what waited.
   await page.goto('/')
   await signIn(page)
   await begin(page)

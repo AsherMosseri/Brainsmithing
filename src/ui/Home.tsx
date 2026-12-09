@@ -13,7 +13,7 @@ import { settingsOf } from '../engine/settings.ts'
 import type { MentalSession } from '../subjects/mental/runner.ts'
 import { BedtimeForm } from './Bedtime.tsx'
 import { FirstSwap } from './FirstSwap.tsx'
-import { likelyInput, useApp, useAuth, useDerived, useNow } from './ctx.tsx'
+import { likelyInput, useApp, useAuth, useDerived, useNow, useUnsynced } from './ctx.tsx'
 import { backupText, minutesText } from './format.ts'
 import { Header } from './Header.tsx'
 import { Contours } from './icons.tsx'
@@ -86,7 +86,7 @@ export function Home() {
   const install = !hideInstall && installAdvice(currentEnv()) === 'ios'
   const { user, known: authKnown } = useAuth()
   const signInHere = canSignIn(location.host)
-  const unsynced = store.sync.unsyncedSince !== null || store.sync.pending > 0
+  const unsynced = useUnsynced()
   const skew = booted.clockSkew()
   const nothing = plan.blocks.length === 0
 
