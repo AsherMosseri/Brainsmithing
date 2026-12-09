@@ -91,3 +91,30 @@
 .mock-ranks, .mock-log { margin-top: 16px; }
 .mock-ranks summary, .mock-log summary { padding: 10px 0; cursor: pointer; color: var(--accent); }
 .mock-log ol { list-style: decimal; padding-left: 1.4em; display: grid; gap: 4px; }
+
+/* on this page: one column only */
+.coach-toc ul { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; column-gap: 18px; }
+.coach-toc a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--accent); text-underline-offset: 3px; }
+@media (min-width: 900px) { .coach-toc { display: none; } }
+
+/* presentation practice */
+.pres-clock { margin-top: 16px; }
+.pres-time { font-size: 3.4rem; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; margin: 0; }
+.pres-left { color: var(--mute); margin: 6px 0 0; }
+.pres-clock.over .pres-time { color: var(--ochre); }
+.pres-runs { color: var(--mute); margin-top: 8px; }
+.coach audio { display: block; width: 100%; max-width: 24em; margin-top: 6px; }
+
+/* the evidence log */
+.coach .field textarea { width: 100%; min-height: 88px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: inherit; resize: vertical; }
+.coach .field textarea[aria-invalid='true'] { border-color: var(--wrong); }
+.award-tags { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.award-tags legend { padding: 0; margin-bottom: 8px; font-weight: 500; }
+.award-tags label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.award-tags input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.award-tags label:has(input:checked) { border-color: var(--accent); }
+.ev-summary { color: var(--mute); font-size: .9rem; margin-top: 12px; }
+.evidence { list-style: none; padding: 0; margin: 8px 0 0; }
+.evidence li { padding: 10px 0 0; border-bottom: 1px solid var(--line); }
+.evidence li p { margin: 0; text-wrap: pretty; }
+.evidence .ev-meta, .evidence .ev-proof { color: var(--mute); font-size: .9rem; }

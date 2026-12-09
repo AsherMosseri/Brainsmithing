@@ -1,14 +1,16 @@
 // Coach: the drive coach's screen. For the queue, the pre-match checklist and
 // the timing card (plain data, so they work in airplane mode). For practice,
 // the timed-calls drill (skill C2) and a mock alliance selection on live
-// FTCScout data (S10). Then the team settings both use. The team number and
-// event code live only in `st` settings events, never in the code.
+// FTCScout data (S10). For judging, a presentation timer (J4) and the evidence
+// log. Then the team settings. The team number, event code and evidence live
+// only in `st` settings events, never in the code.
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type MouseEvent, type RefObject } from 'react'
 import { CHECKLIST, TIMING } from '../subjects/ftc/checklist.ts'
 import { cleanCycle, cleanDate, cleanEvent, cleanTeam, coachSettings, CYCLE, KEYS, SEASON, type CoachSettings } from '../subjects/ftc/team.ts'
 import { checkCount, loadTicks, saveTicks, tickKey } from '../subjects/ftc/ticks.ts'
 import { Drill, type DrillMode } from './CoachDrill.tsx'
+import { EvidenceLog, Presentation } from './CoachJudging.tsx'
 import { MockSelection } from './CoachSelection.tsx'
 import { useApp, useDerived } from './ctx.tsx'
 import { arrive } from './focus.ts'
@@ -40,6 +42,7 @@ export function CoachScreen() {
     <div className="screen coach">
       <Header at="coach" />
       <h1 className="page-title" tabIndex={-1}>Drive coach</h1>
+      <OnThisPage />
       <div className="coach-cols">
         <div className="coach-col">
           <Checklist />
@@ -48,11 +51,34 @@ export function CoachScreen() {
         <div className="coach-col">
           <DrillSetup cfg={cfg} mode={mode} setMode={setMode} onStart={() => start(mode)} head={drillHead} />
           <MockSelection cfg={cfg} />
+          <Presentation />
+          <EvidenceLog />
           <TeamForm cfg={cfg} />
         </div>
       </div>
       <div className="spacer" />
     </div>
+  )
+}
+
+const PARTS: [string, string][] = [
+  ['coach-checks', 'Checklist'], ['coach-timing', 'Timing'], ['coach-drill', 'Timed calls'], ['coach-select', 'Mock selection'],
+  ['coach-present', 'Presentation'], ['coach-evidence', 'Evidence log'], ['coach-team', 'Team'],
+]
+
+/** In one column the page is long: a list of its parts (hidden in two columns). */
+function OnThisPage() {
+  const jump = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    // No hash change: in a Home Screen app that resets the microphone permission.
+    e.preventDefault()
+    const h = document.getElementById(id)
+    h?.scrollIntoView({ block: 'start' })
+    arrive(h, e.currentTarget)
+  }
+  return (
+    <nav className="coach-toc" aria-label="On this page">
+      <ul>{PARTS.map(([id, label]) => <li key={id}><a href={`#${id}`} onClick={jump(id)}>{label}</a></li>)}</ul>
+    </nav>
   )
 }
 
