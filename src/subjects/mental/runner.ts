@@ -277,7 +277,6 @@ export class MentalSession {
 
   private async endBlock() {
     const b = this.block!
-    if (b.kind === 'baseline') await this.placeAll()
     const last10 = this.recent.slice(-10)
     const nudged = nudgeBias(this.bias(), last10)
     if (nudged !== this.bias()) await this.rec({ k: 'st', key: `bias.${SUBJECT}`, val: nudged })
@@ -426,7 +425,11 @@ export class MentalSession {
       const list = this.placement.get(slot.tech) ?? []
       list.push({ ok, ms, tier: served.tier })
       this.placement.set(slot.tech, list)
-      if (slot.role === 'probe' && list.length === 2) await this.place(slot.tech, list)
+      // Placed as soon as both of its items are in, so ending or losing the session keeps it.
+      if (list.length === 2) {
+        this.placement.delete(slot.tech)
+        await this.place(slot.tech, list)
+      }
     }
 
     if (this.lesson && (slot.role === 'gate' || slot.role === 'example')) {
@@ -462,10 +465,6 @@ export class MentalSession {
     const t = byId.get(tech)!
     const ok = list.every((x) => x.ok && x.ms <= t.softTime[x.tier - 1] * 1000 * SLOW_FACTOR + (this.deps.copyMs ?? 2000))
     if (ok) await this.rec({ k: 'mk', skill: tech, mark: 'placed' })
-  }
-  private async placeAll() {
-    for (const [tech, list] of this.placement) await this.place(tech, list)
-    this.placement.clear()
   }
 
   /** A second lesson stop today: practise the weakest prerequisites instead. */

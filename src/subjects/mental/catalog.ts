@@ -35,7 +35,7 @@ export const MASTER_PREF = 0.85
 
 /** Passed (or carded), then two later reviews on different days both Good, and Pref at least 0.85. */
 export function mastered(d: Derived, id: string): boolean {
-  const after = d.marks[id]?.passed ?? -Infinity
+  const after = passedDay(d, id) ?? -Infinity
   const h = (d.hist[id] ?? []).filter((x) => x.day > after).slice(-2)
   if (h.length < 2 || h.some((x) => x.g !== Grade.Good)) return false
   return pref(d.subjects[SUBJECT]?.v ?? 0, d.skills[id]?.v ?? 0) >= MASTER_PREF
@@ -65,9 +65,21 @@ export const needsPractice = (d: Derived, today: number) => practiceTargets(d, t
 export function beingLearned(d: Derived, id: string, today: number): boolean {
   const m = d.marks[id]
   if (!m || m.placed !== undefined || m.started === undefined) return false
-  if (m.passed === undefined) return true
+  const passed = passedDay(d, id)
+  if (passed === undefined) return true
   if (statusOf(d, id, today) === 'known') return false
-  return !(d.hist[id] ?? []).some((x) => x.day > m.passed! && x.g === Grade.Good)
+  return !(d.hist[id] ?? []).some((x) => x.day > passed && x.g === Grade.Good)
+}
+
+/**
+ * The day a trick passed its lesson, or for a card without that mark its first
+ * graded day on record. A lesson's last gate answer creates the card and the
+ * `passed` mark is a second write, so an app closed between the two leaves a
+ * card without the mark (a started trick gets a card no other way); a placed
+ * trick's card starts at the missed twin.
+ */
+function passedDay(d: Derived, id: string): number | undefined {
+  return d.marks[id]?.passed ?? (d.cards[id] ? d.hist[id]?.[0]?.day : undefined)
 }
 
 /**
@@ -77,7 +89,8 @@ export function beingLearned(d: Derived, id: string, today: number): boolean {
  */
 export function statusOf(d: Derived, id: string, today: number): Status {
   const m = d.marks[id] ?? {}
-  if (m.setback === today) return 'setback'
+  // Two gate failures today are a setback even if the app closed before its mark.
+  if (m.setback === today || (m.gateFails?.day === today && m.gateFails.n >= 2)) return 'setback'
   if (d.cards[id]) return mastered(d, id) ? 'known' : 'learning'
   if (m.placed !== undefined) return 'known'
   if (m.started !== undefined) return 'lesson'
