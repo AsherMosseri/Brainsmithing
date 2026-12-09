@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`strand A generators > keeps fixed-seed output stable unless the version is bumped 1`] = `
+exports[`strand A generators > keeps fixed-seed output stable unless the version is bumped, decoys included 1`] = `
 {
   "mm.a10@1": [
     "71 − 39 = 32",
@@ -10,6 +10,14 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "453 − 228 = 225",
     "890 − 267 = 623",
   ],
+  "mm.a10@1/d": [
+    "89 − 13 = 76",
+    "53 − 22 = 31",
+    "796 − 43 = 753",
+    "278 − 21 = 257",
+    "773 − 441 = 332",
+    "374 − 102 = 272",
+  ],
   "mm.a11@1": [
     "6 + 1 + 2 + 9 + 1 + 4 = 23",
     "5 + 5 + 5 + 5 = 20",
@@ -17,6 +25,14 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "66 + 69 + 46 + 61 + 81 + 14 = 337",
     "$9.39 + $15.22 + $17.24 + $6.78 + $16.61 = 65.24",
     "$4.31 + $4.69 + $14.01 + $19.99 = 43.00",
+  ],
+  "mm.a11@1/d": [
+    "8 + 3 + 4 + 9 = 24",
+    "6 + 7 + 7 + 8 = 28",
+    "88 + 25 + 86 + 77 + 46 = 322",
+    "68 + 36 + 28 + 63 + 15 = 210",
+    "$7.13 + $10.22 + $14.47 + $6.07 = 37.89",
+    "$6.11 + $9.37 + $14.52 + $9.98 + $4.70 = 44.68",
   ],
   "mm.a12@1": [
     "7.6 + 8.8 = 16.4",
@@ -26,6 +42,14 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "28.9 − 8.75 = 20.15",
     "33.7 − 4.95 = 28.75",
   ],
+  "mm.a12@1/d": [
+    "5.7 + 1.1 = 6.8",
+    "3.4 + 1.1 = 4.5",
+    "26.51 + 1.04 = 27.55",
+    "27.04 − 1.08 = 25.96",
+    "28.1 − 9.10 = 19.00",
+    "46.5 − 6.25 = 40.25",
+  ],
   "mm.a13@1": [
     "−8 − 6 = -14",
     "−6 + 7 = 1",
@@ -34,13 +58,21 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "−44.2 − 6.5 = -50.7",
     "−89.8 + 55.1 = -34.7",
   ],
-  "mm.a14@1": [
-    "Does 65 + 57 = 122 pass the digit-sum check? = yes",
-    "Does 11 + 56 = 67 pass the digit-sum check? = yes",
-    "Does 400 + 817 = 1,217 pass the digit-sum check? = yes",
-    "Does 223 + 820 = 843 pass the digit-sum check? = no",
-    "Does 2,783 + 5,548 = 8,331 pass the digit-sum check? = yes",
-    "Does 1,333 + 721 = 2,054 pass the digit-sum check? = yes",
+  "mm.a13@1/d": [
+    "6 − 5 = 1",
+    "4 − 1 = 3",
+    "98 − 47 = 51",
+    "55 − 44 = 11",
+    "87.1 − 6.5 = 80.6",
+    "815 − 241 = 574",
+  ],
+  "mm.a14@2": [
+    "Does 29 + 80 = 111 pass the digit-sum check? = no",
+    "Does 57 + 33 = 91 pass the digit-sum check? = no",
+    "Does 429 + 882 = 1,211 pass the digit-sum check? = no",
+    "Does 116 + 790 = 905 pass the digit-sum check? = no",
+    "Does 4,226 + 7,446 = 11,652 pass the digit-sum check? = no",
+    "Does 7,899 + 9,495 = 17,394 pass the digit-sum check? = yes",
   ],
   "mm.a1@1": [
     "5 + 7 = 12",
@@ -50,6 +82,14 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "297 + 7 = 304",
     "696 + 7 = 703",
   ],
+  "mm.a1@1/d": [
+    "6 + 3 = 9",
+    "2 + 4 = 6",
+    "27 + 2 = 29",
+    "27 + 2 = 29",
+    "392 + 7 = 399",
+    "494 + 4 = 498",
+  ],
   "mm.a2@1": [
     "100 − 61 = 39",
     "100 − 36 = 64",
@@ -57,6 +97,14 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "1,000 − 336 = 664",
     "Change from $50 for $28.85 = 21.15",
     "Change from $100 for $12.64 = 87.36",
+  ],
+  "mm.a2@1/d": [
+    "100 − 30 = 70",
+    "100 − 80 = 20",
+    "1,000 − 540 = 460",
+    "1,000 − 350 = 650",
+    "Change from $50 for $30.60 = 19.40",
+    "Change from $50 for $29.00 = 21.00",
   ],
   "mm.a3@1": [
     "Double 14 = 28",
@@ -66,13 +114,29 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "Half of 8,081 = 4040.5",
     "Double 71.5 = 143",
   ],
-  "mm.a4@1": [
-    "21 + 37 = 58",
-    "11 + 34 = 45",
-    "28 + 12 = 40",
-    "39 + 55 = 94",
-    "64 + 96 = 160",
-    "78 + 77 = 155",
+  "mm.a3@1/d": [
+    "Double 90 = 180",
+    "Double 70 = 140",
+    "Half of 400 = 200",
+    "Half of 600 = 300",
+    "Half of 0.6 = 0.3",
+    "Double 0.7 = 1.4",
+  ],
+  "mm.a4@2": [
+    "41 + 42 = 83",
+    "41 + 21 = 62",
+    "17 + 55 = 72",
+    "38 + 35 = 73",
+    "75 + 52 = 127",
+    "94 + 44 = 138",
+  ],
+  "mm.a4@2/d": [
+    "13 + 39 = 52",
+    "59 + 28 = 87",
+    "21 + 69 = 90",
+    "78 + 18 = 96",
+    "39 + 69 = 108",
+    "55 + 79 = 134",
   ],
   "mm.a5@1": [
     "804 + 33 = 837",
@@ -82,6 +146,14 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "418 + 853 = 1271",
     "737 + 603 = 1340",
   ],
+  "mm.a5@1/d": [
+    "342 + 498 = 840",
+    "802 + 598 = 1400",
+    "706 + 597 = 1303",
+    "737 + 698 = 1435",
+    "431 + 797 = 1228",
+    "828 + 299 = 1127",
+  ],
   "mm.a6@1": [
     "37 + 67 = 104",
     "73 + 79 = 152",
@@ -89,6 +161,14 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "610 + 497 = 1107",
     "$19.98 + $5.98 = 25.96",
     "$15.97 + $16.95 = 32.92",
+  ],
+  "mm.a6@1/d": [
+    "65 + 52 = 117",
+    "84 + 11 = 95",
+    "799 + 803 = 1602",
+    "851 + 601 = 1452",
+    "$6.01 + $1.04 = 7.05",
+    "$3.03 + $8.03 = 11.06",
   ],
   "mm.a7@1": [
     "48 − 33 = 15",
@@ -98,6 +178,14 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "832 − 653 = 179",
     "610 − 111 = 499",
   ],
+  "mm.a7@1/d": [
+    "91 − 68 = 23",
+    "73 − 38 = 35",
+    "45 − 18 = 27",
+    "84 − 79 = 5",
+    "631 − 198 = 433",
+    "715 − 539 = 176",
+  ],
   "mm.a8@1": [
     "41 − 19 = 22",
     "99 − 48 = 51",
@@ -106,13 +194,29 @@ exports[`strand A generators > keeps fixed-seed output stable unless the version
     "468 − 408 = 60",
     "902 − 128 = 774",
   ],
-  "mm.a9@1": [
-    "105 − 64 = 41",
-    "106 − 99 = 7",
-    "208 − 178 = 30",
-    "303 − 234 = 69",
-    "8,001 − 7,559 = 442",
-    "6,006 − 5,172 = 834",
+  "mm.a8@1/d": [
+    "57 − 21 = 36",
+    "92 − 81 = 11",
+    "236 − 22 = 214",
+    "516 − 21 = 495",
+    "852 − 702 = 150",
+    "851 − 272 = 579",
+  ],
+  "mm.a9@2": [
+    "104 − 73 = 31",
+    "107 − 60 = 47",
+    "804 − 797 = 7",
+    "608 − 554 = 54",
+    "8,001 − 7,992 = 9",
+    "5,002 − 4,007 = 995",
+  ],
+  "mm.a9@2/d": [
+    "795 − 585 = 210",
+    "688 − 573 = 115",
+    "679 − 449 = 230",
+    "590 − 310 = 280",
+    "788 − 227 = 561",
+    "792 − 212 = 580",
   ],
 }
 `;

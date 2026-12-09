@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { fold } from '../../engine/fold.ts'
 import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
+import { byId } from '../../gen/mental/index.ts'
 import type { Stored } from '../../sync/events.ts'
 import { GRAPH, ORDER } from './catalog.ts'
 import { mentalStats } from './stats.ts'
@@ -12,7 +13,7 @@ const DAY = 86_400_000
 const T0 = new Date(2026, 11, 7, 18).getTime()
 let n = 0
 const at = (t: number, skill: string, ok: boolean, g: 1 | 2 | 3 | null, tier = 1): Stored =>
-  ({ k: 'at', skill, gen: `${skill}@1`, seed: n, tier, prompt: 'x', ans: '1', resp: ok ? '1' : '2', ok, ms: 2500 + n * 10, b: -1, g, vis: true, t, id: `waaaaa_${String(n++).padStart(6, '0')}` }) as Stored
+  ({ k: 'at', skill, gen: `${skill}@${byId.get(skill)!.v}`, seed: n, tier, prompt: 'x', ans: '1', resp: ok ? '1' : '2', ok, ms: 2500 + n * 10, b: -1, g, vis: true, t, id: `waaaaa_${String(n++).padStart(6, '0')}` }) as Stored
 
 describe('mental-math stats', () => {
   it('is empty before any work', () => {

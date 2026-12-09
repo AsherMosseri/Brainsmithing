@@ -26,10 +26,13 @@ export function verify(t: Technique, p: Problem): string[] {
     if (steps.some((s) => /NaN|undefined/.test(s.text))) err('malformed step')
   } else {
     const claimed = BigInt(String(p.params.claimed))
-    const diff = truth.n - claimed
-    const passes = diff % 9n === 0n
+    const passes = (truth.n - claimed) % 9n === 0n
     if (passes !== p.answer.value) err('yes/no answer disagrees with mod-9 check')
-    if (p.decoy && diff === 0n) err('decoy claims the true sum')
+    // Asked whether a sum passes the check, a decoy's answer is just what the check gives.
+    if (p.decoy) err('a yes/no decoy is answered by the check itself, so it tests nothing')
+    // Only the check should give a wrong sum away, not its size.
+    const xs = (p.params.xs as string[]).map((x) => BigInt(x))
+    if (String(claimed).length !== String(truth.n).length || xs.some((x) => claimed <= x)) err('the claimed sum is wrong by size alone')
     if (t.steps(p).some((s) => /NaN|undefined/.test(s.text))) err('malformed step')
   }
   if (t.applies(p) === p.decoy) err(`applies() is ${t.applies(p)} on a ${p.decoy ? 'decoy' : 'normal item'}`)

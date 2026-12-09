@@ -44,5 +44,10 @@ describe('strand A explanations', () => {
       expect(new Set(t.ranges).size, t.id).toBe(3)
     }
   })
+
+  it('never uses a hyphen for a minus or a range in the lines shown with a trick', () => {
+    // "ends in 6-9" reads as a subtraction; write "6 to 9".
+    for (const t of TECHNIQUES) for (const s of [t.when, ...t.ranges]) expect(s, t.id).not.toMatch(/\d\s?-\s?\d/)
+  })
 })
 
