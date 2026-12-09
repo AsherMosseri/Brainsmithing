@@ -9,6 +9,7 @@ import { band, isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.t
 import { medianMs } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
+import { EXPLANATIONS, MIX_INTRO } from '../../gen/mental/content.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
@@ -129,15 +130,59 @@ export function baselineSlots(): Slot[] {
   return Array.from({ length: BASELINE_PER_TECH }, () => ORDER.map((tech): Slot => ({ tech, role: 'baseline', tier: 2 }))).flat()
 }
 
-/** Reorder so no technique appears more than twice in a row (keeps the order otherwise). */
-export function spread(slots: Slot[]): Slot[] {
-  const out: Slot[] = []
+/** How many of `tech` would end `out` in a row with one more added. */
+function runWith(out: readonly Slot[], tech: string): number {
+  let n = 1
+  for (let i = out.length - 1; i >= 0 && out[i].tech === tech; i--) n++
+  return n
+}
+
+/**
+ * Whether slots with these counts per technique can still be ordered with none
+ * more than twice in a row, after `run` of `last`. Exact: each technique needs
+ * enough others to break it into pairs, and `last` can open with only 2 - run.
+ */
+export function arrangeable(counts: ReadonlyMap<string, number>, last?: string, run = 0): boolean {
+  let n = 0
+  for (const c of counts.values()) n += c
+  for (const [tech, c] of counts) if (c > (tech === last ? Math.max(0, 2 - run) : 2) + 2 * (n - c)) return false
+  return true
+}
+
+/**
+ * Reorder so no technique appears more than twice in a row (a decoy counts as
+ * its technique), keeping the order otherwise: each step takes the first slot
+ * after which the rest can still be arranged. `after` is what comes just
+ * before, so a round doesn't open with a third of the trick before it. When no
+ * such order exists (one trick alone), it does the best it can.
+ */
+export function spread(slots: readonly Slot[], after: readonly Slot[] = []): Slot[] {
+  const out = [...after]
   const rest = [...slots]
+  const counts = new Map<string, number>()
+  for (const s of rest) counts.set(s.tech, (counts.get(s.tech) ?? 0) + 1)
   while (rest.length) {
-    const i = rest.findIndex((s) => !(out.length >= 2 && out.at(-1)!.tech === s.tech && out.at(-2)!.tech === s.tech))
-    out.push(...rest.splice(i === -1 ? 0 : i, 1))
+    let pick = -1, fallback = -1
+    for (let i = 0; i < rest.length && pick === -1; i++) {
+      const { tech } = rest[i]
+      const run = runWith(out, tech)
+      if (run > 2) continue
+      if (fallback === -1) fallback = i
+      counts.set(tech, counts.get(tech)! - 1)
+      if (arrangeable(counts, tech, run)) pick = i
+      counts.set(tech, counts.get(tech)! + 1)
+    }
+    const [s] = rest.splice(pick !== -1 ? pick : Math.max(0, fallback), 1)
+    counts.set(s.tech, counts.get(s.tech)! - 1)
+    out.push(s)
   }
-  return out
+  return out.slice(after.length)
+}
+
+/** n slots' techniques taken in turn from a shuffled pool, so none is over-picked. */
+const dealt = (pool: readonly string[], n: number, r: Rng): string[] => {
+  const order = r.shuffle(pool)
+  return order.length ? Array.from({ length: n }, (_, i) => order[i % order.length]) : []
 }
 
 /**
@@ -161,7 +206,7 @@ export function warmupSlots(d: Derived, today: number, r: Rng): Slot[] {
   const reviewPool = staleFirst(known.length ? known : learning)
   const reviewPick = cycle(reviewPool, Math.max(0, reviewN))
   const decoyPool = [...learning, ...known].filter((id) => byId.get(id)?.decoy)
-  const decoys = decoyPool.length ? Array.from({ length: ROUND.decoy }, () => r.pick(decoyPool)) : []
+  const decoys = dealt(decoyPool, ROUND.decoy, r)
   const slots: Slot[] = [
     ...learnPick.map((tech): Slot => ({ tech, role: 'practice' })),
     ...reviewPick.map((tech): Slot => ({ tech, role: 'review' })),
@@ -172,11 +217,11 @@ export function warmupSlots(d: Derived, today: number, r: Rng): Slot[] {
   return probe ? [{ tech: probe, role: 'probe', tier: 2 }, { tech: probe, role: 'probe', tier: 2 }, ...mixed] : mixed
 }
 
-/** Practice for the deep-dive slot: blocked items on tricks being learned, then mixed rounds with decoys. */
 /**
  * Practice sized to need (decision 49): 3 in a row for each trick that needs
- * work, then one mixed round across every trick so far. No filler: when
- * nothing needs work, it's the mixed round alone, and planDay skips it.
+ * work, then one mixed round across every trick so far, which doesn't open
+ * with the last blocked trick. No filler: when nothing needs work, it's the
+ * mixed round alone, and planDay skips it.
  */
 export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[] {
   const st = statuses(d, today)
@@ -184,9 +229,23 @@ export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[]
   if (pool.length === 0) return []
   const blocked = practiceTargets(d, today).flatMap((tech) => Array.from({ length: 3 }, (): Slot => ({ tech, role: 'practice' })))
   const decoyPool = pool.filter((id) => byId.get(id)?.decoy)
-  const round: Slot[] = Array.from({ length: 8 }, (): Slot => ({ tech: r.pick(pool), role: 'practice' }))
-  if (decoyPool.length) round.push({ tech: r.pick(decoyPool), role: 'decoy', decoy: true }, { tech: r.pick(decoyPool), role: 'decoy', decoy: true })
-  return [...blocked, ...spread(r.shuffle(round))].slice(0, n)
+  const round: Slot[] = [
+    ...dealt(pool, 8, r).map((tech): Slot => ({ tech, role: 'practice' })),
+    ...dealt(decoyPool, 2, r).map((tech): Slot => ({ tech, role: 'decoy', decoy: true })),
+  ]
+  return [...blocked, ...spread(r.shuffle(round), blocked)].slice(0, n)
+}
+
+/**
+ * Days since Asher last answered anything (0 when today already has answers).
+ * A paused session that never formally ended still counts as a day studied;
+ * the last session end stands in only when no answer is on record.
+ */
+export function gapDays(d: Derived, today: number): number {
+  let lastT = 0
+  for (const s of Object.values(d.skills)) lastT = Math.max(lastT, s.lastT)
+  const last = lastT > 0 ? studyDay(new Date(lastT)) : d.lastEnd?.day
+  return last === undefined ? 0 : Math.max(0, today - last)
 }
 
 /** Mean explicit reviews per active day over the last 28 days. */
@@ -231,10 +290,11 @@ export function planDay(input: DayInput, r: Rng): Plan {
   }
 
   const m = MINUTES[len]
-  const gap = d.lastEnd ? today - d.lastEnd.day : 0
-  const catchup = gap >= GAP_DAYS || d.settings.catchup?.val === true
+  const catchup = gapDays(d, today) >= GAP_DAYS || d.settings.catchup?.val === true
   let reviewCap = Math.floor((m.review * 60) / secs)
-  if (catchup) reviewCap = Math.min(reviewCap, Math.max(1, Math.round(CATCHUP_FACTOR * avgReviews(d, today))))
+  // With no review days in the last 28 there's no average to scale, so the session's own cap holds.
+  const avg = avgReviews(d, today)
+  if (catchup && avg > 0) reviewCap = Math.min(reviewCap, Math.max(1, Math.round(CATCHUP_FACTOR * avg)))
 
   // One faded trick a session gets a rebuild; a new trick waits a day when there is one.
   const rebuild = fadedTechs(d, input.now, { sch: input.sch, catchup }).find((id) => d.marks[id]?.rebuilt !== today)
@@ -278,8 +338,12 @@ export function planDay(input: DayInput, r: Rng): Plan {
   line = line ? line[0].toUpperCase() + line.slice(1) + '.' : 'Nothing to do today. This keeps until tomorrow.'
   if (!lesson && !practiceWorthIt && blocks.length) line += ' Everything else is solid, so that’s all for today.'
   const mode: Mode = catchup ? 'catchup' : 'normal'
-  if (catchup && due.length > planned) {
-    const sessions = Math.ceil(due.length / Math.max(1, reviewCap))
+  // A session grades every due trick it serves outside a rebuild or lesson (the
+  // warm-up and practice too, not just the review list), so that's its pace.
+  const served = (b: Block) => (b.kind === 'warmup' || b.kind === 'review' || b.kind === 'practice' ? b.slots.slice(0, Math.floor((b.budgetS ?? Infinity) / secs)) : [])
+  const reaches = due.filter((id) => blocks.some((b) => served(b).some((s) => s.tech === id && !s.decoy && s.role !== 'probe'))).length
+  if (catchup && due.length > reaches) {
+    const sessions = Math.ceil(due.length / Math.max(1, reaches))
     line = `Catching up: about ${plural(sessions, 'session', 'sessions')} left. ${line}`
   }
   // A block ends when its items run out or its budget does, whichever comes first.
@@ -293,6 +357,8 @@ export interface Alternative {
   /** Shown on the swap button, e.g. "Focus on Make a ten". */
   label: string
   block: Block
+  /** What the round is, shown when it's picked (the pick-your-method round's A15 introduction). */
+  intro?: string
 }
 
 /** The weakest trick in use: lowest skill estimate, then the longest unseen. */
@@ -311,8 +377,8 @@ export function mixedSlots(d: Derived, today: number, r: Rng, n: number): Slot[]
   const decoyPool = pool.filter((id) => byId.get(id)?.decoy)
   const decoys = decoyPool.length ? Math.round(n * 0.3) : 0
   const slots: Slot[] = [
-    ...Array.from({ length: n - decoys }, (): Slot => ({ tech: r.pick(pool), role: 'practice' })),
-    ...Array.from({ length: decoys }, (): Slot => ({ tech: r.pick(decoyPool), role: 'decoy', decoy: true })),
+    ...dealt(pool, n - decoys, r).map((tech): Slot => ({ tech, role: 'practice' })),
+    ...dealt(decoyPool, decoys, r).map((tech): Slot => ({ tech, role: 'decoy', decoy: true })),
   ]
   return spread(r.shuffle(slots))
 }
@@ -337,7 +403,7 @@ export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternati
   }
   if (weak) out.push({ label: `Focus on ${byId.get(weak)!.title}`, block: { kind: b.kind, slots: Array.from({ length: size }, (): Slot => ({ tech: weak, role: 'practice' })), budgetS: b.budgetS } })
   const mixed = mixedSlots(d, today, r, size)
-  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS } })
+  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS }, intro: EXPLANATIONS.get(MIX_INTRO)?.explanation })
   return out
 }
 

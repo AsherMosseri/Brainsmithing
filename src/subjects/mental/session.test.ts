@@ -1,14 +1,17 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
+import { createSchedulers, newCard, type Schedulers } from '../../engine/fsrs.ts'
 import { empty, type Derived } from '../../engine/fold.ts'
 import { studyDay } from '../../engine/day.ts'
+import { Grade } from '../../engine/grades.ts'
 import { rng } from '../../engine/rng.ts'
+import type { Slot } from '../../engine/session.ts'
+import { groupOf } from '../../engine/subjects.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import type { AttemptEv, NewEv, Stored } from '../../sync/events.ts'
 import { MentalSession, type View } from './runner.ts'
-import { alternatives, planDay, swapBlock, type Length } from './plan.ts'
+import { alternatives, arrangeable, gapDays, mixedSlots, planDay, practiceSlots, spread, swapBlock, warmupSlots, type Length } from './plan.ts'
 import { answerText } from './items.ts'
-import { statusOf } from './catalog.ts'
+import { beingLearned, ORDER, practiceTargets, statusOf } from './catalog.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -20,11 +23,13 @@ type Policy = (v: ItemView, ctx: { seen: Map<string, number> }) => [string, numb
 const right = (v: ItemView): string => answerText(v.served.problem)
 const wrong = (v: ItemView): string => (v.served.problem.answer.kind === 'yesno' ? (right(v) === 'yes' ? 'no' : 'yes') : '999999')
 
-interface World { d: Derived; events: Stored[]; clock: number; seq: number }
-const newWorld = (start: Date): World => ({ d: empty(), events: [], clock: start.getTime(), seq: 0 })
+/** `n` counts sessions: seeds come from it, not the clock, whose epoch differs by time zone. */
+interface World { d: Derived; events: Stored[]; clock: number; seq: number; n: number }
+const newWorld = (start: Date): World => ({ d: empty(), events: [], clock: start.getTime(), seq: 0, n: 0 })
 
 async function session(w: World, policy: Policy, opts: { len?: Length; light?: boolean; paused?: boolean; seed?: string } = {}) {
-  const plan = planDay({ d: w.d, now: new Date(w.clock), len: opts.len ?? 10, light: opts.light ?? false, paused: opts.paused ?? false }, rng(opts.seed ?? String(w.clock)))
+  const seed = opts.seed ?? `w${w.n++}`
+  const plan = planDay({ d: w.d, now: new Date(w.clock), len: opts.len ?? 10, light: opts.light ?? false, paused: opts.paused ?? false }, rng(seed))
   let lastT = w.events.at(-1)?.t ?? 0
   const record = async (ev: NewEv): Promise<Stored> => {
     const t = nextTime(w.clock, lastT)
@@ -33,7 +38,7 @@ async function session(w: World, policy: Policy, opts: { len?: Length; light?: b
     w.events.push(s)
     return s
   }
-  const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed: opts.seed ?? String(w.clock), copyMs: 2000 }, plan)
+  const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed, copyMs: 2000 }, plan)
   let v = await run.start()
   const seen = new Map<string, number>()
   for (let guard = 0; guard < 500 && v.type !== 'done'; guard++) {
@@ -81,6 +86,31 @@ describe('first session', () => {
     expect(statusOf(w.d, 'mm.a6', studyDay(new Date(w.clock)))).toBe('learning')
     expect(w.events[0]).toMatchObject({ k: 'ss', phase: 'start' })
     expect(w.events.at(-1)).toMatchObject({ k: 'ss', phase: 'end', left: 0 })
+  })
+
+  it('places each trick as soon as both its baseline items are in, so ending early keeps them', async () => {
+    const w = newWorld(day0)
+    const plan = planDay({ d: w.d, now: new Date(w.clock), len: 10, light: false, paused: false }, rng('early'))
+    let lastT = 0
+    const record = async (ev: NewEv): Promise<Stored> => {
+      const t = nextTime(w.clock, lastT); lastT = t
+      const st = { ...ev, t, id: eventId('waaaaa', w.seq++) } as Stored
+      w.events.push(st); return st
+    }
+    const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed: 'early', copyMs: 2000 }, plan)
+    let v = await run.start()
+    // The first pass and A1-A5's second items, then "End this session" (a stop, not a block end).
+    for (let i = 0; i < ORDER.length + 5; i++) {
+      if (v.type !== 'item') throw new Error(`expected an item, got ${v.type}`)
+      w.clock += 2500
+      await run.answer(right(v), 2500, { visible: true })
+      v = await run.next()
+    }
+    await run.stop()
+    for (const id of ['mm.a1', 'mm.a2', 'mm.a3', 'mm.a4', 'mm.a5']) expect(marks(w.events, id), id).toEqual(['placed'])
+    expect(marks(w.events, 'mm.a6')).toEqual([]) // one item in: not decided
+    const next = planDay({ d: run.derived, now: new Date(at(1)), len: 10, light: false, paused: false }, rng(1))
+    expect(next.blocks.find((b) => b.kind === 'lesson')?.tech).not.toBe('mm.a1')
   })
 
   it('replays identically from the same seed', async () => {
@@ -189,6 +219,28 @@ describe('lessons', () => {
     expect(next.line).toContain('back to')
   })
 
+  it('counts a lesson as passed by its card when the app closed before the passed mark', () => {
+    const d = empty()
+    const day = studyDay(new Date(at(0)))
+    d.marks['mm.a1'] = { started: day }
+    d.cards['mm.a1'] = newCard(sch, 'mm.a1', groupOf('mm.a1'), new Date(at(0)))
+    d.hist['mm.a1'] = [{ day, g: Grade.Good }]
+    expect(beingLearned(d, 'mm.a1', day + 1)).toBe(true)
+    d.hist['mm.a1'].push({ day: day + 2, g: Grade.Good })
+    // Back Good on a later day: no longer holding one of the two learning places.
+    expect(beingLearned(d, 'mm.a1', day + 3)).toBe(false)
+  })
+
+  it('sets a trick back after two gate failures today even without the setback mark', () => {
+    const d = empty()
+    const day = studyDay(new Date(at(0)))
+    d.marks['mm.a1'] = { started: day, gateFails: { day, n: 2 } }
+    expect(statusOf(d, 'mm.a1', day)).toBe('setback')
+    expect(statusOf(d, 'mm.a1', day + 1)).toBe('lesson')
+    d.marks['mm.a1'] = { started: day, gateFails: { day, n: 1 } }
+    expect(statusOf(d, 'mm.a1', day)).toBe('lesson')
+  })
+
   it('stops a lesson when 5 of the last 8 answers are wrong', async () => {
     const w = newWorld(day0)
     const policy: Policy = (v) => (v.served.slot.role === 'baseline' ? baselinePolicy(v, { seen: new Map() }) : [wrong(v), 3000])
@@ -236,22 +288,153 @@ describe('planning', () => {
     expect(plan.blocks.every((b) => b.kind === 'review')).toBe(true)
   })
 
-  it('caps reviews after a gap and says how many sessions catching up takes', async () => {
+  it('caps reviews after a gap, and its sessions-left count is what clearing the backlog takes', async () => {
     const w = newWorld(day0)
     await session(w, baselinePolicy)
-    // Give every placed trick a card due long ago, and a light review history.
+    // Every placed trick gets a card due long ago, answers are slow (so a session's
+    // time runs out before its practice reaches every trick), and reviews were light.
     const d = structuredClone(w.d)
     const base = d.cards['mm.a6']
-    for (const id of ['mm.a1', 'mm.a2', 'mm.a3', 'mm.a4', 'mm.a5']) d.cards[id] = { ...base, id, dueDay: studyDay(new Date(at(2))) }
+    const owed = ['mm.a1', 'mm.a2', 'mm.a3', 'mm.a4', 'mm.a5', 'mm.a6']
+    for (const id of owed) {
+      d.cards[id] = { ...base, id, dueDay: studyDay(new Date(at(2))) }
+      d.skills[id] = { ...d.skills[id], times: [30_000] }
+    }
     const today = studyDay(new Date(at(20)))
     d.days = { [today - 10]: { rv: 1, ms: 60_000 }, [today - 9]: { rv: 1, ms: 60_000 } }
-    d.lastEnd = { day: today - 9, left: 0 }
     const plan = planDay({ d, now: new Date(at(20)), len: 10, light: false, paused: false }, rng(6))
     expect(plan.mode).toBe('catchup')
     expect(plan.planned).toBe(2) // 1.5 x 1 review a day, rounded
     expect(plan.due).toBe(6)
-    expect(plan.line).toMatch(/^Catching up: about 3 sessions left\./)
     expect(plan.blocks.some((b) => b.kind === 'lesson' && !b.tech)).toBe(false)
+    const said = /^Catching up: about (\d+) sessions? left\./.exec(plan.line)
+    const n = said ? Number(said[1]) : 1
+    expect(n, plan.line).toBeGreaterThan(1)
+    // Then sessions on the next days, until every trick owed has had its review.
+    w.d = d
+    let sessions = 0
+    for (let k = 20; owed.some((id) => (w.d.cards[id].lastDay ?? 0) < today) && k < 30; k++) {
+      w.clock = at(k)
+      await session(w, (v) => [right(v), 30_000])
+      sessions++
+    }
+    expect(sessions, plan.line).toBe(n)
+  })
+
+  it('caps catch-up reviews at the session cap when there was no review day in the last 28', async () => {
+    const w = newWorld(day0)
+    await session(w, baselinePolicy)
+    const d = structuredClone(w.d)
+    const base = d.cards['mm.a6']
+    for (const id of ['mm.a1', 'mm.a2', 'mm.a3', 'mm.a4', 'mm.a5']) d.cards[id] = { ...base, id, dueDay: studyDay(new Date(at(2))) }
+    const plan = planDay({ d, now: new Date(at(40)), len: 10, light: false, paused: false }, rng(6))
+    expect(plan.mode).toBe('catchup')
+    // 1.5 times an average of 0 would allow 1 review a session; the session's own cap holds instead.
+    expect([plan.due, plan.planned]).toEqual([6, 6])
+    expect(plan.line).not.toMatch(/Catching up/)
+  })
+
+  it('counts a paused, never-ended session as a day studied, so daily practice is no gap', async () => {
+    const w = newWorld(day0)
+    await session(w, baselinePolicy)
+    // Days 1 to 4: a few answers, then Pause, and the app closed without "End this session".
+    for (let k = 1; k <= 4; k++) {
+      w.clock = at(k)
+      const plan = planDay({ d: w.d, now: new Date(w.clock), len: 10, light: false, paused: false }, rng(`p${k}`))
+      expect(plan.mode, `day ${k}`).toBe('normal')
+      let lastT = w.events.at(-1)!.t
+      const record = async (ev: NewEv): Promise<Stored> => {
+        const t = nextTime(w.clock, lastT); lastT = t
+        const st = { ...ev, t, id: eventId('waaaaa', w.seq++) } as Stored
+        w.events.push(st); return st
+      }
+      const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed: `p${k}`, copyMs: 2000 }, plan)
+      let v = await run.start()
+      for (let i = 0; i < 6; i++) {
+        if (v.type === 'item') { w.clock += 3000; await run.answer(right(v), 3000, { visible: true }); v = await run.next() } else if (v.type === 'block-end') v = await run.rate(); else v = await run.next()
+      }
+      w.d = run.derived
+    }
+    expect(w.events.filter((e) => e.k === 'ss' && e.phase === 'end')).toHaveLength(1) // only the first session's
+    expect(gapDays(w.d, studyDay(new Date(at(5))))).toBe(1)
+    expect(gapDays(w.d, studyDay(new Date(at(8))))).toBe(4)
+  })
+})
+
+describe('rounds: never more than 2 of one trick in a row', () => {
+  const maxRun = (slots: readonly Slot[]) => {
+    let best = 0, run = 0
+    slots.forEach((s, i) => { run = i > 0 && slots[i - 1].tech === s.tech ? run + 1 : 1; best = Math.max(best, run) })
+    return best
+  }
+  const tally = (techs: readonly string[]) => { const m = new Map<string, number>(); for (const t of techs) m.set(t, (m.get(t) ?? 0) + 1); return m }
+
+  /** Brute force: can `techs` follow `run` of `last` with no 3 in a row? */
+  function canArrange(techs: string[], last: string | undefined, run: number): boolean {
+    if (!techs.length) return true
+    return [...new Set(techs)].some((t) => {
+      const r = t === last ? run + 1 : 1
+      if (r > 2) return false
+      const rest = [...techs]; rest.splice(rest.indexOf(t), 1)
+      return canArrange(rest, t, r)
+    })
+  }
+
+  it('decides exactly whether an order exists', () => {
+    const r = rng('arrangeable')
+    for (let k = 0; k < 3000; k++) {
+      const techs = Array.from({ length: r.int(1, 8) }, () => 'abcd'[r.int(0, r.int(1, 3))])
+      const last = r.bool(0.7) ? 'abcd'[r.int(0, 3)] : undefined
+      const run = last ? r.int(1, 3) : 0
+      expect(arrangeable(tally(techs), last, run), `${techs.join('')} after ${last ?? '-'}x${run}`).toBe(canArrange(techs, last, run))
+    }
+  })
+
+  it('finds an order whenever one exists, keeping every slot, and after what came before', () => {
+    const r = rng('spread')
+    for (let k = 0; k < 3000; k++) {
+      const slots = Array.from({ length: r.int(1, 14) }, (): Slot => ({ tech: 'abcd'[r.int(0, r.int(0, 3))], role: 'practice' }))
+      const after = Array.from({ length: r.int(0, 3) }, (): Slot => ({ tech: 'a', role: 'practice' }))
+      const out = spread(slots, after)
+      expect(out.map((s) => s.tech).sort()).toEqual(slots.map((s) => s.tech).sort())
+      const run = after.length
+      if (arrangeable(tally(slots.map((s) => s.tech)), run ? 'a' : undefined, run)) expect(maxRun([...after.slice(-2), ...out]), slots.map((s) => s.tech).join('')).toBeLessThanOrEqual(2)
+    }
+    // A greedy pass would put the third a last; a valid order exists.
+    expect(spread(['a', 'b', 'a', 'a', 'a'].map((tech): Slot => ({ tech, role: 'practice' }))).map((s) => s.tech).join('')).toBe('aabaa')
+  })
+
+  /** Tricks with cards (being learned) and placed ones (known), the rest unseen. */
+  function inUse(learning: string[], known: string[] = []): Derived {
+    const d = empty()
+    const day = studyDay(new Date(at(0)))
+    for (const id of learning) { d.cards[id] = newCard(sch, id, groupOf(id), new Date(at(0))); d.marks[id] = { started: day, passed: day } }
+    for (const id of known) d.marks[id] = { placed: day }
+    return d
+  }
+
+  it('holds in real warm-ups, practice and pick-your-method rounds, across the seam after blocked practice', () => {
+    const today = studyDay(new Date(at(1)))
+    const worlds = [
+      inUse(['mm.a1', 'mm.a2']),
+      inUse(['mm.a1', 'mm.a2', 'mm.a3']),
+      inUse(['mm.a1', 'mm.a2', 'mm.a3', 'mm.a4']),
+      inUse(['mm.a6'], ['mm.a1', 'mm.a2', 'mm.a3', 'mm.a4', 'mm.a5']),
+      inUse(['mm.a5', 'mm.a6'], ['mm.a1']),
+    ]
+    for (const [wi, d] of worlds.entries()) {
+      const blocked = practiceTargets(d, today).length * 3
+      for (let k = 0; k < 400; k++) {
+        const r = rng(`rounds:${wi}:${k}`)
+        const warm = warmupSlots(d, today, r)
+        expect(maxRun(warm), `world ${wi} warm-up ${k}: ${warm.map((s) => s.tech).join(',')}`).toBeLessThanOrEqual(2)
+        const practice = practiceSlots(d, today, r)
+        const mixed = practice.slice(blocked)
+        expect(maxRun(mixed), `world ${wi} practice ${k}`).toBeLessThanOrEqual(2)
+        if (blocked) expect(mixed[0].tech, `world ${wi} practice ${k}`).not.toBe(practice[blocked - 1].tech)
+        expect(maxRun(mixedSlots(d, today, r, 10)), `world ${wi} mix ${k}`).toBeLessThanOrEqual(2)
+      }
+    }
   })
 })
 
@@ -267,6 +450,9 @@ describe('swapping blocks', () => {
     for (const a of alts) { expect(a.block.kind).toBe('warmup'); expect(a.block.slots.length).toBe(warm.slots.length) }
     expect(new Set(alts[0].block.slots.map((x) => x.tech)).size).toBe(1)
     expect(alts[1].block.slots.filter((x) => x.decoy).length).toBe(3)
+    // Picking the mixed round shows the A15 introduction; the focused round needs none.
+    expect(alts[1].intro).toMatch(/some items need no method/)
+    expect(alts[0].intro).toBeUndefined()
     const review = { kind: 'review' as const, slots: [{ tech: 'mm.a1', role: 'review' as const }], budgetS: 240 }
     expect(alternatives(review, w.d, new Date(w.clock), rng(7))).toEqual([])
   })

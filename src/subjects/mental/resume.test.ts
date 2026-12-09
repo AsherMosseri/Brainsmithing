@@ -1,11 +1,16 @@
 // A session iOS closes mid-way resumes exactly: killing it at any step and
 // restoring from the saved snapshot records the same events as never stopping.
 
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { empty, fold, type Derived } from '../../engine/fold.ts'
 import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
+import { openLocal } from '../../sync/local.ts'
+import { EventStore } from '../../sync/store.ts'
+import { firstAlternatives, firstSwap, openSession, previewPlan, resumable, swapFirst } from '../../ui/session.ts'
 import { GRAPH } from './catalog.ts'
 import { answerText } from './items.ts'
 import { planDay } from './plan.ts'
@@ -94,7 +99,7 @@ describe('resuming a session', () => {
     }
   })
 
-  it('refuses a stale snapshot: another day, or events recorded after it', async () => {
+  it('refuses a stale snapshot: another day, or answers, marks, session ends or its own settings recorded after it', async () => {
     const w: World = { events: [], clock: T0, seq: 0, lastT: 0 }
     const record = async (ev: NewEv): Promise<Stored> => {
       const t = nextTime(w.clock, w.lastT); w.lastT = t
@@ -112,8 +117,24 @@ describe('resuming a session', () => {
     expect(MentalSession.restore({ ...base, derived: now }, snap)).not.toBeNull()
     expect(MentalSession.restore({ ...base, derived: now, seed: 'other' }, snap)).toBeNull()
     expect(MentalSession.restore({ ...base, derived: now, now: () => w.clock + DAY }, snap)).toBeNull()
+    // Settings changed while it's paused (bedtime on Today, the timer or theme in Settings) keep it.
     await record({ k: 'st', key: 'len', val: 20 })
-    expect(MentalSession.restore({ ...base, derived: fold(sch, w.events, undefined, GRAPH) }, snap)).toBeNull()
+    await record({ k: 'st', key: 'bedtime', val: { school: '22:00', weekend: '23:00' } })
+    await record({ k: 'cp', text: '4,182', resp: '4,182', ms: 1500, inp: 'kbd' })
+    const settled = [...w.events]
+    expect(MentalSession.restore({ ...base, derived: fold(sch, settled, undefined, GRAPH) }, snap)).not.toBeNull()
+    // An answer (a crash before the save, or another device), a mark, a session end, or the runner's own settings make it stale.
+    const answer: NewEv = { k: 'at', skill: 'mm.a1', gen: 'mm.a1@1', seed: 1, tier: 1, prompt: '8 + 5', ans: '13', resp: '13', ok: true, ms: 3000, b: 0, g: null, blk: 'warmup' }
+    const later: NewEv[] = [answer, { k: 'mk', skill: 'mm.a1', mark: 'placed' }, { k: 'ss', phase: 'end', left: 0 }, { k: 'st', key: 'bias.mm', val: 0.05 }, { k: 'st', key: 'catchup', val: true }, { k: 'fx', ref: 'x', fix: 'report' }]
+    for (const ev of later) {
+      w.events = [...settled]
+      await record(ev)
+      expect(MentalSession.restore({ ...base, derived: fold(sch, w.events, undefined, GRAPH) }, snap), ev.k).toBeNull()
+    }
+    // A snapshot saved before the key existed still compares the newest event.
+    const old = { ...snap, key: undefined }
+    expect(MentalSession.restore({ ...base, derived: now }, old)).not.toBeNull()
+    expect(MentalSession.restore({ ...base, derived: fold(sch, settled, undefined, GRAPH) }, old)).toBeNull()
   })
 
   it("won't take two answers for one item", async () => {
@@ -126,5 +147,74 @@ describe('resuming a session', () => {
     await expect(run.next()).rejects.toThrow('answer the item first')
     await run.answer('1', 2000, { visible: true })
     await expect(run.answer('1', 2000, { visible: true })).rejects.toThrow('already answered')
+  })
+})
+
+describe('opening a session from Today', () => {
+  let dbs = 0
+  async function device(clock: { t: number }) {
+    const local = await openLocal(`resume-${dbs++}`, new IDBFactory())
+    return EventStore.open({ local, sch, graph: GRAPH, random: () => 0.5, now: () => clock.t })
+  }
+  /** Answer right until `stop` items are in, or to the end. */
+  async function play(run: MentalSession, first: View, clock: { t: number }, stop = Infinity) {
+    let v = first, n = 0
+    for (let guard = 0; guard < 600 && v.type !== 'done' && n < stop; guard++) {
+      if (v.type === 'item') {
+        clock.t += 2500
+        await run.answer(answerText(v.served.problem), 2500, { visible: true })
+        n++
+        v = await run.next()
+      } else if (v.type === 'block-end') v = await run.rate()
+      else v = await run.next()
+    }
+    return v
+  }
+
+  it('keeps a paused session through a settings change, like the bedtime question on Today', async () => {
+    const clock = { t: T0 }
+    const store = await device(clock)
+    const now = () => clock.t
+    const o = await openSession(store, sch, 'kbd', now)
+    const at = await play(o.run, o.view, clock, 20)
+    // Pause: back to Today, where the first-run bedtime form is saved.
+    await store.record({ k: 'st', key: 'bedtime', val: { school: '22:00', weekend: '23:00' } })
+    await store.record({ k: 'st', key: 'asked.bedtime', val: true })
+    const again = await resumable(store, sch, 'kbd', now)
+    expect(again).not.toBeNull()
+    expect(await store.savedSession()).not.toBeNull()
+    expect(await again!.resume()).toEqual(at)
+  })
+
+  it('starts the plan with the first block swapped on Today, through the copy check, until something changes', async () => {
+    const clock = { t: T0 }
+    const store = await device(clock)
+    const now = () => clock.t
+    const o = await openSession(store, sch, 'kbd', now)
+    expect(await play(o.run, o.view, clock)).toMatchObject({ type: 'done' })
+    clock.t = T0 + DAY
+    const today = () => new Date(clock.t)
+    const plan = previewPlan(store.derived, sch, store.writer, today())
+    const alts = firstAlternatives(store.derived, plan, store.writer, today())
+    expect(alts.length).toBeGreaterThan(0)
+    const alt = alts.at(-1)!
+    swapFirst(store.derived, store.writer, today(), plan, alt)
+    expect(firstSwap(store.derived, store.writer, today())).toBe(alt.label)
+    // A device's first Begin runs the copy-a-number check; the swap holds.
+    await store.record({ k: 'cp', text: '4,182', resp: '4,182', ms: 1500, inp: 'pad' })
+    clock.t += 60_000
+    const swapped = await openSession(store, sch, 'kbd', now)
+    expect(swapped.run.snapshot().plan.blocks[0]).toEqual(alt.block)
+    expect(swapped.run.snapshot().plan.blocks.slice(1)).toEqual(plan.blocks.slice(1))
+    await swapped.run.stop()
+    // A swap picked before a settings change is dropped: Begin runs the plan as it now stands.
+    const plan2 = previewPlan(store.derived, sch, store.writer, today())
+    const alt2 = firstAlternatives(store.derived, plan2, store.writer, today()).at(-1)!
+    swapFirst(store.derived, store.writer, today(), plan2, alt2)
+    await store.record({ k: 'st', key: 'len', val: 20 })
+    expect(firstSwap(store.derived, store.writer, today())).toBeNull()
+    const fresh = previewPlan(store.derived, sch, store.writer, today())
+    const plain = await openSession(store, sch, 'kbd', now)
+    expect(plain.run.snapshot().plan.blocks[0]).toEqual(fresh.blocks[0])
   })
 })

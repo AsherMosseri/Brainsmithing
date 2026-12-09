@@ -12,6 +12,7 @@ import type { Length } from '../engine/settings.ts'
 import { settingsOf } from '../engine/settings.ts'
 import type { MentalSession } from '../subjects/mental/runner.ts'
 import { BedtimeForm } from './Bedtime.tsx'
+import { FirstSwap } from './FirstSwap.tsx'
 import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
 import { backupText, minutesText } from './format.ts'
 import { Header } from './Header.tsx'
@@ -107,6 +108,7 @@ export function Home() {
         {doneToday && !nothing && <p className="plan-time">If you want more: {plan.line.charAt(0).toLowerCase() + plan.line.slice(1)}</p>}
         {!snap && !nothing && <p className="plan-time">{minutesText(plan.minutes)}</p>}
         {snap && <p className="plan-time">It picks up exactly where you stopped, any time today.</p>}
+        {!snap && !nothing && plan.mode !== 'light' && plan.mode !== 'first' && <FirstSwap d={d} plan={plan} writer={store.writer} at={at} />}
       </div>
       {!snap && !nothing && plan.mode !== 'light' && plan.mode !== 'first' && (
         <div className="lengths" role="radiogroup" aria-label="Session length">

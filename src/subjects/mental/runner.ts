@@ -61,8 +61,14 @@ export interface SessionSnap {
   seed: string
   rng: number[]
   plan: Plan
-  /** The newest event when this was saved. Anything recorded since (a crash between the two, or another device) makes it stale. */
+  /** The newest event when this was saved. */
   lastRecId: string | null
+  /**
+   * sessionKey() when this was saved. A change since (a crash between an answer
+   * and the save, or another device's answers) makes it stale; a settings change
+   * doesn't. Snapshots saved before it existed compare lastRecId instead.
+   */
+  key?: string
   bi: number
   queue: Slot[]
   blockMs: number
@@ -78,6 +84,20 @@ export interface SessionSnap {
   lesson: { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean }[] } | null
   placement: [string, { ok: boolean; ms: number; tier: number }[]][]
   lastEvent: Stored | null
+}
+
+/**
+ * The parts of the log a saved session depends on: answers from any device,
+ * marks, session ends, corrections, and the two settings the runner writes
+ * itself (its bias and catch-up). Other settings, like bedtime, the theme or
+ * the timer, and copy checks don't count: the runner reads settings live.
+ */
+export function sessionKey(d: Derived): string {
+  let answers = 0
+  for (const k of Object.values(d.skills)) answers += k.attempts
+  const marks = Object.keys(d.marks).sort().map((id) => [id, Object.entries(d.marks[id]).sort(([a], [b]) => (a < b ? -1 : 1))])
+  const own = (key: string) => d.settings[key]?.t ?? 0
+  return JSON.stringify([answers, marks, d.lastEnd, Object.keys(d.fixed).length, d.anomalies.length, own(`bias.${SUBJECT}`), own('catchup')])
 }
 
 export type View =
@@ -154,7 +174,7 @@ export class MentalSession {
   snapshot(): SessionSnap {
     return structuredClone({
       v: SNAP_VERSION, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
-      lastRecId: this.lastRecId, bi: this.bi, queue: this.queue, blockMs: this.blockMs, view: this.view,
+      lastRecId: this.lastRecId, key: sessionKey(this.d), bi: this.bi, queue: this.queue, blockMs: this.blockMs, view: this.view,
       answeredCurrent: this.answeredCurrent, pending: this.pending, retries: this.retries, endRetry: this.endRetry,
       wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, lesson: this.lesson,
       placement: [...this.placement], lastEvent: this.lastEvent,
@@ -163,12 +183,13 @@ export class MentalSession {
 
   /**
    * A session from a saved snapshot, or null when it can't safely carry on:
-   * another version, another day, or events recorded since it was saved.
+   * another version, another day, or answers, marks or session events recorded
+   * since it was saved (see sessionKey).
    */
   static restore(deps: RunnerDeps, snap: SessionSnap): MentalSession | null {
     if (snap.v !== SNAP_VERSION || snap.seed !== deps.seed) return null
     if (snap.day !== studyDay(new Date(deps.now()))) return null
-    if ((deps.derived.last?.id ?? null) !== snap.lastRecId) return null
+    if (snap.key === undefined ? (deps.derived.last?.id ?? null) !== snap.lastRecId : sessionKey(deps.derived) !== snap.key) return null
     const s = new MentalSession(deps, snap.plan)
     s.r = rngFrom(snap.rng)
     s.bi = snap.bi
@@ -283,7 +304,6 @@ export class MentalSession {
 
   private async endBlock() {
     const b = this.block!
-    if (b.kind === 'baseline') await this.placeAll()
     const last10 = this.recent.slice(-10)
     const nudged = nudgeBias(this.bias(), last10)
     if (nudged !== this.bias()) await this.rec({ k: 'st', key: `bias.${SUBJECT}`, val: nudged })
@@ -432,7 +452,11 @@ export class MentalSession {
       const list = this.placement.get(slot.tech) ?? []
       list.push({ ok, ms, tier: served.tier })
       this.placement.set(slot.tech, list)
-      if (slot.role === 'probe' && list.length === 2) await this.place(slot.tech, list)
+      // Placed as soon as both of its items are in, so ending or losing the session keeps it.
+      if (list.length === 2) {
+        this.placement.delete(slot.tech)
+        await this.place(slot.tech, list)
+      }
     }
 
     if (this.lesson && (slot.role === 'gate' || slot.role === 'example')) {
@@ -468,10 +492,6 @@ export class MentalSession {
     const t = byId.get(tech)!
     const ok = list.every((x) => x.ok && x.ms <= t.softTime[x.tier - 1] * 1000 * SLOW_FACTOR + (this.deps.copyMs ?? 2000))
     if (ok) await this.rec({ k: 'mk', skill: tech, mark: 'placed' })
-  }
-  private async placeAll() {
-    for (const [tech, list] of this.placement) await this.place(tech, list)
-    this.placement.clear()
   }
 
   /** A second lesson stop today: practise the weakest prerequisites instead. */

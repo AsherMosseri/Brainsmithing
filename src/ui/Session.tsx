@@ -422,6 +422,7 @@ function BlockEnd({ run, view, busy, onNext, onPause }: {
             {alts.map((a) => (
               <button key={a.label} type="button" role="radio" aria-checked={swap === a} onClick={() => { setSwap(a); chose() }}>{a.label}</button>
             ))}
+            {swap?.intro && <p className="prose">{swap.intro}</p>}
           </div>
         )}
       </div>
