@@ -32,8 +32,8 @@ export interface Served {
   gen?: string
   /** Worked lines, for items whose steps are plain text (FTC generators; a card's why). */
   lines?: string[]
-  /** Rules and tables the item rests on ("G410", "Table 10-2"). */
-  cites?: string[]
+  /** Where the item comes from, as a sentence ("In the competition manual: G410, Table 10-2."). */
+  source?: string
 }
 
 export function serve(slot: Slot, d: Derived, pt: number, r: Rng): Served {

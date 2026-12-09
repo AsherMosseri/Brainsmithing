@@ -402,7 +402,7 @@ function FtcExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'ex
     if (a.do === 'check' || a.do === 'reveal') onNext()
     else if (a.do === 'pause') onPause()
   })
-  const cites = served.cites?.length ? <p className="origin">In the competition manual: {served.cites.join(', ')}.</p> : null
+  const cites = served.source ? <p className="origin">{served.source}</p> : null
   return (
     <div className="screen session">
       <SessHead label={card ? 'New FTC card' : 'FTC practice'} onPause={onPause} />

@@ -15,7 +15,12 @@ export const CARD_B = -0.5
 const DRAWS = 24
 const SEED_MAX = 2 ** 31 - 1
 
-const cites = (src: { rules?: string[]; tables?: string[] }) => [...(src.rules ?? []), ...(src.tables ?? []).map((t) => `Table ${t}`)]
+/** "In the competition manual: G410, Table 10-2, section 10.6." or the judging process guide's pages; null with nothing to cite. */
+export function sourceLine(src: { rules?: string[]; tables?: string[]; sections?: string[]; doc?: 'JPG' }): string | null {
+  const parts = [...(src.rules ?? []), ...(src.tables ?? []).map((t) => `Table ${t}`), ...(src.sections ?? []).map((x) => (src.doc ? x : `section ${x}`))]
+  if (!parts.length) return null
+  return `In the ${src.doc === 'JPG' ? 'judging process guide' : 'competition manual'}: ${parts.join(', ')}.`
+}
 
 /** A generator's item for a seed and tier: the same inputs always give the same item. */
 export const makeFtc = (g: FtcGenerator, seed: number, tier: Tier): FtcProblem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
@@ -24,7 +29,7 @@ export function serveFtc(slot: Slot, d: Derived, pt: number, r: Rng): Served {
   const card = cardById.get(slot.tech)
   if (card) {
     const problem: ServedProblem = { tech: card.id, tier: 3, decoy: false, params: {}, prompt: card.q, expr: '', answer: card.a, b: CARD_B }
-    return { slot, skill: card.skill, tier: 3, seed: 0, problem, card: card.id, lines: card.why ? [card.why] : [], cites: cites(card.src) }
+    return { slot, skill: card.skill, tier: 3, seed: 0, problem, card: card.id, lines: card.why ? [card.why] : [], source: sourceLine(card.src) ?? undefined }
   }
   const g = genById.get(slot.tech)
   if (!g) throw new Error(`unknown FTC item ${slot.tech}`)
@@ -45,5 +50,5 @@ export function serveFtc(slot: Slot, d: Derived, pt: number, r: Rng): Served {
   }
   const { tier, seed, p } = best
   const problem: ServedProblem = { tech: g.id, tier, decoy: false, params: {}, prompt: p.prompt, expr: '', answer: p.answer, b: p.b }
-  return { slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}`, lines: p.steps, cites: cites(p.src) }
+  return { slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}`, lines: p.steps, source: sourceLine(p.src) ?? undefined }
 }

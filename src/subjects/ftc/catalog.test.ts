@@ -5,7 +5,7 @@ import { createSchedulers, newCard, review, type Schedulers } from '../../engine
 import { Grade } from '../../engine/grades.ts'
 import { rng } from '../../engine/rng.ts'
 import { CARDS } from './cards.ts'
-import { CARD_TARGET, diveSlots, diveToday, dueCards, GENERATORS, INTRO_ORDER, inPrep, newCards, nextEventDay } from './catalog.ts'
+import { diveSlots, diveToday, dueCards, GENERATORS, INTRO_ORDER, inPrep, newCards, nextEventDay } from './catalog.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -28,13 +28,20 @@ function carded(ids: readonly string[], day: number, due = day + 3): Derived {
 }
 
 describe('new FTC cards', () => {
-  it('teaches 2 and 1 on alternate days until the target, then one every other day', () => {
+  it('teaches 2 and 1 on alternate days until every card is started', () => {
     const even = T % 2 === 0 ? T : T + 1
     expect(newCards(empty(), even)).toHaveLength(2)
     expect(newCards(empty(), even + 1)).toHaveLength(1)
-    const many = carded(CARDS.slice(0, CARD_TARGET).map((c) => c.id), even - 10)
-    expect(newCards(many, even)).toHaveLength(1)
-    expect(newCards(many, even + 1)).toHaveLength(0)
+    const allButOne = carded(INTRO_ORDER.slice(0, -1).map((c) => c.id), even - 10)
+    expect(newCards(allButOne, even).map((c) => c.id)).toEqual([INTRO_ORDER.at(-1)!.id])
+    expect(newCards(carded(CARDS.map((c) => c.id), even - 10), even)).toHaveLength(0)
+  })
+
+  it('reaches the judging cards within the first week and starts them all by day 40', () => {
+    const firstJudging = INTRO_ORDER.findIndex((c) => c.skill.startsWith('ftc.j'))
+    expect(firstJudging).toBeLessThan(10)
+    // 1.5 a day.
+    expect(Math.ceil(CARDS.length / 1.5)).toBeLessThanOrEqual(40)
   })
 
   it('counts cards already started today against the day', () => {

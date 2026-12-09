@@ -16,6 +16,7 @@ import { planDay, type Length } from '../mental/plan.ts'
 import { MentalSession, sessionKey, type View } from '../mental/runner.ts'
 import { cardById, INTRO_ORDER } from './catalog.ts'
 import { ftcStats, hasFtc } from './stats.ts'
+import { CARDS } from './cards.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -104,7 +105,7 @@ describe('a day with FTC on', () => {
     // Stats: the taught cards are started and due again later; practised skills are listed.
     expect(hasFtc(w.d)).toBe(true)
     const st = ftcStats(w.d, sch, new Date(at(1)))
-    expect(st.cards).toEqual({ started: taught.length, total: 34, due: 0 })
+    expect(st.cards).toEqual({ started: taught.length, total: CARDS.length, due: 0 })
     expect(st.pref).not.toBeNull()
     expect(st.skills.length).toBeGreaterThan(0)
     expect(st.skills.reduce((t, k) => t + k.attempts, 0)).toBe(dive.length)

@@ -151,7 +151,7 @@ test('day 2: new FTC cards taught, a dive, and the cards recalled at the end', a
   await page.getByRole('button', { name: 'Back to today' }).click()
   await page.getByRole('link', { name: 'Stats' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'FTC drive coaching' })).toBeVisible()
-  await expect(page.locator('.rows li').filter({ hasText: 'Started' })).toContainText(`${seen.teach} of 34`)
+  await expect(page.locator('.rows li').filter({ hasText: 'Started' })).toContainText(new RegExp(`^Started${seen.teach} of \\d+$`))
   await expect(page.getByRole('heading', { level: 3, name: 'Practice' })).toBeVisible()
   await look(page, 'ftc-07-stats')
   expect(errors).toEqual([])

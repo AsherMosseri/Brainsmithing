@@ -10,11 +10,12 @@ import type { Rng } from '../../engine/rng.ts'
 import type { Slot } from '../../engine/session.ts'
 import { RULES, type FtcGenerator } from '../../gen/ftc/rules.ts'
 import { STRATEGY } from '../../gen/ftc/strategy.ts'
+import { JUDGING } from '../../gen/ftc/judging.ts'
 import { CARDS, type Card } from './cards.ts'
 
 export const FTC = 'ftc'
 
-export const GENERATORS: readonly FtcGenerator[] = [...RULES, ...STRATEGY]
+export const GENERATORS: readonly FtcGenerator[] = [...RULES, ...STRATEGY, ...JUDGING]
 export const genById: ReadonlyMap<string, FtcGenerator> = new Map(GENERATORS.map((g) => [g.id, g]))
 export const cardById: ReadonlyMap<string, Card> = new Map(CARDS.map((c) => [c.id, c]))
 
@@ -33,6 +34,10 @@ export const SKILL_NAMES: Readonly<Record<string, string>> = {
   'ftc.r13': 'AUTO and the transition',
   'ftc.r17': 'The Question Box',
   'ftc.r20': 'Defined terms',
+  'ftc.j1': 'Award criteria',
+  'ftc.j3': 'Portfolio rules',
+  'ftc.j4': 'The judging interview',
+  'ftc.j8': 'What judges set aside',
 }
 
 export const titleFtc = (id: string): string | undefined =>
@@ -43,8 +48,6 @@ export const CARD_S = 15
 export const TEACH_S = 20
 export const DIVE_ITEM_S = 45
 
-/** Cards to get in before the next League Meet; until then 1.5 new a day, after it 0.5 (decision 29). */
-export const CARD_TARGET = 30
 /** A dive needs at least this many minutes to be worth starting. */
 export const MIN_DIVE_MINUTES = 3
 export const PREP_DAYS = 7
@@ -73,10 +76,11 @@ export function dueCards(d: Derived, today: number): string[] {
 
 /**
  * The order new cards are taught: what Asher does at the field first (the
- * Driver Hub routine, AUTO, coach rules), then the numbers, taking one card
- * from each topic in turn so a day's pair isn't two of the same.
+ * Driver Hub routine, AUTO, coach rules), then the numbers, with award
+ * criteria and the interview rules early enough for the judging interview,
+ * taking one card from each topic in turn so a day's pair isn't two of the same.
  */
-export const INTRO_PRIORITY = ['ftc.r12', 'ftc.r13', 'ftc.r11', 'ftc.r2', 'ftc.r1', 'ftc.r6', 'ftc.r20', 'ftc.r17', 'ftc.r8', 'ftc.r9'] as const
+export const INTRO_PRIORITY = ['ftc.r12', 'ftc.r13', 'ftc.r11', 'ftc.r2', 'ftc.r1', 'ftc.r6', 'ftc.j1', 'ftc.j4', 'ftc.r20', 'ftc.r17', 'ftc.j3', 'ftc.j8', 'ftc.r8', 'ftc.r9'] as const
 export const INTRO_ORDER: readonly Card[] = (() => {
   const rank = (skill: string) => { const i = (INTRO_PRIORITY as readonly string[]).indexOf(skill); return i === -1 ? INTRO_PRIORITY.length : i }
   const groups = [...new Set(CARDS.map((c) => c.skill))].sort((a, b) => rank(a) - rank(b)).map((sk) => CARDS.filter((c) => c.skill === sk))
@@ -91,12 +95,11 @@ export function startedToday(d: Derived, today: number): number {
 }
 
 /**
- * New cards for today: 2 and 1 on alternate days (1.5 a day) until CARD_TARGET
- * cards are in, then 1 every other day; less any already started today.
+ * New cards for today: 2 and 1 on alternate days (1.5 a day) while any card
+ * is still to start (decision 84), less any already started today.
  */
 export function newCards(d: Derived, today: number): Card[] {
-  const carded = CARDS.filter((c) => d.cards[c.id] !== undefined).length
-  const quota = carded < CARD_TARGET ? (today % 2 === 0 ? 2 : 1) : today % 2 === 0 ? 1 : 0
+  const quota = today % 2 === 0 ? 2 : 1
   const n = Math.max(0, quota - startedToday(d, today))
   return INTRO_ORDER.filter((c) => d.cards[c.id] === undefined).slice(0, n)
 }

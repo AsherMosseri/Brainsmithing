@@ -1,8 +1,9 @@
-// The first match-day cards for the drive-coach track: point values, ranking
-// point thresholds, timer cues, the Driver Hub routine, coach rules and the
-// defined time words. Numbers come from the dated config; wording is our own,
-// with rule numbers cited. Game cards retire at season end (decision 35);
-// craft cards (season: false) stay.
+// Cards for the drive-coach track: point values, ranking point thresholds,
+// timer cues, the Driver Hub routine, coach rules and the defined time words,
+// then judging (award criteria, portfolio and interview rules, what judges
+// set aside). Numbers come from the dated config; wording is our own, with
+// rule numbers cited. Game cards retire at season end (decision 35); craft
+// cards (season: false) stay.
 
 import { dec } from '../../gen/dec.ts'
 import type { Answer, ItemAnswer } from '../../gen/mental/types.ts'
@@ -13,13 +14,14 @@ export type CardAnswer = ItemAnswer
 
 export interface Card {
   id: string
-  /** The skill it reviews (strand R ids from the track's skill map). */
+  /** The skill it reviews (strand R and J ids from the track's skill map). */
   skill: string
   q: string
   a: CardAnswer
   /** One line on why, shown after answering. */
   why?: string
-  src: { rules?: string[]; tables?: string[]; sections?: string[] }
+  /** Where it comes from: the competition manual unless doc says the judging process guide. */
+  src: { rules?: string[]; tables?: string[]; sections?: string[]; doc?: 'JPG' }
   /** Specific to this season's game: retires when the season ends. */
   season: boolean
   /** Content version: bump when the question or answer changes (1 when absent). */
@@ -73,4 +75,31 @@ export const CARDS: readonly Card[] = [
   { id: 'ftc.c.continuous', skill: 'ftc.r20', q: 'CONTINUOUS means over about how many seconds?', a: n(10), src: { sections: ['10.6'] }, season: false },
   { id: 'ftc.c.pin', skill: 'ftc.r9', q: 'How many seconds may a pin last before it’s a MAJOR FOUL?', a: n(G.pinSeconds), why: 'Then one more MAJOR for every further 3 seconds (G421).', src: { rules: ['G421'] }, season: false },
   { id: 'ftc.c.strategic', skill: 'ftc.r20', q: 'What makes an action STRATEGIC?', a: self('Done for a competitive advantage, including reckless actions whose results were foreseeable. An accident never is, but using an accident on purpose is.'), src: { sections: ['10.6'] }, season: false },
+  // J1: award criteria (6.1, 6.3), required first, then encouraged
+  { id: 'ftc.c.j.groups', skill: 'ftc.j1', q: 'Which awards sit in each of the three groups that feed Inspire?', a: self('Machine, Creativity and Innovation: Innovate, Control, Design. Team Attributes: Connect, Reach, Sustain. Documentation: Think.'), src: { sections: ['6.1'] }, season: false },
+  { id: 'ftc.c.j.inspire', skill: 'ftc.j1', q: 'What does Inspire require?', a: self('A portfolio; being a strong contender in Machine, Creativity and Innovation, in Team Attributes and in Think; a positive, inclusive team where every member contributes; and being able to share the team’s experience with the judges.'), src: { sections: ['6.3'] }, season: false },
+  { id: 'ftc.c.j.think', skill: 'ftc.j1', q: 'Think: the portfolio must show at least one of which four things?', a: self('The engineering process; lessons from the robot learned and applied; options compared, and why one was chosen; or the maths used to decide. Encouraged: easy to read, and easy to find things in.'), src: { sections: ['6.3'] }, season: false },
+  { id: 'ftc.c.j.connect', skill: 'ftc.j1', q: 'Connect: what is required, and what is encouraged?', a: self('Required: a plan for building members’ skills, with learning goals and the steps taken. Encouraged: relationships with STEM professionals, and working with the engineering community.'), src: { sections: ['6.3'] }, season: false },
+  { id: 'ftc.c.j.reach', skill: 'ftc.j1', q: 'Reach: what is required, and what is encouraged?', a: self('Required: outreach planning (objectives, strategy, how it grows FIRST) and proven recruitment of new teams, coaches, mentors or volunteers. Encouraged: communicating as ambassadors, and outreach materials that keep improving.'), src: { sections: ['6.3'] }, season: false },
+  { id: 'ftc.c.j.sustain', skill: 'ftc.j1', q: 'Sustain: what is required, and what is encouraged?', a: self('Required: a long-term plan (money, season planning, sustainability goals) and how progress on it is measured and tracked. Encouraged: defined roles, developing leaders, and managing risk.'), src: { sections: ['6.3'] }, season: false },
+  { id: 'ftc.c.j.innovate', skill: 'ftc.j1', q: 'Innovate: what is required, and what is encouraged?', a: self('Required: engineering work showing how the design developed, and a creative or unique design that works reliably most of the time. Encouraged: explaining how risks were reduced.'), src: { sections: ['6.3'] }, season: false },
+  { id: 'ftc.c.j.control', skill: 'ftc.j1', q: 'Control: what is required, and what is encouraged?', a: self('Required: a portfolio summary of the control parts, the problems they solve and what they do, and using sensor feedback to control the robot. Encouraged: it works in most matches, its reliability can be explained, and lessons from the engineering process.'), src: { sections: ['6.3'] }, season: false },
+  { id: 'ftc.c.j.design', skill: 'ftc.j1', q: 'Design: what is required, and what is encouraged?', a: self('Required: an elegant, efficient or easy-to-maintain design, judged on the whole robot or its whole design process. Encouraged: it looks and works distinctively, the reasons for choices are clear, and it fits the team’s game strategy.'), src: { sections: ['6.3'] }, season: false },
+  { id: 'ftc.c.j.needsport', skill: 'ftc.j1', q: 'Which three awards require a portfolio?', a: self('Inspire, Think and Control.'), src: { doc: 'JPG', sections: ['page 31'] }, season: false },
+  // J3: portfolio rules (A201, A202)
+  { id: 'ftc.c.j.pages', skill: 'ftc.j3', q: 'At most how many pages of portfolio content will the judges read, not counting the cover?', a: n(15), why: 'Anything past that is ignored. The cover carries the team number and isn’t judged.', src: { rules: ['A201', 'A202'] }, season: false },
+  { id: 'ftc.c.j.mb', skill: 'ftc.j3', q: 'A digital portfolio has to be under how many megabytes?', a: n(15), src: { rules: ['A201', 'A202'] }, season: false },
+  { id: 'ftc.c.j.links', skill: 'ftc.j3', q: 'Will the judges open a link, video or QR code in the portfolio?', a: yn(false), why: 'They read the pages only, so what matters has to be on the page.', src: { rules: ['A201', 'A202'] }, season: false },
+  { id: 'ftc.c.j.names', skill: 'ftc.j3', q: 'May the portfolio give members’ full names?', a: yn(false), why: 'First name and last initial, and as little personal information as possible.', src: { rules: ['A201', 'A202'] }, season: false },
+  { id: 'ftc.c.j.since', skill: 'ftc.j3', q: 'Does work from before January 1, 2026 count in this season’s portfolio?', a: yn(false), why: 'Earlier seasons may be mentioned to show how the team has grown.', src: { rules: ['A201', 'A202'] }, season: true },
+  { id: 'ftc.c.j.ai', skill: 'ftc.j3', q: 'May the team use AI tools to help make the portfolio?', a: yn(true), why: 'With a footnote credit naming the team and the tool.', src: { rules: ['A201', 'A202'] }, season: false },
+  // J4: the judging interview (A203 to A210)
+  { id: 'ftc.c.j.must', skill: 'ftc.j4', q: 'Can a team win a judged award without taking part in an initial interview?', a: yn(false), src: { rules: ['A203'] }, season: false },
+  { id: 'ftc.c.j.students', skill: 'ftc.j4', q: 'At least how many students must come to the judging interview?', a: n(2), why: 'With the portfolio, and the robot if the team wants.', src: { rules: ['A204'] }, season: false },
+  { id: 'ftc.c.j.five', skill: 'ftc.j4', q: 'How many minutes does the team present without interruption at the start of the interview?', a: n(5), why: 'The team may stop sooner; the rest of the slot (at least 10 minutes in all) is the judges’ questions.', src: { rules: ['A205', 'A207'] }, season: false },
+  { id: 'ftc.c.j.adult', skill: 'ftc.j4', q: 'May an adult in the interview help answer a question?', a: yn(false), why: 'One adult may watch in silence and must not coach.', src: { rules: ['A208'] }, season: false },
+  { id: 'ftc.c.j.record', skill: 'ftc.j4', q: 'May the team photograph or record its interview?', a: yn(false), src: { rules: ['A210'] }, season: false },
+  // J8: what judges set aside, and limits on winning
+  { id: 'ftc.c.j.ignore', skill: 'ftc.j8', q: 'What do judges leave out when they decide awards?', a: self('Past seasons’ results, what they know of the team personally, websites and social media, and match scores, penalties and rankings. They may watch a match to see a mechanism work, never to count the score.'), src: { sections: ['6.1.1'] }, season: false },
+  { id: 'ftc.c.j.one', skill: 'ftc.j8', q: 'How many judged awards can one team win at an event?', a: n(1), src: { rules: ['A213', 'A214', 'A215'] }, season: false },
 ]

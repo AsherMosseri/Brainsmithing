@@ -22,8 +22,8 @@ export interface FtcProblem {
   steps: string[]
   /** What the item was built from, for the independent re-check. */
   params: Record<string, unknown>
-  /** Rules and tables it rests on, for Team Update checks. */
-  src: { rules?: string[]; tables?: string[] }
+  /** Rules, tables and sections it rests on, for Team Update checks; the competition manual unless doc says the judging process guide. */
+  src: { rules?: string[]; tables?: string[]; sections?: string[]; doc?: 'JPG' }
 }
 
 export interface FtcGenerator {
