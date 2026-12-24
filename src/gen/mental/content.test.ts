@@ -23,6 +23,16 @@ describe('explanation checks', () => {
   })
 })
 
+describe('fractions and percents in explanations', () => {
+  it('reads them as numbers, and catches a false one', () => {
+    const ok = (text: string) => lintExplanation({ id: 'x', v: 1, explanation: `${words(30)} ${text}` })
+    expect(ok('For 7/20, 20 × 5 = 100, so 7/20 = 35/100 = 0.35, and 15% of 80 = 12. Then 3/4 ÷ 2/5 = 15/8.')).toEqual([])
+    expect(ok('So 1/6 + 3/8 = 4/14.')).toHaveLength(1)
+    expect(ok('So 15% of 80 = 8.')).toHaveLength(1)
+    expect(ok('The pair 36 repeats, so 4/11 = 0.3636.')).toHaveLength(1) // it goes on, so it isn't equal
+  })
+})
+
 describe('technique explanations', () => {
   it('cover every technique plus each strand’s mixed round, and pass the checks', () => {
     if (EXPLANATIONS.size === 0) return // written by the content pipeline; checked once present
@@ -35,13 +45,16 @@ describe('technique explanations', () => {
 
   it('mixes every trick of its strand in a pick-your-method round, as its introduction says', () => {
     const of = (strand: string) => TECHNIQUES.filter((t) => t.strand === strand).map((t) => t.id)
-    const [a, b] = MIXES
-    expect(MIXES).toHaveLength(2)
+    const [a, b, c] = MIXES
+    expect(MIXES).toHaveLength(3)
     // The digit-sum check (A14) checks a sum; it isn't a way to work one out.
     expect([...a.techs]).toEqual(of('A').filter((id) => id !== 'mm.a14'))
     expect(EXPLANATIONS.get(a.intro)?.explanation).toMatch(/^This round mixes all the addition and subtraction methods you know/)
     expect([...b.techs]).toEqual(of('B'))
     expect(EXPLANATIONS.get(b.intro)?.explanation).toMatch(/^This round mixes all the multiplication methods you know/)
+    // The divisibility check (C2) answers yes or no, like A14; it isn't a way to work something out.
+    expect([...c.techs]).toEqual(of('C').filter((id) => id !== 'mm.c2'))
+    expect(EXPLANATIONS.get(c.intro)?.explanation).toMatch(/^This round mixes all the division, fraction and percent methods you know/)
     for (const m of MIXES) expect(TECHNIQUES.some((t) => t.id === m.intro)).toBe(false) // a round type, not a card (decision 38)
   })
 

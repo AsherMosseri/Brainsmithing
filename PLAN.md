@@ -1396,4 +1396,5 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D67: Another Google account is signed out at once, with a note saying so.
 - D94: What the December bug pass settled.
 - D95: Strand B's 15 multiplication tricks are checked by warm-up probes, so the baseline stays strand A only.
-- D97: Sprint's answers are never recorded, only a best per input; it's offered while times tables are mastered, and never in wind-down or after bedtime.
+- D96: Strand C's 21 division, fraction and percent tricks; fraction answers typed with a fraction bar, and the right value in the wrong form is never scored.
+- D97: Sprint's answers are never recorded, only a best per input; it's offered while times tables are known (mastered, or placed by a check), and never in wind-down or after bedtime.

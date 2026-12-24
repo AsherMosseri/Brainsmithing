@@ -7,6 +7,8 @@ describe('words on screen', () => {
   it('words a miss with the answer in sentence case', () => {
     expect(missText('-1234.5')).toBe('Not quite. It’s −1,234.5.')
     expect(yoursText('−17')).toBe('You wrote −17.')
+    expect(missText('3/4')).toBe('Not quite. It’s 3/4.')
+    expect(yoursText('1234/5')).toBe('You wrote 1,234/5.')
     expect(missText('yes')).toBe('Not quite. The answer is yes.')
     expect(yoursText('no')).toBe('You chose no.')
   })

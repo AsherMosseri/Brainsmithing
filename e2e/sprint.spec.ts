@@ -72,7 +72,7 @@ async function answer(page: Page, how: 'right' | 'wrong' | 'skip'): Promise<{ pr
   return { prompt, right }
 }
 
-test('nothing is offered until times tables are mastered', async ({ page }) => {
+test('nothing is offered until times tables are known', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(entry(page)).toHaveCount(0)

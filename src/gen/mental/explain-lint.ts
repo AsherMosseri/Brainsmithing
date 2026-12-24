@@ -1,8 +1,8 @@
 // The code checks every written explanation must pass. Kept free of the
 // content import so the pipeline can run it on drafts with plain node.
 
-import { eq, show } from '../dec.ts'
-import { evaluate } from '../expr.ts'
+import { evaluateFrac } from '../expr.ts'
+import { feq, showFrac } from '../frac.ts'
 
 export interface Explanation {
   id: string
@@ -15,15 +15,18 @@ export interface Explanation {
 
 const HYPE = /\b(simply|obviously|of course|magic(al)?|amazing|genius|hack|instantly|effortless(ly)?)\b/i
 const NUM = String.raw`\$?\d[\d,]*(?:\.\d+)?`
-const EXPR_CHARS = /[\d$,.()+\-−×÷\s]/
+/** What an expression is made of; "of" counts only after a percent or a number ("15% of 80", "3/4 of 48"). */
+const EXPR = String.raw`(?:[\d$,.()+\-−×÷/%\s]|(?<=[%\d]\s)of(?=\s))*`
+const TAIL = new RegExp(EXPR + '$'), HEAD = new RegExp('^' + EXPR)
 
 /** Every "a op b = c" (and chains like "a = b = c") in the text, as [left, right] expression strings. */
 export function equations(text: string): [string, string][] {
   const out: [string, string][] = []
   const sides = text.split('=')
   if (sides.length < 2) return out
-  const tail = (s: string) => { let i = s.length; while (i > 0 && EXPR_CHARS.test(s[i - 1])) i--; return s.slice(i) }
-  const head = (s: string) => { let i = 0; while (i < s.length && EXPR_CHARS.test(s[i])) i++; return s.slice(0, i) }
+  // A comma or full stop before a space ends the part of the sentence the equation is in.
+  const tail = (s: string) => TAIL.exec(s)![0].split(/[.,](?=\s+\S)/).at(-1)!
+  const head = (s: string) => HEAD.exec(s)![0].split(/[.,](?=\s+\S)/)[0]
   for (let k = 0; k < sides.length - 1; k++) {
     const left = tail(sides[k]), right = head(sides[k + 1])
     out.push([left, right])
@@ -31,7 +34,8 @@ export function equations(text: string): [string, string][] {
   return out
 }
 
-const clean = (s: string) => s.replace(/\$/g, '').replace(/,(?=\d{3}\b)/g, '').trim().replace(/[.,;:]+$/, '').trim()
+/** One side of an equation, ready to evaluate: no $ or thousands commas, nor the sentence's own punctuation around it. */
+export const clean = (s: string) => s.replace(/\$/g, '').replace(/(?<=\d),(?=\d{3}\b)/g, '').replace(/^[\s.,;:]+|[\s.,;:]+$/g, '')
 
 export function lintExplanation(e: Explanation): string[] {
   const errs: string[] = []
@@ -49,8 +53,8 @@ export function lintExplanation(e: Explanation): string[] {
     const a = clean(l), b = clean(r)
     if (!new RegExp(NUM).test(a) || !new RegExp(NUM).test(b)) { errs.push(`equation without numbers: "${l.trim()} = ${r.trim()}"`); continue }
     try {
-      const x = evaluate(a), y = evaluate(b)
-      if (!eq(x, y)) errs.push(`false equation: ${a} = ${b} (left is ${show(x)})`)
+      const x = evaluateFrac(a), y = evaluateFrac(b)
+      if (!feq(x, y)) errs.push(`false equation: ${a} = ${b} (left is ${showFrac(x)})`)
     } catch {
       errs.push(`unreadable equation: "${a} = ${b}"`)
     }

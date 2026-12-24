@@ -439,7 +439,7 @@ export interface Alternative {
   /** Shown on the swap button, e.g. "Focus on Make a ten". */
   label: string
   block: Block
-  /** What the round is, shown when it's picked (the pick-your-method round's A15 or B16 introduction). */
+  /** What the round is, shown when it's picked (the pick-your-method round's introduction: A15, B16 or C22). */
   intro?: string
 }
 

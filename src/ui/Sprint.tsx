@@ -96,7 +96,7 @@ function Intro({ bests, onStart, onLeave }: { bests: Record<Input, number | null
       <div className="item">
         <h1 ref={heading} tabIndex={-1} className="page-title">60-second sprint</h1>
         <div className="prose">
-          <p>One minute of problems you’ve mastered, mostly times tables. Answer as many as you like, and skip any you want to.</p>
+          <p>One minute of problems you already know, mostly times tables. Answer as many as you like, and skip any you want to.</p>
           <p>{known.length ? `Your best is ${known.map((i) => `${bests[i]} right ${BY[i]}`).join(', and ')}.` : 'There’s no best yet, so the first one sets it.'}</p>
           <p>The only thing it’s compared with is your own best. Nothing here changes your reviews or your stats.</p>
         </div>

@@ -16,9 +16,9 @@ import type { Input } from '../../sync/events.ts'
 import { mastered, ORDER } from './catalog.ts'
 
 export const SPRINT_MS = 60_000
-/** Times tables: the bulk of every sprint, so nothing is offered until they're mastered. */
+/** Times tables: the bulk of every sprint, so nothing is offered until they're known. */
 export const FACTS = 'mm.b1'
-/** One problem in this many comes from another mastered trick, when there is one. */
+/** One problem in this many comes from another known trick, when there is one. */
 export const OTHER_EVERY = 5
 /** Other tricks join only if their easiest problems take about this long (seconds), so one can't use up the minute. */
 export const QUICK_S = 4
@@ -29,10 +29,16 @@ const SEED_MAX = 2 ** 31 - 1
 
 // ---------- who and when ----------
 
-/** The mastered tricks a sprint draws from, times tables first; empty until times tables are mastered. */
+/**
+ * Known already: mastered, or placed by a check and not missed since (a missed
+ * check starts a card). The same as the catalog's "known", with no need of the day.
+ */
+const known = (d: Derived, id: string) => mastered(d, id) || (d.marks[id]?.placed !== undefined && !d.cards[id])
+
+/** The known tricks a sprint draws from, times tables first; empty until times tables are known. */
 export function sprintPool(d: Derived): string[] {
-  if (!mastered(d, FACTS)) return []
-  return [FACTS, ...ORDER.filter((id) => id !== FACTS && byId.get(id)!.softTime[0] <= QUICK_S && mastered(d, id))]
+  if (!known(d, FACTS)) return []
+  return [FACTS, ...ORDER.filter((id) => id !== FACTS && byId.get(id)!.softTime[0] <= QUICK_S && known(d, id))]
 }
 
 /** Nothing timed in wind-down or after bedtime: the app only offers calm review then. */
@@ -47,7 +53,7 @@ const factKey = (p: Problem) => (p.tech === FACTS ? [Number(p.params.n), Number(
 
 /**
  * Deals one problem at a time. Each five hold four facts and one problem from
- * another mastered trick (at its easiest tier). The facts' tiers come round
+ * another known trick (at its easiest tier). The facts' tiers come round
  * evenly, never matched to ability, so one sprint is about as hard as the next
  * and a best stays fair to compare with. Never a decoy, and only answers typed
  * as a number on the keypad.

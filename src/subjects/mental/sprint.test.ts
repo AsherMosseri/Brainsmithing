@@ -28,7 +28,7 @@ const deal = (pool: readonly string[], seed: string, n: number) => { const next 
 const factOf = (p: Problem) => [Number(p.params.n), Number(p.params.m)].sort((a, b) => a - b).join('x')
 
 describe('who gets a sprint, and when', () => {
-  it('is offered only once times tables are mastered, whatever else is', () => {
+  it('is offered only once times tables are known, whatever else is', () => {
     expect(sprintPool(empty())).toEqual([])
     const others = logOf(['mm.a1', 'mm.a2'])
     expect(mastered(others, 'mm.a1')).toBe(true)
@@ -39,13 +39,27 @@ describe('who gets a sprint, and when', () => {
     expect(sprintOffered(d, NOW, s)).toBe(true)
   })
 
+  it('counts times tables a check placed, until one is missed', () => {
+    const t = NOW.getTime() - 5 * 86_400_000
+    const placed = { id: eventId('waaaaa', 0), k: 'mk', t, skill: FACTS, mark: 'placed' } as Stored
+    const d = fold(sch, [placed], undefined, GRAPH)
+    expect(mastered(d, FACTS)).toBe(false)
+    expect(sprintPool(d)).toEqual([FACTS])
+    // A miss gives it a card, so it's being learned again.
+    const last = masteredLog([FACTS], NOW.getTime()).at(-1)!
+    const miss = { ...last, t: t + 86_400_000, id: eventId('waaaaa', 1), ok: false, resp: '54', g: 1 } as Stored
+    const after = fold(sch, [placed, miss], undefined, GRAPH)
+    expect(after.cards[FACTS]).toBeDefined()
+    expect(sprintPool(after)).toEqual([])
+  })
+
   it('stops being offered once a review of times tables is missed', () => {
     const log = masteredLog([FACTS], NOW.getTime())
     const miss = { ...log.at(-1)!, t: NOW.getTime() - 3_600_000, id: eventId('waaaaa', log.length), ok: false, resp: '54', g: 1 } as Stored
     expect(sprintPool(fold(sch, [...log, miss], undefined, GRAPH))).toEqual([])
   })
 
-  it('adds only mastered tricks with quick problems', () => {
+  it('adds only known tricks with quick problems', () => {
     const d = logOf([FACTS, 'mm.a1', 'mm.a5', 'mm.a14', 'mm.b2'])
     expect(mastered(d, 'mm.a5')).toBe(true) // mastered, but its easiest problems are slow
     expect(sprintPool(d)).toEqual([FACTS, 'mm.a1', 'mm.b2'])

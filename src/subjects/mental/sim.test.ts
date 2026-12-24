@@ -82,7 +82,7 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
       // Due cards the session's review cap left for another day.
       left: Object.values(d.cards).filter((c) => isDue(c, today) && !reviewedToday(c, today)).length,
       cards: Object.keys(d.cards).length,
-      // Tricks never placed or started, in both strands and in strand A.
+      // Tricks never placed or started, in every strand and in strand A.
       fresh: ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
       freshA: BASELINE.filter((id) => statusOf(d, id, today) === 'new').length,
       probes: plan.blocks.flatMap((b) => b.slots.filter((x) => x.role === 'probe').map((x) => x.tech)),
@@ -113,9 +113,9 @@ describe('six weeks of sessions', () => {
   })
 })
 
-describe('strand B in the simulation', () => {
-  const isB = (id: string) => !BASELINE.includes(id)
-  const first = (logs: DayLog[], key: 'probes' | 'lessons') => logs.find((l) => l[key].some(isB))?.day
+describe('strands B and C in the simulation', () => {
+  const isLater = (id: string) => !BASELINE.includes(id)
+  const first = (logs: DayLog[], key: 'probes' | 'lessons', strand: 'b' | 'c' = 'b') => logs.find((l) => l[key].some((id) => id.startsWith(`mm.${strand}`)))?.day
   /** The longest run of days between one trick being placed or started and the next, until none is left. */
   const longestWait = (logs: DayLog[]) => {
     let since = 0, worst = 0, fresh = ORDER.length
@@ -123,19 +123,21 @@ describe('strand B in the simulation', () => {
     return worst
   }
 
-  it('begins the session after strand A is known: B1 is checked on day 1, taught on day 2, and all 15 follow', { timeout: 120_000 }, async () => {
-    const logs = await simulate(150, (day) => day % 7 === 6, 'a-known', { fresh: (id) => (isB(id) ? 0.1 : 1) })
+  it('begins the session after strand A is known: B1 is checked on day 1, taught on day 2, strand C joins within a month, and all 36 follow', { timeout: 120_000 }, async () => {
+    const logs = await simulate(180, (day) => day % 7 === 6, 'a-known', { fresh: (id) => (isLater(id) ? 0.1 : 1) })
     expect(logs[0].freshA).toBe(0)
     expect(logs[0].probes).toEqual([])
     expect(first(logs, 'probes')).toBe(1)
     expect(first(logs, 'lessons')).toBe(2)
+    expect(first(logs, 'lessons', 'c')).toBeLessThanOrEqual(30)
     expect(logs.at(-1)!.fresh).toBe(0)
     expect(longestWait(logs)).toBeLessThanOrEqual(21)
   })
 
-  it('gets a learner who places next to nothing through both strands, side by side, without a stall', { timeout: 120_000 }, async () => {
-    const logs = await simulate(180, (day) => day % 7 === 6, 'from-nothing', { fresh: () => 0.1 })
+  it('gets a learner who places next to nothing through all three strands, side by side, without a stall', { timeout: 120_000 }, async () => {
+    const logs = await simulate(240, (day) => day % 7 === 6, 'from-nothing', { fresh: () => 0.1 })
     expect(first(logs, 'lessons')).toBeLessThanOrEqual(7)
+    expect(first(logs, 'lessons', 'c')).toBeLessThanOrEqual(45)
     expect(logs.at(-1)!.fresh).toBe(0)
     expect(longestWait(logs)).toBeLessThanOrEqual(21)
     for (const l of logs) {
@@ -161,7 +163,7 @@ describe('a year of sessions', () => {
     // Catch-up after the break ends within 9 sessions (the load simulation's 8 to 9 for two weeks).
     const after = logs.filter((l) => l.day >= BREAK[1])
     expect(after.findIndex((l) => l.mode === 'normal')).toBeLessThanOrEqual(9)
-    // Every trick, strand B's included, is placed or started within 4 months.
+    // Every trick, strands B and C included, is placed or started within 4 months.
     expect(logs.find((l) => l.day >= 120)!.fresh).toBe(0)
     // No practice block when nothing needs practice (decision 49).
     for (const l of logs) if (!l.needs) expect(l.practiceS, `day ${l.day}`).toBe(0)
@@ -208,7 +210,7 @@ describe('two years of sessions at each length', () => {
         const after = logs.filter((l) => l.day >= end && l.mode !== 'light')
         expect(after.findIndex((l) => l.mode === 'normal'), `after day ${end}`).toBeLessThanOrEqual(9)
       }
-      // Every trick, strand B's included, is placed or started within 4 months.
+      // Every trick, strands B and C included, is placed or started within 4 months.
       expect(logs.find((l) => l.day >= 120)!.fresh).toBe(0)
     })
   }
