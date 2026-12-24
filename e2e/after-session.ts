@@ -39,8 +39,11 @@ export const logOf = (page: Page) => page.evaluate(() => new Promise<Logged[]>((
 export const fits = async (page: Page, where: string) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), where).toBeLessThanOrEqual(0)
 
-/** Every button on screen is at least 44 px each way. */
+/** Every button on screen is at least 44 px each way, once motion is over: one still unfolding measures small. */
 export async function targets(page: Page, where: string) {
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity) // not the caret blink
+    .map((a) => a.finished.catch(() => undefined))))
   const small = await page.locator('main button').evaluateAll((bs) => bs.flatMap((b) => {
     const r = b.getBoundingClientRect()
     return r.width && (r.width < 43.9 || r.height < 43.9) ? [`${b.getAttribute('aria-label') ?? b.textContent}: ${r.width.toFixed(1)} x ${r.height.toFixed(1)}`] : []
