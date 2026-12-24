@@ -118,9 +118,8 @@ test('a fraction typed with keys: simplify first, then right; a wrong one shows 
   await expect(page.locator('.yours')).toHaveText('You wrote 98/99.')
   await expect(page.locator('.feedback .steps')).toContainText(second.right)
 
-  // Stored as typed, and still there after a reload that resumes the session.
+  // Stored as typed, and still there after a reload, which carries the session on where it was.
   await page.reload()
-  await page.getByRole('button', { name: 'Resume' }).click()
   await expect(blockOf(page)).toHaveText('New: Simplifying fractions')
   expect((await stored(page)).map((e) => [e.ans, e.resp, e.ok, e.inp])).toEqual([
     [first.right, first.right, true, 'kbd'], [second.right, '98/99', false, 'kbd'],
