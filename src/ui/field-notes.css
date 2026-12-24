@@ -57,6 +57,9 @@ body { font-size: 18px; }
 .progress span { background: var(--moss); }
 .prompt { font-size: 3.1rem; font-weight: 500; }
 .prompt.long { font-size: 1.6rem; }
+/* A story is a few sentences: set like reading text, with its question a little heavier. */
+.prompt.story, .worked .prompt.story { max-width: 30em; font-size: 1.3rem; line-height: 1.4; font-weight: 400; text-wrap: pretty; }
+.prompt .ask { font-weight: 500; }
 .answer { font-size: 2.4rem; font-weight: 500; border-bottom-color: var(--moss); }
 .hint-text { font-family: var(--font-read); font-style: italic; }
 .explain-text, .steps { font-size: 1.12rem; }
@@ -75,6 +78,7 @@ body { font-size: 18px; }
    Repeated from base.css because the sizes above come later in the cascade. */
 @media (max-height: 640px) {
   .prompt { font-size: 2rem; }
+  .prompt.story, .worked .prompt.story { font-size: 1.12rem; }
   .answer { font-size: 1.7rem; }
   .prompt.algebra, .answer.algebra { font-size: 1.6rem; }
   .feedback.shown { padding: 8px 10px; }

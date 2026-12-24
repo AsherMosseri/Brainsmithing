@@ -24,6 +24,7 @@ import { showFrac, showMixed } from '../gen/frac.ts'
 import { formToFix, SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
 import { NOT_LEARNED, type Input } from '../sync/events.ts'
 import { mathById, skillById } from '../gen/math/index.ts'
+import { loadStories, storyParts } from '../gen/math/story.ts'
 import { courseNow, isMath, MATH } from '../subjects/math/catalog.ts'
 import { checkIsLater } from '../subjects/math/check.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
@@ -43,6 +44,8 @@ import { medianMs } from '../engine/timing.ts'
 type State =
   | { k: 'loading' }
   | { k: 'copy' }
+  /** The story problems, a file of their own, didn't load. */
+  | { k: 'unloaded' }
   | { k: 'run'; run: MentalSession; view: View }
 
 export function SessionScreen() {
@@ -61,6 +64,8 @@ export function SessionScreen() {
     if (started.current) return
     started.current = true
     void (async () => {
+      // Before anything is planned or resumed: any math in the session may be a story.
+      try { await loadStories() } catch { setSt({ k: 'unloaded' }); return }
       // Time against the input this device has a baseline for, if either has one.
       const usable = baselineInput(store.derived, store.writer, inp.current)
       if (usable) inp.current = usable
@@ -76,8 +81,25 @@ export function SessionScreen() {
   const pause = useCallback(() => router.go('home'), [router])
 
   if (st.k === 'loading') return <div className="screen session" aria-busy="true" />
+  if (st.k === 'unloaded') return <Unloaded onPause={pause} />
   if (st.k === 'copy') return <CopyCheck onDone={(used) => { inp.current = used; void open() }} onPause={pause} />
   return <Runner run={st.run} first={st.view} onPause={pause} />
+}
+
+/** Only on a first visit that lost its connection: later ones have every file saved on the device. */
+function Unloaded({ onPause }: { onPause: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { arrive(heading.current) }, [])
+  return (
+    <div className="screen session">
+      <SessHead label="Session" onPause={onPause} />
+      <div className="item">
+        <h1 ref={heading} tabIndex={-1} className="page-title">Part of the app didn’t load</h1>
+        <p className="lead">Your answers are safe. Check the connection, then try again.</p>
+      </div>
+      <div className="actionbar"><button type="button" className="primary" onClick={() => location.reload()}>Try again</button></div>
+    </div>
+  )
 }
 
 function Runner({ run, first, onPause }: { run: MentalSession; first: View; onPause: () => void }) {
@@ -148,6 +170,14 @@ function ShortcutSheet() {
       <button type="button" className="linkish" onClick={() => setOpen(false)}>Close</button>
     </div>
   )
+}
+
+type Prompted = Parameters<typeof storyParts>[0] & { math?: string }
+const promptClass = (p: Prompted) => `prompt${storyParts(p) ? ' long story' : p.prompt.length > 18 ? ' long' : ''}${p.math ? ' algebra' : ''}`
+/** A prompt's words. A story's question gets a line of its own; the text, and what a screen reader says, stays one piece. */
+function PromptText({ problem }: { problem: Prompted }) {
+  const parts = storyParts(problem)
+  return parts ? <>{parts.story} <span className="ask">{parts.ask}</span></> : <MathText>{problem.math ?? problem.prompt}</MathText>
 }
 
 /** Global key handling for a session screen, by the shortcut rules. */
@@ -335,13 +365,12 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   // The trick's name shows only in blocks about one trick (lessons, refreshers, blocked practice). Mixed rounds are for picking the method, and a name would also give the decoys away.
   // A card's topic always shows: cards have no decoys to give away.
   const showSkill = served.card !== undefined || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
-  const long = problem.prompt.length > 18
   return (
     <div className={`screen session${fb ? ' answered-pad' : ''}`}>
       <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
       <div className={`item${fb ? ' answered' : ''}`}>
         {showSkill && !slot.decoy && <p className="skill">{titleOf(served.card !== undefined ? served.skill : slot.tech)}</p>}
-        <h1 ref={prompt} tabIndex={-1} className={`prompt${long ? ' long' : ''}${problem.math ? ' algebra' : ''}`} data-prompt={problem.prompt}><MathText>{problem.math ?? problem.prompt}</MathText></h1>
+        <h1 ref={prompt} tabIndex={-1} className={promptClass(problem)} data-prompt={problem.prompt}><PromptText problem={problem} /></h1>
         {example > 0 && <StepList steps={steps} hideLast={example} />}
         {self ? (
           revealed && (
@@ -525,7 +554,7 @@ function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: '
         {ex?.origin && <p className="origin">{ex.origin}</p>}
         <div className="worked">
           <p className="skill">Worked example</p>
-          <p className={`prompt${problem.prompt.length > 18 ? ' long' : ''}${problem.math ? ' algebra' : ''}`}><MathText>{problem.math ?? problem.prompt}</MathText></p>
+          <p className={promptClass(problem)}><PromptText problem={problem} /></p>
           <StepList steps={stepsOf(view.served)} />
           <p className="yours">Answer: {answerShown(problem.answer)}</p>
         </div>

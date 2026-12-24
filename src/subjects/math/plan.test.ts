@@ -145,6 +145,7 @@ function promises(days: MathDay[], len: number) {
     expect(x.startedMental.length, at).toBeLessThanOrEqual(1)
     expect(x.learningMath, at).toBeLessThanOrEqual(MAX_LEARNING_MATH + 1)
     expect(new Set(x.prompts).size, `${at}: a repeated problem`).toBe(x.prompts.length)
+    expect(new Set(x.frames).size, `${at}: a repeated story`).toBe(x.frames.length)
     // The plan says no more than the length chosen; the first day is the baseline, as before math.
     if (x.day > 0) {
       expect(x.plan.minutes, at).toBeLessThanOrEqual(len + 2)
@@ -182,6 +183,10 @@ describe('months of sessions with math', () => {
       expect(days.at(-1)!.freshMath, 'math skills never reached').toBe(0)
       const tricks = days.map((x) => x.freshMental)
       expect(tricks.at(-1)!).toBeLessThan(tricks[0] * 0.4)
+      // Stories are part of it, and over the months one skill's come from many frames.
+      const told = new Set(days.flatMap((x) => x.frames))
+      expect(told.size, 'different stories').toBeGreaterThan(60)
+      expect(Math.max(...MATH_ORDER.map((id) => [...told].filter((f) => f.startsWith(`${id}#`)).length)), 'frames of one skill').toBeGreaterThan(12)
       const mathDays = days.filter((x) => x.day > 0 && x.day < 60 && x.ran.some((b) => b.subject === MATH)).length
       const trickDays = days.filter((x) => x.day < 60 && x.startedMental.length).length
       expect(mathDays).toBeGreaterThan(12)

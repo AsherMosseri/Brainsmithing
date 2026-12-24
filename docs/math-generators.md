@@ -10,13 +10,15 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 | `src/gen/math/skills.gen.json` | The enabled skills as the app loads them. Written by `node scripts/math-map.ts`, never by hand |
 | `src/gen/math/sN.ts` | One strand's generators, exported as `SN` |
 | `src/gen/math/check/sN.ts` | The same strand's checkers, exported as `CHECK_SN`. Test code: the app never imports it |
+| `src/gen/math/stories/` | The story frames, by strand and skill, in a chunk of their own. `story.ts` beside it turns a skill's frames into a generator |
+| `src/gen/math/check/story.ts` | One line a frame: what the printed story says, and how to work it out. Test code |
 | `src/gen/math/index.ts`, `check/index.ts` | The registries: one line a strand in each |
 | `src/gen/math/map.ts` | The enabled skills alone, for code that needs the map but no generators (the fold's worker) |
 | `src/gen/math/alg/` | Algebra: the notation and its reader (`expr.ts`), exact comparing (`norm.ts`), judging an answer and its form (`judge.ts`), text helpers for generators (`write.ts`) |
 | `src/gen/math/check/algebra.ts` | Algebra for checkers, sharing nothing with `alg/` |
 | `src/gen/math/seeds/` | The 10,000-seed runs, split so they run side by side. A new strand goes in the list in `run.ts` |
 
-Tags: **G** is made by code. **GD** also needs a diagram, **M** a story, **H** hand-written items. Only G skills are on now. A prerequisite that isn't enabled is skipped over to the skills under it, so the order still holds (`scripts/math-map.ts`).
+Tags: **G** is made by code. **GD** also needs a diagram, **M** a story, **H** hand-written items. Only G and M skills are on now, and an M skill needs at least 30 frames before it's switched on. A prerequisite that isn't enabled is skipped over to the skills under it, so the order still holds (`scripts/math-map.ts`).
 
 ## The contract
 
@@ -45,7 +47,7 @@ Rules that tests hold you to (`src/gen/math/math.test.ts` and `seeds/`):
 - **The keypad can type it.** At most 9 digits and 4 decimal places; a fraction, a mixed number, or yes/no. Avoid yes/no at tier 2, which the math check uses.
 - **`params` is everything `steps` and `slips` need**, as plain numbers, text or lists of text. Never keep state outside it.
 - **Every line of working is true.** Any "a = b" between numbers is evaluated. A line with a letter or a "…" beside the equals sign is skipped, so read those yourself.
-- **Prompts are at most 110 characters**, in glyphs the fonts have (listed in `verify.ts`): ² and ³ but no higher powers, √ but no ∛. Algebra is drawn instead (below).
+- **Prompts are at most 110 characters** (a story, 280), in glyphs the fonts have (listed in `verify.ts`): ² and ³ but no higher powers, √ but no ∛. Algebra is drawn instead (below).
 - **At least 20 different problems a tier**, so a session never repeats one.
 
 Tier 2 is the standard problem: it's what the math check asks and what Stats predicts. Tier 1 is a first step, tier 3 is where the skill is really needed (a zero to hold a place, a borrow, a second step). `num`, `fraction`, `mixed`, `cutNum` and `yesNo` in `build.ts` set the difficulty for you.
@@ -62,9 +64,35 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 - **Working** for an equation is checked against its solution, and every other "=" has to hold for all values. Keep each piece in backticks short: a long one is tested against a 320 px phone (`src/ui/katex.test.ts`).
 - The answer has to be one the pad can type, and a test types them all (`src/app/mathpad-answers.test.ts`).
 
+## Story skills
+
+A story skill is a list of **frames**: situations written by hand, with numbers filled in by code. In the strand file it's `storySkill({ id, v, when, idea, softTime })`, with no `gen` of its own. Its frames go in `stories/` under its id.
+
+```ts
+interface Frame {
+  key: string                   // unique in the skill, and kept: sessions remember it
+  tiers: readonly Tier[]
+  pick(r, tier): numbers | null // null: try again
+  story(v): string              // one to three short sentences
+  ask(v): string                // one question, with the form and unit wanted
+  solve(v): { value, money?, frac?, steps, slips }
+  extra?: { lo, hi, step, text } // at tier 3 only: a sentence with a number nobody needs
+}
+```
+
+- **At least 30 frames a skill, 15 a tier and 5 with an extra number.** Thirty different situations and structures, not one sentence with thirty nouns. Fifteen a tier is what keeps a session from telling a story twice.
+- **Numbers stay sensible** through `pick`: whole people, plausible speeds and prices, an answer someone could say out loud.
+- **The question names the form and the unit**: "How many vans are needed?", "in dollars", "as a decimal", "as a fraction in lowest terms". Money is typed without the dollar sign.
+- **Steps say why, not only what.** The first line is about the situation ("The leftover people still need a van, so round up"), and the arithmetic comes after it.
+- **The checker is a second solution.** For each frame, `check/story.ts` has the printed text with `#` for each number and `..` for what doesn't matter, and an expression on those numbers in the order they're printed. Write it from the printed story, not from the frame's code. Every printed story has to match exactly one line.
+- **Settings**: everyday ones a teenager would know, neutral about food, faith and family. Nothing about bodies, dieting, illness, alcohol, gambling or weapons. People are "they".
+- **Read each frame back with several sets of numbers**, trying to misread it. Which number is the whole? Does "left" mean time or things? Is the extra number tempting for a fair reason?
+
+Frames are loaded by `loadStories()`, which the session screen waits for. In a test, `import '…/stories/load-now.ts'` first. Bump the skill's `v` when a frame changes what a seed gives: a paused session showing a story from the old version then starts fresh.
+
 ## Adding a strand
 
-1. In the map, set `"enabled": true` on the strand's G skills. Keep titles of enabled skills to 38 characters.
+1. In the map, set `"enabled": true` on the strand's G skills, and on M skills once their frames are written. Keep titles of enabled skills to 38 characters.
 2. Write `sN.ts` and `check/sN.ts`, and add a line to each registry. Keep the skills in map order.
 3. Add the strand to `SPLIT` in `seeds/run.ts`. Run `node scripts/math-map.ts`, then `npx vitest run src/gen/math scripts src/ui/katex.test.ts src/app`. The graph changed, so bump `FOLD_VERSION` and its pin (`src/engine/fold.test.ts`).
 4. Read some. Tests can't tell when a question is dull or a line is clumsy.

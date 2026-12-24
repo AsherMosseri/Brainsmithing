@@ -297,6 +297,35 @@ describe('math joining the log', () => {
     expect(Object.keys(d.subjects).some((k) => k === 'ma')).toBe(false)
   })
 
+  it('folds a log from before stories and ratios to the same state, whatever has joined the graph since', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { MATH_SKILLS } = await import('../gen/math/index.ts')
+    const { SKILLS } = await import('../subjects/mental/catalog.ts')
+    const { buildGraph } = await import('./graph.ts')
+    // The 37 skills version 9 had, and the edges they had among them.
+    const later = new Set(['07', '15'].map((x) => `ma.s1.${x}`).concat(['12', '20', '21'].map((x) => `ma.s2.${x}`)))
+    const first = MATH_SKILLS.filter((s) => /^ma\.s[124]\./.test(s.id) && !later.has(s.id))
+    expect(first).toHaveLength(37)
+    const old = buildGraph([...SKILLS, ...first])
+    const r = rng('before stories'), evs: Stored[] = []
+    let t = T0, seq = 0
+    for (const s of ['s1', 's2', 's4']) evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: ++t, skill: `ma.${s}`, mark: 'placed' })
+    for (let day = 0; day < 90; day++) {
+      t = T0 + day * 86_400_000
+      const graded = new Set<string>()
+      for (let i = 0; i < 14; i++) {
+        const { id: skill } = r.pick(first), ok = r.bool(0.8), blk = day < 3 ? 'placement' as const : undefined
+        const g = blk || graded.has(skill) ? null : ok ? 3 as const : 1 as const
+        graded.add(skill)
+        evs.push(at('waaaaa', seq++, (t += r.int(2000, 40_000)), { skill, gen: `${skill}@1`, tier: r.int(1, 3), ok, g, ms: r.int(2000, 60_000), b: r.int(-15, 15) / 10, ...(blk ? { blk } : {}) }))
+      }
+      for (const mark of ['started', 'passed'] as const) evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: (t += 1000), skill: first[day % 37].id, mark })
+    }
+    const now = fold(sch, evs, undefined, GRAPH)
+    expect(Object.keys(now.cards).length).toBeGreaterThan(30)
+    expect(now).toEqual(fold(sch, evs, undefined, old))
+  })
+
   const math = (seq: number, extra: Partial<AttemptEv>): Stored => at('waaaaa', seq, T0 + seq * 60_000, { skill: 'ma.s2.07', gen: 'ma.s2.07@1', tier: 2, blk: 'placement', prompt: 'x', ans: '1', resp: '1', ...extra })
 
   it('keeps each answer of a math check, as corrected, and counts "not learned" as a miss of its own kind', () => {

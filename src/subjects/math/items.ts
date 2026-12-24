@@ -1,6 +1,6 @@
 // Turning a math slot into a concrete problem: at the slot's tier, or matched
 // to the learner's estimate the way mental math's are. A prompt already asked
-// this session is drawn again.
+// this session is drawn again, and so is a story already told, whatever its numbers.
 
 import { targetB } from '../../engine/elo.ts'
 import { betaOf, type Derived } from '../../engine/fold.ts'
@@ -11,6 +11,7 @@ import { parseTyped } from '../../gen/dec.ts'
 import { makeMath, mathById } from '../../gen/math/index.ts'
 import { matchSet, sameAnswer } from '../../gen/math/alg/judge.ts'
 import type { Problem, Tier } from '../../gen/math/types.ts'
+import { frameKey } from '../../gen/math/story.ts'
 import type { Served } from '../items.ts'
 import { MATH, MATH_GRAPH } from './catalog.ts'
 
@@ -19,13 +20,20 @@ const DRAWS = 24
 const TRIES = 200
 const SEED_MAX = 2 ** 31 - 1
 
+/** What a problem leaves behind in the session's list, so it isn't asked again: its prompt, and for a story its frame. */
+export function askedKeys(p: Pick<Problem, 'tech' | 'params' | 'prompt'>): string[] {
+  const frame = frameKey(p)
+  return frame === null ? [p.prompt] : [p.prompt, frame]
+}
+
 export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string>): Served {
   const g = mathById.get(slot.tech)
   if (!g) throw new Error(`unknown math skill ${slot.tech}`)
   const draw = (tier: Tier) => { const seed = r.int(0, SEED_MAX); return { tier, seed, problem: makeMath(g, seed, tier) } }
+  const seen = (p: Problem) => askedKeys(p).some((k) => asked.has(k))
   const fresh = (tier: Tier) => {
     let x = draw(tier)
-    for (let i = 0; i < TRIES && asked.has(x.problem.prompt); i++) x = draw(tier)
+    for (let i = 0; i < TRIES && seen(x.problem); i++) x = draw(tier)
     return x
   }
   const served = ({ tier, seed, problem }: { tier: Tier; seed: number; problem: Problem }): Served => ({ slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}` })
@@ -33,7 +41,7 @@ export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: Rea
   const tb = targetB(d.subjects[MATH]?.v ?? 0, betaOf(d, g.id, MATH_GRAPH), pt)
   let best = draw(1)
   for (let i = 1; i < DRAWS; i++) { const x = draw((i % 3 + 1) as Tier); if (Math.abs(x.problem.b - tb) < Math.abs(best.problem.b - tb)) best = x }
-  return served(asked.has(best.problem.prompt) ? fresh(best.tier) : best)
+  return served(seen(best.problem) ? fresh(best.tier) : best)
 }
 
 /** What was typed, as a value, whichever form it's in. */

@@ -3,6 +3,7 @@ import { answerText, check } from '../../../subjects/items.ts'
 import type { Tier } from '../../mental/types.ts'
 import { GENERATORS, makeMath } from '../index.ts'
 import { solveMath } from './solve.ts'
+import '../stories/load-now.ts'
 
 describe('the browser tests’ solver', () => {
   it('answers every math prompt in the form it asks for', { timeout: 60_000 }, () => {

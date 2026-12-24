@@ -2,6 +2,7 @@
 
 import { CHECK_S1 } from './s1.ts'
 import { CHECK_S2 } from './s2.ts'
+import { CHECK_S3 } from './s3.ts'
 import { CHECK_S4 } from './s4.ts'
 import { CHECK_S5 } from './s5.ts'
 import { CHECK_S6 } from './s6.ts'
@@ -10,4 +11,4 @@ import { CHECK_S10 } from './s10.ts'
 import { CHECK_S11 } from './s11.ts'
 import type { Checker } from './read.ts'
 
-export const CHECKERS: Readonly<Record<string, Checker>> = { ...CHECK_S1, ...CHECK_S2, ...CHECK_S4, ...CHECK_S5, ...CHECK_S6, ...CHECK_S7, ...CHECK_S10, ...CHECK_S11 }
+export const CHECKERS: Readonly<Record<string, Checker>> = { ...CHECK_S1, ...CHECK_S2, ...CHECK_S3, ...CHECK_S4, ...CHECK_S5, ...CHECK_S6, ...CHECK_S7, ...CHECK_S10, ...CHECK_S11 }

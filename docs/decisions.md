@@ -368,3 +368,29 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 - **FOLD_VERSION goes to 10,** because the graph grew. The edges between the skills of strands 1, 2 and 4 are what they were. A test folds three months of answers on them with algebra in the graph and without it, and the two states are equal.
 - **A paused session with math in it** is saved as version 3, so an older copy of the app, which can't show algebra, starts a fresh one with every answer kept. This one resumes 1, 2 and 3.
 - **Sizes,** minified, then gzipped: the main chunk went from 1,340 KB (410) to 1,519 KB (463), all of it generators, the reader, the judge and the pad. KaTeX is 259 KB (77) in a chunk of its own, with 20 KB of CSS. The fold's worker went from 192 KB to 122, because it no longer carries the generators. The offline copy grew from 1,750 KB to 2,197. No event, Firestore rule or header changed.
+
+## Math: ratios and story problems
+
+**130. Strand 3 (ratios) and ten story skills are on, 50 math skills in all.** Three of the new ones are made by code: ratio tables (3.01), proportions (3.04) and converting units (3.07). Ten are story problems: what a remainder means (1.07), several steps (1.15), fractions (2.12), percent change, discount, tax and tip (2.20), simple interest (2.21), unit rates (3.03), scale (3.06), part to part and part to whole (3.08), distance, rate and time (3.09), and mixtures (3.10). Strand 3's 3.02 and 3.05 stay off, and so does every diagram skill.
+
+**131. A story is a frame written by hand, with its numbers filled in by code.** Each of the ten has 31 or 32 frames, 314 in all, at least 15 at every tier. A frame is a situation with its own structure, not a sentence with the nouns changed. Each picks its numbers inside a range that makes sense for it, so there's no half person and no $400 sandwich. At tier 3 some frames add one sentence with a number that isn't needed. The first line of the working says why the operation fits, and the slips are the usual story mistakes: dropping the remainder, taking the percent of the wrong amount, reading part to part as part to whole.
+
+**132. A story is checked by a second solution written from its printed words.** Reading any English sentence isn't practical, so the checker has one line a frame: the printed text with its numbers taken out, and what to do with those numbers. It shares no code with the frames, and every printed story must match exactly one line. As with other skills, 10,000 seeds a tier have to agree.
+
+**133. Stories may be 280 characters; everything else keeps to 110.** The longest today is about 230. A story has to be one to three short sentences and end in one question that states the form and the unit.
+
+**134. How a story looks and is read.** The story and its question are one heading, so moving focus to it reads all of it out, as with any other prompt. On screen the question has a line of its own and is a little heavier. Stories are set at reading size, not display size. On the smallest phones a long one can push the keypad's lower rows under the Check bar, where the page scrolls to them.
+
+**135. The frames are a file of their own,** about 49 KB compressed, fetched when a session opens and saved on the device with the rest of the app. The main file grows by about 6 KB, also compressed. Every session waits for it, because a swap can bring math into one that had none. If it can't be fetched, which takes a lost connection on a first visit, the screen says so and offers to try again. Nothing is recorded or lost.
+
+**136. No session tells a story twice,** even with other numbers. The session's list of prompts already asked also holds the frame of each story, and the list is saved with a paused session.
+
+**137. The math check copes with 50 skills as it is.** In simulation it still ends within 30 questions, in the same 3 parts at most. A learner with few gaps usually takes 9 to 20.
+- **For someone who has done the check,** strand 3 opens a short one of its own, 3 to 8 questions. The five new skills in strands 1 and 2 go straight to lessons, which open with two questions that can place them.
+- **A gap stays.** A learner who knows nearly everything still has about one known skill in seven left for its lesson to place.
+
+**138. The planner needs no change, only more months.** With 13 more skills, every one is still reached in seven months of simulated sessions at 20 and 30 minutes. At ten minutes a day it depends on the learner: one who starts with none of the 50 and is in Algebra 1 had 8 left after seven months, still moving at a steady pace, so that simulation now runs ten. Reviews don't pile up in any of them, and the cap of three skills being learned at once stays, since raising it would trade depth for speed.
+
+**139. Old logs and paused sessions.**
+- **FOLD_VERSION goes to 10,** because the graph grew. No edge between the 37 earlier skills changed, so a log from before folds to the same state: a test folds three months of answers with both graphs and compares everything.
+- **A session with math in it** is now saved as version 3. An app from before stories refuses it and starts fresh, with every answer kept. This one carries on all three versions. If the problem on screen came from a version of its generator that has since changed, the session starts fresh too, because its working would no longer match.

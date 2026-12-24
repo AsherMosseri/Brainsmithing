@@ -6,7 +6,8 @@ import { makeMath, mathById } from '../../gen/math/index.ts'
 import type { Problem } from '../../gen/math/types.ts'
 import { answerText, check, serve } from '../items.ts'
 import { MATH_ORDER } from './catalog.ts'
-import { slipOf, typedValue } from './items.ts'
+import '../../gen/math/stories/load-now.ts'
+import { askedKeys, slipOf, typedValue } from './items.ts'
 
 describe('math items', () => {
   it('rebuild from the seed, tier and generator version in the log', () => {
@@ -25,9 +26,12 @@ describe('math items', () => {
       for (const tier of [undefined, 1, 2, 3] as const) {
         const asked = new Set<string>()
         for (let i = 0; i < 15; i++) {
-          const { prompt } = serve({ tech, role: 'practice', ...(tier ? { tier } : {}) }, empty(), 0.8, r, asked).problem
-          expect(asked.has(prompt), `${tech} tier ${tier}: ${prompt}`).toBe(false)
-          asked.add(prompt)
+          const { problem } = serve({ tech, role: 'practice', ...(tier ? { tier } : {}) }, empty(), 0.8, r, asked)
+          // A story's frame too: the same story with other numbers would still be the same story.
+          for (const k of askedKeys(problem)) {
+            expect(asked.has(k), `${tech} tier ${tier}: ${problem.prompt}`).toBe(false)
+            asked.add(k)
+          }
         }
       }
     }

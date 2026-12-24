@@ -11,6 +11,7 @@ import { calc, missing } from './check/read.ts'
 import { GENERATORS, makeMath, MATH_SKILLS, mathById } from './index.ts'
 import { hasBrackets, neg, op, pow, value, working, write } from './ops.ts'
 import { falseEquations, verify } from './verify.ts'
+import './stories/load-now.ts'
 import type { Problem, Tier } from './types.ts'
 
 const TIERS: Tier[] = [1, 2, 3]

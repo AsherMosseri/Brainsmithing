@@ -5,6 +5,7 @@
 import { rng } from '../../engine/rng.ts'
 import { S1 } from './s1.ts'
 import { S2 } from './s2.ts'
+import { S3 } from './s3.ts'
 import { S4 } from './s4.ts'
 import { S5 } from './s5.ts'
 import { S6 } from './s6.ts'
@@ -13,7 +14,7 @@ import { S10 } from './s10.ts'
 import { S11 } from './s11.ts'
 import type { MathGenerator, Problem, Tier } from './types.ts'
 
-export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S4, ...S5, ...S6, ...S7, ...S10, ...S11]
+export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S3, ...S4, ...S5, ...S6, ...S7, ...S10, ...S11]
 export const mathById: ReadonlyMap<string, MathGenerator> = new Map(GENERATORS.map((g) => [g.id, g]))
 
 export { MATH_SKILLS, skillById, STRANDS } from './map.ts'

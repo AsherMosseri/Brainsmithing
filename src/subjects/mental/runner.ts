@@ -37,6 +37,7 @@ import { answerText, check, misstepOf, serve, slipIn, stepsOf, type Served } fro
 import { COURSE_KEY, isMath, MATH, type Course } from '../math/catalog.ts'
 import { checkBegun, extraProblem, nextQuestion, outcome, SLOW } from '../math/check.ts'
 import { climb } from '../math/lesson.ts'
+import { askedKeys } from '../math/items.ts'
 import { dueMath } from '../math/plan.ts'
 import { mathById } from '../../gen/math/index.ts'
 import { SUBJECT } from './catalog.ts'
@@ -67,9 +68,9 @@ export interface RunnerDeps {
 
 /**
  * 1: a session without math. 2: one with math in it, which a version of the
- * app from before math can't carry on, so it starts a fresh one instead. 3: the
- * same with algebra in the map, which a version from before it can't show.
- * This version carries on all three.
+ * app from before math can't carry on, so it starts a fresh one instead.
+ * 3: the same with stories, ratios or algebra possible in it, for a version
+ * from before those. This version carries on all three.
  */
 export type SnapVersion = 1 | 2 | 3
 
@@ -186,6 +187,13 @@ const FEEDBACK_MS = 3000
 const RETRY_AFTER = 3
 const SLOW_FACTOR = 1.5
 
+/** Whether a saved math problem's generator is still the one that made it: its working comes from that code. */
+function canShow(view: View | null): boolean {
+  if (view?.type !== 'item' && view?.type !== 'explain') return true
+  const { skill, gen } = view.served
+  return !isMath(skill) || gen === `${skill}@${mathById.get(skill)?.v}`
+}
+
 export class MentalSession {
   private d: Derived
   private r: Rng
@@ -203,7 +211,7 @@ export class MentalSession {
   private recent: boolean[] = []
   private recentFtc: boolean[] = []
   private recentMath: boolean[] = []
-  /** Math prompts seen this session, so none is asked twice. */
+  /** Math prompts and story frames seen this session, so none is asked twice. */
   private asked = new Set<string>()
   /** Check questions answered; the Done screen counts them apart. */
   private checked = 0
@@ -247,6 +255,7 @@ export class MentalSession {
    */
   static restore(deps: RunnerDeps, snap: SessionSnap): MentalSession | null {
     if (![1, 2, 3].includes(snap.v) || snap.seed !== deps.seed) return null
+    if (!canShow(snap.view)) return null
     if (snap.day !== studyDay(new Date(deps.now()))) return null
     if (snap.key === undefined ? (deps.derived.last?.id ?? null) !== snap.lastRecId : sessionKey(deps.derived) !== snap.key) return null
     const s = new MentalSession(deps, snap.plan)
@@ -377,7 +386,7 @@ export class MentalSession {
     const pt = this.targetFor(slot, block)
     const served: Served = { ...serve(slot, this.d, pt, this.r, this.asked), pt }
     const math = isMath(slot.tech)
-    if (math) this.asked.add(served.problem.prompt)
+    if (math) for (const k of askedKeys(served.problem)) this.asked.add(k)
     const subject = this.block?.subject
     const own = subject ? { subject } : {}
     this.answeredCurrent = false

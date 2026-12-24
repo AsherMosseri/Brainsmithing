@@ -39,6 +39,8 @@ export const calc = (s: string): Frac => evaluateFrac(spell(tidy(s)))
 
 /** The number that makes "7 × ? = 21" true: the two sides differ by something linear in the ?, so two tries find it. */
 export function missing(equation: string): Frac {
+  // A colon would read as ÷: a ratio is a strand 3 prompt, read there.
+  if (equation.includes(':')) throw new Error('not an equation')
   const [l, r] = tidy(equation).split('=')
   const gap = (x: string) => fsub(calc(l.replace('?', x)), calc(r.replace('?', x)))
   // A ? on the top or bottom of a fraction: 3/4 = ?/20, 3/4 = 15/?.
