@@ -13,6 +13,7 @@ import type { Derived } from '../../engine/fold.ts'
 import { band, isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
 import { logMedian } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
+import { isPlay } from '../../engine/subjects.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
 import { EXPLANATIONS } from '../../gen/mental/content.ts'
 import { byId, MIXES, type Mix } from '../../gen/mental/index.ts'
@@ -258,13 +259,13 @@ export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[]
 }
 
 /**
- * Days since Asher last answered anything (0 when today already has answers).
+ * Days since Asher last answered anything (0 when today already has answers; games don't count).
  * A paused session that never formally ended still counts as a day studied;
  * the last session end stands in only when no answer is on record.
  */
 export function gapDays(d: Derived, today: number): number {
   let lastT = 0
-  for (const s of Object.values(d.skills)) lastT = Math.max(lastT, s.lastT)
+  for (const [id, s] of Object.entries(d.skills)) if (!isPlay(id)) lastT = Math.max(lastT, s.lastT)
   const last = lastT > 0 ? studyDay(new Date(lastT)) : d.lastEnd?.day
   return last === undefined ? 0 : Math.max(0, today - last)
 }

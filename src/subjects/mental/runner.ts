@@ -27,7 +27,7 @@ import { rng, rngFrom, type Rng } from '../../engine/rng.ts'
 import type { Block, BlockKind, Plan, Slot } from '../../engine/session.ts'
 import { buttonBias, frustrated, nudgeBias, OPEN_STALE_P, shouldStopLesson, STALE_MS, target, type BlockKind as TargetKind } from '../../engine/targets.ts'
 import { NOT_LEARNED, type Input, type NewEv, type Stored } from '../../sync/events.ts'
-import { subjectOf } from '../../engine/subjects.ts'
+import { isPlay, subjectOf } from '../../engine/subjects.ts'
 import { byId } from '../../gen/mental/index.ts'
 import type { Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step, Tier } from '../../gen/mental/types.ts'
@@ -131,7 +131,7 @@ function servable(snap: SessionSnap): boolean {
  */
 export function sessionKey(d: Derived): string {
   let answers = 0
-  for (const [id, k] of Object.entries(d.skills)) if (!DRILL_SKILLS.has(id)) answers += k.attempts
+  for (const [id, k] of Object.entries(d.skills)) if (!DRILL_SKILLS.has(id) && !isPlay(id)) answers += k.attempts
   const marks = Object.keys(d.marks).sort().map((id) => [id, Object.entries(d.marks[id]).sort(([a], [b]) => (a < b ? -1 : 1))])
   const own = (key: string) => d.settings[key]?.t ?? 0
   // FTC's and math's bias join only once set, so sessions saved before those existed stay current.
