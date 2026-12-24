@@ -3,7 +3,7 @@ import { rng } from './rng.ts'
 import { createSchedulers, type Schedulers } from './fsrs.ts'
 import { checkList, empty, fold, FOLD_VERSION, needsRefold } from './fold.ts'
 import { eventId } from '../sync/ids.ts'
-import type { AttemptEv, Stored } from '../sync/events.ts'
+import { NOT_LEARNED, type AttemptEv, type Stored } from '../sync/events.ts'
 import { studyDay } from './day.ts'
 
 let sch: Schedulers
@@ -267,12 +267,51 @@ describe('check list', () => {
 
 describe('fold inputs', () => {
   it('pins the skill graph to FOLD_VERSION (change an edge or weight: bump FOLD_VERSION and update this pin)', async () => {
-    const { GRAPH } = await import('../subjects/mental/catalog.ts')
+    const { GRAPH } = await import('../subjects/graph.ts')
     const { HOP_DECAY, MIN_CREDIT } = await import('./graph.ts')
-    const edges = [...GRAPH.prereqs].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.map((e) => `${e.id}:${e.w}`).join(',')}`)
-    const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
-    let h = 2166136261
-    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0
-    expect({ FOLD_VERSION, graph: h.toString(16) }).toEqual({ FOLD_VERSION: 8, graph: '5a319e0e' })
+    const pin = (prefix: string) => {
+      const edges = [...GRAPH.prereqs].filter(([id]) => id.startsWith(prefix)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.map((e) => `${e.id}:${e.w}`).join(',')}`)
+      const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
+      let h = 2166136261
+      for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0
+      return h.toString(16)
+    }
+    expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
+    // Mental math's part is what it was in version 8, before math joined the graph.
+    expect({ FOLD_VERSION, mental: pin('mm.'), math: pin('ma.') }).toEqual({ FOLD_VERSION: 9, mental: '5a319e0e', math: '41b332a5' })
+  })
+})
+
+describe('math joining the log', () => {
+  it('folds a log from before math to the same mental math and FTC state', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { digest } = await import('./golden.ts')
+    // Seven sessions, FTC and a catch-up gap among them, and their state, both written by the app as it was before math.
+    const before = (await import('./fixtures/before-math.json')).default as unknown as { events: Stored[]; state: unknown }
+    expect(before.events.length).toBeGreaterThan(200)
+    const d = fold(sch, before.events, undefined, GRAPH)
+    expect(JSON.parse(JSON.stringify(digest(d)))).toEqual(before.state)
+    expect(d.checks).toEqual({})
+    expect(Object.keys(d.subjects).some((k) => k === 'ma')).toBe(false)
+  })
+
+  const math = (seq: number, extra: Partial<AttemptEv>): Stored => at('waaaaa', seq, T0 + seq * 60_000, { skill: 'ma.s2.07', gen: 'ma.s2.07@1', tier: 2, blk: 'placement', prompt: 'x', ans: '1', resp: '1', ...extra })
+
+  it('keeps each answer of a math check, as corrected, and counts "not learned" as a miss of its own kind', () => {
+    const miss = math(1, { ok: false, resp: '2' })
+    const evs = [math(0, {}), miss, math(2, { ok: false, resp: NOT_LEARNED })]
+    expect(fold(sch, evs).checks.ma.map((a) => [a.ok, a.never ?? false])).toEqual([[true, false], [false, false], [false, true]])
+    const fixed = fold(sch, [...evs, { id: eventId('waaaaa', 9), k: 'fx', t: T0 + 9 * 60_000, ref: miss.id, fix: 'right' }])
+    expect(fixed.checks.ma.map((a) => a.ok)).toEqual([true, true, false])
+    // Mental math's placement works as before: nothing is kept for it.
+    expect(fold(sch, [at('waaaaa', 0, T0, { blk: 'placement' })]).checks).toEqual({})
+  })
+
+  it('moves no estimate on a check\'s extra problem, and still counts the time', () => {
+    const d = fold(sch, [math(0, { blk: 'calib', ok: false, ms: 9000 })])
+    expect(d.subjects.ma).toBeUndefined()
+    expect(d.skills['ma.s2.07']).toBeUndefined()
+    expect(d.checks).toEqual({})
+    expect(d.days[studyDay(new Date(T0))].ms).toBe(9000)
   })
 })

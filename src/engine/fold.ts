@@ -2,18 +2,18 @@
 // order, with corrections applied first. Any two devices holding the same
 // events (and the same skill graph) compute the same state.
 
-import type { Input, Stored } from '../sync/events.ts'
+import { NOT_LEARNED, type Input, type Stored } from '../sync/events.ts'
 import { compareEvents, parseEventId } from '../sync/ids.ts'
 import { studyDay } from './day.ts'
 import { initialBeta, predict, update, type Estimate } from './elo.ts'
 import { isDue, newCard, review, reviewedToday, type CardState, type Schedulers } from './fsrs.ts'
 import { Grade } from './grades.ts'
 import { creditTargets, pullDays, type SkillGraph } from './graph.ts'
-import { groupOf, isFluency, subjectOf } from './subjects.ts'
+import { groupOf, isFluency, isGraphPlaced, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
-export const FOLD_VERSION = 8
+export const FOLD_VERSION = 9
 
 /** A predicted success at or above this, answered wrong, is a surprise miss. */
 export const SURPRISE_P = 0.8
@@ -46,6 +46,17 @@ export interface Marks {
   backGood?: number
   /** For a subject (skill id "ftc"): study days of its deep dives, the last 14 days. */
   dives?: number[]
+}
+
+/** One answer in a graph subject's placement check, as it stands after corrections. */
+export interface CheckAnswer {
+  skill: string
+  ok: boolean
+  ms: number
+  tier: number
+  day: number
+  /** Answered "I haven't learned this". */
+  never?: true
 }
 
 export interface Derived {
@@ -89,11 +100,13 @@ export interface Derived {
    * draws the 30-day improvement from it.
    */
   trend: Record<number, { th: Record<string, number>; b: Record<string, number> }>
+  /** Placement answers of each subject placed over its skill graph (math), oldest first. */
+  checks: Record<string, CheckAnswer[]>
 }
 
 export const empty = (): Derived => ({
   fv: FOLD_VERSION, subjects: {}, skills: {}, cards: {}, settings: {}, marks: {}, credit: {}, lastAgain: {}, hist: {},
-  anomalies: [], days: {}, lastEnd: null, last: null, n: 0, fixed: {}, copy: {}, items: {}, trend: {}, firsts: {},
+  anomalies: [], days: {}, lastEnd: null, last: null, n: 0, fixed: {}, copy: {}, items: {}, trend: {}, firsts: {}, checks: {},
 })
 
 export const COPY_KEPT = 10
@@ -154,6 +167,12 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   const today = studyDay(new Date(e.t))
   const g = rescored(d, e, fix, cardId, today)
   const subj = subjectOf(skillId)
+  // A check's extra problem is only logged: it moves no estimate, so it can test the check fairly.
+  if (e.k === 'at' && e.blk === 'calib') { tally(d, today, Math.min(e.ms, 120_000), 0); return }
+  if (e.k === 'at' && e.blk === 'placement' && isGraphPlaced(subj)) {
+    const answer: CheckAnswer = { skill: skillId, ok, ms: e.ms, tier: e.tier, day: today, ...(!ok && e.resp === NOT_LEARNED ? { never: true } : {}) }
+    d.checks[subj] = [...(d.checks[subj] ?? []), answer]
+  }
   const s0 = d.subjects[subj] ?? { v: 0, n: 0 }
   const k0: SkillState = d.skills[skillId] ?? { v: betaOf(d, skillId, graph), n: 0, attempts: 0, times: [], lastT: 0, last3: [] }
   const c = e.k === 'rv' ? (e.c ?? 0) : 0

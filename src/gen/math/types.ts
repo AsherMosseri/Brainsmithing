@@ -22,7 +22,7 @@ export interface MathGenerator {
   v: number
   /** One sentence: what the skill is for. */
   when: string
-  /** How it works, in at most 60 words, shown above the worked example. */
+  /** How it works, in at most 65 words, shown above the worked example. */
   idea: string
   /** Seconds a problem takes someone who knows the skill, per tier. */
   softTime: readonly [number, number, number]

@@ -12,5 +12,8 @@ export const groupOf = (id: string): Group => (CORE.some((p) => id.startsWith(p)
 /** Mental math, math facts, spelling and vocabulary recall use response time. */
 export const isFluency = (skill: string) => FLUENCY.some((p) => skill.startsWith(p)) || /^[a-z]{2}\.v\./.test(skill)
 
+/** Subjects placed by a check over their skill graph: the fold keeps each placement answer, since one answer says something about many skills. */
+export const isGraphPlaced = (subject: string) => subject === 'ma'
+
 /** Subject of a skill: the part before the first dot. */
 export const subjectOf = (skill: string) => skill.slice(0, skill.indexOf('.') === -1 ? undefined : skill.indexOf('.'))

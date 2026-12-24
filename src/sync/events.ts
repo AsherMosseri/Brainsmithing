@@ -61,7 +61,11 @@ export interface AttemptEv extends Base {
   g: 1 | 2 | 3 | null
   vis?: boolean
   hint?: boolean
-  /** Which block the attempt was in (warm-up, review, learn, placement, ...). */
+  /**
+   * Which block the attempt was in (warm-up, review, learn, placement, ...).
+   * "calib" is a check's one extra problem: kept in the log for tuning the
+   * check later, and counted toward nothing.
+   */
   blk?: string
   self?: boolean
   /** For a twin: the id of the missed attempt it follows. Its grade is the pair's grade. */
@@ -114,6 +118,9 @@ export interface SettingEv extends Base {
 }
 
 export type Input = 'pad' | 'kbd'
+
+/** The `resp` of an attempt answered with "I haven't learned this" in a placement check: a miss, and a surer one than a wrong answer. */
+export const NOT_LEARNED = 'not learned'
 
 /**
  * One copy-a-number item: the time to type a shown number, per device (the

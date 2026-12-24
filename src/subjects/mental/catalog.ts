@@ -1,10 +1,12 @@
 // Mental math as the engine sees it: skills, their graph, and each
-// technique's status for the planner.
+// technique's status for the planner. statusOf, mastered and beingLearned read
+// any subject's skill, so math uses them too.
 
 import { pref } from '../../engine/elo.ts'
 import type { Derived } from '../../engine/fold.ts'
 import { Grade } from '../../engine/grades.ts'
 import { buildGraph, type Edge } from '../../engine/graph.ts'
+import { subjectOf } from '../../engine/subjects.ts'
 import { TECHNIQUES } from '../../gen/mental/index.ts'
 
 export const SUBJECT = 'mm'
@@ -45,7 +47,7 @@ export function mastered(d: Derived, id: string): boolean {
   const after = passedDay(d, id) ?? -Infinity
   const h = (d.hist[id] ?? []).filter((x) => x.day > after).slice(-2)
   if (h.length < 2 || h.some((x) => x.g !== Grade.Good)) return false
-  return pref(d.subjects[SUBJECT]?.v ?? 0, d.skills[id]?.v ?? 0) >= MASTER_PREF
+  return pref(d.subjects[subjectOf(id)]?.v ?? 0, d.skills[id]?.v ?? 0) >= MASTER_PREF
 }
 
 /**

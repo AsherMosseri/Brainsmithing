@@ -13,6 +13,9 @@ import { byId } from '../gen/mental/index.ts'
 import type { ItemAnswer, Problem, Step, Tier } from '../gen/mental/types.ts'
 import { FTC, titleFtc } from './ftc/catalog.ts'
 import { serveFtc } from './ftc/items.ts'
+import { mathById } from '../gen/math/index.ts'
+import { isMath, MATH, titleMath } from './math/catalog.ts'
+import { serveMath, slipOf } from './math/items.ts'
 import { serveMental } from './mental/items.ts'
 
 export interface ServedProblem extends Omit<Problem, 'answer'> {
@@ -38,19 +41,21 @@ export interface Served {
   source?: string
 }
 
-export function serve(slot: Slot, d: Derived, pt: number, r: Rng): Served {
-  return subjectOf(slot.tech) === FTC ? serveFtc(slot, d, pt, r) : serveMental(slot, d, pt, r)
+/** `asked`: prompts already seen this session, which math doesn't ask again. */
+export function serve(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string> = new Set()): Served {
+  const subject = subjectOf(slot.tech)
+  return subject === FTC ? serveFtc(slot, d, pt, r) : subject === MATH ? serveMath(slot, d, pt, r, asked) : serveMental(slot, d, pt, r)
 }
 
 /** The worked steps shown after a miss (and in examples). */
 export function stepsOf(s: Served): Step[] {
   if (s.lines) return s.lines.map((text) => ({ text }))
-  const t = byId.get(s.slot.tech)
+  const t = byId.get(s.slot.tech) ?? mathById.get(s.slot.tech)
   return t ? t.steps(s.problem as Problem) : []
 }
 
 /** A skill or card's name for the screen. */
-export const titleOf = (id: string): string => byId.get(id)?.title ?? titleFtc(id) ?? id
+export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleFtc(id) ?? id
 
 export const answerOf = (a: ItemAnswer): string =>
   a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.text
@@ -110,3 +115,6 @@ export function misstepOf(p: ServedProblem, steps: readonly Step[], resp: string
   }
   return null
 }
+
+/** A sentence about a common mistake a wrong math answer matches, or null. */
+export const slipIn = (p: ServedProblem, resp: string): string | null => (isMath(p.tech) && p.answer.kind !== 'self' ? slipOf(p as Problem, resp) : null)

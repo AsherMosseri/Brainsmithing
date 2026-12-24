@@ -1,0 +1,131 @@
+// A made-up learner and a run of days, for the planner's simulations: some
+// math skills are known from the start, the rest are learned from lessons, and
+// answers are sometimes wrong. Test code only.
+
+import { studyDay } from '../../engine/day.ts'
+import { empty, type Derived } from '../../engine/fold.ts'
+import { isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
+import { rng } from '../../engine/rng.ts'
+import type { Block, Plan } from '../../engine/session.ts'
+import { NOT_LEARNED, type NewEv, type Stored } from '../../sync/events.ts'
+import { eventId, nextTime } from '../../sync/ids.ts'
+import { mathById } from '../../gen/math/index.ts'
+import { answerText, formToFix } from '../items.ts'
+import { beingLearned, ORDER, statusOf } from '../mental/catalog.ts'
+import { planDay, type Length } from '../mental/plan.ts'
+import { MentalSession, type View } from '../mental/runner.ts'
+import { isMath, MATH_GRAPH, MATH_ORDER } from './catalog.ts'
+
+const DAY = 86_400_000
+
+export interface MathDay {
+  day: number
+  plan: Plan
+  /** Every block that ran, by subject and kind. */
+  ran: Block[]
+  ms: number
+  /** Math prompts asked, in order. */
+  prompts: string[]
+  /** Due cards left at the end. */
+  left: number
+  leftMath: number
+  startedMath: string[]
+  startedMental: string[]
+  learningMath: number
+  checks: number
+  placements: Set<string>
+  /** Math skills never placed or started, and mental-math tricks the same. */
+  freshMath: number
+  freshMental: number
+  d: Derived
+}
+
+export interface MathSim {
+  sch: Schedulers
+  days: number
+  seed: string
+  len?: Length
+  skip?: (day: number) => boolean
+  light?: (day: number) => boolean
+  paused?: (day: number) => boolean
+  ftc?: boolean
+  course?: string
+  /** The math skills the learner starts out knowing. */
+  knows?: ReadonlySet<string>
+  /** How much slower (or faster) than the usual time this learner is. */
+  pace?: number
+  start?: number
+}
+
+/** A set of known skills with nothing known whose prerequisites aren't: `gaps` is the chance of missing each one. */
+export function knowing(seed: string, gaps: number): Set<string> {
+  const r = rng(seed), out = new Set<string>()
+  for (const id of [...MATH_ORDER].sort((a, b) => MATH_GRAPH.depth.get(a)! - MATH_GRAPH.depth.get(b)!)) {
+    if ((MATH_GRAPH.prereqs.get(id) ?? []).every((e) => out.has(e.id)) && !r.bool(gaps)) out.add(id)
+  }
+  return out
+}
+
+export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; events: Stored[] }> {
+  const learner = rng(`learner:${o.seed}`), start = o.start ?? new Date(2027, 0, 4, 17).getTime(), pace = o.pace ?? 1
+  const knows = new Set(o.knows ?? [])
+  const events: Stored[] = [], days: MathDay[] = []
+  let d = empty(), seq = 0, lastT = 0
+  for (let day = 0; day < o.days; day++) {
+    if (o.skip?.(day)) continue
+    let clock = start + day * DAY
+    const today = studyDay(new Date(clock)), len = o.len ?? 10
+    const record = async (ev: NewEv): Promise<Stored> => {
+      const t = nextTime(clock, lastT); lastT = t
+      const s = { ...ev, t, id: eventId('wmaths', seq++) } as Stored
+      events.push(s)
+      return s
+    }
+    const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: true }, rng(`${o.seed}:${day}`))
+    const shown = structuredClone(plan)
+    const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)
+    const before = d, t0 = clock, prompts: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
+    const run = new MentalSession({ sch: o.sch, derived: d, record, now: () => clock, seed: `${o.seed}:${day}`, copyMs: 2000 }, plan)
+    let v: View = await run.start(), checks = 0
+    for (let guard = 0; guard < 500 && v.type !== 'done'; guard++) {
+      if (v.type !== 'intro') for (const b of plan.blocks) if (b.kind === v.block && (b.subject ?? '') === ((v as { subject?: string }).subject ?? '')) ran.add(b)
+      if (v.type === 'item') {
+        const { slot, problem, skill } = v.served
+        if (isMath(slot.tech)) prompts.push(problem.prompt)
+        if (v.block === 'check') { checks++; placements.add('math') }
+        if (slot.role === 'probe') placements.add(isMath(slot.tech) ? 'math' : 'mental')
+        if (slot.role === 'baseline') placements.add('mental')
+        const math = mathById.get(slot.tech)
+        // Known well, being learned (a lesson has just explained it), or not known at all.
+        const taught = math ? knows.has(slot.tech) || slot.role === 'gate' || slot.role === 'example' || run.derived.cards[slot.tech] !== undefined : statusOf(run.derived, skill, today) !== 'new'
+        const p = math ? (knows.has(slot.tech) ? 0.92 : taught ? 0.82 : 0.05) : taught ? 0.88 : 0.6
+        const ok = learner.next() < p
+        const ms = Math.round((math ? math.softTime[v.served.tier - 1] * 1000 * (0.6 + learner.next() * 0.8) : 3500 + learner.next() * 4000) * pace)
+        clock += ms
+        const resp = problem.answer.kind === 'self' ? (ok ? 'got' : 'missed') : ok ? answerText(problem)
+          : v.canSkip && learner.next() < 0.6 ? NOT_LEARNED : problem.answer.kind === 'yesno' ? (answerText(problem) === 'yes' ? 'no' : 'yes') : '999999'
+        if (formToFix(problem, resp)) throw new Error(`asked to fix ${resp} for ${problem.prompt}`)
+        await run.answer(resp, ms, { visible: true })
+        clock += 4000
+        v = await run.next()
+      } else if (v.type === 'intro') {
+        if (o.course && v.first) await run.setCourse(o.course as 'alg1')
+        clock += 15_000
+        v = await run.next()
+      } else if (v.type === 'explain') { clock += 25_000; v = await run.next() } else { clock += 3000; v = await run.rate() }
+    }
+    if (v.type !== 'done') throw new Error(`day ${day} never ended`)
+    d = run.derived
+    const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
+    days.push({
+      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, checks, placements, d,
+      left: due(Object.keys(d.cards)), leftMath: due(Object.keys(d.cards).filter(isMath)),
+      startedMath: started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined),
+      startedMental: started(ORDER, d).filter((id) => before.marks[id]?.started === undefined),
+      learningMath: MATH_ORDER.filter((id) => beingLearned(d, id, today)).length,
+      freshMath: MATH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
+      freshMental: ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
+    })
+  }
+  return { days, events }
+}

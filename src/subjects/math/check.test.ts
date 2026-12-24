@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest'
+import { empty, type CheckAnswer, type Derived } from '../../engine/fold.ts'
+import { rng } from '../../engine/rng.ts'
+import { mathById, skillById } from '../../gen/math/index.ts'
+import { COURSE_KEY, COURSES, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
+import { beliefs, beliefsOf, checkBegun, checkOpen, ENOUGH, extraProblem, KNOWN, MOST, nextQuestion, outcome, prior, SLOW, strandMark, toCheck, unsure, weigh } from './check.ts'
+import { knowing } from './sim-learner.ts'
+
+const answer = (skill: string, ok: boolean, extra: Partial<CheckAnswer> = {}): CheckAnswer => ({ skill, ok, ms: 5000, tier: 2, day: 100, ...extra })
+const learner = (course?: Course): Derived => {
+  const d = empty()
+  if (course) d.settings[COURSE_KEY] = { val: course, t: 1, w: 'waaaaa' } as Derived['settings'][string]
+  d.checks[MATH] = []
+  return d
+}
+/** Ask until the check is done. */
+function run(d: Derived, right: (id: string) => boolean): string[] {
+  const asked: string[] = []
+  for (let q = nextQuestion(d); q !== null; q = nextQuestion(d)) { asked.push(q); d.checks[MATH].push(answer(q, right(q))) }
+  return asked
+}
+
+describe('the math check', () => {
+  it('starts from the class given, and from even odds without one', () => {
+    expect(MATH_ORDER.every((id) => prior(skillById.get(id)!.course, null) === 0.5)).toBe(true)
+    expect(prior('pre-alg', 'geo')).toBeGreaterThan(prior('pre-alg', 'alg1'))
+    expect(prior('pre-alg', 'pre-alg')).toBeLessThan(0.5)
+    expect(prior('precalc', 'alg1')).toBeLessThan(prior('alg1', 'alg1'))
+  })
+
+  it('passes a right answer down to prerequisites and a wrong one up to what builds on it', () => {
+    const id = 'ma.s2.07', [pre] = MATH_GRAPH.prereqs.get(id)!, [dep] = MATH_GRAPH.dependents.get(id)!
+    const none = beliefs([], null), hit = beliefs([answer(id, true)], null), miss = beliefs([answer(id, false)], null)
+    expect(hit.get(pre.id)!.p).toBeGreaterThan(none.get(pre.id)!.p)
+    expect(hit.get(dep.id)!).toEqual(none.get(dep.id))
+    expect(miss.get(dep.id)!.p).toBeLessThan(none.get(dep.id)!.p)
+    expect(miss.get(pre.id)!).toEqual(none.get(pre.id))
+  })
+
+  it('takes "not learned" as surer than a wrong answer, and a very slow right one as half', () => {
+    const id = 'ma.s2.07', usual = mathById.get(id)!.softTime[1] * 1000
+    expect(weigh(answer(id, false, { never: true }))).toBeLessThan(weigh(answer(id, false)))
+    expect(weigh(answer(id, true, { ms: SLOW * usual + 1 }))).toBeCloseTo(weigh(answer(id, true, { ms: usual })) / 2)
+  })
+
+  it('takes few questions, asks none twice, and finishes for anyone', { timeout: 60_000 }, () => {
+    for (const course of [undefined, ...COURSES]) {
+      for (const gaps of [0, 0.05, 0.2, 1]) {
+        for (let s = 0; s < 6; s++) {
+          const r = rng(`${course}:${gaps}:${s}`), knows = knowing(`k${gaps}:${s}`, gaps), d = learner(course)
+          const asked = run(d, (id) => (knows.has(id) ? r.bool(0.92) : r.bool(0.04)))
+          expect(new Set(asked).size).toBe(asked.length)
+          expect(asked.length).toBeLessThanOrEqual(MOST)
+          expect(outcome(d)).not.toBeNull()
+        }
+      }
+    }
+  })
+
+  it('places nearly everything in one or two parts for a learner who knows it all, and nothing for one who knows none of it', () => {
+    const all = learner('geo'), few = run(all, () => true)
+    expect(few.length).toBeLessThanOrEqual(18)
+    // The few it couldn't settle open their lessons with two questions instead.
+    const known = new Set(outcome(all)!.known)
+    expect(known.size).toBeGreaterThanOrEqual(Math.floor(ENOUGH * MATH_ORDER.length))
+    expect(MATH_ORDER.filter((id) => !known.has(id)).every((id) => unsure(all, id))).toBe(true)
+    const none = learner()
+    run(none, () => false)
+    expect(outcome(none)!.known).toEqual([])
+  })
+
+  it('rarely places a skill the learner lacks, with careless misses and lucky hits', { timeout: 60_000 }, () => {
+    let wrongly = 0, missed = 0, runs = 0
+    for (const course of [undefined, 'alg1', 'geo'] as const) {
+      for (let s = 0; s < 40; s++, runs++) {
+        const r = rng(`noise${course}${s}`), knows = knowing(`n${s}`, 0.1), d = learner(course)
+        run(d, (id) => (knows.has(id) ? r.bool(0.92) : r.bool(0.04)))
+        const known = new Set(outcome(d)!.known)
+        for (const id of MATH_ORDER) { if (known.has(id) && !knows.has(id)) wrongly++; if (!known.has(id) && knows.has(id)) missed++ }
+      }
+    }
+    expect(wrongly / runs).toBeLessThan(2)
+    expect(missed / runs).toBeLessThan(8)
+  })
+
+  it('places nothing on the class alone', () => {
+    const d = learner('precalc')
+    d.checks[MATH].push(answer('ma.s1.01', true))
+    expect(beliefsOf(d).get('ma.s4.10')).toMatchObject({ seen: false })
+    // Told only that, the odds are high; the check still has to ask.
+    expect(beliefsOf(d).get('ma.s4.10')!.p).toBeGreaterThan(KNOWN)
+    expect(nextQuestion(d)).not.toBeNull()
+  })
+
+  it('covers a strand added later on its own', () => {
+    const d = learner()
+    for (const s of ['s1', 's2']) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
+    d.checks[MATH].push(answer('ma.s1.03', true), answer('ma.s2.03', true))
+    expect(checkOpen(d)).toBe(true)
+    expect(checkBegun(d)).toBe(false)
+    expect(toCheck(d).every((id) => strandOf(id) === 's4')).toBe(true)
+    for (let q = nextQuestion(d); q !== null; q = nextQuestion(d)) { expect(strandOf(q)).toBe('s4'); d.checks[MATH].push(answer(q, true)) }
+    expect(outcome(d)!.strands).toEqual([strandMark('s4')])
+  })
+
+  it('draws its uncounted problem from skills it neither asked nor is about to', () => {
+    const d = learner()
+    d.checks[MATH].push(answer('ma.s1.03', true))
+    for (let s = 0; s < 50; s++) {
+      const id = extraProblem(d, rng(`x${s}`))
+      expect([nextQuestion(d), 'ma.s1.03']).not.toContain(id)
+    }
+  })
+
+  it('leaves a skill it could not settle to its lesson, unless it was asked about directly', () => {
+    const d = learner()
+    expect(unsure(d, 'ma.s1.03')).toBe(true)
+    d.checks[MATH].push(answer('ma.s1.03', false))
+    expect(unsure(d, 'ma.s1.03')).toBe(false)
+  })
+})

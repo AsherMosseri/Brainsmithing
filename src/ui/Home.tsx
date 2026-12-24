@@ -123,7 +123,7 @@ export function Home() {
       {askBedtime ? <BedtimeForm first /> : null}
       <div className="notes">
         {plan.mode === 'light' && <p className="note">It’s past your bedtime, so today is light review only. Everything else keeps until tomorrow.</p>}
-        {s.paused && <p className="note"><strong>Paused.</strong> No new tricks until you turn Pause off in Settings; reviews still come due.</p>}
+        {s.paused && <p className="note"><strong>Paused.</strong> Nothing new until you turn Pause off in Settings; reviews still come due.</p>}
         {install && (
           <p className="note">
             <strong>Add Brainsmithing to your Home Screen.</strong> In Safari, tap Share, then Add to Home Screen, and open it from there.

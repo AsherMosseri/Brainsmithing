@@ -18,7 +18,7 @@ export function FirstSwap({ d, plan, writer, at }: { d: Derived; plan: Plan; wri
   const picked = alts.find((a) => a.label === label) ?? null
   const pick = (a: Alternative | null) => { swapFirst(d, writer, new Date(at), plan, a); redraw() }
   if (!open && !picked) {
-    return <div><button type="button" className="linkish" onClick={() => setOpen(true)}>Swap {WHAT[plan.blocks[0].kind] ?? 'the first part'}</button></div>
+    return <div><button type="button" className="linkish" onClick={() => setOpen(true)}>Swap {(plan.blocks[0].subject === undefined ? WHAT[plan.blocks[0].kind] : undefined) ?? 'the first part'}</button></div>
   }
   return (
     <div className="swaps" role="radiogroup" aria-label="First up">

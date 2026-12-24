@@ -4,14 +4,16 @@
 
 import type { Tier } from '../gen/mental/types.ts'
 
-/** 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive. */
-export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild' | 'new' | 'dive' | 'recall'
+/** 'check' is one part of math's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive. */
+export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild' | 'new' | 'dive' | 'recall' | 'check'
 
 export type Role =
   | 'baseline' | 'probe' | 'review' | 'practice' | 'decoy'
   | 'explain' | 'example' | 'gate' | 'twin' | 'retry'
   /** A new card's first recall, later in the session it was taught: its first review. */
   | 'first'
+  /** A place in a placement check, filled in with a skill when it's reached (each answer decides the next question), and the check's one uncounted problem. */
+  | 'check' | 'calib'
 
 export interface Slot {
   tech: string
@@ -31,6 +33,8 @@ export interface Slot {
 
 export interface Block {
   kind: BlockKind
+  /** The subject of a lesson, practice, rebuild or check, when it isn't mental math. */
+  subject?: string
   /** The lesson's or practice's technique, when it has one. */
   tech?: string
   slots: Slot[]
@@ -43,6 +47,7 @@ export interface Block {
    */
   defer?: 'lesson'
 }
+
 
 export type Mode = 'first' | 'normal' | 'light' | 'catchup'
 

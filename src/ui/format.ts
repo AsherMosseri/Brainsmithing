@@ -3,6 +3,7 @@
 import { display } from '../app/keypad.ts'
 import type { BlockKind } from '../engine/session.ts'
 import { titleOf } from '../subjects/items.ts'
+import { MATH } from '../subjects/math/catalog.ts'
 
 const yesNo = (a: string) => a === 'yes' || a === 'no'
 /** An answer as typed or keyed ("-1234.5" or "−1234.5" -> "−1,234.5"); yes and no stay lower case, mid-sentence. */
@@ -28,7 +29,9 @@ export const minutesText = (m: number) => (m <= 1 ? 'About a minute' : `About ${
 
 export { titleOf }
 
-export function blockLabel(kind: BlockKind, tech?: string): string {
+export function blockLabel(kind: BlockKind, tech?: string, subject?: string): string {
+  // Math names are longer than a phone's header has room for; the screen names the skill itself.
+  if (subject === MATH && kind !== 'check') return kind === 'lesson' ? 'Math lesson' : kind === 'rebuild' ? 'Refresher' : 'Math practice'
   switch (kind) {
     case 'baseline': return 'Getting a baseline'
     case 'warmup': return 'Warm-up'
@@ -39,6 +42,7 @@ export function blockLabel(kind: BlockKind, tech?: string): string {
     case 'new': return 'New FTC cards'
     case 'dive': return 'FTC practice'
     case 'recall': return 'Quick check'
+    case 'check': return 'Math check'
   }
 }
 

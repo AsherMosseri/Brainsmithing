@@ -62,6 +62,7 @@ function allBut(tech: string): Stored[] {
   const ev = (e: NewEv) => ({ ...e, t: T0 - DAY + n * 1000, id: eventId('wseeds', n++) }) as Stored
   return [
     ev({ k: 'st', key: 'ftc', val: false }),
+    ev({ k: 'st', key: 'math', val: false }),
     ev({ k: 'at', skill: tech, gen: `${tech}@1`, seed: 1, tier: 2, prompt: 'x', ans: '1/2', resp: '1/3', ok: false, ms: 9000, b: 0, g: null, blk: 'placement' }),
     ...ORDER.filter((id) => id !== tech).map((id) => ev({ k: 'mk', skill: id, mark: 'placed' })),
   ]

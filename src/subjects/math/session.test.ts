@@ -1,0 +1,284 @@
+// The runner with math in the plan: the check, the lesson's climb, and
+// resuming part-way.
+
+import { beforeAll, describe, expect, it } from 'vitest'
+import { studyDay } from '../../engine/day.ts'
+import { empty, fold, type Derived } from '../../engine/fold.ts'
+import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
+import { Grade } from '../../engine/grades.ts'
+import { rng } from '../../engine/rng.ts'
+import type { Block, Plan } from '../../engine/session.ts'
+import { NOT_LEARNED, type AttemptEv, type NewEv, type Stored } from '../../sync/events.ts'
+import { eventId, nextTime } from '../../sync/ids.ts'
+import { GRAPH } from '../graph.ts'
+import { answerText } from '../items.ts'
+import { planDay } from '../mental/plan.ts'
+import { MentalSession, type Feedback, type SessionSnap, type View } from '../mental/runner.ts'
+import { statusOf } from '../mental/catalog.ts'
+import { COURSE_KEY, isMath, MATH, MATH_ORDER, strandOf } from './catalog.ts'
+import { checkOpen, PER_PART, strandMark } from './check.ts'
+import { mathLessonSlots } from './plan.ts'
+
+let sch: Schedulers
+beforeAll(async () => { sch = await createSchedulers() })
+
+const DAY = 86_400_000, T0 = new Date(2027, 0, 11, 17).getTime()
+type ItemView = Extract<View, { type: 'item' }>
+
+class World {
+  events: Stored[] = []
+  clock = T0
+  private seq = 0
+  private lastT = 0
+  saved: SessionSnap | null = null
+  readonly record = async (ev: NewEv): Promise<Stored> => {
+    const t = nextTime(this.clock, this.lastT); this.lastT = t
+    const s = { ...ev, t, id: eventId('waaaaa', this.seq++) } as Stored
+    this.events.push(s)
+    return s
+  }
+  get d(): Derived { return this.events.length ? fold(sch, this.events, undefined, GRAPH) : empty() }
+  get today() { return studyDay(new Date(this.clock)) }
+  deps(seed = 's') { return { sch, derived: this.d, record: this.record, now: () => this.clock, seed, save: (x: SessionSnap | null) => { this.saved = x } } }
+  run(blocks: Block[], seed = 's') { return new MentalSession(this.deps(seed), { mode: 'normal', blocks, minutes: 10, line: '', due: 0, planned: 0 } satisfies Plan) }
+  /** Past the check: every strand covered, `known` placed. */
+  async checked(known: readonly string[] = []) {
+    for (const s of new Set(MATH_ORDER.map(strandOf))) await this.record({ k: 'mk', skill: strandMark(s), mark: 'placed' })
+    for (const id of known) await this.record({ k: 'mk', skill: id, mark: 'placed' })
+    this.clock += DAY
+  }
+  attempts() { return this.events.filter((e): e is Stored & AttemptEv => e.k === 'at') }
+}
+
+const wrong = (v: ItemView) => (v.served.problem.answer.kind === 'yesno' ? (answerText(v.served.problem) === 'yes' ? 'no' : 'yes') : '987654')
+async function play(w: World, run: MentalSession, resp: (v: ItemView, n: number) => string, ms = 4000) {
+  let v = await run.start(), n = 0
+  const views: View[] = [v], fbs: Feedback[] = []
+  for (let guard = 0; guard < 300 && v.type !== 'done'; guard++) {
+    if (v.type === 'item') { w.clock += ms; fbs.push(await run.answer(resp(v, n++), ms, { visible: true })); v = await run.next() } else v = v.type === 'block-end' ? await run.rate() : await run.next()
+    views.push(v)
+  }
+  expect(v.type).toBe('done')
+  return { views, fbs, items: views.filter((x): x is ItemView => x.type === 'item') }
+}
+
+const part = (n = PER_PART): Block => ({ kind: 'check', subject: MATH, budgetS: 600, slots: Array.from({ length: n }, (_, i) => ({ tech: MATH, role: i === n >> 1 ? 'calib' as const : 'check' as const, tier: 2 as const })) })
+const lesson = (d: Derived, id: string, budgetS = 600): Block => ({ kind: 'lesson', subject: MATH, tech: id, slots: mathLessonSlots(d, id), budgetS })
+const ID = 'ma.s2.07'
+
+describe('a part of the math check', () => {
+  it('says what it is first, asks ten questions, and carries on another day until it has what it needs', async () => {
+    const w = new World()
+    let parts = 0
+    for (; checkOpen(w.d); parts++, w.clock += DAY) {
+      expect(parts).toBeLessThan(4)
+      const { views, items } = await play(w, w.run([part()], `p${parts}`), (v) => answerText(v.served.problem))
+      expect(views[0]).toMatchObject({ type: 'intro', questions: PER_PART, first: parts === 0 })
+      expect(items.length).toBeLessThanOrEqual(PER_PART)
+      expect(items.every((v) => v.canSkip && v.subject === MATH)).toBe(true)
+      expect(views.find((v) => v.type === 'block-end')).toMatchObject({ block: 'check', rate: false, ...(checkOpen(w.d) ? { rest: true } : {}) })
+      expect(views.at(-1)).toEqual({ type: 'done', answered: 0, right: 0, checked: items.length })
+    }
+    // Placed skills get a mark and no card.
+    const d = w.d, placed = MATH_ORDER.filter((id) => d.marks[id]?.placed !== undefined)
+    expect(placed.length).toBeGreaterThan(25)
+    expect(MATH_ORDER.some((id) => d.cards[id])).toBe(false)
+    expect(w.attempts().every((e) => e.g === null)).toBe(true)
+    expect(Object.keys(d.settings).some((k) => k.startsWith('bias'))).toBe(false)
+  })
+
+  it('logs its one uncounted question as such, and gives no working or mistakes away', async () => {
+    const w = new World()
+    const { fbs } = await play(w, w.run([part()]), (v, n) => (n % 3 === 2 ? wrong(v) : answerText(v.served.problem)))
+    const calib = w.attempts().filter((e) => e.blk === 'calib')
+    expect(calib).toHaveLength(1)
+    expect(w.d.checks[MATH]).toHaveLength(w.attempts().length - 1)
+    expect(fbs.every((f) => f.steps.length === 0 && !f.slip && !f.twin && !f.retry)).toBe(true)
+  })
+
+  it('takes "I haven\'t learned this" as an answer, and an "I was right" as a right one', async () => {
+    const w = new World(), run = w.run([part()])
+    await run.start()
+    await run.next()
+    const f = await run.answer(NOT_LEARNED, 3000, { visible: true })
+    expect(f).toMatchObject({ ok: false, never: true })
+    expect(w.d.checks[MATH][0]).toMatchObject({ ok: false, never: true })
+    const v = await run.next() as ItemView
+    await run.answer(wrong(v), 3000, { visible: true })
+    await run.iWasRight()
+    expect(w.d.checks[MATH][1]).toMatchObject({ ok: true })
+    expect(await run.stop()).toEqual({ type: 'done', answered: 0, right: 0, checked: 2 })
+  })
+
+  it('records the class picked on its first screen', async () => {
+    const w = new World(), run = w.run([part()])
+    await run.start()
+    await run.setCourse('geo')
+    expect(w.d.settings[COURSE_KEY].val).toBe('geo')
+    expect(run.current()).toMatchObject({ type: 'intro' })
+  })
+
+  it('skips itself when another device finished the check first', async () => {
+    const w = new World()
+    await w.checked()
+    const v = await w.run([part()]).start()
+    expect(v.type).toBe('done')
+  })
+})
+
+describe('a math lesson', () => {
+  it('explains, shows two worked examples, then climbs to a pass, which starts its reviews', async () => {
+    const w = new World()
+    await w.checked()
+    await w.record({ k: 'at', skill: ID, gen: `${ID}@1`, seed: 1, tier: 2, prompt: 'x', ans: '1/2', resp: '1/3', ok: false, ms: 9000, b: 0, g: null, blk: 'placement' })
+    w.clock += DAY
+    const { views, items, fbs } = await play(w, w.run([lesson(w.d, ID)]), (v) => answerText(v.served.problem))
+    expect(views[0]).toMatchObject({ type: 'explain', block: 'lesson', subject: MATH })
+    expect(items.map((v) => [v.served.slot.role, v.served.tier])).toEqual([['example', 1], ['example', 1], ['gate', 1], ['gate', 2], ['gate', 3], ['gate', 3]])
+    expect(fbs.at(-1)).toMatchObject({ gate: 'passed' })
+    const d = w.d
+    expect(statusOf(d, ID, w.today)).toBe('learning')
+    expect(d.cards[ID].dueDay).toBeGreaterThan(w.today)
+    expect(w.attempts().at(-1)!.g).toBe(Grade.Good)
+    expect(new Set(items.map((v) => v.served.problem.prompt)).size).toBe(items.length)
+  })
+
+  it('opens with two questions for a skill the check could not settle, and ends there when both are right', async () => {
+    const w = new World()
+    await w.checked()
+    const { items, fbs } = await play(w, w.run([lesson(w.d, ID)]), (v) => answerText(v.served.problem))
+    expect(items.map((v) => [v.served.slot.role, v.canSkip])).toEqual([['probe', true], ['probe', true]])
+    expect(fbs.map((f) => f.placed ?? false)).toEqual([false, true])
+    expect(statusOf(w.d, ID, w.today)).toBe('known')
+    expect(w.d.cards[ID]).toBeUndefined()
+  })
+
+  it('goes straight to the explanation when an opening question is missed', async () => {
+    const w = new World()
+    await w.checked()
+    const { views } = await play(w, w.run([lesson(w.d, ID)]), (v, n) => (n === 0 ? NOT_LEARNED : answerText(v.served.problem)))
+    expect(views.slice(0, 3).map((v) => v.type)).toEqual(['item', 'explain', 'item'])
+  })
+
+  it('stops for the day after a run of misses, without a card', async () => {
+    const w = new World()
+    await w.checked()
+    const { fbs } = await play(w, w.run([lesson(w.d, ID)]), wrong)
+    expect(fbs.some((f) => f.stopped || f.gate === 'setback')).toBe(true)
+    expect(w.d.cards[ID]).toBeUndefined()
+    expect(w.attempts().length).toBeLessThanOrEqual(13)
+  })
+
+  it('stops when its time is up and says it goes on another day, but not one answer short of a pass', async () => {
+    const w = new World()
+    await w.checked()
+    const slow = await play(w, w.run([lesson(w.d, ID, 60)]), (v, n) => (n === 0 ? NOT_LEARNED : answerText(v.served.problem)), 30_000)
+    expect(slow.views.find((v) => v.type === 'block-end')).toMatchObject({ rest: true })
+    expect(statusOf(w.d, ID, w.today)).toBe('lesson')
+    const near = new World()
+    await near.checked()
+    // Time runs out only after three clean answers: the fourth is still asked.
+    const done = await play(near, near.run([lesson(near.d, ID, 200)]), (v, n) => (n === 0 ? NOT_LEARNED : answerText(v.served.problem)), 32_000)
+    expect(done.fbs.at(-1)).toMatchObject({ gate: 'passed' })
+  })
+
+  it('reviews on a later day like any other card: a miss gets a twin, and a second miss a retry', async () => {
+    const w = new World()
+    await w.checked()
+    await play(w, w.run([lesson(w.d, ID)]), (v, n) => (n === 0 ? NOT_LEARNED : answerText(v.served.problem)))
+    w.clock = T0 + (w.d.cards[ID].dueDay - studyDay(new Date(T0))) * DAY
+    const { items, fbs } = await play(w, w.run([{ kind: 'review', slots: [{ tech: ID, role: 'review' }], budgetS: 240 }], 'r'), (v, n) => (n < 2 ? wrong(v) : answerText(v.served.problem)))
+    expect(items.map((v) => v.served.slot.role)).toEqual(['review', 'twin', 'retry'])
+    expect(fbs[0].steps.length).toBeGreaterThan(0)
+    expect(w.attempts().slice(-3).map((e) => e.g)).toEqual([null, Grade.Again, Grade.Good])
+  })
+})
+
+describe('a skill the check placed', () => {
+  it('stays without a card when it is right in a review, and gets one when it and its twin are missed', async () => {
+    const review: Block = { kind: 'review', slots: [{ tech: ID, role: 'review' }], budgetS: 240 }
+    const fine = new World()
+    await fine.checked([ID])
+    await play(fine, fine.run([structuredClone(review)]), (v) => answerText(v.served.problem))
+    expect(fine.d.cards[ID]).toBeUndefined()
+    expect(statusOf(fine.d, ID, fine.today)).toBe('known')
+    const gone = new World()
+    await gone.checked([ID])
+    await play(gone, gone.run([structuredClone(review)]), (v, n) => (n < 2 ? wrong(v) : answerText(v.served.problem)))
+    expect(gone.d.cards[ID]).toBeDefined()
+    expect(statusOf(gone.d, ID, gone.today)).toBe('learning')
+  })
+})
+
+describe('resuming with math in the session', () => {
+  /** One session of check, or of lesson, review and mental math, answered by a rule per item; killed and restored after step `at`. */
+  async function go(blocks: (w: World) => Block[], at: number | null) {
+    const w = new World()
+    await w.checked(['ma.s1.01', 'ma.s1.02'])
+    const plan = blocks(w)
+    let run = w.run(plan), v = await run.start(), step = 0
+    const kill = async () => {
+      if (step++ !== at || !w.saved) return false
+      const snap = structuredClone(w.saved)
+      expect(snap.v).toBe(2)
+      const back = MentalSession.restore(w.deps(), snap)
+      expect(back, `step ${at}`).not.toBeNull()
+      run = back!
+      v = await run.resume()
+      return true
+    }
+    for (let guard = 0; guard < 300 && v.type !== 'done'; guard++) {
+      if (await kill()) continue
+      if (v.type === 'item') {
+        w.clock += 3000
+        await run.answer(v.served.seed % 4 ? answerText(v.served.problem) : wrong(v), 3000, { visible: true })
+        if (await kill()) continue
+        v = await run.next()
+      } else v = v.type === 'block-end' ? await run.rate() : await run.next()
+    }
+    expect(v.type).toBe('done')
+    return { events: w.events, steps: step }
+  }
+  const sessions: [string, (w: World) => Block[]][] = [
+    ['a lesson and practice', (w) => [lesson(w.d, 'ma.s1.03'), { kind: 'practice', subject: MATH, slots: Array.from({ length: 6 }, () => ({ tech: 'ma.s1.01', role: 'practice' as const })), budgetS: 200 }]],
+    ['the check', (w) => { w.events = w.events.filter((e) => !(e.k === 'mk')); return [part()] }],
+  ]
+  for (const [name, blocks] of sessions) {
+    it(`records the same events when closed at any step of ${name}`, { timeout: 60_000 }, async () => {
+      const whole = await go(blocks, null)
+      expect(whole.steps).toBeGreaterThan(8)
+      for (let k = 0; k < whole.steps; k++) expect((await go(blocks, k)).events, `step ${k}`).toEqual(whole.events)
+    })
+  }
+
+  it('carries on a session saved by the app before math, and marks its own math ones so that app starts fresh', async () => {
+    const w = new World(), plan = planDay({ d: empty(), now: new Date(w.clock), len: 10, light: false, paused: false, sch, math: true }, rng('p'))
+    const run = new MentalSession(w.deps(), plan), first = await run.start()
+    // The first day is mental math alone, so either version can carry it on.
+    expect(w.saved!.v).toBe(1)
+    const old = structuredClone(w.saved!) as Partial<SessionSnap>
+    for (const k of ['recentMath', 'asked', 'checked'] as const) delete old[k]
+    const back = MentalSession.restore(w.deps(), old as SessionSnap)
+    expect(back).not.toBeNull()
+    expect(await back!.resume()).toEqual(first)
+    const m = new World()
+    await m.run([part()]).start()
+    expect(m.saved!.v).toBe(2)
+    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 3 as 2 })).toBeNull()
+  })
+
+  it('stays current when the class is set while it is paused, and goes stale when another device answers', async () => {
+    const w = new World(), run = w.run([part()])
+    await run.start()
+    await run.next()
+    const snap = structuredClone(w.saved!)
+    await w.record({ k: 'st', key: COURSE_KEY, val: 'alg1' })
+    expect(MentalSession.restore(w.deps(), snap)).not.toBeNull()
+    await w.record({ k: 'at', skill: ID, gen: `${ID}@1`, seed: 1, tier: 2, prompt: 'x', ans: '1', resp: '1', ok: true, ms: 1000, b: 0, g: null, blk: 'placement' })
+    expect(MentalSession.restore(w.deps(), snap)).toBeNull()
+  })
+})
+
+it('keeps math ids to the skills the app has', () => {
+  expect(MATH_ORDER.every(isMath)).toBe(true)
+})

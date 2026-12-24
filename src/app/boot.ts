@@ -3,7 +3,7 @@
 
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth'
 import { createSchedulers, type Schedulers } from '../engine/fsrs.ts'
-import { GRAPH } from '../subjects/mental/catalog.ts'
+import { GRAPH } from '../subjects/graph.ts'
 import { openLocal } from '../sync/local.ts'
 import { measureSkew } from '../sync/clock.ts'
 import { firestoreRemote } from '../sync/remote.ts'

@@ -4,7 +4,7 @@
 
 import { fold, type Derived } from '../engine/fold.ts'
 import { createSchedulers } from '../engine/fsrs.ts'
-import { GRAPH } from '../subjects/mental/catalog.ts'
+import { GRAPH } from '../subjects/graph.ts'
 import type { Stored } from '../sync/events.ts'
 
 /** One scheduler set per primary model, made on first use. */

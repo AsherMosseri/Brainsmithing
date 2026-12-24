@@ -116,6 +116,7 @@ a { color: var(--accent); }
 .verdict.wrong { color: var(--wrong); }
 .yours { margin-top: 4px; color: var(--mute); font-size: .92rem; }
 .gate-note { margin-top: 10px; }
+.slip { margin-top: 8px; max-width: 34em; text-wrap: pretty; }
 .steps { margin-top: 12px; display: grid; gap: 4px; font-family: var(--font-read); }
 .steps li { padding-left: 14px; border-left: 2px solid var(--line); }
 .steps li.off { border-left-color: var(--wrong); }

@@ -1,0 +1,53 @@
+// Turning a math slot into a concrete problem: at the slot's tier, or matched
+// to the learner's estimate the way mental math's are. A prompt already asked
+// this session is drawn again.
+
+import { targetB } from '../../engine/elo.ts'
+import { betaOf, type Derived } from '../../engine/fold.ts'
+import type { Rng } from '../../engine/rng.ts'
+import type { Slot } from '../../engine/session.ts'
+import { feq, fromDec, parseFraction, parseMixed, type Frac } from '../../gen/frac.ts'
+import { parseTyped } from '../../gen/dec.ts'
+import { makeMath, mathById } from '../../gen/math/index.ts'
+import type { Problem, Tier } from '../../gen/mental/types.ts'
+import type { Served } from '../items.ts'
+import { MATH, MATH_GRAPH } from './catalog.ts'
+
+const DRAWS = 24
+/** Tries at a problem not asked yet; every tier has at least 20 different ones. */
+const TRIES = 200
+const SEED_MAX = 2 ** 31 - 1
+
+export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string>): Served {
+  const g = mathById.get(slot.tech)
+  if (!g) throw new Error(`unknown math skill ${slot.tech}`)
+  const draw = (tier: Tier) => { const seed = r.int(0, SEED_MAX); return { tier, seed, problem: makeMath(g, seed, tier) } }
+  const fresh = (tier: Tier) => {
+    let x = draw(tier)
+    for (let i = 0; i < TRIES && asked.has(x.problem.prompt); i++) x = draw(tier)
+    return x
+  }
+  const served = ({ tier, seed, problem }: { tier: Tier; seed: number; problem: Problem }): Served => ({ slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}` })
+  if (slot.tier) return served(fresh(slot.tier))
+  const tb = targetB(d.subjects[MATH]?.v ?? 0, betaOf(d, g.id, MATH_GRAPH), pt)
+  let best = draw(1)
+  for (let i = 1; i < DRAWS; i++) { const x = draw((i % 3 + 1) as Tier); if (Math.abs(x.problem.b - tb) < Math.abs(best.problem.b - tb)) best = x }
+  return served(asked.has(best.problem.prompt) ? fresh(best.tier) : best)
+}
+
+/** What was typed, as a value, whichever form it's in. */
+export const typedValue = (resp: string): Frac | null => {
+  const m = parseMixed(resp) ?? parseFraction(resp)
+  if (m) return m.value
+  const x = parseTyped(resp)
+  return x && fromDec(x)
+}
+
+/** What a wrong answer looks like it came from, when it matches a mistake the generator knows. */
+export function slipOf(p: Problem, resp: string): string | null {
+  const v = typedValue(resp)
+  if (!v || p.answer.kind === 'yesno') return null
+  const right = p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value
+  if (feq(v, right)) return null
+  return mathById.get(p.tech)?.slips?.(p).find((x) => feq(x.value, v))?.note ?? null
+}

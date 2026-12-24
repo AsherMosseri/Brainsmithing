@@ -1,9 +1,12 @@
-// A day's session: mental math, and the FTC drive-coach track when it's on.
+// A day's session: mental math, math, and the FTC drive-coach track, the last
+// two when they're on.
 // The numbers are the plan's: 10/20/30-minute sessions, reviews at most 40%,
 // a 10-item warm-up round (4 learning, 4 review, 2 decoys), a lesson gate of
 // 5 of 6 including the last 3, at most 2 tricks being learned at once. FTC
 // cards join the review, oldest due first; new cards are taught after it and
-// recalled at the end; an FTC dive takes the deep part on its days.
+// recalled at the end; an FTC dive takes the deep part on its days. Math has
+// its own check, lessons and practice in the deep part (math/plan.ts), and its
+// due skills join the review.
 
 import { studyDay } from '../../engine/day.ts'
 import type { Derived } from '../../engine/fold.ts'
@@ -14,6 +17,10 @@ import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
 import { EXPLANATIONS } from '../../gen/mental/content.ts'
 import { byId, MIXES, type Mix } from '../../gen/mental/index.ts'
 import { CARD_S, cardById, DIVE_ITEM_S, diveSlots, diveToday, dueCards, liveGenerators, MIN_DIVE_MINUTES, newCards, TEACH_S, titleFtc, weakestSkill } from '../ftc/catalog.ts'
+import { isMath, MATH, mathSeconds } from '../math/catalog.ts'
+import {
+  CHECK_S, checkBlock, dueMath, EXPLAIN_S, fadedMath, lessonSeconds, mathLessonSlots, mathPractice, mathTitle, mathTurn, mathWants, newMath, recheckMath, type MathWant,
+} from '../math/plan.ts'
 import { BASELINE, beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
 export type Length = 10 | 20 | 30
@@ -51,6 +58,8 @@ export interface DayInput {
   sch?: Schedulers
   /** FTC coaching is on (Settings): its due cards, new cards and dives join the day. */
   ftc?: boolean
+  /** Math is on (Settings): its check, lessons, practice and reviews join the day. */
+  math?: boolean
 }
 
 /** Seconds per mental-math item including feedback, from Asher's own times when there are some. */
@@ -202,7 +211,7 @@ const dealt = (pool: readonly string[], n: number, r: Rng): string[] => {
  * technique the placement check hasn't seen gets a probe pair in place of two
  * review items. Empty when nothing has been learned or placed yet.
  */
-export function warmupSlots(d: Derived, today: number, r: Rng): Slot[] {
+export function warmupSlots(d: Derived, today: number, r: Rng, opts: { probe?: boolean } = {}): Slot[] {
   const st = statuses(d, today)
   const learning = ORDER.filter((id) => st.get(id) === 'learning')
   const known = ORDER.filter((id) => st.get(id) === 'known')
@@ -213,7 +222,7 @@ export function warmupSlots(d: Derived, today: number, r: Rng): Slot[] {
   const cycle = (ids: string[], n: number) => (ids.length ? Array.from({ length: n }, (_, i) => ids[i % ids.length]) : [])
   const learnPick = cycle(staleFirst(learning), ROUND.learning)
   const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
-  const probe = ORDER.find((id) => st.get(id) === 'new' && !probed(d, id) && ready(id))
+  const probe = opts.probe === false ? undefined : ORDER.find((id) => st.get(id) === 'new' && !probed(d, id) && ready(id))
   const reviewN = ROUND.review + (ROUND.learning - learnPick.length) - (probe ? 2 : 0)
   const reviewPool = staleFirst(known.length ? known : learning)
   const reviewPick = cycle(reviewPool, Math.max(0, reviewN))
@@ -272,10 +281,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 function slotSeconds(slot: Slot, secs: number): number {
   if (cardById.has(slot.tech)) return slot.role === 'explain' ? TEACH_S : CARD_S
   if (slot.tech.startsWith('ftc.')) return slot.role === 'explain' ? TEACH_S : DIVE_ITEM_S
+  if (slot.role === 'check' || slot.role === 'calib') return CHECK_S
+  if (isMath(slot.tech)) return slot.role === 'explain' ? EXPLAIN_S : mathSeconds(slot.tech, slot.tier)
   return secs
 }
 
-/** Due mental tricks and FTC cards in one list, oldest due first (tricks first on a tie, as dueTechs orders them). */
+/** Two due lists as one, oldest due first (the first list first on a tie; each keeps its own order). */
 function mergeDue(d: Derived, tricks: readonly string[], cards: readonly string[]): string[] {
   const out: string[] = []
   let i = 0, j = 0
@@ -286,12 +297,24 @@ function mergeDue(d: Derived, tricks: readonly string[], cards: readonly string[
   return out
 }
 
-/** "3 tricks", "2 FTC cards", or "3 tricks and 2 FTC cards". */
+/** "3 tricks", "2 FTC cards", or "3 tricks, 1 math skill and 2 FTC cards". */
 function dueWords(ids: readonly string[]): string {
   const cards = ids.filter((id) => cardById.has(id)).length
-  const tricks = ids.length - cards
-  const parts = [tricks ? plural(tricks, 'trick', 'tricks') : '', cards ? plural(cards, 'FTC card', 'FTC cards') : ''].filter(Boolean)
-  return parts.join(' and ')
+  const math = ids.filter(isMath).length
+  const tricks = ids.length - cards - math
+  const parts = [tricks ? plural(tricks, 'trick', 'tricks') : '', math ? plural(math, 'math skill', 'math skills') : '', cards ? plural(cards, 'FTC card', 'FTC cards') : ''].filter(Boolean)
+  return parts.length < 3 ? parts.join(' and ') : `${parts[0]}, ${parts[1]} and ${parts[2]}`
+}
+
+/** Seconds a refresher takes: the explanation, then five problems. */
+const rebuildSeconds = (id: string) => (isMath(id) ? EXPLAIN_S + REBUILD_P.length * mathSeconds(id) : REBUILD_MINUTES * 60)
+/** The least room a math lesson is started in. A long one may run a minute or two over, as a trick's lesson may. */
+const MATH_ROOM_S = 330
+/** The math part of the plan's sentence. */
+function mathWords(w: MathWant): string {
+  if (w.kind === 'check') return w.first ? 'a math check to see what you already know' : 'the next part of the math check'
+  if (w.kind === 'practice') return 'math practice'
+  return w.lesson.continuing ? `back to math: ${mathTitle(w.lesson.skill)}` : `math: ${mathTitle(w.lesson.skill)}`
 }
 
 export function planDay(input: DayInput, r: Rng): Plan {
@@ -300,7 +323,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const secs = itemSeconds(d)
   const due = dueTechs(d, today)
   const ftcDue = input.ftc ? dueCards(d, today) : []
-  const allDue = mergeDue(d, due, ftcDue)
+  const allDue = mergeDue(d, mergeDue(d, due, input.math ? dueMath(d, today) : []), ftcDue)
   const anyMental = ORDER.some((id) => d.skills[id] !== undefined)
   const cost = (id: string) => slotSeconds({ tech: id, role: 'review' }, secs)
 
@@ -344,15 +367,30 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const avg = avgReviews(d, today)
   if (catchup && avg > 0) reviewCap = Math.min(reviewCap, Math.max(1, Math.round(CATCHUP_FACTOR * avg)))
 
+  // What math would do, and whether it gets the deep part today. Ten minutes
+  // has room for one deep part: math takes two days, then mental math one. A
+  // part of math's check goes ahead of anything else, and there's never a
+  // second placement (a warm-up probe) beside it.
+  const want = input.math ? mathWants(d, today, { paused, catchup }) : null
+  const one = len === 10
+  const checking = want?.kind === 'check'
   // An FTC dive takes the deep part on its days; a new trick then waits a day (one continuing keeps its place).
-  const dive = input.ftc === true && diveToday(d, today, len)
-  // One faded trick a session gets a rebuild; a new trick waits a day when there is one.
-  const rebuild = fadedTechs(d, input.now, { sch: input.sch, catchup }).find((id) => d.marks[id]?.rebuilt !== today)
-  const pick = chooseLesson(d, today, { paused, catchup })
+  const dive = input.ftc === true && diveToday(d, today, len) && !(one && checking)
+  const trick = chooseLesson(d, today, { paused, catchup })
+  const practiceWorthIt = needsPractice(d, today)
+  const mathFirst = checking || mathTurn(d, today, trick !== null && !trick.continuing)
+  const mathGoes = want !== null && (checking || ((!dive || len === 30) && (!one || mathFirst || !(trick || practiceWorthIt))))
+  const mathOnly = one && mathGoes
+  // One faded trick or math skill a session gets a rebuild; anything new waits a day when there is one.
+  const rebuild = [...fadedTechs(d, input.now, { sch: input.sch, catchup }), ...(input.math ? fadedMath(d, input.now, { sch: input.sch, catchup }) : [])]
+    .find((id) => d.marks[id]?.rebuilt !== today)
+  const pick = mathOnly ? null : trick
   const lesson = (rebuild || dive) && pick && !pick.continuing ? null : pick
+  // A math lesson that opens with two placing questions is the session's one placement too.
+  const opening = mathGoes && want?.kind === 'lesson' && mathLessonSlots(d, want.lesson.skill)[0].role === 'probe'
   const blocks: Block[] = []
-  // On a day a new trick starts, its lesson replaces the warm-up round.
-  const warm = lesson && !lesson.continuing ? [] : warmupSlots(d, today, r)
+  // On a day a new trick starts, its lesson replaces the warm-up round; in ten minutes, math's part does too.
+  const warm = mathOnly || (lesson && !lesson.continuing) ? [] : warmupSlots(d, today, r, { probe: !checking && !opening })
   // Due items in the warm-up are that day's reviews; they count against the cap.
   const dueInWarm = due.filter((id) => warm.some((s) => s.tech === id && !s.decoy && s.role !== 'probe'))
   const warmDue = dueInWarm.slice(0, reviewCap)
@@ -366,9 +404,14 @@ export function planDay(input: DayInput, r: Rng): Plan {
     reviewList.push(id)
     reviewUsed += cost(id)
   }
-  if (reviewList.length) blocks.push({ kind: 'review', slots: reviewList.map((tech): Slot => ({ tech, role: 'review' })), budgetS: m.review * 60 })
+  // Review time left over goes to a math skill or two the check placed: most were never asked about directly.
+  const again: string[] = []
+  if (input.math && !catchup && !mathOnly) {
+    for (const id of recheckMath(d, today).slice(0, one ? 1 : 2)) if (reviewUsed + cost(id) <= m.review * 60) { again.push(id); reviewUsed += cost(id) }
+  }
+  if (reviewList.length + again.length) blocks.push({ kind: 'review', slots: [...reviewList, ...again].map((tech): Slot => ({ tech, role: 'review' })), budgetS: m.review * 60 })
   const unusedReview = Math.max(0, m.review * 60 - reviewUsed)
-  let deepS = m.deep * 60 + unusedReview
+  let deepS = m.deep * 60 + unusedReview + (mathGoes && !warm.length ? m.warmup * 60 : 0)
   // Today's new FTC cards: taught now, each recalled once at the end (its first review). Not in catch-up or on Pause.
   const fresh = input.ftc && !paused && !catchup ? newCards(d, today) : []
   if (fresh.length) {
@@ -376,23 +419,53 @@ export function planDay(input: DayInput, r: Rng): Plan {
     deepS -= fresh.length * (TEACH_S + CARD_S)
   }
   if (rebuild) {
-    blocks.push({ kind: 'rebuild', tech: rebuild, slots: rebuildSlots(rebuild), budgetS: null })
-    deepS -= REBUILD_MINUTES * 60
+    blocks.push({ kind: 'rebuild', tech: rebuild, ...(isMath(rebuild) ? { subject: MATH } : {}), slots: rebuildSlots(rebuild), budgetS: null })
+    deepS -= rebuildSeconds(rebuild)
   }
-  if (lesson) {
+  const deep: string[] = []
+  const addTrick = () => {
+    // Beside math, a new trick needs its five minutes; one continuing keeps its place.
+    if (!lesson || (mathGoes && !lesson.continuing && deepS < LESSON_MINUTES * 60)) return
     blocks.push({ kind: 'lesson', tech: lesson.tech, slots: lessonSlots(lesson.tech), budgetS: null })
     deepS -= LESSON_MINUTES * 60
+    const title = byId.get(lesson.tech)!.title.toLowerCase()
+    deep.push(lesson.continuing ? `back to ${title}` : `a new trick: ${title}`)
   }
-  const practiceWorthIt = needsPractice(d, today)
+  const addMath = () => {
+    if (!mathGoes || !want) return
+    let b: Block | null = null, took = 0, did: MathWant = want
+    if (want.kind === 'check') {
+      b = checkBlock(d, today, deepS)
+      took = (b?.slots.length ?? 0) * CHECK_S
+    } else if (want.kind === 'lesson' && deepS >= Math.min(MATH_ROOM_S, lessonSeconds(want.lesson.skill)) && !(rebuild && !want.lesson.continuing)) {
+      const { skill } = want.lesson
+      took = lessonSeconds(skill)
+      b = { kind: 'lesson', subject: MATH, tech: skill, slots: mathLessonSlots(d, skill), budgetS: Math.max(deepS, took) }
+    } else if (deepS >= 120) {
+      const slots = mathPractice(d, today, r)
+      did = { kind: 'practice' }
+      if (slots.length) b = { kind: 'practice', subject: MATH, slots, budgetS: Math.min(deepS, m.deep * 60) }
+      took = Math.min(b?.budgetS ?? 0, slots.reduce((t, sl) => t + slotSeconds(sl, secs), 0))
+    }
+    if (!b) return
+    blocks.push(b)
+    deepS -= took
+    deep.push(mathWords(did))
+  }
+  if (mathGoes && mathFirst) { addMath(); addTrick() } else { addTrick(); addMath() }
   let dived = false
   // No dive when a Team Update has held back every FTC skill.
   const diving = dive && deepS >= MIN_DIVE_MINUTES * 60 ? diveSlots(d, r, Math.max(4, Math.floor(deepS / DIVE_ITEM_S) + 1)) : []
   if (diving.length) {
     blocks.push({ kind: 'dive', slots: diving, budgetS: deepS })
     dived = true
+    deep.push('FTC practice')
   } else if (deepS >= 120 && practiceWorthIt) {
     const practice = practiceSlots(d, today, r)
-    if (practice.length) blocks.push({ kind: 'practice', slots: practice, budgetS: deepS })
+    if (practice.length) {
+      blocks.push({ kind: 'practice', slots: practice, budgetS: deepS })
+      if (!deep.length) deep.push('practice')
+    }
   }
   if (fresh.length) blocks.push({ kind: 'recall', slots: fresh.map((c): Slot => ({ tech: c.id, role: 'first' })), budgetS: null })
 
@@ -400,17 +473,13 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const parts: string[] = []
   if (warm.length) parts.push('a mental-math warm-up')
   if (reviewList.length) parts.push(`${dueWords(reviewList)} to review`)
+  else if (again.length) parts.push(again.length === 1 ? 'a math question you likely know' : `${again.length} math questions you likely know`)
   if (fresh.length) parts.push(plural(fresh.length, 'new FTC card', 'new FTC cards'))
-  if (rebuild) parts.push(`a refresher on ${byId.get(rebuild)!.title.toLowerCase()}`)
-  const title = lesson ? byId.get(lesson.tech)!.title.toLowerCase() : ''
-  const deep = lesson ? (lesson.continuing ? `back to ${title}` : `a new trick: ${title}`)
-    : dived ? 'FTC practice'
-      : blocks.some((b) => b.kind === 'practice') ? 'practice' : ''
-  let line = parts.length ? parts.join(', ') : ''
-  if (lesson && dived) line = line ? `${line}, ${deep}, then FTC practice` : `${deep}, then FTC practice`
-  else if (deep) line = line ? `${line}, then ${deep}` : deep
+  if (rebuild) parts.push(`a refresher on ${isMath(rebuild) ? mathTitle(rebuild) : byId.get(rebuild)!.title.toLowerCase()}`)
+  const all = [...parts, ...deep]
+  let line = deep.length && all.length > 1 ? `${all.slice(0, -1).join(', ')}, then ${all.at(-1)}` : all.join(', ')
   line = line ? line[0].toUpperCase() + line.slice(1) + '.' : 'Nothing to do today. This keeps until tomorrow.'
-  if (!lesson && !dived && !practiceWorthIt && blocks.length) line += ' Everything else is solid, so that’s all for today.'
+  if (!deep.length && !dived && !practiceWorthIt && blocks.length) line += ' Everything else is solid, so that’s all for today.'
   const mode: Mode = catchup ? 'catchup' : 'normal'
   // A session grades every due item it serves outside a rebuild or lesson (the
   // warm-up and practice too, not just the review list), so that's its pace.
@@ -427,7 +496,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
     line = `Catching up: about ${plural(sessions, 'session', 'sessions')} left. ${line}`
   }
   // A block ends when its items run out or its budget does, whichever comes first.
-  const blockS = (b: Block) => b.kind === 'lesson' ? LESSON_MINUTES * 60 : b.kind === 'rebuild' ? REBUILD_MINUTES * 60
+  const blockS = (b: Block) => b.kind === 'lesson' ? (b.subject === MATH ? lessonSeconds(b.tech!) : LESSON_MINUTES * 60) : b.kind === 'rebuild' ? rebuildSeconds(b.tech!)
     : Math.min(b.budgetS ?? Infinity, b.slots.reduce((t, sl) => t + slotSeconds(sl, secs), 0))
   const minutes = Math.round(blocks.reduce((t, b) => t + blockS(b), 0) / 60)
   return { mode, blocks, minutes, line, due: allDue.length, planned }
@@ -492,10 +561,20 @@ export function mixedSlots(d: Derived, today: number, r: Rng, n: number, mix: Mi
  */
 export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternative[] {
   // New cards and their recall have no stand-in: they are the day's intake and its check.
-  if (b.defer || b.kind === 'review' || b.kind === 'baseline' || b.kind === 'rebuild' || b.kind === 'new' || b.kind === 'recall') return []
+  if (b.defer || b.kind === 'review' || b.kind === 'baseline' || b.kind === 'rebuild' || b.kind === 'new' || b.kind === 'recall' || b.kind === 'check') return []
   const today = studyDay(now)
   const size = b.slots.length
   const out: Alternative[] = []
+  if (b.subject === MATH) {
+    // Another math skill that's ready, or mental math instead (math's part then comes back the next day).
+    // A lesson under way is finished first. No opening questions here: the session may have placed something already.
+    const fresh = b.kind === 'lesson' && b.tech !== undefined && statusOf(d, b.tech, today) === 'new'
+    const other = fresh ? newMath(d, today).find((id) => id !== b.tech) : undefined
+    if (other) out.push({ label: `Learn ${mathTitle(other)} instead`, block: { kind: 'lesson', subject: MATH, tech: other, slots: mathLessonSlots(d, other).filter((x) => x.role !== 'probe'), budgetS: b.budgetS } })
+    const practice = practiceSlots(d, today, r)
+    if (practice.length) out.push({ label: 'Mental-math practice instead', block: { kind: 'practice', slots: practice, budgetS: b.kind === 'lesson' ? lessonSeconds(b.tech!) : b.budgetS } })
+    return out
+  }
   if (b.kind === 'dive') {
     // The weakest FTC skill practised so far, or mental math instead (the dive then tries again another day).
     const w = weakestSkill(d, liveGenerators().map((g) => g.id).filter((id) => d.skills[id] !== undefined))

@@ -190,6 +190,8 @@ describe('opening a session from Today', () => {
     const clock = { t: T0 }
     const store = await device(clock)
     const now = () => clock.t
+    // With math on, day two opens with its check, which can't be swapped.
+    await store.record({ k: 'st', key: 'math', val: false })
     const o = await openSession(store, sch, 'kbd', now)
     expect(await play(o.run, o.view, clock)).toMatchObject({ type: 'done' })
     clock.t = T0 + DAY

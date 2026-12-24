@@ -18,13 +18,16 @@ import type { ItemAnswer, Step } from '../gen/mental/types.ts'
 import { plain } from '../gen/dec.ts'
 import { showFrac, showMixed } from '../gen/frac.ts'
 import { formToFix, SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
-import type { Input } from '../sync/events.ts'
+import { NOT_LEARNED, type Input } from '../sync/events.ts'
+import { mathById, skillById } from '../gen/math/index.ts'
+import { courseNow, isMath, MATH } from '../subjects/math/catalog.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
 import { likelyInput, useApp, useDerived, useNow, useSettings } from './ctx.tsx'
 import { arrive, focusIsFree } from './focus.ts'
 import { blockLabel, missText, titleOf, yoursText } from './format.ts'
 import { Backspace, Miss, Right } from './icons.tsx'
+import { CourseChoice } from './CourseChoice.tsx'
 import { openSession, resumable } from './session.ts'
 import { baselineInput, countdownShown, mostUsed, watchAway } from './timing.ts'
 import { medianMs } from '../engine/timing.ts'
@@ -91,6 +94,8 @@ function Screen({ run, view, busy, step, onPause }: { run: MentalSession; view: 
     case 'explain':
       // Keyed: two new cards in a row are two screens, and the second takes focus like the first.
       return <ExplainScreen key={view.served.slot.tech} view={view} onNext={() => void step(() => run.next())} onPause={onPause} />
+    case 'intro':
+      return <CheckIntro run={run} view={view} onNext={() => void step(() => run.next())} onPause={onPause} />
     case 'block-end':
       return <BlockEnd run={run} view={view} busy={busy} onNext={(c, alt) => void step(() => run.rate(c, alt))} onPause={onPause} />
     case 'done':
@@ -248,7 +253,9 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   // The optional timer counts down from twice this trick's median time; it never grades.
   const times = d.skills[served.skill]?.times ?? []
   const median = times.length >= 3 ? medianMs(times) : null
-  const timed = countdownShown({ timer: s.timer, block: view.block, calm })
+  // Math is never timed: no countdown there.
+  const math = isMath(served.skill)
+  const timed = !math && countdownShown({ timer: s.timer, block: view.block, calm })
   const [left, setLeft] = useState<number | null>(null)
   useEffect(() => {
     if (!timed || median === null || fb) return
@@ -273,7 +280,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
     if (inflight.current) return
     if (fb) { onNext(); return }
     if (self && !revealed) { reveal(); return }
-    const valid = self ? (SELF_RATINGS as readonly string[]).includes(resp) : yesno ? resp === 'yes' || resp === 'no' : ready
+    const valid = resp === NOT_LEARNED ? view.canSkip === true : self ? (SELF_RATINGS as readonly string[]).includes(resp) : yesno ? resp === 'yes' || resp === 'no' : ready
     if (!valid) return
     const fix = formToFix(problem, resp)
     setForm(fix)
@@ -288,6 +295,8 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
       setFb(await run.answer(resp, ms, { visible, hinted: hint, inp: typedBy.current ?? likelyInput() }))
     } finally { inflight.current = false; setBusy(false) }
   }
+  // "I haven't learned this" goes away with its answer; focus moves to Next, so Enter carries on.
+  useEffect(() => { if (fb?.never) checkBtn.current?.focus({ preventScroll: true }) }, [fb])
   const showHint = () => { if (slot.stepsHelp && !fb) setHint(true) }
 
   useKeys({ single: s.shortcuts, input: fb ? null : self ? (revealed ? { choices: 3 } : null) : yesno ? { choices: 2 } : pad }, (a) => {
@@ -314,7 +323,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const long = problem.prompt.length > 18
   return (
     <div className={`screen session${fb ? ' answered-pad' : ''}`}>
-      <SessHead label={blockLabel(view.block, slot.tech)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
+      <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
       <div className={`item${fb ? ' answered' : ''}`}>
         {showSkill && !slot.decoy && <p className="skill">{titleOf(served.card !== undefined ? served.skill : slot.tech)}</p>}
         <h1 ref={prompt} tabIndex={-1} className={`prompt${long ? ' long' : ''}`}>{problem.prompt}</h1>
@@ -352,29 +361,35 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
         {slot.stepsHelp && !fb && !hint && (
           <div className="hint-row"><button type="button" className="linkish" onClick={showHint}>Show steps{s.shortcuts && <Hint k="H" />}</button></div>
         )}
+        {view.canSkip && !fb && (
+          <div className="hint-row"><button type="button" className="linkish" disabled={busy} onClick={() => void check(NOT_LEARNED)}>I haven’t learned this</button></div>
+        )}
         {hint && !fb && <StepList ref={hintSteps} steps={steps} hideLast={1} />}
         <div className={`feedback${fb ? ' shown' : ''}`}>
           {/* Only the words are live: the buttons below would be read out as if part of the verdict. */}
           <div aria-live="polite">
             {form && !fb && <p className="gate-note">{FORM_NOTE[form]}</p>}
-            {fb && (
+            {fb?.never && <p className="gate-note">{view.block === 'check' ? 'That’s fine. It goes on the list to learn.' : 'That’s fine. The explanation comes next.'}</p>}
+            {fb && !fb.never && (
               <>
                 <p className={`verdict ${fb.ok ? 'right' : 'wrong'}`}>
                   {fb.ok ? <Right /> : <Miss />}
                   <span>{self ? `${RATING_LABEL[sent as SelfRating]}.` : fb.ok ? 'Right.' : missText(fb.answer)}</span>
                 </p>
                 {!fb.ok && !self && <p className="yours">{yoursText(sent)}</p>}
+                {fb.slip && <p className="slip">{fb.slip}</p>}
                 {(!fb.ok || served.card !== undefined) && fb.steps.length > 0 && <StepList steps={fb.steps} off={fb.misstep} />}
                 {fb.retry && <p className="gate-note">It comes back later in this session.</p>}
                 {fb.gate === 'passed' && <p className="gate-note">Lesson passed. {titleOf(slot.tech)} now comes back in reviews.</p>}
                 {fb.gate === 'failed' && <p className="gate-note">Not passed yet. A fresh set of six comes next, with the explanation first.</p>}
-                {fb.gate === 'setback' && <p className="gate-note">That’s enough of this trick for today. It comes back tomorrow.</p>}
-                {fb.stopped && <p className="gate-note">Leaving this trick for now; it comes back later.</p>}
+                {fb.gate === 'setback' && <p className="gate-note">That’s enough of this {math ? 'skill' : 'trick'} for today. It comes back tomorrow.</p>}
+                {fb.stopped && <p className="gate-note">Leaving this {math ? 'skill' : 'trick'} for now; it comes back later.</p>}
+                {fb.placed && <p className="gate-note">You already know this one, so there’s no lesson to do.</p>}
                 {fb.twin && <p className="gate-note">One more like it comes next.</p>}
               </>
             )}
           </div>
-          {fb && (
+          {fb && !fb.never && (
             <div className="fb-actions">
               {!fb.ok && !self && <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('right')}>{fixed === 'right' ? 'Counted as right' : 'I was right'}</button>}
               <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('report')}>{fixed === 'report' ? 'Reported' : 'Report a problem'}</button>
@@ -463,8 +478,10 @@ function FtcExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'ex
 function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   const s = useSettings()
   const { problem, slot } = view.served
-  const tech = byId.get(slot.tech)!
-  const ex = EXPLANATIONS.get(slot.tech)
+  // A trick, or a math skill (its title is in the map, its explanation with its generator).
+  const math = mathById.get(slot.tech)
+  const tech = math ? { title: skillById.get(slot.tech)!.title, when: math.when } : byId.get(slot.tech)!
+  const ex = math ? { explanation: math.idea, origin: undefined } : EXPLANATIONS.get(slot.tech)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { arrive(heading.current) }, [])
   useKeys({ single: s.shortcuts, input: null }, (a) => {
@@ -473,7 +490,7 @@ function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: '
   })
   return (
     <div className="screen session">
-      <SessHead label={view.block === 'rebuild' ? `Refresher: ${tech.title}` : 'New trick'} onPause={onPause} />
+      <SessHead label={math ? blockLabel(view.block, slot.tech, MATH) : view.block === 'rebuild' ? `Refresher: ${tech.title}` : 'New trick'} onPause={onPause} />
       <div className="item">
         <h1 ref={heading} tabIndex={-1} className="page-title">{tech.title}</h1>
         <p className="lead">{tech.when}</p>
@@ -481,13 +498,56 @@ function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: '
         {ex?.origin && <p className="origin">{ex.origin}</p>}
         <div className="worked">
           <p className="skill">Worked example</p>
-          <p className="prompt">{problem.prompt}</p>
+          <p className={`prompt${problem.prompt.length > 18 ? ' long' : ''}`}>{problem.prompt}</p>
           <StepList steps={stepsOf(view.served)} />
           <p className="yours">Answer: {answerShown(problem.answer)}</p>
         </div>
       </div>
       <div className="actionbar">
         <button type="button" className="primary" onClick={onNext}>Try one<Hint k="Enter" /></button>
+      </div>
+    </div>
+  )
+}
+
+/** What a block's end says: a part of the check and a lesson out of time both go on another day. */
+function blockEnd({ block, rest }: Extract<View, { type: 'block-end' }>, label: string): { title: string; says?: string } {
+  if (block === 'baseline') return { title: 'That’s the baseline done.', says: 'It shows which tricks you already know, so lessons start where they’re useful.' }
+  if (block === 'check') {
+    return rest ? { title: 'That’s this part of the math check done.', says: 'The next part comes another day. What you’ve answered so far is saved.' }
+      : { title: 'That’s the math check done.', says: 'Skills you know won’t be taught again. Math lessons start next time, with gaps first.' }
+  }
+  if (rest) return { title: 'That’s the time for this lesson.', says: 'It isn’t finished, so it comes back next time, starting from the explanation.' }
+  return { title: `${label} done.` }
+}
+
+/** Before the first question of a math check: what it is for, and which class to start from. */
+function CheckIntro({ run, view, onNext, onPause }: { run: MentalSession; view: Extract<View, { type: 'intro' }>; onNext: () => void; onPause: () => void }) {
+  const s = useSettings()
+  const d = useDerived()
+  const heading = useRef<HTMLHeadingElement>(null)
+  const cont = useRef<HTMLButtonElement>(null)
+  // Asked once: it stays off a later part when it's been answered.
+  const [ask] = useState(() => courseNow(d) === null)
+  useEffect(() => { arrive(heading.current) }, [])
+  useKeys({ single: s.shortcuts, input: null }, (a) => {
+    if (a.do === 'check' || a.do === 'reveal') onNext()
+    else if (a.do === 'pause') onPause()
+  })
+  return (
+    <div className="screen session">
+      <SessHead label="Math check" onPause={onPause} />
+      <div className="item">
+        <h1 ref={heading} tabIndex={-1} className="page-title">{view.first ? 'A short math check' : 'More of the math check'}</h1>
+        <div className="prose">
+          <p>Up to {view.questions} questions, to find where math lessons should start. It isn’t a test: nothing here is scored, and there’s no rush.</p>
+          <p>If a question is about something you haven’t met, tap “I haven’t learned this” and go on. That’s as useful as an answer.</p>
+          <p className="lead">One question only helps tune the check and isn’t used to place you.</p>
+        </div>
+        {ask && <CourseChoice note="You can skip this." value={courseNow(d)} onPick={(c) => { void run.setCourse(c); cont.current?.focus({ preventScroll: true }) }} />}
+      </div>
+      <div className="actionbar">
+        <button ref={cont} type="button" className="primary" onClick={onNext}>Start<Hint k="Enter" /></button>
       </div>
     </div>
   )
@@ -512,13 +572,14 @@ function BlockEnd({ run, view, busy, onNext, onPause }: {
     if (a.do === 'check') go()
     else if (a.do === 'pause') onPause()
   })
-  const done = blockLabel(view.block)
+  const done = blockLabel(view.block, undefined, view.subject)
+  const end = blockEnd(view, done)
   return (
     <div className="screen session">
       <SessHead label={done} onPause={onPause} />
       <div className="item">
-        <h1 ref={heading} tabIndex={-1} className="page-title">{view.block === 'baseline' ? 'That’s the baseline done.' : `${done} done.`}</h1>
-        {view.block === 'baseline' && <p className="prose">It shows which tricks you already know, so lessons start where they’re useful.</p>}
+        <h1 ref={heading} tabIndex={-1} className="page-title">{end.title}</h1>
+        {end.says && <p className="prose">{end.says}</p>}
         {view.rate && (
           <div className="section">
             <h2>Next time, make it</h2>
@@ -549,6 +610,12 @@ function BlockEnd({ run, view, busy, onNext, onPause }: {
   )
 }
 
+/** A check's questions are only counted: how many were right would read as a grade. */
+function doneText({ answered, right, checked = 0 }: Extract<View, { type: 'done' }>): string {
+  const asked = checked ? `${checked} math check ${checked === 1 ? 'question' : 'questions'} answered.` : ''
+  return answered ? `${right} of ${answered} right.${asked ? ` ${asked}` : ''}` : asked || 'Nothing answered this time.'
+}
+
 function Done({ view }: { view: Extract<View, { type: 'done' }> }) {
   const { router } = useApp()
   const s = useSettings()
@@ -560,7 +627,7 @@ function Done({ view }: { view: Extract<View, { type: 'done' }> }) {
       <div className="item">
         <h1 ref={heading} tabIndex={-1} className="page-title">Done for today.</h1>
         <p className="prose">
-          {view.answered === 0 ? 'Nothing answered this time.' : `${view.right} of ${view.answered} right.`} Everything is saved. What’s next is planned for tomorrow.
+          {doneText(view)} Everything is saved. What’s next is planned for tomorrow.
         </p>
       </div>
       <div className="actionbar">
