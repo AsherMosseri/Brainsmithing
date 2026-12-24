@@ -62,6 +62,7 @@ All are self-hosted woff2 subsets, shipped with their OFL.txt. Only the fonts of
 | Data set | Used for | Licence | Status |
 |---|---|---|---|
 | Achieve the Core coherence map | Cross-checking math's cross-grade prerequisite links | ODC-By | Planned |
+| Common Core State Standards | Standard codes (such as 5.NF.A.1) on math skills in `data/math/skills.json`, so the map can be checked against them. Only codes, no standard text | © 2010 National Governors Association Center for Best Practices and Council of Chief State School Officers | In use now (not in the shipped app) |
 | NGSS disciplinary core ideas | The science skill map (about 80 nodes) | *To confirm* | Planned |
 | New General Service List 1.2 (NGSL) and New Academic Word List 1.2 (NAWL) | Choosing the English tier-2 vocabulary | CC BY-SA | Planned |
 | Open English WordNet | Checking English glosses | CC BY 4.0 | Planned |
