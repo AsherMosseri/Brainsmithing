@@ -75,7 +75,7 @@ export function SettingsScreen() {
         {radio<Length>('Session length', s.len, [[10, '10 min'], [20, '20 min'], [30, '30 min']], 'len')}
         {toggle('timer', 'Countdown timer', 'Counts down from twice your usual time on each trick. It never affects scoring.')}
         {toggle('paused', 'Pause new material', 'For competition weeks, trips or sick days. Reviews still come due; new tricks, math skills and cards wait.')}
-        {toggle('math', 'Math', 'Whole numbers, fractions, decimals, percents and integers so far: a short check of what you know, then lessons and practice with gaps first, and reviews.')}
+        {toggle('math', 'Math', 'Arithmetic, fractions, ratios, algebra, measuring shapes and statistics so far: a short check of what you know, then lessons and practice with gaps first, and reviews.')}
         {s.math && <CourseChoice value={courseNow(d)} onPick={(c) => set(COURSE_KEY, c)} />}
         {toggle('ftc', 'FTC drive coaching', 'Match-day cards in reviews, a few new ones a day, FTC practice twice a week (three times in the week before an event), and the Coach screen. Turn it off when the season ends.')}
       </section>
@@ -138,7 +138,7 @@ export function SettingsScreen() {
       <Checks />
 
       <section className="section">
-        <button type="button" className="linkish" onClick={() => router.go('about')}>About, credits and licences</button>
+        <button type="button" className="linkish" onClick={() => router.go('about')}>About, credits and licenses</button>
       </section>
       <div className="spacer" />
     </div>
