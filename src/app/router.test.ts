@@ -22,6 +22,7 @@ describe('router', () => {
     expect(screenOf('/stats')).toBe('stats')
     expect(screenOf('/settings/')).toBe('settings')
     expect(screenOf('/coach')).toBe('coach')
+    expect(screenOf('/sprint')).toBe('sprint')
     expect(screenOf('/nope')).toBe('home')
     expect(screenOf('/')).toBe('home')
   })

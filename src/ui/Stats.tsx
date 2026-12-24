@@ -7,13 +7,14 @@ import { useMemo } from 'react'
 import { SUBJECT, type Status } from '../subjects/mental/catalog.ts'
 import { studyDay } from '../engine/day.ts'
 import { prefChange, prefSeries } from '../engine/trend.ts'
-import { mentalStats } from '../subjects/mental/stats.ts'
+import { factFluency, mentalStats } from '../subjects/mental/stats.ts'
 import { FTC } from '../subjects/ftc/catalog.ts'
 import { ftcStats, hasFtc } from '../subjects/ftc/stats.ts'
 import { settingsOf } from '../engine/settings.ts'
-import { useApp, useDerived, useNow } from './ctx.tsx'
+import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
 import { pct, titleOf } from './format.ts'
 import { Header } from './Header.tsx'
+import { baselineInput } from './timing.ts'
 
 const STATUS: Record<Status, string> = { new: 'Not started', setback: 'Back tomorrow', lesson: 'In a lesson', learning: 'Learning', known: 'Known' }
 const STRANDS: Record<string, string> = { A: 'Adding and subtracting', B: 'Multiplying', C: 'Dividing, fractions, percents', D: 'Products, squares, roots', E: 'Estimating and checking' }
@@ -30,6 +31,7 @@ export function Stats() {
   const series = useMemo(() => prefSeries(d, SUBJECT, today, 60), [d, today])
   const ftcChange = useMemo(() => prefChange(d, FTC, today), [d, today])
   const ftcSeries = useMemo(() => prefSeries(d, FTC, today, 60), [d, today])
+  const facts = factFluency(d, booted.store.writer, baselineInput(d, booted.store.writer, likelyInput()))
   const started = st.tricks.filter((t) => t.status !== 'new')
   const seenNote = d.settings['seen.mixedNote']?.val === true
   // FTC shows while it's on, or while there's anything of it to show.
@@ -97,6 +99,18 @@ export function Stats() {
                 {Object.entries(st.strandMedianS).map(([k, s]) => (
                   <li key={k}><span className="k">{STRANDS[k] ?? k}</span><span className="v">{s} s, typical right answer</span></li>
                 ))}
+                {facts && (
+                  <li>
+                    <span className="k">
+                      Times tables
+                      <small>
+                        Knowing them by heart means about {facts.barS} s on this device: {facts.copyS} s to type a number, plus a second to think.
+                        {facts.mixed && ' Your time may include answers from another device or input.'}
+                      </small>
+                    </span>
+                    <span className="v">{facts.medianS} s<small>{facts.fluent ? 'by heart' : 'typical right answer'}</small></span>
+                  </li>
+                )}
               </ul>
             </section>
           )}

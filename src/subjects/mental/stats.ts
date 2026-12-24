@@ -2,11 +2,13 @@
 // (predicted % right on a standard item), review success, estimated
 // retention, plain counts, fading tricks, and the review load ahead.
 
+import { copyMs, needsCopyCheck } from '../../engine/copy.ts'
 import { pref } from '../../engine/elo.ts'
 import type { Derived } from '../../engine/fold.ts'
 import { band, recall, RETENTION, type Band, type Schedulers } from '../../engine/fsrs.ts'
 import { studyDay } from '../../engine/day.ts'
 import { byId } from '../../gen/mental/index.ts'
+import type { Input } from '../../sync/events.ts'
 import { ORDER, SUBJECT, statusOf, type Status } from './catalog.ts'
 import { itemSeconds } from './plan.ts'
 
@@ -108,4 +110,36 @@ export function mentalStats(d: Derived, sch: Schedulers, now: Date): MentalStats
       return m === null ? [] : [[st, m]]
     })),
   }
+}
+
+/** A fact is fluent when it takes about this long on top of typing the answer. */
+export const THINK_MS = 1000
+/** Right answers needed before a typical time says anything. */
+export const FLUENCY_MIN = 5
+
+export interface FactFluency {
+  /** Median of the last 20 right times-table answers, seconds. */
+  medianS: number
+  /** This device's typical time to copy a number, seconds. */
+  copyS: number
+  /** The bar here: the copy time plus about a second. */
+  barS: number
+  fluent: boolean
+  /** Another device or input has a baseline too, so its answers may be in the median (the fold keeps one list of times a skill). */
+  mixed: boolean
+}
+
+/**
+ * Times-table speed against this device's own typing time. Null until there
+ * are enough answers and this device has done its copy-a-number check.
+ */
+export function factFluency(d: Derived, writer: string, inp: Input | null, skill = 'mm.b1'): FactFluency | null {
+  const times = d.skills[skill]?.times ?? []
+  if (inp === null || needsCopyCheck(d, writer, inp) || times.length < FLUENCY_MIN) return null
+  const medianS = median(times)!
+  const round = (ms: number) => Math.round(ms / 100) / 10
+  const copy = copyMs(d, writer, inp)
+  const barS = round(copy + THINK_MS)
+  const baselines = Object.keys(d.copy).flatMap((w) => (['pad', 'kbd'] as const).filter((i) => !needsCopyCheck(d, w, i)))
+  return { medianS, copyS: round(copy), barS, fluent: medianS <= barS, mixed: baselines.length > 1 }
 }

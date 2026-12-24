@@ -5,7 +5,7 @@ import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { byId } from '../../gen/mental/index.ts'
 import type { Stored } from '../../sync/events.ts'
 import { GRAPH, ORDER } from './catalog.ts'
-import { mentalStats } from './stats.ts'
+import { factFluency, mentalStats } from './stats.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -106,3 +106,29 @@ describe('mental-math stats', () => {
   })
 })
 
+describe('times-table fluency', () => {
+  const facts = (ms: number, count = 5) => fold(sch, Array.from({ length: count }, (_, i) => at(T0 + i * 60_000, 'mm.b1', true, null, 1, { ms })), undefined, GRAPH)
+  const copied = (d: Derived, w: string, inp: 'pad' | 'kbd', ms: number, count = 3): Derived =>
+    ({ ...d, copy: { ...d.copy, [w]: { ...d.copy[w], [inp]: Array.from({ length: count }, () => ms) } } })
+
+  it('is this device’s time to copy a number plus a second', () => {
+    expect(factFluency(copied(facts(2400), 'waaaaa', 'pad', 1400), 'waaaaa', 'pad')).toEqual({ medianS: 2.4, copyS: 1.4, barS: 2.4, fluent: true, mixed: false })
+    expect(factFluency(copied(facts(3100), 'waaaaa', 'pad', 1400), 'waaaaa', 'pad')).toMatchObject({ medianS: 3.1, barS: 2.4, fluent: false })
+    // The same answers against a slower device's own baseline.
+    expect(factFluency(copied(facts(3100), 'waaaaa', 'pad', 2200), 'waaaaa', 'pad')).toMatchObject({ barS: 3.2, fluent: true })
+  })
+
+  it('says nothing without a baseline here, or with too few answers', () => {
+    expect(factFluency(facts(2400), 'waaaaa', 'pad')).toBeNull()
+    expect(factFluency(copied(facts(2400), 'waaaaa', 'pad', 1400, 2), 'waaaaa', 'pad')).toBeNull()
+    expect(factFluency(copied(facts(2400), 'wbbbbb', 'pad', 1400), 'waaaaa', 'pad')).toBeNull()
+    expect(factFluency(copied(facts(2400), 'waaaaa', 'pad', 1400), 'waaaaa', null)).toBeNull()
+    expect(factFluency(copied(facts(2400, 4), 'waaaaa', 'pad', 1400), 'waaaaa', 'pad')).toBeNull()
+  })
+
+  it('says so when answers from another device or input may be mixed in', () => {
+    const one = copied(facts(2400), 'waaaaa', 'pad', 1400)
+    expect(factFluency(copied(one, 'wbbbbb', 'pad', 1000), 'waaaaa', 'pad')!.mixed).toBe(true)
+    expect(factFluency(copied(one, 'waaaaa', 'kbd', 900), 'waaaaa', 'pad')!.mixed).toBe(true)
+  })
+})

@@ -612,3 +612,6 @@ function CopyCheck({ onDone, onPause }: { onDone: (used: Input) => void; onPause
     </div>
   )
 }
+
+// Sprint (Sprint.tsx) answers on the same keypad under the same header.
+export { Hint, Keypad, SessHead }

@@ -14,6 +14,7 @@ import { arrive } from './focus.ts'
 import { Home } from './Home.tsx'
 import { SessionScreen } from './Session.tsx'
 import { SettingsScreen } from './Settings.tsx'
+import { SprintScreen } from './Sprint.tsx'
 import { Stats } from './Stats.tsx'
 
 let booting: Promise<Booted> | null = null
@@ -48,7 +49,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -64,6 +65,7 @@ function Screens() {
     case 'settings': return <SettingsScreen />
     case 'about': return <About />
     case 'coach': return <CoachScreen />
+    case 'sprint': return <SprintScreen />
     default: return <Home />
   }
 }

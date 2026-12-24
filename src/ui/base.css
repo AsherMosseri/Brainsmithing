@@ -211,4 +211,7 @@ body:not(.kb) .kbd-hint { display: none; }
    top-left of the page (over the date and over Pause), so screens start below them. */
 .windowed .screen { padding-top: calc(env(safe-area-inset-top) + 32px); }
 .windowed .sheet { padding-top: 16px; }
-
+/* Sprint: Skip sits beside Check, so the keypad keeps its height on short screens. */
+.sprint-entry { margin: 0 0 16px; }
+.sprint-bar { grid-template-columns: auto 1fr; }
+.sprint-bar .secondary { min-width: 88px; }
