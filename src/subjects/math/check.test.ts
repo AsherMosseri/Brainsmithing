@@ -3,7 +3,7 @@ import { empty, type CheckAnswer, type Derived } from '../../engine/fold.ts'
 import { rng } from '../../engine/rng.ts'
 import { mathById, skillById } from '../../gen/math/index.ts'
 import { below, COURSE_KEY, COURSES, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
-import { beliefs, beliefsOf, checkBegun, checkOpen, ENOUGH, extraProblem, KNOWN, MOST, nextQuestion, outcome, prior, SLOW, strandMark, toCheck, UNKNOWN, unsure, weigh } from './check.ts'
+import { beliefs, beliefsOf, checkBegun, checkIsLater, checkOpen, extraProblem, KNOWN, MOST, nextQuestion, outcome, prior, SLOW, strandMark, toCheck, UNKNOWN, unsure, weigh } from './check.ts'
 import { knowing } from './sim-learner.ts'
 
 const answer = (skill: string, ok: boolean, extra: Partial<CheckAnswer> = {}): CheckAnswer => ({ skill, ok, ms: 5000, tier: 2, day: 100, ...extra })
@@ -57,30 +57,39 @@ describe('the math check', () => {
     }
   })
 
-  it('places nearly everything in one or two parts for a learner who knows it all, and nothing for one who knows none of it', () => {
-    const all = learner('geo'), few = run(all, () => true)
-    expect(few.length).toBeLessThanOrEqual(18)
-    // The few it couldn't settle open their lessons with two questions instead.
-    const known = new Set(outcome(all)!.known)
-    expect(known.size).toBeGreaterThanOrEqual(Math.floor(ENOUGH * MATH_ORDER.length))
-    expect(MATH_ORDER.filter((id) => !known.has(id)).every((id) => unsure(all, id))).toBe(true)
+  it('places most of a big map for a learner who knows it all, leaves the rest open, and places nothing for one who knows none of it', () => {
+    for (const [course, share] of [['geo', 0.7], ['alg2', 0.75], [undefined, 0.5]] as const) {
+      const all = learner(course), asked = run(all, () => true)
+      expect(asked.length).toBeLessThanOrEqual(MOST)
+      // What it couldn't settle in 27 questions opens its lesson with two of its own instead.
+      const known = new Set(outcome(all)!.known)
+      expect(known.size / MATH_ORDER.length, course).toBeGreaterThan(share)
+      expect(MATH_ORDER.filter((id) => !known.has(id)).every((id) => unsure(all, id))).toBe(true)
+    }
     const none = learner()
     run(none, () => false)
     expect(outcome(none)!.known).toEqual([])
   })
 
   it('rarely places a skill the learner lacks, with careless misses and lucky hits', { timeout: 60_000 }, () => {
-    let wrongly = 0, missed = 0, runs = 0
+    let wrongly = 0, missed = 0, ruledOut = 0, knew = 0, runs = 0
     for (const course of [undefined, 'alg1', 'geo'] as const) {
       for (let s = 0; s < 40; s++, runs++) {
         const r = rng(`noise${course}${s}`), knows = knowing(`n${s}`, 0.1), d = learner(course)
         run(d, (id) => (knows.has(id) ? r.bool(0.92) : r.bool(0.04)))
         const known = new Set(outcome(d)!.known)
-        for (const id of MATH_ORDER) { if (known.has(id) && !knows.has(id)) wrongly++; if (!known.has(id) && knows.has(id)) missed++ }
+        for (const id of MATH_ORDER) {
+          if (known.has(id) && !knows.has(id)) wrongly++
+          if (!knows.has(id)) continue
+          knew++
+          if (!known.has(id)) { missed++; if (!unsure(d, id)) ruledOut++ }
+        }
       }
     }
     expect(wrongly / runs).toBeLessThan(2)
-    expect(missed / runs).toBeLessThan(8)
+    // With 27 questions for 119 skills, some known ones stay open; few are taken for unknown.
+    expect(missed / knew).toBeLessThan(0.45)
+    expect(ruledOut / knew).toBeLessThan(0.15)
   })
 
   it('places and rules out nothing on the class alone', () => {
@@ -122,15 +131,18 @@ describe('the math check', () => {
     expect(outcome(d)!.strands).toEqual([strandMark('s3')])
   })
 
-  it('checks the strands added after a finished check in a part or two, and leaves the finished ones alone', () => {
+  it('checks the strands added after a finished check in three parts at most, and leaves the finished ones alone', () => {
+    const lengths: number[] = []
     for (const [course, gaps] of [['alg1', 0.2], ['geo', 0], [undefined, 0.5]] as const) for (let s = 0; s < 6; s++) {
       const d = learner(course), knows = knowing(`later${s}`, gaps), first = ['s1', 's2', 's4']
       for (const x of first) d.marks[strandMark(x)] = { placed: 100 } as Derived['marks'][string]
       const asked = run(d, (id) => knows.has(id))
       expect(asked.length).toBeGreaterThan(0)
-      expect(asked.length).toBeLessThanOrEqual(20)
+      expect(asked.length).toBeLessThanOrEqual(MOST)
+      lengths.push(asked.length)
       expect(asked.some((id) => first.includes(strandOf(id)))).toBe(false)
     }
+    expect(lengths.reduce((a, b) => a + b) / lengths.length).toBeLessThan(MOST - 3)
   })
 
   it('asks nothing more than a class past the current one, and lets a strand wait that is all beyond it', () => {
@@ -145,6 +157,27 @@ describe('the math check', () => {
     early.settings[COURSE_KEY] = { val: 'alg1', t: 2, w: 'waaaaa' } as Derived['settings'][string]
     expect(checkOpen(early)).toBe(true)
     expect(toCheck(early).every((id) => strandOf(id) === 's17')).toBe(true)
+  })
+
+  it('opens the later strands once everything nearer is placed or taught, so no class leaves them out for good', () => {
+    const d = learner('pre-alg'), later = MATH_ORDER.filter((id) => strandOf(id) === 's17'), near = MATH_ORDER.filter((id) => strandOf(id) !== 's17')
+    for (const s of new Set(near.map(strandOf))) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
+    near.forEach((id, i) => { d.marks[id] = (i % 2 ? { placed: 100 } : { started: 101, passed: 102 }) as Derived['marks'][string] })
+    expect(toCheck(d)).toEqual(later)
+    expect(checkIsLater(d)).toBe(true)
+    // One skill still being taught, and they wait.
+    d.marks[near[4]] = { started: 101 } as Derived['marks'][string]
+    expect(checkOpen(d)).toBe(false)
+  })
+
+  it('asks about a new strand even when what it builds on was missed long ago, once that has been taught', () => {
+    const d = learner('alg1'), later = 's17', under = MATH_ORDER.filter((id) => strandOf(id) !== later)
+    for (const s of new Set(under.map(strandOf))) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
+    for (const id of under) d.checks[MATH].push(answer(id, false, { never: true }))
+    // Nothing taught yet: what's missing under it settles it.
+    expect(nextQuestion(d)).toBeNull()
+    for (const id of under) d.marks[id] = { started: 120, passed: 120 } as Derived['marks'][string]
+    expect(strandOf(nextQuestion(d)!)).toBe(later)
   })
 
   it('draws its uncounted problem from skills it neither asked nor is about to', () => {

@@ -159,7 +159,7 @@ function promises(days: MathDay[], len: number) {
       expect(x.plan.minutes, at).toBeLessThanOrEqual(len + 2)
       expect(x.ms, at).toBeLessThanOrEqual((len + 8) * 60_000)
     }
-    for (const id of x.startedMath) for (const e of MATH_GRAPH.prereqs.get(id)!) expect(known(x, e.id), `${at}: ${id} before ${e.id}`).toBe(true)
+    for (const id of [...x.startedMath, ...x.placedMath]) for (const e of MATH_GRAPH.prereqs.get(id)!) expect(known(x, e.id), `${at}: ${id} before ${e.id}`).toBe(true)
     if (LATE(x.day) && x.day > 0) {
       expect(x.plan.mode, at).toBe('light')
       expect(x.ran.every((b) => b.kind === 'review'), at).toBe(true)
@@ -172,10 +172,11 @@ function promises(days: MathDay[], len: number) {
 }
 
 describe('months of sessions with math', () => {
-  for (const [len, gaps, ftc, course] of [[10, 0.03, false, 'alg1'], [10, 0.6, true, undefined], [20, 0.25, true, 'geo'], [30, 1, false, undefined]] as const) {
+  // How long the whole map of 119 skills takes at one new skill a day at most, with lessons taking turns with mental math,
+  // two weeks and a week off, and every seventh day: for someone who knows most of it, and for three who start with next to none.
+  for (const [len, gaps, ftc, course, span] of [[10, 0.03, false, 'alg1', 330], [10, 0.6, true, undefined, 500], [20, 0.25, true, 'geo', 420], [30, 1, false, undefined, 390]] as const) {
     it(`${len} minutes a day, ${gaps * 100}% of skills missing${ftc ? ', with FTC' : ''}: within time, no growing backlog, and both subjects move`, { timeout: 240_000 }, async () => {
-      // Long enough to teach the whole map at one new skill a day at most, with lessons taking turns with mental math.
-      const { days } = await simulateMath({ sch, days: 330, seed: `months${len}${gaps}`, len, ftc, course, knows: knowing(`g${gaps}`, gaps), skip: DAY_OFF, light: (d) => d > 0 && LATE(d), paused: PAUSED })
+      const { days } = await simulateMath({ sch, days: span, seed: `months${len}${gaps}`, len, ftc, course, knows: knowing(`g${gaps}`, gaps), skip: DAY_OFF, light: (d) => d > 0 && LATE(d), paused: PAUSED })
       promises(days, len)
       // The check starts the first full session after the baseline and is done within a week.
       expect(days[1].checks).toBeGreaterThan(0)
@@ -184,13 +185,11 @@ describe('months of sessions with math', () => {
       // What's left over clears within a few sessions, and the pile is no bigger late than early.
       const normal = days.filter((x) => x.plan.mode === 'normal')
       const most = (a: number, b: number) => Math.max(0, ...normal.filter((x) => x.day >= a && x.day < b).map((x) => x.left))
-      expect(most(260, 330)).toBeLessThanOrEqual(Math.max(8, most(0, 60)))
+      expect(most(span - 70, span)).toBeLessThanOrEqual(Math.max(8, most(0, 60)))
       expect(days.at(-1)!.leftMath).toBeLessThanOrEqual(3)
       for (const [i, x] of days.entries()) if (x.plan.mode === 'normal' && x.leftMath > 0 && i + 6 < days.length) expect(days.slice(i + 1, i + 7).some((y) => y.leftMath === 0), `day ${x.day}`).toBe(true)
-      // Neither subject stalls: every math skill taught or known within the span, or as many as the whole map held at first
-      // (37, less the one or more known), with no month without a new one; and new tricks all along.
-      const fresh = days.map((x) => x.freshMath)
-      expect(fresh.at(-1) === 0 || fresh[0] - fresh.at(-1)! >= 36, `math skills reached: ${fresh[0] - fresh.at(-1)!}, left: ${fresh.at(-1)}`).toBe(true)
+      // Neither subject stalls: every math skill taught or known within the span, with no month without a new one; and new tricks all along.
+      expect(days.at(-1)!.freshMath, 'math skills never reached').toBe(0)
       for (const [i, x] of days.entries()) { const later = days.findLast((y) => y.day <= x.day + 28)!; if (i > 5 && x.freshMath > 3 && later.day >= x.day + 27) expect(later.freshMath, `day ${x.day} to ${later.day}`).toBeLessThan(x.freshMath) }
       const tricks = days.map((x) => x.freshMental)
       expect(tricks.at(-1)!).toBeLessThan(tricks[0] * 0.4)
@@ -205,13 +204,19 @@ describe('months of sessions with math', () => {
     })
   }
 
-  it('gets through the whole map in time, pictures and all, with strands taking turns', { timeout: 240_000 }, async () => {
-    const { days } = await simulateMath({ sch, days: 330, seed: 'whole', len: 10, course: 'alg1', knows: knowing('whole', 0.3), skip: (d) => d % 7 === 6, light: (d) => d > 0 && LATE(d), paused: PAUSED })
+  it('gets through the whole map for someone who never moves their class up, with geometry last, checked before it is taught', { timeout: 240_000 }, async () => {
+    const { days } = await simulateMath({ sch, days: 480, seed: 'whole', len: 10, course: 'pre-alg', knows: knowing('whole', 0.3), skip: (d) => d % 7 === 6, light: (d) => d > 0 && LATE(d), paused: PAUSED })
     promises(days, 10)
     expect(days.at(-1)!.freshMath).toBe(0)
     expect(days.at(-1)!.leftMath).toBeLessThanOrEqual(3)
     const picture = days.flatMap((x) => x.startedMath).filter((id) => ['ma.s2.01', 'ma.s4.06', 'ma.s17.05', 'ma.s22.04'].includes(id))
     expect(picture.length).toBeGreaterThan(1)
+    const first = days.findIndex((x) => x.startedMath.some((id) => strandOf(id) === 's17')), checked = days.findIndex((x) => x.d.marks[strandMark('s17')]?.placed !== undefined)
+    expect(checked).toBeGreaterThan(0)
+    expect(first).toBeGreaterThan(checked)
+    expect(days[checked].d.checks[MATH].some((a) => strandOf(a.skill) === 's17')).toBe(true)
+    const others = MATH_ORDER.filter((id) => strandOf(id) !== 's17')
+    expect(others.every((id) => days[first].d.marks[id]?.placed !== undefined || days[first].d.marks[id]?.passed !== undefined)).toBe(true)
   })
 
   it('settles into light upkeep for a learner who knows it all', { timeout: 120_000 }, async () => {

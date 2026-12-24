@@ -311,9 +311,12 @@ function applyMark(d: Derived, e: Stored & { k: 'mk' }) {
  * must be newer than `from.last`; otherwise re-fold from an earlier snapshot
  * (see needsRefold). The skill graph turns on implicit credit and pull-forward.
  */
-export function fold(sch: Schedulers, events: readonly Stored[], from: Derived = empty(), graph?: SkillGraph): Derived {
+export const fold = (sch: Schedulers, events: readonly Stored[], from: Derived = empty(), graph?: SkillGraph): Derived =>
+  foldInto(structuredClone(from), sch, events, graph)
+
+/** The same, changing `d` itself. For a state nothing else holds: copying it for every answer is most of what months of simulated sessions would do. */
+export function foldInto(d: Derived, sch: Schedulers, events: readonly Stored[], graph?: SkillGraph): Derived {
   const evs = [...events].sort(compareEvents)
-  const d = structuredClone(from)
   d.fixed = corrections(evs, d.fixed)
   for (const e of evs) {
     if (d.last && compareEvents(e, d.last) <= 0) throw new Error(`event ${e.id} is not after ${d.last.id}; re-fold`)

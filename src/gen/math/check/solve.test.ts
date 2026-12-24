@@ -1,10 +1,23 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { giving, rightAnswer, type Kept } from '../../../../e2e/solve.ts'
+import { complete, press } from '../../../app/keypad.ts'
+import { complete as entryComplete, EMPTY, inFraction, press as pressMath, textOf } from '../../../app/mathpad.ts'
+import { actionFor, type Context } from '../../../app/shortcuts.ts'
+import { markable, moved, spotText, type Spot } from '../../../diagram/mark.ts'
 import { say as sayIt } from '../../../diagram/say.ts'
 import { answerText, check } from '../../../subjects/items.ts'
+import type { Served } from '../../../subjects/items.ts'
+import { makeItem, TECHNIQUES } from '../../mental/index.ts'
 import type { Tier } from '../../mental/types.ts'
+import { WORD_ANSWERS } from '../alg/expr.ts'
 import { GENERATORS, makeMath } from '../index.ts'
 import { solveMath } from './solve.ts'
 import '../stories/load-now.ts'
+
+// A checker says it can't read a prompt by throwing, and each prompt is tried on many of them. Doing without their stack traces is much faster.
+const errors = Error as typeof Error & { stackTraceLimit: number }, deep = errors.stackTraceLimit
+beforeAll(() => { errors.stackTraceLimit = 0 })
+afterAll(() => { errors.stackTraceLimit = deep })
 
 describe('the browser tests’ solver', () => {
   it('answers every math prompt in the form it asks for', { timeout: 60_000 }, () => {
@@ -15,5 +28,46 @@ describe('the browser tests’ solver', () => {
       if (p.answer.kind === 'math' && a === null) continue
       expect(a !== null && check(p, a), `${g.id} tier ${tier}: "${p.prompt}" gave ${a}, not ${answerText(p)}`).toBe(true)
     }
+  })
+
+  const body = { tagName: 'BODY', getAttribute: () => null, hasAttribute: () => false }
+  /** What the screen would send after a run of keys, by the app's own rules; null when Check would still be off. */
+  function typed(p: Served['problem'], keys: readonly string[]): string | null {
+    const a = p.answer, board = a.kind === 'spot' && markable(p.diagram) ? p.diagram : null
+    let raw = '', entry = EMPTY, spot: Spot | null = null
+    for (const key of keys) {
+      const input: Context['input'] = a.kind === 'math' ? { letters: a.letters, inFraction: inFraction(entry) } : board ? 'spot' : a.kind === 'frac' ? 'fraction' : a.kind === 'mixed' ? 'mixed' : 'keypad'
+      const act = actionFor({ key, target: body }, { single: true, input })
+      if (act?.do === 'type') raw = press(raw, act.key)
+      else if (act?.do === 'math' && a.kind === 'math') entry = pressMath(entry, act.key, a.letters)
+      else if (act?.do === 'move' && board) spot = moved(board, spot, act.dx, act.dy)
+      else throw new Error(`${key} does nothing on "${p.prompt}"`)
+    }
+    if (a.kind === 'math') return entryComplete(entry) ? textOf(entry) : null
+    if (board) return spot && spotText(board, spot)
+    return complete(raw) ? raw : null
+  }
+
+  it('gives a right answer from the keyboard to every kind of question a day can ask, math or mental math', { timeout: 60_000 }, () => {
+    const kinds = new Set<string>(), words = new Set<string>()
+    const tried = (p: Served['problem'], where: string) => {
+      const a = p.answer, kept: Kept = { kind: a.kind, ...(a.kind === 'math' ? { text: a.text } : {}), ...(a.kind === 'spot' && markable(p.diagram) ? { board: p.diagram } : {}) }
+      const right = rightAnswer(p.prompt, p.diagram ? sayIt(p.diagram) : '', kept)
+      expect(right, `${where}: ${p.prompt}`).not.toBeNull()
+      const how = giving(right!, kept)
+      kinds.add(a.kind)
+      if ('button' in how) {
+        words.add(right!)
+        expect(a.kind === 'yesno' || (a.kind === 'math' && WORD_ANSWERS.has(right!)), `${where}: ${right}`).toBe(true)
+      }
+      const resp = 'button' in how ? right! : typed(p, how.keys)
+      expect(resp !== null && check(p, resp), `${where}: "${p.prompt}" got ${resp}, not ${answerText(p)}`).toBe(true)
+    }
+    for (const tier of [1, 2, 3] as Tier[]) for (let seed = 0; seed < 40; seed++) {
+      for (const g of GENERATORS) tried(makeMath(g, seed, tier), `${g.id} tier ${tier}`)
+      for (const t of TECHNIQUES) for (const decoy of t.decoy ? [false, true] : [false]) tried(makeItem(t, seed, tier, decoy) as Served['problem'], `${t.id} tier ${tier}`)
+    }
+    expect([...kinds].sort()).toEqual(['frac', 'math', 'mixed', 'num', 'spot', 'yesno'])
+    expect(words.size).toBe(4)
   })
 })

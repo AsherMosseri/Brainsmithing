@@ -38,7 +38,7 @@ import { COURSE_KEY, isMath, MATH, type Course } from '../math/catalog.ts'
 import { checkBegun, extraProblem, nextQuestion, outcome, SLOW } from '../math/check.ts'
 import { climb } from '../math/lesson.ts'
 import { askedKeys } from '../math/items.ts'
-import { dueMath } from '../math/plan.ts'
+import { chooseMath, dueMath, lessonSeconds, mathLessonSlots } from '../math/plan.ts'
 import { mathById } from '../../gen/math/index.ts'
 import { SUBJECT } from './catalog.ts'
 import { alternatives, chooseLesson, dueTechs, GATE, lessonSlots, type Alternative } from './plan.ts'
@@ -433,7 +433,26 @@ export class MentalSession {
     const next = over && b.kind !== 'lesson' ? undefined : this.queue.shift() ?? this.climbSlot()
     const slot = next && b.kind === 'check' ? this.checkSlot(next) : next
     if (slot) { this.serveSlot(slot, b.kind); return }
+    if (await this.nextMathLesson(b)) return this.advance()
     await this.endBlock()
+  }
+
+  /**
+   * A math lesson whose opening questions showed the skill is known taught
+   * nothing, so it wasn't the day's new skill: with time for a lesson left,
+   * math goes on to the next one. A check that asks 27 questions of a big map
+   * leaves many known skills open, and a day for each would take months.
+   */
+  private async nextMathLesson(b: Block): Promise<boolean> {
+    if (b.kind !== 'lesson' || b.subject !== MATH || this.lesson || b.tech === undefined || this.d.marks[b.tech]?.placed !== this.today()) return false
+    const pick = chooseMath(this.d, this.today(), { paused: false, catchup: false })
+    if (!pick || b.budgetS === null || this.blockMs / 1000 + lessonSeconds(pick.skill) > b.budgetS) return false
+    b.tech = pick.skill
+    b.slots = mathLessonSlots(this.d, pick.skill)
+    this.queue = [...b.slots]
+    this.lesson = { tech: pick.skill, answers: [], gate: [] }
+    await this.rec({ k: 'mk', skill: pick.skill, mark: 'started' })
+    return true
   }
 
   private async endBlock() {

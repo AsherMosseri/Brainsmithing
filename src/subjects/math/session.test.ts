@@ -149,11 +149,26 @@ describe('a math lesson', () => {
   it('opens with two questions for a skill the check could not settle, and ends there when both are right', async () => {
     const w = new World()
     await w.checked()
-    const { items, fbs } = await play(w, w.run([lesson(w.d, ID)]), (v) => answerText(v.served.problem))
+    // No time for another lesson after it.
+    const { items, fbs } = await play(w, w.run([lesson(w.d, ID, 200)]), (v) => answerText(v.served.problem))
     expect(items.map((v) => [v.served.slot.role, v.canSkip])).toEqual([['probe', true], ['probe', true]])
     expect(fbs.map((f) => f.placed ?? false)).toEqual([false, true])
     expect(statusOf(w.d, ID, w.today)).toBe('known')
     expect(w.d.cards[ID]).toBeUndefined()
+  })
+
+  it('goes on to the next skill when the opening questions place one and there is time, and teaches one new skill at most', async () => {
+    const w = new World()
+    await w.checked()
+    // The first two skills are known; the third isn't, so it's explained and climbed.
+    const seen: string[] = [], known = (id: string) => { if (!seen.includes(id)) seen.push(id); return seen.indexOf(id) < 2 }
+    const { views, items, fbs } = await play(w, w.run([lesson(w.d, ID, 900)]), (v) => (known(v.served.skill) || v.served.slot.role !== 'probe' ? answerText(v.served.problem) : NOT_LEARNED))
+    expect(items.slice(0, 5).map((v) => [v.served.slot.role, seen.indexOf(v.served.skill)])).toEqual([['probe', 0], ['probe', 0], ['probe', 1], ['probe', 1], ['probe', 2]])
+    expect(seen).toHaveLength(3)
+    expect(fbs.at(-1)).toMatchObject({ gate: 'passed' })
+    expect(views.filter((v) => v.type === 'block-end')).toHaveLength(1)
+    expect(seen.map((id) => [w.d.marks[id].started, w.d.marks[id].placed, w.d.marks[id].passed].map((x) => x === w.today))).toEqual([[true, true, false], [true, true, false], [true, false, true]])
+    expect(seen.map((id) => statusOf(w.d, id, w.today))).toEqual(['known', 'known', 'learning'])
   })
 
   it('goes straight to the explanation when an opening question is missed', async () => {
@@ -247,6 +262,7 @@ describe('resuming with math in the session', () => {
     ['a story lesson and more of the same stories', (w) => [lesson(w.d, 'ma.s1.07'), story]],
     ['a lesson and practice', (w) => [lesson(w.d, 'ma.s1.03'), { kind: 'practice', subject: MATH, slots: Array.from({ length: 6 }, () => ({ tech: 'ma.s1.01', role: 'practice' as const })), budgetS: 200 }]],
     ['an algebra lesson and review', (w) => [lesson(w.d, 'ma.s7.05'), { kind: 'review', slots: ['ma.s10.08', 'ma.s6.05', 'ma.s11.01'].map((tech) => ({ tech, role: 'review' as const })), budgetS: 400 }]],
+    ['a skill that turns out to be known, then the next one', (w) => [{ ...lesson(w.d, 'ma.s4.06'), budgetS: 900 }]],
     ['the check', (w) => { w.events = w.events.filter((e) => !(e.k === 'mk')); return [part()] }],
   ]
   for (const [name, blocks] of sessions) {
@@ -282,7 +298,8 @@ describe('resuming with math in the session', () => {
     const told: string[] = []
     for (let guard = 0; guard < 200 && v.type !== 'done'; guard++) {
       if (v.type === 'item') {
-        told.push(frameKey(v.served.problem as Problem)!)
+        const frame = frameKey(v.served.problem as Problem)
+        if (frame) told.push(frame)
         w.clock += 3000
         await run.answer(told.length % 3 ? answerText(v.served.problem) : wrong(v), 3000, { visible: true })
         run = MentalSession.restore(w.deps(), structuredClone(w.saved!))!

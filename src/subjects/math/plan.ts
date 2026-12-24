@@ -76,7 +76,7 @@ export function newMath(d: Derived, today: number): string[] {
 
 export interface MathLesson { skill: string; continuing: boolean }
 
-/** Go on with a lesson not passed yet, or start the next new skill (one a day). A lesson that's stuck lets a new one go first. */
+/** Go on with a lesson not passed yet, or start the next new skill (one a day; one placed by its opening questions wasn't new). A lesson that's stuck lets a new one go first. */
 export function chooseMath(d: Derived, today: number, opts: { paused: boolean; catchup: boolean }): MathLesson | null {
   if (opts.paused) return null
   const open = MATH_ORDER.filter((id) => mathStatus(d, id, today) === 'lesson')
@@ -85,7 +85,7 @@ export function chooseMath(d: Derived, today: number, opts: { paused: boolean; c
   const going = open.find((id) => !stuck(id))
   if (going) return { skill: going, continuing: true }
   const room = !opts.catchup && MATH_ORDER.filter((id) => mathBeingLearned(d, id, today) && !stuck(id)).length < MAX_LEARNING_MATH
-    && !MATH_ORDER.some((id) => d.marks[id]?.started === today)
+    && !MATH_ORDER.some((id) => d.marks[id]?.started === today && d.marks[id].placed === undefined)
   const next = room ? newMath(d, today)[0] : undefined
   // A stuck lesson comes round again every other day, or whenever there's nothing new.
   if (open.length && (next === undefined || today % 2 === 0)) return { skill: open[0], continuing: true }

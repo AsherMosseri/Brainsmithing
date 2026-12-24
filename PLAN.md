@@ -1399,7 +1399,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D96: Strand C's 21 division, fraction and percent tricks; fraction answers typed with a fraction bar, and the right value in the wrong form is never scored.
 - D97: Sprint's answers are never recorded, only a best per input; it's offered while times tables are known (mastered, or placed by a check), and never in wind-down or after bedtime.
 - D98: The 24 game is an opt-in extra on Today beside Sprint, from the first session's end; its puzzles aren't recorded, and how hard they are adapts quietly on the device.
-- D99: The 342-skill map is one data file; the app ships only the 37 enabled skills, and a prerequisite that's off is skipped over to its own.
+- D99: The 342-skill map is one data file; the app ships only the enabled skills, and a prerequisite that's off is skipped over to its own.
 - D100: Every math item is checked from its printed words by separate code, and a common mistake gets a sentence of its own.
 - D101: Mixed numbers are typed with a space, and the right value in another form is never scored.
 - D102: The math check picks each question for what it settles, up to 3 parts of 10, instead of a fixed 30; it shows no score, and "I haven't learned this" is an answer.
@@ -1413,7 +1413,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D113: Algebra is compared exactly, not by sampling, and the right value in another form is never scored.
 - D114: Solution sets in any order, inequalities by what they mean, and buttons for "No solution" and "All real numbers".
 - D115: The independent check for algebra has a reader of its own and compares to 40 places.
-- D116: Strands 5, 6, 7, 10 (to factoring completely) and 11: 42 more skills, 79 in all.
+- D116: Strands 5, 6, 7, 10 (to factoring completely) and 11: 42 more skills.
 - D117: In the math check the class steers and the answers decide; three parts of ten at most; later strands get a check of their own.
 - D118: A math skill stops counting as being learned when a harder one built on it brings it back.
 - D119: FOLD_VERSION 10; a paused session with math in it is version 3.
@@ -1421,19 +1421,21 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D121: A diagram's words come from the same data, count places without giving the number, and are all the independent checker sees of it.
 - D122: Points on a line or a grid can be answered on the picture, by tap, arrow buttons or arrow keys, at tiers 1 and 3 only; the log keeps plain text.
 - D123: Answers with π ask for the number in front of it, or give 3.14 and the rounding.
-- D124: 27 more skills are on (64 in all): diagrams in strands 1 to 4, measuring shapes, and the start of statistics.
+- D124: 27 more skills are on: diagrams in strands 1 to 4, measuring shapes, and the start of statistics.
 - D125: Two questions are the same only when their words and their pictures are.
 - D126: The edges between the first 37 math skills stay as they shipped, so old answers fold to the same state.
 - D127: Sessions with math in them are saved as version 3; one that holds a skill this version lacks starts fresh.
 - D128: The math check stays within one class past the current one and asks at most 27 counted questions, three parts of 10.
 - D129: After gaps, the current math class goes ahead of later ones, with statistics beside it.
-- D130: Ratios (strand 3) and ten story skills are on, 50 math skills in all.
+- D130: Ratios (strand 3) and ten story skills are on, 13 more skills.
 - D131: A story problem is one of at least 30 frames a skill, written by hand, with its numbers filled in by code.
 - D132: Each story is checked by a second solution written from its printed words.
 - D133: Stories may be 280 characters; other prompts keep to 110.
 - D134: A story and its question are one heading at reading size, with the question on a line of its own.
 - D135: The stories are a separate file that a session waits for, and a failed load can be tried again.
 - D136: No session tells a story twice, whatever its numbers.
-- D137: The math check stays at 30 questions at most with 50 skills, and a learner already checked gets a short one for ratios.
-- D138: The planner is unchanged; at ten minutes a day, starting from nothing, reaching every math skill takes more than seven months.
+- D137: The math check asks about stories like anything else, and a learner already checked is asked about ratios with the other new strands.
+- D138: Stories need nothing new from the planner, only more months.
 - D139: FOLD_VERSION 10 with old logs folding the same; a session with math is saved as version 3.
+- D140: One check and one planner for all 119 skills: 27 counted questions at most, the class steers and answers decide, the current class comes before later ones, a skill that turns out to be known doesn't use up the day, and no class leaves a strand out for good.
+- D141: One version bump for algebra, stories and diagrams together; "parentheses" everywhere; pictures in "Questions to check"; quicker tests.

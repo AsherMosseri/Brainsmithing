@@ -22,8 +22,12 @@ export function runSeeds(part: number): void {
       it(`${g.id} ${skillById.get(g.id)?.title}: ${SEEDS} seeds per tier match an independent answer`, { timeout: 120_000 }, () => {
         const errs: string[] = []
         for (const tier of [1, 2, 3] as Tier[]) {
+          // A small tier gives the same problem many times over. Once checked, it needn't be again.
+          const seen = new Set<string>()
           for (let seed = 0; seed < SEEDS && errs.length < 6; seed++) {
-            const p = makeMath(g, seed, tier)
+            const p = makeMath(g, seed, tier), same = JSON.stringify([p.prompt, p.answer, p.params, p.diagram], (_, v: unknown) => (typeof v === 'bigint' ? `${v}` : v))
+            if (seen.has(same)) continue
+            seen.add(same)
             errs.push(...verify(g, p, CHECKERS[g.id], { steps: seed < CLOSE }))
             // A picture has room for every label, and words for all of it.
             if (p.diagram && seed < CLOSE) errs.push(...verifyPicture(p))

@@ -101,11 +101,31 @@ export const settled = (b: Belief) => b.seen && (b.p >= KNOWN || b.p <= UNKNOWN)
 export const strandMark = (strand: string) => `${MATH}.${strand}`
 export const checkedStrand = (d: Derived, strand: string) => d.marks[strandMark(strand)]?.placed !== undefined
 
-/** The skills still to check: those in strands not checked yet, up to one class past the current one. */
-export const toCheck = (d: Derived): string[] => { const now = courseNow(d); return MATH_ORDER.filter((id) => !checkedStrand(d, strandOf(id)) && !beyond(id, now)) }
+/**
+ * The skills still to check: those in strands not checked yet, up to one class
+ * past the current one. A strand made only of later skills waits for the class
+ * to move up, or for everything nearer to be placed or taught, so no class
+ * leaves part of the map out for good.
+ */
+export function toCheck(d: Derived): string[] {
+  const now = courseNow(d), open = MATH_ORDER.filter((id) => !checkedStrand(d, strandOf(id))), near = open.filter((id) => !beyond(id, now))
+  if (near.length || !open.length) return near
+  const left = MATH_ORDER.some((id) => checkedStrand(d, strandOf(id)) && d.marks[id]?.placed === undefined && d.marks[id]?.passed === undefined)
+  return left ? near : open
+}
 
 /** Answers that belong to the check now open: on skills in strands not checked yet. */
 const current = (d: Derived): CheckAnswer[] => (d.checks[MATH] ?? []).filter((a) => skillById.has(a.skill) && !checkedStrand(d, strandOf(a.skill)))
+
+/**
+ * What the check goes on: every answer so far, less the misses on skills
+ * taught since. Months later, an old miss would otherwise rule out a new
+ * strand built on a skill the learner now has, without a question about it.
+ */
+function standing(d: Derived): Map<string, Belief> {
+  const since = (day: number | undefined, a: CheckAnswer) => day !== undefined && day >= a.day
+  return beliefs((d.checks[MATH] ?? []).filter((a) => a.ok || !(since(d.marks[a.skill]?.passed, a) || since(d.marks[a.skill]?.placed, a))), courseNow(d))
+}
 
 const entropy = (p: number) => (p <= 0 || p >= 1 ? 0 : -p * Math.log2(p) - (1 - p) * Math.log2(1 - p))
 /** How much a question should clear up: the uncertainty it's expected to take away, over every skill either answer reaches. */
@@ -127,7 +147,7 @@ function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlySet<st
 export function nextQuestion(d: Derived): string | null {
   const skills = toCheck(d)
   if (!skills.length) return null
-  const asked = current(d), done = new Set(asked.map((a) => a.skill)), b = beliefsOf(d), among = new Set(skills)
+  const asked = current(d), done = new Set(asked.map((a) => a.skill)), b = standing(d), among = new Set(skills)
   if (asked.length >= MOST) return null
   if (skills.filter((id) => settled(b.get(id)!)).length >= ENOUGH * skills.length) return null
   let best: string | null = null, most = -Infinity
@@ -157,7 +177,7 @@ export const checkedOn = (d: Derived, day: number): boolean => (d.checks[MATH] ?
 /** Once the check has what it needs: the skills it found known, and the strands it covered. */
 export function outcome(d: Derived): { known: string[]; strands: string[] } | null {
   if (!checkOpen(d) || nextQuestion(d) !== null) return null
-  const b = beliefsOf(d), skills = toCheck(d)
+  const b = standing(d), skills = toCheck(d)
   return {
     known: skills.filter((id) => b.get(id)!.seen && b.get(id)!.p >= KNOWN && d.marks[id]?.placed === undefined && !d.cards[id]),
     strands: [...new Set(skills.map(strandOf))].map(strandMark),

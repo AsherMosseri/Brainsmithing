@@ -24,7 +24,11 @@ export interface Value { num: Poly; den: Poly }
 const LIMIT = { terms: 200, power: 400, sumPower: 12, prime: 1_000_000_000n }
 class TooMuch extends Error {}
 
-const keyOf = (m: Mono) => [...m].map(([k, e]) => `${k}^${e.p}/${e.q}`).sort().join('*')
+function keyOf(m: Mono): string {
+  if (!m.size) return ''
+  if (m.size === 1) for (const [k, e] of m) return `${k}^${e.p}/${e.q}`
+  return [...m].map(([k, e]) => `${k}^${e.p}/${e.q}`).sort().join('*')
+}
 const isPrimeKey = (k: string) => k.startsWith('#')
 
 function poly(terms: Iterable<Term>): Poly {
@@ -53,9 +57,9 @@ function mulTerm(a: Term, b: Term): Term {
 }
 const padd = (a: Poly, b: Poly): Poly => poly([...a.values(), ...b.values()])
 const pneg = (a: Poly): Poly => new Map([...a].map(([k, t]) => [k, { c: fneg(t.c), m: t.m }]))
-export const pmul = (a: Poly, b: Poly): Poly => poly([...a.values()].flatMap((x) => [...b.values()].map((y) => mulTerm(x, y))))
-
 const UNIT = constant(ONE)
+// Most expressions have nothing on the bottom, so most of these products are with 1.
+export const pmul = (a: Poly, b: Poly): Poly => (b === UNIT ? a : a === UNIT ? b : poly([...a.values()].flatMap((x) => [...b.values()].map((y) => mulTerm(x, y)))))
 const vadd = (a: Value, b: Value): Value => ({ num: padd(pmul(a.num, b.den), pmul(b.num, a.den)), den: pmul(a.den, b.den) })
 const vmul = (a: Value, b: Value): Value => ({ num: pmul(a.num, b.num), den: pmul(a.den, b.den) })
 const vneg = (a: Value): Value => ({ num: pneg(a.num), den: a.den })

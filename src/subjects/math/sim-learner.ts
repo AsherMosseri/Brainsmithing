@@ -4,7 +4,8 @@
 
 import { askedAs } from '../../diagram/say.ts'
 import { studyDay } from '../../engine/day.ts'
-import { empty, type Derived } from '../../engine/fold.ts'
+import { empty, foldInto, type Derived } from '../../engine/fold.ts'
+import { GRAPH } from '../graph.ts'
 import { isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import type { Block, Plan } from '../../engine/session.ts'
@@ -36,7 +37,9 @@ export interface MathDay {
   /** Due cards left at the end. */
   left: number
   leftMath: number
+  /** New math skills taught, less the ones their opening questions placed, which are in placedMath. */
   startedMath: string[]
+  placedMath: string[]
   startedMental: string[]
   learningMath: number
   checks: number
@@ -86,13 +89,16 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
       const t = nextTime(clock, lastT); lastT = t
       const s = { ...ev, t, id: eventId('wmaths', seq++) } as Stored
       events.push(s)
+      foldInto(live, o.sch, [s], GRAPH)
       return s
     }
+    // The day's own copy, folded in place as it goes; yesterday's stays as it was.
+    const live = structuredClone(d)
     const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: true }, rng(`${o.seed}:${day}`))
     const shown = structuredClone(plan)
     const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)
     const before = d, t0 = clock, prompts: string[] = [], frames: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
-    const run = new MentalSession({ sch: o.sch, derived: d, record, now: () => clock, seed: `${o.seed}:${day}`, copyMs: 2000 }, plan)
+    const run = new MentalSession({ sch: o.sch, derived: live, record, current: () => live, now: () => clock, seed: `${o.seed}:${day}`, copyMs: 2000 }, plan)
     let v: View = await run.start(), checks = 0
     for (let guard = 0; guard < 500 && v.type !== 'done'; guard++) {
       if (v.type !== 'intro') for (const b of plan.blocks) if (b.kind === v.block && (b.subject ?? '') === ((v as { subject?: string }).subject ?? '')) ran.add(b)
@@ -123,11 +129,13 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     }
     if (v.type !== 'done') throw new Error(`day ${day} never ended`)
     d = run.derived
+    const opened = started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined)
     const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
     days.push({
       day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, checks, placements, d,
       left: due(Object.keys(d.cards)), leftMath: due(Object.keys(d.cards).filter(isMath)),
-      startedMath: started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined),
+      startedMath: opened.filter((id) => d.marks[id].placed !== today),
+      placedMath: opened.filter((id) => d.marks[id].placed === today),
       startedMental: started(ORDER, d).filter((id) => before.marks[id]?.started === undefined),
       learningMath: MATH_ORDER.filter((id) => mathBeingLearned(d, id, today)).length,
       freshMath: MATH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,

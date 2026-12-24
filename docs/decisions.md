@@ -280,7 +280,7 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 ## Games
 
 **98. The 24 game records no answers, and gets harder or easier without saying so.**
-- **The puzzle.** Four numbers from 1 to 13, make 24 with + − × ÷ and brackets, each number used once. The solver is exact (fractions, never decimals) and lists every different way, counting the same calculation written another way round once. Of the 1,820 possible sets, 1,362 can make 24, the known figure; a test checks each set against a separate brute-force search, and only solvable ones are dealt. No set comes back within the next 20 of a visit.
+- **The puzzle.** Four numbers from 1 to 13, make 24 with + − × ÷ and parentheses, each number used once. The solver is exact (fractions, never decimals) and lists every different way, counting the same calculation written another way round once. Of the 1,820 possible sets, 1,362 can make 24, the known figure; a test checks each set against a separate brute-force search, and only solvable ones are dealt. No set comes back within the next 20 of a visit.
 - **How hard.** Five levels, from the solutions: (1) some way uses only + and ×, and there are at least 4 ways; (2) the same with fewer ways; (3) every way also subtracts or divides, with at least 3 ways; (4) that with 1 or 2 ways; (5) every way divides, which includes the 16 sets, like 3, 3, 8 and 8, that only work through a fraction. Each level has more than 120 sets.
 - **Which level.** It starts at the gentlest. Two puzzles solved alone move it up one, a way shown moves it down one, two passed over for another move it down one, and one solved after a hint leaves it. The screen never shows a level, a score, a streak or a timer.
 - **What's kept.** Answers aren't recorded, and nothing about the game changes reviews, ability estimates, stats or the plan. The puzzle isn't tied to a skill the scheduler tracks, and a mix of hints, undos and guesses says little about one. The only thing kept is where the level is, as one number in the device's own storage. It isn't a settings event because it would add one to the log for nearly every puzzle, and losing it costs only a few easy puzzles. So there's no fold or rules change, and it doesn't sync and isn't in backups. A puzzle left half done isn't kept.
@@ -320,7 +320,7 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 - **A paused session with math in it** is saved as version 2. An older copy of the app refuses that and starts a fresh session, with every answer kept; this one resumes both. No event or Firestore rule changed.
 - **The Math switch** in Settings is on by default, beside FTC's. Off, the plan has no math at all and its due reviews wait. The math class can be changed there too.
 
-**106. Stats for math** follow the other subjects: predicted accuracy with its 30-day change, first-time review success, how much would be remembered today, and what's fading. In place of a list of 37 skills there's one line a strand: known, learning, to learn. Its reviews join the time ahead.
+**106. Stats for math** follow the other subjects: predicted accuracy with its 30-day change, first-time review success, how much would be remembered today, and what's fading. In place of a list of every skill there's one line a strand: known, learning, to learn. Its reviews join the time ahead.
 
 ## Algebra
 
@@ -336,7 +336,7 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 - It's 847 KB (229 KB gzipped), more than half of everything else in the app, for templates that come to three: a fraction, a power and a root.
 - It takes typing in a focused text box. This app keeps focus on the question and hears keys from the whole page, so that a reload, a screen reader and the shortcuts all work the same way. A text box is also what opens the system keyboard on an iPhone, and keeping it shut depends on MathLive's own settings and version.
 - It brings its own keyboard, styles, sounds and menu, each to be switched off, and gives LaTeX back, which would need a second reader beside decision 110's.
-- **The pad** is a row of keys like the number keypad's, six across: the item's letters, brackets, power, fraction, square root, digits, point, plus, minus, arrows and delete, and a comma, ± or the inequality signs where the answer can use them. Four rows always, and a fifth only when an item needs more than two extras. On a keyboard, `^` starts a power, `/` a fraction and S a root; Space or → leaves a box, and Delete clears. Typing straight through does what it looks like: the plus in x^2+5 leaves the power.
+- **The pad** is a row of keys like the number keypad's, six across: the item's letters, parentheses, power, fraction, square root, digits, point, plus, minus, arrows and delete, and a comma, ± or the inequality signs where the answer can use them. Four rows always, and a fifth only when an item needs more than two extras. On a keyboard, `^` starts a power, `/` a fraction and S a root; Space or → leaves a box, and Delete clears. Typing straight through does what it looks like: the plus in x^2+5 leaves the power.
 - **The rules are plain code** (`src/app/mathpad.ts`), apart from the page. Tests type every answer the generators can ask for, by keyboard and by pad, and thousands of random key runs.
 - Device check C7 now means this pad: on an iPhone and an iPad, with and without a keyboard.
 
@@ -352,22 +352,22 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 
 **115. The independent check for algebra reads the prompt with code of its own.** It turns the prompt's words into a calculation, puts awkward numbers in for the letters, and compares to 40 places in whole-number arithmetic. It shares nothing with the reader and the exact form of decisions 110 and 113, so a mistake in either shows up. Solutions are put back into the equation and counted, and an inequality is tested far out, close in and at its edge. The worked lines are checked too: every "=" has to hold for all values, or for the solution while an equation is being solved. 10,000 seeds a tier, split over four files that run side by side.
 
-**116. Strands 5, 6, 7, 10 and 11: 42 more skills, 79 in all.**
+**116. Strands 5, 6, 7, 10 and 11: 42 more skills.** With decisions 124 and 130, 119 of the map's 342 are on.
 - **On:** expressions and first equations (7), exponents and radicals (9), linear equations (6), polynomials up to factoring completely (12), quadratics (8).
 - **Off:** skills that need a diagram or a story (5.01, 5.09, 5.10, 7.06, 7.08 to 7.10, 11.07, 11.09, 11.10, 11.12), and strand 10 from long division on (10.13 to 10.20), which waits its turn.
 - 11.04 and 11.05 keep to real solutions, since complex ones come later. Four long titles are shorter, to fit a phone.
 
 **117. The math check, with twice the skills.** Decision 102 still holds, with two numbers changed.
-- **The class steers, and the answers decide.** A class two years on used to make a skill 85% likely before any question. With prerequisite chains now a dozen long, one lucky answer near the top could place ten skills, and in simulation a check like that placed 5 to 15 wrongly. The odds from the class now stay between 25% and 60%. In simulation that's under two placed wrongly, and up to five for someone who names a later class and knows almost nothing. Of a learner's known skills, about one in five isn't settled, and its lesson opens with two questions that can place it.
+- **The class steers, and the answers decide.** A class two years on used to make a skill 85% likely before any question. With prerequisite chains now a dozen long, one lucky answer near the top could place ten skills, and in simulation a check like that placed 5 to 15 wrongly. The odds from the class now stay between 25% and 60%. In simulation that's under two placed wrongly, and up to five for someone who names a later class and knows almost nothing. What a learner knows and the check couldn't settle opens its lesson with two questions that can place it (decision 140 says how much that is).
 - **27 counted questions at most,** so the check with its uncounted ones is three parts of ten, as the plan says.
 - **A learner who finished the check before** gets one for the new strands only, a part a day, called "A check of the new math topics". Earlier answers still count as evidence, and nothing in the old strands is asked or placed again.
 
-**118. A skill can come back through a harder one.** At most three math skills are being learned at once, and a skill used to hold its place until a problem of its own came back right on a later day. But a right answer on a skill built on it also counts as a review, and moves its next problem weeks on. In a long chain some skills held a place for six months, and 20 minutes a day taught less new math than ten. The credit now frees the place, for math only. Eleven months of simulated sessions, at 10, 20 and 30 minutes, hold every earlier promise: reviews never pile up, one new math skill a day at most, and all 79 are reached, in eight to eleven months for someone who starts with next to none.
+**118. A skill can come back through a harder one.** At most three math skills are being learned at once, and a skill used to hold its place until a problem of its own came back right on a later day. But a right answer on a skill built on it also counts as a review, and moves its next problem weeks on. In a long chain some skills held a place for six months, and 20 minutes a day taught less new math than ten. The credit now frees the place, for math only. Simulated sessions at 10, 20 and 30 minutes, run until the whole map is taught, hold every earlier promise: reviews never pile up, and there's one new math skill a day at most. Decision 140 has how long each takes.
 
 **119. Old logs, old versions and sizes.**
-- **FOLD_VERSION goes to 10,** because the graph grew. The edges between the skills of strands 1, 2 and 4 are what they were. A test folds three months of answers on them with algebra in the graph and without it, and the two states are equal.
+- **FOLD_VERSION goes to 10,** because the graph grew. The edges between the skills of strands 1, 2 and 4 are what they were. A test folds three months of answers on them with the graph as it was and as it is, and the two states are equal, but for credit waiting for a skill that's new.
 - **A paused session with math in it** is saved as version 3, so an older copy of the app, which can't show algebra, starts a fresh one with every answer kept. This one resumes 1, 2 and 3.
-- **Sizes,** minified, then gzipped: the main chunk went from 1,340 KB (410) to 1,519 KB (463), all of it generators, the reader, the judge and the pad. KaTeX is 259 KB (77) in a chunk of its own, with 20 KB of CSS. The fold's worker went from 192 KB to 122, because it no longer carries the generators. The offline copy grew from 1,750 KB to 2,197. No event, Firestore rule or header changed.
+- **Sizes.** KaTeX is 259 KB (77 gzipped) in a chunk of its own, with 20 KB of CSS. The fold's worker went from 192 KB to 127, because it no longer carries the generators. Decision 141 has the rest. No event, Firestore rule or header changed.
 
 ## Math, diagrams and measurement
 
@@ -387,7 +387,7 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 
 **123. Answers with π are exact.** The question asks for the number in front ("The area of this circle is ? × π square inches"), or gives 3.14 for π and says how to round. Exact arithmetic settles both. An answer is never compared with π itself, so nobody is marked wrong for using more digits of it.
 
-**124. 27 skills with pictures or about measuring: 64 are on now.** From strands 1 to 4: 2.01, 2.10, 3.02, 3.05, 4.01, 4.06 and 4.09. Strand 17: 17.02 to 17.10, 17.12, 17.13, 17.14 and 17.16. Strand 22: 22.01 to 22.06 and 22.17. Two titles got shorter to fit a phone's header (17.03 and 22.06). Choices that a textbook might make differently are stated where they matter: quartiles leave out the middle number when the count is odd, a standard deviation says what to divide by, and a number on a histogram's edge goes in the bar to its right.
+**124. 27 skills with pictures or about measuring.** From strands 1 to 4: 2.01, 2.10, 3.02, 3.05, 4.01, 4.06 and 4.09. Strand 17: 17.02 to 17.10, 17.12, 17.13, 17.14 and 17.16. Strand 22: 22.01 to 22.06 and 22.17. Two titles got shorter to fit a phone's header (17.03 and 22.06). Choices that a textbook might make differently are stated where they matter: quartiles leave out the middle number when the count is odd, a standard deviation says what to divide by, and a number on a histogram's edge goes in the bar to its right.
 
 **125. A question is its words and its picture.** "Never ask the same thing twice in a session" now compares both, since many picture questions share one sentence. A question without a picture is remembered as before, so a paused session's list still counts.
 
@@ -396,15 +396,15 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 **127. A paused session from before pictures carries on, and one with math in it now is version 3.** An app from before pictures would show such a question without its picture, so it starts a fresh session, with every answer kept. A saved session that holds a skill this version doesn't have also starts fresh, which covers putting an earlier version back.
 
 **128. The math check on the larger map** (decision 102 still holds, with three changes).
-- **It asks up to one class past the current one,** as the plan says. A strand made only of later skills waits, unchecked and untaught, until the class moves up; then it gets a check of its own.
+- **It asks up to one class past the current one,** as the plan says. A strand made only of later skills waits, unchecked and untaught, until the class moves up, or until everything nearer is taught (decision 140); then it gets a check of its own.
 - **27 counted questions at most,** where it was 30. Each part of 10 has one that isn't counted, so 30 could take a fourth part. In simulation, wrong placements stay as rare as before.
-- **After a finished check,** the strands new to the app are checked in a part or two. A skill added inside a finished strand has no check: its lesson opens with the usual two questions, and both right places it.
+- **After a finished check,** the strands new to the app are checked in three parts at most. A skill added inside a finished strand has no check: its lesson opens with the usual two questions, and both right places it.
 
-**129. The order of new skills on the larger map.** After gaps, the current class goes ahead of later ones, and statistics takes turns with the current class rather than counting as a gap. In 7-month simulations at 10 and 20 minutes, sessions keep to time, reviews don't pile up, and 49 or more of the 64 skills are reached; at 10 minutes, 11 months of days cover them all.
+**129. The order of new skills on the larger map.** After gaps, the current class goes ahead of later ones, and statistics takes turns with the current class rather than counting as a gap. In simulation sessions keep to time and reviews don't pile up; decision 140 has how long the whole map takes.
 
 ## Math: ratios and story problems
 
-**130. Strand 3 (ratios) and ten story skills are on, 50 math skills in all.** Three of the new ones are made by code: ratio tables (3.01), proportions (3.04) and converting units (3.07). Ten are story problems: what a remainder means (1.07), several steps (1.15), fractions (2.12), percent change, discount, tax and tip (2.20), simple interest (2.21), unit rates (3.03), scale (3.06), part to part and part to whole (3.08), distance, rate and time (3.09), and mixtures (3.10). Strand 3's 3.02 and 3.05 stay off, and so does every diagram skill.
+**130. Strand 3 (ratios) and ten story skills are on, 13 skills.** Three of the new ones are made by code: ratio tables (3.01), proportions (3.04) and converting units (3.07). Ten are story problems: what a remainder means (1.07), several steps (1.15), fractions (2.12), percent change, discount, tax and tip (2.20), simple interest (2.21), unit rates (3.03), scale (3.06), part to part and part to whole (3.08), distance, rate and time (3.09), and mixtures (3.10). Strand 3's 3.02 and 3.05 need pictures, and came with decision 124.
 
 **131. A story is a frame written by hand, with its numbers filled in by code.** Each of the ten has 31 or 32 frames, 314 in all, at least 15 at every tier. A frame is a situation with its own structure, not a sentence with the nouns changed. Each picks its numbers inside a range that makes sense for it, so there's no half person and no $400 sandwich. At tier 3 some frames add one sentence with a number that isn't needed. The first line of the working says why the operation fits, and the slips are the usual story mistakes: dropping the remainder, taking the percent of the wrong amount, reading part to part as part to whole.
 
@@ -414,16 +414,41 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 
 **134. How a story looks and is read.** The story and its question are one heading, so moving focus to it reads all of it out, as with any other prompt. On screen the question has a line of its own and is a little heavier. Stories are set at reading size, not display size. On the smallest phones a long one can push the keypad's lower rows under the Check bar, where the page scrolls to them.
 
-**135. The frames are a file of their own,** about 49 KB compressed, fetched when a session opens and saved on the device with the rest of the app. The main file grows by about 6 KB, also compressed. Every session waits for it, because a swap can bring math into one that had none. If it can't be fetched, which takes a lost connection on a first visit, the screen says so and offers to try again. Nothing is recorded or lost.
+**135. The frames are a file of their own,** about 49 KB compressed, fetched when a session opens and saved on the device with the rest of the app. Every session waits for it, because a swap can bring math into one that had none. If it can't be fetched, which takes a lost connection on a first visit, the screen says so and offers to try again. Nothing is recorded or lost.
 
 **136. No session tells a story twice,** even with other numbers. The session's list of prompts already asked also holds the frame of each story, and the list is saved with a paused session.
 
-**137. The math check copes with 50 skills as it is.** In simulation it still ends within 30 questions, in the same 3 parts at most. A learner with few gaps usually takes 9 to 20.
-- **For someone who has done the check,** strand 3 opens a short one of its own, 3 to 8 questions. The five new skills in strands 1 and 2 go straight to lessons, which open with two questions that can place them.
-- **A gap stays.** A learner who knows nearly everything still has about one known skill in seven left for its lesson to place.
+**137. The math check asks about stories like anything else,** with nothing changed for them. Decision 140 has its numbers for the whole map.
+- **For someone who has done the check,** strand 3 is part of the one for the new strands. The five new skills in strands 1 and 2 go straight to lessons, which open with two questions that can place them.
 
-**138. The planner needs no change, only more months.** With 13 more skills, every one is still reached in seven months of simulated sessions at 20 and 30 minutes. At ten minutes a day it depends on the learner: one who starts with none of the 50 and is in Algebra 1 had 8 left after seven months, still moving at a steady pace, so that simulation now runs ten. Reviews don't pile up in any of them, and the cap of three skills being learned at once stays, since raising it would trade depth for speed.
+**138. For stories the planner needs no change, only more months** (decision 140 has them). Reviews don't pile up, and the cap of three skills being learned at once stays, since raising it would trade depth for speed.
 
 **139. Old logs and paused sessions.**
-- **FOLD_VERSION goes to 10,** because the graph grew. No edge between the 37 earlier skills changed, so a log from before folds to the same state: a test folds three months of answers with both graphs and compares everything.
+- **FOLD_VERSION goes to 10,** because the graph grew. No edge between the 37 earlier skills changed, so a log from before folds to the same state (decisions 119 and 126).
 - **A session with math in it** is now saved as version 3. An app from before stories refuses it and starts fresh, with every answer kept. This one carries on all three versions. If the problem on screen came from a version of its generator that has since changed, the session starts fresh too, because its working would no longer match.
+
+## The whole map
+
+**140. One check and one planner for 119 skills.** Algebra (decisions 117 and 118), diagrams (128 and 129) and stories (137 and 138) each settled these for a map of their own. Together:
+- **What the check asks.** At most 27 counted questions, in at most three parts of 10. It covers strands not checked yet, up to one class past the current one. The class picks where it starts, with odds between 25% and 60%, and only answers place a skill. Someone who finished an earlier check is asked about the new strands and nothing else.
+- **What it can and can't settle.** Twenty-seven questions don't settle 119 skills. In simulation about one skill is placed wrongly, and four for someone who names a class far past what they know. Of what a learner does know, a fifth to a half stays open: the least for someone a class or two on, the most when no class is given. More odds from the class, or letting an answer speak for its whole strand, would close that gap by placing more skills wrongly, which costs a learner more than being asked twice.
+- **So an open skill is quick.** Its lesson opens with two questions. When both are right the skill is placed, nothing was taught, and math goes on to the next skill in the same session while there's time for a lesson. It used to end there for the day. Someone who knows everything and is in Geometry was done in 98 simulated days of ten minutes that way, and is in 32 now. One new skill a day is still the most that's taught.
+- **What's taught next.** Gaps first, two for every newer skill; then the current class, with statistics beside it; then later classes. At most three are being learned, and a right answer on a harder skill can free a place.
+- **No strand is left out for good.** A strand made only of later skills (geometry, for someone in Pre-algebra) waits for the class to move up. If it never does, the strand opens once everything nearer is placed or taught, with its own check first. That check leaves out old misses on skills taught since, or it would call the new strand unknown without asking.
+- **How long it takes,** in simulated days with every seventh day off and three weeks of breaks, until every one of the 119 is placed or taught:
+
+| Minutes a day | Starting with none of it | Knowing the classes before their own | Knowing all of it |
+|---|---|---|---|
+| 10 | 12 to 15 months | 5 to 9 months | 3 weeks to 5 months |
+| 20 | 10 to 13 months | 3 to 8 months | 4 to 7 weeks |
+| 30 | 10 to 12 months | 3 to 7 months | 6 weeks to 5 months |
+
+  The long end is with FTC on. At 30 minutes the limit is no longer time but the three skills being learned at once. A careless miss can keep one known skill open for months, which is the long end for someone who knows it all. In all of these, sessions keep to their time, at most nine due reviews are left at the end of any day and none or one or two by the last months, and no month passes without a new skill, breaks aside.
+
+**141. The rest of putting the three together.**
+- **One bump.** FOLD_VERSION 10 and session version 3 cover all three, since none had shipped without the others. The edges among the first 37 skills are pinned on their own.
+- **"Parentheses", not "brackets",** wherever a learner reads it, as American classrooms say it; the parts of a factored answer are "factors". A test fails on the other word. No prompt had it, so no generator's version changed.
+- **"Questions to check" shows a question's picture,** made again from the seed in the log, with both marks when it was answered on the picture. If the generator has changed since, the row goes, as it does for mental math.
+- **The browser tests' helper** answers every kind of question a day can bring, from the keyboard, with the arrow keys for a mark. A unit test tries it on every math and mental-math generator, through the app's own key handling.
+- **Quicker tests.** Simulated sessions fold each answer into one state instead of copying all of it every time, a problem that comes up again in the 10,000 seeds is checked once, and multiplying by 1 in the exact arithmetic is skipped. Every check is still made.
+- **Sizes,** minified, then gzipped: the main chunk is 1,660 KB (514), with the stories (176 KB, 49) and KaTeX (259 KB, 78) in chunks of their own. The offline copy is 2,514 KB.

@@ -3,11 +3,12 @@
 
 import { beforeAll, describe, expect, it } from 'vitest'
 import { studyDay } from '../../engine/day.ts'
-import { empty, type Derived } from '../../engine/fold.ts'
+import { empty, foldInto, type Derived } from '../../engine/fold.ts'
 import { createSchedulers, isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
+import { GRAPH } from '../graph.ts'
 import { BASELINE, beingLearned, needsPractice, ORDER, statusOf } from './catalog.ts'
 import { answerText } from './items.ts'
 import { itemSeconds, LIGHT_MINUTES, MAX_LEARNING, MINUTES, planDay, type Length } from './plan.ts'
@@ -32,7 +33,8 @@ interface SimOpts {
 async function simulate(days: number, skip: (day: number) => boolean, seed: string, opts: SimOpts = {}): Promise<DayLog[]> {
   const len = opts.len ?? 10
   const learner = rng(`learner:${seed}`)
-  let d: Derived = empty()
+  // Folded in place, answer by answer: nothing here keeps an older day's state.
+  const d: Derived = empty()
   let seq = 0, lastT = 0
   const logs: DayLog[] = []
   for (let day = 0; day < days; day++) {
@@ -47,9 +49,11 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
     const startedBefore = ORDER.filter((id) => d.marks[id]?.started === today).length
     const record = async (ev: NewEv): Promise<Stored> => {
       const t = nextTime(clock, lastT); lastT = t
-      return { ...ev, t, id: eventId('waaaaa', seq++) } as Stored
+      const s = { ...ev, t, id: eventId('waaaaa', seq++) } as Stored
+      foldInto(d, sch, [s], GRAPH)
+      return s
     }
-    const run = new MentalSession({ sch, derived: d, record, now: () => clock, seed: `${seed}:${day}`, copyMs: 2000 }, plan)
+    const run = new MentalSession({ sch, derived: d, record, current: () => d, now: () => clock, seed: `${seed}:${day}`, copyMs: 2000 }, plan)
     const t0 = clock
     let v = await run.start()
     for (let guard = 0; guard < 400 && v.type !== 'done'; guard++) {
@@ -68,7 +72,6 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
       else if (v.type === 'block-end') v = await run.rate()
     }
     expect(v.type).toBe('done')
-    d = run.derived
     logs.push({
       day, mode: plan.mode, kinds: plan.blocks.map((b) => b.kind), planned: plan.planned,
       // The review cap as planned (from the seconds per item before the session).
