@@ -6,13 +6,13 @@ import { titleOf } from '../subjects/items.ts'
 import { MATH } from '../subjects/math/catalog.ts'
 
 const yesNo = (a: string) => a === 'yes' || a === 'no'
-/** An answer as typed or keyed ("-1234.5" or "−1234.5" -> "−1,234.5"); yes and no stay lower case, mid-sentence. */
-const shown = (a: string) => (yesNo(a) ? a : display(a.replace('-', '−')))
+/** An answer as typed or keyed ("-1234.5" or "−1234.5" -> "−1,234.5", "(3, -2)" -> "(3, −2)"); yes and no stay lower case, mid-sentence. */
+export const shown = (a: string) => (yesNo(a) ? a : a.startsWith('(') ? a.replace(/-/g, '−') : display(a.replace('-', '−')))
 
 /** The verdict after a miss, with the right answer. */
 export const missText = (answer: string) => (yesNo(answer) ? `Not quite. The answer is ${answer}.` : `Not quite. It’s ${shown(answer)}.`)
 /** What was answered, under a miss. */
-export const yoursText = (resp: string) => (yesNo(resp) ? `You chose ${resp}.` : `You wrote ${shown(resp)}.`)
+export const yoursText = (resp: string, marked = false) => (yesNo(resp) ? `You chose ${resp}.` : `You ${marked ? 'marked' : 'wrote'} ${shown(resp)}.`)
 
 const WEEK = 7 * 86_400_000
 /** The backup nudge: since this device's last backup, or that it has never saved one. */

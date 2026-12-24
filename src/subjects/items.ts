@@ -2,6 +2,7 @@
 // answers. The runner and the session screen go through here, so neither
 // special-cases a subject beyond what an item carries.
 
+import { parseSpot, sameSpot } from '../diagram/mark.ts'
 import type { Derived } from '../engine/fold.ts'
 import type { Rng } from '../engine/rng.ts'
 import type { Slot } from '../engine/session.ts'
@@ -58,7 +59,7 @@ export function stepsOf(s: Served): Step[] {
 export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleFtc(id) ?? id
 
 export const answerOf = (a: ItemAnswer): string =>
-  a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.text
+  a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.kind === 'spot' ? (a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value)) : a.text
 export const answerText = (p: ServedProblem): string => answerOf(p.answer)
 
 /** Self-ratings: what a self-rated card's answer is, and which count as right. */
@@ -78,6 +79,10 @@ export function check(p: ServedProblem, resp: string): boolean {
   if (p.answer.kind === 'mixed') {
     const m = parseMixed(resp)
     return m !== null && m.lowest && m.proper && feq(m.value, p.answer.value)
+  }
+  if (p.answer.kind === 'spot') {
+    const at = parseSpot(resp)
+    return at !== null && sameSpot(at, p.answer)
   }
   const x = parseTyped(resp)
   return x !== null && eq(x, p.answer.value)

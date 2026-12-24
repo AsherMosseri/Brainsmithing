@@ -13,7 +13,7 @@ import type { CheckAnswer, Derived } from '../../engine/fold.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { SkillGraph } from '../../engine/graph.ts'
 import { mathById, skillById } from '../../gen/math/index.ts'
-import { below, courseNow, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
+import { below, beyond, courseNow, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
 
 /** A miss on a skill that's known, and a hit on one that isn't. Every answer is typed, so a hit is rarely a guess. */
 export const CARELESS = 0.1, LUCKY = 0.05
@@ -27,8 +27,8 @@ export const SLOW = 3
 export const KNOWN = 0.8, UNKNOWN = 0.2
 /** The check stops once this share of its skills is settled. */
 export const ENOUGH = 0.85
-/** Questions in one part, the uncounted one included; and in the whole check. */
-export const PER_PART = 10, MOST = 30
+/** Questions in one part, the uncounted one included; and counted ones in the whole check: three full parts. */
+export const PER_PART = 10, MOST = 27
 /** The standard problem. */
 export const CHECK_TIER = 2
 
@@ -96,8 +96,8 @@ export const settled = (b: Belief) => b.seen && (b.p >= KNOWN || b.p <= UNKNOWN)
 export const strandMark = (strand: string) => `${MATH}.${strand}`
 export const checkedStrand = (d: Derived, strand: string) => d.marks[strandMark(strand)]?.placed !== undefined
 
-/** The skills still to check: those in strands not checked yet. */
-export const toCheck = (d: Derived): string[] => MATH_ORDER.filter((id) => !checkedStrand(d, strandOf(id)))
+/** The skills still to check: those in strands not checked yet, up to one class past the current one. */
+export const toCheck = (d: Derived): string[] => { const now = courseNow(d); return MATH_ORDER.filter((id) => !checkedStrand(d, strandOf(id)) && !beyond(id, now)) }
 
 /** Answers that belong to the check now open: on skills in strands not checked yet. */
 const current = (d: Derived): CheckAnswer[] => (d.checks[MATH] ?? []).filter((a) => skillById.has(a.skill) && !checkedStrand(d, strandOf(a.skill)))
@@ -116,7 +116,7 @@ function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlySet<st
 
 /**
  * The next question, or null when the check has what it needs: enough settled,
- * nothing left to ask, or 30 asked. It asks whatever should clear up the most,
+ * nothing left to ask, or three parts' worth asked. It asks whatever should clear up the most,
  * so no fixed list of questions is needed and a small map takes few of them.
  */
 export function nextQuestion(d: Derived): string | null {

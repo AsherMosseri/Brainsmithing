@@ -11,6 +11,8 @@ import { fromKeyboard, type Key } from './keypad.ts'
 export type Action =
   | { do: 'type'; key: Key }
   | { do: 'choose'; n: number }
+  /** Move the mark on a picture one place: right and up are 1, left and down -1. */
+  | { do: 'move'; dx: number; dy: number }
   | { do: 'check' }
   | { do: 'reveal' }
   | { do: 'replay' }
@@ -21,8 +23,8 @@ export type Action =
 export interface Context {
   /** Single-character shortcuts (letters, ?, and 1-4 for choices). Off in Settings turns them off. */
   single: boolean
-  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers. */
-  input: 'keypad' | 'fraction' | 'mixed' | { choices: number } | null
+  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers; "spot" is a place marked on a picture. */
+  input: 'keypad' | 'fraction' | 'mixed' | 'spot' | { choices: number } | null
 }
 
 export interface KeyLike {
@@ -71,6 +73,8 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
   if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isHeld(e)) return null
   if (e.key === 'Escape') return { do: 'pause' }
   if (isTextEntry(e.target)) return null
+  // Arrows move a mark wherever focus is: no control on that screen uses them.
+  if (ctx.input === 'spot' && Object.hasOwn(ARROWS, e.key)) { const [dx, dy] = ARROWS[e.key]; return { do: 'move', dx, dy } }
   if (e.key === 'Enter') return isControl(e.target) ? null : { do: 'check' }
   if (e.key === ' ' && ctx.input !== 'mixed') return isControl(e.target) ? null : { do: 'reveal' }
   // On a mixed number, Space goes between the whole number and its fraction (a focused button still gets it).
@@ -78,7 +82,7 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
   if (ctx.input === 'keypad' || ctx.input === 'fraction' || ctx.input === 'mixed') {
     const k = fromKeyboard(e.key, e.code)
     if (k && (k !== '/' || ctx.input !== 'keypad')) return { do: 'type', key: k }
-  } else if (ctx.input && ctx.single && /^[1-9]$/.test(e.key) && Number(e.key) <= Math.min(4, ctx.input.choices)) {
+  } else if (typeof ctx.input === 'object' && ctx.input && ctx.single && /^[1-9]$/.test(e.key) && Number(e.key) <= Math.min(4, ctx.input.choices)) {
     return { do: 'choose', n: Number(e.key) }
   }
   if (!ctx.single) return null
@@ -89,6 +93,8 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
     default: return null
   }
 }
+
+const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }
 
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Fn'])
 

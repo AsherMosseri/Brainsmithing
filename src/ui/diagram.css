@@ -1,0 +1,33 @@
+/* Diagrams (src/diagram): drawn for 288px, a 320px phone less its margins, and
+   scaled up from there. Colors come from the text and the design's tokens. */
+.figure { margin: 14px 0 0; max-width: 420px; }
+.diagram { display: block; width: 100%; height: auto; overflow: visible; }
+.diagram path { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: round; }
+.diagram .dg-main { stroke: currentColor; stroke-width: 2; }
+.diagram .dg-thin { stroke: currentColor; stroke-width: 1.25; }
+.diagram .dg-dash { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 5; }
+.diagram .dg-soft { stroke: var(--line); stroke-width: 1; }
+.diagram .dg-mark { stroke: var(--accent); stroke-width: 2.5; }
+.diagram .dg-shade { fill: var(--accent); fill-opacity: .18; }
+.diagram .dg-paper { fill: var(--paper); }
+.diagram .dg-dot { fill: currentColor; }
+.diagram .dg-yours { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+.diagram .dg-right { fill: none; stroke: var(--right); stroke-width: 3; }
+/* A rim of paper keeps a label readable where a grid line runs behind it. */
+.diagram text { fill: currentColor; font-family: var(--font-read); font-weight: 500; text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; }
+.diagram .dg-name { font-style: italic; }
+.diagram .dg-start { text-anchor: start; }
+.worked .figure { max-width: 340px; }
+
+/* Answering on the picture: tap it, then the arrows move the mark one place at a time. */
+.markable { padding: 8px 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.mark-note { margin-top: 8px; min-height: 1.5em; color: var(--mute); }
+.arrows { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.arrows.two { grid-template-columns: 1fr 1fr; }
+.arrows button { min-height: 52px; min-width: 44px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; touch-action: manipulation; }
+.arrows svg { width: 24px; height: 24px; }
+.answered-pad .arrows { opacity: .45; pointer-events: none; }
+
+/* Room for the keypad beside or under the picture on short and ordinary phones. */
+@media (max-width: 599px) and (max-height: 900px) { .figure { max-width: 330px; } .item.pictured { padding-top: 12px; } }
+@media (max-width: 599px) and (max-height: 640px) { .figure { max-width: 288px; margin-top: 8px; } }

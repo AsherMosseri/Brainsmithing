@@ -1,7 +1,9 @@
 // Turning a math slot into a concrete problem: at the slot's tier, or matched
-// to the learner's estimate the way mental math's are. A prompt already asked
-// this session is drawn again.
+// to the learner's estimate the way mental math's are. A question already
+// asked this session (its words and its picture's) is drawn again.
 
+import { parseSpot, sameSpot } from '../../diagram/mark.ts'
+import { askedAs } from '../../diagram/say.ts'
 import { targetB } from '../../engine/elo.ts'
 import { betaOf, type Derived } from '../../engine/fold.ts'
 import type { Rng } from '../../engine/rng.ts'
@@ -24,7 +26,7 @@ export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: Rea
   const draw = (tier: Tier) => { const seed = r.int(0, SEED_MAX); return { tier, seed, problem: makeMath(g, seed, tier) } }
   const fresh = (tier: Tier) => {
     let x = draw(tier)
-    for (let i = 0; i < TRIES && asked.has(x.problem.prompt); i++) x = draw(tier)
+    for (let i = 0; i < TRIES && asked.has(askedAs(x.problem)); i++) x = draw(tier)
     return x
   }
   const served = ({ tier, seed, problem }: { tier: Tier; seed: number; problem: Problem }): Served => ({ slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}` })
@@ -32,7 +34,7 @@ export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: Rea
   const tb = targetB(d.subjects[MATH]?.v ?? 0, betaOf(d, g.id, MATH_GRAPH), pt)
   let best = draw(1)
   for (let i = 1; i < DRAWS; i++) { const x = draw((i % 3 + 1) as Tier); if (Math.abs(x.problem.b - tb) < Math.abs(best.problem.b - tb)) best = x }
-  return served(asked.has(best.problem.prompt) ? fresh(best.tier) : best)
+  return served(asked.has(askedAs(best.problem)) ? fresh(best.tier) : best)
 }
 
 /** What was typed, as a value, whichever form it's in. */
@@ -45,6 +47,11 @@ export const typedValue = (resp: string): Frac | null => {
 
 /** What a wrong answer looks like it came from, when it matches a mistake the generator knows. */
 export function slipOf(p: Problem, resp: string): string | null {
+  if (p.answer.kind === 'spot') {
+    const at = parseSpot(resp), right = p.answer
+    if (!at || sameSpot(at, right)) return null
+    return mathById.get(p.tech)?.slips?.(p).find((x) => sameSpot(at, x))?.note ?? null
+  }
   const v = typedValue(resp)
   if (!v || p.answer.kind === 'yesno') return null
   const right = p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value

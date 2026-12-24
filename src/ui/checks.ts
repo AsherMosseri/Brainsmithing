@@ -10,7 +10,7 @@ import { cardById, genById } from '../subjects/ftc/catalog.ts'
 import { answerOf, titleOf } from '../subjects/items.ts'
 import type { Stored } from '../sync/events.ts'
 
-const num = (s: string) => (/^-?[\d.]+(\/\d+)?$/.test(s) ? display(s.replace('-', '−')) : s)
+const num = (s: string) => (/^-?[\d.]+(\/\d+)?$/.test(s) ? display(s.replace('-', '−')) : s.startsWith('(') ? s.replace(/-/g, '−') : s)
 
 /** The version of a generator, technique or card that's in the app now. */
 const current = (id: string): number | undefined => {

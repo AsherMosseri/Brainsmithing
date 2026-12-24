@@ -1,3 +1,4 @@
+import type { Diagram } from '../../diagram/types.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Dec } from '../dec.ts'
 import type { Frac } from '../frac.ts'
@@ -13,6 +14,8 @@ export type Answer =
   /** Typed as a mixed number in lowest terms: a whole number, then a fraction less than 1. */
   | { kind: 'mixed'; value: Frac }
   | { kind: 'yesno'; value: boolean }
+  /** Marked on the problem's picture: a number on a line, or a point on a grid, `value` across and `up`. */
+  | { kind: 'spot'; value: Frac; up?: Frac }
 
 /** Say or recall it, reveal the answer, then rate yourself (routines and lists on cards; no generator makes these). */
 export interface SelfAnswer { kind: 'self'; text: string }
@@ -50,6 +53,8 @@ export interface Problem {
   /** JSON-safe numbers the item was built from (decimals as strings). */
   params: Record<string, string | number | boolean | string[]>
   prompt: string
+  /** The picture that goes with the prompt (src/diagram). Its words are part of the question. */
+  diagram?: Diagram
   /** Canonical arithmetic for the independent check, e.g. "50 − 43.27". */
   expr: string
   answer: Answer

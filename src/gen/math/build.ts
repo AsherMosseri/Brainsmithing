@@ -4,6 +4,7 @@
 import { add, dec, div, mul, norm, plain, show, sub, type Dec } from '../dec.ts'
 import { feq, frac, fromDec, mixedParts, showFrac, showMixed, toDec, type Frac } from '../frac.ts'
 import { until } from '../mental/build.ts'
+import type { Diagram } from '../../diagram/types.ts'
 import type { Problem, Slip, Step, Tier } from './types.ts'
 
 export { until }
@@ -33,10 +34,15 @@ export const cutNum = (id: string, tier: Tier, params: Params, prompt: string, v
 export const fraction = (id: string, tier: Tier, params: Params, prompt: string, value: Frac): Problem => problem(id, tier, params, prompt, { kind: 'frac', value })
 /** Answered with a mixed number in lowest terms. */
 export const mixed = (id: string, tier: Tier, params: Params, prompt: string, value: Frac): Problem => problem(id, tier, params, prompt, { kind: 'mixed', value })
+/** Marked on the picture: a number on its line, or a point on its grid. */
+export const spot = (id: string, tier: Tier, params: Params, prompt: string, x: Value, y?: Value): Problem =>
+  problem(id, tier, params, prompt, { kind: 'spot', value: F(x), ...(y === undefined ? {} : { up: F(y) }) })
+/** The same problem, with its picture. */
+export const drawn = (p: Problem, diagram: Diagram): Problem => ({ ...p, diagram })
 export const yesNo = (id: string, tier: Tier, params: Params, prompt: string, value: boolean): Problem => problem(id, tier, params, prompt, { kind: 'yesno', value })
 
-/** The answer's exact value (a yes/no has none). */
-export const valueOf = (p: Problem): Frac | null => (p.answer.kind === 'yesno' ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value)
+/** The answer's exact value (a yes/no has none, nor has a point on a grid). */
+export const valueOf = (p: Problem): Frac | null => (p.answer.kind === 'yesno' || (p.answer.kind === 'spot' && p.answer.up) ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value)
 
 // ---------- params ----------
 
@@ -64,7 +70,7 @@ export const list = (p: Problem, k: string): string[] => {
 export const say = (text: string): Step => ({ text })
 /** The last line: the one that gives the answer. */
 export const end = (text: string, p: Problem): Step =>
-  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' ? { text } : { text, frac: p.answer.value }
+  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' || p.answer.kind === 'spot' ? { text } : { text, frac: p.answer.value }
 export const slip = (value: Value, note: string): Slip => ({ value: F(value), note })
 
 // ---------- numbers as shown ----------

@@ -278,7 +278,7 @@ describe('fold inputs', () => {
     }
     expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
     // Mental math's part is what it was in version 8, before math joined the graph.
-    expect({ FOLD_VERSION, mental: pin('mm.'), math: pin('ma.') }).toEqual({ FOLD_VERSION: 9, mental: '5a319e0e', math: '41b332a5' })
+    expect({ FOLD_VERSION, mental: pin('mm.'), math: pin('ma.') }).toEqual({ FOLD_VERSION: 10, mental: '5a319e0e', math: 'c4524b4c' })
   })
 })
 
@@ -293,6 +293,33 @@ describe('math joining the log', () => {
     expect(JSON.parse(JSON.stringify(digest(d)))).toEqual(before.state)
     expect(d.checks).toEqual({})
     expect(Object.keys(d.subjects).some((k) => k === 'ma')).toBe(false)
+  })
+
+  it('folds a log from before diagrams to the same state, though skills now sit between the ones it holds', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { digest } = await import('./golden.ts')
+    // Six weeks of a made-up learner's math (lessons, reviews, lapses, credit), and its state, both written by the app as it was with 37 math skills.
+    const before = (await import('./fixtures/before-diagrams.json')).default as unknown as { events: Stored[]; state: { cards: object; credit: object; lastAgain: object } }
+    expect(Object.keys(before.state.cards).length).toBeGreaterThan(8)
+    expect(Object.keys(before.state.credit).length).toBeGreaterThan(5)
+    expect(Object.keys(before.state.lastAgain).length).toBeGreaterThan(1)
+    const d = fold(sch, before.events, undefined, GRAPH), first = (await import('../../data/math/first-edges.json')).default
+    const now = JSON.parse(JSON.stringify({ ...digest(d), checks: d.checks })) as typeof before.state
+    // A skill that's new to the app can hold credit from the ones above it already; nothing else may differ.
+    expect(Object.keys(now.credit).filter((id) => !(id in first))).toEqual(['ma.s4.01'])
+    expect({ ...now, credit: Object.fromEntries(Object.entries(now.credit).filter(([id]) => id in first)) }).toEqual(before.state)
+  })
+
+  it('passes the same credit and the same pull between the first 37 math skills, whatever sits between them now', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { buildGraph, creditTargets } = await import('./graph.ts')
+    const first = (await import('../../data/math/first-edges.json')).default as unknown as Record<string, Record<string, number>>
+    const old = buildGraph(Object.entries(first).map(([id, es]) => ({ id, prereqs: Object.entries(es).map(([p, w]) => ({ id: p, w })) })))
+    const among = (es: readonly { id: string; w: number }[]) => es.filter((e) => e.id in first).map((e) => `${e.id} ${e.w}`).sort()
+    for (const id of Object.keys(first)) {
+      expect(among(creditTargets(GRAPH, id)), id).toEqual(among(creditTargets(old, id)))
+      expect(among(GRAPH.dependents.get(id) ?? []), id).toEqual(among(old.dependents.get(id) ?? []))
+    }
   })
 
   const math = (seq: number, extra: Partial<AttemptEv>): Stored => at('waaaaa', seq, T0 + seq * 60_000, { skill: 'ma.s2.07', gen: 'ma.s2.07@1', tier: 2, blk: 'placement', prompt: 'x', ans: '1', resp: '1', ...extra })

@@ -33,6 +33,9 @@ export interface SkillMap { strands: Record<string, string>; skills: MapSkill[] 
 export interface ShippedSkill { id: string; title: string; strand: string; course: string; prereqs: { id: string; w: number }[] }
 export interface ShippedMap { strands: Record<string, string>; skills: ShippedSkill[] }
 
+/** Prerequisites and their weights, by skill. */
+export type Edges = Readonly<Record<string, Readonly<Record<string, number>>>>
+
 /** The weight of a prerequisite that is needed but not practised: under the graph's 0.2 cutoff, so it carries no review credit. */
 export const NEEDED_W = 0.1
 /** Standing in for a skipped prerequisite is one more hop, at the graph's own decay. */
@@ -41,7 +44,7 @@ export const SKIP_DECAY = 0.8
 const round = (x: number) => Math.round(x * 1000) / 1000
 
 /** A skill's prerequisites among the enabled skills: its own, or for one that isn't enabled, that skill's in turn. */
-export function enabledPrereqs(map: SkillMap, id: string): { id: string; w: number }[] {
+export function enabledPrereqs(map: SkillMap, id: string, kept: Edges = {}): { id: string; w: number }[] {
   const byId = new Map(map.skills.map((s) => [s.id, s]))
   const best = new Map<string, number>()
   const walk = (from: string, carried: number) => {
@@ -53,13 +56,17 @@ export function enabledPrereqs(map: SkillMap, id: string): { id: string; w: numb
     }
   }
   walk(id, 1)
+  // An edge that has shipped stays, even once a skill between its ends is on
+  // (then it's a shortcut past that skill). Old answers fold over the edges
+  // there are, so losing one would change what they come to (decision 126).
+  for (const [p, w] of Object.entries(kept[id] ?? {})) if (byId.get(p)?.enabled) best.set(p, Math.max(best.get(p) ?? 0, w))
   const order = map.skills.map((s) => s.id)
   return [...best].map(([p, w]) => ({ id: p, w })).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
 }
 
-export function shipped(map: SkillMap): ShippedMap {
+export function shipped(map: SkillMap, kept: Edges = {}): ShippedMap {
   const skills = map.skills.filter((s) => s.enabled)
-    .map((s) => ({ id: s.id, title: s.title, strand: s.strand, course: s.course, prereqs: enabledPrereqs(map, s.id) }))
+    .map((s) => ({ id: s.id, title: s.title, strand: s.strand, course: s.course, prereqs: enabledPrereqs(map, s.id, kept) }))
   const used = new Set(skills.map((s) => s.strand))
   return { strands: Object.fromEntries(Object.entries(map.strands).filter(([k]) => used.has(k))), skills }
 }
@@ -69,11 +76,13 @@ export const asText = (m: ShippedMap): string =>
   `{\n"strands": ${JSON.stringify(m.strands)},\n"skills": [\n${m.skills.map((s) => `  ${JSON.stringify(s)}`).join(',\n')}\n]\n}\n`
 
 export const MAP_FILE = fileURLToPath(new URL('../data/math/skills.json', import.meta.url))
+/** The edges between the first 37 skills, as they were when math first shipped (fold version 9). */
+export const FIRST_EDGES = JSON.parse(readFileSync(new URL('../data/math/first-edges.json', import.meta.url), 'utf8')) as Edges
 export const SHIPPED_FILE = fileURLToPath(new URL('../src/gen/math/skills.gen.json', import.meta.url))
 export const readMap = (): SkillMap => JSON.parse(readFileSync(MAP_FILE, 'utf8')) as SkillMap
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const m = shipped(readMap())
+  const m = shipped(readMap(), FIRST_EDGES)
   writeFileSync(SHIPPED_FILE, asText(m))
   console.log(`${m.skills.length} of ${readMap().skills.length} skills in the app`)
 }

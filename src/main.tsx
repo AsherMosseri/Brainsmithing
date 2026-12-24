@@ -6,6 +6,7 @@ import './ui/base.css'
 import './ui/field-notes.css'
 import './ui/coach.css'
 import './ui/games.css'
+import './ui/diagram.css'
 
 watchWindowed()
 

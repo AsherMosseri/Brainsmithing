@@ -8,6 +8,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { complete, display, press, type Key } from '../app/keypad.ts'
+import { DiagramView, MarkView } from '../diagram/Diagram.tsx'
+import { markable, moved, spotAt, spotText, spotWords, type Spot } from '../diagram/mark.ts'
 import { actionFor, isHeld, isPhysicalKey, isTextEntry, type Action, type Context } from '../app/shortcuts.ts'
 import { copyTexts } from '../engine/copy.ts'
 import { rng } from '../engine/rng.ts'
@@ -17,7 +19,7 @@ import { byId } from '../gen/mental/index.ts'
 import type { ItemAnswer, Step } from '../gen/mental/types.ts'
 import { plain } from '../gen/dec.ts'
 import { showFrac, showMixed } from '../gen/frac.ts'
-import { formToFix, SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
+import { answerOf, formToFix, SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
 import { NOT_LEARNED, type Input } from '../sync/events.ts'
 import { mathById, skillById } from '../gen/math/index.ts'
 import { courseNow, isMath, MATH } from '../subjects/math/catalog.ts'
@@ -25,8 +27,8 @@ import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
 import { likelyInput, useApp, useDerived, useNow, useSettings } from './ctx.tsx'
 import { arrive, focusIsFree } from './focus.ts'
-import { blockLabel, missText, titleOf, yoursText } from './format.ts'
-import { Backspace, Miss, Right } from './icons.tsx'
+import { blockLabel, missText, shown, titleOf, yoursText } from './format.ts'
+import { Arrow, Backspace, Miss, Right } from './icons.tsx'
 import { CourseChoice } from './CourseChoice.tsx'
 import { openSession, resumable } from './session.ts'
 import { baselineInput, countdownShown, mostUsed, watchAway } from './timing.ts'
@@ -129,7 +131,7 @@ function ShortcutSheet() {
   }, [open])
   if (!open) return null
   const rows: [string, string][] = [
-    ['0 to 9, minus, point', 'Type the answer'], ['/', 'The bar in a fraction, like 3/4'], ['Space', 'The gap in a mixed number, like 2 3/4'], ['Backspace', 'Delete a digit'], ['Enter', 'Check, then go on'], ['1 and 2', 'Yes or No'],
+    ['0 to 9, minus, point', 'Type the answer'], ['/', 'The bar in a fraction, like 3/4'], ['Space', 'The gap in a mixed number, like 2 3/4'], ['Backspace', 'Delete a digit'], ['Enter', 'Check, then go on'], ['1 and 2', 'Yes or No'], ['Arrow keys', 'Move the mark on a picture'],
     ['H', 'Show steps (first lesson items)'], ['Esc', 'Pause'], ['?', 'This list'],
   ]
   return (
@@ -195,6 +197,17 @@ function Keypad({ onKey, disabled, kind = 'keypad' }: { onKey: (k: Key) => void;
   )
 }
 
+/** Moves the mark on a picture, for anyone not tapping it: across a line, or any way on a grid. */
+function Arrows({ line, onMove, disabled }: { line: boolean; onMove: (dx: number, dy: number) => void; disabled: boolean }) {
+  const ways: [string, number, number, number][] = [['Left', -1, 0, 180], ['Right', 1, 0, 0], ...(line ? [] : [['Down', 0, -1, 90], ['Up', 0, 1, -90]] as [string, number, number, number][])]
+  return (
+    <div className={line ? 'arrows two' : 'arrows'} role="group" aria-label="Move the mark">
+      {ways.map(([label, dx, dy, turn]) => <button key={label} type="button" aria-label={label} disabled={disabled}
+        onMouseDown={(e) => e.preventDefault()} onClick={() => onMove(dx, dy)}><Arrow turn={turn} /></button>)}
+    </div>
+  )
+}
+
 function StepList({ steps, hideLast = 0, off, ref }: { steps: Step[]; hideLast?: number; off?: Feedback['misstep']; ref?: Ref<HTMLOListElement> }) {
   return (
     <ol className="steps" ref={ref} tabIndex={ref ? -1 : undefined}>
@@ -222,11 +235,14 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const yesno = problem.answer.kind === 'yesno'
   // A self-rated card: recall it, show the answer, then say how it went.
   const self = problem.answer.kind === 'self'
+  // Answered on the picture: the mark is a place on it, and the answer is what that place stands for.
+  const board = problem.answer.kind === 'spot' && markable(problem.diagram) ? problem.diagram : null
   const pad: PadKind = problem.answer.kind === 'frac' ? 'fraction' : problem.answer.kind === 'mixed' ? 'mixed' : 'keypad'
   const [revealed, setRevealed] = useState(false)
   const revealMs = useRef(0)
   const revealBox = useRef<HTMLDivElement>(null)
   const [raw, setRaw] = useState('')
+  const [spot, setSpot] = useState<Spot | null>(null)
   const [hint, setHint] = useState(false)
   const [fb, setFb] = useState<Feedback | null>(null)
   // The right value, not yet in the form asked for (6/8 for 3/4): said, never scored, until it's typed again.
@@ -265,9 +281,11 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
 
   const steps = stepsOf(served)
   const example = slot.role === 'example' && slot.fade ? slot.fade : 0
-  const ready = self ? false : yesno ? raw === 'yes' || raw === 'no' : complete(raw)
+  const ready = self ? false : board ? spot !== null : yesno ? raw === 'yes' || raw === 'no' : complete(raw)
 
-  const type = (k: Key, by: Input) => { if (fb || yesno || self || inflight.current) return; typedBy.current = by; setForm(null); setRaw((r) => press(r, k)) }
+  const place = (s: Spot, by: Input) => { if (!board || fb || inflight.current) return; typedBy.current = by; setSpot(s); setRaw(spotText(board, s)) }
+  const move = (dx: number, dy: number, by: Input) => { if (board) place(moved(board, spot, dx, dy), by) }
+  const type = (k: Key, by: Input) => { if (fb || yesno || self || board || inflight.current) return; typedBy.current = by; setForm(null); setRaw((r) => press(r, k)) }
   // After a choice, focus moves to Check, so Enter checks rather than choosing again.
   const choose = (a: 'yes' | 'no', by: Input) => { if (fb || inflight.current) return; typedBy.current = by; setRaw(a); requestAnimationFrame(() => checkBtn.current?.focus({ preventScroll: true })) }
   const reveal = () => {
@@ -299,8 +317,9 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   useEffect(() => { if (fb?.never) checkBtn.current?.focus({ preventScroll: true }) }, [fb])
   const showHint = () => { if (slot.stepsHelp && !fb) setHint(true) }
 
-  useKeys({ single: s.shortcuts, input: fb ? null : self ? (revealed ? { choices: 3 } : null) : yesno ? { choices: 2 } : pad }, (a) => {
+  useKeys({ single: s.shortcuts, input: fb ? null : self ? (revealed ? { choices: 3 } : null) : yesno ? { choices: 2 } : board ? 'spot' : pad }, (a) => {
     if (a.do === 'type') type(a.key, 'kbd')
+    else if (a.do === 'move') move(a.dx, a.dy, 'kbd')
     else if (a.do === 'choose' && self) void check(SELF_RATINGS[a.n - 1])
     else if (a.do === 'choose') choose(a.n === 1 ? 'yes' : 'no', 'kbd')
     else if (a.do === 'reveal') reveal()
@@ -324,9 +343,15 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   return (
     <div className={`screen session${fb ? ' answered-pad' : ''}`}>
       <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
-      <div className={`item${fb ? ' answered' : ''}`}>
+      <div className={`item${fb ? ' answered' : ''}${problem.diagram ? ' pictured' : ''}`}>
         {showSkill && !slot.decoy && <p className="skill">{titleOf(served.card !== undefined ? served.skill : slot.tech)}</p>}
-        <h1 ref={prompt} tabIndex={-1} className={`prompt${long ? ' long' : ''}`}>{problem.prompt}</h1>
+        <h1 ref={prompt} tabIndex={-1} className={`prompt${long ? ' long' : ''}`} aria-describedby={problem.diagram ? 'picture' : undefined}>{problem.prompt}</h1>
+        {problem.diagram && (
+          <div className="figure">
+            {board ? <MarkView diagram={board} id="picture" mark={spot} right={fb ? spotAt(board, fb.answer) : null} onMark={fb || busy ? undefined : (s) => place(s, 'pad')} />
+              : <DiagramView diagram={problem.diagram} id="picture" />}
+          </div>
+        )}
         {example > 0 && <StepList steps={steps} hideLast={example} />}
         {self ? (
           revealed && (
@@ -353,6 +378,8 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
               </button>
             ))}
           </div>
+        ) : board ? (
+          <p className="mark-note" aria-live="polite">{spot ? spotWords(board, spot) : 'Tap the picture, or use the arrows.'}</p>
         ) : (
           <output className={`answer${raw ? '' : ' empty'}`} aria-label="Your answer" aria-live="off">
             <span>{display(raw)}</span><span className="caret" aria-hidden="true" />
@@ -376,7 +403,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
                   {fb.ok ? <Right /> : <Miss />}
                   <span>{self ? `${RATING_LABEL[sent as SelfRating]}.` : fb.ok ? 'Right.' : missText(fb.answer)}</span>
                 </p>
-                {!fb.ok && !self && <p className="yours">{yoursText(sent)}</p>}
+                {!fb.ok && !self && <p className="yours">{yoursText(sent, board !== null)}</p>}
                 {fb.slip && <p className="slip">{fb.slip}</p>}
                 {(!fb.ok || served.card !== undefined) && fb.steps.length > 0 && <StepList steps={fb.steps} off={fb.misstep} />}
                 {fb.retry && <p className="gate-note">It comes back later in this session.</p>}
@@ -398,7 +425,8 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
         </div>
       </div>
       <div className="pad">
-        {!yesno && !self && <Keypad disabled={!!fb || busy} kind={pad} onKey={(k) => type(k, 'pad')} />}
+        {board && <Arrows line={board.kind === 'line'} disabled={!!fb || busy} onMove={(dx, dy) => move(dx, dy, 'pad')} />}
+        {!yesno && !self && !board && <Keypad disabled={!!fb || busy} kind={pad} onKey={(k) => type(k, 'pad')} />}
         {!(self && revealed && !fb) && (
           <div className="actionbar">
             <button ref={checkBtn} type="button" className="primary" disabled={busy || (!fb && !ready && !(self && !revealed))} onClick={() => void check()}>
@@ -421,7 +449,7 @@ const FORM_NOTE = {
 const RATING_LABEL: Record<SelfRating, string> = { got: 'Got it', close: 'Close', missed: 'Missed' }
 
 /** An answer as the screen shows it. */
-const answerShown = (a: ItemAnswer) => a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'frac' ? showFrac(a.value) : a.kind === 'mixed' ? showMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.text
+const answerShown = (a: ItemAnswer) => a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'frac' ? showFrac(a.value) : a.kind === 'mixed' ? showMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.kind === 'spot' ? shown(answerOf(a)) : a.text
 
 function ExplainScreen({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   if (view.block === 'new' || view.block === 'dive') return <FtcExplain view={view} onNext={onNext} onPause={onPause} />
@@ -499,6 +527,11 @@ function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: '
         <div className="worked">
           <p className="skill">Worked example</p>
           <p className={`prompt${problem.prompt.length > 18 ? ' long' : ''}`}>{problem.prompt}</p>
+          {problem.diagram && (
+            <div className="figure">
+              {problem.answer.kind === 'spot' && markable(problem.diagram) ? <MarkView diagram={problem.diagram} mark={spotAt(problem.diagram, answerOf(problem.answer))} /> : <DiagramView diagram={problem.diagram} />}
+            </div>
+          )}
           <StepList steps={stepsOf(view.served)} />
           <p className="yours">Answer: {answerShown(problem.answer)}</p>
         </div>

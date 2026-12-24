@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
-import { blockOf, headingOf, scan, solve } from './helpers'
+import { blockOf, headingOf, pictureOf, scan, solve } from './helpers'
 
 // Math, on a controlled clock: the check (its first screen, "I haven't learned
 // this", a reload part-way, its end, and the next part on another day), then a
@@ -67,7 +67,7 @@ const next = (page: Page) => page.getByRole('button', { name: /^Next/ })
 
 /** Answers the question on screen right and waits for its feedback. */
 async function answerRight(page: Page) {
-  const prompt = await promptOf(page), a = solve(prompt)
+  const prompt = await promptOf(page), a = solve(prompt, await pictureOf(page))
   expect(a, prompt).not.toBeNull()
   if (a === 'yes' || a === 'no') await page.getByRole('button', { name: a === 'yes' ? /^Yes/ : /^No/ }).click()
   else await type(page, a!)

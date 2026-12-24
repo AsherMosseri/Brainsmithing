@@ -51,6 +51,16 @@ describe('shortcuts', () => {
     expect(actionFor({ key: 'Backspace', repeat: true, target: body }, keypad)).toEqual({ do: 'type', key: 'del' })
     expect(actionFor({ key: '4', repeat: true, target: body }, keypad)).toEqual({ do: 'type', key: '4' })
   })
+  it('moves a mark with the arrow keys, wherever focus is, and only on a question answered that way', () => {
+    const spot: Context = { single: false, input: 'spot' }
+    expect(actionFor({ key: 'ArrowLeft', target: body }, spot)).toEqual({ do: 'move', dx: -1, dy: 0 })
+    expect(actionFor({ key: 'ArrowUp', target: el('BUTTON') }, spot)).toEqual({ do: 'move', dx: 0, dy: 1 })
+    expect(actionFor({ key: 'ArrowDown', repeat: true, target: body }, spot)).toEqual({ do: 'move', dx: 0, dy: -1 })
+    expect(actionFor({ key: 'ArrowLeft', altKey: true, target: body }, spot)).toBeNull()
+    expect(actionFor({ key: 'ArrowLeft', target: body }, keypad)).toBeNull()
+    expect(actionFor({ key: '5', target: body }, spot)).toBeNull()
+    expect(actionFor({ key: 'Enter', target: body }, spot)).toEqual({ do: 'check' })
+  })
   it('types a numeric keypad decimal as a point, and skips a thousands comma', () => {
     expect(actionFor({ key: ',', target: body }, keypad)).toBeNull()
     expect(actionFor({ key: ',', code: 'NumpadDecimal', target: body }, keypad)).toEqual({ do: 'type', key: '.' })

@@ -41,9 +41,15 @@ function solveDividing(p: string): string | number | null {
   return null
 }
 
-/** A math or mental-math prompt's answer as keys, or null for anything else (FTC items). */
-export function solve(prompt: string): string | null {
-  const math = solveMath(prompt)
+/** What a screen reader says for the picture on screen, or nothing when the question has none. */
+export async function pictureOf(page: Page): Promise<string> {
+  const svg = page.locator('svg#picture')
+  return (await svg.count()) ? (await svg.getAttribute('aria-label')) ?? '' : ''
+}
+
+/** A math or mental-math question's answer as keys, from its prompt and its picture's words; null for anything else (FTC items). */
+export function solve(prompt: string, picture = ''): string | null {
+  const math = solveMath(prompt, picture)
   if (math !== null) return math
   const p = prompt.replace(/−/g, '-').replace(/,/g, '').replace(/\$/g, '')
   const digitRoot = (n: number) => (n === 0 ? 0 : 1 + ((Math.abs(n) - 1) % 9))

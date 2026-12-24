@@ -12,6 +12,8 @@ export type { Problem, Step, Tier }
 /** A common mistake, worked out for one item: the answer it gives, and what to say about it. */
 export interface Slip {
   value: Frac
+  /** For a point marked on a grid: `value` is how far across, and this is how far up. */
+  up?: Frac
   note: string
 }
 

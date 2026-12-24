@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import map from '../../../data/math/skills.json'
+import { askedAs } from '../../diagram/say.ts'
 import { feq, frac, parseMixed, plainFrac, plainMixed, showMixed } from '../frac.ts'
-import { plain } from '../dec.ts'
 import { valueOf } from './build.ts'
 import { CHECKERS } from './check/index.ts'
 import { calc, missing } from './check/read.ts'
+import { answerOf } from '../../subjects/items.ts'
 import { GENERATORS, makeMath, MATH_SKILLS, mathById, skillById } from './index.ts'
 import { hasBrackets, neg, op, pow, value, working, write } from './ops.ts'
-import { falseEquations, verify } from './verify.ts'
+import { falseEquations, verify, verifyPicture } from './verify.ts'
 import type { Problem, Tier } from './types.ts'
 
 const SEEDS = 10_000
 const TIERS: Tier[] = [1, 2, 3]
-const shown = (p: Problem) => p.answer.kind === 'num' ? plain(p.answer.value, p.answer.places) : p.answer.kind === 'frac' ? plainFrac(p.answer.value) : p.answer.kind === 'mixed' ? plainMixed(p.answer.value) : p.answer.value ? 'yes' : 'no'
+const shown = (p: Problem) => answerOf(p.answer)
 
 describe('math generators and the skill map', () => {
   it('has a generator and a checker for every enabled skill, and none for the rest', () => {
@@ -48,10 +49,20 @@ describe('every math problem', () => {
     })
   }
 
+  it('has a picture with room for every label, and words for all of it, where it has one', { timeout: 240_000 }, () => {
+    const errs: string[] = []
+    for (const g of GENERATORS) for (const tier of TIERS) for (let seed = 0; seed < 1500 && errs.length < 12; seed++) {
+      const p = makeMath(g, seed, tier)
+      if (!p.diagram) break
+      errs.push(...verifyPicture(p))
+    }
+    expect(errs).toEqual([])
+  })
+
   it('is the same every time for a fixed seed, and stays so unless the version is bumped', () => {
     const snap: Record<string, string[]> = {}
     for (const g of GENERATORS) {
-      snap[`${g.id}@${g.v}`] = TIERS.flatMap((tier) => [0, 1].map((seed) => { const p = makeMath(g, seed, tier); return `${p.prompt} = ${shown(p)}` }))
+      snap[`${g.id}@${g.v}`] = TIERS.flatMap((tier) => [0, 1].map((seed) => { const p = makeMath(g, seed, tier); return `${askedAs(p)} = ${shown(p)}` }))
       for (const tier of TIERS) expect(makeMath(g, 123, tier)).toEqual(makeMath(g, 123, tier))
     }
     expect(snap).toMatchSnapshot()
@@ -62,7 +73,7 @@ describe('every math problem', () => {
       const b = TIERS.map((t) => makeMath(g, 1, t).b)
       expect(b[0] < b[1] && b[1] < b[2], g.id).toBe(true)
       for (const tier of TIERS) {
-        const prompts = new Set(Array.from({ length: 400 }, (_, s) => makeMath(g, s, tier).prompt))
+        const prompts = new Set(Array.from({ length: 400 }, (_, s) => askedAs(makeMath(g, s, tier))))
         expect(prompts.size, `${g.id} T${tier}`).toBeGreaterThanOrEqual(20)
       }
     }
@@ -75,8 +86,8 @@ describe('every math problem', () => {
     }
   })
 
-  it('asks for a number, not a yes or no, at the standard tier (a check needs answers a guess won’t get)', () => {
-    for (const g of GENERATORS) for (let seed = 0; seed < 500; seed++) expect(makeMath(g, seed, 2).answer.kind, g.id).not.toBe('yesno')
+  it('asks for a number, not a yes or no or a tap, at the standard tier (a check needs answers a guess won’t get)', () => {
+    for (const g of GENERATORS) for (let seed = 0; seed < 500; seed++) expect(['yesno', 'spot'], g.id).not.toContain(makeMath(g, seed, 2).answer.kind)
   })
 })
 

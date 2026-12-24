@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { askedAs } from '../../diagram/say.ts'
 import { empty } from '../../engine/fold.ts'
 import { rng } from '../../engine/rng.ts'
 import { frac } from '../../gen/frac.ts'
@@ -25,7 +26,7 @@ describe('math items', () => {
       for (const tier of [undefined, 1, 2, 3] as const) {
         const asked = new Set<string>()
         for (let i = 0; i < 15; i++) {
-          const { prompt } = serve({ tech, role: 'practice', ...(tier ? { tier } : {}) }, empty(), 0.8, r, asked).problem
+          const prompt = askedAs(serve({ tech, role: 'practice', ...(tier ? { tier } : {}) }, empty(), 0.8, r, asked).problem)
           expect(asked.has(prompt), `${tech} tier ${tier}: ${prompt}`).toBe(false)
           asked.add(prompt)
         }

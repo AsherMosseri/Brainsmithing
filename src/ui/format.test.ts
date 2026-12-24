@@ -11,6 +11,9 @@ describe('words on screen', () => {
     expect(yoursText('1234/5')).toBe('You wrote 1,234/5.')
     expect(missText('yes')).toBe('Not quite. The answer is yes.')
     expect(yoursText('no')).toBe('You chose no.')
+    expect(missText('(3, -2)')).toBe('Not quite. It’s (3, −2).')
+    expect(yoursText('(-3, -2)', true)).toBe('You marked (−3, −2).')
+    expect(yoursText('7/4', true)).toBe('You marked 7/4.')
   })
 
   it('says how long since the last backup, or that there has never been one', () => {
