@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { spotAt } from '../diagram/mark.ts'
+import type { Grid } from '../diagram/types.ts'
+import { makeMath, mathById } from '../gen/math/index.ts'
+import { answerText } from '../subjects/items.ts'
 import type { Stored } from '../sync/events.ts'
 import { flaggedRow, markedRow } from './checks.ts'
 
@@ -20,6 +24,24 @@ describe('questions to check', () => {
     expect(row?.title).toBe('Points for one HIVE tip, in AUTO or TELEOP?')
     expect(row?.detail).toBe('Missed 3 of 4 though expected right. From card ftc.c.tip, version 1.')
     expect(row?.report).not.toContain('null')
+  })
+  it('shows a picture question with its picture, and a marked one with both marks', () => {
+    const at = (skill: string, seed: number, tier: 1 | 2 | 3, resp: string) => {
+      const g = mathById.get(skill)!, p = makeMath(g, seed, tier)
+      return { p, e: { k: 'at', id: 'waaaaa_000003', t: 3, skill, gen: `${skill}@${g.v}`, seed, tier, prompt: p.prompt, ans: answerText(p), resp, b: 0, g: null, ok: false, ms: 900 } as Stored & { k: 'at' } }
+    }
+    const angle = at('ma.s17.05', 4, 2, '181')
+    expect(markedRow(angle.e)).toMatchObject({ prompt: angle.p.prompt, picture: { diagram: angle.p.diagram } })
+    expect(markedRow(angle.e)!.picture).not.toHaveProperty('mark')
+    let seed = 0
+    while (makeMath(mathById.get('ma.s4.06')!, seed, 1).answer.kind !== 'spot') seed++
+    const point = at('ma.s4.06', seed, 1, '(1, -1)')
+    expect(markedRow(point.e)!.picture).toEqual({ diagram: point.p.diagram, mark: { x: 1, y: -1 }, right: spotAt(point.p.diagram as Grid, answerText(point.p)) })
+    // Not for a question the log can't make again, nor for one without a picture.
+    expect(markedRow({ ...angle.e, prompt: 'Something else' })).not.toHaveProperty('picture')
+    expect(markedRow(at('ma.s2.07', 1, 2, '1/2').e)).not.toHaveProperty('picture')
+    // A newer generator has replaced the one that went wrong.
+    expect(markedRow({ ...angle.e, gen: 'ma.s17.05@0' })).toBeNull()
   })
   it('drops rows whose card or generator has moved on', () => {
     expect(flaggedRow('ftc.c.tip@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()

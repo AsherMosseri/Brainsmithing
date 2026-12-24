@@ -62,7 +62,7 @@ const S1001: MathGenerator = {
 const S1002: MathGenerator = {
   id: 'ma.s10.02', v: 1, softTime: [15, 22, 35],
   when: 'Putting two polynomials together, or finding the difference.',
-  idea: 'Add the like terms: `x^2` with `x^2`, `x` with `x`, numbers with numbers. The powers don’t change. When you subtract, the minus changes the sign of every term in the second set of brackets, not just the first.',
+  idea: 'Add the like terms: `x^2` with `x^2`, `x` with `x`, numbers with numbers. The powers don’t change. When you subtract, the minus changes the sign of every term in the second set of parentheses, not just the first.',
   gen(r, tier) {
     const q = (hi = 9): number[] => [signed(r, 1, hi, 0.3), signed(r, 1, hi), signed(r, 1, hi)]
     const good = (xs: Cs) => xs.every((x) => x !== 0)
@@ -79,19 +79,19 @@ const S1002: MathGenerator = {
     const V = ['x^2', 'x', '']
     return [
       ...(kind === 'from' ? [say(`“From” says where to start: ${m(`${br(poly(a))} − ${br(poly(b))}`)}`)] : []),
-      ...(kind === 'add' ? [say('Nothing changes sign when you add, so the brackets can go.')] : [say(`The ${k > 1 ? `−${k} multiplies` : 'minus changes the sign of'} every term in the second brackets: ${eq(`−${k > 1 ? k : ''}${br(poly(b))}`, poly(c))}`)]),
+      ...(kind === 'add' ? [say('Nothing changes sign when you add, so the parentheses can go.')] : [say(`The ${k > 1 ? `−${k} multiplies` : 'minus changes the sign of'} every term in the second set of parentheses: ${eq(`−${k > 1 ? k : ''}${br(poly(b))}`, poly(c))}`)]),
       say(`Put like terms together: ${V.map((v, i) => eq(sum([[a[i], v], [c[i], v]]), term(done[i], v))).join(', ')}`),
       end(`So it’s ${m(poly(done))}.`, p),
     ]
   },
   mistakes(p) {
     const kind = str(p, 'kind'), a = nums(p, 'a'), b = nums(p, 'b'), out: Mistake[] = []
-    if (kind === 'add') return [mistake(sum(plus(a, b).map((c, i) => [c, ['x^4', 'x^2', ''][i]] as const)), 'Adding like terms doesn’t change their powers.'), mistake(poly(plus(a, b, -1)), 'That subtracts. The sign between the brackets is a plus.')]
+    if (kind === 'add') return [mistake(sum(plus(a, b).map((c, i) => [c, ['x^4', 'x^2', ''][i]] as const)), 'Adding like terms doesn’t change their powers.'), mistake(poly(plus(a, b, -1)), 'That subtracts. The sign between the parentheses is a plus.')]
     const k = kind === 'lots' ? n(p, 'k') : 1
-    out.push(mistake(poly(plus(a, [-k * b[0], k * b[1], k * b[2]])), 'The minus changes the sign of every term in the brackets, not just the first.'))
-    if (kind === 'lots') out.push(mistake(poly(plus(a, [-k * b[0], -b[1], -b[2]])), `The ${k} multiplies every term in the brackets, not just the first.`))
+    out.push(mistake(poly(plus(a, [-k * b[0], k * b[1], k * b[2]])), 'The minus changes the sign of every term in the parentheses, not just the first.'))
+    if (kind === 'lots') out.push(mistake(poly(plus(a, [-k * b[0], -b[1], -b[2]])), `The ${k} multiplies every term in the parentheses, not just the first.`))
     if (kind === 'from') out.push(mistake(poly(plus(b, a, -1)), 'That’s the other way around. “Subtract this from that” starts with that.'))
-    return [...out, mistake(poly(plus(a, b, k)), 'That adds. There’s a minus in front of the second brackets.')]
+    return [...out, mistake(poly(plus(a, b, k)), 'That adds. There’s a minus in front of the second set of parentheses.')]
   },
 }
 
@@ -120,10 +120,10 @@ const S1003: MathGenerator = {
     const a = n(p, 'a'), b = n(p, 'b')
     if (kind === 'two') { const i = n(p, 'i'), j = n(p, 'j'), f = `${k}${pow('x', i)}${pow('y', j)}`, u = term(k * a, `${pow('x', i + 1)}${pow('y', j)}`), v = term(k * b, `${pow('x', i)}${pow('y', j + 1)}`); return [say(`The first term: ${eq(`${f} · ${term(a, 'x')}`, u)}`), say(`The second: ${eq(`${f} · ${b < 0 ? br(term(b, 'y')) : term(b, 'y')}`, v)}`), end(`Together: ${m(sum([[k * a, `${pow('x', i + 1)}${pow('y', j)}`], [k * b, `${pow('x', i)}${pow('y', j + 1)}`]]))}`, p)] }
     const [j, c, d] = ['j', 'c', 'd'].map((x) => n(p, x))
-    return [say(`Expand the first brackets: ${eq(`${k}x${bin(a, b)}`, poly([k * a, k * b, 0]))}`), say(`And the second, with its minus: ${eq(`−${j}x${bin(c, d)}`, poly([-j * c, -j * d, 0]))}`), end(`Put like terms together: ${m(poly([k * a - j * c, k * b - j * d, 0]))}`, p)]
+    return [say(`Expand the first set of parentheses: ${eq(`${k}x${bin(a, b)}`, poly([k * a, k * b, 0]))}`), say(`And the second, with its minus: ${eq(`−${j}x${bin(c, d)}`, poly([-j * c, -j * d, 0]))}`), end(`Put like terms together: ${m(poly([k * a - j * c, k * b - j * d, 0]))}`, p)]
   },
   mistakes(p) {
-    const kind = str(p, 'kind'), k = n(p, 'k'), first = 'That multiplies only the first term. What’s in front multiplies everything in the brackets.'
+    const kind = str(p, 'kind'), k = n(p, 'k'), first = 'That multiplies only the first term. What’s in front multiplies everything in the parentheses.'
     if (kind === 'one') {
       const e = n(p, 'e'), cs = nums(p, 'cs'), d = cs.length - 1
       return [mistake(sum([[k * cs[0], pow('x', d + e)], ...cs.slice(1).map((c, i) => [c, pow('x', d - 1 - i)] as const)]), first), mistake(sum(cs.map((c, i) => [k * c, pow('x', Math.max(e, (d - i) * e))] as const)), 'The exponents add. Every term gets the letter in front as well as its own.'), mistake(sum(cs.map((c, i) => [k * c, pow('x', d - i)] as const)), 'The numbers are right, but the letter in front multiplies too, so every power goes up.'), ...(k < 0 ? [mistake(sum(cs.map((c, i) => [i ? -k * c : k * c, pow('x', d - i + e)] as const)), 'A negative in front changes every sign inside.')] : [])]
@@ -131,7 +131,7 @@ const S1003: MathGenerator = {
     const a = n(p, 'a'), b = n(p, 'b')
     if (kind === 'two') { const i = n(p, 'i'), j = n(p, 'j'), at = (u: number, v: number) => `${pow('x', u)}${pow('y', v)}`; return [mistake(sum([[k * a, at(i + 1, j)], [b, 'y']]), first), mistake(sum([[k * a, at(i + 1, j)], [k * b, at(i, j)]]), `The second term’s ${m('y')} adds to the one in front.`), mistake(sum([[k * a, at(i, j)], [k * b, at(i, j)]]), 'The letters multiply too, so their exponents add.')] }
     const [j, c, d] = ['j', 'c', 'd'].map((x) => n(p, x))
-    return [mistake(poly([k * a - j * c, k * b + j * d, 0]), 'The minus changes the sign of both terms in the second brackets.'), mistake(poly([k * a + j * c, k * b + j * d, 0]), 'That adds the second part. There’s a minus in front of it.'), mistake(poly([k * a - j * c, k * b, -j * d]), `The ${m(`${j}x`)} multiplies both terms in the second brackets.`)]
+    return [mistake(poly([k * a - j * c, k * b + j * d, 0]), 'The minus changes the sign of both terms in the second set of parentheses.'), mistake(poly([k * a + j * c, k * b + j * d, 0]), 'That adds the second part. There’s a minus in front of it.'), mistake(poly([k * a - j * c, k * b, -j * d]), `The ${m(`${j}x`)} multiplies both terms in the second set of parentheses.`)]
   },
 }
 
@@ -139,8 +139,8 @@ const S1003: MathGenerator = {
 
 const S1004: MathGenerator = {
   id: 'ma.s10.04', v: 1, softTime: [15, 24, 40],
-  when: 'Multiplying out two brackets.',
-  idea: 'Every term in the first brackets multiplies every term in the second, which makes four products. The two in the middle are usually like terms, so they join. `(x + 2)(x + 5)` is `x^2 + 5x + 2x + 10`, or `x^2 + 7x + 10`.',
+  when: 'Multiplying out two sets of parentheses.',
+  idea: 'Every term in the first set of parentheses multiplies every term in the second, which makes four products. The two in the middle are usually like terms, so they join. `(x + 2)(x + 5)` is `x^2 + 5x + 2x + 10`, or `x^2 + 7x + 10`.',
   gen(r, tier) {
     if (tier === 3) {
       if (r.bool()) { const [a, b, c, d] = until(() => { const v = [r.int(1, 5), signed(r, 1, 6), r.int(1, 5), signed(r, 1, 6)]; return v[0] * v[2] > 1 && v[0] * v[3] + v[1] * v[2] !== 0 && !(v[0] === v[2] && v[1] === v[3]) && primitive(v[0], v[1]) && primitive(v[2], v[3]) ? v : null }); return algebra(this.id, tier, { kind: 'xy', a, b, c, d }, `Expand and simplify ${m(`${bin(a, b, 'x', 'y')}${bin(c, d, 'x', 'y')}`)}.`, sum([[a * c, 'x^2'], [a * d + b * c, 'xy'], [b * d, 'y^2']]), 'simplest', 'xy') }
@@ -158,7 +158,7 @@ const S1004: MathGenerator = {
   },
   mistakes(p) {
     const kind = str(p, 'kind'), a = n(p, 'a'), b = n(p, 'b'), two = 'That multiplies only the first terms and the last terms. The two in the middle are missing.'
-    if (kind === 'long') { const q = nums(p, 'q'); return [mistake(poly([q[0], q[1], 0, b * q[2]]), 'Every term in the second brackets gets multiplied by both terms in the first.'), mistake(poly([...q, 0]), `That multiplies by ${m('x')} only. The ${S(b)} multiplies every term too.`), mistake(poly(times([1, -b], q)), `Check the sign of the ${S(b)}: it goes into every product.`)] }
+    if (kind === 'long') { const q = nums(p, 'q'); return [mistake(poly([q[0], q[1], 0, b * q[2]]), 'Every term in the second set of parentheses gets multiplied by both terms in the first.'), mistake(poly([...q, 0]), `That multiplies by ${m('x')} only. The ${S(b)} multiplies every term too.`), mistake(poly(times([1, -b], q)), `Check the sign of the ${S(b)}: it goes into every product.`)] }
     const c = n(p, 'c'), d = n(p, 'd'), [u, v, w] = kind === 'xy' ? ['x^2', 'xy', 'y^2'] : ['x^2', 'x', '']
     return [mistake(sum([[a * c, u], [b * d, w]]), two), mistake(sum([[a * c, u], [a * d + b * c, v], [-b * d, w]]), `Check the last sign: ${S(b)} × ${inside(S(d))} = ${S(b * d)}`.replace(/$/, '.')), mistake(sum([[a * c, u], [b + d, v], [b * d, w]]), 'The middle comes from multiplying across, not from adding the two numbers.'), mistake(sum([[a * c, u], [-(a * d + b * c), v], [b * d, w]]), 'The size of the middle term is right. Check the signs of the two products that make it.'), mistake(sum([[a * c, u], [a * d + b * c, v], [b + d, w]]), 'The last term comes from multiplying the two last parts, not adding them.')]
   },
@@ -168,7 +168,7 @@ const S1004: MathGenerator = {
 
 const S1005: MathGenerator = {
   id: 'ma.s10.05', v: 1, softTime: [12, 18, 28],
-  when: 'Squaring brackets, or multiplying a sum by a difference, in one line.',
+  when: 'Squaring a sum in parentheses, or multiplying a sum by a difference, in one line.',
   idea: '`(a + b)^2` is `a^2 + 2ab + b^2`: the middle part is there twice, so never leave it out. `(a + b)(a − b)` is `a^2 − b^2`, because the middle parts cancel. Spot which one you have before you start.',
   gen(r, tier) {
     const pm = r.bool(), v = tier === 3 && r.bool(0.6) ? 'y' : '', up = tier === 3 && !v
@@ -185,8 +185,8 @@ const S1005: MathGenerator = {
   },
   mistakes(p) {
     const a = n(p, 'a'), b = n(p, 'b'), x = str(p, 'x'), v = str(p, 'v'), X = x === 'x' ? 'x^2' : 'x^4', V = v ? 'y^2' : '', mid = `${x}${v}`
-    if (str(p, 'kind') === 'pm') return [mistake(sum([[a * a, X], [b * b, V]]), 'A plus times a minus is a minus, so the second square is taken away.'), mistake(sum([[a * a, X], [2 * a * b, mid], [-b * b, V]]), 'The middle terms have opposite signs, so they cancel.'), mistake(sum([[a * a, X], [-2 * a * b, mid], [b * b, V]]), 'That squares one set of brackets. The signs here are different, so the middle cancels.'), ...(a > 1 ? [mistake(sum([[a, X], [-b * b, V]]), `The ${a} gets squared too.`)] : [])]
-    return [mistake(sum([[a * a, X], [b * b, V]]), 'The middle term is missing: squaring brackets multiplies them by themselves.'), mistake(sum([[a * a, X], [a * b, mid], [b * b, V]]), 'The middle product comes up twice, so double it.'), mistake(sum([[a * a, X], [2 * a * b, mid], [-b * b, V]]), 'A number times itself is positive, so the last term is added.'), mistake(sum([[a * a, X], [-2 * a * b, mid], [b * b, V]]), 'The middle term takes the sign from inside the brackets.'), ...(a > 1 ? [mistake(sum([[a, X], [2 * a * b, mid], [b * b, V]]), `The ${a} gets squared too.`)] : [])]
+    if (str(p, 'kind') === 'pm') return [mistake(sum([[a * a, X], [b * b, V]]), 'A plus times a minus is a minus, so the second square is taken away.'), mistake(sum([[a * a, X], [2 * a * b, mid], [-b * b, V]]), 'The middle terms have opposite signs, so they cancel.'), mistake(sum([[a * a, X], [-2 * a * b, mid], [b * b, V]]), 'That squares one set of parentheses. The signs here are different, so the middle cancels.'), ...(a > 1 ? [mistake(sum([[a, X], [-b * b, V]]), `The ${a} gets squared too.`)] : [])]
+    return [mistake(sum([[a * a, X], [b * b, V]]), 'The middle term is missing: squaring what’s in parentheses multiplies all of it by itself.'), mistake(sum([[a * a, X], [a * b, mid], [b * b, V]]), 'The middle product comes up twice, so double it.'), mistake(sum([[a * a, X], [2 * a * b, mid], [-b * b, V]]), 'A number times itself is positive, so the last term is added.'), mistake(sum([[a * a, X], [-2 * a * b, mid], [b * b, V]]), 'The middle term takes the sign from inside the parentheses.'), ...(a > 1 ? [mistake(sum([[a, X], [2 * a * b, mid], [b * b, V]]), `The ${a} gets squared too.`)] : [])]
   },
 }
 
@@ -223,11 +223,11 @@ const S1006: MathGenerator = {
   },
   mistakes(p) {
     const kind = str(p, 'kind'), first = 'That divides only the first term. Every term gets divided by what you take out.'
-    if (kind === 'group') { const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)); return [mistake(`${bin(1, c)}${bin(a, -b)}`, `${back}: the sign of the ${Math.abs(b)} isn’t right.`), mistake(`${term(a * b, 'x')}${bin(1, c)}`, 'The parts left over are added, not multiplied. Put them in brackets.'), mistake(`${bin(1, c)}^2${bin(a, b)}`, 'The brackets come out once.')] }
+    if (kind === 'group') { const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)); return [mistake(`${bin(1, c)}${bin(a, -b)}`, `${back}: the sign of the ${Math.abs(b)} isn’t right.`), mistake(`${term(a * b, 'x')}${bin(1, c)}`, 'The parts left over are added, not multiplied. Put them in parentheses.'), mistake(`${bin(1, c)}^2${bin(a, b)}`, 'The parentheses come out once.')] }
     const g = n(p, 'g')
-    if (kind === 'xy') { const [a, b, i, j] = ['a', 'b', 'i', 'j'].map((k) => n(p, k)), f = `${g}${pow('x', i)}${pow('y', j)}`; return [mistake(`${f}${br(sum([[a, 'x'], [-b, 'y']]))}`, `${back}: a sign inside the brackets isn’t right.`), mistake(`${f}${br(sum([[a, 'x'], [b, '']]))}`, `The second term still has a ${m('y')} left over.`), mistake(`${f}${br(sum([[a, 'x'], [g * b, 'y']]))}`, first)] }
+    if (kind === 'xy') { const [a, b, i, j] = ['a', 'b', 'i', 'j'].map((k) => n(p, k)), f = `${g}${pow('x', i)}${pow('y', j)}`; return [mistake(`${f}${br(sum([[a, 'x'], [-b, 'y']]))}`, `${back}: a sign inside the parentheses isn’t right.`), mistake(`${f}${br(sum([[a, 'x'], [b, '']]))}`, `The second term still has a ${m('y')} left over.`), mistake(`${f}${br(sum([[a, 'x'], [g * b, 'y']]))}`, first)] }
     const e = n(p, 'e'), cs = nums(p, 'cs'), f = `${g}${pow('x', e)}`
-    return [mistake(`${f}${br(poly([cs[0], ...cs.slice(1).map((c) => g * c)]))}`, first), ...(cs.at(-1) === 1 ? [mistake(`${f}${br(poly([...cs.slice(0, -1), 0]))}`, 'A term that comes out whole leaves 1 behind, not nothing.')] : []), mistake(`${f}${br(poly([cs[0], ...minus(cs.slice(1))]))}`, `${back}: a sign inside the brackets isn’t right.`)]
+    return [mistake(`${f}${br(poly([cs[0], ...cs.slice(1).map((c) => g * c)]))}`, first), ...(cs.at(-1) === 1 ? [mistake(`${f}${br(poly([...cs.slice(0, -1), 0]))}`, 'A term that comes out whole leaves 1 behind, not nothing.')] : []), mistake(`${f}${br(poly([cs[0], ...minus(cs.slice(1))]))}`, `${back}: a sign inside the parentheses isn’t right.`)]
   },
 }
 
@@ -237,7 +237,7 @@ const S1006: MathGenerator = {
 const hunt = (b: number, c: number, u: number, v: number): string => `Find two numbers that multiply to ${S(c)} and add to ${S(b)}: ${S(u)} and ${S(v)}, since ${S(u)} × ${inside(S(v))} = ${S(c)}`
 const S1007: MathGenerator = {
   id: 'ma.s10.07', v: 1, softTime: [15, 22, 35],
-  when: 'Undoing two brackets that were multiplied, when `x^2` has no number in front.',
+  when: 'Undoing two sets of parentheses that were multiplied, when `x^2` has no number in front.',
   idea: 'In `(x + p)(x + q)` the last term is `p` times `q` and the middle one is `p` plus `q`. So look for two numbers that multiply to the last term and add to the middle one. If the last term is negative, their signs differ.',
   gen(r, tier) {
     if (tier === 3) {
@@ -300,7 +300,7 @@ const S1008: MathGenerator = {
 const S1009: MathGenerator = {
   id: 'ma.s10.09', v: 1, softTime: [10, 18, 30],
   when: 'Spotting squares, so factoring takes one line.',
-  idea: 'One square minus another always splits: `a^2 − b^2 = (a − b)(a + b)`. Three terms with squares at both ends may be one bracket squared: check that the middle is twice the two roots multiplied. A sum of two squares doesn’t factor.',
+  idea: 'One square minus another always splits: `a^2 − b^2 = (a − b)(a + b)`. Three terms with squares at both ends may be one factor squared: check that the middle is twice the two roots multiplied. A sum of two squares doesn’t factor.',
   gen(r, tier) {
     const square = tier > 1 && r.bool(), v = tier === 3 && r.bool() ? 'y' : '', g = tier === 3 && !v ? r.int(2, 5) : 1
     const [a, b] = until(() => { const a = tier === 1 ? 1 : r.int(tier === 2 ? (square ? 1 : 2) : 1, 5), b = r.int(tier === 1 ? 2 : 1, tier === 1 ? 12 : 9); return primitive(a, b) && g * a * a <= 60 && g * b * b <= 200 && a + b > 2 ? [a, b] : null })
@@ -317,13 +317,13 @@ const S1009: MathGenerator = {
     const lead: Step[] = g > 1 ? [say(`Take out the ${g} every term shares first: it leaves ${m(s ? sum([[a * a, 'x^2'], [2 * a * b * s, `x${v}`], [b * b, V]]) : sum([[a * a, 'x^2'], [-b * b, V]]))}.`)] : []
     const each = [...(a > 1 ? [sq(term(a, 'x'), a, 'x^2')] : []), ...(b > 1 ? [sq(term(b, v), b, V)] : [])], ends = `Both ends are squares: ${each.join(', and ')}.`
     if (!s) return [...lead, say(ends), end(`One square minus another: ${m(turned ? `${br(sum([[b, ''], [-1, 'x']]))}${br(sum([[b, ''], [1, 'x']]))}` : `${g > 1 ? g : ''}${bin(a, -b, 'x', v)}${bin(a, b, 'x', v)}`)}`, p)]
-    return [...lead, say(ends), say(`Twice the two multiplied is the middle term: ${eq(`2 · ${term(a, 'x')} · ${term(b, v)}`, term(2 * a * b, `x${v}`))}`), end(`So it’s one bracket squared, with the middle term’s sign: ${m(`${g > 1 ? g : ''}${bin(a, s * b, 'x', v)}^2`)}`, p)]
+    return [...lead, say(ends), say(`Twice the two multiplied is the middle term: ${eq(`2 · ${term(a, 'x')} · ${term(b, v)}`, term(2 * a * b, `x${v}`))}`), end(`So it’s one factor squared, with the middle term’s sign: ${m(`${g > 1 ? g : ''}${bin(a, s * b, 'x', v)}^2`)}`, p)]
   },
   mistakes(p) {
     const [a, b, s, g] = ['a', 'b', 's', 'g'].map((k) => n(p, k)), v = str(p, 'v'), pre = g > 1 ? g : '', f = (t: number) => bin(a, t, 'x', v), out: Mistake[] = []
-    if (!s) out.push(mistake(`${pre}${f(-b)}^2`, 'Squaring that leaves a middle term. One bracket has a plus and the other a minus, so it cancels.'), mistake(`${pre}${f(b)}^2`, 'Squaring that leaves a middle term. One bracket has a plus and the other a minus, so it cancels.'), ...(b * b !== b ? [mistake(`${pre}${bin(a, -b * b, 'x', v)}${bin(a, b * b, 'x', v)}`, `Use the number whose square is ${b * b}, which is ${b}.`)] : []))
-    else out.push(mistake(`${pre}${f(-s * b)}^2`, 'The sign in the bracket comes from the middle term.'), mistake(`${pre}${f(-b)}${f(b)}`, 'Those signs would make the middle term cancel, and here there is one.'))
-    if (p.params.turned === true) out.push(mistake(`${bin(1, -b)}${bin(1, b)}`, `The ${b * b} comes first and ${m('x^2')} is taken away, so the order in the minus bracket matters.`))
+    if (!s) out.push(mistake(`${pre}${f(-b)}^2`, 'Squaring that leaves a middle term. One factor has a plus and the other a minus, so it cancels.'), mistake(`${pre}${f(b)}^2`, 'Squaring that leaves a middle term. One factor has a plus and the other a minus, so it cancels.'), ...(b * b !== b ? [mistake(`${pre}${bin(a, -b * b, 'x', v)}${bin(a, b * b, 'x', v)}`, `Use the number whose square is ${b * b}, which is ${b}.`)] : []))
+    else out.push(mistake(`${pre}${f(-s * b)}^2`, 'The sign inside the parentheses comes from the middle term.'), mistake(`${pre}${f(-b)}${f(b)}`, 'Those signs would make the middle term cancel, and here there is one.'))
+    if (p.params.turned === true) out.push(mistake(`${bin(1, -b)}${bin(1, b)}`, `The ${b * b} comes first and ${m('x^2')} is taken away, so the order in the factor with the minus matters.`))
     if (g > 1) out.push(mistake(s ? `${f(s * b)}^2` : `${f(-b)}${f(b)}`, `The ${g} that came out first is still a factor.`))
     return out
   },
@@ -334,7 +334,7 @@ const S1009: MathGenerator = {
 const S1010: MathGenerator = {
   id: 'ma.s10.10', v: 1, softTime: [22, 28, 42],
   when: 'Factoring four terms with no factor they all share.',
-  idea: 'Take the terms in pairs and factor each pair by itself. If the same bracket turns up in both, it’s a common factor, and it comes out: `x^2(x + 3) + 2(x + 3)` is `(x^2 + 2)(x + 3)`. If the signs don’t match, take a negative out of the second pair.',
+  idea: 'Take the terms in pairs and factor each pair by itself. If the same parentheses turn up in both, that’s a common factor, and it comes out: `x^2(x + 3) + 2(x + 3)` is `(x^2 + 2)(x + 3)`. If the signs don’t match, take a negative out of the second pair.',
   gen(r, tier) {
     // (ax² + b)(cx + d), so the four terms have no like ones.
     if (tier === 3 && r.bool()) { const [a, b, c, d] = until(() => { const v = [r.int(1, 4), signed(r, 1, 7), r.int(1, 4), signed(r, 1, 7)]; return primitive(v[0], v[1]) && primitive(v[2], v[3]) && v[0] * v[2] > 1 ? v : null }); return algebra(this.id, tier, { kind: 'xy', a, b, c, d }, `Factor ${m(sum([[a * c, 'xy'], [a * d, 'x'], [b * c, 'y'], [b * d, '']]))}.`, `${bin(a, b)}${bin(c, d, 'y')}`, 'factored', 'xy') }
@@ -344,7 +344,7 @@ const S1010: MathGenerator = {
   },
   steps(p) {
     const kind = str(p, 'kind'), d = n(p, 'd')
-    if (kind === 'more') { const k = n(p, 'k'); return [say(`The first pair: ${eq(poly([1, d, 0, 0]), `x^2${bin(1, d)}`)}`), say(`The second, taking out a negative: ${eq(poly([-k * k, -k * k * d]), `−${k === 1 ? '' : k * k}${bin(1, d)}`)}`), say(`The same bracket is in both: ${m(`${br(poly([1, 0, -k * k]))}${bin(1, d)}`)}`), end(`The first bracket is a difference of squares, so it splits again: ${m(`${bin(1, -k)}${bin(1, k)}${bin(1, d)}`)}`, p)] }
+    if (kind === 'more') { const k = n(p, 'k'); return [say(`The first pair: ${eq(poly([1, d, 0, 0]), `x^2${bin(1, d)}`)}`), say(`The second, taking out a negative: ${eq(poly([-k * k, -k * k * d]), `−${k === 1 ? '' : k * k}${bin(1, d)}`)}`), say(`The same factor is in both: ${m(`${br(poly([1, 0, -k * k]))}${bin(1, d)}`)}`), end(`The first factor is a difference of squares, so it splits again: ${m(`${bin(1, -k)}${bin(1, k)}${bin(1, d)}`)}`, p)] }
     const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)), one = Math.abs(b) === 1 ? '' : Math.abs(b), s = b < 0 ? '−' : ''
     const [X, L, B] = kind === 'xy' ? [term(a, 'x'), bin(c, d, 'y'), bin(a, b)] : [term(a, 'x^2'), bin(c, d), br(poly([a, 0, b]))]
     const [first, second] = kind === 'xy' ? [sum([[a * c, 'xy'], [a * d, 'x']]), sum([[b * c, 'y'], [b * d, '']])] : [poly([a * c, a * d, 0, 0]), poly([b * c, b * d])]
@@ -352,9 +352,9 @@ const S1010: MathGenerator = {
   },
   mistakes(p) {
     const kind = str(p, 'kind'), d = n(p, 'd')
-    if (kind === 'more') { const k = n(p, 'k'); return [mistake(`${br(poly([1, 0, k * k]))}${bin(1, d)}`, 'Taking a negative out of the second pair leaves a minus in the first bracket.'), mistake(`${bin(1, -k)}^2${bin(1, d)}`, 'A difference of squares splits into a plus and a minus.')] }
+    if (kind === 'more') { const k = n(p, 'k'); return [mistake(`${br(poly([1, 0, k * k]))}${bin(1, d)}`, 'Taking a negative out of the second pair leaves a minus in the first factor.'), mistake(`${bin(1, -k)}^2${bin(1, d)}`, 'A difference of squares splits into a plus and a minus.')] }
     const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)), B = (x: number) => (kind === 'xy' ? bin(a, x) : br(poly([a, 0, x]))), L = (x: number) => (kind === 'xy' ? bin(c, x, 'y') : bin(c, x))
-    return [mistake(`${B(-b)}${L(d)}`, `${back}: the sign that came out of the second pair isn’t right.`), mistake(`${B(b)}${L(-d)}`, `${back}: the sign inside the shared bracket isn’t right.`), mistake(`${B(b)}${L(d)}^2`, 'The shared bracket comes out once.')]
+    return [mistake(`${B(-b)}${L(d)}`, `${back}: the sign that came out of the second pair isn’t right.`), mistake(`${B(b)}${L(-d)}`, `${back}: the sign inside the shared factor isn’t right.`), mistake(`${B(b)}${L(d)}^2`, 'The shared factor comes out once.')]
   },
 }
 
@@ -363,7 +363,7 @@ const S1010: MathGenerator = {
 const S1011: MathGenerator = {
   id: 'ma.s10.11', v: 1, softTime: [15, 25, 35],
   when: 'Factoring one cube plus or minus another.',
-  idea: '`a^3 + b^3 = (a + b)(a^2 − ab + b^2)`, and `a^3 − b^3 = (a − b)(a^2 + ab + b^2)`. The first bracket keeps the sign, the middle of the second has the other one, and the last is always plus. The second bracket never factors.',
+  idea: '`a^3 + b^3 = (a + b)(a^2 − ab + b^2)`, and `a^3 − b^3 = (a − b)(a^2 + ab + b^2)`. The first factor keeps the sign, the middle of the second has the other one, and the last is always plus. The second never factors further.',
   gen(r, tier) {
     const s = r.bool() ? 1 : -1
     const [a, b] = until(() => { const a = tier === 1 ? 1 : r.int(tier === 2 ? 2 : 1, 5), b = r.int(1, tier === 1 ? 10 : 5); return primitive(a, b) && a + b > 2 - (tier === 1 ? 1 : 0) ? [a, b] : null })
@@ -377,14 +377,14 @@ const S1011: MathGenerator = {
     return [
       ...(g > 1 ? [say(`Take out what both terms share first, ${m(`${g}${lead}`)}. It leaves ${m(sum([[a ** 3, 'x^3'], [s * b ** 3, V(3)]]))}.`)] : []),
       say(`Both terms are cubes: ${[...(a > 1 ? [cu(a, 'x', 'x^3')] : []), ...(b > 1 || !v ? [cu(b, v, V(3))] : [])].join(', and ')}.`),
-      say(`The first bracket keeps the sign: ${m(bin(a, s * b, 'x', v))}`),
+      say(`The first factor keeps the sign: ${m(bin(a, s * b, 'x', v))}`),
       end(`The second has the squares and the product, with the other sign: ${m(cubes(a, s * b, v, g, lead))}`, p),
     ]
   },
   mistakes(p) {
     const [a, b, s, g] = ['a', 'b', 's', 'g'].map((k) => n(p, k)), v = str(p, 'v'), lead = str(p, 'lead'), t = s * b, pre = `${g > 1 ? g : ''}${lead}`, V = (k: number) => (v ? pow('y', k) : '')
     const second = (mid: number, last: number) => br(sum([[a * a, 'x^2'], [mid, `x${v}`], [last, V(2)]]))
-    return [mistake(`${pre}${bin(a, t, 'x', v)}^3`, 'Cubing a bracket makes more terms than two. A sum of cubes isn’t the cube of a sum.'), mistake(`${pre}${bin(a, t, 'x', v)}${second(a * t, b * b)}`, 'The middle of the second bracket has the opposite sign to the first.'), mistake(`${pre}${bin(a, t, 'x', v)}${second(-2 * a * t, b * b)}`, 'The middle term isn’t doubled here: it’s just the two multiplied.'), mistake(`${pre}${bin(a, -t, 'x', v)}${second(a * t, b * b)}`, 'The first bracket keeps the sign from the problem.'), mistake(`${pre}${bin(a, t, 'x', v)}${second(-a * t, -b * b)}`, 'The last term is a square, so it’s always added.'), ...(g > 1 ? [mistake(cubes(a, t, v, 1, ''), `What came out first, ${m(`${g}${lead}`)}, is still a factor.`)] : [])]
+    return [mistake(`${pre}${bin(a, t, 'x', v)}^3`, 'Cubing what’s in parentheses makes more than two terms. A sum of cubes isn’t the cube of a sum.'), mistake(`${pre}${bin(a, t, 'x', v)}${second(a * t, b * b)}`, 'The middle of the second factor has the opposite sign to the first.'), mistake(`${pre}${bin(a, t, 'x', v)}${second(-2 * a * t, b * b)}`, 'The middle term isn’t doubled here: it’s just the two multiplied.'), mistake(`${pre}${bin(a, -t, 'x', v)}${second(a * t, b * b)}`, 'The first factor keeps the sign from the problem.'), mistake(`${pre}${bin(a, t, 'x', v)}${second(-a * t, -b * b)}`, 'The last term is a square, so it’s always added.'), ...(g > 1 ? [mistake(cubes(a, t, v, 1, ''), `What came out first, ${m(`${g}${lead}`)}, is still a factor.`)] : [])]
   },
 }
 /** g·lead·(ax + t)(a²x² − atx + t²). */
@@ -398,7 +398,7 @@ function cubes(a: number, t: number, v: string, g: number, lead: string): string
 const S1012: MathGenerator = {
   id: 'ma.s10.12', v: 1, softTime: [22, 32, 45],
   when: 'Choosing which kind of factoring to use, and when to stop.',
-  idea: 'Always take out the common factor first. Then count terms: two may be a difference of squares or cubes, three a pair of brackets, four a grouping. Look at each bracket again, because one may factor further. Stop when none does.',
+  idea: 'Always take out the common factor first. Then count terms: two may be a difference of squares or cubes, three a pair of factors, four a grouping. Look at each factor again, because one may factor further. Stop when none does.',
   gen(r, tier) {
     const g = r.int(2, 6)
     if (tier === 1) { const b = r.int(1, 9), lead = r.bool(0.4) ? 'x' : ''; return algebra(this.id, tier, { kind: 'squares', g, b, lead }, `Factor ${m(sum([[g, lead ? 'x^3' : 'x^2'], [-g * b * b, lead]]))} completely.`, `${g}${lead}${bin(1, -b)}${bin(1, b)}`, 'factored') }
@@ -420,8 +420,8 @@ const S1012: MathGenerator = {
     if (kind === 'squares') { const b = n(p, 'b'), lead = str(p, 'lead'); return [say(`Both terms share ${m(`${g}${lead}`)}: ${eq(sum([[g, lead ? 'x^3' : 'x^2'], [-g * b * b, lead]]), `${g}${lead}${br(poly([1, 0, -b * b]))}`)}`), end(`What’s left is a difference of squares: ${m(`${g}${lead}${bin(1, -b)}${bin(1, b)}`)}`, p)] }
     if (kind === 'three') { const [e, u, v] = ['e', 'u', 'v'].map((k) => n(p, k)), f = `${g}${pow('x', e)}`; return [say(`Every term shares ${m(f)}, so take it out: ${m(`${f}${br(poly([1, u + v, u * v]))}`)}`), say(`${hunt(u + v, u * v, u, v)}.`), end(`So it’s ${m(`${f}${pair(bin(1, u), bin(1, v))}`)}.`, p)] }
     const a = n(p, 'a'), b = n(p, 'b')
-    if (kind === 'four') { const pre = g > 1 ? String(g) : '', sq = poly([a * a, 0, b * b]); return [...(g > 1 ? [say(`Both terms share ${g}, so take it out: ${m(`${g}${br(sum([[a ** 4, 'x^4'], [-(b ** 4), '']]))}`)}`)] : []), say(`It’s a difference of squares: ${m(`${pre}${br(poly([a * a, 0, -b * b]))}${br(sq)}`)}`), say(`The first bracket is another one. ${m(sq)} is a sum of squares, so it stays.`), end(`So it’s ${m(`${pre}${bin(a, -b)}${bin(a, b)}${br(sq)}`)}.`, p)] }
-    if (kind === 'quad' || kind === 'half') { const c = kind === 'quad' ? -b * b : b, mid = c - a * a; return [say(`Treat ${m('x^2')} as one thing: two numbers that multiply to ${S(-a * a * c)} and add to ${S(mid)} are ${S(-a * a)} and ${S(c)}.`), say(`So it’s ${m(`${br(poly([1, 0, -a * a]))}${br(poly([1, 0, c]))}`)}, and ${kind === 'quad' ? 'both brackets are differences of squares' : 'the first bracket is a difference of squares'}.`), end(`So it’s ${m(`${bin(1, -a)}${bin(1, a)}${kind === 'quad' ? `${bin(1, -b)}${bin(1, b)}` : br(poly([1, 0, b]))}`)}.`, p)] }
+    if (kind === 'four') { const pre = g > 1 ? String(g) : '', sq = poly([a * a, 0, b * b]); return [...(g > 1 ? [say(`Both terms share ${g}, so take it out: ${m(`${g}${br(sum([[a ** 4, 'x^4'], [-(b ** 4), '']]))}`)}`)] : []), say(`It’s a difference of squares: ${m(`${pre}${br(poly([a * a, 0, -b * b]))}${br(sq)}`)}`), say(`The first factor is another one. ${m(sq)} is a sum of squares, so it stays.`), end(`So it’s ${m(`${pre}${bin(a, -b)}${bin(a, b)}${br(sq)}`)}.`, p)] }
+    if (kind === 'quad' || kind === 'half') { const c = kind === 'quad' ? -b * b : b, mid = c - a * a; return [say(`Treat ${m('x^2')} as one thing: two numbers that multiply to ${S(-a * a * c)} and add to ${S(mid)} are ${S(-a * a)} and ${S(c)}.`), say(`So it’s ${m(`${br(poly([1, 0, -a * a]))}${br(poly([1, 0, c]))}`)}, and ${kind === 'quad' ? 'both factors are differences of squares' : 'the first factor is a difference of squares'}.`), end(`So it’s ${m(`${bin(1, -a)}${bin(1, a)}${kind === 'quad' ? `${bin(1, -b)}${bin(1, b)}` : br(poly([1, 0, b]))}`)}.`, p)] }
     const c = n(p, 'c'), d = n(p, 'd')
     return [say(`Every term shares ${m(`${g}x`)}, so take it out: ${m(`${g}x${br(poly([a * c, a * d + b * c, b * d]))}`)}`), say(`Multiply the ends: ${a * c} × ${inside(S(b * d))} = ${S(a * b * c * d)}. The two numbers that multiply to it and add to ${S(a * d + b * c)} are ${S(a * d)} and ${S(b * c)}.`), end(`Splitting the middle with them gives ${m(`${g}x${bin(a, b)}${bin(c, d)}`)}.`, p)]
   },
@@ -430,8 +430,8 @@ const S1012: MathGenerator = {
     if (kind === 'squares') { const b = n(p, 'b'), lead = str(p, 'lead'), f = `${g}${lead}`; return [mistake(`${bin(1, -b)}${bin(1, b)}`, kept(f)), mistake(`${f}${bin(1, -b)}^2`, 'A difference of squares splits into a plus and a minus.'), ...(lead ? [mistake(`${g}${bin(1, -b)}${bin(1, b)}`, `Both terms had an ${m('x')} too, so it comes out with the ${g}.`)] : [])] }
     if (kind === 'three') { const [e, u, v] = ['e', 'u', 'v'].map((k) => n(p, k)), f = `${g}${pow('x', e)}`; return [mistake(`${bin(1, u)}${bin(1, v)}`, kept(f)), mistake(`${f}${bin(1, -u)}${bin(1, -v)}`, `${back}: the middle term has the wrong sign.`), mistake(`${f}${bin(1, u)}${bin(1, -v)}`, `${back}: the last term has the wrong sign.`), mistake(`${f}${bin(1, -u)}${bin(1, v)}`, `${back}: the last term has the wrong sign.`)] }
     const a = n(p, 'a'), b = n(p, 'b'), pre = g > 1 ? String(g) : ''
-    if (kind === 'four') return [mistake(`${pre}${bin(a, -b)}^2${bin(a, b)}^2`, 'A sum of squares doesn’t split, so that bracket stays as it is.'), ...(g > 1 ? [mistake(`${bin(a, -b)}${bin(a, b)}${br(poly([a * a, 0, b * b]))}`, kept(pre))] : [])]
-    if (kind === 'quad') return [mistake(`${bin(1, -a)}^2${bin(1, -b)}^2`, 'Each difference of squares splits into a plus and a minus.'), mistake(`${bin(1, -a)}${bin(1, -b)}`, `That treats ${m('x^2')} as ${m('x')}. Each bracket has ${m('x^2')} in it, and splits again.`)]
+    if (kind === 'four') return [mistake(`${pre}${bin(a, -b)}^2${bin(a, b)}^2`, 'A sum of squares doesn’t split, so that factor stays as it is.'), ...(g > 1 ? [mistake(`${bin(a, -b)}${bin(a, b)}${br(poly([a * a, 0, b * b]))}`, kept(pre))] : [])]
+    if (kind === 'quad') return [mistake(`${bin(1, -a)}^2${bin(1, -b)}^2`, 'Each difference of squares splits into a plus and a minus.'), mistake(`${bin(1, -a)}${bin(1, -b)}`, `That treats ${m('x^2')} as ${m('x')}. Each factor has ${m('x^2')} in it, and splits again.`)]
     if (kind === 'half') return [mistake(`${bin(1, -a)}^2${br(poly([1, 0, b]))}`, 'A difference of squares splits into a plus and a minus.'), mistake(`${br(poly([1, 0, a * a]))}${br(poly([1, 0, -b]))}`, `${back}: the middle term has the wrong sign.`)]
     const c = n(p, 'c'), d = n(p, 'd')
     return [mistake(`${bin(a, b)}${bin(c, d)}`, kept(`${g}x`)), mistake(`${g}${bin(a, b)}${bin(c, d)}`, `Every term had an ${m('x')} too, so it comes out with the ${g}.`), mistake(`${g}x${bin(a, -b)}${bin(c, -d)}`, `${back}: the middle term has the wrong sign.`)]

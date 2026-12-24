@@ -3,9 +3,13 @@
 // the generator or card has replaced the one that went wrong.
 
 import { display } from '../app/keypad.ts'
+import { markable, spotAt, type Spot } from '../diagram/mark.ts'
+import type { Diagram } from '../diagram/types.ts'
 import type { Derived } from '../engine/fold.ts'
 import { pretty } from '../gen/math/alg/expr.ts'
+import { makeMath, mathById, PICTURED } from '../gen/math/index.ts'
 import { byId } from '../gen/mental/index.ts'
+import type { Tier } from '../gen/mental/types.ts'
 import { genParts, reportLine } from '../gen/mental/report.ts'
 import { cardById, genById } from '../subjects/ftc/catalog.ts'
 import { answerOf, titleOf } from '../subjects/items.ts'
@@ -16,7 +20,7 @@ const num = (s: string) => (/^-?[\d.]+(\/\d+)?$/.test(s) ? display(s.replace('-'
 /** The version of a generator, technique or card that's in the app now. */
 const current = (id: string): number | undefined => {
   const card = cardById.get(id)
-  return card ? card.v ?? 1 : byId.get(id)?.v ?? genById.get(id)?.v
+  return card ? card.v ?? 1 : byId.get(id)?.v ?? mathById.get(id)?.v ?? genById.get(id)?.v
 }
 const replaced = (gen: string) => {
   const { tech, v } = genParts(gen)
@@ -24,13 +28,26 @@ const replaced = (gen: string) => {
   return now !== undefined && Number.isFinite(v) && now > v
 }
 
-export interface MarkedRow { prompt: string; ans: string; resp: string; from: string; report: (note: string) => string }
+/** The question's picture, with where the answer and the learner's mark sit when it was answered on the picture. */
+export interface Pictured { diagram: Diagram; mark?: Spot | null; right?: Spot | null }
+export interface MarkedRow { prompt: string; ans: string; resp: string; from: string; picture?: Pictured; report: (note: string) => string }
+
+/** The log keeps a question's words and seed, so its picture is made again; only when that gives the same question. */
+function pictureOf(e: Extract<Stored, { k: 'at' }>): Pictured | null {
+  const g = mathById.get(e.skill)
+  if (!g || !PICTURED.has(g.id) || e.gen !== `${g.id}@${g.v}`) return null
+  const { prompt, diagram, answer } = makeMath(g, e.seed, e.tier as Tier)
+  if (!diagram || prompt !== e.prompt) return null
+  return answer.kind === 'spot' && markable(diagram) ? { diagram, mark: spotAt(diagram, e.resp), right: spotAt(diagram, e.ans) } : { diagram }
+}
 
 /** An answer marked "I was right" or reported. */
 export function markedRow(e: Stored): MarkedRow | null {
   if (e.k === 'at') {
     if (replaced(e.gen)) return null
+    const picture = pictureOf(e)
     return {
+      ...(picture ? { picture } : {}),
       prompt: e.prompt, ans: num(e.ans), resp: num(e.resp), from: `${e.gen}, tier ${e.tier}, seed ${e.seed}`,
       report: (note) => reportLine({ gen: e.gen, tier: e.tier, seed: e.seed, prompt: e.prompt, ans: e.ans, resp: e.resp, note }),
     }

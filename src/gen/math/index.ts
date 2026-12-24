@@ -22,6 +22,8 @@ import type { MathGenerator, Problem, Tier } from './types.ts'
 const PLACE = new Map(MATH_SKILLS.map((s, i) => [s.id, i]))
 export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S3, ...S4, ...S5, ...S6, ...S7, ...S10, ...S11, ...S17, ...S22, ...PICTURES]
   .sort((a, b) => (PLACE.get(a.id) ?? 0) - (PLACE.get(b.id) ?? 0))
+/** The skills whose problems can have a picture. */
+export const PICTURED: ReadonlySet<string> = new Set([...S17, ...S22, ...PICTURES].map((g) => g.id))
 export const mathById: ReadonlyMap<string, MathGenerator> = new Map(GENERATORS.map((g) => [g.id, g]))
 
 export { MATH_SKILLS, skillById, STRANDS } from './map.ts'

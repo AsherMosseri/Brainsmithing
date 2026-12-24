@@ -110,7 +110,7 @@ const S602: MathGenerator = {
     if (kind === 'kk') { const k = g('k'), j = g('j'); return [mistake(term(k * j, `x^${a * b}`), mult), mistake(term(k + j, `x^${a + b}`), 'The exponent is right, but the numbers in front multiply.')] }
     if (kind === 'mix') { const c = g('c'); return [mistake(pow('x', a * b - c), mult), mistake(`x^${a + b + c}`, 'The bottom’s exponent subtracts, because it divides.')] }
     const [c, d, k, j] = ['c', 'd', 'k', 'j'].map(g)
-    if (kind === 'two') { const e = g('e'); return [mistake(`${k * j}${pow('x', a * e + c)}${pow('y', b * e + d)}`, 'The number inside the brackets gets the power too.'), mistake(`${k ** e * j}${pow('x', a + e + c)}${pow('y', b + e + d)}`, add), mistake(`${k * e * j}${pow('x', a * e + c)}${pow('y', b * e + d)}`, 'The number inside gets the power: multiply it by itself, not by the exponent.')] }
+    if (kind === 'two') { const e = g('e'); return [mistake(`${k * j}${pow('x', a * e + c)}${pow('y', b * e + d)}`, 'The number inside the parentheses gets the power too.'), mistake(`${k ** e * j}${pow('x', a + e + c)}${pow('y', b + e + d)}`, add), mistake(`${k * e * j}${pow('x', a * e + c)}${pow('y', b * e + d)}`, 'The number inside gets the power: multiply it by itself, not by the exponent.')] }
     return [mistake(`${k - j}${pow('x', a - c)}${pow('y', b - d)}`, 'The letters are right, but the numbers divide.'), mistake(`${k / j}${pow('x', a + c)}${pow('y', b + d)}`, 'That adds the exponents. Dividing takes copies away.')]
   },
 }
@@ -256,7 +256,7 @@ const rads = (ts: readonly (readonly [number | Frac, number])[]): string => sum(
 const S606: MathGenerator = {
   id: 'ma.s6.06', v: 1, softTime: [8, 18, 35],
   when: 'Combining square roots without turning them into decimals.',
-  idea: 'Roots add like letters: `2√3 + 5√3 = 7√3`, but `√2 + √3` stays as it is. Simplify each root first, because a match may be hiding. Roots multiply inside: `√2 · √8 = √16 = 4`. In brackets, multiply every pair.',
+  idea: 'Roots add like letters: `2√3 + 5√3 = 7√3`, but `√2 + √3` stays as it is. Simplify each root first, because a match may be hiding. Roots multiply inside: `√2 · √8 = √16 = 4`. In parentheses, multiply every pair.',
   gen(r, tier) {
     const ask = (e: string) => `Simplify ${m(e)}.`
     if (tier === 1) { const k = r.pick(FREE), a = r.int(2, 9), b = signed(r, 1, 8, 0.4); return a + b === 0 ? this.gen(r, tier) : algebra(this.id, tier, { kind: 'like', a, b, k }, ask(rads([[a, k], [b, k]])), rad(a + b, k), 'radical') }
@@ -273,7 +273,7 @@ const S606: MathGenerator = {
   },
   steps(p) {
     const kind = str(p, 'kind'), g = (x: string) => n(p, x)
-    if (kind === 'like') { const [a, b, k] = ['a', 'b', 'k'].map(g); return [say(`Both are lots of ${m(`√${k}`)}, so count them like any other thing: ${S(a)} ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${S(a + b)}`), end(`So it’s ${m(rad(a + b, k))}.`, p)] }
+    if (kind === 'like') { const [a, b, k] = ['a', 'b', 'k'].map(g); return [say(`Both are multiples of ${m(`√${k}`)}, so count them like any other thing: ${S(a)} ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${S(a + b)}`), end(`So it’s ${m(rad(a + b, k))}.`, p)] }
     if (kind === 'hidden') {
       const [k, a, b, c, d] = ['k', 'a', 'b', 'c', 'd'].map(g), one = (o: number, i: number) => eq(rad(Math.abs(o), i * i * k), rad(Math.abs(o) * i, k))
       return [say(`Simplify the first root: ${one(c, a)}`), say(`And the second: ${one(d, b)}`), end(`Now they match: ${eq(rads([[c * a, k], [d * b, k]]), rad(c * a + d * b, k))}`, p)]
@@ -295,7 +295,7 @@ const S606: MathGenerator = {
     if (kind === 'hidden') { const [k, a, b, c, d] = ['k', 'a', 'b', 'c', 'd'].map(g), inside = a * a * k + (d < 0 ? -1 : 1) * b * b * k; return [...(inside > 0 ? [mistake(rad(1, inside), 'Roots don’t add inside. Simplify each one, then add the ones that match.')] : []), mistake(rad(c * a - d * b, k) , 'Check the sign between the two roots.'), mistake(rad(c * a * a + d * b * b, k), 'A square comes out of the root as its root, not as itself.')] }
     if (kind === 'times') { const [a, b, c] = ['a', 'b', 'c'].map(g), [k, j] = outOf(a * b); return [mistake(rad(c, a + b), 'That adds the numbers inside. Roots multiply inside.'), mistake(rad(c * k * k, j), 'A square comes out of the root as its root, not as itself.'), ...(c > 1 ? [mistake(rad(c + k, j), 'The number already in front multiplies what comes out.')] : [])] }
     const [a, b, c, d, k] = ['a', 'b', 'c', 'd', 'k'].map(g)
-    return [mistake(rads([[a * c, 1], [b * d, k]]), 'That multiplies only the first parts and the last parts. Every part in one bracket multiplies every part in the other.'), mistake(rads([[a * c + b * d * k, 1]]), 'The two middle parts are missing.'), mistake(rads([[a * c + b * d, 1], [a * d + b * c, k]]), 'A root times itself is the number inside, so the last part is bigger.')]
+    return [mistake(rads([[a * c, 1], [b * d, k]]), 'That multiplies only the first parts and the last parts. Every part in one set of parentheses multiplies every part in the other.'), mistake(rads([[a * c + b * d * k, 1]]), 'The two middle parts are missing.'), mistake(rads([[a * c + b * d, 1], [a * d + b * c, k]]), 'A root times itself is the number inside, so the last part is bigger.')]
   },
 }
 

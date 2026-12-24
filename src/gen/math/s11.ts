@@ -50,7 +50,7 @@ const S1101: MathGenerator = {
   mistakes(p) {
     const kind = str(p, 'kind'), [a, h, c, k] = ['a', 'h', 'c', 'k'].map((x) => n(p, x)), v = c * c * k, root = rad(c, k)
     if (kind === 'none') { const t = Math.sqrt(h - k); return Number.isInteger(t) ? [mistake(both(-t, t), 'What the square equals is negative, and a square never is.')] : [mistake('0', 'Check: 0 squared is 0, not a negative number.')] }
-    if (kind === 'shift') return [mistake(k === 1 ? N(c - h) : over(-h, c, k, 1), 'That’s a solution, and there’s another: the square root can be negative too.'), mistake(k === 1 ? both(c + h, h - c) : surds(h, c, k), 'Do the opposite to undo the number inside the brackets.'), mistake(both(v - h, -v - h), 'Take the square root before undoing what’s in the brackets.')]
+    if (kind === 'shift') return [mistake(k === 1 ? N(c - h) : over(-h, c, k, 1), 'That’s a solution, and there’s another: the square root can be negative too.'), mistake(k === 1 ? both(c + h, h - c) : surds(h, c, k), 'Do the opposite to undo the number inside the parentheses.'), mistake(both(v - h, -v - h), 'Take the square root before undoing what’s in the parentheses.')]
     return [mistake(root, 'That’s a solution, and there’s another: a negative number has the same square.'), mistake(both(-v, v), 'That’s what the square is. Take its square root.'), ...(a > 1 ? [mistake(k === 1 ? both(-c * a, c * a) : surds(0, c * a, k), `Divide by ${a} before taking the square root.`)] : []), ...(v % 2 === 0 ? [mistake(both(-v / 2, v / 2), 'That halves it. The square root is the number that multiplies by itself.')] : [])]
   },
 }
@@ -59,8 +59,8 @@ const S1101: MathGenerator = {
 
 const S1102: MathGenerator = {
   id: 'ma.s11.02', v: 1, softTime: [10, 25, 45],
-  when: 'Solving a quadratic that comes apart into brackets.',
-  idea: 'If two things multiply to 0, one of them is 0. So get 0 on one side, factor the other, and make each bracket 0 in turn. `(x − 3)(x + 5) = 0` gives 3 and −5: the signs are the opposite of what’s in the brackets.',
+  when: 'Solving a quadratic that comes apart into factors.',
+  idea: 'If two things multiply to 0, one of them is 0. So get 0 on one side, factor the other, and make each factor 0 in turn. `(x − 3)(x + 5) = 0` gives 3 and −5: the signs are the opposite of what’s in the parentheses.',
   gen(r, tier) {
     const ask = (e: string) => `Solve ${m(e)}.${ALL}`
     if (tier === 1) {
@@ -80,16 +80,16 @@ const S1102: MathGenerator = {
     const kind = str(p, 'kind'), [a, b, c, d, e, f] = ['a', 'b', 'c', 'd', 'e', 'f'].map((x) => n(p, x)), [A, B, C] = [a * c, a * d + b * c, b * d]
     const F1 = b === 0 && a === 1 ? 'x' : bin(a, b), F2 = bin(c, d), one = (k: number, h: number) => `if ${is(poly([k, h]), 0)}, then ${is('x', N(frac(-h, k)))}`, same = a === c && b === d
     const lines: Step[] = kind === 'given' ? [] : [...(kind === 'move' ? [say(`Get 0 on the right by taking ${m(poly([e, f]))} from both sides: ${is(poly([A, B, C]), 0)}`)] : []), say(`Factor: ${is(same ? `${F1}^2` : `${F1}${F2}`, 0)}`)]
-    if (same) return [...lines, end(`Both brackets are the same, so there’s one solution: ${is('x', N(frac(-b, a)))}`, p)]
+    if (same) return [...lines, end(`Both factors are the same, so there’s one solution: ${is('x', N(frac(-b, a)))}`, p)]
     return [...lines, say('One of the two has to be 0.'), say(`${b === 0 && a === 1 ? `Either ${is('x', 0)}` : one(a, b).replace('if', 'If')}, and ${one(c, d)}.`), end(`So ${orBoth(frac(-b, a), frac(-d, c))}.`, p)]
   },
   mistakes(p) {
     const [a, b, c, d, e, f] = ['a', 'b', 'c', 'd', 'e', 'f'].map((x) => n(p, x)), kind = str(p, 'kind'), u = frac(-b, a), v = frac(-d, c)
-    const out: Mistake[] = [mistake(both(frac(b, a), frac(d, c)), 'Those have the opposite signs. Each bracket has to come out as 0.')]
+    const out: Mistake[] = [mistake(both(frac(b, a), frac(d, c)), 'Those have the opposite signs. Each factor has to come out as 0.')]
     if (a > 1) out.push(mistake(both(-b, v), `The ${a} matters: solve ${is(poly([a, b]), 0)} all the way.`))
     if (b === 0) out.push(mistake(N(v), `${m('x')} by itself is a factor too, so ${is('x', 0)} is a solution.`))
     if (kind === 'move' && f && !e) out.push(mistake(both(frac(f - b, a), frac(f - d, c)), 'That only works when the other side is 0. Move everything to one side first.'))
-    if (!(a === c && b === d)) out.push(mistake(N(u), 'That’s a solution, and there’s another from the other bracket.'), mistake(N(v), 'That’s a solution, and there’s another from the other bracket.'))
+    if (!(a === c && b === d)) out.push(mistake(N(u), 'That’s a solution, and there’s another from the other factor.'), mistake(N(v), 'That’s a solution, and there’s another from the other factor.'))
     return out
   },
 }
@@ -98,7 +98,7 @@ const S1102: MathGenerator = {
 
 const S1103: MathGenerator = {
   id: 'ma.s11.03', v: 1, softTime: [10, 28, 40],
-  when: 'Turning any quadratic into one squared bracket, even when it won’t factor.',
+  when: 'Turning any quadratic into something squared, even when it won’t factor.',
   idea: 'Halve the number in front of `x`, then square it. For `x^2 + 6x`, half of 6 is 3 and 3 squared is 9, so `x^2 + 6x + 9 = (x + 3)^2`. Add the same number to both sides, and the equation has just one `x` in it.',
   gen(r, tier) {
     if (tier === 1) {
@@ -132,7 +132,7 @@ const S1103: MathGenerator = {
     if (p.answer.kind !== 'math') return []
     const [h, c, k] = ['h', 'c', 'k'].map((x) => n(p, x)), at = (a: number) => (k === 1 ? both(-c + a, c + a) : surds(a, c, k))
     const before = c * c * k - h * h
-    return [mistake(at(h), 'Do the opposite to undo the number in the brackets.'), mistake(k === 1 ? N(c - h) : over(-h, c, k, 1), 'That’s a solution, and there’s another: the square root can be negative too.'), mistake(at(0), `The number in the brackets, ${S(h)}, still has to be undone.`), ...(before > 0 ? [mistake(surds(-h, ...outOf(before)), `What’s added to the left has to be added to the right too: ${h * h}.`)] : [])]
+    return [mistake(at(h), 'Do the opposite to undo the number in the parentheses.'), mistake(k === 1 ? N(c - h) : over(-h, c, k, 1), 'That’s a solution, and there’s another: the square root can be negative too.'), mistake(at(0), `The number in the parentheses, ${S(h)}, still has to be undone.`), ...(before > 0 ? [mistake(surds(-h, ...outOf(before)), `What’s added to the left has to be added to the right too: ${h * h}.`)] : [])]
   },
 }
 
@@ -225,7 +225,7 @@ const vertex = (a: number, h: number, k: number): string => `${a === 1 ? '' : te
 const S1106: MathGenerator = {
   id: 'ma.s11.06', v: 1, softTime: [22, 35, 45],
   when: 'Seeing where a parabola turns, straight from its equation.',
-  idea: 'Complete the square, but keep the expression worth the same: whatever you add inside, take away outside. `x^2 + 6x + 2` is `(x + 3)^2 − 9 + 2`, or `(x + 3)^2 − 7`. The turning point is where the bracket is 0, at `x = −3`.',
+  idea: 'Complete the square, but keep the expression worth the same: whatever you add inside, take away outside. `x^2 + 6x + 2` is `(x + 3)^2 − 9 + 2`, or `(x + 3)^2 − 7`. The turning point is where the part in parentheses is 0, at `x = −3`.',
   gen(r, tier) {
     const [a, h, k] = until(() => { const a = tier === 1 ? 1 : tier === 2 ? r.int(2, 5) : r.pick([-1, -2, -3, -4]), h = signed(r, 1, tier === 1 ? 9 : 5), k = signed(r, 1, 12), c = a * h * h + k; return c !== 0 && Math.abs(c) <= 90 ? [a, h, k] : null })
     return algebra(this.id, tier, { a, h, k }, `Write ${m(poly([a, 2 * a * h, a * h * h + k]))} ${FORM}.`, vertex(a, h, k), 'vertex')
@@ -235,11 +235,11 @@ const S1106: MathGenerator = {
     const half = `Half of ${S(2 * h)} is ${S(h)}, and ${S(h)} squared is ${h * h}`
     if (a === 1) return [say(`${half}, so ${is(poly([1, 2 * h, h * h]), `${bin(1, h)}^2`)}.`), say(`Take that ${h * h} away again to keep the value the same: ${eq(poly([1, 2 * h, c]), `${bin(1, h)}^2 − ${h * h} ${signOf(c)} ${Math.abs(c)}`)}`), end(`Together: ${m(vertex(a, h, k))}`, p)]
     const out = a === -1 ? '−' : N(a)
-    return [say(`Take ${S(a)} out of the first two terms: ${eq(poly([a, 2 * a * h, c]), `${out}${br(poly([1, 2 * h, 0]))} ${signOf(c)} ${Math.abs(c)}`)}`), say(`${half}. Adding ${h * h} inside the brackets really adds ${S(a)} × ${h * h} = ${S(a * h * h)}`), say(`So take ${S(a * h * h)} away outside: ${S(c)} − ${inside(S(a * h * h))} = ${S(k)}`), end(`That gives ${m(vertex(a, h, k))}.`, p)]
+    return [say(`Take ${S(a)} out of the first two terms: ${eq(poly([a, 2 * a * h, c]), `${out}${br(poly([1, 2 * h, 0]))} ${signOf(c)} ${Math.abs(c)}`)}`), say(`${half}. Adding ${h * h} inside the parentheses really adds ${S(a)} × ${h * h} = ${S(a * h * h)}`), say(`So take ${S(a * h * h)} away outside: ${S(c)} − ${inside(S(a * h * h))} = ${S(k)}`), end(`That gives ${m(vertex(a, h, k))}.`, p)]
   },
   mistakes(p) {
     const [a, h, k] = ['a', 'h', 'k'].map((x) => n(p, x)), c = a * h * h + k
-    return [mistake(vertex(a, -h, k), 'The sign in the bracket is the same as the middle term’s.'), mistake(vertex(a, h, c), 'What you add inside to make the square has to be taken away outside.'), mistake(vertex(a, h, c + a * h * h), 'What’s added inside is taken away outside, not added again.'), ...(a !== 1 ? [mistake(vertex(a, h, c - h * h), `The ${S(a)} in front multiplies the ${h * h} added inside, so ${S(a * h * h)} was really added.`)] : []), mistake(vertex(a, 2 * h, c - a * 4 * h * h), 'Halve the middle number before it goes in the bracket.')]
+    return [mistake(vertex(a, -h, k), 'The sign in the parentheses is the same as the middle term’s.'), mistake(vertex(a, h, c), 'What you add inside to make the square has to be taken away outside.'), mistake(vertex(a, h, c + a * h * h), 'What’s added inside is taken away outside, not added again.'), ...(a !== 1 ? [mistake(vertex(a, h, c - h * h), `The ${S(a)} in front multiplies the ${h * h} added inside, so ${S(a * h * h)} was really added.`)] : []), mistake(vertex(a, 2 * h, c - a * 4 * h * h), 'Halve the middle number before it goes in the parentheses.')]
   },
 }
 
@@ -262,19 +262,19 @@ const S1108: MathGenerator = {
   },
   steps(p) {
     const kind = str(p, 'kind'), a = n(p, 'a'), lead = a === 1 ? '' : a === -1 ? '−' : N(a)
-    if (kind === 'pairs') { const [u, v] = ['u', 'v'].map((x) => n(p, x)); return [say(`Multiply the brackets first: ${eq(`${bin(1, u)}${bin(1, v)}`, poly([1, u + v, u * v]))}`), end(`Then multiply every term by ${S(a)}: ${m(poly([a, a * (u + v), a * u * v]))}`, p)] }
+    if (kind === 'pairs') { const [u, v] = ['u', 'v'].map((x) => n(p, x)); return [say(`Multiply the two factors first: ${eq(`${bin(1, u)}${bin(1, v)}`, poly([1, u + v, u * v]))}`), end(`Then multiply every term by ${S(a)}: ${m(poly([a, a * (u + v), a * u * v]))}`, p)] }
     const h = n(p, 'h')
-    if (kind === 'out') { const k = n(p, 'k'); return [say(`Square the bracket first: ${eq(`${bin(1, h)}^2`, poly([1, 2 * h, h * h]))}`), ...(a === 1 ? [] : [say(`Multiply every term by ${S(a)}: ${m(poly([a, 2 * a * h, a * h * h]))}`)]), end(`Put the plain numbers together, ${S(a * h * h)} ${k < 0 ? '−' : '+'} ${Math.abs(k)} = ${S(a * h * h + k)}: ${m(poly([a, 2 * a * h, a * h * h + k]))}`, p)] }
+    if (kind === 'out') { const k = n(p, 'k'); return [say(`Square what’s in parentheses first: ${eq(`${bin(1, h)}^2`, poly([1, 2 * h, h * h]))}`), ...(a === 1 ? [] : [say(`Multiply every term by ${S(a)}: ${m(poly([a, 2 * a * h, a * h * h]))}`)]), end(`Put the plain numbers together, ${S(a * h * h)} ${k < 0 ? '−' : '+'} ${Math.abs(k)} = ${S(a * h * h + k)}: ${m(poly([a, 2 * a * h, a * h * h + k]))}`, p)] }
     const c = n(p, 'c')
-    return [...(a > 1 ? [say(`Take out the ${a}: ${m(`${a}${br(`${bin(1, h)}^2 − ${c * c}`)}`)}`)] : []), say(`${c * c} is ${m(`${c}^2`)}, so it’s one square minus another: ${m(`${lead}${br(`${poly([1, h])} − ${c}`)}${br(`${poly([1, h])} + ${c}`)}`)}`), end(`Tidy each bracket: ${m(`${lead}${bin(1, h - c)}${bin(1, h + c)}`)}`, p)]
+    return [...(a > 1 ? [say(`Take out the ${a}: ${m(`${a}${br(`${bin(1, h)}^2 − ${c * c}`)}`)}`)] : []), say(`${c * c} is ${m(`${c}^2`)}, so it’s one square minus another: ${m(`${lead}${br(`${poly([1, h])} − ${c}`)}${br(`${poly([1, h])} + ${c}`)}`)}`), end(`Tidy each factor: ${m(`${lead}${bin(1, h - c)}${bin(1, h + c)}`)}`, p)]
   },
   mistakes(p) {
     const kind = str(p, 'kind'), a = n(p, 'a')
-    if (kind === 'pairs') { const [u, v] = ['u', 'v'].map((x) => n(p, x)); return [mistake(poly([a, u + v, u * v]), `The ${S(a)} multiplies every term, not just the first.`), mistake(poly([a, 0, a * u * v]), 'The two middle terms are missing.'), mistake(poly([a * a, a * a * (u + v), a * a * u * v]), `The ${S(a)} multiplies once, not each bracket.`), mistake(poly([a, -a * (u + v), a * u * v]), 'The size of the middle term is right, but the sign isn’t.')] }
+    if (kind === 'pairs') { const [u, v] = ['u', 'v'].map((x) => n(p, x)); return [mistake(poly([a, u + v, u * v]), `The ${S(a)} multiplies every term, not just the first.`), mistake(poly([a, 0, a * u * v]), 'The two middle terms are missing.'), mistake(poly([a * a, a * a * (u + v), a * a * u * v]), `The ${S(a)} multiplies once, not each factor.`), mistake(poly([a, -a * (u + v), a * u * v]), 'The size of the middle term is right, but the sign isn’t.')] }
     const h = n(p, 'h')
-    if (kind === 'out') { const k = n(p, 'k'); return [mistake(poly([a, 0, a * h * h + k]), 'Squaring a bracket gives a middle term too.'), mistake(poly([a, a * h, a * h * h + k]), 'The middle product comes up twice, so double it.'), ...(a === 1 ? [] : [mistake(poly([a, 2 * h, h * h + k]), `The ${S(a)} multiplies all three terms of the square.`), mistake(poly([a * a, 2 * a * a * h, a * a * h * h + k]), 'Square the bracket first. The number in front isn’t squared.'), mistake(poly([a, 2 * a * h, a * (h * h + k)]), `The ${S(a)} multiplies only the squared bracket, not the number after it.`)])] }
+    if (kind === 'out') { const k = n(p, 'k'); return [mistake(poly([a, 0, a * h * h + k]), 'Squaring what’s in parentheses gives a middle term too.'), mistake(poly([a, a * h, a * h * h + k]), 'The middle product comes up twice, so double it.'), ...(a === 1 ? [] : [mistake(poly([a, 2 * h, h * h + k]), `The ${S(a)} multiplies all three terms of the square.`), mistake(poly([a * a, 2 * a * a * h, a * a * h * h + k]), 'Square what’s in parentheses first. The number in front isn’t squared.'), mistake(poly([a, 2 * a * h, a * (h * h + k)]), `The ${S(a)} multiplies only the squared part, not the number after it.`)])] }
     const c = n(p, 'c'), f = (u: number, v: number, k = a) => `${k > 1 ? k : ''}${bin(1, u)}${bin(1, v)}`
-    return [mistake(f(h - c * c, h + c * c), `Use the number whose square is ${c * c}, which is ${c}.`), mistake(f(-h - c, -h + c), 'Check the sign of the number that was in the bracket.'), ...(a > 1 ? [mistake(f(h - c, h + c, 1), `The ${a} is still a factor.`)] : []), mistake(f(-c, c), `The ${S(h)} in the bracket goes into both factors.`)].filter((x) => !/x \+ 0|\(x\)/.test(x.text))
+    return [mistake(f(h - c * c, h + c * c), `Use the number whose square is ${c * c}, which is ${c}.`), mistake(f(-h - c, -h + c), 'Check the sign of the number that was in the parentheses.'), ...(a > 1 ? [mistake(f(h - c, h + c, 1), `The ${a} is still a factor.`)] : []), mistake(f(-c, c), `The ${S(h)} in the parentheses goes into both factors.`)].filter((x) => !/x \+ 0|\(x\)/.test(x.text))
   },
 }
 

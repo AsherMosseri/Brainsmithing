@@ -170,7 +170,7 @@ const minusInside = (t: Tree): Tree => {
 const S405: MathGenerator = {
   id: 'ma.s4.05', v: 1, softTime: [12, 18, 28],
   when: 'Working out longer calculations that have powers and negatives in them.',
-  idea: 'Brackets, then powers, then × and ÷, then + and −. 3² means 3 × 3. A power belongs only to what it touches: (−3)² is (−3) × (−3) = 9, but −3² is the opposite of 3², which is −9.',
+  idea: 'Parentheses, then powers, then × and ÷, then + and −. 3² means 3 × 3. A power belongs only to what it touches: (−3)² is (−3) × (−3) = 9, but −3² is the opposite of 3², which is −9.',
   gen(r, tier) {
     const i = (lo: number, hi: number) => r.int(lo, hi), s = (lo: number, hi: number) => signed(r, lo, hi)
     const make = (): Tree => {
@@ -189,7 +189,7 @@ const S405: MathGenerator = {
   slips(p) {
     const t = unpack(str(p, 't')), out: Slip[] = []
     const inner = value(minusInside(t)), times = value(asTimes(t))
-    if (inner !== value(t) && Number.isInteger(inner)) out.push(slip(inner, 'That squares the minus sign too. Without brackets, the power touches only the number, and the minus comes after.'))
+    if (inner !== value(t) && Number.isInteger(inner)) out.push(slip(inner, 'That squares the minus sign too. Without parentheses, the power touches only the number, and the minus comes after.'))
     if (Number.isInteger(times)) out.push(slip(times, 'That multiplies by the small number. A power says how many times to use the number: 3² is 3 × 3.'))
     return [...out, ...orderSlips(t)]
   },
@@ -200,7 +200,7 @@ const S405: MathGenerator = {
 const S407: MathGenerator = {
   id: 'ma.s4.07', v: 1, softTime: [12, 18, 18],
   when: 'Rearranging a calculation without changing its answer.',
-  idea: 'You can add in any order and any grouping, and multiply the same way. A number outside brackets multiplies everything inside: 6 × (40 − 3) = 240 − 18. Subtracting and dividing do depend on the order.',
+  idea: 'You can add in any order and any grouping, and multiply the same way. A number outside parentheses multiplies everything inside: 6 × (40 − 3) = 240 − 18. Subtracting and dividing do depend on the order.',
   gen(r, tier) {
     if (tier === 1) {
       const kind = r.int(0, 1)
@@ -234,7 +234,7 @@ const S407: MathGenerator = {
   },
   slips(p) {
     const kind = str(p, 'kind')
-    if (kind === 'share') { const k = n(p, 'k'), b = n(p, 'b'); return [slip(b, `The ${S(k)} multiplies both numbers in the brackets, not just the first.`), slip(k * b, SIGN)] }
+    if (kind === 'share') { const k = n(p, 'k'), b = n(p, 'b'); return [slip(b, `The ${S(k)} multiplies both numbers in the parentheses, not just the first.`), slip(k * b, SIGN)] }
     if (kind === 'gather') return [slip(n(p, 'a') * n(p, 'b'), 'The groups add up. They don’t multiply.')]
     if (kind === 'opposite') return [slip(frac(1, n(p, 'a')), 'That makes 1 when you multiply. This one adds to 0.'), slip(n(p, 'a'), 'Adding it to itself doubles it. Change the sign.')]
     if (kind === 'flip') return [slip(frac(-n(p, 'b'), n(p, 'a')), 'Keep the sign: a negative times a negative makes 1.'), slip(frac(-n(p, 'a'), n(p, 'b')), 'Adding that makes 0. To make 1 by multiplying, turn it upside down.')]

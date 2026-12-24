@@ -5,6 +5,7 @@
 // newer version, or once it's hidden here (synced, so every device agrees).
 
 import { useEffect, useState } from 'react'
+import { DiagramView } from '../diagram/Diagram.tsx'
 import { checkList } from '../engine/fold.ts'
 import type { Stored } from '../sync/events.ts'
 import { useApp, useDerived } from './ctx.tsx'
@@ -40,7 +41,7 @@ export function Checks() {
           const right = d.fixed[id] === 'right'
           return (
             <li key={id}>
-              <span className="k">{row.prompt}<small>Key {row.ans}, you wrote {row.resp}. {right ? 'Marked right.' : 'Reported.'} From {row.from}.</small></span>
+              <span className="k">{row.prompt}{row.picture && <span className="figure"><DiagramView {...row.picture} /></span>}<small>Key {row.ans}, you wrote {row.resp}. {right ? 'Marked right.' : 'Reported.'} From {row.from}.</small></span>
               {actions(id, row.report(right ? 'marked right' : 'reported'))}
             </li>
           )

@@ -27,7 +27,7 @@ const EVAL: Record<string, { text: (c: number[]) => string; tree: (c: number[], 
 const S502: MathGenerator = {
   id: 'ma.s5.02', v: 1, softTime: [12, 20, 32],
   when: 'Finding what an expression is worth once you know its letters.',
-  idea: 'Put the number in place of the letter, in brackets if it’s negative, then work it out in the usual order. `3x` means 3 times `x`. `x^2` means `x` times `x`, so when `x = −4`, `x^2` is (−4) × (−4) = 16.',
+  idea: 'Put the number in place of the letter, in parentheses if it’s negative, then work it out in the usual order. `3x` means 3 times `x`. `x^2` means `x` times `x`, so when `x = −4`, `x^2` is (−4) × (−4) = 16.',
   gen(r, tier) {
     const kind = r.pick(tier === 1 ? ['line', 'group', 'under'] : tier === 2 ? ['line', 'under', 'square', 'square', 'group'] : ['two', 'mixed', 'mixed', 'gap', 'square'])
     const [c, x, y] = until(() => {
@@ -51,9 +51,9 @@ const S502: MathGenerator = {
     if (kind === 'square' && lead > 1) out.push(slip((lead * x) ** 2 + second, 'That squares the number in front too. The power belongs only to the letter it touches.'))
     if (kind === 'square') out.push(slip(lead * x * 2 + second, 'That doubles in place of squaring. A small 2 means the number times itself.'))
     if (kind === 'line' || kind === 'two') out.push(slip(lead + x + (kind === 'line' ? c[1] : c[1] * y), 'That adds where it should multiply: a number right beside a letter means times.'))
-    if (kind === 'group') out.push(slip(lead * x + c[1], 'That multiplies only the first part. The number in front multiplies everything in the brackets.'))
+    if (kind === 'group') out.push(slip(lead * x + c[1], 'That multiplies only the first part. The number in front multiplies everything in the parentheses.'))
     if (kind === 'under') out.push(slip((lead - c[1]) * x, 'That subtracts before it multiplies. The number beside the letter goes first.'), slip(lead + c[1] * x, 'The sign got lost: taking away a negative adds.'))
-    if (kind === 'gap') out.push(slip(lead * (x + y) ** 2, 'That adds the two letters. Taking away a negative is adding, so check each sign.'), slip((lead * (x - y)) ** 2, 'That squares the number in front too. Square the bracket first, then multiply.'))
+    if (kind === 'gap') out.push(slip(lead * (x + y) ** 2, 'That adds the two letters. Taking away a negative is adding, so check each sign.'), slip((lead * (x - y)) ** 2, 'That squares the number in front too. Square what’s in parentheses first, then multiply.'))
     return [...out, ...orderSlips(t), slip(-v, 'The size is right, but the sign isn’t.')]
   },
 }
@@ -107,8 +107,8 @@ const S503: MathGenerator = {
 
 const S504: MathGenerator = {
   id: 'ma.s5.04', v: 1, softTime: [10, 16, 32],
-  when: 'Getting rid of brackets, so the terms inside can join the rest.',
-  idea: 'A number in front of brackets multiplies every term inside. `4(x + 3)` is 4 lots of `x` and 4 lots of 3, so `4x + 12`. If the number is negative, every sign inside changes: `−2(x − 5) = −2x + 10`.',
+  when: 'Getting rid of parentheses, so the terms inside can join the rest.',
+  idea: 'A number in front of parentheses multiplies every term inside. `4(x + 3)` is 4 groups of `x` and 4 groups of 3, so `4x + 12`. If the number is negative, every sign inside changes: `−2(x − 5) = −2x + 10`.',
   gen(r, tier) {
     if (tier === 3) {
       const [a, b, c, d, e, f] = until(() => { const k = [r.int(2, 6), r.int(1, 5), signed(r, 1, 9), -r.int(1, 6), r.int(1, 5), signed(r, 1, 9, 0.6)]; return k[0] * k[1] + k[3] * k[4] !== 0 && k[0] * k[2] + k[3] * k[5] !== 0 ? k : null })
@@ -126,10 +126,10 @@ const S504: MathGenerator = {
   },
   mistakes(p) {
     const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)), sign = 'A negative in front changes both signs inside: a minus times a minus is a plus.'
-    const first = 'That multiplies only the first term. The number in front multiplies everything in the brackets.'
-    if (!('d' in p.params)) return [mistake(poly([a * b, c]), first), ...(a < 0 ? [mistake(poly([a * b, -a * c]), sign)] : [mistake(poly([a * b, -a * c]), 'The size of the second term is right, but its sign isn’t.')]), mistake(poly([a + b, a + c]), 'That adds the number in front. Beside brackets, it multiplies.')]
+    const first = 'That multiplies only the first term. The number in front multiplies everything in the parentheses.'
+    if (!('d' in p.params)) return [mistake(poly([a * b, c]), first), ...(a < 0 ? [mistake(poly([a * b, -a * c]), sign)] : [mistake(poly([a * b, -a * c]), 'The size of the second term is right, but its sign isn’t.')]), mistake(poly([a + b, a + c]), 'That adds the number in front. Beside parentheses, it multiplies.')]
     const [d, e, f] = ['d', 'e', 'f'].map((k) => n(p, k))
-    return [mistake(poly(plus([a * b, a * c], [d * e, -d * f])), sign), mistake(poly(plus([a * b, c], [d * e, f])), first), mistake(poly(plus([a * b, a * c], [d * e, f])), first), mistake(poly(plus([a * b, a * c], [-d * e, -d * f])), 'That adds the second set of brackets. There’s a minus in front of it.')]
+    return [mistake(poly(plus([a * b, a * c], [d * e, -d * f])), sign), mistake(poly(plus([a * b, c], [d * e, f])), first), mistake(poly(plus([a * b, a * c], [d * e, f])), first), mistake(poly(plus([a * b, a * c], [-d * e, -d * f])), 'That adds the second set of parentheses. There’s a minus in front of it.')]
   },
 }
 
@@ -138,7 +138,7 @@ const S504: MathGenerator = {
 const S505: MathGenerator = {
   id: 'ma.s5.05', v: 1, softTime: [12, 18, 25],
   when: 'Undoing the distributive property, to see what the terms share.',
-  idea: 'Find the biggest number that divides every term, and any letter they all have. Write it in front, and in the brackets put what’s left of each term: `6x + 9 = 3(2x + 3)`. Multiply back out to check.',
+  idea: 'Find the biggest number that divides every term, and any letter they all have. Write it in front, and in the parentheses put what’s left of each term: `6x + 9 = 3(2x + 3)`. Multiply back out to check.',
   gen(r, tier) {
     const g = r.int(2, tier === 1 ? 6 : 9)
     const [a, b, c] = until(() => { const a = r.int(tier === 1 ? 1 : 2, 7), b = signed(r, 1, 9, tier === 1 ? 0.3 : 0.5), c = signed(r, 1, 9); return gcd(gcd(a, b), tier === 2 ? c : 0) === 1 && (tier !== 2 || gcd(a, b) > 0) ? [a, b, c] : null })
@@ -160,7 +160,7 @@ const S505: MathGenerator = {
     const ts = unpacked(p.params.ts as string[]), inner = unpacked(p.params.inner as string[]), g = n(p, 'g'), lead = str(p, 'lead'), out: Mistake[] = []
     out.push(mistake(`${g}${lead}${br(sum([inner[0], ...ts.slice(1)]))}`, 'That divides only the first term. Every term gets divided by what you take out.'))
     const flipped = inner.map(([c, k], i): [number, string] => [i ? -c : c, k])
-    out.push(mistake(`${g}${lead}${br(sum(flipped))}`, 'Multiply back out to check: a sign inside the brackets isn’t right.'))
+    out.push(mistake(`${g}${lead}${br(sum(flipped))}`, 'Multiply back out to check: a sign inside the parentheses isn’t right.'))
     if (lead) out.push(mistake(`${g}${br(sum(inner))}`, 'The number is right, but the letter they share has to come out in front, not disappear.'))
     return out
   },
@@ -194,15 +194,15 @@ const S506: MathGenerator = {
     if (kind === 'in2') return [say(`The ${m('x')} terms match already: ${eq(`${a} · ${term(b, 'x')}`, term(a * b, 'x'))}`), say(`The plain numbers have to match too: ${a} times ? is ${S(a * c)}.`), end(`${S(a * c)} ÷ ${a} = ${S(c)}`, p)]
     if (kind === 'front') return [say(`Expand the left side: ${eq(`${a}${br(poly([b, c]))}`, poly([a * b, a * c]))}`), end(`The ${m('x')} terms have to match, so ? is ${a} × ${b} = ${a * b}`, p)]
     if (kind === 'rest') return [say(`The ${m('x')} terms match already: ${eq(`${term(c, 'x')} + ${term(a, 'x')}`, term(a + c, 'x'))}`), say(`The plain number on the left is −${a} times ?, and it has to be ${S(-a * b)}.`), end(`${S(-a * b)} ÷ (−${a}) = ${S(b)}`, p)]
-    return [say(`Expand the brackets: ${eq(`${a}${br(poly([1, b]))}`, poly([a, a * b]))}`), end(`The ${m('x')} terms have to match: ${a} take away ? is ${a - c}, so ? is ${a} − ${a - c} = ${c}`, p)]
+    return [say(`Expand the parentheses: ${eq(`${a}${br(poly([1, b]))}`, poly([a, a * b]))}`), end(`The ${m('x')} terms have to match: ${a} take away ? is ${a - c}, so ? is ${a} − ${a - c} = ${c}`, p)]
   },
   slips(p) {
     const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)), kind = str(p, 'kind')
-    const undone = 'That’s the plain number on the right as it stands. The number in front of the brackets multiplies it first.'
+    const undone = 'That’s the plain number on the right as it stands. The number in front of the parentheses multiplies it first.'
     if (kind === 'in') return [slip(a * b, undone), slip(a * b - a, 'That takes the number in front away. It multiplies, so divide to undo it.'), slip(-b, 'The size is right, but the sign isn’t.')]
     if (kind === 'in2') return [slip(a * c, undone), slip(-c, 'The size is right, but the sign isn’t.')]
     if (kind === 'front') return [slip(b, 'That’s the number inside. The one in front multiplies it.'), slip(a + b, 'That adds the two numbers. The one in front multiplies.')]
-    if (kind === 'rest') return [slip(-b, 'Check the sign: the brackets already have a minus in them.'), slip(a * b, undone)]
+    if (kind === 'rest') return [slip(-b, 'Check the sign: the parentheses already have a minus in them.'), slip(a * b, undone)]
     return [slip(a - c, 'That’s what’s left on the right. The question is what was taken away.'), slip(-c, 'The minus is already there, so what goes in is positive.')]
   },
 }

@@ -22,7 +22,7 @@ function Piece({ m }: { m: Mark }) {
 
 /** The picture alone. `mark` is where the learner's answer sits and `right` where it belongs, on a line or a grid. */
 export function DiagramView({ diagram, id, mark, right }: { diagram: Diagram; id?: string; mark?: Spot | null; right?: Spot | null }) {
-  const p = useMemo(() => picture(diagram, mark === undefined ? TALL : TALLEST), [diagram, mark === undefined])
+  const high = mark === undefined ? TALL : TALLEST, p = useMemo(() => picture(diagram, high), [diagram, high])
   const at = (s: Spot): XY => [p.place!.origin[0] + s.x * p.place!.step[0], p.place!.origin[1] + s.y * p.place!.step[1]]
   const [mx, my] = mark ? at(mark) : [0, 0], [rx, ry] = right ? at(right) : [0, 0]
   return (

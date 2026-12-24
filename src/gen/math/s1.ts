@@ -290,7 +290,7 @@ export function tree(make: () => Tree, ok: (v: number, on: number[]) => boolean)
 
 const LEFT_TO_RIGHT = 'That fits working straight from left to right. × and ÷ come before + and −.'
 const SAME_LEVEL = 'That does the second part first. + and − share a level, and so do × and ÷, so go from left to right.'
-const NO_BRACKETS = 'That fits skipping the brackets. What’s inside them comes first.'
+const NO_BRACKETS = 'That fits skipping the parentheses. What’s inside them comes first.'
 /** Slips for a sum with several operations: going left to right, or ignoring the brackets. */
 export function orderSlips(t: Tree): Slip[] {
   const plainRun = leftToRight(t), out: Slip[] = []
@@ -320,7 +320,7 @@ function openUp(t: Tree): number {
 const S108: MathGenerator = {
   id: 'ma.s1.08', v: 1, softTime: [12, 18, 25],
   when: 'Agreeing on which part of a longer calculation comes first.',
-  idea: 'Brackets first. Then × and ÷, from left to right. Then + and −, from left to right. × and ÷ share a level, and so do + and −, so within a level the one on the left goes first.',
+  idea: 'Parentheses first. Then × and ÷, from left to right. Then + and −, from left to right. × and ÷ share a level, and so do + and −, so within a level the one on the left goes first.',
   gen(r, tier) {
     const i = (lo: number, hi: number) => r.int(lo, hi)
     const make = (): Tree => {

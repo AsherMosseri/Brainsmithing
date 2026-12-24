@@ -110,6 +110,6 @@ describe('judging typed algebra', () => {
     })
   }
   it('has a plain sentence for everything it asks to be fixed', () => {
-    for (const note of Object.values(FIX_NOTES)) { expect(note).toMatch(/^[A-Z].*\.$/); expect(note).not.toMatch(/!|—|\byou/i) }
+    for (const note of Object.values(FIX_NOTES)) { expect(note).toMatch(/^[A-Z].*\.$/); expect(note).not.toMatch(/!|—|\byou|bracket/i) }
   })
 })

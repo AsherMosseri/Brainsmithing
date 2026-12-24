@@ -18,6 +18,7 @@
 .diagram .dg-name { font-style: italic; }
 .diagram .dg-start { text-anchor: start; }
 .worked .figure { max-width: 340px; }
+.rows .figure { display: block; max-width: 288px; margin: 8px 0; }
 
 /* Answering on the picture: tap it, then the arrows move the mark one place at a time. */
 .markable { padding: 8px 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

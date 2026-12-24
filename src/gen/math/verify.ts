@@ -37,6 +37,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
     const s = plainText(raw)
     if (BROKEN.test(s)) err(`${what} is malformed: ${s}`)
     if (!GLYPHS.test(s)) err(`${what} has a character the fonts lack: ${s}`)
+    if (/bracket/i.test(s)) err(`${what} says bracket, not parentheses: ${s}`)
   }
   text(p.prompt, 'the prompt')
   if (p.math !== undefined && plainText(p.math) !== p.prompt) err('the prompt and its display don’t match')

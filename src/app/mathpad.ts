@@ -316,7 +316,7 @@ export function padKeys(letters: string, extras: readonly MathKey[]): { more: Pa
   return {
     more: few ? [] : also,
     keys: [
-      k(letters[0]), { key: '(', name: 'Open bracket' }, { key: ')', name: 'Close bracket' }, k('7'), k('8'), k('9'),
+      k(letters[0]), { key: '(', name: 'Open parenthesis' }, { key: ')', name: 'Close parenthesis' }, k('7'), k('8'), k('9'),
       { key: 'power', name: 'Power' }, { key: 'fraction', name: 'Fraction' }, { key: 'root', name: 'Square root' }, k('4'), k('5'), k('6'),
       { key: '+', name: 'Plus' }, ...(one ? [minus, one] : [{ ...minus, wide: true as const }]), k('1'), k('2'), k('3'),
       { key: 'left', name: 'Move left' }, { key: 'right', name: 'Move right' }, { key: 'del', name: 'Delete' }, ...(two ? [k('0'), { key: '.', name: 'Point' }, two] : [{ ...k('0'), wide: true as const }, { key: '.', name: 'Point' }]),

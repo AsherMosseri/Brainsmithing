@@ -11,7 +11,7 @@ import type { MathAnswer, MathFix, MathForm } from './types.ts'
 export type Verdict = 'right' | 'wrong' | MathFix
 
 export const FIX_NOTES: Readonly<Record<MathFix, string>> = {
-  expand: 'Right value. Now multiply it out, so no brackets are left.',
+  expand: 'Right value. Now multiply it out, so no parentheses are left.',
   combine: 'Right value. Now put the parts that match together.',
   'reduce-math': 'Right value. Now simplify the fraction: the top and bottom still share a factor.',
   evaluate: 'Right value. Now work out the number part.',
@@ -19,7 +19,7 @@ export const FIX_NOTES: Readonly<Record<MathFix, string>> = {
   order: 'Right value. Now put the highest power first.',
   factor: 'Right value. Now write it as factors multiplied together.',
   'factor-more': 'Right value. There’s still more to factor.',
-  'whole-factors': 'Right value. Now use only whole numbers inside the brackets.',
+  'whole-factors': 'Right value. Now use only whole numbers inside the parentheses.',
   positive: 'Right value. Now write it with positive exponents only.',
   'as-exponent': 'Right value. Now write it with an exponent in place of the root.',
   'as-power': 'Right value. Now leave it as a power.',
@@ -28,7 +28,7 @@ export const FIX_NOTES: Readonly<Record<MathFix, string>> = {
   rationalize: 'Right value. Now clear the root from the bottom.',
   'as-root': 'Right value. Now write it with a root sign.',
   scientific: 'Right value. Now make the first number at least 1 and less than 10, times a power of 10.',
-  vertex: 'Right value. Now write it as a squared bracket plus or minus a number.',
+  vertex: 'Right value. Now write it with the parentheses squared, plus or minus a number.',
   isolate: 'Right so far. Now get the letter alone on one side.',
   inequality: 'Write it as an inequality, like x > 3.',
 }

@@ -22,7 +22,7 @@ const ending = (lines: string[], p: Parameters<MathGenerator['steps']>[0]): Step
 const S701: MathGenerator = {
   id: 'ma.s7.01', v: 1, softTime: [18, 28, 45],
   when: 'Solving when the letter shows up on both sides.',
-  idea: 'Get the letter on one side only. Clear any brackets, then take one side’s `x` terms away from both sides, as you would a number. From there it’s an equation with two steps. Check by putting your answer into both sides.',
+  idea: 'Get the letter on one side only. Clear any parentheses, then take one side’s `x` terms away from both sides, as you would a number. From there it’s an equation with two steps. Check by putting your answer into both sides.',
   gen(r, tier) {
     const ask = (l: string, q: string) => `Solve ${m(`${l} = ${q}`)}.`
     if (tier === 1) { const [a, b, c, x] = until(() => { const c = r.int(1, 6), a = c + r.int(1, 6), b = signed(r, 1, 12, 0.4), x = r.int(1, 9); return a * x + b - c * x !== 0 ? [a, b, c, x] : null }); return num(this.id, tier, { kind: 'plain', a, b, c, d: a * x + b - c * x, x }, ask(side(a, b), side(c, a * x + b - c * x)), x) }
@@ -40,7 +40,7 @@ const S701: MathGenerator = {
   steps(p) {
     const kind = str(p, 'kind'), g = (k: string) => n(p, k), x = N(g('x'))
     if (kind === 'plain') return ending(bothSides(g('a'), g('b'), g('c'), g('d'), x), p)
-    if (kind === 'one') { const [k, b, c, d] = ['k', 'b', 'c', 'd'].map(g); return ending([`Expand the brackets: ${m(`${side(k, k * b)} = ${side(c, d)}`)}`, ...bothSides(k, k * b, c, d, x)], p) }
+    if (kind === 'one') { const [k, b, c, d] = ['k', 'b', 'c', 'd'].map(g); return ending([`Expand the parentheses: ${m(`${side(k, k * b)} = ${side(c, d)}`)}`, ...bothSides(k, k * b, c, d, x)], p) }
     const [k, f, b, e, j, q, h] = ['k', 'f', 'b', 'e', 'j', 'g', 'h'].map(g), left = k * b + e
     return ending([`Expand both sides: ${m(`${sum([[k * f, 'x'], [k * b, ''], [e, '']])} = ${side(j * q, j * h)}`)}`, `Put the plain numbers on the left together: ${m(`${side(k * f, left)} = ${side(j * q, j * h)}`)}`, ...bothSides(k * f, left, j * q, j * h, x)], p)
   },
@@ -48,7 +48,7 @@ const S701: MathGenerator = {
     const kind = str(p, 'kind'), g = (k: string) => n(p, k), x = g('x')
     const [a, b, c, d] = kind === 'plain' ? ['a', 'b', 'c', 'd'].map(g) : kind === 'one' ? [g('k'), g('k') * g('b'), g('c'), g('d')] : [g('k') * g('f'), g('k') * g('b') + g('e'), g('j') * g('g'), g('j') * g('h')]
     const out = []
-    if (kind === 'one' && g('k') !== c) out.push(slip(frac(d - g('b'), g('k') - c), 'That multiplies only the first part of the brackets. The number in front multiplies everything inside.'))
+    if (kind === 'one' && g('k') !== c) out.push(slip(frac(d - g('b'), g('k') - c), 'That multiplies only the first part of the parentheses. The number in front multiplies everything inside.'))
     if (a + c !== 0) out.push(slip(frac(d - b, a + c), 'That adds the two `x` terms. To clear one from a side, take it away from both.'))
     out.push(slip(frac(d + b, a - c), 'That moves the plain number across without changing its sign. Do the opposite to both sides.'), slip(-x, SIGN), slip(d - b, 'That’s before the last step. The number beside the letter still has to be undone.'))
     return out
@@ -100,7 +100,7 @@ const S702: MathGenerator = {
     if (kind === 'sum') { const s = g('s'), x = g('x'), k = lcm(a, b), t = x / a + (s * x) / b, l = k / a + (s * k) / b; return [slip(frac(t, l), whole), slip(t * (a + s * b) || 1, 'That adds the bottoms. Fractions need the same bottom before they add.'), slip(k * t, 'That clears the fractions. The number beside the letter still has to be undone.')] }
     if (kind === 'frac') { const [c, d, e] = ['c', 'd', 'e'].map(g); return [slip(frac(e * d - c * b, a * b * d), `That divides by ${a} at the end. x was divided by ${a}, so multiply to undo it.`), slip(frac(e * d - c * b, b * d), `That’s what x divided by ${a} is. Multiply by ${a} to finish.`), slip(frac(a * (e * d + c * b), b * d), 'That adds the fraction to both sides. Take it away to undo it.')] }
     const x = g('x')
-    if (kind === 'cross') { const [c, d] = ['c', 'd'].map(g); return [slip(frac(d - c, b - a), 'That multiplies only the letter. Everything on top gets multiplied: put it in brackets.'), slip(frac(b * d - a * c, a - b), 'Each side is multiplied by the other side’s bottom, not its own.'), slip(-x, SIGN)] }
+    if (kind === 'cross') { const [c, d] = ['c', 'd'].map(g); return [slip(frac(d - c, b - a), 'That multiplies only the letter. Everything on top gets multiplied: put it in parentheses.'), slip(frac(b * d - a * c, a - b), 'Each side is multiplied by the other side’s bottom, not its own.'), slip(-x, SIGN)] }
     if (kind === 'dec') { const [c, d] = ['c', 'd'].map(g); return [slip(frac(d + b, a - c), 'That moves the plain number across without changing its sign. Do the opposite to both sides.'), slip(scaled(x, 2), 'The point moved at the end too. Once every term is multiplied by 100, the answer needs no change.'), slip(-x, SIGN)] }
     const [c, d] = ['c', 'd'].map(g), k = lcm(a, b), [l, q] = [k / a, k / b], t = (x + c) / a - (x + d) / b
     return [slip(frac(k * t - l * c - q * d, l - q), 'The minus in front of the second fraction belongs to everything on its top.'), slip(frac(t - l * c + q * d, l - q), whole), slip(-x, SIGN)]
@@ -142,8 +142,8 @@ const S703: MathGenerator = {
       if (kind === 'none') return [say(`Expand the left side: ${eq(`${a}${br(side(b, c))}`, side(a * b, a * c))}`), say(`With the same number of ${m('x')}s on both sides, they cancel. What’s left is ${S(a * c)} on one side and ${S(d)} on the other, which are never equal.`), end(`So k is ${a} × ${b} = ${a * b}`, p)]
       return [say(`Every ${m('x')} works only if the two sides are the same. The ${m('x')} terms match already.`), say(`The plain numbers have to match too: ${a} times k is ${S(a * c)}.`), end(`${S(a * c)} ÷ ${a} = ${S(c)}`, p)]
     }
-    const start = str(p, 'l') === 'group' ? [`Expand the brackets: ${eq(`${a}${br(side(1, g('q')))}`, side(a, b))}`]
-      : str(p, 'l') === 'long' ? [`Expand the brackets and put like terms together: the left side is ${m(side(a, b))}.`] : []
+    const start = str(p, 'l') === 'group' ? [`Expand the parentheses: ${eq(`${a}${br(side(1, g('q')))}`, side(a, b))}`]
+      : str(p, 'l') === 'long' ? [`Expand the parentheses and put like terms together: the left side is ${m(side(a, b))}.`] : []
     if (kind === 'one') return ending([...start, ...bothSides(a, b, c, d, N(g('x')))], p)
     const take = `Take ${m(term(a, 'x'))} from both sides: ${m(`${N(b)} = ${N(d)}`)}`
     return ending([...start, take, kind === 'none' ? `That’s false whatever ${m('x')} is, so there’s ${NO_SOLUTION}.` : `That’s true whatever ${m('x')} is, so the answer is ${ALL_REALS}.`], p)
@@ -247,7 +247,7 @@ const S705: MathGenerator = {
   },
   steps(p) {
     const kind = str(p, 'kind'), g = (k: string) => n(p, k), [a, b, c, d, x] = ['a', 'b', 'c', 'd', 'x'].map(g), o = str(p, 'o') as Op, lead = a - c, lines: string[] = []
-    if (kind === 'group') lines.push(`Expand the brackets: ${m(`${sum([[g('e'), ''], [a, 'x'], [g('k') * g('g'), '']])} ${o} ${N(d)}`)}`, `Put the plain numbers together: ${m(`${side(a, b)} ${o} ${N(d)}`)}`)
+    if (kind === 'group') lines.push(`Expand the parentheses: ${m(`${sum([[g('e'), ''], [a, 'x'], [g('k') * g('g'), '']])} ${o} ${N(d)}`)}`, `Put the plain numbers together: ${m(`${side(a, b)} ${o} ${N(d)}`)}`)
     if (c) lines.push(`${undoAdd(term(Math.abs(c), 'x'), c < 0)}: ${m(`${side(lead, b)} ${o} ${N(d)}`)}`)
     lines.push(`${undoAdd(b, b < 0)}: ${m(`${term(lead, 'x')} ${o} ${N(d - b)}`)}`)
     if (lead !== 1) lines.push(lead < 0 ? `Divide both sides by ${S(lead)}, which flips the sign: ${m(`x ${TURN[o]} ${N(x)}`)}` : `Divide both sides by ${lead}: ${m(`x ${o} ${N(x)}`)}`)
