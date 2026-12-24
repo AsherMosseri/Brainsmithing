@@ -23,6 +23,11 @@ export const RootBox = () => (
   <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 14.5l3-1.5 3.5 7.5L13 5h10M15 9.5h7v9h-7z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" /></svg>
 )
 
+/** The four ways a mark on a picture moves. */
+export const Arrow = ({ turn }: { turn: number }) => (
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" transform={`rotate(${turn} 10 10)`} {...S} strokeWidth={1.8} /></svg>
+)
+
 /** Field Notes' motif: a few survey contour lines in the corner of Today. Decorative only. */
 export const Contours = () => (
   <svg className="contours" viewBox="0 0 220 160" aria-hidden="true">

@@ -270,8 +270,9 @@ describe('fold inputs', () => {
   it('pins the skill graph to FOLD_VERSION (change an edge or weight: bump FOLD_VERSION and update this pin)', async () => {
     const { GRAPH } = await import('../subjects/graph.ts')
     const { HOP_DECAY, MIN_CREDIT } = await import('./graph.ts')
-    const pin = (of: RegExp) => {
-      const edges = [...GRAPH.prereqs].filter(([id]) => of.test(id)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.map((e) => `${e.id}:${e.w}`).join(',')}`)
+    const first = (await import('../../data/math/first-edges.json')).default
+    const pin = (of: (id: string) => boolean) => {
+      const edges = [...GRAPH.prereqs].filter(([id]) => of(id)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.filter((e) => of(e.id)).map((e) => `${e.id}:${e.w}`).join(',')}`)
       const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
       let h = 2166136261
       for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0
@@ -279,8 +280,9 @@ describe('fold inputs', () => {
     }
     expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
     // Mental math's part is what it was in version 8, before math joined the graph.
-    // The strands from version 9 are what they were then, before algebra joined.
-    expect({ FOLD_VERSION, mental: pin(/^mm\./), numbers: pin(/^ma\.s[124]\./), math: pin(/^ma\./) }).toEqual({ FOLD_VERSION: 10, mental: '5a319e0e', numbers: '41b332a5', math: 'c518fba2' })
+    // The edges among the 37 math skills of version 9 are what they were then.
+    expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), math: pin((id) => id.startsWith('ma.')) })
+      .toEqual({ FOLD_VERSION: 10, mental: '5a319e0e', first: '41b332a5', math: 'd8a07548' })
   })
 })
 
@@ -297,33 +299,81 @@ describe('math joining the log', () => {
     expect(Object.keys(d.subjects).some((k) => k === 'ma')).toBe(false)
   })
 
-  it('folds a log from before stories and ratios to the same state, whatever has joined the graph since', async () => {
-    const { GRAPH } = await import('../subjects/graph.ts')
-    const { MATH_SKILLS } = await import('../gen/math/index.ts')
+  /** The 37 math skills that shipped first, with the edges they had among them, and mental math: the graph of fold version 9. */
+  const firstGraph = async () => {
     const { SKILLS } = await import('../subjects/mental/catalog.ts')
     const { buildGraph } = await import('./graph.ts')
-    // The 37 skills version 9 had, and the edges they had among them.
-    const later = new Set(['07', '15'].map((x) => `ma.s1.${x}`).concat(['12', '20', '21'].map((x) => `ma.s2.${x}`)))
-    const first = MATH_SKILLS.filter((s) => /^ma\.s[124]\./.test(s.id) && !later.has(s.id))
+    const first = Object.entries((await import('../../data/math/first-edges.json')).default as unknown as Record<string, Record<string, number>>)
     expect(first).toHaveLength(37)
-    const old = buildGraph([...SKILLS, ...first])
-    const r = rng('before stories'), evs: Stored[] = []
-    let t = T0, seq = 0
-    for (const s of ['s1', 's2', 's4']) evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: ++t, skill: `ma.${s}`, mark: 'placed' })
-    for (let day = 0; day < 90; day++) {
-      t = T0 + day * 86_400_000
-      const graded = new Set<string>()
-      for (let i = 0; i < 14; i++) {
-        const { id: skill } = r.pick(first), ok = r.bool(0.8), blk = day < 3 ? 'placement' as const : undefined
-        const g = blk || graded.has(skill) ? null : ok ? 3 as const : 1 as const
-        graded.add(skill)
-        evs.push(at('waaaaa', seq++, (t += r.int(2000, 40_000)), { skill, gen: `${skill}@1`, tier: r.int(1, 3), ok, g, ms: r.int(2000, 60_000), b: r.int(-15, 15) / 10, ...(blk ? { blk } : {}) }))
+    return { ids: first.map(([id]) => id), old: buildGraph([...SKILLS, ...first.map(([id, es]) => ({ id, prereqs: Object.entries(es).map(([p, w]) => ({ id: p, w })) }))]) }
+  }
+  /** Two made-up logs of three months on those skills: a heavy one, and one with every kind of review, retry and mark. */
+  const logs: Record<string, (ids: string[]) => Stored[]> = {
+    'fourteen answers a day': (ids) => {
+      const r = rng('before stories'), evs: Stored[] = []
+      let t = T0, seq = 0
+      for (const s of ['s1', 's2', 's4']) evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: ++t, skill: `ma.${s}`, mark: 'placed' })
+      for (let day = 0; day < 90; day++) {
+        t = T0 + day * 86_400_000
+        const graded = new Set<string>()
+        for (let i = 0; i < 14; i++) {
+          const skill = r.pick(ids), ok = r.bool(0.8), blk = day < 3 ? 'placement' as const : undefined
+          const g = blk || graded.has(skill) ? null : ok ? 3 as const : 1 as const
+          graded.add(skill)
+          evs.push(at('waaaaa', seq++, (t += r.int(2000, 40_000)), { skill, gen: `${skill}@1`, tier: r.int(1, 3), ok, g, ms: r.int(2000, 60_000), b: r.int(-15, 15) / 10, ...(blk ? { blk } : {}) }))
+        }
+        for (const mark of ['started', 'passed'] as const) evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: (t += 1000), skill: ids[day % 37], mark })
       }
-      for (const mark of ['started', 'passed'] as const) evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: (t += 1000), skill: first[day % 37].id, mark })
-    }
-    const now = fold(sch, evs, undefined, GRAPH)
+      return evs
+    },
+    'lessons, reviews, misses and retries': (ids) => {
+      const r = rng('before algebra'), evs: Stored[] = []
+      let n = 0
+      const next = (day: number) => ({ id: eventId('waaaaa', n), t: T0 + day * 86_400_000 + (n++ % 200) * 60_000 })
+      for (const s of ['s1', 's2', 's4']) evs.push({ ...next(1), k: 'mk', skill: `ma.${s}`, mark: 'placed' })
+      for (let day = 0; day < 90; day++) for (let i = 0; i < 8; i++) {
+        const skill = r.pick(ids), ok = r.bool(0.8), blk = day === 0 ? 'placement' : r.pick(['review', 'review', 'practice', 'retry'] as const), { id, t } = next(day)
+        if (day > 0 && i === 0) { evs.push({ id, t, k: 'mk', skill, mark: r.pick(['started', 'passed', 'placed'] as const) }); continue }
+        evs.push({ ...at('waaaaa', n, t, { skill, gen: `${skill}@1`, tier: 2, blk, prompt: 'x', ans: '1', ok, resp: ok ? '1' : '2', b: r.int(-15, 10) / 10, g: blk === 'review' || blk === 'retry' ? (ok ? Grade.Good : Grade.Again) : null }), id, t })
+      }
+      return evs
+    },
+  }
+  for (const [name, log] of Object.entries(logs)) it(`folds a log from the first 37 math skills to the same state, whatever has joined the graph since: ${name}`, async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { ids, old } = await firstGraph(), evs = log(ids)
+    const now = fold(sch, evs, undefined, GRAPH), then = fold(sch, evs, undefined, old)
     expect(Object.keys(now.cards).length).toBeGreaterThan(30)
-    expect(now).toEqual(fold(sch, evs, undefined, old))
+    expect(Object.values(then.credit).some((x) => x > 0)).toBe(true)
+    // A skill that's new to the app can hold credit from the ones above it already; nothing else may differ.
+    expect({ ...now, credit: Object.fromEntries(Object.entries(now.credit).filter(([id]) => ids.includes(id))) }).toEqual(then)
+  })
+
+  it('folds a log from before diagrams to the same state, though skills now sit between the ones it holds', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { digest } = await import('./golden.ts')
+    // Six weeks of a made-up learner's math (lessons, reviews, lapses, credit), and its state, both written by the app as it was with 37 math skills.
+    const before = (await import('./fixtures/before-diagrams.json')).default as unknown as { events: Stored[]; state: { cards: object; credit: object; lastAgain: object } }
+    expect(Object.keys(before.state.cards).length).toBeGreaterThan(8)
+    expect(Object.keys(before.state.credit).length).toBeGreaterThan(5)
+    expect(Object.keys(before.state.lastAgain).length).toBeGreaterThan(1)
+    const d = fold(sch, before.events, undefined, GRAPH), first = (await import('../../data/math/first-edges.json')).default
+    const now = JSON.parse(JSON.stringify({ ...digest(d), checks: d.checks })) as typeof before.state
+    // A skill that's new to the app can hold credit from the ones above it already; nothing else may differ.
+    expect(Object.keys(now.credit).filter((id) => !(id in first))).toEqual(['ma.s4.01'])
+    expect({ ...now, credit: Object.fromEntries(Object.entries(now.credit).filter(([id]) => id in first)) }).toEqual(before.state)
+  })
+
+  it('passes the same credit and the same pull between the first 37 math skills, whatever sits between them now', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { buildGraph, creditTargets } = await import('./graph.ts')
+    const first = (await import('../../data/math/first-edges.json')).default as unknown as Record<string, Record<string, number>>
+    const old = buildGraph(Object.entries(first).map(([id, es]) => ({ id, prereqs: Object.entries(es).map(([p, w]) => ({ id: p, w })) })))
+    const among = (es: readonly { id: string; w: number }[]) => es.filter((e) => e.id in first).map((e) => `${e.id} ${e.w}`).sort()
+    for (const id of Object.keys(first)) {
+      expect(among(creditTargets(GRAPH, id)), id).toEqual(among(creditTargets(old, id)))
+      expect(among(GRAPH.dependents.get(id) ?? []), id).toEqual(among(old.dependents.get(id) ?? []))
+    }
   })
 
   const math = (seq: number, extra: Partial<AttemptEv>): Stored => at('waaaaa', seq, T0 + seq * 60_000, { skill: 'ma.s2.07', gen: 'ma.s2.07@1', tier: 2, blk: 'placement', prompt: 'x', ans: '1', resp: '1', ...extra })
@@ -336,26 +386,6 @@ describe('math joining the log', () => {
     expect(fixed.checks.ma.map((a) => a.ok)).toEqual([true, true, false])
     // Mental math's placement works as before: nothing is kept for it.
     expect(fold(sch, [at('waaaaa', 0, T0, { blk: 'placement' })]).checks).toEqual({})
-  })
-
-  it('folds a log from before algebra to the same state with algebra in the graph as without it', async () => {
-    const { GRAPH } = await import('../subjects/graph.ts')
-    const before = [...GRAPH.prereqs].filter(([id]) => /^(mm\.|ma\.s[124]\.)/.test(id)).map(([id, prereqs]) => ({ id, prereqs }))
-    const ids = before.map((s) => s.id).filter((id) => id.startsWith('ma.')), r = rng('before algebra'), evs: Stored[] = []
-    expect(ids.length).toBeGreaterThanOrEqual(37)
-    let n = 0
-    const next = (day: number) => ({ id: eventId('waaaaa', n), t: T0 + day * 86_400_000 + (n++ % 200) * 60_000 })
-    for (const s of ['s1', 's2', 's4']) evs.push({ ...next(1), k: 'mk', skill: `ma.${s}`, mark: 'placed' })
-    // Three months of lessons, reviews, misses and retries on the skills there were.
-    for (let day = 0; day < 90; day++) for (let i = 0; i < 8; i++) {
-      const skill = r.pick(ids), ok = r.bool(0.8), blk = day === 0 ? 'placement' : r.pick(['review', 'review', 'practice', 'retry'] as const), { id, t } = next(day)
-      if (day > 0 && i === 0) { evs.push({ id, t, k: 'mk', skill, mark: r.pick(['started', 'passed', 'placed'] as const) }); continue }
-      evs.push({ ...at('waaaaa', n, t, { skill, gen: `${skill}@1`, tier: 2, blk, prompt: 'x', ans: '1', ok, resp: ok ? '1' : '2', b: r.int(-15, 10) / 10, g: blk === 'review' || blk === 'retry' ? (ok ? Grade.Good : Grade.Again) : null }), id, t })
-    }
-    const now = fold(sch, evs, undefined, GRAPH)
-    expect(Object.values(now.credit).some((x) => x > 0)).toBe(true)
-    expect(Object.keys(now.cards).length).toBeGreaterThan(30)
-    expect(now).toEqual(fold(sch, evs, undefined, buildGraph(before)))
   })
 
   it('moves no estimate on a check\'s extra problem, and still counts the time', () => {

@@ -306,6 +306,28 @@ describe('resuming with math in the session', () => {
     expect(MentalSession.restore(w.deps(), snap)).toBeNull()
   })
 
+  it('comes back to a problem with its picture, answered by a mark, and starts fresh when it holds a skill this version lacks', async () => {
+    const w = new World()
+    await w.checked()
+    await w.record({ k: 'mk', skill: 'ma.s4.06', mark: 'started' })
+    w.clock += DAY
+    const run = w.run([lesson(w.d, 'ma.s4.06')])
+    let v = await run.start()
+    while (v.type !== 'item') v = await run.next()
+    expect(v.served.problem).toMatchObject({ diagram: { kind: 'grid' }, answer: { kind: 'spot' } })
+    const back = MentalSession.restore(w.deps(), structuredClone(w.saved!))!
+    const again = await back.resume()
+    expect(again).toEqual(v)
+    const right = answerText(v.served.problem)
+    expect(right).toMatch(/^\(-?\d, -?\d\)$/)
+    expect(await back.answer(right, 5000, { visible: true })).toMatchObject({ ok: true })
+    // The log keeps the mark as plain text.
+    expect(w.attempts().at(-1)).toMatchObject({ skill: 'ma.s4.06', ans: right, resp: right, ok: true })
+    const snap = structuredClone(w.saved!)
+    expect(MentalSession.restore(w.deps(), snap)).not.toBeNull()
+    expect(MentalSession.restore(w.deps(), { ...snap, queue: [...snap.queue, { tech: 'ma.s99.01', role: 'practice' }] })).toBeNull()
+  })
+
   it('stays current when the class is set while it is paused, and goes stale when another device answers', async () => {
     const w = new World(), run = w.run([part()])
     await run.start()

@@ -1417,6 +1417,16 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D117: In the math check the class steers and the answers decide; three parts of ten at most; later strands get a check of their own.
 - D118: A math skill stops counting as being learned when a harder one built on it brings it back.
 - D119: FOLD_VERSION 10; a paused session with math in it is version 3.
+- D120: Diagrams are plain data drawn to scale by our own SVG module, laid out for a 320px phone; JSXGraph isn't used.
+- D121: A diagram's words come from the same data, count places without giving the number, and are all the independent checker sees of it.
+- D122: Points on a line or a grid can be answered on the picture, by tap, arrow buttons or arrow keys, at tiers 1 and 3 only; the log keeps plain text.
+- D123: Answers with π ask for the number in front of it, or give 3.14 and the rounding.
+- D124: 27 more skills are on (64 in all): diagrams in strands 1 to 4, measuring shapes, and the start of statistics.
+- D125: Two questions are the same only when their words and their pictures are.
+- D126: The edges between the first 37 math skills stay as they shipped, so old answers fold to the same state.
+- D127: Sessions with math in them are saved as version 3; one that holds a skill this version lacks starts fresh.
+- D128: The math check stays within one class past the current one and asks at most 27 counted questions, three parts of 10.
+- D129: After gaps, the current math class goes ahead of later ones, with statistics beside it.
 - D130: Ratios (strand 3) and ten story skills are on, 50 math skills in all.
 - D131: A story problem is one of at least 30 frames a skill, written by hand, with its numbers filled in by code.
 - D132: Each story is checked by a second solution written from its printed words.

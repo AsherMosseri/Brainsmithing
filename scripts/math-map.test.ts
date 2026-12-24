@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { FRAMES } from '../src/gen/math/stories/index.ts'
-import { asText, enabledPrereqs, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
+import { asText, enabledPrereqs, FIRST_EDGES, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
 
 const map = readMap()
 const byId = new Map(map.skills.map((s) => [s.id, s]))
@@ -57,10 +57,10 @@ describe('the math skill map', () => {
     for (const s of map.skills) walk(s.id)
   })
 
-  it('keeps diagram and hand-written skills off, and a story skill until it has 30 frames', () => {
+  it('keeps hand-written skills off until they have items, and a story skill until it has 30 frames', () => {
     for (const s of map.skills) {
       if (!s.enabled) continue
-      expect(['G', 'M'], s.id).toContain(s.tag)
+      expect(['G', 'GD', 'M'], s.id).toContain(s.tag)
       if (s.tag === 'M') expect(FRAMES[s.id]?.length ?? 0, s.id).toBeGreaterThanOrEqual(30)
     }
   })
@@ -70,7 +70,7 @@ describe('the math skill map', () => {
   })
 
   it('ships exactly the enabled skills (run: node scripts/math-map.ts)', () => {
-    expect(readFileSync(SHIPPED_FILE, 'utf8')).toBe(asText(shipped(map)))
+    expect(readFileSync(SHIPPED_FILE, 'utf8')).toBe(asText(shipped(map, FIRST_EDGES)))
   })
 })
 
@@ -108,8 +108,17 @@ describe('a prerequisite that isn’t enabled', () => {
       return out
     }
     for (const id of ship.keys()) expect([...reach(id)].sort(), id).toEqual([...under(id)].sort())
-    // Adding integers comes after the integer line on the full map, which is a diagram skill; the app goes to what's under that.
-    expect(byId.get('ma.s4.02')!.prereqs).toContain('ma.s4.01')
-    expect(ship.get('ma.s4.02')!.prereqs.map((p) => p.id)).toEqual(['ma.s1.02', 'ma.s1.03'])
+    // Surface area comes after nets on the full map, a skill written by hand; the app goes to what's under that.
+    expect(byId.get('ma.s17.14')!.prereqs).toEqual(['ma.s17.08', 'ma.s17.09', 'ma.s17.11'])
+    expect(ship.get('ma.s17.14')!.prereqs.map((p) => p.id)).toEqual(['ma.s17.07', 'ma.s17.08', 'ma.s17.09'])
+  })
+
+  it('keeps every edge the first 37 skills shipped with, as strong as it was, and adds none that skips more', () => {
+    const ship = new Map(shipped(map, FIRST_EDGES).skills.map((s) => [s.id, new Map(s.prereqs.map((p) => [p.id, p.w]))]))
+    expect(Object.keys(FIRST_EDGES)).toHaveLength(37)
+    for (const [id, edges] of Object.entries(FIRST_EDGES)) {
+      const now = [...ship.get(id)!].filter(([p]) => p in FIRST_EDGES)
+      expect(Object.fromEntries(now), id).toEqual(edges)
+    }
   })
 })

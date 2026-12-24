@@ -1,7 +1,10 @@
 // Turning a math slot into a concrete problem: at the slot's tier, or matched
-// to the learner's estimate the way mental math's are. A prompt already asked
-// this session is drawn again, and so is a story already told, whatever its numbers.
+// to the learner's estimate the way mental math's are. A question already
+// asked this session (its words and its picture's) is drawn again, and so is a
+// story already told, whatever its numbers.
 
+import { parseSpot, sameSpot } from '../../diagram/mark.ts'
+import { askedAs } from '../../diagram/say.ts'
 import { targetB } from '../../engine/elo.ts'
 import { betaOf, type Derived } from '../../engine/fold.ts'
 import type { Rng } from '../../engine/rng.ts'
@@ -20,10 +23,10 @@ const DRAWS = 24
 const TRIES = 200
 const SEED_MAX = 2 ** 31 - 1
 
-/** What a problem leaves behind in the session's list, so it isn't asked again: its prompt, and for a story its frame. */
-export function askedKeys(p: Pick<Problem, 'tech' | 'params' | 'prompt'>): string[] {
+/** What a problem leaves behind in the session's list, so it isn't asked again: its words with its picture's, and for a story its frame. */
+export function askedKeys(p: Pick<Problem, 'tech' | 'params' | 'prompt' | 'diagram'>): string[] {
   const frame = frameKey(p)
-  return frame === null ? [p.prompt] : [p.prompt, frame]
+  return frame === null ? [askedAs(p)] : [askedAs(p), frame]
 }
 
 export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string>): Served {
@@ -57,6 +60,11 @@ export function slipOf(p: Problem, resp: string): string | null {
   if (p.answer.kind === 'math') {
     const a = p.answer, note = mathById.get(p.tech)?.mistakes?.(p).find((x) => sameAnswer(a, resp, x.text) && !sameAnswer(a, a.text, x.text))?.note
     return note ?? (a.form === 'solutions' && matchSet(a, resp) === 'some' ? 'That’s a solution, and there’s another one.' : null)
+  }
+  if (p.answer.kind === 'spot') {
+    const at = parseSpot(resp), right = p.answer
+    if (!at || sameSpot(at, right)) return null
+    return mathById.get(p.tech)?.slips?.(p).find((x) => sameSpot(at, x))?.note ?? null
   }
   const v = typedValue(resp)
   if (!v || p.answer.kind === 'yesno') return null

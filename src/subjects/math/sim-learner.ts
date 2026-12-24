@@ -2,6 +2,7 @@
 // math skills are known from the start, the rest are learned from lessons, and
 // answers are sometimes wrong. Test code only.
 
+import { askedAs } from '../../diagram/say.ts'
 import { studyDay } from '../../engine/day.ts'
 import { empty, type Derived } from '../../engine/fold.ts'
 import { isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
@@ -97,7 +98,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
       if (v.type !== 'intro') for (const b of plan.blocks) if (b.kind === v.block && (b.subject ?? '') === ((v as { subject?: string }).subject ?? '')) ran.add(b)
       if (v.type === 'item') {
         const { slot, problem, skill } = v.served
-        if (isMath(slot.tech)) { prompts.push(problem.prompt); const f = frameKey(problem as Problem); if (f) frames.push(f) }
+        if (isMath(slot.tech)) { prompts.push(askedAs(problem)); const f = frameKey(problem as Problem); if (f) frames.push(f) }
         if (v.block === 'check') { checks++; placements.add('math') }
         if (slot.role === 'probe') placements.add(isMath(slot.tech) ? 'math' : 'mental')
         if (slot.role === 'baseline') placements.add('mental')

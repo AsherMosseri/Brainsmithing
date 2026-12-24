@@ -369,6 +369,39 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 - **A paused session with math in it** is saved as version 3, so an older copy of the app, which can't show algebra, starts a fresh one with every answer kept. This one resumes 1, 2 and 3.
 - **Sizes,** minified, then gzipped: the main chunk went from 1,340 KB (410) to 1,519 KB (463), all of it generators, the reader, the judge and the pad. KaTeX is 259 KB (77) in a chunk of its own, with 20 KB of CSS. The fold's worker went from 192 KB to 122, because it no longer carries the generators. The offline copy grew from 1,750 KB to 2,197. No event, Firestore rule or header changed.
 
+## Math, diagrams and measurement
+
+**120. Our own small diagram module, described in data and laid out without a browser.**
+- **The data.** A problem can carry a `diagram`: a few numbers and labels that say what is there (a triangle with these angles, a bar chart with these bars), under 400 bytes, never where on the screen. `src/diagram` draws it as SVG. There are twelve kinds: number line, grid, tape, angles, protractor, parallel lines, triangle, flat shape, combined shape, circle, solid and chart. No package was added; the plan's JSXGraph isn't needed for any of this.
+- **To scale, from the real numbers.** A 62° angle is drawn at 62° and a 5 by 12 rectangle is 5 by 12. The one exception is depth: a solid's edges going back are drawn at a slant and shortened, as solids usually are.
+- **Laid out for the narrowest phone.** Every picture is drawn for 288 pixels, a 320px phone less its margins, with labels at 14 or 15. It only scales up from there, so text can't be too small. Because the layout is plain arithmetic, tests can check it: each label finds a place clear of the lines and the other labels, and 1,500 seeds a tier have to leave none crowded, outside the picture or on top of another. Label widths are estimated a little over the app's own fonts.
+- **Colors** are the text's color and the design's tokens, so dark mode needs nothing more. Strokes don't scale.
+
+**121. A picture's words are the same question.** Each diagram is also put into sentences, made from the same data, as its label for a screen reader, and the prompt points to it. Where reading the picture is the point, the words count spaces, ticks or squares and don't give the number ("3 spaces to the right of 1"). The independent checker gets the prompt and those words and nothing else, never the diagram's data, so 10,000 seeds a tier also show that the words are enough to answer from. Every label in the drawing has to be in them.
+
+**122. Some answers are marked on the picture,** where the skill is about a place: a number on a line (2.01, 4.01, 4.09) or a point on a grid (4.06).
+- **How.** Tap, and the mark goes to the nearest tick or crossing. Then arrow buttons, 44px or more, or the arrow keys move it one place at a time. The whole answer can be given with the buttons or the keys alone. The squares themselves are smaller than 44px on a phone, which is why the buttons are there.
+- **What's said.** As the mark moves, a line under the picture says where it is, counted from the origin or the nearest number, never the number itself. After Check, a ring shows the right place, beside the mark.
+- **What's kept.** The log gets plain text in the same fields as any answer: "7/4", "-3" or "(3, -2)". No event or Firestore rule changed.
+- **Only at tiers 1 and 3.** The math check uses tier 2, where every answer is still typed: a tap is easier to get right by luck.
+
+**123. Answers with π are exact.** The question asks for the number in front ("The area of this circle is ? × π square inches"), or gives 3.14 for π and says how to round. Exact arithmetic settles both. An answer is never compared with π itself, so nobody is marked wrong for using more digits of it.
+
+**124. 27 skills with pictures or about measuring: 64 are on now.** From strands 1 to 4: 2.01, 2.10, 3.02, 3.05, 4.01, 4.06 and 4.09. Strand 17: 17.02 to 17.10, 17.12, 17.13, 17.14 and 17.16. Strand 22: 22.01 to 22.06 and 22.17. Two titles got shorter to fit a phone's header (17.03 and 22.06). Choices that a textbook might make differently are stated where they matter: quartiles leave out the middle number when the count is odd, a standard deviation says what to divide by, and a number on a histogram's edge goes in the bar to its right.
+
+**125. A question is its words and its picture.** "Never ask the same thing twice in a session" now compares both, since many picture questions share one sentence. A question without a picture is remembered as before, so a paused session's list still counts.
+
+**126. Turning on a skill between two others doesn't change what old answers come to.** The seven skills from strands 1 to 4 sit between skills that were already on. Taking the edges the skill map gives now would have lost the direct ones that stood in for them, and with those some review credit, starting estimates and pulled-forward reviews. So the edges between the first 37 skills are kept as they shipped (`data/math/first-edges.json`), beside the new ones, and `scripts/math-map.ts` adds them back. FOLD_VERSION goes to 10. A test folds six weeks of math answers written by the app as it was and gets the same state, number for number; the only addition is credit waiting for a skill that's new.
+
+**127. A paused session from before pictures carries on, and one with math in it now is version 3.** An app from before pictures would show such a question without its picture, so it starts a fresh session, with every answer kept. A saved session that holds a skill this version doesn't have also starts fresh, which covers putting an earlier version back.
+
+**128. The math check on the larger map** (decision 102 still holds, with three changes).
+- **It asks up to one class past the current one,** as the plan says. A strand made only of later skills waits, unchecked and untaught, until the class moves up; then it gets a check of its own.
+- **27 counted questions at most,** where it was 30. Each part of 10 has one that isn't counted, so 30 could take a fourth part. In simulation, wrong placements stay as rare as before.
+- **After a finished check,** the strands new to the app are checked in a part or two. A skill added inside a finished strand has no check: its lesson opens with the usual two questions, and both right places it.
+
+**129. The order of new skills on the larger map.** After gaps, the current class goes ahead of later ones, and statistics takes turns with the current class rather than counting as a gap. In 7-month simulations at 10 and 20 minutes, sessions keep to time, reviews don't pile up, and 49 or more of the 64 skills are reached; at 10 minutes, 11 months of days cover them all.
+
 ## Math: ratios and story problems
 
 **130. Strand 3 (ratios) and ten story skills are on, 50 math skills in all.** Three of the new ones are made by code: ratio tables (3.01), proportions (3.04) and converting units (3.07). Ten are story problems: what a remainder means (1.07), several steps (1.15), fractions (2.12), percent change, discount, tax and tip (2.20), simple interest (2.21), unit rates (3.03), scale (3.06), part to part and part to whole (3.08), distance, rate and time (3.09), and mixtures (3.10). Strand 3's 3.02 and 3.05 stay off, and so does every diagram skill.

@@ -1,14 +1,19 @@
 // Reading a prompt the way the learner does, for the independent check. The
-// checkers in this folder see only the prompt's text, never the generator, its
-// params or its steps, and work the answer out another way. They aren't in the
+// checkers in this folder see only the prompt's text and the words that go with
+// its picture, never the generator, its params or its steps, and work the
+// answer out another way. They aren't in the
 // app: only tests (and the browser tests, to answer questions) import them.
 
 import { evaluateFrac } from '../../expr.ts'
 import { feq, frac, fsub, fdiv, type Frac } from '../../frac.ts'
 
-/** A number, a yes or no, or for an algebra answer a test of it: answers can be written many ways, so the checker says whether one is right. */
-export type Truth = Frac | boolean | ((answer: string) => boolean)
-export type Checker = (prompt: string) => Truth
+/** A point on a grid: `value` across and `up`. */
+export interface Point { value: Frac; up: Frac }
+/** A number, a yes or no, a point, or for an algebra answer a test of it: answers can be written many ways, so the checker says whether one is right. */
+export type Truth = Frac | boolean | Point | ((answer: string) => boolean)
+/** `picture` is what a screen reader says for the problem's diagram; empty when there is none. */
+export type Checker = (prompt: string, picture: string) => Truth
+export const isPoint = (t: Truth): t is Point => typeof t === 'object' && 'up' in t
 
 /** Plain spaces, and no thousands commas (a comma before a space stays: it separates a list). */
 export const tidy = (prompt: string): string => prompt.replace(/\u00a0/g, ' ').replace(/(?<=\d),(?=\d{3}(?!\d))/g, '')

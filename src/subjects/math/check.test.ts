@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { empty, type CheckAnswer, type Derived } from '../../engine/fold.ts'
 import { rng } from '../../engine/rng.ts'
 import { mathById, skillById } from '../../gen/math/index.ts'
-import { COURSE_KEY, COURSES, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
+import { below, COURSE_KEY, COURSES, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
 import { beliefs, beliefsOf, checkBegun, checkOpen, ENOUGH, extraProblem, KNOWN, MOST, nextQuestion, outcome, prior, SLOW, strandMark, toCheck, UNKNOWN, unsure, weigh } from './check.ts'
 import { knowing } from './sim-learner.ts'
 
@@ -120,6 +120,31 @@ describe('the math check', () => {
     for (let q = nextQuestion(d); q !== null; q = nextQuestion(d)) { n++; expect(strandOf(q)).toBe('s3'); d.checks[MATH].push(answer(q, true)) }
     expect(n).toBeLessThan(MOST / 3)
     expect(outcome(d)!.strands).toEqual([strandMark('s3')])
+  })
+
+  it('checks the strands added after a finished check in a part or two, and leaves the finished ones alone', () => {
+    for (const [course, gaps] of [['alg1', 0.2], ['geo', 0], [undefined, 0.5]] as const) for (let s = 0; s < 6; s++) {
+      const d = learner(course), knows = knowing(`later${s}`, gaps), first = ['s1', 's2', 's4']
+      for (const x of first) d.marks[strandMark(x)] = { placed: 100 } as Derived['marks'][string]
+      const asked = run(d, (id) => knows.has(id))
+      expect(asked.length).toBeGreaterThan(0)
+      expect(asked.length).toBeLessThanOrEqual(20)
+      expect(asked.some((id) => first.includes(strandOf(id)))).toBe(false)
+    }
+  })
+
+  it('asks nothing more than a class past the current one, and lets a strand wait that is all beyond it', () => {
+    const early = learner('pre-alg')
+    const asked = run(early, () => true)
+    expect(asked.length).toBeGreaterThan(5)
+    expect(asked.map((id) => below(skillById.get(id)!.course, 'pre-alg') ?? 0).every((n) => n >= -1)).toBe(true)
+    // Geometry is two classes on: no check of it yet, so no lessons either, until the class moves up.
+    expect(outcome(early)!.strands).not.toContain(strandMark('s17'))
+    for (const m of outcome(early)!.strands) early.marks[m] = { placed: 100 } as Derived['marks'][string]
+    expect(checkOpen(early)).toBe(false)
+    early.settings[COURSE_KEY] = { val: 'alg1', t: 2, w: 'waaaaa' } as Derived['settings'][string]
+    expect(checkOpen(early)).toBe(true)
+    expect(toCheck(early).every((id) => strandOf(id) === 's17')).toBe(true)
   })
 
   it('draws its uncounted problem from skills it neither asked nor is about to', () => {

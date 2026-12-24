@@ -7,6 +7,10 @@
 import { MAX_DIGITS, MAX_PLACES } from '../../app/keypad.ts'
 import { plain } from '../dec.ts'
 import { evaluateFrac } from '../expr.ts'
+import { picture, TALL, TALLEST } from '../../diagram/draw.ts'
+import { markable, spotAt } from '../../diagram/mark.ts'
+import { say } from '../../diagram/say.ts'
+import { SMALL, WIDTH } from '../../diagram/sketch.ts'
 import { cutOff, feq, fromDec, mixedParts, plainFrac, showFrac } from '../frac.ts'
 import { equations } from '../mental/explain-lint.ts'
 import { hasMath, parse, pieces, plainText, tryParse, WORD_ANSWERS } from './alg/expr.ts'
@@ -14,13 +18,13 @@ import { judge, solutions } from './alg/judge.ts'
 import { asSum } from './alg/norm.ts'
 import type { MathAnswer, MathForm } from './alg/types.ts'
 import { falseAlgebra } from './check/lines.ts'
-import { spell, tidy, type Checker } from './check/read.ts'
+import { isPoint, spell, tidy, type Checker } from './check/read.ts'
 import { keysFor } from './check/typing.ts'
 import { STORY_MAX, storyParts } from './story.ts'
 import type { MathGenerator, Problem } from './types.ts'
 
 /** What the app's fonts can show, beyond letters and digits. */
-const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()+−±×÷·=<>≤≥^|/%$√²³π…_’“”-]*$/
+const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()+−±×÷·=<>≤≥^|/%$√²³π°…_’“”-]*$/
 const BROKEN = /NaN|undefined|Infinity|null|\+ −|− −|−−|\+ \+|(?<![\d,._])0\d|\(\)| {2}|\d\.(?=\d*[a-wyz])/
 
 export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined, opts: { steps?: boolean } = {}): string[] {
@@ -48,13 +52,15 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
 
   // 1. The answer, worked out again from the words on screen.
   let right: ReturnType<Checker>
-  try { right = truth(p.prompt) } catch (e) { err(String(e)); return errs }
+  try { right = truth(p.prompt, p.diagram ? say(p.diagram) : '') } catch (e) { err(String(e)); return errs }
   const a = p.answer
   if (a.kind === 'math' || typeof right === 'function') {
     if (a.kind !== 'math' || typeof right !== 'function' || !right(a.text)) err(`the answer ${a.kind === 'math' ? a.text : a.kind} is wrong`)
     else for (const m of algebraForm(p.prompt, a)) err(m)
   } else if (a.kind === 'yesno' || typeof right === 'boolean') {
     if (a.kind !== 'yesno' || right !== a.value) err('the yes/no answer is wrong')
+  } else if (isPoint(right)) {
+    if (a.kind !== 'spot' || !a.up || !feq(right.value, a.value) || !feq(right.up, a.up)) err('the point is wrong')
   } else if (a.kind === 'num' && a.cut) {
     if (!feq(fromDec(cutOff(right, a.places)), fromDec(a.value))) err(`answer ${plain(a.value)} but it's ${showFrac(right)}`)
     if (!p.prompt.includes(`cut off after ${a.places} places`)) err('doesn’t say where to cut off')
@@ -78,6 +84,11 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
     if (!/as a mixed number/.test(p.prompt)) err('doesn’t ask for a mixed number')
   }
 
+  if (a.kind === 'spot') {
+    if (!markable(p.diagram) || !spotAt(p.diagram, a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value))) err('the answer isn’t a place on the picture')
+    if (!/^Mark /.test(p.prompt)) err('doesn’t ask for a mark')
+  }
+
   // 3. The working, and the mistakes it knows.
   if (opts.steps === false) return errs
   const steps = g.steps(p), last = steps.at(-1)
@@ -96,6 +107,28 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   for (const x of g.slips?.(p) ?? []) {
     text(x.note, 'a slip’s note')
     for (const m of falseEquations(x.note)) err(m)
+  }
+  return errs
+}
+
+/** Everything a picture must be: the right size, with every label readable and clear of the lines, and in words as well. */
+export function verifyPicture(p: Problem): string[] {
+  const d = p.diagram
+  if (!d) return []
+  const errs: string[] = [], err = (m: string) => errs.push(`${p.tech} T${p.tier} ${JSON.stringify(d)}: ${m}`)
+  const words = say(d), high = p.answer.kind === 'spot' ? TALLEST : TALL, pic = picture(d, high)
+  if (pic.crowded.length) err(`labels with no clear place: ${pic.crowded.join(', ')}`)
+  if (pic.w !== WIDTH || pic.h > high || pic.h < 40) err(`${pic.w} by ${pic.h}`)
+  if (JSON.stringify(d).length > 400) err('too much data')
+  if (BROKEN.test(words) || !GLYPHS.test(words)) err(`its words are malformed: ${words}`)
+  if (words.length > 520) err(`its words are ${words.length} characters`)
+  // The scale's own numbers are counted in the words, not listed.
+  const scaled = d.kind === 'grid' || d.kind === 'protractor' || d.kind === 'chart'
+  for (const m of pic.marks) {
+    if (m.t !== 'text') continue
+    if (m.size < SMALL) err(`"${m.text}" is too small`)
+    if (!GLYPHS.test(m.text)) err(`"${m.text}" has a character the fonts lack`)
+    if (!(scaled && /^−?[\d,.]+$/.test(m.text)) && m.text !== 'x' && m.text !== 'y' && !m.text.split(': ').every((x) => words.includes(x))) err(`"${m.text}" isn't in its words`)
   }
   return errs
 }

@@ -69,8 +69,9 @@ export interface RunnerDeps {
 /**
  * 1: a session without math. 2: one with math in it, which a version of the
  * app from before math can't carry on, so it starts a fresh one instead.
- * 3: the same with stories, ratios or algebra possible in it, for a version
- * from before those. This version carries on all three.
+ * 3: the same, from when math can have stories, algebra or a picture in it, or
+ * be answered on the picture. A version from before those can't show them, so
+ * it starts fresh too. This version carries on all three.
  */
 export type SnapVersion = 1 | 2 | 3
 
@@ -114,6 +115,12 @@ export interface SessionSnap {
   lesson: Lesson | null
   placement: [string, { ok: boolean; ms: number; tier: number }[]][]
   lastEvent: Stored | null
+}
+
+/** Whether this version of the app has every math skill a saved session holds: a version put back after a newer one may not. */
+function servable(snap: SessionSnap): boolean {
+  const shown = snap.view && 'served' in snap.view ? [snap.view.served.slot] : []
+  return [...snap.plan.blocks.flatMap((b) => b.slots), ...snap.queue, ...shown].every((x) => !isMath(x.tech) || mathById.has(x.tech))
 }
 
 /**
@@ -254,8 +261,7 @@ export class MentalSession {
    * since it was saved (see sessionKey).
    */
   static restore(deps: RunnerDeps, snap: SessionSnap): MentalSession | null {
-    if (![1, 2, 3].includes(snap.v) || snap.seed !== deps.seed) return null
-    if (!canShow(snap.view)) return null
+    if (![1, 2, 3].includes(snap.v) || snap.seed !== deps.seed || !servable(snap) || !canShow(snap.view)) return null
     if (snap.day !== studyDay(new Date(deps.now()))) return null
     if (snap.key === undefined ? (deps.derived.last?.id ?? null) !== snap.lastRecId : sessionKey(deps.derived) !== snap.key) return null
     const s = new MentalSession(deps, snap.plan)

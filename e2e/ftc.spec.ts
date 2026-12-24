@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { scan, solve } from './helpers'
+import { pictureOf, scan, solve } from './helpers'
 
 // FTC in a real session: day 1 is mental math's baseline, then the clock moves
 // a day and the session teaches new FTC cards, runs a dive, and recalls the
@@ -63,7 +63,7 @@ async function step(page: Page, seen?: Seen): Promise<boolean> {
   if (await page.getByRole('button', { name: /^Check/ }).count()) {
     const prompt = (await page.locator('.prompt').first().textContent()) ?? ''
     if (await page.getByRole('button', { name: /^Yes/ }).count()) await page.getByRole('button', { name: /^Yes/ }).click()
-    else for (const ch of solve(prompt) ?? '1') await page.keyboard.press(ch === '-' ? '-' : ch)
+    else for (const ch of solve(prompt, await pictureOf(page)) ?? '1') await page.keyboard.press(ch === '-' ? '-' : ch)
     await page.keyboard.press('Enter')
     await expect(page.locator('.verdict')).toBeVisible()
     if (seen && label === 'FTC practice') {

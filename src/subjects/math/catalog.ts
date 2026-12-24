@@ -28,6 +28,10 @@ export function courseNow(d: Derived): Course | null {
   const v = d.settings[COURSE_KEY]?.val
   return (COURSES as readonly unknown[]).includes(v) ? (v as Course) : null
 }
+/** Classes past the current one that a check asks about. Skills beyond that aren't asked, and a strand made only of them waits for the class to move up. */
+export const CLASSES_AHEAD = 1
+export const beyond = (id: string, now: Course | null): boolean => (below(skillById.get(id)!.course, now) ?? 0) < -CLASSES_AHEAD
+
 /** How many classes a skill sits below the current one: 0 in it, negative above it; null with no class given, or for a skill outside the usual sequence. */
 export function below(course: string, now: Course | null): number | null {
   const at = (COURSES as readonly string[]).indexOf(course)

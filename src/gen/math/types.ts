@@ -15,6 +15,8 @@ export interface Problem extends Omit<Item, 'answer'> { answer: Answer | MathAns
 /** A common mistake, worked out for one item: the answer it gives, and what to say about it. */
 export interface Slip {
   value: Frac
+  /** For a point marked on a grid: `value` is how far across, and this is how far up. */
+  up?: Frac
   note: string
 }
 /** The same for an algebra answer: what the mistake gives, in the notation answers are typed in. */

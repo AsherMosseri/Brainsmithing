@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
-import { blockOf, enter, enterRight, headingOf, promptOf, scan, solve } from './helpers'
+import { blockOf, enter, enterRight, headingOf, pictureOf, promptOf, scan, solve } from './helpers'
 
 // Three days of real use, moving the clock between them. Day 1: the bedtime
 // question, the timing check, the baseline and the first lesson. Day 2, which
@@ -63,7 +63,7 @@ async function step(page: Page, day: Day): Promise<boolean> {
   if (await page.getByRole('button', { name: /^Check/ }).count()) {
     note('item')
     await once(page, `item ${label}`)
-    const right = solve(await promptOf(page))
+    const right = solve(await promptOf(page), await pictureOf(page))
     const miss = right !== null && ((day.miss === 'seek' && label === 'Warm-up') || day.miss === 'twin')
     if (miss) await enter(page, wrongFor(right))
     else if (!(await enterRight(page))) await enter(page, '1')

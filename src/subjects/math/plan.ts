@@ -57,17 +57,19 @@ export function readyMath(d: Derived, today: number): string[] {
 
 /**
  * New skills in the order to teach them. Gaps (skills from classes before the
- * current one) come first, two for every one from the current class on. Within
- * each, strands take turns: the one whose last new skill is longest ago leads,
- * in map order.
+ * current one) come first, two for every one from the current class on. After
+ * the gaps, the current class goes ahead of later ones; statistics, outside the
+ * usual sequence of classes, goes with it. Within each, strands take turns: the
+ * one whose last new skill is longest ago leads, in map order. With no class
+ * given, everything takes turns.
  */
 export function newMath(d: Derived, today: number): string[] {
   const now = courseNow(d), started = (id: string) => d.marks[id]?.started ?? 0
   const lastIn = (strand: string) => Math.max(0, ...MATH_ORDER.filter((id) => strandOf(id) === strand).map(started))
-  const gap = (id: string) => (below(skillById.get(id)!.course, now) ?? 1) > 0
+  const under = (id: string) => below(skillById.get(id)!.course, now) ?? (now === null ? 1 : 0), gap = (id: string) => under(id) > 0
   const ready = readyMath(d, today).sort((a, b) => lastIn(strandOf(a)) - lastIn(strandOf(b)))
-  const gaps = ready.filter(gap), ahead = ready.filter((id) => !gap(id))
-  if (!gaps.length || !ahead.length) return ready
+  const gaps = ready.filter(gap), ahead = ready.filter((id) => !gap(id)).sort((a, b) => under(b) - under(a))
+  if (!gaps.length || !ahead.length) return [...gaps, ...ahead]
   const recent = MATH_ORDER.filter((id) => started(id) > 0).sort((a, b) => started(b) - started(a)).slice(0, GAPS_IN - 1)
   return recent.length === GAPS_IN - 1 && recent.every(gap) ? [...ahead, ...gaps] : [...gaps, ...ahead]
 }

@@ -13,7 +13,7 @@ import type { CheckAnswer, Derived } from '../../engine/fold.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { SkillGraph } from '../../engine/graph.ts'
 import { mathById, skillById } from '../../gen/math/index.ts'
-import { below, courseNow, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
+import { below, beyond, courseNow, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
 
 /** A miss on a skill that's known, and a hit on one that isn't. Every answer is typed, so a hit is rarely a guess. */
 export const CARELESS = 0.1, LUCKY = 0.05
@@ -101,8 +101,8 @@ export const settled = (b: Belief) => b.seen && (b.p >= KNOWN || b.p <= UNKNOWN)
 export const strandMark = (strand: string) => `${MATH}.${strand}`
 export const checkedStrand = (d: Derived, strand: string) => d.marks[strandMark(strand)]?.placed !== undefined
 
-/** The skills still to check: those in strands not checked yet. */
-export const toCheck = (d: Derived): string[] => MATH_ORDER.filter((id) => !checkedStrand(d, strandOf(id)))
+/** The skills still to check: those in strands not checked yet, up to one class past the current one. */
+export const toCheck = (d: Derived): string[] => { const now = courseNow(d); return MATH_ORDER.filter((id) => !checkedStrand(d, strandOf(id)) && !beyond(id, now)) }
 
 /** Answers that belong to the check now open: on skills in strands not checked yet. */
 const current = (d: Derived): CheckAnswer[] => (d.checks[MATH] ?? []).filter((a) => skillById.has(a.skill) && !checkedStrand(d, strandOf(a.skill)))

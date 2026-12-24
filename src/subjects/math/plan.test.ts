@@ -73,7 +73,7 @@ describe('what math asks of a day', () => {
 
   it('fills gaps first: skills from classes before the current one, two for each newer one', () => {
     const courses = [...new Set(MATH_ORDER.map((id) => skillById.get(id)!.course))]
-    const gap = (d: Derived, now: 'alg1' | 'pre-alg', id: string) => { void d; return (below(skillById.get(id)!.course, now) ?? 1) > 0 }
+    const gap = (d: Derived, now: 'alg1' | 'pre-alg', id: string) => { void d; return (below(skillById.get(id)!.course, now) ?? 0) > 0 }
     const known = MATH_ORDER.filter((id) => MATH_GRAPH.depth.get(id)! < 2)
     const d = checked(known, 'alg1'), order = newMath(d, today)
     // Every gap that's ready comes before everything that isn't one.
@@ -85,6 +85,14 @@ describe('what math asks of a day', () => {
       two.forEach((id, i) => { d.marks[id] = { placed: today - 1, started: today - 2 + i } as Marks })
       expect(gap(d, 'alg1', newMath(d, today)[0])).toBe(false)
     }
+  })
+
+  it('teaches the current class before later ones, and statistics beside it', () => {
+    const known = MATH_ORDER.filter((id) => ['pre-alg'].includes(skillById.get(id)!.course))
+    const place = (id: string) => below(skillById.get(id)!.course, 'alg1') ?? 0
+    const order = newMath(checked(known, 'alg1'), today).map(place)
+    expect(new Set(order).size).toBeGreaterThan(1)
+    expect(order).toEqual([...order].sort((a, b) => b - a))
   })
 
   it('takes one new skill a day, three being learned at most, and lets a stuck lesson wait its turn', () => {
@@ -179,8 +187,11 @@ describe('months of sessions with math', () => {
       expect(most(260, 330)).toBeLessThanOrEqual(Math.max(8, most(0, 60)))
       expect(days.at(-1)!.leftMath).toBeLessThanOrEqual(3)
       for (const [i, x] of days.entries()) if (x.plan.mode === 'normal' && x.leftMath > 0 && i + 6 < days.length) expect(days.slice(i + 1, i + 7).some((y) => y.leftMath === 0), `day ${x.day}`).toBe(true)
-      // Neither subject stalls: every math skill taught or known within the span, and new tricks all along.
-      expect(days.at(-1)!.freshMath, 'math skills never reached').toBe(0)
+      // Neither subject stalls: every math skill taught or known within the span, or as many as the whole map held at first
+      // (37, less the one or more known), with no month without a new one; and new tricks all along.
+      const fresh = days.map((x) => x.freshMath)
+      expect(fresh.at(-1) === 0 || fresh[0] - fresh.at(-1)! >= 36, `math skills reached: ${fresh[0] - fresh.at(-1)!}, left: ${fresh.at(-1)}`).toBe(true)
+      for (const [i, x] of days.entries()) { const later = days.findLast((y) => y.day <= x.day + 28)!; if (i > 5 && x.freshMath > 3 && later.day >= x.day + 27) expect(later.freshMath, `day ${x.day} to ${later.day}`).toBeLessThan(x.freshMath) }
       const tricks = days.map((x) => x.freshMental)
       expect(tricks.at(-1)!).toBeLessThan(tricks[0] * 0.4)
       // Stories are part of it, and over the months one skill's come from many frames.
@@ -193,6 +204,15 @@ describe('months of sessions with math', () => {
       expect(trickDays).toBeGreaterThan(3)
     })
   }
+
+  it('gets through the whole map in time, pictures and all, with strands taking turns', { timeout: 240_000 }, async () => {
+    const { days } = await simulateMath({ sch, days: 330, seed: 'whole', len: 10, course: 'alg1', knows: knowing('whole', 0.3), skip: (d) => d % 7 === 6, light: (d) => d > 0 && LATE(d), paused: PAUSED })
+    promises(days, 10)
+    expect(days.at(-1)!.freshMath).toBe(0)
+    expect(days.at(-1)!.leftMath).toBeLessThanOrEqual(3)
+    const picture = days.flatMap((x) => x.startedMath).filter((id) => ['ma.s2.01', 'ma.s4.06', 'ma.s17.05', 'ma.s22.04'].includes(id))
+    expect(picture.length).toBeGreaterThan(1)
+  })
 
   it('settles into light upkeep for a learner who knows it all', { timeout: 120_000 }, async () => {
     const { days } = await simulateMath({ sch, days: 60, seed: 'knows', len: 10, light: (d) => d > 0 && LATE(d), course: 'geo', knows: new Set(MATH_ORDER) })
