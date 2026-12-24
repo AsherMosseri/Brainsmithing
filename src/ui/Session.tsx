@@ -556,6 +556,7 @@ const FORM_NOTE = {
   mixed: 'Right value. Now write it as a mixed number, like 2 3/4, with a fraction part less than 1.',
   'simplify-mixed': 'Right value. Now simplify the fraction part: its top and bottom still share a factor.',
   'other-word': 'That means nearly the same. The word here is a different one: try again from its first letter.',
+  'other-form': 'That’s from the same word. This sentence takes another form of it.',
 } as const
 
 const RATING_LABEL: Record<SelfRating, string> = { got: 'Got it', close: 'Close', missed: 'Missed' }

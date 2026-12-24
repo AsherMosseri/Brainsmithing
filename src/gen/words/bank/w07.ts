@@ -58,7 +58,7 @@ facet|n|FASS-it|one side or part of something that has many
 .The job has many {facets}, from planning menus to fixing the oven.
 .Each {facet} of the diamond throws back the light.
 ?The biography covers every {facet} of the inventor’s life, including the hobbies.|epoch,surplus,mentor
-?Patience is only one {facet} of good teaching.|impasse,relic,catalyst
+?Patience is only one {facet} of good teaching.|impasse,relic,hiatus
 ?Seen up close, the jewel’s tiny {facets} sparkled in the sun.|milestones,interludes,anecdotes
 ?The report looks at one {facet} of the problem and ignores all the others.|milestone,mentor,epoch
 #aspect|average,error,origin
@@ -96,7 +96,7 @@ constrain|v|kun-STRAYN|to limit or hold something back
 .A strict form can {constrain} a poet or set one free.
 ?The narrow lot {constrained} the size of the house.|commended,replenished,galvanized
 ?Tight deadlines {constrain} how much testing the team can do.|revive,commend,augment
-?The artist refused to be {constrained} by the rules of the time.|replenished,emulated,harnessed
+?The artist refused to be {constrained} by the rules of the time.|replenished,emulated,compiled
 ?Our choices were {constrained} by the weather: we could go today or not at all.|proliferated,replenished,amplified
 #limit|explain,stretch,allow
 
@@ -110,7 +110,7 @@ rampant|adj|RAM-punt|spreading or growing without control
 ?With no one enforcing the rules, cheating was {rampant}.|dormant,negligible,latent
 ?Ivy grew {rampant} over the old house until it covered the windows.|sparse,docile,dormant
 ?Speculation about the missing trophy ran {rampant} through the school.|dormant,tacit,solitary
-?{rampant} inflation doubled the price of bread in a month.|negligible,latent,benign
+?With {rampant} inflation, the price of bread doubled in a month.|negligible,latent,benign
 #out of control|out of date,out of money,out of reach
 
 rhetoric|nm|RET-ur-ik|language meant to persuade, sometimes with little behind it
@@ -170,7 +170,7 @@ waver|v|WAY-vur|to be unsure and go back and forth, or to become unsteady
 =hesitate, falter, vacillate, fluctuate, sway
 .I {wavered} between the soup and the salad.
 .The singer’s voice {wavered} on the high note.
-?The candle flame {wavered} in the draft.|persevered,adhered,procrastinated
+?The candle flame {wavered} in the draft.|converged,adhered,procrastinated
 ?My sister never {wavered}: from the age of six, the plan was to be a vet.|adhered,converged,persevered
 ?Dev {wavered} for days over which college to choose.|proliferated,culminated,adhered
 ?Although others doubted the plan, the captain’s support for it never {wavered}.|culminated,converged,adhered
@@ -196,7 +196,7 @@ proponent|n|pruh-POH-nunt|a person who speaks in favor of an idea or plan
 =supporter, advocate, champion, backer, defender
 .The doctor is a {proponent} of daily walks.
 .{Proponents} of the new rule say it will save time.
-?A strong {proponent} of bike lanes, the councilor rides to every meeting.|adversary,skeptic,relic
+?A strong {proponent} of bike lanes, the councilor wants one on every street.|adversary,skeptic,relic
 ?The plan’s {proponents} say it will create jobs, and its critics say it will cost too much.|adversaries,relics,skeptics
 ?As a {proponent} of year-round school, the principal gave ten reasons to try it.|critic,deterrent,remnant
 ?Few ideas have had a more loyal {proponent}; Ruth argued for this one for thirty years.|repercussion,vestige,adversary
@@ -210,14 +210,14 @@ disparage|v|dih-SPAIR-ij|to speak of someone or something as if it has little wo
 .The review {disparaged} the acting but liked the costumes.
 ?Instead of praising the winner, the sore loser {disparaged} the whole contest.|commended,revered,emulated
 ?A good teacher never {disparages} a student’s honest question.|commends,fosters,emulates
-?The two rivals {disparaged} each other’s work every chance they got.|commended,replenished,endorsed
+?The two rivals never had a kind word: they {disparaged} each other’s work every chance they got.|commended,replenished,endorsed
 ?You don’t have to like the painting, but don’t {disparage} the painter.|endorse,commend,replenish
 #belittle|praise,ignore,improve
 
 ample|adj|AM-pul|more than enough
 <ampl:large
 +ample time, ample room, ample evidence
-=plenty, enough, sufficient, abundant, copious, generous
+=plentiful, enough, sufficient, abundant, copious, generous
 .There’s {ample} parking behind the store.
 .We had {ample} time to catch the train and even stopped for lunch.
 ?The closet has {ample} space for all your coats and half of mine.|meager,sparse,negligible
@@ -282,8 +282,8 @@ conceal|v|kun-SEEL|to hide something or keep it secret
 .I couldn’t {conceal} my surprise.
 ?The hunter’s coat was colored like dry leaves to {conceal} the wearer in the forest.|divulge,elucidate,reiterate
 ?A thick coat of paint {concealed} the cracks until the damp came through.|divulged,replenished,elicited
-?People who {conceal} the truth are usually found out.|divulge,elucidate,reiterate
-?The smile {concealed} a great deal of worry.|refuted,divulged,procured
+?If you {conceal} the truth, somebody will dig it up sooner or later.|divulge,elucidate,reiterate
+?The smile {concealed} the worry so well that nobody guessed anything was wrong.|refuted,divulged,procured
 #hide|carry,reveal,forget
 
 monotonous|adj|muh-NOT-uh-nus|boring because it never changes
@@ -326,7 +326,7 @@ proficiency|n|pruh-FISH-un-see|a high level of skill in something
 #skill|interest,failure,schedule
 
 feign|v|fayn|to pretend to feel or have something
->From the same Latin word as “fiction” and “figure”: to shape, to invent.
+>From the same Latin word as “fiction”: to shape, to invent.
 +feign surprise, feign interest, feign sleep
 ~The g is silent, as in “reign”.
 =pretend, fake, act, simulate
@@ -382,9 +382,9 @@ revere|v|rih-VEER|to feel deep respect and admiration for someone or something
 .The village {revered} the old storyteller.
 .Musicians {revere} the violins made in that small Italian town.
 ?Students {revered} the old professor and stood whenever class began.|disparaged,reprimanded,undermined
-?The mountain is {revered} by the people who live below it, who never climb to the top.|repudiated,circumvented,squandered
+?The mountain is {revered} by the people who live below it, who call it their grandmother.|repudiated,circumvented,squandered
 ?A painter {revered} today may have been laughed at a century ago.|disparaged,denounced,ostracized
-?The players {revere} their coach and would follow that voice anywhere.|repudiate,disparage,undermine
+?The players {revere} their coach and hang on every word.|repudiate,disparage,undermine
 #deeply respect|deeply doubt,quickly forget,strongly dislike
 
 ingenuity|nm|in-juh-NOO-ih-tee|cleverness at inventing things or solving problems
@@ -430,14 +430,14 @@ prevail|v|prih-VAYL|to win or prove stronger in the end, or to be the most commo
 =win, triumph, succeed, overcome, dominate
 .After hours of argument, common sense {prevailed}.
 .In the story, good {prevails} over evil.
-?It was a close fight, but in the end the smaller team {prevailed}.|capitulated,succumbed,dwindled
+?It was a close fight, but in the end the smaller team {prevailed} and lifted the trophy.|capitulated,succumbed,dwindled
 ?Justice will {prevail}, the lawyer promised, however long it takes.|succumb,dwindle,falter
-?Cooler heads {prevailed}, and nobody quit that night after all.|succumbed,acquiesced,dwindled
+?Cooler heads {prevailed}, and nobody quit that night after all.|succumbed,faltered,dwindled
 ?The underdog {prevailed} against every prediction and took home the cup.|faltered,succumbed,conceded
 #triumph|struggle,surrender,travel
 @In much of the country, winds from the west [prevail].|are the most common|win in the end;are very cold;die down
 
-extraneous|adj|ik-STRAY-nee-us|not needed because it isn’t part of the main subject
+extraneous|adj|ik-STRAY-nee-us|not needed because it comes from outside or isn’t part of the main subject
 <extra-:outside + -neous:having the nature of
 +extraneous details, extraneous information, extraneous noise
 =irrelevant, unrelated, unnecessary, superfluous, tangential

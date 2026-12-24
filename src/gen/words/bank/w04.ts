@@ -10,7 +10,7 @@ viable|adj|VY-uh-bul|able to work or succeed
 ?The old engine can’t be saved, so buying a new one is the only {viable} option.|spurious,nostalgic,obsolete
 ?With no money and no volunteers, the festival was no longer {viable}.|notorious,redundant,obstinate
 ?Is a restaurant {viable} in a town of two hundred people?|gregarious,ephemeral,implicit
-?They tested ten designs and found only two {viable} ones; the rest sank.|futile,anomalous,defective
+?They tested ten designs and found only two {viable} ones; the rest sank.|futile,redundant,defective
 #workable|breakable,valuable,visible
 
 placate|v|PLAY-kayt|to make an angry person calmer, often by giving them something
@@ -100,7 +100,7 @@ audacious|adj|aw-DAY-shus|bold and daring, and sometimes shocking because of it
 .The {audacious} thief walked out the front door with the painting.
 ?In an {audacious} move, the smallest company in town offered to buy the largest.|apprehensive,mundane,docile
 ?The climber’s {audacious} attempt on the north face, alone and in winter, made headlines.|apathetic,lenient,mundane
-?Asking the famous author to lunch was {audacious}, but it worked.|apathetic,docile,tedious
+?Asking the famous author to lunch was {audacious}, but it worked.|apathetic,docile,mundane
 ?The heist in the film is so {audacious} that the guards don’t believe it’s happening.|monotonous,mundane,conventional
 #daring|noisy,cautious,dishonest
 
@@ -138,7 +138,7 @@ acquiesce|v|ak-wee-ESS|to accept something without arguing, though you may not l
 .I wanted to stay, but I {acquiesced} and got my coat.
 .The council {acquiesced} to the demand without a debate.
 ?Tired of arguing, the parents {acquiesced} and let the dog sleep on the bed.|persevered,contended,proliferated
-?The players didn’t like the new rule, but they {acquiesced} without complaint.|fluctuated,diverged,persevered
+?The players didn’t like the new rule, but they {acquiesced} and stopped arguing about it.|fluctuated,diverged,contended
 ?Rather than fight the decision, the shop owner {acquiesced} and moved the sign.|contended,speculated,procrastinated
 ?Don’t {acquiesce} just to keep the peace; say what you really think.|persevere,discern,culminate
 #go along quietly|ask politely,run away suddenly,speak up loudly
@@ -212,7 +212,7 @@ integrity|nm|in-TEG-rih-tee|the quality of being honest and doing what is right
 withstand|v|with-STAND|to stay strong and undamaged against something
 <with-:against + stand:stand
 +withstand the pressure, withstand high winds, withstand the test of time
-~Here “with” keeps an old meaning, “against”, as in “withhold”.
+~Here “with” keeps an old meaning, “against”, as it does in “argue with”.
 =resist, survive, endure, bear, persevere
 .The bridge was built to {withstand} an earthquake.
 .Few buildings could {withstand} winds that strong.
@@ -323,7 +323,7 @@ benign|adj|bih-NYN|gentle, kind, or not harmful
 ?Most spiders are {benign} and couldn’t hurt you if they tried.|insidious,hostile,detrimental
 ?The island has a {benign} climate, never too hot and never too cold.|adverse,hostile,volatile
 ?It turned out that the strange noise had a {benign} cause: a loose shutter.|insidious,adverse,formidable
-?What sounded like an insult was {benign}; the two of them always tease each other.|hostile,insidious,sardonic
+?What sounded like an insult was {benign}; the two of them always tease each other.|hostile,insidious,detrimental
 #harmless|helpless,wicked,boring
 
 plethora|n|PLETH-ur-uh|a very large amount of something, often more than you need
@@ -410,7 +410,7 @@ converge|v|kun-VURJ|to come together at one point from different directions
 =meet, come together, join, unite, merge
 .The two rivers {converge} just north of the city.
 .Reporters {converged} on the courthouse.
-?All five streets {converge} at the fountain in the center of town.|diverge,deviate,emanate
+?However far apart they start, all five streets {converge} at the fountain in the center of town.|diverge,deviate,emanate
 ?Thousands of fans {converged} on the stadium from every part of the city.|diverged,waned,alluded
 ?In the drawing, the train tracks seem to {converge} at a point on the horizon.|diverge,deviate,oscillate
 ?The story follows three strangers whose paths finally {converge} on one snowy night.|stagnate,diverge,procrastinate
@@ -438,7 +438,7 @@ provoke|v|pruh-VOHK|to cause a strong reaction, often anger
 .Don’t {provoke} the goose; it bites.
 ?The sudden rule change {provoked} an outcry from the players.|alleviated,appeased,concealed
 ?The dog won’t bother you unless you {provoke} it.|placate,revere,commend
-?The author hoped the essay would {provoke} a debate, and it did, for months.|preclude,rectify,suppress
+?The author wanted to get people arguing and wrote the essay to {provoke} a debate.|preclude,rectify,suppress
 ?The unfair call {provoked} loud boos from the crowd.|placated,refuted,concealed
 #stir up|calm down,use up,line up
 
@@ -475,7 +475,7 @@ intricate|adj|IN-trih-kut|having many small parts or details that fit together
 .The rug has an {intricate} pattern of vines and birds.
 .A watch is an {intricate} machine with over a hundred parts.
 ?The spider had spun an {intricate} web, with hundreds of tiny, even threads.|austere,haphazard,rudimentary
-?The clock’s {intricate} gears, some no bigger than a grain of rice, took a year to make.|rudimentary,redundant,stark
+?The clock’s {intricate} gears, some no bigger than a grain of rice, took a year to make.|rudimentary,superficial,stark
 ?The mystery’s plot is so {intricate} that I drew a chart to keep track of it.|rudimentary,simplistic,austere
 ?Up close, the plain gray stone shows an {intricate} design of leaves and stars.|austere,nondescript,monotonous
 #complex and detailed|plain and useful,large and heavy,old and faded

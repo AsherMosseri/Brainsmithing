@@ -7,7 +7,7 @@ augment|v|awg-MENT|to make something larger or stronger by adding to it
 =increase, add to, enlarge, expand, boost, bolster, amplify
 .The library {augmented} its collection with four hundred new books.
 .I {augment} my allowance by walking dogs.
-?The choir was {augmented} by six singers from the school across town.|depleted,constrained,supplanted
+?The choir of thirty was {augmented} by six singers from another school, making thirty-six.|depleted,constrained,supplanted
 ?Many teachers {augment} their pay with summer jobs.|curtail,conceal,squander
 ?Fresh recruits will {augment} the crew, which is too small for a ship this size.|deplete,disparage,evade
 ?The guide {augments} the textbook with maps, photographs and letters.|curtails,repudiates,undermines
@@ -46,7 +46,7 @@ curtail|v|kur-TAYL|to cut something short or reduce it
 .Rain {curtailed} the outdoor concert after only three songs.
 .The city {curtailed} bus service on Sundays.
 ?To save money, the company {curtailed} travel and canceled two conferences.|fostered,augmented,commended
-?A sore wrist {curtailed} the pianist’s practice to ten minutes a day.|escalated,validated,embellished
+?A sore wrist {curtailed} the pianist’s practice, and the piano stayed closed most of the week.|escalated,validated,embellished
 ?New rules {curtail} noise after ten at night.|foster,amplify,exemplify
 ?The visit was {curtailed} by a phone call, and we left a day early.|bolstered,replenished,validated
 #cut back|sew on,add to,lay out
@@ -61,7 +61,7 @@ tenacious|adj|tuh-NAY-shus|holding on firmly and refusing to give up
 ?The {tenacious} puppy wouldn’t let go of the rope, even when lifted off the ground.|docile,apathetic,lethargic
 ?Down three games to none, the {tenacious} team refused to quit and won the series.|complacent,apathetic,docile
 ?Barnacles are {tenacious}; scraping them off a hull is hard work.|ephemeral,tentative,amenable
-?A {tenacious} memory for faces helps a detective who never forgets one.|tenuous,sporadic,superficial
+?The detective’s {tenacious} memory holds every face from thirty years of cases.|tenuous,sporadic,superficial
 #persistent|nervous,flexible,honest
 
 hierarchy|n|HY-uh-rar-kee|a system that ranks people or things in levels, one above another
@@ -72,7 +72,7 @@ hierarchy|n|HY-uh-rar-kee|a system that ranks people or things in levels, one ab
 .Chickens form a {hierarchy}, which is where “pecking order” comes from.
 ?The company has a strict {hierarchy}, with every worker reporting to someone one level up.|anecdote,camaraderie,discrepancy
 ?A new cook starts at the bottom of the kitchen {hierarchy} and works up to head chef.|hiatus,paradox,predicament
-?Wolves live in packs with a clear {hierarchy}: every animal knows its rank.|discrepancy,surplus,premise
+?Baboons live in troops with a clear {hierarchy}: every animal knows its rank.|discrepancy,surplus,premise
 ?In our club there’s no {hierarchy}; everyone has the same say.|epoch,artifact,prelude
 #ranking system|filing system,sound system,number system
 
@@ -84,7 +84,7 @@ cryptic|adj|KRIP-tik|having a meaning that is hidden or hard to work out
 .The note was {cryptic}: “Not the red one.”
 .Dana gave a {cryptic} smile and left the room.
 ?The treasure map had only one {cryptic} line: “Where the shadow sleeps at noon.”|lucid,explicit,verbose
-?What did that {cryptic} text mean? I’ve read it five times, and I’m still guessing.|lucid,explicit,succinct
+?What did that {cryptic} text mean? I’ve read it five times, and I’m still guessing.|lucid,explicit,candid
 ?The old man’s {cryptic} answer raised more questions than it settled.|candid,definitive,lucid
 ?Nobody could explain the {cryptic} symbols scratched on the door.|lucid,impartial,gregarious
 #puzzling|friendly,careless,noisy
@@ -123,9 +123,9 @@ prudent|adj|PROO-dunt|careful and sensible, with an eye to what might happen
 .It’s {prudent} to save some money for emergencies.
 .A {prudent} hiker checks the forecast.
 ?With dark clouds building, the {prudent} choice was to head for shore.|impetuous,audacious,capricious
-?It would be {prudent} to read the contract twice before you sign it.|gullible,reckless,superfluous
-?The {prudent} squirrel buries far more nuts than it needs.|impetuous,gullible,apathetic
-?Spending the whole budget in the first month wasn’t {prudent}.|arduous,ambiguous,lethargic
+?It would be {prudent} to read the contract twice before you sign it.|gullible,reckless,capricious
+?In the fall, the {prudent} squirrel buries nuts for the long winter ahead.|impetuous,gullible,apathetic
+?Spending the whole budget in the first month wasn’t {prudent}; nothing was left for repairs.|latent,ambiguous,lethargic
 #wise and careful|proud and rude,quick and bold,plain and simple
 
 allude|v|uh-LOOD|to mention something indirectly, without naming it
@@ -142,7 +142,7 @@ allude|v|uh-LOOD|to mention something indirectly, without naming it
 #hint|insist,escape,object
 
 somber|adj|SOM-bur|serious, sad, or dark in mood or color
-<som-:under + ber:shade
+>Through French, probably from Latin words for “under” and “shade”.
 +a somber mood, somber colors, a somber occasion
 =gloomy, serious, grave, sad, dark, solemn, stark, poignant
 .The mood was {somber} as the last ferry pulled away.
@@ -172,9 +172,9 @@ instigate|v|IN-stuh-gayt|to cause something to start, often trouble
 =start, provoke, incite, stir up, trigger
 .Nobody would admit to having {instigated} the food fight.
 .The report {instigated} a review of the whole system.
-?The older twin {instigated} the prank, and the younger one got caught.|averted,refuted,lamented
+?The older twin {instigated} the prank, and the younger one got caught.|averted,refuted,compiled
 ?A single rumor {instigated} a panic, and shoppers emptied the shelves.|averted,alleviated,deciphered
-?It takes two to argue, but which one of you {instigated} it?|rectified,mediated,alleviated
+?It takes two to argue, but which one of you {instigated} it with that first rude remark?|rectified,mediated,alleviated
 ?Posting that insult was a clear attempt to {instigate} a quarrel.|mediate,avert,rectify
 #start|investigate,settle,describe
 
@@ -211,7 +211,7 @@ subside|v|sub-SYD|to become less strong or sink to a lower level
 .We waited for the wind to {subside} before launching the boat.
 .The applause finally {subsided}, and the show went on.
 ?After two days, the flood waters {subsided} and people went back to their homes.|escalated,converged,proliferated
-?My fear of the diving board {subsided} once I’d jumped a few times.|escalated,culminated,intensified
+?My fear of the diving board {subsided} after a few jumps, and now I love it.|escalated,culminated,intensified
 ?When the laughter {subsided}, the teacher went on with the story.|escalated,persevered,converged
 ?The storm will {subside} by morning, and the ferries will run again.|proliferate,escalate,procrastinate
 #die down|speed up,spread out,turn back
@@ -224,7 +224,7 @@ stringent|adj|STRIN-junt|very strict and demanding
 .The lab has {stringent} rules about what you may bring inside.
 .Only two designs passed the {stringent} safety tests.
 ?The club’s {stringent} rules allow no visitors, no phones, and no talking.|lenient,amenable,whimsical
-?Food safety laws are {stringent}, and kitchens are inspected without warning.|lenient,arbitrary,haphazard
+?Food safety laws are {stringent}: one dirty counter can close a kitchen for a week.|lenient,tentative,negligible
 ?The rules used to be loose, but after the accident they became more {stringent}.|lenient,ambiguous,amicable
 ?To be sold as “organic”, food must meet {stringent} standards.|mediocre,lenient,negligible
 #strict|striking,simple,stretchy
@@ -273,10 +273,10 @@ comply|v|kum-PLY|to do what a rule, a law, or a request requires
 =obey, follow, conform, adhere, cooperate, acquiesce
 .All drivers must {comply} with the new speed limit.
 .I asked them to turn the music down, and they {complied}.
-?The restaurant had to {comply} with the health code or close its doors.|contend,interfere,differ
+?The restaurant had to {comply} with the health code or close its doors.|converge,interfere,differ
 ?The officer asked the driver to move the truck, and the driver {complied} at once.|deviated,speculated,procrastinated
-?Buildings that don’t {comply} with the fire code can’t be rented out.|converge,contend,intervene
-?We {complied} with the request for quiet and tiptoed past the door.|contended,converged,interfered
+?Buildings that don’t {comply} with the fire code can’t be rented out.|converge,fluctuate,intervene
+?We {complied} with the request for quiet and tiptoed past the door.|fluctuated,converged,interfered
 #obey|argue,hurry,compare
 
 opaque|adj|oh-PAYK|not letting light through, or very hard to understand
@@ -286,8 +286,8 @@ opaque|adj|oh-PAYK|not letting light through, or very hard to understand
 .The bathroom window is {opaque}, so nobody can see in.
 .The contract’s language is {opaque} to anyone but a lawyer.
 ?Mud had turned the water {opaque}, and we couldn’t see our own feet.|lucid,luminous,tangible
-?The report was so {opaque} that three experts disagreed about what it meant.|lucid,succinct,candid
-?Frosted glass is not quite {opaque}: it lets light through but blurs the view.|vivid,lucid,palpable
+?The report was so {opaque} that three experts disagreed about what it meant.|lucid,explicit,candid
+?Frosted glass is not quite {opaque}: it lets light through but blurs the view.|ornate,tangible,palpable
 ?How the winner is chosen is {opaque}; the judges won’t explain it to anyone.|lucid,equitable,impartial
 #hard to see through or understand|easy to break or bend,pleasant to look at,quick to change
 
@@ -312,7 +312,7 @@ gullible|adj|GUL-uh-bul|too easily fooled or tricked
 .The trick works only on {gullible} tourists.
 ?The ad promised a flying carpet for ten dollars, and one {gullible} shopper sent the money.|skeptical,astute,shrewd
 ?Don’t be so {gullible}: check whether a story is true before you pass it on.|skeptical,astute,vigilant
-?My little brother is {gullible} and still thinks the ice cream truck plays music when it’s out of ice cream.|cynical,astute,skeptical
+?Tell my {gullible} cousin that the ice cream truck plays music when it’s sold out, and you’ll be believed.|cynical,astute,skeptical
 ?Scams depend on {gullible} people who never stop to ask questions.|skeptical,vigilant,wary
 #easily fooled|easily bored,easily angered,easily found
 
@@ -323,10 +323,10 @@ implement|v|IM-pluh-ment|to put a plan or decision into action
 =carry out, execute, apply, put into practice, enact
 .The school will {implement} the new schedule in the fall.
 .It’s a good plan, but who’s going to {implement} it?
-?The council approved the plan in May and {implemented} it in June.|lamented,extrapolated,disparaged
+?The council approved the plan in May and {implemented} it in June, so the new bus routes are running now.|concealed,extrapolated,disparaged
 ?Good ideas are worth little until someone {implements} them.|thwarts,squanders,repudiates
-?It took the city two years to {implement} the new recycling program.|infer,emulate,reminisce
-?The app’s makers {implemented} three of the changes that users had asked for.|evaded,inferred,concealed
+?It took the city two years to {implement} the new recycling program.|infer,placate,reminisce
+?Users asked for bigger type and a darker screen, and the app’s makers {implemented} both.|evaded,inferred,concealed
 #carry out|carry away,plan ahead,give back
 @The museum shows each farm [implement] with a picture of how it was used.|tool|plan;animal;building
 
@@ -363,7 +363,7 @@ rapport|nm|ra-POR|a friendly connection in which people understand each other
 .The two actors have a natural {rapport} on stage.
 ?A good interviewer builds {rapport} with a few easy questions before asking the hard ones.|animosity,turmoil,scrutiny
 ?There was an instant {rapport} between the two musicians, as if they’d played together for years.|discrepancy,animosity,disparity
-?The nurse’s easy {rapport} with nervous patients puts them at ease.|animosity,scrutiny,remorse
+?The nurse’s easy {rapport} with nervous patients gets even the quietest ones talking.|animosity,scrutiny,remorse
 ?It takes time to build {rapport} with a shy horse.|conformity,hindsight,turmoil
 #friendly understanding|loud argument,written report,strict rule
 
@@ -376,12 +376,12 @@ spurious|adj|SPYOOR-ee-us|false or not what it claims to be
 ?The quotation turned out to be {spurious}; the inventor never said it.|credible,empirical,candid
 ?The lawyer showed that the document was {spurious}, printed on paper made years after its date.|venerable,credible,definitive
 ?The site sells {spurious} “antiques” made last week.|venerable,archaic,impeccable
-?A {spurious} argument can sound convincing until you check its facts.|rigorous,coherent,empirical
+?The {spurious} argument sounded convincing, but once we checked its facts, nothing was left of it.|rigorous,conclusive,empirical
 #false|furious,ancient,curious
 
 pioneer|n|py-uh-NEER|one of the first people to do or explore something
 +a pioneer in, a pioneer of modern medicine, a computing pioneer
-~The word comes from the French for a foot traveler who went ahead to clear the way.
+~The word comes from an old French word for someone sent ahead on foot to clear the way.
 =trailblazer, founder, innovator, forerunner, settler
 .Grace Hopper was a {pioneer} of computer programming.
 .The {pioneers} of flight built their planes from wood and cloth.
@@ -411,7 +411,7 @@ fortitude|nm|FOR-tuh-tood|strength of mind that lets you face trouble with coura
 .The crew faced the long winter with {fortitude}.
 .It takes {fortitude} to start over at sixty.
 ?The explorers showed great {fortitude}, never complaining through months of ice and dark.|animosity,serendipity,complacency
-?Losing the farm was a blow, but the family bore it with {fortitude}.|serendipity,remorse,ingenuity
+?Losing the farm was a blow, but the family bore it with {fortitude}.|serendipity,hindsight,conformity
 ?Speaking the truth to an angry crowd takes {fortitude}.|serendipity,conformity,animosity
 ?The rescue called for more than strength; it called for {fortitude} when all hope seemed lost.|remorse,hindsight,serendipity
 #inner strength|good luck,quick wit,great wealth
@@ -462,7 +462,7 @@ aptitude|n|AP-tih-tood|a natural ability to learn or do something well
 .Even as a child, Mira showed an {aptitude} for languages.
 .The test measures {aptitude}, not what you’ve already learned.
 ?With an {aptitude} for fixing things, the nine-year-old soon had the radio working again.|epiphany,anomaly,aversion
-?The coach saw the new player’s {aptitude} on the first day: every skill was picked up at once.|remorse,predicament,hiatus
+?The coach saw the new player’s {aptitude} on the first day: each new move took only one try to learn.|remorse,predicament,hiatus
 ?I have no {aptitude} for drawing; my horses look like tables.|remorse,qualm,rationale
 ?A natural {aptitude} for numbers makes the job easier, but practice matters more.|dearth,consensus,threshold
 #natural talent|bad habit,strong opinion,careful plan
@@ -502,7 +502,7 @@ misconception|n|mis-kun-SEP-shun|a mistaken idea about how something is
 ?Many people think camels store water in their humps, but that’s a {misconception}; the humps hold fat.|precedent,benchmark,testimony
 ?The guide corrected a popular {misconception}: the tower was never a prison.|milestone,prototype,criterion
 ?To clear up any {misconceptions}, here is what the new rule does and doesn’t say.|artifacts,incentives,benefactors
-?The {misconception} that spiders are insects is common; they have eight legs, not six.|epiphany,rationale,conjecture
+?The {misconception} that spiders are insects is common; they have eight legs, not six.|epiphany,rationale,milestone
 #mistaken belief|honest answer,careful study,secret plan
 
 galvanize|v|GAL-vuh-nyz|to shock or excite people into taking action

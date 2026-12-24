@@ -63,7 +63,7 @@ implicit|adj|im-PLIS-it|suggested without being said directly
 ?Nobody had written the rule down, but it was {implicit} in how everyone behaved.|convoluted,contemporary,copious
 ?The poem never names its subject, but the sadness is {implicit} in every line.|obsolete,jubilant,impartial
 ?Raised eyebrows are an {implicit} question; nothing has to be said aloud.|exemplary,archaic,impetuous
-?The {implicit} threat in the letter was clear, though it was never spelled out.|benign,eloquent,amicable
+?The {implicit} threat in the letter was clear, though it was never spelled out.|benign,gregarious,amicable
 #unspoken|written out,complicated,official
 
 explicit|adj|ek-SPLIS-it|stated clearly and fully, leaving nothing to guess
@@ -89,7 +89,7 @@ adhere|v|ad-HEER|to follow a rule or plan closely
 ?If we {adhere} to the schedule, we’ll be home by six.|allude,contend,succumb
 ?Everyone in the lab must {adhere} to the same steps, or the results can’t be compared.|succumb,allude,yearn
 ?The chef {adheres} strictly to a recipe that is two hundred years old.|alludes,succumbs,concedes
-?Members who don’t {adhere} to the rules may lose their place in the club.|acquiesce,allude,aspire
+?Members who don’t {adhere} to the rules may lose their place in the club.|converge,allude,aspire
 #stick|object,refer,travel
 @The sticker won’t [adhere] to a wet surface.|stick physically|follow a rule;show clearly;slide
 
@@ -114,7 +114,7 @@ consensus|n|kun-SEN-sus|general agreement among a group
 .After two hours, the committee finally reached a {consensus}.
 .There’s a growing {consensus} that the old rules need to change.
 ?We talked until we reached a {consensus} that nearly everyone could support.|dichotomy,discrepancy,predicament
-?The {consensus} among the critics was that the sequel was better than the original.|impediment,conjecture,rivalry
+?The {consensus} among the critics was that the sequel was better than the original.|impediment,prelude,rivalry
 ?Instead of letting the majority rule, the group worked toward a {consensus}.|setback,misconception,discrepancy
 ?There is no {consensus} on where the word came from; three experts gave me three answers.|vestige,milestone,adversary
 #general agreement|bitter argument,final deadline,written order
@@ -146,7 +146,7 @@ volatile|adj|VOL-uh-tul|likely to change suddenly, often for the worse
 #unstable|hollow,dependable,generous
 
 compile|v|kum-PYL|to gather information from many places into one collection
-<com-:together + pil:heap up
+>Probably from a Latin word for “plunder”. In later Latin, a compiler could be a plagiarist, a thief of other people’s words.
 +compile a list, compile data, compile a report
 ~A programmer uses it another way: to compile code is to turn it into a form the computer can run.
 =gather, assemble, collect, put together, accumulate
@@ -205,7 +205,7 @@ prevalent|adj|PREV-uh-lunt|common or widespread in a place or at a time
 .That accent is {prevalent} in the northern half of the state.
 ?Bicycles are {prevalent} in the city, where nearly every household owns two.|sparse,obsolete,solitary
 ?The belief was {prevalent} at the time, and hardly anyone questioned it.|anomalous,cryptic,esoteric
-?Pine trees are {prevalent} at this height, but higher up almost nothing grows.|sparse,archaic,negligible
+?Pine trees are {prevalent} at this height, covering the whole slope, but higher up almost nothing grows.|sparse,archaic,negligible
 ?Which spelling is more {prevalent} today, “gray” or “grey”?|audacious,apprehensive,solitary
 #widespread|valuable,ancient,unusual
 
@@ -249,16 +249,16 @@ abstract|adj|AB-strakt|existing as an idea, not as something you can touch
 #not physical|not finished,not honest,not allowed
 
 novel|adj|NOV-ul|new and different from anything before it
-<nov:new + -el:little, or a noun or adjective ending
+<nov:new + -el:little
 +a novel idea, a novel approach, a novel solution
 ~The noun for a long made-up story has the same root: it was once a new kind of story.
 =new, original, fresh, innovative, unprecedented
 .Someone had the {novel} idea of holding the meeting outdoors.
 .The team found a {novel} way to recycle old tires.
-?Using a kite to carry the first rope across the river was a {novel} solution.|conventional,mundane,obsolete
+?Using a kite to carry the first rope across the river was a {novel} solution; nobody had tried it before.|conventional,mundane,obsolete
 ?Everyone had tried the usual fixes, so the engineers needed a {novel} approach.|monotonous,redundant,conventional
 ?Cars that park themselves were once {novel}; now they hardly turn a head.|mundane,archaic,obsolete
-?The restaurant’s {novel} idea was to let diners pay whatever they thought was fair.|tedious,archaic,conventional
+?The restaurant’s {novel} idea, found nowhere else, was to let diners pay whatever they thought was fair.|tedious,archaic,conventional
 #original|lengthy,ordinary,secret
 
 thwart|v|thwort|to stop someone’s plan or effort from succeeding
@@ -308,7 +308,7 @@ impartial|adj|im-PAR-shul|fair, and not favoring either side
 .For {impartial} advice, ask someone with nothing to gain.
 ?Since both cooks were old friends, Ana felt unable to be an {impartial} judge.|apathetic,obstinate,eccentric
 ?A mediator must be {impartial} and listen to both sides equally.|capricious,obstinate,hostile
-?The salesperson’s advice was hardly {impartial}; the store pays more for each expensive one sold.|audacious,tentative,gullible
+?The salesperson’s advice was hardly {impartial}; every expensive phone sold brings in a bonus.|audacious,tentative,gullible
 ?To keep the contest {impartial}, names are removed from every entry.|arbitrary,jubilant,monotonous
 #taking neither side|taking a break,taking a guess,taking the lead
 
@@ -334,7 +334,7 @@ ubiquitous|adj|yoo-BIK-wih-tus|seeming to be everywhere at once
 .In spring, yellow pollen is {ubiquitous}: on cars, on porches, on the dog.
 ?The song was {ubiquitous} that summer; you heard it in every shop and passing car.|solitary,obsolete,dormant
 ?Pigeons are {ubiquitous} in the city, on every roof and railing.|sparse,anomalous,sporadic
-?Once a rare luxury, the microwave is now {ubiquitous} in American kitchens.|obsolete,anomalous,notorious
+?Once a rare luxury, the microwave is now {ubiquitous} in American kitchens.|dormant,anomalous,notorious
 ?The company’s logo is {ubiquitous}: buses, cups, billboards, even the sidewalk.|sparse,cryptic,dormant
 #found everywhere|hard to find,highly valued,built to last
 
@@ -456,7 +456,7 @@ facilitate|v|fuh-SIL-uh-tayt|to make something easier or help it happen
 #make easier|make fun of,make worse,make a list
 
 redundant|adj|rih-DUN-dunt|repeating what is already there, and so not needed
-<re-:back, again + dund:flow, wave + -ant:being
+<red-:back, again + und:wave, flow + -ant:being
 +a redundant phrase, redundant information, become redundant
 ~In engineering, a redundant part is a good thing: it takes over if the first one fails.
 =repetitive, unnecessary, superfluous, extra
@@ -488,7 +488,7 @@ feasible|adj|FEE-zuh-bul|possible to do with the time and tools you have
 =possible, workable, doable, practical, achievable, viable, plausible
 .Walking there is {feasible}, but it would take all day.
 .The engineers said a tunnel was {feasible} but expensive.
-?With two weeks and four people, finishing the mural is {feasible}.|futile,superfluous,obsolete
+?With two weeks and four people, finishing the mural is {feasible}, so let’s begin.|futile,superfluous,obsolete
 ?Is it {feasible} to build a bridge here, or is the river too wide?|nostalgic,redundant,capricious
 ?A trip to Mars is a dream today, but it may be {feasible} within our lifetimes.|obsolete,redundant,archaic
 ?We chose the cheapest plan that was still {feasible} before winter.|quixotic,hypothetical,futile

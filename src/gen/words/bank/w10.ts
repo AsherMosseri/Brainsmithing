@@ -9,7 +9,7 @@ verbose|adj|vur-BOHSS|using more words than are needed
 .Nervous writers are often {verbose}.
 ?The {verbose} speaker used two hundred words where ten would have done.|succinct,reticent,lucid
 ?Cut this {verbose} paragraph down to one clear sentence.|succinct,coherent,concise
-?The manual is so {verbose} that it takes three pages to explain the on switch.|succinct,explicit,lucid
+?The manual is so {verbose} that it takes three pages to explain the on switch.|succinct,coherent,lucid
 ?My first draft was {verbose}, and trimming it by half made it twice as good.|succinct,impeccable,coherent
 #wordy|noisy,worthy,silent
 
@@ -99,7 +99,7 @@ tangential|adj|tan-JEN-shul|only slightly connected to the main subject
 ?The question about lunch was {tangential} to the meeting’s real subject, the budget.|integral,pertinent,indispensable
 ?Your third paragraph is only {tangential} to your argument, so cut it.|integral,pertinent,indispensable
 ?The spy’s cousin is a {tangential} character who appears in one scene and never matters again.|salient,integral,indispensable
-?We drifted into a {tangential} discussion of parrots and forgot what we’d come to decide.|pertinent,salient,profound
+?We drifted into a {tangential} discussion of parrots and forgot what we’d come to decide.|pertinent,salient,succinct
 #loosely related|closely watched,easily solved,widely known
 
 qualm|n|kwahm|an uneasy feeling that something may be wrong
@@ -109,7 +109,7 @@ qualm|n|kwahm|an uneasy feeling that something may be wrong
 .I had {qualms} about reading the diary, so I put it back.
 .The thief had no {qualms} about stealing from a friend.
 ?The driver felt a {qualm} about leaving before the note was found, and turned back.|milestone,benchmark,facet
-?Having no {qualms} about the truth, Jo said exactly what had happened.|artifacts,precedents,milestones
+?Having no {qualms} about telling the truth, Jo said exactly what had happened.|artifacts,precedents,milestones
 ?If you have any {qualms} about the deal, don’t sign.|prototypes,epochs,relics
 ?I felt a {qualm} as I threw the old letters away; was it a mistake?|criterion,legacy,facet
 #misgiving|question,promise,memory
@@ -134,8 +134,8 @@ copious|adj|KOH-pee-us|large in amount
 .I took {copious} notes and filled half the notebook.
 .The garden produced {copious} amounts of zucchini.
 ?The reporter’s {copious} notes filled eleven notebooks.|sparse,meager,succinct
-?After {copious} rain, the river spilled over its banks.|sporadic,negligible,meager
-?The author thanks {copious} helpers, two full pages of them.|sparse,solitary,meager
+?After {copious} rain, the river spilled over its banks.|sparse,negligible,meager
+?The author adds {copious} footnotes, sometimes half a page of them.|sparse,solitary,meager
 ?Despite {copious} evidence, box after box of it, the jury wasn’t sure.|negligible,sparse,meager
 #plentiful|careful,scarce,costly
 
@@ -147,7 +147,7 @@ interlude|n|IN-tur-lood|a short period between two events, or a short piece betw
 .A piano {interlude} plays while the scenery is changed.
 ?Between the two noisy acts came a quiet {interlude} for flute.|adversary,remnant,discrepancy
 ?Our week at the lake was a peaceful {interlude} in a busy year.|deterrent,discrepancy,criterion
-?During the {interlude}, half the audience went out to stretch.|premise,aptitude,criterion
+?A puppet show filled the {interlude} between the two halves of the concert.|premise,aptitude,criterion
 ?The short calm between the two wars was only an {interlude}.|archetype,artifact,impediment
 #short break|loud ending,long introduction,sudden stop
 
@@ -157,7 +157,7 @@ venerable|adj|VEN-ur-uh-bul|respected because of age, wisdom, or long history
 =respected, honored, esteemed, ancient, distinguished
 .The {venerable} oak has shaded the square for three centuries.
 .It’s a {venerable} newspaper, printed every day since 1851.
-?The {venerable} old judge, ninety-one years old, still answered every letter by hand.|nascent,novel,notorious
+?The {venerable} old judge, ninety-one years old, still answered every letter by hand.|nascent,novel,ephemeral
 ?Students bowed to the {venerable} teacher, who had taught their grandparents, too.|nascent,contemporary,impetuous
 ?The {venerable} theater has stood on that corner since 1790 and is loved by the whole city.|contemporary,nascent,ephemeral
 ?It’s a {venerable} tradition, honored in the village for five hundred years.|novel,spurious,nascent
@@ -196,7 +196,7 @@ tacit|adj|TASS-it|understood without being said
 .We had a {tacit} agreement never to mention the lamp.
 .By saying nothing, the boss gave {tacit} approval.
 ?Nobody ever said it aloud, but there was a {tacit} rule that the window seat was Pat’s.|explicit,overt,verbose
-?A nod and a small smile showed {tacit} consent.|verbose,explicit,obstinate
+?Not a word was said, but a small smile showed {tacit} consent.|verbose,explicit,obstinate
 ?The two rivals had a {tacit} truce: no one mentioned it, but no one broke it.|explicit,tumultuous,overt
 ?When the teacher saw the note and looked away, the class took it as {tacit} permission.|explicit,stringent,verbose
 #unspoken|written,broken,unhappy
@@ -235,7 +235,7 @@ magnanimous|adj|mag-NAN-uh-mus|generous and forgiving, especially toward a rival
 .In a {magnanimous} gesture, the champion helped the loser up.
 .It was {magnanimous} of you to forgive the broken window.
 ?The winner was {magnanimous} and praised the other team instead of bragging.|vindictive,obstinate,opulent
-?Instead of punishing the rebels, the {magnanimous} queen pardoned them all.|capricious,vindictive,hostile
+?Instead of punishing the rebels, the {magnanimous} queen pardoned them all.|irate,vindictive,hostile
 ?It takes a {magnanimous} person to forgive an insult like that and offer lunch as well.|cynical,vindictive,obstinate
 ?Being {magnanimous} in victory is easier than being gracious in defeat.|cryptic,tenuous,redundant
 #generous toward a rival|angry with a friend,careful with money,proud of winning
@@ -250,7 +250,7 @@ homogeneous|adj|hoh-muh-JEE-nee-us|made up of parts or people that are all alike
 ?The class was far from {homogeneous}: ages ran from nineteen to eighty.|tangible,frugal,emphatic
 ?Shake the paint until the color is {homogeneous} from top to bottom.|sporadic,erratic,disparate
 ?When every house has the same roof and the same lawn, a street looks {homogeneous}.|disparate,eccentric,anomalous
-?The two halves of the salad never blended, so it wasn’t a {homogeneous} mixture.|disparate,haphazard,solitary
+?The oil and vinegar kept separating, so the dressing was never a {homogeneous} mixture.|disparate,haphazard,solitary
 #all the same|all alone,all finished,all mixed up
 
 sardonic|adj|sar-DON-ik|making fun of someone or something in a bitter, scornful way
@@ -286,7 +286,7 @@ quixotic|adj|kwik-SOT-ik|full of noble dreams but not at all practical
 ?Building a road to the moon is a {quixotic} dream, not a plan.|pragmatic,prudent,feasible
 ?Their {quixotic} quest to ban all cars, with no money and three members, went nowhere.|pragmatic,viable,mundane
 ?Friends called it {quixotic} to sail around the world in a bathtub, however brave it was.|pragmatic,prudent,mundane
-?The book’s hero has {quixotic} hopes of ending every quarrel on earth with a song.|pragmatic,mundane,meager
+?The book’s hero has {quixotic} hopes of ending every quarrel on earth with a song.|pragmatic,mundane,cynical
 #idealistic but impractical|careful but slow,cheap but useful,strict but fair
 
 nascent|adj|NASS-unt|just beginning to exist or develop
@@ -298,8 +298,8 @@ nascent|adj|NASS-unt|just beginning to exist or develop
 .We could see the {nascent} leaves on the branches.
 ?In 1903, flight was a {nascent} technology, barely off the ground.|venerable,obsolete,archaic
 ?The {nascent} company had one product, two workers, and no office yet.|venerable,obsolete,opulent
-?A few hundred websites made up the {nascent} internet of the early 1990s.|archaic,obsolete,ubiquitous
-?A friendship so {nascent} needs a little care before you test it.|obsolete,venerable,perpetual
+?Back in 1993, the web was still {nascent}, with a few hundred sites and thousands more on the way.|archaic,obsolete,ubiquitous
+?Their {nascent} friendship, only a week old, ended over a borrowed umbrella.|obsolete,venerable,perpetual
 #just beginning|nearly finished,long forgotten,fully grown
 
 optimal|adj|OP-tuh-mul|the best or most favorable
@@ -323,7 +323,7 @@ paradigm|n|PAIR-uh-dym|a model or typical example, or a whole way of thinking ab
 .The bridge is a {paradigm} of simple design.
 ?For a century, that school was the {paradigm} that others tried to copy.|deterrent,remnant,hiatus
 ?The theory changed the whole {paradigm}: afterward, nobody thought about space the same way.|anecdote,remnant,surplus
-?The two-party talk show became the {paradigm} for late-night television.|impediment,adversary,interlude
+?With its desk, its band, and its guests, that show became the {paradigm} for late-night television.|impediment,adversary,interlude
 ?Working from home was once rare, but a new {paradigm} has replaced the old idea of the office.|artifact,vestige,anecdote
 #model|mistake,question,journey
 

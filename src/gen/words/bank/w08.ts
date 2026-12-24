@@ -33,7 +33,7 @@ harness|v|HAR-nis|to control something and use its power
 .The dam {harnesses} the river to make electricity.
 .Good coaches {harness} nervous energy.
 ?The tall white towers on the hill {harness} the wind to light the town below.|lament,placate,exacerbate
-?If you can {harness} that anger, you could write a powerful essay.|squander,replicate,commend
+?If you can {harness} that anger, you could write a powerful essay.|squander,deplete,commend
 ?For centuries, mills {harnessed} the force of moving water to grind grain.|squandered,conceded,refuted
 ?The company wants to {harness} the skills of its youngest workers instead of wasting them.|squander,evade,thwart
 #control and use|waste and lose,find and keep,watch and wait
@@ -45,10 +45,10 @@ poignant|adj|POYN-yunt|causing a deep, sad feeling
 =moving, touching, sad, heartbreaking, emotional, eloquent
 .The most {poignant} photograph shows a child’s empty swing.
 .The film ends with a {poignant} goodbye at the station.
-?The old dog waiting at the gate each evening was a {poignant} sight.|tedious,mundane,trivial
+?The old dog, still waiting each evening for an owner who had moved away, was a {poignant} sight.|tedious,mundane,trivial
 ?The letter was {poignant}, and more than one person at the table wiped away a tear.|sardonic,mundane,tedious
-?In a {poignant} last scene, the brothers wave to each other from two different ships.|tedious,innocuous,redundant
-?The song is a {poignant} farewell to a town that no longer exists.|jubilant,trivial,monotonous
+?In a {poignant} last scene, the brothers wave goodbye for good, and the whole audience sniffles.|tedious,innocuous,redundant
+?The song is a {poignant} farewell, sung softly to a hometown that no longer exists.|jubilant,trivial,monotonous
 #deeply moving|slowly moving,sharply worded,quickly forgotten
 
 inception|n|in-SEP-shun|the beginning of something, such as a group or project
@@ -57,9 +57,9 @@ inception|n|in-SEP-shun|the beginning of something, such as a group or project
 =beginning, start, birth, origin, founding, outset
 .The club has met every month since its {inception}.
 .From its {inception}, the magazine paid its writers fairly.
-?In the forty years since its {inception}, the festival has never been canceled.|zenith,pinnacle,hiatus
+?Founded forty years ago, the festival has been held every summer since its {inception}.|zenith,pinnacle,aftermath
 ?From the {inception} of the project to its final day, the same person kept the records.|pinnacle,aftermath,zenith
-?The school has had only three principals since its {inception} in 1950.|pinnacle,hiatus,zenith
+?The school opened in 1950 and has had only three principals since its {inception}.|pinnacle,aftermath,zenith
 ?At its {inception}, the company had two workers and one desk; now it fills a building.|zenith,pinnacle,aftermath
 #beginning|exception,ending,success
 
@@ -222,7 +222,7 @@ intrepid|adj|in-TREP-id|brave and not afraid of danger
 .Two {intrepid} kittens climbed to the top of the curtains.
 ?Only the most {intrepid} divers go into the dark caves beneath the reef.|apprehensive,lethargic,complacent
 ?The {intrepid} reporter followed the storm in a small plane.|apprehensive,docile,apathetic
-?The {intrepid} climbers slept in tents hung from the side of a cliff.|apprehensive,lethargic,sedentary
+?The {intrepid} climbers cheerfully hung their tents from the side of a cliff.|apprehensive,lethargic,sedentary
 ?Few people were {intrepid} enough to try the old rope bridge, but Zuri walked straight across.|apprehensive,gullible,lethargic
 #fearless|frightened,famous,foolish
 
@@ -284,7 +284,7 @@ blatant|adj|BLAY-tunt|so obvious that nobody could miss it, usually of something
 .The referee somehow missed a {blatant} foul.
 ?It was a {blatant} copy, with even the spelling mistakes left in.|subtle,latent,implicit
 ?Parking in front of the “No Parking” sign showed {blatant} disregard for the rule.|subtle,latent,tentative
-?The ad was a {blatant} attempt to scare people into buying alarms.|subtle,covert,tacit
+?With its sirens and screams, the ad was a {blatant} attempt to scare people into buying alarms.|subtle,covert,tacit
 ?That wasn’t a hint; it was a {blatant} request for a birthday present.|subtle,implicit,cryptic
 #glaringly obvious|slightly unusual,secretly planned,carefully hidden
 
@@ -306,7 +306,7 @@ rudimentary|adj|roo-duh-MEN-tuh-ree|basic, simple, or not fully developed
 =basic, elementary, simple, crude, primitive
 .I have only a {rudimentary} knowledge of Greek: hello, thank you, and goodbye.
 .The campers built a {rudimentary} shelter from branches.
-?The first computers were {rudimentary} machines that could do little more than add.|intricate,impeccable,opulent
+?The first bicycles were {rudimentary} machines, with no pedals and no chain.|intricate,impeccable,opulent
 ?With {rudimentary} tools, a stone and a stick, they dug a well.|intricate,elaborate,exemplary
 ?My cooking skills are {rudimentary}: toast, eggs, and more toast.|impeccable,exemplary,intricate
 ?The early map is {rudimentary}, just a wavy line for the coast and a dot for the town.|intricate,meticulous,exemplary
@@ -368,7 +368,7 @@ mediate|v|MEE-dee-ayt|to help two sides settle a disagreement
 =settle, negotiate, step in, arbitrate, reconcile
 .A teacher {mediated} between the two angry students.
 .The town asked a retired judge to {mediate} the dispute.
-?Since both sides trusted Noor, they asked for help to {mediate} their argument.|instigate,exacerbate,perpetuate
+?Both sides trusted Noor, so they asked Noor to {mediate} their argument.|instigate,exacerbate,perpetuate
 ?The two countries wanted a third, neutral one to {mediate} the talks.|circumvent,undermine,squander
 ?When my cousins fight over the remote, I’m the one who has to {mediate}.|proliferate,culminate,emanate
 ?The counselor {mediated} the quarrel by letting each friend speak without interruption.|instigated,squandered,exacerbated
@@ -381,7 +381,7 @@ palpable|adj|PAL-puh-bul|so strong or clear that you can almost touch it
 .The tension in the room was {palpable}.
 .There was {palpable} excitement as the curtain rose.
 ?As the last name was read, the silence was {palpable}; you could almost feel its weight.|spurious,obsolete,hypothetical
-?The disappointment in the stands was {palpable} when the ball missed by an inch.|negligible,latent,opaque
+?The disappointment in the stands was {palpable}: a groan went up, and every head dropped.|negligible,latent,opaque
 ?You could sense the relief, almost {palpable}, when the lost child walked in.|latent,negligible,hypothetical
 ?Between the two old rivals there was a {palpable} chill that everyone at the table noticed.|latent,hypothetical,negligible
 #easily felt|easily forgotten,easily eaten,easily explained
@@ -432,7 +432,7 @@ orchestrate|v|OR-kuh-strayt|to arrange something complicated, often without bein
 =arrange, organize, plan, coordinate, stage, direct
 .My sisters {orchestrated} a surprise party without a single slip.
 .It took months to {orchestrate} the visit.
-?The escape was carefully {orchestrated}, with every guard and door accounted for.|concealed,refuted,corroborated
+?The escape was carefully {orchestrated}, with every guard and door accounted for.|disparaged,refuted,corroborated
 ?One person {orchestrated} the whole campaign, down to the color of the buttons.|evaded,refuted,squandered
 ?To {orchestrate} a wedding for three hundred guests, you need a very long list.|concede,evade,infer
 ?The director {orchestrates} forty dancers, a live band, and a horse.|evades,infers,concedes
@@ -460,7 +460,7 @@ prowess|nm|PROW-iss|great skill, especially in sports or something that takes da
 .Known for {prowess} in the kitchen, Lou was asked to cook for eighty.
 ?The archer’s {prowess} was famous: ten arrows, ten bull’s-eyes.|remorse,conformity,turmoil
 ?The team is known less for its athletic {prowess} than for its good sportsmanship.|remorse,serendipity,turmoil
-?My {prowess} at chess is not much; my little cousin beats me every time.|animosity,remorse,foresight
+?I can’t boast of my {prowess} at chess: my little cousin beats me every time.|animosity,remorse,turmoil
 ?The climber’s {prowess} on ice amazed the older guides.|remorse,conformity,hindsight
 #great skill|great pride,great age,great weight
 
@@ -486,12 +486,12 @@ vestige|n|VES-tij|a small trace of something that has almost disappeared
 .Not a {vestige} of snow was left by noon.
 ?The faint painted sign is a {vestige} of the shop that stood here a century ago.|prototype,criterion,proponent
 ?By the third day, every {vestige} of hope had vanished.|precedent,mentor,adversary
-?The whale’s tiny hip bones are {vestiges} of the legs its ancestors had.|incentives,milestones,novices
+?The whale’s tiny hip bones are {vestiges} of a time when its ancestors walked on land.|incentives,milestones,novices
 ?No {vestige} of the old road remains; grass has covered it completely.|rationale,catalyst,prelude
 #trace|tower,copy,promise
 
 adamant|adj|AD-uh-munt|refusing to be persuaded or to change your mind
-<a-:not + daman:tame, conquer + -t:being
+<a-:not + dam:tame, conquer + -ant:being
 +adamant that, adamant about, remain adamant
 ~Adamant was once the name of an imaginary stone too hard to break.
 =firm, insistent, unyielding, determined, resolute, obstinate
@@ -523,7 +523,7 @@ reciprocity|nm|res-uh-PROSS-ih-tee|the practice of giving and getting in equal e
 .Friendship depends on {reciprocity}; one person can’t do all the calling.
 .The two libraries have a {reciprocity} agreement, so a card from one works at the other.
 ?In a system built on {reciprocity}, neighbors who help with your harvest expect help with theirs.|serendipity,animosity,remorse
-?There was no {reciprocity}: we fed their cat for years, and they never once watered our plants.|serendipity,remorse,hindsight
+?There was no {reciprocity}: we fed their cat for years, and they never once watered our plants.|serendipity,turmoil,hindsight
 ?Trade works best with {reciprocity}, when each side opens its markets to the other.|remorse,animosity,hindsight
 ?I gave you a ride and you brought me lunch; that’s {reciprocity}.|animosity,remorse,turmoil
 #give-and-take|trial and error,cause and effect,cut and paste
@@ -537,7 +537,7 @@ succumb|v|suh-KUM|to give in to something stronger
 .The town would not {succumb} to pressure from the big company.
 ?I kept quiet for three days, but on the fourth I {succumbed} and told everyone the secret.|persevered,contended,converged
 ?The old wall finally {succumbed} to the wind and fell.|contributed,catered,adhered
-?Don’t {succumb} to the pressure to buy something you don’t need.|contribute,adhere,cater
+?The ads are hard to resist, but I won’t {succumb}: I don’t need a third umbrella.|converge,dissent,adhere
 ?After resisting for years, my father {succumbed} and bought a smartphone.|persevered,converged,emanated
 #give in|get up,take over,hold on
 

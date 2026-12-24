@@ -1,6 +1,6 @@
 // Words, in the order they are taught: format in ../kit.ts.
 export default `
-juxtapose|v|JUK-stuh-pohz|to place two things side by side to show how they differ
+juxtapose|v|JUK-stuh-pohz|to place two things side by side, often to compare them or bring out a contrast
 <juxta:next to + pos:put, place
 +juxtapose two images, juxtaposed with, juxtapose old and new
 =place side by side, compare, contrast, set beside
@@ -33,7 +33,7 @@ covert|adj|KOH-vurt|secret and hidden
 .The agents carried out a {covert} operation at night.
 .I stole a {covert} glance at the clock.
 ?The spy’s mission was {covert}, and not even the family knew.|overt,blatant,conspicuous
-?They passed {covert} notes under the desk while the teacher wrote on the board.|overt,blatant,verbose
+?They passed {covert} notes under the desk while the teacher wrote on the board.|overt,blatant,conspicuous
 ?A {covert} camera hidden in the clock filmed the thief.|conspicuous,overt,superfluous
 ?What began as a {covert} plan became public when someone left the papers on a bus.|blatant,overt,notorious
 #secret|open,brave,warm
@@ -211,7 +211,7 @@ eccentric|adj|ik-SEN-trik|odd or unusual in a way that is often charming
 .The {eccentric} house has no two windows alike.
 ?The {eccentric} inventor wore a different hat for each day’s experiment.|conventional,mundane,monotonous
 ?Everyone in town knew the {eccentric} poet who answered questions only in rhyme.|conventional,mediocre,mundane
-?My aunt’s taste in furniture is {eccentric}: a bathtub for a couch and a canoe for a shelf.|conventional,frugal,mundane
+?My aunt’s taste in furniture is {eccentric}: a bathtub for a couch and a canoe for a shelf.|conventional,monotonous,mundane
 ?People call the old clockmaker {eccentric} for talking to plants and keeping a clock in every shoe.|conventional,impartial,contemporary
 #quirky|central,ordinary,angry
 
@@ -233,10 +233,10 @@ validate|v|VAL-uh-dayt|to show or confirm that something is true, correct, or ac
 =confirm, verify, prove, approve, corroborate, substantiate
 .The second test {validated} the first one’s results.
 .The shop will {validate} your parking ticket.
-?Independent experts {validated} the results by running the same test themselves.|undermined,repudiated,fabricated
+?Independent experts {validated} the results by running the same test and getting the same numbers.|undermined,repudiated,fabricated
 ?The win {validated} the coach’s risky plan; nobody would question it now.|repudiated,thwarted,undermined
 ?A good listener {validates} your feelings by saying, “That sounds hard.”|disparages,squanders,evades
-?The new evidence {validates} what the old sailors had always claimed.|refutes,squanders,coerces
+?The new evidence {validates} the old sailors’ story: they were right all along.|refutes,squanders,coerces
 #confirm|question,collect,change
 
 daunting|adj|DAWN-ting|so difficult or large that it makes you nervous
@@ -269,7 +269,7 @@ repudiate|v|rih-PYOO-dee-ayt|to say that you refuse to accept or support somethi
 =reject, disown, deny, renounce, denounce, relinquish, refute
 .The actor {repudiated} the harsh words of a former agent.
 .Later in life, the author {repudiated} those early stories.
-?The scientist publicly {repudiated} the theory that had once brought such fame.|endorsed,emulated,compiled
+?In a letter headed “I was wrong”, the scientist {repudiated} the old theory.|endorsed,emulated,compiled
 ?The group {repudiated} the violent message and said it did not speak for them.|endorsed,commended,disseminated
 ?When the letter was shown to be cruel and false, its signers {repudiated} it.|endorsed,revered,emulated
 ?The club’s leaders were quick to {repudiate} one member’s insulting remark.|endorse,emulate,reiterate
@@ -305,7 +305,7 @@ disparate|adj|DIS-puh-rut|so different that they are hard to compare or connect
 =different, dissimilar, unlike, diverse, contrasting
 .The band blends {disparate} styles, from folk to techno.
 .The committee brought together {disparate} groups: farmers, bankers, and beekeepers.
-?The museum’s collection is so {disparate} that a spoon sits beside a spaceship.|homogeneous,analogous,redundant
+?The objects in the museum are so {disparate} that a spoon sits beside a spaceship.|homogeneous,analogous,redundant
 ?The author ties together three {disparate} stories that seem at first to have nothing in common.|analogous,homogeneous,monotonous
 ?How did such {disparate} people, a judge and a clown, become friends?|homogeneous,analogous,archaic
 ?The cook combined {disparate} flavors, chocolate and chili and lime, into one good sauce.|homogeneous,obsolete,redundant
@@ -406,7 +406,7 @@ impediment|n|im-PED-uh-ment|something that makes it hard to move or make progres
 .A fallen log was the only {impediment} on the trail.
 ?Lack of money is the main {impediment} to the project; the plans have been ready for years.|incentive,impetus,archetype
 ?The steep stairs are an {impediment} to anyone with a stroller.|incentive,anecdote,impetus
-?Bad weather was one {impediment} after another, and the road took six years to build.|incentive,epiphany,anecdote
+?The builders met one {impediment} after another, and the road took six years to finish.|incentive,epiphany,anecdote
 ?Once the last {impediment} was cleared away, the work moved quickly.|incentive,impetus,artifact
 #obstacle|tool,improvement,reward
 
@@ -443,9 +443,9 @@ zenith|n|ZEE-nith|the highest point, or the time of greatest success
 .At its {zenith}, the empire covered three continents.
 .At noon the sun was near its {zenith}.
 ?The company reached its {zenith} in 1999, with stores in forty countries, and then began to shrink.|inception,remnant,hiatus
-?At the {zenith} of that early fame, the singer couldn’t walk down a street without being stopped.|inception,aftermath,deficit
-?The trade in furs reached its {zenith} around 1800 and declined after that.|inception,vestige,threshold
-?Shadows are shortest when the sun is at its {zenith}, directly overhead.|inception,hiatus,remnant
+?At the {zenith} of a forty-year career, the singer couldn’t walk down a street without being stopped.|remnant,aftermath,deficit
+?The town’s lace trade reached its {zenith} around 1800 and declined after that.|inception,vestige,threshold
+?Shadows are shortest when the sun reaches its {zenith}, the highest it gets all day.|inception,hiatus,remnant
 #peak|start,border,shadow
 
 anomalous|adj|uh-NOM-uh-lus|not fitting the usual pattern

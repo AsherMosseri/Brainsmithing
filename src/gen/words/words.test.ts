@@ -83,6 +83,9 @@ describe('a typed word', () => {
 
   it('isn’t scored for a word that means nearly the same', () => {
     expect(answer('vo.mitigate', 'lessen').verdict).toBe('near')
+    // A relative isn't a miss; a look-alike is.
+    expect(answer('vo.mitigate', 'mitigation').verdict).toBe('kin')
+    expect(answer('vo.mitigate', 'litigate').verdict).toBe('wrong')
   })
 
   it('is wrong when it’s another real word, however close, and says what a taught one means', () => {
@@ -100,7 +103,7 @@ describe('a typed word', () => {
       const a = makeWord(w.id, 't0', 1).answer
       if (a.kind !== 'word') continue
       for (const { w: o, f } of forms) if (o.id !== w.id && !a.forms.includes(f) && f[0] === w.word[0] && ['right', 'form', 'spelling'].includes(judgeWord(a, f))) bad.push(`${f} for ${w.word}`)
-      for (const t of TYPOS[w.word] ?? []) if (judgeWord(a, t) !== 'wrong') bad.push(`${t} for ${w.word}: ${judgeWord(a, t)}`)
+      for (const t of TYPOS[w.word] ?? []) if (!['wrong', 'kin'].includes(judgeWord(a, t))) bad.push(`${t} for ${w.word}: ${judgeWord(a, t)}`)
       for (const f of a.forms) if (!isForm(f, w.word)) bad.push(`${f} isn’t ${w.word}`)
     }
     expect(bad).toEqual([])

@@ -10,7 +10,7 @@ re|prefix|re-|back, again|Latin
 
 in|prefix|in-, im-, il-, ir-|not|Latin
 *inaudible:not able to be heard;impartial:not taking a side;illegible:not able to be read;irregular:not regular;inept:not skilled
-~The last letter changes to match what follows: im- before p and m, il- before l, ir- before r. Another “in-” means “in”, as in “import”.
+~The last letter changes to match what follows: im- before b, m, and p, il- before l, ir- before r. Another “in-” means “in”, as in “import”.
 ?The two metals are [immiscible], like oil and water, and separate no matter how long you stir.|not able to be mixed;not able to be melted;very heavy;easy to bend
 ?The judge called the letter [irrelevant] and refused to read it to the jury.|not connected to the case;written in very messy handwriting;not polite;not signed by anyone
 ?Without water for forty days, the plants suffered [irreversible] damage.|not able to be undone;not able to be seen;not very serious;caused by insects
@@ -21,11 +21,11 @@ dis|prefix|dis-|apart, away, not|Latin
 ?Once the parade was over, the police asked the crowd to [disband].|break up and go away;stand closer together;sing along;form a line
 ?Moving to a new school left me feeling [disoriented], unsure which way was which.|having lost your sense of direction;pleased with yourself for learning quickly;full of energy;eager to learn
 ?The knot was so tight that it took an hour to [disentangle] the two ropes.|pull apart;tie together;measure;find
-!Joan’s {disapproval} was clear from the frown.|disapprove,disapproving,disapprovingly
+!Joan’s {disapproval} was clear from the frown.|disapprove,disapproved,disapprovingly
 
 en|prefix|en-, em-|to put into, to cause to be|French, from Latin
 *endanger:put in danger;enrich:make richer;empower:give power to;enclose:shut in
-~It’s em- before b, m, and p.
+~It’s em- before b and p.
 ?A ring of tall hedges [encircled] the garden so that no one could see in.|surrounded;watered;crossed;hid behind
 ?The applause [emboldened] the shy singer, who went on to do three more songs.|gave courage to;asked for quiet from;embarrassed;tired out
 ?The city plans to [entrust] the care of the old clock to a local family.|give responsibility for;stop paying for;take apart;hide the poor condition of
@@ -55,7 +55,7 @@ pre|prefix|pre-|before|Latin
 
 inter|prefix|inter-|between, among|Latin
 *international:between countries;interrupt:break in between;interact:act on each other;intersect:cross each other;intermission:a break between parts
-?The two stories are [interwoven], with a chapter of one and then a chapter of the other.|woven together;written long ago;told backward;copied from life
+?The two stories are [interwoven], with a chapter of one and then a chapter of the other.|mixed together;written long ago;told backward;copied from life
 ?A diplomat acted as an [intermediary], carrying messages from one side to the other.|go-between;judge;secret enemy;interpreter of dreams
 ?The new road has an [interchange] where drivers can move from one highway to another.|place where highways connect;toll booth;rest stop;long tunnel for trucks and buses
 !The {interaction} between the two chemicals gives off heat.|interact,interactive,interactively
@@ -73,7 +73,7 @@ de|prefix|de-|down, away, the reverse of|Latin
 ?After lunch the crew had to [defrost] the old freezer, which was thick with ice.|remove the ice from;move to another room;lock;paint
 ?Over the years, the sunlight had [degraded] the old film until the picture was a blur.|lowered the quality of;made extra copies of;brightened;hidden
 ?Before painting, we had to [declutter] the room.|clear things out of;measure the walls of;decorate;lock
-!The plane’s slow {descent} gave us a long look at the city.|descend,descending,descended
+!The plane’s slow {descent} gave us a long look at the city.|descend,descends,descended
 
 trans|prefix|trans-|across, through, beyond|Latin
 *translate:carry across into another language;transatlantic:crossing the Atlantic;transform:change the form of;transfer:move from one place to another
@@ -108,11 +108,11 @@ con|prefix|con-, com-, co-|together, with|Latin
 ex|prefix|ex-, e-|out, out of|Latin
 *export:carry out of a country;exclude:shut out;emit:send out;expel:drive out
 ?The builders [excavated] a deep pit for the new pool.|dug out;painted;covered over;measured
-?After the pipe was fixed, the plumber [extracted] a toy boat from it.|pulled out;cleaned and painted;repaired;put in
+?To clear the blocked pipe, the plumber [extracted] a toy boat from it.|pulled out;cleaned and painted;repaired;put in
 ?Whales come up to [exhale], sending a spray high into the air.|breathe out;look around;eat;sleep
 !The {exclusion} of beginners made the contest seem unfair.|exclude,exclusive,exclusively
 
-pro|prefix|pro-|forward, for, in favor of|Latin and Greek
+pro|prefix|pro-|forward, before, in favor of|Latin and Greek
 *progress:movement forward;promote:move forward or up;proponent:person who speaks for something;proceed:go forward
 ?Two small engines [propel] the boat through the water.|push forward;steer;slow down;keep from tipping over
 ?The balcony [protrudes] three feet over the sidewalk.|sticks out;falls;leads down;casts a shadow
@@ -176,7 +176,7 @@ ence|suffix|-ence, -ance|the state, quality, or act of|Latin
 *persistence:the quality of not giving up;absence:the state of being away;resistance:the act of pushing back;brilliance:the quality of being very bright
 ~It pairs with -ent and -ant: persistent, persistence; reliant, reliance.
 ?Thanks to the dog’s [vigilance], no fox came near the chickens.|watchfulness;friendliness;size;love of food
-?Our [reliance] on one bridge became clear the day it closed.|state of depending;feeling of being proud;pride;view
+?Our [reliance] on one bridge became clear the day it closed.|state of depending;fee for crossing;pride;view
 ?The [emergence] of the new island surprised sailors who knew those waters well.|act of rising into view;slow sinking into the sea;shape;name
 !It took great {persistence} to finish the thousand-piece puzzle.|persist,persistent,persistently
 
@@ -185,15 +185,15 @@ ment|suffix|-ment|the act, state, or result of|Latin, through French
 ~It turns a verb into a noun.
 ?To our [bewilderment], every clock in the house showed a different time.|state of being puzzled;great joy;anger;feeling of being bored
 ?The treaty’s [enforcement] was left to ships that patrolled the coast.|act of making sure it’s obeyed;translation into many languages;weakest point;signing
-?The king spent those last years in [banishment] on a small island.|state of being sent away;state of having good health;deep study;great luxury
+?After losing the crown, the king lived in [banishment] on a small island.|state of being sent away;state of having good health;deep study;great luxury
 !The two sides reached a {settlement} before the trial.|settle,settled,settling
 
 port|root|port|carry|Latin portare
 *import:carry in;portable:able to be carried;transport:carry across;porter:a person who carries bags;deport:send out of a country
-?A folded sheet of [portage] instructions told us where to carry the canoe around the falls.|carrying boats or goods over land;making a campfire and cooking outdoors;reading maps;swimming
-?The artist arrived with a [portfolio] of drawings under one arm.|case for carrying papers;letter of praise from a teacher;stack of canvases;set of brushes
+?To get past the waterfall, we faced a half-mile [portage], with the canoe on our shoulders.|walk over land, carrying a boat;meal cooked over a campfire;map of the river;swimming race
+?The artist unzipped a flat black [portfolio] and took out the drawings.|case for carrying papers;letter of praise from a teacher;stack of canvases;set of brushes
 ?The factory [exports] half of its shoes to other countries.|sends out for sale;gives as gifts;repairs;buys back from stores
-!The {transportation} of ice across the desert was no small job.|transport,transportable,transported
+!The {transportation} of ice across the desert was no small job.|transportable,transported,portably
 
 rupt|root|rupt|break|Latin rumpere
 *interrupt:break in on;erupt:break out;bankrupt:broke, unable to pay;corrupt:broken down, no longer honest
@@ -214,7 +214,7 @@ spect|root|spect, spic|look, see|Latin specere
 ?In [retrospect], we should have brought a map.|looking back;a great hurry;the dark;secret
 ?The fireworks were a [spectacle] that people talked about for years.|sight worth seeing;foolish waste of money;sudden noise;danger
 ?Be [circumspect] when you answer; the walls have ears.|careful, as if looking all around;loud enough for everyone to hear;quick;truthful
-!The health department’s {inspection} found nothing wrong with the kitchen.|inspect,inspected,inspecting
+!The health department’s {inspection} found nothing wrong with the kitchen.|inspect,inspected,inspects
 
 struct|root|struct|build|Latin struere
 *construct:build;structure:something built;destruction:the act of tearing down;instruct:build up knowledge in someone
@@ -281,7 +281,7 @@ vert|root|vert, vers|turn|Latin vertere
 
 vid|root|vid, vis|see|Latin videre
 *video:moving pictures to see;revise:look at again;supervise:watch over;provide:see ahead and supply
-?You could tell from the crumbs that it was [evident] who had eaten the cake.|plain to see;unfair;a mystery;long ago
+?From the crumbs, it was [evident] who had eaten the cake.|plain to see;unfair;a mystery;long ago
 ?The architect had a [vision] of a city full of gardens.|picture in the mind;long and detailed map;photograph;fear
 ?The coast was barely [visible] through the fog.|able to be seen;open to the public;worth visiting;inhabited
 !On a clear day, {visibility} from the tower is forty miles.|visible,visibly,visual
@@ -291,7 +291,7 @@ cred|root|cred|believe, trust|Latin credere
 ?“You did what?” asked Sam, with an [incredulous] stare.|unable to believe it;friendly;sleepy;tired from a long day
 ?The guard asked to see the reporter’s [credentials] before opening the gate.|papers proving who someone is;notes from an earlier interview;car keys;camera
 ?It takes a [credulous] person to fall for that old trick twice.|too ready to believe;very careful with money and time;forgetful;strong
-!One false story can destroy a newspaper’s {credibility}.|credible,credibly,credit
+!One false story can destroy a newspaper’s {credibility}.|credible,credibly,credulous
 
 fac|root|fac, fic, fec|make, do|Latin facere
 *factory:place where things are made;manufacture:make, as in a factory;perfect:made all the way, with nothing missing;benefactor:person who does good for others
@@ -312,7 +312,7 @@ ced|root|ced, ceed, cess|go, yield|Latin cedere
 ?A short speech will [precede] the film, so come early if you want to hear it.|come before;be much longer than;follow;ruin
 ?The guests entered in a slow [procession], two by two.|group moving forward;dance;argument;room
 ?Please keep the costs from [exceeding] our budget.|going beyond;exactly matching;reaching;changing
-!Rowing hard, we began our slow {procession} across the lake.|proceed,proceeding,procedural
+!As a {concession} to the tired hikers, the guide cut a mile off the route.|concede,conceded,concedes
 
 mot|root|mot, mov, mob|move|Latin movere
 *motion:movement;promote:move up or forward;motor:machine that makes things move;remove:move away
@@ -324,7 +324,7 @@ mot|root|mot, mov, mob|move|Latin movere
 tend|root|tend, tens, tent|stretch|Latin tendere
 *contend:strain or struggle against;tendency:a leaning toward;attend:stretch your mind toward;intense:stretched tight, very strong
 ?The rope was under such [tension] that it hummed in the wind.|tightness from stretching;water;age;shade from the trees
-?After swallowing the egg, the snake’s body was [distended].|stretched and swollen;striped in green and gold;cold;still
+?The snake had swallowed a whole egg, and its body was [distended].|stretched and swollen;striped in green and gold;cold;still
 ?The librarian [extended] my loan by a week.|made longer;wrote down the date of;recorded;canceled
 !The {extension} of the deadline gave everyone two more days.|extend,extended,extensive
 
@@ -343,7 +343,7 @@ sequ|root|sequ, secut|follow|Latin sequi
 !Every action has a {consequence}.|consequent,consequently,consequential
 
 clud|root|clud, clus|shut, close|Latin claudere
-*include:shut in with the rest;exclude:shut out;conclude:close, finish;seclusion:the state of being shut away
+*include:shut in with the rest;exclude:shut out;conclude:close, finish;preclude:shut out ahead of time
 ?The writer became a [recluse], seeing no one and leaving the house once a year.|person who lives shut away;traveler who writes about far places;celebrity;teacher
 ?The cottage stands in a [secluded] corner of the woods where nobody goes.|shut off from view;noisy;sunny;famous
 ?The windows are [occluded] by ivy, and no light gets in.|blocked;decorated;broken;opened
@@ -354,7 +354,7 @@ bio|root|bio|life|Greek bios
 ?The cups are [biodegradable] and will rot away in a few months.|able to be broken down by living things;sold only in very large packs;very cheap;waterproof
 ?Bees and flowers have a kind of [symbiotic] bond: each needs the other.|between living things that help each other;that ends as soon as the summer does;brief;violent
 ?The rain forest is one of the richest [biomes] on Earth.|large communities of living things;farms;mines;places to dig for gold and silver
-!Reading the {biography} of an inventor made me want to build things.|biographical,biographically,biographer
+!The library has a new {biography} of the inventor of the telephone.|biographical,biographically,biographer
 
 graph|root|graph, gram|write, draw|Greek graphein
 *autograph:your own written name;photograph:a picture drawn by light;telegram:a message written from far away;graphic:drawn or shown clearly
@@ -385,7 +385,7 @@ phon|root|phon|sound, voice|Greek phone
 !The orchestra’s {symphonic} works fill the first half of the program.|symphony,symphonically,symphonies
 
 chron|root|chron|time|Greek chronos
-*chronological:in order of time;chronometer:a very exact clock;chronograph:watch that times events;asynchronous:not at the same time
+*chronological:in order of time;chronometer:a very exact clock;chronograph:watch that times events;chronology:the order in which things happened
 ?A wristwatch in a film about ancient Rome is an [anachronism].|thing in the wrong time;clue the director hid on purpose;costly prop;joke
 ?The swimmers [synchronized] their strokes so well that they looked like one person.|timed together;counted aloud;forgot;slowed little by little
 ?The city has a [chronic] shortage of parking that has gone on for decades.|lasting a long time;happening only in the summer;sudden;small
@@ -401,7 +401,7 @@ auto|root|auto|self|Greek autos
 geo|root|geo|earth|Greek ge
 *geography:study of Earth’s places;geometry:measuring of shapes, at first of land;geomagnetic:of Earth’s magnetism;geoscience:any science of Earth
 ?Iceland heats many homes with [geothermal] energy from hot springs.|using the earth’s heat;bought from other countries;very expensive;wind-powered
-?Ancient people had a [geocentric] picture of the sky, with everything circling us.|earth-centered;accurate;beautiful;full of monsters and heroes
+?Most ancient Greek astronomers had a [geocentric] picture of the sky, with everything circling us.|earth-centered;accurate;beautiful;full of monsters and heroes
 ?A [geologist] tapped the cliff with a hammer and named each layer of rock.|person who studies the earth;artist who carves figures in stone;mountain guide;builder
 !The {geology} of the island is shaped by its volcano.|geologist,geological,geologically
 
@@ -423,7 +423,7 @@ path|root|path|feeling, suffering|Greek pathos
 *sympathy:feeling with someone;apathy:lack of feeling;telepathy:feeling another’s thoughts from afar;pathos:power to stir pity
 ?The two cats have a deep [antipathy] and hiss whenever they meet.|strong dislike;close and lasting friendship;resemblance;hunger
 ?The hungry dog’s [pathetic] whine got it half my sandwich.|causing pity;angry;faint;musical, like a song
-?The new nurse was so [empathetic] that patients asked for that shift.|good at sharing others’ feelings;strict about the rules;well paid;forgetful
+?The new nurse was so [empathetic] that patients asked for that nurse by name.|good at sharing others’ feelings;strict about the rules;well paid;forgetful
 !The crowd was {sympathetic} and cheered when the singer began again.|sympathy,sympathize,sympathetically
 
 phil|root|phil|love, friend of|Greek philos

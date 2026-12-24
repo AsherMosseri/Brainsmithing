@@ -1,7 +1,7 @@
 // Words, in the order they are taught: format in ../kit.ts.
 export default `
 extrapolate|v|ik-STRAP-uh-layt|to use what you already know to estimate what you don’t
-<extra-:outside, beyond + pol:polish, from “interpolate” + -ate:verb ending
+>Made from “extra-”, beyond, on the pattern of “interpolate”, which is to fill in between known points.
 +extrapolate from the data, extrapolate a trend, extrapolate beyond
 ~You extend the line past your last point. The further out you go, the riskier it gets.
 =estimate, project, predict, infer, speculate, extend
@@ -58,7 +58,7 @@ adversary|n|AD-vur-sair-ee|an opponent in a fight, a game, or an argument
 =opponent, rival, enemy, foe, competitor
 .The two lawyers are friends at lunch and {adversaries} in court.
 .A chess player learns most from a strong {adversary}.
-?In the final, the champion faced an old {adversary} and lost for the third time.|benefactor,mentor,curator
+?In the final, the champion faced an old {adversary} and lost for the third time.|benefactor,novice,curator
 ?The hero’s greatest {adversary} in the story is not the dragon but pride.|benefactor,criterion,mentor
 ?The debate went on for hours because each speaker had met a worthy {adversary}.|novice,artifact,anecdote
 ?Once {adversaries} on the court, the two players now coach a team together.|benefactors,artifacts,proponents
@@ -73,7 +73,7 @@ avert|v|uh-VURT|to keep something bad from happening, or to turn your eyes away
 .I {averted} my eyes during the scary part.
 ?By braking hard, the driver {averted} a crash with inches to spare.|instigated,induced,exacerbated
 ?Last-minute talks {averted} a strike, and the buses ran as usual.|provoked,instigated,prolonged
-?The leak was found in time to {avert} a flood.|induce,exacerbate,anticipate
+?The leak was found in time to {avert} a flood.|induce,exacerbate,instigate
 ?Embarrassed, the children {averted} their eyes and stared at the floor.|harnessed,elicited,procured
 #prevent|observe,invent,repair
 
@@ -122,7 +122,7 @@ altruistic|adj|al-troo-ISS-tik|caring about others and helping them without expe
 .Giving the money without a name attached was an {altruistic} act.
 .Were the company’s motives {altruistic}, or did it want good publicity?
 ?The doctor’s {altruistic} work, done for free in villages with no clinic, went on for thirty years.|cynical,opulent,notorious
-?It wasn’t an {altruistic} gift: the donor’s name is on every wall.|audacious,obsolete,anonymous
+?It wasn’t an {altruistic} gift: the donor expected a favor in return.|audacious,obsolete,intricate
 ?Some animals show {altruistic} behavior, sharing food with others who can’t repay them.|obstinate,hostile,solitary
 ?The {altruistic} stranger returned the wallet, refused the reward, and walked away.|gullible,complacent,notorious
 #selfless|selfish,skillful,sensible
@@ -148,7 +148,7 @@ serene|adj|suh-REEN|calm, peaceful, and untroubled
 ?The garden is a {serene} place, with no sound but water and birds.|tumultuous,volatile,hostile
 ?While everyone else panicked, the captain stayed {serene} and gave quiet orders.|irate,volatile,apprehensive
 ?The painting shows a {serene} evening: a flat sea, a pink sky, one white sail.|tumultuous,ominous,convoluted
-?After the stormy week, Sunday was {serene}.|tumultuous,frantic,hostile
+?After the stormy week, Sunday was {serene}: a blue sky and not a breath of wind.|tumultuous,frantic,hostile
 #peaceful|lonely,frozen,serious
 
 correlation|n|kor-uh-LAY-shun|a connection between two things that change together
@@ -162,7 +162,7 @@ correlation|n|kor-uh-LAY-shun|a connection between two things that change togeth
 ?A {correlation} between two things doesn’t prove that one causes the other.|prototype,testimony,rationale
 ?There’s a strong {correlation} between hot days and ice cream sales; they rise and fall together.|dilemma,stipulation,dichotomy
 ?When the researchers plotted the two sets of numbers, the {correlation} was easy to see.|testimony,predicament,camaraderie
-#connected pattern|sudden accident,firm agreement,exact copy
+#relationship|accident,explanation,imitation
 
 devise|v|dih-VYZ|to think up a new plan, method, or tool
 +devise a plan, devise a method, cleverly devised
@@ -243,7 +243,7 @@ surpass|v|sur-PASS|to be better or greater than something else
 =exceed, outdo, beat, top, transcend, outperform
 .The sequel {surpassed} the first film in every way.
 .Donations {surpassed} our goal by two thousand dollars.
-?The student hoped one day to {surpass} the teacher.|placate,concede,deem
+?At chess, the student {surpassed} the teacher within a year and now wins every game.|conceded,compiled,implored
 ?This year’s harvest {surpassed} last year’s by ten tons.|emulated,refuted,implored
 ?The view from the top {surpassed} anything I’d imagined.|conceded,evaded,placated
 ?No other runner has {surpassed} the record set in 1988.|corroborated,articulated,compiled
@@ -268,7 +268,7 @@ epoch|n|EP-uk|a long period of time marked by important events or changes
 .Geologists divide the past into {epochs} millions of years long.
 ?The railroad brought in a new {epoch}, and life on the plains was never the same.|anecdote,adversary,component
 ?Historians often treat the Renaissance as an {epoch} of its own.|impasse,adversary,artifact
-?Mammoths died out near the end of the last ice age, an {epoch} of huge glaciers.|incentive,artifact,anecdote
+?Most mammoths died out near the end of the last ice age, an {epoch} of huge glaciers.|incentive,artifact,anecdote
 ?We live in the {epoch} of the computer, as people once lived in the age of steam.|stipulation,premise,component
 #era|error,ending,event
 
@@ -279,7 +279,7 @@ expedite|v|EK-spuh-dyt|to make something happen faster
 =speed up, hurry, hasten, accelerate, facilitate
 .For ten dollars more, the store will {expedite} your order.
 .A clear form {expedites} the whole process.
-?To {expedite} the repairs, the city had crews working day and night.|impede,scrutinize,curtail
+?To {expedite} the repairs, the city had crews working day and night.|impede,scrutinize,relinquish
 ?If you need the passport this week, you can pay to {expedite} it.|hinder,relinquish,curtail
 ?Sorting the mail by street first {expedites} delivery.|hinders,impedes,thwarts
 ?The judge agreed to {expedite} the case, and it was heard in days instead of months.|impede,postpone,squander
@@ -292,7 +292,7 @@ pinnacle|n|PIN-uh-kul|the highest or most successful point
 =peak, summit, top, height, zenith, apex
 .Winning the medal was the {pinnacle} of the skater’s career.
 .The flag flew from the {pinnacle} of the tower.
-?At the {pinnacle} of success, with three hit shows, the actor quit and bought a farm.|inception,deficit,onset
+?At the {pinnacle} of success, with three hit shows, the actor quit and bought a farm.|remnant,deficit,facet
 ?For many climbers, that mountain is the {pinnacle}: there’s nothing higher to reach for.|deterrent,remnant,prelude
 ?The concert was the {pinnacle} of the tour, better than every night before or after.|hiatus,inception,remnant
 ?The tiny figures of climbers could be seen on the {pinnacle} of rock high above us.|precedent,surplus,premise
@@ -351,9 +351,9 @@ lethargic|adj|luh-THAR-jik|without energy, and slow to move or act
 #sluggish|careless,sleepless,energetic
 
 spectrum|n|SPEK-trum|a full range, from one extreme to the other
-<spect:look + -rum:noun ending
+<spec:look + -trum:noun ending
 +across the spectrum, a broad spectrum of, the color spectrum
-~First the band of colors you see when light passes through a prism.
+~In science, it’s the band of colors you see when light passes through a prism.
 =range, scale, scope, variety
 .Opinions in the class covered the whole {spectrum}.
 .Red and violet sit at opposite ends of the visible {spectrum}.
@@ -435,7 +435,7 @@ surplus|n|SUR-plus|an amount that is more than what is needed
 .The club ended the year with a small {surplus} in its account.
 ?The farm grew more corn than it could sell and stored the {surplus}.|deficit,precedent,dearth
 ?With a {surplus} of volunteers, we sent some home.|dearth,deficit,consensus
-?After every bill was paid, there was a {surplus} of two hundred dollars.|deficit,criterion,threshold
+?After every bill was paid, the club gave its {surplus} of two hundred dollars to the library.|deficit,criterion,threshold
 ?The hotel sold its {surplus} of blankets, hundreds it no longer needed.|dearth,deficit,hierarchy
 #extra amount|missing amount,exact amount,agreed amount
 
@@ -448,7 +448,7 @@ confound|v|kun-FOWND|to surprise and confuse someone
 .The team {confounded} the experts by winning the title.
 ?The strange footprints {confounded} the detective, who had never seen anything like them.|placated,replenished,commended
 ?The puzzle has {confounded} mathematicians for two hundred years.|allocated,placated,mitigated
-?The results {confounded} the scientists: the plants kept in the dark had grown faster.|validated,procured,compiled
+?The results {confounded} the scientists: the plants kept in the dark had grown faster.|replenished,procured,compiled
 ?Every spring, the return of the birds to the same nest {confounds} me; how do they find it?|curtails,allocates,reprimands
 #baffle|entertain,discover,assist
 
@@ -474,7 +474,7 @@ hindsight|nm|HYND-syt|understanding of an event that comes only after it has hap
 .With the benefit of {hindsight}, the warning signs seem obvious.
 ?Everything looks clearer in {hindsight}, once you know how it turned out.|solidarity,conformity,turmoil
 ?In {hindsight}, we should have left an hour earlier.|camaraderie,remorse,solidarity
-?{hindsight} shows us mistakes we couldn’t see at the time.|solidarity,camaraderie,rapport
+?Often {hindsight} shows us mistakes we couldn’t see at the time.|solidarity,camaraderie,rapport
 ?It’s easy to say, with the benefit of {hindsight}, that the bridge was badly planned.|animosity,conformity,ingenuity
 #looking back|looking ahead,looking sideways,looking tired
 
@@ -496,7 +496,7 @@ relic|n|REL-ik|an object or custom that has survived from the distant past
 =remnant, artifact, survivor, souvenir, antique, vestige
 .The rusty typewriter is a {relic} of the old newspaper office.
 .Divers brought up {relics} from the sunken ship.
-?The phone booth on the corner is a {relic} from the days before cell phones.|prototype,mentor,threshold
+?The phone booth on the corner is a {relic} from the days before cell phones.|catalyst,mentor,threshold
 ?In the attic we found a {relic} of the 1920s: a hand-cranked record player.|premise,prelude,conjecture
 ?The museum’s oldest {relic} is a comb carved four thousand years ago.|paradigm,novice,precedent
 ?The law is a {relic} from the days of horses and carts, and nobody follows it now.|criterion,harbinger,benefactor

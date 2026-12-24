@@ -164,17 +164,27 @@ export const allowed = (word: string): number => (word.length < 5 ? 0 : word.len
 /**
  * What a typed word is: right; the right word misspelled, or in another of its
  * forms, both of which count as right and are said; near the word in meaning,
- * which isn't scored; or a different word.
+ * or built from it ("mitigation" for "mitigate"), neither of which is scored;
+ * or a different word.
  */
-export type WordVerdict = 'right' | 'spelling' | 'form' | 'near' | 'wrong'
+export type WordVerdict = 'right' | 'spelling' | 'form' | 'kin' | 'near' | 'wrong'
 export function judgeWord(a: WordAnswer, typed: string): WordVerdict {
   const t = tidy(typed), key = a.text.toLowerCase()
   if (t === key) return 'right'
   if (a.forms.includes(t)) return 'form'
   if (a.near.includes(t)) return 'near'
+  if (a.not.includes(t) && isKin(t, key)) return 'kin'
   if (!t || a.not.includes(t) || (loaded && isTaught(t, a))) return 'wrong'
   if (slips(t, key) <= allowed(key)) return 'spelling'
   return a.forms.some((f) => slips(t, f) <= allowed(f)) ? 'spelling' : 'wrong'
+}
+/** The endings a word's relatives differ by, and look-alikes that differ by one and aren't relatives in meaning. */
+const ENDINGS = new Set(['', 'e', 't', 'y', 'al', 'ally', 'ance', 'ant', 'ate', 'ately', 'ation', 'ations', 'ative', 'ator', 'ators', 'ce', 'ces', 'cy', 'cies', 'ence', 'ent', 'er', 'ers', 'ic', 'ically', 'ily', 'iness', 'ion', 'ions', 'ism', 'ist', 'ists', 'ity', 'ive', 'ly', 'ment', 'ness', 'or', 'ors', 'ous', 'ously', 's'])
+const STRANGERS = new Set(['vigilante', 'subsidy', 'rational', 'rationals', 'rationally', 'rationalism', 'rationalist', 'transit', 'expedition', 'expeditions', 'relict', 'relicts', 'monotones', 'revert', 'reverts', 'revers', 'definite', 'pragmatics', 'induct', 'inducts', 'advocation', 'benefaction', 'contender', 'provision', 'provisions', 'integrals'])
+function isKin(t: string, key: string): boolean {
+  let i = 0
+  while (i < t.length && t[i] === key[i]) i++
+  return i >= 5 && ENDINGS.has(t.slice(i)) && ENDINGS.has(key.slice(i)) && !STRANGERS.has(t)
 }
 /** Another word of the bank, in any form: "adverse" is no misspelling of "averse". */
 const isTaught = (t: string, a: WordAnswer): boolean => meaningOf(t, a.forms[0]) !== null

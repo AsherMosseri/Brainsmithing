@@ -109,12 +109,12 @@ export function check(p: ServedProblem, resp: string): boolean {
  * fraction. The screen says so and lets the learner fix it; nothing is scored
  * until the form is right or the value is wrong. Algebra has its own list of
  * things left to do (math/alg/judge.ts). A typed word that means nearly the
- * same as the one asked for isn't scored either. Null for anything else.
+ * same as the one asked for isn't scored either, nor is one built from it. Null for anything else.
  */
-export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | 'other-word' | MathFix
+export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | 'other-word' | 'other-form' | MathFix
 export function formToFix(p: ServedProblem, resp: string): FormFix | null {
   if (p.answer.kind === 'math') { const v = judge(p.answer, resp); return v === 'right' || v === 'wrong' ? null : v }
-  if (p.answer.kind === 'word') return judgeWord(p.answer, resp) === 'near' ? 'other-word' : null
+  if (p.answer.kind === 'word') { const v = judgeWord(p.answer, resp); return v === 'near' ? 'other-word' : v === 'kin' ? 'other-form' : null }
   if (p.answer.kind === 'mixed') {
     const m = parseMixed(resp), typed = m?.value ?? parseFraction(resp)?.value ?? (parseTyped(resp) ? fromDec(parseTyped(resp)!) : null)
     if (typed === null || !feq(typed, p.answer.value)) return null

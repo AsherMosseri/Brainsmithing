@@ -47,7 +47,7 @@ deterrent|n|dih-TUR-unt|something that discourages people from doing a thing
 .A barking dog is a good {deterrent} to burglars.
 .The high price is a {deterrent} for many buyers.
 ?Bright lights in the parking lot act as a {deterrent} to thieves.|benefactor,prelude,catalyst
-?The fine is small, so it isn’t much of a {deterrent}; people park there anyway.|incentive,proponent,milestone
+?The fine is small, so it isn’t much of a {deterrent}; people park there anyway.|relic,proponent,milestone
 ?The scarecrow was meant as a {deterrent}, but the crows sat on it.|motif,mentor,novice
 ?A camera by the door is a {deterrent} even when it isn’t switched on.|catalyst,criterion,proponent
 #discouragement|agreement,invitation,improvement
@@ -62,7 +62,7 @@ exacerbate|v|ig-ZASS-ur-bayt|to make a bad situation even worse
 ?Ignoring the leak only {exacerbated} the damage to the ceiling.|alleviated,rectified,elucidated
 ?The drought was bad enough, and the hot wind {exacerbated} it.|mitigated,placated,alleviated
 ?Copying the whole office on the email will only {exacerbate} the disagreement.|reconcile,alleviate,rectify
-?Cutting the bus service will {exacerbate} the parking problem.|alleviate,mitigate,rectify
+?Cutting the bus service will put more cars on the road and {exacerbate} the parking problem.|alleviate,mitigate,rectify
 #make worse|make clear,make fair,make smaller
 
 esoteric|adj|es-uh-TAIR-ik|understood by only a small group with special knowledge
@@ -73,7 +73,7 @@ esoteric|adj|es-uh-TAIR-ik|understood by only a small group with special knowled
 .The lecture was on an {esoteric} branch of math that few people study.
 .Chess books can seem {esoteric} until you learn the notation.
 ?The article was full of {esoteric} terms known only to people who repair pipe organs.|ubiquitous,mundane,conventional
-?My aunt collects books on {esoteric} subjects, such as the history of buttonholes.|prevalent,ubiquitous,mundane
+?My aunt collects books on {esoteric} subjects that perhaps thirty people in the world can follow.|prevalent,ubiquitous,mundane
 ?The jokes were so {esoteric} that only the three beekeepers in the audience laughed.|conventional,mundane,trivial
 ?Writing for the general public means leaving out {esoteric} details that only experts follow.|pertinent,explicit,ubiquitous
 #known to only a few|known to be false,known for its beauty,known by everyone
@@ -176,7 +176,7 @@ cultivate|v|KUL-tuh-vayt|to develop something over time with care
 =develop, nurture, grow, foster, encourage, improve
 .Good writers {cultivate} the habit of rereading their work.
 .Farmers in the valley {cultivate} grapes and olives.
-?It takes years to {cultivate} a reputation for fairness.|squander,thwart,speculate
+?It takes years to {cultivate} a reputation for fairness.|infer,thwart,speculate
 ?The gardener {cultivates} forty kinds of roses.|refutes,evades,emulates
 ?Over many lunches, the two rivals {cultivated} a real friendship.|circumvented,depleted,refuted
 ?You can {cultivate} patience by practicing it in small ways every day.|procure,refute,enumerate
@@ -231,7 +231,7 @@ pragmatic|adj|prag-MAT-ik|dealing with problems in a sensible, practical way
 ?Instead of arguing over the ideal design, the {pragmatic} engineer built the one that would work.|quixotic,capricious,nostalgic
 ?We took a {pragmatic} approach: fix what we can afford now and leave the rest.|quixotic,impetuous,whimsical
 ?Dreamers wanted a palace, but the {pragmatic} mayor asked about the plumbing.|quixotic,idealistic,whimsical
-?Selling the old boat was a {pragmatic} choice, however sad it felt.|sentimental,impetuous,quixotic
+?Selling the old boat was a {pragmatic} choice, however sad it felt: the repairs would have cost more than the boat.|sentimental,impetuous,quixotic
 #practical|dramatic,hopeful,stubborn
 
 emulate|v|EM-yuh-layt|to try to be as good as someone you admire
@@ -347,8 +347,8 @@ astute|adj|uh-STOOT|quick to see what matters and how to use it
 .It was an {astute} move to buy the land before the railroad came.
 ?With one {astute} question, the reporter found the weak spot in the story.|gullible,apathetic,obtuse
 ?Only the most {astute} players saw the trap before it closed.|gullible,docile,complacent
-?Your {astute} comment about the budget saved us from a costly mistake.|superfluous,tangential,obtuse
-?An {astute} investor, Ravi sold just before the price fell.|gullible,uninformed,impetuous
+?Your {astute} comment about the budget saved us from a costly mistake.|superfluous,gullible,obtuse
+?Reading the signs better than anyone, Ravi was an {astute} investor and sold just before the price fell.|gullible,uninformed,impetuous
 #perceptive|patient,polite,forgetful
 
 relinquish|v|rih-LING-kwish|to give up something you hold, often unwillingly
@@ -360,7 +360,7 @@ relinquish|v|rih-LING-kwish|to give up something you hold, often unwillingly
 .The champion {relinquished} the title after an injury.
 ?After forty years, the king agreed to {relinquish} the throne to a younger relative.|procure,bolster,infer
 ?The toddler would not {relinquish} the toy, however nicely we asked.|articulate,infer,substantiate
-?To settle the dispute, one side had to {relinquish} its claim to the land.|bolster,perpetuate,substantiate
+?To settle the dispute, one side had to {relinquish} its claim and walk away from the land.|bolster,perpetuate,cultivate
 ?The driver {relinquished} the wheel at the halfway point and took a nap.|procured,augmented,validated
 #surrender|recognize,replace,remember
 
@@ -386,7 +386,7 @@ ephemeral|adj|ih-FEM-ur-ul|lasting for only a very short time
 .Fame on the internet is {ephemeral}.
 ?A soap bubble is {ephemeral}: it shines for a few seconds and is gone.|perpetual,resilient,tangible
 ?The artist works in sand and snow because the pieces are {ephemeral} and won’t last the day.|perpetual,durable,timeless
-?Mayflies are {ephemeral} creatures; most adults live less than a day.|perpetual,gregarious,resilient
+?Mayflies are {ephemeral} creatures; as adults, many live less than a day.|perpetual,meticulous,resilient
 ?The rainbow was {ephemeral}, gone before I could find my camera.|perpetual,monotonous,redundant
 #fleeting|ancient,fragrant,widespread
 
@@ -400,7 +400,7 @@ reiterate|v|ree-IT-uh-rayt|to say something again, usually to make it clear
 ?I’ve said it once, and I’ll {reiterate} it now: lock the gate.|refute,conceal,replenish
 ?At the end of the talk, the speaker {reiterated} the three main points.|repudiated,concealed,squandered
 ?The sign at the bottom of the trail {reiterates} the warning posted at the top.|repudiates,evades,replenishes
-?The coach {reiterated} what we’d heard all week: pass first, shoot second.|repudiated,anticipated,concealed
+?We’d heard it all week, and now the coach {reiterated} it word for word: pass first, shoot second.|repudiated,thwarted,concealed
 #repeat|reply,regret,remove
 
 tangible|adj|TAN-juh-bul|real enough to be touched or clearly seen
@@ -411,7 +411,7 @@ tangible|adj|TAN-juh-bul|real enough to be touched or clearly seen
 .A trophy is a {tangible} reminder of a good season.
 .The program brought {tangible} results: twelve new jobs in a year.
 ?Trust isn’t {tangible}, but a signed contract is.|hypothetical,abstract,implicit
-?The lawyer wanted {tangible} evidence, such as a letter or a photograph.|circumstantial,hypothetical,abstract
+?The lawyer wanted {tangible} evidence, such as a letter or a photograph.|theoretical,hypothetical,abstract
 ?We had talked about the treehouse for years, and at last it was {tangible}: boards, nails, a ladder.|hypothetical,abstract,dormant
 ?New windows made a {tangible} difference; the heating bill dropped by a third.|negligible,theoretical,superficial
 #concrete|breakable,portable,imaginary
@@ -465,7 +465,7 @@ indispensable|adj|in-dih-SPEN-suh-bul|so useful that you can’t do without it
 ?On a long hike, water is {indispensable} and a second hat isn’t.|superfluous,redundant,trivial
 ?Nobody else understood the old computer, so Pat was {indispensable} to the office.|superfluous,detrimental,redundant
 ?The map proved {indispensable}; without it we’d still be lost.|superfluous,obsolete,extraneous
-?A dictionary is an {indispensable} tool for a translator.|extraneous,obsolete,inconsequential
+?The translator reaches for a dictionary all day long; it’s an {indispensable} tool.|extraneous,obsolete,inconsequential
 #essential|expensive,replaceable,unusual
 
 culminate|v|KUL-muh-nayt|to reach the highest or final point after building up
@@ -491,6 +491,6 @@ apathetic|adj|ap-uh-THET-ik|showing no interest or concern
 ?The class was {apathetic} until the teacher let them pick the topic, and then hands shot up.|ardent,vigilant,jubilant
 ?Only nine people came to the meeting, a sign of how {apathetic} the town had become.|ardent,audacious,vigilant
 ?I used to follow every game, but now I’m {apathetic} and couldn’t tell you the score.|ardent,jubilant,nostalgic
-?An {apathetic} shrug was the only answer: “Whatever. I don’t care.”|ardent,emphatic,exuberant
+?An {apathetic} shrug was the only answer: “Whatever. I don’t care.”|ardent,jubilant,exuberant
 #indifferent|irritated,sympathetic,exhausted
 `

@@ -29,7 +29,7 @@ corroborate|v|kuh-ROB-uh-rayt|to back up a claim with more evidence
 tenuous|adj|TEN-yoo-us|weak, slight, and easily broken
 <tenu:thin + -ous:having, full of
 +a tenuous link, a tenuous connection, a tenuous grasp of the rules
-~From the same Latin word as “thin”. A tenuous connection exists, but only just.
+~The Latin root is a distant cousin of the English word “thin”. A tenuous connection exists, but only just.
 =weak, slight, flimsy, shaky, superficial, negligible, dubious
 .The link between the two events is {tenuous} at best.
 .After one lesson, my grasp of the rules was still {tenuous}.
@@ -111,7 +111,7 @@ anomaly|n|uh-NOM-uh-lee|something that doesn’t fit the usual pattern
 =exception, oddity, irregularity, outlier, deviation, discrepancy
 .One warm day in January was an {anomaly} in an icy winter.
 .The {anomaly} in the readings turned out to be a loose wire.
-?A single low score among so many high ones looked like an {anomaly}.|epoch,artifact,anecdote
+?A single low score among so many high ones looked like an {anomaly}.|epoch,incentive,anecdote
 ?Snow in that desert is an {anomaly}: it has happened twice in a century.|archetype,adversary,aptitude
 ?The engineers ignored nothing, and every {anomaly} in the readings was checked by hand.|mentor,milestone,dilemma
 ?The one round house on a street of square ones is a charming {anomaly}.|precedent,criterion,conjecture
@@ -140,7 +140,7 @@ meticulous|adj|muh-TIK-yuh-lus|extremely careful about every small detail
 ?The model ship was the work of a {meticulous} builder: every rope was in place.|capricious,haphazard,superficial
 ?Each figure was checked three times by the {meticulous} accountant.|impetuous,careless,haphazard
 ?Their {meticulous} notes let anyone repeat the experiment exactly.|cryptic,ambiguous,mediocre
-?Every screw was labeled and every drawer was numbered in that {meticulous} workshop.|tumultuous,dormant,nascent
+?The {meticulous} mechanic had labeled every screw and numbered every drawer.|apathetic,lethargic,complacent
 #painstaking|painful,careless,rapid
 
 ambiguous|adj|am-BIG-yoo-us|able to be understood in more than one way
@@ -154,7 +154,7 @@ ambiguous|adj|am-BIG-yoo-us|able to be understood in more than one way
 ?The instructions were {ambiguous}, and half the class did one thing while half did another.|explicit,lucid,definitive
 ?Contracts are written with care so that no sentence is {ambiguous}.|pertinent,succinct,coherent
 ?The reply was so {ambiguous} that Jo couldn’t tell whether it was a yes or a no.|jubilant,tenacious,lucid
-#having two possible meanings|having no meaning,having one clear meaning,having a hidden price
+#having more than one meaning|having no meaning,having one clear meaning,having a hidden price
 
 discrepancy|n|dih-SKREP-un-see|a difference between two things that ought to match
 <dis-:apart + crep:sound, rattle + -ancy:state
@@ -244,7 +244,7 @@ paradox|n|PAIR-uh-doks|something that seems to contradict itself but may still b
 ?“The only constant is change” sounds impossible, but the {paradox} makes a true point.|incentive,artifact,hierarchy
 ?It’s a {paradox} that standing still on a bicycle is harder than riding it.|deterrent,prelude,legacy
 ?The essay opens with a {paradox}: the loneliest place in the city is a crowded train.|benchmark,threshold,mentor
-?How can a rule that breaks itself be true? The class spent an hour on that {paradox}.|milestone,surplus,relic
+?“This sentence is false” can’t be true, and it can’t be false. The class spent an hour on that {paradox}.|milestone,surplus,relic
 #self-contradiction|self-control,simple proof,long journey
 
 foster|v|FAW-stur|to help something grow or develop
@@ -317,7 +317,7 @@ bolster|v|BOHL-stur|to support something and make it stronger
 =strengthen, support, reinforce, boost, corroborate, substantiate, foster, augment
 .Two strong examples will {bolster} your argument.
 .The early win {bolstered} the team’s confidence.
-?Add a statistic to {bolster} the claim in your second paragraph.|undermine,conceal,relinquish
+?Your second paragraph is weak, so add a statistic to {bolster} its claim.|undermine,conceal,relinquish
 ?A steady stream of good reviews {bolstered} the restaurant’s reputation.|thwarted,stagnated,evaded
 ?The museum hopes the new wing will {bolster} attendance.|evade,refute,infer
 ?Volunteers {bolstered} the crew, which had been two people short all week.|depleted,scrutinized,disparaged
@@ -332,7 +332,7 @@ trivial|adj|TRIV-ee-ul|of very little importance
 .They argued for an hour over something {trivial}.
 ?Compared with losing the house keys, losing a pencil is {trivial}.|onerous,profound,formidable
 ?The editor ignored the {trivial} errors and focused on the missing chapter.|profound,indispensable,unprecedented
-?What color to paint the shed seemed {trivial} after the roof had blown off.|imminent,indispensable,daunting
+?What color to paint the shed seemed {trivial} after the roof had blown off.|imminent,indispensable,momentous
 ?It was a {trivial} disagreement, forgotten by lunchtime.|momentous,profound,perpetual
 #minor|major,tricky,recent
 
@@ -384,7 +384,7 @@ convey|v|kun-VAY|to get an idea or a feeling across to someone
 .It’s hard to {convey} sarcasm in a text message.
 ?A single gesture can {convey} what a page of words can’t.|hoard,coerce,deplete
 ?The film’s dark colors {convey} a feeling of dread.|procure,placate,hoard
-?Please {convey} our thanks to everyone who helped.|squander,refute,allocate
+?Please {convey} our thanks to everyone who helped.|squander,refute,deplete
 ?Maps use color to {convey} height, with green for low land and brown for high.|reprimand,emulate,coerce
 #communicate|conceal,collect,correct
 @Long pipes [convey] water from the lake to the town.|carry from one place to another|make an idea understood;keep clean;measure the amount of
@@ -476,7 +476,7 @@ resilient|adj|rih-ZIL-yunt|able to recover quickly from trouble or damage
 .The town proved {resilient} and rebuilt within a year.
 .Grass is {resilient}: walk on it today and it stands up again tomorrow.
 ?Rubber is a {resilient} material that returns to its shape after being stretched.|tenuous,capricious,verbose
-?Desert plants are {resilient} and come back after months without rain.|ephemeral,gullible,sardonic
+?Desert plants are {resilient} and come back after months without rain.|docile,gullible,sardonic
 ?After losing the first four games, the {resilient} team won the next six.|apathetic,complacent,docile
 ?A {resilient} business finds a way to recover after a bad year.|tenuous,stagnant,gullible
 #able to bounce back|likely to break,slow to anger,eager to please

@@ -570,7 +570,7 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 - **Left out for now:** passages, essays, spelling, trivia and audio.
 
 **181. A review is typed; practice is chosen.** A review shows a sentence with a gap, the word's first letter and its meaning. Six sentences a word, the one used least goes first, so nothing repeats until all six have been seen.
-- **What counts.** The word in any of its forms, or a small slip in its spelling (one letter, or two in a word of ten letters or more), is right, and the screen says how it's spelled or which form the sentence takes. A near synonym isn't scored: "That means nearly the same", and another try. A different word is a miss, even one letter away, so a list of real look-alikes (precedent and president, adverse and averse) is kept beside the bank.
+- **What counts.** The word in any of its forms, or a small slip in its spelling (one letter, or two in a word of ten letters or more), is right, and the screen says how it's spelled or which form the sentence takes. A word built from the answer ("mitigation" for "mitigate") isn't scored: the screen says it's from the same word and to try another form. A near synonym isn't scored: "That means nearly the same", and another try. A different word is a miss, even one letter away, so a list of real look-alikes (precedent and president, adverse and averse) is kept beside the bank.
 - **"I don't remember it"** is a plain link. The word comes back before the session ends, in another sentence.
 - **Choices** (a gap, the closest meaning, which meaning here) are practice only and move no card. Where choices would mix "a" and "an", the sentence says "a(n)".
 
