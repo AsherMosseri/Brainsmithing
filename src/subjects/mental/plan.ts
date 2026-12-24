@@ -330,7 +330,9 @@ export function planDay(input: DayInput, r: Rng): Plan {
   }
 
   const m = MINUTES[len]
-  const catchup = gapDays(d, today) >= GAP_DAYS || d.settings.catchup?.val === true
+  // Nothing due means nothing to catch up on. Without that check, a first session ended
+  // before its lesson left every later day with no reviews and no new trick: no Begin at all.
+  const catchup = allDue.length > 0 && (gapDays(d, today) >= GAP_DAYS || d.settings.catchup?.val === true)
   let reviewCap = Math.floor((m.review * 60) / secs)
   // With no review days in the last 28 there's no average to scale, so the session's own cap holds.
   const avg = avgReviews(d, today)

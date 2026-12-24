@@ -65,10 +65,21 @@ export function useScreen(router: Router): Screen {
   return useSyncExternalStore((fn) => router.subscribe(fn), () => router.current())
 }
 
-/** The time, refreshed every `every` ms (plans and bedtime depend on it). */
+/**
+ * The time, refreshed every `every` ms and as soon as the app comes back into
+ * view (plans and bedtime depend on it). iOS stops timers in an app left in the
+ * background, so without that a morning launch opened on last night's Today.
+ */
 export function useNow(every = 60_000): Date {
   const [t, setT] = useState(() => Date.now())
-  useEffect(() => { const id = setInterval(() => setT(Date.now()), every); return () => clearInterval(id) }, [every])
+  useEffect(() => {
+    const read = () => setT(Date.now())
+    const id = setInterval(read, every)
+    const back = () => { if (document.visibilityState === 'visible') read() }
+    document.addEventListener('visibilitychange', back)
+    window.addEventListener('pageshow', read)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', back); window.removeEventListener('pageshow', read) }
+  }, [every])
   return new Date(t)
 }
 

@@ -334,6 +334,29 @@ describe('planning', () => {
     expect(plan.line).not.toMatch(/Catching up/)
   })
 
+  it('still teaches after a gap when nothing is due, even if the first session only got through the check', async () => {
+    const w = newWorld(day0)
+    // Everything missed, so nothing is placed; then the session is ended before its first lesson.
+    const seed = 'only-baseline'
+    const plan = planDay({ d: w.d, now: new Date(w.clock), len: 10, light: false, paused: false }, rng(seed))
+    plan.blocks = plan.blocks.slice(0, 1)
+    let lastT = 0
+    const record = async (ev: NewEv): Promise<Stored> => {
+      const t = nextTime(w.clock, lastT); lastT = t
+      const s = { ...ev, t, id: eventId('waaaaa', w.seq++) } as Stored
+      w.events.push(s)
+      return s
+    }
+    const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed, copyMs: 2000 }, plan)
+    let v = await run.start()
+    while (v.type === 'item') { await run.answer(wrong(v), 4000, { visible: true }); w.clock += 5000; v = await run.next() }
+    await run.stop()
+    w.d = run.derived
+    w.clock = at(10)
+    const back = planDay({ d: w.d, now: new Date(w.clock), len: 10, light: false, paused: false }, rng('back'))
+    expect(back.blocks.map((b) => b.kind)).toEqual(['lesson'])
+  })
+
   it('counts a paused, never-ended session as a day studied, so daily practice is no gap', async () => {
     const w = newWorld(day0)
     await session(w, baselinePolicy)

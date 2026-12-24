@@ -59,6 +59,8 @@ export class EventStore {
   private remote: Remote | null = null
   /** Ids handed to the server and not yet answered, so a re-send doesn't send them twice. */
   private readonly inflight = new Set<string>()
+  /** The fetch in progress, and the connection it's on. */
+  private pulling: { remote: Remote; done: Promise<{ fresh: number; refolded: boolean }> } | null = null
   private channel: BroadcastChannel | null = null
   private readonly listeners = new Set<() => void>()
   private chain: Promise<unknown> = Promise.resolve()
@@ -205,13 +207,24 @@ export class EventStore {
     })
   }
 
-  /** Fetch what other devices wrote and merge it. Throws when offline (the device copy stays). */
+  /** Fetch what other devices wrote and merge it. Throws when offline (the device copy stays). One at a time per connection. */
   pull(): Promise<{ fresh: number; refolded: boolean }> {
+    const remote = this.remote
+    if (!remote) return Promise.resolve({ fresh: 0, refolded: false })
+    if (this.pulling?.remote === remote) return this.pulling.done
+    const done = this.fetchAndMerge(remote).finally(() => { if (this.pulling?.done === done) this.pulling = null })
+    this.pulling = { remote, done }
+    return done
+  }
+
+  private async fetchAndMerge(remote: Remote): Promise<{ fresh: number; refolded: boolean }> {
+    const since = (await getMeta<number>(this.local, 'syncedU')) ?? null
+    // Outside serial(): on a slow connection the server can take a minute to
+    // answer, and an answer tapped meanwhile must not wait for it.
+    const got = await remote.fetchSince(since)
     return this.serial(async () => {
-      if (!this.remote) return { fresh: 0, refolded: false }
-      const since = (await getMeta<number>(this.local, 'syncedU')) ?? null
-      const { events: got, maxU } = await this.remote.fetchSince(since)
-      const events = got.filter(wellFormed)
+      const events = got.events.filter(wellFormed)
+      const maxU = Math.max(got.maxU, (await getMeta<number>(this.local, 'syncedU')) ?? 0)
       // Anything the server sent back is on the server, this device's own events included.
       await clearOutbox(this.local, events.map((e) => e.id))
       await this.refreshPending(false)

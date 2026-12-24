@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto' // IDBKeyRange and friends as globals, like a browser
-import { IDBFactory } from 'fake-indexeddb'
+import { forceCloseDatabase, IDBFactory } from 'fake-indexeddb'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { rng } from '../engine/rng.ts'
 import { createSchedulers, type Schedulers } from '../engine/fsrs.ts'
@@ -20,6 +20,17 @@ describe('local store', () => {
     const r = rng(1)
     const w = await writerId(s, r.next)
     expect(await writerId(s, r.next)).toBe(w)
+  })
+
+  it('opens again after the browser closes the database, so answers keep saving', async () => {
+    const s = await openLocal('t1b', new IDBFactory())
+    await record(s, 'waaaaa', attempt(1))
+    for (let i = 0; i < 2; i++) {
+      forceCloseDatabase(s.db as unknown as Parameters<typeof forceCloseDatabase>[0])
+      await new Promise((r) => setTimeout(r, 20))
+      await record(s, 'waaaaa', attempt(2 + i))
+    }
+    expect(await allEvents(s)).toHaveLength(3)
   })
 
   it('allocates sequence numbers and strictly increasing times, even when many records race', async () => {

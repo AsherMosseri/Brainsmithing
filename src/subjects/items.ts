@@ -9,7 +9,7 @@ import { subjectOf } from '../engine/subjects.ts'
 import { eq, parseTyped, plain } from '../gen/dec.ts'
 import { byId } from '../gen/mental/index.ts'
 import type { ItemAnswer, Problem, Step, Tier } from '../gen/mental/types.ts'
-import { cardById, FTC, genById, titleFtc } from './ftc/catalog.ts'
+import { FTC, titleFtc } from './ftc/catalog.ts'
 import { serveFtc } from './ftc/items.ts'
 import { serveMental } from './mental/items.ts'
 
@@ -50,11 +50,9 @@ export function stepsOf(s: Served): Step[] {
 /** A skill or card's name for the screen. */
 export const titleOf = (id: string): string => byId.get(id)?.title ?? titleFtc(id) ?? id
 
-/** Whether the app serves this card id (for counting what a session leaves due). */
-export const servable = (id: string): boolean => byId.has(id) || cardById.has(id) || genById.has(id)
-
-export const answerText = (p: ServedProblem): string =>
-  p.answer.kind === 'num' ? plain(p.answer.value, p.answer.places) : p.answer.kind === 'yesno' ? (p.answer.value ? 'yes' : 'no') : p.answer.text
+export const answerOf = (a: ItemAnswer): string =>
+  a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.text
+export const answerText = (p: ServedProblem): string => answerOf(p.answer)
 
 /** Self-ratings: what a self-rated card's answer is, and which count as right. */
 export type SelfRating = 'got' | 'close' | 'missed'

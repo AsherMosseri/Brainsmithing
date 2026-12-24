@@ -76,7 +76,12 @@ export function Drill({ mode, cycle, onAgain, onExit }: { mode: DrillMode; cycle
   useEffect(() => { arrive(heading.current) }, [])
   useEffect(() => {
     lock()
-    return () => { void wake.current?.release().catch(() => undefined); wake.current = null }
+    return () => {
+      void wake.current?.release().catch(() => undefined)
+      wake.current = null
+      // Left mid-match (the Back button): give the audio session back. After a match it already was, and by now "Run another match" has taken it again.
+      if (!live.current.over) releaseTones()
+    }
   }, [lock])
   useEffect(() => {
     if (!run.over) return

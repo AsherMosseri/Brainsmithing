@@ -1,0 +1,56 @@
+// What each row of "Questions to check" says, for a generated question or an
+// FTC card, and the line it copies for a report. Null once a newer version of
+// the generator or card has replaced the one that went wrong.
+
+import { display } from '../app/keypad.ts'
+import type { Derived } from '../engine/fold.ts'
+import { byId } from '../gen/mental/index.ts'
+import { genParts, reportLine } from '../gen/mental/report.ts'
+import { cardById, genById } from '../subjects/ftc/catalog.ts'
+import { answerOf, titleOf } from '../subjects/items.ts'
+import type { Stored } from '../sync/events.ts'
+
+const num = (s: string) => (/^-?[\d.]+$/.test(s) ? display(s.replace('-', '−')) : s)
+
+/** The version of a generator, technique or card that's in the app now. */
+const current = (id: string): number | undefined => {
+  const card = cardById.get(id)
+  return card ? card.v ?? 1 : byId.get(id)?.v ?? genById.get(id)?.v
+}
+const replaced = (gen: string) => {
+  const { tech, v } = genParts(gen)
+  const now = current(tech)
+  return now !== undefined && Number.isFinite(v) && now > v
+}
+
+export interface MarkedRow { prompt: string; ans: string; resp: string; from: string; report: (note: string) => string }
+
+/** An answer marked "I was right" or reported. */
+export function markedRow(e: Stored): MarkedRow | null {
+  if (e.k === 'at') {
+    if (replaced(e.gen)) return null
+    return {
+      prompt: e.prompt, ans: num(e.ans), resp: num(e.resp), from: `${e.gen}, tier ${e.tier}, seed ${e.seed}`,
+      report: (note) => reportLine({ gen: e.gen, tier: e.tier, seed: e.seed, prompt: e.prompt, ans: e.ans, resp: e.resp, note }),
+    }
+  }
+  if (e.k !== 'rv') return null
+  const card = cardById.get(e.card), gen = `${e.card}@${e.cv}`
+  if (!card || replaced(gen)) return null
+  const ans = answerOf(card.a), resp = e.resp ?? ''
+  return { prompt: card.q, ans: num(ans), resp: num(resp), from: `card ${e.card}, version ${e.cv}`, report: (note) => reportLine({ gen, prompt: card.q, ans, resp, note }) }
+}
+
+/** A question missed more than the model expected, by its key in Derived.items ("mm.a6@1:2", or "ftc.c.tip@1" for a card). */
+export function flaggedRow(key: string, x: Derived['items'][string]): { title: string; detail: string; report: string } | null {
+  const [gen, t] = key.split(':')
+  if (replaced(gen)) return null
+  const { tech, v } = genParts(gen)
+  const card = cardById.get(tech), tier = t === undefined ? undefined : Number(t)
+  const range = tier === undefined ? undefined : byId.get(tech)?.ranges[tier - 1]
+  return {
+    title: card ? card.q : titleOf(tech),
+    detail: `${range ? `${range}: missed` : 'Missed'} ${x.wrong} of ${x.n} though expected right. From ${card ? `card ${tech}, version ${v}` : `${gen}, tier ${tier}`}.`,
+    report: reportLine({ gen, ...(tier === undefined ? {} : { tier }), note: `missed ${x.wrong} of ${x.n}, mean predicted ${(x.p / x.n).toFixed(2)}` }),
+  }
+}

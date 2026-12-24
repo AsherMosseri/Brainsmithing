@@ -61,7 +61,12 @@ export async function openLocal(name = 'brainsmithing', idb: IDBFactory = indexe
       }
     }
   }
-  return { db: await req(open) }
+  const s: LocalStore = { db: await req(open) }
+  // The browser can close a database by itself (iOS does, with an app left in the
+  // background); after that nothing saves until a reload. Open it again in place.
+  const watch = () => { s.db.onclose = () => { void openLocal(name, idb).then((again) => { s.db = again.db; watch() }, () => undefined) } }
+  watch()
+  return s
 }
 
 export async function getMeta<T>(s: LocalStore, key: string): Promise<T | undefined> {

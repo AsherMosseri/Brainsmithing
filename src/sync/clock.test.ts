@@ -4,13 +4,17 @@ import { addUsage, overLimit } from './usage.ts'
 
 describe('clock skew', () => {
   const server = Date.UTC(2026, 11, 4, 17, 0, 0)
-  it('reads the Date and Age headers against the request midpoint', () => {
+  it('reads the Date header against the request midpoint', () => {
     const date = new Date(server).toUTCString()
-    expect(skewFrom(date, null, server - 100, server + 100)).toBe(500)
-    expect(skewFrom(date, '60', server + 60_000, server + 60_000)).toBe(500)
-    expect(skewFrom(date, null, server + 10 * 60_000, server + 10 * 60_000)).toBe(-10 * 60_000 + 500)
-    expect(skewFrom(null, null, 0, 0)).toBeNull()
-    expect(skewFrom('nonsense', null, 0, 0)).toBeNull()
+    expect(skewFrom(date, server - 100, server + 100)).toBe(500)
+    expect(skewFrom(date, server + 10 * 60_000, server + 10 * 60_000)).toBe(-10 * 60_000 + 500)
+    expect(skewFrom(null, 0, 0)).toBeNull()
+    expect(skewFrom('nonsense', 0, 0)).toBeNull()
+  })
+  it('doesn’t blame the device when the page came from the host’s cache', async () => {
+    // Vercel stamps Date when it answers, and Age is how long its copy has been cached (days, between deploys).
+    const cached = async () => new Response(null, { headers: { date: new Date(server).toUTCString(), age: '204000' } })
+    expect(isSkewed(await measureSkew(cached, () => server))).toBe(false)
   })
   it('flags more than 5 minutes either way', () => {
     expect(isSkewed(4 * 60_000)).toBe(false)

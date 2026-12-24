@@ -77,7 +77,13 @@ async function step(page: Page, seen?: Seen): Promise<boolean> {
   // A teaching screen or a block's end.
   if (seen && label === 'New FTC card') {
     if (seen.teach === 0) await look(page, 'ftc-02-teach')
+    // A second card in a row is a screen of its own: at its top, with focus on its question.
+    if (seen.teach > 0) {
+      await expect(h1(page)).toBeFocused()
+      expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    }
     seen.teach++
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   }
   if (seen && label === 'FTC practice' && await page.getByText('Worked example').count()) {
     if (seen.diveExplain === 0) await look(page, 'ftc-05-dive-example')
@@ -111,7 +117,8 @@ test('day 2: new FTC cards taught, a dive, and the cards recalled at the end', a
   for (let i = 0; await step(page); i++) if (i > 200) throw new Error('day 1 never ended')
   await page.getByRole('button', { name: 'Back to today' }).click()
 
-  await page.clock.setSystemTime(new Date(2027, 0, 5, 17, 0))
+  // January 6 is one of the days that teach two new cards.
+  await page.clock.setSystemTime(new Date(2027, 0, 6, 17, 0))
   await page.reload()
   await expect(page.getByText(/new FTC card/)).toBeVisible()
   // At 10 minutes the lesson still in progress fills the deep part; 20 leaves room for the dive.
@@ -121,7 +128,7 @@ test('day 2: new FTC cards taught, a dive, and the cards recalled at the end', a
   await page.getByRole('button', { name: 'Begin' }).click()
   const seen: Seen = { teach: 0, self: 0, dive: 0, diveExplain: 0, recall: 0 }
   for (let i = 0; await step(page, seen); i++) if (i > 200) throw new Error('day 2 never ended')
-  expect(seen.teach).toBeGreaterThan(0)
+  expect(seen.teach).toBe(2)
   expect(seen.recall).toBe(seen.teach)
   expect(seen.diveExplain).toBeGreaterThan(0)
   expect(seen.dive).toBeGreaterThan(2)

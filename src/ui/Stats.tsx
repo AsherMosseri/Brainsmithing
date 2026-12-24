@@ -34,8 +34,8 @@ export function Stats() {
   const seenNote = d.settings['seen.mixedNote']?.val === true
   // FTC shows while it's on, or while there's anything of it to show.
   const showFtc = hasFtc(d) || (settingsOf(d).ftc && st.pref !== null)
-  // Review minutes a day across subjects.
-  const forecast = st.forecast.map((m, i) => Math.round((m + (showFtc ? ft.forecast[i] : 0)) * 10) / 10)
+  // Review minutes a day across subjects. With FTC off, sessions don't ask its cards.
+  const forecast = st.forecast.map((m, i) => Math.round((m + (settingsOf(d).ftc ? ft.forecast[i] : 0)) * 10) / 10)
   const maxDay = Math.max(1, ...forecast)
   const total = forecast.reduce((a, b) => a + b, 0)
   return (

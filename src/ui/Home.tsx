@@ -45,7 +45,7 @@ export function Home() {
     let live = true
     void resumable(store, sch, likelyInput()).then((r) => { if (live) setPaused(r) })
     return () => { live = false }
-  }, [store, sch, d.last?.id])
+  }, [store, sch, d.last?.id, today]) // a new day too: yesterday's paused session can't resume
 
   useEffect(() => {
     const days = Object.keys(d.days).map(Number)

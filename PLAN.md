@@ -1394,3 +1394,4 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D65: Stats show the 30-day change in predicted accuracy.
 - D66: A refused share inside the Home Screen app is a failed backup.
 - D67: Another Google account is signed out at once, with a note saying so.
+- D94: What the December bug pass settled.

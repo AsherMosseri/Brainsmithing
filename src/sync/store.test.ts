@@ -56,6 +56,27 @@ async function device(name: string, clock: { t: number }) {
 }
 
 describe('event store', () => {
+  it('records an answer at once while a sync is stuck on a slow connection', async () => {
+    const clock = { t: T0 }
+    const a = await device('slow', clock)
+    let arrive!: (r: { events: Stored[]; maxU: number }) => void
+    const remote: Remote = {
+      append: async () => undefined,
+      fetchSince: () => new Promise((r) => { arrive = r }),
+      waitForPending: async () => undefined,
+    }
+    void a.connect(remote)
+    await new Promise((r) => setTimeout(r, 20))
+    const done = await Promise.race([a.record(attempt('mm.a1', true, 3)).then(() => 'recorded'), new Promise((r) => setTimeout(() => r('stuck'), 500))])
+    expect(done).toBe('recorded')
+    // What the sync brings back late still merges, older than the answer just recorded.
+    const other = { ...attempt('mm.a2', true, 3), t: T0 - 5000, id: eventId('wother', 0) } as Stored
+    arrive({ events: [other], maxU: 9 })
+    await new Promise((r) => setTimeout(r, 50))
+    expect(Object.keys(a.derived.cards).sort()).toEqual(['mm.a1', 'mm.a2'])
+    expect(a.derived.n).toBe(2)
+  })
+
   it('records locally first, counts unconfirmed writes, and clears the flag once the server has them', async () => {
     const server = new FakeServer(), clock = { t: T0 }, dev = { online: false }
     const a = await device('a1', clock)

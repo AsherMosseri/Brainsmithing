@@ -31,7 +31,8 @@ export function primeTones(): void {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AC) return
     ctx ??= new AC()
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
+    // Safari also has 'interrupted', after a call or the app being in the background.
+    if (ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => undefined)
   } catch {
     ctx = null // no audio: the cues still show
   }

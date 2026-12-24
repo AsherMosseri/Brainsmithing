@@ -17,6 +17,7 @@
 import { studyDay } from '../../engine/day.ts'
 import { fold, type Derived } from '../../engine/fold.ts'
 import { isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
+import { settingsOf } from '../../engine/settings.ts'
 import { Grade } from '../../engine/grades.ts'
 import { pref } from '../../engine/elo.ts'
 import { rng, rngFrom, type Rng } from '../../engine/rng.ts'
@@ -28,10 +29,10 @@ import { byId } from '../../gen/mental/index.ts'
 import { parseTyped } from '../../gen/dec.ts'
 import { firstWrongStep, type Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step } from '../../gen/mental/types.ts'
-import { cardById, DRILL_SKILLS, FTC } from '../ftc/catalog.ts'
-import { answerText, check, serve, servable, stepsOf, type Served } from '../items.ts'
+import { cardById, DRILL_SKILLS, dueCards, FTC } from '../ftc/catalog.ts'
+import { answerText, check, serve, stepsOf, type Served } from '../items.ts'
 import { GRAPH, SUBJECT } from './catalog.ts'
-import { alternatives, chooseLesson, GATE, lessonSlots, type Alternative } from './plan.ts'
+import { alternatives, chooseLesson, dueTechs, GATE, lessonSlots, type Alternative } from './plan.ts'
 
 export interface RunnerDeps {
   sch: Schedulers
@@ -86,6 +87,8 @@ export interface SessionSnap {
   answered: number
   right: number
   recent: boolean[]
+  /** Absent in snapshots saved before FTC answers were kept apart. */
+  recentFtc?: boolean[]
   lesson: { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean }[] } | null
   placement: [string, { ok: boolean; ms: number; tier: number }[]][]
   lastEvent: Stored | null
@@ -164,8 +167,9 @@ export class MentalSession {
   private wrapping = false
   private answered = 0
   private right = 0
-  /** Answers this session in mental math, for the frustration guard and bias. */
+  /** Answers this session in mental math, and in FTC, for each one's own frustration guard and bias. */
   private recent: boolean[] = []
+  private recentFtc: boolean[] = []
   private lesson: { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean }[] } | null = null
   private placement = new Map<string, { ok: boolean; ms: number; tier: number }[]>()
   private lastEvent: Stored | null = null
@@ -193,7 +197,7 @@ export class MentalSession {
       v: SNAP_VERSION, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
       lastRecId: this.lastRecId, key: sessionKey(this.d), bi: this.bi, queue: this.queue, blockMs: this.blockMs, view: this.view,
       answeredCurrent: this.answeredCurrent, pending: this.pending, retries: this.retries, endRetry: this.endRetry,
-      wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, lesson: this.lesson,
+      wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, recentFtc: this.recentFtc, lesson: this.lesson,
       placement: [...this.placement], lastEvent: this.lastEvent,
     })
   }
@@ -221,6 +225,7 @@ export class MentalSession {
     s.answered = snap.answered
     s.right = snap.right
     s.recent = snap.recent
+    s.recentFtc = snap.recentFtc ?? []
     s.lesson = snap.lesson
     s.placement = new Map(snap.placement)
     s.lastEvent = snap.lastEvent
@@ -248,6 +253,7 @@ export class MentalSession {
   }
   private today() { return studyDay(new Date(this.deps.now())) }
   private get block(): Block | undefined { return this.plan.blocks[this.bi] }
+  private recentIn(subject: string) { return subject === FTC ? this.recentFtc : this.recent }
   private bias(subject = SUBJECT) { const v = this.d.settings[`bias.${subject}`]?.val; return typeof v === 'number' ? v : 0 }
 
   async start(): Promise<View> {
@@ -296,7 +302,8 @@ export class MentalSession {
    */
   private targetFor(slot: Slot, block: BlockKind): number {
     const placement = block === 'baseline' || slot.role === 'baseline' || slot.role === 'probe'
-    let pt = slot.pt !== undefined && !placement && !frustrated(this.recent) ? slot.pt : target(BLK_TARGET[block], this.bias(subjectOf(slot.tech)), this.recent)
+    const recent = this.recentIn(subjectOf(slot.tech))
+    let pt = slot.pt !== undefined && !placement && !frustrated(recent) ? slot.pt : target(BLK_TARGET[block], this.bias(subjectOf(slot.tech)), recent)
     const lastT = this.d.skills[slot.tech]?.lastT ?? 0
     if (!placement && lastT > 0 && this.deps.now() - lastT >= STALE_MS) pt = Math.max(pt, OPEN_STALE_P)
     return pt
@@ -324,7 +331,7 @@ export class MentalSession {
   private async endBlock() {
     const b = this.block!
     const subject = blockSubject(b.kind)
-    const nudged = nudgeBias(this.bias(subject), this.recent.slice(-10))
+    const nudged = nudgeBias(this.bias(subject), this.recentIn(subject).slice(-10))
     if (rated(b.kind) && nudged !== this.bias(subject)) await this.rec({ k: 'st', key: `bias.${subject}`, val: nudged })
     this.view = { type: 'block-end', block: b.kind, rate: rated(b.kind) }
   }
@@ -368,7 +375,8 @@ export class MentalSession {
     if (!this.ended) {
       this.ended = true
       const today = this.today()
-      const left = Object.values(this.d.cards).filter((c) => servable(c.id) && isDue(c, today) && !reviewedToday(c, today)).length
+      // Only what a session would ask: FTC cards with FTC off, or held back by a Team Update, would keep catch-up on for good.
+      const left = dueTechs(this.d, today).length + (settingsOf(this.d).ftc ? dueCards(this.d, today).length : 0)
       await this.rec({ k: 'ss', phase: 'end', left, day: this.day })
       if (left === 0 && this.d.settings.catchup?.val === true) await this.rec({ k: 'st', key: 'catchup', val: false })
     }
@@ -483,7 +491,7 @@ export class MentalSession {
     this.answered++
     if (ok) this.right++
     this.blockMs += Math.min(ms, 120_000) + FEEDBACK_MS
-    if (!slot.decoy) this.recent.push(ok)
+    if (!slot.decoy) this.recentIn(subjectOf(slot.tech)).push(ok)
 
     if (slot.role === 'baseline' || slot.role === 'probe') {
       const list = this.placement.get(slot.tech) ?? []
@@ -542,8 +550,10 @@ export class MentalSession {
 
   /** "I was right": re-score the last answer. */
   async iWasRight(): Promise<void> {
-    if (!this.lastEvent) return
-    await this.rec({ k: 'fx', ref: this.lastEvent.id, fix: 'right' })
+    const last = this.lastEvent
+    if (!last || this.d.fixed[last.id] === 'right') return
+    await this.rec({ k: 'fx', ref: last.id, fix: 'right' })
+    if ((last.k === 'at' || last.k === 'rv') && !last.ok) this.right++
     await this.persist()
   }
 

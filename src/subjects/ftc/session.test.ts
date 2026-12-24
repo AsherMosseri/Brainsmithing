@@ -243,3 +243,42 @@ describe('a paused session', () => {
     expect(sessionKey(d)).not.toBe(key)
   })
 })
+
+describe('FTC beside mental math', () => {
+  it('catch-up ends with FTC coaching off, though cards from before still count as due', async () => {
+    const w = await pastBaseline()
+    w.clock = at(1)
+    await run(w, right, { plan: cardPlan(['ftc.c.tip', 'ftc.c.leave']) })
+    w.d = { ...w.d, settings: { ...w.d.settings, ftc: { val: false, t: w.clock, w: 'waaaaa' }, catchup: { val: true, t: w.clock, w: 'waaaaa' } } }
+    // Weeks later: both cards are due, but no session will ever ask them.
+    w.clock = at(60)
+    await run(w, right, { ftc: false })
+    expect(w.d.lastEnd?.left).toBe(0)
+    expect(w.d.settings.catchup?.val).toBe(false)
+  })
+
+  it('missed FTC cards don’t make mental math easier, or the other way round', async () => {
+    const w = await pastBaseline()
+    w.clock = at(1)
+    const before = w.d.settings['bias.mm']?.val
+    const ids = INTRO_ORDER.slice(0, 8).map((c) => c.id)
+    await run(w, wrong, { plan: { ...cardPlan([]), blocks: [{ kind: 'review', slots: ids.map((tech) => ({ tech, role: 'review' as const })), budgetS: null }] } })
+    expect(w.d.settings['bias.mm']?.val).toBe(before)
+  })
+
+  it('counts an “I was right” in the score at the end', async () => {
+    const w = await pastBaseline()
+    w.clock = at(1)
+    let lastT = w.events.at(-1)!.t
+    const record = async (ev: NewEv): Promise<Stored> => {
+      lastT = nextTime(w.clock, lastT)
+      return { ...ev, t: lastT, id: eventId('waaaaa', w.seq++) } as Stored
+    }
+    const r = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed: 'fix' }, { ...cardPlan([]), blocks: [{ kind: 'review', slots: [{ tech: 'mm.a1', role: 'review' }], budgetS: null }] })
+    const v = await r.start()
+    await r.answer(wrong(v as ItemView), 4000, { visible: true })
+    await r.iWasRight()
+    await r.iWasRight()
+    expect(await r.stop()).toEqual({ type: 'done', answered: 1, right: 1 })
+  })
+})

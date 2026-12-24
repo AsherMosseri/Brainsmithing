@@ -78,6 +78,8 @@ function Runner({ run, first, onPause }: { run: MentalSession; first: View; onPa
     setBusy(true)
     try { setView(await f()) } finally { inflight.current = false; setBusy(false) }
   }
+  // Each new screen starts at its top: after a long answer or explanation the page would stay scrolled past the next question.
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [view])
   return <><Screen run={run} view={view} busy={busy} step={step} onPause={onPause} /><ShortcutSheet /></>
 }
 
@@ -86,7 +88,8 @@ function Screen({ run, view, busy, step, onPause }: { run: MentalSession; view: 
     case 'item':
       return <ItemScreen key={`${view.n}:${view.served.seed}`} run={run} view={view} onNext={() => void step(() => run.next())} onPause={onPause} />
     case 'explain':
-      return <ExplainScreen view={view} onNext={() => void step(() => run.next())} onPause={onPause} />
+      // Keyed: two new cards in a row are two screens, and the second takes focus like the first.
+      return <ExplainScreen key={view.served.slot.tech} view={view} onNext={() => void step(() => run.next())} onPause={onPause} />
     case 'block-end':
       return <BlockEnd run={run} view={view} busy={busy} onNext={(c, alt) => void step(() => run.rate(c, alt))} onPause={onPause} />
     case 'done':

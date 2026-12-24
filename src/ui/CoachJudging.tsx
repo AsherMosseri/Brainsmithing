@@ -27,6 +27,10 @@ export function Presentation() {
   const silent = useRef(false)
   const wake = useRef<WakeLock | null>(null)
   const clipRef = useRef<string | null>(null)
+  // This section took the audio session (tones), so it's the one to give it back.
+  const primed = useRef(false)
+  const starting = useRef(false)
+  const gone = useRef(false)
 
   const stopRecorder = () => {
     const r = recorder.current
@@ -41,11 +45,16 @@ export function Presentation() {
   }
 
   // Leaving the screen mid-run ends it: no recorder, wake lock or audio session left behind.
-  useEffect(() => () => {
-    stopRecorder()
-    void wake.current?.release().catch(() => undefined)
-    releaseTones()
-    if (clipRef.current) URL.revokeObjectURL(clipRef.current)
+  useEffect(() => {
+    gone.current = false
+    return () => {
+      gone.current = true
+      stopRecorder()
+      void wake.current?.release().catch(() => undefined)
+      // Only if it's this section's: starting the timed-calls drill also leaves this screen, just after taking the session for its own tones.
+      if (primed.current) releaseTones()
+      if (clipRef.current) URL.revokeObjectURL(clipRef.current)
+    }
   }, [])
 
   useEffect(() => {
@@ -66,28 +75,37 @@ export function Presentation() {
   }, [start])
 
   const begin = async () => {
+    if (starting.current) return
+    starting.current = true
+    try { await startRun() } finally { starting.current = false }
+  }
+  const startRun = async () => {
     showClip(null)
     setMsg(null)
     chimed.current = 0
     silent.current = record
+    primed.current = !record
     if (!record) primeTones() // from the tap: iOS starts audio only from a gesture
     if (record) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        // The screen was left while the browser was asking: don't keep the microphone on.
+        if (gone.current) { stream.getTracks().forEach((t) => t.stop()); return }
         const r = new MediaRecorder(stream)
         const parts: Blob[] = []
         r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data) }
         r.onstop = () => {
           stream.getTracks().forEach((t) => t.stop())
-          if (parts.length) showClip(URL.createObjectURL(new Blob(parts, { type: r.mimeType })))
+          if (parts.length && !gone.current) showClip(URL.createObjectURL(new Blob(parts, { type: r.mimeType })))
         }
         r.start()
         recorder.current = r
       } catch {
+        if (gone.current) return
         setMsg('No microphone, so this run isn’t recorded.')
       }
     }
-    void wakeLock()?.request('screen').then((w) => { wake.current = w }, () => undefined)
+    void wakeLock()?.request('screen').then((w) => { if (gone.current) void w.release(); else wake.current = w }, () => undefined)
     const t = performance.now()
     setNow(t)
     setStart(t)
@@ -100,7 +118,8 @@ export function Presentation() {
     stopRecorder()
     void wake.current?.release().catch(() => undefined)
     wake.current = null
-    if (!silent.current) releaseTones()
+    if (primed.current) releaseTones()
+    primed.current = false
     setRuns((r) => [ms, ...r].slice(0, 5))
     setMsg(runText(ms))
   }
