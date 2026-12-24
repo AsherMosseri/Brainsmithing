@@ -11,13 +11,13 @@ import { isSkewed } from '../sync/clock.ts'
 import type { Length } from '../engine/settings.ts'
 import { settingsOf } from '../engine/settings.ts'
 import type { MentalSession } from '../subjects/mental/runner.ts'
-import { sprintOffered } from '../subjects/mental/sprint.ts'
 import { BedtimeForm } from './Bedtime.tsx'
 import { FirstSwap } from './FirstSwap.tsx'
 import { likelyInput, useApp, useAuth, useDerived, useNow, useUnsynced } from './ctx.tsx'
 import { backupText, minutesText } from './format.ts'
 import { Header } from './Header.tsx'
 import { Contours } from './icons.tsx'
+import { More } from './More.tsx'
 import { previewPlan, resumable } from './session.ts'
 import { Status } from './Status.tsx'
 
@@ -143,10 +143,7 @@ export function Home() {
           <p className="note">This device’s clock is off by about {Math.round(Math.abs(skew) / 60_000)} minutes. Set it to update automatically, or reviews may land on the wrong day.</p>
         )}
       </div>
-      {/* Quiet and only here: never part of a plan, and gone in wind-down and after bedtime. */}
-      {!snap && sprintOffered(d, now, s) && (
-        <div className="sprint-entry"><button type="button" className="linkish" onClick={() => router.go('sprint')}>60-second sprint</button></div>
-      )}
+      {!snap && <More d={d} now={now} s={s} go={(x) => router.go(x)} />}
       <div className="actionbar">
         {snap ? (
           <>

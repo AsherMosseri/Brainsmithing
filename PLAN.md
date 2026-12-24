@@ -1398,6 +1398,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D95: Strand B's 15 multiplication tricks are checked by warm-up probes, so the baseline stays strand A only.
 - D96: Strand C's 21 division, fraction and percent tricks; fraction answers typed with a fraction bar, and the right value in the wrong form is never scored.
 - D97: Sprint's answers are never recorded, only a best per input; it's offered while times tables are known (mastered, or placed by a check), and never in wind-down or after bedtime.
+- D98: The 24 game is an opt-in extra on Today beside Sprint, from the first session's end; its puzzles aren't recorded, and how hard they are adapts quietly on the device.
 - D99: The 342-skill map is one data file; the app ships only the 37 enabled skills, and a prerequisite that's off is skipped over to its own.
 - D100: Every math item is checked from its printed words by separate code, and a common mistake gets a sentence of its own.
 - D101: Mixed numbers are typed with a space, and the right value in another form is never scored.
