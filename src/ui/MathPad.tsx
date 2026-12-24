@@ -6,14 +6,14 @@ import { PAD_EXTRAS, padKeys, type MathKey } from '../app/mathpad.ts'
 import type { MathAnswer } from '../gen/math/alg/types.ts'
 import { ALL_REALS, NO_SOLUTION } from '../gen/math/alg/expr.ts'
 import { capital } from './drawn.ts'
-import { Backspace, FractionBox, RootBox } from './icons.tsx'
+import { Backspace, FractionBox, PowerBox, RootBox } from './icons.tsx'
 
 /** Answers that aren't typed: always there when an equation is solved, so they give nothing away. */
 const words = (a: MathAnswer): string[] => (a.form === 'solutions' ? [NO_SOLUTION] : a.form === 'solution' ? [NO_SOLUTION, ALL_REALS] : [])
 
 const face = (key: MathKey) => {
   switch (key) {
-    case 'power': return <span>x<sup>n</sup></span>
+    case 'power': return <PowerBox />
     case 'fraction': return <FractionBox />
     case 'root': return <RootBox />
     case 'left': return '←'

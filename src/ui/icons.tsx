@@ -15,7 +15,10 @@ export const Backspace = () => (
   </svg>
 )
 
-/** The empty boxes the fraction and root keys make. */
+/** The empty boxes the power, fraction and root keys make. */
+export const PowerBox = () => (
+  <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 9.5h10v12H5zM17.5 4h5v6h-5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" /></svg>
+)
 export const FractionBox = () => (
   <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M9 3.5h8v6.5H9zM4.5 13h17M9 16h8v6.5H9z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" /></svg>
 )
