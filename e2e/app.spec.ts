@@ -11,7 +11,7 @@ async function shot(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true, animations: 'disabled' })
 }
 
-/** The right answer for a strand A prompt, as typed keys. */
+/** The right answer for a mental-math prompt, as typed keys. */
 function solve(prompt: string): string {
   const p = prompt.replace(/−/g, '-').replace(/,/g, '').replace(/\$/g, '')
   const digitRoot = (n: number) => (n === 0 ? 0 : 1 + ((Math.abs(n) - 1) % 9))
@@ -25,7 +25,7 @@ function solve(prompt: string): string {
   if (change) v = Number(change[1]) - Number(change[2])
   else if (/^Double /.test(p)) v = 2 * Number(p.slice(7))
   else if (/^Half of /.test(p)) v = Number(p.slice(8)) / 2
-  else v = Function(`return (${p})`)() as number
+  else v = Function(`return (${p.replace(/×/g, '*')})`)() as number
   return String(Math.round(v * 1000) / 1000).replace('-', '−')
 }
 

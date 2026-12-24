@@ -25,8 +25,15 @@ export const SKILLS: readonly { id: string; prereqs: Edge[] }[] = TECHNIQUES.map
 
 export const GRAPH = buildGraph(SKILLS)
 
-/** Curriculum order (Benjamin's). */
+/** Curriculum order (Benjamin's), strand by strand. */
 export const ORDER: readonly string[] = TECHNIQUES.map((t) => t.id)
+
+/**
+ * The first session's check covers strand A only, so it stays about 30
+ * problems however many strands there are. Later strands are checked by the
+ * warm-up's probes, a trick at a time (decision 95).
+ */
+export const BASELINE: readonly string[] = TECHNIQUES.filter((t) => t.strand === 'A').map((t) => t.id)
 
 export type Status = 'new' | 'setback' | 'lesson' | 'learning' | 'known'
 

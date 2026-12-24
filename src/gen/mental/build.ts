@@ -1,0 +1,56 @@
+// Small helpers every strand's generators share: exact numbers in and out of an
+// item's params, worked lines, and place-value parts.
+
+import { dec, norm, plain, show, type Dec } from '../dec.ts'
+import type { Problem, Step, Tier } from './types.ts'
+
+export const I = (n: number): Dec => dec(n)
+export const cents = (c: number): Dec => norm({ n: BigInt(c), s: 2 })
+export const tenths = (t: number): Dec => norm({ n: BigInt(t), s: 1 })
+export const ones = (n: number) => n % 10
+export const tens = (n: number) => Math.floor(n / 10) % 10
+export const S = (d: Dec | number, places?: number) => show(typeof d === 'number' ? I(d) : d, places)
+export const P = (d: Dec | number, places?: number) => plain(typeof d === 'number' ? I(d) : d, places)
+export const pdec = (p: Problem, k: string): Dec => {
+  const v = p.params[k]
+  if (typeof v === 'number') return I(v)
+  if (typeof v === 'string') return dec(v)
+  throw new Error(`param ${k} is not a number`)
+}
+export const pnum = (p: Problem, k: string): number => {
+  const v = p.params[k]
+  if (typeof v !== 'number') throw new Error(`param ${k} is not an integer`)
+  return v
+}
+
+export function until<T>(f: () => T | null): T {
+  for (let i = 0; i < 100_000; i++) {
+    const x = f()
+    if (x !== null) return x
+  }
+  throw new Error('generator gave up')
+}
+
+export function make(
+  tech: string, tier: Tier, decoy: boolean, params: Problem['params'],
+  prompt: string, expr: string, value: Dec, places: number, b: number,
+): Problem {
+  return { tech, tier, decoy, params, prompt, expr, answer: { kind: 'num', value: norm(value), places }, b: Math.round(b * 100) / 100 }
+}
+
+/** A worked line; `value` only when it is the running total (see Step). */
+export const line = (text: string, value?: Dec): Step => (value ? { text, value } : { text })
+/** A line that only gives the answer its sign. */
+export const signLine = (text: string, value: Dec): Step => ({ text, value, sign: true })
+
+/** Place-value parts, biggest first, skipping zeros: 357 -> [300, 50, 7]; 37.6 -> [30, 7, 0.6]. */
+export function parts(d: Dec): Dec[] {
+  const s = plain(d)
+  const [i, f = ''] = s.split('.')
+  const out: Dec[] = []
+  for (let k = 0; k < i.length; k++) if (i[k] !== '0') out.push(dec(i[k] + '0'.repeat(i.length - 1 - k)))
+  for (let k = 0; k < f.length; k++) if (f[k] !== '0') out.push(dec('0.' + '0'.repeat(k) + f[k]))
+  return out
+}
+/** A line that multiplies the running value or takes a fraction of it (see Step.scale). */
+export const scaleLine = (text: string, value: Dec): Step => ({ text, value, scale: true })

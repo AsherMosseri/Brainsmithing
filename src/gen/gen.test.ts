@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { add, dec, div, mul, parseTyped, plain, show, sub, eq, type Dec } from './dec.ts'
 import { evaluate } from './expr.ts'
 import { TECHNIQUES, byId, makeItem } from './mental/index.ts'
+import { equations } from './mental/explain-lint.ts'
 import { verify } from './mental/verify.ts'
 import type { Problem, Tier } from './mental/types.ts'
 
@@ -34,12 +35,16 @@ describe('exact decimals', () => {
   })
 })
 
-describe('strand A generators', () => {
-  it('has the 14 techniques with unique ids and known prerequisites', () => {
+describe('mental-math generators', () => {
+  it('has strand A’s 14 techniques and strand B’s 15, with unique ids, each after its prerequisites', () => {
     const ids = TECHNIQUES.map((t) => t.id)
-    expect(ids.length).toBe(14)
-    expect(new Set(ids).size).toBe(14)
-    for (const t of TECHNIQUES) for (const pre of t.prereqs) expect(ids).toContain(pre)
+    const strand = (s: string, n: number) => Array.from({ length: n }, (_, i) => `mm.${s}${i + 1}`)
+    expect(ids).toEqual([...strand('a', 14), ...strand('b', 15)])
+    for (const t of TECHNIQUES) {
+      expect(t.strand, t.id).toBe(t.id[3].toUpperCase())
+      // Curriculum order is teaching order: a prerequisite always comes first, so there are no cycles.
+      for (const pre of t.prereqs) expect(ids.slice(0, ids.indexOf(t.id)), t.id).toContain(pre)
+    }
   })
 
   for (const t of TECHNIQUES) {
@@ -95,7 +100,51 @@ describe('strand A generators', () => {
 
   it('has a decoy for every technique where a trick can fail to apply', () => {
     // A14 asks whether a sum passes the check, and the check applies to every sum.
-    expect(TECHNIQUES.filter((t) => !t.decoy).map((t) => t.id)).toEqual(['mm.a14'])
+    // B1 is recall: a times-table fact is always worth knowing, so there's nothing to spot.
+    expect(TECHNIQUES.filter((t) => !t.decoy).map((t) => t.id)).toEqual(['mm.a14', 'mm.b1'])
+  })
+
+  it('writes only true lines in the worked steps, and each running value is the one its line shows', () => {
+    const errs: string[] = []
+    for (const t of TECHNIQUES) for (const tier of TIERS) for (let seed = 0; seed < 500 && errs.length < 5; seed++) {
+      for (const p of [makeItem(t, seed, tier), ...(t.decoy ? [makeItem(t, seed, tier, true)] : [])]) {
+        for (const s of t.steps(p)) {
+          const text = s.text.replace(/\$/g, '').replace(/,(?=\d{3})/g, '').replace(/Double (\S+) =/, '2 × $1 =').replace(/Half of (\S+) =/, '$1 ÷ 2 =')
+          for (const [l, right] of equations(text)) {
+            const [a, b] = [l, right].map((x) => x.trim().replace(/^[.,:\s]+|[.,:\s]+$/g, ''))
+            if (!eq(evaluate(a), evaluate(b))) errs.push(`${t.id} T${tier} "${p.prompt}": ${s.text}`)
+          }
+          if (s.value && !s.sign && ![show(s.value), show(s.value, 2)].some((v) => s.text.includes(v))) errs.push(`${t.id} T${tier} "${p.prompt}": ${show(s.value)} isn't in "${s.text}"`)
+        }
+      }
+    }
+    expect(errs).toEqual([])
+  })
+
+  it('carries in every times-11 item above tier 1, and never in tier 1', () => {
+    const b6 = byId.get('mm.b6')!
+    for (const tier of TIERS) for (let seed = 0; seed < 500; seed++) {
+      const p = makeItem(b6, seed, tier), n = Number(p.params.n)
+      expect(Math.floor(n / 10) + (n % 10) >= 10, `T${tier} ${p.prompt}`).toBe(tier !== 1)
+    }
+  })
+
+  it('only asks for factors where there are some: a decoy multiplies two primes', () => {
+    const b13 = byId.get('mm.b13')!
+    const prime = (n: number) => Array.from({ length: n - 2 }, (_, i) => i + 2).every((k) => n % k !== 0)
+    for (const tier of TIERS) for (let seed = 0; seed < 500; seed++) {
+      expect(prime(Number(makeItem(b13, seed, tier).params.m)), `T${tier}`).toBe(false)
+      const p = makeItem(b13, seed, tier, true)
+      expect([p.params.n, p.params.m].every((x) => prime(Number(x))), p.prompt).toBe(true)
+    }
+  })
+
+  it('halves and doubles to a number that ends in zeros', () => {
+    const b14 = byId.get('mm.b14')!
+    for (const tier of TIERS) for (let seed = 0; seed < 500; seed++) {
+      const p = makeItem(b14, seed, tier)
+      expect(b14.steps(p).at(-1)!.text, p.prompt).toMatch(tier === 3 ? /^\d+ × \d00 = / : /^\d+ × \d+0 = /)
+    }
   })
 
   it('makes a decoy that rounding really wins: a tier-1 adding decoy still carries', () => {

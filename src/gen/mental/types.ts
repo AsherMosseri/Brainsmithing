@@ -24,6 +24,12 @@ export interface Step {
   value?: Dec
   /** The line only gives the answer its sign: it can be left out, but not done the wrong way. */
   sign?: true
+  /**
+   * The line multiplies the running value or takes a fraction of it (double
+   * it, half of it). It can be left out, but not done the wrong way, and it
+   * carries any earlier slip along with it.
+   */
+  scale?: true
 }
 
 export interface Problem {

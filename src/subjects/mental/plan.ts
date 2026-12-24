@@ -11,11 +11,10 @@ import { band, isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.t
 import { logMedian } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
-import { EXPLANATIONS, MIX_INTRO } from '../../gen/mental/content.ts'
-import { MIX_A } from '../../gen/mental/strandA.ts'
-import { byId } from '../../gen/mental/index.ts'
+import { EXPLANATIONS } from '../../gen/mental/content.ts'
+import { byId, MIXES, type Mix } from '../../gen/mental/index.ts'
 import { CARD_S, cardById, DIVE_ITEM_S, diveSlots, diveToday, dueCards, liveGenerators, MIN_DIVE_MINUTES, newCards, TEACH_S, titleFtc, weakestSkill } from '../ftc/catalog.ts'
-import { beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
+import { BASELINE, beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
 export type Length = 10 | 20 | 30
 
@@ -93,11 +92,18 @@ export function chooseLesson(d: Derived, today: number, opts: { paused: boolean;
   return next ? { tech: next, continuing: false } : null
 }
 
-/** New tricks whose prerequisites are being learned or known, in curriculum order. */
+/**
+ * New tricks whose prerequisites are being learned or known. Strands
+ * alternate: the strand whose last new trick started longest ago comes first,
+ * each strand in curriculum order.
+ */
 export function readyNew(d: Derived, today: number): string[] {
   const st = statuses(d, today)
   const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
+  const strand = (id: string) => byId.get(id)!.strand
+  const lastStart = (s: string) => Math.max(0, ...ORDER.filter((id) => strand(id) === s).map((id) => d.marks[id]?.started ?? 0))
   return ORDER.filter((id) => st.get(id) === 'new' && probed(d, id) && ready(id))
+    .sort((a, b) => lastStart(strand(a)) - lastStart(strand(b)))
 }
 
 /**
@@ -133,7 +139,7 @@ export function lessonSlots(tech: string): Slot[] {
 }
 
 export function baselineSlots(): Slot[] {
-  return Array.from({ length: BASELINE_PER_TECH }, () => ORDER.map((tech): Slot => ({ tech, role: 'baseline', tier: 2 }))).flat()
+  return Array.from({ length: BASELINE_PER_TECH }, () => BASELINE.map((tech): Slot => ({ tech, role: 'baseline', tier: 2 }))).flat()
 }
 
 /** How many of `tech` would end `out` in a row with one more added. */
@@ -433,7 +439,7 @@ export interface Alternative {
   /** Shown on the swap button, e.g. "Focus on Make a ten". */
   label: string
   block: Block
-  /** What the round is, shown when it's picked (the pick-your-method round's A15 introduction). */
+  /** What the round is, shown when it's picked (the pick-your-method round's A15 or B16 introduction). */
   intro?: string
 }
 
@@ -445,11 +451,31 @@ export function weakest(d: Derived, today: number): string | null {
   return [...pool].sort((a, b) => (d.skills[a]?.v ?? 0) - (d.skills[b]?.v ?? 0) || (d.skills[a]?.lastT ?? 0) - (d.skills[b]?.lastT ?? 0))[0]
 }
 
-/** A "pick your method" round: every trick in use mixed, about 3 in 10 decoys or no-trick items. */
-export function mixedSlots(d: Derived, today: number, r: Rng, n: number): Slot[] {
-  const st = statuses(d, today)
-  // The pick-your-method round is strand A's addition and subtraction methods (MIX_A), so A14's yes/no check stays out.
-  const pool = ORDER.filter((id) => (MIX_A as readonly string[]).includes(id) && (st.get(id) === 'learning' || st.get(id) === 'known'))
+/** A strand's round needs a few methods to pick from. */
+const MIX_MIN = 3
+
+/** The mix's tricks in use now: being learned or known. */
+const mixPool = (d: Derived, today: number, mix: Mix): string[] =>
+  mix.techs.filter((id) => ['learning', 'known'].includes(statusOf(d, id, today)))
+
+/**
+ * Which strand's "pick your method" round to offer: one with at least 3 tricks
+ * in use, taken at random when there are several, or else the one with the most.
+ */
+export function pickMix(d: Derived, today: number, r: Rng): Mix {
+  const sized = MIXES.map((mix) => ({ mix, n: mixPool(d, today, mix).length }))
+  const enough = sized.filter((x) => x.n >= MIX_MIN)
+  if (enough.length > 1) return r.pick(enough).mix
+  return sized.reduce((best, x) => (x.n > best.n ? x : best)).mix
+}
+
+/**
+ * A "pick your method" round: every trick in use from one strand's mix, about
+ * 3 in 10 decoys or no-trick items. A mix holds only ways to work a problem
+ * out, so A14's yes/no check stays out.
+ */
+export function mixedSlots(d: Derived, today: number, r: Rng, n: number, mix: Mix = MIXES[0]): Slot[] {
+  const pool = mixPool(d, today, mix)
   if (!pool.length) return []
   const decoyPool = pool.filter((id) => byId.get(id)?.decoy)
   const decoys = decoyPool.length ? Math.round(n * 0.3) : 0
@@ -488,8 +514,9 @@ export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternati
     return out
   }
   if (weak) out.push({ label: `Focus on ${byId.get(weak)!.title}`, block: { kind: b.kind, slots: Array.from({ length: size }, (): Slot => ({ tech: weak, role: 'practice', blocked: true })), budgetS: b.budgetS } })
-  const mixed = mixedSlots(d, today, r, size)
-  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS }, intro: EXPLANATIONS.get(MIX_INTRO)?.explanation })
+  const mix = pickMix(d, today, r)
+  const mixed = mixedSlots(d, today, r, size, mix)
+  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS }, intro: EXPLANATIONS.get(mix.intro)?.explanation })
   return out
 }
 

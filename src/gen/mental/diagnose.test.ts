@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { add, dec, neg, plain, show, type Dec } from '../dec.ts'
+import { add, dec, div, eq, mul, neg, plain, show, type Dec } from '../dec.ts'
 import { firstWrongStep } from './diagnose.ts'
 import { byId, makeItem, TECHNIQUES } from './index.ts'
 import type { Problem, Tier } from './types.ts'
@@ -63,6 +63,51 @@ describe('first wrong step', () => {
     expect(diag(a13('−9 + 4'), '15')).toBeNull()
     expect(diag(a13('−9 − 4'), '13')).toEqual({ step: 1, kind: 'skipped' })
     expect(diag(a13('−9 − 4'), '39')).toBeNull()
+  })
+
+  it('spots one doubling or halving left out, and never calls it backwards', () => {
+    const eight = find('mm.b4', (q) => q.params.m === 8)
+    const n = Number(eight.params.n)
+    expect(diag(eight, String(4 * n))).toEqual({ step: 2, kind: 'skipped' }) // doubled twice, not three times
+    // 6n is off by exactly the second doubling, but leaving that out gives 4n, so 6n says nothing.
+    expect(diag(eight, String(6 * n))).toBeNull()
+    const five = find('mm.b3', () => true)
+    const k = Number(five.params.n)
+    expect(diag(five, String(10 * k))).toEqual({ step: 1, kind: 'skipped' }) // ten times, never halved
+    expect(diag(five, String(15 * k))).toBeNull() // the half added on: not this step gone the wrong way
+  })
+
+  it('spots a take-back left out or added on when multiplying by 9', () => {
+    const p = find('mm.b5', (q) => q.params.m === 9 && q.params.n !== 50), n = Number(p.params.n)
+    expect(diag(p, String(10 * n))).toEqual({ step: 1, kind: 'skipped' })
+    expect(diag(p, String(11 * n))).toEqual({ step: 1, kind: 'backwards' })
+  })
+
+  it('blames a step only when working on without it, later lines included, gives that very answer', () => {
+    // Replays each item's steps with one left out: a later sum adds its own amount, a later scaling multiplies what it was given.
+    const bad: string[] = []
+    for (const t of TECHNIQUES.filter((x) => x.strand === 'B')) for (const tier of [1, 2, 3] as const) for (const decoy of [false, true]) {
+      if (decoy && !t.decoy) continue
+      for (let s = 0; s < 150 && bad.length < 5; s++) {
+        const p = makeItem(t, s, tier, decoy), steps = t.steps(p), ans = value(p)
+        const chain = steps.flatMap((x, i) => (x.value ? [{ i, v: x.value, scale: x.scale === true }] : []))
+        const without = (step: number) => {
+          let run = chain[0].v
+          for (let k = 1; k < chain.length; k++) {
+            if (chain[k].i === step) continue
+            const [from, to] = [chain[k - 1].v, chain[k].v]
+            run = chain[k].scale ? div(mul(run, to), from) : add(run, add(to, neg(from)))
+          }
+          return run
+        }
+        const resps = chain.slice(1).flatMap(({ i, v }, k) => [without(i), add(ans, add(chain[k].v, neg(v)))])
+        for (const resp of resps) {
+          const m = firstWrongStep(steps, ans, resp)
+          if (m?.kind === 'skipped' && !eq(without(m.step), resp)) bad.push(`${t.id} T${tier} "${p.prompt}" answered ${show(resp)}: blamed "${steps[m.step].text}"`)
+        }
+      }
+    }
+    expect(bad).toEqual([])
   })
 
   it('only blames a step that builds on the one before it, in every technique', () => {

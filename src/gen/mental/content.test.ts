@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { EXPLANATIONS, MIX_INTRO, equations, lintExplanation } from './content.ts'
-import { TECHNIQUES } from './index.ts'
-import { MIX_A } from './strandA.ts'
+import { EXPLANATIONS, equations, lintExplanation } from './content.ts'
+import { MIXES, TECHNIQUES } from './index.ts'
 
 const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ')
 
@@ -24,20 +23,32 @@ describe('explanation checks', () => {
   })
 })
 
-describe('strand A explanations', () => {
-  it('cover every technique plus the mixed round, and pass the checks', () => {
+describe('technique explanations', () => {
+  it('cover every technique plus each strand’s mixed round, and pass the checks', () => {
     if (EXPLANATIONS.size === 0) return // written by the content pipeline; checked once present
     for (const t of TECHNIQUES) expect(EXPLANATIONS.has(t.id), t.id).toBe(true)
-    expect(EXPLANATIONS.has(MIX_INTRO)).toBe(true)
+    for (const m of MIXES) expect(EXPLANATIONS.has(m.intro), m.intro).toBe(true)
+    expect(EXPLANATIONS.size).toBe(TECHNIQUES.length + MIXES.length)
     const errs = [...EXPLANATIONS.values()].flatMap((e) => lintExplanation(e).map((m) => `${e.id}: ${m}`))
     expect(errs).toEqual([])
   })
 
-  it('mixes every addition and subtraction trick in the pick-your-method round, as its introduction says', () => {
+  it('mixes every trick of its strand in a pick-your-method round, as its introduction says', () => {
+    const of = (strand: string) => TECHNIQUES.filter((t) => t.strand === strand).map((t) => t.id)
+    const [a, b] = MIXES
+    expect(MIXES).toHaveLength(2)
     // The digit-sum check (A14) checks a sum; it isn't a way to work one out.
-    expect([...MIX_A]).toEqual(TECHNIQUES.map((t) => t.id).filter((id) => id !== 'mm.a14'))
-    expect(EXPLANATIONS.get(MIX_INTRO)?.explanation).toMatch(/^This round mixes all the addition and subtraction methods you know/)
-    expect(TECHNIQUES.some((t) => t.id === MIX_INTRO)).toBe(false) // a round type, not a card (decision 38)
+    expect([...a.techs]).toEqual(of('A').filter((id) => id !== 'mm.a14'))
+    expect(EXPLANATIONS.get(a.intro)?.explanation).toMatch(/^This round mixes all the addition and subtraction methods you know/)
+    expect([...b.techs]).toEqual(of('B'))
+    expect(EXPLANATIONS.get(b.intro)?.explanation).toMatch(/^This round mixes all the multiplication methods you know/)
+    for (const m of MIXES) expect(TECHNIQUES.some((t) => t.id === m.intro)).toBe(false) // a round type, not a card (decision 38)
+  })
+
+  it('names Trachtenberg only for times 11 and times 12', () => {
+    for (const e of EXPLANATIONS.values()) {
+      if (/Trachtenberg/.test(`${e.explanation} ${e.origin ?? ''}`)) expect(['mm.b6', 'mm.b7'], e.id).toContain(e.id)
+    }
   })
 
   it('describes every tier of every technique in a short plain phrase', () => {

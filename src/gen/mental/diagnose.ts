@@ -3,12 +3,14 @@
 // changes the total by a known amount. A wrong answer that is off by exactly
 // minus that amount means the step was skipped; off by minus twice that
 // amount means it went the wrong way (added instead of took back). A step
-// that only sets the sign can be skipped but has no wrong way. Anything
-// else (a dropped carry, a slip inside a step) stays unmarked, and so does an
-// answer off by a power of ten above its last place (10 on a whole number,
-// 0.1 on cents), which a dropped carry explains just as well. Lines that work
-// out separate parts (pair sums, one place doubled) carry no running value,
-// so they are never blamed.
+// that only sets the sign can be skipped but has no wrong way, and neither
+// has one that doubles, halves or multiplies the running value. A step with
+// one of those after it is never blamed, because its slip would have grown
+// with it. Anything else (a dropped carry, a slip inside a step) stays
+// unmarked, and so does an answer off by a power of ten above its last place
+// (10 on a whole number, 0.1 on cents), which a dropped carry explains just as
+// well. Lines that work out separate parts (pair sums, one place doubled)
+// carry no running value, so they are never blamed.
 
 import { abs, add, cmp, eq, neg, sub, type Dec } from '../dec.ts'
 import type { Step } from './types.ts'
@@ -30,14 +32,18 @@ export function firstWrongStep(steps: readonly Step[], answer: Dec, resp: Dec, p
     if (prev !== undefined) {
       const change = sub(v, prev)
       if (change.n !== 0n) {
+        if (scaledLater(steps, i)) { prev = v; continue }
         if (eq(off, neg(change))) return { step: i, kind: 'skipped' }
-        if (!steps[i].sign && eq(off, neg(add(change, change)))) return { step: i, kind: 'backwards' }
+        if (!steps[i].sign && !steps[i].scale && eq(off, neg(add(change, change)))) return { step: i, kind: 'backwards' }
       }
     }
     prev = v
   }
   return null
 }
+
+/** Whether a later line scales the running value, so leaving line i out isn't off by just its own amount. */
+const scaledLater = (steps: readonly Step[], i: number) => steps.slice(i + 1).some((s) => s.scale)
 
 function powerOfTen(d: Dec): boolean {
   let n = d.n

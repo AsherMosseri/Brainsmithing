@@ -4,49 +4,11 @@
 // better), and worked steps with the item's own numbers.
 
 import type { Rng } from '../../engine/rng.ts'
-import { add, cmp, dec, eq, mul, norm, plain, show, sub, type Dec } from '../dec.ts'
+import { add, cmp, dec, eq, mul, norm, plain, sub, type Dec } from '../dec.ts'
+import { cents, I, line, make, ones, P, parts, pdec, pnum, S, signLine, tens, tenths, until } from './build.ts'
 import type { Problem, Step, Technique, Tier } from './types.ts'
 
 // ---------- helpers ----------
-
-const I = (n: number): Dec => dec(n)
-const cents = (c: number): Dec => norm({ n: BigInt(c), s: 2 })
-const tenths = (t: number): Dec => norm({ n: BigInt(t), s: 1 })
-const ones = (n: number) => n % 10
-const tens = (n: number) => Math.floor(n / 10) % 10
-const S = (d: Dec | number, places?: number) => show(typeof d === 'number' ? I(d) : d, places)
-const P = (d: Dec | number, places?: number) => plain(typeof d === 'number' ? I(d) : d, places)
-const pdec = (p: Problem, k: string): Dec => {
-  const v = p.params[k]
-  if (typeof v === 'number') return I(v)
-  if (typeof v === 'string') return dec(v)
-  throw new Error(`param ${k} is not a number`)
-}
-const pnum = (p: Problem, k: string): number => {
-  const v = p.params[k]
-  if (typeof v !== 'number') throw new Error(`param ${k} is not an integer`)
-  return v
-}
-
-function until<T>(f: () => T | null): T {
-  for (let i = 0; i < 100_000; i++) {
-    const x = f()
-    if (x !== null) return x
-  }
-  throw new Error('generator gave up')
-}
-
-function make(
-  tech: string, tier: Tier, decoy: boolean, params: Problem['params'],
-  prompt: string, expr: string, value: Dec, places: number, b: number,
-): Problem {
-  return { tech, tier, decoy, params, prompt, expr, answer: { kind: 'num', value: norm(value), places }, b: Math.round(b * 100) / 100 }
-}
-
-/** A worked line; `value` only when it is the running total (see Step). */
-const line = (text: string, value?: Dec): Step => (value ? { text, value } : { text })
-/** A line that only gives the answer its sign. */
-const signLine = (text: string, value: Dec): Step => ({ text, value, sign: true })
 
 /** Steps for a decoy where rounding the second number is the better trick. */
 function roundInstead(a: number, b: number, plus: boolean): Step[] {
@@ -69,16 +31,6 @@ function carries(a: number, b: number): number {
     b = Math.floor(b / 10)
   }
   return c
-}
-
-/** Place-value parts, biggest first, skipping zeros: 357 -> [300, 50, 7]; 37.6 -> [30, 7, 0.6]. */
-function parts(d: Dec): Dec[] {
-  const s = plain(d)
-  const [i, f = ''] = s.split('.')
-  const out: Dec[] = []
-  for (let k = 0; k < i.length; k++) if (i[k] !== '0') out.push(dec(i[k] + '0'.repeat(i.length - 1 - k)))
-  for (let k = 0; k < f.length; k++) if (f[k] !== '0') out.push(dec('0.' + '0'.repeat(k) + f[k]))
-  return out
 }
 
 // ---------- A1 Make a ten ----------

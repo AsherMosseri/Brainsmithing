@@ -1,0 +1,102 @@
+{
+  "licence": "CC-BY-SA-4.0",
+  "attribution": "Written for Brainsmithing; checked by code.",
+  "items": [
+    {
+      "id": "mm.b1",
+      "v": 1,
+      "explanation": "Most of mental multiplication rests on these facts, so the aim is to know them without working them out. When one slips, build it from a fact you do know. The 10s and 5s are the easiest to start from: 6 and 7 are a little more than 5, while 9 is one less than 10, and 11 and 12 are a little more. For 7 × 8, start with 5 × 8 = 40. Two more 8s make 16, and 40 + 16 = 56. The order never matters, so 8 × 7 is the same fact. For 4, double twice. Each time you rebuild a fact it gets easier to recall, until you no longer need the steps.",
+      "origin": null
+    },
+    {
+      "id": "mm.b2",
+      "v": 1,
+      "explanation": "When whole numbers end in zeros, set the zeros aside, multiply what is left, then put every zero back. For 30 × 40, work out 3 × 4 = 12. There were two zeros, one from each number, so 30 × 40 = 1,200. Multiplying by 10, 100 or 1,000 just puts zeros on the end. Watch for a fact that ends in zero itself: for 50 × 40, the fact 5 × 4 = 20 already has one, and two more go after it: 2,000. This is for whole numbers. A zero written on the end of 4.5 doesn't change it, so with a decimal, move each digit one place left for every zero: 4.5 × 10 = 45.",
+      "origin": null
+    },
+    {
+      "id": "mm.b3",
+      "v": 1,
+      "explanation": "Five is half of ten, and multiplying by ten is easy, so take ten times the number and then halve it. For 46 × 5, first 46 × 10 = 460. Half of 460 is 230, so 46 × 5 = 230. An odd number works the same way, and its answer ends in 5: ten times 37 is 370, and half of that is 185. If you like, halve first and multiply by ten second; the answer is the same. When the number is one digit with zeros after it, like 60, the times-table fact is quicker: 6 × 5 = 30, and one zero goes back to make 300.",
+      "origin": null
+    },
+    {
+      "id": "mm.b4",
+      "v": 1,
+      "explanation": "Four is two times two, so doubling twice multiplies by 4. Doubling a third time multiplies by 8. For 37 × 8, double 37 to get 74, double 74 to get 148, and double 148 to get 296. So 37 × 8 = 296. Count the doublings as you go, because stopping one short is the usual slip: 148 is only 37 × 4. If a doubling is awkward, do the tens first and then the ones, as you would for any double. When the number is one digit with zeros after it, like 60 or 700, there is no need to double at all. Use the times-table fact and put the zeros back.",
+      "origin": "Scribes in ancient Egypt multiplied by repeated doubling; the Rhind papyrus, copied around 1550 BC, shows the method at work."
+    },
+    {
+      "id": "mm.b5",
+      "v": 1,
+      "explanation": "Nine is one less than ten, so take ten times the number and then take the number away once. For 45 × 9, first 45 × 10 = 450, then 450 − 45 = 405. For 99, use a hundred: 45 × 100 = 4,500, and 4,500 − 45 = 4,455. The part you take away is the number itself, not 1, because ten lots of 45 is one whole 45 too many. To check an answer to a times 9, add its digits: they always come to a multiple of 9, as 4 + 0 + 5 = 9 does here. For a number like 70, the times-table fact is enough.",
+      "origin": null
+    },
+    {
+      "id": "mm.b6",
+      "v": 1,
+      "explanation": "To multiply a 2-digit number by 11, add its two digits and put the sum between them. For 52 × 11, add 5 + 2 = 7, so the answer is 572. It works because 11 is ten and one: the tens digit of one copy lands on the ones digit of the other. When the sum is 10 or more, only its last digit goes in the middle, and the 1 carries to the front. For 85 × 11, add 8 + 5 = 13, so put 3 in the middle, 835, and carry the 1: 935. For 110, do the same and put a zero on the end. A single digit times 11 is a times-table fact.",
+      "origin": "The Trachtenberg system, worked out by Jakow Trachtenberg, has the same rule for 11: add each digit to its neighbor."
+    },
+    {
+      "id": "mm.b7",
+      "v": 1,
+      "explanation": "Twelve is ten and two, so work out ten times the number and double the number, then add the two. For 34 × 12, ten times 34 is 340 and double 34 is 68. Then 340 + 68 = 408, so 34 × 12 = 408. Say the bigger part first and hold on to it while you work out the double. When you add, go left to right: 340 + 60 = 400, and 8 more is 408. For a single digit, or one digit with zeros after it, like 40, use the 12 times table instead: 4 × 12 = 48, and one zero goes back to make 480.",
+      "origin": null
+    },
+    {
+      "id": "mm.b8",
+      "v": 1,
+      "explanation": "On paper you start from the ones. In your head, start from the left, because the biggest part of the answer comes first. Split the 2-digit number into tens and ones, multiply each part, and add. For 47 × 6, the tens give 40 × 6 = 240, and the ones give 7 × 6 = 42. Then 240 + 42 = 282. Say 240 to yourself as you work out the second part, so you don't lose it. If the number ends in 9, like 29, it can be quicker to use 30 and take the extra back.",
+      "origin": null
+    },
+    {
+      "id": "mm.b9",
+      "v": 1,
+      "explanation": "A number like 29, 48 or 298 sits just under a round one. Multiply the round number instead, then take back the extra. For 6 × 29, use 30: 6 × 30 = 180. Each of the six 30s is 1 too many, so take back 6, and 180 − 6 = 174. The amount to take back is the gap times the other number. For 6 × 28 the gap is 2, so take back 12, not 2. It works for hundreds as well: for 298, use 300 and a gap of 2. When the number ends in a low digit, like 32 or 401, don't round; multiply left to right.",
+      "origin": null
+    },
+    {
+      "id": "mm.b10",
+      "v": 1,
+      "explanation": "Fifty is half of a hundred, and 25 is half of that. So take a hundred times the number, then halve it once for 50 or twice for 25. For 36 × 25, start with 3,600. Half of 3,600 is 1,800, and half of 1,800 is 900, so 36 × 25 = 900. If you stop after one halving you have 36 × 50. When the number divides by 4, you can go faster: a quarter of 36 is 9, and 9 × 100 = 900. Thinking of quarters helps too, since four of them make a dollar. For 40 × 50 and others like it, the times-table fact with its zeros is enough.",
+      "origin": null
+    },
+    {
+      "id": "mm.b11",
+      "v": 1,
+      "explanation": "Fifteen is ten and five, and five is half of ten. So take ten times the number, then add half of what you just got. For 24 × 15, ten times 24 is 240, and half of 240 is 120. Then 240 + 120 = 360, so 24 × 15 = 360. An odd number works too, and its answer ends in 5: for 37, that is 370 and 185, and 370 + 185 = 555. Halve the 370, not the 37, so you never meet a fraction. Check the multiplier before you start. For 20, there is no half to add: double the number and put a zero on the end.",
+      "origin": null
+    },
+    {
+      "id": "mm.b12",
+      "v": 1,
+      "explanation": "This is the same left-to-right method you used for 2-digit numbers, with one more part to add. Multiply the hundreds, then the tens, then the ones, and add each part as soon as you have it, so there is only ever one total to remember. For 324 × 6, start with 300 × 6 = 1,800. Then add 20 × 6 = 120, and 1,800 + 120 = 1,920. Then add 4 × 6 = 24, and 1,920 + 24 = 1,944. If a digit is zero, skip that part. When the number is just under a hundred mark, like 398, use 400 instead and take back the extra.",
+      "origin": null
+    },
+    {
+      "id": "mm.b13",
+      "v": 1,
+      "explanation": "Some numbers are two small numbers multiplied together: 14 is 2 × 7, and 24 is 3 × 8. To multiply by one of them, multiply by the first small number, then multiply that result by the second. For 23 × 14, first 23 × 2 = 46, then 46 × 7 = 322. You never have to add two parts, so there is less to remember. Using the smaller factor first keeps the middle result short, but either order gives the same answer. Some numbers, like 13 and 17, have no smaller factors. For those, multiply by 10 and by the rest, then add: 23 × 13 is 230 and 69, which makes 299.",
+      "origin": null
+    },
+    {
+      "id": "mm.b14",
+      "v": 1,
+      "explanation": "If you halve one number and double the other, the product stays the same, because the half and the double cancel out. Use that to turn a number ending in 5 into a round one. For 16 × 35, half of 16 is 8 and double 35 is 70, so the problem becomes 8 × 70 = 560. You need an even number to halve, and it helps when the other one ends in 5. Sometimes it is worth doing twice: 16 × 75 becomes 8 × 150, and then 4 × 300 = 1,200. If the other number is round already, as in 16 × 30, there is nothing to gain, so multiply directly.",
+      "origin": null
+    },
+    {
+      "id": "mm.b15",
+      "v": 1,
+      "explanation": "To multiply two 2-digit numbers, split one of them into tens and ones, multiply the other by each part, and add. For 23 × 14, split 14 into 10 and 4. First 23 × 10 = 230, then 23 × 4 = 92, and 230 + 92 = 322. Do the tens part first and keep saying its result while you work out the rest. You can split either number, so pick the one with the smaller digits. This works for any pair, which makes it the one to fall back on when no shortcut fits. If a number ends in 9, like 19, use 20 and take one lot back.",
+      "origin": null
+    },
+    {
+      "id": "mm.b16",
+      "v": 1,
+      "explanation": "This round mixes all the multiplication methods you know, and some items need no method at all. Before you work each one, take a moment to look at both numbers. A 5, 25 or 50 might call for halving, a 9 at the end for rounding, an even number beside one ending in 5 for halving and doubling, and 60 × 4 is a times-table fact with a zero. Decide which method fits, or none, then work it. When two methods fit, either is fine, and multiplying left to right always works.",
+      "origin": null
+    }
+  ]
+}
