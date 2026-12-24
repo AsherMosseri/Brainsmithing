@@ -20,7 +20,7 @@ export const F: readonly EnglishSkill[] = [
     },
     // singular | plural | before | after
     low: [
-      'captain|captains|One | log was found in a bottle.',
+      'captain|captains|One | log is written entirely in rhyme.',
       'spider|spiders|One | web stretched from the gate to the lamppost.',
       'baker|bakers|One | trick is to cool the dough overnight.',
       'river|rivers|This | source is a spring no wider than a hat.',
@@ -62,15 +62,15 @@ export const F: readonly EnglishSkill[] = [
     },
     low: [
       'child|children|Four | drawings covered the whole fence.',
-      'goose|geese|We followed both | tracks across the snow.',
+      'goose|geese|The two | tracks crossed in the middle of the frozen pond.',
       'sailor|sailors|Both | boots were lined up by the door.',
-      'twin|twins|Both | birthdays fall on a leap day.',
+      'cousin|cousins|Both | birthdays fall on a leap day.',
       'mouse|mice|The two | nest was made of old sheet music.',
       'player|players|The three | names are printed on their shirts.',
       'monkey|monkeys|The three | favorite game is hiding hats.',
       'person|people|Three | umbrellas were left on the train.',
       'nurse|nurses|The two | shifts overlap by an hour.',
-      'bee|bees|Thousands of | wings beat together in the hive.',
+      'bee|bees|Several | dances pointed to the same field of clover.',
     ],
     high: [
       'scientist|scientists|The two | results matched to the last decimal place.',
@@ -79,10 +79,10 @@ export const F: readonly EnglishSkill[] = [
       'ox|oxen|The two | yoke was carved from a single log.',
       'country|countries|Both | flags have a star in the corner.',
       'author|authors|The three | signatures are on the first page.',
-      'tooth|teeth|Both front | edges are chipped.',
+      'child|children|Several | kites got tangled in the same tree.',
       'bus|buses|All six | windows had fogged up by morning.',
       'engineer|engineers|The five | sketches were found behind the wall.',
-      'wolf|wolves|From the cabin we could hear several | howls.',
+      'wolf|wolves|The trail camera caught both | faces at once.',
     ],
     make: ([single, many, before, after]) => {
       const f = forms(single, many), regular = many.endsWith('s')

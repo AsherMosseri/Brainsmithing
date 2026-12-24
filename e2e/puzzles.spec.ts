@@ -134,11 +134,12 @@ for (const { name: look, ...use } of LOOKS) {
         if (id !== 'knights') {
           const box = (await cells(page).first().boundingBox())!
           // A 9 by 9 or 8 by 8 board can't have 44 px squares on a phone: they take all the width there is.
-          expect(box.width, `${id}'s squares`).toBeGreaterThanOrEqual(use.viewport.width < 390 ? (id === 'sudoku' || id === 'nonogram' ? 29 : 44) : id === 'sudoku' || id === 'nonogram' ? 36 : 44)
-          expect(Math.abs(box.width - box.height)).toBeLessThan(1)
+          expect.soft(box.width, `${id}'s squares`).toBeGreaterThanOrEqual(use.viewport.width < 390 ? (id === 'sudoku' || id === 'nonogram' ? 29 : 44) : id === 'sudoku' || id === 'nonogram' ? 36 : 44)
+          // Square, give or take a heavier line on one side.
+          expect.soft(Math.abs(box.width - box.height), `${id}'s squares`).toBeLessThan(1.5)
           // The whole board, the number keys and the tools are on screen together.
-          await expect(cells(page).last()).toBeInViewport({ ratio: 0.9 })
-          await expect(page.getByRole('button', { name: 'Hint', exact: true })).toBeInViewport({ ratio: 0.9 })
+          await expect.soft(cells(page).last(), id).toBeInViewport({ ratio: 0.9 })
+          await expect.soft(page.getByRole('button', { name: 'Hint', exact: true }), id).toBeInViewport({ ratio: 0.9 })
         }
         await page.getByRole('button', { name: 'Hint', exact: true }).click()
         await expect(message(page)).toHaveText(/\S/)

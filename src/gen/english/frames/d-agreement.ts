@@ -5,21 +5,25 @@ import { cap, FITS, gap, w, type EnglishSkill, type Wrong } from './kit.ts'
 /** Past participles that don't end in -ed. */
 const PARTICIPLE: Record<string, string> = {
   hang: 'hung', sit: 'sat', stand: 'stood', grow: 'grown', run: 'run', know: 'known', come: 'come', make: 'made', take: 'taken', lie: 'lain', give: 'given',
-  tell: 'told', eat: 'eaten', wear: 'worn', leave: 'left', stick: 'stuck', begin: 'begun', have: 'had', feed: 'fed',
+  tell: 'told', see: 'seen', eat: 'eaten', wear: 'worn', leave: 'left', stick: 'stuck', begin: 'begun', have: 'had', feed: 'fed',
 }
 const short = (v: string) => /^[^aeiou]*[aeiou][bdgmnprt]$/.test(v) || v === 'begin'
 const one = (v: string) => (v === 'have' ? 'has' : /(s|x|z|ch|sh|o)$/.test(v) ? `${v}es` : /[^aeiou]y$/.test(v) ? `${v.slice(0, -1)}ies` : `${v}s`)
 const participle = (v: string) => PARTICIPLE[v] ?? (v.endsWith('e') ? `${v}d` : /[^aeiou]y$/.test(v) ? `${v.slice(0, -1)}ied` : short(v) ? `${v}${v.at(-1)}ed` : `${v}ed`)
 const ing = (v: string) => (v === 'lie' ? 'lying' : /[^e]e$/.test(v) ? `${v.slice(0, -1)}ing` : short(v) ? `${v}${v.at(-1)}ing` : `${v}ing`)
 
-/** Three tenses of a verb, each for one and for many: the first is the frame's own. */
+/** Verbs that sound odd in the -ing form whatever the subject ("is needing"), so they take "does" instead. */
+const STEADY = new Set(['need', 'know', 'like', 'have', 'see'])
+
+/** Three tenses of a verb, each for one and for many: the first is the frame's own. A "+" asks for "has seen" before "sees". */
 function tenses(verb: string): [one: string, many: string][] {
   const be: [string, string][] = [['is', 'are'], ['was', 'were'], ['has been', 'have been']]
   const v = verb.trim().replace(/^are\b/, 'is').replace(/^were\b/, 'was').replace(/^have (?=\w)/, 'has ')
+  if (v.endsWith('+')) { const [now, done, going] = tenses(v.slice(0, -1)); return [done, now, going] }
   const at = be.findIndex(([x]) => x === v)
   if (at >= 0) return [be[at], ...be.filter((_, i) => i !== at)]
   if (v.startsWith('has ')) { const rest = v.slice(4).replace(/^been /, ''); return [[v, `have ${v.slice(4)}`], [`is ${rest}`, `are ${rest}`], [`was ${rest}`, `were ${rest}`]] }
-  return [[one(v), v], [`has ${participle(v)}`, `have ${participle(v)}`], [`is ${ing(v)}`, `are ${ing(v)}`]]
+  return [[one(v), v], [`has ${participle(v)}`, `have ${participle(v)}`], STEADY.has(v) ? [`does ${v}`, `do ${v}`] : [`is ${ing(v)}`, `are ${ing(v)}`]]
 }
 
 /** The verb that fits the subject, and three that would fit the other number. */
@@ -40,7 +44,7 @@ export const D: readonly EnglishSkill[] = [
     },
     // s or p | the subject | what comes between | verb | the rest
     low: [
-      's|The box| of old maps| is| on the top shelf.',
+      's|The drawer| of loose screws| is| stuck again.',
       's|The color| of the leaves| is| changing.',
       's|This view| from the towers| is| worth the climb.',
       's|One key| to the cabins| hang| by the door.',
@@ -56,10 +60,10 @@ export const D: readonly EnglishSkill[] = [
       's|The price| of the tickets for all three concerts| was| printed on the poster.',
       's|The purpose| of the tiny holes in the pen caps| is| to let air through.',
       's|A map| of the tunnels under the city streets| hang| in the station.',
-      's|The history| of these stone walls| has surprised| even the experts.',
+      's|The history| of these stone walls| surprise+| even the experts.',
       'p|The rings| of a tree| tell| us about wet years and dry ones.',
-      'p|These scratches| on the inside of the vase| were| made by a wooden spoon.',
-      'p|The changes| to the final scene of the play| have confused| the whole cast.',
+      'p|These scratches| on the lid of the trunk| were| made by a very determined cat.',
+      'p|The changes| to the final scene of the play| confuse+| the whole cast.',
       'p|The lights| along the edge of the runway| are| visible from ten miles away.',
       'p|The gears| inside the oldest clock in town| turn| without a sound.',
     ],
@@ -78,7 +82,7 @@ export const D: readonly EnglishSkill[] = [
       ],
     },
     low: [
-      's|The bridge|, which carries six lanes of cars,| is| closed for repairs.',
+      's|The theater|, which has six hundred seats,| is| closed for repairs.',
       's|Our chef|, who trained with two famous bakers,| make| bread by hand.',
       's|This puzzle|, a gift from my cousins,| is| missing one piece.',
       's|The comet|, with its two bright tails,| is| easy to spot.',
@@ -86,7 +90,7 @@ export const D: readonly EnglishSkill[] = [
       'p|These drums|, which belong to my uncle,| are| louder than they look.',
       'p|The students who built the robot| | are| visiting the lab today.',
       'p|Pandas|, unlike most other bears,| eat| mainly bamboo.',
-      'p|These cookies|, a recipe from my grandmother,| need| only four ingredients.',
+      'p|These cookies|, which my grandmother invented,| need| only four ingredients.',
       'p|The caves|, which open onto the beach,| fill| with water at high tide.',
     ],
     high: [
@@ -94,10 +98,10 @@ export const D: readonly EnglishSkill[] = [
       's|The violin that the two brothers repaired| | sound| better than ever.',
       's|Our library|, whose windows look out on the mountains,| stay| open until ten.',
       's|The orchestra’s conductor|, as well as several of the players,| was| late for the train.',
-      's|The discovery that the statues were once brightly painted| | has changed| how museums show them.',
+      's|The discovery that the statues were once brightly painted| | change+| how museums show them.',
       'p|The volcanoes that form this chain of islands| | are| still growing.',
       'p|The instructions|, written in a language nobody on the team could read,| were| no help.',
-      'p|The otters|, which had not been seen in the river for a century,| have returned| on their own.',
+      'p|The otters|, which had not been seen in the river for a century,| return+| on their own.',
       'p|The questions that the reporter asked near the end of the interview| | were| the best ones.',
       'p|The planets|, including the one we live on,| move| faster when they are closer to the Sun.',
     ],
@@ -133,7 +137,7 @@ export const D: readonly EnglishSkill[] = [
       'p|What the pilot said and what the recorder showed| were| two different things.|and',
       'p|Neither the captain nor the sailors| were| surprised by the storm.|near',
       'p|Either the hinge or the screws| need| to be replaced.|near',
-      'p|Neither the lead singer nor the dancers| have seen| the new stage.|near',
+      'p|Neither the lead singer nor the dancers| see+| the new stage.|near',
       'p|Clay from the river and ash from the volcano| give| the bricks their color.|and',
       's|Neither the drums nor the piano| was| in tune.|near',
       's|Either the tomatoes or the basil| need| more sun.|near',
@@ -148,7 +152,7 @@ export const D: readonly EnglishSkill[] = [
   {
     id: 'en.g.d05',
     lesson: {
-      idea: 'Some subjects are only pointers. “Each”, “one” and “everyone” look at things one at a time, so they’re singular. “Both”, “few” and “many” are plural. “All”, “most” and “some” borrow their number from the noun after “of”.',
+      idea: 'Some subjects are only pointers. “Each”, “one”, and “everyone” look at things one at a time, so they’re singular. “Both”, “few”, and “many” are plural. “All”, “most”, and “some” borrow their number from the noun after “of”.',
       pair: [
         ['Most of the bread is gone.', 'Bread is one mass.'],
         ['Most of the rolls are gone.', 'Rolls can be counted.'],
@@ -160,7 +164,7 @@ export const D: readonly EnglishSkill[] = [
       's|Everyone in the two front rows| was| clapping.|everyone|one',
       's|One of the wheels| is| loose.|one|one',
       's|Everything in the boxes| is| labeled.|everything|one',
-      's|Nobody on the teams| know| the password.|nobody|one',
+      's|Nobody on the two teams| know| the password.|nobody|one',
       'p|Both of the lamps| are| on.|both|many',
       'p|Many of the seeds| are| ready to plant.|many|many',
       'p|A few of the pages| are| stuck together.|a few|many',
@@ -168,14 +172,14 @@ export const D: readonly EnglishSkill[] = [
       's|Some of the paint| is| still wet.|paint|of',
     ],
     high: [
-      's|Each of the seven bridges| have been crossed| by the same bicycle.|each|one',
+      's|Each of the seven bridges| have been painted| a different color.|each|one',
       's|Every one of these fossils| come| from the same cliff.|every one|one',
       's|Someone from the neighboring towns| leave| flowers at the statue each spring.|someone|one',
       's|Most of the water in these pipes| come| from melted snow.|water|of',
       's|Half of the island| is| a nature reserve.|island|of',
       's|All of the furniture in the three rooms| was| built by one carpenter.|furniture|of',
       'p|Most of the stars in this picture| are| larger than the Sun.|stars|of',
-      'p|Some of the oldest trees in the valley| have survived| several fires.|trees|of',
+      'p|Some of the oldest trees in the valley| survive+| several fires.|trees|of',
       'p|Few of the visitors to the famous garden| notice| the tiny door.|few|many',
       'p|Half of the keys on this old piano| stick| in damp weather.|keys|of',
     ],
@@ -198,7 +202,7 @@ export const D: readonly EnglishSkill[] = [
       's|There| is| a spare key under the bricks.|key',
       's|Between the tall buildings| stand| a tiny bakery.|bakery',
       's|Here| is| the list of names.|list',
-      's|On the walls| hang| a single photograph.|photograph',
+      's|Above the mirrors| hang| a single photograph.|photograph',
       's|Under the floorboards| was| a tin of coins.|tin',
       'p|There| are| two moons around Mars.|moons',
       'p|In the garden| grow| forty kinds of roses.|kinds',
@@ -226,7 +230,7 @@ export const D: readonly EnglishSkill[] = [
   {
     id: 'en.g.d08',
     lesson: {
-      idea: 'A few words kept their Greek or Latin plurals. One criterion, two criteria. One phenomenon, two phenomena. Others look plural and aren’t: physics, news and mathematics are each one thing. Picture how many you mean, then pick the noun and the verb together.',
+      idea: 'A few words kept their Greek or Latin plurals. One criterion, two criteria. One phenomenon, two phenomena. Others look plural and aren’t: physics, news, and mathematics are each one thing. Picture how many you mean, then pick the noun and the verb together.',
       pair: [
         ['The criteria are strict.', 'More than one rule.'],
         ['The news is good.', 'One thing, in spite of the s.'],
@@ -255,7 +259,7 @@ export const D: readonly EnglishSkill[] = [
       's|Each |analysis|analyses|analysises| take| about a week.',
       'l||physics|is|are|were|have been| the study of matter and motion.',
       'l|The |news|was|were|are|have been| better than we expected.',
-      'l||mathematics|has|have|are having|have had| its own prizes.',
+      'l||mathematics|has|have|do have|have had| no Nobel Prize of its own.',
       'l|Today’s |news|is|are|were|have been| about the weather.',
       'l||gymnastics|takes|take|are taking|have taken| balance and nerve.',
       'l||economics|looks|look|are looking|have looked| at the choices people make.',
@@ -300,13 +304,13 @@ export const D: readonly EnglishSkill[] = [
       'p|The boats dropped |own| anchors in the bay.|boats',
       'p|These cups have lost |own| handles.|cups',
       'p|The old gates open by |self| at sunrise.|gates',
-      'p|The penguins guard |own| eggs from the wind.|penguins',
+      'p|The penguins guard |own| eggs all winter.|penguins',
       'p|Shake the blankets before you fold |obj|.|blankets',
     ],
     high: [
-      's|The town’s collection of clocks is famous for |own| size.|collection',
-      's|A box of crackers will lose |own| crunch if the lid is left off.|box',
-      's|The comet with two tails gets |own| light from the Sun.|comet',
+      's|The jar of old buttons on the shelf has lost |own| lid.|jar',
+      's|The ship with the red sails has changed |own| name twice.|ship',
+      's|The house behind the tall pines has lost |own| chimney.|house',
       's|The island, one of a hundred, has kept |own| forests.|island',
       's|The machine that sorts the coins cleans |self| at night.|machine',
       's|The river that feeds these lakes begins |own| journey under a glacier.|river',
@@ -339,28 +343,28 @@ export const D: readonly EnglishSkill[] = [
     },
     // the person to keep | before | rest
     low: [
-      'they|When hikers reach the ridge, | can see the ocean.',
-      'they|If divers rise too fast, | can feel dizzy.',
-      'they|Musicians sleep better after | play in the afternoon.',
+      'they|When rowers pull together, | can feel the boat lift.',
+      'they|If divers swim too fast, | use up their air.',
+      'they|Musicians often close their eyes when | play from memory.',
       'they|Before the actors go on stage, | shake out their hands.',
       'they|Bakers know the bread is done when | tap it and hear a hollow sound.',
-      'you|If you want to see the meteor shower, | should look up after midnight.',
-      'you|When you open the old book, | will smell the dust.',
-      'you|Before you light the stove, | need to open a window.',
-      'we|When we reached the summit, | could see two countries.',
-      'we|After we fixed the raft, | floated to the island.',
+      'you|If you want to see the meteor shower, | will have to set your alarm for three.',
+      'you|When you open the old book, | will get dust on your fingers.',
+      'you|Before you knead the dough, | need to roll up your sleeves.',
+      'we|When we reached the summit, | ate our last two oranges.',
+      'we|After we fixed the raft, | tied our shoes to the mast.',
     ],
     high: [
       'they|Visitors to the cave are told that | must keep one hand on the rope.',
       'they|New drivers often look at the road just ahead, but | should look much farther.',
       'they|Astronauts exercise for hours every day because | lose muscle in space.',
       'they|People who learn a second language often find that | understand the first one better.',
-      'they|Students who take notes by hand tend to remember more of what | hear.',
+      'they|Sailors who learn to read the clouds can often tell what | will face by evening.',
       'you|If you listen closely to the recording, | can hear a train go by.',
-      'you|Once you have tuned the first string, | can use it to tune the rest.',
-      'you|Unless you label the jars right away, | will forget which spice is which.',
-      'we|We tested the bridge with bricks, and then | added a bucket of sand.',
-      'we|Although we had only an old map and a compass, | found the cabin by noon.',
+      'you|Once you have tuned the first string, | can match your other strings to it.',
+      'you|Unless you label the spice jars, | will have to trust your nose.',
+      'we|We tested the bridge with bricks, and then | held our breath and walked across.',
+      'we|Although we had only an old map and a compass, | found our way to the cabin by noon.',
     ],
     make: ([keep, before, rest]) => {
       const others = ['they', 'you', 'we', 'one'].filter((x) => x !== keep)
