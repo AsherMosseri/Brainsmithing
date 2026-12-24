@@ -1461,3 +1461,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D175: Check points at a row, a hint gives the next step's reason, and a half-done puzzle is kept on the device.
 - D176: Games and puzzles are one small list on Today, in a file of their own that works offline.
 - D177: On a small phone, big boards take the full width, with full-size keys beside them.
+- D180: A word bank of our own, 393 words and 60 word parts, in place of the NGSL and NAWL lists.
+- D181: A word's review is typed from a sentence, its first letter and its meaning; choices are practice only, and a near synonym or a small typo isn't a miss.
+- D182: A typed word uses the system keyboard in a plain box, the one kind of question that does, and only when tapped.
+- D183: The word of the day is a session's last minute, with "I know this one" twice a day at most and "Not today" at no cost.
+- D184: Word reviews come first, up to a third of the review.
+- D185: Simulated for a year, a word a day fits in 20 and 30 minutes; at 10 a new word waits while too many are due, about five a week after three months.
+- D186: Word parts take about one of English's turns in five, as practice without cards; 60 parts, not yet the plan's 150.
+- D187: Words are a subject and a switch of their own; FOLD_VERSION stays 11, and a session with words is saved as version 5.
+- D188: A separate check reads every word question from its printed words, and a packet of them all goes to a blind reader.
+- D189: The word bank is a file of its own that works offline, with a searchable list of words met.

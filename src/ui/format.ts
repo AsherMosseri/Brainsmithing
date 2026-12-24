@@ -5,6 +5,7 @@ import type { BlockKind } from '../engine/session.ts'
 import { titleOf } from '../subjects/items.ts'
 import { ENGLISH } from '../subjects/english/catalog.ts'
 import { MATH } from '../subjects/math/catalog.ts'
+import { VOCAB } from '../subjects/words/catalog.ts'
 
 const yesNo = (a: string) => a === 'yes' || a === 'no'
 /** An answer as typed or keyed ("-1234.5" or "−1234.5" -> "−1,234.5", "(3, -2)" -> "(3, −2)"); yes and no stay lower case, mid-sentence. */
@@ -45,6 +46,7 @@ export function blockLabel(kind: BlockKind, tech?: string, subject?: string): st
   // Math names are longer than a phone's header has room for; the screen names the skill itself.
   if (subject === MATH && kind !== 'check') return kind === 'lesson' ? 'Math lesson' : kind === 'rebuild' ? 'Refresher' : 'Math practice'
   if (subject === ENGLISH) return kind === 'lesson' ? 'English lesson' : kind === 'rebuild' ? 'Refresher' : kind === 'check' ? 'English check' : 'English practice'
+  if (subject === VOCAB) return kind === 'close' ? 'Word of the day' : 'Word parts'
   switch (kind) {
     case 'baseline': return 'Getting a baseline'
     case 'warmup': return 'Warm-up'
@@ -56,6 +58,7 @@ export function blockLabel(kind: BlockKind, tech?: string, subject?: string): st
     case 'dive': return 'FTC practice'
     case 'recall': return 'Quick check'
     case 'check': return 'Math check'
+    case 'close': return 'Word of the day'
   }
 }
 

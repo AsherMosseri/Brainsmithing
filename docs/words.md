@@ -1,0 +1,55 @@
+# Writing words and word parts
+
+The word of the day, word reviews and word parts come from one bank. This page is what you need to add to it or fix it.
+
+## The files
+
+| File | What it holds |
+|---|---|
+| `src/gen/words/bank/w01.ts` to `w10.ts` | The words, in the order they're met |
+| `src/gen/words/bank/parts.ts` | The word parts, in the order they're taught |
+| `src/gen/words/bank/extra.ts` | Words that are only ever wrong choices, by part of speech |
+| `src/gen/words/bank/typos.ts` | Real words one slip away from an answer, so typing one is a miss and not a typo |
+| `src/gen/words/kit.ts` | The format, and a word's forms |
+| `src/gen/words/words.ts` | Turns an entry into questions, judges a typed word, and holds each entry's version |
+| `src/gen/words/check/` | The independent check. Test code: the app never imports it |
+| `src/subjects/words/` | What's due, what's next, the plan's share, Stats |
+| `scripts/words-blind.ts` | Every question with choices, mixed and without answers, for a blind reader, and the scoring of what comes back |
+
+## A word
+
+```
+mitigate|v|MIT-uh-gayt|to make something harmful or unpleasant less severe
+<mit:soft + ig:make + -ate:verb ending
++mitigate the damage, mitigate the risk
+~A note on tone, or on a word it's mixed up with.
+=lessen, reduce, ease
+.An example with the word {mitigated} in it.
+?A sentence with {mitigate} as its gap.|wrong,wrong,wrong
+#lessen|celebrate,repeat,measure
+```
+
+The first line is the word, its part of speech (`v`, `n`, `nm` for a noun that isn't counted, `adj`), how it's said, and its meaning. Then come its parts (`<`) or, when they wouldn't help, its story (`>`), its partners (`+`), a note (`~`), near synonyms (`=`), two examples (`.`), four sentences with a gap (`?`), the closest meaning (`#`), and for a word with several senses, "which meaning here" (`@`).
+
+## A word part
+
+```
+re|prefix|re-|back, again|Latin
+*rebuild:build again;revise:look at again and change
+?The lake began to [recede] after the storm.|move back;grow colder;fill up;turn over
+!The {revision} took a week.|revise,revised,revisable
+```
+
+`*` lists its family, `?` asks what an unfamiliar word most likely means (the right answer first), and `!` asks for the form a sentence needs.
+
+## Rules the tests hold you to
+
+- **Only one choice can be defended.** The sentence itself has to rule the others out, not just make them unlikely. The check catches a listed near synonym, a wrong form, and a choice given away by "a" or "an" or by whether it can be counted; the rest takes a reader.
+- **Near synonyms are listed.** They're never a wrong choice, and typing one isn't scored.
+- **True parts only.** If a word's pieces don't explain it, tell its story or leave both out.
+- **No sentence twice,** in words or parts, and no word asked about that its part's family already explains.
+- **People are "they",** and sentences keep off bodies, dieting, illness, alcohol, gambling, weapons, religion and politics.
+- **It fits.** A sentence is at most 130 characters, a meaning 100, a note 170.
+- **Keep the order.** Words are met in file order, so add new ones at the end, and change `WORD_COUNT` in `src/subjects/words/catalog.ts`.
+- **Bump the version** in `words.ts` when an entry's questions change after it has shipped. A test pins them.
+- **Then have it read blind:** `node scripts/words-blind.ts folder`, and `--score` what comes back.

@@ -13,6 +13,8 @@ export type Action =
   | { do: 'type'; key: Key }
   /** A key of the algebra pad. */
   | { do: 'math'; key: MathKey }
+  /** A letter typed anywhere on a screen whose answer is a word: it goes to the answer's box. */
+  | { do: 'letter'; key: string }
   | { do: 'choose'; n: number }
   /** Move the mark on a picture one place: right and up are 1, left and down -1. */
   | { do: 'move'; dx: number; dy: number }
@@ -26,8 +28,8 @@ export type Action =
 export interface Context {
   /** Single-character shortcuts (letters, ?, and 1-4 for choices). Off in Settings turns them off. */
   single: boolean
-  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers; "spot" is a place marked on a picture. */
-  input: 'keypad' | 'fraction' | 'mixed' | 'spot' | { choices: number } | AlgebraInput | null
+  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers; "spot" is a place marked on a picture; "word" is a word typed in a box. */
+  input: 'keypad' | 'fraction' | 'mixed' | 'spot' | 'word' | { choices: number } | AlgebraInput | null
 }
 
 /** The algebra pad: the letters the item uses, and whether the cursor is in a fraction, where up and down mean something. */
@@ -81,6 +83,8 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
   if (isTextEntry(e.target)) return null
   // Arrows move a mark wherever focus is: no control on that screen uses them.
   if (ctx.input === 'spot' && Object.hasOwn(ARROWS, e.key)) { const [dx, dy] = ARROWS[e.key]; return { do: 'move', dx, dy } }
+  // A word's box takes the letters itself once it has focus; before that, the first one brings focus there.
+  if (ctx.input === 'word' && /^[a-z]$/i.test(e.key)) return { do: 'letter', key: e.key }
   if (e.key === 'Enter') return isControl(e.target) ? null : { do: 'check' }
   if (typeof ctx.input === 'object' && ctx.input && 'letters' in ctx.input) {
     if (e.key === ' ' && isControl(e.target)) return null

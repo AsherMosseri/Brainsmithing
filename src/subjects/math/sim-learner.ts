@@ -6,7 +6,7 @@ import { askedAs } from '../../diagram/say.ts'
 import { studyDay } from '../../engine/day.ts'
 import { empty, foldInto, type Derived } from '../../engine/fold.ts'
 import { GRAPH } from '../graph.ts'
-import { isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
+import { isDue, recall, reviewedToday, type Schedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import type { Block, Plan } from '../../engine/session.ts'
 import { NOT_LEARNED, type NewEv, type Stored } from '../../sync/events.ts'
@@ -16,6 +16,8 @@ import { frameKey } from '../../gen/math/story.ts'
 import type { Problem } from '../../gen/mental/types.ts'
 import '../../gen/math/stories/load-now.ts'
 import '../../gen/english/load-now.ts'
+import '../../gen/words/load-now.ts'
+import { wordKey } from '../../gen/words/words.ts'
 import { englishSoftTime } from '../../gen/english/map.ts'
 import { sentenceKey } from '../../gen/english/english.ts'
 import { ENGLISH_GRAPH, ENGLISH_ORDER, isEnglish } from '../english/catalog.ts'
@@ -25,6 +27,7 @@ import { planDay, type Length } from '../mental/plan.ts'
 import { MentalSession, type View } from '../mental/runner.ts'
 import { isMath, MATH_GRAPH, MATH_ORDER } from './catalog.ts'
 import { mathBeingLearned } from './plan.ts'
+import { dueVocab, isPart, isVocab, isWord, metWords, taughtParts } from '../words/catalog.ts'
 
 const DAY = 86_400_000
 
@@ -60,6 +63,16 @@ export interface MathDay {
   checksEnglish: number
   /** English sentences asked, in order. */
   sentences: string[]
+  /** Words met by the end of the day, and today's; words still due at its end; word parts taught. */
+  met: number
+  newWord: string | undefined
+  leftWords: number
+  parts: number
+  /** Typed word answers (not retries), whether each was right, and the time all words took, in ms. */
+  typed: { word: string; key: string; ok: boolean }[]
+  wordMs: number
+  /** Whether the day had a turn at word parts. */
+  partsTurn: boolean
   /** The subject of every question asked in the review, in order. */
   reviewed: string[]
   d: Derived
@@ -77,6 +90,9 @@ export interface MathSim {
   /** English on, and the skills known in it from the start. Without these two there's no English. */
   english?: boolean
   knowsEnglish?: ReadonlySet<string>
+  /** Word of the day on, and the words the learner says they know already. */
+  words?: boolean
+  knowsWord?: (word: string) => boolean
   /** False: no math. */
   math?: boolean
   course?: string
@@ -123,15 +139,28 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     }
     // The day's own copy, folded in place as it goes; yesterday's stays as it was.
     const live = structuredClone(d)
-    const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: o.math ?? true, english: o.english ?? false }, rng(`${o.seed}:${day}`))
+    const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: o.math ?? true, english: o.english ?? false, words: o.words ?? false }, rng(`${o.seed}:${day}`))
     const shown = structuredClone(plan)
     const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)
     const before = d, t0 = clock, prompts: string[] = [], frames: string[] = [], sentences: string[] = [], reviewed: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
     const run = new MentalSession({ sch: o.sch, derived: live, record, current: () => live, now: () => clock, seed: `${o.seed}:${day}`, copyMs: 2000 }, plan)
-    let v: View = await run.start(), checks = 0, checksEnglish = 0
+    let v: View = await run.start(), checks = 0, checksEnglish = 0, wordMs = 0
+    const typed: MathDay['typed'] = []
     for (let guard = 0; guard < 500 && v.type !== 'done'; guard++) {
       if (v.type !== 'intro') for (const b of plan.blocks) if (b.kind === v.block && (b.subject ?? '') === ((v as { subject?: string }).subject ?? '')) ran.add(b)
-      if (v.type === 'item') {
+      const at = clock, vocab = v.type === 'meet' || ((v.type === 'item' || v.type === 'explain') && isVocab(v.served.slot.tech))
+      if (v.type === 'meet') { clock += 20_000; v = v.canPass && o.knowsWord?.(v.word) ? await run.knowWord() : await run.next() } else if (v.type === 'item' && isVocab(v.served.slot.tech)) {
+        const { slot, problem } = v.served, card = run.derived.cards[slot.tech], isTyped = problem.answer.kind === 'word'
+        // Recall as the scheduler expects it: three in four the day after meeting a word, and nine in ten just after a miss.
+        const p = !isTyped ? 0.85 : slot.role === 'retry' ? 0.9 : card ? recall(o.sch, card, new Date(clock)) : 0.75
+        const ok = learner.next() < p, ms = Math.round((9000 + learner.next() * 9000) * pace)
+        if (v.block === 'review' && slot.role !== 'retry') reviewed.push('vo')
+        if (isTyped && slot.role !== 'retry') typed.push({ word: slot.tech, key: wordKey(problem), ok })
+        clock += ms
+        await run.answer(ok ? answerText(problem) : problem.answer.kind === 'choice' ? learner.pick(problem.answer.options.filter((x) => x.text !== answerText(problem))).text : '', ms, { visible: true })
+        clock += 4000
+        v = await run.next()
+      } else if (v.type === 'item') {
         const { slot, problem, skill } = v.served
         if (isMath(slot.tech)) { prompts.push(askedAs(problem)); const f = frameKey(problem as Problem); if (f) frames.push(f) }
         const en = isEnglish(slot.tech)
@@ -158,13 +187,16 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
         clock += 15_000
         v = await run.next()
       } else if (v.type === 'explain') { clock += 25_000; v = await run.next() } else { clock += 3000; v = await run.rate() }
+      if (vocab) wordMs += clock - at
     }
     if (v.type !== 'done') throw new Error(`day ${day} never ended`)
     d = run.derived
     const opened = started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined)
     const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
     days.push({
-      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, checks, checksEnglish, placements, d,
+      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, typed, wordMs, checks, checksEnglish, placements, d,
+      met: metWords(d).length, newWord: Object.keys(d.marks).find((id) => isWord(id) && d.marks[id].started === today), leftWords: dueVocab(d, today).length, parts: taughtParts(d).filter(isPart).length,
+      partsTurn: [...ran].some((b) => b.kind === 'dive' && b.subject === 'vo'),
       left: due(Object.keys(d.cards)), leftMath: due(Object.keys(d.cards).filter(isMath)),
       startedMath: opened.filter((id) => d.marks[id].placed !== today),
       placedMath: opened.filter((id) => d.marks[id].placed === today),

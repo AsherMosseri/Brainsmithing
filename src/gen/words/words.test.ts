@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest'
+import { EXTRA } from './bank/extra.ts'
+import { TYPOS } from './bank/typos.ts'
+import { bare, isForm, verifyEntry, verifyPart, verifyWord, type Lexicon } from './check/verify.ts'
+import { formsOf } from './kit.ts'
+import './load-now.ts'
+import { allParts, allWords, judgeWord, makePart, makeWord, partAsks, typedAsks, wordAsks, wordKey, wordNote, wordVersion, type WordProblem } from './words.ts'
+
+const pos = new Map<string, string[]>(), mass = new Set<string>()
+for (const w of [...allWords(), ...EXTRA]) { pos.set(w.word, [...(pos.get(w.word) ?? []), w.pos]); if (w.mass) mass.add(w.word) }
+const lex: Lexicon = { words: new Map(allWords().map((w) => [w.id, w])), pos: (w) => pos.get(w) ?? [], mass: (w) => mass.has(w) }
+const typed = () => allWords().flatMap((w) => typedAsks().map((a) => makeWord(w.id, a, 1)))
+const chosen = (seed = 1) => [...allWords().flatMap((w) => wordAsks(w.id).map((a) => makeWord(w.id, a, seed))), ...allParts().flatMap((p) => partAsks(p.id).map((a) => makePart(p.id, a, seed)))]
+const answer = (id: string, text: string, n = 0) => { const a = makeWord(id, `t${n}`, 1).answer; if (a.kind !== 'word') throw new Error(id); return { verdict: judgeWord(a, text), note: wordNote(a, text) } }
+
+describe('the word bank', () => {
+  it('has a word a day for a year and sixty word parts, none twice', () => {
+    expect(allWords().length).toBeGreaterThanOrEqual(365)
+    expect(allWords().length).toBeLessThanOrEqual(400)
+    expect(new Set(allWords().map((w) => w.word)).size).toBe(allWords().length)
+    expect(allParts()).toHaveLength(60)
+    expect(new Set(allParts().map((p) => p.id)).size).toBe(60)
+    expect(EXTRA.filter((x) => allWords().some((w) => w.word === x.word && w.pos === x.pos)), 'a word both taught and only a wrong choice').toEqual([])
+  })
+
+  it('passes the check written apart from it: every word, part and question', () => {
+    const errs = [...allWords().flatMap(verifyEntry), ...allParts().flatMap(verifyPart), ...[...typed(), ...chosen()].flatMap((p) => verifyWord(p, lex))]
+    expect([...new Set(errs)]).toEqual([])
+  })
+
+  it('never uses a sentence twice', () => {
+    const at = new Map<string, string>(), twice: string[] = []
+    const add = (s: string, who: string) => { const k = bare(s); if (at.has(k)) twice.push(`${who}, ${at.get(k)}: ${s}`); at.set(k, who) }
+    for (const w of allWords()) for (const g of [...w.examples, ...w.clozes]) add(g.before + g.form + g.after, w.word)
+    for (const p of allParts()) { for (const q of p.infer) add(q.text, p.id); for (const f of p.forms) add(f.before + f.form + f.after, p.id) }
+    expect(twice).toEqual([])
+  })
+
+  it('stays the same question for the same id, unless its version is bumped', () => {
+    const snap: Record<string, string> = {}
+    for (const [id, ps] of [...allWords().map((w) => [w.id, [...typedAsks(), ...wordAsks(w.id)].map((a) => makeWord(w.id, a, 7))] as const), ...allParts().map((p) => [p.id, partAsks(p.id).map((a) => makePart(p.id, a, 7))] as const)]) {
+      let h = 2166136261
+      for (const c of JSON.stringify(ps.map((p) => [p.prompt, p.answer.text, p.answer.kind === 'choice' ? p.answer.options.map((o) => o.text) : 0]))) h = Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0
+      snap[`${id}@${wordVersion(id)}`] = h.toString(16)
+    }
+    expect(snap).toMatchSnapshot()
+  })
+
+  it('puts the right choice in every place about as often, and it isn’t the longest much more than chance', () => {
+    const at = [0, 0, 0, 0]
+    let longest = 0, n = 0
+    for (const p of [1, 2, 3].flatMap(chosen)) {
+      if (p.answer.kind !== 'choice') continue
+      const len = p.answer.options.map((o) => o.text.length), k = p.answer.options.findIndex((o) => o.text === p.answer.text)
+      at[k]++; n++
+      if (len.every((x, i) => i === k || x < len[k])) longest++
+    }
+    for (const x of at) expect(x / n).toBeGreaterThan(0.22)
+    expect(longest / n).toBeLessThan(0.3)
+  })
+
+  it('asks a word’s sentences under different keys, so none comes back the same day', () => {
+    const keys = (id: string, asks: readonly Parameters<typeof makeWord>[1][]) => asks.map((a) => wordKey(makeWord(id, a, 1) as WordProblem))
+    const all = keys(allWords().find((w) => w.senses.length)!.id, [...typedAsks(), 'n0', 's0'])
+    expect(new Set(all).size).toBe(all.length)
+    expect(keys('vo.novel', ['t1'])).toEqual(keys('vo.novel', ['c1']))
+  })
+})
+
+describe('a typed word', () => {
+  it('counts whatever the case, spaces, or a period after it', () => {
+    for (const t of ['mitigate', ' Mitigate', 'MITIGATE.', '“mitigate”']) expect(answer('vo.mitigate', t, typedAsks().findIndex((a) => makeWord('vo.mitigate', a, 1).answer.text === 'mitigate')).verdict, t).toBe('right')
+  })
+
+  it('counts in another of its forms, and in a small typo, and says so', () => {
+    const p = makeWord('vo.mitigate', 't0', 1).answer.text
+    const other = p === 'mitigates' ? 'mitigated' : 'mitigates'
+    expect(answer('vo.mitigate', other)).toEqual({ verdict: 'form', note: `This sentence takes “${p}”.` })
+    expect(answer('vo.mitigate', p.replace('miti', 'mitti'))).toEqual({ verdict: 'spelling', note: `It’s spelled “${p}”.` })
+    expect(answer('vo.mitigate', 'mitgiate').verdict).toBe('spelling')
+    expect(answer('vo.mitigate', 'mtgate').verdict).toBe('wrong')
+  })
+
+  it('isn’t scored for a word that means nearly the same', () => {
+    expect(answer('vo.mitigate', 'lessen').verdict).toBe('near')
+  })
+
+  it('is wrong when it’s another real word, however close, and says what a taught one means', () => {
+    expect(answer('vo.precedent', 'president').verdict).toBe('wrong')
+    expect(answer('vo.adverse', 'averse').verdict).toBe('wrong')
+    const o = answer('vo.implicit', 'explicit')
+    expect(o.verdict).toBe('wrong')
+    expect(o.note).toMatch(/^“Explicit” means /)
+    expect(answer('vo.implicit', '').verdict).toBe('wrong')
+  })
+
+  it('is never judged a typo of a word when it’s another the bank teaches, in any form, or a listed look-alike', () => {
+    const forms = allWords().flatMap((w) => formsOf(w.word, w.pos, w.mass).map((f) => ({ w, f }))), bad: string[] = []
+    for (const w of allWords()) {
+      const a = makeWord(w.id, 't0', 1).answer
+      if (a.kind !== 'word') continue
+      for (const { w: o, f } of forms) if (o.id !== w.id && !a.forms.includes(f) && f[0] === w.word[0] && ['right', 'form', 'spelling'].includes(judgeWord(a, f))) bad.push(`${f} for ${w.word}`)
+      for (const t of TYPOS[w.word] ?? []) if (judgeWord(a, t) !== 'wrong') bad.push(`${t} for ${w.word}: ${judgeWord(a, t)}`)
+      for (const f of a.forms) if (!isForm(f, w.word)) bad.push(`${f} isn’t ${w.word}`)
+    }
+    expect(bad).toEqual([])
+    expect(Object.keys(TYPOS).filter((k) => !lex.words.has(`vo.${k}`))).toEqual([])
+  })
+})

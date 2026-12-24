@@ -4,6 +4,7 @@ import type { Grid } from '../diagram/types.ts'
 import { makeMath, mathById } from '../gen/math/index.ts'
 import { answerText } from '../subjects/items.ts'
 import type { Stored } from '../sync/events.ts'
+import '../gen/words/load-now.ts'
 import { flaggedRow, markedRow } from './checks.ts'
 
 describe('questions to check', () => {
@@ -42,6 +43,13 @@ describe('questions to check', () => {
     expect(markedRow(at('ma.s2.07', 1, 2, '1/2').e)).not.toHaveProperty('picture')
     // A newer generator has replaced the one that went wrong.
     expect(markedRow({ ...angle.e, gen: 'ma.s17.05@0' })).toBeNull()
+  })
+  it('asks a word’s question again from the bank, by its item id', () => {
+    const e = { k: 'rv', id: 'waaaaa_000004', t: 4, card: 'vo.mitigate', item: 'vo.mitigate#t2', skill: 'vo.words', b: 0, cv: 1, g: 1, ok: false, ms: 900, resp: 'fix' } as Stored
+    expect(markedRow(e)).toMatchObject({ ans: 'mitigated', resp: 'fix', from: 'vo.mitigate#t2, version 1', prompt: expect.stringMatching(/^Nothing could undo the spill/) })
+    expect(markedRow({ ...e, item: 'vo.zyzzyva#t2', card: 'vo.zyzzyva' } as Stored)).toBeNull()
+    expect(flaggedRow('vo.p.re#q0@1', { n: 4, wrong: 3, p: 3.6 })).toMatchObject({ title: expect.stringContaining('recede'), detail: 'Missed 3 of 4 though expected right. From vo.p.re#q0, version 1.' })
+    expect(flaggedRow('vo.mitigate#t2@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()
   })
   it('drops rows whose card or generator has moved on', () => {
     expect(flaggedRow('ftc.c.tip@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()

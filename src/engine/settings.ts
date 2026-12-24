@@ -23,10 +23,12 @@ export interface Settings {
   math: boolean
   /** English in sessions (its check, lessons and reviews). */
   english: boolean
+  /** Word of the day: a new word at a session's end, and reviews of the ones met. */
+  words: boolean
 }
 
 export const DEFAULTS: Settings = {
-  len: 10, bedtime: null, wake: null, windDown: null, timer: false, shortcuts: true, theme: 'auto', paused: false, ftc: true, math: true, english: true,
+  len: 10, bedtime: null, wake: null, windDown: null, timer: false, shortcuts: true, theme: 'auto', paused: false, ftc: true, math: true, english: true, words: true,
 }
 
 const KEYS = Object.keys(DEFAULTS) as (keyof Settings)[]

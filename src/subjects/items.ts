@@ -23,6 +23,9 @@ import { mathById } from '../gen/math/index.ts'
 import { isMath, MATH, titleMath } from './math/catalog.ts'
 import { serveMath, slipOf } from './math/items.ts'
 import { serveMental } from './mental/items.ts'
+import { judgeWord, wordNote } from '../gen/words/words.ts'
+import { titleVocab, VOCAB } from './words/catalog.ts'
+import { serveVocab } from './words/items.ts'
 
 export interface ServedProblem extends Omit<Problem, 'answer'> {
   answer: ItemAnswer
@@ -39,6 +42,9 @@ export interface Served {
   problem: ServedProblem
   /** A bank card: answered as a review event (rv) on this card, not a generated attempt. */
   card?: string
+  /** The question a card asked and its version, when it has more than one ("vo.mitigate#t2"): what the review is logged as. */
+  item?: string
+  cv?: number
   /** Generator and version logged with an attempt ("ftc.r3@1"); mental items build theirs from the technique. */
   gen?: string
   /** Worked lines, for items whose steps are plain text (FTC generators; a card's why; why an English choice is right). */
@@ -50,7 +56,7 @@ export interface Served {
 /** `asked`: prompts already seen this session, which math and English don't ask again. */
 export function serve(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string> = new Set()): Served {
   const subject = subjectOf(slot.tech)
-  return subject === FTC ? serveFtc(slot, d, pt, r) : subject === MATH ? serveMath(slot, d, pt, r, asked) : subject === ENGLISH ? serveEnglish(slot, d, pt, r, asked) : serveMental(slot, d, pt, r)
+  return subject === FTC ? serveFtc(slot, d, pt, r) : subject === MATH ? serveMath(slot, d, pt, r, asked) : subject === ENGLISH ? serveEnglish(slot, d, pt, r, asked) : subject === VOCAB ? serveVocab(slot, d, pt, r, asked) : serveMental(slot, d, pt, r)
 }
 
 /** The worked steps shown after a miss (and in examples). */
@@ -61,7 +67,7 @@ export function stepsOf(s: Served): Step[] {
 }
 
 /** A skill or card's name for the screen. */
-export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? id
+export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? titleVocab(id) ?? id
 
 export const answerOf = (a: ItemAnswer): string =>
   a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.kind === 'spot' ? (a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value)) : a.text
@@ -75,6 +81,8 @@ export function check(p: ServedProblem, resp: string): boolean {
   if (p.answer.kind === 'self') return resp === 'got' || resp === 'close'
   if (p.answer.kind === 'math') return judge(p.answer, resp) === 'right'
   if (p.answer.kind === 'choice') return resp === p.answer.text
+  // Another of the word's forms, or a small typo, is still the word; the screen says which (noteOn).
+  if (p.answer.kind === 'word') return ['right', 'form', 'spelling'].includes(judgeWord(p.answer, resp))
   if (p.answer.kind === 'yesno') {
     const r = resp.trim().toLowerCase()
     return r === 'yes' ? p.answer.value : r === 'no' ? !p.answer.value : false
@@ -100,11 +108,13 @@ export function check(p: ServedProblem, resp: string): boolean {
  * lowest terms: 6/8 for 3/4 wants simplifying, 0.75 wants writing as a
  * fraction. The screen says so and lets the learner fix it; nothing is scored
  * until the form is right or the value is wrong. Algebra has its own list of
- * things left to do (math/alg/judge.ts). Null for anything else.
+ * things left to do (math/alg/judge.ts). A typed word that means nearly the
+ * same as the one asked for isn't scored either. Null for anything else.
  */
-export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | MathFix
+export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | 'other-word' | MathFix
 export function formToFix(p: ServedProblem, resp: string): FormFix | null {
   if (p.answer.kind === 'math') { const v = judge(p.answer, resp); return v === 'right' || v === 'wrong' ? null : v }
+  if (p.answer.kind === 'word') return judgeWord(p.answer, resp) === 'near' ? 'other-word' : null
   if (p.answer.kind === 'mixed') {
     const m = parseMixed(resp), typed = m?.value ?? parseFraction(resp)?.value ?? (parseTyped(resp) ? fromDec(parseTyped(resp)!) : null)
     if (typed === null || !feq(typed, p.answer.value)) return null
@@ -130,5 +140,11 @@ export function misstepOf(p: ServedProblem, steps: readonly Step[], resp: string
   return null
 }
 
-/** A sentence about a common mistake a wrong math answer matches, or what's wrong with an English choice; or null. */
-export const slipIn = (p: ServedProblem, resp: string): string | null => p.answer.kind === 'choice' ? whyWrong(p.answer, resp) : (isMath(p.tech) && p.answer.kind !== 'self' ? slipOf(p as MathProblem, resp) : null)
+/** A sentence about a common mistake a wrong math answer matches, what's wrong with a choice, or what the word typed means; or null. */
+export function slipIn(p: ServedProblem, resp: string): string | null {
+  if (p.answer.kind === 'choice') return whyWrong(p.answer, resp) || null
+  if (p.answer.kind === 'word') return wordNote(p.answer, resp)
+  return isMath(p.tech) && p.answer.kind !== 'self' ? slipOf(p as MathProblem, resp) : null
+}
+/** What to say about an answer that counts as right but isn't quite what's asked for: how the word is spelled, or the form it takes. */
+export const noteOn = (p: ServedProblem, resp: string): string | null => (p.answer.kind === 'word' && check(p, resp) ? wordNote(p.answer, resp) : null)

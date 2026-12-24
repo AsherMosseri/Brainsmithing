@@ -25,6 +25,7 @@ describe('router', () => {
     expect(screenOf('/sprint')).toBe('sprint')
     expect(screenOf('/24')).toBe('game24')
     expect(screenOf('/games')).toBe('games')
+    expect(screenOf('/words')).toBe('words')
     expect(screenOf('/nope')).toBe('home')
     expect(screenOf('/')).toBe('home')
   })

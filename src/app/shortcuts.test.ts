@@ -61,6 +61,16 @@ describe('shortcuts', () => {
     expect(actionFor({ key: '5', target: body }, spot)).toBeNull()
     expect(actionFor({ key: 'Enter', target: body }, spot)).toEqual({ do: 'check' })
   })
+  it('sends a letter to a word’s box from anywhere on the screen, and leaves the box’s own typing alone', () => {
+    const word: Context = { single: true, input: 'word' }
+    expect(actionFor({ key: 'h', target: body }, word)).toEqual({ do: 'letter', key: 'h' })
+    expect(actionFor({ key: 'M', target: el('BUTTON') }, { ...word, single: false })).toEqual({ do: 'letter', key: 'M' })
+    expect(actionFor({ key: 'h', target: el('INPUT') }, word)).toBeNull()
+    expect(actionFor({ key: 'Enter', target: el('INPUT') }, word)).toBeNull()
+    expect(actionFor({ key: 'Escape', target: el('INPUT') }, word)).toEqual({ do: 'pause' })
+    expect(actionFor({ key: '3', target: body }, word)).toBeNull()
+    expect(actionFor({ key: 'c', metaKey: true, target: body }, word)).toBeNull()
+  })
   it('types a numeric keypad decimal as a point, and skips a thousands comma', () => {
     expect(actionFor({ key: ',', target: body }, keypad)).toBeNull()
     expect(actionFor({ key: ',', code: 'NumpadDecimal', target: body }, keypad)).toEqual({ do: 'type', key: '.' })

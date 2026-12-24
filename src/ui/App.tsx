@@ -18,6 +18,7 @@ import { SessionScreen } from './Session.tsx'
 import { SettingsScreen } from './Settings.tsx'
 import { SprintScreen } from './Sprint.tsx'
 import { Stats } from './Stats.tsx'
+import { WordsScreen } from './Words.tsx'
 
 let booting: Promise<Booted> | null = null
 const router = createRouter()
@@ -51,7 +52,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', words: 'Your words – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -70,6 +71,7 @@ function Screens() {
     case 'sprint': return <SprintScreen />
     case 'game24': return <Game24Screen />
     case 'games': return <GamesScreen />
+    case 'words': return <WordsScreen />
     default: return <Home />
   }
 }

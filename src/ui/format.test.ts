@@ -46,5 +46,6 @@ describe('what a block is called', () => {
   it('names English like math, without its long titles', () => {
     expect((['lesson', 'practice', 'rebuild', 'check'] as const).map((k) => blockLabel(k, 'en.g.b06', 'en'))).toEqual(['English lesson', 'English practice', 'Refresher', 'English check'])
     expect(blockLabel('check', undefined, 'ma')).toBe('Math check')
+    expect((['close', 'dive'] as const).map((k) => blockLabel(k, undefined, 'vo'))).toEqual(['Word of the day', 'Word parts'])
   })
 })

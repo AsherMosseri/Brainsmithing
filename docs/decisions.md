@@ -561,3 +561,51 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 
 **177. Boards on a small phone.** Every key and button is 44 px or more. At 320 px a 9 by 9 square is 31 px and an 8 by 8 nonogram square is 30, as large as the width allows; the others are 44 or more. On a number board a tap only picks the square, and full-size keys fill it. On a nonogram a tap marks the square, since picking and then marking would be two taps for each of 64; the same tap again takes it back, and so does Undo.
 - **Keyboard and screen reader.** Tab reaches a board once and the arrow keys move in it. Each square's name says its place, what's in it, its notes, and any sign or cage that touches it; clues outside the squares are a list before the board. One-letter keys follow the shortcuts setting.
+
+## Words
+
+**180. A word bank of our own: 393 words and 60 word parts, with a word's life in one line.** The words were picked for reading and schoolwork (mitigate, tenuous, corroborate), and every meaning, example and note was written for the app; no published list was copied.
+- **Each word has** its part of speech, a plain meaning, how it's said, its parts or its story where they're true and help, common partners, a note where it's easily misused, near synonyms, two examples and four more sentences with a gap. The plan's word list (NGSL and NAWL) and its dictionary checks aren't used: the meanings were written and checked by hand, and the respellings against CMUdict's stresses and syllables, which isn't in the app.
+- **A life:** met at a session's close, typed the next day (which makes its card), then whenever FSRS says, at the plan's 0.85 for vocabulary.
+- **Left out for now:** passages, essays, spelling, trivia and audio.
+
+**181. A review is typed; practice is chosen.** A review shows a sentence with a gap, the word's first letter and its meaning. Six sentences a word, the one used least goes first, so nothing repeats until all six have been seen.
+- **What counts.** The word in any of its forms, or a small slip in its spelling (one letter, or two in a word of ten letters or more), is right, and the screen says how it's spelled or which form the sentence takes. A near synonym isn't scored: "That means nearly the same", and another try. A different word is a miss, even one letter away, so a list of real look-alikes (precedent and president, adverse and averse) is kept beside the bank.
+- **"I don't remember it"** is a plain link. The word comes back before the session ends, in another sentence.
+- **Choices** (a gap, the closest meaning, which meaning here) are practice only and move no card. Where choices would mix "a" and "an", the sentence says "a(n)".
+
+**182. The system keyboard, on this one kind of question.** The app has no letter pad, and one at 320 px would have keys well under 44 px, so a word is typed in a plain box with suggestions, correction and capitals off.
+- **It never opens by itself.** The question takes focus, as everywhere, and the keyboard comes when the box is tapped. With a hardware keyboard the first letter typed goes to the box from anywhere. The keyboard's Go and Enter check, Escape pauses, and after an answer focus moves to Next, which puts the keyboard away.
+- **Every other question still has no box.** The other one in the app that takes words is the search on the word list. A browser test looks for any other on the way through a session.
+- **Words are together at the start of the review,** so the keyboard comes up once.
+
+**183. The word of the day is the session's last minute.** One new word, whole on one screen, then one question with choices. It's the only source of new words.
+- **"I know this one"** puts a word aside for good and shows the next, twice a day at most. The word list has it, with "Review it anyway". **"Not today"** records nothing.
+- **Not** on a first day, on Pause, in wind-down, after bedtime or in catch-up. Anything missed earlier is asked again before it, so it's really last.
+- **The first question isn't a review.** Right after reading the meaning it says little, so the card waits for the next day's typed one.
+
+**184. Words come off the top of the review, up to a third of it.** By count and by time; room the other subjects leave goes to more words. They're in light review and catch-up too.
+
+**185. The load, simulated for a year,** with math, English and FTC on and a learner who recalls words as often as the scheduler expects:
+
+| Session | Words met by day 91, 182, 273, 365 | Typed a day, by quarter | Minutes a day on words, last quarter | Session, median and 95th percentile | The same without words |
+|---|---|---|---|---|---|
+| 10 minutes | 89, 163, 229, 279 | 2.9, 4.5, 4.6, 5.5 | 2.9 | 8.8 and 11.9 | 9.0 and 11.9 |
+| 20 minutes | 90, 181, 272, 364 | 2.8, 4.6, 5.7, 6.2 | 3.3 | 16.8 and 22.7 | 14.3 and 22.1 |
+| 30 minutes | 90, 181, 272, 364 | 3.1, 5.3, 6.2, 6.8 | 3.6 | 18.6 and 26.1 | 15.9 and 22.7 |
+
+- **Intake gives way at ten minutes.** With a new word every day, 37 were waiting for review by the year's end. So a new word waits while more than two days' share is due (8, 16 or 24 words). Then ten minutes has a word a day for three months and about five a week after, with 13 waiting at the most. Longer sessions never hit the limit.
+- **The others keep their pace.** At ten minutes, 102 math skills started in the year against 105, 24 English against 26, and 102 FTC dives against 103. The close's 45 seconds come out of the deep part, but a lesson or a check that would have fit still goes ahead.
+
+**186. Word parts take about one of English's turns in five.** Sixteen prefixes, eight suffixes and thirty-six roots, in the order they're useful. A turn explains up to three, asks about each twice, then mixes in older ones and words met lately.
+- **Questions:** an unfamiliar word worked out from its part and its sentence, the form a sentence needs (analyze, analysis), and what the part means. The words asked about are never the ones the explanation lists.
+- **Practice only,** with no cards: what lasts is the words. A turn comes 20 days after the last at ten minutes and 10 otherwise, never before English's first lesson, and never in the middle of one. All 60 take about 200 days at twenty minutes, and 48 are done in a year at ten.
+
+**187. A subject and a switch of its own.** Words are logged under "vo", so being good at them doesn't move English's grammar estimate, or the other way. "Word of the day" is its own switch, on by default, since someone may want either without the other. Word parts need both.
+- **Old logs fold to the same state.** The graph is unchanged, so FOLD_VERSION stays 11. A test folds a year's log with the word answers and without them, and every other subject comes out the same.
+- **A session with words in it is saved as version 5.** An app from before words refuses it and starts fresh, with every answer kept. This one carries on versions 1 to 5.
+- **No rule changed.** A word's answer is a review event (`rv`) like an FTC card's.
+
+**188. Checked by code written apart from the bank.** It reads the printed question: four choices and one right, all in the gap's form and part of speech, none a listed near synonym, none told apart by "a" or "an" or by whether it can be counted, no answer showing, no sentence twice, parts that are really in the word. What code can't check is whether a second choice could be defended, so `scripts/words-blind.ts` writes every question with choices, mixed and without answers, for a separate reader.
+
+**189. The bank is a file of its own,** 383 KB (151 KB compressed), fetched when a session, the word list or a flagged word needs it, and in the offline copy from the start. A failed load says so and can be tried again. Stats shows how many words are being learned and known and how reviews go, with the list of all of them, searchable by spelling or meaning.

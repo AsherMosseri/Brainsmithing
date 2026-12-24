@@ -13,6 +13,8 @@ import { byId } from '../gen/mental/index.ts'
 import type { Tier } from '../gen/mental/types.ts'
 import { genParts, reportLine } from '../gen/mental/report.ts'
 import { cardById, genById } from '../subjects/ftc/catalog.ts'
+import { makePart, makeWord, wordsLoaded, wordVersion, type Ask } from '../gen/words/words.ts'
+import { isPart, isVocab, known } from '../subjects/words/catalog.ts'
 import { answerOf, titleOf } from '../subjects/items.ts'
 import type { Stored } from '../sync/events.ts'
 
@@ -20,6 +22,7 @@ const num = (s: string) => (/^-?[\d.]+(\/\d+)?$/.test(s) ? display(s.replace('-'
 
 /** The version of a generator, technique or card that's in the app now. */
 const current = (id: string): number | undefined => {
+  if (isVocab(id)) return wordVersion(id.split('#')[0])
   const card = cardById.get(id)
   return card ? card.v ?? 1 : byId.get(id)?.v ?? mathById.get(id)?.v ?? (englishSkill.has(id) ? englishVersion(id) : undefined) ?? genById.get(id)?.v
 }
@@ -42,6 +45,14 @@ function pictureOf(e: Extract<Stored, { k: 'at' }>): Pictured | null {
   return answer.kind === 'spot' && markable(diagram) ? { diagram, mark: spotAt(diagram, e.resp), right: spotAt(diagram, e.ans) } : { diagram }
 }
 
+/** A question about a word or a word part, by its item id ("vo.mitigate#t2"): asked again from the bank, once that's in. */
+function wordQuestion(item: string): { prompt: string; ans: string } | null {
+  const [id, ask] = item.split('#')
+  if (!isVocab(id) || !ask || !wordsLoaded() || !known(id)) return null
+  const p = (isPart(id) ? makePart : makeWord)(id, ask as Ask, 0)
+  return { prompt: p.prompt, ans: p.answer.text }
+}
+
 /** An answer marked "I was right" or reported. */
 export function markedRow(e: Stored): MarkedRow | null {
   if (e.k === 'at') {
@@ -54,6 +65,10 @@ export function markedRow(e: Stored): MarkedRow | null {
     }
   }
   if (e.k !== 'rv') return null
+  if (isVocab(e.card)) {
+    const q = replaced(`${e.item}@${e.cv}`) ? null : wordQuestion(e.item), resp = e.resp || 'nothing'
+    return q && { ...q, resp, from: `${e.item}, version ${e.cv}`, report: (note) => reportLine({ gen: `${e.item}@${e.cv}`, prompt: q.prompt, ans: q.ans, resp, note }) }
+  }
   const card = cardById.get(e.card), gen = `${e.card}@${e.cv}`
   if (!card || replaced(gen)) return null
   const ans = answerOf(card.a), resp = e.resp ?? ''
@@ -68,8 +83,8 @@ export function flaggedRow(key: string, x: Derived['items'][string]): { title: s
   const card = cardById.get(tech), tier = t === undefined ? undefined : Number(t)
   const range = tier === undefined ? undefined : byId.get(tech)?.ranges[tier - 1]
   return {
-    title: card ? card.q : titleOf(tech),
-    detail: `${range ? `${range}: missed` : 'Missed'} ${x.wrong} of ${x.n} though expected right. From ${card ? `card ${tech}, version ${v}` : `${gen}, tier ${tier}`}.`,
+    title: card ? card.q : isVocab(tech) ? wordQuestion(tech)?.prompt ?? `A question about ${titleOf(tech.split('#')[0])}` : titleOf(tech),
+    detail: `${range ? `${range}: missed` : 'Missed'} ${x.wrong} of ${x.n} though expected right. From ${card || isVocab(tech) ? `${card ? 'card ' : ''}${tech}, version ${v}` : `${gen}, tier ${tier}`}.`,
     report: reportLine({ gen, ...(tier === undefined ? {} : { tier }), note: `missed ${x.wrong} of ${x.n}, mean predicted ${(x.p / x.n).toFixed(2)}` }),
   }
 }

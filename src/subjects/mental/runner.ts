@@ -17,6 +17,9 @@
 //   lessons add problems one at a time as the learner climbs (math/lesson.ts),
 //   and their checks pick each question from the answers so far (math/check.ts,
 //   english/check.ts).
+// - Words are cards with several sentences each, typed in reviews: no twin, the
+//   same retries. A new one is met at the close; its first question there is
+//   practice, and the next day's typed review makes its card.
 
 import { studyDay } from '../../engine/day.ts'
 import { fold, type Derived } from '../../engine/fold.ts'
@@ -40,13 +43,16 @@ import { luck } from '../english/items.ts'
 import { chooseEnglish, dueEnglish, ENGLISH_STREAK, englishLessonSeconds, englishLessonSlots } from '../english/plan.ts'
 import { cardById, DRILL_SKILLS, dueCards, FTC } from '../ftc/catalog.ts'
 import { GRAPH } from '../graph.ts'
-import { answerText, check, misstepOf, serve, slipIn, stepsOf, type Served } from '../items.ts'
+import { answerText, check, misstepOf, noteOn, serve, slipIn, stepsOf, type Served } from '../items.ts'
 import { COURSE_KEY, isMath, MATH, type Course } from '../math/catalog.ts'
 import { checkBegun, extraProblem, nextQuestion, outcome, SLOW } from '../math/check.ts'
 import { climb, type Rung } from '../math/lesson.ts'
 import { askedKeys } from '../math/items.ts'
 import { chooseMath, dueMath, lessonSeconds, mathLessonSlots } from '../math/plan.ts'
 import { mathById } from '../../gen/math/index.ts'
+import { canPass, dueVocab, isPart, isVocab, known, nextWord, VOCAB } from '../words/catalog.ts'
+import { meetSlots, partsSlots } from '../words/plan.ts'
+import { wordKey, wordsLoaded, wordVersion } from '../../gen/words/words.ts'
 import { SUBJECT } from './catalog.ts'
 import { alternatives, chooseLesson, dueTechs, GATE, lessonSlots, type Alternative } from './plan.ts'
 
@@ -78,10 +84,10 @@ export interface RunnerDeps {
  * app from before math can't carry on, so it starts a fresh one instead.
  * 3: the same, from when math can have stories, algebra or a picture in it, or
  * be answered on the picture. A version from before those can't show them, so
- * it starts fresh too. 4: the same, from when there can be English in it. This
- * version carries on all four.
+ * it starts fresh too. 4: the same, from when there can be English in it. 5:
+ * the same, from when there can be words. This version carries on all five.
  */
-export type SnapVersion = 1 | 2 | 3 | 4
+export type SnapVersion = 1 | 2 | 3 | 4 | 5
 
 /** A lesson under way: every answer for the frustration guard, and its graded problems (with their tiers, for math's climb). */
 interface Lesson { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean; tier?: Tier }[]; /** Stopped by the guard: no more problems. */ over?: true }
@@ -120,6 +126,8 @@ export interface SessionSnap {
   recentMath?: boolean[]
   /** Absent in snapshots saved before English. */
   recentEn?: boolean[]
+  /** Absent in snapshots saved before words. */
+  recentWords?: boolean[]
   asked?: string[]
   checked?: number
   lesson: Lesson | null
@@ -130,10 +138,10 @@ export interface SessionSnap {
 /** Subjects whose lessons climb, whose checks go by the answers so far, and whose skills are in a map. */
 const mapped = (id: string) => isMath(id) || isEnglish(id)
 const hasSkill = (id: string) => (isMath(id) ? mathById.has(id) : englishSkill.has(id))
-/** Whether this version of the app has every math and English skill a saved session holds: a version put back after a newer one may not. */
+/** Whether this version of the app has every math and English skill, and every word, a saved session holds: a version put back after a newer one may not. */
 function servable(snap: SessionSnap): boolean {
   const shown = snap.view && 'served' in snap.view ? [snap.view.served.slot] : []
-  return [...snap.plan.blocks.flatMap((b) => b.slots), ...snap.queue, ...shown].every((x) => !mapped(x.tech) || hasSkill(x.tech))
+  return [...snap.plan.blocks.flatMap((b) => b.slots), ...snap.queue, ...shown].every((x) => (mapped(x.tech) ? hasSkill(x.tech) : !wordsLoaded() || x.tech === VOCAB || known(x.tech)))
 }
 
 /**
@@ -156,6 +164,8 @@ export type View =
   /** `subject` is set on math's and English's blocks; `canSkip` offers "I haven't learned this". */
   | { type: 'item'; served: Served; block: BlockKind; n: number; subject?: string; canSkip?: true }
   | { type: 'explain'; served: Served; block: 'lesson' | 'rebuild' | 'new' | 'dive'; subject?: string }
+  /** The word of the day, before its question. `canPass`: "I know this one" is still offered today. */
+  | { type: 'meet'; word: string; block: 'close'; subject: string; canPass: boolean }
   /** What a check is, before its first question. */
   | { type: 'intro'; block: 'check'; subject: string; questions: number; first: boolean }
   /** `rest`: a check or lesson that isn't finished, and goes on another day. */
@@ -174,6 +184,8 @@ export interface Feedback {
   gate?: 'passed' | 'failed' | 'setback'
   /** What the wrong answer looks like it came from, when it matches a mistake the code knows. */
   slip?: string
+  /** Something to know about a right answer: how the word typed is spelled, or the form the sentence takes. */
+  note?: string
   /** Answered "I haven't learned this". */
   never?: boolean
   /** The lesson's opening questions showed the skill is known already, so the lesson ends. */
@@ -195,22 +207,23 @@ export interface Pending {
 
 const BLK_TARGET: Record<BlockKind, TargetKind> = {
   baseline: 'placement', warmup: 'warmup', review: 'review', lesson: 'practice', practice: 'practice', rebuild: 'practice',
-  new: 'review', recall: 'review', dive: 'practice', check: 'placement',
+  new: 'review', recall: 'review', dive: 'practice', check: 'placement', close: 'practice',
 }
 
 /** The subject whose Harder / Same / Easier a block's end sets: the block's own, FTC for a dive, mental math for its blocks and the review. */
 const blockSubject = (b: { kind: BlockKind; subject?: string }) => b.subject ?? (b.kind === 'dive' ? FTC : SUBJECT)
-/** Teaching and recalling today's new cards, and placement, have no difficulty to rate. */
-const rated = (k: BlockKind) => k !== 'baseline' && k !== 'new' && k !== 'recall' && k !== 'check'
+/** Teaching and recalling today's new cards, placement, and words have no difficulty to rate. */
+const rated = (b: { kind: BlockKind; subject?: string }) => !['baseline', 'new', 'recall', 'check', 'close'].includes(b.kind) && b.subject !== VOCAB
 /** Seconds per item for feedback, counted against a block's budget. */
 const FEEDBACK_MS = 3000
 const RETRY_AFTER = 3
 const SLOW_FACTOR = 1.5
 
-/** Whether a saved math problem's or English question's generator is still the one that made it: its working comes from that code. */
+/** Whether a saved math problem's or English question's generator, or a word's version, is still the one that made it: its working comes from that code. */
 function canShow(view: View | null): boolean {
   if (view?.type !== 'item' && view?.type !== 'explain') return true
-  const { skill, gen } = view.served
+  const { skill, gen, card, cv } = view.served
+  if (card && isVocab(card)) return !wordsLoaded() || cv === wordVersion(card)
   return isMath(skill) ? gen === `${skill}@${mathById.get(skill)?.v}` : !isEnglish(skill) || gen === `${skill}@${englishVersion(skill)}`
 }
 
@@ -232,6 +245,7 @@ export class MentalSession {
   private recentFtc: boolean[] = []
   private recentMath: boolean[] = []
   private recentEn: boolean[] = []
+  private recentWords: boolean[] = []
   /** Math prompts, story frames and English sentences seen this session, so none is asked twice. */
   private asked = new Set<string>()
   /** Check questions answered; the Done screen counts them apart. */
@@ -261,10 +275,10 @@ export class MentalSession {
   snapshot(): SessionSnap {
     const holds = (subject: string) => this.plan.blocks.some((b) => b.subject === subject || b.slots.some((x) => subjectOf(x.tech) === subject))
     return structuredClone({
-      v: holds(ENGLISH) ? 4 : holds(MATH) ? 3 : 1, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
+      v: holds(VOCAB) ? 5 : holds(ENGLISH) ? 4 : holds(MATH) ? 3 : 1, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
       lastRecId: this.lastRecId, key: sessionKey(this.d), bi: this.bi, queue: this.queue, blockMs: this.blockMs, view: this.view,
       answeredCurrent: this.answeredCurrent, pending: this.pending, retries: this.retries, endRetry: this.endRetry,
-      wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, recentFtc: this.recentFtc, recentMath: this.recentMath, recentEn: this.recentEn,
+      wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, recentFtc: this.recentFtc, recentMath: this.recentMath, recentEn: this.recentEn, recentWords: this.recentWords,
       asked: [...this.asked], checked: this.checked, lesson: this.lesson,
       placement: [...this.placement], lastEvent: this.lastEvent,
     })
@@ -276,7 +290,7 @@ export class MentalSession {
    * since it was saved (see sessionKey).
    */
   static restore(deps: RunnerDeps, snap: SessionSnap): MentalSession | null {
-    if (![1, 2, 3, 4].includes(snap.v) || snap.seed !== deps.seed || !servable(snap) || !canShow(snap.view)) return null
+    if (![1, 2, 3, 4, 5].includes(snap.v) || snap.seed !== deps.seed || !servable(snap) || !canShow(snap.view)) return null
     if (snap.day !== studyDay(new Date(deps.now()))) return null
     if (snap.key === undefined ? (deps.derived.last?.id ?? null) !== snap.lastRecId : sessionKey(deps.derived) !== snap.key) return null
     const s = new MentalSession(deps, snap.plan)
@@ -296,6 +310,7 @@ export class MentalSession {
     s.recentFtc = snap.recentFtc ?? []
     s.recentMath = snap.recentMath ?? []
     s.recentEn = snap.recentEn ?? []
+    s.recentWords = snap.recentWords ?? []
     s.asked = new Set(snap.asked ?? [])
     s.checked = snap.checked ?? 0
     s.lesson = snap.lesson
@@ -325,7 +340,7 @@ export class MentalSession {
   }
   private today() { return studyDay(new Date(this.deps.now())) }
   private get block(): Block | undefined { return this.plan.blocks[this.bi] }
-  private recentIn(subject: string) { return subject === FTC ? this.recentFtc : subject === MATH ? this.recentMath : subject === ENGLISH ? this.recentEn : this.recent }
+  private recentIn(subject: string) { return subject === FTC ? this.recentFtc : subject === MATH ? this.recentMath : subject === ENGLISH ? this.recentEn : subject === VOCAB ? this.recentWords : this.recent }
   private bias(subject = SUBJECT) { const v = this.d.settings[`bias.${subject}`]?.val; return typeof v === 'number' ? v : 0 }
 
   async start(): Promise<View> {
@@ -359,14 +374,23 @@ export class MentalSession {
       b.slots = lessonSlots(pick.tech)
       delete b.defer
     }
+    if (b.defer === 'parts') { b.slots = partsSlots(this.d, this.r); delete b.defer }
+    if (b.defer === 'word') {
+      const id = nextWord(this.d)
+      b.slots = id ? meetSlots(id) : []
+      delete b.defer
+    }
+    if (b.subject === VOCAB && !b.slots.length) return this.enterBlock(i + 1)
     this.queue = [...b.slots]
     if (b.kind === 'lesson' && b.tech) {
       this.lesson = { tech: b.tech, answers: [], gate: [] }
       await this.rec({ k: 'mk', skill: b.tech, mark: 'started' })
     }
     if (b.kind === 'rebuild' && b.tech) await this.rec({ k: 'mk', skill: b.tech, mark: 'rebuilt' })
-    if (b.kind === 'dive') await this.rec({ k: 'mk', skill: FTC, mark: 'dive' })
-    if (b.subject && b.kind !== 'rebuild') await this.rec({ k: 'mk', skill: b.subject, mark: 'dive' })
+    if (b.kind === 'dive' && !b.subject) await this.rec({ k: 'mk', skill: FTC, mark: 'dive' })
+    // A turn at word parts is English's turn too.
+    if (b.kind === 'dive' && b.subject === VOCAB) await this.rec({ k: 'mk', skill: ENGLISH, mark: 'dive' })
+    if (b.subject && b.kind !== 'rebuild' && b.kind !== 'close') await this.rec({ k: 'mk', skill: b.subject, mark: 'dive' })
     return this.advance()
   }
 
@@ -415,13 +439,19 @@ export class MentalSession {
   }
 
   private serveSlot(slot: Slot, block: BlockKind) {
+    if (slot.role === 'meet') {
+      this.view = { type: 'meet', word: slot.tech, block: 'close', subject: VOCAB, canPass: canPass(this.d, this.today()) }
+      return
+    }
     const pt = this.targetFor(slot, block)
     const served: Served = { ...serve(slot, this.d, pt, this.r, this.asked), pt }
     if (isMath(slot.tech)) for (const k of askedKeys(served.problem)) this.asked.add(k)
     // An English explanation shows its own examples, not the sentence drawn for its slot.
     const sentence = isEnglish(slot.tech) && slot.role !== 'explain' ? sentenceKey(served.problem) : null
     if (sentence) this.asked.add(sentence)
-    const subject = this.block?.subject
+    if (isVocab(slot.tech) && slot.role !== 'explain') this.asked.add(wordKey(served.problem))
+    // A miss from earlier, asked again before the word of the day, isn't part of the close.
+    const subject = this.block?.kind === 'close' && block !== 'close' ? undefined : this.block?.subject
     const own = subject ? { subject } : {}
     this.answeredCurrent = false
     const explainAs = block === 'rebuild' || block === 'new' || block === 'dive' ? block : 'lesson'
@@ -448,6 +478,12 @@ export class MentalSession {
     const b = this.block
     if (this.pending) { this.serveSlot(this.pending.slot, b?.kind ?? 'review'); return }
     // Retries wait out a lesson rather than interrupt its gate, and a check, which teaches nothing.
+    // The word of the day comes last: anything missed is asked again before it.
+    if (b?.kind === 'close') {
+      this.gatherRetries()
+      const tech = this.endRetry.shift()
+      if (tech) { this.pending = { slot: { tech, role: 'retry' } }; this.serveSlot(this.pending.slot, 'review'); return }
+    }
     const due = b?.kind === 'lesson' || b?.kind === 'check' ? -1 : this.retries.findIndex((x) => (x.after ?? 0) <= this.answered)
     if (due !== -1 && b) { this.pending = this.retries.splice(due, 1)[0]; this.serveSlot(this.pending.slot, b.kind); return }
     if (this.wrapping) {
@@ -462,6 +498,7 @@ export class MentalSession {
     const slot = next && b.kind === 'check' ? this.checkSlot(next) : next
     if (slot) { this.serveSlot(slot, b.kind); return }
     if (await this.nextLesson(b)) return this.advance()
+    if (b.kind === 'close') return this.enterBlock(this.bi + 1)
     await this.endBlock()
   }
 
@@ -489,8 +526,8 @@ export class MentalSession {
     if (b.kind === 'check') await this.settleCheck()
     const rest = b.subject !== undefined && (b.kind === 'check' ? this.checkLeft : b.kind === 'lesson' && b.tech !== undefined && this.lessonCut)
     const nudged = nudgeBias(this.bias(subject), this.recentIn(subject).slice(-10))
-    if (rated(b.kind) && nudged !== this.bias(subject)) await this.rec({ k: 'st', key: `bias.${subject}`, val: nudged })
-    this.view = { type: 'block-end', block: b.kind, rate: rated(b.kind), ...(b.subject ? { subject: b.subject } : {}), ...(rest ? { rest: true } : {}) }
+    if (rated(b) && nudged !== this.bias(subject)) await this.rec({ k: 'st', key: `bias.${subject}`, val: nudged })
+    this.view = { type: 'block-end', block: b.kind, rate: rated(b), ...(b.subject ? { subject: b.subject } : {}), ...(rest ? { rest: true } : {}) }
   }
 
   /** The math or English lesson ran out of time part-way up: neither passed, nor out of tries, nor stopped, nor placed by its opening questions. */
@@ -524,6 +561,28 @@ export class MentalSession {
   /** Continue past an explanation, or past feedback to the next item. */
   async next(): Promise<View> {
     if (this.view?.type === 'item' && !this.answeredCurrent) throw new Error('answer the item first')
+    if (this.view?.type === 'meet') await this.rec({ k: 'mk', skill: this.view.word, mark: 'started' })
+    if (this.view?.type === 'explain' && isPart(this.view.served.slot.tech)) await this.rec({ k: 'mk', skill: this.view.served.slot.tech, mark: 'started' })
+    await this.advance()
+    await this.persist()
+    return this.current()
+  }
+
+  /** "I know this one": the word is put aside, and the next one shown. */
+  async knowWord(): Promise<View> {
+    if (this.view?.type !== 'meet' || !this.view.canPass) throw new Error('no word to pass over')
+    await this.rec({ k: 'mk', skill: this.view.word, mark: 'placed' })
+    const id = nextWord(this.d)
+    this.queue = id ? meetSlots(id) : []
+    await this.advance()
+    await this.persist()
+    return this.current()
+  }
+
+  /** "Not today": nothing is recorded, and the same word is there tomorrow. */
+  async skipWord(): Promise<View> {
+    if (this.view?.type !== 'meet') throw new Error('no word to skip')
+    this.queue = []
     await this.advance()
     await this.persist()
     return this.current()
@@ -531,8 +590,11 @@ export class MentalSession {
 
   private async wrap(): Promise<void> {
     this.wrapping = true
-    for (const x of this.retries.splice(0)) if (!this.endRetry.includes(x.slot.tech)) this.endRetry.push(x.slot.tech)
+    this.gatherRetries()
     return this.advance()
+  }
+  private gatherRetries() {
+    for (const x of this.retries.splice(0)) if (!this.endRetry.includes(x.slot.tech)) this.endRetry.push(x.slot.tech)
   }
 
   private async finish(): Promise<void> {
@@ -541,7 +603,7 @@ export class MentalSession {
       const today = this.today()
       // Only what a session would ask: FTC cards with FTC off, or held back by a Team Update, would keep catch-up on for good.
       const on = settingsOf(this.d)
-      const left = dueTechs(this.d, today).length + (on.ftc ? dueCards(this.d, today).length : 0) + (on.math ? dueMath(this.d, today).length : 0) + (on.english ? dueEnglish(this.d, today).length : 0)
+      const left = dueTechs(this.d, today).length + (on.ftc ? dueCards(this.d, today).length : 0) + (on.math ? dueMath(this.d, today).length : 0) + (on.english ? dueEnglish(this.d, today).length : 0) + (on.words ? dueVocab(this.d, today).length : 0)
       await this.rec({ k: 'ss', phase: 'end', left, day: this.day })
       if (left === 0 && this.d.settings.catchup?.val === true) await this.rec({ k: 'st', key: 'catchup', val: false })
     }
@@ -653,7 +715,7 @@ export class MentalSession {
     const self = problem.answer.kind === 'self'
     const ev = served.card !== undefined
       ? await this.rec({
-        k: 'rv', card: served.card, item: served.card, skill: served.skill, b: problem.b, cv: cardById.get(served.card)?.v ?? 1, g, ok, ms,
+        k: 'rv', card: served.card, item: served.item ?? served.card, skill: served.skill, b: problem.b, ...(problem.answer.kind === 'choice' && served.item ? { c: luck(problem.answer) } : {}), cv: served.cv ?? cardById.get(served.card)?.v ?? 1, g, ok, ms,
         vis: opts.visible, ...(hinted ? { hint: true } : {}), ...(self ? { self: true } : {}), blk, resp,
       })
       : await this.rec({
@@ -708,10 +770,11 @@ export class MentalSession {
     const steps = checking ? [] : stepsOf(served)
     const misstep = ok ? null : misstepOf(problem, steps, resp)
     const slip = ok || checking ? null : slipIn(problem, resp)
+    const note = ok && !checking ? noteOn(problem, resp) : null
     await this.persist()
     return {
       ok, answer: answerText(problem), steps, misstep, twin: this.pending !== null, gate, stopped, retry, eventId: ev.id,
-      ...(slip ? { slip } : {}), ...(resp === NOT_LEARNED ? { never: true } : {}), ...(placed ? { placed } : {}),
+      ...(slip ? { slip } : {}), ...(note ? { note } : {}), ...(resp === NOT_LEARNED ? { never: true } : {}), ...(placed ? { placed } : {}),
     }
   }
 

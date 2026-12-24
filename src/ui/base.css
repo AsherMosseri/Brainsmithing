@@ -113,6 +113,23 @@ a { color: var(--accent); }
 .choices.stacked button.wrong { border-color: var(--wrong); border-width: 2px; }
 .choices.stacked .right .glyph { color: var(--right); }
 .choices.stacked .wrong .glyph { color: var(--wrong); }
+/* A typed word, with the device's own keyboard: at 16px or more, so iOS doesn't zoom in on it. */
+.word-box input { width: 100%; max-width: 16em; min-height: 52px; margin-top: 18px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; font-family: var(--font-read); font-size: 1.4rem; }
+.word-box input[readonly] { color: var(--mute); }
+.page-title.word { font-family: var(--font-read); font-size: 2.2rem; font-weight: 500; overflow-wrap: anywhere; }
+.example { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--line); font-family: var(--font-read); font-size: 1.1rem; line-height: 1.5; max-width: 34em; text-wrap: pretty; }
+.word-part { margin-top: 16px; }
+.pieces { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.piece { font-family: var(--font-read); font-weight: 600; }
+.find { display: grid; gap: 6px; margin: 16px 0 10px; max-width: 24em; }
+.find input { min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: inherit; font-size: 1.05rem; }
+.words li { border-bottom: 1px solid var(--line); }
+.words h2 { font-size: inherit; font-weight: inherit; }
+.words h2 button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 0; background: none; border: 0; color: inherit; text-align: left; }
+.words .k { flex: 1; min-width: 0; font-family: var(--font-read); font-size: 1.12rem; overflow-wrap: anywhere; }
+.words .k small { display: block; font-family: var(--font-ui); font-size: .88rem; color: var(--mute); }
+.words .v { flex: none; color: var(--mute); }
+.word-open { padding-bottom: 16px; }
 /* The place to fill in a sentence. */
 .blank { display: inline-block; width: 4em; max-width: 30vw; border-bottom: 2px solid currentColor; }
 .filled { text-decoration: underline; text-decoration-color: var(--right); text-decoration-thickness: 2px; text-underline-offset: 4px; }

@@ -33,8 +33,15 @@ export interface Choice {
 /** Picked from several choices, already in the order shown. `text` is the right one, and the log keeps choices by their words. */
 export interface ChoiceAnswer { kind: 'choice'; text: string; options: Choice[] }
 
-/** What a served item can ask for: a generator's answer (math's can be algebra), English's choice, or a card's self-rated one. */
-export type ItemAnswer = Answer | MathAnswer | ChoiceAnswer | SelfAnswer
+/**
+ * A vocabulary word, typed. `text` is the form the sentence takes. Its other
+ * `forms`, and a small misspelling, count as the word; one `near` it in meaning
+ * isn't scored; and `not` holds real words a letter away, which are wrong.
+ */
+export interface WordAnswer { kind: 'word'; text: string; forms: string[]; near: string[]; not: string[] }
+
+/** What a served item can ask for: a generator's answer (math's can be algebra), a choice, a typed word, or a card's self-rated one. */
+export type ItemAnswer = Answer | MathAnswer | ChoiceAnswer | WordAnswer | SelfAnswer
 
 /** One worked line, shown after a miss with the learner's own numbers. Algebra in it sits between backticks (math/alg/expr.ts). */
 export interface Step {

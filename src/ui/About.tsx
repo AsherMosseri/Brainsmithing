@@ -43,13 +43,14 @@ export function About() {
       <h1 className="page-title" tabIndex={-1}>About Brainsmithing</h1>
       <div className="prose">
         <p>A learning app that picks what to work on each day: short sessions that mix quick practice with deeper lessons, reviewed just before you’d forget. No streaks, no levels, nothing that nags.</p>
-        <p>Questions in mental math and math are made by code, so they never run out, and every one is checked by a second, independent calculation. The English sentences are written by hand, and code checks that each question has one right choice.</p>
+        <p>Questions in mental math and math are made by code, so they never run out, and every one is checked by a second, independent calculation. The English sentences are written by hand, and code checks that each question has one right choice. The word bank is written by hand too: meanings, word parts and examples, with the same kind of check.</p>
       </div>
       <section className="section">
         <h2>Credits</h2>
         <ul className="rows">
           <li><span className="k">Mental-math explanations<small>Written for Brainsmithing and checked by code and a blind solver. CC BY-SA 4.0.</small></span></li>
           <li><span className="k">English sentences and lessons<small>Written for Brainsmithing and checked by code. CC BY-SA 4.0.</small></span></li>
+          <li><span className="k">Words and word parts<small>Chosen and written for Brainsmithing and checked by code. CC BY-SA 4.0.</small></span></li>
           <li><span className="k">Scheduling<small>ts-fsrs (MIT) and srs-kit (BSD-3-Clause), from the Open Spaced Repetition project.</small></span></li>
           <li><span className="k">Type<small>Alegreya and Alegreya Sans by the Alegreya Project Authors (Huerta Tipográfica), SIL Open Font License 1.1: <a href="/fonts/OFL-Alegreya.txt" target="_blank" rel="noopener">Alegreya</a>, <a href="/fonts/OFL-AlegreyaSans.txt" target="_blank" rel="noopener">Alegreya Sans</a>.</small></span></li>
           <li><span className="k">Algebra display<small>KaTeX (MIT), with fonts by Design Science and Khan Academy, SIL Open Font License 1.1: <a href="/fonts/OFL-KaTeX.txt" target="_blank" rel="noopener">KaTeX fonts</a>.</small></span></li>
