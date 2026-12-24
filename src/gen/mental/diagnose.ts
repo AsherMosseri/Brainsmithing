@@ -13,6 +13,7 @@
 // carry no running value, so they are never blamed.
 
 import { abs, add, cmp, eq, neg, sub, type Dec } from '../dec.ts'
+import { feq, type Frac } from '../frac.ts'
 import type { Step } from './types.ts'
 
 export interface Misstep {
@@ -49,4 +50,14 @@ function powerOfTen(d: Dec): boolean {
   let n = d.n
   while (n % 10n === 0n) n /= 10n
   return n === 1n
+}
+
+/**
+ * The same for a fraction answer. Its lines don't add up to a running total,
+ * so a line says itself what leaving it out gives (Step.slip): dividing
+ * without the flip, or adding tops and bottoms straight across.
+ */
+export function wrongFractionStep(steps: readonly Step[], resp: Frac): Misstep | null {
+  const step = steps.findIndex((s) => s.slip && feq(s.slip, resp))
+  return step === -1 ? null : { step, kind: 'skipped' }
 }

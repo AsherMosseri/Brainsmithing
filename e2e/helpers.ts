@@ -11,6 +11,35 @@ export async function scan(page: Page, where: string) {
   expect(found, found.join('\n')).toEqual([])
 }
 
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
+const lowest = (a: number, b: number) => `${a / gcd(a, b)}/${b / gcd(a, b)}`
+
+/** Strand C's prompts, from the words on screen. */
+function solveDividing(p: string): string | number | null {
+  const at = (re: RegExp) => re.exec(p)?.slice(1)
+  const [a, b, c, d] = [...p.matchAll(/\d+(?=\/)|(?<=\/)\d+/g)].map((m) => Number(m[0]))
+  let m: string[] | undefined
+  if ((m = at(/^Is (\d+) divisible by (\d+)\?$/))) return Number(m[0]) % Number(m[1]) === 0 ? 'yes' : 'no'
+  if (/^Which is bigger/.test(p)) return a * d > c * b ? `${a}/${b}` : `${c}/${d}`
+  if ((m = at(/^\S+ ([+\-×÷]) \S+ as a fraction$/))) {
+    if (m[0] === '×') return lowest(a * c, b * d)
+    if (m[0] === '÷') return lowest(a * d, b * c)
+    return lowest(m[0] === '+' ? a * d + c * b : a * d - c * b, b * d)
+  }
+  if ((m = at(/^([\d.]+)% as a fraction$/))) return lowest(Number(m[0]) * 10, 1000)
+  if (/in lowest terms$/.test(p)) return lowest(a, b)
+  if ((m = at(/cut off after (\d) places$/))) return Math.floor((a * 10 ** Number(m[0])) / b) / 10 ** Number(m[0])
+  if (/as a percent$/.test(p)) return (100 * a) / b
+  if ((m = at(/^(\d+)\/(\d+) (?:of (\d+) )?as a decimal$/)) || (m = at(/^(\d+)\/(\d+) of (\d+)$/))) return (Number(m[0]) * Number(m[2] ?? 1)) / Number(m[1])
+  if ((m = at(/^(\d+) ÷ (\d+)(?: as a decimal)?$/))) return Number(m[0]) / Number(m[1])
+  if ((m = at(/^(\d+)% (?:of|tip on) ([\d.]+)(?: as a decimal)?$/))) return (Number(m[0]) * Number(m[1])) / 100
+  if ((m = at(/^(\d+) after (\d+)% and (\d+)% off both off the full price$/))) return (Number(m[0]) * (100 - Number(m[1]) - Number(m[2]))) / 100
+  if ((m = at(/^(\d+) after (\d+)% off(?: then (\d+)% (off|tax))?$/))) return (Number(m[0]) * (100 - Number(m[1])) * (100 + (m[3] === 'tax' ? 1 : -1) * Number(m[2] ?? 0))) / 10_000
+  if ((m = at(/^(\d+) plus (\d+)%$/))) return (Number(m[0]) * (100 + Number(m[1]))) / 100
+  if ((m = at(/^(Up|Down) (\d+)% then (?:up|down) (\d+)%\./))) { const s = m[0] === 'Up' ? 1 : -1; return ((100 + s * Number(m[1])) * (100 - s * Number(m[2]))) / 100 }
+  return null
+}
+
 /** A mental-math prompt's answer as keys, or null for anything else (FTC items). */
 export function solve(prompt: string): string | null {
   const p = prompt.replace(/−/g, '-').replace(/,/g, '').replace(/\$/g, '')
@@ -21,13 +50,16 @@ export function solve(prompt: string): string | null {
     return digitRoot(sum) === digitRoot(Number(check[2])) ? 'yes' : 'no'
   }
   const change = /^Change from (\d+) for ([\d.]+)$/.exec(p)
+  const dividing = solveDividing(p)
   let v: number
-  if (change) v = Number(change[1]) - Number(change[2])
+  if (typeof dividing === 'string') return dividing
+  if (dividing !== null) v = dividing
+  else if (change) v = Number(change[1]) - Number(change[2])
   else if (/^Double \d/.test(p)) v = 2 * Number(p.slice(7))
   else if (/^Half of \d/.test(p)) v = Number(p.slice(8)) / 2
   else if (/^[\d\s+\-×*/().]+$/.test(p)) v = Function(`return (${p.replace(/×/g, '*')})`)() as number
   else return null
-  return String(Math.round(v * 1000) / 1000)
+  return String(Math.round(v * 10_000) / 10_000)
 }
 
 /** The block label in the session header, and the screen's main heading. */

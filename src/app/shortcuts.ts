@@ -21,8 +21,8 @@ export type Action =
 export interface Context {
   /** Single-character shortcuts (letters, ?, and 1-4 for choices). Off in Settings turns them off. */
   single: boolean
-  /** What the screen takes as an answer. */
-  input: 'keypad' | { choices: number } | null
+  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar. */
+  input: 'keypad' | 'fraction' | { choices: number } | null
 }
 
 export interface KeyLike {
@@ -73,9 +73,9 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
   if (isTextEntry(e.target)) return null
   if (e.key === 'Enter') return isControl(e.target) ? null : { do: 'check' }
   if (e.key === ' ') return isControl(e.target) ? null : { do: 'reveal' }
-  if (ctx.input === 'keypad') {
+  if (ctx.input === 'keypad' || ctx.input === 'fraction') {
     const k = fromKeyboard(e.key, e.code)
-    if (k) return { do: 'type', key: k }
+    if (k && (k !== '/' || ctx.input === 'fraction')) return { do: 'type', key: k }
   } else if (ctx.input && ctx.single && /^[1-9]$/.test(e.key) && Number(e.key) <= Math.min(4, ctx.input.choices)) {
     return { do: 'choose', n: Number(e.key) }
   }

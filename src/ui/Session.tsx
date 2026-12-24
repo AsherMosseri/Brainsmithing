@@ -16,7 +16,8 @@ import { EXPLANATIONS } from '../gen/mental/content.ts'
 import { byId } from '../gen/mental/index.ts'
 import type { ItemAnswer, Step } from '../gen/mental/types.ts'
 import { plain } from '../gen/dec.ts'
-import { SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
+import { showFrac } from '../gen/frac.ts'
+import { formToFix, SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
 import type { Input } from '../sync/events.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
@@ -123,7 +124,7 @@ function ShortcutSheet() {
   }, [open])
   if (!open) return null
   const rows: [string, string][] = [
-    ['0 to 9, minus, point', 'Type the answer'], ['Backspace', 'Delete a digit'], ['Enter', 'Check, then go on'], ['1 and 2', 'Yes or No'],
+    ['0 to 9, minus, point', 'Type the answer'], ['/', 'The bar in a fraction, like 3/4'], ['Backspace', 'Delete a digit'], ['Enter', 'Check, then go on'], ['1 and 2', 'Yes or No'],
     ['H', 'Show steps (first lesson items)'], ['Esc', 'Pause'], ['?', 'This list'],
   ]
   return (
@@ -168,13 +169,15 @@ function SessHead({ label, onPause, right }: { label: string; onPause: () => voi
   )
 }
 
-function Keypad({ onKey, disabled }: { onKey: (k: Key) => void; disabled: boolean }) {
+/** `fraction` adds the fraction bar, for an item answered with one. */
+function Keypad({ onKey, disabled, fraction = false }: { onKey: (k: Key) => void; disabled: boolean; fraction?: boolean }) {
   const keys: [Key, string, string?][] = [
     ['1', '1'], ['2', '2'], ['3', '3'], ['del', 'Delete', 'del'], ['4', '4'], ['5', '5'], ['6', '6'],
-    ['7', '7'], ['8', '8'], ['9', '9'], ['−', 'Minus', 'minus'], ['0', '0', 'zero'], ['.', 'Point', 'point'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['−', 'Minus', 'minus'], ['0', '0', 'zero'],
+    ...(fraction ? [['/', 'Fraction bar', 'bar'] as [Key, string, string]] : []), ['.', 'Point', 'point'],
   ]
   return (
-    <div className="keypad" role="group" aria-label="Number keypad">
+    <div className={fraction ? 'keypad fraction' : 'keypad'} role="group" aria-label="Number keypad">
       {keys.map(([k, label, cls]) => (
         <button key={k} type="button" className={cls} disabled={disabled} tabIndex={-1} aria-label={label.length > 1 ? label : undefined}
           onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(k)}>
@@ -212,12 +215,15 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const yesno = problem.answer.kind === 'yesno'
   // A self-rated card: recall it, show the answer, then say how it went.
   const self = problem.answer.kind === 'self'
+  const fraction = problem.answer.kind === 'frac'
   const [revealed, setRevealed] = useState(false)
   const revealMs = useRef(0)
   const revealBox = useRef<HTMLDivElement>(null)
   const [raw, setRaw] = useState('')
   const [hint, setHint] = useState(false)
   const [fb, setFb] = useState<Feedback | null>(null)
+  // The right value, not yet in the form asked for (6/8 for 3/4): said, never scored, until it's typed again.
+  const [form, setForm] = useState<ReturnType<typeof formToFix>>(null)
   // The answer as checked; keys pressed while it saves don't change it.
   const [sent, setSent] = useState('')
   const [busy, setBusy] = useState(false)
@@ -250,9 +256,9 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
 
   const steps = stepsOf(served)
   const example = slot.role === 'example' && slot.fade ? slot.fade : 0
-  const ready = self ? false : yesno ? raw === 'yes' || raw === 'no' : raw !== '' && raw !== '−' && !raw.endsWith('.')
+  const ready = self ? false : yesno ? raw === 'yes' || raw === 'no' : raw !== '' && raw !== '−' && !/[./]$/.test(raw)
 
-  const type = (k: Key, by: Input) => { if (fb || yesno || self || inflight.current) return; typedBy.current = by; setRaw((r) => press(r, k)) }
+  const type = (k: Key, by: Input) => { if (fb || yesno || self || inflight.current) return; typedBy.current = by; setForm(null); setRaw((r) => press(r, k)) }
   // After a choice, focus moves to Check, so Enter checks rather than choosing again.
   const choose = (a: 'yes' | 'no', by: Input) => { if (fb || inflight.current) return; typedBy.current = by; setRaw(a); requestAnimationFrame(() => checkBtn.current?.focus({ preventScroll: true })) }
   const reveal = () => {
@@ -267,6 +273,9 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
     if (self && !revealed) { reveal(); return }
     const valid = self ? (SELF_RATINGS as readonly string[]).includes(resp) : yesno ? resp === 'yes' || resp === 'no' : ready
     if (!valid) return
+    const fix = formToFix(problem, resp)
+    setForm(fix)
+    if (fix) return
     inflight.current = true
     setBusy(true)
     setSent(resp)
@@ -279,7 +288,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   }
   const showHint = () => { if (slot.stepsHelp && !fb) setHint(true) }
 
-  useKeys({ single: s.shortcuts, input: fb ? null : self ? (revealed ? { choices: 3 } : null) : yesno ? { choices: 2 } : 'keypad' }, (a) => {
+  useKeys({ single: s.shortcuts, input: fb ? null : self ? (revealed ? { choices: 3 } : null) : yesno ? { choices: 2 } : fraction ? 'fraction' : 'keypad' }, (a) => {
     if (a.do === 'type') type(a.key, 'kbd')
     else if (a.do === 'choose' && self) void check(SELF_RATINGS[a.n - 1])
     else if (a.do === 'choose') choose(a.n === 1 ? 'yes' : 'no', 'kbd')
@@ -345,6 +354,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
         <div className={`feedback${fb ? ' shown' : ''}`}>
           {/* Only the words are live: the buttons below would be read out as if part of the verdict. */}
           <div aria-live="polite">
+            {form && !fb && <p className="gate-note">{FORM_NOTE[form]}</p>}
             {fb && (
               <>
                 <p className={`verdict ${fb.ok ? 'right' : 'wrong'}`}>
@@ -371,7 +381,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
         </div>
       </div>
       <div className="pad">
-        {!yesno && !self && <Keypad disabled={!!fb || busy} onKey={(k) => type(k, 'pad')} />}
+        {!yesno && !self && <Keypad disabled={!!fb || busy} fraction={fraction} onKey={(k) => type(k, 'pad')} />}
         {!(self && revealed && !fb) && (
           <div className="actionbar">
             <button ref={checkBtn} type="button" className="primary" disabled={busy || (!fb && !ready && !(self && !revealed))} onClick={() => void check()}>
@@ -384,10 +394,15 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   )
 }
 
+const FORM_NOTE = {
+  simplify: 'Right value. Now simplify it: the top and bottom still share a factor.',
+  fraction: 'Right value. Now write it as a fraction.',
+} as const
+
 const RATING_LABEL: Record<SelfRating, string> = { got: 'Got it', close: 'Close', missed: 'Missed' }
 
 /** An answer as the screen shows it. */
-const answerShown = (a: ItemAnswer) => a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.text
+const answerShown = (a: ItemAnswer) => a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'frac' ? showFrac(a.value) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.text
 
 function ExplainScreen({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   if (view.block === 'new' || view.block === 'dive') return <FtcExplain view={view} onNext={onNext} onPause={onPause} />

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseTyped, plain } from '../gen/dec.ts'
+import { frac, parseFraction } from '../gen/frac.ts'
 import { display, fromKeyboard, MAX_DIGITS, press, type Key } from './keypad.ts'
 
 const type = (keys: Key[], from = '') => keys.reduce(press, from)
@@ -23,7 +24,7 @@ describe('keypad', () => {
     expect(type(['0', '0', '7'])).toBe('7')
     expect(type(['−', '0', '4'])).toBe('−4')
     expect(type(Array.from({ length: MAX_DIGITS + 3 }, () => '9' as Key)).length).toBe(MAX_DIGITS)
-    expect(type(['1', '.', '2', '3', '4', '5'])).toBe('1.234')
+    expect(type(['0', '.', '3', '6', '3', '6', '3', '6'])).toBe('0.3636')
   })
   it('deletes and clears', () => {
     expect(type(['−', '5', 'del'])).toBe('−')
@@ -36,7 +37,30 @@ describe('keypad', () => {
     expect(display('1000.')).toBe('1,000.')
     expect(display('')).toBe('')
   })
+  it('types a fraction: a whole top, one bar, and a bottom that can’t start with zero', () => {
+    expect(type(['3', '/', '4'])).toBe('3/4')
+    expect(type(['−', '3', '/', '4'])).toBe('−3/4')
+    expect(type(['3', '/', '4', '−'])).toBe('−3/4')
+    expect(type(['1', '3', '/', '/', '2', '/', '4'])).toBe('13/24')
+    expect(type(['3', '/', '0', '1', '0'])).toBe('3/10')
+    expect(type(['/', '4'])).toBe('4') // nothing on top yet
+    expect(type(['0', '/', '4'])).toBe('4')
+    expect(type(['0', '.', '5', '/', '4'])).toBe('0.54') // no fraction of a decimal
+    expect(type(['3', '/', '4', '.', '5'])).toBe('3/45')
+    expect(type(Array.from({ length: 12 }, (_, i) => (i === 3 ? '/' : '1') as Key)).replace('/', '').length).toBe(MAX_DIGITS)
+    expect(type(['3', '/', '4', 'del'])).toBe('3/')
+    expect(type(['3', '/', 'del'])).toBe('3')
+    expect(type(['3', '/', '4', 'clear'])).toBe('')
+    expect(parseFraction(type(['−', '6', '/', '8']))).toEqual({ value: frac(-3, 4), lowest: false })
+  })
+  it('shows a fraction with commas in either part', () => {
+    expect(display('3/4')).toBe('3/4')
+    expect(display('3/')).toBe('3/')
+    expect(display('−1234/5000')).toBe('−1,234/5,000')
+  })
   it('maps hardware keys', () => {
+    expect(fromKeyboard('/')).toBe('/')
+    expect(fromKeyboard('/', 'NumpadDivide')).toBe('/')
     expect(['7', '.', ',', '-', 'Backspace', 'Delete', 'Enter', 'h'].map((k) => fromKeyboard(k))).toEqual(['7', '.', null, '−', 'del', 'clear', null, null])
     expect(fromKeyboard(',', 'NumpadDecimal')).toBe('.')
   })

@@ -2,6 +2,7 @@
 // item's params, worked lines, and place-value parts.
 
 import { dec, norm, plain, show, type Dec } from '../dec.ts'
+import { feq, type Frac } from '../frac.ts'
 import type { Problem, Step, Tier } from './types.ts'
 
 export const I = (n: number): Dec => dec(n)
@@ -33,9 +34,17 @@ export function until<T>(f: () => T | null): T {
 
 export function make(
   tech: string, tier: Tier, decoy: boolean, params: Problem['params'],
-  prompt: string, expr: string, value: Dec, places: number, b: number,
+  prompt: string, expr: string, value: Dec, places: number, b: number, cut = false,
 ): Problem {
-  return { tech, tier, decoy, params, prompt, expr, answer: { kind: 'num', value: norm(value), places }, b: Math.round(b * 100) / 100 }
+  return { tech, tier, decoy, params, prompt, expr, answer: { kind: 'num', value: norm(value), places, ...(cut ? { cut } : {}) }, b: Math.round(b * 100) / 100 }
+}
+
+/** An item answered with a fraction in lowest terms. */
+export function makeFrac(
+  tech: string, tier: Tier, decoy: boolean, params: Problem['params'],
+  prompt: string, expr: string, value: Frac, b: number,
+): Problem {
+  return { tech, tier, decoy, params, prompt, expr, answer: { kind: 'frac', value }, b: Math.round(b * 100) / 100 }
 }
 
 /** A worked line; `value` only when it is the running total (see Step). */
@@ -54,3 +63,5 @@ export function parts(d: Dec): Dec[] {
 }
 /** A line that multiplies the running value or takes a fraction of it (see Step.scale). */
 export const scaleLine = (text: string, value: Dec): Step => ({ text, value, scale: true })
+/** A line of a fraction item: the value it arrives at, and what leaving the line out would give (see Step.slip). */
+export const fracLine = (text: string, value?: Frac, slip?: Frac): Step => ({ text, ...(value ? { frac: value } : {}), ...(slip && !(value && feq(slip, value)) ? { slip } : {}) })

@@ -55,6 +55,13 @@ describe('shortcuts', () => {
     expect(actionFor({ key: ',', target: body }, keypad)).toBeNull()
     expect(actionFor({ key: ',', code: 'NumpadDecimal', target: body }, keypad)).toEqual({ do: 'type', key: '.' })
   })
+  it('types the fraction bar only where the answer can be a fraction', () => {
+    expect(actionFor({ key: '/', target: body }, { ...keypad, input: 'fraction' })).toEqual({ do: 'type', key: '/' })
+    expect(actionFor({ key: '4', target: body }, { ...keypad, input: 'fraction' })).toEqual({ do: 'type', key: '4' })
+    expect(actionFor({ key: '/', target: body }, keypad)).toBeNull()
+    // Shift and / is ?, which still opens the list of keys.
+    expect(actionFor({ key: '?', target: body }, { ...keypad, input: 'fraction' })).toEqual({ do: 'help' })
+  })
   it('shows key hints after a real keypress, not a lone modifier', () => {
     expect(isPhysicalKey({ key: 'Shift' })).toBe(false)
     expect(isPhysicalKey({ key: 'Tab' })).toBe(true)

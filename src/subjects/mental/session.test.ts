@@ -415,9 +415,9 @@ describe('strand B after strand A', () => {
     expect(marks(w.events, 'mm.b1')).toEqual(['started', 'passed'])
   })
 
-  it('moves through strand B by probes alone when every one is right, one a session, each after its prerequisites', async () => {
+  it('moves through strands B and C by probes alone when every one is right, one a session, each after its prerequisites', async () => {
     const w = newWorld(day0)
-    for (let k = 0; k <= 15; k++) { w.clock = at(k); await session(w, (v) => [right(v), 2500]) }
+    for (let k = 0; k <= ORDER.length - BASELINE.length; k++) { w.clock = at(k); await session(w, (v) => [right(v), 2500]) }
     const placed = w.events.filter((e) => e.k === 'mk' && e.mark === 'placed').map((e) => (e as { skill: string }).skill)
     expect(placed).toEqual(ORDER)
     expect(w.events.some((e) => e.k === 'mk' && e.mark === 'started')).toBe(false)
@@ -464,27 +464,26 @@ describe('strand B after strand A', () => {
     }
   })
 
-  /** The log two weeks of the app with strand A alone would have left. */
-  async function oldLog(policy: Policy) {
+  /** The log `days` of the app without the `later` tricks would have left (by default, two weeks with strand A alone). */
+  async function oldLog(policy: Policy, later = ORDER.filter((id) => !BASELINE.includes(id)), days = 14) {
     const w = newWorld(day0)
-    const later = ORDER.filter(isB)
-    for (let k = 0; k < 14; k++) {
+    for (let k = 0; k < days; k++) {
       w.clock = at(k)
-      // Set back for the day, a trick is neither checked nor taught, so nothing of strand B is served.
+      // Set back for the day, a trick is neither checked nor taught, so nothing of a later strand is served.
       const d = structuredClone(w.d)
       for (const id of later) d.marks[id] = { setback: day(k) }
       w.d = d
       await session(w, policy)
       w.d = fold(sch, w.events, undefined, GRAPH)
     }
-    expect(w.events.some((e) => (e.k === 'at' || e.k === 'mk') && isB(e.skill))).toBe(false)
+    expect(w.events.some((e) => (e.k === 'at' || e.k === 'mk') && later.includes(e.skill))).toBe(false)
     return w
   }
 
   it('continues an old log with strand A only: same state, no new baseline, and strand B begins', async () => {
     const w = await oldLog(baselinePolicy)
     // Re-folding it gives the same state as before strand B existed: nothing learned is lost or changed.
-    const oldGraph = buildGraph(SKILLS.filter((s) => !isB(s.id)))
+    const oldGraph = buildGraph(SKILLS.filter((s) => BASELINE.includes(s.id)))
     const saved = fold(sch, w.events, undefined, oldGraph)
     expect(w.d).toEqual(saved)
     const attemptsBefore = w.d.skills['mm.a1'].attempts
@@ -504,6 +503,19 @@ describe('strand B after strand A', () => {
     expect(marks(after, 'mm.b1').slice(0, 2)).toEqual(['started', 'passed'])
     expect(w.d.skills['mm.a1'].attempts).toBeGreaterThanOrEqual(attemptsBefore)
     for (const id of BASELINE) expect(statusOf(w.d, id, day(28)), id).not.toBe('new')
+  })
+
+  it('folds a log from before strand C to the same state, so FOLD_VERSION stays, and strand C then begins', async () => {
+    const isC = (id: string) => byId.get(id)?.strand === 'C'
+    const w = await oldLog((v) => [right(v), 2500], ORDER.filter(isC), 20)
+    expect(ORDER.filter((id) => !isC(id)).every((id) => statusOf(w.d, id, day(20)) === 'known')).toBe(true)
+    expect(w.d).toEqual(fold(sch, w.events, undefined, buildGraph(SKILLS.filter((s) => !isC(s.id)))))
+    w.clock = at(20)
+    const p = plan(w.d, 20)
+    expect(p.blocks[0].slots.slice(0, 2)).toEqual([{ tech: 'mm.c1', role: 'probe', tier: 2 }, { tech: 'mm.c1', role: 'probe', tier: 2 }])
+    await session(w, (v) => [v.served.slot.role === 'probe' ? wrong(v) : right(v), 2500])
+    w.clock = at(21)
+    expect((await session(w, (v) => [right(v), 2500])).blocks.find((b) => b.kind === 'lesson')?.tech).toBe('mm.c1')
   })
 
   it('gives a strand B Good partial credit toward the strand A tricks it uses', () => {
@@ -596,7 +608,7 @@ describe('rounds: never more than 2 of one trick in a row', () => {
 describe('pick-your-method rounds', () => {
   const today = studyDay(new Date(at(1)))
   const known = (ids: readonly string[]) => { const d = empty(); for (const id of ids) d.marks[id] = { placed: today - 1 }; return d }
-  const [A, B] = MIXES
+  const [A, B, C] = MIXES
 
   it('is one strand’s, with its own introduction, once that strand has 3 tricks in use', () => {
     const picks = (d: Derived) => new Set(Array.from({ length: 40 }, (_, k) => pickMix(d, today, rng(`mix:${k}`)).intro))
@@ -604,6 +616,10 @@ describe('pick-your-method rounds', () => {
     expect(picks(known([...A.techs, 'mm.b1', 'mm.b2']))).toEqual(new Set([A.intro]))
     expect(picks(known(['mm.a1', 'mm.a3', 'mm.b1', 'mm.b2', 'mm.b3']))).toEqual(new Set([B.intro]))
     expect(picks(known([...A.techs, 'mm.b1', 'mm.b2', 'mm.b3']))).toEqual(new Set([A.intro, B.intro]))
+    // C2, the divisibility check, isn't a way to work something out, so it doesn't count toward the three.
+    expect(picks(known(['mm.a1', 'mm.b1', 'mm.c1', 'mm.c2', 'mm.c3', 'mm.c4']))).toEqual(new Set([C.intro]))
+    expect(picks(known([...A.techs, ...B.techs, 'mm.c1', 'mm.c2', 'mm.c3']))).toEqual(new Set([A.intro, B.intro]))
+    expect(picks(known(ORDER))).toEqual(new Set([A.intro, B.intro, C.intro]))
   })
 
   it('serves only that strand’s tricks, and shows its introduction', () => {

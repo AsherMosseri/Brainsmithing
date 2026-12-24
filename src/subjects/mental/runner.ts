@@ -26,11 +26,10 @@ import { buttonBias, frustrated, nudgeBias, OPEN_STALE_P, shouldStopLesson, STAL
 import type { Input, NewEv, Stored } from '../../sync/events.ts'
 import { subjectOf } from '../../engine/subjects.ts'
 import { byId } from '../../gen/mental/index.ts'
-import { parseTyped } from '../../gen/dec.ts'
-import { firstWrongStep, type Misstep } from '../../gen/mental/diagnose.ts'
+import type { Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step } from '../../gen/mental/types.ts'
 import { cardById, DRILL_SKILLS, dueCards, FTC } from '../ftc/catalog.ts'
-import { answerText, check, serve, stepsOf, type Served } from '../items.ts'
+import { answerText, check, misstepOf, serve, stepsOf, type Served } from '../items.ts'
 import { GRAPH, SUBJECT } from './catalog.ts'
 import { alternatives, chooseLesson, dueTechs, GATE, lessonSlots, type Alternative } from './plan.ts'
 
@@ -520,8 +519,7 @@ export class MentalSession {
     }
 
     const steps = stepsOf(served)
-    const typed = problem.answer.kind === 'num' && !ok ? parseTyped(resp) : null
-    const misstep = typed && problem.answer.kind === 'num' ? firstWrongStep(steps, problem.answer.value, typed, problem.answer.places) : null
+    const misstep = ok ? null : misstepOf(problem, steps, resp)
     await this.persist()
     return { ok, answer: answerText(problem), steps, misstep, twin: this.pending !== null, gate, stopped, retry, eventId: ev.id }
   }

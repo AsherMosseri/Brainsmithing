@@ -1,11 +1,15 @@
 import type { Rng } from '../../engine/rng.ts'
 import type { Dec } from '../dec.ts'
+import type { Frac } from '../frac.ts'
 
 export type Tier = 1 | 2 | 3
 export type Strand = 'A' | 'B' | 'C' | 'D' | 'E'
 
 export type Answer =
-  | { kind: 'num'; value: Dec; places: number }
+  /** `cut`: the first `places` decimals of one that goes on, not rounded (4/11 as 0.3636). */
+  | { kind: 'num'; value: Dec; places: number; cut?: true }
+  /** Typed as a fraction in lowest terms. */
+  | { kind: 'frac'; value: Frac }
   | { kind: 'yesno'; value: boolean }
 
 /** Say or recall it, reveal the answer, then rate yourself (routines and lists on cards; no generator makes these). */
@@ -30,6 +34,10 @@ export interface Step {
    * carries any earlier slip along with it.
    */
   scale?: true
+  /** For a fraction answer: the value this line arrives at. The last one is the answer. */
+  frac?: Frac
+  /** For a fraction answer: what working on without this line gives (dividing without the flip). */
+  slip?: Frac
 }
 
 export interface Problem {
