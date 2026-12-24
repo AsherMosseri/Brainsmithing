@@ -7,6 +7,7 @@
 // problem at once. Keys still reach the shortcuts from there.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { flushSync } from 'react-dom'
 import { complete, display, press, type Key } from '../app/keypad.ts'
 import { DiagramView, MarkView } from '../diagram/Diagram.tsx'
 import { markable, moved, spotAt, spotText, spotWords, type Spot } from '../diagram/mark.ts'
@@ -329,9 +330,10 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const move = (dx: number, dy: number, by: Input) => { if (board) place(moved(board, spot, dx, dy), by) }
   const type = (k: Key, by: Input) => { if (fb || yesno || self || board || inflight.current) return; typedBy.current = by; setForm(null); setRaw((r) => press(r, k)) }
   const typeMath = (k: MathKey, by: Input) => { if (fb || !algebra || inflight.current) return; typedBy.current = by; setForm(null); setRaw(''); setEntry((e) => pressMath(e, k, algebra.letters)) }
-  const chooseWord = (w: string) => { if (fb || inflight.current) return; typedBy.current = likelyInput(); setForm(null); setEntry(EMPTY); setRaw(w); requestAnimationFrame(() => checkBtn.current?.focus({ preventScroll: true })) }
-  // After a choice, focus moves to Check, so Enter checks rather than choosing again.
-  const choose = (a: 'yes' | 'no', by: Input) => { if (fb || inflight.current) return; typedBy.current = by; setRaw(a); requestAnimationFrame(() => checkBtn.current?.focus({ preventScroll: true })) }
+  // After a choice, focus moves to Check, so Enter checks rather than choosing again. At once, not a frame later: a quick Enter would land on the choice.
+  const chosen = (set: () => void) => { flushSync(set); checkBtn.current?.focus({ preventScroll: true }) }
+  const chooseWord = (w: string) => { if (fb || inflight.current) return; typedBy.current = likelyInput(); chosen(() => { setForm(null); setEntry(EMPTY); setRaw(w) }) }
+  const choose = (a: 'yes' | 'no', by: Input) => { if (fb || inflight.current) return; typedBy.current = by; chosen(() => setRaw(a)) }
   const reveal = () => {
     if (!self || revealed || fb) return
     revealMs.current = Math.round(performance.now() - t0.current)
