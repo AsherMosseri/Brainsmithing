@@ -2,6 +2,7 @@
 // force and direct arithmetic, never the generator's way.
 
 import { calc, missing, numbers, read, whole, type Checker } from './read.ts'
+import { STORIES } from './story.ts'
 
 const range = (lo: number, hi: number) => Array.from({ length: Math.max(0, hi - lo + 1) }, (_, i) => lo + i)
 const factors = (n: number) => range(1, n).filter((k) => n % k === 0)
@@ -31,6 +32,7 @@ export const CHECK_S1: Record<string, Checker> = {
     [/^What is the remainder of (\d+) ÷ (\d+)\?$/, (x, k) => { let left = Number(x); while (left >= Number(k)) left -= Number(k); return whole(left) }],
     [/^(\d+) ÷ (\d+) is what whole number, with (\d+) left over\?$/, (x, k, rem) => calc(`(${x} − ${rem}) ÷ ${k}`)],
   ]),
+  'ma.s1.07': STORIES['ma.s1.07'].check,
   'ma.s1.08': calc,
   'ma.s1.09': (p) => read(p, [
     [/^How many factors does (\d+) have, counting 1 and \1\?$/, (x) => whole(factors(Number(x)).length)],
@@ -60,13 +62,14 @@ export const CHECK_S1: Record<string, Checker> = {
   'ma.s1.14': (p) => read(p, [
     [/^(.+), … What number comes next\?$/, (xs) => whole(next(numbers(xs)))],
     [/^(.+), … What is the (\d+)th number in this pattern\?$/, (xs, m) => { const all = numbers(xs); while (all.length < Number(m)) all.push(next(all)); return whole(all[Number(m) - 1]) }],
-    [/^(.+)\. What number is missing\?$/, (xs) => {
+    [/^([\d, ?]+)\. What number is missing\?$/, (xs) => {
       const parts = xs.split(', '), at = parts.indexOf('?')
       // Try every number until the jumps are all the same.
       const fits = (x: number) => { const all = parts.map((y, i) => (i === at ? x : Number(y))); return all.slice(2).every((y, i) => y - all[i + 1] === all[i + 1] - all[i]) }
       return whole(range(0, 1000).find(fits)!)
     }],
   ]),
+  'ma.s1.15': STORIES['ma.s1.15'].check,
 }
 
 /** The next number under the one simple rule that fits: the same jump, the same multiplier, or jumps that grow evenly. */

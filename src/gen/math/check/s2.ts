@@ -2,6 +2,7 @@
 
 import { fadd, fcmp, fdiv, fmul, frac, type Frac } from '../../frac.ts'
 import { calc, missing, read, whole, type Checker } from './read.ts'
+import { STORIES } from './story.ts'
 
 const wanted = ', as a (?:mixed number|fraction) in lowest terms$'
 const sum = (p: string) => read(p, [[new RegExp(`^(.+)${wanted}`), (e) => calc(e)]])
@@ -42,6 +43,7 @@ export const CHECK_S2: Record<string, Checker> = {
   'ma.s2.08': sum,
   'ma.s2.09': sum,
   'ma.s2.11': sum,
+  'ma.s2.12': STORIES['ma.s2.12'].check,
   'ma.s2.13': (p) => read(p, [
     [/^Which is bigger, (\S+) or (\S+)\?$/, (x, y) => (fcmp(calc(x), calc(y)) > 0 ? calc(x) : calc(y))],
     [/^How much is the (\d) worth in (\d+)\.(\d+), as a decimal\?$/, (k, _w, tail) => fdiv(whole(Number(k)), whole(10 ** (tail.indexOf(k) + 1)))],
@@ -60,5 +62,7 @@ export const CHECK_S2: Record<string, Checker> = {
     [/^What percent of (\d+) is (\d+)\?$/, (w, x) => calc(`100 × ${x} ÷ ${w}`)],
     [/^(\d+) is (\d+)% of what number\?$/, (x, q) => calc(`${x} ÷ ${q}%`)],
   ]),
+  'ma.s2.20': STORIES['ma.s2.20'].check,
+  'ma.s2.21': STORIES['ma.s2.21'].check,
   'ma.s2.22': (p) => read(p, [[/^(\d+\.\d+)… as a fraction in lowest terms$/, (x) => fromDigits(x)]]),
 }

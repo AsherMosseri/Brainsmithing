@@ -1407,3 +1407,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D104: At ten minutes math takes two turns to mental math's one; longer sessions fit both.
 - D105: Old logs fold to the same state, a session with math in it is saved as version 2, and Settings has a Math switch.
 - D106: Math in Stats: predicted accuracy, reviews, fading, and counts by strand.
+- D130: Ratios (strand 3) and ten story skills are on, 50 math skills in all.
+- D131: A story problem is one of at least 30 frames a skill, written by hand, with its numbers filled in by code.
+- D132: Each story is checked by a second solution written from its printed words.
+- D133: Stories may be 280 characters; other prompts keep to 110.
+- D134: A story and its question are one heading at reading size, with the question on a line of its own.
+- D135: The stories are a separate file that a session waits for, and a failed load can be tried again.
+- D136: No session tells a story twice, whatever its numbers.
+- D137: The math check stays at 30 questions at most with 50 skills, and a learner already checked gets a short one for ratios.
+- D138: The planner is unchanged; at ten minutes a day, starting from nothing, reaching every math skill takes more than seven months.
+- D139: FOLD_VERSION 10 with old logs folding the same; a session with math is saved as version 3.

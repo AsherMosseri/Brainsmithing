@@ -94,13 +94,15 @@ describe('the math check', () => {
 
   it('covers a strand added later on its own', () => {
     const d = learner()
-    for (const s of ['s1', 's2']) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
+    for (const s of ['s1', 's2', 's4']) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
     d.checks[MATH].push(answer('ma.s1.03', true), answer('ma.s2.03', true))
     expect(checkOpen(d)).toBe(true)
     expect(checkBegun(d)).toBe(false)
-    expect(toCheck(d).every((id) => strandOf(id) === 's4')).toBe(true)
-    for (let q = nextQuestion(d); q !== null; q = nextQuestion(d)) { expect(strandOf(q)).toBe('s4'); d.checks[MATH].push(answer(q, true)) }
-    expect(outcome(d)!.strands).toEqual([strandMark('s4')])
+    expect(toCheck(d).every((id) => strandOf(id) === 's3')).toBe(true)
+    let n = 0
+    for (let q = nextQuestion(d); q !== null; q = nextQuestion(d)) { n++; expect(strandOf(q)).toBe('s3'); d.checks[MATH].push(answer(q, true)) }
+    expect(n).toBeLessThan(MOST / 3)
+    expect(outcome(d)!.strands).toEqual([strandMark('s3')])
   })
 
   it('draws its uncounted problem from skills it neither asked nor is about to', () => {

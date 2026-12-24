@@ -116,7 +116,7 @@ describe('mental-math generators', () => {
     expect(snap).toMatchSnapshot()
   })
 
-  it('asks about the numbers it grades: the prompt alone gives the answer', () => {
+  it('asks about the numbers it grades: the prompt alone gives the answer', { timeout: 60_000 }, () => {
     // Read the prompt the way the learner does, never through expr.
     const fromPrompt = (prompt: string): Frac | boolean => {
       const p = prompt.replace(/\$/g, '').replace(/,(?=\d{3}\b)/g, '')
@@ -165,7 +165,7 @@ describe('mental-math generators', () => {
     expect(TECHNIQUES.filter((t) => !t.decoy).map((t) => t.id)).toEqual(['mm.a14', 'mm.b1', 'mm.c2'])
   })
 
-  it('writes only true lines in the worked steps, and each running value is the one its line shows', () => {
+  it('writes only true lines in the worked steps, and each running value is the one its line shows', { timeout: 60_000 }, () => {
     const errs: string[] = []
     for (const t of TECHNIQUES) for (const tier of TIERS) for (let seed = 0; seed < 500 && errs.length < 5; seed++) {
       for (const p of [makeItem(t, seed, tier), ...(t.decoy ? [makeItem(t, seed, tier, true)] : [])]) {

@@ -6,6 +6,7 @@ import {
   digits, end, gcd, isPrime, lcm, list, n, num, PLACES, primes, S, say, slip, str, until, words, yesNo,
 } from './build.ts'
 import { apply, hasBrackets, leftToRight, op, pack, passing, unpack, value, working, write, type Tree } from './ops.ts'
+import { storySkill } from './story.ts'
 import type { MathGenerator, Slip } from './types.ts'
 
 const PLACE = ['one', 'ten', 'hundred', 'thousand', 'ten thousand', 'hundred thousand'] as const
@@ -613,4 +614,17 @@ const S114: MathGenerator = {
   },
 }
 
-export const S1: readonly MathGenerator[] = [S101, S102, S103, S104, S105, S106, S108, S109, S110, S111, S112, S113, S114]
+// ---------- the story skills: their frames are in stories/ ----------
+
+const S107 = storySkill({
+  id: 'ma.s1.07', v: 1, softTime: [18, 25, 38],
+  when: 'Deciding what to do with what’s left over after dividing.',
+  idea: 'Divide, then go back to the story. If everyone or everything needs a place, the leftovers take one more, so round up. If only full groups count, drop them. Sometimes the leftovers are the answer themselves.',
+})
+const S115 = storySkill({
+  id: 'ma.s1.15', v: 1, softTime: [30, 42, 55],
+  when: 'Solving a problem that takes more than one step.',
+  idea: 'Say what the question asks for, then what you need to know first to find it. Equal groups multiply, sharing or grouping divides, putting together adds, and comparing or taking away subtracts. Not every number in a story has to be used.',
+})
+
+export const S1: readonly MathGenerator[] = [S101, S102, S103, S104, S105, S106, S107, S108, S109, S110, S111, S112, S113, S114, S115]

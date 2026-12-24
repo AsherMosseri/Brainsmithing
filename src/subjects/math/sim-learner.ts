@@ -10,6 +10,9 @@ import type { Block, Plan } from '../../engine/session.ts'
 import { NOT_LEARNED, type NewEv, type Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import { mathById } from '../../gen/math/index.ts'
+import { frameKey } from '../../gen/math/story.ts'
+import type { Problem } from '../../gen/mental/types.ts'
+import '../../gen/math/stories/load-now.ts'
 import { answerText, formToFix } from '../items.ts'
 import { beingLearned, ORDER, statusOf } from '../mental/catalog.ts'
 import { planDay, type Length } from '../mental/plan.ts'
@@ -26,6 +29,8 @@ export interface MathDay {
   ms: number
   /** Math prompts asked, in order. */
   prompts: string[]
+  /** Story frames asked, in order. */
+  frames: string[]
   /** Due cards left at the end. */
   left: number
   leftMath: number
@@ -84,14 +89,14 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: true }, rng(`${o.seed}:${day}`))
     const shown = structuredClone(plan)
     const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)
-    const before = d, t0 = clock, prompts: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
+    const before = d, t0 = clock, prompts: string[] = [], frames: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
     const run = new MentalSession({ sch: o.sch, derived: d, record, now: () => clock, seed: `${o.seed}:${day}`, copyMs: 2000 }, plan)
     let v: View = await run.start(), checks = 0
     for (let guard = 0; guard < 500 && v.type !== 'done'; guard++) {
       if (v.type !== 'intro') for (const b of plan.blocks) if (b.kind === v.block && (b.subject ?? '') === ((v as { subject?: string }).subject ?? '')) ran.add(b)
       if (v.type === 'item') {
         const { slot, problem, skill } = v.served
-        if (isMath(slot.tech)) prompts.push(problem.prompt)
+        if (isMath(slot.tech)) { prompts.push(problem.prompt); const f = frameKey(problem as Problem); if (f) frames.push(f) }
         if (v.block === 'check') { checks++; placements.add('math') }
         if (slot.role === 'probe') placements.add(isMath(slot.tech) ? 'math' : 'mental')
         if (slot.role === 'baseline') placements.add('mental')
@@ -118,7 +123,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     d = run.derived
     const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
     days.push({
-      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, checks, placements, d,
+      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, checks, placements, d,
       left: due(Object.keys(d.cards)), leftMath: due(Object.keys(d.cards).filter(isMath)),
       startedMath: started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined),
       startedMental: started(ORDER, d).filter((id) => before.marks[id]?.started === undefined),

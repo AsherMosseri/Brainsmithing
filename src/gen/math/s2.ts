@@ -8,6 +8,7 @@ import {
   cutNum, D, d, ddiv, dmul, dsub, dadd, end, endFraction, fr, frac, fraction, gcd, isWhole, lcm, list, mixed, n, num, P, proper, reduced,
   S, say, scaled, shift, showMixed, simplifyLine, slip, str, toDec, until, type Dec,
 } from './build.ts'
+import { storySkill } from './story.ts'
 import type { MathGenerator, Slip, Step } from './types.ts'
 
 const LOWEST = 'as a fraction in lowest terms'
@@ -603,4 +604,24 @@ const S222: MathGenerator = {
   },
 }
 
-export const S2: readonly MathGenerator[] = [S202, S203, S204, S205, S206, S207, S208, S209, S211, S213, S214, S215, S216, S217, S218, S219, S222]
+// ---------- the story skills: their frames are in stories/ ----------
+
+const S212 = storySkill({
+  id: 'ma.s2.12', v: 1, softTime: [30, 45, 60],
+  when: 'Using fractions in real situations.',
+  idea: 'Picture what happens before picking an operation. Putting amounts together adds, and what’s left subtracts. A part “of” something multiplies. How many pieces fit, or equal shares, divides. Watch what each fraction is a part of: the whole, or only what’s left.',
+})
+const S220 = storySkill({
+  id: 'ma.s2.20', v: 1, softTime: [25, 35, 55],
+  when: 'Working with sales, tax, tips, raises and other changes given as a percent.',
+  idea: 'A percent is always of something, so find out what. A discount, tax or tip is a percent of the price before it. A percent change is out of the amount it started from. To go back to the start, divide by the percent that’s left.',
+})
+const S221 = storySkill({
+  id: 'ma.s2.21', v: 1, softTime: [30, 45, 65],
+  when: 'Finding what a loan costs or savings earn at a simple rate.',
+  idea: 'Simple interest is a percent of the starting amount, the same every year. Find one year, then multiply by the years. A month is 1/12 of a year. Read whether the question wants the interest alone or everything together.',
+})
+
+export const S2: readonly MathGenerator[] = [
+  S202, S203, S204, S205, S206, S207, S208, S209, S211, S212, S213, S214, S215, S216, S217, S218, S219, S220, S221, S222,
+]

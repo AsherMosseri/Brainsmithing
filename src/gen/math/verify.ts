@@ -10,10 +10,11 @@ import { evaluateFrac } from '../expr.ts'
 import { cutOff, feq, fromDec, mixedParts, plainFrac, showFrac } from '../frac.ts'
 import { equations } from '../mental/explain-lint.ts'
 import { spell, tidy, type Checker } from './check/read.ts'
+import { STORY_MAX, storyParts } from './story.ts'
 import type { MathGenerator, Problem } from './types.ts'
 
 /** What the app's fonts can show, beyond letters and digits. */
-const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()+−×÷=<>/%√²³π…_’“”-]*$/
+const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()+−×÷=<>/%$√²³π…_’“”-]*$/
 const BROKEN = /NaN|undefined|Infinity|null|\+ −|− −|−−|\+ \+|(?<![\d,._])0\d|\(\)| {2}|\d\.(?=\d*[a-z])/
 
 export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined, opts: { steps?: boolean } = {}): string[] {
@@ -27,7 +28,14 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
     if (!GLYPHS.test(s)) err(`${what} has a character the fonts lack: ${s}`)
   }
   text(p.prompt, 'the prompt')
-  if (p.prompt.length > 110) err(`prompt is ${p.prompt.length} characters`)
+  const story = storyParts(p), max = story ? STORY_MAX : 110
+  if (p.prompt.length > max) err(`prompt is ${p.prompt.length} characters`)
+  if (story) {
+    // One to three sentences, one more when it has a number that isn't needed, then one question.
+    const before = story.story.split(/(?<=\.) (?=[A-Z0-9])/).length
+    if (before > (p.params.x ? 4 : 3)) err(`${before} sentences before the question`)
+    if (!/^[A-Z][^?]*\?$/.test(story.ask) || story.story.includes('?')) err('doesn’t end in one question')
+  }
   if (!truth) { err('has no checker'); return errs }
 
   // 1. The answer, worked out again from the words on screen.
@@ -48,7 +56,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (a.kind === 'num') {
     const s = plain(a.value).replace('-', '')
     if (s.replace('.', '').length > MAX_DIGITS || a.value.s > MAX_PLACES) err(`${s} can't be typed`)
-    if (a.value.s > 0 && !/as a decimal|percent|\d\.\d/.test(p.prompt)) err('doesn’t say it wants a decimal')
+    if (a.value.s > 0 && !/as a decimal|percent|in dollars|\d\.\d/.test(p.prompt)) err('doesn’t say it wants a decimal')
   } else if (a.kind === 'frac') {
     if (a.value.q === 1n) err('a whole number, so there’s no fraction to write')
     if (!/as an? (improper )?fraction|in lowest terms|^Which is (bigger|smaller), /.test(p.prompt)) err('doesn’t ask for a fraction')
@@ -79,10 +87,11 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
 /** Any "a = b" between numbers that isn't true. A side with a letter or a "…" in it isn't arithmetic, so it's left alone. */
 export function falseEquations(raw: string): string[] {
   const out: string[] = []
-  const s = tidy(raw).replace(/cube root of (\d+)/g, (_, x: string) => `${Math.round(Math.cbrt(Number(x)))}`)
+  const s = tidy(raw).replace(/\$/g, '').replace(/cube root of (\d+)/g, (_, x: string) => `${Math.round(Math.cbrt(Number(x)))}`)
   if (/[…?]|[a-z] =|= [a-z]|\d[a-z] /.test(s)) return out
   for (const [l, r] of equations(spellSafe(s))) {
-    const a = l.replace(/^[\s.,;:]+|[\s.,;:]+$/g, ''), b = r.replace(/^[\s.,;:]+|[\s.,;:]+$/g, '')
+    // "= 4 of them": the side stops at the number.
+    const a = l.replace(/^[\s.,;:]+|[\s.,;:]+$/g, ''), b = r.replace(/^[\s.,;:]+|[\s.,;:]+$/g, '').replace(/ of$/, '')
     if (!/\d/.test(a) || !/\d/.test(b)) continue
     try { if (!feq(evaluateFrac(a), evaluateFrac(b))) out.push(`a false line: ${raw}`) } catch { out.push(`can't read "${a} = ${b}" in: ${raw}`) }
   }

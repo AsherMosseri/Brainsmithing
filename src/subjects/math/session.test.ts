@@ -17,6 +17,9 @@ import { MentalSession, type Feedback, type SessionSnap, type View } from '../me
 import { statusOf } from '../mental/catalog.ts'
 import { COURSE_KEY, isMath, MATH, MATH_ORDER, strandOf } from './catalog.ts'
 import { checkOpen, PER_PART, strandMark } from './check.ts'
+import '../../gen/math/stories/load-now.ts'
+import { frameKey } from '../../gen/math/story.ts'
+import type { Problem } from '../../gen/mental/types.ts'
 import { mathLessonSlots } from './plan.ts'
 
 let sch: Schedulers
@@ -220,7 +223,7 @@ describe('resuming with math in the session', () => {
     const kill = async () => {
       if (step++ !== at || !w.saved) return false
       const snap = structuredClone(w.saved)
-      expect(snap.v).toBe(2)
+      expect(snap.v).toBe(3)
       const back = MentalSession.restore(w.deps(), snap)
       expect(back, `step ${at}`).not.toBeNull()
       run = back!
@@ -239,7 +242,9 @@ describe('resuming with math in the session', () => {
     expect(v.type).toBe('done')
     return { events: w.events, steps: step }
   }
+  const story: Block = { kind: 'practice', subject: MATH, slots: Array.from({ length: 6 }, () => ({ tech: 'ma.s1.07', role: 'practice' as const, tier: 1 as const })), budgetS: 400 }
   const sessions: [string, (w: World) => Block[]][] = [
+    ['a story lesson and more of the same stories', (w) => [lesson(w.d, 'ma.s1.07'), story]],
     ['a lesson and practice', (w) => [lesson(w.d, 'ma.s1.03'), { kind: 'practice', subject: MATH, slots: Array.from({ length: 6 }, () => ({ tech: 'ma.s1.01', role: 'practice' as const })), budgetS: 200 }]],
     ['the check', (w) => { w.events = w.events.filter((e) => !(e.k === 'mk')); return [part()] }],
   ]
@@ -263,8 +268,41 @@ describe('resuming with math in the session', () => {
     expect(await back!.resume()).toEqual(first)
     const m = new World()
     await m.run([part()]).start()
-    expect(m.saved!.v).toBe(2)
-    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 3 as 2 })).toBeNull()
+    expect(m.saved!.v).toBe(3)
+    // One saved by the app before stories carries on; one from a version to come doesn't.
+    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 2 })).not.toBeNull()
+    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 4 as 3 })).toBeNull()
+  })
+
+  it('never tells one story twice, across blocks or a pause', async () => {
+    const w = new World()
+    await w.checked(['ma.s1.06'])
+    let run = w.run([lesson(w.d, 'ma.s1.07'), { ...story, slots: [...story.slots, ...story.slots.slice(0, 2)] }]), v = await run.start()
+    const told: string[] = []
+    for (let guard = 0; guard < 200 && v.type !== 'done'; guard++) {
+      if (v.type === 'item') {
+        told.push(frameKey(v.served.problem as Problem)!)
+        w.clock += 3000
+        await run.answer(told.length % 3 ? answerText(v.served.problem) : wrong(v), 3000, { visible: true })
+        run = MentalSession.restore(w.deps(), structuredClone(w.saved!))!
+        v = await run.resume()
+      } else v = v.type === 'block-end' ? await run.rate() : await run.next()
+    }
+    expect(v.type).toBe('done')
+    expect(told.length).toBeGreaterThan(12)
+    expect(new Set(told).size).toBe(told.length)
+  })
+
+  it('starts fresh when the problem on screen came from a generator that has changed since', async () => {
+    const w = new World()
+    await w.checked(['ma.s1.06'])
+    const run = w.run([story])
+    await run.start()
+    const snap = structuredClone(w.saved!)
+    expect(snap.view).toMatchObject({ type: 'item', served: { gen: 'ma.s1.07@1' } })
+    expect(MentalSession.restore(w.deps(), structuredClone(snap))).not.toBeNull()
+    ;(snap.view as ItemView).served.gen = 'ma.s1.07@0'
+    expect(MentalSession.restore(w.deps(), snap)).toBeNull()
   })
 
   it('stays current when the class is set while it is paused, and goes stale when another device answers', async () => {

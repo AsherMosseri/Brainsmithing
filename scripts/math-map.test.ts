@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { FRAMES } from '../src/gen/math/stories/index.ts'
 import { asText, enabledPrereqs, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
 
 const map = readMap()
@@ -56,8 +57,12 @@ describe('the math skill map', () => {
     for (const s of map.skills) walk(s.id)
   })
 
-  it('keeps story and hand-written skills off until they have items, and diagram skills until there are diagrams', () => {
-    for (const s of map.skills) if (s.enabled) expect(s.tag, s.id).toBe('G')
+  it('keeps diagram and hand-written skills off, and a story skill until it has 30 frames', () => {
+    for (const s of map.skills) {
+      if (!s.enabled) continue
+      expect(['G', 'M'], s.id).toContain(s.tag)
+      if (s.tag === 'M') expect(FRAMES[s.id]?.length ?? 0, s.id).toBeGreaterThanOrEqual(30)
+    }
   })
 
   it('gives enabled skills names short enough for the session header on a phone', () => {

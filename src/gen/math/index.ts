@@ -6,10 +6,11 @@ import { rng } from '../../engine/rng.ts'
 import map from './skills.gen.json'
 import { S1 } from './s1.ts'
 import { S2 } from './s2.ts'
+import { S3 } from './s3.ts'
 import { S4 } from './s4.ts'
 import type { MathGenerator, Problem, Tier } from './types.ts'
 
-export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S4]
+export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S3, ...S4]
 export const mathById: ReadonlyMap<string, MathGenerator> = new Map(GENERATORS.map((g) => [g.id, g]))
 
 /** The enabled skills in map order, with prerequisites among themselves. */

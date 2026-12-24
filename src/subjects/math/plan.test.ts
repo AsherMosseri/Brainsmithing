@@ -133,6 +133,7 @@ function promises(days: MathDay[], len: number) {
     expect(x.startedMental.length, at).toBeLessThanOrEqual(1)
     expect(x.learningMath, at).toBeLessThanOrEqual(MAX_LEARNING_MATH + 1)
     expect(new Set(x.prompts).size, `${at}: a repeated problem`).toBe(x.prompts.length)
+    expect(new Set(x.frames).size, `${at}: a repeated story`).toBe(x.frames.length)
     // The plan says no more than the length chosen; the first day is the baseline, as before math.
     if (x.day > 0) {
       expect(x.plan.minutes, at).toBeLessThanOrEqual(len + 2)
@@ -151,9 +152,10 @@ function promises(days: MathDay[], len: number) {
 }
 
 describe('months of sessions with math', () => {
-  for (const [len, gaps, ftc, course] of [[10, 0.25, false, 'alg1'], [10, 0.6, true, undefined], [20, 0.25, true, 'geo'], [30, 1, false, undefined]] as const) {
+  // The first knows none of the 50 skills and has ten minutes a day, so it gets ten months; the rest get seven.
+  for (const [len, gaps, ftc, course, span] of [[10, 0.25, false, 'alg1', 300], [10, 0.6, true, undefined, 210], [20, 0.25, true, 'geo', 210], [30, 1, false, undefined, 210]] as const) {
     it(`${len} minutes a day, ${gaps * 100}% of skills missing${ftc ? ', with FTC' : ''}: within time, no growing backlog, and both subjects move`, { timeout: 120_000 }, async () => {
-      const { days } = await simulateMath({ sch, days: 210, seed: `months${len}${gaps}`, len, ftc, course, knows: knowing(`g${gaps}`, gaps), skip: DAY_OFF, light: (d) => d > 0 && LATE(d), paused: PAUSED })
+      const { days } = await simulateMath({ sch, days: span, seed: `months${len}${gaps}`, len, ftc, course, knows: knowing(`g${gaps}`, gaps), skip: DAY_OFF, light: (d) => d > 0 && LATE(d), paused: PAUSED })
       promises(days, len)
       // The check starts the first full session after the baseline and is done within a week.
       expect(days[1].checks).toBeGreaterThan(0)
@@ -162,13 +164,17 @@ describe('months of sessions with math', () => {
       // What's left over clears within a few sessions, and the pile is no bigger late than early.
       const normal = days.filter((x) => x.plan.mode === 'normal')
       const most = (a: number, b: number) => Math.max(0, ...normal.filter((x) => x.day >= a && x.day < b).map((x) => x.left))
-      expect(most(140, 210)).toBeLessThanOrEqual(Math.max(8, most(0, 60)))
+      expect(most(span - 70, span)).toBeLessThanOrEqual(Math.max(8, most(0, 60)))
       expect(days.at(-1)!.leftMath).toBeLessThanOrEqual(3)
       for (const [i, x] of days.entries()) if (x.plan.mode === 'normal' && x.leftMath > 0 && i + 6 < days.length) expect(days.slice(i + 1, i + 7).some((y) => y.leftMath === 0), `day ${x.day}`).toBe(true)
       // Neither subject stalls: every math skill taught or known within the span, and new tricks all along.
       expect(days.at(-1)!.freshMath, 'math skills never reached').toBe(0)
       const tricks = days.map((x) => x.freshMental)
       expect(tricks.at(-1)!).toBeLessThan(tricks[0] * 0.4)
+      // Stories are part of it, and over the months one skill's come from many frames.
+      const told = new Set(days.flatMap((x) => x.frames))
+      expect(told.size, 'different stories').toBeGreaterThan(60)
+      expect(Math.max(...MATH_ORDER.map((id) => [...told].filter((f) => f.startsWith(`${id}#`)).length)), 'frames of one skill').toBeGreaterThan(12)
       const mathDays = days.filter((x) => x.day > 0 && x.day < 60 && x.ran.some((b) => b.subject === MATH)).length
       const trickDays = days.filter((x) => x.day < 60 && x.startedMental.length).length
       expect(mathDays).toBeGreaterThan(12)
