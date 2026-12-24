@@ -1398,3 +1398,4 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D95: Strand B's 15 multiplication tricks are checked by warm-up probes, so the baseline stays strand A only.
 - D96: Strand C's 21 division, fraction and percent tricks; fraction answers typed with a fraction bar, and the right value in the wrong form is never scored.
 - D97: Sprint's answers are never recorded, only a best per input; it's offered while times tables are known (mastered, or placed by a check), and never in wind-down or after bedtime.
+- D98: The 24 game is an opt-in extra on Today beside Sprint, from the first session's end; its puzzles aren't recorded, and how hard they are adapts quietly on the device.
