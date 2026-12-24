@@ -6,7 +6,7 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 
 | File | What it holds |
 |---|---|
-| `data/math/skills.json` | The whole map: title, strand, tag, course, direct prerequisites, what each skill also practises, Common Core codes where sure |
+| `data/math/skills.json` | The whole map: title, strand, tag, course, direct prerequisites, what each skill also practices, Common Core codes where sure |
 | `src/gen/math/skills.gen.json` | The enabled skills as the app loads them. Written by `node scripts/math-map.ts`, never by hand |
 | `src/gen/math/sN.ts` | One strand's generators, exported as `SN` |
 | `src/gen/math/check/sN.ts` | The same strand's checkers, exported as `CHECK_SN`. Test code: the app never imports it |

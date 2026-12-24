@@ -4,8 +4,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { blockOf, headingOf, scan, solve } from './helpers'
 
 // Three days of real use, moving the clock between them. Day 1: the bedtime
-// question, the timing check, the baseline and the first lesson. Day 2: a
-// warm-up item and its twin are missed (so the trick comes back as a retry
+// question, the timing check, the baseline and the first lesson. Day 2, which
+// also has the first part of the math check: a warm-up item and its twin are missed (so the trick comes back as a retry
 // later that session), a block is rated Harder, and the plan runs to Done.
 // Day 3, after bedtime: Today offers light review only, in dark, and the
 // missed trick is due in it. Each kind of screen gets an axe scan the first
@@ -22,8 +22,7 @@ interface Day {
   /**
    * Missing on purpose: 'seek' misses the next mental-math warm-up item; when
    * a twin follows, 'twin' misses that too; then 'done'. A decoy has no twin,
-   * and neither has a probe (day 2's warm-up opens by checking times tables),
-   * so after one it keeps seeking.
+   * and neither has a probe, so after one it keeps seeking.
    */
   miss?: 'seek' | 'twin' | 'done'
   /** What was seen, for the checks after. */
@@ -152,6 +151,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     await page.getByRole('button', { name: 'Begin' }).click()
     await play(page, day2)
     expect(day2.miss).toBe('done')
+    expect(day2.labels).toContain('Math check')
     expect(day2.seen.wrong).toBeGreaterThanOrEqual(2)
     expect(day2.seen.twin).toBeGreaterThanOrEqual(1)
     expect(day2.seen['retry-note']).toBeGreaterThanOrEqual(1)

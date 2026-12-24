@@ -1398,3 +1398,11 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D95: Strand B's 15 multiplication tricks are checked by warm-up probes, so the baseline stays strand A only.
 - D96: Strand C's 21 division, fraction and percent tricks; fraction answers typed with a fraction bar, and the right value in the wrong form is never scored.
 - D97: Sprint's answers are never recorded, only a best per input; it's offered while times tables are known (mastered, or placed by a check), and never in wind-down or after bedtime.
+- D99: The 342-skill map is one data file; the app ships only the 37 enabled skills, and a prerequisite that's off is skipped over to its own.
+- D100: Every math item is checked from its printed words by separate code, and a common mistake gets a sentence of its own.
+- D101: Mixed numbers are typed with a space, and the right value in another form is never scored.
+- D102: The math check picks each question for what it settles, up to 3 parts of 10, instead of a fixed 30; it shows no score, and "I haven't learned this" is an answer.
+- D103: A math lesson climbs the tiers and passes on three clean answers in a row, two at the top; gaps come first, two of every three.
+- D104: At ten minutes math takes two turns to mental math's one; longer sessions fit both.
+- D105: Old logs fold to the same state, a session with math in it is saved as version 2, and Settings has a Math switch.
+- D106: Math in Stats: predicted accuracy, reviews, fading, and counts by strand.

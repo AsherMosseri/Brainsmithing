@@ -18,6 +18,7 @@ function backup(): Buffer {
   const at = new Date(2027, 0, 3, 17, 0).getTime()
   const events = [
     { k: 'st', key: 'ftc', val: false },
+    { k: 'st', key: 'math', val: false },
     { k: 'at', skill: TRICK, gen: `${TRICK}@1`, seed: 1, tier: 2, prompt: '42/56 in lowest terms', ans: '3/4', resp: '4/5', ok: false, ms: 9000, b: 0, g: null, blk: 'placement' },
     ...TECHNIQUES.filter((t) => t.id !== TRICK).map((t) => ({ k: 'mk', skill: t.id, mark: 'placed' })),
   ].map((e, i) => ({ ...e, t: at + i * 1000, id: `wseeds_${i.toString(36).padStart(6, '0')}` }))

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { solveMath } from '../src/gen/math/check/solve.ts'
 
 /** Lets motion finish (axe reads colours mid-fade otherwise), then fails on any WCAG 2.1 A/AA or best-practice violation. */
 export async function scan(page: Page, where: string) {
@@ -40,8 +41,10 @@ function solveDividing(p: string): string | number | null {
   return null
 }
 
-/** A mental-math prompt's answer as keys, or null for anything else (FTC items). */
+/** A math or mental-math prompt's answer as keys, or null for anything else (FTC items). */
 export function solve(prompt: string): string | null {
+  const math = solveMath(prompt)
+  if (math !== null) return math
   const p = prompt.replace(/−/g, '-').replace(/,/g, '').replace(/\$/g, '')
   const digitRoot = (n: number) => (n === 0 ? 0 : 1 + ((Math.abs(n) - 1) % 9))
   const check = /^Does (.+) = (\d+) pass the digit-sum check\?$/.exec(p)
