@@ -1,0 +1,128 @@
+// Helpers every strand's generators share: problems, worked lines, slips, and
+// the numbers written the way the learner sees them.
+
+import { add, dec, div, mul, norm, plain, show, sub, type Dec } from '../dec.ts'
+import { feq, frac, fromDec, mixedParts, showFrac, showMixed, toDec, type Frac } from '../frac.ts'
+import { until } from '../mental/build.ts'
+import type { Problem, Slip, Step, Tier } from './types.ts'
+
+export { until }
+
+/** Item difficulty per tier. Tier 2 is the standard problem Stats predicts (its b is the ability model's anchor). */
+export const TIER_B = [-1.5, -0.5, 0.5] as const
+
+type Value = Dec | Frac | number
+const isFrac = (v: Dec | Frac): v is Frac => 'q' in v
+/** Any value as an exact fraction. */
+export const F = (v: Value): Frac => (typeof v === 'number' ? frac(v) : isFrac(v) ? v : fromDec(v))
+export const D = (v: Value): Dec => (typeof v === 'number' ? dec(v) : isFrac(v) ? toDec(v) : v)
+
+type Params = Problem['params']
+const problem = (tech: string, tier: Tier, params: Params, prompt: string, answer: Problem['answer']): Problem =>
+  ({ tech, tier, decoy: false, params, prompt, expr: '', answer, b: TIER_B[tier - 1] })
+
+/** Answered with a whole number or a decimal. */
+export const num = (id: string, tier: Tier, params: Params, prompt: string, value: Value): Problem => {
+  const v = norm(D(value))
+  return problem(id, tier, params, prompt, { kind: 'num', value: v, places: v.s })
+}
+/** Answered with a decimal that goes on, cut off (not rounded) after `places` places; the prompt says so. */
+export const cutNum = (id: string, tier: Tier, params: Params, prompt: string, value: Dec, places: number): Problem =>
+  problem(id, tier, params, prompt, { kind: 'num', value: norm(value), places, cut: true })
+/** Answered with a fraction in lowest terms; never a whole number. */
+export const fraction = (id: string, tier: Tier, params: Params, prompt: string, value: Frac): Problem => problem(id, tier, params, prompt, { kind: 'frac', value })
+/** Answered with a mixed number in lowest terms. */
+export const mixed = (id: string, tier: Tier, params: Params, prompt: string, value: Frac): Problem => problem(id, tier, params, prompt, { kind: 'mixed', value })
+export const yesNo = (id: string, tier: Tier, params: Params, prompt: string, value: boolean): Problem => problem(id, tier, params, prompt, { kind: 'yesno', value })
+
+/** The answer's exact value (a yes/no has none). */
+export const valueOf = (p: Problem): Frac | null => (p.answer.kind === 'yesno' ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value)
+
+// ---------- params ----------
+
+export const n = (p: Problem, k: string): number => {
+  const v = p.params[k]
+  if (typeof v !== 'number') throw new Error(`${p.tech}: param ${k} is not a number`)
+  return v
+}
+export const str = (p: Problem, k: string): string => {
+  const v = p.params[k]
+  if (typeof v !== 'string') throw new Error(`${p.tech}: param ${k} is not text`)
+  return v
+}
+/** A decimal kept in params as text. */
+export const d = (p: Problem, k: string): Dec => dec(str(p, k))
+export const list = (p: Problem, k: string): string[] => {
+  const v = p.params[k]
+  if (!Array.isArray(v)) throw new Error(`${p.tech}: param ${k} is not a list`)
+  return v
+}
+
+// ---------- lines and slips ----------
+
+/** A worked line on the way. */
+export const say = (text: string): Step => ({ text })
+/** The last line: the one that gives the answer. */
+export const end = (text: string, p: Problem): Step =>
+  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' ? { text } : { text, frac: p.answer.value }
+export const slip = (value: Value, note: string): Slip => ({ value: F(value), note })
+
+// ---------- numbers as shown ----------
+
+/** "1,234", "−5", "0.75". */
+export const S = (v: Dec | number, places?: number): string => show(typeof v === 'number' ? dec(v) : v, places)
+/** As a param. */
+export const P = (v: Dec): string => plain(v)
+/** A fraction exactly as given, not simplified: "6/8". */
+export const fr = (a: number, b: number): string => `${S(a)}/${S(b)}`
+export { showFrac, showMixed }
+/** A number inside an expression: negatives go in brackets, except at the start. */
+export const inside = (text: string): string => (text.startsWith('−') ? `(${text})` : text)
+
+// ---------- whole numbers ----------
+
+export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a))
+export const lcm = (a: number, b: number): number => (a / gcd(a, b)) * b
+export const digits = (x: number): number[] => String(x).split('').map(Number)
+export const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'] as const
+/** The primes that multiply to n, smallest first. */
+export function primes(x: number): number[] {
+  const out: number[] = []
+  for (let k = 2; k * k <= x; k++) while (x % k === 0) { out.push(k); x /= k }
+  if (x > 1) out.push(x)
+  return out
+}
+export const isPrime = (x: number): boolean => x > 1 && primes(x).length === 1
+
+/** "a, b and c". */
+export const words = (xs: readonly string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
+
+// ---------- decimals ----------
+
+export const dadd = add, dsub = sub, dmul = mul, ddiv = div
+/** A whole number of tenths, hundredths and so on: scaled(275, 2) is 2.75. */
+export const scaled = (x: number, places: number): Dec => norm({ n: BigInt(x), s: places })
+/** Times ten to a power (which may be negative). */
+export const shift = (v: Dec, by: number): Dec => norm(by >= 0 ? { n: v.n * 10n ** BigInt(by), s: v.s } : { n: v.n, s: v.s - by })
+
+// ---------- fractions ----------
+
+/** A fraction in lowest terms, less than 1, with a bottom from lo to hi. */
+export const proper = (r: { int(lo: number, hi: number): number }, lo: number, hi: number): [number, number] =>
+  until(() => { const b = r.int(lo, hi), a = r.int(1, b - 1); return gcd(a, b) === 1 ? [a, b] : null })
+
+/** " = 3/4", when a/b isn't in lowest terms yet; else nothing. */
+export const reduced = (a: number, b: number): string => { const f = frac(a, b); return f.q === BigInt(b) ? '' : ` = ${showFrac(f)}` }
+/** The line that simplifies a/b, or null when it's in lowest terms already. */
+export function simplifyLine(a: number, b: number): string | null {
+  const g = gcd(a, b)
+  return g === 1 ? null : `Both divide by ${g}: ${fr(a, b)} = ${showFrac(frac(a, b))}`
+}
+/** Lines that end at an answer worked out as a/b, simplifying it when needed. */
+export function endFraction(text: string, a: number, b: number, p: Problem): Step[] {
+  const more = simplifyLine(a, b)
+  return more === null ? [end(text, p)] : [say(text), end(more, p)]
+}
+export const isWhole = (f: Frac): boolean => mixedParts(f).part.p === 0n
+export { feq, frac, fromDec, toDec }
+export type { Dec, Frac }

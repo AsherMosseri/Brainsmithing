@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseTyped, plain } from '../gen/dec.ts'
-import { frac, parseFraction } from '../gen/frac.ts'
-import { display, fromKeyboard, MAX_DIGITS, press, type Key } from './keypad.ts'
+import { frac, parseFraction, parseMixed } from '../gen/frac.ts'
+import { complete, display, fromKeyboard, MAX_DIGITS, press, type Key } from './keypad.ts'
 
 const type = (keys: Key[], from = '') => keys.reduce(press, from)
 
@@ -58,7 +58,24 @@ describe('keypad', () => {
     expect(display('3/')).toBe('3/')
     expect(display('−1234/5000')).toBe('−1,234/5,000')
   })
+  it('types a mixed number: one space after the whole number, then a fraction', () => {
+    expect(type(['2', ' ', '3', '/', '4'])).toBe('2 3/4')
+    expect(type(['−', '2', ' ', ' ', '3', '/', '4'])).toBe('−2 3/4')
+    expect(type([' ', '2'])).toBe('2') // nothing to put a space after yet
+    expect(type(['2', ' ', '0', '3', '/', '0', '4'])).toBe('2 3/4')
+    expect(type(['3', '/', ' ', '4'])).toBe('3/4')
+    expect(type(['2', '.', '5', ' ', '1'])).toBe('2.51')
+    expect(type(['2', ' ', '.', '5'])).toBe('2 5')
+    expect(type(['2', ' ', '3', 'del', 'del'])).toBe('2')
+    expect(parseMixed(type(['1', '1', ' ', '5', '/', '6']))?.value).toEqual(frac(71, 6))
+    expect(display('−1234 3/4')).toBe('−1,234\u00a03/4')
+  })
+  it('knows when an answer is finished', () => {
+    for (const raw of ['5', '−5', '0.5', '3/4', '2 3/4', '0']) expect(complete(raw), raw).toBe(true)
+    for (const raw of ['', '−', '3.', '3/', '2 ', '2 3', '2 3/']) expect(complete(raw), raw).toBe(false)
+  })
   it('maps hardware keys', () => {
+    expect(fromKeyboard(' ')).toBe(' ')
     expect(fromKeyboard('/')).toBe('/')
     expect(fromKeyboard('/', 'NumpadDivide')).toBe('/')
     expect(['7', '.', ',', '-', 'Backspace', 'Delete', 'Enter', 'h'].map((k) => fromKeyboard(k))).toEqual(['7', '.', null, '−', 'del', 'clear', null, null])

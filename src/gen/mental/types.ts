@@ -10,6 +10,8 @@ export type Answer =
   | { kind: 'num'; value: Dec; places: number; cut?: true }
   /** Typed as a fraction in lowest terms. */
   | { kind: 'frac'; value: Frac }
+  /** Typed as a mixed number in lowest terms: a whole number, then a fraction less than 1. */
+  | { kind: 'mixed'; value: Frac }
   | { kind: 'yesno'; value: boolean }
 
 /** Say or recall it, reveal the answer, then rate yourself (routines and lists on cards; no generator makes these). */

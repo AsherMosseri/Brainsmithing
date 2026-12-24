@@ -62,6 +62,14 @@ describe('shortcuts', () => {
     // Shift and / is ?, which still opens the list of keys.
     expect(actionFor({ key: '?', target: body }, { ...keypad, input: 'fraction' })).toEqual({ do: 'help' })
   })
+  it('types a space in a mixed number, unless a button has focus; elsewhere Space still reveals', () => {
+    const mixed: Context = { ...keypad, input: 'mixed' }
+    expect(actionFor({ key: ' ', target: body }, mixed)).toEqual({ do: 'type', key: ' ' })
+    expect(actionFor({ key: '/', target: body }, mixed)).toEqual({ do: 'type', key: '/' })
+    expect(actionFor({ key: ' ', target: { tagName: 'BUTTON' } }, mixed)).toBeNull()
+    expect(actionFor({ key: ' ', repeat: true, target: body }, mixed)).toBeNull()
+    expect(actionFor({ key: ' ', target: body }, keypad)).toEqual({ do: 'reveal' })
+  })
   it('shows key hints after a real keypress, not a lone modifier', () => {
     expect(isPhysicalKey({ key: 'Shift' })).toBe(false)
     expect(isPhysicalKey({ key: 'Tab' })).toBe(true)

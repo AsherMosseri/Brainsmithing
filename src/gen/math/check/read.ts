@@ -1,0 +1,59 @@
+// Reading a prompt the way the learner does, for the independent check. The
+// checkers in this folder see only the prompt's text, never the generator, its
+// params or its steps, and work the answer out another way. They aren't in the
+// app: only tests (and the browser tests, to answer questions) import them.
+
+import { evaluateFrac } from '../../expr.ts'
+import { feq, frac, fsub, fdiv, type Frac } from '../../frac.ts'
+
+export type Truth = Frac | boolean
+export type Checker = (prompt: string) => Truth
+
+/** Plain spaces, and no thousands commas (a comma before a space stays: it separates a list). */
+export const tidy = (prompt: string): string => prompt.replace(/\u00a0/g, ' ').replace(/(?<=\d),(?=\d{3}(?!\d))/g, '')
+
+/** Every number in the text, in order; a minus sign counts only when it isn't between two numbers. */
+export const numbers = (s: string): number[] => (s.match(/(?<![\d)] )−?\d+(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace('−', '-')))
+
+const POWER = { '²': 2, '³': 3 } as const
+/** Powers written out as multiplications, and a mixed number ("2 3/4") as a sum. */
+export function spell(s: string): string {
+  let t = s.replace(/(?<![\d/])(\d+) (\d+\/\d+)/g, '($1 + $2)')
+  for (let again = true; again;) {
+    again = false
+    t = t.replace(/(\d+(?:\.\d+)?|\([^()]*\))([²³])/g, (_, base: string, p: '²' | '³') => { again = true; return `(${Array.from({ length: POWER[p] }, () => base).join(' × ')})` })
+  }
+  return t.replace(/√(\d+(?:\.\d+)?)/g, (_, x: string) => root(x))
+}
+/** An exact square root, found by trying: "81" is "9", "0.49" is "0.7". Throws when there isn't one. */
+export function root(x: string, power = 2): string {
+  const [whole, part = ''] = x.split('.')
+  const places = part.length + (part.length % 2), n = BigInt(whole + part.padEnd(places, '0'))
+  for (let k = 0n; k ** BigInt(power) <= n; k++) if (k ** BigInt(power) === n) return places ? `(${k}/${10 ** (places / 2)})` : `${k}`
+  throw new Error(`√${x} isn't exact`)
+}
+
+/** The value of an expression as printed. */
+export const calc = (s: string): Frac => evaluateFrac(spell(tidy(s)))
+
+/** The number that makes "7 × ? = 21" true: the two sides differ by something linear in the ?, so two tries find it. */
+export function missing(equation: string): Frac {
+  const [l, r] = tidy(equation).split('=')
+  const gap = (x: string) => fsub(calc(l.replace('?', x)), calc(r.replace('?', x)))
+  // A ? on the top or bottom of a fraction: 3/4 = ?/20, 3/4 = 15/?.
+  const bottom = /\/\?/.test(equation)
+  if (bottom) { const [a, b] = l.trim().split('/'), [c] = r.trim().split('/'); return a === '?' || b === '?' ? fdiv(calc(l.replace('/?', '')), calc(r)) : fdiv(calc(c), calc(l)) }
+  const at = (x: string) => gap(x)
+  const g0 = at('0'), g1 = at('1')
+  return fdiv(g0, fsub(g0, g1))
+}
+
+/** Runs the first pattern that matches the whole prompt. */
+export function read(prompt: string, rules: readonly [RegExp, (...m: string[]) => Truth][]): Truth {
+  const s = tidy(prompt)
+  for (const [re, f] of rules) { const m = re.exec(s); if (m) return f(...m.slice(1)) }
+  throw new Error(`no checker reads "${prompt}"`)
+}
+export { feq, frac }
+/** A count or a whole number. */
+export const whole = (n: number): Frac => { if (!Number.isInteger(n)) throw new Error(`${n} isn't whole`); return frac(n) }

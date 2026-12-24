@@ -47,3 +47,29 @@ export function parseFraction(raw: string): { value: Frac; lowest: boolean } | n
   const value = frac(BigInt(m[1] + m[2]), BigInt(m[3]))
   return { value, lowest: BigInt(m[3]) === value.q }
 }
+
+// ---------- mixed numbers ----------
+
+/** The whole part and the fraction part of a value's size: 11/4 is 2 and 3/4, and so is −11/4 (its sign goes in front). */
+export function mixedParts(f: Frac): { neg: boolean; whole: bigint; part: Frac } {
+  const p = f.p < 0n ? -f.p : f.p
+  return { neg: f.p < 0n, whole: p / f.q, part: frac(p % f.q, f.q) }
+}
+const asMixed = (f: Frac, gap: string, minus: string, whole: (n: bigint) => string): string => {
+  const { neg, whole: w, part } = mixedParts(f)
+  const words = part.p === 0n ? [whole(w)] : w === 0n ? [plainFrac(part)] : [whole(w), plainFrac(part)]
+  return (neg ? minus : '') + words.join(gap)
+}
+/** "-2 3/4": how a mixed answer is stored. */
+export const plainMixed = (f: Frac): string => asMixed(f, ' ', '-', (n) => `${n}`)
+/** "−2 3/4", with a space that never breaks across lines. */
+export const showMixed = (f: Frac): string => asMixed(f, '\u00a0', '−', (n) => show(dec(n)))
+
+/** What was typed for a mixed number: its value, and whether the fraction part is less than 1 and in lowest terms. Null when it isn't one. */
+export function parseMixed(raw: string): { value: Frac; proper: boolean; lowest: boolean } | null {
+  const m = /^([-−–]?)(\d+)[ \u00a0]+(\d+)\/(\d+)$/.exec(raw.trim().replace(/,/g, ''))
+  if (!m || BigInt(m[4]) === 0n) return null
+  const p = BigInt(m[3]), q = BigInt(m[4]), part = frac(p, q)
+  const size = fadd(frac(BigInt(m[2])), part)
+  return { value: m[1] ? fneg(size) : size, proper: p < q && p > 0n && m[2] !== '0', lowest: part.q === q }
+}

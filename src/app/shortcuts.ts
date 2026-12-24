@@ -21,8 +21,8 @@ export type Action =
 export interface Context {
   /** Single-character shortcuts (letters, ?, and 1-4 for choices). Off in Settings turns them off. */
   single: boolean
-  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar. */
-  input: 'keypad' | 'fraction' | { choices: number } | null
+  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers. */
+  input: 'keypad' | 'fraction' | 'mixed' | { choices: number } | null
 }
 
 export interface KeyLike {
@@ -72,10 +72,12 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
   if (e.key === 'Escape') return { do: 'pause' }
   if (isTextEntry(e.target)) return null
   if (e.key === 'Enter') return isControl(e.target) ? null : { do: 'check' }
-  if (e.key === ' ') return isControl(e.target) ? null : { do: 'reveal' }
-  if (ctx.input === 'keypad' || ctx.input === 'fraction') {
+  if (e.key === ' ' && ctx.input !== 'mixed') return isControl(e.target) ? null : { do: 'reveal' }
+  // On a mixed number, Space goes between the whole number and its fraction (a focused button still gets it).
+  if (e.key === ' ' && isControl(e.target)) return null
+  if (ctx.input === 'keypad' || ctx.input === 'fraction' || ctx.input === 'mixed') {
     const k = fromKeyboard(e.key, e.code)
-    if (k && (k !== '/' || ctx.input === 'fraction')) return { do: 'type', key: k }
+    if (k && (k !== '/' || ctx.input !== 'keypad')) return { do: 'type', key: k }
   } else if (ctx.input && ctx.single && /^[1-9]$/.test(e.key) && Number(e.key) <= Math.min(4, ctx.input.choices)) {
     return { do: 'choose', n: Number(e.key) }
   }

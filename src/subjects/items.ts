@@ -7,7 +7,7 @@ import type { Rng } from '../engine/rng.ts'
 import type { Slot } from '../engine/session.ts'
 import { subjectOf } from '../engine/subjects.ts'
 import { eq, parseTyped, plain } from '../gen/dec.ts'
-import { feq, fromDec, parseFraction, plainFrac } from '../gen/frac.ts'
+import { feq, fromDec, parseFraction, parseMixed, plainFrac, plainMixed } from '../gen/frac.ts'
 import { firstWrongStep, wrongFractionStep, type Misstep } from '../gen/mental/diagnose.ts'
 import { byId } from '../gen/mental/index.ts'
 import type { ItemAnswer, Problem, Step, Tier } from '../gen/mental/types.ts'
@@ -53,7 +53,7 @@ export function stepsOf(s: Served): Step[] {
 export const titleOf = (id: string): string => byId.get(id)?.title ?? titleFtc(id) ?? id
 
 export const answerOf = (a: ItemAnswer): string =>
-  a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.text
+  a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.text
 export const answerText = (p: ServedProblem): string => answerOf(p.answer)
 
 /** Self-ratings: what a self-rated card's answer is, and which count as right. */
@@ -70,6 +70,10 @@ export function check(p: ServedProblem, resp: string): boolean {
     const f = parseFraction(resp)
     return f !== null && f.lowest && feq(f.value, p.answer.value)
   }
+  if (p.answer.kind === 'mixed') {
+    const m = parseMixed(resp)
+    return m !== null && m.lowest && m.proper && feq(m.value, p.answer.value)
+  }
   const x = parseTyped(resp)
   return x !== null && eq(x, p.answer.value)
 }
@@ -80,7 +84,13 @@ export function check(p: ServedProblem, resp: string): boolean {
  * fraction. The screen says so and lets the learner fix it; nothing is scored
  * until the form is right or the value is wrong. Null for anything else.
  */
-export function formToFix(p: ServedProblem, resp: string): 'simplify' | 'fraction' | null {
+export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed'
+export function formToFix(p: ServedProblem, resp: string): FormFix | null {
+  if (p.answer.kind === 'mixed') {
+    const m = parseMixed(resp), typed = m?.value ?? parseFraction(resp)?.value ?? (parseTyped(resp) ? fromDec(parseTyped(resp)!) : null)
+    if (typed === null || !feq(typed, p.answer.value)) return null
+    return !m || !m.proper ? 'mixed' : m.lowest ? null : 'simplify-mixed'
+  }
   if (p.answer.kind !== 'frac') return null
   const f = parseFraction(resp)
   if (f) return feq(f.value, p.answer.value) && !f.lowest ? 'simplify' : null
