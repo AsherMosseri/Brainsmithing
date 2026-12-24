@@ -1439,3 +1439,11 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D139: FOLD_VERSION 10 with old logs folding the same; a session with math is saved as version 3.
 - D140: One check and one planner for all 119 skills: 27 counted questions at most, the class steers and answers decide, the current class comes before later ones, a skill that turns out to be known doesn't use up the day, and no class leaves a strand out for good.
 - D141: One version bump for algebra, stories and diagrams together; "parentheses" everywhere; pictures in "Questions to check"; quicker tests.
+- D170: Brain games are optional extras, not warm-ups: in simulation they pushed new mental-math tricks back by weeks.
+- D171: Eight brain games of our own, one to three minutes each; most wait for the learner, and none claims more than practice at that game.
+- D172: Each game adapts to about 80% right through practice answers in the log that nothing else reads; FOLD_VERSION 11.
+- D173: Logic puzzles are generated, solved and graded by our own code (not ported), by the hardest step a person needs, with one solution proved two ways.
+- D174: Puzzles are made on the page in slices, the rare grades from seeds a test checks.
+- D175: Check points at a row, a hint gives the next step's reason, and a half-done puzzle is kept on the device.
+- D176: Games and puzzles are one small list on Today, in a file of their own that works offline.
+- D177: On a small phone, big boards take the full width, with full-size keys beside them.
