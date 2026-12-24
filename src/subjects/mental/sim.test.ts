@@ -8,7 +8,7 @@ import { createSchedulers, isDue, reviewedToday, type Schedulers } from '../../e
 import { rng } from '../../engine/rng.ts'
 import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
-import { beingLearned, needsPractice, ORDER, statusOf } from './catalog.ts'
+import { BASELINE, beingLearned, needsPractice, ORDER, statusOf } from './catalog.ts'
 import { answerText } from './items.ts'
 import { itemSeconds, LIGHT_MINUTES, MAX_LEARNING, MINUTES, planDay, type Length } from './plan.ts'
 import { MentalSession } from './runner.ts'
@@ -19,10 +19,12 @@ beforeAll(async () => { sch = await createSchedulers() })
 const DAY = 86_400_000
 const start = new Date(2026, 11, 7, 17).getTime()
 
-interface DayLog { day: number; mode: string; kinds: string[]; planned: number; cap: number; ms: number; budgetMs: number; learning: number; started: number; maxOverdue: number; left: number; cards: number; fresh: number; needs: boolean; practiceS: number }
+interface DayLog { day: number; mode: string; kinds: string[]; planned: number; cap: number; ms: number; budgetMs: number; learning: number; started: number; maxOverdue: number; left: number; cards: number; fresh: number; freshA: number; probes: string[]; lessons: string[]; needs: boolean; practiceS: number }
 
 interface SimOpts {
   len?: Length
+  /** How often a trick not taught yet is right: 0.6 in the baseline and 0.8 after it, unless set. */
+  fresh?: (tech: string) => number
   /** Days the session starts after bedtime (light review only). */
   light?: (day: number) => boolean
 }
@@ -53,7 +55,8 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
     for (let guard = 0; guard < 400 && v.type !== 'done'; guard++) {
       if (v.type === 'item') {
         const st = statusOf(run.derived, v.served.skill, today)
-        const p = v.served.slot.role === 'baseline' ? 0.6 : st === 'known' ? 0.92 : st === 'learning' ? 0.85 : 0.8
+        const role = v.served.slot.role
+        const p = opts.fresh && (role === 'baseline' || role === 'probe') ? opts.fresh(v.served.skill) : role === 'baseline' ? 0.6 : st === 'known' ? 0.92 : st === 'learning' ? 0.85 : 0.8
         const ok = learner.next() < p
         const ms = 2500 + Math.floor(learner.next() * 4000)
         clock += ms
@@ -79,8 +82,11 @@ async function simulate(days: number, skip: (day: number) => boolean, seed: stri
       // Due cards the session's review cap left for another day.
       left: Object.values(d.cards).filter((c) => isDue(c, today) && !reviewedToday(c, today)).length,
       cards: Object.keys(d.cards).length,
-      // Tricks never placed or started.
+      // Tricks never placed or started, in both strands and in strand A.
       fresh: ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
+      freshA: BASELINE.filter((id) => statusOf(d, id, today) === 'new').length,
+      probes: plan.blocks.flatMap((b) => b.slots.filter((x) => x.role === 'probe').map((x) => x.tech)),
+      lessons: plan.blocks.flatMap((b) => (b.kind === 'lesson' && b.tech ? [b.tech] : [])),
       needs,
       practiceS: plan.blocks.filter((b) => b.kind === 'practice').reduce((s, b) => s + (b.budgetS ?? 0), 0),
     })
@@ -99,11 +105,43 @@ describe('six weeks of sessions', () => {
     expect(logs.find((l) => l.day === 25)!.mode).toBe('catchup')
     // With daily sessions, nothing waits long (outside the days right after the gap).
     for (const l of logs.filter((x) => x.day < 20 || x.day > 28)) expect(l.maxOverdue, `day ${l.day}`).toBeLessThanOrEqual(2)
-    // The tricks keep coming: most of strand A has started within six weeks.
+    // The tricks keep coming.
     const started = logs.reduce((s, l) => s + l.started, 0)
     expect(started).toBeGreaterThanOrEqual(5)
     // Sessions (after the first, which has the baseline) stay near their planned length.
     for (const l of logs.slice(1)) if (l.budgetMs > 0) expect(l.ms, `day ${l.day}`).toBeLessThanOrEqual(l.budgetMs + 8 * 60_000)
+  })
+})
+
+describe('strand B in the simulation', () => {
+  const isB = (id: string) => !BASELINE.includes(id)
+  const first = (logs: DayLog[], key: 'probes' | 'lessons') => logs.find((l) => l[key].some(isB))?.day
+  /** The longest run of days between one trick being placed or started and the next, until none is left. */
+  const longestWait = (logs: DayLog[]) => {
+    let since = 0, worst = 0, fresh = ORDER.length
+    for (const l of logs) if (l.fresh < fresh) { worst = Math.max(worst, l.day - since); since = l.day; fresh = l.fresh }
+    return worst
+  }
+
+  it('begins the session after strand A is known: B1 is checked on day 1, taught on day 2, and all 15 follow', { timeout: 120_000 }, async () => {
+    const logs = await simulate(150, (day) => day % 7 === 6, 'a-known', { fresh: (id) => (isB(id) ? 0.1 : 1) })
+    expect(logs[0].freshA).toBe(0)
+    expect(logs[0].probes).toEqual([])
+    expect(first(logs, 'probes')).toBe(1)
+    expect(first(logs, 'lessons')).toBe(2)
+    expect(logs.at(-1)!.fresh).toBe(0)
+    expect(longestWait(logs)).toBeLessThanOrEqual(21)
+  })
+
+  it('gets a learner who places next to nothing through both strands, side by side, without a stall', { timeout: 120_000 }, async () => {
+    const logs = await simulate(180, (day) => day % 7 === 6, 'from-nothing', { fresh: () => 0.1 })
+    expect(first(logs, 'lessons')).toBeLessThanOrEqual(7)
+    expect(logs.at(-1)!.fresh).toBe(0)
+    expect(longestWait(logs)).toBeLessThanOrEqual(21)
+    for (const l of logs) {
+      expect(l.learning, `day ${l.day}`).toBeLessThanOrEqual(MAX_LEARNING)
+      expect(l.started, `day ${l.day}`).toBeLessThanOrEqual(1)
+    }
   })
 })
 
@@ -123,7 +161,7 @@ describe('a year of sessions', () => {
     // Catch-up after the break ends within 9 sessions (the load simulation's 8 to 9 for two weeks).
     const after = logs.filter((l) => l.day >= BREAK[1])
     expect(after.findIndex((l) => l.mode === 'normal')).toBeLessThanOrEqual(9)
-    // Every strand-A trick is placed or started within 4 months.
+    // Every trick, strand B's included, is placed or started within 4 months.
     expect(logs.find((l) => l.day >= 120)!.fresh).toBe(0)
     // No practice block when nothing needs practice (decision 49).
     for (const l of logs) if (!l.needs) expect(l.practiceS, `day ${l.day}`).toBe(0)
@@ -170,7 +208,7 @@ describe('two years of sessions at each length', () => {
         const after = logs.filter((l) => l.day >= end && l.mode !== 'light')
         expect(after.findIndex((l) => l.mode === 'normal'), `after day ${end}`).toBeLessThanOrEqual(9)
       }
-      // Every strand-A trick is placed or started within 4 months.
+      // Every trick, strand B's included, is placed or started within 4 months.
       expect(logs.find((l) => l.day >= 120)!.fresh).toBe(0)
     })
   }

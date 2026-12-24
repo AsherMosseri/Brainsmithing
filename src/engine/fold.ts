@@ -13,7 +13,7 @@ import { groupOf, isFluency, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
-export const FOLD_VERSION = 6
+export const FOLD_VERSION = 7
 
 /** A predicted success at or above this, answered wrong, is a surprise miss. */
 export const SURPRISE_P = 0.8

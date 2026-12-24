@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createSchedulers, newCard, type Schedulers } from '../../engine/fsrs.ts'
-import { empty, type Derived } from '../../engine/fold.ts'
+import { empty, fold, type Derived } from '../../engine/fold.ts'
+import { buildGraph } from '../../engine/graph.ts'
 import { studyDay } from '../../engine/day.ts'
 import { Grade } from '../../engine/grades.ts'
 import { rng } from '../../engine/rng.ts'
@@ -9,9 +10,10 @@ import { groupOf } from '../../engine/subjects.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import type { AttemptEv, NewEv, Stored } from '../../sync/events.ts'
 import { MentalSession, type View } from './runner.ts'
-import { alternatives, arrangeable, gapDays, mixedSlots, planDay, practiceSlots, spread, swapBlock, warmupSlots, type Length } from './plan.ts'
+import { alternatives, arrangeable, gapDays, mixedSlots, pickMix, planDay, practiceSlots, readyNew, spread, swapBlock, warmupSlots, type Length } from './plan.ts'
 import { answerText } from './items.ts'
-import { beingLearned, ORDER, practiceTargets, statusOf } from './catalog.ts'
+import { byId, MIXES, TECHNIQUES } from '../../gen/mental/index.ts'
+import { BASELINE, beingLearned, EDGE_W, GRAPH, ORDER, practiceTargets, probed, SKILLS, statusOf } from './catalog.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -100,7 +102,7 @@ describe('first session', () => {
     const run = new MentalSession({ sch, derived: w.d, record, now: () => w.clock, seed: 'early', copyMs: 2000 }, plan)
     let v = await run.start()
     // The first pass and A1-A5's second items, then "End this session" (a stop, not a block end).
-    for (let i = 0; i < ORDER.length + 5; i++) {
+    for (let i = 0; i < BASELINE.length + 5; i++) {
       if (v.type !== 'item') throw new Error(`expected an item, got ${v.type}`)
       w.clock += 2500
       await run.answer(right(v), 2500, { visible: true })
@@ -384,6 +386,136 @@ describe('planning', () => {
   })
 })
 
+describe('strand B after strand A', () => {
+  const isB = (id: string) => byId.get(id)?.strand === 'B'
+  const day = (k: number) => studyDay(new Date(at(k)))
+  const plan = (d: Derived, k: number, seed = `b${k}`) => planDay({ d, now: new Date(at(k)), len: 10, light: false, paused: false }, rng(seed))
+
+  it('keeps the first session to strand A: 14 tricks, 2 items each', () => {
+    const first = plan(empty(), 0)
+    expect(first.mode).toBe('first')
+    expect(first.blocks[0].slots).toHaveLength(28)
+    expect(first.blocks[0].slots.some((s) => isB(s.tech))).toBe(false)
+  })
+
+  it('probes B1 the next day when the baseline placed all of strand A, and teaches it the day after a miss', async () => {
+    const w = newWorld(day0)
+    await session(w, (v) => [right(v), 2500])
+    for (const id of BASELINE) expect(statusOf(w.d, id, day(0)), id).toBe('known')
+    w.clock = at(1)
+    const p1 = plan(w.d, 1)
+    expect(p1.mode).toBe('normal')
+    expect(p1.blocks[0].slots.slice(0, 2)).toEqual([{ tech: 'mm.b1', role: 'probe', tier: 2 }, { tech: 'mm.b1', role: 'probe', tier: 2 }])
+    await session(w, (v) => [v.served.slot.role === 'probe' ? wrong(v) : right(v), 2500])
+    expect(statusOf(w.d, 'mm.b1', day(1))).toBe('new')
+    expect(w.d.skills['mm.b2']).toBeUndefined() // the branch stops at its first miss
+    w.clock = at(2)
+    const p2 = await session(w, (v) => [right(v), 2500])
+    expect(p2.blocks.find((b) => b.kind === 'lesson')?.tech).toBe('mm.b1')
+    expect(marks(w.events, 'mm.b1')).toEqual(['started', 'passed'])
+  })
+
+  it('moves through strand B by probes alone when every one is right, one a session, each after its prerequisites', async () => {
+    const w = newWorld(day0)
+    for (let k = 0; k <= 15; k++) { w.clock = at(k); await session(w, (v) => [right(v), 2500]) }
+    const placed = w.events.filter((e) => e.k === 'mk' && e.mark === 'placed').map((e) => (e as { skill: string }).skill)
+    expect(placed).toEqual(ORDER)
+    expect(w.events.some((e) => e.k === 'mk' && e.mark === 'started')).toBe(false)
+  })
+
+  it('alternates strands: the next new trick comes from the one started longest ago', () => {
+    const d = empty()
+    const seen = { v: 0, n: 2, attempts: 2, times: [], lastT: at(0), last3: [] }
+    for (const id of [...BASELINE, 'mm.b1']) d.skills[id] = seen
+    d.marks['mm.a1'] = { started: day(0), passed: day(0), backGood: day(1) }
+    d.cards['mm.a1'] = newCard(sch, 'mm.a1', groupOf('mm.a1'), new Date(at(0)))
+    expect(readyNew(d, day(2))[0]).toBe('mm.b1')
+    expect(readyNew(d, day(2)).slice(1)).toEqual(['mm.a2', 'mm.a3', 'mm.a4'])
+    d.marks['mm.b1'] = { started: day(2), passed: day(2) }
+    d.cards['mm.b1'] = newCard(sch, 'mm.b1', groupOf('mm.b1'), new Date(at(2)))
+    d.skills['mm.b2'] = seen
+    expect(readyNew(d, day(3))[0]).toBe('mm.a2')
+    expect(readyNew(d, day(3)).at(-1)).toBe('mm.b2')
+  })
+
+  it('never leaves a trick stuck: whatever is placed or missed, there’s always a next one to check or teach', () => {
+    for (let k = 0; k < 200; k++) {
+      const r = rng(`stuck:${k}`)
+      const d = empty()
+      const today = day(3)
+      const card = (id: string) => { d.cards[id] = newCard(sch, id, groupOf(id), new Date(at(0))); d.marks[id] = { started: day(0), passed: day(0), backGood: day(1) } }
+      // The baseline may stop early, leaving strand A tricks unchecked too. Its first item is always answered.
+      const checked = r.int(1, BASELINE.length), share = r.next()
+      BASELINE.slice(0, checked).forEach((id) => {
+        d.skills[id] = { v: 0, n: 2, attempts: 2, times: [], lastT: at(0), last3: [] }
+        if (r.bool(share)) d.marks[id] = { placed: day(0) }
+      })
+      for (let step = 0; ORDER.some((id) => statusOf(d, id, today) === 'new'); step++) {
+        expect(step, `world ${k}`).toBeLessThan(ORDER.length * 2 + 1)
+        const probe = warmupSlots(d, today, r).find((s) => s.role === 'probe')
+        const next = readyNew(d, today)[0]
+        expect(probe ?? next, `world ${k}: stuck at ${ORDER.filter((id) => statusOf(d, id, today) === 'new').join(', ')}`).toBeDefined()
+        if (probe && (next === undefined || r.bool())) {
+          expect(probed(d, probe.tech)).toBe(false)
+          d.skills[probe.tech] = { v: 0, n: 2, attempts: 2, times: [], lastT: at(0), last3: [] }
+          if (r.bool(share)) d.marks[probe.tech] = { placed: today }
+        } else card(next)
+      }
+    }
+  })
+
+  /** The log two weeks of the app with strand A alone would have left. */
+  async function oldLog(policy: Policy) {
+    const w = newWorld(day0)
+    const later = ORDER.filter(isB)
+    for (let k = 0; k < 14; k++) {
+      w.clock = at(k)
+      // Set back for the day, a trick is neither checked nor taught, so nothing of strand B is served.
+      const d = structuredClone(w.d)
+      for (const id of later) d.marks[id] = { setback: day(k) }
+      w.d = d
+      await session(w, policy)
+      w.d = fold(sch, w.events, undefined, GRAPH)
+    }
+    expect(w.events.some((e) => (e.k === 'at' || e.k === 'mk') && isB(e.skill))).toBe(false)
+    return w
+  }
+
+  it('continues an old log with strand A only: same state, no new baseline, and strand B begins', async () => {
+    const w = await oldLog(baselinePolicy)
+    // Re-folding it gives the same state as before strand B existed: nothing learned is lost or changed.
+    const oldGraph = buildGraph(SKILLS.filter((s) => !isB(s.id)))
+    const saved = fold(sch, w.events, undefined, oldGraph)
+    expect(w.d).toEqual(saved)
+    const attemptsBefore = w.d.skills['mm.a1'].attempts
+    // The next two weeks on the new version.
+    const from = w.events.length
+    for (let k = 14; k < 28; k++) {
+      w.clock = at(k)
+      const p = await session(w, (v) => [v.served.slot.tech === 'mm.b1' && v.served.slot.role === 'probe' ? wrong(v) : right(v), 2500])
+      expect(p.mode, `day ${k}`).not.toBe('first')
+      expect(p.blocks.some((b) => b.kind === 'baseline'), `day ${k}`).toBe(false)
+    }
+    const after = since(w, from)
+    // B1 is checked in the first two sessions (a new trick's lesson takes the warm-up's place on its day).
+    const check = after.find((e) => e.k === 'at' && e.skill === 'mm.b1')!
+    expect(studyDay(new Date(check.t))).toBeLessThanOrEqual(day(15))
+    expect(after.filter((e) => e.k === 'at' && e.blk === 'placement' && !isB(e.skill))).toEqual([])
+    expect(marks(after, 'mm.b1').slice(0, 2)).toEqual(['started', 'passed'])
+    expect(w.d.skills['mm.a1'].attempts).toBeGreaterThanOrEqual(attemptsBefore)
+    for (const id of BASELINE) expect(statusOf(w.d, id, day(28)), id).not.toBe('new')
+  })
+
+  it('gives a strand B Good partial credit toward the strand A tricks it uses', () => {
+    const edges = SKILLS.flatMap((s) => s.prereqs.map((e) => ({ from: s.id, ...e })))
+    expect(edges.every((e) => e.w === EDGE_W)).toBe(true)
+    expect(edges.filter((e) => isB(e.from) && !isB(e.id)).map((e) => e.id)).toEqual(expect.arrayContaining(['mm.a1', 'mm.a2', 'mm.a3', 'mm.a5', 'mm.a7']))
+    // Times tables need nothing from strand A, so strand B can always begin.
+    expect(GRAPH.prereqs.get('mm.b1')).toEqual([])
+    expect(GRAPH.depth.size).toBe(TECHNIQUES.length)
+  })
+})
+
 describe('rounds: never more than 2 of one trick in a row', () => {
   const maxRun = (slots: readonly Slot[]) => {
     let best = 0, run = 0
@@ -458,6 +590,35 @@ describe('rounds: never more than 2 of one trick in a row', () => {
         expect(maxRun(mixedSlots(d, today, r, 10)), `world ${wi} mix ${k}`).toBeLessThanOrEqual(2)
       }
     }
+  })
+})
+
+describe('pick-your-method rounds', () => {
+  const today = studyDay(new Date(at(1)))
+  const known = (ids: readonly string[]) => { const d = empty(); for (const id of ids) d.marks[id] = { placed: today - 1 }; return d }
+  const [A, B] = MIXES
+
+  it('is one strand’s, with its own introduction, once that strand has 3 tricks in use', () => {
+    const picks = (d: Derived) => new Set(Array.from({ length: 40 }, (_, k) => pickMix(d, today, rng(`mix:${k}`)).intro))
+    expect(picks(known(['mm.a1']))).toEqual(new Set([A.intro]))
+    expect(picks(known([...A.techs, 'mm.b1', 'mm.b2']))).toEqual(new Set([A.intro]))
+    expect(picks(known(['mm.a1', 'mm.a3', 'mm.b1', 'mm.b2', 'mm.b3']))).toEqual(new Set([B.intro]))
+    expect(picks(known([...A.techs, 'mm.b1', 'mm.b2', 'mm.b3']))).toEqual(new Set([A.intro, B.intro]))
+  })
+
+  it('serves only that strand’s tricks, and shows its introduction', () => {
+    const d = known([...BASELINE, 'mm.b1', 'mm.b2', 'mm.b3', 'mm.b4'])
+    const warm = { kind: 'warmup' as const, slots: warmupSlots(d, today, rng('w')), budgetS: 180 }
+    const seen = new Set<string>()
+    for (let k = 0; k < 40; k++) {
+      const alt = alternatives(warm, d, new Date(at(1)), rng(`alt:${k}`)).find((a) => a.label === 'Pick-your-method round')!
+      const strands = new Set(alt.block.slots.map((x) => byId.get(x.tech)!.strand))
+      expect(strands.size).toBe(1)
+      const [s] = strands
+      seen.add(s)
+      expect(alt.intro).toMatch(s === 'A' ? /addition and subtraction methods/ : /multiplication methods/)
+    }
+    expect(seen).toEqual(new Set(['A', 'B']))
   })
 })
 
@@ -558,6 +719,9 @@ describe('swapping blocks', () => {
   it('opens a skill untouched for 30 days at 0.90 or easier', async () => {
     const w = newWorld(day0)
     await session(w, (v) => [right(v), 2500])
+    // Times tables are checked already, so the warm-up is all review: with a probe
+    // pair in it no trick comes up twice, and "later" would have nothing to look at.
+    w.d.skills['mm.b1'] = { v: 0, n: 2, attempts: 2, times: [], lastT: 0, last3: [] }
     // An easier-going bias puts the warm-up target at 0.80, so the stale rule is what lifts the first items.
     w.clock = at(31)
     const t = nextTime(w.clock, w.events.at(-1)!.t)
@@ -576,7 +740,7 @@ describe('swapping blocks', () => {
         seenTech.add(v.served.slot.tech)
       }
       return [right(v), 2500]
-    })
+    }, { paused: true })
     expect(first.length).toBeGreaterThan(0)
     expect(Math.min(...first)).toBeGreaterThanOrEqual(0.9)
     expect(Math.min(...later)).toBeLessThan(0.9)

@@ -718,7 +718,7 @@ function a14Make(id: string, tier: Tier, xs: number[], claimed: number, b: numbe
 
 /**
  * The tricks a "pick your method" round (A15, a round type: decision 38) draws
- * from, once each is in use. Its introduction (MIX_INTRO) promises "all the
+ * from, once each is in use. Its introduction (see MIXES) promises "all the
  * addition and subtraction methods you know", so the digit-sum check (A14), a
  * yes/no way to check a sum, stays out.
  */

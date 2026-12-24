@@ -22,6 +22,7 @@ interface Day {
   /**
    * Missing on purpose: 'seek' misses the next mental-math warm-up item; when
    * a twin follows, 'twin' misses that too; then 'done'. A decoy has no twin,
+   * and neither has a probe (day 2's warm-up opens by checking times tables),
    * so after one it keeps seeking.
    */
   miss?: 'seek' | 'twin' | 'done'
@@ -142,7 +143,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     expect(day1.labels).toContain('Getting a baseline')
     await page.getByRole('button', { name: 'Back to today' }).click()
 
-    // Day 2: miss the first mental-math warm-up item, and its twin when one follows.
+    // Day 2: miss mental-math warm-up items until one has a twin, and miss the twin too.
     await page.clock.setSystemTime(new Date(2027, 0, 5, 17, 0))
     await page.reload()
     await page.getByRole('radio', { name: '20 min' }).click()
