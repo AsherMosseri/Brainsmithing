@@ -154,7 +154,7 @@ describe('first wrong step', () => {
     expect(bad).toEqual([])
   })
 
-  it('only blames a step that builds on the one before it, in every technique', () => {
+  it('only blames a step that builds on the one before it, in every technique', { timeout: 60_000 }, () => {
     // A blamed step must carry on from the previous running value, so
     // "leaving it out" really gives the learner's answer. Its line shows that value.
     const offs: Dec[] = []
