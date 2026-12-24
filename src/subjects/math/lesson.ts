@@ -11,8 +11,8 @@ export const CLIMB = { streak: 3, atTop: 2, most: 10, top: 3 } as const
 export interface Rung { ok: boolean; hint: boolean; tier: Tier }
 export type Climb = 'passed' | 'out' | { tier: Tier }
 
-/** What comes after these answers: passed, out of tries for today, or a problem at a tier. */
-export function climb(done: readonly Rung[]): Climb {
+/** What comes after these answers: passed, out of tries for today, or a problem at a tier. English asks for a longer streak, since a choice can be a lucky one. */
+export function climb(done: readonly Rung[], needed: number = CLIMB.streak): Climb {
   let streak = 0, atTop = 0, tier = 1, misses = 0
   for (const x of done) {
     if (x.ok && !x.hint) {
@@ -27,7 +27,7 @@ export function climb(done: readonly Rung[]): Climb {
       if (misses === 2) { tier = Math.max(1, tier - 1); misses = 0 }
     }
   }
-  if (streak >= CLIMB.streak && atTop >= CLIMB.atTop) return 'passed'
+  if (streak >= needed && atTop >= CLIMB.atTop) return 'passed'
   if (done.length >= CLIMB.most) return 'out'
   return { tier: tier as Tier }
 }

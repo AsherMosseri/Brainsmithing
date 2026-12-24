@@ -40,11 +40,11 @@ export const keptFor = async (page: Page): Promise<Kept | null> => {
       const q = open.result.transaction('meta').objectStore('meta').get('session')
       q.onerror = () => reject(q.error)
       q.onsuccess = () => {
-        const p = (q.result as { view?: { served?: { problem: { prompt: string; answer: { kind: string; text?: string }; diagram?: Kept['board'] } } } } | null)?.view?.served?.problem
+        const p = (q.result as { view?: { served?: { problem: { prompt: string; answer: { kind: string; text?: string; options?: { text: string }[] }; diagram?: Kept['board'] } } } } | null)?.view?.served?.problem
         open.result.close()
         if (p?.prompt !== prompt) { resolve(null); return }
-        const { kind, text } = p.answer
-        resolve({ kind, ...(kind === 'math' ? { text } : {}), ...(kind === 'spot' ? { board: p.diagram } : {}) })
+        const { kind, text, options } = p.answer
+        resolve({ kind, ...(kind === 'math' ? { text } : {}), ...(kind === 'choice' ? { text, options: options!.map((o) => o.text) } : {}), ...(kind === 'spot' ? { board: p.diagram } : {}) })
       }
     }
   }), prompt)
@@ -62,7 +62,7 @@ export async function enter(page: Page, answer: string, kept: Kept | null = null
   else await pressAll(page, how.keys)
 }
 
-/** Enters the right answer to a math or mental-math question, whatever its kind; false when it's neither (FTC). */
+/** Enters the right answer to an English, math or mental-math question, whatever its kind; false when it's none of them (FTC). */
 export async function enterRight(page: Page): Promise<boolean> {
   const kept = await keptFor(page), a = rightAnswer(await promptOf(page), await pictureOf(page), kept)
   if (a === null) return false

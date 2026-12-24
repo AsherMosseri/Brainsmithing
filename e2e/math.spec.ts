@@ -25,6 +25,7 @@ const day = (n: number) => new Date(2027, 0, 3 + n, 17, 0)
 function backup(more: Record<string, unknown>[] = []): Buffer {
   const events = [
     { k: 'st', key: 'ftc', val: false },
+    { k: 'st', key: 'english', val: false },
     ...TECHNIQUES.map((t) => ({ k: 'mk', skill: t.id, mark: 'placed' })),
     // A few hard ones right, so neither the baseline nor mental-math practice has anything to do.
     ...[1, 2, 3, 4].map((seed) => ({ k: 'at', skill: TECHNIQUES[0].id, gen: `${TECHNIQUES[0].id}@1`, seed, tier: 3, prompt: '9 + 8', ans: '17', resp: '17', ok: true, ms: 2000, b: 2, g: null, blk: 'placement' })),

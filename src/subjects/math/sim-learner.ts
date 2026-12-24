@@ -1,5 +1,5 @@
 // A made-up learner and a run of days, for the planner's simulations: some
-// math skills are known from the start, the rest are learned from lessons, and
+// math and English skills are known from the start, the rest are learned from lessons, and
 // answers are sometimes wrong. Test code only.
 
 import { askedAs } from '../../diagram/say.ts'
@@ -15,6 +15,10 @@ import { mathById } from '../../gen/math/index.ts'
 import { frameKey } from '../../gen/math/story.ts'
 import type { Problem } from '../../gen/mental/types.ts'
 import '../../gen/math/stories/load-now.ts'
+import '../../gen/english/load-now.ts'
+import { englishSoftTime } from '../../gen/english/map.ts'
+import { sentenceKey } from '../../gen/english/english.ts'
+import { ENGLISH_GRAPH, ENGLISH_ORDER, isEnglish } from '../english/catalog.ts'
 import { answerText, formToFix } from '../items.ts'
 import { ORDER, statusOf } from '../mental/catalog.ts'
 import { planDay, type Length } from '../mental/plan.ts'
@@ -47,6 +51,17 @@ export interface MathDay {
   /** Math skills never placed or started, and mental-math tricks the same. */
   freshMath: number
   freshMental: number
+  /** The same for English, with it on. */
+  leftEnglish: number
+  startedEnglish: string[]
+  placedEnglish: string[]
+  learningEnglish: number
+  freshEnglish: number
+  checksEnglish: number
+  /** English sentences asked, in order. */
+  sentences: string[]
+  /** The subject of every question asked in the review, in order. */
+  reviewed: string[]
   d: Derived
 }
 
@@ -59,6 +74,11 @@ export interface MathSim {
   light?: (day: number) => boolean
   paused?: (day: number) => boolean
   ftc?: boolean
+  /** English on, and the skills known in it from the start. Without these two there's no English. */
+  english?: boolean
+  knowsEnglish?: ReadonlySet<string>
+  /** False: no math. */
+  math?: boolean
   course?: string
   /** The math skills the learner starts out knowing. */
   knows?: ReadonlySet<string>
@@ -76,9 +96,18 @@ export function knowing(seed: string, gaps: number): Set<string> {
   return out
 }
 
+/** The same for English. */
+export function knowingEnglish(seed: string, gaps: number): Set<string> {
+  const r = rng(seed), out = new Set<string>()
+  for (const id of [...ENGLISH_ORDER].sort((a, b) => ENGLISH_GRAPH.depth.get(a)! - ENGLISH_GRAPH.depth.get(b)!)) {
+    if ((ENGLISH_GRAPH.prereqs.get(id) ?? []).every((e) => out.has(e.id)) && !r.bool(gaps)) out.add(id)
+  }
+  return out
+}
+
 export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; events: Stored[] }> {
   const learner = rng(`learner:${o.seed}`), start = o.start ?? new Date(2027, 0, 4, 17).getTime(), pace = o.pace ?? 1
-  const knows = new Set(o.knows ?? [])
+  const knows = new Set([...(o.knows ?? []), ...(o.knowsEnglish ?? [])])
   const events: Stored[] = [], days: MathDay[] = []
   let d = empty(), seq = 0, lastT = 0
   for (let day = 0; day < o.days; day++) {
@@ -94,29 +123,32 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     }
     // The day's own copy, folded in place as it goes; yesterday's stays as it was.
     const live = structuredClone(d)
-    const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: true }, rng(`${o.seed}:${day}`))
+    const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: o.math ?? true, english: o.english ?? false }, rng(`${o.seed}:${day}`))
     const shown = structuredClone(plan)
     const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)
-    const before = d, t0 = clock, prompts: string[] = [], frames: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
+    const before = d, t0 = clock, prompts: string[] = [], frames: string[] = [], sentences: string[] = [], reviewed: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
     const run = new MentalSession({ sch: o.sch, derived: live, record, current: () => live, now: () => clock, seed: `${o.seed}:${day}`, copyMs: 2000 }, plan)
-    let v: View = await run.start(), checks = 0
+    let v: View = await run.start(), checks = 0, checksEnglish = 0
     for (let guard = 0; guard < 500 && v.type !== 'done'; guard++) {
       if (v.type !== 'intro') for (const b of plan.blocks) if (b.kind === v.block && (b.subject ?? '') === ((v as { subject?: string }).subject ?? '')) ran.add(b)
       if (v.type === 'item') {
         const { slot, problem, skill } = v.served
         if (isMath(slot.tech)) { prompts.push(askedAs(problem)); const f = frameKey(problem as Problem); if (f) frames.push(f) }
-        if (v.block === 'check') { checks++; placements.add('math') }
-        if (slot.role === 'probe') placements.add(isMath(slot.tech) ? 'math' : 'mental')
+        const en = isEnglish(slot.tech)
+        if (en) sentences.push(sentenceKey(problem as Problem)!)
+        if (v.block === 'review') reviewed.push(slot.tech.slice(0, 2))
+        if (v.block === 'check') { if (en) checksEnglish++; else checks++; placements.add(en ? 'english' : 'math') }
+        if (slot.role === 'probe') placements.add(isMath(slot.tech) ? 'math' : en ? 'english' : 'mental')
         if (slot.role === 'baseline') placements.add('mental')
         const math = mathById.get(slot.tech)
         // Known well, being learned (a lesson has just explained it), or not known at all.
-        const taught = math ? knows.has(slot.tech) || slot.role === 'gate' || slot.role === 'example' || run.derived.cards[slot.tech] !== undefined : statusOf(run.derived, skill, today) !== 'new'
-        const p = math ? (knows.has(slot.tech) ? 0.92 : taught ? 0.82 : 0.05) : taught ? 0.88 : 0.6
+        const taught = math || en ? knows.has(slot.tech) || slot.role === 'gate' || slot.role === 'example' || run.derived.cards[slot.tech] !== undefined : statusOf(run.derived, skill, today) !== 'new'
+        const p = math || en ? (knows.has(slot.tech) ? 0.92 : taught ? 0.82 : en ? 0.25 : 0.05) : taught ? 0.88 : 0.6
         const ok = learner.next() < p
-        const ms = Math.round((math ? math.softTime[v.served.tier - 1] * 1000 * (0.6 + learner.next() * 0.8) : 3500 + learner.next() * 4000) * pace)
+        const ms = Math.round((en ? englishSoftTime(slot.tech, v.served.tier) * 1000 * (0.6 + learner.next() * 0.8) : math ? math.softTime[v.served.tier - 1] * 1000 * (0.6 + learner.next() * 0.8) : 3500 + learner.next() * 4000) * pace)
         clock += ms
         const resp = problem.answer.kind === 'self' ? (ok ? 'got' : 'missed') : ok ? answerText(problem)
-          : v.canSkip && learner.next() < 0.6 ? NOT_LEARNED : problem.answer.kind === 'yesno' ? (answerText(problem) === 'yes' ? 'no' : 'yes') : problem.answer.kind === 'math' ? 'x = 999999' : '999999'
+          : v.canSkip && learner.next() < 0.6 ? NOT_LEARNED : problem.answer.kind === 'choice' ? learner.pick(problem.answer.options.filter((x) => x.text !== answerText(problem))).text : problem.answer.kind === 'yesno' ? (answerText(problem) === 'yes' ? 'no' : 'yes') : problem.answer.kind === 'math' ? 'x = 999999' : '999999'
         if (formToFix(problem, resp)) throw new Error(`asked to fix ${resp} for ${problem.prompt}`)
         await run.answer(resp, ms, { visible: true })
         clock += 4000
@@ -132,12 +164,17 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     const opened = started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined)
     const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
     days.push({
-      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, checks, placements, d,
+      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, checks, checksEnglish, placements, d,
       left: due(Object.keys(d.cards)), leftMath: due(Object.keys(d.cards).filter(isMath)),
       startedMath: opened.filter((id) => d.marks[id].placed !== today),
       placedMath: opened.filter((id) => d.marks[id].placed === today),
       startedMental: started(ORDER, d).filter((id) => before.marks[id]?.started === undefined),
       learningMath: MATH_ORDER.filter((id) => mathBeingLearned(d, id, today)).length,
+      leftEnglish: due(Object.keys(d.cards).filter(isEnglish)),
+      startedEnglish: started(ENGLISH_ORDER, d).filter((id) => before.marks[id]?.started === undefined && d.marks[id].placed !== today),
+      placedEnglish: started(ENGLISH_ORDER, d).filter((id) => before.marks[id]?.started === undefined && d.marks[id].placed === today),
+      learningEnglish: ENGLISH_ORDER.filter((id) => mathBeingLearned(d, id, today)).length,
+      freshEnglish: ENGLISH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
       freshMath: MATH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
       freshMental: ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
     })

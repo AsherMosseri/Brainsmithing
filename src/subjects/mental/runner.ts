@@ -13,9 +13,10 @@
 //   session it's taught) and each due review send Good when right (Hard after
 //   a hint or a "close"), Again when missed, and an Again gets the same retries.
 // - Everything else is Elo-only practice, FTC dives included.
-// - Math reviews, twins and retries work the same way. A math lesson adds its
-//   problems one at a time as the learner climbs (math/lesson.ts), and a math
-//   check picks each question from the answers so far (math/check.ts).
+// - Math and English reviews, twins and retries work the same way. Their
+//   lessons add problems one at a time as the learner climbs (math/lesson.ts),
+//   and their checks pick each question from the answers so far (math/check.ts,
+//   english/check.ts).
 
 import { studyDay } from '../../engine/day.ts'
 import { fold, type Derived } from '../../engine/fold.ts'
@@ -29,14 +30,20 @@ import { buttonBias, frustrated, nudgeBias, OPEN_STALE_P, shouldStopLesson, STAL
 import { NOT_LEARNED, type Input, type NewEv, type Stored } from '../../sync/events.ts'
 import { subjectOf } from '../../engine/subjects.ts'
 import { byId } from '../../gen/mental/index.ts'
+import { englishSkill, englishSoftTime, englishVersion } from '../../gen/english/map.ts'
+import { sentenceKey } from '../../gen/english/english.ts'
 import type { Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step, Tier } from '../../gen/mental/types.ts'
+import { ENGLISH, isEnglish } from '../english/catalog.ts'
+import * as english from '../english/check.ts'
+import { luck } from '../english/items.ts'
+import { chooseEnglish, dueEnglish, ENGLISH_STREAK, englishLessonSeconds, englishLessonSlots } from '../english/plan.ts'
 import { cardById, DRILL_SKILLS, dueCards, FTC } from '../ftc/catalog.ts'
 import { GRAPH } from '../graph.ts'
 import { answerText, check, misstepOf, serve, slipIn, stepsOf, type Served } from '../items.ts'
 import { COURSE_KEY, isMath, MATH, type Course } from '../math/catalog.ts'
 import { checkBegun, extraProblem, nextQuestion, outcome, SLOW } from '../math/check.ts'
-import { climb } from '../math/lesson.ts'
+import { climb, type Rung } from '../math/lesson.ts'
 import { askedKeys } from '../math/items.ts'
 import { chooseMath, dueMath, lessonSeconds, mathLessonSlots } from '../math/plan.ts'
 import { mathById } from '../../gen/math/index.ts'
@@ -71,9 +78,10 @@ export interface RunnerDeps {
  * app from before math can't carry on, so it starts a fresh one instead.
  * 3: the same, from when math can have stories, algebra or a picture in it, or
  * be answered on the picture. A version from before those can't show them, so
- * it starts fresh too. This version carries on all three.
+ * it starts fresh too. 4: the same, from when there can be English in it. This
+ * version carries on all four.
  */
-export type SnapVersion = 1 | 2 | 3
+export type SnapVersion = 1 | 2 | 3 | 4
 
 /** A lesson under way: every answer for the frustration guard, and its graded problems (with their tiers, for math's climb). */
 interface Lesson { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean; tier?: Tier }[]; /** Stopped by the guard: no more problems. */ over?: true }
@@ -110,6 +118,8 @@ export interface SessionSnap {
   recentFtc?: boolean[]
   /** The rest are absent in snapshots saved before math. */
   recentMath?: boolean[]
+  /** Absent in snapshots saved before English. */
+  recentEn?: boolean[]
   asked?: string[]
   checked?: number
   lesson: Lesson | null
@@ -117,10 +127,13 @@ export interface SessionSnap {
   lastEvent: Stored | null
 }
 
-/** Whether this version of the app has every math skill a saved session holds: a version put back after a newer one may not. */
+/** Subjects whose lessons climb, whose checks go by the answers so far, and whose skills are in a map. */
+const mapped = (id: string) => isMath(id) || isEnglish(id)
+const hasSkill = (id: string) => (isMath(id) ? mathById.has(id) : englishSkill.has(id))
+/** Whether this version of the app has every math and English skill a saved session holds: a version put back after a newer one may not. */
 function servable(snap: SessionSnap): boolean {
   const shown = snap.view && 'served' in snap.view ? [snap.view.served.slot] : []
-  return [...snap.plan.blocks.flatMap((b) => b.slots), ...snap.queue, ...shown].every((x) => !isMath(x.tech) || mathById.has(x.tech))
+  return [...snap.plan.blocks.flatMap((b) => b.slots), ...snap.queue, ...shown].every((x) => !mapped(x.tech) || hasSkill(x.tech))
 }
 
 /**
@@ -134,21 +147,21 @@ export function sessionKey(d: Derived): string {
   for (const [id, k] of Object.entries(d.skills)) if (!DRILL_SKILLS.has(id)) answers += k.attempts
   const marks = Object.keys(d.marks).sort().map((id) => [id, Object.entries(d.marks[id]).sort(([a], [b]) => (a < b ? -1 : 1))])
   const own = (key: string) => d.settings[key]?.t ?? 0
-  // FTC's and math's bias join only once set, so sessions saved before those existed stay current.
-  const ftcBias = own(`bias.${FTC}`), mathBias = own(`bias.${MATH}`)
-  return JSON.stringify([answers, marks, d.lastEnd, Object.keys(d.fixed).length, d.anomalies.length, own(`bias.${SUBJECT}`), own('catchup'), ...(ftcBias ? [ftcBias] : []), ...(mathBias ? [MATH, mathBias] : [])])
+  // FTC's, math's and English's bias join only once set, so sessions saved before those existed stay current.
+  const ftcBias = own(`bias.${FTC}`), mathBias = own(`bias.${MATH}`), enBias = own(`bias.${ENGLISH}`)
+  return JSON.stringify([answers, marks, d.lastEnd, Object.keys(d.fixed).length, d.anomalies.length, own(`bias.${SUBJECT}`), own('catchup'), ...(ftcBias ? [ftcBias] : []), ...(mathBias ? [MATH, mathBias] : []), ...(enBias ? [ENGLISH, enBias] : [])])
 }
 
 export type View =
-  /** `subject` is set on math's blocks; `canSkip` offers "I haven't learned this". */
+  /** `subject` is set on math's and English's blocks; `canSkip` offers "I haven't learned this". */
   | { type: 'item'; served: Served; block: BlockKind; n: number; subject?: string; canSkip?: true }
   | { type: 'explain'; served: Served; block: 'lesson' | 'rebuild' | 'new' | 'dive'; subject?: string }
-  /** What a math check is, before its first question. */
+  /** What a check is, before its first question. */
   | { type: 'intro'; block: 'check'; subject: string; questions: number; first: boolean }
   /** `rest`: a check or lesson that isn't finished, and goes on another day. */
   | { type: 'block-end'; block: BlockKind; rate: boolean; subject?: string; rest?: true }
   /** Counts leave out a check's questions, which are given on their own. */
-  | { type: 'done'; answered: number; right: number; checked?: number }
+  | { type: 'done'; answered: number; right: number; checked?: number; /** The check's subject, when it isn't math. */ checkOf?: string }
 
 export interface Feedback {
   ok: boolean
@@ -194,11 +207,11 @@ const FEEDBACK_MS = 3000
 const RETRY_AFTER = 3
 const SLOW_FACTOR = 1.5
 
-/** Whether a saved math problem's generator is still the one that made it: its working comes from that code. */
+/** Whether a saved math problem's or English question's generator is still the one that made it: its working comes from that code. */
 function canShow(view: View | null): boolean {
   if (view?.type !== 'item' && view?.type !== 'explain') return true
   const { skill, gen } = view.served
-  return !isMath(skill) || gen === `${skill}@${mathById.get(skill)?.v}`
+  return isMath(skill) ? gen === `${skill}@${mathById.get(skill)?.v}` : !isEnglish(skill) || gen === `${skill}@${englishVersion(skill)}`
 }
 
 export class MentalSession {
@@ -218,7 +231,8 @@ export class MentalSession {
   private recent: boolean[] = []
   private recentFtc: boolean[] = []
   private recentMath: boolean[] = []
-  /** Math prompts and story frames seen this session, so none is asked twice. */
+  private recentEn: boolean[] = []
+  /** Math prompts, story frames and English sentences seen this session, so none is asked twice. */
   private asked = new Set<string>()
   /** Check questions answered; the Done screen counts them apart. */
   private checked = 0
@@ -245,11 +259,12 @@ export class MentalSession {
 
   /** The state to save. The view and plan are copied, so later steps don't change a saved snapshot. */
   snapshot(): SessionSnap {
+    const holds = (subject: string) => this.plan.blocks.some((b) => b.subject === subject || b.slots.some((x) => subjectOf(x.tech) === subject))
     return structuredClone({
-      v: this.plan.blocks.some((b) => b.subject === MATH || b.slots.some((x) => isMath(x.tech))) ? 3 : 1, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
+      v: holds(ENGLISH) ? 4 : holds(MATH) ? 3 : 1, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
       lastRecId: this.lastRecId, key: sessionKey(this.d), bi: this.bi, queue: this.queue, blockMs: this.blockMs, view: this.view,
       answeredCurrent: this.answeredCurrent, pending: this.pending, retries: this.retries, endRetry: this.endRetry,
-      wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, recentFtc: this.recentFtc, recentMath: this.recentMath,
+      wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, recentFtc: this.recentFtc, recentMath: this.recentMath, recentEn: this.recentEn,
       asked: [...this.asked], checked: this.checked, lesson: this.lesson,
       placement: [...this.placement], lastEvent: this.lastEvent,
     })
@@ -261,7 +276,7 @@ export class MentalSession {
    * since it was saved (see sessionKey).
    */
   static restore(deps: RunnerDeps, snap: SessionSnap): MentalSession | null {
-    if (![1, 2, 3].includes(snap.v) || snap.seed !== deps.seed || !servable(snap) || !canShow(snap.view)) return null
+    if (![1, 2, 3, 4].includes(snap.v) || snap.seed !== deps.seed || !servable(snap) || !canShow(snap.view)) return null
     if (snap.day !== studyDay(new Date(deps.now()))) return null
     if (snap.key === undefined ? (deps.derived.last?.id ?? null) !== snap.lastRecId : sessionKey(deps.derived) !== snap.key) return null
     const s = new MentalSession(deps, snap.plan)
@@ -280,6 +295,7 @@ export class MentalSession {
     s.recent = snap.recent
     s.recentFtc = snap.recentFtc ?? []
     s.recentMath = snap.recentMath ?? []
+    s.recentEn = snap.recentEn ?? []
     s.asked = new Set(snap.asked ?? [])
     s.checked = snap.checked ?? 0
     s.lesson = snap.lesson
@@ -309,7 +325,7 @@ export class MentalSession {
   }
   private today() { return studyDay(new Date(this.deps.now())) }
   private get block(): Block | undefined { return this.plan.blocks[this.bi] }
-  private recentIn(subject: string) { return subject === FTC ? this.recentFtc : subject === MATH ? this.recentMath : this.recent }
+  private recentIn(subject: string) { return subject === FTC ? this.recentFtc : subject === MATH ? this.recentMath : subject === ENGLISH ? this.recentEn : this.recent }
   private bias(subject = SUBJECT) { const v = this.d.settings[`bias.${subject}`]?.val; return typeof v === 'number' ? v : 0 }
 
   async start(): Promise<View> {
@@ -329,10 +345,11 @@ export class MentalSession {
     if (b.kind === 'check') {
       // Another device may have finished the check since the plan was made, or this one closed before its marks.
       await this.settleCheck()
-      if (nextQuestion(this.d) === null) return this.enterBlock(i + 1)
+      if (!this.checkLeft) return this.enterBlock(i + 1)
       this.queue = [...b.slots]
-      await this.rec({ k: 'mk', skill: MATH, mark: 'dive' })
-      this.view = { type: 'intro', block: 'check', subject: MATH, questions: b.slots.length, first: !checkBegun(this.d) }
+      const subject = b.subject ?? MATH
+      await this.rec({ k: 'mk', skill: subject, mark: 'dive' })
+      this.view = { type: 'intro', block: 'check', subject, questions: b.slots.length, first: !(subject === ENGLISH ? english.checkBegun(this.d) : checkBegun(this.d)) }
       return
     }
     if (b.defer === 'lesson') {
@@ -349,7 +366,7 @@ export class MentalSession {
     }
     if (b.kind === 'rebuild' && b.tech) await this.rec({ k: 'mk', skill: b.tech, mark: 'rebuilt' })
     if (b.kind === 'dive') await this.rec({ k: 'mk', skill: FTC, mark: 'dive' })
-    if (b.subject === MATH && b.kind !== 'rebuild') await this.rec({ k: 'mk', skill: MATH, mark: 'dive' })
+    if (b.subject && b.kind !== 'rebuild') await this.rec({ k: 'mk', skill: b.subject, mark: 'dive' })
     return this.advance()
   }
 
@@ -359,46 +376,57 @@ export class MentalSession {
     await this.persist()
   }
 
-  /** Once the check has what it needs, mark what it found known and the strands it covered. */
+  /** Whether the block's check has a question left to ask. */
+  private get checkLeft(): boolean { return this.block?.subject === ENGLISH ? english.nextQuestion(this.d) !== null : nextQuestion(this.d) !== null }
+
+  /** Once the check has what it needs, mark what it found known and the strands (in English, the clusters) it covered. */
   private async settleCheck(): Promise<void> {
-    const out = outcome(this.d)
+    const en = this.block?.subject === ENGLISH ? english.outcome(this.d) : null, ma = this.block?.subject === ENGLISH ? null : outcome(this.d)
+    const out = en ? [...en.known, ...en.clusters] : ma ? [...ma.known, ...ma.strands] : null
     if (!out) return
-    for (const id of [...out.known, ...out.strands]) await this.rec({ k: 'mk', skill: id, mark: 'placed' })
+    for (const id of out) await this.rec({ k: 'mk', skill: id, mark: 'placed' })
   }
 
   /** A check's open place, filled with the skill its next question is about; undefined when there's nothing left to ask. */
   private checkSlot(open: Slot): Slot | undefined {
+    if (this.block?.subject === ENGLISH) { const q = english.nextQuestion(this.d); return q ? { ...open, tech: q.skill, tier: q.tier } : undefined }
     const next = nextQuestion(this.d)
     if (next === null) return undefined
     const extra = open.role === 'calib' ? extraProblem(this.d, this.r) : null
     return extra ? { ...open, tech: extra } : { ...open, role: 'check', tech: next }
   }
 
-  /** In a math lesson, the next problem on the way up, once its fixed start is done. */
+  /** Where a lesson's climb stands. */
+  private climbed(L: Lesson, more: readonly Rung[] = []) {
+    return climb([...L.gate.map((x) => ({ ok: x.ok, hint: x.hint, tier: x.tier ?? 1 })), ...more], isEnglish(L.tech) ? ENGLISH_STREAK : undefined)
+  }
+
+  /** In a math or English lesson, the next problem on the way up, once its fixed start is done. */
   private climbSlot(): Slot | undefined {
     const L = this.lesson
-    if (!L || L.over || !isMath(L.tech) || this.block?.kind !== 'lesson') return undefined
-    const rungs = L.gate.map((x) => ({ ok: x.ok, hint: x.hint, tier: x.tier ?? 1 }))
-    const next = climb(rungs)
+    if (!L || L.over || !mapped(L.tech) || this.block?.kind !== 'lesson') return undefined
+    const next = this.climbed(L)
     if (typeof next === 'string') return undefined
     // Out of time: it stops here and starts again another day, unless one more right answer would pass it.
     const b = this.block
     const over = b.budgetS !== null && this.blockMs >= b.budgetS * 1000
-    if (over && climb([...rungs, { ok: true, hint: false, tier: next.tier }]) !== 'passed') return undefined
-    return { tech: L.tech, role: 'gate', tier: next.tier, stepsHelp: next.tier < 3 }
+    if (over && this.climbed(L, [{ ok: true, hint: false, tier: next.tier }]) !== 'passed') return undefined
+    return { tech: L.tech, role: 'gate', tier: next.tier, stepsHelp: isMath(L.tech) && next.tier < 3 }
   }
 
   private serveSlot(slot: Slot, block: BlockKind) {
     const pt = this.targetFor(slot, block)
     const served: Served = { ...serve(slot, this.d, pt, this.r, this.asked), pt }
-    const math = isMath(slot.tech)
-    if (math) for (const k of askedKeys(served.problem)) this.asked.add(k)
+    if (isMath(slot.tech)) for (const k of askedKeys(served.problem)) this.asked.add(k)
+    // An English explanation shows its own examples, not the sentence drawn for its slot.
+    const sentence = isEnglish(slot.tech) && slot.role !== 'explain' ? sentenceKey(served.problem) : null
+    if (sentence) this.asked.add(sentence)
     const subject = this.block?.subject
     const own = subject ? { subject } : {}
     this.answeredCurrent = false
     const explainAs = block === 'rebuild' || block === 'new' || block === 'dive' ? block : 'lesson'
     this.view = slot.role === 'explain' ? { type: 'explain', served, block: explainAs, ...own }
-      : { type: 'item', served, block, n: this.answered + 1, ...own, ...(math && ['check', 'calib', 'probe'].includes(slot.role) ? { canSkip: true } : {}) }
+      : { type: 'item', served, block, n: this.answered + 1, ...own, ...(mapped(slot.tech) && ['check', 'calib', 'probe'].includes(slot.role) ? { canSkip: true } : {}) }
   }
 
   /**
@@ -429,26 +457,26 @@ export class MentalSession {
     }
     if (!b) return this.wrap()
     const over = b.budgetS !== null && this.blockMs >= b.budgetS * 1000
-    // A math lesson always gets through its explanation and examples; its climb watches the time itself.
+    // A math or English lesson always gets through its explanation and examples; its climb watches the time itself.
     const next = over && b.kind !== 'lesson' ? undefined : this.queue.shift() ?? this.climbSlot()
     const slot = next && b.kind === 'check' ? this.checkSlot(next) : next
     if (slot) { this.serveSlot(slot, b.kind); return }
-    if (await this.nextMathLesson(b)) return this.advance()
+    if (await this.nextLesson(b)) return this.advance()
     await this.endBlock()
   }
 
   /**
-   * A math lesson whose opening questions showed the skill is known taught
-   * nothing, so it wasn't the day's new skill: with time for a lesson left,
-   * math goes on to the next one. A check that asks 27 questions of a big map
+   * A math or English lesson whose opening questions showed the skill is known
+   * taught nothing, so it wasn't the day's new skill: with time for a lesson
+   * left, the subject goes on to the next one. A check that asks 27 questions of a big map
    * leaves many known skills open, and a day for each would take months.
    */
-  private async nextMathLesson(b: Block): Promise<boolean> {
-    if (b.kind !== 'lesson' || b.subject !== MATH || this.lesson || b.tech === undefined || this.d.marks[b.tech]?.placed !== this.today()) return false
-    const pick = chooseMath(this.d, this.today(), { paused: false, catchup: false })
-    if (!pick || b.budgetS === null || this.blockMs / 1000 + lessonSeconds(pick.skill) > b.budgetS) return false
+  private async nextLesson(b: Block): Promise<boolean> {
+    if (b.kind !== 'lesson' || !b.subject || this.lesson || b.tech === undefined || this.d.marks[b.tech]?.placed !== this.today()) return false
+    const en = b.subject === ENGLISH, pick = (en ? chooseEnglish : chooseMath)(this.d, this.today(), { paused: false, catchup: false })
+    if (!pick || b.budgetS === null || this.blockMs / 1000 + (en ? englishLessonSeconds : lessonSeconds)(pick.skill) > b.budgetS) return false
     b.tech = pick.skill
-    b.slots = mathLessonSlots(this.d, pick.skill)
+    b.slots = (en ? englishLessonSlots : mathLessonSlots)(this.d, pick.skill)
     this.queue = [...b.slots]
     this.lesson = { tech: pick.skill, answers: [], gate: [] }
     await this.rec({ k: 'mk', skill: pick.skill, mark: 'started' })
@@ -459,17 +487,17 @@ export class MentalSession {
     const b = this.block!
     const subject = blockSubject(b)
     if (b.kind === 'check') await this.settleCheck()
-    const rest = b.subject === MATH && (b.kind === 'check' ? nextQuestion(this.d) !== null : b.kind === 'lesson' && b.tech !== undefined && this.lessonCut)
+    const rest = b.subject !== undefined && (b.kind === 'check' ? this.checkLeft : b.kind === 'lesson' && b.tech !== undefined && this.lessonCut)
     const nudged = nudgeBias(this.bias(subject), this.recentIn(subject).slice(-10))
     if (rated(b.kind) && nudged !== this.bias(subject)) await this.rec({ k: 'st', key: `bias.${subject}`, val: nudged })
     this.view = { type: 'block-end', block: b.kind, rate: rated(b.kind), ...(b.subject ? { subject: b.subject } : {}), ...(rest ? { rest: true } : {}) }
   }
 
-  /** The math lesson ran out of time part-way up: neither passed, nor out of tries, nor stopped, nor placed by its opening questions. */
+  /** The math or English lesson ran out of time part-way up: neither passed, nor out of tries, nor stopped, nor placed by its opening questions. */
   private get lessonCut(): boolean {
     const L = this.lesson
     if (!L || L.over) return false
-    return typeof climb(L.gate.map((x) => ({ ok: x.ok, hint: x.hint, tier: x.tier ?? 1 }))) !== 'string'
+    return typeof this.climbed(L) !== 'string'
   }
 
   /** At a block's end: what the next block could be swapped for (up to 2). */
@@ -513,11 +541,12 @@ export class MentalSession {
       const today = this.today()
       // Only what a session would ask: FTC cards with FTC off, or held back by a Team Update, would keep catch-up on for good.
       const on = settingsOf(this.d)
-      const left = dueTechs(this.d, today).length + (on.ftc ? dueCards(this.d, today).length : 0) + (on.math ? dueMath(this.d, today).length : 0)
+      const left = dueTechs(this.d, today).length + (on.ftc ? dueCards(this.d, today).length : 0) + (on.math ? dueMath(this.d, today).length : 0) + (on.english ? dueEnglish(this.d, today).length : 0)
       await this.rec({ k: 'ss', phase: 'end', left, day: this.day })
       if (left === 0 && this.d.settings.catchup?.val === true) await this.rec({ k: 'st', key: 'catchup', val: false })
     }
-    this.view = { type: 'done', answered: this.answered - this.checked, right: this.right, ...(this.checked ? { checked: this.checked } : {}) }
+    const checkOf = this.plan.blocks.find((b) => b.kind === 'check')?.subject
+    this.view = { type: 'done', answered: this.answered - this.checked, right: this.right, ...(this.checked ? { checked: this.checked, ...(checkOf && checkOf !== MATH ? { checkOf } : {}) } : {}) }
   }
 
   /** Stop early (Pause). Records the session end; answers so far are kept. */
@@ -582,9 +611,9 @@ export class MentalSession {
         break
       case 'gate': {
         const L = this.lesson!
-        L.gate.push({ ok, hint: hinted, ...(isMath(L.tech) ? { tier: served.tier } : {}) })
-        if (isMath(L.tech)) {
-          const now = climb(L.gate.map((x) => ({ ok: x.ok, hint: x.hint, tier: x.tier ?? 1 })))
+        L.gate.push({ ok, hint: hinted, ...(mapped(L.tech) ? { tier: served.tier } : {}) })
+        if (mapped(L.tech)) {
+          const now = this.climbed(L)
           if (now === 'passed') {
             gate = 'passed'
             g = Grade.Good
@@ -629,7 +658,7 @@ export class MentalSession {
       })
       : await this.rec({
         k: 'at', skill: served.skill, gen: served.gen ?? `${t!.id}@${t!.v}${slot.decoy ? '/d' : ''}`, seed: served.seed, tier: served.tier,
-        prompt: problem.prompt, ans: answerText(problem), resp, ok, ms, b: problem.b, g,
+        prompt: problem.prompt, ans: answerText(problem), resp, ok, ms, b: problem.b, ...(problem.answer.kind === 'choice' ? { c: luck(problem.answer) } : {}), g,
         vis: opts.visible, ...(hinted ? { hint: true } : {}), ...(opts.inp ? { inp: opts.inp } : {}), blk,
         ...(slot.role === 'twin' && pend?.tw ? { tw: pend.tw.id } : {}),
       })
@@ -647,15 +676,15 @@ export class MentalSession {
       const list = this.placement.get(slot.tech) ?? []
       list.push({ ok, ms, tier: served.tier })
       this.placement.set(slot.tech, list)
-      // A math lesson's two opening questions: a miss goes straight on to the explanation.
-      if (isMath(slot.tech) && !ok) {
+      // A math or English lesson's two opening questions: a miss goes straight on to the explanation.
+      if (mapped(slot.tech) && !ok) {
         this.placement.delete(slot.tech)
         this.queue = this.queue.filter((x) => x.role !== 'probe')
       }
       // Placed as soon as both of its items are in, so ending or losing the session keeps it.
       if (list.length === 2 && this.placement.has(slot.tech)) {
         this.placement.delete(slot.tech)
-        placed = await this.place(slot.tech, list) && isMath(slot.tech)
+        placed = await this.place(slot.tech, list) && mapped(slot.tech)
       }
     }
 
@@ -694,10 +723,10 @@ export class MentalSession {
 
   /** Placement: both items right, each within 1.5x the soft time plus the time to copy a number. */
   private async place(tech: string, list: { ok: boolean; ms: number; tier: number }[]): Promise<boolean> {
-    const g = mathById.get(tech)
-    if (g) {
-      // Math isn't a race: right, and not far slower than usual. Nothing left to teach, so the lesson ends.
-      const known = list.every((x) => x.ok && x.ms <= g.softTime[x.tier - 1] * 1000 * SLOW)
+    if (mapped(tech)) {
+      const usual = (tier: number) => (isEnglish(tech) ? englishSoftTime(tech, tier as Tier) : mathById.get(tech)!.softTime[tier - 1])
+      // Neither math nor English is a race: right, and not far slower than usual. Nothing left to teach, so the lesson ends.
+      const known = list.every((x) => x.ok && x.ms <= usual(x.tier) * 1000 * SLOW)
       if (known) {
         await this.rec({ k: 'mk', skill: tech, mark: 'placed' })
         this.queue = []

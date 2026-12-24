@@ -27,7 +27,7 @@ export function SettingsScreen() {
   useEffect(() => { void navigator.storage?.persisted?.().then(setPersisted) }, [])
 
   const set = (key: string, val: unknown) => void store.record({ k: 'st', key, val })
-  const toggle = (key: 'timer' | 'shortcuts' | 'paused' | 'math' | 'ftc', label: string, help: string) => (
+  const toggle = (key: 'timer' | 'shortcuts' | 'paused' | 'math' | 'english' | 'ftc', label: string, help: string) => (
     <label className="toggle">
       <span>{label}<small>{help}</small></span>
       <input type="checkbox" checked={s[key]} onChange={(e) => set(key, e.target.checked)} />
@@ -74,9 +74,10 @@ export function SettingsScreen() {
         <h2>Sessions</h2>
         {radio<Length>('Session length', s.len, [[10, '10 min'], [20, '20 min'], [30, '30 min']], 'len')}
         {toggle('timer', 'Countdown timer', 'Counts down from twice your usual time on each trick. It never affects scoring.')}
-        {toggle('paused', 'Pause new material', 'For competition weeks, trips or sick days. Reviews still come due; new tricks, math skills and cards wait.')}
+        {toggle('paused', 'Pause new material', 'For competition weeks, trips or sick days. Reviews still come due; new tricks, math and English skills, and cards wait.')}
         {toggle('math', 'Math', 'Arithmetic, fractions, ratios, algebra, measuring shapes and statistics so far: a short check of what you know, then lessons and practice with gaps first, and reviews.')}
         {s.math && <CourseChoice value={courseNow(d)} onPick={(c) => set(COURSE_KEY, c)} />}
+        {toggle('english', 'English', 'Grammar, punctuation and joining sentences so far: a short check of what you know, then lessons and practice with gaps first, and reviews. It takes less of a session than math does.')}
         {toggle('ftc', 'FTC drive coaching', 'Match-day cards in reviews, a few new ones a day, FTC practice twice a week (three times in the week before an event), and the Coach screen. Turn it off when the season ends.')}
       </section>
 
@@ -99,7 +100,7 @@ export function SettingsScreen() {
       <section className="section">
         <h2>Look and keys</h2>
         {radio<Theme>('Theme', s.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'theme')}
-        {toggle('shortcuts', 'Single-key shortcuts', 'H for steps, 1 and 2 for choices, and ? for the list. Enter and Esc always work.')}
+        {toggle('shortcuts', 'Single-key shortcuts', 'H for steps, 1 to 4 for choices, and ? for the list. Enter and Esc always work.')}
       </section>
 
       <section className="section">

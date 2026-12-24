@@ -3,6 +3,7 @@
 import { display } from '../app/keypad.ts'
 import type { BlockKind } from '../engine/session.ts'
 import { titleOf } from '../subjects/items.ts'
+import { ENGLISH } from '../subjects/english/catalog.ts'
 import { MATH } from '../subjects/math/catalog.ts'
 
 const yesNo = (a: string) => a === 'yes' || a === 'no'
@@ -13,6 +14,17 @@ export const shown = (a: string) => (yesNo(a) ? a : a.startsWith('(') ? a.replac
 export const missText = (answer: string) => (yesNo(answer) ? `Not quite. The answer is ${answer}.` : `Not quite. It’s ${shown(answer)}.`)
 /** What was answered, under a miss. */
 export const yoursText = (resp: string, marked = false) => (yesNo(resp) ? `You chose ${resp}.` : `You ${marked ? 'marked' : 'wrote'} ${shown(resp)}.`)
+
+/** Marks a screen reader may skip, said as words, for choices that differ in nothing else: "lights comma and the". Null when the letters alone tell the choices apart. */
+export function marksAloud(options: readonly string[]): string[] | null {
+  const bare = options.map((o) => o.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim())
+  if (new Set(bare).size === options.length) return null
+  // A capital is said only where it's the difference.
+  const cased = new Set(options.map((o) => o.toLowerCase())).size < options.length
+  return options.map((o) => o.replace(/[A-Z](?=[a-z])/g, (c) => (cased ? ` capital ${c}` : c))
+    .replace(/[,;:.?“”’]/g, (m) => ` ${SPOKEN[m]} `).replace(/ +/g, ' ').trim())
+}
+const SPOKEN: Record<string, string> = { ',': 'comma', ';': 'semicolon', ':': 'colon', '.': 'period', '?': 'question mark', '“': 'open quote', '”': 'close quote', '’': 'apostrophe' }
 
 const WEEK = 7 * 86_400_000
 /** The backup nudge: since this device's last backup, or that it has never saved one. */
@@ -32,6 +44,7 @@ export { titleOf }
 export function blockLabel(kind: BlockKind, tech?: string, subject?: string): string {
   // Math names are longer than a phone's header has room for; the screen names the skill itself.
   if (subject === MATH && kind !== 'check') return kind === 'lesson' ? 'Math lesson' : kind === 'rebuild' ? 'Refresher' : 'Math practice'
+  if (subject === ENGLISH) return kind === 'lesson' ? 'English lesson' : kind === 'rebuild' ? 'Refresher' : kind === 'check' ? 'English check' : 'English practice'
   switch (kind) {
     case 'baseline': return 'Getting a baseline'
     case 'warmup': return 'Warm-up'

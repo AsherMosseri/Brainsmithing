@@ -60,8 +60,8 @@ export function solve(prompt: string, picture = ''): string | null {
   return String(Math.round(v * 10_000) / 10_000)
 }
 
-/** What the app keeps for a reload about the question on screen: its kind of answer, algebra's answer, and a picture to mark. */
-export interface Kept { kind: string; text?: string; board?: Markable }
+/** What the app keeps for a reload about the question on screen: its kind of answer, algebra's answer, an English question's choices as they stand and the right one, and a picture to mark. */
+export interface Kept { kind: string; text?: string; options?: string[]; board?: Markable }
 /** Keys pressed one by one, or the button to click. */
 export type Giving = { keys: string[] } | { button: RegExp }
 
@@ -79,12 +79,17 @@ function arrowsTo(board: Markable, answer: string): string[] {
 /** How to give an answer to a question of the kind on screen. */
 export function giving(answer: string, kept: Kept | null = null): Giving {
   if (answer === 'yes' || answer === 'no') return { button: answer === 'yes' ? /^Yes/ : /^No/ }
+  if (kept?.options) {
+    const at = kept.options.indexOf(answer)
+    if (at < 0) throw new Error(`no choice says ${answer}`)
+    return { keys: [String(at + 1)] }
+  }
   if (kept?.board) return { keys: arrowsTo(kept.board, answer) }
   if (kept?.kind !== 'math') return { keys: [...answer] }
   const keys = keysFor(answer)
   return keys ? { keys } : { button: new RegExp(`^${answer}$`, 'i') }
 }
 
-/** The right answer. An algebra prompt can test an answer but not give one, so that comes from what the app keeps. Null for FTC items. */
+/** The right answer. An algebra prompt can test an answer but not give one, and an English one is a matter of reading, so those come from what the app keeps. Null for FTC items. */
 export const rightAnswer = (prompt: string, picture: string, kept: Kept | null): string | null =>
-  kept?.kind === 'math' ? kept.text! : solve(prompt, picture)
+  kept?.kind === 'math' || kept?.kind === 'choice' ? kept.text! : solve(prompt, picture)

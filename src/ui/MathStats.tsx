@@ -1,24 +1,46 @@
-// Math on the Stats screen: predicted accuracy, reviews, counts by strand and
-// what's fading. Kept apart from Stats.tsx, which lays the subjects out.
+// Math and English on the Stats screen: predicted accuracy, reviews, counts by
+// strand and what's fading. Kept apart from Stats.tsx, which lays the subjects out.
 
 import type { ReactNode } from 'react'
 import type { MathStats } from '../subjects/math/stats.ts'
 import { pct } from './format.ts'
 
-export function MathSection({ m, trend }: { m: MathStats; trend: ReactNode }) {
+interface Words { name: string; check: Record<Exclude<MathStats['check'], 'done'>, string>; accuracy: string }
+const MATH_WORDS: Words = {
+  name: 'Math',
+  check: {
+    'part-way': 'The math check is part-way through. Counts by topic show once it’s done.',
+    'new topics': 'Math has new topics. A short check of them comes in your next sessions.',
+    'not started': 'Math starts with a short check of what you already know.',
+  },
+  accuracy: 'The chance you’d get a standard problem right today, across the math here so far.',
+}
+const ENGLISH_WORDS: Words = {
+  name: 'English',
+  check: {
+    'part-way': 'The English check is part-way through. Counts by topic show as their questions are done.',
+    'new topics': 'English has new topics. A short check of them comes in your next sessions.',
+    'not started': 'English starts with a short check of what you already know.',
+  },
+  accuracy: 'The chance you’d know the right choice in a standard question today, lucky guesses left out.',
+}
+export const MathSection = (p: { m: MathStats; trend: ReactNode }) => <Section {...p} words={MATH_WORDS} />
+export const EnglishSection = (p: { m: MathStats; trend: ReactNode }) => <Section {...p} words={ENGLISH_WORDS} />
+
+function Section({ m, trend, words }: { m: MathStats; trend: ReactNode; words: Words }) {
   return (
     <>
-      <h2 className="subject-name">Math</h2>
+      <h2 className="subject-name">{words.name}</h2>
       {m.check !== 'done' && (
         <section className="section">
-          <p className="lead">{m.check === 'part-way' ? 'The math check is part-way through. Counts by topic show once it’s done.' : m.check === 'new topics' ? 'Math has new topics. A short check of them comes in your next sessions.' : 'Math starts with a short check of what you already know.'}</p>
+          <p className="lead">{words.check[m.check]}</p>
         </section>
       )}
       {m.pref !== null && (
         <section className="section">
           <h3>Predicted accuracy</h3>
           <p className="big">{pct(m.pref)}</p>
-          <p className="lead">The chance you’d get a standard problem right today, across the math here so far.</p>
+          <p className="lead">{words.accuracy}</p>
           {trend}
         </section>
       )}

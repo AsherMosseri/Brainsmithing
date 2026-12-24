@@ -7,6 +7,9 @@ import { markable, moved, spotText, type Spot } from '../../../diagram/mark.ts'
 import { say as sayIt } from '../../../diagram/say.ts'
 import { answerText, check } from '../../../subjects/items.ts'
 import type { Served } from '../../../subjects/items.ts'
+import { makeEnglish } from '../../english/english.ts'
+import '../../english/load-now.ts'
+import { ENGLISH_SKILLS } from '../../english/map.ts'
 import { makeItem, TECHNIQUES } from '../../mental/index.ts'
 import type { Tier } from '../../mental/types.ts'
 import { WORD_ANSWERS } from '../alg/expr.ts'
@@ -34,24 +37,27 @@ describe('the browser tests’ solver', () => {
   /** What the screen would send after a run of keys, by the app's own rules; null when Check would still be off. */
   function typed(p: Served['problem'], keys: readonly string[]): string | null {
     const a = p.answer, board = a.kind === 'spot' && markable(p.diagram) ? p.diagram : null
+    const options = a.kind === 'choice' ? a.options.map((o) => o.text) : null
     let raw = '', entry = EMPTY, spot: Spot | null = null
     for (const key of keys) {
-      const input: Context['input'] = a.kind === 'math' ? { letters: a.letters, inFraction: inFraction(entry) } : board ? 'spot' : a.kind === 'frac' ? 'fraction' : a.kind === 'mixed' ? 'mixed' : 'keypad'
+      const input: Context['input'] = a.kind === 'math' ? { letters: a.letters, inFraction: inFraction(entry) } : options ? { choices: options.length } : board ? 'spot' : a.kind === 'frac' ? 'fraction' : a.kind === 'mixed' ? 'mixed' : 'keypad'
       const act = actionFor({ key, target: body }, { single: true, input })
       if (act?.do === 'type') raw = press(raw, act.key)
       else if (act?.do === 'math' && a.kind === 'math') entry = pressMath(entry, act.key, a.letters)
+      else if (act?.do === 'choose' && options) raw = options[act.n - 1]
       else if (act?.do === 'move' && board) spot = moved(board, spot, act.dx, act.dy)
       else throw new Error(`${key} does nothing on "${p.prompt}"`)
     }
     if (a.kind === 'math') return entryComplete(entry) ? textOf(entry) : null
+    if (options) return options.includes(raw) ? raw : null
     if (board) return spot && spotText(board, spot)
     return complete(raw) ? raw : null
   }
 
-  it('gives a right answer from the keyboard to every kind of question a day can ask, math or mental math', { timeout: 60_000 }, () => {
+  it('gives a right answer from the keyboard to every kind of question a day can ask: English, math or mental math', { timeout: 60_000 }, () => {
     const kinds = new Set<string>(), words = new Set<string>()
     const tried = (p: Served['problem'], where: string) => {
-      const a = p.answer, kept: Kept = { kind: a.kind, ...(a.kind === 'math' ? { text: a.text } : {}), ...(a.kind === 'spot' && markable(p.diagram) ? { board: p.diagram } : {}) }
+      const a = p.answer, kept: Kept = { kind: a.kind, ...(a.kind === 'math' ? { text: a.text } : {}), ...(a.kind === 'choice' ? { text: a.text, options: a.options.map((o) => o.text) } : {}), ...(a.kind === 'spot' && markable(p.diagram) ? { board: p.diagram } : {}) }
       const right = rightAnswer(p.prompt, p.diagram ? sayIt(p.diagram) : '', kept)
       expect(right, `${where}: ${p.prompt}`).not.toBeNull()
       const how = giving(right!, kept)
@@ -65,9 +71,10 @@ describe('the browser tests’ solver', () => {
     }
     for (const tier of [1, 2, 3] as Tier[]) for (let seed = 0; seed < 40; seed++) {
       for (const g of GENERATORS) tried(makeMath(g, seed, tier), `${g.id} tier ${tier}`)
+      for (const s of ENGLISH_SKILLS) tried(makeEnglish(s.id, seed, tier), `${s.id} tier ${tier}`)
       for (const t of TECHNIQUES) for (const decoy of t.decoy ? [false, true] : [false]) tried(makeItem(t, seed, tier, decoy) as Served['problem'], `${t.id} tier ${tier}`)
     }
-    expect([...kinds].sort()).toEqual(['frac', 'math', 'mixed', 'num', 'spot', 'yesno'])
+    expect([...kinds].sort()).toEqual(['choice', 'frac', 'math', 'mixed', 'num', 'spot', 'yesno'])
     expect(words.size).toBe(4)
   })
 })

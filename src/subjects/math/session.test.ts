@@ -288,7 +288,7 @@ describe('resuming with math in the session', () => {
     expect(m.saved!.v).toBe(3)
     // One saved by the app before stories carries on; one from a version to come doesn't.
     expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 2 })).not.toBeNull()
-    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 4 as 3 })).toBeNull()
+    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 5 as 3 })).toBeNull()
   })
 
   it('never tells one story twice, across blocks or a pause', async () => {

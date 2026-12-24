@@ -10,13 +10,15 @@ import { prefChange, prefSeries } from '../engine/trend.ts'
 import { factFluency, mentalStats } from '../subjects/mental/stats.ts'
 import { FTC } from '../subjects/ftc/catalog.ts'
 import { ftcStats, hasFtc } from '../subjects/ftc/stats.ts'
+import { ENGLISH } from '../subjects/english/catalog.ts'
+import { englishStats, hasEnglish } from '../subjects/english/stats.ts'
 import { MATH } from '../subjects/math/catalog.ts'
 import { hasMath, mathStats } from '../subjects/math/stats.ts'
 import { settingsOf } from '../engine/settings.ts'
 import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
 import { pct, titleOf } from './format.ts'
 import { Header } from './Header.tsx'
-import { MathSection } from './MathStats.tsx'
+import { EnglishSection, MathSection } from './MathStats.tsx'
 import { baselineInput } from './timing.ts'
 
 const STATUS: Record<Status, string> = { new: 'Not started', setback: 'Back tomorrow', lesson: 'In a lesson', learning: 'Learning', known: 'Known' }
@@ -33,6 +35,9 @@ export function Stats() {
   const today = studyDay(new Date(at))
   const mathChange = useMemo(() => prefChange(d, MATH, today), [d, today])
   const mathSeries = useMemo(() => prefSeries(d, MATH, today, 60), [d, today])
+  const en = useMemo(() => englishStats(d, booted.sch, new Date(at)), [d, booted.sch, at])
+  const enChange = useMemo(() => prefChange(d, ENGLISH, today), [d, today])
+  const enSeries = useMemo(() => prefSeries(d, ENGLISH, today, 60), [d, today])
   const change = useMemo(() => prefChange(d, SUBJECT, today), [d, today])
   const series = useMemo(() => prefSeries(d, SUBJECT, today, 60), [d, today])
   const ftcChange = useMemo(() => prefChange(d, FTC, today), [d, today])
@@ -42,10 +47,11 @@ export function Stats() {
   const seenNote = d.settings['seen.mixedNote']?.val === true
   // FTC shows while it's on, or while there's anything of it to show.
   const showFtc = hasFtc(d) || (settingsOf(d).ftc && st.pref !== null)
-  const { ftc, math } = settingsOf(d)
+  const { ftc, math, english } = settingsOf(d)
   const showMath = hasMath(d) || (math && st.pref !== null)
-  // Review minutes a day across subjects. With math or FTC off, sessions don't ask its cards.
-  const forecast = st.forecast.map((m, i) => Math.round((m + (math ? ma.forecast[i] : 0) + (ftc ? ft.forecast[i] : 0)) * 10) / 10)
+  const showEnglish = hasEnglish(d) || (english && st.pref !== null)
+  // Review minutes a day across subjects. With math, English or FTC off, sessions don't ask its cards.
+  const forecast = st.forecast.map((m, i) => Math.round((m + (math ? ma.forecast[i] : 0) + (english ? en.forecast[i] : 0) + (ftc ? ft.forecast[i] : 0)) * 10) / 10)
   const maxDay = Math.max(1, ...forecast)
   const total = forecast.reduce((a, b) => a + b, 0)
   return (
@@ -126,6 +132,12 @@ export function Stats() {
             <MathSection m={ma} trend={<>
               {mathChange.last30 !== null && <p className="lead">{changeLine(mathChange.last30, mathChange.prev30)}</p>}
               <Trend series={mathSeries} />
+            </>} />
+          )}
+          {showEnglish && (
+            <EnglishSection m={en} trend={<>
+              {enChange.last30 !== null && <p className="lead">{changeLine(enChange.last30, enChange.prev30)}</p>}
+              <Trend series={enSeries} />
             </>} />
           )}
           {showFtc && (

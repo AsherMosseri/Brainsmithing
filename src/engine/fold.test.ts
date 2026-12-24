@@ -280,9 +280,9 @@ describe('fold inputs', () => {
     }
     expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
     // Mental math's part is what it was in version 8, before math joined the graph.
-    // The edges among the 37 math skills of version 9 are what they were then.
-    expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), math: pin((id) => id.startsWith('ma.')) })
-      .toEqual({ FOLD_VERSION: 10, mental: '5a319e0e', first: '41b332a5', math: 'd8a07548' })
+    // The edges among the 37 math skills of version 9 are what they were then, and all of math's are what they were in version 10.
+    expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
+      .toEqual({ FOLD_VERSION: 11, mental: '5a319e0e', first: '41b332a5', math: 'd8a07548', english: 'bfa7eda6' })
   })
 })
 
@@ -394,5 +394,42 @@ describe('math joining the log', () => {
     expect(d.skills['ma.s2.07']).toBeUndefined()
     expect(d.checks).toEqual({})
     expect(d.days[studyDay(new Date(T0))].ms).toBe(9000)
+  })
+})
+
+describe('English joining the log', () => {
+  it('folds a log from before English to the same mental math, math and FTC state', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { digest } = await import('./golden.ts')
+    // Twenty-odd sessions with all three subjects in them, and their state, both written by the app as it was before English.
+    const before = (await import('./fixtures/before-english.json')).default as unknown as { events: Stored[]; state: { cards: object; checks: object } }
+    expect(new Set(Object.keys(before.state.cards).map((id) => id.slice(0, 3)))).toEqual(new Set(['mm.', 'ma.', 'ftc']))
+    expect(Object.keys(before.state.checks)).toEqual(['ma'])
+    const d = fold(sch, before.events, undefined, GRAPH)
+    expect(JSON.parse(JSON.stringify({ ...digest(d), checks: d.checks }))).toEqual(before.state)
+  })
+
+  const en = (seq: number, t: number, extra: Partial<AttemptEv>): Stored => at('wbbbbb', seq, t, { skill: 'en.g.b06', gen: 'en.g.b06@1', tier: 2, prompt: 'x', ans: '1', resp: '1', b: -0.5, c: 0.25, ...extra })
+
+  it('moves nothing in the other subjects when English answers are mixed in with theirs', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const before = (await import('./fixtures/before-english.json')).default as unknown as { events: Stored[] }
+    const answered = before.events.filter((e) => e.k === 'at'), r = rng('mixed in')
+    const mixed = answered.filter((_, i) => i % 3 === 0).map((e, i) => en(i, e.t, { skill: r.pick(['en.g.b05', 'en.g.b06', 'en.g.b08']), ok: r.bool(0.7), g: i % 4 ? null : 3 }))
+    const alone = fold(sch, before.events, undefined, GRAPH), both = fold(sch, [...before.events, ...mixed], undefined, GRAPH)
+    expect(both.subjects.en.n).toBe(mixed.length)
+    const others = <T,>(x: Record<string, T>) => Object.fromEntries(Object.entries(x).filter(([id]) => !id.startsWith('en')))
+    for (const part of ['subjects', 'skills', 'cards', 'marks', 'credit', 'lastAgain', 'hist', 'firsts', 'checks', 'items'] as const) expect(others(both[part] as Record<string, unknown>), part).toEqual(alone[part])
+  })
+
+  it('counts a lucky choice for less than a typed answer, and a miss for more', () => {
+    const v = (extra: Partial<AttemptEv>) => fold(sch, [en(0, T0, extra)]).skills['en.g.b06'].v
+    expect(v({ ok: true })).toBeLessThan(v({ ok: true, c: undefined }))
+    expect(v({ ok: false })).toBeLessThan(v({ ok: false, c: undefined }))
+  })
+
+  it('keeps each answer of the English check beside math’s', () => {
+    const d = fold(sch, [en(0, T0, { blk: 'placement' }), en(1, T0 + 1000, { blk: 'placement', ok: false, resp: NOT_LEARNED })])
+    expect(d.checks).toEqual({ en: [expect.objectContaining({ skill: 'en.g.b06', ok: true }), expect.objectContaining({ ok: false, never: true })] })
   })
 })

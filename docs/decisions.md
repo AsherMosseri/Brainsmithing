@@ -452,3 +452,62 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 - **The browser tests' helper** answers every kind of question a day can bring, from the keyboard, with the arrow keys for a mark. A unit test tries it on every math and mental-math generator, through the app's own key handling.
 - **Quicker tests.** Simulated sessions fold each answer into one state instead of copying all of it every time, a problem that comes up again in the 10,000 seeds is checked once, and multiplying by 1 in the exact arithmetic is skipped. Every check is still made.
 - **Sizes,** minified, then gzipped: the main chunk is 1,660 KB (514), with the stories (176 KB, 49) and KaTeX (259 KB, 78) in chunks of their own. The offline copy is 2,514 KB.
+
+## English
+
+**150. The first slice of English is grammar, usage and mechanics:** 56 of the map's 150 skills, on by default, with a switch in Settings. They come from 11 of the 12 strands, picked so each comes after what it builds on: the marks between sentences, commas, agreement, pronouns, apostrophes, verb forms, modifiers, combining sentences and commonly confused words. Vocabulary, reading, essays and spelling wait for later slices.
+- **Parts of speech (strand A) stay off.** Naming a part of speech isn't an editing skill, and the plan caps labelling at a tenth.
+- **The 33 hand-written skills stay off** until someone writes them.
+
+**151. One kind of item: four choices, one right.** Choosing between versions of a sentence is what an editor does, so it fits all 56 skills. A second kind, placing a mark in a sentence yourself, was weighed and left out: every place a mark could go would need its own reason, and the choices already put the mark in different places.
+- **Number keys 1 to 4 or a tap,** and focus moves to Check at once, as with yes and no.
+- **Free typing isn't graded.** Combining sentences is choosing the best of four combinations. Writing your own waits until something can judge it fairly.
+
+**152. A choice counts as a review, in spite of decision 7.** Decision 7 keeps multiple choice out of cards whose goal is recall. Here the goal is to tell a sound sentence from an unsound one, which is recognition. Two things keep luck from counting as skill:
+- **The guess is in the arithmetic.** An attempt logs the chance of a lucky hit (`c`, 1 in 4), and the ability model already allows for it. A right answer moves an estimate less than a typed one would, and a miss moves it more.
+- **A lesson takes four clean answers in a row,** two of them at the top tier, where math takes three. A guesser gets four in a row once in 256 tries.
+
+**153. Feedback always says why.** After a right answer it says why that choice works, since it may have been a guess. After a miss it says what's wrong with the one picked and, when the mistake belongs to another skill, names that skill. The plan had a wrong pick lower the other skill's estimate too. It doesn't: one pick in one sentence is thin evidence, and the skill named would pay for a slip.
+
+**154. The sentences are written by hand: 1,194 frames, 20 to 30 a skill,** each true or plainly made up. Code makes the choices from them. They're a file of their own, 158 KB (58 compressed), that loads with the stories when a session opens and is saved on the device with the rest of the app. If it can't be fetched, the screen offers to try again (decision 135).
+
+**155. An independent check reads every question.** From the printed words alone, it works out which choices follow the rule and what's wrong with the rest, over 3,000 seeds a tier. It shares no code or data with the frames.
+- **What it can't settle:** three skills turn on meaning (a verb's time, and two on wordiness), so a second key, written apart from the frames, names the right choice there. In those, 100 wrong choices are confirmed only as "not the answer in that key", so a reader has to judge their reasons.
+- **Disputed usages** (none is or are, split infinitives, prepositions at the end, opening with "and" or "because", singular they, who where some want whom) have a check of their own: none may decide a question.
+- **Blind solving.** Two rounds of 336 and 216 questions were answered from a packet with no key. The solver had also written the sentences, so this isn't an outside review. It agreed with the key on all but 7, where a second choice could be defended (six "but" or "although" against "so" or "because", and one verb that could go with either of two nouns); those and others like them were rewritten. Many sentences got a new opening word after that. `scripts/english-blind.ts` writes a packet for someone who hasn't seen them.
+
+**156. Lessons are a choice, not a rule:** 80 words at most, with two sentences that differ in that one choice. There are no worked examples with a line left out, since there's no working to finish. The climb starts right after.
+
+**157. The English check asks two questions a cluster,** 30 in all, ten at a time on different days, over the 15 clusters that have skills on. It goes by the notes' plan of two items a cluster.
+- **How it goes.** A standard question first. If it's right, a hard one on the cluster's last skill; if not, an easy one on its first. Both right places those two skills and what they build on in the cluster. Both wrong marks a gap. One of each leaves the cluster open.
+- **An open skill's lesson begins with two questions** that can place it, as in math, and when they do, the next lesson starts in the same session if there's time.
+- **What it gets wrong.** In 200 simulated runs, someone guessing at everything had 6% of the skills placed. For someone who knows most of it and slips one time in twelve, half of what they knew was placed at once, and about two skills they didn't know. The other half opens with two questions when its lesson comes up. Placed skills that were never asked about come up in reviews first, which finds the wrong ones.
+
+**158. What English teaches next:** gaps the check found, then skills from earlier school years, with strands taking turns. One new skill a day, three being learned at most.
+
+**159. English gets half of math's share of the deep part,** as in the plan's goal shares (0.5 to 1).
+- **Ten minutes** has room for one deep part. Over four days it goes math, mental math, math, English. A day with an FTC dive is nobody's turn. A new trick that has waited a week still goes first.
+- **Twenty and thirty minutes:** English joins every other study day, in a share set aside before math's. No new mental-math trick starts that day, so there are never more than two new skills. At twenty minutes it stays out of FTC dive days.
+- **While its check is open** it comes every other day, so three parts take one to two weeks. It waits for math's check to finish.
+- **One placement a session.** Beside a part of math's check, or a math lesson that opens with questions, English doesn't place anything.
+- **Neighbors differ.** The deep parts and the review are put in the order that keeps two of one subject apart wherever that's possible.
+
+**160. What English costs the other subjects,** from simulated learners with weekly days off, late nights and a break:
+
+| | 10 min, FTC | 10 min | 20 min, FTC | 30 min, FTC |
+|---|---|---|---|---|
+| Deep parts: math, English (days) | 69, 39 | 114, 60 | 93, 52 | 119, 71 |
+| All 56 English skills placed or taught within | 320 days | 320 days | 200 days | 200 days |
+| Average and longest session, minutes | 8.2, 13.9 | 8.9, 14.7 | 14.1, 24.9 | 16.3, 29.7 |
+| Math skills learned halfway, with English and without | 63, 77 | 42, 52 | 42, 43 | 42, 43 |
+| Due reviews left at the end of a day, late on: average, most | 0.4, 6 | 0, 0 | 0.1, 5 | 0, 0 |
+
+  So at ten minutes math goes about a fifth slower, and at twenty or thirty it hardly notices. With English off, 90 simulated days at each length, with FTC and without, gave the same plans and the same events as before, to the byte.
+
+**161. Old logs and paused sessions.**
+- **FOLD_VERSION goes to 11,** because the graph grew by 56 skills and an attempt's guess chance now counts. No edge joins English to another subject, and no older attempt has a guess chance, so older logs fold to the same state. A log written by the app before English is kept as a test.
+- **A session with English in it** is saved as version 4. An app from before English refuses it and starts fresh, with every answer kept. This one carries on versions 1 to 4.
+
+**162. How a choice looks and is read.** One choice to a line, as wide as the screen, 48 px tall at least. The gap is drawn as a line and read as "blank". After an answer the right words fill it. Where choices differ only in marks or capitals, which a screen reader may skip, each one's description says them as words: "lights comma and the".
+
+**163. Never timed.** English has no countdown, and time only matters to the check's opening questions, which allow three times the usual.

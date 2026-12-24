@@ -21,10 +21,12 @@ export interface Settings {
   ftc: boolean
   /** Math in sessions (its check, lessons and reviews). */
   math: boolean
+  /** English in sessions (its check, lessons and reviews). */
+  english: boolean
 }
 
 export const DEFAULTS: Settings = {
-  len: 10, bedtime: null, wake: null, windDown: null, timer: false, shortcuts: true, theme: 'auto', paused: false, ftc: true, math: true,
+  len: 10, bedtime: null, wake: null, windDown: null, timer: false, shortcuts: true, theme: 'auto', paused: false, ftc: true, math: true, english: true,
 }
 
 const KEYS = Object.keys(DEFAULTS) as (keyof Settings)[]

@@ -1439,3 +1439,17 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D139: FOLD_VERSION 10 with old logs folding the same; a session with math is saved as version 3.
 - D140: One check and one planner for all 119 skills: 27 counted questions at most, the class steers and answers decide, the current class comes before later ones, a skill that turns out to be known doesn't use up the day, and no class leaves a strand out for good.
 - D141: One version bump for algebra, stories and diagrams together; "parentheses" everywhere; pictures in "Questions to check"; quicker tests.
+- D150: English starts with 56 of its 150 grammar, usage and mechanics skills, on by default; vocabulary, reading, essays and spelling come later.
+- D151: English items are four choices with one right; placing a mark yourself and graded free typing are left out for now.
+- D152: An English choice counts as a review, with the chance of a lucky guess in the arithmetic, and a lesson takes four clean answers in a row.
+- D153: Feedback says why after every answer, and names the skill a wrong choice belongs to without lowering that skill's estimate.
+- D154: The English sentences are written by hand, in a file of their own that a session waits for and the device keeps.
+- D155: An independent check reads every English question from its printed words, and no disputed usage decides one.
+- D156: An English lesson is a choice a writer makes, with two sentences to compare, and no worked examples.
+- D157: The English check is two questions for each of 15 clusters, ten a day at most.
+- D158: English teaches gaps first, then earlier school years, with strands taking turns.
+- D159: English gets half of math's share: one deep part in four at ten minutes, every other day in longer sessions, and never a second placement or a third new skill in a session.
+- D160: What English costs the other subjects in simulation: about a fifth of math's pace at ten minutes, next to nothing at twenty or thirty.
+- D161: FOLD_VERSION 11 with old logs folding the same; a session with English is saved as version 4.
+- D162: Choices are one to a line, the gap reads as "blank", and marks are said as words where they're the only difference.
+- D163: English is never timed.

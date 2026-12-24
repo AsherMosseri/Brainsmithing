@@ -58,6 +58,8 @@ export interface AttemptEv extends Base {
   ms: number
   /** Item difficulty used. */
   b: number
+  /** Guess floor (1/k for k choices), when not 0. */
+  c?: number
   g: 1 | 2 | 3 | null
   vis?: boolean
   hint?: boolean

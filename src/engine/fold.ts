@@ -13,7 +13,7 @@ import { groupOf, isFluency, isGraphPlaced, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
-export const FOLD_VERSION = 10
+export const FOLD_VERSION = 11
 
 /** A predicted success at or above this, answered wrong, is a surprise miss. */
 export const SURPRISE_P = 0.8
@@ -100,7 +100,7 @@ export interface Derived {
    * draws the 30-day improvement from it.
    */
   trend: Record<number, { th: Record<string, number>; b: Record<string, number> }>
-  /** Placement answers of each subject placed over its skill graph (math), oldest first. */
+  /** Placement answers of each subject placed over its skill graph (math, English), oldest first. */
   checks: Record<string, CheckAnswer[]>
 }
 
@@ -175,7 +175,7 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   }
   const s0 = d.subjects[subj] ?? { v: 0, n: 0 }
   const k0: SkillState = d.skills[skillId] ?? { v: betaOf(d, skillId, graph), n: 0, attempts: 0, times: [], lastT: 0, last3: [] }
-  const c = e.k === 'rv' ? (e.c ?? 0) : 0
+  const c = e.c ?? 0
   const p = predict(s0.v, k0.v, e.b, c)
   const timed = { ms: e.ms, visible: e.vis === true, hinted: e.hint }
   const fluency = isFluency(skillId)

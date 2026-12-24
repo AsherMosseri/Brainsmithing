@@ -6,6 +6,7 @@ import { display } from '../app/keypad.ts'
 import { markable, spotAt, type Spot } from '../diagram/mark.ts'
 import type { Diagram } from '../diagram/types.ts'
 import type { Derived } from '../engine/fold.ts'
+import { englishSkill, englishVersion } from '../gen/english/map.ts'
 import { pretty } from '../gen/math/alg/expr.ts'
 import { makeMath, mathById, PICTURED } from '../gen/math/index.ts'
 import { byId } from '../gen/mental/index.ts'
@@ -20,7 +21,7 @@ const num = (s: string) => (/^-?[\d.]+(\/\d+)?$/.test(s) ? display(s.replace('-'
 /** The version of a generator, technique or card that's in the app now. */
 const current = (id: string): number | undefined => {
   const card = cardById.get(id)
-  return card ? card.v ?? 1 : byId.get(id)?.v ?? mathById.get(id)?.v ?? genById.get(id)?.v
+  return card ? card.v ?? 1 : byId.get(id)?.v ?? mathById.get(id)?.v ?? (englishSkill.has(id) ? englishVersion(id) : undefined) ?? genById.get(id)?.v
 }
 const replaced = (gen: string) => {
   const { tech, v } = genParts(gen)

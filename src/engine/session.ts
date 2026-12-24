@@ -4,7 +4,7 @@
 
 import type { Tier } from '../gen/mental/types.ts'
 
-/** 'check' is one part of math's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive. */
+/** 'check' is one part of math's or English's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive. */
 export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild' | 'new' | 'dive' | 'recall' | 'check'
 
 export type Role =
