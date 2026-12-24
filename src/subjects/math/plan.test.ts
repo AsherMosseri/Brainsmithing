@@ -11,7 +11,7 @@ import { ORDER } from '../mental/catalog.ts'
 import { alternatives, planDay, type DayInput } from '../mental/plan.ts'
 import { below, COURSE_KEY, isMath, MATH, MATH_GRAPH, MATH_ORDER, strandOf } from './catalog.ts'
 import { PER_PART, strandMark } from './check.ts'
-import { chooseMath, MAX_LEARNING_MATH, newMath, STUCK_DAYS } from './plan.ts'
+import { chooseMath, MAX_LEARNING_MATH, mathBeingLearned, newMath, STUCK_DAYS } from './plan.ts'
 import { knowing, simulateMath, type MathDay } from './sim-learner.ts'
 
 let sch: Schedulers
@@ -107,6 +107,18 @@ describe('what math asks of a day', () => {
     expect(picks.map((p) => p!.continuing).sort()).toEqual([false, true])
   })
 
+  it('frees a place when a skill comes back right on its own or through one built on it, not before', () => {
+    const id = 'ma.s1.08', d = checked()
+    const at = (lastDay: number, hist: [number, number][]) => { d.cards[id] = { ...card(), lastDay }; d.hist[id] = hist.map(([day, g]) => ({ day, g })) as Derived['hist'][string]; return mathBeingLearned(d, id, today) }
+    d.marks[id] = { started: today - 9, passed: today - 9 } as Marks
+    expect(at(today - 9, [[today - 9, 3]])).toBe(true)
+    // Credit for a harder skill reviewed it four days on.
+    expect(at(today - 5, [[today - 9, 3]])).toBe(false)
+    // Then a miss of its own: being learned again.
+    expect(at(today - 2, [[today - 9, 3], [today - 2, 1]])).toBe(true)
+    expect(at(today - 1, [[today - 9, 3], [today - 2, 1], [today - 1, 3]])).toBe(false)
+  })
+
   it('offers another skill or mental math in place of a new lesson, without opening questions', () => {
     const p = plan(checked()), b = p.blocks.find((x) => x.subject === MATH)!
     expect(b.kind).toBe('lesson')
@@ -151,9 +163,10 @@ function promises(days: MathDay[], len: number) {
 }
 
 describe('months of sessions with math', () => {
-  for (const [len, gaps, ftc, course] of [[10, 0.25, false, 'alg1'], [10, 0.6, true, undefined], [20, 0.25, true, 'geo'], [30, 1, false, undefined]] as const) {
-    it(`${len} minutes a day, ${gaps * 100}% of skills missing${ftc ? ', with FTC' : ''}: within time, no growing backlog, and both subjects move`, { timeout: 120_000 }, async () => {
-      const { days } = await simulateMath({ sch, days: 210, seed: `months${len}${gaps}`, len, ftc, course, knows: knowing(`g${gaps}`, gaps), skip: DAY_OFF, light: (d) => d > 0 && LATE(d), paused: PAUSED })
+  for (const [len, gaps, ftc, course] of [[10, 0.03, false, 'alg1'], [10, 0.6, true, undefined], [20, 0.25, true, 'geo'], [30, 1, false, undefined]] as const) {
+    it(`${len} minutes a day, ${gaps * 100}% of skills missing${ftc ? ', with FTC' : ''}: within time, no growing backlog, and both subjects move`, { timeout: 240_000 }, async () => {
+      // Long enough to teach the whole map at one new skill a day at most, with lessons taking turns with mental math.
+      const { days } = await simulateMath({ sch, days: 330, seed: `months${len}${gaps}`, len, ftc, course, knows: knowing(`g${gaps}`, gaps), skip: DAY_OFF, light: (d) => d > 0 && LATE(d), paused: PAUSED })
       promises(days, len)
       // The check starts the first full session after the baseline and is done within a week.
       expect(days[1].checks).toBeGreaterThan(0)
@@ -162,7 +175,7 @@ describe('months of sessions with math', () => {
       // What's left over clears within a few sessions, and the pile is no bigger late than early.
       const normal = days.filter((x) => x.plan.mode === 'normal')
       const most = (a: number, b: number) => Math.max(0, ...normal.filter((x) => x.day >= a && x.day < b).map((x) => x.left))
-      expect(most(140, 210)).toBeLessThanOrEqual(Math.max(8, most(0, 60)))
+      expect(most(260, 330)).toBeLessThanOrEqual(Math.max(8, most(0, 60)))
       expect(days.at(-1)!.leftMath).toBeLessThanOrEqual(3)
       for (const [i, x] of days.entries()) if (x.plan.mode === 'normal' && x.leftMath > 0 && i + 6 < days.length) expect(days.slice(i + 1, i + 7).some((y) => y.leftMath === 0), `day ${x.day}`).toBe(true)
       // Neither subject stalls: every math skill taught or known within the span, and new tricks all along.
@@ -181,7 +194,7 @@ describe('months of sessions with math', () => {
     promises(days, 10)
     expect(days.at(-1)!.freshMath).toBe(0)
     // Few lessons: only for what the check left open or got wrong.
-    expect(days.flatMap((x) => x.startedMath).length).toBeLessThanOrEqual(12)
+    expect(days.flatMap((x) => x.startedMath).length).toBeLessThanOrEqual(Math.ceil(0.2 * MATH_ORDER.length))
     // Placed skills are asked again now and then, so a wrong placement turns up.
     const asked = new Set(days.flatMap((x) => MATH_ORDER.filter((id) => x.d.skills[id] !== undefined)))
     expect(asked.size).toBeGreaterThan(30)

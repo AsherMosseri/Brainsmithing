@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { katexFonts } from './scripts/vite-katex-fonts.ts'
 import { licenses } from './scripts/vite-licenses.ts'
 
 const FIREBASE_HOST = 'https://brainsmithing.firebaseapp.com'
@@ -30,6 +31,7 @@ if (authEmulator) {
 export default defineConfig({
   plugins: [
     react(),
+    katexFonts(),
     // The service worker is built on its own; Workbox goes in by name.
     licenses({ extra: ['workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'workbox-expiration'] }),
     VitePWA({
@@ -61,6 +63,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Fonts are always files of their own, never folded into the CSS.
+  build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) },
   // The fold worker is an ES module (iOS 15+ supports module workers).
   worker: { format: 'es' },
   server: { proxy: PROXY },

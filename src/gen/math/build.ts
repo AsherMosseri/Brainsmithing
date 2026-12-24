@@ -4,7 +4,9 @@
 import { add, dec, div, mul, norm, plain, show, sub, type Dec } from '../dec.ts'
 import { feq, frac, fromDec, mixedParts, showFrac, showMixed, toDec, type Frac } from '../frac.ts'
 import { until } from '../mental/build.ts'
-import type { Problem, Slip, Step, Tier } from './types.ts'
+import { hasMath, parse, plainText, WORD_ANSWERS, write, type Markup } from './alg/expr.ts'
+import type { MathForm } from './alg/types.ts'
+import type { Mistake, Problem, Slip, Step, Tier } from './types.ts'
 
 export { until }
 
@@ -18,8 +20,9 @@ export const F = (v: Value): Frac => (typeof v === 'number' ? frac(v) : isFrac(v
 export const D = (v: Value): Dec => (typeof v === 'number' ? dec(v) : isFrac(v) ? toDec(v) : v)
 
 type Params = Problem['params']
-const problem = (tech: string, tier: Tier, params: Params, prompt: string, answer: Problem['answer']): Problem =>
-  ({ tech, tier, decoy: false, params, prompt, expr: '', answer, b: TIER_B[tier - 1] })
+/** A prompt with algebra in backticks is kept both ways: marked up for the display, and as plain text. */
+const problem = (tech: string, tier: Tier, params: Params, prompt: Markup, answer: Problem['answer']): Problem =>
+  ({ tech, tier, decoy: false, params, prompt: plainText(prompt), ...(hasMath(prompt) ? { math: prompt } : {}), expr: '', answer, b: TIER_B[tier - 1] })
 
 /** Answered with a whole number or a decimal. */
 export const num = (id: string, tier: Tier, params: Params, prompt: string, value: Value): Problem => {
@@ -35,8 +38,12 @@ export const fraction = (id: string, tier: Tier, params: Params, prompt: string,
 export const mixed = (id: string, tier: Tier, params: Params, prompt: string, value: Frac): Problem => problem(id, tier, params, prompt, { kind: 'mixed', value })
 export const yesNo = (id: string, tier: Tier, params: Params, prompt: string, value: boolean): Problem => problem(id, tier, params, prompt, { kind: 'yesno', value })
 
-/** The answer's exact value (a yes/no has none). */
-export const valueOf = (p: Problem): Frac | null => (p.answer.kind === 'yesno' ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value)
+/** Answered with algebra, in the form given: `text` is the answer in the notation. */
+export const algebra = (id: string, tier: Tier, params: Params, prompt: Markup, text: string, form: MathForm, letters = 'x'): Problem =>
+  problem(id, tier, params, prompt, { kind: 'math', text: WORD_ANSWERS.has(text) ? text : write(parse(text)), form, letters })
+
+/** The answer's exact value (a yes/no and an algebra answer have none). */
+export const valueOf = (p: Problem): Frac | null => (p.answer.kind === 'yesno' || p.answer.kind === 'math' ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value)
 
 // ---------- params ----------
 
@@ -64,8 +71,10 @@ export const list = (p: Problem, k: string): string[] => {
 export const say = (text: string): Step => ({ text })
 /** The last line: the one that gives the answer. */
 export const end = (text: string, p: Problem): Step =>
-  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' ? { text } : { text, frac: p.answer.value }
+  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' || p.answer.kind === 'math' ? { text } : { text, frac: p.answer.value }
 export const slip = (value: Value, note: string): Slip => ({ value: F(value), note })
+/** A mistake whose answer is algebra. */
+export const mistake = (text: string, note: string): Mistake => ({ text, note })
 
 // ---------- numbers as shown ----------
 

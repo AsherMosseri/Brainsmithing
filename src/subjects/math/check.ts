@@ -27,18 +27,23 @@ export const SLOW = 3
 export const KNOWN = 0.8, UNKNOWN = 0.2
 /** The check stops once this share of its skills is settled. */
 export const ENOUGH = 0.85
-/** Questions in one part, the uncounted one included; and in the whole check. */
-export const PER_PART = 10, MOST = 30
+/** Questions in one part, the uncounted one included; and counted ones in the whole check, so it's three parts at most. */
+export const PER_PART = 10, MOST = 3 * (PER_PART - 1)
 /** The standard problem. */
 export const CHECK_TIER = 2
 
 const logit = (p: number) => Math.log(p / (1 - p))
 const squash = (x: number) => 1 / (1 + Math.exp(-x))
 
-/** How likely a skill is known before any question, from the class the learner is in. */
+/**
+ * How likely a skill is known before any question, from the class the learner
+ * is in. The odds stay near even: the class steers which questions come first,
+ * and the answers decide. Stronger odds let one lucky hit place a dozen skills
+ * at once now that chains of prerequisites are long.
+ */
 export function prior(course: string, now: Course | null): number {
   const n = below(course, now)
-  return n === null ? 0.5 : n >= 2 ? 0.85 : n === 1 ? 0.7 : n === 0 ? 0.4 : 0.1
+  return n === null ? 0.5 : n >= 2 ? 0.6 : n === 1 ? 0.55 : n === 0 ? 0.4 : 0.25
 }
 
 /** Steps to every skill under (or built on) one, by the shortest way. */
@@ -116,7 +121,7 @@ function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlySet<st
 
 /**
  * The next question, or null when the check has what it needs: enough settled,
- * nothing left to ask, or 30 asked. It asks whatever should clear up the most,
+ * nothing left to ask, or three parts asked. It asks whatever should clear up the most,
  * so no fixed list of questions is needed and a small map takes few of them.
  */
 export function nextQuestion(d: Derived): string | null {
@@ -144,6 +149,8 @@ export function extraProblem(d: Derived, r: Rng): string | null {
 export const checkOpen = (d: Derived): boolean => toCheck(d).length > 0
 /** Whether any question of the open check has been answered. */
 export const checkBegun = (d: Derived): boolean => current(d).length > 0
+/** Whether the open check is only for topics added since an earlier one was finished. */
+export const checkIsLater = (d: Derived): boolean => checkOpen(d) && MATH_ORDER.some((id) => checkedStrand(d, strandOf(id)))
 /** Placement questions answered on a study day; a day has at most one part. */
 export const checkedOn = (d: Derived, day: number): boolean => (d.checks[MATH] ?? []).some((a) => a.day === day)
 

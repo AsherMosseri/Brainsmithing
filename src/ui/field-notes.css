@@ -60,6 +60,8 @@ body { font-size: 18px; }
 .answer { font-size: 2.4rem; font-weight: 500; border-bottom-color: var(--moss); }
 .hint-text { font-family: var(--font-read); font-style: italic; }
 .explain-text, .steps { font-size: 1.12rem; }
+.prompt.algebra { font-size: 1.9rem; }
+.answer.algebra { font-size: 2rem; }
 .keypad button { border-radius: 10px; font-weight: 500; font-size: 1.4rem; }
 .choices button { border-radius: 10px; font-weight: 500; }
 
@@ -74,5 +76,6 @@ body { font-size: 18px; }
 @media (max-height: 640px) {
   .prompt { font-size: 2rem; }
   .answer { font-size: 1.7rem; }
+  .prompt.algebra, .answer.algebra { font-size: 1.6rem; }
   .feedback.shown { padding: 8px 10px; }
 }

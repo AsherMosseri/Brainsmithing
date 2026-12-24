@@ -6,7 +6,8 @@
 import { evaluateFrac } from '../../expr.ts'
 import { feq, frac, fsub, fdiv, type Frac } from '../../frac.ts'
 
-export type Truth = Frac | boolean
+/** A number, a yes or no, or for an algebra answer a test of it: answers can be written many ways, so the checker says whether one is right. */
+export type Truth = Frac | boolean | ((answer: string) => boolean)
 export type Checker = (prompt: string) => Truth
 
 /** Plain spaces, and no thousands commas (a comma before a space stays: it separates a list). */

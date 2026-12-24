@@ -70,6 +70,20 @@ describe('shortcuts', () => {
     expect(actionFor({ key: ' ', repeat: true, target: body }, mixed)).toBeNull()
     expect(actionFor({ key: ' ', target: body }, keypad)).toEqual({ do: 'reveal' })
   })
+  it('types algebra: its own letters and signs, and leaves the rest as shortcuts', () => {
+    const algebra = (inFraction = false, single = true): Context => ({ single, input: { letters: 'x', inFraction } })
+    for (const [key, to] of [['x', 'x'], ['X', 'x'], ['^', 'power'], ['/', 'fraction'], ['s', 'root'], ['-', '−'], [' ', 'out'], ['ArrowLeft', 'left'], ['Backspace', 'del'], ['7', '7']]) {
+      expect(actionFor({ key, target: body }, algebra()), key).toEqual({ do: 'math', key: to })
+      expect(actionFor({ key, target: body }, algebra(false, false)), key).toEqual({ do: 'math', key: to })
+    }
+    expect(actionFor({ key: 'h', target: body }, algebra())).toEqual({ do: 'hint' })
+    expect(actionFor({ key: 'Enter', target: body }, algebra())).toEqual({ do: 'check' })
+    expect(actionFor({ key: 'Escape', target: body }, algebra())).toEqual({ do: 'pause' })
+    // The page still scrolls with up and down, unless the cursor is in a fraction.
+    expect(actionFor({ key: 'ArrowUp', target: body }, algebra())).toBeNull()
+    expect(actionFor({ key: 'ArrowUp', target: body }, algebra(true))).toEqual({ do: 'math', key: 'up' })
+    expect(actionFor({ key: ' ', target: el('BUTTON') }, algebra())).toBeNull()
+  })
   it('shows key hints after a real keypress, not a lone modifier', () => {
     expect(isPhysicalKey({ key: 'Shift' })).toBe(false)
     expect(isPhysicalKey({ key: 'Tab' })).toBe(true)

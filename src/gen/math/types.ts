@@ -5,13 +5,21 @@
 
 import type { Rng } from '../../engine/rng.ts'
 import type { Frac } from '../frac.ts'
-import type { Problem, Step, Tier } from '../mental/types.ts'
+import type { Answer, Problem as Item, Step, Tier } from '../mental/types.ts'
+import type { MathAnswer } from './alg/types.ts'
 
-export type { Problem, Step, Tier }
+export type { Step, Tier }
+/** A math problem: mental math's shape, with algebra as one more kind of answer. */
+export interface Problem extends Omit<Item, 'answer'> { answer: Answer | MathAnswer }
 
 /** A common mistake, worked out for one item: the answer it gives, and what to say about it. */
 export interface Slip {
   value: Frac
+  note: string
+}
+/** The same for an algebra answer: what the mistake gives, in the notation answers are typed in. */
+export interface Mistake {
+  text: string
   note: string
 }
 
@@ -31,4 +39,6 @@ export interface MathGenerator {
   steps(p: Problem): Step[]
   /** Mistakes the code can recognize from the answer alone, likeliest first. */
   slips?(p: Problem): Slip[]
+  /** The same, for the problems answered with algebra. */
+  mistakes?(p: Problem): Mistake[]
 }

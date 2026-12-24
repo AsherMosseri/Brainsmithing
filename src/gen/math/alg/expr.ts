@@ -1,0 +1,224 @@
+// Algebra as written: a small tree for what's on the page, brackets and all,
+// read from a plain notation and written back as plain text or TeX. Nothing
+// here simplifies: "3x + 5x" stays two terms. norm.ts knows what it's worth.
+//
+// The notation is what a careful person would type: 3x^2 − 5x + 1, (x + 1)/(x − 2),
+// √(2x), 4th root of (x^3), |x − 3| = 7, x = 3 or x = −5. A slash joins only
+// what touches it, so (3/4)x and (3x)/4 say which is meant. "2 1/2" is a mixed number.
+
+export type Rel = '=' | '<' | '>' | '≤' | '≥'
+export type Sign = '+' | '−' | '±'
+/** Between two factors: '' when they just touch (3x). */
+export type Times = '' | '×' | '·' | '÷'
+
+export type Ex =
+  /** Digits as typed, never negative: "12", "0.75". */
+  | { k: 'num'; s: string }
+  /** A letter, π, or ? for a missing number. */
+  | { k: 'sym'; s: string }
+  | { k: 'mixed'; w: string; a: string; b: string }
+  /** Two terms or more, or one with a sign in front. */
+  | { k: 'sum'; xs: { sign: Sign; x: Ex }[] }
+  | { k: 'prod'; xs: Ex[]; ops: Times[] }
+  | { k: 'frac'; a: Ex; b: Ex }
+  | { k: 'pow'; x: Ex; e: Ex }
+  | { k: 'root'; n: number; x: Ex }
+  | { k: 'par'; x: Ex }
+  | { k: 'abs'; x: Ex }
+  | { k: 'rel'; xs: Ex[]; ops: Rel[] }
+  | { k: 'list'; xs: Ex[]; sep: ',' | 'or' }
+
+export const NO_SOLUTION = 'no solution', ALL_REALS = 'all real numbers'
+/** Answers with a button of their own, in place of anything typed. */
+export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS])
+
+// ---------- reading ----------
+
+const ORDINAL = /^(square|cube|\d+(?:st|nd|rd|th)) root of(?= )/
+const TOKEN = /^(?:\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥,])/
+const SAME: Record<string, string> = { '-': '−', '*': '×', '<=': '≤', '>=': '≥' }
+const RELS = new Set(['=', '<', '>', '≤', '≥'])
+
+/** A token, and whether a space came before it (only a mixed number needs to know). */
+interface Tok { t: string; gap: boolean }
+
+function tokens(src: string): Tok[] {
+  const out: Tok[] = []
+  let s = src.replace(/\u00a0/g, ' ')
+  while (s) {
+    const gap = /^ /.test(s)
+    s = s.trimStart()
+    if (!s) break
+    const root = ORDINAL.exec(s)
+    if (root) {
+      const n = root[1] === 'square' ? 2 : root[1] === 'cube' ? 3 : Number.parseInt(root[1], 10)
+      out.push({ t: `root${n}`, gap })
+      s = s.slice(root[0].length)
+      continue
+    }
+    const m = TOKEN.exec(s)
+    if (!m) throw new Error(`can't read "${src}" at "${s}"`)
+    out.push({ t: SAME[m[0]] ?? m[0], gap })
+    s = s.slice(m[0].length)
+  }
+  return out
+}
+
+/** The tree for a line of the notation; throws when it isn't finished or doesn't make sense. */
+export function parse(src: string): Ex {
+  const toks = tokens(src)
+  let i = 0, bars = 0
+  const peek = () => toks[i]?.t
+  const take = () => toks[i++]?.t
+  const need = (t: string) => { if (take() !== t) throw new Error(`missing ${t} in "${src}"`) }
+  const isNum = (t: string | undefined) => t !== undefined && /^\d/.test(t)
+  const whole = (t: string | undefined) => t !== undefined && /^\d+$/.test(t)
+
+  const atom = (): Ex => {
+    const t = take()
+    if (t === undefined) throw new Error(`"${src}" isn't finished`)
+    if (isNum(t)) {
+      if (whole(t) && toks[i]?.gap && whole(peek()) && toks[i + 1]?.t === '/' && whole(toks[i + 2]?.t)) {
+        const a = take()!
+        take()
+        return { k: 'mixed', w: t, a, b: take()! }
+      }
+      return { k: 'num', s: t.replace(/,/g, '') }
+    }
+    if (/^[a-zA-Zπ?]$/.test(t)) return { k: 'sym', s: t }
+    if (t === '(') { const saved = bars; bars = 0; const x = sum(); bars = saved; need(')'); return { k: 'par', x } }
+    if (t === '|') { bars++; const x = sum(); bars--; need('|'); return { k: 'abs', x } }
+    if (t === '√' || t.startsWith('root')) { const x = atom(); return { k: 'root', n: t === '√' ? 2 : Number(t.slice(4)), x: bareOnce(x) } }
+    throw new Error(`unexpected ${t} in "${src}"`)
+  }
+  const power = (): Ex => {
+    let x = atom()
+    for (;;) {
+      const t = peek()
+      if (t === '²' || t === '³') { take(); x = { k: 'pow', x, e: num(t === '²' ? 2 : 3) } } else if (t === '^') {
+        take()
+        if (peek() === '−') { take(); x = { k: 'pow', x, e: { k: 'sum', xs: [{ sign: '−', x: atom() }] } } } else x = { k: 'pow', x, e: bareOnce(atom()) }
+      } else return x
+    }
+  }
+  const factor = (): Ex => {
+    let x = power()
+    while (peek() === '/') { take(); x = { k: 'frac', a: bareOnce(x), b: bareOnce(power()) } }
+    return x
+  }
+  const starts = (t: string | undefined) => t !== undefined && (/^(\d|[a-zA-Zπ?]$|√|\(|root)/.test(t) && t !== 'or' || (t === '|' && bars === 0))
+  const product = (): Ex => {
+    const xs = [factor()], ops: Times[] = []
+    for (;;) {
+      const t = peek()
+      if (t === '×' || t === '·' || t === '÷') { take(); ops.push(t); xs.push(factor()) } else if (starts(t)) { ops.push(''); xs.push(factor()) } else break
+    }
+    return xs.length === 1 ? xs[0] : { k: 'prod', xs, ops }
+  }
+  const isSign = (t: string | undefined): t is Sign => t === '+' || t === '−' || t === '±'
+  const sum = (): Ex => {
+    const xs: { sign: Sign; x: Ex }[] = [], lead = peek(), signed = isSign(lead)
+    if (signed) take()
+    xs.push({ sign: signed ? lead : '+', x: product() })
+    for (let t = peek(); isSign(t); t = peek()) { take(); xs.push({ sign: t, x: product() }) }
+    return xs.length === 1 && xs[0].sign === '+' ? xs[0].x : { k: 'sum', xs }
+  }
+  const relation = (): Ex => {
+    const xs = [sum()], ops: Rel[] = []
+    while (RELS.has(peek() ?? '')) { ops.push(take() as Rel); xs.push(sum()) }
+    return ops.length ? { k: 'rel', xs, ops } : xs[0]
+  }
+  const xs = [relation()]
+  const sep = peek() === 'or' ? 'or' : ','
+  while (peek() === sep) { take(); xs.push(relation()) }
+  if (i !== toks.length) throw new Error(`"${src}" goes on after it should end`)
+  return xs.length === 1 ? xs[0] : { k: 'list', xs, sep }
+}
+
+export const tryParse = (src: string): Ex | null => { try { return parse(src) } catch { return null } }
+
+const bareOnce = (x: Ex): Ex => (x.k === 'par' ? x.x : x)
+/** Without the brackets around the whole of it. */
+export const bare = (x: Ex): Ex => (x.k === 'par' ? bare(x.x) : x)
+export const num = (n: number | bigint | string): Ex => ({ k: 'num', s: String(n) })
+export const sym = (s: string): Ex => ({ k: 'sym', s })
+
+// ---------- writing ----------
+
+const simple = (x: Ex) => x.k === 'num' || x.k === 'sym'
+/** Holds together beside a slash without brackets: x^2/3, √5/2. */
+const tight = (x: Ex) => simple(x) || (x.k === 'pow' && (simple(x.x) || x.x.k === 'par')) || (x.k === 'root' && x.n === 2)
+const wrap = (x: Ex, ok: boolean) => (ok ? write(x) : `(${write(x)})`)
+
+/** The same notation back, with brackets wherever leaving them out would change the meaning. */
+export function write(x: Ex): string {
+  switch (x.k) {
+    case 'num': case 'sym': return x.s
+    case 'mixed': return `${x.w} ${x.a}/${x.b}`
+    case 'par': return `(${write(x.x)})`
+    case 'abs': return `|${write(x.x)}|`
+    case 'frac': return `${wrap(x.a, tight(x.a))}/${wrap(x.b, tight(x.b))}`
+    case 'pow': return `${wrap(x.x, simple(x.x) || x.x.k === 'par' || x.x.k === 'abs')}^${wrap(x.e, simple(x.e))}`
+    case 'root': return x.n === 2 ? `√${wrap(x.x, simple(x.x))}` : `${x.n === 3 ? 'cube' : ordinal(x.n)} root of (${write(x.x)})`
+    case 'sum': return x.xs.map(({ sign, x: t }, i) => `${i ? ` ${sign} ` : sign === '+' ? '' : sign}${wrap(t, t.k !== 'sum' && t.k !== 'rel')}`).join('')
+    case 'prod': return x.xs.map((f, i) => {
+      const touching = x.ops[i] === '' || x.ops[i - 1] === ''
+      const text = wrap(f, f.k !== 'sum' && f.k !== 'prod' && f.k !== 'mixed' && !(f.k === 'frac' && touching))
+      return `${i ? (x.ops[i - 1] === '' ? '' : ` ${x.ops[i - 1]} `) : ''}${text}`
+    }).join('')
+    case 'rel': return x.xs.map((s, i) => `${i ? ` ${x.ops[i - 1]} ` : ''}${write(s)}`).join('')
+    case 'list': return x.xs.map(write).join(x.sep === 'or' ? ' or ' : ', ')
+  }
+}
+const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : 'th'}`
+
+/** 12000 as 12,000; the digits after a point stay as they are. */
+const grouped = (s: string, comma: string) => { const [w, part] = s.split('.'); return w.replace(/\B(?=(\d{3})+(?!\d))/g, comma) + (part === undefined ? '' : `.${part}`) }
+/** For reading as text: small 2s and 3s raised, other powers left as x^5 (the fonts have no higher ones), commas in long numbers. */
+export const pretty = (s: string): string => s.replace(/\^([23])(?![\d.])/g, (_, n: string) => (n === '2' ? '²' : '³')).replace(/\d+(\.\d+)?/g, (n) => grouped(n, ','))
+
+const REL_TEX: Record<Rel, string> = { '=': '=', '<': '<', '>': '>', '≤': '\\le ', '≥': '\\ge ' }
+const TIMES_TEX: Record<Times, string> = { '': '', '×': '\\times ', '·': '\\cdot ', '÷': '\\div ' }
+const SIGN_TEX: Record<Sign, string> = { '+': '+', '−': '-', '±': '\\pm ' }
+/** Taller than a line of text, so its brackets grow. */
+const tall = (x: Ex): boolean => x.k === 'frac' || x.k === 'mixed'
+  || ('x' in x && typeof x.x === 'object' && tall(x.x as Ex)) || (x.k === 'sum' && x.xs.some((t) => tall(t.x))) || ((x.k === 'prod' || x.k === 'rel') && x.xs.some(tall))
+const fence = (x: Ex, l: string, r: string, small: boolean) => (tall(x) ? `\\left${l}${tex(x, small)}\\right${r}` : `${l}${tex(x, small)}${r}`)
+const texWrap = (x: Ex, ok: boolean, small: boolean) => (ok ? tex(x, small) : fence(x, '(', ')', small))
+const numTex = (s: string) => grouped(s, '{,}')
+/** Brackets the notation needs around a fraction and the page doesn't: (1/2)x is shown as ½x. Kept after a number, where 2(1/2) would look like a mixed one. */
+const shown = (xs: readonly Ex[], i: number): Ex => { const x = xs[i]; return x.k === 'par' && x.x.k === 'frac' && (i === 0 || !/[\d]$/.test(write(xs[i - 1]))) ? x.x : x }
+const symTex = (s: string) => (s === 'π' ? '\\pi ' : s)
+
+/** TeX for KaTeX. `small` is inside a fraction or a power, where fractions shrink. */
+export function tex(x: Ex, small = false): string {
+  const f = small ? '\\frac' : '\\dfrac'
+  switch (x.k) {
+    case 'num': return numTex(x.s)
+    case 'sym': return symTex(x.s)
+    case 'mixed': return `${x.w}${f}{${x.a}}{${x.b}}`
+    case 'par': return fence(x.x, '(', ')', small)
+    case 'abs': return fence(x.x, '|', '|', small)
+    case 'frac': return `${f}{${tex(x.a, true)}}{${tex(x.b, true)}}`
+    case 'pow': return `${texWrap(x.x, simple(x.x) || x.x.k === 'par' || x.x.k === 'abs', small)}^{${tex(x.e, true)}}`
+    case 'root': return `\\sqrt${x.n === 2 ? '' : `[${x.n}]`}{${tex(x.x, small)}}`
+    case 'sum': return x.xs.map(({ sign, x: t }, i) => `${i || sign !== '+' ? SIGN_TEX[sign] : ''}${texWrap(t, t.k !== 'sum' && t.k !== 'rel', small)}`).join('')
+    case 'prod': return x.xs.map((_, i) => shown(x.xs, i)).map((t, i) => `${i ? TIMES_TEX[x.ops[i - 1]] : ''}${texWrap(t, t.k !== 'sum' && t.k !== 'prod' && t.k !== 'mixed', small)}`).join('')
+    case 'rel': return x.xs.map((s, i) => `${i ? REL_TEX[x.ops[i - 1]] : ''}${tex(s, small)}`).join('')
+    case 'list': return x.xs.map((t) => tex(t, small)).join(x.sep === 'or' ? '\\text{ or }\\allowbreak ' : ',\\;\\allowbreak ')
+  }
+}
+
+// ---------- sentences with math in them ----------
+
+/**
+ * A sentence with its math in backticks: "Factor `x^2 + 5x + 6`." Prompts,
+ * worked lines and notes that need it are written this way. A backtick can't
+ * be in any other text the app has, so plain sentences pass through untouched.
+ */
+export type Markup = string
+export type Piece = { text: string } | { math: string }
+export const pieces = (s: Markup): Piece[] => s.split('`').map((t, i): Piece => (i % 2 ? { math: t } : { text: t })).filter((p) => ('text' in p ? p.text : p.math) !== '')
+export const hasMath = (s: Markup): boolean => s.includes('`')
+/** The sentence as plain text: what's logged, checked, shown while the display font loads, and read if it can't. */
+export const plainText = (s: Markup): string => (hasMath(s) ? pieces(s).map((p) => ('text' in p ? p.text : pretty(p.math))).join('') : s)

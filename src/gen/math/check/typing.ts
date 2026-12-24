@@ -1,0 +1,28 @@
+// The keys that type an algebra answer on a keyboard, for tests and the
+// browser tests. Test code only.
+
+import { ALL_REALS, NO_SOLUTION, parse, type Ex } from '../alg/expr.ts'
+
+const KEY: Record<string, string> = { '−': '-', '×': '*', '·': '*', '≤': '<=', '≥': '>=', 'π': 'p' }
+const all = (s: string) => [...(KEY[s] ?? s)]
+const group = (x: Ex) => ['(', ...keys(x), ')']
+
+function keys(x: Ex): string[] {
+  switch (x.k) {
+    case 'num': return [...x.s]
+    case 'sym': return all(x.s)
+    case 'mixed': return ['/', ...x.a, ' ', ...x.b, ' ', 'Home', ...x.w, 'End']
+    case 'par': return group(x.x)
+    case 'sum': return x.xs.flatMap((t, i) => [...(i || t.sign !== '+' ? all(t.sign) : []), ...(t.x.k === 'sum' ? group(t.x) : keys(t.x))])
+    case 'prod': return x.xs.flatMap((t, i) => [...(i && x.ops[i - 1] ? all(x.ops[i - 1]) : []), ...(t.k === 'sum' || t.k === 'prod' || (t.k === 'frac' && i > 0) ? group(t) : keys(t))])
+    // With nothing in front of the cursor to take, / opens an empty fraction: top, Space, bottom, Space.
+    case 'frac': return ['/', ...keys(x.a), ' ', ...keys(x.b), ' ']
+    case 'pow': return [...(x.x.k === 'num' || x.x.k === 'sym' || x.x.k === 'par' ? keys(x.x) : group(x.x)), '^', ...keys(x.e), ' ']
+    case 'root': return ['s', ...keys(x.x), ' ']
+    case 'abs': throw new Error('no key for |')
+    case 'rel': return x.xs.flatMap((t, i) => [...(i ? all(x.ops[i - 1]) : []), ...keys(t)])
+    case 'list': return x.xs.flatMap((t, i) => [...(i ? [','] : []), ...keys(t)])
+  }
+}
+/** Keyboard keys for an answer in the notation, or null for one of the word buttons. */
+export const keysFor = (answer: string): string[] | null => (answer === NO_SOLUTION || answer === ALL_REALS ? null : keys(parse(answer)))

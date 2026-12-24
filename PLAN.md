@@ -1407,3 +1407,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D104: At ten minutes math takes two turns to mental math's one; longer sessions fit both.
 - D105: Old logs fold to the same state, a session with math in it is saved as version 2, and Settings has a Math switch.
 - D106: Math in Stats: predicted accuracy, reviews, fading, and counts by strand.
+- D110: Algebra has one plain notation from generator to log; a prompt is kept as plain text and, for the display, with its algebra marked.
+- D111: KaTeX loads the first time a screen needs it, with 6 of its 20 fonts.
+- D112: Expressions are typed on the app's own pad, not in MathLive, so there's no text box to open the system keyboard. Device check C7 is about this pad.
+- D113: Algebra is compared exactly, not by sampling, and the right value in another form is never scored.
+- D114: Solution sets in any order, inequalities by what they mean, and buttons for "No solution" and "All real numbers".
+- D115: The independent check for algebra has a reader of its own and compares to 40 places.
+- D116: Strands 5, 6, 7, 10 (to factoring completely) and 11: 42 more skills, 79 in all.
+- D117: In the math check the class steers and the answers decide; three parts of ten at most; later strands get a check of their own.
+- D118: A math skill stops counting as being learned when a harder one built on it brings it back.
+- D119: FOLD_VERSION 10; a paused session with math in it is version 3.

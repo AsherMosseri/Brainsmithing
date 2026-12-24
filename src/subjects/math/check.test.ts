@@ -3,7 +3,7 @@ import { empty, type CheckAnswer, type Derived } from '../../engine/fold.ts'
 import { rng } from '../../engine/rng.ts'
 import { mathById, skillById } from '../../gen/math/index.ts'
 import { COURSE_KEY, COURSES, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
-import { beliefs, beliefsOf, checkBegun, checkOpen, ENOUGH, extraProblem, KNOWN, MOST, nextQuestion, outcome, prior, SLOW, strandMark, toCheck, unsure, weigh } from './check.ts'
+import { beliefs, beliefsOf, checkBegun, checkOpen, ENOUGH, extraProblem, KNOWN, MOST, nextQuestion, outcome, prior, SLOW, strandMark, toCheck, UNKNOWN, unsure, weigh } from './check.ts'
 import { knowing } from './sim-learner.ts'
 
 const answer = (skill: string, ok: boolean, extra: Partial<CheckAnswer> = {}): CheckAnswer => ({ skill, ok, ms: 5000, tier: 2, day: 100, ...extra })
@@ -83,24 +83,30 @@ describe('the math check', () => {
     expect(missed / runs).toBeLessThan(8)
   })
 
-  it('places nothing on the class alone', () => {
+  it('places and rules out nothing on the class alone', () => {
+    for (const course of COURSES) for (const { p, seen } of beliefs([], course).values()) { expect(seen).toBe(false); expect(p).toBeLessThan(KNOWN); expect(p).toBeGreaterThan(UNKNOWN) }
     const d = learner('precalc')
     d.checks[MATH].push(answer('ma.s1.01', true))
     expect(beliefsOf(d).get('ma.s4.10')).toMatchObject({ seen: false })
-    // Told only that, the odds are high; the check still has to ask.
-    expect(beliefsOf(d).get('ma.s4.10')!.p).toBeGreaterThan(KNOWN)
     expect(nextQuestion(d)).not.toBeNull()
   })
 
-  it('covers a strand added later on its own', () => {
-    const d = learner()
-    for (const s of ['s1', 's2']) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
-    d.checks[MATH].push(answer('ma.s1.03', true), answer('ma.s2.03', true))
-    expect(checkOpen(d)).toBe(true)
-    expect(checkBegun(d)).toBe(false)
-    expect(toCheck(d).every((id) => strandOf(id) === 's4')).toBe(true)
-    for (let q = nextQuestion(d); q !== null; q = nextQuestion(d)) { expect(strandOf(q)).toBe('s4'); d.checks[MATH].push(answer(q, true)) }
-    expect(outcome(d)!.strands).toEqual([strandMark('s4')])
+  it('covers strands added later on their own, for a learner who finished the check before', { timeout: 60_000 }, () => {
+    const before = ['s1', 's2', 's4'], later = [...new Set(MATH_ORDER.map(strandOf))].filter((s) => !before.includes(s))
+    for (const right of [true, false]) for (const course of [undefined, 'alg1', 'geo'] as const) {
+      const d = learner(course)
+      for (const s of before) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
+      d.checks[MATH].push(answer('ma.s1.03', true), answer('ma.s2.03', true))
+      expect(checkOpen(d)).toBe(true)
+      expect(checkBegun(d)).toBe(false)
+      expect(new Set(toCheck(d).map(strandOf))).toEqual(new Set(later))
+      const asked = run(d, () => right)
+      expect(asked.every((id) => later.includes(strandOf(id)))).toBe(true)
+      expect(asked.length).toBeLessThanOrEqual(MOST)
+      expect(outcome(d)!.strands).toEqual(later.map(strandMark))
+      // Nothing from the strands already checked is placed again.
+      expect(outcome(d)!.known.every((id) => later.includes(strandOf(id)))).toBe(true)
+    }
   })
 
   it('draws its uncounted problem from skills it neither asked nor is about to', () => {

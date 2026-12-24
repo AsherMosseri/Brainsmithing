@@ -3,7 +3,7 @@
 // Changing it changes what past answers fold to, so it needs a FOLD_VERSION bump.
 
 import { buildGraph } from '../engine/graph.ts'
-import { MATH_SKILLS } from '../gen/math/index.ts'
+import { MATH_SKILLS } from '../gen/math/map.ts'
 import { SKILLS } from './mental/catalog.ts'
 
 export const GRAPH = buildGraph([...SKILLS, ...MATH_SKILLS])

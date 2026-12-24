@@ -9,12 +9,18 @@ import { plain } from '../dec.ts'
 import { evaluateFrac } from '../expr.ts'
 import { cutOff, feq, fromDec, mixedParts, plainFrac, showFrac } from '../frac.ts'
 import { equations } from '../mental/explain-lint.ts'
+import { hasMath, parse, pieces, plainText, tryParse, WORD_ANSWERS } from './alg/expr.ts'
+import { judge, solutions } from './alg/judge.ts'
+import { asSum } from './alg/norm.ts'
+import type { MathAnswer, MathForm } from './alg/types.ts'
+import { falseAlgebra } from './check/lines.ts'
 import { spell, tidy, type Checker } from './check/read.ts'
+import { keysFor } from './check/typing.ts'
 import type { MathGenerator, Problem } from './types.ts'
 
 /** What the app's fonts can show, beyond letters and digits. */
-const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()+−×÷=<>/%√²³π…_’“”-]*$/
-const BROKEN = /NaN|undefined|Infinity|null|\+ −|− −|−−|\+ \+|(?<![\d,._])0\d|\(\)| {2}|\d\.(?=\d*[a-z])/
+const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()+−±×÷·=<>≤≥^|/%√²³π…_’“”-]*$/
+const BROKEN = /NaN|undefined|Infinity|null|\+ −|− −|−−|\+ \+|(?<![\d,._])0\d|\(\)| {2}|\d\.(?=\d*[a-wyz])/
 
 export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined, opts: { steps?: boolean } = {}): string[] {
   const errs: string[] = []
@@ -22,11 +28,13 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (p.tech !== g.id) err(`made for ${p.tech}`)
   if (!Number.isFinite(p.b)) err('b is not finite')
   if (p.decoy) err('math has no decoys')
-  const text = (s: string, what: string) => {
+  const text = (raw: string, what: string) => {
+    const s = plainText(raw)
     if (BROKEN.test(s)) err(`${what} is malformed: ${s}`)
     if (!GLYPHS.test(s)) err(`${what} has a character the fonts lack: ${s}`)
   }
   text(p.prompt, 'the prompt')
+  if (p.math !== undefined && plainText(p.math) !== p.prompt) err('the prompt and its display don’t match')
   if (p.prompt.length > 110) err(`prompt is ${p.prompt.length} characters`)
   if (!truth) { err('has no checker'); return errs }
 
@@ -34,7 +42,10 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   let right: ReturnType<Checker>
   try { right = truth(p.prompt) } catch (e) { err(String(e)); return errs }
   const a = p.answer
-  if (a.kind === 'yesno' || typeof right === 'boolean') {
+  if (a.kind === 'math' || typeof right === 'function') {
+    if (a.kind !== 'math' || typeof right !== 'function' || !right(a.text)) err(`the answer ${a.kind === 'math' ? a.text : a.kind} is wrong`)
+    else for (const m of algebraForm(p.prompt, a)) err(m)
+  } else if (a.kind === 'yesno' || typeof right === 'boolean') {
     if (a.kind !== 'yesno' || right !== a.value) err('the yes/no answer is wrong')
   } else if (a.kind === 'num' && a.cut) {
     if (!feq(fromDec(cutOff(right, a.places)), fromDec(a.value))) err(`answer ${plain(a.value)} but it's ${showFrac(right)}`)
@@ -65,10 +76,15 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (!last) err('no steps')
   for (const s of steps) {
     text(s.text, 'a step')
-    for (const m of falseEquations(s.text)) err(m)
+    for (const m of hasMath(s.text) ? falseAlgebra(s.text, p) : falseEquations(s.text)) err(m)
   }
   if (last && a.kind === 'num' && !(last.value && feq(fromDec(last.value), fromDec(a.value)))) err('the last step doesn’t carry the answer')
   if (last && (a.kind === 'frac' || a.kind === 'mixed') && !(last.frac && feq(last.frac, a.value))) err('the last step doesn’t carry the answer')
+  if (last && a.kind === 'math' && !givesAnswer(last.text, a)) err(`the last step doesn’t give the answer ${a.text}: ${last.text}`)
+  for (const x of g.mistakes?.(p) ?? []) {
+    text(x.note, 'a mistake’s note')
+    if (!WORD_ANSWERS.has(x.text) && !tryParse(x.text)) err(`can’t read the mistake ${x.text}`)
+  }
   for (const x of g.slips?.(p) ?? []) {
     text(x.note, 'a slip’s note')
     for (const m of falseEquations(x.note)) err(m)
@@ -89,3 +105,47 @@ export function falseEquations(raw: string): string[] {
   return out
 }
 function spellSafe(s: string): string { try { return spell(s) } catch { return s } }
+
+/** How each form is asked for. */
+const ASKS: Record<MathForm, RegExp> = {
+  simplest: /^(Simplify|Expand|Add|Subtract|Write|Multiply)|simplify/, standard: /standard form/, factored: /^Factor|factored form/, gcf: /^Factor out/,
+  power: /positive exponents|^Simplify|as one power/, exponent: /power of/, base: /as one power/, radical: /simplest form|[Ss]implify/, scientific: /scientific notation/, vertex: /in the form/,
+  formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]/, solutions: /^Solve/, solution: /^Solve/,
+}
+/** An algebra answer that isn't in its own form, that the prompt doesn't ask for, or that the pad can't type. */
+function algebraForm(prompt: string, a: MathAnswer): string[] {
+  const out: string[] = []
+  if (!ASKS[a.form].test(prompt)) out.push(`doesn’t ask for ${a.form}`)
+  const v = judge(a, a.text)
+  if (v !== 'right') out.push(`its own answer ${a.text} is ${v}`)
+  if (WORD_ANSWERS.has(a.text)) return out
+  const letters = new Set(a.text.match(/[A-Za-z]/g) ?? [])
+  for (const x of letters) if (!a.letters.includes(x)) out.push(`no key for ${x}`)
+  if ((keysFor(a.text)?.length ?? 0) > 60) out.push('too long to type')
+  if (a.form === 'factored') for (const f of a.text.match(/\([^()]+\)/g) ?? []) if (splits(f)) out.push(`${f} still factors`)
+  if (a.form === 'solutions' && solutions(parse(a.text), 'x') === null) out.push('not a set of solutions')
+  return out
+}
+/** Whether a quadratic or cubic factor has a rational root, so isn't fully factored. A second letter is set to 1, which keeps any root of a form like 2x² − 5xy + 3y². */
+function splits(factor: string): boolean {
+  const had = SPLITS.get(factor)
+  if (had !== undefined) return had
+  const poly = asSum(parse(factor))
+  const at = [0, 0, 0, 0]
+  let n = 0, v = !poly
+  for (const t of poly?.values() ?? []) { const d = Number(t.m.get('x')?.p ?? 0n); if (d > 3) { v = true; break }; at[d] += Number(t.c.p); n = Math.max(n, d) }
+  // A rational root's top divides the plain number and its bottom divides the leading one.
+  if (!v && n >= 2) {
+    const divides = (a: number) => Array.from({ length: Math.abs(a) }, (_, i) => i + 1).filter((d) => a % d === 0)
+    v = at[0] === 0 || divides(at[0]).some((top) => divides(at[n]).some((q) => [top, -top].some((r) => at.slice(0, n + 1).reduce((s, c, d) => s + c * r ** d * q ** (n - d), 0) === 0)))
+  }
+  SPLITS.set(factor, v)
+  return v
+}
+const SPLITS = new Map<string, boolean>()
+/** Whether a line ends at the answer: all of its last piece of algebra, or one side of an "=" in it. */
+function givesAnswer(line: string, a: MathAnswer): boolean {
+  if (WORD_ANSWERS.has(a.text)) return line.includes(a.text)
+  const last = pieces(line).flatMap((x) => ('math' in x ? [x.math] : [])).at(-1)
+  return last !== undefined && (judge(a, last) === 'right' || last.split(' = ').some((x) => judge(a, x) === 'right'))
+}

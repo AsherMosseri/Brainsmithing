@@ -1,6 +1,7 @@
 import type { Rng } from '../../engine/rng.ts'
 import type { Dec } from '../dec.ts'
 import type { Frac } from '../frac.ts'
+import type { MathAnswer } from '../math/alg/types.ts'
 
 export type Tier = 1 | 2 | 3
 export type Strand = 'A' | 'B' | 'C' | 'D' | 'E'
@@ -17,10 +18,10 @@ export type Answer =
 /** Say or recall it, reveal the answer, then rate yourself (routines and lists on cards; no generator makes these). */
 export interface SelfAnswer { kind: 'self'; text: string }
 
-/** What a served item can ask for: a generator's answer, or a card's self-rated one. */
-export type ItemAnswer = Answer | SelfAnswer
+/** What a served item can ask for: a generator's answer (math's can be algebra), or a card's self-rated one. */
+export type ItemAnswer = Answer | MathAnswer | SelfAnswer
 
-/** One worked line, shown after a miss with the learner's own numbers. */
+/** One worked line, shown after a miss with the learner's own numbers. Algebra in it sits between backticks (math/alg/expr.ts). */
 export interface Step {
   text: string
   /**
@@ -50,6 +51,8 @@ export interface Problem {
   /** JSON-safe numbers the item was built from (decimals as strings). */
   params: Record<string, string | number | boolean | string[]>
   prompt: string
+  /** The prompt with its algebra marked for the math display; without it, `prompt` is shown as it is. `prompt` is always plain text: it's what's logged and checked. */
+  math?: string
   /** Canonical arithmetic for the independent check, e.g. "50 − 43.27". */
   expr: string
   answer: Answer

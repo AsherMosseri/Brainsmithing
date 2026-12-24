@@ -144,6 +144,26 @@ a { color: var(--accent); }
 .kbd-hint { color: var(--mute); font-size: .8rem; margin-left: 6px; }
 body:not(.kb) .kbd-hint { display: none; }
 
+/* Algebra, drawn by KaTeX (MathText.tsx) in its own fonts, in the text's colour.
+   A line breaks between its terms; one that still doesn't fit scrolls sideways
+   by itself, so the page never does. */
+.mx .katex { font-size: 1.06em; }
+.prompt.algebra { font-size: 1.9rem; line-height: 1.45; }
+.prompt.algebra, .answer.algebra, .steps li { overflow-x: auto; overflow-y: hidden; }
+.answer.algebra { display: block; width: fit-content; max-width: 100%; min-width: 5.5em; padding: 2px 4px 2px 0; line-height: 1.6; }
+/* The cursor, and a box for each part of a fraction, root or power still to fill. */
+.mx-caret { border-left: 2px solid var(--accent); margin: 0 -1px; animation: blink 1.1s steps(1) infinite; }
+.mx-box { border: 1px dashed var(--mute); border-radius: 2px; }
+.keypad.algebra { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.keypad.algebra .wide { grid-column: span 2; }
+.keypad.algebra .word { grid-column: span 3; font-size: 1.05rem; }
+.keypad.algebra .word.all { grid-column: 1 / -1; }
+.keypad.algebra .word[aria-pressed='true'] { border-color: var(--accent); border-width: 2px; }
+.keypad.algebra .more { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: inherit; }
+.keypad.algebra sup { font-size: .65em; line-height: 0; }
+/* Six 44 px keys and their gaps just fit a 320 px screen. */
+@media (max-width: 359px) { .keypad.algebra { gap: 4px; } }
+
 /* lists for stats and settings */
 .section { margin-top: 28px; }
 .section h2, .section h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }

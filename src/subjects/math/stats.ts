@@ -9,7 +9,7 @@ import { studyDay } from '../../engine/day.ts'
 import { STRANDS } from '../../gen/math/index.ts'
 import { statusOf } from '../mental/catalog.ts'
 import { MATH, MATH_ORDER, mathSeconds, strandOf, titleMath } from './catalog.ts'
-import { checkBegun, checkOpen, checkedStrand } from './check.ts'
+import { checkBegun, checkIsLater, checkOpen, checkedStrand } from './check.ts'
 
 export interface StrandStat { strand: string; title: string; known: number; learning: number; /** Not started, or waiting to be. */ toLearn: number }
 
@@ -17,7 +17,7 @@ export interface MathStats {
   /** Predicted chance of getting a standard math problem right; null before any answer. */
   pref: number | null
   /** Where the check stands: nothing asked yet, part-way, or finished. */
-  check: 'not started' | 'part-way' | 'done'
+  check: 'not started' | 'new topics' | 'part-way' | 'done'
   /** Strands the check has covered, in map order. */
   strands: StrandStat[]
   /** First tries at due skills over the last 30 days, and those right. */
@@ -42,7 +42,7 @@ export function mathStats(d: Derived, sch: Schedulers, now: Date): MathStats {
   })
   return {
     pref: theta !== undefined ? pref(theta, 0) : null,
-    check: !checkOpen(d) ? 'done' : checkBegun(d) ? 'part-way' : 'not started',
+    check: !checkOpen(d) ? 'done' : checkBegun(d) ? 'part-way' : checkIsLater(d) ? 'new topics' : 'not started',
     strands,
     reviewSuccess: { right: firsts.filter((f) => f.ok).length, of: firsts.length },
     retention: carded.length ? carded.filter((id) => recall(sch, d.cards[id], now) >= RETENTION[d.cards[id].group]).length / carded.length : null,

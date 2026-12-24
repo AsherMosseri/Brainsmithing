@@ -11,10 +11,11 @@ import { NOT_LEARNED, type NewEv, type Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
 import { mathById } from '../../gen/math/index.ts'
 import { answerText, formToFix } from '../items.ts'
-import { beingLearned, ORDER, statusOf } from '../mental/catalog.ts'
+import { ORDER, statusOf } from '../mental/catalog.ts'
 import { planDay, type Length } from '../mental/plan.ts'
 import { MentalSession, type View } from '../mental/runner.ts'
 import { isMath, MATH_GRAPH, MATH_ORDER } from './catalog.ts'
+import { mathBeingLearned } from './plan.ts'
 
 const DAY = 86_400_000
 
@@ -103,7 +104,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
         const ms = Math.round((math ? math.softTime[v.served.tier - 1] * 1000 * (0.6 + learner.next() * 0.8) : 3500 + learner.next() * 4000) * pace)
         clock += ms
         const resp = problem.answer.kind === 'self' ? (ok ? 'got' : 'missed') : ok ? answerText(problem)
-          : v.canSkip && learner.next() < 0.6 ? NOT_LEARNED : problem.answer.kind === 'yesno' ? (answerText(problem) === 'yes' ? 'no' : 'yes') : '999999'
+          : v.canSkip && learner.next() < 0.6 ? NOT_LEARNED : problem.answer.kind === 'yesno' ? (answerText(problem) === 'yes' ? 'no' : 'yes') : problem.answer.kind === 'math' ? 'x = 999999' : '999999'
         if (formToFix(problem, resp)) throw new Error(`asked to fix ${resp} for ${problem.prompt}`)
         await run.answer(resp, ms, { visible: true })
         clock += 4000
@@ -122,7 +123,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
       left: due(Object.keys(d.cards)), leftMath: due(Object.keys(d.cards).filter(isMath)),
       startedMath: started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined),
       startedMental: started(ORDER, d).filter((id) => before.marks[id]?.started === undefined),
-      learningMath: MATH_ORDER.filter((id) => beingLearned(d, id, today)).length,
+      learningMath: MATH_ORDER.filter((id) => mathBeingLearned(d, id, today)).length,
       freshMath: MATH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
       freshMental: ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
     })

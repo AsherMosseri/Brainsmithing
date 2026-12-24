@@ -67,10 +67,11 @@ export interface RunnerDeps {
 
 /**
  * 1: a session without math. 2: one with math in it, which a version of the
- * app from before math can't carry on, so it starts a fresh one instead.
- * This version carries on both.
+ * app from before math can't carry on, so it starts a fresh one instead. 3: the
+ * same with algebra in the map, which a version from before it can't show.
+ * This version carries on all three.
  */
-export type SnapVersion = 1 | 2
+export type SnapVersion = 1 | 2 | 3
 
 /** A lesson under way: every answer for the frustration guard, and its graded problems (with their tiers, for math's climb). */
 interface Lesson { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean; tier?: Tier }[]; /** Stopped by the guard: no more problems. */ over?: true }
@@ -230,7 +231,7 @@ export class MentalSession {
   /** The state to save. The view and plan are copied, so later steps don't change a saved snapshot. */
   snapshot(): SessionSnap {
     return structuredClone({
-      v: this.plan.blocks.some((b) => b.subject === MATH || b.slots.some((x) => isMath(x.tech))) ? 2 : 1, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
+      v: this.plan.blocks.some((b) => b.subject === MATH || b.slots.some((x) => isMath(x.tech))) ? 3 : 1, day: this.day, seed: this.deps.seed, rng: this.r.state(), plan: this.plan,
       lastRecId: this.lastRecId, key: sessionKey(this.d), bi: this.bi, queue: this.queue, blockMs: this.blockMs, view: this.view,
       answeredCurrent: this.answeredCurrent, pending: this.pending, retries: this.retries, endRetry: this.endRetry,
       wrapping: this.wrapping, answered: this.answered, right: this.right, recent: this.recent, recentFtc: this.recentFtc, recentMath: this.recentMath,
@@ -245,7 +246,7 @@ export class MentalSession {
    * since it was saved (see sessionKey).
    */
   static restore(deps: RunnerDeps, snap: SessionSnap): MentalSession | null {
-    if ((snap.v !== 1 && snap.v !== 2) || snap.seed !== deps.seed) return null
+    if (![1, 2, 3].includes(snap.v) || snap.seed !== deps.seed) return null
     if (snap.day !== studyDay(new Date(deps.now()))) return null
     if (snap.key === undefined ? (deps.derived.last?.id ?? null) !== snap.lastRecId : sessionKey(deps.derived) !== snap.key) return null
     const s = new MentalSession(deps, snap.plan)

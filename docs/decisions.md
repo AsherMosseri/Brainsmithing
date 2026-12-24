@@ -321,3 +321,50 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 - **The Math switch** in Settings is on by default, beside FTC's. Off, the plan has no math at all and its due reviews wait. The math class can be changed there too.
 
 **106. Stats for math** follow the other subjects: predicted accuracy with its 30-day change, first-time review success, how much would be remembered today, and what's fading. In place of a list of 37 skills there's one line a strand: known, learning, to learn. Its reviews join the time ahead.
+
+## Algebra
+
+**110. Algebra is written in one notation of our own, and a prompt is kept two ways.**
+- **The notation** reads like the page: `3x^2 − 5x`, `(x + 1)/(x − 2)`, `√(2x)`, `x = 3 or x = −5`. Generators, checkers, the answer pad, the log and the tests all use it, so nothing translates LaTeX. One small reader (`src/gen/math/alg/expr.ts`) turns it into a tree, and TeX is made from the tree when something is drawn.
+- **A prompt** has a plain form ("Factor x² + 5x + 6.") in the same `prompt` field as every other item, and a second one with the algebra between backticks for the display. The log, history, the checker and the reports only ever see the plain form, so old history shows as before and new history needs nothing special. Worked lines, notes and explanations use backticks too. A backtick is in no other text in the app, so a line without one passes through untouched.
+
+**111. KaTeX loads the first time a screen has algebra on it.** It's a chunk of its own, with its CSS. Until it arrives, or if it can't, the plain form shows in its place. A screen reader gets MathML in prompts and working, and words in the answer line.
+- **Fonts.** The app's math needs 6 of KaTeX's 20 fonts, so a small Vite plugin drops the rest: 62 KB in place of 260 KB, all from our own origin and kept for offline use. A test draws thousands of prompts, steps, notes and answers and fails on a TeX error, on a dropped font, or on a piece too wide for a 320 px phone.
+- **Long lines** break between terms. One that still doesn't fit scrolls inside its own line, never the page.
+
+**112. Answers are typed on a pad of our own, not in MathLive.** The plan named MathLive 0.111.4. It was tried and left out:
+- It's 847 KB (229 KB gzipped), more than half of everything else in the app, for templates that come to three: a fraction, a power and a root.
+- It takes typing in a focused text box. This app keeps focus on the question and hears keys from the whole page, so that a reload, a screen reader and the shortcuts all work the same way. A text box is also what opens the system keyboard on an iPhone, and keeping it shut depends on MathLive's own settings and version.
+- It brings its own keyboard, styles, sounds and menu, each to be switched off, and gives LaTeX back, which would need a second reader beside decision 110's.
+- **The pad** is a row of keys like the number keypad's, six across: the item's letters, brackets, power, fraction, square root, digits, point, plus, minus, arrows and delete, and a comma, ± or the inequality signs where the answer can use them. Four rows always, and a fifth only when an item needs more than two extras. On a keyboard, `^` starts a power, `/` a fraction and S a root; Space or → leaves a box, and Delete clears. Typing straight through does what it looks like: the plus in x^2+5 leaves the power.
+- **The rules are plain code** (`src/app/mathpad.ts`), apart from the page. Tests type every answer the generators can ask for, by keyboard and by pad, and thousands of random key runs.
+- Device check C7 now means this pad: on an iPhone and an iPad, with and without a keyboard.
+
+**113. An algebra answer is judged exactly: its value first, then its form.**
+- **Value.** Both sides become a fraction of two sums, with whole-number coefficients, roots kept as roots, and letters to any power. Two are equal when their cross products match. No decimal and no sampling decides anything, so the plan's seeded sampling isn't needed. Letters under a root count as positive, as the prompts say or assume.
+- **Form.** Each item says what it wants: simplest, expanded, factored, the common factor out, positive exponents, a fraction exponent, simplest radical form, scientific notation, vertex form, solved for a letter. The right value in another form gets a sentence ("Right value. Now write it as factors multiplied together.") and isn't scored, as decision 96 has it for fractions. Order never matters: (x + 2)(x + 3) and (x + 3)(x + 2) are the same, and so is x² + 3 + 5x unless the prompt asks for standard form.
+- **A corpus of over 300 cases** (typed answer, expected answer, verdict) guards it.
+
+**114. Solutions, inequalities and the two answers in words.**
+- **Several solutions** go in with commas, in any order, as "3, −5", "x = 3 or x = −5" or "2 ± √7". One missing or one extra is wrong.
+- **An inequality** counts when it's the same set: 4 ≥ x is x ≤ 4.
+- **"No solution" and "All real numbers"** are buttons, there on every equation of the kind, so seeing them says nothing about the answer.
+
+**115. The independent check for algebra reads the prompt with code of its own.** It turns the prompt's words into a calculation, puts awkward numbers in for the letters, and compares to 40 places in whole-number arithmetic. It shares nothing with the reader and the exact form of decisions 110 and 113, so a mistake in either shows up. Solutions are put back into the equation and counted, and an inequality is tested far out, close in and at its edge. The worked lines are checked too: every "=" has to hold for all values, or for the solution while an equation is being solved. 10,000 seeds a tier, split over four files that run side by side.
+
+**116. Strands 5, 6, 7, 10 and 11: 42 more skills, 79 in all.**
+- **On:** expressions and first equations (7), exponents and radicals (9), linear equations (6), polynomials up to factoring completely (12), quadratics (8).
+- **Off:** skills that need a diagram or a story (5.01, 5.09, 5.10, 7.06, 7.08 to 7.10, 11.07, 11.09, 11.10, 11.12), and strand 10 from long division on (10.13 to 10.20), which waits its turn.
+- 11.04 and 11.05 keep to real solutions, since complex ones come later. Four long titles are shorter, to fit a phone.
+
+**117. The math check, with twice the skills.** Decision 102 still holds, with two numbers changed.
+- **The class steers, and the answers decide.** A class two years on used to make a skill 85% likely before any question. With prerequisite chains now a dozen long, one lucky answer near the top could place ten skills, and in simulation a check like that placed 5 to 15 wrongly. The odds from the class now stay between 25% and 60%. In simulation that's under two placed wrongly, and up to five for someone who names a later class and knows almost nothing. Of a learner's known skills, about one in five isn't settled, and its lesson opens with two questions that can place it.
+- **27 counted questions at most,** so the check with its uncounted ones is three parts of ten, as the plan says.
+- **A learner who finished the check before** gets one for the new strands only, a part a day, called "A check of the new math topics". Earlier answers still count as evidence, and nothing in the old strands is asked or placed again.
+
+**118. A skill can come back through a harder one.** At most three math skills are being learned at once, and a skill used to hold its place until a problem of its own came back right on a later day. But a right answer on a skill built on it also counts as a review, and moves its next problem weeks on. In a long chain some skills held a place for six months, and 20 minutes a day taught less new math than ten. The credit now frees the place, for math only. Eleven months of simulated sessions, at 10, 20 and 30 minutes, hold every earlier promise: reviews never pile up, one new math skill a day at most, and all 79 are reached, in eight to eleven months for someone who starts with next to none.
+
+**119. Old logs, old versions and sizes.**
+- **FOLD_VERSION goes to 10,** because the graph grew. The edges between the skills of strands 1, 2 and 4 are what they were. A test folds three months of answers on them with algebra in the graph and without it, and the two states are equal.
+- **A paused session with math in it** is saved as version 3, so an older copy of the app, which can't show algebra, starts a fresh one with every answer kept. This one resumes 1, 2 and 3.
+- **Sizes,** minified, then gzipped: the main chunk went from 1,340 KB (410) to 1,519 KB (463), all of it generators, the reader, the judge and the pad. KaTeX is 259 KB (77) in a chunk of its own, with 20 KB of CSS. The fold's worker went from 192 KB to 122, because it no longer carries the generators. The offline copy grew from 1,750 KB to 2,197. No event, Firestore rule or header changed.

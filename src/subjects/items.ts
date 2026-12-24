@@ -11,6 +11,9 @@ import { feq, fromDec, parseFraction, parseMixed, plainFrac, plainMixed } from '
 import { firstWrongStep, wrongFractionStep, type Misstep } from '../gen/mental/diagnose.ts'
 import { byId } from '../gen/mental/index.ts'
 import type { ItemAnswer, Problem, Step, Tier } from '../gen/mental/types.ts'
+import { judge } from '../gen/math/alg/judge.ts'
+import type { MathFix } from '../gen/math/alg/types.ts'
+import type { Problem as MathProblem } from '../gen/math/types.ts'
 import { FTC, titleFtc } from './ftc/catalog.ts'
 import { serveFtc } from './ftc/items.ts'
 import { mathById } from '../gen/math/index.ts'
@@ -50,8 +53,8 @@ export function serve(slot: Slot, d: Derived, pt: number, r: Rng, asked: Readonl
 /** The worked steps shown after a miss (and in examples). */
 export function stepsOf(s: Served): Step[] {
   if (s.lines) return s.lines.map((text) => ({ text }))
-  const t = byId.get(s.slot.tech) ?? mathById.get(s.slot.tech)
-  return t ? t.steps(s.problem as Problem) : []
+  const trick = byId.get(s.slot.tech)
+  return trick ? trick.steps(s.problem as Problem) : mathById.get(s.slot.tech)?.steps(s.problem as MathProblem) ?? []
 }
 
 /** A skill or card's name for the screen. */
@@ -67,6 +70,7 @@ export const SELF_RATINGS: readonly SelfRating[] = ['got', 'close', 'missed']
 
 export function check(p: ServedProblem, resp: string): boolean {
   if (p.answer.kind === 'self') return resp === 'got' || resp === 'close'
+  if (p.answer.kind === 'math') return judge(p.answer, resp) === 'right'
   if (p.answer.kind === 'yesno') {
     const r = resp.trim().toLowerCase()
     return r === 'yes' ? p.answer.value : r === 'no' ? !p.answer.value : false
@@ -87,10 +91,12 @@ export function check(p: ServedProblem, resp: string): boolean {
  * The right value in the wrong form, for an item that asks for a fraction in
  * lowest terms: 6/8 for 3/4 wants simplifying, 0.75 wants writing as a
  * fraction. The screen says so and lets the learner fix it; nothing is scored
- * until the form is right or the value is wrong. Null for anything else.
+ * until the form is right or the value is wrong. Algebra has its own list of
+ * things left to do (math/alg/judge.ts). Null for anything else.
  */
-export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed'
+export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | MathFix
 export function formToFix(p: ServedProblem, resp: string): FormFix | null {
+  if (p.answer.kind === 'math') { const v = judge(p.answer, resp); return v === 'right' || v === 'wrong' ? null : v }
   if (p.answer.kind === 'mixed') {
     const m = parseMixed(resp), typed = m?.value ?? parseFraction(resp)?.value ?? (parseTyped(resp) ? fromDec(parseTyped(resp)!) : null)
     if (typed === null || !feq(typed, p.answer.value)) return null
@@ -117,4 +123,4 @@ export function misstepOf(p: ServedProblem, steps: readonly Step[], resp: string
 }
 
 /** A sentence about a common mistake a wrong math answer matches, or null. */
-export const slipIn = (p: ServedProblem, resp: string): string | null => (isMath(p.tech) && p.answer.kind !== 'self' ? slipOf(p as Problem, resp) : null)
+export const slipIn = (p: ServedProblem, resp: string): string | null => (isMath(p.tech) && p.answer.kind !== 'self' ? slipOf(p as MathProblem, resp) : null)

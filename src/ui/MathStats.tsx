@@ -11,7 +11,7 @@ export function MathSection({ m, trend }: { m: MathStats; trend: ReactNode }) {
       <h2 className="subject-name">Math</h2>
       {m.check !== 'done' && (
         <section className="section">
-          <p className="lead">{m.check === 'part-way' ? 'The math check is part-way through. Counts by topic show once it’s done.' : 'Math starts with a short check of what you already know.'}</p>
+          <p className="lead">{m.check === 'part-way' ? 'The math check is part-way through. Counts by topic show once it’s done.' : m.check === 'new topics' ? 'Math has new topics. A short check of them comes in your next sessions.' : 'Math starts with a short check of what you already know.'}</p>
         </section>
       )}
       {m.pref !== null && (

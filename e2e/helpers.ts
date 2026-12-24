@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 import { solveMath } from '../src/gen/math/check/solve.ts'
+import { keysFor } from '../src/gen/math/check/typing.ts'
 
 /** Lets motion finish (axe reads colours mid-fade otherwise), then fails on any WCAG 2.1 A/AA or best-practice violation. */
 export async function scan(page: Page, where: string) {
@@ -68,3 +69,46 @@ export function solve(prompt: string): string | null {
 /** The block label in the session header, and the screen's main heading. */
 export const blockOf = (page: Page) => page.locator('.sess-head .block')
 export const headingOf = (page: Page) => page.locator('main h1')
+
+/** The problem's words. Algebra is drawn, so what's on the page isn't its text; the prompt carries that in data-prompt. */
+export const promptOf = async (page: Page): Promise<string> => {
+  const el = page.locator('.prompt').first()
+  return (await el.getAttribute('data-prompt')) ?? (await el.textContent()) ?? ''
+}
+
+/** The algebra answer to the question on screen, or null when it isn't algebra. Its words can test an answer but not give one, so this reads the session the app keeps for a reload. */
+export const algebraAnswer = async (page: Page): Promise<string | null> => {
+  const prompt = await promptOf(page)
+  return page.evaluate((prompt) => new Promise<string | null>((resolve, reject) => {
+    const open = indexedDB.open('brainsmithing')
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const q = open.result.transaction('meta').objectStore('meta').get('session')
+      q.onerror = () => reject(q.error)
+      q.onsuccess = () => {
+        const p = (q.result as { view?: { served?: { problem: { prompt: string; answer: { kind: string; text?: string } } } } } | null)?.view?.served?.problem
+        open.result.close()
+        resolve(p?.prompt === prompt && p.answer.kind === 'math' ? p.answer.text! : null)
+      }
+    }
+  }), prompt)
+}
+
+/** Keys pressed one by one; a space is the Space key. */
+export const pressAll = async (page: Page, keys: Iterable<string>) => { for (const k of keys) await page.keyboard.press(k === ' ' ? 'Space' : k) }
+
+/** Enters an answer, without checking it: Yes or No, a word button ("no solution"), or typed. */
+export async function enter(page: Page, answer: string, algebra = false) {
+  if (answer === 'yes' || answer === 'no') { await page.getByRole('button', { name: answer === 'yes' ? /^Yes/ : /^No/ }).click(); return }
+  const keys = algebra ? keysFor(answer) : [...answer]
+  if (keys) await pressAll(page, keys)
+  else await page.getByRole('button', { name: new RegExp(`^${answer}$`, 'i') }).click()
+}
+
+/** Enters the right answer to a math or mental-math question; false when it's neither (FTC). */
+export async function enterRight(page: Page): Promise<boolean> {
+  const algebra = await algebraAnswer(page), a = algebra ?? solve(await promptOf(page))
+  if (a === null) return false
+  await enter(page, a, algebra !== null)
+  return true
+}

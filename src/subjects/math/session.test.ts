@@ -50,7 +50,7 @@ class World {
   attempts() { return this.events.filter((e): e is Stored & AttemptEv => e.k === 'at') }
 }
 
-const wrong = (v: ItemView) => (v.served.problem.answer.kind === 'yesno' ? (answerText(v.served.problem) === 'yes' ? 'no' : 'yes') : '987654')
+const wrong = (v: ItemView) => (v.served.problem.answer.kind === 'yesno' ? (answerText(v.served.problem) === 'yes' ? 'no' : 'yes') : v.served.problem.answer.kind === 'math' ? 'x = 987654' : '987654')
 async function play(w: World, run: MentalSession, resp: (v: ItemView, n: number) => string, ms = 4000) {
   let v = await run.start(), n = 0
   const views: View[] = [v], fbs: Feedback[] = []
@@ -220,7 +220,7 @@ describe('resuming with math in the session', () => {
     const kill = async () => {
       if (step++ !== at || !w.saved) return false
       const snap = structuredClone(w.saved)
-      expect(snap.v).toBe(2)
+      expect(snap.v).toBe(3)
       const back = MentalSession.restore(w.deps(), snap)
       expect(back, `step ${at}`).not.toBeNull()
       run = back!
@@ -241,6 +241,7 @@ describe('resuming with math in the session', () => {
   }
   const sessions: [string, (w: World) => Block[]][] = [
     ['a lesson and practice', (w) => [lesson(w.d, 'ma.s1.03'), { kind: 'practice', subject: MATH, slots: Array.from({ length: 6 }, () => ({ tech: 'ma.s1.01', role: 'practice' as const })), budgetS: 200 }]],
+    ['an algebra lesson and review', (w) => [lesson(w.d, 'ma.s7.05'), { kind: 'review', slots: ['ma.s10.08', 'ma.s6.05', 'ma.s11.01'].map((tech) => ({ tech, role: 'review' as const })), budgetS: 400 }]],
     ['the check', (w) => { w.events = w.events.filter((e) => !(e.k === 'mk')); return [part()] }],
   ]
   for (const [name, blocks] of sessions) {
@@ -263,8 +264,10 @@ describe('resuming with math in the session', () => {
     expect(await back!.resume()).toEqual(first)
     const m = new World()
     await m.run([part()]).start()
-    expect(m.saved!.v).toBe(2)
-    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 3 as 2 })).toBeNull()
+    // 2 was math before algebra, whose answers an app from then can't show. This one carries on both.
+    expect(m.saved!.v).toBe(3)
+    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 2 })).not.toBeNull()
+    expect(MentalSession.restore(m.deps(), { ...m.saved!, v: 4 as 3 })).toBeNull()
   })
 
   it('stays current when the class is set while it is paused, and goes stale when another device answers', async () => {

@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest'
 import map from '../../../data/math/skills.json'
 import { feq, frac, parseMixed, plainFrac, plainMixed, showMixed } from '../frac.ts'
 import { plain } from '../dec.ts'
+import { hasMath } from './alg/expr.ts'
+import { sameAnswer } from './alg/judge.ts'
 import { valueOf } from './build.ts'
 import { CHECKERS } from './check/index.ts'
+import { falseNumbers } from './check/lines.ts'
 import { calc, missing } from './check/read.ts'
-import { GENERATORS, makeMath, MATH_SKILLS, mathById, skillById } from './index.ts'
+import { GENERATORS, makeMath, MATH_SKILLS, mathById } from './index.ts'
 import { hasBrackets, neg, op, pow, value, working, write } from './ops.ts'
 import { falseEquations, verify } from './verify.ts'
 import type { Problem, Tier } from './types.ts'
 
-const SEEDS = 10_000
 const TIERS: Tier[] = [1, 2, 3]
-const shown = (p: Problem) => p.answer.kind === 'num' ? plain(p.answer.value, p.answer.places) : p.answer.kind === 'frac' ? plainFrac(p.answer.value) : p.answer.kind === 'mixed' ? plainMixed(p.answer.value) : p.answer.value ? 'yes' : 'no'
+const shown = (p: Problem) => p.answer.kind === 'num' ? plain(p.answer.value, p.answer.places) : p.answer.kind === 'frac' ? plainFrac(p.answer.value) : p.answer.kind === 'mixed' ? plainMixed(p.answer.value) : p.answer.kind === 'math' ? p.answer.text : p.answer.value ? 'yes' : 'no'
 
 describe('math generators and the skill map', () => {
   it('has a generator and a checker for every enabled skill, and none for the rest', () => {
@@ -26,8 +28,8 @@ describe('math generators and the skill map', () => {
     for (const g of GENERATORS) {
       for (const text of [g.when, g.idea]) {
         expect(text, g.id).not.toMatch(/!|—|\b(simply|obviously|of course|just simply|easy|easily|he|his|him)\b/i)
-        expect(text, g.id).toMatch(/^[A-Z√0-9].*[.?]$/)
-        expect(falseEquations(text), g.id).toEqual([])
+        expect(text, g.id).toMatch(/^[A-Z√0-9`].*[.?]$/)
+        expect(hasMath(text) ? falseNumbers(text) : falseEquations(text), g.id).toEqual([])
       }
       expect(g.idea.split(/\s+/).length, g.id).toBeLessThanOrEqual(65)
       expect(g.idea.split(/\s+/).length, g.id).toBeGreaterThan(15)
@@ -37,17 +39,8 @@ describe('math generators and the skill map', () => {
   })
 })
 
+// Ten thousand seeds per tier for each skill are in seeds/, split so they run side by side.
 describe('every math problem', () => {
-  for (const g of GENERATORS) {
-    it(`${g.id} ${skillById.get(g.id)?.title}: ${SEEDS} seeds per tier match an independent answer`, { timeout: 120_000 }, () => {
-      const errs: string[] = []
-      for (const tier of TIERS) {
-        for (let seed = 0; seed < SEEDS && errs.length < 6; seed++) errs.push(...verify(g, makeMath(g, seed, tier), CHECKERS[g.id], { steps: seed < 1500 }))
-      }
-      expect(errs).toEqual([])
-    })
-  }
-
   it('is the same every time for a fixed seed, and stays so unless the version is bumped', () => {
     const snap: Record<string, string[]> = {}
     for (const g of GENERATORS) {
@@ -81,17 +74,23 @@ describe('every math problem', () => {
 })
 
 describe('named mistakes', () => {
-  it('recognizes one for most problems in nearly every skill, never the right answer', () => {
+  it('recognizes one for most problems in nearly every skill, never the right answer', { timeout: 60_000 }, () => {
     const without: string[] = []
     for (const g of GENERATORS) {
       let some = 0, all = 0
       for (const tier of TIERS) for (let seed = 0; seed < 200; seed++) {
-        const p = makeMath(g, seed, tier), v = valueOf(p)
+        const p = makeMath(g, seed, tier), v = valueOf(p), typed = p.answer
+        if (typed.kind === 'math') {
+          all++
+          const others = (g.mistakes?.(p) ?? []).filter((x) => !sameAnswer(typed, typed.text, x.text))
+          if (others.length) some++
+          for (const x of others) expect(x.note, g.id).toMatch(/^[A-Z0-9√`].*\.$/)
+        }
         if (!v) continue
         all++
         const wrong = (g.slips?.(p) ?? []).filter((x) => !feq(x.value, v))
         if (wrong.length) some++
-        for (const x of wrong) expect(x.note, g.id).toMatch(/^[A-Z0-9√].*[.0-9]$/)
+        for (const x of wrong) expect(x.note, g.id).toMatch(/^[A-Z0-9√`].*[.0-9]$/)
       }
       if (some / all < 0.3) without.push(g.id)
     }

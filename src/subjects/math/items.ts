@@ -9,7 +9,8 @@ import type { Slot } from '../../engine/session.ts'
 import { feq, fromDec, parseFraction, parseMixed, type Frac } from '../../gen/frac.ts'
 import { parseTyped } from '../../gen/dec.ts'
 import { makeMath, mathById } from '../../gen/math/index.ts'
-import type { Problem, Tier } from '../../gen/mental/types.ts'
+import { matchSet, sameAnswer } from '../../gen/math/alg/judge.ts'
+import type { Problem, Tier } from '../../gen/math/types.ts'
 import type { Served } from '../items.ts'
 import { MATH, MATH_GRAPH } from './catalog.ts'
 
@@ -45,6 +46,10 @@ export const typedValue = (resp: string): Frac | null => {
 
 /** What a wrong answer looks like it came from, when it matches a mistake the generator knows. */
 export function slipOf(p: Problem, resp: string): string | null {
+  if (p.answer.kind === 'math') {
+    const a = p.answer, note = mathById.get(p.tech)?.mistakes?.(p).find((x) => sameAnswer(a, resp, x.text) && !sameAnswer(a, a.text, x.text))?.note
+    return note ?? (a.form === 'solutions' && matchSet(a, resp) === 'some' ? 'That’s a solution, and there’s another one.' : null)
+  }
   const v = typedValue(resp)
   if (!v || p.answer.kind === 'yesno') return null
   const right = p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value

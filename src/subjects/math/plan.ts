@@ -30,6 +30,17 @@ export const EXPLAIN_S = 40
 export const RECHECK_DAYS = 30
 
 export const mathStatus = (d: Derived, id: string, today: number): Status => statusOf(d, id, today)
+/**
+ * Being learned: taught, and not yet back right on a later day. A right answer
+ * on a skill built on this one can be what brings it back (the credit for it
+ * is a review too, and moves the next one weeks on), so that counts. Waiting
+ * for a problem of its own would hold a place for months in a long chain.
+ */
+export function mathBeingLearned(d: Derived, id: string, today: number): boolean {
+  if (!beingLearned(d, id, today)) return false
+  const passed = d.marks[id]?.passed, last = d.cards[id]?.lastDay ?? null, own = d.hist[id]?.at(-1)?.day ?? 0
+  return !(passed !== undefined && last !== null && last > passed && last > own)
+}
 const inUse = (s: Status) => s === 'learning' || s === 'known'
 
 /** Due math skills, oldest due first, the most advanced first within a day (so its credit lands before the ones under it). */
@@ -71,7 +82,7 @@ export function chooseMath(d: Derived, today: number, opts: { paused: boolean; c
   const stuck = (id: string) => open.includes(id) && today - (d.marks[id]?.started ?? today) >= STUCK_DAYS
   const going = open.find((id) => !stuck(id))
   if (going) return { skill: going, continuing: true }
-  const room = !opts.catchup && MATH_ORDER.filter((id) => beingLearned(d, id, today) && !stuck(id)).length < MAX_LEARNING_MATH
+  const room = !opts.catchup && MATH_ORDER.filter((id) => mathBeingLearned(d, id, today) && !stuck(id)).length < MAX_LEARNING_MATH
     && !MATH_ORDER.some((id) => d.marks[id]?.started === today)
   const next = room ? newMath(d, today)[0] : undefined
   // A stuck lesson comes round again every other day, or whenever there's nothing new.

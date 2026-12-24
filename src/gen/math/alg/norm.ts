@@ -1,0 +1,184 @@
+// What an expression is worth, exactly. Every value here is a fraction of two
+// sums, each a sum of terms like (3/4)·√2·x^2·y^(1/2), with letters standing
+// for positive numbers. Two such sums are equal only when they match term by
+// term (square roots of different square-free numbers never cancel), so two
+// expressions are equal exactly when cross-multiplying gives the same sum. No
+// floating point, no sampling.
+
+import { dec } from '../../dec.ts'
+import { fadd, feq, fmul, fneg, frac, fromDec, type Frac } from '../../frac.ts'
+import { bare, type Ex } from './expr.ts'
+
+const ZERO = frac(0), ONE = frac(1)
+const isZero = (f: Frac) => f.p === 0n
+const isWhole = (f: Frac) => f.q === 1n
+
+/** Letters (and π) to their powers, and primes to a power between 0 and 1: √12 is 2 · 3^(1/2). */
+export type Mono = ReadonlyMap<string, Frac>
+export interface Term { c: Frac; m: Mono }
+/** Terms by their monomial's key; none of them zero. */
+export type Poly = ReadonlyMap<string, Term>
+export interface Value { num: Poly; den: Poly }
+
+/** Beyond this an answer isn't one a person typed on purpose. */
+const LIMIT = { terms: 200, power: 400, sumPower: 12, prime: 1_000_000_000n }
+class TooMuch extends Error {}
+
+const keyOf = (m: Mono) => [...m].map(([k, e]) => `${k}^${e.p}/${e.q}`).sort().join('*')
+const isPrimeKey = (k: string) => k.startsWith('#')
+
+function poly(terms: Iterable<Term>): Poly {
+  const out = new Map<string, Term>()
+  for (const t of terms) {
+    const k = keyOf(t.m), had = out.get(k), c = had ? fadd(had.c, t.c) : t.c
+    if (isZero(c)) out.delete(k)
+    else out.set(k, { c, m: t.m })
+  }
+  if (out.size > LIMIT.terms) throw new TooMuch()
+  return out
+}
+export const constant = (c: Frac): Poly => poly([{ c, m: new Map() }])
+
+function mulTerm(a: Term, b: Term): Term {
+  const m = new Map(a.m)
+  let c = fmul(a.c, b.c)
+  for (const [k, e] of b.m) {
+    let s = fadd(m.get(k) ?? ZERO, e)
+    // A prime's power stays between 0 and 1; whole ones join the number in front.
+    if (isPrimeKey(k) && s.p >= s.q) { c = fmul(c, frac(BigInt(k.slice(1)))); s = fadd(s, frac(-1)) }
+    if (isZero(s)) m.delete(k)
+    else m.set(k, s)
+  }
+  return { c, m }
+}
+const padd = (a: Poly, b: Poly): Poly => poly([...a.values(), ...b.values()])
+const pneg = (a: Poly): Poly => new Map([...a].map(([k, t]) => [k, { c: fneg(t.c), m: t.m }]))
+export const pmul = (a: Poly, b: Poly): Poly => poly([...a.values()].flatMap((x) => [...b.values()].map((y) => mulTerm(x, y))))
+
+const UNIT = constant(ONE)
+const vadd = (a: Value, b: Value): Value => ({ num: padd(pmul(a.num, b.den), pmul(b.num, a.den)), den: pmul(a.den, b.den) })
+const vmul = (a: Value, b: Value): Value => ({ num: pmul(a.num, b.num), den: pmul(a.den, b.den) })
+const vneg = (a: Value): Value => ({ num: pneg(a.num), den: a.den })
+const vinv = (a: Value): Value => { if (!a.num.size) throw new RangeError('divide by zero'); return { num: a.den, den: a.num } }
+
+/** n as primes and powers; n is positive. */
+function factors(n: bigint): Map<bigint, number> {
+  if (n > LIMIT.prime * LIMIT.prime) throw new TooMuch()
+  const out = new Map<bigint, number>()
+  for (let k = 2n; k * k <= n; k++) {
+    if (k > 100_000n) throw new TooMuch()
+    while (n % k === 0n) { out.set(k, (out.get(k) ?? 0) + 1); n /= k }
+  }
+  if (n > 1n) out.set(n, (out.get(n) ?? 0) + 1)
+  return out
+}
+
+const floorDiv = (p: bigint, q: bigint) => { const d = p / q; return p % q !== 0n && p < 0n ? d - 1n : d }
+const ipow = (b: bigint, n: bigint) => { if (n > BigInt(LIMIT.power)) throw new TooMuch(); return b ** n }
+const fpow = (f: Frac, n: bigint): Frac => (n >= 0n ? frac(ipow(f.p, n), ipow(f.q, n)) : frac(ipow(f.q, -n), ipow(f.p, -n)))
+
+/** One term to any power. Undefined for an even root of a negative. */
+function termPow(t: Term, e: Frac): Term {
+  const m = new Map<string, Frac>()
+  let c = ONE
+  const times = (prime: bigint, power: Frac) => {
+    const whole = floorDiv(power.p, power.q), part = fadd(power, frac(-whole))
+    c = fmul(c, fpow(frac(prime), whole))
+    if (!isZero(part)) m.set(`#${prime}`, part)
+  }
+  if (isWhole(e)) c = fpow(t.c, e.p)
+  else {
+    if (t.c.p < 0n) { if (e.q % 2n === 0n) throw new RangeError('an even root of a negative'); if (e.p % 2n !== 0n) c = frac(-1) }
+    const all = new Map<bigint, bigint>()
+    for (const [p, n] of factors(t.c.p < 0n ? -t.c.p : t.c.p)) all.set(p, BigInt(n))
+    for (const [p, n] of factors(t.c.q)) all.set(p, (all.get(p) ?? 0n) - BigInt(n))
+    for (const [p, n] of all) times(p, fmul(frac(n), e))
+  }
+  let out: Term = { c, m }
+  for (const [k, x] of t.m) {
+    const y = fmul(x, e)
+    if (isPrimeKey(k)) {
+      const p = BigInt(k.slice(1)), whole = floorDiv(y.p, y.q), part = fadd(y, frac(-whole))
+      out = mulTerm(out, { c: fpow(frac(p), whole), m: isZero(part) ? new Map() : new Map([[k, part]]) })
+    } else out = mulTerm(out, { c: ONE, m: new Map([[k, y]]) })
+  }
+  return out
+}
+
+const only = (p: Poly): Term | null => (p.size === 1 ? [...p.values()][0] : null)
+
+function vpow(a: Value, e: Frac): Value {
+  if (!a.num.size) { if (e.p <= 0n) throw new RangeError('0 to that power'); return a }
+  const top = only(a.num), bottom = only(a.den)
+  if (top && bottom) return { num: poly([termPow(top, e)]), den: poly([termPow(bottom, e)]) }
+  if (!isWhole(e)) throw new TooMuch() // the root of a sum: not something these skills answer with
+  const n = e.p < 0n ? -e.p : e.p
+  if (n > BigInt(LIMIT.sumPower)) throw new TooMuch()
+  let out: Value = { num: UNIT, den: UNIT }
+  for (let i = 0n; i < n; i++) out = vmul(out, a)
+  return e.p < 0n ? vinv(out) : out
+}
+
+/** A value that's a plain number, or null. */
+export function asNumber(v: Value): Frac | null {
+  if (!v.num.size) return ZERO
+  const a = only(v.num), b = only(v.den)
+  return a && b && keyOf(a.m) === keyOf(b.m) ? fmul(a.c, frac(b.c.q, b.c.p)) : null
+}
+
+function work(x: Ex): Value {
+  const of = (f: Frac): Value => ({ num: constant(f), den: UNIT })
+  switch (x.k) {
+    case 'num': return of(fromDec(dec(x.s)))
+    case 'mixed': return of(fadd(frac(BigInt(x.w)), frac(BigInt(x.a), BigInt(x.b))))
+    case 'sym': if (x.s === '?') throw new TooMuch(); return { num: poly([{ c: ONE, m: new Map([[x.s, ONE]]) }]), den: UNIT }
+    case 'par': return work(x.x)
+    case 'sum': return x.xs.reduce<Value>((v, t) => { if (t.sign === '±') throw new TooMuch(); const y = work(t.x); return vadd(v, t.sign === '−' ? vneg(y) : y) }, of(ZERO))
+    case 'prod': return x.xs.slice(1).reduce((v, t, i) => vmul(v, x.ops[i] === '÷' ? vinv(work(t)) : work(t)), work(x.xs[0]))
+    case 'frac': return vmul(work(x.a), vinv(work(x.b)))
+    case 'root': return vpow(work(x.x), frac(1, x.n))
+    case 'pow': { const e = asNumber(work(x.e)); if (!e) throw new TooMuch(); return vpow(work(x.x), e) }
+    case 'abs': { const v = work(x.x), n = asNumber(v); if (!n) throw new TooMuch(); return n.p < 0n ? vneg(v) : v }
+    case 'rel': case 'list': throw new TooMuch()
+  }
+}
+
+/** The exact value, or null when it has none (a division by zero, an even root of a negative) or isn't a plain expression. */
+export function norm(x: Ex): Value | null {
+  try { return work(x) } catch { return null }
+}
+
+export const same = (a: Value, b: Value): boolean => {
+  const l = pmul(a.num, b.den), r = pmul(b.num, a.den)
+  return l.size === r.size && [...l].every(([k, t]) => { const u = r.get(k); return u !== undefined && feq(t.c, u.c) })
+}
+/** Whether two expressions are equal for every value of their letters. Null when either has no exact value. */
+export function equal(a: Ex, b: Ex): boolean | null {
+  const x = norm(a), y = norm(b)
+  if (!x || !y) return null
+  try { return same(x, y) } catch { return null }
+}
+
+/** As one sum with a plain number under it, terms in no special order; null for anything with a letter or root on the bottom. */
+export function asSum(x: Ex): Poly | null {
+  const v = norm(x)
+  if (!v) return null
+  const d = only(v.den)
+  if (!d || d.m.size) return null
+  return poly([...v.num.values()].map((t) => ({ c: fmul(t.c, frac(d.c.q, d.c.p)), m: t.m })))
+}
+
+/** Put in place of a letter. */
+export function put(x: Ex, letter: string, by: Ex): Ex {
+  const go = (y: Ex): Ex => put(y, letter, by)
+  switch (x.k) {
+    case 'num': case 'mixed': return x
+    case 'sym': return x.s === letter ? { k: 'par', x: bare(by) } : x
+    case 'sum': return { ...x, xs: x.xs.map((t) => ({ ...t, x: go(t.x) })) }
+    case 'prod': case 'rel': case 'list': return { ...x, xs: x.xs.map(go) } as Ex
+    case 'frac': return { ...x, a: go(x.a), b: go(x.b) }
+    case 'pow': return { ...x, x: go(x.x), e: go(x.e) }
+    case 'root': case 'par': case 'abs': return { ...x, x: go(x.x) }
+  }
+}
+export { feq, ZERO, ONE, isZero }

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { rng } from './rng.ts'
 import { createSchedulers, type Schedulers } from './fsrs.ts'
 import { checkList, empty, fold, FOLD_VERSION, needsRefold } from './fold.ts'
+import { Grade } from './grades.ts'
 import { eventId } from '../sync/ids.ts'
 import { NOT_LEARNED, type AttemptEv, type Stored } from '../sync/events.ts'
 import { studyDay } from './day.ts'
@@ -269,8 +270,8 @@ describe('fold inputs', () => {
   it('pins the skill graph to FOLD_VERSION (change an edge or weight: bump FOLD_VERSION and update this pin)', async () => {
     const { GRAPH } = await import('../subjects/graph.ts')
     const { HOP_DECAY, MIN_CREDIT } = await import('./graph.ts')
-    const pin = (prefix: string) => {
-      const edges = [...GRAPH.prereqs].filter(([id]) => id.startsWith(prefix)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.map((e) => `${e.id}:${e.w}`).join(',')}`)
+    const pin = (of: RegExp) => {
+      const edges = [...GRAPH.prereqs].filter(([id]) => of.test(id)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.map((e) => `${e.id}:${e.w}`).join(',')}`)
       const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
       let h = 2166136261
       for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0
@@ -278,7 +279,8 @@ describe('fold inputs', () => {
     }
     expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
     // Mental math's part is what it was in version 8, before math joined the graph.
-    expect({ FOLD_VERSION, mental: pin('mm.'), math: pin('ma.') }).toEqual({ FOLD_VERSION: 9, mental: '5a319e0e', math: '41b332a5' })
+    // The strands from version 9 are what they were then, before algebra joined.
+    expect({ FOLD_VERSION, mental: pin(/^mm\./), numbers: pin(/^ma\.s[124]\./), math: pin(/^ma\./) }).toEqual({ FOLD_VERSION: 10, mental: '5a319e0e', numbers: '41b332a5', math: 'c518fba2' })
   })
 })
 
@@ -305,6 +307,26 @@ describe('math joining the log', () => {
     expect(fixed.checks.ma.map((a) => a.ok)).toEqual([true, true, false])
     // Mental math's placement works as before: nothing is kept for it.
     expect(fold(sch, [at('waaaaa', 0, T0, { blk: 'placement' })]).checks).toEqual({})
+  })
+
+  it('folds a log from before algebra to the same state with algebra in the graph as without it', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const before = [...GRAPH.prereqs].filter(([id]) => /^(mm\.|ma\.s[124]\.)/.test(id)).map(([id, prereqs]) => ({ id, prereqs }))
+    const ids = before.map((s) => s.id).filter((id) => id.startsWith('ma.')), r = rng('before algebra'), evs: Stored[] = []
+    expect(ids.length).toBeGreaterThanOrEqual(37)
+    let n = 0
+    const next = (day: number) => ({ id: eventId('waaaaa', n), t: T0 + day * 86_400_000 + (n++ % 200) * 60_000 })
+    for (const s of ['s1', 's2', 's4']) evs.push({ ...next(1), k: 'mk', skill: `ma.${s}`, mark: 'placed' })
+    // Three months of lessons, reviews, misses and retries on the skills there were.
+    for (let day = 0; day < 90; day++) for (let i = 0; i < 8; i++) {
+      const skill = r.pick(ids), ok = r.bool(0.8), blk = day === 0 ? 'placement' : r.pick(['review', 'review', 'practice', 'retry'] as const), { id, t } = next(day)
+      if (day > 0 && i === 0) { evs.push({ id, t, k: 'mk', skill, mark: r.pick(['started', 'passed', 'placed'] as const) }); continue }
+      evs.push({ ...at('waaaaa', n, t, { skill, gen: `${skill}@1`, tier: 2, blk, prompt: 'x', ans: '1', ok, resp: ok ? '1' : '2', b: r.int(-15, 10) / 10, g: blk === 'review' || blk === 'retry' ? (ok ? Grade.Good : Grade.Again) : null }), id, t })
+    }
+    const now = fold(sch, evs, undefined, GRAPH)
+    expect(Object.values(now.credit).some((x) => x > 0)).toBe(true)
+    expect(Object.keys(now.cards).length).toBeGreaterThan(30)
+    expect(now).toEqual(fold(sch, evs, undefined, buildGraph(before)))
   })
 
   it('moves no estimate on a check\'s extra problem, and still counts the time', () => {

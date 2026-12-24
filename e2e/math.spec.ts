@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
-import { blockOf, headingOf, scan, solve } from './helpers'
+import { blockOf, enterRight, headingOf, pressAll as type, promptOf, scan, solve } from './helpers'
 
 // Math, on a controlled clock: the check (its first screen, "I haven't learned
 // this", a reload part-way, its end, and the next part on another day), then a
@@ -60,17 +60,13 @@ async function begin(page: Page) {
   }
 }
 
-const type = async (page: Page, keys: string) => { for (const ch of keys) await page.keyboard.press(ch === ' ' ? 'Space' : ch) }
-const promptOf = async (page: Page) => (await page.locator('.prompt').first().textContent()) ?? ''
 const notLearned = (page: Page) => page.getByRole('button', { name: 'I haven’t learned this' })
 const next = (page: Page) => page.getByRole('button', { name: /^Next/ })
 
 /** Answers the question on screen right and waits for its feedback. */
 async function answerRight(page: Page) {
-  const prompt = await promptOf(page), a = solve(prompt)
-  expect(a, prompt).not.toBeNull()
-  if (a === 'yes' || a === 'no') await page.getByRole('button', { name: a === 'yes' ? /^Yes/ : /^No/ }).click()
-  else await type(page, a!)
+  const prompt = await promptOf(page)
+  expect(await enterRight(page), prompt).toBe(true)
   await page.keyboard.press('Enter')
   await expect(page.locator('.verdict'), prompt).toHaveText('Right.')
 }
@@ -140,7 +136,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     const waiting = await promptOf(page)
     await page.reload()
     await expect(blockOf(page)).toHaveText('Math check')
-    await expect(page.locator('h1.prompt')).toHaveText(waiting)
+    await expect.poll(() => promptOf(page)).toBe(waiting)
 
     let asked = 2 + await finishPart(page)
     expect(asked).toBeLessThanOrEqual(10)

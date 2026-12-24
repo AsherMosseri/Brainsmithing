@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
-import { blockOf, headingOf, scan, solve } from './helpers'
+import { blockOf, enter, enterRight, headingOf, promptOf, scan, solve } from './helpers'
 
 // Three days of real use, moving the clock between them. Day 1: the bedtime
 // question, the timing check, the baseline and the first lesson. Day 2, which
@@ -63,12 +63,10 @@ async function step(page: Page, day: Day): Promise<boolean> {
   if (await page.getByRole('button', { name: /^Check/ }).count()) {
     note('item')
     await once(page, `item ${label}`)
-    const prompt = (await page.locator('.prompt').first().textContent()) ?? ''
-    const right = solve(prompt)
+    const right = solve(await promptOf(page))
     const miss = right !== null && ((day.miss === 'seek' && label === 'Warm-up') || day.miss === 'twin')
-    const a = right === null ? '1' : miss ? wrongFor(right) : right
-    if (a === 'yes' || a === 'no') await page.getByRole('button', { name: a === 'yes' ? /^Yes/ : /^No/ }).click()
-    else for (const ch of a) await page.keyboard.press(ch)
+    if (miss) await enter(page, wrongFor(right))
+    else if (!(await enterRight(page))) await enter(page, '1')
     await page.keyboard.press('Enter')
     await expect(page.locator('.verdict')).toBeVisible()
     if (miss) {

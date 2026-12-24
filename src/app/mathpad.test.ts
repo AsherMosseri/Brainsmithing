@@ -1,0 +1,135 @@
+import katex from 'katex'
+import { describe, expect, it } from 'vitest'
+import { rng } from '../engine/rng.ts'
+import { parse, write } from '../gen/math/alg/expr.ts'
+import { equal } from '../gen/math/alg/norm.ts'
+import { keysFor } from '../gen/math/check/typing.ts'
+import { complete, EMPTY, mathKey, MAX_NODES, placeOf, press, spoken, texOf, textOf, type Entry, type MathKey } from './mathpad.ts'
+
+/** Hardware keys, one per character; names like ArrowLeft go in as a list. */
+const type = (keys: string | readonly string[], letters = 'xy', from: Entry = EMPTY): Entry =>
+  [...keys].reduce((e, k) => { const m = mathKey(k, letters); return m === null ? e : press(e, m, letters) }, from)
+const tap = (keys: readonly MathKey[], letters = 'xy') => keys.reduce((e, k) => press(e, k, letters), EMPTY)
+const text = (keys: string | readonly string[], letters?: string) => textOf(type(keys, letters))
+const render = (e: Entry) => katex.renderToString(texOf(e), { throwOnError: true, trust: true, strict: false })
+
+describe('typing algebra on a keyboard', () => {
+  it.each([
+    ['3x^2-5x+1', '3x^2 − 5x + 1'],
+    ['x^2y^3+5', 'x^2y^3 + 5'],
+    ['x^-2', 'x^(−2)'],
+    ['x^(-2)y', 'x^(−2)y'],
+    ['x^1/2 y', 'x^(1/2)y'],
+    ['x^1/2  y', 'x^(1/2)y'],
+    ['(x+1)/(x-2)+3', '(x + 1)/(x − 2) + 3'],
+    ['3x/4', '(3x)/4'],
+    ['5+3x/4', '5 + (3x)/4'],
+    ['1/2 x', '(1/2)x'],
+    ['2(x+3)(x-3)', '2(x + 3)(x − 3)'],
+    ['s50 x', '√50x'],
+    ['5xsqrt2x', '5x√(2x)'],
+    ['-3+-s5', '−3 − √5'],
+    ['x>=-3', 'x ≥ −3'],
+    ['x<=5/2', 'x ≤ 5/2'],
+    ['-2,5', '−2, 5'],
+    ['x=-2,x=5', 'x = −2, x = 5'],
+    ['4.5*10^-4', '4.5 × 10^(−4)'],
+    ['3--4', '3 − 4'],
+    ['3+*4', '3 × 4'],
+    ['007', '7'],
+    ['.5', '0.5'],
+    ['1.2.3', '1.23'],
+    ['(x+3', '(x + 3)'],
+    ['x)', 'x'],
+    ['+x', 'x'],
+    ['q7w', '7'],
+  ])('%s is %s', (keys, want) => { expect(text(keys)).toBe(want) })
+
+  it('reads a number in front of a fraction as a mixed number', () => {
+    expect(textOf(tap(['fraction', '1', 'right', '2', 'left', 'left', 'left', 'left', '3']))).toBe('3 1/2')
+  })
+  it('takes the letters an item uses, whichever case they are typed in', () => {
+    expect(text('p-2W', 'Pw')).toBe('P − 2w')
+    expect(text('hH', 'hH')).toBe('hH')
+    expect(text('2pr', 'Cr')).toBe('2πr')
+  })
+  it('types any answer in the notation back to itself', () => {
+    for (const s of ['3x^2 − 5x + 1', '−(x − 7)(x + 7)', '(1/2)x + 3', '(P − 2w)/2', 'y^3/(2x^2)', 'x^(5/6)', 'x^(−3/2)', '2^7', '5x√(2x)', '(−3 − √5)/2, (−3 + √5)/2', '4.5 × 10^4', '3.2 × 10^(−4)', '2(x − 1)^2 + 5', 'x ≥ −5/2', '3 ± √7', '√3/2', '(2/3)√5', '(x − 2)(x^2 + 2x + 4)', '3(1/2)x', '2 1/2']) {
+      const got = textOf(type(keysFor(s)!, 'xyPw'))
+      expect(got, s).toBe(write(parse(s)))
+      expect(equal(parse(got), parse(s)) ?? true, s).toBe(true)
+    }
+  })
+})
+
+describe('typing on the pad', () => {
+  it('fills a fraction from an empty box, or takes what is already there for its top', () => {
+    expect(textOf(tap(['fraction', '3', 'right', '4']))).toBe('3/4')
+    expect(textOf(tap(['3', 'x', 'fraction', '4']))).toBe('(3x)/4')
+    expect(textOf(tap(['(', 'x', '+', '1', ')', 'fraction', '2', 'right', '+', '5']))).toBe('(x + 1)/2 + 5')
+    expect(placeOf(tap(['fraction']))).toBe('top of the fraction')
+    expect(placeOf(tap(['3', 'fraction']))).toBe('bottom of the fraction')
+    expect(placeOf(tap(['x', 'power']))).toBe('in the power')
+    expect(placeOf(tap(['root', '2', 'right']))).toBe('main line')
+  })
+  it('keeps a plus inside a fraction or a root it was typed in, and takes it out of a power', () => {
+    expect(textOf(tap(['1', 'fraction', 'x', '+', '2']))).toBe('1/(x + 2)')
+    expect(textOf(tap(['root', 'x', '+', '2']))).toBe('√(x + 2)')
+    expect(textOf(tap(['x', 'power', '2', '+', '2']))).toBe('x^2 + 2')
+  })
+  it('puts brackets round a fraction raised to a power, and opens a power that is already there', () => {
+    expect(textOf(tap(['2', 'fraction', '3', 'right', 'power', '2']))).toBe('(2/3)^2')
+    expect(textOf(tap(['x', 'power', '2', 'right', 'power', '3']))).toBe('x^23')
+  })
+  it('needs something to raise', () => { for (const k of [[], ['+'], ['('], ['x', '−']]) expect(tap([...k, 'power'])).toEqual(tap(k)) })
+  it('deletes a character at a time, and steps into a template before taking it apart', () => {
+    let e = tap(['5', 'x', 'power', '2'])
+    e = press(e, 'del', 'x')
+    expect([textOf(e), complete(e)]).toEqual(['5x^()', false])
+    e = press(e, 'del', 'x')
+    expect(textOf(e)).toBe('5x')
+    let f = tap(['3', 'fraction', '4', 'right'])
+    f = press(f, 'del', 'x')
+    expect(placeOf(f)).toBe('bottom of the fraction')
+    expect(textOf(press(press(press(f, 'del', 'x'), 'del', 'x'), '4', 'x'))).toBe('34')
+    expect(press(tap(['3', 'x', 'fraction', '4']), 'clear', 'x')).toEqual(EMPTY)
+  })
+  it('moves left and right through every part, and between top and bottom', () => {
+    const e = tap(['3', 'fraction', '4', 'right', 'x', 'power', '2', 'right'])
+    let n = 0
+    for (let l = e; JSON.stringify([l.path, l.at]) !== '[[],0]'; l = press(l, 'left', 'x')) if (++n > 20) throw new Error('left never got to the start')
+    let r: Entry = { ...e, path: [], at: 0 }, m = 0
+    for (; r.path.length || r.at !== r.row.length; r = press(r, 'right', 'x')) if (++m > 20) throw new Error('right never got to the end')
+    expect([n, m]).toEqual([9, 9])
+    expect(placeOf(press(tap(['3', 'fraction', '4']), 'up', 'x'))).toBe('top of the fraction')
+    expect(placeOf(press(tap(['3', 'fraction', '4', 'up']), 'down', 'x'))).toBe('bottom of the fraction')
+  })
+  it('says what is typed, with blanks for what is missing', () => {
+    expect(spoken(tap(['x', 'power', '2']))).toBe('x²')
+    expect(spoken(tap(['3', 'fraction']))).toBe('(3)/(blank)')
+    expect(spoken(EMPTY)).toBe('')
+  })
+})
+
+describe('any keys at all', () => {
+  const KEYS: MathKey[] = ['0', '1', '7', '.', '+', '−', '±', '×', '=', '<', '>', '≤', '(', ')', ',', 'π', 'x', 'y', 'power', 'fraction', 'root', 'left', 'right', 'up', 'down', 'out', 'del', 'home', 'end']
+  it('never break the entry: it always draws, reads the same once finished, and deletes to nothing', { timeout: 60_000 }, () => {
+    let finished = 0
+    for (let s = 0; s < 3000; s++) {
+      const r = rng(`keys${s}`)
+      let e = EMPTY
+      for (let i = r.int(1, 40); i > 0; i--) e = press(e, r.pick(KEYS), 'xy')
+      if (s % 5 === 0) render(e)
+      const t = textOf(e)
+      if (complete(e)) { finished++; expect(textOf({ ...e, path: [], at: 0 })).toBe(t); expect(write(parse(t)), t).toBe(t) }
+      let n = 0
+      for (e = press(e, 'end', 'xy'); e.row.length; e = press(e, 'del', 'xy')) if (++n > 400) throw new Error(`can't be cleared: ${t}`)
+    }
+    expect(finished).toBeGreaterThan(300)
+  })
+  it('stop growing at a length no answer needs', () => {
+    let e = EMPTY
+    for (let i = 0; i < 500; i++) e = press(e, i % 2 ? '+' : 'x', 'x')
+    expect(e.row.length).toBeLessThanOrEqual(MAX_NODES)
+  })
+})

@@ -25,9 +25,7 @@ Dev-only tools that never ship and produce no content (Vite, TypeScript, Vitest,
 | ts-fsrs 6.0.1 | FSRS spaced-repetition scheduler | MIT | In use now |
 | srs-kit | Dependency of ts-fsrs | BSD-3-Clause | In use now |
 | `@open-spaced-repetition/binding-wasm32-wasip1` | FSRS optimizer, run in a Worker once there's enough review data | *To confirm* | Planned |
-| KaTeX 0.19.1 | Math display | MIT | Planned |
-| MathLive 0.111.4 | Math expression input (lazy-loaded) | MIT | Planned |
-| math.js | Expression evaluation behind the app's LaTeX translator | Apache-2.0 | Planned |
+| KaTeX 0.19.1 | Math display, loaded when a screen has algebra on it | MIT | In use now |
 | JSXGraph 1.14.3 | Drag and gesture graph items (lazy-loaded) | MIT or LGPL, dual-licensed (*to confirm*) | Planned |
 | perfect-freehand | Drawing Pencil ink | MIT | Planned |
 | Hanzi Writer | The structure of its `strokeMatches` is adapted for handwriting stroke scoring | MIT | Planned |
@@ -55,7 +53,7 @@ All are self-hosted woff2 subsets, shipped with their OFL.txt. Only the fonts of
 | Source Serif 4 | Passages (direction B), only if B is picked | SIL OFL 1.1 **with Reserved Font Name "Source"**, so only the unmodified upstream file may keep the name (D37) | Planned, may be replaced |
 | Alegreya and Alegreya Sans | All text (direction C, the one picked) | SIL OFL 1.1, no reserved font name | **In the app**: subsets built from the google/fonts upstream files (Latin-1, punctuation, arrows, maths symbols; Alegreya regular and italic as variable fonts, Alegreya Sans 400/500/700) in `src/assets/fonts/`, licences in `public/fonts/` and linked from About. Also in `/samples` |
 | Playwrite US Trad and Playwrite US Modern (TypeTogether) | The cursive and print handwriting models, whose stroke paths are derived from these fonts and committed under the OFL with its copyright line | SIL OFL 1.1, no reserved font name | Planned |
-| MathLive's math fonts | Rendering inside the expression editor, copied into `public/` | *To confirm* | Planned |
+| KaTeX's fonts (Main Regular, Math Italic, Size1 to Size4) | Algebra in prompts, working and answers | SIL OFL 1.1, © 2009–2010 Design Science, Inc. and © 2014–2018 Khan Academy, **with Reserved Font Names**, so the files ship exactly as KaTeX publishes them | **In the app**: six woff2 files taken from the npm package at build time, licence in `public/fonts/OFL-KaTeX.txt` and linked from About |
 
 ## Data sets
 
@@ -119,8 +117,9 @@ Runtime browser voices (Web Speech API) belong to the device and aren't redistri
 
 ## Not used
 
-These are excluded on licence or terms grounds:
+These are excluded, on licence or terms grounds unless it says otherwise:
 
+- MathLive and math.js, which the plan named for algebra. The app has its own answer pad and checker (decisions 112 and 113).
 - OpenStax (CC BY-NC-SA, and its terms forbid LLM use) and CK-12.
 - College Board, MAA, AMC, MATHCOUNTS and AoPS text. Their problems may be linked to, never copied.
 - Folger Shakespeare editions (non-commercial).

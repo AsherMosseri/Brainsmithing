@@ -22,6 +22,8 @@ export function solveMath(prompt: string): string | null {
   for (const read of Object.values(CHECKERS)) {
     let v: ReturnType<typeof read>
     try { v = read(prompt) } catch { continue }
+    // An algebra answer can be tested from the prompt, but not written out from it.
+    if (typeof v === 'function') continue
     if (typeof v === 'boolean') return v ? 'yes' : 'no'
     // Two strands ask for decimals, and only one of them cuts a repeating one off.
     const cut = /cut off after (\d) places/.exec(prompt)

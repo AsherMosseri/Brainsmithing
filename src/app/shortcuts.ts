@@ -7,9 +7,12 @@
 // keypad is input, not a shortcut, so it stays on.
 
 import { fromKeyboard, type Key } from './keypad.ts'
+import { mathKey, type MathKey } from './mathpad.ts'
 
 export type Action =
   | { do: 'type'; key: Key }
+  /** A key of the algebra pad. */
+  | { do: 'math'; key: MathKey }
   | { do: 'choose'; n: number }
   | { do: 'check' }
   | { do: 'reveal' }
@@ -22,8 +25,11 @@ export interface Context {
   /** Single-character shortcuts (letters, ?, and 1-4 for choices). Off in Settings turns them off. */
   single: boolean
   /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers. */
-  input: 'keypad' | 'fraction' | 'mixed' | { choices: number } | null
+  input: 'keypad' | 'fraction' | 'mixed' | { choices: number } | AlgebraInput | null
 }
+
+/** The algebra pad: the letters the item uses, and whether the cursor is in a fraction, where up and down mean something. */
+export interface AlgebraInput { letters: string; inFraction: boolean }
 
 export interface KeyLike {
   key: string
@@ -72,13 +78,18 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
   if (e.key === 'Escape') return { do: 'pause' }
   if (isTextEntry(e.target)) return null
   if (e.key === 'Enter') return isControl(e.target) ? null : { do: 'check' }
-  if (e.key === ' ' && ctx.input !== 'mixed') return isControl(e.target) ? null : { do: 'reveal' }
+  if (typeof ctx.input === 'object' && ctx.input && 'letters' in ctx.input) {
+    if (e.key === ' ' && isControl(e.target)) return null
+    const k = mathKey(e.key, ctx.input.letters)
+    // Letters the item doesn't use are still shortcuts, and up and down still scroll outside a fraction.
+    if (k !== null && (ctx.input.inFraction || (k !== 'up' && k !== 'down'))) return { do: 'math', key: k }
+  } else if (e.key === ' ' && ctx.input !== 'mixed') return isControl(e.target) ? null : { do: 'reveal' }
   // On a mixed number, Space goes between the whole number and its fraction (a focused button still gets it).
   if (e.key === ' ' && isControl(e.target)) return null
   if (ctx.input === 'keypad' || ctx.input === 'fraction' || ctx.input === 'mixed') {
     const k = fromKeyboard(e.key, e.code)
     if (k && (k !== '/' || ctx.input !== 'keypad')) return { do: 'type', key: k }
-  } else if (ctx.input && ctx.single && /^[1-9]$/.test(e.key) && Number(e.key) <= Math.min(4, ctx.input.choices)) {
+  } else if (ctx.input && 'choices' in ctx.input && ctx.single && /^[1-9]$/.test(e.key) && Number(e.key) <= Math.min(4, ctx.input.choices)) {
     return { do: 'choose', n: Number(e.key) }
   }
   if (!ctx.single) return null

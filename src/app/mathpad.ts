@@ -1,0 +1,325 @@
+// Typing algebra, apart from how it looks. The answer is a row of characters
+// and templates (a fraction, a root, a power), each template with rows of its
+// own, and a cursor somewhere among them. Every key gives a new state, so the
+// rules can be tested without a page. No box on the page takes the typing: the
+// keys on screen and a keyboard both come through press(), as the number
+// keypad's do, so the system keyboard never opens.
+//
+// Typing straight through works as it reads: in x^2+5 the plus leaves the
+// power, and in (x+1)/(x+2)+3 the second plus leaves the fraction.
+
+import { pretty, tryParse, write } from '../gen/math/alg/expr.ts'
+import type { MathForm } from '../gen/math/alg/types.ts'
+
+/** A character, or a template: a fraction's top and bottom, what's under a root, a power's exponent. */
+export type Node = string | { f: readonly [Row, Row] } | { r: Row } | { p: Row }
+export type Row = readonly Node[]
+/** One template on the way to the cursor: its place in the row, and which of its rows (0, or 1 for a bottom). */
+export interface Hop { at: number; slot: 0 | 1 }
+export interface Entry { row: Row; path: readonly Hop[]; at: number }
+
+export type MathKey =
+  | '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | '+' | '−' | '±' | '×' | '=' | '<' | '>' | '≤' | '≥' | '(' | ')' | ',' | 'π'
+  | 'power' | 'fraction' | 'root' | 'left' | 'right' | 'up' | 'down' | 'out' | 'del' | 'clear' | (string & {})
+
+export const EMPTY: Entry = { row: [], path: [], at: 0 }
+/** Longer than any answer; a held key stops here. */
+export const MAX_NODES = 60
+const MAX_DIGITS = 9
+
+const isDigit = (n: Node | undefined): n is string => typeof n === 'string' && /^\d$/.test(n)
+const OPS = new Set(['+', '−', '±', '×']), RELS = new Set(['=', '<', '>', '≤', '≥'])
+const isOp = (n: Node | undefined) => typeof n === 'string' && OPS.has(n)
+const isRel = (n: Node | undefined) => typeof n === 'string' && RELS.has(n)
+/** Nothing before it to carry on from: the start of a row, after an open bracket, a relation or a comma. */
+const isStart = (n: Node | undefined) => n === undefined || n === '(' || n === ',' || isRel(n)
+
+const slotOf = (n: Node, slot: 0 | 1): Row => (typeof n === 'string' ? [] : 'f' in n ? n.f[slot] : 'r' in n ? n.r : n.p)
+const withSlot = (n: Node, slot: 0 | 1, row: Row): Node =>
+  typeof n === 'string' ? n : 'f' in n ? { f: slot ? [n.f[0], row] : [row, n.f[1]] } : 'r' in n ? { r: row } : { p: row }
+
+const rowAt = (row: Row, path: readonly Hop[]): Row => path.reduce<Row>((r, h) => slotOf(r[h.at], h.slot), row)
+const setRow = (row: Row, path: readonly Hop[], to: Row): Row =>
+  path.length === 0 ? to : row.map((n, i) => (i === path[0].at ? withSlot(n, path[0].slot, setRow(slotOf(n, path[0].slot), path.slice(1), to)) : n))
+const size = (row: Row): number => row.reduce((s, n) => s + 1 + (typeof n === 'string' ? 0 : 'f' in n ? size(n.f[0]) + size(n.f[1]) : size('r' in n ? n.r : n.p)), 0)
+
+/** The template the cursor is in, if any. */
+const holder = (e: Entry): Node | undefined => { const h = e.path.at(-1); return h && rowAt(e.row, e.path.slice(0, -1))[h.at] }
+const kindOf = (n: Node | undefined): 'f' | 'r' | 'p' | null => (n === undefined || typeof n === 'string' ? null : 'f' in n ? 'f' : 'r' in n ? 'r' : 'p')
+
+const insert = (e: Entry, nodes: readonly Node[]): Entry => {
+  const row = rowAt(e.row, e.path)
+  return { ...e, row: setRow(e.row, e.path, [...row.slice(0, e.at), ...nodes, ...row.slice(e.at)]), at: e.at + nodes.length }
+}
+const replaceBefore = (e: Entry, n: number, nodes: readonly Node[]): Entry => {
+  const row = rowAt(e.row, e.path)
+  return { ...e, row: setRow(e.row, e.path, [...row.slice(0, e.at - n), ...nodes, ...row.slice(e.at)]), at: e.at - n + nodes.length }
+}
+/** Out of a template, to just after it; from a fraction's top, to its bottom. */
+function leave(e: Entry): Entry {
+  const h = e.path.at(-1)
+  if (!h) return e
+  if (h.slot === 0 && kindOf(holder(e)) === 'f') { const path = [...e.path.slice(0, -1), { at: h.at, slot: 1 as const }]; return { ...e, path, at: rowAt(e.row, path).length } }
+  return { ...e, path: e.path.slice(0, -1), at: h.at + 1 }
+}
+/** All the way out of the template the cursor is in, fraction or not. */
+const exit = (e: Entry): Entry => { const h = e.path.at(-1); return h ? { ...e, path: e.path.slice(0, -1), at: h.at + 1 } : e }
+
+/** Where the bracket that closes just before `to` opened, or -1. */
+function opened(row: Row, to: number): number {
+  let depth = 0
+  for (let i = to; i >= 0; i--) { if (row[i] === ')') depth++; else if (row[i] === '(' && --depth === 0) return i }
+  return -1
+}
+/** Whether a bracket before the cursor is still open. */
+const openBefore = (row: Row, at: number): boolean => { let depth = 0; for (const n of row.slice(0, at)) { if (n === '(') depth++; else if (n === ')' && depth) depth-- } return depth > 0 }
+/** A row that's one bracketed group from end to end. */
+const oneGroup = (row: Row): boolean => row.length > 2 && row.at(-1) === ')' && opened(row, row.length - 1) === 0
+
+/** How far back the thing just typed goes: what a fraction bar takes for its top ("3x" in 5 + 3x). */
+function operand(row: Row, at: number): number {
+  let i = at
+  while (i > 0) {
+    const n = row[i - 1]
+    if (isStart(n) || isOp(n)) break
+    if (n === ')') { const o = opened(row, i - 1); if (o < 0) break; i = o } else i--
+  }
+  return i
+}
+
+/** Keys that end an exponent: everything but digits, a point, a minus in front, and a fraction. */
+const inPower = (row: Row, key: MathKey) => /^\d$/.test(key) || key === '.' || key === 'fraction' || (key === '−' && row.length === 0)
+const MOVES = new Set(['left', 'right', 'up', 'down', 'out', 'del', 'clear', 'home', 'end'])
+
+/** The state after a key. `letters` are the ones this item uses; anything else is left alone. */
+export function press(e: Entry, key: MathKey, letters: string): Entry {
+  if (key === 'clear') return EMPTY
+  if (MOVES.has(key)) return move(e, key)
+  const kind = kindOf(holder(e)), here = rowAt(e.row, e.path)
+  if (kind === 'p' && !inPower(here, key)) {
+    // x^(−2) typed with its brackets: the exponent has its own place, so the brackets only open and close it.
+    if (key === '(') return here.length === 0 ? e : press(exit(e), key, letters)
+    if (key === ')') return here.length === 0 ? e : exit(e)
+    if (here.length === 0 || (here.length === 1 && here[0] === '−')) return e
+    return press(exit(e), key, letters)
+  }
+  if ((kind === 'f' || kind === 'r') && e.at === here.length && oneGroup(here) && (OPS.has(key) || RELS.has(key) || key === ',')) return press(exit(e), key, letters)
+  if (size(e.row) >= MAX_NODES) return e
+  const before = here[e.at - 1]
+
+  if (/^\d$/.test(key)) {
+    let from = e.at
+    while (from > 0 && (isDigit(here[from - 1]) || here[from - 1] === '.')) from--
+    const run = here.slice(from, e.at)
+    if (run.filter(isDigit).length >= MAX_DIGITS) return e
+    return run.length === 1 && run[0] === '0' ? replaceBefore(e, 1, [key]) : insert(e, [key])
+  }
+  if (key === '.') {
+    let i = e.at
+    while (i > 0 && isDigit(here[i - 1])) i--
+    if (here[i - 1] === '.') return e
+    return insert(e, isDigit(before) ? ['.'] : ['0', '.'])
+  }
+  if (OPS.has(key)) {
+    if (isStart(before)) return key === '−' || key === '±' ? insert(e, [key]) : e
+    // A second sign takes the first one's place, but not one that opens the row: "−+" means nothing.
+    if (isOp(before)) return isStart(here[e.at - 2]) && key !== '−' && key !== '±' ? e : replaceBefore(e, 1, [key])
+    return insert(e, [key])
+  }
+  if (RELS.has(key)) {
+    if (kind || openBefore(here, e.at)) return e
+    if (key === '=' && (before === '<' || before === '>')) return replaceBefore(e, 1, [before === '<' ? '≤' : '≥'])
+    if (isRel(before)) return replaceBefore(e, 1, [key])
+    return isStart(before) || isOp(before) ? e : insert(e, [key])
+  }
+  if (key === ',') return kind || isStart(before) || isOp(before) ? e : insert(e, [','])
+  if (key === '(') return insert(e, ['('])
+  if (key === ')') {
+    if (openBefore(here, e.at)) return isStart(before) || isOp(before) ? e : insert(e, [')'])
+    return kind && here.length ? exit(e) : e
+  }
+  if (key === 'power') {
+    const next = here[e.at - 1]
+    if (kindOf(next) === 'p') return { ...e, path: [...e.path, { at: e.at - 1, slot: 0 }], at: slotOf(next, 0).length }
+    if (isStart(before) || isOp(before)) return e
+    // A fraction to a power needs brackets around it, or the page can't show which part is raised.
+    const f = kindOf(before) === 'f' ? replaceBefore(e, 1, ['(', before, ')']) : e
+    const g = insert(f, [{ p: [] }])
+    return { ...g, path: [...g.path, { at: g.at - 1, slot: 0 }], at: 0 }
+  }
+  if (key === 'fraction') {
+    const from = operand(here, e.at), taken = here.slice(from, e.at)
+    const top = oneGroup(taken) ? taken.slice(1, -1) : taken
+    const g = replaceBefore(e, taken.length, [{ f: [top, []] }])
+    return { ...g, path: [...g.path, { at: g.at - 1, slot: top.length ? 1 : 0 }], at: 0 }
+  }
+  if (key === 'root') { const g = insert(e, [{ r: [] }]); return { ...g, path: [...g.path, { at: g.at - 1, slot: 0 }], at: 0 } }
+  if (letters.includes(key) || key === 'π') return insert(e, [key])
+  return e
+}
+
+function move(e: Entry, key: MathKey): Entry {
+  const here = rowAt(e.row, e.path), h = e.path.at(-1), kind = kindOf(holder(e))
+  switch (key) {
+    case 'home': return { ...e, path: [], at: 0 }
+    case 'end': return { ...e, path: [], at: e.row.length }
+    case 'out': return leave(e)
+    case 'right': {
+      const n = here[e.at]
+      if (n === undefined) { const x = leave(e); return h && kind === 'f' && h.slot === 0 ? { ...x, at: 0 } : x }
+      return typeof n === 'string' ? { ...e, at: e.at + 1 } : { ...e, path: [...e.path, { at: e.at, slot: 0 }], at: 0 }
+    }
+    case 'left': {
+      if (e.at === 0) {
+        if (!h) return e
+        if (h.slot === 1) { const path = [...e.path.slice(0, -1), { at: h.at, slot: 0 as const }]; return { ...e, path, at: rowAt(e.row, path).length } }
+        return { ...e, path: e.path.slice(0, -1), at: h.at }
+      }
+      const n = here[e.at - 1]
+      if (typeof n === 'string') return { ...e, at: e.at - 1 }
+      const slot = 'f' in n ? 1 : 0
+      return { ...e, path: [...e.path, { at: e.at - 1, slot }], at: slotOf(n, slot).length }
+    }
+    case 'up': case 'down': {
+      const to = key === 'down' ? 1 : 0
+      const i = e.path.findLastIndex((x, j) => x.slot !== to && kindOf(rowAt(e.row, e.path.slice(0, j))[x.at]) === 'f')
+      if (i === -1) return e
+      const path = [...e.path.slice(0, i), { at: e.path[i].at, slot: to as 0 | 1 }]
+      return { ...e, path, at: rowAt(e.row, path).length }
+    }
+    case 'del': {
+      if (e.at > 0) {
+        const n = here[e.at - 1]
+        // A template is stepped into first, so one press never clears a whole fraction.
+        return typeof n === 'string' ? replaceBefore(e, 1, []) : move(e, 'left')
+      }
+      if (!h) return e
+      // At the start of a template: it goes, and what was in it stays.
+      const outer = e.path.slice(0, -1), parent = rowAt(e.row, outer), n = parent[h.at]
+      const kept = typeof n === 'string' ? [] : 'f' in n ? [...n.f[0], ...n.f[1]] : slotOf(n, 0)
+      return { row: setRow(e.row, outer, [...parent.slice(0, h.at), ...kept, ...parent.slice(h.at + 1)]), path: outer, at: h.at + (h.slot === 1 ? slotOf(n, 0).length : 0) }
+    }
+    default: return e
+  }
+}
+
+// ---------- what was typed ----------
+
+const digitsOnly = (row: Row) => row.length > 0 && row.every(isDigit)
+/** One row in the notation the checker reads; a bracket left open is closed at the end. */
+function rowText(row: Row): string {
+  let out = '', open = 0
+  row.forEach((n, i) => {
+    if (typeof n === 'string') {
+      if (n === '(') open++
+      if (n === ')') open--
+      out += OPS.has(n) || RELS.has(n) ? (isStart(row[i - 1]) ? n : ` ${n} `) : n === ',' ? ', ' : n
+    } else if ('p' in n) out += `^${grouped(n.p)}`
+    else if ('r' in n) out += `√${grouped(n.r)}`
+    // A number right in front of a plain fraction is a mixed number, as it looks.
+    else if (isDigit(row[i - 1]) && digitsOnly(n.f[0]) && digitsOnly(n.f[1])) out += ` ${rowText(n.f[0])}/${rowText(n.f[1])}`
+    else out += `${grouped(n.f[0])}/${grouped(n.f[1])}`
+  })
+  return out + ')'.repeat(Math.max(0, open))
+}
+/** A template's row in brackets, unless what was typed there already is. */
+const grouped = (row: Row): string => (oneGroup(row) ? rowText(row) : `(${rowText(row)})`)
+/** The answer as text, the same whichever way it was typed: "" when there's nothing yet. */
+export function textOf(e: Entry): string {
+  const raw = rowText(e.row), x = tryParse(raw)
+  // Written back without the brackets only the templates needed.
+  return x ? write(x) : raw
+}
+export const complete = (e: Entry): boolean => tryParse(rowText(e.row)) !== null
+
+// ---------- on the page ----------
+
+const TEX: Record<string, string> = { '−': '-', '±': '\\pm ', '×': '\\times ', '≤': '\\le ', '≥': '\\ge ', '<': '<', '>': '>', 'π': '\\pi ', ',': ',\\;\\allowbreak ' }
+export const CARET = '\\htmlClass{mx-caret}{\\rule{0pt}{0.7em}}'
+const BOX = '\\htmlClass{mx-box}{\\phantom{0}}'
+
+/** TeX for the entry, with the cursor in its place and a box for each empty part. */
+export function texOf(e: Entry, caret = true): string {
+  const go = (row: Row, path: readonly Hop[] | null, deep: boolean): string => {
+    const here = caret && path !== null && path.length === 0
+    if (!row.length && deep) return here ? `${CARET}${BOX}` : BOX
+    let out = ''
+    const inner = (i: number, slot: 0 | 1) => (path && path.length && path[0].at === i && path[0].slot === slot ? path.slice(1) : null)
+    row.forEach((n, i) => {
+      if (here && e.at === i) out += CARET
+      if (typeof n === 'string') out += TEX[n] ?? n
+      else if ('p' in n) out += `^{${go(n.p, inner(i, 0), true)}}`
+      else if ('r' in n) out += `\\sqrt{${go(n.r, inner(i, 0), true)}}`
+      else out += `${deep ? '\\frac' : '\\dfrac'}{${go(n.f[0], inner(i, 0), true)}}{${go(n.f[1], inner(i, 1), true)}}`
+      // A power needs something to sit on when the cursor comes between.
+      if (here && e.at === i + 1 && kindOf(row[i + 1]) === 'p') out += '{}'
+    })
+    return here && e.at === row.length ? out + CARET : out
+  }
+  return go(e.row, e.path, false)
+}
+
+/** Where the cursor is, in words, for a screen reader when it moves between parts. */
+export function placeOf(e: Entry): string {
+  const k = kindOf(holder(e))
+  return k === null ? 'main line' : k === 'p' ? 'in the power' : k === 'r' ? 'under the root' : e.path.at(-1)!.slot ? 'bottom of the fraction' : 'top of the fraction'
+}
+/** What's been typed, as words and signs, with "blank" for an empty part. */
+export const spoken = (e: Entry): string => (e.row.length ? pretty(textOf(e).replace(/\(\)/g, '(blank)')) : '')
+
+// ---------- keys ----------
+
+/** A hardware key as a pad key, or null. `letters` decides which letters count; capitals and small ones both work when only one is used. */
+export function mathKey(key: string, letters: string): MathKey | null {
+  if (/^\d$/.test(key) || ['.', '+', '=', '<', '>', '(', ')', ',', '≤', '≥', '±', '×', 'π'].includes(key)) return key
+  if (letters.includes(key) && /^[a-zA-Z]$/.test(key)) return key
+  const other = key.length === 1 ? (key === key.toLowerCase() ? key.toUpperCase() : key.toLowerCase()) : ''
+  if (/^[a-zA-Z]$/.test(other) && letters.includes(other)) return other
+  switch (key) {
+    case '-': case '−': case '–': return '−'
+    case '*': case '·': return '×'
+    case '^': return 'power'
+    case '/': case '÷': return 'fraction'
+    case '√': case 's': return 'root' // "sqrt" typed out: the s makes the root, and the rest isn't used
+    case 'p': return 'π'
+    case ' ': return 'out'
+    case 'ArrowLeft': return 'left'
+    case 'ArrowRight': return 'right'
+    case 'ArrowUp': return 'up'
+    case 'ArrowDown': return 'down'
+    case 'Home': return 'home'
+    case 'End': return 'end'
+    case 'Backspace': return 'del'
+    case 'Delete': return 'clear'
+    default: return null
+  }
+}
+
+/** Whether up and down have somewhere to go: the cursor is somewhere inside a fraction. */
+export const inFraction = (e: Entry): boolean => e.path.some((_, i) => kindOf(rowAt(e.row, e.path.slice(0, i))[e.path[i].at]) === 'f')
+
+/** One key as the pad shows it: what it types, its name, and how many columns it takes. */
+export interface PadKey { key: MathKey; name: string; wide?: true }
+const NAMES: Record<string, string> = { ',': 'Comma, between solutions', '±': 'Plus or minus', '×': 'Times', '<': 'Less than', '>': 'Greater than', '≤': 'Less than or equal to', '≥': 'Greater than or equal to', 'π': 'Pi' }
+const keyOf = (key: MathKey): PadKey => ({ key, name: NAMES[key] ?? key })
+/** Keys an answer's form needs beyond its letters. */
+export const PAD_EXTRAS: Partial<Record<MathForm, readonly MathKey[]>> = { inequality: ['<', '>', '≤', '≥'], solutions: [',', '±'], scientific: ['×'] }
+/**
+ * The pad for an item: four rows of six that never move, and above them a row
+ * for whatever else it needs (more letters, or the inequality signs). Two
+ * places in the four rows take one or two extras, so most items need no row.
+ */
+export function padKeys(letters: string, extras: readonly MathKey[]): { more: PadKey[]; keys: PadKey[] } {
+  const also = [...[...letters].slice(1), ...extras].map(keyOf), few = also.length <= 2
+  const [one, two] = few ? also : []
+  const k = keyOf, minus = { key: '−', name: 'Minus' }
+  return {
+    more: few ? [] : also,
+    keys: [
+      k(letters[0]), { key: '(', name: 'Open bracket' }, { key: ')', name: 'Close bracket' }, k('7'), k('8'), k('9'),
+      { key: 'power', name: 'Power' }, { key: 'fraction', name: 'Fraction' }, { key: 'root', name: 'Square root' }, k('4'), k('5'), k('6'),
+      { key: '+', name: 'Plus' }, ...(one ? [minus, one] : [{ ...minus, wide: true as const }]), k('1'), k('2'), k('3'),
+      { key: 'left', name: 'Move left' }, { key: 'right', name: 'Move right' }, { key: 'del', name: 'Delete' }, ...(two ? [k('0'), { key: '.', name: 'Point' }, two] : [{ ...k('0'), wide: true as const }, { key: '.', name: 'Point' }]),
+    ],
+  }
+}
