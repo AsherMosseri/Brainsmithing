@@ -4,10 +4,10 @@ import { cap, FITS, gap, w, type EnglishSkill, type Wrong } from './kit.ts'
 
 /** base: simple past, participle, and the -ed form people try. */
 const IRREGULAR: Record<string, readonly [past: string, part: string, odd: string]> = {
-  freeze: ['froze', 'frozen', 'freezed'], swim: ['swam', 'swum', 'swimmed'], write: ['wrote', 'written', 'writed'], break: ['broke', 'broken', 'breaked'], sing: ['sang', 'sung', 'singed'],
+  freeze: ['froze', 'frozen', 'freezed'], swim: ['swam', 'swum', 'swimmed'], write: ['wrote', 'written', 'writed'], break: ['broke', 'broken', 'breaked'],
   ring: ['rang', 'rung', 'ringed'], begin: ['began', 'begun', 'beginned'], steal: ['stole', 'stolen', 'stealed'], grow: ['grew', 'grown', 'growed'], blow: ['blew', 'blown', 'blowed'],
   throw: ['threw', 'thrown', 'throwed'], fall: ['fell', 'fallen', 'falled'], drive: ['drove', 'driven', 'drived'], ride: ['rode', 'ridden', 'rided'], see: ['saw', 'seen', 'seed'],
-  choose: ['chose', 'chosen', 'choosed'], draw: ['drew', 'drawn', 'drawed'], fly: ['flew', 'flown', 'flied'], hide: ['hid', 'hidden', 'hided'], go: ['went', 'gone', 'goed'],
+  choose: ['chose', 'chosen', 'choosed'], draw: ['drew', 'drawn', 'drawed'], fly: ['flew', 'flown', 'flied'], go: ['went', 'gone', 'goed'],
 }
 
 /** The three pairs that get mixed up. For each form: which verb it is, and how it's used. */
@@ -37,17 +37,17 @@ export const G: readonly EnglishSkill[] = [
       'part|break|The clock has | again.',
       'part|fall|A tree has | across the path.',
       'part|swim|I have never | in the ocean.',
-      'part|hide|The dog has | your other shoe.',
+      'part|ride|The dog has | in the sidecar all summer.',
     ],
     high: [
       'past|swim|In 1926, Gertrude Ederle | the English Channel faster than anyone before.',
       'past|draw|On the back of the menu, the architect | the first plan of the tower.',
       'past|blow|The wind | so hard that the scarecrow turned around.',
-      'past|sing|The whole crowd | while the lights were being repaired.',
+      'past|choose|To everyone’s surprise, the judges | the smallest pumpkin.',
       'past|ride|For three weeks the mail carrier | a horse through the snow.',
       'part|choose|By morning the committee had | a name for the new bridge.',
       'part|steal|The detective proved that nobody had | the painting at all.',
-      'part|drive|The snowplow driver had | the same road for thirty years.',
+      'part|drive|The plow operator had | the same road for thirty years.',
       'part|go|When the ranger returned, the bear had | back into the trees.',
       'part|see|Few people have | the inside of the old clock tower.',
     ],
@@ -59,7 +59,7 @@ export const G: readonly EnglishSkill[] = [
           key: past, why: `There’s no helper like “had”, so the simple past “${past}” stands alone.`,
           wrong: [w(part, 'form-part'), w(odd, 'form-false', `“${cap(verb)}” doesn’t take the usual -ed ending.`), w(`had ${past}`, 'form-past')],
         } : {
-          key: part, why: `After “has”, “have” or “had”, the form is “${part}”.`,
+          key: part, why: `After “has”, “have”, or “had”, the form is “${part}”.`,
           wrong: [w(past, 'form-past'), w(odd, 'form-false', `“${cap(verb)}” doesn’t take the usual -ed ending.`), w(verb, 'form-base', 'After a helper like “has” or “had”, the plain form of the verb doesn’t fit.')],
         }),
       }
@@ -103,7 +103,7 @@ export const G: readonly EnglishSkill[] = [
       const now = when === 'now', past = now ? other : right, present = now ? right : other, many = !present.endsWith('s')
       const plain = BASE[present] ?? present.replace(/s$/, ''), be = now ? (many ? 'were' : 'was') : many ? 'are' : 'is'
       const third = w(now ? `had ${PARTS[past] ?? past}` : `will ${plain}`, 'tense-shift'), fourth = w(`${be} ${GERUND[plain] ?? `${plain}ing`}`, 'tense-shift')
-      return { text: gap(before, after), ask: 'Which choice keeps the sentence in one tense?', key: right, why: `The other verbs are in the ${now ? 'present' : 'past'}, and “${right}” stays there with them.`, wrong: [w(other, 'tense-shift'), third, fourth] }
+      return { text: gap(before, after), ask: 'Which choice keeps the sentence in one tense?', key: right, why: `The rest of the sentence is in the ${now ? 'present' : 'past'}, and “${right}” stays there with it.`, wrong: [w(other, 'tense-shift'), third, fourth] }
     },
   },
   {
@@ -117,12 +117,12 @@ export const G: readonly EnglishSkill[] = [
     },
     // before | right | wrong | wrong | wrong | after | what the clue says
     low: [
-      'In 1969, two astronauts |walked|have walked|are walking|will walk| on the Moon.|“In 1969” is a finished time.',
-      'The theater |has been|is|will be|was being| closed since March.|“Since March” reaches from then until now.',
+      'In July 1969, two astronauts |walked|have walked|are walking|will walk| on the Moon for the first time.|“In July 1969” is a finished time.',
+      'The theater |has been|is|will be|was| closed since March.|“Since March” reaches from then until now.',
       'Right now the crew |is raising|raised|had raised|will have raised| the sails.|“Right now” is happening as we speak.',
       'Tomorrow the comet |will pass|passed|has passed|was passing| over the city.|“Tomorrow” hasn’t happened yet.',
       'Yesterday the bakery |sold|has sold|is selling|will sell| four hundred rolls.|“Yesterday” is a finished time.',
-      'The twins |have known|know|are knowing|will know| the pilot since kindergarten.|“Since kindergarten” reaches from then until now.',
+      'The twins |have known|know|knew|will know| the pilot since kindergarten.|“Since kindergarten” reaches from then until now.',
       'Last winter the lake |froze|is freezing|has frozen|will freeze| solid.|“Last winter” is a finished time.',
       'Next spring the city |will plant|planted|has planted|was planting| a thousand trees.|“Next spring” hasn’t happened yet.',
       'A hundred years ago, ice |came|is coming|has come|will come| to the door by wagon.|“A hundred years ago” is a finished time.',
@@ -153,11 +153,11 @@ export const G: readonly EnglishSkill[] = [
     },
     // p, a past that didn’t happen: before the verb | its participle | after. r, something that may: before | present | plain | past participle | after
     all: [
-      'p|If the crew |left| an hour sooner, they would have missed the storm.',
+      'p|If the sailors |left| an hour sooner, they would have missed the storm.',
       'p|If we |brought| a second rope, we would have reached the ledge.',
       'p|If the baker |used| salt instead of sugar, everyone would have noticed.',
       'p|If the letter |arrived| on time, the story would have ended differently.',
-      'p|If the goalie |stepped| to the right, the shot would have missed.',
+      'p|If the goalie |stepped| to the right, the ball would have gone in.',
       'p|The boat would have floated if somebody |sealed| the bottom.',
       'p|The plants would have lived if we |watered| them on Friday.',
       'p|I would have called if I |known| you were awake.',
@@ -174,12 +174,12 @@ export const G: readonly EnglishSkill[] = [
       'p|More people would have come if the posters |shown| the right date.',
       'p|The code would have worked if someone |tested| it on a slower computer.',
       'r|If the wind |drops|drop|dropped| tonight, the balloons will fly at dawn.',
-      'r|If you |water|water|watered| the seeds this week, they will sprout by Sunday.',
+      'r|If the rain |soaks|soak|soaked| the seeds tonight, they will sprout by Sunday.',
       'r|The path will flood if the river |rises|rise|risen| another inch.',
       'r|If the bus |comes|come|come| on time, we will catch the last ferry.',
-      'r|The bread will burn if nobody |sets|set|set| a timer.',
+      'r|The bread will burn if the oven |gets|get|gotten| any hotter.',
       'r|If the snow |melts|melt|melted| by April, the pass will open early.',
-      'r|You will see the comet if you |look|look|looked| north after ten.',
+      'r|The dog will wake up if the phone |rings|ring|rung| again.',
       'r|If the glue |dries|dry|dried| overnight, the model will be ready to paint.',
     ],
     make: ([kind, before, ...f]) => {
@@ -212,7 +212,7 @@ export const G: readonly EnglishSkill[] = [
       'A group of dolphins |followed|follow|following| our boat into the harbor.',
       'A girl with a telescope |spotted|spot|spotting| the new star.',
       'The smallest dog in the show |won|win|winning| every ribbon.',
-      'One owner of the bookstore |reads|read|reading| to the cat.',
+      'One owner of the bookstore |sleeps|sleep|sleeping| above the shop.',
       'The road to the summit |closes|close|closing| when it snows.',
       'A noise from the attic |scared|scare|scaring| the whole house.',
       'The last person on the bus |sang|sing|singing| all the way home.',
@@ -220,10 +220,10 @@ export const G: readonly EnglishSkill[] = [
       'One tiny shop beside the bridge |sells|sell|selling| only buttons.',
     ],
     high: [
-      'Ada Lovelace, working from notes about a machine that was never finished, |described|describe|describing| how it could follow a program.',
-      'One potter, after throwing away a dozen bowls, |kept|keep|keeping| the first one.',
+      'Ada Lovelace, writing about a machine that was never finished, |described|describe|describing| how it could follow a program.',
+      'One potter, after smashing a dozen bowls, |kept|keep|keeping| the thirteenth.',
       'The wind that carries dust from the Sahara |feeds|feed|feeding| plants as far away as the Amazon.',
-      'Twelve coins found under the kitchen floor |came|come|coming| from three different countries.',
+      'A coin found under the kitchen floor |came|come|coming| from a country that no longer exists.',
       'An octopus, changing its color to match the sand, |waited|wait|waiting| for a crab to pass.',
       'The engineer who designed the first Ferris wheel |hoped|hope|hoping| to outdo the Eiffel Tower.',
       'The village, cut off by snow from December to March, |stores|store|storing| enough food for a year.',
@@ -251,7 +251,7 @@ export const G: readonly EnglishSkill[] = [
       'lay|past|Yesterday the mason | the first row of bricks.',
       'lie|past|Last night the dog | by the door until we came home.',
       'lay|base|Please | your coat on the chair.',
-      'rise|past|The bread | an inch in ten minutes.',
+      'rise|past|The dough | an inch while we set the table.',
       'raise|past|The crew | the flag at dawn.',
       'rise|now|The road | steeply after the bridge.',
       'raise|base|Can you | the shelf a little higher?',
@@ -292,7 +292,7 @@ export const G: readonly EnglishSkill[] = [
 ]
 
 /** Subjects a plain verb could fit: they're plural, or close to it. */
-const MAYBE = /^(A group|The coins|The letters)/
+const MAYBE = /^(A group|The letters)/
 const PARTS: Record<string, string> = { drew: 'drawn', hid: 'hidden', went: 'gone' }
 const BASE: Record<string, string> = { crashes: 'crash', vanishes: 'vanish', catches: 'catch', finishes: 'finish', mixes: 'mix' }
 const GERUND: Record<string, string> = { slip: 'slipping', drive: 'driving', rinse: 'rinsing', hide: 'hiding' }

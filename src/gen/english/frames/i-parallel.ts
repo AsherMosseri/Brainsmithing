@@ -31,11 +31,11 @@ export const I: readonly EnglishSkill[] = [
       'ing|Restoring the mural required cleaning the wall, matching old colors, and |repainting|repaint|repainted|repaints| the sky.',
       'ing|The rover spends each day taking pictures, drilling into rocks, and |measuring|measure|measured|measures| the wind.',
       'to|The museum hopes to repair the roof, to hire two guides, and |opening|open|opened|opens| the tower to visitors.',
-      'to|The purpose of the drill is to stay calm, to find an exit, and |meeting|meet|met|meets| at the flagpole.',
+      'to|In a fire drill, your job is to stay calm, to find an exit, and |meeting|meet|met|meets| at the flagpole.',
       'did|The explorers followed the river to its source, drew a careful map, and |naming|name|named|names| the lake after their cook.',
       'did|The librarian found the missing chapter, copied it by hand, and |returning|return|returned|returns| it to the author.',
       'now|The machine scans the coins, rejects the fakes, and |rolling|roll|rolled|rolls| the rest in paper.',
-      'now|A good referee watches the ball, listens for the whistle, and |ignoring|ignore|ignored|ignores| the crowd.',
+      'now|A good goalie watches the ball, listens to the defenders, and |ignoring|ignore|ignored|ignores| the crowd.',
       'now|The tide rises twice a day, covers the causeway, and |leaving|leave|left|leaves| the castle on an island.',
     ],
     make: ([form, before, gerund, plain, past, third, after]) => {
@@ -51,8 +51,8 @@ export const I: readonly EnglishSkill[] = [
     lesson: {
       idea: 'Words like “either” and “not only” come in pairs, and each pair is a frame with two slots. Use the partner readers are waiting for, and put the same kind of thing in both slots. Then the two halves weigh the same.',
       pair: [
-        ['It’s both light and strong.', 'Two describing words.'],
-        ['It’s both light and has strength.', 'The halves don’t match.'],
+        ['It’s both sweet and sour.', 'Two describing words.'],
+        ['It’s both sweet and tastes sour.', 'The halves don’t match.'],
       ],
     },
     // before | right | wrong partner | uneven | uneven | after

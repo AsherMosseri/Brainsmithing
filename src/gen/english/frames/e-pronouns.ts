@@ -60,7 +60,7 @@ export const E: readonly EnglishSkill[] = [
         : [w(acts ? 'me' : 'I', acts ? 'case-object' : 'case-subject'), w('myself', 'case-self'), w('mine', 'case-owner')]
       return {
         text: gap(before, after), ask: FITS, key, wrong,
-        why: many ? `Leave out the noun after it, and only “${key}” sounds right.` : `Leave out the other person, and only “${key}” sounds right.`,
+        why: /between /.test(before) ? 'After “between”, the form is “me”, just as you’d say “between them”.' : many ? `Leave out the noun after it, and only “${key}” sounds right.` : `Leave out the other person, and only “${key}” sounds right.`,
       }
     },
   },
@@ -77,7 +77,7 @@ export const E: readonly EnglishSkill[] = [
       'who|The engineer | designed the dam grew up beside the river.',
       'who|Do you know | painted this wall?',
       'who|Anyone | finds the brass key can open the box.',
-      'whose|The author | desk this was wrote standing up.',
+      'whose|The author | desk stands in this room wrote only at night.',
       'whose|Find out | bike is blocking the door.',
       'whose|The player | shoe came off kept running.',
       'who’s|Ask | bringing the tent.',
@@ -88,7 +88,7 @@ export const E: readonly EnglishSkill[] = [
     high: [
       'who|The scientist | first noticed the signal thought it was a mistake.',
       'who|Nobody could say | had rung the bell at midnight.',
-      'who|The runner | everyone thought would finish last came in second.',
+      'who|The juggler | kept nine plates spinning had learned the trick on a train.',
       'whose|The architect | first building fell down became famous for bridges.',
       'whose|The museum honors people | inventions changed the way we cook.',
       'who’s|The guide wants to know | never been in a cave before.',
@@ -99,7 +99,7 @@ export const E: readonly EnglishSkill[] = [
     ],
     make: ([key, before, after]) => {
       const why: Record<string, string> = {
-        who: 'This pronoun does the action, as “they” would.', whom: 'It follows a word like “to”, “with” or “of”, as “them” would.', whose: 'Something belongs to this person, as “their” would show.', 'who’s': 'It’s short for “who is” or “who has”.',
+        who: 'This pronoun does the action, as “they” would.', whom: 'It follows a word like “to”, “with”, or “of”, as “them” would.', whose: 'Something belongs to this person, as “their” would show.', 'who’s': 'It’s short for “who is” or “who has”.',
       }
       const fault = (o: string) => (key === 'whose' ? 'who-owns' : o === 'whom' ? 'who-object' : o === 'whose' ? 'who-owner' : o === 'who’s' ? 'who-is' : 'who-subject') as Wrong['fault']
       const say = (o: string) => (key === 'who’s' && o !== 'whose' ? 'The sentence still needs “is” or “has” after that word.' : key === 'whose' && o === 'who’s' ? '“Who’s” is short for “who is” or “who has”, and something is owned here.' : undefined)
@@ -109,7 +109,7 @@ export const E: readonly EnglishSkill[] = [
   {
     id: 'en.g.e04',
     lesson: {
-      idea: 'These words sound the same, so your reader’s eye does the work your ear can’t. The apostrophe marks missing letters: “it’s” is “it is”, “they’re” is “they are”. The forms that show ownership, “its”, “their” and “your”, have none.',
+      idea: 'These words sound the same, so your reader’s eye does the work your ear can’t. The apostrophe marks missing letters: “it’s” is “it is”, “they’re” is “they are”. The forms that show ownership, “its”, “their”, and “your”, have none.',
       pair: [
         ['The owl spread its wings.', 'The wings belong to it.'],
         ['It’s an owl.', '“It is an owl.”'],
@@ -119,7 +119,7 @@ export const E: readonly EnglishSkill[] = [
       'its|The moth folded | wings and vanished against the bark.',
       'its|The clock has lost | minute hand.',
       'it’s|Nobody knows why, but | always colder by the well.',
-      'their|The twins forgot | tickets on the train.',
+      'their|The twins left | tickets on the train.',
       'they’re|The peaches are soft, so | ready to eat.',
       'there|If you go | before noon, the line is short.',
       'your|Bring | own cup to the picnic.',

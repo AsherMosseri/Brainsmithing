@@ -22,6 +22,20 @@ const british = (s: string) => { const m = BRITISH.exec(s); return m && !/^(colo
 
 /** Skills where capital letters are the choice. */
 const CASED = new Set(['en.g.c16', 'en.g.c20'])
+/** Words that open sentences and aren't part of any name here: a capital on one in the middle of a sentence is a slip in the code that joined the pieces. */
+const OPENERS = new Set('a an the this that these those my our your his her its their some any every each all both many most few several no nobody everyone somebody someone anyone one two three four five six seven eight nine ten twelve it they we you he she there here who which what whose when while where why how because although though if unless until since after before as and but or nor so yet in on at by for from with without under behind between inside during not only either neither'.split(' '))
+/** Capitals the code got wrong: one on an ordinary word in mid-sentence, or none where a sentence starts. */
+export function capitals(s: string): string[] {
+  const errs: string[] = [], all = s.split(' ')
+  all.forEach((x, i) => {
+    const word = /^“?([A-Za-z’]+)/.exec(x)?.[1], prev = all[i - 1] ?? ''
+    if (!word) return
+    const starts = i === 0 || (/[.?]”?$/.test(prev) && !/^[ap]\.m\.$/.test(prev))
+    if (starts && !prev.endsWith('”') && /^[a-z]/.test(word)) errs.push(`a sentence starts with a small letter: ${s}`)
+    if (!starts && !x.startsWith('“') && /^[A-Z]/.test(word) && OPENERS.has(word.toLowerCase())) errs.push(`“${word}” has a capital in the middle of a sentence: ${s}`)
+  })
+  return errs
+}
 
 export function plain(s: string, what: string, max: number): string[] {
   const errs: string[] = []
@@ -59,6 +73,11 @@ export function verifyEnglish(p: EnglishProblem, loose?: Set<string>): string[] 
     if ((o.text === key) !== (o.fault === undefined)) say(`marked wrong by mistake, or not marked: ${o.text}`)
     if (o.fault && !(o.fault in FAULTS)) say(`no such fault: ${o.fault}`)
     if (o.skill && (o.skill === id || !englishSkill.has(o.skill))) say(`sends the learner to ${o.skill}`)
+  }
+
+  if (!CASED.has(id)) for (const o of options) {
+    const fill = holes > 1 ? o.text.split(' … ') : [o.text]
+    for (const s of holes ? [parts.text.split(BLANK).reduce((a, b, i) => a + fill[i - 1] + b)] : [parts.text, o.text]) if (s) for (const m of capitals(s)) say(m)
   }
 
   // Which choices follow the rule, worked out again from those words.

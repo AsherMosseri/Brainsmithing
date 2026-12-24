@@ -8,7 +8,7 @@ const MEANS: Record<string, string> = {
   than: '“Than” compares', then: '“Then” is about time or what follows', lose: '“Lose” is the opposite of “win” or “find”', loose: '“Loose” means “not tight”',
   accept: '“Accept” means “take what’s offered”', except: '“Except” means “but not”', affect: '“Affect” is the verb: to change something', effect: '“Effect” is the noun: the change itself',
   hear: '“Hear” is what ears do', here: '“Here” is this place', were: '“Were” is a past form of “be”', where: '“Where” asks about a place', 'we’re': '“We’re” is short for “we are”',
-  whether: '“Whether” brings in two possibilities', weather: '“Weather” is rain, wind and sun',
+  whether: '“Whether” brings in two possibilities', weather: '“Weather” is rain, wind, and sun',
   principal: '“Principal” means “main”, or the head of a school', principle: '“Principle” means “a rule or belief”', complement: '“Complement” means “go well with”', compliment: '“Compliment” means “praise”',
   stationary: '“Stationary” means “not moving”', stationery: '“Stationery” is writing paper', cite: '“Cite” means “name a source”', site: '“Site” is a place', sight: '“Sight” is seeing, or something seen',
 }
@@ -51,7 +51,7 @@ export const L: readonly EnglishSkill[] = [
     high: [
       'The bridge was |too| narrow for |two| trucks.|two|too',
       'Nobody knew |whether| the bells |were| real or recorded.|weather|where',
-      'The mapmaker marked the spot |where| three old roads |were| buried.|were|where',
+      'The mapmaker marked the spot |where| three old roads |were| said to meet.|were|where',
       'After the storm, the |two| boats were tied |to| the same post.|to|two',
       'If the |weather| turns, |we’re| sleeping in the barn.|whether|were',
       'The piano was |too| wide, so the movers had |to| take off the door.|to|two',
@@ -84,11 +84,11 @@ export const L: readonly EnglishSkill[] = [
       'The museum will |accept| any coin |except| a fake one.',
       'First the water rose, and |then| the river was wider |than| the town.',
       'Tie the |loose| end or you’ll |lose| the kite.',
-      'Everyone |except| the captain was ready to |accept| the map.',
-      'The second act is better |than| the first, but |then| it drags.',
+      'Everyone |except| the captain was ready to |accept| the offer.',
+      'The film is better |than| the book until the last scene, and |then| it falls apart.',
       'You’ll |lose| your place if the page is |loose|.',
       'Stir the paint, |then| add more white |than| gray.',
-      'The shop sells every kind of hat |except| the one my uncle would |accept|.',
+      'The twins will |accept| any flavor of cake |except| coconut.',
     ],
     high: [
       'The old rope was stronger |than| the new one until the knot came |loose|.',
@@ -118,7 +118,7 @@ export const L: readonly EnglishSkill[] = [
       'The |effect| of salt on ice is quick, but it doesn’t |affect| sand.',
       'Tall buildings |affect| the wind, and that |effect| surprises walkers.',
       'The new lights had an |effect| on the crowd, but they didn’t |affect| the band.',
-      'Sleep will |affect| your memory more than you think, and the |effect| lasts all day.',
+      'A sad song can |affect| a whole room, and the |effect| outlasts the final note.',
       'The |effect| of the drought was plain, and it will |affect| next year’s apples too.',
       'Dust can |affect| a telescope, and the |effect| is a blurry star.',
       'Music had a calming |effect| on the cows, though it didn’t |affect| the goats.',
@@ -130,7 +130,7 @@ export const L: readonly EnglishSkill[] = [
       'The ruling had no |effect| on the small shops, but it will |affect| every factory in the valley.',
       'The Moon’s pull |affects| the oceans, and its |effect| on large lakes is far smaller.',
       'The first |effect| of the new schedule was confusion, though it didn’t |affect| the night trains.',
-      'Bright screens |affect| how people sleep, and the |effect| can take hours to show.',
+      'Road salt can |affect| nearby streams, and the |effect| may take years to show.',
       'Painters know that nearby colors |affect| one another, and they use the |effect| to make a gray look blue.',
       'The |effect| of altitude on baking surprises visitors, since it can |affect| even a simple loaf.',
       'A change in one part of a food web will |affect| the rest, and the last |effect| may appear years later.',
@@ -167,7 +167,7 @@ export const L: readonly EnglishSkill[] = [
       's|supposed|suppose|supposably|You were | to water the ferns.',
     ],
     high: [
-      'h|If the fuse had been longer, the lights |would|stayed|stay| on.',
+      'h|If the storm had turned north, the lights |would|stayed|stay| on.',
       'h|The author |must|written|wrote| the ending first.',
       'h|The sailors |could|taken|took| the shorter route, but they feared the ice.',
       'h|Someone |must|left|leave| the window open, because there are leaves on the piano.',
@@ -186,10 +186,10 @@ export const L: readonly EnglishSkill[] = [
           wrong: [w(`${modal} of ${part}`, 'have-of'), w(`${modal} have ${other}`, 'have-form'), w(`${modal} had ${part}`, 'have-had')],
         }
       }
-      const [right, bare, odd, before, after] = f
+      const [right, bare, odd, before, after] = f, other = [right === 'supposed' ? 'supposing' : 'uses', 'wrong-form'] as const
       return {
         text: gap(before, after), ask: FITS, key: right, why: `The phrase is “${right} to”, with a d that’s easy to miss in speech.`,
-        wrong: [w(bare, 'usual-d'), w(odd, 'wrong-form', right === 'supposed' ? '“Supposably” isn’t the word here. The phrase is “supposed to”.' : 'The phrase is “used to”.'), w(`${right} of`, 'have-of', '“Of” doesn’t belong in this phrase.')],
+        wrong: [w(bare, 'usual-d'), w(odd, 'wrong-form', right === 'supposed' ? '“Supposably” isn’t the word here. The phrase is “supposed to”.' : 'The phrase is “used to”.'), w(...other, `The phrase is “${right} to”, with a d at the end of “${right}”.`)],
       }
     },
   },
@@ -206,7 +206,7 @@ export const L: readonly EnglishSkill[] = [
       'The |principal| of the school has one |principle|: be curious.',
       'The scarf is a |complement| to the coat, and it earned a |compliment|.',
       'The bus stayed |stationary| while the driver bought |stationery|.',
-      'Please |cite| the web |site| where you found the photo.',
+      'Please |cite| the |site| where you found the photo.',
       'At the building |site|, the crane was a strange |sight|.',
       'The |principle| behind the pulley is the |principal| idea of the lesson.',
       'I took it as a |compliment| when you said the colors |complement| each other.',
@@ -220,8 +220,8 @@ export const L: readonly EnglishSkill[] = [
       'The museum’s |principal| treasure is a piece of royal |stationery| with a burned corner.',
       'A sour sauce can |complement| a rich dish, and the chef knows the |principle| behind it.',
       'From the ridge, the abandoned |site| was a lonely |sight|.',
-      'The highest |compliment| a clock can get is that its case stays |stationary| while its hands fly.',
-      'The poem’s quiet ending is a |complement| to its loud first line, a |principle| the poet learned from music.',
+      'The mime earned a |compliment| for staying |stationary| while a pigeon sat on one shoe.',
+      'The quiet ending is a |complement| to the loud opening, and contrast is a |principle| the poet learned from music.',
       'The architect wouldn’t bend on one |principle|: every window must frame a |sight| worth seeing.',
       'The best |compliment| for a historian is for someone to |cite| their work.',
       'The |principal| reason for the delay was a |stationary| cow on the tracks.',
