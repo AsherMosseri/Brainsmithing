@@ -21,8 +21,20 @@ export type Answer =
 /** Say or recall it, reveal the answer, then rate yourself (routines and lists on cards; no generator makes these). */
 export interface SelfAnswer { kind: 'self'; text: string }
 
-/** What a served item can ask for: a generator's answer (math's can be algebra), or a card's self-rated one. */
-export type ItemAnswer = Answer | MathAnswer | SelfAnswer
+/** One of a question's choices: what's wrong with it, or for the right one, why it works. */
+export interface Choice {
+  text: string
+  why: string
+  /** The skill the mistake belongs to, when that isn't the one being asked about. */
+  skill?: string
+  /** The mistake's name in English's list (english/frames/kit.ts), for the check. None on the right choice. */
+  fault?: string
+}
+/** Picked from several choices, already in the order shown. `text` is the right one, and the log keeps choices by their words. */
+export interface ChoiceAnswer { kind: 'choice'; text: string; options: Choice[] }
+
+/** What a served item can ask for: a generator's answer (math's can be algebra), English's choice, or a card's self-rated one. */
+export type ItemAnswer = Answer | MathAnswer | ChoiceAnswer | SelfAnswer
 
 /** One worked line, shown after a miss with the learner's own numbers. Algebra in it sits between backticks (math/alg/expr.ts). */
 export interface Step {

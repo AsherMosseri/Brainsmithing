@@ -1,0 +1,22 @@
+// The enabled English skills, without their frames: all the skill graph, the
+// planner and Stats need, so starting the app and the background fold load no
+// sentences.
+
+import type { Tier } from '../mental/types.ts'
+import map from './skills.gen.json'
+
+export interface EnglishMapped { id: string; title: string; strand: string; level: number; cluster: string; prereqs: { id: string; w: number }[] }
+
+/** The enabled skills in map order, with prerequisites among themselves. */
+export const ENGLISH_SKILLS: readonly EnglishMapped[] = map.skills
+export const ENGLISH_STRANDS: Readonly<Record<string, string>> = map.strands
+export const CLUSTERS: Readonly<Record<string, string>> = map.clusters
+export const englishSkill: ReadonlyMap<string, EnglishMapped> = new Map(ENGLISH_SKILLS.map((s) => [s.id, s]))
+
+/** Bump a skill's version whenever its question for a fixed seed changes. Anything not listed is at 1. */
+const VERSIONS: Readonly<Record<string, number>> = {}
+export const englishVersion = (id: string): number => VERSIONS[id] ?? 1
+
+/** Seconds a question takes someone who knows the skill, by tier: more where every choice is a whole sentence. */
+const WHOLE = new Set(['en.g.b12', 'en.g.h07', 'en.g.j01', 'en.g.j03', 'en.g.j04', 'en.g.j05', 'en.g.j06'])
+export const englishSoftTime = (id: string, tier: Tier): number => (WHOLE.has(id) ? [16, 20, 24] : [10, 13, 16])[tier - 1]

@@ -15,6 +15,8 @@ import type { ItemAnswer, Problem, Step, Tier } from '../gen/mental/types.ts'
 import { judge } from '../gen/math/alg/judge.ts'
 import type { MathFix } from '../gen/math/alg/types.ts'
 import type { Problem as MathProblem } from '../gen/math/types.ts'
+import { ENGLISH, titleEnglish } from './english/catalog.ts'
+import { serveEnglish, whyWrong } from './english/items.ts'
 import { FTC, titleFtc } from './ftc/catalog.ts'
 import { serveFtc } from './ftc/items.ts'
 import { mathById } from '../gen/math/index.ts'
@@ -39,16 +41,16 @@ export interface Served {
   card?: string
   /** Generator and version logged with an attempt ("ftc.r3@1"); mental items build theirs from the technique. */
   gen?: string
-  /** Worked lines, for items whose steps are plain text (FTC generators; a card's why). */
+  /** Worked lines, for items whose steps are plain text (FTC generators; a card's why; why an English choice is right). */
   lines?: string[]
   /** Where the item comes from, as a sentence ("In the competition manual: G410, Table 10-2."). */
   source?: string
 }
 
-/** `asked`: prompts already seen this session, which math doesn't ask again. */
+/** `asked`: prompts already seen this session, which math and English don't ask again. */
 export function serve(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string> = new Set()): Served {
   const subject = subjectOf(slot.tech)
-  return subject === FTC ? serveFtc(slot, d, pt, r) : subject === MATH ? serveMath(slot, d, pt, r, asked) : serveMental(slot, d, pt, r)
+  return subject === FTC ? serveFtc(slot, d, pt, r) : subject === MATH ? serveMath(slot, d, pt, r, asked) : subject === ENGLISH ? serveEnglish(slot, d, pt, r, asked) : serveMental(slot, d, pt, r)
 }
 
 /** The worked steps shown after a miss (and in examples). */
@@ -59,7 +61,7 @@ export function stepsOf(s: Served): Step[] {
 }
 
 /** A skill or card's name for the screen. */
-export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleFtc(id) ?? id
+export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? id
 
 export const answerOf = (a: ItemAnswer): string =>
   a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.kind === 'spot' ? (a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value)) : a.text
@@ -72,6 +74,7 @@ export const SELF_RATINGS: readonly SelfRating[] = ['got', 'close', 'missed']
 export function check(p: ServedProblem, resp: string): boolean {
   if (p.answer.kind === 'self') return resp === 'got' || resp === 'close'
   if (p.answer.kind === 'math') return judge(p.answer, resp) === 'right'
+  if (p.answer.kind === 'choice') return resp === p.answer.text
   if (p.answer.kind === 'yesno') {
     const r = resp.trim().toLowerCase()
     return r === 'yes' ? p.answer.value : r === 'no' ? !p.answer.value : false
@@ -127,5 +130,5 @@ export function misstepOf(p: ServedProblem, steps: readonly Step[], resp: string
   return null
 }
 
-/** A sentence about a common mistake a wrong math answer matches, or null. */
-export const slipIn = (p: ServedProblem, resp: string): string | null => (isMath(p.tech) && p.answer.kind !== 'self' ? slipOf(p as MathProblem, resp) : null)
+/** A sentence about a common mistake a wrong math answer matches, or what's wrong with an English choice; or null. */
+export const slipIn = (p: ServedProblem, resp: string): string | null => p.answer.kind === 'choice' ? whyWrong(p.answer, resp) : (isMath(p.tech) && p.answer.kind !== 'self' ? slipOf(p as MathProblem, resp) : null)
