@@ -505,7 +505,7 @@ describe('strand B after strand A', () => {
     for (const id of BASELINE) expect(statusOf(w.d, id, day(28)), id).not.toBe('new')
   })
 
-  it('folds a log from before strand C to the same state, so FOLD_VERSION stays, and strand C then begins', async () => {
+  it('folds a log from before strand C to the same state, and strand C then begins', async () => {
     const isC = (id: string) => byId.get(id)?.strand === 'C'
     const w = await oldLog((v) => [right(v), 2500], ORDER.filter(isC), 20)
     expect(ORDER.filter((id) => !isC(id)).every((id) => statusOf(w.d, id, day(20)) === 'known')).toBe(true)

@@ -387,7 +387,7 @@ const C9: Technique = {
   },
   decoy(r, tier) {
     // In lowest terms already, though neither number is prime.
-const composite = (n: number) => [2, 3, 5, 7].some((k) => n > k && n % k === 0)
+    const composite = (n: number) => [2, 3, 5, 7].some((k) => n > k && n % k === 0)
     const [a, b] = until(() => { const x = lowest(r, tier === 1 ? 9 : 20, tier === 1 ? 25 : tier === 2 ? 36 : 49); return x.every(composite) ? x : null })
     return c9Make(this.id, tier, true, a, b, [-0.6, -0.3, 0][tier - 1])
   },
