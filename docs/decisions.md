@@ -511,3 +511,53 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 **162. How a choice looks and is read.** One choice to a line, as wide as the screen, 48 px tall at least. The gap is drawn as a line and read as "blank". After an answer the right words fill it. Where choices differ only in marks or capitals, which a screen reader may skip, each one's description says them as words: "lights comma and the".
 
 **163. Never timed.** English has no countdown, and time only matters to the check's opening questions, which allow three times the usual.
+
+## Games and logic puzzles
+
+**170. Games stay optional: no brain game in the warm-up's place.** The plan gives brain games the warm-up on 3 days of 7. Simulated first, it cost mental math too much, so it isn't built.
+- **What was tried.** 300 simulated days at each length, for learners who know most of strand A, some of it or almost none, three runs of each. On 3 days a week the warm-up round went and its due reviews moved to the review block. A gentler version kept the round on any day it had a new trick to check.
+- **What it cost,** on average:
+
+| Session | First division trick, day | All 36 tricks placed or started, day | Longest a known trick went unseen after day 60, days |
+|---|---|---|---|
+| 10 minutes, math and FTC on: as now | 42 | 186 | 18 |
+| with games on 3 days | 113 | 228 | 35, once 98 |
+| with games only when nothing's to check | 50 | 205 | 27 |
+| 30 minutes, math and FTC on: as now | 38 | 200 | 13 |
+| with games on 3 days | 78 | 210 | 22 |
+| with games only when nothing's to check | 38 | 198 | 20 |
+
+- **Why.** At ten minutes math already takes most warm-ups, so there are about 4 a week. They're the only place a trick is checked before it's taught, and the only place known ones come round oldest first. No due review was left over in any version; what suffered was new tricks and how long old ones waited.
+- **So** the games are in "If you'd like more", a session is what it was, and a saved one stays version 3. If sessions grow longer or subjects are added, this can be measured again.
+
+**171. Eight brain games, each a sitting of one to three minutes.** Memory: Number recall (digits, in order and backward), Lit path (squares on a board, the same two ways), Look back (is this letter the one so many before?). Patterns: Missing piece (3 by 3 boards of figures, and number sequences), Trios (three cards alike or all different in every feature), Same shape, turned. Focus and numbers: Find the rule (sorting cards by a rule nobody states, which then changes), Spot on the line (where a number goes between two ends). Names, drawings and code are this app's own.
+- **Only two show something for a moment,** Number recall and Lit path, because remembering it is the game. If the app goes out of sight then, the round is put away and a new one dealt, and nothing is counted. Everything else waits. Look back is usually paced by a clock; here a new letter comes when the last is answered, which is calmer and works with a screen reader.
+- **One right answer, checked.** A pattern can be read more than one way, so a board or sequence is used only when every rule the game knows that fits what's shown agrees on what's missing. There's exactly one trio on the table, and exactly one option that's the shape turned.
+- **Drawn in the text's color,** and told apart by shape, number, filling and frame, never by color.
+- **What they claim.** The list says practice at one makes you better at that one, and that's all it's for. The research on brain training supports no more than that. Nothing mentions intelligence, and there's no score to beat, streak, level or timer. A sitting ends with one line on how it went.
+
+**172. A game's difficulty follows its own results, through the log.** Each round is one practice answer (`at`, graded null, block "game") with the app's usual ability model, aimed at the plan's 80%, and at an easy one after three misses in a row.
+- **Every game is a subject of its own** ("bg-recall"), so being good at one doesn't make another harder. In order and backward are two skills inside one.
+- **In simulation,** players of every strength a game has room for, with sharp or gradual limits, settle between 78% and 83% right after ten sittings.
+- **Nothing else reads it.** A test folds the same log with games and without, and every other subject, review, day and mark comes out the same. A round isn't a question to check, doesn't count as a day studied (so a break is still a break), and doesn't drop a paused session. That needed two lines in the fold, so FOLD_VERSION goes to 11; a log without games folds to what it did.
+- **No rule changed.** The Firestore rules take these events as they are, so games sync and are in backups.
+
+**173. A logic puzzle is as hard as the hardest step it needs.** Sudoku (4, 6 and 9), Futoshiki (4 and 5), Calcudoku (4 to 6), Skyscrapers (4 and 5), nonograms (5 and 8), and knights and knaves (3 to 5 people). The generators and solvers are written from scratch, not ported from the collection the plan named, so there's no extra license.
+- **The solver works like a person.** It takes the plainest step there is, each with a reason in words, and never guesses. The grade (Gentle, Steady, Tricky, and Tough for a 9 by 9 Sudoku) is the hardest step it had to take: a test shows the steps under that grade can't finish it. The learner picks the size and the grade.
+- **One solution, proved twice:** by the reasoning solver, and by a plain count of every way to fill the board, which shares no code with it. Every puzzle is counted before it's shown.
+- **Steps, plainest first.** Sudoku: the only place for a number; the only number for a square; a box and a line that share a number, and pairs; hidden pairs, threes and numbers crossing two lines. The others start with what a clue says by itself, then what it says beside what's ruled out, then pairs. A nonogram looks at one line's clue, then at the clue and the marks together. In knights and knaves, supposing someone is a knave and following it to a contradiction is the method, not a guess, and the length of the chain is the grade.
+- **Nonogram pictures are scattered squares** made of nothing, and one kind of hateful cross can't come up.
+
+**174. Puzzles are made on the page, in slices.** Most take one or two tries and a few milliseconds. The rare grades (1 try in 100 for some) start from one of 60 seeds known to work quickly, 6 KB in all, then are turned, mirrored and renumbered, which keeps the grade and the one answer. `scripts/puzzle-seeds.ts` finds the seeds, and a test makes every one. On the build machine the slowest grade takes 20 ms at the median and nearly all are under 60. The work hands the page back every 8 ms, and a single piece of it is almost always under that, so a slow phone waits a moment but never freezes, and there's no worker.
+
+**175. Help that explains.** Notes, undo, Check and Hint on every puzzle.
+- **Check** points at a row, never at the square: "Something in row 3 doesn't fit." If anyone could see the clash it names it: "Row 3 has more than one 5."
+- **A hint** is the next number (or line, or person) that takes the least reasoning from what's on the board, with only the steps it rests on. The learner still puts it in. With a mistake on the board it says so first, since no reasoning from there would be sound.
+- **Kept after every move,** in the device's own storage, undo and all, one half-done puzzle of each kind. It doesn't sync. Only a finished puzzle goes in the log, so leaving one costs nothing and says nothing.
+
+**176. A small list, in a file of its own.** "Games and puzzles" joins Sprint and the 24 game on Today, under the 24 game's rule: from the first session's end, and never in wind-down or after bedtime, by its address either. One already open can be finished. The list is four short groups of names, with anything half done on top.
+- **The file** is fetched when the list first opens and is in the offline copy from the start. If it can't be fetched, the screen says so and offers to try again.
+- **Stats** has one section with what's been played: how hard each game is now, in words ("In order: 6 digits"), and the hardest puzzle of each kind finished.
+
+**177. Boards on a small phone.** Every key and button is 44 px or more. At 320 px a 9 by 9 square is 31 px and an 8 by 8 nonogram square is 30, as large as the width allows; the others are 44 or more. On a number board a tap only picks the square, and full-size keys fill it. On a nonogram a tap marks the square, since picking and then marking would be two taps for each of 64; the same tap again takes it back, and so does Undo.
+- **Keyboard and screen reader.** Tab reaches a board once and the arrow keys move in it. Each square's name says its place, what's in it, its notes, and any sign or cage that touches it; clues outside the squares are a list before the board. One-letter keys follow the shortcuts setting.

@@ -273,13 +273,13 @@ for (const scheme of ['light', 'dark'] as const) {
           expect(box.width).toBeGreaterThanOrEqual(44)
         }
       }
-      // Both extras share one row on Today.
+      // The extras share one row on Today.
       await afterASession(page, MONDAY(17), { tricks: ['mm.b1'] })
       const more = page.getByRole('group', { name: 'If you’d like more' })
-      await expect(more.getByRole('button')).toHaveText(['60-second sprint', '24 game'])
+      await expect(more.getByRole('button')).toHaveText(['60-second sprint', '24 game', 'Games and puzzles'])
       await targets('.more')
       await fits('Today')
-      await scan(page, 'Today with both extras')
+      await scan(page, 'Today with the extras')
 
       await entry(page).click()
       const numbers = await numbersOf(page)

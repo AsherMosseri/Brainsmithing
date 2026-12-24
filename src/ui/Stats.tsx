@@ -6,6 +6,7 @@
 import { useMemo } from 'react'
 import { SUBJECT, type Status } from '../subjects/mental/catalog.ts'
 import { studyDay } from '../engine/day.ts'
+import { played } from '../games/catalog.ts'
 import { prefChange, prefSeries } from '../engine/trend.ts'
 import { factFluency, mentalStats } from '../subjects/mental/stats.ts'
 import { FTC } from '../subjects/ftc/catalog.ts'
@@ -43,6 +44,7 @@ export function Stats() {
   const ftcChange = useMemo(() => prefChange(d, FTC, today), [d, today])
   const ftcSeries = useMemo(() => prefSeries(d, FTC, today, 60), [d, today])
   const facts = factFluency(d, booted.store.writer, baselineInput(d, booted.store.writer, likelyInput()))
+  const games = played(d)
   const started = st.tricks.filter((t) => t.status !== 'new')
   const seenNote = d.settings['seen.mixedNote']?.val === true
   // FTC shows while it's on, or while there's anything of it to show.
@@ -181,6 +183,17 @@ export function Stats() {
                   </ul>
                 </section>
               )}
+            </>
+          )}
+          {games.length > 0 && (
+            <>
+              <h2 className="subject-name">Games and puzzles</h2>
+              <section className="section">
+                <p className="lead">What you’ve played, and how hard it is now. Each game keeps to about 4 in 5 right, and being good at one says nothing about anything else.</p>
+                <ul className="rows">
+                  {games.map((x) => <li key={x.title}><span className="k">{x.title}<small>{x.detail}</small></span><span className="v">{x.count}</span></li>)}
+                </ul>
+              </section>
             </>
           )}
           <h2 className="subject-name">Review time ahead</h2>

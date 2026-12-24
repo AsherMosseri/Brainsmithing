@@ -1453,3 +1453,11 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D161: FOLD_VERSION 11 with old logs folding the same; a session with English is saved as version 4.
 - D162: Choices are one to a line, the gap reads as "blank", and marks are said as words where they're the only difference.
 - D163: English is never timed.
+- D170: Brain games are optional extras, not warm-ups: in simulation they pushed new mental-math tricks back by weeks.
+- D171: Eight brain games of our own, one to three minutes each; most wait for the learner, and none claims more than practice at that game.
+- D172: Each game adapts to about 80% right through practice answers in the log that nothing else reads; FOLD_VERSION 11.
+- D173: Logic puzzles are generated, solved and graded by our own code (not ported), by the hardest step a person needs, with one solution proved two ways.
+- D174: Puzzles are made on the page in slices, the rare grades from seeds a test checks.
+- D175: Check points at a row, a hint gives the next step's reason, and a half-done puzzle is kept on the device.
+- D176: Games and puzzles are one small list on Today, in a file of their own that works offline.
+- D177: On a small phone, big boards take the full width, with full-size keys beside them.

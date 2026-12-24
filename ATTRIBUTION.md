@@ -29,7 +29,6 @@ Dev-only tools that never ship and produce no content (Vite, TypeScript, Vitest,
 | JSXGraph 1.14.3 | Drag and gesture graph items (lazy-loaded) | MIT or LGPL, dual-licensed (*to confirm*) | Planned |
 | perfect-freehand | Drawing Pencil ink | MIT | Planned |
 | Hanzi Writer | The structure of its `strokeMatches` is adapted for handwriting stroke scoring | MIT | Planned |
-| Simon Tatham's Portable Puzzle Collection | Calcudoku, Futoshiki, Skyscrapers, Sudoku and nonogram logic, ported with its notice kept | MIT | Planned |
 | CheerpJ 5.0 | Runs Java in the browser, loaded from the CheerpJ CDN | CheerpJ Community licence, with a "Built with CheerpJ" credit | Planned |
 | OpenJDK 8 class library and javac (`tools.jar`) | Compiling and running Java 8 under CheerpJ | GPL-2.0 with Classpath Exception | Planned |
 

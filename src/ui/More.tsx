@@ -5,12 +5,14 @@
 import type { Screen } from '../app/router.ts'
 import type { Derived } from '../engine/fold.ts'
 import type { Settings } from '../engine/settings.ts'
+import { gamesOffered } from '../games/catalog.ts'
 import { game24Offered } from '../games/game24.ts'
 import { sprintOffered } from '../subjects/mental/sprint.ts'
 
 const EXTRAS: { screen: Screen; label: string; offered: (d: Derived, now: Date, s: Settings) => boolean }[] = [
   { screen: 'sprint', label: '60-second sprint', offered: sprintOffered },
   { screen: 'game24', label: '24 game', offered: game24Offered },
+  { screen: 'games', label: 'Games and puzzles', offered: gamesOffered },
 ]
 
 export function More({ d, now, s, go }: { d: Derived; now: Date; s: Settings; go: (screen: Screen) => void }) {

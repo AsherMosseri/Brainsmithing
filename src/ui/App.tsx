@@ -12,6 +12,7 @@ import { CoachScreen } from './Coach.tsx'
 import { Ctx, useNow, useScreen, useSettings, type AppCtx } from './ctx.tsx'
 import { arrive } from './focus.ts'
 import { Game24Screen } from './Game24.tsx'
+import { GamesScreen } from './GamesScreen.tsx'
 import { Home } from './Home.tsx'
 import { SessionScreen } from './Session.tsx'
 import { SettingsScreen } from './Settings.tsx'
@@ -50,7 +51,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -68,6 +69,7 @@ function Screens() {
     case 'coach': return <CoachScreen />
     case 'sprint': return <SprintScreen />
     case 'game24': return <Game24Screen />
+    case 'games': return <GamesScreen />
     default: return <Home />
   }
 }

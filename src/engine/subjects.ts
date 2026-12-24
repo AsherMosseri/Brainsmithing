@@ -15,5 +15,8 @@ export const isFluency = (skill: string) => FLUENCY.some((p) => skill.startsWith
 /** Subjects placed by a check over their skill graph: the fold keeps each placement answer, since one answer says something about many skills. */
 export const isGraphPlaced = (subject: string) => subject === 'ma' || subject === 'en'
 
+/** Games and logic puzzles: their answers set how hard that same game is, and nothing else in the app reads them. */
+export const isPlay = (skill: string) => skill.startsWith('bg-') || skill.startsWith('lp-')
+
 /** Subject of a skill: the part before the first dot. */
 export const subjectOf = (skill: string) => skill.slice(0, skill.indexOf('.') === -1 ? undefined : skill.indexOf('.'))

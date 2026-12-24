@@ -9,7 +9,7 @@ import { initialBeta, predict, update, type Estimate } from './elo.ts'
 import { isDue, newCard, review, reviewedToday, type CardState, type Schedulers } from './fsrs.ts'
 import { Grade } from './grades.ts'
 import { creditTargets, pullDays, type SkillGraph } from './graph.ts'
-import { groupOf, isFluency, isGraphPlaced, subjectOf } from './subjects.ts'
+import { groupOf, isFluency, isGraphPlaced, isPlay, subjectOf } from './subjects.ts'
 import { eloScore, medianMs, rtValid } from './timing.ts'
 
 /** Bump when the fold's meaning changes; snapshots from older versions are discarded. */
@@ -184,6 +184,11 @@ function applyAnswer(d: Derived, sch: Schedulers, e: Stored & ({ k: 'at' } | { k
   d.subjects[subj] = s1
   const times = ok && fluency && rtValid(timed) ? [...k0.times, e.ms].slice(-20) : k0.times
   const last3 = [...k0.last3, !ok && p >= SURPRISE_P].slice(-3)
+  if (isPlay(skillId)) {
+    // A game moves its own estimate and stops there: no day counted as studied, no question to check, no card.
+    d.skills[skillId] = { v: k1.v, n: k1.n, attempts: k0.attempts + 1, times, lastT: e.t, last3 }
+    return
+  }
   const key = itemKey(e)
   const it = d.items[key] ?? { n: 0, wrong: 0, p: 0 }
   d.items[key] = { n: it.n + 1, wrong: it.wrong + (ok ? 0 : 1), p: it.p + p }
