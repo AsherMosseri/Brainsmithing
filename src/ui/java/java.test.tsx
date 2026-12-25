@@ -1,0 +1,105 @@
+// The Java page's screens, drawn. No browser: what can be read off the markup,
+// which is the words, the names of the controls and what's switched on. Typing
+// and moving are in e2e/java.spec.ts.
+
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
+import type { ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import type { Booted } from '../../app/boot.ts'
+import { createSchedulers } from '../../engine/fsrs.ts'
+import { rng } from '../../engine/rng.ts'
+import { answerText, kindsOf, problem, SKILLS, UNITS } from '../../gen/java/index.ts'
+import { KINDS, type Kind } from '../../gen/java/kit.ts'
+import { keyAnswer } from '../../gen/java/program.ts'
+import { GRAPH } from '../../subjects/graph.ts'
+import { check, hint, problemNow, showMe, startLesson, typing, type Sitting, type Took } from '../../subjects/java/sitting.ts'
+import { openLocal } from '../../sync/local.ts'
+import { EventStore } from '../../sync/store.ts'
+import { Ctx } from '../ctx.tsx'
+import Java from './Java.tsx'
+import { Question } from './Question.tsx'
+
+vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
+
+let store: EventStore
+beforeAll(async () => {
+  // A phone, as far as the row of signs asks.
+  vi.stubGlobal('window', { ontouchstart: null, matchMedia: () => ({ matches: false }) })
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  store = await EventStore.open({ local: await openLocal('a', new IDBFactory()), sch: await createSchedulers(), graph: GRAPH, random: rng('ui').next })
+})
+const nothing = () => undefined
+const draw = (what: ReactNode) => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'java', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}>{what}</Ctx.Provider>)
+const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ')
+const flat = (s: string) => s.replace(/\s+/g, '')
+const ask = (s: Sitting) => draw(<Question s={s} title="Practice" again={false} onChange={nothing} onStop={nothing} onNext={nothing} />)
+const TOOK: Took = { ms: 1, vis: true, inp: 'pad' }
+
+/** A sitting with one question of a kind on screen. */
+function on(id: string, kind: Kind, seed: number): Sitting {
+  const s = startLesson(id, 'x'), p = problem(id, kind, seed)
+  return { ...s, asks: [{ skill: id, kind, seed, how: 'lesson' }], at: 0, now: { ...s.now, answer: { typed: kind === 'says' ? [''] : p.key.map(() => ''), ...(kind === 'order' ? { order: p.start } : {}) } } }
+}
+/** One h1, no heading level skipped, every control named, every id once. */
+function sound(html: string, where: string) {
+  const levels = [...html.matchAll(/<h([1-6])/g)].map((m) => Number(m[1]))
+  expect(levels.filter((x) => x === 1), where).toHaveLength(1)
+  levels.reduce((a, b) => { expect(b, where).toBeLessThanOrEqual(a + 1); return b }, 1)
+  for (const [b] of html.matchAll(/<button[^>]*>.*?<\/button>/gs)) expect(/aria-label="[^"]+"/.test(b) || words(b).trim() !== '', `${where}: ${b}`).toBe(true)
+  for (const [f] of html.matchAll(/<(?:input|textarea)[^>]*>/g)) {
+    expect(f, where).toMatch(/aria-label="[^"]+"/)
+    expect(f, where).toMatch(/autoCorrect="off"/i); expect(f, where).toMatch(/autoCapitalize="none"/i); expect(f, where).toMatch(/spellCheck="false"/i); expect(f, where).toMatch(/autoComplete="off"/i)
+  }
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+  expect(new Set(ids).size, where).toBe(ids.length)
+  for (const [, id] of html.matchAll(/aria-labelledby="([^"]+)"/g)) expect(ids, where).toContain(id)
+}
+const LOUD = /points\b|streak|\blevel (up|\d)|great job|well done|awesome|—/i
+
+describe('the page', () => {
+  it('shows what’s next, practice, and all the skills with where they stand', () => {
+    const html = draw(<Java />), text = words(html)
+    sound(html, 'page')
+    expect(text).toContain('Next Making a variable Open the lesson'); expect(text).toContain('This starts once a lesson is done.')
+    for (const u of UNITS) { expect(text).toContain(u.title); for (const s of u.skills) expect(text).toContain(`${s.title} not started`) }
+    expect(text).not.toMatch(LOUD)
+  })
+})
+
+describe('a question', () => {
+  it('of every kind in every skill: the ask, the code, named places to type, signs, hints, and Check off until there’s something', () => {
+    for (const s of SKILLS) for (const k of kindsOf(s)) for (const seed of [0, 1, 2]) {
+      const st = on(s.id, k, seed), p = problemNow(st), html = ask(st), text = words(html), where = `${s.id} ${k} ${seed}`
+      sound(html, where)
+      expect(flat(text), where).toContain(flat(p.draft.ask))
+      for (const row of p.lines) for (const x of row) if (typeof x === 'string') expect(flat(text), where).toContain(flat(x))
+      const boxes = [...html.matchAll(/<(?:input|textarea)[^>]*aria-label="([^"]+)"/g)].map((m) => m[1])
+      expect(boxes, where).toHaveLength(k === 'fix' ? 0 : k === 'says' ? 1 : p.key.length)
+      expect(new Set(boxes).size, where).toBe(boxes.length)
+      if (k === 'fix') expect([...html.matchAll(/Change line \d+/g)], where).toHaveLength(p.lines.filter((r) => r.join('').trim()).length)
+      if (k === 'order') expect([...html.matchAll(/aria-label="Move line \d+ (up|down)"/g)], where).toHaveLength(p.lines.length * 2)
+      expect(html, where).toContain('role="toolbar"')
+      expect(html, where).toMatch(/<button[^>]*class="primary"[^>]*disabled=""[^>]*>Check/)
+      expect(text, where).toContain('Show a hint'); expect(text, where).toContain('Show me')
+      // The answer isn't on the page, but for an override, whose first line is the one above it by its nature.
+      if (k === 'write' && s.id !== 'cs.java.override') expect(flat(text), where).not.toContain(flat(p.key[0]))
+    }
+  }, 60_000)
+  it('says what came of a try, and shows an answer that works after the second miss', () => {
+    for (const k of KINDS) {
+      const s = SKILLS.find((x) => kindsOf(x).includes(k))!, st = on(s.id, k, 1), p = problemNow(st)
+      const right = check(typing(st, k === 'says' ? { typed: [answerText(p)] } : keyAnswer(p)), TOOK), html = ask(right)
+      sound(html, k)
+      expect(words(html), k).toContain('Right.'); expect(words(html), k).toMatch(/Finish/); expect(html, k).not.toContain('role="toolbar"'); expect(words(html), k).not.toContain('Show me')
+      const shown = words(ask(showMe(st, TOOK)))
+      expect(flat(shown), k).toContain(flat(k === 'fix' ? p.bug!.right : answerText(p).split(' … ')[0]))
+      expect(shown, k).toContain('Another one like it comes at the end.')
+    }
+    const st = on('cs.java.variable', 'write', 0), wrong = check(typing(st, { typed: ['int zzz = true;'] }), TOOK)
+    expect(words(ask(wrong))).toContain('Not yet.'); expect(words(ask(wrong))).toContain('One more try, then the answer shows.'); expect(words(ask(wrong))).not.toContain('One that works')
+    expect(words(ask(check(wrong, TOOK)))).toContain('One that works')
+    expect(words(ask(hint(st)))).toContain('The idea')
+  })
+})
