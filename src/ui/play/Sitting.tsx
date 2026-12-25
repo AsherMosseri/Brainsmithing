@@ -50,7 +50,7 @@ export function Sitting({ id, onList }: { id: GameId; onList: () => void }) {
   return <Playing key={st.key} id={id} seed={st.key} onStop={onList} onEnd={(oks, extra) => setSt({ k: 'end', oks, extra })} />
 }
 
-function Intro({ title, onStart, onList, children }: { title: string; onStart: () => void; onList: () => void; children: ReactNode }) {
+export function Intro({ title, onStart, onList, children }: { title: string; onStart: () => void; onList: () => void; children: ReactNode }) {
   useKeys((k) => { if (k === 'Enter') { onStart(); return true } if (k === 'Escape') { onList(); return true } })
   return (
     <div className="screen session">

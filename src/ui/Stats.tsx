@@ -16,11 +16,14 @@ import { englishStats, hasEnglish } from '../subjects/english/stats.ts'
 import { MATH } from '../subjects/math/catalog.ts'
 import { hasMath, mathStats } from '../subjects/math/stats.ts'
 import { wordStats, hasWords } from '../subjects/words/stats.ts'
+import { hasSpelling, spellingStats } from '../subjects/spelling/stats.ts'
+import { wordyRows } from '../subjects/wordy.ts'
 import { settingsOf } from '../engine/settings.ts'
 import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
 import { pct, titleOf } from './format.ts'
 import { Header } from './Header.tsx'
 import { EnglishSection, MathSection } from './MathStats.tsx'
+import { SpellingSection } from './SpellingStats.tsx'
 import { WordSection } from './WordStats.tsx'
 import { baselineInput } from './timing.ts'
 
@@ -46,17 +49,18 @@ export function Stats() {
   const ftcChange = useMemo(() => prefChange(d, FTC, today), [d, today])
   const ftcSeries = useMemo(() => prefSeries(d, FTC, today, 60), [d, today])
   const facts = factFluency(d, booted.store.writer, baselineInput(d, booted.store.writer, likelyInput()))
-  const games = played(d)
+  const games = played(d), wordy = wordyRows(d)
   const started = st.tricks.filter((t) => t.status !== 'new')
   const seenNote = d.settings['seen.mixedNote']?.val === true
   // FTC shows while it's on, or while there's anything of it to show.
   const showFtc = hasFtc(d) || (settingsOf(d).ftc && st.pref !== null)
-  const { ftc, math, english, words } = settingsOf(d)
+  const { ftc, math, english, words, spelling } = settingsOf(d)
   const wo = useMemo(() => wordStats(d, booted.sch, new Date(at)), [d, booted.sch, at])
+  const sp = useMemo(() => spellingStats(d, new Date(at)), [d, at])
   const showMath = hasMath(d) || (math && st.pref !== null)
   const showEnglish = hasEnglish(d) || (english && st.pref !== null)
-  // Review minutes a day across subjects. With math, English, words or FTC off, sessions don't ask its cards.
-  const forecast = st.forecast.map((m, i) => Math.round((m + (math ? ma.forecast[i] : 0) + (english ? en.forecast[i] : 0) + (words ? wo.forecast[i] : 0) + (ftc ? ft.forecast[i] : 0)) * 10) / 10)
+  // Review minutes a day across subjects. With math, English, words, spelling or FTC off, sessions don't ask its cards.
+  const forecast = st.forecast.map((m, i) => Math.round((m + (math ? ma.forecast[i] : 0) + (english ? en.forecast[i] : 0) + (words ? wo.forecast[i] : 0) + (spelling ? sp.forecast[i] : 0) + (ftc ? ft.forecast[i] : 0)) * 10) / 10)
   const maxDay = Math.max(1, ...forecast)
   const total = forecast.reduce((a, b) => a + b, 0)
   return (
@@ -146,6 +150,7 @@ export function Stats() {
             </>} />
           )}
           {hasWords(d) && <WordSection w={wo} />}
+          {hasSpelling(d) && <SpellingSection x={sp} />}
           {showFtc && (
             <>
               <h2 className="subject-name">FTC drive coaching</h2>
@@ -197,6 +202,14 @@ export function Stats() {
                 <ul className="rows">
                   {games.map((x) => <li key={x.title}><span className="k">{x.title}<small>{x.detail}</small></span><span className="v">{x.count}</span></li>)}
                 </ul>
+              </section>
+            </>
+          )}
+          {wordy.length > 0 && (
+            <>
+              <h2 className="subject-name">Trivia and riddles</h2>
+              <section className="section">
+                <ul className="rows">{wordy.map((x) => <li key={x.title}><span className="k">{x.title}<small>{x.detail}</small></span><span className="v">{x.count}</span></li>)}</ul>
               </section>
             </>
           )}

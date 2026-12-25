@@ -4,7 +4,7 @@
 
 import type { Tier } from '../gen/mental/types.ts'
 
-/** 'check' is one part of math's or English's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive, or a turn at word parts; 'close' ends the day with a new word. */
+/** 'check' is one part of math's or English's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive, or a turn at word parts or spelling; 'close' ends the day with a new word, and then a fact. */
 export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild' | 'new' | 'dive' | 'recall' | 'check' | 'close'
 
 export type Role =
@@ -16,6 +16,8 @@ export type Role =
   | 'check' | 'calib'
   /** The word of the day's card, before its first question. */
   | 'meet'
+  /** A spelling word's first time: right, and it's never asked again; missed, and it gets a card. */
+  | 'try'
 
 export interface Slot {
   tech: string
@@ -45,10 +47,10 @@ export interface Block {
   /**
    * Content chosen by the subject's runner when the block starts: 'lesson'
    * picks the next trick then (the first session's lesson depends on the
-   * baseline). 'word' and 'parts' come from the word bank, which a plan is
+   * baseline). 'word', 'parts', 'spelling' and 'fact' come from banks a plan is
    * made without. Plain data, so a plan can be saved and resumed.
    */
-  defer?: 'lesson' | 'word' | 'parts'
+  defer?: 'lesson' | 'word' | 'parts' | 'spelling' | 'fact'
 }
 
 

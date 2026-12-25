@@ -44,7 +44,7 @@ export const keptFor = async (page: Page): Promise<Kept | null> => {
         open.result.close()
         if (p?.prompt !== prompt) { resolve(null); return }
         const { kind, text, options } = p.answer
-        resolve({ kind, ...(kind === 'math' || kind === 'word' ? { text } : {}), ...(kind === 'choice' ? { text, options: options!.map((o) => o.text) } : {}), ...(kind === 'spot' ? { board: p.diagram } : {}) })
+        resolve({ kind, ...(kind === 'math' || kind === 'word' || kind === 'spell' ? { text } : {}), ...(kind === 'choice' ? { text, options: options!.map((o) => o.text) } : {}), ...(kind === 'spot' ? { board: p.diagram } : {}) })
       }
     }
   }), prompt)
@@ -62,7 +62,7 @@ export async function enter(page: Page, answer: string, kept: Kept | null = null
   else await pressAll(page, how.keys)
 }
 
-/** Enters the right answer to a word, English, math or mental-math question, whatever its kind; false when it's none of them (FTC). */
+/** Enters the right answer to a word, spelling, trivia, English, math or mental-math question, whatever its kind; false when it's none of them (FTC). */
 export async function enterRight(page: Page): Promise<boolean> {
   const kept = await keptFor(page), a = rightAnswer(await promptOf(page), await pictureOf(page), kept)
   if (a === null) return false

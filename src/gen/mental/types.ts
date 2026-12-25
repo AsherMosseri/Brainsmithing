@@ -40,8 +40,11 @@ export interface ChoiceAnswer { kind: 'choice'; text: string; options: Choice[] 
  */
 export interface WordAnswer { kind: 'word'; text: string; forms: string[]; near: string[]; not: string[] }
 
-/** What a served item can ask for: a generator's answer (math's can be algebra), a choice, a typed word, or a card's self-rated one. */
-export type ItemAnswer = Answer | MathAnswer | ChoiceAnswer | WordAnswer | SelfAnswer
+/** A spelling word, heard and typed: every letter counts. `also` holds other standard spellings, and `say` the sentence it's said in. */
+export interface SpellAnswer { kind: 'spell'; text: string; also: string[]; say: string }
+
+/** What a served item can ask for: a generator's answer (math's can be algebra), a choice, a typed word, a spelling, or a card's self-rated one. */
+export type ItemAnswer = Answer | MathAnswer | ChoiceAnswer | WordAnswer | SpellAnswer | SelfAnswer
 
 /** One worked line, shown after a miss with the learner's own numbers. Algebra in it sits between backticks (math/alg/expr.ts). */
 export interface Step {

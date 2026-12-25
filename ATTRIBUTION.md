@@ -104,6 +104,7 @@ Runtime browser voices (Web Speech API) belong to the device and aren't redistri
 | MERLIN learner corpus | Italian anchor texts for the writing-grading evaluation (not shipped in the app) | CC BY-SA | Planned |
 | CEFR descriptors (Council of Europe) | Paraphrased, with a citation, in the language-writing rubric | Cited, not copied | Planned |
 | AHA/ARC 2024 and AHA 2025 first-aid guidance | Facts for first-aid items | Followed, not copied | Planned |
+| Wikipedia and Wiktionary | Consulted to check the trivia facts, page by page (`data/trivia/sources.json`) | Consulted only. No text is copied | In use now |
 | NASA, NOAA, NIST, Wiktionary, Centro Virtual Cervantes | Consulted to verify facts in bank items | Consulted only. Nothing copyrighted is redistributed | Planned |
 | Arthur Benjamin's mental-math sequence; Vedic and Trachtenberg methods | The order and origin of mental-math techniques, written in the app's own words | Methods, credited | Planned |
 

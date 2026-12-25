@@ -16,6 +16,12 @@ import { cardById, genById } from '../subjects/ftc/catalog.ts'
 import { makePart, makeWord, wordsLoaded, wordVersion, type Ask } from '../gen/words/words.ts'
 import { isPart, isVocab, known } from '../subjects/words/catalog.ts'
 import { answerOf, titleOf } from '../subjects/items.ts'
+import { findSpelling, makeSpelling, spellingsLoaded, spellingVersion } from '../gen/spelling/spelling.ts'
+import { factsLoaded, factVersion, findFact } from '../gen/trivia/trivia.ts'
+import { riddleVersion } from '../gen/riddles/riddles.ts'
+import { isRiddle } from '../subjects/riddles/catalog.ts'
+import { isSpelling } from '../subjects/spelling/catalog.ts'
+import { isTrivia } from '../subjects/trivia/catalog.ts'
 import type { Stored } from '../sync/events.ts'
 
 const num = (s: string) => (/^-?[\d.]+(\/\d+)?$/.test(s) ? display(s.replace('-', '−')) : /^\(-?\d+(\/\d+)?, -?\d+(\/\d+)?\)$/.test(s) ? s.replace(/-/g, '−') : s.includes('^') ? pretty(s) : s)
@@ -23,6 +29,9 @@ const num = (s: string) => (/^-?[\d.]+(\/\d+)?$/.test(s) ? display(s.replace('-'
 /** The version of a generator, technique or card that's in the app now. */
 const current = (id: string): number | undefined => {
   if (isVocab(id)) return wordVersion(id.split('#')[0])
+  if (isSpelling(id)) return spellingVersion(id)
+  if (isTrivia(id)) return factVersion(id)
+  if (isRiddle(id)) return riddleVersion(id)
   const card = cardById.get(id)
   return card ? card.v ?? 1 : byId.get(id)?.v ?? mathById.get(id)?.v ?? (englishSkill.has(id) ? englishVersion(id) : undefined) ?? genById.get(id)?.v
 }
@@ -53,6 +62,13 @@ function wordQuestion(item: string): { prompt: string; ans: string } | null {
   return { prompt: p.prompt, ans: p.answer.text }
 }
 
+/** A spelling word's or a fact's question, once its bank is in. */
+function bankQuestion(id: string): { prompt: string; ans: string } | null {
+  if (isSpelling(id)) { const p = spellingsLoaded() && findSpelling(id) ? makeSpelling(id) : null; return p && { prompt: p.prompt, ans: p.answer.text } }
+  const f = isTrivia(id) && factsLoaded() ? findFact(id) : undefined
+  return f ? { prompt: f.ask, ans: f.right } : null
+}
+
 /** An answer marked "I was right" or reported. */
 export function markedRow(e: Stored): MarkedRow | null {
   if (e.k === 'at') {
@@ -65,8 +81,8 @@ export function markedRow(e: Stored): MarkedRow | null {
     }
   }
   if (e.k !== 'rv') return null
-  if (isVocab(e.card)) {
-    const q = replaced(`${e.item}@${e.cv}`) ? null : wordQuestion(e.item), resp = e.resp || 'nothing'
+  if (isVocab(e.card) || isSpelling(e.card) || isTrivia(e.card)) {
+    const q = replaced(`${e.item}@${e.cv}`) ? null : isVocab(e.card) ? wordQuestion(e.item) : bankQuestion(e.item), resp = e.resp || 'nothing'
     return q && { ...q, resp, from: `${e.item}, version ${e.cv}`, report: (note) => reportLine({ gen: `${e.item}@${e.cv}`, prompt: q.prompt, ans: q.ans, resp, note }) }
   }
   const card = cardById.get(e.card), gen = `${e.card}@${e.cv}`
@@ -83,8 +99,8 @@ export function flaggedRow(key: string, x: Derived['items'][string]): { title: s
   const card = cardById.get(tech), tier = t === undefined ? undefined : Number(t)
   const range = tier === undefined ? undefined : byId.get(tech)?.ranges[tier - 1]
   return {
-    title: card ? card.q : isVocab(tech) ? wordQuestion(tech)?.prompt ?? `A question about ${titleOf(tech.split('#')[0])}` : titleOf(tech),
-    detail: `${range ? `${range}: missed` : 'Missed'} ${x.wrong} of ${x.n} though expected right. From ${card || isVocab(tech) ? `${card ? 'card ' : ''}${tech}, version ${v}` : `${gen}, tier ${tier}`}.`,
+    title: card ? card.q : isSpelling(tech) || isTrivia(tech) ? bankQuestion(tech)?.prompt ?? `A question about ${titleOf(tech)}` : isVocab(tech) ? wordQuestion(tech)?.prompt ?? `A question about ${titleOf(tech.split('#')[0])}` : titleOf(tech),
+    detail: `${range ? `${range}: missed` : 'Missed'} ${x.wrong} of ${x.n} though expected right. From ${card || isVocab(tech) || isSpelling(tech) || isTrivia(tech) ? `${card ? 'card ' : ''}${tech}, version ${v}` : `${gen}, tier ${tier}`}.`,
     report: reportLine({ gen, ...(tier === undefined ? {} : { tier }), note: `missed ${x.wrong} of ${x.n}, mean predicted ${(x.p / x.n).toFixed(2)}` }),
   }
 }

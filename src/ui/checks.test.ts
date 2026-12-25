@@ -5,6 +5,8 @@ import { makeMath, mathById } from '../gen/math/index.ts'
 import { answerText } from '../subjects/items.ts'
 import type { Stored } from '../sync/events.ts'
 import '../gen/words/load-now.ts'
+import '../gen/spelling/load-now.ts'
+import '../gen/trivia/load-now.ts'
 import { flaggedRow, markedRow } from './checks.ts'
 
 describe('questions to check', () => {
@@ -50,6 +52,15 @@ describe('questions to check', () => {
     expect(markedRow({ ...e, item: 'vo.zyzzyva#t2', card: 'vo.zyzzyva' } as Stored)).toBeNull()
     expect(flaggedRow('vo.p.re#q0@1', { n: 4, wrong: 3, p: 3.6 })).toMatchObject({ title: expect.stringContaining('recede'), detail: 'Missed 3 of 4 though expected right. From vo.p.re#q0, version 1.' })
     expect(flaggedRow('vo.mitigate#t2@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()
+  })
+  it('asks a spelling word’s and a fact’s question again from its bank', () => {
+    const sp = { k: 'rv', id: 'waaaaa_000005', t: 5, card: 'sp.necessary', item: 'sp.necessary', skill: 'sp.words', b: 0, cv: 1, g: 1, ok: false, ms: 900, resp: 'neccessary' } as Stored
+    expect(markedRow(sp)).toMatchObject({ ans: 'necessary', resp: 'neccessary', from: 'sp.necessary, version 1', prompt: expect.stringMatching(/It means “needed”\.$/) })
+    const tr = { ...sp, card: 'tr.venus-sunrise', item: 'tr.venus-sunrise', skill: 'tr.facts', g: null, resp: 'In the east' } as Stored
+    expect(markedRow(tr)).toMatchObject({ prompt: 'If you could stand on Venus, where would the Sun come up?', ans: 'In the west', resp: 'In the east' })
+    expect(markedRow({ ...tr, card: 'tr.zyzzyva', item: 'tr.zyzzyva' } as Stored)).toBeNull()
+    expect(flaggedRow('sp.necessary@1', { n: 4, wrong: 3, p: 3.6 })).toMatchObject({ title: expect.stringContaining('Spell the missing word.'), detail: 'Missed 3 of 4 though expected right. From sp.necessary, version 1.' })
+    expect(flaggedRow('sp.necessary@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()
   })
   it('drops rows whose card or generator has moved on', () => {
     expect(flaggedRow('ftc.c.tip@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()

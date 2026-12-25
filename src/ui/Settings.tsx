@@ -27,7 +27,7 @@ export function SettingsScreen() {
   useEffect(() => { void navigator.storage?.persisted?.().then(setPersisted) }, [])
 
   const set = (key: string, val: unknown) => void store.record({ k: 'st', key, val })
-  const toggle = (key: 'timer' | 'shortcuts' | 'paused' | 'math' | 'english' | 'words' | 'ftc', label: string, help: string) => (
+  const toggle = (key: 'timer' | 'shortcuts' | 'paused' | 'math' | 'english' | 'words' | 'spelling' | 'trivia' | 'ftc', label: string, help: string) => (
     <label className="toggle">
       <span>{label}<small>{help}</small></span>
       <input type="checkbox" checked={s[key]} onChange={(e) => set(key, e.target.checked)} />
@@ -79,6 +79,8 @@ export function SettingsScreen() {
         {s.math && <CourseChoice value={courseNow(d)} onPick={(c) => set(COURSE_KEY, c)} />}
         {toggle('english', 'English', 'Grammar, punctuation and joining sentences so far, with vocabulary under its own switch below: a short check of what you know, then lessons and practice with gaps first, and reviews. It takes less of a session than math does.')}
         {toggle('words', 'Word of the day', 'A session ends with one new word, and the words you’ve met come back in reviews, where you type them. With English on, word parts like “re-” and “port” come up now and then too.')}
+        {toggle('spelling', 'Spelling', 'A pattern that trips people up and a few words that have it, about twice a week, in sessions with time to spare. Words you miss come back in reviews. There’s always more under Games and puzzles.')}
+        {toggle('trivia', 'Trivia', 'A session ends with one quick fact. One you miss is asked once more a few days later.')}
         {toggle('ftc', 'FTC drive coaching', 'Match-day cards in reviews, a few new ones a day, FTC practice twice a week (three times in the week before an event), and the Coach screen. Turn it off when the season ends.')}
       </section>
 

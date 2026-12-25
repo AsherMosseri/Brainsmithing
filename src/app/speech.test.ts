@@ -1,0 +1,71 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { currentVoice, pickVoice, say, START_MS, stop, type Voice } from './speech.ts'
+
+const voice = (name: string, lang: string, o: Partial<Voice> = {}): Voice => ({ name, lang, localService: true, default: false, ...o })
+
+describe('the voice', () => {
+  it('is an English one on the device, American first, then the device’s own pick', () => {
+    const us = voice('Samantha', 'en-US'), gb = voice('Daniel', 'en-GB', { default: true })
+    expect(pickVoice([gb, us])).toBe(us)
+    expect(pickVoice([gb, voice('Paulina', 'es-MX')])).toBe(gb)
+    expect(pickVoice([voice('Android', 'en_US')])?.name).toBe('Android')
+  })
+  it('is never one that sends the words to a service, nor another language’s, nor a joke when there’s a real one', () => {
+    expect(pickVoice([voice('Cloud', 'en-US', { localService: false }), voice('Monica', 'es-ES')])).toBeNull()
+    expect(pickVoice([voice('Bubbles', 'en-US'), voice('Karen', 'en-AU')])?.name).toBe('Karen')
+    expect(pickVoice([])).toBeNull()
+  })
+})
+
+class Utter { voice: unknown; lang = ''; rate = 1; onstart?: () => void; onend?: () => void; onerror?: (e: { error: string }) => void; text: string; constructor(text: string) { this.text = text } }
+describe('saying something', () => {
+  let queue: Utter[] = [], voices: Voice[] = [], cancels = 0
+  beforeEach(() => {
+    vi.useFakeTimers()
+    queue = []; cancels = 0; voices = [voice('Samantha', 'en-US')]
+    const speechSynthesis = { get speaking() { return queue.length > 0 }, pending: false, getVoices: () => voices, speak: (u: Utter) => queue.push(u), cancel: () => { cancels++; queue = [] } }
+    vi.stubGlobal('window', { speechSynthesis, SpeechSynthesisUtterance: Utter })
+    vi.stubGlobal('SpeechSynthesisUtterance', Utter)
+  })
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
+
+  it('says each part in turn and tells when the last one ends', () => {
+    const done = vi.fn()
+    say(['rhythm', 'The rhythm was steady.', 'rhythm'], done)
+    expect(queue.map((u) => u.text)).toEqual(['rhythm', 'The rhythm was steady.', 'rhythm'])
+    expect(queue[0].lang).toBe('en-US')
+    queue[0].onstart?.()
+    vi.advanceTimersByTime(START_MS * 3)
+    expect(done).not.toHaveBeenCalled()
+    queue[2].onend?.()
+    expect(done.mock.calls).toEqual([['said']])
+  })
+  it('fails when there’s no voice, when it errs, and when it never starts', () => {
+    const a = vi.fn(), b = vi.fn(), c = vi.fn()
+    voices = []
+    expect(currentVoice()).toBeNull()
+    say(['x'], a)
+    expect(a).toHaveBeenCalledWith('failed')
+    voices = [voice('Samantha', 'en-US')]
+    say(['x'], b)
+    queue[0].onerror?.({ error: 'synthesis-failed' })
+    expect(b).toHaveBeenCalledWith('failed')
+    say(['x'], c)
+    vi.advanceTimersByTime(START_MS)
+    expect(c.mock.calls).toEqual([['failed']])
+  })
+  it('stops for stop(), and for the next thing said, without calling that a failure', () => {
+    const a = vi.fn(), b = vi.fn()
+    say(['x'], a)
+    const old = queue[0]
+    say(['y'], b)
+    old.onerror?.({ error: 'interrupted' })
+    expect(a.mock.calls).toEqual([['stopped']])
+    const now = queue[0]
+    stop()
+    now.onerror?.({ error: 'canceled' })
+    vi.advanceTimersByTime(START_MS * 2)
+    expect(b.mock.calls).toEqual([['stopped']])
+    expect(cancels).toBe(2)
+  })
+})

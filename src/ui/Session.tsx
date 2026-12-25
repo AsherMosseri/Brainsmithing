@@ -34,13 +34,19 @@ import { BLANK } from '../gen/english/blank.ts'
 import { ENGLISH, isEnglish } from '../subjects/english/catalog.ts'
 import { findPart, findWord, loadWords } from '../gen/words/words.ts'
 import { isPart, isVocab } from '../subjects/words/catalog.ts'
+import { findFamily, loadSpellings } from '../gen/spelling/spelling.ts'
+import { isFamily, SPELLING } from '../subjects/spelling/catalog.ts'
+import { loadFacts } from '../gen/trivia/trivia.ts'
+import { isTrivia } from '../subjects/trivia/catalog.ts'
 import { courseNow, isMath, MATH } from '../subjects/math/catalog.ts'
 import { checkIsLater } from '../subjects/math/check.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
 import { likelyInput, useApp, useDerived, useNow, useSettings } from './ctx.tsx'
 import { arrive, focusIsFree } from './focus.ts'
-import { blockLabel, marksAloud, missText, shown, titleOf, yoursText } from './format.ts'
+import { blockLabel, FAMILY_NOTE, marksAloud, MISHEARD, missText, RATING_LABEL, shown, titleOf, yoursText } from './format.ts'
+import { HearWord } from './Hear.tsx'
+import { useHearing } from './hearing.ts'
 import { Arrow, Backspace, Miss, Right } from './icons.tsx'
 import { CourseChoice } from './CourseChoice.tsx'
 import { capital } from './drawn.ts'
@@ -54,7 +60,7 @@ import { medianMs } from '../engine/timing.ts'
 type State =
   | { k: 'loading' }
   | { k: 'copy' }
-  /** The story problems, the English sentences or the words, files of their own, didn't load. */
+  /** The story problems, the English sentences, the words, the spelling words or the facts, files of their own, didn't load. */
   | { k: 'unloaded' }
   | { k: 'run'; run: MentalSession; view: View }
 
@@ -75,7 +81,7 @@ export function SessionScreen() {
     started.current = true
     void (async () => {
       // Before anything is planned or resumed: any math in the session may be a story, and a swap can bring either subject in. The words are picked as it goes.
-      try { await Promise.all([loadStories(), loadEnglish(), loadWords()]) } catch { setSt({ k: 'unloaded' }); return }
+      try { await Promise.all([loadStories(), loadEnglish(), loadWords(), loadSpellings(), loadFacts()]) } catch { setSt({ k: 'unloaded' }); return }
       // Time against the input this device has a baseline for, if either has one.
       const usable = baselineInput(store.derived, store.writer, inp.current)
       if (usable) inp.current = usable
@@ -130,7 +136,7 @@ function Runner({ run, first, onPause }: { run: MentalSession; first: View; onPa
 function Screen({ run, view, busy, step, onPause }: { run: MentalSession; view: View; busy: boolean; step: (f: () => Promise<View>) => Promise<void>; onPause: () => void }) {
   switch (view.type) {
     case 'item':
-      return <ItemScreen key={`${view.n}:${view.served.seed}`} run={run} view={view} onNext={() => void step(() => run.next())} onPause={onPause} />
+      return <ItemScreen key={`${view.n}:${view.served.seed}`} run={run} view={view} onNext={() => void step(() => run.next())} onSkip={() => void step(() => run.skipFact())} onPause={onPause} />
     case 'explain':
       // Keyed: two new cards in a row are two screens, and the second takes focus like the first.
       return <ExplainScreen key={view.served.slot.tech} view={view} onNext={() => void step(() => run.next())} onPause={onPause} />
@@ -171,7 +177,7 @@ function ShortcutSheet() {
   }, [open])
   if (!open) return null
   const rows: [string, string][] = [
-    ['0 to 9, minus, point', 'Type the answer'], ['/', 'The bar in a fraction, like 3/4'], ['Space', 'The gap in a mixed number, like 2 3/4'], ['Backspace', 'Delete a digit'], ['Enter', 'Check, then go on'], ['1 to 4', 'Pick a choice: 1 is Yes and 2 is No'],
+    ['0 to 9, minus, point', 'Type the answer'], ['/', 'The bar in a fraction, like 3/4'], ['Space', 'The gap in a mixed number, like 2 3/4; or hear a spelling word'], ['Backspace', 'Delete a digit'], ['Enter', 'Check, then go on'], ['1 to 4', 'Pick a choice: 1 is Yes and 2 is No'],
     ['^ and S', 'A power, or a square root, in algebra'], ['Arrows, Space', 'Move in algebra; Space leaves a box'], ['Arrow keys', 'Move the mark on a picture'],
     ['A to Z', 'Type a word'], ['H', 'Show steps (first lesson items)'], ['Esc', 'Pause'], ['?', 'This list'],
   ]
@@ -286,7 +292,7 @@ function StepList({ steps, hideLast = 0, off, ref }: { steps: Step[]; hideLast?:
   )
 }
 
-function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: Extract<View, { type: 'item' }>; onNext: () => void; onPause: () => void }) {
+function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession; view: Extract<View, { type: 'item' }>; onNext: () => void; onSkip: () => void; onPause: () => void }) {
   const s = useSettings()
   const d = useDerived()
   const now = useNow()
@@ -305,8 +311,10 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const [entry, setEntry] = useState<Entry>(EMPTY)
   // Answered on the picture: the mark is a place on it, and the answer is what that place stands for.
   const board = problem.answer.kind === 'spot' && markable(problem.diagram) ? problem.diagram : null
-  // A word, typed in a box of its own with the device's keyboard: the one answer the app's own keys can't give.
-  const word = problem.answer.kind === 'word' ? problem.answer : null
+  // A word, typed in a box of its own with the device's keyboard: the one answer the app's own keys can't give. A spelling word can be heard too.
+  const word = problem.answer.kind === 'word' || problem.answer.kind === 'spell' ? problem.answer : null
+  const spelling = problem.answer.kind === 'spell' ? problem.answer : null
+  const fact = isTrivia(slot.tech)
   const box = useRef<HTMLInputElement>(null)
   const pad: PadKind = problem.answer.kind === 'frac' ? 'fraction' : problem.answer.kind === 'mixed' ? 'mixed' : 'keypad'
   const [revealed, setRevealed] = useState(false)
@@ -316,6 +324,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   const [spot, setSpot] = useState<Spot | null>(null)
   const [hint, setHint] = useState(false)
   const [fb, setFb] = useState<Feedback | null>(null)
+  const hearing = useHearing(spelling, fb !== null)
   // The right value, not yet in the form asked for (6/8 for 3/4): said, never scored, until it's typed again.
   const [form, setForm] = useState<ReturnType<typeof formToFix>>(null)
   // The answer as checked; keys pressed while it saves don't change it.
@@ -340,9 +349,9 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
   // The optional timer counts down from twice this trick's median time; it never grades.
   const times = d.skills[served.skill]?.times ?? []
   const median = times.length >= 3 ? medianMs(times) : null
-  // Math, English and words are never timed: no countdown there.
+  // Math, English, words, spelling and facts are never timed: no countdown there.
   const math = isMath(served.skill), english = isEnglish(served.skill), vocab = isVocab(served.skill)
-  const timed = !math && !english && !vocab && countdownShown({ timer: s.timer, block: view.block, calm })
+  const timed = !math && !english && !vocab && !spelling && !fact && countdownShown({ timer: s.timer, block: view.block, calm })
   const [left, setLeft] = useState<number | null>(null)
   useEffect(() => {
     if (!timed || median === null || fb) return
@@ -404,6 +413,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
     else if (a.do === 'choose' && self) void check(SELF_RATINGS[a.n - 1])
     else if (a.do === 'choose' && options) choose(options[a.n - 1], 'kbd')
     else if (a.do === 'choose') choose(a.n === 1 ? 'yes' : 'no', 'kbd')
+    else if (a.do === 'reveal' && spelling) hearing.hear()
     else if (a.do === 'reveal') reveal()
     else if (a.do === 'check') void check()
     else if (a.do === 'hint') showHint()
@@ -420,7 +430,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
 
   // The trick's name shows only in blocks about one trick (lessons, refreshers, blocked practice). Mixed rounds are for picking the method, and a name would also give the decoys away.
   // A card's topic always shows: cards have no decoys to give away.
-  const showSkill = (served.card !== undefined && !isPart(served.card)) || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
+  const showSkill = (served.card !== undefined && !isPart(served.card) && !fact && view.subject !== SPELLING) || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
   return (
     <div className={`screen session${fb ? ' answered-pad' : ''}`}>
       <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
@@ -471,11 +481,14 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
             ))}
           </div>
         ) : word ? (
-          // A form of its own, so the keyboard's Go checks. Nothing here suggests, corrects or capitalizes.
-          <form className="word-box" onSubmit={(e) => { e.preventDefault(); if (ready && !fb) void check() }}>
-            <input ref={box} type="text" name="word" aria-label="Your answer" value={raw} readOnly={!!fb || busy} onChange={(e) => spell(e.target.value, likelyInput())}
-              autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go" maxLength={40} />
-          </form>
+          <>
+            {spelling && !fb && <HearWord answer={spelling} h={hearing} hint={<Hint k="Space" />} />}
+            {/* A form of its own, so the keyboard's Go checks. Nothing here suggests, corrects or capitalizes. */}
+            <form className="word-box" onSubmit={(e) => { e.preventDefault(); if (ready && !fb) void check() }}>
+              <input ref={box} type="text" name="word" aria-label="Your answer" value={raw} readOnly={!!fb || busy} onChange={(e) => spell(e.target.value, likelyInput())}
+                autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go" maxLength={40} />
+            </form>
+          </>
         ) : algebra ? (
           <>
             <MathAnswer entry={entry} word={capital(raw)} done={!!fb} />
@@ -493,7 +506,10 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
           <div className="hint-row"><button type="button" className="linkish" onClick={showHint}>Show steps{s.shortcuts && <Hint k="H" />}</button></div>
         )}
         {word && !fb && (
-          <div className="hint-row"><button type="button" className="linkish" disabled={busy} onClick={() => void check('')}>I don’t remember it</button></div>
+          <div className="hint-row"><button type="button" className="linkish" disabled={busy} onClick={() => void check('')}>{spelling ? 'I’m not sure' : 'I don’t remember it'}</button></div>
+        )}
+        {fact && !fb && (
+          <div className="hint-row"><button type="button" className="linkish" disabled={busy} onClick={onSkip}>Not today</button></div>
         )}
         {view.canSkip && !fb && (
           <div className="hint-row"><button type="button" className="linkish" disabled={busy} onClick={() => void check(NOT_LEARNED)}>I haven’t learned this</button></div>
@@ -514,9 +530,10 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
                 {!fb.ok && !self && !options && sent && <p className="yours">{word ? `You wrote “${sent.trim()}”.` : algebra ? <MathText>{algebraYours(sent)}</MathText> : yoursText(sent, board !== null)}</p>}
                 {fb.slip && <p className="slip"><MathText>{fb.slip}</MathText></p>}
                 {fb.note && <p className="slip">{fb.note}</p>}
-                {options && fb.steps.map((x) => <p key={x.text} className="slip">{x.text}</p>)}
+                {(options || (spelling && !fb.ok)) && fb.steps.map((x) => <p key={x.text} className="slip">{x.text}</p>)}
                 {!options && !word && (!fb.ok || served.card !== undefined) && fb.steps.length > 0 && <StepList steps={fb.steps} off={fb.misstep} />}
                 {fb.retry && <p className="gate-note">It comes back later in this session.</p>}
+                {fb.again && <p className="gate-note">It’s asked once more in a few days, and then it’s done with.</p>}
                 {fb.gate === 'passed' && <p className="gate-note">Lesson passed. {titleOf(slot.tech)} now comes back in reviews.</p>}
                 {fb.gate === 'failed' && <p className="gate-note">Not passed yet. A fresh set of six comes next, with the explanation first.</p>}
                 {fb.gate === 'setback' && <p className="gate-note">That’s enough of this {math || english ? 'skill' : 'trick'} for today. It comes back tomorrow.</p>}
@@ -528,7 +545,7 @@ function ItemScreen({ run, view, onNext, onPause }: { run: MentalSession; view: 
           </div>
           {fb && !fb.never && (
             <div className="fb-actions">
-              {!fb.ok && !self && sent && <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('right')}>{fixed === 'right' ? 'Counted as right' : 'I was right'}</button>}
+              {!fb.ok && !self && !fact && sent && <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('right')}>{fixed === 'right' ? 'Counted as right' : 'I was right'}</button>}
               <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('report')}>{fixed === 'report' ? 'Reported' : 'Report a problem'}</button>
             </div>
           )}
@@ -557,9 +574,9 @@ const FORM_NOTE = {
   'simplify-mixed': 'Right value. Now simplify the fraction part: its top and bottom still share a factor.',
   'other-word': 'That means nearly the same. The word here is a different one: try again from its first letter.',
   'other-form': 'That’s from the same word. This sentence takes another form of it.',
+  misheard: MISHEARD,
 } as const
 
-const RATING_LABEL: Record<SelfRating, string> = { got: 'Got it', close: 'Close', missed: 'Missed' }
 
 /** Algebra in a sentence: what the answer was, and what was typed. */
 const inFull = (a: AlgebraAnswer) => (a.form === 'solutions' ? a.text.split(', ').map((x) => `x = ${x}`).join(' or ') : a.text)
@@ -571,6 +588,7 @@ const answerShown = (a: ItemAnswer): ReactNode => a.kind === 'math' ? (WORD_ANSW
 
 function ExplainScreen({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   if (isPart(view.served.slot.tech)) return <PartExplain view={view} onNext={onNext} onPause={onPause} />
+  if (isFamily(view.served.slot.tech)) return <FamilyExplain view={view} onNext={onNext} onPause={onPause} />
   if (view.block === 'new' || view.block === 'dive') return <FtcExplain view={view} onNext={onNext} onPause={onPause} />
   if (isEnglish(view.served.slot.tech)) return <EnglishExplain view={view} onNext={onNext} onPause={onPause} />
   return <TrickExplain view={view} onNext={onNext} onPause={onPause} />
@@ -723,6 +741,32 @@ function PartExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'e
     </div>
   )
 }
+
+/** A spelling pattern, before a few words that have it. The words themselves come next, so none is shown. */
+function FamilyExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
+  const s = useSettings()
+  const family = findFamily(view.served.slot.tech)!
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { arrive(heading.current) }, [])
+  useKeys({ single: s.shortcuts, input: null }, (a) => {
+    if (a.do === 'check' || a.do === 'reveal') onNext()
+    else if (a.do === 'pause') onPause()
+  })
+  return (
+    <div className="screen session">
+      <SessHead label="Spelling" onPause={onPause} />
+      <div className="item">
+        <h1 ref={heading} tabIndex={-1} className="page-title">{family.title}</h1>
+        <p className="explain-text">{family.idea}</p>
+        <p className="lead">{FAMILY_NOTE}</p>
+      </div>
+      <div className="actionbar">
+        <button type="button" className="primary" onClick={onNext}>Try a few<Hint k="Enter" /></button>
+      </div>
+    </div>
+  )
+}
+
 const KIND = { prefix: 'A prefix', suffix: 'A suffix', root: 'A root' } as const
 
 /** The word of the day. Passing over it, for today or for good, is a plain link and costs nothing. */

@@ -244,7 +244,7 @@ describe('resuming with English in the session', () => {
     await w.run([part()]).start()
     expect(w.saved!.v).toBe(4)
     expect(MentalSession.restore(w.deps(), w.saved!)).not.toBeNull()
-    expect(MentalSession.restore(w.deps(), { ...w.saved!, v: 6 as 5 })).toBeNull()
+    expect(MentalSession.restore(w.deps(), { ...w.saved!, v: 7 as 6 })).toBeNull()
     const old = structuredClone(w.saved!)
     delete old.recentEn
     expect(MentalSession.restore(w.deps(), { ...old, v: 3 })).not.toBeNull()

@@ -1471,3 +1471,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D187: Words are a subject and a switch of their own; FOLD_VERSION stays 11, and a session with words is saved as version 5.
 - D188: A separate check reads every word question from its printed words, and a packet of them all goes to a blind reader.
 - D189: The word bank is a file of its own that works offline, with a searchable list of words met.
+- D190: A trivia bank of our own, 400 facts, each checked against a page listed in `data/trivia/sources.json`.
+- D191: One fact ends the session after the word of the day; a missed one is asked once more three days later, then dropped. The 3-fact warm-up burst isn't built yet.
+- D192: 120 riddles, thought about and self-rated, from Games and puzzles only.
+- D193: Spelling goes by pattern, 293 words in 18 families, with homophones left to English.
+- D194: Dictation uses a voice on the device, only when asked; with none, the first letter shows beside the sentence and the meaning.
+- D195: A spelling word right the first time is done for good; a missed one gets a card.
+- D196: New spelling words come only in time a finished plan leaves over: about 7 minutes a week at 20 and 30 minutes, 2 at 10, where most are reached from Games and puzzles.
+- D197: Trivia, riddles and spelling are a group in Games and puzzles, "Words and facts".
+- D198: FOLD_VERSION stays 11, and a session with spelling or a fact is saved as version 6.
+- D199: The three banks are files of their own that work offline, checked by separate code and by a blind packet.

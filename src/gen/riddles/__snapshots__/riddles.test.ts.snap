@@ -1,0 +1,606 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the riddles > stay the same riddle for the same id, unless the version is bumped 1`] = `
+[
+  [
+    "rd.towel",
+    "What gets wetter the more it dries?",
+    "A towel",
+  ],
+  [
+    "rd.letter-m",
+    "What comes once in a minute, twice in a moment, and never in a thousand years?",
+    "The letter M",
+  ],
+  [
+    "rd.number-x",
+    "I’m a number between 1 and 10. Add me to myself or multiply me by myself, and you get the same thing. What am I?",
+    "2",
+  ],
+  [
+    "rd.ladder-boat",
+    "A ship’s rope ladder has its bottom rung just touching the water. The tide comes in and rises 4 feet. How many rungs go under?",
+    "None",
+  ],
+  [
+    "rd.footsteps",
+    "The more of them you take, the more you leave behind. What are they?",
+    "Footsteps",
+  ],
+  [
+    "rd.hole",
+    "What gets bigger the more you take away from it?",
+    "A hole",
+  ],
+  [
+    "rd.letter-e",
+    "I’m at the start of the end and the end of time. What am I?",
+    "The letter E",
+  ],
+  [
+    "rd.half-of-eight",
+    "How can half of 8 be 0?",
+    "Cut the figure 8 in half across the middle, and each half is a 0",
+  ],
+  [
+    "rd.rooster",
+    "A rooster sits on the peak of a barn and lays an egg. Which side does it roll down?",
+    "Neither, since roosters don’t lay eggs",
+  ],
+  [
+    "rd.echo",
+    "I answer whenever I’m called, but I never speak first. What am I?",
+    "An echo",
+  ],
+  [
+    "rd.shadow",
+    "I follow you all day in the sun, copy every move, and disappear when it’s dark. What am I?",
+    "Your shadow",
+  ],
+  [
+    "rd.short",
+    "What five-letter word becomes shorter when you add two letters to it?",
+    "Short",
+  ],
+  [
+    "rd.clock",
+    "What has a face and two hands, but no arms or legs?",
+    "A clock",
+  ],
+  [
+    "rd.months-28",
+    "How many months have 28 days?",
+    "All twelve",
+  ],
+  [
+    "rd.match-first",
+    "You’re in a cold, dark cabin with one match, a candle, a wood stove, and an oil lamp. What do you light first?",
+    "The match",
+  ],
+  [
+    "rd.needle",
+    "What has one eye but can’t see?",
+    "A needle",
+  ],
+  [
+    "rd.incorrectly",
+    "Which word in the dictionary is spelled incorrectly?",
+    "Incorrectly",
+  ],
+  [
+    "rd.comb",
+    "What has teeth but can’t bite?",
+    "A comb",
+  ],
+  [
+    "rd.take-apples",
+    "There are five apples on the table and you take away three. How many do you have now?",
+    "Three",
+  ],
+  [
+    "rd.daughters",
+    "Two mothers and two daughters share three muffins, and each eats a whole one. How?",
+    "They’re a grandmother, a mother, and a daughter",
+  ],
+  [
+    "rd.table",
+    "What has four legs but can’t walk?",
+    "A table",
+  ],
+  [
+    "rd.queue",
+    "Which five-letter word sounds the same if you take away its last four letters?",
+    "Queue",
+  ],
+  [
+    "rd.bottle",
+    "What has a neck but no head?",
+    "A bottle",
+  ],
+  [
+    "rd.sheep",
+    "A farmer has 17 sheep, and all but 9 wander off. How many are still there?",
+    "Nine",
+  ],
+  [
+    "rd.letter-elevator",
+    "A child who lives on the tenth floor rides the elevator up only to the seventh and takes the stairs from there, unless it’s raining. Why?",
+    "The child can’t reach the button for ten, except with an umbrella",
+  ],
+  [
+    "rd.piano",
+    "What has dozens of keys but can’t open a single door?",
+    "A piano",
+  ],
+  [
+    "rd.post-office",
+    "What starts with P, ends with E, and has thousands of letters?",
+    "A post office",
+  ],
+  [
+    "rd.book",
+    "What has a spine but no bones?",
+    "A book",
+  ],
+  [
+    "rd.river",
+    "What has a mouth but never talks, and a bed but never sleeps?",
+    "A river",
+  ],
+  [
+    "rd.seven-even",
+    "I’m an odd number. Take away one letter and I become even. What number am I?",
+    "Seven",
+  ],
+  [
+    "rd.dirt",
+    "How much dirt is in a hole that’s two feet deep and two feet wide?",
+    "None",
+  ],
+  [
+    "rd.basketball-score",
+    "Without knowing the teams, someone can tell you the score of any basketball game before it starts, and is always right. How?",
+    "Before it starts, the score is 0 to 0",
+  ],
+  [
+    "rd.stamp",
+    "What travels all over the world but stays in one corner?",
+    "A postage stamp",
+  ],
+  [
+    "rd.forty",
+    "What number’s name has its letters in alphabetical order?",
+    "Forty",
+  ],
+  [
+    "rd.candle",
+    "I’m tall when I’m young and short when I’m old. What am I?",
+    "A candle",
+  ],
+  [
+    "rd.birthday-two",
+    "How many birthdays does the average person have?",
+    "One",
+  ],
+  [
+    "rd.truck-bridge",
+    "A truck is stuck under a bridge, just an inch too tall to go through. A child tells the driver how to get out without harm to either. What’s the idea?",
+    "Let some air out of the tires",
+  ],
+  [
+    "rd.secret",
+    "If you have it, you want to share it. Once you share it, you don’t have it. What is it?",
+    "A secret",
+  ],
+  [
+    "rd.smiles",
+    "Which word has a mile between its first letter and its last?",
+    "Smiles",
+  ],
+  [
+    "rd.promise",
+    "What can you break without touching it?",
+    "A promise",
+  ],
+  [
+    "rd.stairs-snail",
+    "A snail climbs a 10-foot post. Each day it goes up 3 feet, and each night it slips back 2. On which day does it reach the top?",
+    "The eighth day",
+  ],
+  [
+    "rd.chess-five",
+    "Two friends played five games of chess, and each won the same number, with no ties. How can that be?",
+    "They weren’t playing against each other",
+  ],
+  [
+    "rd.name",
+    "What belongs to you, but other people use it more than you do?",
+    "Your name",
+  ],
+  [
+    "rd.envelope",
+    "What starts with E, ends with E, and usually has just one letter in it?",
+    "An envelope",
+  ],
+  [
+    "rd.age",
+    "What goes up and never comes down?",
+    "Your age",
+  ],
+  [
+    "rd.lily",
+    "A patch of lily pads doubles in size every day and covers a pond on day 48. On what day did it cover half?",
+    "Day 47",
+  ],
+  [
+    "rd.river-dry",
+    "Without a bridge, a boat, or a swim, two people cross a river and stay dry. How?",
+    "The river was frozen, and they walked across the ice",
+  ],
+  [
+    "rd.silence",
+    "What is so easily broken that saying its name breaks it?",
+    "Silence",
+  ],
+  [
+    "rd.stone",
+    "Take two letters away from a five-letter word, and you have one left. What’s the word?",
+    "Stone",
+  ],
+  [
+    "rd.map",
+    "I have cities but no houses, forests but no trees, and rivers but no water. What am I?",
+    "A map",
+  ],
+  [
+    "rd.egg",
+    "What do you have to break before you can use it?",
+    "An egg",
+  ],
+  [
+    "rd.siblings",
+    "In a family, each of four sisters has one brother. How many children are there?",
+    "Five",
+  ],
+  [
+    "rd.ball-back",
+    "How can you throw a ball as hard as you can and have it come back to you, with no wall, string, or person to send it?",
+    "Throw it straight up",
+  ],
+  [
+    "rd.teapot",
+    "What starts with T, ends with T, and has T in it?",
+    "A teapot",
+  ],
+  [
+    "rd.sponge",
+    "What’s full of holes but still holds water?",
+    "A sponge",
+  ],
+  [
+    "rd.stairs",
+    "What goes up and down without ever moving?",
+    "Stairs",
+  ],
+  [
+    "rd.nines",
+    "How many times do you write the digit 9 when you write the numbers from 1 to 100?",
+    "20",
+  ],
+  [
+    "rd.twins-not",
+    "Two girls have the same parents and were born in the same hour of the same day, but they aren’t twins. How can that be?",
+    "They’re two of three triplets",
+  ],
+  [
+    "rd.bark",
+    "A tree has it on the outside and a dog has it on the inside until something moves in the yard. What is it?",
+    "Bark",
+  ],
+  [
+    "rd.umbrella",
+    "What goes up when the rain comes down?",
+    "An umbrella",
+  ],
+  [
+    "rd.fence",
+    "What runs all the way around a yard without moving?",
+    "A fence",
+  ],
+  [
+    "rd.ring",
+    "A bell does it, a bathtub gets one, and a finger can wear one. What’s the word?",
+    "Ring",
+  ],
+  [
+    "rd.socks",
+    "In a dark drawer are ten black socks and ten white ones. How many do you have to take out to be sure of a matching pair?",
+    "Three",
+  ],
+  [
+    "rd.field-carrots",
+    "Two pebbles, a carrot, and a scarf are lying together on a lawn. Nobody dropped them there. How did they get there?",
+    "They were on a snowman that melted",
+  ],
+  [
+    "rd.mirror",
+    "I show you everything in front of me, but I turn left into right. What am I?",
+    "A mirror",
+  ],
+  [
+    "rd.glove",
+    "What has four fingers and a thumb, but isn’t alive?",
+    "A glove",
+  ],
+  [
+    "rd.bat",
+    "One hangs upside down in a cave, and one leans in a dugout. What one word names both?",
+    "Bat",
+  ],
+  [
+    "rd.eggs-boil",
+    "If it takes 4 minutes to boil one egg, how long does it take to boil three?",
+    "4 minutes",
+  ],
+  [
+    "rd.cup-coffee",
+    "Someone’s ring falls into a full cup of coffee, and the ring stays perfectly dry. How?",
+    "The coffee was dry grounds or beans",
+  ],
+  [
+    "rd.coin",
+    "What has a head and a tail, but no body?",
+    "A coin",
+  ],
+  [
+    "rd.corn",
+    "What has ears but can’t hear?",
+    "A cornfield",
+  ],
+  [
+    "rd.light",
+    "What’s the opposite of dark, the opposite of heavy, and something you turn off to save power?",
+    "Light",
+  ],
+  [
+    "rd.potato",
+    "What has eyes but can’t see, and lives underground?",
+    "A potato",
+  ],
+  [
+    "rd.handshakes",
+    "Four people meet, and each shakes hands once with each of the others. How many handshakes are there?",
+    "Six",
+  ],
+  [
+    "rd.dark-reader",
+    "The power goes out at midnight and there’s no light at all, yet someone goes right on reading a book. How?",
+    "The book is in braille",
+  ],
+  [
+    "rd.fire",
+    "Feed me and I grow. Give me a drink and I’m gone. What am I?",
+    "Fire",
+  ],
+  [
+    "rd.spring",
+    "It’s a season, a source of water, and the part that makes a mattress bounce. What’s the word?",
+    "Spring",
+  ],
+  [
+    "rd.ice",
+    "I’m made of water, but if you put me in water, I float and then disappear. What am I?",
+    "Ice",
+  ],
+  [
+    "rd.cat-corners",
+    "A square room has a cat in each corner. Each cat sees three other cats. How many cats are there?",
+    "Four",
+  ],
+  [
+    "rd.hotel-monopoly",
+    "Someone pushes a car up to a hotel, pays a big rent, and laughs about it. What’s going on?",
+    "It’s a board game",
+  ],
+  [
+    "rd.cloud",
+    "I fly without wings and cry without eyes. What am I?",
+    "A cloud",
+  ],
+  [
+    "rd.second",
+    "What comes just after first and is also gone in the blink of an eye?",
+    "A second",
+  ],
+  [
+    "rd.wind",
+    "You can hear me and feel me, but you can’t see me, and I can slam a door. What am I?",
+    "The wind",
+  ],
+  [
+    "rd.race-second",
+    "You’re in a race and you pass the person in second place. What place are you in now?",
+    "Second",
+  ],
+  [
+    "rd.photo-shoot",
+    "A photographer takes a picture of a lion from three feet away, with no cage or glass between them, and isn’t worried at all. Why not?",
+    "It’s a statue, or a toy",
+  ],
+  [
+    "rd.keyboard",
+    "What has keys but no locks, space but no rooms, and you can enter but not go in?",
+    "A keyboard",
+  ],
+  [
+    "rd.letter-v",
+    "What is right at the center of gravity?",
+    "The letter V",
+  ],
+  [
+    "rd.deck",
+    "I have thirteen hearts, but none of them beats. What am I?",
+    "A deck of cards",
+  ],
+  [
+    "rd.tree",
+    "What puts on more clothes in summer and takes them off for the winter?",
+    "A tree",
+  ],
+  [
+    "rd.letter-w",
+    "What’s at the end of every rainbow?",
+    "The letter W",
+  ],
+  [
+    "rd.cake-eight",
+    "How can you cut a round cake into 8 equal pieces with only 3 cuts?",
+    "Cut a cross from above, then slice once sideways through the middle",
+  ],
+  [
+    "rd.driver-walk",
+    "A bus driver goes the wrong way down a one-way street, right past a police officer, and isn’t stopped. Why?",
+    "The driver was walking",
+  ],
+  [
+    "rd.snowman",
+    "I stand in the yard in a hat and scarf, and the sunshine that cheers you up makes me smaller. What am I?",
+    "A snowman",
+  ],
+  [
+    "rd.noon",
+    "What time of day is spelled the same forward and backward?",
+    "Noon",
+  ],
+  [
+    "rd.tomorrow",
+    "What is always on its way but never arrives?",
+    "Tomorrow",
+  ],
+  [
+    "rd.coins-30",
+    "Two American coins add up to 30 cents, and one of them isn’t a nickel. What are they?",
+    "A quarter and a nickel",
+  ],
+  [
+    "rd.twelve-again",
+    "When is it right to say that 11 plus 2 is 1?",
+    "On a clock",
+  ],
+  [
+    "rd.road",
+    "I go from town to town and through the hills, but I never take a step. What am I?",
+    "A road",
+  ],
+  [
+    "rd.racecar",
+    "Which vehicle is spelled the same coming and going?",
+    "A racecar",
+  ],
+  [
+    "rd.joke",
+    "What can be cracked, made, told, and played?",
+    "A joke",
+  ],
+  [
+    "rd.page-between",
+    "A coin fell out of a book from between pages 25 and 26. Why can’t that be?",
+    "Pages 25 and 26 are two sides of the same sheet",
+  ],
+  [
+    "rd.february-young",
+    "Someone is having a sixth birthday party and is 24 years old. How?",
+    "They were born on February 29",
+  ],
+  [
+    "rd.anchor",
+    "You throw it out when you want to use it and take it in when you don’t. What is it?",
+    "An anchor",
+  ],
+  [
+    "rd.ton",
+    "Turn me around and I weigh a lot. The right way, I’m a refusal. What word am I?",
+    "Not",
+  ],
+  [
+    "rd.library",
+    "I have more stories than any building in town, but you can walk in at the ground floor and be in all of them. What am I?",
+    "A library",
+  ],
+  [
+    "rd.age-double",
+    "When I was 6, my sister was half my age. Now I’m 40. How old is my sister now?",
+    "37",
+  ],
+  [
+    "rd.friday-horse",
+    "Someone rides into town on Friday, stays three days, and rides out on Friday. How?",
+    "The horse is named Friday",
+  ],
+  [
+    "rd.seesaw",
+    "When one end of me is happy to go up, the other has no choice but to go down. What am I?",
+    "A seesaw",
+  ],
+  [
+    "rd.violin-bow",
+    "I’m on a present, on the front of a ship, and in a violinist’s hand. They’re spelled the same but not all said the same. What’s the word?",
+    "Bow",
+  ],
+  [
+    "rd.elevator-what",
+    "I go up and down all day with my mouth opening and closing, but I never eat or say a word. What am I?",
+    "An elevator",
+  ],
+  [
+    "rd.kite",
+    "I only fly when I’m tied down. Cut my string, and I fall. What am I?",
+    "A kite",
+  ],
+  [
+    "rd.clock-strike",
+    "A clock takes 6 seconds to strike 4, from the first strike to the last. How long does it take to strike 8?",
+    "14 seconds",
+  ],
+  [
+    "rd.egg-concrete",
+    "How can you drop a raw egg onto a concrete floor without cracking it?",
+    "Any way you like, since an egg can’t crack a concrete floor",
+  ],
+  [
+    "rd.dictionary",
+    "Where does Friday come before Thursday, and July before March?",
+    "In the dictionary",
+  ],
+  [
+    "rd.calendar",
+    "I start with twelve pages that everyone looks at and end the year with none left to turn. What am I?",
+    "A calendar",
+  ],
+  [
+    "rd.puzzle",
+    "I come in hundreds of pieces, and I’m not broken. People are proud when they put me together, and then they take me apart. What am I?",
+    "A jigsaw puzzle",
+  ],
+  [
+    "rd.rope-ends",
+    "How many ends are there on two and a half ropes?",
+    "Six",
+  ],
+  [
+    "rd.before-everest",
+    "Before anyone knew that Mount Everest was the highest mountain, which mountain was the highest?",
+    "Mount Everest",
+  ],
+  [
+    "rd.unusual-word",
+    "Which word begins and ends with “und”?",
+    "Underground",
+  ],
+  [
+    "rd.shoes",
+    "Two of us go everywhere with you, side by side, and take turns going first. We sleep by the door. What are we?",
+    "Your shoes",
+  ],
+]
+`;

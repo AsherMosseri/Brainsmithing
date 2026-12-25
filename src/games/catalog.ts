@@ -80,6 +80,10 @@ export const PUZZLES: readonly PuzzleInfo[] = [
 ]
 export const puzzleById: ReadonlyMap<PuzzleId, PuzzleInfo> = new Map(PUZZLES.map((p) => [p.id, p]))
 
+/** The sets that aren't games: facts, riddles and spelling words. */
+export type WordyId = 'trivia' | 'riddles' | 'spelling'
+export const WORDY: readonly { id: WordyId; title: string }[] = [{ id: 'trivia', title: 'Trivia' }, { id: 'riddles', title: 'Riddles' }, { id: 'spelling', title: 'Spelling' }]
+
 /** A finished puzzle's skill in the log: one for each size and grade, so Stats can count them. */
 export const puzzleSkill = (id: PuzzleId, size: number, grade: number) => `lp-${id}.${size}-${grade}`
 

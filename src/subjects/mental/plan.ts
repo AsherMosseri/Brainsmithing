@@ -8,7 +8,9 @@
 // its own check, lessons and practice in the deep part (math/plan.ts), and its
 // due skills join the review. English works like math (english/plan.ts), with a
 // smaller share: with it off, every plan is what it was before there was any.
-// Words (words/plan.ts) take the first of the review and the last minute.
+// Words (words/plan.ts) take the first of the review and the last minute, with
+// a fact after the new one. Spelling (spelling/) takes a missed word or so of
+// the review, and tries new ones only in time nothing else has a use for.
 
 import { studyDay } from '../../engine/day.ts'
 import type { Derived } from '../../engine/fold.ts'
@@ -32,6 +34,10 @@ import {
 } from '../math/plan.ts'
 import { CHOICE_S, CLOSE_S, dueVocab, isVocab, meetsToday, PART_S, WORD_S } from '../words/catalog.ts'
 import { closeBlock, partsBlock, partsToday, REVIEW_SHARE } from '../words/plan.ts'
+import { dueSpell, FIRST_IN_REVIEW, IDEA_S, isFamily, isSpelling, SPELL_S, spellToday, TURN_S } from '../spelling/catalog.ts'
+import { spellingBlock } from '../spelling/plan.ts'
+import { FACT_S, factToday, isTrivia, TRIVIA } from '../trivia/catalog.ts'
+import { factBlock } from '../trivia/plan.ts'
 import { BASELINE, beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
 export type Length = 10 | 20 | 30
@@ -75,6 +81,10 @@ export interface DayInput {
   english?: boolean
   /** Word of the day is on (Settings): a new word at the close, and typed reviews of the ones met. */
   words?: boolean
+  /** Spelling is on (Settings): missed words in the review, and new ones where there's time to spare. */
+  spelling?: boolean
+  /** Trivia is on (Settings): one fact at the close. */
+  trivia?: boolean
 }
 
 /** Seconds per mental-math item including feedback, from Asher's own times when there are some. */
@@ -273,13 +283,13 @@ export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[]
 }
 
 /**
- * Days since the learner last answered anything (0 when today already has answers; games don't count).
+ * Days since the learner last answered anything (0 when today already has answers; games don't count, nor does spelling, which can be done from the games list).
  * A paused session that never formally ended still counts as a day studied;
  * the last session end stands in only when no answer is on record.
  */
 export function gapDays(d: Derived, today: number): number {
   let lastT = 0
-  for (const [id, s] of Object.entries(d.skills)) if (!isPlay(id)) lastT = Math.max(lastT, s.lastT)
+  for (const [id, s] of Object.entries(d.skills)) if (!isPlay(id) && !isSpelling(id)) lastT = Math.max(lastT, s.lastT)
   const last = lastT > 0 ? studyDay(new Date(lastT)) : d.lastEnd?.day
   return last === undefined ? 0 : Math.max(0, today - last)
 }
@@ -296,6 +306,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 function slotSeconds(slot: Slot, secs: number): number {
   if (cardById.has(slot.tech)) return slot.role === 'explain' ? TEACH_S : CARD_S
   if (isVocab(slot.tech)) return slot.role === 'explain' ? PART_S : slot.role === 'practice' ? CHOICE_S : WORD_S
+  if (isSpelling(slot.tech)) return isFamily(slot.tech) ? IDEA_S : SPELL_S
+  if (isTrivia(slot.tech)) return FACT_S
   if (slot.tech.startsWith('ftc.')) return slot.role === 'explain' ? TEACH_S : DIVE_ITEM_S
   if (slot.role === 'check' || slot.role === 'calib') return slot.tech === ENGLISH ? ENGLISH_CHECK_S : CHECK_S
   if (isEnglish(slot.tech)) return slot.role === 'explain' ? ENGLISH_EXPLAIN_S : englishSeconds(slot.tech, slot.tier)
@@ -320,8 +332,9 @@ function dueWords(ids: readonly string[]): string {
   const math = ids.filter(isMath).length
   const english = ids.filter(isEnglish).length
   const words = ids.filter(isVocab).length
-  const tricks = ids.length - cards - math - english - words
-  const parts = [words ? plural(words, 'word', 'words') : '', tricks ? plural(tricks, 'trick', 'tricks') : '', math ? plural(math, 'math skill', 'math skills') : '', english ? plural(english, 'English skill', 'English skills') : '', cards ? plural(cards, 'FTC card', 'FTC cards') : ''].filter(Boolean)
+  const spelling = ids.filter(isSpelling).length
+  const tricks = ids.length - cards - math - english - words - spelling
+  const parts = [words ? plural(words, 'word', 'words') : '', spelling ? plural(spelling, 'spelling word', 'spelling words') : '', tricks ? plural(tricks, 'trick', 'tricks') : '', math ? plural(math, 'math skill', 'math skills') : '', english ? plural(english, 'English skill', 'English skills') : '', cards ? plural(cards, 'FTC card', 'FTC cards') : ''].filter(Boolean)
   return parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
 }
 
@@ -358,6 +371,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
   // Words come off the top: a third of the review is theirs first, and any room the others leave.
   const dueWord = input.words ? dueVocab(d, today) : []
   const top = (seconds: number, count = Infinity) => dueWord.slice(0, Math.max(1, Math.floor(Math.min(count, seconds / WORD_S) * REVIEW_SHARE)))
+  const dueSpelling = input.spelling ? dueSpell(d, today) : [], firstSpelling = dueSpelling.slice(0, FIRST_IN_REVIEW[light ? 10 : len])
   const anyMental = ORDER.some((id) => d.skills[id] !== undefined)
   const cost = (id: string) => slotSeconds({ tech: id, role: 'review' }, secs)
 
@@ -365,7 +379,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
     const slots: Slot[] = []
     let used = 0
     const first = top(LIGHT_MINUTES * 60)
-    for (const tech of [...first, ...allDue, ...dueWord.slice(first.length)]) {
+    for (const tech of [...first, ...firstSpelling, ...allDue, ...dueWord.slice(first.length), ...dueSpelling.slice(firstSpelling.length)]) {
       if (used + cost(tech) > LIGHT_MINUTES * 60) break
       used += cost(tech)
       slots.push({ tech, role: 'review' })
@@ -374,7 +388,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
       ? `Light review: ${dueWords(slots.map((x) => x.tech))}, then done for today.`
       : 'Nothing due. Done for today; this keeps until tomorrow.'
     return {
-      mode: 'light', due: allDue.length + dueWord.length, planned: slots.length, line,
+      mode: 'light', due: allDue.length + dueWord.length + dueSpelling.length, planned: slots.length, line,
       minutes: Math.max(1, Math.round(used / 60)),
       blocks: slots.length ? [{ kind: 'review', slots, budgetS: LIGHT_MINUTES * 60 }] : [],
     }
@@ -458,8 +472,10 @@ export function planDay(input: DayInput, r: Rng): Plan {
   }
   const topWords = top(m.review * 60 - reviewUsed, reviewCap - warmDue.length)
   addDue(topWords)
+  addDue(firstSpelling)
   addDue(allDue.filter((id) => !warmDue.includes(id)))
   addDue(dueWord.slice(topWords.length))
+  addDue(dueSpelling.slice(firstSpelling.length))
   // Review time left over goes to a math skill or two the check placed: most were never asked about directly.
   const again: string[] = []
   if ((input.math || input.english) && !catchup && !mathOnly) {
@@ -469,8 +485,8 @@ export function planDay(input: DayInput, r: Rng): Plan {
     for (const id of from) if (reviewUsed + cost(id) <= m.review * 60) { again.push(id); reviewUsed += cost(id) }
   }
   // Next to each other, two questions from one subject only where there's nothing to put between them.
-  // Words stay together at the start, so the phone's keyboard comes up once.
-  const words = reviewList.filter(isVocab), listed = [...reviewList.filter((id) => !isVocab(id)), ...again], asked = input.english ? alternate(listed, subjectOf, warm.length && !words.length ? 'mm' : undefined) : listed
+  // Words and spelling stay together at the start, so the phone's keyboard comes up once.
+  const words = [...reviewList.filter(isVocab), ...reviewList.filter(isSpelling)], listed = [...reviewList.filter((id) => !words.includes(id)), ...again], asked = input.english ? alternate(listed, subjectOf, warm.length && !words.length ? 'mm' : undefined) : listed
   if (words.length + listed.length) blocks.push({ kind: 'review', slots: [...words, ...asked].map((tech): Slot => ({ tech, role: 'review' })), budgetS: m.review * 60 })
   const unusedReview = Math.max(0, m.review * 60 - reviewUsed)
   // The session ends with a new word, out of the deep part's time. A lesson or a check that would have fit still goes ahead: it may run a little over, as they can.
@@ -548,8 +564,15 @@ export function planDay(input: DayInput, r: Rng): Plan {
     blocks.push(...best)
     deep.splice(0, deep.length, ...best.map((b) => words.get(b)).filter((x) => x !== undefined))
   }
+  // A turn at spelling only where the plan leaves the time free, so no other subject's part is any smaller for it.
+  const willClose = (closing ? CLOSE_S : 0) + fresh.length * CARD_S
+  const spells = input.spelling === true && !paused && !catchup && spellToday(d, today) && blocks.length > 0 && blocks.reduce((t, b) => t + blockSeconds(b, secs), 0) + willClose + TURN_S <= len * 60
+  if (spells) { blocks.push(spellingBlock()); deep.push('some spelling') }
   if (fresh.length) blocks.push({ kind: 'recall', slots: fresh.map((c): Slot => ({ tech: c.id, role: 'first' })), budgetS: null })
   if (closing) blocks.push(closeBlock())
+  // One fact, after the word: a quarter of a minute more, taken from nothing.
+  const fact = input.trivia === true && !paused && !catchup && factToday(d, today) && blocks.length > 0
+  if (fact) blocks.push(factBlock())
 
   const planned = warmDue.length + reviewList.length
   const parts: string[] = []
@@ -562,8 +585,8 @@ export function planDay(input: DayInput, r: Rng): Plan {
   if (fresh.length) parts.push(plural(fresh.length, 'new FTC card', 'new FTC cards'))
   if (rebuild) parts.push(`a refresher on ${isMath(rebuild) ? mathTitle(rebuild) : isEnglish(rebuild) ? englishTitle(rebuild) : byId.get(rebuild)!.title.toLowerCase()}`)
   const all = [...parts, ...deep]
-  if (closing) all.push('a new word')
-  let line = (deep.length || closing) && all.length > 1 ? `${all.slice(0, -1).join(', ')}, then ${all.at(-1)}` : all.join(', ')
+  if (closing || fact) all.push(closing && fact ? 'a new word and a quick fact' : closing ? 'a new word' : 'a quick fact')
+  let line = (deep.length || closing || fact) && all.length > 1 ? `${all.slice(0, -1).join(', ')}, then ${all.at(-1)}` : all.join(', ')
   line = line ? line[0].toUpperCase() + line.slice(1) + '.' : 'Nothing to do today. This keeps until tomorrow.'
   if (!deep.length && !dived && !practiceWorthIt && blocks.length) line += ' Everything else is solid, so that’s all for today.'
   const mode: Mode = catchup ? 'catchup' : 'normal'
@@ -581,12 +604,17 @@ export function planDay(input: DayInput, r: Rng): Plan {
     const sessions = Math.ceil(everyDue.length / Math.max(1, reaches))
     line = `Catching up: about ${plural(sessions, 'session', 'sessions')} left. ${line}`
   }
-  // A block ends when its items run out or its budget does, whichever comes first.
-  const blockS = (b: Block) => b.kind === 'lesson' ? (b.subject === MATH ? lessonSeconds(b.tech!) : b.subject === ENGLISH ? englishLessonSeconds(b.tech!) : LESSON_MINUTES * 60) : b.kind === 'rebuild' ? rebuildSeconds(b.tech!)
-    : b.kind === 'close' ? CLOSE_S : b.defer === 'parts' ? b.budgetS!
-    : Math.min(b.budgetS ?? Infinity, b.slots.reduce((t, sl) => t + slotSeconds(sl, secs), 0))
-  const minutes = Math.round(blocks.reduce((t, b) => t + blockS(b), 0) / 60)
-  return { mode, blocks, minutes, line, due: everyDue.length, planned }
+  const minutes = Math.round(blocks.reduce((t, b) => t + blockSeconds(b, secs), 0) / 60)
+  return { mode, blocks, minutes, line, due: everyDue.length + dueSpelling.length, planned }
+}
+
+/** About how long a block takes: it ends when its items run out or its budget does, whichever comes first. */
+function blockSeconds(b: Block, secs: number): number {
+  if (b.kind === 'lesson') return b.subject === MATH ? lessonSeconds(b.tech!) : b.subject === ENGLISH ? englishLessonSeconds(b.tech!) : LESSON_MINUTES * 60
+  if (b.kind === 'rebuild') return rebuildSeconds(b.tech!)
+  if (b.kind === 'close') return b.subject === TRIVIA ? FACT_S : CLOSE_S
+  if (b.defer === 'parts' || b.defer === 'spelling') return b.budgetS!
+  return Math.min(b.budgetS ?? Infinity, b.slots.reduce((t, sl) => t + slotSeconds(sl, secs), 0))
 }
 
 /** Every order of a few things, the given one first. */

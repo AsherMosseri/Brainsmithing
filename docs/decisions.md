@@ -609,3 +609,51 @@ The moderate ones are in workbox-build's dependency tree (glob, minimatch), whic
 **188. Checked by code written apart from the bank.** It reads the printed question: four choices and one right, all in the gap's form and part of speech, none a listed near synonym, none told apart by "a" or "an" or by whether it can be counted, no answer showing, no sentence twice, parts that are really in the word. What code can't check is whether a second choice could be defended, so `scripts/words-blind.ts` writes every question with choices, mixed and without answers, for a separate reader.
 
 **189. The bank is a file of its own,** 383 KB (151 KB compressed), fetched when a session, the word list or a flagged word needs it, and in the offline copy from the start. A failed load says so and can be tried again. Stats shows how many words are being learned and known and how reviews go, with the list of all of them, searchable by spelling or meaning.
+
+**190. A trivia bank of our own: 400 facts, each checked against a page and none taken from one.** Fourteen topics, from space to everyday things. Most have four choices; about 25 are "which came first" or "which is bigger" with two. Each ends with a sentence or two on why.
+- **Checked one by one.** The main claim of every fact was read on a page (Wikipedia for nearly all, a few on Wiktionary), and `data/trivia/sources.json` lists the page for each. The app doesn't ship that file. Some side details in the explanations are common knowledge rather than a line on that page. About 37 facts were dropped because the page didn't say so or said otherwise, among them the king of hearts' missing mustache, the Eiffel Tower's summer height as usually told, and ketchup's origin.
+- **Myths are the best wrong choices:** the far side of the Moon isn't dark, lightning does strike twice. The explanation says what's true.
+- **Left out:** records and counts that change, gossip, anything gruesome, health and diet, religion, politics, alcohol, gambling and weapons. A test looks for their words.
+- **No open trivia set was used.** They're large, unchecked, and full of dates that go stale.
+
+**191. One fact at the very end, after the word of the day.** About 15 seconds, so the close is still about a minute. It's added after the plan is made, so nothing else is shorter for it.
+- **A missed one is asked once more,** at least three days later, and then never again. A right one never comes back. No fact has a card: the plan calls trivia practice, not something to keep.
+- **"Not today"** records nothing. No fact comes on a first day, on Pause, in wind-down, after bedtime or in catch-up.
+- **No "I was right"** there, since there's nothing to correct, but "Report a problem" stays.
+- The plan's 3-fact warm-up burst waits for the warm-up rotation it's part of.
+
+**192. Riddles are thought about, then rated, like an FTC card.** 120 of them: "what am I", words and letters, numbers, and "how can that be". Old ones are in the app's own words, and the rest are new.
+- **Not typed.** A good riddle can have two fair answers, and marking the second one wrong is unkind. So there's a hint, then the answer, then Got it, Close or Missed. The lists of other fair answers are test data, for the blind reader's score.
+- **They stay out of sessions.** Five at a time from Games and puzzles, every one once before any comes back, the ones not got first.
+
+**193. Spelling goes by pattern: 293 words in 18 families.** Doubling, ie and ei, silent letters, -able and -ible, -ance and -ence, weak vowels and so on. Homophones are English's. Each family opens with one short idea, whose examples are never the words about to be asked.
+- **Every letter counts.** Another standard spelling ("judgement") is right and says which is usual. A typed word nothing like the one asked for was misheard, so it isn't scored.
+
+**194. Dictation uses the device's own voice, and never needs it.** The word, its sentence, the word again, as the plan has it.
+- **Only a voice that's on the device,** so nothing is sent anywhere and it works offline. A browser that offers only a voice from a service counts as having none.
+- **It speaks when asked:** a button, or Space. Never by itself, and it stops on Pause, on the next screen, once there's an answer, and when the app is put away.
+- **The sentence with a gap and the meaning are always on screen.** With no voice, a voice that fails or never starts, or after "I can't listen now", the first letter and the number of letters show too.
+
+**195. A spelling word's life: right the first time and it's done.** It's marked placed and never asked again. A miss makes its card, brings it back in the same session, and leaves the rest to FSRS. No time goes to words already known.
+
+**196. Spelling takes only time nothing else has a use for.** A turn is one family's idea and up to five new words, about two minutes, at least three days after the last. It joins a session only when the finished plan leaves room for it under the session's length, whatever that is. Missed words in review come one, two or three ahead of the other subjects (at 10, 20 and 30 minutes), and more only in room they leave. Spelling never starts a catch-up or keeps one going.
+
+A year simulated with math, English, FTC and words on, and 7 new spelling words in 10 right the first time:
+
+| Session | Words tried | Turns | Spelling, minutes a week | Session, median and 95th percentile | Without spelling and facts |
+|---|---|---|---|---|---|
+| 10 minutes | 64 | 13 | 2.0 | 9.0 and 12.1 | 8.8 and 11.9 |
+| 20 minutes | 293 | 67 | 6.8 | 18.5 and 23.8 | 16.8 and 22.7 |
+| 30 minutes | 291 | 66 | 7.5 | 19.1 and 26.3 | 18.6 and 26.1 |
+
+- **The others keep their pace.** At ten minutes, 106 math skills started against 102 without, 24 English skills both ways, and 293 words met against 279. The differences are chance.
+- **Ten minutes has little to spare,** so most of the bank is reached from Games and puzzles there. A sitting is about eight words, missed ones first, and grades them as a session does.
+- **A fact came on 364 of 365 days.** At one a day, 400 last a year.
+
+**197. Trivia, riddles and spelling are one more group in Games and puzzles,** "Words and facts". Trivia and riddles are logged as a game's answers are, which nothing else reads, plus a mark on the fact or riddle. Since missed spelling words do come back in reviews, the list's first lines say so.
+
+**198. No version of the fold changed, and a session with spelling or a fact is saved as version 6.** The graph and the fold's code are as they were, so FOLD_VERSION stays 11. A test folds months of a log with spelling and facts and without them, and every other subject comes out the same. An app from before version 6 refuses such a session and starts fresh, with every answer kept.
+- **No rule changed.** A spelling word and the day's fact are review events (`rv`), a set's facts and riddles are attempts (`at`), and what's been seen is a mark (`mk`).
+- **A set played while a session waits doesn't spoil it:** those marks are left out of what a saved session is checked against.
+
+**199. Three files of their own, all in the offline copy:** facts 92 KB (40 KB compressed), spelling words 26 KB (12), riddles 18 KB (8). The first two are fetched when a session opens, the riddles with their first sitting. The main file grew by 5 KB compressed. Checks written apart from the banks read every item, and `scripts/daily-blind.ts` writes all the facts and the 117 riddles a list can score, without answers, for a separate reader.

@@ -17,6 +17,10 @@ import type { Problem } from '../../gen/mental/types.ts'
 import '../../gen/math/stories/load-now.ts'
 import '../../gen/english/load-now.ts'
 import '../../gen/words/load-now.ts'
+import '../../gen/spelling/load-now.ts'
+import '../../gen/trivia/load-now.ts'
+import { dueSpell, isSpelling } from '../spelling/catalog.ts'
+import { isTrivia } from '../trivia/catalog.ts'
 import { wordKey } from '../../gen/words/words.ts'
 import { englishSoftTime } from '../../gen/english/map.ts'
 import { sentenceKey } from '../../gen/english/english.ts'
@@ -73,6 +77,11 @@ export interface MathDay {
   wordMs: number
   /** Whether the day had a turn at word parts. */
   partsTurn: boolean
+  /** Spelling answers, by role; the time spelling took, in ms; missed words still due at the day's end; and the fact asked at the close. */
+  spelled: { word: string; role: string; ok: boolean }[]
+  spellMs: number
+  leftSpelling: number
+  fact: { id: string; ok: boolean } | undefined
   /** The subject of every question asked in the review, in order. */
   reviewed: string[]
   d: Derived
@@ -93,6 +102,11 @@ export interface MathSim {
   /** Word of the day on, and the words the learner says they know already. */
   words?: boolean
   knowsWord?: (word: string) => boolean
+  /** Spelling on, and the chance a new word is spelled right the first time (0.7). */
+  spelling?: boolean
+  spells?: number
+  /** A fact at the close. */
+  trivia?: boolean
   /** False: no math. */
   math?: boolean
   course?: string
@@ -122,7 +136,7 @@ export function knowingEnglish(seed: string, gaps: number): Set<string> {
 }
 
 export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; events: Stored[] }> {
-  const learner = rng(`learner:${o.seed}`), start = o.start ?? new Date(2027, 0, 4, 17).getTime(), pace = o.pace ?? 1
+  const learner = rng(`learner:${o.seed}`), speller = rng(`speller:${o.seed}`), start = o.start ?? new Date(2027, 0, 4, 17).getTime(), pace = o.pace ?? 1
   const knows = new Set([...(o.knows ?? []), ...(o.knowsEnglish ?? [])])
   const events: Stored[] = [], days: MathDay[] = []
   let d = empty(), seq = 0, lastT = 0
@@ -139,17 +153,28 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     }
     // The day's own copy, folded in place as it goes; yesterday's stays as it was.
     const live = structuredClone(d)
-    const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: o.math ?? true, english: o.english ?? false, words: o.words ?? false }, rng(`${o.seed}:${day}`))
+    const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: o.math ?? true, english: o.english ?? false, words: o.words ?? false, spelling: o.spelling ?? false, trivia: o.trivia ?? false }, rng(`${o.seed}:${day}`))
     const shown = structuredClone(plan)
     const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)
     const before = d, t0 = clock, prompts: string[] = [], frames: string[] = [], sentences: string[] = [], reviewed: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
     const run = new MentalSession({ sch: o.sch, derived: live, record, current: () => live, now: () => clock, seed: `${o.seed}:${day}`, copyMs: 2000 }, plan)
     let v: View = await run.start(), checks = 0, checksEnglish = 0, wordMs = 0
-    const typed: MathDay['typed'] = []
+    const typed: MathDay['typed'] = [], spelled: MathDay['spelled'] = []
+    let spellMs = 0, fact: MathDay['fact']
     for (let guard = 0; guard < 500 && v.type !== 'done'; guard++) {
       if (v.type !== 'intro') for (const b of plan.blocks) if (b.kind === v.block && (b.subject ?? '') === ((v as { subject?: string }).subject ?? '')) ran.add(b)
       const at = clock, vocab = v.type === 'meet' || ((v.type === 'item' || v.type === 'explain') && isVocab(v.served.slot.tech))
-      if (v.type === 'meet') { clock += 20_000; v = v.canPass && o.knowsWord?.(v.word) ? await run.knowWord() : await run.next() } else if (v.type === 'item' && isVocab(v.served.slot.tech)) {
+      // Spelling and facts draw on chances of their own, so the rest of the day goes just as it would without them.
+      if (v.type === 'item' && (isSpelling(v.served.slot.tech) || isTrivia(v.served.slot.tech))) {
+        const { slot, problem } = v.served, card = run.derived.cards[slot.tech], spell = isSpelling(slot.tech)
+        const ok = speller.next() < (!spell ? 0.45 : slot.role === 'retry' ? 0.9 : card ? recall(o.sch, card, new Date(clock)) : o.spells ?? 0.7), ms = Math.round((7000 + speller.next() * 6000) * pace)
+        if (v.block === 'review' && slot.role !== 'retry') reviewed.push(spell ? 'sp' : 'tr')
+        clock += ms
+        await run.answer(ok ? answerText(problem) : problem.answer.kind === 'choice' ? problem.answer.options.find((x) => x.text !== answerText(problem))!.text : '', ms, { visible: true })
+        clock += 4000
+        if (spell) { spelled.push({ word: slot.tech, role: slot.role, ok }); spellMs += clock - at } else fact = { id: slot.tech, ok }
+        v = await run.next()
+      } else if (v.type === 'meet') { clock += 20_000; v = v.canPass && o.knowsWord?.(v.word) ? await run.knowWord() : await run.next() } else if (v.type === 'item' && isVocab(v.served.slot.tech)) {
         const { slot, problem } = v.served, card = run.derived.cards[slot.tech], isTyped = problem.answer.kind === 'word'
         // Recall as the scheduler expects it: three in four the day after meeting a word, and nine in ten just after a miss.
         const p = !isTyped ? 0.85 : slot.role === 'retry' ? 0.9 : card ? recall(o.sch, card, new Date(clock)) : 0.75
@@ -186,7 +211,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
         if (o.course && v.first) await run.setCourse(o.course as 'alg1')
         clock += 15_000
         v = await run.next()
-      } else if (v.type === 'explain') { clock += 25_000; v = await run.next() } else { clock += 3000; v = await run.rate() }
+      } else if (v.type === 'explain') { clock += 25_000; if (isSpelling(v.served.slot.tech)) spellMs += clock - at; v = await run.next() } else { clock += 3000; v = await run.rate() }
       if (vocab) wordMs += clock - at
     }
     if (v.type !== 'done') throw new Error(`day ${day} never ended`)
@@ -194,7 +219,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     const opened = started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined)
     const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
     days.push({
-      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, typed, wordMs, checks, checksEnglish, placements, d,
+      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, typed, wordMs, spelled, spellMs, fact, leftSpelling: dueSpell(d, today).length, checks, checksEnglish, placements, d,
       met: metWords(d).length, newWord: Object.keys(d.marks).find((id) => isWord(id) && d.marks[id].started === today), leftWords: dueVocab(d, today).length, parts: taughtParts(d).filter(isPart).length,
       partsTurn: [...ran].some((b) => b.kind === 'dive' && b.subject === 'vo'),
       left: due(Object.keys(d.cards)), leftMath: due(Object.keys(d.cards).filter(isMath)),

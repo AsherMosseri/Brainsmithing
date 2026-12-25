@@ -115,6 +115,7 @@ a { color: var(--accent); }
 .choices.stacked .wrong .glyph { color: var(--wrong); }
 /* A typed word, with the device's own keyboard: at 16px or more, so iOS doesn't zoom in on it. */
 .word-box input { width: 100%; max-width: 16em; min-height: 52px; margin-top: 18px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: inherit; font-family: var(--font-read); font-size: 1.4rem; }
+.hear { display: flex; gap: 8px 20px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
 .word-box input[readonly] { color: var(--mute); }
 .page-title.word { font-family: var(--font-read); font-size: 2.2rem; font-weight: 500; overflow-wrap: anywhere; }
 .example { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--line); font-family: var(--font-read); font-size: 1.1rem; line-height: 1.5; max-width: 34em; text-wrap: pretty; }
