@@ -232,6 +232,8 @@ for (const c of CELLS) test.describe(c.name, () => {
     await expect(page.getByRole('button', { name: p.title })).toContainText(`${p.questions.length - 1} questions left.`)
     await page.reload()
     await page.getByRole('button', { name: p.title }).click()
+    // The passage opens once its start is saved.
+    await expect(headingOf(page).first()).toHaveText(p.title)
     await toQuestion(page)
     for (let q = 1; q < p.questions.length; q++) {
       await expect(page.getByText(`Question ${q + 1} of ${p.questions.length}`)).toBeVisible()
@@ -259,7 +261,10 @@ test('a passage can be passed over, and its switch in Settings takes reading out
   await expect(headingOf(page).first()).not.toHaveText(first!)
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Settings' }).click()
-  await page.getByRole('checkbox', { name: /^Reading/ }).uncheck()
+  // A switch turns once the change is saved, a moment after the click, so not `uncheck`, which looks at once.
+  const reading = page.getByRole('checkbox', { name: /^Reading/ })
+  await reading.click()
+  await expect(reading).not.toBeChecked()
   await page.getByRole('link', { name: 'Today' }).click()
   await expect(page.locator('.plan-line, .home h1').first()).toBeVisible()
   await expect(page.getByRole('button', { name: 'A longer read' })).toHaveCount(0)
