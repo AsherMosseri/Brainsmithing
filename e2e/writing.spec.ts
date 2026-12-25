@@ -248,7 +248,8 @@ test('in a session, a task can be passed over, or left for later and gone on wit
   await page.goto('/write')
   await expect(page.getByRole('heading', { name: 'Go on with' })).toBeVisible()
   await button(page, titled(second)).click()
-  await expect(box(page)).toHaveValue('Begun, and no more today')
+  // Some tasks start with the text to work on, so what's typed comes after it.
+  await expect(box(page)).toHaveValue(/Begun, and no more today$/)
   await page.keyboard.press('Escape')
   await expect(headingOf(page)).toHaveText('Write something')
 })
