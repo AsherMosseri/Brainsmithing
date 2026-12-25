@@ -40,6 +40,8 @@ export interface Course<K extends string, S extends Skilled, P, A> {
   resp: (p: P, a: A) => string
   /** What a question shows, to tell two of them apart. */
   face: (p: P) => unknown
+  /** What a question is about, where two kinds can ask about the same thing: then a lesson takes each once. */
+  topic?: (p: P) => string
   /** How hard each kind is to start with (a guess, not measured), and its place in the log. */
   b: Readonly<Record<K, number>>
   tier: Readonly<Record<K, number>>
@@ -134,19 +136,29 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
     const bag = kindsOf(s).filter((k) => k !== not).flatMap((k) => Array.from({ length: c.share[k] }, () => k))
     return r.pick(bag)
   }
+  /** The first seed from `seed` on whose question isn't about something in `had`, and adds it there. */
+  function apart(skill: string, kind: K, seed: number, had: Set<string>): number {
+    if (!c.topic) return seed
+    const about = (n: number) => c.topic!(c.problem(skill, kind, n))
+    let n = seed
+    for (let i = 0; i < 60 && had.has(about(n)); i++) n++
+    if (had.has(about(n))) n = seed
+    had.add(about(n))
+    return n
+  }
   const face = (a: Pick<Mine, 'skill' | 'kind' | 'seed'>): string => JSON.stringify([a.kind, c.face(c.problem(a.skill, a.kind, a.seed))])
 
   /** A lesson's problems, climbing. */
   function lessonAsks(id: string, name: string): Mine[] {
     const r = rng(`${c.name}:lesson:${id}:${name}`), base = drawSeed(r), kinds = kindsOf(skillOf(id)!)
     // Neighboring seeds take the shapes in turn, so the second of a kind is never the first over again.
-    const seen: Partial<Record<K, number>> = {}
-    return c.climb(kinds).filter((k) => kinds.includes(k)).map((kind) => { const n = seen[kind] ?? 0; seen[kind] = n + 1; return { skill: id, kind, seed: base + n, how: 'lesson' } })
+    const seen: Partial<Record<K, number>> = {}, had = new Set<string>()
+    return c.climb(kinds).filter((k) => kinds.includes(k)).map((kind) => { const n = seen[kind] ?? 0; seen[kind] = n + 1; return { skill: id, kind, seed: apart(id, kind, base + n, had), how: 'lesson' } })
   }
   /** "I know this": typed ones only, in the kinds that ask for the most. */
   function checkAsks(id: string, name: string): Mine[] {
-    const r = rng(`${c.name}:check:${id}:${name}`), base = drawSeed(r)
-    return c.check(kindsOf(skillOf(id)!)).slice(0, CHECKS).map(([kind, n]) => ({ skill: id, kind, seed: base + n, how: 'check' }))
+    const r = rng(`${c.name}:check:${id}:${name}`), base = drawSeed(r), had = new Set<string>()
+    return c.check(kindsOf(skillOf(id)!)).slice(0, CHECKS).map(([kind, n]) => ({ skill: id, kind, seed: apart(id, kind, base + n, had), how: 'check' }))
   }
   /** A sitting: what's due, then what's shaky, then what's still being learned, then the rest, longest ago first. */
   function practiceAsks(d: Derived, today: number, name: string): Mine[] {
@@ -166,8 +178,10 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
    */
   function anotherOf(a: Mine, name: string, asked: readonly Mine[]): Mine {
     const r = rng(`${c.name}:again:${a.skill}:${a.seed}:${name}`), s = skillOf(a.skill)!, had = new Set(asked.filter((x) => x.skill === a.skill).map(face))
+    const about = new Set(c.topic ? asked.filter((x) => x.skill === a.skill).map((x) => c.topic!(c.problem(x.skill, x.kind, x.seed))) : [])
     const fresh = (kind: K, seeds: number[]): Mine | undefined => {
-      const seed = seeds.find((n) => !had.has(face({ skill: a.skill, kind, seed: n })))
+      const isNew = (n: number) => !had.has(face({ skill: a.skill, kind, seed: n }))
+      const seed = (c.topic && seeds.find((n) => isNew(n) && !about.has(c.topic!(c.problem(a.skill, kind, n))))) ?? seeds.find(isNew)
       return seed === undefined ? undefined : { skill: a.skill, kind, seed, how: a.how === 'lesson' ? 'again' : 'retry' }
     }
     const kind = a.how === 'lesson' ? a.kind : drawKind(r, s), from = a.how === 'lesson' ? a.seed : drawSeed(r), shapes = c.shapes(s, kind)

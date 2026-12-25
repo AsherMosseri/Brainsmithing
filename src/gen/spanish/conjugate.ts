@@ -19,7 +19,7 @@ export const unaccent = (s: string): string => s.replace(/[áéíóú]/g, (c) =>
 
 /** The last vowel of the stem, when it's stressed. */
 const STEM: Readonly<Record<string, string>> = {
-  'e>ie': 'acertar cerrar despertar empezar comenzar pensar recomendar calentar sentar nevar negar regar tropezar perder entender encender defender querer sentir preferir divertir mentir sugerir convertir hervir atravesar confesar quebrar apretar enterrar',
+  'e>ie': 'acertar cerrar despertar empezar comenzar pensar recomendar calentar sentar nevar negar regar tropezar perder entender encender defender querer sentir preferir referir divertir mentir sugerir convertir hervir atravesar confesar quebrar apretar enterrar',
   'o>ue': 'acordar acostar almorzar colgar contar costar encontrar mostrar probar recordar rogar soñar sonar volar aprobar comprobar demostrar apostar volver devolver envolver resolver mover doler llover morder poder soler dormir morir',
   'e>i': 'pedir servir repetir seguir conseguir perseguir elegir corregir vestir despedir medir impedir reír sonreír freír competir',
   'u>ue': 'jugar', 'i>ie': 'adquirir',
@@ -75,7 +75,7 @@ const ODD: Readonly<Record<string, Odd>> = {
 }
 /** Verbs built on another: whatever's irregular in the short one is in the long one. */
 const BUILT: Readonly<Record<string, readonly [string, string]>> = Object.fromEntries(([
-  ['volver', 'de en'], ['poner', 'pro com su dis o ex im'], ['tener', 'man con ob de sos entre'], ['hacer', 'des re'], ['traer', 'a con dis'], ['abrir', 're'], ['cubrir', 'des'], ['escribir', 'des in'], ['venir', 'con pre'], ['ver', 'pre'],
+  ['volver', 'de en'], ['poner', 'pro com descom su dis o ex im'], ['tener', 'man con ob de sos entre'], ['hacer', 'des re'], ['traer', 'a con dis'], ['abrir', 're'], ['cubrir', 'des'], ['escribir', 'des in'], ['venir', 'con pre'], ['ver', 'pre'],
 ] as const).flatMap(([base, pre]) => pre.split(' ').map((p) => [p + base, [p, base] as const])))
 
 // ---------- spelling ----------
