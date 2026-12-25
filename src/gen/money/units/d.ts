@@ -23,7 +23,7 @@ export const SAFE: Unit = { title: 'Accounts and scams', skills: [
           return { scene: { rows: [['Balance', usd(start, true)], ['Debit card, lunch', `−${usd(a, true)}`], ['Debit card, shoes', `−${usd(b, true)}`], ['Deposit', `+${usd(c, true)}`]] }, ask: 'What’s in the account now?', num: dollars(right, 2), slips: [[start - a - b - c, 'A deposit goes in.'], [start - a - b, 'Don’t forget the deposit.']], why: `${usd(start)} − ${usd(a)} − ${usd(b)} + ${usd(c)} = ${usd(right)}.` }
         }],
         ['insured', (r) => {
-          const a = r.int(3, 9) * 50_000, b = r.int(1, 4) * 50_000, right = Math.min(a, 250_000) + Math.min(b, 250_000)
+          const a = r.int(6, 12) * 50_000, b = r.int(1, 4) * 50_000, right = Math.min(a, 250_000) + Math.min(b, 250_000)
           return { scene: { text: [`One person has ${usd(a)} in savings at one FDIC-insured bank, and ${usd(b)} at another. Each account is in their name alone.`] }, ask: 'How much of it is insured?', num: dollars(right), slips: [[a + b, 'The limit at each bank is $250,000.'], [Math.min(a + b, 250_000), 'The limit is for each bank, so two banks are two limits.']], why: `${usd(Math.min(a, 250_000))} at the first and ${usd(Math.min(b, 250_000))} at the second. The limit is $250,000 for one person at one bank, for each kind of ownership.` }
         }],
         ['fee', (r) => {

@@ -127,7 +127,7 @@ Someone attacks you and not your point.
         }],
         ['long-chain', (r) => {
           const p = r.pick([[50, 5, 3], [60, 3, 22], [70, 3, 34], [80, 4, 41], [90, 5, 59], [70, 4, 24], [60, 4, 13], [80, 3, 51]] as const)
-          return { scene: { text: [`“If this, then that, and then the next thing.” Someone’s story has ${p[1]} steps. You’d give the first a ${p[0]}% chance, and each of the others ${p[0]}% once the one before it has happened.`] }, ask: 'What’s the chance the whole story comes true, to the nearest percent?', num: { value: p[2], unit: '%', places: 0 }, slips: [[p[0], 'That’s for one step. The story needs all of them.']], look: `Multiply ${p[0] / 100} by itself, once for each step.`, why: `${p[0] / 100} multiplied ${p[1]} times is about ${p[2]}%. The whole story is less likely than any one of its steps.` }
+          return { scene: { text: [`“If this, then that, and then the next thing.” Someone’s story has ${p[1]} steps. You’d give the first ${p[0] === 80 ? 'an' : 'a'} ${p[0]}% chance, and each of the others ${p[0]}% once the one before it has happened.`] }, ask: 'What’s the chance the whole story comes true, to the nearest percent?', num: { value: p[2], unit: '%', places: 0 }, slips: [[p[0], 'That’s for one step. The story needs all of them.']], look: `Multiply ${p[0] / 100} by itself, once for each step.`, why: `${p[0] / 100} multiplied ${p[1]} times is about ${p[2]}%. The whole story is less likely than any one of its steps.` }
         }],
       ],
     },

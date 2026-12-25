@@ -513,7 +513,7 @@ Two people each make $5,000. One is an employee. One works for themselves.
 - They never have to pay income tax ~ The rules are the same for both. It depends on how much they make in all.
 - They get a W-2 ~ A W-2 is for an employee.
 = What the work cost them comes off before tax
-> An employer handles half the tax and all the paperwork. On your own, both are yours.
+> An employer pays half of Social Security and Medicare, and takes your taxes out along the way. On your own, you do both.
 @all still-income all-income form1099
 A neighbor pays $300 in cash for a website. No form ever comes.
 ? What’s true?

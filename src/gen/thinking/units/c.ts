@@ -43,7 +43,7 @@ The more firefighters at a fire, the more damage there is.
 - Firefighters cause most of the damage ~ Sending fewer wouldn’t make a big fire small.
 = Some water damage comes with putting it out
 - It’s chance, since it can’t be cause ~ You’d see this over thousands of fires.
-> The size of the fire is behind both.
+> A big fire brings more crews and burns more. And the water they spray does some harm of its own.
 @all sleep-grades own
 Students who sleep more get better grades.
 ? Which of these could be behind it?

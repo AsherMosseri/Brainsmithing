@@ -189,7 +189,7 @@ A site says “WAS $120, NOW $60”.
 - That the page says “half price” twice ~ Saying it again doesn’t make it so.
 - How big the red letters are ~ Big letters cost nothing.
 - How many hours are left on the timer ~ A timer hurries you. It says nothing about the old price.
-> The “was” price means something only if the thing was really on sale at it for a good while.
+> The “was” price means something only if the store really offered it at that price for a good while.
 @all tricks former-price own
 ? Which of these make a sale look better than it is?
 = Raising the price for a day so it can be “cut”

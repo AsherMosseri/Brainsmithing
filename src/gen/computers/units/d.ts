@@ -106,13 +106,13 @@ A message says your game account will close today.
 > Nearly anything with software in it has holes nobody has found yet.
 @wrong mail phish
 | Line | Text
-| From | Your School Library <library@school-books-help.example>
+| From | Your School Library
 | Subject | Overdue book
 | First line | Hi, your book was due on Friday.
 | Second line | Sign in here within the hour or lose your account.
 | Last line | Ask at the desk if you have questions.
 ? Which line is the strongest sign that this isn’t the library?
-- From ~ It’s a bit odd, and some real mail does look like that. Another line is worse.
+- From ~ It’s only a name, and anyone can type any name there.
 - Subject ~ Libraries do write about late books.
 - First line ~ That could be real.
 = Second line
@@ -422,7 +422,7 @@ An AI tells you something surprising, and you’d like to use it.
 + Search for that claim somewhere else
 + Find who said it first
 + Use it, and name that source, not the AI
-> If the search finds nothing, that’s your answer.
+> If the search finds nothing, don’t use it.
 @order fix halluc
 A chatbot’s answer has a mistake in it.
 ? Put these in a sensible order.
