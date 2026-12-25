@@ -20,7 +20,7 @@ export async function putInOrder(page: Page, p: Problem) {
     for (let at = now.indexOf(to); at > to; at--) {
       await page.getByRole('button', { name: `Move line ${at + 1} up`, exact: true }).click();
       [now[at - 1], now[at]] = [now[at], now[at - 1]]
-      await expect(page.locator('.jv-order + p')).toHaveText(`Now line ${at} of ${now.length}.`)
+      await expect(page.locator('.jv-order + p')).toHaveText(new RegExp(`^Now line ${at} of ${now.length}: \\S`))
     }
   }
 }

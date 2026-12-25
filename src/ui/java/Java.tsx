@@ -13,7 +13,8 @@ import { storage, useKeys } from '../play/keys.ts'
 import { Ask, Head } from '../play/kit.tsx'
 import { Hint } from '../Session.tsx'
 import { Lines } from './Code.tsx'
-import { Question } from './Question.tsx'
+import { Question, Unkept } from './Question.tsx'
+import { steps } from './steps.ts'
 import './java.css'
 
 type Open = { k: 'page' } | { k: 'skill'; id: string } | { k: 'sit'; s: Sitting; again: boolean } | { k: 'end'; s: Sitting }
@@ -23,19 +24,22 @@ const some = (n: number, of: number) => (n === of ? `All ${of}` : `${n} of ${of}
 export default function Java() {
   const { router, booted: { store } } = useApp()
   const [open, setOpen] = useState<Open>({ k: 'page' })
-  const kept = useRef<Promise<unknown>>(Promise.resolve())
+  // Two places to keep things: the log, and this device's half-done sittings.
+  const [inLog, setInLog] = useState(true), [here, setHere] = useState(true)
+  const [log] = useState(() => steps(setInLog))
+  /** The question last gone on from: a second tap on Finish, before the end is up, is the same one. */
+  const gone = useRef('')
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [open.k])
   const page = () => setOpen({ k: 'page' })
   const today = () => studyDay(new Date()), name = () => `${store.writer}:${Date.now()}`
-  /** In the log one after the other, whatever the store is still busy with. */
-  const log = (fn: () => Promise<unknown>) => { kept.current = kept.current.then(fn).catch(() => undefined) }
-  const change = (s: Sitting) => { keep(storage(), s); setOpen({ k: 'sit', s, again: open.k === 'sit' && open.again }) }
-  const sit = (s: Sitting) => { keep(storage(), s); setOpen({ k: 'sit', s, again: false }) }
+  const hold = (s: Sitting) => setHere(keep(storage(), s))
+  const change = (s: Sitting) => { hold(s); setOpen({ k: 'sit', s, again: open.k === 'sit' && open.again }) }
+  const sit = (s: Sitting) => { hold(s); setOpen({ k: 'sit', s, again: false }) }
 
   const lesson = (id: string) => {
     const half = resume(storage(), id)
     if (half) { setOpen({ k: 'sit', s: half, again: true }); return }
-    if (standing(store.derived, id) === 'new') log(() => store.record({ k: 'mk', skill: id, mark: 'started' }))
+    if (standing(store.derived, id) === 'new') log.add(() => store.record({ k: 'mk', skill: id, mark: 'started' }))
     sit(startLesson(id, name()))
   }
   const known = (id: string) => {
@@ -47,30 +51,31 @@ export default function Java() {
     if (s) { if (half) setOpen({ k: 'sit', s, again: true }); else sit(s) }
   }
   const go = (s: Sitting) => {
-    const to = next(s, store.derived, today()), { fix } = s.now
-    keep(storage(), to.s)
-    log(async () => {
-      const [first, ...rest] = to.events, at = await store.record(first)
-      for (const ev of rest) await store.record(ev)
-      if (fix) await store.record({ k: 'fx', ref: at.id, fix })
-    })
+    const at = `${s.name} ${s.at}`
+    if (gone.current === at) return
+    gone.current = at
+    const to = next(s, store.derived, today()), { fix, events: [answer, ...rest] } = to
+    hold(to.s)
+    let ref = ''
+    log.add(async () => { ref = (await store.record(answer)).id }, ...rest.map((ev) => () => store.record(ev)), ...(fix ? [() => store.record({ k: 'fx', ref, fix })] : []))
     // The end waits for the log, so what the page says next is up to date.
-    if (to.s.over) void kept.current.then(() => setOpen({ k: 'end', s: to.s }))
+    if (to.s.over) void log.tried().then(() => setOpen({ k: 'end', s: to.s }))
     else setOpen({ k: 'sit', s: to.s, again: false })
   }
 
+  const unkept = !inLog || !here
   switch (open.k) {
     case 'skill': return <SkillPage skill={skillOf(open.id)!} onStart={() => lesson(open.id)} onKnown={() => known(open.id)} onPage={page} />
     case 'sit': {
       const { s } = open, title = s.mode === 'practice' ? 'Practice' : skillOf(s.skill!)!.title
-      return <Question key={`${slotOf(s)}${s.name}${s.at}`} s={s} title={title} again={open.again} onChange={change} onStop={page} onNext={() => { if (!s.over) go(s) }} />
+      return <Question key={`${slotOf(s)}${s.name}${s.at}`} s={s} title={title} again={open.again} unkept={unkept} onChange={change} onStop={page} onNext={() => go(s)} />
     }
-    case 'end': return <End s={open.s} onPage={page} onLesson={(id) => setOpen({ k: 'skill', id })} onPractice={practice} onHome={() => router.go('home')} />
-    default: return <Page onSkill={(id) => setOpen({ k: 'skill', id })} onLesson={lesson} onPractice={practice} onHome={() => router.go('home')} />
+    case 'end': return <End s={open.s} unkept={unkept} onPage={page} onLesson={(id) => setOpen({ k: 'skill', id })} onPractice={practice} onHome={() => router.go('home')} />
+    default: return <Page unkept={unkept} onSkill={(id) => setOpen({ k: 'skill', id })} onLesson={lesson} onPractice={practice} onHome={() => router.go('home')} />
   }
 }
 
-function Page({ onSkill, onLesson, onPractice, onHome }: { onSkill: (id: string) => void; onLesson: (id: string) => void; onPractice: () => void; onHome: () => void }) {
+function Page({ unkept, onSkill, onLesson, onPractice, onHome }: { unkept: boolean; onSkill: (id: string) => void; onLesson: (id: string) => void; onPractice: () => void; onHome: () => void }) {
   const d = useDerived(), today = studyDay(useNow())
   const [half] = useState(() => new Set(halfDone(storage())))
   const up = nextLesson(d), due = dueJava(d, today).length, shaky = shakyJava(d, today).length, any = SKILLS.some((s) => d.cards[s.id])
@@ -80,6 +85,7 @@ function Page({ onSkill, onLesson, onPractice, onHome }: { onSkill: (id: string)
       <div className="sess-head"><button type="button" className="quiet" onClick={onHome}>Today<Hint k="Esc" /></button></div>
       <Ask on="java">Java</Ask>
       <p className="lead">Short lessons, then lines you type from memory. What you’ve learned comes back in practice here, a little further apart each time.</p>
+      <Unkept on={unkept} />
       <section className="section" aria-labelledby="jv-next">
         <h2 id="jv-next">Next</h2>
         {up ? (
@@ -139,20 +145,25 @@ function SkillPage({ skill, onStart, onKnown, onPage }: { skill: Skill; onStart:
 }
 
 /** How it went, in a line, and a way on or out. */
-function End({ s, onPage, onLesson, onPractice, onHome }: { s: Sitting; onPage: () => void; onLesson: (id: string) => void; onPractice: () => void; onHome: () => void }) {
+function End({ s, unkept, onPage, onLesson, onPractice, onHome }: { s: Sitting; unkept: boolean; onPage: () => void; onLesson: (id: string) => void; onPractice: () => void; onHome: () => void }) {
   const d = useDerived(), up = nextLesson(d), right = cleanCount(s), of = askedCount(s), stopped = s.stopped === true
-  const missed = [...new Set(s.asks.flatMap((a, i) => (s.went[i] && !clean(s.went[i]) ? [a.skill] : [])))].map((id) => skillOf(id)!.title)
+  const today = studyDay(useNow()), names = (ids: string[]) => ids.map((id) => skillOf(id)!.title).join(', ')
+  const missed = [...new Set(s.asks.flatMap((a, i) => (s.went[i] && !clean(s.went[i]) ? [a.skill] : [])))]
+  // One that wasn't due and came right on the second try isn't back any sooner.
+  const soon = new Set([...dueJava(d, today), ...shakyJava(d, today)]), back = missed.filter((id) => soon.has(id))
   const main = stopped ? { label: 'See the lesson', go: () => onLesson(s.skill!) } : s.mode !== 'practice' && up ? { label: 'Next lesson', go: () => onLesson(up.id) } : { label: 'Back to Java', go: onPage }
   useKeys((k) => { if (k === 'Escape') { onPage(); return true } if (k === 'Enter') { main.go(); return true } })
   return (
-    <div className="screen session jv-lesson">
+    // The second half of a double tap on Finish can land here, and isn't meant for anything on this page.
+    <div className="screen session jv-lesson" onClickCapture={(e) => { if (e.detail > 1) e.stopPropagation() }}>
       <div className="item">
         <Ask on={s.name}>{s.mode === 'practice' ? 'That’s the sitting done.' : s.mode === 'lesson' ? 'That’s the lesson done.' : stopped ? 'This one’s worth the lesson.' : 'Marked as known.'}</Ask>
         {!stopped && s.mode !== 'check' && <p className="lead">{some(right, of)} right the first time.</p>}
         {s.mode === 'lesson' && <p className="lead">It comes back in practice, on another day.</p>}
         {s.mode === 'check' && !stopped && <p className="lead">It still comes up in practice now and then.</p>}
         {stopped && <p className="lead">Nothing is marked against it. The lesson takes the same idea a step at a time.</p>}
-        {s.mode === 'practice' && missed.length > 0 && <p className="lead">Missed: {missed.join(', ')}. They come back in practice.</p>}
+        {s.mode === 'practice' && missed.length > 0 && <p className="lead">Missed: {names(missed)}.{back.length > 0 && ` ${back.length < missed.length ? `${names(back)} ${back.length === 1 ? 'comes' : 'come'}` : back.length === 1 ? 'It comes' : 'They come'} back in practice soon.`}</p>}
+        <Unkept on={unkept} />
       </div>
       <div className="actionbar">
         <button type="button" className="primary" onClick={main.go}>{main.label}<Hint k="Enter" /></button>

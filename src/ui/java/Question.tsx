@@ -6,8 +6,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { flushSync } from 'react-dom'
 import { answerText } from '../../gen/java/index.ts'
 import { filled, inputs, keyAnswer, textOf, usedBy, type Answer, type Piece, type Problem } from '../../gen/java/program.ts'
-import { check, comesBack, fixed, hint, hintsNow, problemNow, ready, showMe, typing, type Sitting, type Took } from '../../subjects/java/sitting.ts'
+import { check, comesBack, fixed, hasHints, hint, hintsNow, lastOne, problemNow, ready, showMe, typing, type Sitting, type Took } from '../../subjects/java/sitting.ts'
 import { likelyInput } from '../ctx.tsx'
+import { isTextEntry } from '../../app/shortcuts.ts'
 import { arrive } from '../focus.ts'
 import { Arrow, Miss, Right } from '../icons.tsx'
 import { useKeys } from '../play/keys.ts'
@@ -16,28 +17,35 @@ import { Hint } from '../Session.tsx'
 import { watchAway } from '../timing.ts'
 import { useRoom } from '../useRoom.ts'
 import { Blank, Colored, Line, LineBox, Lines } from './Code.tsx'
-import { indentOf, typeInto, useField } from './field.ts'
+import { indentOf, useField } from './field.ts'
 import { KeyRow } from './Keys.tsx'
 
 const HINTS = ['The idea', 'One run, a step at a time', 'Where to look']
 
-export function Question({ s, title, again, onChange, onStop, onNext }: {
+export function Question({ s, title, again, unkept, onChange, onStop, onNext }: {
   s: Sitting; title: string
   /** This sitting was picked up again: its first question's time says nothing. */
   again: boolean
+  /** The device isn't saving. */
+  unkept: boolean
   onChange: (s: Sitting) => void; onStop: () => void; onNext: () => void
 }) {
   const p = problemNow(s), { now } = s, over = now.done !== null
   const screen = useRef<HTMLDivElement>(null), scroll = useRef<HTMLElement>(null), ask = useRef<HTMLHeadingElement>(null), go = useRef<HTMLButtonElement>(null), said = useRef<HTMLDivElement>(null), hinted = useRef<HTMLDivElement>(null)
   const room = useRoom(screen)
-  const { field, onFocus } = useField(scroll)
+  const { into, onFocus } = useField(scroll)
   const since = useRef(0), away = useRef(again)
   useEffect(() => { since.current = performance.now(); if (over) go.current?.focus({ preventScroll: true }); else arrive(ask.current, document.activeElement) }, []) // oxlint-disable-line react/exhaustive-deps -- once, as it opens
   useEffect(() => watchAway(window, document, () => { away.current = true }), [])
-  // The keyboard coming up can cover the box it came up for.
+  // The keyboard coming up, or growing a row of words, can cover the box it came up for: whenever what's visible changes, the box is brought back into it. After useRoom, which fits the screen to it first.
   useLayoutEffect(() => {
-    const el = document.activeElement
-    if (el?.classList.contains('jv-blank')) el.scrollIntoView({ block: 'nearest' })
+    const see = () => { const el = document.activeElement; if (el?.classList.contains('jv-blank')) el.scrollIntoView({ block: 'nearest' }) }
+    const both = () => { see(); requestAnimationFrame(see) }
+    see()
+    const vv = window.visualViewport
+    vv?.addEventListener('resize', both)
+    window.addEventListener('resize', both)
+    return () => { vv?.removeEventListener('resize', both); window.removeEventListener('resize', both) }
   }, [room])
   const took = (): Took => ({ ms: performance.now() - since.current, vis: !away.current, inp: likelyInput() })
   const can = !over && ready(p, now.answer)
@@ -60,15 +68,18 @@ export function Question({ s, title, again, onChange, onStop, onNext }: {
   useKeys((key) => {
     if (key === 'Escape') { onStop(); return true }
     if (key === 'Enter') { if (over) onNext(); else tryIt(); return true }
-    // The first letter typed goes to the box, and focus with it: the rest it takes itself.
-    if (!over && /^[A-Za-z"\d]$/.test(key)) { const el = field(); if (!el) return; el.focus(); typeInto(el, key); return true }
+    // The first letter or sign typed goes to the box, and focus with it: the rest it takes itself.
+    if (!over && /^[!-~]$/.test(key)) return into(key)
   })
 
-  const { given } = p.draft, hints = hintsNow(s), last = s.at + 1 === s.asks.length
+  const { given } = p.draft, hints = hasHints(s) ? hintsNow(s) : []
   const back = comesBack(s)
   return (
-    <div ref={screen} className={`screen session editing jv${room}`} onFocus={onFocus}>
+    <div ref={screen} className={`screen session editing jv${room}`} onFocus={onFocus}
+      // Everywhere else on the screen Esc is useKeys's. In a box it does what Stop says too, but not while it's closing the phone's or the Mac's own list of words.
+      onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing && isTextEntry(e.target)) { e.preventDefault(); onStop() } }}>
       <Head title={title} onStop={onStop} right={`${s.at + 1} of ${s.asks.length}`} />
+      <Unkept on={unkept} />
       <section ref={scroll} className="jv-scroll" tabIndex={0} aria-label="The question">
         <h1 ref={ask} tabIndex={-1} className="prompt long story jv-ask">{p.draft.ask}</h1>
         {given && (p.draft.level ?? 'body') === 'body' && <p className="jv-given">Already there: <code><Colored>{given}</Colored></code></p>}
@@ -104,14 +115,16 @@ export function Question({ s, title, again, onChange, onStop, onNext }: {
           </>
         )}
       </section>
-      {!over && <KeyRow field={field} />}
+      {!over && <KeyRow into={into} />}
       <div className="actionbar jv-bar">
-        <button ref={go} type="button" className="primary" disabled={!over && !can} onMouseDown={(e) => { if (!over) e.preventDefault() }} onClick={over ? onNext : tryIt}>{over ? (last && !back ? 'Finish' : 'Next') : 'Check'}<Hint k="Enter" /></button>
+        <button ref={go} type="button" className="primary" disabled={!over && !can} onMouseDown={(e) => { if (!over) e.preventDefault() }} onClick={(e) => { if (!over) tryIt(); else if (e.detail < 2) onNext() }}>{over ? (lastOne(s) ? 'Finish' : 'Next') : 'Check'}<Hint k="Enter" /></button>
       </div>
     </div>
   )
 }
 
+/** Said when the device won't keep what's done here, and again when it will. */
+export const Unkept = ({ on }: { on: boolean }) => <p role="status" className={on ? 'note' : 'visually-hidden'}>{on ? 'This device isn’t saving right now. You can go on, but what you do here may not be kept.' : ''}</p>
 /** What a try came to, when it wasn't right. */
 function Said({ p, said, over }: { p: Problem; said: NonNullable<Sitting['now']['said']>; over: boolean }) {
   const used = said.say.some((x) => x.startsWith('Wanted: ')) ? usedBy(p.draft) : []
@@ -192,7 +205,7 @@ function Order({ p, a, over, type, onEnter }: Fills) {
     if (to < 0 || to >= order.length) return
     const next = [...order];
     [next[at], next[to]] = [next[to], next[at]]
-    flushSync(() => { type({ order: next }); setTold(`Now line ${to + 1} of ${order.length}.`) })
+    flushSync(() => { type({ order: next }); setTold(`Now line ${to + 1} of ${order.length}: ${textOf(p.lines[order[at]], 'blank').trim()}`) })
     // The line's own button keeps focus, wherever the line went.
     list.current?.querySelector<HTMLElement>(`[data-line="${order[at]}"] [data-by="${by}"]`)?.focus({ preventScroll: true })
   }

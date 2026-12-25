@@ -113,12 +113,14 @@ export function comesBack(s: Sitting): boolean {
   return s.now.done !== null && s.mode !== 'check' && !clean(wentNow(s)) && a.how !== 'again' && a.how !== 'retry' && !(s.mode === 'practice' && s.asks.some((x) => x.how === 'retry' && x.skill === a.skill))
 }
 
+/** Nothing comes after this one, once it's over. */
+export const lastOne = (s: Sitting): boolean => (s.mode === 'check' && s.now.done !== null && !clean(wentNow(s))) || (s.at + 1 === s.asks.length && !comesBack(s))
 /** Keeps the answer and goes on: the next sitting, what the log hears, and the mark for its first event. Only once the question is over. */
 export function next(s: Sitting, d: Derived, today: number): { s: Sitting; events: NewEv[]; fix?: 'right' | 'report' } {
   const a = s.asks[s.at], w = wentNow(s)
   const went = [...s.went, w]
   const asks = comesBack(s) ? [...s.asks, anotherOf(a, s.name, s.asks)] : s.asks
-  const stopped = s.mode === 'check' && !clean(w), over = stopped || s.at + 1 === asks.length
+  const stopped = s.mode === 'check' && !clean(w), over = lastOne(s)
   const ends = over && s.mode !== 'practice' ? { well: s.mode === 'check' ? !stopped : wentWell(asks, went) } : undefined
   const events = answerEvents(d, a, problemNow(s), w, today, ends), fix = markOf(w, ends), out = { events, ...(fix ? { fix } : {}) }
   if (over) return { s: { ...s, asks, went, over, ...(stopped ? { stopped } : {}) }, ...out }
@@ -138,14 +140,16 @@ type Kept = Record<string, { s: Sitting; versions: Record<string, number> }>
 function readAll(store: Store): Kept {
   try { const x = JSON.parse(store?.getItem(SITTINGS_KEY) ?? '{}') as unknown; return x && typeof x === 'object' && !Array.isArray(x) ? x as Kept : {} } catch { return {} }
 }
-function writeAll(store: Store, all: Kept): void {
-  try { if (Object.keys(all).length) store?.setItem(SITTINGS_KEY, JSON.stringify(all)); else store?.removeItem(SITTINGS_KEY) } catch { /* Private mode or a full store: it just isn't there next time. */ }
+function writeAll(store: Store, all: Kept): boolean {
+  if (!store) return false
+  try { if (Object.keys(all).length) store.setItem(SITTINGS_KEY, JSON.stringify(all)); else store.removeItem(SITTINGS_KEY); return true } catch { return false }
 }
-export function keep(store: Store, s: Sitting): void {
+/** False when the device wouldn't keep it: a full store, or none. */
+export function keep(store: Store, s: Sitting): boolean {
   const all = readAll(store)
   if (s.over) delete all[slotOf(s)]
   else all[slotOf(s)] = { s, versions: Object.fromEntries([...new Set(s.asks.map((a) => a.skill))].map((id) => [id, javaVersion(id)])) }
-  writeAll(store, all)
+  return writeAll(store, all)
 }
 /** A half-done sitting, or null when there's none, or when this version of the app would ask something else. */
 export function resume(store: Store, slot: string): Sitting | null {

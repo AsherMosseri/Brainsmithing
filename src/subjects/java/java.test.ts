@@ -338,7 +338,9 @@ describe('leaving and coming back', () => {
       expect(resume(at, 'check'), bad).toBeNull(); expect(halfDone(at), bad).toEqual([])
     }
     expect(resume(null, 'check')).toBeNull()
-    expect(() => keep(null, s)).not.toThrow()
+    // It says when the device wouldn't have it.
+    expect(keep(at, s)).toBe(true); expect(keep(null, s)).toBe(false)
+    expect(keep({ getItem: () => null, setItem: () => { throw new Error('full') }, removeItem: () => undefined }, s)).toBe(false)
   })
 })
 

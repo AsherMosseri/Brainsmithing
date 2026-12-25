@@ -4,7 +4,7 @@ import { headingOf, scan } from './helpers'
 import { answerRight, enterKey, questionOf, sittingOf } from './java-answers'
 
 // The Java page: found on Today after a first session, a lesson's problems done
-// with a wrong try and right ones, the row of signs, lines put in order by their
+// with a wrong try and right ones, taps that come twice, the row of signs, lines put in order by their
 // buttons, leaving and coming back, and every screen's look on a small phone and
 // a Mac in light and dark. That the judging agrees with real Java is for
 // scripts/java-truth.ts.
@@ -81,7 +81,12 @@ test('a slip is said and not counted, a miss gets another try, and the second on
   await expect(page.getByText('That one isn’t counted. Try it again.')).toBeVisible()
   // The cursor stays where it was.
   await expect(box).toBeFocused()
-  // The same again counts.
+  // The same again changes nothing: a double tap, or Enter twice, is one try.
+  await page.keyboard.press('Enter')
+  await check(page).dblclick()
+  await expect(verdict(page)).toHaveText('Almost.')
+  expect((await sittingOf(page)).now.misses).toBe(0)
+  await box.fill('nonsense words')
   await page.keyboard.press('Enter')
   await expect(verdict(page)).toHaveText('Not yet.')
   await page.getByRole('button', { name: 'Show a hint' }).click()
@@ -96,6 +101,87 @@ test('a slip is said and not counted, a miss gets another try, and the second on
   await page.getByRole('button', { name: 'I was right' }).click()
   await expect(page.getByRole('button', { name: 'Counted as right' })).toBeDisabled()
   await expect(page.getByText('Another one like it comes at the end.')).toHaveCount(0)
+})
+
+test('a double tap on Finish finishes once, and the end stays up to be read', async ({ page }) => {
+  test.setTimeout(90_000)
+  await afterASession(page, MONDAY(17))
+  await begin(page)
+  const many = (await sittingOf(page)).asks.length
+  for (let i = 1; i < many; i++) await through(page)
+  await answerRight(page)
+  await expect(next(page)).toHaveText(/^Finish/)
+  // Two clicks before the page can answer the first, then the real thing.
+  await next(page).evaluate((b: HTMLButtonElement) => { b.click(); b.click() })
+  await expect(headingOf(page)).toHaveText('That’s the lesson done.')
+  const mine = async () => (await logOf(page)).filter((e) => e.skill?.startsWith('cs.java.'))
+  expect((await mine()).filter((e) => e.k === 'at')).toHaveLength(many)
+  expect((await mine()).filter((e) => e.k === 'mk')).toHaveLength(2)
+  await page.getByRole('button', { name: 'Next lesson' }).click()
+  await page.getByRole('button', { name: 'I know this' }).click()
+  await page.getByRole('button', { name: 'Show me' }).click()
+  await expect(next(page)).toHaveText(/^Finish/)
+  await next(page).dblclick()
+  await expect(headingOf(page)).toHaveText('This one’s worth the lesson.')
+  expect((await mine()).filter((e) => e.k === 'at')).toHaveLength(many + 1)
+})
+
+test('a lesson that went badly, then “I know this” the same day: known', async ({ page }) => {
+  test.setTimeout(90_000)
+  await afterASession(page, MONDAY(17))
+  await begin(page)
+  const many = (await sittingOf(page)).asks.length
+  // Every one shown, and shown again when it comes back at the end.
+  for (let i = 0; i < many * 2; i++) {
+    await expect(page.locator('.count')).toHaveText(new RegExp(`^${i + 1} of `))
+    await page.getByRole('button', { name: 'Show me' }).click()
+    await next(page).click()
+  }
+  await expect(headingOf(page)).toHaveText('That’s the lesson done.')
+  await page.getByRole('button', { name: 'Back to Java' }).click()
+  const row = page.getByRole('button', { name: /^Making a variable/ })
+  await expect(row).toHaveText(/learning$/)
+  await expect(page.getByText('1 was shaky last time.')).toBeVisible()
+  await row.click()
+  await page.getByRole('button', { name: 'I know this' }).click()
+  await expect(page.getByRole('button', { name: 'Show a hint' })).toHaveCount(0)
+  await through(page); await through(page)
+  await answerRight(page)
+  await next(page).click()
+  await expect(headingOf(page)).toHaveText('Marked as known.')
+  await page.getByRole('button', { name: 'Back to Java' }).click()
+  await expect(row).toHaveText(/known$/)
+  await expect(page.getByText('shaky last time')).toHaveCount(0)
+})
+
+test('the first key typed lands in the box, a sign too, and Esc in the box stops', async ({ page }) => {
+  await afterASession(page, MONDAY(17))
+  await begin(page)
+  const box = page.locator('.jv-blank').first()
+  await expect(box).not.toBeFocused()
+  await page.keyboard.type('(ab')
+  await expect(box).toHaveValue('(ab')
+  await expect(box).toBeFocused()
+  // What the page typed for you, undo takes back too.
+  await page.evaluate(() => document.execCommand('undo'))
+  await expect(box).not.toHaveValue('(ab')
+  await box.fill('kept')
+  await page.keyboard.press('Escape')
+  await expect(headingOf(page)).toHaveText('Java')
+  await page.getByRole('button', { name: 'Go on with the lesson' }).click()
+  await expect(box).toHaveValue('kept')
+})
+
+test('says so when the device won’t keep what’s typed, and stops saying it when it does', async ({ page }) => {
+  await afterASession(page, MONDAY(17))
+  await begin(page)
+  const note = page.getByText('This device isn’t saving right now.')
+  await page.evaluate(() => { const w = window as unknown as { was: Storage['setItem'] }; w.was = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError') } })
+  await page.locator('.jv-blank').first().fill('a')
+  await expect(note).toBeVisible()
+  await page.evaluate(() => { Storage.prototype.setItem = (window as unknown as { was: Storage['setItem'] }).was })
+  await page.locator('.jv-blank').first().fill('ab')
+  await expect(note).toHaveCount(0)
 })
 
 test('left half-way, it comes back with what was typed, after a reload too', async ({ page }) => {
@@ -147,6 +233,20 @@ test.describe('on a phone', () => {
     await expect(box).toBeFocused()
     await page.keyboard.type('x')
     await expect(box).toHaveValue('a(;xb')
+    // Undo knows of the signs.
+    for (let i = 0; i < 3 && (await box.inputValue()).includes('('); i++) await page.evaluate(() => document.execCommand('undo'))
+    expect(await box.inputValue()).not.toContain('(')
+  })
+  test('the box stays in view as the keyboard takes the bottom of the screen', async ({ page }) => {
+    await afterASession(page, MONDAY(17))
+    await begin(page)
+    const box = page.locator('.jv-blank').first()
+    await box.focus()
+    for (const height of [440, 360]) {
+      await page.setViewportSize({ width: 375, height })
+      await expect(box).toBeInViewport({ ratio: 1 })
+      await expect(check(page)).toBeInViewport({ ratio: 1 })
+    }
   })
 })
 

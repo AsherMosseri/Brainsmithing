@@ -14,7 +14,7 @@ import { answerText, kindsOf, problem, SKILLS, UNITS } from '../../gen/java/inde
 import { KINDS, type Kind } from '../../gen/java/kit.ts'
 import { keyAnswer } from '../../gen/java/program.ts'
 import { GRAPH } from '../../subjects/graph.ts'
-import { check, hint, problemNow, showMe, startLesson, typing, type Sitting, type Took } from '../../subjects/java/sitting.ts'
+import { check, hint, problemNow, showMe, startCheck, startLesson, typing, type Sitting, type Took } from '../../subjects/java/sitting.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import { Ctx } from '../ctx.tsx'
@@ -34,7 +34,7 @@ const nothing = () => undefined
 const draw = (what: ReactNode) => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'java', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}>{what}</Ctx.Provider>)
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ')
 const flat = (s: string) => s.replace(/\s+/g, '')
-const ask = (s: Sitting) => draw(<Question s={s} title="Practice" again={false} onChange={nothing} onStop={nothing} onNext={nothing} />)
+const ask = (s: Sitting) => draw(<Question s={s} title="Practice" again={false} unkept={false} onChange={nothing} onStop={nothing} onNext={nothing} />)
 const TOOK: Took = { ms: 1, vis: true, inp: 'pad' }
 
 /** A sitting with one question of a kind on screen. */
@@ -99,7 +99,26 @@ describe('a question', () => {
     }
     const st = on('cs.java.variable', 'write', 0), wrong = check(typing(st, { typed: ['int zzz = true;'] }), TOOK)
     expect(words(ask(wrong))).toContain('Not yet.'); expect(words(ask(wrong))).toContain('One more try, then the answer shows.'); expect(words(ask(wrong))).not.toContain('One that works')
-    expect(words(ask(check(wrong, TOOK)))).toContain('One that works')
+    // The same again changes nothing.
+    expect(words(ask(check(wrong, TOOK)))).toBe(words(ask(wrong)))
+    expect(words(ask(check(typing(wrong, { typed: ['int zz = true;'] }), TOOK)))).toContain('One that works')
     expect(words(ask(hint(st)))).toContain('The idea')
+  })
+  it('says what form is wanted when a line works another way, and that it isn’t counted', () => {
+    const seed = Array.from({ length: 40 }, (_, i) => i).find((i) => /^\w+ \+= \w+;$/.test(problem('cs.java.shorthand', 'write', i).key[0]))!
+    const st = on('cs.java.shorthand', 'write', seed), [, x, y] = /^(\w+) \+= (\w+);$/.exec(problemNow(st).key[0])!
+    const text = words(ask(check(typing(st, { typed: [`${x} = ${x} + ${y};`] }), TOOK)))
+    expect(text).toContain('Almost.'); expect(text).toContain('That works.'); expect(text).toContain('That one isn’t counted. Try it again.'); expect(text).not.toContain('Not yet.')
+  })
+  it('of “I know this” has no hints, and ends at a miss', () => {
+    const st = startCheck('cs.java.variable', 'x'), text = words(ask(st))
+    expect(text).not.toContain('Show a hint'); expect(text).toContain('Show me')
+    expect(words(ask(showMe(st, TOOK)))).toMatch(/Finish/); expect(words(ask(showMe(st, TOOK)))).not.toContain('comes at the end')
+  })
+  it('says when the device isn’t saving, and only then', () => {
+    const st = on('cs.java.variable', 'write', 0), of = (unkept: boolean) => draw(<Question s={st} title="Practice" again={false} unkept={unkept} onChange={nothing} onStop={nothing} onNext={nothing} />)
+    expect(words(of(true))).toContain('This device isn’t saving right now.'); expect(words(of(false))).not.toContain('saving')
+    // There from the start, so a screen reader hears it change.
+    expect(of(false)).toMatch(/<p role="status"/)
   })
 })
