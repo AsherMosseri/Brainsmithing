@@ -18,14 +18,14 @@ const DEEP = 300, LONG = 20_000
 class Str { readonly s: string; constructor(s: string) { this.s = s } }
 class Box { readonly t: string; readonly v: Const; constructor(t: string, v: Const) { this.t = t; this.v = v } }
 class Arr { readonly t: string; readonly a: V[]; constructor(t: string, a: V[]) { this.t = t; this.a = a } }
-class List { a: V[] = []; mod = 0 }
+class List { a: V[] = []; mod = 0; fixed = false }
 class Obj { readonly c: Class; readonly f = new Map<string, V>(); readonly name: string | null; readonly ord: number; constructor(c: Class, name: string | null = null, ord = -1) { this.c = c; this.name = name; this.ord = ord } }
 class Exc { readonly t: string; readonly msg: string | null; constructor(t: string, msg: string | null) { this.t = t; this.msg = msg } }
 /** A value while the program runs: a primitive as itself, everything else as an object or null. */
 type V = number | bigint | boolean | Str | Box | Arr | List | Obj | Exc | null | undefined
 
 /** Java stopped with an error. */
-class Thrown extends Error { readonly x: Exc; p: number; constructor(t: string, msg: string | null, p: number) { super(t); this.x = new Exc(t, msg); this.p = p } }
+class Thrown extends Error { readonly x: Exc; p: number; placed = false; constructor(t: string, msg: string | null, p: number) { super(t); this.x = new Exc(t, msg); this.p = p } }
 class Endless extends Error { readonly p: number; constructor(p: number) { super('endless'); this.p = p } }
 
 export interface Ran {
@@ -132,7 +132,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
     wake(name)
     const c = prog.classes.get(name)!, o = new Obj(c)
     for (const x of chain(c)) for (const f of x.fields) if (!f.static) o.f.set(f.key, zero(f.t))
-    build(c, ctor, o, args, p)
+    placed(name, p, () => build(c, ctor, o, args, p))
     return o
   }
   /** One class's part of making an object: the class above first, then its fields' values, then the constructor. */
@@ -151,7 +151,15 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
     deep--
   }
   function enter(p: number): void { tick(p); if (++deep > DEEP) throw new Endless(p) }
-  function invoke(m: Method, self: Obj | null, args: V[], p: number): V {
+  /** An error inside the made-up robot is placed at the call that led there: the last line that's the learner's. */
+  function placed<T>(owner: string, p: number, f: () => T): T {
+    try { return f() } catch (x) {
+      if (x instanceof Thrown && !x.placed) { if (prog.classes.get(owner)?.lib) x.p = p; else x.placed = true }
+      throw x
+    }
+  }
+  const invoke = (m: Method, self: Obj | null, args: V[], p: number): V => placed(m.owner, p, () => perform(m, self, args, p))
+  function perform(m: Method, self: Obj | null, args: V[], p: number): V {
     enter(p)
     const fr: Frame = { v: [], self, ret: m.ret }
     m.params.forEach((q, i) => { fr.v[q.v!.id] = args[i] })
@@ -228,7 +236,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
       if (r.k === 'local') return { get: () => fr.v[r.v.id], set: (v) => put(fr, r.v, v, e.p), t: r.v.t }
       if (r.k === 'field') {
         const f = r.f, note = (v: V) => watch?.(f.name, show(v, f.t, e.p), e.p)
-        if (f.static) { wake(f.owner); return { get: () => statics.get(f.key), set: (v) => { statics.set(f.key, v); note(v) }, t: f.t } }
+        if (f.static) { if (e.k === 'field' && e.on.t !== 'type') ev(e.on, fr); wake(f.owner); return { get: () => statics.get(f.key), set: (v) => { statics.set(f.key, v); note(v) }, t: f.t } }
         const o = (r.self || e.k === 'name' ? fr.self : ev((e as Extract<Expr, { k: 'field' }>).on, fr)) as Obj | null
         const at = (): Obj => o ?? oops('NullPointerException', null, e.k === 'field' ? e.idp : e.p)
         return { get: () => at().f.get(f.key), set: (v) => { at().f.set(f.key, v); note(v) }, t: f.t }
@@ -314,7 +322,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
         const m = e.to?.k === 'own' ? e.to.m : null
         const args = e.args.map((a, i) => (m ? conv(ev(a, fr), a.t, m.params[i].t, a.p) : ev(a, fr)))
         tick(e.p)
-        if (e.of.startsWith('ArrayList<')) return new List()
+        if (e.of.startsWith('ArrayList<')) { const l = new List(); if (e.args.length) l.a = args[0] === null ? oops('NullPointerException', null, e.p) : [...(args[0] as List).a]; return l }
         if (e.of === 'String') return args[0] === null ? oops('NullPointerException', null, e.p) : new Str((args[0] as Str).s)
         if (e.of in EXCEPTIONS) return new Exc(e.of, args[0] ? (args[0] as Str).s : null)
         if (e.of === 'Object') return new Obj({ name: 'Object', super: null, methods: [], ifaces: [] } as unknown as Class)
@@ -426,6 +434,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
       case 'Math': return mathOf(name, m, a, p)
       case 'ArrayList': return list(name, m, on as List, a, p)
       case 'Arrays': {
+        if (name === 'asList') { const l = new List(); l.a = a; l.fixed = true; return l }
         const arr = a[0] as Arr | null
         if (name === 'toString') return new Str(arr === null ? 'null' : `[${arr.a.map((x) => show(x, arr.t.slice(0, -2), p)).join(', ')}]`)
         if (arr === null) return oops('NullPointerException', null, p)
@@ -474,6 +483,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
 
   function list(name: string, m: string, on: List, a: V[], p: number): V {
     const n = on.a.length, at = (i: number, top: number): number => (i < 0 || i >= top ? oops('IndexOutOfBoundsException', `Index ${i} out of bounds for length ${n}`, p) : i)
+    if (on.fixed && ['add', 'remove', 'clear'].includes(name)) oops('UnsupportedOperationException', null, p)
     switch (name) {
       case 'size': return n
       case 'isEmpty': return n === 0

@@ -346,7 +346,7 @@ export function parse(src: string, lib = false): Program {
       switch (t.v) {
         case 'if': {
           i++
-          const q = test('if'), a = stmt(true), b = eat('else') ? stmt(true) : null
+          const q = test('if'), a = stmt(true), b = eat('else') ? (is('(') ? otherwise() : stmt(true)) : null
           return { k: 'if', p, q, a, b }
         }
         case 'while': { i++; const q = test('while'); return { k: 'while', p, q, body: stmt(true) } }
@@ -376,7 +376,7 @@ export function parse(src: string, lib = false): Program {
         }
         case 'class': case 'abstract': return fail(later('classes inside a method'), 'beyond')
         case 'public': case 'private': case 'protected': case 'static': return fail(`${t.v} can’t be used inside a method. A } may be missing above this line.`)
-        case 'void': return fail('A method can’t start inside another one. A } may be missing above this line.')
+        case 'void': if (at(1).k === 'id' && is('(', 2) && is(')', 3) && is(';', 4)) fail('void goes where a method is written. A call is only its name and ( ).'); return fail('A method can’t start inside another one. A } may be missing above this line.')
       }
     }
     if (declares()) {
@@ -387,12 +387,20 @@ export function parse(src: string, lib = false): Program {
     if (t.k === 'kw' && PRIMITIVES.has(t.v) && !is('.', 1)) { type(); ident('the variable’s name') }
     const x = expr()
     if (!['set', 'step', 'call', 'new'].includes(x.k)) {
-      if (x.k === 'name' && (at().k === 'id' || at().k === 'num')) fail(KEYWORDS.has(x.id.toLowerCase()) ? `Java writes ${x.id.toLowerCase()} in small letters.` : `Java can’t read ${x.id} followed by ${seen(at())}.`, KEYWORDS.has(x.id.toLowerCase()) ? 'name' : 'error', p)
+      if (x.k === 'name' && ['id', 'num', 'kw', 'str'].includes(at().k)) fail(KEYWORDS.has(x.id.toLowerCase()) ? `Java writes ${x.id.toLowerCase()} in small letters.` : `Java can’t read ${x.id} followed by ${seen(at())}.`, KEYWORDS.has(x.id.toLowerCase()) ? 'name' : 'error', p)
       if (x.k === 'bin' && x.op === '==') fail('== asks a question, and nothing uses the answer. To store a value, use one =.', 'error', p)
       fail('This isn’t a whole statement: it works something out and does nothing with it.', 'error', p)
     }
     semi()
     return { k: 'expr', p, x }
+  }
+
+  /** An else with a ( straight after it: nearly always a question that can't go there. */
+  function otherwise(): Stmt {
+    let depth = 0, j = i
+    do { if (toks[j].v === '(') depth++; else if (toks[j].v === ')') depth-- } while (depth && ++j < toks.length)
+    if (toks[j + 1]?.v === '{') fail('else takes no question. For another question it’s else if.')
+    return stmt(true)
   }
 
   function test(word: string): Expr {

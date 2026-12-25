@@ -151,7 +151,7 @@ export const ROBOT: readonly string[] = [
   static ArrayList<Integer> times = new ArrayList<>();
   static ArrayList<String> presses = new ArrayList<>();
   static int ms, length, since, at;
-  static boolean started, fresh, changed;
+  static boolean started, fresh, changed, said;
   static String screen = "", last = "";
   static OpMode op;
 
@@ -169,7 +169,7 @@ export const ROBOT: readonly string[] = [
     op.hardwareMap = new HardwareMap();
     if (op instanceof LinearOpMode) {
       ((LinearOpMode) op).runOpMode();
-      if (!started) System.out.println("It ended without waiting for start.");
+      if (!started) say("It ended without waiting for start.");
     } else {
       op.init();
       op.telemetry.update();
@@ -181,14 +181,16 @@ export const ROBOT: readonly string[] = [
     }
     note();
     String end = state();
-    if (!end.equals(last)) System.out.println(end + " at the end");
+    if (!end.equals(last)) say(end + " at the end");
+    if (!said) System.out.println("Nothing moved.");
   }
+  static void say(String s) { System.out.println(s); said = true; }
   static void begin() {
     if (started) return;
     boolean moving = false;
     for (SimMotor m : motors) if (m.power != 0) moving = true;
-    if (moving) System.out.println("Before start: " + state());
-    else if (!screen.isEmpty()) System.out.println("Before start, the screen says " + screen);
+    if (moving) say("Before start: " + state());
+    else if (!screen.isEmpty()) say("Before start, the screen says " + screen);
     started = true;
     fresh = true;
     press();
@@ -228,7 +230,7 @@ export const ROBOT: readonly string[] = [
   static void note() {
     if (ms == since) return;
     double s = Math.round((ms - since) / 100.0) / 10.0;
-    System.out.println(last + (s < 0.1 ? " for a moment" : " for " + s + " s"));
+    say(last + (s < 0.1 ? " for a moment" : " for " + s + " s"));
     since = ms;
   }
   static String shown(double v) { return "" + (Math.round(v * 100) / 100.0 + 0.0); }

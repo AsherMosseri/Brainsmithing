@@ -45,7 +45,7 @@ export const LIB: Readonly<Record<string, Sigs>> = {
       lastIndexOf(Object)int toString()String equals(Object)boolean`,
     more: 'addAll removeAll retainAll forEach iterator sort subList toArray stream hashCode removeIf listIterator containsAll ensureCapacity trimToSize',
   },
-  Arrays: { static: 'toString(?[])String sort(?[])void fill(?[],?)void equals(?[],?[])boolean', more: 'asList copyOf copyOfRange stream deepToString hashCode binarySearch' },
+  Arrays: { static: 'toString(?[])String sort(?[])void fill(?[],?)void equals(?[],?[])boolean', more: 'copyOf copyOfRange stream deepToString hashCode binarySearch' },
   Object: { own: 'equals(Object)boolean toString()String', more: 'hashCode getClass notify wait notifyAll' },
   RuntimeException: { own: 'getMessage()String toString()String', more: 'printStackTrace getCause getStackTrace' },
 }

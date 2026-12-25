@@ -502,6 +502,12 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
         if (!m.static) fail(e.idp, `${e.id} belongs to an object of ${lastName(type)}. It’s called on a variable, not on the class’s name.`)
         return own(e, m, false, false)
       }
+      if (type === 'Arrays' && e.id === 'asList') {
+        const ts = [...new Set(args.map((a) => boxOf(a.t)))], el = want && isList(want) ? elementOf(want)! : ts[0]
+        if (!args.length || ts.length > 1 || ts[0] !== el || ts[0].endsWith('[]') || ts[0] === 'void' || ts[0] === 'null') return beyond(e.p, 'asList with these')
+        e.to = { k: 'lib', key: 'Arrays.asList', params: args.map(() => el) }
+        return `List<${el}>`
+      }
       const all = sigs(type, 'static').filter((s) => s.name === e.id)
       if (!all.length) return noMethod(type, e, true)
       if (type === 'String' && e.id === 'format') return format(e, 'String.format')
@@ -560,6 +566,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if (c && ['hashCode', 'getClass', 'compareTo', 'clone', 'wait', 'notify'].includes(e.id)) beyond(e.idp, e.id)
     const n = names.find((x) => near(e.id, x)), what = onType ? lastName(t) : cap(A(t))
     if (n) fail(e.idp, `${what} has no method named ${e.id}. It has ${n}.`, 'name')
+    if (c && !onType && fieldIn(t, e.id)) fail(e.idp, `${e.id} is a field of ${A(t)}, not a method, so it takes no ( ).`)
     if (e.id === 'length' && isList(t)) fail(e.idp, 'A list has no length( ). It has size( ).')
     if (e.id === 'size' && t === 'String') fail(e.idp, 'A String has no size( ). It has length( ).')
     if (names.includes(e.id)) fail(e.idp, `${e.id} is called on ${A(t)}, not on the name ${lastName(t)}.`)
@@ -612,7 +619,13 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if (t === 'ArrayList<>') t = want && isList(want) ? `ArrayList<${elementOf(want)}>` : 'ArrayList<*>'
     e.of = t
     for (const a of e.args) value(a)
-    if (t.startsWith('ArrayList<')) { if (e.args.length) return beyond(e.p, 'a new ArrayList with something in its ( )'); return t }
+    if (t.startsWith('ArrayList<')) {
+      if (!e.args.length) return t
+      const a = e.args[0]
+      if (e.args.length > 1 || !isList(a.t)) return beyond(e.p, 'a new ArrayList with this in its ( )')
+      if (t === 'ArrayList<*>') return e.of = `ArrayList<${elementOf(a.t)}>`
+      return elementOf(a.t) === elementOf(t) || elementOf(a.t) === '*' ? t : fail(a.p, `The new list holds ${say(elementOf(t)!)}, and this one holds ${say(elementOf(a.t)!)}.`)
+    }
     if (t.startsWith('List<')) return fail(e.p, 'List is an interface, so it can’t be made with new. ArrayList can.')
     if (t in EXCEPTIONS) { if (e.args.length > 1 || (e.args[0] && e.args[0].t !== 'String')) beyond(e.p, 'this way to make an exception'); return t }
     if (t === 'String') { if (e.args.length !== 1 || e.args[0].t !== 'String') beyond(e.p, 'this way to make a String'); return t }
