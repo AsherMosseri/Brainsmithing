@@ -63,6 +63,24 @@ describe('the reason', () => {
     expect(why('command-usted', 'Open your', 'abre sus libros')).toMatch(/the tú command.*command for a group/)
     expect(why('command-not', 'Don’t do that', 'no haz eso')).toMatch(/can’t follow `no`/)
   })
+  it('says what a form really is, and nothing about gender where it’s a verb', () => {
+    const change = (id: string, from: string, typed: string) => say(ask(id, 'change', from), typed).say
+    expect(change('directions', 'Siga derecho', 'sigues derecho')).toMatch(/`sigues` is tú in the present\. Here it’s the tú command: `sigue`/)
+    expect(change('directions', 'Siga derecho', 'sigas derecho')).toMatch(/what you tell a friend after `no`/)
+    expect(change('directions', 'Siga derecho', 'siguas derecho')).toMatch(/`siguas` isn’t a form of `seguir`/)
+    for (const [id, en, typed] of [['compare', 'My brother is taller', 'mi hermano es más alto que mí'], ['compare', 'He reads more', 'lee más que mí']]) { expect(why(id, en, typed)).toMatch(/after `que` it’s `yo`/); expect(why(id, en, typed)).not.toMatch(/preposition/) }
+    expect(why('preterite-strong', 'They refused', 'no querían venir')).toMatch(/`No querían` is they didn’t want to/)
+    expect(why('preterite-strong', 'They brought', 'traeron a su perro')).toMatch(/`traer` is irregular here: `trajeron`, not `traeron`/)
+    expect(why('feelings', 'I’m glad', 'me alegra de que estés aquí')).toMatch(/with no `de`/)
+  })
+  it('says that “can I have” copies English, and counts nothing', () => {
+    for (const [en, typed] of [['Can I have a glass', '¿puedo tener un vaso de agua, por favor?'], ['The check', '¿podemos tener la cuenta, por favor?']]) expect(say(ask('ordering', 'say', en), typed)).toMatchObject({ v: 'form', say: expect.stringMatching(/copies English/) })
+  })
+  it('never lets a lo mejor take the subjunctive, which tal vez and quizás may', () => {
+    expect(why('doubt', 'It might rain', 'a lo mejor llueva mañana')).toMatch(/never takes the subjunctive: `a lo mejor llueve`/)
+    for (const x of ['tal vez', 'quizás', 'quizá']) for (const y of ['llueva', 'llueve']) expect(say(ask('doubt', 'say', 'It might rain'), `${x} ${y} mañana`).v).toBe('right')
+    expect(say(ask('doubt', 'say', 'It might rain'), 'a lo mejor llueve mañana').v).toBe('right')
+  })
   it('is about a pronoun only when one has moved: la, los and las are mostly articles', () => {
     const r = rng('orders')
     let seen = 0, pronoun = 0

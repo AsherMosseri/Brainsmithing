@@ -11,7 +11,7 @@ export const LATER: Unit = {
       lines: [
         'I’ve never been to New York. = nunca [«he ido¦haber + ir¦soy ido» a|he estado en] Nueva York # Been to a place is `ido a` or `estado en`.',
         'Have you seen my glasses? = ¿[«has visto¦haber + ver¦has veído»|viste] mis lentes? # `Ver` is irregular: `visto`.',
-        'We’ve done everything. = (ya) (lo) «hemos hecho¦haber + hacer¦hemos hacido» [todo|de todo] ~ (ya) (lo) hicimos todo # `Hacer` is irregular: `hecho`.',
+        'We’ve done everything. = (ya) [(lo) «hemos hecho¦haber + hacer¦hemos hacido» todo|hemos hecho de todo] ~ (ya) (lo) hicimos todo # `Hacer` is irregular: `hecho`.',
         'My brother hasn’t written to me. = mi hermano no me «ha escrito¦haber + escribir¦ha escribido» # `Escribir` is irregular: `escrito`.',
         'They still haven’t arrived. = (ellos) {[todavía|aún]} no «han llegado¦haber + llegar¦han llegados» ~ (ellos) {todavía} no llegan # The -do form never changes.',
         'We haven’t opened the gifts yet. = {[todavía|aún]} no «hemos abierto¦haber + abrir¦hemos abrido» los regalos ~ {todavía} no abrimos los regalos # `Abrir` is irregular: `abierto`.',
@@ -38,7 +38,7 @@ export const LATER: Unit = {
         'I wonder where my phone is. = ¿dónde «estará¦estar¦estaré» mi celular? ~ me pregunto dónde está mi celular # Guessing about now: the future.',
         'You’ll be able to rest on Sunday. = {el domingo} [«podrás¦poder¦poderás»|vas a poder] descansar # A short stem: `podr-`.',
       ],
-      change: ['Make it a promise for tomorrow. | Te digo la verdad. | (te prometo que) {[mañana|]} te diré la verdad ~ {[mañana|]} [te voy a decir|voy a decirte|te digo] la verdad # A short stem: `dir-`.', 'Make it about next year. | Vivimos en otra ciudad. | {[el próximo año|el año próximo|el año que viene|]} viviremos en otra ciudad ~ {[el próximo año|el año próximo|el año que viene|]} vamos a vivir en otra ciudad # `Viviremos`.', 'Make it about tomorrow. | Salgo temprano. | {[mañana|]} saldré temprano ~ {[mañana|]} [voy a salir|salgo] temprano # A short stem: `saldr-`.'],
+      change: ['Make it a promise for tomorrow. | Te digo la verdad. | (te prometo que) [[mañana|] te diré la verdad|te diré la verdad mañana] ~ {[mañana|]} [te voy a decir|voy a decirte|te digo] la verdad # A short stem: `dir-`.', 'Make it about next year. | Vivimos en otra ciudad. | {[el próximo año|el año próximo|el año que viene|]} viviremos en otra ciudad ~ {[el próximo año|el año próximo|el año que viene|]} vamos a vivir en otra ciudad # `Viviremos`.', 'Make it about tomorrow. | Salgo temprano. | {[mañana|]} saldré temprano ~ {[mañana|]} [voy a salir|salgo] temprano # A short stem: `saldr-`.'],
       means: ['What’s the speaker doing? | ¿Quién será? | Wondering who it is | Asking about next year # The future can guess about now.'],
       drill: { tense: 'fut', when: ['mañana', 'tomorrow'], verbs: ['tener | más tiempo | will have more time', 'hacer | la cena | will make dinner', 'salir | temprano | will leave early', 'estar | en casa todo el día | will be home all day'] },
     },
@@ -112,7 +112,7 @@ export const SUBJUNCTIVE: Unit = {
       examples: ['Espero que te guste. = I hope you like it.', 'Me sorprende que no sepas eso. = I’m surprised you don’t know that.'],
       lines: [
         'I hope you feel better. = espero que te «sientas¦sentir¦sientes» mejor # Hoping: `sientas`.',
-        'I’m glad you’re here. = [[me alegra|me alegra mucho|me alegro|me alegro de|me alegra de|me da gusto|qué bueno|estoy [feliz|contento|contenta] de|qué gusto] que «estés¦estar¦estás»|qué bueno que estás] [aquí|acá] # A feeling: `estés`.',
+        'I’m glad you’re here. = [[me alegra|me alegra mucho|me alegro|me alegro de|me da gusto|qué bueno|estoy [feliz|contento|contenta] de|qué gusto] que «estés¦estar¦estás»|qué bueno que estás] [aquí|acá] # A feeling: `estés`.',
         'Hopefully it doesn’t rain. = [ojalá (que)|espero que] no «llueva¦llover¦llueve» # `Ojalá` always takes the subjunctive.',
         'I’m sorry you can’t come. = [siento|lamento|siento mucho|qué lástima|qué pena|me da lástima] que no «puedas¦poder¦puedes» venir # A feeling: `puedas`.',
         'It bothers me that they make so much noise. = me molesta que (ellos) «hagan¦hacer¦hacen» tanto ruido # A feeling: `hagan`.',
@@ -131,7 +131,7 @@ export const SUBJUNCTIVE: Unit = {
       examples: ['Avísame cuando estés listo. = Let me know when you’re ready.', 'Hablo despacio para que me entiendas. = I’m speaking slowly so that you understand me.'],
       lines: [
         'Call me when you get home. = llámame cuando «llegues¦llegar¦llegas» a (tu) casa # Still ahead: `llegues`.',
-        'She always calls me when she gets home. = (ella) siempre me llama [cuando|siempre que] «llega¦llegar¦llegue» [|a casa|a la casa|a su casa] # A habit: `llega`.',
+        'She always calls me when she gets home. = (ella) [siempre me llama cuando|me llama siempre que] «llega¦llegar¦llegue» [|a casa|a la casa|a su casa] # A habit: `llega`.',
         'I’ll tell you so that you know. = [te lo digo|te digo|te lo diré|te lo voy a decir|te voy a decir|voy a decírtelo|voy a decirte] para que [«sepas¦saber¦sabes»|lo sepas] # `Para que` always takes it: `sepas`.',
         'When I have money, I’m going to buy a guitar. = cuando «tenga¦tener¦tengo» dinero, [voy a comprar|voy a comprarme|me voy a comprar] una guitarra # Still ahead: `tenga`.',
         'We’ll wait until they come. = [vamos a esperar|esperaremos|esperamos] hasta que (ellos) [«vengan¦venir¦vienen»|lleguen] # Still ahead: `vengan`.',
@@ -141,7 +141,7 @@ export const SUBJUNCTIVE: Unit = {
         'As soon as it stops raining, we’ll go out. = en cuanto «deje¦dejar¦deja» de llover, [salimos|vamos a salir|saldremos|nos vamos] # Still ahead: `deje`.',
       ],
       means: ['Has it happened yet? | Cuando vengas, te lo enseño. | No, it’s still ahead | Yes, it happens often # `Vengas`: still ahead.', 'Has it happened before? | Cuando vienes, comemos bien. | Yes, it happens often | No, it’s still ahead # `Vienes`: a habit.'],
-      change: ['Now it’s about the next time, and it hasn’t happened yet. | Siempre me llama cuando sale. | [(siempre) [me va a llamar|me llamará|va a llamarme]|me llama] cuando salga # From `salgo`: `salga`.', 'Now someone else is meant to understand: you. | Lo repito para entender. | (te) lo repito para que (tú) [entiendas|lo entiendas] # Two people: `para que`.', 'Now it’s about tomorrow. | Cuando termino, descanso. | [cuando termine, [voy a descansar|descansaré|descanso]|mañana cuando termine, [voy a descansar|descansaré]] # Still ahead: `termine`.'],
+      change: ['Now it’s about the next time, and it hasn’t happened yet. | Siempre me llama cuando sale. | [(siempre) [me va a llamar|me llamará|va a llamarme]|me llama] cuando salga # From `salgo`: `salga`.', 'Now someone else is meant to understand: you. | Lo repito para entender. | (te) lo repito para que (tú) [entiendas|lo entiendas|me entiendas] # Two people: `para que`.', 'Now it’s about tomorrow. | Cuando termino, descanso. | [cuando termine, [voy a descansar|descansaré|descanso]|mañana cuando termine, [voy a descansar|descansaré]] # Still ahead: `termine`.'],
     },
   ],
 }
@@ -195,7 +195,7 @@ export const NATURAL: Unit = {
       hint: '`Me da`, `me trae` or `quisiera`, and `por favor`.',
       examples: ['¿Me da dos tacos sin cebolla, por favor? = Can I have two tacos with no onion, please?', '¿Nos trae la cuenta? = Can you bring us the check?'],
       lines: [
-        'Can I have a glass of water, please? (to a waiter) = ¿me «[da|trae|regala|puede traer|podría traer|puede dar]¦dar o traer¦doy» un vaso de agua, por favor? ~ [quisiera un vaso de agua, por favor|me gustaría un vaso de agua, por favor|(para mí) un vaso de agua, por favor|¿puedo tener un vaso de agua, por favor?|deme un vaso de agua, por favor] # `Me da` or `me trae`, with usted.',
+        'Can I have a glass of water, please? (to a waiter) = ¿me «[da|trae|regala|daría|traería|puede traer|podría traer|puede dar|podría dar]¦dar o traer¦doy» un vaso de agua, por favor? ~ [quisiera un vaso de agua, por favor|me gustaría un vaso de agua, por favor|(para mí) un vaso de agua, por favor|deme un vaso de agua, por favor] # `Me da` or `me trae`, with usted.',
         'The check, please. = [|nos trae |me trae ]la «cuenta¦cuenta o cuento¦cuento», por favor # `La cuenta` is the check. `Un cuento` is a story.',
         'I’d like a chicken sandwich. = [«quisiera¦querer¦quisiera que»|me gustaría|me da|me trae|quiero] un sándwich de pollo # `Quisiera` is a polite “I want”.',
         'To go, please. = «para llevar¦to go¦por llevar», por favor # `Para llevar`: to take away.',

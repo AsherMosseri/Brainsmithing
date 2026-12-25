@@ -8,7 +8,7 @@ import { judge } from './judge.ts'
 import { KINDS } from './kit.ts'
 import { blankAnswer, keyAnswer } from './make.ts'
 import { expand, targetOf, targets } from './pattern.ts'
-import { canon, cells, isWord, meaning, normal, tokens, verbList } from './words.ts'
+import { canon, cells, isWord, meaning, normal, nounOf, perhaps, tokens, verbList } from './words.ts'
 import { command, forms, gerund, participle, TENSES } from './conjugate.ts'
 
 const body = (line: string): string => { const i = line.lastIndexOf(' # '); return i < 0 ? line : line.slice(0, i) }
@@ -77,6 +77,19 @@ describe('the Spanish itself', () => {
       expect(x, id).not.toMatch(/[[\]{}()<>«»|¦~#_]|\s,|\ba el\b|\bde el\b| {2}/)
       for (const [a, b] of ['¿?', '¡!']) expect(x.split(a).length, `${id}: ${x}`).toBe(x.split(b).length)
     }
+  })
+  it('crosses no two choices that don’t go together', () => {
+    const G = new Map(Object.entries({ el: 'm', los: 'm', un: 'm', unos: 'm', al: 'm', del: 'm', este: 'm', mucho: 'm', la: 'f', las: 'f', una: 'f', unas: 'f', esta: 'f', mucha: 'f' }))
+    let maybe = 0
+    for (const [x, id] of all) {
+      const ws = tokens(x), at = `${id}: ${x}`
+      ws.forEach((w, i) => { const n = nounOf(ws[i + 1] ?? ''), g = G.get(w); if (n && g && ws[i + 1] !== 'agua') expect(n.g, at).toBe(g) })
+      // Tal vez and quizás take either. A lo mejor takes the plain verb only.
+      if (/^a lo mejor /.test(ws.join(' '))) { maybe++; expect(perhaps(ws), at).toBe(0) }
+      expect(ws.filter((w) => w === 'siempre').length, at).toBeLessThan(2)
+      expect(x, id).not.toMatch(/alegra de|\blo (hemos|he|ha|han|has) \p{L}+ de todo/u)
+    }
+    expect(maybe).toBeGreaterThan(3)
   })
   it('has no form of Spain’s vosotros and none of vos', () => {
     for (const [x, id] of all) for (const w of tokens(x)) expect(w, `${id}: ${x}`).not.toMatch(/^(vosotr[oa]s|os|vuestr[oa]s?|vos|sos|\p{L}+[áé]is)$/u)

@@ -10,7 +10,7 @@ export const KINDS: readonly Kind[] = ['means', 'form', 'order', 'change', 'fix'
 /** Verbs that fit everyone, each with the rest of its sentence: every one of them goes with every person. */
 export interface Drill {
   tense: Tense | 'have'
-  /** "llegar | tarde a clase | got to class late". In English, "get|gets" where he and she differ, "was|were|was" for I, you and he. A verb in -se brings its pronoun. */
+  /** "llegar | tarde a clase | got to class late". In English, "get|gets" where he and she differ, "was|were|was" for I, you and he. A verb in -se brings its pronoun, and ___ is where the verb goes when something stands before it. */
   verbs: readonly string[]
   /** Goes in front, or at the end: "ayer" with "yesterday". */
   when?: readonly [string, string]

@@ -9,7 +9,7 @@ import { join, type Tense, forms, form } from './conjugate.ts'
 import { accent, extra, instead, lineOf, missing, PLEASES, usted, type Line, type Off, type Step } from './faults.ts'
 import { type Answer, type Problem, typedOf } from './make.ts'
 import { pretty } from './pattern.ts'
-import { canon, cells, CLITICS, compared, fold, inEnglish, isThing, isWord, letters, loosened, loosely, normal, nounOf, sound, tokens, unjoin, type Words } from './words.ts'
+import { canon, cells, CLITICS, compared, fold, inEnglish, isThing, isWord, letters, loosened, loosely, normal, nounOf, perhaps, plainly, sound, tokens, unjoin, type Words } from './words.ts'
 import { likeTyped, sameIn, waysOf, type Way } from './ways.ts'
 
 /** `` `x` `` in what's said is Spanish. */
@@ -61,6 +61,7 @@ function vos(w: string): boolean {
   const end = w.slice(-2, -1), verb = `${w.slice(0, -2)}${({ á: 'a', é: 'e', í: 'i' })[end]!}r`
   return cells(verb).some((c) => c.as === 'inf')
 }
+const TOO = 'That’s right too, and it isn’t counted. This one is after the form the lesson is about.'
 const VOS = 'That’s `vos`, as in Argentina and much of Central America, and it isn’t counted. Here it’s `tú`.'
 const VOSOTROS = 'That’s how Spain says it, to a group of friends, and it isn’t counted. Here it’s the form most of Latin America uses.'
 /** Typed longer than any answer is, it's cut: the box stops there too. */
@@ -90,6 +91,11 @@ function gap(p: Problem, typed: string): Verdict {
   if (ts.some(vos)) return { v: 'form', say: [VOS] }
   if (ts.some((w) => SPAIN.test(w)) && !all.some((x) => x.split(' ').some((w) => SPAIN.test(w)))) return { v: 'form', say: [VOSOTROS] }
   if (all.some((x) => x !== t && canon(x, p.en).join(' ') === got)) return { v: 'form', say: [`That would work too. The gap is after ${cued(p.cue)}.`] }
+  // ¿Me puedes traer mi chamarra?, where the gap is after traes: the whole of it asks the same.
+  const fill = (x: string) => p.shown.replace('___', x), full = canon(fill(t), p.en)
+  if (waysOf(p).others.some((w) => sameIn(full, w) && w.ws.join(' ') !== canon(p.whole, p.en).join(' '))) return { v: 'form', say: [TOO] }
+  const asked = request(full, { ...p, kind: 'say', answers: p.answers.map(fill), others: [] }, l, fill(typed))
+  if (asked) return asked.v === 'form' ? asked : { v: 'form', say: [TOO] }
   const diff: Diff = { typed: [[typed.trim(), true]], right: [[p.key, true]] }
   // In its place in the sentence, so what's around it is there to read.
   const [head, tail] = p.shown.split('___').map(tokens)
@@ -181,17 +187,19 @@ function sentence(p: Problem, said: string): Verdict {
   for (const w of others) {
     if (!sameIn(t, w)) continue
     const { say, bad: off } = accents(full, w, l)
-    if (!off) return { v: 'form', say: [...new Set(['That’s right too, and it isn’t counted. This one is after the form the lesson is about.', ...letters, ...bare(raw, w.plain), ...say])] }
+    if (!off) return { v: 'form', say: [...new Set([TOO, ...letters, ...bare(raw, w.plain), ...say])] }
   }
   const alike = otherTense(t, own, p, l)
-  if (alike) return alike === 'right' ? please ? open() : right([...letters, ...bare(raw, own[0].plain)]) : { v: 'form', say: ['That’s right too, and it isn’t counted. This one is after the form the lesson is about.'] }
+  if (alike) return alike === 'right' ? please ? open() : right([...letters, ...bare(raw, own[0].plain)]) : { v: 'form', say: [TOO] }
+  const polite = p.kind === 'order' ? null : request(t, p, l, said)
+  if (polite) return polite.v === 'right' ? please ? open() : right([...letters, ...bare(raw, own[0].plain), ...polite.printed]) : polite.v === 'unsure' ? open() : polite
   const other = otherYou(t, own, p, l, raw)
   if (other) return other
 
   // One mistake that takes more than one word: put right, the rest is a right answer.
   if (p.kind !== 'order') for (const [ws, say, v] of repaired(raw, p)) {
     const x = canon(ws.join(' '), p.en), w = own.find((o) => sameIn(x, o))
-    if (w) return v === 'note' ? right([...letters, say]) : v === 'slip' ? { v, say: [say] } : lost(say, w)
+    if (w) return v === 'note' ? right([...letters, say]) : v === 'miss' ? lost(say, w) : { v, say: [say] }
   }
 
   // The nearest right answers, and the one mistake between them.
@@ -294,7 +302,7 @@ function afterNo({ ws: t }: Words, own: readonly Way[], l: Line): { say: string;
   return null
 }
 
-type Repair = readonly [string[], string, 'miss' | 'slip' | 'note']
+type Repair = readonly [string[], string, 'miss' | 'slip' | 'note' | 'form']
 const LINKS: readonly (readonly [string, string, RegExp])[] = [['a', 'ir empezar comenzar volver aprender', /^(de|que|por|para|en)$/], ['de', 'acabar terminar', /^(a|que|por|en)$/], ['que', 'tener', /^(a|de|por)$/]]
 const isForm = (w: string | undefined, verbs: string): boolean => w !== undefined && cells(w).some((c) => verbs.split(' ').includes(c.verb))
 const plainVerb = (w: string | undefined): boolean => w !== undefined && (cells(w).some((c) => c.as === 'inf') || cells(unjoin(w, true)?.base ?? '').some((c) => c.as === 'inf'))
@@ -303,8 +311,17 @@ const FLOP = new Map([...FLIP].map(([a, b]) => [b, a]))
 /** What was typed with one common mistake put right, and what that mistake is. */
 function* repaired(raw: readonly string[], p: Problem): Generator<Repair> {
   const put = (i: number, n: number, ...ws: string[]) => [...raw.slice(0, i), ...ws, ...raw.slice(i + n)]
+  // A lo mejor llueva: tal vez can take the subjunctive, and this never does.
+  const doubt = perhaps(raw), c = doubt ? cells(raw[doubt]).find((x) => x.who !== 'yo') ?? null : null
+  if (c) {
+    const plain = form(c.verb, 'pres', c.who!), at = raw.indexOf('mejor') - 2, say = `${q('a lo mejor')} never takes the subjunctive: ${q(`a lo mejor ${plain}`)}.`
+    yield [put(doubt, 1, plain), say, 'miss']; yield [put(at, 3, 'quizás'), say, 'miss']
+  }
   for (let i = 0; i < raw.length; i++) {
     const w = raw[i], a = raw[i + 1], b = raw[i + 2]
+    if (w === 'alegra' && a === 'de' && b === 'que') yield [put(i + 1, 1), 'It’s `me alegra que`, with no `de`, or `me alegro de que`.', 'miss']
+    // ¿Puedo tener la cuenta?: can I have, word for word.
+    if (/^pod(emos|r[ií]a|r[ií]amos)$|^puedo$/.test(w) && a === 'tener' && p.skill === 'es.g.ordering') for (const x of ['me da', 'me trae', 'nos trae']) yield [put(i, 2, ...x.split(' ')), 'People will understand that, but it copies English, so it isn’t counted. In Spanish you ask the other person to give it to you, or to bring it.', 'form']
     if (/^por$/.test(w) && /^qu[eé]$/.test(a ?? '')) yield [put(i, 2, 'porque'), '`porque`, one word with no accent, gives the reason. `¿por qué?`, two words, asks for it.', 'miss']
     // Two words that Spanish always runs together, and one that runs together what it shouldn't.
     if ((w === 'a' || w === 'de') && a === 'el') yield [put(i, 2, w === 'a' ? 'al' : 'del'), `${q(`${w} el`)} always runs together: ${q(w === 'a' ? 'al' : 'del')}.`, 'miss']
@@ -397,6 +414,29 @@ function otherTense(t: readonly string[], own: readonly Way[], p: Problem, l: Li
   return null
 }
 
+/** Asked another way than the page asks it: ¿me traerías…?, ¿me puedes traer…? and ¿me podrías traer…? for ¿me traes…?, or for a command. Right, unless the lesson is on the form it asks with. */
+function request(t: readonly string[], p: Problem, l: Line, said: string): Verdict | null {
+  const orders = l.skill === 'ordering'
+  if (!l.telling && !orders && !/^(can|could) you (?!hear)/i.test(p.en) && !(p.kind === 'change' && /^¿(me|nos|puedes?|podrías?) /iu.test(p.key))) return null
+  const { ws, how } = plainly(t), form: Verdict = { v: 'form', say: [TOO] }, own: Way[] = []
+  for (const w of waysOf(p).own) {
+    if (l.telling && w.ws.includes('no')) continue
+    const x: Way = { ...w, ws: plainly(w.ws, l.telling).ws, clauses: w.clauses.map((c) => ({ ...c, pieces: c.pieces.map((y) => ({ ...y, ws: plainly(y.ws, l.telling).ws })) })) }
+    own.push(x)
+    if (!sameIn(ws, x)) continue
+    // Cierras la puerta tells nobody to do it. ¿Cierras la puerta? may well.
+    if (l.telling) return how ? form : /[¿?]/.test(said) ? { v: 'unsure', say: [], diff: marks(t, w.plain) } : null
+    if (!how && !t.some((y) => y === 'me' || y === 'nos')) continue
+    if (l.skill === 'would') return how === 'cond' || how === 'could' ? right() : p.kind === 'change' ? null : form
+    return l.skill === 'stems' ? form : right()
+  }
+  // To a friend, where a waiter is asked.
+  if (orders && own.some((w) => swapped(likeTyped(ws, w), ws, 'usted', l))) return { v: 'form', say: [TO_FRIEND] }
+  const other = how ? otherYou(ws, own, p, l, tokens(said)) : null
+  return other?.v === 'right' && l.skill === 'stems' ? form : other
+}
+
+const TO_FRIEND = 'That’s how you’d say it to a friend, and it isn’t counted. This one is to someone you call `usted`.'
 const FRIEND = /\b(you|your|yours|yourself)\b/i
 /** Said to someone called usted, or to a group, where the question has a friend in mind, or the other way around. */
 function otherYou(t: readonly string[], own: readonly Way[], p: Problem, l: Line, raw: readonly string[]): Verdict | null {
@@ -410,7 +450,7 @@ function otherYou(t: readonly string[], own: readonly Way[], p: Problem, l: Line
       return right(['That’s `usted`, for someone you don’t know well. To a friend it’s `tú`.'])
     }
     if (friend && swapped(t, rs, 'ustedes', l)) return { v: 'form', say: ['That’s to more than one person, and it isn’t counted. This one is to one friend: `tú`.'] }
-    if (!friend && l.skill !== 'command-usted' && !(p.kind === 'fix' && [...l.about].some((x) => cellsIn(x).some((c) => c.who === 'él'))) && swapped(rs, t, 'usted', l)) return { v: 'form', say: ['That’s how you’d say it to a friend, and it isn’t counted. This one is to someone you call `usted`.'] }
+    if (!friend && l.skill !== 'command-usted' && !(p.kind === 'fix' && [...l.about].some((x) => cellsIn(x).some((c) => c.who === 'él'))) && swapped(rs, t, 'usted', l)) return { v: 'form', say: [TO_FRIEND] }
   }
   return null
 }

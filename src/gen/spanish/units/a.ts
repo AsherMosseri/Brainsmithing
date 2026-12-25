@@ -51,7 +51,7 @@ export const PRESENT: Unit = {
         'I do my homework in the kitchen. = «hago¦hacer¦hace» [la tarea|mi tarea] en la cocina # `hacer`: `hago`.',
         'I don’t know where it is. = no «sé¦saber¦sabo» dónde está # `saber`: `sé`.',
         'I put my phone in my backpack. = «pongo¦poner¦pono» [el|mi] celular en [la|mi] mochila ~ puse [el|mi] celular en [la|mi] mochila # `poner`: `pongo`.',
-        'I bring my lunch every day. = {todos los días} [«traigo¦traer¦trao»|llevo] [mi|el] [almuerzo|lonche|comida] # `traer`: `traigo`.',
+        'I bring my lunch every day. = {todos los días} [«traigo¦traer¦trao»|llevo] [[mi|el] [almuerzo|lonche]|[mi|la] comida] # `traer`: `traigo`.',
         'I leave the house at seven. = «salgo¦salir¦salo» de (la) casa a las siete # `salir`: `salgo`.',
         'I know a good place to eat. = [«conozco¦conocer¦conoco»|sé de] un [buen|muy buen] lugar para comer # `conocer`: `conozco`.',
         'I see my cousins every summer. = {todos los veranos} «veo¦ver¦vo» a mis primos # `ver`: `veo`.',
@@ -83,7 +83,7 @@ export const BE: Unit = {
         'The table is made of wood. = la mesa [«es¦ser¦está»|está hecha] de madera # What something’s made of takes `ser`.',
         'These books are mine. = estos libros «son¦ser¦están» míos # Whose it is takes `ser`.',
       ],
-      drill: { tense: 'pres', verbs: ['ser | de aquí | am|are|is from here', 'ser | siempre puntual | am|are|is always on time'], who: ['yo', 'tú', 'él'] },
+      drill: { tense: 'pres', verbs: ['ser | de aquí | am|are|is from here', 'ser | siempre ___ puntual | am|are|is always on time'], who: ['yo', 'tú', 'él'] },
     },
     {
       id: 'es.g.estar', title: 'Estar: where, and how right now',
@@ -110,7 +110,7 @@ export const BE: Unit = {
       examples: ['La clase es aburrida, así que todos están aburridos. = The class is boring, so everyone is bored.', 'El café es de Colombia, pero ya está frío. = The coffee is from Colombia, but it’s cold by now.'],
       lines: [
         'My brother is tall. = mi hermano «es¦ser o estar¦está» alto # That’s what he’s like: `ser`.',
-        'Everyone is bored. = [todos «están¦ser o estar¦son» aburridos|todos se aburren|cada uno está aburrido] # How they feel now: `estar`. `Son aburridos` says they’re boring.',
+        'Everyone is bored. = [todos «están¦ser o estar¦son» aburridos|todos se aburren] # How they feel now: `estar`. `Son aburridos` says they’re boring.',
         'The coffee is still hot. = el café [todavía «está¦ser o estar¦es»|sigue] caliente # How it is right now: `estar`.',
         'Her new car is electric. = su [carro nuevo|nuevo carro] «es¦ser o estar¦está» eléctrico # What kind of car it is: `ser`.',
         'She’s a nurse, but she’s at home today. = (ella) es enfermera, pero [hoy «está¦ser o estar¦es» en (la) casa|está en (la) casa hoy] # The job is `ser`, the place is `estar`.',
@@ -137,7 +137,7 @@ export const BE: Unit = {
         'Is there a pharmacy near here? = ¿«hay¦hay o estar¦está» [una|alguna] farmacia [cerca de aquí|por aquí|aquí cerca|cerca]? # You don’t know of one yet: `hay`.',
         'The pharmacy is on the corner. = la farmacia [«está¦hay o estar¦hay»|queda|se encuentra] en la esquina # A known place: `está`.',
         'There’s no milk. = (ya) no «hay¦hay o estar¦está» (nada de) leche # `No hay` is there isn’t any.',
-        'How many people are there? = ¿[cuántas personas|cuánta gente] «hay¦hay o estar¦están»? # Asking what there is: `hay`.',
+        'How many people are there? = ¿[cuántas personas|cuánta gente] «hay¦hay o estar¦están»? ~ ¿cuántas personas son? # Asking what there is: `hay`.',
         'There’s a problem with my computer. = «hay¦hay o estar¦es» un problema con mi computadora # `Es un problema` is it’s a problem.',
         'Your keys are on the table. = tus llaves «están¦hay o estar¦hay» en la mesa # Known things: `están`.',
         'There were many people at the concert. = {en el concierto} «[había|hubo]¦haber¦habían» [muchas personas|mucha gente] # In the past it’s `había`, or `hubo` for something that took place. Neither changes for many.',
@@ -170,7 +170,7 @@ export const NOUNS: Unit = {
     },
     {
       id: 'es.g.agreement', title: 'Words that match, and where they go',
-      idea: 'A description matches its noun: `un carro rojo`, `una casa roja`, `unos zapatos rojos`. Those in -e or a consonant change only for more than one: `grande`, `grandes`; `azul`, `azules`. Most go after the noun. `Mucho`, `otro`, `primero` and numbers go before. Before one masculine noun, `bueno`, `malo` and `primero` lose the -o: `un buen día`. `Gran`, before one noun of either kind, means great.',
+      idea: 'A description matches its noun: `un carro rojo`, `una casa roja`, `unos zapatos rojos`. Most in -e or a consonant change only for more than one: `grande`, `grandes`; `azul`, `azules`. But `española`, `trabajadora`. Most go after the noun. `Mucho`, `otro`, `primero` and numbers go before. Before one masculine noun, `bueno`, `malo` and `primero` lose the -o: `un buen día`. `Gran`, before one noun of either kind, means great.',
       hint: 'Match the noun in gender and number, and put most descriptions after it.',
       examples: ['Compré unos tenis blancos. = I bought some white sneakers.', 'Fue un buen partido. = It was a good game.'],
       lines: [

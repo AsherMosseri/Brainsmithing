@@ -23,7 +23,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/ui/spanish/` | The page's own parts: questions, Spanish marked as Spanish, reading aloud, accents from a plain keyboard |
 | `scripts/spanish-check/` | Forms and answers written by hand, which the tests hold the code to |
 
-The content, judge and page are a file of 255 KB (95 compressed), fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.1 KB (0.4 compressed).
+The content, judge and page are a file of 259 KB (97 compressed), fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.1 KB (0.4 compressed).
 
 ## A question
 
@@ -57,6 +57,8 @@ A question holds every natural way its writer could think of, 3,100 or so for th
 | An accent or a ñ is off, or it's spelled as it sounds (`vuena`, `caye`), and it isn't another word | Right, with how it's written | Nothing |
 | It's said to `usted` where a friend would do | Right, and that it's `usted` | Nothing |
 | It's `vosotros` or `vos`, or right and not the form the lesson is after | That it is, and what's asked for | Nothing, ever |
+| A request is made another way (`¿me traerías…?`, `¿me puedes traer…?`), and that isn't what the lesson is on | Right. In a gap, or where the lesson is on the form it asks with, that it's right and isn't counted | Nothing |
+| It asks `¿puedo tener…?` for “can I have” | That it's understood and copies English | Nothing |
 | A word is a letter or so from the right one, isn't Spanish, and isn't what the line is about; or one word is typed as two | Which word to check | Nothing the first time |
 | One mistake the page can name, and the rest is a right answer | Both sentences, what differs marked in each, and why | The question |
 | Anything else | One way to say it, what differs marked in both, and "Did you say the same thing?" with "Yes, mine works" and "No, I missed it" | Yes counts as right with help. No is a miss. The page never counts it by itself, the second time as well as the first |
@@ -87,9 +89,9 @@ English has one word where Spanish has several. The page says so on the screen: 
 2. In its unit's file, write the `idea` (80 words, Spanish between backticks), the `hint` (one sentence) and two or three `examples`, as "Spanish = English".
 3. Write eight or more `lines`: "English = pattern # why". Mark what the line is about, and each line can be said, put in order, filled in and fixed.
 4. Add `change` lines, "What to do | the sentence | pattern # why", and `means` lines where two forms are easy to mix up.
-5. Where the point is a verb's endings, add a `drill`: verbs with the rest of their sentence, in one tense. Each goes with every person, so only write ones that make sense for all of them.
+5. Where the point is a verb's endings, add a `drill`: verbs with the rest of their sentence, in one tense. Each goes with every person, so only write ones that make sense for all of them. `___` is where the verb goes when a word stands before it: `ser | siempre ___ puntual`.
 6. Run `npx vitest run src/gen/spanish scripts/spanish-answers.test.ts`. A word the page doesn't know fails: add it to `lexicon.ts` with its meaning, and a `*` if it's past the everyday thousand, which shows its meaning beside the question.
-7. Read every way each pattern allows. `expand()` lists them, and a pattern with two choices in it often allows a pair nobody says.
+7. Read every way each pattern allows. `expand()` lists them, and a pattern with two choices in it often allows a pair nobody says: `el comida`, `a lo mejor llueva`. The tests catch an article with the wrong noun, and a subjunctive after `a lo mejor`. The rest is for your eye.
 8. When a skill's questions change after it has shipped, raise its version in `src/gen/spanish/spanish.ts`.
 
 | In a pattern | Means |
@@ -107,10 +109,10 @@ English has one word where Spanish has several. The page says so on the screen: 
 
 - **The verbs.** `scripts/spanish-check/forms.txt` has 90 verbs by hand, 2,969 forms, with 20 commands that carry pronouns and 10 joined infinitives and -ndo forms. The first 78 were written and committed before the conjugator, and not from it, and the two agreed on every form the first time they met. The other 12 came after a reader found `preves` for `prevés`. A verb that could be irregular and isn't known stops the build now: it's never guessed at. As a third source, the conjugation models the Real Academia Española publishes at rae.es were looked at for 48 verbs, 14 forms each: 672 forms, and no difference.
 - **The questions.** Every line's target that is a verb has to be a form the conjugator makes. Every key has to be judged right, every mistake to fix judged wrong, and every word known.
-- **The answers.** `scripts/spanish-check/answers.txt` has 914 answers a person might type, right and wrong, each with the verdict it should get. `scripts/spanish-check/solved.txt` has 2,230 more from a reader who solved three questions of each skill and marked every answer they could think of before seeing the judge. None they called good is ever a miss, and none they called wrong is ever right without a word.
+- **The answers.** `scripts/spanish-check/answers.txt` has 1,005 answers a person might type, right and wrong, each with the verdict it should get. `scripts/spanish-check/solved.txt` has 2,230 more from a reader who solved three questions of each skill and marked every answer they could think of before seeing the judge. None they called good is ever a miss, and none they called wrong is ever right without a word.
 - **The orders.** Every sentence to put in order is shuffled, and what's said about a shuffle has to be true of it.
 
-Four readers have gone over the page: the sentences twice, the judge with those answers, and the code. What they found is fixed. No test can say whether a sentence is what people say, so someone who grew up with the language should still read it: `scripts/spanish-blind.ts` makes the packets.
+Five readers have gone over the page: the sentences three times, the judge with those answers, and the code. What they found is fixed. No test can say whether a sentence is what people say, so someone who grew up with the language should still read it: `scripts/spanish-blind.ts` makes the packets.
 
 ## Left out for now
 

@@ -68,7 +68,7 @@ function drilled(d: Drill, skill: string): Cellular[] {
     const [verb, rest, en] = cut(line, ' | '), self = /se$/.test(verb), bare = self ? verb.slice(0, -2) : verb
     return (d.who ?? PERSONS).flatMap((who) => NAMES[who].map(([name, es], n): Cellular => {
       const f = d.tense === 'have' ? `${form('haber', 'pres', who)} ${participle(bare)}` : form(bare, d.tense, who)
-      const sentence = `${es} ${self ? `${SELF[who]} ` : ''}«${f}¦${verb}» ${rest}`
+      const told = `${self ? `${SELF[who]} ` : ''}«${f}¦${verb}»`, sentence = `${es} ${rest.includes('___') ? rest.replace('___', told) : `${told} ${rest}`}`
       return { en: `${d.when ? `${d.when[1][0].toUpperCase()}${d.when[1].slice(1)}, ${name === 'I' ? name : name[0].toLowerCase() + name.slice(1)}` : name} ${english(en, who)}.`, es: d.when ? `{${d.when[0]}} ${sentence}` : sentence, why: d.why ?? '', from: { who, name: n }, verb: line }
     }))
   })
@@ -152,7 +152,7 @@ function build(s: Skill, kind: Kind, seed: number): Problem {
   const lines = x.said.filter((l) => { const t = targetOf(l.es); return t && (kind === 'form' ? t.cue : t.wrong !== null) })
   if (kind === 'form') {
     const l = turn<Said, Cellular>(seed, lines, x.drill), t = targetOf(l.es)!
-    return { ...base, ask: 'Fill in the blank.', en: l.en, shown: pretty(withTarget(l.es, () => '___')), cue: t.cue, key: t.right, answers: targets(l.es), whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }
+    return { ...base, ask: 'Fill in the blank.', en: l.en, shown: pretty(withTarget(l.es, () => '___')), cue: t.cue, key: t.right, answers: targets(l.es), others: 'also' in l && l.also ? expand(l.also) : [], whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }
   }
   const l = lines[seed % lines.length], t = targetOf(l.es)!
   return { ...base, ask: 'One thing is off. Change it so it says what the English says.', en: l.en, shown: pretty(withTarget(l.es, () => t.wrong!)), key: modelOf(l.es), answers: expand(l.es), others: l.also ? expand(l.also) : [], whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }

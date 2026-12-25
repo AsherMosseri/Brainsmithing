@@ -997,3 +997,9 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **294. A word's meaning comes from its sentence.** `Sal temprano` showed "salt" and Puerto Rico showed "rich". The glossary tells a verb from a noun by the words beside it, and leaves names out.
 
 **295. Two marks a reader gave are argued with, and kept to the page's rule.** `Saque muchas fotos` for `saqué` is a miss: without its accent it's a command, as `tome` is, which they marked wrong. A question word with no accent (`¿Que hiciste?`) is right with a note outside the accents lesson: they marked it both ways.
+
+**296. A polite request is right wherever one is asked for.** `¿Me traerías mi chamarra?` had been a miss for `traes`. A request is compared in its plain form now, so the conditional and `poder` both do. Where the lesson is on the form it asks with (a command, `puedes`, the conditional), and in a gap, it's said to be right and isn't counted.
+
+**297. `¿Puedo tener…?` for “can I have” isn't counted, and says why:** people understand it, and it copies English. It had been called "right too".
+
+**298. Two readers disagree on two sentences.** `Mi hermano está más alto que yo` is right to one and wrong to the other, so it's said to be right and isn't counted. `Me alegra de que` was right to one. The other, and the page, say `me alegra que` or `me alegro de que`.

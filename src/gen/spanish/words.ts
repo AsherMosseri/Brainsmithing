@@ -151,7 +151,7 @@ const list = (s: string): Set<string> => new Set(s.trim().split(/\s+/))
 const HE = list(`día mapa problema tema clima lunes martes miércoles jueves viernes sábado domingo verano invierno mes año minuto momento rato tiempo fin final futuro lado fondo norte sur
 hermano hermanito hijo abuelo abuelito tío señor hombre papá padre equipo cuarto dormitorio baño suelo piso clóset refrigerador refri vaso plato libro capítulo lápiz cuento artículo proyecto grado error español inglés gimnasio pasillo salón parque museo cine lago mar océano centro banco restaurante semáforo autobús camión carro coche auto tren taxi avión viaje camino país mundo lugar sitio accidente kilómetro puerto
 desayuno almuerzo lonche pan café té jugo refresco azúcar huevo pollo pescado arroz cacahuate cacahuete maní taco sándwich postre pastel helado hielo chocolate sushi zapato suéter pantalón reloj regalo pie ojo diente estómago hueso teléfono celular móvil mensaje video videojuego cargador internet piano concierto fútbol partido juego entrenamiento ejercicio cumpleaños boleto cuidado secreto permiso favor ruido sonido paseo perro gato sol frío calor dinero dólar trabajo nombre miedo dolor sueño color terror cuadro jardín colegio computador ordenador mole examen vecino vegetal`)
-const SHE = list(`casa cocina puerta ventana mesa silla cama luz agua llave caja cosa servilleta tijera recámara habitación escuela clase tarea prueba página mochila pregunta respuesta palabra historia primaria ciencia idea biblioteca cafetería ciudad calle esquina cuadra manzana tienda playa farmacia parada bici bicicleta salida vuelta derecha izquierda milla vacación comida cena leche naranja cebolla galleta fruta verdura carne sopa ensalada sal cuenta ropa chamarra chaqueta camisa flor cabeza mano espalda cara salud computadora foto fotografía tele televisión contraseña línea música canción guitarra película peli serie caricatura pelota práctica fiesta noticia suerte energía oportunidad ayuda lluvia nieve madera empresa compañía edad vida sed hambre razón parte lástima pena hora semana noche tarde mañana vez mamá madre hermana hermanita hija tía abuela abuelita señora mujer gente persona nevera escuela carta sábana panza barriga`)
+const SHE = list(`casa cocina puerta ventana mesa silla cama luz agua llave caja cosa servilleta tijera recámara habitación escuela clase tarea prueba página mochila pregunta respuesta palabra historia primaria ciencia idea biblioteca cafetería ciudad calle esquina cuadra manzana tienda playa farmacia parada bici bicicleta salida vuelta derecha izquierda milla vacación comida cena leche naranja cebolla galleta fruta verdura carne sopa ensalada sal cuenta ropa chamarra chaqueta camisa flor cabeza mano espalda cara salud computadora foto fotografía tele televisión contraseña línea música canción guitarra película peli serie caricatura pelota práctica fiesta noticia suerte energía oportunidad ayuda lluvia nieve madera empresa compañía edad vida sed hambre razón parte lástima pena hora semana noche tarde mañana vez mamá mami madre hermana hermanita hija tía abuela abuelita señora mujer gente persona nevera escuela carta sábana panza barriga`)
 /** Without its plural: canciones, luces, papás. */
 const single = (w: string): string[] => [w, w.replace(/s$/, ''), w.replace(/es$/, ''), w.replace(/ces$/, 'z'), w.replace(/([aeio])(n|s)es$/, (_, v: string, c: string) => ({ a: 'á', e: 'é', i: 'í', o: 'ó' })[v]! + c)]
 /** el or la, for a noun the page knows, and whether there's more than one. */
@@ -193,7 +193,7 @@ export const samePerson = (a: string, b: string): boolean => OF_THEM.get(a) === 
 /** Same thing, same gender: any of them will do for any other. */
 const SAME = `carro coche auto;celular cel móvil teléfono;camión autobús bus;película peli;lentes anteojos;refrigerador refri;papas patatas;jugo zumo;playera camiseta;alberca piscina;chamarra chaqueta;boleto billete;boletos billetes
 departamento apartamento;enojado enfadado molesto;enojada enfadada molesta;enojados enfadados molestos;enojadas enfadadas molestas;bonito lindo;bonita linda;bonitos lindos;bonitas lindas;maestro profesor profe;maestra profesora;maestros profesores;maestras profesoras
-mamá madre;papá padre;papás padres;chico muchacho;chica muchacha;chicos muchachos;chicas muchachas;computadora compu;pastel torta;banqueta acera;rápido rápidamente;despacio lentamente lento;autopista carretera;nunca jamás;solo sólo solamente únicamente;abuelita abuela;abuelito abuelo;foto fotografía;fotos fotografías;súper supermercado;listo preparado;lista preparada;listos preparados;listas preparadas;quizás quizá;entonces pues;mesero camarero;mesera camarera;ahora ahorita;cerca cerquita
+mamá madre mami;papá padre;papás padres;chico muchacho;chica muchacha;chicos muchachos;chicas muchachas;computadora compu;pastel torta;banqueta acera;rápido rápidamente;despacio lentamente lento;autopista carretera;nunca jamás;solo sólo solamente únicamente;abuelita abuela;abuelito abuelo;foto fotografía;fotos fotografías;súper supermercado;listo preparado;lista preparada;listos preparados;listas preparadas;quizás quizá;entonces pues;mesero camarero;mesera camarera;ahora ahorita;cerca cerquita
 todavía aún;luego después;suelo piso;lugar sitio;ruido sonido;mar océano;bici bicicleta;estudiantes alumnos;gimnasio gym;allí ahí allá;aquí acá;picante picosa picoso;méxico méjico;fútbol futbol;video vídeo;chistoso gracioso`
 /** Same thing, other gender: with its article changed too. The first is the one the rest turn into. */
 const OTHER: ReadonlyMap<string, readonly [string, 'm' | 'f']> = new Map(Object.entries({
@@ -218,7 +218,7 @@ const PHRASES: readonly (readonly [RegExp, string])[] = ([
   ['cada (lunes|martes|miercoles|jueves|viernes)', 'los $1'], ['cada (sabado|domingo)', 'los $1s'], ['todos los (lunes|martes|miercoles|jueves|viernes|sabados|domingos)', 'los $1'], ['cada (mañana|tarde|noche|semana)', 'todas las $1s'], ['cada (dia|año|verano|invierno)', 'todos los $1s'], ['cada mes', 'todos los meses'],
   ['fin(?:es)? de semana', 'fin'], ['hace cuanto(?: tiempo)?(?: que)?', 'hace cuánto que'], ['cuanto(?: tiempo)? hace que', 'hace cuánto que'], ['salon de clases?', 'salón'], ['a menudo', 'seguido'], ['me fascina(n?)', 'me encanta$1'], ['no hay de que', 'de nada'], ['por supuesto', 'claro'],
   ['mucho tiempo', 'mucho'], ['muchas gracias', 'gracias'], ['(?:mas tarde|al rato|mas al rato|mas luego)', 'luego'], ['(?:de nuevo|nuevamente)', 'otra vez'], ['(?:por|en el) internet', 'en línea'], ['online', 'en línea'],
-  ['(?:sobre|encima de|arriba de) la mesa', 'en la mesa'], ['(?:tal vez|a lo mejor|quizas?)', 'quizás'], ['tan pronto como', 'en cuanto'], ['los (?:dibujos animados|dibujitos)', 'las caricaturas'], ['(?:dibujos animados|dibujitos)', 'caricaturas'],
+  ['(?:sobre|encima de|arriba de) la mesa', 'en la mesa'], ['(?:tal vez|quizas?)', 'quizás'], ['tan pronto como', 'en cuanto'], ['los (?:dibujos animados|dibujitos)', 'las caricaturas'], ['(?:dibujos animados|dibujitos)', 'caricaturas'],
   ['me quede dormid[oa]', 'me dormí'], ['te quedaste dormid[oa]', 'te dormiste'], ['se quedo dormid[oa]', 'se durmió'], ['nos quedamos dormid[oa]s', 'nos dormimos'], ['se quedaron dormid[oa]s', 'se durmieron'],
   ['de vuelta(?= a | en )', 'doble'], ['da vuelta(?= a | en )', 'dobla'], ['den vuelta(?= a | en )', 'doblen'], ['(mi|tu|su) herman(o|a) (?:menor|pequeñ[oa]|chiquit[oa]|mas chic[oa]|chic[oa])', '$1 hermanit$2'],
   ['(?:a|al|a los|a las) (?:cacahuates?|cacahuetes?|mani|manies)', 'a los cacahuates'], ['(?:me gustaria|quisiera|querria)(?! que )', 'quisiera'], ['(?:pienso|opino) que', 'creo que'], ['(?:piensas|opinas) que', 'crees que'], ['(?<!vamos )a ver(?= que )', 'vamos a ver'],
@@ -242,6 +242,15 @@ function replaced(ws: string[], [re, to]: readonly [RegExp, string]): string[] {
     out += plain.slice(at, m.index) + put.replace(/ $/, ''); at = m.index + m[0].length - 1
   }
   return (out + plain.slice(at)).trim().split(/\s+/).filter(Boolean)
+}
+
+const PERHAPS = [/ a lo mejor /gu, ' quizás '] as const
+/** Where a subjunctive stands after `a lo mejor`, which never takes one; 0 when none does. */
+export function perhaps(ws: readonly string[]): number {
+  const i = ws.findIndex((w, k) => w === 'a' && ws[k + 1] === 'lo' && ws[k + 2] === 'mejor')
+  if (i < 0) return 0
+  const k = ws.findIndex((w, n) => n > i + 2 && !NOT_VERBS.has(w) && cells(w).some((c) => c.who !== null))
+  return k > 0 && cells(ws[k]).every((c) => c.as === 'subj') ? k : 0
 }
 
 let same: Map<string, string> | null = null
@@ -376,6 +385,8 @@ export function compared(s: string, en = ''): Words {
   const key = `${en}|${s}`, had = canons.get(key)
   if (had) return had
   let ws = tokens(s)
+  // A lo mejor is tal vez only before the plain verb: a lo mejor llueva isn’t said.
+  if (!perhaps(ws)) ws = replaced(ws, PERHAPS)
   for (const x of PHRASES) ws = replaced(ws, x)
   for (const [when, ...x] of PHRASES_IF) if (when.test(en)) ws = replaced(ws, x)
   ws = everyone(ws)
@@ -417,6 +428,24 @@ export function loosened(ws: readonly string[]): { ws: string[]; was: Set<'ger' 
     out.push(ws[i])
   }
   return { ws: out, was }
+}
+/** A request in its plain form: me traerías, me puedes traer and me podrías traer are me traes. `how` is what it was asked with. */
+export function plainly(ws: readonly string[], command = false): { ws: string[]; how: 'cond' | 'can' | 'could' | null } {
+  let how: 'cond' | 'can' | 'could' | null = null
+  const out: string[] = []
+  for (let i = 0; i < ws.length; i++) {
+    const c: Cell[] = how ? [] : loosely(ws[i]).filter((x) => x.who === 'tú' || x.who === 'él' || x.who === 'ellos')
+    const can = c.find((x) => x.verb === 'poder' && (x.as === 'pres' || x.as === 'cond')), to = can && cells(ws[i + 1] ?? '').find((x) => x.as === 'inf')
+    if (can && to) { how = can.as === 'cond' ? 'could' : 'can'; out.push(formAs(to.verb, { ...can, as: 'pres' })); i++; continue }
+    const would = c.find((x) => x.as === 'cond' && !/^(poder|querer|gustar|ser|estar|haber|deber)$/.test(x.verb))
+    if (would) { how = 'cond'; out.push(formAs(would.verb, { ...would, as: 'pres' })); continue }
+    if (command && !NOT_VERBS.has(ws[i])) {
+      const own = cells(ws[i]), j = own.length ? null : unjoin(ws[i], true), told = (own.length ? own : cells(j?.base ?? '')).filter((x) => x.as === 'tú' || (x.as === 'subj' && (x.who === 'él' || x.who === 'ellos'))).sort((x, y) => Number(y.as === 'tú') - Number(x.as === 'tú'))[0]
+      if (told) { out.push(...(j ? split(j.pro) : []), formAs(told.verb, { ...told, as: 'pres' })); continue }
+    }
+    out.push(ws[i])
+  }
+  return { ws: out, how }
 }
 const formAs = (verb: string, c: Cell): string => forms(verb, c.as as Tense)[PERSONS.indexOf(c.who!)]
 

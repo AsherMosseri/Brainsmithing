@@ -1,8 +1,9 @@
 # What one Spanish speaker typed, right and wrong, to three questions of each skill, marked before the judge was read: 2,230 answers.
 # "## skill | kind | the English" opens a question to say or fix, or a gap; for a change it's what's asked and the sentence shown.
 # right: good Spanish that says it. note: good, with something to say about it. wrong: a mistake, or it says something else.
-# The judge never calls the first two wrong, and never calls the third right without a word. One mark is changed from what
-# they gave: "Saque muchas fotos" was a note, and with no accent it's a command, as "Tome muchas fotos" is, marked wrong.
+# The judge never calls the first two wrong, and never calls the third right without a word. Two marks are changed from what
+# they gave: "Saque muchas fotos" was a note, and with no accent it's a command, as "Tome muchas fotos" is, marked wrong. "Me alegra de que"
+# was right, and a second reader says it isn't: it's "me alegra que" or "me alegro de que".
 ## es.g.present | say | We eat together on Sundays.
 right: Comemos juntos los domingos.
 right: Los domingos comemos juntos.
@@ -1948,7 +1949,7 @@ right: Estoy contento de que estés aquí.
 right: Estoy contenta de que estés aquí.
 right: Me da gusto que estés aquí.
 right: Me alegro que estés aquí.
-right: Me alegra de que estés aquí.
+wrong: Me alegra de que estés aquí.
 right: Me alegra que estés acá.
 right: Qué bueno que estés aquí.
 right: Me alegra mucho que estés aquí.

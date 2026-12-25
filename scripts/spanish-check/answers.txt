@@ -706,7 +706,7 @@ miss: mi perro duermo en mi cama
 miss: trayo mi almuerzo todos los días
 = es.g.preterite-strong | She told me
 miss: me decí un secreto
-unsure: me dició un secreto
+miss: me dició un secreto
 = es.g.future | We’ll have
 miss: teneremos más tiempo en el verano
 = es.g.command-not | Don’t go
@@ -887,7 +887,7 @@ unsure: eso no será fácil
 unsure: no será nada fácil
 = es.g.would | Could you help
 note: ¿podría ayudarme?
-unsure: ¿me ayudarías?
+right: ¿me ayudarías?
 form: ¿me puedes ayudar?
 = es.g.doubt | I doubt they
 unsure: dudo que les dé tiempo
@@ -1251,3 +1251,134 @@ right: a mí me parece que es muy caro
 right: Diego dijo que no quería ir
 right: me dijo que no quería ir
 form: dijo Diego que no quiere ir
+~ es.g.when-so-that | Lo repito
+right: lo repito para que me entiendas
+right: te lo repito para que me entiendas
+miss: lo repito para que me entiendes
+= es.g.would | Could you help me
+right: ¿me podrías ayudar?
+form: ¿me ayudas?
+= es.g.stems | Can you help me
+form: ¿me podrías ayudar?
+form: ¿podrías ayudarme?
+form: ¿me ayudarías?
++ es.g.stems | Can you help me
+form: podrías
+= es.g.ask | Can you bring me my jacket
+right: ¿me traerías mi chamarra?
+note: ¿me traerias mi chamarra?
+right: ¿me podrías traer mi chamarra?
+note: ¿me traería mi chamarra?
+miss: ¿me llevarías mi chamarra?
++ es.g.ask | Can you bring me my jacket
+form: puedes traer
+form: podrías traer
+form: traerías
+miss: llevas
+miss: puedes llevar
+= es.g.double | Can you send it
+right: ¿me la enviarías?
+~ es.g.indirect | ¿Me traes agua
+right: ¿nos traerías agua?
+right: ¿nos puedes traer agua?
+= es.g.ordering | Can I have a glass
+right: ¿me daría un vaso de agua, por favor?
+right: ¿me traería un vaso de agua, por favor?
+right: ¿podría darme un vaso de agua, por favor?
+form: ¿me darías un vaso de agua, por favor?
+form: ¿puedo tener un vaso de agua, por favor?
+miss: ¿me doy un vaso de agua, por favor?
+unsure: ¿me daría un vaso de agua?
++ es.g.ordering | Can I have a glass
+right: daría
+right: podría dar
+miss: doy
+= es.g.ordering | The check
+right: ¿me traería la cuenta, por favor?
+right: ¿nos podría traer la cuenta, por favor?
+form: ¿podemos tener la cuenta, por favor?
+~ es.g.ordering | ¿Me traes otra
+right: ¿me traería otra servilleta?
+form: ¿me traerías otra servilleta?
+~ es.g.ordering | Quiero un jugo
+right: ¿me daría un jugo de naranja?
+form: ¿puedo tener un jugo de naranja?
+= es.g.ordering | I’d like a chicken
+right: ¿me traería un sándwich de pollo?
+~ es.g.repeat | ¿Me explicas
+right: ¿me explicaría esto?
+= es.g.command-usted | Wait here
+form: ¿podría esperar aquí, por favor?
+= es.g.command-usted | Excuse me, tell
+form: disculpe, ¿me diría su nombre?
+unsure: con permiso, dígame su nombre
+= es.g.command-tu | Close the door
+form: ¿podrías cerrar la puerta, por favor?
+unsure: ¿cierras la puerta, por favor?
+miss: cierras la puerta, por favor
+= es.g.preterite-strong | They brought
+right: trajeron su perro
+miss: traeron a su perro
+= es.g.preterite-strong | They refused
+right: no quisieron venir
+miss: no querían venir
+= es.g.compare | My brother is taller
+form: mi hermano está más alto que yo
+miss: mi hermano es más alto que mí
+= es.g.compare | My cousin
+form: mi primo está más chico que yo
+= es.g.fui | It was my idea
+form: era idea mía
+right: fue idea mía
++ es.g.fui | It was my idea
+form: era
+= es.g.hay | How many people
+form: ¿cuántas personas son?
++ es.g.hay | How many people
+form: son
+miss: están
+= es.g.gustar | My mom likes
+right: a mi mami le gusta cocinar
+= es.g.personal-a | I’m waiting for my mom
+right: estoy esperando a mi mami
+~ es.g.directions | Siga derecho
+right: sigue derecho
+miss: sigues derecho
+miss: sigas derecho
+miss: siguas derecho
+= es.g.doubt | It might rain
+right: a lo mejor llueve mañana
+miss: a lo mejor llueva mañana
+right: tal vez llueve mañana
+right: tal vez llueva mañana
+right: quizá llueva mañana
+= es.g.doubt | Maybe she
+right: a lo mejor está ocupada
+miss: a lo mejor esté ocupada
+~ es.g.doubt | Tienen razón
+form: a lo mejor tienen razón
+miss: a lo mejor tengan razón
+right: tal vez tengan razón
+= es.g.yo | I bring my lunch
+right: todos los días traigo la comida
+miss: todos los días traigo el comida
+= es.g.have-done | We’ve done
+right: ya lo hemos hecho todo
+right: hemos hecho de todo
+unsure: lo hemos hecho de todo
+= es.g.feelings | I’m glad
+right: me alegro de que estés aquí
+miss: me alegra de que estés aquí
+= es.g.ser-estar | Everyone
+unsure: cada uno está aburrido
+= es.g.when-so-that | She always
+right: me llama siempre que llega
+unsure: siempre me llama siempre que llega
+= es.g.ser | You are always on time
+right: siempre eres puntual
+right: eres siempre puntual
+= es.g.time-span | How long have
+right: ¿cuánto tiempo llevas aquí?
+right: ¿cuánto tiempo llevas?
+= es.g.imperfect | I used to watch
+right: antes veía caricaturas todas las mañanas

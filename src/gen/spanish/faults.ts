@@ -34,9 +34,11 @@ export function lineOf(p: Problem, about: Iterable<string>): Line {
   const skill = p.skill.replace('es.g.', ''), cue = (p.target?.cue ?? '').replace(/se\b/g, '')
   return {
     p, skill, about: new Set(about), verbs: cue.split(/[^\p{L}]+/u).filter((x) => /[aeiáéí]r$/.test(x)),
-    past: PASTS.test(skill) || /\b(yesterday|ago|last|was|were|did|didn’t|went|had)\b|\b\w+ed\b/i.test(p.en), telling: /^command/.test(skill),
+    past: PASTS.test(skill) || /\b(yesterday|ago|last|was|were|did|didn’t|went|had)\b|\b\w+ed\b/i.test(p.en), telling: /^command/.test(skill) || told(p),
   }
 }
+/** Telling somebody to do something, in a lesson on something else: stop yelling, sigue derecho. */
+const told = (p: Problem): boolean => (/\((one friend|to [^)]*)\)/.test(p.en) || (!p.en && /\((tú|usted|ustedes)\)/.test(p.ask))) && !p.whole.includes('¿') && (([w]) => [...cells(w), ...cells(unjoin(w)?.base ?? '')])(tokens(p.whole)).some((c) => c.as === 'tú' || c.as === 'subj')
 const inPoint = (l: Line, r: string): boolean => l.about.has(r)
 
 // ---------- letters ----------
@@ -64,6 +66,8 @@ function right(r: string, l: Line, like: readonly Cell[]): Cell | null {
   keep((c) => l.verbs.includes(c.verb))
   if (!all.some((c) => l.verbs.includes(c.verb))) keep((c) => like.some((x) => x.verb === c.verb))
   keep((c) => (c.as === 'tú') === l.telling)
+  // Can I have…? is asked of the other person: ¿me daría…?
+  if (/^can (I|we) have\b/i.test(l.p.en)) keep((c) => c.who === 'él')
   if (all.some((c) => c.as === 'pret') && all.some((c) => c.as === 'pres')) keep((c) => c.as === (l.past ? 'pret' : 'pres'))
   return all[0] ?? null
 }
@@ -88,7 +92,9 @@ function plainly(verb: string, as: Cell['as'], who: Person | null): string {
   return as === 'inf' ? verb : stem + REGULAR[as][end].split(' ')[i]
 }
 const ALL: readonly Cell['as'][] = ['pres', 'pret', 'imp', 'subj', 'fut', 'cond', 'ger', 'part', 'tú']
-const asRegular = (t: string, verb: string): boolean => ALL.some((as) => PERSONS.some((who) => fold(plainly(verb, as, who)) === fold(t) || fold(plainly(verb, as, who)) === fold(t).replace(/[ao]s?$/, 'o')))
+/** Traeron: the ending those in j take, on a stem that has none. */
+const noI = (t: string, verb: string): boolean => /[ei]r$/.test(unaccent(verb)) && fold(t) === fold(`${verb.slice(0, -2)}eron`)
+const asRegular = (t: string, verb: string): boolean => noI(t, verb) || ALL.some((as) => PERSONS.some((who) => fold(plainly(verb, as, who)) === fold(t) || fold(plainly(verb, as, who)) === fold(t).replace(/[ao]s?$/, 'o')))
 function misformed(t: string, r: string, c: Cell): Off {
   const f = fold(t), g = fold(r), own = f[0] === g[0] || f[0] === fold(c.verb)[0]
   // The verb's own name, spelled wrong, is only that.
@@ -97,7 +103,7 @@ function misformed(t: string, r: string, c: Cell): Off {
   if (c.as === 'imp' && /[aá]ba/.test(t) && !/ar$/.test(c.verb)) return fault(`Verbs in -er and -ir take -ía here, not -aba: ${q(r)}.`)
   if (!asRegular(t, c.verb) && bones(t) !== bones(r)) {
     // Trayo, dició: a verb's ending on this verb, and none of its forms. A letter off is only a slip.
-    return letters(f, g) > 1 && f.slice(0, 2) === fold(c.verb).slice(0, 2) && /(o|as?|es?|[aei]mos|[ae]n|[aei]ste|[eia]?ron|[ae]ndo|[aid]o|i)$/.test(f) ? fault(`${q(t)} isn’t a form of ${q(c.verb)}. Here it’s ${q(r)}.`) : null
+    return letters(f, g) > 1 && [fold(c.verb), g].some((x) => f.slice(0, 2) === x.slice(0, 2)) && /(o|as?|es?|[aei]mos|[ae]n|[aei]ste|[eia]?ron|[ae]ndo|[aid]o|i)$/.test(f) ? fault(`${q(t)} isn’t a form of ${q(c.verb)}. Here it’s ${q(r)}.`) : null
   }
   // Llegé, buscé: right to the ear, so it's the spelling that's off.
   if (c.as === 'pret' && c.who === 'yo' && /[cgz]ar$/.test(c.verb) && f === fold(plainly(c.verb, c.as, c.who))) return fault(`It’s spelled ${q(r)}, not ${q(t)}.`)
@@ -165,7 +171,8 @@ export function instead(ts: readonly string[], i: number, rs: readonly string[],
     if (LE.has(t) && LO.has(r)) return point || /\b(it|the)\b/i.test(l.p.en) || /thing|other place|Tell a friend/.test(l.p.ask) ? fault(`Here it’s ${q(r)}, not ${q(t)}: ${q('le')} is who it’s to or for, ${q(r)} is the thing or the person itself.`) : null
     return fault(`${q(t)} goes with ${WHOSE.get(t) ?? 'something else'}. Here it’s ${q(r)}.`)
   }
-  const why = pair(t, r)
+  // Que isn't a preposition: más alto que yo.
+  const two = pair(t, r), why = two && /^(yo|tú|algo|alguien|también)$/.test(r) && /^(mí|ti|nada|nadie|tampoco)$/.test(t) ? (/^(que|como)$/.test(before ?? '') && /^(yo|tú)$/.test(r) ? `after ${q(before)} it’s ${q(r)}` : '') : two
   if (why !== undefined) return fault(why ? `Here it’s ${q(r)}, not ${q(t)}: ${why}.` : `Here it’s ${q(r)}, not ${q(t)}.`)
   if (/^(esto|eso)$/.test(t) && /^(este|esta|ese|esa)$/.test(r) && nounOf(after ?? '')) return fault(`Before a thing’s name it’s ${q(r)}: ${q(`${r} ${after}`)}.`)
   if (/^(ese|esa|este|esta)$/.test(t) && /^(eso|esto)$/.test(r) && t[2] === r[2]) return l.about.size && !/^(eso)$/.test(r) ? null : fault(`With no name after it, “that” is ${q(r)}.`)
@@ -199,7 +206,7 @@ export function instead(ts: readonly string[], i: number, rs: readonly string[],
 
   // ---------- a word in another gender or number ----------
   const n = nounOf(t), m = nounOf(r)
-  if (stem(t) === stem(r) && t.length > 2 && r.length > 2) {
+  if (stem(t) === stem(r) && t.length > 2 && r.length > 2 && (byTheir || !finite(r))) {
     if (samePerson(t, r)) return fault(`It has to match: ${q(r)}, not ${q(t)}.`)
     if (n && m) return n.many !== m.many && n.g === m.g ? fault(m.many ? `There’s more than one: ${q(r)}.` : `Here it’s just one: ${q(r)}.`) : fault(`${q(t)} is ${(meaning(t) ?? 'another word').split(',')[0]}. Here it’s ${q(r)}.`)
     if (isWord(t) || /[aeo]s?$/.test(t)) return fault(/es?$/.test(r) && /[ao]s?$/.test(t) ? `${q(r)} ends the same way for el and for la.` : `It has to match: ${q(r)}, not ${q(t)}.`)
