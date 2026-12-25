@@ -65,7 +65,7 @@ export const NUMBERS: Unit = { title: 'Everything is numbers', skills: [
       ],
       word: [
         ['bits', (r) => { const n = r.int(16, 255); return { ask: `Write \`${bin(n >> 4, 4)} ${bin(n % 16, 4)}\` in hex.`, words: [hex(n, 2)], slips: [[hex((n % 16) * 16 + (n >> 4), 2), 'Those are the right digits, the wrong way around.'], [String(n), 'That’s the ordinary number. Hex has one digit for each group of four.']], why: `${bin(n >> 4, 4)} is ${n >> 4}, so ${hex(n >> 4)}. ${bin(n % 16, 4)} is ${n % 16}, so ${hex(n % 16)}.` } }],
-        ['write', (r) => { const n = r.int(17, 250); return { ask: `Write ${n} in hex.`, words: [hex(n, 2)], why: `${n} is ${n >> 4} sixteens and ${n % 16} left over: ${hex(n >> 4)}, then ${hex(n % 16)}.`, look: `How many times does 16 go into ${n}?` } }],
+        ['write', (r) => { const n = r.int(17, 250); return { ask: `Write ${n} in hex.`, words: [hex(n, 2)], why: `${n} is ${n >> 4} ${n >> 4 === 1 ? 'sixteen' : 'sixteens'} and ${n % 16} left over: ${hex(n >> 4)}, then ${hex(n % 16)}.`, look: `How many times does 16 go into ${n}?` } }],
       ],
     },
     items: `
@@ -87,7 +87,7 @@ export const NUMBERS: Unit = { title: 'Everything is numbers', skills: [
   }),
   skill({
     id: 'cs.how.text', title: 'Text', facts: 'utf8 own',
-    idea: 'To a computer, a letter is a number on a list everyone agreed on. The list is Unicode, and A is 65 on it. UTF-8 is the usual way to turn those numbers into bytes. Plain English letters, digits and signs take 1 byte each. Letters like é and ñ take 2, most Chinese and Japanese ones take 3, and emoji mostly 4. So a word’s length in letters isn’t always its size in bytes.',
+    idea: 'To a computer, a letter is a number on an agreed list, Unicode, where A is 65. UTF-8 is the usual way to turn those numbers into bytes. Plain English letters, digits and signs take 1 byte each. An older list, ASCII, has only those, with the same numbers. Letters like é and ñ take 2, most Chinese and Japanese ones take 3, and emoji mostly 4. So a word’s length in letters isn’t always its size in bytes.',
     hint: 'Plain English characters are 1 byte. Accented letters are 2, many scripts 3, emoji 4.',
     example: `| Text | Bytes
 | Hi! | 1 + 1 + 1 = 3
@@ -101,7 +101,7 @@ export const NUMBERS: Unit = { title: 'Everything is numbers', skills: [
         ['letter', (r) => { const low = r.bool(), n = r.int(1, 25), start = low ? 97 : 65, ch = String.fromCharCode(start + n); return { scene: { text: [`In Unicode, ${low ? 'small a is 97' : 'capital A is 65'}, and the letters go up by one.`] }, ask: `What number is ${low ? 'small' : 'capital'} ${ch}?`, num: count(start + n), slips: [[start + n + 1, `${low ? 'a' : 'A'} itself is ${start}, so count the steps after it.`], [n + 1, 'That’s its place in the alphabet. Add it to where the letters start.']], why: `${ch} is ${n} ${n === 1 ? 'step' : 'steps'} after ${low ? 'a' : 'A'}: ${start} + ${n} = ${start + n}.` } }],
         ['page', (r) => { const chars = r.int(4, 40) * 50, pages = r.int(10, 60) * 10; return { scene: { text: [`A page of plain English text has about ${num(chars)} characters. A book has ${pages} pages.`] }, ask: 'How many kilobytes is the book’s text? One is 1,000 bytes.', num: count(chars * pages / 1000, 'KB', Number.isInteger(chars * pages / 1000) ? 0 : 1), slips: [[chars * pages, 'That’s in bytes.']], why: `${num(chars)} × ${pages} = ${num(chars * pages)} bytes, or ${num(chars * pages / 1000)} KB. One phone photo is often bigger than that.` } }],
       ],
-      word: [['decode', (r) => { const w = r.pick(['CAB', 'BED', 'FAD', 'HI', 'EGG', 'BAG', 'DAD', 'ICE', 'JAM', 'HAD', 'BIG', 'AGE', 'DIG', 'GAP']); return { scene: { text: ['Capital A is 65, B is 66, and so on.'], code: [[...w].map((ch) => ch.charCodeAt(0)).join(' ')] }, ask: 'What word do these bytes spell?', words: [w], why: `Take 64 from each to get its place in the alphabet: ${[...w].map((ch) => ch.charCodeAt(0) - 64).join(', ')}.` } }]],
+      word: [['decode', (r) => { const w = r.pick(['HI', 'EGG', 'BAG', 'ICE', 'JAM', 'HAD', 'BIG', 'AGE', 'DIG', 'GAP', 'LAKE', 'MILK', 'HAND', 'BIKE']); return { scene: { text: ['Capital A is 65, B is 66, and so on.'], code: [[...w].map((ch) => ch.charCodeAt(0)).join(' ')] }, ask: 'What word do these bytes spell?', words: [w], why: `Take 64 from each to get its place in the alphabet: ${[...w].map((ch) => ch.charCodeAt(0) - 64).join(', ')}.` } }]],
     },
     items: `
 @all true utf8 own
@@ -152,7 +152,7 @@ A pixel’s three numbers are red 120, green 120, blue 120.
 = It’s a shade of gray
 - It’s bright white ~ White is all three at 255.
 = Raising all three by the same amount makes it lighter
-- It has no color stored ~ Three numbers are stored, and they happen to be equal.
+- Nothing is stored for it ~ Three numbers are stored, and they happen to be equal.
 > Equal amounts of the three are always a gray, from black at 0 to white at 255.
 @wrong mix own
 | Color | Red | Green | Blue
@@ -177,7 +177,7 @@ Someone works out the raw size of a picture 2,000 across and 1,000 down.
   }),
   skill({
     id: 'cs.how.sound', title: 'Sound', facts: 'cd byte',
-    idea: 'Sound is air pressure going up and down. To store it, a computer measures that height thousands of times a second and writes each one as a number. On a music CD that’s 44,100 times a second, with 16 bits each, for left and right. More measurements catch higher notes. More bits catch finer steps between quiet and loud. Play the numbers back fast enough and you hear a smooth sound.',
+    idea: 'Sound is air pressure going up and down. To store it, a computer measures that height thousands of times a second and writes each one as a number. On a music CD that’s 44,100 times a second, with 16 bits each, for left and right. More measurements catch higher sounds. More bits catch finer steps between quiet and loud. Play the numbers back fast enough and you hear a smooth sound.',
     hint: 'Bytes a second = measurements a second × bytes each × channels.',
     example: `| Measurements a second | 44,100
 | Bytes for each | 2
@@ -197,15 +197,15 @@ Someone works out the raw size of a picture 2,000 across and 1,000 down.
 A recording is remade with a quarter as many measurements each second.
 ? What happens?
 = The file is a quarter of the size
-= The highest notes are lost
+= The highest sounds are lost
 - It plays four times as slowly ~ The player knows the new rate, so the speed is the same.
 - It gets quieter ~ Loudness is in how big the numbers are, not how many there are.
-> Fast wiggles need many measurements. Too few, and the high notes slip between them.
+> Fast wiggles need many measurements. Too few, and the high sounds slip between them.
 @all bits cd
 ? What do more bits for each measurement give you?
 = Finer steps between quiet and loud
 - A smaller file ~ More bits each means a bigger one.
-- Higher notes ~ That takes more measurements a second.
+- Higher sounds ~ That takes more measurements a second.
 - A longer recording ~ In the same space it would be shorter.
 > One number says how often, the other how finely.
 @wrong phone own
@@ -230,7 +230,7 @@ A recording is remade with a quarter as many measurements each second.
   }),
   skill({
     id: 'cs.how.squeeze', title: 'Making files smaller', facts: 'rle lossy',
-    idea: 'Files have patterns, and patterns can be written shorter. “A, nine times” beats AAAAAAAAA. That’s run-length encoding, a simple kind of lossless compression: you get back every bit. Lossy compression goes further by throwing away what people hardly notice. JPEG photos and most streamed music do that. It’s fine for a picture of lunch, and terrible for a program or a bank record, where one changed bit matters.',
+    idea: 'Files have patterns, and patterns can be written shorter. “A, nine times” beats AAAAAAAAA. That’s run-length encoding, a simple kind of lossless compression: you get back every bit. Lossy compression goes further by throwing away what people hardly notice. JPEG photos and a lot of streamed music do that. It’s fine for a picture of lunch, and terrible for a program or a bank record, where one changed bit matters.',
     hint: 'Lossless gives everything back. Lossy throws some away for good.',
     example: `| Before | WWWWWWBBBW
 | After | 6W3B1W
@@ -246,7 +246,7 @@ A recording is remade with a quarter as many measurements each second.
         ['saved', (r) => { const before = r.int(2, 20) * 50, part = r.int(2, 17) * 5; return { scene: { text: [`A file goes from ${before} KB to ${num(before * (100 - part) / 100)} KB.`] }, ask: 'What percent smaller is it?', num: count(part, '%'), slips: [[100 - part, 'That’s how much is left. The question is how much went.']], why: `${num(before * part / 100)} KB went, out of ${before}: ${part}%.` } }],
         ['length', (r) => { const rs = Array.from({ length: r.int(3, 6) }, () => r.int(1, 9)); let s = '', last = ''; for (const n of rs) { const c = r.pick(['A', 'B', 'C', 'D'].filter((x) => x !== last)); s += c.repeat(n); last = c } return { scene: { code: [s] }, ask: 'Written as counts and letters, like 3A2B, how many characters is it?', num: count(runs(s).length, 'characters'), slips: [[rs.length, 'Each run takes two characters: a count and a letter.'], [s.length, 'That’s how long it is now.']], why: `${rs.length} runs, 2 characters each: ${runs(s)}. It was ${s.length} before.` } }],
       ],
-      predict: [['worse', (r) => { const a = r.pick(['A', 'C', 'E']), b = r.pick(['B', 'D', 'F']), n = r.int(4, 7), s = (a + b).repeat(n); return { scene: { code: [s] }, ask: 'You shorten this with counts and letters. How does the size change?', options: [good('It doubles'), opt('It halves', 'That would take runs. No letter here repeats beside itself.'), opt('It stays the same', 'Every single letter now needs a 1 in front of it.')], then: `It becomes ${runs(s)}, ${runs(s).length} characters in place of ${s.length}.`, why: 'Compression only helps when there’s a pattern it knows. Random data can’t be squeezed.' } }]],
+      predict: [['worse', (r) => { const a = r.pick(['A', 'C', 'E']), b = r.pick(['B', 'D', 'F']), n = r.int(4, 7), s = (a + b).repeat(n); return { scene: { code: [s] }, ask: 'You write this as counts and letters, like 3A2B. How does the size change?', options: [good('It doubles'), opt('It halves', 'That would take runs. No letter here repeats beside itself.'), opt('It stays the same', 'Every single letter now needs a 1 in front of it.')], then: `It becomes ${runs(s)}, ${runs(s).length} characters in place of ${s.length}.`, why: `This way only sees runs of one letter, and here there are none. Another way could write “${a + b}, ${n} times”.` } }]],
     },
     items: `
 @all lossless lossy rle
@@ -255,6 +255,6 @@ A recording is remade with a quarter as many measurements each second.
 = A spreadsheet of names and phone numbers
 = A document you’re still writing
 - A photo for a birthday card ~ A little lost detail won’t show. Lossy is fine, and much smaller.
-> Ask what one wrong bit would do. In a program it’s a crash. In a photo nobody sees it.`,
+> Ask what one small change would do. It could crash a program, or make a phone number wrong. In a photo, a dot that’s slightly off doesn’t show.`,
   }),
 ] }
