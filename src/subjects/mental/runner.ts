@@ -41,6 +41,7 @@ import { NOT_LEARNED, type Input, type NewEv, type Stored } from '../../sync/eve
 import { isPlay, subjectOf } from '../../engine/subjects.ts'
 import { byId } from '../../gen/mental/index.ts'
 import { englishSkill, englishSoftTime, englishVersion } from '../../gen/english/map.ts'
+import { isJava } from '../../gen/java/java.ts'
 import { sentenceKey } from '../../gen/english/english.ts'
 import type { Misstep } from '../../gen/mental/diagnose.ts'
 import type { Step, Tier } from '../../gen/mental/types.ts'
@@ -184,8 +185,8 @@ export function sessionKey(d: Derived): string {
   return JSON.stringify([answers, marks, d.lastEnd, Object.keys(d.fixed).length, d.anomalies.length, own(`bias.${SUBJECT}`), own('catchup'), ...(ftcBias ? [ftcBias] : []), ...(mathBias ? [MATH, mathBias] : []), ...(enBias ? [ENGLISH, enBias] : [])])
 }
 
-/** What the games list can add to while a session waits. */
-const aside = (id: string) => ['tr', 'rd', 'sp', READING, WRITING].includes(subjectOf(id))
+/** What the games list and the Java page can add to while a session waits. */
+const aside = (id: string) => isJava(id) || ['tr', 'rd', 'sp', READING, WRITING].includes(subjectOf(id))
 
 export type View =
   /** `subject` is set on math's and English's blocks; `canSkip` offers "I haven't learned this". */

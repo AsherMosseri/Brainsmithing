@@ -2,37 +2,14 @@
 // above it that types into the box being filled in. Hidden where there's a
 // mouse, and so a keyboard with all of them.
 
-import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
-import { flushSync } from 'react-dom'
+import { useRef, useState, type KeyboardEvent } from 'react'
+import { typeInto, type Field } from './field.ts'
 
 const KEYS: readonly [string, string][] = [
   [';', 'semicolon'], ['(', 'open parenthesis'], [')', 'close parenthesis'], ['{', 'open brace'], ['}', 'close brace'], ['"', 'quotation mark'], ['.', 'period'], ['=', 'equals'],
   ['<', 'less than'], ['>', 'greater than'], ['[', 'open bracket'], [']', 'close bracket'], ['!', 'exclamation mark'], ['&', 'and sign'], ['|', 'or sign'], ['+', 'plus'], ['-', 'minus'],
   ['*', 'times'], ['/', 'slash'], ['%', 'percent'], ['_', 'underscore'],
 ]
-type Field = HTMLInputElement | HTMLTextAreaElement
-const isField = (x: Element | null): x is Field => x instanceof HTMLInputElement || x instanceof HTMLTextAreaElement
-
-/** Types into a box as the keyboard would, so React hears of it. */
-export function typeInto(el: Field, text: string): void {
-  const from = el.selectionStart ?? el.value.length, to = el.selectionEnd ?? from
-  const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el) as object, 'value')!.set!
-  const value = el.value.slice(0, from) + text + el.value.slice(to)
-  flushSync(() => { set.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })) })
-  el.setSelectionRange(from + text.length, from + text.length)
-}
-/** The box in use: the one with focus, or the one that had it last, or the first empty one. */
-export function useField(within: RefObject<HTMLElement | null>) {
-  const last = useRef<Field | null>(null)
-  return {
-    onFocus: (e: { target: EventTarget }) => { if (isField(e.target as Element)) last.current = e.target as Field },
-    field: (): Field | null => {
-      const all = [...within.current?.querySelectorAll<Field>('.jv-blank:not([readonly])') ?? []]
-      return all.find((x) => x === document.activeElement) ?? all.find((x) => x === last.current) ?? all.find((x) => !x.value) ?? all[0] ?? null
-    },
-  }
-}
-
 export function KeyRow({ field }: { field: () => Field | null }) {
   const [at, setAt] = useState(0)
   const row = useRef<HTMLDivElement>(null)

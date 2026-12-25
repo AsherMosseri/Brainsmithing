@@ -15,8 +15,9 @@ import { Head } from '../play/kit.tsx'
 import { Hint } from '../Session.tsx'
 import { watchAway } from '../timing.ts'
 import { useRoom } from '../useRoom.ts'
-import { Blank, Colored, indentOf, Line, LineBox, Lines } from './Code.tsx'
-import { KeyRow, useField } from './Keys.tsx'
+import { Blank, Colored, Line, LineBox, Lines } from './Code.tsx'
+import { indentOf, typeInto, useField } from './field.ts'
+import { KeyRow } from './Keys.tsx'
 
 const HINTS = ['The idea', 'One run, a step at a time', 'Where to look']
 
@@ -59,8 +60,8 @@ export function Question({ s, title, again, onChange, onStop, onNext }: {
   useKeys((key) => {
     if (key === 'Escape') { onStop(); return true }
     if (key === 'Enter') { if (over) onNext(); else tryIt(); return true }
-    // The first letter typed brings focus to the box, which takes it itself.
-    if (!over && /^[A-Za-z"\d]$/.test(key)) field()?.focus()
+    // The first letter typed goes to the box, and focus with it: the rest it takes itself.
+    if (!over && /^[A-Za-z"\d]$/.test(key)) { const el = field(); if (!el) return; el.focus(); typeInto(el, key); return true }
   })
 
   const { given } = p.draft, hints = hintsNow(s), last = s.at + 1 === s.asks.length

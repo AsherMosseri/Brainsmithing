@@ -1,13 +1,13 @@
 // The Java page: what's next, practice, and every skill with where it stands.
 // This file and everything only it needs is fetched when the page first opens.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { studyDay } from '../../engine/day.ts'
 import { shows, SKILLS, skillOf, UNITS } from '../../gen/java/index.ts'
 import type { Skill } from '../../gen/java/kit.ts'
 import { CHECKS, clean, dueJava, nextLesson, shakyJava, SITTING, standing, type Standing } from '../../subjects/java/catalog.ts'
 import { askedCount, cleanCount, halfDone, keep, next, resume, slotOf, startCheck, startLesson, startPractice, type Sitting } from '../../subjects/java/sitting.ts'
-import { useApp, useDerived } from '../ctx.tsx'
+import { useApp, useDerived, useNow } from '../ctx.tsx'
 import { storage, useKeys } from '../play/keys.ts'
 import { Ask, Head } from '../play/kit.tsx'
 import { Hint } from '../Session.tsx'
@@ -17,7 +17,6 @@ import './java.css'
 
 type Open = { k: 'page' } | { k: 'skill'; id: string } | { k: 'sit'; s: Sitting; again: boolean } | { k: 'end'; s: Sitting }
 const SAYS: Record<Standing, string> = { new: 'not started', learning: 'learning', known: 'known' }
-/** "Integer division", from a title in the middle of a sentence or alone. */
 const some = (n: number, of: number) => (n === of ? `All ${of}` : `${n} of ${of}`)
 
 export default function Java() {
@@ -71,7 +70,7 @@ export default function Java() {
 }
 
 function Page({ onSkill, onLesson, onPractice, onHome }: { onSkill: (id: string) => void; onLesson: (id: string) => void; onPractice: () => void; onHome: () => void }) {
-  const d = useDerived(), today = studyDay(new Date())
+  const d = useDerived(), today = studyDay(useNow())
   const [half] = useState(() => new Set(halfDone(storage())))
   const up = nextLesson(d), due = dueJava(d, today).length, shaky = shakyJava(d, today).length, any = SKILLS.some((s) => d.cards[s.id])
   useKeys((k) => { if (k === 'Escape') { onHome(); return true } })
@@ -142,13 +141,11 @@ function End({ s, onPage, onLesson, onPractice, onHome }: { s: Sitting; onPage: 
   const d = useDerived(), up = nextLesson(d), right = cleanCount(s), of = askedCount(s), stopped = s.stopped === true
   const missed = [...new Set(s.asks.flatMap((a, i) => (s.went[i] && !clean(s.went[i]) ? [a.skill] : [])))].map((id) => skillOf(id)!.title)
   const main = stopped ? { label: 'See the lesson', go: () => onLesson(s.skill!) } : s.mode !== 'practice' && up ? { label: 'Next lesson', go: () => onLesson(up.id) } : { label: 'Back to Java', go: onPage }
-  const btn = useRef<HTMLButtonElement>(null)
-  useEffect(() => { btn.current?.focus({ preventScroll: true }) }, [])
   useKeys((k) => { if (k === 'Escape') { onPage(); return true } if (k === 'Enter') { main.go(); return true } })
   return (
-    <div className="screen session">
+    <div className="screen session jv-lesson">
       <div className="item">
-        <Ask on={s.name}>{s.mode === 'practice' ? 'That’s the sitting done.' : s.mode === 'lesson' ? `${skillOf(s.skill!)!.title}: done for today.` : stopped ? 'This one’s worth the lesson.' : 'Marked as known.'}</Ask>
+        <Ask on={s.name}>{s.mode === 'practice' ? 'That’s the sitting done.' : s.mode === 'lesson' ? 'That’s the lesson done.' : stopped ? 'This one’s worth the lesson.' : 'Marked as known.'}</Ask>
         {!stopped && s.mode !== 'check' && <p className="lead">{some(right, of)} right the first time.</p>}
         {s.mode === 'lesson' && <p className="lead">It comes back in practice, on another day.</p>}
         {s.mode === 'check' && !stopped && <p className="lead">It still comes up in practice now and then.</p>}
@@ -156,7 +153,7 @@ function End({ s, onPage, onLesson, onPractice, onHome }: { s: Sitting; onPage: 
         {s.mode === 'practice' && missed.length > 0 && <p className="lead">Missed: {missed.join(', ')}. They come back in practice.</p>}
       </div>
       <div className="actionbar">
-        <button ref={btn} type="button" className="primary" onClick={main.go}>{main.label}<Hint k="Enter" /></button>
+        <button type="button" className="primary" onClick={main.go}>{main.label}<Hint k="Enter" /></button>
         {main.go !== onPage && <button type="button" className="secondary" onClick={onPage}>Back to Java</button>}
         {s.mode === 'practice' && <button type="button" className="secondary" onClick={onPractice}>Practice more</button>}
         <button type="button" className="quiet" onClick={onHome}>Back to today</button>

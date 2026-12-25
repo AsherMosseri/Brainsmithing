@@ -136,7 +136,6 @@ export function keep(store: Store, s: Sitting): void {
   else all[slotOf(s)] = { s, versions: Object.fromEntries([...new Set(s.asks.map((a) => a.skill))].map((id) => [id, javaVersion(id)])) }
   writeAll(store, all)
 }
-export function forget(store: Store, slot: string): void { const all = readAll(store); delete all[slot]; writeAll(store, all) }
 /** A half-done sitting, or null when there's none, or when this version of the app would ask something else. */
 export function resume(store: Store, slot: string): Sitting | null {
   const x = readAll(store)[slot]

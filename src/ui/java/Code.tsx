@@ -2,6 +2,7 @@
 // for words of the language and for text in quotes, and boxes to type in.
 
 import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { indentOf } from './field.ts'
 
 const WORDS = new Set(('abstract boolean break case char class continue default do double else enum extends false final float for if implements import int interface long new null package private protected public '
   + 'return static super switch this throw throws true void while').split(' '))
@@ -11,8 +12,7 @@ export function Colored({ children }: { children: string }) {
   return children.split(PARTS).map((x, i) => (i % 2 === 0 ? x : WORDS.has(x) || x[0] === '@' ? <span key={i} className="jv-word">{x}</span> : x[0] === '"' || x[0] === "'" ? <span key={i} className="jv-text">{x}</span> : x.startsWith('//') ? <span key={i} className="jv-note">{x}</span> : x))
 }
 
-/** How far in a line starts: its own box, so a long one wraps under itself. */
-export const indentOf = (line: string): number => /^ */.exec(line)![0].length
+/** `indent` is how far in it starts: its own box, so a long one wraps under itself. */
 export function Line({ n, indent, children, className, after }: { n: number; indent: number; children: ReactNode; className?: string; after?: ReactNode }) {
   return (
     <li className={className}>

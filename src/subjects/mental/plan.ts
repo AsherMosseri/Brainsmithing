@@ -22,6 +22,7 @@ import { logMedian } from '../../engine/timing.ts'
 import type { Rng } from '../../engine/rng.ts'
 import { isPlay, subjectOf } from '../../engine/subjects.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
+import { isJava } from '../../gen/java/java.ts'
 import { EXPLANATIONS } from '../../gen/mental/content.ts'
 import { byId, MIXES, type Mix } from '../../gen/mental/index.ts'
 import { CARD_S, cardById, DIVE_ITEM_S, diveSlots, diveToday, dueCards, liveGenerators, MIN_DIVE_MINUTES, newCards, TEACH_S, titleFtc, weakestSkill } from '../ftc/catalog.ts'
@@ -294,13 +295,13 @@ export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[]
 }
 
 /**
- * Days since the learner last answered anything (0 when today already has answers; games don't count, nor do spelling, reading and writing, which can be done outside a session).
+ * Days since the learner last answered anything (0 when today already has answers; games don't count, nor do spelling, reading, writing and Java, which can be done outside a session).
  * A paused session that never formally ended still counts as a day studied;
  * the last session end stands in only when no answer is on record.
  */
 export function gapDays(d: Derived, today: number): number {
   let lastT = 0
-  for (const [id, s] of Object.entries(d.skills)) if (!isPlay(id) && !isSpelling(id) && !isReading(id)) lastT = Math.max(lastT, s.lastT)
+  for (const [id, s] of Object.entries(d.skills)) if (!isPlay(id) && !isSpelling(id) && !isReading(id) && !isJava(id)) lastT = Math.max(lastT, s.lastT)
   const last = lastT > 0 ? studyDay(new Date(lastT)) : d.lastEnd?.day
   return last === undefined ? 0 : Math.max(0, today - last)
 }

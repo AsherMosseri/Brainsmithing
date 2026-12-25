@@ -21,6 +21,7 @@ import { serveEnglish, whyWrong } from './english/items.ts'
 import { FTC, titleFtc } from './ftc/catalog.ts'
 import { serveFtc } from './ftc/items.ts'
 import { mathById } from '../gen/math/index.ts'
+import { titleJava } from '../gen/java/java.ts'
 import { isMath, MATH, titleMath } from './math/catalog.ts'
 import { serveMath, slipOf } from './math/items.ts'
 import { serveMental } from './mental/items.ts'
@@ -76,7 +77,7 @@ export function stepsOf(s: Served): Step[] {
 }
 
 /** A skill or card's name for the screen. */
-export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? titleVocab(id) ?? titleSpelling(id) ?? titleReading(id) ?? titleWriting(id) ?? (id === FACTS_SKILL ? 'Trivia' : id)
+export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? titleVocab(id) ?? titleSpelling(id) ?? titleReading(id) ?? titleWriting(id) ?? titleJava(id) ?? (id === FACTS_SKILL ? 'Trivia' : id)
 
 export const answerOf = (a: ItemAnswer): string =>
   a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.kind === 'spot' ? (a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value)) : a.text
