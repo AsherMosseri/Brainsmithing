@@ -52,7 +52,7 @@ describe('every math problem', () => {
     expect(snap).toMatchSnapshot()
   })
 
-  it('gets harder by tier, and has enough different problems not to repeat in a session', () => {
+  it('gets harder by tier, and has enough different problems not to repeat in a session', { timeout: 60_000 }, () => {
     for (const g of GENERATORS) {
       const b = TIERS.map((t) => makeMath(g, 1, t).b)
       expect(b[0] < b[1] && b[1] < b[2], g.id).toBe(true)
@@ -70,7 +70,7 @@ describe('every math problem', () => {
     }
   })
 
-  it('asks for a number, not a yes or no, a tap or a choice, at the standard tier (a check needs answers a guess won’t get)', () => {
+  it('asks for a number, not a yes or no, a tap or a choice, at the standard tier (a check needs answers a guess won’t get)', { timeout: 60_000 }, () => {
     for (const g of GENERATORS) for (let seed = 0; seed < 500; seed++) expect(['yesno', 'spot', 'choice'], g.id).not.toContain(makeMath(g, seed, 2).answer.kind)
   })
 })

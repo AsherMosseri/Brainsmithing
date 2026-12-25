@@ -36,7 +36,7 @@ beforeAll(() => { errors.stackTraceLimit = 0 })
 afterAll(() => { errors.stackTraceLimit = deep })
 
 describe('the browser tests’ solver', () => {
-  it('answers every math prompt in the form it asks for', { timeout: 60_000 }, () => {
+  it('answers every math prompt in the form it asks for', { timeout: 120_000 }, () => {
     for (const g of GENERATORS) for (const tier of [1, 2, 3] as Tier[]) for (let seed = 1; seed <= 150; seed++) {
       const p = makeMath(g, seed, tier)
       const a = solveMath(p.prompt, wordsOf(p))

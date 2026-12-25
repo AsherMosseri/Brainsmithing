@@ -427,6 +427,8 @@ export function picture(d: Diagram, tall = TALL, full = WIDTH): Picture {
     draw(s, d)
     const p = s.finish()
     if ((p.w <= full && p.h <= tall) || k < 0.35) return p.w > full ? { ...p, crowded: [...p.crowded, 'too wide'] } : p
+    // Labels keep their size, so it's too big by at least this many steps more: they needn't be drawn.
+    if (d.kind === 'figure' || d.kind === 'grid') for (let over = Math.max((p.w - full) / (full - 8), (p.h - tall) / (tall - 8)) - 0.05; over > 0 && k > 0.4; over -= 0.05) k -= 0.05
   }
 }
 export { FONT }

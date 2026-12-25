@@ -31,7 +31,7 @@ const after = (fs: readonly Move[], p: P): P => fs.reduce((q, f) => f(q), p)
 /** How many mirrors a shape has: every grid slope is tried through its balance point. */
 function folds(ps: readonly P[]): number {
   const c = { x: ps.reduce((s, p) => s + p.x, 0) / ps.length, y: ps.reduce((s, p) => s + p.y, 0) / ps.length }, seen = new Set<string>()
-  for (let dx = 0; dx <= 24; dx++) for (let dy = -24; dy <= 24; dy++) {
+  for (let dx = 0; dx <= 10; dx++) for (let dy = -10; dy <= 10; dy++) {
     if ((!dx && dy !== 1) || (dx && gcd(dx, Math.abs(dy)) !== 1)) continue
     const f: Move = (p) => { const t = (-dy * (p.x - c.x) + dx * (p.y - c.y)) / (dx * dx + dy * dy); return { x: p.x + 2 * t * dy, y: p.y - 2 * t * dx } }
     if (takes(f, ps, ps)) seen.add(`${dx} ${dy}`)

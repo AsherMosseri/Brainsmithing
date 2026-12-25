@@ -54,6 +54,8 @@ export const overlap = (a: Box, b: Box, gap = 0): boolean => a.x0 < b.x1 + gap &
 
 /** Whether a line passes through a box (clipping it to the box leaves something). */
 export function crosses(a: XY, b: XY, box: Box): boolean {
+  // Both ends off the same side: no need to look closer.
+  if ((a[0] < box.x0 && b[0] < box.x0) || (a[0] > box.x1 && b[0] > box.x1) || (a[1] < box.y0 && b[1] < box.y0) || (a[1] > box.y1 && b[1] > box.y1)) return false
   let lo = 0, hi = 1
   for (const [p, d, min, max] of [[a[0], b[0] - a[0], box.x0, box.x1], [a[1], b[1] - a[1], box.y0, box.y1]]) {
     if (Math.abs(d) < 1e-9) { if (p < min || p > max) return false; continue }
@@ -169,7 +171,15 @@ export class Sketch {
           const u = toward(deg), far = l.gap + out + (Math.abs(u[0]) * w + Math.abs(u[1]) * h) / 2
           const at = plus(from, [u[0] * far, u[1] * far]), box = boxAt(at, w, h)
           const near = { x0: box.x0 - 2, y0: box.y0 - 1.5, x1: box.x1 + 2, y1: box.y1 + 1.5 }
-          const cost = 100 * placed.filter((b) => overlap(b, box, 3)).length + 10 * lines.filter(([a, b]) => crosses(a, b, near)).length + (l.seen && walls.some(([a, b]) => parts(a, b, l.seen === true ? from : l.seen!, at)) ? 20 : 0) + (l.seen === true && walls.some(([a, b]) => { const d = apart(from, a, b); return d > 1 && apart(at, a, b) < Math.min(d, far * 1.25) }) ? 3 : 0) + (out / 3 + i + j) * 0.01
+          // What's in the way, worst first; a place that's already no better than the best so far isn't looked at further.
+          const most = best ? best.cost : Infinity
+          let cost = (out / 3 + i + j) * 0.01
+          for (const b of placed) if (overlap(b, box, 3)) cost += 100
+          if (cost >= most) continue
+          if (l.seen && walls.some(([a, b]) => parts(a, b, l.seen === true ? from : l.seen!, at))) cost += 20
+          for (const [a, b] of lines) if (cost < most && crosses(a, b, near)) cost += 10
+          if (cost >= most) continue
+          if (l.seen === true && walls.some(([a, b]) => { const d = apart(from, a, b); return d > 1 && apart(at, a, b) < Math.min(d, far * 1.25) })) cost += 3
           if (!best || cost < best.cost) best = { at, box, cost }
           if (cost < 1) break search
         }

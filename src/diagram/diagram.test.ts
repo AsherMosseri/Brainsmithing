@@ -69,7 +69,7 @@ describe('labels', () => {
       for (const x of small) clear(x, picture(x, TALL, smallWidth(x)), at)
     }
     expect([...pictured].filter((id) => !PICTURED.has(id))).toEqual([])
-    expect([...kinds].sort()).toEqual(['angles', 'chart', 'circle', 'combined', 'flat', 'grid', 'line', 'parallels', 'protractor', 'solid', 'table', 'tape', 'triangle'])
+    expect([...kinds].sort()).toEqual(['angles', 'chart', 'circle', 'combined', 'figure', 'flat', 'grid', 'line', 'parallels', 'protractor', 'solid', 'table', 'tape', 'triangle'])
   })
   it('are at least 14 pixels tall on a 320px phone, where the picture is drawn at its own size', () => {
     expect(WIDTH).toBe(320 - 2 * 16)

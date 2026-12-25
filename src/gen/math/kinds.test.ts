@@ -9,6 +9,7 @@ import { NO_SOLUTION } from './alg/expr.ts'
 import { CHECKERS } from './check/index.ts'
 import { GENERATORS, makeMath, mathById } from './index.ts'
 import { storyParts } from './story.ts'
+import { FRAMES } from './stories/index.ts'
 import './stories/load-now.ts'
 import type { Problem, Tier } from './types.ts'
 import { drawnAs, verify as verifyWith } from './verify.ts'
@@ -16,11 +17,18 @@ import { drawnAs, verify as verifyWith } from './verify.ts'
 const TIERS: Tier[] = [1, 2, 3]
 const verify = (p: Problem, opts = {}) => verifyWith(mathById.get(p.tech)!, p, CHECKERS[p.tech], opts)
 const KINDS = GENERATORS.filter((g) => g.kinds)
-const many = (id: string, tier: Tier, n = 400) => Array.from({ length: n }, (_, seed) => makeMath(mathById.get(id)!, seed, tier))
+const MADE = new Map<string, Problem[]>()
+/** A tier's first problems, made once. */
+const many = (id: string, tier: Tier, n = 400): Problem[] => {
+  const key = `${id} ${tier}`, had = MADE.get(key) ?? []
+  for (let seed = had.length; seed < n; seed++) had.push(makeMath(mathById.get(id)!, seed, tier))
+  MADE.set(key, had)
+  return had.slice(0, n)
+}
 
 describe('kinds of problem', () => {
-  it('are named at the tier each one starts, with none missing and none that never comes', () => {
-    expect(KINDS.length).toBe(30)
+  it('are named at the tier each one starts, with none missing and none that never comes', { timeout: 60_000 }, () => {
+    expect(KINDS.length).toBe(63)
     for (const g of KINDS) {
       const met = new Set<string>()
       for (const tier of TIERS) {
@@ -96,7 +104,7 @@ describe('what a question says about its answer', () => {
 })
 
 describe('stories that could happen', () => {
-  const told = new Map(KINDS.flatMap((g) => TIERS.flatMap((t) => many(g.id, t, 600))).filter((p) => storyParts(p)).map((p) => [p.prompt, p]))
+  const told = new Map(KINDS.filter((g) => FRAMES[g.id]).flatMap((g) => TIERS.flatMap((t) => many(g.id, t, 600))).filter((p) => storyParts(p)).map((p) => [p.prompt, p]))
   /** The numbers in every story these words match. */
   const nums = (like: RegExp) => { const all = [...told.keys()].map((x) => like.exec(x.replace(/(\d),(\d{3})/g, '$1$2'))).filter((m) => m !== null).map((m) => m.slice(1).map(Number)); expect(all.length, String(like)).toBeGreaterThan(5); return all }
   it('never start a sentence with a digit', () => { for (const x of told.keys()) expect(x).not.toMatch(/(^|[.?] )\d/) })

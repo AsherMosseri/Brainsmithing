@@ -26,6 +26,8 @@ const reader = (lines: readonly Line[]) => {
     /** Which lines read a prompt: exactly one should. */
     matching: (prompt: string) => { const s = tidy(prompt).replace(/\$/g, ''); return rules.filter((r) => r.re.test(s)).map((r) => r.words) },
     check: ((prompt) => {
+      // A story is a sentence or more, and then its question.
+      if (!prompt.includes('. ')) throw new Error(`no story in "${prompt}"`)
       const s = tidy(prompt).replace(/\$/g, '')
       for (const { re, solution } of rules) {
         const m = re.exec(s)
@@ -656,7 +658,7 @@ export const STORIES = {
     ['count # puffins on a small island. The island is # acres', share],
     ['A library wall has # square feet of shelf front. It holds # thin comics', (v, m) => share(m, v)],
     ['honeycomb has an area of # square inches. It has about # cells', (v, m) => share(m, v)],
-    ['A town covers # square kilometers. # people live there', (v, m) => share(m, v)],
+    ['A town of # people covers # square kilometers', share],
     ['foam cube for a gym pit has a volume of # cubic feet. Its mass is # ounces', (v, m) => share(m, v)],
     ['A solid aluminum block is # cm long, # cm wide and # cm high. Aluminum’s density is # grams', '(D × A) × (B × C)'],
     ['A sheet of glass is # cm by # cm, and # cm thick. The density of glass is # grams', '(D × A) × (B × C)'],
@@ -728,7 +730,7 @@ export const STORIES = {
     ['A surveyor’s tool sits on a stand # feet high, # feet from a water tower. It tilts up #°', (e, k, a) => lifted(k, a, e)],
     ['From a roof deck # feet up, .. an angle of elevation of #°. The street is # feet across', (e, a, k) => lifted(k, a, e)],
     ['In a movie theater seat # feet from the screen, eyes are # feet above the floor. .. an angle of elevation of #°', (k, e, a) => lifted(k, a, e)],
-    ['A kite string is held # meters above level ground. # meters of string pull straight, at an angle of elevation of #°', (e, k, a) => tenthless(k * Math.sin(a * RAD) + e)],
+    ['A kite string is held # meters above level ground. Its # meters of string pull straight, at an angle of elevation of #°', (e, k, a) => tenthless(k * Math.sin(a * RAD) + e)],
     ['A climber rests on a ledge # meters above a flat valley. The top of a rock face # meters away is at an angle of elevation of #°', (e, k, a) => lifted(k, a, e)],
     ['A Ferris wheel stands on level ground # feet from a ticket window. From the window, # feet up, .. an angle of elevation of #°', (k, e, a) => lifted(k, a, e)],
   ]),

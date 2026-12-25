@@ -22,5 +22,5 @@ export const S20: readonly MathGenerator[] = [
   lateAll('ma.s20.07', 1, [14, 20, 38], [['from the center', 'from the arc'], ['half circle', 'same arc'], ['x', 'two radii']]),
   lateAll('ma.s20.08', 1, [22, 38, 45], [['crossing chords', 'two tangents'], ['tangent and radius', 'two secants', 'tangent and secant'], ['angle inside', 'angle outside', 'x']]),
   lateAll('ma.s20.09', 1, [22, 22, 40], [['to radians'], ['to degrees', 'whole radians'], ['arc length', 'slice']]),
-  lateAll('ma.s20.10', 1, [16, 32, 28], [['across', 'does it fit'], ['x', 'beside a diagonal'], ['outside angle', 'from arcs']]),
+  lateAll('ma.s20.10', 1, [16, 28, 32], [['across', 'does it fit'], ['x', 'beside a diagonal'], ['outside angle', 'from arcs']]),
 ]

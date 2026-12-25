@@ -36,7 +36,7 @@ const density: Frame[] = as('density', [
   fr('puffins', '1', spread([25, 140], [4, 18]), (v) => `Scientists count ${S(v.n)} puffins on a small island. The island is ${v.s} acres.`, () => 'How many puffins are there for each acre?', (v) => forEach(v.n, v.s, v.d, 'acre')),
   fr('library', '1', spread([30, 90], [8, 25]), (v) => `A library wall has ${v.s} square feet of shelf front. It holds ${S(v.n)} thin comics in all.`, () => 'How many comics are there for each square foot of shelf front?', (v) => forEach(v.n, v.s, v.d, 'square foot')),
   fr('honeycomb', '1', spread([24, 30], [10, 60]), (v) => `A piece of honeycomb has an area of ${v.s} square inches. It has about ${S(v.n)} cells on one side.`, () => 'About how many cells are there for each square inch?', (v) => forEach(v.n, v.s, v.d, 'square inch')),
-  fr('city', '1', spread([12, 95, 100], [4, 40]), (v) => `A town covers ${v.s} square kilometers. ${S(v.n)} people live there.`, () => 'How many people live there for each square kilometer?', (v) => forEach(v.n, v.s, v.d, 'square kilometer')),
+  fr('city', '1', spread([12, 95, 100], [4, 40]), (v) => `A town of ${S(v.n)} people covers ${v.s} square kilometers.`, () => 'How many people live there for each square kilometer?', (v) => forEach(v.n, v.s, v.d, 'square kilometer')),
   fr('foam', '1', spread([12, 40], [2, 9]), (v) => `A big foam cube for a gym pit has a volume of ${v.s} cubic feet. Its mass is ${S(v.n)} ounces.`, () => 'What is its density, in ounces per cubic foot?', (v) => forEach(v.n, v.s, v.d, 'cubic foot', 'Density is how much mass is in each cubic foot. So divide the mass by the volume.')),
 ])
 

@@ -10,21 +10,24 @@ import type { Tier } from '../types.ts'
 import { verify, verifyPicture } from '../verify.ts'
 
 const SEEDS = 10_000
+/** Drawing a circle with its labels takes longer than anything else here, and making one of those problems means drawing it, to see that it isn't crowded. */
+const FEWER: Readonly<Record<string, number>> = { s18: 3000, s19: 3000, s20: 1500 }
 /** How many of them also have their working and their picture's drawing checked. */
 const CLOSE = 1500
 /** Which file checks which strands. */
-export const SPLIT = [['s1', 's2', 's3', 's4'], ['s5', 's7'], ['s6', 's11'], ['s10'], ['s17', 's22'], ['s8'], ['s9']] as const
+export const SPLIT = [['s1', 's2', 's3', 's4'], ['s5', 's7'], ['s6', 's11'], ['s10'], ['s17', 's22'], ['s8'], ['s9'], ['s18'], ['s19'], ['s20']] as const
 const strandOf = (id: string) => id.split('.')[1]
 
 export function runSeeds(part: number): void {
   describe('every math problem', () => {
     for (const g of GENERATORS.filter((x) => (SPLIT[part] as readonly string[]).includes(strandOf(x.id)))) {
-      it(`${g.id} ${skillById.get(g.id)?.title}: ${SEEDS} seeds per tier match an independent answer`, { timeout: 120_000 }, () => {
+      const most = FEWER[strandOf(g.id)] ?? SEEDS
+      it(`${g.id} ${skillById.get(g.id)?.title}: ${most} seeds per tier match an independent answer`, { timeout: 120_000 }, () => {
         const errs: string[] = []
         for (const tier of [1, 2, 3] as Tier[]) {
           // A small tier gives the same problem many times over. Once checked, it needn't be again.
           const seen = new Set<string>()
-          for (let seed = 0; seed < SEEDS && errs.length < 6; seed++) {
+          for (let seed = 0; seed < most && errs.length < 6; seed++) {
             const p = makeMath(g, seed, tier), same = JSON.stringify([p.prompt, p.answer, p.params, p.diagram], (_, v: unknown) => (typeof v === 'bigint' ? `${v}` : v))
             if (seen.has(same)) continue
             seen.add(same)

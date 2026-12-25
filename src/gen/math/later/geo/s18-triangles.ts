@@ -163,7 +163,7 @@ function twoEqual(r: R, [A, B, C]: readonly string[], top: number, labels: { A?:
 }
 const S1807 = skill('ma.s18.07',
   'Using equal sides to find angles, and equal angles to find sides.',
-  'An isosceles triangle has two equal sides. The angles across from them are equal too, because the triangle folds onto itself down the middle. It works both ways: two equal angles mean the sides across from them are equal. When all three sides are equal, so are the angles, and each is 180° ÷ 3 = 60°.',
+  'An isosceles triangle has two equal sides. The angles across from them are equal too, because the triangle folds onto itself down the middle. It works both ways: two equal angles mean the sides across from them are equal. When all three sides are equal, so are the angles, and each is a third of 180°, or 60°.',
   [
     {
       kind: 'one of two', at: [5, 0, 0],

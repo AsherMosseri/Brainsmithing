@@ -44,7 +44,7 @@ const OF_KIND: Readonly<Record<Kind, string>> = {
 }
 const S1813 = skill('ma.s18.13',
   'Using what’s always true of parallelograms, rectangles, rhombuses, kites and trapezoids.',
-  'In a parallelogram, sides across from each other are equal, and so are angles. Angles next to each other add to 180°, and the diagonals halve each other. A rectangle adds equal diagonals. A rhombus adds four equal sides, and diagonals that cross at a right angle. In a trapezoid, a line joining the middles of the slanted sides is the average of the parallel ones.',
+  'In a parallelogram, sides across from each other are equal, and so are angles. Angles next to each other add to 180°, and its diagonals halve each other. A rectangle adds equal diagonals. A rhombus adds four equal sides and perpendicular diagonals. In a trapezoid, a line joining the middles of the slanted sides is the average of the parallel ones.',
   [
     {
       kind: 'angles', at: [5, 0, 0],

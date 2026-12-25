@@ -16,7 +16,16 @@ export type Checker = (prompt: string, picture: string) => Truth
 export const isPoint = (t: Truth): t is Point => typeof t === 'object' && 'up' in t
 
 /** Plain spaces, and no thousands commas (a comma before a space stays: it separates a list). */
-export const tidy = (prompt: string): string => prompt.replace(/\u00a0/g, ' ').replace(/(?<=\d),(?=\d{3}(?!\d))/g, '')
+export function tidy(prompt: string): string {
+  // Every checker reads the same prompt and picture in turn, so the last few are kept.
+  const had = TIDIED.get(prompt)
+  if (had !== undefined) return had
+  const s = prompt.replace(/\u00a0/g, ' ').replace(/(?<=\d),(?=\d{3}(?!\d))/g, '')
+  if (TIDIED.size > 50) TIDIED.clear()
+  TIDIED.set(prompt, s)
+  return s
+}
+const TIDIED = new Map<string, string>()
 
 /** Every number in the text, in order; a minus sign counts only when it isn't between two numbers. */
 export const numbers = (s: string): number[] => (s.match(/(?<![\d)] )−?\d+(?:\.\d+)?/g) ?? []).map((x) => Number(x.replace('−', '-')))

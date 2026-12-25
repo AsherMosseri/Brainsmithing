@@ -118,7 +118,7 @@ const drawnMirror = (l: Mirror): Partial<Grid> => ({ lines: [{ a: l[0] === 'x' ?
 const mirrorSlips = (v: Vals, p: Problem): Wrong[] => (p.answer.kind === 'spot' ? taps(clean(flip(mirrorIn(v, p))(at(v))), flipSlips(v, p)) : points(clean(flip(mirrorIn(v, p))(at(v))), flipSlips(v, p)))
 const S1902 = skill('ma.s19.02',
   'Flipping a shape over a line, as in a mirror.',
-  'A reflection puts each point straight across the mirror line and just as far on the other side. Over the x-axis, y changes sign: (3, 5) goes to (3, −5). Over the y-axis, x changes sign: (−3, 5). Over the line y = x, the two numbers swap: (5, 3). For a mirror like x = 2, count squares to it, then as many past it.',
+  'A reflection puts each point straight across the mirror line and as far on the other side. Over the x-axis, y changes sign: (3, 5) goes to (3, −5). Over the y-axis, x changes sign: (−3, 5). Over the line y = x, the two numbers swap: (5, 3). For a mirror like x = 2, count squares to it, then as many past it.',
   [
     { kind: 'axis', at: [6, 0, 0], make: (r) => flipAsk(r, [r.pick(['x', 'y'] as const), 0]), steps: flipped, slips: mirrorSlips },
     {

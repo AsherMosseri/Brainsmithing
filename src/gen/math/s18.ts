@@ -8,7 +8,7 @@ import type { MathGenerator } from './types.ts'
 export const S18: readonly MathGenerator[] = [
   lateAll('ma.s18.01', 1, [20, 35, 45], [['middle', 'level'], ['apart', 'halves'], ['end', 'exact']]),
   lateAll('ma.s18.02', 1, [25, 28, 50], [['longest'], ['shorter', 'under'], ['two']]),
-  lateAll('ma.s18.03', 1, [25, 35, 32], [['right'], ['list'], ['type', 'limit']]),
+  lateAll('ma.s18.03', 1, [25, 32, 35], [['right'], ['list'], ['type', 'limit']]),
   lateAll('ma.s18.04', 1, [12, 22, 30], [['close'], ['between'], ['how many', 'two equal']]),
   lateAll('ma.s18.05', 1, [20, 35, 35], [['rule'], ['finish'], ['shared', 'right angles']]),
   lateAll('ma.s18.07', 1, [18, 28, 38], [['one of two', 'between'], ['x', 'equal angles', 'all equal'], ['outside', 'chain']]),
