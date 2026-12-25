@@ -90,7 +90,8 @@ const ALL: readonly Cell['as'][] = ['pres', 'pret', 'imp', 'subj', 'fut', 'cond'
 const asRegular = (t: string, verb: string): boolean => ALL.some((as) => PERSONS.some((who) => fold(plainly(verb, as, who)) === fold(t) || fold(plainly(verb, as, who)) === fold(t).replace(/[ao]s?$/, 'o')))
 function misformed(t: string, r: string, c: Cell): Off {
   const f = fold(t), g = fold(r), own = f[0] === g[0] || f[0] === fold(c.verb)[0]
-  if (!own || letters(f, g) > 3) return null
+  // The verb's own name, spelled wrong, is only that.
+  if (!own || letters(f, g) > 3 || c.as === 'inf') return null
   if (f === `${g}s` && c.as === 'pret' && c.who === 'tú') return fault(`The tú form ends in -ste, with no s after it: ${q(r)}.`)
   if (!asRegular(t, c.verb) && bones(t) !== bones(r)) return null
   if (c.as === 'imp' && /[aá]ba/.test(t) && !/ar$/.test(c.verb)) return fault(`Verbs in -er and -ir take -ía here, not -aba: ${q(r)}.`)

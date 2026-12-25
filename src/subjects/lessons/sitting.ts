@@ -5,7 +5,7 @@
 
 import type { Derived } from '../../engine/fold.ts'
 import type { NewEv } from '../../sync/events.ts'
-import { catalogOf, clean, markOf, type Ask, type Course, type Diff, type Skilled, type Verdict, type Went } from './catalog.ts'
+import { catalogOf, CHECKS, clean, markOf, type Ask, type Course, type Diff, type Skilled, type Verdict, type Went } from './catalog.ts'
 
 export type Mode = 'lesson' | 'check' | 'practice'
 export interface Now<A> {
@@ -19,12 +19,12 @@ export interface Now<A> {
   said: { v: Exclude<Verdict['v'], 'right'>; say: string[]; diff?: Diff } | null
   /** The answer that was said about, so the same one checked again costs nothing. */
   tried?: string
-  /** A model answer has been on screen while there was still a try left: what's right after that had help. */
-  model?: boolean
+  /** One that may be right, with a model beside it, and what they said it was. */
+  own?: 'yes' | 'no'
   /** Missed, with the part it's about right. */
   near?: boolean
-  /** Over: right, or the answer is on show. */
-  done: 'right' | 'shown' | null
+  /** Over: right, or the answer is on show, or in "I know this" it's set aside and says nothing. */
+  done: 'right' | 'shown' | 'aside' | null
   /** What there is to show for it, once it's right. */
   printed: string[]
   /** How long it took, once it's over. */
@@ -57,6 +57,11 @@ const isFirst = (a: Ask): boolean => a.how !== 'again' && a.how !== 'retry'
 export const cleanCount = (s: Sitting): number => s.went.filter((w, i) => clean(w) && isFirst(s.asks[i])).length
 export const askedCount = (s: Sitting): number => s.went.filter((_, i) => isFirst(s.asks[i])).length
 
+/** Where it is, and out of how many: one that was set aside doesn't count, and nor does the one in its place. */
+export const placeOf = (s: Sitting): readonly [number, number] => { const n = s.went.filter((w) => w.aside).length; return [s.at + 1 - n, s.asks.length - n] }
+/** One that may be right waits for a yes or a no. */
+export const isWaiting = (s: Pick<Sitting, 'now'>): boolean => s.now.done === null && s.now.said?.v === 'unsure'
+
 export type Sittings<K extends string, S extends Skilled, P, A> = ReturnType<typeof sittingsOf<K, S, P, A>>
 export function sittingsOf<K extends string, S extends Skilled, P, A>(c: Course<K, S, P, A>) {
   type Mine = Sitting<K, A>
@@ -81,47 +86,59 @@ export function sittingsOf<K extends string, S extends Skilled, P, A>(c: Course<
   }
   const hintsNow = (s: Mine): string[][] => c.hints(problemNow(s), c.skillOf(s.asks[s.at].skill)!.hint)
 
-  const typing = (s: Mine, answer: A): Mine => (s.now.done ? s : { ...s, now: { ...s.now, answer } })
+  const typing = (s: Mine, answer: A): Mine => (s.now.done || isWaiting(s) ? s : { ...s, now: { ...s.now, answer } })
   /**
-   * Checks what's there. A first slip is said and let go, and so is a first
-   * answer the page doesn't know, with a model beside it. The last miss a
+   * Checks what's there. A first slip is said and let go. The last miss a
    * question takes shows the answer. What works in another form, or is more
    * than the page can read, never counts. Nor does the same answer checked
-   * twice over, by a double tap or Enter pressed again: nothing changes.
+   * twice over, by a double tap or Enter pressed again: nothing changes. One
+   * that may be right shows a model and waits for a yes or a no, every time: the
+   * page never marks it itself. In "I know this" a model would give the rest
+   * away, and a yes would be a way past, so it's set aside, with nothing shown.
    */
   function check(s: Mine, took: Took): Mine {
     const { now } = s
-    const tried = JSON.stringify(now.answer)
-    if (now.done || now.tried === tried) return s
+    const tried = c.same ? c.same(now.answer) : JSON.stringify(now.answer)
+    if (now.done || isWaiting(s) || now.tried === tried) return s
     const v = c.judge(problemNow(s), now.answer)
     if (v.v === 'right') return { ...s, now: { ...now, said: null, done: 'right', printed: v.printed, took } }
     const diff = v.diff ? { diff: v.diff } : {}
-    const once = v.v === 'slip' || v.v === 'unsure'
-    if (v.v === 'beyond' || v.v === 'form' || (once && !now.slipped)) return { ...s, now: { ...now, tried, slipped: now.slipped || once, said: { v: v.v, say: v.say, ...diff }, ...(v.v === 'unsure' ? { model: true } : {}) } }
+    if (v.v === 'unsure') return { ...s, now: { ...now, tried, ...(s.mode === 'check' ? { said: null, done: 'aside' as const, took } : { said: { v: v.v, say: v.say, ...diff } }) } }
+    const once = v.v === 'slip'
+    if (v.v === 'beyond' || v.v === 'form' || (once && !now.slipped)) return { ...s, now: { ...now, tried, slipped: now.slipped || once, said: { v: v.v, say: v.say, ...diff } } }
     const misses = now.misses + 1, over = misses >= c.tries
     return { ...s, now: { ...now, tried, misses, said: { v: 'miss', say: v.say, ...diff }, ...(over ? { done: 'shown' as const, took } : {}), ...(over && v.near ? { near: true } : {}) } }
   }
-  const hint = (s: Mine): Mine => (s.now.done || !hasHints(s) ? s : { ...s, now: { ...s.now, hints: Math.min(s.now.hints + 1, hintsNow(s).length) } })
-  const showMe = (s: Mine, took: Took): Mine => (s.now.done ? s : { ...s, now: { ...s.now, said: null, done: 'shown', took } })
+  const hint = (s: Mine): Mine => (s.now.done || isWaiting(s) || !hasHints(s) ? s : { ...s, now: { ...s.now, hints: Math.min(s.now.hints + 1, hintsNow(s).length) } })
+  const showMe = (s: Mine, took: Took): Mine => (s.now.done || isWaiting(s) ? s : { ...s, now: { ...s.now, said: null, done: 'shown', took } })
   /** "I was right", or a problem reported: once, and only when it's over. */
   const fixed = (s: Mine, fix: 'right' | 'report'): Mine => (!s.now.done || s.now.fix ? s : { ...s, now: { ...s.now, fix } })
-  /** "I was right" about an answer the page doesn't know: it's done, and right. */
-  const claimed = (s: Mine, took: Took): Mine => (s.now.done || s.now.said?.v !== 'unsure' ? s : { ...s, now: { ...s.now, said: null, model: false, done: 'right', fix: 'right', took } })
+  /** "Did you say the same thing?" Yes is right, with help, since a model was there. No is a miss, and it's over. */
+  const own = (s: Mine, yes: boolean, took: Took): Mine => (!isWaiting(s) ? s : { ...s, now: { ...s.now, own: yes ? 'yes' : 'no', took, ...(yes ? { done: 'right' as const } : { misses: s.now.misses + 1, done: 'shown' as const, said: { ...s.now.said!, v: 'miss' as const } }) } })
 
   const wentNow = (s: Mine): Went => ({
-    misses: s.now.misses, shown: s.now.done === 'shown' && !s.now.near, hinted: s.now.hints > 0 || s.now.model === true, resp: c.resp(problemNow(s), s.now.answer), ...(s.now.took ?? { ms: 0, vis: false, inp: 'kbd' }), ...(s.now.fix ? { fix: s.now.fix } : {}),
+    misses: s.now.misses, shown: s.now.done === 'shown' && !s.now.near, hinted: s.now.hints > 0 || s.now.own === 'yes', resp: c.resp(problemNow(s), s.now.answer), ...(s.now.took ?? { ms: 0, vis: false, inp: 'kbd' }), ...(s.now.fix ? { fix: s.now.fix } : {}), ...(s.now.own === 'yes' ? { own: true as const } : {}), ...(s.now.done === 'aside' ? { aside: true as const } : {}),
   })
+  /** Set aside as often as this has questions: then it ends there, with nothing against it. */
+  const tooMany = (s: Mine): boolean => s.now.done === 'aside' && s.went.filter((w) => w.aside).length >= CHECKS
   /** Missed, so another like it is asked at the end: once a question, and once a skill in practice. A check just ends there. */
   function comesBack(s: Mine): boolean {
     const a = s.asks[s.at]
     return s.now.done !== null && s.mode !== 'check' && !clean(wentNow(s)) && isFirst(a) && !(s.mode === 'practice' && s.asks.some((x) => x.how === 'retry' && x.skill === a.skill))
   }
   /** Nothing comes after this one, once it's over. */
-  const lastOne = (s: Mine): boolean => (s.mode === 'check' && s.now.done !== null && !clean(wentNow(s))) || (s.at + 1 === s.asks.length && !comesBack(s))
+  const lastOne = (s: Mine): boolean => {
+    if (s.now.done === 'aside') return tooMany(s)
+    return (s.mode === 'check' && s.now.done !== null && !clean(wentNow(s))) || (s.at + 1 === s.asks.length && !comesBack(s))
+  }
   /** Keeps the answer and goes on: the next sitting, what the log hears, and the mark for its first event. Only once the question is over. */
   function next(s: Mine, d: Derived, today: number): { s: Mine; events: NewEv[]; fix?: 'right' | 'report' } {
     const a = s.asks[s.at], w = wentNow(s)
     const went = [...s.went, w]
+    if (w.aside) {
+      const over = tooMany(s), asks = over ? s.asks : [...s.asks, cat.insteadOf(a, s.name, s.asks)]
+      return { s: over ? { ...s, went, over, stopped: true } : { ...s, asks, went, at: s.at + 1, now: blank(asks[s.at + 1]) }, events: [] }
+    }
     const asks = comesBack(s) ? [...s.asks, cat.anotherOf(a, s.name, s.asks)] : s.asks
     const stopped = s.mode === 'check' && !clean(w), over = lastOne(s)
     const ends = over && s.mode !== 'practice' ? { well: s.mode === 'check' ? !stopped : cat.wentWell(asks, went) } : undefined
@@ -158,5 +175,5 @@ export function sittingsOf<K extends string, S extends Skilled, P, A>(c: Course<
   }
   const halfDone = (store: Store): string[] => Object.keys(readAll(store)).filter((slot) => resume(store, slot) !== null)
 
-  return { KEY, startLesson, startCheck, startPractice, problemNow, hintsNow, typing, check, hint, showMe, fixed, claimed, comesBack, lastOne, next, keep, resume, halfDone, ready: c.ready }
+  return { KEY, startLesson, startCheck, startPractice, problemNow, hintsNow, typing, check, hint, showMe, fixed, own, comesBack, lastOne, next, keep, resume, halfDone, ready: c.ready }
 }

@@ -40,6 +40,10 @@ export interface Course<K extends string, S extends Skilled, P, A> {
   resp: (p: P, a: A) => string
   /** What a question shows, to tell two of them apart. */
   face: (p: P) => unknown
+  /** An answer without what doesn't make it another one: its spaces, its capitals. Without this, any change is a new answer. */
+  same?: (a: A) => string
+  /** The chance of a guess being right, for a kind that's a choice. */
+  chance?: (p: P) => number | undefined
   /** What a question is about, where two kinds can ask about the same thing: then a lesson takes each once. */
   topic?: (p: P) => string
   /** How hard each kind is to start with (a guess, not measured), and its place in the log. */
@@ -61,9 +65,9 @@ export interface Course<K extends string, S extends Skilled, P, A> {
 /**
  * right: done, with what there is to show for it. form: it works, and isn't what
  * was asked for. beyond: more than the page can read. Neither ever counts.
- * slip: let go once in a question. unsure: not one the page knows; it shows a
- * model answer, and is let go once too. miss: counts. `near` is a miss with the
- * part the question is about right.
+ * slip: let go once in a question. unsure: it may be right, and only whoever
+ * wrote it can say, with a model beside it. miss: counts. `near` is a miss with
+ * the part the question is about right.
  */
 export type Verdict = { v: 'right'; printed: string[] } | { v: 'slip' | 'form' | 'beyond' | 'unsure' | 'miss'; say: string[]; diff?: Diff; near?: boolean }
 /** An answer beside the nearest right one, word by word: true where they differ. */
@@ -98,6 +102,10 @@ export interface Went {
   inp: Input
   /** Marked "I was right" or reported, once it was over. */
   fix?: 'right' | 'report'
+  /** Right by their own word, beside a model. */
+  own?: true
+  /** In "I know this": it may have been right, and the page can't tell, so another was asked in its place. */
+  aside?: true
 }
 const first = (w: Went): boolean => w.misses === 0 && !w.shown
 /** Right the first time, slips aside, or marked "I was right". */
@@ -190,6 +198,14 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
     return fresh(kind, run(shapes, 24)) ?? fresh(kind, run(1, 24)) ?? others.map((k) => fresh(k, run(1, 24))).find((x) => x !== undefined) ?? { skill: a.skill, kind, seed: from + 1, how: a.how === 'lesson' ? 'again' : 'retry' }
   }
 
+  /** One more for "I know this", in the place of one the page couldn't tell about: typed too, and never a sentence it has asked already, while there's another. */
+  function insteadOf(a: Mine, name: string, asked: readonly Mine[]): Mine {
+    const r = rng(`${c.name}:instead:${a.skill}:${a.seed}:${name}`), about = (x: Pick<Mine, 'skill' | 'kind' | 'seed'>) => { const p = c.problem(x.skill, x.kind, x.seed); return c.topic ? c.topic(p) : face(x) }
+    const had = new Set(asked.map(about)), kinds = [...new Set([a.kind, ...c.check(kindsOf(skillOf(a.skill)!)).map(([kind]) => kind)])], from = drawSeed(r)
+    const all = kinds.flatMap((kind) => Array.from({ length: 60 }, (_, i) => ({ skill: a.skill, kind, seed: from + i, how: 'check' as const })))
+    return all.find((x) => !had.has(about(x))) ?? all[0]
+  }
+
   // ---------- the log ----------
 
   /**
@@ -205,14 +221,14 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
     const g = ends ? (a.how === 'check' ? (ends.well && (open || missedToday) ? Grade.Good : null) : open ? (ends.well ? Grade.Good : Grade.Again) : null)
       : a.how === 'review' ? (open && card ? reviewGrade(w) : null)
         : a.how === 'practice' ? (card && fresh && w.shown && w.fix !== 'right' ? Grade.Again : null)
-          : a.how === 'retry' ? (first(w) && missedToday ? Grade.Good : null) : null
+          : a.how === 'retry' ? (first(w) && missedToday ? w.own ? Grade.Hard : Grade.Good : null) : null
     // The last answer of a lesson carries the lesson's grade. Marked right after all, it's kept as right, so the mark can't turn a lesson that went badly into a good one.
     const ok = first(w) || lent(w, ends)
     const blk = a.how === 'review' || a.how === 'practice' || a.how === 'retry' ? a.how : 'lesson'
     return [
       {
         k: 'at', skill: a.skill, gen: `${a.skill}@${c.version(a.skill)}`, seed: a.seed, tier: c.tier[a.kind], prompt: c.prompt(p), ans: c.answer(p), resp: w.resp.slice(0, 400),
-        ok, ms: Math.round(w.ms), b: c.b[a.kind], g, vis: w.vis, ...(w.hinted ? { hint: true } : {}), blk, inp: w.inp,
+        ok, ms: Math.round(w.ms), b: c.b[a.kind], ...(c.chance?.(p) ? { c: c.chance(p) } : {}), g, vis: w.vis, ...(w.hinted ? { hint: true } : {}), blk, inp: w.inp,
       },
       ...(ends && a.how === 'check' ? (ends.well ? [{ k: 'mk', skill: a.skill, mark: 'placed' } as const] : []) : ends ? [{ k: 'mk', skill: a.skill, mark: 'passed' } as const] : []),
     ]
@@ -221,5 +237,5 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
   const wentWell = (asks: readonly Mine[], went: readonly (Went | undefined)[]): boolean =>
     asks.filter((a, i) => a.how === 'lesson' && went[i] && !clean(went[i])).length <= 2 && asks.some((a, i) => a.kind === c.whole && went[i] !== undefined && clean(went[i]) && !went[i].hinted)
 
-  return { nextLesson, due, shaky, lessonAsks, checkAsks, practiceAsks, anotherOf, answerEvents, wentWell }
+  return { nextLesson, due, shaky, lessonAsks, checkAsks, practiceAsks, anotherOf, insteadOf, answerEvents, wentWell }
 }

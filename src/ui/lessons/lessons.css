@@ -23,6 +23,11 @@
 .jv-told { margin-top: 6px; max-width: 36em; white-space: pre-wrap; overflow-wrap: anywhere; }
 .verdict.jv-slip { color: var(--ochre); }
 .jv-hint { margin-top: 16px; padding-left: 12px; border-left: 2px solid var(--line); max-width: 36em; outline: none; overflow-wrap: anywhere; }
+.jv-same { margin-top: 14px; font-weight: 600; outline: none; }
+/* Two answers to one question, neither of them the one to press. */
+.jv-two { grid-template-columns: 1fr 1fr; }
+.jv-two .secondary { min-height: 54px; padding: 4px 8px; }
+.jv.tight .jv-two .secondary { min-height: 44px; }
 .jv-under { max-width: 34em; color: var(--mute); font-size: .92rem; }
 
 /* ---------- the question: the visible part of the screen, whatever the keyboard takes ---------- */

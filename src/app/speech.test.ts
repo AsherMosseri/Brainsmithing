@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { currentVoice, pickVoice, say, START_MS, stop, type Voice } from './speech.ts'
+import { currentVoice, pickVoice, say, speaker, START_MS, stop, type Voice } from './speech.ts'
 
 const voice = (name: string, lang: string, o: Partial<Voice> = {}): Voice => ({ name, lang, localService: true, default: false, ...o })
 
@@ -79,5 +79,26 @@ describe('saying something', () => {
     vi.advanceTimersByTime(START_MS * 2)
     expect(b.mock.calls).toEqual([['stopped']])
     expect(cancels).toBe(2)
+  })
+  it('one button asked twice is still talking the second time, so leaving stops it', () => {
+    voices = [voice('Paulina', 'es-MX')]
+    const failed = vi.fn(), b = speaker('es', failed)
+    b.hear('Hola.')
+    const first = queue[0]
+    b.hear('Hola.')
+    // The browser tells the first one it was cut off only now.
+    first.onerror?.({ error: 'interrupted' })
+    const before = cancels
+    b.hush()
+    expect(cancels).toBe(before + 1); expect(queue).toEqual([]); expect(failed).not.toHaveBeenCalled()
+  })
+  it('one button never stops what another is saying, once its own is over', () => {
+    voices = [voice('Paulina', 'es-MX')]
+    const a = speaker('es', () => undefined), b = speaker('es', () => undefined)
+    a.hear('Uno.'); queue[0].onend?.(); queue = []
+    b.hear('Dos.')
+    const before = cancels
+    a.hush()
+    expect(cancels).toBe(before); expect(queue.map((u) => u.text)).toEqual(['Dos.'])
   })
 })

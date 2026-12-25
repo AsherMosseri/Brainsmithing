@@ -9,11 +9,12 @@ import { join, type Tense, forms, form } from './conjugate.ts'
 import { accent, extra, instead, lineOf, missing, PLEASES, usted, type Line, type Off, type Step } from './faults.ts'
 import { type Answer, type Problem, typedOf } from './make.ts'
 import { pretty } from './pattern.ts'
-import { canon, cells, CLITICS, compared, fold, isWord, letters, loosened, loosely, normal, nounOf, sound, tokens, unjoin, type Words } from './words.ts'
+import { canon, cells, CLITICS, compared, fold, inEnglish, isWord, letters, loosened, loosely, normal, nounOf, sound, tokens, unjoin, type Words } from './words.ts'
 import { likeTyped, sameIn, waysOf, type Way } from './ways.ts'
 
 /** `` `x` `` in what's said is Spanish. */
 const q = (s: string): string => `\`${s}\``
+const cued = (s: string): string => (inEnglish(s) ? `“${s}”` : q(s))
 const miss = (say: string[], diff?: Diff, near = false): Verdict => ({ v: 'miss', say, ...(diff ? { diff } : {}), ...(near ? { near } : {}) })
 const right = (printed: Iterable<string> = []): Verdict => ({ v: 'right', printed: [...new Set(printed)] })
 
@@ -88,7 +89,7 @@ function gap(p: Problem, typed: string): Verdict {
   const ts = t.split(' '), l = lineOf(p, all.flatMap((x) => x.split(' ')))
   if (ts.some(vos)) return { v: 'form', say: [VOS] }
   if (ts.some((w) => SPAIN.test(w)) && !all.some((x) => x.split(' ').some((w) => SPAIN.test(w)))) return { v: 'form', say: [VOSOTROS] }
-  if (all.some((x) => x !== t && canon(x, p.en).join(' ') === got)) return { v: 'form', say: [`That would work too. The gap is after ${q(p.cue)}.`] }
+  if (all.some((x) => x !== t && canon(x, p.en).join(' ') === got)) return { v: 'form', say: [`That would work too. The gap is after ${cued(p.cue)}.`] }
   const diff: Diff = { typed: [[typed.trim(), true]], right: [[p.key, true]] }
   // In its place in the sentence, so what's around it is there to read.
   const [head, tail] = p.shown.split('___').map(tokens)
@@ -105,7 +106,7 @@ function gap(p: Problem, typed: string): Verdict {
   if (t === wrong) return miss([`Here it’s ${q(p.key)}, not ${q(typed.trim())}.`], diff)
   // The cue says which verb, or which words: another one isn't what's asked, right or not.
   if (l.verbs.length && ts.every((w) => !isWord(w)) && l.verbs.length === 1) return miss([`${q(typed.trim())} isn’t a form of ${q(l.verbs[0])}. Here it’s ${q(p.key)}.`], diff)
-  if (p.cue !== '—') return { v: 'form', say: [l.verbs.length === 1 ? `The gap is after ${q(p.cue)}, in the form that fits here. That isn’t counted.` : `The gap takes one of these: ${q(p.cue)}. That isn’t counted.`] }
+  if (p.cue !== '—') return { v: 'form', say: [l.verbs.length === 1 ? `The gap is after ${cued(p.cue)}, in the form that fits here. That isn’t counted.` : `The gap takes one of these: ${cued(p.cue)}. That isn’t counted.`] }
   return { v: 'unsure', say: [], diff }
 }
 

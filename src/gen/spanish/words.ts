@@ -60,7 +60,7 @@ function entry(w: string): { key: string; m: Meaning } | null {
   for (const key of tries) { const m = words.get(key); if (m) return { key, m } }
   return null
 }
-/** What a word is, in English, with its verb where it's a form of one. Null for one the page doesn't have. */
+/** What a word is by itself, in English, with its verb where it's a form of one. Null for one the page doesn't have. */
 export function meaning(word: string): string | null {
   const w = word.toLowerCase(), e = words.get(w)
   if (e) return e.en
@@ -71,19 +71,54 @@ export function meaning(word: string): string | null {
   const x = entry(w)
   return x ? x.m.en : null
 }
+/** A gap's cue in English, "two years ago", and not in Spanish, "hablar". */
+export const inEnglish = (cue: string): boolean => cue.split(/[^\p{L}]+/u).filter(Boolean).some((w) => !isWord(w))
+/** One word of a sentence: what it's under, and what it means there. */
+interface Reading { word: string; key: string; en: string; rare: boolean }
+const BEFORE_NOUN = /^(el|la|los|las|un|una|unos|unas|mi|mis|tu|tus|su|sus|este|esta|ese|esa|otro|otra|buen|gran|primer|último|última|ningún|ninguna|mucho|mucha|tanto|tanta|qué|al|del|a|de|en|por|para|con|sin|hasta|desde)$/
+const PRONOUN = /^(me|te|se|nos|lo|le|les)$/
+/** A form that's two verbs at once, told apart by the words beside it. */
+function whichVerb(w: string, before: string | undefined, after: string | undefined): string | null {
+  if (/^fu[ei]/.test(w)) return PRONOUN.test(before ?? '') || /^a?dónde$/.test(before ?? '') || after === undefined || /^(a|al|a?dónde|de|con|por|porque|en)$/.test(after) ? 'ir' : 'ser'
+  if (w === 'sé') return 'saber'
+  if (w === 'ven') return 'venir'
+  if (w === 've') return after === 'a' || after === 'al' || after === 'con' ? 'ir' : 'ver'
+  if (/^vist/.test(w)) return PRONOUN.test(before ?? '') && w === 'viste' ? 'vestir' : 'ver'
+  if (/^si[eé]nt/.test(w)) return PRONOUN.test(before ?? '') && /^(cerca|atrás|ahí|aquí|allí|en|adelante|junto|al|)$/.test(after ?? '') ? 'sentar' : 'sentir'
+  if (w === 'di') return !PRONOUN.test(before ?? '') && (after === undefined || /^(algo|que|qué|lo|tu|la)$/.test(after)) ? 'decir' : 'dar'
+  return null
+}
+/** What each word of a sentence means in it. "Sal temprano" isn't salt, and nobody in Puerto Rico is rich for it. Names are left out. */
+export function readings(sentence: string): Reading[] {
+  const out: Reading[] = []
+  for (const part of sentence.split(/[.?!:]/)) {
+    const raw = part.split(/[^\p{L}\p{N}]+/u).filter(Boolean), ws = raw.map((w) => w.toLowerCase())
+    const finite = (w: string) => cells(w).some((c) => c.who !== null)
+    // A verb for sure: a form that's nothing else, however far along it stands.
+    const sure = ws.findIndex((w) => finite(w) && !words.has(w))
+    ws.forEach((w, i) => {
+      if (i > 0 && raw[i] !== w) return
+      const before = ws[i - 1], after = ws[i + 1], own = words.get(w), as = whichVerb(w, before, after)
+      if (w === 'hay' && after === 'que') { out.push({ word: w, key: w, en: 'hay que: you have to', rare: false }); return }
+      if (w === 'hace' && /^(un|una|unos|unas|cuánto|mucho|poco|\d+|dos|tres|cuatro|cinco|seis|siete|ocho|diez|años|días)$/.test(after ?? '')) { out.push({ word: w, key: w, en: 'ago, or for (with a time)', rare: false }); return }
+      const isVerb = finite(w) && !/^(para|nada|mande|hay)$/.test(w) && (PRONOUN.test(before ?? '') || (sure < 0 && raw.length > 1 && !BEFORE_NOUN.test(before ?? '') && ws.findIndex((x) => finite(x) && !BEFORE_NOUN.test(ws[ws.indexOf(x) - 1] ?? '')) === i))
+      if (own && !isVerb) { out.push({ word: w, key: w, ...own }); return }
+      const all = cells(w), c = all.find((x) => x.verb === as) ?? all[0], e = entry(w)
+      // Bored, and not "to bore"; everywhere, and not "you split".
+      if (c && !(e && (c.as === 'part' ? !cells(before ?? '').some((x) => x.verb === 'haber') && !/^visto|^hecho/.test(w) : /^(todas|otras|muchas)$/.test(before ?? '')))) { const v = verbs.get(c.verb)!; out.push({ word: w, key: c.verb, en: c.as === 'inf' ? v.en : `${c.verb}: ${v.en}`, rare: v.rare }); return }
+      if (e) { out.push({ word: w, key: e.key, ...e.m }); return }
+      const j = unjoin(w)
+      if (j) { const b = cells(j.base).find((x) => x.verb === whichVerb(j.base, j.pro, undefined)) ?? cells(j.base)[0], v = verbs.get(b.verb)!; out.push({ word: w, key: b.verb, en: `${b.verb} + ${j.pro}: ${v.en}`, rare: v.rare }) }
+    })
+  }
+  return out
+}
+/** Each word of a sentence once, with what it means there. */
+export const glossary = (sentence: string): [string, string][] => [...new Map(readings(sentence).map((r) => [r.word, r.en]))]
 /** A word of Spanish, as far as this page goes. */
 export const isWord = (w: string): boolean => words.has(w) || cells(w).length > 0 || entry(w) !== null || unjoin(w) !== null
 /** The words of a sentence that need their meaning beside it, as "impermeable: raincoat". */
-export function rareIn(sentence: string): string[] {
-  const out = new Map<string, string>()
-  for (const w of tokens(sentence)) {
-    const e = entry(w)
-    if (words.has(w) || (e && !cells(w).length)) { if (e!.m.rare) out.set(e!.key, e!.m.en); continue }
-    const j = cells(w).length ? null : unjoin(w), c = cells(w)[0] ?? (j && cells(j.base)[0])
-    if (c && verbs.get(c.verb)!.rare) out.set(c.verb, verbs.get(c.verb)!.en)
-  }
-  return [...out].map(([k, v]) => `${k}: ${v}`)
-}
+export const rareIn = (sentence: string): string[] => [...new Map(readings(sentence).filter((r) => r.rare).map((r) => [r.key, r.en.replace(/^.*: /, '')]))].map(([k, v]) => `${k}: ${v}`)
 
 // ---------- reading what was typed ----------
 

@@ -72,10 +72,11 @@ export function LessonsPage<K extends string, S extends Skilled, P, A>({ on: x }
     const at = `${s.name} ${s.at}`
     if (gone.current === at) return
     gone.current = at
-    const to = sit.next(s, store.derived, today()), { fix, events: [answer, ...rest] } = to
+    const to = sit.next(s, store.derived, today()), { fix, events } = to
     hold(to.s)
     let ref = ''
-    log.add(async () => { ref = (await store.record(answer)).id }, ...rest.map((ev) => () => store.record(ev)), ...(fix ? [() => store.record({ k: 'fx', ref, fix })] : []))
+    // The mark, if there is one, is on the first of them, the answer.
+    log.add(...events.map((ev, i) => async () => { const { id } = await store.record(ev); if (i === 0) ref = id }), ...(fix ? [() => store.record({ k: 'fx', ref, fix })] : []))
     // The end waits for the log, so what the page says next is up to date.
     if (to.s.over) void log.tried().then(() => setOpen({ k: 'end', s: to.s }))
     else setOpen({ k: 'sit', s: to.s, again: false })

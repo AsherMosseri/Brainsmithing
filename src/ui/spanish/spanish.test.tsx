@@ -20,6 +20,7 @@ import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import { Ctx } from '../ctx.tsx'
 import { accented } from './accents.ts'
+import { toldOf } from './order.ts'
 import { Question } from './Question.tsx'
 import Spanish from './Spanish.tsx'
 import { Hear, Sentence } from './Text.tsx'
@@ -55,7 +56,7 @@ function sound(html: string, where: string) {
   expect(levels.filter((x) => x === 1), where).toHaveLength(1)
   levels.reduce((a, b) => { expect(b, where).toBeLessThanOrEqual(a + 1); return b }, 1)
   for (const [b] of html.matchAll(/<button[^>]*>.*?<\/button>/gs)) expect(/aria-label="[^"]+"/.test(b) || words(b).trim() !== '', `${where}: ${b}`).toBe(true)
-  for (const [f] of html.matchAll(/<(?:input|textarea)[^>]*>/g)) for (const has of [/aria-label="[^"]+"/, /lang="es"/, /autoCorrect="off"/i, /autoCapitalize="none"/i, /spellCheck="false"/i, /autoComplete="off"/i]) expect(f, where).toMatch(has)
+  for (const [f] of html.matchAll(/<(?:input|textarea)[^>]*>/g)) for (const has of [/aria-labelledby="[^"]+"/, /maxLength="200"/i, /lang="es"/, /autoCorrect="off"/i, /autoCapitalize="none"/i, /spellCheck="false"/i, /autoComplete="off"/i]) expect(f, where).toMatch(has)
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
   expect(new Set(ids).size, where).toBe(ids.length)
   for (const [, id] of html.matchAll(/aria-labelledby="([^"]+)"/g)) expect(ids, where).toContain(id)
@@ -89,13 +90,13 @@ describe('a question', () => {
       sound(html, where)
       expect(flat(text), where).toContain(flat(p.ask)); expect(flat(text), where).toContain(flat(p.en))
       for (const x of p.ask.split('`').filter((_, i) => i % 2)) expect(flat(es), where).toContain(flat(x))
-      const boxes = [...html.matchAll(/<(?:input|textarea)[^>]*aria-label="([^"]+)"/g)]
+      const boxes = [...html.matchAll(/<(?:input|textarea)/g)]
       expect(boxes, where).toHaveLength(k === 'means' || k === 'order' ? 0 : 1)
       if (k === 'means') for (const c of p.choices) expect(html, where).toMatch(new RegExp(`aria-pressed="false">${c.replace(/[.?()|]/g, '\\$&').replace(/'/g, '(?:&#x27;|\')').replace(/"/g, '&quot;')}<`))
       if (k === 'order') for (const w of p.words) expect(es, where).toContain(w)
       if (k === 'means' || k === 'change') expect(flat(es), where).toContain(flat(p.shown))
       if (k === 'form') for (const part of p.shown.split('___')) expect(flat(es), where).toContain(flat(part))
-      if (boxes.length) { expect(html, where).toContain('aria-label="Letters to type"'); for (const l of ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ', '¿', '¡']) expect(html, where).toContain(`>${l}</button>`) } else expect(html, where).not.toContain('role="toolbar"')
+      if (boxes.length) { expect(html, where).toContain('aria-label="Letters to type"'); const row = [...html.slice(html.indexOf('role="toolbar"')).matchAll(/>(.)<\/button>/g)].map((m) => m[1]); expect(row, where).toEqual(['ñ', 'á', 'é', 'í', 'ó', 'ú', 'ü', '¿', '¡']) } else expect(html, where).not.toContain('role="toolbar"')
       expect(html, where).toMatch(/<button[^>]*class="primary"[^>]*disabled=""[^>]*>Check/)
       expect(text, where).toContain('Show a hint'); expect(text, where).toContain('Show me')
       // The answer isn't on the page.
@@ -120,10 +121,24 @@ describe('a question', () => {
     expect(html).toContain('<del class="es-off">hablo</del>'); expect(html).toContain('<ins class="es-fix">hablé</ins>')
     expect(words(html)).toContain('You wrote'); expect(words(html)).toContain('What works'); expect(words(html)).toMatch(/Next/)
   })
-  it('one the page doesn’t know: a model, no miss, and a way to say it was right', () => {
+  it('one that may be right: a model, what differs, and one question with two buttons; nothing to type, check or show', () => {
     const seed = Array.from({ length: 200 }, (_, i) => i).find((i) => problem('es.g.yo', 'say', i).en.startsWith('I put my phone'))!
-    const html = ask(type(on('es.g.yo', 'say', seed), 'guardo mi celular en mi bolsa')), text = words(html)
-    expect(text).toContain('That’s not one this app knows.'); expect(spanish(html)).toContain('Pongo mi celular'); expect(text).toContain('I was right'); expect(text).toContain('Check'); expect(text).not.toContain('Finish')
+    const s = type(on('es.g.yo', 'say', seed), 'guardo mi celular en mi bolsa'), html = ask(s), text = words(html)
+    sound(html, 'may be right')
+    expect(text).toContain('That may be right. This app doesn’t know it.'); expect(spanish(html)).toContain('Pongo mi celular'); expect(html).toContain('<del class="es-off">bolsa</del>')
+    expect(text).toContain('Did you say the same thing?'); expect(html).toMatch(/>Yes, mine works<\/button><button[^>]*>No, I missed it<\/button>/)
+    expect(html).toMatch(/<textarea[^>]*readOnly=""/); for (const gone of ['Check', 'Next', 'Finish', 'Show me', 'Show a hint', 'I was right']) expect(text, gone).not.toContain(gone)
+    expect(html).not.toContain('class="primary"'); expect(html).not.toContain('role="toolbar"')
+    const yes = words(ask(sit.own(s, true, TOOK))), no = words(ask(sit.own(s, false, TOOK)))
+    expect(yes).toContain('Right.'); expect(yes).toContain('One way to say it'); expect(yes).not.toMatch(/What works|may be right|Not quite/)
+    expect(no).toContain('Not quite.'); expect(no).toContain('What works'); expect(no).toContain('Another one like it comes at the end.')
+    for (const x of [yes, no]) { expect(x).not.toContain('Did you say'); expect(x).not.toContain('I was right') }
+  })
+  it('in “I know this”, one that may be right shows no model, and goes on to another', () => {
+    const s0 = sit.startCheck('es.g.yo', 'x'), s = type(s0, 'algo que nadie sabe leer'), html = ask(s), text = words(html)
+    sound(html, 'set aside')
+    expect(text).toContain('This app can’t tell.'); expect(text).toContain('Another one comes in its place.'); expect(text).toMatch(/Next/); expect(text).toContain('1 of 3')
+    expect(text).not.toContain(sit.problemNow(s0).whole); expect(html).not.toContain('es-diff'); for (const gone of ['Did you say', 'I was right', 'Report', 'What works', 'As this page']) expect(text, gone).not.toContain(gone)
   })
   it('says which “you” is meant, and what a rarer word means', () => {
     let you = 0, rare = 0
@@ -135,6 +150,28 @@ describe('a question', () => {
     expect(words(ask(over))).not.toContain('Hear it')
     voice.on = true
     expect(words(ask(over))).toContain('Hear it'); expect(words(ask(st))).not.toContain('Hear it'); expect(draw(<Hear text="Hola" />)).toContain('<span lang="es">Hola</span>')
+  })
+})
+
+describe('what’s marked as Spanish', () => {
+  // The names of boxes, groups and buttons, and what's said as words move, are English on every question.
+  const ENGLISH = /\b(Blank|In Spanish|The sentence, to fix|Your sentence|Words|Take back|Press the words|a small word|is back|two years ago|how long ago|to go|with no|younger|a link|slowly|not anymore)\b/
+  it('is only Spanish: no label, name or cue in English is inside it', () => {
+    let cues = 0
+    for (const s of SKILLS) for (const k of kindsOf(s)) for (let seed = 0; seed < 12; seed++) {
+      const st = on(s.id, k, seed), p = sit.problemNow(st), html = ask(st), where = `${s.id} ${k} ${seed}`
+      expect(spanish(html), where).not.toMatch(ENGLISH)
+      // A name in an attribute is read in its element's language.
+      for (const [tag] of html.matchAll(/<[^>]+ lang="es"[^>]*>/g)) expect(tag, where).not.toContain('aria-label=')
+      if (k === 'form' && p.cue !== '—') { const en = /^[a-z ]+$/.test(p.cue) && /\b(ago|anymore|with|to go|link|younger|slowly|right)\b/.test(p.cue); if (en) cues++; expect(spanish(html).includes(p.cue), where).toBe(!en) }
+      if (k === 'order') { const some = sit.typing(st, { typed: '', order: [0, 1] }), out = ask(some); expect(spanish(out), where).not.toMatch(ENGLISH); expect(words(out), where).toContain(`Take back ${p.words[0]}`) }
+    }
+    expect(cues).toBeGreaterThan(0)
+  }, 120_000)
+  it('words put in order are told as they go in and as they come back, by a press or by Backspace', () => {
+    const w = ['a', 'voy', 'casa']
+    expect(toldOf(w, [], [1])).toEqual({ es: 'voy', back: false }); expect(toldOf(w, [1], [1, 0])).toEqual({ es: 'voy a', back: false })
+    expect(toldOf(w, [1, 0], [1])).toEqual({ es: 'a', back: true }); expect(toldOf(w, [1], [])).toEqual({ es: 'voy', back: true }); expect(toldOf(w, [], [])).toBeNull()
   })
 })
 
