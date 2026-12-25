@@ -31,6 +31,7 @@ import { SPELLING, titleSpelling } from './spelling/catalog.ts'
 import { serveSpelling } from './spelling/items.ts'
 import { READING, titleReading } from './reading/catalog.ts'
 import { serveReading } from './reading/items.ts'
+import { titleWriting } from './writing/catalog.ts'
 import { FACTS_SKILL, TRIVIA } from './trivia/catalog.ts'
 import { serveFact } from './trivia/items.ts'
 
@@ -74,7 +75,7 @@ export function stepsOf(s: Served): Step[] {
 }
 
 /** A skill or card's name for the screen. */
-export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? titleVocab(id) ?? titleSpelling(id) ?? titleReading(id) ?? (id === FACTS_SKILL ? 'Trivia' : id)
+export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? titleVocab(id) ?? titleSpelling(id) ?? titleReading(id) ?? titleWriting(id) ?? (id === FACTS_SKILL ? 'Trivia' : id)
 
 export const answerOf = (a: ItemAnswer): string =>
   a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.kind === 'spot' ? (a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value)) : a.text

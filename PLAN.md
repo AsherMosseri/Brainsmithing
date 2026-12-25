@@ -1491,3 +1491,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D207: FOLD_VERSION stays 11, and a session with reading in it is saved as version 7.
 - D208: Reading has its own switch, under English's, and a small section in Stats.
 - D209: Short and medium passages are one file, long ones another; both work offline.
+- D210: 61 writing tasks of thirteen kinds in five lengths, from a sentence to about 300 words.
+- D211: Writing has no AI feedback and no grade. Code gives hints from simple rules, and says that's what they are.
+- D212: The writer looks a piece over with questions and two examples, and can write a second version; both are kept.
+- D213: Finished writing and drafts have a database of their own on the device; drafts never leave it.
+- D214: Each version is one document in `users/{uid}/subs`, sent once; no rule changed.
+- D215: A deleted piece is marked "gone" in the log, so every device removes it, whenever it's next online.
+- D216: Writing takes 20 of English's turns to reading's 35 and grammar's 25, and whichever has waited longest goes next.
+- D217: One new piece a day; the suggested length goes up after every three, whatever they were like.
+- D218: FOLD_VERSION stays 11, and a session with writing in it is saved as version 8.
+- D219: Writing has its own switch, under English's, and three plain counts in Stats. The short tasks and the longer ones are two files, both offline.

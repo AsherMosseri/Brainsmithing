@@ -4,7 +4,7 @@
 
 import type { Tier } from '../gen/mental/types.ts'
 
-/** 'check' is one part of math's or English's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive, or a turn at word parts, spelling or reading; 'close' ends the day with a new word, and then a fact. */
+/** 'check' is one part of math's or English's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive, or a turn at word parts, spelling, reading or writing; 'close' ends the day with a new word, and then a fact. */
 export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild' | 'new' | 'dive' | 'recall' | 'check' | 'close'
 
 export type Role =
@@ -50,14 +50,18 @@ export interface Block {
   /**
    * Content chosen by the subject's runner when the block starts: 'lesson'
    * picks the next trick then (the first session's lesson depends on the
-   * baseline). 'word', 'parts', 'spelling', 'reading' and 'fact' come from banks a
-   * plan is made without. Plain data, so a plan can be saved and resumed.
+   * baseline). 'word', 'parts', 'spelling', 'reading', 'writing' and 'fact' come from
+   * banks a plan is made without. Plain data, so a plan can be saved and resumed.
    */
-  defer?: 'lesson' | 'word' | 'parts' | 'spelling' | 'reading' | 'fact'
+  defer?: 'lesson' | 'word' | 'parts' | 'spelling' | 'reading' | 'writing' | 'fact'
   /** How long a reading block's passages are: a couple of short ones, or a medium one. */
   read?: 's' | 'm'
-  /** Reading that takes English's turn, not time to spare. */
+  /** How long a writing block's piece is: a sentence or two, or a short paragraph. */
+  write?: 1 | 2
+  /** Reading that takes English's turn, not time to spare; writing always does. */
   turn?: true
+  /** With writing on: English's turn went to grammar, which is noted so the three can share the turns (writing/plan.ts). */
+  grammar?: true
 }
 
 

@@ -4,13 +4,14 @@
 // - no transactions on the answer path (they fail offline)
 
 import {
-  collection, doc, getDocsFromServer, query, serverTimestamp, setDoc, Timestamp, waitForPendingWrites, where, type Firestore,
+  collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, query, serverTimestamp, setDoc, Timestamp, waitForPendingWrites, where, type Firestore,
 } from 'firebase/firestore'
 import { dateKey, mergeBuckets, placeEvent, type OpenBucket } from './buckets.ts'
 import type { Ev } from './events.ts'
 import { getMeta, setMeta, type LocalStore } from './local.ts'
 import { addUsage, overLimit, type Usage } from './usage.ts'
 import { studyDay } from '../engine/day.ts'
+import type { Piece, PieceRemote } from './pieces.ts'
 import type { Pending, Remote } from './store.ts'
 
 /** Re-read buckets changed up to this long before the last sync, to cover clock and commit races. */
@@ -62,6 +63,37 @@ export async function fetchSince(db: Firestore, uid: string, sinceMs: number | n
   return { buckets, maxU, reads: snap.size }
 }
 
+const subCol = (db: Firestore, uid: string) => collection(db, 'users', uid, 'subs')
+
+/**
+ * Submissions: users/{uid}/subs/{id}, created and deleted, never changed. The
+ * text and the prompt are fields of their own because those two names are left
+ * out of Firestore's indexes. `count` takes the reads and writes billed.
+ */
+export function firestorePieces(db: Firestore, uid: string, count: (reads: number, writes: number) => Promise<void> = async () => undefined): PieceRemote {
+  return {
+    async put({ id, ...rest }: Piece) {
+      const ref = doc(subCol(db, uid), id)
+      void count(0, 1)
+      try { await setDoc(ref, { ...rest, u: serverTimestamp() }) } catch (e) {
+        // The rules refuse a second write of a piece, and a piece can be sent twice when the app
+        // closed before the first answer came. If the server has it, that's all that was wanted.
+        if ((e as { code?: string }).code !== 'permission-denied') throw e
+        void count(1, 0)
+        if (!(await getDocFromServer(ref)).exists()) throw e
+      }
+    },
+    async remove(id) { void count(0, 1); await deleteDoc(doc(subCol(db, uid), id)) },
+    async fetchSince(since) {
+      const snap = await getDocsFromServer(since === null ? subCol(db, uid) : query(subCol(db, uid), where('u', '>', Timestamp.fromMillis(since - OVERLAP_MS))))
+      void count(Math.max(1, snap.size), 0)
+      let maxU = since ?? 0
+      const pieces = snap.docs.map((d) => { const { u, ...rest } = d.data() as { u?: Timestamp }; if (u) maxU = Math.max(maxU, u.toMillis()); return { ...rest, id: d.id } })
+      return { pieces, maxU }
+    },
+  }
+}
+
 /**
  * The store's server side on Firestore. The open bucket (which part this
  * device is filling today) is kept on the device so restarts keep filling it.
@@ -69,7 +101,13 @@ export async function fetchSince(db: Firestore, uid: string, sinceMs: number | n
 export function firestoreRemote(db: Firestore, uid: string, writer: string, local: LocalStore): Remote {
   let chain: Promise<unknown> = Promise.resolve()
   /** This device's billed reads and writes today, for the dev-only alert. */
-  const count = async (reads: number, writes: number) => {
+  let counting: Promise<unknown> = Promise.resolve()
+  const count = (reads: number, writes: number): Promise<void> => {
+    const mine = counting.then(() => countNow(reads, writes))
+    counting = mine.catch(() => undefined)
+    return mine
+  }
+  const countNow = async (reads: number, writes: number) => {
     const u = addUsage((await getMeta<Usage>(local, 'fsUsage')) ?? null, studyDay(new Date()), reads, writes)
     await setMeta(local, 'fsUsage', u)
     const over = overLimit(u)
@@ -97,5 +135,6 @@ export function firestoreRemote(db: Firestore, uid: string, writer: string, loca
       return { events: mergeBuckets(buckets), maxU }
     },
     waitForPending: () => waitForPendingWrites(db),
+    pieces: firestorePieces(db, uid, count),
   }
 }

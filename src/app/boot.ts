@@ -7,7 +7,9 @@ import { GRAPH } from '../subjects/graph.ts'
 import { openLocal } from '../sync/local.ts'
 import { measureSkew } from '../sync/clock.ts'
 import { firestoreRemote } from '../sync/remote.ts'
+import { PieceStore } from '../sync/pieces.ts'
 import { EventStore } from '../sync/store.ts'
+import { settleWriting } from '../subjects/writing/finish.ts'
 import { canSignIn, finishRedirect, firebase, isOwner } from './firebase.ts'
 import { workerFold } from './fold-in-worker.ts'
 
@@ -30,12 +32,16 @@ export interface Booted {
   clockSkew: () => number | null
 }
 
+/** Writing's own database. Without it everything but writing still works, so a device that won't open it doesn't stop the app. */
+const openPieces = () => PieceStore.open(undefined, undefined, 'brainsmithing-pieces').catch(() => null)
+
 export async function boot(): Promise<Booted> {
-  const [local, sch] = await Promise.all([openLocal(), createSchedulers()])
+  const [local, sch, pieces] = await Promise.all([openLocal(), createSchedulers(), openPieces()])
   const store = await EventStore.open({
-    local, sch, graph: GRAPH, foldMany: workerFold(sch.primary), channel: 'brainsmithing-events',
+    local, sch, graph: GRAPH, foldMany: workerFold(sch.primary), channel: 'brainsmithing-events', pieces: pieces ?? undefined,
     random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
   })
+  await settleWriting(store).catch(() => undefined)
   let user: User | null = null
   let known = false
   let refused: string | null = null

@@ -700,3 +700,48 @@ A year simulated with math, English, FTC and words on, and 7 new spelling words 
 **208. A switch of its own, and a short section in Stats.** Reading needs English on. Stats shows passages read by length, and each kind of question as going well, mixed, or needing work, with nothing said about a kind until it has six answers. There's no score and no reading speed.
 
 **209. Two files of their own, both in the offline copy:** short and medium passages 289 KB (97 KB compressed), fetched when a session opens, and the long ones 139 KB (47 KB), fetched by "A longer read". The main file grew by 8 KB compressed.
+
+**210. A bank of 61 writing tasks, all written for the app, in thirteen kinds and five lengths.** 15 ask for a sentence or two, 18 for a short paragraph, 15 for a paragraph or two, 8 for about half a page and 5 for about a page. Kinds come back longer: a message about two more days, then a return that went wrong, then a lost charger. Each has a reader, a reason, every fact it needs, one idea with a before and an after, four to six questions, and two examples with notes.
+- **Checked against pages.** `data/writing/sources.json` lists where the facts in 11 tasks were read. The other 50 are made up, or the writer's own choices, with nothing to check.
+- **Left out:** religion, politics, illness, bodies, dieting, alcohol, gambling, weapons and romance, and anything that asks for private feelings or a real name. Tasks like a real message say that made-up names are fine.
+- **Checked by code written apart from the bank:** every part there, both examples in range and past the page's own checks, questions with a yes or a no, American spelling. Whether an example is good, code can't say: `scripts/writing-packets.ts` writes every task out for an editor.
+
+**211. Nothing grades a piece.** The plan has paid AI feedback for writing. This has none, needs no key or account, and promises none.
+- **What code can see is said as a hint,** with the words it's about: length, a missing greeting, day or question, a very long sentence, the same opening again and again, a doubled word, a wordy phrase, a long copied run, an end with no period. The page says these are simple rules that can't tell how good a piece is.
+- **A false alarm costs more than a miss,** so the rules are tested for silence on all 122 examples and on 23 good texts chosen to fool them.
+
+**212. The feedback is the writer's own look.** Their words stand beside the questions, then come the two examples, neither called the answer. "Revise mine" keeps both versions, and "I'm done" is the other button. There's no clock. Ticks stay in the draft and go with it.
+- **Examples come after a first version,** so the first version isn't a copy of them.
+- **The page to write on is held to what a phone's keyboard leaves free,** and the text scrolls inside it. The browser's own spelling check is left as it is.
+
+**213. Finished pieces and drafts have a database of their own on the device,** beside the log's. The log's database stays at version 2, untouched, so nothing has to be upgraded and an older version of the app still opens it. If the new one can't be opened, everything but writing works.
+- **A draft is saved at every keystroke** and never leaves the device: not to the server, the log or a backup. If the device won't save, the page says so and keeps trying.
+- **A piece is kept first, then the log is told.** If the app closes in between, the next launch tells it.
+
+**214. On the server, each version is one document in `users/{uid}/subs`,** created once, as the rules already had it. No rule or index changed. A piece carries its title and what it asked, so it can be read after its task changes.
+- **What isn't confirmed waits in an outbox,** so writing done offline or as a guest goes up later. A second send of the same piece is refused by the rules and counts as sent.
+- **12,000 characters at most,** six times the longest task.
+- **A backup holds finished pieces,** and restoring skips any deleted since.
+
+**215. Deleting is a setting in the log, "gone" and the piece's id, and then a delete on the server.** Settings reach every device, whatever it was doing, so a device that was offline removes the piece when it's back, and one that sends it late has it deleted again. The question before it says all of this, and that a backup saved earlier still has the words. The log keeps only that the task was done and how many words it was.
+
+**216. Writing takes its share of English's turns: 20, to reading's 35 and grammar's 25,** and no time to spare. It waits for English's check and for a lesson part-way, and stays out of light review, wind-down, catch-up and Pause.
+- **With writing on, a turn goes to whichever has waited longest for its share.** Counting two weeks of turns, as before, was too coarse for three: at ten minutes there are two or three in that time, and one of the three went without for months. With writing off, days are planned as they were.
+- **A short paragraph needs eight minutes,** so ten-minute sessions only have a sentence or two.
+
+150 days simulated with everything on, averaged over eight made-up learners:
+
+| Session | Pieces: short, paragraph | Writing, minutes a week | Session, median and 95th percentile | Without writing | Days with reading, with and without | Grammar lessons started, with and without |
+|---|---|---|---|---|---|---|
+| 10 minutes | 4, 0 | 0.8 | 8.9 and 12.0 | 8.8 and 11.9 | 7 and 10 | 6 and 8 |
+| 20 minutes | 5, 4 | 2.4 | 18.3 and 23.2 | 18.0 and 23.2 | 20 and 25 | 11 and 16 |
+| 30 minutes | 3, 11 | 5.0 | 20.7 and 29.3 | 20.5 and 28.9 | 44 and 47 | 18 and 25 |
+
+- **Math and the tricks keep their pace:** 57 math skills started against 58 at 20 minutes, and 32 tricks against 31. At ten minutes, 135 words were met against 140, and three cards were left over on a usual day against two. That may be chance.
+- **Reading and grammar give up the turns.** Turning Writing off gives them back.
+
+**217. One new piece a day, wherever it's written, and length goes up by count alone.** After three pieces of a length the next is suggested. It says nothing about how good they were. A draft comes back first; "Not this one" puts a task behind the others; none repeats until every one of its length is written, and then not for 90 days. "Write something" on Today opens any length.
+
+**218. No version of the fold changed, and a session with writing in it is saved as version 8.** Writing leaves marks (`mk`) in the log and no answers, cards or estimate, so FOLD_VERSION stays 11. A test folds months of a log with writing and without it, and every other subject comes out the same. An app from before version 8 refuses such a session and starts fresh, with every answer kept.
+
+**219. A switch of its own under English, three plain lines in Stats, and two files in the offline copy.** Stats says how many pieces are kept, the words in them, and the kinds tried. The short tasks are 65 KB (23 KB compressed), fetched when a session opens, and the longer ones 104 KB (37 KB), fetched by "Write something". The main file grew by 14 KB compressed.

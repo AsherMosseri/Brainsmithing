@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
+import { headingOf, writePiece } from './helpers'
 
 // Signed in, against the Auth and Firestore emulators with the real rules:
 //   npm run test:e2e:signed-in
@@ -214,4 +216,40 @@ test('answers made while signed out are sent after signing back in', async ({ pa
   await pause(page)
   await signIn(page)
   await expectAllLanded(page, 10)
+})
+
+/** The finished writing on the server: each document's id and words. */
+async function serverPieces(): Promise<{ id: string; text: string }[]> {
+  const res = await fetch(`${FIRESTORE}/v1/projects/${PROJECT}/databases/(default)/documents/users/${OWNER}/subs?pageSize=100`, { headers: ADMIN })
+  const body = await res.json() as { documents?: { name: string; fields?: { text?: { stringValue?: string } } }[] }
+  return (body.documents ?? []).map((d) => ({ id: d.name.split('/').at(-1)!, text: d.fields?.text?.stringValue ?? '' }))
+}
+
+test('a piece written as a guest reaches the server at sign-in, and deleting it takes it off the server', async ({ page }) => {
+  // A session that ended yesterday, so Today offers something to write.
+  const t = Date.now() - 86_400_000
+  const events = [{ k: 'ss', phase: 'start', len: 10 }, { k: 'ss', phase: 'end', left: 0 }, { k: 'st', key: 'asked.bedtime', val: true }].map((e, i) => ({ ...e, t: t + i * 1000, id: `wseeds_00000${i}` }))
+  await page.goto('/settings')
+  await expect(headingOf(page)).toHaveText('Settings')
+  await page.locator('input[type="file"]').setInputFiles({ name: 'backup.json.gz', mimeType: 'application/gzip', buffer: gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events })) })
+  await expect(page.getByText(/^Restored \d+ answers/)).toBeVisible()
+  await page.getByRole('link', { name: 'Today' }).click()
+  await page.getByRole('button', { name: 'Write something' }).click()
+  await page.locator('.shelf button').first().click()
+  await expect(page.getByRole('button', { name: /^Start writing/ })).toBeVisible()
+  expect(await writePiece(page)).toBe(true)
+  await expect(headingOf(page)).toHaveText('That’s written, and it’s kept.')
+  await page.getByRole('button', { name: /^Back to today/ }).click()
+  expect(await serverPieces()).toEqual([])
+
+  await signIn(page)
+  await expect.poll(async () => (await serverPieces()).length, { timeout: 15_000 }).toBe(1)
+  await expectAllLanded(page, 5)
+
+  await page.goto('/writing')
+  await page.locator('.words h2 button').first().click()
+  await page.getByRole('button', { name: 'Delete this piece' }).click()
+  await page.getByRole('button', { name: 'Delete it' }).click()
+  await expect(page.getByText('is deleted.')).toBeVisible()
+  await expect.poll(serverPieces, { timeout: 15_000 }).toEqual([])
 })

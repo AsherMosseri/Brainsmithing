@@ -17,16 +17,18 @@ import { MATH } from '../subjects/math/catalog.ts'
 import { hasMath, mathStats } from '../subjects/math/stats.ts'
 import { wordStats, hasWords } from '../subjects/words/stats.ts'
 import { hasReading, readingStats } from '../subjects/reading/stats.ts'
+import { hasWriting, writingStats } from '../subjects/writing/stats.ts'
 import { hasSpelling, spellingStats } from '../subjects/spelling/stats.ts'
 import { wordyRows } from '../subjects/wordy.ts'
 import { settingsOf } from '../engine/settings.ts'
-import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
+import { likelyInput, useApp, useDerived, useNow, usePieces } from './ctx.tsx'
 import { pct, titleOf } from './format.ts'
 import { Header } from './Header.tsx'
 import { EnglishSection, MathSection } from './MathStats.tsx'
 import { ReadingSection } from './ReadingStats.tsx'
 import { SpellingSection } from './SpellingStats.tsx'
 import { WordSection } from './WordStats.tsx'
+import { WritingSection } from './WritingStats.tsx'
 import { baselineInput } from './timing.ts'
 
 const STATUS: Record<Status, string> = { new: 'Not started', setback: 'Back tomorrow', lesson: 'In a lesson', learning: 'Learning', known: 'Known' }
@@ -34,7 +36,7 @@ const STRANDS: Record<string, string> = { A: 'Adding and subtracting', B: 'Multi
 
 export function Stats() {
   const { booted } = useApp()
-  const d = useDerived()
+  const d = useDerived(), pieces = usePieces()
   const now = useNow()
   const at = now.getTime()
   const st = useMemo(() => mentalStats(d, booted.sch, new Date(at)), [d, booted.sch, at])
@@ -153,6 +155,7 @@ export function Stats() {
           )}
           {hasWords(d) && <WordSection w={wo} />}
           {hasReading(d) && <ReadingSection x={readingStats(d)} />}
+          {hasWriting(d) && <WritingSection x={writingStats(d, pieces)} />}
           {hasSpelling(d) && <SpellingSection x={sp} />}
           {showFtc && (
             <>

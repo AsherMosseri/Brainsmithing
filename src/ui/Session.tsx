@@ -40,6 +40,8 @@ import { loadFacts } from '../gen/trivia/trivia.ts'
 import { isTrivia } from '../subjects/trivia/catalog.ts'
 import { findPassage, loadReading, type ReadingProblem } from '../gen/reading/reading.ts'
 import { isReading, READING } from '../subjects/reading/catalog.ts'
+import { findTask, loadWriting } from '../gen/writing/writing.ts'
+import { WRITING } from '../subjects/writing/catalog.ts'
 import { courseNow, isMath, MATH } from '../subjects/math/catalog.ts'
 import { checkIsLater } from '../subjects/math/check.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
@@ -59,6 +61,7 @@ import { ReadingScreen } from './Reading.tsx'
 import { Hint, SessHead } from './SessHead.tsx'
 import { useKeys } from './useKeys.ts'
 import { openSession, resumable } from './session.ts'
+import { WritePiece } from './Write.tsx'
 import { baselineInput, countdownShown, mostUsed, watchAway } from './timing.ts'
 import { medianMs } from '../engine/timing.ts'
 
@@ -86,7 +89,7 @@ export function SessionScreen() {
     started.current = true
     void (async () => {
       // Before anything is planned or resumed: any math in the session may be a story, and a swap can bring either subject in. The words are picked as it goes.
-      try { await Promise.all([loadStories(), loadEnglish(), loadWords(), loadSpellings(), loadFacts(), loadReading()]) } catch { setSt({ k: 'unloaded' }); return }
+      try { await Promise.all([loadStories(), loadEnglish(), loadWords(), loadSpellings(), loadFacts(), loadReading(), loadWriting()]) } catch { setSt({ k: 'unloaded' }); return }
       // Time against the input this device has a baseline for, if either has one.
       const usable = baselineInput(store.derived, store.writer, inp.current)
       if (usable) inp.current = usable
@@ -145,6 +148,8 @@ function Screen({ run, view, busy, step, onPause }: { run: MentalSession; view: 
     case 'item':
       if (isReading(view.served.slot.tech)) return <SessionReading key={view.served.slot.tech} run={run} view={view} step={step} onPause={onPause} />
       return <ItemScreen key={`${view.n}:${view.served.seed}`} run={run} view={view} onNext={() => void step(() => run.next())} onSkip={() => void step(() => run.skipFact())} onPause={onPause} />
+    case 'write':
+      return <SessionWriting key={view.task} run={run} task={view.task} step={step} onPause={onPause} />
     case 'explain':
       // Keyed: two new cards in a row are two screens, and the second takes focus like the first.
       return <ExplainScreen key={view.served.slot.tech} view={view} onNext={() => void step(() => run.next())} onPause={onPause} />
@@ -167,6 +172,17 @@ function SessionReading({ run, view, step, onPause }: { run: MentalSession; view
       onOut={onPause} onNext={() => void step(() => run.next())} onAside={() => void step(() => run.skipPassage())}
       onAnswer={async (resp, ms, o) => { const fb = await run.answer(resp, ms, o); return { ok: fb.ok, slip: fb.slip } }}
       onRight={() => run.iWasRight()} onReport={() => run.report()} />
+  )
+}
+
+/** A piece to write. Pausing keeps the draft and the place; "Finish it later" keeps the draft and goes on with the session. */
+function SessionWriting({ run, task, step, onPause }: { run: MentalSession; task: string; step: (f: () => Promise<View>) => Promise<void>; onPause: () => void }) {
+  const { store } = useApp().booted, t0 = useRef(0)
+  useEffect(() => { t0.current = performance.now() }, [])
+  return (
+    <WritePiece task={findTask(task)!} store={store.pieces!} writer={store.writer} out="Pause" onOut={onPause}
+      onBegan={() => void run.beganWriting()} onAside={() => void step(() => run.skipTask())} onLater={() => void step(() => run.leaveWriting())}
+      onDone={(piece) => step(() => run.wrote(piece, Math.round(performance.now() - t0.current)))} />
   )
 }
 
@@ -794,6 +810,7 @@ function blockEnd({ block, rest, subject }: Extract<View, { type: 'block-end' }>
     return rest ? { title: 'That’s this part of the math check done.', says: 'The next part comes another day. What you’ve answered so far is saved.' }
       : { title: 'That’s the math check done.', says: 'Skills you know won’t be taught again. Math lessons come next time, with gaps first.' }
   }
+  if (rest && subject === WRITING) return { title: 'Your draft is kept.', says: 'It’s on this device. Go on with it whenever you like, from “Write something” on Today.' }
   if (rest) return { title: 'That’s the time for this lesson.', says: 'It isn’t finished, so it comes back next time, starting from the explanation.' }
   return { title: `${label} done.` }
 }
@@ -890,9 +907,9 @@ function BlockEnd({ run, view, busy, onNext, onPause }: {
 }
 
 /** A check's questions are only counted: how many were right would read as a grade. */
-function doneText({ answered, right, checked = 0, checkOf }: Extract<View, { type: 'done' }>): string {
-  const asked = checked ? `${checked} ${checkOf === ENGLISH ? 'English' : 'math'} check ${checked === 1 ? 'question' : 'questions'} answered.` : ''
-  return answered ? `${right} of ${answered} right.${asked ? ` ${asked}` : ''}` : asked || 'Nothing answered this time.'
+function doneText({ answered, right, checked = 0, checkOf, wrote = 0 }: Extract<View, { type: 'done' }>): string {
+  const also = [checked ? `${checked} ${checkOf === ENGLISH ? 'English' : 'math'} check ${checked === 1 ? 'question' : 'questions'} answered.` : '', wrote ? 'One piece written.' : ''].filter(Boolean).join(' ')
+  return answered ? `${right} of ${answered} right.${also ? ` ${also}` : ''}` : also || 'Nothing answered this time.'
 }
 
 function Done({ view }: { view: Extract<View, { type: 'done' }> }) {

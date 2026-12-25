@@ -208,7 +208,7 @@ describe('resuming with words in the session', () => {
     expect(w.saved?.v).toBe(5)
     const again = MentalSession.restore(w.deps('r'), w.saved!)!
     expect(await again.resume()).toEqual(typed)
-    expect(MentalSession.restore(w.deps('r'), { ...w.saved!, v: 8 as 7 })).toBeNull()
+    expect(MentalSession.restore(w.deps('r'), { ...w.saved!, v: 9 as 8 })).toBeNull()
     await again.answer(answerText((typed as ItemView).served.problem), 5000, { visible: true })
     await again.next()
     const card = await again.rate()

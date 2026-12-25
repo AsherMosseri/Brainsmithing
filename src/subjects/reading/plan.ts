@@ -1,13 +1,14 @@
 // What reading takes from a session. The plan's shares inside English are
-// reading 35, grammar 25, vocabulary 20 (and writing 20, which isn't there
-// yet). Vocabulary has its own places: the review, the close, and word parts'
-// turn. What's left of English's turns goes to reading and grammar, 35 to 25.
+// reading 35, grammar 25, vocabulary 20 and writing 20. Vocabulary has its own
+// places: the review, the close, and word parts' turn. What's left of English's
+// turns goes to reading, grammar and writing (writing/plan.ts), 35 to 25 to 20.
 // The day's plan (mental/plan.ts) decides whether there's room.
 
 import type { Derived } from '../../engine/fold.ts'
 import type { Block } from '../../engine/session.ts'
 import { ENGLISH } from '../english/catalog.ts'
 import { VOCAB } from '../words/catalog.ts'
+import { WRITING } from '../writing/catalog.ts'
 import { anyLeft, levelNow, READ_S, READING, READING_TURN, SHORT_A_TURN } from './catalog.ts'
 
 export const SHARE = { reading: 35, grammar: 25 } as const
@@ -16,12 +17,13 @@ export const SHORTS_S = SHORT_A_TURN * READ_S.s
 export const READ_EVERY = 2
 
 const dives = (d: Derived, id: string) => new Set(d.marks[id]?.dives ?? [])
-/** Whether reading has had less than its share beside grammar, over the two weeks a mark keeps. */
-export function readingBehind(d: Derived): boolean {
-  const read = dives(d, READING), own = dives(d, READING_TURN), parts = dives(d, VOCAB)
-  const grammar = [...dives(d, ENGLISH)].filter((day) => !own.has(day) && !parts.has(day)).length
-  return read.size * SHARE.grammar <= grammar * SHARE.reading
+/** The days English's turn went to grammar, over the two weeks a mark keeps: the ones that weren't reading's, writing's or word parts'. */
+export function grammarDays(d: Derived): number[] {
+  const others = [READING_TURN, WRITING, VOCAB].map((id) => dives(d, id))
+  return [...dives(d, ENGLISH)].filter((day) => !others.some((x) => x.has(day)))
 }
+/** Whether reading has had less than its share beside grammar, over the same two weeks. With writing on, writing/plan.ts decides among the three. */
+export const readingBehind = (d: Derived): boolean => dives(d, READING).size * SHARE.grammar <= grammarDays(d).length * SHARE.reading
 /** Whether a day may have reading in it at all. */
 export function readable(d: Derived, today: number): boolean {
   const last = d.marks[READING]?.dives?.at(-1)

@@ -8,6 +8,7 @@ import { MATH } from '../subjects/math/catalog.ts'
 import { READING } from '../subjects/reading/catalog.ts'
 import { SPELLING } from '../subjects/spelling/catalog.ts'
 import { TRIVIA } from '../subjects/trivia/catalog.ts'
+import { WRITING } from '../subjects/writing/catalog.ts'
 import { VOCAB } from '../subjects/words/catalog.ts'
 
 const yesNo = (a: string) => a === 'yes' || a === 'no'
@@ -52,6 +53,7 @@ export function blockLabel(kind: BlockKind, tech?: string, subject?: string): st
   if (subject === VOCAB) return kind === 'close' ? 'Word of the day' : 'Word parts'
   if (subject === SPELLING) return 'Spelling'
   if (subject === READING) return 'Reading'
+  if (subject === WRITING) return 'Writing'
   if (subject === TRIVIA) return 'One quick fact'
   switch (kind) {
     case 'baseline': return 'Getting a baseline'

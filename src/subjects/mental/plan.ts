@@ -12,7 +12,8 @@
 // a fact after the new one. Spelling (spelling/) takes a missed word or so of
 // the review, and tries new ones only in time nothing else has a use for.
 // Reading (reading/plan.ts) takes its share of English's turns, and before that
-// any time the rest of the day leaves free.
+// any time the rest of the day leaves free. Writing (writing/plan.ts) takes its
+// share of the turns and nothing more, one short piece at a time.
 
 import { studyDay } from '../../engine/day.ts'
 import type { Derived } from '../../engine/fold.ts'
@@ -42,6 +43,8 @@ import { FACT_S, factToday, isTrivia, TRIVIA } from '../trivia/catalog.ts'
 import { factBlock } from '../trivia/plan.ts'
 import { isReading, READ_S, READING } from '../reading/catalog.ts'
 import { readable, readingBehind, readingBlock, readingFits, readingSeconds } from '../reading/plan.ts'
+import { isWriting, WRITE_S, WRITING } from '../writing/catalog.ts'
+import { turnGoesTo, writable, writingBlock, writingFits, type Part } from '../writing/plan.ts'
 import { BASELINE, beingLearned, GRAPH, needsPractice, ORDER, practiceTargets, probed, statusOf, type Status } from './catalog.ts'
 
 export type Length = 10 | 20 | 30
@@ -89,6 +92,8 @@ export interface DayInput {
   spelling?: boolean
   /** Reading is on (Settings), with English: short and medium passages, as part of English's share. */
   reading?: boolean
+  /** Writing is on (Settings), with English: a short piece now and then, as part of English's share. */
+  writing?: boolean
   /** Trivia is on (Settings): one fact at the close. */
   trivia?: boolean
 }
@@ -289,7 +294,7 @@ export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[]
 }
 
 /**
- * Days since the learner last answered anything (0 when today already has answers; games don't count, nor do spelling and reading, which can be done outside a session).
+ * Days since the learner last answered anything (0 when today already has answers; games don't count, nor do spelling, reading and writing, which can be done outside a session).
  * A paused session that never formally ended still counts as a day studied;
  * the last session end stands in only when no answer is on record.
  */
@@ -315,6 +320,7 @@ function slotSeconds(slot: Slot, secs: number): number {
   if (isSpelling(slot.tech)) return isFamily(slot.tech) ? IDEA_S : SPELL_S
   if (isTrivia(slot.tech)) return FACT_S
   if (isReading(slot.tech)) return READ_S.s
+  if (isWriting(slot.tech)) return WRITE_S[1]
   if (slot.tech.startsWith('ftc.')) return slot.role === 'explain' ? TEACH_S : DIVE_ITEM_S
   if (slot.role === 'check' || slot.role === 'calib') return slot.tech === ENGLISH ? ENGLISH_CHECK_S : CHECK_S
   if (isEnglish(slot.tech)) return slot.role === 'explain' ? ENGLISH_EXPLAIN_S : englishSeconds(slot.tech, slot.tier)
@@ -358,12 +364,13 @@ function mathWords(w: MathWant): string {
   return w.lesson.continuing ? `back to math: ${mathTitle(w.lesson.skill)}` : `math: ${mathTitle(w.lesson.skill)}`
 }
 
-/** What English's turn goes to: something of its own, word parts, or reading. */
-type EnglishTurn = EnglishWant | { kind: 'parts' } | { kind: 'reading'; else: EnglishWant | null }
+/** What English's turn goes to: something of its own, word parts, reading, or writing. The last two say who has the turn when there's no room for them. */
+type EnglishTurn = EnglishWant | { kind: 'parts' } | { kind: 'reading'; else: EnglishWant | null } | { kind: 'writing'; else: EnglishTurn | null }
 /** The English part of it. */
 function englishWords(w: EnglishTurn): string {
   if (w.kind === 'parts') return 'word parts'
   if (w.kind === 'reading') return 'reading'
+  if (w.kind === 'writing') return 'a short piece of writing'
   if (w.kind === 'check') return w.first ? 'an English check to see what you already know' : 'the next part of the English check'
   if (w.kind === 'practice') return 'English practice'
   return w.lesson.continuing ? `back to English: ${englishTitle(w.lesson.skill)}` : `English: ${englishTitle(w.lesson.skill)}`
@@ -440,10 +447,15 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const enNext = input.english && !(checking && one) ? englishWants(d, today, { paused, catchup }) : null
   // About one of its turns in five goes to word parts, once its check is done and with no lesson part-way.
   const wordParts = input.english === true && input.words === true && !paused && !catchup && !(checking && one) && !englishCheckOpen(d) && partsToday(d, today, one) && !(enNext?.kind === 'lesson' && enNext.lesson.continuing)
-  // What's left of its turns is split between reading and grammar by the plan's shares, on the same terms.
-  const mayRead = input.reading === true && input.english === true && !paused && !catchup && !englishCheckOpen(d) && readable(d, today)
-  const readTurn = mayRead && !wordParts && !(checking && one) && readingBehind(d) && !(enNext?.kind === 'lesson' && enNext.lesson.continuing)
-  const wantEn: EnglishTurn | null = wordParts ? { kind: 'parts' } : readTurn ? { kind: 'reading', else: enNext } : enNext
+  // What's left of its turns is split between reading, grammar and writing by the plan's shares, on the same terms.
+  const mayTurn = input.english === true && !paused && !catchup && !englishCheckOpen(d)
+  const mayRead = input.reading === true && mayTurn && readable(d, today), mayWrite = input.writing === true && mayTurn && writable(d, today)
+  const split = !wordParts && !(checking && one) && !(enNext?.kind === 'lesson' && enNext.lesson.continuing)
+  const mine: Part[] = [...(mayRead ? ['reading' as const] : []), ...(enNext ? ['grammar' as const] : [])]
+  const readTurn = split && mayRead && (input.writing === true ? turnGoesTo(d, today, mine) === 'reading' : readingBehind(d))
+  const otherEn: EnglishTurn | null = readTurn ? { kind: 'reading', else: enNext } : enNext
+  const writeTurn = split && mayWrite && turnGoesTo(d, today, [...mine, 'writing']) === 'writing'
+  const wantEn: EnglishTurn | null = wordParts ? { kind: 'parts' } : writeTurn ? { kind: 'writing', else: otherEn } : otherEn
   // A session has one placement: beside a part of math's check, English neither checks nor opens with questions.
   const enPlaces = wantEn !== null && (wantEn.kind === 'check' || (wantEn.kind === 'lesson' && wantEn.opening))
   const enMay = wantEn !== null && !(checking && enPlaces) && (!dive || len === 30)
@@ -517,9 +529,12 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const deep: string[] = [], deepFrom = blocks.length
   // Beside math, English's share is set aside first, so math's lesson is held to the time that's really left.
   const mathNeeds = !mathGoes || one ? 0 : want?.kind === 'practice' ? ENGLISH_LEAST_S : MATH_ROOM_S
-  const share = !enTurn || !wantEn ? 0 : one ? deepS : Math.min(wantEn.kind === 'reading' ? Math.max(ENGLISH_ROOM_S[len], READ_S.m) : ENGLISH_ROOM_S[len], deepS + slack - mathNeeds - (dive ? MIN_DIVE_MINUTES * 60 : 0))
-  const enBlock = wantEn && share + slack >= ENGLISH_LEAST_S ? englishBlock(d, today, r, wantEn, share, one ? slack : 0, rebuild !== undefined, opening) : null
+  const roomFor = (w: EnglishTurn | null) => (!enTurn || !w ? 0 : one ? deepS : Math.min(w.kind === 'reading' ? Math.max(ENGLISH_ROOM_S[len], READ_S.m) : w.kind === 'writing' ? Math.max(ENGLISH_ROOM_S[len], WRITE_S[2]) : ENGLISH_ROOM_S[len], deepS + slack - mathNeeds - (dive ? MIN_DIVE_MINUTES * 60 : 0)))
+  // With no room to write, whatever would have had the turn without writing has it, in its own share.
+  const hasTurn = wantEn?.kind === 'writing' && !writingFits(d, today, roomFor(wantEn) + (one ? slack : 0)) ? wantEn.else : wantEn, share = roomFor(hasTurn)
+  const enBlock = hasTurn && share + slack >= ENGLISH_LEAST_S ? englishBlock(d, today, r, hasTurn, share, one ? slack : 0, rebuild !== undefined, opening) : null
   if (enBlock) deepS -= enBlock.took
+  if (enBlock && input.writing === true && (enBlock.did.kind === 'lesson' || enBlock.did.kind === 'practice')) enBlock.block.grammar = true
   const addTrick = () => {
     // Beside math, a new trick needs its five minutes; one continuing keeps its place.
     if (!lesson || (mathGoes && !lesson.continuing && deepS + slack < LESSON_MINUTES * 60)) return
@@ -580,7 +595,8 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const spells = input.spelling === true && !paused && !catchup && spellToday(d, today) && blocks.length > 0 && blocks.reduce((t, b) => t + blockSeconds(b, secs), 0) + willClose + TURN_S <= len * 60
   // Reading, too, takes time the plan leaves free, and is listed before the spelling. Reading in English's own turn has had the day's.
   const left = len * 60 - blocks.reduce((t, b) => t + blockSeconds(b, secs), 0) - willClose - (spells ? TURN_S : 0) - (input.trivia ? FACT_S : 0)
-  const spare = mayRead && len !== 10 && blocks.length > 0 && !blocks.some((b) => b.subject === READING) ? readingFits(d, today, left) : null
+  // Nor beside a piece of writing, which can run over: how long one takes is the writer's to say.
+  const spare = mayRead && len !== 10 && blocks.length > 0 && !blocks.some((b) => b.subject === READING || b.subject === WRITING) ? readingFits(d, today, left) : null
   if (spare) { blocks.push(readingBlock(spare, false)); deep.push('reading') }
   if (spells) { blocks.push(spellingBlock()); deep.push('some spelling') }
   if (fresh.length) blocks.push({ kind: 'recall', slots: fresh.map((c): Slot => ({ tech: c.id, role: 'first' })), budgetS: null })
@@ -628,7 +644,7 @@ function blockSeconds(b: Block, secs: number): number {
   if (b.kind === 'lesson') return b.subject === MATH ? lessonSeconds(b.tech!) : b.subject === ENGLISH ? englishLessonSeconds(b.tech!) : LESSON_MINUTES * 60
   if (b.kind === 'rebuild') return rebuildSeconds(b.tech!)
   if (b.kind === 'close') return b.subject === TRIVIA ? FACT_S : CLOSE_S
-  if (b.defer === 'parts' || b.defer === 'spelling' || b.defer === 'reading') return b.budgetS!
+  if (b.defer === 'parts' || b.defer === 'spelling' || b.defer === 'reading' || b.defer === 'writing') return b.budgetS!
   return Math.min(b.budgetS ?? Infinity, b.slots.reduce((t, sl) => t + slotSeconds(sl, secs), 0))
 }
 
@@ -645,6 +661,10 @@ function englishBlock(d: Derived, today: number, r: Rng, want: EnglishTurn, shar
     if (size) return { block: readingBlock(size, true), did: want, took: readingSeconds(size) }
     // Too little time for any: English has the turn, with no opening questions, which the rest of the day wasn't planned around.
     return want.else && englishBlock(d, today, r, want.else, share, slack, rebuilding, true)
+  }
+  if (want.kind === 'writing') {
+    const size = writingFits(d, today, share + slack)
+    return size && { block: writingBlock(size), did: want, took: WRITE_S[size] }
   }
   if (want.kind === 'check') {
     const block = mathOpens ? null : englishCheckBlock(d, today, share + slack)

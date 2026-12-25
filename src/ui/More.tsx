@@ -9,11 +9,13 @@ import { gamesOffered } from '../games/catalog.ts'
 import { game24Offered } from '../games/game24.ts'
 import { longerOffered } from '../subjects/reading/stats.ts'
 import { sprintOffered } from '../subjects/mental/sprint.ts'
+import { writeOffered } from '../subjects/writing/stats.ts'
 
 const EXTRAS: { screen: Screen; label: string; offered: (d: Derived, now: Date, s: Settings) => boolean }[] = [
   { screen: 'sprint', label: '60-second sprint', offered: sprintOffered },
   { screen: 'game24', label: '24 game', offered: game24Offered },
   { screen: 'read', label: 'A longer read', offered: longerOffered },
+  { screen: 'write', label: 'Write something', offered: writeOffered },
   { screen: 'games', label: 'Games and puzzles', offered: gamesOffered },
 ]
 

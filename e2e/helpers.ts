@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
-import { giving, rightAnswer, type Kept } from './solve.ts'
+import { giving, pieceFor, rightAnswer, type Kept } from './solve.ts'
 
-export { solve } from './solve.ts'
+export { pieceFor, solve } from './solve.ts'
 
 /** Lets motion finish (axe reads colours mid-fade otherwise), then fails on any WCAG 2.1 A/AA or best-practice violation. */
 export async function scan(page: Page, where: string) {
@@ -79,3 +79,33 @@ export async function enterRight(page: Page): Promise<boolean> {
   await enter(page, a, kept)
   return true
 }
+
+/**
+ * On a writing task, writes it, looks it over, sees the examples and finishes; false anywhere else.
+ * Each screen is waited for by its heading: a draft and a piece save a moment after the click.
+ */
+export async function writePiece(page: Page): Promise<boolean> {
+  const start = page.getByRole('button', { name: /^Start writing/ })
+  if (!(await start.count())) return false
+  const text = await pieceFor((await headingOf(page).textContent()) ?? '')
+  await start.click()
+  await page.getByRole('textbox', { name: 'Your writing' }).fill(text)
+  await page.getByRole('button', { name: 'Look it over' }).click()
+  await expect(headingOf(page)).toHaveText('Look it over')
+  await page.getByRole('button', { name: /^See two examples/ }).click()
+  await expect(headingOf(page)).toHaveText('Two ways to do it')
+  await page.getByRole('button', { name: 'I’m done' }).click()
+  await expect(headingOf(page)).not.toHaveText('Two ways to do it')
+  return true
+}
+
+/** Everything kept in writing's own database. */
+export const keptWriting = (page: Page, store: 'pieces' | 'drafts') => page.evaluate((store) => new Promise<{ text: string }[]>((resolve, reject) => {
+  const open = indexedDB.open('brainsmithing-writing')
+  open.onerror = () => reject(open.error)
+  open.onsuccess = () => {
+    const q = open.result.transaction(store).objectStore(store).getAll()
+    q.onsuccess = () => { resolve(q.result as { text: string }[]); open.result.close() }
+    q.onerror = () => reject(q.error)
+  }
+}), store)

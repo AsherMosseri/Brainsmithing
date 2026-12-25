@@ -6,6 +6,7 @@ import { moved, spotAt } from '../src/diagram/mark.ts'
 import type { Markable } from '../src/diagram/types.ts'
 import { solveMath } from '../src/gen/math/check/solve.ts'
 import { keysFor } from '../src/gen/math/check/typing.ts'
+import { allTasks, loadAllWriting } from '../src/gen/writing/writing.ts'
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 const lowest = (a: number, b: number) => `${a / gcd(a, b)}/${b / gcd(a, b)}`
@@ -93,3 +94,11 @@ export function giving(answer: string, kept: Kept | null = null): Giving {
 /** The right answer. An algebra prompt can test an answer but not give one, and a question about a word, a sentence, a spelling, a fact or a passage is a matter of reading or knowing, so those come from what the app keeps. Null for FTC items. */
 export const rightAnswer = (prompt: string, picture: string, kept: Kept | null): string | null =>
   kept?.kind === 'math' || kept?.kind === 'choice' || kept?.kind === 'word' || kept?.kind === 'spell' ? kept.text! : solve(prompt, picture)
+
+/** Something to write for the task with this title: one of its own examples, as it would be typed. */
+export async function pieceFor(title: string): Promise<string> {
+  await loadAllWriting()
+  const task = allTasks().find((t) => t.title === title)
+  if (!task) throw new Error(`no writing task called ${title}`)
+  return task.examples[0].paras.join('\n\n')
+}

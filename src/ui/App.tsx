@@ -19,7 +19,9 @@ import { SettingsScreen } from './Settings.tsx'
 import { SprintScreen } from './Sprint.tsx'
 import { Stats } from './Stats.tsx'
 import { LongerScreen } from './Longer.tsx'
+import { MyWritingScreen } from './MyWriting.tsx'
 import { WordsScreen } from './Words.tsx'
+import { WriteScreen } from './WriteSomething.tsx'
 
 let booting: Promise<Booted> | null = null
 const router = createRouter()
@@ -53,7 +55,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing', write: 'Write something – Brainsmithing', mine: 'My writing – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -74,6 +76,8 @@ function Screens() {
     case 'games': return <GamesScreen />
     case 'words': return <WordsScreen />
     case 'read': return <LongerScreen />
+    case 'write': return <WriteScreen />
+    case 'mine': return <MyWritingScreen />
     default: return <Home />
   }
 }

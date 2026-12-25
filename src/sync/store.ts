@@ -12,6 +12,7 @@ import {
   addOutbox, allEvents, clearOutbox, countThrough, dropSnapshotsFrom, eventsFrom, getEvents, getMeta, outboxCount, outboxIds, putEvents,
   putSnapshot, record, setMeta, snapshotsBefore, writerId, type LocalStore,
 } from './local.ts'
+import { GONE, goneIn, type PieceRemote, type PieceStore } from './pieces.ts'
 
 export interface Pending {
   id: string
@@ -25,6 +26,8 @@ export interface Remote {
   fetchSince(sinceMs: number | null): Promise<{ events: Stored[]; maxU: number }>
   /** Resolves once every queued write has reached the server. */
   waitForPending(): Promise<void>
+  /** Finished writing, beside the log (pieces.ts). */
+  pieces?: PieceRemote
 }
 
 export interface SyncState {
@@ -63,6 +66,8 @@ export class EventStore {
   private pulling: { remote: Remote; done: Promise<{ fresh: number; refolded: boolean }> } | null = null
   private channel: BroadcastChannel | null = null
   private readonly listeners = new Set<() => void>()
+  /** Finished writing and drafts, in a database of their own. */
+  readonly pieces: PieceStore | null
   private chain: Promise<unknown> = Promise.resolve()
   private readonly local: LocalStore
   private readonly sch: Schedulers
@@ -70,7 +75,7 @@ export class EventStore {
   private readonly foldBig: FoldMany
   private readonly now: () => number
 
-  private constructor(local: LocalStore, sch: Schedulers, graph: SkillGraph | undefined, foldBig: FoldMany, writer: string, derived: Derived, sync: SyncState, now: () => number) {
+  private constructor(local: LocalStore, sch: Schedulers, graph: SkillGraph | undefined, foldBig: FoldMany, writer: string, derived: Derived, sync: SyncState, now: () => number, pieces: PieceStore | null) {
     this.local = local
     this.sch = sch
     this.graph = graph
@@ -79,6 +84,8 @@ export class EventStore {
     this.derived = derived
     this.sync = sync
     this.now = now
+    this.pieces = pieces
+    if (pieces) pieces.gone = () => goneIn(this.derived)
   }
 
   /**
@@ -86,7 +93,7 @@ export class EventStore {
    * snapshot plus later events. `channel` names a BroadcastChannel shared with
    * the app's other tabs, so each folds the events the others record.
    */
-  static async open(opts: { local: LocalStore; sch: Schedulers; graph?: SkillGraph; random: () => number; now?: () => number; foldMany?: FoldMany; workerMin?: number; channel?: string }) {
+  static async open(opts: { local: LocalStore; sch: Schedulers; graph?: SkillGraph; random: () => number; now?: () => number; foldMany?: FoldMany; workerMin?: number; channel?: string; pieces?: PieceStore }) {
     const { local, sch, graph } = opts
     const min = opts.workerMin ?? WORKER_MIN
     const foldBig: FoldMany = (evs, from) => (opts.foldMany && evs.length >= min ? opts.foldMany(evs, from) : Promise.resolve(fold(sch, evs, from, graph)))
@@ -98,7 +105,7 @@ export class EventStore {
     if (pending > 0 && unsyncedSince === null) await setMeta(local, 'unsyncedSince', unsyncedSince = now())
     if (pending === 0 && unsyncedSince !== null) await setMeta(local, 'unsyncedSince', unsyncedSince = null)
     const sync: SyncState = { pending, unsyncedSince, failed: 0, lastSync: (await getMeta<number>(local, 'syncedU')) ?? null }
-    const store = new EventStore(local, sch, graph, foldBig, writer, derived, sync, now)
+    const store = new EventStore(local, sch, graph, foldBig, writer, derived, sync, now, opts.pieces ?? null)
     if (opts.channel && typeof BroadcastChannel === 'function') {
       store.channel = new BroadcastChannel(opts.channel)
       store.channel.onmessage = (m: MessageEvent<{ ids?: string[] }>) => { if (Array.isArray(m.data?.ids)) void store.fromOtherTab(m.data.ids) }
@@ -127,6 +134,7 @@ export class EventStore {
   async connect(remote: Remote): Promise<void> {
     this.remote = remote
     this.sync.failed = 0
+    if (remote.pieces) this.pieces?.attach(remote.pieces)
     await this.flush()
     await this.pull()
   }
@@ -134,6 +142,7 @@ export class EventStore {
   /** Signed out: keep recording on the device only (the outbox holds it all for the next sign-in). */
   disconnect(): void {
     this.remote = null
+    this.pieces?.detach()
   }
 
   /** Send every outbox event that isn't already on its way. */
@@ -212,7 +221,8 @@ export class EventStore {
     const remote = this.remote
     if (!remote) return Promise.resolve({ fresh: 0, refolded: false })
     if (this.pulling?.remote === remote) return this.pulling.done
-    const done = this.fetchAndMerge(remote).finally(() => { if (this.pulling?.done === done) this.pulling = null })
+    // Writing comes after the log, which says what's been deleted; a hitch there doesn't undo the answers just merged.
+    const done = this.fetchAndMerge(remote).then(async (r) => { await this.pieces?.sync().catch(() => undefined); return r }).finally(() => { if (this.pulling?.done === done) this.pulling = null })
     this.pulling = { remote, done }
     return done
   }
@@ -262,12 +272,18 @@ export class EventStore {
     await setMeta(this.local, 'snapDay', day)
   }
 
+  /** "Delete this piece": every version of it, here and on every other device once it's online. The log's setting comes first, so a crash after it still finishes the job at the next launch. */
+  async deletePiece(of: string): Promise<void> {
+    await this.record({ k: 'st', key: `${GONE}${of}`, val: true })
+    await this.pieces?.sweep()
+  }
+
   // ---------- backup ----------
 
-  /** Everything on this device as gzipped JSON. */
+  /** Everything on this device but drafts, as gzipped JSON. */
   async exportBackup(): Promise<Blob> {
     const events = (await allEvents(this.local)).sort(compareEvents)
-    const json = JSON.stringify({ format: BACKUP_FORMAT, version: 1, exported: this.now(), writer: this.writer, events })
+    const json = JSON.stringify({ format: BACKUP_FORMAT, version: 1, exported: this.now(), writer: this.writer, events, ...(this.pieces ? { subs: this.pieces.pieces } : {}) })
     const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))
     return new Response(stream).blob()
   }
@@ -287,11 +303,11 @@ export class EventStore {
   async savedSession<T>(): Promise<T | null> { return (await getMeta<T>(this.local, 'session')) ?? null }
   async keepSession(snap: unknown): Promise<void> { await setMeta(this.local, 'session', snap ?? null) }
 
-  /** Add a backup's events (already-known ones are skipped), re-send the new ones, and rebuild. */
-  importBackup(file: Blob): Promise<{ added: number }> {
+  /** Add a backup's events and writing (already-known ones are skipped), re-send the new ones, and rebuild. */
+  importBackup(file: Blob): Promise<{ added: number; pieces?: number }> {
     return this.serial(async () => {
       const text = await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text()
-      const data = JSON.parse(text) as { format?: string; events?: unknown[] }
+      const data = JSON.parse(text) as { format?: string; events?: unknown[]; subs?: unknown }
       if (data.format !== BACKUP_FORMAT || !Array.isArray(data.events)) throw new Error('This file is not a Brainsmithing backup.')
       // A malformed event would break every later fold (and so every launch): skip it.
       const ok = data.events.filter(wellFormed)
@@ -305,8 +321,11 @@ export class EventStore {
         await this.flush()
         await this.refreshPending(false)
       }
+      // After the events, which can say that a piece in the file has since been deleted, or that one here has.
+      await this.pieces?.sweep()
+      const pieces = (await this.pieces?.import(data.subs)) ?? 0
       this.emit()
-      return { added: fresh.length }
+      return { added: fresh.length, ...(pieces ? { pieces } : {}) }
     })
   }
 }

@@ -22,7 +22,7 @@ export function previewPlan(d: Derived, sch: Schedulers, writer: string, now: Da
   const s = settingsOf(d)
   // Wind-down (before bedtime) works like Pause for new tricks.
   const calm = isWindDown(now, s)
-  const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch, ftc: s.ftc, math: s.math, english: s.english, words: s.words, spelling: s.spelling, reading: s.reading, trivia: s.trivia }, rng(`${seedFor(writer, d, now)}:plan`))
+  const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch, ftc: s.ftc, math: s.math, english: s.english, words: s.words, spelling: s.spelling, reading: s.reading, writing: s.writing, trivia: s.trivia }, rng(`${seedFor(writer, d, now)}:plan`))
   if (calm && !s.paused && plan.blocks.length) plan.line = `Winding down before bed, so nothing new tonight. ${plan.line}`
   return plan
 }
@@ -63,6 +63,7 @@ function deps(store: EventStore, sch: Schedulers, seed: string, inp: Input, now:
     current: () => store.derived,
     copyMs: d.copy[store.writer]?.[inp]?.length ? copyMs(d, store.writer, inp) : DEFAULT_COPY_MS,
     save: (snap) => store.keepSession(snap),
+    drafted: store.pieces ? () => [...store.pieces!.drafts.keys()] : undefined,
   }
 }
 

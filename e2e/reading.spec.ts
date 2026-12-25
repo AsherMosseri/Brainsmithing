@@ -27,7 +27,7 @@ const placed = (ids: string[]) => ids.map((skill) => ({ k: 'mk', skill, mark: 'p
 /** Another device's backup: every trick, math skill and English skill known, and everything else off, so a session is a warm-up and reading. A session ended there, so Today offers more. */
 function backup(more: Record<string, unknown>[] = []): Buffer {
   const events = [
-    ...['ftc', 'words', 'spelling', 'trivia'].map((key) => ({ k: 'st', key, val: false })),
+    ...['ftc', 'words', 'spelling', 'writing', 'trivia'].map((key) => ({ k: 'st', key, val: false })),
     { k: 'st', key: 'len', val: 20 },
     { k: 'ss', phase: 'start', len: 10 },
     ...placed(TECHNIQUES.map((t) => t.id)),

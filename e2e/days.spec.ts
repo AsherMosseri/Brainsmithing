@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
-import { blockOf, enter, enterRight, headingOf, pictureOf, promptOf, scan, solve, toQuestion } from './helpers'
+import { blockOf, enter, enterRight, headingOf, pictureOf, promptOf, scan, solve, toQuestion, writePiece } from './helpers'
 
 // Three days of real use, moving the clock between them. Day 1: the bedtime
 // question, the timing check, the baseline and the first lesson. Day 2, which
@@ -48,6 +48,7 @@ async function step(page: Page, day: Day): Promise<boolean> {
     await once(page, 'done')
     return false
   }
+  if (await writePiece(page)) return true
   await toQuestion(page)
   const label = (await blockOf(page).textContent()) ?? ''
   day.labels.add(label)

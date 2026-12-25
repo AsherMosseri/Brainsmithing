@@ -110,6 +110,9 @@ export interface MarkEv extends Base {
   k: 'mk'
   skill: string
   mark: 'started' | 'placed' | 'passed' | 'gate-fail' | 'setback' | 'stopped' | 'rebuilt' | 'dive'
+  /** On a finished piece of writing: which one (sync/pieces.ts; it may have been deleted since), and how many words. The fold reads neither. */
+  sub?: string
+  w?: number
 }
 
 /** A settings change. Folded newest-wins, ties broken by writer. */

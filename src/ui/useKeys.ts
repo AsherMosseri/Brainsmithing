@@ -10,7 +10,8 @@ export function useKeys(ctx: Context, on: (a: Action) => void) {
     const fn = (e: KeyboardEvent) => {
       if (isPhysicalKey(e)) document.body.classList.add('kb')
       // A held Enter or Space does nothing, not even press a focused button: feedback stays until it's been seen.
-      if (isHeld(e)) { e.preventDefault(); return }
+      // Except in a page of writing, where they're only blank lines and spaces.
+      if (isHeld(e)) { if (!(e.target instanceof HTMLTextAreaElement)) e.preventDefault(); return }
       const a = actionFor(e, ref.current.ctx)
       if (!a) return
       e.preventDefault()

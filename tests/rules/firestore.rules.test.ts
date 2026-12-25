@@ -82,6 +82,29 @@ describe('submissions, school events, diag', () => {
     await assertFails(updateDoc(s, { text: 'changed' }))
     await assertSucceeds(deleteDoc(s))
   })
+  it('a finished piece, as the app sends it, is written once, read back and deleted, by the owner alone', async () => {
+    const piece = { of: 'wabc12_mb3x9k2', n: 1, task: 'wr.1.say.bike-lane', cv: 1, title: 'A title', prompt: 'What it asked.', text: 'Two sentences. Here they are.', words: 5, t: 1764800000000 }
+    const at = (db = ownerDb()) => doc(db, 'users', OWNER, 'subs', 'wabc12_mb3x9k2_1'), other = env.authenticatedContext('someone-else').firestore() as unknown as ReturnType<typeof ownerDb>
+    await assertFails(setDoc(at(other), { ...piece, u: serverTimestamp() }))
+    await assertSucceeds(setDoc(at(), { ...piece, u: serverTimestamp() }))
+    // A second write of the same piece is an update, and refused.
+    await assertFails(setDoc(at(), { ...piece, u: serverTimestamp() }))
+    await assertFails(getDoc(at(other)))
+    await assertFails(deleteDoc(at(other)))
+    const got = (await getDoc(at())).data()
+    if (got?.text !== piece.text) throw new Error('expected the text back')
+    await assertSucceeds(deleteDoc(at()))
+    // Deleting one that has gone already is fine: two devices can both try.
+    await assertSucceeds(deleteDoc(at()))
+  })
+  it('the longest piece the app takes fits', async () => {
+    const s = doc(ownerDb(), 'users', OWNER, 'subs', 'wabc12_mb3x9k3_1')
+    await assertSucceeds(setDoc(s, { of: 'wabc12_mb3x9k3', n: 1, task: 'wr.5.claim.x', cv: 1, title: 't', prompt: 'p', text: '’'.repeat(12_000), words: 1, t: 1, u: serverTimestamp() }))
+  })
+  it('the marks a finished piece and a deleted one leave in the log are accepted', async () => {
+    const bucket = doc(ownerDb(), 'users', OWNER, 'log', '20261204_wabc12_0')
+    await assertSucceeds(setDoc(bucket, { ev: { wabc12_0001: { k: 'mk', t: 1, skill: 'wr.1.say.bike-lane', mark: 'placed', sub: 'wabc12_mb3x9k2', w: 5 }, wabc12_0002: { k: 'st', t: 2, key: 'gone.wabc12_mb3x9k2', val: true } }, u: serverTimestamp() }, { merge: true }))
+  })
   it('school events and diag documents are read-write for the owner', async () => {
     await assertSucceeds(setDoc(doc(ownerDb(), 'users', OWNER, 'schoolEvents', 'e1'), { title: 't' }))
     const d = doc(ownerDb(), 'users', OWNER, 'diag', 'online-iPhone-Safari-tab')

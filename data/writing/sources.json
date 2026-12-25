@@ -1,0 +1,23 @@
+{
+  "about": "Where the facts each writing task supplies were checked, by the task's key in src/gen/writing/bank. Not part of the app. Nothing in the bank is copied from these pages.",
+  "read": "2026-12-25",
+  "own": ["late-bus", "last-ferry", "coach-late", "whats-it-about", "elevator-sign", "ice-cream", "still-hoping", "reason-for-the-rule", "borrowed-ladder", "newsletter-line", "club-announcement", "easy-on-the-map", "no-thank-you", "get-to-the-point", "flag-by-phone", "two-more-days", "band-practice", "stuck-on-graphs", "typewriter", "missed-meeting", "small-mishap", "cold-morning", "bike-shop", "group-projects", "loud-saturday", "within-reach", "said-twice", "rude-email", "pencil-or-pen", "room-from-the-door", "wrong-headphones", "in-the-middle", "out-of-order", "a-real-thank-you", "two-backpacks", "board-games", "bike-lane-letter", "a-reference", "vague-review", "sign-painter", "fair-summary", "two-places", "lost-charger", "lost-and-found", "local-shop", "wandering-argument", "paper-or-screen", "first-time", "worth-changing", "by-hand"],
+  "ownNote": "Nothing to check: made-up places, people and messages, drafts to fix, and the writer's own choices.",
+  "notes": {"box-sum": "The third page gives the first load as 58 boxes in one place and 56 in another. The task says 58.", "bicycle-gears": "The seven feet a wheel rolls in one turn is worked out from a common wheel size, about 27 inches across."},
+  "pages": [
+    {"site": "Scientific American", "page": "Explore the pop in popcorn", "url": "https://www.scientificamerican.com/article/explore-the-pop-in-popcorn", "tasks": ["popcorn-sum"]},
+    {"site": "Wikipedia", "page": "Malcom McLean", "url": "https://en.wikipedia.org/wiki/Malcom_McLean", "tasks": ["box-sum"]},
+    {"site": "Australian National Maritime Museum", "page": "Shipping containers", "url": "https://www.anmm.gov.au/2017/11/01/container", "tasks": ["box-sum"]},
+    {"site": "Transportation Research Board", "page": "The container revolution, TR News 246", "url": "https://onlinepubs.trb.org/onlinepubs/trnews/trnews246containerrevolution.pdf", "tasks": ["box-sum"]},
+    {"site": "Smithsonian Magazine", "page": "The history of how school buses became yellow", "url": "https://www.smithsonianmag.com/history/history-how-school-buses-became-yellow-180973041/", "tasks": ["bus-sum"]},
+    {"site": "Federal Highway Administration", "page": "Proven safety countermeasures: roundabouts", "url": "https://highways.dot.gov/safety/proven-safety-countermeasures/roundabouts", "tasks": ["roundabout"]},
+    {"site": "NBC Chicago", "page": "Book returns after Chicago ended late fees", "url": "https://www.nbcchicago.com/news/local/book-returns-surge-240-percent-after-chicago-eliminates-late-fees/2057992/", "tasks": ["late-fines"]},
+    {"site": "Environmental Protection Agency", "page": "Benefits of trees and vegetation", "url": "https://epa.gov/heatislands/benefits-trees-and-vegetation", "tasks": ["shade-trees"]},
+    {"site": "Pacific Northwest National Laboratory", "page": "High-efficiency lighting", "url": "https://basc.pnnl.gov/resource-guides/high-efficiency-lighting", "tasks": ["light-bulbs"]},
+    {"site": "HowStuffWorks", "page": "How thermoses work", "url": "https://home.howstuffworks.com/thermos.htm/printable", "tasks": ["hot-soup"]},
+    {"site": "Canal & River Trust", "page": "How does a canal lock work?", "url": "https://canalrivertrust.org.uk/canals-and-rivers/how-does-a-canal-lock-work", "tasks": ["canal-lock"]},
+    {"site": "Practical Engineering", "page": "How do canal locks work?", "url": "https://practical.engineering/blog/2020/4/7/how-do-canal-locks-work", "tasks": ["canal-lock"]},
+    {"site": "HowStuffWorks", "page": "How zippers work", "url": "https://science.howstuffworks.com/innovation/everyday-innovations/zipper.htm/printable", "tasks": ["zipper"]},
+    {"site": "BikeTips", "page": "Bike gear ratios explained", "url": "https://biketips.com/bike-gear-ratios-explained/", "tasks": ["bicycle-gears"]}
+  ]
+}

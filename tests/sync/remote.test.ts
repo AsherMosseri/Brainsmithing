@@ -5,9 +5,10 @@ import { IDBFactory } from 'fake-indexeddb'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { disableNetwork, doc, enableNetwork, getDoc, type Firestore } from 'firebase/firestore'
-import { appendEvents, fetchSince, firestoreRemote } from '../../src/sync/remote.ts'
+import { collection, disableNetwork, doc, enableNetwork, getDoc, getDocs, type Firestore } from 'firebase/firestore'
+import { appendEvents, fetchSince, firestorePieces, firestoreRemote } from '../../src/sync/remote.ts'
 import { openLocal, getMeta, outboxCount } from '../../src/sync/local.ts'
+import { PieceStore } from '../../src/sync/pieces.ts'
 import { EventStore } from '../../src/sync/store.ts'
 import { createSchedulers } from '../../src/engine/fsrs.ts'
 import { rng } from '../../src/engine/rng.ts'
@@ -129,5 +130,56 @@ describe.runIf(deployable)('event log against the emulator', () => {
     const open = await getMeta<{ id: string }>(local, 'openBucket')
     const snap = await getDoc(doc(fs, 'users', OWNER!, 'log', open!.id))
     expect(Object.keys(snap.data()!.ev)).toHaveLength(4)
+  })
+
+  describe('finished writing', () => {
+    const ABOUT = { task: 'wr.1.say.bike-lane', cv: 1, title: 'A title', prompt: 'What it asked.' }, one = (text: string) => [{ text, words: 3 }]
+    const until = async (f: () => boolean) => { for (let k = 0; k < 100 && !f(); k++) await new Promise((r) => setTimeout(r, 50)); expect(f()).toBe(true) }
+    const mk = async (name: string) => {
+      const local = await openLocal(name, new IDBFactory()), pieces = await PieceStore.open(name, new IDBFactory()), fs = db()
+      const store = await EventStore.open({ local, sch: await createSchedulers(), graph: GRAPH, random: rng(name).next, pieces })
+      return { store, pieces, fs, connect: () => store.connect(firestoreRemote(fs, OWNER!, store.writer, local)) }
+    }
+    const subs = async () => (await getDocs(collection(db(), 'users', OWNER!, 'subs'))).docs.map((x) => x.id).sort()
+
+    it('goes from one device to another, two versions and all, and a delete on one removes it from both', async () => {
+      const a = await mk('wa'), b = await mk('wb')
+      await a.connect(); await b.connect()
+      const { of } = await a.pieces.save(a.store.writer, ABOUT, [...one('The first try.'), ...one('The second try.')])
+      await until(() => a.pieces.pending === 0)
+      expect(await subs()).toEqual([`${of}_1`, `${of}_2`])
+      await b.store.pull()
+      expect(b.pieces.pieces).toEqual(a.pieces.pieces)
+      await a.store.deletePiece(of)
+      await until(() => a.pieces.pending === 0)
+      expect(await subs()).toEqual([])
+      await new Promise((r) => setTimeout(r, 200))
+      await b.store.pull()
+      expect(b.pieces.pieces).toEqual([])
+    })
+    it('waits for the connection, and a guest’s waits for a sign-in', async () => {
+      const a = await mk('wo')
+      await a.pieces.save(a.store.writer, ABOUT, one('Before signing in.'))
+      await a.connect()
+      await until(() => a.pieces.pending === 0)
+      await disableNetwork(a.fs)
+      await a.pieces.save(a.store.writer, ABOUT, one('While offline.'))
+      expect(a.pieces.pending).toBe(1)
+      await enableNetwork(a.fs)
+      await until(() => a.pieces.pending === 0)
+      expect(await subs()).toHaveLength(2)
+    })
+    it('sent twice is still one piece, and counts as sent', async () => {
+      const a = await mk('wt'), { of } = await a.pieces.save(a.store.writer, ABOUT, one('Sent twice.')), remote = firestorePieces(db(), OWNER!)
+      await remote.put(a.pieces.pieces[0])
+      // The rules refuse the second write; the app sees that the server has it.
+      await a.connect()
+      await until(() => a.pieces.pending === 0)
+      expect(await subs()).toEqual([`${of}_1`])
+      const got = await remote.fetchSince(null)
+      expect(got.pieces).toMatchObject([{ id: `${of}_1`, text: 'Sent twice.' }])
+      expect(got.maxU).toBeGreaterThan(0)
+      expect((await remote.fetchSince(got.maxU + 10 * 60_000)).pieces).toEqual([])
+    })
   })
 })

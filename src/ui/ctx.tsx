@@ -7,6 +7,7 @@ import type { Router, Screen } from '../app/router.ts'
 import type { Derived } from '../engine/fold.ts'
 import { settingsOf, type Settings } from '../engine/settings.ts'
 import type { Input } from '../sync/events.ts'
+import type { Draft, Piece, PieceStore } from '../sync/pieces.ts'
 
 export interface AppCtx {
   booted: Booted
@@ -54,8 +55,20 @@ export function useAuth(): AuthView {
 export function useUnsynced(): boolean {
   const { booted } = useApp()
   const { store } = booted
-  return useSyncExternalStore((fn) => store.subscribe(fn), () => store.sync.unsyncedSince !== null || store.sync.pending > 0)
+  const answers = useSyncExternalStore((fn) => store.subscribe(fn), () => store.sync.unsyncedSince !== null || store.sync.pending > 0)
+  return usePieceStore((x) => x.pending > 0, false) || answers
 }
+
+/** Something from the store of finished writing and drafts, re-read when it changes; `none` where there isn't one. */
+function usePieceStore<T>(read: (x: PieceStore) => T, none: T): T {
+  const { pieces } = useApp().booted.store
+  return useSyncExternalStore((fn) => pieces?.subscribe(fn) ?? (() => undefined), () => (pieces ? read(pieces) : none))
+}
+const NO_PIECES: readonly Piece[] = [], NO_DRAFTS: ReadonlyMap<string, Draft> = new Map()
+/** Finished writing, every version. */
+export const usePieces = (): readonly Piece[] => usePieceStore((x) => x.pieces, NO_PIECES)
+/** Drafts on this device, by task. */
+export const useDrafts = (): ReadonlyMap<string, Draft> => usePieceStore((x) => x.drafts, NO_DRAFTS)
 
 export function useSettings(): Settings {
   return settingsOf(useDerived())

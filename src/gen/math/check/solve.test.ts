@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { giving, rightAnswer, type Kept } from '../../../../e2e/solve.ts'
+import { giving, pieceFor, rightAnswer, type Kept } from '../../../../e2e/solve.ts'
 import { complete, press } from '../../../app/keypad.ts'
 import { complete as entryComplete, EMPTY, inFraction, press as pressMath, textOf } from '../../../app/mathpad.ts'
 import { actionFor, type Context } from '../../../app/shortcuts.ts'
@@ -16,6 +16,11 @@ import { allFamilies, makeSpelling } from '../../spelling/spelling.ts'
 import '../../spelling/load-now.ts'
 import { allPassages, makeReading } from '../../reading/reading.ts'
 import '../../reading/load-now.ts'
+import { startingText } from '../../writing/kit.ts'
+import { lookOver } from '../../writing/look.ts'
+import { allTasks } from '../../writing/writing.ts'
+import '../../writing/load-now.ts'
+import { canGoOn } from '../../../subjects/writing/finish.ts'
 import { allFacts, makeFact } from '../../trivia/trivia.ts'
 import '../../trivia/load-now.ts'
 import { makeItem, TECHNIQUES } from '../../mental/index.ts'
@@ -91,5 +96,16 @@ describe('the browser tests’ solver', () => {
     for (const p of allPassages()) p.questions.forEach((_, q) => tried(makeReading(p.id, q, 3), `${p.id}#${q}`))
     expect([...kinds].sort()).toEqual(['choice', 'frac', 'math', 'mixed', 'num', 'spell', 'spot', 'word', 'yesno'])
     expect(words.size).toBe(4)
+  })
+
+  it('has something to write for every writing task, found by the title on screen, that the page would take', async () => {
+    expect(new Set(allTasks().map((t) => t.title)).size).toBe(allTasks().length)
+    for (const t of allTasks()) {
+      const text = await pieceFor(t.title)
+      expect(canGoOn(t, text), t.id).toBe(true)
+      expect(canGoOn(t, startingText(t)), t.id).toBe(false)
+      expect(lookOver(t, text), t.id).toEqual([])
+    }
+    await expect(pieceFor('Not a task')).rejects.toThrow()
   })
 })
