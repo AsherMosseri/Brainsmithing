@@ -123,6 +123,8 @@ What follows from these:
 - The learner has finished the first four exercises of Unit 0, so the track starts at **Unit 0 #05**.
 - The team's robot code is a fork of FTC SDK v12.0, which still compiles at Java 8.
 
+**In the app now (D254 to D264):** 50 skills in 11 units on a page of their own, judged a line at a time by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. What follows is still the plan for whole programs.
+
 **Running Java: CheerpJ 5.0 in the browser, $0.**
 - A real JDK 8 javac (tools.jar) plus the OpenJDK 8 class library, the same setup as JavaFiddle and BrowserCode.
 - The free Community licence covers individuals, with a "Built with CheerpJ" credit and the runtime loaded from the CheerpJ CDN.
@@ -1251,7 +1253,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key.
 
 **Phase 6:**
-- Java/FTC coding with CheerpJ.
+- Java/FTC coding with CheerpJ. A first part, a line at a time and without CheerpJ, is in the app already (D254).
 - The optional contest and research tracks the learner picks.
 - Money and all taxes.
 - Life lessons, critical thinking, business and persuasion, respect and clean speech, public speaking.
@@ -1531,3 +1533,10 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D250: The checkers list and count what the makers multiply.
 - D251: A later strand no longer waits for a skill that's built on it, which had kept geometry from ever opening for someone in an early class.
 - D252: Days keep their length and what they leave over; the whole map takes 4 to 14% longer, for 12% more skills.
+- D254: A first part of Java is a page of its own on Today, outside the daily session: 50 skills in 11 units, typed, with reviews asked only there.
+- D255: It judges a line at a time with a reader of its own, on the device and offline. CheerpJ is still the way to whole programs later.
+- D256: Every example, key and thousands of slips are compiled and run by real Java too, and any difference fails CI.
+- D257: Its skills are `cs.java.*` in the same log and scheduler; FOLD_VERSION stays 14.
+- D258: A first slip isn't counted, a second miss shows an answer, and a lesson sends one grade.
+- D261: Its FTC lessons run on a made-up robot that keeps the SDK's names.
+- D263: CI runs the unit tests in three jobs side by side.

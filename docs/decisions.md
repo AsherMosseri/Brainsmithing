@@ -903,3 +903,33 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 - **Said outright:** "one head", not "one heads"; "exactly one of the three rolls is a 5 or a 6"; that boxes and jars are different; that only which stickers are used matters; what "normal", "expected value" and "base rate" mean; and that a link doesn't show a cause.
 - **Pictures:** in words, a dot is "2 across and 3 up" and a missing number is "marked ?". A spinner has a pointer, resting on the line at its top so it's in no part. A bell curve's guide lines are dashed in the text's color, so they show in the dark.
 - **One day in thousands runs long.** Among 16 made-up learners of 840 days each, one ten-minute day took 18.8 minutes: nine problems in a lesson on expected value, and three asked again at the end. The tests used to allow eight minutes over and no more on any day. Now one day in a run can pass that, and none can pass ten.
+
+## Java
+
+**254. A first part of Java, as a page of its own:** 50 skills in 11 units, from making a variable to a small state machine for a robot. It's opened from Today under "If you'd like more", by the same rule as the games: after a first session, and not in wind-down or after bedtime. It isn't in the daily session, so planning, session lengths and simulations stay as they were, and there's no new setting.
+
+**255. The device judges Java with a reader of our own, not CheerpJ.** The plan has CheerpJ run a real compiler in the browser. That's still the way to whole programs later. For a line at a time it's the wrong size:
+- **It can't work offline.** Its license has the runtime loaded from its own server, and this app has to work with no network.
+- **It's slow to start on what the lessons are for.** A first run took 8.5 to 13.8 seconds on a Mac, and a phone hasn't been measured. Ours judges a line at once.
+- **A compiler's messages are written for people who already know Java.** Ours name the line, the input, what was wanted and what happened.
+- The cost is that ours knows only part of Java. Where it doesn't know something it says so and never counts the try, and real Java checks it (decision 256).
+
+**256. Real Java checks everything the page can show.** Every example, every key and thousands of slips are compiled by Java 8's rules and run, and both have to accept, print and stop the same. The last runs, on four seeds with 25,000 slips each, took in about 28,900 programs apiece. They ended with one difference, a slip that called `System.out.equals`, which the reader now says it doesn't know. The differences that are known and left are in `docs/java.md`. The check uses a JDK already on GitHub's machines, and wants 19 or later, because older ones print a few numbers differently from today's.
+
+**257. Skills are `cs.java.*`, and `FOLD_VERSION` stays 14.** The engine already had a place for coding skills, at 0.90 retention, so no log folds differently. Answers use the same events as every subject and sync the same way. A half-done lesson stays on its device.
+
+**258. Tries, slips and grades.** The first slip in a question is said and let go, and later ones count, so typing at random isn't free. Two misses, or "Show me", show an answer. A due skill is graded Good, Hard (a second try or a hint) or Again. A whole lesson sends one grade: Good if at most two of its problems were missed and a line was written unaided, and Again otherwise, so a lesson that went badly is back the next day.
+- **A skill passed by "I know this" gets a card too,** unlike a placed math skill. Reviews are the point of this page, and the learner said the trouble is recall.
+- **Known isn't permanent.** A shown answer puts a skill back to learning.
+
+**259. No lesson is locked.** The page offers the next one, and any other opens from the list. A lesson that was begun is offered before a new one.
+
+**260. Answers here don't end a paused session or count as a day studied,** like the games and longer reads. They do add to the day's minutes in Stats, as those do. One thing still differs: "I was right" or a report on any answer outside a session makes a paused session start over, as it already did for longer reads.
+
+**261. The FTC lessons use a made-up robot written in Java,** so the app and real Java run the same text. It keeps names and signatures from the FTC SDK's documentation, and copies none of its code.
+
+**262. A row of signs above the keyboard, on touch screens only.** It has the ones a phone hides, and * / % _ besides, since the arithmetic lessons need them. Code is in the device's own fixed-width font, so there's no new font to load. Long lines wrap under themselves, because sideways scrolling and typing fight each other on a phone.
+
+**263. The unit tests run in three jobs side by side in CI,** a third of the files each. The lints, the build and the check against real Java stay in the build job. Every test still runs once.
+
+**264. Left out of this part of Java:** `try` and `catch`, lambdas, maps, encoders and run modes, the IMU, sensors and cameras, a season's own unit, whole programs, and hardware beyond motors and servos. Nothing here comes from the private course.

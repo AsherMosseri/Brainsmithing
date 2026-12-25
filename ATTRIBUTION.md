@@ -30,6 +30,7 @@ Dev-only tools that never ship and produce no content (Vite, TypeScript, Vitest,
 | perfect-freehand | Drawing Pencil ink | MIT | Planned |
 | Hanzi Writer | The structure of its `strokeMatches` is adapted for handwriting stroke scoring | MIT | Planned |
 | CheerpJ 5.0 | Runs Java in the browser, loaded from the CheerpJ CDN | CheerpJ Community licence, with a "Built with CheerpJ" credit | Planned |
+| OpenJDK (a JDK already on the machine) | Checking the Java page's own reader (`scripts/java-truth.ts`). It isn't shipped, and nothing of it is in the app | GPL-2.0 with Classpath Exception | In use now, by the tests only |
 | OpenJDK 8 class library and javac (`tools.jar`) | Compiling and running Java 8 under CheerpJ | GPL-2.0 with Classpath Exception | Planned |
 
 ### Server functions (Vercel)
@@ -105,6 +106,7 @@ Runtime browser voices (Web Speech API) belong to the device and aren't redistri
 | CEFR descriptors (Council of Europe) | Paraphrased, with a citation, in the language-writing rubric | Cited, not copied | Planned |
 | AHA/ARC 2024 and AHA 2025 first-aid guidance | Facts for first-aid items | Followed, not copied | Planned |
 | Wikipedia and Wiktionary | Consulted to check the trivia facts, page by page (`data/trivia/sources.json`) | Consulted only. No text is copied | In use now |
+| The FTC SDK's Javadoc and samples, and the FTC docs (FIRST) | Consulted for the names, signatures and behavior the Java page's FTC lessons use (`docs/java.md`) | Consulted only. No code or text is copied | In use now |
 | NASA, NOAA, NIST, Wiktionary, Centro Virtual Cervantes | Consulted to verify facts in bank items | Consulted only. Nothing copyrighted is redistributed | Planned |
 | Arthur Benjamin's mental-math sequence; Vedic and Trachtenberg methods | The order and origin of mental-math techniques, written in the app's own words | Methods, credited | Planned |
 
