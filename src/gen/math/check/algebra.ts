@@ -140,7 +140,7 @@ export function exactly(x: Num, most = 1000n): Frac {
   throw new Error('not a simple fraction')
 }
 /** A number-only expression's exact value. */
-export const calculate = (src: string): Frac => exactly(valueAt(src), 100_000n)
+export const calculate = (src: string): Frac => { if (src.includes('!')) throw new Error('a factorial isn’t read here'); return exactly(valueAt(src), 100_000n) }
 export const linear = (equation: string, letter = 'x'): Frac => { const v = solveLinear(equation, letter); if (typeof v === 'string') throw new Error(`"${equation}" has ${v}`); return v }
 
 /** The separate numbers in an answer: "x = 3 ± √7" isn't used by generators, so a comma is all there is to split on. */

@@ -28,7 +28,7 @@ const many = (id: string, tier: Tier, n = 400): Problem[] => {
 
 describe('kinds of problem', () => {
   it('are named at the tier each one starts, with none missing and none that never comes', { timeout: 60_000 }, () => {
-    expect(KINDS.length).toBe(63)
+    expect(KINDS.length).toBe(84)
     for (const g of KINDS) {
       const met = new Set<string>()
       for (const tier of TIERS) {
@@ -43,7 +43,7 @@ describe('kinds of problem', () => {
       expect(g.kinds![0].length, g.id).toBeGreaterThan(0)
     }
   })
-  it('of stories have two situations at least at the tier they start', () => {
+  it('of stories have two situations at least at the tier they start', { timeout: 60_000 }, () => {
     for (const g of KINDS) for (const tier of TIERS) for (const k of g.kinds![tier - 1]) {
       const frames = new Set(many(g.id, tier).filter((p) => g.kindOf!(p) === k).map((p) => p.params.frame))
       if (![...frames].includes(undefined as never)) expect(frames.size, `${g.id} ${k}`).toBeGreaterThanOrEqual(2)

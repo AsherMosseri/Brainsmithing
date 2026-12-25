@@ -49,7 +49,7 @@ export function root(x: string, power = 2): string {
 }
 
 /** The value of an expression as printed. */
-export const calc = (s: string): Frac => evaluateFrac(spell(tidy(s)))
+export const calc = (s: string): Frac => { if (s.includes('!')) throw new Error('a factorial isn’t read here'); return evaluateFrac(spell(tidy(s))) }
 
 /** The number that makes "7 × ? = 21" true: the two sides differ by something linear in the ?, so two tries find it. */
 export function missing(equation: string): Frac {

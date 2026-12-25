@@ -29,7 +29,8 @@ describe('math generators and the skill map', () => {
   it('says what each skill is for and how it works, plainly and briefly', () => {
     for (const g of GENERATORS) {
       for (const text of [g.when, g.idea]) {
-        expect(text, g.id).not.toMatch(/!|—|\b(simply|obviously|of course|brackets?|just simply|easy|easily|he|his|him)\b/i)
+        // A factorial is the one use for "!".
+        expect(text.replace(/(?<=\d)!/g, ''), g.id).not.toMatch(/!|—|\b(simply|obviously|of course|brackets?|just simply|easy|easily|he|his|him)\b/i)
         expect(text, g.id).toMatch(/^[A-Z√0-9`].*[.?]$/)
         expect(hasMath(text) ? falseNumbers(text) : falseEquations(text), g.id).toEqual([])
       }

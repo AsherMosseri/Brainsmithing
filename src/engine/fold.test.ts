@@ -282,7 +282,7 @@ describe('fold inputs', () => {
     // Mental math's part is what it was in version 8, before math joined the graph.
     // The edges among the 37 math skills of version 9 are what they were then, and so are those among the 119 of version 11, the 149 of version 12 and the 182 of version 13.
     expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), second: pin((id) => id in second), third: pin((id) => id in third), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
-      .toEqual({ FOLD_VERSION: 14, mental: '5a319e0e', first: '41b332a5', second: 'd8a07548', third: '156dddcc', live: '77883bda', math: '?', english: 'bfa7eda6' })
+      .toEqual({ FOLD_VERSION: 14, mental: '5a319e0e', first: '41b332a5', second: 'd8a07548', third: '156dddcc', live: '77883bda', math: '5636303', english: 'bfa7eda6' })
   })
 })
 

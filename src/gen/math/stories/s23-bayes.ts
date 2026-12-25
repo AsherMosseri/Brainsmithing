@@ -21,7 +21,7 @@ const counted = (v: V, x: Names): Solved => ({ ...sol(Q(v.a, v.a + v.b), [
 /** Real ones and others, and how many of each have the sign. */
 const both = (n: [number, number, number], rest: [number, number, number], hit = [60, 95], miss = [4, 25]): Frame['pick'] => draw((r) => {
   const v = { n: r.int(n[0], n[1]) * n[2], rest: r.int(rest[0], rest[1]) * rest[2] }, a = Math.round((v.n * r.int(hit[0], hit[1])) / 100), b = Math.round((v.rest * r.int(miss[0], miss[1])) / 100)
-  return a < v.n && b > 0 && a !== b && Number(Q(a, a + b).q) <= 40 ? { ...v, a, b } : null
+  return a < v.n && b > 1 && a !== b && Number(Q(a, a + b).q) <= 40 ? { ...v, a, b } : null
 })
 const one = (what: string, tail = LOWEST) => `What is the probability that it’s ${what}${tail}`
 
@@ -47,7 +47,7 @@ const fromCounts: Frame[] = as('from counts', [
 /** Two sources by share, p% and the rest, and how often each one gives the sign: a% and b%. All out of a big round number. */
 const sources = (ps: readonly number[], a: [number, number], b: [number, number], by = 1): Frame['pick'] => draw((r) => {
   const v = { p: r.pick(ps), a: r.int(a[0], a[1]) * by, b: r.int(b[0], b[1]) * by }, x = v.p * v.a, y = (100 - v.p) * v.b
-  return v.a !== v.b && Number(Q(x, x + y).q) <= 30 && (x % 10 === 0) && (y % 10 === 0) ? v : null
+  return v.a !== v.b && Number(Q(x, x + y).q) <= 30 && x % 10 === 0 && y % 10 === 0 && x > 10 && y > 10 ? v : null
 })
 const twoSources = (v: V, x: { one: string; two: string; sign: string; all: string }, second = false): Solved => {
   const n = 1000, first = (v.p * n) / 100, rest = n - first, a = (first * v.a) / 100, b = (rest * v.b) / 100, t = second ? b : a
@@ -100,7 +100,7 @@ const rares: Frame[] = as('rare things', [
 /** The sign doesn't come: is it the thing all the same? Out of 1,000, with numbers that come out whole. */
 const quiet = (ps: readonly number[], hits: readonly number[], falses: readonly number[]): Frame['pick'] => draw((r) => {
   const v = { p: r.pick(ps), a: r.pick(hits), b: r.pick(falses) }, x = v.p * (100 - v.a), y = (100 - v.p) * (100 - v.b)
-  return x % 10 === 0 && y % 10 === 0 && Number(Q(x, x + y).q) <= 60 ? v : null
+  return x % 10 === 0 && y % 10 === 0 && x > 10 && y > 10 && Number(Q(x, x + y).q) <= 60 ? v : null
 })
 const missed = (v: V, x: { yes: string; no: string; sign: string; all: string }): Solved => {
   const real = v.p * 10, rest = 1000 - real, a = (real * (100 - v.a)) / 100, b = (rest * (100 - v.b)) / 100

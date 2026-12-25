@@ -60,13 +60,16 @@ function build(id: string, tier: Tier, { kind, told }: Way, a: Ask, r: R): Probl
 }
 const toRound = (p: Problem, raw: Dec, places: number): Problem => (p.answer.kind === 'num' ? { ...p, answer: { ...p.answer, places, raw } } : p)
 
+/** Numbers in digits and, where a question tells a story, in words: "flipped three times". */
+const COUNTS = /\d+(?:\.\d+)?|\b(?:twice|two|three|four|five|six|seven|eight|nine|ten|at (?:least|most) \w+|exactly \w+)\b/gi
+
 export function skill(id: string, when: string, idea: string, ways: readonly Way[]): FullMaker {
   const wayOf = (p: Problem) => ways.find((w) => w.kind === p.params.kind)!, vals = (p: Problem) => p.params as unknown as Vals
   const wrong = (p: Problem) => wayOf(p).slips?.(vals(p), p) ?? []
   return {
     when, idea,
     kindOf: (p) => String(p.params.kind),
-    alike(p) { const w = wayOf(p), key = w.same?.(vals(p), p) ?? [w.kind, ...(askedAs(p).match(/\d+(?:\.\d+)?/g) ?? []).sort()]; return `${id}~${key.join(' ')}` },
+    alike(p) { const w = wayOf(p), key = w.same?.(vals(p), p) ?? [w.kind, ...(askedAs(p).match(w.told ? COUNTS : /\d+(?:\.\d+)?/g) ?? []).sort()]; return `${id}~${key.join(' ')}` },
     tells: (p) => wayOf(p).tells === true,
     gen(r, tier) {
       const here = ways.filter((w) => w.at[tier - 1]), total = here.reduce((s, w) => s + w.at[tier - 1], 0)

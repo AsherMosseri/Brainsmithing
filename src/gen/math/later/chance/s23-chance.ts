@@ -151,7 +151,7 @@ const plain = (names: readonly string[], next?: Branch[]): Branch[] => names.map
 /** Two stages with chances out of small numbers: each second stage can differ. */
 const twoStage = (names: readonly [string, string], first: string[], next: string[][]): Tree => ({ kind: 'tree', of: names.map((n, i): Branch => [n, first[i], names.map((m, j): Branch => [m, next[i][j]])]) })
 const SUMS = range(13).map((s) => range(6, 1).flatMap((a) => (s - a >= 1 && s - a <= 6 ? [`${a} and ${s - a}`] : [])))
-const LATE = [['Rain', 'Dry', 'Late', 'On time', 'late', 'It rains'], ['Traffic', 'Clear', 'Late', 'On time', 'late', 'There’s traffic'], ['Train', 'Bus', 'Seat', 'No seat', 'with a seat', 'Someone takes the train'], ['Windy', 'Calm', 'Open', 'Closed', 'open', 'It’s windy']] as const
+const LATE = [['Rain', 'Dry', 'Late', 'On time', 'being late', 'It rains'], ['Traffic', 'Clear', 'Late', 'On time', 'being late', 'There’s traffic'], ['Train', 'Bus', 'Seat', 'No seat', 'getting a seat', 'Someone takes the train'], ['Windy', 'Calm', 'Open', 'Closed', 'the pool being open', 'It’s windy']] as const
 const S2303 = skill('ma.s23.03',
   'Working out the chances when two things happen, one after the other.',
   'A tree diagram has a branch for everything that can happen, and more branches after each one. A path from start to end is one full outcome. Multiply along a path to get its probability. When more than one path fits, add those paths. The branches from any one point always add to 1.',
@@ -201,7 +201,7 @@ const S2303 = skill('ma.s23.03',
     },
     {
       kind: 'however it starts', at: [0, 0, 5],
-      make: (r) => until(() => { const i = r.int(0, LATE.length - 1), [a, b, c, d, says] = LATE[i], p = 10 * r.int(1, 9), q1 = 10 * r.int(1, 9), q2 = 10 * r.int(1, 9); return Math.abs(q1 - q2) < 20 || p === 50 ? null : { q: `What is the probability of being ${says}, however it starts, as a decimal?`, v: { i, p, q1, q2 }, fig: { kind: 'tree', of: [[a, h(p), [[c, h(q1)], [d, h(100 - q1)]]], [b, h(100 - p), [[c, h(q2)], [d, h(100 - q2)]]]] }, num: scaled(p * q1 + (100 - p) * q2, 4) } }),
+      make: (r) => until(() => { const i = r.int(0, LATE.length - 1), [a, b, c, d, says] = LATE[i], p = 10 * r.int(1, 9), q1 = 10 * r.int(1, 9), q2 = 10 * r.int(1, 9); return Math.abs(q1 - q2) < 20 || p === 50 ? null : { q: `What is the probability of ${says}, ${a.toLowerCase()} or ${b.toLowerCase()}, as a decimal?`, v: { i, p, q1, q2 }, fig: { kind: 'tree', of: [[a, h(p), [[c, h(q1)], [d, h(100 - q1)]]], [b, h(100 - p), [[c, h(q2)], [d, h(100 - q2)]]]] }, num: scaled(p * q1 + (100 - p) * q2, 4) } }),
       steps: (v) => { const [a, b, c] = LATE[v.i]; return [`Two paths end in “${c}”: one from ${a} and one from ${b}.`, `${a}: ${h(v.p)} × ${h(v.q1)} = ${h(v.p * v.q1, 4)}. ${b}: ${h(100 - v.p)} × ${h(v.q2)} = ${h((100 - v.p) * v.q2, 4)}.`, `Add them: ${h(v.p * v.q1, 4)} + ${h((100 - v.p) * v.q2, 4)} = ${h(v.p * v.q1 + (100 - v.p) * v.q2, 4)}`] },
       slips: (v): Wrong[] => [[scaled(v.p * v.q1, 4), 'That’s only one path. The other one can end that way too.'], [scaled((100 - v.p) * v.q2, 4), 'That’s only one path. The other one can end that way too.'], [scaled((v.q1 + v.q2) * 50, 4), 'That averages the two chances, but one first branch is likelier than the other.'], [scaled(v.q1 + v.q2, 2), 'Multiply along each path before you add.']],
     },
@@ -354,7 +354,7 @@ const S2309 = skill('ma.s23.09',
       kind: 'find both', at: [0, 0, 5], told: true,
       make: (r) => until(() => { const a = 5 * r.int(4, 16), b = 5 * r.int(4, 16), x = r.int(3, 40), t = a + b - x; return a === b || x >= Math.min(a, b) || t >= 98 || x % 10 === 0 ? null : { q: `The probability of A is ${h(a)}, of B is ${h(b)}, and of A or B is ${h(t)}. What is the probability of both at once, as a decimal?`, v: { a, b, x, t }, num: scaled(x, 2) } }),
       steps: (v) => [`Add A and B: ${h(v.a)} + ${h(v.b)} = ${h(v.a + v.b)}.`, `That’s more than ${h(v.t)}, because “both” is in there twice.`, `The extra is what was counted twice: ${h(v.a + v.b)} − ${h(v.t)} = ${h(v.x)}`],
-      slips: (v): Wrong[] => [[scaled(v.a * v.b, 4), 'That works only if they’re independent, and nothing says so.'], [scaled(v.a + v.b, 2), 'That’s the two added. How much more is it than A or B?'], [scaled(v.t - v.a, 2), 'That’s the part of B that’s outside A.'], [scaled(v.t - v.b, 2), 'That’s the part of A that’s outside B.']],
+      slips: (v): Wrong[] => [[scaled(v.a * v.b, 4), 'That works only if they’re independent, and nothing says so.'], [scaled(v.a + v.b, 2), 'That’s the two added. Take away A or B to find the part they share.'], [scaled(v.t - v.a, 2), 'That’s the part of B that’s outside A.'], [scaled(v.t - v.b, 2), 'That’s the part of A that’s outside B.']],
     },
     {
       kind: 'neither one', at: [0, 0, 5], told: true,
@@ -471,7 +471,7 @@ const S2312 = skill('ma.s23.12',
     },
     {
       kind: 'rectangle in a circle', at: [0, 0, 3], told: true, tight: true,
-      make: (r) => until(() => { const R1 = r.int(5, 12), a = 2 * r.int(2, 6), b = r.int(3, 8), p = wholePercent(frac(100 * a * b, 314 * R1 * R1)); return !p || a * a + b * b > 3 * R1 * R1 || a / R1 < 0.6 || b / R1 < 0.6 || (a / 2) ** 2 + (b / 2) ** 2 >= R1 * R1 * 0.92 ? null : { q: `Use 3.14 for π. ${AIM}, to the nearest whole percent?`, v: { w: a, h: b, R: R1 }, fig: aim(['circle', R1], ['rectangle', a, b], 'inside'), raw: p.raw, places: 0 } }),
+      make: (r) => until(() => { const R1 = r.int(5, 12), a = 2 * r.int(2, 6), b = r.int(3, 8), p = wholePercent(frac(100 * a * b, 314 * R1 * R1)); return !p || a * a + b * b > 3 * R1 * R1 || a === b || a / R1 < 0.6 || b / R1 < 0.6 || (a / 2) ** 2 + (b / 2) ** 2 >= R1 * R1 * 0.92 ? null : { q: `Use 3.14 for π. ${AIM}, to the nearest whole percent?`, v: { w: a, h: b, R: R1 }, fig: aim(['circle', R1], ['rectangle', a, b], 'inside'), raw: p.raw, places: 0 } }),
       steps(v) { const c = 314 * v.R * v.R; return [`The circle is the whole: 3.14 × ${v.R} × ${v.R} = ${h(c)}.`, `The shaded rectangle is ${v.w} × ${v.h} = ${v.w * v.h}.`, `Divide ${v.w * v.h} by ${h(c)}, and turn it into a percent: about ${wholePercent(frac(100 * v.w * v.h, c))!.shown}`] },
       slips(v): Wrong[] { const out: Wrong[] = [], add = (f: Frac, note: string) => { const p = f.p > 0n && f.p < f.q ? wholePercent(f) : null; if (p) out.push([scaled(Number(p.shown), 0), note]) }; add(frac(v.w * v.h, v.R * v.R), 'The circle’s area needs π.'); add(frac(100 * v.w * v.h, 628 * v.R), 'That’s the distance around the circle. Its area is π times the radius squared.'); add(frac(314 * v.R * v.R - 100 * v.w * v.h, 314 * v.R * v.R), 'That’s the part that isn’t shaded.'); return out },
     },

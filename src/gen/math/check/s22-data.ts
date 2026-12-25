@@ -170,7 +170,7 @@ const fit: Checker = (prompt, pic, choices) => {
   const dot = /for the dot at (\d+) /.exec(s)
   if (dot) { const p = ps.find((q) => q[0] * wx === Number(dot[1]))!; return exact(p[1] * wy - on(Number(dot[1]))) }
   // Of the four lines on screen, the one the dots are closest to overall.
-  if (s === 'Which line fits these dots best?') { const lines = choices ?? [], off = lines.map((l) => sum(ps.map(([x, y]) => (y * wy - put(l.replace('y = ', ''), x * wx)) ** 2))), best = Math.min(...off); if (off.filter((o) => o < 4 * best).length !== 1) throw new Error('no line is plainly best'); return lines[off.indexOf(best)] }
+  if (s === 'Which line fits these dots best?') { if (!choices) throw new Error('needs its choices'); const lines = choices, off = lines.map((l) => sum(ps.map(([x, y]) => (y * wy - put(l.replace('y = ', ''), x * wx)) ** 2))), best = Math.min(...off); if (off.filter((o) => o < 4 * best).length !== 1) throw new Error('no line is plainly best'); return lines[off.indexOf(best)] }
   throw new Error(`no fit question: ${s}`)
 }
 

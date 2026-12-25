@@ -18,13 +18,13 @@ function decimal(v: Frac): string {
   return plainFrac(v)
 }
 
-/** "yes", "-3/4", "2 3/4", "0.75", "12" or, for a point to mark, "(3, -2)"; null for a prompt no math checker reads. `picture` is the diagram's label. */
-export function solveMath(prompt: string, picture = ''): string | null {
+/** "yes", "-3/4", "2 3/4", "0.75", "12" or, for a point to mark, "(3, -2)"; null for a prompt no math checker reads. `picture` is the diagram's label, and `choices` are what's on the buttons. */
+export function solveMath(prompt: string, picture = '', choices?: readonly string[]): string | null {
   // With a picture, the checkers that look at one go first.
   const inTurn = Object.values(CHECKERS).sort((a, b) => (picture ? b.length - a.length : 0))
   for (const read of inTurn) {
     let v: ReturnType<typeof read>
-    try { v = read(prompt, picture) } catch { continue }
+    try { v = read(prompt, picture, choices) } catch { continue }
     // An algebra answer can be tested from the prompt, but not written out from it.
     if (typeof v === 'function') continue
     if (typeof v === 'string') return v

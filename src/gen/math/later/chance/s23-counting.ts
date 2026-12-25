@@ -27,10 +27,14 @@ const S2304 = skill('ma.s23.04',
       slips: (v): Wrong[] => [[v.a + v.b + (v.c > 1 ? v.c : 0), 'That adds the choices. Each one goes with every one of the others, so multiply.'], ...(v.c > 1 ? [[v.a * v.b, 'That leaves out the last choice.'] as Wrong] : [])],
     },
     {
-      kind: 'can repeat', at: [0, 5, 0], told: true,
-      make(r) { const l = r.int(0, 2), d = r.int(l ? 1 : 3, l === 2 ? 2 : l ? 3 : 5), what = l ? `${wd(l)} letter${l > 1 ? 's' : ''} from A to Z and then ${wd(d)} digit${d > 1 ? 's' : ''} from 0 to 9` : `${wd(d)} digits from 0 to 9`; return { q: `A code is ${what}. ${l + d === 2 ? 'Any letter and any digit will do.' : l ? 'Letters and digits can repeat.' : 'Digits can repeat.'} How many codes are possible?`, v: { l, d }, num: 26 ** l * 10 ** d } },
-      steps: (v) => [`There are ${v.l ? '26 choices for each letter and 10' : '10 choices'} for each digit, since 0 counts too.`, v.l + v.d > 2 ? 'Repeats are allowed, so no place has fewer.' : 'Every letter goes with every digit.', `${[...range(v.l).map(() => '26'), ...range(v.d).map(() => '10')].join(' × ')} = ${S(26 ** v.l * 10 ** v.d)}`],
-      slips: (v): Wrong[] => [[26 ** v.l * 9 ** v.d, 'There are 10 digits, counting 0.'], [26 * v.l + 10 * v.d, 'Multiply the choices for each place. Don’t add them.'], [orders(26, v.l) * orders(10, v.d), 'That’s for no repeats. Here the same one can be used again.'], ...(v.l ? [[10 ** v.d, 'That’s only the digits.'] as Wrong] : [])],
+      kind: 'can repeat', at: [0, 5, 0], told: true, same: (v) => ['repeat', v.l, v.d, v.L, v.D],
+      make(r) {
+        const l = r.int(0, 2), d = r.int(l ? 1 : 3, l === 2 ? 2 : l ? 3 : 5), L = r.pick([26, 26, 5, 6, 8]), D = d > 4 ? 10 : r.pick([10, 10, 5, 6, 8, 9])
+        const what = `${l ? `${wd(l)} letter${l > 1 ? 's' : ''} from A to ${String.fromCharCode(64 + L)} and then ` : ''}${wd(d)} digit${d > 1 ? 's' : ''} from ${D === 10 ? '0 to 9' : `1 to ${D}`}`
+        return { q: `A code is ${what}. ${l + d === 2 ? 'Any letter and any digit will do.' : l ? 'Letters and digits can repeat.' : 'Digits can repeat.'} How many codes are possible?`, v: { l, d, L, D }, num: L ** l * D ** d }
+      },
+      steps: (v) => [`There are ${v.l ? `${v.L} choices for ${v.l > 1 ? 'each' : 'the'} letter and ${v.D}` : `${v.D} choices`} for ${v.d > 1 ? 'each' : 'the'} digit${v.D === 10 ? ', since 0 counts too' : ''}.`, v.l + v.d > 2 ? 'Repeats are allowed, so no place has fewer.' : 'Every letter goes with every digit.', `${[...range(v.l).map(() => String(v.L)), ...range(v.d).map(() => String(v.D))].join(' × ')} = ${S(v.L ** v.l * v.D ** v.d)}`],
+      slips: (v): Wrong[] => [...(v.D === 10 ? [[v.L ** v.l * 9 ** v.d, 'There are 10 digits, counting 0.'] as Wrong] : []), [v.L * v.l + v.D * v.d, 'Multiply the choices for each place. Don’t add them.'], ...(v.l > 1 || v.d > 1 ? [[orders(v.L, v.l) * orders(v.D, v.d), 'That’s for no repeats. Here the same one can be used again.'] as Wrong] : []), ...(v.l ? [[v.D ** v.d, 'That’s only the digits.'] as Wrong] : [])],
     },
     {
       kind: 'no repeats', at: [0, 5, 0], told: true,
@@ -51,8 +55,8 @@ const S2304 = skill('ma.s23.04',
       slips: (v): Wrong[] => [v.least ? [2 ** v.n, 'That includes the one with none at all.'] : [2 ** v.n - 1, 'Having none is allowed here, so it counts too.'], [2 * v.n, 'The twos multiply: every choice doubles the count.'], [v.n * v.n, `It’s ${v.n} twos multiplied, not ${v.n} times itself.`], [factorial(v.n), 'Order doesn’t matter here. Each one is only on or off.']],
     },
     {
-      kind: 'two lengths', at: [0, 0, 4], told: true,
-      make(r) { const n = r.pick([4, 5, 6, 8, 10, 26]), a = 1 + Number(n < 9 && r.bool()), b = a + 1, last = String.fromCharCode(64 + n); return { q: `A label is ${wd(a)} or ${wd(b)} letters from A to ${last}, and a letter can repeat. How many labels are possible?`, v: { n, a, b }, num: n ** a + n ** b } },
+      kind: 'two lengths', at: [0, 0, 4], told: true, same: (v) => ['lengths', v.n, v.a],
+      make(r) { const n = r.pick([4, 5, 6, 7, 8, 9, 10, 26]), a = 1 + Number(n < 11 && r.bool()), b = a + 1, last = String.fromCharCode(64 + n); return { q: `A label is ${wd(a)} or ${wd(b)} letters from A to ${last}, and a letter can repeat. How many labels are possible?`, v: { n, a, b }, num: n ** a + n ** b } },
       steps: (v) => [`A label has one length or the other, so count each and add.`, `${Cap(wd(v.a))} letter${v.a > 1 ? 's' : ''}: ${v.a > 1 ? `${again(String(v.n), v.a)} = ` : ''}${v.n ** v.a}. ${Cap(wd(v.b))} letters: ${again(String(v.n), v.b)} = ${S(v.n ** v.b)}.`, `${S(v.n ** v.a)} + ${S(v.n ** v.b)} = ${S(v.n ** v.a + v.n ** v.b)}`],
       slips: (v): Wrong[] => [[v.n ** v.b, 'That’s only the longer ones.'], [v.n ** (v.a + v.b), 'That’s one label and then the other. Here it’s one or the other, so add.'], [orders(v.n, v.a) + orders(v.n, v.b), 'Letters can repeat, so every place has all the choices.']],
     },
@@ -94,7 +98,7 @@ const S2305 = skill('ma.s23.05',
       slips: (v): Wrong[] => [[choose(v.n, v.k), 'That’s C, where order doesn’t matter. P counts each order.'], [orders(v.n, v.k + 1), `That’s ${v.k + 1} numbers. Take ${v.k}.`], [v.n * v.k, 'P isn’t one number times the other.'], [v.n ** v.k, 'Each place has one fewer to take from.']],
     },
     {
-      kind: 'letters that repeat', at: [0, 0, 6], told: true,
+      kind: 'letters that repeat', at: [0, 0, 6], told: true, same: (_, p) => ['letters', p.prompt],
       make: (r) => until(() => { const w = r.pick(WORDS_), reps = repeats(w), n = w.length, t = reps.reduce((x, [, k]) => x / factorial(k), factorial(n)); return n > 7 ? null : { q: `The letters of ${w} are put in every possible order, making sense or not. How many different orders are there?`, v: with_({ n, t }, { w }), num: t } }),
       steps(v) { const reps = repeats(text(v, 'w')), by = reps.map(([, k]) => factorial(k)); return [`If all ${v.n} letters were different, there would be ${down(v.n, v.n)} = ${S(factorial(v.n))}.`, `${reps.map(([c, k], i) => `${i ? '' : 'The '}${i ? 'the ' : ''}${k} ${c}s ${i ? '' : 'can be swapped around '}in ${factorial(k)} ways`).join(reps.length > 2 ? ', ' : ' and ')}, and nobody could tell.`, `So divide by ${by.length > 1 ? `each of those: ${by.join(' × ')} = ${by.reduce((a, b) => a * b, 1)}, and ` : `${by[0]}: `}${S(factorial(v.n))} ÷ ${by.reduce((a, b) => a * b, 1)} = ${S(v.t)}`] },
       slips(v): Wrong[] { const reps = repeats(text(v, 'w')); return [[factorial(v.n), 'That counts orders that look the same more than once. Divide for each letter that repeats.'], ...(reps.length > 1 ? [[factorial(v.n) / factorial(reps[0][1]), `Only one of the repeated letters is dealt with. ${reps.length} of them repeat.`] as Wrong] : []), [frac(factorial(v.n), total(reps.map(([, k]) => k))), 'Divide by how many ways the repeated letters can swap, not by how many there are.'], [factorial(new Set(text(v, 'w')).size), 'That uses each letter only once. All of them get placed.']] },
@@ -160,7 +164,7 @@ const S2306 = skill('ma.s23.06',
       kind: 'choose who’s left out', at: [0, 0, 4], told: true,
       make(r) { const n = r.int(8, 20), k = r.int(1, 2), i = r.int(0, 2), [who, does] = [['players', 'start the game'], ['students', 'go on the trip'], ['books', 'go in the box']][i]; return { q: `Of ${n} ${who}, ${n - k} ${does}. How many different choices of ${n - k} are possible?`, v: { n, k }, num: choose(n, k) } },
       steps: (v) => [`Choosing ${v.n - v.k} to go is the same as choosing ${v.k} to stay, and that’s far less work.`, v.k === 1 ? `Any one of the ${v.n} could be the one that stays: ${v.n}` : `${chooseLine(v.n, v.k)}`],
-      slips: (v): Wrong[] => [[v.n * (v.n - v.k), 'Multiplying the two numbers doesn’t count groups.'], ...(v.k > 1 ? [[orders(v.n, v.k), 'The ones that stay have no order, so divide by 2.'] as Wrong] : []), [v.n - v.k, 'That’s how many go. In how many ways can they be chosen?']],
+      slips: (v): Wrong[] => [[v.n * (v.n - v.k), 'Multiplying the two numbers doesn’t count groups.'], ...(v.k > 1 ? [[orders(v.n, v.k), 'The ones that stay have no order, so divide by 2.'] as Wrong] : []), [v.n - v.k, 'That’s how many go. The question is in how many ways they can be chosen.']],
     },
   ])
 
@@ -249,8 +253,8 @@ const S2315 = skill('ma.s23.15',
     {
       kind: 'kept apart', at: [0, 5, 0], told: true,
       make(r) { const i = r.int(0, ROWS.length - 1), [who, go] = ROWS[i], n = r.int(4, 8); return { q: `${Cap(wd(n))} ${who} ${go}. Two particular ${who} can’t be next to each other. How many orders are possible?`, v: { n }, num: factorial(n) - 2 * factorial(n - 1) } },
-      steps: (v) => [`All the orders: ${down(v.n, v.n)} = ${S(factorial(v.n))}.`, `The ones with the two side by side: treat them as a block that can go two ways round, 2 × ${S(factorial(v.n - 1))} = ${S(2 * factorial(v.n - 1))}.`, `Take those away: ${S(factorial(v.n))} − ${S(2 * factorial(v.n - 1))} = ${S(factorial(v.n) - 2 * factorial(v.n - 1))}`],
-      slips: (v): Wrong[] => [[2 * factorial(v.n - 1), 'That’s how many have them side by side. Take it from all the orders.'], [factorial(v.n) - factorial(v.n - 1), 'The block of two can go either way round, so there are twice as many to take away.'], [factorial(v.n), 'That leaves out the rule.']],
+      steps: (v) => [`All the orders: ${down(v.n, v.n)} = ${S(factorial(v.n))}.`, `The ones with the two side by side: treat them as a block that can go two ways around, 2 × ${S(factorial(v.n - 1))} = ${S(2 * factorial(v.n - 1))}.`, `Take those away: ${S(factorial(v.n))} − ${S(2 * factorial(v.n - 1))} = ${S(factorial(v.n) - 2 * factorial(v.n - 1))}`],
+      slips: (v): Wrong[] => [[2 * factorial(v.n - 1), 'That’s how many have them side by side. Take it from all the orders.'], [factorial(v.n) - factorial(v.n - 1), 'The block of two can go either way around, so there are twice as many to take away.'], [factorial(v.n), 'That leaves out the rule.']],
     },
     {
       kind: 'must be in or out', at: [0, 5, 0], told: true,
@@ -285,12 +289,12 @@ const said = (n: number): string => row(n).join(', ')
 const TOP = 'The 1 at the top is row 0.'
 const S2316 = skill('ma.s23.16',
   'Getting a whole row of combinations at once.',
-  'Each row starts and ends with 1, and every other number is the sum of the two just above it. The 1 at the top is row 0, and each row counts its places from 0 as well. The number in row 5, place 2 is C(5, 2): how many ways 2 can be chosen from 5.',
+  'Each row starts and ends with 1, and every other number is the sum of the two right above it. The 1 at the top is row 0, and each row counts its places from 0 as well. The number in row 5, place 2 is C(5, 2): how many ways 2 can be chosen from 5.',
   [
     {
       kind: 'missing number', at: [5, 0, 0],
       make(r) { const n = r.int(3, 8), k = r.int(1, n - 1), from = n < 6 ? 0 : n - 2, rows = range(n - from + 1, from).map((i) => row(i).map((x, j) => (i === n && j === k ? '?' : String(x)))); return { q: 'What number is missing from Pascal’s triangle?', v: { n, k }, fig: { kind: 'pascal', from, rows }, num: choose(n, k) } },
-      steps: (v) => ['Each number is the sum of the two just above it.', `Those are ${choose(v.n - 1, v.k - 1)} and ${choose(v.n - 1, v.k)}: ${choose(v.n - 1, v.k - 1)} + ${choose(v.n - 1, v.k)} = ${choose(v.n, v.k)}`],
+      steps: (v) => ['Each number is the sum of the two right above it.', `Those are ${choose(v.n - 1, v.k - 1)} and ${choose(v.n - 1, v.k)}: ${choose(v.n - 1, v.k - 1)} + ${choose(v.n - 1, v.k)} = ${choose(v.n, v.k)}`],
       slips: (v): Wrong[] => [[choose(v.n - 1, v.k - 1) * choose(v.n - 1, v.k), 'Add the two above it. Don’t multiply them.'], [choose(v.n - 1, v.k), 'That’s one of the two above it. Add the other one.'], [choose(v.n - 1, v.k - 1), 'That’s one of the two above it. Add the other one.'], ...(v.k > 1 ? [[choose(v.n - 1, v.k - 2) + choose(v.n - 1, v.k - 1), 'Those are the two above the place to its left.'] as Wrong] : [])],
     },
     {

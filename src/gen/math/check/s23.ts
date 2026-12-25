@@ -76,7 +76,7 @@ const tried: Checker = (prompt, _pic, choices) => {
     const wet = (/^Random digits stand for days\. (.+?) mean rain/.exec(s) ?? no(s))[1].split(/, | and /).map(Number), sets = (/Each set is 3 days: ([\d, ]+)\./.exec(s) ?? no(s))[1].split(', '), least = count((/at least (\w+) rainy/.exec(s) ?? no(s))[1])
     return share(sets, (x) => [...x].filter((d) => wet.includes(Number(d))).length >= least)
   }
-  if (s.includes('After how many')) return [...(choices ?? [])].sort((a, b) => Number(tidy(b)) - Number(tidy(a)))[0]
+  if (s.includes('After how many')) return [...(choices ?? no(s))].sort((a, b) => Number(tidy(b)) - Number(tidy(a)))[0]
   const expect = /(\d+) times\. About how many of the \w+ would you expect to show (.+)\?$/.exec(s)
   if (expect) return fmul(chanceOf(s, expect[2]), frac(Number(expect[1])))
   const off = /(\d+) times, and (\d+) of the \w+ show (.+?)\. How many (more|fewer) is that than you’d expect\?$/.exec(s)
@@ -114,8 +114,8 @@ const trees: Checker = (prompt, pic) => {
   if (s.includes('one of each color')) return sum(([a, b]) => a !== b)
   const then = /^What is the probability of (.+?) and then (.+?), as/.exec(s)
   if (then) return sum(([a, b]) => a.toLowerCase() === then[1] && b.toLowerCase() === then[2])
-  const being = /^What is the probability of being (late|with a seat|open), however it starts/.exec(s)
-  if (being) return sum(([, b]) => b === { late: 'Late', 'with a seat': 'Seat', open: 'Open' }[being[1]])
+  const being = /^What is the probability of (being late|getting a seat|the pool being open), \w+ or \w+, as/.exec(s)
+  if (being) return sum(([, b]) => b === { 'being late': 'Late', 'getting a seat': 'Seat', 'the pool being open': 'Open' }[being[1]])
   return no(s)
 }
 

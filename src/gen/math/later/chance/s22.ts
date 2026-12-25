@@ -62,7 +62,7 @@ const S2207 = skill('ma.s22.07',
         return { q: `Change the ${last} in ${words(xs.map(String))} to ${last + up}. How much does the ${of ? 'mean' : 'median'} go up? If it doesn’t, answer 0.`, v: { a: xs[0], b: xs[1], c: xs[2], d: xs[3], e: last, up, of }, num: of ? up / 5 : 0 } satisfies Ask
       }),
       steps: (v) => (v.of ? [`The total goes up by ${v.e + v.up} − ${v.e} = ${v.up}.`, 'The mean shares that out among all 5 numbers.', `So the mean goes up by ${v.up} ÷ 5 = ${v.up / 5}`] : ['The median is the middle number in order.', `The biggest number got bigger, so the order is the same and the middle one is still ${v.c}.`, 'So the median goes up by 0']),
-      slips: (v): Wrong[] => (v.of ? [[v.up, 'That’s how much the one number went up. The mean shares it among all 5.'], [0, 'That’s true of the median. The mean uses every number, so it moves.'], [frac(v.up, 4), 'There are 5 numbers, counting the one that changed.']] : [[frac(v.up, 5), 'That’s how much the mean goes up. The median is only the middle number.'], [v.up, 'That’s how much the biggest number went up. The middle one didn’t change.'], [v.c, 'That’s the median itself. How much did it change?']]),
+      slips: (v): Wrong[] => (v.of ? [[v.up, 'That’s how much the one number went up. The mean shares it among all 5.'], [0, 'That’s true of the median. The mean uses every number, so it moves.'], [frac(v.up, 4), 'There are 5 numbers, counting the one that changed.']] : [[frac(v.up, 5), 'That’s how much the mean goes up. The median is only the middle number.'], [v.up, 'That’s how much the biggest number went up. The middle one didn’t change.'], [v.c, 'That’s the median itself. The question is how much it changed.']]),
     },
     {
       kind: 'mean and median', at: [0, 5, 0],
@@ -115,7 +115,7 @@ const S2207 = skill('ma.s22.07',
       make(r) {
         const i = r.int(0, MATCHED.length - 1), c = MATCHED[i], [ma, mb] = until(() => { const a = r.int(c.low, c.high), b = r.int(c.low, c.high); return Math.abs(a - b) >= 4 ? [a, b] : null }), [sa, sb] = until(() => { const a = r.int(3, 16), b = r.int(3, 16); return Math.abs(a - b) >= 4 ? [a, b] : null })
         const text = (up: boolean, wide: boolean) => `${c.a} ${up ? c.more : c.less}, and varies ${wide ? 'more' : 'less'}.`, up = ma > mb, wide = sa > sb
-        const why = (u: boolean, w: boolean) => (u !== up && w !== wide ? 'Both parts are the wrong way round.' : u !== up ? 'The medians say what’s usual. Look at them again.' : 'The interquartile ranges say how much each one varies. A bigger one means more.')
+        const why = (u: boolean, w: boolean) => (u !== up && w !== wide ? 'Both parts are backward.' : u !== up ? 'The medians say what’s usual. Look at them again.' : 'The interquartile ranges say how much each one varies. A bigger one means more.')
         return { q: `${c.of}, in ${c.unit}. ${c.a} has a median of ${ma} and an interquartile range of ${sa}. ${c.b} has a median of ${mb} and an interquartile range of ${sb}. Which is true?`, v: { i, ma, mb, sa, sb }, right: { text: text(up, wide), why: 'The medians compare what’s usual, and the interquartile ranges how much they vary.' }, wrong: ([[up, !wide], [!up, wide], [!up, !wide]] as const).map(([u, w]) => ({ text: text(u, w), why: why(u, w) })) }
       },
       steps: (v) => { const c = MATCHED[v.i]; return [`Compare the medians for what’s usual: ${v.ma} is ${v.ma > v.mb ? 'more' : 'less'} than ${v.mb}, so ${c.a} ${v.ma > v.mb ? c.more : c.less}.`, `Compare the interquartile ranges for how much each varies: ${v.sa} is ${v.sa > v.sb ? 'more' : 'less'} than ${v.sb}.`, `So this is true: ${c.a} ${v.ma > v.mb ? c.more : c.less}, and varies ${v.sa > v.sb ? 'more' : 'less'}.`] },
@@ -145,6 +145,8 @@ const at = (v: Vals): { cell: (r: number, c: number) => number; row: (r: number)
 const PCT = (a: number, b: number): number => (100 * a) / b
 /** Row totals that make whole percents easy to come by. */
 const ROUND = [20, 25, 40, 50, 60, 75, 80, 100, 120, 150, 200] as const
+/** Out of 100, the count is the percent already, so that's kept for now and then. */
+const tooPlain = (r: R, total: number): boolean => total === 100 && r.bool(0.9)
 const S2208 = skill('ma.s22.08',
   'Seeing whether two things about the same group go together.',
   'Each count in the table belongs to a row and a column at once, and the totals are at the ends. For a percent, ask “out of what?” first. Out of everyone, divide by the total in the corner. Out of one group only, divide by that group’s own total.',
@@ -169,25 +171,25 @@ const S2208 = skill('ma.s22.08',
     },
     {
       kind: 'percent of all', at: [0, 5, 0],
-      make: (r) => until(() => { const v = { ...cells(r, 4, 80), x: r.int(0, 1), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], x = k.cell(v.x, v.y); return ![50, 80, 100, 150, 200, 250].includes(k.all) || (100 * x) % k.all || (100 * x) % k.row(v.x) === 0 ? null : { q: `What percent of all the ${t.all} are ${t.of[v.x]} ${t.who} ${t.does[v.y]}?`, v, fig: twoWay(v), num: PCT(x, k.all) } }),
+      make: (r) => until(() => { const v = { ...cells(r, 4, 80), x: r.int(0, 1), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], x = k.cell(v.x, v.y); return ![50, 80, 100, 120, 150, 160, 200, 240, 250].includes(k.all) || tooPlain(r, k.all) || (100 * x) % k.all || (100 * x) % k.row(v.x) === 0 ? null : { q: `What percent of all the ${t.all} are ${t.of[v.x]} ${t.who} ${t.does[v.y]}?`, v, fig: twoWay(v), num: PCT(x, k.all) } }),
       steps: (v) => { const k = at(v), x = k.cell(v.x, v.y); return [`“Of all” means out of the total in the corner: ${k.all}.`, `The count in both groups is ${x}.`, `${x} ÷ ${k.all} × 100 = ${PCT(x, k.all)}`] },
       slips: (v) => { const k = at(v), x = k.cell(v.x, v.y); return [[x, `That’s how many. Compare it with all ${k.all}.`], [frac(100 * x, k.row(v.x)), 'That’s out of one row. “Of all” means out of the total in the corner.'], [frac(100 * x, k.col(v.y)), 'That’s out of one column. “Of all” means out of the total in the corner.'], [frac(100 * k.row(v.x), k.all), 'That’s the whole row. Only one column of it counts.']] },
     },
     {
       kind: 'percent of a group', at: [0, 5, 0],
-      make: (r) => until(() => { const v = { ...cells(r, 4, 90), x: r.int(0, 1), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], x = k.cell(v.x, v.y); return !(ROUND as readonly number[]).includes(k.row(v.x)) || (100 * x) % k.row(v.x) || x === k.cell(v.x, 1 - v.y) ? null : { q: `Of the ${t.of[v.x]}, what percent ${t.does[v.y]}?`, v, fig: twoWay(v), num: PCT(x, k.row(v.x)) } }),
+      make: (r) => until(() => { const v = { ...cells(r, 4, 90), x: r.int(0, 1), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], x = k.cell(v.x, v.y); return !(ROUND as readonly number[]).includes(k.row(v.x)) || tooPlain(r, k.row(v.x)) || (100 * x) % k.row(v.x) || x === k.cell(v.x, 1 - v.y) ? null : { q: `Of the ${t.of[v.x]}, what percent ${t.does[v.y]}?`, v, fig: twoWay(v), num: PCT(x, k.row(v.x)) } }),
       steps: (v) => { const k = at(v), x = k.cell(v.x, v.y), t = SORTED[v.i]; return [`“Of the ${t.of[v.x]}” means only that row counts. Its total is ${k.row(v.x)}.`, `In that row, ${x} are under ${t.cols[v.y]}.`, `${x} ÷ ${k.row(v.x)} × 100 = ${PCT(x, k.row(v.x))}`] },
       slips: (v) => { const k = at(v), x = k.cell(v.x, v.y); return [[frac(100 * x, k.all), 'That’s out of everything. Use only this group’s total.'], [frac(100 * x, k.col(v.y)), 'That’s the other way around: out of the column. The group you start from is the row.'], [x, 'That’s how many. Divide by the group’s total for the percent.'], [PCT(k.cell(v.x, 1 - v.y), k.row(v.x)), 'That’s the other column.']] },
     },
     {
       kind: 'the other way around', at: [0, 0, 4],
-      make: (r) => until(() => { const v = { ...cells(r, 4, 90), x: r.int(0, 1), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], x = k.cell(v.x, v.y); return !(ROUND as readonly number[]).includes(k.col(v.y)) || (100 * x) % k.col(v.y) || x === k.cell(1 - v.x, v.y) || k.row(v.x) === k.col(v.y) ? null : { q: `Of the ${t.all} ${t.who} ${t.does[v.y]}, what percent are ${t.of[v.x]}?`, v, fig: twoWay(v), num: PCT(x, k.col(v.y)) } }),
+      make: (r) => until(() => { const v = { ...cells(r, 4, 90), x: r.int(0, 1), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], x = k.cell(v.x, v.y); return !(ROUND as readonly number[]).includes(k.col(v.y)) || tooPlain(r, k.col(v.y)) || (100 * x) % k.col(v.y) || x === k.cell(1 - v.x, v.y) || k.row(v.x) === k.col(v.y) ? null : { q: `Of the ${t.all} ${t.who} ${t.does[v.y]}, what percent are ${t.of[v.x]}?`, v, fig: twoWay(v), num: PCT(x, k.col(v.y)) } }),
       steps: (v) => { const k = at(v), x = k.cell(v.x, v.y), t = SORTED[v.i]; return [`This time the group to start from is a column, ${t.cols[v.y]}. Its total is ${k.col(v.y)}.`, `In that column, ${x} are ${t.of[v.x]}.`, `${x} ÷ ${k.col(v.y)} × 100 = ${PCT(x, k.col(v.y))}`] },
       slips: (v) => { const k = at(v), x = k.cell(v.x, v.y), t = SORTED[v.i]; return [[frac(100 * x, k.row(v.x)), `That starts from the ${t.of[v.x]}. The words after “of the” say which group to start from.`], [frac(100 * x, k.all), 'That’s out of everything. Use only this column’s total.'], [frac(100 * k.cell(1 - v.x, v.y), k.col(v.y)), 'That’s the other row.']] },
     },
     {
       kind: 'two groups compared', at: [0, 0, 5], told: true,
-      make: (r) => until(() => { const v = { ...cells(r, 4, 90), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], rows = [0, 1].map((x) => (100 * k.cell(x, v.y)) / k.row(x)), hi = rows[0] > rows[1] ? 0 : 1; return [0, 1].some((x) => !(ROUND as readonly number[]).includes(k.row(x)) || !Number.isInteger(rows[x])) || Math.abs(rows[0] - rows[1]) < 5 || k.row(0) === k.row(1) ? null : { q: `Compare ${t.of[hi]} with ${t.of[1 - hi]}. How many percentage points higher is the percent of ${t.of[hi]} ${t.who} ${t.does[v.y]}?`, v: { ...v, hi }, fig: twoWay(v), num: Math.abs(rows[0] - rows[1]) } }),
+      make: (r) => until(() => { const v = { ...cells(r, 4, 90), y: r.int(0, 1) }, k = at(v), t = SORTED[v.i], rows = [0, 1].map((x) => (100 * k.cell(x, v.y)) / k.row(x)), hi = rows[0] > rows[1] ? 0 : 1; return [0, 1].some((x) => tooPlain(r, k.row(x))) || [0, 1].some((x) => !(ROUND as readonly number[]).includes(k.row(x)) || !Number.isInteger(rows[x])) || Math.abs(rows[0] - rows[1]) < 5 || k.row(0) === k.row(1) ? null : { q: `Compare ${t.of[hi]} with ${t.of[1 - hi]}. How many percentage points higher is the percent of ${t.of[hi]} ${t.who} ${t.does[v.y]}?`, v: { ...v, hi }, fig: twoWay(v), num: Math.abs(rows[0] - rows[1]) } }),
       steps: (v) => { const k = at(v), t = SORTED[v.i], p = (x: number) => PCT(k.cell(x, v.y), k.row(x)), line = (x: number) => `${Cap(t.of[x])}: ${k.cell(x, v.y)} ÷ ${k.row(x)} × 100 = ${p(x)}.`; return ['The groups are different sizes, so compare percents, each out of its own row.', line(v.hi), line(1 - v.hi), `${p(v.hi)} − ${p(1 - v.hi)} = ${p(v.hi) - p(1 - v.hi)}`] },
       slips: (v) => { const k = at(v); return [[Math.abs(k.cell(0, v.y) - k.cell(1, v.y)), 'That compares the counts. The groups are different sizes, so turn each into a percent first.'], [PCT(k.cell(v.hi, v.y), k.row(v.hi)), 'That’s the higher percent. Take the other one away.'], [frac(100 * Math.abs(k.cell(0, v.y) - k.cell(1, v.y)), k.all), 'Each percent is out of its own row, not out of everything.']] },
     },
@@ -348,7 +350,7 @@ const S2210 = skill('ma.s22.10',
     {
       kind: 'read the line', at: [5, 0, 0],
       make: (r) => until(() => { const f = fitted(r), p = PLOTS[f.i], xs = range(8, 2).filter((x) => Number.isInteger(onLine(f.line, x)) && f.dots.some((d) => d[0] === x && d[1] !== onLine(f.line, x))); if (!xs.length) return null; const x = r.pick(xs), y = onLine(f.line, x), dot = f.dots.find((d) => d[0] === x)![1]; return { q: `What does the line predict for ${x} ${p.x}? Answer in ${p.y}.`, v: { i: f.i, x, y, dot }, fig: plotOf(f.i, f.dots, { line: f.line }), num: y * p.w[1] } }),
-      steps: (v) => { const w = PLOTS[v.i].w[1]; return [`Go along the bottom to ${v.x}, then up to the line, not to the dot.`, `The line is ${v.y} squares up there, and each square is worth ${w}.`, `${v.y} × ${w} = ${v.y * w}`] },
+      steps: (v) => { const w = PLOTS[v.i].w[1]; return [`Go along the bottom to ${v.x}, then up to the line, not to the dot.`, `The line is ${v.y} ${v.y === 1 ? 'square' : 'squares'} up there, and each square is worth ${w}.`, `${v.y} × ${w} = ${v.y * w}`] },
       slips: (v) => { const w = PLOTS[v.i].w[1]; return [[v.dot * w, 'That’s the dot: what really happened. The prediction is on the line.'], [v.y, `That counts squares. Each one up is worth ${w}.`]] },
     },
     {
@@ -360,7 +362,7 @@ const S2210 = skill('ma.s22.10',
     {
       kind: 'residual from the plot', at: [0, 5, 0],
       make: (r) => until(() => { const f = fitted(r), p = PLOTS[f.i], ds = f.dots.filter(([x, y]) => x > 1 && Number.isInteger(onLine(f.line, x)) && y !== onLine(f.line, x)); if (!ds.length) return null; const [x, y] = r.pick(ds), on = onLine(f.line, x); return { q: `What is the ${RESID} for the dot at ${x} ${p.x}?`, v: { i: f.i, x, y, on }, fig: plotOf(f.i, f.dots, { line: f.line }), num: (y - on) * p.w[1] } }),
-      steps: (v) => { const w = PLOTS[v.i].w[1]; return [`Actual: the dot is ${v.y} ${v.y === 1 ? 'square' : 'squares'} up, ${v.y} × ${w} = ${v.y * w}.`, `Predicted: the line at ${v.x} is ${v.on} ${v.on === 1 ? 'square' : 'squares'} up, ${v.on} × ${w} = ${v.on * w}.`, `The dot is ${v.y > v.on ? 'above the line, so it’s positive' : 'below the line, so it’s negative'}: ${v.y * w} − ${v.on * w} = ${N((v.y - v.on) * w)}`] },
+      steps: (v) => { const w = PLOTS[v.i].w[1]; const up = (k: number) => `${k} ${k === 1 ? 'square' : 'squares'} up${w === 1 ? '' : `, ${k} × ${w} = ${k * w}`}.`; return [`Actual: the dot is ${up(v.y)}`, `Predicted: the line at ${v.x} is ${up(v.on)}`, `The dot is ${v.y > v.on ? 'above the line, so it’s positive' : 'below the line, so it’s negative'}: ${v.y * w} − ${v.on * w} = ${N((v.y - v.on) * w)}`] },
       slips: (v) => { const w = PLOTS[v.i].w[1]; return [[(v.on - v.y) * w, 'That’s predicted minus actual. A dot below the line has a negative residual.'], [v.y - v.on, `That counts squares. Each one up is worth ${w}.`], [v.y * w, 'That’s the actual value. Take the line’s value from it.']] },
     },
     {
@@ -393,7 +395,7 @@ const S2210 = skill('ma.s22.10',
       make(r) {
         const i = r.int(0, GAIN.length - 1), [x, y] = GAIN[i], one = x.slice(0, -1), a = r.int(3, 15), b = until(() => { const b = r.int(5, 40); return b !== a ? b : null }), slope = r.bool(0.6)
         const texts = [`It predicts ${a} more ${y} for each ${one}.`, `It predicts ${b} ${y} at the start, at 0 ${x}.`, `It predicts ${slope ? a : b} ${y} in all.`, `It takes ${slope ? a : b} ${x} for the prediction to go up by 1.`], other = slope ? `It predicts ${a} ${y} at the start, at 0 ${x}.` : `It predicts ${b} more ${y} for each ${one}.`
-        return { q: `A line of fit is ${yOf(a, b)}, for x ${x} and y ${y}. What does the ${slope ? a : b} in it mean?`, v: { i, a, b, slope: Number(slope) }, right: { text: slope ? texts[0] : texts[1], why: slope ? 'It multiplies x, so it’s added once for each 1 that x goes up.' : 'It’s what’s left when x is 0.' }, wrong: [{ text: other, why: slope ? 'The number at the start stands alone. This one multiplies x.' : 'The number that repeats multiplies x. This one stands alone.' }, { text: texts[2], why: 'The prediction changes with x, so no number in the line is the whole of it.' }, { text: texts[3], why: 'That turns it round.' }] }
+        return { q: `A line of fit is ${yOf(a, b)}, for x ${x} and y ${y}. What does the ${slope ? a : b} in it mean?`, v: { i, a, b, slope: Number(slope) }, right: { text: slope ? texts[0] : texts[1], why: slope ? 'It multiplies x, so it’s added once for each 1 that x goes up.' : 'It’s what’s left when x is 0.' }, wrong: [{ text: other, why: slope ? 'The number at the start stands alone. This one multiplies x.' : 'The number that repeats multiplies x. This one stands alone.' }, { text: texts[2], why: 'The prediction changes with x, so no number in the line is the whole of it.' }, { text: texts[3], why: 'That turns it around.' }] }
       },
       steps: (v) => { const [x, y] = GAIN[v.i], one = x.slice(0, -1); return v.slope ? [`The ${v.a} multiplies x, so it’s added again each time x goes up by 1.`, `One more in x is one more ${one}.`, `So: It predicts ${v.a} more ${y} for each ${one}.`] : [`The ${v.b} stands alone, with no x.`, 'When x is 0, it’s all that’s left.', `So: It predicts ${v.b} ${y} at the start, at 0 ${x}.`] },
     },
@@ -436,8 +438,8 @@ const S2214 = skill('ma.s22.14',
     },
     {
       kind: 'back from z', at: [0, 5, 0], told: true,
-      make: (r) => until(() => { const v = model(r), z = 50 * r.int(-5, 5), x = z * v.sd; return z === 0 || x % 100 ? null : { q: `${has(v)} What value, in ${NORMAL[v.i][1]}, has a z-score of ${z2(z)}?`, v: { ...v, z }, num: v.mu + x / 100 } }),
-      steps: (v) => { const x = (v.z * v.sd) / 100; return [`A z-score of ${z2(v.z)} means ${S(scaled(Math.abs(v.z), 2))} standard deviations ${v.z > 0 ? 'above' : 'below'} the mean.`, `That’s ${S(scaled(Math.abs(v.z), 2))} × ${v.sd} = ${Math.abs(x)}.`, `${v.mu} ${v.z > 0 ? '+' : '−'} ${Math.abs(x)} = ${v.mu + x}`] },
+      make: (r) => until(() => { const v = model(r), z = 50 * r.int(-5, 5), x = z * v.sd; return z === 0 || v.sd < 2 || x % 100 ? null : { q: `${has(v)} What value, in ${NORMAL[v.i][1]}, has a z-score of ${z2(z)}?`, v: { ...v, z }, num: v.mu + x / 100 } }),
+      steps: (v) => { const x = (v.z * v.sd) / 100; return [`A z-score of ${z2(v.z)} means ${S(scaled(Math.abs(v.z), 2))} standard ${Math.abs(v.z) === 100 ? 'deviation' : 'deviations'} ${v.z > 0 ? 'above' : 'below'} the mean.`, `That’s ${S(scaled(Math.abs(v.z), 2))} × ${v.sd} = ${Math.abs(x)}.`, `${v.mu} ${v.z > 0 ? '+' : '−'} ${Math.abs(x)} = ${v.mu + x}`] },
       slips: (v) => { const x = (v.z * v.sd) / 100; return [[v.mu - x, `A ${v.z > 0 ? 'positive z-score is above' : 'negative z-score is below'} the mean.`], [Math.abs(x), 'That’s the distance from the mean. Start from the mean and move that far.'], [x, 'That’s the distance from the mean. Start from the mean and move that far.']] },
     },
     {
