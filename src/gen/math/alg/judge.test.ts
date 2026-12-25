@@ -168,6 +168,20 @@ const CASES: Case[] = [
   ['interval-any', 'no solution', { right: ['no solution'], wrong: ['all real numbers', '5 < x < 2', 'x > 0'] }],
   ['interval-any', 'all real numbers', { right: ['all real numbers', 'x < 2 or x ≥ 2'], wrong: ['no solution', 'x > 0', 'x < 2 or x > 2'] }],
   ['interval-any', '−2 ≤ y ≤ 3', { right: ['−2 ≤ y ≤ 3', '3 ≥ y ≥ −2'], wrong: ['−2 ≤ x ≤ 3', 'all real numbers', '−2 ≤ y < 3'] }, 'y'],
+
+  // ---------- circles and parabolas ----------
+  ['circle', '(x − 3)^2 + (y + 2)^2 = 25', {
+    right: ['(x − 3)^2 + (y + 2)^2 = 25', '(x-3)^2+(y+2)^2=25', '25 = (x − 3)^2 + (y + 2)^2', '(y + 2)^2 + (x − 3)^2 = 25', '(3 − x)^2 + (y + 2)^2 = 25', '(x − 3)^2 + (y + 2)^2 = 5^2', '(x − 3)^2 + (y − (−2))^2 = 25'],
+    circle: ['x^2 − 6x + 9 + y^2 + 4y + 4 = 25', 'x^2 + y^2 − 6x + 4y = 12', '(x − 3)^2 + (y + 2)^2 − 25 = 0', '2(x − 3)^2 + 2(y + 2)^2 = 50', '(x − 3)^2 = 25 − (y + 2)^2'],
+    curve: ['(x − 3)^2 + (y + 2)^2'],
+    wrong: ['(x + 3)^2 + (y − 2)^2 = 25', '(x − 3)^2 + (y + 2)^2 = 5', '(x − 3)^2 − (y + 2)^2 = 25', '(x − 2)^2 + (y + 3)^2 = 25', '(3, −2)', '25', '(x − 3) + (y + 2) = 5', '(x − 3)^2 + (y + 2)^2 > 25', ''],
+  }, 'xy'],
+  ['circle', 'x^2 + (y − 1)^2 = 9', { right: ['x^2 + (y − 1)^2 = 9', '(x − 0)^2 + (y − 1)^2 = 9'], wrong: ['x^2 + y^2 = 9', '(x − 1)^2 + y^2 = 9', 'x^2 + (y − 1)^2 = 3'] }, 'xy'],
+  ['curve', 'y = (1/8)(x − 2)^2 + 3', {
+    right: ['y = (1/8)(x − 2)^2 + 3', 'y − 3 = (1/8)(x − 2)^2', '8(y − 3) = (x − 2)^2', '(x − 2)^2 = 8(y − 3)', 'y = (x − 2)^2/8 + 3', 'y = 3 + (1/8)(x − 2)^2', 'y = 0.125(x − 2)^2 + 3'],
+    curve: ['(1/8)(x − 2)^2 + 3'],
+    wrong: ['y = −(1/8)(x − 2)^2 + 3', 'y = (1/2)(x − 2)^2 + 3', 'y = (1/8)(x + 2)^2 + 3', 'y = 8(x − 2)^2 + 3', '3', '(2, 5)', 'y = (1/8)(x − 2) + 3'],
+  }, 'xy'],
 ]
 
 describe('judging typed algebra', () => {
@@ -180,6 +194,18 @@ describe('judging typed algebra', () => {
       expect(got.map((r) => [r.input, judge({ kind: 'math', text: expected, form, letters: letters ?? 'x' }, r.input)])).toEqual(got.map((r) => [r.input, r.verdict]))
     })
   }
+  it('asks for the exact answer when a decimal close to it is typed, only where the question wants a root or π left in', () => {
+    const at = (text: string, form: 'radical' | 'simplest', resp: string, exact = true) => judge({ kind: 'math', text, form, letters: 'π', ...(exact ? { exact: true as const } : {}) }, resp)
+    for (const x of ['8.66', '8.7', '8.660']) expect(at('5√3', 'radical', x), x).toBe('exact')
+    for (const x of ['8', '9', '8.4', '15', '5√2', '√15', '−8.66']) expect(at('5√3', 'radical', x), x).toBe('wrong')
+    expect(at('5√3', 'radical', '√75')).toBe('radical')
+    expect(at('5√3', 'radical', '15/√3')).toBe('rationalize')
+    expect(at('5√3', 'radical', '8.66', false)).toBe('wrong')
+    for (const x of ['37.7', '37.70', '37.699']) expect(at('12π', 'simplest', x), x).toBe('exact')
+    for (const x of ['12', '6π', '144π', '40']) expect(at('12π', 'simplest', x), x).toBe('wrong')
+    expect(at('(5π)/6', 'simplest', '(150π)/180')).toBe('reduce-math')
+    for (const x of ['5π/6', '(5/6)π', '(5π)/6']) expect(at('(5π)/6', 'simplest', x), x).toBe('right')
+  })
   it('has a plain sentence for everything it asks to be fixed', () => {
     for (const note of Object.values(FIX_NOTES)) { expect(note).toMatch(/^[A-Z].*\.$/); expect(note).not.toMatch(/!|—|\byou|bracket/i) }
   })
