@@ -24,6 +24,9 @@ describe('the forms written by hand', () => {
     }
     expect(off).toEqual([]); expect(n).toBeGreaterThan(2400)
   })
+  it('are never guessed at: a verb that may be irregular, and that nobody has looked up, is refused', () => {
+    for (const v of ['erguir', 'roer', 'huir', 'airar', 'hojear', 'bienquerer', 'entretejer']) expect(() => forms(v, 'pres'), v).toThrow(/doesn’t know|not a verb this knows/)
+  })
   it('hold for commands, infinitives and -ndo forms with pronouns joined', () => {
     const off: string[] = []
     for (const [verb, p, ...told] of lines.filter((l) => l.startsWith('> ')).map(cells)) (['tú', 'usted', 'ustedes', 'nosotros'] as const).forEach((who, i) => {

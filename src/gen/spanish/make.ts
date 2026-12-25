@@ -4,7 +4,8 @@
 import { rng } from '../../engine/rng.ts'
 import { form, participle, PERSONS, type Person } from './conjugate.ts'
 import { KINDS, type Drill, type Kind, type Skill } from './kit.ts'
-import { canon, rareIn, tokens } from './words.ts'
+import { rareIn, tokens } from './words.ts'
+import { rightOrder } from './ways.ts'
 import { expand, pretty, targetOf, targets, tidy, withTarget } from './pattern.ts'
 
 export interface Problem {
@@ -32,7 +33,7 @@ export interface Problem {
   /** The whole sentence, with the answer in it. */
   whole: string
   /** What the line is about, and the slip to expect there. */
-  target: { right: string; wrong: string | null } | null
+  target: { right: string; wrong: string | null; cue: string } | null
   why: string
   /** Words past the first thousand, with their meanings. */
   rare: string[]
@@ -82,12 +83,15 @@ function listsOf(s: Skill) {
 /** The sentence at a seed: a written one and a drilled one in turn. */
 const turn = <A, B>(seed: number, a: readonly A[], b: readonly B[]): A | B => (!b.length ? a[seed % a.length] : !a.length ? b[seed % b.length] : seed % 2 ? b[(seed >> 1) % b.length] : a[(seed >> 1) % a.length])
 
+const verbOf = (line: string): string => line.split(' | ')[0].replace(/se$/, '')
 const TOLD: Readonly<Record<Person, string>> = { yo: 'yourself (I)', tú: 'the friend you’re talking to (tú)', él: '', nosotros: 'you and your friends (we)', ellos: '' }
 /** The same thing about someone else. */
 function moved(s: Skill, c: Cellular): Changed {
   const all = listsOf(s).drill.filter((x) => x.verb === c.verb && x.from.who !== c.from.who), to = all[rng(`${s.id}:${c.es}`).int(0, all.length - 1)]
   const name = NAMES[to.from.who][to.from.name][1]
-  return { ask: `Say the same about ${TOLD[to.from.who] || `\`${name === '(ellos)' ? 'ellos' : name}\``}.`, from: withTarget(shownWith(c), (r) => r), es: to.es, why: to.why }
+  // Dormimos is now and it's yesterday: where only the verb would say, the question does.
+  const either = s.drill!.tense === 'pres' && c.from.who === 'nosotros' && form(verbOf(c.verb), 'pres', 'nosotros') === form(verbOf(c.verb), 'pret', 'nosotros')
+  return { ask: `Say the same about ${TOLD[to.from.who] || `\`${name === '(ellos)' ? 'ellos' : name}\``}${either ? ', in the present' : ''}.`, from: withTarget(shownWith(c), (r) => r), es: to.es, why: to.why }
 }
 /** A drilled sentence whose person is only in its pronoun shows it, where the verb alone wouldn't say: él, ellos. */
 const shownWith = (c: Cellular): string => c.es.replace('(ellos)', 'ellos')
@@ -138,10 +142,12 @@ function build(s: Skill, kind: Kind, seed: number): Problem {
     return { ...base, ask: 'Say it in Spanish.', en: l.en, key: modelOf(l.es), answers: expand(l.es), others: 'also' in l && l.also ? expand(l.also) : [], whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }
   }
   if (kind === 'order') {
-    const all = x.said.filter(orderable), l = all[seed % all.length], right = buttons(l.es), r = rng(`${s.id}:${seed}:order`), answers = expand(l.es)
+    const all = x.said.filter(orderable), l = all[seed % all.length], right = buttons(l.es), r = rng(`${s.id}:${seed}:order`)
+    const p: Problem = { ...base, ask: 'Put the words in order.', en: l.en, key: modelOf(l.es), answers: expand(l.es), whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }
+    // Never in an order that's already right.
     let mixed = r.shuffle(right)
-    for (let i = 0; i < 20 && answers.some((a) => canon(a).join(' ') === canon(mixed.join(' ')).join(' ')); i++) mixed = r.shuffle(right)
-    return { ...base, ask: 'Put the words in order.', en: l.en, words: mixed, key: modelOf(l.es), answers, whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }
+    for (let i = 0; i < 40 && rightOrder(p, mixed.join(' ')); i++) mixed = r.shuffle(right)
+    return { ...p, words: mixed }
   }
   const lines = x.said.filter((l) => { const t = targetOf(l.es); return t && (kind === 'form' ? t.cue : t.wrong !== null) })
   if (kind === 'form') {
@@ -149,9 +155,9 @@ function build(s: Skill, kind: Kind, seed: number): Problem {
     return { ...base, ask: 'Fill in the blank.', en: l.en, shown: pretty(withTarget(l.es, () => '___')), cue: t.cue, key: t.right, answers: targets(l.es), whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }
   }
   const l = lines[seed % lines.length], t = targetOf(l.es)!
-  return { ...base, ask: 'One thing is off. Change it so it says what the English says.', en: l.en, shown: pretty(withTarget(l.es, () => t.wrong!)), key: modelOf(l.es), answers: expand(l.es), whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }
+  return { ...base, ask: 'One thing is off. Change it so it says what the English says.', en: l.en, shown: pretty(withTarget(l.es, () => t.wrong!)), key: modelOf(l.es), answers: expand(l.es), others: l.also ? expand(l.also) : [], whole: modelOf(l.es), target: marked(l.es), why: l.why, rare: rareIn(modelOf(l.es)) }
 }
-const marked = (es: string): Problem['target'] => { const t = targetOf(es); return t && { right: tidy(t.right), wrong: t.wrong } }
+const marked = (es: string): Problem['target'] => { const t = targetOf(es); return t && { right: tidy(t.right), wrong: t.wrong, cue: t.cue } }
 
 /** What the answer comes to in words, for the judge and the log. */
 export const typedOf = (p: Problem, a: Answer): string => (p.kind === 'order' ? (a.order ?? []).map((i) => p.words[i]).join(' ') : p.kind === 'means' ? p.choices[a.pick ?? -1] ?? '' : a.typed.trim())

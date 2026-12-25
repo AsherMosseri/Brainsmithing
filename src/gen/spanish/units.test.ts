@@ -50,7 +50,7 @@ for (const u of UNITS) describe(u.title, () => {
         expect(judge(p, keyAnswer(p)), where).toEqual({ v: 'right', printed: [] })
         expect(judge(p, blankAnswer(p)).v, where).not.toBe('right')
         if (k === 'fix') { expect(judge(p, { typed: p.shown }).v, where).toBe('miss'); expect(normal(p.shown), where).not.toBe(normal(p.key)) }
-        if (k === 'order') expect(judge(p, { typed: '', order: p.words.map((_, n) => n) }).v, where).toBe('miss')
+        if (k === 'order') expect(['miss', 'unsure'], where).toContain(judge(p, { typed: '', order: p.words.map((_, n) => n) }).v)
         if (k === 'form') expect(p.shown.split('___'), where).toHaveLength(2)
         if (k === 'means') { expect(p.choices.length).toBeGreaterThanOrEqual(2); expect(new Set(p.choices).size).toBe(p.choices.length); expect(p.why, where).not.toBe('') }
       }
