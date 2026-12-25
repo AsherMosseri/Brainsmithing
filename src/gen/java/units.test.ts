@@ -23,6 +23,18 @@ describe('the units', () => {
   })
 })
 
+describe('code words in a sentence', () => {
+  it('are between backticks where it’s shown, and plain where it’s judged, logged and counted', () => {
+    let marked = 0
+    for (const s of SKILLS) {
+      expect(s.idea.split('`').length % 2, s.id).toBe(1)
+      for (const p of all(s)) { expect(p.asks.split('`').length % 2, s.id).toBe(1); expect(p.asks.replaceAll('`', ''), s.id).toBe(p.draft.ask); if (p.asks !== p.draft.ask) marked++ }
+    }
+    expect(marked).toBeGreaterThan(3000)
+    expect(problem('cs.java.variable', 'write', 0).asks).toMatch(/^Write one line that makes an `int` named `\w+`, for /)
+  })
+})
+
 describe('nothing is used before it’s taught', () => {
   /** All the code a skill shows, its answers filled in. */
   const code = new Map(SKILLS.map((s) => [s.id.slice(8), [`${s.example.code}\n${s.example.beside ?? ''}`, ...all(s).map((p) => `${filled(p, keyAnswer(p)).join('\n')}\n${p.draft.beside ?? ''}`)]]))

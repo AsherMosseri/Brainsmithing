@@ -104,6 +104,10 @@ describe('a question', () => {
     expect(words(ask(check(typing(wrong, { typed: ['int zz = true;'] }), TOOK)))).toContain('One that works')
     expect(words(ask(hint(st)))).toContain('The idea')
   })
+  it('sets code words in the question in the code font, and shows no backtick', () => {
+    const html = ask(on('cs.java.variable', 'write', 0))
+    expect(html).toMatch(/<h1[^>]*>Write one line that makes an <code class="jv-in">int<\/code> named <code class="jv-in">\w+<\/code>/); expect(html).not.toContain('`')
+  })
   it('says what form is wanted when a line works another way, and that it isn’t counted', () => {
     const seed = Array.from({ length: 40 }, (_, i) => i).find((i) => /^\w+ \+= \w+;$/.test(problem('cs.java.shorthand', 'write', i).key[0]))!
     const st = on('cs.java.shorthand', 'write', seed), [, x, y] = /^(\w+) \+= (\w+);$/.exec(problemNow(st).key[0])!
