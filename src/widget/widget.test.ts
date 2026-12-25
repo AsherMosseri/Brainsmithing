@@ -9,7 +9,7 @@ import { WORD_COUNT } from '../subjects/words/catalog.ts'
 import { SPELLING_COUNT } from '../subjects/spelling/catalog.ts'
 import { SUBJECTS } from '../ui/lessons/subjects.ts'
 import { banks, widgetJson } from './index.ts'
-import { fits, makeWidget, toJson, type Banks } from './make.ts'
+import { fits, wordFits, makeWidget, toJson, type Banks } from './make.ts'
 import { NEWS_LINES } from './news.ts'
 import { APP_URL, dayNumber, dayOf, DAYS, faultsIn, LINE, MOST_BYTES, NEWS, type Widget } from './shape.ts'
 
@@ -24,15 +24,15 @@ describe('/widget.json', () => {
     expect(w).toMatchObject({ v: 1, app: 'Brainsmithing', url: APP_URL, built: BUILT.toISOString() })
     expect(w.note).toMatch(/mod days\.length/)
     for (const s of w.subjects) expect(Object.keys(s)).toEqual(['name', 'count', 'unit', 'line', 'url'])
-    for (const n of w.news) expect(Object.keys(n)).toEqual(['date', 'text', 'url'])
+    for (const n of w.news) expect(Object.keys(n)).toEqual(['date', 'title', 'detail', 'url'])
     for (const d of w.days) {
       expect(Object.keys(d)).toEqual(['date', 'word', 'question'])
-      expect(Object.keys(d.word)).toEqual(['word', 'pos', 'say', 'means', 'example', 'url'])
-      expect(Object.keys(d.question)).toEqual(['ask', 'choices', 'answer', 'why', 'url'])
+      expect(Object.keys(d.word)).toEqual(['word', 'pos', 'say', 'meaning', 'example', 'url'])
+      expect(Object.keys(d.question)).toEqual(['subject', 'prompt', 'choices', 'answer', 'why', 'url'])
     }
   })
   it('fits: its lines, and the whole file at any time of the year', () => {
-    for (const x of [...w.subjects.map((s) => s.line), ...w.news.map((n) => n.text)]) expect(x.length, x).toBeLessThanOrEqual(LINE)
+    for (const x of [...w.subjects.map((s) => s.line), ...w.news.map((n) => n.detail)]) expect(x.length, x).toBeLessThanOrEqual(LINE)
     // widgetJson throws when the file is too big; this says how near it comes.
     for (let i = 0; i < 400; i += 5) expect(new TextEncoder().encode(widgetJson(later(i))).length).toBeLessThan(MOST_BYTES)
   })
@@ -51,11 +51,11 @@ describe('/widget.json', () => {
     }
   })
   it('repeats no word or question until the whole bank has come up, across the turn too', () => {
-    const b = banks(), facts = b.facts.filter(fits)
+    const b = banks(), facts = b.facts.filter(fits), kept = b.words.filter(wordFits)
     const words: string[] = [], asks: string[] = []
-    for (let i = 0; i < b.words.length * 2; i += DAYS) for (const d of read(later(i)).days) { words.push(d.word.word); asks.push(d.question.ask) }
+    for (let i = 0; i < b.words.length * 2; i += DAYS) for (const d of read(later(i)).days) { words.push(d.word.word); asks.push(d.question.prompt) }
     const gap = (xs: string[], n: number) => { for (let i = 0; i + n < xs.length; i++) expect(xs[i + n]).toBe(xs[i]); expect(new Set(xs.slice(0, n)).size).toBe(n) }
-    gap(words, b.words.length)
+    gap(words, kept.length)
     gap(asks, facts.length)
   })
   it('isn’t in the order the app teaches words', () => {
@@ -67,9 +67,9 @@ describe('/widget.json', () => {
   it('has each word as it’s met, and each question with its own answer', () => {
     for (const { word, question: q } of w.days) {
       const x = findWord(`vo.${word.word}`)!, e = x.examples[0]
-      expect(word).toMatchObject({ say: x.say, means: x.means, example: `${e.before}${e.form}${e.after}` })
+      expect(word).toMatchObject({ say: x.say, meaning: x.means, example: `${e.before}${e.form}${e.after}` })
       expect(word.example).not.toMatch(/[{}[\]|]/)
-      const f = allFacts().find((y) => y.ask === q.ask)!
+      const f = allFacts().find((y) => y.ask === q.prompt)!
       expect(findFact(f.id)!.right).toBe(q.choices[q.answer])
       expect([...q.choices].sort()).toEqual([f.right, ...f.wrong].sort())
       expect(q.why).toBe(f.why)
@@ -77,8 +77,9 @@ describe('/widget.json', () => {
     // The answer isn't always in one place.
     expect(new Set(w.days.map((d) => d.question.answer)).size).toBeGreaterThan(2)
   })
-  it('leaves most of the facts short enough to show', () => {
-    expect(allFacts().filter(fits).length / allFacts().length).toBeGreaterThan(0.7)
+  it('has half a year of facts and a year of words short enough to show', () => {
+    expect(allFacts().filter(fits).length).toBeGreaterThan(183)
+    expect(allWords().filter(wordFits).length).toBeGreaterThan(300)
   })
   it('opens real pages', () => {
     const urls = [...w.subjects.map((s) => s.url), ...w.news.map((n) => n.url), ...w.days.flatMap((d) => [d.word.url, d.question.url]), ...NEWS_LINES.map((n) => APP_URL + pathOf(n.screen))]
@@ -125,10 +126,10 @@ describe('the news', () => {
   })
   it('is the newest few, newest first, and every line kept would do', () => {
     expect(w.news).toHaveLength(NEWS)
-    expect(w.news.map((n) => n.text)).toEqual(NEWS_LINES.slice(0, NEWS).map((n) => n.text))
+    expect(w.news.map((n) => n.title)).toEqual(NEWS_LINES.slice(0, NEWS).map((n) => n.title))
     for (let i = 0; i < NEWS_LINES.length; i += NEWS) expect(faultsIn(makeWidget({ ...banks(), news: NEWS_LINES.slice(i) }, BUILT))).toEqual([])
     expect(NEWS_LINES.map((n) => n.date)).toEqual(NEWS_LINES.map((n) => n.date).sort().reverse())
-    expect(new Set(NEWS_LINES.map((n) => n.text)).size).toBe(NEWS_LINES.length)
+    expect(new Set(NEWS_LINES.map((n) => n.title + n.detail)).size).toBe(NEWS_LINES.length)
   })
 })
 
@@ -138,20 +139,20 @@ describe('a file that isn’t right', () => {
   it('is never written from an empty or a short bank', () => {
     expect(file({})).not.toThrow()
     expect(file({ words: [] })).toThrow(/0 words/)
-    expect(file({ words: allWords().slice(0, DAYS - 1) })).toThrow(/59 words/)
+    expect(file({ words: allWords().filter(wordFits).slice(0, DAYS - 1) })).toThrow(/59 words/)
     expect(file({ facts: [] })).toThrow(/0 questions/)
     expect(file({ subjects: [] })).toThrow(/no subjects/)
     expect(file({ news: [] })).toThrow(/0 news/)
     expect(file({ subjects: banks().subjects.map((s) => (s.name === 'Riddles' ? { ...s, count: 0 } : s)) })).toThrow(/Riddles has nothing in it/)
   })
   it('is never written with a part missing or too long', () => {
-    expect(file({ words: without('means') })).toThrow(/the word’s means is missing/)
+    expect(file({ words: without('means') })).toThrow(/the word’s meaning is missing/)
     expect(file({ words: without('examples') })).toThrow(/the word’s example is missing/)
     expect(file({ facts: allFacts().map((f) => ({ ...f, why: '' })) })).toThrow(/the reason is missing/)
-    expect(file({ news: [{ ...NEWS_LINES[0], text: 'x'.repeat(LINE + 1) }] })).toThrow(/over 60/)
+    expect(file({ news: [{ ...NEWS_LINES[0], detail: 'x'.repeat(LINE + 1) }] })).toThrow(/over 60/)
     expect(file({ news: [{ ...NEWS_LINES[0], date: '2026-13-01' }] })).toThrow(/no real date/)
     expect(file({ news: [NEWS_LINES.at(-1)!, NEWS_LINES[0]] })).toThrow(/newer than the one before/)
-    expect(file({ words: allWords().map((x) => ({ ...x, means: x.means.repeat(20) })) })).toThrow(/bytes, over/)
+    expect(file({ words: allWords().map((x) => ({ ...x, examples: x.examples.map((e) => ({ ...e, after: 'x'.repeat(900) })) })) })).toThrow(/bytes, over/)
   })
   it('has its days checked, one by one', () => {
     const bad = (change: (x: Widget) => void) => { const x = structuredClone(w); change(x); return faultsIn(x).join('; ') }

@@ -4,23 +4,23 @@
 /** "2026-12-25". */
 export type Day = string
 export interface WidgetSubject { name: string; count: number; unit: string; line: string; url: string }
-export interface WidgetNews { date: Day; text: string; url: string }
-export interface WidgetWord { word: string; pos: string; say?: string; means: string; example: string; url: string }
-export interface WidgetQuestion { ask: string; choices: string[]; answer: number; why: string; url: string }
+export interface WidgetNews { date: Day; title: string; detail: string; url: string }
+export interface WidgetWord { word: string; pos: string; say?: string; meaning: string; example: string; url: string }
+export interface WidgetQuestion { subject: string; prompt: string; choices: string[]; answer: number; why: string; url: string }
 export interface WidgetDay { date: Day; word: WidgetWord; question: WidgetQuestion }
 export interface Widget { v: 1; app: string; url: string; built: string; note: string; subjects: WidgetSubject[]; news: WidgetNews[]; days: WidgetDay[] }
 
 export const APP_URL = 'https://brainsmithing.vercel.app'
 export const DAYS = 60
 export const NEWS = 8
-/** The longest a subject's line and a news item can be, in characters. */
-export const LINE = 60
+/** The longest a subject's line and a news item's detail can be, in characters, and a news item's title. */
+export const LINE = 60, TITLE = 24
 /**
  * The longest a question's parts can be, in characters. A widget is about 40
- * across, so this is a question of two or three lines and choices of one. The
+ * across, so this is a question of two lines and choices of half a line. The
  * facts over it still come up in the app, and never here.
  */
-export const ROOM = { ask: 90, choice: 28, why: 130 } as const
+export const ROOM = { prompt: 66, choice: 22, why: 130, meaning: 60 } as const
 /** Under 48 KB, counted in bytes: a widget is given little memory and little time. */
 export const MOST_BYTES = 48_000
 
@@ -50,23 +50,25 @@ export function faultsIn(w: Widget): string[] {
 
   if (!w.news.length || w.news.length > NEWS) out.push(`${w.news.length} news items, not 1 to ${NEWS}`)
   w.news.forEach((n, i) => {
-    text('a news item', n.text, LINE)
-    url(`news “${n.text}”`, n.url)
+    text('a news item’s title', n.title, TITLE)
+    text('a news item’s detail', n.detail, LINE)
+    url(`news “${n.title}”`, n.url)
     const at = new Date(`${n.date}T00:00:00Z`)
-    if (Number.isNaN(at.getTime()) || dayOf(dayNumber(at)) !== n.date) out.push(`news “${n.text}” has no real date: ${n.date}`)
-    if (i > 0 && n.date > w.news[i - 1].date) out.push(`news “${n.text}” is newer than the one before it`)
+    if (Number.isNaN(at.getTime()) || dayOf(dayNumber(at)) !== n.date) out.push(`news “${n.title}” has no real date: ${n.date}`)
+    if (i > 0 && n.date > w.news[i - 1].date) out.push(`news “${n.title}” is newer than the one before it`)
   })
 
   const first = dayNumber(new Date(w.built)) - 1
   if (w.days.length !== DAYS) out.push(`${w.days.length} days, not ${DAYS}`)
   twice('a word', w.days.map((d) => d.word.word))
-  twice('a question', w.days.map((d) => d.question.ask))
+  twice('a question', w.days.map((d) => d.question.prompt))
   w.days.forEach(({ date, word, question: q }, i) => {
     if (date !== dayOf(first + i)) out.push(`day ${i} is ${date}, not ${dayOf(first + i)}`)
-    for (const k of ['word', 'pos', 'means', 'example'] as const) text(`${date}: the word’s ${k}`, word[k])
+    for (const k of ['word', 'pos', 'meaning', 'example'] as const) text(`${date}: the word’s ${k}`, word[k], k === 'meaning' ? ROOM.meaning : undefined)
     if (word.say !== undefined) text(`${date}: how the word’s said`, word.say)
     url(`${date}: the word`, word.url)
-    text(`${date}: the question`, q.ask, ROOM.ask)
+    text(`${date}: the question’s subject`, q.subject)
+    text(`${date}: the question`, q.prompt, ROOM.prompt)
     text(`${date}: the reason`, q.why, ROOM.why)
     for (const c of q.choices) text(`${date}: a choice`, c, ROOM.choice)
     if (q.choices.length < 2 || new Set(q.choices).size !== q.choices.length) out.push(`${date}: not two or more different choices`)

@@ -11,10 +11,10 @@
 | `built` | When the file was written, in UTC |
 | `note` | How the days repeat, for whoever reads the file |
 | `subjects` | Each subject's `name`, `count` and `unit` ("24", "skills"), a `line` on it, and the page it opens (`url`) |
-| `news` | Up to 8 items, newest first: `date`, `text`, `url` |
+| `news` | Up to 8 items, newest first: `date`, `title`, `detail`, `url` |
 | `days` | 60 days in a row, each with its `date`, a `word` and a `question` |
 
-A `word` is as the app shows it when it's met: `word`, `pos` ("verb", "noun", "adjective"), `say`, `means` (its first sense) and `example` (its first). A `question` is a trivia fact: `ask`, 2 to 4 `choices`, `answer` (the right one's place, from 0) and `why`.
+A `word` is as the app shows it when it's met: `word`, `pos` ("verb", "noun", "adjective"), `say`, `meaning` (its first sense) and `example` (its first). A `question` is a trivia fact: `subject` ("Trivia"), `prompt`, 2 to 4 `choices`, `answer` (the right one's place, from 0) and `why`.
 
 It's about 38 KB (12 compressed), and never over 48.
 
@@ -23,12 +23,12 @@ It's about 38 KB (12 compressed), and never over 48.
 - **They start the day before the build,** in UTC, so there's one for wherever the reader is. The reader looks up its own date.
 - **After the last day they start over:** `days[(whole days since days[0].date) mod days.length]`. A new build comes sooner than that, most of the time.
 - **A date keeps its word and question** from one build to the next. Its place comes from the date alone, in one mixed order of the bank. When words or facts are added, the order changes, and so can today's.
-- **Nothing comes twice** until the whole bank has: 393 words, and the 340 or so facts that are short enough.
+- **Nothing comes twice** until the whole bank has: the 390 or so words and 200 or so facts that are short enough.
 - **It isn't the order the app teaches in,** so the word on the widget is only now and then the one the learner would meet next.
 
 ## Adding to it
 
-- **News is by hand.** Add a line on top of `src/widget/news.ts`: the day it went live (US Eastern time), at most 60 characters, the screen it opens, and the subjects it's about. A test fails while a subject has no line.
+- **News is by hand.** Add a line on top of `src/widget/news.ts`: the day it went live (US Eastern time), a title of at most 24 characters and a line of at most 60, the screen it opens, and the subjects it's about. A test fails while a subject has no line.
 - **A new lesson subject comes by itself,** from the Lessons page's list. If its line there is over 60 characters, the build says so: put a shorter one in `SHORTER` in `src/widget/subjects.ts`.
 - **Any other new subject** needs a line in `src/widget/subjects.ts`. A test names the folder that has none.
 - **Counts and days need nothing.** They're read from the subjects' own lists.

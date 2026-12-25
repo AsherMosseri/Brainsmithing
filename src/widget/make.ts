@@ -18,15 +18,17 @@ const POS: Readonly<Record<Word['pos'], string>> = { v: 'verb', n: 'noun', adj: 
 /** A word as it's shown when it's met: its first sense and its first example. */
 function wordOf(w: Word): WidgetWord {
   const e = w.examples[0]
-  return { word: w.word, pos: POS[w.pos], ...(w.say ? { say: w.say } : {}), means: w.means, example: e ? e.before + e.form + e.after : '', url: urlOf('home') }
+  return { word: w.word, pos: POS[w.pos], ...(w.say ? { say: w.say } : {}), meaning: w.means, example: e ? e.before + e.form + e.after : '', url: urlOf('home') }
 }
 /** A fact as a question, its choices in an order that's the date's own. */
 function questionOf(f: Fact, day: number): WidgetQuestion {
   const { options, text } = makeFact(f.id, day).answer
-  return { ask: f.ask, choices: options.map((o) => o.text), answer: options.findIndex((o) => o.text === text), why: f.why, url: urlOf('games') }
+  return { subject: 'Trivia', prompt: f.ask, choices: options.map((o) => o.text), answer: options.findIndex((o) => o.text === text), why: f.why, url: urlOf('games') }
 }
 /** Short enough for a small screen (ROOM). */
-export const fits = (f: Fact): boolean => f.ask.length <= ROOM.ask && f.why.length <= ROOM.why && [f.right, ...f.wrong].every((c) => c.length <= ROOM.choice)
+export const fits = (f: Fact): boolean => f.ask.length <= ROOM.prompt && f.why.length <= ROOM.why && [f.right, ...f.wrong].every((c) => c.length <= ROOM.choice)
+
+export const wordFits = (w: Word): boolean => w.means.length <= ROOM.meaning
 
 /**
  * The bank in one mixed order, the same at every build, so a date's place in it
@@ -41,11 +43,11 @@ function mixed<T>(what: string, all: readonly T[]): (day: number) => T {
 }
 
 export function makeWidget({ words, facts, subjects, news }: Banks, built: Date): Widget {
-  const word = mixed('words', words), fact = mixed('questions', facts.filter(fits)), first = dayNumber(built) - 1
+  const word = mixed('words', words.filter(wordFits)), fact = mixed('questions', facts.filter(fits)), first = dayNumber(built) - 1
   return {
     v: 1, app: 'Brainsmithing', url: APP_URL, built: built.toISOString(), note: NOTE,
     subjects: subjects.map(({ name, count, unit, line, screen }) => ({ name, count, unit, line, url: urlOf(screen) })),
-    news: news.slice(0, NEWS).map(({ date, text, screen }) => ({ date, text, url: urlOf(screen) })),
+    news: news.slice(0, NEWS).map(({ date, title, detail, screen }) => ({ date, title, detail, url: urlOf(screen) })),
     // From the day before, for whoever's day hasn't turned yet.
     days: Array.from({ length: DAYS }, (_, i) => first + i).map((n) => ({ date: dayOf(n), word: wordOf(word(n)), question: questionOf(fact(n), n) })),
   }

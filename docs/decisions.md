@@ -1054,7 +1054,7 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 
 **321. A date's word and question come from the date, in one fixed mixed order.** No state is kept, a new build says the same of a day as the last one did, and nothing repeats until the whole bank has come up. The app teaches words in the bank's order, so the widget doesn't. A static file can't know which word the learner is at, so now and then it will show the next one.
 
-**322. Long facts are left out of the widget, not cut.** At most 90 characters for the question, 28 for a choice and 130 for the reason. That leaves most of the 400.
+**322. Long facts are left out of the widget, not cut.** At most 66 characters for the question, 22 for a choice and 130 for the reason, which is what a small widget has room for. That leaves about half of the 400, more than half a year without a repeat. Words whose meaning runs past 60 are left out too.
 
 **323. The build makes it with Vite's own loader, apart from the app's bundle.** The app's main file is the same to the byte. A missing or empty part stops the build, so a broken file never goes out and the last good one stays up.
 
