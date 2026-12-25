@@ -100,7 +100,7 @@ const S1813 = skill('ma.s18.13',
     kite('kite', false, 2), kite('kite end', true, 2),
     {
       kind: 'name it', at: [0, 0, 3],
-      make(r) { const i = r.int(0, FACTS.length - 1), [q, right, wrong, why] = FACTS[i]; return { q: `A four-sided shape: ${q[0].toLowerCase()}${q.slice(1)}. What’s its most exact name?`, v: { i }, right: { text: right, why }, wrong: wrong.map((w) => ({ text: w, why: OF_KIND[w] })) } },
+      make(r) { const i = r.int(0, FACTS.length - 1), [q, right, wrong, why] = FACTS[i]; return { q: `A four-sided shape: ${q[0].toLowerCase()}${q.slice(1)}. What’s its exact name?`, v: { i }, right: { text: right, why }, wrong: wrong.map((w) => ({ text: w, why: OF_KIND[w] })) } },
       same: (v) => ['fact', v.i],
       steps(v, p) { const [, right, , why] = FACTS[v.i]; return [why, OF_KIND[right], `So the answer is: ${choice(p)}.`] },
     },

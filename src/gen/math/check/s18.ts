@@ -214,7 +214,7 @@ export const CHECK_S18: Record<string, Checker> = {
       return frac(Math.round(angleAt(at[want[0]], at[want[1]], at[want[2]])))
     }],
     [/^([A-Z]{4}) is a kite\. How many degrees is angle ([A-Z])\?$/, (name, want) => { const f = seen(d), sides = f.sides.map((g) => [...g[0]].find((c) => g[1].includes(c))!), equal = [...name].filter((c) => !sides.includes(c)), known = (c: string) => (f.hasAngle(c) && f.angle(c) !== '?' ? count(f.angle(c)) : null), side = known(equal[0]) ?? known(equal[1]); return equal.includes(want) ? (side !== null ? frac(side) : frac(360 - known(sides[0])! - known(sides[1])!, 2)) : frac(360 - 2 * side! - known(sides.find((c) => c !== want)!)!) }],
-    [/^A four-sided shape: (.+)\. What’s its most exact name\?$/, (what) => {
+    [/^A four-sided shape: (.+)\. What’s its exact name\?$/, (what) => {
       const has4 = (re: RegExp) => re.test(what)
       if (has4(/exactly one pair/)) return 'Trapezoid'
       if (has4(/side by side/) || has4(/only one .*diagonal|one diagonal/)) return 'Kite'
