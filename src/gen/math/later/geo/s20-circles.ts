@@ -3,8 +3,8 @@
 // shapes with every corner on a circle. Every circle here is drawn to scale.
 
 import {
-  figure, frac, gcd, m, N, over, polar, S, skill, str, sum, TRIPLES, until,
-  type At, type Figure, type FigureAngle, type FigureSide, type Frac, type FullMaker, type R, type Wrong,
+  D, figure, fmul, frac, gcd, m, N, over, polar, S, skill, str, sum, TRIPLES, until,
+  type At, type Figure, type FigureAngle, type FigureSide, type Frac, type FullMaker, type R, type Vals, type Wrong,
 } from './kit.ts'
 
 /** Places on a circle of radius 10 around O, by their directions in degrees. */
@@ -154,6 +154,7 @@ function spread(at: Record<string, At>, [p, a, b]: readonly [string, string, str
 
 /** A fraction of π as it's written: "(5π)/6", "2π", "π/4". The parentheses put the whole top over the bottom. */
 const pi = (f: Frac): string => { const top = f.p === 1n ? 'π' : `${S(Number(f.p))}π`; return f.q === 1n ? top : `${f.p === 1n ? top : `(${top})`}/${f.q}` }
+const arcOf = (v: Vals): Frac => frac(v.rad * v.p, v.q)
 const PI_FORM = { form: 'simplest', letters: 'π', exact: true } as const
 const S2009 = skill('ma.s20.09',
   'Measuring angles by the arc they cut off, in terms of π.',
@@ -173,9 +174,9 @@ const S2009 = skill('ma.s20.09',
     },
     {
       kind: 'whole radians', at: [0, 4, 0],
-      make(r) { const rad = r.int(2, 20), t = until(() => { const f = frac(r.int(1, 12), r.pick([1, 1, 2, 4, 5])); return f.p * 2n > f.q && f.p < 6n * f.q && f.q * f.q !== f.p * f.p ? f : null }), arc = frac(BigInt(rad) * t.p, t.q); return arc.q === 1n || arc.q === 2n ? { q: `An arc is ${dec(arc)} long on a circle with radius ${rad}. How many radians is its angle?`, v: { rad, arc: Number(arc.p), over: Number(arc.q) }, num: t } : this.make(r, 2) },
-      steps(v) { const a = frac(v.arc, v.over); return ['An angle in radians is how many times the radius fits along its arc.', `So divide the arc by the radius: ${m(`${dec(a)} ÷ ${v.rad} = ${N(frac(v.arc, v.over * v.rad))}`)}`] },
-      slips: (v) => [[frac(v.over * v.rad, v.arc), 'That’s upside down. Divide the arc by the radius.'], [frac(v.arc * v.rad, v.over), 'That multiplies. Divide the arc by the radius.'], [frac(v.arc, 2 * v.over * v.rad), 'That divides by the diameter. Use the radius.']],
+      make: (r) => until(() => { const rad = r.int(2, 20), t = frac(r.int(1, 24), r.pick([1, 1, 2, 4, 5])), arc = fmul(frac(rad), t); return 2n * t.p > t.q && t.p < 6n * t.q && t.p !== t.q && arc.q <= 2n ? { q: `An arc is ${S(D(arc))} long on a circle with radius ${rad}. How many radians is its angle${t.q === 1n ? '' : ', as a decimal'}?`, v: { rad, p: Number(t.p), q: Number(t.q) }, num: t } : null }),
+      steps: (v) => ['An angle in radians is how many times the radius fits along its arc.', `So divide the arc by the radius: ${S(D(arcOf(v)))} ÷ ${v.rad} = ${S(D(frac(v.p, v.q)))}`],
+      slips: (v) => [[frac(v.q, v.p), 'That’s upside down. Divide the arc by the radius.'], [fmul(arcOf(v), frac(v.rad)), 'That multiplies. Divide the arc by the radius.'], [frac(v.p, 2 * v.q), 'That divides by the diameter. Use the radius.']],
     },
     {
       kind: 'arc length', at: [0, 0, 5],
@@ -190,7 +191,6 @@ const S2009 = skill('ma.s20.09',
       slips: (v): Wrong[] => [[pi(frac(v.rad * v.rad * v.p, v.q)), 'That leaves out the half.'], [pi(frac(v.rad * v.p, v.q)), 'That’s the length of the curved edge. The area uses the radius squared, and a half.'], [pi(frac(v.rad * v.p, 2 * v.q)), 'Square the radius first.']],
     },
   ])
-function dec(f: Frac): string { return f.q === 1n ? S(Number(f.p)) : N(f) }
 
 // ---------- 20.10 Cyclic quadrilaterals ----------
 

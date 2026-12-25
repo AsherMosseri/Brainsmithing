@@ -241,7 +241,7 @@ const told = (code: string): Told => { const [k, a, b] = code.split(' '); return
 const both = (one: (r: R) => string, two: (r: R) => string) => (r: R): Ask => until(() => {
   const codes = [one(r), two(r)], [f, g] = codes.map(told), p: At = [signed(r, 1, 8), signed(r, 1, 8)], mid = clean(f.f(p)), end = clean(g.f(mid)), other = clean(f.f(g.f(p)))
   if (Math.abs(p[0]) === Math.abs(p[1]) || !big(mid, 14) || !big(end, 14) || same(p, end) || (codes[0][0] !== 's' && same(other, end))) return null
-  const q = `${m(pt(...p))} ${f.say}, then ${g.say}. Where does it end up?`
+  const q = `${m(pt(...p))} ${f.say}, then ${g.say}. What point is it at?`
   return { q, v: { x: p[0], y: p[1], codes }, ...pair(pt(...end)) }
 })
 const twoSteps = (v: Vals, p: Problem): string[] => { const [f, g] = (p.params.codes as string[]).map(told), mid = clean(f.f(at(v))), end = clean(g.f(mid)); return ['Do them one at a time, in the order given.', `${f.how}: ${m(pt(...at(v)))} goes to ${m(pt(...mid))}.`, `${g.how}: ${m(pt(...mid))} goes to ${m(pt(...end))}.`] }
@@ -254,8 +254,8 @@ function asOne(r: R): Ask {
   const k = r.int(0, 5), d = r.int(2, 6), a = r.int(-4, 3)
   const T = (q: number) => (q === 2 ? 'A 180° turn about the origin' : `A ${TURNS[q]} turn about the origin`), F = (l: Mirror) => `A reflection over ${called(l)}`, S = (dx: number, dy: number) => `A slide ${step(dx, dy)}`
   const cases: [string, string, string[], string][] = [
-    ['is reflected over the x-axis, then over the y-axis', T(2), [F(['swap', 0]), T(1), F(['anti', 0])], 'y changes sign and then x does, so both signs have changed.'],
-    ['is reflected over the y-axis, then over the x-axis', T(2), [F(['swap', 0]), T(-1), F(['anti', 0])], 'x changes sign and then y does, so both signs have changed.'],
+    ['is reflected over the x-axis, then over the y-axis', T(2), [F(['swap', 0]), T(1), F(['anti', 0])], 'First y changes sign and then x does, so both signs have changed.'],
+    ['is reflected over the y-axis, then over the x-axis', T(2), [F(['swap', 0]), T(-1), F(['anti', 0])], 'First x changes sign and then y does, so both signs have changed.'],
     ['is reflected over the line `y = x`, then over the x-axis', T(-1), [T(1), T(2), F(['anti', 0])], 'The numbers swap, and then the new second one changes sign.'],
     ['is reflected over the line `y = x`, then over the y-axis', T(1), [T(-1), T(2), F(['anti', 0])], 'The numbers swap, and then the new first one changes sign.'],
     [`is reflected over the line ${m(`x = ${N(a)}`)}, then over ${m(`x = ${N(a + d)}`)}`, S(2 * d, 0), [S(d, 0), S(-2 * d, 0), F(['x', a + 2 * d])], `Two flips over upright lines ${d} apart leave it facing the way it did, twice that far along.`],

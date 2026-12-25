@@ -48,7 +48,7 @@ const S2001 = skill('ma.s20.01',
     },
     {
       kind: 'half', at: [0, 4, 0], tight: true,
-      make(r) { const n = trio(r), c = r.int(3, 40); return { q: `How long is ${named(n, 'a')}?`, v: { c }, fig: special(r, n, 30, { a: '?', c: String(c) }), num: frac(c, 2) } },
+      make(r) { const n = trio(r), c = 2 * r.int(2, 24); return { q: `How long is ${named(n, 'a')}?`, v: { c }, fig: special(r, n, 30, { a: '?', c: String(c) }), num: frac(c, 2) } },
       steps: (v) => [THIRD, `The longest side is ${v.c}, so this one is ${over(v.c, 2)}`],
       slips: (v) => [[2 * v.c, 'That doubles it. The side across from 30° is shorter than the longest side, not longer.'], [frac(v.c, 3), 'It’s half of the longest side, not a third.'], [v.c, 'That’s the longest side. The one across from 30° is half of it.']],
     },
@@ -238,7 +238,7 @@ const S2006 = skill('ma.s20.06',
   [
     {
       kind: 'with 30°', at: [1, 0, 0], tight: true,
-      make(r) { const [a, b] = twoOf(r, 4, 20); return { q: 'What is the triangle’s area, in square units? Use sin 30° = 1/2.', v: { a, b }, fig: wedge(r, trio(r), b, a, 30), num: frac(a * b, 4) } },
+      make(r) { const [a, b] = until(() => { const x = twoOf(r, 4, 20); return (x[0] * x[1]) % 4 ? null : x }); return { q: 'What is the triangle’s area, in square units? Use sin 30° = 1/2.', v: { a, b }, fig: wedge(r, trio(r), b, a, 30), num: frac(a * b, 4) } },
       steps: (v) => [`The two sides are ${v.b} and ${v.a}, and the 30° angle is between them.`, `The height is ${v.a} times the sine of the angle: ${m(`${v.a} × 1/2 = ${N(frac(v.a, 2))}`)}.`, `The area is half of side times height: ${m(`1/2 × ${v.b} × ${N(frac(v.a, 2))} = ${N(frac(v.a * v.b, 4))}`)}`],
       slips: (v) => [[frac(v.a * v.b, 2), 'That leaves out the sine, or the half. Take half for the triangle and half again for sin 30°.'], [v.a * v.b, 'That’s a rectangle with those sides. Multiply by the sine of the angle, and by a half.'], [15 * v.a * v.b, 'Multiply by the sine of 30°, which is 1/2, not by 30.']],
     },

@@ -51,9 +51,9 @@ const full = (n: number, k: number) => { let c = 0; while ((c + 1) * k <= n) c++
 const over = (n: number, k: number) => { while (n >= k) n -= k; return n }
 
 /** The one whole number from 0 up that makes a story true. */
-function seek(ok: (k: number) => boolean): number {
+function seek(ok: (k: number) => boolean, most = 1500): number {
   const hits: number[] = []
-  for (let k = 0; k <= 1500 && hits.length < 2; k++) if (ok(k)) hits.push(k)
+  for (let k = 0; k <= most && hits.length < 2; k++) if (ok(k)) hits.push(k)
   if (hits.length !== 1) throw new Error(`${hits.length ? 'more than one' : 'no'} number fits`)
   return hits[0]
 }
@@ -70,6 +70,21 @@ const each = (p: number, u: number, q: number, w: number): number => { for (let 
 /** The reading after n steps, one step at a time from the first; before any steps, `first`. */
 const at = (p: number, u: number, q: number, w: number, n: number): number => { const s = each(p, u, q, w); let v = u; for (let i = p; i < n; i++) v += s; return v }
 const first = (p: number, u: number, q: number, w: number): number => { const s = each(p, u, q, w); let v = u; for (let i = p; i > 0; i--) v -= s; return v }
+
+/** So many in every square of an l by w grid, a row at a time. */
+const filled = (l: number, w: number, each: number): number => { let sum = 0; for (let row = 0; row < w; row++) sum += l * each; return sum }
+const share = (total: number, size: number): number => seek((k) => k * size === total, 20_000)
+/** A round thing's area times how far it goes, times how much is in each unit, to the nearest whole number. */
+const round = (r: number, h: number, each: number, pi: number): number => { const v = pi * r * r * h * each; if (Math.abs((v % 1) - 0.5) < 0.05) throw new Error('too close to halfway'); return Math.round(v) }
+
+const RAD = Math.PI / 180
+/** To the nearest whole number, when it's clear which one that is. */
+const tenthless = (x: number): number => { if (Math.abs((x % 1) - 0.5) < 0.05) throw new Error('too close to halfway'); return Math.round(x) }
+/** Up, for so far along the ground; along the ground, for so far up; and the angle for both. */
+const rise = (k: number, a: number): number => tenthless((k * Math.sin(a * RAD)) / Math.cos(a * RAD))
+const run = (k: number, a: number): number => rise(k, 90 - a)
+const lifted = (k: number, a: number, e: number): number => tenthless(k * Math.tan(a * RAD) + e)
+const slopeOf = (up: number, along: number): number => tenthless(Math.atan2(up, along) / RAD)
 
 export const STORIES = {
   'ma.s1.07': reader([
@@ -625,5 +640,96 @@ export const STORIES = {
     ['almonds that cost # a pound with raisins that cost # a pound. It makes # pounds that cost #', (a, b, n, m) => pair((x, y) => x + y === n && a * x + b * y === m * n)[0]],
     ['One drink is # percent juice and another is # percent juice. Mixing some of each makes # liters that are # percent', (a, b, n, m) => pair((x, y) => x + y === n && a * x + b * y === m * n)[0]],
     ['The two digits of a number add up to #. Swapping the digits makes the number # bigger', (n, d) => seek((k) => { const t = Math.floor(k / 10), u = k % 10; return k > 9 && k < 100 && t + u === n && 10 * u + t - k === d })],
+  ]),
+  'ma.s17.17': reader([
+    ['A garden bed is # feet long and # feet wide. It has # lettuce plants', filled],
+    ['A crowd fills a street # yards long and # yards wide. There are about # people', filled],
+    ['Solar panels cover part of a roof, # meters by # meters. In full sun they make # watts', filled],
+    ['A light-up sign is # feet wide and # feet tall. It has # small lights', filled],
+    ['count about # clover flowers .. # meters long and # meters wide', (d, l, w) => filled(l, w, d)],
+    ['A mosaic wall is # feet long and # feet high. Each square foot takes # tiles', filled],
+    ['Grass seed goes down at # grams .. # meters long and # meters wide', (d, l, w) => filled(l, w, d)],
+    ['A small screen is # inches wide and # inches tall. It has # pixels', filled],
+    ['A county has # people. It covers # square miles', share],
+    ['An orchard has # apple trees on # acres', share],
+    ['A lump of metal has a volume of # cubic centimeters. Its mass is # grams', (v, m) => share(m, v)],
+    ['count # puffins on a small island. The island is # acres', share],
+    ['A library wall has # square feet of shelf front. It holds # thin comics', (v, m) => share(m, v)],
+    ['honeycomb has an area of # square inches. It has about # cells', (v, m) => share(m, v)],
+    ['A town covers # square kilometers. # people live there', (v, m) => share(m, v)],
+    ['foam cube for a gym pit has a volume of # cubic feet. Its mass is # ounces', (v, m) => share(m, v)],
+    ['A solid aluminum block is # cm long, # cm wide and # cm high. Aluminum’s density is # grams', '(D × A) × (B × C)'],
+    ['A sheet of glass is # cm by # cm, and # cm thick. The density of glass is # grams', '(D × A) × (B × C)'],
+    ['an oak board # cm long, # cm wide and # cm thick .. density is about # grams', '(D × A) × (B × C)'],
+    ['A block of ice for carving is # cm by # cm by # cm. Ice has a density of about # grams', '(D × A) × (B × C)'],
+    ['A granite paving stone is # cm long, # cm wide and # cm thick. Granite has about # grams', '(D × A) × (B × C)'],
+    ['a balsa block # cm long, # cm wide and # cm thick. Balsa’s density is about # grams', '(D × A) × (B × C)'],
+    ['A concrete step is # meters long, # meters wide and # meter.. high. Concrete has a mass of # kilograms', '(D × A) × (B × C)'],
+    ['A fish tank at an aquarium is # feet long, # feet wide and # feet deep inside. Each cubic foot holds about # gallons', '(D × A) × (B × C)'],
+    ['no more than # deer for each square mile. The park’s herd has # deer', (d, m) => share(m, d)],
+    ['A music festival plans on # people .. It sells # lawn tickets', (d, m) => share(m, d)],
+    ['A copper statue has a mass of # grams. Copper’s density is about # grams', share],
+    ['Strawberry plants need room: # plants for each square meter. .. has # plants', (d, m) => share(m, d)],
+    ['A block of clay has a mass of # grams and a density of # grams .. Its base is # cm by # cm', (m, d, l, w) => seek((h) => Math.round(l * w * h * d * 10) === m * 10)],
+    ['A block of wax is # cm long and # cm wide. Its mass is # grams, and wax has a density of about # grams', (l, w, m, d) => seek((h) => Math.round(l * w * h * d * 10) === m * 10)],
+    ['Dry sand has a density of # grams .. A tray # cm long and # cm wide holds # grams', (d, l, w, m) => seek((h) => Math.round(l * w * h * d * 10) === m * 10)],
+    ['A pool is # feet long and # feet wide, with a flat bottom. It takes # gallons to fill, and each cubic foot holds about # gallons', (l, w, m, d) => seek((h) => Math.round(l * w * h * d * 10) === m * 10)],
+    ['A solid steel rod has a radius of # cm and is # cm long. Steel’s density is about # grams .. Use # for π', round],
+    ['a candle with a radius of # cm and a height of # cm. The wax has a density of # grams .. Use # for π', round],
+    ['A pine log is # cm long, with a radius of # cm. Pine has a density of about # grams .. Use # for π', (h, r, d, pi) => round(r, h, d, pi)],
+    ['A rain barrel has a radius of # f.. and is # feet tall inside. Each cubic foot holds about # gallons. Use # for π', round],
+    ['A sprinkler waters a circle with a radius of # meters. It puts down # liters on each square meter. Use # for π', (r, d, pi) => round(r, 1, d, pi)],
+    ['fill a round plaza with a radius of # yards. There are about # people in each square yard. Use # for π', (r, d, pi) => round(r, 1, d, pi)],
+    ['a lab dish with a radius of # cm, there are about # spots of yeast in each square centimeter. Use # for π', (r, d, pi) => round(r, 1, d, pi)],
+    ['A round hay bale has a radius of # f.. and is # feet long. Hay packs in at about # pounds per cubic foot. Use # for π', round],
+  ]),
+  // Heights and distances, from a computer's own sines, not the values in the story.
+  'ma.s20.05': reader([
+    ['on level ground # feet from a tree, the angle of elevation to the top of the tree is #°', rise],
+    ['The shadow of a flagpole is # feet long when the sun is #° above', rise],
+    ['stands # meters from a model rocket’s launch pad. .. angle of elevation is #°', rise],
+    ['A drone hovers straight above a goalpost. From # meters away along the field, its angle of elevation is #°', rise],
+    ['A boat is # feet from the foot of a lighthouse. The angle of elevation from the boat to the light is #°', rise],
+    ['a mat ends # feet from the foot of a straight wall. .. an angle of elevation of #°', rise],
+    ['A hook hangs from a crane, .. From # meters away on level ground, it’s #° above', rise],
+    ['A hot-air balloon rises straight up .. From a fence # feet away on level ground, its angle of elevation is #°', rise],
+    ['a buoy has an angle of depression of #°. The buoy is # feet out', (a, k) => rise(k, a)],
+    ['sees a fountain at an angle of depression of #°. The fountain is # feet', (a, k) => rise(k, a)],
+    ['A sonar beam points down from a ship at an angle of depression of #°. .. # meters ahead', (a, k) => rise(k, a)],
+    ['spots a mouse in the grass at an angle of depression of #°. The mouse is # feet', (a, k) => rise(k, a)],
+    ['a campsite has an angle of depression of #°. The campsite is # feet away', (a, k) => rise(k, a)],
+    ['the near sideline has an angle of depression of #°. It’s # feet away', (a, k) => rise(k, a)],
+    ['a kayak ahead has an angle of depression of #°. It’s # meters away', (a, k) => rise(k, a)],
+    ['A radio tower is # feet tall. .. the angle of elevation to its top is #°', run],
+    ['A lookout # feet above the sea spots a sailboat at an angle of depression of #°', run],
+    ['A statue stands # feet tall. A camera on the ground tilts up #°', run],
+    ['A helicopter hovers # meters up. Its landing pad has an angle of depression of #°', run],
+    ['From a window # feet up, the angle of depression to a parked bike is #°', run],
+    ['The top of a scoreboard is # feet above the field. .. its angle of elevation is #°', run],
+    ['a waterfall is # meters high. .. the angle of elevation to its top is #°', run],
+    ['The sun is #° above the horizon. A light pole on level ground is # feet tall', (a, k) => run(k, a)],
+    ['lets out # meters of kite string. It pulls straight, #° above', (k, a) => tenthless(k * Math.sin(a * RAD))],
+    ['A #-foot ladder leans on a wall. It makes a #° angle', (k, a) => tenthless(k * Math.sin(a * RAD))],
+    ['A zip line runs # feet, .. Its angle of depression from the platform is #°', (k, a) => tenthless(k * Math.sin(a * RAD))],
+    ['A skate park ramp rises # feet. It goes up at an angle of #°', (k, a) => tenthless(k / Math.sin(a * RAD))],
+    ['A plane climbs in a straight line, #° above the horizon. It has gained # feet', (a, k) => tenthless(k / Math.sin(a * RAD))],
+    ['It’s fixed to the ground # feet from the foot of the mast, and rises at an angle of #°', (k, a) => tenthless(k / Math.cos(a * RAD))],
+    ['An escalator is # feet long, end to end. It rises at an angle of #°', (k, a) => tenthless(k * Math.cos(a * RAD))],
+    ['A hiker follows a straight trail # meters up a slope. The slope is #°', (k, a) => tenthless(k * Math.cos(a * RAD))],
+    ['A ramp rises # feet over # feet of level ground', slopeOf],
+    ['A tree is # feet tall. .. lies on level ground # feet from it', slopeOf],
+    ['A lighthouse lamp is # feet above the sea. A boat is # feet out', slopeOf],
+    ['A #-foot ladder leans on a wall. Its foot is # feet from the wall', (l, f) => slopeOf(Math.sqrt(l * l - f * f), f)],
+    ['A straight water slide is # feet long. It starts # feet above', (l, h) => slopeOf(h, Math.sqrt(l * l - h * h))],
+    ['A #-foot post casts a shadow # feet long', slopeOf],
+    ['A cable railway climbs a hill on # meters of straight track. It gains # meters', (l, h) => slopeOf(h, Math.sqrt(l * l - h * h))],
+    ['A drone films from # meters up. .. is # meters away', slopeOf],
+    ['stands # feet from a school building, with eyes # feet above the ground. The angle of elevation to the roof is #°', (k, e, a) => lifted(k, a, e)],
+    ['A surveyor’s tool sits on a stand # feet high, # feet from a water tower. It tilts up #°', (e, k, a) => lifted(k, a, e)],
+    ['From a roof deck # feet up, .. an angle of elevation of #°. The street is # feet across', (e, a, k) => lifted(k, a, e)],
+    ['In a movie theater seat # feet from the screen, eyes are # feet above the floor. .. an angle of elevation of #°', (k, e, a) => lifted(k, a, e)],
+    ['A kite string is held # meters above level ground. # meters of string pull straight, at an angle of elevation of #°', (e, k, a) => tenthless(k * Math.sin(a * RAD) + e)],
+    ['A climber rests on a ledge # meters above a flat valley. The top of a rock face # meters away is at an angle of elevation of #°', (e, k, a) => lifted(k, a, e)],
+    ['A Ferris wheel stands on level ground # feet from a ticket window. From the window, # feet up, .. an angle of elevation of #°', (k, e, a) => lifted(k, a, e)],
   ]),
 } as const

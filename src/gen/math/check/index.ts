@@ -13,10 +13,13 @@ import { CHECK_S9 } from './s9.ts'
 import { CHECK_S10 } from './s10.ts'
 import { CHECK_S11 } from './s11.ts'
 import { CHECK_S17 } from './s17.ts'
+import { CHECK_S18 } from './s18.ts'
+import { CHECK_S19 } from './s19.ts'
+import { CHECK_S20 } from './s20.ts'
 import { CHECK_S22 } from './s22.ts'
 import type { Checker } from './read.ts'
 
 export const CHECKERS: Readonly<Record<string, Checker>> = {
-  ...CHECK_S1, ...CHECK_S2, ...CHECK_S3, ...CHECK_S4, ...CHECK_S5, ...CHECK_S6, ...CHECK_S7, ...CHECK_S8, ...CHECK_S9, ...CHECK_S10, ...CHECK_S11, ...CHECK_S17, ...CHECK_S22,
+  ...CHECK_S1, ...CHECK_S2, ...CHECK_S3, ...CHECK_S4, ...CHECK_S5, ...CHECK_S6, ...CHECK_S7, ...CHECK_S8, ...CHECK_S9, ...CHECK_S10, ...CHECK_S11, ...CHECK_S17, ...CHECK_S18, ...CHECK_S19, ...CHECK_S20, ...CHECK_S22,
   ...CHECK_PICTURES,
 }

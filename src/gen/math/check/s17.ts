@@ -3,6 +3,7 @@
 // the generator uses (triangles, boxes, thin layers), and an x is found by
 // trying values.
 
+import { STORIES } from './story.ts'
 import { all, amount, fadd, fdiv, feq, find, fmul, frac, fsub, has, solveX, total, withX, type Frac } from './see.ts'
 import { calc, read, type Checker, type Truth } from './read.ts'
 
@@ -194,4 +195,5 @@ export const CHECK_S17: Record<string, Checker> = {
       return to === 'edges' ? k : to === 'volume' ? times(k, k, k) : times(k, k)
     }],
   ]),
+  'ma.s17.17': STORIES['ma.s17.17'].check,
 }

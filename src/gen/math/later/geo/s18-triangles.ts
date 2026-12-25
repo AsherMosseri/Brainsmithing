@@ -7,6 +7,8 @@ import {
   type Figure, type FigureAngle, type FigureSide, type FullMaker, type Option, type Problem, type R, type Vals, type Wrong,
 } from './kit.ts'
 
+/** "a" or "an", as the number is said. */
+const an = (n: number): string => (/^(8|11$|18$)/.test(String(n)) ? 'an' : 'a')
 const names = (p: Problem): string => str(p, 'names')
 type XY = [number, number]
 
@@ -331,7 +333,7 @@ const S1810 = skill('ma.s18.10',
     { kind: 'fraction', at: [0, 6, 0], make: (r) => pairOf(r, r.pick(FACTORS), 36), steps: byFactor, slips: factorSlips },
     {
       kind: 'shadow', at: [0, 4, 0],
-      make(r) { const [h, s, S, H] = until(() => { const h = r.int(3, 8), s = r.int(2, 12), k = r.pick([2, 3, 4, 5, 6, 2.5, 1.5, 3.5]), S = s * k, H = h * k; return h !== s && Number.isInteger(S) && Number.isInteger(H) && H >= 9 && H <= 40 && h / s < 2.5 && s / h < 2 ? [h, s, S, H] : null }), [thing, what] = r.pick([['tree', 'post'], ['flagpole', 'stake'], ['shed', 'post'], ['light pole', 'sign'], ['wall', 'stick']]); return { q: `A ${h} ft ${what} has a ${s} ft shadow when a ${thing} has a ${S} ft shadow. How many feet tall is the ${thing}?`, v: { h, s, S, H, thing, what }, num: H } },
+      make(r) { const [h, s, S, H] = until(() => { const h = r.int(3, 8), s = r.int(2, 12), k = r.pick([2, 3, 4, 5, 6, 2.5, 1.5, 3.5]), S = s * k, H = h * k; return h !== s && Number.isInteger(S) && Number.isInteger(H) && H >= 9 && H <= 40 && h / s < 2.5 && s / h < 2 ? [h, s, S, H] : null }), [thing, what] = r.pick([['tree', 'post'], ['flagpole', 'stake'], ['shed', 'post'], ['light pole', 'sign'], ['wall', 'stick']]); return { q: `${h === 8 ? 'An' : 'A'} ${h} ft ${what} has ${an(s)} ${s} ft shadow when a ${thing} has ${an(S)} ${S} ft shadow. How many feet tall is the ${thing}?`, v: { h, s, S, H, thing, what }, num: H } },
       steps(v, p) { const f = frac(v.S, v.s); return [`The sun hits both at the same angle, so each one and its shadow make similar right triangles.`, `The ${str(p, 'thing')}’s shadow is ${over(v.S, v.s)} times the ${str(p, 'what')}’s.`, `Its height is that many times as much too: ${m(`${v.h} × ${showFrac(f)} = ${v.H}`)}`] },
       slips: (v) => [[v.h + v.S - v.s, 'That adds the difference between the shadows. Heights and shadows grow by multiplying.'], [frac(v.S * v.s, v.h), 'That’s upside down. Compare shadow with shadow, then height with height.'], [v.S, 'That’s the length of its shadow.']],
     },
