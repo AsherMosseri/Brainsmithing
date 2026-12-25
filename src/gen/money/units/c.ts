@@ -38,7 +38,7 @@ export const BORROWING: Unit = { title: 'Saving and borrowing', skills: [
         }],
         ['double', (r) => {
           const rate = r.pick([2, 3, 4, 6, 8, 9])
-          return { scene: { text: [`A rough rule: divide 72 by the yearly rate to get the years it takes money to double. The rate is ${rate}%.`] }, ask: 'About how many years to double?', num: count(72 / rate, 'years'), slips: [[100 / rate, 'That’s how long plain interest takes. Compounding gets there sooner.']], why: `72 ÷ ${rate} = ${72 / rate}. Worked out exactly it’s ${(Math.log(2) / Math.log(1 + rate / 100)).toFixed(1)} years.` }
+          return { scene: { text: [`A rough rule: divide 72 by the yearly rate to get the years it takes money to double. The rate is ${rate}%.`] }, ask: 'About how many years to double?', num: count(72 / rate, 'years'), slips: [[100 / rate, 'That’s how long plain interest takes. Compounding gets there sooner.']], why: `72 ÷ ${rate} = ${72 / rate}. Worked out exactly it’s ${num(Math.round(Math.log(2) / Math.log(1 + rate / 100) * 10) / 10)} years.` }
         }],
       ],
       predict: [
@@ -115,9 +115,9 @@ $1,000, left alone. Put these in order, from the least at the end to the most.
 Four accounts, no fees on any of them, and the money stays for a year.
 ? Which earns the most?
 = 4.10% APY
-- 4.10% interest, added once at the end of the year, on half the money ~ Half the money earns half the interest.
-- 4.00% interest, added every month ~ That comes to about 4.07% over the year.
-- 4.00% interest, added every day ~ That comes to about 4.08%. More often helps, but only a little.
+- 3.90% interest, added daily ~ That comes to about 3.98%.
+- 4.00% interest, added monthly ~ That comes to about 4.07% over the year.
+- 4.00% interest, added daily ~ That comes to about 4.08%. More often helps, but only a little.
 > Compounding more often adds hundredths of a percent. The rate itself matters more.`,
   }),
   skill({
@@ -202,7 +202,7 @@ Inflation falls from 6% to 2%.
       predict: [
         ['minimum', (r) => {
           const owe = r.pick([1000, 1500, 2000, 3000]), apr = r.pick([21, 24]), pay = owe / 40, slow = payoff(owe, apr, pay), fast = payoff(owe, apr, pay * 2), times = slow.months / fast.months
-          return { scene: { text: [`${usd(owe)} is owed at ${apr}% APR. Paying ${usd(pay)} a month clears it in ${slow.months} months.`] }, ask: `What if you pay twice as much, ${usd(pay * 2)}?`, options: [good('Well under half the time'), opt('Half the time', 'The extra all goes to the debt, so it does better than half.'), opt('Most of the time still', 'It’s much quicker. The interest was eating most of the small payment.')], then: `It takes ${fast.months} months in place of ${slow.months}, about 1/${Math.round(times)} of the time. Interest falls from ${usd(Math.round(slow.interest))} to ${usd(Math.round(fast.interest))}.`, why: 'Interest takes the same bite either way, so every extra dollar goes straight to what you owe.' }
+          return { scene: { text: [`${usd(owe)} is owed at ${apr}% APR. Paying ${usd(pay)} a month clears it in ${slow.months} months.`] }, ask: `What if you pay twice as much, ${usd(pay * 2)}?`, options: [good('Well under half the time'), opt('Half the time', 'The extra all goes to the debt, so it does better than half.'), opt('Nearly as long', 'It’s much quicker. The interest was eating most of the small payment.')], then: `It takes ${fast.months} months in place of ${slow.months}, about 1/${Math.round(times)} of the time. Interest falls from ${usd(Math.round(slow.interest))} to ${usd(Math.round(fast.interest))}.`, why: 'Interest takes the same bite either way, so every extra dollar goes straight to what you owe.' }
         }],
         ['stuck', (r) => {
           const owe = r.int(5, 30) * 100, apr = r.pick([24, 30]), i = owe * apr / 1200
@@ -215,17 +215,17 @@ Inflation falls from 6% to 2%.
 A card has a grace period, and last month’s bill was paid in full. This month’s bill is $180.
 ? How does it stay free of interest?
 = Pay the $180 by the due date
+- Pay the $180 a week late ~ Then there’s a late fee, and interest too.
 - Pay the minimum by the due date ~ That avoids a late fee. Interest starts on the rest.
 - Pay $90 now and $90 next month ~ The second half starts to cost.
-= Set it to pay the full amount by itself
 > In full and on time: then the bank lends you the money for nothing.
 @all bill min-pay
 ? What does a U.S. card bill have to tell you about paying only the minimum?
-= About how long it would take
-= About what it would cost in all
+= How long it would take
+= What it would cost in all
 - How to borrow more ~ It may offer. It isn’t part of the warning.
 - What your friends pay ~ Nobody’s bill has that.
-> It’s in a box on the bill. It’s one of the most useful things on it.`,
+> It’s an estimate, in a box on the bill, and one of the most useful things on it.`,
   }),
   skill({
     id: 'mo.score', title: 'Loans and credit scores', facts: 'fico reports score',
@@ -259,8 +259,8 @@ A card has a grace period, and last month’s bill was paid in full. This month�
 ? Which of these are likely to lower a score?
 = Paying a bill a month late
 = Running a card close to its limit
+= Applying for five cards in one month
 - Checking your own report ~ Looking at your own never counts against you.
-- Getting a lower-paid job ~ Income isn’t in the score. A lender may ask about it apart.
 > The score is about borrowing and paying back, not about how much you make.
 @all in fico
 ? Which of these are part of a FICO score?

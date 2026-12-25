@@ -134,9 +134,9 @@ Each of these is a week in a job the federal overtime law covers.
 @wrong rule overtime
 A notice on the wall of a warehouse, in a state with no overtime rules of its own.
 ? Which line breaks federal law?
+= Hours over 40 can be traded for a short week next time, with no extra pay.
 - Overtime starts after 40 hours in a week. ~ That’s the federal line.
 - Overtime pays one and a half times your rate. ~ That’s the least the law asks for.
-= Hours over 40 can be traded for a short week next time, with no extra pay.
 - Working a Saturday doesn’t count as overtime by itself. ~ True under federal law. Only the week’s total matters.
 > Weeks can’t be averaged. The hours past 40 are owed overtime for the week they were worked.`,
   }),
@@ -154,7 +154,7 @@ A notice on the wall of a warehouse, in a state with no overtime rules of its ow
     make: {
       number: [
         ['gap', (r) => {
-          const h = r.int(4, 8), need = cent(WAGE.least * h), paid = cent(WAGE.tipped * h), tips = r.int(1, Math.floor((need - paid) / 1.6)), right = cent(need - paid - tips)
+          const h = r.int(4, 8), need = cent(WAGE.least * h), paid = cent(WAGE.tipped * h), tips = r.int(4, Math.floor((need - paid) / 1.6)), right = cent(need - paid - tips)
           return { scene: { text: [`A server works one slow ${h}-hour shift in a week, where only federal law applies. The wage is ${usd(WAGE.tipped, true)} an hour, tips came to ${usd(tips)}, and the federal minimum for ${YEAR} is ${usd(WAGE.least, true)}.`] }, ask: 'How much does the employer have to add?', num: dollars(right, 2), slips: [[cent(need - tips), `The ${usd(WAGE.tipped, true)} an hour is already paid. Take that off as well.`], [cent(need - paid), 'Tips count toward the minimum, so take them off as well.']], why: `The minimum is ${h} × ${usd(WAGE.least, true)} = ${usd(need, true)}. Wages of ${usd(paid, true)} and tips of ${usd(tips)} make ${usd(paid + tips, true)}, so ${usd(right, true)} is missing.` }
         }],
         ['hourly', (r) => {
@@ -175,6 +175,7 @@ A state’s minimum wage is $11 an hour. The federal one is ${usd(WAGE.least, tr
 - The boss may pick whichever of the two is lower ~ Where both apply, the worker gets the higher one.
 - Federal law wins, so ${usd(WAGE.least, true)} is enough ~ Federal law is a floor. The state’s higher number stands.
 = Paying $13 is allowed
+= If the state’s number goes up, so must the pay of anyone below it
 > When a state’s number is higher, it’s the one that counts, and any job may pay more than that.
 @all tips-are tips
 ? What’s true of tips?
@@ -307,9 +308,9 @@ export const TAXED: Unit = { title: 'Taxes on pay', skills: [
 For ${YEAR}, a student earns $3,000 at a summer job in a café and owes no federal income tax.
 ? What’s true?
 = Social Security still comes off each check
+= Medicare does too
 = The café pays a matching share
-- Nothing comes off, since no income tax is owed ~ Social Security and Medicare are separate from income tax, and start at the first dollar.
-- Students get it all back when they file ~ A refund is of income tax withheld. These two stay paid.
+- Students get it back when they file ~ A refund is of income tax withheld. These two stay paid.
 > Income tax has a deduction that can wipe it out. These two don’t.
 @all cap fica
 Someone’s pay for ${YEAR} goes past ${usd(FICA.base)} in November.
@@ -375,7 +376,7 @@ Someone’s pay for ${YEAR} goes past ${usd(FICA.base)} in November.
       ],
     },
     items: `
-@predict raise brackets
+@predict past brackets
 A raise moves someone $1,000 past the line where the 22% bracket starts.
 ? What happens to their tax on everything below the line?
 = Nothing
@@ -442,13 +443,21 @@ An adult filing alone earned $30,000 in ${YEAR}.
 + File a return, which works out what was really owed
 + Get back what was over, or pay what’s short
 > The W-4 sets the guess, the checks pay it, and the return settles it.
+@order hand withhold
+? Someone files a return. Put these in order.
++ Add up the year’s income, from the W-2 and anything else
++ Take off the standard deduction
++ Work out the tax on what’s left
++ Set it against what was withheld
++ Ask for the extra back, or pay the gap
+> The refund is the very last step, and comes from comparing two numbers.
 @all file file
 A student earned $2,500 last year. $60 of federal income tax was withheld, and none was owed.
 ? What’s true?
 = They can get the $60 back
 = They have to file a return to get it
-- It comes back by itself, since none was owed ~ Nobody sends it until a return asks for it.
-- Filing would cost them, since they owed nothing ~ Owing nothing is the reason to file: all $60 is theirs.
+- It comes back by itself in spring ~ Nobody sends it until a return asks for it.
+- Filing would cost them $60 more ~ Owing no tax is the reason to file: the whole $60 is theirs.
 > You may not have to file at all. File anyway when there’s withheld tax to get back.
 @all w4 w4
 Someone owed no federal income tax last year and expects to owe none this year.
@@ -461,7 +470,7 @@ Someone owed no federal income tax last year and expects to owe none this year.
 @choose ad withhold file
 An ad says: “Get the BIGGEST refund with us!”
 ? What does a bigger refund usually mean?
-= More was taken from the paychecks than was owed
+= Too much was taken from the checks
 - Less tax was owed in the end ~ It can go with that, but a refund alone doesn’t say so. It’s the gap between two numbers.
 - The government added interest for waiting ~ A normal refund has none. It’s only what was over.
 - The preparer found free money ~ They can find a deduction someone missed. They can’t add money that wasn’t withheld or due.
@@ -524,7 +533,15 @@ A W-2 shows these boxes.
 - Box 4 ~ Social Security starts at the first dollar, and stays paid.
 - Box 6 ~ Medicare starts at the first dollar, and stays paid.
 > Filing a return gets the $90 back.
-@order invoice all-income self
+@order own-tax self
+A year of working for yourself is over.
+? Put these in order, to find the self-employment tax.
++ Add up everything customers paid
++ Take off what the work cost you
++ Take 92.35% of that profit
++ Take 15.3% of the result
+> Costs come off first, so every receipt you kept makes the tax a little smaller.
+@order first-job all-income self
 Someone does a first paid job on their own.
 ? Put this in a sensible order.
 + Agree on the work and the price in writing

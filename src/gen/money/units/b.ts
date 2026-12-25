@@ -2,11 +2,11 @@
 
 import { cent, count, dollars, good, num, opt, skill, usd, type Unit } from '../../plain/kit.ts'
 
-/** What's sold by size: how it's said, one of its units, and the sizes it comes in. */
-const GOODS: readonly (readonly [(n: number) => string, string, readonly number[]])[] = [
-  [(n) => `A ${n}-pound bag of rice`, 'pound', [2, 5, 10]], [(n) => `A ${n}-ounce jar of peanut butter`, 'ounce', [16, 28, 40]], [(n) => `A ${n}-ounce bottle of olive oil`, 'ounce', [17, 25, 34]],
-  [(n) => `A pack of ${n} sheets of paper`, 'sheet', [100, 250, 500]], [(n) => `A pack of ${n} batteries`, 'battery', [4, 8, 20]], [(n) => `Laundry soap for ${n} loads`, 'load', [32, 64, 96]],
-  [(n) => `A ${n}-ounce bag of trail mix`, 'ounce', [6, 14, 26]], [(n) => `A box of ${n} pencils`, 'pencil', [12, 24, 72]],
+/** What's sold by size: how it's said, one of its units, the sizes it comes in, and about what one costs, in cents. */
+const GOODS: readonly (readonly [(n: number) => string, string, readonly number[], readonly [number, number]])[] = [
+  [(n) => `A ${n}-pound bag of rice`, 'pound', [2, 5, 10], [90, 210]], [(n) => `A ${n}-ounce jar of peanut butter`, 'ounce', [16, 28, 40], [14, 28]], [(n) => `A ${n}-ounce bottle of olive oil`, 'ounce', [17, 25, 34], [40, 85]],
+  [(n) => `A pack of ${n} sheets of paper`, 'sheet', [100, 250, 500], [1, 3]], [(n) => `A pack of ${n} batteries`, 'battery', [4, 8, 20], [40, 110]], [(n) => `Laundry soap for ${n} loads`, 'load', [32, 64, 96], [14, 30]],
+  [(n) => `A ${n}-ounce bag of trail mix`, 'ounce', [6, 14, 26], [38, 70]], [(n) => `A box of ${n} pencils`, 'pencil', [12, 24, 72], [8, 22]],
 ]
 /** Cents for one, to the tenth. */
 const tenth = (price: number, size: number): number => Math.round(price / size * 1000 + 1e-7) / 10
@@ -26,7 +26,7 @@ export const SPENDING: Unit = { title: 'Spending', skills: [
     make: {
       number: [
         ['one', (r) => {
-          const [said, unit, sizes] = r.pick(GOODS), size = r.pick(sizes), price = cent(size * (size > 60 ? r.int(2, 6) : r.int(12, 60)) / 100 + r.int(0, 9) / 100), right = tenth(price, size)
+          const [said, unit, sizes, [lo, hi]] = r.pick(GOODS), size = r.pick(sizes), price = cent(size * r.int(lo, hi) / 100 + r.int(0, 9) / 100), right = tenth(price, size)
           return { scene: { text: [`${said(size)} costs ${usd(price, true)}.`] }, ask: `How much is one ${unit}, in cents? Go to the nearest tenth of a cent.`, num: count(right, 'cents', 1), slips: [[Math.round(size / price * 10) / 10, 'That’s how much a dollar buys. Divide the price by the amount.'], [Math.round(price / size * 10) / 10, 'That’s in dollars. Move the point two places for cents.']], why: `${usd(price, true)} ÷ ${size} is about ${num(right)} cents.` }
         }],
         ['saves', (r) => {
@@ -127,8 +127,8 @@ Two shelf tags show unit prices: “$3.52 per pound” and “28¢ per ounce”.
 The same mug costs $10 on the shelf in two towns, and more at the register in one of them.
 ? What could explain it?
 = The towns have different sales tax rates
-= One town adds its own tax to the state’s
 - One store rounds the price up to the dollar ~ The shelf price is $10 in both, so there’s nothing to round.
+- One mug is a year older ~ The rate doesn’t look at the mug’s age.
 - The tax is worked out on a bigger mug ~ It’s the same mug at the same price.
 > A state, a county and a city can each add their share, so the rate changes when you cross a line on a map.
 @all true own
@@ -181,7 +181,7 @@ Sales tax is 5% here.
 A site says “WAS $120, NOW $60”.
 ? What would tell you if it’s really half price?
 = What it sold for over the last few months
-= What other stores charge for the same one
+- That the page says “half price” twice ~ Saying it again doesn’t make it so.
 - How big the red letters are ~ Big letters cost nothing.
 - How many hours are left on the timer ~ A timer hurries you. It says nothing about the old price.
 > The “was” price means something only if people were really charged it.
@@ -221,7 +221,7 @@ A site says “WAS $120, NOW $60”.
       ],
     },
     items: `
-@order trial trials
+@order start trials
 You want to try an app that has a free trial.
 ? Put these in the safest order.
 + Read what it costs after the trial, and how to cancel
@@ -244,6 +244,7 @@ You want to spend less on subscriptions.
 = The price after the trial is hard to find
 = Canceling means calling during office hours
 = A box for extra offers is already ticked
+= The word “free” is large and “then $29.99” is tiny
 - It tells you the day the trial ends ~ That’s what an honest one does.
 > If the way out is hidden, that’s a choice someone made.
 @all silence trials
@@ -257,9 +258,9 @@ A trial ends. You did nothing, and you were charged.
 @choose worth own
 A $9-a-month app: you used it twice in the last month.
 ? Which question helps most in deciding?
-= Would I pay $108 for a year of using it this much?
-- Is $9 a lot of money? ~ $9 always sounds small. That’s why it’s priced by the month.
-- How much have I paid already? ~ That’s spent either way. Look at what comes next.
+= Is this worth $108 a year to me?
+- Is $9 really a lot of money? ~ $9 always sounds small. That’s why it’s priced by the month.
+- How much have I paid for it already? ~ That’s spent either way. Look at what comes next.
 - Do my friends still have it? ~ They might use it more than you do.
 > A year’s price, against how you really use it, is a fair comparison.`,
   }),
@@ -310,8 +311,8 @@ The month went over by $30.
 ? Which of these make a budget more likely to last?
 = Some money you don’t have to explain
 = A line for things that come once a year
-- Every line cut to the least you could manage ~ That works for about two weeks.
-- A plan made for a month with nothing unusual in it ~ There isn’t one. Leave room for the odd thing.
+- Each line cut to the least you could manage ~ That works for about two weeks.
+- A plan for a month where nothing unusual happens ~ There isn’t one. Leave room for the odd thing.
 > A little slack is what keeps the rest standing.
 @all first own
 Someone means to save whatever is left at the end of the month. Most months, nothing is.

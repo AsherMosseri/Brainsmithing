@@ -33,7 +33,7 @@ export const SAFE: Unit = { title: 'Accounts and scams', skills: [
       ],
     },
     items: `
-@all insured fdic
+@all covered fdic
 A bank is FDIC insured.
 ? Which of these, at that bank, are covered?
 = A savings account
@@ -46,8 +46,8 @@ A wallet with a debit card in it was lost this morning.
 ? What helps most?
 = Reporting it today
 = Freezing the card in the bank’s app
+= Looking through recent charges for ones that aren’t yours
 - Waiting a week, to see if it turns up ~ After two business days, what you could lose goes from $50 to $500.
-- Changing the password on your email ~ Fine to do, and it doesn’t stop the card.
 > You can’t lose anything that happens after you report it. So the first call is the one that counts.
 @order lost lost-card
 Charges you never made show up on a debit card.
@@ -110,6 +110,21 @@ A job offer that came by email:
 = “We’ll mail you a check. Buy supplies with some of it and send the rest to our seller.”
 - “We’ll send forms to fill in on your first day.” ~ A real job has forms.
 > That’s the fake check scam in work clothes. The check bounces after your own money has left.
+@wrong seller scam
+Someone selling a game console online sends these messages.
+? Which one should end it?
+- “It’s two years old and works fine.” ~ That’s a normal thing to say.
+- “I can meet at the library on Saturday.” ~ A public place in daytime is a good sign.
+= “Three people want it. Send the whole price by payment app in ten minutes and it’s yours.”
+- “Do you want the box too?” ~ Nothing wrong there.
+> A rush, and money sent before you’ve seen anything. Payment apps are built for people who know each other.
+@all undo scam
+? Which kinds of payment are very hard to get back?
+= A gift card, once the number’s been read out
+= A wire transfer
+= Crypto
+- A credit card charge ~ You can dispute that with the card company.
+> That’s the reason scammers ask for the first three.
 @all signs scam
 ? Which of these are signs of a scam?
 = You’re told to stay on the phone while you pay
@@ -126,15 +141,15 @@ A job offer that came by email:
 > A call you made to a number you looked up is the only one you can trust.
 @choose why scam
 ? Why do scammers want gift cards, wires or crypto?
-= The money is very hard to get back
-- Those have the lowest fees ~ They don’t care about fees. It isn’t their money.
+= That money is hard to get back
+- Those come with the lowest fees ~ They don’t care about fees. It isn’t their money.
 - Stores give them a share ~ No. The store is being used too.
 - They count as a donation ~ That’s only another story someone might tell you.
 > With a credit card you could dispute the charge. They choose ways that leave you no way back.
 @choose refund scam
 Someone who lost money to a scam gets a call: for $200, a “recovery office” will get it back.
 ? What is this, most likely?
-= A second scam, aimed at someone who has paid once
+= A second scam
 - A service the bank set up ~ A bank wouldn’t ask for a fee by phone to do it.
 - A court handing out refunds ~ You don’t pay in advance to get those.
 - A mix-up over the first payment ~ They know about it because lists of victims get sold.
@@ -158,7 +173,7 @@ You call back the number in a voicemail from “your bank”. Someone answers wi
   }),
 ] }
 
-export const INVESTING: Unit = { title: 'What investments are', skills: [
+export const WORK: Unit = { title: 'Money at work', skills: [
   skill({
     id: 'mo.funds', title: 'Stocks, bonds and index funds', facts: 'invest index',
     idea: 'A stock is a small piece of a company. If it does well, your piece may be worth more, and if it fails, your piece can be worth nothing. A bond is a loan you make: you’re promised interest and your money back on a date. An index fund holds a little of everything on a list, so no one company can sink you. None of the three is a savings account. All can lose money.',
@@ -173,7 +188,7 @@ export const INVESTING: Unit = { title: 'What investments are', skills: [
       number: [
         ['piece', (r) => {
           const shares = r.pick([1000, 2000, 5000, 10_000]), own = r.int(1, 40) * 10
-          return { scene: { text: [`A company has ${num(shares)} shares in all. Someone owns ${num(own)}.`] }, ask: 'What percent of the company is that?', num: count(own / shares * 100, '%', (own / shares * 100).toString().split('.')[1]?.length ?? 0), slips: [[shares / own, 'Divide what they own by all the shares.']], why: `${num(own)} ÷ ${num(shares)} = ${num(own / shares)}, so ${num(own / shares * 100)}%. They own that share of the profits and the losses.` }
+          return { scene: { text: [`A company has ${num(shares)} shares in all. Someone owns ${num(own)}.`] }, ask: 'What percent of the company is that?', num: count(own * 100 / shares, '%', (own * 100 / shares).toString().split('.')[1]?.length ?? 0), slips: [[shares / own, 'Divide what they own by all the shares.']], why: `${num(own)} ÷ ${num(shares)} = ${num(own / shares)}, so ${num(own * 100 / shares)}%. They own that share of the profits and the losses.` }
         }],
         ['bond', (r) => {
           const lent = r.int(1, 10) * 1000, rate = r.pick([2, 3, 4, 5]), n = r.pick([2, 5, 10]), right = lent * (1 + n * rate / 100)
@@ -203,17 +218,17 @@ Someone owns ten shares of a company.
 > It’s spread out, and that’s different from being safe.
 @wrong talk invest index
 ? Someone explains investing to a friend. Which line is wrong?
+= “An index fund can’t lose money, because it owns so many companies.”
 - “A bond is a loan, and I’m the one lending.” ~ That’s what a bond is.
 - “With stock I’m an owner, so I’m paid last if it goes broke.” ~ Lenders do come first.
-= “An index fund can’t lose money, because it owns so many companies.”
 - “More possible gain usually comes with more risk.” ~ That’s the usual trade.
 > Spreading out protects you from one company failing. It doesn’t help when they all fall together.
 @wrong promise invest
 ? Which line in this ad should end the conversation?
 - “Investments can go down as well as up.” ~ That’s true, and honest ads say so.
-= “Earn 3% a month, guaranteed, with no risk.”
 - “Our fee is 0.5% a year.” ~ That’s a real thing to know, and good that they say it.
 - “Past results don’t tell you what comes next.” ~ True, and honest ads say so.
+= “Earn 3% a month, guaranteed, with no risk.”
 > No return is guaranteed. A high one with “no risk” is the usual sign of a fraud.`,
   }),
   skill({
@@ -274,9 +289,6 @@ Two funds follow the same index. One charges 0.05% a year, the other 0.75%.
 - Choosing whatever rose most last year ~ Last year’s winner is often this year’s ordinary one.
 > Time and spreading are the two that really change the risk.`,
   }),
-] }
-
-export const BUSINESS: Unit = { title: 'Running something small', skills: [
   skill({
     id: 'mo.margin', title: 'Revenue, cost, profit, margin', facts: 'own',
     idea: 'Revenue is everything customers paid. Cost is what it took to make and sell. Profit is what’s left. Margin is profit as a share of the price: a $20 thing that costs $12 has $8 of profit and a 40% margin. Markup sounds the same and isn’t. It’s profit as a share of the cost, here 67%. Mix those two up and you’ll price things too low.',
@@ -291,7 +303,7 @@ export const BUSINESS: Unit = { title: 'Running something small', skills: [
     make: {
       number: [
         ['profit', (r) => {
-          const n = r.int(8, 60), price = r.int(8, 30), cost = r.int(2, price - 3), fee = r.int(1, 8) * 5
+          const n = r.int(8, 60), price = r.int(8, 30), cost = r.int(2, price - 3), fee = r.int(1, 4) * 5
           return { scene: { rows: [[`${r.pick(SELLS)} sold`, String(n)], ['Price of each', usd(price)], ['Cost of each', usd(cost)], ['Table at the fair', usd(fee)]] }, ask: 'What’s the profit?', num: dollars(n * (price - cost) - fee), slips: [[n * price, 'That’s revenue. Costs come off.'], [n * (price - cost), 'The table cost money too.'], [n * price - fee, 'Each one cost something to make.']], why: `${n} × ${usd(price)} = ${usd(n * price)} came in. ${n} × ${usd(cost)} and the ${usd(fee)} table went out. ${usd(n * (price - cost) - fee)} is left.` }
         }],
         ['margin', (r) => {
@@ -317,9 +329,9 @@ Someone sells shirts online.
 @all better own
 ? Which of these raise the margin on each one sold?
 = Finding the same material for less
-= Raising the price, if people still buy
 - Selling twice as many at the same price and cost ~ That raises profit. The margin on each stays the same.
 - Halving the price to sell more ~ Each one then leaves less, or nothing.
+- Giving away stickers with each order ~ That’s another cost on each.
 > Margin is about each one. Profit is about all of them.
 @wrong report own
 | Revenue | $900
@@ -369,7 +381,7 @@ Someone sells shirts online.
       predict: [
         ['cut', (r) => {
           const cost = r.pick([5, 6, 8, 10]), each = r.pick([4, 6, 8, 10]), price = cost + each, less = each / 2, fixed = each * r.int(10, 30)
-          return { scene: { text: [`A thing sells for ${usd(price)} and costs ${usd(cost)} to make. One-time costs were ${usd(fixed)}. You cut the price by ${usd(less)}.`] }, ask: 'How many more do you have to sell to break even?', options: [{ text: 'Twice as many', right: true }, { text: `About ${Math.round(less / price * 100)}% more`, right: false, why: 'That’s how much the price fell. What each sale leaves fell by half.' }, { text: 'The same number', right: false, why: 'Each sale leaves less now, so it takes more of them.' }], then: `Each sale left ${usd(each)}, so ${num(fixed / each)} were enough. Now each leaves ${usd(each - less)}, and it takes ${num(fixed / (each - less))}.`, why: 'A small cut in the price can be a big cut in what each sale leaves.' }
+          return { scene: { text: [`A thing sells for ${usd(price)} and costs ${usd(cost)} to make. One-time costs were ${usd(fixed)}. You cut the price by ${usd(less)}.`] }, ask: 'How many do you have to sell now, to break even?', options: [{ text: 'Twice as many', right: true }, { text: `About ${Math.round(less / price * 100)}% more`, right: false, why: 'That’s how much the price fell. What each sale leaves fell by half.' }, { text: 'The same number', right: false, why: 'Each sale leaves less now, so it takes more of them.' }], then: `Each sale left ${usd(each)}, so ${num(fixed / each)} were enough. Now each leaves ${usd(each - less)}, and it takes ${num(fixed / (each - less))}.`, why: 'A small cut in the price can be a big cut in what each sale leaves.' }
         }],
         ['below', (r) => {
           const cost = r.int(6, 14), price = cost - r.int(1, 3)
@@ -386,7 +398,7 @@ Someone sells mugs at a fair.
 - The blank mugs ~ Each one sold needs another, so those come with each sale.
 - The box each mug goes in ~ One box a mug, so it comes with each sale.
 > Ask: if I sold one more, would this go up?
-@all invoice own
+@all on-bill own
 ? Which belong on an invoice?
 = What was done, and the price of each part
 = The date, and when payment is due
