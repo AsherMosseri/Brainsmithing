@@ -129,6 +129,20 @@ describe('tries', () => {
       expect(y.now.done, `${s.id} ${k}`).toBe(TYPED.includes(k) ? null : 'shown')
     }
   })
+  it('a second hex try that starts with the same digit is a new answer', () => {
+    const x = PAGES.computers, id = 'cs.how.hex'
+    let seen = 0
+    for (let seed = 0; seed < 400; seed++) {
+      const s = on(x, id, 'word', seed), key = x.sit.problemNow(s).words[0]
+      if (!/^\dF$/.test(key)) continue
+      seen++
+      const once = x.sit.check(x.sit.typing(s, { typed: `${key[0]}E`, picks: [] }), TOOK)
+      expect(once.now.misses).toBe(1); expect(x.sit.check(x.sit.typing(once, { typed: key, picks: [] }), TOOK).now.done).toBe('right')
+      // The same one again, typed another way, costs nothing.
+      expect(x.sit.check(x.sit.typing(once, { typed: `0x${key[0]}e`, picks: [] }), TOOK)).toMatchObject({ now: { misses: 1, done: null } })
+    }
+    expect(seen).toBeGreaterThan(0)
+  })
   it('a picked answer carries the chance of a guess, and a typed one doesn’t', () => {
     const x = PAGES.money, w = new World(x)
     for (const s of x.bank.skills.slice(0, 6)) w.learn(s.id)
@@ -151,6 +165,14 @@ describe('how sure', () => {
     SURE.forEach((n, i) => say(w, n, true, i))
     expect(w.events.map((e) => (e as { tier: number }).tier)).toEqual(SURE.map((_, i) => SURE_TIER + i))
   })
+  it('isn’t kept by “Show me”, whatever was pressed first', () => {
+    for (const answer of [{ typed: '', picks: [] }, { typed: '', picks: [0], sure: 90 }, { typed: '', picks: [1], sure: 50 }]) {
+      const w = new World(x), shown = x.sit.showMe(x.sit.typing(on(x, ID, 'sure', 2), answer), TOOK)
+      x.sit.next(shown, w.d, w.today).events.forEach((ev) => w.record(ev))
+      const e = w.events[0] as unknown as { tier: number; resp: string }
+      expect(e.tier).toBe(x.course.tier.sure); expect(e.resp).not.toMatch(/%|undefined/); expect(sureness(w.d).every((g) => g.n === 0)).toBe(true)
+    }
+  })
   it('says how often they were right only once a group has enough answers, in one plain line each', () => {
     const w = new World(x)
     for (let i = 0; i < ENOUGH - 1; i++) say(w, i % 2 ? 90 : 99, i % 5 !== 0, i)
@@ -158,6 +180,9 @@ describe('how sure', () => {
     say(w, 90, true, 50)
     for (let i = 0; i < 5; i++) say(w, 60, false, i)
     expect(sureLines(w.d)).toEqual(['When you said 90% or 99%, you were right 16 times out of 20.'])
+    const v = new World(x)
+    for (let i = 0; i < ENOUGH; i++) say(v, 90, i === 0, i)
+    expect(sureLines(v.d)).toEqual(['When you said 90% or 99%, you were right 1 time out of 20.'])
   })
 })
 

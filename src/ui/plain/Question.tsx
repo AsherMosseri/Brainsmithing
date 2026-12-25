@@ -2,15 +2,17 @@
 // a place to answer, and what came of it. The screen around it is
 // ui/lessons/Question.tsx's.
 
-import { type ReactNode } from 'react'
-import { keyText, numText, rightPicks, SURE, type Answer, type Problem } from '../../gen/plain/problem.ts'
+import { useState, type ReactNode } from 'react'
+import { keyText, numText, ready, rightPicks, SURE, type Answer, type Problem } from '../../gen/plain/problem.ts'
 import type { Kind } from '../../gen/plain/kit.ts'
 import type { PlainPage, Sitting } from '../../subjects/plain/course.ts'
 import { Miss, Right } from '../icons.tsx'
 import { Blank } from '../lessons/box.tsx'
 import { QuestionFrame, RightNow, type Fill, type QuestionProps } from '../lessons/Question.tsx'
+import { ENTER_CHECKS } from '../play/keys.ts'
 import { coded } from './coded.tsx'
 import { SceneView } from './Scene.tsx'
+import { ORDINAL, toldOf } from './told.ts'
 
 const HINTS = ['The idea', 'Where to look']
 const DO: Partial<Record<Kind, string>> = { wrong: 'Choose the line.', all: 'Choose every one that fits.', order: 'Press them in order. Press one again to take it back.', sure: 'True or false, and how sure are you?' }
@@ -35,7 +37,13 @@ const one = (p: Problem) => p.kind !== 'all' && p.kind !== 'order'
 const press = (p: Problem, a: Answer, i: number): Partial<Answer> => ({ picks: one(p) ? [i] : a.picks.includes(i) ? a.picks.filter((x) => x !== i) : [...a.picks, i] })
 /** A choice by its number, and Backspace takes the last step back. */
 function pressed(p: Problem, key: string, f: Fill<Answer>): boolean {
-  if (/^[1-9]$/.test(key) && Number(key) <= p.options.length) { f.type(press(p, f.a, Number(key) - 1)); return true }
+  if (/^[1-9]$/.test(key) && Number(key) <= p.options.length) {
+    f.type(press(p, f.a, Number(key) - 1))
+    // Focus left on another choice would have Enter take that one.
+    const on = document.activeElement
+    if (on?.matches('.pn-options button')) (on.parentElement!.children[Number(key) - 1] as HTMLElement).focus({ preventScroll: true })
+    return true
+  }
   if (p.kind === 'order' && key === 'Backspace' && f.a.picks.length) { f.type({ picks: f.a.picks.slice(0, -1) }); return true }
   return false
 }
@@ -49,11 +57,12 @@ function Answering({ p, a, over, type, onEnter }: Fills) {
   return (
     <>
       <Options p={p} a={a} over={over} onPick={(i) => type(press(p, a, i))} />
+      {p.kind === 'order' && <Told p={p} picks={a.picks} />}
       {p.kind === 'sure' && (
         <>
           <p className="pn-do" id="pn-sure">How sure?</p>
           <div className="pn-sure" role="group" aria-labelledby="pn-sure">
-            {SURE.map((n) => <button key={n} type="button" className="secondary" aria-pressed={a.sure === n} aria-disabled={over || undefined} onClick={() => { if (!over) type({ sure: n }) }}>{n}%</button>)}
+            {SURE.map((n) => <button key={n} type="button" className="secondary" aria-pressed={a.sure === n} aria-disabled={over || undefined} {...enter(p, a, over, a.sure === n)} onClick={() => { if (!over) type({ sure: n }) }}>{n}%</button>)}
           </div>
         </>
       )}
@@ -61,7 +70,14 @@ function Answering({ p, a, over, type, onEnter }: Fills) {
   )
 }
 
-const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth']
+/** Enter on what's picked checks, once there's nothing left to pick. On anything else it picks, as it does on any button. */
+const enter = (p: Problem, a: Answer, over: boolean, picked: boolean) => (picked && !over && ready(p, a) ? { [ENTER_CHECKS]: '' } : {})
+/** Told whatever moved a step: a press, a number, or Backspace. */
+function Told({ p, picks }: { p: Problem; picks: readonly number[] }) {
+  const [was, setWas] = useState(picks), [told, setTold] = useState('')
+  if (was.join() !== picks.join()) { setWas(picks); setTold(toldOf(p.options.map((o) => o.text), was, picks)) }
+  return <p className="visually-hidden" role="status">{told}</p>
+}
 /** The choices, the lines, or the steps with their numbers. Once it's over, what's right and what was picked say so with a sign and in words, not by color alone. */
 function Options({ p, a, over, onPick }: { p: Problem; a: Answer; over: boolean; onPick: (i: number) => void }) {
   const steps = p.kind === 'order', lines = p.kind === 'wrong'
@@ -75,7 +91,7 @@ function Options({ p, a, over, onPick }: { p: Problem; a: Answer; over: boolean;
       {p.options.map((o, i) => {
         const at = a.picks.indexOf(i)
         return (
-          <button key={i} type="button" className="secondary" aria-pressed={at >= 0} aria-disabled={over || undefined} onClick={() => { if (!over) onPick(i) }}>
+          <button key={i} type="button" className="secondary" aria-pressed={at >= 0} aria-disabled={over || undefined} {...enter(p, a, over, at >= 0)} onClick={() => { if (!over) onPick(i) }}>
             {(steps || lines) && <span className="pn-n" aria-hidden="true">{steps ? (at < 0 ? '' : at + 1) : i + 1}</span>}
             <span className="pn-o">{coded(o.text)}{steps && at >= 0 && <span className="visually-hidden">, {ORDINAL[at]}</span>}</span>{mark(i)}
           </button>

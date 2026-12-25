@@ -1,5 +1,6 @@
 // What's said about an answer. A number is right however it's typed: with its
-// dollar sign, its commas, or more places than were asked for.
+// dollar sign, its commas, its own unit, or more places than were asked for. An
+// answer in another unit or another form is asked for again, and never counted.
 
 import type { Verdict } from '../../subjects/lessons/catalog.ts'
 import { rightPicks, TYPED, type Answer, type Problem } from './problem.ts'
@@ -17,38 +18,96 @@ export function judge(p: Problem, a: Answer): Verdict {
   }
 }
 
-/** "$1,234.50", "12.5%", ".5", "40 hours": its number, or null. Words after it are let go. */
-export function readNumber(typed: string): number | null {
-  const m = /^([-−–]?)\s*\$?\s*([-−–]?)((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)\s*(?:%|[a-z][a-z .%/]*)?\.?$/i.exec(typed.trim().replace(/\s+/g, ' '))
-  if (!m) return null
-  const v = Number(m[3].replace(/,/g, ''))
-  return Number.isFinite(v) ? (m[1] || m[2] ? -v : v) : null
+/** What a unit may be typed as after its number. Any other one is asked about, never counted. */
+const SAID: Readonly<Record<string, RegExp>> = {
+  $: /^(\$|dollars?|usd|bucks)$/, '%': /^(%|percent|per cent|pct)$/, cents: /^(¢|c|cents?)$/, hours: /^(h|hrs?|hours?)$/, minutes: /^(m|mins?|minutes?)$/, seconds: /^(s|secs?|seconds?)$/,
+  ms: /^(ms|msecs?|milliseconds?)$/, years: /^(y|yrs?|years?)$/, months: /^(mos?|months?)$/, bytes: /^(b|bytes?)$/, KB: /^(kb|kilobytes?)$/, MB: /^(m|mb|megabytes?)$/, times: /^(x|×|times?)$/,
 }
+const isOwn = (word: string, unit: string): boolean => (SAID[unit] ? SAID[unit].test(word) : unit !== '' && (word === unit.toLowerCase() || word === unit.toLowerCase().replace(/s$/, '')))
+const THOUSAND = /^(?:k|thousand)\b ?/, MILLION = /^(?:mil|million)\b ?/
+/** "hours" is what it's measured in. "sales" is what's counted, and says itself. */
+const justTheNumber = (unit: string): string => `Type just the number${unit === '$' ? ', in dollars' : unit === '%' ? ', as a percent' : SAID[unit] && unit !== 'times' ? `, in ${unit === 'ms' ? 'milliseconds' : unit}` : ''}.`
+
+/** A number as it was typed. `round` is how far a "1.2k" may be from the number meant. */
+export interface Typed { value: number; places: number; round: number }
+/** "$1,234.50", "12.5%", ".5", "40 hours", "1.2k": its number. "other" when something else goes with it: another unit, a second number. Null when there's none to read. */
+export function readNumber(typed: string, unit: string): Typed | 'other' | null {
+  const m = /^([-−–]?) ?(\$?) ?([-−–]?)((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d*))?|\.(\d+)) ?(.*)$/.exec(typed.trim().toLowerCase().replace(/\s+/g, ' ').replace(/(.)\.$/, '$1'))
+  if (!m) return null
+  let tail = m[7], by = 1
+  // "60k" of kilobytes could be 60 or 60,000.
+  if (tail === 'k' && unit === 'KB') return 'other'
+  if (tail && !isOwn(tail, unit)) {
+    if (THOUSAND.test(tail)) { by = 1000; tail = tail.replace(THOUSAND, '') } else if (MILLION.test(tail) || (tail === 'm' && unit === '$')) { by = 1_000_000; tail = tail === 'm' ? '' : tail.replace(MILLION, '') }
+    if (tail && !isOwn(tail, unit)) return /^[\d.,]/.test(tail) ? null : 'other'
+  }
+  if (m[2] && unit !== '$') return 'other'
+  const places = (m[5] ?? m[6] ?? '').length, value = Math.round(Number(m[4].replace(/,/g, '')) * by * 1e9) / 1e9
+  return { value: m[1] || m[3] ? -value : value, places, round: by === 1 ? 0 : by * 10 ** -places / 2 }
+}
+/** Where the question itself leaves room, a whole number needn't be hit exactly. */
+const LOOSE = /\b(about|nearest|roughly)\b/i
 function number(p: Problem, typed: string): Verdict {
-  const { value, unit, places } = p.num!, got = readNumber(typed), step = 10 ** -places
-  if (got === null) return { v: 'form', say: [`That doesn’t read as a number. Type it like ${places ? '12.50' : '12'}.`] }
-  const off = Math.abs(got - value), near = (x: number) => Math.abs(got - x) < step / 2 + 1e-9
-  if (off < step / 2 + 1e-9) return RIGHT
+  const { value, unit, places } = p.num!, got = readNumber(typed, unit), step = 10 ** -places
+  const again = (say: string): Verdict => ({ v: 'form', say: [say] })
+  if (got === null) return again(`That doesn’t read as a number. Type it like ${places ? '12.50' : '12'}.`)
+  if (got === 'other') return again(justTheNumber(unit))
+  const exact = places === 0 && !LOOSE.test(p.ask), off = Math.abs(got.value - value), whole = Number.isInteger(got.value)
+  const near = (x: number) => Math.abs(got.value - x) < (exact && Number.isInteger(x) ? 0 : step / 2) + 1e-9
+  if (near(value)) return RIGHT
+  // The right size in another form is said, and never counted.
+  if ((unit === '%' || unit === 'cents') && Math.abs(got.value * 100 - value) < Math.max(step, got.places > 1 ? 100 * 10 ** -got.places : 0) / 2 + 1e-9) return again(unit === '%' ? 'That’s the right size, as a decimal. Type it as a percent.' : 'That’s in dollars. Type it in cents.')
   const slip = p.slips.find(([x]) => typeof x === 'number' && near(x))
   if (slip) return miss([slip[1]])
-  if (unit === '%' && Math.abs(got * 100 - value) < step / 2 + 1e-9) return { v: 'form', say: ['That’s the right size, as a decimal. Type it as a percent.'] }
-  if (off <= step * 1.5 + 1e-9 && Math.abs(value) > 5 * step && places > 0) return { v: 'form', say: [`That’s off by ${unit === '$' ? 'a cent' : 'the last digit'}. Round once, at the end.`] }
+  if (got.round && off <= got.round + 1e-9) return again('That’s rounded. Type all of it.')
+  if (exact && !whole && off < 1 && unit !== '$') return again('This one comes out as a whole number.')
+  if (got.places < places && Math.abs(got.value - value) <= 10 ** -got.places / 2 + 1e-9) return again(unit === '$' ? 'That’s rounded. Go to the cent.' : `That’s rounded. Go to ${places === 1 ? 'one decimal place' : `${places} decimal places`}.`)
+  if (off <= step * 1.5 + 1e-9 && Math.abs(value) > 5 * step && places > 0) return again(`That’s off by ${unit === '$' ? 'a cent' : 'the last digit'}. Round once, at the end.`)
   return miss([''])
 }
 
 /** No capitals, spaces at the ends or marks around it, and no "the" in front. */
 export const plainWord = (s: string): string => s.trim().toLowerCase().replace(/[“”"'‘’.!?,;:]/g, '').replace(/^(a|an|the) /, '').replace(/[\s_-]+/g, ' ')
-/** Digits of 0 and 1, or of hex, whatever's in front of them. */
-const code = (s: string): string => s.trim().toLowerCase().replace(/^(0[bx]|#|u\+)/, '').replace(/[\s,_]/g, '').replace(/^0+(?=[\da-f])/, '')
-const isCode = (s: string): boolean => /^[\dA-F ]+$/.test(s)
+/** A code of 0s and 1s, a hex one, a number that isn't an amount, or capitals and counts like 5W5B: read letter by letter, with no allowance for spelling. */
+type Code = 'binary' | 'hex' | 'digits' | 'letters'
+function codeOf(p: Problem): Code | null {
+  const w = p.words[0]
+  if (!/^[A-Z\d ]+$/.test(w)) return null
+  return /\bhex\b/i.test(p.ask) && /^[\dA-F ]+$/.test(w) ? 'hex' : /^[01 ]+$/.test(w) ? 'binary' : /^\d+$/.test(w) ? 'digits' : /^[\dA-F ]+$/.test(w) && /\d/.test(w) ? 'hex' : 'letters'
+}
+/** Without the spaces, commas and dashes someone may put in to read it by, or the mark in front that says which kind it is. */
+const bare = (s: string, code: Code): string => s.trim().toLowerCase().replace(code === 'binary' ? /^0b/ : code === 'hex' ? /^(0x|#|u\+)/ : '', '').replace(/[\s,._+-]/g, '')
+const LONG = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']
+/** "Type four digits": then the zeros in front are part of the answer. */
+const wide = (p: Problem): boolean => { const n = p.words[0].length; return new RegExp(`\\b(${n}|${LONG[n] ?? n}) (digits|bits|places|outputs)\\b`, 'i').test(p.ask) }
+/** What someone typed, as far as it tells one answer from another: the page doesn't count the same one twice. */
+export function sameAs(p: Problem, typed: string): string {
+  if (p.kind === 'number') { const x = readNumber(typed, p.num!.unit); return x && x !== 'other' && !x.round ? String(x.value) : plain(typed) }
+  const code = codeOf(p)
+  return code ? bare(typed, code) : plainWord(typed)
+}
+const plain = (s: string): string => s.trim().toLowerCase().replace(/\s+/g, ' ')
 function word(p: Problem, typed: string): Verdict {
-  const same = (a: string, b: string) => (isCode(p.words[0]) ? code(a) === code(b) : plainWord(a) === plainWord(b))
-  if (p.words.some((w) => same(typed, w))) return RIGHT
-  const slip = p.slips.find(([x]) => same(typed, String(x)))
+  const code = codeOf(p), again = (say: string): Verdict => ({ v: 'form', say: [say] })
+  if (!code) {
+    const got = plainWord(typed)
+    if (p.words.some((w) => got === plainWord(w))) return RIGHT
+    const slip = p.slips.find(([x]) => got === plainWord(String(x)))
+    if (slip) return miss([slip[1]])
+    return p.words.some((w) => plainWord(w).length > 4 && oneOff(got, plainWord(w))) ? { v: 'slip', say: ['Check the spelling.'] } : miss([''])
+  }
+  const got = bare(typed, code), key = p.words.map((w) => bare(w, code)), short = (s: string) => (code === 'letters' ? s : s.replace(/^0+(?=.)/, ''))
+  if (key.includes(got)) return RIGHT
+  if (key.some((w) => short(w) === short(got))) return wide(p) ? again(`Type all ${LONG[key[0].length] ?? key[0].length} of them, zeros in front too.`) : RIGHT
+  const slip = p.slips.find(([x]) => got === bare(String(x), code))
   if (slip) return miss([slip[1]])
-  if (isCode(p.words[0]) && /[^\da-f\s,_#x]/i.test(typed)) return { v: 'form', say: [`Type only the code, like ${p.words[0].replace(/[1-9A-F]/g, '0')}.`] }
-  const got = plainWord(typed)
-  if (!isCode(p.words[0]) && p.words.some((w) => plainWord(w).length > 4 && oneOff(got, plainWord(w)))) return { v: 'slip', say: ['Check the spelling.'] }
+  if (code === 'digits' && /\D/.test(got)) return again('Type just the number.')
+  if ((code === 'binary' || code === 'hex') && /[^\da-f]/.test(got)) return again(`Type only the code, like ${p.words[0].replace(/[1-9A-F]/g, '0')}.`)
+  const runs = p.words[0]
+  if (/^(\d+[A-Z])+$/.test(runs)) {
+    if (got === runs.replace(/(\d+)([A-Z])/g, '$2$1').toLowerCase()) return again('Put each count before its letter.')
+    if (got === runs.replace(/(?<!\d)1(?=[A-Z])/g, '').toLowerCase()) return again('Write the count even where it’s 1.')
+  }
   return miss([''])
 }
 /** One letter more, less, changed or swapped. */

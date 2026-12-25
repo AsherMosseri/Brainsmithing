@@ -51,5 +51,11 @@
 
 /* The Lessons page: a subject, what it is, and what's next in it. */
 .jv-subjects { margin-top: 20px; }
-.jv-subjects button { flex-direction: column; justify-content: center; gap: 2px; padding: 14px 0; line-height: 1.4; }
+/* The button is the subject's name, and its press reaches over the whole row. */
+.jv-subjects li { position: relative; padding: 4px 0 14px; line-height: 1.4; }
+.jv-subjects button { min-height: 44px; padding: 8px 0 2px; }
+.jv-subjects button::after { content: ''; position: absolute; inset: 0; }
+.jv-subjects button:focus-visible { outline: none; }
+.jv-subjects button:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+.jv-subjects p { margin: 2px 0 0; }
 .jv-subject { font-family: var(--font-read); font-size: 1.2rem; font-weight: 500; }

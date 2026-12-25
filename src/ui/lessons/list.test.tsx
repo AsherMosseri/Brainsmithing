@@ -30,6 +30,9 @@ beforeAll(async () => {
   store = await EventStore.open({ local: await openLocal('a', new IDBFactory()), sch: await createSchedulers(), graph: GRAPH, random: rng('ui').next })
 })
 const nothing = () => undefined
+/** The evening of a day with a session behind it. */
+let offered = true
+vi.mock('../../games/catalog.ts', async (load) => ({ ...await load<typeof import('../../games/catalog.ts')>(), gamesOffered: () => offered }))
 const draw = () => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'lessons', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}><LessonsList /></Ctx.Provider>)
 
 it('names every lesson as its subject does, in the same order', () => {
@@ -44,6 +47,17 @@ it('lists the five subjects, a line each and what’s next, and nothing that cou
   for (const s of SUBJECTS) { expect(text).toContain(s.name); expect(text).toContain(s.line); expect(text).toContain(`Next: ${TITLES[s.screen][0].title}`) }
   expect(text).not.toMatch(/\d|points|streak|level|locked|great/i)
   expect([...html.matchAll(/<h1/g)]).toHaveLength(1)
+})
+it('each button is the subject’s name, with the rest beside it, and what’s described is there', () => {
+  const html = draw(), buttons = [...html.matchAll(/<button[^>]*class="jv-subject"[^>]*>(.*?)<\/button>/g)]
+  expect(buttons.map((b) => b[1])).toEqual(SUBJECTS.map((s) => s.name))
+  for (const [b] of buttons) { expect(b).not.toMatch(/aria-label/); for (const id of /aria-describedby="([^"]+)"/.exec(b)![1].split(' ')) expect(html).toContain(`id="${id}"`) }
+})
+it('left open into the evening, it says lessons are done for today', () => {
+  const d = store.derived, was = d.lastEnd
+  d.lastEnd = { day: 1, left: 0 }; offered = false
+  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(5) } finally { d.lastEnd = was; offered = true }
+  expect(draw()).not.toContain('aria-disabled')
 })
 it('says a lesson was started, and moves on once it’s done', async () => {
   const [one, two] = TITLES.money

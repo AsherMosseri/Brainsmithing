@@ -1,5 +1,6 @@
 // Questions out of a skill's bank, and what's said about an answer.
 
+import { wordsOf } from '../../diagram/say.ts'
 import { rng } from '../../engine/rng.ts'
 import { KINDS, type Draft, type Kind, type Num, type Option, type Scene, type Skill, type Unit } from './kit.ts'
 
@@ -39,10 +40,12 @@ export function makeProblem(s: Skill, kind: Kind, seed: number): Problem {
       // Lines to read stay as they are, and so do choices that are all numbers: those go up.
       : kind === 'wrong' ? d.options! : inOrder(d.options ?? []) ?? r.shuffle(d.options ?? [])
   return {
-    skill: s.id, kind, seed, maker, scene: d.scene ?? {}, ask: d.ask, options, places: kind === 'order' ? lie : [], words: d.words ?? [], num: d.num ?? null, slips: d.slips ?? [], why: d.why,
+    skill: s.id, kind, seed, maker, scene: d.scene ?? {}, ask: d.ask, options, places: kind === 'order' ? lie : [], words: d.words ?? [], num: d.num ?? null, slips: (d.slips ?? []).filter(([x]) => !lucky(d, x)), why: d.why,
     ...(d.then ? { then: d.then } : {}), ...(d.look ? { look: d.look } : {}),
   }
 }
+/** With some numbers a wrong way comes out right. */
+const lucky = (d: Draft, x: number | string): boolean => d.num !== undefined && Math.abs(Number(x) - d.num.value) < 10 ** -d.num.places / 2
 /** Never already in order. */
 function mixed(n: number, shuffle: (xs: number[]) => number[]): number[] {
   const all = Array.from({ length: n }, (_, i) => i)
@@ -63,7 +66,15 @@ const typedNum = (n: Num): string => n.value.toFixed(n.places)
 /** The number with its sign or unit, as it's shown: "$12.50", "40%", "3 hours". */
 export function numText(n: Num, value = n.value, places = n.places): string {
   const v = Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places }), sign = value < 0 ? '−' : ''
-  return n.unit === '$' ? `${sign}$${v}` : n.unit === '%' ? `${sign}${v}%` : `${sign}${v}${n.unit ? ` ${n.unit}` : ''}`
+  return n.unit === '$' ? `${sign}$${v}` : n.unit === '%' ? `${sign}${v}%` : `${sign}${v}${n.unit ? ` ${value === 1 ? one(n.unit) : n.unit}` : ''}`
+}
+const one = (unit: string): string => unit.replace(/(?<=[a-z]{2})s$/, '')
+/** Everything a question goes by, for the log and a report: its situation, its rows, its code, what its chart says, and what's asked. Where it's long, what's asked stays whole. */
+export function promptText(p: Problem, most = 400): string {
+  const { text = [], rows = [], code = [], chart } = p.scene
+  const about = [...text, ...rows.map((r) => r.filter(Boolean).join(': ')), ...code, ...(chart ? [wordsOf({ diagram: chart })] : [])].join(' / '), room = most - p.ask.length - 3
+  if (!about) return p.ask.slice(0, most)
+  return `${about.length > room ? `${about.slice(0, room - 1).trimEnd()}…` : about} / ${p.ask}`.slice(0, most)
 }
 /** The answer in words, for the log and the key. */
 export function keyText(p: Problem): string {
@@ -71,8 +82,8 @@ export function keyText(p: Problem): string {
   if (p.words.length) return p.words[0]
   return rightPicks(p).map((i) => p.options[i].text).join(p.kind === 'order' ? ' → ' : '; ')
 }
-/** What was answered, for the log. */
-export const respText = (p: Problem, a: Answer): string => (TYPED.includes(p.kind) ? a.typed.trim() : `${a.picks.map((i) => p.options[i]?.text ?? '').join(p.kind === 'order' ? ' → ' : '; ')}${p.kind === 'sure' ? `, ${a.sure}%` : ''}`)
+/** What was answered, for the log. How sure goes with it only once it was checked: "Show me" isn't an answer. */
+export const respText = (p: Problem, a: Answer, checked: boolean): string => (TYPED.includes(p.kind) ? a.typed.trim() : `${a.picks.map((i) => p.options[i]?.text ?? '').join(p.kind === 'order' ? ' → ' : '; ')}${p.kind === 'sure' && checked && a.sure !== undefined ? `, ${a.sure}%` : ''}`)
 
 export const fits = (p: Problem, a: Answer): boolean =>
   typeof a.typed === 'string' && Array.isArray(a.picks) && a.picks.every((i) => i in p.options) && new Set(a.picks).size === a.picks.length && (a.sure === undefined || SURE.includes(a.sure))

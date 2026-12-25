@@ -50,7 +50,7 @@ export const CHECK_MONEY: Checkers = {
   'mo.unit-price/cheapest': (q) => { const each = (o: string) => { const [n, , ...rest] = o.split(' '); return c(Number(rest.at(-1)!.slice(1))) / Number(n) }; return [...q.options].sort((a, b) => each(a) - each(b))[0] },
   'mo.sales-tax/total': ({ nums: [price, pct] }) => mulDiv(c(price), 100 + pct, 100) / 100,
   'mo.sales-tax/back': ({ nums: [total, pct] }) => least((p) => mulDiv(p, 100 + pct, 100) >= c(total)) / 100,
-  'mo.sales-tax/most': ({ nums: [have, pct] }) => { let p = c(have); while (p * (100 + pct) > c(have) * 100) p--; return p / 100 },
+  'mo.sales-tax/most': ({ nums: [have, pct] }) => { let p = c(have); while (mulDiv(p, 100 + pct, 100) > c(have)) p--; return p / 100 },
   'mo.discounts/stack': ({ nums: [price, a, b] }) => mulDiv(c(price), (100 - a) * (100 - b), 10_000) / 100,
   'mo.discounts/percent': ({ nums: [a, b] }) => a + b - a * b / 100,
   'mo.discounts/bogo': (q) => { const price = q.nums[0]; return /free/.test(q.all) ? price / 2 : (price + price / 2) / 2 },

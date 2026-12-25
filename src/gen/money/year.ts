@@ -1,14 +1,15 @@
 // The money numbers that a law or an agency changes, all in this one file with
 // their year and where each was read. Everything that shows one says "for 2026".
-// To move to a new year, read each page again, change the numbers and the year,
-// raise the versions of the skills that use them (gen/plain/subjects.ts), and
-// run the tests: check/money.ts works from what's printed, not from here.
+// Moving to the next year, step by step, is in docs/money.md. In short: read each
+// page again, change the numbers and the year here, change the table and the
+// deduction in check.ts, which are typed apart on purpose, raise the versions of
+// the skills whose answers moved (gen/plain/subjects.ts), and run the tests.
 
 export const YEAR = 2026
 
 /** Social Security and Medicare, a worker's share. https://www.ssa.gov/oact/cola/cbb.html, read December 25, 2026. */
-export const FICA = { social: 6.2, medicare: 1.45, both: 7.65, /** Social Security stops here for the year. */ base: 184_500 } as const
-/** On your own, both shares, on 92.35% of the profit, once it's $400. https://www.irs.gov/taxtopics/tc554, read December 25, 2026. */
+export const FICA = { social: 6.2, medicare: 1.45, both: 7.65, /** Social Security stops here for the year. */ base: 184_500, /** Medicare, past this much pay in a year: withheld, and not matched. https://www.irs.gov/taxtopics/tc560, read the same day. */ more: { rate: 0.9, over: 200_000 } } as const
+/** On your own, both shares, on 92.35% of the profit, once that 92.35% is $400: a profit of about $433. Schedule SE for 2026, lines 4a to 4c. https://www.irs.gov/pub/irs-prior/f1040sse--2026.pdf, read December 25, 2026. */
 export const SELF = { rate: 15.3, on: 92.35, from: 400 } as const
 /**
  * Revenue Procedure 2025-32, sections 4.01 and 4.14, for tax year 2026, one person filing alone.

@@ -16,4 +16,4 @@ export function sureness(d: Derived): Sureness[] {
   return GROUPS.map(([said, pcts]) => { const all = pcts.flatMap(at), n = all.reduce((s, x) => s + x.n, 0); return { said, n, right: n - all.reduce((s, x) => s + x.wrong, 0) } })
 }
 /** "When you said 90% or 99%, you were right 17 times out of 22." One a group, once it has enough. */
-export const sureLines = (d: Derived): string[] => sureness(d).filter((g) => g.n >= ENOUGH).map((g) => `When you said ${g.said}, you were right ${g.right} times out of ${g.n}.`)
+export const sureLines = (d: Derived): string[] => sureness(d).filter((g) => g.n >= ENOUGH).map((g) => `When you said ${g.said}, you were right ${g.right} ${g.right === 1 ? 'time' : 'times'} out of ${g.n}.`)

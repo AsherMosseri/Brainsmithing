@@ -1029,3 +1029,21 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **309. Only its writer has read it.** The facts were read on the web as they were written, and code checks the made questions, but no second person or reader has gone through the 412 written ones. `scripts/lessons-blind.ts` makes the packets for one.
 
 **310. Left out of this part:** state income tax by state, property tax, capital gains, retirement accounts, insurance and student loans; persuasion, business and public speaking; and code to write in How computers work, since Java has that. "I know this" asks three questions of the kinds that ask for the most, never one of four.
+
+**311. A sensible answer is never a miss for its form** in the three plain subjects. A number is read with its own unit, or with `k` and `m`. With any other unit it's asked for again and not counted: `60 MB` had been right for 60 KB, and `1.2k` a miss for 1,200. Hex, binary and run codes are compared letter by letter, and get no allowance for spelling.
+
+**312. A whole-number answer needs that whole number,** unless the question says about, nearest or roughly. `27.54` for 28 sales had been right, when rounding up is the point. It's asked for again now, with a word that the answer is whole.
+
+**313. Enter on a picked choice checks, once nothing's left to pick.** The choice says so with a mark that `useKeys` looks for, and no other page's controls have it, so Java, Spanish and the games keep their keys. On a choice that isn't picked, Enter still picks it. Space takes one back. A number key moves focus along when it's on another choice.
+
+**314. "Show me" says nothing about how sure someone was,** even with a percent pressed first. The shared sitting tells a course whether an answer was checked, and what an answer is the same as may depend on its question. Java and Spanish use neither.
+
+**315. On the Lessons page a subject's button is its name,** with its line and what's next beside it as its description. The press still reaches over the whole row. Left open into the evening, the page says that lessons are done for today, where a press had gone back to Today without a word.
+
+**316. The log and a report hold the whole question of a plain subject:** its rows, its code and what its chart says, not only its words. "What's the net pay?" alone had nothing to go on.
+
+**317. Money's questions are made so that rounding can't change the answer,** in place of accepting two. Where a half cent could fall, the numbers were changed.
+
+**318. No version was raised for these fixes.** The three subjects hadn't shipped, so nobody's log has the old questions in it.
+
+**319. Other readers have been through it since 309.** Someone who hadn't written Money answered 333 of its questions blind, and 331 matched. The two that didn't were the page's own mistakes with a half cent. A second one checked the facts against their sources. What they found is fixed.

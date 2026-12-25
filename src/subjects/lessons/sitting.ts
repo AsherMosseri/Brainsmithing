@@ -98,7 +98,7 @@ export function sittingsOf<K extends string, S extends Skilled, P, A>(c: Course<
    */
   function check(s: Mine, took: Took): Mine {
     const { now } = s
-    const tried = c.same ? c.same(now.answer) : JSON.stringify(now.answer)
+    const tried = c.same ? c.same(now.answer, problemNow(s)) : JSON.stringify(now.answer)
     if (now.done || isWaiting(s) || now.tried === tried) return s
     const v = c.judge(problemNow(s), now.answer)
     if (v.v === 'right') return { ...s, now: { ...now, said: null, done: 'right', printed: v.printed, took } }
@@ -117,7 +117,7 @@ export function sittingsOf<K extends string, S extends Skilled, P, A>(c: Course<
   const own = (s: Mine, yes: boolean, took: Took): Mine => (!isWaiting(s) ? s : { ...s, now: { ...s.now, own: yes ? 'yes' : 'no', took, ...(yes ? { done: 'right' as const } : { misses: s.now.misses + 1, done: 'shown' as const, said: { ...s.now.said!, v: 'miss' as const } }) } })
 
   const wentNow = (s: Mine): Went => ({
-    misses: s.now.misses, shown: s.now.done === 'shown' && !s.now.near, hinted: s.now.hints > 0 || s.now.own === 'yes', resp: c.resp(problemNow(s), s.now.answer), ...(s.now.took ?? { ms: 0, vis: false, inp: 'kbd' }), ...(s.now.fix ? { fix: s.now.fix } : {}), ...(s.now.own === 'yes' ? { own: true as const } : {}), ...(s.now.done === 'aside' ? { aside: true as const } : {}),
+    misses: s.now.misses, shown: s.now.done === 'shown' && !s.now.near, hinted: s.now.hints > 0 || s.now.own === 'yes', resp: c.resp(problemNow(s), s.now.answer, s.now.done === 'right' || s.now.misses > 0), ...(s.now.took ?? { ms: 0, vis: false, inp: 'kbd' }), ...(s.now.fix ? { fix: s.now.fix } : {}), ...(s.now.own === 'yes' ? { own: true as const } : {}), ...(s.now.done === 'aside' ? { aside: true as const } : {}),
   })
   /** Set aside as often as this has questions: then it ends there, with nothing against it. */
   const tooMany = (s: Mine): boolean => s.now.done === 'aside' && s.went.filter((w) => w.aside).length >= CHECKS

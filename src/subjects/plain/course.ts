@@ -2,10 +2,10 @@
 // recipe for the three: what differs is their questions. The rules they share
 // with Java and Spanish are in subjects/lessons.
 
-import { judge, plainWord, readNumber, triesOf } from '../../gen/plain/judge.ts'
+import { judge, sameAs, triesOf } from '../../gen/plain/judge.ts'
 import { KINDS, type Kind, type Skill } from '../../gen/plain/kit.ts'
 import { plainVersion } from '../../gen/plain/subjects.ts'
-import { blank, fits, keyText, kindsOf, ready, respText, SURE, TYPED, type Answer, type Bank, type Problem } from '../../gen/plain/problem.ts'
+import { blank, fits, keyText, kindsOf, promptText, ready, respText, SURE, TYPED, type Answer, type Bank, type Problem } from '../../gen/plain/problem.ts'
 import { catalogOf, type Course } from '../lessons/catalog.ts'
 import { sittingsOf, type Sitting as AnySitting } from '../lessons/sitting.ts'
 
@@ -29,9 +29,9 @@ export function plainCourse(name: string, bank: Bank): Course<Kind, Skill, Probl
   return {
     name, skills: bank.skills, skillOf: bank.skillOf, kindsOf, shapes: (s, k) => s.bank[k]!.length, version: plainVersion, problem: bank.problem, judge, blank, fits, ready,
     hints: (p, hint) => [[hint], ...(p.look ? [[p.look]] : [])],
-    prompt: (p) => [...(p.scene.text ?? []), p.ask].join(' ').slice(0, 400), answer: (p) => keyText(p).slice(0, 400), resp: respText,
+    prompt: (p) => promptText(p), answer: (p) => keyText(p).slice(0, 400), resp: respText,
     face, topic: (p) => JSON.stringify(face(p)),
-    same: (a) => JSON.stringify([readNumber(a.typed) ?? plainWord(a.typed), a.picks, a.sure]),
+    same: (a, p) => JSON.stringify([TYPED.includes(p.kind) ? sameAs(p, a.typed) : '', a.picks, a.sure]),
     chance: (p) => (p.kind === 'all' || p.kind === 'order' || TYPED.includes(p.kind) ? undefined : 1 / p.options.length),
     b: { choose: -0.6, predict: -0.5, wrong: -0.2, sure: 0, all: 0.1, order: 0, word: 0.1, number: 0.1 },
     tier: { choose: 1, predict: 2, wrong: 3, sure: 4, all: 5, order: 6, word: 7, number: 8 },

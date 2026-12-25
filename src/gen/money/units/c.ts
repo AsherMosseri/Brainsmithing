@@ -13,6 +13,9 @@ export function payoff(balance: number, apr: number, pay: number): { months: num
   return { months, interest, first }
 }
 
+/** A loan's payment, to the dollar, for so many months at an APR. */
+const monthly = (borrowed: number, apr: number, months: number): number => { const i = apr / 1200; return Math.round(borrowed * i / (1 - (1 + i) ** -months)) }
+
 export const BORROWING: Unit = { title: 'Saving and borrowing', skills: [
   skill({
     id: 'mo.interest', title: 'Interest that earns interest', facts: 'own',
@@ -30,7 +33,7 @@ export const BORROWING: Unit = { title: 'Saving and borrowing', skills: [
       number: [
         ['years', (r) => {
           const start = r.int(2, 20) * 100, rate = r.pick([2, 3, 4, 5, 6]), n = r.int(2, 4), right = grown(start, rate, n)
-          return { scene: { text: [`${usd(start)} earns ${rate}% a year, added once a year, and nobody touches it.`] }, ask: `How much is there after ${n} years?`, num: dollars(right, 2), slips: [[cent(start * (1 + n * rate / 100)), 'That adds the same interest each year. Later years earn interest on the earlier interest too.'], [cent(right - start), 'That’s the interest alone. The start is still there.']], why: `${usd(start)} × ${1 + rate / 100}${` × ${1 + rate / 100}`.repeat(n - 1)} = ${usd(right, true)}.` }
+          return { scene: { text: [`${usd(start)} earns ${rate}% a year, added once a year, and nobody touches it.`] }, ask: `How much is there after ${n} years? Go to the cent.`, num: dollars(right, 2), slips: [[cent(start * (1 + n * rate / 100)), 'That adds the same interest each year. Later years earn interest on the earlier interest too.'], [cent(right - start), 'That’s the interest alone. The start is still there.']], why: `${usd(start)} × ${1 + rate / 100}${` × ${1 + rate / 100}`.repeat(n - 1)} = ${usd(right, true)}.` }
         }],
         ['extra', (r) => {
           const start = r.int(1, 10) * 1000, rate = r.pick([3, 4, 5, 6]), n = r.pick([5, 10, 20]), right = cent(grown(start, rate, n) - start * (1 + n * rate / 100))
@@ -44,7 +47,7 @@ export const BORROWING: Unit = { title: 'Saving and borrowing', skills: [
       predict: [
         ['early', (r) => {
           const each = r.pick([100, 200, 500]), rate = r.pick([5, 6, 7]), run = (from: number, to: number) => { let v = 0; for (let y = 0; y < 40; y++) v = (v + (y >= from && y < to ? each : 0)) * (1 + rate / 100); return v }, a = run(0, 10), b = run(10, 40), first = a > b
-          return { scene: { text: [`One person puts in ${usd(each)} a year for the first 10 years, then stops. Another starts when the first one stops, and puts in ${usd(each)} a year for 30 years. Both earn ${rate}% a year.`] }, ask: 'Who has more after 40 years?', options: [first ? good('The one who stopped after 10') : opt('The one who stopped after 10', 'At this rate the 30 years of payments still win, but look how close it is.'), first ? opt('The one who paid in for 30', 'They put in three times as much, and still end behind. The early money had longer to grow.') : good('The one who paid in for 30')], then: `10 early years make ${usd(Math.round(a))}, from ${usd(each * 10)} put in. 30 later years make ${usd(Math.round(b))}, from ${usd(each * 30)}.`, why: 'Early money gets the most years. That’s why time matters about as much as the amount.' }
+          return { scene: { text: [`One person puts in ${usd(each)} a year for the first 10 years, then stops. Another starts when the first one stops, and puts in ${usd(each)} a year for 30 years. Both earn ${rate}% a year.`] }, ask: 'Who has more after 40 years?', options: [first ? good('The one who stopped after 10') : opt('The one who stopped after 10', `At this rate the 30 years of payments win. The early ${usd(each * 10)} still grew to ${usd(Math.round(a))}.`), first ? opt('The one who paid in for 30', 'They put in three times as much, and still end behind. The early money had longer to grow.') : good('The one who paid in for 30')], then: `10 early years make ${usd(Math.round(a))}, from ${usd(each * 10)} put in. 30 later years make ${usd(Math.round(b))}, from ${usd(each * 30)}.`, why: 'Early money gets the most years. That’s why time matters about as much as the amount.' }
         }],
         ['half', (r) => {
           const rate = r.pick([4, 5, 6, 7]), n = r.pick([10, 20, 30]), one = (1 + rate / 100) ** n - 1, two = (1 + rate / 100) ** (2 * n) - 1
@@ -103,14 +106,14 @@ $1,000, left alone. Put these in order, from the least at the end to the most.
 = The APR of two car loans of the same length
 - One account’s APY and another’s plain interest rate ~ The plain rate leaves out compounding, so it looks smaller than it is.
 - A savings account’s APY and a card’s APR, to see which bank is better ~ One is what you earn and one is what you pay. They aren’t about the same thing.
-> Same kind of rate, same kind of product. Otherwise the smaller print wins.
+> Same kind of rate, same kind of product. Otherwise the two numbers don’t measure the same thing.
 @all true apy apr
 ? What’s true?
 = With monthly compounding, APY is a little above the plain rate
 = A lower APR makes the same loan cheaper
 - A higher APY means a bigger fee ~ APY is what the account pays you.
 - APR tells you what a loan costs in dollars ~ It’s a yearly rate. The dollars depend on how much and how long.
-> Two letters apart, and they point in opposite directions: one pays you, one charges you.
+> One letter apart, and they point in opposite directions: one pays you, one charges you.
 @choose saving apy
 Four accounts, no fees on any of them, and the money stays for a year.
 ? Which earns the most?
@@ -122,7 +125,7 @@ Four accounts, no fees on any of them, and the money stays for a year.
   }),
   skill({
     id: 'mo.inflation', title: 'Inflation', facts: 'cpi',
-    idea: 'Prices as a group drift up. That’s inflation, and in the U.S. it’s measured by pricing the same big basket of things people buy, month after month. If prices rise 3% and your money earns 1%, you have more dollars and can buy less with them. Take the inflation from the rate for a quick answer: 1% − 3% is about −2% a year. That’s the number that matters for savings.',
+    idea: 'Prices as a group drift up. That’s inflation, and in the U.S. it’s measured by pricing the same big basket of things people buy, month after month. If prices rise 3% and your money earns 1%, you have more dollars and can buy less with them. For a quick answer, subtract inflation from the rate: 1% − 3% is about −2% a year. That’s the number that matters for savings.',
     hint: 'Your money’s real growth is about its rate minus inflation.',
     example: `| A basket costs | $100
 | A year of 4% inflation | $104
@@ -134,7 +137,7 @@ Four accounts, no fees on any of them, and the money stays for a year.
       number: [
         ['later', (r) => {
           const cost = r.int(4, 40) * 5, rate = r.pick([2, 3, 4, 5]), n = r.pick([2, 3, 10]), right = grown(cost, rate, n)
-          return { scene: { text: [`Something costs ${usd(cost)} today, and its price rises ${rate}% every year.`] }, ask: `What will it cost in ${n} years?`, num: dollars(right, 2), slips: [[cent(cost * (1 + n * rate / 100)), 'Each year’s rise is on top of the last one, so it compounds.']], why: `${usd(cost)} × ${1 + rate / 100}, ${n} times, is ${usd(right, true)}. Inflation compounds just as interest does.` }
+          return { scene: { text: [`Something costs ${usd(cost)} today, and its price rises ${rate}% every year.`] }, ask: `What will it cost in ${n} years? Go to the cent.`, num: dollars(right, 2), slips: [[cent(cost * (1 + n * rate / 100)), 'Each year’s rise is on top of the last one, so it compounds.']], why: `${usd(cost)} × ${1 + rate / 100}, ${n} times, is ${usd(right, true)}. Inflation compounds just as interest does.` }
         }],
         ['real', (r) => {
           const earn = r.int(0, 12) / 2, up = r.int(3, 16) / 2, right = earn - up
@@ -175,7 +178,7 @@ Inflation falls from 6% to 2%.
   }),
   skill({
     id: 'mo.card', title: 'A credit card, month by month', facts: 'grace min-pay',
-    idea: 'Pay a card’s whole statement by the due date and most cards charge no interest on what you bought. Pay less, and interest runs on what’s left: about a twelfth of the APR each month. A small payment goes to that interest first, so little of it touches the debt. That’s why a minimum payment can take years. The bill has to print how long, and what it costs in all.',
+    idea: 'Pay a card’s whole statement by the due date and most cards charge no interest on what you bought. Pay less, and interest runs on what’s left: about a twelfth of the APR each month. A small payment goes to that interest first, so little of it touches the debt. That’s why a minimum payment can take years. If you carry a balance, the bill has to print how long, and what it costs in all.',
     hint: 'Each month: add a twelfth of the APR, then take off the payment.',
     example: `| | Owed | Interest at 24% APR | Paid
 | Month 1 | $500.00 | $10.00 | $25
@@ -202,7 +205,7 @@ Inflation falls from 6% to 2%.
       predict: [
         ['minimum', (r) => {
           const owe = r.pick([1000, 1500, 2000, 3000]), apr = r.pick([21, 24]), pay = owe / 40, slow = payoff(owe, apr, pay), fast = payoff(owe, apr, pay * 2), times = slow.months / fast.months
-          return { scene: { text: [`${usd(owe)} is owed at ${apr}% APR. Paying ${usd(pay)} a month clears it in ${slow.months} months.`] }, ask: `What if you pay twice as much, ${usd(pay * 2)}?`, options: [good('Well under half the time'), opt('Half the time', 'The extra all goes to the debt, so it does better than half.'), opt('Nearly as long', 'It’s much quicker. The interest was eating most of the small payment.')], then: `It takes ${fast.months} months in place of ${slow.months}, about 1/${Math.round(times)} of the time. Interest falls from ${usd(Math.round(slow.interest))} to ${usd(Math.round(fast.interest))}.`, why: 'Interest takes the same bite either way, so every extra dollar goes straight to what you owe.' }
+          return { scene: { text: [`${usd(owe)} is owed at ${apr}% APR. Paying ${usd(pay)} a month clears it in ${slow.months} months.`] }, ask: `What if you pay twice as much, ${usd(pay * 2)}?`, options: [good('Well under half the time'), opt('Half the time', 'The extra all goes to the debt, so it does better than half.'), opt('Nearly as long', 'It’s much quicker. The interest was eating most of the small payment.')], then: `It takes ${fast.months} months in place of ${slow.months}, about 1/${Math.round(times)} of the time. Interest falls from ${usd(Math.round(slow.interest))} to ${usd(Math.round(fast.interest))}.`, why: 'The first month’s interest is the same either way, so every extra dollar goes straight to what you owe. Then the next month’s interest is smaller.' }
         }],
         ['stuck', (r) => {
           const owe = r.int(5, 30) * 100, apr = r.pick([24, 30]), i = owe * apr / 1200
@@ -220,7 +223,7 @@ A card has a grace period, and last month’s bill was paid in full. This month�
 - Pay $90 now and $90 next month ~ The second half starts to cost.
 > In full and on time: then the bank lends you the money for nothing.
 @all bill min-pay
-? What does a U.S. card bill have to tell you about paying only the minimum?
+? You carry a balance on a U.S. card. What does the bill have to tell you about paying only the minimum?
 = How long it would take
 = What it would cost in all
 - How to borrow more ~ It may offer. It isn’t part of the warning.
@@ -242,14 +245,14 @@ A card has a grace period, and last month’s bill was paid in full. This month�
       number: [
         ['used', (r) => {
           const limit = r.pick([500, 1000, 1500, 2000, 2500]), part = r.int(1, 18) * 5, owe = limit * part / 100
-          return { scene: { text: [`A card has a ${usd(limit)} limit, and ${usd(owe)} is owed on it.`] }, ask: 'What percent of the limit is in use?', num: count(part, '%'), slips: [[100 - part, 'That’s the part that isn’t used.']], why: `${usd(owe)} ÷ ${usd(limit)} = ${part / 100}, so ${part}%. Scores tend to like that low.` }
+          return { scene: { text: [`A card has a ${usd(limit)} limit, and ${usd(owe)} is owed on it.`] }, ask: 'What percent of the limit is in use?', num: count(part, '%'), slips: [[100 - part, 'That’s the part that isn’t used.']], why: `${usd(owe)} ÷ ${usd(limit)} = ${part / 100}, so ${part}%. Scores tend to like a low number here.` }
         }],
         ['loan', (r) => {
-          const n = r.pick([24, 36, 48, 60]), pay = r.int(8, 40) * 10, interest = r.int(4, 25) * 100, borrowed = pay * n - interest
+          const n = r.pick([24, 36, 48, 60]), borrowed = r.int(20, 150) * 100, pay = monthly(borrowed, r.int(6, 16), n), interest = pay * n - borrowed
           return { scene: { rows: [['Borrowed', usd(borrowed)], ['Payment', `${usd(pay)} a month`], ['Length', `${n} months`]] }, ask: 'How much of the total paid is interest?', num: dollars(interest), slips: [[pay * n, 'That’s everything paid. Take away what was borrowed.']], why: `${n} × ${usd(pay)} = ${usd(pay * n)}. Less the ${usd(borrowed)} borrowed, that’s ${usd(interest)}.` }
         }],
         ['longer', (r) => {
-          const borrowed = r.int(8, 20) * 1000, short = 36, long = 72, a = borrowed / short + r.int(3, 6) * 10, b = borrowed / long + r.int(6, 10) * 10, x = Math.round(a), y = Math.round(b)
+          const borrowed = r.int(8, 20) * 1000, short = 36, long = 72, apr = r.int(5, 12), x = monthly(borrowed, apr, short), y = monthly(borrowed, apr, long)
           return { scene: { rows: [['', 'Loan A', 'Loan B'], ['Borrowed', usd(borrowed), usd(borrowed)], ['Months', String(short), String(long)], ['Each month', usd(x), usd(y)]] }, ask: 'How much more does loan B cost in all?', num: dollars(y * long - x * short), slips: [[x - y, 'That’s how much lower B’s payment is. Multiply each by its months.']], why: `A is ${short} × ${usd(x)} = ${usd(x * short)}. B is ${long} × ${usd(y)} = ${usd(y * long)}. The smaller payment is the bigger bill.` }
         }],
       ],

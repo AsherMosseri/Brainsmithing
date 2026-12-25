@@ -1,14 +1,22 @@
 // Keys and small helpers for the game and puzzle screens.
 
 import { useLayoutEffect, useRef } from 'react'
-import { isControl, isHeld, isPhysicalKey, isTextEntry } from '../../app/shortcuts.ts'
+import { isControl, isHeld, isPhysicalKey, isTextEntry, type KeyLike } from '../../app/shortcuts.ts'
 import { useSettings } from '../ctx.tsx'
 
 export const storage = (): Storage | null => { try { return localStorage } catch { return null } }
 
+/** On a choice that's picked, once there's nothing left but to check: Enter is the screen's there, as the button that says so shows. Space still takes the choice back. */
+export const ENTER_CHECKS = 'data-enter-checks'
+/** Enter and Space are a focused control's own. A slider has no use for them. */
+export const staysThere = (e: Pick<KeyLike, 'key' | 'target'>): boolean => {
+  if ((e.key !== 'Enter' && e.key !== ' ') || !isControl(e.target)) return false
+  const el = e.target as Element
+  return el.getAttribute('role') !== 'slider' && !(e.key === 'Enter' && el.hasAttribute(ENTER_CHECKS))
+}
 /**
  * Keys for a whole screen. The handler says whether it used the key. Enter and
- * Space stay with a focused button (a slider has no use for them); `single` is off when Settings turns
+ * Space stay with a focused button (`staysThere`); `single` is off when Settings turns
  * one-letter shortcuts off. Layout effects, so a key pressed as a screen
  * appears isn't lost.
  */
@@ -21,7 +29,7 @@ export function useKeys(on: (key: string, o: { single: boolean; e: KeyboardEvent
       if (isPhysicalKey(e)) document.body.classList.add('kb')
       if (isHeld(e)) { e.preventDefault(); return }
       if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isTextEntry(e.target)) return
-      if ((e.key === 'Enter' || e.key === ' ') && isControl(e.target) && (e.target as Element).getAttribute('role') !== 'slider') return
+      if (staysThere(e)) return
       if (ref.current.on(e.key, { single: ref.current.shortcuts, e })) e.preventDefault()
     }
     document.addEventListener('keydown', fn)

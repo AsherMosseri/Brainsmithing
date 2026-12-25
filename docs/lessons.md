@@ -18,7 +18,7 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `data/lessons/*.json` | What each fact rests on, with the page it was read on. The app doesn't ship it |
 | `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
 
-The main file grew by 2.3 KB (0.8 compressed). Money is 102 KB (36 compressed), Clear thinking 134 (49) and How computers work 97 (36), with 15 (6) they share, and the list is 7 (4). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
+The main file grew by 2.3 KB (0.8 compressed). Money is 103 KB (36 compressed), Clear thinking 136 (50) and How computers work 99 (36), with 19 (8) they share, and the list is 7 (4). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
 
 ## The kinds of question in the three plain subjects
 
@@ -33,7 +33,16 @@ The main file grew by 2.3 KB (0.8 compressed). Money is 102 KB (36 compressed), 
 | `predict` | What will happen, then what does | 1 |
 | `choose` | One of four | 1 |
 
-Every answer says why in a line or two, right or not. A pick has one try, since the answer is on the screen. Something typed has two. An answer a cent off, or a percent typed as a decimal, is said and not counted.
+Every answer says why in a line or two, right or not. A pick has one try, since the answer is on the screen. Something typed has two.
+
+What counts as a miss is only a wrong answer, never its form (`src/gen/plain/judge.ts`):
+
+- A number may have its sign, its commas, its own unit, or a `k` or `m` for thousands or millions. With any other unit, or anything else beside it, it's asked for again and not counted. So is one a cent off, one rounded too far, a percent typed as a decimal, and cents typed as dollars.
+- A whole-number answer needs that whole number, unless the question says about, nearest or roughly. `27.54` for 28 sales is asked for again.
+- Hex, binary and codes like `5W5B` are read letter by letter, never as numbers, and with no allowance for spelling. Spaces, commas and `0x` don't matter. Zeros in front matter only where the question says how many digits.
+- "Show me" isn't an answer: how sure is logged only when it was checked.
+
+With a choice picked and nothing left to pick, Enter checks, even with focus still on the choice, and Space takes it back. On any other choice Enter picks it.
 
 A lesson asks six or so, each kind once before any comes twice. "I know this" asks three, never one of four.
 
@@ -90,4 +99,6 @@ A subject whose questions need a judge of their own, as Java's and Spanish's do,
 - Every made question comes out the same when it's worked out again from what's printed, 400 times over.
 - Every fact a question names has a source, and no source is left over.
 
-They can't tell whether a wrong answer is one someone would really give, or whether a second one is right too. That takes a reader: `node scripts/lessons-blind.ts <packets> <keys> [everything] [seed]`.
+They can't tell whether a wrong answer is one someone would really give, or whether a second one is right too. That takes a reader: `node scripts/lessons-blind.ts <packets> <keys> [everything] [seed] [one subject]`.
+
+Notes never lean on where a choice stands ("the first three"), since the choices are shuffled. Each subject's own test looks for such words.

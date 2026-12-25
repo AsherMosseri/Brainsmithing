@@ -10,6 +10,11 @@ const GOODS: readonly (readonly [(n: number) => string, string, readonly number[
 ]
 /** Cents for one, to the tenth. */
 const tenth = (price: number, size: number): number => Math.round(price / size * 1000 + 1e-7) / 10
+/** What's in hand, the tax, and the highest price it pays for. Only where a register that rounds to the nearest cent agrees with dividing and rounding down: at $50 and 8%, a $46.30 tag rings up at $50.00. */
+const MOST: readonly (readonly [max: number, pct: number, price: number])[] = [4, 5, 6, 7, 8].flatMap((pct) => Array.from({ length: 19 }, (_, i) => 30 + i * 5).flatMap((max) => {
+  const price = Math.floor(max * 10_000 / (100 + pct)), over = Math.floor(((price + 1) * (100 + pct) + 50) / 100)
+  return over > max * 100 && max * 10_000 % (100 + pct) !== 0 ? [[max, pct, price / 100] as const] : []
+}))
 const SPACE = ['a jacket', 'headphones', 'a backpack', 'a keyboard', 'a tent', 'a lamp', 'a pair of cleats'] as const
 
 export const SPENDING: Unit = { title: 'Spending', skills: [
@@ -27,7 +32,7 @@ export const SPENDING: Unit = { title: 'Spending', skills: [
       number: [
         ['one', (r) => {
           const [said, unit, sizes, [lo, hi]] = r.pick(GOODS), size = r.pick(sizes), price = cent(size * r.int(lo, hi) / 100 + r.int(0, 9) / 100), right = tenth(price, size)
-          return { scene: { text: [`${said(size)} costs ${usd(price, true)}.`] }, ask: `How much is one ${unit}, in cents? Go to the nearest tenth of a cent.`, num: count(right, 'cents', 1), slips: [[Math.round(size / price * 10) / 10, 'That’s how much a dollar buys. Divide the price by the amount.'], [Math.round(price / size * 10) / 10, 'That’s in dollars. Move the point two places for cents.']], why: `${usd(price, true)} ÷ ${size} is about ${num(right)} cents.` }
+          return { scene: { text: [`${said(size)} costs ${usd(price, true)}.`] }, ask: `How much is one ${unit}, in cents? Go to the nearest tenth of a cent.`, num: count(right, 'cents', 1), slips: [[Math.round(size / price * 10) / 10, 'That’s how much a dollar buys. Divide the price by the amount.']], why: `${usd(price, true)} ÷ ${size} is about ${num(right)} ${right === 1 ? 'cent' : 'cents'}.` }
         }],
         ['saves', (r) => {
           const small = r.pick([2, 4, 5]), times = r.pick([2, 3, 4]), big = small * times, one = r.int(6, 30) / 4, off = r.int(1, 6) / 2, priceSmall = cent(one * small / 2), priceBig = cent(priceSmall * times - off)
@@ -59,7 +64,7 @@ Two shelf tags show unit prices: “$3.52 per pound” and “28¢ per ounce”.
 = Both in the same unit
 - The size of each package ~ The unit price has that worked out already.
 - Which brand is better known ~ That may matter to you, but it isn’t part of the price.
-> $3.52 ÷ 16 = 22¢ an ounce. So the first one is cheaper, though its number looks bigger.
+> $3.52 ÷ 16 = 22¢ an ounce. So the one priced by the pound is cheaper, though its number looks bigger.
 @wrong shelf own
 | Tag | Price | Amount | Unit price
 | A | $4.00 | 20 ounces | 20¢ an ounce
@@ -95,8 +100,8 @@ Two shelf tags show unit prices: “$3.52 per pound” and “28¢ per ounce”.
           return { scene: { text: [`A receipt’s total is ${usd(total, true)}, with ${pct}% sales tax in it.`] }, ask: 'What was the price before tax?', num: dollars(price, 2), slips: [[cent(total * (1 - pct / 100)), `That takes ${pct}% of the total. The tax was ${pct}% of the price, which is smaller.`], [cent(total * (1 + pct / 100)), 'That adds the tax a second time.']], why: `The total is ${100 + pct}% of the price, so divide: ${usd(total, true)} ÷ ${1 + pct / 100} = ${usd(price)}.`, look: `The total is ${100 + pct}% of what?` }
         }],
         ['most', (r) => {
-          const pct = r.pick([5, 6, 8]), max = r.int(3, 12) * 10, right = Math.floor(max / (1 + pct / 100) * 100 + 1e-7) / 100
-          return { scene: { text: [`You have exactly ${usd(max)}, and sales tax is ${pct}%.`] }, ask: 'What’s the highest price tag you can afford? Round down to the cent.', num: dollars(right, 2), slips: [[cent(max * (1 - pct / 100)), `Close, but that leaves money over. Divide by ${1 + pct / 100}.`], [max, 'Then there’s nothing left for the tax.']], why: `${usd(max)} ÷ ${1 + pct / 100} is ${usd(right, true)}, rounded down.` }
+          const [max, pct, right] = r.pick(MOST)
+          return { scene: { text: [`You have exactly ${usd(max)}, and sales tax is ${pct}%.`] }, ask: 'What’s the highest price tag you can afford, to the cent?', num: dollars(right, 2), slips: [[cent(max * (1 - pct / 100)), `Close, but that leaves money over. Divide by ${1 + pct / 100}.`], [max, 'Then there’s nothing left for the tax.']], why: `${usd(max)} ÷ ${1 + pct / 100} is ${usd(right, true)}, rounded down. One cent more on the tag, and the total goes over ${usd(max)}.` }
         }],
       ],
     },
@@ -118,16 +123,16 @@ Two shelf tags show unit prices: “$3.52 per pound” and “28¢ per ounce”.
 | Subtotal | $30.00
 | Sales tax, 6% | $2.40
 | Total | $32.40
-? The local rate is 6%. Which line is wrong?
+? The local rate is 6%. Which line goes wrong first?
 - Subtotal ~ $12 + $18 = $30.
 = Sales tax
-- Total ~ It adds up the lines above it. The trouble is in one of those.
+- Total ~ It adds up the lines above it, so the trouble starts higher up.
 > 6% of $30 is $1.80. The register used 8%.
 @all differ sales-tax
 The same mug costs $10 on the shelf in two towns, and more at the register in one of them.
 ? What could explain it?
 = The towns have different sales tax rates
-- One store rounds the price up to the dollar ~ The shelf price is $10 in both, so there’s nothing to round.
+- One store rounds its shelf prices to the dollar ~ The shelf price is $10 in both, so that changes nothing here.
 - One mug is a year older ~ The rate doesn’t look at the mug’s age.
 - The tax is worked out on a bigger mug ~ It’s the same mug at the same price.
 > A state, a county and a city can each add their share, so the rate changes when you cross a line on a map.
@@ -142,7 +147,7 @@ Sales tax is 5% here.
   }),
   skill({
     id: 'mo.discounts', title: 'Discounts that stack, and fake ones', facts: 'former-price own',
-    idea: 'Two discounts in a row don’t add up. 20% off and then 10% off leaves 80% and then 90% of that: 72% of the price, so 28% off, not 30%. The order doesn’t matter. And a sale is only as good as the price it starts from. A “was” price the store never really charged is a trick, and U.S. rules call it deceptive. Judge the price you’d pay, not the size of the discount.',
+    idea: 'Two discounts in a row don’t add up. 20% off and then 10% off leaves 80% and then 90% of that: 72% of the price, so 28% off, not 30%. The order doesn’t matter. And a sale is only as good as the price it starts from. A “was” price the store never really offered is a trick, and U.S. rules call it deceptive. Judge the price you’d pay, not the size of the discount.',
     hint: 'Multiply what’s left each time: 20% off is × 0.8, then 10% off is × 0.9.',
     example: `| Price | $50.00
 | 20% off leaves | $50 × 0.8 = $40
@@ -180,11 +185,11 @@ Sales tax is 5% here.
 @all real former-price
 A site says “WAS $120, NOW $60”.
 ? What would tell you if it’s really half price?
-= What it sold for over the last few months
+= What price it was offered at over the last few months
 - That the page says “half price” twice ~ Saying it again doesn’t make it so.
 - How big the red letters are ~ Big letters cost nothing.
 - How many hours are left on the timer ~ A timer hurries you. It says nothing about the old price.
-> The “was” price means something only if people were really charged it.
+> The “was” price means something only if the thing was really on sale at it for a good while.
 @all tricks former-price own
 ? Which of these make a sale look better than it is?
 = Raising the price for a day so it can be “cut”
@@ -212,7 +217,7 @@ A site says “WAS $120, NOW $60”.
         }],
         ['annual', (r) => {
           const month = r.int(5, 15), free = r.pick([2, 3, 4]), year = month * (12 - free) - r.pick([0, 1]), uses = month * 12
-          return { scene: { text: [`An app costs ${usd(month)} a month, or ${usd(year)} for a year.`] }, ask: 'How many whole months do you have to use it before the yearly plan costs less?', num: count(Math.floor(year / month) + 1, 'months'), slips: [[12, `At 12 months the monthly plan has cost ${usd(uses)}. The yearly one wins sooner.`], [Math.floor(year / month), `After ${Math.floor(year / month)} months the monthly plan has cost ${usd(Math.floor(year / month) * month)}, which isn’t past ${usd(year)} yet.`]], why: `${Math.floor(year / month) + 1} months at ${usd(month)} is ${usd((Math.floor(year / month) + 1) * month)}, just past ${usd(year)}. If you’d quit before that, pay by the month.` }
+          return { scene: { text: [`An app costs ${usd(month)} a month, or ${usd(year)} for a year.`] }, ask: 'What’s the smallest number of months where paying by the month costs more than the yearly plan?', num: count(Math.floor(year / month) + 1, 'months'), slips: [[12, `At 12 months the monthly plan has cost ${usd(uses)}. The yearly one wins sooner.`], [Math.floor(year / month), `After ${Math.floor(year / month)} months the monthly plan has cost ${usd(Math.floor(year / month) * month)}, which isn’t past ${usd(year)} yet.`]], why: `${Math.floor(year / month) + 1} months at ${usd(month)} is ${usd((Math.floor(year / month) + 1) * month)}, just past ${usd(year)}. If you’d quit before that, pay by the month.` }
         }],
         ['trial', (r) => {
           const price = r.int(6, 20), n = r.int(3, 11)
@@ -226,8 +231,8 @@ You want to try an app that has a free trial.
 ? Put these in the safest order.
 + Read what it costs after the trial, and how to cancel
 + Decide whether you’d want it at that price
-+ Sign up, and uncheck any boxes ticked for you
-+ Put a reminder a day or two before the trial ends
++ Sign up, uncheck any boxes ticked for you, and note the exact day the trial ends
++ Put a reminder a day or two before that day
 + Check the card’s next statement for a charge
 > The reminder does the real work. These plans count on people forgetting.
 @order drop own
@@ -293,12 +298,12 @@ A $9-a-month app: you used it twice in the last month.
     items: `
 @order build own
 ? Put these in order, to make a budget from nothing.
-+ Write down what you spent for a few weeks, without changing it
-+ Add up what comes in
++ Write down everything that comes in and goes out for a few weeks, without changing it
++ From those notes, add up what comes in
 + Take off what has to be paid
 + Decide how much to put aside
 + Split what’s left between the things you care about most
-> You can’t plan for spending you haven’t seen. That’s why watching comes first.
+> You can’t plan for money you haven’t watched. That’s why the notes come first.
 @order short own
 The month went over by $30.
 ? Put these in order.

@@ -4,7 +4,7 @@
 // every written question there too, with its answer, its reasons and its source,
 // and a few of each made one: for whoever checks the facts.
 //
-//   node scripts/lessons-blind.ts <packets folder> <keys folder> [folder for all of it] [seed: 1]
+//   node scripts/lessons-blind.ts <packets folder> <keys folder> [folder for all of it] [seed: 1] [money, thinking or computers: only that one]
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -15,8 +15,9 @@ import { KINDS, type Kind, type Scene } from '../src/gen/plain/kit.ts'
 import { keyText, kindsOf, type Bank, type Problem } from '../src/gen/plain/problem.ts'
 import { THINKING } from '../src/gen/thinking/index.ts'
 
-const [out, keys, all, seed = '1'] = process.argv.slice(2)
+const [out, keys, all, seed = '1', only] = process.argv.slice(2)
 if (!out || !keys || new Set([out, keys, ...(all ? [all] : [])].map((x) => resolve(x))).size < (all ? 3 : 2)) { console.error('Say where the packets go, another folder for the key, and maybe a third for all of it.'); process.exit(1) }
+if (only && !['money', 'thinking', 'computers'].includes(only)) { console.error('Say money, thinking or computers, or nothing for all three.'); process.exit(1) }
 for (const dir of [out, keys, all]) if (dir) mkdirSync(dir, { recursive: true })
 
 const row = (cells: readonly string[]) => `| ${cells.join(' | ')} |`
@@ -33,6 +34,7 @@ const wrongs = (p: Problem): string[] => [...p.options.filter((o) => !o.right &&
 
 let files = 0, problems = 0, written = 0
 for (const [name, bank] of [['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS]] as const satisfies readonly (readonly [string, Bank])[]) {
+  if (only && only !== name) continue
   const { facts } = JSON.parse(readFileSync(new URL(`../data/lessons/${name}.json`, import.meta.url), 'utf8')) as { facts: Record<string, { says: string; pages: string[] }> }
   const from = (ids: readonly string[]) => ids.map((id) => (id === 'own' ? 'made up here, or only arithmetic and sense' : `${id}: ${facts[id].says} ${facts[id].pages.join(' ')}`)).join('\n\n')
   bank.units.forEach((u, n) => {

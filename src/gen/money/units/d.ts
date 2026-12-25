@@ -7,7 +7,7 @@ const SELLS = ['phone stands', 'stickers', 'tote bags', 'candles', 'custom mugs'
 export const SAFE: Unit = { title: 'Accounts and scams', skills: [
   skill({
     id: 'mo.accounts', title: 'Debit, credit, and insured money', facts: 'fdic lost-card cards',
-    idea: 'A debit card spends money you have. A credit card borrows, and you pay it back. That matters when a card is stolen: on a credit card the law caps what you can lose at $50. On a debit card it depends on how fast you report it, and the money is gone from your account meanwhile. Money in an FDIC-insured bank is safe if the bank fails, up to $250,000 for each person.',
+    idea: 'A debit card spends money you have. A credit card borrows, and you pay it back. That matters when a card is stolen: on a credit card the law caps what you can lose at $50. On a debit card it depends on how fast you report it, and your money is gone meanwhile. If an FDIC-insured bank fails, your deposits are safe, up to $250,000 for each person at each bank. Stocks, funds and crypto aren’t deposits.',
     hint: 'Debit is your money, credit is borrowed, and a stolen debit card gets worse with every day you wait.',
     example: `| | Credit card | Debit card
 | Reported before it’s used | $0 | $0
@@ -15,7 +15,7 @@ export const SAFE: Unit = { title: 'Accounts and scams', skills: [
 | Later, within 60 days of the statement | up to $50 | up to $500
 | After that | up to $50 | maybe all of it
 > These are the most the law lets them ask of you. Many banks ask nothing.
-> The days start when you learn the card is gone.`,
+> The 2 days start when you learn the card is gone. The 60 start when the statement is sent.`,
     make: {
       number: [
         ['balance', (r) => {
@@ -28,7 +28,7 @@ export const SAFE: Unit = { title: 'Accounts and scams', skills: [
         }],
         ['fee', (r) => {
           const buy = r.int(3, 30), have = buy - r.int(1, 2), fee = r.pick([25, 30, 35])
-          return { scene: { text: [`An account has ${usd(have)}. A ${usd(buy)} debit purchase goes through anyway, and the bank charges a ${usd(fee)} overdraft fee.`] }, ask: 'What does the balance say? Use a minus sign if it’s below zero.', num: dollars(have - buy - fee), slips: [[have - buy, 'The fee comes off as well.'], [buy + fee - have, 'That’s how far below zero it is. Put the minus sign in.']], why: `${usd(have)} − ${usd(buy)} − ${usd(fee)} = ${usd(have - buy - fee)}. ${usd(buy - have)} short cost ${usd(fee)}.` }
+          return { scene: { text: [`An account has ${usd(have)}. A debit purchase of ${usd(buy)} goes through anyway, and the bank charges a ${usd(fee)} overdraft fee.`] }, ask: 'What does the balance say? Use a minus sign if it’s below zero.', num: dollars(have - buy - fee), slips: [[have - buy, 'The fee comes off as well.'], [buy + fee - have, 'That’s how far below zero it is. Put the minus sign in.']], why: `${usd(have)} − ${usd(buy)} − ${usd(fee)} = ${usd(have - buy - fee)}. ${usd(buy - have)} short cost ${usd(fee)}.` }
         }],
       ],
     },
@@ -37,7 +37,7 @@ export const SAFE: Unit = { title: 'Accounts and scams', skills: [
 A bank is FDIC insured.
 ? Which of these, at that bank, are covered?
 = A savings account
-= A CD
+= A CD (savings locked in for a set time)
 - Mutual funds the bank sold you ~ Those can lose money, and FDIC insurance doesn’t cover them, wherever you bought them.
 - Crypto bought through its app ~ That isn’t a deposit, so it isn’t covered.
 > It covers deposits. It doesn’t cover investments, even ones sold at the same desk.
@@ -48,7 +48,7 @@ A wallet with a debit card in it was lost this morning.
 = Freezing the card in the bank’s app
 = Looking through recent charges for ones that aren’t yours
 - Waiting a week, to see if it turns up ~ After two business days, what you could lose goes from $50 to $500.
-> You can’t lose anything that happens after you report it. So the first call is the one that counts.
+> Charges made after you report it aren’t yours to pay. So call soon.
 @order lost lost-card
 Charges you never made show up on a debit card.
 ? Put these in order.
@@ -97,25 +97,25 @@ A text says your account is locked, with a link.
 @wrong text scam
 A message arrives:
 ? Which line shows that it can’t be the electric company?
-- “This is about your account.” ~ A real one could say that.
-- “Your last bill was due Tuesday.” ~ A real one could say that too, and could be right.
+- “This is about the account at your address.” ~ A real one could say that.
+- “Your last bill was due Tuesday, and it hasn’t come in.” ~ A real one could say that too, and could be right.
 = “Pay with a gift card from any store in the next hour.”
-- “Questions? See our website.” ~ That’s ordinary.
+- “Questions? Our number is printed on your last bill.” ~ That’s ordinary, and easy to check.
 > No real company or office asks to be paid in gift cards. Once you read out the number, the money’s gone.
 @wrong job checks
 A job offer that came by email:
 ? Which line gives it away?
 - “You’ll work from home, five hours a week.” ~ Real jobs can be like that.
 - “We pay every two weeks.” ~ That’s ordinary.
-= “We’ll mail you a check. Buy supplies with some of it and send the rest to our seller.”
-- “We’ll send forms to fill in on your first day.” ~ A real job has forms.
+= “We’ll mail you a check to buy supplies. Send back the extra.”
+- “We’ll send forms to fill in on your first day, and a schedule.” ~ A real job has both.
 > That’s the fake check scam in work clothes. The check bounces after your own money has left.
 @wrong seller scam
 Someone selling a game console online sends these messages.
 ? Which one should end it?
 - “It’s two years old and works fine.” ~ That’s a normal thing to say.
-- “I can meet at the library on Saturday.” ~ A public place in daytime is a good sign.
-= “Three people want it. Send the whole price by payment app in ten minutes and it’s yours.”
+- “I can meet at the library on Saturday, any time before noon.” ~ A public place in daytime is a good sign.
+= “Pay it all by payment app in ten minutes and it’s yours.”
 - “Do you want the box too?” ~ Nothing wrong there.
 > A rush, and money sent before you’ve seen anything. Payment apps are built for people who know each other.
 @all undo scam
@@ -124,13 +124,13 @@ Someone selling a game console online sends these messages.
 = A wire transfer
 = Crypto
 - A credit card charge ~ You can dispute that with the card company.
-> That’s the reason scammers ask for the first three.
+> That’s the reason scammers ask for these three.
 @all signs scam
 ? Which of these are signs of a scam?
 = You’re told to stay on the phone while you pay
 = The only way to pay is a wire or crypto
 = You’re told not to tell anyone
-- They ask you to call back on the number on their website ~ That’s what a real one is happy with.
+- They tell you to look up the company’s number yourself and call that ~ A real one is happy with that. A scammer can’t be.
 > Real people let you hang up, check, and think.
 @all real scam
 ? You get a call from “the bank”, and the name on the screen matches. What proves it’s them?
@@ -176,12 +176,12 @@ You call back the number in a voicemail from “your bank”. Someone answers wi
 export const WORK: Unit = { title: 'Money at work', skills: [
   skill({
     id: 'mo.funds', title: 'Stocks, bonds and index funds', facts: 'invest index',
-    idea: 'A stock is a small piece of a company. If it does well, your piece may be worth more, and if it fails, your piece can be worth nothing. A bond is a loan you make: you’re promised interest and your money back on a date. An index fund holds a little of everything on a list, so no one company can sink you. None of the three is a savings account. All can lose money.',
-    hint: 'Stock: you own a piece. Bond: you lent money. Index fund: a little of everything on a list.',
+    idea: 'A stock is a small piece of a company. If it does well, your piece may be worth more, and if it fails, it can be worth nothing. A bond is a loan you make: you’re promised interest and your money back on a date. An index fund holds a little of everything on a list, or a good sample, so no one company can sink you. None of the three is a savings account. All can lose money.',
+    hint: 'Stock: you own a piece. Bond: you lent money. Index fund: a little of everything on a list, or nearly.',
     example: `| | You are | You hope for
 | Stock | a part owner | a higher price, maybe a share of profit
 | Bond | a lender | interest, and your money back
-| Index fund | an owner of a bit of each | about what the whole list does
+| Index fund | a part owner of many | about what the whole list does
 > If a company goes broke, lenders are paid before owners.
 > A fund still falls when nearly everything on its list falls.`,
     make: {
@@ -213,7 +213,7 @@ Someone owns ten shares of a company.
 ? What’s true of an index fund?
 = It follows a list of companies or bonds made by someone else
 = It can fall when the market falls
-- It picks the companies most likely to win ~ It holds the list, winners and losers alike.
+- It picks the companies most likely to win ~ It goes by the list, winners and losers alike.
 - It’s insured, like a savings account ~ Funds aren’t FDIC insured, even at a bank.
 > It’s spread out, and that’s different from being safe.
 @wrong talk invest index
@@ -229,15 +229,15 @@ Someone owns ten shares of a company.
 - “Our fee is 0.5% a year.” ~ That’s a real thing to know, and good that they say it.
 - “Past results don’t tell you what comes next.” ~ True, and honest ads say so.
 = “Earn 3% a month, guaranteed, with no risk.”
-> No return is guaranteed. A high one with “no risk” is the usual sign of a fraud.`,
+> Nobody can promise 3% a month. A high return with “no risk” is the usual sign of a fraud.`,
   }),
   skill({
     id: 'mo.fees', title: 'What a fee does over time', facts: 'fees invest index',
-    idea: 'A 1% fee sounds like nothing. But a fund takes it every year, from the whole amount and not only from what it gained, and money taken out stops growing. Over 20 or 30 years a point can eat a good part of what you’d have had. Time cuts both ways: it gives growth room, and it gives fees room. One more thing time does is let a bad year be followed by better ones.',
+    idea: 'A 1% fee sounds like nothing. But a fund takes it every year, from the whole amount and not only from what it gained, and money taken out stops growing. Over 20 or 30 years a point can eat a good part of what you’d have had. Time cuts both ways: it gives growth room, and it gives fees room. More time also means a bad year can be followed by better ones, though nothing promises it.',
     hint: 'Take the fee off the growth rate, then compound. Do that for both fees and compare.',
-    example: `| $10,000 for 30 years | Growth 5% a year
+    example: `| $10,000 for 30 years | Growth 5% a year, fee taken off the rate
 | No fee | $43,219
-| A fee of 0.1% | $42,000
+| A fee of 0.1% | $42,001
 | A fee of 1% | $32,434
 > 1% a year took about a quarter of the end result.
 > Rough way: growth of 5% with a 1% fee grows like 4%.`,
@@ -265,20 +265,20 @@ $10,000 is in a fund with a 1% fee for 20 years.
 = “So in 20 years I pay 20% of my $10,000, which is $2,000.”
 - “If it grows, the fee grows too.” ~ Yes: it’s 1% of a bigger amount.
 - “Money taken out can’t grow any more.” ~ Yes, and that’s the hidden part.
-> At 5% growth it costs about $4,600, more than twice their guess. The missing part is growth on what was taken.
+> At 5% growth it costs about $4,600, more than twice their guess. Two things are missing: the fee grows as the money does, and what’s taken out stops growing.
 @wrong time invest
 ? Which line of this plan doesn’t fit the rest?
 - The money is for a car next summer. ~ That’s the goal. It’s close.
 - It has to be there, all of it. ~ Fair, for a car.
 = So it all goes into stocks, since they grow the most over time.
 - Any extra can wait longer. ~ That part has time.
-> Stocks have good and bad years. With eight months to go, one bad stretch and there’s no car. Time is what makes the risk bearable.
+> Stocks have good and bad years. With so little time to go, one bad stretch and there’s no car. Time is what makes the risk bearable.
 @all compare fees index
 Two funds follow the same index. One charges 0.05% a year, the other 0.75%.
 ? What’s likely?
 = They hold about the same things
 = The cheaper one leaves you with more
-- The dearer one does better, since you get what you pay for ~ Both follow the same list. The fee is the main difference.
+- The one that costs more does better, since you get what you pay for ~ Both follow the same list. The fee is the main difference.
 - After a year or two the fee stops ~ It goes on for as long as you’re in.
 > When two things are the same inside, the price is the thing to look at.
 @all risk invest
@@ -291,13 +291,13 @@ Two funds follow the same index. One charges 0.05% a year, the other 0.75%.
   }),
   skill({
     id: 'mo.margin', title: 'Revenue, cost, profit, margin', facts: 'own',
-    idea: 'Revenue is everything customers paid. Cost is what it took to make and sell. Profit is what’s left. Margin is profit as a share of the price: a $20 thing that costs $12 has $8 of profit and a 40% margin. Markup sounds the same and isn’t. It’s profit as a share of the cost, here 67%. Mix those two up and you’ll price things too low.',
+    idea: 'Revenue is everything customers paid. Cost is what it took to make and sell. Profit is what’s left. Margin is profit as a share of the price: a $20 thing that costs $12 has $8 of profit and a 40% margin. Markup sounds the same and isn’t. It’s profit as a share of the cost, here about 67%. Mix those two up and you’ll price things too low.',
     hint: 'Profit is price minus cost. Margin divides it by the price, markup by the cost.',
     example: `| Price | $20
 | Cost to make and ship | $12
 | Profit on each | $8
 | Margin | 8 ÷ 20 = 40%
-| Markup | 8 ÷ 12 = 67%
+| Markup | 8 ÷ 12, about 67%
 > 50 sold: revenue $1,000, cost $600, profit $400.
 > “We made $1,000” is revenue. It isn’t what you get to keep.`,
     make: {
@@ -399,7 +399,8 @@ Someone sells mugs at a fair.
 - The box each mug goes in ~ One box a mug, so it comes with each sale.
 > Ask: if I sold one more, would this go up?
 @all on-bill own
-? Which belong on an invoice?
+An invoice is the bill you send a customer.
+? Which of these belong on one?
 = What was done, and the price of each part
 = The date, and when payment is due
 = How to pay

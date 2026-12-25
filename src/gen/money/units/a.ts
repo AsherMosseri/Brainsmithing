@@ -4,8 +4,8 @@ import { cent, count, dollars, skill, usd, num, type Maker, type Unit } from '..
 import { FICA, FORM_1099, INCOME, OVERTIME, SELF, taxOn, TIPS, WAGE, YEAR } from '../year.ts'
 
 const NAMES = ['Sam', 'Riley', 'Noor', 'Kai', 'Robin', 'Ari', 'Lee', 'Dana'] as const
-/** A pay rate to the quarter. */
-const RATES = [12, 12.5, 13, 13.25, 14, 14.5, 15, 15.75, 16, 16.5, 17, 18] as const
+/** Pay rates to the half dollar, so one and a half times each is a whole number of cents. */
+const RATES = [12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 18] as const
 
 export const PAID: Unit = { title: 'Getting paid', skills: [
   skill({
@@ -46,10 +46,10 @@ The slip says 10:15 AM to 4:45 PM, a 30-minute unpaid break, and a rate of $15.
 @order two-jobs own
 Job A pays $15 an hour and takes a 30-minute unpaid ride each way. Job B pays $13 and is next door. Each shift is 4 hours.
 ? Put the steps in order to compare them fairly.
-+ Work out what one shift pays at each job
-+ Add up all the time each shift takes from you, rides included
++ Find what one shift pays at each job, and all the time it takes, rides included
 + Divide each shift’s pay by all of its time
-+ Compare the two results
++ Compare what an hour comes to at the two jobs
++ Pick the job that pays more for each hour it takes
 > Job A: $60 over 5 hours is $12 an hour. Job B: $52 over 4 hours is $13.
 @wrong slip own
 | Line | Hours | Pay
@@ -142,7 +142,7 @@ A notice on the wall of a warehouse, in a state with no overtime rules of its ow
   }),
   skill({
     id: 'mo.tips', title: 'Tips', facts: 'wage tips',
-    idea: `Federal law sets a lowest hourly wage: ${usd(WAGE.least, true)} for ${YEAR}. Many states set a higher one, and then the higher one counts. For a job with regular tips, an employer may pay as little as ${usd(WAGE.tipped, true)} an hour in wages, but only if tips bring it up to the minimum. If they don’t, the employer has to make up the difference. Tips count as income, so they’re reported.`,
+    idea: `Federal law sets a lowest hourly wage: ${usd(WAGE.least, true)} for ${YEAR}, or ${usd(WAGE.youth, true)} for the first ${WAGE.youthDays} days if you’re under ${WAGE.youthUnder}. If your state’s is higher, that one counts. With regular tips, wages can be as low as ${usd(WAGE.tipped, true)}, but only if tips bring it up to the minimum. If not, the employer pays the difference. Tips are income, so they’re reported. Through ${TIPS.until}, up to ${usd(TIPS.most)} a year can be left out for income tax.`,
     hint: `Wages plus tips have to reach the minimum for every hour. If they fall short, the employer pays the rest.`,
     example: `| Hours | 5
 | Wages at ${usd(WAGE.tipped, true)} | ${usd(WAGE.tipped * 5, true)}
@@ -163,14 +163,14 @@ A notice on the wall of a warehouse, in a state with no overtime rules of its ow
         }],
         ['leave', (r) => {
           const bill = r.int(12, 80), pct = r.pick([15, 18, 20, 25]), right = cent(bill * pct / 100)
-          return { scene: { text: [`A meal comes to ${usd(bill)}.`] }, ask: `How much is a ${pct}% tip?`, num: dollars(right, 2), slips: [[bill + right, 'That’s the meal and the tip together.']], why: `10% is ${usd(bill / 10, true)}, just the point moved over. ${pct}% is ${pct / 100} × ${usd(bill)} = ${usd(right, true)}.`, look: 'Start from 10%, which is the bill with its point moved one place.' }
+          return { scene: { text: [`A meal comes to ${usd(bill)}.`] }, ask: `You leave a tip of ${pct}%. How much is that?`, num: dollars(right, 2), slips: [[bill + right, 'That’s the meal and the tip together.']], why: `10% is ${usd(bill / 10, true)}, just the point moved over. ${pct}% is ${pct / 100} × ${usd(bill)} = ${usd(right, true)}.`, look: 'Start from 10%, which is the bill with its point moved one place.' }
         }],
       ],
     },
     items: `
 @all counts wage tips
 A state’s minimum wage is $11 an hour. The federal one is ${usd(WAGE.least, true)}.
-? Which are true for an ordinary hourly job there, with no tips?
+? Which are true for an adult in an ordinary hourly job there, with no tips?
 = The job has to pay at least $11
 - The boss may pick whichever of the two is lower ~ Where both apply, the worker gets the higher one.
 - Federal law wins, so ${usd(WAGE.least, true)} is enough ~ Federal law is a floor. The state’s higher number stands.
@@ -234,7 +234,7 @@ Over a slow week, a server’s wage and tips together come to $6 an hour. The mi
 ? The worker did 18 hours at $15. Where does this stub first go wrong?
 - Rate ~ $15 is the right rate.
 = Gross pay
-- Social Security ~ It’s 6.2% of the gross that’s printed. The trouble starts above it.
+- Social Security ~ It’s 6.2% of the gross that’s printed, the usual rate. The trouble starts above it.
 - Net pay ~ It’s what the lines above it give. The trouble starts higher up.
 > 18 × $15 = $270. Someone paid 17 hours, and every line below it followed.
 @wrong sum own
@@ -243,10 +243,10 @@ Over a slow week, a server’s wage and tips together come to $6 an hour. The mi
 | Medicare | $5.80
 | Federal income tax | $10.00
 | Net pay | $349.40
-? One line doesn’t fit with the others. Which?
-- Social Security ~ 6.2% of $400 is $24.80.
-- Medicare ~ 1.45% of $400 is $5.80.
-- Federal income tax ~ Nothing here says it’s wrong. It depends on a form the worker filled in.
+? Which line doesn’t follow from the ones above it?
+- Social Security ~ It’s 6.2% of gross, the usual rate: $24.80.
+- Medicare ~ It’s 1.45% of gross, the usual rate: $5.80.
+- Federal income tax ~ It goes by a form the worker filled in, so the lines above don’t say what it should be.
 = Net pay
 > $400 − $24.80 − $5.80 − $10 = $359.40. It’s $10 short, so ask.
 @all words withhold own
@@ -275,30 +275,31 @@ function working(taxable: number): string {
 }
 const SLICE_ROWS = [['', 'Rate'], [`The first ${usd(twelve[1])}`, '10%'], [`From there to ${usd(twentyTwo[1])}`, '12%'], [`From there to ${usd(SLICES[3][1])}`, '22%']]
 
+// Gross pay in twenties, here and below, so no share of it is half a cent and it doesn't matter when it's rounded.
 const jobFica: Maker = ['both', (r) => {
-  const gross = r.int(10, 80) * 10, right = cent(gross * 0.0765)
+  const gross = r.int(5, 40) * 20, right = cent(gross * 0.0765)
   return { scene: { text: [`A check has ${usd(gross)} of gross pay.`] }, ask: 'How much comes off for Social Security and Medicare together?', num: dollars(right, 2), slips: [[cent(gross * 0.062), 'That’s Social Security alone. Medicare is 1.45% more.'], [cent(gross - right), 'That’s what’s left. The question asks what comes off.'], [cent(gross * 0.153), 'That’s both halves. The employer pays the other one.']], why: `${FICA.social}% and ${FICA.medicare}% make ${FICA.both}%. ${FICA.both}% of ${usd(gross)} is ${usd(right, true)}.`, look: '6.2% and 1.45%, of gross.' }
 }]
 export const TAXED: Unit = { title: 'Taxes on pay', skills: [
   skill({
     id: 'mo.fica', title: 'Social Security and Medicare', facts: 'fica',
-    idea: `Two taxes come off nearly every paycheck from the first dollar: ${FICA.social}% for Social Security and ${FICA.medicare}% for Medicare, ${FICA.both}% together. A stub may call them FICA. Your employer pays the same amount again, out of sight. No deduction covers you here, so even someone who owes no income tax pays these. For ${YEAR}, Social Security stops at ${usd(FICA.base)} of pay. Medicare never stops.`,
+    idea: `Two taxes come off nearly every paycheck from the first dollar: ${FICA.social}% for Social Security and ${FICA.medicare}% for Medicare, ${FICA.both}% together. A stub may call them FICA. Your employer pays the same amount again, out of sight. No deduction covers you here, so even someone who owes no income tax pays these. For ${YEAR}, Social Security stops at ${usd(FICA.base)} of pay. Medicare never stops, and over ${usd(FICA.more.over)} it takes ${FICA.more.rate}% more.`,
     hint: `${FICA.social}% and ${FICA.medicare}% of gross come off, from the first dollar. The employer matches it.`,
     example: `| Gross pay | $200.00
 | Social Security, 6.2% | $12.40
 | Medicare, 1.45% | $2.90
 | Together, 7.65% | $15.30
-> The employer sends another $15.30 that isn’t on your stub’s math.
+> The employer sends another $15.30 that isn’t in your stub’s math.
 > A quick guess: a bit under 8 cents of every dollar.`,
     make: {
       number: [
         jobFica,
         ['one', (r) => {
-          const gross = r.int(10, 80) * 10, social = r.bool(), rate = social ? FICA.social : FICA.medicare, right = cent(gross * rate / 100)
+          const gross = r.int(5, 40) * 20, social = r.bool(), rate = social ? FICA.social : FICA.medicare, right = cent(gross * rate / 100)
           return { scene: { text: [`Gross pay on this check is ${usd(gross)}.`] }, ask: `What should the ${social ? 'Social Security' : 'Medicare'} line say?`, num: dollars(right, 2), slips: [[cent(gross * (social ? 0.0145 : 0.062)), `That’s the ${social ? 'Medicare' : 'Social Security'} rate.`], [cent(gross * 0.0765), 'That’s the two of them together.']], why: `${rate}% of ${usd(gross)} is ${usd(right, true)}.` }
         }],
         ['sent', (r) => {
-          const gross = r.int(10, 60) * 10, right = cent(gross * 0.0765) * 2
+          const gross = r.int(5, 30) * 20, right = cent(gross * 0.0765 * 2)
           return { scene: { text: [`A worker earns ${usd(gross)}. Both the worker and the employer pay their share of Social Security and Medicare.`] }, ask: 'How much goes to the two programs in all?', num: dollars(right, 2), slips: [[right / 2, 'That’s the worker’s half. The employer sends the same again.']], why: `${FICA.both}% of ${usd(gross)} is ${usd(right / 2, true)}, and it’s paid twice: ${usd(right, true)}.` }
         }],
       ],
@@ -308,7 +309,7 @@ export const TAXED: Unit = { title: 'Taxes on pay', skills: [
 For ${YEAR}, a student earns $3,000 at a summer job in a café and owes no federal income tax.
 ? What’s true?
 = Social Security still comes off each check
-= Medicare does too
+= Medicare comes off each check too
 = The café pays a matching share
 - Students get it back when they file ~ A refund is of income tax withheld. These two stay paid.
 > Income tax has a deduction that can wipe it out. These two don’t.
@@ -354,7 +355,7 @@ Someone’s pay for ${YEAR} goes past ${usd(FICA.base)} in November.
 | 10% of the first ${usd(twelve[1])} | ${usd(twelve[1] * 0.1)}
 | 12% of the next ${usd(40_000 - INCOME.standard - twelve[1])} | ${usd((40_000 - INCOME.standard - twelve[1]) * 0.12)}
 | Tax | ${usd(taxOn(40_000 - INCOME.standard))}
-> Someone “in the 12% bracket” paid ${num(Math.round(taxOn(40_000 - INCOME.standard) / 400) )}% of what they earned.`,
+> Someone “in the 12% bracket” paid about ${num(cent(Math.round(taxOn(40_000 - INCOME.standard) / 40) / 10))}% of what they earned in income tax.`,
     make: {
       number: [
         ['two', (r) => {
@@ -363,11 +364,11 @@ Someone’s pay for ${YEAR} goes past ${usd(FICA.base)} in November.
         }],
         ['taxable', (r) => {
           const income = r.int(20, 90) * 1000, right = income - INCOME.standard
-          return { scene: { text: [`One adult filing alone earns ${usd(income)} in ${YEAR}. The standard deduction is ${usd(INCOME.standard)}.`] }, ask: 'What’s the taxable income?', num: dollars(right), slips: [[income, 'The standard deduction comes off before any tax is worked out.'], [income + INCOME.standard, 'A deduction comes off income. It isn’t added.']], why: `${usd(income)} − ${usd(INCOME.standard)} = ${usd(right)}. The first ${usd(INCOME.standard)} isn’t taxed at all.` }
+          return { scene: { text: [`One adult filing alone earns ${usd(income)} in ${YEAR}. The standard deduction is ${usd(INCOME.standard)}.`] }, ask: 'What’s the taxable income?', num: dollars(right), slips: [[income, 'The standard deduction comes off before any tax is worked out.'], [income + INCOME.standard, 'A deduction comes off income. It isn’t added.']], why: `${usd(income)} − ${usd(INCOME.standard)} = ${usd(right)}. The first ${usd(INCOME.standard)} has no income tax on it.` }
         }],
         ['raise', (r) => {
           const over = r.int(2, 20) * 100, below = r.int(1, 9) * 100, start = twentyTwo[1] - below
-          return { scene: { text: [`Someone’s taxable income for ${YEAR} is ${usd(start)}. They earn ${usd(below + over)} more. Up to ${usd(twentyTwo[1])} the rate on the last slice is 12%, and past it, 22%.`] }, ask: 'How much more federal income tax do they owe?', num: dollars(below * 0.12 + over * 0.22), slips: [[(below + over) * 0.22, `Only what’s past ${usd(twentyTwo[1])} is taxed at 22%.`], [(below + over) * 0.12, `Part of it lands past ${usd(twentyTwo[1])}, where the rate is 22%.`]], why: `${usd(below)} at 12% is ${usd(below * 0.12)}, and ${usd(over)} at 22% is ${usd(over * 0.22)}. They keep the other ${usd(below + over - below * 0.12 - over * 0.22)}.` }
+          return { scene: { text: [`Someone’s taxable income for ${YEAR} is ${usd(start)}. They earn ${usd(below + over)} more. Up to ${usd(twentyTwo[1])} the rate on the last slice is 12%, and past it, 22%.`] }, ask: 'How much more federal income tax do they owe?', num: dollars(below * 0.12 + over * 0.22), slips: [[(below + over) * 0.22, `Only what’s past ${usd(twentyTwo[1])} is taxed at 22%.`], [(below + over) * 0.12, `Part of it lands past ${usd(twentyTwo[1])}, where the rate is 22%.`]], why: `${usd(below)} at 12% is ${usd(below * 0.12)}, and ${usd(over)} at 22% is ${usd(over * 0.22)}. Federal income tax leaves the other ${usd(below + over - below * 0.12 - over * 0.22)}.` }
         }],
         ['teen', (r) => {
           const earned = r.int(12, 60) * 100, interest = r.int(47, 95) * 10, off = earned + INCOME.dependent.add
@@ -382,7 +383,7 @@ A raise moves someone $1,000 past the line where the 22% bracket starts.
 = Nothing
 - It goes up to 22% ~ The new rate is for the slice past the line and no further.
 - It goes up a little ~ The slices below keep the rates they had.
-< The $1,000 past the line is taxed $220. The rest is taxed just as it was, so take-home pay goes up by $780.
+< The $1,000 past the line is taxed $220. The rest is taxed just as it was, so $780 of it is left after federal income tax.
 > A raise can’t cost you money through brackets, whatever people say at work.
 @predict cross brackets
 Taxable income goes from $1 under the line for the 22% bracket to $1 over it.
@@ -398,7 +399,7 @@ Four people talk about brackets.
 - “My last dollar is taxed more than my first one.” ~ That’s right. Rates climb with each slice.
 = “I turned down a shift, because it would’ve put all my pay in a higher bracket.”
 - “I’m in the 22% bracket, but I pay less than 22% of my income.” ~ That’s right. The lower slices pull the share down.
-- “The first part of what I earn isn’t taxed at all.” ~ That’s right. That’s the standard deduction.
+- “The first part of what I earn has no income tax on it.” ~ That’s right. That’s the standard deduction.
 > Only the part past the line gets the higher rate. That shift would have left them with more money.
 @wrong sum brackets standard
 An adult filing alone earned $30,000 in ${YEAR}.
@@ -411,7 +412,7 @@ An adult filing alone earned $30,000 in ${YEAR}.
   }),
   skill({
     id: 'mo.refund', title: 'Why a refund isn’t a gift', facts: 'withhold file w4',
-    idea: 'Income tax is taken from each check as a guess. After the year ends you file a return, which works out what you really owed. If too much was taken, you get the extra back. That’s a refund: your own money, late, with no interest. If too little was taken, you pay the rest. So file even when you don’t have to, if income tax was withheld and none was owed.',
+    idea: 'Form W-4, which you fill in at a new job, sets how much income tax comes off each check. It’s a guess. Owed none last year, and expect none now? You can claim exempt, a year at a time. After the year, a W-2 lists your pay and what was taken. Filing a return settles it: pay what’s short, or get back what’s over. A refund is your own money, late. File for it even if you don’t have to.',
     hint: 'A refund is what was withheld, less what you owed. It was yours all along.',
     example: `| Income tax withheld over the year | $420
 | Income tax owed | $150
@@ -430,7 +431,7 @@ An adult filing alone earned $30,000 in ${YEAR}.
         }],
         ['per-check', (r) => {
           const n = r.pick([12, 24, 26]), each = r.int(4, 40)
-          return { scene: { text: [`Someone gets a ${usd(n * each)} refund every spring, and is paid ${n} times a year.`] }, ask: 'If just the right amount were withheld, how much bigger would each check be?', num: dollars(each, 2), slips: [[cent(n * each / 12), `That spreads it over 12 months. There are ${n} checks.`]], why: `${usd(n * each)} ÷ ${n} = ${usd(each)} a check. Some people like the lump sum, but it’s the same money.` }
+          return { scene: { text: [`Someone gets a refund of ${usd(n * each)} every spring, and is paid ${n} times a year.`] }, ask: 'If just the right amount were withheld, how much bigger would each check be?', num: dollars(each, 2), slips: [[cent(n * each / 12), `That spreads it over 12 months. There are ${n} checks.`]], why: `${usd(n * each)} ÷ ${n} = ${usd(each)} a check. Some people like the lump sum, but it’s the same money.` }
         }],
       ],
     },
@@ -439,7 +440,7 @@ An adult filing alone earned $30,000 in ${YEAR}.
 ? Put a year of income tax in order.
 + Fill in Form W-4 when the job starts
 + Tax is withheld from each check
-+ The year ends, and the W-2 comes by January 31
++ The year ends, and the W-2 comes by about the end of January
 + File a return, which works out what was really owed
 + Get back what was over, or pay what’s short
 > The W-4 sets the guess, the checks pay it, and the return settles it.
@@ -478,7 +479,7 @@ An ad says: “Get the BIGGEST refund with us!”
   }),
   skill({
     id: 'mo.forms', title: 'W-2, 1099, and working for yourself', facts: 'fica self form1099 w2 all-income',
-    idea: `An employee gets a W-2: the year’s pay, and the taxes already taken out. Someone working for themselves gets paid in full, with nothing taken out. A business that paid them ${usd(FORM_1099)} or more in ${YEAR} sends a 1099-NEC. They owe income tax, plus both halves of Social Security and Medicare: ${SELF.rate}% on ${SELF.on}% of the profit, once profit reaches ${usd(SELF.from)}. No form in the mail? It’s still income.`,
+    idea: `An employee gets a W-2: the year’s pay, and the taxes already taken out. Work for yourself, and nothing is taken out. A business that paid you ${usd(FORM_1099)} or more in ${YEAR}, by check, cash or transfer, sends a 1099-NEC. You owe both halves of Social Security and Medicare: ${SELF.rate}% on ${SELF.on}% of the profit, once that ${SELF.on}% comes to ${usd(SELF.from)}. You may owe income tax too. No form in the mail? It’s still income.`,
     hint: 'On a 1099 nobody has taken any tax out yet, and you pay both halves. Set some aside.',
     example: `| Paid for building a web page | $1,000
 | Spent on it (a domain name) | −$20
@@ -491,7 +492,7 @@ An ad says: “Get the BIGGEST refund with us!”
       number: [
         ['self-tax', (r) => {
           const profit = r.int(5, 60) * 100, right = cent(profit * 0.9235 * 0.153)
-          return { scene: { text: [`Someone’s side business has ${usd(profit)} of profit for ${YEAR}. Self-employment tax is ${SELF.rate}% of ${SELF.on}% of the profit.`] }, ask: 'What’s the self-employment tax?', num: dollars(right, 2), slips: [[cent(profit * 0.153), `Take ${SELF.on}% of the profit first.`], [cent(profit * 0.0765), 'That’s an employee’s half. On your own you pay both.']], why: `${SELF.on}% of ${usd(profit)} is ${usd(profit * 0.9235, true)}, and ${SELF.rate}% of that is ${usd(right, true)}.` }
+          return { scene: { text: [`Someone’s side business has ${usd(profit)} of profit for ${YEAR}. Self-employment tax is ${SELF.rate}% of ${SELF.on}% of the profit.`] }, ask: 'What’s the self-employment tax? Go to the cent.', num: dollars(right, 2), slips: [[cent(profit * 0.153), `Take ${SELF.on}% of the profit first.`], [cent(profit * 0.0765), 'That’s an employee’s half. On your own you pay both.']], why: `${SELF.on}% of ${usd(profit)} is ${usd(profit * 0.9235, true)}, and ${SELF.rate}% of that is ${usd(right, true)}.` }
         }],
         ['profit', (r) => {
           const paid = r.int(8, 40) * 50, costs = [r.int(1, 9) * 5, r.int(2, 12) * 5], right = paid - costs[0] - costs[1]
@@ -509,7 +510,7 @@ Two people each make $5,000. One is an employee. One works for themselves.
 ? What’s true only of the one working for themselves?
 = Nothing was taken out along the way
 = They pay both halves of Social Security and Medicare
-- They pay no income tax ~ They do. It just isn’t taken out for them.
+- They never have to pay income tax ~ The rules are the same for both. It depends on how much they make in all.
 - They get a W-2 ~ A W-2 is for an employee.
 = What the work cost them comes off before tax
 > An employer handles half the tax and all the paperwork. On your own, both are yours.

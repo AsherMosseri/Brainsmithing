@@ -24,7 +24,9 @@ import Computers from '../computers/Computers.tsx'
 import { Ctx } from '../ctx.tsx'
 import Money from '../money/Money.tsx'
 import Thinking from '../thinking/Thinking.tsx'
+import { ENTER_CHECKS } from '../play/keys.ts'
 import { questionFor } from './screen.tsx'
+import { toldOf } from './told.ts'
 
 vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
 
@@ -83,6 +85,22 @@ describe('a question', () => {
       expect(html, where).toMatch(/<button[^>]*(aria-disabled="true"|disabled)[^>]*>Check/)
     }
   }, 60_000)
+  it('hands Enter to Check on what’s picked, once there’s nothing left to pick, and on nothing else', () => {
+    for (const { x } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) {
+      const Q = questionFor(x), st = on(x, s.id, k, 0), p = x.sit.problemNow(st), key = keyAnswer(p), where = `${s.id} ${k}`
+      const buttons = (y: Sitting) => [...draw(<Q s={y} title="Practice" again={false} unkept={false} onChange={nothing} onStop={nothing} onNext={nothing} />).matchAll(/<button[^>]*>/g)].map(([b]) => b)
+      const takes = (y: Sitting) => buttons(y).filter((b) => b.includes(ENTER_CHECKS))
+      const full = x.sit.typing(st, key), picked = key.picks.length + (key.sure === undefined ? 0 : 1)
+      expect(takes(st), where).toHaveLength(0); expect(takes(full), where).toHaveLength(picked); for (const b of takes(full)) expect(b, where).toContain('aria-pressed="true"')
+      if (k === 'sure' || k === 'order') expect(takes(x.sit.typing(st, { typed: '', picks: key.picks.slice(0, 1) })), where).toHaveLength(0)
+      expect(takes(x.sit.showMe(full, TOOK)), where).toHaveLength(0)
+    }
+  }, 60_000)
+  it('says which step went where, and what’s left when one is taken back', () => {
+    const steps = ['Open `it`.', 'Read it', 'Close it']
+    expect(toldOf(steps, [], [2])).toBe('Close it: first.'); expect(toldOf(steps, [2], [2, 0])).toBe('Open it: second.')
+    expect(toldOf(steps, [2, 0, 1], [2, 1])).toBe('Taken back. The order now: first, Close it; second, Read it.'); expect(toldOf(steps, [1], [])).toBe('Taken back. No step is in order yet.'); expect(toldOf(steps, [1], [1])).toBe('')
+  })
   it('once it’s over: the answer and why, whether it went right or was shown', () => {
     for (const { x } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) {
       const Q = questionFor(x), st = on(x, s.id, k, 1), p = x.sit.problemNow(st), where = `${s.id} ${k}`

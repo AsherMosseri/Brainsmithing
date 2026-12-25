@@ -37,11 +37,12 @@ export interface Course<K extends string, S extends Skilled, P, A> {
   /** For the log: the question, its answer, and what was answered. */
   prompt: (p: P) => string
   answer: (p: P) => string
-  resp: (p: P, a: A) => string
+  /** `checked` is false when the answer was asked for before anything was tried. */
+  resp: (p: P, a: A, checked: boolean) => string
   /** What a question shows, to tell two of them apart. */
   face: (p: P) => unknown
   /** An answer without what doesn't make it another one: its spaces, its capitals. Without this, any change is a new answer. */
-  same?: (a: A) => string
+  same?: (a: A, p: P) => string
   /** The chance of a guess being right, for a kind that's a choice. */
   chance?: (p: P) => number | undefined
   /** What a question is about, where two kinds can ask about the same thing: then a lesson takes each once. */
