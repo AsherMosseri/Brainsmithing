@@ -1523,3 +1523,11 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D239: Geometry's checkers measure and try, from the printed question and the picture's words alone.
 - D240: Geometry's makers, pictures and lessons load with a session; the main file grew by 4 KB compressed.
 - D241: A check of a few new strands takes two parts at most, the first check is no longer than it was, and days keep their length.
+- D245: Statistics and probability are on: 21 more skills in strands 22 and 23, 203 in all. The edges among the 182 already live stay as they were; FOLD_VERSION goes to 14. Five skills of strand 22 wait for hand-written items.
+- D246: Their makers, pictures and lessons load with a session; the main file grew by 2 KB compressed.
+- D247: A question about chance states all it takes for granted, is laid out like a story, and names the form of its answer.
+- D248: Eight new pictures: scatter plots, two-way tables, trees, bell curves, Venn diagrams, spinners, a shape in a shape and Pascal's triangle.
+- D249: Expected value is points, deliveries and repairs, and Bayes is spam filters, machines and detectors: no betting, no illness.
+- D250: The checkers list and count what the makers multiply.
+- D251: A later strand no longer waits for a skill that's built on it, which had kept geometry from ever opening for someone in an early class.
+- D252: Days keep their length and what they leave over; the whole map takes 4 to 14% longer, for 12% more skills.

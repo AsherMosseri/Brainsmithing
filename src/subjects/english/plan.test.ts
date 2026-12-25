@@ -183,8 +183,8 @@ describe('months of sessions with English beside math, mental math and FTC', () 
   const LEARNERS = [[10, 0.15, true, 'alg1', 320], [10, 0.5, false, undefined, 320], [20, 0.2, true, 'geo', 200], [30, 0.3, true, 'alg1', 200]] as const
   const runs = new Map<string, Promise<MathDay[]>>()
   /** One made-up learner's days, with English or without it. `who` is another learner of the same sort. */
-  const run = ([len, gaps, ftc, course, span]: (typeof LEARNERS)[number], english: boolean, who = '') => {
-    const key = `${len} ${gaps} ${english} ${who}`, o = { sch, days: span, seed: `english${len}${gaps}${who}`, len, ftc, course, knows: knowing(`g${gaps}${who}`, gaps), skip: DAY_OFF, light: (d: number) => d > 0 && LATE(d), paused: PAUSED }
+  const run = ([len, gaps, ftc, course, span]: (typeof LEARNERS)[number], english: boolean, who = '', days: number = span) => {
+    const key = `${len} ${gaps} ${english} ${who}`, o = { sch, days, seed: `english${len}${gaps}${who}`, len, ftc, course, knows: knowing(`g${gaps}${who}`, gaps), skip: DAY_OFF, light: (d: number) => d > 0 && LATE(d), paused: PAUSED }
     if (!runs.has(key)) runs.set(key, simulateMath(english ? { ...o, english: true, knowsEnglish: knowingEnglish(`e${gaps}${who}`, gaps) } : o).then((x) => x.days))
     return runs.get(key)!
   }
@@ -209,12 +209,12 @@ describe('months of sessions with English beside math, mental math and FTC', () 
     })
   }
 
-  it('leaves math at least three quarters of the pace it has alone, at each length', { timeout: 300_000 }, async () => {
-    // Several made-up learners taken together: one's luck moves this by a fifth either way. Most at ten minutes, where English takes the most.
-    const learned = (xs: MathDay[]) => MATH_ORDER.length - xs[Math.floor(xs.length / 2)].freshMath
+  it('leaves math at least three quarters of the pace it has alone, at each length', { timeout: 900_000 }, async () => {
+    // Many made-up learners taken together, to the middle of their months: one's luck moves this by a fifth either way, and ten learners' by a few hundredths. Most at ten minutes, where English takes the most: over 120 of them it was 0.78, and 0.76 before statistics and probability came in.
+    const learned = (xs: MathDay[], half: number) => MATH_ORDER.length - xs.filter((x) => x.day <= half).at(-1)!.freshMath
     for (const len of [10, 20, 30] as const) {
-      const who = ['', 'b', 'c', 'd', 'e'].slice(0, len === 10 ? 5 : 3), all = LEARNERS.filter((x) => x[0] === len).flatMap((x) => who.map((w) => [x, w] as const))
-      const total = async (english: boolean) => { let n = 0; for (const [x, w] of all) n += learned(await run(x, english, w)); return n }
+      const who = len === 10 ? Array.from({ length: 10 }, (_, i) => `y${i}`) : ['', 'b', 'c'], all = LEARNERS.filter((x) => x[0] === len).flatMap((x) => who.map((w) => [x, w] as const))
+      const total = async (english: boolean) => { let n = 0; for (const [x, w] of all) { const half = Math.floor(x[4] / 2); n += learned(await run(x, english, w, w ? half + 1 : undefined), half) } return n }
       expect(await total(true), `${len} minutes`).toBeGreaterThan(0.75 * await total(false))
     }
   })

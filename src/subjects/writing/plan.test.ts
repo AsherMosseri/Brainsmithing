@@ -223,9 +223,10 @@ describe('months with writing', () => {
 
   it('keep to the session’s length, ask for one piece a day at most, and repeat none', { timeout: 240_000 }, async () => {
     for (const len of [10, 20, 30] as const) {
-      const { days } = await run(len, true), at = `${len} minutes`, minutes = days.map((x) => x.ms / 60_000), wrote = days.flatMap((x) => (x.wrote ? [x.wrote] : []))
+      const { days } = await run(len, true), at = `${len} minutes`, minutes = days.map((x) => x.ms / 60_000), longest = len === 10 ? p95((await Promise.all(['year', 'a', 'b', 'c', 'd'].map(async (seed) => (await run(10, true, seed)).days))).flat().map((x) => x.ms / 60_000)) : p95(minutes), wrote = days.flatMap((x) => (x.wrote ? [x.wrote] : []))
       expect(median(minutes), at).toBeLessThan(len)
-      expect(p95(minutes), at).toBeLessThan(len * 1.25)
+      // One day in twenty is six days of these, and a slow answer or two moves them, so at ten minutes it's the days of five learners together.
+      expect(longest, at).toBeLessThan(len * 1.25)
       // Ten minutes have an English turn about every sixth day; longer ones, every other day.
       // At ten minutes one more or fewer is a learner's luck, so there it's the middle one of three.
       const pieces = len === 10 ? median(await Promise.all(['year', 'a', 'b'].map(async (seed) => (await run(10, true, seed)).days.filter((x) => x.wrote).length))) : wrote.length
@@ -251,8 +252,8 @@ describe('months with writing', () => {
   })
   it('leave the other subjects their pace', { timeout: 300_000 }, async () => {
     for (const len of [10, 20, 30] as const) {
-      // One made-up learner's luck moves these by more than writing does, so several are taken together: most at thirty minutes, where days differ most.
-      const seeds = ['year', 'a', 'b', 'c', 'd'].slice(0, { 10: 3, 20: 3, 30: 5 }[len]), at = `${len} minutes`
+      // One made-up learner's luck moves these by more than writing does, so several are taken together: most at twenty minutes, where a grammar lesson more or less counts most (writing leaves 0.64 of them over 24 learners, and 0.63 before the last strands of math came in).
+      const seeds = ['year', 'a', 'b', 'c', 'd', 'e', 'f', 'g'].slice(0, { 10: 3, 20: 8, 30: 5 }[len]), at = `${len} minutes`
       const all = async (on: boolean) => Promise.all(seeds.map(async (seed) => (await run(len, on, seed)).days))
       const off = await all(false), on = await all(true), each = (runs: MathDay[][], f: (days: MathDay[]) => number) => runs.reduce((a, days) => a + f(days), 0) / runs.length
       const compare = (f: (days: MathDay[]) => number) => [each(on, f), each(off, f)]

@@ -211,6 +211,19 @@ describe('the math check', () => {
     expect(checkOpen(d)).toBe(false)
   })
 
+  it('doesn’t wait for a skill that is itself built on a later strand: the two would wait for each other for good', () => {
+    const d = learner('pre-alg'), later = MATH_ORDER.filter((id) => SHAPES.includes(strandOf(id))), near = MATH_ORDER.filter((id) => !SHAPES.includes(strandOf(id)))
+    const onLater = near.filter((id) => MATH_GRAPH.prereqs.get(id)!.some((e) => SHAPES.includes(strandOf(e.id))))
+    // Geometric probability goes on areas.
+    expect(onLater).toContain('ma.s23.12')
+    for (const s of new Set(near.map(strandOf))) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
+    for (const id of near) if (!onLater.includes(id)) d.marks[id] = { started: 101, passed: 102 } as Derived['marks'][string]
+    expect(toCheck(d)).toEqual(later)
+    // Once it's one that could be taught, it's waited for like any other.
+    for (const id of onLater) for (const e of MATH_GRAPH.prereqs.get(id)!) d.marks[e.id] = { placed: 100 } as Derived['marks'][string]
+    expect(checkOpen(d)).toBe(false)
+  })
+
   it('asks about a new strand even when what it builds on was missed long ago, once that has been taught', () => {
     const d = learner('alg1'), later = 's17', under = MATH_ORDER.filter((id) => strandOf(id) !== later)
     for (const s of new Set(under.map(strandOf))) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]

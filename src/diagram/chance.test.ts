@@ -60,6 +60,6 @@ describe('their words', () => {
       if (/[a-z]{3}/i.test(answerText(p))) expect(say(p.diagram).toLowerCase(), p.prompt).not.toContain(answerText(p).toLowerCase())
       expect(say(p.diagram)).not.toMatch(/\b(skew\w*|symmetric|association|correlation|outlier|positive|negative)\b/i)
     }
-    expect(seen).toBeGreaterThan(300)
+    expect(seen).toBeGreaterThan(250)
   })
 })

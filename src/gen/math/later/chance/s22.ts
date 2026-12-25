@@ -221,6 +221,8 @@ export function linkOf(dots: readonly At[]): number {
   const n = dots.length, mx = total(dots.map((p) => p[0])) / n, my = total(dots.map((p) => p[1])) / n, s = (f: (p: At) => number) => dots.reduce((a, p) => a + f(p), 0)
   return s((p) => (p[0] - mx) * (p[1] - my)) / Math.sqrt(s((p) => (p[0] - mx) ** 2) * s((p) => (p[1] - my) ** 2) || 1)
 }
+/** How closely the dots follow a bend, up or down: scattered ones can fall into one by luck. */
+const bend = (dots: readonly At[]): number => Math.abs(linkOf(dots.map(([x, y]): At => [(x - 5.5) ** 2, y])))
 /** Nine dots, no two over the same place along the bottom, that go one way (1 or −1), nowhere (0), or round a bend (2), as loosely as `spread` says. */
 function cloud(r: R, way: number, spread = 1): At[] {
   return until(() => {
@@ -228,7 +230,7 @@ function cloud(r: R, way: number, spread = 1): At[] {
     const dots = xs.map((x): At => [x, Math.round(way === 0 ? r.int(1, high - 1) : way === 2 ? 1 + ((x - 5.5) ** 2) * 0.36 + r.int(0, 1) : (way > 0 ? x : 11 - x) * 0.85 + (r.int(-10, 10) / 10) * spread)])
     if (dots.some(([, y]) => y < 1 || y > high)) return null
     const c = linkOf(dots), size = Math.abs(c)
-    return way === 0 ? (size < 0.1 && new Set(dots.map((p) => p[1])).size > 5 ? dots : null) : way === 2 ? (size < 0.25 ? dots : null) : Math.sign(c) === way && (spread <= 1 ? size > 0.92 && size < 0.985 : size > 0.44 && size < 0.56) ? dots : null
+    return way === 0 ? (size < 0.1 && bend(dots) < 0.5 && new Set(dots.map((p) => p[1])).size > 5 ? dots : null) : way === 2 ? (size < 0.25 ? dots : null) : Math.sign(c) === way && (spread <= 1 ? size > 0.92 && size < 0.985 : size > 0.44 && size < 0.56) ? dots : null
   })
 }
 const plotOf = (i: number, dots: readonly At[], more: Partial<Scatter> = {}): Scatter => { const p = PLOTS[i]; return { kind: 'scatter', across: Cap(p.x), up: Cap(p.y), size: [10, 10], worth: [...p.w], dots: [...dots], ...more } }

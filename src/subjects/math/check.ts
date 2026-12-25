@@ -112,8 +112,14 @@ export const checkedStrand = (d: Derived, strand: string) => d.marks[strandMark(
 export function toCheck(d: Derived): string[] {
   const now = courseNow(d), open = MATH_ORDER.filter((id) => !checkedStrand(d, strandOf(id))), near = open.filter((id) => !beyond(id, now))
   if (near.length || !open.length) return near
-  const left = MATH_ORDER.some((id) => checkedStrand(d, strandOf(id)) && d.marks[id]?.placed === undefined && d.marks[id]?.passed === undefined)
-  return left ? near : open
+  // One built on a skill in a strand still open (geometric probability, on areas) can't be taught first, so it isn't waited for: the two would wait for each other.
+  const had = (id: string) => d.marks[id]?.placed !== undefined || d.marks[id]?.passed !== undefined, blocked = new Map<string, boolean>()
+  const waits = (id: string): boolean => {
+    let w = blocked.get(id)
+    if (w === undefined) blocked.set(id, w = (MATH_GRAPH.prereqs.get(id) ?? []).some((e) => !had(e.id) && (!checkedStrand(d, strandOf(e.id)) || waits(e.id))))
+    return w
+  }
+  return MATH_ORDER.some((id) => checkedStrand(d, strandOf(id)) && !had(id) && !waits(id)) ? near : open
 }
 
 /** Answers that belong to the check now open: on skills in strands not checked yet. */

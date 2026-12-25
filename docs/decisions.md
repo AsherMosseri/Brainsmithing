@@ -862,3 +862,36 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 - **A point with a half in it** can be typed as a fraction or a decimal, and the question says so.
 
 **244. What ten minutes with everything on costs the other subjects.** 24 made-up learners, eight months each, with math, English, FTC and words on: spelling and the day's fact leave 5.0 reviews a day for the next one, against 3.4 without, and 188 words met against 197. It was much the same before geometry (4.4 against 3.0, and 193 against 199). The pile doesn't grow: the last two months leave as many as the second and third. One learner's luck moves these by more than spelling does, so the tests on three learners allow for that, and check that the pile stays level.
+
+**245. Statistics and probability are on: 21 skills, 203 in all.** Shape and spread, two-way tables, scatter plots, lines of fit and the normal curve (22.07 to 22.10 and 22.14), and all 16 of strand 23, from simple probability to Pascal's triangle. One title was shortened to fit a phone's list: "Experimental and theoretical chance".
+- **The edges among the 182 skills already live stay as they were,** kept in `data/math/live-edges.json` with the older sets beside it. `FOLD_VERSION` goes to 14 because the graph grew, and logs folded with the older graphs come out the same. A saved session keeps its shape, so its version stays 8.
+- **Written by hand, later:** 22.11, 22.12, 22.13 and 22.16 (cause and correlation, sampling, studies, judging a claim). **22.15, margins of error, waits with them.** Code could ask for the arithmetic, but it only means something once random sampling (22.12) has been taught.
+
+**246. Its makers, pictures and lessons load with a session,** like geometry's: 158 KB (50 compressed) in a file of their own. The stories' file is 347 KB (99 compressed), from 303 (86), and the main file grew by 7 KB (2 compressed).
+
+**247. A question about chance says everything it takes for granted.** Fair, picked at random, put back or not, whether order matters, "at least", "or both", independent. That takes a sentence or two, so these questions are laid out the way stories are, the situation first and then the question, and can be as long (280 characters). Each one names the form of its answer: a fraction in lowest terms, a decimal, a percent, or a whole percent.
+- **0 and 1 are answers only where the question asks for "a decimal from 0 to 1".** On a fraction keypad, an answer that isn't a fraction would be a hint to doubt it.
+- **P(n, k) and C(n, k) are explained in the question** every time, since books write them in different ways. "!" is allowed in math only after a number.
+- **"By the usual rule"** goes before which center and spread suit some data, since it's a custom and not a fact. For the normal curve the question says to use 68%, 95% and 99.7%.
+- **"Actual minus predicted" is in every question about a residual.**
+
+**248. Eight new pictures:** scatter plots, two-way tables, tree diagrams, bell curves, Venn diagrams, spinners, a shape inside a shape and rows of Pascal's triangle. They're drawn to scale from their data, and their words give the data without naming the pattern in it ("the dots, by how many squares across and up", never "the dots climb"). A label that has no clear place means other numbers, as in decision 242. A cloud of dots drawn to have no pattern is turned down if it happens to bend, as a few in ten thousand did.
+
+**249. No betting and no illness.** Expected value is about points at a school fair, deliveries, repairs and warranties, seeds and visitors to a park. Bayes is about spam filters, two machines, metal detectors, forecasts, a lost-and-found and an app that names bird calls. Both are story skills, with 38 and 39 frames.
+
+**250. The checkers list what the makers multiply.** Marbles, cards, dice and flips are gone through one by one and counted; codes and line-ups are built a place at a time; larger choices come from adding up Pascal's rule; a run of tries is worked out one try after another. For the two story skills, an average is one result plus a share of the gap, and a sign is weighed by how many of the other kind go with each real one. 10,000 seeds a tier agree for each of the 21.
+
+**251. A strand that waits doesn't wait for a skill that's waiting for it.** Someone who stays in an early class gets geometry last, once everything nearer is placed or taught (decision 241). Geometric probability is nearer, but it's built on areas, which are geometry. So each waited for the other, and 47 skills never came, for all of 20 made-up learners. Now a skill that can't be taught until a later strand is open doesn't hold that strand back. The same 20 finish the whole map, in 505 to 603 days.
+
+**252. What 21 more skills cost the days.** Twenty made-up learners of each sort, before and after:
+
+| Minutes a day | Missing at the start | Whole map done, middle learner, before | After |
+|---|---|---|---|
+| 10 | 3% | day 330 | day 343 |
+| 10, with FTC | 60% | day 675 | day 744 |
+| 20, with FTC | 25% | day 527 | day 579 |
+| 30 | all | day 498 | day 569 |
+
+- **The days themselves are no longer and leave no more over.** With every subject on at ten minutes, one day in twenty takes over 12.1 minutes, as before (21 learners). English leaves math 0.78 of its pace at ten minutes, against 0.76 before (120 learners). Writing leaves 0.64 of the grammar lessons at twenty, against 0.63 (24 learners).
+- **Someone who knows it all takes longer to be through:** the middle one of 20 on day 115, from day 85. The first check still asks 27 questions at most, and it leaves 53% of the map open, from 49%, since strand 23 is wide and an answer there says little about the rest of it. Most of what's left is placed by two questions.
+- **The simulations that failed were one learner's luck,** apart from decision 251. The ones on a whole map run as many more days as there are more skills. The others now take five to ten learners together. No limit on a day's length, its leftovers or a subject's share was raised.
