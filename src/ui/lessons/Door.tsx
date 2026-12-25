@@ -1,4 +1,4 @@
-// The door to a lesson page. Its lessons and what judges the answers are a file
+// The door to a lesson page, and to the list of them. Its lessons and what judges the answers are a file
 // of their own, fetched the first time it opens and kept on the device with the
 // rest of the app.
 
@@ -35,6 +35,11 @@ export function Door({ name, load }: { name: string; load: () => Promise<{ defau
   )
 }
 
-const java = () => import('../java/Java.tsx'), spanish = () => import('../spanish/Spanish.tsx')
+const java = () => import('../java/Java.tsx'), spanish = () => import('../spanish/Spanish.tsx'), lessons = () => import('./List.tsx')
+const money = () => import('../money/Money.tsx'), thinking = () => import('../thinking/Thinking.tsx'), computers = () => import('../computers/Computers.tsx')
 export const JavaScreen = () => <Door name="Java" load={java} />
 export const SpanishScreen = () => <Door name="Spanish" load={spanish} />
+export const LessonsScreen = () => <Door name="Lessons" load={lessons} />
+export const MoneyScreen = () => <Door name="Money" load={money} />
+export const ThinkingScreen = () => <Door name="Clear thinking" load={thinking} />
+export const ComputersScreen = () => <Door name="How computers work" load={computers} />

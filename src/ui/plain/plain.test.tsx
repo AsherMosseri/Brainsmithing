@@ -1,0 +1,107 @@
+// The three pages' screens, drawn. No browser: what can be read off the markup,
+// which is the words, the names of the controls and what's switched on. Typing
+// and pressing are in e2e/lessons.spec.ts.
+
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
+import type { ReactNode } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import type { Booted } from '../../app/boot.ts'
+import { createSchedulers } from '../../engine/fsrs.ts'
+import { rng } from '../../engine/rng.ts'
+import { COMPUTERS } from '../../gen/computers/index.ts'
+import type { Kind } from '../../gen/plain/kit.ts'
+import { MONEY } from '../../gen/money/index.ts'
+import { keyAnswer, keyText, SURE } from '../../gen/plain/problem.ts'
+import { THINKING } from '../../gen/thinking/index.ts'
+import { GRAPH } from '../../subjects/graph.ts'
+import type { Took } from '../../subjects/lessons/sitting.ts'
+import { plainPage, SURE_TIER, type PlainPage, type Sitting } from '../../subjects/plain/course.ts'
+import { openLocal } from '../../sync/local.ts'
+import { EventStore } from '../../sync/store.ts'
+import Computers from '../computers/Computers.tsx'
+import { Ctx } from '../ctx.tsx'
+import Money from '../money/Money.tsx'
+import Thinking from '../thinking/Thinking.tsx'
+import { questionFor } from './Question.tsx'
+
+vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
+
+let store: EventStore
+beforeAll(async () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) }); vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  store = await EventStore.open({ local: await openLocal('a', new IDBFactory()), sch: await createSchedulers(), graph: GRAPH, random: rng('ui').next })
+})
+const nothing = () => undefined, TOOK: Took = { ms: 1, vis: true, inp: 'pad' }
+const draw = (what: ReactNode) => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'money', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}>{what}</Ctx.Provider>)
+const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ')
+const flat = (s: string) => s.replace(/[\s`]+/g, '')
+const PAGES = [{ Page: Money, x: plainPage('money', MONEY) }, { Page: Thinking, x: plainPage('thinking', THINKING) }, { Page: Computers, x: plainPage('computers', COMPUTERS) }]
+const LOUD = /streak|\blevel (up|\d)|great job|well done|awesome|—/i
+
+function on(x: PlainPage, id: string, kind: Kind, seed: number): Sitting {
+  const s = x.sit.startLesson(id, 'x')
+  return { ...s, asks: [{ skill: id, kind, seed, how: 'lesson' }], at: 0, now: { ...s.now, answer: x.course.blank(x.bank.problem(id, kind, seed)) } }
+}
+/** One h1, no heading level skipped, every control named, every id once, and every name that's pointed at is there. */
+function sound(html: string, where: string) {
+  const levels = [...html.matchAll(/<h([1-6])/g)].map((m) => Number(m[1]))
+  expect(levels.filter((n) => n === 1), where).toHaveLength(1)
+  levels.reduce((a, b) => { expect(b, where).toBeLessThanOrEqual(a + 1); return b }, 1)
+  for (const [b] of html.matchAll(/<button[^>]*>.*?<\/button>/gs)) expect(/aria-label="[^"]+"/.test(b) || words(b).trim() !== '', `${where}: ${b}`).toBe(true)
+  for (const [f] of html.matchAll(/<(?:input|textarea)[^>]*>/g)) expect(f, where).toMatch(/aria-label(ledby)?="[^"]+"/)
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
+  expect(new Set(ids).size, where).toBe(ids.length)
+  for (const [, id] of html.matchAll(/aria-labelledby="([^" ]+)"/g)) expect(ids, where).toContain(id)
+  expect(html, where).not.toContain('`'); expect(words(html), where).not.toMatch(LOUD)
+}
+
+describe('the pages', () => {
+  it('show what’s next, practice, and every skill with where it stands', () => {
+    for (const { Page, x } of PAGES) {
+      const html = draw(<Page />), text = words(html)
+      sound(html, x.course.name)
+      for (const u of x.bank.units) { expect(text).toContain(u.title); for (const s of u.skills) expect(text).toContain(s.title) }
+      expect(text.match(/not started/g)).toHaveLength(x.bank.skills.length)
+    }
+  })
+  it('Money says which year its numbers are for', () => { expect(words(draw(<Money />))).toContain('for 2026') })
+})
+
+describe('a question', () => {
+  it('of every kind in every skill: the ask, what it’s about, somewhere to answer, and Check off until there’s something', () => {
+    for (const { x } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) for (let seed = 0; seed < Math.min(4, s.bank[k]!.length); seed++) {
+      const Q = questionFor(x), st = on(x, s.id, k, seed), p = x.sit.problemNow(st), where = `${s.id} ${k} ${seed}`
+      const html = draw(<Q s={st} title="Practice" again={false} unkept={false} onChange={nothing} onStop={nothing} onNext={nothing} />), text = flat(words(html))
+      sound(html, where)
+      expect(text, where).toContain(flat(p.ask))
+      for (const t of [...(p.scene.text ?? []), ...(p.scene.rows ?? []).flat(), ...(p.scene.code ?? []), ...p.options.map((o) => o.text)]) expect(text, `${where}: ${t}`).toContain(flat(t))
+      if (p.scene.chart) expect(html, where).toMatch(/<svg/)
+      if (k === 'sure') for (const n of SURE) expect(text, where).toContain(`${n}%`)
+      if (k === 'number' || k === 'word') expect(html, where).toMatch(/<input|<textarea/)
+      expect(html, where).toMatch(/<button[^>]*(aria-disabled="true"|disabled)[^>]*>Check/)
+    }
+  }, 60_000)
+  it('once it’s over: the answer and why, whether it went right or was shown', () => {
+    for (const { x } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) {
+      const Q = questionFor(x), st = on(x, s.id, k, 1), p = x.sit.problemNow(st), where = `${s.id} ${k}`
+      const right = x.sit.check(x.sit.typing(st, keyAnswer(p)), TOOK), shown = x.sit.showMe(st, TOOK)
+      expect(right.now.done, where).toBe('right')
+      for (const y of [right, shown]) {
+        const html = draw(<Q s={y} title="Practice" again={false} unkept={false} onChange={nothing} onStop={nothing} onNext={nothing} />), text = flat(words(html))
+        sound(html, where); expect(text, where).toContain(flat(p.why)); if (p.then) expect(text, where).toContain(flat(p.then))
+      }
+      if (k === 'number' || k === 'word') expect(flat(words(draw(<Q s={shown} title="Practice" again={false} unkept={false} onChange={nothing} onStop={nothing} onNext={nothing} />))), where).toContain(flat(keyText(p)))
+    }
+  }, 60_000)
+})
+
+it('Clear thinking says how often they were right once there are twenty answers, and not before', async () => {
+  const say = (n: number, ok: boolean) => store.record({ k: 'at', skill: 'logic.sure', gen: 'logic.sure@1', seed: n, tier: SURE_TIER + SURE.indexOf(80), prompt: 'q', ans: 'True', resp: 'True, 80%', ok, ms: 1000, b: 0, g: null, vis: true, blk: 'practice', inp: 'pad' })
+  for (let i = 0; i < 19; i++) await say(i, i % 4 !== 0)
+  expect(words(draw(<Thinking />))).not.toContain('When you said')
+  await say(19, true)
+  expect(words(draw(<Thinking />))).toContain('When you said 70% or 80%, you were right 15 times out of 20.')
+  expect(words(draw(<Money />))).not.toContain('When you said')
+})

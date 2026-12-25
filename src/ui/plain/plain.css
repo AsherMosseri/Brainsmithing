@@ -35,3 +35,6 @@
 .pn-notes { max-width: 34em; margin-bottom: 0; padding-left: 1.2em; line-height: 1.5; }
 .pn-notes li { margin-bottom: 4px; }
 .pn-told { margin-top: 8px; }
+/* How sure, and how often right. */
+.pn-tally { margin-top: 14px; max-width: 34em; }
+.pn-tally p + p { margin-top: 4px; }

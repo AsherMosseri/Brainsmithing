@@ -17,8 +17,7 @@ const EXTRAS: { screen: Screen; label: string; offered: (d: Derived, now: Date, 
   { screen: 'read', label: 'A longer read', offered: longerOffered },
   { screen: 'write', label: 'Write something', offered: writeOffered },
   { screen: 'games', label: 'Games and puzzles', offered: gamesOffered },
-  { screen: 'java', label: 'Java', offered: gamesOffered },
-  { screen: 'spanish', label: 'Spanish', offered: gamesOffered },
+  { screen: 'lessons', label: 'Lessons', offered: gamesOffered },
 ]
 
 export function More({ d, now, s, go }: { d: Derived; now: Date; s: Settings; go: (screen: Screen) => void }) {

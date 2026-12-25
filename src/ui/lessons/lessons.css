@@ -48,3 +48,8 @@
   .session.jv, .session.jv-lesson { display: flex; max-width: 760px; }
   .session.jv-lesson .item { padding-top: 12px; }
 }
+
+/* The Lessons page: a subject, what it is, and what's next in it. */
+.jv-subjects { margin-top: 20px; }
+.jv-subjects button { flex-direction: column; justify-content: center; gap: 2px; padding: 14px 0; line-height: 1.4; }
+.jv-subject { font-family: var(--font-read); font-size: 1.2rem; font-weight: 500; }

@@ -1,0 +1,54 @@
+// The Lessons page: its names are the subjects' own, and what it says is next
+// is what each page would offer.
+
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { beforeAll, expect, it, vi } from 'vitest'
+import type { Booted } from '../../app/boot.ts'
+import { createSchedulers } from '../../engine/fsrs.ts'
+import { rng } from '../../engine/rng.ts'
+import { COMPUTERS } from '../../gen/computers/index.ts'
+import { SKILLS as JAVA } from '../../gen/java/index.ts'
+import { MONEY } from '../../gen/money/index.ts'
+import { PLAIN } from '../../gen/plain/subjects.ts'
+import { SKILLS as SPANISH } from '../../gen/spanish/index.ts'
+import { THINKING } from '../../gen/thinking/index.ts'
+import { GRAPH } from '../../subjects/graph.ts'
+import { openLocal } from '../../sync/local.ts'
+import { EventStore } from '../../sync/store.ts'
+import { Ctx } from '../ctx.tsx'
+import LessonsList, { saysNext, SUBJECTS } from './List.tsx'
+import { TITLES } from './titles.ts'
+
+vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
+
+let store: EventStore
+beforeAll(async () => {
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) }); vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  store = await EventStore.open({ local: await openLocal('a', new IDBFactory()), sch: await createSchedulers(), graph: GRAPH, random: rng('ui').next })
+})
+const nothing = () => undefined
+const draw = () => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'lessons', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}><LessonsList /></Ctx.Provider>)
+
+it('names every lesson as its subject does, in the same order', () => {
+  const real = { java: JAVA, spanish: SPANISH, money: MONEY.skills, thinking: THINKING.skills, computers: COMPUTERS.skills }
+  expect(Object.keys(TITLES).sort()).toEqual(Object.keys(real).sort())
+  for (const k of Object.keys(real) as (keyof typeof real)[]) expect(TITLES[k], k).toEqual(real[k].map(({ id, title }) => ({ id, title })))
+  for (const p of PLAIN) expect(SUBJECTS.find((s) => s.screen === p.screen)?.name).toBe(p.name)
+})
+it('lists the five subjects, a line each and what’s next, and nothing that counts or cheers', () => {
+  const html = draw(), text = html.replace(/<[^>]+>/g, ' ')
+  expect([...html.matchAll(/<li>/g)]).toHaveLength(5)
+  for (const s of SUBJECTS) { expect(text).toContain(s.name); expect(text).toContain(s.line); expect(text).toContain(`Next: ${TITLES[s.screen][0].title}`) }
+  expect(text).not.toMatch(/\d|points|streak|level|locked|great/i)
+  expect([...html.matchAll(/<h1/g)]).toHaveLength(1)
+})
+it('says a lesson was started, and moves on once it’s done', async () => {
+  const [one, two] = TITLES.money
+  await store.record({ k: 'mk', skill: one.id, mark: 'started' })
+  expect(saysNext(store.derived, 'money')).toBe(`Started: ${one.title}`)
+  await store.record({ k: 'at', skill: one.id, gen: `${one.id}@1`, seed: 1, tier: 8, prompt: 'q', ans: '1', resp: '1', ok: true, ms: 1000, b: 0, g: 3, vis: true, blk: 'lesson', inp: 'kbd' })
+  expect(saysNext(store.derived, 'money')).toBe(`Next: ${two.title}`)
+  expect(saysNext(store.derived, 'java')).toBe(`Next: ${TITLES.java[0].title}`)
+})
