@@ -82,7 +82,7 @@ export const CHECK_S19: Record<string, Checker> = {
   ]),
   'ma.s19.04': (p, d) => read(p, [
     [/^What point does (\(.+?\)) go to in a dilation from (the origin|\(.+\)) with scale factor (.+)\?$/, (a, o, k) => lands(stretch(by(k), o === 'the origin' ? undefined : pts(o)[0])(pts(a)[0]))],
-    [/^Dilated from the origin, (\(.+\)) goes to (\(.+\))\. What’s the scale factor(?:, as a fraction in lowest terms)?\?$/, (a, b) => { const [q, r] = pts(a + b); for (let u = 1; u <= 12; u++) for (let v = 1; v <= 12; v++) if (samePlace(stretch(u / v)(q), r)) return frac(u, v); throw new Error('no factor fits') }],
+    [/^Dilated from the origin, (\(.+\)) goes to (\(.+\))\. What’s the scale factor(?:, in lowest terms)?\?$/, (a, b) => { const [q, r] = pts(a + b); for (let u = 1; u <= 12; u++) for (let v = 1; v <= 12; v++) if (samePlace(stretch(u / v)(q), r)) return frac(u, v); throw new Error('no factor fits') }],
     [/^Which graph shows the dashed triangle after a dilation from the origin with scale factor (.+)\?$/, (k) => drawnBy(d, stretch(by(k)))],
   ]),
   'ma.s19.05': (p) => read(p, [

@@ -73,6 +73,23 @@ describe('the math check', () => {
     expect(Math.max(...counts)).toBeLessThanOrEqual(2 * PER_PART - 2)
   })
 
+  it('asks someone who was checked before geometry came about its three strands alone, in fewer questions than a first check', () => {
+    const fresh = new Set(['s18', 's19', 's20']), counts: number[] = []
+    for (const course of [undefined, 'alg1', 'geo', 'alg2'] as const) for (const gaps of [0, 0.3, 1]) for (let s = 0; s < 4; s++) {
+      const r = rng(`shapes${course}:${gaps}:${s}`), knows = knowing(`g${gaps}:${s}`, gaps), d = learner(course)
+      for (const strand of new Set(MATH_ORDER.map(strandOf))) if (!fresh.has(strand)) d.marks[strandMark(strand)] = { placed: 90 }
+      for (const id of MATH_ORDER) if (!fresh.has(strandOf(id)) && knows.has(id)) d.marks[id] = { placed: 90 }
+      expect(checkIsLater(d)).toBe(true)
+      const asked = run(d, (id) => (knows.has(id) ? r.bool(0.92) : r.bool(0.04)))
+      expect(asked.every((id) => fresh.has(strandOf(id)))).toBe(true)
+      expect(outcome(d)!.known.every((id) => fresh.has(strandOf(id)))).toBe(true)
+      counts.push(asked.length)
+    }
+    console.log(counts)
+    expect(Math.min(...counts)).toBeGreaterThan(0)
+    expect(Math.max(...counts)).toBeLessThanOrEqual(2 * PER_PART - 2)
+  })
+
   it('places most of a big map for a learner who knows it all, leaves the rest open, and places nothing for one who knows none of it', () => {
     for (const [course, share] of [['geo', 0.7], ['alg2', 0.75], [undefined, 0.5]] as const) {
       const all = learner(course), asked = run(all, () => true)
