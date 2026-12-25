@@ -17,7 +17,7 @@ export const U02: Unit = {
           (r) => { const k = r.int(2, 6); return { ask: `Each side of a frame gets ${k} more, then all 4 sides are added up. Fill in the blank.`, given: 'int side', cases: some(r, 3, 3, 30).map(String), code: `int around = 4 * «(side + ${k})»;`, run: out('around'), look: `The ${k} has to go on before the multiplying.` } },
         ],
         order: [
-          (r) => { const k = r.int(2, 9), t = r.int(2, 6); return { ask: `Put these in order: take ${k} from total, multiply that by ${t}, and print it. Fill in the blank with one expression that does both.`, given: 'int total', cases: some(r, 3, 12, 60).map(String), code: `int answer;\nanswer = «(total - ${k}) * ${t}»;\nSystem.out.println(answer);`, look: 'The variable is made, then given its value, then printed.' } },
+          (r) => { const k = r.int(2, 9), t = r.int(2, 6); return { ask: `Put these in order: take ${k} from total, multiply that by ${t}, and print it. Fill in the blank with one expression that does both.`, given: 'int total', cases: some(r, 3, 12, 60).map(String), code: `int answer = 0;\nanswer = «(total - ${k}) * ${t}»;\nSystem.out.println(answer);`, look: 'The variable is made, then given its value, then printed.' } },
         ],
         write: [
           (r) => { const [a, b] = r.pick(PAIRS); return { ask: `Write one line that makes a double named mean, holding the average of ${a} and ${b}.`, given: `double ${a}, double ${b}`, cases: cases(r, 3, () => some(r, 2, 2, 40).map((x) => `${x}.5`).join(', ')), code: `«double mean = (${a} + ${b}) / 2;»`, run: out('mean'), types: { mean: 'double' } } },

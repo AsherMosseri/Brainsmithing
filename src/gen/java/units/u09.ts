@@ -52,7 +52,7 @@ export const U09: Unit = {
         ],
         fix: [
           (r) => { const k = r.int(10, 40); return { ask: 'Java won’t compile this. count has to go up. Fix the line that’s wrong.', level: 'class', code: `class Gate {\n  «private int count = 0;¦private final int count = 0;»\n  static final int FULL = ${k};\n  void enter() {\n    if (count < FULL) { count++; }\n    System.out.println(count);\n  }\n}`, run: 'Gate g = new Gate();\ng.enter();\ng.enter();', why: 'final is for what never changes, and count changes every time.' } },
-          (r) => { const n = r.pick(['MAX_POWER', 'TOP_SPEED']), k = r.int(50, 90); return { ask: 'Java won’t compile this. The constant has to stay as it is. Fix the line that’s wrong.', level: 'class', code: `class Drive {\n  static final int ${n} = ${k};\n  int power = 10;\n  void full() {\n    «power = ${n};¦${n} = power;»\n    System.out.println(power);\n  }\n}`, run: 'new Drive().full();', why: 'What’s on the left gets changed. The constant can only be read.' } },
+          (r) => { const n = r.pick(['MAX_POWER', 'TOP_SPEED']), k = r.int(50, 90); return { ask: `Java won’t compile this. full should set power to ${n}, and the constant has to stay as it is. Fix the line that’s wrong.`, level: 'class', code: `class Drive {\n  static final int ${n} = ${k};\n  int power = 10;\n  void full() {\n    «power = ${n};¦${n} = power;»\n    System.out.println(power);\n  }\n}`, run: 'new Drive().full();', why: 'What’s on the left gets changed. The constant can only be read.' } },
         ],
       },
     },

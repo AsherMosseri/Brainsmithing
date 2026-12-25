@@ -87,7 +87,7 @@ export const U03: Unit = {
         ],
         fix: [
           (r) => { const w = r.pick(['auto', 'teleop', 'practice']); return { ask: `match should be true, and it’s false. Fix the line that’s wrong.`, given: 'String mode', cases: [`"${w}"`, '"off"'], code: `«boolean match = mode.equals("${w}");¦boolean match = mode == "${w}";»\nSystem.out.println(match);`, why: '== asks whether they’re one and the same object. These are two objects with the same letters.' } },
-          (r) => { const w = r.pick(['Red', 'Blue', 'Left', 'Right']); return { ask: `found should be true when side holds ${w}, with its capital. Fix the line that’s wrong.`, given: 'String side', cases: [q(w), '"Middle"'], code: `«boolean found = side.equals("${w}");¦boolean found = side.equals("${w.toLowerCase()}");»\nSystem.out.println(found);`, why: 'A capital makes it a different letter to equals.' } },
+          (r) => { const w = r.pick(['Red', 'Blue', 'Left', 'Right']); return { ask: `found should be true when side holds ${w}, with its capital. Fix the line that’s wrong.`, given: 'String side', cases: [q(w), q(w.toLowerCase()), '"Middle"'], code: `«boolean found = side.equals("${w}");¦boolean found = side.equals("${w.toLowerCase()}");»\nSystem.out.println(found);`, why: 'A capital makes it a different letter to equals.' } },
         ],
         says: [
           (r) => { const w = r.pick(['go', 'stop', 'lift']); return { ask: 'What does this print?', code: `String a = "${w}";\nString b = new String("${w}");\nSystem.out.println(a.equals(b) + " " + (a == b));`, why: 'new makes a second object. The letters match, so equals says true, and they’re two objects, so == says false.' } },

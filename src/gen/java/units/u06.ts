@@ -106,7 +106,7 @@ export const U06: Unit = {
         ],
         fix: [
           (r) => { const n = r.pick(['total', 'sum', 'points']); return { ask: `This should print 1 + 2 + 3 + 4, and it prints 4. Move nothing: change the line inside the loop that starts ${n} over.`, code: `int ${n} = 0;\nfor (int i = 1; i <= 4; i++) {\n  «${n} = ${n} + i;¦${n} = 0 + i;»\n}\nSystem.out.println(${n});`, why: 'Each round threw away what the ones before had added.' } },
-          (r) => { const n = r.pick(['kind', 'size', 'note']); return { ask: 'Java won’t compile this. Fix the line that’s wrong.', given: 'int x', cases: ['20', '3'], code: `String ${n} = "small";\nif (x > 10) {\n  «${n} = "big";¦String ${n} = "big";»\n}\nSystem.out.println(${n});`, why: `With String in front it’s a second ${n}, and Java won’t have two at once. Without it, the one from above changes.` } },
+          (r) => { const n = r.pick(['kind', 'size', 'note']); return { ask: 'Java won’t compile this. It should print big when x is more than 10, and small otherwise. Fix the line that’s wrong.', given: 'int x', cases: ['20', '3'], code: `String ${n} = "small";\nif (x > 10) {\n  «${n} = "big";¦String ${n} = "big";»\n}\nSystem.out.println(${n});`, why: `With String in front it’s a second ${n}, and Java won’t have two at once. Without it, the one from above changes.` } },
         ],
         says: [
           (r) => { const [a, b] = some(r, 2, 2, 9); return { ask: 'What does this print when test runs?', level: 'method', code: `static void set() {\n  int n = ${b};\n  n++;\n}\nstatic void test() {\n  int n = ${a};\n  set();\n  System.out.println(n);\n}`, run: 'test();', why: 'set has an n of its own, gone at its }. The n in test is another variable.' } },

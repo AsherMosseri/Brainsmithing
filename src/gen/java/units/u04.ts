@@ -35,7 +35,7 @@ export const U04: Unit = {
     },
     {
       id: 'cs.java.logic', title: 'And, or, not',
-      idea: '&& means both sides have to be true, and || means at least one does. ! turns true into false and back. To ask whether x is between 1 and 10, name x twice: x >= 1 && x <= 10. Java stops as soon as it knows the answer, so with n != 0 && 60 / n > 5 it never divides when n is 0.',
+      idea: '&& means both sides have to be true, and || means at least one does. ! turns true into false and back. To ask whether x is between 1 and 10, name x twice: x >= 1 && x <= 10. When both signs are in one line, && goes before ||. Java stops as soon as it knows the answer, so with n != 0 && 60 / n > 5 it never divides when n is 0.',
       hint: '&& needs both, || needs one, and ! turns it around. Each side is a whole question.',
       example: { given: 'int x, boolean armed', cases: ['7, false'], code: 'boolean between = x > 5 && x < 10;\nboolean either = x > 100 || !armed;', notes: ['7 is more than 5 and less than 10: true.', 'The first is false, but not armed is true, and one is enough.'], run: out('between', 'either') },
       make: {
