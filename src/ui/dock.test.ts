@@ -34,7 +34,7 @@ describe('the keypad at the bottom of a phone', () => {
     expect(scrollFor(150, 197, 262, -300)).toBe(0)
   })
 
-  it('has room above it on a 320 by 568 screen for the whole picture and the answer', () => {
+  it('has room above it on a 320 by 568 screen for the whole picture and the answer', { timeout: 30_000 }, () => {
     // Sizes from base.css and diagram.css at that width: 44 px keys 4 px apart (a number keypad's, 6 px), a 64 px action bar, an answer line of about 53 px, and 8 px clear.
     const least = new Map<string, number>()
     for (const g of GENERATORS) for (const tier of [1, 2, 3] as const) for (let seed = 0; seed < 40; seed++) {

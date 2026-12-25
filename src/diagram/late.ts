@@ -1,9 +1,11 @@
 // Figures from named places, and shapes on a grid, are drawn and put into words
-// by a file that loads with the geometry problems (figure.ts), so they don't
-// weigh on starting the app. Nothing shows one before those problems are here.
+// by a file that loads with the geometry problems (figure.ts), and scatter plots,
+// trees, spinners and the like by one that loads with the problems about chance
+// (chance.ts), so they don't weigh on starting the app. Nothing shows one before
+// those problems are here.
 
 import type { Sketch, XY } from './sketch.ts'
-import type { At, Figure, Grid } from './types.ts'
+import type { At, ChanceDiagram, Figure, Grid } from './types.ts'
 
 export interface Kit {
   figure(s: Sketch, d: Figure): void
@@ -16,4 +18,12 @@ export const bringFigures = (k: Kit): void => { kit = k }
 export function figures(): Kit {
   if (!kit) throw new Error('the geometry pictures aren’t loaded yet')
   return kit
+}
+
+export interface ChanceKit { draw(s: Sketch, d: ChanceDiagram): void; words(d: ChanceDiagram): string }
+let chance: ChanceKit | null = null
+export const bringChance = (k: ChanceKit): void => { chance = k }
+export function chanceKit(): ChanceKit {
+  if (!chance) throw new Error('the pictures of chance and data aren’t loaded yet')
+  return chance
 }

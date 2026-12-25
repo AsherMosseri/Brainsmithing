@@ -7,7 +7,7 @@
 
 import { dec, show } from '../gen/dec.ts'
 import { frac, showFrac, toDec } from '../gen/frac.ts'
-import { figures } from './late.ts'
+import { chanceKit, figures } from './late.ts'
 import { curveCrossings, meetings, pointsOn } from './plane.ts'
 import type { At, Chart, Circle, Combined, Diagram, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
 
@@ -186,6 +186,7 @@ export function say(d: Diagram): string {
     case 'chart': return chart(d)
     case 'table': return `A table. ${d.rows.map((r) => `The ${r.name} row: ${r.cells.join(', ')}.`).join(' ')}`
     case 'figure': return figures().figureWords(d)
+    default: return chanceKit().words(d)
   }
 }
 

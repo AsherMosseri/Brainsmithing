@@ -188,6 +188,47 @@ export interface Chart {
   step?: number
 }
 
-export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure
+/** Dots on a grid that starts at 0, for two things measured together. Places are whole squares. */
+export interface Scatter {
+  kind: 'scatter'
+  /** What's along the bottom, and what's up the side. */
+  across: string
+  up: string
+  /** How many squares each way, and what one is worth. */
+  size: At
+  worth: At
+  dots: At[]
+  /** A line of fit, by two crossings it goes through. */
+  line?: [At, At]
+}
+/** Counts sorted two ways: a row and a column for each group, totals included. */
+export interface Counts {
+  kind: 'counts'
+  cols: string[]
+  rows: [name: string, ...cells: string[]][]
+}
+/** One branch of a tree: what happens, its probability ("" for none), and what can happen next. */
+export type Branch = [name: string, chance: string, next?: Branch[]]
+export interface Tree { kind: 'tree'; of: Branch[] }
+/** A normal curve, with a number at the middle and at each of three standard deviations either side. */
+export interface Bell {
+  kind: 'bell'
+  marks: string[]
+  /** The shaded part, in standard deviations from the middle; null goes on past the end. */
+  shade?: [from: number | null, to: number | null]
+}
+/** Two overlapping circles in a box: what's only in the first, in both, only in the second, and in neither. */
+export interface Venn { kind: 'venn'; names: [string, string]; parts: [string, string, string, string] }
+/** A spinner's parts, clockwise from the top: each one's size in degrees and its label. */
+export interface Spinner { kind: 'spinner'; parts: [size: number, text: string][]; /** Shaded ones, by place. */ shade?: number[] }
+/** One shape inside another, for a point picked at random: a rectangle or triangle by its width and height, a circle by its radius. */
+export type Shape = ['rectangle' | 'triangle', number, number] | ['circle', number]
+export interface Target { kind: 'target'; outer: Shape; inner: Shape; shade: 'inside' | 'outside'; unit: string }
+/** Rows of Pascal's triangle, the first of them numbered `from`. */
+export interface Pascal { kind: 'pascal'; from: number; rows: string[][] }
+/** The pictures of chance and data that load with their problems (chance.ts). */
+export type ChanceDiagram = Scatter | Counts | Tree | Bell | Venn | Spinner | Target | Pascal
+
+export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | ChanceDiagram
 /** The ones an answer can be marked on. */
 export type Markable = NumberLine | Grid
