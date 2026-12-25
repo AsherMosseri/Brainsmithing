@@ -176,9 +176,9 @@ export const WRITING: Unit = { title: 'Writing it down', skills: [
     },
     items: `
 @sure ash conserve
-? A log weighs far more than its ashes, so burning destroys most of the atoms.
-= false
-> They went up the chimney, joined to oxygen, as carbon dioxide and water. Catch it all and it weighs more than the log did.
+? Catch all the ash, smoke and gas from a burning log, and together they weigh more than the log did.
+= true
+> Every atom of the log is still there, and oxygen from the air has joined them. The ashes are light because most of it went up the chimney.
 @wrong steps conserve own
 Someone balances H₂ + O₂ → H₂O.
 ? Which step is wrong?

@@ -176,9 +176,9 @@ A car’s exhaust passes over a thin coat of platinum and similar metals.
 - They filter the bad gases out like a net ~ The gases go right through, and change on the way.
 > The metal surface gives the gases an easier way to react with each other. That’s all a catalyst does.
 @sure used catalyst
-? A catalyst gets used up a little every time it helps.
-= false
-> It takes part and then comes back as it was. So a little of it can do the job over and over.
+? A tiny amount of a catalyst can help a huge amount of something react.
+= true
+> It takes part and then comes back as it was, so it can do the job over and over.
 @wrong lines collide
 Someone explains why milk sours more slowly in the fridge.
 ? Which line is wrong?

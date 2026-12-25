@@ -155,9 +155,9 @@ Two towns are equally far north. One is on the ocean and the other is far inland
 - Rain falls ~ That’s gravity. Clinging gathers it into drops first.
 > Molecules at the surface are pulled in and sideways, but not out. So the surface acts a bit like a skin.
 @sure bottom density
-? When a pond freezes, the ice starts at the bottom and grows up.
-= false
-> Ice is lighter than the water it came from, so it floats. The water under it stays liquid, which is good news for fish.
+? Under the ice of a frozen pond, the water at the bottom is a bit warmer than the water just below the ice.
+= true
+> Water is heaviest near 4 °C, so that’s what sinks. Colder water and ice stay on top, which is good news for fish.
 @sure hot polar
 ? Water molecules have a plus end and a minus end because each one has lost an electron.
 = false
@@ -221,9 +221,9 @@ Salt is spread on an icy road.
 - Salty water can’t freeze ~ It can. It only has to get colder first.
 > Road salt works down to about 15 °F. For colder nights there are other salts, like calcium chloride.
 @sure ocean sea
-? The sea freezes at the same temperature as a lake.
-= false
-> Seawater freezes at about 28.5 °F, not 32. Its salt gets in the way of the ice.
+? At 30 °F a still lake can freeze over while the sea beside it stays liquid.
+= true
+> Fresh water freezes at 32 °F and seawater at about 28.5. The salt gets in the way of the ice.
 @wrong oil oil polar
 Someone explains why oil and vinegar separate.
 ? Which line is wrong?

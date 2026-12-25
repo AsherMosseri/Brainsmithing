@@ -56,9 +56,9 @@ A steel bucket is coated in zinc. You scratch it down to the steel and leave it 
 < The scratch stays clean for a long time, as the zinc around it slowly wears away.
 > A coat of paint only covers. Zinc also takes iron’s place in the reaction.
 @sure aluminum oxide-skin
-? Aluminum doesn’t rust away because oxygen can’t react with it.
-= false
-> It reacts almost at once. The thin oxide it makes sticks tight and seals the rest off. Rust is loose and lets air and water through.
+? Aluminum lasts outdoors because its surface reacts with oxygen so readily.
+= true
+> It gets a thin oxide almost at once, and that sticks tight and seals the rest off. Rust is loose and lets air and water through.
 @sure liberty patina
 ? The green coat on the Statue of Liberty helps protect the copper under it.
 = true
@@ -292,9 +292,9 @@ Oil in a pan catches fire on the stove.
 = false
 > It’s made in the engine: hydrogen from the gasoline and oxygen from the air. In a cold pipe the steam turns to drops.
 @sure weight co2
-? A gallon of gasoline can’t make 20 pounds of CO₂, since it weighs only about 6 pounds.
-= false
-> The oxygen comes out of the air. For each pound of carbon, it brings about 2.7 more.
+? Most of the weight of the CO₂ from a car was never in its gas tank.
+= true
+> It’s oxygen from the air. Each pound of carbon in the gasoline takes on about 2.7 pounds of it.
 @wrong candle burn
 Someone explains a candle.
 ? Which line is wrong?

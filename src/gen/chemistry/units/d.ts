@@ -90,8 +90,8 @@ Someone works out how many moles are in 88 grams of CO₂. Carbon is 12 and oxyg
     },
     items: `
 @sure equal recipe masses
-? Take 10 grams of hydrogen and 10 grams of oxygen, and make water. The hydrogen runs out first.
-= false
+? Take 10 grams of hydrogen and 10 grams of oxygen, and make water. The oxygen runs out first.
+= true
 > 10 grams of hydrogen is 5 moles of H₂. 10 grams of oxygen is only about 0.3 moles of O₂. The oxygen is gone almost at once.
 @sure fewer conserve recipe
 In N₂ + 3 H₂ → 2 NH₃, 4 moles go in and 2 moles come out.

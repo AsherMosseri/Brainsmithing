@@ -87,8 +87,8 @@ Steam goes into a very cold freezer. Follow its particles.
 + The ice gets colder than 0 °C
 > It’s melting and boiling run backward. The heat they took in comes out again.
 @sure sweat evaporate
-? Sweat cools you mostly because it comes out colder than your skin.
-= false
+? Sweat would cool you even if it came out as warm as your skin.
+= true
 > It cools you by evaporating. Turning water into a gas takes a lot of heat, and that heat comes out of your skin.
 @wrong puddle evaporate
 A puddle dries on a cool morning. Someone explains it.
@@ -134,8 +134,8 @@ Two atoms are isotopes of one element, and neither has a charge.
 - How much they weigh ~ More neutrons weigh more.
 > Reacting is up to the electrons, and those match. So a plant takes in carbon-14 as readily as it would carbon-12, give or take a little.
 @sure gold isotopes parts
-? Add one proton to the nucleus of a gold atom, and it’s still gold.
-= false
+? Add one proton to the nucleus of a gold atom, and it’s not gold anymore.
+= true
 > Gold has 79 protons. With 80 it’s mercury. The count of protons is what makes an element that element.
 @sure electrons nucleus
 ? Most of an atom’s weight is in its electrons, since they take up most of its space.
