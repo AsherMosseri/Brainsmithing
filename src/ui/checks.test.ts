@@ -6,6 +6,8 @@ import { answerText } from '../subjects/items.ts'
 import type { Stored } from '../sync/events.ts'
 import '../gen/words/load-now.ts'
 import '../gen/spelling/load-now.ts'
+import '../gen/reading/load-now.ts'
+import { findPassage } from '../gen/reading/reading.ts'
 import '../gen/trivia/load-now.ts'
 import { flaggedRow, markedRow } from './checks.ts'
 
@@ -61,6 +63,11 @@ describe('questions to check', () => {
     expect(markedRow({ ...tr, card: 'tr.zyzzyva', item: 'tr.zyzzyva' } as Stored)).toBeNull()
     expect(flaggedRow('sp.necessary@1', { n: 4, wrong: 3, p: 3.6 })).toMatchObject({ title: expect.stringContaining('Spell the missing word.'), detail: 'Missed 3 of 4 though expected right. From sp.necessary, version 1.' })
     expect(flaggedRow('sp.necessary@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()
+    // A passage's question, by its place in the passage.
+    const page = findPassage('rg.m2.anning')!, x = page.questions[1], rg = { ...sp, card: page.id, item: `${page.id}#1`, skill: 'rg.detail', g: null, resp: x.wrong[0].text } as Stored
+    expect(markedRow(rg)).toMatchObject({ prompt: `${page.title}: ${x.ask}`, ans: x.right, resp: x.wrong[0].text, from: 'rg.m2.anning#1, version 1' })
+    expect(flaggedRow('rg.m2.anning#1@1', { n: 3, wrong: 3, p: 2.7 })?.title).toBe(`${page.title}: ${x.ask}`)
+    expect(flaggedRow('rg.m2.anning#1@0', { n: 3, wrong: 3, p: 2.7 })).toBeNull()
   })
   it('drops rows whose card or generator has moved on', () => {
     expect(flaggedRow('ftc.c.tip@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()

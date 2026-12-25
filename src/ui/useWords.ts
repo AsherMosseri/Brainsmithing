@@ -3,6 +3,7 @@ import { loadWords, wordsLoaded } from '../gen/words/words.ts'
 import { factsLoaded, loadFacts } from '../gen/trivia/trivia.ts'
 import { loadSpellings, spellingsLoaded } from '../gen/spelling/spelling.ts'
 import { loadRiddles, riddlesLoaded } from '../gen/riddles/riddles.ts'
+import { loadLonger, loadReading, longerLoaded, readingLoaded } from '../gen/reading/reading.ts'
 
 type Bank = 'here' | 'loading' | 'failed'
 
@@ -22,3 +23,6 @@ export const useWords = bank(wordsLoaded, loadWords)
 export const useFacts = bank(factsLoaded, loadFacts)
 export const useSpellings = bank(spellingsLoaded, loadSpellings)
 export const useRiddles = bank(riddlesLoaded, loadRiddles)
+export const useReading = bank(readingLoaded, loadReading)
+/** The long passages as well. */
+export const useLonger = bank(longerLoaded, loadLonger)

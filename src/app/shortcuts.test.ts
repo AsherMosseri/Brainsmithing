@@ -109,4 +109,11 @@ describe('shortcuts', () => {
     expect(isPhysicalKey({ key: 'Tab' })).toBe(true)
     expect(isControl(null)).toBe(false)
   })
+  it('leaves Space to scroll beside a passage, and keeps the rest', () => {
+    const ctx: Context = { single: true, input: { choices: 4 }, scrolls: true }
+    expect(actionFor({ key: ' ' }, ctx)).toBeNull()
+    expect(actionFor({ key: ' ' }, { ...ctx, scrolls: false })).toEqual({ do: 'reveal' })
+    expect(actionFor({ key: '2' }, ctx)).toEqual({ do: 'choose', n: 2 })
+    expect(actionFor({ key: 'Enter' }, ctx)).toEqual({ do: 'check' })
+  })
 })

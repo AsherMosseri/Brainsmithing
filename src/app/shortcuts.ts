@@ -30,6 +30,8 @@ export interface Context {
   single: boolean
   /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers; "spot" is a place marked on a picture; "word" is a word typed in a box. */
   input: 'keypad' | 'fraction' | 'mixed' | 'spot' | 'word' | { choices: number } | AlgebraInput | null
+  /** There's a passage to read, so Space scrolls it, as on any page. */
+  scrolls?: boolean
 }
 
 /** The algebra pad: the letters the item uses, and whether the cursor is in a fraction, where up and down mean something. */
@@ -86,6 +88,7 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
   // A word's box takes the letters itself once it has focus; before that, the first one brings focus there.
   if (ctx.input === 'word' && /^[a-z]$/i.test(e.key)) return { do: 'letter', key: e.key }
   if (e.key === 'Enter') return isControl(e.target) ? null : { do: 'check' }
+  if (e.key === ' ' && ctx.scrolls) return null
   if (typeof ctx.input === 'object' && ctx.input && 'letters' in ctx.input) {
     if (e.key === ' ' && isControl(e.target)) return null
     const k = mathKey(e.key, ctx.input.letters)

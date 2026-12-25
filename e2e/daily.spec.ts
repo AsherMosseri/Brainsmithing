@@ -25,10 +25,10 @@ const CELLS = [
 const day = (n: number) => new Date(2027, 0, 3 + n, 17, 0)
 const placed = (ids: string[]) => ids.map((skill) => ({ k: 'mk', skill, mark: 'placed' }))
 
-/** Another device's backup: every trick, math skill and English skill known, FTC and words off, so the session is a warm-up, spelling and a fact. */
+/** Another device's backup: every trick, math skill and English skill known, FTC, words and reading off, so the session is a warm-up, spelling and a fact. */
 function backup(more: Record<string, unknown>[] = []): Buffer {
   const events = [
-    ...['ftc', 'words'].map((key) => ({ k: 'st', key, val: false })),
+    ...['ftc', 'words', 'reading'].map((key) => ({ k: 'st', key, val: false })),
     ...placed(TECHNIQUES.map((t) => t.id)),
     ...[1, 2, 3, 4].map((seed) => ({ k: 'at', skill: TECHNIQUES[0].id, gen: `${TECHNIQUES[0].id}@1`, seed, tier: 3, prompt: '9 + 8', ans: '17', resp: '17', ok: true, ms: 2000, b: 2, g: null, blk: 'placement' })),
     ...placed([...new Set(MATH.map((s) => `ma.${s.strand}`)), ...MATH.map((s) => s.id)]),

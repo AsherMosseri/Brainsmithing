@@ -16,6 +16,7 @@ import { englishStats, hasEnglish } from '../subjects/english/stats.ts'
 import { MATH } from '../subjects/math/catalog.ts'
 import { hasMath, mathStats } from '../subjects/math/stats.ts'
 import { wordStats, hasWords } from '../subjects/words/stats.ts'
+import { hasReading, readingStats } from '../subjects/reading/stats.ts'
 import { hasSpelling, spellingStats } from '../subjects/spelling/stats.ts'
 import { wordyRows } from '../subjects/wordy.ts'
 import { settingsOf } from '../engine/settings.ts'
@@ -23,6 +24,7 @@ import { likelyInput, useApp, useDerived, useNow } from './ctx.tsx'
 import { pct, titleOf } from './format.ts'
 import { Header } from './Header.tsx'
 import { EnglishSection, MathSection } from './MathStats.tsx'
+import { ReadingSection } from './ReadingStats.tsx'
 import { SpellingSection } from './SpellingStats.tsx'
 import { WordSection } from './WordStats.tsx'
 import { baselineInput } from './timing.ts'
@@ -150,6 +152,7 @@ export function Stats() {
             </>} />
           )}
           {hasWords(d) && <WordSection w={wo} />}
+          {hasReading(d) && <ReadingSection x={readingStats(d)} />}
           {hasSpelling(d) && <SpellingSection x={sp} />}
           {showFtc && (
             <>

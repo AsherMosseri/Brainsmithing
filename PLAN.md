@@ -1481,3 +1481,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D197: Trivia, riddles and spelling are a group in Games and puzzles, "Words and facts".
 - D198: FOLD_VERSION stays 11, and a session with spelling or a fact is saved as version 6.
 - D199: The three banks are files of their own that work offline, checked by separate code and by a blind packet.
+- D200: Reading's first 103 passages are all written for the app; none come from public-domain books yet.
+- D201: Eight kinds of question; each wrong choice says why it's wrong, and each right one points to its line.
+- D202: The reading score is Flesch-Kincaid plus rare words. Its syllable counter was calibrated; its bands weren't, to the Common Core or anything else.
+- D203: Length and difficulty step one dial at a time, and nothing repeats until every passage of its length has been read.
+- D204: Reading takes 35 to grammar's 25 of English's turns, and free time in longer sessions, so grammar lessons slow.
+- D205: Long passages are opened only from "A longer read" on Today; long blocks inside a session wait.
+- D206: The reading screen keeps its place on the device and never mentions time.
+- D207: FOLD_VERSION stays 11, and a session with reading in it is saved as version 7.
+- D208: Reading has its own switch, under English's, and a small section in Stats.
+- D209: Short and medium passages are one file, long ones another; both work offline.

@@ -18,6 +18,7 @@ import { SessionScreen } from './Session.tsx'
 import { SettingsScreen } from './Settings.tsx'
 import { SprintScreen } from './Sprint.tsx'
 import { Stats } from './Stats.tsx'
+import { LongerScreen } from './Longer.tsx'
 import { WordsScreen } from './Words.tsx'
 
 let booting: Promise<Booted> | null = null
@@ -52,7 +53,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', words: 'Your words – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -72,6 +73,7 @@ function Screens() {
     case 'game24': return <Game24Screen />
     case 'games': return <GamesScreen />
     case 'words': return <WordsScreen />
+    case 'read': return <LongerScreen />
     default: return <Home />
   }
 }

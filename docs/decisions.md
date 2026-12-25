@@ -657,3 +657,46 @@ A year simulated with math, English, FTC and words on, and 7 new spelling words 
 - **A set played while a session waits doesn't spoil it:** those marks are left out of what a saved session is checked against.
 
 **199. Three files of their own, all in the offline copy:** facts 92 KB (40 KB compressed), spelling words 26 KB (12), riddles 18 KB (8). The first two are fetched when a session opens, the riddles with their first sitting. The main file grew by 5 KB compressed. Checks written apart from the banks read every item, and `scripts/daily-blind.ts` writes all the facts and the 117 riddles a list can score, without answers, for a separate reader.
+
+**200. A reading bank of our own: 103 passages and 359 questions, all written for the app.** 60 short, 30 medium, 10 long and 3 extra long, in ten forms: explanations, history, nature, how something works, lives, arguments, letters, stories, two writers who disagree, and texts with a table. The plan had about 30% come from public-domain books; none do yet, so every one could be written around what it asks.
+- **Checked against pages.** `data/reading/sources.json` lists where each true passage was read, 123 pages in all, and which 29 are made up or opinion with nothing to check. The app doesn't ship it.
+- **Left out:** religion, politics, gore, illness, diets, bodies, alcohol, gambling and weapons. A test looks for their words.
+
+**201. Every wrong choice says why it's wrong, and every right one points to its line.** The line is copied from the passage and marked in it after an answer. Eight kinds of question: main ideas, details, inference, evidence, a word in context, structure, comparing two texts, and tables. None is modeled on a particular test item.
+- **Checked by code written apart from the bank:** lengths, four different choices of one shape, the line and the asked-about word really there, every quotation exact, American spelling. The right choice is the longest of the four 22% of the time and the shortest 33%.
+- **What code can't check** is whether a second choice could be defended, or the answer guessed without reading. `scripts/reading-blind.ts` writes both kinds of packet for a separate reader.
+
+**202. An in-house reading score: Flesch-Kincaid, plus how many words are rare.** Each passage has to score inside its band's range. The syllable counter was compared with a pronouncing dictionary (99.4% of running words right). The rest isn't calibrated: the bands were set by eye, "rare" means rare in this bank, and question difficulties are guesses until there are answers. By this score even the top band reads at about a sixth-grade level, so its difficulty is in ideas and questions, not in long sentences. `docs/reading.md` says so in full.
+
+**203. Length and difficulty move one dial at a time, from the log alone.** A passage's length and band are in its id, so a day can be planned before the bank is fetched. It starts at medium, band 2.
+- **Up** after 12 or more questions at 80% right: length first, then the band, then the longer reads are listed first. **Down** after 8 or more at under 60%: length first, then the band.
+- **A very slow read holds length back,** with the page in view the whole time. Nothing on the screen says so, and it does nothing else.
+- **Nothing repeats** until every passage of its length has been read, and then not for 60 days. "Not this one" puts a passage behind the others.
+
+**204. Reading takes its share of English's turns: 35 to grammar's 25.** Word parts keep their turn in five. Writing isn't there, so its share goes to nobody in particular. Reading waits for English's check, and for a lesson part-way.
+- **Two short passages (about three minutes) or a medium one (about five and a half),** whichever the time and the level allow. In 20 and 30 minutes, time the rest of the plan leaves free goes to reading first, then to spelling. Every other day at most.
+- **Once a passage is open, all its questions are asked,** whatever the time, and nothing comes between them. Time stops only the next passage.
+
+240 days simulated with everything on:
+
+| Session | Passages read | Reading, minutes a week | Session, median and 95th percentile | Without reading |
+|---|---|---|---|---|
+| 10 minutes | 30 short | 1.4 | 8.9 and 12.2 | 8.8 and 12.1 |
+| 20 minutes | 32 short, 24 medium | 4.7 | 18.8 and 23.5 | 18.7 and 24.1 |
+| 30 minutes | all 60 short, all 30 medium | 9.0 | 21.2 and 28.5 | 20.5 and 27.4 |
+
+- **The other subjects keep their pace.** Averaged over eight made-up learners at 20 minutes for 120 days: 47 math skills started both ways, 27 tricks against 28, 119 words both ways.
+- **Grammar slows, as its share says it should.** Lessons started in 120 days fell from 23 to 13 at 20 minutes and from 28 to 20 at 30. At ten minutes, over 150 days, they fell from about 15 to 8, and after 240 days 22 of 33 open skills were still waiting where none had been. Turning Reading off gives that time back.
+
+**205. Long passages stay out of sessions, for now.** "A longer read" is on Today under "If you'd like more", by the games' rule, and lists the long, extra-long and medium ones with their lengths in words. The plan has them in a long block that takes a 30-minute session; that waits until long blocks exist for writing too. Each answer is kept as it's given, and a half-read one is on top of the list.
+
+**206. The reading screen keeps your place and never mentions time.** On a phone a longer passage and its question are two pages, a tap apart, and each stays where it was. From 900 pixels wide they're side by side. A short passage shares a page with its question.
+- **Paragraph numbers show only when a question or a reason names one,** in the margin, so nothing moves. The word asked about is underlined, and after an answer the line is marked.
+- **The bookmark** (the paragraph at the top) stays on the device, not in the log.
+
+**207. Reading is practice: no cards, and no version of the fold changed.** An answer is a review event (`rv`) with no grade, and what's been read is a mark (`mk`), so no security rule changed. The graph is as it was, and FOLD_VERSION stays 11. A test folds months of a log with reading and without it, and every other subject comes out the same.
+- **A session with reading in it is saved as version 7.** An app from before it refuses it and starts fresh, with every answer kept. This one carries on versions 1 to 7.
+
+**208. A switch of its own, and a short section in Stats.** Reading needs English on. Stats shows passages read by length, and each kind of question as going well, mixed, or needing work, with nothing said about a kind until it has six answers. There's no score and no reading speed.
+
+**209. Two files of their own, both in the offline copy:** short and medium passages 289 KB (97 KB compressed), fetched when a session opens, and the long ones 139 KB (47 KB), fetched by "A longer read". The main file grew by 8 KB compressed.

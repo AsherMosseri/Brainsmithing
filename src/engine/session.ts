@@ -4,7 +4,7 @@
 
 import type { Tier } from '../gen/mental/types.ts'
 
-/** 'check' is one part of math's or English's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive, or a turn at word parts or spelling; 'close' ends the day with a new word, and then a fact. */
+/** 'check' is one part of math's or English's placement check; 'new' teaches today's new cards, 'recall' asks each one once at the end, 'dive' is an FTC deep dive, or a turn at word parts, spelling or reading; 'close' ends the day with a new word, and then a fact. */
 export type BlockKind = 'baseline' | 'warmup' | 'review' | 'lesson' | 'practice' | 'rebuild' | 'new' | 'dive' | 'recall' | 'check' | 'close'
 
 export type Role =
@@ -31,6 +31,9 @@ export interface Slot {
   stepsHelp?: boolean
   /** Success target for this item, instead of the block's (rebuild items: 0.90, then 0.80). */
   pt?: number
+  /** A passage's question, by its place in the passage; and whether it's the one the passage opens with. */
+  q?: number
+  opens?: true
   /** One trick practised several in a row (not a mixed round), so the trick's name can show. */
   blocked?: true
 }
@@ -47,10 +50,14 @@ export interface Block {
   /**
    * Content chosen by the subject's runner when the block starts: 'lesson'
    * picks the next trick then (the first session's lesson depends on the
-   * baseline). 'word', 'parts', 'spelling' and 'fact' come from banks a plan is
-   * made without. Plain data, so a plan can be saved and resumed.
+   * baseline). 'word', 'parts', 'spelling', 'reading' and 'fact' come from banks a
+   * plan is made without. Plain data, so a plan can be saved and resumed.
    */
-  defer?: 'lesson' | 'word' | 'parts' | 'spelling' | 'fact'
+  defer?: 'lesson' | 'word' | 'parts' | 'spelling' | 'reading' | 'fact'
+  /** How long a reading block's passages are: a couple of short ones, or a medium one. */
+  read?: 's' | 'm'
+  /** Reading that takes English's turn, not time to spare. */
+  turn?: true
 }
 
 

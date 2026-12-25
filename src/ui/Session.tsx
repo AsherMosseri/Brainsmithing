@@ -12,7 +12,7 @@ import { complete, display, press, type Key } from '../app/keypad.ts'
 import { DiagramView, MarkView } from '../diagram/Diagram.tsx'
 import { markable, moved, spotAt, spotText, spotWords, type Spot } from '../diagram/mark.ts'
 import { complete as entryComplete, EMPTY, inFraction, placeOf, press as pressMath, textOf, type Entry, type MathKey } from '../app/mathpad.ts'
-import { actionFor, isHeld, isPhysicalKey, isTextEntry, type Action, type Context } from '../app/shortcuts.ts'
+import { isTextEntry } from '../app/shortcuts.ts'
 import { copyTexts } from '../engine/copy.ts'
 import { rng } from '../engine/rng.ts'
 import { isLight, isWindDown } from '../engine/settings.ts'
@@ -38,6 +38,8 @@ import { findFamily, loadSpellings } from '../gen/spelling/spelling.ts'
 import { isFamily, SPELLING } from '../subjects/spelling/catalog.ts'
 import { loadFacts } from '../gen/trivia/trivia.ts'
 import { isTrivia } from '../subjects/trivia/catalog.ts'
+import { findPassage, loadReading, type ReadingProblem } from '../gen/reading/reading.ts'
+import { isReading, READING } from '../subjects/reading/catalog.ts'
 import { courseNow, isMath, MATH } from '../subjects/math/catalog.ts'
 import { checkIsLater } from '../subjects/math/check.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
@@ -53,6 +55,9 @@ import { capital } from './drawn.ts'
 import { MathPad } from './MathPad.tsx'
 import { WordDetails } from './WordCard.tsx'
 import { MathAnswer, MathText } from './MathText.tsx'
+import { ReadingScreen } from './Reading.tsx'
+import { Hint, SessHead } from './SessHead.tsx'
+import { useKeys } from './useKeys.ts'
 import { openSession, resumable } from './session.ts'
 import { baselineInput, countdownShown, mostUsed, watchAway } from './timing.ts'
 import { medianMs } from '../engine/timing.ts'
@@ -60,7 +65,7 @@ import { medianMs } from '../engine/timing.ts'
 type State =
   | { k: 'loading' }
   | { k: 'copy' }
-  /** The story problems, the English sentences, the words, the spelling words or the facts, files of their own, didn't load. */
+  /** The story problems, the English sentences, the words, the spelling words, the passages or the facts, files of their own, didn't load. */
   | { k: 'unloaded' }
   | { k: 'run'; run: MentalSession; view: View }
 
@@ -81,7 +86,7 @@ export function SessionScreen() {
     started.current = true
     void (async () => {
       // Before anything is planned or resumed: any math in the session may be a story, and a swap can bring either subject in. The words are picked as it goes.
-      try { await Promise.all([loadStories(), loadEnglish(), loadWords(), loadSpellings(), loadFacts()]) } catch { setSt({ k: 'unloaded' }); return }
+      try { await Promise.all([loadStories(), loadEnglish(), loadWords(), loadSpellings(), loadFacts(), loadReading()]) } catch { setSt({ k: 'unloaded' }); return }
       // Time against the input this device has a baseline for, if either has one.
       const usable = baselineInput(store.derived, store.writer, inp.current)
       if (usable) inp.current = usable
@@ -129,13 +134,16 @@ function Runner({ run, first, onPause }: { run: MentalSession; first: View; onPa
     try { setView(await f()) } finally { inflight.current = false; setBusy(false) }
   }
   // Each new screen starts at its top: after a long answer or explanation the page would stay scrolled past the next question.
-  useLayoutEffect(() => { window.scrollTo(0, 0) }, [view])
+  // Not between two questions about one passage, which keeps its place (Reading.tsx).
+  const page = view.type === 'item' && isReading(view.served.slot.tech) ? view.served.slot.tech : view
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [page])
   return <><Screen run={run} view={view} busy={busy} step={step} onPause={onPause} /><ShortcutSheet /></>
 }
 
 function Screen({ run, view, busy, step, onPause }: { run: MentalSession; view: View; busy: boolean; step: (f: () => Promise<View>) => Promise<void>; onPause: () => void }) {
   switch (view.type) {
     case 'item':
+      if (isReading(view.served.slot.tech)) return <SessionReading key={view.served.slot.tech} run={run} view={view} step={step} onPause={onPause} />
       return <ItemScreen key={`${view.n}:${view.served.seed}`} run={run} view={view} onNext={() => void step(() => run.next())} onSkip={() => void step(() => run.skipFact())} onPause={onPause} />
     case 'explain':
       // Keyed: two new cards in a row are two screens, and the second takes focus like the first.
@@ -149,6 +157,17 @@ function Screen({ run, view, busy, step, onPause }: { run: MentalSession; view: 
     case 'done':
       return <Done view={view} />
   }
+}
+
+/** A passage and its questions, one at a time. */
+function SessionReading({ run, view, step, onPause }: { run: MentalSession; view: Extract<View, { type: 'item' }>; step: (f: () => Promise<View>) => Promise<void>; onPause: () => void }) {
+  const { slot, problem } = view.served, q = slot.q ?? 0
+  return (
+    <ReadingScreen passage={findPassage(slot.tech)!} q={q} problem={problem as ReadingProblem} opens={slot.opens === true} label={blockLabel(view.block, undefined, READING)} out="Pause"
+      onOut={onPause} onNext={() => void step(() => run.next())} onAside={() => void step(() => run.skipPassage())}
+      onAnswer={async (resp, ms, o) => { const fb = await run.answer(resp, ms, o); return { ok: fb.ok, slip: fb.slip } }}
+      onRight={() => run.iWasRight()} onReport={() => run.report()} />
+  )
 }
 
 /** The list of keys, opened with ? (when single-key shortcuts are on) and closed with ? or Esc. Focus moves into it, and back on close. */
@@ -209,39 +228,6 @@ function Sentence({ text, filled }: { text: string; filled?: string }) {
       {x}
     </Fragment>
   ))
-}
-
-/** Global key handling for a session screen, by the shortcut rules. */
-function useKeys(ctx: Context, on: (a: Action) => void) {
-  const ref = useRef({ ctx, on })
-  // Layout effects run before paint, so a key pressed the moment a screen appears is never lost or sent to the old one.
-  useLayoutEffect(() => { ref.current = { ctx, on } })
-  useLayoutEffect(() => {
-    const fn = (e: KeyboardEvent) => {
-      if (isPhysicalKey(e)) document.body.classList.add('kb')
-      // A held Enter or Space does nothing, not even press a focused button: feedback stays until it's been seen.
-      if (isHeld(e)) { e.preventDefault(); return }
-      const a = actionFor(e, ref.current.ctx)
-      if (!a) return
-      e.preventDefault()
-      ref.current.on(a)
-    }
-    document.addEventListener('keydown', fn)
-    return () => document.removeEventListener('keydown', fn)
-  }, [])
-}
-
-/** A key hint, shown after the first keypress. Hidden from screen readers, which would otherwise read "CheckEnter". */
-const Hint = ({ k }: { k: string }) => <span className="kbd-hint" aria-hidden="true">{k}</span>
-
-function SessHead({ label, onPause, right }: { label: string; onPause: () => void; right?: string }) {
-  return (
-    <header className="sess-head">
-      <button type="button" className="quiet" onClick={onPause}>Pause<Hint k="Esc" /></button>
-      <p className="block">{label}</p>
-      <p className="count" aria-live="off">{right ?? ''}</p>
-    </header>
-  )
 }
 
 type PadKind = 'keypad' | 'fraction' | 'mixed'

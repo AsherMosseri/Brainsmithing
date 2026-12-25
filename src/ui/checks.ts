@@ -22,6 +22,8 @@ import { riddleVersion } from '../gen/riddles/riddles.ts'
 import { isRiddle } from '../subjects/riddles/catalog.ts'
 import { isSpelling } from '../subjects/spelling/catalog.ts'
 import { isTrivia } from '../subjects/trivia/catalog.ts'
+import { isReading } from '../subjects/reading/catalog.ts'
+import { findPassage, passageVersion } from '../gen/reading/reading.ts'
 import type { Stored } from '../sync/events.ts'
 
 const num = (s: string) => (/^-?[\d.]+(\/\d+)?$/.test(s) ? display(s.replace('-', '−')) : /^\(-?\d+(\/\d+)?, -?\d+(\/\d+)?\)$/.test(s) ? s.replace(/-/g, '−') : s.includes('^') ? pretty(s) : s)
@@ -31,6 +33,7 @@ const current = (id: string): number | undefined => {
   if (isVocab(id)) return wordVersion(id.split('#')[0])
   if (isSpelling(id)) return spellingVersion(id)
   if (isTrivia(id)) return factVersion(id)
+  if (isReading(id)) return passageVersion(id.split('#')[0])
   if (isRiddle(id)) return riddleVersion(id)
   const card = cardById.get(id)
   return card ? card.v ?? 1 : byId.get(id)?.v ?? mathById.get(id)?.v ?? (englishSkill.has(id) ? englishVersion(id) : undefined) ?? genById.get(id)?.v
@@ -62,9 +65,10 @@ function wordQuestion(item: string): { prompt: string; ans: string } | null {
   return { prompt: p.prompt, ans: p.answer.text }
 }
 
-/** A spelling word's or a fact's question, once its bank is in. */
+/** A spelling word's, a fact's or a passage's question, once its bank is in. */
 function bankQuestion(id: string): { prompt: string; ans: string } | null {
   if (isSpelling(id)) { const p = spellingsLoaded() && findSpelling(id) ? makeSpelling(id) : null; return p && { prompt: p.prompt, ans: p.answer.text } }
+  if (isReading(id)) { const [page, q] = id.split('#'), p = findPassage(page), x = p?.questions[Number(q)]; return x ? { prompt: `${p!.title}: ${x.ask}`, ans: x.right } : null }
   const f = isTrivia(id) && factsLoaded() ? findFact(id) : undefined
   return f ? { prompt: f.ask, ans: f.right } : null
 }
@@ -81,7 +85,7 @@ export function markedRow(e: Stored): MarkedRow | null {
     }
   }
   if (e.k !== 'rv') return null
-  if (isVocab(e.card) || isSpelling(e.card) || isTrivia(e.card)) {
+  if (isVocab(e.card) || isSpelling(e.card) || isTrivia(e.card) || isReading(e.card)) {
     const q = replaced(`${e.item}@${e.cv}`) ? null : isVocab(e.card) ? wordQuestion(e.item) : bankQuestion(e.item), resp = e.resp || 'nothing'
     return q && { ...q, resp, from: `${e.item}, version ${e.cv}`, report: (note) => reportLine({ gen: `${e.item}@${e.cv}`, prompt: q.prompt, ans: q.ans, resp, note }) }
   }
@@ -99,8 +103,8 @@ export function flaggedRow(key: string, x: Derived['items'][string]): { title: s
   const card = cardById.get(tech), tier = t === undefined ? undefined : Number(t)
   const range = tier === undefined ? undefined : byId.get(tech)?.ranges[tier - 1]
   return {
-    title: card ? card.q : isSpelling(tech) || isTrivia(tech) ? bankQuestion(tech)?.prompt ?? `A question about ${titleOf(tech)}` : isVocab(tech) ? wordQuestion(tech)?.prompt ?? `A question about ${titleOf(tech.split('#')[0])}` : titleOf(tech),
-    detail: `${range ? `${range}: missed` : 'Missed'} ${x.wrong} of ${x.n} though expected right. From ${card || isVocab(tech) || isSpelling(tech) || isTrivia(tech) ? `${card ? 'card ' : ''}${tech}, version ${v}` : `${gen}, tier ${tier}`}.`,
+    title: card ? card.q : isSpelling(tech) || isTrivia(tech) || isReading(tech) ? bankQuestion(tech)?.prompt ?? `A question about ${titleOf(tech.split('#')[0])}` : isVocab(tech) ? wordQuestion(tech)?.prompt ?? `A question about ${titleOf(tech.split('#')[0])}` : titleOf(tech),
+    detail: `${range ? `${range}: missed` : 'Missed'} ${x.wrong} of ${x.n} though expected right. From ${card || isVocab(tech) || isSpelling(tech) || isTrivia(tech) || isReading(tech) ? `${card ? 'card ' : ''}${tech}, version ${v}` : `${gen}, tier ${tier}`}.`,
     report: reportLine({ gen, ...(tier === undefined ? {} : { tier }), note: `missed ${x.wrong} of ${x.n}, mean predicted ${(x.p / x.n).toFixed(2)}` }),
   }
 }

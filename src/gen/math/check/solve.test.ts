@@ -14,6 +14,8 @@ import { allParts, allWords, makePart, makeWord, partAsks, typedAsks, wordAsks }
 import '../../words/load-now.ts'
 import { allFamilies, makeSpelling } from '../../spelling/spelling.ts'
 import '../../spelling/load-now.ts'
+import { allPassages, makeReading } from '../../reading/reading.ts'
+import '../../reading/load-now.ts'
 import { allFacts, makeFact } from '../../trivia/trivia.ts'
 import '../../trivia/load-now.ts'
 import { makeItem, TECHNIQUES } from '../../mental/index.ts'
@@ -62,7 +64,7 @@ describe('the browser tests’ solver', () => {
     return complete(raw) ? raw : null
   }
 
-  it('gives a right answer from the keyboard to every kind of question a day can ask: a word, a spelling, a fact, English, math or mental math', { timeout: 60_000 }, () => {
+  it('gives a right answer from the keyboard to every kind of question a day can ask: a word, a spelling, a fact, a passage, English, math or mental math', { timeout: 60_000 }, () => {
     const kinds = new Set<string>(), words = new Set<string>()
     const tried = (p: Served['problem'], where: string) => {
       const a = p.answer, kept: Kept = { kind: a.kind, ...(a.kind === 'math' || a.kind === 'word' || a.kind === 'spell' ? { text: a.text } : {}), ...(a.kind === 'choice' ? { text: a.text, options: a.options.map((o) => o.text) } : {}), ...(a.kind === 'spot' && markable(p.diagram) ? { board: p.diagram } : {}) }
@@ -86,6 +88,7 @@ describe('the browser tests’ solver', () => {
     for (const x of allParts()) for (const ask of partAsks(x.id)) tried(makePart(x.id, ask, 3), `${x.id} ${ask}`)
     for (const w of allFamilies().flatMap((f) => f.words)) tried(makeSpelling(w.id), w.id)
     for (const f of allFacts()) tried(makeFact(f.id, 3), f.id)
+    for (const p of allPassages()) p.questions.forEach((_, q) => tried(makeReading(p.id, q, 3), `${p.id}#${q}`))
     expect([...kinds].sort()).toEqual(['choice', 'frac', 'math', 'mixed', 'num', 'spell', 'spot', 'word', 'yesno'])
     expect(words.size).toBe(4)
   })

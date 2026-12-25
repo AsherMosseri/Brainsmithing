@@ -28,7 +28,7 @@ const placed = (ids: string[]) => ids.map((skill) => ({ k: 'mk', skill, mark: 'p
 /** Another device's backup: every trick and math skill known and FTC off, plus `more`. */
 function backup(more: Record<string, unknown>[] = []): Buffer {
   const events = [
-    { k: 'st', key: 'ftc', val: false },
+    ...['ftc', 'reading'].map((key) => ({ k: 'st', key, val: false })),
     ...placed(TECHNIQUES.map((t) => t.id)),
     ...[1, 2, 3, 4].map((seed) => ({ k: 'at', skill: TECHNIQUES[0].id, gen: `${TECHNIQUES[0].id}@1`, seed, tier: 3, prompt: '9 + 8', ans: '17', resp: '17', ok: true, ms: 2000, b: 2, g: null, blk: 'placement' })),
     ...placed([...new Set(MATH.map((s) => `ma.${s.strand}`)), ...MATH.map((s) => s.id)]),

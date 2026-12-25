@@ -62,8 +62,18 @@ export async function enter(page: Page, answer: string, kept: Kept | null = null
   else await pressAll(page, how.keys)
 }
 
-/** Enters the right answer to a word, spelling, trivia, English, math or mental-math question, whatever its kind; false when it's none of them (FTC). */
+/** On a passage's own page (a phone, and too long to share one with its question), goes on to the question; false anywhere else. */
+export async function toQuestion(page: Page): Promise<boolean> {
+  const on = page.getByRole('button', { name: /^(On to the questions|Back to the question)/ })
+  if (!(await on.count())) return false
+  await on.click()
+  await expect(page.locator('.read-ask')).toBeVisible()
+  return true
+}
+
+/** Enters the right answer to a word, spelling, trivia, reading, English, math or mental-math question, whatever its kind; false when it's none of them (FTC). */
 export async function enterRight(page: Page): Promise<boolean> {
+  await toQuestion(page)
   const kept = await keptFor(page), a = rightAnswer(await promptOf(page), await pictureOf(page), kept)
   if (a === null) return false
   await enter(page, a, kept)

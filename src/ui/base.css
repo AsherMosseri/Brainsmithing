@@ -268,3 +268,47 @@ body:not(.kb) .kbd-hint { display: none; }
 /* Sprint: Skip sits beside Check, so the keypad keeps its height on short screens. */
 .sprint-bar { grid-template-columns: auto 1fr; }
 .sprint-bar .secondary { min-width: 88px; }
+
+/* Reading: a passage and its question (Reading.tsx). A short one shares a page
+   with its question; a longer one is a page of its own on a phone. Past 900px
+   they stand side by side and each scrolls by itself. */
+.passage { max-width: 33em; font-family: var(--font-read); font-size: 1.16rem; line-height: 1.6; text-wrap: pretty; overflow-wrap: break-word; }
+.passage p { position: relative; margin-top: .85em; scroll-margin-top: 12px; }
+.passage h2 { margin-top: 1.5em; font-size: 1.15em; font-weight: 600; }
+/* In the margin, so nothing moves when they appear. */
+.para-n { position: absolute; left: -16px; width: 13px; color: var(--mute); font-family: var(--font-ui); font-size: .75rem; line-height: 1.86rem; text-align: right; }
+.passage mark { color: inherit; border-radius: 2px; outline: none; }
+.passage mark.word-asked { background: none; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.passage mark.line { background: color-mix(in srgb, var(--accent) 20%, transparent); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 2px 0; }
+.passage-table { margin-top: 1em; overflow-x: auto; }
+.passage-table table { border-collapse: collapse; font-family: var(--font-ui); font-size: 1rem; line-height: 1.35; }
+.passage-table th, .passage-table td { padding: 8px 18px 8px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: baseline; }
+.passage-table thead th { color: var(--mute); }
+.read-text:focus, .read-ask h2:focus { outline: none; }
+.read-text:focus-visible { outline: 2px solid var(--line); outline-offset: 4px; }
+.read-ask { display: flex; flex-direction: column; margin-top: 28px; }
+.read-ask .prompt { scroll-margin-top: 12px; }
+.read-text .actionbar { margin-top: 24px; }
+.with-text { grid-template-columns: auto 1fr; }
+@media (max-width: 899px) {
+  .read-text { padding-bottom: 8px; }
+  .read-ask { flex: 1; }
+  .paged .read-text { display: flex; flex-direction: column; flex: 1; }
+  .paged .read-ask { margin-top: 12px; }
+  /* The title stays over the question too, a size smaller. */
+  .paged.show-ask .page-title { margin: 12px 0 0; font-size: 1.15rem; }
+  .paged.show-text .read-ask, .paged.show-ask .read-text { display: none; }
+}
+@media (min-width: 900px) {
+  .session.reading { max-width: 1120px; height: 100dvh; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 48px; }
+  .reading .page-title { grid-column: 1; margin: 12px 0 4px; padding-left: 24px; }
+  .read-ask { grid-column: 2; grid-row: 2 / span 2; }
+  .read-text, .read-ask { overflow-y: auto; }
+  .read-text { padding: 0 20px 40px 24px; }
+  .read-ask { margin-top: 0; padding: 16px 4px 0; }
+  .turn-page, .to-text { display: none; }
+  .with-text { grid-template-columns: 1fr; }
+}
+/* The list to pick a longer read from: titles as buttons, like the word list's. */
+.shelf button { display: block; width: 100%; min-height: 48px; padding: 10px 0; background: none; border: 0; color: inherit; text-align: left; }
+.shelf .k { display: block; }

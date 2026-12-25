@@ -29,6 +29,8 @@ import { serveVocab } from './words/items.ts'
 import { judgeSpelling } from '../gen/spelling/spelling.ts'
 import { SPELLING, titleSpelling } from './spelling/catalog.ts'
 import { serveSpelling } from './spelling/items.ts'
+import { READING, titleReading } from './reading/catalog.ts'
+import { serveReading } from './reading/items.ts'
 import { FACTS_SKILL, TRIVIA } from './trivia/catalog.ts'
 import { serveFact } from './trivia/items.ts'
 
@@ -61,7 +63,7 @@ export interface Served {
 /** `asked`: prompts already seen this session, which math and English don't ask again. */
 export function serve(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string> = new Set()): Served {
   const subject = subjectOf(slot.tech)
-  return subject === FTC ? serveFtc(slot, d, pt, r) : subject === MATH ? serveMath(slot, d, pt, r, asked) : subject === ENGLISH ? serveEnglish(slot, d, pt, r, asked) : subject === VOCAB ? serveVocab(slot, d, pt, r, asked) : subject === SPELLING ? serveSpelling(slot, pt) : subject === TRIVIA ? serveFact(slot, pt, r) : serveMental(slot, d, pt, r)
+  return subject === FTC ? serveFtc(slot, d, pt, r) : subject === MATH ? serveMath(slot, d, pt, r, asked) : subject === ENGLISH ? serveEnglish(slot, d, pt, r, asked) : subject === VOCAB ? serveVocab(slot, d, pt, r, asked) : subject === SPELLING ? serveSpelling(slot, pt) : subject === TRIVIA ? serveFact(slot, pt, r) : subject === READING ? serveReading(slot, pt, r) : serveMental(slot, d, pt, r)
 }
 
 /** The worked steps shown after a miss (and in examples). */
@@ -72,7 +74,7 @@ export function stepsOf(s: Served): Step[] {
 }
 
 /** A skill or card's name for the screen. */
-export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? titleVocab(id) ?? titleSpelling(id) ?? (id === FACTS_SKILL ? 'Trivia' : id)
+export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? titleVocab(id) ?? titleSpelling(id) ?? titleReading(id) ?? (id === FACTS_SKILL ? 'Trivia' : id)
 
 export const answerOf = (a: ItemAnswer): string =>
   a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.kind === 'spot' ? (a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value)) : a.text

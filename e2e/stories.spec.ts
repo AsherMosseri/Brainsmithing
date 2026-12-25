@@ -25,7 +25,7 @@ function backup(): Buffer {
   const events = [
     { k: 'st', key: 'ftc', val: false },
     { k: 'st', key: 'english', val: false },
-    ...['words', 'spelling', 'trivia'].map((key) => ({ k: 'st', key, val: false })),
+    ...['words', 'spelling', 'reading', 'trivia'].map((key) => ({ k: 'st', key, val: false })),
     ...TECHNIQUES.map((t) => ({ k: 'mk', skill: t.id, mark: 'placed' })),
     ...[1, 2, 3, 4].map((seed) => ({ k: 'at', skill: TECHNIQUES[0].id, gen: `${TECHNIQUES[0].id}@1`, seed, tier: 3, prompt: '9 + 8', ans: '17', resp: '17', ok: true, ms: 2000, b: 2, g: null, blk: 'placement' })),
     { k: 'at', skill: LESSON.id, gen: `${LESSON.id}@1`, seed: 1, tier: 2, prompt: 'x', ans: '8', resp: '7', ok: false, ms: 9000, b: 0, g: null, blk: 'placement' },

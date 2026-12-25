@@ -27,12 +27,14 @@ export interface Settings {
   words: boolean
   /** Spelling: a few new words now and then where there's time, and reviews of the ones missed. */
   spelling: boolean
+  /** Reading: short and medium passages in sessions, as part of English's share. */
+  reading: boolean
   /** A trivia fact at a session's end. */
   trivia: boolean
 }
 
 export const DEFAULTS: Settings = {
-  len: 10, bedtime: null, wake: null, windDown: null, timer: false, shortcuts: true, theme: 'auto', paused: false, ftc: true, math: true, english: true, words: true, spelling: true, trivia: true,
+  len: 10, bedtime: null, wake: null, windDown: null, timer: false, shortcuts: true, theme: 'auto', paused: false, ftc: true, math: true, english: true, words: true, spelling: true, reading: true, trivia: true,
 }
 
 const KEYS = Object.keys(DEFAULTS) as (keyof Settings)[]
