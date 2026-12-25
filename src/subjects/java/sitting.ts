@@ -9,7 +9,7 @@ import { kindsOf, problem, skillOf } from '../../gen/java/index.ts'
 import { filled, type Answer, type Problem } from '../../gen/java/program.ts'
 import { javaVersion } from '../../gen/java/java.ts'
 import type { NewEv } from '../../sync/events.ts'
-import { anotherOf, answerEvents, checkAsks, clean, lessonAsks, practiceAsks, wentWell, type Ask, type Went } from './catalog.ts'
+import { anotherOf, answerEvents, checkAsks, clean, lessonAsks, markOf, practiceAsks, wentWell, type Ask, type Went } from './catalog.ts'
 
 export type Mode = 'lesson' | 'check' | 'practice'
 export interface Now {
@@ -20,7 +20,9 @@ export interface Now {
   /** Hints seen, 0 to 3. */
   hints: number
   /** The last thing said about a try, until the next one. */
-  said: { v: 'slip' | 'beyond' | 'miss'; say: string[] } | null
+  said: { v: 'slip' | 'form' | 'beyond' | 'miss'; say: string[] } | null
+  /** The answer that was said about, so the same one checked again costs nothing. */
+  tried?: string
   /** Over: right, or the answer is on show. */
   done: 'right' | 'shown' | null
   /** What it printed, once it's right. */
@@ -70,21 +72,29 @@ export const hintsNow = (s: Sitting): string[][] => hintsOf(problemNow(s), skill
 
 /** Something to check has been typed. */
 export function ready(p: Problem, a: Answer): boolean {
-  return p.kind === 'fix' ? a.edit !== undefined && a.edit.text.trim() !== '' && a.edit.text !== filled(p, { typed: [] })[a.edit.line] : a.typed.every((t) => t.trim() !== '')
+  return p.kind === 'fix' ? a.edit !== undefined && (a.edit.text.trim() !== '' || p.draft.drop === true) && a.edit.text !== filled(p, { typed: [] })[a.edit.line] : a.typed.every((t) => t.trim() !== '')
 }
 export const typing = (s: Sitting, answer: Answer): Sitting => (s.now.done ? s : { ...s, now: { ...s.now, answer } })
 
-/** Checks what's there. A first slip is said and let go; a first miss gets another try; a second miss shows the answer. */
+/**
+ * Checks what's there. A first slip is said and let go; a first miss gets
+ * another try; a second miss shows the answer. What works in another form, or is
+ * more than the page can read, never counts. Nor does the same answer checked
+ * twice over, by a double tap or Enter pressed again: nothing changes.
+ */
 export function check(s: Sitting, took: Took): Sitting {
   const { now } = s
-  if (now.done) return s
+  const tried = JSON.stringify(now.answer)
+  if (now.done || now.tried === tried) return s
   const v: Verdict = judge(problemNow(s), now.answer)
   if (v.v === 'right') return { ...s, now: { ...now, said: null, done: 'right', printed: v.printed, took } }
-  if (v.v === 'beyond' || (v.v === 'slip' && !now.slipped)) return { ...s, now: { ...now, slipped: now.slipped || v.v === 'slip', said: { v: v.v, say: v.say } } }
+  if (v.v === 'beyond' || v.v === 'form' || (v.v === 'slip' && !now.slipped)) return { ...s, now: { ...now, tried, slipped: now.slipped || v.v === 'slip', said: { v: v.v, say: v.say } } }
   const misses = now.misses + 1
-  return { ...s, now: { ...now, misses, said: { v: 'miss', say: v.say }, ...(misses >= 2 ? { done: 'shown', took } : {}) } }
+  return { ...s, now: { ...now, tried, misses, said: { v: 'miss', say: v.say }, ...(misses >= 2 ? { done: 'shown', took } : {}) } }
 }
-export const hint = (s: Sitting): Sitting => (s.now.done ? s : { ...s, now: { ...s.now, hints: Math.min(s.now.hints + 1, hintsNow(s).length) } })
+/** "I know this" is without help, so it has no hints. */
+export const hasHints = (s: Sitting): boolean => s.mode !== 'check'
+export const hint = (s: Sitting): Sitting => (s.now.done || !hasHints(s) ? s : { ...s, now: { ...s.now, hints: Math.min(s.now.hints + 1, hintsNow(s).length) } })
 export const showMe = (s: Sitting, took: Took): Sitting => (s.now.done ? s : { ...s, now: { ...s.now, said: null, done: 'shown', took } })
 /** "I was right", or a problem reported: once, and only when it's over. */
 export const fixed = (s: Sitting, fix: 'right' | 'report'): Sitting => (!s.now.done || s.now.fix ? s : { ...s, now: { ...s.now, fix } })
@@ -103,15 +113,16 @@ export function comesBack(s: Sitting): boolean {
   return s.now.done !== null && s.mode !== 'check' && !clean(wentNow(s)) && a.how !== 'again' && a.how !== 'retry' && !(s.mode === 'practice' && s.asks.some((x) => x.how === 'retry' && x.skill === a.skill))
 }
 
-/** Keeps the answer and goes on: the next sitting, and what the log hears. Only once the question is over. */
-export function next(s: Sitting, d: Derived, today: number): { s: Sitting; events: NewEv[] } {
+/** Keeps the answer and goes on: the next sitting, what the log hears, and the mark for its first event. Only once the question is over. */
+export function next(s: Sitting, d: Derived, today: number): { s: Sitting; events: NewEv[]; fix?: 'right' | 'report' } {
   const a = s.asks[s.at], w = wentNow(s)
   const went = [...s.went, w]
-  const asks = comesBack(s) ? [...s.asks, anotherOf(a, s.name)] : s.asks
+  const asks = comesBack(s) ? [...s.asks, anotherOf(a, s.name, s.asks)] : s.asks
   const stopped = s.mode === 'check' && !clean(w), over = stopped || s.at + 1 === asks.length
-  const events = answerEvents(d, a, problemNow(s), w, today, over && s.mode !== 'practice' ? { well: s.mode === 'check' ? !stopped : wentWell(asks, went) } : undefined)
-  if (over) return { s: { ...s, asks, went, over, ...(stopped ? { stopped } : {}) }, events }
-  return { s: { ...s, asks, went, at: s.at + 1, now: blank(asks[s.at + 1]) }, events }
+  const ends = over && s.mode !== 'practice' ? { well: s.mode === 'check' ? !stopped : wentWell(asks, went) } : undefined
+  const events = answerEvents(d, a, problemNow(s), w, today, ends), fix = markOf(w, ends), out = { events, ...(fix ? { fix } : {}) }
+  if (over) return { s: { ...s, asks, went, over, ...(stopped ? { stopped } : {}) }, ...out }
+  return { s: { ...s, asks, went, at: s.at + 1, now: blank(asks[s.at + 1]) }, ...out }
 }
 export const cleanCount = (s: Sitting): number => s.went.filter((w, i) => clean(w) && s.asks[i].how !== 'again' && s.asks[i].how !== 'retry').length
 export const askedCount = (s: Sitting): number => s.went.filter((_, i) => s.asks[i].how !== 'again' && s.asks[i].how !== 'retry').length

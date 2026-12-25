@@ -8,17 +8,17 @@ import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { groupOf } from '../../engine/subjects.ts'
 import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
-import { keyAnswer } from '../../gen/java/program.ts'
+import { keyAnswer, type Problem } from '../../gen/java/program.ts'
 import { answerText } from '../../gen/java/judge.ts'
-import { kindsOf, SKILLS } from '../../gen/java/index.ts'
+import { kindsOf, problem, SKILLS } from '../../gen/java/index.ts'
 import { JAVA, titleJava } from '../../gen/java/java.ts'
 import { GRAPH } from '../graph.ts'
 import { titleOf } from '../items.ts'
 import { gapDays, planDay } from '../mental/plan.ts'
 import { sessionKey } from '../mental/runner.ts'
 import { rng } from '../../engine/rng.ts'
-import { checkAsks, CHECKS, clean, dueJava, lessonAsks, nextLesson, practiceAsks, shakyJava, SITTING, standing } from './catalog.ts'
-import { askedCount, check, cleanCount, comesBack, fixed, halfDone, hint, hintsNow, keep, next, problemNow, ready, resume, showMe, SITTINGS_KEY, startCheck, startLesson, startPractice, typing, type Sitting, type Took } from './sitting.ts'
+import { checkAsks, CHECKS, clean, dueJava, lessonAsks, nextLesson, practiceAsks, shakyJava, SITTING, standing, type Ask } from './catalog.ts'
+import { askedCount, check, cleanCount, comesBack, fixed, halfDone, hasHints, hint, hintsNow, keep, next, problemNow, ready, resume, showMe, SITTINGS_KEY, startCheck, startLesson, startPractice, typing, type Sitting, type Took } from './sitting.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -39,7 +39,7 @@ class World {
   get d(): Derived { return this.events.length ? fold(sch, this.events, undefined, GRAPH) : empty() }
   get today() { return studyDay(new Date(this.clock)) }
   /** Next, as the screen does it. */
-  next(s: Sitting): Sitting { const to = next(s, this.d, this.today); for (const ev of to.events) this.record(ev); return to.s }
+  next(s: Sitting): Sitting { const to = next(s, this.d, this.today), [at] = to.events.map((ev) => this.record(ev)); if (to.fix) this.record({ k: 'fx', ref: at.id, fix: to.fix }); return to.s }
   /** A whole sitting, right or missed question by question. */
   play(s: Sitting, right: (s: Sitting) => boolean = () => true): Sitting {
     for (let i = 0; !s.over; i++) { expect(i).toBeLessThan(40); s = this.next(right(s) ? solved(s) : missed(s)) }
@@ -48,13 +48,16 @@ class World {
   learn(id: string) { this.record({ k: 'mk', skill: id, mark: 'started' }); return this.play(startLesson(id, `l${id}`)) }
   answers() { return this.events.filter((e) => e.k === 'at') }
 }
+/** What a question shows. */
+const face = (a: Ask) => { const p = problem(a.skill, a.kind, a.seed); return JSON.stringify([a.kind, p.draft.ask, p.lines, p.key]) }
 const solved = (s: Sitting): Sitting => { const p = problemNow(s), a = keyAnswer(p); return check(typing(s, p.kind === 'says' ? { typed: [answerText(p)] } : a), TOOK) }
-/** Something that's plainly wrong, in the shape of the question. */
+/** Something that's plainly wrong, in the shape of the question, and never the same twice. */
+let wrongs = 0
 const wrong = (s: Sitting): Sitting => {
-  const p = problemNow(s), a = keyAnswer(p)
-  return typing(s, p.kind === 'says' ? { typed: ['zzz'] } : p.kind === 'fix' ? { typed: [], edit: { line: p.bug!.line, text: 'int zzz = true;' } } : { ...a, typed: a.typed.map(() => 'int zzz = true;') })
+  const p = problemNow(s), a = keyAnswer(p), z = `zzz${++wrongs}`
+  return typing(s, p.kind === 'says' ? { typed: [z] } : p.kind === 'fix' ? { typed: [], edit: { line: p.bug!.line, text: `int ${z} = true;` } } : { ...a, typed: a.typed.map(() => `int ${z} = true;`) })
 }
-const missed = (s: Sitting): Sitting => { let x = wrong(s); for (let i = 0; !x.now.done; i++) { expect(i).toBeLessThan(4); x = check(x, TOOK) } return x }
+const missed = (s: Sitting): Sitting => { let x = s; for (let i = 0; !x.now.done; i++) { expect(i).toBeLessThan(4); x = check(wrong(x), TOOK) } return x }
 
 describe('the skills in the log', () => {
   it('are kept like the core of any subject, and change nothing about how a log is read', () => {
@@ -105,6 +108,37 @@ describe('a lesson', () => {
     w.clock += DAY
     expect(dueJava(w.d, w.today)).toEqual([A])
   })
+  it('asks a missed one again with other numbers, never the same question', () => {
+    for (const s of SKILLS) for (const name of ['x', 'y']) {
+      let st: Sitting = startLesson(s.id, name)
+      while (!st.over) st = next(st.asks[st.at].how === 'lesson' ? showMe(st, TOOK) : solved(st), empty(), 1).s
+      const faces = st.asks.map(face)
+      expect(new Set(faces).size, s.id).toBe(faces.length)
+      // The same shape, wherever it has other numbers.
+      const n = st.asks.filter((a) => a.how === 'lesson').length
+      if (s.id === 'cs.java.variable') st.asks.slice(n).forEach((a, i) => { expect(a.kind).toBe(st.asks[i].kind); expect(a.seed % s.make[a.kind]!.length).toBe(st.asks[i].seed % s.make[a.kind]!.length) })
+    }
+  }, 60_000)
+  it('“I was right” on its last question fixes that question, and not the lesson’s grade', () => {
+    const bad = new World()
+    bad.record({ k: 'mk', skill: A, mark: 'started' })
+    let s = startLesson(A, 'x')
+    while (s.at + 1 < s.asks.length || s.asks[s.at].how === 'lesson') s = bad.next(s.asks[s.at].how === 'lesson' ? missed(s) : solved(s))
+    s = bad.next(fixed(missed(s), 'right'))
+    expect(s.over).toBe(true)
+    expect(bad.answers().at(-1)).toMatchObject({ g: 1, ok: true })
+    expect(standing(bad.d, A)).toBe('learning'); expect(shakyJava(bad.d, bad.today)).toEqual([A])
+    expect(bad.events.filter((e) => e.k === 'fx')).toHaveLength(1)
+    bad.clock += DAY
+    expect(dueJava(bad.d, bad.today)).toEqual([A])
+    // In one that went well it's right like any other.
+    const well = new World()
+    let t = startLesson(A, 'x')
+    while (t.at + 1 < t.asks.length) t = well.next(solved(t))
+    well.next(fixed(missed(t), 'right'))
+    expect(well.events.some((e) => e.k === 'fx' && e.fix === 'right')).toBe(true)
+    expect(well.d.hist[A]).toEqual([{ day: well.today, g: 3 }])
+  })
   it('that’s begun and left is the next one offered, before any new one', () => {
     const w = new World()
     w.record({ k: 'mk', skill: B, mark: 'started' })
@@ -119,6 +153,29 @@ describe('“I know this”', () => {
     const end = w.play(startCheck(A, 'x'))
     expect(end.stopped).toBeUndefined(); expect(standing(w.d, A)).toBe('known'); expect(w.d.cards[A]).toBeDefined()
     expect(nextLesson(w.d)!.id).toBe(B)
+  })
+  it('never asks one shape twice, or one question twice, in any skill', () => {
+    for (const s of SKILLS) for (let i = 0; i < 12; i++) {
+      const asks = checkAsks(s.id, `x${i}`), shape = asks.map((a) => `${a.kind}${a.seed % s.make[a.kind]!.length}`)
+      expect(new Set(shape).size, s.id).toBe(CHECKS); expect(new Set(asks.map(face)).size, s.id).toBe(CHECKS)
+    }
+  }, 60_000)
+  it('gives no hints', () => {
+    const s = startCheck(A, 'x')
+    expect(hasHints(s)).toBe(false); expect(hint(s)).toBe(s); expect(hasHints(startLesson(A, 'x'))).toBe(true)
+  })
+  it('passed on the day its lesson went badly makes it known, and out of what’s shaky', () => {
+    const w = new World()
+    w.record({ k: 'mk', skill: A, mark: 'started' })
+    w.play(startLesson(A, 'x'), () => false)
+    expect(standing(w.d, A)).toBe('learning')
+    w.play(startCheck(A, 'y'))
+    expect(standing(w.d, A)).toBe('known'); expect(shakyJava(w.d, w.today)).toEqual([])
+    expect(w.answers().at(-1)).toMatchObject({ g: 3 })
+    // And a miss on a later day puts it back to learning.
+    w.clock += 20 * DAY
+    w.next(missed(startPractice(w.d, w.today, 'z')!))
+    expect(standing(w.d, A)).toBe('learning')
   })
   it('ends at the first miss, with nothing held against it', () => {
     const w = new World(), end = w.play(startCheck(A, 'x'), () => false)
@@ -161,25 +218,78 @@ describe('practice', () => {
     expect(end.asks.filter((a) => a.how === 'retry')).toHaveLength(1)
     expect(w.answers().filter((e) => e.k === 'at' && e.g !== null).map((e) => (e.k === 'at' ? [e.blk, e.g] : []))).toEqual([['lesson', 3], ['review', 1], ['retry', 3]])
   })
-  it('that isn’t due is never graded', () => {
+  it('that isn’t due changes nothing when it’s right, or right on a second try', () => {
     const w = learned(2), before = w.d.cards
+    w.clock += DAY
     w.play(startPractice(w.d, w.today, 'x')!)
+    w.next(solved(check(wrong(startPractice(w.d, w.today, 'y')!), TOOK)))
     expect(w.d.cards).toEqual(before)
   })
+  it('that isn’t due and had to be shown brings the review sooner, once a day', () => {
+    const w = learned(1)
+    w.clock += DAY
+    const due = w.d.cards[A].dueDay
+    expect(due).toBeGreaterThan(w.today + 1)
+    const s = startPractice(w.d, w.today, 'x')!
+    expect(s.asks[0].how).toBe('practice')
+    w.next(missed(s))
+    expect(w.answers().at(-1)).toMatchObject({ blk: 'practice', g: 1 }); expect(w.d.cards[A].dueDay).toBe(w.today + 1); expect(shakyJava(w.d, w.today)).toEqual([A]); expect(standing(w.d, A)).toBe('learning')
+    w.next(missed(startPractice(w.d, w.today, 'y')!))
+    expect(w.answers().at(-1)).toMatchObject({ g: null })
+    // Marked right after all: nothing to bring back.
+    const v = learned(1); v.clock += DAY
+    const was = v.d.cards
+    v.next(fixed(missed(startPractice(v.d, v.today, 'x')!), 'right'))
+    expect(v.d.cards).toEqual(was)
+  })
+  it('asks a missed one again with other numbers, never the same question', () => {
+    const w = learned(8)
+    for (const name of ['a', 'b', 'c']) {
+      const end = w.play(startPractice(w.d, w.today, name)!, (s) => s.asks[s.at].how === 'retry'), faces = end.asks.map(face)
+      expect(end.asks.some((a) => a.how === 'retry')).toBe(true); expect(new Set(faces).size).toBe(faces.length)
+    }
+  }, 60_000)
 })
 
 describe('tries', () => {
   const start = () => startLesson('cs.java.update', 'x')
   it('let one slip go, then count', () => {
     let s = start()
-    const p = problemNow(s), slip = () => typing(s, { typed: p.key.map((k) => `(${k}`) })
-    s = check(slip(), TOOK)
+    const p = problemNow(s), slip = (n: number) => typing(s, { typed: p.key.map((k) => `${'('.repeat(n)}${k}`) })
+    s = check(slip(1), TOOK)
     expect(s.now).toMatchObject({ misses: 0, slipped: true, done: null }); expect(s.now.said!.v).toBe('slip')
-    s = check(slip(), TOOK)
+    s = check(slip(2), TOOK)
     expect(s.now).toMatchObject({ misses: 1, done: null }); expect(s.now.said!.v).toBe('miss')
-    s = check(slip(), TOOK)
+    s = check(slip(3), TOOK)
     expect(s.now).toMatchObject({ misses: 2, done: 'shown', took: TOOK })
     expect(comesBack(s)).toBe(true)
+  })
+  it('don’t count one answer checked twice over', () => {
+    let s = check(wrong(start()), TOOK)
+    expect(s.now.misses).toBe(1)
+    expect(check(s, TOOK)).toBe(s)
+    // Typed again the same, it's still the same.
+    expect(check(typing(s, { ...s.now.answer }), TOOK).now).toMatchObject({ misses: 1, done: null })
+    const p = problemNow(start()), slip = check(typing(start(), { typed: p.key.map((k) => `(${k}`) }), TOOK)
+    expect(check(slip, TOOK)).toBe(slip); expect(slip.now).toMatchObject({ misses: 0, slipped: true })
+    s = check(wrong(s), TOOK)
+    expect(s.now).toMatchObject({ misses: 2, done: 'shown' })
+  })
+  it('never count what works in another form, however often', () => {
+    const at = Array.from({ length: 40 }, (_, seed) => ({ skill: 'cs.java.shorthand', kind: 'write' as const, seed, how: 'lesson' as const })).find((a) => { const p = problem(a.skill, a.kind, a.seed); return p.draft.form && /^(\w+) \+= (\w+);$/.test(p.key[0]) })!
+    let s: Sitting = { ...start(), asks: [at], now: { ...start().now, answer: { typed: [''] } } }
+    const [, name, by] = /^(\w+) \+= (\w+);$/.exec(problemNow(s).key[0])!
+    for (const x of [`${name} = ${name} + ${by};`, `${name} = ${by} + ${name};`, `${name} = (${name} + ${by});`]) {
+      s = check(typing(s, { typed: [x] }), TOOK)
+      expect(s.now, x).toMatchObject({ misses: 0, slipped: false, done: null }); expect(s.now.said!.v).toBe('form')
+    }
+    s = check(typing(s, { typed: [`${name} += ${by};`] }), TOOK)
+    expect(s.now).toMatchObject({ misses: 0, done: 'right' })
+  })
+  it('take a line out only where the question says that can be the fix', () => {
+    const of = (drop: boolean) => Array.from({ length: 20 }, (_, i) => problem('cs.java.linear-opmode', 'fix', i)).find((p) => (p.draft.drop === true) === drop)!
+    const none = (p: Problem) => ready(p, { typed: [], edit: { line: p.bug!.line, text: '' } })
+    expect(none(of(true))).toBe(true); expect(none(of(false))).toBe(false)
   })
   it('show the answer after the second miss, or when asked; then nothing changes it', () => {
     const s = showMe(start(), TOOK)

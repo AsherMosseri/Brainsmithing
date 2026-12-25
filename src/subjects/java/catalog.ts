@@ -4,13 +4,13 @@
 //
 // A skill's life: its lesson, or "I know this" and three typed questions. Either
 // one makes its card. A lesson that went badly makes it with a miss, so it's
-// back the next day.
+// back the next day. "I know this" the same day settles that.
 
 import type { Derived } from '../../engine/fold.ts'
 import { isDue, reviewedToday } from '../../engine/fsrs.ts'
 import { Grade } from '../../engine/grades.ts'
 import { rng, type Rng } from '../../engine/rng.ts'
-import { answerText, kindsOf, SKILLS, skillOf } from '../../gen/java/index.ts'
+import { answerText, kindsOf, problem, SKILLS, skillOf } from '../../gen/java/index.ts'
 import { javaVersion } from '../../gen/java/java.ts'
 import type { Kind, Skill } from '../../gen/java/kit.ts'
 import type { Problem } from '../../gen/java/program.ts'
@@ -28,11 +28,13 @@ const TIER: Readonly<Record<Kind, number>> = { blank: 1, order: 2, write: 3, fix
 // ---------- where a skill stands ----------
 
 export type Standing = 'new' | 'learning' | 'known'
+/** How its card last went. "I know this" passed since then, or on the same day, counts as right. */
+const lastWent = (d: Derived, id: string): Grade | undefined => { const h = d.hist[id]?.at(-1); return h && (d.marks[id]?.placed ?? -1) >= h.day ? Grade.Good : h?.g }
 /** Known: checked out by "I know this", or remembered on a later day than its lesson. A miss puts it back to learning until it's right again. */
 export function standing(d: Derived, id: string): Standing {
   const m = d.marks[id], card = d.cards[id]
   if (!card) return m?.started === undefined ? 'new' : 'learning'
-  const shaky = d.hist[id]?.at(-1)?.g === Grade.Again
+  const shaky = lastWent(d, id) === Grade.Again
   return !shaky && (m?.placed !== undefined || m?.backGood !== undefined) ? 'known' : 'learning'
 }
 /** The lesson to offer: one that's been started and not finished, else the first not started, in the units' order. */
@@ -49,7 +51,7 @@ export const dueJava = (d: Derived, today: number): string[] => carded(d)
 /** Skills that aren't due and went wrong the last time, or needed a hint or a second try. */
 export const shakyJava = (d: Derived, today: number): string[] => {
   const due = new Set(dueJava(d, today))
-  return carded(d).filter((id) => !due.has(id) && (d.hist[id]?.at(-1)?.g ?? Grade.Good) !== Grade.Good)
+  return carded(d).filter((id) => !due.has(id) && (lastWent(d, id) ?? Grade.Good) !== Grade.Good)
 }
 
 // ---------- questions ----------
@@ -64,6 +66,8 @@ function drawKind(r: Rng, s: Skill, not?: Kind): Kind {
   return r.pick(bag)
 }
 const drawSeed = (r: Rng): number => r.int(0, 999_999)
+/** What a question shows, to tell two of them apart. */
+const face = (a: Pick<Ask, 'skill' | 'kind' | 'seed'>): string => { const p = problem(a.skill, a.kind, a.seed); return JSON.stringify([a.kind, p.draft.ask, p.lines, p.key]) }
 
 /** A lesson's problems, climbing: two blanks, the lines to order, one to write, one to fix, what it prints where there's a trap, and one more to write. */
 export function lessonAsks(id: string, name: string): Ask[] {
@@ -76,7 +80,8 @@ export function lessonAsks(id: string, name: string): Ask[] {
 /** "I know this": typed ones only, in the formats that ask for the most. */
 export function checkAsks(id: string, name: string): Ask[] {
   const r = rng(`java:check:${id}:${name}`), base = drawSeed(r)
-  return (['write', 'fix', 'write'] as const).slice(0, CHECKS).map((kind, i) => ({ skill: id, kind, seed: base + i, how: 'check' }))
+  // The two to write are neighbors, so they're never the same shape.
+  return ([['write', 0], ['fix', 0], ['write', 1]] as const).slice(0, CHECKS).map(([kind, n]) => ({ skill: id, kind, seed: base + n, how: 'check' }))
 }
 /** A sitting: what's due, then what's shaky, then what's still being learned, then the rest, longest ago first. */
 export function practiceAsks(d: Derived, today: number, name: string): Ask[] {
@@ -89,10 +94,21 @@ export function practiceAsks(d: Derived, today: number, name: string): Ask[] {
   const more = once.slice(0, SITTING - once.length).map((a): Ask => ({ skill: a.skill, how: 'practice', kind: drawKind(r, skillOf(a.skill)!, a.kind), seed: drawSeed(r) }))
   return [...once, ...more]
 }
-/** One missed, asked again with other numbers: the same format in a lesson, whichever comes up in practice. */
-export function anotherOf(a: Ask, name: string): Ask {
-  const r = rng(`java:again:${a.skill}:${a.seed}:${name}`)
-  return { skill: a.skill, kind: a.how === 'lesson' ? a.kind : drawKind(r, skillOf(a.skill)!), seed: a.how === 'lesson' ? a.seed + 2 : drawSeed(r), how: a.how === 'lesson' ? 'again' : 'retry' }
+/**
+ * One missed, asked again with other numbers: the same shape in a lesson, and
+ * whichever format comes up in practice. Never one that `asked` has already;
+ * where a shape has no other numbers, another shape or another format.
+ */
+export function anotherOf(a: Ask, name: string, asked: readonly Ask[]): Ask {
+  const r = rng(`java:again:${a.skill}:${a.seed}:${name}`), s = skillOf(a.skill)!, had = new Set(asked.filter((x) => x.skill === a.skill).map(face))
+  const fresh = (kind: Kind, seeds: number[]): Ask | undefined => {
+    const seed = seeds.find((n) => !had.has(face({ skill: a.skill, kind, seed: n })))
+    return seed === undefined ? undefined : { skill: a.skill, kind, seed, how: a.how === 'lesson' ? 'again' : 'retry' }
+  }
+  const kind = a.how === 'lesson' ? a.kind : drawKind(r, s), from = a.how === 'lesson' ? a.seed : drawSeed(r), shapes = s.make[kind]!.length
+  const others = r.shuffle(kindsOf(s).filter((k) => k !== kind))
+  const run = (step: number, n: number) => Array.from({ length: n }, (_, i) => from + (i + 1) * step)
+  return fresh(kind, run(shapes, 24)) ?? fresh(kind, run(1, 24)) ?? others.map((k) => fresh(k, run(1, 24))).find((x) => x !== undefined) ?? { skill: a.skill, kind, seed: from + 1, how: a.how === 'lesson' ? 'again' : 'retry' }
 }
 
 // ---------- the log ----------
@@ -116,21 +132,36 @@ export const clean = (w: Went): boolean => first(w) || w.fix === 'right'
 /** A first look at a due skill: right is Good, right with a hint or on the second try is Hard, and shown is Again. */
 const reviewGrade = (w: Went): Grade => (w.shown ? Grade.Again : w.misses > 0 || w.hinted ? Grade.Hard : Grade.Good)
 
-/** What one answer leaves in the log. `ends` is how a lesson or a check came out, on its last question. */
+/**
+ * What one answer leaves in the log. `ends` is how a lesson or a check came out, on its last question.
+ *
+ * `g` goes to the scheduler. A due skill's first question is its review. One
+ * that isn't due sends nothing when it's right, and Again when the answer had to
+ * be shown, so it's back sooner. "I know this" passed on the day of a miss
+ * settles it, as a retry does.
+ */
 export function answerEvents(d: Derived, a: Ask, p: Problem, w: Went, today: number, ends?: { well: boolean }): NewEv[] {
-  const card = d.cards[a.skill], open = !card || (isDue(card, today) && !reviewedToday(card, today))
-  const g = ends ? (open ? (a.how === 'check' ? (ends.well ? Grade.Good : null) : ends.well ? Grade.Good : Grade.Again) : null)
+  const card = d.cards[a.skill], fresh = !card || !reviewedToday(card, today), open = !card || (isDue(card, today) && fresh), missedToday = d.lastAgain[a.skill] === today
+  const g = ends ? (a.how === 'check' ? (ends.well && (open || missedToday) ? Grade.Good : null) : open ? (ends.well ? Grade.Good : Grade.Again) : null)
     : a.how === 'review' ? (open && card ? reviewGrade(w) : null)
-      : a.how === 'retry' ? (first(w) && d.lastAgain[a.skill] === today ? Grade.Good : null) : null
+      : a.how === 'practice' ? (card && fresh && w.shown && w.fix !== 'right' ? Grade.Again : null)
+        : a.how === 'retry' ? (first(w) && missedToday ? Grade.Good : null) : null
+  // The last answer of a lesson carries the lesson's grade. Marked right after all, it's kept as right, so the mark can't turn a lesson that went badly into a good one.
+  const ok = first(w) || lent(w, ends)
   const blk = a.how === 'review' || a.how === 'practice' || a.how === 'retry' ? a.how : 'lesson'
   return [
     {
       k: 'at', skill: a.skill, gen: `${a.skill}@${javaVersion(a.skill)}`, seed: a.seed, tier: TIER[a.kind], prompt: p.draft.ask, ans: answerText(p), resp: w.resp.slice(0, 400),
-      ok: first(w), ms: Math.round(w.ms), b: KIND_B[a.kind], g, vis: w.vis, ...(w.hinted ? { hint: true } : {}), blk, inp: w.inp,
+      ok, ms: Math.round(w.ms), b: KIND_B[a.kind], g, vis: w.vis, ...(w.hinted ? { hint: true } : {}), blk, inp: w.inp,
     },
     ...(ends && a.how === 'check' ? (ends.well ? [{ k: 'mk', skill: a.skill, mark: 'placed' } as const] : []) : ends ? [{ k: 'mk', skill: a.skill, mark: 'passed' } as const] : []),
   ]
 }
+
+/** "I was right" on the last question of a lesson that still went badly. */
+const lent = (w: Went, ends?: { well: boolean }): boolean => w.fix === 'right' && ends?.well === false
+/** The mark that goes in the log beside the answer. "I was right" gives an answer's grade as Good, which isn't this one's to give when it carries a whole lesson's: then it's only noted. */
+export const markOf = (w: Went, ends?: { well: boolean }): 'right' | 'report' | undefined => (lent(w, ends) ? 'report' : w.fix)
 
 /** A lesson went well when at most two of its problems were missed at first, and at least one whole line was written without help. */
 export const wentWell = (asks: readonly Ask[], went: readonly (Went | undefined)[]): boolean =>
