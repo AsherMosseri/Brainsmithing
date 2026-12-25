@@ -28,7 +28,14 @@ export interface Truth {
   differences: Difference[]
 }
 
-export const hasJava = (): boolean => spawnSync('javac', ['-version'], { stdio: 'ignore' }).status === 0
+/**
+ * The Java to ask: 19 or later, because older ones print a few doubles with a
+ * digit too many. GitHub's machines have several, each named by a variable.
+ */
+const JAVA: string | null = [process.env.JAVA_HOME_21_X64, process.env.JAVA_HOME_25_X64, process.env.JAVA_HOME, '']
+  .flatMap((home) => (home === undefined ? [] : [home && join(home, 'bin/')]))
+  .find((bin) => Number(/^javac (\d+)/.exec(spawnSync(`${bin}javac`, ['-version'], { encoding: 'utf8' }).stdout ?? '')?.[1]) >= 19) ?? null
+export const hasJava = (): boolean => JAVA !== null
 
 /** An object's address is different every time. */
 const settle = (s: string) => s.replace(/(\[+[ZCIJFD]|\[+L[\w.$]+;|[\w.$]+)?@([0-9a-f]+\b|…)/g, '@')
@@ -49,13 +56,15 @@ export function appSays(p: Prog): Said | null | 'endless' {
   }
 }
 
-export function truth(progs: readonly Prog[]): Truth {
-  const said = progs.map(appSays), dir = mkdtempSync(join(tmpdir(), 'java-truth-'))
+/** `app` is what stands beside real Java: the app's reader, except in the test that a difference would be noticed. */
+export function truth(progs: readonly Prog[], app: typeof appSays = appSays): Truth {
+  if (JAVA === null) throw new Error('There’s no JDK here, 19 or later.')
+  const said = progs.map(app), dir = mkdtempSync(join(tmpdir(), 'java-truth-'))
   const asked = progs.flatMap((p, i) => (said[i] === null || said[i] === 'endless' ? [] : [{ p, app: said[i] as Said, id: String(i) }]))
   try {
     const text = [...[...ROBOT.map((s) => s.replace('  Object find(', `  ${GET_JAVA}\n  Object find(`)), ...ROBOT_JAVA].map((s, i) => `@@ robot${i} 0 0 0\n${s}`), ...asked.map(({ p, app, id }) => `@@ ${id} ${p.robot ? 1 : 0} ${p.cases} ${app.ok ? 1 : 0}\n${p.src}`)].join('\n')
     writeFileSync(join(dir, 'in.txt'), text)
-    const java = execFileSync('java', ['-Xshare:auto', join(import.meta.dirname, 'Truth.java'), join(dir, 'in.txt'), join(dir, 'out.txt')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).trim()
+    const java = execFileSync(`${JAVA}java`, ['-Xshare:auto', join(import.meta.dirname, 'Truth.java'), join(dir, 'in.txt'), join(dir, 'out.txt')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).trim()
     const lines = readFileSync(join(dir, 'out.txt'), 'utf8').split('\n'), differences: Difference[] = []
     let at = 0, accepted = 0, rejected = 0, runs = 0
     for (const { p, app, id } of asked) {

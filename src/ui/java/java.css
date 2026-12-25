@@ -72,7 +72,6 @@
 .jv-keys { display: flex; flex: none; gap: 4px; margin: 0 -16px; padding: 6px 16px 0; overflow-x: auto; border-top: 1px solid var(--line); overscroll-behavior: contain; scrollbar-width: none; }
 .jv-keys::-webkit-scrollbar { display: none; }
 .jv-keys button { flex: none; width: 44px; height: 44px; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 19px; touch-action: manipulation; }
-@media (hover: hover) and (pointer: fine) { .jv-keys { display: none; } }
 .jv.tight .jv-bar { padding: 6px 0; }
 .jv.tight .jv-bar .primary { min-height: 44px; }
 .jv.tight .prompt.jv-ask { font-size: 1.12rem; }

@@ -1,0 +1,198 @@
+import { expect, test, type Page } from '@playwright/test'
+import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
+import { headingOf, scan } from './helpers'
+import { answerRight, enterKey, questionOf, sittingOf } from './java-answers'
+
+// The Java page: found on Today after a first session, a lesson's problems done
+// with a wrong try and right ones, the row of signs, lines put in order by their
+// buttons, leaving and coming back, and every screen's look on a small phone and
+// a Mac in light and dark. That the judging agrees with real Java is for
+// scripts/java-truth.ts.
+
+const entry = (page: Page) => page.getByRole('button', { name: 'Java', exact: true })
+const verdict = (page: Page) => page.locator('.verdict')
+const check = (page: Page) => page.getByRole('button', { name: /^Check/ })
+const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
+const signs = (page: Page) => page.getByRole('toolbar', { name: 'Signs to type' })
+
+async function openJava(page: Page) {
+  await entry(page).click()
+  await expect(headingOf(page)).toHaveText('Java')
+}
+async function begin(page: Page) {
+  await openJava(page)
+  await page.getByRole('button', { name: 'Open the lesson' }).click()
+  await expect(headingOf(page)).toHaveText('Making a variable')
+  await page.getByRole('button', { name: /^Start the problems/ }).click()
+  await expect(check(page)).toBeDisabled()
+}
+/** Answers what's on screen and goes on. */
+async function through(page: Page) {
+  await answerRight(page)
+  await expect(verdict(page)).toHaveText('Right.')
+  await next(page).click()
+  await expect(verdict(page)).toHaveCount(0)
+}
+
+test('not there on the first day, by its address either', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.plan-line')).toBeVisible()
+  await expect(entry(page)).toHaveCount(0)
+  await page.goto('/java')
+  await expect(page.locator('.plan-line')).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('a whole lesson: every problem, then what the page and the log say, and the day’s plan as it was', async ({ page }) => {
+  test.setTimeout(90_000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await afterASession(page, MONDAY(17))
+  const plan = await page.locator('.plan-line').textContent()
+  await begin(page)
+  const many = (await sittingOf(page)).asks.length
+  for (let i = 0; i < many; i++) {
+    await expect(page.locator('.count')).toHaveText(`${i + 1} of ${many}`)
+    await answerRight(page)
+    await expect(verdict(page)).toHaveText('Right.')
+    // Enter goes on, as it checks.
+    await page.keyboard.press('Enter')
+  }
+  await expect(headingOf(page)).toHaveText('That’s the lesson done.')
+  await expect(page.getByText(`All ${many} right the first time.`)).toBeVisible()
+  await page.getByRole('button', { name: 'Back to Java' }).click()
+  await expect(page.getByRole('button', { name: /^Making a variable/ })).toHaveText(/learning$/)
+  await expect(page.locator('.jv-up')).toHaveText('Picking a type')
+  const mine = (await logOf(page)).filter((e) => e.skill?.startsWith('cs.java.'))
+  expect(mine.filter((e) => e.k === 'at').map((e) => e.g)).toEqual([...Array.from({ length: many - 1 }, () => null), 3])
+  expect(mine.filter((e) => e.k === 'mk')).toHaveLength(2)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.plan-line')).toHaveText(plan!)
+  expect(errors).toEqual([])
+})
+
+test('a slip is said and not counted, a miss gets another try, and the second one shows an answer', async ({ page }) => {
+  await afterASession(page, MONDAY(17))
+  await begin(page)
+  const box = page.locator('.jv-blank').first()
+  await box.fill('nonsense nonsense')
+  await page.keyboard.press('Enter')
+  await expect(verdict(page)).toHaveText('Almost.')
+  await expect(page.getByText('That one isn’t counted. Try it again.')).toBeVisible()
+  // The cursor stays where it was.
+  await expect(box).toBeFocused()
+  // The same again counts.
+  await page.keyboard.press('Enter')
+  await expect(verdict(page)).toHaveText('Not yet.')
+  await page.getByRole('button', { name: 'Show a hint' }).click()
+  await expect(page.locator('.jv-hint')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Another hint' }).click()
+  await expect(page.locator('.jv-hint')).toHaveCount(2)
+  await box.fill('nonsense nonsense nonsense')
+  await check(page).click()
+  await expect(page.getByText('One that works')).toBeVisible()
+  await expect(page.getByText('Another one like it comes at the end.')).toBeVisible()
+  await expect(next(page)).toBeFocused()
+  await page.getByRole('button', { name: 'I was right' }).click()
+  await expect(page.getByRole('button', { name: 'Counted as right' })).toBeDisabled()
+  await expect(page.getByText('Another one like it comes at the end.')).toHaveCount(0)
+})
+
+test('left half-way, it comes back with what was typed, after a reload too', async ({ page }) => {
+  await afterASession(page, MONDAY(17))
+  await begin(page)
+  await through(page)
+  const box = page.locator('.jv-blank').first()
+  await box.fill('half an ans')
+  const ask = await headingOf(page).textContent()
+  await page.getByRole('button', { name: /^Stop/ }).click()
+  await expect(headingOf(page)).toHaveText('Java')
+  await expect(page.getByRole('button', { name: /^Making a variable/ })).toHaveText(/half done$/)
+  await page.reload()
+  await page.getByRole('button', { name: 'Go on with the lesson' }).click()
+  await expect(headingOf(page)).toHaveText(ask!)
+  await expect(page.locator('.count')).toHaveText(/^2 of /)
+  await expect(box).toHaveValue('half an ans')
+})
+
+test('“I know this” asks three, and marks it known', async ({ page }) => {
+  await afterASession(page, MONDAY(17))
+  await openJava(page)
+  await page.getByRole('button', { name: /^Picking a type/ }).click()
+  await page.getByRole('button', { name: 'I know this' }).click()
+  await expect(page.locator('.count')).toHaveText('1 of 3')
+  await through(page); await through(page)
+  await answerRight(page)
+  await next(page).click()
+  await expect(headingOf(page)).toHaveText('Marked as known.')
+  await page.getByRole('button', { name: 'Back to Java' }).click()
+  await expect(page.getByRole('button', { name: /^Picking a type/ })).toHaveText(/known$/)
+  // With one learned, there's something to practice.
+  await page.getByRole('button', { name: 'Practice', exact: true }).click()
+  await expect(page.locator('.count')).toHaveText('1 of 2')
+})
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
+  test('the signs go in at the cursor, and leave it there', async ({ page }) => {
+    await afterASession(page, MONDAY(17))
+    await begin(page)
+    const box = page.locator('.jv-blank').first()
+    await box.focus()
+    await page.keyboard.type('ab')
+    await page.keyboard.press('ArrowLeft')
+    await signs(page).getByRole('button', { name: 'open parenthesis' }).click()
+    await signs(page).getByRole('button', { name: 'semicolon' }).click()
+    await expect(box).toHaveValue('a(;b')
+    await expect(box).toBeFocused()
+    await page.keyboard.type('x')
+    await expect(box).toHaveValue('a(;xb')
+  })
+})
+
+for (const c of [
+  { name: 'a small phone, light', viewport: { width: 320, height: 568 }, colorScheme: 'light', hasTouch: true },
+  { name: 'a small phone, dark', viewport: { width: 320, height: 568 }, colorScheme: 'dark', hasTouch: true },
+  { name: 'a Mac, light', viewport: { width: 1440, height: 900 }, colorScheme: 'light', hasTouch: false },
+  { name: 'a Mac, dark', viewport: { width: 1440, height: 900 }, colorScheme: 'dark', hasTouch: false },
+] as const) {
+  test.describe(c.name, () => {
+    test.use({ viewport: c.viewport, colorScheme: c.colorScheme, hasTouch: c.hasTouch, reducedMotion: 'reduce' })
+    test('every screen fits, passes axe, and has buttons big enough to press', async ({ page }) => {
+      test.setTimeout(120_000)
+      const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }
+      await afterASession(page, MONDAY(17))
+      await openJava(page)
+      await look('the Java page')
+      await page.getByRole('button', { name: 'Open the lesson' }).click()
+      await look('a lesson')
+      await page.getByRole('button', { name: /^Start the problems/ }).click()
+      const seen = new Set<string>()
+      const many = (await sittingOf(page)).asks.length
+      for (let i = 0; i < many; i++) {
+        const { p } = await questionOf(page)
+        if (!seen.has(p.kind)) await look(`a ${p.kind} question`)
+        // Check is in reach without scrolling, and so are the signs on a phone.
+        await expect(check(page)).toBeInViewport({ ratio: 1 })
+        if (c.hasTouch) await expect(signs(page)).toBeInViewport()
+        await enterKey(page)
+        if (!seen.has(p.kind)) await look(`a ${p.kind} question, filled in`)
+        await check(page).click()
+        await expect(verdict(page)).toHaveText('Right.')
+        if (!seen.has(p.kind)) await look(`a ${p.kind} question, right`)
+        seen.add(p.kind)
+        await next(page).click()
+      }
+      await expect(headingOf(page)).toHaveText('That’s the lesson done.')
+      await look('the end of a lesson')
+      await page.getByRole('button', { name: 'Next lesson' }).click()
+      await page.getByRole('button', { name: /^Start the problems/ }).click()
+      await page.getByRole('button', { name: 'Show a hint' }).click()
+      await page.locator('.jv-blank').first().fill('?')
+      await check(page).click()
+      await look('a hint and a wrong answer')
+      await page.getByRole('button', { name: 'Show me' }).click()
+      await look('the answer shown')
+    })
+  })
+}

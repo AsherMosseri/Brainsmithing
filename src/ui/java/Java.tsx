@@ -4,6 +4,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { studyDay } from '../../engine/day.ts'
 import { shows, SKILLS, skillOf, UNITS } from '../../gen/java/index.ts'
+import { usedBy } from '../../gen/java/program.ts'
 import type { Skill } from '../../gen/java/kit.ts'
 import { CHECKS, clean, dueJava, nextLesson, shakyJava, SITTING, standing, type Standing } from '../../subjects/java/catalog.ts'
 import { askedCount, cleanCount, halfDone, keep, next, resume, slotOf, startCheck, startLesson, startPractice, type Sitting } from '../../subjects/java/sitting.ts'
@@ -124,8 +125,9 @@ function SkillPage({ skill, onStart, onKnown, onPage }: { skill: Skill; onStart:
           {x.given && (x.level ?? 'body') === 'body' && <p className="jv-given">Already there: <code>{x.given}</code></p>}
           <Lines label="An example" code={x.code.split('\n')} notes={x.notes} />
           {x.beside && <><p className="skill">Another class it uses</p><Lines label="Another class it uses" code={x.beside.split('\n')} /></>}
+          {usedBy(x).length > 0 && <><p className="skill">Some code that uses it</p><Lines label="Some code that uses it" code={usedBy(x)} /></>}
           <div className="jv-runs">
-            {runs.filter((r) => r.lines.length).map((r, i) => <div key={i}><p className="jv-label">{r.given ? `With ${r.given}` : 'When it runs'}</p><p className="jv-out">{r.lines.join('\n')}</p></div>)}
+            {runs.filter((r) => r.lines.length).map((r, i) => <div key={i}><p className="jv-label">{r.given ? `With ${r.given}` : usedBy(x).length ? 'It prints' : 'When it runs'}</p><p className="jv-out">{r.lines.join('\n')}</p></div>)}
           </div>
         </div>
         {st !== 'known' && <div className="hint-row"><button type="button" className="linkish" onClick={onKnown}>I know this</button></div>}

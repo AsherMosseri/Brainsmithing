@@ -590,6 +590,9 @@ export function parse(src: string, lib = false): Program {
     if (t.k === 'str') { i++; return { k: 'lit', p, t: '', of: 'String', v: t.v } }
     if (t.k === 'char') { i++; return { k: 'lit', p, t: '', of: 'char', v: t.v.charCodeAt(0) } }
     if (is('(')) {
+      let to = 0
+      for (let depth = 0; at(to).k !== 'end'; to++) { if (is('(', to)) depth++; else if (is(')', to) && --depth === 0) break }
+      if (is('->', to + 1)) fail(later('lambdas'), 'beyond')
       i++
       if (is(')')) fail('There’s nothing in these ( ).')
       const x = expr()

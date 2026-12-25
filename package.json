@@ -12,6 +12,7 @@
     "test": "vitest run src scripts",
     "lint:design": "node scripts/design-lint.mjs --self-test && node scripts/design-lint.mjs",
     "lint:pronouns": "node scripts/pronouns.mjs --self-test && node scripts/pronouns.mjs",
+    "check:java": "node scripts/java-truth.ts",
     "test:e2e": "playwright test",
     "test:e2e:signed-in": "node scripts/e2e-signed-in.mjs",
     "icons": "node scripts/make-icons.mjs"

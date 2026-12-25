@@ -1,6 +1,6 @@
 // The signs Java needs, which a phone's keyboard keeps two taps away: a row
-// above it that types into the box being filled in. Hidden where there's a
-// mouse, and so a keyboard with all of them.
+// above it that types into the box being filled in. Not there on a computer with
+// no touch screen, whose keyboard has all of them.
 
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { typeInto, type Field } from './field.ts'
@@ -10,8 +10,11 @@ const KEYS: readonly [string, string][] = [
   ['<', 'less than'], ['>', 'greater than'], ['[', 'open bracket'], [']', 'close bracket'], ['!', 'exclamation mark'], ['&', 'and sign'], ['|', 'or sign'], ['+', 'plus'], ['-', 'minus'],
   ['*', 'times'], ['/', 'slash'], ['%', 'percent'], ['_', 'underscore'],
 ]
+/** A screen that's touched, or no mouse. */
+const touched = (): boolean => 'ontouchstart' in window || !matchMedia('(hover: hover) and (pointer: fine)').matches
+
 export function KeyRow({ field }: { field: () => Field | null }) {
-  const [at, setAt] = useState(0)
+  const [at, setAt] = useState(0), [shown] = useState(touched)
   const row = useRef<HTMLDivElement>(null)
   const press = (text: string) => { const el = field(); if (!el) return; if (document.activeElement !== el) el.focus({ preventScroll: true }); typeInto(el, text) }
   // One tab stop; the arrows go along the row.
@@ -21,6 +24,7 @@ export function KeyRow({ field }: { field: () => Field | null }) {
     e.preventDefault()
     row.current?.querySelectorAll('button')[to]?.focus()
   }
+  if (!shown) return null
   return (
     <div ref={row} className="jv-keys" role="toolbar" aria-label="Signs to type" onKeyDown={onKey}>
       {KEYS.map(([k, name], i) => (

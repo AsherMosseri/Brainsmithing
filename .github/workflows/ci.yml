@@ -19,8 +19,27 @@ jobs:
       - run: npx oxlint
       - run: npm run lint:design
       - run: npm run lint:pronouns
-      - run: npm test
+      # The Java page's own reader against real Java, over everything it can show and
+      # thousands of slips. The JDK is one the machine already has.
+      - run: npm run check:java
       - run: npm run build
+
+  # Every unit test once, in three jobs side by side.
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --shard=${{ matrix.part }}/3
 
   # Apart from the unit tests, so the two run side by side.
   e2e:

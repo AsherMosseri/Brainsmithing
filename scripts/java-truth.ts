@@ -10,7 +10,7 @@
 //
 // Real Java compiles each by Java 8's rules and runs what compiles. The two have
 // to agree on what's accepted, on every line printed, and on the error that
-// stops a program. It needs a JDK, 11 or later. Any difference fails.
+// stops a program. It needs a JDK, 19 or later. Any difference fails.
 
 import { rng } from '../src/engine/rng.ts'
 import { kindsOf, problem, SKILLS } from '../src/gen/java/index.ts'
@@ -57,7 +57,7 @@ export const tell = (t: Truth, most = 20): string => t.differences.slice(0, most
 
 if (process.argv[1]?.endsWith('java-truth.ts')) {
   const [slips = '6000', seed = '1', seeds = '24'] = process.argv.slice(2)
-  if (!hasJava()) { console.error('No javac here, so there’s nothing to check against.'); process.exit(1) }
+  if (!hasJava()) { console.error('There’s no JDK here, 19 or later, so there’s nothing to check against.'); process.exit(1) }
   const { progs, asked } = programs(Number(slips), seed, Number(seeds)), t = truth(progs)
   if (t.differences.length) console.error(tell(t))
   console.log(summary(t, asked))

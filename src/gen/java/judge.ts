@@ -73,7 +73,7 @@ function told(p: Problem, got: Ran, want: Ran, i: number, at: (pos: number, say:
   if (got.endless !== undefined) say.push(`${withs || ''}${given ? 'it' : 'It'} never ends, so it was stopped.`)
   else if (got.err && got.err.name !== want.err?.name) say.push(`${withs}${given ? 'it' : 'It'} stops with ${got.err.name}${got.err.msg ? ` (${got.err.msg})` : ''}.`, at(got.err.p, /^Unable to find/.test(got.err.msg ?? '') ? 'The robot’s configuration has no such device by that name.' : MEANS[got.err.name] ?? 'That’s where it stopped.'))
   const a = outText(want.out), b = got.endless === undefined ? outText(got.out) : cut(outText(got.out), 40)
-  if (a !== b) say.push(...(given && !say.length ? [`With ${given}:`] : []), `Wanted: ${a || 'nothing printed'}`, `Yours: ${b || 'nothing printed'}`)
+  if (a !== b) say.push(...(given && !say.length ? [`With ${given}:`] : []), `Wanted: ${a || 'nothing printed'}`, ...(b || got.endless === undefined ? [`Yours: ${b || 'nothing printed'}`] : []))
   else if (!say.length) say.push(`${withs}it should have stopped with ${want.err?.name}, and it went on.`)
   return say
 }

@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { answerText } from '../../gen/java/index.ts'
-import { filled, inputs, keyAnswer, textOf, type Answer, type Piece, type Problem } from '../../gen/java/program.ts'
+import { filled, inputs, keyAnswer, textOf, usedBy, type Answer, type Piece, type Problem } from '../../gen/java/program.ts'
 import { check, comesBack, fixed, hint, hintsNow, problemNow, ready, showMe, typing, type Sitting, type Took } from '../../subjects/java/sitting.ts'
 import { likelyInput } from '../ctx.tsx'
 import { arrive } from '../focus.ts'
@@ -76,7 +76,7 @@ export function Question({ s, title, again, onChange, onStop, onNext }: {
         {p.draft.beside && <div className="jv-beside"><p className="skill">Another class, already written</p><Lines label="Another class" code={p.draft.beside.split('\n')} /></div>}
         <div ref={said} className={now.said || over ? 'feedback shown' : undefined}>
           <div aria-live="polite">
-            {now.said && <Said said={now.said} over={over} />}
+            {now.said && <Said p={p} said={now.said} over={over} />}
             {over && <Over p={p} s={s} />}
           </div>
           {over && (
@@ -113,10 +113,12 @@ export function Question({ s, title, again, onChange, onStop, onNext }: {
 }
 
 /** What a try came to, when it wasn't right. */
-function Said({ said, over }: { said: NonNullable<Sitting['now']['said']>; over: boolean }) {
+function Said({ p, said, over }: { p: Problem; said: NonNullable<Sitting['now']['said']>; over: boolean }) {
+  const used = said.say.some((x) => x.startsWith('Wanted: ')) ? usedBy(p.draft) : []
   return (
     <>
       <p className={`verdict ${said.v === 'miss' ? 'wrong' : 'jv-slip'}`}>{said.v === 'miss' && <Miss />}{said.v === 'miss' ? 'Not yet.' : said.v === 'beyond' ? 'This page can’t read that.' : 'Almost.'}</p>
+      {used.length > 0 && <Used code={used} />}
       {said.say.map((x, i) => <p key={i} className="jv-told">{x}</p>)}
       {!over && <p className="gate-note">{said.v === 'miss' ? 'One more try, then the answer shows.' : 'That one isn’t counted. Try it again.'}</p>}
     </>
@@ -135,13 +137,17 @@ function Over({ p, s }: { p: Problem; s: Sitting }) {
     </>
   )
 }
+/** The code that called it, for a method or a class. */
+const Used = ({ code }: { code: readonly string[] }) => <><p className="jv-label">Tried with</p><p className="jv-out">{code.join('\n')}</p></>
 /** What it did with the values it was tried on: three at most. */
 function Checked({ p, printed }: { p: Problem; printed: readonly string[] }) {
   const runs = printed.slice(0, 3).map((o, i) => ({ given: inputs(p.draft, i), lines: o.trimEnd().split('\n').filter(Boolean).slice(0, 6) })).filter((x) => x.lines.length)
   if (!runs.length) return null
+  const used = usedBy(p.draft)
   return (
     <div className="jv-runs">
-      {runs.map((x, i) => <div key={i}><p className="jv-label">{x.given ? `With ${x.given}` : 'When it runs'}</p><p className="jv-out">{x.lines.join('\n')}</p></div>)}
+      {used.length > 0 && <Used code={used} />}
+      {runs.map((x, i) => <div key={i}><p className="jv-label">{x.given ? `With ${x.given}` : used.length ? 'It prints' : 'When it runs'}</p><p className="jv-out">{x.lines.join('\n')}</p></div>)}
     </div>
   )
 }

@@ -102,6 +102,8 @@ export function inputs(c: Code, i: number): string {
   const names = (c.given ?? '').split(',').map((s) => s.trim().split(/\s+/).at(-1)!).filter(Boolean), values = splitArgs(c.cases?.[i] ?? '')
   return names.map((n, k) => `${n} = ${(values[k] ?? '').replace(/^new \w+\[\] /, '')}`).join(', ')
 }
+/** The code out of sight that uses a method or a class and prints what came of it, for a screen to show once there's something to say. Not the made-up robot's. */
+export const usedBy = (c: Code): string[] => (c.run && (c.level ?? 'body') !== 'body' && !c.robot ? c.run.split('\n') : [])
 /** The commas between values, not the ones inside quotes or braces. */
 export function splitArgs(s: string): string[] {
   const out: string[] = []
