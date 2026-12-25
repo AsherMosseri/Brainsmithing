@@ -73,6 +73,12 @@ describe('right answers', () => {
     const abs = made('blank', { ask: '', level: 'class', code: 'abstract class Toy {\n  «abstract int parts()»;\n}\nclass Kite extends Toy {\n  @Override\n  int parts() { return 3; }\n}', run: 'Toy t = new Kite(); System.out.println(t.parts());' })
     expect(say(abs, 'abstract int parts()')).toBe('right'); expect(say(abs, 'abstract int parts();')).toBe('right')
   })
+  it('a line that puts it right another way', () => {
+    const at = (skill: string, seed: number, line: number, text: string) => told(judge(problem(`cs.java.${skill}`, 'fix', seed), { typed: [], edit: { line, text } }))
+    expect(at('if', 1, 2, '} else if (!full) {')).toBe('right')
+    expect(at('update', 0, 1, 'batteries = 15;')).toBe('right')
+    expect(at('extends', 1, 7, 'Vehicle x = new Vehicle();')).toBe('right')
+  })
   it('any order that comes to the same', () => {
     for (const x of ['toggle', 'states'] as const) {
       const p = problem(`cs.java.${x}`, 'order', 1), key = keyAnswer(p), n = p.lines.length
