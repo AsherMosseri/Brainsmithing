@@ -94,7 +94,7 @@ export function outline(m: Mark): [XY, XY][] {
 /** Where along an edge its label may sit: the middle, or a bit to either side. */
 const ALONG = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]
 
-interface Label { text: string; ats: readonly XY[]; dirs: readonly number[]; gap: number; reach: number; size: number; italic?: true; start?: true; fixed?: boolean; seen?: XY | true }
+interface Label { text: string; ats: readonly XY[]; dirs: readonly number[]; gap: number; reach: number; size: number; italic?: true; start?: true; fixed?: boolean; seen?: XY | true; within?: readonly [XY, number] }
 
 export class Sketch {
   readonly marks: Mark[] = []
@@ -124,9 +124,10 @@ export class Sketch {
    * One with `seen` keeps every line from coming between it and that place, or
    * with `true`, between it and what it's a label for, and would rather be nearer
    * to that than to any other line.
+   * One with `within` stays in that circle.
    */
-  label(text: string, at: XY | readonly XY[], dir: number | readonly number[], o: { gap?: number; reach?: number; size?: number; italic?: boolean; fixed?: boolean; start?: boolean; seen?: XY | true } = {}) {
-    this.labels.push({ text, ats: typeof at[0] === 'number' ? [at as XY] : at as readonly XY[], dirs: typeof dir === 'number' ? [dir] : dir, gap: o.gap ?? 5, reach: o.reach ?? 24, size: o.size ?? FONT, ...(o.italic ? { italic: true as const } : {}), ...(o.fixed ? { fixed: true } : {}), ...(o.start ? { start: true as const } : {}), ...(o.seen ? { seen: o.seen } : {}) })
+  label(text: string, at: XY | readonly XY[], dir: number | readonly number[], o: { gap?: number; reach?: number; size?: number; italic?: boolean; fixed?: boolean; start?: boolean; seen?: XY | true; within?: readonly [XY, number] } = {}) {
+    this.labels.push({ text, ats: typeof at[0] === 'number' ? [at as XY] : at as readonly XY[], dirs: typeof dir === 'number' ? [dir] : dir, gap: o.gap ?? 5, reach: o.reach ?? 24, size: o.size ?? FONT, ...(o.italic ? { italic: true as const } : {}), ...(o.fixed ? { fixed: true } : {}), ...(o.start ? { start: true as const } : {}), ...(o.seen ? { seen: o.seen } : {}), ...(o.within ? { within: o.within } : {}) })
   }
   /** A label on the outside of the edge from a to b, for a shape drawn counterclockwise (or on its inside). */
   edge(text: string, a: XY, b: XY, inside = false) {
@@ -176,6 +177,7 @@ export class Sketch {
           let cost = (out / 3 + i + j) * 0.01
           for (const b of placed) if (overlap(b, box, 3)) cost += 100
           if (cost >= most) continue
+          if (l.within && Math.hypot(at[0] - l.within[0][0], at[1] - l.within[0][1]) > l.within[1]) cost += 20
           if (l.seen && walls.some(([a, b]) => parts(a, b, l.seen === true ? from : l.seen!, at))) cost += 20
           for (const [a, b] of lines) if (cost < most && crosses(a, b, near)) cost += 10
           if (cost >= most) continue

@@ -57,7 +57,7 @@ const S1907 = skill('ma.s19.07',
     {
       kind: 'ratio', at: [0, 1, 0],
       make(r) { const [a, b] = until(() => { const k = [r.int(1, 5), r.int(1, 5)]; return k[0] !== k[1] && gcd(k[0], k[1]) === 1 && k[0] + k[1] <= 7 ? k : null }), v = split(r, a, a + b, 15); return { q: `A is ${m(pt(v.ax, v.ay))} and B is ${m(pt(v.bx, v.by))}. P is on AB, and AP to PB is ${a} to ${b}. What point is P?`, v, ...pair(pt(...along(v))) } },
-      steps: (v) => [`${v.p} parts before P and ${v.n - v.p} after make ${v.n} parts in all. So P is ${m(f(v.p, v.n))} of the way from A to B.`, ...partSteps(v, 'P')],
+      steps: (v) => [`${v.p} part${v.p === 1 ? '' : 's'} before P and ${v.n - v.p} after make ${v.n} parts in all. So P is ${m(f(v.p, v.n))} of the way from A to B.`, ...partSteps(v, 'P')],
       slips: partSlips,
     },
     {
@@ -173,7 +173,7 @@ const S1909 = skill('ma.s19.09',
       kind: 'directrix', at: [4, 0, 0],
       make(r) { const v = foot(r); return { q: `A parabola has vertex ${m(pt(v.h, v.k))} and focus ${m(pt(v.h, v.k + v.p))}. What is the equation of its directrix?`, v, text: flatLine(v.k - v.p), form: 'line', letters: 'xy' } },
       steps: (v) => [`The focus is ${Math.abs(v.p)} ${v.p > 0 ? 'above' : 'below'} the vertex.`, `The directrix is just as far on the other side: ${m(plus(v.k, -v.p))}.`, `It’s flat, so it’s ${m(flatLine(v.k - v.p))}.`],
-      slips: (v): Wrong[] => [[flatLine(v.k + v.p), 'That line goes through the focus. The directrix is on the other side of the vertex.'], [`x = ${N(v.k - v.p)}`, 'The number is right. A flat line is written `y =`, since every point on it has the same y.'], ...(v.k ? [[flatLine(-v.p), 'Count from the vertex, not from 0.'] as Wrong] : [])].filter(([t]) => t !== flatLine(v.k - v.p)) as Wrong[],
+      slips: (v): Wrong[] => [[flatLine(v.k + v.p), 'That line goes through the focus. The directrix is on the other side of the vertex.'], [`x = ${N(v.k - v.p)}`, 'The number is right, but that line is upright. On a flat line, every point has the same y, so its equation starts with y.'], ...(v.k ? [[flatLine(-v.p), 'Count from the vertex, not from 0.'] as Wrong] : [])].filter(([t]) => t !== flatLine(v.k - v.p)) as Wrong[],
     },
     {
       kind: 'read', at: [0, 5, 0],

@@ -429,8 +429,8 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
   "ma.s18.05@1": [
     "Which rule shows that these triangles are congruent? Two triangles, DEF and XYZ. DE and XY are marked equal. EF and YZ are marked equal. FD and ZX are marked equal. = SSS",
     "Which rule shows that these triangles are congruent? Two triangles, JKL and RST. JK and RS are marked equal. Angles L and T are marked equal. Angles J and R are marked equal. = AAS",
-    "Which numbered parts, if equal to their match too, would be enough to prove congruence? List every one. Two triangles, DEF and XYZ. D matches X, E matches Y and F matches Z. EF is numbered 4. FD is numbered 2. Angle D is numbered 3. Angle E is numbered 1. DE and XY are marked equal. Angles F and Z are marked equal. = 1, 3",
-    "Which numbered parts, if equal to their match too, would be enough to prove congruence? List every one. Two triangles, DEF and XYZ. D matches X, E matches Y and F matches Z. DE is numbered 1. EF is numbered 4. Angle D is numbered 2. Angle F is numbered 3. FD and ZX are marked equal. Angles E and Y are marked equal. = 2, 3",
+    "Which numbered part, if equal to its match too, would prove congruence? List every one. Two triangles, DEF and XYZ. D matches X, E matches Y and F matches Z. EF is numbered 4. FD is numbered 2. Angle D is numbered 3. Angle E is numbered 1. DE and XY are marked equal. Angles F and Z are marked equal. = 1, 3",
+    "Which numbered part, if equal to its match too, would prove congruence? List every one. Two triangles, DEF and XYZ. D matches X, E matches Y and F matches Z. DE is numbered 1. EF is numbered 4. Angle D is numbered 2. Angle F is numbered 3. FD and ZX are marked equal. Angles E and Y are marked equal. = 2, 3",
     "Which rule shows that triangles JLN and KMN are congruent, if one does? The lines JK and LM cross at N, making triangles JLN and KMN. JL and KM are marked equal. Angles J and K are marked equal. = AAS",
     "Which rule shows that triangles JKL and JML are congruent, if one does? Triangles JKL and JML share the side JL, with K and M on opposite sides of it. JK and JM are marked equal. Angles KLJ and MLJ are marked equal. = Not enough is marked",
   ],
@@ -796,11 +796,11 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
   ],
   "ma.s20.07@1": [
     "How many degrees is the arc from A to B, the one without C? A, B and C are on a circle. Angle C is 33°. The arc from A to B, not through C, is marked ?. = 66",
-    "O is the center. How many degrees is angle AOB? A, B and C are on a circle with center O. Angle O is marked ?. Angle C is 22°. = 44",
-    "How many degrees is angle ADB? A, B, C and D are on a circle. Angle C is 43°. Angle D is marked ?. = 43",
+    "O is the center. How many degrees is angle AOB? A, B and C are on a circle with center O. C is on the longer arc from A to B. Angle O is marked ?. Angle C is 22°. = 44",
+    "How many degrees is angle ADB? A, B, D and C are on a circle, in that order around it. Angle C is 43°. Angle D is marked ?. = 43",
     "AB goes through the center, O. How many degrees is angle B? A, B and C are on a circle with center O. AB goes through O. Angle A is 29°. Angle B is marked ?. = 61",
-    "O is the center. What is x? A, B and C are on a circle with center O. Angle C is (3x − 25)°. The arc from A to B, not through C, is (3x + 22)°. = 24",
-    "O is the center. How many degrees is angle ACB? A, B and C are on a circle with center O. Angle OAB is 44°. Angle C is marked ?. = 46",
+    "O is the center. What is x? A, B and C are on a circle with center O. C is on the longer arc from A to B. Angle C is (3x − 25)°. The arc from A to B, not through C, is (3x + 22)°. = 24",
+    "O is the center. How many degrees is angle ACB? A, B and C are on a circle with center O. C is on the longer arc from A to B. Angle OAB is 44°. Angle C is marked ?. = 46",
   ],
   "ma.s20.08@1": [
     "How long is EC? Chords AB and CD cross at E. AE is 4. EB is 14. CE is marked ?. ED is 8. = 7",

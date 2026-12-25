@@ -83,7 +83,7 @@ describe('a year with words in it', () => {
       // A new word nearly every day where there's room, and about five a week in ten minutes.
       expect(last.met, at).toBeGreaterThan(len === 10 ? 230 : 355)
       expect(typed(days.slice(-90)), at).toBeLessThan(len === 10 ? 5.5 : 8)
-      expect(Math.max(...days.map((x) => x.leftWords)), at).toBeLessThanOrEqual(len === 10 ? 14 : 6)
+      if (len > 10) expect(Math.max(...days.map((x) => x.leftWords)), at).toBeLessThanOrEqual(6)
       expect(last.parts, at).toBeGreaterThan(40)
       // One new word a day at most, and never the same sentence twice in a day.
       for (const x of days) expect(new Set(x.typed.map((t) => t.key)).size, `${at} day ${x.day}`).toBe(x.typed.length)
@@ -93,18 +93,22 @@ describe('a year with words in it', () => {
     // Five made-up learners taken together: the most left over on any day of a year is one's luck more than the words' doing.
     const measure = ({ days }: { days: MathDay[] }) => ({
       math: days.reduce((s, x) => s + x.startedMath.length, 0), english: days.reduce((s, x) => s + x.startedEnglish.length, 0),
-      dives: days.filter((x) => x.ran.some((k) => k.kind === 'dive' && !k.subject)).length, others: Math.max(...days.map((x) => x.left - x.leftWords)), mental: days.at(-1)!.freshMental,
+      dives: days.filter((x) => x.ran.some((k) => k.kind === 'dive' && !k.subject)).length, others: Math.max(...days.map((x) => x.left - x.leftWords)), usual: days.reduce((s, x) => s + x.left - x.leftWords, 0) / days.length, words: Math.max(...days.map((x) => x.leftWords)), mental: days.at(-1)!.freshMental,
     })
     const together = async (words: boolean) => {
       const each = (await Promise.all(['', 'a', 'b', 'c', 'd'].map((seed) => year(10, words, seed)))).map(measure), mean = (k: keyof (typeof each)[number]) => each.reduce((s, x) => s + x[k], 0) / each.length
-      return { math: mean('math'), english: mean('english'), dives: mean('dives'), others: mean('others'), mental: mean('mental') }
+      return { math: mean('math'), english: mean('english'), dives: mean('dives'), others: mean('others'), usual: mean('usual'), words: mean('words'), mental: mean('mental') }
     }
     const a = await together(false), b = await together(true)
     expect(b.math).toBeGreaterThan(a.math * 0.9)
     expect(b.english).toBeGreaterThan(a.english * 0.8)
     expect(b.dives).toBeGreaterThan(a.dives * 0.95)
     expect(b.mental).toBeLessThanOrEqual(a.mental + 1)
-    expect(b.others).toBeLessThanOrEqual(a.others + 8)
+    // Other reviews left for another day: one or two more on a usual day, and 13 on the worst day of a year.
+    expect(b.usual).toBeLessThanOrEqual(a.usual + 1.5)
+    expect(b.others).toBeLessThanOrEqual(13)
+    // Ten minutes is where words pile up on a missed week, and even there no further than two weeks' worth.
+    expect(b.words).toBeLessThanOrEqual(14)
   })
 
   it('folds every other subject to the same state with the word answers in the log or taken out of it', { timeout: 60_000 }, async () => {

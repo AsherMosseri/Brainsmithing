@@ -802,3 +802,48 @@ The longest days are ones where a lesson took longer than usual, and are inside 
 - **The 119 skills live before this keep their lessons** as they are, two examples from tier 1.
 
 **231. On a phone, a question with a picture keeps its keypad at the bottom of the screen.** A coordinate plane and the algebra keys together are taller than a small phone, so the keys were under the fold, with only Check in reach. Now the keypad stays over the page, right above Check, while the picture and the answer scroll above it, and typing brings the answer into view with the whole picture, wherever the page was scrolled to. On a 320 by 568 screen the keys are 44 px and the whole picture, the answer, the keys and Check fit at once, with 12 px to spare at the tightest. There a question of two lines or more scrolls off the top while its answer is typed. On a 390 by 844 screen the question fits too. Once it's answered, the keypad goes back under the page and the working has the screen. It isn't done on a screen under 540 px tall, such as a phone on its side, where the keys would cover everything, nor on a wide one, where they sit beside the question.
+
+**232. Geometry is on: 33 skills, 182 in all.** Density and models (17.17), triangles and four-sided shapes (strand 18), moves and coordinates (19), and trigonometry in triangles with circles (20). Two titles were shortened to fit a phone's list: "Triangle proportions and midsegments" and "Area from two sides and an angle".
+- **The edges among the 149 skills already live stay as they were,** kept in `data/math/live-edges.json`, with the older sets beside it, as in decision 221. `FOLD_VERSION` goes to 13 because the graph grew. Tests fold the same logs with the graph of 37, 119 and 149 skills, and get the same marks, cards and history as before. The session snapshot keeps its shape, so its version stays 8.
+- **Written by hand, later:** proofs, constructions, definitions and explaining a rule (17.01, 17.11, 17.15, 18.06, 18.08, 18.14, 18.16 and 18.17). Code could ask which reason comes next in one of a few proofs, but someone would soon know the proofs, not how to prove. They stay off until each has items of its own.
+
+**233. Figures are drawn to scale, from named places.** A maker says where A, B and C are, which sides and angles have labels, and which are marked equal, square or parallel. The picture comes from that, so a 40° angle measures 40°, and no question needs "not to scale". Tests measure the drawings.
+- **Marks are the usual ones:** ticks for equal sides, arcs for equal angles, a square corner for 90°, arrows for parallel lines. Circles have chords, tangents, radii and labels on their arcs. Most figures are turned or flipped at random, so a right angle isn't always at the bottom left. What's inside a circle keeps its label in there, so it can't be taken for an arc's.
+- **Labels never touch a line or each other.** A figure that comes out crowded is made again with other numbers.
+- **The words say what's marked, not what follows from it.** "Side AB and side AC have the same mark" is there, and "so angles B and C are equal" isn't. A problem can be solved from its words alone, and the checkers do that. So the words also say what an eye would see at once, like which side of a chord a point is on.
+- **A figure drawn to scale could be measured by eye.** Nobody can tell 5√2 from 7 that way on a phone, and an angle that looks like 60° still has to be worked out from the marks.
+
+**234. Exact means exact, and the question says so.** A root is asked for "in simplest radical form" and a circle's part "in terms of π". 8.66 for 5√3 is about the right size but isn't what's being taught, so it isn't scored: a line asks for it exactly, with the root or the π left in. √75 gets the usual line about the square still inside.
+
+**235. Rounding is judged kindly, and the idea isn't.** Every answer to round says to what place. One typed with digits to spare gets "Right so far. Now round it as the question asks." One step off in the last place gets a line about rounding once, at the end. Neither is scored. Two steps off is a wrong answer.
+- **Trig values come with the question.** It gives the sine, the cosine and the tangent of the angle, to three places, so that being given one doesn't say which to use. A calculator's own values round to the same answer: problems where they wouldn't, or that sit close to where rounding turns, aren't asked.
+- **Finding an angle** starts from a short table. Later ones say "Use a calculator." and to the nearest degree, because there's no fair way to do them without one.
+- **Special angles need nothing.** 30°, 45° and 60° are asked for exactly, as a fraction or with a root.
+
+**236. A move is answered by coordinates, a mark on the grid, or one of four pictures.** Coordinates are typed for most. Marking is for the easiest tier, and four pictures for the hardest, as in decision 223.
+- **Every convention is in the question.** A turn has its center, and says clockwise or counterclockwise unless it's a half turn. A dilation has its center and scale factor. Dividing a segment says from which end. A count of lines of symmetry says to answer 0 for none, and "which rule" names "none" whenever it's among the choices, right or not.
+- **The original is dashed and its image solid.** Shapes are lopsided enough that a slide, a flip and a turn never land in the same place.
+- **A wrong picture is a real slip:** the other way round, the wrong mirror, the right move from the wrong center. The verifier compares what's drawn, so no two are the same.
+
+**237. Circles and parabolas are typed as equations.** A circle is wanted as (x − h)² + (y − k)² = r², with its two squares in either order, and 25 or 5² on the right. The same circle written another way gets "Right circle. Now write it as…" and another go. A parabola from its focus and directrix is right in any form.
+
+**238. Two more story skills, with 86 frames.** 40 on density and models (17.17), such as soil, stone, ice, orchards and the water in a pool, and 46 on angles of elevation and depression (20.05), such as a kite, a crane, a ramp, a buoy seen from a cliff and a kayak seen from a bridge. The question says whether to count from eye level or the ground wherever that matters, and each density comes with its unit. Numbers stay in a range someone could meet.
+
+**239. The second way to every answer.** The checkers read the printed question and the picture's words, and share no code with the makers. Lengths and angles are tried until a triangle fits, places are put on a circle and the angles there measured, moves are done with their own formulas or found by trying every one, and circles and parabolas are tested by measuring from their centers and focuses. Trigonometry uses a computer's sines, not the table in the question. 10,000 seeds a tier were run for every skill before this went in. The runs in the test suite are shorter for strands 18 to 20 (3,000 a tier, and 1,500 for strand 20), since making one of these problems means drawing it.
+
+**240. Geometry loads with a session, like the lines before it.** Its makers, pictures and lessons are 213 KB (66 compressed) in a file of their own, fetched when a session opens and kept for offline use. The stories' file is 302 KB (86 compressed), from 269 (76). The main file grew by 13 KB (4 compressed), for what the planner needs from the start.
+
+**241. A check of a few new strands is shorter, and the day keeps its length.** Someone checked before is asked about strands 18 to 20 alone. A check of part of the map now stops after nine counted questions for every 18 skills, so that one is two parts at most, and one part was enough for half of the simulated learners. The first check is still 27 at most. It places as many skills as when there were 149, which leaves more of them open; those open their lesson with two questions of their own.
+
+Simulated as in decision 228, three learners a row, taken together:
+
+| Minutes a day | Missing at the start | Minutes planned, average and most | Minutes taken, average and most | Reviews left over, most | Whole map done, day |
+|---|---|---|---|---|---|
+| 10 | 3% | 8.5 and 10 | 8.8 and 14.0 | 1 | 226 to over 400 |
+| 10, with FTC | 60% | 9.5 and 13 | 8.7 and 17.0 | 11 | 676 to 684 |
+| 20, with FTC | 25% | 16.7 and 20 | 14.5 and 26.4 | 3 | 487 to 523 |
+| 30 | all of it | 12.8 and 21 | 14.3 and 29.9 | 0 | 506 to 579 |
+
+The longest days are ones where a lesson took longer than usual. Over eight 10-minute learners and 560 days each, one day in a hundred went past 12.6 minutes and the longest was 15.4. With every subject on, ten learners for 120 days at each length did as much of each as before, in sessions of the same length.
+
+**Two other things came up.** Math draws the day differently now, and that showed an English lesson that could ask the same sentence twice, once an easy or hard tier's ten were used up. It now goes on with the middle tier's. And a few tests that rested on one made-up learner take several together.

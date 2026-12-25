@@ -61,6 +61,21 @@ describe('a geometry figure', () => {
     }
   })
 
+  it('keeps the label of an angle or a chord inside its circle, and no two lines from a place so close that they look like one', () => {
+    for (const [p, d] of FIGURED) {
+      if (!d.circle) continue
+      const pic = picture(d, TALL), ring = pic.marks.find((m): m is Extract<Mark, { t: 'arc' }> => m.t === 'arc' && m.ink !== 'thin')!, at = `${p.tech} "${p.prompt}" ${say(d)}`, o = d.at[d.circle[0]]
+      for (const [on, t] of [...d.sides, ...(d.angles ?? [])]) {
+        if (!t || [...on].some((n) => far(d.at[n], o) > d.circle![1] * 1.01)) continue
+        expect(pic.marks.some((m) => m.t === 'text' && m.text === t && Math.hypot(m.at[0] - ring.c[0], m.at[1] - ring.c[1]) < ring.rx), at).toBe(true)
+      }
+      for (const n of Object.keys(d.at)) {
+        const ways = d.sides.filter(([on]) => on.includes(n)).map(([on]) => way(d.at[n], d.at[on.replace(n, '')]))
+        for (const [i, a] of ways.entries()) for (const b of ways.slice(i + 1)) { const x = Math.abs(a - b) % 360; expect(Math.min(x, 360 - x), at).toBeGreaterThan(7) }
+      }
+    }
+  })
+
   it('says in words what it shows, enough to answer from, and never the answer', () => {
     for (const [p, d] of FIGURED) {
       const words = say(d), truth = CHECKERS[p.tech](p.prompt, words)

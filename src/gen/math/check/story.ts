@@ -666,7 +666,7 @@ export const STORIES = {
     ['A block of ice for carving is # cm by # cm by # cm. Ice has a density of about # grams', '(D × A) × (B × C)'],
     ['A granite paving stone is # cm long, # cm wide and # cm thick. Granite has about # grams', '(D × A) × (B × C)'],
     ['a balsa block # cm long, # cm wide and # cm thick. Balsa’s density is about # grams', '(D × A) × (B × C)'],
-    ['A concrete step is # meters long, # meters wide and # meter.. high. Concrete has a mass of # kilograms', '(D × A) × (B × C)'],
+    ['A concrete block for a sea wall is # meters long, # meters wide and # meter.. high. Concrete has a mass of # kilograms', '(D × A) × (B × C)'],
     ['A fish tank at an aquarium is # feet long, # feet wide and # feet deep inside. Each cubic foot holds about # gallons', '(D × A) × (B × C)'],
     ['no more than # deer for each square mile. The park’s herd has # deer', (d, m) => share(m, d)],
     ['A music festival plans on # people .. It sells # lawn tickets', (d, m) => share(m, d)],

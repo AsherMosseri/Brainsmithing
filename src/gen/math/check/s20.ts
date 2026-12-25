@@ -39,6 +39,8 @@ const same = (a: number, b: number) => Math.abs(a - b) < 1e-6
 const arcFor = (angle: number): Frac => seek((k) => same(inscribed(k), angle), 1, 359)
 const arcs = (d: string): { from: string; to: string; label: string }[] => all(d, /The arc from ([A-Z]) to ([A-Z])(?:, (?:not )?through [^,]+(?:, [A-Z])*,)? is (?:marked )?([^.]+?)\.(?= |$)/).map(([from, to, label]) => ({ from, to, label: label.replace(/°$/, '').replace(/^\((.+)\)$/, '$1') }))
 const onCircle = (d: string, names: string) => find(d, new RegExp(`^(${names}) are on a circle`))
+/** An angle at C is half of the short arc only from the far side of it, so the words have to say that's where C is. */
+const farSide = (d: string) => find(d, /C is on the longer arc from A to B\./)
 /** Four places on a circle whose arcs, in order from A, are these. */
 const four = (p: number, q: number, r: number): Record<string, P> => ({ A: onRing(0), B: onRing(p), C: onRing(p + q), D: onRing(p + q + r) })
 const SQUARE = /^ABCD is a four-sided shape with every corner on a circle\./
@@ -107,15 +109,15 @@ export const CHECK_S20: Record<string, Checker> = {
   },
   'ma.s20.07': (p, d) => read(p, [
     [/^O is the center\. How many degrees is angle (AOB|ACB)\?$/, (want) => {
-      onCircle(d, 'A, B and C')
+      onCircle(d, 'A, B and C'); farSide(d)
       const f = seen(d)
       if (f.hasAngle('OAB')) { const arc = seek((k) => same(angleAt(onRing(0), onRing(k), { x: 0, y: 0 }), count(f.angle('OAB'))), 1, 179); return whole(Math.round(inscribed(Number(arc.p)))) }
       return want === 'AOB' ? arcFor(count(f.angle('C'))) : whole(Math.round(inscribed(count(f.angle('O')))))
     }],
     [/^How many degrees is (angle ACB|the arc from A to B, the one without C)\?$/, (want) => { onCircle(d, 'A, B and C'); const [arc] = arcs(d); return want === 'angle ACB' ? whole(Math.round(inscribed(count(arc.label)))) : arcFor(count(seen(d).angle('C'))) }],
     [/^AB goes through the center, O\. How many degrees is angle B\?$/, () => { onCircle(d, 'A, B and C'); const a = count(seen(d).angle('A')), [A, B] = [onRing(180), onRing(0)], t = seek((k) => same(angleAt(B, A, onRing(k)), a), 1, 179); return whole(Math.round(angleAt(A, B, onRing(Number(t.p))))) }],
-    [/^How many degrees is (angle ADB|the arc from A to B, the one without C and D)\?$/, (want) => { onCircle(d, 'A, B, C and D'); const arc = arcFor(count(seen(d).angle('C'))); return want === 'angle ADB' ? whole(Math.round(inscribed(Number(arc.p)))) : arc }],
-    [/^O is the center\. What is x\?$/, () => { onCircle(d, 'A, B and C'); const f = seen(d), whole = f.hasAngle('AOB') ? f.angle('AOB') : f.hasAngle('O') ? f.angle('O') : arcs(d)[0].label; return solveX((x) => { const arc = withX(whole, x); return arc > 0 && arc < 180 && same(inscribed(arc), withX(f.angle('C'), x)) }) }],
+    [/^How many degrees is (angle ADB|the arc from A to B, the one without C and D)\?$/, (want) => { find(d, /^A, B, D and C are on a circle, in that order around it\./); const arc = arcFor(count(seen(d).angle('C'))); return want === 'angle ADB' ? whole(Math.round(inscribed(Number(arc.p)))) : arc }],
+    [/^O is the center\. What is x\?$/, () => { onCircle(d, 'A, B and C'); farSide(d); const f = seen(d), whole = f.hasAngle('AOB') ? f.angle('AOB') : f.hasAngle('O') ? f.angle('O') : arcs(d)[0].label; return solveX((x) => { const arc = withX(whole, x); return arc > 0 && arc < 180 && same(inscribed(arc), withX(f.angle('C'), x)) }) }],
   ]),
   'ma.s20.08': (p, d) => read(p, [
     [/^How long is E([A-D])\?$/, (want) => { find(d, /^(Chords AB and CD cross at E)\./); const f = seen(d), mate = { A: 'B', B: 'A', C: 'D', D: 'C' }[want]!, others = 'AB'.includes(want) ? ['C', 'D'] : ['A', 'B'], n = (c: string) => count(f.side(`E${c}`)); return seek((k) => k * n(mate) === n(others[0]) * n(others[1])) }],

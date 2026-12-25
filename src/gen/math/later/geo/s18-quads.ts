@@ -11,10 +11,10 @@ const names = (p: Problem): string => str(p, 'names')
 const linear = (a: number, b: number): string => sum([[a, 'x'], [b, '']])
 type XY = [number, number]
 /** Solving "ax + b = v" a step at a time. */
-const solveX = (a: number, b: number, v: number, x: number): string[] => [
+const solveX = (a: number, b: number, v: number, x: number): string[] => (a === 1 && b ? [`${b < 0 ? 'Add' : 'Take away'} ${Math.abs(b)}${b < 0 ? ' to' : ' from'} both sides: ${m(`x = ${x}`)}`] : [
   ...(b ? [`${b < 0 ? 'Add' : 'Take away'} ${Math.abs(b)}${b < 0 ? ' to' : ' from'} both sides: ${m(`${sum([[a, 'x']])} = ${N(v - b)}`)}.`] : []),
   a === 1 ? `So ${m(`x = ${x}`)}.` : `Divide by ${a}: ${m(`x = ${x}`)}`,
-]
+])
 
 /** A parallelogram from its two side lengths and the angle at its first corner. */
 function parallelogram(r: R, of: string, n: string, long: number, short: number, angle: number, sides: Record<string, [string?, string?]>, angles: FigureAngle[] = [], diagonals: FigureSide[] = [], turn = 0): Figure {

@@ -13,7 +13,7 @@ const named = (n: string) => /^[A-Z]$/.test(n)
 const count = (s: string | undefined, c: string) => [...(s ?? '')].filter((x) => x === c).length
 const turnTo = (from: number, to: number) => (((to - from) % 360) + 360) % 360
 /** Whether p lies strictly between a and b. */
-const within = (a: At, b: At, p: At): boolean => {
+const onWay = (a: At, b: At, p: At): boolean => {
   const [dx, dy] = [b[0] - a[0], b[1] - a[1]], long = Math.hypot(dx, dy), t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / long ** 2
   return t > 0.02 && t < 0.98 && Math.abs((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / long < long * 0.004
 }
@@ -23,11 +23,13 @@ function figure(s: Sketch, d: Figure) {
   const box: At[] = c ? [[c[0] - r, c[1] - r], [c[0] + r, c[1] + r]] : []
   const f = fit([...Object.values(d.at), ...box], s.w, s.h), to = (n: string) => f.at(...d.at[n])
   if (c) { s.arc(to(o), r * f.k, 0, 360); if (named(o)) s.dot(to(o), 2.5) }
+  // What lines inside the circle make keeps its label in there, so it can't be taken for an arc's.
+  const within = (on: string) => (c && [...on].every((n) => Math.hypot(d.at[n][0] - c[0], d.at[n][1] - c[1]) < r * 1.01) ? { within: [to(o), r * f.k] as const } : {})
   // Which way every line leaves each place, for putting its name where there's room.
   const ways = new Map<string, number[]>(names.map((n) => [n, []]))
   const inside = new Map<string, string[]>()
   for (const [on] of d.sides) {
-    const [a, b] = on, on2 = names.filter((n) => n !== a && n !== b && within(d.at[a], d.at[b], d.at[n]))
+    const [a, b] = on, on2 = names.filter((n) => n !== a && n !== b && onWay(d.at[a], d.at[b], d.at[n]))
     inside.set(on, on2.filter(named))
     ways.get(a)!.push(heading(to(a), to(b)))
     ways.get(b)!.push(heading(to(b), to(a)))
@@ -60,7 +62,7 @@ function figure(s: Sketch, d: Figure) {
       const far = [30, 34].map((k) => toward(out, k)), [p, q] = [plus(a, far[1]), plus(b, far[1])]
       s.path([plus(a, far[0]), p, q, plus(b, far[0])], { ink: 'thin', close: false })
       s.label(text, [between(p, q), between(p, q, 0.4), between(p, q, 0.6)], [out], { gap: 4, reach: 12 })
-    } else s.label(text, [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74].map((t) => between(a, b, t)), [out, out + 180, out - 15, out + 15], { gap: 5, reach: 9, seen: true })
+    } else s.label(text, [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74].map((t) => between(a, b, t)), [out, out + 180, out - 15, out + 15], { gap: 5, reach: 9, seen: true, ...within(on) })
   }
   const used = new Map<string, string[]>()
   for (const [on, text, marks] of d.angles ?? []) {
@@ -72,7 +74,7 @@ function figure(s: Sketch, d: Figure) {
     used.set(on[1], [...looks, look])
     for (let i = 0; i < arcs; i++) s.arc(v, r0 + i * 4, from, from + size, { ink: 'thin' })
     const r1 = r0 + Math.max(0, arcs - 1) * 4
-    if (text) s.label(text, plus(v, toward(from + size / 2, r1)), [0, 6, -6, 12, -12].map((k) => from + size / 2 + k * (size > 40 ? 1 : 0.4)), { gap: 3, reach: 36, seen: v })
+    if (text) s.label(text, plus(v, toward(from + size / 2, r1)), [0, 6, -6, 12, -12].map((k) => from + size / 2 + k * (size > 40 ? 1 : 0.4)), { gap: 3, reach: 36, seen: v, ...within(on) })
   }
   for (const [a, b, text] of d.arcs ?? []) {
     const from = heading(to(o), to(a)), size = turnTo(from, heading(to(o), to(b)))
@@ -98,7 +100,7 @@ const list = (xs: readonly string[]): string => (xs.length < 2 ? xs.join('') : `
  */
 function figureWords(d: Figure): string {
   const out = [d.of], angles = d.angles ?? [], ends = (v: string) => new Set([...angles.map(([on]) => on), ...d.sides.map(([on]) => on)].flatMap((on) => (on.length === 3 ? (on[1] === v ? [on[0], on[2]] : []) : on.includes(v) ? [on.replace(v, '')] : []))).size
-  const lies = (v: string) => d.sides.some(([[a, b]]) => a !== v && b !== v && within(d.at[a], d.at[b], d.at[v]))
+  const lies = (v: string) => d.sides.some(([[a, b]]) => a !== v && b !== v && onWay(d.at[a], d.at[b], d.at[v]))
   const angle = (on: string) => (ends(on[1]) > 2 || lies(on[1]) ? on : on[1])
   const told = (what: string, text: string, marks = '') => (count(marks, 'n') ? `${what} is numbered ${text}` : /\d/.test(text) ? `${what} is ${text}` : `${what} is marked ${text}`)
   for (const [on, text, marks] of d.sides) if (text) out.push(`${told(on, text, marks)}.`)

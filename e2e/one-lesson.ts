@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { blockOf, headingOf, pressAll, scan } from './helpers'
+import { padTaps } from './solve.ts'
 
 // A day with one math lesson in it: a made-up backup has everything known but
 // one skill, and that one missed in the check, so its lesson opens with the
@@ -50,4 +51,46 @@ export async function look(page: Page, where: string) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(over, `${where} scrolls sideways by ${over}px`).toBeLessThanOrEqual(0)
   await scan(page, where)
+}
+
+const checkButton = (page: Page) => page.getByRole('button', { name: /^Check/ })
+
+/** Gives an algebra answer with the pad's own keys, or with its button when it's in words. */
+export async function tapAnswer(page: Page, answer: string) {
+  const taps = padTaps(answer)
+  if (!taps) await page.getByRole('button', { name: answer }).click()
+  else for (const name of taps) await page.getByRole('group', { name: 'Algebra keypad' }).getByRole('button', { name, exact: true }).click()
+}
+
+/** On a phone the whole pad and Check are on screen, one above the other, and once a key is pressed the answer and the whole picture are above them, wherever the page was scrolled to. */
+export async function docked(page: Page, phone: boolean) {
+  const pad = page.locator('.keypad')
+  await expect(pad).toBeInViewport({ ratio: 1 })
+  await expect(checkButton(page)).toBeInViewport({ ratio: 1 })
+  const keys = (await pad.boundingBox())!, bar = (await page.locator('.actionbar').boundingBox())!
+  expect(keys.y + keys.height, 'the pad ends where the action bar starts').toBeLessThanOrEqual(bar.y + 1)
+  if (phone) await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await pad.getByRole('button', { name: '1', exact: true }).click()
+  const answer = page.locator('.answer')
+  await expect(answer).toBeInViewport({ ratio: 1 })
+  const line = (await answer.boundingBox())!, drawn = (await page.locator('svg#picture').boundingBox())!, top = (await pad.boundingBox())!.y
+  if (phone) expect(line.y + line.height, 'the answer is above the pad').toBeLessThanOrEqual(top)
+  expect(drawn.y, 'the whole picture shows with it').toBeGreaterThanOrEqual(0)
+  await pad.getByRole('button', { name: 'Delete', exact: true }).click()
+}
+
+/** The text on every small graph is big enough to read, and each graph is inside its own card. */
+export async function legible(page: Page) {
+  const cards = await page.locator('.choices.graphs button').evaluateAll((all) => all.map((b) => {
+    const box = b.getBoundingClientRect(), svg = b.querySelector('svg.diagram')!, at = svg.getBoundingClientRect(), scale = at.width / (svg as SVGSVGElement).viewBox.baseVal.width
+    return { w: box.width, h: box.height, inside: at.left >= box.left && at.right <= box.right && at.bottom <= box.bottom, smallest: Math.min(...[...svg.querySelectorAll('text')].map((t) => Number(t.getAttribute('font-size')) * scale)), left: box.left, right: box.right, wide: window.innerWidth }
+  }))
+  expect(cards).toHaveLength(4)
+  for (const c of cards) {
+    expect(Math.min(c.w, c.h)).toBeGreaterThanOrEqual(44)
+    expect(c.inside).toBe(true)
+    expect(c.smallest).toBeGreaterThanOrEqual(12)
+    expect(c.left).toBeGreaterThanOrEqual(0)
+    expect(c.right).toBeLessThanOrEqual(c.wide)
+  }
 }

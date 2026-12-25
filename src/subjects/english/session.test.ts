@@ -6,6 +6,7 @@ import { studyDay } from '../../engine/day.ts'
 import { empty, fold, type Derived } from '../../engine/fold.ts'
 import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { Grade } from '../../engine/grades.ts'
+import { rng } from '../../engine/rng.ts'
 import type { Block, Plan } from '../../engine/session.ts'
 import type { EnglishProblem } from '../../gen/english/english.ts'
 import { sentenceKey } from '../../gen/english/english.ts'
@@ -21,6 +22,7 @@ import { statusOf } from '../mental/catalog.ts'
 import { rebuildSlots } from '../mental/plan.ts'
 import { MentalSession, type Feedback, type SessionSnap, type View } from '../mental/runner.ts'
 import { ENGLISH, ENGLISH_ORDER } from './catalog.ts'
+import { serveEnglish } from './items.ts'
 import { CHECKED, checkOpen, clusterMark, PER_PART } from './check.ts'
 import { ENGLISH_STREAK, englishLessonSlots } from './plan.ts'
 
@@ -262,4 +264,19 @@ describe('resuming with English in the session', () => {
 
 it('names an English skill for the screen', () => {
   expect(titleOf(ID)).toBe(englishSkill.get(ID)!.title)
+})
+
+it('no sentence comes twice in a session, however many of one tier it asks', () => {
+  // A skill with ten sentences to a tier: past them, the questions come from the middle tier, which has the others too.
+  for (const tier of [1, 3] as const) {
+    const asked = new Set<string>(), r = rng(`all${tier}`), tiers: number[] = []
+    for (let i = 0; i < 18; i++) {
+      const x = serveEnglish({ tech: 'en.g.c04', role: 'gate', tier }, empty(), 0.8, r, asked), key = sentenceKey(x.problem as EnglishProblem)!
+      expect(asked.has(key)).toBe(false)
+      expect((x.problem as EnglishProblem).tier).toBe(x.tier)
+      asked.add(key); tiers.push(x.tier!)
+    }
+    expect(tiers.slice(0, 10).every((t) => t === tier)).toBe(true)
+    expect(tiers.slice(10).every((t) => t === 2)).toBe(true)
+  }
 })

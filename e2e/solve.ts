@@ -2,10 +2,11 @@
 // to give each one from the keyboard. No browser in here, so a unit test can try
 // it on every generator (src/gen/math/check/solve.test.ts).
 
+import { mathKey, PAD_EXTRAS, padKeys } from '../src/app/mathpad.ts'
 import { moved, spotAt } from '../src/diagram/mark.ts'
 import type { Markable } from '../src/diagram/types.ts'
 import { solveMath } from '../src/gen/math/check/solve.ts'
-import { keysFor } from '../src/gen/math/check/typing.ts'
+import { keysFor, tapsFor } from '../src/gen/math/check/typing.ts'
 import { allTasks, loadAllWriting } from '../src/gen/writing/writing.ts'
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
@@ -61,8 +62,8 @@ export function solve(prompt: string, picture = ''): string | null {
   return String(Math.round(v * 10_000) / 10_000)
 }
 
-/** What the app keeps for a reload about the question on screen: its kind of answer, algebra's answer, the word a review or a spelling question asks for, a question's choices as they stand and the right one, and a picture to mark. */
-export interface Kept { kind: string; text?: string; options?: string[]; board?: Markable }
+/** What the app keeps for a reload about the question on screen: its kind of answer, algebra's answer, the word a review or a spelling question asks for, a question's choices as they stand and the right one, a picture to mark, and what an answer to round comes to before it's rounded. */
+export interface Kept { kind: string; text?: string; options?: string[]; board?: Markable; raw?: string }
 /** Keys pressed one by one, or the button to click. */
 export type Giving = { keys: string[] } | { button: RegExp }
 
@@ -89,6 +90,14 @@ export function giving(answer: string, kept: Kept | null = null): Giving {
   if (kept?.kind !== 'math') return { keys: [...answer] }
   const keys = keysFor(answer)
   return keys ? { keys } : { button: new RegExp(`^${answer}$`, 'i') }
+}
+
+/** The pad's name for each key, by what the key does; a letter's name is itself. */
+const NAMES = new Map([[], ...Object.values(PAD_EXTRAS)].map((extras) => padKeys('xy', extras)).flatMap((p) => [...p.keys, ...p.more]).map((k) => [k.key, k.name]))
+/** The names of the pad's own keys that give an algebra answer, in order; null for one of the word buttons. */
+export function padTaps(answer: string): string[] | null {
+  const letters = answer.replace(/ or |[^a-z]/g, '')
+  return tapsFor(answer)?.map((k) => { const key = mathKey(k, letters) ?? k; return key === 'out' ? 'Move right' : key === 'π' ? 'Pi' : NAMES.get(key) ?? key }) ?? null
 }
 
 /** The right answer. An algebra prompt can test an answer but not give one, and a question about a word, a sentence, a spelling, a fact or a passage is a matter of reading or knowing, so those come from what the app keeps. Null for FTC items. */

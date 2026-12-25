@@ -99,7 +99,7 @@ export const CHECK_S18: Record<string, Checker> = {
       if (found.length > 1) throw new Error(`${found.join(' and ')} both fit`)
       return found[0] ?? 'Not enough is marked'
     }],
-    [/^Which numbered parts, if equal to their match too, would be enough to prove congruence\? List every one\.$/, () => {
+    [/^Which numbered part, if equal to its match too, would prove congruence\? List every one\.$/, () => {
       const [one, two] = pairOf(d), m = matched(d, one, two), parts = [...all(d, /([A-Z]{2}) is numbered (\d)/).map(([s, k]) => ({ k, side: across(one, s), angle: '' })), ...all(d, /Angle ([A-Z]) is numbered (\d)/).map(([a, k]) => ({ k, side: '', angle: a }))]
       const works = parts.filter((x) => rule(x.side ? [...m.sides, x.side] : m.sides, x.angle ? [...m.angles, x.angle] : m.angles, m.right) !== 'Not enough is marked').map((x) => x.k).sort()
       return (answer) => answer.split(', ').sort().join() === works.join()

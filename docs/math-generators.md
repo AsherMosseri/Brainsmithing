@@ -13,14 +13,15 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 | `src/gen/math/stories/` | The story frames, by strand and skill, in a chunk of their own. `story.ts` beside it turns a skill's frames into a generator |
 | `src/gen/math/check/story.ts` | One line a frame: what the printed story says, and how to work it out. Test code |
 | `src/gen/math/later/` | Makers that load with the stories (decision 226): lines, functions, systems and inequalities. `late.ts` beside it holds their place in the main file until then, and `kit.ts` has what they share |
+| `src/gen/math/later/geo/` | Strands 18 to 20 (decision 240), in a file of their own that loads with the stories too. `kit.ts` there has the way a skill is written, roots, the table of sines, rounding, and places for a figure |
 | `src/gen/math/pictures.ts` | The skills of strands 1 to 4 that need a picture, with `check/pictures.ts` |
-| `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one |
-| `data/math/first-edges.json`, `live-edges.json` | The edges between the first 37 skills, and between the 119 live in fold version 11, kept as they shipped (decisions 126 and 221). When a new version goes live, write the next set from its `skills.gen.json` |
+| `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one. `figure.ts` draws geometry’s figures and shapes on a grid, and loads with their makers |
+| `data/math/first-edges.json`, `edges-119.json`, `live-edges.json` | The edges between the first 37 skills, between the 119 live in fold version 11, and between the 149 live in version 12, kept as they shipped (decisions 126, 221 and 232). When a new version goes live, rename the last one and write the next from its `skills.gen.json` |
 | `src/gen/math/index.ts`, `check/index.ts` | The registries: one line a strand in each |
 | `src/gen/math/map.ts` | The enabled skills alone, for code that needs the map but no generators (the fold's worker) |
 | `src/gen/math/alg/` | Algebra: the notation and its reader (`expr.ts`), exact comparing (`norm.ts`), judging an answer and its form (`judge.ts`; points, lines and inequalities in `plane.ts`), text helpers for generators (`write.ts`) |
 | `src/gen/math/check/algebra.ts` | Algebra for checkers, sharing nothing with `alg/`. `check/plane.ts` and `check/lines.ts` do the same for graphs, lines and systems |
-| `src/gen/math/seeds/` | The 10,000-seed runs, split so they run side by side. A new strand goes in the list in `run.ts` |
+| `src/gen/math/seeds/` | The 10,000-seed runs, split so they run side by side. A new strand goes in the list in `run.ts`. Geometry's strands run fewer there, since making one of those problems means drawing it: 3,000 a tier, and 1,500 for circles and trigonometry. Run 10,000 once before a change to one of them ships |
 
 Tags: **G** is made by code. **GD** also needs a diagram, **M** a story, **H** hand-written items. G, GD and M skills can be on now, and an M skill needs at least 30 frames before it's switched on. A prerequisite that isn't enabled is skipped over to the skills under it, so the order still holds (`scripts/math-map.ts`).
 
@@ -63,6 +64,8 @@ Tier 2 is the standard problem: it's what the math check asks and what Stats pre
 
 **Steps are read by someone who can't do it yet.** One thing a line, in plain words. A sign that changes gets its own few words ("That’s a negative, so < turns into >"). End the last line with a colon and the result ("Divide both sides by 5: `x = 3`") where you can: when the line is left to finish, its first words stay.
 
+**A geometry skill is a list of ways of asking**, each with its kind, how often it comes at each tier, how it's made, its working and its slips: `skill(id, when, idea, [{ kind, at: [6, 0, 0], make, steps, slips }])`. Its `when` and `idea` are there too, and load with it. The strand file has only what the planner needs: `lateAll(id, v, softTime, kinds)`.
+
 A slip whose answer happens to be right is ignored when it's looked up, so you don't need to guard against it. List the likeliest first, and write the note about the mistake, not the learner. "That fits…" is better than "You…", because the code is guessing.
 
 ## Algebra
@@ -90,8 +93,14 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 | `region`, `region-y` | any inequality with the same points; `region-y` wants y alone | |
 | `interval`, `interval-any` | −2 < x ≤ 5, or two rays with "or"; the second adds the word answers | |
 | `set` | numbers in any order, each once | "List the numbers." |
+| `circle` | (x − h)² + (y − k)² = r², its two squares in either order | "as `(x − h)^2 + (y − k)^2 = r^2`" |
+| `curve` | any equation of the same parabola | |
 
 An answer in words that a kind of question can have is named in every question of that kind ("Answer as (x, y), or say no solution."), or has its button on the pad every time. Then neither gives anything away.
+
+**Exact answers.** Set `exact: true` on an answer with a root or π in it. A decimal close to it then gets "Now give it exactly…" and another go, not a wrong. The prompt says "in simplest radical form" or "in terms of π". π over a number is written `(5π)/6`, the whole top over the bottom, so that it's drawn as one fraction.
+
+**Answers to round.** Give `raw`, the value before rounding, beside the rounded one. The prompt says to what place. A number typed with places to spare, or one step off in the last place, gets another go; two steps off is wrong (decision 235). `settled()` in the geometry kit turns down numbers where the table's three places and a calculator's nine would round differently, or that sit close to where rounding turns.
 
 A right line in another form gets "Right value. Now …" and another go, never a wrong. `judge.test.ts` has the accept and reject cases: add to them whenever a form changes.
 
@@ -135,6 +144,10 @@ Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], tex
 - **A coordinate plane** is a `grid` with any of `points`, `lines` (dashed or not, named or not), `shade` (which side of which lines), `runs` (pieces of a graph, each end a filled circle, an open one or an arrow) and a `curve` (a parabola). Give a line by two grid points it goes through. Ask only for what sits on a grid point, and keep two lines well apart in direction so that where they cross is plain. The words never say where two lines cross: each line's list of grid points has the shared one in it. A piece or a curve that goes on is said to, "past the edge, with an arrow", and drawn with one. `table` is a two-row table.
 - **Four graphs to pick from:** `pick(r, id, tier, params, prompt, right, wrong)`, tier 3 only. Each wrong one is a slip someone would make and has a `why`, shown when it's chosen. The four are drawn small under "Graph A" to "Graph D", and each one's words are its button's description. Lines on them go by P and Q, never A to D. No two of the four may draw the same picture: `verify` compares what's drawn, so the same two lines in another order fail (`lookOf` in `plane.ts`).
 
+- **A figure** (`kind: 'figure'`) is named places with sides, angles and maybe a circle, given in any units and drawn to scale: triangles, four-sided shapes, chords, tangents, arcs. A side is `['AB', '7', '|']`: where, its label, and its marks (`|` a tick, `>` an arrow for parallel, `-` dashed). An angle is `['BAC', '40°', '(']`, at the middle letter, with an arc for each `(` or a square corner for `#`. A capital letter is a name that's shown; a small one only holds a line's end. An `n` in the marks says that a label is a number to call the part by. `of` is what the words open with, and it mustn't say more than the picture shows. The words list what's marked, not what follows from it.
+- **Shapes on a grid** are `shapes` on a `grid`: corners in order, a name for each or none, and `dash` for the one that moves.
+- **Not every figure has room for its labels** at every size. Put `tight: true` on that way of asking, and one that comes out crowded is made again with other numbers.
+
 A new kind of diagram is a type in `types.ts`, a function in `draw.ts` and a sentence in `say.ts`. In the sentence, count places rather than giving a number the learner is meant to read.
 
 ## A blind packet
@@ -145,7 +158,7 @@ A new kind of diagram is a type in `types.ts`, a function in `draw.ts` and a sen
 
 1. In the map, set `"enabled": true` on the strand's G skills, and on M skills once their frames are written. Keep titles of enabled skills to 38 characters.
 2. Write `sN.ts` and `check/sN.ts`, and add a line to each registry. Keep the skills in map order.
-3. Add the strand to `SPLIT` in `seeds/run.ts`. Run `node scripts/math-map.ts` (it keeps the edges that have already shipped, in `live-edges.json`), then `npx vitest run src/gen/math scripts src/ui/katex.test.ts src/app`. The graph changed, so bump `FOLD_VERSION` and its pin (`src/engine/fold.test.ts`).
+3. Add the strand to `SPLIT` in `seeds/run.ts`. Run `node scripts/math-map.ts` (it keeps the edges that have already shipped), then `npx vitest run src/gen/math scripts src/ui/katex.test.ts src/app`. The graph changed, so bump `FOLD_VERSION` and its pin (`src/engine/fold.test.ts`).
 4. Read some. Tests can't tell when a question is dull or a line is clumsy.
 
 After two branches that each add a strand are merged, run step 3 again, with one bump of `FOLD_VERSION` for both.

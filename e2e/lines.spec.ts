@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { mathKey, PAD_EXTRAS, padKeys } from '../src/app/mathpad.ts'
-import { tapsFor } from '../src/gen/math/check/typing.ts'
 import { algebraAnswer, blockOf, enterRight, keptFor, pictureOf, promptOf } from './helpers'
-import { lessonOver, look, toLesson } from './one-lesson'
+import { docked, legible, lessonOver, look, tapAnswer, toLesson } from './one-lesson'
 
 // Lines, their graphs and systems: four graphs to pick from, by click and by
 // number key; a point read off a graph and typed; and a domain tapped on the
@@ -24,41 +22,6 @@ async function checkRight(page: Page, prompt: string) {
   await expect(page.locator('.verdict'), prompt).toHaveText('Right.')
   await page.keyboard.press('Enter')
   await expect(page.locator('.verdict')).toHaveCount(0)
-}
-/** The text on every small graph is big enough to read, and each graph is inside its own card. */
-async function legible(page: Page) {
-  const cards = await choices(page).evaluateAll((all) => all.map((b) => {
-    const box = b.getBoundingClientRect(), svg = b.querySelector('svg.diagram')!, at = svg.getBoundingClientRect(), scale = at.width / (svg as SVGSVGElement).viewBox.baseVal.width
-    return { w: box.width, h: box.height, inside: at.left >= box.left && at.right <= box.right && at.bottom <= box.bottom, smallest: Math.min(...[...svg.querySelectorAll('text')].map((t) => Number(t.getAttribute('font-size')) * scale)), left: box.left, right: box.right, wide: window.innerWidth }
-  }))
-  expect(cards).toHaveLength(4)
-  for (const c of cards) {
-    expect(Math.min(c.w, c.h)).toBeGreaterThanOrEqual(44)
-    expect(c.inside).toBe(true)
-    expect(c.smallest).toBeGreaterThanOrEqual(12)
-    expect(c.left).toBeGreaterThanOrEqual(0)
-    expect(c.right).toBeLessThanOrEqual(c.wide)
-  }
-}
-
-/** The pad's name for each key, by what the key does. */
-const NAMES = new Map([[], ...Object.values(PAD_EXTRAS)].map((extras) => padKeys('xy', extras)).flatMap((p) => [...p.keys, ...p.more]).map((k) => [k.key, k.name]))
-
-/** On a phone the whole pad and Check are on screen, one above the other, and once a key is pressed the answer and the whole picture are above them, wherever the page was scrolled to. */
-async function docked(page: Page, phone: boolean) {
-  const pad = page.locator('.keypad')
-  await expect(pad).toBeInViewport({ ratio: 1 })
-  await expect(check(page)).toBeInViewport({ ratio: 1 })
-  const keys = (await pad.boundingBox())!, bar = (await page.locator('.actionbar').boundingBox())!
-  expect(keys.y + keys.height, 'the pad ends where the action bar starts').toBeLessThanOrEqual(bar.y + 1)
-  if (phone) await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  await pad.getByRole('button', { name: '1', exact: true }).click()
-  const answer = page.locator('.answer')
-  await expect(answer).toBeInViewport({ ratio: 1 })
-  const line = (await answer.boundingBox())!, drawn = (await page.locator('svg#picture').boundingBox())!, top = (await pad.boundingBox())!.y
-  if (phone) expect(line.y + line.height, 'the answer is above the pad').toBeLessThanOrEqual(top)
-  expect(drawn.y, 'the whole picture shows with it').toBeGreaterThanOrEqual(0)
-  await pad.getByRole('button', { name: 'Delete', exact: true }).click()
 }
 
 for (const c of CELLS) test.describe(c.name, () => {
@@ -174,7 +137,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     let asked = false
     for (let i = 0; !(await lessonOver(page)); i++) {
       if (i > 14) throw new Error('the lesson never ended')
-      const prompt = await promptOf(page), answer = (await algebraAnswer(page))!, keys = tapsFor(answer)
+      const prompt = await promptOf(page), answer = (await algebraAnswer(page))!
       if (i === 0) {
         for (const key of await pad.getByRole('button').all()) {
           const box = (await key.boundingBox())!, name = await key.getAttribute('aria-label')
@@ -191,8 +154,7 @@ for (const c of CELLS) test.describe(c.name, () => {
         await docked(page, c.viewport.width < 900)
         await look(page, 'a graph and a pad')
       }
-      if (!keys) await page.getByRole('button', { name: answer }).click()
-      else for (const k of keys) { const key = mathKey(k, 'xyabcn') ?? k; await pad.getByRole('button', { name: key === 'out' ? 'Move right' : NAMES.get(key) ?? key, exact: true }).click() }
+      await tapAnswer(page, answer)
       await check(page).click()
       await expect(page.locator('.verdict'), prompt).toHaveText('Right.')
       await page.getByRole('button', { name: /^Next/ }).click()

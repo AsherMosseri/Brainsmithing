@@ -21,7 +21,7 @@ describe('math items', () => {
     }
   })
 
-  it('never ask the same thing twice in a session, at a fixed tier or a matched one', () => {
+  it('never ask the same thing twice in a session, at a fixed tier or a matched one', { timeout: 30_000 }, () => {
     const r = rng('repeat')
     for (const tech of MATH_ORDER) {
       for (const tier of [undefined, 1, 2, 3] as const) {

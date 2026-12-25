@@ -20,10 +20,12 @@ export const luck = (a: ChoiceAnswer): number => 1 / a.options.length
 export function serveEnglish(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string>): Served {
   const id = slot.tech
   const wanted = targetB(d.subjects[ENGLISH]?.v ?? 0, betaOf(d, id, ENGLISH_GRAPH), pt, 0.25)
-  const tier = slot.tier ?? nearest([1, 2, 3] as Tier[], (t) => ENGLISH_B[t - 1], wanted)
+  let tier: Tier = slot.tier ?? nearest([1, 2, 3] as Tier[], (t) => ENGLISH_B[t - 1], wanted)
   const draw = () => { const seed = r.int(0, SEED_MAX); return { seed, problem: makeEnglish(id, seed, tier) } }
   let x = draw()
   for (let i = 0; i < TRIES && asked.has(sentenceKey(x.problem)!); i++) x = draw()
+  // Every sentence of an easy or hard tier used up, as in a long lesson after a review: the middle tier has the others too.
+  if (tier !== 2 && asked.has(sentenceKey(x.problem)!)) { tier = 2; for (let i = 0; i < TRIES && asked.has(sentenceKey(x.problem)!); i++) x = draw() }
   return { slot, skill: id, tier, seed: x.seed, problem: x.problem, gen: `${id}@${englishVersion(id)}`, lines: [whyRight(x.problem)] }
 }
 

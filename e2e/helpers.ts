@@ -40,11 +40,11 @@ export const keptFor = async (page: Page): Promise<Kept | null> => {
       const q = open.result.transaction('meta').objectStore('meta').get('session')
       q.onerror = () => reject(q.error)
       q.onsuccess = () => {
-        const p = (q.result as { view?: { served?: { problem: { prompt: string; answer: { kind: string; text?: string; options?: { text: string }[] }; diagram?: Kept['board'] } } } } | null)?.view?.served?.problem
+        const p = (q.result as { view?: { served?: { problem: { prompt: string; answer: { kind: string; text?: string; options?: { text: string }[]; raw?: { n: bigint; s: number } }; diagram?: Kept['board'] } } } } | null)?.view?.served?.problem
         open.result.close()
         if (p?.prompt !== prompt) { resolve(null); return }
-        const { kind, text, options } = p.answer
-        resolve({ kind, ...(kind === 'math' || kind === 'word' || kind === 'spell' ? { text } : {}), ...(kind === 'choice' ? { text, options: options!.map((o) => o.text) } : {}), ...(kind === 'spot' ? { board: p.diagram } : {}) })
+        const { kind, text, options, raw } = p.answer
+        resolve({ kind, ...(kind === 'math' || kind === 'word' || kind === 'spell' ? { text } : {}), ...(kind === 'choice' ? { text, options: options!.map((o) => o.text) } : {}), ...(kind === 'spot' ? { board: p.diagram } : {}), ...(raw ? { raw: (Number(raw.n) / 10 ** raw.s).toFixed(raw.s) } : {}) })
       }
     }
   }), prompt)

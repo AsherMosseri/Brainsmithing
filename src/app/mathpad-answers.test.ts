@@ -2,6 +2,7 @@
 // and with the pad's own keys alone, and is judged right.
 
 import { describe, expect, it } from 'vitest'
+import { padTaps } from '../../e2e/solve.ts'
 import { judge } from '../gen/math/alg/judge.ts'
 import { WORD_ANSWERS } from '../gen/math/alg/expr.ts'
 import { keysFor, tapsFor } from '../gen/math/check/typing.ts'
@@ -39,6 +40,8 @@ describe('every algebra answer', () => {
       })
       // The browser tests tap these.
       for (const k of tapsFor(a.text)!) { const tap = mathKey(k, a.letters) ?? k; if (!there.has(tap === 'out' ? 'right' : tap)) errs.push(`${g.id}: a tap on ${tap} for ${a.text}`) }
+      const named = new Set([...pad.more, ...pad.keys].map((k) => k.name))
+      for (const name of padTaps(a.text)!) if (!named.has(name)) errs.push(`${g.id}: a key called ${name} for ${a.text}`)
       if (textOf(p) !== textOf(e)) errs.push(`${g.id}: the pad gave ${textOf(p)} for ${a.text}`)
     }
     expect(errs.slice(0, 12)).toEqual([])

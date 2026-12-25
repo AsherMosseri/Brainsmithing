@@ -29,6 +29,8 @@ export const KNOWN = 0.8, UNKNOWN = 0.2
 export const ENOUGH = 0.85
 /** Questions in one part, the uncounted one included; and counted ones in the whole check, so it's three parts at most. */
 export const PER_PART = 10, MOST = 3 * (PER_PART - 1)
+/** A check of a few strands added later is shorter: one part for every 18 of its skills or so. The whole map takes the three. */
+export const mostOf = (skills: number) => Math.min(MOST, (PER_PART - 1) * Math.ceil(skills / (2 * (PER_PART - 1))))
 /** The standard problem. */
 export const CHECK_TIER = 2
 
@@ -141,14 +143,14 @@ function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlySet<st
 
 /**
  * The next question, or null when the check has what it needs: enough settled,
- * nothing left to ask, or three parts asked. It asks whatever should clear up the most,
+ * nothing left to ask, or as many parts asked as its size allows. It asks whatever should clear up the most,
  * so no fixed list of questions is needed and a small map takes few of them.
  */
 export function nextQuestion(d: Derived): string | null {
   const skills = toCheck(d)
   if (!skills.length) return null
   const asked = current(d), done = new Set(asked.map((a) => a.skill)), b = standing(d), among = new Set(skills)
-  if (asked.length >= MOST) return null
+  if (asked.length >= mostOf(skills.length)) return null
   if (skills.filter((id) => settled(b.get(id)!)).length >= ENOUGH * skills.length) return null
   let best: string | null = null, most = -Infinity
   for (const id of skills) {

@@ -1513,3 +1513,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D229: A script writes problems and their keys apart, for someone else to solve.
 - D230: In the 30 new lessons, no kind of problem is asked before a worked example of it.
 - D231: On a phone, a question with a picture keeps its keypad at the bottom of the screen.
+- D232: Geometry is on: 33 more skills in strands 17 to 20, 182 in all. The edges among the 149 already live stay as they were; FOLD_VERSION goes to 13. Eight skills wait for hand-written items.
+- D233: Figures are drawn to scale from named places, with ticks, arcs, square corners and arrows. The words say what's marked, not what follows from it.
+- D234: Exact answers are asked for in simplest radical form or in terms of π, and a decimal gets another go.
+- D235: An answer with places to spare, or a step off in the last one, gets another go; further off is wrong. Trig values come with the question, or it says to use a calculator.
+- D236: A move is answered by coordinates, a mark on the grid or one of four pictures, and its center and direction are always given.
+- D237: Circles are typed as (x − h)² + (y − k)² = r², and a parabola in any form.
+- D238: Density and models, and angles of elevation and depression, are story skills with 86 frames.
+- D239: Geometry's checkers measure and try, from the printed question and the picture's words alone.
+- D240: Geometry's makers, pictures and lessons load with a session; the main file grew by 4 KB compressed.
+- D241: A check of a few new strands takes two parts at most, the first check is no longer than it was, and days keep their length.
