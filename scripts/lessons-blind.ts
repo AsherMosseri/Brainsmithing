@@ -1,23 +1,27 @@
-// Packets for someone who didn't write Money, Clear thinking or How computers
-// work to go through on paper: every skill's lesson and three of its problems,
+// Packets for someone who didn't write the plain lesson subjects to go through
+// on paper: every skill's lesson and three of its problems,
 // with no answers. The key goes in a folder of its own. With a third folder,
 // every written question there too, with its answer, its reasons and its source,
 // and a few of each made one: for whoever checks the facts.
 //
-//   node scripts/lessons-blind.ts <packets folder> <keys folder> [folder for all of it] [seed: 1] [money, thinking or computers: only that one]
+//   node scripts/lessons-blind.ts <packets folder> <keys folder> [folder for all of it] [seed: 1] [a subject's name, like money: only that one]
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { wordsOf } from '../src/diagram/say.ts'
+import { BIOLOGY } from '../src/gen/biology/index.ts'
+import { CHEMISTRY } from '../src/gen/chemistry/index.ts'
 import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
 import { KINDS, type Kind, type Scene } from '../src/gen/plain/kit.ts'
 import { keyText, kindsOf, type Bank, type Problem } from '../src/gen/plain/problem.ts'
+import { PHYSICS } from '../src/gen/physics/index.ts'
 import { THINKING } from '../src/gen/thinking/index.ts'
 
 const [out, keys, all, seed = '1', only] = process.argv.slice(2)
 if (!out || !keys || new Set([out, keys, ...(all ? [all] : [])].map((x) => resolve(x))).size < (all ? 3 : 2)) { console.error('Say where the packets go, another folder for the key, and maybe a third for all of it.'); process.exit(1) }
-if (only && !['money', 'thinking', 'computers'].includes(only)) { console.error('Say money, thinking or computers, or nothing for all three.'); process.exit(1) }
+const BANKS = { money: MONEY, thinking: THINKING, computers: COMPUTERS, biology: BIOLOGY, chemistry: CHEMISTRY, physics: PHYSICS } as const satisfies Record<string, Bank>
+if (only && !Object.hasOwn(BANKS, only)) { console.error(`Say one of ${Object.keys(BANKS).join(', ')}, or nothing for all of them.`); process.exit(1) }
 for (const dir of [out, keys, all]) if (dir) mkdirSync(dir, { recursive: true })
 
 const row = (cells: readonly string[]) => `| ${cells.join(' | ')} |`
@@ -33,7 +37,7 @@ const answered = (p: Problem): string => [`Answer: ${keyText(p)}`, ...(p.then ? 
 const wrongs = (p: Problem): string[] => [...p.options.filter((o) => !o.right && o.why).map((o) => `- “${o.text}”: ${o.why}`), ...p.slips.map(([x, why]) => `- ${x}: ${why}`)]
 
 let files = 0, problems = 0, written = 0
-for (const [name, bank] of [['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS]] as const satisfies readonly (readonly [string, Bank])[]) {
+for (const [name, bank] of Object.entries(BANKS)) {
   if (only && only !== name) continue
   const { facts } = JSON.parse(readFileSync(new URL(`../data/lessons/${name}.json`, import.meta.url), 'utf8')) as { facts: Record<string, { says: string; pages: string[] }> }
   const from = (ids: readonly string[]) => ids.map((id) => (id === 'own' ? 'made up here, or only arithmetic and sense' : `${id}: ${facts[id].says} ${facts[id].pages.join(' ')}`)).join('\n\n')
