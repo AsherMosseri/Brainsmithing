@@ -1,0 +1,41 @@
+// Every subject a learner can meet, for the widget. Each count is the length of
+// that subject's own list, so it moves when the subject does. The Lessons page's
+// subjects come from its own list (ui/lessons/subjects.ts): a new one there is
+// here too. Import this only once the banks are loaded (index.ts).
+
+import type { Screen } from '../app/router.ts'
+import { GAMES, PUZZLES } from '../games/catalog.ts'
+import { ENGLISH_SKILLS } from '../gen/english/map.ts'
+import { MATH_SKILLS } from '../gen/math/map.ts'
+import { TECHNIQUES } from '../gen/mental/index.ts'
+import { allPassages } from '../gen/reading/reading.ts'
+import { allRiddles } from '../gen/riddles/riddles.ts'
+import { allFamilies } from '../gen/spelling/spelling.ts'
+import { allFacts } from '../gen/trivia/trivia.ts'
+import { allWords } from '../gen/words/words.ts'
+import { allTasks } from '../gen/writing/writing.ts'
+import { CARDS } from '../subjects/ftc/cards.ts'
+import { SUBJECTS } from '../ui/lessons/subjects.ts'
+import { TITLES } from '../ui/lessons/titles.ts'
+
+export interface SubjectLine { name: string; count: number; unit: string; line: string; screen: Screen }
+
+/** A shorter line for a lesson subject whose own is over LINE. */
+const SHORTER: Partial<Record<Screen, string>> = { java: 'Writing Java from the first line, ending with robot code.' }
+
+/** Those the daily session brings open Today; the rest open their own page. */
+export const subjectLines = (): SubjectLine[] => [
+  { name: 'Mental math', count: TECHNIQUES.length, unit: 'skills', line: 'Tricks for working it out in your head.', screen: 'home' },
+  { name: 'Math', count: MATH_SKILLS.length, unit: 'skills', line: 'Arithmetic, algebra, geometry, statistics and probability.', screen: 'home' },
+  { name: 'English', count: ENGLISH_SKILLS.length, unit: 'skills', line: 'Grammar, punctuation and joining sentences.', screen: 'home' },
+  { name: 'Words', count: allWords().length, unit: 'words', line: 'One new word a day, and reviews that bring it back.', screen: 'home' },
+  { name: 'Reading', count: allPassages().length, unit: 'passages', line: 'Short passages, longer reads, and questions on them.', screen: 'home' },
+  { name: 'Writing', count: allTasks().length, unit: 'tasks', line: 'From one good sentence to about a page.', screen: 'home' },
+  { name: 'Spelling', count: allFamilies().reduce((n, f) => n + f.words.length, 0), unit: 'words', line: 'Patterns that trip people up, spelled by ear.', screen: 'home' },
+  { name: 'Trivia', count: allFacts().length, unit: 'facts', line: 'A fact to guess at, and why it’s so.', screen: 'home' },
+  { name: 'Riddles', count: allRiddles().length, unit: 'riddles', line: 'Five at a sitting, with a hint if you want one.', screen: 'games' },
+  { name: 'Brain games', count: GAMES.length, unit: 'games', line: 'Memory, patterns, focus and numbers.', screen: 'games' },
+  { name: 'Logic puzzles', count: PUZZLES.length, unit: 'kinds', line: 'Sudoku and others like it, from gentle to tough.', screen: 'games' },
+  { name: 'FTC drive coaching', count: CARDS.length, unit: 'cards', line: 'Match-day cards, drills and judging for a robotics team.', screen: 'coach' },
+  ...SUBJECTS.map(({ screen, name, line }) => ({ name, count: TITLES[screen].length, unit: 'skills', line: SHORTER[screen] ?? line, screen })),
+]

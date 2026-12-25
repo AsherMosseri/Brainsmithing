@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { katexFonts } from './scripts/vite-katex-fonts.ts'
 import { licenses } from './scripts/vite-licenses.ts'
+import { widget } from './scripts/vite-widget.ts'
 
 const FIREBASE_HOST = 'https://brainsmithing.firebaseapp.com'
 
@@ -34,6 +35,7 @@ export default defineConfig({
     katexFonts(),
     // The service worker is built on its own; Workbox goes in by name.
     licenses({ extra: ['workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'workbox-expiration'] }),
+    widget(),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
@@ -57,6 +59,7 @@ export default defineConfig({
         ],
       },
       injectManifest: {
+        // No json: /widget.json is for a widget, read from the network.
         globPatterns: ['**/*.{js,css,html,svg,woff2,txt}'],
         // /diag is a standalone page served from the network, never the app shell.
         globIgnores: ['diag/**', 'samples/**'],

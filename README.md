@@ -12,4 +12,6 @@ of lessons, opened from Today and never part of the daily session.
 
 Device checks: `/diag`.
 
+For a phone's widget: `/widget.json`, written by every build (`docs/widget.md`).
+
 Code is MIT. Question-bank content is CC BY-SA 4.0.

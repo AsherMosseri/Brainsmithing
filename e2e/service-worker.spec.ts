@@ -18,7 +18,7 @@ test('the service worker serves the app shell but never the sign-in paths', asyn
   const shell = await page.goto('/stats')
   expect(shell?.fromServiceWorker(), 'an app route comes from the shell').toBe(true)
 
-  for (const path of ['/__/auth/handler?apiKey=x', '/__/auth/iframe', '/__/firebase/init.json', '/api/grade', '/diag/', '/samples/']) {
+  for (const path of ['/__/auth/handler?apiKey=x', '/__/auth/iframe', '/__/firebase/init.json', '/api/grade', '/diag/', '/samples/', '/widget.json']) {
     const res = await page.goto(path)
     expect(res?.fromServiceWorker(), path).toBe(false)
   }

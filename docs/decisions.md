@@ -1047,3 +1047,15 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **318. No version was raised for these fixes.** The three subjects hadn't shipped, so nobody's log has the old questions in it.
 
 **319. Other readers have been through it since 309.** Someone who hadn't written Money answered 333 of its questions blind, and 331 matched. The two that didn't were the page's own mistakes with a half cent. A second one checked the facts against their sources. What they found is fixed.
+
+## A file for a phone's widget
+
+**320. The widget reads one public file, `/widget.json`, written by every build.** A widget can't sign in, so the file has what's the same for everyone: the subjects with their counts, the news, and a word and a question a day. No progress, no name, nothing sent back. How it works is in `docs/widget.md`.
+
+**321. A date's word and question come from the date, in one fixed mixed order.** No state is kept, a new build says the same of a day as the last one did, and nothing repeats until the whole bank has come up. The app teaches words in the bank's order, so the widget doesn't. A static file can't know which word the learner is at, so now and then it will show the next one.
+
+**322. Long facts are left out of the widget, not cut.** At most 90 characters for the question, 28 for a choice and 130 for the reason. That leaves most of the 400.
+
+**323. The build makes it with Vite's own loader, apart from the app's bundle.** The app's main file is the same to the byte. A missing or empty part stops the build, so a broken file never goes out and the last good one stays up.
+
+**324. News is written by hand, and a test asks for it.** Commit messages aren't written for the learner. Every subject needs a line, so a new one can't ship unannounced. The dates are the days things reached `main`, in US Eastern time, so reading and writing are on December 24.
