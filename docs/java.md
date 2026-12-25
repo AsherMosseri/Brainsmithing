@@ -17,7 +17,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/ui/JavaScreen.tsx`, `src/ui/java/` | The door in the main file, and the page |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
-The content, reader and page are one file of 343 KB (98 compressed), fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.4 KB (0.2 compressed).
+The content, reader and page are one file of 344 KB (98 compressed), fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
 
 ## A lesson
 
@@ -65,7 +65,7 @@ write: [
 
 `npm run check:java` puts every worked example, every kind of problem over 24 seeds, small programs from Java's corners and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
 
-The last long runs, four seeds with 25,000 slips each, are in decision 256.
+The last long runs are in decision 256.
 
 ### What the reader doesn't know
 
@@ -73,7 +73,7 @@ It says so, and doesn't count the try: `byte` and `short`, `try` and `catch`, la
 
 ### Where it's known to differ
 
-- **The last digit of `Math.sin`, `cos`, `tan`, `atan2`, `pow` and `exp`** can differ, since Java and the browser have their own. No problem prints one unrounded.
+- **The last digit of `Math.sin`, `cos`, `tan`, `atan2`, `hypot`, `pow` and `exp`** can differ, since Java and the browser have their own. No problem prints one unrounded.
 - **An object's address,** as in `Drive@1b6d3586`, shows as `Drive@…`. Java's changes from run to run.
 - **A few doubles print with a digit too many** in Java before 19: `2e23` came out as `1.9999999999999998E23`. The app prints what newer Java does.
 

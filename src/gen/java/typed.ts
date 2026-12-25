@@ -572,6 +572,8 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if (c && !onType && fieldIn(t, e.id)) fail(e.idp, `${e.id} is a field of ${A(t)}, not a method, so it takes no ( ).`)
     if (e.id === 'length' && isList(t)) fail(e.idp, 'A list has no length( ). It has size( ).')
     if (e.id === 'size' && t === 'String') fail(e.idp, 'A String has no size( ). It has length( ).')
+    // Real Java lets a class's own method be called on an object, and warns about it.
+    if (!onType && names.includes(e.id)) beyond(e.idp, `${lastName(t)}.${e.id} called on an object`)
     if (names.includes(e.id)) fail(e.idp, `${e.id} is called on ${A(t)}, not on the name ${lastName(t)}.`)
     if (c?.lib && !cls.lib) fail(e.idp, `${what} has no method named ${e.id}.`)
     return fail(e.idp, `${what} has no method named ${e.id}.`)
