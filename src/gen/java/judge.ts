@@ -4,15 +4,18 @@
 
 import type { Typed } from './typed.ts'
 import { say as sayType } from './typed.ts'
-import { JavaError, lex, straighten } from './lex.ts'
-import { inputs, keyAnswer, programOf, type Answer, type Problem, type Whole } from './program.ts'
+import { JavaError, KEYWORDS, lex, straighten, type Tok } from './lex.ts'
+import { LIB } from './lib.ts'
+import { inputs, keyAnswer, programOf, type Answer, type Problem } from './program.ts'
 import { read } from './read.ts'
 import { run, type Ran } from './run.ts'
 
 export type Verdict =
   | { v: 'right'; printed: string[] }
-  /** A semicolon, a bracket or a name: said, and tried again without counting. Or it works, and isn't in the form that was asked for. */
+  /** A semicolon, a bracket or a name: said, and let go the first time in a question. */
   | { v: 'slip'; say: string[] }
+  /** It works, or would, and isn't the way this question asks for. Said, and never counted. */
+  | { v: 'form'; say: string[] }
   /** More than this page's reader knows. Never counted. */
   | { v: 'beyond'; say: string[] }
   | { v: 'miss'; say: string[] }
@@ -21,60 +24,125 @@ const wants = new WeakMap<Problem, Ran[]>()
 /** What the key's program does, case by case. */
 export function wanted(p: Problem): Ran[] {
   let w = wants.get(p)
-  if (!w) wants.set(p, w = runAll(p, programOf(p, keyAnswer(p))).ran)
+  if (!w) { const k = programOf(p, keyAnswer(p)), t = read(k.src, p.draft.robot); wants.set(p, w = Array.from({ length: k.cases }, (_, i) => run(t, 'Main', `case${i}`))) }
   return w
 }
-function runAll(p: Problem, w: Whole): { t: Typed; ran: Ran[] } {
-  const t = read(w.src, p.draft.robot)
-  return { t, ran: Array.from({ length: w.cases }, (_, i) => run(t, 'Main', `case${i}`)) }
-}
+/** Longer than anything a line here could need. */
+const LONGEST = 1500
 
 /** What each error means, in plain words. */
 const MEANS: Record<string, string> = {
   ArithmeticException: 'A whole number was divided by zero.', NullPointerException: 'Something there is null, so there’s no object to use.',
   ArrayIndexOutOfBoundsException: 'That position isn’t in the array.', IndexOutOfBoundsException: 'That position isn’t in the list.', StringIndexOutOfBoundsException: 'That position isn’t in the text.',
   ClassCastException: 'The object isn’t of that class.', NegativeArraySizeException: 'An array can’t have a size below zero.', ConcurrentModificationException: 'The list changed while a loop was going through it.',
-  IllegalFormatConversionException: 'The % code and the value don’t match: %d is for whole numbers, %f for doubles.', MissingFormatArgumentException: 'There are more % codes than values.', NumberFormatException: 'That text isn’t a number.',
+  IllegalFormatConversionException: 'The % code and the value don’t match: %d is for whole numbers, %f for doubles.', MissingFormatArgumentException: 'There are more % codes than values.',
+  MissingFormatWidthException: 'A 0 or a - after the % needs a width after it, as in %05d.', IllegalFormatPrecisionException: 'Only %f and %s take a point and a number. %d is for whole numbers.', UnknownFormatConversionException: 'Each % needs a code Java knows after it. A plain percent sign is written %%.',
+  FormatFlagsConversionMismatchException: 'One of the signs after the % doesn’t go with that code.', IllegalFormatFlagsException: 'The signs after the % don’t go together.', DuplicateFormatFlagsException: 'One of the signs after the % is there twice.', IllegalFormatWidthException: '%n takes no width.', NumberFormatException: 'That text isn’t a number.',
 }
 const cut = (s: string, n = 160) => (s.length > n ? `${s.slice(0, n)}…` : s)
 const outText = (s: string) => cut(s.replace(/\n$/, '').split('\n').join(' | '))
 
 export function judge(p: Problem, raw: Answer): Verdict {
   const a: Answer = { ...raw, typed: raw.typed.map(straighten), ...(raw.edit ? { edit: { ...raw.edit, text: straighten(raw.edit.text) } } : {}) }
+  if (learners(p, a).length > LONGEST) return { v: 'beyond', say: ['That’s longer than this page can read. It isn’t counted. Try it a shorter way.'] }
   if (p.kind === 'says') return judgeSays(p, a.typed[0] ?? '')
+  const { v, stopped } = attempt(p, a)
+  if (!stopped) return v
+  const small = capital(p, a)
+  if (small) return { v: 'slip', say: [`Java writes ${small} in small letters.`] }
+  // The { at the end of a line, left out: said for what it is, not as whatever the lines below make of it.
+  const open = opened(p, a)
+  if (open) {
+    const w = attempt(p, open).v
+    return w.v === 'right' || w.v === 'form' ? { v: 'slip', say: ['The line needs its { at the end, to open the block below it.'] } : { ...w, say: [...w.say, 'The line needs its { at the end, too.'] }
+  }
+  return v
+}
+
+/** One go at it. `stopped`: Java wouldn't have it, so it never ran. */
+function attempt(p: Problem, a: Answer): { v: Verdict; stopped?: true } {
   const w = programOf(p, a)
   /** The visible line a place is on, from 1, or null when it's out of sight. */
   const lineOf = (pos: number): number | null => (pos < w.from || pos > w.to ? null : w.src.slice(w.from, pos).split('\n').length)
   const at = (pos: number, say: string) => { const n = lineOf(pos); return n === null ? `The rest of the program, which isn’t shown, needs what this makes, and Java stops there. ${say}` : `Line ${n}: ${say}` }
-  let done: ReturnType<typeof runAll>
-  try { done = runAll(p, w) } catch (e) {
-    if (!(e instanceof JavaError)) return { v: 'beyond', say: ['This page’s Java reader couldn’t make sense of that. It isn’t counted. Try it another way.'] }
-    const say = [at(e.pos, e.message)]
-    return { v: e.fault === 'beyond' ? 'beyond' : e.fault === 'error' ? 'miss' : 'slip', say }
+  const mine = (n: number): boolean => (p.kind === 'fix' ? n - 1 === a.edit?.line : (p.lines[p.kind === 'order' ? (a.order ?? p.start)[n - 1] : n - 1] ?? []).some((x) => typeof x !== 'string'))
+  let t: Typed, ran: Ran[] = [], off = -1
+  const want = wanted(p)
+  try {
+    t = read(w.src, p.draft.robot)
+    // The first run that goes another way says enough.
+    for (let i = 0; i < w.cases && off < 0; i++) { ran.push(run(t, 'Main', `case${i}`)); if (!alike(ran[i], want[i])) off = i }
+  } catch (e) {
+    if (!(e instanceof JavaError)) return { v: { v: 'beyond', say: ['This page’s Java reader couldn’t make sense of that. It isn’t counted. Try it another way.'] }, stopped: true }
+    const n = lineOf(e.pos), say = [at(e.pos, e.message)]
+    // Hidden, or less public, where the code around it needs to see it: good Java by itself.
+    if (e.fault === 'private' && (n === null || !mine(n))) return { v: { v: 'form', say: [n === null ? `The code out of sight uses this, so it can’t be private here. ${e.message}` : say[0], 'Try it without that word in front.'] }, stopped: true }
+    return { v: { v: e.fault === 'beyond' ? 'beyond' : e.fault === 'error' || e.fault === 'private' ? 'miss' : 'slip', say }, stopped: true }
   }
-  const { t, ran } = done, want = wanted(p)
-  for (const [name, type] of Object.entries(p.draft.types ?? {})) {
+  const types = Object.entries(p.draft.types ?? {}).flatMap(([name, type]) => {
     const v = t.locals.find((x) => x.name === name) ?? t.order.flatMap((c) => (c.lib ? [] : c.fields)).find((f) => f.name === name)
-    if (v && v.t !== type) return { v: 'miss', say: [`${name} is ${article(sayType(v.t))} here, and it should be ${article(sayType(type))}.`] }
-  }
-  const off = ran.findIndex((r, i) => r.endless !== undefined || r.out !== want[i].out || r.err?.name !== want[i].err?.name)
+    return v && v.t !== type ? [`${name} is ${article(sayType(v.t))} here, and it should be ${article(sayType(type))}.`] : []
+  })
   if (off < 0) {
+    if (types.length) return { v: { v: 'form', say: ['That works, with another type.', ...types] } }
     const f = p.draft.form
-    if (f && !inForm(learners(p, a), f)) return { v: 'slip', say: [`That works. ${f.say}`] }
-    return { v: 'right', printed: ran.map((r) => r.out) }
+    if (f && !inForm(learners(p, a), f)) return { v: { v: 'form', say: ['That works.', f.say] } }
+    return { v: { v: 'right', printed: ran.map((r) => r.out) } }
   }
-  return { v: 'miss', say: told(p, ran[off], want[off], off, at) }
+  const got = ran[off], wants = want[off]
+  if (got.big !== undefined) return { v: { v: 'beyond', say: ['This makes something bigger than this page can hold, so it was stopped. It isn’t counted.'] } }
+  if (types.length) return { v: { v: 'miss', say: types } }
+  if (got.endless !== undefined && p.draft.robot && /\bwhile\s*\([^\n]*gamepad[12]\./.test(learners(p, a))) return { v: { v: 'form', say: ['On a robot this loop holds up everything else until the button or the stick changes.', 'The loop around it already comes back many times a second, so an if is enough.'] } }
+  if (got.endless === undefined && got.err?.name === wants.err?.name && got.out !== wants.out && got.out.replace(/\n$/, '') === wants.out.replace(/\n$/, '')) {
+    return { v: { v: 'form', say: ['That prints the right text.', wants.out.endsWith('\n') ? 'print leaves the line open, and println ends it. This one asks for println.' : 'println ends the line, and print leaves it open. This one asks for print.'] } }
+  }
+  return { v: { v: 'miss', say: told(p, got, wants, off, at) } }
 }
+
+/** One of Java's own words with a capital, in what was typed: "Static". Not the names of its classes, like Double. */
+function capital(p: Problem, a: Answer): string | null {
+  for (const text of p.kind === 'fix' ? [a.edit?.text ?? ''] : a.typed) {
+    let toks: Tok[]
+    try { toks = lex(text) } catch { continue }
+    const t = toks.find((x) => x.k === 'id' && KEYWORDS.has(x.v.toLowerCase()) && !(x.v in LIB))
+    if (t) return t.v.toLowerCase()
+  }
+  return null
+}
+/** The answer with the { its line has to end with put on, where there's none in it. */
+function opened(p: Problem, a: Answer): Answer | null {
+  const needs = (key: string, typed: string) => /\{\s*$/.test(key) && typed.trim() !== '' && !typed.includes('{')
+  if (p.kind === 'fix') return a.edit && a.edit.line === p.bug!.line && needs(p.bug!.right, a.edit.text) ? { ...a, edit: { ...a.edit, text: `${a.edit.text.replace(/;?\s*$/, '')} {` } } : null
+  return p.key.some((k, i) => needs(k, a.typed[i] ?? '')) ? { ...a, typed: a.typed.map((x, i) => (needs(p.key[i], x) ? `${x.replace(/;?\s*$/, '')} {` : x)) } : null
+}
+
+const NUMBER = /-?\d+(?:\.\d+)?(?:E-?\d+)?/g
+/** Two numbers with a point that are the same but for the last digits, which depend on how a sum was put. */
+const close = (x: string, y: string): boolean => x === y || (x.includes('.') && y.includes('.') && Math.abs(Number(x) - Number(y)) <= 1e-6 * Math.max(1, Math.abs(Number(x))))
+function alike(got: Ran, want: Ran): boolean {
+  if (got.endless !== undefined || got.big !== undefined || got.err?.name !== want.err?.name) return false
+  if (got.out === want.out) return true
+  const x = got.out.match(NUMBER) ?? [], y = want.out.match(NUMBER) ?? []
+  return got.out.replace(NUMBER, '#') === want.out.replace(NUMBER, '#') && x.length === y.length && x.every((n, i) => close(n, y[i]))
+}
+/** What was printed, without digits that make no difference: 1.2000000000000002 beside a wanted 1.2 is 1.2. */
+const tidied = (got: string, want: string): string => { const y = want.match(NUMBER) ?? []; let i = 0; return got.replace(NUMBER, (n) => { const w = y[i++]; return w !== undefined && close(n, w) ? w : n }) }
 const article = (t: string) => (/^[aeiou]/i.test(t) ? `an ${t}` : `a ${t}`)
 
 /** What the learner's program did, for the first input where it went another way. */
 function told(p: Problem, got: Ran, want: Ran, i: number, at: (pos: number, say: string) => string): string[] {
   const given = inputs(p.draft, i), withs = given ? `With ${given}: ` : '', say: string[] = []
   if (got.endless !== undefined) say.push(`${withs || ''}${given ? 'it' : 'It'} never ends, so it was stopped.`)
-  else if (got.err && got.err.name !== want.err?.name) say.push(`${withs}${given ? 'it' : 'It'} stops with ${got.err.name}${got.err.msg ? ` (${got.err.msg})` : ''}.`, at(got.err.p, /^Unable to find/.test(got.err.msg ?? '') ? 'The robot’s configuration has no such device by that name.' : MEANS[got.err.name] ?? 'That’s where it stopped.'))
-  const a = outText(want.out), b = got.endless === undefined ? outText(got.out) : cut(outText(got.out), 40)
+  else if (got.err && got.err.name !== want.err?.name) say.push(got.err.name === 'missing' ? 'A { or a } is off, and the program came apart.' : `${withs}${given ? 'it' : 'It'} stops with ${got.err.name}${got.err.msg ? ` (${got.err.msg})` : ''}.`, ...(got.err.name === 'missing' ? [] : [at(got.err.p, /^Unable to find/.test(got.err.msg ?? '') ? 'The robot’s configuration has no such device by that name.' : MEANS[got.err.name] ?? 'That’s where it stopped.')]))
+  else if (want.err && !got.err) say.push(`${withs}${given ? 'it' : 'It'} should have stopped with ${want.err.name}, and it went on.`)
+  const out = tidied(got.out, want.out), a = outText(want.out), b = got.endless === undefined ? outText(out) : cut(outText(out), 40)
   if (a !== b) say.push(...(given && !say.length ? [`With ${given}:`] : []), `Wanted: ${a || 'nothing printed'}`, ...(b || got.endless === undefined ? [`Yours: ${b || 'nothing printed'}`] : []))
-  else if (!say.length) say.push(`${withs}it should have stopped with ${want.err?.name}, and it went on.`)
+  else if (!say.length) {
+    // The same as far as there's room to show: the first line that differs, then.
+    const x = want.out.split('\n'), y = out.split('\n'), n = x.findIndex((l, k) => l !== y[k]), k = n < 0 ? x.length : n
+    const shown = (l: string | undefined) => (l === undefined ? 'nothing more' : cut(l.trim()) || 'an empty line')
+    say.push(...(given ? [`With ${given}:`] : []), ...(shown(x[k]) === shown(y[k]) ? [`The words are right on printed line ${k + 1}, and the spaces aren’t.`] : [`On printed line ${k + 1}, wanted: ${shown(x[k])}`, `Yours: ${shown(y[k])}`]))
+  }
   return say
 }
 

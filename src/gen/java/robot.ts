@@ -3,8 +3,9 @@
 // two can only differ in how they run it.
 //
 // Names and signatures follow the FTC SDK's published docs and samples (see
-// docs/java.md); everything behind them is made up here. Time passes only in
-// opModeIsActive(), sleep() and between loops, 20 ms at a time. What it prints
+// docs/java.md); everything behind them is made up here. Time passes in
+// opModeIsActive(), in sleep() and between loops, 20 ms at a time, and in a loop
+// that only looks at the clock or asks whether it's over. What it prints
 // is what the devices did, one line for each stretch where nothing changed.
 
 /** Each class is a file of its own in package `robot`. `find` stands behind HardwareMap.get, which needs Java's generics. */
@@ -64,8 +65,31 @@ export const ROBOT: readonly string[] = [
   `public class Gamepad {
   public float left_stick_x, left_stick_y, right_stick_x, right_stick_y, left_trigger, right_trigger;
   public boolean a, b, x, y, left_bumper, right_bumper, dpad_up, dpad_down, dpad_left, dpad_right, start, back, guide, left_stick_button, right_stick_button;
+  private ArrayList<String> held = new ArrayList<>(), downs = new ArrayList<>(), ups = new ArrayList<>();
+  public boolean aWasPressed() { return downs.remove("a"); }
+  public boolean aWasReleased() { return ups.remove("a"); }
+  public boolean bWasPressed() { return downs.remove("b"); }
+  public boolean bWasReleased() { return ups.remove("b"); }
+  public boolean xWasPressed() { return downs.remove("x"); }
+  public boolean xWasReleased() { return ups.remove("x"); }
+  public boolean yWasPressed() { return downs.remove("y"); }
+  public boolean yWasReleased() { return ups.remove("y"); }
+  public boolean leftBumperWasPressed() { return downs.remove("left_bumper"); }
+  public boolean leftBumperWasReleased() { return ups.remove("left_bumper"); }
+  public boolean rightBumperWasPressed() { return downs.remove("right_bumper"); }
+  public boolean rightBumperWasReleased() { return ups.remove("right_bumper"); }
+  public boolean dpadUpWasPressed() { return downs.remove("dpad_up"); }
+  public boolean dpadUpWasReleased() { return ups.remove("dpad_up"); }
+  public boolean dpadDownWasPressed() { return downs.remove("dpad_down"); }
+  public boolean dpadDownWasReleased() { return ups.remove("dpad_down"); }
+  public boolean dpadLeftWasPressed() { return downs.remove("dpad_left"); }
+  public boolean dpadLeftWasReleased() { return ups.remove("dpad_left"); }
+  public boolean dpadRightWasPressed() { return downs.remove("dpad_right"); }
+  public boolean dpadRightWasReleased() { return ups.remove("dpad_right"); }
   void put(String what, float v) {
     boolean on = v != 0;
+    if (on && !held.contains(what)) { held.add(what); downs.add(what); }
+    if (!on && held.remove(what)) ups.add(what);
     switch (what) {
       case "left_stick_x": left_stick_x = v; break;
       case "left_stick_y": left_stick_y = v; break;
@@ -99,6 +123,7 @@ export const ROBOT: readonly string[] = [
 }`,
   `public class HardwareMap {
   Object find(String kind, String name) {
+    if (Sim.started && !Sim.late) { Sim.late = true; Sim.say("Set up after start: " + name); }
     for (SimMotor m : Sim.motors) if (m.name.equals(name) && kind.startsWith("DcMotor")) return m;
     for (SimServo s : Sim.servos) if (s.name.equals(name) && kind.equals("Servo")) return s;
     throw new IllegalArgumentException("Unable to find a hardware device with name \\"" + name + "\\" and type " + kind);
@@ -118,10 +143,10 @@ export const ROBOT: readonly string[] = [
   public abstract void runOpMode() throws InterruptedException;
   public void waitForStart() { Sim.begin(); }
   public final boolean opModeIsActive() { return Sim.pass(); }
-  public final boolean isStarted() { return Sim.started; }
-  public final boolean isStopRequested() { return Sim.ms >= Sim.length; }
+  public final boolean isStarted() { Sim.look(); return Sim.started; }
+  public final boolean isStopRequested() { Sim.look(); return Sim.started && Sim.ms >= Sim.length; }
   public final void sleep(long milliseconds) { Sim.pause((int) milliseconds); }
-  public final void idle() { }
+  public final void idle() { Sim.look(); }
   public final void init() { }
   public final void init_loop() { }
   public final void start() { }
@@ -131,8 +156,8 @@ export const ROBOT: readonly string[] = [
   `public class ElapsedTime {
   private int from = Sim.ms;
   public void reset() { from = Sim.ms; }
-  public double seconds() { return (Sim.ms - from) / 1000.0; }
-  public double milliseconds() { return Sim.ms - from; }
+  public double seconds() { Sim.look(); return (Sim.ms - from) / 1000.0; }
+  public double milliseconds() { Sim.look(); return Sim.ms - from; }
   public String toString() { return String.format("%.4f seconds", seconds()); }
 }`,
   `public class Range {
@@ -150,8 +175,8 @@ export const ROBOT: readonly string[] = [
   static ArrayList<SimServo> servos = new ArrayList<>();
   static ArrayList<Integer> times = new ArrayList<>();
   static ArrayList<String> presses = new ArrayList<>();
-  static int ms, length, since, at;
-  static boolean started, fresh, changed, said;
+  static int ms, length, since, at, looks, zero;
+  static boolean started, fresh, changed, said, late;
   static String screen = "", last = "";
   static OpMode op;
 
@@ -189,19 +214,31 @@ export const ROBOT: readonly string[] = [
     if (started) return;
     boolean moving = false;
     for (SimMotor m : motors) if (m.power != 0) moving = true;
+    for (SimServo v : servos) if (v.set) moving = true;
     if (moving) say("Before start: " + state());
     else if (!screen.isEmpty()) say("Before start, the screen says " + screen);
     started = true;
     fresh = true;
+    zero = ms;
+    since = ms;
+    length += ms;
     press();
     last = state();
     changed = false;
   }
   static boolean pass() {
-    if (!started) return false;
+    if (!started) { look(); return false; }
     if (fresh) fresh = false;
     else step(20);
     return ms < length;
+  }
+  /** A loop that does nothing but ask gets its answer in the end: before start, the driver presses it; after, the clock moves on. */
+  static void look() {
+    looks++;
+    if (looks < 20) return;
+    looks = 0;
+    if (!started) begin();
+    else step(20);
   }
   static void pause(int time) {
     if (!started) return;
@@ -215,10 +252,11 @@ export const ROBOT: readonly string[] = [
       if (!now.equals(last)) { note(); last = now; since = ms; }
     }
     ms += time;
+    looks = 0;
     press();
   }
   static void press() {
-    while (at < times.size() && times.get(at) <= ms) {
+    while (at < times.size() && times.get(at) <= ms - zero) {
       String p = presses.get(at);
       boolean second = p.startsWith("2.");
       if (second) p = p.substring(2);

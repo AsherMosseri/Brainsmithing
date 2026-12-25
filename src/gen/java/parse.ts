@@ -20,7 +20,7 @@ interface Mods { vis: Vis; has: Set<string>; notes: string[]; p: number }
 
 export function parse(src: string, lib = false): Program {
   const toks = lex(src)
-  let i = 0
+  let i = 0, switches = 0
   const classes: Class[] = []
 
   const at = (n = 0): Tok => toks[Math.min(i + n, toks.length - 1)]
@@ -36,6 +36,17 @@ export function parse(src: string, lib = false): Program {
     if (v === '(' || v === '{') fail(`There’s no ${v} ${where}.`, 'pair', before())
     fail(`Java expected ${v} ${where}, and found ${seen(at())}.`)
   }
+  /** Two tokens on one line. */
+  const together = (a: Tok, b: Tok) => !src.slice(a.end, b.pos).includes('\n')
+  /** Something on the same line that can't be where it is, named; nothing said where the line has simply ended. */
+  const unexpected = (): void => {
+    const t = at(), last = toks[i - 1]
+    if (!last || t.k === 'end' || t.v === '}' && t.k === 'op' || t.v === 'else' || !together(last, t)) return
+    const pair = `${seen(last)} ${seen(t)}`
+    if (is('==')) fail('Java didn’t expect == here. It asks whether two are equal. To store a value, use one =.', 'semi')
+    if ((last.k === 'num' && (is('(') || t.k === 'id')) || (last.v === ')' && last.k === 'op' && is('('))) fail(`Java can’t read ${pair}. Multiplying needs its *.`, 'semi')
+    fail(`Java didn’t expect ${seen(t)} here. Something is missing just before it, or it doesn’t belong.`, 'semi')
+  }
   const semi = (): void => {
     if (eat(';')) return
     const t = at(), last = toks[i - 1]
@@ -48,11 +59,13 @@ export function parse(src: string, lib = false): Program {
       if (name?.k === 'id' && /^(els?e?if|elif)$/i.test(name.v)) fail('In Java it’s two words: else if.', 'name', name.pos)
     }
     if (last && (last.v === ')' || last.k !== 'op' || [']', '++', '--'].includes(last.v)) && [')', ']'].includes(t.v)) fail(`There’s a ${t.v} with nothing to close.`, 'pair')
+    unexpected()
     fail('There’s no semicolon at the end.', 'semi', before())
   }
   const ident = (what: string): string => {
     const t = at()
     if (t.k === 'id') { i++; return t.v }
+    if (t.k === 'kw' && MODS.has(t.v)) fail(`${t.v} goes before the type, not after it.`)
     if (t.k === 'kw') fail(`${t.v} is one of Java’s own words, so it can’t be ${what}.`)
     if (t.k === 'num') fail(`Java expected ${what}, and found the number ${seen(t)}.`)
     return fail(`Java expected ${what}, and found ${seen(t)}.`)
@@ -122,6 +135,7 @@ export function parse(src: string, lib = false): Program {
           const n = NOTES.find((x) => x.toLowerCase() === note.toLowerCase())
           fail(n ? `Java writes it @${n}, with its capitals.` : later(`@${note}`), n ? 'name' : 'beyond', q)
         }
+        if (notes.includes(note)) fail(`@${note} is there twice.`, 'error', q)
         notes.push(note)
         if (eat('(')) {
           if (note === 'Override' || note === 'Disabled') { if (!eat(')')) fail(`@${note} takes nothing in ( ).`); continue }
@@ -365,7 +379,7 @@ export function parse(src: string, lib = false): Program {
         case 'switch': { i++; return choose(p) }
         case 'return': { i++; const x = is(';') || is('}') ? null : expr(); semi(); return { k: 'return', p, x } }
         case 'throw': { i++; const x = expr(); semi(); return { k: 'throw', p, x } }
-        case 'break': case 'continue': { i++; if (at().k === 'id') fail(later('labels'), 'beyond'); semi(); return { k: t.v, p } }
+        case 'break': case 'continue': { i++; if (at().k === 'id' && together(toks[i - 1], at())) fail(later('labels'), 'beyond'); semi(); return { k: t.v, p } }
         case 'else': return fail('This else has no if just before it. A semicolon or a } may have ended the if early.')
         case 'case': case 'default': return fail(`${t.v} only goes inside a switch.`)
         case 'try': case 'catch': case 'finally': return fail(later('try and catch'), 'beyond')
@@ -388,8 +402,9 @@ export function parse(src: string, lib = false): Program {
     }
     // "int = 5" and "int 2nd = 5"
     if (t.k === 'kw' && PRIMITIVES.has(t.v) && !is('.', 1)) { type(); ident('the variable’s name') }
-    if (t.k === 'id' && is(':', 1)) fail(near(t.v, 'default') || near(t.v, 'case') ? `${t.v} isn’t default. Java would take it for a label and say nothing.` : later('labels'), 'beyond')
+    if (t.k === 'id' && is(':', 1)) fail(near(t.v, 'default') ? `${t.v} isn’t default. Java would take it for a label and say nothing.` : switches ? `To Java, ${t.v}: is a label, not a case. A case starts with the word case, and the one for everything else is default.` : later('labels'), 'beyond')
     const x = expr()
+    if (x.wrap && ['set', 'step', 'call', 'new'].includes(x.k)) fail('A whole statement can’t be inside ( ).', 'error', p)
     if (!['set', 'step', 'call', 'new'].includes(x.k)) {
       if (x.k === 'name' && ['id', 'num', 'kw', 'str'].includes(at().k)) fail(KEYWORDS.has(x.id.toLowerCase()) ? `Java writes ${x.id.toLowerCase()} in small letters.` : `Java can’t read ${x.id} followed by ${seen(at())}.`, KEYWORDS.has(x.id.toLowerCase()) ? 'name' : 'error', p)
       if (x.k === 'bin' && x.op === '==') fail('== asks a question, and nothing uses the answer. To store a value, use one =.', 'error', p)
@@ -430,6 +445,8 @@ export function parse(src: string, lib = false): Program {
     const part = (what: string) => {
       if (eat(';')) return
       if (is(',')) fail('The three parts of a for are kept apart by semicolons, not commas.')
+      if (at().k === 'id' && ['in', 'of'].includes(at().v)) fail(`To go through everything in a list or an array, Java writes a colon, not ${at().v}.`)
+      if (at().k !== 'id' && at().k !== 'num') unexpected()
       fail(`There’s no semicolon after ${what} of the for.`, 'semi', before())
     }
     if (!is(';')) {
@@ -455,6 +472,7 @@ export function parse(src: string, lib = false): Program {
   function choose(p: number): Stmt {
     const on = test('switch'), groups: Extract<Stmt, { k: 'switch' }>['groups'] = []
     need('{', 'after switch')
+    switches++
     let fallback = false
     while (!eat('}')) {
       const q = at().pos, labels: (Expr | null)[] = []
@@ -472,6 +490,7 @@ export function parse(src: string, lib = false): Program {
       }
       groups.push({ labels, body, p: q })
     }
+    switches--
     return { k: 'switch', p, on, groups }
   }
 
@@ -548,7 +567,8 @@ export function parse(src: string, lib = false): Program {
       const j = typeEnd(i + 1)
       if (j > 0 && toks[j]?.v === ')') {
         const prim = toks[i + 1].k === 'kw' && toks[j - 1].v !== ']', next = toks[j + 1]
-        const starts = next.k === 'id' || next.k === 'num' || next.k === 'str' || next.k === 'char' || ['(', '!', '~', 'this', 'new', 'super', 'true', 'false', 'null'].includes(next.v)
+        // "(int) (angle)" with its semicolon left out isn't a cast of the next line.
+        const starts = (prim || together(toks[j], next)) && (next.k === 'id' || next.k === 'num' || next.k === 'str' || next.k === 'char' || ['(', '!', '~', 'this', 'new', 'super', 'true', 'false', 'null'].includes(next.v))
         if (prim || starts) {
           i++
           const to = type()
@@ -597,7 +617,7 @@ export function parse(src: string, lib = false): Program {
       if (is(')')) fail('There’s nothing in these ( ).')
       const x = expr()
       need(')', 'to close this (')
-      // Spare brackets change nothing, but "(a) = 3" and "(x)" as a statement do differ; neither comes up.
+      x.wrap = true
       return x
     }
     if (t.k === 'kw') {

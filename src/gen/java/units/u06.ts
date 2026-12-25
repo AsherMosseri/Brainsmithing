@@ -23,7 +23,7 @@ export const U06: Unit = {
           (r) => { const n = r.pick(['blink', 'tick', 'step']), k = r.int(2, 4); return { ask: `Write the line inside the loop that calls ${n}.`, level: 'method', code: `static void ${n}() {\n  System.out.print("${n} ");\n}\nstatic void many() {\n  for (int i = 0; i < ${k}; i++) {\n    «${n}();»\n  }\n}`, run: 'many();' } },
         ],
         fix: [
-          (r) => { const n = r.pick(['report', 'cheer', 'update']); return { ask: `Java won’t compile this. go should call ${n}. Fix the line that’s wrong.`.replace('go should', 'main should').replace('main', 'begin'), level: 'method', code: `static void ${n}() {\n  System.out.println("${n}");\n}\nstatic void begin() {\n  «${n}();¦void ${n}();»\n}`, run: 'begin();', why: 'void belongs where the method is written. A call is only the name and ( ).' } },
+          (r) => { const n = r.pick(['report', 'cheer', 'update']); return { ask: `Java won’t compile this. begin should call ${n}. Fix the line that’s wrong.`, level: 'method', code: `static void ${n}() {\n  System.out.println("${n}");\n}\nstatic void begin() {\n  «${n}();¦void ${n}();»\n}`, run: 'begin();', why: 'void belongs where the method is written. A call is only the name and ( ).' } },
           (r) => { const n = r.pick(['report', 'cheer', 'update']); return { ask: 'Java won’t compile this. Fix the line that’s wrong.', level: 'method', code: `«static void ${n}() {¦static ${n}() {»\n  System.out.println("${n} ran");\n}`, run: `${n}();`, why: 'Before the name goes what the method gives back, and void when that’s nothing.' } },
         ],
         says: [
@@ -51,7 +51,7 @@ export const U06: Unit = {
         ],
         fix: [
           (r) => { const n = r.pick(['turn', 'lift', 'spin']); return { ask: 'Java won’t compile this. Fix the line that’s wrong.', level: 'method', code: `static void ${n}(int amount) {\n  System.out.println("${n} " + amount);\n}\nstatic void test() {\n  int x = 30;\n  «${n}(x);¦${n}(int x);»\n}`, run: 'test();', why: 'A call hands over a value. The type was settled where the method was written.' } },
-          (r) => { const k = r.int(3, 9) * 100; return { ask: 'Java won’t compile this. wait takes a time and then a message.'.replace('wait', 'hold') + ' Fix the line that’s wrong.', level: 'method', code: `static void hold(int ms, String why) {\n  System.out.println(why + " " + ms);\n}\nstatic void test() {\n  «hold(${k}, "settle");¦hold("settle", ${k});»\n}`, run: 'test();', why: 'Values go in the order the method lists them.' } },
+          (r) => { const k = r.int(3, 9) * 100; return { ask: 'Java won’t compile this. hold takes a time and then a message. Fix the line that’s wrong.', level: 'method', code: `static void hold(int ms, String why) {\n  System.out.println(why + " " + ms);\n}\nstatic void test() {\n  «hold(${k}, "settle");¦hold("settle", ${k});»\n}`, run: 'test();', why: 'Values go in the order the method lists them.' } },
         ],
         says: [
           (r) => { const a = r.int(2, 20), k = r.int(3, 9); return { ask: 'What does this print when test runs?', level: 'method', code: `static void add(int n) {\n  n = n + ${k};\n}\nstatic void test() {\n  int n = ${a};\n  add(n);\n  System.out.println(n);\n}`, run: 'test();', why: 'add changed its own copy. The caller’s n is a different variable with the same name.' } },
@@ -61,13 +61,13 @@ export const U06: Unit = {
     },
     {
       id: 'cs.java.return', title: 'Giving a value back',
-      idea: 'A method that works something out says the type of its answer where void would go: static int twice(int n). return hands the answer back and ends the method right there. The call then stands for that value, so it can be stored, printed or used in a sum. Every way through the method has to reach a return.',
+      idea: 'A method that works something out says the type of its answer where void would go: static int twice(int n). return hands the answer back and ends the method right there. The call then stands for that value, so it can be stored, printed or used in a bigger expression. Every way through the method has to reach a return.',
       hint: 'The type of the answer goes where void would, and return hands it back.',
       example: { level: 'method', code: 'static int bigger(int a, int b) {\n  if (a > b) {\n    return a;\n  }\n  return b;\n}', notes: ['Promises an int.', '', 'Ends the method here when a is bigger.', '', 'Only reached when it wasn’t.', ''], run: 'System.out.println(bigger(4, 9));\nSystem.out.println(bigger(8, 3) + 1);' },
       make: {
         blank: [
           (r) => { const [n, e, w] = r.pick(DO); return { ask: `${n} should ${w} its number and give the answer back. Fill in the blank.`, level: 'method', code: `static int ${n}(int n) {\n  «return» ${e};\n}`, run: `System.out.println(${n}(10));\nSystem.out.println(${n}(7));`, look: 'It’s the word that hands a value back.' } },
-          (r) => { const k = r.int(5, 20); return { ask: 'Fill in the blank with the kind of answer this gives.', level: 'method', code: `static «boolean» isHeavy(int kg) {\n  return kg > ${k};\n}`, run: `System.out.println(isHeavy(${k}));\nSystem.out.println(isHeavy(${k + 1}));`, look: 'A comparison can only be true or false.' } },
+          (r) => { const k = r.int(5, 20); return { ask: 'Fill in the blank with the kind of answer this gives.', level: 'method', code: `static «boolean» isHeavy(int kg) {\n  return kg > ${k};\n}`, run: `System.out.println(isHeavy(${k - 1}));\nSystem.out.println(isHeavy(${k}));\nSystem.out.println(isHeavy(${k + 1}));`, look: 'A comparison can only be true or false.' } },
         ],
         order: [
           (r) => { const k = r.int(2, 9); return { ask: `Put these in order: a method that gives back the average of two ints, with its fraction, plus ${k}. Fill in the blank.`, level: 'method', code: `static double mean(int a, int b) {\ndouble sum = a + b;\ndouble half = sum / 2;\nreturn «half + ${k}»;\n}`, run: 'System.out.println(mean(3, 4));\nSystem.out.println(mean(10, 20));', look: 'return ends the method, so it has to be the last line inside.' } },
@@ -79,7 +79,7 @@ export const U06: Unit = {
         ],
         fix: [
           (r) => { const k = r.int(2, 9); return { ask: 'Java won’t compile this. Fix the line that’s wrong.', level: 'method', code: `«static int raise(int n) {¦static void raise(int n) {»\n  return n + ${k};\n}`, run: 'System.out.println(raise(1));\nSystem.out.println(raise(20));', why: 'void promises nothing comes back, and return hands back an int.' } },
-          (r) => { const k = r.int(5, 50); return { ask: `Java won’t compile this. limit should give back n, or ${k} when n is bigger. Fix the line that’s wrong.`.replace('limit', 'cap'), level: 'method', code: `static int cap(int n) {\n  if (n > ${k}) {\n    return ${k};\n  }\n  «return n;¦if (n <= ${k}) return n;»\n}`, run: `System.out.println(cap(${k + 9}));\nSystem.out.println(cap(${k - 2}));`, why: 'To Java, both ifs might be false, and then the method would end with nothing to give back.' } },
+          (r) => { const k = r.int(5, 50); return { ask: `Java won’t compile this. cap should give back n, or ${k} when n is bigger. Fix the line that’s wrong.`, level: 'method', code: `static int cap(int n) {\n  if (n > ${k}) {\n    return ${k};\n  }\n  «return n;¦if (n <= ${k}) { return n; }»\n}`, run: `System.out.println(cap(${k + 9}));\nSystem.out.println(cap(${k + 1}));\nSystem.out.println(cap(${k}));\nSystem.out.println(cap(${k - 2}));`, why: 'To Java, both ifs might be false, and then the method would end with nothing to give back.' } },
         ],
         says: [
           (r) => { const a = r.int(2, 6), k = r.int(1, 5); return { ask: 'What does this print when test runs?', level: 'method', code: `static int f(int n) {\n  return n * 2 + ${k};\n}\nstatic void test() {\n  System.out.println(f(f(${a})));\n}`, run: 'test();', why: `The inside call goes first and gives ${a * 2 + k}. That’s handed to the outside one.` } },
@@ -94,14 +94,14 @@ export const U06: Unit = {
       example: { given: 'int n', cases: ['4'], code: 'int sum = 0;\nfor (int i = 1; i <= n; i++) {\n  int square = i * i;\n  sum += square;\n}\nSystem.out.println(sum);', notes: ['Made out here, so it lasts past the loop.', 'i lives only in the loop.', 'A new square every round, gone at the }.', 'Adds it to the one that lasts.', 'i and square end here.', 'sum is still there: 30.'] },
       make: {
         blank: [
-          (r) => { const n = r.pick(['best', 'most', 'top']); return { ask: `${n} has to hold the biggest value after the loop. Fill in the line that makes it.`, given: 'int[] xs', cases: ['new int[] {3, 9, 4}', 'new int[] {5}'], code: `«int ${n} = 0;»\nfor (int i = 0; i < xs.length; i++) {\n  if (xs[i] > ${n}) ${n} = xs[i];\n}\nSystem.out.println(${n});`, look: 'It’s an int, and it needs a value for the first round to beat.' } },
+          (r) => { const n = r.pick(['total', 'sum', 'all']); return { ask: `${n} should hold 1 + 2 + 3 and so on, up to top, after the loop. Fill in the line that makes it.`, given: 'int top', cases: ['4', '1', '0'], code: `«int ${n} = 0;»\nfor (int i = 1; i <= top; i++) {\n  ${n} += i;\n}\nSystem.out.println(${n});`, look: 'It’s an int, and it needs a value for the first round to add to.' } },
           (r) => { const n = r.pick(['label', 'word', 'answer']); return { ask: `${n} is used after the if and the else. Fill in the line that makes it, with no value yet.`, given: 'boolean open', cases: ['true', 'false'], code: `«String ${n};»\nif (open) {\n  ${n} = "open";\n} else {\n  ${n} = "shut";\n}\nSystem.out.println(${n});`, look: 'A type, a name and a semicolon. The value comes later, on either side.' } },
         ],
         order: [
           () => ({ ask: 'Put these in an order that prints one number, the sum of the squares from 1 to n. Fill in the blank.', given: 'int n', cases: ['3', '5'], code: 'int total = 0;\nfor (int i = 1; i <= n; i++) {\nint sq = i * i;\ntotal += «sq»;\n}\nSystem.out.println(total);', look: 'What’s made inside the loop is new each round. What has to last goes above it.' }),
         ],
         write: [
-          (r) => { const k = r.int(2, 9), n = r.pick(['count', 'hits', 'found']); return { ask: `The loop counts, and the last line prints. Write the missing line that makes ${n}, starting at 0.`, given: 'int top', cases: [`${k * 4}`, `${k}`], code: `«int ${n} = 0;»\nfor (int i = 1; i <= top; i++) {\n  if (i % ${k} == 0) ${n}++;\n}\nSystem.out.println(${n});` } },
+          (r) => { const k = r.int(2, 9), n = r.pick(['count', 'hits', 'found']); return { ask: `The loop counts, and the last line prints. Write the missing line that makes ${n}, starting at 0.`, given: 'int top', cases: [`${k * 4}`, `${k}`, `${k - 1}`], code: `«int ${n} = 0;»\nfor (int i = 1; i <= top; i++) {\n  if (i % ${k} == 0) { ${n}++; }\n}\nSystem.out.println(${n});` } },
           (r) => { const n = r.pick(['speed', 'level', 'heat']); return { ask: `Inside the loop, write one line that makes an int named ${n}, holding i times 10. It’s needed only there.`, code: `int sum = 0;\nfor (int i = 0; i < 4; i++) {\n  «int ${n} = i * 10;»\n  sum += ${n};\n}\nSystem.out.println(sum);` } },
         ],
         fix: [
@@ -109,7 +109,7 @@ export const U06: Unit = {
           (r) => { const n = r.pick(['kind', 'size', 'note']); return { ask: 'Java won’t compile this. Fix the line that’s wrong.', given: 'int x', cases: ['20', '3'], code: `String ${n} = "small";\nif (x > 10) {\n  «${n} = "big";¦String ${n} = "big";»\n}\nSystem.out.println(${n});`, why: `With String in front it’s a second ${n}, and Java won’t have two at once. Without it, the one from above changes.` } },
         ],
         says: [
-          (r) => { const [a, b] = some(r, 2, 2, 9); return { ask: 'What does this print when test runs?', level: 'method', code: `static int n = ${a};\nstatic void set() {\n  int n = ${b};\n  n++;\n}\nstatic void test() {\n  set();\n  System.out.println(n);\n}`, run: 'test();', why: 'set made an n of its own, which hid the other one and was gone at its }.' } },
+          (r) => { const [a, b] = some(r, 2, 2, 9); return { ask: 'What does this print when test runs?', level: 'method', code: `static void set() {\n  int n = ${b};\n  n++;\n}\nstatic void test() {\n  int n = ${a};\n  set();\n  System.out.println(n);\n}`, run: 'test();', why: 'set has an n of its own, gone at its }. The n in test is another variable.' } },
           (r) => { const k = r.int(3, 6); return { ask: 'What does this print?', code: `int last = 0;\nfor (int i = 0; i < ${k}; i++) {\n  int x = 5;\n  x += i;\n  last = x;\n}\nSystem.out.println(last);`, why: `x starts over at 5 every round, so the last one is 5 + ${k - 1}.` } },
         ],
       },

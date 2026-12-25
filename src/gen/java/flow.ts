@@ -6,10 +6,10 @@ import type { Class, Expr, Field, Method, Stmt } from './ast.ts'
 import { JavaError } from './lex.ts'
 import { cap, elementOf } from './typed.ts'
 
-/** The variables sure to have a value here; null where the program never gets to, so anything holds. */
-type Set1 = ReadonlySet<number> | null
-const meet = (a: Set1, b: Set1): Set1 => (a === null ? b : b === null ? a : new Set([...a].filter((x) => b.has(x))))
-const plus = (a: Set1, x: number): Set1 => (a === null ? null : new Set([...a, x]))
+/** The variables sure to have a value here, and the ones that may have; null where the program never gets to, so anything holds. */
+type Set1 = { sure: ReadonlySet<number>; may: ReadonlySet<number> } | null
+const meet = (a: Set1, b: Set1): Set1 => (a === null ? b : b === null ? a : { sure: new Set([...a.sure].filter((x) => b.sure.has(x))), may: new Set([...a.may, ...b.may]) })
+const plus = (a: Set1, x: number): Set1 => (a === null ? null : { sure: new Set([...a.sure, x]), may: new Set([...a.may, x]) })
 
 export function flow(classes: readonly Class[]): void {
   for (const c of classes) {
@@ -25,9 +25,9 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
   const fail = (p: number, msg: string): never => { throw new JavaError(p, msg) }
   /** Fields a constructor has to fill get numbers past any variable's. */
   const idOf = (f: Field): number => { const i = blanks.indexOf(f); return i < 0 ? -1 : 100_000 + i }
-  /** Finals that may already have a value, and how many loops deep each was declared. */
-  const maybe = new Set<number>(), depth = new Map<number, number>()
-  let loops = 0
+  /** How many loops deep each variable was declared, and the finals given a value deeper than that: a loop that goes round again gives a second one. */
+  const depth = new Map<number, number>()
+  let loops = 0, inside: { id: number; name: string; p: number }[] = []
   const outs: Set1[][] = [], agains: Set1[][] = []
 
   // ---------- expressions ----------
@@ -47,9 +47,8 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
     if (id < 0) return s
     const v = e.k === 'name' && e.ref?.k === 'local' ? e.ref.v : null, final = v ? v.final : true, name = e.k === 'name' || e.k === 'field' ? e.id : ''
     if (final) {
-      if (maybe.has(id) && s !== null) fail(e.p, `${name} is final, and it may already have a value here.`)
-      if (loops > (depth.get(id) ?? 0)) fail(e.p, `${name} is final, and a loop could give it a value more than once.`)
-      maybe.add(id)
+      if (s?.may.has(id)) fail(e.p, `${name} is final, and it may already have a value here.`)
+      if (loops > (depth.get(id) ?? 0)) inside.push({ id, name, p: e.p })
     }
     return plus(s, id)
   }
@@ -57,8 +56,8 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
     switch (e.k) {
       case 'lit': case 'this': case 'class': return s
       case 'name': {
-        if (e.ref?.k === 'local' && s !== null && !s.has(e.ref.v.id)) fail(e.p, `${e.id} may not have a value yet when this runs.`)
-        if (e.ref?.k === 'field' && idOf(e.ref.f) >= 0 && s !== null && !s.has(idOf(e.ref.f))) fail(e.p, `${e.id} may not have a value yet when this runs.`)
+        if (e.ref?.k === 'local' && s !== null && !s.sure.has(e.ref.v.id)) fail(e.p, `${e.id} may not have a value yet when this runs.`)
+        if (e.ref?.k === 'field' && idOf(e.ref.f) >= 0 && s !== null && !s.sure.has(idOf(e.ref.f))) fail(e.p, `${e.id} may not have a value yet when this runs.`)
         return s
       }
       case 'field': return e.on.t === 'type' || (e.on.k === 'name' && e.on.id === 'System') ? s : val(e.on, s)
@@ -99,15 +98,20 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
     return now
   }
   /** A loop's body: what holds where it goes round again, and where it breaks out. */
-  function round(body: Stmt, s: Set1, inside: () => void = () => undefined): { again: Set1; goes: boolean; out: Set1[] } {
+  function round(body: Stmt, s: Set1, first: () => void = () => undefined): { again: Set1; goes: boolean; out: Set1[] } {
     outs.push([]); agains.push([]); loops++
-    inside()
+    first()
     const a = stmt(body, s)
     loops--
     const more = agains.pop()!, out = outs.pop()!
     let again: Set1 = a.on ? a.s : null
     for (const m of more) again = meet(again, m)
     return { again, goes: a.on || more.length > 0, out }
+  }
+  /** Where a loop goes round again, a final variable from outside it can't have been given its value in it. */
+  function again(s: Set1): void {
+    for (const f of inside) if (loops >= (depth.get(f.id) ?? 0) && s?.may.has(f.id)) fail(f.p, `${f.name} is final, and a loop could give it a value more than once.`)
+    inside = inside.filter((f) => loops > (depth.get(f.id) ?? 0))
   }
   function stmt(x: Stmt, s: Set1): After {
     switch (x.k) {
@@ -117,7 +121,7 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
       case 'local': {
         for (const v of x.vars) {
           depth.set(v.v!.id, loops)
-          if (v.init) { s = plus(val(v.init, s), v.v!.id); if (x.final) maybe.add(v.v!.id) }
+          if (v.init) { s = plus(val(v.init, s), v.v!.id) }
         }
         return { s, on: true }
       }
@@ -132,10 +136,12 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
         const [t, f] = cond(x.q, s)
         if (x.q.c === false) fail(x.body.p, 'The program can never get to this line.')
         const r = round(x.body, t)
+        again(r.again)
         return { s: r.out.reduce(meet, f), on: x.q.c !== true || r.out.length > 0 }
       }
       case 'do': {
-        const r = round(x.body, s), [, f] = cond(x.q, r.again)
+        const r = round(x.body, s), [t, f] = cond(x.q, r.again)
+        again(t)
         return { s: r.out.reduce(meet, f), on: (r.goes && x.q.c !== true) || r.out.length > 0 }
       }
       case 'for': {
@@ -143,15 +149,17 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
         const [t, f] = x.q ? cond(x.q, s) : [s, null]
         if (x.q?.c === false) fail(x.body.p, 'The program can never get to this line.')
         const r = round(x.body, t)
-        let again = r.again
+        let round2 = r.again
         loops++
-        for (const e of x.step) again = val(e, again)
+        for (const e of x.step) round2 = val(e, round2)
         loops--
+        again(round2)
         return { s: r.out.reduce(meet, f), on: (x.q !== null && x.q.c !== true) || r.out.length > 0 }
       }
       case 'each': {
         const o = val(x.over, s)
-        const r = round(x.body, plus(o, x.v!.id), () => { depth.set(x.v!.id, loops); if (x.final) maybe.add(x.v!.id) })
+        const r = round(x.body, plus(o, x.v!.id), () => { depth.set(x.v!.id, loops) })
+        again(r.again)
         return { s: r.out.reduce(meet, o), on: true }
       }
       case 'switch': {
@@ -174,10 +182,10 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
       case 'throw': val(x.x, s); return { s: null, on: false }
     }
   }
-  const full = (s: Set1, p: number): void => { if (s !== null) for (const f of blanks) if (!s.has(idOf(f))) fail(p, `${f.name} is final, so every constructor has to give it a value.`) }
+  const full = (s: Set1, p: number): void => { if (s !== null) for (const f of blanks) if (!s.sure.has(idOf(f))) fail(p, `${f.name} is final, so every constructor has to give it a value.`) }
 
-  const start = new Set<number>(m.params.map((p) => p.v!.id))
-  for (const p of m.params) { depth.set(p.v!.id, 0); if (p.final) maybe.add(p.v!.id) }
+  const given = new Set<number>(m.params.map((p) => p.v!.id)), start: Set1 = { sure: given, may: given }
+  for (const p of m.params) depth.set(p.v!.id, 0)
   const first = m.body!.body[0]
   if (blanks.length && first?.k === 'expr' && first.x.k === 'call' && first.x.id === 'this' && !first.x.on) blanks = []
   const end = block(m.body!.body, start)

@@ -3,17 +3,20 @@
 // means, and stops at the first thing Java wouldn't compile.
 
 import type { Class, Const, Expr, Field, Local, Method, Program, Stmt, Target } from './ast.ts'
-import { JavaError, KEYWORDS, near, type Fault } from './lex.ts'
-import { CHECKED, ELSEWHERE, EXCEPTIONS, isReal, LIB, ROBOT_MORE, sigs, type Sig } from './lib.ts'
+import { JavaError, KEYWORDS, near, nearest, type Fault } from './lex.ts'
+import { CHECKED, ELSEWHERE, EXCEPTIONS, isReal, LIB, ROBOT_MORE, sigs, SYSTEM_MORE, type Sig } from './lib.ts'
 import { lastName, PRIMITIVES } from './parse.ts'
 
-const BOXES: Readonly<Record<string, string>> = { int: 'Integer', double: 'Double', boolean: 'Boolean', char: 'Character', long: 'Long', float: 'Float' }
-const UNBOX: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(BOXES).map(([a, b]) => [b, a]))
+const bare = <T,>(x: Record<string, T>): Readonly<Record<string, T>> => Object.assign(Object.create(null) as Record<string, T>, x)
+const BOXES = bare({ int: 'Integer', double: 'Double', boolean: 'Boolean', char: 'Character', long: 'Long', float: 'Float' })
+const UNBOX = bare(Object.fromEntries(Object.entries(BOXES).map(([a, b]) => [b, a])))
 export const isPrim = (t: string): boolean => PRIMITIVES.has(t)
 export const boxOf = (t: string): string => BOXES[t] ?? t
 /** The primitive inside a type, or null for a type with none. */
 export const unboxed = (t: string): string | null => (isPrim(t) ? t : UNBOX[t] ?? null)
-const RANK: Readonly<Record<string, number>> = { char: 0, int: 1, long: 2, float: 3, double: 4 }
+const RANK = bare({ char: 0, int: 1, long: 2, float: 3, double: 4 })
+/** Other languages' words for a type, and what to say to each: which word it isn't, never the one it is. */
+const OTHERS = bare({ integer: 'Java’s own word for a whole number is shorter than integer.', Interger: 'Java’s own word for a whole number is shorter than that.', bool: 'Java writes the word for true or false in full.', Bool: 'Java writes the word for true or false in full, in small letters.', str: 'Java writes the word for text in full, with a capital.' })
 const isNum = (t: string | null): t is string => t !== null && t in RANK
 const isWhole = (t: string | null): t is string => t === 'int' || t === 'char' || t === 'long'
 const widens = (from: string, to: string): boolean => from === to || (from in RANK && to in RANK && to !== 'char' && RANK[from] < RANK[to])
@@ -72,7 +75,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
       if (g[2] === '') return `${g[1]}<>`
       if (g[2].includes(',') && !g[2].includes('<')) return fail(pos, `${g[1]} holds one type of thing.`)
       const inner = real(g[2], pos)
-      if (isPrim(inner)) fail(pos, `Between < and > Java needs a class, not ${inner}. For ${inner} it’s ${boxOf(inner)}.`)
+      if (isPrim(inner)) fail(pos, `Between < and > Java needs a class, and ${inner} isn’t one: classes start with a capital. There’s one made to stand in for ${inner}.`)
       return `${g[1]}<${inner}>`
     }
     const parts = t.split('.')
@@ -85,7 +88,8 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
   }
   function unknownType(id: string, pos: number, among = typeNames()): never {
     if (ELSEWHERE.has(id)) beyond(pos, id)
-    const n = among.find((x) => near(id, x))
+    if (id in OTHERS) fail(pos, OTHERS[id], 'name')
+    const n = nearest(id, among)
     return fail(pos, n ? `Java doesn’t know the type ${id}. There is ${n}.` : `Java doesn’t know a type named ${id}.`, n ? 'name' : 'error')
   }
 
@@ -194,12 +198,11 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     for (let s = scope; s; s = s.up) here.push(...s.names.keys())
     const fields = [...outers(cls)].flatMap((c) => allNames(c.name)), methods = [...outers(cls)].flatMap((c) => allMethods(c.name))
     const names = call ? methods : [...here, ...fields, ...typeNames(), 'System', 'true', 'false', 'null', 'this']
-    const n = names.find((x) => near(id, x))
+    if (ELSEWHERE.has(id) || (call && cls.super && ROBOT_MORE.has(id))) beyond(pos, id)
+    const n = nearest(id, names)
     if (n) fail(pos, call ? `There’s no method named ${id}. There is ${n}.` : `Nothing here is named ${id}. There is ${n}.`, 'name')
-    if (ELSEWHERE.has(id)) beyond(pos, id)
     if (call && (here.includes(id) || fields.includes(id))) fail(pos, `${id} is a variable, not a method, so it takes no ( ).`)
     if (!call && methods.includes(id)) fail(pos, `${id} is a method. Calling it needs ( ) after its name.`)
-    if (call && methods.length && cls.super && ROBOT_MORE.has(id)) beyond(pos, id)
     return fail(pos, call ? `There’s no method named ${id} here.` : `Nothing here is named ${id}.`)
   }
 
@@ -218,7 +221,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
   }
 
   function fieldRef(e: Extract<Expr, { k: 'name' | 'field' }>, f: Field, self: boolean, pos: number): string {
-    if (!canSee(f.vis, f.owner)) fail(pos, f.vis === 'private' ? `${f.name} is private to ${lastName(f.owner)}, so nothing outside that class can use it.` : `${f.name} can’t be used from here.`)
+    if (!canSee(f.vis, f.owner)) fail(pos, f.vis === 'private' ? `${f.name} is private to ${lastName(f.owner)}, so nothing outside that class can use it.` : `${f.name} can’t be used from here.`, 'private')
     if (self && !f.static && still) fail(pos, `${f.name} belongs to an object, and static code has no object of its own.`)
     if (f.final && fieldState.get(f) === undefined) settle(f)
     if (self && initOf && initOf.owner === f.owner && initOf.static === f.static && f.p >= initOf.p && e.k === 'name') fail(pos, `${f.name} is used before the line that makes it.`)
@@ -354,15 +357,16 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
       if (f) { if (!f.static) fail(e.idp, `${e.id} belongs to an object of ${lastName(owner)}, not to the class itself.`); return fieldRef(e, f, false, e.idp) }
       const c = classes.get(owner)
       if (c?.consts.includes(e.id)) { e.ref = { k: 'lib', key: `enum ${owner}.${e.id}` }; return owner }
-      const t = LIB[owner]?.fields?.[e.id]
+      const own = LIB[owner]?.fields ?? {}, t = Object.hasOwn(own, e.id) ? own[e.id] : undefined
       if (t) { e.ref = { k: 'lib', key: `${owner}.${e.id}` }; const v = KNOWN[`${owner}.${e.id}`]; if (v !== undefined) e.c = v; return t }
-      const among = [...(c?.consts ?? []), ...(c ? allNames(owner) : []), ...Object.keys(LIB[owner]?.fields ?? {})], n = among.find((x) => near(e.id, x))
+      const among = [...(c?.consts ?? []), ...(c ? allNames(owner) : []), ...Object.keys(own)], n = nearest(e.id, among)
+      if (LIB[owner]?.more?.split(/\s+/).includes(e.id)) beyond(e.idp, `${owner}.${e.id}`)
       if (n) fail(e.idp, `${lastName(owner)} has no ${e.id}. It has ${n}.`, 'name')
       if (c && allMethods(owner).includes(e.id)) fail(e.idp, `${e.id} is a method. Calling it needs ( ) after its name.`)
       if (c?.lib && !cls.lib) beyond(e.idp, `${lastName(owner)}.${e.id}`)
       return fail(e.idp, `${lastName(owner)} has no ${e.id}.`)
     }
-    if (e.on.k === 'name' && e.on.id === 'System' && !lookup('System')) { if (e.id === 'out') return 'PrintStream'; const n = near(e.id, 'out'); return fail(e.idp, `System has no ${e.id}. Printing is System.out.`, n ? 'name' : 'error') }
+    if (e.on.k === 'name' && e.on.id === 'System' && !lookup('System')) { if (e.id === 'out') return 'PrintStream'; if (SYSTEM_MORE.has(e.id)) beyond(e.idp, `System.${e.id}`); const n = near(e.id, 'out'); return fail(e.idp, `System has no ${e.id}. Printing is System.out.`, n ? 'name' : 'error') }
     const t = value(e.on)
     if (isPrim(t)) fail(e.idp, `${cap(A(t))} is a plain value, with nothing after a dot.`)
     if (t.endsWith('[]')) {
@@ -375,7 +379,8 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if (classes.get(t)?.consts.includes(e.id)) { e.ref = { k: 'lib', key: `enum ${t}.${e.id}` }; return t }
     const has = classes.has(t) ? allMethods(t) : sigs(/^(Array)?List</.test(t) ? 'ArrayList' : t, 'own').map((s) => s.name)
     if (has.includes(e.id)) fail(e.idp, `${e.id} is a method. Calling it needs ( ) after its name.`)
-    const n = [...(classes.has(t) ? allNames(t) : []), ...has].find((x) => near(e.id, x))
+    if (classes.get(t)?.lib && !cls.lib && ROBOT_MORE.has(e.id)) beyond(e.idp, e.id)
+    const n = nearest(e.id, [...(classes.has(t) ? allNames(t) : []), ...has])
     if (n) fail(e.idp, `${cap(A(t))} has no ${e.id}. It has ${n}.`, 'name')
     if (classes.get(t)?.lib && !cls.lib) beyond(e.idp, `${say(t)}’s ${e.id}`)
     return fail(e.idp, `${cap(A(t))} has no ${e.id}.`)
@@ -476,7 +481,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
       if (e.sup) {
         if (still) fail(e.p, 'Static code has no object of its own, so there’s no super.')
         const ms = cls.super ? methodsIn(cls.super, e.id) : []
-        if (!ms.length) { if (['toString', 'equals'].includes(e.id)) beyond(e.p, `super.${e.id}`); const n = (cls.super ? allMethods(cls.super) : []).find((x) => near(e.id, x)); return fail(e.idp, cls.super ? `${lastName(cls.super)} has no method named ${e.id}.${n ? ` There is ${n}.` : ''}` : `${lastName(cls.name)} extends nothing, so there’s no super.${e.id}.`, n ? 'name' : 'error') }
+        if (!ms.length) { if (['toString', 'equals'].includes(e.id)) beyond(e.p, `super.${e.id}`); const n = nearest(e.id, cls.super ? allMethods(cls.super) : []); return fail(e.idp, cls.super ? `${lastName(cls.super)} has no method named ${e.id}.${n ? ` There is ${n}.` : ''}` : `${lastName(cls.name)} extends nothing, so there’s no super.${e.id}.`, n ? 'name' : 'error') }
         const m = choose(ms.map((x) => ({ params: x.params.map((p) => p.t), m: x })), args, e.p, e.id).m
         if (m.abstract) fail(e.p, `${e.id} in ${lastName(m.owner)} is abstract, so there’s nothing there to call.`)
         return own(e, m, false, false)
@@ -491,6 +496,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
       if (e.id === 'toString' && !still && !args.length) { e.on = { k: 'this', p: e.p, t: cls.name }; e.to = { k: 'lib', key: 'Object.toString()', params: [] }; return 'String' }
       return unknownName(e.id, e.p, true)
     }
+    if (e.on.k === 'name' && e.on.id === 'System' && !lookup('System')) { if (SYSTEM_MORE.has(e.id)) beyond(e.idp, `System.${e.id}`); fail(e.idp, `System has no method named ${e.id}. Printing is System.out.println(…).`) }
     const type = asType(e.on)
     if (type !== null) {
       e.on.t = 'type'
@@ -528,6 +534,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if (classes.has(t)) {
       // hardwareMap.get(DcMotor.class, "left") gives a DcMotor: its one type follows from what it's handed.
       if (t === 'HardwareMap' && e.id === 'get' && !cls.lib) {
+        if (args.length === 1 && args[0].t === 'String') beyond(e.idp, 'get with only a name')
         if (args.length !== 2 || args[0].k !== 'class' || (args[1].t !== 'String' && args[1].t !== 'null')) fail(e.p, args.length === 2 && args[0].t === 'String' ? 'get takes the kind of device first, like DcMotor.class, then its name.' : 'get takes the kind of device, like DcMotor.class, and its name in quotes.')
         const of = (args[0] as Extract<Expr, { k: 'class' }>).of
         if (want && !sub(of, want)) fail(e.p, `This gets ${A(of)}, and it goes into ${A(want)}.`)
@@ -556,7 +563,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
   }
   function lib(e: Extract<Expr, { k: 'call' }>, s: Sig): string { e.to = { k: 'lib', key: s.key, params: s.params }; return s.ret }
   function own(e: Extract<Expr, { k: 'call' }>, m: Method, virtual: boolean, self: boolean): string {
-    if (!canSee(m.vis, m.owner)) fail(e.idp, m.vis === 'private' ? `${m.name} is private to ${lastName(m.owner)}, so nothing outside that class can call it.` : `${m.name} can’t be called from here.`)
+    if (!canSee(m.vis, m.owner)) fail(e.idp, m.vis === 'private' ? `${m.name} is private to ${lastName(m.owner)}, so nothing outside that class can call it.` : `${m.name} can’t be called from here.`, 'private')
     if (!m.static && self && still) fail(e.p, `${m.name} belongs to an object, and static code has no object of its own.`)
     throwsOut(m.throws, e.p, m.name)
     e.to = target(m, virtual)
@@ -567,7 +574,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     const names = c ? allMethods(t) : [...new Set([...sigs(base, 'own'), ...sigs(base, 'static')].map((s) => s.name))]
     if (c ? c.lib && ROBOT_MORE.has(e.id) : isReal(base, e.id)) beyond(e.idp, e.id)
     if (c && ['hashCode', 'getClass', 'compareTo', 'clone', 'wait', 'notify'].includes(e.id)) beyond(e.idp, e.id)
-    const n = names.find((x) => near(e.id, x)), what = onType ? lastName(t) : cap(A(t))
+    const n = nearest(e.id, names), what = onType ? lastName(t) : cap(A(t))
     if (n) fail(e.idp, `${what} has no method named ${e.id}. It has ${n}.`, 'name')
     if (c && !onType && fieldIn(t, e.id)) fail(e.idp, `${e.id} is a field of ${A(t)}, not a method, so it takes no ( ).`)
     if (e.id === 'length' && isList(t)) fail(e.idp, 'A list has no length( ). It has size( ).')
@@ -616,7 +623,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     const c = classes.get(owner)!
     if (!c.ctors.length) { if (args.length) fail(pos, `${lastName(owner)} has no constructor that takes ${args.length === 1 ? 'a value' : 'values'}.`); return null }
     const m = choose(c.ctors.map((x) => ({ params: x.params.map((p) => p.t), m: x })), args, pos, lastName(owner)).m
-    if (!canSee(m.vis, m.owner)) fail(pos, `${lastName(owner)}’s constructor is private.`)
+    if (!canSee(m.vis, m.owner)) fail(pos, `${lastName(owner)}’s constructor is private, so nothing outside that class can use new on it.`, 'private')
     throwsOut(m.throws, pos, lastName(owner))
     return m
   }
@@ -695,7 +702,9 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
               if (!l) continue
               if (kind === 'enum') {
                 if (l.k === 'field') fail(l.p, `Inside this switch it’s only ${l.id}, without the enum’s name.`)
-                if (l.k !== 'name' || !c!.consts.includes(l.id)) { const id = l.k === 'name' ? l.id : 'this', n = c!.consts.find((x) => near(id, x)); fail(l.p, `${lastName(t)} has no ${id}.${n ? ` It has ${n}.` : ''}`, n ? 'name' : 'error') }
+                if (l.k === 'lit' && l.of === 'String') fail(l.p, `An enum’s names aren’t text, so they take no quotation marks${c!.consts.includes(String(l.v)) ? `: only ${String(l.v)}` : ''}.`)
+                if (l.wrap) fail(l.p, 'An enum’s name stands alone after case, with no ( ).')
+                if (l.k !== 'name' || !c!.consts.includes(l.id)) { const id = l.k === 'name' ? l.id : 'this', n = nearest(id, c!.consts); fail(l.p, `${lastName(t)} has no ${id}.${n ? ` It has ${n}.` : ''}`, n ? 'name' : 'error') }
                 l.t = t
                 l.c = (l as Extract<Expr, { k: 'name' }>).id
               } else {
@@ -775,7 +784,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
       const up = above.flatMap((s) => methodsIn(s, m.name)).filter((x) => sameParams(x, m) && (x.vis !== 'private'))
       const obj = m.name === 'toString' && !m.params.length ? 'String' : m.name === 'equals' && m.params.length === 1 && m.params[0].t === 'Object' ? 'boolean' : m.name === 'hashCode' && !m.params.length ? 'int' : null
       if (m.override && !up.length && !obj) {
-        const n = above.flatMap(allMethods).find((x) => near(m.name, x)), same = above.flatMap(allMethods).includes(m.name)
+        const n = nearest(m.name, above.flatMap(allMethods)), same = above.flatMap(allMethods).includes(m.name)
         fail(m.p, `@Override says ${m.name} replaces a method from above, and ${same ? 'no version there takes the same things' : 'there’s none with that name'}.${n ? ` There is ${n}.` : ''}`, n ? 'name' : 'error')
       }
       if (obj && !m.static) { if (m.ret !== obj) fail(m.p, `Every class has a ${m.name} that gives back ${A(obj)}, so this one has to as well.`); if (m.vis !== 'public') fail(m.p, `${m.name} is public everywhere, so it has to be public here.`) }
@@ -783,7 +792,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
         if (x.final) fail(m.p, `${m.name} is final in ${lastName(x.owner)}, so it can’t be replaced.`)
         if (x.static !== m.static) fail(m.p, `${m.name} is ${x.static ? '' : 'not '}static in ${lastName(x.owner)}, so it has to be the same here.`)
         if (x.ret !== m.ret && !(sub(m.ret, x.ret) && !isPrim(m.ret) && m.ret !== 'void')) fail(m.p, `${m.name} gives back ${x.ret === 'void' ? 'nothing' : A(x.ret)} in ${lastName(x.owner)}, so it has to here too.`)
-        if (VIS[m.vis] < VIS[x.vis]) fail(m.p, `${m.name} is ${x.vis} in ${lastName(x.owner)}, so it has to be ${x.vis} here.`)
+        if (VIS[m.vis] < VIS[x.vis]) fail(m.p, `${m.name} is ${x.vis} in ${lastName(x.owner)}, so it has to be ${x.vis} here.`, 'private')
         for (const t of m.throws) if (CHECKED.has(t) && !x.throws.some((y) => sub(t, y))) fail(m.p, `${m.name} in ${lastName(x.owner)} doesn’t throw ${t}, so this one can’t.`)
       }
     }

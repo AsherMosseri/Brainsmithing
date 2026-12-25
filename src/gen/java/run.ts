@@ -2,9 +2,11 @@
 // text and boxed numbers that are objects with an identity, arguments worked
 // out left to right, and the same errors in the same places. It walks the tree;
 // nothing is ever turned into JavaScript. After STEPS steps it gives up, so a
-// loop that never ends can't hang the page.
+// loop that never ends can't hang the page, and it stops at a text or a list far
+// bigger than any lesson needs, so one that grows can't fill its memory.
 
 import type { Class, Const, Expr, Method, Stmt, Target } from './ast.ts'
+import { JavaError } from './lex.ts'
 import { EXCEPTIONS } from './lib.ts'
 import { lastName } from './parse.ts'
 import { fixed, primText } from './text.ts'
@@ -13,7 +15,7 @@ import { arith, boxOf, change, compare, convert, elementOf, isPrim, setText, shi
 setText(primText)
 
 export const STEPS = 200_000
-const DEEP = 300, LONG = 20_000
+const DEEP = 300, LONG = 20_000, BIG = 20_000
 
 class Str { readonly s: string; constructor(s: string) { this.s = s } }
 class Box { readonly t: string; readonly v: Const; constructor(t: string, v: Const) { this.t = t; this.v = v } }
@@ -26,7 +28,7 @@ type V = number | bigint | boolean | Str | Box | Arr | List | Obj | Exc | null |
 
 /** Java stopped with an error. */
 class Thrown extends Error { readonly x: Exc; p: number; placed = false; constructor(t: string, msg: string | null, p: number) { super(t); this.x = new Exc(t, msg); this.p = p } }
-class Endless extends Error { readonly p: number; constructor(p: number) { super('endless'); this.p = p } }
+class Endless extends Error { readonly p: number; readonly big: boolean; constructor(p: number, big = false) { super('endless'); this.p = p; this.big = big } }
 
 export interface Ran {
   out: string
@@ -34,10 +36,14 @@ export interface Ran {
   err?: { name: string; msg: string | null; p: number }
   /** Where it was when it had gone on far too long. */
   endless?: number
+  /** Where it made something bigger than this holds. */
+  big?: number
 }
 /** Told each time a variable gets a value, for a trace. */
 export type Watch = (name: string, value: string, p: number) => void
 
+/** One % code of a format: "%-6.2f". */
+interface Code { text: string; flags: string; width: number | null; prec: number | null; c: string }
 type Frame = { v: V[]; self: Obj | null; ret: string }
 const BREAK = 1, CONTINUE = 2, RETURN = 3
 
@@ -46,7 +52,10 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
   const words = new Map<string, Str>(), small = new Map<string, Box>(), statics = new Map<string, V>(), ready = new Set<string>(), enums = new Map<string, Obj[]>()
   const word = (s: string): Str => { let w = words.get(s); if (!w) words.set(s, w = new Str(s)); return w }
   const oops = (t: string, msg: string | null, p: number): never => { throw new Thrown(t, msg, p) }
-  const tick = (p: number): void => { if (++steps > STEPS) throw new Endless(p) }
+  const tick = (p: number, n = 1): void => { steps += n; if (steps > STEPS) throw new Endless(p) }
+  /** Making or reading something long takes as many steps as it's long, give or take. */
+  const weigh = (p: number, n: number): void => { if (n > BIG) throw new Endless(p, true); if (n > 64) tick(p, n >> 4) }
+  const made = (s: string, p: number): Str => { weigh(p, s.length); return new Str(s) }
   const say = (s: string, p: number): void => { out += s; if (out.length > LONG) throw new Endless(p) }
 
   // ---------- values ----------
@@ -80,6 +89,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
     if (v === null || v === undefined) return 'null'
     if (v instanceof Str) return v.s
     if (v instanceof Box) return primText(v.v, unboxed(v.t)!)
+    if (v instanceof List) weigh(p, v.a.length * 4)
     if (v instanceof List) return `[${v.a.map((x) => (x === v ? '(this Collection)' : text(x, p))).join(', ')}]`
     if (v instanceof Arr) return `${{ 'int[]': '[I', 'double[]': '[D', 'boolean[]': '[Z', 'char[]': '[C', 'long[]': '[J', 'float[]': '[F' }[v.t] ?? `[L${v.t.slice(0, -2)};`}@…`
     if (v instanceof Exc) return `java.lang.${v.t}${v.msg === null ? '' : `: ${v.msg}`}`
@@ -96,7 +106,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
   function same(a: V, b: V, p: number): boolean {
     if (a === b) return true
     if (a === null || a === undefined || b === null || b === undefined) return false
-    if (a instanceof Str) return b instanceof Str && a.s === b.s
+    if (a instanceof Str) { weigh(p, a.s.length); return b instanceof Str && a.s === b.s }
     if (a instanceof Box) return b instanceof Box && a.t === b.t && Object.is(a.v, b.v)
     if (a instanceof List) return b instanceof List && a.a.length === b.a.length && a.a.every((x, i) => same(x, b.a[i], p))
     if (a instanceof Obj) { const m = find(a.c, 'equals', ['Object']); if (m) return invoke(m, a, [b], p) as boolean }
@@ -274,9 +284,9 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
         if (e.init) return new Arr(e.t, e.init.map((x) => ev2(x, fr, e.t.slice(0, -2))))
         const dims = e.dims.map((d) => conv(ev(d, fr), d.t, 'int', d.p) as number), bad = dims.find((n) => n < 0)
         if (bad !== undefined) oops('NegativeArraySizeException', String(bad), e.p)
+        if (dims.reduce((a, b) => a * b, 1) > BIG) throw new Endless(e.p, true)
         const fill = (t: string, k: number): V => {
           if (k === dims.length) return zero(t)
-          if (dims[k] > STEPS) throw new Endless(e.p)
           const el = t.slice(0, -2)
           return new Arr(t, Array.from({ length: dims[k] }, () => { tick(e.p); return fill(el, k + 1) }))
         }
@@ -308,7 +318,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
         const at = place(e.to, fr)
         if (e.op === '=') { const v = ev2(e.x, fr, at.t); at.set(v); return v }
         const op = e.op.slice(0, -1), old = at.get()
-        if (op === '+' && at.t === 'String') { const v = new Str(text(old, e.p) + show(ev(e.x, fr), e.x.t, e.x.p)); at.set(v); return v }
+        if (op === '+' && at.t === 'String') { const v = made(text(old, e.p) + show(ev(e.x, fr), e.x.t, e.x.p), e.p); at.set(v); return v }
         const u = unboxed(at.t)!, w = unboxed(e.x.t)!, n = conv(old, at.t, u, e.p) as Const, m = conv(ev(e.x, fr), e.x.t, w, e.x.p) as Const
         let r: Const
         if (u === 'boolean') r = op === '&' ? Boolean(n && m) : op === '|' ? Boolean(n || m) : n !== m
@@ -349,7 +359,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
     if (op === '&&') return yes(a, fr) && yes(b, fr)
     if (op === '||') return yes(a, fr) || yes(b, fr)
     const x = ev(a, fr), y = ev(b, fr)
-    if (e.t === 'String') { const l = show(x, a.t, a.p); return new Str(l + show(y, b.t, b.p)) }
+    if (e.t === 'String') { const l = show(x, a.t, a.p); return made(l + show(y, b.t, b.p), e.p) }
     if ((op === '==' || op === '!=') && !isPrim(a.t) && !isPrim(b.t)) return (x === y) === (op === '==')
     const u = unboxed(a.t)!, v = unboxed(b.t)!, l = conv(x, a.t, u, a.p) as Const, r = conv(y, b.t, v, b.p) as Const
     if (u === 'boolean') return op === '==' ? l === r : op === '!=' ? l !== r : op === '&' ? Boolean(l && r) : op === '|' ? Boolean(l || r) : l !== r
@@ -389,53 +399,93 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
 
   // ---------- Java's own methods ----------
 
+  /**
+   * String.format and printf, by Java's own rules: every code is looked at before
+   * anything is written, and what doesn't go together is an error with a name of its
+   * own. printf has already written what came before a part whose value is wrong.
+   */
   function format(args: V[], p: number, each: (s: string) => void = () => undefined): string {
     if (args[0] === null) oops('NullPointerException', null, p)
-    const f = (args[0] as Str).s
-    let n = 0, done = 0
-    // printf has already printed what came before a part that goes wrong.
-    const s = f.replace(/%([-+0 ,#(]*)(\d+)?(?:\.(\d+))?([a-zA-Z%])/g, (_, flags: string, width: string | undefined, prec: string | undefined, c: string, at: number) => {
-      each(f.slice(done, at))
-      done = at + _.length
-      const part = ((): string => {
-      if (c === '%') return '%'
-      if (c === 'n') return '\n'
-      if (!'dfsbc'.includes(c)) oops('UnknownFormatConversionException', `Conversion = '${c}'`, p)
-      if (++n >= args.length) oops('MissingFormatArgumentException', `Format specifier '${_}'`, p)
-      const v = args[n], b = v instanceof Box ? v : null
-      const wrong = (): never => oops('IllegalFormatConversionException', `${c} != java.lang.${b?.t ?? (v instanceof Str ? 'String' : 'Object')}`, p)
-      let s: string
-      if (c === 's') { s = text(v, p); if (prec !== undefined) s = s.slice(0, Number(prec)) }
-      else if (c === 'b') s = v === null ? 'false' : b?.t === 'Boolean' ? String(b.v) : 'true'
-      else if (v === null) s = c === 'f' && prec !== undefined ? 'null'.slice(0, Number(prec)) : 'null'
-      else if (c === 'c') s = b?.t === 'Character' || b?.t === 'Integer' ? String.fromCharCode(b.v as number) : wrong()
-      else {
-        if (!b || (c === 'd' ? b.t !== 'Integer' && b.t !== 'Long' : b.t !== 'Double' && b.t !== 'Float')) wrong()
-        const x = Number(b!.v)
-        s = c === 'd' ? String(b!.v) : Number.isFinite(x) ? fixed(b!.t === 'Float' ? Number(primText(b!.v, 'float')) : x, prec === undefined ? 6 : Number(prec)) : primText(b!.v, 'double')
-        if (flags.includes(',')) s = s.replace(/\d+/, (d) => d.replace(/\B(?=(\d{3})+$)/g, ','))
-        if (flags.includes('+') && !s.startsWith('-')) s = `+${s}`
-        if (flags.includes('0') && width) { const neg = /^[-+]/.exec(s)?.[0] ?? ''; s = neg + s.slice(neg.length).padStart(Number(width) - neg.length, '0') }
-      }
-      return width ? (flags.includes('-') ? s.padEnd(Number(width)) : s.padStart(Number(width))) : s
-      })()
-      each(part)
-      return part
-    })
-    each(f.slice(done))
+    const f = (args[0] as Str).s, parts: (string | Code)[] = []
+    for (let i = 0; i < f.length;) {
+      const cut = f.indexOf('%', i)
+      if (cut < 0) { parts.push(f.slice(i)); break }
+      if (cut > i) parts.push(f.slice(i, cut))
+      const m = /^%(\d+\$|<)?([-#+ 0,(]*)(\d+)?(?:\.(\d+))?([tT]?[a-zA-Z%])/.exec(f.slice(cut))
+      if (!m) return oops('UnknownFormatConversionException', `Conversion = '${/^%[-#+ 0,(]*\d*(\.?)/.exec(f.slice(cut))?.[1] || '%'}'`, p)
+      if (m[1]) throw new JavaError(p, 'This page’s Java reader doesn’t know % codes that pick their value by number. They’re fine in real Java, so it isn’t counted. Try it another way.', 'beyond')
+      const c: Code = { text: m[0], flags: m[2], width: m[3] === undefined ? null : Number(m[3]), prec: m[4] === undefined ? null : Number(m[4]), c: m[5] }
+      sound(c, p)
+      parts.push(c)
+      i = cut + m[0].length
+    }
+    let n = 0, s = ''
+    const put = (x: string) => { s += x; weigh(p, s.length); each(x) }
+    for (const x of parts) put(typeof x === 'string' ? x : x.c === 'n' ? '\n' : x.c === '%' ? wide('%', x, p) : ++n < args.length ? wide(value(x, args[n], p), x, p) : oops('MissingFormatArgumentException', `Format specifier '${x.text}'`, p))
     return s
+  }
+  /** What Java won't have in one % code, whatever its value is. */
+  function sound({ text: t, flags, width, prec, c }: Code, p: number): void {
+    const has = (x: string) => flags.includes(x), bad = (xs: string) => { for (const x of xs) if (has(x)) oops('FormatFlagsConversionMismatchException', `Conversion = ${c}, Flags = ${x}`, p) }
+    const twice = [...flags].find((x, i) => flags.indexOf(x) !== i)
+    if (twice) oops('DuplicateFormatFlagsException', `Flags = '${twice}'`, p)
+    if (!/^[dfsbcn%xXoheEgGaASBCHtT]/.test(c)) oops('UnknownFormatConversionException', `Conversion = '${c}'`, p)
+    if (!'dfsbcn%'.includes(c)) throw new JavaError(p, `This page’s Java reader doesn’t know %${c} yet. It’s fine in real Java, so it isn’t counted. Try it another way.`, 'beyond')
+    const lost = () => oops('MissingFormatWidthException', t, p)
+    if (c === '%' || c === 'n') {
+      if (prec !== null) oops('IllegalFormatPrecisionException', String(prec), p)
+      if (c === 'n' && width !== null) oops('IllegalFormatWidthException', String(width), p)
+      if (flags && (c === 'n' || flags !== '-')) oops('IllegalFormatFlagsException', `Flags = '${flags}'`, p)
+      if (flags && width === null) lost()
+      return
+    }
+    if (c === 'd' || c === 'f') {
+      if (width === null && (has('-') || has('0'))) lost()
+      if ((has('+') && has(' ')) || (has('-') && has('0'))) oops('IllegalFormatFlagsException', `Flags = '${flags}'`, p)
+      if (c === 'd' && prec !== null) oops('IllegalFormatPrecisionException', String(prec), p)
+      if (c === 'd') bad('#')
+      return
+    }
+    if (c === 'c' && prec !== null) oops('IllegalFormatPrecisionException', String(prec), p)
+    if (c === 'c') bad('+ 0,(')
+    if (c !== 's') bad('#')
+    if (has('-') && width === null) lost()
+    bad('+ 0,(')
+  }
+  const wide = (s: string, { flags, width }: Code, p: number): string => { if (width === null) return s; weigh(p, width); return flags.includes('-') ? s.padEnd(width) : s.padStart(width) }
+  function value({ flags, width, prec, c }: Code, v: V, p: number): string {
+    const b = v instanceof Box ? v : null, wrong = (): never => oops('IllegalFormatConversionException', `${c} != java.lang.${b?.t ?? (v instanceof Str ? 'String' : 'Object')}`, p)
+    const cut = (s: string) => (prec === null ? s : s.slice(0, prec))
+    if (c === 's') { if (flags.includes('#')) oops('FormatFlagsConversionMismatchException', 'Conversion = s, Flags = #', p); return cut(text(v, p)) }
+    if (c === 'b') return cut(v === null ? 'false' : b?.t === 'Boolean' ? String(b.v) : 'true')
+    if (v === null) return c === 'f' ? cut('null') : 'null'
+    if (c === 'c') {
+      if (b?.t === 'Integer' && ((b.v as number) < 0 || (b.v as number) > 0x10ffff)) oops('IllegalFormatCodePointException', `Code point = 0x${((b.v as number) >>> 0).toString(16)}`, p)
+      return b?.t === 'Character' ? String.fromCharCode(b.v as number) : b?.t === 'Integer' ? String.fromCodePoint(b.v as number) : wrong()
+    }
+    if (!b || (c === 'd' ? b.t !== 'Integer' && b.t !== 'Long' : b.t !== 'Double' && b.t !== 'Float')) return wrong()
+    const x = Number(b.v), real = c === 'd' || Number.isFinite(x), below = x < 0 || Object.is(x, -0)
+    if (prec !== null) weigh(p, prec)
+    let s = c === 'd' ? String(b.v).replace('-', '') : real ? fixed(Math.abs(b.t === 'Float' ? Number(primText(b.v, 'float')) : x), prec ?? 6) : Number.isNaN(x) ? 'NaN' : 'Infinity'
+    if (flags.includes(',') && real) s = s.replace(/^\d+/, (d) => d.replace(/\B(?=(\d{3})+$)/g, ','))
+    if (flags.includes('#') && c === 'f' && prec === 0 && real) s += '.'
+    if (Number.isNaN(x)) return s
+    const [front, back] = below ? (flags.includes('(') ? ['(', ')'] : ['-', '']) : [flags.includes('+') ? '+' : flags.includes(' ') ? ' ' : '', '']
+    if (flags.includes('0') && real) s = s.padStart(width! - front.length - back.length, '0')
+    return front + s + back
   }
 
   function own(key: string, on: V, a: V[], p: number): V {
     const dot = key.indexOf('.'), cls = key.slice(0, dot), m = key.slice(dot + 1), name = m.split('(')[0]
     if (cls === 'enum') return name === 'ordinal' ? (on as Obj).ord : word((on as Obj).name!)
     switch (cls) {
-      case 'String': return string(name, m, on as Str, a, p)
+      case 'String': return string(name, on as Str, a, p)
       case 'Math': return mathOf(name, m, a, p)
       case 'ArrayList': return list(name, m, on as List, a, p)
       case 'Arrays': {
         if (name === 'asList') { const l = new List(); l.a = a; l.fixed = true; return l }
         const arr = a[0] as Arr | null
+        if (arr) { weigh(p, arr.a.length); tick(p, arr.a.length) }
         if (name === 'toString') return new Str(arr === null ? 'null' : `[${arr.a.map((x) => show(x, arr.t.slice(0, -2), p)).join(', ')}]`)
         if (arr === null) return oops('NullPointerException', null, p)
         if (name === 'fill') { arr.a.fill(a[1]); return undefined }
@@ -450,10 +500,11 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
   }
   const order = (x: string, y: string): number => { for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x.charCodeAt(i) - y.charCodeAt(i); return x.length - y.length }
 
-  function string(name: string, m: string, on: Str | null, a: V[], p: number): V {
+  function string(name: string, on: Str | null, a: V[], p: number): V {
     if (name === 'valueOf') return a[0] as Str
     const s = on!.s, arg = (i: number): string => (a[i] === null ? oops('NullPointerException', null, p) : a[i] instanceof Str ? (a[i] as Str).s : String.fromCharCode(a[i] as number))
-    const made = (r: string): Str => (r === s ? on! : new Str(r))
+    const as = (r: string): Str => (r === s ? on! : made(r, p))
+    if (name !== 'length' && name !== 'charAt') weigh(p, s.length)
     switch (name) {
       case 'length': return s.length
       case 'charAt': { const i = a[0] as number; return i < 0 || i >= s.length ? oops('StringIndexOutOfBoundsException', `Index ${i} out of bounds for length ${s.length}`, p) : s.charCodeAt(i) }
@@ -464,18 +515,18 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
       case 'substring': {
         const from = a[0] as number, to = a.length > 1 ? a[1] as number : s.length
         if (from < 0 || to > s.length || from > to) oops('StringIndexOutOfBoundsException', `begin ${from}, end ${to}, length ${s.length}`, p)
-        return made(s.slice(from, to))
+        return as(s.slice(from, to))
       }
       case 'indexOf': return s.indexOf(arg(0), (a[1] as number | undefined) ?? 0)
       case 'lastIndexOf': return s.lastIndexOf(arg(0))
       case 'contains': return s.includes(arg(0))
       case 'startsWith': return s.startsWith(arg(0))
       case 'endsWith': return s.endsWith(arg(0))
-      case 'toUpperCase': return made(s.toUpperCase())
-      case 'toLowerCase': return made(s.toLowerCase())
-      case 'trim': return made(s.replace(/^[\0-\x20]+|[\0-\x20]+$/g, '')) // eslint-disable-line no-control-regex
-      case 'replace': return m.startsWith('replace(char') ? made(s.replaceAll(arg(0), () => arg(1))) : made(s.replaceAll(arg(0), () => arg(1)))
-      case 'concat': { const t = arg(0); return t === '' ? on : new Str(s + t) }
+      case 'toUpperCase': return as(s.toUpperCase())
+      case 'toLowerCase': return as(s.toLowerCase())
+      case 'trim': return as(s.replace(/^[\0-\x20]+|[\0-\x20]+$/g, '')) // eslint-disable-line no-control-regex
+      case 'replace': { const a0 = arg(0), a1 = arg(1); weigh(p, a1.length > a0.length ? s.length * (a1.length + 1) : s.length); return as(s.replaceAll(a0, () => a1)) }
+      case 'concat': { const t = arg(0); return t === '' ? on : made(s + t, p) }
       case 'toCharArray': return new Arr('char[]', [...s].map((c) => c.charCodeAt(0)))
       default: return on
     }
@@ -487,7 +538,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
     switch (name) {
       case 'size': return n
       case 'isEmpty': return n === 0
-      case 'add': tick(p); on.mod++; if (a.length === 1) { on.a.push(a[0]); return true } if ((a[0] as number) < 0 || (a[0] as number) > n) oops('IndexOutOfBoundsException', `Index: ${a[0]}, Size: ${n}`, p); on.a.splice(a[0] as number, 0, a[1]); return undefined
+      case 'add': weigh(p, n + 1); tick(p); on.mod++; if (a.length === 1) { on.a.push(a[0]); return true } if ((a[0] as number) < 0 || (a[0] as number) > n) oops('IndexOutOfBoundsException', `Index: ${a[0]}, Size: ${n}`, p); tick(p, n >> 6); on.a.splice(a[0] as number, 0, a[1]); return undefined
       case 'get': return on.a[at(a[0] as number, n)]
       case 'set': { const i = at(a[0] as number, n), old = on.a[i]; on.a[i] = a[1]; return old }
       case 'remove': {
@@ -499,7 +550,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
         return true
       }
       case 'clear': on.mod++; on.a = []; return undefined
-      case 'contains': return on.a.some((x) => same(a[0], x, p))
+      case 'contains': weigh(p, n); return on.a.some((x) => same(a[0], x, p))
       case 'indexOf': return on.a.findIndex((x) => same(a[0], x, p))
       case 'lastIndexOf': return on.a.findLastIndex((x) => same(a[0], x, p))
       case 'equals': return same(on, a[0], p)
@@ -577,7 +628,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
     return { out }
   } catch (x) {
     if (x instanceof Thrown) return { out, err: { name: x.x.t, msg: x.x.msg, p: x.p } }
-    if (x instanceof Endless) return { out, endless: x.p }
+    if (x instanceof Endless) return x.big ? { out, big: x.p } : { out, endless: x.p }
     // The browser's own stack ran out first: the same thing as far as the program goes.
     if (x instanceof RangeError) return { out, endless: 0 }
     throw x

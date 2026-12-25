@@ -35,6 +35,8 @@ export interface Code {
 }
 export interface Draft extends Code {
   ask: string
+  /** In a problem to fix: taking the line out altogether can be the answer, so an empty line can be checked. */
+  drop?: boolean
   /** Where to look: the last hint. */
   look?: string
   /** Why the answer is so, once it's known. */
@@ -65,6 +67,8 @@ export interface Unit { title: string; skills: readonly Skill[] }
 
 /** Lines that print variables by name, for a program's hidden end: out('best') prints "best = 6". */
 export const out = (...names: string[]): string => names.map((n) => `System.out.println("${n.replace(/"/g, '\\"')} = " + ${/^\w+(\(.*\))?$/.test(n) ? n : `(${n})`});`).join('\n')
+/** For a line that joins two values, before the lesson on joining text. */
+export const ONE_LINE = 'The + " " + puts both on one line, with a space between.'
 /** A few whole numbers, all different, in no order. */
 export function some(r: Rng, n: number, lo: number, hi: number): number[] {
   const got = new Set<number>()
@@ -77,5 +81,7 @@ export function cases(r: Rng, n: number, make: (r: Rng, i: number) => string): s
   for (let i = 0, tries = 0; got.size < n && tries < 60; tries++) { const s = make(r, i); if (!got.has(s)) { got.add(s); i++ } }
   return [...got]
 }
+/** Each number, and the whole ones just under and just over it: where < and <= part ways. */
+export const around = (...ns: number[]): string[] => [...new Set(ns.flatMap((n) => [n - 1, n, n + 1]))].map(String)
 /** Words one after another: "3, 5 and 9". */
 export const listed = (xs: readonly (string | number)[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)

@@ -9,7 +9,7 @@ interface Node {
   p: number
 }
 /** `t` and `c` are filled in by the checker (typed.ts). */
-interface ENode extends Node { t: string; c?: Const }
+interface ENode extends Node { t: string; c?: Const; /** Written inside ( ). */ wrap?: true }
 
 export type Expr =
   | (ENode & { k: 'lit'; v: Const | null; of: string })

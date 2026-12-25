@@ -11,6 +11,8 @@ export type Fault =
   | 'pair'
   /** A name or a word a letter or a capital away from one that's there. */
   | 'name'
+  /** Hidden, or less public, than the code around it needs. */
+  | 'private'
   /** Fine in real Java, perhaps, but more than this reader knows. Never counted against anyone. */
   | 'beyond'
   | 'error'
@@ -110,7 +112,7 @@ function number(src: string, at: number, out: Tok[]): number {
   const real = !special && /[.eE]/.test(text), suffix = src[end] ?? ''
   let t: 'int' | 'long' | 'float' | 'double' = real ? 'double' : 'int'
   if (/[lL]/.test(suffix) && !real) { t = 'long'; end++ } else if (/[fF]/.test(suffix) && !special) { t = 'float'; end++ } else if (/[dD]/.test(suffix) && !special) { t = 'double'; end++ }
-  if (/[\w$]/.test(src[end] ?? '')) throw new JavaError(at, 'A name can’t start with a digit.')
+  if (/[\w$]/.test(src[end] ?? '')) throw new JavaError(at, `Java can’t read ${/^[\w$.]+/.exec(rest)![0]}. A name can’t start with a digit, and multiplying needs its *.`)
   text = text.replace(/_/g, '')
   if (t === 'int' || t === 'long') {
     if (/^0\d/.test(text)) {
@@ -127,10 +129,16 @@ function number(src: string, at: number, out: Tok[]): number {
   return end
 }
 
+const plain = (s: string): string => s.toLowerCase().replace(/_/g, '')
+/** The name that was probably meant: one that differs only in its capitals before one that's a letter off. */
+export function nearest(id: string, names: Iterable<string>): string | undefined {
+  const all = [...names].filter((x) => x !== id)
+  return all.find((x) => x.toLowerCase() === id.toLowerCase()) ?? all.find((x) => plain(x) === plain(id)) ?? all.find((x) => near(id, x))
+}
 /** Whether two names are a capital, a letter, or two swapped letters apart. */
 export function near(a: string, b: string): boolean {
   if (a === b) return false
-  if (a.toLowerCase().replace(/_/g, '') === b.toLowerCase().replace(/_/g, '')) return true
+  if (plain(a) === plain(b)) return true
   if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false
   let i = 0
   while (i < a.length && a[i] === b[i]) i++

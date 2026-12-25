@@ -86,7 +86,9 @@ export interface Whole { src: string; cases: number; from: number; to: number }
 export function whole(c: Code, code: string): Whole {
   const given = c.given ?? '', cases = c.cases ?? [''], throws = c.robot ? ' throws InterruptedException' : ''
   const go = (body: string) => `static void go(${given})${throws} {\n${body}\n}`
-  const calls = cases.map((x, i) => `static void case${i}()${throws} { go(${x}); }`).join('\n')
+  // Text is handed over as an object of its own, so == never passes for equals by luck.
+  const fresh = (x: string) => splitArgs(x).map((v) => v.replace(/^"(?:[^"\\]|\\.)*"$/, 'new String($&)')).join(', ')
+  const calls = cases.map((x, i) => `static void case${i}()${throws} { go(${fresh(x)}); }`).join('\n')
   const [open, close] = c.inside ? [`${c.inside[0]}\n`, `\n${c.inside[1]}`] : ['', '']
   const [top, end] = !c.level || c.level === 'body' ? [`class Main {\n${calls}\nstatic void go(${given})${throws} {\n`, `\n${c.run ?? ''}\n}\n}`]
     : c.level === 'method' ? ['class Main {\n', `\n${calls}\n${go(c.run ?? '')}\n}`]

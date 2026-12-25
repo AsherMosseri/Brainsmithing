@@ -1,4 +1,4 @@
-import { some, type Unit } from '../kit.ts'
+import { around, some, type Unit } from '../kit.ts'
 
 const ENUMS = [['Light', ['RED', 'YELLOW', 'GREEN']], ['Claw', ['OPEN', 'CLOSED', 'HALF']], ['Gear', ['LOW', 'MIDDLE', 'HIGH']], ['Side', ['LEFT', 'CENTER', 'RIGHT']], ['Phase', ['WAIT', 'RUN', 'DONE']]] as const
 const KINDS = [['Robot', 'made'], ['Ticket', 'sold'], ['Match', 'played'], ['Badge', 'printed']] as const
@@ -14,14 +14,14 @@ export const U09: Unit = {
       make: {
         blank: [
           (r) => { const [c, n] = r.pick(KINDS); return { ask: `${n} should count every ${c}, all together. Fill in the blank with one word.`, level: 'class', code: `class ${c} {\n  «static» int ${n} = 0;\n  ${c}() {\n    ${n}++;\n  }\n}`, run: `new ${c}();\nnew ${c}();\nnew ${c}();\nSystem.out.println(new ${c}().${n});`, look: 'The word that makes one copy for the whole class.' } },
-          (r) => { const n = r.pick(['twice', 'area', 'half']), k = r.int(5, 20); return { ask: `${n} is a static method of the class Tools. Call it with ${k * 2}. Fill in the blank.`, level: 'class', code: `class Tools {\n  static int ${n}(int n) {\n    return n ${n === 'half' ? '/ 2' : '* 2'};\n  }\n}\nclass Test {\n  static void go() {\n    int x = «Tools.${n}(${k * 2})»;\n    System.out.println(x);\n  }\n}`, run: 'Test.go();', look: 'No object is needed: the class’s name goes before the dot.' } },
+          (r) => { const n = r.pick(['twice', 'bumped', 'lowered']), k = r.int(5, 20); return { ask: `${n} is a static method of the class Tools. Call it with ${k * 2}. Fill in the blank.`, level: 'class', code: `class Tools {\n  static int ${n}(int n) {\n    return n ${n === 'twice' ? '* 2' : n === 'bumped' ? '+ 5' : '- 5'};\n  }\n}\nclass Test {\n  static void go() {\n    int x = «Tools.${n}(${k * 2})»;\n    System.out.println(x);\n  }\n}`, run: 'Test.go();', look: 'No object is needed: the class’s name goes before the dot.' } },
         ],
         order: [
           (r) => { const [c, n] = r.pick(KINDS); return { ask: `Put these in order to write a class that counts its objects, with a static method that gives the count back. Fill in the blank.`, level: 'class', code: `class ${c} {\nprivate static int ${n} = 0;\n${c}() {\n«${n}++»;\n}\nstatic int count() {\nreturn ${n};\n}\n}`, run: `new ${c}();\nnew ${c}();\nSystem.out.println(${c}.count());`, look: 'The count goes up inside the constructor, and return sits inside count.' } },
         ],
         write: [
           (r) => { const [c, n] = r.pick(KINDS); return { ask: `Write the field: an int named ${n}, starting at 0, with one copy for the whole class.`, level: 'class', code: `class ${c} {\n  «static int ${n} = 0;»\n  ${c}() {\n    ${n}++;\n  }\n}`, run: `new ${c}();\nnew ${c}();\nSystem.out.println(${c}.${n});` } },
-          () => ({ ask: 'Write one line that makes an int named big, holding the larger of a and b. Use a method of Math.', given: 'int a, int b', cases: ['4, 9', '7, 2'], code: '«int big = Math.max(a, b);»', run: 'System.out.println("big = " + big);', form: { has: ['Math . max'], say: 'This one asks for a method of Math.' } }),
+          () => ({ ask: 'Write one line that makes an int named big, holding the larger of a and b. Use a method of Math.', given: 'int a, int b', cases: ['4, 9', '7, 2', '-5, -3'], code: '«int big = Math.max(a, b);»', run: 'System.out.println("big = " + big);', form: { has: ['Math . max'], say: 'This one asks for a method of Math.' } }),
           (r) => { const [c, n] = r.pick(KINDS); return { ask: `Write one line that prints the class ${c}’s static field ${n}.`, level: 'class', code: `class ${c} {\n  static int ${n} = ${r.int(3, 40)};\n}\nclass Test {\n  static void go() {\n    «System.out.println(${c}.${n});»\n  }\n}`, run: 'Test.go();' } },
         ],
         fix: [
@@ -41,7 +41,7 @@ export const U09: Unit = {
       make: {
         blank: [
           (r) => { const n = r.pick(['MAX_SPEED', 'TOP_LEVEL', 'TEAM_SIZE', 'ROUNDS']), k = r.int(5, 90); return { ask: 'This value must never change. Fill in the blank with one word.', level: 'class', code: `class Rules {\n  static «final» int ${n} = ${k};\n}`, run: `System.out.println(Rules.${n});`, form: { has: ['final'], say: 'This one asks for the word that stops it from changing.' }, look: 'The word means that this is its last value.' } },
-          (r) => { const n = r.pick(['LIMIT', 'TOP', 'MOST']), k = r.int(20, 90); return { ask: `Hold power at the constant. Fill in the blank with its name.`, level: 'class', code: `class Motor {\n  static final int ${n} = ${k};\n  int power = 0;\n  void set(int p) {\n    if (p > ${n}) p = «${n}»;\n    power = p;\n  }\n}`, run: `Motor m = new Motor();\nm.set(${k + 20});\nSystem.out.println(m.power);\nm.set(3);\nSystem.out.println(m.power);`, form: { has: [n], say: 'This one asks for the constant’s name in place of the number.' }, look: 'Use the name, not the number, so there’s one place to change it.' } },
+          (r) => { const n = r.pick(['LIMIT', 'TOP', 'MOST']), k = r.int(20, 90); return { ask: `Hold power at the constant. Fill in the blank with its name.`, level: 'class', code: `class Motor {\n  static final int ${n} = ${k};\n  int power = 0;\n  void set(int p) {\n    if (p > ${n}) { p = «${n}»; }\n    power = p;\n  }\n}`, run: `Motor m = new Motor();\nm.set(${k + 20});\nSystem.out.println(m.power);\nm.set(3);\nSystem.out.println(m.power);`, form: { has: [n], say: 'This one asks for the constant’s name in place of the number.' }, look: 'Use the name, not the number, so there’s one place to change it.' } },
         ],
         order: [
           (r) => { const k = r.int(3, 9), m = r.int(10, 40); return { ask: `Put these in an order that prints ${k * m}, and fill in the blank with the constant.`, code: `final int EACH = ${k};\nint boxes = ${m};\nint all = boxes * «EACH»;\nSystem.out.println(all);`, form: { has: ['EACH'], say: 'This one asks for the constant’s name.' }, look: 'Both numbers need their names before the line that multiplies.' } },
@@ -51,27 +51,27 @@ export const U09: Unit = {
           (r) => { const n = r.pick(['LIMIT', 'GOAL', 'SEATS']), k = r.int(4, 60); return { ask: `Inside a method, write one line that makes an int named ${n}, holding ${k}, that can’t be changed later.`, code: `«final int ${n} = ${k};»`, run: `System.out.println(${n});`, form: { has: ['final'], say: 'It has the value, and it could still be changed.' } } },
         ],
         fix: [
-          (r) => { const k = r.int(10, 40); return { ask: 'Java won’t compile this. count has to go up. Fix the line that’s wrong.', level: 'class', code: `class Gate {\n  «private int count = 0;¦private final int count = 0;»\n  static final int FULL = ${k};\n  void enter() {\n    if (count < FULL) count++;\n    System.out.println(count);\n  }\n}`, run: 'Gate g = new Gate();\ng.enter();\ng.enter();', why: 'final is for what never changes, and count changes every time.' } },
+          (r) => { const k = r.int(10, 40); return { ask: 'Java won’t compile this. count has to go up. Fix the line that’s wrong.', level: 'class', code: `class Gate {\n  «private int count = 0;¦private final int count = 0;»\n  static final int FULL = ${k};\n  void enter() {\n    if (count < FULL) { count++; }\n    System.out.println(count);\n  }\n}`, run: 'Gate g = new Gate();\ng.enter();\ng.enter();', why: 'final is for what never changes, and count changes every time.' } },
           (r) => { const n = r.pick(['MAX_POWER', 'TOP_SPEED']), k = r.int(50, 90); return { ask: 'Java won’t compile this. The constant has to stay as it is. Fix the line that’s wrong.', level: 'class', code: `class Drive {\n  static final int ${n} = ${k};\n  int power = 10;\n  void full() {\n    «power = ${n};¦${n} = power;»\n    System.out.println(power);\n  }\n}`, run: 'new Drive().full();', why: 'What’s on the left gets changed. The constant can only be read.' } },
         ],
       },
     },
     {
       id: 'cs.java.null', title: 'null',
-      idea: 'A variable for an object can also hold nothing, written null. A String or an object field starts out null until something is put in it. Asking null to do anything, like name.length(), stops the program with a NullPointerException. So check first: if (name != null). Only objects can be null; an int or a double always holds a number.',
+      idea: 'A variable for an object can hold no object, written null. A field for an object starts out null. A variable made inside a method has no value at all until it’s given one. Asking null to do anything, like name.length(), stops the program with a NullPointerException, so check first: if (name != null). Joined to text, it prints as the word null. An int or a double is never null.',
       hint: 'null is no object. Check != null before the dot.',
       example: { given: 'String note', cases: ['null', '"spare"'], says: ['note = null', 'note = "spare"'], code: 'int size = 0;\nif (note != null) {\n  size = note.length();\n}', notes: ['What it is when there’s no note.', 'Asks whether there’s an object at all.', 'Safe now: there’s a String to ask.', ''], run: 'System.out.println("size = " + size);' },
       make: {
         blank: [
           (r) => { const n = r.pick(['name', 'reply', 'code', 'label']); return { ask: `Print the length, but only when there’s something there. Fill in the blank.`, given: `String ${n}`, cases: ['"abc"', 'null'], code: `if («${n} != null») {\n  System.out.println(${n}.length());\n}\nSystem.out.println("ok");`, look: 'Compare it with the word for nothing. No quotes.' } },
-          (r) => { const n = r.pick(['best', 'found', 'choice']), [a, b] = r.pick([['drill', 'saw'], ['red', 'blue'], ['arm', 'claw']]); return { ask: `${n} should start out holding no text at all, not even an empty one. Fill in the blank.`, given: 'int x', cases: ['3', '0'], code: `String ${n} = «null»;\nif (x > 2) ${n} = "${a}";\nSystem.out.println(${n} == null ? "${b}" : ${n});`, look: 'It’s the bare word for nothing, with no quotes.' } },
+          (r) => { const n = r.pick(['best', 'found', 'choice']), a = r.pick(['drill', 'red', 'claw']); return { ask: `${n} should start out holding no text at all, not even an empty one. Fill in the blank.`, given: 'int x', cases: ['3', '0'], code: `String ${n} = «null»;\nif (x > 2) { ${n} = "${a}"; }\nSystem.out.println(${n} == null);\nSystem.out.println(${n});`, look: 'It’s the bare word for nothing, with no quotes.' } },
         ],
         order: [
           (r) => { const n = r.pick(['name', 'reply', 'label']); return { ask: `Put these in order: use none when ${n} is missing, then print its length either way. Fill in the blank.`, given: `String ${n}`, cases: ['"gear"', 'null'], code: `if (${n} «==» null) {\n${n} = "none!";\n}\nint size = ${n}.length();\nSystem.out.println(size);`, look: 'The missing one has to be replaced before anything is asked of it.' } },
         ],
         write: [
-          (r) => { const n = r.pick(['name', 'reply', 'tag']); return { ask: `Write one line, an if with no braces, that sets ${n} to the text none when it holds nothing.`, given: `String ${n}`, cases: ['null', '"left"'], code: `«if (${n} == null) ${n} = "none";»`, run: `System.out.println(${n});` } },
-          (r) => { const n = r.pick(['part', 'motor', 'tool']), k = r.int(2, 5); return { ask: `Write one line that makes a boolean named ok: true when ${n} isn’t null and has more than ${k} letters.`, given: `String ${n}`, cases: ['null', '"sprocket"', '"a"'], code: `«boolean ok = ${n} != null && ${n}.length() > ${k};»`, run: 'System.out.println("ok = " + ok);', look: 'Ask about null on the left, so the right side is never reached without an object.' } },
+          (r) => { const n = r.pick(['name', 'reply', 'tag']); return { ask: `Write one line, an if with its braces, that sets ${n} to the text none when it holds nothing.`, given: `String ${n}`, cases: ['null', '"left"'], code: `«if (${n} == null) { ${n} = "none"; }»`, run: `System.out.println(${n});` } },
+          (r) => { const n = r.pick(['part', 'motor', 'tool']), k = r.int(2, 5); return { ask: `Write one line that makes a boolean named ok: true when ${n} isn’t null and has more than ${k} letters.`, given: `String ${n}`, cases: ['null', '"sprocket"', '"a"', ...around(k).map((x) => `"${'gearbox'.slice(0, Number(x))}"`)], code: `«boolean ok = ${n} != null && ${n}.length() > ${k};»`, run: 'System.out.println("ok = " + ok);', look: 'Ask about null on the left, so the right side is never reached without an object.' } },
         ],
         fix: [
           (r) => { const n = r.pick(['title', 'owner', 'color']); return { ask: 'This stops with a NullPointerException. Fix the field so it prints 0.', level: 'class', code: `class Card {\n  «String ${n} = "";¦String ${n};»\n  int size() {\n    return ${n}.length();\n  }\n}`, run: 'System.out.println(new Card().size());', why: 'A String field with no value is null. An empty text is an object, with length 0.' } },
@@ -79,7 +79,7 @@ export const U09: Unit = {
         ],
         says: [
           (r) => { const w = r.pick(['cat', 'gear', 'bolt', 'rope']); return { ask: 'What does this print?', code: `String a = null;\nString b = "${w}";\nSystem.out.println(a + b + (a == null));`, why: 'Joining null to text doesn’t stop the program: it puts in the four letters null.' } },
-          (r) => { const k = r.int(2, 5); return { ask: 'What does this print?', code: `String[] a = new String[${k}];\na[1] = "x";\nint c = 0;\nfor (String s : a) {\n  if (s == null) c++;\n}\nSystem.out.println(c);`, why: `A new array of objects holds ${k} nulls, and one was filled in.` } },
+          (r) => { const k = r.int(2, 5); return { ask: 'What does this print?', code: `String[] a = new String[${k}];\na[1] = "x";\nint c = 0;\nfor (String s : a) {\n  if (s == null) { c++; }\n}\nSystem.out.println(c);`, why: `A new array of objects holds ${k} nulls, and one was filled in.` } },
         ],
       },
     },
@@ -97,7 +97,7 @@ export const U09: Unit = {
           (r) => { const [e, v] = r.pick(ENUMS), n = e.toLowerCase(); return { ask: `Put these in an order that prints ${v[1]}, and fill in the blank.`, beside: `enum ${e} { ${v.join(', ')} }`, code: `${e} ${n} = ${e}.${v[0]};\nif (${n} == ${e}.${v[0]}) {\n${n} = «${e}.${v[1]}»;\n}\nSystem.out.println(${n});`, look: 'It starts at the first value, changes inside the if, and is printed at the end.' } },
         ],
         write: [
-          (r) => { const [e, v] = r.pick(ENUMS); return { ask: `Write one line that makes an enum named ${e} with the values ${v[0]}, ${v[1]} and ${v[2]}, in that order.`, level: 'class', code: `«enum ${e} { ${v.join(', ')} }»\nclass Test {\n  static void go() {\n    for (${e} x : ${e}.values()) System.out.println(x);\n  }\n}`, run: 'Test.go();' } },
+          (r) => { const [e, v] = r.pick(ENUMS); return { ask: `Write one line that makes an enum named ${e} with the values ${v[0]}, ${v[1]} and ${v[2]}, in that order. (${e}.values() gives them all, in order.)`, level: 'class', code: `«enum ${e} { ${v.join(', ')} }»\nclass Test {\n  static void go() {\n    for (${e} x : ${e}.values()) { System.out.println(x); }\n  }\n}`, run: 'Test.go();' } },
           (r) => { const [e, v] = r.pick(ENUMS), n = e.toLowerCase(), k = r.int(0, 2); return { ask: `Write one line that sets ${n}, which has already been made, to ${v[k]}.`, beside: `enum ${e} { ${v.join(', ')} }`, given: `${e} ${n}`, cases: [`${e}.${v[(k + 1) % 3]}`], says: [`${n} = ${v[(k + 1) % 3]}`], code: `«${n} = ${e}.${v[k]};»`, run: `System.out.println(${n});` } },
         ],
         fix: [
@@ -108,7 +108,7 @@ export const U09: Unit = {
     },
     {
       id: 'cs.java.switch', title: 'switch',
-      idea: 'switch (x) jumps to the case that matches x. Each case ends with break; without it Java runs right on into the next case, whether it matches or not. default catches everything else. It works on an int, a char, a String or an enum. With an enum, the cases are only the bare names: case OPEN: and not case Claw.OPEN:.',
+      idea: 'switch (x) jumps to the case that matches x. Each case ends with break; without it Java runs right on into the next case, whether it matches or not. default catches everything else. It works on an int, a char, a String or an enum. For an enum, the Java that robots use takes only the bare name, case OPEN:, not case Claw.OPEN:. (Newer Java takes both.)',
       hint: 'case value: then the work, then break;. In an enum’s switch the names stand alone.',
       example: { given: 'int gear', cases: ['1', '2', '7'], code: 'double power;\nswitch (gear) {\n  case 1:\n    power = 0.3;\n    break;\n  case 2:\n    power = 0.6;\n    break;\n  default:\n    power = 0.0;\n}', notes: ['Every way through gives it a value.', '', 'A colon, not a semicolon.', '', 'Leaves the switch.', '', '', '', 'Anything but 1 and 2.', '', ''], run: 'System.out.println("power = " + power);' },
       make: {
@@ -126,7 +126,7 @@ export const U09: Unit = {
         ],
         fix: [
           (r) => { const [a, b] = some(r, 2, 1, 9); return { ask: `power comes out 0.9 every time. Fix the line that’s wrong. For ${a} it should be 0.2.`, given: 'int n', cases: [`${a}`, `${b}`], code: `double power = 0;\nswitch (n) {\n  case ${a}:\n    power = 0.2;\n    «break;¦// slow»\n  case ${b}:\n    power = 0.9;\n    break;\n}\nSystem.out.println(power);`, why: 'With nothing to stop it, the first case ran on into the second.' } },
-          (r) => { const [e, v] = r.pick(ENUMS), n = e.toLowerCase(); return { ask: `Java won’t compile this. Fix the line that’s wrong.`, beside: `enum ${e} { ${v.join(', ')} }`, given: `${e} ${n}`, cases: [`${e}.${v[0]}`, `${e}.${v[1]}`], code: `switch (${n}) {\n  «case ${v[0]}:¦case ${e}.${v[0]}:»\n    System.out.println("go");\n    break;\n  default:\n    System.out.println("wait");\n}`, why: 'The switch already knows it’s about that enum, and Java 8 takes only the bare name there.' } },
+          (r) => { const [e, v] = r.pick(ENUMS), n = e.toLowerCase(); return { ask: `The Java that robots use won’t compile this. Fix the line that’s wrong.`, beside: `enum ${e} { ${v.join(', ')} }`, given: `${e} ${n}`, cases: [`${e}.${v[0]}`, `${e}.${v[1]}`], code: `switch (${n}) {\n  «case ${v[0]}:¦case ${e}.${v[0]}:»\n    System.out.println("go");\n    break;\n  default:\n    System.out.println("wait");\n}`, why: 'The switch already knows which enum it’s about, and Java 8, the one robots use, takes only the bare name there. Newer Java takes both.' } },
         ],
         says: [
           (r) => { const n = r.int(1, 2); return { ask: 'print adds to the line. What does this print?', code: `int n = ${n};\nswitch (n) {\n  case 1:\n    System.out.print("a");\n  case 2:\n    System.out.print("b");\n    break;\n  case 3:\n    System.out.print("c");\n}`, why: n === 1 ? 'Case 1 has no break, so it runs on into case 2, which does.' : 'It jumps straight to case 2, prints, and leaves at the break.' } },

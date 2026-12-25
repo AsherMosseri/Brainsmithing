@@ -1,4 +1,4 @@
-import { cases, out, some, type Unit } from '../kit.ts'
+import { cases, ONE_LINE, out, some, type Unit } from '../kit.ts'
 
 const COUNTS = [['score', 'the score'], ['laps', 'how many laps'], ['wheels', 'how many wheels'], ['cones', 'how many cones'], ['tries', 'how many tries'], ['batteries', 'how many batteries'], ['bolts', 'how many bolts'], ['rows', 'how many rows'], ['pages', 'how many pages'], ['steps', 'how many steps']] as const
 const REALS = [['speed', 'a speed in meters a second'], ['width', 'a width in inches'], ['voltage', 'a battery’s voltage'], ['mass', 'a mass in kilograms'], ['price', 'a price in dollars'], ['distance', 'a distance in miles']] as const
@@ -10,9 +10,9 @@ export const U01: Unit = {
   skills: [
     {
       id: 'cs.java.variable', title: 'Making a variable',
-      idea: 'A variable is a name that holds a value. Making one takes four things in order: the type of value, the name, an equals sign with the starting value, and a semicolon. For whole numbers the type is int. Names start with a small letter, and a new word inside a name gets a capital, like topSpeed. Java treats topSpeed and topspeed as two different names.',
+      idea: 'A variable is a name that holds a value. Making one takes four things in order: the type, the name, an equals sign with the starting value, and a semicolon. For whole numbers the type is int. Names start with a small letter, and each new word inside gets a capital, like topSpeed. To Java, topspeed is another name altogether. System.out.println(topSpeed); prints what the variable holds, on a line of its own.',
       hint: 'Type, name, equals sign, value, semicolon.',
-      example: { code: 'int apples = 4;\nint applesLeft = apples;', notes: ['Makes a variable named apples that holds the whole number 4.', 'Makes another, and copies what apples holds into it.'], run: out('apples', 'applesLeft') },
+      example: { code: 'int apples = 4;\nint applesLeft = apples;', notes: ['Makes a variable named apples that holds the whole number 4.', 'Makes another, and copies the number apples holds into it.'], run: out('apples', 'applesLeft') },
       make: {
         blank: [
           (r) => { const [n, what] = r.pick(COUNTS), v = r.int(2, 90); return { ask: `This should make a variable for ${what}. What’s missing is its type.`, code: `«int» ${n} = ${v};`, run: out(n), types: { [n]: 'int' }, look: 'It’s the three-letter word for a whole number.' } },
@@ -78,11 +78,11 @@ export const U01: Unit = {
         ],
         fix: [
           (r) => { const [n] = r.pick(COUNTS), v = r.int(2, 20), k = r.int(2, 9); return { ask: `Java won’t compile this. It should print ${v + k}. Fix the line that’s wrong.`, code: `int ${n} = ${v};\n«${n} = ${n} + ${k};¦int ${n} = ${n} + ${k};»\nSystem.out.println(${n});`, why: 'With int in front, Java reads it as making a second variable with the same name.' } },
-          (r) => { const [n] = r.pick(COUNTS), v = r.int(2, 20), k = r.int(2, 9); return { ask: `This should print ${v + k}. Fix the line that’s wrong.`, code: `int ${n} = ${v};\n«${n} = ${n} + ${k};¦${n} = ${k};»\nSystem.out.println(${n});`, why: 'The old value has to be on the right too, or it’s simply replaced.' } },
+          (r) => { const [n] = r.pick(COUNTS), v = r.int(2, 20), k = r.int(2, 9); return { ask: `This should print ${v + k}. Fix the line that’s wrong.`, code: `int ${n} = ${v};\n«${n} = ${n} + ${k};¦${n} = ${k};»\nSystem.out.println(${n});`, why: 'The old value has to be on the right too, or it’s only replaced.' } },
         ],
         says: [
-          (r) => { const [x, y] = some(r, 2, 1, 20), k = r.int(1, 9); return { ask: 'What does this print?', code: `int a = ${x};\nint b = a;\na = a + ${k};\nb = b + ${y};\nSystem.out.println(a + " " + b);`, why: 'b got a copy of a’s value. Changing a afterward doesn’t touch b.' } },
-          (r) => { const [x, y] = some(r, 2, 2, 20); return { ask: 'What does this print?', code: `int a = ${x};\nint b = ${y};\na = b;\nb = a;\nSystem.out.println(a + " " + b);`, why: 'The first of those two lines writes over a, so its old value is gone before b could get it.' } },
+          (r) => { const [x, y] = some(r, 2, 1, 20), k = r.int(1, 9); return { ask: `What does this print? ${ONE_LINE}`, code: `int a = ${x};\nint b = a;\na = a + ${k};\nb = b + ${y};\nSystem.out.println(a + " " + b);`, why: 'b got a copy of the number in a. Changing a afterward doesn’t touch b.' } },
+          (r) => { const [x, y] = some(r, 2, 2, 20); return { ask: `What does this print? ${ONE_LINE}`, code: `int a = ${x};\nint b = ${y};\na = b;\nb = a;\nSystem.out.println(a + " " + b);`, why: 'The first of those two lines writes over a, so its old value is gone before b could get it.' } },
         ],
       },
     },
