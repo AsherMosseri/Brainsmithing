@@ -884,10 +884,10 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
   ],
   "ma.s22.08@1": [
     "How many ninth graders walk? A table. Its columns are Bus, Walk and Total. Ninth grade: 10, 6, 16. Tenth grade: 60, 12, 72. Total: 70, 18, 88. = 6",
-    "What number is missing from the table? A table. Its columns are Fiction, Fact and Total. Paperback: ?, 40, 77. Hardcover: 50, 22, 72. Total: 87, 62, 149. = 37",
+    "What number is missing from the table? A table. Its columns are New, Used and Total. Paperback: ?, 40, 77. Hardcover: 50, 22, 72. Total: 87, 62, 149. = 37",
     "Of the cat owners, what percent have a dog? A table. Its columns are Dog, No dog and Total. Has a cat: 6, 34, 40. No cat: 27, 42, 69. Total: 33, 76, 109. = 15",
     "Of the weekdays, what percent were dry? A table. Its columns are Rain, Dry and Total. Weekday: 9, 66, 75. Weekend: 56, 90, 146. Total: 65, 156, 221. = 88",
-    "Compare hardcovers with paperbacks. How many percentage points higher is the percent of hardcovers that are fact? A table. Its columns are Fiction, Fact and Total. Paperback: 18, 22, 40. Hardcover: 42, 78, 120. Total: 60, 100, 160. = 10",
+    "Compare hardcovers with paperbacks. How many percentage points higher is the percent of hardcovers that are used? A table. Its columns are New, Used and Total. Paperback: 18, 22, 40. Hardcover: 42, 78, 120. Total: 60, 100, 160. = 10",
     "Of the students who don’t play a sport, what percent are band members? A table. Its columns are Sport, No sport and Total. In band: 77, 45, 122. Not in band: 36, 15, 51. Total: 113, 60, 173. = 75",
   ],
   "ma.s22.09@1": [

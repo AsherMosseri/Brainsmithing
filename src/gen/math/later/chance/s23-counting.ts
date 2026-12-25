@@ -178,7 +178,7 @@ const SHOTS: readonly { each: (p: number) => string; what: string; does: string;
 const EACH = 'Each time is independent of the others.'
 /** One chance of n and k at top/bottom: how many ways, and the top once it's all over bottom to the n. */
 const tops = (n: number, k: number, a: number, b: number): number => choose(n, k) * a ** k * (b - a) ** (n - k)
-const SPIN = [['A fair die is rolled', 'a 6', 1, 6], ['A fair spinner with 3 equal parts, 1 to 3, is spun', 'a 1', 1, 3], ['A fair spinner with 4 equal parts, 1 to 4, is spun', 'a 4', 1, 4], ['A fair die is rolled', 'a 5 or a 6', 1, 3], ['A fair spinner with 5 equal parts, 1 to 5, is spun', 'a 5', 1, 5], ['A fair spinner with 4 equal parts, 1 to 4, is spun', 'less than 4', 3, 4]] as const
+const SPIN = [['A fair die is rolled', 'a 6', 1, 6], ['A fair spinner with 3 equal parts, 1 to 3, is spun', 'a 1', 1, 3], ['A fair spinner with 4 equal parts, 1 to 4, is spun', 'a 4', 1, 4], ['A fair die is rolled', 'a 5 or a 6', 1, 3], ['A fair spinner with 5 equal parts, 1 to 5, is spun', 'a 5', 1, 5], ['A fair spinner with 4 equal parts, 1 to 4, is spun', 'a number less than 4', 3, 4]] as const
 /** "1/3 × 1/3 × 2/3": the chance of one order. */
 const oneWay = (n: number, k: number, a: number, b: number): string => [...range(k).map(() => `${a}/${b}`), ...range(n - k).map(() => `${b - a}/${b}`)].join(' × ')
 
