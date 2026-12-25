@@ -26,6 +26,7 @@ describe('router', () => {
     expect(screenOf('/24')).toBe('game24')
     expect(screenOf('/games')).toBe('games')
     expect(screenOf('/java')).toBe('java')
+    expect(screenOf('/spanish')).toBe('spanish')
     expect(screenOf('/words')).toBe('words')
     expect(screenOf('/read')).toBe('read')
     expect(screenOf('/write')).toBe('write')

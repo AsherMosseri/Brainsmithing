@@ -246,7 +246,7 @@ export const SELF: Unit = {
       hint: '`Se`, then who it happened to, then the verb matching the thing.',
       examples: ['Se me olvidó la contraseña. = I forgot the password.', '¿Se te cayó algo? = Did you drop something?'],
       lines: [
-        'I forgot my lunch. = «se me olvidó¦se + me + olvidar¦se me olvidé» [el almuerzo|mi almuerzo|el lonche|mi lonche|la comida] ~ [olvidé|me olvidé de|dejé] [mi almuerzo|el almuerzo|mi lonche|mi comida] # The lunch does it: `olvidó`.',
+        'I forgot my lunch. = «se me olvidó¦se + me + olvidar¦se me olvidé» [el almuerzo|mi almuerzo|el lonche|mi lonche|la comida] ~ [[olvidé|me olvidé de|dejé] [mi almuerzo|mi lonche|mi comida]|olvidé el almuerzo|me olvidé del almuerzo] # The lunch does it: `olvidó`.',
         'I dropped my phone. = «se me cayó¦se + me + caer¦se me caí» [el|mi] celular ~ [dejé caer|tiré] [mi|el] celular # It fell on me: `se me cayó`.',
         'She lost her keys. = «se le perdieron¦se + le + perder¦se le perdió» [las|sus] llaves (a ella) ~ (ella) perdió [sus|las] llaves # Keys are many: `perdieron`.',
         'We ran out of time. = «se nos acabó¦se + nos + acabar¦se nos acabamos» el tiempo # Time ran out on us.',

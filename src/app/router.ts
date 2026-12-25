@@ -1,9 +1,9 @@
 // Screens by path, with the History API only. Never hash routes: in an iOS
 // Home Screen app a hash change resets the microphone permission.
 
-export type Screen = 'home' | 'session' | 'stats' | 'settings' | 'about' | 'coach' | 'sprint' | 'game24' | 'games' | 'java' | 'words' | 'read' | 'write' | 'mine'
+export type Screen = 'home' | 'session' | 'stats' | 'settings' | 'about' | 'coach' | 'sprint' | 'game24' | 'games' | 'java' | 'spanish' | 'words' | 'read' | 'write' | 'mine'
 
-const PATHS: Record<Screen, string> = { home: '/', session: '/session', stats: '/stats', settings: '/settings', about: '/about', coach: '/coach', sprint: '/sprint', game24: '/24', games: '/games', java: '/java', words: '/words', read: '/read', write: '/write', mine: '/writing' }
+const PATHS: Record<Screen, string> = { home: '/', session: '/session', stats: '/stats', settings: '/settings', about: '/about', coach: '/coach', sprint: '/sprint', game24: '/24', games: '/games', java: '/java', spanish: '/spanish', words: '/words', read: '/read', write: '/write', mine: '/writing' }
 const BY_PATH = new Map(Object.entries(PATHS).map(([s, p]) => [p, s as Screen]))
 
 export const pathOf = (s: Screen) => PATHS[s]

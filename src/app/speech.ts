@@ -1,4 +1,4 @@
-// The device's own voice, for spelling words. Only a voice that lives on the
+// The device's own voice, for spelling words and Spanish sentences. Only a voice that lives on the
 // device is used, so nothing is sent anywhere and it works offline. It speaks
 // when asked and never by itself, and stops when the page is hidden.
 //
@@ -9,11 +9,14 @@
 
 export type Voice = Pick<SpeechSynthesisVoice, 'lang' | 'localService' | 'default' | 'name'>
 
-/** The voice to use: on the device, in English, American first, then the device's own pick. Null when there's none. */
-export function pickVoice<V extends Voice>(voices: readonly V[]): V | null {
+export type Tongue = 'en' | 'es'
+/** Where each language's voice should be from, best first. */
+const FROM: Readonly<Record<Tongue, readonly string[]>> = { en: ['en-us'], es: ['es-mx', 'es-us', 'es-419'] }
+/** The voice to use: on the device, in the language, from the first place on its list, then the device's own pick. Null when there's none. */
+export function pickVoice<V extends Voice>(voices: readonly V[], tongue: Tongue = 'en'): V | null {
   const lang = (v: V) => v.lang.replace('_', '-').toLowerCase()
-  const score = (v: V) => (lang(v) === 'en-us' ? 4 : 0) + (v.default ? 2 : 0) + (NOVELTY.test(v.name) ? -8 : 0)
-  const ok = voices.filter((v) => v.localService && /^en(-|$)/.test(lang(v)))
+  const score = (v: V) => (FROM[tongue].includes(lang(v)) ? 4 * (FROM[tongue].length - FROM[tongue].indexOf(lang(v))) : 0) + (v.default ? 2 : 0) + (NOVELTY.test(v.name) ? -4 * FROM[tongue].length - 4 : 0)
+  const ok = voices.filter((v) => v.localService && lang(v).split('-')[0] === tongue)
   return ok.length ? ok.reduce((a, b) => (score(b) > score(a) ? b : a)) : null
 }
 /** Joke and robot voices some computers list beside the real ones. */
@@ -25,7 +28,7 @@ export const START_MS = 4000
 export const RATE = 0.9
 
 const synth = (): SpeechSynthesis | null => (typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null)
-export const currentVoice = (): SpeechSynthesisVoice | null => { const s = synth(); return s ? pickVoice(s.getVoices()) : null }
+export const currentVoice = (tongue: Tongue = 'en'): SpeechSynthesisVoice | null => { const s = synth(); return s ? pickVoice(s.getVoices(), tongue) : null }
 
 /** Calls back whenever the device's list of voices changes; returns how to stop. */
 export function onVoices(fn: () => void): () => void {
@@ -41,9 +44,9 @@ let turn = 0
 let speaking: SpeechSynthesisUtterance[] = []
 
 /** Says these one after another. `done` hears how it ended: 'said', 'stopped' (by stop() or another say), or 'failed' (no voice, or it never made a sound). */
-export function say(parts: readonly string[], done: (how: 'said' | 'stopped' | 'failed') => void): void {
+export function say(parts: readonly string[], done: (how: 'said' | 'stopped' | 'failed') => void, tongue: Tongue = 'en'): void {
   stop()
-  const s = synth(), voice = currentVoice(), mine = ++turn
+  const s = synth(), voice = currentVoice(tongue), mine = ++turn
   if (!s || !voice) { done('failed'); return }
   let over = false
   const end = (how: 'said' | 'stopped' | 'failed') => {

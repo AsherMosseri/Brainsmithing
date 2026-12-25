@@ -17,6 +17,18 @@ describe('the voice', () => {
   })
 })
 
+describe('the voice for Spanish', () => {
+  const mx = voice('Paulina', 'es-MX'), us = voice('Android', 'es_US'), es = voice('Mónica', 'es-ES', { default: true }), en = voice('Samantha', 'en-US')
+  it('is Mexico’s, then the United States’, then any Spanish one', () => {
+    expect(pickVoice([en, es, us, mx], 'es')).toBe(mx); expect(pickVoice([en, es, us], 'es')).toBe(us); expect(pickVoice([en, es, voice('x', 'es-419')], 'es')?.name).toBe('x'); expect(pickVoice([en, es], 'es')).toBe(es)
+  })
+  it('is never an English one, nor one that sends the words away', () => {
+    expect(pickVoice([en], 'es')).toBeNull(); expect(pickVoice([voice('Google español', 'es-MX', { localService: false })], 'es')).toBeNull()
+    // Estonian's code starts with e too, and Spanish isn't read for English.
+    expect(pickVoice([voice('x', 'et-EE')], 'es')).toBeNull(); expect(pickVoice([mx, es])).toBeNull()
+  })
+})
+
 class Utter { voice: unknown; lang = ''; rate = 1; onstart?: () => void; onend?: () => void; onerror?: (e: { error: string }) => void; text: string; constructor(text: string) { this.text = text } }
 describe('saying something', () => {
   let queue: Utter[] = [], voices: Voice[] = [], cancels = 0

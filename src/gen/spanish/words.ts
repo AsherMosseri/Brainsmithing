@@ -166,6 +166,7 @@ const SAME_WORD = new Set(['sólo', 'solo', 'éste', 'este', 'ésta', 'guión', 
 /** Whether `typed`, which has the same letters as `right`, is a word of its own. */
 export function otherWord(typed: string, right: string): boolean {
   if (typed === right || (SAME_WORD.has(typed) && SAME_WORD.has(right))) return false
+  if (words.get(right)?.en === '(a name)') return false
   return PAIRS.has(typed) || cells(typed).length > 0 || words.has(typed)
 }
 

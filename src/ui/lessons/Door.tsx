@@ -1,12 +1,12 @@
-// The door to the Java page. Its lessons and the reader that judges the answers
-// are a file of their own, fetched the first time this opens and kept on the
-// device with the rest of the app.
+// The door to a lesson page. Its lessons and what judges the answers are a file
+// of their own, fetched the first time it opens and kept on the device with the
+// rest of the app.
 
 import { useEffect, useState, type ComponentType } from 'react'
-import { gamesOffered } from '../games/catalog.ts'
-import { useApp, useDerived, useNow, useSettings } from './ctx.tsx'
+import { gamesOffered } from '../../games/catalog.ts'
+import { useApp, useDerived, useNow, useSettings } from '../ctx.tsx'
 
-export function JavaScreen() {
+export function Door({ name, load }: { name: string; load: () => Promise<{ default: ComponentType }> }) {
   const { router } = useApp()
   const d = useDerived(), s = useSettings(), now = useNow()
   // Asked once, as it opens: whatever is on screen by then can be finished into the evening.
@@ -16,15 +16,15 @@ export function JavaScreen() {
   useEffect(() => {
     if (!open) { router.go('home', { replace: true }); return }
     let live = true
-    import('./java/Java.tsx').then((m) => { if (live) setPage(() => m.default) }, () => { if (live) setFailed(true) })
+    load().then((m) => { if (live) setPage(() => m.default) }, () => { if (live) setFailed(true) })
     return () => { live = false }
-  }, [open, router])
+  }, [open, router, load])
   if (Page) return <Page />
   if (!failed) return <div className="screen session" aria-busy="true" />
   return (
     <div className="screen session">
       <div className="item">
-        <h1 className="page-title">Java didn’t load</h1>
+        <h1 className="page-title">{name} didn’t load</h1>
         <p className="lead">Check the connection, then try again. After the first time, it works without one.</p>
       </div>
       <div className="actionbar">
@@ -34,3 +34,7 @@ export function JavaScreen() {
     </div>
   )
 }
+
+const java = () => import('../java/Java.tsx'), spanish = () => import('../spanish/Spanish.tsx')
+export const JavaScreen = () => <Door name="Java" load={java} />
+export const SpanishScreen = () => <Door name="Spanish" load={spanish} />

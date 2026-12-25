@@ -1,0 +1,282 @@
+# Answers someone might type, by hand, with the verdict each should get: right, note (right, with an accent to watch), form, slip, unsure or miss.
+# "= skill | the English the question starts with" opens a sentence to say; "+ skill | …" opens a gap to fill.
+= es.g.have-to | I have to go
+right: tengo que irme
+right: Me tengo que ir.
+right: yo me tengo que ir
+miss: tengo irme
+slip: tengo que ir me
+miss: tiene que irme
+unsure: necesito irme ya
+= es.g.present | My sister works
+right: mi hermana trabaja los sábados
+note: mi hermana trabaja los sabados
+miss: mi hermana trabajo los sábados
+miss: mi hermana trabaja en sábados
+miss: mi hermana trabaja sábados
+miss: mi hermana trabaja los sábado
+slip: mi hermana trabaja los sávados
+miss: mi hermana trabajó los sábados
+= es.g.yo | I leave the house
+right: salgo de la casa a las siete
+right: salgo de casa a las 7
+right: Yo salgo de casa a las siete
+miss: salo de casa a las siete
+miss: salgo de casa a siete
+miss: salgo la casa a las siete
+unsure: me voy de mi casa a las siete
+= es.g.ser | Where are you from
+miss: de donde eres
+miss: ¿De dónde estás?
+right: ¿de dónde eres tú?
+miss: ¿dónde eres de?
+miss: ¿De dónde es?
+form: ¿De dónde sois?
+form: ¿De dónde sos?
+= es.g.estar | I’m tired because
+right: estoy cansada porque no dormí bien
+note: estoy cansado porque no dormi bien
+miss: soy cansado porque no dormí bien
+miss: estoy cansado por qué no dormí bien
+miss: estoy cansado porque no duermo bien
+miss: estoy cansado porque no dormí bueno
+= es.g.estar | We’re worried
+right: estamos preocupadas por el examen
+miss: estamos preocupado por el examen
+miss: estamos preocupados para el examen
+right: estamos nerviosos por la prueba
+= es.g.gender | I have a problem
+miss: tengo una problema
+right: tengo un problema
+right: yo tengo un problema
+miss: tengo problema
+= es.g.gender | The water is cold
+right: el agua está fría
+miss: el agua está frío
+miss: la agua está fría
+miss: el agua es fría
+note: el agua está fria
+= es.g.agreement | I need another chance
+miss: necesito una otra oportunidad
+right: necesito otra oportunidad
+miss: necesito otro oportunidad
+= es.g.article | We have practice
+right: tenemos entrenamiento los martes
+miss: tenemos práctica en martes
+miss: tenemos práctica en los martes
+= es.g.gustar | My mom likes
+right: a mi mamá le gusta cocinar
+right: a mi madre le gusta cocinar
+right: le gusta cocinar a mi mamá
+miss: mi mamá le gusta cocinar
+miss: mi mamá gusta cocinar
+miss: a mi mamá gusta cocinar
+miss: a mi mamá le gusta cocinando
+note: a mi mama le gusta cocinar
+= es.g.gustar | I like dogs
+right: a mí me gustan los perros
+miss: me gusta los perros
+miss: yo gusto los perros
+miss: a mi me gustan los perros
+= es.g.going-to | My cousins are going
+right: en junio mis primos van a visitarnos
+right: mis primos nos van a visitar en junio
+miss: mis primos van a nos visitar en junio
+miss: mis primos van visitarnos en junio
+miss: mis primos van a visitar nosotros en junio
+= es.g.just | We just saw them
+right: acabamos de verlos
+miss: acabamos verlos
+miss: acabamos de los ver
+miss: acabamos de verlas
+= es.g.doing | They’re sleeping
+right: están durmiendo
+right: ellas están durmiendo
+miss: están dormiendo
+miss: son durmiendo
+miss: estan durmiendo ellos ya
+= es.g.time-span | We’ve been waiting
+right: llevamos una hora esperando
+right: hemos estado esperando por una hora
+right: estamos esperando desde hace una hora
+miss: llevamos una hora esperar
+= es.g.direct | I know.
+right: lo sé
+right: yo lo sé
+miss: lo se
+miss: la sé
+= es.g.personal-a | Do you know my cousin
+miss: ¿conoces mi primo Tomás?
+right: conoces a mi primo tomás
+note: conoces a mi primo tomas
+miss: ¿sabes a mi primo Tomás?
+miss: ¿conoce a mi primo Tomás?
+= es.g.indirect | We told our parents
+miss: dijimos todo a nuestros padres
+right: les dijimos todo a nuestros padres
+right: nosotros les contamos todo a nuestros papás
+miss: los dijimos todo a nuestros padres
+= es.g.double | I lent it to my brother
+right: se lo presté a mi hermano
+miss: le lo presté a mi hermano
+miss: lo se presté a mi hermano
+miss: lo presté a mi hermano
+= es.g.pronoun-place | I’m doing it
+right: lo estoy haciendo
+right: estoy haciéndolo
+note: estoy haciendolo
+miss: estoy lo haciendo
+= es.g.routine | We go to bed late
+right: nos acostamos tarde los viernes
+miss: acostamos tarde los viernes
+miss: nos acuestamos tarde los viernes
+miss: se acostamos tarde los viernes
+= es.g.change-verbs | We got lost
+right: nos perdimos
+miss: perdimos
+miss: nos perdemos
+= es.g.slipped | I dropped my phone
+right: se me cayó el celular
+right: se me cayó mi teléfono
+note: se me cayo el celular
+form: tiré mi celular
+miss: me cayó el celular
+miss: se me caí el celular
+= es.g.preterite | I talked with my teacher
+right: hablé con mi profesora ayer
+miss: hable con mi maestro ayer
+miss: hablo con mi maestro ayer
+unsure: hablé con mi maestro mañana y ayer
+= es.g.preterite-strong | What did you do
+right: qué hiciste ayer
+miss: que hiciste ayer
+miss: qué hicistes ayer
+miss: qué hacías ayer
+= es.g.fui | It was a very long day
+right: fue un día muy largo
+note: fué un día muy largo
+miss: fue un día mucho largo
+miss: fue una día muy largo
+= es.g.imperfect | I was ten years old
+right: tenía diez años
+right: yo tenía 10 años
+note: tenia diez años
+miss: era diez años
+miss: tuve diez años
+miss: tenía diez anos
+= es.g.ago | I bought it a month ago
+right: hace un mes que lo compré
+right: lo compré hace un mes
+miss: lo compré un mes hace
+miss: lo compre hace un mes
+= es.g.por-para | Thanks for coming
+miss: gracias para venir
+right: gracias por venir
+miss: gracias por viniendo
+miss: gracias por vienes
+= es.g.compare | She’s the best player
+right: ella es la mejor jugadora del equipo
+miss: ella es la mejor jugadora en el equipo
+miss: ella es la mejor jugadora de el equipo
+miss: ella es la más mejor jugadora del equipo
+= es.g.know | Do you know Elena
+right: conoces a elena
+miss: sabes a elena
+miss: conoces elena
+= es.g.negatives | Nobody came
+right: no vino nadie
+right: nadie vino
+miss: nadie no vino
+= es.g.command-tu | Close the door
+right: cierra la puerta por favor
+right: por favor, cierra la puerta
+miss: cerra la puerta por favor
+miss: cierre la puerta por favor
+= es.g.command-not | Don’t worry
+right: no te preocupes
+miss: no te preocupas
+miss: no preocúpate
+= es.g.command-pronouns | Give it to me
+right: dámela
+note: damela
+miss: dame la
+miss: dámelo
+= es.g.have-done | We’ve done everything
+right: hemos hecho todo
+miss: hemos hacido todo
+miss: tenemos hecho todo
+miss: habemos hecho todo
+= es.g.future | There will be a lot
+right: habrá mucha gente
+right: va a haber mucha gente
+miss: habrán mucha gente
+= es.g.would | It would be better
+right: sería mejor esperar
+note: seria mejor esperar
+miss: será mejor esperar
+= es.g.want-you-to | My dad wants me
+right: mi papá quiere que estudie más
+miss: mi papá quiere que estudio más
+miss: mi papá quiere que yo estudio más
+miss: mi papá me quiere estudiar más
+miss: mi papa quiere que estudie más
+= es.g.doubt | I don’t think it’s true
+right: no creo que sea cierto
+miss: no creo que es cierto
+miss: no creo que esté verdad
+= es.g.feelings | I hope you feel better
+right: espero que te sientas mejor
+right: espero que tú te sientas mejor
+miss: espero que te sientes mejor
+miss: espero te sientas mejor
+= es.g.when-so-that | Call me when
+right: llámame cuando llegues a casa
+note: llamame cuando llegues a casa
+miss: llámame cuando llegas a casa
+= es.g.accents | He is my cousin
+right: él es mi primo
+miss: el es mi primo
+= es.g.accents | What time is it
+miss: que hora es
+right: qué hora es
+= es.g.connectors | It isn’t Monday
+right: no es lunes, sino martes
+miss: no es lunes pero martes
+= es.g.ordering | The check
+right: la cuenta por favor
+right: ¿nos trae la cuenta, por favor?
+= es.g.disagree | You’re right
+right: tienes razón
+note: tienes razon
+miss: eres razón
+miss: tiene razón
+= es.g.telling | Do you know what happened
+right: sabes lo que me pasó ayer
+miss: sabes que me pasó ayer
+miss: sabes qué me paso ayer
++ es.g.present | We live near
+right: vivimos
+right: nosotros vivimos
+right: Vivimos cerca del parque
+miss: vivemos
+miss: viven
++ es.g.preterite | Who won
+right: ganó
+miss: gano
+miss: gane
+note: gánó
++ es.g.preterite-spelling | I looked for
+right: busqué
+miss: busque
+miss: buscé
++ es.g.article | My head hurts
+right: la
+miss: mi
+miss: el
++ es.g.stems | What time does the movie
+right: empieza
+form: comienza
+miss: empeza
++ es.g.accents | The gift
+right: mí
+miss: mi

@@ -38,7 +38,7 @@ function parse(s: string): Node[] {
     if (depth) throw new Error(`brackets don’t match: ${s}`)
     const inner = s.slice(i + 1, j - 1)
     if (open === '[') out.push({ any: split(inner, '|').map(parse) })
-    else if (open === '(') out.push({ any: [[], parse(inner)] })
+    else if (open === '(') out.push({ any: [[], ...split(inner, '|').map(parse)] })
     else if (open === '{') out.push({ move: parse(inner) })
     else if (open === '«') { const [right, cue = '', wrong] = split(inner, '¦'); out.push({ target: parse(right), cue, wrong: wrong ?? null }) }
     else {

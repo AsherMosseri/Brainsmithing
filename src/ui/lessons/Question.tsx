@@ -40,6 +40,8 @@ interface Parts<K extends string, S extends Skilled, P, A extends object> extend
   strange: string
   /** Shown once it's over. */
   end: ReactNode
+  /** How what's said about a try, and a hint, is set: with its code or its Spanish apart. */
+  text?: (s: string) => ReactNode
   /** What the hint at `i` of `n` is called. */
   hintName: (i: number, n: number) => string
   keys: { label: string; keys: readonly Key[] } | null
@@ -47,7 +49,7 @@ interface Parts<K extends string, S extends Skilled, P, A extends object> extend
   onKey?: (key: string, f: Fill<A>) => boolean
 }
 
-export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, hintName, keys, onKey }: Parts<K, S, P, A>) {
+export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, onKey }: Parts<K, S, P, A>) {
   const p = sit.problemNow(s), { now } = s, over = now.done !== null
   const screen = useRef<HTMLDivElement>(null), scroll = useRef<HTMLElement>(null), head = useRef<HTMLHeadingElement>(null), go = useRef<HTMLButtonElement>(null), said = useRef<HTMLDivElement>(null), hinted = useRef<HTMLDivElement>(null)
   const room = useRoom(screen)
@@ -84,10 +86,10 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
   const more = () => { flushSync(() => onChange(sit.hint(s))); hinted.current?.lastElementChild?.scrollIntoView({ block: 'nearest' }); (hinted.current?.lastElementChild as HTMLElement | null)?.focus({ preventScroll: true }) }
   const mark = (fix: 'right' | 'report') => { flushSync(() => onChange(sit.fixed(s, fix))); go.current?.focus({ preventScroll: true }) }
   const fill: Fill<A> = { a: now.answer, over, type: (a) => onChange(sit.typing(s, { ...now.answer, ...a })), onEnter: tryIt }
-  useKeys((key) => {
+  useKeys((key, { single }) => {
     if (key === 'Escape') { onStop(); return true }
     if (key === 'Enter') { if (over) onNext(); else tryIt(); return true }
-    if (!over && onKey?.(key, fill)) return true
+    if (!over && (single || key.length > 1) && onKey?.(key, fill)) return true
     // The first letter or sign typed goes to the box, and focus with it: the rest it takes itself.
     if (!over && /^[!-~\u00a1-\u017f]$/.test(key)) return into(key)
   })
@@ -102,10 +104,10 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
       <Unkept on={unkept} />
       <section ref={scroll} className="jv-scroll" tabIndex={0} aria-label="The question">
         <h1 ref={head} tabIndex={-1} className="prompt long story jv-ask">{ask}</h1>
-        {body(fill)}
+        {body(fill) /* oxlint-disable-line react/refs -- nothing in it is called while drawing, only by a key or a press */}
         <div ref={said} className={now.said || over ? 'feedback shown' : undefined}>
           <div aria-live="polite">
-            {now.said && <Said said={now.said} over={over} strange={strange} before={before} after={after} />}
+            {now.said && <Said said={now.said} over={over} strange={strange} text={text} once={over && now.misses === 1} before={before} after={after} />}
             {over && end}
           </div>
           {!over && unsure && <div className="fb-actions"><button type="button" className="quiet" onClick={() => settle(sit.claimed(s, took()))}>I was right</button></div>}
@@ -123,7 +125,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
               {hints.slice(0, now.hints).map((h, i) => (
                 <div key={i} tabIndex={-1} className="jv-hint">
                   <p className="skill">{hintName(i, hints.length)}</p>
-                  {h.map((x, n) => <p key={n}>{x}</p>)}
+                  {h.map((x, n) => <p key={n}>{text(x)}</p>)}
                 </div>
               ))}
             </div>
@@ -145,12 +147,12 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
 /** Said when the device won't keep what's done here, and again when it will. */
 export const Unkept = ({ on }: { on: boolean }) => <p role="status" className={on ? 'note' : 'visually-hidden'}>{on ? 'This device isn’t saving right now. You can go on, but what you do here may not be kept.' : ''}</p>
 /** What a try came to, when it wasn't right. */
-function Said({ said, over, strange, before, after }: { said: NonNullable<Now<unknown>['said']>; over: boolean; strange: string; before?: ReactNode; after?: ReactNode }) {
+function Said({ said, over, once, strange, text, before, after }: { said: NonNullable<Now<unknown>['said']>; over: boolean; /** A miss that had no second try. */ once: boolean; strange: string; text: (s: string) => ReactNode; before?: ReactNode; after?: ReactNode }) {
   return (
     <>
-      <p className={`verdict ${said.v === 'miss' ? 'wrong' : 'jv-slip'}`}>{said.v === 'miss' && <Miss />}{said.v === 'miss' ? 'Not yet.' : said.v === 'beyond' || said.v === 'unsure' ? strange : 'Almost.'}</p>
+      <p className={`verdict ${said.v === 'miss' ? 'wrong' : 'jv-slip'}`}>{said.v === 'miss' && <Miss />}{said.v === 'miss' ? once ? 'Not quite.' : 'Not yet.' : said.v === 'beyond' || said.v === 'unsure' ? strange : 'Almost.'}</p>
       {before}
-      {said.say.map((x, i) => <p key={i} className="jv-told">{x}</p>)}
+      {said.say.map((x, i) => <p key={i} className="jv-told">{text(x)}</p>)}
       {after}
       {!over && <p className="gate-note">{said.v === 'miss' ? 'One more try, then the answer shows.' : 'That one isn’t counted. Try it again.'}</p>}
     </>

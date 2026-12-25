@@ -232,7 +232,7 @@ export const NATURAL: Unit = {
       id: 'es.g.repeat', title: 'When you didn’t catch it',
       idea: 'Nobody catches everything, and asking keeps the talk going in Spanish. In Mexico people say `¿mande?` or `¿cómo?`, not `¿qué?`, which can sound sharp. Then: `¿puedes repetirlo?`, `más despacio, por favor`, `¿qué quiere decir…?` (what does it mean), `¿cómo se dice…?`, `no entendí`. To buy time: `a ver`, `este…`, `déjame pensar`. To check: `¿verdad?`, `¿no?`.',
       hint: '`¿Cómo?`, `más despacio`, `¿qué quiere decir?`, `¿cómo se dice?`.',
-      examples: ['¿Cómo? No te oí bien. = Sorry? I didn’t hear you well.', '¿Qué quiere decir «madrugar»? = What does «madrugar» mean?'],
+      examples: ['¿Cómo? No te oí bien. = Sorry? I didn’t hear you well.', '¿Qué significa eso? = What does that mean?'],
       lines: [
         'Can you say it again? = ¿[[puedes|podrías] «repetirlo¦repetir + lo¦lo repetir»|lo puedes repetir|me lo puedes repetir|puedes repetírmelo|puedes repetir|puedes decirlo otra vez|lo puedes decir otra vez|me lo repites|lo repites]? # Joined to the plain verb: `repetirlo`.',
         'More slowly, please. = [más «despacio¦slowly¦tarde»|más lento], por favor # `Despacio` never changes.',
@@ -283,7 +283,7 @@ export const NATURAL: Unit = {
         'It was the best day of the summer. = fue el mejor día «del¦de o en¦en el» verano # The whole day, looked back on: `fue`. And after the most, `de`.',
         'I couldn’t believe it. = [no lo «podía¦poder¦puedo» creer|no podía creerlo|no lo pude creer|no pude creerlo] # How it was in that moment: `podía`.',
       ],
-      change: ['Tell what Ana said. | Ana: «Tengo hambre». | Ana [me dijo|dijo] que tenía hambre # `Tengo` turns into `tenía`.', 'Tell what Diego said. | Diego: «No quiero ir». | Diego [me dijo|dijo] que no quería ir # `Quiero` turns into `quería`.', 'Tell it as it happened yesterday. | De repente suena el teléfono. | [de repente sonó el teléfono|sonó el teléfono de repente|ayer de repente sonó el teléfono] # An event: `sonó`.'],
+      change: ['Tell what Ana said. | Ana: Tengo hambre. | Ana [me dijo|dijo] que tenía hambre # `Tengo` turns into `tenía`.', 'Tell what Diego said. | Diego: No quiero ir. | Diego [me dijo|dijo] que no quería ir # `Quiero` turns into `quería`.', 'Tell it as it happened yesterday. | De repente suena el teléfono. | [de repente sonó el teléfono|sonó el teléfono de repente|ayer de repente sonó el teléfono] # An event: `sonó`.'],
       means: ['How is the listener reacting? | ¡No me digas! | Surprised | Asking you to stop talking # Like “no way!”.', 'What’s the speaker doing? | Fíjate que ayer vi a tu primo. | Starting a story | Asking you to look at something # `Fíjate que` is “guess what”.'],
     },
   ],

@@ -53,6 +53,7 @@ export function About() {
           <li><span className="k">Words and word parts<small>Chosen and written for Brainsmithing and checked by code. CC BY-SA 4.0.</small></span></li>
           <li><span className="k">Writing tasks and examples<small>Written for Brainsmithing, from facts checked against published sources. CC BY-SA 4.0.</small></span></li>
           <li><span className="k">Java lessons<small>Written for Brainsmithing and checked against real Java. CC BY-SA 4.0. Names of robot parts and methods follow the FTC SDK’s documentation.</small></span></li>
+          <li><span className="k">Spanish lessons<small>Written for Brainsmithing, sentences and word meanings included. Verb forms are made by the app’s own code, checked against the models the RAE publishes. CC BY-SA 4.0.</small></span></li>
           <li><span className="k">Scheduling<small>ts-fsrs (MIT) and srs-kit (BSD-3-Clause), from the Open Spaced Repetition project.</small></span></li>
           <li><span className="k">Type<small>Alegreya and Alegreya Sans by the Alegreya Project Authors (Huerta Tipográfica), SIL Open Font License 1.1: <a href="/fonts/OFL-Alegreya.txt" target="_blank" rel="noopener">Alegreya</a>, <a href="/fonts/OFL-AlegreyaSans.txt" target="_blank" rel="noopener">Alegreya Sans</a>.</small></span></li>
           <li><span className="k">Algebra display<small>KaTeX (MIT), with fonts by Design Science and Khan Academy, SIL Open Font License 1.1: <a href="/fonts/OFL-KaTeX.txt" target="_blank" rel="noopener">KaTeX fonts</a>.</small></span></li>

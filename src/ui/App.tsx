@@ -14,7 +14,7 @@ import { arrive } from './focus.ts'
 import { Game24Screen } from './Game24.tsx'
 import { GamesScreen } from './GamesScreen.tsx'
 import { Home } from './Home.tsx'
-import { JavaScreen } from './JavaScreen.tsx'
+import { JavaScreen, SpanishScreen } from './lessons/Door.tsx'
 import { SessionScreen } from './Session.tsx'
 import { SettingsScreen } from './Settings.tsx'
 import { SprintScreen } from './Sprint.tsx'
@@ -56,7 +56,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', java: 'Java – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing', write: 'Write something – Brainsmithing', mine: 'My writing – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', java: 'Java – Brainsmithing', spanish: 'Spanish – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing', write: 'Write something – Brainsmithing', mine: 'My writing – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -76,6 +76,7 @@ function Screens() {
     case 'game24': return <Game24Screen />
     case 'games': return <GamesScreen />
     case 'java': return <JavaScreen />
+    case 'spanish': return <SpanishScreen />
     case 'words': return <WordsScreen />
     case 'read': return <LongerScreen />
     case 'write': return <WriteScreen />

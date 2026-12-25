@@ -7,7 +7,7 @@
 import type { Verdict, Diff } from '../../subjects/lessons/catalog.ts'
 import { type Answer, type Problem, typedOf } from './make.ts'
 import { pretty } from './pattern.ts'
-import { canon, cells, fold, isWord, named, normal, otherWord, tokens, type Cell } from './words.ts'
+import { canon, cells, fold, isWord, named, normal, otherWord, tokens, unjoin, type Cell } from './words.ts'
 
 /** `` `x` `` in what's said is Spanish. */
 const q = (s: string): string => `\`${s}\``
@@ -36,7 +36,8 @@ function letters(a: string, b: string): number { return Math.abs(a.length - b.le
 /** How far apart two words are, from 0 to 1 and a bit: two forms of a verb, or a typing slip, are closer than two words. */
 const apart = (a: string, b: string): number => (a === b ? 0 : fold(a) === fold(b) ? 0.1 : kin(a, b) ? 0.5 : letters(a, b) <= 1 && a.length > 3 ? 0.5 : pairOf(a, b) ? 0.6 : 1.1)
 
-const verbsOf = (w: string): Set<string> => new Set(cells(w).map((c) => c.verb))
+/** The verbs a word could be a form of, with or without pronouns joined on. */
+const verbsOf = (w: string): Set<string> => { const own = cells(w), j = own.length ? null : unjoin(w); return new Set((j ? cells(j.base) : own).map((c) => c.verb)) }
 const kin = (a: string, b: string): boolean => { const x = verbsOf(a); return [...verbsOf(b)].some((v) => x.has(v)) }
 
 // ---------- known slips ----------
@@ -46,7 +47,7 @@ const TRADED: readonly (readonly [string, string])[] = [
   ['el un', ''], ['la una', ''], ['el la', ''], ['un una', ''], ['los las', ''], ['lo le', '`lo` and `la` are the thing itself; `le` is who it’s to or for'], ['la le', '`lo` and `la` are the thing itself; `le` is who it’s to or for'], ['los les', '`los` and `las` are the things themselves; `les` is who they’re to or for'], ['las les', '`los` and `las` are the things themselves; `les` is who they’re to or for'],
   ['le se', '`le` and `les` turn into `se` before `lo`, `la`, `los` and `las`'], ['les se', '`le` and `les` turn into `se` before `lo`, `la`, `los` and `las`'], ['por para', '`para` looks ahead to a goal, a person or a deadline; `por` looks at the cause, the way or the swap'],
   ['lo la', ''], ['los lo', ''], ['las la', ''], ['le les', ''], ['me se', ''], ['te se', ''], ['me mi', ''], ['te tu', ''], ['yo me', ''], ['muy mucho', '`muy` goes with a description, `mucho` with a thing or a verb'], ['muy mucha', '`muy` goes with a description, `mucha` with a thing'], ['muy más', ''],
-  ['pero sino', '`sino` is “but instead”, after a no'], ['que de', ''], ['a en', ''], ['en el', ''], ['a el', ''], ['a de', ''], ['en de', ''], ['al el', ''], ['del de', ''], ['al a', ''], ['que como', ''], ['o u', ''], ['y e', ''], ['tan tanto', '`tan` goes with a description, `tanto` with a verb'], ['tan más', ''], ['nada algo', ''], ['nadie alguien', ''], ['ningún ninguno', ''], ['algún alguno', ''], ['buen bueno', ''], ['mal malo', ''], ['bien bueno', '`bien` is how; `bueno` is what something is like'], ['bien buen', ''], ['bien buena', ''], ['gran grande', ''], ['primer primero', ''], ['cuando cuándo', ''], ['mi mis', ''], ['tu tus', ''], ['su sus', ''], ['cuál qué', ''], ['este esta', ''], ['esto este', ''], ['esto esta', ''], ['ese esa', ''], ['hace desde', ''], ['para a', ''], ['con a', ''], ['mí yo', ''], ['ti tú', ''], ['tú te', ''], ['quien que', ''], ['quién qué', ''],
+  ['pero sino', '`sino` is “but instead”, after a no'], ['que de', ''], ['en los', ''], ['en las', ''], ['en la', ''], ['de la', ''], ['de el', ''], ['a en', ''], ['en el', ''], ['a el', ''], ['a de', ''], ['en de', ''], ['al el', ''], ['del de', ''], ['al a', ''], ['que como', ''], ['o u', ''], ['y e', ''], ['tan tanto', '`tan` goes with a description, `tanto` with a verb'], ['tan más', ''], ['nada algo', ''], ['nadie alguien', ''], ['ningún ninguno', ''], ['algún alguno', ''], ['buen bueno', ''], ['mal malo', ''], ['bien bueno', '`bien` is how; `bueno` is what something is like'], ['bien buen', ''], ['bien buena', ''], ['gran grande', ''], ['primer primero', ''], ['cuando cuándo', ''], ['mi mis', ''], ['tu tus', ''], ['su sus', ''], ['cuál qué', ''], ['este esta', ''], ['esto este', ''], ['esto esta', ''], ['ese esa', ''], ['hace desde', ''], ['para a', ''], ['con a', ''], ['mí yo', ''], ['ti tú', ''], ['tú te', ''], ['quien que', ''], ['quién qué', ''],
 ]
 const VERB_TRADES: readonly (readonly [string, string, string])[] = [
   ['ser', 'estar', '`ser` is what something is; `estar` is where it is and how it is right now'], ['haber', 'estar', '`hay` brings something up; `estar` says where a known thing is'], ['haber', 'ser', '`hay` is “there is”; `es` is “it is”'], ['haber', 'tener', ''], ['saber', 'conocer', '`saber` is facts and how to do things; `conocer` is people and places'],
@@ -71,6 +72,7 @@ function reading(w: string, like: readonly Cell[]): Cell | null {
   const all = cells(w)
   return all.find((c) => like.some((x) => x.verb === c.verb && x.as === c.as)) ?? all.find((c) => like.some((x) => x.verb === c.verb && x.who === c.who)) ?? all.find((c) => like.some((x) => x.verb === c.verb)) ?? all[0] ?? null
 }
+const ASKING = /^(qué|quién|quiénes|cómo|dónde|adónde|cuándo|cuál|cuáles|cuánt[oa]s?)$/
 /** What's off in one place, in a line. Null when it isn't a slip the page knows. */
 function slip(s: Step, before: string | undefined, after: string | undefined): string | null {
   const { t, r } = s
@@ -82,7 +84,7 @@ function slip(s: Step, before: string | undefined, after: string | undefined): s
   if (fold(t) === fold(r)) {
     const a = reading(t, cells(r)), b = reading(r, cells(t))
     if (!otherWord(t, r)) return `It’s ${q(r)}, with ${/[áéíóú]/.test(r) ? 'its' : 'no'} accent.`.replace('with no', 'without an')
-    return a && b && a.verb === b.verb ? `${q(r)} is ${named(b)}. Without that accent, ${q(t)} is ${named(a)}.`.replace('Without that accent, ', /[áéíóú]/.test(r) ? 'Without that accent, ' : 'With an accent, ') : `The accent makes these two words: it’s ${q(r)}, not ${q(t)}.`
+    return a && b && a.verb === b.verb ? `${q(r)} is ${named(b)}. Without that accent, ${q(t)} is ${named(a)}.`.replace('Without that accent, ', /[áéíóú]/.test(r) ? 'Without that accent, ' : 'With an accent, ') : ASKING.test(r) ? `Where there’s a question, the word for it takes an accent: ${q(r)}.` : `The accent makes these two words: it’s ${q(r)}, not ${q(t)}.`
   }
   if (fold(t.replace(/ñ/g, 'n')) === fold(r.replace(/ñ/g, 'n'))) return `The ñ is a letter of its own: ${q(r)}, not ${q(t)}.`
   if (kin(t, r)) {
@@ -102,7 +104,7 @@ const regular = (r: string): boolean => letters(r, cells(r)[0].verb) <= 2
 
 // ---------- the judge ----------
 
-const SPAIN = /^(vosotros|vosotras|os|vuestr[oa]s?|\p{L}+([áé]is|asteis|isteis|abais|íais))$/u
+const SPAIN = /^(sois|vais|dais|veis|vosotros|vosotras|os|vuestr[oa]s?|\p{L}+([áé]is|asteis|isteis|abais|íais))$/u
 const VOS = /^(vos|sos|tenés|querés|podés|sabés|hacés|decís|venís|vivís|hablás)$/
 
 export function judge(p: Problem, a: Answer): Verdict {
@@ -159,8 +161,11 @@ function sentence(p: Problem, typed: string): Verdict {
     return { v: 'form', say: [raw.some((w) => VOS.test(w)) ? 'That’s `vos`, as in Argentina and Central America. Here it’s `tú`.' : 'That’s how Spain says it, to a group of friends. Here it’s the form most of Latin America uses: `ustedes`.'] }
   }
 
+  const because = raw.join(' ').replace(/(^| )por qu[eé](?= |$)/g, '$1porque')
+  if (because !== raw.join(' ') && all.has(canon(because).join(' '))) return miss(['`porque`, one word with no accent, gives the reason. `¿por qué?`, two words, asks for it.'], undefined, keeps(p, raw))
+
   // Two words run together, or one in two: con migo, aveces.
-  for (let i = 0; i < raw.length; i++) {
+  for (let i = 0; i < raw.length && p.kind !== 'order'; i++) {
     const one = raw[i] + (raw[i + 1] ?? ''), joined = [...raw.slice(0, i), one, ...raw.slice(i + 2)].join(' ')
     if (raw[i + 1] && all.has(canon(joined).join(' '))) return { v: 'slip', say: [`${q(one)} is one word.`] }
     for (let k = 1; k < raw[i].length; k++) {
@@ -188,6 +193,7 @@ function sentence(p: Problem, typed: string): Verdict {
     const pair = turned.c.findIndex((w, i) => i + 1 < turned.c.length && got.indexOf(turned.c[i + 1]) === got.indexOf(w) - 1)
     return miss([clitic ? 'The words are right. The pronoun goes right before the verb, or joined to the end of a command, an infinitive or an -ndo form.' : `The words are right, and the order isn’t: it’s ${q((pair >= 0 ? turned.c.slice(pair, pair + 2) : turned.c.slice(Math.max(at, 0), at + 3)).join(' '))}.`], marks(raw, tokens(turned.plain), turned.plain), near)
   }
+  if (p.kind === 'order') return miss(['The words are right, and the order isn’t.'], diff, near)
 
   // One word that isn't Spanish as far as this page knows, and is a letter or so from the right one: a typing slip.
   const typos = off.filter(({ s }) => s.t && s.r && !isWord(s.t) && s.t.length > 3 && fold(s.t).replace(/ñ/g, 'n') !== fold(s.r).replace(/ñ/g, 'n') && letters(fold(s.t), fold(s.r)) <= (s.r.length > 7 ? 2 : 1) && !tokens(p.target?.right ?? '').includes(s.r))

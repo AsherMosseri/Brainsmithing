@@ -166,7 +166,7 @@ export const keyAnswer = (p: Problem): Answer => {
 export function promptOf(p: Problem): string {
   const plain = p.ask.replace(/`/g, '')
   if (p.kind === 'say') return `Say it in Spanish: ${p.en}`
-  if (p.kind === 'form') return `${p.shown.replace('___', `___ (${p.cue})`)} ${p.en}`
+  if (p.kind === 'form') return `${p.shown.replace('___', p.cue === '—' ? '___' : `___ (${p.cue})`)} ${p.en}`
   if (p.kind === 'order') return `Put in order: ${p.words.join(' / ')}. ${p.en}`
   return `${plain} ${p.shown}${p.en ? ` ${p.en}` : ''}`
 }
