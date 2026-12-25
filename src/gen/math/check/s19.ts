@@ -101,7 +101,7 @@ export const CHECK_S19: Record<string, Checker> = {
     [/^What is the smallest turn, in degrees, that fits a (.+) onto itself\?$/, (w) => frac(turnsOf(sidesIn(w))[0])],
     [/^A regular polygon fits onto itself after a turn of (\d+)°, and nothing less\. How many sides does it have\?$/, (t) => seek((k) => 360 % k === 0 && turnsOf(k)[0] === +t, 3, 120)],
     [/^How many turns, each more than 0° and less than 360°, fit a (.+) onto itself\?$/, (w) => frac(turnsOf(sidesIn(w)).length)],
-    [/^Turned (\d+)°, a regular polygon with (\d+) sides fits onto itself\. How many of its smallest turns is that\?$/, (t, k) => { const all = turnsOf(+k); return frac(all.indexOf(+t) + 1) }],
+    [/^A regular polygon with (\d+) sides fits onto itself after a (\d+)° turn\. How many of its smallest turns make \2°\?$/, (k, t) => { const all = turnsOf(+k); return frac(all.indexOf(+t) + 1) }],
     [/^A shape fits onto itself after a half turn about (.+)\. (.+) is a corner\. What other point must be one\?$/, (o, a) => lands(spin(180, pts(o)[0])(pts(a)[0]))],
   ]),
   'ma.s19.07': (p, d) => {

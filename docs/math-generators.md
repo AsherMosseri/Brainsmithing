@@ -42,6 +42,8 @@ interface MathGenerator {
   mistakes?(p: Problem): Mistake[]  // the same for algebra answers, as text
   kinds?: [string[], string[], string[]]  // its kinds of problem, each at the tier it first comes
   kindOf?(p: Problem): string   // which one a problem is
+  alike?(p: Problem): string | null  // the same for two problems that differ only in letters or in how they're drawn
+  tells?(p: Problem): boolean   // every problem of its kind has the same answer
 }
 type Checker = (prompt: string, picture: string) => Frac | boolean | Point | ((answer: string) => boolean)
 ```
@@ -65,6 +67,11 @@ Tier 2 is the standard problem: it's what the math check asks and what Stats pre
 **Steps are read by someone who can't do it yet.** One thing a line, in plain words. A sign that changes gets its own few words ("That’s a negative, so < turns into >"). End the last line with a colon and the result ("Divide both sides by 5: `x = 3`") where you can: when the line is left to finish, its first words stay.
 
 **A geometry skill is a list of ways of asking**, each with its kind, how often it comes at each tier, how it's made, its working and its slips: `skill(id, when, idea, [{ kind, at: [6, 0, 0], make, steps, slips }])`. Its `when` and `idea` are there too, and load with it. The strand file has only what the planner needs: `lateAll(id, v, softTime, kinds)`.
+
+- **`same`** says what makes two problems of that way the same one, whatever their letters: `same: (v) => ['one', v.k]`. Left out, it's the kind and every number on screen. A problem that is the same isn't asked while there's another in reach, so an example never comes back with new letters on it.
+- **`tells: true`** is for a way whose problems all have one answer ("HL"). Its example would give the next answer away, so after it the next problem can be of any kind shown so far.
+- **A corner is never X when a label has an x in it.** By custom, x would be the side across from X. `trio(r, true)` leaves that set of letters out.
+- **Working that solves for x** takes one move a line: `solveLine(a, b, c, d, x)`.
 
 A slip whose answer happens to be right is ignored when it's looked up, so you don't need to guard against it. List the likeliest first, and write the note about the mistake, not the learner. "That fits…" is better than "You…", because the code is guessing.
 
@@ -116,13 +123,14 @@ interface Frame {
   story(v): string              // one to three short sentences
   ask(v): string                // one question, with the form and unit wanted
   solve(v): { value, money?, frac?, steps, slips }
-  extra?: { lo, hi, step, text } // at tier 3 only: a sentence with a number nobody needs
+  extra?: { lo, hi, step, text, spare? } // at tier 3 only: a sentence with a number nobody needs
 }
 ```
 
 - **At least 30 frames a skill, 15 a tier and 5 with an extra number.** Thirty different situations and structures, not one sentence with thirty nouns. Fifteen a tier is what keeps a session from telling a story twice.
 - **Numbers stay sensible** through `pick`: whole people, plausible speeds and prices, an answer someone could say out loud. Limit what the numbers come to as well as each one: a walk at 18 to 25 minutes a mile, adults at a fifth to three fifths of a crowd, a gift card that runs out evenly. `kinds.test.ts` holds some of these.
 - **No sentence starts with a digit.** `Say(n)` writes a small number as a word.
+- **The extra number is named in the working** when `extra` has `spare`: "minutes" gives "You don’t need the 7 minutes." before the first line. Its sentence goes before a line on what to work with ("Use a calculator.").
 - **The question names the form and the unit**: "How many vans are needed?", "in dollars", "as a decimal", "as a fraction in lowest terms". Money is typed without the dollar sign.
 - **Steps say why, not only what.** The first line is about the situation ("The leftover people still need a van, so round up"), and the arithmetic comes after it.
 - **The checker is a second solution.** For each frame, `check/story.ts` has the printed text with `#` for each number and `..` for what doesn't matter, and an expression on those numbers in the order they're printed. Write it from the printed story, not from the frame's code. Every printed story has to match exactly one line.
@@ -146,13 +154,16 @@ Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], tex
 
 - **A figure** (`kind: 'figure'`) is named places with sides, angles and maybe a circle, given in any units and drawn to scale: triangles, four-sided shapes, chords, tangents, arcs. A side is `['AB', '7', '|']`: where, its label, and its marks (`|` a tick, `>` an arrow for parallel, `-` dashed). An angle is `['BAC', '40°', '(']`, at the middle letter, with an arc for each `(` or a square corner for `#`. A capital letter is a name that's shown; a small one only holds a line's end. An `n` in the marks says that a label is a number to call the part by. `of` is what the words open with, and it mustn't say more than the picture shows. The words list what's marked, not what follows from it.
 - **Shapes on a grid** are `shapes` on a `grid`: corners in order, a name for each or none, and `dash` for the one that moves.
+- **A label belongs to what it's nearest.** In `sketch.ts`, `owner` says which place or line a label is for. One that could be taken for another corner's or another line's counts as crowded, as one that touches a line does. `clear` keeps a label away from others. `figure.ts` sets these for every label it draws.
+- **Equal angles side by side** have a gap between their arcs and a tick across each, so they don't look like one angle. A length that crosses the edge of its circle is measured off to the side.
+- **`letters: true`** on a figure has its words name every angle by three letters. The question should do the same.
 - **Not every figure has room for its labels** at every size. Put `tight: true` on that way of asking, and one that comes out crowded is made again with other numbers.
 
 A new kind of diagram is a type in `types.ts`, a function in `draw.ts` and a sentence in `say.ts`. In the sentence, count places rather than giving a number the learner is meant to read.
 
 ## A blind packet
 
-`node scripts/math-packet.ts <folder> [skills] [how many each] [seed]` writes problems for someone else to solve: `packet-sN.txt` with the questions and each picture's words, `lessons-sN.txt` with the lessons and an example of each kind, and `key-sN.txt` apart from them. Skills are strands or ids, such as `s8,s9,s5.01`.
+`node scripts/math-packet.ts <folder> [skills] [how many each] [seed]` writes problems for someone else to solve: `packet-sN.txt` with the questions and each picture's words, `lessons-sN.txt` with the lessons and an example of each kind, and `key-sN.txt` apart from them. No problem in it is one of the lesson's examples, or has the same numbers as one. Skills are strands or ids, such as `s8,s9,s5.01`.
 
 ## Adding a strand
 

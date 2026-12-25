@@ -3,8 +3,8 @@
 // can make a triangle at all.
 
 import {
-  choice, figure, frac, isSquare, m, N, neg, outLine, placed, pt, RADICAL, rightAt, signed, S, signOf, skill, str, surd, trio, triple, until,
-  type At, type FullMaker, type R, type Vals, type Wrong,
+  addOn, choice, figure, frac, isSquare, m, N, neg, outLine, outOf, placed, pt, RADICAL, rightAt, signed, S, skill, str, surd, trio, triple, until,
+  type Ask, type At, type FullMaker, type R, type Vals, type Wrong,
 } from './kit.ts'
 
 const half = (a: number, b: number): string => N(frac(a + b, 2))
@@ -26,9 +26,16 @@ const legSlips = (v: Vals): Wrong[] => {
   const across = Math.abs(v.x2 - v.x1), up = Math.abs(v.y2 - v.y1), sq = across ** 2 + up ** 2, a2 = Math.abs(v.x2 + v.x1), u2 = Math.abs(v.y2 + v.y1)
   return [[across + up, 'That goes across and then up. The straight way is shorter: square each part, add, then take the root.'], [sq, 'That’s the distance squared. Take its square root.'], ...(isSquare(a2 ** 2 + u2 ** 2) && a2 + u2 ? [[Math.sqrt(a2 ** 2 + u2 ** 2), 'That adds the coordinates. How far apart they are comes from subtracting.'] as Wrong] : [])]
 }
+const reach = (v: Vals): (number | string)[] => ['reach', ...[Math.abs(v.x2 - v.x1), Math.abs(v.y2 - v.y1)].sort((a, b) => a - b)]
+/** Two points whose distance is a root, one that a square comes out of or one that stays as it is. */
+function rootApart(r: R, comesOut: boolean): Ask {
+  const v = until(() => { const v = points([signed(r, 0, 9), signed(r, 0, 9)], [signed(r, 0, 9), signed(r, 0, 9)]), a = Math.abs(v.x1 - v.x2), b = Math.abs(v.y1 - v.y2), n = a * a + b * b; return a && b && a <= 12 && b <= 12 && !isSquare(n) && n > 2 && (outOf(n)[0] > 1) === comesOut && outOf(n)[1] <= (comesOut ? 41 : 97) ? v : null }), n = (v.x1 - v.x2) ** 2 + (v.y1 - v.y2) ** 2
+  return { q: `How far apart are ${m(pt(v.x1, v.y1))} and ${m(pt(v.x2, v.y2))}${RADICAL}?`, v: { ...v, n }, text: surd(1, n), form: 'radical', exact: true }
+}
+const rootSlips = (v: Vals): Wrong[] => [...legSlips(v).slice(0, 2), [surd(1, Math.abs((v.x1 - v.x2) ** 2 - (v.y1 - v.y2) ** 2) || 1), 'That subtracts the squares. Add them: the distance is the longest side.']]
 const S1801 = skill('ma.s18.01',
   'Finding how far apart two points are, and the point halfway between.',
-  'Halfway between two points, each coordinate is halfway too: add the two x’s and halve, then do the same with the y’s. For the distance, go straight across and then straight up. Those are the short sides of a right triangle, so square both, add, and take the square root.',
+  'Halfway between two points, add the two x’s and halve, then do the same with the y’s. For the distance, go straight across, then straight up. Those are the short sides of a right triangle: square both, add, and take the square root. If no square number except 1 goes into the sum, leave the root as it is.',
   [
     {
       kind: 'middle', at: [6, 0, 0],
@@ -45,26 +52,35 @@ const S1801 = skill('ma.s18.01',
     {
       kind: 'apart', at: [0, 6, 0],
       make(r) { const [v, c] = until(() => { const [a, b, c] = triple(r, 26, 4), x1 = signed(r, 0, 9), y1 = signed(r, 0, 9), x2 = x1 + a * (r.bool() ? 1 : -1), y2 = y1 + b * (r.bool() ? 1 : -1); return Math.abs(x2) <= 15 && Math.abs(y2) <= 15 && [x1, y1, x2, y2].some((k) => k < 0) ? [points([x1, y1], [x2, y2]), c] as const : null }); return { q: `How far apart are ${m(pt(v.x1, v.y1))} and ${m(pt(v.x2, v.y2))}?`, v: { ...v, c }, num: c } },
+      same: (v) => reach(v),
       steps: (v) => [...legs(v), `Take the square root: ${m(`√${v.c ** 2} = ${v.c}`)}`],
       slips: legSlips,
     },
     {
       kind: 'halves', at: [0, 4, 0],
-      make(r) { const [x1, y1, x2, y2] = until(() => { const v = [signed(r, 0, 9), signed(r, 0, 9), signed(r, 0, 9), signed(r, 0, 9)]; return (v[0] + v[2]) % 2 !== 0 && v[1] !== v[3] && v[0] + v[2] + v[1] + v[3] !== 0 && v.some((x) => x < 0) ? v : null }); return { q: `What point is halfway between ${m(pt(x1, y1))} and ${m(pt(x2, y2))}?`, v: { x1, y1, x2, y2 }, text: pt(frac(x1 + x2, 2), frac(y1 + y2, 2)), form: 'pair', letters: 'xy' } },
+      make(r) { const [x1, y1, x2, y2] = until(() => { const v = [signed(r, 0, 9), signed(r, 0, 9), signed(r, 0, 9), signed(r, 0, 9)]; return (v[0] + v[2]) % 2 !== 0 && v[1] !== v[3] && v[0] + v[2] + v[1] + v[3] !== 0 && v.some((x) => x < 0) ? v : null }); return { q: `What point is halfway between ${m(pt(x1, y1))} and ${m(pt(x2, y2))}? Fractions or decimals are both fine.`, v: { x1, y1, x2, y2 }, text: pt(frac(x1 + x2, 2), frac(y1 + y2, 2)), form: 'pair', letters: 'xy' } },
       steps: (v) => midSteps(v),
       slips: (v) => midSlips(v),
     },
     {
       kind: 'end', at: [0, 0, 5],
-      make(r) { const [x1, y1, x2, y2] = until(() => { const [a, b, mx, my] = [signed(r, 0, 9), signed(r, 0, 9), signed(r, 0, 8), signed(r, 0, 8)], v = [a, b, 2 * mx - a, 2 * my - b]; return a !== mx && b !== my && Math.abs(v[2]) <= 15 && Math.abs(v[3]) <= 15 ? v : null }), [X, Y] = [(x1 + x2) / 2, (y1 + y2) / 2]; return { q: `M ${m(pt(X, Y))} is the midpoint of the line from A ${m(pt(x1, y1))} to B. What point is B?`, v: { x1, y1, x2, y2, mx: X, my: Y }, text: pt(x2, y2), form: 'pair', letters: 'xy' } },
-      steps(v) { const dx = v.mx - v.x1, dy = v.my - v.y1; return ['M is halfway, so the step from A to M is the same as the step from M to B.', `From A to M: ${m(`${N(v.mx)} − ${neg(v.x1)} = ${N(dx)}`)} across and ${m(`${N(v.my)} − ${neg(v.y1)} = ${N(dy)}`)} up.`, `Take that step again from M: ${m(`${N(v.mx)} ${signOf(dx)} ${Math.abs(dx)} = ${N(v.x2)}`)} and ${m(`${N(v.my)} ${signOf(dy)} ${Math.abs(dy)} = ${N(v.y2)}`)}.`, `So B is ${m(pt(v.x2, v.y2))}.`] },
+      make(r) { const [x1, y1, x2, y2] = until(() => { const [a, b, mx, my] = [signed(r, 0, 9), signed(r, 0, 9), signed(r, 0, 8), signed(r, 0, 8)], v = [a, b, 2 * mx - a, 2 * my - b]; return a !== mx && b !== my && Math.abs(v[2]) <= 15 && Math.abs(v[3]) <= 15 ? v : null }), [X, Y] = [(x1 + x2) / 2, (y1 + y2) / 2]; return { q: `M ${m(pt(X, Y))} is the midpoint of the segment from A ${m(pt(x1, y1))} to B. What point is B?`, v: { x1, y1, x2, y2, mx: X, my: Y }, text: pt(x2, y2), form: 'pair', letters: 'xy' } },
+      steps(v) { const dx = v.mx - v.x1, dy = v.my - v.y1; return ['M is halfway, so the step from A to M is the same as the step from M to B.', `From A to M, x changes by ${m(`${N(v.mx)} − ${neg(v.x1)} = ${N(dx)}`)} (${Math.abs(dx)} ${dx < 0 ? 'left' : 'right'}) and y by ${m(`${N(v.my)} − ${neg(v.y1)} = ${N(dy)}`)} (${Math.abs(dy)} ${dy < 0 ? 'down' : 'up'}).`, `Add that same step to M: ${addOn(v.mx, dx)} and ${addOn(v.my, dy)}.`, `So B is ${m(pt(v.x2, v.y2))}.`] },
       slips: (v) => [[pt(frac(v.x1 + v.mx, 2), frac(v.y1 + v.my, 2)), 'That’s halfway from A to M. B is on the far side of M.'], [pt(v.mx - v.x1, v.my - v.y1), 'That’s the step from A to M. Take it again, starting at M.'], [pt(2 * v.x1 - v.mx, 2 * v.y1 - v.my), 'That steps away from M. Go from A to M, then the same way again.']],
     },
     {
       kind: 'exact', at: [0, 0, 5],
-      make(r) { const v = until(() => { const v = points([signed(r, 0, 9), signed(r, 0, 9)], [signed(r, 0, 9), signed(r, 0, 9)]), a = Math.abs(v.x1 - v.x2), b = Math.abs(v.y1 - v.y2), n = a * a + b * b; return a && b && a <= 12 && b <= 12 && !isSquare(n) && n / Math.floor(Math.sqrt(n)) > 1 && (r.bool(0.25) || surd(1, n).includes('√') && !surd(1, n).startsWith('√')) && Number(surd(1, n).split('√')[1]) <= 41 ? v : null }), n = (v.x1 - v.x2) ** 2 + (v.y1 - v.y2) ** 2; return { q: `How far apart are ${m(pt(v.x1, v.y1))} and ${m(pt(v.x2, v.y2))}${RADICAL}?`, v: { ...v, n }, text: surd(1, n), form: 'radical', exact: true } },
-      steps: (v) => [...legs(v), `The distance is the square root of that${surd(1, v.n).startsWith('√') ? ', and no square comes out of it' : '. Take out the biggest square'}: ${outLine(v.n)}`],
-      slips: (v) => [...legSlips(v).slice(0, 2), [surd(1, Math.abs((v.x1 - v.x2) ** 2 - (v.y1 - v.y2) ** 2) || 1), 'That subtracts the squares. Add them: the distance is the longest side.']],
+      make: (r) => rootApart(r, true),
+      same: (v) => reach(v),
+      steps(v) { const [k] = outOf(v.n); return [...legs(v), `The distance is ${m(`√${v.n}`)}. Look for the biggest square number that goes into ${v.n}. It’s ${k * k}.`, `Take that out of the root: ${outLine(v.n)}`] },
+      slips: (v) => rootSlips(v),
+    },
+    {
+      kind: 'stays a root', at: [0, 0, 2], tells: true,
+      make: (r) => rootApart(r, false),
+      same: (v) => reach(v),
+      steps: (v) => [...legs(v), `The distance is the root of ${v.n}. No square number except 1 goes into ${v.n}, so the root stays as it is: ${m(`√${v.n}`)}`],
+      slips: (v) => rootSlips(v),
     },
   ])
 function midSteps(v: Vals): string[] {
@@ -84,19 +100,22 @@ function midSlips(v: Vals): Wrong[] {
 
 /** The names of a right triangle's sides: across from the right angle, then the two legs. */
 const sideNames = (p: { params: unknown }) => (p.params as { names: string }).names
+const three = (...sides: number[]): (number | string)[] => ['triangle', ...sides.sort((x, y) => x - y)]
 const S1802 = skill('ma.s18.02',
   'Finding a side of a right triangle from the other two.',
-  'In a right triangle, square the two shorter sides and add. You get the longest side squared: 3² + 4² = 9 + 16 = 25, and 25 is 5². The longest side is always the one across from the right angle. If a shorter side is missing, subtract its partner’s square from the longest side’s square instead.',
+  'In a right triangle, the two shorter sides are called legs. The longest side, across from the right angle, is the hypotenuse. Square the legs and add, and you get the longest side squared: 3² + 4² = 9 + 16 = 25, and 25 is 5². If a leg is missing, subtract the other leg’s square from the longest side’s square.',
   [
     {
       kind: 'longest', at: [1, 0, 0],
       make(r) { const [a, b, c] = triple(r), [A, B, C] = trio(r); return { q: `How long is ${A}${B}?`, v: { a, b, c, names: A + B + C }, fig: rightAt([A, B, C], a, b, r, { a: `${a}`, b: `${b}`, c: '?' }), num: c } },
+      same: (v) => three(v.a, v.b, v.c),
       steps(v, p) { const [A, B, C] = sideNames(p); return [`${A}${B} is across from the right angle at ${C}, so it’s the longest side.`, `Square the two shorter sides: ${m(`${v.a}^2 = ${v.a ** 2}`)} and ${m(`${v.b}^2 = ${v.b ** 2}`)}.`, `Add them to get the longest side squared: ${m(`${v.a ** 2} + ${v.b ** 2} = ${v.c ** 2}`)}`, `Undo the square with a square root: ${m(`√${v.c ** 2} = ${v.c}`)}`] },
       slips: (v) => [[v.a + v.b, 'That adds the sides as they are. Square each one first.'], [v.c ** 2, 'That’s the side squared. Take its square root.'], [Math.abs(v.a - v.b), 'That subtracts the sides. Square them, add, then take the root.'], [2 * v.a + 2 * v.b, 'That doubles the sides. A square is a number times itself.']],
     },
     {
       kind: 'shorter', at: [0, 5, 0],
       make(r) { const [a, b, c] = triple(r), [A, B, C] = trio(r); return { q: `How long is ${B}${C}?`, v: { a, b, c, names: A + B + C }, fig: rightAt([A, B, C], a, b, r, { a: '?', b: `${b}`, c: `${c}` }), num: a } },
+      same: (v) => three(v.a, v.b, v.c),
       steps(v, p) { const [A, B, C] = sideNames(p); return [`${A}${B} is across from the right angle at ${C}, so it’s the longest side. ${B}${C} is one of the shorter ones.`, `The shorter sides’ squares add to the longest side’s square, so take away the one you know.`, `${m(`${v.c}^2 − ${v.b}^2 = ${v.c ** 2} − ${v.b ** 2} = ${v.a ** 2}`)}`, `Undo the square with a square root: ${m(`√${v.a ** 2} = ${v.a}`)}`] },
       slips: (v) => [[v.c - v.b, 'That subtracts the sides as they are. Square each one first.'], [v.a ** 2, 'That’s the side squared. Take its square root.'], [v.b + v.c, 'That adds the sides. A shorter side has to be less than the longest one.'], ...(isSquare(v.b ** 2 + v.c ** 2) ? [[Math.sqrt(v.b ** 2 + v.c ** 2), 'That adds the squares. The longest side is already known, so subtract.'] as Wrong] : [])],
     },
@@ -118,6 +137,7 @@ const S1802 = skill('ma.s18.02',
         const [h, s, t, L, R] = until(() => { const [h, s, L] = triple(r, 41, 4), [k, t, R] = triple(r, 41, 4); return h === k && s !== t && s + t <= 60 ? [h, s, t, L, R] : null }), [A, B, C, D] = r.pick(['ABCD', 'PQRS', 'JKLM', 'WXYZ'])
         return { q: `How long is ${C}${B}?`, v: { h, s, t, L, R, names: A + B + C + D }, fig: figure(`Triangle ${A}${B}${C}. ${D} is on ${A}${B}, and a line joins ${C} to ${D}.`, placed({ [A]: [0, 0], [B]: [s + t, 0], [C]: [s, h], [D]: [s, 0] }, r.pick([0, 0, 180]), r.bool()), [[A + D, `${s}`], [D + B, `${t}`], [A + C, `${L}`], [C + B, '?'], [C + D]], [[A + D + C, '', '#']]), num: R }
       },
+      same: (v) => three(v.h, v.s, v.L),
       steps(v, p) { const [A, B, C, D] = sideNames(p); return [`The line ${C}${D} makes two right triangles, and both of them have it as a side. Find it first.`, `In triangle ${A}${D}${C}, the longest side is ${A}${C}. So ${C}${D} squared is ${m(`${v.L}^2 − ${v.s}^2 = ${v.L ** 2} − ${v.s ** 2} = ${v.h ** 2}`)}, and ${C}${D} is ${v.h}.`, `In triangle ${B}${D}${C}, the longest side is ${C}${B}. Its square is ${m(`${v.h}^2 + ${v.t}^2 = ${v.h ** 2} + ${v.t ** 2} = ${v.R ** 2}`)}.`, `Take the square root: ${m(`√${v.R ** 2} = ${v.R}`)}`] },
       slips: (v) => [[v.h, 'That’s the line down the middle. Use it in the other triangle now.'], [v.R ** 2, 'That’s the side squared. Take its square root.'], [v.L, 'The two slanted sides aren’t equal: the parts under them are different.'], [v.h + v.t, 'That adds the two shorter sides as they are. Square each one first.']],
     },
@@ -163,7 +183,7 @@ const S1803 = skill('ma.s18.03',
         const why = { right: 'A right triangle’s two smaller squares add to exactly the biggest one.', acute: 'In an acute triangle the two smaller squares add to more than the biggest one.', obtuse: 'In an obtuse triangle the two smaller squares add to less than the biggest one, and the sides still have to meet.', none: 'The two shorter sides are longer than the third one together, so they do meet.' }
         return { q: `What kind of triangle do sides of ${a}, ${b} and ${c} make, if they make one?`, v: { a, b, c, type }, right: { text: NAMED[type], why: 'It fits the squares of the sides.' }, wrong: (Object.keys(NAMED) as (keyof typeof NAMED)[]).filter((k) => k !== type).map((k) => ({ text: NAMED[k], why: why[k] })) }
       },
-      steps(v, p) { const two = v.a + v.b, none = two <= v.c; return [`First, do they meet? ${v.a} + ${v.b} = ${two}, which ${none ? `isn’t more than ${v.c}, so the two shorter sides can’t reach` : `is more than ${v.c}, so they do`}.`, ...(none ? [] : [`Now the squares: ${v.a}² + ${v.b}² = ${v.a ** 2 + v.b ** 2} and ${v.c}² = ${v.c ** 2}.`, `${compare(v.a, v.b, v.c)}.`]), `So the answer is ${choice(p)}.`] },
+      steps(v, p) { const two = v.a + v.b, none = two <= v.c; return [`First, can they meet? The two shorter sides, end to end, have to be longer than the longest one: ${v.a} + ${v.b} = ${two}, which ${none ? `isn’t more than ${v.c}, so they can’t` : `is more than ${v.c}, so yes`}.`, ...(none ? [] : [`Now the squares: ${v.a}² + ${v.b}² = ${v.a ** 2 + v.b ** 2} and ${v.c}² = ${v.c ** 2}.`, `${compare(v.a, v.b, v.c)}.`]), `So the answer is ${choice(p)}.`] },
     },
     {
       kind: 'limit', at: [0, 0, 5],

@@ -47,7 +47,9 @@ export const storySkill = (meta: StoryMeta): MathGenerator => ({
     const x = f.extra && tier === 3 ? r.int(f.extra.lo, f.extra.hi) * f.extra.step : 0
     // The number that isn't needed is kept as x, or as `more` in a frame that has an x of its own.
     const got = until(() => f.pick(r, tier)), v = { ...got, ...('x' in got ? { more: x } : { x }), who, pal } as unknown as Told
-    const prompt = [f.story(v), ...(x && f.extra ? [f.extra.text(x, v)] : []), f.ask(v)].join(' ')
+    // It belongs with the story, before a line on what to work with ("Use a calculator.").
+    const told = f.story(v), use = told.search(/ Use (?:sin|a calculator|3\.14)/), cut = use < 0 ? told.length : use
+    const prompt = [told.slice(0, cut), ...(x && f.extra ? [f.extra.text(x, v)] : []), ...(use < 0 ? [] : [told.slice(use + 1)]), f.ask(v)].join(' ')
     const s = f.solve(v), params = { frame: f.key, ...v } as unknown as Problem['params'], value = F(s.value)
     if (s.algebra) return algebra(meta.id, tier, params, prompt, s.algebra.text, s.algebra.form, s.algebra.letters)
     if (s.frac && !isWhole(value)) return (s.frac === 'ratio' || value.p < value.q ? fraction : mixed)(meta.id, tier, params, prompt, value)
@@ -57,7 +59,8 @@ export const storySkill = (meta: StoryMeta): MathGenerator => ({
     return p
   },
   steps(p) {
-    const lines = frameIn(p).solve(told(p)).steps
+    const f = frameIn(p), v = told(p), spare = f.extra?.spare, x = v.more || v.x, lines = [...f.solve(v).steps]
+    if (spare && x) lines[0] = `You don’t need ${spare.startsWith('the ') ? spare : `the ${x} ${spare}`}. ${lines[0]}`
     return lines.map((text, i) => (i === lines.length - 1 ? end(text, p) : say(text)))
   },
   slips: (p) => frameIn(p).solve(told(p)).slips.map(([value, note]) => slip(value, note)),

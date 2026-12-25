@@ -25,6 +25,8 @@ import { mathById } from '../../gen/math/index.ts'
 import type { Problem as MathProblem } from '../../gen/math/types.ts'
 import { askedAs } from '../../diagram/say.ts'
 import { cueOf, stepsOf } from '../items.ts'
+import { alikeKey } from './items.ts'
+import { exampleFirst } from './lesson.ts'
 import { lessonSeconds, LESSON_MOST_S, mathLessonSlots } from './plan.ts'
 
 let sch: Schedulers
@@ -257,15 +259,40 @@ describe('a lesson with more than one kind of problem', () => {
         if (v.type === 'explain') expect(kind, at).toBe(mathById.get(id)!.kinds![0][0])
         if (slot.role === 'gate') {
           expect(shown, at).toContain(kind)
-          // The one after an example is like it, unless that would give away an answer in words.
+          // The one after an example is like it, unless that would give away an answer in words, or the only answer its kind has.
           if (after !== null) expect(kind, at).toBe(after)
         }
         if (slot.fresh) { expect(shown, at).not.toContain(kind); expect(slot).toMatchObject({ role: 'example', fade: 1 }); if (slot.tier !== 1) brought++ }
-        after = slot.fresh && slot.tier !== 1 && !(problem.answer.kind === 'math' && WORD_ANSWERS.has(problem.answer.text)) ? kind : null
+        after = slot.fresh && slot.tier !== 1 && !(problem.answer.kind === 'math' && WORD_ANSWERS.has(problem.answer.text)) && !mathById.get(id)!.tells?.(problem as MathProblem) ? kind : null
         if (!shown.includes(kind)) shown.push(kind)
       }
     }
     expect(brought).toBeGreaterThan(60)
+  })
+
+  it('never follows an example with the same numbers under other letters', { timeout: 60_000 }, async () => {
+    let pairs = 0
+    for (const id of KINDS.filter((x) => mathById.get(x)!.alike)) for (const seed of ['a', 'b', 'c', 'd']) {
+      const { views } = await teach(id, seed, () => true)
+      let example: MathProblem | null = null
+      for (const v of views) {
+        if (v.type !== 'explain' && v.type !== 'item') continue
+        const p = v.served.problem as MathProblem, key = alikeKey(p)
+        if (example && key !== null) { pairs++; expect(key, `${id} ${seed}: "${example.prompt}" and then "${p.prompt}"`).not.toBe(alikeKey(example)) }
+        example = v.type === 'explain' || v.served.slot.role === 'example' ? p : null
+      }
+    }
+    expect(pairs).toBeGreaterThan(200)
+  })
+
+  it('may follow the example of a kind with only one answer by any kind shown, so it isn’t given away', () => {
+    const told = KINDS.filter((id) => mathById.get(id)!.tells && /s18/.test(id)).flatMap((id) => { const g = mathById.get(id)!; return ([1, 2, 3] as const).flatMap((tier) => Array.from({ length: 60 }, (_, s) => g.gen(rng(`t${s}`), tier)).filter((p) => g.tells?.(p))) })
+    expect(new Set(told.map(kindIn))).toContain('HL')
+    for (const p of told.slice(0, 40)) {
+      const shown = { seen: ['another kind'] }, slot = exampleFirst({ tech: p.tech, role: 'gate', tier: p.tier }, p, shown)
+      expect(slot.role).toBe('example')
+      expect((shown as { then?: string[] }).then).toEqual(['another kind', kindIn(p)])
+    }
   })
 
   it('counts an example as neither a problem nor a clean answer, and still passes on two at the top', async () => {

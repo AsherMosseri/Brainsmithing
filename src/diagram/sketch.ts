@@ -79,8 +79,18 @@ function apart(p: XY, a: XY, b: XY): number {
   return Math.hypot(p[0] - a[0] - u[0] * t, p[1] - a[1] - u[1] * t)
 }
 
-export const arcPoints = (c: XY, rx: number, ry: number, from: number, to: number): XY[] => {
-  const n = Math.max(2, Math.ceil(Math.abs(to - from) / 8))
+/** How far a place is from a box: 0 inside it. */
+const offBox = (b: Box, [x, y]: XY): number => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1))
+/** How far a box is from the line between two places, tried at points all over it. */
+function boxOff(b: Box, p: XY, q: XY): number {
+  let least = Infinity
+  for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) least = Math.min(least, apart([b.x0 + ((b.x1 - b.x0) * i) / 4, b.y0 + ((b.y1 - b.y0) * j) / 2], p, q))
+  return least
+}
+
+/** Points along part of an ellipse, one every so many degrees. The drawing uses close ones, so no corner shows; keeping labels off it needs fewer. */
+export const arcPoints = (c: XY, rx: number, ry: number, from: number, to: number, every = 8): XY[] => {
+  const n = Math.max(2, Math.ceil(Math.abs(to - from) / every))
   return Array.from({ length: n + 1 }, (_, i) => { const a = (from + ((to - from) * i) / n) * RAD; return [c[0] + Math.cos(a) * rx, c[1] - Math.sin(a) * ry] })
 }
 /** A mark's outline as straight pieces, for keeping labels off it. */
@@ -94,7 +104,9 @@ export function outline(m: Mark): [XY, XY][] {
 /** Where along an edge its label may sit: the middle, or a bit to either side. */
 const ALONG = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]
 
-interface Label { text: string; ats: readonly XY[]; dirs: readonly number[]; gap: number; reach: number; size: number; italic?: true; start?: true; fixed?: boolean; seen?: XY | true; within?: readonly [XY, number] }
+/** What a label belongs to, and what it mustn't be taken for: another place that's closer, by a share of the distance or some pixels, or another line. */
+export interface Owner { place?: readonly [own: XY, others: readonly XY[], share: number, more: number]; line?: readonly [XY, XY] }
+interface Label { text: string; ats: readonly XY[]; dirs: readonly number[]; gap: number; reach: number; size: number; italic?: true; start?: true; fixed?: boolean; seen?: XY | true; within?: readonly [XY, number]; owner?: Owner; clear?: number }
 
 export class Sketch {
   readonly marks: Mark[] = []
@@ -122,12 +134,14 @@ export class Sketch {
    * beside it in the first direction, or as near that as is clear. `reach` is
    * how much further out it may go; `fixed` ones go in first and don't move out.
    * One with `seen` keeps every line from coming between it and that place, or
-   * with `true`, between it and what it's a label for, and would rather be nearer
-   * to that than to any other line.
-   * One with `within` stays in that circle.
+   * with `true`, between it and what it's a label for.
+   * One with `owner` has to be clearly nearer to its own place or line than to
+   * another. If it can't be, it counts as crowded, as one that touches a line does.
+   * One with `within` stays in that circle, and one with `clear` keeps that far
+   * from the labels already there.
    */
-  label(text: string, at: XY | readonly XY[], dir: number | readonly number[], o: { gap?: number; reach?: number; size?: number; italic?: boolean; fixed?: boolean; start?: boolean; seen?: XY | true; within?: readonly [XY, number] } = {}) {
-    this.labels.push({ text, ats: typeof at[0] === 'number' ? [at as XY] : at as readonly XY[], dirs: typeof dir === 'number' ? [dir] : dir, gap: o.gap ?? 5, reach: o.reach ?? 24, size: o.size ?? FONT, ...(o.italic ? { italic: true as const } : {}), ...(o.fixed ? { fixed: true } : {}), ...(o.start ? { start: true as const } : {}), ...(o.seen ? { seen: o.seen } : {}), ...(o.within ? { within: o.within } : {}) })
+  label(text: string, at: XY | readonly XY[], dir: number | readonly number[], o: { gap?: number; reach?: number; size?: number; italic?: boolean; fixed?: boolean; start?: boolean; seen?: XY | true; within?: readonly [XY, number]; owner?: Owner; clear?: number } = {}) {
+    this.labels.push({ text, ats: typeof at[0] === 'number' ? [at as XY] : at as readonly XY[], dirs: typeof dir === 'number' ? [dir] : dir, gap: o.gap ?? 5, reach: o.reach ?? 24, size: o.size ?? FONT, ...(o.italic ? { italic: true as const } : {}), ...(o.fixed ? { fixed: true } : {}), ...(o.start ? { start: true as const } : {}), ...(o.seen ? { seen: o.seen } : {}), ...(o.within ? { within: o.within } : {}), ...(o.owner ? { owner: o.owner } : {}), ...(o.clear ? { clear: o.clear } : {}) })
   }
   /** A label on the outside of the edge from a to b, for a shape drawn counterclockwise (or on its inside). */
   edge(text: string, a: XY, b: XY, inside = false) {
@@ -160,12 +174,14 @@ export class Sketch {
   }
 
   finish(): Picture {
-    const crowded: string[] = [], placed: Box[] = [], texts: Mark[] = []
+    const crowded: string[] = [], placed: Box[] = [], fixedOnes: boolean[] = [], texts: Mark[] = []
     const lines = this.marks.flatMap((m) => ((m.t === 'path' || m.t === 'arc') && (m.ink === 'soft' || m.ink === null) ? [] : outline(m)))
     // An angle's own curve and a tick are no wall.
     const walls = this.marks.flatMap((m) => (m.t === 'path' && m.ink !== 'thin' && m.ink !== 'soft' ? outline(m) : [])).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 14)
+    // Every line but the one a label is for, and any that carries straight on from it.
+    const rivals = (p: XY, q: XY) => walls.filter(([a, b]) => { const turn = Math.abs(heading(p, q) - heading(a, b)) % 180; return Math.min(turn, 180 - turn) >= 1 || apart(a, p, q) >= 1 })
     for (const l of [...this.labels].sort((a, b) => Number(b.fixed ?? false) - Number(a.fixed ?? false))) {
-      const w = textWidth(l.text, l.size), h = l.size * 0.86
+      const w = textWidth(l.text, l.size), h = l.size * 0.86, others = placed.map((b, i) => [b, fixedOnes[i]] as const)
       let best: { at: XY; box: Box; cost: number } | null = null
       search: for (let out = 0; out <= (l.fixed ? 0 : l.reach); out += 3) {
         for (const [j, from] of l.ats.entries()) for (const [i, deg] of l.dirs.entries()) {
@@ -176,18 +192,21 @@ export class Sketch {
           const most = best ? best.cost : Infinity
           let cost = (out / 3 + i + j) * 0.01
           for (const b of placed) if (overlap(b, box, 3)) cost += 100
+          if (l.clear) for (const [b, fixed] of others) if (!fixed && overlap(b, box, l.clear)) cost += 10
           if (cost >= most) continue
           if (l.within && Math.hypot(at[0] - l.within[0][0], at[1] - l.within[0][1]) > l.within[1]) cost += 20
           if (l.seen && walls.some(([a, b]) => parts(a, b, l.seen === true ? from : l.seen!, at))) cost += 20
           for (const [a, b] of lines) if (cost < most && crosses(a, b, near)) cost += 10
           if (cost >= most) continue
-          if (l.seen === true && walls.some(([a, b]) => { const d = apart(from, a, b); return d > 1 && apart(at, a, b) < Math.min(d, far * 1.25) })) cost += 3
+          if (l.owner?.place) { const [own, all, share, more] = l.owner.place, reach = offBox(box, own) * share + more; if (all.some((p) => offBox(box, p) < reach)) cost += 10 }
+          if (l.owner?.line) { const [p, q] = l.owner.line, own = boxOff(box, p, q) * 1.15; if (rivals(p, q).some(([a, b]) => boxOff(box, a, b) < own)) cost += 10 }
           if (!best || cost < best.cost) best = { at, box, cost }
           if (cost < 1) break search
         }
       }
       if (best!.cost >= 10) crowded.push(l.text)
       placed.push(best!.box)
+      fixedOnes.push(l.fixed === true)
       texts.push({ t: 'text', at: best!.at, text: l.text, size: l.size, ...(l.italic ? { italic: true as const } : {}), ...(l.start ? { start: true as const } : {}) })
     }
     const xs: number[] = [], ys: number[] = []

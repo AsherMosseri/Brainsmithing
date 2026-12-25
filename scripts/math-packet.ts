@@ -23,6 +23,7 @@ const { loadStories } = await import('../src/gen/math/story.ts')
 const { askedAs, say } = await import('../src/diagram/say.ts')
 const { plainText } = await import('../src/gen/math/alg/expr.ts')
 const { answerText, cueOf } = await import('../src/subjects/items.ts')
+const { alikeKey } = await import('../src/subjects/math/items.ts')
 const { wordsFor } = await import('../src/app/mathpad.ts')
 await loadStories()
 
@@ -32,22 +33,25 @@ for (const g of GENERATORS) {
   const strand = g.id.split('.')[1], file = out.get(strand) ?? { packet: [], key: [], lessons: [] }, seen = new Set<string>()
   out.set(strand, file)
   file.packet.push(`== ${g.id} ${skillById.get(g.id)!.title} ==`)
-  for (let i = 0; seen.size < Number(per) && i < 500; i++) {
-    const tier = ([1, 2, 3, 2, 3, 1, 3, 2] as const)[seen.size % 8], seed = Number(salt) * 100_000 + i, p = makeMath(g, seed, tier), frame = String(p.params.frame ?? askedAs(p))
-    if (seen.has(frame)) continue
-    seen.add(frame)
+  // The lesson's examples: one of each kind of problem, at the tier it starts. None of them is also asked, nor one with the same numbers.
+  const kinds = g.kinds?.flatMap((names, i) => names.map((kind) => ({ kind, tier: (i + 1) as 1 | 2 | 3 }))) ?? [{ kind: '', tier: 1 as const }]
+  const examples = kinds.map(({ kind, tier }, n) => { let ex = makeMath(g, 1, tier); for (let seed = 2; g.kindOf && g.kindOf(ex) !== kind; seed++) ex = makeMath(g, seed, tier); return { ex, tier, n } })
+  const keys = (p: typeof examples[number]['ex']) => [String(p.params.frame ?? askedAs(p)), alikeKey(p) ?? ''].filter(Boolean)
+  for (const { ex } of examples) for (const k of keys(ex)) seen.add(k)
+  for (let i = 0, asked = 0; asked < Number(per) && i < 500; i++) {
+    const tier = ([1, 2, 3, 2, 3, 1, 3, 2] as const)[asked % 8], seed = Number(salt) * 100_000 + i, p = makeMath(g, seed, tier)
+    if (keys(p).some((k) => seen.has(k))) continue
+    for (const k of keys(p)) seen.add(k)
+    asked++
     const a = p.answer, no = `${strand.slice(1)}-${file.key.length + 1}`
-    const kind = a.kind === 'choice' ? a.options.map((o) => `   ${o.text}${o.graph ? `: ${say(o.graph)}` : ''}`).join('\n') : a.kind === 'yesno' ? '   (yes or no)' : a.kind === 'spot' ? '   (mark a place on the picture)' : a.kind === 'math' && wordsFor(a).length ? `   (or a button: ${wordsFor(a).join(', ')})` : ''
-    file.packet.push(`${no}. ${p.prompt}${p.diagram ? `\n   Picture: ${say(p.diagram)}` : ''}${kind ? `\n${kind}` : ''}`)
+    const kind = a.kind === 'choice' ? a.options.map((o) => `   ${plainText(o.text)}${o.graph ? `: ${say(o.graph)}` : ''}`).join('\n') : a.kind === 'yesno' ? '   (yes or no)' : a.kind === 'spot' ? '   (mark a place on the picture)' : a.kind === 'math' && wordsFor(a).length ? `   (or a button: ${wordsFor(a).join(', ')})` : ''
+    file.packet.push(`${no}. ${plainText(p.prompt)}${p.diagram ? `\n   Picture: ${say(p.diagram)}` : ''}${kind ? `\n${kind}` : ''}`)
     file.key.push(`${no}\t${answerText(p)}\t${g.id} tier ${tier} seed ${seed}`)
   }
-  const kinds = g.kinds?.flatMap((names, i) => names.map((kind) => ({ kind, tier: (i + 1) as 1 | 2 | 3 }))) ?? [{ kind: '', tier: 1 as const }]
-  file.lessons.push([`== ${g.id} ${skillById.get(g.id)!.title} ==`, plainText(g.when), plainText(g.idea), ...kinds.flatMap(({ kind, tier }, n) => {
-    let ex = makeMath(g, 1, tier)
-    for (let seed = 2; g.kindOf && g.kindOf(ex) !== kind; seed++) ex = makeMath(g, seed, tier)
+  file.lessons.push([`== ${g.id} ${skillById.get(g.id)!.title} ==`, plainText(g.when), plainText(g.idea), ...examples.flatMap(({ ex, tier, n }) => {
     const a = ex.answer, steps = g.steps(ex), end = steps.length - 1, cue = cueOf(steps[end])
-    const graphs = a.kind === 'choice' ? a.options.map((o) => `${o.text}${o.graph ? `: ${say(o.graph)}` : ''}`) : []
-    return ['', `${n ? `Before the first problem like it (tier ${tier}), an example` : 'Worked example'}: ${ex.prompt}`, ...(ex.diagram ? [`Picture: ${say(ex.diagram)}`] : []), ...graphs,
+    const graphs = a.kind === 'choice' ? a.options.map((o) => `${plainText(o.text)}${o.graph ? `: ${say(o.graph)}` : ''}`) : []
+    return ['', `${n ? `Before the first problem like it (tier ${tier}), an example` : 'Worked example'}: ${plainText(ex.prompt)}`, ...(ex.diagram ? [`Picture: ${say(ex.diagram)}`] : []), ...graphs,
       ...steps.map((s, i) => `${i + 1}. ${n && i === end ? `${cue ? `${plainText(cue)} ` : ''}[Your turn: finish it.] (${answerText(ex).replaceAll('-', '−')})` : plainText(s.text)}`)]
   })].join('\n'))
 }

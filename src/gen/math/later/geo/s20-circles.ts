@@ -3,8 +3,8 @@
 // shapes with every corner on a circle. Every circle here is drawn to scale.
 
 import {
-  D, figure, fmul, frac, gcd, m, N, over, polar, S, skill, str, sum, TRIPLES, until,
-  type At, type Figure, type FigureAngle, type FigureSide, type Frac, type FullMaker, type R, type Vals, type Wrong,
+  D, figure, fmul, frac, gcd, m, N, over, polar, S, skill, solveLine, str, sum, TRIPLES, until,
+  type At, type Figure, type FigureAngle, type FigureSide, type Frac, type FullMaker, type R, type Vals, type Way, type Wrong,
 } from './kit.ts'
 
 /** Places on a circle of radius 10 around O, by their directions in degrees. */
@@ -24,6 +24,8 @@ const solveFor = (a: number, b: number, c: number, why: string): string[] => [wh
 const HALF_RULE = 'An angle at the center is the same size as its arc. One with its corner on the circle is half of its arc.'
 /** A, B and C on the circle, with the short arc from A to B on the far side from C, and C not so far around that a line to it runs along a radius. */
 const threeOn = (r: R, arc: number): { dirs: Record<string, number>; tilt: number } => { const tilt = r.pick([0, 45, 90, 135, 180, 225, 270, 315]) - arc / 2, rest = 360 - arc, c = tilt + arc + Math.min(160, Math.max(rest - 160, (rest * r.int(38, 62)) / 100)); return { dirs: { A: tilt, B: tilt + arc, C: c }, tilt } }
+/** An angle on the circle goes by three letters: the places on it could be corners of a shape as well. */
+const LETTERS = { letters: true } as const
 /** Which side of AB the third place is on has to be said, too: from the other one, its angle would be 180° less this. */
 const FAR_SIDE = 'A, B and C are on a circle with center O. C is on the longer arc from A to B.'
 const S2007 = skill('ma.s20.07',
@@ -32,13 +34,13 @@ const S2007 = skill('ma.s20.07',
   [
     {
       kind: 'from the center', at: [5, 0, 0], tight: true,
-      make(r) { const arc = 2 * r.int(22, 80), { dirs } = threeOn(r, arc), back = r.bool(0.35); return { q: back ? 'O is the center. How many degrees is angle AOB?' : 'O is the center. How many degrees is angle ACB?', v: { arc, back: Number(back) }, fig: circle(FAR_SIDE, ring(dirs), [['OA'], ['OB'], ['AC'], ['BC']], [['AOB', back ? '?' : d1(arc)], ['ACB', back ? d1(arc / 2) : '?']]), num: back ? arc : arc / 2 } },
+      make(r) { const arc = 2 * r.int(22, 80), { dirs } = threeOn(r, arc), back = r.bool(0.35); return { q: back ? 'O is the center. How many degrees is angle AOB?' : 'O is the center. How many degrees is angle ACB?', v: { arc, back: Number(back) }, fig: circle(FAR_SIDE, ring(dirs), [['OA'], ['OB'], ['AC'], ['BC']], [['AOB', back ? '?' : d1(arc)], ['ACB', back ? d1(arc / 2) : '?']], LETTERS), num: back ? arc : arc / 2 } },
       steps: (v) => ['Both angles open onto the same arc, from A to B.', HALF_RULE, v.back ? `So the one at the center is twice the one at C: ${m(`2 × ${v.arc / 2} = ${v.arc}`)}` : `So the one at C is half of the one at the center: ${over(v.arc, 2)}`],
       slips: (v) => (v.back ? [[v.arc / 2, 'That’s for two angles on the edge. The one at the center is twice as big.'], [frac(v.arc, 4), 'That halves it. The one at the center is the bigger one.'], [180 - v.arc / 2, 'These two don’t add to 180°. One is twice the other.']] : [[v.arc, 'That’s the angle at the center. The one on the edge is half of it.'], [2 * v.arc, 'That doubles it. The one on the edge is the smaller one.'], [180 - v.arc, 'These two don’t add to 180°. One is half of the other.']]),
     },
     {
       kind: 'from the arc', at: [5, 0, 0], tight: true,
-      make(r) { const arc = 2 * r.int(22, 80), { dirs } = threeOn(r, arc), back = r.bool(0.4); return { q: back ? 'How many degrees is the arc from A to B, the one without C?' : 'How many degrees is angle ACB?', v: { arc, back: Number(back) }, fig: circle('A, B and C are on a circle.', noO(ring(dirs)), [['AC'], ['BC']], [['ACB', back ? d1(arc / 2) : '?']], { circle: ['o', 10], arcs: [['A', 'B', back ? '?' : d1(arc)]] }), num: back ? arc : arc / 2 } },
+      make(r) { const arc = 2 * r.int(22, 80), { dirs } = threeOn(r, arc), back = r.bool(0.4); return { q: back ? 'How many degrees is the arc from A to B, the one without C?' : 'How many degrees is angle ACB?', v: { arc, back: Number(back) }, fig: circle('A, B and C are on a circle.', noO(ring(dirs)), [['AC'], ['BC']], [['ACB', back ? d1(arc / 2) : '?']], { ...LETTERS, circle: ['o', 10], arcs: [['A', 'B', back ? '?' : d1(arc)]] }), num: back ? arc : arc / 2 } },
       steps: (v) => ['The angle’s corner, C, is on the circle, so it’s half of the arc it opens onto.', v.back ? `So the arc is twice the angle: ${m(`2 × ${v.arc / 2} = ${v.arc}`)}` : `Half of ${v.arc} is ${over(v.arc, 2)}`],
       slips: (v) => (v.back ? [[v.arc / 2, 'An arc equals its angle at the center. The angle on the edge is only half of it.'], [360 - v.arc / 2, 'That takes the angle from the whole circle. The arc is twice the angle.'], [360 - v.arc, 'That’s the rest of the circle, the arc with C on it.']] : [[v.arc, 'That would be the angle at the center. One on the edge is half of the arc.'], [2 * v.arc, 'That doubles it. The angle is half of the arc.'], [frac(360 - v.arc, 2), 'That uses the other arc. The angle opens onto the one from A to B.']]),
     },
@@ -50,19 +52,19 @@ const S2007 = skill('ma.s20.07',
     },
     {
       kind: 'same arc', at: [0, 5, 0], tight: true,
-      make(r) { const arc = 2 * r.int(25, 65), tilt = r.pick([0, 90, 180, 270]) - 90 - arc / 2, rest = 360 - arc, c = r.int(56, 70) / 100, d = r.int(28, 42) / 100, whole = r.bool(0.4); return { q: whole ? 'How many degrees is the arc from A to B, the one without C and D?' : 'How many degrees is angle ADB?', v: { arc, whole: Number(whole) }, fig: circle('A, B, D and C are on a circle, in that order around it.', noO(ring({ A: tilt, B: tilt + arc, D: tilt + arc + rest * d, C: tilt + arc + rest * c })), [['AC'], ['BC'], ['AD'], ['BD']], [['ACB', d1(arc / 2)], whole ? null : ['ADB', '?']], { circle: ['o', 10] }), num: whole ? arc : arc / 2 } },
+      make(r) { const arc = 2 * r.int(25, 65), tilt = r.pick([0, 90, 180, 270]) - 90 - arc / 2, rest = 360 - arc, c = r.int(56, 70) / 100, d = r.int(28, 42) / 100, whole = r.bool(0.4); return { q: whole ? 'How many degrees is the arc from A to B, the one without C and D?' : 'How many degrees is angle ADB?', v: { arc, whole: Number(whole) }, fig: circle('A, B, D and C are on a circle, in that order around it. Lines join C to A and to B, and D to A and to B.', noO(ring({ A: tilt, B: tilt + arc, D: tilt + arc + rest * d, C: tilt + arc + rest * c })), [['AC'], ['BC'], ['AD'], ['BD']], [['ACB', d1(arc / 2)], whole ? null : ['ADB', '?']], { ...LETTERS, circle: ['o', 10] }), num: whole ? arc : arc / 2 } },
       steps: (v) => ['Angles C and D are both on the circle, and both open onto the arc from A to B.', v.whole ? `Each is half of that arc, so the arc is twice as big: ${m(`2 × ${v.arc / 2} = ${v.arc}`)}` : `Each is half of that arc, so they’re equal: ${m(`${v.arc / 2}`)}`],
       slips: (v) => (v.whole ? [[v.arc / 2, 'An angle on the edge is only half of its arc.'], [360 - v.arc, 'That’s the rest of the circle, with C and D on it.']] : [[v.arc, 'That’s the arc. The angle is half of it.'], [180 - v.arc / 2, 'They’d add to 180° if C and D were on opposite sides of AB. Here they’re on the same side.'], [frac(v.arc, 4), 'Neither one is half of the other. Both are half of the same arc.']]),
     },
     {
       kind: 'x', at: [0, 0, 5], tight: true,
-      make: (r) => until(() => { const x = r.int(4, 24), half = r.int(34, 72), one = lineTo(r, x, half, 6), c = lineTo(r, x, 2 * half, 12); if (!one || !c || c[0] === 2 * one[0]) return null; const [a, b] = one, { dirs } = threeOn(r, 2 * half), atO = r.bool(); return { q: 'O is the center. What is x?', v: { x, a, b, c: c[0], d: c[1], half }, fig: circle(FAR_SIDE, ring(dirs), [atO ? ['OA'] : null, atO ? ['OB'] : null, ['AC'], ['BC']], [atO ? ['AOB', linDeg(c[0], c[1])] : null, ['ACB', linDeg(a, b)]], atO ? {} : { arcs: [['A', 'B', linDeg(c[0], c[1])]] }), num: x } }),
-      steps(v) { const k = v.c - 2 * v.a, e = 2 * v.b - v.d; return ['The angle at C is on the circle, so twice it is the angle at the center, which is the same as the arc.', `So ${m(`2(${lin(v.a, v.b)}) = ${lin(v.c, v.d)}`)}. Multiply out: ${m(`${lin(2 * v.a, 2 * v.b)} = ${lin(v.c, v.d)}`)}.`, k > 0 ? `Get the x’s together: ${m(`${N(e)} = ${lin(k, 0)}`)}.` : `Get the x’s together: ${m(`${lin(-k, 0)} = ${N(-e)}`)}.`, k === 1 || k === -1 ? `So ${m(`x = ${v.x}`)}` : `Divide by ${Math.abs(k)}: ${m(`x = ${v.x}`)}`] },
+      make: (r) => until(() => { const x = r.int(4, 24), half = r.int(34, 72), one = lineTo(r, x, half, 6), c = lineTo(r, x, 2 * half, 12); if (!one || !c || c[0] === 2 * one[0]) return null; const [a, b] = one, { dirs } = threeOn(r, 2 * half), atO = r.bool(); return { q: 'O is the center. What is x?', v: { x, a, b, c: c[0], d: c[1], half }, fig: circle(FAR_SIDE, ring(dirs), [atO ? ['OA'] : null, atO ? ['OB'] : null, ['AC'], ['BC']], [atO ? ['AOB', linDeg(c[0], c[1])] : null, ['ACB', linDeg(a, b)]], atO ? LETTERS : { ...LETTERS, arcs: [['A', 'B', linDeg(c[0], c[1])]] }), num: x } }),
+      steps: (v) => ['The angle at C is on the circle, so twice it is the angle at the center, which is the same as the arc.', `So ${m(`2(${lin(v.a, v.b)}) = ${lin(v.c, v.d)}`)}. Multiply out: ${m(`${lin(2 * v.a, 2 * v.b)} = ${lin(v.c, v.d)}`)}.`, ...solveLine(2 * v.a, 2 * v.b, v.c, v.d, v.x)],
       slips: (v): Wrong[] => [...(v.c !== v.a ? [[frac(v.b - v.d, v.c - v.a), 'That makes the two equal. The one on the edge is half of the other.'] as Wrong] : []), [v.half, 'That’s the angle at C. The question asks for x.'], [2 * v.half, 'That’s the angle at the center. The question asks for x.']],
     },
     {
       kind: 'two radii', at: [0, 0, 5], tight: true,
-      make(r) { const a = r.int(12, 62), arc = 180 - 2 * a, { dirs } = threeOn(r, arc); return { q: 'O is the center. How many degrees is angle ACB?', v: { a, arc }, fig: circle(FAR_SIDE, ring(dirs), [['OA'], ['OB'], ['AB'], ['AC'], ['BC']], [['OAB', d1(a)], ['ACB', '?']]), num: 90 - a } },
+      make(r) { const a = r.int(12, 62), arc = 180 - 2 * a, { dirs } = threeOn(r, arc); return { q: 'O is the center. How many degrees is angle ACB?', v: { a, arc }, fig: circle(FAR_SIDE, ring(dirs), [['OA'], ['OB'], ['AB'], ['AC'], ['BC']], [['OAB', d1(a)], ['ACB', '?']], LETTERS), num: 90 - a } },
       steps: (v) => ['OA and OB are both radii, so they’re equal, and the angles across from them are too.', `Two angles of ${v.a}° leave this for the one at O: ${m(`180 − 2 × ${v.a} = ${v.arc}`)}.`, `The angle at C opens onto the same arc from the edge, so it’s half of that: ${over(v.arc, 2)}`],
       slips: (v) => [[v.arc, 'That’s the angle at O. The one at C is half of it.'], [v.a, 'That’s an angle in triangle OAB. Find the one at O first.'], [frac(v.a, 2), 'Halve the angle at O, not the one at A.'], [180 - v.a, 'The triangle has two angles that size. Take both from 180°.']],
     },
@@ -96,11 +98,11 @@ const PRODUCT = 'When two chords cross, the two parts of one multiply to the sam
 const FROM_P = 'From a point outside, each line’s part out to the circle times its whole length gives the same number.'
 const S2008 = skill('ma.s20.08',
   'Finding lengths and angles made by lines that cross or touch a circle.',
-  'When two chords cross, the parts of one multiply to the same number as the parts of the other. From a point outside, the part of a line up to the circle times its whole length is the same for every line. A tangent only touches: its length counts twice, two from one point are equal, and it meets a radius at 90°.',
+  'When two chords cross, the parts of one multiply to the same number as the other’s parts, and the angle is half the sum of the arcs it opens onto. From a point outside, each line’s part up to the circle times its length is the same, and the angle is half the arcs’ difference. A tangent counts twice and meets a radius at 90°.',
   [
     {
       kind: 'crossing chords', at: [6, 0, 0], tight: true,
-      make: (r) => until(() => { const n = r.pick([12, 18, 20, 24, 30, 36, 40, 42, 48, 54, 56, 60, 72]), two = r.shuffle(factorPairs(n, 2, 18)); if (two.length < 2) return null; const [p, q] = two.map(([x, y]): [number, number] => (r.bool() ? [x, y] : [y, x])), [a, b, c, d] = [...p, ...q], { at, r: size } = crossing(a, b, c, d, r.int(60, 115), r.int(0, 359)), hide = r.int(0, 3), L = [a, b, c, d].map((x, i) => (i === hide ? '?' : String(x))); return size > 16 ? null : { q: `How long is E${'ABCD'[hide]}?`, v: { a, b, c, d, hide }, fig: circle('Chords AB and CD cross at E.', at, [['AE', L[0]], ['EB', L[1]], ['CE', L[2]], ['ED', L[3]]], [], { circle: ['o', size] }), num: [a, b, c, d][hide] } }),
+      make: (r) => until(() => { const n = r.pick([12, 18, 20, 24, 30, 36, 40, 42, 48, 54, 56, 60, 72]), two = r.shuffle(factorPairs(n, 2, 18)); if (two.length < 2) return null; const [p, q] = two.map(([x, y]): [number, number] => (r.bool() ? [x, y] : [y, x])), [a, b, c, d] = [...p, ...q], { at, r: size } = crossing(a, b, c, d, r.int(60, 115), r.int(0, 359)), hide = r.int(0, 3), L = [a, b, c, d].map((x, i) => (i === hide ? '?' : String(x))); return size > 16 || Math.min(a, b, c, d) < size * 0.36 ? null : { q: `How long is E${'ABCD'[hide]}?`, v: { a, b, c, d, hide }, fig: circle('Chords AB and CD cross at E.', at, [['AE', L[0]], ['EB', L[1]], ['CE', L[2]], ['ED', L[3]]], [], { circle: ['o', size] }), num: [a, b, c, d][hide] } }),
       steps(v) { const [x, y] = v.hide < 2 ? [v.c, v.d] : [v.a, v.b], other = v.hide === 0 ? v.b : v.hide === 1 ? v.a : v.hide === 2 ? v.d : v.c; return [PRODUCT, `The chord with both parts given has ${m(`${x} × ${y} = ${x * y}`)}.`, `The other one has ${other} times the missing part. So divide: ${m(`${x * y}/${other} = ${(x * y) / other}`)}`] },
       slips(v) { const [x, y] = v.hide < 2 ? [v.c, v.d] : [v.a, v.b], other = v.hide === 0 ? v.b : v.hide === 1 ? v.a : v.hide === 2 ? v.d : v.c; return [...(x + y > other ? [[x + y - other, 'The parts multiply to the same number. They don’t add to it.'] as Wrong] : []), [frac(x * other, y), 'Multiply the two parts of the same chord.'], [frac(y * other, x), 'Multiply the two parts of the same chord.'], [x * y, 'That’s the product. Divide it by the part you know.']] },
     },
@@ -125,7 +127,7 @@ const S2008 = skill('ma.s20.08',
     {
       kind: 'tangent and radius', at: [0, 4, 0], tight: true,
       make(r) { const [a, b, c] = until(() => { const t = r.pick(TRIPLES); return t[1] / t[0] <= 2.5 ? t : null }), [rad, t] = r.bool() ? [a, b] : [b, a], hide = r.pick(['r', 't', 'o'] as const), at = outside([['', 'T', t, t]], rad, r.pick([0, 45, 90, 135, 180, 225, 270, 315]))!, L = (k: string, x: number) => (k === hide ? '?' : String(x)); return { q: `PT touches the circle at T, and O is the center. How long is ${hide === 'r' ? 'OT' : hide === 't' ? 'PT' : 'OP'}?`, v: { rad, t, c, hide }, fig: circle('PT is a tangent to a circle with center O, touching it at T.', { O: at.o, P: at.P, T: at.T }, [['OT', L('r', rad)], ['PT', L('t', t)], ['OP', L('o', c)]], [], {}, rad), num: hide === 'r' ? rad : hide === 't' ? t : c } },
-      steps(v, p) { const hide = str(p, 'hide'), other = hide === 'r' ? v.t : v.rad, ans = hide === 'r' ? v.rad : v.t; return ['A tangent meets the radius at a right angle. So the angle at T is 90°, and OP is the hypotenuse.', hide === 'o' ? `Square the legs and add: ${m(`${v.rad}^2 + ${v.t}^2 = ${v.c * v.c}`)}.` : `Take one square from the other: ${m(`${v.c}^2 − ${other}^2 = ${ans * ans}`)}.`, hide === 'o' ? `OP is ${m(`√${v.c * v.c} = ${v.c}`)}` : `${hide === 'r' ? 'OT' : 'PT'} is ${m(`√${ans * ans} = ${ans}`)}`] },
+      steps(v, p) { const hide = str(p, 'hide'), other = hide === 'r' ? v.t : v.rad, ans = hide === 'r' ? v.rad : v.t; return ['A tangent meets the radius at a right angle. So the angle at T is 90°, and OP is the hypotenuse, the longest side.', hide === 'o' ? `Square the legs and add: ${m(`${v.rad}^2 + ${v.t}^2 = ${v.c * v.c}`)}.` : `Take one square from the other: ${m(`${v.c}^2 − ${other}^2 = ${ans * ans}`)}.`, hide === 'o' ? `OP is ${m(`√${v.c * v.c} = ${v.c}`)}` : `${hide === 'r' ? 'OT' : 'PT'} is ${m(`√${ans * ans} = ${ans}`)}`] },
       slips(v, p) { const hide = str(p, 'hide'), other = hide === 'r' ? v.t : v.rad; return hide === 'o' ? [[v.rad + v.t, 'That adds the two legs. The straight way is shorter: square, add, then take the root.'], [v.c * v.c, 'That’s OP squared. Take its square root.']] : [[v.c - other, 'The right angle is at T, so use a² + b² = c². The lengths don’t just subtract.'], [v.c * v.c - other * other, 'That’s the length squared. Take its square root.']] },
     },
     {
@@ -143,7 +145,7 @@ const S2008 = skill('ma.s20.08',
     {
       kind: 'x', at: [0, 0, 4], tight: true,
       make: (r) => until(() => { const t = r.int(4, 30), two = factorPairs(t * t, 2, 50).filter(([a, b]) => b - a >= 3 && b / a <= 6.3); if (!two.length) return null; const [x, b] = r.pick(two), size = (b - x) / 2 + r.int(1, 3), at = outside([['', 'T', t, t], ['A', 'B', x, b]], size, r.int(0, 359)); return at ? { q: 'PT touches the circle at T. What is x?', v: { t, x, k: b - x, b }, fig: circle('PT is a tangent to a circle, touching it at T. Another line from P meets the circle at A, then B.', at, [['PT', String(t)], ['PA', 'x'], ['AB', String(b - x)]], [], { circle: ['o', size] }), num: x } : null }),
-      steps: (v) => ['PA times PB is the same as PT times itself.', `PB is ${m(`x + ${v.k}`)}, so ${m(`x(x + ${v.k}) = ${v.t * v.t}`)}.`, `Move everything to one side: ${m(`x^2 + ${v.k}x − ${v.t * v.t} = 0`)}.`, `Factor: ${m(`(x − ${v.x})(x + ${v.b}) = 0`)}. A length can’t be negative, so ${m(`x = ${v.x}`)}`],
+      steps: (v) => ['PA times PB is the same as PT times itself.', `PB is ${m(`x + ${v.k}`)}, so ${m(`x(x + ${v.k}) = ${v.t * v.t}`)}.`, `Move everything to one side: ${m(`x^2 + ${v.k}x − ${v.t * v.t} = 0`)}.`, `Factor it. Two numbers that multiply to −${v.t * v.t} and add to ${v.k} are ${v.b} and −${v.x}, so ${m(`(x + ${v.b})(x − ${v.x}) = 0`)}.`, `A length can’t be negative, so x is the other one: ${m(`x = ${v.x}`)}`],
       slips: (v) => [[frac(v.t * v.t, v.k), 'That multiplies PA by AB. Use the whole length from P to B.'], [v.b, 'That’s PB, the whole length. PA is the part up to the circle.'], [-v.b, 'That solves the equation, but a length can’t be negative.'], ...(v.t > v.k ? [[v.t - v.k, 'The lengths multiply to the same number. They don’t add to it.'] as Wrong] : [])],
     },
   ])
@@ -160,7 +162,7 @@ const arcOf = (v: Vals): Frac => frac(v.rad * v.p, v.q)
 const PI_FORM = { form: 'simplest', letters: 'π', exact: true } as const
 const S2009 = skill('ma.s20.09',
   'Measuring angles by the arc they cut off, in terms of π.',
-  'One radian is the angle whose arc is as long as the radius. Half a turn, 180°, is π radians. So to go from degrees to radians, multiply by π/180, and to go back, put 180° in place of π. In radians, an arc’s length is just the radius times the angle.',
+  'One radian is the angle whose arc is as long as the radius. Half a turn, 180°, is π radians. So to go from degrees to radians, multiply by π/180, and to go back, put 180° in place of π. In radians, an arc’s length is just the radius times the angle, and a slice’s area is half of the radius squared, times the angle.',
   [
     {
       kind: 'to radians', at: [1, 0, 0],
@@ -189,7 +191,7 @@ const S2009 = skill('ma.s20.09',
     {
       kind: 'slice', at: [0, 0, 5],
       make: (r) => until(() => { const q = r.pick([2, 3, 4, 6, 5, 8, 9, 10, 12]), p = r.int(1, 2 * q - 1), rad = r.int(2, 12), f = frac(p, q), area = frac(rad * rad * p, 2 * q); return f.q === BigInt(q) && area.q <= 2n ? { q: `A slice of a circle has radius ${rad} and angle ${m(pi(f))} radians. What is its area, in terms of π?`, v: { p, q, rad }, text: pi(area), ...PI_FORM } : null }),
-      steps: (v) => ['The whole circle is 2π radians, with area π times the radius squared. So a slice’s area is half of the radius squared, times its angle.', `Half of ${v.rad} squared is ${m(`${v.rad}^2/2 = ${N(frac(v.rad * v.rad, 2))}`)}.`, `Times the angle: ${m(`${v.rad % 2 ? `(${v.rad * v.rad}/2)` : (v.rad * v.rad) / 2} · ${pi(frac(v.p, v.q))} = ${pi(frac(v.rad * v.rad * v.p, 2 * v.q))}`)}.`],
+      steps: (v) => ['The whole circle is 2π radians, and its area is πr². The slice is angle/(2π) of it, and the π’s cancel. So its area is half of r², times the angle.', `${m(`${v.rad}^2 = ${v.rad * v.rad}`)}, and half of ${v.rad * v.rad} is ${m(N(frac(v.rad * v.rad, 2)))}.`, `Times the angle: ${m(`${v.rad % 2 ? `(${v.rad * v.rad}/2)` : (v.rad * v.rad) / 2} · ${pi(frac(v.p, v.q))} = ${pi(frac(v.rad * v.rad * v.p, 2 * v.q))}`)}.`],
       slips: (v): Wrong[] => [[pi(frac(v.rad * v.rad * v.p, v.q)), 'That leaves out the half.'], [pi(frac(v.rad * v.p, v.q)), 'That’s the length of the curved edge. The area uses the radius squared, and a half.'], [pi(frac(v.rad * v.p, 2 * v.q)), 'Square the radius first.']],
     },
   ])
@@ -235,16 +237,25 @@ const S2010 = skill('ma.s20.10',
     },
     {
       kind: 'outside angle', at: [0, 0, 5], tight: true,
-      make: (r) => until(() => { const { at, angles } = fourOn(r), [bx, by] = at.B, [cx, cy] = at.C, k = 6 / Math.hypot(cx - bx, cy - by), E: At = [cx + (cx - bx) * k, cy + (cy - by) * k], back = r.bool(0.4); return Math.hypot(...E) < 11.5 ? null : { q: back ? 'BC goes on past C to E. How many degrees is angle A?' : 'BC goes on past C to E. How many degrees is angle DCE?', v: { a: angles[0], c: angles[2], b: angles[1], back: Number(back) }, fig: circle(`${quadAt} BC goes on past C to E.`, { ...at, E }, [['AB'], ['BE'], ['CD'], ['DA']], [['DAB', back ? '?' : d1(angles[0])], ['ABC', d1(angles[1])], ['DCE', back ? d1(angles[0]) : '?']], { circle: ['o', 10] }), num: angles[0] } }),
+      make: (r) => until(() => { const { at, angles } = fourOn(r), [bx, by] = at.B, [cx, cy] = at.C, k = 6 / Math.hypot(cx - bx, cy - by), E: At = [cx + (cx - bx) * k, cy + (cy - by) * k], back = r.bool(0.4); return Math.hypot(...E) < 11.5 ? null : { q: back ? `BC goes on past C to E. Angle DCE is ${angles[0]}°. How many degrees is angle A?` : 'BC goes on past C to E. How many degrees is angle DCE?', v: { a: angles[0], c: angles[2], b: angles[1], back: Number(back) }, fig: circle(`${quadAt} BC goes on past C to E.`, { ...at, E }, [['AB'], ['BE'], ['CD'], ['DA']], [['DAB', back ? '?' : d1(angles[0])], ['ABC', d1(angles[1])], ['DCE', back ? d1(angles[0]) : '?']], { circle: ['o', 10] }), num: angles[0] } }),
       steps: (v) => (v.back ? [`The angle inside at C is beside the one outside, on a straight line: ${m(`180 − ${v.a} = ${v.c}`)}.`, `A is across from it, and every corner is on the circle: ${m(`180 − ${v.c} = ${v.a}`)}`] : [`The angle inside at C is across from A, and every corner is on the circle: ${m(`180 − ${v.a} = ${v.c}`)}.`, `The angle outside is beside it on a straight line: ${m(`180 − ${v.c} = ${v.a}`)}`]),
       slips: (v) => [[v.c, v.back ? 'That’s the angle inside at C. A is across from it, so take it from 180°.' : 'That’s the angle inside at C. The one outside is beside it, so take it from 180°.'], [v.b, 'That’s angle B. Use the corner across from A.'], [180 - v.b, 'That goes with B, across to D.']],
     },
-    {
-      kind: 'from arcs', at: [0, 0, 5], tight: true,
-      make: (r) => until(() => { const { at, arcs, angles } = fourOn(r), i = r.int(0, 3), names = 'ABCD', to = (k: number): [string, string, string] => [names[k % 4], names[(k + 1) % 4], d1(arcs[k % 4])], far = r.bool(0.5); return { q: `How many degrees is angle ${names[i]}?`, v: { i, far: Number(far), p: arcs[(i + (far ? 1 : 0)) % 4], q: arcs[(i + (far ? 2 : 3)) % 4], want: angles[i] }, fig: circle(quadAt, at, EDGES, [[AT[i], '?']], { circle: ['o', 10], arcs: far ? [to(i + 1), to(i + 2)] : [to(i), to(i + 3)] }), num: angles[i] } }),
-      steps: (v) => (v.far ? [`The angle opens onto the two arcs across from it: ${m(`${v.p} + ${v.q} = ${v.p + v.q}`)} degrees.`, `Its corner is on the circle, so it’s half of that: ${over(v.p + v.q, 2)}`] : [`The two arcs marked are beside the angle, not the ones it opens onto. The rest of the circle is ${m(`360 − ${v.p} − ${v.q} = ${360 - v.p - v.q}`)} degrees.`, `The angle’s corner is on the circle, so it’s half of that: ${over(360 - v.p - v.q, 2)}`]),
-      slips: (v) => (v.far ? [[v.p + v.q, 'That’s the arc. An angle on the edge is half of it.'], [180 - v.want, 'That’s the angle across from it.'], [frac(v.p, 2), 'It opens onto both arcs, all the way around to the other side of its corner.']] : [[frac(v.p + v.q, 2), 'Those arcs are on its own side. The angle opens onto the rest of the circle.'], [360 - v.p - v.q, 'That’s the arc it opens onto. The angle is half of it.']]),
-    },
+    fromArcs('from its arcs', true), fromArcs('from the other arcs', false),
   ])
+
+/** An angle from the two arcs it opens onto, or from the two on its own side. */
+function fromArcs(kind: string, far: boolean): Way {
+  return {
+    kind, at: [0, 0, 3], tight: true,
+    make(r) { const { at, arcs, angles } = fourOn(r), i = r.int(0, 3), names = 'ABCD', to = (k: number): [string, string, string] => [names[k % 4], names[(k + 1) % 4], d1(arcs[k % 4])]; return { q: `How many degrees is angle ${names[i]}?`, v: { i, p: arcs[(i + (far ? 1 : 0)) % 4], q: arcs[(i + (far ? 2 : 3)) % 4], want: angles[i] }, fig: circle(quadAt, at, EDGES, [[AT[i], '?']], { circle: ['o', 10], arcs: far ? [to(i + 1), to(i + 2)] : [to(i), to(i + 3)] }), num: angles[i] } },
+    steps(v) {
+      const at = (k: number) => 'ABCD'[(v.i + k) % 4], which = (k: number) => `${at(k)} to ${at(k + 1)}`
+      return far ? [`Check which arcs these are. ${which(1)} and ${which(2)} are the ones angle ${at(0)} opens onto, so add them: ${m(`${v.p} + ${v.q} = ${v.p + v.q}`)}.`, `Its corner is on the circle, so it’s half of that: ${over(v.p + v.q, 2)}`]
+        : [`Check which arcs these are. ${which(3)} and ${which(0)} are beside angle ${at(0)}, not the ones it opens onto. The rest of the circle is ${m(`360 − ${v.p} − ${v.q} = ${360 - v.p - v.q}`)} degrees.`, `The angle’s corner is on the circle, so it’s half of that: ${over(360 - v.p - v.q, 2)}`]
+    },
+    slips: (v) => (far ? [[v.p + v.q, 'That’s the arc. An angle on the edge is half of it.'], [180 - v.want, 'That’s the angle across from it.'], [frac(v.p, 2), 'It opens onto both arcs, all the way around to the other side of its corner.']] : [[frac(v.p + v.q, 2), 'Those arcs are on its own side. The angle opens onto the rest of the circle.'], [360 - v.p - v.q, 'That’s the arc it opens onto. The angle is half of it.']]),
+  }
+}
 
 export const CIRCLE_MAKERS: Readonly<Record<string, FullMaker>> = { 'ma.s20.07': S2007, 'ma.s20.08': S2008, 'ma.s20.09': S2009, 'ma.s20.10': S2010 }

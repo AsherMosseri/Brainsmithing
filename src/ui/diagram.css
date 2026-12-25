@@ -6,7 +6,7 @@
 .diagram .dg-main { stroke: currentColor; stroke-width: 2; }
 .diagram .dg-thin { stroke: currentColor; stroke-width: 1.25; }
 .diagram .dg-dash { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 5; }
-.diagram .dg-soft { stroke: var(--line); stroke-width: 1; }
+.diagram .dg-soft { stroke: var(--grid); stroke-width: 1; }
 .diagram .dg-mark { stroke: var(--accent); stroke-width: 2.5; }
 .diagram .dg-markdash { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 7 6; }
 .diagram .dg-span { stroke: var(--accent); stroke-width: 5; stroke-linecap: butt; }

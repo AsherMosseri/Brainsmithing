@@ -44,6 +44,10 @@ export interface MathGenerator {
   kinds?: Kinds
   /** Which kind a problem is. */
   kindOf?(p: Problem): string
+  /** The same for two problems that differ only in letters or in how they're drawn, so one isn't asked right after the other. */
+  alike?(p: Problem): string | null
+  /** Whether every problem of its kind has the same answer. */
+  tells?(p: Problem): boolean
   gen(r: Rng, tier: Tier): Problem
   /** The worked solution, with the problem's own numbers. The last line gives the answer. */
   steps(p: Problem): Step[]

@@ -32,7 +32,12 @@ export interface Solved {
   raw?: Dec
 }
 
-export interface Extra { lo: number; hi: number; step: number; text: (x: number, v: Told) => string }
+export interface Extra {
+  lo: number; hi: number; step: number
+  text: (x: number, v: Told) => string
+  /** What to call it where the working says it isn't needed: "minutes", or "the price". */
+  spare?: string
+}
 
 export interface Frame {
   key: string
@@ -53,10 +58,10 @@ export interface Frame {
 /** A frame. `tiers` is "12", "23" and so on. */
 export function fr(
   key: string, tiers: string, pick: Frame['pick'], story: Frame['story'], ask: Frame['ask'], solve: Frame['solve'],
-  extra?: [lo: number, hi: number, text: Extra['text'], step?: number],
+  extra?: [lo: number, hi: number, text: Extra['text'], step?: number, spare?: string],
 ): Frame {
   const f: Frame = { key, tiers: tiers.split('').map(Number) as Tier[], pick, story, ask, solve }
-  return extra ? { ...f, extra: { lo: extra[0], hi: extra[1], text: extra[2], step: extra[3] ?? 1 } } : f
+  return extra ? { ...f, extra: { lo: extra[0], hi: extra[1], text: extra[2], step: extra[3] ?? 1, ...(extra[4] ? { spare: extra[4] } : {}) } } : f
 }
 /** Frames that are one kind of problem. */
 export const as = (kind: string, frames: readonly Frame[]): Frame[] => frames.map((f) => ({ ...f, kind }))

@@ -108,6 +108,15 @@ describe('stories that could happen', () => {
   /** The numbers in every story these words match. */
   const nums = (like: RegExp) => { const all = [...told.keys()].map((x) => like.exec(x.replace(/(\d),(\d{3})/g, '$1$2'))).filter((m) => m !== null).map((m) => m.slice(1).map(Number)); expect(all.length, String(like)).toBeGreaterThan(5); return all }
   it('never start a sentence with a digit', () => { for (const x of told.keys()) expect(x).not.toMatch(/(^|[.?] )\d/) })
+  it('say what to work with after everything the story tells, and start by naming the number that isn’t needed', () => {
+    let spare = 0
+    for (const [x, p] of told) if (/^ma\.s(17\.17|20)/.test(p.tech)) {
+      expect(x).not.toMatch(/Use (?:sin|a calculator|3\.14)[^?]*?(?:°\. |[a-zπ]\. )(?!Round|Use)[A-Z][^?]*\. (?=[A-Z][^?.]*\?)/)
+      const first = /^You don’t need (?:the (\d[\d,]*) |the )/.exec(mathById.get(p.tech)!.steps(p)[0].text)
+      if (first) { spare++; if (first[1]) expect(x).toContain(first[1]) }
+    }
+    expect(spare).toBeGreaterThan(20)
+  })
   it('have people walk at a walking pace', () => {
     for (const [miles, minutes] of nums(/walks (\d+) more miles\. The walk takes (\d+) minutes/)) { expect(minutes / miles).toBeGreaterThanOrEqual(15); expect(minutes / miles).toBeLessThanOrEqual(30) }
   })

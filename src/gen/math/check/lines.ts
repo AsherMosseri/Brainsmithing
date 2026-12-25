@@ -140,7 +140,7 @@ function fits(x: Ex & { k: 'rel' }, p: Problem, whole: Ex): boolean {
   const a = p.answer, given = mathOf(p).map(tryParse).filter((y): y is Ex & { k: 'rel' } => y?.k === 'rel')
   const text = a.kind === 'math' && !WORD_ANSWERS.has(a.text) ? parse(a.text) : null, known = text?.k === 'rel' ? [...given, text] : given
   if (x.ops.every((o) => o === '=')) {
-    if (known.some((y) => sameLine(x, y) || sameCurve(x, y))) return true
+    if (known.some((y) => sameLine(x, y) || sameCurve(x, y)) || foldLine(x, p)) return true
     // The edge of an inequality in the question or its answer: y = 3x + 1 for y < 3x + 1.
     if (known.some((y) => y.ops.length === 1 && y.ops[0] !== '=' && sameLine(x, { ...y, ops: ['='] }))) return true
     if (a.kind === 'math' && a.text === NO_SOLUTION && x.xs.length === 2 && never(x.xs[0], x.xs[1])) return true
@@ -155,6 +155,13 @@ function fits(x: Ex & { k: 'rel' }, p: Problem, whole: Ex): boolean {
   // Working toward a number line to pick: true at the same numbers as the inequality in the question.
   if (a.kind === 'choice') return given.some((y) => ACROSS.every((v) => trueOf(x, v) === trueOf(y, v)))
   return false
+}
+/** An upright or flat line that a drawn shape folds onto itself along. */
+function foldLine(x: Ex & { k: 'rel' }, p: Problem): boolean {
+  const [, w, k] = /^([xy]) = (−?\d+)$/.exec(x.xs.map(write).join(' = ')) ?? [], shape = p.diagram?.kind === 'grid' && p.diagram.shapes?.length === 1 ? p.diagram.shapes[0].at : null
+  if (!w || !shape) return false
+  const far = 2 * Number(k.replace('−', '-')), all = new Set(shape.map(([a, b]) => `${a} ${b}`))
+  return shape.every(([a, b]) => all.has(w === 'x' ? `${far - a} ${b}` : `${a} ${far - b}`))
 }
 const ACROSS = Array.from({ length: 181 }, (_, i) => frac(i - 90, 6))
 const WRITTEN = new WeakMap<object, string>()

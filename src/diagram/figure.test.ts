@@ -11,7 +11,7 @@ import type { Problem, Tier } from '../gen/math/types.ts'
 import { picture, smallWidth, TALL } from './draw.ts'
 import { figures } from './late.ts'
 import { say, wordsOf } from './say.ts'
-import { heading, type Mark, type XY } from './sketch.ts'
+import { heading, Sketch, textBox, type Mark, type XY } from './sketch.ts'
 import type { At, Diagram, Figure, Grid } from './types.ts'
 
 const far = ([a, b]: At, [c, d]: At) => Math.hypot(a - c, b - d)
@@ -95,7 +95,53 @@ describe('a geometry figure', () => {
   })
 })
 
+describe('what a label belongs to', () => {
+  type Text = Extract<Mark, { t: 'text' }>
+  const boxFar = (m: Text, [x, y]: XY) => { const b = textBox(m); return Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1)) }
+  /** Where each named place of a figure is on the screen, from the ends of its lines. */
+  const placed = (d: Figure, marks: readonly Mark[]) => { const paths = marks.filter((m): m is Extract<Mark, { t: 'path' }> => m.t === 'path'), at: Record<string, XY> = {}; d.sides.forEach(([on], i) => { at[on[0]] = paths[i].pts[0]; at[on[1]] = paths[i].pts[1] }); return at }
+
+  it('is the corner it’s nearest: an angle’s size and a corner’s name are never by another corner', () => {
+    let sizes = 0, letters = 0
+    for (const [p, d] of FIGURED) {
+      const pic = picture(d, TALL), at = placed(d, pic.marks), texts = pic.marks.filter((m): m is Text => m.t === 'text'), corners = Object.keys(at).filter((n) => /[A-Z]/.test(n)), where = `${p.tech} "${p.prompt}" ${say(d)}`
+      expect(pic.crowded, where).toEqual([])
+      for (const n of corners) for (const m of texts.filter((x) => x.text === n)) { letters++; for (const o of corners) if (o !== n) expect(boxFar(m, at[o]), `${n} by ${o}: ${where}`).toBeGreaterThan(boxFar(m, at[n])) }
+      for (const [on, t, mark] of d.angles ?? []) {
+        const mine = texts.filter((x) => x.text === t)
+        if (!t || mark?.includes('#') || mine.length !== 1 || !at[on[1]]) continue
+        sizes++
+        for (const o of corners) if (o !== on[1]) expect(boxFar(mine[0], at[o]), `${t} of ${on} by ${o}: ${where}`).toBeGreaterThan(boxFar(mine[0], at[on[1]]) * 0.5)
+      }
+    }
+    expect(sizes).toBeGreaterThan(500)
+    expect(letters).toBeGreaterThan(5000)
+  })
+  it('counts as crowded when it can only go nearer another corner or another line than its own', () => {
+    const made = (owner: object) => { const s = new Sketch(200, 200); s.line([0, 0], [100, 0]); s.line([0, 30], [100, 30]); s.label('7', [50, 0], 90, { gap: 5, reach: 0, owner }); return s.finish().crowded }
+    expect(made({})).toEqual([])
+    expect(made({ line: [[0, 0], [100, 0]] })).toEqual([])
+    expect(made({ line: [[0, 30], [100, 30]] })).toEqual(['7'])
+    expect(made({ place: [[50, 0], [[50, 60]], 1, 1] })).toEqual([])
+    expect(made({ place: [[50, 60], [[50, 0]], 1, 1] })).toEqual(['7'])
+  })
+  it('has no corner X on a picture with a length or an angle in x, since x would be the side across from it', () => {
+    for (const [p, d] of FIGURED) if ([...d.sides, ...(d.angles ?? []), ...(d.arcs ?? []).map((a) => [a[0], a[2]])].some(([, t]) => /x/.test(t ?? ''))) expect(Object.keys(d.at), `${p.tech} "${p.prompt}"`).not.toContain('X')
+  })
+})
+
 describe('shapes on a grid', () => {
+  it('never ask where a point goes that is already a corner of the picture', () => {
+    let asked = 0
+    for (const g of GENERATORS.filter((x) => /^ma\.s19\.0[1-4]/.test(x.id))) for (const tier of [1, 2, 3] as Tier[]) for (let s = 0; s < 400; s++) {
+      const p = makeMath(g, s, tier), m = /take \((−?\d+), (−?\d+)\)/.exec(p.prompt.replaceAll('`', ''))
+      if (!m || p.diagram?.kind !== 'grid') continue
+      asked++
+      const [x, y] = m.slice(1).map((t) => Number(t.replace('−', '-')))
+      for (const q of p.diagram.shapes!.flatMap((k) => k.at)) expect(q[0] === x && q[1] === y, `${g.id} ${s}: ${p.prompt}`).toBe(false)
+    }
+    expect(asked).toBeGreaterThan(200)
+  })
   const PICKS = GENERATORS.filter((g) => /^ma\.s19\.0[1-4]/.test(g.id)).flatMap((g) => Array.from({ length: 120 }, (_, s) => makeMath(g, 7000 + s, 3))).filter((p) => p.answer.kind === 'choice')
   const drawn = (d: Diagram, small = false) => picture(d, TALL, small ? smallWidth(d) : undefined)
   const isPath = (m: Mark): m is Extract<Mark, { t: 'path' }> => m.t === 'path'

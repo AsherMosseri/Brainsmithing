@@ -8,6 +8,8 @@
   --ink: light-dark(#1d1f22, #e6e4df);
   --mute: light-dark(#5d6066, #a3a29d);
   --line: light-dark(#d9d8d2, #34363a);
+  /* A picture's grid: a step up from --line, so its squares can be counted, and still behind everything on it. */
+  --grid: light-dark(#c0bfb8, #494c51);
   --accent: light-dark(#2c4f86, #9db8e6);
   --on-accent: light-dark(#f7f7f4, #121418);
   --right: light-dark(#2c4f86, #9db8e6);

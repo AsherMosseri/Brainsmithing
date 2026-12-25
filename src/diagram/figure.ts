@@ -39,6 +39,8 @@ function figure(s: Sketch, d: Figure) {
     const [a, b] = [...on].map(to)
     s.line(a, b, count(marks, '-') ? 'dash' : 'main')
   }
+  /** Whether a line runs from inside the circle to outside it: its radius is only part of it. */
+  const through = (on: string) => { const [x, y] = [...on].map((n) => (c ? Math.hypot(d.at[n][0] - c[0], d.at[n][1] - c[1]) / r : 0)); return Math.min(x, y) < 0.98 && Math.max(x, y) > 1.02 }
   // The middle of whatever a line belongs to: one triangle of two, when they're apart.
   const middle = (on: string): XY => {
     const part = new Set(on)
@@ -57,14 +59,14 @@ function figure(s: Sketch, d: Figure) {
     if (!text) continue
     // Away from the rest of the figure first.
     const out = Math.cos(((heading(middle(on), at) - (way + 90)) * Math.PI) / 180) >= 0 ? way + 90 : way - 90
-    if (inside.get(on)!.length) {
-      // A length that spans a place on the way is measured off to the side, so it can't be taken for a part's.
+    if (inside.get(on)!.length || through(on)) {
+      // A length that spans a place on the way, or the circle's edge, is measured off to the side, so it can't be taken for a part's.
       const far = [30, 34].map((k) => toward(out, k)), [p, q] = [plus(a, far[1]), plus(b, far[1])]
       s.path([plus(a, far[0]), p, q, plus(b, far[0])], { ink: 'thin', close: false })
       s.label(text, [between(p, q), between(p, q, 0.4), between(p, q, 0.6)], [out], { gap: 4, reach: 12 })
-    } else s.label(text, [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74].map((t) => between(a, b, t)), [out, out + 180, out - 15, out + 15], { gap: 5, reach: 9, seen: true, ...within(on) })
+    } else s.label(text, [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74].map((t) => between(a, b, t)), [out, out + 180, out - 15, out + 15], { gap: 5, reach: 9, seen: true, owner: { line: [a, b] }, ...within(on) })
   }
-  const used = new Map<string, string[]>()
+  const used = new Map<string, string[]>(), corners = names.filter(named)
   for (const [on, text, marks] of d.angles ?? []) {
     const [p, v, q] = [...on].map(to), a = heading(v, p), b = heading(v, q), [from, size] = turnTo(a, b) <= 180 ? [a, turnTo(a, b)] : [b, turnTo(b, a)]
     if (count(marks, '#')) { s.angle(v, from, from + size, null, { square: true }); continue }
@@ -72,13 +74,18 @@ function figure(s: Sketch, d: Figure) {
     const look = `${marks ?? ''} ${text ?? ''}`, looks = used.get(on[1]) ?? [], n = looks.includes(look) ? looks.indexOf(look) : looks.length
     const arcs = count(marks, 'n') ? 0 : Math.max(1, count(marks, '(')), r0 = (size < 30 ? 34 : size < 50 ? 26 : size < 70 ? 18 : 14) + n * 6
     used.set(on[1], [...looks, look])
-    for (let i = 0; i < arcs; i++) s.arc(v, r0 + i * 4, from, from + size, { ink: 'thin' })
+    // Two equal angles side by side: each arc stops short of the line between them and has a tick across it, so the two don't run on as one.
+    const twin = (d.angles ?? []).find(([o, t, k]) => o !== on && o[1] === on[1] && count(k, '(') === arcs && k === marks && t === text && [o[0], o[2]].some((n) => n === on[0] || n === on[2]))?.[0], shared = twin === undefined ? undefined : heading(v, to([on[0], on[2]].find((n) => twin.includes(n))!))
+    const [a0, a1] = shared === undefined ? [from, from + size] : turnTo(from, shared) < 1 || turnTo(from, shared) > 359 ? [from + 6, from + size] : [from, from + size - 6]
+    for (let i = 0; i < arcs; i++) s.arc(v, r0 + i * 4, a0, a1, { ink: 'thin' })
     const r1 = r0 + Math.max(0, arcs - 1) * 4
-    if (text) s.label(text, plus(v, toward(from + size / 2, r1)), [0, 6, -6, 12, -12].map((k) => from + size / 2 + k * (size > 40 ? 1 : 0.4)), { gap: 3, reach: 36, seen: v, ...within(on) })
+    if (shared !== undefined) s.line(plus(v, toward((a0 + a1) / 2, r0 - 5)), plus(v, toward((a0 + a1) / 2, r1 + 5)), 'thin')
+    if (text) s.label(text, plus(v, toward(from + size / 2, r1)), [0, 6, -6, 12, -12].map((k) => from + size / 2 + k * (size > 40 ? 1 : 0.4)), { gap: 3, reach: 36, seen: v, owner: { place: [v, corners.filter((n) => n !== on[1]).map(to), 0.6, 0] }, ...within(on) })
   }
   for (const [a, b, text] of d.arcs ?? []) {
     const from = heading(to(o), to(a)), size = turnTo(from, heading(to(o), to(b)))
-    s.label(text, [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78].map((t) => plus(to(o), toward(from + size * t, r * f.k))), [0].map(() => from + size / 2).concat([from + size * 0.4, from + size * 0.6]), { gap: 5, reach: 18 })
+    // Outside its arc, or just inside where a line or an angle's label is in the way.
+    s.label(text, [0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78].map((t) => plus(to(o), toward(from + size * t, r * f.k))), [from + size / 2, from + size * 0.4, from + size * 0.6, from + size / 2 + 180], { gap: 5, reach: 18, seen: true, clear: 14 })
   }
   for (const n of names.filter(named)) {
     const at = to(n), on = ways.get(n)!, all = on.map((w) => toward(w)), sum = all.reduce<XY>((t, u) => plus(t, u), [0, 0])
@@ -88,7 +95,7 @@ function figure(s: Sketch, d: Figure) {
     const sorted = [...on].map((w) => turnTo(0, w)).sort((x, y) => x - y), gaps = sorted.map((w, i) => [turnTo(w, sorted[(i + 1) % sorted.length]) || 360, w] as const)
     const wide = gaps.length ? gaps.reduce((x, y) => (y[0] > x[0] + 1 ? y : x)) : [360, 0] as const
     const best = ring ? heading(to(o), at) : Math.hypot(...sum) > 0.3 && on.length < 3 ? heading([0, 0], [-sum[0], -sum[1]]) : wide[1] + wide[0] / 2
-    s.label(n, at, [0, 20, -20, 40, -40, 60, -60, 85, -85, 110, -110, 140, -140, 180].map((k) => best + k), { gap: ring ? 7 : 5, reach: 10, italic: true })
+    s.label(n, at, [0, 20, -20, 40, -40, 60, -60, 85, -85, 110, -110, 140, -140, 180].map((k) => best + k), { gap: ring ? 7 : 5, reach: 10, italic: true, owner: { place: [at, names.filter((x) => named(x) && x !== n).map(to), 1, 1] } })
   }
 }
 
@@ -96,12 +103,12 @@ const list = (xs: readonly string[]): string => (xs.length < 2 ? xs.join('') : `
 /**
  * A figure in words: what it is, then each length and angle by its letters,
  * then what's marked equal or parallel. An angle goes by one letter when only
- * one angle is there to mean.
+ * one angle is there to mean, unless the figure asks for all three.
  */
 function figureWords(d: Figure): string {
   const out = [d.of], angles = d.angles ?? [], ends = (v: string) => new Set([...angles.map(([on]) => on), ...d.sides.map(([on]) => on)].flatMap((on) => (on.length === 3 ? (on[1] === v ? [on[0], on[2]] : []) : on.includes(v) ? [on.replace(v, '')] : []))).size
   const lies = (v: string) => d.sides.some(([[a, b]]) => a !== v && b !== v && onWay(d.at[a], d.at[b], d.at[v]))
-  const angle = (on: string) => (ends(on[1]) > 2 || lies(on[1]) ? on : on[1])
+  const angle = (on: string) => (d.letters || ends(on[1]) > 2 || lies(on[1]) ? on : on[1])
   const told = (what: string, text: string, marks = '') => (count(marks, 'n') ? `${what} is numbered ${text}` : /\d/.test(text) ? `${what} is ${text}` : `${what} is marked ${text}`)
   for (const [on, text, marks] of d.sides) if (text) out.push(`${told(on, text, marks)}.`)
   for (const [on, text, marks] of angles) if (count(marks, '#')) out.push(`Angle ${angle(on)} is a right angle.`); else if (text) out.push(`${told(`Angle ${angle(on)}`, text, marks)}.`)
@@ -122,10 +129,11 @@ function figureWords(d: Figure): string {
 function shapes(s: Sketch, d: Grid, to: (p: At) => XY, small: boolean) {
   // Shaded ones first, so none hides a dashed line.
   for (const { at, dash } of [...(d.shapes ?? [])].sort((a, b) => Number(!!a.dash) - Number(!!b.dash))) s.path(at.map(to), dash ? { ink: small ? 'dash' : 'markdash' } : { ink: 'mark', fill: 'shade' })
+  const corners = (d.shapes ?? []).flatMap((x) => (x.names ? x.at : []))
   for (const { at, names } of d.shapes ?? []) {
     if (!names) continue
     const mid = [0, 1].map((i) => at.reduce((sum, p) => sum + p[i], 0) / at.length) as unknown as At
-    at.forEach((p, i) => { const out = heading(to(mid), to(p)); s.label(names[i], to(p), [0, 25, -25, 50, -50, 75, -75, 100, -100].map((k) => out + k), { gap: 5, reach: 9, italic: true }) })
+    at.forEach((p, i) => { const out = heading(to(mid), to(p)); s.label(names[i], to(p), [0, 25, -25, 50, -50, 75, -75, 100, -100].map((k) => out + k), { gap: 5, reach: 9, italic: true, owner: { place: [to(p), corners.filter((q) => q !== p).map(to), 1, 1] } }) })
   }
 }
 

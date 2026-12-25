@@ -31,7 +31,7 @@ const S2001 = skill('ma.s20.01',
     {
       kind: 'half a square', at: [6, 0, 0], tight: true,
       make(r) { const n = trio(r), a = r.int(2, 20), up = r.bool(); return { q: `How long is ${named(n, 'c')}${RADICAL}?`, v: { a }, fig: special(r, n, 45, { [up ? 'a' : 'b']: String(a), c: '?' }), text: surd(a, 2), form: 'radical', exact: true } },
-      steps: (v) => [HALF, `The longest side squared is ${m(`${v.a}^2 + ${v.a}^2 = 2 · ${v.a * v.a}`)}, so it’s a leg times √2.`, `That’s ${m(surd(v.a, 2))}.`],
+      steps: (v) => [HALF, `The longest side squared is ${m(`${v.a}^2 + ${v.a}^2 = 2 · ${v.a}^2`)}. So it’s a leg times √2.`, `Take the square root: ${m(surd(v.a, 2))}`],
       slips: (v): Wrong[] => [[2 * v.a, 'Twice as long is for a 30° angle. With 45°, multiply by √2.'], [surd(v.a, 3), '√3 goes with 30° and 60°. With 45°, multiply by √2.'], [v.a, 'That’s the other leg. The longest side is across from the right angle.']],
     },
     {
@@ -43,7 +43,7 @@ const S2001 = skill('ma.s20.01',
     {
       kind: 'third side', at: [0, 5, 0], tight: true,
       make(r) { const n = trio(r), a = r.int(2, 20); return { q: `How long is ${named(n, 'b')}${RADICAL}?`, v: { a }, fig: special(r, n, 30, { a: String(a), b: '?' }), text: surd(a, 3), form: 'radical', exact: true } },
-      steps: (v) => [THIRD, `The longest side is ${m(`2 × ${v.a} = ${2 * v.a}`)}, and ${m(`${2 * v.a}^2 − ${v.a}^2 = 3 · ${v.a * v.a}`)}. So the other leg is the shortest side times √3.`, `That’s ${m(surd(v.a, 3))}.`],
+      steps: (v) => [THIRD, `The longest side is ${m(`2 × ${v.a} = ${2 * v.a}`)}, and ${m(`${2 * v.a}^2 − ${v.a}^2 = ${3 * v.a * v.a}`)}, which is ${m(`3 · ${v.a}^2`)}. So the other leg is the shortest side times √3.`, `Take the square root: ${m(surd(v.a, 3))}`],
       slips: (v): Wrong[] => [[surd(v.a, 2), '√2 goes with 45° angles. With 30° and 60°, multiply by √3.'], [2 * v.a, 'That’s the longest side, across from the right angle.'], [surd(2 * v.a, 3), 'Multiply the shortest side by √3, not the longest one.']],
     },
     {
@@ -53,10 +53,16 @@ const S2001 = skill('ma.s20.01',
       slips: (v) => [[2 * v.c, 'That doubles it. The side across from 30° is shorter than the longest side, not longer.'], [frac(v.c, 3), 'It’s half of the longest side, not a third.'], [v.c, 'That’s the longest side. The one across from 30° is half of it.']],
     },
     {
-      kind: 'back to a leg', at: [0, 0, 5], tight: true,
-      make(r) { const n = trio(r), k = r.int(2, 14), root = r.bool(0.35), up = r.bool(), c = root ? surd(k, 2) : String(2 * k); return { q: `How long is ${named(n, up ? 'a' : 'b')}${RADICAL}?`, v: { k, root: Number(root) }, fig: special(r, n, 45, { [up ? 'a' : 'b']: '?', c }), text: root ? N(k) : surd(k, 2), form: 'radical', exact: true } },
-      steps: (v) => [HALF, 'The longest side is a leg times √2. So divide the longest side by √2.', ...(v.root ? [`That’s ${m(`(${surd(v.k, 2)})/√2 = ${v.k}`)}.`] : [`That’s ${m(`${2 * v.k}/√2`)}. To clear the root from the bottom, multiply the top and bottom by √2: ${m(`(${2 * v.k}√2)/2`)}.`, `So it’s ${m(surd(v.k, 2))}.`])],
-      slips: (v): Wrong[] => (v.root ? [[2 * v.k, 'That multiplies by √2. A leg is shorter than the longest side, so divide.'], [surd(v.k, 2), 'That’s the longest side. A leg is that divided by √2.']] : [[surd(2 * v.k, 2), 'That multiplies by √2. A leg is shorter than the longest side, so divide.'], [v.k, 'Half is for a 30° angle. With 45°, divide by √2.'], [surd(v.k, 3), '√3 goes with 30° and 60°. With 45°, divide by √2.']]),
+      kind: 'back to a leg', at: [0, 0, 4], tight: true,
+      make(r) { const n = trio(r), k = r.int(2, 14), up = r.bool(); return { q: `How long is ${named(n, up ? 'a' : 'b')}${RADICAL}?`, v: { k }, fig: special(r, n, 45, { [up ? 'a' : 'b']: '?', c: String(2 * k) }), text: surd(k, 2), form: 'radical', exact: true } },
+      steps: (v) => [HALF, `The longest side is a leg times √2. So divide the longest side by √2: ${m(`${2 * v.k}/√2`)}.`, `To clear the root from the bottom, multiply the top and bottom by √2: ${m(`(${2 * v.k}√2)/2 = ${surd(v.k, 2)}`)}`],
+      slips: (v): Wrong[] => [[surd(2 * v.k, 2), 'That multiplies by √2. A leg is shorter than the longest side, so divide.'], [v.k, 'Half is for a 30° angle. With 45°, divide by √2.'], [surd(v.k, 3), '√3 goes with 30° and 60°. With 45°, divide by √2.']],
+    },
+    {
+      kind: 'back from √2', at: [0, 0, 2], tight: true,
+      make(r) { const n = trio(r), k = r.int(2, 14), up = r.bool(); return { q: `How long is ${named(n, up ? 'a' : 'b')}?`, v: { k }, fig: special(r, n, 45, { [up ? 'a' : 'b']: '?', c: surd(k, 2) }), num: k } },
+      steps: (v) => [HALF, 'The longest side is a leg times √2. So divide the longest side by √2.', `The √2 on top and the one on the bottom cancel: ${m(`(${surd(v.k, 2)})/√2 = ${v.k}`)}`],
+      slips: (v): Wrong[] => [[2 * v.k, 'That multiplies by √2. A leg is shorter than the longest side, so divide.'], [frac(v.k, 2), 'Half is for a 30° angle. With 45°, divide by √2.']],
     },
     {
       kind: 'back from √3', at: [0, 0, 6], tight: true,
@@ -80,6 +86,7 @@ const ratioSlips = (f: Trig, a: number, b: number, c: number): Wrong[] => [
   ...FS.filter((g) => g !== f).map((g): Wrong => [of(g, a, b, c), `That’s the ${TELL[g][0].toLowerCase()}. ${TELL[f][0]} is ${TELL[f][1]}.`]),
   [of(f, b, a, c), 'That’s for the other acute angle. Start from the one it names.'], [frac(1n * of(f, a, b, c).q, of(f, a, b, c).p), 'That’s upside down.'],
 ]
+const sides3 = (v: Vals): (number | string)[] => ['sides', ...[v.a, v.b, v.c].sort((x, y) => x - y)]
 const S2002 = skill('ma.s20.02',
   'Writing sine, cosine and tangent as one side over another.',
   'In a right triangle, pick an acute angle. The hypotenuse is across from the right angle, the opposite side is across from your angle, and the adjacent side is next to it. Sine is opposite over hypotenuse, cosine is adjacent over hypotenuse, and tangent is opposite over adjacent. One angle’s sine is the other’s cosine.',
@@ -87,12 +94,14 @@ const S2002 = skill('ma.s20.02',
     {
       kind: 'read it off', at: [1, 0, 0], tight: true,
       make(r) { const n = trio(r), [a, b, c] = triple(r), f = r.pick(FS), fromB = r.bool(), at = fromB ? n[1] : n[0], [o, d] = fromB ? [b, a] : [a, b]; return { q: `What is ${f} ${at}${LOW}?`, v: { f, at, a: o, b: d, c }, fig: rightAt(n, a, b, r, { a: String(a), b: String(b), c: String(c) }), frac: of(f, o, d, c) } },
+      same: sides3,
       steps(v, p) { const f = fOf(p), at = str(p, 'at'); return [`From angle ${at}, the opposite side is ${v.a}, the side next to it is ${v.b}, and the hypotenuse is ${v.c}.`, `${TELL[f][0]} is ${TELL[f][1]}.`, `So ${f} ${at} is ${over(...pairOf(f, v.a, v.b, v.c))}`] },
       slips: (v, p) => ratioSlips(fOf(p), v.a, v.b, v.c),
     },
     {
       kind: 'side missing', at: [0, 6, 0], tight: true,
       make(r) { const n = trio(r), [a, b, c] = triple(r), fromB = r.bool(), at = fromB ? n[1] : n[0], [o, d] = fromB ? [b, a] : [a, b], miss = r.int(0, 2), f = miss === 0 ? r.pick(['sin', 'tan'] as const) : miss === 1 ? r.pick(['cos', 'tan'] as const) : r.pick(['sin', 'cos'] as const), hide = miss === 2 ? 'c' : (miss === 0) !== fromB ? 'a' : 'b', L = { a: String(a), b: String(b), c: String(c), [hide]: '' }; return { q: `What is ${f} ${at}${LOW}?`, v: { f, at, a: o, b: d, c, miss }, fig: rightAt(n, a, b, r, L), frac: of(f, o, d, c) } },
+      same: sides3,
       steps(v, p) { const f = fOf(p), at = str(p, 'at'), [x, y, z] = [v.a, v.b, v.c]; return [`${TELL[f][0]} is ${TELL[f][1]}, and one of those isn’t given.`, v.miss === 2 ? `Find the hypotenuse: ${m(`${x}^2 + ${y}^2 = ${z * z}`)}, so it’s ${z}.` : `Find the missing leg: ${m(`${z}^2 − ${v.miss ? x : y}^2 = ${(v.miss ? y : x) ** 2}`)}, so it’s ${v.miss ? y : x}.`, `So ${f} ${at} is ${over(...pairOf(f, x, y, z))}`] },
       slips: (v, p) => ratioSlips(fOf(p), v.a, v.b, v.c),
     },
@@ -121,7 +130,7 @@ const LINKS: readonly { f: Trig; known: Side; want: Side; times: boolean }[] = [
 const ROLE: Readonly<Record<Side, string>> = { a: 'opposite it', b: 'next to it', c: 'the hypotenuse' }
 const apply = (k: number, v: Frac, times: boolean): Frac => (times ? fmul(frac(k), v) : fdiv(frac(k), v))
 /** Angles where sine and cosine are far enough apart to tell which was used. */
-const angle = (r: R): number => until(() => { const d = r.int(18, 72); return d < 40 || d > 50 ? d : null })
+const angle = (r: R, least = 18): number => until(() => { const d = r.int(least, 72); return d < 40 || d > 50 ? d : null })
 /** Rounded answers from the wrong function, or from multiplying where it divides, when they're not close to the right one. */
 function sideSlips(k: number, deg: number, f: Trig, times: boolean, right: Frac, scale = frac(1)): Wrong[] {
   const at = (g: Trig, t: boolean) => fmul(scale, apply(k, F(trig3(g, deg)), t)), all: [Frac, string][] = [[at(f, !times), times ? 'That divides. Here the side you want is on top, so multiply.' : 'That multiplies. Here the side you want is on the bottom, so divide.'], ...FS.filter((g) => g !== f).map((g): [Frac, string] => [at(g, times), `That uses ${g}. Check which two sides you have, starting from the angle.`])]
@@ -130,7 +139,7 @@ function sideSlips(k: number, deg: number, f: Trig, times: boolean, right: Frac,
 const FIND = 'Find x to the nearest tenth. A calculator is fine.'
 function sideAsk(r: R, times: boolean): Ask {
   return until(() => {
-    const link = r.pick(LINKS.filter((l) => l.times === times)), deg = angle(r), k = r.int(4, 30), n = trio(r), low = F(trig3(link.f, deg)), raw = apply(k, low, times), exact = apply(k, trig(link.f, deg), times)
+    const link = r.pick(LINKS.filter((l) => l.times === times)), deg = angle(r), k = r.int(4, 30), n = trio(r, true), low = F(trig3(link.f, deg)), raw = apply(k, low, times), exact = apply(k, trig(link.f, deg), times)
     if (!settled(raw, exact, 1) || Number(exact.p) / Number(exact.q) > 60) return null
     const t = (deg * Math.PI) / 180, size = link.known === 'c' ? k : link.known === 'a' ? k / Math.sin(t) : k / Math.cos(t), fromB = r.bool(), [a, b] = [size * Math.sin(t), size * Math.cos(t)]
     // Seen from B, the two legs trade places.
@@ -156,13 +165,13 @@ const S2003 = skill('ma.s20.03',
     { kind: 'x on the bottom', at: [0, 1, 0], tight: true, make: (r) => sideAsk(r, false), steps: sideSteps, slips: (v, p) => sideSlips(v.k, v.deg, fOf(p), false, apply(v.k, F(trig3(fOf(p), v.deg)), false)) },
     {
       kind: 'base', at: [0, 0, 5], tight: true,
-      make: (r) => until(() => { const deg = angle(r), k = r.int(5, 24), raw = fmul(frac(2 * k), F(trig3('cos', deg))), exact = fmul(frac(2 * k), trig('cos', deg)); return settled(raw, exact, 1) ? { q: `${FIND} ${given(deg)}`, v: { deg, k }, fig: equalSides(r, trio(r), deg, 2 * k * Math.cos((deg * Math.PI) / 180), [String(k), 'x']), raw: six(raw), places: 1 } : null }),
+      make: (r) => until(() => { const deg = angle(r, 32), k = r.int(5, 24), raw = fmul(frac(2 * k), F(trig3('cos', deg))), exact = fmul(frac(2 * k), trig('cos', deg)); return settled(raw, exact, 1) ? { q: `${FIND} ${given(deg)}`, v: { deg, k }, fig: equalSides(r, trio(r, true), deg, 2 * k * Math.cos((deg * Math.PI) / 180), [String(k), 'x']), raw: six(raw), places: 1 } : null }),
       steps(v) { const half = apply(v.k, F(trig3('cos', v.deg)), true), raw = fmul(frac(2), half); return ['Two sides are equal, so a line from where they meet to the middle of the third side makes two matching right triangles.', `In one of them, the hypotenuse is ${v.k}, and half of x is next to the ${v.deg}° angle. That’s cosine.`, `So half of x is ${v.k} × ${shown3('cos', v.deg)} = ${about(half)}.`, `Double it for all of x: 2 × ${about(half)} = ${about(raw)}.`, `To the nearest tenth, that’s ${say(rounded(raw, 1), 1)}.`] },
       slips(v) { const right = fmul(frac(2 * v.k), F(trig3('cos', v.deg))); return [[rounded(fmul(frac(v.k), F(trig3('cos', v.deg))), 1), 'That’s half of x. Double it.'], ...sideSlips(v.k, v.deg, 'cos', true, right, frac(2))] },
     },
     {
       kind: 'equal sides', at: [0, 0, 5], tight: true,
-      make: (r) => until(() => { const deg = angle(r), k = r.int(3, 20), raw = fdiv(frac(k), F(trig3('cos', deg))), exact = fdiv(frac(k), trig('cos', deg)); return settled(raw, exact, 1) ? { q: `${FIND} ${given(deg)}`, v: { deg, k }, fig: equalSides(r, trio(r), deg, 2 * k, ['x', String(2 * k)]), raw: six(raw), places: 1 } : null }),
+      make: (r) => until(() => { const deg = angle(r, 32), k = r.int(3, 20), raw = fdiv(frac(k), F(trig3('cos', deg))), exact = fdiv(frac(k), trig('cos', deg)); return settled(raw, exact, 1) ? { q: `${FIND} ${given(deg)}`, v: { deg, k }, fig: equalSides(r, trio(r, true), deg, 2 * k, ['x', String(2 * k)]), raw: six(raw), places: 1 } : null }),
       steps(v) { const raw = fdiv(frac(v.k), F(trig3('cos', v.deg))); return ['Two sides are equal, so a line from where they meet to the middle of the third side makes two matching right triangles.', `In one of them, the side next to the ${v.deg}° angle is half of ${2 * v.k}, which is ${v.k}, and x is the hypotenuse. That’s cosine.`, `So cos ${v.deg}° is ${v.k} over x, and x is ${v.k} ÷ ${shown3('cos', v.deg)}, about ${about(raw)}.`, `To the nearest tenth, that’s ${say(rounded(raw, 1), 1)}.`] },
       slips(v) { const right = fdiv(frac(v.k), F(trig3('cos', v.deg))); return [[rounded(fmul(frac(2), right), 1), 'That uses the whole third side. Only half of it is in the right triangle.'], ...sideSlips(v.k, v.deg, 'cos', false, right)] },
     },
@@ -220,12 +229,12 @@ const S2004 = skill('ma.s20.04',
     {
       kind: 'between equal sides', at: [0, 0, 5], tight: true,
       make: (r) => until(() => { const k = r.int(3, 16), s = r.int(6, 26), v = k / s; if (v > 0.9) return null; const h = Math.asin(v) * TO_DEG, d = 2 * h; return d > 24 && d < 120 && Math.abs(d - 90) > 4 && Math.abs((d % 1) - 0.5) > 0.12 ? topAngle(r, k, s, scaled(Math.round(d * 100), 2)) : null }),
-      steps(v) { const h = scaled(Math.round(Math.asin(v.k / v.s) * TO_DEG * 100), 2); return ['Two sides are equal, so a line from where they meet to the middle of the third side makes two matching right triangles, and cuts the angle in half.', `In one of them, half of ${2 * v.k}, which is ${v.k}, is opposite the half angle, and ${v.s} is the hypotenuse. That’s sine.`, `${v.k} ÷ ${v.s} is about ${about(frac(v.k, v.s))}. The inverse sine key gives about ${degIn(h)}.`, `Double it for the whole angle. To the nearest degree, that’s ${v.d}.`] },
+      steps(v, p) { const h = scaled(Math.round(Math.asin(v.k / v.s) * TO_DEG * 100), 2); return ['Two sides are equal, so a line from where they meet to the middle of the third side makes two matching right triangles, and cuts the angle in half.', `In one of them, half of ${2 * v.k}, which is ${v.k}, is opposite the half angle, and ${v.s} is the hypotenuse. That’s sine.`, `${v.k} ÷ ${v.s} is about ${about(frac(v.k, v.s))}. The inverse sine key gives about ${degIn(h)}.`, `That’s half of angle ${str(p, 'at')}, so double it before rounding: 2 × ${degIn(h)} = ${say(rounded(fmul(frac(2), F(h)), 2), 2)}.`, `To the nearest degree, that’s ${v.d}.`] },
       slips: (v) => [[Math.round(Math.asin(v.k / v.s) * TO_DEG), 'That’s half of the angle. Double it.'], [Math.round(Math.acos(v.k / v.s) * TO_DEG), 'That’s one of the two equal angles. This one is between the equal sides.']],
     },
   ])
 function equalAngle(r: R, k: number, s: number, d: Dec): Ask { const n = trio(r), [turn, flip] = pose(r), [A, B, C] = n; return { q: `Use a calculator. What is angle ${B}, to the nearest degree?`, v: { k, s, d: near(d) }, fig: figure(`Triangle ${A}${B}${C}.`, placed({ [B]: [0, 0], [C]: [2 * k, 0], [A]: [k, Math.sqrt(s * s - k * k)] }, turn, flip), [[A + B, String(s), '|'], [A + C, '', '|'], [B + C, String(2 * k)]], [[A + B + C, '?']]), raw: d, places: 0 } }
-function topAngle(r: R, k: number, s: number, d: Dec): Ask { const n = trio(r), [turn, flip] = pose(r), [A, B, C] = n; return { q: `Use a calculator. What is angle ${A}, to the nearest degree?`, v: { k, s, d: near(d) }, fig: figure(`Triangle ${A}${B}${C}.`, placed({ [B]: [0, 0], [C]: [2 * k, 0], [A]: [k, Math.sqrt(s * s - k * k)] }, turn, flip), [[A + B, String(s), '|'], [A + C, '', '|'], [B + C, String(2 * k)]], [[B + A + C, '?']]), raw: d, places: 0 } }
+function topAngle(r: R, k: number, s: number, d: Dec): Ask { const n = trio(r), [turn, flip] = pose(r), [A, B, C] = n; return { q: `Use a calculator. What is angle ${A}, to the nearest degree?`, v: { k, s, d: near(d), at: A }, fig: figure(`Triangle ${A}${B}${C}.`, placed({ [B]: [0, 0], [C]: [2 * k, 0], [A]: [k, Math.sqrt(s * s - k * k)] }, turn, flip), [[A + B, String(s), '|'], [A + C, '', '|'], [B + C, String(2 * k)]], [[B + A + C, '?']]), raw: d, places: 0 } }
 
 // ---------- 20.06 Area from two sides and the angle between them ----------
 
@@ -244,7 +253,7 @@ const S2006 = skill('ma.s20.06',
     },
     {
       kind: 'any angle', at: [0, 1, 0], tight: true,
-      make: (r) => until(() => { const [a, b] = twoOf(r, 4, 16), deg = until(() => { const d = r.int(22, 80); return Math.abs(d - 45) > 5 && d !== 30 ? d : null }), raw = fmul(frac(a * b, 2), F(trig3('sin', deg))), exact = fmul(frac(a * b, 2), trig('sin', deg)); return settled(raw, exact, 1) ? { q: `What is the triangle’s area, to the nearest tenth? A calculator is fine. Use sin ${deg}° = ${shown3('sin', deg)}.`, v: { a, b, deg }, fig: wedge(r, trio(r), b, a, deg), raw: six(raw), places: 1 } : null }),
+      make: (r) => until(() => { const [a, b] = twoOf(r, 4, 16), deg = until(() => { const d = r.int(32, 80); return Math.abs(d - 45) > 5 && d !== 30 ? d : null }), raw = fmul(frac(a * b, 2), F(trig3('sin', deg))), exact = fmul(frac(a * b, 2), trig('sin', deg)); return settled(raw, exact, 1) ? { q: `What is the triangle’s area, to the nearest tenth? A calculator is fine. Use sin ${deg}° = ${shown3('sin', deg)}.`, v: { a, b, deg }, fig: wedge(r, trio(r), b, a, deg), raw: six(raw), places: 1 } : null }),
       steps(v) { const raw = fmul(frac(v.a * v.b, 2), F(trig3('sin', v.deg))); return [`The two sides are ${v.b} and ${v.a}, and the ${v.deg}° angle is between them.`, `Half of their product is ${m(`1/2 × ${v.b} × ${v.a} = ${N(frac(v.a * v.b, 2))}`)}.`, `Multiply by the sine of the angle: ${(v.a * v.b) / 2} × ${shown3('sin', v.deg)} = ${say(raw3(raw), raw3(raw).s)}.`, `To the nearest tenth, that’s ${say(rounded(raw, 1), 1)}.`] },
       slips(v) { const right = fmul(frac(v.a * v.b, 2), F(trig3('sin', v.deg))); return [[rounded(fmul(frac(2), right), 1), 'That leaves out the half. A triangle is half of side times height.'], [frac(v.a * v.b, 2), 'That leaves out the sine. The height is less than the slanted side.'], ...(tooNear(fmul(frac(v.a * v.b, 2), F(trig3('cos', v.deg))), right, 1) ? [] : [[rounded(fmul(frac(v.a * v.b, 2), F(trig3('cos', v.deg))), 1), 'That uses cosine. The height is opposite the angle, so it’s sine.'] as Wrong])] },
     },
@@ -262,7 +271,7 @@ const S2006 = skill('ma.s20.06',
     },
     {
       kind: 'back to a side', at: [0, 0, 4], tight: true,
-      make: (r) => until(() => { const [a, b] = twoOf(r, 4, 20); return a * b % 4 === 0 ? { q: `The triangle’s area is ${(a * b) / 4} square units. How long is the side marked x? Use sin 30° = 1/2.`, v: { a, b, area: (a * b) / 4 }, fig: wedge(r, trio(r), b, a, 30, [String(b), 'x']), num: a } : null }),
+      make: (r) => until(() => { const [a, b] = twoOf(r, 4, 20); return a * b % 4 === 0 ? { q: `The triangle’s area is ${(a * b) / 4} square units. How long is the side marked x? Use sin 30° = 1/2.`, v: { a, b, area: (a * b) / 4 }, fig: wedge(r, trio(r, true), b, a, 30, [String(b), 'x']), num: a } : null }),
       steps: (v) => [`The area is half of ${v.b} times x times the sine of 30°.`, `Half of ${v.b}, times 1/2, is ${m(`1/2 × ${v.b} × 1/2 = ${N(frac(v.b, 4))}`)}. So the area is ${N(frac(v.b, 4))} times x.`, `Divide the area by that: ${m(`${v.area} ÷ ${v.b % 4 ? `(${N(frac(v.b, 4))})` : v.b / 4} = ${v.a}`)}`],
       slips: (v) => [[frac(v.a, 2), 'One half is missing. There’s one for the triangle and one for sin 30°.'], [frac(v.a, 4), 'That divides the area by the side only. Undo both halves too.'], [2 * v.a, 'That undoes one half too many.']],
     },

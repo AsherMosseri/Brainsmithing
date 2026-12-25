@@ -542,7 +542,7 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
                   {fb.ok ? <Right /> : <Miss />}
                   <span>{self ? `${RATING_LABEL[sent as SelfRating]}.` : fb.ok ? 'Right.' : graphs ? `Not quite. It’s ${fb.answer}.` : options ? 'Not quite. The answer is:' : word ? `${sent ? 'Not quite. It’s' : 'The word is'} “${fb.answer}”.` : algebra ? <MathText>{algebraMiss(algebra)}</MathText> : missText(fb.answer)}</span>
                 </p>
-                {!fb.ok && options && !graphs && <p className="chosen">{aloud ? <><span aria-hidden="true">{fb.answer}</span><span className="visually-hidden">{aloud[options.indexOf(fb.answer)]}</span></> : fb.answer}</p>}
+                {!fb.ok && options && !graphs && <p className="chosen">{aloud ? <><span aria-hidden="true">{fb.answer}</span><span className="visually-hidden">{aloud[options.indexOf(fb.answer)]}</span></> : <MathText>{fb.answer}</MathText>}</p>}
                 {!fb.ok && !self && !options && sent && <p className="yours">{word ? `You wrote “${sent.trim()}”.` : algebra ? <MathText>{algebraYours(sent)}</MathText> : yoursText(sent, board !== null)}</p>}
                 {fb.slip && <p className="slip"><MathText>{fb.slip}</MathText></p>}
                 {fb.note && <p className="slip">{fb.note}</p>}
@@ -602,7 +602,7 @@ const algebraMiss = (a: AlgebraAnswer) => (WORD_ANSWERS.has(a.text) ? `Not quite
 const algebraYours = (typed: string) => (WORD_ANSWERS.has(typed) ? `You chose “${typed}”.` : `You wrote \`${typed}\`.`)
 
 /** An answer as the screen shows it. */
-const answerShown = (a: ItemAnswer): ReactNode => a.kind === 'math' ? (WORD_ANSWERS.has(a.text) ? a.text : <MathText>{`\`${inFull(a)}\``}</MathText>) : a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'frac' ? showFrac(a.value) : a.kind === 'mixed' ? showMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.kind === 'spot' ? shown(answerOf(a)) : a.text
+const answerShown = (a: ItemAnswer): ReactNode => a.kind === 'math' ? (WORD_ANSWERS.has(a.text) ? a.text : <MathText>{`\`${inFull(a)}\``}</MathText>) : a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'frac' ? showFrac(a.value) : a.kind === 'mixed' ? showMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.kind === 'spot' ? shown(answerOf(a)) : <MathText>{a.text}</MathText>
 
 function ExplainScreen({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   if (isPart(view.served.slot.tech)) return <PartExplain view={view} onNext={onNext} onPause={onPause} />

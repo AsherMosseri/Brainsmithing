@@ -809,7 +809,7 @@ The longest days are ones where a lesson took longer than usual, and are inside 
 
 **233. Figures are drawn to scale, from named places.** A maker says where A, B and C are, which sides and angles have labels, and which are marked equal, square or parallel. The picture comes from that, so a 40° angle measures 40°, and no question needs "not to scale". Tests measure the drawings.
 - **Marks are the usual ones:** ticks for equal sides, arcs for equal angles, a square corner for 90°, arrows for parallel lines. Circles have chords, tangents, radii and labels on their arcs. Most figures are turned or flipped at random, so a right angle isn't always at the bottom left. What's inside a circle keeps its label in there, so it can't be taken for an arc's.
-- **Labels never touch a line or each other.** A figure that comes out crowded is made again with other numbers.
+- **Labels never touch a line or each other,** and each is clearly nearer its own corner, side or arc than any other (decision 242). A figure that comes out crowded is made again with other numbers.
 - **The words say what's marked, not what follows from it.** "Side AB and side AC have the same mark" is there, and "so angles B and C are equal" isn't. A problem can be solved from its words alone, and the checkers do that. So the words also say what an eye would see at once, like which side of a chord a point is on.
 - **A figure drawn to scale could be measured by eye.** Nobody can tell 5√2 from 7 that way on a phone, and an angle that looks like 60° still has to be worked out from the marks.
 
@@ -821,7 +821,7 @@ The longest days are ones where a lesson took longer than usual, and are inside 
 - **Special angles need nothing.** 30°, 45° and 60° are asked for exactly, as a fraction or with a root.
 
 **236. A move is answered by coordinates, a mark on the grid, or one of four pictures.** Coordinates are typed for most. Marking is for the easiest tier, and four pictures for the hardest, as in decision 223.
-- **Every convention is in the question.** A turn has its center, and says clockwise or counterclockwise unless it's a half turn. A dilation has its center and scale factor. Dividing a segment says from which end. A count of lines of symmetry says to answer 0 for none, and "which rule" names "none" whenever it's among the choices, right or not.
+- **Every convention is in the question.** A turn has its center, and says clockwise or counterclockwise unless it's a half turn. A dilation has its center and scale factor. The point asked about is never a corner that's already on the picture. Dividing a segment says from which end. A count of lines of symmetry says to answer 0 for none, and "which rule" names "none" whenever it's among the choices, right or not.
 - **The original is dashed and its image solid.** Shapes are lopsided enough that a slide, a flip and a turn never land in the same place.
 - **A wrong picture is a real slip:** the other way round, the wrong mirror, the right move from the wrong center. The verifier compares what's drawn, so no two are the same.
 
@@ -831,7 +831,7 @@ The longest days are ones where a lesson took longer than usual, and are inside 
 
 **239. The second way to every answer.** The checkers read the printed question and the picture's words, and share no code with the makers. Lengths and angles are tried until a triangle fits, places are put on a circle and the angles there measured, moves are done with their own formulas or found by trying every one, and circles and parabolas are tested by measuring from their centers and focuses. Trigonometry uses a computer's sines, not the table in the question. 10,000 seeds a tier were run for every skill before this went in. The runs in the test suite are shorter for strands 18 to 20 (3,000 a tier, and 1,500 for strand 20), since making one of these problems means drawing it.
 
-**240. Geometry loads with a session, like the lines before it.** Its makers, pictures and lessons are 213 KB (66 compressed) in a file of their own, fetched when a session opens and kept for offline use. The stories' file is 302 KB (86 compressed), from 269 (76). The main file grew by 13 KB (4 compressed), for what the planner needs from the start.
+**240. Geometry loads with a session, like the lines before it.** Its makers, pictures and lessons are 219 KB (68 compressed) in a file of their own, fetched when a session opens and kept for offline use. The stories' file is 302 KB (86 compressed), from 269 (76). The main file grew by 13 KB (4 compressed), for what the planner needs from the start.
 
 **241. A check of a few new strands is shorter, and the day keeps its length.** Someone checked before is asked about strands 18 to 20 alone. A check of part of the map now stops after nine counted questions for every 18 skills, so that one is two parts at most, and one part was enough for half of the simulated learners. The first check is still 27 at most. It places as many skills as when there were 149, which leaves more of them open; those open their lesson with two questions of their own.
 
@@ -847,3 +847,16 @@ Simulated as in decision 228, three learners a row, taken together:
 The longest days are ones where a lesson took longer than usual. Over eight 10-minute learners and 560 days each, one day in a hundred went past 12.6 minutes and the longest was 15.4. With every subject on, ten learners for 120 days at each length did as much of each as before, in sessions of the same length.
 
 **Two other things came up.** Math draws the day differently now, and that showed an English lesson that could ask the same sentence twice, once an easy or hard tier's ten were used up. It now goes on with the middle tier's. And a few tests that rested on one made-up learner take several together.
+
+**242. In a figure, a label belongs to what it's nearest.** Someone who looked at 349 drawings found sizes of angles that sat as close to the next corner, side lengths that could be another side's, and arcs that ran on into each other. Now the drawing knows what each label is for. One that isn't clearly nearer to its own corner or line than to another counts as crowded, the same as one that touches a line, and the figure is made again. Over 1,000 seeds a tier for every geometry skill, none is left like that.
+- **Two equal angles side by side** have a gap between their arcs and a tick across each.
+- **A length from the center to a point outside the circle** is measured off to the side, since a label by the line reads as the part inside or the part outside.
+- **No corner is called X when a side or an angle is marked with an x.**
+- **Grid lines are a little stronger,** light and dark, for every grid in the app, so that squares can be counted. They have a color of their own (`--grid`). Circles are drawn from shorter pieces, so they look round.
+
+**243. An example is never the problem after it.** Someone solving geometry blind found examples whose numbers came back with new letters, and kinds of problem with no example like them.
+- **Kinds were split** where following the example wasn't enough: HL, triangles that share a side or cross, a missing side that needs a fraction, slanted mirrors, a turn of 270°, circles written out where the radius is asked for, parabolas that open down, areas with one slanted side or two, and angles from arcs. A lesson shows an example of a kind only when it comes up, and keeps the same limit on its time.
+- **A problem with the same numbers waits.** Each geometry skill can say when two of its problems are the same but for the letters. The second isn't asked in that session while another is in reach. The 149 skills live before geometry don't have this, and ask what they did.
+- **An example with only one possible answer** ("HL") is followed by any kind shown so far, as after "no solution" (decision 230).
+- **A number that isn't needed is named** in a story's working before the first step.
+- **A point with a half in it** can be typed as a fraction or a decimal, and the question says so.

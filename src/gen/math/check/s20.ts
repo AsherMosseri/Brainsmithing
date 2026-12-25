@@ -137,8 +137,9 @@ export const CHECK_S20: Record<string, Checker> = {
   ]),
   'ma.s20.10': (p, d) => read(p, [
     [/^In order around it, a shape’s angles are (\d+)°, (\d+)°, (\d+)° and (\d+)°\. Can a circle go through all four corners\?$/, (...s) => { const [a, b, c, e] = s.map(Number); if (a + b + c + e !== 360) throw new Error('not 360°'); return a + c === b + e }],
-    [/^(?:BC goes on past C to E\. )?How many degrees is angle ([A-D]|DCE)\?$/, (want) => {
+    [/^(?:BC goes on past C to E\. (?:Angle DCE is (\d+)°\. )?)?How many degrees is angle ([A-D]|DCE)\?$/, (outer, want) => {
       find(d, new RegExp(`(${SQUARE.source.slice(1)})`))
+      if (outer !== undefined && seen(d).angle('DCE') !== outer) throw new Error('the picture has another angle outside')
       const f = seen(d), by = arcs(d), known = (on: string) => ((on !== 'DCE' || /Angle DCE/.test(d)) && f.hasAngle(on) && f.angle(on) !== '?' ? count(f.angle(on)) : null)
       const inside = (at: Record<string, P>, c: string) => { const i = 'ABCD'.indexOf(c); return Math.round(angleAt(at['ABCD'[(i + 3) % 4]], at[c], at['ABCD'[(i + 1) % 4]])) }
       if (by.length) { const arc = (c: string) => by.find((a) => a.from === c), sizes = [...'ABCD'].map((c) => (arc(c) ? count(arc(c)!.label) : null)), free = sizes.filter((x) => x === null).length, rest = 360 - sizes.reduce<number>((s, x) => s + (x ?? 0), 0), all4 = sizes.map((x) => x ?? rest / free); return whole(inside(four(all4[0], all4[1], all4[2]), want)) }

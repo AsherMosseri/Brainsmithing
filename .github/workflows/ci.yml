@@ -25,7 +25,6 @@ jobs:
   # Apart from the unit tests, so the two run side by side.
   e2e:
     runs-on: ubuntu-latest
-    # The browsers' system packages come from a mirror that is sometimes very slow.
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -39,7 +38,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright install --with-deps chromium webkit
+      # The browsers' system packages come from a mirror that now and then gives a job
+      # a very slow connection. Starting over gets another, and keeps what's fetched.
+      - run: |
+          for try in 1 2 3; do sudo timeout -k 30s 5m env "PATH=$PATH" npx playwright install-deps chromium webkit && break; done
+          sudo dpkg --configure -a
+          npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e -- --shard=${{ matrix.part }}/4
 
   rules:
@@ -79,5 +83,10 @@ jobs:
           path: ~/.cache/firebase/emulators
           key: firebase-emulators-${{ hashFiles('package-lock.json') }}
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      # The browsers' system packages come from a mirror that now and then gives a job
+      # a very slow connection. Starting over gets another, and keeps what's fetched.
+      - run: |
+          for try in 1 2; do sudo timeout -k 30s 4m env "PATH=$PATH" npx playwright install-deps chromium webkit && break; done
+          sudo dpkg --configure -a
+          npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e:signed-in

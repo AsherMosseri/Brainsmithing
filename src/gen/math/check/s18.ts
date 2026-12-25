@@ -57,8 +57,8 @@ const cut = /^Triangle ([A-Z]{3}), with M on ([A-Z]{2}) and N on ([A-Z]{2})\. A 
 export const CHECK_S18: Record<string, Checker> = {
   'ma.s18.01': (p) => read(p, [
     [/^How far apart are (\(.+?\)) and (\(.+?\))(, in simplest radical form)?\?$/, (a, b, exact): Truth => { const [s, t] = pts(a + b), sq = dist(s, t) ** 2; return exact ? (answer) => near(valueAt(answer) ** 2n, BigInt(Math.round(sq)) * valueAt('1') ** 2n) && valueAt(answer) > 0n : wholeRoot(Math.round(sq)) }],
-    [/^What point is halfway between (.+) and (.+)\?$/, (a, b) => { const [s, t] = pts(a + b); return (answer) => { const m = place(answer); return same(step(s, m), step(m, t)) } }],
-    [/^M (.+) is the midpoint of the line from A (.+) to B\. What point is B\?$/, (m, a) => { const [mid, from] = pts(m + a); return (answer) => same(step(from, mid), step(mid, place(answer))) }],
+    [/^What point is halfway between (.+) and (.+)\?(?: Fractions or decimals are both fine\.)?$/, (a, b) => { const [s, t] = pts(a + b); return (answer) => { const m = place(answer); return same(step(s, m), step(m, t)) } }],
+    [/^M (.+) is the midpoint of the segment from A (.+) to B\. What point is B\?$/, (m, a) => { const [mid, from] = pts(m + a); return (answer) => same(step(from, mid), step(mid, place(answer))) }],
   ]),
   'ma.s18.02': (p, d) => read(p, [
     [/^(?:How long is ([A-Z]{2})|([A-Z]{2}) is the square root of a whole number\. What is that whole number)\?$/, (a, b) => {
@@ -121,7 +121,7 @@ export const CHECK_S18: Record<string, Checker> = {
       const base = seek((k) => [B, C].every((c) => angle(c) === null || angle(c) === k) && (angle(A) === null || angle(A) === 180 - 2 * k), 1, 89)
       return want === A ? frac(180 - 2 * Number(base.p)) : base
     }],
-    [/^(?:Two of the labels are in degrees|Two sides have a label|The angle’s label is in degrees)\. What is x\?$/, () => {
+    [/^(?:The labels are in degrees|Two sides have a label|The angle’s label is in degrees)\. What is x\?$/, () => {
       const f = seen(d), [A, B, C] = find(d, /^Triangle ([A-Z])([A-Z])([A-Z])\./), at = (on: string, x: number) => withX(on.length === 1 ? f.angle(on) : f.side(on), x)
       if (f.sides.some((g) => g.length === 3)) return solveX((x) => 3 * at([A, B, C].find((k) => f.hasAngle(k))!, x) === 180)
       if (f.angles.length) return solveX((x) => at(A + B, x) === at(A + C, x))
@@ -178,7 +178,7 @@ export const CHECK_S18: Record<string, Checker> = {
       return frac(Number(small.p) * (want === 'GM' ? 1 : want === `${top}G` ? 2 : 3))
     }],
     [/^Which center (.+)\?$/, (what) => { const hit = Object.entries({ Centroid: /medians? |balance/, Incenter: /angle bisectors|all three sides|fits inside/, Circumcenter: /perpendicular bisectors|three corners/, Orthocenter: /altitudes|heights/ }).filter(([, re]) => re.test(what)); if (hit.length !== 1) throw new Error(what); return hit[0][0] }],
-    [/^O is the triangle’s circumcenter\. What is x\?$/, () => { const f = seen(d), [a, b] = find(d, /Lines join O to ([A-Z]) and to ([A-Z])/); return solveX((x) => withX(f.side(`O${a}`), x) === withX(f.side(`O${b}`), x)) }],
+    [/^O is the triangle’s circumcenter\. O([A-Z]) and O([A-Z]) have labels\. What is x\?$/, (u, v) => { const f = seen(d), [a, b] = find(d, /Lines join O to ([A-Z]) and to ([A-Z])/); if (a + b !== u + v) throw new Error('other labels'); return solveX((x) => withX(f.side(`O${a}`), x) === withX(f.side(`O${b}`), x)) }],
     [/^A triangle has corners (.+)\. What point is its (centroid|circumcenter)\?$/, (s, which) => {
       const ps = pts(s)
       return (answer) => {

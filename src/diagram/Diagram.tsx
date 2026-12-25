@@ -16,7 +16,7 @@ function Piece({ m }: { m: Mark }) {
   if (m.t === 'text') return <text x={r1(m.start ? textBox(m).x0 : m.at[0])} y={r1(m.at[1] + m.size * 0.32)} fontSize={m.size} className={m.italic ? 'dg-name' : m.start ? 'dg-start' : undefined}>{m.text}</text>
   if (m.t === 'dot') return <circle cx={r1(m.at[0])} cy={r1(m.at[1])} r={m.r} className={m.open ? 'dg-dot dg-open' : 'dg-dot'} {...(m.open ? { vectorEffect: 'non-scaling-stroke' } : {})} />
   const cls = `${m.ink ? `dg-${m.ink}` : 'dg-none'}${m.fill ? ` dg-${m.fill}` : ''}`
-  const pts = m.t === 'path' ? m.pts : [...(m.pie ? [m.c] : []), ...arcPoints(m.c, m.rx, m.ry, m.from, m.to)]
+  const pts = m.t === 'path' ? m.pts : [...(m.pie ? [m.c] : []), ...arcPoints(m.c, m.rx, m.ry, m.from, m.to, 3)]
   return <path d={d(pts, m.t === 'path' ? m.close : m.pie)} className={cls} vectorEffect="non-scaling-stroke" />
 }
 

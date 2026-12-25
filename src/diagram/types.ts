@@ -71,6 +71,8 @@ export interface Figure {
   circle?: [center: string, r: number]
   /** Labels on the circle's edge, each counterclockwise from one place to another. */
   arcs?: [from: string, to: string, text: string][]
+  /** The words call every angle by three letters, where one could be taken for a shape's corner. */
+  letters?: true
 }
 
 /** Numbers in rows, one under another. */

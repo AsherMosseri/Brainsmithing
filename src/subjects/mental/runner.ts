@@ -54,7 +54,7 @@ import { answerText, check, misstepOf, noteOn, serve, slipIn, stepsOf, type Serv
 import { COURSE_KEY, isMath, MATH, mathSeconds, type Course } from '../math/catalog.ts'
 import { checkBegun, extraProblem, nextQuestion, outcome, SLOW } from '../math/check.ts'
 import { climb, exampleFirst, type Rung, type Shown } from '../math/lesson.ts'
-import { askedKeys } from '../math/items.ts'
+import { alikeKey, askedKeys } from '../math/items.ts'
 import { chooseMath, dueMath, lessonSeconds, mathLessonSlots } from '../math/plan.ts'
 import { mathById } from '../../gen/math/index.ts'
 import type { Problem as MathProblem } from '../../gen/math/types.ts'
@@ -511,7 +511,7 @@ export class MentalSession {
     const pt = this.targetFor(slot, block)
     const served: Served = { ...serve(slot, this.d, pt, this.r, this.asked), pt }
     if (this.lesson && isMath(slot.tech)) served.slot = slot = exampleFirst(slot, served.problem as MathProblem, this.lesson)
-    if (isMath(slot.tech)) for (const k of askedKeys(served.problem)) this.asked.add(k)
+    if (isMath(slot.tech)) { for (const k of askedKeys(served.problem)) this.asked.add(k); const like = alikeKey(served.problem as MathProblem); if (like) this.asked.add(like) }
     // An English explanation shows its own examples, not the sentence drawn for its slot.
     const sentence = isEnglish(slot.tech) && slot.role !== 'explain' ? sentenceKey(served.problem) : null
     if (sentence) this.asked.add(sentence)

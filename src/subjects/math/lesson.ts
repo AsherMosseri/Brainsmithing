@@ -48,8 +48,8 @@ export interface Shown { seen?: string[]; then?: string[] }
  * The slot a lesson's problem is served in, once it's drawn: a problem to
  * answer, or, if its kind is new here, that kind's example. Keeps `shown` up to
  * date. After an example the next problem is one like it, except after an
- * answer in words ("no solution"), which that would give away: then it's any
- * kind shown so far.
+ * answer in words ("no solution") or a kind with only one answer, which that
+ * would give away: then it's any kind shown so far.
  */
 export function exampleFirst(slot: Slot, p: Problem, shown: Shown): Slot {
   const kind = mathById.get(p.tech)?.kindOf?.(p)
@@ -57,6 +57,6 @@ export function exampleFirst(slot: Slot, p: Problem, shown: Shown): Slot {
   const seen = shown.seen ?? [], known = seen.includes(kind)
   if (!known) shown.seen = [...seen, kind]
   if (known || slot.role !== 'gate') return slot
-  shown.then = p.answer.kind === 'math' && WORD_ANSWERS.has(p.answer.text) ? shown.seen : [kind]
+  shown.then = (p.answer.kind === 'math' && WORD_ANSWERS.has(p.answer.text)) || mathById.get(p.tech)?.tells?.(p) ? shown.seen : [kind]
   return { tech: slot.tech, role: 'example', tier: slot.tier, fade: 1, fresh: true, kinds: [kind] }
 }

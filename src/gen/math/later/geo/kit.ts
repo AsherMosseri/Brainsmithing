@@ -5,9 +5,11 @@
 
 import type { At, Diagram, Figure, FigureAngle, FigureSide, Grid } from '../../../../diagram/types.ts'
 import { picture } from '../../../../diagram/draw.ts'
+import { askedAs } from '../../../../diagram/say.ts'
 import { cutOff, fcmp } from '../../../frac.ts'
 import { add, cmp, mul, sub } from '../../../dec.ts'
 import type { MathForm } from '../../alg/types.ts'
+import { neg, sum } from '../../alg/write.ts'
 import { D, scaled, type Dec, type Option } from '../../build.ts'
 import type { FullMaker } from '../../late.ts'
 import type { Rng } from '../../../../engine/rng.ts'
@@ -39,6 +41,10 @@ export interface Way {
   make(r: R, tier: Tier): Ask
   /** Its picture now and then has no room for a label, so one that hasn't is drawn again with other numbers. */
   tight?: true
+  /** What makes two of these the same problem, whatever the letters and the picture: a triangle's three sides, say. Left out, it's the numbers on screen. */
+  same?(v: Vals, p: Problem): readonly (number | string)[]
+  /** An example of one gives away the next one’s answer, so after it the next problem may be of any kind shown so far. */
+  tells?: true
   steps(v: Vals, p: Problem): string[]
   slips?(v: Vals, p: Problem): Wrong[]
 }
@@ -58,6 +64,8 @@ export function skill(id: string, when: string, idea: string, ways: readonly Way
   return {
     when, idea,
     kindOf: (p) => String(p.params.kind),
+    alike(p) { const w = wayOf(p), key = w.same?.(vals(p), p) ?? [w.kind, ...(askedAs(p).match(/\d+(?:\.\d+)?/g) ?? []).sort()]; return `${id}~${key.join(' ')}` },
+    tells: (p) => wayOf(p).tells === true,
     gen(r, tier) {
       const here = ways.filter((w) => w.at[tier - 1]), total = here.reduce((s, w) => s + w.at[tier - 1], 0)
       let k = r.int(1, total)
@@ -85,12 +93,22 @@ export const isSquare = (n: number): boolean => outOf(n)[1] === 1
 export const outLine = (n: number): string => { const [k, j] = outOf(n); return k === 1 || j === 1 ? m(`√${n}${j === 1 ? ` = ${k}` : ''}`) : m(`√${n} = √${k * k} · √${j} = ${surd(1, n)}`) }
 /** One number over another, with what it comes to in lowest terms: "12/8 = 3/2", or "3/2" when that's what it is already. Marked for the math display. */
 export const over = (a: number, b: number): string => { const v = N(frac(a, b)); return m(v === `${N(a)}/${b}` || b === 1 ? v : `${N(a)}/${b} = ${v}`) }
+/** "5 + (−2) = 3": a step added on, marked. */
+export const addOn = (a: number, b: number): string => m(`${N(a)} + ${neg(b)} = ${N(a + b)}`)
 /** What a side that comes to a root is asked for in. */
 export const RADICAL = ', in simplest radical form'
 
 /** Right triangles with whole sides: two legs, then the longest. */
 export const TRIPLES: readonly (readonly [number, number, number])[] = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [10, 24, 26], [20, 21, 29], [18, 24, 30], [16, 30, 34], [21, 28, 35], [12, 35, 37]]
 export const triple = (r: R, most = 40, widest = 3.5): [number, number, number] => until(() => { const [a, b, c] = r.pick(TRIPLES); return c <= most && b / a <= widest ? (r.bool() ? [a, b, c] : [b, a, c]) : null })
+
+/** Solving ax + b = cx + d, one move a line. */
+export function solveLine(a: number, b: number, c: number, d: number, x: number): string[] {
+  const left = a > c, k = Math.abs(a - c), low = Math.min(a, c), by = left ? b : d, other = left ? d : b, both = (l: string, r: string) => m(left ? `${l} = ${r}` : `${r} = ${l}`), done = m(`x = ${N(x)}`), kx = sum([[k, 'x']])
+  const one = low ? [`Take ${m(sum([[low, 'x']]))} from both sides: ${k === 1 && !by ? done : `${both(sum([[k, 'x'], [by, '']]), N(other))}.`}`] : []
+  const two = by ? [`${by > 0 ? `Take ${by} from` : `Add ${-by} to`} both sides: ${k === 1 ? done : `${both(kx, N(other - by))}.`}`] : []
+  return [...one, ...two, ...(k === 1 ? [] : [`Divide by ${k}: ${done}`])]
+}
 
 // ---------- sines, cosines and tangents ----------
 
@@ -151,7 +169,8 @@ export const figure = (of: string, at: Record<string, At>, sides: readonly (Figu
 export const deg = (x: number | string): string => `${x}°`
 /** Three letters for a triangle. */
 export const TRIOS = ['ABC', 'PQR', 'DEF', 'XYZ', 'JKL', 'RST'] as const
-export const trio = (r: R): [string, string, string] => [...r.pick(TRIOS)] as [string, string, string]
+/** With an x on the picture, no corner is an X: by custom, x would be the side across from it. */
+export const trio = (r: R, x = false): [string, string, string] => [...r.pick(x ? TRIOS.filter((t) => !t.includes('X')) : TRIOS)] as [string, string, string]
 /** Two triangles' letters, in matching order. */
 export const PAIRS = [['ABC', 'DEF'], ['PQR', 'XYZ'], ['JKL', 'RST'], ['ABC', 'PQR'], ['DEF', 'XYZ']] as const
 /** A quarter turn or none, and maybe a flip. */
@@ -182,7 +201,8 @@ export function lopsided(r: R, reach = 5, tall = 4, least = 6): At[] {
 /** Whether two shapes keep clear of each other, by the boxes around them. */
 export const apart = (p: readonly At[], q: readonly At[], gap = 1): boolean => [0, 1].some((i) => Math.min(...p.map((a) => a[i])) >= Math.max(...q.map((a) => a[i])) + gap || Math.min(...q.map((a) => a[i])) >= Math.max(...p.map((a) => a[i])) + gap)
 export { algebra, m, N, str, until } from '../parts.ts'
-export { neg, signOf, sum } from '../../alg/write.ts'
+export { signOf } from '../../alg/write.ts'
+export { neg, sum }
 export { fadd, fdiv, fmul, fneg, fsub, frac, feq } from '../../../frac.ts'
 export { gcd, S, showFrac } from '../../build.ts'
 export { pt, yIs, signed, choice, three } from '../kit.ts'

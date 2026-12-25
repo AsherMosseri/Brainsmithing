@@ -30,30 +30,33 @@ export function askedKeys(p: Pick<Problem, 'tech' | 'params' | 'prompt' | 'diagr
   const frame = frameKey(p)
   return frame === null ? [askedAs(p)] : [askedAs(p), frame]
 }
+/** The same for a problem with the same numbers under other letters. One like that comes back only when nothing else is in reach. */
+export const alikeKey = (p: Problem): string | null => mathById.get(p.tech)?.alike?.(p) ?? null
 
 export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string>): Served {
   const g = mathById.get(slot.tech)
   if (!g) throw new Error(`unknown math skill ${slot.tech}`)
   const draw = (tier: Tier) => { const seed = r.int(0, SEED_MAX); return { tier, seed, problem: makeMath(g, seed, tier) } }
-  const seen = (p: Problem) => askedKeys(p).some((k) => asked.has(k))
+  const seen = (p: Problem) => askedKeys(p).some((k) => asked.has(k)), like = (p: Problem) => { const k = alikeKey(p); return k !== null && asked.has(k) }
   // An explanation shows its skill's first kind of problem; a lesson says which kinds its others may be.
   const kinds = slot.kinds ?? (slot.role === 'explain' && g.kinds ? [g.kinds[0][0]] : null)
   const fits = (p: Problem) => !kinds || kinds.includes(g.kindOf?.(p) ?? '')
-  // One that fits and is new; with none in reach, a new one of any kind.
+  // One that fits and is new, numbers too; with none in reach, one that fits, and then a new one of any kind.
+  const good = (p: Problem) => !seen(p) && fits(p) && !like(p)
   const fresh = (tier: Tier) => {
-    let x = draw(tier), spare: typeof x | null = null
-    for (let i = 0; i < TRIES && (seen(x.problem) || !fits(x.problem)); i++) {
-      if (!seen(x.problem)) spare ??= x
+    let x = draw(tier), close: typeof x | null = null, spare: typeof x | null = null
+    for (let i = 0; i < TRIES && !good(x.problem); i++) {
+      if (!seen(x.problem)) { if (fits(x.problem)) close ??= x; else spare ??= x }
       x = draw(tier)
     }
-    return seen(x.problem) || !fits(x.problem) ? spare ?? x : x
+    return good(x.problem) ? x : close ?? spare ?? x
   }
   const served = ({ tier, seed, problem }: { tier: Tier; seed: number; problem: Problem }): Served => ({ slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}` })
   if (slot.tier) return served(fresh(slot.tier))
   const tb = targetB(d.subjects[MATH]?.v ?? 0, betaOf(d, g.id, MATH_GRAPH), pt)
   let best = draw(1)
   for (let i = 1; i < DRAWS; i++) { const x = draw((i % 3 + 1) as Tier); if (Math.abs(x.problem.b - tb) < Math.abs(best.problem.b - tb)) best = x }
-  return served(seen(best.problem) ? fresh(best.tier) : best)
+  return served(seen(best.problem) || like(best.problem) ? fresh(best.tier) : best)
 }
 
 /** What was typed, as a value, whichever form it's in. */

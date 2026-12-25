@@ -3,8 +3,8 @@
 // and a triangle's four centers.
 
 import {
-  apex, apexBy, choice, deg, figure, frac, gcd, m, midOf, N, PAIRS, placed, polar, pt, over, showFrac, signed, skill, str, sum, trio, until,
-  type Figure, type FigureAngle, type FigureSide, type FullMaker, type Option, type Problem, type R, type Vals, type Wrong,
+  apex, apexBy, choice, deg, figure, frac, gcd, m, midOf, N, PAIRS, placed, polar, pt, over, showFrac, signed, skill, solveLine, str, sum, trio, until,
+  type Ask, type Figure, type FigureAngle, type FigureSide, type FullMaker, type Option, type Problem, type R, type Vals, type Way, type Wrong,
 } from './kit.ts'
 
 /** "a" or "an", as the number is said. */
@@ -71,15 +71,16 @@ const JOINED: readonly Joined[] = [
 const swapLetters = (text: string, to: string): string => text.replace(/\b[A-E]{2,4}\b/g, (w) => [...w].map((c) => to['ABCDE'.indexOf(c)]).join(''))
 const S1805 = skill('ma.s18.05',
   'Proving two triangles are exact copies from only three matching parts.',
-  'Triangles are congruent when one is an exact copy of the other. Matching marks show equal parts. Three pairs are enough if they’re SSS, SAS (the angle between the sides), ASA (the side between the angles), or AAS. AAA only fixes the shape, not the size. With two sides and an angle that isn’t between them, two different triangles can fit.',
+  'Congruent triangles are exact copies. Three pairs of equal parts are enough if they’re SSS, SAS (the angle between the sides), ASA (the side between the angles) or AAS. AAA only fixes the shape. Two sides and an angle that isn’t between them can fit two different triangles. One exception is HL: right triangles with equal longest sides and one more pair of equal sides.',
   [
     {
       kind: 'rule', at: [1, 0, 0],
       make(r) {
         const [one, two] = r.pick(PAIRS), { pts } = scalene(r), rule = r.pick(['SSS', 'SAS', 'ASA', 'AAS'] as const), k = r.int(0, 2), { s, a } = marksFor(rule, k)
         const both = [one, two], sides = both.flatMap((t) => [0, 1, 2].map((i): FigureSide => [sideOf(t, i), '', '|'.repeat(s.indexOf(i) + 1)])), angles = both.flatMap((t) => a.map((i, n): FigureAngle => [angleOf(t, i), '', '('.repeat(n + 1)]))
-        return { q: 'Which rule shows that these triangles are congruent?', v: { rule, names: `${one} ${two}`, s: s.map((i) => sideOf(one, i)), a: a.map((i) => one[i]) }, fig: figure(`Two triangles, ${one} and ${two}.`, sideBySide(one, two, pts, r.bool()), sides, angles), ...rules(r, rule, ['SSS', 'SAS', 'ASA', 'AAS'], ORDER[rule]) }
+        return { q: 'Which rule shows that these triangles are congruent?', v: { rule, k, names: `${one} ${two}`, s: s.map((i) => sideOf(one, i)), a: a.map((i) => one[i]) }, fig: figure(`Two triangles, ${one} and ${two}.`, sideBySide(one, two, pts, r.bool()), sides, angles), ...rules(r, rule, ['SSS', 'SAS', 'ASA', 'AAS'], ORDER[rule]) }
       },
+      same: (v, p) => ['marks', str(p, 'rule'), v.k],
       steps(_, p) { const s = p.params.s as string[], a = p.params.a as string[]; return [`Read off what’s marked in the first triangle: ${[s.length ? `side${s.length > 1 ? 's' : ''} ${s.join(', ')}` : '', a.length ? `angle${a.length > 1 ? 's' : ''} ${a.join(', ')}` : ''].filter(Boolean).join(', and ')}. The second has the same marks.`, ORDER[str(p, 'rule')], `In order, S for a side and A for an angle, that’s ${choice(p)}.`] },
     },
     {
@@ -93,46 +94,57 @@ const S1805 = skill('ma.s18.05',
         const sides = [...[0, 1, 2].map((i): FigureSide => [sideOf(one, i), label('S', i), '|'.repeat(s.indexOf(i) + 1) || 'n']), ...[0, 1, 2].map((i): FigureSide => [sideOf(two, i), '', '|'.repeat(s.indexOf(i) + 1)])]
         const angles = [...[0, 1, 2].map((i): FigureAngle => [angleOf(one, i), label('A', i), '('.repeat(a.indexOf(i) + 1) || 'n']), ...a.map((i, n): FigureAngle => [angleOf(two, i), '', '('.repeat(n + 1)])]
         return {
-          q: 'Which numbered part, if equal to its match too, would prove congruence? List every one.', v: { form, names: `${one} ${two}`, parts: left.map((x) => (x.t === 'S' ? `side ${sideOf(one, x.i)}` : `angle ${one[x.i]}`)), rules: works.map((w) => w ?? ''), known: [...s.map((i) => `side ${sideOf(one, i)}`), ...a.map((i) => `angle ${one[i]}`)] },
+          q: 'Which numbered part, if equal to its match too, would prove congruence? List every one.', v: { form, k, names: `${one} ${two}`, parts: left.map((x) => (x.t === 'S' ? `side ${sideOf(one, x.i)}` : `angle ${one[x.i]}`)), rules: works.map((w) => w ?? ''), known: [...s.map((i) => `side ${sideOf(one, i)}`), ...a.map((i) => `angle ${one[i]}`)] },
           fig: figure(`Two triangles, ${one} and ${two}. ${one[0]} matches ${two[0]}, ${one[1]} matches ${two[1]} and ${one[2]} matches ${two[2]}.`, sideBySide(one, two, pts, false), sides, angles),
           text: works.flatMap((w, i) => (w ? [`${i + 1}`] : [])).join(', '), form: 'set',
         }
       },
+      same: (v) => ['finish', v.form, v.k],
       steps(_, p) {
         const parts = p.params.parts as string[], rule = p.params.rules as string[], known = p.params.known as string[]
         return [`One pair is needed besides ${known[0]} and ${known[1]}. Try each number, and see which rule the three parts make.`, ...parts.map((x, i) => `${i + 1} is ${x}. ${rule[i] ? `That makes ${rule[i]}, so it’s enough.` : p.params.form === 3 ? 'That makes three angles, which don’t fix the size.' : 'That leaves an angle that isn’t between the two sides, and that can fit two different triangles.'}`), `The list: ${m(rule.flatMap((x, i) => (x ? [`${i + 1}`] : [])).join(', '))}`]
       },
       slips(_, p) { const rule = p.params.rules as string[], good = rule.flatMap((x, i) => (x ? [i + 1] : [])), sides = (p.params.parts as string[]).map((x) => x.startsWith('side')), of = (f: (i: number) => boolean) => [1, 2, 3, 4].filter((n) => f(n - 1)).join(', '); return ([['1, 2, 3, 4', p.params.form === 3 ? 'One is a third angle. Three angles fix the shape but not the size.' : 'Not all four. An angle only works with two sides when it’s between them.'], ...good.map((g) => [good.filter((x) => x !== g).join(', '), `Those work, and so does ${g}: with it, the three parts make ${rule[g - 1]}.`]), [of((i) => sides[i]), 'Those are the sides. Try each angle too, and check each rule.'], [of((i) => !sides[i]), 'Those are the angles. Try each side too, and check each rule.']] as Wrong[]).filter(([t]) => t !== '') },
     },
-    {
-      kind: 'shared', at: [0, 0, 6],
-      make(r) {
-        const j = r.pick(JOINED), to = r.pick(['ABCDE', 'PQRST', 'JKLMN']), { pts } = scalene(r), w = (t: string) => swapLetters(t, to), [A, B, C, D, E] = to
-        const flip = r.bool()
-        // The kite's second half is the first turned over along the shared side; the bow's is the first turned half around.
-        const [x, y] = pts[2], at = j.shape === 'kite' ? { [A]: [0, 0] as XY, [C]: [10, 0] as XY, [B]: [x, y] as XY, [D]: [x, -y] as XY } : { [E]: [0, 0] as XY, [A]: [-10, 0] as XY, [C]: [x - 10, y] as XY, [B]: [10, 0] as XY, [D]: [10 - x, -y] as XY }
-        const tick = (on: string) => { const n = j.sides.findIndex((s) => s.split(' ').some((q) => q === on || q === on[1] + on[0])); return '|'.repeat(n + 1) }, arc = (n: number) => '('.repeat(n + 1)
-        const sides = (j.shape === 'kite' ? ['AB', 'CB', 'AD', 'CD', 'AC'] : ['AC', 'AE', 'CE', 'BD', 'BE', 'DE']).map((s): FigureSide => [w(s), '', tick(s)])
-        const angles = j.angles.flatMap((two, n) => two.split(' ').map((a): FigureAngle => [w(a), '', arc(n)]))
-        const [one, two] = j.shape === 'kite' ? [A + B + C, A + D + C] : [A + C + E, B + D + E]
-        const of = j.shape === 'kite' ? `Triangles ${one} and ${two} share the side ${A}${C}, with ${B} and ${D} on opposite sides of it.` : `The lines ${A}${B} and ${C}${D} cross at ${E}, making triangles ${one} and ${two}.`
-        const why = j.rule === NONE ? 'It takes three pairs of the right kind, and there aren’t three here.' : j.free === 'shared' ? 'The shared side is the third pair.' : 'The angles across from each other where the lines cross are the third pair.'
-        return { q: `Which rule shows that triangles ${one} and ${two} are congruent, if one does?`, v: { j: JOINED.indexOf(j), to }, fig: figure(of, placed(at, j.shape === 'kite' ? r.pick([0, 90]) : 0, flip), sides, angles), ...rules(r, j.rule, ['SSS', 'SAS', 'ASA', 'AAS', NONE], why) }
-      },
-      steps(v, p) { const j = JOINED[v.j], to = str(p, 'to'), [A, , C, , E] = to, marks = j.sides.length + j.angles.length; return [`${marks === 1 ? 'One pair is' : 'Two pairs are'} marked equal. Look for a pair that has to be equal without a mark.`, j.free === 'shared' ? `Both triangles have the side ${A}${C}, so that’s a pair of equal sides.` : `The angles at ${E} are straight across from each other where two lines cross, so they’re a pair of equal angles.`, `${swapLetters(j.why, to)}.`, `So the answer is: ${choice(p)}.`] },
-    },
-    {
-      kind: 'right angles', at: [0, 0, 5],
-      make(r) {
-        const [one, two] = r.pick(PAIRS), [a, b] = until(() => { const a = r.int(5, 12), b = r.int(5, 12); return Math.abs(a - b) >= 2 && a / b < 2 && b / a < 2 ? [a, b] : null }), c = r.pick(RIGHT_ONES)
-        // Corners: 0 at the end of the base, 1 the right angle, 2 the top. Sides: 0 the base, 1 the upright, 2 the longest.
-        const both = [one, two], sides = both.flatMap((t) => [0, 1, 2].map((i): FigureSide => [sideOf(t, i), '', '|'.repeat(c.s.indexOf(i) + 1)])), angles = both.flatMap((t): FigureAngle[] => [[angleOf(t, 1), '', '#'], ...c.a.map((i): FigureAngle => [angleOf(t, i), '', '('])])
-        const why = c.rule === NONE ? 'A pair of right angles and one more pair makes two, and every rule needs three.' : c.rule === 'HL' ? 'Right angles, the longest sides and one more pair of sides.' : ORDER[c.rule]
-        return { q: 'Which rule shows that these right triangles are congruent, if one does?', v: { c: RIGHT_ONES.indexOf(c), names: `${one} ${two}` }, fig: figure(`Two triangles, ${one} and ${two}.`, sideBySide(one, two, [[0, 0], [b, 0], [b, a]], r.bool()), sides, angles), ...rules(r, c.rule, c.rule === 'HL' || c.rule === NONE ? ['SAS', 'ASA', 'AAS', 'HL', NONE] : [c.rule, 'HL', NONE, c.rule === 'SAS' ? 'ASA' : 'SAS'], why) }
-      },
-      steps(v, p) { const c = RIGHT_ONES[v.c], [one] = names(p).split(' '), s = c.s.map((i) => sideOf(one, i)), a = c.a.map((i) => one[i]); return [`The right angles at ${one[1]} and in the other triangle are already a pair of equal angles.`, `Also marked: ${[...s.map((x) => `side ${x}`), ...a.map((x) => `angle ${x}`)].join(' and ')}. The longest side, across from the right angle, is ${sideOf(one, 2)}.`, c.why, `So the answer is: ${choice(p)}.`] },
-    },
+    joined('shared', 'kite', 4), joined('crossing', 'bow', 3),
+    rightPair('HL', 3), rightPair('right angles', 3),
   ])
+/** Two triangles joined at a side or at a corner, where something is equal without a mark. */
+function joined(kind: string, shape: Joined['shape'], often: number): Way {
+  return {
+    kind, at: [0, 0, often],
+    make(r) {
+      const j = r.pick(JOINED.filter((x) => x.shape === shape)), to = r.pick(['ABCDE', 'PQRST', 'JKLMN']), { pts } = scalene(r), w = (t: string) => swapLetters(t, to), [A, B, C, D, E] = to
+      const flip = r.bool()
+      // The kite's second half is the first turned over along the shared side; the bow's is the first turned half around.
+      const [x, y] = pts[2], at = j.shape === 'kite' ? { [A]: [0, 0] as XY, [C]: [10, 0] as XY, [B]: [x, y] as XY, [D]: [x, -y] as XY } : { [E]: [0, 0] as XY, [A]: [-10, 0] as XY, [C]: [x - 10, y] as XY, [B]: [10, 0] as XY, [D]: [10 - x, -y] as XY }
+      const tick = (on: string) => { const n = j.sides.findIndex((s) => s.split(' ').some((q) => q === on || q === on[1] + on[0])); return '|'.repeat(n + 1) }, arc = (n: number) => '('.repeat(n + 1)
+      const sides = (j.shape === 'kite' ? ['AB', 'CB', 'AD', 'CD', 'AC'] : ['AC', 'AE', 'CE', 'BD', 'BE', 'DE']).map((s): FigureSide => [w(s), '', tick(s)])
+      const angles = j.angles.flatMap((two, n) => two.split(' ').map((a): FigureAngle => [w(a), '', arc(n)]))
+      const [one, two] = j.shape === 'kite' ? [A + B + C, A + D + C] : [A + C + E, B + D + E]
+      const of = j.shape === 'kite' ? `Triangles ${one} and ${two} share the side ${A}${C}, with ${B} and ${D} on opposite sides of it.` : `The lines ${A}${B} and ${C}${D} cross at ${E}, making triangles ${one} and ${two}.`
+      const why = j.rule === NONE ? 'It takes three pairs of the right kind, and there aren’t three here.' : j.free === 'shared' ? 'The shared side is the third pair.' : 'The angles across from each other where the lines cross are the third pair.'
+      return { q: `Which rule shows that triangles ${one} and ${two} are congruent, if one does?`, v: { j: JOINED.indexOf(j), to }, fig: figure(of, placed(at, j.shape === 'kite' ? r.pick([0, 90]) : 0, flip), sides, angles), ...rules(r, j.rule, ['SSS', 'SAS', 'ASA', 'AAS', NONE], why) }
+    },
+    same: (v) => ['joined', v.j],
+    steps(v, p) { const j = JOINED[v.j], to = str(p, 'to'), [A, , C, , E] = to, marks = j.sides.length + j.angles.length; return [`${marks === 1 ? 'One pair is' : 'Two pairs are'} marked equal. Look for a pair that has to be equal without a mark.`, j.free === 'shared' ? `Both triangles have the side ${A}${C}, so that’s a pair of equal sides.` : `The angles at ${E} are straight across from each other where two lines cross, so they’re a pair of equal angles.`, `${swapLetters(j.why, to)}.`, `So the answer is: ${choice(p)}.`] },
+  }
+}
+/** Two right triangles: HL, or the right angles as one pair of angles among others. */
+function rightPair(kind: 'HL' | 'right angles', often: number): Way {
+  return {
+    kind, at: [0, 0, often], ...(kind === 'HL' ? { tells: true as const } : {}),
+    make(r) {
+      const [one, two] = r.pick(PAIRS), [a, b] = until(() => { const a = r.int(5, 12), b = r.int(5, 12); return Math.abs(a - b) >= 2 && a / b < 2 && b / a < 2 ? [a, b] : null }), c = r.pick(RIGHT_ONES.filter((x) => (x.rule === 'HL') === (kind === 'HL')))
+      // Corners: 0 at the end of the base, 1 the right angle, 2 the top. Sides: 0 the base, 1 the upright, 2 the longest.
+      const both = [one, two], sides = both.flatMap((t) => [0, 1, 2].map((i): FigureSide => [sideOf(t, i), '', '|'.repeat(c.s.indexOf(i) + 1)])), angles = both.flatMap((t): FigureAngle[] => [[angleOf(t, 1), '', '#'], ...c.a.map((i): FigureAngle => [angleOf(t, i), '', '('])])
+      const why = c.rule === NONE ? 'A pair of right angles and one more pair makes two, and every rule needs three.' : c.rule === 'HL' ? 'Right angles, the longest sides and one more pair of sides.' : ORDER[c.rule]
+      return { q: 'Which rule shows that these right triangles are congruent, if one does?', v: { c: RIGHT_ONES.indexOf(c), names: `${one} ${two}` }, fig: figure(`Two triangles, ${one} and ${two}.`, sideBySide(one, two, [[0, 0], [b, 0], [b, a]], r.bool()), sides, angles), ...rules(r, c.rule, c.rule === 'HL' || c.rule === NONE ? ['SAS', 'ASA', 'AAS', 'HL', NONE] : [c.rule, 'HL', NONE, c.rule === 'SAS' ? 'ASA' : 'SAS'], why) }
+    },
+    same: (v) => ['right', v.c],
+    steps(v, p) { const c = RIGHT_ONES[v.c], [one] = names(p).split(' '), s = c.s.map((i) => sideOf(one, i)), a = c.a.map((i) => one[i]); return [`The right angles at ${one[1]} and in the other triangle are already a pair of equal angles.`, `Also marked: ${[...s.map((x) => `side ${x}`), ...a.map((x) => `angle ${x}`)].join(' and ')}. The longest side, across from the right angle, is ${sideOf(one, 2)}.`, c.why, `So the answer is: ${choice(p)}.`] },
+  }
+}
 /** The rule that equal sides and angles make, if they make one. */
 function proves(s: readonly number[], a: readonly number[]): Rule | null {
   if (s.length === 3) return 'SSS'
@@ -141,8 +153,8 @@ function proves(s: readonly number[], a: readonly number[]): Rule | null {
   return null
 }
 const RIGHT_ONES: readonly { s: number[]; a: number[]; rule: Rule | typeof NONE; why: string }[] = [
-  { s: [2, 0], a: [], rule: 'HL', why: 'The longest side and one more side of a right triangle settle the third side, so they’re enough. This rule is for right triangles only.' },
-  { s: [1, 2], a: [], rule: 'HL', why: 'The longest side and one more side of a right triangle settle the third side, so they’re enough. This rule is for right triangles only.' },
+  { s: [2, 0], a: [], rule: 'HL', why: 'The longest side and one more side of a right triangle settle the third side, so they’re enough. This rule, HL, is for right triangles only.' },
+  { s: [1, 2], a: [], rule: 'HL', why: 'The longest side and one more side of a right triangle settle the third side, so they’re enough. This rule, HL, is for right triangles only.' },
   { s: [0, 1], a: [], rule: 'SAS', why: 'The right angle is between those two sides.' },
   { s: [2], a: [0], rule: 'AAS', why: 'That’s two angles, and the side isn’t between them.' },
   { s: [0], a: [0], rule: 'ASA', why: 'The side runs from that angle to the right angle, so it’s between the two angles.' },
@@ -179,20 +191,20 @@ const S1807 = skill('ma.s18.07',
     },
     {
       kind: 'x', at: [0, 5, 0],
-      make(r) { const t = trio(r), [a, b, x, v] = until(() => { const a = r.int(2, 6), b = signed(r, 0, 15), x = r.int(4, 30), v = a * x + b; return v >= 36 && v <= 70 && Math.abs(v - 60) > 2 && v !== x ? [a, b, x, v] : null }), left = r.bool(); return { q: 'Two of the labels are in degrees. What is x?', v: { a, b, x, y: v, names: t.join('') }, fig: twoEqual(r, t, 180 - 2 * v, { [left ? 'B' : 'C']: linear(a, b), [left ? 'C' : 'B']: deg(v) }, { sides: true, upright: true }), num: x } },
+      make(r) { const t = trio(r, true), [a, b, x, v] = until(() => { const a = r.int(2, 6), b = signed(r, 0, 15), x = r.int(4, 30), v = a * x + b; return v >= 36 && v <= 70 && Math.abs(v - 60) > 2 && v !== x ? [a, b, x, v] : null }), left = r.bool(); return { q: 'The labels are in degrees. What is x?', v: { a, b, x, y: v, names: t.join('') }, fig: twoEqual(r, t, 180 - 2 * v, { [left ? 'B' : 'C']: linear(a, b), [left ? 'C' : 'B']: deg(v) }, { sides: true, upright: true }), num: x } },
       steps: (v, p) => { const [A, B, C] = names(p); return [`${A}${B} and ${A}${C} are equal, so the angles at ${B} and ${C} are equal.`, `So ${m(`${linear(v.a, v.b)} = ${v.y}`)}.`, ...(v.b ? [`${v.b < 0 ? 'Add' : 'Take away'} ${Math.abs(v.b)}${v.b < 0 ? ' to' : ' from'} both sides: ${m(`${v.a}x = ${v.y - v.b}`)}.`] : []), `Divide by ${v.a}: ${m(`x = ${v.x}`)}`] },
       slips: (v) => [[v.y, 'That’s the size of the angle. The question asks for x.'], [frac(180 - v.y - v.b, v.a), 'That makes the two labels add to 180°. They’re equal.'], [frac(v.y + v.b, v.a), 'Check the plain number: to undo it, do the opposite on both sides.']],
     },
     {
       kind: 'equal angles', at: [0, 4, 0],
-      make(r) { const t = trio(r), [a, b, x, side] = until(() => { const a = r.int(2, 5), b = signed(r, 1, 9), x = r.int(3, 12), v = a * x + b; return v >= 8 && v <= 40 && v !== x ? [a, b, x, v] : null }), top = 2 * r.int(20, 50), left = r.bool(); return { q: 'Two sides have a label. What is x?', v: { a, b, x, y: side, names: t.join('') }, fig: twoEqual(r, t, top, { [left ? 'AB' : 'AC']: linear(a, b), [left ? 'AC' : 'AB']: `${side}` }, { angles: true }, side), num: x } },
+      make(r) { const t = trio(r, true), [a, b, x, side] = until(() => { const a = r.int(2, 5), b = signed(r, 1, 9), x = r.int(3, 12), v = a * x + b; return v >= 8 && v <= 40 && v !== x ? [a, b, x, v] : null }), top = 2 * r.int(20, 50), left = r.bool(); return { q: 'Two sides have a label. What is x?', v: { a, b, x, y: side, names: t.join('') }, fig: twoEqual(r, t, top, { [left ? 'AB' : 'AC']: linear(a, b), [left ? 'AC' : 'AB']: `${side}` }, { angles: true }, side), num: x } },
       steps: (v, p) => { const [A, B, C] = names(p); return [`The angles at ${B} and ${C} are marked equal, so the sides across from them, ${A}${C} and ${A}${B}, are equal.`, `So ${m(`${linear(v.a, v.b)} = ${v.y}`)}.`, `${v.b < 0 ? 'Add' : 'Take away'} ${Math.abs(v.b)}${v.b < 0 ? ' to' : ' from'} both sides: ${m(`${v.a}x = ${v.y - v.b}`)}.`, `Divide by ${v.a}: ${m(`x = ${v.x}`)}`] },
       slips: (v) => [[v.y, 'That’s the length of the side. The question asks for x.'], [frac(180 - v.y - v.b, v.a), 'These labels are lengths, not angles, so they don’t add to 180.'], [frac(v.y + v.b, v.a), 'Check the plain number: to undo it, do the opposite on both sides.'], [v.y - v.b, `That’s ${v.a} x’s. Divide by ${v.a}.`]],
     },
     {
       kind: 'all equal', at: [0, 3, 0],
       make(r) {
-        const t = trio(r), [A, B, C] = t, h = 5 * Math.sqrt(3), at = placed({ [A]: [0, h], [B]: [-5, 0], [C]: [5, 0] }, r.pick([0, 90, 180, 270])), [a, b, x] = until(() => { const a = r.int(2, 9), b = signed(r, 0, 24), x = (60 - b) / a; return Number.isInteger(x) && x >= 3 && x <= 30 ? [a, b, x] : null })
+        const t = trio(r, true), [A, B, C] = t, h = 5 * Math.sqrt(3), at = placed({ [A]: [0, h], [B]: [-5, 0], [C]: [5, 0] }, r.pick([0, 90, 180, 270])), [a, b, x] = until(() => { const a = r.int(2, 9), b = signed(r, 0, 24), x = (60 - b) / a; return Number.isInteger(x) && x >= 3 && x <= 30 ? [a, b, x] : null })
         const on = r.pick([B + A + C, A + B + C, A + C + B])
         return { q: 'The angle’s label is in degrees. What is x?', v: { a, b, x, names: t.join('') }, fig: figure(`Triangle ${A}${B}${C}.`, at, [[A + B, '', '|'], [B + C, '', '|'], [A + C, '', '|']], [[on, linear(a, b)]]), num: x }
       },
@@ -208,22 +220,27 @@ const S1807 = skill('ma.s18.07',
       steps(v, p) { const [A, B, C, D] = names(p); return [`Angle ${A}${C}${D} and the triangle’s own angle at ${C} make a straight line, so that one is ${m(`180 − ${v.out} = ${v.b}`)} degrees.`, `${A}${B} and ${A}${C} are equal, so the angle at ${B} is ${v.b}° too.`, `Together those are ${m(`${v.b} + ${v.b} = ${2 * v.b}`)}, and all three add to 180°.`, `So angle ${A} is ${m(`180 − ${2 * v.b} = ${180 - 2 * v.b}`)}.`] },
       slips: (v) => [[v.b, 'That’s one of the two equal angles. The question asks for the one between the equal sides.'], [180 - v.b, 'That’s the outside angle again.'], [2 * v.b, 'That’s the two equal angles together. Take it from 180°.'], [v.out / 2, 'The outside angle is the two far inside angles together, but those two aren’t equal here.']],
     },
-    {
-      kind: 'chain', at: [0, 0, 5],
-      make(r) {
-        // D on BC with BD = AD = AC: angle B is b, so ADC and C are 2b.
-        const t = trio(r), [A, B, C] = t, D = 'M', b = until(() => { const x = r.int(20, 41); return x !== 30 && x !== 36 ? x : null }), k = Math.PI / 180, dc = 2 * Math.cos(2 * b * k) * 10, back = r.bool(0.4)
-        const at = placed({ [B]: [0, 0], [D]: [10, 0], [C]: [10 + dc, 0], [A]: [10 + 10 * Math.cos(2 * b * k), 10 * Math.sin(2 * b * k)] }, 0, r.bool())
-        return { q: `How many degrees is angle ${back ? B : C}?`, v: { b, back: back ? 1 : 0, names: t.join('') + D }, fig: figure(`Triangle ${A}${B}${C}. ${D} is on ${B}${C}, and a line joins ${A} to ${D}.`, at, [[B + D, '', '|'], [D + C], [A + D, '', '|'], [A + C, '', '|'], [A + B]], [[A + B + D, back ? '?' : deg(b)], [A + C + D, back ? deg(2 * b) : '?']]), num: back ? b : 2 * b }
-      },
-      steps(v, p) {
-        const [A, B, C, D] = names(p), two = 2 * v.b
-        return v.back ? [`${A}${D} and ${A}${C} are equal, so in triangle ${A}${D}${C} the angles at ${D} and ${C} are equal: ${two}° each.`, `Angle ${A}${D}${C} is outside triangle ${A}${B}${D}, so it’s that triangle’s two far angles added, at ${B} and at ${A}.`, `Those two are equal, because ${B}${D} and ${A}${D} are equal. Half each: ${m(`${two}/2 = ${v.b}`)}`]
-          : [`${B}${D} and ${A}${D} are equal, so in triangle ${A}${B}${D} the angles at ${B} and at ${A} are equal: ${v.b}° each.`, `Angle ${A}${D}${C} is outside that triangle, so it’s those two added: ${m(`${v.b} + ${v.b} = ${two}`)}.`, `${A}${D} and ${A}${C} are equal, so in triangle ${A}${D}${C} the angle at ${C} equals the one at ${D}: ${m(`${two}`)}.`]
-      },
-      slips: (v) => (v.back ? [[2 * v.b, 'That’s the marked angle. The one asked about is in the other small triangle.'], [180 - 4 * v.b, 'That’s the third angle of the triangle with the marked angle in it.'], [90 - v.b, 'No corner here is marked square.']] : [[v.b, 'The two marked sides in each small triangle are different ones. Go from one triangle to the next.'], [180 - 2 * v.b, 'That’s the wide angle in the first small triangle.'], [90 - v.b, 'No corner here is marked square.'], [180 - 4 * v.b, 'That’s the third angle of the second small triangle.']]),
-    },
+    chain('chain', false), chain('chain back', true),
   ])
+
+/** Two triangles with equal sides, one after the other: from the far angle to the near one, or back. */
+function chain(kind: string, back: boolean): Way {
+  return {
+    kind, at: [0, 0, 3], tight: true,
+    make(r) {
+      // D on BC with BD = AD = AC: angle B is b, so ADC and C are 2b.
+      const t = trio(r), [A, B, C] = t, D = 'M', b = until(() => { const x = r.int(20, 41); return x !== 30 && x !== 36 ? x : null }), k = Math.PI / 180, dc = 2 * Math.cos(2 * b * k) * 10
+      const at = placed({ [B]: [0, 0], [D]: [10, 0], [C]: [10 + dc, 0], [A]: [10 + 10 * Math.cos(2 * b * k), 10 * Math.sin(2 * b * k)] }, 0, r.bool())
+      return { q: `How many degrees is angle ${back ? B : C}?`, v: { b, back: back ? 1 : 0, names: t.join('') + D }, fig: figure(`Triangle ${A}${B}${C}. ${D} is on ${B}${C}, and a line joins ${A} to ${D}.`, at, [[B + D, '', '|'], [D + C], [A + D, '', '|'], [A + C, '', '|'], [A + B]], [[A + B + D, back ? '?' : deg(b)], [A + C + D, back ? deg(2 * b) : '?']]), num: back ? b : 2 * b }
+    },
+    steps(v, p) {
+      const [A, B, C, D] = names(p), two = 2 * v.b
+      return v.back ? [`${A}${D} and ${A}${C} are equal, so in triangle ${A}${D}${C} the angles at ${D} and ${C} are equal: ${two}° each.`, `Angle ${A}${D}${C} is outside triangle ${A}${B}${D}, so it’s that triangle’s two far angles added, at ${B} and at ${A}.`, `Those two are equal, because ${B}${D} and ${A}${D} are equal. Half each: ${m(`${two}/2 = ${v.b}`)}`]
+        : [`${B}${D} and ${A}${D} are equal, so in triangle ${A}${B}${D} the angles at ${B} and at ${A} are equal: ${v.b}° each.`, `Angle ${A}${D}${C} is outside that triangle, so it’s those two added: ${m(`${v.b} + ${v.b} = ${two}`)}.`, `${A}${D} and ${A}${C} are equal, so in triangle ${A}${D}${C} the angle at ${C} equals the one at ${D}: ${m(`${two}`)}.`]
+    },
+    slips: (v) => (v.back ? [[2 * v.b, 'That’s the marked angle. The one asked about is in the other small triangle.'], [180 - 4 * v.b, 'That’s the third angle of the triangle with the marked angle in it.'], [90 - v.b, 'No corner here is marked square.']] : [[v.b, 'The two marked sides in each small triangle are different ones. Go from one triangle to the next.'], [180 - 2 * v.b, 'That’s the wide angle in the first small triangle.'], [90 - v.b, 'No corner here is marked square.'], [180 - 4 * v.b, 'That’s the third angle of the second small triangle.']]),
+  }
+}
 
 // ---------- 18.09 Similar triangles ----------
 
@@ -314,44 +331,52 @@ const byFactor = (v: Vals, p: Problem): string[] => {
   const [one, two] = names(p).split(' '), f = frac(v.t, v.s), [from, to] = v.back ? [two, one] : [one, two], [x, y] = v.back ? [v.t, v.s] : [v.s, v.t], g = v.back ? frac(v.s, v.t) : f
   return [
     `The letters match in order, so ${sideOf(from, v.i)} goes with ${sideOf(to, v.i)}. That pair is known: ${x} and ${y}.`,
-    `From ${from} to ${to}, every side is multiplied by ${over(y, x)}.`,
+    `From ${from} to ${to}, every side is multiplied by the new one over the old one: ${over(y, x)}.`,
     `${sideOf(to, v.j)} goes with ${sideOf(from, v.j)}, which is ${v.known}.`, `Multiply it by the same number: ${m(`${v.known} × ${showFrac(g)} = ${v.ans}`)}`,
   ]
 }
 const factorSlips = (v: Vals): Wrong[] => { const [x, y] = v.back ? [v.t, v.s] : [v.s, v.t]; return [[frac(v.known * x, y), 'That’s the scale factor upside down. Check which triangle is the bigger one.'], [v.known + y - x, 'That adds the difference. In a scaled copy, sides are multiplied by the same number.'], [v.known, 'The two triangles are different sizes, so matching sides aren’t equal.'], [y, 'That’s the other side with a label.']] }
-/** Two triangles with one matching pair known, and another pair half known. */
-function pairOf(r: R, f: readonly [number, number], most: number) {
-  const [one, two] = r.pick(PAIRS), { small, big } = copies(r, f, most), i = r.int(0, 2), j = (i + r.int(1, 2)) % 3, back = r.bool(0.35), at = scaledPair(r, one, two, small, big)
+/** Two triangles with one matching pair known, and another pair half known: the side asked for is in the bigger one or in the smaller. */
+function pairOf(r: R, f: readonly [number, number], most: number, bigger: boolean): Ask {
+  const [one, two] = r.pick(PAIRS), { small, big } = copies(r, f, most), i = r.int(0, 2), j = (i + r.int(1, 2)) % 3, back = f[0] > f[1] !== bigger, at = scaledPair(r, one, two, small, big)
   const label = (t: string, n: number, len: readonly number[], asked: boolean): FigureSide => [sideOf(t, n), n === i ? `${len[n]}` : n === j ? (asked ? '?' : `${len[n]}`) : '']
   return { q: `${alike(one, two)} How long is ${sideOf(back ? one : two, j)}?`, v: { s: small[i], t: big[i], known: back ? big[j] : small[j], ans: back ? small[j] : big[j], back: back ? 1 : 0, i, j, names: `${one} ${two}` }, fig: figure(matching(one, two), at, [0, 1, 2].flatMap((n) => [label(one, n, small, back), label(two, n, big, !back)])), num: back ? small[j] : big[j] }
 }
+const WHOLE = [[2, 1], [3, 1], [2, 1], [1, 2], [1, 3]] as const
 const S1810 = skill('ma.s18.10',
   'Finding a length you can’t measure from a scaled copy.',
   'In similar triangles, every side of one is the same number of times its match in the other. Find that scale factor from a pair of matching sides you know: new over old. Then multiply. Follow the letters to see which sides match, since one triangle may be turned around. Shadows work this way too, because the sun’s rays are all at one angle.',
   [
-    { kind: 'whole', at: [1, 0, 0], make: (r) => pairOf(r, r.pick([[2, 1], [3, 1], [2, 1], [1, 2], [1, 3]] as const), 24), steps: byFactor, slips: factorSlips },
-    { kind: 'fraction', at: [0, 6, 0], make: (r) => pairOf(r, r.pick(FACTORS), 36), steps: byFactor, slips: factorSlips },
+    { kind: 'bigger', at: [3, 0, 0], make: (r) => pairOf(r, r.pick(WHOLE), 24, true), steps: byFactor, slips: factorSlips },
+    { kind: 'smaller', at: [2, 0, 0], make: (r) => pairOf(r, r.pick(WHOLE), 24, false), steps: byFactor, slips: factorSlips },
+    { kind: 'bigger by a fraction', at: [0, 3, 0], make: (r) => pairOf(r, r.pick(FACTORS), 36, true), steps: byFactor, slips: factorSlips },
+    { kind: 'smaller by a fraction', at: [0, 3, 0], make: (r) => pairOf(r, r.pick(FACTORS), 36, false), steps: byFactor, slips: factorSlips },
     {
       kind: 'shadow', at: [0, 4, 0],
       make(r) { const [h, s, S, H] = until(() => { const h = r.int(3, 8), s = r.int(2, 12), k = r.pick([2, 3, 4, 5, 6, 2.5, 1.5, 3.5]), S = s * k, H = h * k; return h !== s && Number.isInteger(S) && Number.isInteger(H) && H >= 9 && H <= 40 && h / s < 2.5 && s / h < 2 ? [h, s, S, H] : null }), [thing, what] = r.pick([['tree', 'post'], ['flagpole', 'stake'], ['shed', 'post'], ['light pole', 'sign'], ['wall', 'stick']]); return { q: `${h === 8 ? 'An' : 'A'} ${h} ft ${what} has ${an(s)} ${s} ft shadow when a ${thing} has ${an(S)} ${S} ft shadow. How many feet tall is the ${thing}?`, v: { h, s, S, H, thing, what }, num: H } },
-      steps(v, p) { const f = frac(v.S, v.s); return [`The sun hits both at the same angle, so each one and its shadow make similar right triangles.`, `The ${str(p, 'thing')}’s shadow is ${over(v.S, v.s)} times the ${str(p, 'what')}’s.`, `Its height is that many times as much too: ${m(`${v.h} × ${showFrac(f)} = ${v.H}`)}`] },
+      steps(v, p) { const f = frac(v.S, v.s); return [`The sun hits both at the same angle, so each one and its shadow make similar right triangles.`, `The ${str(p, 'thing')}’s shadow is ${over(v.S, v.s)} times the ${str(p, 'what')}’s.`, `Its height is ${N(f)} times the ${str(p, 'what')}’s height too: ${m(`${v.h} × ${showFrac(f)} = ${v.H}`)}`] },
       slips: (v) => [[v.h + v.S - v.s, 'That adds the difference between the shadows. Heights and shadows grow by multiplying.'], [frac(v.S * v.s, v.h), 'That’s upside down. Compare shadow with shadow, then height with height.'], [v.S, 'That’s the length of its shadow.']],
     },
-    {
-      kind: 'one inside', at: [0, 0, 1],
-      make(r) {
-        const t = trio(r), [A, B, C] = t, [D, E] = ['M', 'N'], [d, b, small, big] = until(() => { const [p, q] = r.pick([[1, 2], [2, 3], [1, 3], [3, 4], [2, 5], [3, 5]] as const), k = r.int(2, 7), n = r.int(2, 8), d = p * k, w = q * k, small = p * n, big = q * n; return d !== w - d && w <= 24 && big <= 27 && big < w * 1.6 && big > w * 0.5 && small !== d ? [d, w - d, small, big] : null })
-        const w = d + b, side = until(() => { const s = r.int(Math.ceil(Math.max(w, big) * 0.75), Math.floor(Math.min(w + big, 30) * 0.95)); return Math.abs(big * big + s * s - w * w) < 2 * big * s * 0.75 && w * w + s * s - big * big < 2 * w * s * 0.85 ? s : null }), [x, y] = apex(big, w, side), back = r.bool(0.35)
-        const at = placed({ [A]: [x, y], [B]: [0, 0], [C]: [big, 0], [D]: midOf([x, y], [0, 0], d / w), [E]: midOf([x, y], [big, 0], d / w) }, r.pick([0, 0, 180]), r.bool())
-        return { q: `How long is ${back ? D + E : B + C}?`, v: { d, b, small, big, back: back ? 1 : 0, names: t.join('') + D + E }, fig: figure(`Triangle ${A}${B}${C}, with ${D} on ${A}${B} and ${E} on ${A}${C}. A line joins ${D} to ${E}.`, at, [[A + D, `${d}`], [D + B, `${b}`], [D + E, back ? '?' : `${small}`, '>'], [B + C, back ? `${big}` : '?', '>'], [A + C]]), num: back ? small : big }
-      },
-      steps(v, p) {
-        const [A, B, C, D, E] = names(p), w = v.d + v.b, f = v.back ? frac(v.d, w) : frac(w, v.d)
-        return [`${D}${E} and ${B}${C} are parallel, so triangles ${A}${D}${E} and ${A}${B}${C} have the same angles. They’re similar.`, `Match the sides from ${A}: ${A}${D} is ${v.d}, and all of ${A}${B} is ${m(`${v.d} + ${v.b} = ${w}`)}.`, `So the ${v.back ? 'small' : 'big'} triangle’s sides are ${v.back ? over(v.d, w) : over(w, v.d)} times the ${v.back ? 'big' : 'small'} one’s.`, `${v.back ? D + E : B + C} is ${m(`${v.back ? v.big : v.small} × ${showFrac(f)} = ${v.back ? v.small : v.big}`)}.`]
-      },
-      slips(v) { const [x, y] = v.back ? [v.b, v.d] : [v.d, v.b]; return [[frac((v.back ? v.big : v.small) * y, x), 'That compares one part with the other part. The big triangle’s side is both parts together.'], [v.back ? v.big - v.b : v.small + v.b, 'That adds or subtracts. In a scaled copy, sides are multiplied by the same number.'], [v.back ? v.big : v.small, 'The two parallel lines aren’t the same length: one belongs to a smaller triangle.']] },
-    },
+    inside('one inside', false, 3), inside('the one inside', true, 2),
   ])
+
+/** A small triangle inside a big one, by a line parallel to a side: the big one’s side is asked for, or the small one’s. */
+function inside(kind: string, back: boolean, often: number): Way {
+  return {
+    kind, at: [0, 0, often], tight: true,
+    make(r) {
+      const t = trio(r), [A, B, C] = t, [D, E] = ['M', 'N'], [d, b, small, big] = until(() => { const [p, q] = r.pick([[1, 2], [2, 3], [1, 3], [3, 4], [2, 5], [3, 5]] as const), k = r.int(2, 7), n = r.int(2, 8), d = p * k, w = q * k, small = p * n, big = q * n; return d !== w - d && w <= 24 && big <= 27 && big < w * 1.6 && big > w * 0.5 && small !== d ? [d, w - d, small, big] : null })
+      const w = d + b, side = until(() => { const s = r.int(Math.ceil(Math.max(w, big) * 0.75), Math.floor(Math.min(w + big, 30) * 0.95)); return Math.abs(big * big + s * s - w * w) < 2 * big * s * 0.75 && w * w + s * s - big * big < 2 * w * s * 0.85 ? s : null }), [x, y] = apex(big, w, side)
+      const at = placed({ [A]: [x, y], [B]: [0, 0], [C]: [big, 0], [D]: midOf([x, y], [0, 0], d / w), [E]: midOf([x, y], [big, 0], d / w) }, r.pick([0, 0, 180]), r.bool())
+      return { q: `How long is ${back ? D + E : B + C}?`, v: { d, b, small, big, back: back ? 1 : 0, names: t.join('') + D + E }, fig: figure(`Triangle ${A}${B}${C}, with ${D} on ${A}${B} and ${E} on ${A}${C}. A line joins ${D} to ${E}.`, at, [[A + D, `${d}`], [D + B, `${b}`], [D + E, back ? '?' : `${small}`, '>'], [B + C, back ? `${big}` : '?', '>'], [A + C]]), num: back ? small : big }
+    },
+    steps(v, p) {
+      const [A, B, C, D, E] = names(p), w = v.d + v.b, f = v.back ? frac(v.d, w) : frac(w, v.d)
+      return [`${D}${E} and ${B}${C} are parallel, so triangles ${A}${D}${E} and ${A}${B}${C} have the same angles. They’re similar.`, `Match the sides from ${A}: ${A}${D} is ${v.d}, and all of ${A}${B} is ${m(`${v.d} + ${v.b} = ${w}`)}.`, v.back ? `From big to small, put the small side on top: ${over(v.d, w)}. That’s what to multiply by.` : `From small to big, put the big side on top: ${over(w, v.d)}. That’s what to multiply by.`, `${v.back ? D + E : B + C} is ${m(`${v.back ? v.big : v.small} × ${showFrac(f)} = ${v.back ? v.small : v.big}`)}.`]
+    },
+    slips(v) { const [x, y] = v.back ? [v.b, v.d] : [v.d, v.b]; return [[frac((v.back ? v.big : v.small) * y, x), 'That compares one part with the other part. The big triangle’s side is both parts together.'], [v.back ? v.big - v.b : v.small + v.b, 'That adds or subtracts. In a scaled copy, sides are multiplied by the same number.'], [v.back ? v.big : v.small, 'The two parallel lines aren’t the same length: one belongs to a smaller triangle.']] },
+  }
+}
 
 // ---------- 18.11 A line across a triangle ----------
 
@@ -368,7 +393,7 @@ const S1811 = skill('ma.s18.11',
   'A line parallel to one side of a triangle cuts the other two sides in the same ratio. If it’s 2 to 3 down one side, it’s 2 to 3 down the other. When it joins the two midpoints it’s called a midsegment: parallel to the third side, and exactly half as long.',
   [
     {
-      kind: 'midpoints', at: [1, 0, 0],
+      kind: 'midpoints', at: [1, 0, 0], tight: true,
       make(r) { const t = trio(r), [A, B, C] = t, AB = 2 * r.int(4, 10), AC = 2 * r.int(4, 10), BC = roomy(AB, AC, r, true), back = r.bool(); return { q: `How long is ${back ? B + C : 'MN'}?`, v: { BC, back: back ? 1 : 0, names: t.join('') }, fig: cut(r, t, AB, AC, BC, 0.5, [[`${A}M`, '', '|'], [`M${B}`, '', '|'], [`${A}N`, '', '||'], [`N${C}`, '', '||'], ['MN', back ? `${BC / 2}` : '?'], [B + C, back ? '?' : `${BC}`]], MIDDLES(t)), num: back ? BC : BC / 2 } },
       steps(v, p) { const [A, B, C] = names(p); return [`The marks show that M cuts ${A}${B} into two equal parts, and N does the same to ${A}${C}. So both are midpoints.`, `The line joining two midpoints is half as long as the third side, ${B}${C}.`, v.back ? `So ${B}${C} is twice MN: ${m(`2 × ${v.BC / 2} = ${v.BC}`)}` : `Half of it: ${m(`${v.BC}/2 = ${v.BC / 2}`)}`] },
       slips: (v) => (v.back ? [[v.BC / 2, 'They aren’t equal: MN is closer to the far corner, where the triangle is narrower.'], [frac(v.BC, 4), 'That’s half of MN. The third side is the longer one.']] : [[v.BC, 'They aren’t equal: MN is closer to the far corner, where the triangle is narrower.'], [2 * v.BC, 'That doubles it. MN is the shorter one.']]),
@@ -379,7 +404,7 @@ const S1811 = skill('ma.s18.11',
         const t = trio(r), [A, B, C] = t, [p, q, k, l] = until(() => { const p = r.int(1, 5), q = r.int(1, 5), k = r.int(1, 7), l = r.int(1, 7); return p !== q && gcd(p, q) === 1 && k !== l && (p + q) * k >= 8 && (p + q) * l >= 8 && (p + q) * k <= 24 && (p + q) * l <= 24 && Math.max(k, l) / Math.min(k, l) < 2.2 && Math.min(p, q) * Math.min(k, l) >= 2 ? [p, q, k, l] : null }), four = [p * k, q * k, p * l, q * l], ask = r.int(0, 3), BC = roomy((p + q) * k, (p + q) * l, r), lab = (i: number) => (i === ask ? '?' : `${four[i]}`)
         return { q: `How long is ${[`${A}M`, `M${B}`, `${A}N`, `N${C}`][ask]}?`, v: { a: four[0], b: four[1], c: four[2], d: four[3], ask, names: t.join('') }, fig: cut(r, t, (p + q) * k, (p + q) * l, BC, p / (p + q), [[`${A}M`, lab(0)], [`M${B}`, lab(1)], [`${A}N`, lab(2)], [`N${C}`, lab(3)], ['MN', '', '>'], [B + C, '', '>']]), num: four[ask] }
       },
-      steps(v, p) { const [A, B, C] = names(p), f = [v.a, v.b, v.c, v.d], on = [`${A}M`, `M${B}`, `${A}N`, `N${C}`], other = v.ask < 2 ? [2, 3] : [0, 1], mate = v.ask ^ 1, top = v.ask % 2, g = frac(f[other[top]], f[other[1 - top]]); return [`MN is parallel to ${B}${C}, so it cuts both sides in the same ratio.`, `One whole side is known: ${on[other[top]]} is ${f[other[top]]} and ${on[other[1 - top]]} is ${f[other[1 - top]]}. So ${on[other[top]]} is ${over(f[other[top]], f[other[1 - top]])} times ${on[other[1 - top]]}.`, `${on[v.ask]} is that many times ${on[mate]}: ${m(`${f[mate]} × ${showFrac(g)} = ${f[v.ask]}`)}`] },
+      steps(v, p) { const [A, B, C] = names(p), f = [v.a, v.b, v.c, v.d], on = [`${A}M`, `M${B}`, `${A}N`, `N${C}`], other = v.ask < 2 ? [2, 3] : [0, 1], mate = v.ask ^ 1, top = v.ask % 2, g = frac(f[other[top]], f[other[1 - top]]); return [`MN is parallel to ${B}${C}, so it cuts both sides in the same ratio.`, `Both parts of one side are known: ${on[other[top]]} is ${f[other[top]]} and ${on[other[1 - top]]} is ${f[other[1 - top]]}. So ${on[other[top]]} is ${over(f[other[top]], f[other[1 - top]])} times ${on[other[1 - top]]}.`, `${on[v.ask]} is that many times ${on[mate]}: ${m(`${f[mate]} × ${showFrac(g)} = ${f[v.ask]}`)}`] },
       slips(v) { const f = [v.a, v.b, v.c, v.d], other = v.ask < 2 ? [2, 3] : [0, 1], mate = f[v.ask ^ 1], x = f[other[v.ask % 2]], y = f[other[1 - (v.ask % 2)]]; return [[frac(mate * y, x), 'That’s the ratio upside down. Compare the parts in the same order on both sides.'], [mate + x - y, 'That adds the difference. The parallel line keeps the ratio, not the difference.'], [x, 'That part is on the other side of the triangle. The two sides aren’t the same length.']] },
     },
     {
@@ -392,9 +417,9 @@ const S1811 = skill('ma.s18.11',
       slips(v) { const [x, y] = v.low ? [v.b, v.a] : [v.a, v.b]; return [[v.W - v.ans, 'That’s the other part of the side.'], [frac(v.W * x, y), 'That compares part with part. The length given is the whole side, so use both parts together.'], [v.W - y, 'That takes the same length off. The parallel line keeps the ratio, not the lengths.'], [v.W / 2, 'M isn’t the midpoint: the two parts beside it aren’t equal.']] },
     },
     {
-      kind: 'x', at: [0, 0, 5],
-      make(r) { const t = trio(r), [A, B, C] = t, [a, b, c, d, x, s] = until(() => { const a = r.int(1, 3), b = r.int(1, 9), c = r.int(1, 6), d = signed(r, 0, 9), x = r.int(2, 12), s = a * x + b; return 2 * a !== c && 2 * s === c * x + d && s >= 5 && s <= 18 && s !== x ? [a, b, c, d, x, s] : null }), [AB, AC] = until(() => { const y = 2 * r.int(5, 16), z = 2 * r.int(5, 16), k = [y, z, 2 * s].sort((u, w) => u - w); return k[0] + k[1] > k[2] * 1.15 && 2 * s >= 0.75 * Math.max(y, z) ? [y, z] : null }); return { q: 'MN and the third side have labels. What is x?', v: { a, b, c, d, x, s, names: t.join('') }, fig: cut(r, t, AB, AC, 2 * s, 0.5, [[`${A}M`, '', '|'], [`M${B}`, '', '|'], [`${A}N`, '', '||'], [`N${C}`, '', '||'], ['MN', linear(a, b)], [B + C, linear(c, d)]], MIDDLES(t)), num: x } },
-      steps(v, p) { const [, B, C] = names(p), k = v.c - 2 * v.a, w = 2 * v.b - v.d; return [`M and N are midpoints, so ${B}${C} is twice MN.`, `Twice ${m(linear(v.a, v.b))} is ${m(`2(${linear(v.a, v.b)}) = ${linear(2 * v.a, 2 * v.b)}`)}, so ${m(`${linear(2 * v.a, 2 * v.b)} = ${linear(v.c, v.d)}`)}.`, `Put the ${m('x')} terms on one side and the plain numbers on the other: ${m(k > 0 ? `${N(w)} = ${sum([[k, 'x']])}` : `${sum([[-k, 'x']])} = ${N(-w)}`)}.`, `So ${m(`x = ${v.x}`)}.`] },
+      kind: 'x', at: [0, 0, 5], tight: true,
+      make(r) { const t = trio(r, true), [A, B, C] = t, [a, b, c, d, x, s] = until(() => { const a = r.int(1, 3), b = r.int(1, 9), c = r.int(1, 6), d = signed(r, 0, 9), x = r.int(2, 12), s = a * x + b; return 2 * a !== c && 2 * s === c * x + d && s >= 5 && s <= 18 && s !== x ? [a, b, c, d, x, s] : null }), [AB, AC] = until(() => { const y = 2 * r.int(5, 16), z = 2 * r.int(5, 16), k = [y, z, 2 * s].sort((u, w) => u - w); return k[0] + k[1] > k[2] * 1.15 && 2 * s >= 0.75 * Math.max(y, z) ? [y, z] : null }); return { q: 'MN and the third side have labels. What is x?', v: { a, b, c, d, x, s, names: t.join('') }, fig: cut(r, t, AB, AC, 2 * s, 0.5, [[`${A}M`, '', '|'], [`M${B}`, '', '|'], [`${A}N`, '', '||'], [`N${C}`, '', '||'], ['MN', linear(a, b)], [B + C, linear(c, d)]], MIDDLES(t)), num: x } },
+      steps(v, p) { const [, B, C] = names(p); return [`M and N are midpoints, so ${B}${C} is twice MN.`, `Twice ${m(linear(v.a, v.b))} is ${m(`2(${linear(v.a, v.b)}) = ${linear(2 * v.a, 2 * v.b)}`)}, so ${m(`${linear(2 * v.a, 2 * v.b)} = ${linear(v.c, v.d)}`)}.`, ...solveLine(2 * v.a, 2 * v.b, v.c, v.d, v.x)] },
       slips: (v) => [[v.s, 'That’s the length of MN. The question asks for x.'], [2 * v.s, 'That’s the length of the third side. The question asks for x.'], ...(v.c !== v.a ? [[frac(v.b - v.d, v.c - v.a), 'That makes the two lengths equal. The third side is twice the midsegment.'] as Wrong] : []), ...(v.a !== 2 * v.c ? [[frac(2 * v.d - v.b, v.a - 2 * v.c), 'That doubles the wrong one. The midsegment is the shorter one.'] as Wrong] : [])],
     },
   ])
@@ -419,7 +444,7 @@ const S1812 = skill('ma.s18.12',
   'Medians run from each corner to the middle of the side across. They meet at the centroid, the balance point, 2/3 of the way along from the corner. Lines that halve the angles meet at the incenter, equally far from every side. Lines that halve the sides at right angles meet at the circumcenter, equally far from every corner. The heights meet at the orthocenter.',
   [
     {
-      kind: 'medians', at: [5, 0, 0],
+      kind: 'medians', at: [5, 0, 0], tight: true,
       make(r) {
         const t = trio(r), [A, B, C] = t, k = r.int(2, 11), ask = r.pick(['long', 'short', 'part'] as const), w = 3 * k * r.pick([1.1, 1.4, 1.7]) / 2, lean = r.pick([-0.3, -0.15, 0.2, 0.35]) * 3 * k, tall = Math.sqrt((3 * k) ** 2 - lean ** 2)
         const at = placed({ [A]: [lean, tall], [B]: [-w, 0], [C]: [w, 0], M: [0, 0], N: [(lean + w) / 2, tall / 2], G: [lean / 3, tall / 3] }, r.pick([0, 0, 180]), r.bool())
@@ -432,6 +457,7 @@ const S1812 = skill('ma.s18.12',
     {
       kind: 'names', at: [4, 0, 0],
       make(r) { const i = r.int(0, ASKED.length - 1), [center, q] = ASKED[i]; return { q, v: { i }, right: { text: center, why: CENTERS[center][3] }, wrong: (Object.keys(CENTERS) as Center[]).filter((c) => c !== center).map((c) => ({ text: c, why: `${CENTERS[c][0]} is where the ${CENTERS[c][1]} meet: ${CENTERS[c][2]}.` })) } },
+      same: (v) => ['center', v.i],
       steps(v, p) { const [c] = ASKED[v.i]; return [`${CENTERS[c][0]} is where a triangle’s ${CENTERS[c][1]} meet: ${CENTERS[c][2]}.`, CENTERS[c][3], `So the answer is: ${choice(p)}.`] },
     },
     {
@@ -443,26 +469,14 @@ const S1812 = skill('ma.s18.12',
     {
       kind: 'same distance', at: [0, 5, 0], tight: true,
       make(r) {
-        const t = trio(r), [A, B, C] = t, [a, b, x, y] = until(() => { const a = r.int(2, 6), b = signed(r, 1, 11), x = r.int(2, 12), y = a * x + b; return y >= 6 && y <= 40 && y !== x ? [a, b, x, y] : null }), [p, q] = until(() => { const p = r.int(100, 122), q = r.int(105, 135); return 360 - p - q >= 105 && 360 - p - q <= 140 ? [p, q] : null }), at0 = r.pick([0, 180]) + r.int(-1, 1) * 8, first = r.bool()
+        const t = trio(r, true), [A, B, C] = t, [a, b, x, y] = until(() => { const a = r.int(2, 6), b = signed(r, 1, 11), x = r.int(2, 12), y = a * x + b; return y >= 6 && y <= 40 && y !== x ? [a, b, x, y] : null }), [p, q] = until(() => { const p = r.int(100, 122), q = r.int(105, 135); return 360 - p - q >= 105 && 360 - p - q <= 140 ? [p, q] : null }), at0 = r.pick([0, 180]) + r.int(-1, 1) * 8, first = r.bool()
         const at = placed({ O: [0, 0], [A]: polar(y, first ? at0 : at0 - p), [B]: polar(y, first ? at0 + p : at0), [C]: polar(y, (first ? at0 + p : at0) + q) })
-        return { q: 'O is the triangle’s circumcenter. What is x?', v: { a, b, x, y, names: t.join('') }, fig: figure(`Triangle ${A}${B}${C}, with O inside it. Lines join O to ${A} and to ${B}.`, at, [[A + B], [B + C], [A + C], [`O${A}`, first ? linear(a, b) : `${y}`], [`O${B}`, first ? `${y}` : linear(a, b)]]), num: x }
+        return { q: `O is the triangle’s circumcenter. O${A} and O${B} have labels. What is x?`, v: { a, b, x, y, names: t.join('') }, fig: figure(`Triangle ${A}${B}${C}, with O inside it. Lines join O to ${A} and to ${B}.`, at, [[A + B], [B + C], [A + C], [`O${A}`, first ? linear(a, b) : `${y}`], [`O${B}`, first ? `${y}` : linear(a, b)]]), num: x }
       },
       steps: (v, p) => { const [A, B] = names(p); return [`The circumcenter is the same distance from every corner, so O${A} and O${B} are equal.`, `So ${m(`${linear(v.a, v.b)} = ${v.y}`)}.`, `${v.b < 0 ? 'Add' : 'Take away'} ${Math.abs(v.b)}${v.b < 0 ? ' to' : ' from'} both sides: ${m(`${v.a}x = ${v.y - v.b}`)}.`, `Divide by ${v.a}: ${m(`x = ${v.x}`)}`] },
       slips: (v) => [[v.y, 'That’s the distance. The question asks for x.'], [frac(v.y + v.b, v.a), 'Check the plain number: to undo it, do the opposite on both sides.'], [frac(2 * v.y - v.b, v.a), 'That makes one distance twice the other, as with a centroid. From the circumcenter they’re equal.'], [frac(v.y - 2 * v.b, 2 * v.a), 'That makes one distance twice the other, as with a centroid. From the circumcenter they’re equal.']],
     },
-    {
-      kind: 'half angles', at: [0, 0, 5],
-      make(r) {
-        const t = trio(r), [A, B, C] = t, a = 2 * r.int(17, 48), b = until(() => { const x = r.int(38, 100); return 180 - a - x >= 38 ? x : null }), c = 180 - a - b, back = r.bool(0.4), [x, y] = apexBy(10, b, c), I = apexBy(10, b / 2, c / 2)
-        return { q: `I is the incenter. How many degrees is angle ${back ? A : `${B}I${C}`}?`, v: { a, half: a / 2, back: back ? 1 : 0, names: t.join('') }, fig: figure(`Triangle ${A}${B}${C}, with I inside it. Lines join I to ${B} and to ${C}.`, placed({ [A]: [x, y], [B]: [0, 0], [C]: [10, 0], I }, r.pick([0, 0, 180]), r.bool()), [[A + B], [B + C], [A + C], [`${B}I`], [`${C}I`]], [[B + A + C, back ? '?' : deg(a)], [`${B}I${C}`, back ? deg(90 + a / 2) : '?']]), num: back ? a : 90 + a / 2 }
-      },
-      steps(v, p) {
-        const [A, B, C] = names(p), big = 90 + v.half, rest = 180 - v.a, k = 180 - big
-        return v.back ? [`I is on the lines that halve the angles at ${B} and ${C}.`, `In triangle ${B}I${C}, those two halves add to ${m(`180 − ${big} = ${k}`)}.`, `So the whole angles at ${B} and ${C} add to twice that: ${m(`2 × ${k} = ${rest}`)}.`, `The angle at ${A} is what’s left of 180°: ${m(`180 − ${rest} = ${v.a}`)}`]
-          : [`The angles at ${B} and ${C} add to ${m(`180 − ${v.a} = ${rest}`)}.`, `I is on the lines that halve them, so in triangle ${B}I${C} the two small angles add to half of that: ${m(`${rest}/2 = ${k}`)}.`, `That leaves ${m(`180 − ${k} = ${big}`)} for angle ${B}I${C}.`]
-      },
-      slips: (v) => (v.back ? [[90 - v.half, 'That’s the two half angles together. Double it, then take it from 180°.'], [180 - 2 * v.half - 90, 'The angles at the other two corners are cut in half by the lines to I. Work with the halves first.'], [90 + v.half, 'That’s the angle at I. The one at the corner is narrower.']] : [[180 - v.a, 'That’s the two whole angles together. I’s lines cut them in half.'], [(180 - v.a) / 2, 'That’s the two half angles together. Take it from 180° for the angle at I.'], [2 * v.a, 'Doubling works for the center of the circle through the corners. This is the incenter.'], [v.a, 'The angle at I is wider than the one at the corner.']]),
-    },
+    halfAngles('half angles', false, 3), halfAngles('half angles back', true, 2),
     {
       kind: 'square corner', at: [0, 0, 4],
       make(r) { const [x, y, w, h] = until(() => { const v = [signed(r, 0, 6), signed(r, 0, 6), 2 * signed(r, 1, 6), 2 * signed(r, 1, 6)]; return Math.abs(v[2]) !== Math.abs(v[3]) && Math.abs(v[0] + v[2]) <= 12 && Math.abs(v[1] + v[3]) <= 12 ? v : null }), ps = r.shuffle([pt(x, y), pt(x + w, y), pt(x, y + h)]).map(m); return { q: `A triangle has corners ${ps[0]}, ${ps[1]} and ${ps[2]}. What point is its circumcenter?`, v: { x, y, w, h }, text: pt(x + w / 2, y + h / 2), form: 'pair', letters: 'xy' } },
@@ -470,5 +484,22 @@ const S1812 = skill('ma.s18.12',
       slips: (v) => [[pt(frac(3 * v.x + v.w, 3), frac(3 * v.y + v.h, 3)), 'That’s the average of the corners, which is the centroid.'], [pt(v.x, v.y), 'That’s the right-angle corner, where the heights meet.'], [pt(v.x + v.w / 2, v.y), 'That’s the middle of a shorter side. Use the longest one, across from the right angle.'], [pt(v.x, v.y + v.h / 2), 'That’s the middle of a shorter side. Use the longest one, across from the right angle.']],
     },
   ])
+
+/** The incenter’s angle from the corner’s, or the corner’s from the incenter’s. */
+function halfAngles(kind: string, back: boolean, often: number): Way {
+  return {
+    kind, at: [0, 0, often], tight: true,
+    make(r) {
+      const t = trio(r), [A, B, C] = t, a = 2 * r.int(17, 48), b = until(() => { const x = r.int(38, 100); return 180 - a - x >= 38 ? x : null }), c = 180 - a - b, [x, y] = apexBy(10, b, c), I = apexBy(10, b / 2, c / 2)
+      return { q: `I is the incenter. How many degrees is angle ${back ? A : `${B}I${C}`}?`, v: { a, half: a / 2, back: back ? 1 : 0, names: t.join('') }, fig: figure(`Triangle ${A}${B}${C}, with I inside it. Lines join I to ${B} and to ${C}.`, placed({ [A]: [x, y], [B]: [0, 0], [C]: [10, 0], I }, r.pick([0, 0, 180]), r.bool()), [[A + B], [B + C], [A + C], [`${B}I`], [`${C}I`]], [[B + A + C, back ? '?' : deg(a)], [`${B}I${C}`, back ? deg(90 + a / 2) : '?']]), num: back ? a : 90 + a / 2 }
+    },
+    steps(v, p) {
+      const [A, B, C] = names(p), big = 90 + v.half, rest = 180 - v.a, k = 180 - big
+      return v.back ? [`I is on the lines that halve the angles at ${B} and ${C}.`, `In triangle ${B}I${C}, those two halves add to ${m(`180 − ${big} = ${k}`)}.`, `So the whole angles at ${B} and ${C} add to twice that: ${m(`2 × ${k} = ${rest}`)}.`, `The angle at ${A} is what’s left of 180°: ${m(`180 − ${rest} = ${v.a}`)}`]
+        : [`The angles at ${B} and ${C} add to ${m(`180 − ${v.a} = ${rest}`)}.`, `I is on the lines that halve them, so in triangle ${B}I${C} the two small angles add to half of that: ${m(`${rest}/2 = ${k}`)}.`, `That leaves ${m(`180 − ${k} = ${big}`)} for angle ${B}I${C}.`]
+    },
+    slips: (v) => (v.back ? [[90 - v.half, 'That’s the two half angles together. Double it, then take it from 180°.'], [180 - 2 * v.half - 90, 'The angles at the other two corners are cut in half by the lines to I. Work with the halves first.'], [90 + v.half, 'That’s the angle at I. The one at the corner is narrower.']] : [[180 - v.a, 'That’s the two whole angles together. I’s lines cut them in half.'], [(180 - v.a) / 2, 'That’s the two half angles together. Take it from 180° for the angle at I.'], [2 * v.a, 'Doubling works for the center of the circle through the corners. This is the incenter.'], [v.a, 'The angle at I is wider than the one at the corner.']]),
+  }
+}
 
 export const TRIANGLE_MAKERS: Readonly<Record<string, FullMaker>> = { 'ma.s18.05': S1805, 'ma.s18.07': S1807, 'ma.s18.09': S1809, 'ma.s18.10': S1810, 'ma.s18.11': S1811, 'ma.s18.12': S1812 }
