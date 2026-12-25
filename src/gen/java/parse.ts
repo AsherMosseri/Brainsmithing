@@ -156,6 +156,7 @@ export function parse(src: string, lib = false): Program {
 
   function classDecl(m: Mods, outer: string | null): void {
     const kind = at().v as Class['kind'], p = at().pos
+    if (m.notes.includes('Override')) fail('@Override goes before a method.', 'error', m.p)
     i++
     const simple = ident(kind === 'enum' ? 'the enum’s name' : `the ${kind}’s name`), name = outer ? `${outer}.${simple}` : simple
     if (is('<')) fail(later('classes with type parameters'), 'beyond')
@@ -211,6 +212,7 @@ export function parse(src: string, lib = false): Program {
       }
       if (c.kind === 'interface') fail('An interface has no constructor.')
       i++
+      if (m.notes.includes('Override')) fail('@Override goes before a method, not a constructor.', 'error', m.p)
       for (const bad of ['static', 'final', 'abstract']) if (m.has.has(bad)) fail(`A constructor can’t be ${bad}.`, 'error', p)
       const params = parameters(), throws = throwing()
       if (!is('{')) fail('A constructor needs a body in { }.', 'pair', before())
@@ -248,6 +250,7 @@ export function parse(src: string, lib = false): Program {
       c.methods.push({ name, params, ret: t, static: m.has.has('static'), abstract, final: m.has.has('final'), vis, override: m.notes.includes('Override'), throws, owner: c.name, body, p })
       return
     }
+    if (m.notes.includes('Override')) fail('@Override goes before a method.', 'error', m.p)
     if (isVoid) fail('void is only for methods. A field needs a type like int.', 'error', p)
     if (m.has.has('abstract')) fail('A field can’t be abstract.', 'error', p)
     let first = true, id = name
@@ -385,6 +388,7 @@ export function parse(src: string, lib = false): Program {
     }
     // "int = 5" and "int 2nd = 5"
     if (t.k === 'kw' && PRIMITIVES.has(t.v) && !is('.', 1)) { type(); ident('the variable’s name') }
+    if (t.k === 'id' && is(':', 1)) fail(near(t.v, 'default') || near(t.v, 'case') ? `${t.v} isn’t default. Java would take it for a label and say nothing.` : later('labels'), 'beyond')
     const x = expr()
     if (!['set', 'step', 'call', 'new'].includes(x.k)) {
       if (x.k === 'name' && ['id', 'num', 'kw', 'str'].includes(at().k)) fail(KEYWORDS.has(x.id.toLowerCase()) ? `Java writes ${x.id.toLowerCase()} in small letters.` : `Java can’t read ${x.id} followed by ${seen(at())}.`, KEYWORDS.has(x.id.toLowerCase()) ? 'name' : 'error', p)

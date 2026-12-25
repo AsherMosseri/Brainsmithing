@@ -4,7 +4,7 @@
 //
 //   java Truth.java programs.txt results.txt
 //
-// In:  "@@ id robot cases" on a line, then the program, up to the next @@.
+// In:  "@@ id robot cases expected" on a line, then the program, up to the next @@.
 // Out: "id accepted" or "id rejected line message", then one line a case with
 //      what it printed (Base64) and the error that stopped it, or "-".
 
@@ -50,14 +50,14 @@ public class Truth {
     // Several public classes to a program are fine here.
     @Override public boolean isNameCompatible(String name, Kind kind) { return true; }
   }
-  static class Prog { String id; boolean robot; int cases; String text; String error; }
+  static class Prog { String id; boolean robot, expected; int cases; String text; String error; }
 
   public static void main(String[] args) throws Exception {
     List<Prog> progs = new ArrayList<>();
     StringBuilder robot = new StringBuilder();
     Prog now = null;
     StringBuilder text = new StringBuilder();
-    for (String line : (new String(Files.readAllBytes(Paths.get(args[0])), StandardCharsets.UTF_8) + "\n@@ end 0 0").split("\n", -1)) {
+    for (String line : (new String(Files.readAllBytes(Paths.get(args[0])), StandardCharsets.UTF_8) + "\n@@ end 0 0 0").split("\n", -1)) {
       if (!line.startsWith("@@ ")) { text.append(line).append('\n'); continue; }
       if (now != null) { now.text = text.toString(); progs.add(now); }
       text.setLength(0);
@@ -66,6 +66,7 @@ public class Truth {
       now.id = h[1];
       now.robot = h[2].equals("1");
       now.cases = Integer.parseInt(h[3]);
+      now.expected = h[4].equals("1");
     }
     Path out = Files.createTempDirectory("java-truth");
     JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
@@ -74,21 +75,21 @@ public class Truth {
       Prog p = progs.remove(i);
       fakes.add(new Source("robot", p.id, "package robot;\nimport java.util.*;\n" + p.text));
     }
-    Map<String, String> bad = compile(javac, fakes, out, false);
+    Map<String, String> bad = compile(javac, fakes, out);
     if (!bad.isEmpty()) { System.err.println("The made-up robot doesn't compile: " + bad); System.exit(1); }
 
-    for (int from = 0; from < progs.size(); from += BATCH) {
-      List<Prog> some = progs.subList(from, Math.min(progs.size(), from + BATCH));
-      // Everything is checked together, past one another's errors; then what passed is compiled for real.
-      Map<String, String> errors = compile(javac, sources(some), out, true);
-      List<Prog> good = new ArrayList<>();
-      for (Prog p : some) { p.error = errors.get(p.id); if (p.error == null) good.add(p); }
-      Map<String, String> late = compile(javac, sources(good), out, false);
-      if (!late.isEmpty()) {
-        // One the first look let through: each on its own then, so none hides behind another.
-        for (Prog p : good) p.error = compile(javac, sources(Arrays.asList(p)), out, false).get(p.id);
-      }
+    // What the app accepts is compiled many at a time, and one by one only where that fails. What it
+    // turns down is always on its own: in company, one broken program can make javac doubt another.
+    List<Prog> good = new ArrayList<>(), alone = new ArrayList<>();
+    for (Prog p : progs) (p.expected ? good : alone).add(p);
+    for (int from = 0; from < good.size(); from += BATCH) {
+      List<Prog> some = good.subList(from, Math.min(good.size(), from + BATCH));
+      if (!compile(javac, sources(some), out).isEmpty()) alone.addAll(some);
     }
+    alone.parallelStream().forEach(p -> {
+      try { p.error = compile(ToolProvider.getSystemJavaCompiler(), sources(Arrays.asList(p)), out).get(p.id); }
+      catch (Exception e) { throw new RuntimeException(e); }
+    });
     URL[] here = {out.toUri().toURL()};
     PrintStream real = System.out;
     try (PrintStream to = new PrintStream(args[1], "UTF-8")) {
@@ -110,12 +111,11 @@ public class Truth {
   }
 
   /** The first error in each source, by its id. */
-  static Map<String, String> compile(JavaCompiler javac, List<Source> sources, Path out, boolean look) throws Exception {
+  static Map<String, String> compile(JavaCompiler javac, List<Source> sources, Path out) throws Exception {
     Map<String, String> errors = new LinkedHashMap<>();
     if (sources.isEmpty()) return errors;
     DiagnosticCollector<JavaFileObject> said = new DiagnosticCollector<>();
     List<String> options = new ArrayList<>(Arrays.asList("--release", "8", "-proc:none", "-nowarn", "-Xlint:none", "-Xmaxerrs", "1000000", "-cp", out.toString(), "-d", out.toString()));
-    if (look) options.addAll(Arrays.asList("-XDshould-stop.ifError=FLOW", "-XDshould-stop.ifNoError=FLOW"));
     try (StandardJavaFileManager files = javac.getStandardFileManager(null, null, StandardCharsets.UTF_8)) {
       boolean ok = javac.getTask(null, files, said, options, null, sources).call();
       for (Diagnostic<? extends JavaFileObject> d : said.getDiagnostics()) {
@@ -123,7 +123,7 @@ public class Truth {
         String id = d.getSource() instanceof Source ? ((Source) d.getSource()).id : "?";
         errors.putIfAbsent(id, d.getLineNumber() + " " + d.getMessage(null).replace('\n', ' '));
       }
-      if (!ok && errors.isEmpty()) errors.put("?", "0 failed with nothing said");
+      if (!ok && errors.isEmpty()) errors.put(sources.get(0).id, "0 failed with nothing said");
     }
     return errors;
   }

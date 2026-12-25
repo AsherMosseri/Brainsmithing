@@ -53,7 +53,7 @@ export function truth(progs: readonly Prog[]): Truth {
   const said = progs.map(appSays), dir = mkdtempSync(join(tmpdir(), 'java-truth-'))
   const asked = progs.flatMap((p, i) => (said[i] === null || said[i] === 'endless' ? [] : [{ p, app: said[i] as Said, id: String(i) }]))
   try {
-    const text = [...[...ROBOT.map((s) => s.replace('  Object find(', `  ${GET_JAVA}\n  Object find(`)), ...ROBOT_JAVA].map((s, i) => `@@ robot${i} 0 0\n${s}`), ...asked.map(({ p, id }) => `@@ ${id} ${p.robot ? 1 : 0} ${p.cases}\n${p.src}`)].join('\n')
+    const text = [...[...ROBOT.map((s) => s.replace('  Object find(', `  ${GET_JAVA}\n  Object find(`)), ...ROBOT_JAVA].map((s, i) => `@@ robot${i} 0 0 0\n${s}`), ...asked.map(({ p, app, id }) => `@@ ${id} ${p.robot ? 1 : 0} ${p.cases} ${app.ok ? 1 : 0}\n${p.src}`)].join('\n')
     writeFileSync(join(dir, 'in.txt'), text)
     const java = execFileSync('java', ['-Xshare:auto', join(import.meta.dirname, 'Truth.java'), join(dir, 'in.txt'), join(dir, 'out.txt')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).trim()
     const lines = readFileSync(join(dir, 'out.txt'), 'utf8').split('\n'), differences: Difference[] = []

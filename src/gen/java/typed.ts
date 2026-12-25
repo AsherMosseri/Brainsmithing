@@ -371,6 +371,8 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     }
     const f = classes.has(t) ? fieldIn(t, e.id) : null
     if (f) return fieldRef(e, f, false, e.idp)
+    // A value's own enum can be named through it, odd as that looks.
+    if (classes.get(t)?.consts.includes(e.id)) { e.ref = { k: 'lib', key: `enum ${t}.${e.id}` }; return t }
     const has = classes.has(t) ? allMethods(t) : sigs(/^(Array)?List</.test(t) ? 'ArrayList' : t, 'own').map((s) => s.name)
     if (has.includes(e.id)) fail(e.idp, `${e.id} is a method. Calling it needs ( ) after its name.`)
     const n = [...(classes.has(t) ? allNames(t) : []), ...has].find((x) => near(e.id, x))
@@ -440,6 +442,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if (e.op === '=') { fit(e.x, t, e.to.k === 'name' ? `${e.to.id} is` : 'what it goes into is'); return t }
     const op = e.op.slice(0, -1), u = unboxed(t), v = unboxed(e.x.t)
     if (op === '+' && t === 'String') { if (e.x.t === 'void') fail(e.x.p, 'This method gives nothing back, so there’s nothing to add.'); return t }
+    if (op === '+' && t === 'Object') return beyond(e.p, '+= on an Object')
     const logic = ['&', '|', '^'].includes(op)
     if (logic && u === 'boolean' && v === 'boolean') return t
     if (!isNum(u) || !isNum(v) || ((logic || /[<>]/.test(op)) && (!isWhole(u) || !isWhole(v)))) return fail(e.p, `${e.op} needs numbers, and this is ${A(t)} and ${A(e.x.t)}.`)
@@ -575,6 +578,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
   }
   function print(e: Extract<Expr, { k: 'call' }>): string {
     if (e.id === 'printf' || e.id === 'format') return format(e, 'printf')
+    if (['equals', 'hashCode', 'toString', 'getClass', 'format', 'append', 'write', 'flush', 'close', 'checkError', 'notify', 'notifyAll', 'wait'].includes(e.id)) beyond(e.idp, `System.out.${e.id}`)
     if (e.id !== 'println' && e.id !== 'print') { const n = ['println', 'print'].find((x) => near(e.id, x)); return fail(e.idp, n ? `System.out has no ${e.id}. It has ${n}.` : `System.out has no method named ${e.id}.`, n ? 'name' : 'error') }
     if (e.args.length > 1) fail(e.p, `${e.id} takes one value. To print several, join them with +.`)
     if (!e.args.length && e.id === 'print') fail(e.p, 'print needs something to print.')

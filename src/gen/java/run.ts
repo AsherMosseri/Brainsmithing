@@ -81,7 +81,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
     if (v instanceof Str) return v.s
     if (v instanceof Box) return primText(v.v, unboxed(v.t)!)
     if (v instanceof List) return `[${v.a.map((x) => (x === v ? '(this Collection)' : text(x, p))).join(', ')}]`
-    if (v instanceof Arr) return `${{ 'int[]': '[I', 'double[]': '[D', 'boolean[]': '[Z', 'char[]': '[C', 'long[]': '[J', 'float[]': '[F' }[v.t] ?? '[L'}@…`
+    if (v instanceof Arr) return `${{ 'int[]': '[I', 'double[]': '[D', 'boolean[]': '[Z', 'char[]': '[C', 'long[]': '[J', 'float[]': '[F' }[v.t] ?? `[L${v.t.slice(0, -2)};`}@…`
     if (v instanceof Exc) return `java.lang.${v.t}${v.msg === null ? '' : `: ${v.msg}`}`
     if (v instanceof Obj) {
       const m = find(v.c, 'toString', [])
@@ -263,7 +263,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
         const r = e.ref!
         if (r.k === 'length') { const a = ev(e.on, fr) as Arr | null; return a ? a.a.length : oops('NullPointerException', null, e.idp) }
         if (r.k === 'lib') {
-          if (r.key.startsWith('enum ')) return enumOf(e.t).find((o) => o.name === e.id)!
+          if (r.key.startsWith('enum ')) { if (e.on.t !== 'type') ev(e.on, fr); return enumOf(e.t).find((o) => o.name === e.id)! }
           return { 'Double.POSITIVE_INFINITY': Infinity, 'Double.NEGATIVE_INFINITY': -Infinity, 'Double.NaN': NaN, 'Long.MAX_VALUE': 2n ** 63n - 1n, 'Long.MIN_VALUE': -(2n ** 63n) }[r.key]!
         }
         return place(e, fr).get()

@@ -1,0 +1,84 @@
+/* Java (src/ui/java). Code is in the device's own fixed-width font, wrapped
+   under itself so nothing on the page scrolls sideways. Colors come from
+   field-notes.css; what a color marks, a box, a line or a word marks too. */
+
+.jv, .jv-lesson, .jv-page { --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+.jv-page .lead { margin-bottom: 0; }
+.jv-up { font-family: var(--font-read); font-size: 1.35rem; font-weight: 500; line-height: 1.3; }
+.jv-go { margin-top: 12px; }
+.jv-go .secondary { min-width: 9em; }
+.jv-list li { border-bottom: 1px solid var(--line); }
+.jv-list button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 0; background: none; border: 0; color: inherit; text-align: left; }
+.jv-list .v { flex: none; color: var(--mute); font-size: .92rem; }
+@media (min-width: 600px) { .jv-page .primary { max-width: 320px; } }
+
+/* ---------- code ---------- */
+.jv-code { margin-top: 12px; padding: 8px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.jv-code li { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: baseline; padding: 0 10px 0 0; }
+.jv-n { padding-right: 10px; color: var(--mute); font-size: .85rem; text-align: right; user-select: none; }
+/* Two spaces in Java are two here, but a phone hasn't room for deep ones: each is three quarters as wide. */
+.jv-line { padding-left: calc(var(--in) * .75ch + 2ch); text-indent: -2ch; font-family: var(--mono); font-size: 16px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jv-line > * { text-indent: 0; }
+.jv-code code, .jv-given code { font-family: var(--mono); font-size: 16px; overflow-wrap: anywhere; }
+.jv-word { color: var(--ochre); }
+.jv-text { color: var(--moss); }
+.jv-note { color: var(--mute); }
+.jv-says { grid-column: 2; margin: 0 0 8px 2ch; color: var(--mute); font-size: .95rem; line-height: 1.4; text-wrap: pretty; }
+.jv-marked { box-shadow: inset 3px 0 var(--right); }
+.jv-given { margin-top: 10px; color: var(--mute); }
+.jv-given code { color: var(--ink); }
+.jv-beside { margin-top: 16px; }
+
+/* Boxes to type in, at 16px so a phone doesn't zoom in on them. */
+.jv-blank { max-width: 100%; min-height: 34px; padding: 2px 6px; border: 1px solid var(--mute); border-radius: 5px; background: var(--paper); color: inherit; font-family: var(--mono); font-size: 16px; line-height: 1.5; }
+.jv-blank:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.jv-blank[readonly] { border-color: var(--line); }
+.jv-whole { display: block; width: 100%; min-height: 44px; padding: 9px 8px; resize: none; overflow: hidden; text-indent: 0; overflow-wrap: anywhere; }
+.jv-alone .jv-line, .jv-fix .jv-line { text-indent: 0; padding-left: calc(var(--in) * .75ch); }
+.jv-code li:has(.jv-whole) { align-items: center; padding-top: 3px; padding-bottom: 3px; }
+.jv-prints { display: grid; gap: 4px; margin-top: 14px; }
+.jv-prints > span { font-weight: 500; }
+
+/* Order the lines: up and down, a thumb's width each. */
+.jv-order li { grid-template-columns: 1.7rem minmax(0, 1fr) auto; align-items: center; padding: 3px 6px 3px 0; }
+.jv-order li + li { border-top: 1px solid var(--line); }
+.jv-order .jv-n { padding-right: 6px; }
+.jv-moves { display: flex; }
+.jv-moves button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; color: var(--accent); touch-action: manipulation; }
+.jv-moves button[aria-disabled] { color: var(--line); cursor: default; }
+.jv-moves svg { width: 22px; height: 22px; }
+
+/* Fix a line: every line can be chosen. */
+.jv-pick { display: block; width: 100%; min-height: 44px; padding: 6px 0; background: none; border: 0; color: inherit; text-align: left; line-height: 1.5; white-space: pre-wrap; }
+.jv-fix li + li { border-top: 1px solid var(--line); }
+.jv-fix .jv-back { grid-column: 2; justify-self: start; }
+@media (hover: hover) and (pointer: fine) { .jv-pick:hover code { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; } }
+
+/* What it did. */
+.jv-label { margin-top: 10px; color: var(--mute); font-size: .95rem; overflow-wrap: anywhere; }
+.jv-out { padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--mono); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jv-told { margin-top: 6px; max-width: 36em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.verdict.jv-slip { color: var(--ochre); }
+.jv-hint { margin-top: 16px; padding-left: 12px; border-left: 2px solid var(--line); max-width: 36em; outline: none; overflow-wrap: anywhere; }
+.jv-under { max-width: 34em; color: var(--mute); font-size: .92rem; }
+
+/* ---------- the question: the visible part of the screen, whatever the keyboard takes ---------- */
+.jv-scroll { flex: 1 1 0; min-height: 0; margin: 0 -16px; padding: 4px 16px 16px; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 12px 0; }
+.jv-scroll:focus-visible { outline-offset: -3px; }
+.prompt.jv-ask { margin-top: 4px; text-wrap: pretty; overflow-wrap: anywhere; }
+.jv .sess-head { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
+.jv .sess-head .block { overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.jv-bar { position: static; margin-top: 0; padding-top: 8px; }
+.jv-keys { display: flex; flex: none; gap: 4px; margin: 0 -16px; padding: 6px 16px 0; overflow-x: auto; border-top: 1px solid var(--line); overscroll-behavior: contain; scrollbar-width: none; }
+.jv-keys::-webkit-scrollbar { display: none; }
+.jv-keys button { flex: none; width: 44px; height: 44px; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 19px; touch-action: manipulation; }
+@media (hover: hover) and (pointer: fine) { .jv-keys { display: none; } }
+.jv.tight .jv-bar { padding: 6px 0; }
+.jv.tight .jv-bar .primary { min-height: 44px; }
+.jv.tight .prompt.jv-ask { font-size: 1.12rem; }
+.jv.tiny .sess-head { display: none; }
+@media (min-width: 900px) {
+  .session.jv, .session.jv-lesson { display: flex; max-width: 760px; }
+  .session.jv-lesson .item { padding-top: 12px; }
+}
+@media (forced-colors: active) { .jv-marked { border-left: 3px solid; } }

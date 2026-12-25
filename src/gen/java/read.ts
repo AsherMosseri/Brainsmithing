@@ -3,6 +3,7 @@
 import type { Class } from './ast.ts'
 import { flow } from './flow.ts'
 import { JavaError } from './lex.ts'
+import { EXCEPTIONS, LIB } from './lib.ts'
 import { parse } from './parse.ts'
 import { ROBOT } from './robot.ts'
 import { typed, type Typed } from './typed.ts'
@@ -15,6 +16,7 @@ function theRobot(): readonly Class[] {
 export function read(src: string, withRobot = false): Typed {
   const prog = parse(src), lib = withRobot ? theRobot() : []
   for (const c of prog.classes) if (lib.some((x) => x.name === c.name)) throw new JavaError(c.p, `This page’s robot already has a class named ${c.name}. Pick another name.`, 'beyond')
+  for (const c of prog.classes) if (c.name in LIB || c.name in EXCEPTIONS || c.name === 'List' || c.name === 'System') throw new JavaError(c.p, `Java already has a class named ${c.name}. This page’s reader mixes the two up, so pick another name.`, 'beyond')
   const t = typed(prog, lib)
   flow(prog.classes)
   return t
