@@ -48,8 +48,12 @@ Kinds: `central`, `detail`, `infer`, `evidence`, `word`, `structure`, `compare`,
 
 - **One right choice, from the passage and not without it.** The `*` line is copied exactly from one paragraph and shows why.
 - **Each wrong choice is wrong for a reason you can name:** `broad`, `detail` (true, and not the point), `absent`, `reversed`, `half`, `sense` (another meaning of the word), `line` (a real line about something else). The reason is what's shown to someone who picks it.
-- **Nothing gives it away by its looks:** all four begin the same way and are about as long. Over the whole bank the right one is the longest 22% of the time and the shortest 33%.
+- **Nothing gives it away by its looks:** all four begin the same way and are about as long. Over the whole bank the right one is the longest 22% of the time and the shortest 27%.
 - **Quotation marks mean the passage's own words.** A test checks every quotation in a question or a reason against the passage.
+
+- **Wrong choices are what a sensible person would expect the passage to say:** the usual story, a fair moral this writer doesn't draw, a true thing said nowhere in the text. All four in one tone. Ask with a pointer ("In paragraph 3, ..."), not with the line that answers.
+
+**How they were tested.** Readers who hadn't seen the bank solved the questions from the passages, and others guessed them from the questions alone. The first set was solved perfectly and also guessed almost perfectly, so every question was rewritten or given new choices. The second set was solved with 1 miss and 2 pairs in 360 (the pairs were then fixed). It was still guessed about 96% right, though mostly at 50 to 70% confidence. The guesser was a language model, which knows most of these topics and has a writer's instincts, so this is a ceiling and not a measure of what a person could guess. How often real answers are right is the thing to watch.
 
 ## The reading score
 

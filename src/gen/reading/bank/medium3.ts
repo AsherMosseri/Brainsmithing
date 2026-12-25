@@ -5,7 +5,7 @@ In 1902 the French governors of Hanoi had a new sewer system, of which they were
 
 Professional hunters were sent down and killed them by the thousands, and it made no visible difference. So the government turned to the public and offered a payment of one cent for each rat. Nobody at city hall wished to receive several thousand dead rats a day, and it was agreed that a tail would do as proof.
 
-Tails poured in. By the figures the plan was a success, and for some weeks the officials had every reason to be pleased with themselves. Then people began to notice rats running about the streets in excellent health with no tails. A hunter who killed a rat was paid once. A hunter who cut off the tail and let the rat go was also paid once, and left behind an animal that would go on to produce more tails. The more enterprising did not depend on luck. On the edge of the city, inspectors found people raising rats in pens.
+Tails poured in. By the figures the plan was a success, and for some weeks the officials had every reason to be pleased with themselves. Then people began to notice rats running around the streets in excellent health with no tails. A hunter who killed a rat was paid once. A hunter who cut off the tail and let the rat go was also paid once, and left behind an animal that would go on to produce more tails. The more enterprising did not depend on luck. On the edge of the city, inspectors found people raising rats in pens.
 
 The payments were stopped. The historian Michael Vann, who found the records a century later in the archives, tells the story partly as a comedy, and it is one. But the joke isn’t on the hunters, who had understood the offer perfectly. The government wanted fewer rats. What it had offered to buy was tails. It assumed that these were the same thing because, up to the moment that it began paying, they had been.
 
@@ -13,40 +13,40 @@ That last point is the one worth keeping. A measure is usually chosen because it
 
 It does not follow that nothing should be measured, or that no one should be paid for results. It follows that a reward is a question put to everyone who hears it: how little can I do and still collect? Before announcing one, it would be prudent to spend an evening trying to answer.
 ? central|Which choice best states the lesson that the writer draws?
-= Rewarding a measure can break its connection to the thing it was meant to stand for
+= Paying for a sign of success can cut the sign loose from the success
 > “Attach a reward,” and people look for “the cheapest way of producing the measure,” which may skip the real goal.
 * the cheapest way rarely goes through the thing you wanted
-- Paying the public to solve a problem always costs more than hiring professionals ~absent: The costs of the two plans aren’t compared.
-- People who are offered money will usually lie about what they’ve done in order to get it ~reversed: “Nor do they have to be dishonest.”
-- Governments ought to stop measuring results, since numbers can always be misused ~reversed: “It does not follow that nothing should be measured.”
-? word:enterprising|As used in paragraph 3, “enterprising” most nearly means
-= quick to see a chance
+- Paying for results tends to make honest people dishonest ~reversed: “Nor do they have to be dishonest,” says the writer. The link can loosen without any cheating.
+- Paying for results works best when those who earn it share the goal ~absent: That may be so, but the writer never says it. The advice is about finding the weak point beforehand.
+- Paying for a result calls for someone close by to check the work ~absent: The writer doesn’t blame a lack of checking. The offer itself was for the wrong thing.
+? word:enterprising|In paragraph 3, the “more enterprising” hunters are the ones who were
+= readier to make their own chances
 > They “did not depend on luck.” They raised rats of their own.
 * The more enterprising did not depend on luck.
-- belonging to a large business ~half: An enterprise can be a business, but these were single people with pens.
-- honest and hardworking ~half: There’s some work in it, but the word points to cleverness.
-- brave in the face of danger ~absent: Raising rats in pens isn’t shown as dangerous.
+- willing to work longer in the sewers ~reversed: They’d found a way to collect tails without hunting in the sewers at all.
+- hired by a larger business ~sense: An enterprise can be a business, but these were “people raising rats in pens.”
+- less troubled by the rules ~half: They did what the offer allowed. The writer says that they “had understood the offer perfectly.”
 ? structure|Why does the writer bring in the teacher who “lets go of the poetry”?
-= To show that the link can weaken even when no one is cheating
+= To show the same thing happening without a trick
 > The teacher “has cut off no tails, exactly. The link has loosened all the same.”
 * The link has loosened all the same.
-- To argue that poetry matters more than what is on the tests ~absent: Poetry stands for whatever the test leaves out. It isn’t ranked.
-- To claim that teachers are as greedy as the hunters were ~reversed: The writer takes care to say that the teacher isn’t dishonest.
-- To give an example of a reward that worked as it was meant to ~reversed: Something that was wanted has been lost.
-? infer|What does the writer mean by saying that the hunters “had understood the offer perfectly”?
-= They gave the government just what it had offered to buy
-> The government “offered to buy” tails, and tails are what it got.
-* What it had offered to buy was tails.
-- They had known all along that the plan would soon be stopped ~absent: Nothing shows that they expected its end.
-- They had helped the officials to write the rules for payment ~absent: The government made the rules.
-- They had felt sorry for the rats and wanted them to survive ~absent: They wanted more tails, not happier rats.
-? infer|A company pays its programmers for each mistake in the code that they find and fix. Based on the passage, what problem is most likely?
-= Some may let more mistakes in, so that there are more to fix
-> It’s the rat farm again: the measure is being produced without the goal.
-* On the edge of the city, inspectors found people raising rats in pens.
-- Some may refuse to be paid for doing a job that’s already theirs ~absent: The passage shows people eager to collect.
-- Some may work so carefully that no mistakes are ever made again ~reversed: Under this reward, careful work pays nothing.
-- Some may leave for a company that pays its workers by the hour ~absent: Leaving isn’t the kind of trouble that the passage describes.
+- To show that the best things can’t be measured ~absent: The poetry is what this test leaves out. The writer doesn’t say that it could never be measured.
+- To show that test scores never had much to do with learning ~reversed: The writer says that scores do “go along with” learning until a reward is attached.
+- To show that schools should reward teachers in another way ~absent: No other reward is suggested.
+? infer|What does the writer see as the government’s mistake?
+= Assuming that tails would go on meaning dead rats
+> It wanted fewer rats and offered to buy tails, and “assumed that these were the same thing.”
+* It assumed that these were the same thing because, up to the moment that it began paying, they had been.
+- Setting a price so high that rats were worth raising ~absent: The price was one cent, and the writer finds no fault with the amount.
+- Trusting hunters without sending anyone to check ~reversed: Inspectors did look, and the hunters “had understood the offer perfectly.”
+- Building the sewers before thinking about the rats ~half: The sewers did bring the rats, but the writer’s lesson is about what the government paid for.
+? infer|According to the last paragraph, what should someone do before announcing a reward?
+= Work out how it could be collected with the least effort
+> A reward asks everyone, “how little can I do and still collect?” The writer would “spend an evening trying to answer.”
+* Before announcing one, it would be prudent to spend an evening trying to answer.
+- Try it on a few people and see what they bring in ~absent: That might help too, but the writer suggests an evening of thinking, not a trial.
+- Decide whether the result needs to be measured at all ~reversed: “It does not follow that nothing should be measured.”
+- Ask the people who’d earn it what they’d think fair ~absent: Fairness isn’t the worry. The question is what people could get away with.
 
 @ translator-letter|m3|story|The estate
 When my aunt died she left me her dictionary, which had two missing pages, and a drawer of index cards. She had spent thirty years translating a single writer, a Hungarian novelist of whom you will not have heard, and it was generally agreed in the family that this had been a waste of a good mind.
@@ -60,87 +60,87 @@ I began to understand what I had been left. In all the published volumes her nam
 Last of all I untied the string. There were nine cards in the bundle, nine places where she had never found it, and against each one, at the bottom, was the page in the printed book where something nevertheless had to stand. I turned them up one after another. I’m not sure what I expected: a blank, perhaps, or a footnote. They were ordinary sentences. In one a woman closes a window. In another, two men agree about the price of a horse. Nobody would ever stop at them. I don’t suppose that anyone had, in thirty years, except one person, who knew exactly what was wrong with every one.
 
 I’ve had the dictionary rebound. The binder offered to find me copies of the missing pages, and I said not to trouble. They run from one word that I can’t pronounce to another, and I’ve come to think that I know where she kept them.
-? infer|Why does the narrator describe reading the cards “as one reads the rings in a stump”?
-= The crossed-out attempts are a record of time and growth
-> Tree rings show years, and the cards show four months of work, one line after another.
+? infer|What do the crossed-out lines about being ashamed show about how the aunt worked?
+= She went from naming a feeling to showing what a person did
+> “*He was ashamed*” ends up, four months later, as “*he looked at the stove*.”
 * It took her, by the dates in the corner, four months to get to the stove.
-- The cards had been cut out of a rough brown paper ~absent: Nothing is said about the paper.
-- The attempts were written in circles around the phrase ~reversed: They were written one below another.
-- The narrator is sorry that a tree was cut down for them ~sense: The stump is only a comparison.
-? structure|Why does the narrator include the reviewer’s praise?
-= To show a compliment that overlooks the translator altogether
+- She began with a loose version and moved closer to each word ~reversed: The first try names the feeling outright. The last doesn’t mention it.
+- She kept shortening a line until nothing could be taken out ~absent: The versions aren’t getting shorter. They’re getting less direct.
+- She tried out every meaning that her dictionary gave ~absent: Nothing says that these came from the dictionary, and a stove isn’t a meaning of ashamed.
+? structure|Why does the narrator tell us about the card with a reviewer’s words on it?
+= To show praise that leaves the translator out
 > The reviewer “forgets it was ever in another language,” and so forgets who made it clear.
 * a style so clear that one forgets it was ever in another language
-- To prove that the family was wrong to say she had wasted her mind ~half: The narrator does come to think so, but the review doesn’t prove it. It leaves her out.
-- To show that the novelist deserved to be better known than he was ~absent: The narrator says we won’t have heard of the writer and leaves it there.
-- To explain why the aunt decided to stop translating in the end ~absent: She isn’t said to have stopped.
-? infer|What was the aunt most likely feeling when she “put it back into the drawer and asked whether I wanted soup”?
-= Disappointment that she chose not to explain
-> A fourteen-year-old called the review a compliment, and she changed the subject without a word.
-* I had taken this, when she showed it to me years ago, for a compliment.
-- Pride that she was too modest to talk about ~reversed: She had copied the line out “without comment,” and the narrator now sees that it stung.
-- Worry that the narrator hadn’t eaten enough ~sense: The soup is a way of ending the talk.
-- Relief that the narrator had liked the book ~half: The narrator liked the review. Relief doesn’t fit with putting it away.
-? infer|What is surprising to the narrator about the nine places in the printed book?
-= They look perfectly ordinary, though she had never been satisfied with them
-> “Nobody would ever stop at them,” yet she “knew exactly what was wrong with every one.”
+- To show the standard that the aunt was trying to meet ~half: She did write clearly, but the card is about who got the credit. Her name appears “once, in small type.”
+- To show that the aunt’s work was noticed in the end ~reversed: It praised “the author’s simplicity.” She isn’t in it.
+- To show how widely the novelist had come to be read ~absent: The narrator says that we won’t have heard of the writer.
+? infer|When the narrator, at fourteen, called the review a compliment, what did the aunt’s response suggest?
+= That the narrator had missed something she wouldn’t explain
+> She put the card away “and asked whether I wanted soup.” She changed the subject.
+* She put it back into the drawer and asked whether I wanted soup.
+- That she was pleased but too modest to talk about it ~reversed: The narrator “had taken this” for a compliment and now sees that it wasn’t one for her.
+- That she no longer cared what reviewers thought of the book ~half: She’d kept the line and “copied out” every word, so it had mattered to her.
+- That she hoped the narrator would become a translator too ~absent: Nothing suggests that. The narrator doesn’t read Hungarian.
+? infer|What does the narrator find on looking up the nine phrases from the bundle tied with string?
+= Plain sentences that no reader would stop at
+> “They were ordinary sentences,” a window being closed, two men and a horse.
 * They were ordinary sentences.
-- They had been left out of the book, with a blank space for each ~reversed: The narrator half expected a blank and found sentences.
-- They are the finest sentences in the whole of the novel ~absent: They’re plain ones about a window and a horse.
-- They had been changed by the publisher after she was done ~absent: No such change is mentioned.
-? word:kept|In the last sentence, “I know where she kept them” suggests that the aunt
-= had come to know those pages by heart
-> The pages are missing from the book, but not from someone who had used it for thirty years.
-* They run from one word that I can’t pronounce to another
-- had hidden the pages in another drawer of the desk ~sense: The narrator tells the binder not to look for them, so it isn’t about a real place.
-- had torn the pages out because she was angry ~absent: Nothing suggests that she tore them.
-- had given the pages to the novelist as a present ~absent: No gift is mentioned.
+- Gaps, each with a note to explain what was missing ~reversed: The narrator half expected “a blank, perhaps, or a footnote,” and didn’t find one.
+- The very lines that the reviewers had singled out ~absent: “Nobody would ever stop at them.”
+- Lines that someone else had plainly rewritten ~absent: No one else is said to have changed them.
+? word:kept|In the last sentence, “kept” suggests that the missing pages were
+= in the aunt’s memory
+> After thirty years with the dictionary, she no longer needed them on paper, so the narrator tells the binder “not to trouble.”
+* I’ve come to think that I know where she kept them
+- of no use to her in her work ~reversed: They were pages of the dictionary she worked from. They were missing because she no longer needed the paper.
+- hidden for the narrator to find ~sense: The narrator isn’t going to look for them. This isn’t a place in the house.
+- in the novels that she translated ~half: Her work did go into the books, but a dictionary’s pages were something she knew.
 
 @ gears|m3|history|The machine from the sea floor
 In 1901 divers brought up a lump of corroded bronze from a Roman-era shipwreck off the Greek island of Antikythera. It came with statues, and the statues got the attention. Some months passed before anyone remarked that the lump had split open and that there were gear wheels inside it.
 
 This was inconvenient. Gears with neat triangular teeth belonged to clocks, and clocks belonged to the late Middle Ages. A few scholars suggested, sensibly enough, that a later object had fallen onto an older wreck. It hadn’t. The device was made more than two thousand years ago, and nothing of the kind that we know of would be made again for well over a thousand years.
 
-What it did has been recovered slowly, from eighty-two fragments, by people willing to spend decades on them. Derek de Solla Price had it X-rayed in the 1970s, and in 2005 a team wheeled an eight-ton scanner into the museum in Athens and photographed it in slices, which allowed them to read inscriptions sealed inside the lumps since before the ship went down. It was a box about the size of a large dictionary, with a handle on its side. When you turned the handle, pointers on the front went round to show where the sun and the moon would stand on any date you liked. Dials on the back counted off a cycle of 223 months after which eclipses repeat, and warned of the ones to come. A smaller dial kept track of the athletic games.
+What it did has been recovered slowly, from eighty-two fragments, by people willing to spend decades on them. Derek de Solla Price had it X-rayed in the 1970s, and in 2005 a team wheeled an eight-ton scanner into the museum in Athens and photographed it in slices, which allowed them to read inscriptions sealed inside the lumps since before the ship went down. It was a box about the size of a large dictionary, with a handle on its side. When you turned the handle, pointers on the front went around to show where the sun and the moon would stand on any date you liked. Dials on the back counted off a cycle of 223 months after which eclipses repeat, and warned of the ones to come. A smaller dial kept track of the athletic games.
 
 One detail has a way of stopping people. The moon does not cross the sky at a steady pace. It runs a little faster when it is nearer to us. The Greeks didn’t know why, but they had measured it, and the maker of the machine built the unevenness in, by letting a pin on one wheel ride in a slot cut in another whose center was slightly to one side. As the first goes around evenly, the second hurries and lags. It is a mathematical theory, expressed in bronze.
 
 We should be careful about what we conclude. It is common to hear that the machine was ahead of its time, and that is precisely what it can’t have been. Nobody makes such a thing on the first attempt. The confidence of the workmanship implies teachers, earlier models, customers, and failures, none of which we have. Bronze was valuable, and an old instrument was worth more melted down than kept. This one was saved by the accident of being lost. The proper response to it is not that one genius rose above the age. It is that the age was different from the one that we had imagined, and that we had mistaken what survived for what there was.
-? central|What does the writer think the device should teach us?
-= Ancient people could do more than what survives had led us to think
+? central|What does the writer think that the device should teach us?
+= What survives from an age can mislead us about what it was able to do
 > “We had mistaken what survived for what there was.”
 * we had mistaken what survived for what there was
-- One brilliant maker worked out ideas that no one else then could follow ~reversed: That’s the “ahead of its time” idea that the writer rejects.
-- Shipwrecks hold more of the past than cities on land ever will ~broad: One lucky wreck is the case here. No comparison is made with cities.
-- Modern scanners make mistakes when they are used on very old metal ~reversed: The scanner let them read hidden writing.
-? structure|Why does the writer mention the suggestion that “a later object had fallen onto an older wreck”?
-= To show how badly the find fit what scholars then believed
+- One gifted maker can be so far ahead that centuries pass before others catch up ~reversed: “Ahead of its time” is “precisely what it can’t have been.”
+- What one age learns can be lost if its makers don’t write it down ~absent: The writer blames melted bronze, not missing books. The device itself has writing on it.
+- New tools can find a use for things that earlier scholars had set aside ~detail: The scanner did read hidden writing, but the last paragraph draws a larger lesson.
+? structure|Why does the writer mention the idea that a later object had fallen onto the wreck?
+= To show how poorly the find fit what people knew of history
 > Gears “belonged to clocks, and clocks belonged to the late Middle Ages,” so a mix-up seemed the sensible answer.
 * Gears with neat triangular teeth belonged to clocks, and clocks belonged to the late Middle Ages.
-- To show that the divers had been careless about where they searched ~absent: Nobody blames the divers.
-- To admit that the age of the device is still in doubt ~reversed: “It hadn’t,” says the writer, and gives the age.
-- To suggest that there may be another wreck at the same place ~absent: Only one wreck is discussed.
-? detail|What did the pin and slot allow the machine to show?
-= The moon’s changes in speed as it moves across the sky
-> “As the first goes around evenly, the second hurries and lags.”
+- To show that the wreck had at first been given the wrong date ~absent: It was the lump that puzzled them. Nobody is said to have doubted the ship’s age.
+- To show why the statues were studied before the lump was ~half: The statues did get the attention first, but this idea came up only once the gears had been seen.
+- To show that scholars wouldn’t look at evidence they disliked ~reversed: The writer says that they suggested it “sensibly enough.”
+? detail|What did the pin and slot let the machine show?
+= The moon moving faster at some times than at others
+> “As the first goes around evenly, the second hurries and lags,” as the moon does.
 * the maker of the machine built the unevenness in, by letting a pin on one wheel ride in a slot
-- The date of each of the athletic games in the years to come ~half: A small dial on the back did that.
-- The number of months left before the next eclipse of the sun ~half: That was the work of the dials and the 223-month cycle.
-- The reason that the moon is nearer at some times than at others ~reversed: “The Greeks didn’t know why.”
-? infer|Why does the writer say that this device “was saved by the accident of being lost”?
-= On land, it would probably have been melted for its bronze
-> “An old instrument was worth more melted down than kept.”
+- The moon changing its shape in the course of a month ~absent: The moon’s shape isn’t mentioned anywhere in the passage.
+- The moon passing into shadow every 223 months ~half: The eclipse cycle was the work of the dials on the back.
+- The moon and the sun turning from a single handle ~half: The handle did turn everything, but the pin and slot had a narrower job.
+? infer|According to the writer, why don’t we have other machines of this kind?
+= Their bronze was worth more melted down
+> “Bronze was valuable, and an old instrument was worth more melted down than kept.”
 * an old instrument was worth more melted down than kept
-- The sea water kept its wheels in perfect working order ~reversed: It came up as “a lump of corroded bronze” in 82 fragments.
-- The ship’s owner had sunk it on purpose to keep it from thieves ~absent: It’s called an accident.
-- Its maker had forgotten where it was and built another ~absent: The maker’s later life is unknown.
-? word:confidence|In the last paragraph, the “confidence of the workmanship” is evidence that
-= the maker was drawing on a tradition and not guessing
-> It “implies teachers, earlier models, customers, and failures.”
+- Their makers kept the design secret ~reversed: The work implies “teachers, earlier models, customers.”
+- Their parts were too thin to last on land ~absent: It’s being on land that put them in danger, but from the melting pot, not from wear.
+- Their wrecks lie too deep for divers to reach ~absent: Other wrecks aren’t mentioned.
+? word:confidence|In the last paragraph, “confidence” refers to
+= the sure hand of someone trained in the work
+> It “implies teachers, earlier models, customers, and failures.” Nobody works like that “on the first attempt.”
 * The confidence of the workmanship implies teachers, earlier models, customers, and failures
-- the maker was too proud to ask for any help ~reversed: Teachers are part of what it implies.
-- the maker’s customers trusted that it was real bronze ~sense: That’s confidence in a seller, not in the work.
-- the maker kept the way it was built a secret ~absent: Secrecy isn’t suggested.
+- the pride that a maker takes in a new idea ~reversed: The point is that the idea wasn’t new when this one was made.
+- the trust that buyers had in a workshop ~sense: Customers do come up, but the confidence is in “the workmanship,” not in them.
+- the certainty of scholars about its age ~sense: Their view is sure too, but this is about how well the thing was made.
 
 @ map-pair|m3|pair|The trouble with Mercator
 % Against
@@ -153,40 +153,40 @@ Everything that my colleague says about Greenland is correct. I would only point
 
 So by all means take it down. But put up a globe, not another rectangle with a cause behind it. A child who trades one flat map for another has been taught to swap a wrong picture for a right one, and there is no right one. What I’d like students to know is not that Mercator lied. It’s that every map has decided what to be honest about, and that it is polite to ask.
 ? compare|On which point do the two writers agree?
-= The Mercator map gives a false idea of places’ sizes
-> The reply begins, “Everything that my colleague says about Greenland is correct.”
-* Everything that my colleague says about Greenland is correct.
-- Classrooms should hang a map that keeps areas true ~half: The first writer wants that. The second asks for a globe.
-- Mercator should be blamed for what the map has taught ~reversed: The first calls that unfair, and the second says he didn’t lie.
-- The strange look of other maps shows that they’re wrong ~reversed: The first says that the strangeness is only habit.
-? compare|How does the second writer mainly disagree with the first?
-= By saying that a map with true areas is also false, in another way
-> “Every flat map is wrong,” and “there is no right one.”
-* every flat map is wrong
-- By saying that children pay little attention to the maps on classroom walls ~absent: The second writer doesn’t dispute what children take in.
-- By saying that most people today still need maps that work for sailors ~half: Mercator’s angles help on a phone, but sailors aren’t the point.
-- By saying that Africa’s size on the usual map isn’t far from the truth ~reversed: The second writer accepts the figures.
-? word:give|In “the shapes must give,” the word “give” most nearly means
-= yield, or be the thing that’s stretched
-> An orange peel has to tear or stretch. If areas hold, shapes are what goes wrong.
+= The Mercator map is being used for something it wasn’t made for
+> The first says that it was “a tool for sailors,” and the second that it “was never meant to be looked at from across the room.”
+* It was never meant to be looked at from across the room.
+- Classrooms would do better with a map that keeps areas true ~half: The first writer leans that way. The second asks for a globe and “not another rectangle.”
+- A map that looks strange has something to teach just by its strangeness ~half: Only the first writer says that the strangeness is “worth thinking about.”
+- People could read any flat map well if they were shown how ~absent: Neither one says so. The second wants students to ask what each map has chosen.
+? compare|What does the second writer object to in the first writer’s case?
+= It treats one kind of flat map as the right one
+> To trade maps is “to swap a wrong picture for a right one, and there is no right one.”
+* A child who trades one flat map for another has been taught to swap a wrong picture for a right one, and there is no right one.
+- It makes too much of how Greenland is drawn ~reversed: “Everything that my colleague says about Greenland is correct.”
+- It blames Mercator for what schools have done ~reversed: The first writer says that it would be “unfair to blame him.”
+- It overlooks how little children notice what’s on a wall ~absent: The second writer doesn’t dispute what children take in.
+? word:give|When the second writer says that “the shapes must give,” “give” means
+= be pulled out of true
+> An orange peel has to tear or stretch. If areas hold, shapes are what goes wrong: “Africa hangs like a wet sock.”
 * Keep the areas true, and the shapes must give
-- hand over ~sense: That’s giving a present.
-- supply, or be the source of something ~sense: That’s what a cow does with milk.
-- be shown clearly to the viewer ~reversed: The shapes come out wrong, not clear.
-? structure|What is the purpose of the phone example in the reply?
-= To show a use for which Mercator’s map is still the better choice
-> Street corners keep their corners: “Up close it is an excellent map.”
+- be drawn smaller ~reversed: Size is just what this kind of map keeps. “Keep the areas true,” and it’s something else that goes wrong.
+- be made simpler ~absent: They aren’t simplified. They’re stretched, as the orange peel is.
+- be shown more plainly ~sense: That’s giving as offering something to the eye. Here the shapes come out worse, not plainer.
+? structure|Why does the second writer bring up looking for a café on a phone?
+= To show a job that Mercator’s map does well
+> It keeps street corners right: “Up close it is an excellent map.”
 * That is why, when you look up a café on your phone, you are looking at a version of Mercator.
-- To show that phones have taught people to misjudge the size of countries ~absent: The phone is brought in as a point in the map’s favor.
-- To show that paper maps will soon be gone from classrooms ~absent: The future of paper isn’t discussed.
-- To show that the first writer uses Mercator’s map without admitting it ~half: That may well be so, but the example is about what the map does well.
-? infer|What does the second writer mean by “every map has decided what to be honest about”?
-= Each kind of map gets some things right at the cost of others
-> A mapmaker chooses what to tear or stretch, and “a mapmaker’s freedom consists of choosing which.”
+- To show how far the wrong picture has spread ~reversed: The example is in the map’s favor. A street corner “has the right corner.”
+- To show that maps on walls have had their day ~absent: The writer still wants something in the classroom, “a globe.”
+- To show that the first writer relies on it too ~half: The first writer may well do so, but the sentence explains what the map is good at.
+? infer|Which question would the second writer most like a student to ask about a map?
+= What did its maker choose to keep true?
+> “Every map has decided what to be honest about,” and “it is polite to ask.”
 * a mapmaker’s freedom consists of choosing which
-- Most mapmakers hide their mistakes so that their maps will sell ~absent: Selling isn’t part of the argument.
-- A map is honest only if it’s drawn by someone without a cause ~half: The writer is wary of causes but says that no flat map is wholly right.
-- Older maps tell more of the truth than the ones made today ~absent: Old and new aren’t compared for honesty.
+- Which places did its maker care about most? ~half: The first writer worries about which places look big. The second is asking about areas and angles.
+- Is there a truer map to put in its place? ~reversed: That’s the habit that the second writer wants to break: “there is no right one.”
+- Has the world changed since it was drawn? ~absent: Neither writer brings up maps that are out of date.
 
 @ prime-years|m3|nature|Seventeen years, more or less exactly
 In parts of the eastern United States there are summers when the ground opens. On an evening in May, once the soil eight inches down has reached about 64 degrees, insects as long as a paper clip begin to climb out of it by the thousands, then by the hundreds of thousands. In places there may be more than a million of them to an acre. They sing, mate, lay their eggs in twigs, and are gone in about six weeks. Then nothing happens for seventeen years.
@@ -195,44 +195,44 @@ Periodical cicadas are not the only insects that appear in crowds, but no others
 
 The togetherness is the easier part to explain. A cicada has almost no defenses. It is slow, it is noisy, and to a bird it is a sandwich. But a bird can eat only so many sandwiches. If a million arrive at once, every predator in the woods can stuff itself, and most of the cicadas will still be there in the morning. One that turned up in an off year would just be lunch.
 
-The count is harder. Thirteen and seventeen are prime numbers, divisible only by themselves and one, and it has been tempting to find a reason in that. Suppose that there were a predator whose own numbers peaked every four years. A cicada with a twelve-year cycle would meet it at its height every single time. One with a thirteen-year cycle would meet it at its height only once in fifty-two years. A different proposal concerns other cicadas. Broods with prime cycles seldom come up in the same year as one another, and so seldom interbreed, which would scramble the timing that both depend on. Each idea works nicely in mathematics. Neither has been demonstrated in the woods, and it is possible that with only two numbers to explain, we are reading a pattern into what was partly luck.
+The count is harder. Thirteen and seventeen are prime numbers, divisible only by themselves and one, and it has been tempting to find a reason in that. Suppose that there were a predator whose own numbers peaked every four years. A cicada with a twelve-year cycle would meet it at its height every single time. One with a thirteen-year cycle would meet it at its height only once in fifty-two years. A different proposal concerns other cicadas. Broods with prime cycles seldom come up in the same year as one another, and so they seldom interbreed. Interbreeding would scramble the timing that both depend on. Each idea works nicely in mathematics. Neither has been demonstrated in the woods, and it is possible that with only two numbers to explain, we are reading a pattern into what was partly luck.
 
-How a cicada knows what year it is, on the other hand, has been tested. The young live underground, sucking sap from the roots of trees, and the sap changes when a tree puts out its leaves in spring. In one experiment, researchers made a grove of trees drop their leaves and grow them again within a single year. The cicadas on the roots emerged after sixteen years. They had counted the extra spring. They weren’t measuring time at all. They were counting something that has nearly always come once a year, which is, when you consider it, what we do too.
+How a cicada knows what year it is, on the other hand, has been tested. The young live underground, sucking sap from the roots of trees, and the sap changes when a tree puts out its leaves in spring. In one experiment, researchers got a group of trees to put out new leaves twice within a single year. The cicadas on their roots emerged a year early. They had counted the extra spring. They weren’t measuring time at all. They were counting something that has nearly always come once a year, which is, when you consider it, what we do too.
 ? central|How does the passage treat the idea that prime numbers explain the cicadas’ cycles?
-= As an attractive idea that hasn’t been proved
+= As neat in theory but not yet shown in nature
 > Each version “works nicely in mathematics. Neither has been demonstrated in the woods.”
 * Neither has been demonstrated in the woods
-- As an old mistake that scientists have now corrected ~reversed: It’s still open. No one is said to have disproved it.
-- As the best-tested fact that we have about cicadas ~reversed: What has been tested is how they count.
-- As a joke that shows how little numbers can tell us ~absent: The writer takes the idea seriously and explains it with care.
-? infer|A predator’s numbers peak every five years. By the passage’s reasoning, how often would a seventeen-year brood meet it at its peak?
-= About once in 85 years
-> For four and thirteen the answer is fifty-two, which is 4 × 13. Here it’s 5 × 17 = 85.
-* One with a thirteen-year cycle would meet it at its height only once in fifty-two years.
-- About once in 17 years ~half: They’d come up every 17 years, but the predator would be at its peak only some of those times.
-- About once in 22 years ~reversed: That adds the two numbers. The example in the passage multiplies them.
-- About once in 5 years ~half: That’s how often the predator peaks, and the cicadas aren’t there to meet it.
-? word:sandwich|The writer calls a cicada “a sandwich” in order to
-= make it clear how easily a bird can eat one
-> It’s slow and noisy and “has almost no defenses,” so it’s a ready meal.
+- As sound for predators but doubtful for other broods ~reversed: The two versions get the same verdict: “Neither has been demonstrated.”
+- As likely, now that a test has backed it ~half: An experiment did show how cicadas count. It didn’t test why the counts are prime.
+- As mistaken, since the cycles are often off by a year ~absent: “No others” keep “such good time,” and nobody is said to have ruled the idea out.
+? detail|According to the passage, why does it help cicadas to come up all together?
+= Birds are full long before the cicadas run out
+> “A bird can eat only so many sandwiches,” so “most of the cicadas will still be there in the morning.”
+* If a million arrive at once, every predator in the woods can stuff itself, and most of the cicadas will still be there in the morning.
+- Birds are confused by so much noise from every side ~absent: Being noisy is listed as one of the cicada’s weaknesses.
+- Birds have forgotten by then that cicadas are food ~absent: Every predator in the woods eats all it can. None has to be reminded.
+- Birds keep away from anything that moves in a crowd ~reversed: They come and stuff themselves.
+? word:sandwich|In paragraph 3, the word “sandwich” makes the point that a cicada is
+= a meal that can’t put up a fight
+> The sentence before it says that a cicada “has almost no defenses.” It’s slow, and it’s noisy.
 * It is slow, it is noisy, and to a bird it is a sandwich.
-- describe how the insect’s body is made in layers ~sense: The comparison is about lunch, not how it’s built.
-- suggest that people have been known to eat cicadas ~absent: Only birds and other animals eat them here.
-- show that cicadas are packed tightly under the ground ~absent: It’s the bird’s point of view above the ground.
-? detail|What did the experiment with the grove of trees show?
-= Cicadas keep track of years by changes in the trees’ sap
-> With leaves grown twice in one year, they came up a year early: “They had counted the extra spring.”
+- a small part of what a bird needs ~half: Birds do eat a great many, but the sentence is about how easily one is had.
+- a treat that comes only now and then ~half: They are rare, but “slow” and “noisy” point to something else.
+- a soft body between two hard wings ~sense: That’s a sandwich’s layers. The comparison is about lunch, not how the insect is built.
+? detail|In the experiment with the trees, what did the cicadas turn out to be keeping track of?
+= Each spring’s change in the sap
+> The trees had two springs in one year, and the cicadas came up early: “They had counted the extra spring.”
 * They had counted the extra spring.
-- Cicadas need the shade of leaves in order to grow ~absent: The young live underground.
-- Cicadas come up sooner when there are fewer trees ~absent: The number of trees didn’t change.
-- Cicadas follow the temperature of the soil from year to year ~half: Soil temperature sets the evening, not the count of years.
-? structure|How does the last sentence change the way that we see the cicadas’ counting?
-= It compares their method with our own way of keeping time
-> We too count things that come around once a year, “which is, when you consider it, what we do too.”
+- The warmth of the soil each May ~half: Soil warmth sets the evening when they climb out, not the year.
+- The cold of each winter ~absent: Winter isn’t mentioned. It was new leaves that came twice.
+- The passing of time itself ~reversed: “They weren’t measuring time at all.”
+? structure|How does the last sentence leave us thinking of the cicadas?
+= As counting years much as we do
+> They count “something that has nearly always come once a year,” which is “what we do too.”
 * They were counting something that has nearly always come once a year
-- It shows that people are better than cicadas at counting years ~reversed: It says that we do much the same.
-- It warns that the trees may someday stop dropping their leaves ~absent: No such warning is given.
-- It admits that the experiment didn’t work as planned ~reversed: The experiment gave a clear answer.
+- As better at keeping time than we are ~reversed: The writer says that their way is the same as ours.
+- As easier to fool than we’d supposed ~half: The trees did fool them, but the last words turn to what they share with us.
+- As still beyond our understanding ~reversed: This is the part of the puzzle that “has been tested.”
 
 @ name-on-cover|m3|argument|The name on the cover
 Pick up a novel translated from another language and look for the person who wrote the sentences that you are about to read. You will find the author’s name on the front in letters an inch high. The author did not write those sentences. The author wrote other ones. If you are lucky, the name of the person who did write them is on the title page, or in the small print next to the address of the printer.
@@ -245,45 +245,45 @@ Nor would credit cost the author anything. We manage it elsewhere. When an orche
 
 I should admit the strongest thing that can be said on the other side. A cover is small, and it isn’t a list of thanks. Editors shape books as well, some of them heavily, and no one proposes to print the editor’s name below the title. Where does it stop? I think that it stops with a plain question: whose words are these? The editor changed some of them. The designer changed none. The translator wrote every one. That is a different kind of work from helping, and we have a word for people who do it.
 ? central|What is the writer arguing for?
-= Printing the translator’s name on the front of the book
-> The whole piece asks why the person who wrote the sentences isn’t on the cover.
+= Putting the translator’s name on the front of the book
+> The piece opens by looking for that name on the cover and ends by answering, “whose words are these?”
 * The translator wrote every one.
-- Paying translators the same amount as the authors they translate ~absent: Money isn’t mentioned.
-- Leaving hard passages untranslated so that readers know the difference ~absent: The writer never asks for that.
-- Naming everyone who works on a book, from the editor to the designer ~reversed: The writer draws the line at “whose words are these?”
-? structure|What is the purpose of the comparison with an orchestra?
-= To show that naming two people takes nothing from the first
-> The program names both, “and nobody supposes that the conductor is claiming to have written it.”
-* the program names the composer and the conductor, and nobody supposes that the conductor is claiming to have written it
-- To show that music is easier to translate than a novel is ~absent: How hard either one is isn’t compared.
-- To show that conductors get more attention than they have earned ~reversed: The writer approves of naming them.
-- To show that readers and listeners want the same things from art ~broad: The point is only about credit.
-? word:invisible|Why does the writer reject the idea that good translation is “invisible”?
-= Translators make choices that change what we read
-> Three good translators give three pages, and “These are decisions. Somebody made them, on purpose.”
+- Naming on the cover all who shaped the book’s words ~reversed: Editors do change some words, but “no one proposes to print the editor’s name below the title.”
+- Telling buyers on the cover that a book is a translation ~half: The writer does think that publishers hide this, but it’s a person’s name that they want to see.
+- Letting translators decide how they’ll be credited ~absent: Some translators favor being invisible, and the writer argues with them.
+? word:manage|In paragraph 4, “We manage it elsewhere” means that in other arts we
+= already do this
+> To manage a thing here is to succeed in it. A concert program names both people, and no one is confused.
+* We manage it elsewhere.
+- put up with this ~sense: That’s managing as getting by. The writer thinks that naming the conductor is a good thing.
+- keep this within limits ~sense: That’s managing as controlling. The concert is given as a case where credit is shared freely.
+- leave this to someone in charge ~sense: That’s what managers are for, but the writer is talking about what a concert program does.
+? structure|Why does the writer imagine three translators working on the same page?
+= To show that a translation is made of someone’s choices
+> “These are decisions. Somebody made them, on purpose, with other choices in full view.”
 * Give the same page to three good translators and you will get three pages
-- Translators today aren’t as modest as they used to be ~reversed: The writer notes their modesty.
-- Readers can always tell when a book has been translated ~absent: The writer says that covers leave them unaware.
-- A clear style shows that the translator has been careless ~absent: Clearness isn’t criticized.
-? infer|What is the writer’s attitude toward the publishers’ reason?
-= It’s an odd way to treat customers, and even a bit dishonest
-> “It amounts to saying that customers would object if they knew what they were buying.”
-* It amounts to saying that customers would object if they knew what they were buying, and that the solution is not to mention it.
-- It’s a sad but fair account of how readers behave ~reversed: The writer calls it “a curious defense.”
-- It’s the strongest argument on the other side ~half: The strongest is the one about editors, in the last paragraph.
-- It’s a matter that only translators should judge ~absent: The writer judges it freely.
-? infer|What word does the writer most likely have in mind in the last sentence?
-= Writers
-> The test is “whose words are these?” and “The translator wrote every one.”
-* That is a different kind of work from helping, and we have a word for people who do it.
-- Helpers ~reversed: It’s “a different kind of work from helping.”
-- Editors ~reversed: “The editor changed some of them.” That’s set apart from what the translator does.
-- Conductors ~half: That was a comparison, and we don’t use the word for someone who writes every word.
+- To show that one translator may be better than another ~reversed: All three are good, and “not because two of them have failed.”
+- To show that a page can’t be moved into another language ~absent: All three pages are good ones. The writer doesn’t call the job impossible.
+- To show that translators ought to stay closer to the author ~reversed: The writer has no quarrel with their differences and wants them seen.
+? structure|What is the comparison with an orchestra there to show?
+= That naming a second person takes nothing from the first
+> “Nor would credit cost the author anything. We manage it elsewhere.”
+* the program names the composer and the conductor, and nobody supposes that the conductor is claiming to have written it
+- That a translator needs as much training as a conductor ~absent: Training isn’t compared.
+- That audiences care more about a conductor than a composer ~absent: Some may go to hear a conductor again, but the two aren’t ranked.
+- That a book, like a concert, is the work of many hands ~half: The next paragraph sets the translator apart from the others who help with a book.
+? infer|What does the writer call the strongest point on the other side?
+= Others shape a book too, so it’s hard to know where to stop
+> “Editors shape books as well, some of them heavily,” and so, “Where does it stop?”
+* I should admit the strongest thing that can be said on the other side.
+- Readers are wary, so a second name might keep them from buying ~half: That’s the publishers’ reason, and the writer calls it “curious.”
+- Good translation goes unseen, so the name should too ~half: That’s “a better reason,” but it isn’t the one that the writer calls the strongest.
+- The story is the author’s, so the credit should be as well ~absent: The writer doesn’t put this forward as the other side’s best point.
 
 @ marshmallow|m3|explain|What the marshmallow measured
 Around 1970 a psychologist at Stanford, Walter Mischel, began putting small children in a room with a treat. Each child was told that the treat could be eaten now, but that anyone who waited until the grown-up came back, about fifteen minutes later, would get two. Then the grown-up left. The films are charming. Children cover their eyes, or turn their backs on the table. They sing to themselves. A few give the marshmallow a long, thoughtful look and eat it.
 
-Years later the researchers looked up some of the children and found something startling. The ones who had waited longer tended to have better scores on college tests and were described by their parents as handling stress better. The story practically wrote itself. A few minutes at the age of four appeared to show, in small, the strength of will that carries a person through life, and for decades it was told that way, on posters and in graduation speeches. If you wanted your children to succeed, teach them to wait.
+Years later the researchers looked up some of the children and found something startling. The ones who had waited longer tended to have better scores on college tests and were described by their parents as handling stress better. The story practically wrote itself. A few minutes at the age of four appeared to show, in small, the strength of will that carries a person through life, and for decades it was told that way, on posters and in graduation speeches. If you want your children to succeed, the story said, teach them to wait.
 
 The original group was small, though, and most of them came from the nursery school of a single university. In 2018 three researchers used records on more than nine hundred children from a far wider range of families. They found the link again, but it was only about half as strong. Then they compared children who were alike in other ways: in how much money and schooling their parents had, and in what the children already knew. About two-thirds of what was left went away. Waiting for a marshmallow still told you a little. It told you mostly what you could have learned by asking about the child’s home.
 
@@ -292,87 +292,87 @@ There is a second experiment that I find more telling. Children were given a box
 Seen from that side, the child who eats the marshmallow at once may not be weak at all. If promises in your life have often come to nothing, then taking what is in front of you is good sense. We had watched children make a judgment and scored it as a flaw.
 
 None of this means that patience is worthless or that Mischel’s films showed nothing. He himself was interested less in who waited than in the tricks they used to do it, which any child can learn. The mistake lay in what the rest of us did with it. We were handed a test of how a child behaves in a room, and we read it as a test of what a child is.
-? central|Which choice best states the main idea?
-= A famous test of willpower turned out to depend on a child’s circumstances
-> Family background explained most of the link, and a broken promise cut the waiting to a quarter.
-* What had changed was the evidence about whether adults do what they say.
-- A famous test of willpower was dishonest and should never have been published ~reversed: The writer says that the films did show something and doesn’t accuse Mischel.
-- Children who can’t wait for a treat need more help from schools than others do ~absent: No such advice is given.
-- Children today are less patient than those who were tested around 1970 ~absent: The two groups aren’t compared for patience.
-? detail|What happened in 2018 when children from similar homes were compared?
-= Most of the link between waiting and later success disappeared
-> “About two-thirds of what was left went away.”
+? central|What does the writer conclude about the marshmallow test?
+= It told us more about a child’s situation than about the child
+> We were handed a test of behavior “in a room, and we read it as a test of what a child is.”
+* We were handed a test of how a child behaves in a room, and we read it as a test of what a child is.
+- It told us about a child’s patience but little about anything else ~half: Even the waiting itself changed from three minutes to twelve with what the adult had done.
+- It told us which children needed to be taught how to wait ~reversed: That’s the older reading, the one “on posters and in graduation speeches.”
+- It told us something true in 1970 that is no longer so today ~absent: The writer doesn’t say that children have changed.
+? detail|What did the researchers find in 2018?
+= The link was weaker, and most of it could be traced to the home
+> It was “about half as strong,” and among children from similar homes, two-thirds of that was gone.
 * About two-thirds of what was left went away.
-- The link between waiting and later success became twice as strong ~reversed: It was half as strong even before that comparison.
-- Children who had waited did worse than those who hadn’t ~reversed: Waiting “still told you a little” in the same direction.
-- The children had forgotten that they’d ever been tested ~absent: Their memory of it isn’t mentioned.
-? structure|Why is the crayon experiment important to the writer’s argument?
-= It shows that trust alone can change how long a child waits
-> The children were the same sort. Only the kept or broken promise was different.
-* The children who had been let down waited about three minutes on average, and the others about twelve.
-- It shows that children care more about crayons than about sweets ~absent: The crayons were only a way to make a promise.
-- It shows that willpower can be built up by practice in one day ~reversed: “Nobody’s strength of will had changed.”
-- It shows that the test in 1970 had used the wrong kind of treat ~absent: The kind of treat isn’t in question.
-? word:scored|In “scored it as a flaw,” the word “scored” most nearly means
-= judged
-> The children made a sensible choice, and “we” counted it against them.
-* We had watched children make a judgment and scored it as a flaw.
-- cut a line into ~sense: That’s scoring glass or cardboard.
-- won a point for ~sense: That’s scoring in a game.
-- wrote music for ~sense: That’s scoring a film.
-? evidence|Which line best supports the idea that eating the treat at once can be reasonable?
-= If promises in your life have often come to nothing, then taking what is in front of you is good sense.
-> It gives the reason in so many words.
-* If promises in your life have often come to nothing, then taking what is in front of you is good sense.
-- The original group was small, though, and most of them came from the nursery school of a single university. ~line: This is about how the first study was done.
-- Children cover their eyes, or turn their backs on the table. ~line: This shows how hard it is to wait.
-- If you wanted your children to succeed, teach them to wait. ~line: This is the older lesson that the writer questions.
+- The link was just as strong, but only among wealthier families ~reversed: It was “only about half as strong,” and it wasn’t found in one group alone.
+- The link was gone as soon as more children were tested ~reversed: “They found the link again,” though weaker.
+- The link was weaker, and most of it came from how the test was run ~half: It was weaker, but what explained it was families and what the children already knew.
+? structure|The crayon experiment helps the writer’s argument because the two groups differed only in
+= how far they could trust the adult
+> One group got the better crayons and one got an apology. What changed was “whether adults do what they say.”
+* What had changed was the evidence about whether adults do what they say.
+- how much they had practiced waiting ~absent: Nobody was given practice. “Nobody’s strength of will had changed.”
+- how large a reward they were promised ~absent: Both groups were offered the same thing for waiting.
+- how well off their families were ~half: Family background belongs to the 2018 study. Here the difference was made in the room.
+? word:telling|In paragraph 4, a “more telling” experiment is one that
+= reveals more
+> It shows what the first study couldn’t, that trust can change how long a child waits.
+* There is a second experiment that I find more telling.
+- makes a better story ~sense: The first one was the good story. It “practically wrote itself.”
+- is more widely talked about ~reversed: It was the first test that ended up “on posters and in graduation speeches.”
+- gives clearer directions ~sense: That’s telling as in telling someone what to do. The writer is weighing what it shows.
+? infer|According to the last paragraph, what interested Mischel most?
+= The ways that children helped themselves to wait
+> He cared “less in who waited than in the tricks they used to do it.”
+* He himself was interested less in who waited than in the tricks they used to do it, which any child can learn.
+- Which of the children would go on to do well ~reversed: That’s what other people took from it. He was interested “less in who waited.”
+- How parents might raise more patient children ~half: The tricks can be learned, but it was others who turned the test into advice for parents.
+- Whether children believed what they’d been told ~half: That’s what the crayon experiment brought out, not what the passage says he was after.
 
 @ mcclintock|m3|profile|The genes that moved
 By the 1940s Barbara McClintock could tell you things about an ear of corn that the corn itself seemed not to know. She worked nearly alone, at Cold Spring Harbor on Long Island, with a small field of corn that she looked after herself. Each kernel of the kind of corn she grew was a separate experiment. Some were purple, some colorless, and some colorless with a scatter of purple specks, and it was the specks that she couldn’t leave alone.
 
 A speck was a group of cells that had gone from colorless to purple while the kernel was growing. Something that had been switched off had come back on. That happened now and then by chance, but these came too often, and in patterns that were too regular. After years of crossing plants and looking at their chromosomes through a microscope, she reached a conclusion that she did not expect to be believed. A piece of the chromosome had jumped. Landing in the middle of the color gene, it shut the gene down. When it jumped out again the gene came back to life, and the cell and all its descendants were purple. The size of the speck told you how early the jump had taken place.
 
-At the time genes were thought of as beads on a string, fixed in their order, and it was the fixed order that made it possible to map them. McClintock presented her work at a meeting in 1951. Most people were puzzled by it, and a few, she felt, were hostile. The usual account has her ignored because she was a woman, or because she was difficult, and there may be something in both. But her listeners faced a real obstacle too. Her evidence was a mass of crossings in a plant that few of them worked with, and to follow the argument you nearly had to have grown the corn. She was not a person who made things simpler than they were. After 1953 she gave up trying to persuade anybody. She didn’t stop working. Each year she wrote up her results in a report for the institution that paid her, where hardly anyone thought to look for them, and went back to her corn.
+At the time genes were thought of as beads on a string, fixed in their order, and it was the fixed order that made it possible to map them. McClintock presented her work at a meeting in 1951. Most people were puzzled by it, and a few, she felt, were hostile. The usual account has her ignored because she was a woman, and there is probably some truth in that. But her listeners faced a real obstacle too. Her evidence was a mass of crossings in a plant that few of them worked with, and to follow the argument you nearly had to have grown the corn. She was not a person who made things simpler than they were. After 1953 she gave up trying to persuade anybody. She didn’t stop working. Each year she wrote up her results in a report for the institution that paid her, where hardly anyone thought to look for them, and went back to her corn.
 
 The change came from elsewhere. In the late 1960s and the 1970s, people studying bacteria, who had never thought about corn, began to find pieces of DNA that moved. Then they turned up in yeast and in flies, and at last in nearly everything. A good part of our own DNA is made of them. Somebody remembered the paper from 1951.
 
 She was given the Nobel Prize in 1983, when she was eighty-one, and she was the first woman to win the prize in medicine without sharing it. Reporters wanted to know whether she was bitter about the wait. She said, in effect, that she had been having too good a time. If you know that you are on the right track, she told one of them, then nobody can turn you off, no matter what they say. It is a splendid sentence. It would be equally splendid from somebody who was wrong. What made the difference was in the reports.
-? central|What is the passage mainly about?
-= A scientist whose careful evidence was accepted only after others found the same thing
-> She presented in 1951, and “The change came from elsewhere.”
+? central|How does the passage say that McClintock’s idea came to be accepted?
+= Others found moving genes in bacteria, and then her paper was remembered
+> “The change came from elsewhere,” from people “who had never thought about corn.”
 * The change came from elsewhere.
-- A scientist who changed her mind after other people criticized her work ~reversed: She stopped trying to persuade people, but she never gave the idea up.
-- A scientist whose lucky guess about corn was later shown to be true ~reversed: It came from “years of crossing plants.”
-- A scientist who left her field because she had been treated unfairly ~reversed: “She didn’t stop working.”
-? detail|According to the passage, what caused a purple speck on a colorless kernel?
-= A piece of the chromosome had moved out of the color gene
+- She went on explaining it at meetings until her listeners came around ~reversed: “After 1953 she gave up trying to persuade anybody.”
+- Better microscopes let others see the jumps that she had described ~absent: No new microscope is mentioned.
+- Her prize sent scientists back to the reports that she had written ~reversed: The prize came in 1983, after moving DNA had turned up “in nearly everything.”
+? detail|According to the passage, what made a group of cells turn purple?
+= A piece of the chromosome moved out of the color gene
 > “When it jumped out again the gene came back to life.”
 * When it jumped out again the gene came back to life, and the cell and all its descendants were purple.
-- A purple plant had been growing in the next row of the field ~absent: Nearby plants aren’t mentioned.
-- A piece of the chromosome had landed inside the color gene ~reversed: That shuts the color off.
-- A few of the cells had been given too much water and light ~absent: Water and light aren’t mentioned.
-? infer|Based on the passage, what would an unusually large speck mean?
-= The jump took place early in the kernel’s growth
-> An early cell has more descendants, so “The size of the speck told you how early the jump had taken place.”
+- A piece of the chromosome moved into the color gene ~reversed: “Landing in the middle of the color gene, it shut the gene down.”
+- The color gene itself moved to a new place ~half: Something moved, but it was the piece that had landed in the gene, not the gene.
+- The color gene was passed on from a purple plant ~absent: These cells changed “while the kernel was growing.” They didn’t get the color from another plant.
+? infer|By the passage’s account, what would a very small purple speck mean?
+= The jump had come late in the kernel’s growth
+> The purple cells are one cell’s descendants, and a late jump leaves time for only a few.
 * The size of the speck told you how early the jump had taken place.
-- The jump took place late in the kernel’s growth ~reversed: A late jump leaves few cells to turn purple.
-- Several jumps had taken place at the same time ~absent: One speck is one group of cells from one jump.
-- The kernel would grow into a purple plant ~absent: Nothing is said about the plant that a kernel becomes.
-? structure|How does the writer treat “The usual account” of the 1951 meeting?
-= By granting that it’s partly true and adding another cause
-> “There may be something in both. But her listeners faced a real obstacle too.”
-* But her listeners faced a real obstacle too.
-- By showing that it was made up after she had won the prize ~absent: The writer doesn’t say where it came from.
-- By repeating it as the full reason that she was ignored ~reversed: The writer goes on to add the difficulty of the evidence.
-- By blaming the listeners for not having tried to follow her ~reversed: The writer explains why it was hard.
-? infer|What is the point of the last three sentences?
-= Being sure of yourself isn’t enough. She was right because of her evidence
-> The brave sentence would sound the same from someone wrong, and “What made the difference was in the reports.”
+- The jump had come early in the kernel’s growth ~reversed: An early jump leaves time for many descendants, and so a large speck.
+- The piece that jumped had been a short one ~absent: The size of the piece isn’t tied to the size of the speck.
+- The piece that jumped had gone only partway ~absent: The gene is either shut down or back to life. Nothing in between is described.
+? evidence|Which line best shows that the trouble in 1951 lay partly in the evidence itself?
+= to follow the argument you nearly had to have grown the corn
+> Her proof was “a mass of crossings” in a plant that few of her listeners worked with.
+* to follow the argument you nearly had to have grown the corn
+- she reached a conclusion that she did not expect to be believed ~line: This is what she expected. It doesn’t say what made the evidence hard.
+- Most people were puzzled by it, and a few, she felt, were hostile. ~line: This is how they took it, not why it was hard to take.
+- she wrote up her results in a report for the institution that paid her, where hardly anyone thought to look for them ~line: This is about her later work, after she’d stopped trying to persuade people.
+? infer|What does the writer think of McClintock’s remark about being on the right track?
+= It’s a fine line, but it was her evidence that made her right
+> It would sound as good “from somebody who was wrong. What made the difference was in the reports.”
 * What made the difference was in the reports.
-- She should have given the reporters more of her papers to read ~absent: The reports stand for years of results. It isn’t a complaint.
-- People who are wrong are often more pleasant to talk to ~absent: How pleasant anyone is has nothing to do with it.
-- The prize had come too late for her to enjoy it much ~reversed: She’d been “having too good a time.”
+- It’s a fine line, but it hides how much the long wait had hurt ~absent: She said that “she had been having too good a time,” and the writer doesn’t doubt it.
+- It’s a fine line, but few scientists would have the nerve to live by it ~absent: Other scientists’ nerve isn’t mentioned. The writer’s “but” is about being wrong.
+- It’s a fine line, but it would have helped more if she’d said it in 1951 ~absent: Her words wouldn’t have settled anything. The writer points to the reports.
 
 @ slippery|m3|explain|Why ice is slippery
 It is the kind of question that a child asks and that an adult answers without stopping to think. Ice is slippery because it is wet. But an ice cube straight from a cold freezer isn’t wet, and it will still shoot out of your fingers. Why a solid should be slippery when most solids are not is a question that physicists have been arguing over for about a hundred and seventy-five years, and they are not finished.
@@ -388,39 +388,39 @@ One might suppose that this closed the case. But a thin film of water between tw
 You might find this discouraging. I find that I walk on ice with more respect. We tend to think of the unknown as being far away, at the edge of the universe or the bottom of the sea. Some of it is on the front steps.
 ? central|Which choice best describes how the passage is built?
 = It takes up one explanation after another and finds a gap in each
-> Pressure, friction, and a liquid surface each explain something and leave a gap.
-* The physics is sound, and the arithmetic is hopeless.
-- It gives one correct explanation and then defends it against its critics ~reversed: No one answer is chosen. “They are not finished.”
-- It follows the life of one scientist who spent years on a single problem ~absent: Faraday and others get a few lines each.
-- It lists the dangers of ice and then the ways that people can avoid them ~absent: Falling is an example, not the subject.
-? detail|According to the passage, why can’t pressure alone explain skating on a very cold day?
-= A blade lowers the melting point by only a few degrees
-> That would work “on a mild day” but not at twenty below.
+> Pressure, friction, and a liquid surface each explain something and leave something out.
+* But it has an awkward gap at the beginning.
+- It sets out several old mistakes and ends with the accepted answer ~reversed: The newest idea has its critics too. Physicists “are not finished.”
+- It weighs two rival explanations and comes down on the side of one ~reversed: There are more than two, and the writer doesn’t choose.
+- It takes a common belief and shows that it was right all along ~half: Faraday was “more or less right,” but that didn’t close the case.
+? detail|What does the passage say is wrong with the pressure explanation?
+= The change in the melting point is too small
+> Even a sharp blade lowers it “by only a few degrees,” and people skate when it’s twenty below.
 * Even a sharp blade lowers the melting point by only a few degrees.
-- A blade is too narrow to press on the ice with any force ~reversed: It’s the narrowness that makes the pressure high.
-- Squeezing the ice makes it melt at a higher temperature ~reversed: Squeezing “lowers the temperature at which it melts.”
-- Skaters move too fast for the ice to have time to melt ~absent: Speed comes up with friction, not here.
-? structure|What does the example of someone who “steps out of the door and goes straight down” show?
-= Friction can’t be the whole answer, since nothing has been rubbed yet
+- Squeezing makes the ice harder to melt ~reversed: Squeezing ice “lowers the temperature at which it melts.”
+- The melted track would freeze again at once ~absent: Refreezing isn’t the objection. The blade can’t melt it to begin with on a very cold day.
+- A blade is too narrow to press very hard ~reversed: It’s flat shoes that “barely press on it at all.”
+? structure|In paragraph 3, the person who steps out of the door and falls is there to show that
+= ice is slippery before anything has rubbed it
 > The person “has not had time to rub anything.”
 * The person who steps out of the door and goes straight down has not had time to rub anything.
-- Flat shoes press on the ice harder than the blade of a skate does ~reversed: Flat shoes “barely press on it at all.”
-- Most people who fall do so because they’re in too much of a hurry ~absent: It’s about physics, not about being careful.
-- Ice is more slippery near a house, where the air is a little warmer ~absent: No such claim is made.
-? word:closed the case|The writer says “One might suppose that this closed the case” to signal that
-= there’s still a problem with Faraday’s explanation
-> “But a thin film of water” squeezes out, so it isn’t a good enough lubricant by itself.
-* But a thin film of water between two hard surfaces is not in itself a good lubricant: it squeezes out.
-- people had given up on Faraday’s idea in his own time ~half: Few took it up then, but that isn’t what this sentence is about.
-- the German group had been the first to look at the question ~reversed: People had been at it for 175 years.
-- the writer has grown tired of the argument ~reversed: The writer enjoys it, as the last paragraph shows.
-? infer|What does the last paragraph suggest?
-= Everyday things can be as mysterious as distant ones
-> “Some of it is on the front steps.”
-* We tend to think of the unknown as being far away, at the edge of the universe or the bottom of the sea.
-- Scientists should give more time to problems that help people ~absent: Usefulness isn’t the point.
-- The question is so hard that it will never be answered ~absent: The writer says that it isn’t finished, not that it can’t be.
-- People who understand ice are less likely to slip on it ~sense: “With more respect” is about wonder, not safety.
+- flat shoes press on ice more than we’d think ~reversed: That’s from paragraph 2, where flat shoes “barely press on it at all.”
+- ice near a house has usually begun to melt ~absent: Nothing is said about where the ice is warmer.
+- a first step rubs the ice harder than a slide ~reversed: The point is that there’s been no rubbing yet.
+? word:loose|In paragraph 4, “loose” describes a molecule that
+= isn’t held on every side
+> A deep one is “held in place by neighbors on all sides.” One at the surface “has nobody above it.”
+* One at the surface has nobody above it, and it’s loose.
+- has drifted off into the air ~sense: It’s still part of the surface. It just isn’t held as firmly.
+- has turned fully to water ~reversed: “It isn’t quite water and isn’t quite ice.”
+- has been warmed by the air ~absent: The air isn’t mentioned. It’s loose because it has fewer neighbors.
+? detail|How did other scientists answer the explanation that was proposed in 2025?
+= Some said that it wasn’t so different from their own
+> They replied that it’s “not so different from what they had been saying,” or that all of the effects work together.
+* Others in the field replied that this is not so different from what they had been saying, or that all of the effects are at work at once.
+- Some said that it left out what Faraday had noticed ~absent: Faraday isn’t brought into their answer.
+- Some said that a computer model couldn’t settle it ~half: The idea did come from “computer models,” but nobody in the passage objects to that.
+- Some said that it held only when the ice was very cold ~reversed: The group said that its layer slides well “no matter how cold it is,” and no one is said to have denied it.
 
 @ birthdays|m3|data|How many people does it take?
 Suppose that you are in a room with some other people. How many of you would there have to be before it was more likely than not that two of the people there had the same birthday?
@@ -437,44 +437,44 @@ Most of us reason like this. There are 365 days, and half of that is about 183, 
 
 The first thing to say about this table is that it isn’t a trick. Anybody with a class of thirty can test it, and in seven classes out of ten it will work. The second is that our mistake isn’t a mistake in arithmetic. We have answered a different question. We hear “two people have the same birthday” and we quietly change it to “someone has the same birthday as I do.” For that, 23 people are nowhere near enough. The chance is about 6 percent, and you’d need 253 others to bring it up to one half.
 
-The difference lies in what is being counted. We look around the room and count people. We ought to count pairs. When the second person walks in, there is one pair. The third makes two more, the fourth another three, and by the time that there are 23 people there are 253 pairs, every one of them a fresh chance for a match. People arrive one at a time, but pairs pile up much faster than people do. In a room of fifty there are more than twelve hundred.
+The difference lies in what is being counted. We look around the room and count people. We ought to count pairs. When the second person walks in, there is one pair. The third makes two more, the fourth another three, and by the time that there are 23 people there are 253 pairs, every one of them a fresh chance for a match. (It is the same 253 as before, and that is no accident. It takes about that many chances to bring the odds to one half.) People arrive one at a time, but pairs pile up much faster than people do. In a room of fifty there are more than twelve hundred.
 
 I would not go on about this if it were only a party game. But the same confusion turns up wherever something seems too unlikely to be chance. You run into an old neighbor in an airport a thousand miles from home, and you think: what are the odds? For that neighbor, in that airport, on that day, they are tiny. But you would have been just as amazed by any of the several hundred people whom you know slightly, in any of the places that you go, in any week of the year. You have been knocking at a great many doors without noticing. It would be odd if none of them ever opened.
 
 This is not a reason to be less pleased to see your neighbor. It is only a reason to be careful about the next step, the one where a surprising thing must have a hidden cause. Before asking how something so unlikely could have happened, it helps to ask how many things that didn’t happen would have surprised you as much. That number is usually large, and since they didn’t happen, nobody is counting them.
-? data|According to the table, about how many people are needed for a 9 in 10 chance of a shared birthday?
-= About 40
-> The table gives 89 percent for 40 people, which is about 9 in 10.
-* The first thing to say about this table is that it isn’t a trick.
-- About 23 ~half: That’s about an even chance, 51 percent.
-- About 30 ~half: That’s 71 percent, or about 7 in 10.
-- About 183 ~reversed: That’s the common wrong guess for an even chance.
-? central|Why do most people guess a number that’s much too high?
-= They think of matches with one person and not of all the pairs
-> We change the question to “someone has the same birthday as I do.”
-* We look around the room and count people. We ought to count pairs.
-- They believe that birthdays are spread out evenly over the year ~absent: The way birthdays are spread isn’t discussed.
-- They multiply when they should add up the days of the year ~reversed: “Our mistake isn’t a mistake in arithmetic.”
-- They’ve been told that the answer is a trick, so they don’t trust it ~half: The writer says that it isn’t a trick, but that isn’t why people guess high.
-? word:doors|In “You have been knocking at a great many doors without noticing,” the “doors” are
-= all the possible meetings that would have surprised you
-> Any slight friend, in any place, in any week, would have counted as a surprise.
-* you would have been just as amazed by any of the several hundred people whom you know slightly
-- the gates in all the airports that you’ve passed through ~sense: The airport makes that reading tempting, but these doors are chances, not places.
-- the houses of the neighbors whom you used to know ~sense: The neighbor is one chance among many. Nobody goes to a house.
-- the birthdays of everyone whom you have met in your life ~half: That’s the first example, and this paragraph has moved on.
-? infer|A friend dreams of an old song and hears it on the radio the next day. What would the writer most likely say?
+? data|According to the table, going from 20 people to 30 raises the chance of a shared birthday by about
+= 30 percentage points
+> It goes from 41 percent to 71 percent.
+* pairs pile up much faster than people do
+- 10 percentage points ~half: Ten is how many people were added.
+- 18 percentage points ~half: That’s the next step in the table, from 30 people to 40.
+- 71 percentage points ~half: That’s the chance with 30 people, not how much it went up.
+? central|What does the writer say is behind our wrong guess?
+= We answer a different question from the one that was asked
+> We hear “two people have the same birthday” and change it to “someone has the same birthday as I do.”
+* We have answered a different question.
+- We forget that some birthdays are more common than others ~absent: The passage doesn’t say whether birthdays are spread evenly.
+- We multiply the days where we ought to add them ~reversed: “Our mistake isn’t a mistake in arithmetic.”
+- We expect chance to be spread more evenly than it is ~absent: That’s a common mistake about chance, but it isn’t the one that the writer names.
+? word:doors|In the airport example, the “doors” stand for
+= chances for a surprise, most of which come to nothing
+> There were several hundred people, in any place, in any week, and “It would be odd if none of them ever opened.”
+* You have been knocking at a great many doors without noticing.
+- places that you pass through without looking around ~half: The places are part of it, but so are the people and the weeks. It’s the combinations that count.
+- people whom you once knew and could look up again ~half: The people are part of it, but nobody goes looking for them. The meeting happens by chance.
+- choices that brought you to that airport on that day ~absent: The writer isn’t tracing how you got there.
+? infer|A friend dreams of an old song and hears it on the radio the next day. What would the writer most likely suggest?
 = Think of all the dreams that nothing came of
 > “It helps to ask how many things that didn’t happen would have surprised you as much.”
 * it helps to ask how many things that didn’t happen would have surprised you as much
-- The dream must have been caused by something hidden ~reversed: That’s the step that the writer warns about.
-- Your friend has probably made up the whole story ~absent: The writer accepts that such things happen.
-- It’s better not to enjoy a thing that’s only chance ~reversed: It’s “not a reason to be less pleased.”
-? structure|What does the airport example add to the passage?
-= It carries the idea about pairs over to everyday surprises
+- Look for what put the song in both places ~reversed: That’s the search for “a hidden cause” that the writer is careful about.
+- Ask other people whether they heard it too ~absent: What other people heard doesn’t tell you how many chances there were for a surprise.
+- Enjoy it, and leave the question of odds alone ~half: The writer has nothing against enjoying it but does want us to ask about the odds.
+? structure|What does the story of the old neighbor add to the passage?
+= It finds the same mistake in everyday life
 > “The same confusion turns up wherever something seems too unlikely to be chance.”
 * But the same confusion turns up wherever something seems too unlikely to be chance.
-- It gives a second way to work out the numbers in the table ~absent: It has no numbers from the table in it.
-- It shows that the birthday result is wrong outside of a room ~reversed: It extends the lesson and doesn’t correct it.
-- It explains why travelers meet more people than others do ~absent: Travelers aren’t compared with anyone.
+- It gives a case where chance isn’t enough ~reversed: The writer thinks that chance explains it well.
+- It tries out the table on a larger crowd ~half: There are several hundred people in it, but nobody’s birthday comes up.
+- It shows how to work out the odds of a meeting ~absent: The writer says that the odds are tiny but doesn’t work them out.
 `
