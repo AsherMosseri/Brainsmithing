@@ -76,7 +76,7 @@ Two shelf tags show unit prices: “$3.52 per pound” and “28¢ per ounce”.
 > $5.50 ÷ 25 = 22¢.`,
   }),
   skill({
-    id: 'mo.sales-tax', title: 'Sales tax', facts: 'own',
+    id: 'mo.sales-tax', title: 'Sales tax', facts: 'sales-tax own',
     idea: 'In most of the U.S. the price on the shelf isn’t what you pay. Sales tax is added at the register, and the rate depends on where you are and sometimes on what you buy. To add 7% in one step, multiply by 1.07. To go backward from a total, divide by 1.07. Taking 7% off the total doesn’t work, because 7% of a bigger number is bigger.',
     hint: 'Multiply by 1 plus the rate to add tax. Divide by the same number to take it back out.',
     example: `| Price on the tag | $40.00
@@ -123,7 +123,7 @@ Two shelf tags show unit prices: “$3.52 per pound” and “28¢ per ounce”.
 = Sales tax
 - Total ~ It adds up the lines above it. The trouble is in one of those.
 > 6% of $30 is $1.80. The register used 8%.
-@all differ own
+@all differ sales-tax
 The same mug costs $10 on the shelf in two towns, and more at the register in one of them.
 ? What could explain it?
 = The towns have different sales tax rates

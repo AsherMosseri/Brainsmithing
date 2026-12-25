@@ -3,20 +3,21 @@ import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { headingOf, scan } from './helpers'
 import { answerRight, enterKey, questionOf, sittingOf } from './java-answers'
 
-// The Java page: found on Today after a first session, a lesson's problems done
+// The Java page: found through Lessons on Today after a first session, a lesson's problems done
 // with a wrong try and right ones, taps that come twice, the row of signs, lines put in order by their
 // buttons, leaving and coming back, and every screen's look on a small phone and
 // a Mac in light and dark. That the judging agrees with real Java is for
 // scripts/java-truth.ts.
 
-const entry = (page: Page) => page.getByRole('button', { name: 'Java', exact: true })
+const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
 const verdict = (page: Page) => page.locator('.verdict')
 const check = (page: Page) => page.getByRole('button', { name: /^Check/ })
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
 const signs = (page: Page) => page.getByRole('toolbar', { name: 'Signs to type' })
 
 async function openJava(page: Page) {
-  await entry(page).click()
+  await lessons(page).click()
+  await page.getByRole('button', { name: 'Java', exact: true }).click()
   await expect(headingOf(page)).toHaveText('Java')
 }
 async function begin(page: Page) {
@@ -37,7 +38,7 @@ async function through(page: Page) {
 test('not there on the first day, by its address either', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.plan-line')).toBeVisible()
-  await expect(entry(page)).toHaveCount(0)
+  await expect(lessons(page)).toHaveCount(0)
   await page.goto('/java')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)

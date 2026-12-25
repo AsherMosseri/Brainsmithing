@@ -232,7 +232,7 @@ Someone owns ten shares of a company.
 > No return is guaranteed. A high one with “no risk” is the usual sign of a fraud.`,
   }),
   skill({
-    id: 'mo.fees', title: 'What a fee does over time', facts: 'fees invest',
+    id: 'mo.fees', title: 'What a fee does over time', facts: 'fees invest index',
     idea: 'A 1% fee sounds like nothing. But a fund takes it every year, from the whole amount and not only from what it gained, and money taken out stops growing. Over 20 or 30 years a point can eat a good part of what you’d have had. Time cuts both ways: it gives growth room, and it gives fees room. One more thing time does is let a bad year be followed by better ones.',
     hint: 'Take the fee off the growth rate, then compound. Do that for both fees and compare.',
     example: `| $10,000 for 30 years | Growth 5% a year

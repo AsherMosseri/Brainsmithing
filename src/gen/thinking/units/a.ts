@@ -184,7 +184,7 @@ You guess that a rule for three numbers is “each is 2 more than the last”. Y
 - 10, 12, 14 ~ It fits your guess. A yes would tell you nothing new.
 - 20, 22, 24 ~ It fits your guess. A yes would tell you nothing new.
 - 1, 3, 5 ~ It fits your guess. A yes would tell you nothing new.
-> If 5, 6, 7 gets a yes, your guess is wrong, and you’ve learned something. In the real experiment the rule was only “going up”.
+> If 5, 6, 7 gets a yes, your guess is wrong, and you’ve learned something. In the real study the rule was only “going up”.
 @choose ask own
 A friend is sure that a certain brand of shoe is the most comfortable.
 ? Which question is most likely to open things up?

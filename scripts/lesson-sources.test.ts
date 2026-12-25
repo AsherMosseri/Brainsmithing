@@ -1,0 +1,32 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { COMPUTERS } from '../src/gen/computers/index.ts'
+import { MONEY } from '../src/gen/money/index.ts'
+import { THINKING } from '../src/gen/thinking/index.ts'
+
+interface Facts { read: string; facts: Record<string, { says: string; pages: string[] }> }
+const factsOf = (name: string) => JSON.parse(readFileSync(new URL(`../data/lessons/${name}.json`, import.meta.url), 'utf8')) as Facts
+
+describe.each([['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS]] as const)('%s', (name, bank) => {
+  const { read, facts } = factsOf(name)
+  it('has a source for every fact a lesson or a question names, and none that nothing names', () => {
+    const named = new Set<string>()
+    for (const s of bank.skills) {
+      for (const f of s.facts) named.add(f)
+      for (const [q, cites] of Object.entries(s.cites)) {
+        expect(cites.length, `${s.id}/${q}`).toBeGreaterThan(0)
+        // A question stands on what its lesson stands on.
+        for (const f of cites) { named.add(f); if (f !== 'own') expect(s.facts, `${s.id}/${q}: ${f}`).toContain(f) }
+      }
+    }
+    named.delete('own')
+    expect(Object.keys(facts).sort()).toEqual([...named].sort())
+  })
+  it('says what each page says in a line, and where, in whole addresses', () => {
+    expect(read).toMatch(/^20\d\d-\d\d-\d\d$/)
+    for (const [id, f] of Object.entries(facts)) {
+      expect(f.says.split(' ').length, id).toBeLessThanOrEqual(60); expect(f.pages.length, id).toBeGreaterThan(0)
+      for (const url of f.pages) expect(url, id).toMatch(/^https:\/\/[a-z0-9.-]+\/[^ ]*$/)
+    }
+  })
+})

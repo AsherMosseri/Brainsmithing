@@ -110,11 +110,13 @@ You’re halfway into something and have doubts.
     },
     items: `
 @all guard biases
-? What helps against an anchor?
-= Write your own guess before you hear anyone else’s
+A seller has just named a price.
+? What helps against the pull of that number?
+= Go back to the number you wrote down before
 = Look up what others charge
-- Tell yourself not to be fooled ~ People who are warned still get pulled.
-- Think fast ~ Fast guesses stay closer to the first number.
+= Think of reasons their number is too high
+- Tell yourself not to be fooled ~ People who’ve been warned still get pulled.
+- Answer fast, before you think ~ Then the only number in your head is theirs.
 > You need another number to hold on to, not more willpower.
 @all anchors own
 ? Which of these work as anchors?
@@ -217,7 +219,7 @@ A game: 2, 4, 6 follows a secret rule. You can try sets of three and hear yes or
 - 8, 10, 12 ~ You expect a yes, and you’d learn little from one.
 - 20, 40, 60 ~ You expect a yes, and you’d learn little from one.
 - 2, 6, 10 ~ You expect a yes, and you’d learn little from one.
-> A yes to 3, 5, 9 sinks “even”. In a well-known study, most people tried only sets they thought would fit.
+> A yes to 3, 5, 9 sinks “even”. In the real study, people mostly tried sets they thought would fit.
 @choose friend own
 You’re about to spend a lot on a used car you love.
 ? Who’s the best person to ask?

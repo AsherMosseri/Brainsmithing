@@ -12,7 +12,8 @@ import { fold } from '../src/gen/spanish/words.ts'
 // back, and every screen's look on a small phone and a Mac in light and dark.
 // What counts as right is for scripts/spanish-answers.test.ts.
 
-const entry = (page: Page) => page.getByRole('button', { name: 'Spanish', exact: true })
+const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
+const openSpanish = async (page: Page) => { await lessons(page).click(); await page.getByRole('button', { name: 'Spanish', exact: true }).click() }
 const verdict = (page: Page) => page.locator('.verdict')
 const check = (page: Page) => page.getByRole('button', { name: /^Check/ })
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
@@ -20,7 +21,7 @@ const letters = (page: Page) => page.getByRole('toolbar', { name: 'Letters to ty
 const box = (page: Page) => page.locator('.jv-blank')
 
 async function begin(page: Page, lesson?: string) {
-  await entry(page).click()
+  await openSpanish(page)
   await expect(headingOf(page)).toHaveText('Spanish')
   await (lesson ? page.getByRole('button', { name: new RegExp(`^${lesson}`) }) : page.getByRole('button', { name: 'Open the lesson' })).click()
   await page.getByRole('button', { name: /^Start the problems/ }).click()
@@ -43,7 +44,7 @@ const typed = (kind: string) => kind === 'say' || kind === 'change' || kind === 
 test('not there on the first day, by its address either', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.plan-line')).toBeVisible()
-  await expect(entry(page)).toHaveCount(0)
+  await expect(lessons(page)).toHaveCount(0)
   await page.goto('/spanish')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(page).toHaveURL(/\/$/)
@@ -178,7 +179,7 @@ test('words go into order by the keyboard alone, and come back', async ({ page }
 
 test('what’s in Spanish is marked as Spanish, and the rest isn’t', async ({ page }) => {
   await afterASession(page, MONDAY(17))
-  await entry(page).click()
+  await openSpanish(page)
   await page.getByRole('button', { name: 'Open the lesson' }).click()
   await expect(page.locator('.es-example [lang="es"]').first()).toBeVisible()
   const words = page.getByRole('button', { name: 'Word by word' }).first()
@@ -209,7 +210,7 @@ test('left half-way, it comes back with what was typed, after a reload too', asy
 
 test('“I know this” asks three, and marks it known', async ({ page }) => {
   await afterASession(page, MONDAY(17))
-  await entry(page).click()
+  await openSpanish(page)
   const row = page.getByRole('button', { name: /^Quiero, puedo, pido/ })
   await row.click()
   await page.getByRole('button', { name: 'I know this' }).click()
@@ -224,7 +225,7 @@ test('“I know this” asks three, and marks it known', async ({ page }) => {
 
 test('“I know this” shows no model for one it can’t tell about, and asks another in its place', async ({ page }) => {
   await afterASession(page, MONDAY(17))
-  await entry(page).click()
+  await openSpanish(page)
   const row = page.getByRole('button', { name: /^Quiero, puedo, pido/ })
   await row.click()
   await page.getByRole('button', { name: 'I know this' }).click()
@@ -282,7 +283,7 @@ for (const c of [
       test.setTimeout(150_000)
       const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }
       await afterASession(page, MONDAY(17))
-      await entry(page).click()
+      await openSpanish(page)
       await look('the Spanish page')
       await page.getByRole('button', { name: 'Open the lesson' }).click()
       await page.getByRole('button', { name: 'Word by word' }).first().click()

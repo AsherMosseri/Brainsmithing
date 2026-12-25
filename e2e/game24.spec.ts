@@ -276,7 +276,7 @@ for (const scheme of ['light', 'dark'] as const) {
       // The extras share one row on Today.
       await afterASession(page, MONDAY(17), { tricks: ['mm.b1'] })
       const more = page.getByRole('group', { name: 'If you’d like more' })
-      await expect(more.getByRole('button')).toHaveText(['60-second sprint', '24 game', 'A longer read', 'Write something', 'Games and puzzles', 'Java', 'Spanish'])
+      await expect(more.getByRole('button')).toHaveText(['60-second sprint', '24 game', 'A longer read', 'Write something', 'Games and puzzles', 'Lessons'])
       await targets('.more')
       await fits('Today')
       await scan(page, 'Today with the extras')
