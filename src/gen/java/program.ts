@@ -11,6 +11,8 @@ export interface Problem {
   kind: Kind
   seed: number
   draft: Draft
+  /** What's asked, with its code words still between backticks. In `draft` they're plain. */
+  asks: string
   /** The code as it's shown, a line at a time. In a problem to fix, with its bug. */
   lines: Piece[][]
   /** What goes in each blank, by the key. */
@@ -37,7 +39,7 @@ export function makeProblem(skill: Skill, kind: Kind, seed: number): Problem {
   if (!makers?.length) throw new Error(`${skill.id} has no ${kind}`)
   const r = rng(`${skill.id}:${kind}:${seed}`)
   // The makers take turns, so two seeds in a row are never the same shape where there's more than one.
-  const draft = makers[seed % makers.length](r)
+  const made = makers[seed % makers.length](r), draft = { ...made, ask: made.ask.replace(/`/g, '') }
   const lines: Piece[][] = [], key: string[] = []
   let bug: Problem['bug'] = null
   draft.code.replace(/^\n|\s+$/g, '').split('\n').forEach((line, n) => {
@@ -60,7 +62,7 @@ export function makeProblem(skill: Skill, kind: Kind, seed: number): Problem {
   })
   let start = lines.map((_, i) => i)
   if (kind === 'order') while (start.every((x, i) => textOf(lines[x]) === textOf(lines[i]))) start = r.shuffle(start)
-  return { skill: skill.id, kind, seed, draft, lines, key, bug, start }
+  return { skill: skill.id, kind, seed, draft, asks: made.ask, lines, key, bug, start }
 }
 /** A line's text with its blanks as a sign. */
 export const textOf = (row: readonly Piece[], blank = '□'): string => row.map((x) => (typeof x === 'string' ? x : blank)).join('')

@@ -1,0 +1,160 @@
+// The frame of one question on a lesson page: what's asked, a place to answer, a
+// row of keys above the phone's keyboard, and what came of each try. What's in
+// it is the page's own (ui/java, ui/spanish). The rules for tries and hints are
+// in subjects/lessons/sitting.ts.
+
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { isTextEntry } from '../../app/shortcuts.ts'
+import { hasHints, type Now, type Sitting, type Sittings, type Took } from '../../subjects/lessons/sitting.ts'
+import type { Skilled } from '../../subjects/lessons/catalog.ts'
+import { likelyInput } from '../ctx.tsx'
+import { arrive } from '../focus.ts'
+import { Miss, Right } from '../icons.tsx'
+import { useKeys } from '../play/keys.ts'
+import { Head } from '../play/kit.tsx'
+import { Hint } from '../Session.tsx'
+import { watchAway } from '../timing.ts'
+import { useRoom } from '../useRoom.ts'
+import { useField } from './field.ts'
+import { KeyRow, type Key } from './Keys.tsx'
+
+export interface QuestionProps<K extends string, A> {
+  s: Sitting<K, A>; title: string
+  /** This sitting was picked up again: its first question's time says nothing. */
+  again: boolean
+  /** The device isn't saving. */
+  unkept: boolean
+  onChange: (s: Sitting<K, A>) => void; onStop: () => void; onNext: () => void
+}
+/** What a page's answer area is handed. */
+export interface Fill<A> { a: A; over: boolean; type: (a: Partial<A>) => void; onEnter: () => void }
+interface Parts<K extends string, S extends Skilled, P, A extends object> extends QuestionProps<K, A> {
+  sit: Sittings<K, S, P, A>
+  ask: ReactNode
+  body: (f: Fill<A>) => ReactNode
+  /** More about a try than its own words, above them and under them. */
+  before?: ReactNode
+  after?: ReactNode
+  /** What an answer the page doesn't know, or can't read, is called. */
+  strange: string
+  /** Shown once it's over. */
+  end: ReactNode
+  /** What the hint at `i` of `n` is called. */
+  hintName: (i: number, n: number) => string
+  keys: { label: string; keys: readonly Key[] } | null
+  /** A key the question itself has a use for. */
+  onKey?: (key: string, f: Fill<A>) => boolean
+}
+
+export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, hintName, keys, onKey }: Parts<K, S, P, A>) {
+  const p = sit.problemNow(s), { now } = s, over = now.done !== null
+  const screen = useRef<HTMLDivElement>(null), scroll = useRef<HTMLElement>(null), head = useRef<HTMLHeadingElement>(null), go = useRef<HTMLButtonElement>(null), said = useRef<HTMLDivElement>(null), hinted = useRef<HTMLDivElement>(null)
+  const room = useRoom(screen)
+  const { into, onFocus } = useField(scroll)
+  const since = useRef(0), away = useRef(again)
+  useEffect(() => { since.current = performance.now(); if (over) go.current?.focus({ preventScroll: true }); else arrive(head.current, document.activeElement) }, []) // oxlint-disable-line react/exhaustive-deps -- once, as it opens
+  useEffect(() => watchAway(window, document, () => { away.current = true }), [])
+  // The keyboard coming up, or growing a row of words, can cover the box it came up for: whenever what's visible changes, the box is brought back into it. After useRoom, which fits the screen to it first.
+  useLayoutEffect(() => {
+    const see = () => { const el = document.activeElement; if (el?.classList.contains('jv-blank')) el.scrollIntoView({ block: 'nearest' }) }
+    const both = () => { see(); requestAnimationFrame(see) }
+    see()
+    const vv = window.visualViewport
+    vv?.addEventListener('resize', both)
+    window.addEventListener('resize', both)
+    return () => { vv?.removeEventListener('resize', both); window.removeEventListener('resize', both) }
+  }, [room])
+  const took = (): Took => ({ ms: performance.now() - since.current, vis: !away.current, inp: likelyInput() })
+  const can = !over && sit.ready(p, now.answer)
+
+  /** After a try: on to Next once it's over; else what was said about it is brought into view, and the cursor stays. */
+  const settle = (to: Sitting<K, A>) => {
+    flushSync(() => onChange(to))
+    if (to.now.done) { go.current?.focus({ preventScroll: true }); said.current?.scrollIntoView({ block: 'start' }) }
+    else said.current?.scrollIntoView({ block: 'nearest' })
+  }
+  const tryIt = () => {
+    if (over) return
+    if (can) { settle(sit.check(s, took())); return }
+    // Enter in one blank with another still empty goes on to that one.
+    scroll.current?.querySelectorAll<HTMLInputElement>('.jv-blank').forEach((x, _, all) => { if (x === [...all].find((y) => !y.value.trim())) x.focus() })
+  }
+  const show = () => settle(sit.showMe(s, took()))
+  const more = () => { flushSync(() => onChange(sit.hint(s))); hinted.current?.lastElementChild?.scrollIntoView({ block: 'nearest' }); (hinted.current?.lastElementChild as HTMLElement | null)?.focus({ preventScroll: true }) }
+  const mark = (fix: 'right' | 'report') => { flushSync(() => onChange(sit.fixed(s, fix))); go.current?.focus({ preventScroll: true }) }
+  const fill: Fill<A> = { a: now.answer, over, type: (a) => onChange(sit.typing(s, { ...now.answer, ...a })), onEnter: tryIt }
+  useKeys((key) => {
+    if (key === 'Escape') { onStop(); return true }
+    if (key === 'Enter') { if (over) onNext(); else tryIt(); return true }
+    if (!over && onKey?.(key, fill)) return true
+    // The first letter or sign typed goes to the box, and focus with it: the rest it takes itself.
+    if (!over && /^[!-~\u00a1-\u017f]$/.test(key)) return into(key)
+  })
+
+  const hints = hasHints(s) ? sit.hintsNow(s) : [], unsure = now.said?.v === 'unsure'
+  const back = sit.comesBack(s)
+  return (
+    <div ref={screen} className={`screen session editing jv${room}`} onFocus={onFocus}
+      // Everywhere else on the screen Esc is useKeys's. In a box it does what Stop says too, but not while it's closing the phone's or the Mac's own list of words.
+      onKeyDown={(e) => { if (e.key === 'Escape' && !e.nativeEvent.isComposing && isTextEntry(e.target)) { e.preventDefault(); onStop() } }}>
+      <Head title={title} onStop={onStop} right={`${s.at + 1} of ${s.asks.length}`} />
+      <Unkept on={unkept} />
+      <section ref={scroll} className="jv-scroll" tabIndex={0} aria-label="The question">
+        <h1 ref={head} tabIndex={-1} className="prompt long story jv-ask">{ask}</h1>
+        {body(fill)}
+        <div ref={said} className={now.said || over ? 'feedback shown' : undefined}>
+          <div aria-live="polite">
+            {now.said && <Said said={now.said} over={over} strange={strange} before={before} after={after} />}
+            {over && end}
+          </div>
+          {!over && unsure && <div className="fb-actions"><button type="button" className="quiet" onClick={() => settle(sit.claimed(s, took()))}>I was right</button></div>}
+          {over && (
+            <div className="fb-actions">
+              {(now.misses > 0 || now.fix === 'right') && <button type="button" className="quiet" disabled={!!now.fix} onClick={() => mark('right')}>{now.fix === 'right' ? 'Counted as right' : 'I was right'}</button>}
+              <button type="button" className="quiet" disabled={!!now.fix} onClick={() => mark('report')}>{now.fix === 'report' ? 'Reported' : 'Report a problem'}</button>
+            </div>
+          )}
+          {back && <p className="gate-note">Another one like it comes at the end.</p>}
+        </div>
+        {!over && (
+          <>
+            <div ref={hinted}>
+              {hints.slice(0, now.hints).map((h, i) => (
+                <div key={i} tabIndex={-1} className="jv-hint">
+                  <p className="skill">{hintName(i, hints.length)}</p>
+                  {h.map((x, n) => <p key={n}>{x}</p>)}
+                </div>
+              ))}
+            </div>
+            <div className="hint-row">
+              {now.hints < hints.length && <button type="button" className="linkish" onClick={more}>{now.hints ? 'Another hint' : 'Show a hint'}</button>}
+              <button type="button" className="linkish" onClick={show}>Show me</button>
+            </div>
+          </>
+        )}
+      </section>
+      {!over && keys && <KeyRow keys={keys.keys} label={keys.label} into={into} />}
+      <div className="actionbar jv-bar">
+        <button ref={go} type="button" className="primary" disabled={!over && !can} onMouseDown={(e) => { if (!over) e.preventDefault() }} onClick={(e) => { if (!over) tryIt(); else if (e.detail < 2) onNext() }}>{over ? (sit.lastOne(s) ? 'Finish' : 'Next') : 'Check'}<Hint k="Enter" /></button>
+      </div>
+    </div>
+  )
+}
+
+/** Said when the device won't keep what's done here, and again when it will. */
+export const Unkept = ({ on }: { on: boolean }) => <p role="status" className={on ? 'note' : 'visually-hidden'}>{on ? 'This device isn’t saving right now. You can go on, but what you do here may not be kept.' : ''}</p>
+/** What a try came to, when it wasn't right. */
+function Said({ said, over, strange, before, after }: { said: NonNullable<Now<unknown>['said']>; over: boolean; strange: string; before?: ReactNode; after?: ReactNode }) {
+  return (
+    <>
+      <p className={`verdict ${said.v === 'miss' ? 'wrong' : 'jv-slip'}`}>{said.v === 'miss' && <Miss />}{said.v === 'miss' ? 'Not yet.' : said.v === 'beyond' || said.v === 'unsure' ? strange : 'Almost.'}</p>
+      {before}
+      {said.say.map((x, i) => <p key={i} className="jv-told">{x}</p>)}
+      {after}
+      {!over && <p className="gate-note">{said.v === 'miss' ? 'One more try, then the answer shows.' : 'That one isn’t counted. Try it again.'}</p>}
+    </>
+  )
+}
+/** "Right.", or "That works." after a try that wasn't. */
+export const RightNow = ({ now }: { now: Now<unknown> }) => (now.done === 'right' ? <p className="verdict right"><Right />{now.misses ? 'That works.' : 'Right.'}</p> : null)
