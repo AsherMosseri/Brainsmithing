@@ -1,7 +1,7 @@
 // Spanish on the page: marked as Spanish, so a screen reader says it right and a
 // phone breaks its lines right, and read aloud by the device when it has a voice.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { currentVoice, onVoices, speaker } from '../../app/speech.ts'
 import { glossary } from '../../gen/spanish/words.ts'
 import type { Diff } from '../../subjects/lessons/catalog.ts'
@@ -9,18 +9,17 @@ import type { Diff } from '../../subjects/lessons/catalog.ts'
 /** Reads a sentence aloud with a voice on the device. Not there when there's none, or once it has failed. */
 export function Hear({ text }: { text: string }) {
   const [voice, setVoice] = useState(() => currentVoice('es') !== null), [failed, setFailed] = useState(false)
-  const live = useRef(true), [voiced] = useState(() => speaker('es', () => { if (live.current) setFailed(true) }))
+  const [voiced] = useState(() => speaker('es'))
   useEffect(() => {
-    live.current = true
     const look = () => setVoice(currentVoice('es') !== null)
     look()
     const gone = onVoices(look), hidden = () => { if (document.visibilityState === 'hidden') voiced.hush() }
     document.addEventListener('visibilitychange', hidden)
     window.addEventListener('pagehide', voiced.hush)
-    return () => { live.current = false; voiced.hush(); gone(); document.removeEventListener('visibilitychange', hidden); window.removeEventListener('pagehide', voiced.hush) }
+    return () => { voiced.hush(); gone(); document.removeEventListener('visibilitychange', hidden); window.removeEventListener('pagehide', voiced.hush) }
   }, [voiced])
   if (!voice || failed) return null
-  return <button type="button" className="linkish" onClick={() => voiced.hear(text)}>Hear it<span className="visually-hidden">: <span lang="es">{text}</span></span></button>
+  return <button type="button" className="linkish" onClick={() => voiced.hear(text, () => setFailed(true))}>Hear it<span className="visually-hidden">: <span lang="es">{text}</span></span></button>
 }
 
 /** A sentence of an example, what it means, and each of its words if they're wanted. */

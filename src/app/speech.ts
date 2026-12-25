@@ -71,10 +71,10 @@ export function say(parts: readonly string[], done: (how: 'said' | 'stopped' | '
 }
 
 /** One button's own voice: `hush` stops what it was last asked to say, however often it was asked, and nothing that anything else is saying. */
-export function speaker(tongue: Tongue, onFail: () => void): { hear: (text: string) => void; hush: () => void } {
+export function speaker(tongue: Tongue): { hear: (text: string, onFail: () => void) => void; hush: () => void } {
   let asked = 0, on = false
   return {
-    hear: (text) => {
+    hear: (text, onFail) => {
       const mine = ++asked
       on = true
       // The one before ends as this one starts, and says so after: only the last one's end is this button going quiet.

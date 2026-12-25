@@ -82,10 +82,10 @@ describe('saying something', () => {
   })
   it('one button asked twice is still talking the second time, so leaving stops it', () => {
     voices = [voice('Paulina', 'es-MX')]
-    const failed = vi.fn(), b = speaker('es', failed)
-    b.hear('Hola.')
+    const failed = vi.fn(), b = speaker('es')
+    b.hear('Hola.', failed)
     const first = queue[0]
-    b.hear('Hola.')
+    b.hear('Hola.', failed)
     // The browser tells the first one it was cut off only now.
     first.onerror?.({ error: 'interrupted' })
     const before = cancels
@@ -94,9 +94,9 @@ describe('saying something', () => {
   })
   it('one button never stops what another is saying, once its own is over', () => {
     voices = [voice('Paulina', 'es-MX')]
-    const a = speaker('es', () => undefined), b = speaker('es', () => undefined)
-    a.hear('Uno.'); queue[0].onend?.(); queue = []
-    b.hear('Dos.')
+    const a = speaker('es'), b = speaker('es'), none = () => undefined
+    a.hear('Uno.', none); queue[0].onend?.(); queue = []
+    b.hear('Dos.', none)
     const before = cancels
     a.hush()
     expect(cancels).toBe(before); expect(queue.map((u) => u.text)).toEqual(['Dos.'])

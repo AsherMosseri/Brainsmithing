@@ -977,3 +977,23 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **284. Code words in Java's questions and ideas are in the code font now,** marked by backticks that the judge, the log and the word count never see.
 
 **285. Only its writer has read the Spanish so far.** Every way each line allows was listed and read, and tests hold the verbs and the words to what the page knows, but no second reader has gone over it. `scripts/spanish-blind.ts` makes the packets for one.
+
+**286. After four readers went over Spanish, only a mistake the page can name is wrong.** A reader solved 168 questions and marked 2,263 answers, and the judge had called 189 good ones wrong. Now a miss needs one mistake named for sure, with the rest a right answer. This replaces 276.
+
+**287. One the page doesn't know is asked about: "Did you say the same thing?"** It shows a model with what differs marked, and two buttons. Yes is right with help, so never better than Hard in a review. No is a miss. The page never counts one by itself, however many there are, and nothing can be typed until it's answered, since the model would be there to copy.
+
+**288. "I know this" shows no model.** What may be right there is set aside, logs nothing, and another question comes in its place. Three can be set aside, and a fourth ends the check with nothing against the skill, so it can't go on forever and can't be passed that way.
+
+**289. Order is judged by pieces.** Each right answer is cut into what can move (a time, a place, a clause, a subject after its verb) and what can't. An order made of the same pieces is right. Any other order of the right words may be right, except where a pronoun, `no`, `hace` or a color is plainly in the wrong place.
+
+**290. Spelled as it sounds is right, with how it's written,** where it isn't another word: `vuena`, `caye`, `iciste`. In the lessons on spelling, on `hay` and on “have done” it's a miss, since that's what they teach. `Futbol` gets no note: Mexico writes it so.
+
+**291. The answer to someone called `usted` is right, and it's said.** English has one "you". Where the question names a friend or a stranger, the other one is said and not counted.
+
+**292. A choice's event carries the chance of a guess** in Spanish, `c`, as in every other subject. Java's events stay as they were, so nothing already logged reads differently.
+
+**293. An irregular verb the conjugator doesn't know stops the build.** It had made `preves` and `interveno`. Verbs whose stems could change are on a list, with the regular ones among them checked.
+
+**294. A word's meaning comes from its sentence.** `Sal temprano` showed "salt" and Puerto Rico showed "rich". The glossary tells a verb from a noun by the words beside it, and leaves names out.
+
+**295. Two marks a reader gave are argued with, and kept to the page's rule.** `Saque muchas fotos` for `saqué` is a miss: without its accent it's a command, as `tome` is, which they marked wrong. A question word with no accent (`¿Que hiciste?`) is right with a note outside the accents lesson: they marked it both ways.

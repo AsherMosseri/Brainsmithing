@@ -13,14 +13,17 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/gen/spanish/conjugate.ts` | The conjugator: present, preterite, imperfect, future, conditional, present subjunctive, commands, -ndo and -do forms, and pronouns joined on with their accents |
 | `src/gen/spanish/pattern.ts` | How one line holds every natural way to say a sentence |
 | `src/gen/spanish/kit.ts`, `make.ts` | How a skill is written, and how its lines turn into questions |
-| `src/gen/spanish/judge.ts`, `words.ts`, `lexicon.ts` | What's said about an answer, what counts as the same word, and the words the page knows with their meanings |
+| `src/gen/spanish/judge.ts` | What's said about an answer |
+| `src/gen/spanish/ways.ts` | The orders a sentence can be said in |
+| `src/gen/spanish/faults.ts` | The mistakes the page can name for sure, and what's said about each |
+| `src/gen/spanish/words.ts`, `lexicon.ts` | What counts as the same word, and the words the page knows with what they mean in a sentence |
 | `src/gen/spanish/units/` | The lessons, three units a file |
 | `src/subjects/spanish/course.ts` | What makes this page's sittings its own: one try, ten in a practice |
 | `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the Java page: standings, sittings, tries, grades, saving, and the screens around a question |
 | `src/ui/spanish/` | The page's own parts: questions, Spanish marked as Spanish, reading aloud, accents from a plain keyboard |
 | `scripts/spanish-check/` | Forms and answers written by hand, which the tests hold the code to |
 
-The content, judge and page are a file of 190 KB (71 compressed), fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.1 KB (0.4 compressed).
+The content, judge and page are a file of 255 KB (95 compressed), fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.1 KB (0.4 compressed).
 
 ## A question
 
@@ -37,31 +40,42 @@ A lesson has five or six, and always ends with two whole sentences. "I know this
 
 ## How an answer is judged
 
-A question holds every natural way its writer could think of, 2,500 or so in all for the 994 sentences to say. An answer is compared with each after both are put in the same shape: no capitals or marks, numbers as words, a subject pronoun that adds nothing left out, and words that mean the same in this page's Spanish turned into one (`carro`, `coche`, `auto`; `celular`, `móvil`). Extra politeness is never wrong.
+**Good Spanish is never called wrong.** No list of right answers is ever whole, so the page says "wrong" only when it can name the one mistake and the rest is a right answer. Everything else it doesn't know may well be right, and it asks.
+
+A question holds every natural way its writer could think of, 3,100 or so for the 996 sentences to say, and another 220 that are right and not what the lesson is after. An answer is compared with each after both are put in the same shape:
+
+- No capitals, marks, dashes, emoji or invisible letters, and numbers as words.
+- A subject pronoun the verb already says is left out, and so is `a mí` beside `me`.
+- Words that mean the same turn into one: `carro`, `coche`, `auto`; `todo el mundo`, `todos`; `todavía`, `aún`; `ver`, `mirar` for a game or a movie.
+- Pronouns in front of the first verb or joined to the last are the same.
+- What English doesn't say is free: `amigas` for friends, `cansada` for tired, `las` for them.
+- A time, a place or a clause can come first or last, and a subject can follow its verb. The pieces are worked out in `ways.ts`.
 
 | What happened | What's said | What it costs |
 |---|---|---|
-| It's one of the ways | Right, and how the page would say it, if that's different | Nothing |
-| An accent is off, and what's typed isn't another word | Right, with the accent to watch | Nothing |
-| An accent is off, and it is another word: `hablo` for `habló`, `que` for `qué` | What each one means | The question |
+| It's one of the ways, in any order that's said | Right, and how the page would say it, if that's different | Nothing |
+| An accent or a ñ is off, or it's spelled as it sounds (`vuena`, `caye`), and it isn't another word | Right, with how it's written | Nothing |
+| It's said to `usted` where a friend would do | Right, and that it's `usted` | Nothing |
 | It's `vosotros` or `vos`, or right and not the form the lesson is after | That it is, and what's asked for | Nothing, ever |
 | A word is a letter or so from the right one, isn't Spanish, and isn't what the line is about; or one word is typed as two | Which word to check | Nothing the first time |
-| It's made of other words altogether | One way to say it, and "If yours says the same thing, it may well be right", with an "I was right" button | Nothing the first time. Right after that counts as helped |
-| Something is wrong | Both sentences, what differs marked in each, and why | The question |
+| One mistake the page can name, and the rest is a right answer | Both sentences, what differs marked in each, and why | The question |
+| Anything else | One way to say it, what differs marked in both, and "Did you say the same thing?" with "Yes, mine works" and "No, I missed it" | Yes counts as right with help. No is a miss. The page never counts it by itself, the second time as well as the first |
 
-An accent always counts in the lesson about accents and in a sentence to fix. `ñ` always counts: `ano` isn't `año`.
+A mistake it can name is the wrong person or tense of a verb it knows, a word another accent makes (`hablo` for `habló`, `ano`), `ser` for `estar`, `por` for `para` where that's the lesson, a match in gender or number, a pronoun in the wrong place, an English word, or a word the sentence can't do without. Each is checked against every right answer, and the nearest is the one that's said. An accent always counts in the lesson about accents and in a sentence to fix that's about one.
+
+In "I know this" a model would give the rest away, and a yes would be a way past. So one that may be right is set aside with nothing shown and nothing logged, and another question is asked in its place. After three of those, the next one ends it, with nothing marked against the skill.
 
 There's one try, unlike Java's two. A second try at a sentence with its mistake marked is copying, so the right form shows at once, with the reason, and another question like it comes at the end.
 
-In reviews: right alone is Good. A hint, a model, or a miss that had the point of the line right and something else wrong is Hard. A miss on the point, or "Show me", is Again. "I was right" gives an answer back, as everywhere.
+In reviews: right alone is Good. A hint, a yes beside a model, or a miss that had the point of the line right and something else wrong is Hard. A miss on the point, or "Show me", is Again. "I was right" gives an answer back, as everywhere.
 
 English has one word where Spanish has several. The page says so on the screen: "you" is one friend unless a note in parentheses says a teacher or a group.
 
 ## Typing
 
-- **On a phone,** á é í ó ú ü ñ ¿ ¡ sit in a row above the keyboard.
+- **On a phone,** ñ á é í ó ú ü ¿ ¡ sit in a row above the keyboard. The ñ is first, so it's there on the narrowest.
 - **On any keyboard,** a then ' makes á, n then ~ makes ñ, u then : makes ü. Undo takes it back.
-- Opening marks and capitals are never asked for.
+- Opening marks and capitals are never asked for. A box takes 200 letters.
 
 ## Hearing it
 
@@ -91,11 +105,12 @@ English has one word where Spanish has several. The page says so on the screen: 
 
 ## The checks
 
-- **The verbs.** `scripts/spanish-check/forms.txt` has 78 verbs by hand, 2,573 forms, with 20 commands that carry pronouns and 10 joined infinitives and -ndo forms. It was written and committed before the conjugator, and not from it. The two agreed on every form the first time they met, so nothing had to be settled. As a third source, the conjugation models the Real Academia Española publishes at rae.es were looked at for 48 verbs, 14 forms each: 672 forms, and no difference.
+- **The verbs.** `scripts/spanish-check/forms.txt` has 90 verbs by hand, 2,969 forms, with 20 commands that carry pronouns and 10 joined infinitives and -ndo forms. The first 78 were written and committed before the conjugator, and not from it, and the two agreed on every form the first time they met. The other 12 came after a reader found `preves` for `prevés`. A verb that could be irregular and isn't known stops the build now: it's never guessed at. As a third source, the conjugation models the Real Academia Española publishes at rae.es were looked at for 48 verbs, 14 forms each: 672 forms, and no difference.
 - **The questions.** Every line's target that is a verb has to be a form the conjugator makes. Every key has to be judged right, every mistake to fix judged wrong, and every word known.
-- **The answers.** `scripts/spanish-check/answers.txt` has about 250 answers a person might type, right and wrong, at 64 questions, each with the verdict it should get.
+- **The answers.** `scripts/spanish-check/answers.txt` has 914 answers a person might type, right and wrong, each with the verdict it should get. `scripts/spanish-check/solved.txt` has 2,230 more from a reader who solved three questions of each skill and marked every answer they could think of before seeing the judge. None they called good is ever a miss, and none they called wrong is ever right without a word.
+- **The orders.** Every sentence to put in order is shuffled, and what's said about a shuffle has to be true of it.
 
-What no test can say is whether a sentence is what people say. **So far only its writer has read the Spanish.** The packets are for someone else to do that.
+Four readers have gone over the page: the sentences twice, the judge with those answers, and the code. What they found is fixed. No test can say whether a sentence is what people say, so someone who grew up with the language should still read it: `scripts/spanish-blind.ts` makes the packets.
 
 ## Left out for now
 

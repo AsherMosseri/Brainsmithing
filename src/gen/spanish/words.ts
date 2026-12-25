@@ -126,7 +126,7 @@ const NUMBERS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete
 const TENS = new Map([[30, 'treinta'], [40, 'cuarenta'], [50, 'cincuenta'], [60, 'sesenta'], [70, 'setenta'], [80, 'ochenta'], [90, 'noventa'], [100, 'cien']])
 const AFTER = new Map([['00', ''], ['15', ' y cuarto'], ['30', ' y media']])
 /** What's no part of a sentence: what can't be seen, pictures, and dashes. */
-const NOTHING = /[\u00ad\u200b-\u200f\u2060-\u2064\ufeff\ufe0e\ufe0f\u{1f3fb}-\u{1f3ff}]|\p{Extended_Pictographic}|\p{Regional_Indicator}/gu
+const NOTHING = /\u00ad|[\u200b-\u200f]|[\u2060-\u2064]|\ufeff|\p{Variation_Selector}|\p{Emoji_Modifier}|\p{Extended_Pictographic}|\p{Regional_Indicator}/gu
 /** Letters, spaces and marks put in one form: case, spaces, ¿¡ and what ends a sentence don't matter, and a' is á. */
 export const normal = (s: string): string => s.normalize('NFC').replace(NOTHING, '').toLowerCase()
   .replace(/([aeiou])['’´`]/g, (_, v: string) => ({ a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú' })[v]!).replace(/n[~˜]/g, 'ñ').replace(/u[:¨]/g, 'ü')

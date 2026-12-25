@@ -1,7 +1,7 @@
 // One Spanish question: what it says in English, a place to answer, and what
 // came of it. The screen around it is ui/lessons/Question.tsx's.
 
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Kind } from '../../gen/spanish/kit.ts'
 import type { Answer, Problem } from '../../gen/spanish/make.ts'
@@ -83,6 +83,12 @@ function Order({ p, a, over, type }: Fills) {
   // Told whatever moved it: a press, or Backspace, which the whole screen listens for.
   const [was, setWas] = useState(order), [told, setTold] = useState<ReturnType<typeof toldOf>>(null)
   if (was.join() !== order.join()) { setWas(order); setTold(toldOf(p.words, was, order)) }
+  // Backspace can take away the very word that focus is on: then it goes to the words that are left, not back to the top of the page.
+  const many = useRef(order.length)
+  useLayoutEffect(() => {
+    if (order.length < many.current && document.activeElement === document.body) root.current?.querySelector<HTMLElement>('.es-bank button:not(:disabled)')?.focus({ preventScroll: true })
+    many.current = order.length
+  }, [order.length])
   const set = (next: number[], focus: string) => {
     flushSync(() => type({ order: next }))
     // What was pressed has moved, so focus goes on to the next one of its kind, or to Check once every word is in.
