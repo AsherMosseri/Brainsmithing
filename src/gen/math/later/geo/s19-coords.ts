@@ -251,7 +251,7 @@ const S1910 = skill('ma.s19.10',
       kind: 'roots', at: [0, 0, 5],
       make(r) {
         const [a, b, n] = until(() => { const v = [r.int(1, 7), r.int(1, 7)], n = v[0] ** 2 + v[1] ** 2; return !isSquare(n) && v[0] !== v[1] && outOf(n)[1] <= 41 ? [v[0], v[1], n] : null }), square = r.bool()
-        const ps = until(() => { const x = signed(r, 0, 7), y = signed(r, 0, 7), t: At[] = square ? [[x, y], [x + a, y + b], [x + a - b, y + b + a], [x - b, y + a]] : [[x - a, y], [x, y - b], [x + a, y], [x, y + b]]; return t.every((p) => big(p, 9)) && corners(t).length <= (square ? 48 : 47) ? t : null })
+        const ps = until(() => { const x = signed(r, 0, 7), y = signed(r, 0, 7), t: At[] = square ? [[x, y], [x + a, y + b], [x + a - b, y + b + a], [x - b, y + a]] : [[x - a, y], [x, y - b], [x + a, y], [x, y + b]]; return t.every((p) => big(p, 9)) && corners(t).length <= (square ? 46 : 45) ? t : null })
         return { q: `A ${square ? 'square' : 'rhombus'} has corners ${corners(ps)}. What is its perimeter${RADICAL}?`, v: { a, b, n, square: Number(square) }, text: surd(4, n), form: 'radical', exact: true }
       },
       steps(v) { const [k, j] = outOf(v.n); return ['All four sides are the same length, so find one.', `Each goes ${v.square ? `${v.a} one way and ${v.b} the other` : `${v.a} across and ${v.b} up or down`}: ${m(`√(${v.a}^2 + ${v.b}^2) = √${v.n}${k > 1 ? ` = ${k}√${j}` : ''}`)}.`, `Four of them: ${m(`4 · ${surd(1, v.n)} = ${surd(4, v.n)}`)}.`] },

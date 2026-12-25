@@ -103,7 +103,12 @@ function figureWords(d: Figure): string {
   const told = (what: string, text: string, marks = '') => (count(marks, 'n') ? `${what} is numbered ${text}` : /\d/.test(text) ? `${what} is ${text}` : `${what} is marked ${text}`)
   for (const [on, text, marks] of d.sides) if (text) out.push(`${told(on, text, marks)}.`)
   for (const [on, text, marks] of angles) if (count(marks, '#')) out.push(`Angle ${angle(on)} is a right angle.`); else if (text) out.push(`${told(`Angle ${angle(on)}`, text, marks)}.`)
-  for (const [a, b, text] of d.arcs ?? []) out.push(`${told(`The arc from ${a} to ${b}`, text)}.`)
+  for (const [a, b, text] of d.arcs ?? []) {
+    // Two arcs join any two places, so say which: by the ones on it, or by one that isn't.
+    const [o, r] = d.circle!, way = (n: string) => heading([d.at[o][0], -d.at[o][1]], [d.at[n][0], -d.at[n][1]]), size = turnTo(way(a), way(b))
+    const others = Object.keys(d.at).filter((n) => named(n) && n !== a && n !== b && Math.abs(Math.hypot(d.at[n][0] - d.at[o][0], d.at[n][1] - d.at[o][1]) - r) < r * 0.01), on = others.filter((n) => turnTo(way(a), way(n)) < size)
+    out.push(`${told(`The arc from ${a} to ${b}${on.length ? `, through ${list(on)},` : others.length ? `, not through ${list(others)},` : ''}`, text)}.`)
+  }
   const alike = (xs: readonly (readonly [string, string])[]) => [...new Set(xs.map(([, k]) => k))].filter(Boolean).map((k) => xs.filter((x) => x[1] === k).map(([n]) => n)).filter((g) => g.length > 1)
   for (const g of alike(d.sides.map(([on, , m]) => [on, '|'.repeat(count(m, '|'))]))) out.push(`${list(g)} are marked equal.`)
   for (const g of alike(angles.map(([on, , m]) => [angle(on), '('.repeat(count(m, '('))]))) out.push(`Angles ${list(g)} are marked equal.`)
