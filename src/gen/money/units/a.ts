@@ -1,7 +1,7 @@
 // Getting paid, and the taxes on pay.
 
 import { cent, count, dollars, skill, usd, num, type Maker, type Unit } from '../../plain/kit.ts'
-import { FICA, FORM_1099, INCOME, OVERTIME, SELF, taxOn, WAGE, YEAR } from '../year.ts'
+import { FICA, FORM_1099, INCOME, OVERTIME, SELF, taxOn, TIPS, WAGE, YEAR } from '../year.ts'
 
 const NAMES = ['Sam', 'Riley', 'Noor', 'Kai', 'Robin', 'Ari', 'Lee', 'Dana'] as const
 /** A pay rate to the quarter. */
@@ -142,7 +142,7 @@ A notice on the wall of a warehouse, in a state with no overtime rules of its ow
   }),
   skill({
     id: 'mo.tips', title: 'Tips', facts: 'wage tips',
-    idea: `Federal law sets a lowest hourly wage: ${usd(WAGE.least, true)} for ${YEAR}. Many states set a higher one, and then the higher one counts. For a job with regular tips, an employer may pay as little as ${usd(WAGE.tipped, true)} an hour in wages, but only if tips bring it up to the minimum. If they don’t, the employer has to make up the difference. Tips are income, so they’re taxed like pay.`,
+    idea: `Federal law sets a lowest hourly wage: ${usd(WAGE.least, true)} for ${YEAR}. Many states set a higher one, and then the higher one counts. For a job with regular tips, an employer may pay as little as ${usd(WAGE.tipped, true)} an hour in wages, but only if tips bring it up to the minimum. If they don’t, the employer has to make up the difference. Tips count as income, so they’re reported.`,
     hint: `Wages plus tips have to reach the minimum for every hour. If they fall short, the employer pays the rest.`,
     example: `| Hours | 5
 | Wages at ${usd(WAGE.tipped, true)} | ${usd(WAGE.tipped * 5, true)}
@@ -179,11 +179,11 @@ A state’s minimum wage is $11 an hour. The federal one is ${usd(WAGE.least, tr
 > When a state’s number is higher, it’s the one that counts, and any job may pay more than that.
 @all tips-are tips
 ? What’s true of tips?
-= They count as income for taxes
+= They count as income, and have to be reported
 = Cash ones count too
+= Through ${TIPS.until}, a deduction can take the income tax off many of them
 - They’re a gift, so nobody has to report them ~ Tips are pay for work, however they arrive.
-- An employer can pay less than ${usd(WAGE.tipped, true)} if tips are good ~ ${usd(WAGE.tipped, true)} is the least in wages under federal law, whatever the tips.
-> Tips are earned, so they’re taxed. The wage underneath still has its own floor.
+> “No tax on tips” is a deduction for up to ${usd(TIPS.most)} a year. Social Security and Medicare still come off.
 @choose slow wage tips
 Over a slow week, a server’s wage and tips together come to $6 an hour. The minimum there is ${usd(WAGE.least, true)}.
 ? What should happen?

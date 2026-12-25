@@ -25,6 +25,8 @@ export const INCOME = {
 export const FORM_1099 = 2_000
 /** By the hour, under federal law. https://www.dol.gov/agencies/whd/minimum-wage/faq, read December 25, 2026. */
 export const WAGE = { least: 7.25, tipped: 2.13, youth: 4.25, youthDays: 90, youthUnder: 20 } as const
+/** Income tax can be taken off this much in tips a year, through 2028. The other two taxes stay. https://www.irs.gov/taxtopics/tc761, read December 25, 2026. */
+export const TIPS = { most: 25_000, until: 2028 } as const
 /** Hours a week before overtime. https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay, read December 25, 2026. */
 export const OVERTIME = { after: 40, times: 1.5 } as const
 

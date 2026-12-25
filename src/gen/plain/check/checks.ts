@@ -13,7 +13,7 @@ const SEEDS = 400
 const words = (s: string): number => s.split(/\s+/).filter(Boolean).length
 const face = (p: Problem): string => JSON.stringify([p.kind, p.scene, p.ask, p.options.map((o) => o.text).sort()])
 /** Words that make a claim too big to be true, and ones that make it safe. */
-const ABSOLUTE = /\b(always|never|only|all|none|every|nobody|no one|everyone|anything|nothing|impossible|must)\b/i, CAREFUL = /\b(usually|often|may|might|could|likely|probably|sometimes|generally|tends?|about)\b/i
+const ABSOLUTE = /\b(always|never|only|all|none|every|nobody|no one|everyone|anything|nothing|impossible|must)\b/i, CAREFUL = /\b(?:(?:usually|often|may|might|could|likely|probably|sometimes|generally|tends?)\b|about (?:\d|as |half|the same))/i
 const BANNED = /\ball of the above|none of the above|both a and b|\bneither of\b/i
 /** The voice of a brochure, a textbook or a machine; and pronouns nobody gave. */
 const VOICE = /—|\b(delve|leverage|utilize|crucial|pivotal|robust|seamless|empower|unlock|navigate the|landscape|journey|it is important to note|in today’s (?:world|age|fast)|game.changer|dive in|furthermore|moreover|whilst|colour|favour|organise|realise|behaviour|centre|cheque)\b|great job|well done/i
