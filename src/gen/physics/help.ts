@@ -16,13 +16,14 @@ const tidy = (s: string): string => s.replace(/\b(a) (?=8|1[18](?!\d))/gi, '$1n 
 interface Told { scene?: Scene; ask: string; slips?: readonly (readonly [number, string])[]; why: string; look?: string }
 /**
  * A question with a number to work out. `draw` gives what's printed, `value`
- * the exact answer, and `tell` the words, with the rounded answer as it's shown.
+ * the exact answer, and `tell` the words. It gets the answer as it's shown: "about
+ * 26.4" where it was rounded.
  */
 export const sum = <T,>(name: string, places: 0 | 1 | 2, unit: string, draw: (r: Rng) => T, value: (t: T) => number, tell: (t: T, shown: string) => Told): Maker => [name, (r): Draft => {
   let t = draw(r)
   for (let i = 0; !clear(value(t), places); i++) { if (i > 300) throw new Error(`${name}: no fair numbers`); t = draw(r) }
-  const v = to(value(t), places), { ask, slips = [], scene, why, look } = tell(t, num(v)), seen = new Set([v])
-  const apart = slips.map(([x, why]) => [to(x, places), why] as const).filter(([x]) => !seen.has(x) && seen.add(x))
+  const exact = value(t), v = to(exact, places), { ask, slips = [], scene, why, look } = tell(t, Math.abs(exact - v) > 1e-9 ? `about ${num(v)}` : num(v)), seen = new Set([v])
+  const apart = slips.map(([x, why]) => [to(x, places), why] as const).filter(([x], i) => (x !== 0 || slips[i][0] === 0) && !seen.has(x) && seen.add(x))
   return { ...(scene ? { scene: { ...scene, ...(scene.text ? { text: scene.text.map(tidy) } : {}) } } : {}), ...(look ? { look } : {}), why: tidy(why), ask: `${tidy(ask)} ${ROUND[places]}`, num: count(v, unit, places), slips: apart }
 }]
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import sources from '../../../data/lessons/physics.json'
+import { picture } from '../../diagram/draw.ts'
 import { checkBank, spoken } from '../plain/check/checks.ts'
 import { kindsOf } from '../plain/problem.ts'
 import { CHECK_PHYSICS } from './check.ts'
@@ -20,10 +21,18 @@ describe('a number to work out', () => {
   it('is never zero, below zero, or a mile long', () => {
     for (const p of some) if (p.num) { expect(p.num.value, `${p.skill}/${p.maker} ${p.seed}`).toBeGreaterThan(0); expect(String(p.num.value).replace(/\D/g, '').length, `${p.skill}/${p.maker} ${p.num.value}`).toBeLessThanOrEqual(6) }
   })
-  it('has at least two slips that aren’t the answer, in nearly every one', () => {
+  it('has a slip that isn’t the answer, in nearly every one', () => {
     for (const p of some) for (const [x] of p.slips) expect(x, `${p.skill}/${p.maker} ${p.seed}`).not.toBe(p.num ? p.num.value : p.words[0])
     const with1 = some.filter((p) => p.num && p.slips.length > 0).length, all = some.filter((p) => p.num).length
     expect(with1 / all).toBeGreaterThan(0.95)
+  })
+})
+
+describe('a graph', () => {
+  it('can be drawn, with every point on a line across or halfway to one', () => {
+    const charts = some.flatMap((p) => (p.scene.chart?.kind === 'chart' ? [p.scene.chart] : []))
+    expect(charts.length).toBeGreaterThan(100)
+    for (const c of charts) { expect(JSON.stringify(picture(c))).not.toMatch(/null,null|NaN/); for (const v of c.values) expect(Number.isInteger(2 * v / c.step!)).toBe(true) }
   })
 })
 
