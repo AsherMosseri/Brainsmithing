@@ -1,0 +1,34 @@
+// How a sum in Physics is made: numbers drawn until the answer isn't on the edge
+// between two roundings, how to round said every time, and its unit shown.
+
+import { count, num, type Draft, type Maker, type Scene } from '../plain/kit.ts'
+import type { Rng } from '../../engine/rng.ts'
+
+/** To so many places. The draw has kept halves away, so there's one way to round. */
+export const to = (x: number, places: number): number => Math.round(x * 10 ** places) / 10 ** places
+const ROUND = ['Round to the nearest whole number.', 'Round to one decimal place.', 'Round to two decimal places.']
+/** Far enough from a half that rounding on the way can't tip it over. */
+const clear = (x: number, places: number): boolean => { const n = x * 10 ** places; return Math.abs(n - Math.floor(n) - 0.5) > 0.04 }
+
+/** "an 80 kg box", "1 meter", whatever number was drawn. */
+const tidy = (s: string): string => s.replace(/\b(a) (?=8|1[18](?!\d))/gi, '$1n ').replace(/(?<![\d.,])1 (meter|hour|minute|second|liter|amp|newton|volt|ohm)s\b/g, '1 $1')
+
+interface Told { scene?: Scene; ask: string; slips?: readonly (readonly [number, string])[]; why: string; look?: string }
+/**
+ * A question with a number to work out. `draw` gives what's printed, `value`
+ * the exact answer, and `tell` the words, with the rounded answer as it's shown.
+ */
+export const sum = <T,>(name: string, places: 0 | 1 | 2, unit: string, draw: (r: Rng) => T, value: (t: T) => number, tell: (t: T, shown: string) => Told): Maker => [name, (r): Draft => {
+  let t = draw(r)
+  for (let i = 0; !clear(value(t), places); i++) { if (i > 300) throw new Error(`${name}: no fair numbers`); t = draw(r) }
+  const v = to(value(t), places), { ask, slips = [], scene, why, look } = tell(t, num(v)), seen = new Set([v])
+  const apart = slips.map(([x, why]) => [to(x, places), why] as const).filter(([x]) => !seen.has(x) && seen.add(x))
+  return { ...(scene ? { scene: { ...scene, ...(scene.text ? { text: scene.text.map(tidy) } : {}) } } : {}), ...(look ? { look } : {}), why: tidy(why), ask: `${tidy(ask)} ${ROUND[places]}`, num: count(v, unit, places), slips: apart }
+}]
+
+/** Between two numbers, in steps: tenths by 0.1 come out as tenths. */
+export const by = (r: Rng, lo: number, hi: number, step: number): number => to(lo + step * r.int(0, Math.round((hi - lo) / step)), 3)
+/** "1 meter", "2.5 meters". */
+export const many = (n: number, unit: string): string => `${num(n)} ${unit}${n === 1 ? '' : 's'}`
+/** Said in every question that needs it. */
+export const G = 'Use g = 9.8 m/s².'
