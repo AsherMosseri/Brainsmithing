@@ -79,8 +79,9 @@ function Order({ p, a, over, type }: Fills) {
   const order = a.order ?? []
   const set = (next: number[], say: string, focus: string) => {
     flushSync(() => { type({ order: next }); setTold(say) })
-    // What was pressed has moved, so focus goes on to the next one of its kind.
-    root.current?.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true })
+    // What was pressed has moved, so focus goes on to the next one of its kind, or to Check once every word is in.
+    const el = root.current
+    ;(el?.querySelector<HTMLElement>(focus) ?? el?.closest('.screen')?.querySelector<HTMLElement>('.jv-bar .primary'))?.focus({ preventScroll: true })
   }
   const put = (i: number) => set([...order, i], `${[...order, i].map((n) => p.words[n]).join(' ')}`, '.es-bank button:not(:disabled)')
   const back = (at: number) => { const i = order[at]; set(order.filter((_, n) => n !== at), `${p.words[i]} is back`, `.es-bank [data-word="${i}"]`) }
@@ -119,4 +120,7 @@ function Over({ p, s }: { p: Problem; s: Sitting }) {
   )
 }
 /** The sentence with the right word in its gap, marked. */
-const filled = (p: Problem) => { const [before, after] = p.shown.split('___'); return <>{before}<strong>{p.key}</strong>{after}</> }
+const filled = (p: Problem) => {
+  const [before, after] = p.shown.split('___'), opens = /(^|[.?!] )[¿¡]?$/.test(before)
+  return <>{before}<strong>{opens ? p.key[0].toUpperCase() + p.key.slice(1) : p.key}</strong>{after}</>
+}

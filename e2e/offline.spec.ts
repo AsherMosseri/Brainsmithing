@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { afterASession, MONDAY } from './after-session'
 import { keptWriting } from './helpers'
 import { answerRight } from './java-answers'
+import { answerRight as answerSpanish } from './spanish-answers'
 
 // Offline: once the service worker is installed, the app opens with no
 // network at all, from its cached shell and the answers kept on the device.
@@ -51,6 +52,24 @@ test('Java opens offline, judges an answer there, and carries on after a reload'
   await page.getByRole('button', { name: 'Open the lesson' }).click()
   await page.getByRole('button', { name: /^Start the problems/ }).click()
   await answerRight(page)
+  await expect(page.locator('.verdict')).toHaveText('Right.')
+  await page.reload()
+  await page.getByRole('button', { name: 'Go on with the lesson' }).click()
+  await expect(page.locator('.verdict')).toHaveText('Right.')
+  await context.setOffline(false)
+})
+
+test('Spanish opens offline, judges an answer there, and carries on after a reload', async ({ page, context }) => {
+  await page.goto('/')
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state)).toBe('activated')
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
+  await afterASession(page, MONDAY(17))
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Spanish', exact: true }).click()
+  await page.getByRole('button', { name: 'Open the lesson' }).click()
+  await page.getByRole('button', { name: /^Start the problems/ }).click()
+  await answerSpanish(page)
   await expect(page.locator('.verdict')).toHaveText('Right.')
   await page.reload()
   await page.getByRole('button', { name: 'Go on with the lesson' }).click()

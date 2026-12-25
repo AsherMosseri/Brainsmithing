@@ -140,7 +140,9 @@ function gap(p: Problem, typed: string): Verdict {
 }
 
 /** A whole sentence. */
-function sentence(p: Problem, typed: string): Verdict {
+function sentence(p: Problem, said: string): Verdict {
+  // Being polite is never wrong.
+  const please = / ?por favor ?/, typed = p.kind !== 'order' && please.test(normal(said)) && !p.answers.some((x) => please.test(x)) ? normal(said).replace(please, ' ').trim() : said
   const got = canon(typed), key = got.join(' ')
   const all = waysOf(p)
   if (all.has(key) || extra(p, typed).some((x) => all.has(canon(x).join(' ')))) return { v: 'right', printed: [] }

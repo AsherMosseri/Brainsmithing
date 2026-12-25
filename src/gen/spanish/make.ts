@@ -45,7 +45,7 @@ export interface Answer { typed: string; order?: number[]; pick?: number }
 // ---------- a skill's sentences ----------
 
 interface Said { en: string; es: string; also?: string; why: string }
-interface Changed { ask: string; from: string; es: string; why: string }
+interface Changed { ask: string; from: string; es: string; also?: string; why: string }
 const why = (s: string): [string, string] => { const i = s.lastIndexOf(' # '); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 3).trim()] }
 const cut = (s: string, by: string): string[] => s.split(by).map((x) => x.trim())
 function said(line: string): Said {
@@ -129,9 +129,9 @@ function build(s: Skill, kind: Kind, seed: number): Problem {
     return { ...base, ask, shown, choices: rng(`${s.id}:${seed}:means`).shuffle([right, ...wrong]), key: right, answers: [right], whole: shown, target: null, why: because, rare: rareIn(shown) }
   }
   if (kind === 'change') {
-    const own = (s.change ?? []).map((line): Changed => { const [body, because] = why(line), [ask, from, es] = cut(body, ' | '); return { ask, from, es, why: because } })
+    const own = (s.change ?? []).map((line): Changed => { const [body, because] = why(line), [main, also] = cut(body, ' ~ '), [ask, from, es] = cut(main, ' | '); return { ask, from, es, ...(also ? { also } : {}), why: because } })
     const at = turn<Changed, Cellular>(seed, own, x.drill), c = 'ask' in at ? at : moved(s, at)
-    return { ...base, ask: c.ask, shown: pretty(c.from), key: modelOf(c.es), answers: expand(c.es), whole: modelOf(c.es), target: marked(c.es), why: c.why, rare: rareIn(modelOf(c.es)) }
+    return { ...base, ask: c.ask, shown: pretty(c.from), key: modelOf(c.es), answers: expand(c.es), others: c.also ? expand(c.also) : [], whole: modelOf(c.es), target: marked(c.es), why: c.why, rare: rareIn(modelOf(c.es)) }
   }
   if (kind === 'say') {
     const l = turn<Said, Cellular>(seed, x.said, x.drill)

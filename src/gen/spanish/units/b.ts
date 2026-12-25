@@ -18,7 +18,7 @@ export const TWO_VERBS: Unit = {
         'Let’s see what happens. = [«vamos a¦ir a¦vamos» ver|a ver|veamos] qué pasa # `Vamos a` is also let’s.',
         'She isn’t going to believe it. = (ella) no <lo|«va a¦ir a¦va»|creer> # `No` goes before the whole thing.',
       ],
-      change: ['Now it’s going to happen. | Hoy como con Ana. | {mañana} voy a comer con Ana # `Voy a` and the plain verb.', 'Say it about you and your friends (we). | Voy a jugar en la tarde. | vamos a jugar en la tarde # `Vamos a`.'],
+      change: ['Now it’s going to happen. | Como con Ana. | {[mañana|hoy|]} voy a comer con Ana # `Voy a` and the plain verb.', 'Say it about you and your friends (we). | Voy a jugar en la tarde. | vamos a jugar en la tarde # `Vamos a`.'],
       drill: { tense: 'pres', verbs: ['ir | a ver una película [esta noche|en la noche] | am|are|is going to watch a movie tonight', 'ir | a descansar un rato | am|are|is going to rest for a while', 'ir | a cocinar | am|are|is going to cook'] },
     },
     {
@@ -55,7 +55,7 @@ export const TWO_VERBS: Unit = {
         'He never called again. = [(él) nunca «volvió a¦volver a¦volvió» llamar|(él) no volvió a llamar (nunca)|(él) nunca más llamó|(él) no volvió a llamar (nunca) más] # `Volver a` in the past.',
         'I’m learning to drive. = estoy aprendiendo «a¦a o de¦de» manejar # `Aprender a`.',
       ],
-      change: ['Now you did it a moment ago. | Voy a comer. | acabo de comer # `Acabo de` and the plain verb.', 'Now you’re doing it again. | Leo el mensaje. | vuelvo a leer el mensaje # `Vuelvo a`.', 'Now you’re still doing it. | Estudio. | sigo estudiando # `Sigo` and the -ndo form.'],
+      change: ['Now you did it a moment ago. | Voy a comer. | acabo de comer # `Acabo de` and the plain verb.', 'Now you’re doing it again. | Leo el mensaje. | vuelvo a leer el mensaje # `Vuelvo a`.', 'Now you’re still doing it. | Estudio. | sigo estudiando ~ [todavía|aún] [estudio|estoy estudiando] # `Sigo` and the -ndo form.'],
       means: ['When did they arrive? | Acaban de llegar. | A moment ago | They’re about to # `Acabar de` looks back a moment.'],
     },
     {
@@ -172,7 +172,7 @@ export const PRONOUNS: Unit = {
         'Who told you that? = ¿quién [«te lo¦te + lo¦lo te» dijo|te dijo eso]? # `Te lo`: to you, that.',
         'I’m going to show it to them. (the video) = <se lo|voy a|enseñar> (a ellos) # In front, or joined on with an accent: `enseñárselo`.',
       ],
-      change: ['Use two pronouns. | Le di el libro a Ana. | se lo di (a Ana) # `Le` and `lo` make `se lo`.', 'Use two pronouns. | Te mando la foto. | te la mando # `La foto`: `te la`.', 'Use two pronouns. | Me contaron la historia. | me la contaron # `La historia`: `me la`.', 'Use two pronouns. | Les compramos los boletos. | se los compramos # `Les` and `los` make `se los`.'],
+      change: ['Use two pronouns. | Le di el libro a Ana. | se lo di ([a Ana|a ella]) # `Le` and `lo` make `se lo`.', 'Use two pronouns. | Te mando la foto. | te la mando # `La foto`: `te la`.', 'Use two pronouns. | Me contaron la historia. | me la contaron # `La historia`: `me la`.', 'Use two pronouns. | Les compramos los boletos. | se los compramos # `Les` and `los` make `se los`.'],
       means: ['What happened? | Se la presté. | I lent it to him or her | He or she lent it to me # The verb says who lent: `presté` is yo.'],
     },
     {
@@ -255,7 +255,7 @@ export const SELF: Unit = {
         'I had an idea. = «se me ocurrió¦se + me + ocurrir¦se me ocurrí» una idea ~ tuve una idea # The idea came to me.',
         'Diego’s car broke down. = [a Diego «se le descompuso¦se + le + descomponer¦se le descompuse» el carro|el carro de Diego se descompuso] # It broke down on him.',
       ],
-      change: ['Say it happened to us. | Se me olvidó la contraseña. | se nos olvidó la contraseña # Only the person changes: `nos`.', 'Now it’s your keys. | Se me perdió el cargador. | se me perdieron las llaves # Many: `perdieron`.', 'Now it was an accident. | Rompí el vaso. | se me rompió el vaso # `Se me rompió`: it broke on me.'],
+      change: ['Say it happened to us. | Se me olvidó la contraseña. | se nos olvidó la contraseña # Only the person changes: `nos`.', 'Now it’s your keys. | Se me perdió el cargador. | se me perdieron las llaves # Many: `perdieron`.', 'Now it was an accident. | Rompí el vaso. | se me rompió el vaso ~ se me cayó el vaso # `Se me rompió`: it broke on me.'],
       means: ['How does this sound? | Se me cayó el plato. | An accident | Something done on purpose # `Se me` says it happened to me.'],
     },
   ],

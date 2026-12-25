@@ -19,7 +19,7 @@ export const LATER: Unit = {
         'I’ve always wanted to go to Peru. = «siempre he querido¦siempre + haber + querer¦he siempre querido» ir a Perú # Nothing goes between `he` and `querido`.',
         'What have you told him? = ¿qué le [«has dicho¦haber + decir¦has decido»|dijiste]? # `Decir` is irregular: `dicho`.',
       ],
-      change: ['Say you’ve never done it. | Como sushi. | nunca he comido sushi # `He comido`.', 'Say you’ve never done it. | Veo esa serie. | nunca he visto esa serie # `He visto`.', 'Say you’ve never done it. | Vuelvo a esa playa. | nunca he vuelto a esa playa # `He vuelto`.'],
+      change: ['Say you’ve never done it. | Como sushi. | [nunca he comido sushi|no he comido sushi nunca|no he comido nunca sushi|jamás he comido sushi] ~ nunca comí sushi # `He comido`.', 'Say you’ve never done it. | Veo esa serie. | [nunca he visto esa serie|no he visto esa serie nunca|no he visto nunca esa serie|jamás he visto esa serie] ~ nunca vi esa serie # `He visto`.', 'Say you’ve never done it. | Vuelvo a esa playa. | [nunca he vuelto a esa playa|no he vuelto a esa playa nunca|no he vuelto nunca a esa playa|jamás he vuelto a esa playa] ~ nunca volví a esa playa # `He vuelto`.'],
       drill: { tense: 'have', verbs: ['ver | esa película tres veces | have|has seen that movie three times', 'hacer | ejercicio toda la semana | have|has exercised all week', 'leer | muchos libros este año | have|has read a lot of books this year', 'estar | en Puerto Rico | have|has been to Puerto Rico', 'poner | la mesa | have|has set the table'] },
     },
     {
@@ -38,7 +38,7 @@ export const LATER: Unit = {
         'I wonder where my phone is. = ¿dónde «estará¦estar¦estaré» mi celular? # Guessing about now: the future.',
         'You’ll be able to rest on Sunday. = {el domingo} [«podrás¦poder¦poderás»|vas a poder] descansar # A short stem: `podr-`.',
       ],
-      change: ['Make it a promise for tomorrow. | Te digo la verdad. | {mañana} te diré la verdad # A short stem: `dir-`.', 'Make it about next year. | Vivimos en otra ciudad. | {el próximo año} viviremos en otra ciudad # `Viviremos`.', 'Make it about tomorrow. | Salgo temprano. | {mañana} saldré temprano # A short stem: `saldr-`.'],
+      change: ['Make it a promise for tomorrow. | Te digo la verdad. | (te prometo que) {[mañana|]} te diré la verdad ~ {[mañana|]} [te voy a decir|voy a decirte] la verdad # A short stem: `dir-`.', 'Make it about next year. | Vivimos en otra ciudad. | {[el próximo año|el año próximo|el año que viene|]} viviremos en otra ciudad ~ {[el próximo año|el año próximo|el año que viene|]} vamos a vivir en otra ciudad # `Viviremos`.', 'Make it about tomorrow. | Salgo temprano. | {[mañana|]} saldré temprano ~ {[mañana|]} voy a salir temprano # A short stem: `saldr-`.'],
       means: ['What’s the speaker doing? | ¿Quién será? | Wondering who it is | Asking about next year # The future can guess about now.'],
       drill: { tense: 'fut', when: ['mañana', 'tomorrow'], verbs: ['tener | más energía | will have more energy', 'hacer | la comida | will make the food', 'salir | temprano | will leave early', 'estar | en casa todo el día | will be home all day'] },
     },
@@ -58,7 +58,7 @@ export const LATER: Unit = {
         'She said she would come. = (ella) dijo que «vendría¦venir¦venirá» # What was still ahead, seen from the past: `vendría`.',
         'My parents wouldn’t let me go. = mis [papás|padres] no me «dejarían¦dejar¦dejarán» ir # `Dejarán` is they will.',
       ],
-      change: ['Make it more polite. | ¿Me puedes traer agua? | [¿me podrías traer agua|¿podrías traerme agua]? # `Podrías`.', 'Make it more polite. | Quiero un café. | [me gustaría un café|quisiera un café|querría un café] # `Me gustaría`, or `quisiera`.', 'Make it what you would do. | Hablo con el maestro. | hablaría con el maestro # `Hablaría`.'],
+      change: ['Make it more polite. | ¿Me puedes traer agua? | [¿me podrías traer agua|¿podrías traerme agua]? # `Podrías`.', 'Make it more polite. | Quiero un café. | [me gustaría|quisiera|querría] un café # `Me gustaría`, or `quisiera`.', 'Make it what you would do. | Hablo con el maestro. | hablaría con el maestro # `Hablaría`.'],
       drill: { tense: 'cond', verbs: ['ir | a la playa todos los días | would go to the beach every day', 'comer | tacos todos los días | would eat tacos every day', 'hacer | lo mismo | would do the same thing', 'salir | más temprano | would leave earlier', 'tener | más cuidado | would be more careful'] },
     },
   ],
@@ -83,7 +83,7 @@ export const SUBJUNCTIVE: Unit = {
         'Tell him to call me. = dile que me «llame¦llamar¦llama» # Telling someone to do it: the subjunctive.',
         'Do you want me to go? = ¿quieres que (yo) [«vaya¦ir¦voy»|me vaya]? # `Ir`: `vaya`.',
       ],
-      change: ['Now you want your friend to do it. | Quiero descansar. | quiero que descanses # Two people: `que descanses`.', 'Now you want your brother to do it. | Quiero hacer la cena. | quiero que mi hermano haga la cena # From `hago`: `haga`.', 'Now they want us to do it. | Quieren jugar. | quieren que juguemos # `Juguemos`, with a plain u.'],
+      change: ['Now you want your friend to do it: tell them. | Quiero descansar. | quiero que descanses # Two people: `que descanses`.', 'Now you want your brother to do it. | Quiero hacer la cena. | quiero que mi hermano haga la cena # From `hago`: `haga`.', 'Now they want us to do it. | Quieren jugar. | (ellos) quieren que (nosotros) juguemos # `Juguemos`, with a plain u.'],
       means: ['Who’s going to cook? | Quiero que cocines. | You | I am # Two people: I want it, you do it.', 'What did they say? | Dice que vayas. | He or she tells you to go | He or she says you go there often # The subjunctive makes it a request.'],
     },
     {
@@ -102,7 +102,7 @@ export const SUBJUNCTIVE: Unit = {
         'I’m sure he’s coming. = [estoy seguro|estoy segura] [de |]que (él) [«viene¦venir¦venga»|va a venir] # No doubt: `viene`.',
         'Maybe she’s busy. = [tal vez|quizás] (ella) «[esté|está]¦estar¦sea» ocupada # After `tal vez`, either is heard. The subjunctive leaves more doubt.',
       ],
-      change: ['Say you don’t think so. | Creo que es difícil. | no creo que sea difícil # With `no creo`, `sea`.', 'Say you don’t think so. | Creo que vienen. | no creo que vengan # With `no creo`, `vengan`.', 'Now you do think so. | No creo que esté en casa. | creo que está en casa # With `creo`, `está`.', 'Say it’s possible. | Tienen razón. | es posible que tengan razón # Only possible: `tengan`.'],
+      change: ['Say you don’t think so. | Creo que es difícil. | no creo que sea difícil # With `no creo`, `sea`.', 'Say you don’t think so. | Creo que vienen. | no creo que vengan # With `no creo`, `vengan`.', 'Now you do think so. | No creo que esté en casa. | creo que está en casa # With `creo`, `está`.', 'Say it’s possible. | Tienen razón. | [es posible que|puede que|quizás|tal vez|puede ser que] tengan razón ~ [quizás|tal vez|a lo mejor] tienen razón # Only possible: `tengan`.'],
       means: ['How sure is the speaker? | Creo que está en casa. | Fairly sure | Doubtful # The plain verb: held true.', 'How sure is the speaker? | No creo que esté en casa. | Doubtful | Fairly sure # The subjunctive: in doubt.'],
     },
     {
@@ -121,7 +121,7 @@ export const SUBJUNCTIVE: Unit = {
         'I like it when you say that. = me gusta [que «digas¦decir¦dices»|cuando dices] eso # Liking what someone does: `digas`.',
         'I hope my team wins. = [[espero|ojalá] que «gane¦ganar¦gana» mi equipo|[espero|ojalá] que mi equipo gane|ojalá gane mi equipo|ojalá mi equipo gane] # Hoping: `gane`.',
       ],
-      change: ['Say you hope so. | Mi hermana llega temprano. | [espero que|ojalá que|ojalá] mi hermana llegue temprano # `Llegue`, with a u.', 'Say you’re glad. | Estás bien. | [me alegra que|me alegro de que|qué bueno que] estés bien # `Estés`.', 'Say you hope so. | El examen es fácil. | [espero que|ojalá que|ojalá] el examen sea fácil # `Sea`.', 'Say you hope so. | Hay lugar para todos. | [espero que|ojalá que|ojalá] haya lugar para todos # `Hay` turns into `haya`.'],
+      change: ['Say you hope so. | Mi hermana llega temprano. | [espero que|ojalá que|ojalá] [mi hermana llegue temprano|llegue temprano mi hermana] # `Llegue`, with a u.', 'Say you’re glad. | Estás bien. | [me alegra|me alegro de|me alegro|qué bueno|estoy [feliz|contento|contenta] de|me da gusto] que estés bien # `Estés`.', 'Say you hope so. | El examen es fácil. | [espero que|ojalá que|ojalá] el examen sea fácil # `Sea`.', 'Say you hope so. | Hay lugar para todos. | [espero que|ojalá que|ojalá] haya lugar para todos # `Hay` turns into `haya`.'],
       means: ['Is Diego here? | Me alegra que Diego esté aquí. | Yes, and I’m glad | It isn’t known # The subjunctive comes from the feeling, not from doubt.', 'Is Diego here? | Ojalá que Diego esté aquí. | It isn’t known | Yes, and I’m glad # `Ojalá` is only hoping.'],
     },
     {
@@ -141,7 +141,7 @@ export const SUBJUNCTIVE: Unit = {
         'As soon as it stops raining, we’ll go out. = en cuanto «deje¦dejar¦deja» de llover, [salimos|vamos a salir|saldremos] # Still ahead: `deje`.',
       ],
       means: ['Has it happened yet? | Cuando vengas, te lo enseño. | No, it’s still ahead | Yes, it happens often # `Vengas`: still ahead.', 'Has it happened before? | Cuando vienes, comemos bien. | Yes, it happens often | No, it’s still ahead # `Vienes`: a habit.'],
-      change: ['Now it’s still ahead. | Siempre me llama cuando sale. | [me va a llamar|me llamará|va a llamarme] cuando salga # From `salgo`: `salga`.', 'Now someone else is meant to understand: you. | Lo explico para entender. | lo explico para que entiendas # Two people: `para que`.', 'Now it’s about tomorrow. | Cuando termino, descanso. | [cuando termine, [voy a descansar|descansaré|descanso]|mañana cuando termine, [voy a descansar|descansaré]] # Still ahead: `termine`.'],
+      change: ['Now it’s still ahead. | Siempre me llama cuando sale. | (siempre) [me va a llamar|me llamará|va a llamarme] cuando salga # From `salgo`: `salga`.', 'Now someone else is meant to understand: you. | Lo explico para entender. | (te) lo explico para que (tú) [entiendas|lo entiendas] # Two people: `para que`.', 'Now it’s about tomorrow. | Cuando termino, descanso. | [cuando termine, [voy a descansar|descansaré|descanso]|mañana cuando termine, [voy a descansar|descansaré]] # Still ahead: `termine`.'],
     },
   ],
 }
@@ -186,7 +186,7 @@ export const NATURAL: Unit = {
         'I missed the bus. That’s why I’m late. = [perdí|se me fue] el autobús, «por eso¦a link¦porque» [llegué|llego] tarde # The result: `por eso`.',
         'Since it was late, we took a taxi. = «como¦a link¦por qué» [era|ya era] tarde, tomamos un taxi # A reason that comes first: `como`.',
       ],
-      change: ['Join them with `aunque`. | Tengo sueño. Voy a terminar la tarea. | [aunque tengo sueño, voy a terminar la tarea|voy a terminar la tarea aunque tengo sueño|voy a terminar la tarea, aunque tenga sueño|aunque tenga sueño, voy a terminar la tarea] # `Aunque` goes with the surprise.', 'Join them with `porque`. | Me voy. Es tarde. | me voy porque es tarde # `Porque` goes before the reason.', 'Join them with `así que`. | Perdí mis llaves. No pude entrar. | perdí mis llaves, así que no pude entrar # `Así que` goes before the result.', 'Join them with `sino`. | No es café. Es té. | no es café sino té # The verb isn’t said twice.'],
+      change: ['Join them with `aunque`. | Tengo sueño. Voy a terminar la tarea. | [aunque tengo sueño, voy a terminar la tarea|voy a terminar la tarea aunque tengo sueño|voy a terminar la tarea, aunque tenga sueño|aunque tenga sueño, voy a terminar la tarea] # `Aunque` goes with the surprise.', 'Join them with `porque`. | Me voy. Es tarde. | [me voy porque es tarde|porque es tarde, me voy] # `Porque` goes before the reason.', 'Join them with `así que`. | Perdí mis llaves. No pude entrar. | perdí mis llaves, así que no pude entrar # `Así que` goes before the result.', 'Join them with `sino`. | No es café. Es té. | no es café sino té # The verb isn’t said twice.'],
       means: ['What’s `o sea` doing here? | Es mi tía, o sea, la hermana de mi mamá. | Explaining what was just said | Adding someone else # `O sea` is that is, I mean.'],
     },
     {
@@ -206,7 +206,7 @@ export const NATURAL: Unit = {
         'A table for four, please. = una mesa «para¦por o para¦por» cuatro, por favor # Who it’s for: `para`.',
         'I’m allergic to peanuts. = soy [alérgico|alérgica] [«a¦a, de o con¦de» [los cacahuates|los maníes|cacahuates|los cacahuetes]|al maní] # `Alérgico a`.',
       ],
-      change: ['Say it to a waiter (usted). | ¿Me traes otra servilleta? | ¿me trae otra servilleta? # Usted: `trae`.', 'Make it politer. | Quiero un jugo de naranja. | [quisiera|me gustaría|me da|me trae|podría darme] un jugo de naranja # `Quisiera` or `me da`.'],
+      change: ['Say it to a waiter (usted). | ¿Me traes otra servilleta? | ¿me trae otra servilleta? # Usted: `trae`.', 'Make it politer. | Quiero un jugo de naranja. | [quisiera|me gustaría|[me da|me trae]|[podría|puede|podrías|puedes] [darme|traerme]|me [podría|puede|podrías|puedes] [dar|traer]] un jugo de naranja # `Quisiera` or `me da`.'],
       means: ['What’s the waiter asking? | ¿Para comer aquí o para llevar? | Whether you’re eating here | Whether you want dessert # `Para llevar` is to go.', 'What’s the waiter asking? | ¿Algo más? | Whether you want anything else | Whether it was too much # `Algo más` is something else.'],
     },
     {
@@ -245,7 +245,7 @@ export const NATURAL: Unit = {
         'You’re from Peru, right? = eres de Perú, ¿«[verdad|no|cierto]¦right¦derecho»? # To check: `¿verdad?` or `¿no?`.',
       ],
       means: ['What’s the person asking for? | ¿Mande? | For you to say it again | For you to send something # In Mexico, `¿mande?` is a polite “sorry?”.', 'What’s the person doing? | A ver, este… | Buying time to think | Asking to see something # Like “let’s see, um”.', 'What’s the person asking? | ¿A qué te refieres? | What you mean | Where you’re going # `Referirse a` is to mean.'],
-      change: ['Say it to your teacher (usted). | ¿Puedes hablar más despacio? | ¿[puede|podría] hablar más despacio? # Usted: `puede`.', 'Say it to your teacher (usted). | ¿Me explicas esto? | ¿me explica esto? # Usted: `explica`.'],
+      change: ['Say it to your teacher (usted). | ¿Puedes hablar más despacio? | ¿[puede|podría] hablar más despacio? # Usted: `puede`.', 'Say it to your teacher (usted). | ¿Me explicas esto? | ¿[me explica|me puede explicar|puede explicarme|me podría explicar|podría explicarme] esto? # Usted: `explica`.'],
     },
     {
       id: 'es.g.disagree', title: 'Agreeing, and politely not',
@@ -264,7 +264,7 @@ export const NATURAL: Unit = {
         'I’m not sure. = no «estoy¦ser o estar¦soy» [seguro|segura] # How you are about it now: `estoy`.',
         'What do you think? = ¿[(tú) qué «[piensas|opinas|crees]¦pensar u opinar¦pienses»|qué te parece|qué piensas tú|qué opinas tú]? # Asking what someone thinks.',
       ],
-      change: ['Say the opposite. | Estoy de acuerdo. | no estoy de acuerdo # `No` goes before the verb.', 'Say it more softly, with `me parece que`. | Es muy caro. | me parece que es muy caro # `Me parece que`.'],
+      change: ['Say the opposite. | Estoy de acuerdo. | no estoy de acuerdo (contigo) # `No` goes before the verb.', 'Say it more softly, with `me parece que`. | Es muy caro. | me parece que es muy caro # `Me parece que`.'],
       means: ['Does the person like it? | A mí tampoco. | No, and neither does the other person | Yes, and so does the other person # `Tampoco` goes along with a no.', 'What’s the answer? | ¡Claro que sí! | Of course | Clearly not # `Claro que sí` is a strong yes.', 'How sure is the person? | A lo mejor voy. | Maybe they’ll go | They’re going, for the best # `A lo mejor` is maybe.'],
     },
     {
@@ -283,7 +283,7 @@ export const NATURAL: Unit = {
         'It was the best day of the summer. = fue el mejor día «del¦de o en¦en el» verano # The whole day, looked back on: `fue`. And after the most, `de`.',
         'I couldn’t believe it. = [no lo «podía¦poder¦puedo» creer|no podía creerlo|no lo pude creer|no pude creerlo] # How it was in that moment: `podía`.',
       ],
-      change: ['Tell what Ana said. | Ana: Tengo hambre. | Ana [me dijo|dijo] que tenía hambre # `Tengo` turns into `tenía`.', 'Tell what Diego said. | Diego: No quiero ir. | Diego [me dijo|dijo] que no quería ir # `Quiero` turns into `quería`.', 'Tell it as it happened yesterday. | De repente suena el teléfono. | [de repente sonó el teléfono|sonó el teléfono de repente|ayer de repente sonó el teléfono] # An event: `sonó`.'],
+      change: ['Tell what Ana said. | Ana: Tengo hambre. | (Ana) [me dijo|dijo] que tenía hambre ~ Ana [dice|me dice|dijo|me dijo] que tiene hambre # `Tengo` turns into `tenía`.', 'Tell what Diego said. | Diego: No quiero ir. | (Diego) [me dijo|dijo] que no quería ir ~ Diego [dice|me dice|dijo|me dijo] que no quiere ir # `Quiero` turns into `quería`.', 'Tell it as it happened yesterday. | De repente suena el teléfono. | [de repente sonó el teléfono|sonó el teléfono de repente|ayer de repente sonó el teléfono] # An event: `sonó`.'],
       means: ['How is the listener reacting? | ¡No me digas! | Surprised | Asking you to stop talking # Like “no way!”.', 'What’s the speaker doing? | Fíjate que ayer vi a tu primo. | Starting a story | Asking you to look at something # `Fíjate que` is “guess what”.'],
     },
   ],

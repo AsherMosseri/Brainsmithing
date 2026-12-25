@@ -1,5 +1,5 @@
 # Answers someone might type, by hand, with the verdict each should get: right, note (right, with an accent to watch), form, slip, unsure or miss.
-# "= skill | the English the question starts with" opens a sentence to say; "+ skill | …" opens a gap to fill.
+# "= skill | the English the question starts with" opens a sentence to say; "+ skill | …" opens a gap to fill, and "~ skill | …" one to change, by the Spanish it starts from.
 = es.g.have-to | I have to go
 right: tengo que irme
 right: Me tengo que ir.
@@ -280,3 +280,37 @@ miss: empeza
 + es.g.accents | The gift
 right: mí
 miss: mi
+~ es.g.going-to | Como con Ana
+right: mañana voy a comer con Ana
+right: voy a comer con Ana hoy
+right: Voy a comer con Ana.
+miss: voy comer con Ana
+~ es.g.preterite | Hoy desayuno
+right: ayer desayuné temprano
+right: desayuné temprano
+miss: ayer desayunó temprano
+miss: ayer desayuno temprano
+~ es.g.imperfect | Juego en el parque
+right: cuando era niño, jugaba en el parque
+right: de niña jugaba en el parque
+miss: jugué en el parque de niño
+~ es.g.future | Salgo temprano
+right: saldré temprano mañana
+form: mañana voy a salir temprano
+miss: mañana saliré temprano
+~ es.g.telling | Ana: Tengo hambre
+right: Ana me dijo que tenía hambre
+right: dijo que tenía hambre
+form: Ana dijo que tiene hambre
+~ es.g.ordering | Quiero un jugo
+right: ¿me puede traer un jugo de naranja, por favor?
+right: quisiera un jugo de naranja
+~ es.g.command-tu | Tienes que venir
+right: ven temprano
+miss: viene temprano
+~ es.g.command-not | Abre la ventana
+right: no abras la ventana, por favor
+miss: no abres la ventana
+~ es.g.want-you-to | Quieren jugar
+right: ellos quieren que nosotros juguemos
+miss: quieren que jugamos

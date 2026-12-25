@@ -62,7 +62,7 @@ for (const u of UNITS) describe(u.title, () => {
 describe('the Spanish itself', () => {
   /** Every sentence that's shown or taken as right, with where it's from. */
   const all: [string, string][] = SKILLS.flatMap((s) => [
-    ...s.examples.map((x) => x.split(' = ')[0]), ...s.lines.flatMap((x) => spanish(x).split(' ~ ').flatMap(expand)), ...(s.change ?? []).flatMap((x) => [changed(x)[1], ...expand(changed(x)[2])]), ...(s.means ?? []).map((x) => body(x).split(' | ')[1]),
+    ...s.examples.map((x) => x.split(' = ')[0]), ...s.lines.flatMap((x) => spanish(x).split(' ~ ').flatMap(expand)), ...(s.change ?? []).flatMap((x) => [changed(x)[1], ...changed(x)[2].split(' ~ ').flatMap(expand)]), ...(s.means ?? []).map((x) => body(x).split(' | ')[1]),
     ...(s.drill ? Array.from({ length: 2 * amount(s, 'say') }, (_, i) => problem(s.id, 'say', i).answers).flat() : []),
   ].map((x): [string, string] => [x, s.id]))
   it('uses only words the page knows, so none is a typing slip and each has a meaning', () => {

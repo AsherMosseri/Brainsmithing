@@ -20,7 +20,7 @@ export const PAST: Unit = {
         'I lost my jacket at school. = [«perdí¦perder¦pierdí» mi chamarra|se me perdió [la|mi] chamarra] en la escuela # The stem doesn’t change here: `perdí`.',
         'They sold their house. = (ellos) «vendieron¦vender¦venden» su casa # `Venden` is now.',
       ],
-      change: ['Now it was yesterday. | Hoy desayuno temprano. | {ayer} desayuné temprano # `Desayuné`, with an accent.', 'Now it was yesterday. | Mi mamá trabaja hasta tarde. | {ayer} mi mamá trabajó hasta tarde # `Trabajó`, with an accent.', 'Now it was last night. | Vemos una película. | {anoche} vimos una película # `Vimos`.'],
+      change: ['Now it was yesterday. | Hoy desayuno temprano. | {[ayer|]} desayuné temprano # `Desayuné`, with an accent.', 'Now it was yesterday. | Mi mamá trabaja hasta tarde. | {[ayer|]} mi mamá trabajó hasta tarde # `Trabajó`, with an accent.', 'Now it was last night. | Vemos una película. | {[anoche|ayer en la noche|]} vimos una película # `Vimos`.'],
       means: ['Who worked? | Trabajó mucho. | Someone else: he, she or usted | I did # `Trabajó` is he or she. I would be `trabajé`.', 'When? | Trabajo mucho. | Now, in general | In the past # Without an accent, `trabajo` is I work.', 'Who called? | Llamé a Elena. | I did | Elena did # `Llamé` is yo, and the `a` marks Elena as the one called.', 'When do we eat? | Comimos a las dos. | We already did | We usually do # `Comemos` would be now.'],
       drill: { tense: 'pret', when: ['ayer', 'yesterday'], verbs: ['ayudar | en la cocina | helped in the kitchen', 'correr | tres millas | ran three miles', 'escribir | un cuento | wrote a story', 'cenar | tarde | had dinner late', 'perder | el autobús | missed the bus'] },
     },
@@ -41,7 +41,7 @@ export const PAST: Unit = {
         'I practiced the piano for an hour. = «practiqué¦practicar¦practicé» (el) piano [una hora|por una hora|durante una hora] # C turns into qu before e: `practiqué`.',
         'I crossed the street. = «crucé¦cruzar¦cruzé» la calle # Z turns into c before e: `crucé`.',
       ],
-      change: ['Say it about yourself. | Diego llegó temprano. | llegué temprano # `Llegué`, with a u.', 'Say it about yourself. | Ana empezó el proyecto. | empecé el proyecto # `Empecé`, with a c.', 'Say it about yourself. | Marcos explicó el problema. | expliqué el problema # `Expliqué`, with qu.', 'Now it was yesterday. | Pago los boletos. | {ayer} pagué los boletos # `Pagué`, with a u.'],
+      change: ['Say it about yourself. | Diego llegó temprano. | llegué temprano # `Llegué`, with a u.', 'Say it about yourself. | Ana empezó el proyecto. | empecé el proyecto # `Empecé`, with a c.', 'Say it about yourself. | Marcos explicó el problema. | expliqué el problema # `Expliqué`, with qu.', 'Now it was yesterday. | Pago los boletos. | {[ayer|]} pagué los boletos # `Pagué`, with a u.'],
       drill: { tense: 'pret', who: ['yo', 'él', 'tú'], when: ['ayer', 'yesterday'], verbs: ['llegar | a tiempo | got there on time', 'practicar | con el equipo | practiced with the team', 'pagar | la cuenta | paid the bill', 'comenzar | un libro nuevo | started a new book'] },
     },
     {
@@ -82,7 +82,7 @@ export const PAST: Unit = {
         'We were at the beach all day. = «estuvimos¦estar¦estamos» {todo el día} en la playa # `Estar`: `estuv-`, for a stretch that’s over.',
         'They didn’t want to come. = (ellos) no «quisieron¦querer¦querieron» venir # `Querer`: `quis-`.',
       ],
-      change: ['Now it was yesterday. | Hago la tarea. | {ayer} hice la tarea # `Hice`.', 'Now it was yesterday. | Tenemos examen. | {ayer} tuvimos examen # `Tuvimos`.', 'Now it was yesterday. | Mis amigos vienen a mi casa. | {ayer} mis amigos vinieron a mi casa # `Vinieron`.', 'Now it was yesterday. | No puedo ir. | {ayer} no pude ir # `Pude`.'],
+      change: ['Now it was yesterday. | Hago la tarea. | {[ayer|]} hice la tarea # `Hice`.', 'Now it was yesterday. | Tenemos examen. | {[ayer|]} tuvimos examen # `Tuvimos`.', 'Now it was yesterday. | Mis amigos vienen a mi casa. | {[ayer|]} mis amigos vinieron a mi casa # `Vinieron`.', 'Now it was yesterday. | No puedo ir. | {[ayer|]} no pude ir # `Pude`.'],
       drill: { tense: 'pret', verbs: ['hacer | un pastel | made a cake', 'tener | mucha suerte | had a lot of luck', 'poner | la mesa | set the table', 'traer | los refrescos | brought the sodas', 'decir | la verdad | told the truth', 'estar | [allí|ahí|allá] toda la tarde | was|were|was there all afternoon'] },
     },
     {
@@ -121,7 +121,7 @@ export const PAST: Unit = {
         'They went to the park every Sunday. = (ellos) «iban¦ir¦van» al parque [todos los domingos|cada domingo|los domingos] # Again and again: `iban`.',
         'I didn’t know that. = no [«sabía¦saber¦sabia» eso|lo sabía] # The accent on the í splits it: `sabía`.',
       ],
-      change: ['Say what you used to do as a kid. | Juego en el parque. | {de [niño|niña|chico|chica]} jugaba en el parque # `Jugaba`.', 'Say how it was before. | Vamos a la playa los domingos. | {antes} íbamos a la playa los domingos # `Íbamos`.', 'Say how it was before. | Hay un cine en mi calle. | {antes} había un cine en mi calle # `Había`, for one or many.'],
+      change: ['Say what you used to do as a kid. | Juego en el parque. | {[de [niño|niña|chico|chica]|cuando era [niño|niña|chico|chica]|]} jugaba en el parque # `Jugaba`.', 'Say how it was before. | Vamos a la playa los domingos. | {[antes|]} íbamos a la playa los domingos # `Íbamos`.', 'Say how it was before. | Hay un cine en mi calle. | {[antes|]} había un cine en mi calle # `Había`, for one or many.'],
       drill: { tense: 'imp', when: ['antes', 'before'], verbs: ['vivir | en otra ciudad | lived in another city', 'jugar | en ese parque | used to play in that park', 'ir | a la escuela en autobús | used to go to school by bus', 'comer | en la cafetería | used to eat in the cafeteria'] },
     },
     {
@@ -142,7 +142,7 @@ export const PAST: Unit = {
         'When I arrived, everyone was already eating. = cuando «llegué¦llegar¦llegaba», [todos ya|ya todos] [estaban comiendo|comían] # Arriving happened: `llegué`.',
       ],
       means: ['Which part is the scene? | Llovía cuando llegó el autobús. | The rain | The bus arriving # The imperfect sets the scene: `llovía`.', 'What’s this about? | Los sábados jugábamos en el parque. | A habit | One Saturday # The imperfect and `los sábados`: again and again.', 'What’s this about? | El sábado jugamos en el parque. | One Saturday | A habit # The preterite and `el sábado`: once.', 'Did the person get to call? | Iba a llamarte. | It isn’t said, and probably not | Yes # `Iba a` is what was going to happen.'],
-      change: ['Now it’s a habit from back then. | Ayer comí pizza. | {los viernes} comía pizza # Again and again: `comía`.', 'Now it happened once, yesterday. | Los domingos íbamos al lago. | {ayer} fuimos al lago # Once: `fuimos`.'],
+      change: ['Now it was every Friday, back then. | Ayer comí pizza. | {(todos) los viernes} comía pizza # Again and again: `comía`.', 'Now it happened once, yesterday. | Los domingos íbamos al lago. | {[ayer|]} fuimos al lago # Once: `fuimos`.'],
     },
     {
       id: 'es.g.ago', title: 'Hace dos años',
@@ -204,7 +204,7 @@ export const MIXED: Unit = {
         'My phone is worse than yours. = mi celular es «peor¦peor o más malo¦más peor» que [el tuyo|tu celular] # `Peor` already has the “more” in it.',
         'He eats more than I do. = (él) come más «que¦que, de o como¦de» yo # `Más que yo`, with no word for “do”.',
       ],
-      change: ['Say they’re the same (tan … como). | Ana es más alta que Elena. | Ana es tan alta como Elena # `Tan … como`.', 'Say it the other way around, with `menos`. | Este libro es más interesante que ese. | [ese libro|ese] es menos interesante que [este|este libro] # `Menos … que`.', 'Say it’s the most in the class. | Diego es rápido. | Diego es el más rápido de la clase # `El más … de`.'],
+      change: ['Say they’re the same (tan … como). | Ana es más alta que Elena. | Ana es tan alta como Elena # `Tan … como`.', 'Say it the other way around, with `menos`. | Este libro es más interesante que ese. | [ese libro|ese] es menos interesante que [este|este libro] # `Menos … que`.', 'Say it’s the most in the class. | Diego es rápido. | (Diego) es el más rápido de [la|su] clase # `El más … de`.'],
     },
     {
       id: 'es.g.know', title: 'Saber or conocer',
@@ -259,7 +259,7 @@ export const MIXED: Unit = {
         'We don’t have milk or sugar. = no tenemos (ni) leche «ni¦ni u o¦o» azúcar # After a no, “or” is `ni`.',
         'I don’t play soccer anymore. = «ya no¦not anymore¦no más» juego (al) fútbol # `Ya no` is not anymore.',
       ],
-      change: ['Say the opposite. | Siempre llego tarde. | [nunca llego tarde|no llego tarde nunca|no llego nunca tarde] # `Nunca`.', 'Say the opposite. | Hay alguien en la puerta. | no hay nadie en la puerta # `Nadie`.', 'Say the opposite. | Compré algo. | no compré nada # `Nada`.', 'Start with `no`. | Nadie llamó. | no llamó nadie # With `no` in front, `nadie` goes after.'],
+      change: ['Say the opposite. | Siempre llego tarde. | [nunca llego tarde|no llego tarde nunca|no llego nunca tarde|jamás llego tarde] # `Nunca`.', 'Say the opposite. | Hay alguien en la puerta. | no hay nadie en la puerta # `Nadie`.', 'Say the opposite. | Compré algo. | no compré nada # `Nada`.', 'Start with `no`. | Nadie llamó. | no (me) llamó nadie # With `no` in front, `nadie` goes after.'],
     },
   ],
 }
