@@ -1,0 +1,37 @@
+/* Money, Clear thinking and How computers work (src/ui/plain), on top of what
+   the lesson pages share. */
+
+.pn > * { margin-top: 12px; }
+.pn-text { max-width: 34em; font-family: var(--font-read); font-size: 1.15rem; line-height: 1.5; text-wrap: pretty; }
+.pn-do { color: var(--mute); }
+.pn-code { padding: 0 3px; background: var(--surface); border-radius: 3px; font-family: var(--mono); font-size: .94em; overflow-wrap: anywhere; }
+.pn-pre { max-width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: .95rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A pay slip, a receipt, a source card. */
+.pn-rows { width: 100%; max-width: 30em; background: var(--surface); border: 1px solid var(--line); border-collapse: collapse; }
+.pn-rows :is(th, td) { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+.pn-rows:not(.pn-headed) th { width: 42%; color: var(--mute); }
+.pn-rows thead th { color: var(--mute); }
+.pn-headed td { font-variant-numeric: tabular-nums; }
+
+/* One, or several, or steps with their numbers. */
+.pn-options { display: grid; gap: 8px; max-width: 40em; }
+.pn-options button { display: flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 10px 14px; text-align: left; line-height: 1.4; }
+.pn-two { grid-template-columns: 1fr 1fr; max-width: 24em; }
+.pn-o { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pn-n { flex: none; min-width: 1.2em; color: var(--mute); font-variant-numeric: tabular-nums; }
+.pn-mark { flex: none; align-self: center; }
+.pn-right { color: var(--right); }
+.pn-wrong { color: var(--wrong); }
+.pn-sure { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 24em; margin-top: 8px; }
+.pn-sure button { min-height: 44px; padding: 6px 4px; }
+.pn button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+.pn-type { display: flex; align-items: center; gap: 6px; font-size: 1.15rem; }
+.pn-type .jv-blank { min-height: 44px; min-width: 9ch; font-size: 1.15rem; }
+.pn-key { margin-top: 8px; }
+.pn-key strong { font-size: 1.15rem; }
+.pn-ordered { margin: 4px 0 0; padding-left: 1.6em; line-height: 1.5; }
+.pn-notes { max-width: 34em; margin-bottom: 0; padding-left: 1.2em; line-height: 1.5; }
+.pn-notes li { margin-bottom: 4px; }
+.pn-told { margin-top: 8px; }

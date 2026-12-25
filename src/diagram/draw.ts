@@ -377,10 +377,10 @@ function chart(s: Sketch, d: Chart) {
     s.label(d.title, [s.w / 2, 24], DOWN, { gap: 6, size: SMALL, fixed: true })
     return
   }
-  const step = d.step!, lines = Math.ceil(Math.max(...d.values) / step), up = (s.h - 40) / lines, y = (v: number) => -(v / step) * up, n = d.values.length, wide = right / n
+  const step = d.step!, base = d.base ?? 0, lines = Math.ceil((Math.max(...d.values) - base) / step), up = (s.h - 40) / lines, y = (v: number) => -((v - base) / step) * up, n = d.values.length, wide = right / n
   for (let i = 0; i <= lines; i++) {
     s.line([0, -i * up], [right, -i * up], i ? 'soft' : 'main')
-    if ((i || d.form !== 'histogram') && (lines <= 6 || i % 2 === 0)) s.label(whole(i * step), [0, -i * up], LEFT, { gap: 6, size: SMALL, fixed: true })
+    if ((i || d.form !== 'histogram') && (lines <= 6 || i % 2 === 0)) s.label(whole(base + i * step), [0, -i * up], LEFT, { gap: 6, size: SMALL, fixed: true })
   }
   const mid = (i: number) => wide * (i + 0.5)
   if (d.form === 'trend') {
@@ -388,7 +388,7 @@ function chart(s: Sketch, d: Chart) {
     d.values.forEach((v, i) => s.dot([mid(i), y(v)], 4.5))
   } else {
     const k = d.form === 'histogram' ? wide / 2 : wide * 0.32
-    d.values.forEach((v, i) => { if (v) s.path([[mid(i) - k, 0], [mid(i) + k, 0], [mid(i) + k, y(v)], [mid(i) - k, y(v)]], { fill: 'shade' }) })
+    d.values.forEach((v, i) => { if (v - base) s.path([[mid(i) - k, 0], [mid(i) + k, 0], [mid(i) + k, y(v)], [mid(i) - k, y(v)]], { fill: 'shade' }) })
   }
   d.along.forEach((x, i) => s.label(x, [d.form === 'histogram' ? wide * i : mid(i), 0], DOWN, { gap: 5, size: SMALL, fixed: true }))
   s.label(d.title, [right / 2, 20], DOWN, { gap: 6, size: SMALL, fixed: true })

@@ -106,7 +106,7 @@ export function sittingsOf<K extends string, S extends Skilled, P, A>(c: Course<
     if (v.v === 'unsure') return { ...s, now: { ...now, tried, ...(s.mode === 'check' ? { said: null, done: 'aside' as const, took } : { said: { v: v.v, say: v.say, ...diff } }) } }
     const once = v.v === 'slip'
     if (v.v === 'beyond' || v.v === 'form' || (once && !now.slipped)) return { ...s, now: { ...now, tried, slipped: now.slipped || once, said: { v: v.v, say: v.say, ...diff } } }
-    const misses = now.misses + 1, over = misses >= c.tries
+    const misses = now.misses + 1, over = misses >= (typeof c.tries === 'function' ? c.tries(problemNow(s)) : c.tries)
     return { ...s, now: { ...now, tried, misses, said: { v: 'miss', say: v.say, ...diff }, ...(over ? { done: 'shown' as const, took } : {}), ...(over && v.near ? { near: true } : {}) } }
   }
   const hint = (s: Mine): Mine => (s.now.done || isWaiting(s) || !hasHints(s) ? s : { ...s, now: { ...s.now, hints: Math.min(s.now.hints + 1, hintsNow(s).length) } })

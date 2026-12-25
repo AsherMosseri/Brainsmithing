@@ -186,6 +186,8 @@ export interface Chart {
   values: number[]
   /** Between the numbers up the side. */
   step?: number
+  /** The number at the bottom of the side, where a chart of bars or points doesn't start from 0. */
+  base?: number
 }
 
 /** Dots on a grid that starts at 0, for two things measured together. Places are whole squares. */

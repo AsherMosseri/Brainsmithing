@@ -1,4 +1,4 @@
-// What the lesson pages (Java, Spanish) share: where each skill stands, which
+// What the lesson pages (Java, Spanish, Money and the others) share: where each skill stands, which
 // lesson is next, what's due, what's asked, and what an answer leaves in the
 // log. Reviews are scheduled like every other subject's and asked only on the
 // skill's own page: no plan reads them.
@@ -55,12 +55,14 @@ export interface Course<K extends string, S extends Skilled, P, A> {
   climb: (kinds: readonly K[]) => K[]
   /** "I know this": three, each with its step from the first seed, so two of one kind are never one shape. */
   check: (kinds: readonly K[]) => readonly (readonly [K, number])[]
-  /** The kind that's written from nothing: a lesson went well only with one of these done without help. */
-  whole: K
+  /** The kind that's written from nothing, or the kinds that are more than a pick: a lesson went well only with one of these done without help. */
+  whole: K | readonly K[]
   /** How many questions a sitting of practice has. */
   sitting: number
   /** How many misses a question takes before its answer shows. */
-  tries: 1 | 2
+  tries: 1 | 2 | ((p: P) => 1 | 2)
+  /** The step of difficulty an answer is logged at, where that's its own and not its kind's: how sure someone said they were. */
+  tierOf?: (p: P, resp: string) => number | undefined
 }
 /**
  * right: done, with what there is to show for it. form: it works, and isn't what
@@ -84,6 +86,12 @@ export function standing(d: Derived, id: string): Standing {
   if (!card) return m?.started === undefined ? 'new' : 'learning'
   const shaky = lastWent(d, id) === Grade.Again
   return !shaky && (m?.placed !== undefined || m?.backGood !== undefined) ? 'known' : 'learning'
+}
+
+/** The lesson to offer: one that's been started and not finished, else the first not started, in the units' order. */
+export function nextOf<S extends { id: string }>(skills: readonly S[], d: Derived): S | null {
+  const open = skills.filter((s) => !d.cards[s.id])
+  return open.find((s) => d.marks[s.id]?.started !== undefined) ?? open[0] ?? null
 }
 
 // ---------- questions ----------
@@ -121,14 +129,10 @@ const drawSeed = (r: Rng): number => r.int(0, 999_999)
 
 export type Catalog<K extends string, S extends Skilled, P> = ReturnType<typeof catalogOf<K, S, P, never>>
 export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K, S, P, A>) {
-  const { skills, skillOf, kindsOf } = c
+  const { skills, skillOf, kindsOf } = c, wholes: readonly K[] = typeof c.whole === 'string' ? [c.whole] : c.whole
   type Mine = Ask<K>
 
-  /** The lesson to offer: one that's been started and not finished, else the first not started, in the units' order. */
-  function nextLesson(d: Derived): S | null {
-    const open = skills.filter((s) => !d.cards[s.id])
-    return open.find((s) => d.marks[s.id]?.started !== undefined) ?? open[0] ?? null
-  }
+  const nextLesson = (d: Derived): S | null => nextOf(skills, d)
   const carded = (d: Derived): string[] => skills.map((s) => s.id).filter((id) => d.cards[id])
   /** Skills to review, the longest due first. */
   const due = (d: Derived, today: number): string[] => carded(d)
@@ -227,7 +231,7 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
     const blk = a.how === 'review' || a.how === 'practice' || a.how === 'retry' ? a.how : 'lesson'
     return [
       {
-        k: 'at', skill: a.skill, gen: `${a.skill}@${c.version(a.skill)}`, seed: a.seed, tier: c.tier[a.kind], prompt: c.prompt(p), ans: c.answer(p), resp: w.resp.slice(0, 400),
+        k: 'at', skill: a.skill, gen: `${a.skill}@${c.version(a.skill)}`, seed: a.seed, tier: c.tierOf?.(p, w.resp) ?? c.tier[a.kind], prompt: c.prompt(p), ans: c.answer(p), resp: w.resp.slice(0, 400),
         ok, ms: Math.round(w.ms), b: c.b[a.kind], ...(c.chance?.(p) ? { c: c.chance(p) } : {}), g, vis: w.vis, ...(w.hinted ? { hint: true } : {}), blk, inp: w.inp,
       },
       ...(ends && a.how === 'check' ? (ends.well ? [{ k: 'mk', skill: a.skill, mark: 'placed' } as const] : []) : ends ? [{ k: 'mk', skill: a.skill, mark: 'passed' } as const] : []),
@@ -235,7 +239,7 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
   }
   /** A lesson went well when at most two of its problems were missed at first, and at least one was written whole without help. */
   const wentWell = (asks: readonly Mine[], went: readonly (Went | undefined)[]): boolean =>
-    asks.filter((a, i) => a.how === 'lesson' && went[i] && !clean(went[i])).length <= 2 && asks.some((a, i) => a.kind === c.whole && went[i] !== undefined && clean(went[i]) && !went[i].hinted)
+    asks.filter((a, i) => a.how === 'lesson' && went[i] && !clean(went[i])).length <= 2 && asks.some((a, i) => wholes.includes(a.kind) && went[i] !== undefined && clean(went[i]) && !went[i].hinted)
 
   return { nextLesson, due, shaky, lessonAsks, checkAsks, practiceAsks, anotherOf, insteadOf, answerEvents, wentWell }
 }

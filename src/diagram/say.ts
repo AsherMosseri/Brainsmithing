@@ -143,10 +143,10 @@ export function onScale(d: Chart, v: number): string {
 }
 
 function chart(d: Chart): string {
-  const up = d.step ? `The lines across it are ${whole(d.step)} apart, starting from 0.` : ''
+  const base = d.base ?? 0, up = d.step ? `The lines across it are ${whole(d.step)} apart, starting from ${whole(base)}.` : ''
   switch (d.form) {
-    case 'bars': return `A bar chart: ${d.title}. ${up} The bars reach up: ${d.along.map((n, i) => `${n}, ${height(d.values[i], d.step!)}`).join('; ')}.`
-    case 'trend': return `A line graph: ${d.title}. ${up} The points are up: ${d.along.map((n, i) => `${n}, ${height(d.values[i], d.step!)}`).join('; ')}.`
+    case 'bars': return `A bar chart: ${d.title}. ${up} The bars reach up: ${d.along.map((n, i) => `${n}, ${height(d.values[i] - base, d.step!)}`).join('; ')}.`
+    case 'trend': return `A line graph: ${d.title}. ${up} The points are up: ${d.along.map((n, i) => `${n}, ${height(d.values[i] - base, d.step!)}`).join('; ')}.`
     case 'dots': return `A dot plot: ${d.title}. The dots stacked over each number: ${d.along.map((n, i) => `${n} has ${d.values[i] || 'none'}`).join('; ')}.`
     case 'histogram': return `A histogram: ${d.title}. ${up} The bars reach up: ${d.values.map((v, i) => `${d.along[i]} to ${d.along[i + 1]}, ${height(v, d.step!)}`).join('; ')}.`
     case 'box': {

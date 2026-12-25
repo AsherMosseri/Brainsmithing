@@ -1,5 +1,5 @@
 // A lesson page: what's next, practice, and every skill with where it stands,
-// then a lesson, its questions, and how it went. Java and Spanish hand it their
+// then a lesson, its questions, and how it went. Java, Spanish and the others hand it their
 // own skills, example and question.
 
 import { useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
@@ -31,6 +31,10 @@ export interface Lessons<K extends string, S extends Skilled, P, A> {
   /** The idea with its code or its Spanish set apart. */
   idea: (s: S) => ReactNode
   Example: ComponentType<{ skill: S }>
+  /** What "I know this" asks, where its questions aren't all typed. */
+  checks?: string
+  /** More to show under Practice. */
+  Extra?: ComponentType
 }
 
 type Open<K extends string, A> = { k: 'page' } | { k: 'skill'; id: string } | { k: 'sit'; s: Sitting<K, A>; again: boolean } | { k: 'end'; s: Sitting<K, A> }
@@ -121,6 +125,7 @@ function Page<K extends string, S extends Skilled, P, A>({ x, unkept, onSkill, o
         <h2 id="jv-practice">Practice</h2>
         <p className="lead">{!any ? 'This starts once a lesson is done.' : half.has('practice') ? 'You left a sitting part-way.' : due ? `${due} to go over${shaky ? `, and ${shaky} that ${shaky === 1 ? 'was' : 'were'} shaky last time` : ''}. A sitting is ${x.sitting} questions.` : shaky ? `Nothing is due. ${shaky} ${shaky === 1 ? 'was' : 'were'} shaky last time.` : 'Nothing is due. You can go over some anyway.'}</p>
         {any && <div className="jv-go"><button type="button" className="secondary" onClick={onPractice}>{half.has('practice') ? 'Go on with practice' : 'Practice'}</button></div>}
+        {x.Extra && <x.Extra />}
       </section>
       {x.units.map((u, i) => (
         <section key={u.title} className="section" aria-labelledby={`jv-unit-${i}`}>
@@ -148,7 +153,7 @@ function SkillPage<K extends string, S extends Skilled, P, A>({ x, skill, onStar
         <p className="explain-text">{x.idea(skill)}</p>
         <Example skill={skill} />
         {st !== 'known' && <div className="hint-row"><button type="button" className="linkish" onClick={onKnown}>I know this</button></div>}
-        {st !== 'known' && <p className="jv-under">{CHECKS} questions to type. Get them right and the lesson is done.</p>}
+        {st !== 'known' && <p className="jv-under">{x.checks ?? `${CHECKS} questions to type. Get them right and the lesson is done.`}</p>}
       </div>
       <div className="actionbar"><button type="button" className="primary" onClick={onStart}>{half.has(skill.id) ? 'Go on with the problems' : st === 'new' || st === 'learning' && !d.cards[skill.id] ? 'Start the problems' : 'Do the problems again'}<Hint k="Enter" /></button></div>
     </div>
