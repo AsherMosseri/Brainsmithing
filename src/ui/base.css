@@ -212,7 +212,7 @@ body:not(.kb) .kbd-hint { display: none; }
 .field small { color: var(--mute); }
 .field input[type='time'], .field select { min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); max-width: 14em; }
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
-.toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+.toggle input { flex: none; width: 22px; height: 22px; accent-color: var(--accent); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .prose { max-width: 34em; display: grid; gap: 12px; margin-top: 12px; text-wrap: pretty; }
 
