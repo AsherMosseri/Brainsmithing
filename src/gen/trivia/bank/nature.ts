@@ -44,7 +44,7 @@ koala-sleep|About how long can a koala sleep in a day?
 >Eucalyptus leaves are tough and give little energy, so koalas save what they have by resting.
 
 cheetah-chirp|What sound does an excited cheetah make?
-=A chirp|A deep roar|A howl|A bark like a seal
+=A chirp|A croak|A howl|A quack
 >Cheetahs chirp, a little like birds, and they purr like house cats, only louder.
 
 owl-eyes|Why do owls turn their heads so far around?
@@ -71,9 +71,9 @@ bee-dance|How does a honey bee tell the others where flowers are?
 =It dances|It buzzes a tune|It leads them by scent alone|It draws in the wax
 >In the waggle dance, the angle shows which way to fly and the length of the waggle shows how far.
 
-otter-fur|Which animal has the thickest fur?
+otter-fur|Which animal has the most hairs per square inch of fur?
 =Sea otter|Polar bear|Arctic fox|Yak
->Sea otters live in cold water with no layer of blubber, so they rely on fur that’s denser than any other animal’s.
+>Sea otters live in cold water with no layer of blubber, so they rely on the densest fur of any animal.
 
 otter-pocket|Where does a sea otter keep food while it dives?
 =In a pouch under its arm|In its cheeks|Under its tail|In a hole on the seabed
@@ -120,7 +120,7 @@ rainbow-circle|What shape is a whole rainbow?
 >From the ground, the land hides the lower part. From an airplane you can sometimes see the full ring.
 
 rainbow-double|In a double rainbow, what’s different about the outer one?
-=Its colors are reversed|It has no red|It’s always brighter|It’s upside down
+=Its colors are reversed|It has no red|It’s always brighter|It has extra colors
 >Light bounces twice inside each raindrop to make the second bow, which flips the order of the colors and dims them.
 
 rainbow-sun|To see a rainbow, where does the Sun have to be?
@@ -175,7 +175,7 @@ bristlecone|The oldest known bristlecone pine is about how old?
 =4,800 years|480 years|48,000 years|1,200 years
 >It was already growing when the pyramids of Giza were being built.
 
-giant-fungus|A living thing in Oregon spreads over about 3.5 square miles. What is it?
+giant-fungus|A living thing in Oregon spreads over more than 3 square miles. What is it?
 =A fungus|A redwood|A patch of moss|An ivy vine
 >Nearly all of it is underground threads. Honey-colored mushrooms are the only part most people see.
 
@@ -199,7 +199,7 @@ elephant-kin|Which animal is a close living relative of the elephant?
 =The manatee|The hippo|The walrus|The rhinoceros
 >Manatees and dugongs, the sea cows, share an ancestor with elephants. Look at a manatee’s toenails and you can almost tell.
 
-dragonfly-hunt|Which hunter catches the prey it goes after about 95% of the time?
+dragonfly-hunt|In a study, which hunter caught up to 95% of the prey that it went after?
 =A dragonfly|A lion|A great white shark|A wolf
 >A dragonfly works out where its target is headed and flies to meet it. Lions miss more often than not.
 

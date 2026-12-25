@@ -96,7 +96,7 @@ arguing|quarreling|They were {arguing} about the score.
 argument|a quarrel, or a reason for a view|The {argument} was over in a minute.
 truly|really and honestly|I am {truly} grateful for your help.
 ninth|next after eighth|The game was won in the {ninth} inning.
-sincerely|honestly, or a way to end a letter|I ended the letter with “Yours {sincerely}.”
+sincerely|in an honest, heartfelt way|I {sincerely} hope that you feel better soon.
 safely|without harm|The plane landed {safely} in the storm.
 completely|in every way|I {completely} forgot about the meeting.
 judgment|the ability to decide well, or a decision|Use your own {judgment} about when to leave.|judgement

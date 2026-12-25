@@ -89,7 +89,7 @@ trex-arms|What’s true about the arms of Tyrannosaurus?
 
 us-flag-stripes|From 1795 to 1818, how many stripes did the American flag have?
 =15|7|13|50
->A stripe was added along with each new state at first. With more states coming, Congress went back to 13.
+>The two extra stripes were for Vermont and Kentucky. With more states coming, Congress went back to 13 and added only stars.
 
 pony-express|How long did the Pony Express run?
 =About 18 months|About 10 years|About 25 years|About 50 years
@@ -97,7 +97,7 @@ pony-express|How long did the Pony Express run?
 
 clay-figures|In 1974 thousands of life-size clay figures turned up near Xi’an, China. Who found them?
 =Farmers digging a well|A team of divers|Railroad builders|Children playing ball
->There are more than 8,000, about 2,200 years old, and their faces look different from one another. They were once brightly painted.
+>There may be more than 8,000, about 2,200 years old, and their faces look different from one another. They were once brightly painted.
 
 rosetta|Why was the Rosetta Stone so useful?
 =It says one thing in 3 scripts|It has a map of the whole Nile|It lists every king|It’s the oldest writing
@@ -139,11 +139,11 @@ let-them-eat-cake|Who is wrongly famous for saying “Let them eat cake”?
 =Marie Antoinette|Queen Victoria|Joan of Arc|Cleopatra
 >There’s no record that she ever said it, and a story with those words was written when she was still a child.
 
-aluminum-gold|In the mid-1800s, what was aluminum worth?
+aluminum-gold|Around 1850, what was aluminum worth?
 =More than gold|Less than wood|About as much as iron|Nothing at all
 >It’s common in the ground but was very hard to separate. A cheap method came in 1886, and now we wrap leftovers in it.
 
-washington-tip|What metal was chosen for the tip of the Washington Monument, partly because it was so precious then?
+washington-tip|The tip of the Washington Monument is a metal that was rare and costly in 1884 but is cheap today. Which one?
 =Aluminum|Gold|Copper|Platinum
->In 1884 it cost about as much as silver.
+>It cost about as much as silver then. A new way of making it, found two years later, brought the price down.
 `

@@ -11,7 +11,7 @@ mobius-sides|Give a strip of paper half a twist and tape its ends together. How 
 =One|Two|Three|None
 >Run a pencil along the middle, and you come back to the start having drawn on what used to be both sides.
 
-mobius-cut|What do you get if you cut a one-twist paper loop, a Mobius strip, all along its middle?
+mobius-cut|A Mobius strip is a paper loop with a half twist. What do you get if you cut one all along its middle?
 =One longer loop|Two separate loops|Two loops linked together|A flat strip
 >Try it. It stays in one piece, twice as long, with more twists.
 
@@ -27,7 +27,7 @@ equals|Why did Robert Recorde choose two parallel lines for the equals sign in 1
 =Nothing is more equal|They were easy to carve|They look like railroad tracks|A king asked for them
 >Recorde was tired of writing “is equal to” again and again, and said that no two things can be more equal.
 
-four-colors|How many colors are enough for any flat map, so that no neighbors match?
+four-colors|If every country is in one piece, what’s the fewest colors that will do for any flat map, so no neighbors match?
 =4|2|7|12
 >It took until 1976 to prove it, and it was the first big theorem proved with a computer’s help.
 
@@ -55,13 +55,13 @@ sixty|Why is 60 a handy number to divide an hour into?
 =It splits evenly in many ways|It’s the largest prime number|It’s half of 100|It’s easy to spell
 >Twelve numbers go into it evenly, including 2, 3, 4, 5, and 6. People in ancient Sumer already counted by sixties.
 
-platonic|A cube has faces that are all the same regular shape, and it looks the same at every corner. How many solids are like that?
+platonic|A cube has no dents, its faces are all the same regular shape, and every corner is alike. How many solids are like that?
 =5|1|12|No limit
 >The others have 4, 8, 12, and 20 faces. Dice for board games are often made in these shapes.
 
 chessboard|Put 1 grain of wheat on a chessboard’s first square, 2 on the next, then 4, doubling to the end. How much is that?
-=More than the world grows|About enough to fill a truck|About a sackful|Enough for one loaf
->It’s over 18 quintillion grains, more than a thousand years of today’s harvests.
+=More than the world grows in a year|About enough to fill a truck|About a sackful|Enough for one loaf
+>It’s over 18 quintillion grains. At the rate the world grows wheat, that would take roughly a thousand years or more.
 
 fibonacci|1, 1, 2, 3, 5, 8, 13: where might you count numbers from this list?
 =The spirals of a pine cone|The letters of the alphabet|The legs of an ant|The days in a month

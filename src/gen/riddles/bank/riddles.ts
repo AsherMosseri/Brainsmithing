@@ -186,7 +186,7 @@ anchor|You throw it out when you want to use it and take it in when you don’t.
 ?You’d need to be in a boat.
 =An anchor
 
-library|I have more stories than any building in town, but you can walk in at the ground floor and be in all of them. What am I?
+library|I have more stories than the tallest tower, even if I’m only one floor high. What am I?
 ?Please keep your voice down.
 =A library
 
@@ -312,12 +312,12 @@ racecar|Which vehicle is spelled the same coming and going?
 =A racecar
 >A kayak works too.
 
-ton|Turn me around and I weigh a lot. The right way, I’m a refusal. What word am I?
+ton|Turn me around and I weigh a lot. The right way, I turn a yes into a no. What word am I?
 ?It has three letters, and it means “no way.”
 =Not
 >Backward, “not” is “ton.”
 
-violin-bow|I’m on a present, on the front of a ship, and in a violinist’s hand. They’re spelled the same but not all said the same. What’s the word?
+violin-bow|I’m on a present, at the front of a ship, and in a violinist’s hand. They’re spelled the same but not all said the same. What’s the word?
 ?It’s also what you do at the end of a play.
 =Bow
 
@@ -328,6 +328,7 @@ dictionary|Where does Friday come before Thursday, and July before March?
 unusual-word|Which word begins and ends with “und”?
 ?It’s where a subway runs.
 =Underground
+>“Underfund” works too.
 `
 
 const NUMBER = `
@@ -479,7 +480,7 @@ ball-back|How can you throw a ball as hard as you can and have it come back to y
 
 twins-not|Two girls have the same parents and were born in the same hour of the same day, but they aren’t twins. How can that be?
 ?There’s more to the family.
-=They’re two of three triplets
+=They’re two of a set of triplets
 
 field-carrots|Two pebbles, a carrot, and a scarf are lying together on a lawn. Nobody dropped them there. How did they get there?
 ?It was colder last week.

@@ -39,9 +39,9 @@ electric-eel|What is an electric eel?
 =A knifefish, not an eel|A true eel, like a moray|A water snake|A kind of ray
 >It lives in rivers in South America, comes up to breathe air, and can give a shock of up to 860 volts.
 
-point-nemo|Point Nemo is the spot in the ocean farthest from land. Who are often the closest people to it?
+point-nemo|Point Nemo is the spot in the ocean farthest from land. Who are sometimes the closest people to it?
 =Astronauts overhead|Sailors on patrol|Penguin researchers|Pearl divers
->The nearest land is about 2,700 kilometers away. The space station passes only about 400 kilometers above.
+>The nearest land is about 2,700 kilometers away. A space station can pass only about 400 kilometers above.
 
 fundy|At the Bay of Fundy in Canada, about how much can the sea rise and fall with the tide?
 =As much as a 5-story building|As much as a chair|As much as a door|As much as a skyscraper

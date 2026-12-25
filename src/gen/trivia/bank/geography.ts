@@ -3,9 +3,9 @@ alaska-east|Which US state reaches farthest west and, strictly speaking, farthes
 =Alaska|Hawaii|Maine|Florida
 >Some of its islands lie past the 180th meridian, where the map’s west turns into east.
 
-alaska-coast|Alaska’s ocean coastline is longer than whose?
+alaska-coast|By the usual count, which follows the main outline of the shore, Alaska’s coastline is longer than whose?
 =All the other states’ put together|Canada’s, islands and all|All of Europe’s|Russia’s
->It’s cut into thousands of islands, bays, and inlets, and they add up.
+>It’s 6,640 miles, over half of the country’s total. Trace every island, bay, and river mouth, and every state’s number grows a lot.
 
 diomede|Big Diomede belongs to Russia and Little Diomede to the United States. How far apart are they?
 =About 2 miles|About 50 miles|About 500 miles|About 2,000 miles
@@ -51,7 +51,7 @@ kiribati|How do you say “Kiribati,” the name of a country in the Pacific?
 =KIRR-ih-bahss|kih-rih-BAH-tee|KYE-rih-bay-tye|kih-RYE-bit
 >In the local language, “ti” makes an “s” sound. It’s how they say “Gilberts,” the islands’ old name.
 
-kiribati-day|Which of these places is among the first to start each new day?
+kiribati-day|Which of these places is the first to start each new day?
 =Kiribati|Hawaii|Greenland|Japan
 >Its Line Islands keep a clock 14 hours ahead of London’s winter time, a full day ahead of Hawaii’s.
 
@@ -71,7 +71,7 @@ meroe|Besides Egypt, which country has a large group of ancient pyramids along t
 =Sudan|Kenya|Libya|Morocco
 >The ones at Meroe are smaller and much steeper than Egypt’s.
 
-doubly-landlocked|Uzbekistan has no coast, and neither does any country next to it. How many other countries can say that?
+doubly-landlocked|Uzbekistan has no ocean coast, and neither does any country next to it. How many other countries can say that?
 =One|None|Five|Twelve
 >The other is tiny Liechtenstein, in Europe. From either one, you’d cross two borders to reach the sea.
 
@@ -137,7 +137,7 @@ russia-zones|How many time zones does Russia have?
 
 china-zones|China is about as wide as the United States. How many time zones does it use?
 =One|Two|Four|Six
->In the far west, the Sun can come up as late as 10 in the morning by the clock in winter.
+>In the far west, the Sun can come up after 10 in the morning by the clock in winter.
 
 nepal-time|When it’s noon in London in winter, what time is it in Nepal?
 =5:45 in the evening|6:00 in the evening|5:00 in the evening|Midnight

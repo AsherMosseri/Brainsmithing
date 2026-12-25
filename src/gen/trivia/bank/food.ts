@@ -5,7 +5,7 @@ honey|Why does honey keep for years without going bad?
 
 carrot|What colors were many of the first carrots that people grew?
 =Purple and yellow|Orange and red|Blue and green|Pink and white
->Orange ones came along in the Netherlands in the 1500s or 1600s.
+>Orange ones became common later, after growers in the Netherlands took them up in the 1500s or 1600s.
 
 peanut|What is a peanut, to a botanist?
 =A legume, like a pea|A true nut, like an acorn|A root|A grain
@@ -13,7 +13,7 @@ peanut|What is a peanut, to a botanist?
 
 vanilla-orchid|What kind of plant does vanilla come from?
 =An orchid|A palm tree|A tulip|A cactus
->The “beans” are its seed pods. After saffron, it’s the most expensive spice, because so much is done by hand.
+>The “beans” are its seed pods. It’s one of the most expensive spices, because so much is done by hand.
 
 vanilla-hand|Outside its home in Mexico, how do most vanilla flowers get pollinated?
 =By hand, one at a time|By the wind off the sea|By hummingbirds|By honey bees
@@ -73,7 +73,7 @@ cinnamon|What part of a tree is cinnamon?
 
 pineapple-grow|Where does a pineapple grow?
 =On a low plant|At the top of a palm|Under the ground|On a vine
->Each one forms from dozens of flowers whose fruits grow together into one.
+>Each one forms from many small flowers, often 100 or more, whose fruits grow together into one.
 
 pineapple-rich|In Europe in the 1700s, why might a host put a pineapple on the table and not cut it?
 =It showed off wealth|It was made of wax|It was thought unlucky|It kept away flies
@@ -109,5 +109,5 @@ cranberry|Why do farmers flood a cranberry field at harvest?
 
 allspice|What is allspice?
 =One dried berry|A mix of ten spices|A kind of salt|A blend of five peppers
->It’s from a single tree. People thought it tasted like cinnamon, cloves, and nutmeg all at once.
+>It grows on one kind of tree. The English thought it tasted like cinnamon, cloves, and nutmeg all at once.
 `

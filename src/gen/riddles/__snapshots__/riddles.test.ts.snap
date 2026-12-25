@@ -290,7 +290,7 @@ exports[`the riddles > stay the same riddle for the same id, unless the version 
   [
     "rd.twins-not",
     "Two girls have the same parents and were born in the same hour of the same day, but they aren’t twins. How can that be?",
-    "They’re two of three triplets",
+    "They’re two of a set of triplets",
   ],
   [
     "rd.bark",
@@ -519,12 +519,12 @@ exports[`the riddles > stay the same riddle for the same id, unless the version 
   ],
   [
     "rd.ton",
-    "Turn me around and I weigh a lot. The right way, I’m a refusal. What word am I?",
+    "Turn me around and I weigh a lot. The right way, I turn a yes into a no. What word am I?",
     "Not",
   ],
   [
     "rd.library",
-    "I have more stories than any building in town, but you can walk in at the ground floor and be in all of them. What am I?",
+    "I have more stories than the tallest tower, even if I’m only one floor high. What am I?",
     "A library",
   ],
   [
@@ -544,7 +544,7 @@ exports[`the riddles > stay the same riddle for the same id, unless the version 
   ],
   [
     "rd.violin-bow",
-    "I’m on a present, on the front of a ship, and in a violinist’s hand. They’re spelled the same but not all said the same. What’s the word?",
+    "I’m on a present, at the front of a ship, and in a violinist’s hand. They’re spelled the same but not all said the same. What’s the word?",
     "Bow",
   ],
   [

@@ -30,7 +30,7 @@ countries|nations|The flags of forty {countries} hung in the hall.
 butterflies|insects with large, bright wings|Yellow {butterflies} covered the bush.
 families|groups of related people|Six {families} live in our building.
 valleys|low land between hills|Rivers run through the {valleys}.
-chimneys|tall pipes that carry smoke from roofs|Smoke rose from all the {chimneys}.
+chimneys|tall pipes on roofs that let smoke out|Smoke rose from all the {chimneys}.
 criteria|standards used to judge something|The judges scored each cake on four {criteria}.
 
 # phgh|ph, gh, and ch|From Greek, “f” is often ph and “k” is often ch: phone, chorus. In old English words, gh is silent or says “f”: bright, rough.
@@ -90,7 +90,7 @@ recognize|to know someone when you see them|I didn’t {recognize} you with shor
 especially|more than the others|I love fruit, {especially} mangoes.
 accidentally|by mistake|I {accidentally} locked myself out.
 
-# soft|Soft c and g, and sc|C and g go soft before e, i, and y. To keep a hard c, add a k: frolic, frolicking. Words from Latin may spell “s” as sc: scene, crescent.
+# soft|Soft c and g, and sc|C and g go soft before e, i, and y. To keep a hard c, add a k: frolic, frolicking. Words from Latin may spell “s” as sc: descend, crescent.
 picnicking|eating a meal outdoors|We went {picnicking} by the river.
 panicked|lost control from sudden fear|I {panicked} when I couldn’t find my ticket.
 exercise|activity that makes you stronger|Climbing stairs is good {exercise}.

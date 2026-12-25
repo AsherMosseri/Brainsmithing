@@ -296,6 +296,9 @@
     {"site": "Wikipedia", "page": "Speed of sound", "url": "https://en.wikipedia.org/wiki/Speed_of_sound", "facts": ["storm-distance", "sound-water"]},
     {"site": "Wikipedia", "page": "Jeans", "url": "https://en.wikipedia.org/wiki/Jeans", "facts": ["jeans-rivets"]},
     {"site": "Wikipedia", "page": "Playing card", "url": "https://en.wikipedia.org/wiki/Playing_card", "facts": ["cards-china"]},
+    {"site": "Wikipedia", "page": "List of U.S. states and territories by coastline", "url": "https://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_coastline", "facts": ["alaska-coast"]},
+    {"site": "Artnet News", "page": "MoMA hangs Matisse upside down", "url": "https://news.artnet.com/art-world/moma-hangs-matisse-upside-down-683900", "facts": ["matisse-upside"]},
+    {"site": "Smithsonian Magazine", "page": "Salvador Dali's time in the candy business", "url": "https://www.smithsonianmag.com/smart-news/salvador-dalis-time-candy-business-180964050/", "facts": ["dali-lollipop"]},
     {"site": "Wikipedia", "page": "Sunrise", "url": "https://en.wikipedia.org/wiki/Sunrise", "facts": ["sunset-late", "sunset-red"]}
   ]
 }

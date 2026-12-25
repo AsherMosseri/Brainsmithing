@@ -15,9 +15,9 @@ microwave-popcorn|What was the first food cooked on purpose with microwaves?
 =Popcorn|An egg|A potato|Soup
 >Percy Spencer tried popcorn first. An egg came next, and it burst.
 
-microwave-size|How tall was the first microwave oven for sale?
+microwave-size|How tall was the first microwave oven made for businesses?
 =Nearly 6 feet|About a foot|About 2 feet|Over 20 feet
->It was built for restaurants and ships, and weighed as much as several people.
+>It went to places like hotels and restaurants, and weighed about 750 pounds.
 
 slinky|How did the Slinky begin?
 =A spring fell off a shelf|A phone cord got tangled|A staircase was too steep|A clock came apart
@@ -83,7 +83,7 @@ lego-name|What does the Danish phrase behind the name LEGO mean?
 =Play well|Small brick|Build high|Good work
 >“Leg godt” means “play well.” The company started with wooden toys in 1932.
 
-lego-ways|How many ways can six LEGO bricks with 8 studs each be put together?
+lego-ways|How many ways can six 2-by-4 LEGO bricks be put together?
 =Over 900 million|Exactly 720|Just under 5,000|Around 60,000
 >It’s 915,103,765, for bricks all of one color. A computer had to count them.
 
@@ -115,8 +115,8 @@ zipper|What were zippers used on early on?
 =Boots and pouches|Jeans and jackets|Tents and sails|Purses and books
 >The name began as a brand of rubber boots with the new fastener.
 
-elevator-shaft|A New York building of the 1850s was built with an elevator shaft. What was odd about that?
-=Safe elevators weren’t out yet|The building had only one floor|It was on a boat|Nobody told the owner
+elevator-shaft|A New York building begun in 1853 was planned with an elevator shaft. What was odd about that?
+=Passenger elevators weren’t out yet|The building had only one floor|It was on a boat|Nobody told the owner
 >Peter Cooper felt sure someone would soon invent one. The shaft was round, since that seemed the best shape.
 
 elevator-top|Before elevators, which floors of a tall city building did rich people usually want?

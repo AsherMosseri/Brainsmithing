@@ -3,9 +3,9 @@ ampersand|Where does the word “ampersand,” for the & sign, come from?
 =Saying “and per se and” fast|A printer named Ampers|A Greek letter|A kind of knot
 >Schoolchildren once ended the alphabet with it: “X, Y, Z, and per se and.” The sign itself is the Latin word “et” with its letters joined.
 
-apron|Which word lost its first letter because people heard “a napron” as “an apron”?
+apron|Which word used to start with N, until people heard its N as part of the “a” before it?
 =Apron|Axe|Arrow|Attic
->The same thing happened to “umpire,” which was once “a noumpere.” “Newt” went the other way: it was “an ewt.”
+>“A napron” turned into “an apron.” The same thing happened to “umpire,” which was once “a noumpere.” “Newt” went the other way: it was “an ewt.”
 
 helicopter|What are the two parts of the word “helicopter”?
 =Helico and pter|Heli and copter|He and licopter|Helicop and ter
@@ -41,7 +41,7 @@ dord|In 1934 the word “dord” got into a big dictionary by mistake. What did 
 
 letter-e|Which letter turns up most in written English?
 =E|A|S|T
->About one letter in eight is an E. The rarest are Z, Q, and X.
+>About one letter in eight is an E. Z, Q, X, and J are the rarest.
 
 tittle|What is the dot over a small “i” called?
 =A tittle|A speck|A jot|A dottle
@@ -69,7 +69,7 @@ esperanto|What does “Esperanto,” the name of a language invented in 1887, me
 
 denim|Where does the word “denim” come from?
 =A city in France|Its blue dye|A cowboy’s name|A river in Texas
->It was “serge de Nimes,” a cloth from the city of Nimes. “Jeans” comes from Genoa, in Italy.
+>It most likely comes from “serge de Nimes,” a cloth from the city of Nimes. “Jeans” comes from Genoa, in Italy.
 
 window|“Window” comes from two old words. What did they mean?
 =Wind and eye|Wall and hole|Glass and door|Light and frame
@@ -87,9 +87,9 @@ companion|A “companion” is, by its Latin parts, someone you share what with?
 =Bread|A house|A secret|A road
 >“Com” is “with” and “panis” is bread.
 
-tulip|Tulips are named after something they look like. What?
+tulip|Tulips are most likely named after something they look like. What?
 =A turban|A teacup|A bell|A tent
->The name came into Europe from Turkish, along with the flowers.
+>The name seems to come from a Turkish word for turban. In Turkish itself, the flower is called “lale.”
 
 porcupine|What does “porcupine” mean, piece by piece?
 =Spiny pig|Sharp mouse|Angry bush|Needle bear

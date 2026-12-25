@@ -62,7 +62,7 @@ relief|the good feeling when a worry ends|What a {relief} to find my keys.
 retrieve|to get back|Our dog loves to {retrieve} the ball.
 receipt|a paper showing what you paid|Keep the {receipt} in case the shoes don’t fit.
 weird|strange|A {weird} noise came from the attic.
-leisure|free time|In my {leisure} I like to draw.
+leisure|free time|Sunday is a day of {leisure}, with no work at all.
 protein|something found in eggs, beans, and meat|Beans are a good source of {protein}.
 height|how tall something is|The {height} of the door is eighty inches.
 foreign|from another country|My uncle collects {foreign} coins.
@@ -74,7 +74,7 @@ species|a kind of animal or plant|The pond is home to three {species} of frog.
 # silent|Letters you don’t hear|Say the word the silly way in your head, with every letter sounded: k-nee, lis-ten, sal-mon.
 knowledge|the facts and skills a person has learned|Dana’s {knowledge} of birds amazed everyone.
 wrist|the joint between hand and arm|I wear my watch on my left {wrist}.
-doubt|a feeling of not being sure|I {doubt} that it will snow in May.
+doubt|to think that something isn’t likely|I {doubt} that it will snow in May.
 debt|money that is owed|It took a year to pay off the {debt}.
 subtle|hard to notice|There’s a {subtle} difference between the two blues.
 island|land with water all around it|We took a ferry to the {island}.
@@ -88,7 +88,7 @@ plumber|someone who fixes pipes|The {plumber} stopped the leak in ten minutes.
 fasten|to close or join firmly|Please {fasten} your seat belt.
 psychology|the study of the mind|My sister is studying {psychology} in college.
 handkerchief|a square of cloth kept in a pocket|A clean white {handkerchief} was folded in the pocket.
-whistle|a clear, high sound made with the lips|The coach blew a {whistle} to stop the game.
+whistle|a small thing you blow into to make a high sound|The coach blew a {whistle} to stop the game.
 campaign|a planned set of actions to reach a goal|The school ran a {campaign} to save water.
 
 # ableible|-able or -ible|Take the ending off. If a whole word is left, it’s usually -able: break, breakable. If not, it’s often -ible: plausible. A soft c or g keeps its e: peaceable.

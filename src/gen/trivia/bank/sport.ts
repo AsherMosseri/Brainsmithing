@@ -39,13 +39,13 @@ penalty-cards|What gave a referee the idea for yellow and red cards in soccer?
 =Traffic lights|Playing cards|Autumn leaves|Road maps
 >Ken Aston was sitting in the car, thinking about how players and referees often didn’t share a language.
 
-huddle|Why did a college team for deaf students start the football huddle in the 1890s?
+huddle|Why did a football team at a college for deaf students begin to huddle in the 1890s?
 =To hide their signs|To keep warm|To share water|To rest their legs
 >The team at Gallaudet didn’t want the other side reading its plays in sign language.
 
 marathon|Why is a marathon 26.2 miles long?
 =It fit the 1908 London course|It’s a round number in Greece|It takes exactly a day|It was drawn by lot
->The race went from Windsor Castle to the royal seats in the stadium. Earlier ones were about 25 miles.
+>The race went from Windsor Castle to the royal seats in the stadium. Earlier ones were about 25 miles. The 1908 length became the rule in 1921.
 
 puck|What happens to hockey pucks before a game?
 =They’re frozen|They’re boiled|They’re oiled|They’re polished
@@ -56,7 +56,7 @@ shuttlecock|How many feathers are in a feather badminton shuttlecock?
 >They come from geese or ducks, and for a true flight, all from the same side.
 
 curling-sweep|In curling, what does sweeping the ice in front of the stone do?
-=Makes it slide farther|Makes it stop sooner|Keeps it clean|Makes it spin faster
+=Makes it slide farther|Makes it stop sooner|Makes it turn back|Makes it spin faster
 >Rubbing the ice cuts the friction. People also call the game chess on ice.
 
 curling-stone|Where does the stone for Olympic curling come from?

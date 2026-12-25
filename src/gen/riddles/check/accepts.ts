@@ -116,7 +116,7 @@ export const ACCEPTS: Readonly<Record<string, readonly string[] | null>> = {
   'rd.shoes': ['shoes', 'boots', 'sneakers', 'feet'],
   'rd.violin-bow': ['bow'],
   'rd.dictionary': ['dictionary', 'alphabetical order', 'alphabet'],
-  'rd.unusual-word': ['underground'],
+  'rd.unusual-word': ['underground', 'underfund'],
   'rd.page-between': ['same page', 'same sheet', 'two sides of one page', 'front and back'],
   'rd.age-double': ['37'],
   'rd.clock-strike': ['14', '14 seconds', 'fourteen'],

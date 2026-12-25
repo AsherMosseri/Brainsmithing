@@ -1,5 +1,5 @@
 export default `
-stop-sign-yellow|What color were American stop signs until 1954?
+stop-sign-yellow|From the 1920s until 1954, what color were American stop signs?
 =Yellow|Blue|White|Green
 >No red paint of the time would last in the sun, so they waited for one that did.
 
@@ -33,7 +33,7 @@ typewriter-row|Which long word can be typed with only the top row of letters on 
 
 storm-distance|You see lightning and hear thunder 5 seconds later. About how far off is the storm?
 =1 mile|5 miles|10 miles|100 feet
->Light gets to you at once. Sound needs nearly 5 seconds for each mile.
+>Light gets to you almost at once. Sound needs nearly 5 seconds for each mile.
 
 sound-water|Where does sound travel faster?
 =In water|In air

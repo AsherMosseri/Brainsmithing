@@ -1,7 +1,7 @@
 export default `
 venus-day|Which takes Venus longer?
 =Turning around once|Going around the Sun once
->Venus takes 243 Earth days to turn once and about 225 to circle the Sun, so its day outlasts its year.
+>Venus takes 243 Earth days to turn once and about 225 to circle the Sun, so one turn outlasts its year.
 
 venus-sunrise|If you could stand on Venus, where would the Sun come up?
 =In the west|In the east|In the north|In the south
@@ -95,13 +95,13 @@ sunlight-time|How long does sunlight take to reach Earth?
 =About 8 minutes|Less than a second|About a day|About a month
 >So you always see the Sun as it was 8 minutes ago.
 
-sunlight-core|Energy made in the Sun’s core has to work its way out to the surface. How long does that take?
+sunlight-core|Light made in the Sun’s core zigzags its way out to the surface. How long is that trip?
 =Thousands of years|About 8 minutes|A few days|About a year
 >Light keeps getting absorbed and sent off in a new direction, so the trip out takes 10,000 years or more. Then it’s 8 minutes to us.
 
-iss-orbit|How long does the International Space Station take to go around Earth?
+iss-orbit|How long does it take to go around Earth at the height of the International Space Station?
 =About an hour and a half|About a day and a half|About a week|About a month
->That’s more than 15 trips a day, so the crew keeps passing from day into night and back again.
+>That’s more than 15 trips a day, so a crew up there keeps passing from day into night and back again.
 
 golden-record|What did the two Voyager spacecraft carry in case someone out there finds them?
 =A record of Earth’s sounds|A map drawn on silk|A bottle of seawater|A box of seeds
@@ -115,9 +115,9 @@ halley-next|Halley’s Comet last came by in 1986. When will it next be near the
 =2061|2031|2099|It’s gone for good
 >It comes back every 72 to 80 years. Edmond Halley worked out that three old sightings were one comet, and predicted the next visit.
 
-ceres|Ceres, found in 1801, was the first asteroid discovered. What did people call it at first?
-=A planet|A comet|A moon|A star
->It was listed as a planet for years, until many more like it turned up. Now it counts as a dwarf planet.
+ceres|Ceres, found in 1801, was the first asteroid discovered. What was it listed as for about half a century?
+=A planet|A sunspot|A moon|A star
+>Its finder first took it for a comet. Then it was called a planet, until many more like it turned up. Now it counts as a dwarf planet.
 
 titan-rain|On Saturn’s moon Titan it rains, and there are lakes. What are they made of?
 =Liquid methane|Liquid water|Molten rock|Mercury

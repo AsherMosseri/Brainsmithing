@@ -37,7 +37,7 @@ twinkle-abc|Which song has the same tune as “Twinkle, Twinkle, Little Star”?
 
 haydn-farewell|At the end of Haydn’s “Farewell” Symphony, what do the players do?
 =Leave one by one|Fall asleep|Sing the last line|Trade instruments
->They blow out their candles and go. It was Haydn’s hint to a prince that the players wanted to go home to their families.
+>They blow out their candles and go, until only two violins are left. It was Haydn’s hint to a prince that the players wanted to go home to their families.
 
 oldest-flute|About how old are the oldest flutes that have been found?
 =40,000 years|400 years|4,000 years|400,000 years

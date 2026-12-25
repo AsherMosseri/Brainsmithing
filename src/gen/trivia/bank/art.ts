@@ -20,7 +20,7 @@ tyrian-purple|Where did the purple dye of ancient kings come from?
 >It took about 12,000 snails to make 1.4 grams, and sunlight only made the color brighter.
 
 lascaux|Who found the painted cave at Lascaux, in France, in 1940?
-=A teenager with a dog|A famous painter|A mining company|A pair of astronomers
+=A teenager|A famous painter|A mining company|A pair of astronomers
 >The animals on its walls are 17,000 years old or more. Visitors now see a copy, since breath was harming the paintings.
 
 bayeux|The Bayeux Tapestry isn’t really a tapestry. What is it?
@@ -47,7 +47,7 @@ matisse-cut|Late in life, when standing at an easel was hard, how did Henri Mati
 =By cutting out paper|By stamping with ink|By carving soap|By knitting
 >Matisse called it drawing with scissors. The paper was painted in bright colors first.
 
-matisse-upside|A cut-out by Matisse hung in a New York museum for 47 days before someone noticed something. What?
+matisse-upside|A picture by Matisse hung in a New York museum for 47 days before someone noticed something. What?
 =It was upside down|It was a fake|It was unfinished|It was the wrong size
 >More than 100,000 people had walked past it before a visitor spoke up.
 
@@ -59,7 +59,7 @@ night-watch|Rembrandt’s “The Night Watch” doesn’t show night at all. Why
 =Its varnish had darkened|It has stars in it|It was hung in a cellar|Rembrandt said so
 >Once it was cleaned, people could see light falling on the crowd.
 
-night-watch-trim|What happened to “The Night Watch” in 1715, when it didn’t fit its new wall?
+night-watch-trim|What happened to “The Night Watch” in 1715, when it was moved to a new building?
 =Its edges were cut off|It was folded in half|The wall was moved|It was painted smaller
 >All four sides were trimmed. The pieces have never been found, but old copies show what was there.
 
