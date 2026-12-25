@@ -159,6 +159,9 @@ export function nounOf(w: string): { g: 'm' | 'f'; many: boolean } | null {
   for (const x of single(w)) { const g = HE.has(x) ? 'm' as const : SHE.has(x) ? 'f' as const : null; if (g) return { g, many: x !== w || /^(tijeras|vacaciones)$/.test(w) } }
   return null
 }
+let things: Set<string> | null = null
+/** The same for a word whose accents are off, and only whether it is one: sabados, autobuses. */
+export const isThing = (w: string): boolean => nounOf(w) !== null || single(w).some((x) => (things ??= new Set([...HE, ...SHE].map(fold))).has(x))
 /** People who may be a man or a woman, and what's said of them. English doesn't tell, so either is right, as long as they match. */
 const PEOPLE = list('amigo primo vecino maestro profesor doctor médico jugador niño chico muchacho alumno compañero mesero camarero enfermero junto ambos cansado aburrido listo preparado perdido seguro nervioso contento enojado enfadado molesto preocupado callado solo ocupado dormido alérgico sentado emocionado pequeño chiquito')
 const OF_THEM = new Map<string, string>([...PEOPLE].flatMap((x): [string, string][] => { const f = /o$/.test(x) ? x.replace(/o$/, 'a') : `${x}a`; return [[x, f], [/o$/.test(x) ? `${x}s` : `${x}es`, `${f}s`]] }).concat([['todos', 'todas'], ['ellos', 'ellas']]))
@@ -207,13 +210,14 @@ const VERB_PAIRS: readonly (readonly [string, string, RegExp?])[] = [
 ]
 /** Longer names for one thing, tried in this order on what's between two spaces. Written without accents. */
 const PHRASES: readonly (readonly [RegExp, string])[] = ([
+  ['mis amig[oa]s y yo', 'nosotros'], ['mi amiga lucia', 'lucía'],
   ['telefono celular', 'celular'], ['por favor', ''], ['(una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?: y)? treinta', '$1 y media'], ['(una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?: y)? quince', '$1 y cuarto'],
   ['(en|a|de) la casa', '$1 casa'], ['adonde', 'a dónde'],
   ['ayer (?:en|por) la noche', 'anoche'], ['(?:en|por|de) las? (mañana|tarde|noche)s?', 'en la $1'], ['hoy en la (mañana|tarde|noche)', 'esta $1'],
   ['cada (lunes|martes|miercoles|jueves|viernes)', 'los $1'], ['cada (sabado|domingo)', 'los $1s'], ['todos los (lunes|martes|miercoles|jueves|viernes|sabados|domingos)', 'los $1'], ['cada (mañana|tarde|noche|semana)', 'todas las $1s'], ['cada (dia|año|verano|invierno)', 'todos los $1s'], ['cada mes', 'todos los meses'],
   ['fin(?:es)? de semana', 'fin'], ['hace cuanto(?: tiempo)?(?: que)?', 'hace cuánto que'], ['cuanto(?: tiempo)? hace que', 'hace cuánto que'], ['salon de clases?', 'salón'], ['a menudo', 'seguido'], ['me fascina(n?)', 'me encanta$1'], ['no hay de que', 'de nada'], ['por supuesto', 'claro'],
   ['mucho tiempo', 'mucho'], ['muchas gracias', 'gracias'], ['(?:mas tarde|al rato|mas al rato|mas luego)', 'luego'], ['(?:de nuevo|nuevamente)', 'otra vez'], ['(?:por|en el) internet', 'en línea'], ['online', 'en línea'],
-  ['(?:sobre|encima de|arriba de) la mesa', 'en la mesa'], ['(?:tal vez|a lo mejor|quizas?)', 'quizás'], ['tan pronto como', 'en cuanto'], ['(?:dibujos animados|dibujitos)', 'caricaturas'],
+  ['(?:sobre|encima de|arriba de) la mesa', 'en la mesa'], ['(?:tal vez|a lo mejor|quizas?)', 'quizás'], ['tan pronto como', 'en cuanto'], ['los (?:dibujos animados|dibujitos)', 'las caricaturas'], ['(?:dibujos animados|dibujitos)', 'caricaturas'],
   ['me quede dormid[oa]', 'me dormí'], ['te quedaste dormid[oa]', 'te dormiste'], ['se quedo dormid[oa]', 'se durmió'], ['nos quedamos dormid[oa]s', 'nos dormimos'], ['se quedaron dormid[oa]s', 'se durmieron'],
   ['de vuelta(?= a | en )', 'doble'], ['da vuelta(?= a | en )', 'dobla'], ['den vuelta(?= a | en )', 'doblen'], ['(mi|tu|su) herman(o|a) (?:menor|pequeñ[oa]|chiquit[oa]|mas chic[oa]|chic[oa])', '$1 hermanit$2'],
   ['(?:a|al|a los|a las) (?:cacahuates?|cacahuetes?|mani|manies)', 'a los cacahuates'], ['(?:me gustaria|quisiera|querria)(?! que )', 'quisiera'], ['(?:pienso|opino) que', 'creo que'], ['(?:piensas|opinas) que', 'crees que'], ['(?<!vamos )a ver(?= que )', 'vamos a ver'],
@@ -294,7 +298,7 @@ function repeated(ws: readonly string[], i: number, en: string): boolean {
 }
 
 /** "A mí" and the like say again what the little pronoun says: me gusta, a mí me gusta. Taken out where that pronoun is there, and the English has the same person. */
-const TOO: readonly (readonly [RegExp, RegExp, RegExp])[] = [[/ a él(?= )/g, /^(le|se)$/, /\b(him|he|his)\b/i], [/ a ella(?= )/g, /^(le|se)$/, /\b(her|she)\b/i], [/ a ell[oa]s(?= )/g, /^(les|se)$/, /\b(them|they)\b/i], [/ a m[ií](?= (?:no |ya |tampoco |también |se )?me )| a mí(?= )/g, /^me$/, /\b(me|I|my)\b|^$/], [/ a ti(?= )/g, /^te$/, /\byour?\b|^$/i], [/ a usted(?= )/g, /^(le|se)$/, /\byour?\b/i], [/ a nosotr[oa]s(?= )/g, /^nos$/, /\b(us|we|our)\b|^$/i]]
+const TOO: readonly (readonly [RegExp, RegExp, RegExp])[] = [[/ a él(?= )/g, /^(le|se)$/, /\b(him|he|his)\b|^$/i], [/ a ella(?= )/g, /^(le|se)$/, /\b(her|she)\b|^$/i], [/ a ell[oa]s(?= )/g, /^(les|se)$/, /\b(them|they)\b/i], [/ a m[ií](?= (?:no |ya |tampoco |también |se )?me )| a mí(?= )/g, /^me$/, /\b(me|I|[Mm]y)\b|^$/], [/ a t[ií](?= )/g, /^te$/, /\byour?\b|^$/i], [/ a usted(?= )/g, /^(le|se)$/, /\byour?\b/i], [/ a nosotr[oa]s(?= )/g, /^nos$/, /\b(us|we|our)\b|^$/i]]
 const holds = (ws: readonly string[], it: RegExp): boolean => ws.some((w) => it.test(w) || (CLITIC_END.test(w) && w.length > 4 && [...(unjoin(w)?.pro.match(/me|te|se|nos|l[aeo]s?/g) ?? [])].some((x) => it.test(x))))
 
 // ---------- pronouns, before or joined ----------
@@ -342,11 +346,18 @@ function never(ws: string[]): string[] {
   return [...ws.slice(0, no), ws[at], ...ws.slice(no + 1, at), ...ws.slice(at + 1)]
 }
 
+/** "Que mañana llueva" is "que llueva mañana". */
+function timeLast(ws: string[]): string[] {
+  const i = ws.findIndex((w, k) => w === 'que' && /^(ayer|anoche|hoy|mañana|ahora)$/.test(ws[k + 1] ?? '') && ws.slice(k + 2, k + 6).some((x) => finite(x)))
+  if (i < 0 || ws.slice(i + 2).some((w) => /^(que|si|cuando|porque|pero|y|a|en)$/.test(w))) return ws
+  return [...ws.slice(0, i + 1), ...ws.slice(i + 2), ws[i + 1]]
+}
+
 /** "Todo el mundo está aburrido" is "todos están aburridos". */
 function everyone(ws: string[]): string[] {
   const i = ws.findIndex((w, k) => w === 'todo' && (ws[k + 1] === 'mundo' || (ws[k + 1] === 'el' && ws[k + 2] === 'mundo')))
   if (i < 0) return ws
-  const rest = ws.slice(i + (ws[i + 1] === 'el' ? 3 : 2)), k = rest.findIndex(finite), c = k < 0 ? undefined : loosely(rest[k]).find((x) => x.who === 'él')
+  const rest = ws.slice(i + (ws[i + 1] === 'el' ? 3 : 2)), k = rest.findIndex((w) => finite(w) && !CLITICS.has(w)), c = k < 0 ? undefined : loosely(rest[k]).find((x) => x.who === 'él')
   if (!c || c.who === null) return ws
   rest[k] = forms(c.verb, c.as as Tense)[PERSONS.indexOf('ellos')]
   const after = chain(rest, k).end
@@ -369,7 +380,7 @@ export function compared(s: string, en = ''): Words {
   ws = everyone(ws)
   for (const [it, small, who] of TOO) if (who.test(en) && holds(ws, small)) ws = ` ${ws.join(' ')} `.replace(it, '').trim().split(' ')
   ws = ws.filter((_, i) => !repeated(ws, i, en))
-  ws = never(climbed(ws))
+  ws = timeLast(never(climbed(ws)))
   const out: string[] = [], as: string[] = []
   for (const w of ws) {
     const o = OTHER.get(w)

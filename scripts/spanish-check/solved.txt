@@ -1,0 +1,2400 @@
+# What one Spanish speaker typed, right and wrong, to three questions of each skill, marked before the judge was read: 2,230 answers.
+# "## skill | kind | the English" opens a question to say or fix, or a gap; for a change it's what's asked and the sentence shown.
+# right: good Spanish that says it. note: good, with something to say about it. wrong: a mistake, or it says something else.
+# The judge never calls the first two wrong, and never calls the third right without a word. One mark is changed from what
+# they gave: "Saque muchas fotos" was a note, and with no accent it's a command, as "Tome muchas fotos" is, marked wrong.
+## es.g.present | say | We eat together on Sundays.
+right: Comemos juntos los domingos.
+right: Los domingos comemos juntos.
+right: Nosotros comemos juntos los domingos.
+right: Comemos juntas los domingos.
+right: Los domingos nosotros comemos juntos.
+note: Comemos juntos cada domingo.
+note: Todos los domingos comemos juntos.
+note: Almorzamos juntos los domingos.
+wrong: Comemos juntos en domingos.
+wrong: Comimos juntos los domingos.
+wrong: Comen juntos los domingos.
+wrong: Comemos junto los domingos.
+wrong: Comemos juntos domingos.
+wrong: Comemos juntos los domigos.
+## es.g.present | fix | My friends play soccer after school.
+right: Mis amigos juegan fútbol después de la escuela.
+right: Mis amigos juegan al fútbol después de la escuela.
+right: Después de la escuela mis amigos juegan fútbol.
+right: Mis amigos juegan fútbol después de clases.
+note: Mis amigos juegan futbol despues de la escuela.
+wrong: Mis amigos juegas fútbol después de la escuela.
+wrong: Mis amigos jugan fútbol después de la escuela.
+wrong: Mi amigo juega fútbol después de la escuela.
+wrong: Mis amigos juegan fútbol después la escuela.
+## es.g.present | change | Say it about yourself. | Mi hermana trabaja los sábados.
+right: Trabajo los sábados.
+right: Yo trabajo los sábados.
+right: Los sábados trabajo.
+right: Los sábados yo trabajo.
+note: Trabajo los sabados.
+wrong: Trabaja los sábados.
+wrong: Trabajó los sábados.
+wrong: Mi hermana trabajo los sábados.
+wrong: Trabajo en sábados.
+wrong: Yo trabaja los sábados.
+## es.g.stems | say | I always order tacos.
+right: Siempre pido tacos.
+right: Yo siempre pido tacos.
+right: Siempre ordeno tacos.
+right: Pido tacos siempre.
+right: Yo pido tacos siempre.
+right: Siempre me pido tacos.
+wrong: Siempre pedo tacos.
+wrong: Siempre pide tacos.
+wrong: Siempre pregunto tacos.
+wrong: Yo siempre orden tacos.
+wrong: Siempre pido por tacos.
+wrong: Siempre pidó tacos.
+## es.g.stems | fix | We want to win.
+right: Queremos ganar.
+right: Nosotros queremos ganar.
+wrong: Quieren ganar.
+wrong: Quiero ganar.
+wrong: Queremos ganamos.
+wrong: Queremos a ganar.
+wrong: Queríamos ganar.
+## es.g.stems | change | Say it about you and your friends (we). | Quiero salir.
+right: Queremos salir.
+right: Nosotros queremos salir.
+right: Mis amigos y yo queremos salir.
+right: Nosotras queremos salir.
+wrong: Quieremos salir.
+wrong: Queremos salimos.
+wrong: Quieren salir.
+wrong: Mis amigos quieren salir.
+wrong: Queramos salir.
+## es.g.yo | say | I know a good place to eat.
+right: Conozco un buen lugar para comer.
+right: Yo conozco un buen lugar para comer.
+right: Conozco un lugar bueno para comer.
+right: Conozco un buen sitio para comer.
+right: Sé de un buen lugar para comer.
+right: Conozco un muy buen lugar para comer.
+wrong: Sé un buen lugar para comer.
+wrong: Conoco un buen lugar para comer.
+wrong: Conozco un bueno lugar para comer.
+wrong: Conozco un buen lugar por comer.
+wrong: Conozco un buen lugar a comer.
+wrong: Conozco a un buen lugar para comer.
+wrong: Conosco un buen lugar para comer.
+## es.g.yo | fix | I put my phone in my backpack.
+right: Pongo el celular en la mochila.
+right: Pongo mi celular en mi mochila.
+right: Yo pongo el celular en la mochila.
+right: Pongo el teléfono en la mochila.
+right: Meto el celular en la mochila.
+right: Pongo mi teléfono en mi mochila.
+note: Pongo el telefono en la mochila.
+note: Puse el celular en la mochila.
+wrong: Pono el celular en la mochila.
+wrong: Pone el celular en la mochila.
+wrong: Pongo el celular en el mochila.
+wrong: Pongo el phone en la mochila.
+## es.g.yo | change | Say it about yourself. | Diego conoce la ciudad.
+right: Conozco la ciudad.
+right: Yo conozco la ciudad.
+wrong: Conoco la ciudad.
+wrong: Conoce la ciudad.
+wrong: Sé la ciudad.
+wrong: Diego conozco la ciudad.
+wrong: Conozco el ciudad.
+## es.g.ser | say | My neighbor is a doctor.
+right: Mi vecino es médico.
+right: Mi vecina es médica.
+right: Mi vecino es doctor.
+right: Mi vecina es doctora.
+right: Mi vecina es médico.
+right: Mi vecino es médico.
+note: Mi vecino es medico.
+note: Mi vecino es un doctor.
+note: Mi vecina es una doctora.
+wrong: Mi vecino está doctor.
+wrong: Mi vecina es doctor.
+wrong: Mi vecino es doctora.
+wrong: Mi vicino es doctor.
+wrong: Mi vecino hay doctor.
+wrong: Mi neighbor es doctor.
+## es.g.ser | fix | It’s already ten thirty.
+right: Ya son las diez y media.
+right: Son las diez y media ya.
+right: Ya son las diez y treinta.
+right: Ya son las 10:30.
+wrong: Ya están las diez y media.
+wrong: Ya son los diez y media.
+wrong: Ya son las diez y medio.
+wrong: Ya eran las diez y media.
+wrong: Ya son diez y media.
+## es.g.estar | say | The door is open.
+right: La puerta está abierta.
+right: Está abierta la puerta.
+wrong: La puerta es abierta.
+wrong: La puerta esta abierta.
+wrong: La puerta está abierto.
+wrong: La puerta está abrida.
+wrong: El puerta está abierta.
+wrong: La puerta está open.
+wrong: La puerta están abierta.
+## es.g.estar | fix | The library is next to the gym.
+right: La biblioteca está al lado del gimnasio.
+right: La biblioteca queda al lado del gimnasio.
+right: La biblioteca está junto al gimnasio.
+right: La biblioteca se encuentra al lado del gimnasio.
+wrong: La biblioteca esta al lado del gimnasio.
+wrong: La biblioteca está al lado de el gimnasio.
+wrong: La biblioteca están al lado del gimnasio.
+wrong: La biblioteca hay al lado del gimnasio.
+wrong: La biblioteca está al lado gimnasio.
+## es.g.estar | change | Say the same about `mi amiga Lucía`. | Mis amigos están en el equipo.
+right: Mi amiga Lucía está en el equipo.
+right: Lucía está en el equipo.
+note: Mi amiga Lucia está en el equipo.
+wrong: Mi amiga Lucía es en el equipo.
+wrong: Mi amiga Lucía están en el equipo.
+wrong: Mi amiga Lucía esta en el equipo.
+wrong: Mi amigo Lucía está en el equipo.
+wrong: Mi amiga Lucía está en la equipo.
+## es.g.ser-estar | say | Everyone is bored.
+right: Todos están aburridos.
+right: Todas están aburridas.
+right: Todo el mundo está aburrido.
+right: Están todos aburridos.
+right: Todos se aburren.
+note: Todo mundo está aburrido.
+note: Todos se están aburriendo.
+note: Cada uno está aburrido.
+wrong: Todos son aburridos.
+wrong: Todos estan aburrido.
+wrong: Todos está aburrido.
+wrong: Todos están aburridas.
+wrong: Todo el mundo está aburridos.
+wrong: Todos estan aburridos y.
+wrong: Todos aburren.
+## es.g.ser-estar | fix | The coffee is still hot.
+right: El café todavía está caliente.
+right: El café está caliente todavía.
+right: El café aún está caliente.
+right: Todavía está caliente el café.
+right: El café sigue caliente.
+note: El cafe todavia está caliente.
+wrong: El café todavía esta caliente.
+wrong: El café todavía hay caliente.
+wrong: El café todavía está calienta.
+wrong: El café todavía son caliente.
+wrong: El café todavía está calor.
+wrong: El café todavía tiene calor.
+## es.g.ser-estar | form | Her new car is electric.
+right: es
+wrong: está
+wrong: son
+wrong: ser
+wrong: eres
+wrong: esta
+## es.g.hay | say | The pharmacy is on the corner.
+right: La farmacia está en la esquina.
+right: La farmacia queda en la esquina.
+right: En la esquina está la farmacia.
+right: La farmacia se encuentra en la esquina.
+right: La farmacia es en la esquina, está ahí.
+wrong: La farmacia es en la esquina.
+wrong: La farmacia hay en la esquina.
+wrong: La farmacia esta en la esquina.
+wrong: Hay la farmacia en la esquina.
+wrong: La farmacia está sobre la esquina.
+wrong: El farmacia está en la esquina.
+wrong: La pharmacia está en la esquina.
+## es.g.hay | fix | There’s no milk.
+right: No hay leche.
+right: No hay nada de leche.
+right: Ya no hay leche.
+wrong: No es leche.
+wrong: No hay la leche.
+wrong: No hay leches.
+wrong: No tiene leche.
+wrong: No ay leche.
+wrong: No hoy leche.
+## es.g.hay | form | How many people are there?
+right: hay
+wrong: están
+wrong: está
+wrong: son
+wrong: ay
+wrong: estar
+## es.g.gender | say | I have a problem.
+right: Tengo un problema.
+right: Yo tengo un problema.
+wrong: Tengo una problema.
+wrong: Tiene un problema.
+wrong: Tengo problema.
+wrong: Tengo un problem.
+wrong: Teno un problema.
+wrong: Hay un problema.
+wrong: Estoy un problema.
+## es.g.gender | fix | Wash your hands. (one friend)
+right: Lávate las manos.
+right: Lávate las manos, por favor.
+right: Tienes que lavarte las manos.
+note: Lavate las manos.
+note: Lávese las manos.
+wrong: Lávate tus manos.
+wrong: Lava las manos.
+wrong: Lávate la manos.
+wrong: Lávame las manos.
+wrong: Lava tus manos.
+wrong: Lavarte las manos.
+wrong: Lávate la mano.
+## es.g.gender | form | It’s a very pretty city.
+right: una
+wrong: un
+wrong: uno
+wrong: la
+## es.g.agreement | say | I want the red backpack.
+right: Quiero la mochila roja.
+right: Yo quiero la mochila roja.
+right: Quisiera la mochila roja.
+right: Me gustaría la mochila roja.
+note: Deseo la mochila roja.
+wrong: Quiero la roja mochila.
+wrong: Quiero el mochila rojo.
+wrong: Quiero la mochila rojo.
+wrong: Quiero una mochila roja.
+wrong: Quiero la mochilla roja.
+wrong: Quiero la backpack roja.
+wrong: Quiero a la mochila roja.
+## es.g.agreement | fix | They’re interesting classes.
+right: Son clases interesantes.
+right: Ellas son clases interesantes.
+right: Son unas clases interesantes.
+right: Esas son clases interesantes.
+wrong: Son interesantes clases.
+wrong: Son clases interesantas.
+wrong: Es clases interesantes.
+wrong: Están clases interesantes.
+wrong: Son clases interesados.
+wrong: Son clase interesantes.
+## es.g.agreement | change | Now there are two or more. | El perro es blanco.
+right: Los perros son blancos.
+right: Los dos perros son blancos.
+right: Unos perros son blancos.
+wrong: Los perros son blanco.
+wrong: Los perros es blancos.
+wrong: Los perros están blancos.
+wrong: El perros son blancos.
+wrong: Las perros son blancos.
+## es.g.article | say | I like music.
+right: Me gusta la música.
+right: A mí me gusta la música.
+note: Me gusta la musica.
+note: A mi me gusta la música.
+note: Me encanta la música.
+wrong: Me gusta música.
+wrong: Me gustan la música.
+wrong: Yo gusto la música.
+wrong: Me gusto la música.
+wrong: Yo me gusta la música.
+wrong: Mi gusta la música.
+wrong: Me gusta el música.
+## es.g.article | fix | My head hurts.
+right: Me duele la cabeza.
+right: A mí me duele la cabeza.
+right: La cabeza me duele.
+right: Tengo dolor de cabeza.
+wrong: Me duelo la cabeza.
+wrong: Mi cabeza duele.
+wrong: Me duelen la cabeza.
+wrong: Me duele el cabeza.
+wrong: Duele la cabeza.
+wrong: Me duele cabeza.
+## es.g.article | form | We have practice on Tuesdays.
+right: Los
+wrong: En
+wrong: El
+wrong: Las
+wrong: On
+wrong: Lo
+## es.g.gustar | say | Do you like spicy food?
+right: ¿Te gusta la comida picante?
+right: ¿A ti te gusta la comida picante?
+right: ¿Te gusta la comida picosa?
+right: ¿Te gusta comer picante?
+right: ¿Te gusta el picante?
+right: Te gusta la comida picante?
+right: ¿Te gustan las comidas picantes?
+note: ¿Le gusta la comida picante?
+note: ¿A tí te gusta la comida picante?
+wrong: ¿Te gusta comida picante?
+wrong: ¿Te gustas la comida picante?
+wrong: ¿Gustas la comida picante?
+wrong: ¿Te gusta la picante comida?
+wrong: ¿Tú gusta la comida picante?
+wrong: ¿Te gusta la comida picanta?
+wrong: ¿Haces te gusta la comida picante?
+wrong: ¿Te gusta la comida caliente?
+## es.g.gustar | fix | My mom likes to cook.
+right: A mi mamá le gusta cocinar.
+right: A mi madre le gusta cocinar.
+right: Le gusta cocinar a mi mamá.
+right: A mi mamá sí le gusta cocinar.
+note: A mi mama le gusta cocinar.
+wrong: Mi mamá le gusta cocinar.
+wrong: A mi mamá se gusta cocinar.
+wrong: A mi mamá gusta cocinar.
+wrong: A mi mamá le gusta cocina.
+wrong: A mi mamá lo gusta cocinar.
+wrong: A mi mamá le gustan cocinar.
+wrong: A mi mamá le gusta cocinando.
+wrong: A mi mamá le gusta a cocinar.
+## es.g.gustar | change | Say it about Diego. | Me gusta el fútbol.
+right: A Diego le gusta el fútbol.
+right: Le gusta el fútbol a Diego.
+right: A él le gusta el fútbol.
+right: Le gusta el fútbol.
+note: A Diego le gusta el futbol.
+wrong: Diego le gusta el fútbol.
+wrong: A Diego gusta el fútbol.
+wrong: A Diego se gusta el fútbol.
+wrong: A Diego me gusta el fútbol.
+wrong: A Diego lo gusta el fútbol.
+wrong: Diego gusta el fútbol.
+wrong: A el le gusta el fútbol.
+## es.g.like-gustar | say | My feet hurt.
+right: Me duelen los pies.
+right: A mí me duelen los pies.
+right: Los pies me duelen.
+right: Tengo dolor de pies.
+note: Me duelen mis pies.
+wrong: Me duele los pies.
+wrong: Mis pies duelen.
+wrong: Me duelen los pieses.
+wrong: Me duelo los pies.
+wrong: Me duelen las pies.
+wrong: Me dolen los pies.
+wrong: Me duelen los pis.
+## es.g.like-gustar | fix | We’re missing two players.
+right: Nos faltan dos jugadores.
+right: A nosotros nos faltan dos jugadores.
+right: Nos hacen falta dos jugadores.
+right: Nos faltan 2 jugadores.
+wrong: Nosotros faltamos dos jugadores.
+wrong: Nos faltamos dos jugadores.
+wrong: No faltan dos jugadores.
+wrong: Les faltan dos jugadores.
+wrong: Nos faltan dos jugadors.
+wrong: Extrañamos dos jugadores.
+## es.g.like-gustar | change | Now it’s your back. | Me duelen los pies.
+right: Me duele la espalda.
+right: A mí me duele la espalda.
+right: La espalda me duele.
+note: Me duele mi espalda.
+wrong: Me duelen la espalda.
+wrong: Me duele el espalda.
+wrong: Me duele tu espalda.
+wrong: Te duele la espalda.
+wrong: Me duele la espada.
+## es.g.going-to | say | I was going to tell you.
+right: Iba a decirte.
+right: Te iba a decir.
+right: Yo iba a decirte.
+right: Iba a decírtelo.
+right: Te lo iba a decir.
+right: Yo te iba a decir.
+right: Iba a contarte.
+right: Te iba a contar.
+right: Estaba por decirte.
+note: Iba a decirle.
+wrong: Fui a decirte.
+wrong: Iba decirte.
+wrong: Voy a decirte.
+wrong: Iba a te decir.
+wrong: Iba a decir te.
+wrong: Iba a decir a ti.
+wrong: Estaba yendo a decirte.
+wrong: Iba a decirme.
+wrong: Iva a decirte.
+wrong: Iba a hablarte.
+## es.g.going-to | fix | It’s going to rain.
+right: Va a llover.
+right: Lloverá.
+right: Ya va a llover.
+wrong: Va a llueve.
+wrong: Va por llover.
+wrong: Voy a llover.
+wrong: Es va a llover.
+wrong: Va a lluvia.
+wrong: Iba a llover.
+wrong: Está lloviendo.
+## es.g.going-to | change | Say it’s going to happen, and hasn’t yet. | Como con Ana.
+right: Voy a comer con Ana.
+right: Yo voy a comer con Ana.
+right: Comeré con Ana.
+right: Con Ana voy a comer.
+wrong: Voy comer con Ana.
+wrong: Voy a como con Ana.
+wrong: Va a comer con Ana.
+wrong: Voy a comiendo con Ana.
+wrong: Comí con Ana.
+## es.g.have-to | say | Did you have to wait long?
+right: ¿Tuviste que esperar mucho?
+right: ¿Tuviste que esperar mucho tiempo?
+right: ¿Tú tuviste que esperar mucho?
+right: ¿Esperaste mucho?
+right: ¿Has tenido que esperar mucho?
+right: ¿Tuviste que esperar bastante?
+note: ¿Tenías que esperar mucho?
+note: ¿Tuvo que esperar mucho?
+note: ¿Tuviste que esperar un rato largo?
+wrong: ¿Tienes que esperar mucho?
+wrong: ¿Tuviste esperar mucho?
+wrong: ¿Tuviste que esperar largo?
+wrong: ¿Teniste que esperar mucho?
+wrong: ¿Tuve que esperar mucho?
+wrong: ¿Tuviste que esperas mucho?
+wrong: ¿Tuviste a esperar mucho?
+## es.g.have-to | fix | You don’t have to come if you don’t want to.
+right: No tienes que venir si no quieres.
+right: Si no quieres, no tienes que venir.
+right: Tú no tienes que venir si no quieres.
+right: No tienes que venir si no quieres venir.
+right: No hace falta que vengas si no quieres.
+right: No tienes por qué venir si no quieres.
+wrong: No tienes que vienes si no quieres.
+wrong: No tienes que venir sí no quieres.
+wrong: No tienes de venir si no quieres.
+wrong: No debes venir si no quieres.
+wrong: No tienes que venir si no quiere.
+wrong: No tienes que venir si no quieras.
+## es.g.have-to | change | Say the same about `mi amiga Lucía`. | Mis amigos tienen que estudiar.
+right: Mi amiga Lucía tiene que estudiar.
+right: Lucía tiene que estudiar.
+note: Mi amiga Lucia tiene que estudiar.
+wrong: Mi amiga Lucía tienen que estudiar.
+wrong: Mi amiga Lucía tiene estudiar.
+wrong: Mi amiga Lucía tiene que estudia.
+wrong: Mi amiga Lucía tene que estudiar.
+wrong: Mi amiga Lucía tengo que estudiar.
+## es.g.just | say | We just saw them.
+right: Acabamos de verlos.
+right: Los acabamos de ver.
+right: Acabamos de verlas.
+right: Las acabamos de ver.
+right: Nosotros acabamos de verlos.
+right: Recién los vimos.
+right: Los vimos hace un momento.
+note: Acabamos de ver a ellos.
+note: Los vimos hace poco.
+wrong: Acabamos verlos.
+wrong: Acabamos de vemos los.
+wrong: Acabamos de los ver.
+wrong: Justo los vimos.
+wrong: Acabo de verlos.
+wrong: Acabamos de verles a ellos ver.
+wrong: Acabamos de verlo.
+wrong: Acabamos a verlos.
+wrong: Acabábamos de verlos.
+## es.g.just | fix | The bus just left.
+right: El autobús acaba de salir.
+right: Acaba de salir el autobús.
+right: El autobús acaba de irse.
+right: El autobús se acaba de ir.
+right: El camión acaba de salir.
+right: El bus acaba de salir.
+right: Recién salió el autobús.
+note: El autobus acaba de salir.
+wrong: El autobús acaba de sale.
+wrong: El autobús acaba a salir.
+wrong: El autobús acabo de salir.
+wrong: El autobús acabó de salir.
+wrong: El autobús acaba que salir.
+wrong: El autobús acaban de salir.
+## es.g.just | change | Now you did it a moment ago. | Voy a comer.
+right: Acabo de comer.
+right: Yo acabo de comer.
+right: Comí hace un momento.
+right: Recién comí.
+wrong: Acabo comer.
+wrong: Acabo de como.
+wrong: Acabó de comer.
+wrong: Acabo a comer.
+wrong: Acabo de comido.
+wrong: Acabe de comer.
+## es.g.doing | say | What is he saying?
+right: ¿Qué está diciendo?
+right: ¿Qué está diciendo él?
+right: ¿Qué dice?
+right: ¿Él qué está diciendo?
+right: ¿Qué es lo que está diciendo?
+right: ¿Qué anda diciendo?
+note: ¿Qué dice él?
+wrong: ¿Qué está deciendo?
+wrong: ¿Qué es diciendo?
+wrong: ¿Qué estás diciendo?
+wrong: ¿Que está diciendo?
+wrong: ¿Qué él está diciendo?
+wrong: ¿Qué esta diciendo?
+wrong: ¿Qué está hablando?
+wrong: ¿Qué está dicho?
+## es.g.doing | fix | What are you reading?
+right: ¿Qué estás leyendo?
+right: ¿Qué lees?
+right: ¿Tú qué estás leyendo?
+right: ¿Qué estás leyendo tú?
+note: ¿Qué está leyendo?
+wrong: ¿Qué estas leyendo?
+wrong: ¿Que estás leyendo?
+wrong: ¿Qué estás lellendo?
+wrong: ¿Qué eres leyendo?
+wrong: ¿Qué estás leer?
+wrong: ¿Qué estás leendo?
+## es.g.doing | change | Now it’s happening this minute. | Leo un libro.
+right: Estoy leyendo un libro.
+right: Yo estoy leyendo un libro.
+right: Ahora mismo estoy leyendo un libro.
+right: Estoy leyendo un libro ahora.
+wrong: Estoy leiendo un libro.
+wrong: Soy leyendo un libro.
+wrong: Está leyendo un libro.
+wrong: Estoy leer un libro.
+wrong: Estoy leo un libro.
+wrong: Estoy leyendo una libro.
+## es.g.time-span | say | We’ve been waiting for an hour.
+right: Llevamos una hora esperando.
+right: Esperamos desde hace una hora.
+right: Hace una hora que esperamos.
+right: Estamos esperando desde hace una hora.
+right: Hace una hora que estamos esperando.
+right: Nosotros llevamos una hora esperando.
+right: Llevamos esperando una hora.
+right: Tenemos una hora esperando.
+right: Hemos estado esperando una hora.
+right: Hemos estado esperando por una hora.
+right: Hemos esperado una hora.
+wrong: Hemos sido esperando por una hora.
+wrong: Llevamos una hora esperar.
+wrong: Estamos esperando por una hora.
+wrong: Llevamos un hora esperando.
+wrong: Esperamos hace una hora desde.
+wrong: Llevo una hora esperando.
+wrong: Llevamos una ahora esperando.
+wrong: Estamos esperando desde una hora.
+## es.g.time-span | fix | I’ve lived here since June.
+right: Vivo aquí desde junio.
+right: He vivido aquí desde junio.
+right: Desde junio vivo aquí.
+right: Vivo acá desde junio.
+right: Yo vivo aquí desde junio.
+note: Llevo viviendo aquí desde junio.
+note: Vivo aquí desde Junio.
+wrong: Vivo aquí de junio.
+wrong: Vivo aquí desde hace junio.
+wrong: Vivo aquí para junio.
+wrong: Viví aquí desde junio.
+wrong: Vivía aquí desde junio.
+wrong: Vivo aquí desde julio.
+## es.g.time-span | change | Now say how long: an hour. | Estoy esperando.
+right: Llevo una hora esperando.
+right: Estoy esperando desde hace una hora.
+right: Hace una hora que estoy esperando.
+right: Espero desde hace una hora.
+right: Hace una hora que espero.
+right: Llevo esperando una hora.
+right: Yo llevo una hora esperando.
+right: He estado esperando una hora.
+right: Tengo una hora esperando.
+wrong: Estoy esperando por una hora.
+wrong: Llevo una hora espero.
+wrong: Estoy esperando una hora.
+wrong: Llevo un hora esperando.
+wrong: Lleva una hora esperando.
+wrong: Estoy esperando hace una hora desde.
+wrong: Llevo una hora esperado.
+## es.g.direct | say | I know.
+right: Lo sé.
+right: Ya lo sé.
+right: Yo lo sé.
+right: Ya sé.
+right: Sí, lo sé.
+note: Yo sé.
+wrong: Lo se.
+wrong: Sé lo.
+wrong: Lo sabo.
+wrong: La sé.
+wrong: Lo conozco.
+wrong: Le sé.
+wrong: Lo sabe.
+## es.g.direct | fix | The song? Everybody knows it.
+right: ¿La canción? Todos la conocen.
+right: ¿La canción? Todo el mundo la conoce.
+right: ¿La canción? La conocen todos.
+right: ¿La canción? Todos la saben.
+right: ¿La canción? Todo el mundo se la sabe.
+right: Todos la conocen.
+wrong: ¿La canción? Todos las conocen.
+wrong: ¿La canción? Todos la conoce.
+wrong: ¿La canción? Todos conocen la.
+wrong: ¿La canción? Todos le conocen.
+wrong: ¿La canción? Todos la conozcan.
+wrong: ¿La canción? Todos conócenla.
+## es.g.direct | change | Use a pronoun for the thing. | No tengo mi mochila.
+right: No la tengo.
+right: Yo no la tengo.
+wrong: No lo tengo.
+wrong: La no tengo.
+wrong: No tengo la.
+wrong: No le tengo.
+wrong: No las tengo.
+wrong: No la tiene.
+wrong: La tengo.
+## es.g.personal-a | say | I’m waiting for my mom.
+right: Espero a mi mamá.
+right: Estoy esperando a mi mamá.
+right: Estoy esperando a mi madre.
+right: Yo espero a mi mamá.
+right: Yo estoy esperando a mi mamá.
+right: Espero a mi madre.
+note: Estoy esperando a mi mama.
+note: Estoy esperando a mamá.
+wrong: Estoy esperando mi mamá.
+wrong: Espero mi mamá.
+wrong: Estoy esperando por mi mamá.
+wrong: Estoy esperando para mi mamá.
+wrong: Soy esperando a mi mamá.
+wrong: Está esperando a mi mamá.
+wrong: Estoy esperando a mí mamá.
+## es.g.personal-a | fix | We saw Elena at the park.
+right: Vimos a Elena en el parque.
+right: En el parque vimos a Elena.
+right: Nosotros vimos a Elena en el parque.
+right: A Elena la vimos en el parque.
+wrong: Vimos la Elena en el parque.
+wrong: Vimos a Elena a el parque.
+wrong: Vimos a Elena al parque.
+wrong: Vemos a Elena en el parque.
+wrong: Vimos a Elena en la parque.
+wrong: Vimos de Elena en el parque.
+## es.g.personal-a | change | Now it’s your brother. | Busco mi mochila.
+right: Busco a mi hermano.
+right: Yo busco a mi hermano.
+right: Estoy buscando a mi hermano.
+right: Ando buscando a mi hermano.
+wrong: Busco mi hermano.
+wrong: Busco para mi hermano.
+wrong: Busco por mi hermano.
+wrong: Busco a mi hermana.
+wrong: Buscó a mi hermano.
+wrong: Busca a mi hermano.
+wrong: Busco al mi hermano.
+## es.g.indirect | say | Can you lend me a pencil?
+right: ¿Me prestas un lápiz?
+right: ¿Me puedes prestar un lápiz?
+right: ¿Puedes prestarme un lápiz?
+right: ¿Me podrías prestar un lápiz?
+right: ¿Podrías prestarme un lápiz?
+right: ¿Me dejas un lápiz?
+right: ¿Tú me puedes prestar un lápiz?
+right: ¿Me prestarías un lápiz?
+note: ¿Me prestas un lapiz?
+note: ¿Me puede prestar un lápiz?
+wrong: ¿Puedes me prestar un lápiz?
+wrong: ¿Puedes prestar me un lápiz?
+wrong: ¿Puedes prestar un lápiz a mí?
+wrong: ¿Me puedo prestar un lápiz?
+wrong: ¿Me puedes prestas un lápiz?
+wrong: ¿Puedo prestar un lápiz?
+wrong: ¿Me puedes pedir un lápiz?
+wrong: ¿Me prestas una lápiz?
+## es.g.indirect | fix | We told our parents everything.
+right: Les dijimos todo a nuestros papás.
+right: Les dijimos todo a nuestros padres.
+right: A nuestros papás les dijimos todo.
+right: Les contamos todo a nuestros papás.
+right: Se lo dijimos todo a nuestros papás.
+right: Nosotros les dijimos todo a nuestros papás.
+right: Le dijimos todo a nuestros papás.
+note: Les dijimos todo a nuestros papas.
+wrong: Los dijimos todo a nuestros papás.
+wrong: Nos dijimos todo a nuestros papás.
+wrong: Les dicemos todo a nuestros papás.
+wrong: Les decimos todo a nuestros papás.
+wrong: Les dijimos todo nuestros papás.
+wrong: Les dijimos todo a nuestro papás.
+wrong: Dijimos les todo a nuestros papás.
+## es.g.indirect | change | Say it’s to my grandparents. | Te escribo cada semana.
+right: Les escribo a mis abuelos cada semana.
+right: Les escribo cada semana a mis abuelos.
+right: Cada semana les escribo a mis abuelos.
+right: A mis abuelos les escribo cada semana.
+right: Yo les escribo a mis abuelos cada semana.
+right: Les escribo a mis abuelos todas las semanas.
+right: Les escribo cada semana.
+note: Le escribo a mis abuelos cada semana.
+wrong: Escribo a mis abuelos cada semana.
+wrong: Los escribo a mis abuelos cada semana.
+wrong: Te escribo a mis abuelos cada semana.
+wrong: Se escribo a mis abuelos cada semana.
+wrong: Les escribo mis abuelos cada semana.
+wrong: Les escribe a mis abuelos cada semana.
+## es.g.double | say | I already told them. (it)
+right: Ya se lo dije.
+right: Ya se lo dije a ellos.
+right: Yo ya se lo dije.
+right: Se lo dije ya.
+right: Ya se lo he dicho.
+right: Ya se lo conté.
+right: Ya se lo dije a ellas.
+note: Ya les dije.
+wrong: Ya les lo dije.
+wrong: Ya lo se dije.
+wrong: Ya se los dice.
+wrong: Ya le lo dije.
+wrong: Ya los dije.
+wrong: Ya se lo dijo.
+wrong: Ya se la dije.
+wrong: Se ya lo dije.
+## es.g.double | fix | She gave them to us. (the keys)
+right: Nos las dio.
+right: Ella nos las dio.
+right: Nos las dio ella.
+right: Nos las ha dado.
+wrong: Nos los dio.
+wrong: Se las dio.
+wrong: Nos dio las.
+wrong: Nos les dio.
+wrong: Nos las dió a nosotros las.
+wrong: Nos las di.
+wrong: Las dio a nosotros.
+## es.g.double | change | Use two pronouns. | Le di el libro a Ana.
+right: Se lo di.
+right: Se lo di a Ana.
+right: Yo se lo di.
+right: Se lo di a ella.
+right: A Ana se lo di.
+wrong: Le lo di.
+wrong: Lo se di.
+wrong: Se la di.
+wrong: Se lo dio.
+wrong: Se le di.
+wrong: Lo le di.
+wrong: Se lo dí a él libro.
+## es.g.pronoun-place | say | I’m not going to eat it. (the salad)
+right: No voy a comerla.
+right: No la voy a comer.
+right: No voy a comérmela.
+right: No me la voy a comer.
+right: Yo no voy a comerla.
+right: No me la comeré.
+right: No la comeré.
+note: Yo no me la voy a comer, la ensalada.
+note: No voy a comermela.
+wrong: No voy a la comer.
+wrong: No voy a comer la.
+wrong: No voy a comerlo.
+wrong: No lo voy a comer.
+wrong: No voy comerla.
+wrong: La no voy a comer.
+wrong: No voy a comerle.
+wrong: No voy a comerte.
+## es.g.pronoun-place | fix | Can you hear me?
+right: ¿Puedes oírme?
+right: ¿Me puedes oír?
+right: ¿Me oyes?
+right: ¿Me escuchas?
+right: ¿Puedes escucharme?
+right: ¿Me puedes escuchar?
+right: ¿Tú me puedes oír?
+note: ¿Puedes oirme?
+note: ¿Me puede oír?
+wrong: ¿Puedes oír me?
+wrong: ¿Puedes oír a mí?
+wrong: ¿Puedo oírme?
+wrong: ¿Puedes me escuchar?
+wrong: ¿Mi puedes oír?
+wrong: ¿Me puedes oyes?
+## es.g.pronoun-place | change | Put the pronoun in the other place. | Lo voy a hacer.
+right: Voy a hacerlo.
+right: Yo voy a hacerlo.
+wrong: Voy a lo hacer.
+wrong: Voy lo a hacer.
+wrong: Voy a hacer lo.
+wrong: Voy hacerlo.
+wrong: Voy a hacerla.
+wrong: Voy a hacerle.
+wrong: Voy a hacérlo.
+## es.g.routine | say | They sit in the back.
+right: Se sientan atrás.
+right: Se sientan en la parte de atrás.
+right: Ellos se sientan atrás.
+right: Se sientan al fondo.
+right: Ellas se sientan atrás.
+right: Se sientan hasta atrás.
+right: Ellos se sientan en la parte trasera.
+right: Se están sentando atrás.
+right: Se sientan en el fondo.
+note: Se sientan atras.
+note: Se sientan detrás.
+wrong: Sientan atrás.
+wrong: Se sienten atrás.
+wrong: Se sentan atrás.
+wrong: Se sientan en la espalda.
+wrong: Se siente atrás.
+wrong: Se sientan en el atrás.
+wrong: Ellos sentarse atrás.
+wrong: Nos sientan atrás.
+## es.g.routine | fix | I have to shower.
+right: Tengo que bañarme.
+right: Me tengo que bañar.
+right: Tengo que ducharme.
+right: Me tengo que duchar.
+right: Yo tengo que bañarme.
+right: Debo bañarme.
+right: Necesito bañarme.
+note: Tengo que banarme.
+note: Tengo que darme una ducha.
+wrong: Tengo que bañar.
+wrong: Tengo que me bañar.
+wrong: Tengo bañarme.
+wrong: Tengo que bañarte.
+wrong: Tengo que me baño.
+wrong: Tengo que bañar me.
+wrong: Tengo que lavarme.
+## es.g.routine | change | Say it about yourself. | Ana se levanta temprano.
+right: Me levanto temprano.
+right: Yo me levanto temprano.
+right: Temprano me levanto.
+wrong: Me levanta temprano.
+wrong: Se levanto temprano.
+wrong: Levanto temprano.
+wrong: Mi levanto temprano.
+wrong: Me levantó temprano.
+wrong: Yo levanto me temprano.
+wrong: Me levanto tarde.
+## es.g.change-verbs | say | We stayed home.
+right: Nos quedamos en casa.
+right: Nosotros nos quedamos en casa.
+right: Nos quedamos en la casa.
+right: Nosotras nos quedamos en casa.
+right: Nos quedamos en nuestra casa.
+right: Nos hemos quedado en casa.
+note: Permanecimos en casa.
+wrong: Quedamos en casa.
+wrong: Nos quedemos en casa.
+wrong: Se quedaron en casa.
+wrong: Nos quedamos a casa.
+wrong: Nos quedábamos casa.
+wrong: Nos quedaron en casa.
+wrong: Estuvimos quedado en casa.
+wrong: Nos quedamos casa.
+## es.g.change-verbs | fix | I fell asleep during the movie.
+right: Me dormí durante la película.
+right: Me quedé dormido durante la película.
+right: Me quedé dormida durante la película.
+right: Me dormí en la película.
+right: Yo me dormí durante la película.
+right: Durante la película me dormí.
+right: Me dormí viendo la película.
+note: Me dormi durante la pelicula.
+wrong: Me durmí durante la película.
+wrong: Se dormí durante la película.
+wrong: Me duermo durante la película.
+wrong: Me dormía durante la película.
+wrong: Me dormí durante el película.
+wrong: Me durmió durante la película.
+wrong: Caí dormido la película.
+## es.g.change-verbs | change | Say it about my friends. | Me quedé en casa.
+right: Mis amigos se quedaron en casa.
+right: Se quedaron en casa.
+right: Mis amigas se quedaron en casa.
+right: Mis amigos se quedaron en la casa.
+right: Mis amigos se quedaron en su casa.
+wrong: Mis amigos se quedarón en casa.
+wrong: Mis amigos quedaron en casa.
+wrong: Mis amigos se quedan en casa.
+wrong: Mis amigos me quedaron en casa.
+wrong: Mis amigos se quedó en casa.
+wrong: Mis amigos se quedieron en casa.
+## es.g.slipped | say | She lost her keys.
+right: Se le perdieron las llaves.
+right: Perdió sus llaves.
+right: Ella perdió las llaves.
+right: A ella se le perdieron las llaves.
+right: Ella perdió sus llaves.
+right: Se le perdieron sus llaves.
+right: Perdió las llaves.
+right: Se le extraviaron las llaves.
+note: Se le perdieron las yaves.
+wrong: Se le perdió las llaves.
+wrong: Se perdieron las llaves.
+wrong: Se la perdieron las llaves.
+wrong: Se le perdieron los llaves.
+wrong: Ella perdio sus llaves.
+wrong: Ella se perdió sus llaves.
+wrong: Se me perdieron las llaves.
+wrong: Ella perdí sus llaves.
+wrong: Le perdieron las llaves.
+## es.g.slipped | fix | We ran out of time.
+right: Se nos acabó el tiempo.
+right: El tiempo se nos acabó.
+right: Se nos terminó el tiempo.
+right: Nos quedamos sin tiempo.
+wrong: Se nos acabo el tiempo.
+wrong: Se nos acabaron el tiempo.
+wrong: Nos acabó el tiempo.
+wrong: Se nos acaba el tiempo.
+wrong: Se acabó nos el tiempo.
+wrong: Se nosotros acabó el tiempo.
+wrong: Corrimos fuera de tiempo.
+wrong: Se nos acabó la tiempo.
+## es.g.slipped | change | Say it happened to us. | Se me olvidó la contraseña.
+right: Se nos olvidó la contraseña.
+right: A nosotros se nos olvidó la contraseña.
+right: La contraseña se nos olvidó.
+right: Olvidamos la contraseña.
+right: Nos olvidamos de la contraseña.
+right: Se nos olvidó nuestra contraseña.
+note: Se nos olvidó la contrasena.
+wrong: Se nos olvidamos la contraseña.
+wrong: Nos olvidó la contraseña.
+wrong: Se nos olvido la contraseña.
+wrong: Se nos olvidaron la contraseña.
+wrong: Nos se olvidó la contraseña.
+wrong: Se les olvidó la contraseña.
+wrong: Se nos olvidó el contraseña.
+## es.g.preterite | say | I didn’t sleep well last night.
+right: No dormí bien anoche.
+right: Anoche no dormí bien.
+right: Yo no dormí bien anoche.
+right: No dormí bien ayer en la noche.
+right: Dormí mal anoche.
+right: Anoche dormí mal.
+right: No he dormido bien anoche.
+note: No dormi bien anoche.
+wrong: No durmí bien anoche.
+wrong: No duermo bien anoche.
+wrong: No dormí bueno anoche.
+wrong: No dormía bien anoche.
+wrong: No dormí bien última noche.
+wrong: No durmió bien anoche.
+wrong: Dormí no bien anoche.
+wrong: No dormí bien a noche.
+wrong: No hice dormir bien anoche.
+## es.g.preterite | fix | Who won the game?
+right: ¿Quién ganó el partido?
+right: ¿Quién ganó el juego?
+right: ¿Quién ha ganado el partido?
+right: ¿Quiénes ganaron el partido?
+note: ¿Quien ganó el partido?
+wrong: ¿Quién gana el partido?
+wrong: ¿Quién gané el partido?
+wrong: ¿Quién ganaba el partido?
+wrong: ¿Quién ganió el partido?
+wrong: ¿Que ganó el partido?
+wrong: ¿Quién ganó la partido?
+## es.g.preterite | change | Now it was yesterday. | Hoy desayuno temprano.
+right: Ayer desayuné temprano.
+right: Yo ayer desayuné temprano.
+right: Desayuné temprano ayer.
+right: Ayer yo desayuné temprano.
+wrong: Ayer desayune temprano.
+wrong: Ayer desayuno temprano.
+wrong: Ayer desayunó temprano.
+wrong: Ayer desayuní temprano.
+wrong: Hoy desayuné temprano.
+wrong: Ayer desayunaba temprano.
+wrong: Ayer desayuné temprana.
+## es.g.preterite-spelling | say | I took a lot of pictures.
+right: Saqué muchas fotos.
+right: Tomé muchas fotos.
+right: Yo tomé muchas fotos.
+right: Tomé un montón de fotos.
+right: Hice muchas fotos.
+right: Saqué un montón de fotos.
+right: Tomé muchas fotografías.
+right: He tomado muchas fotos.
+right: Tomé bastantes fotos.
+wrong: Saque muchas fotos.
+wrong: Sacé muchas fotos.
+wrong: Tomé muchos fotos.
+wrong: Tomo muchas fotos.
+wrong: Tomó muchas fotos.
+wrong: Tomé mucho fotos.
+wrong: Tomé una lota de fotos.
+wrong: Tomé muchas pinturas.
+wrong: Tome muchas fotos.
+wrong: Llevé muchas fotos.
+wrong: Saqué muchas photos.
+## es.g.preterite-spelling | fix | I looked for my keys everywhere.
+right: Busqué mis llaves por todas partes.
+right: Busqué mis llaves por todos lados.
+right: Busqué mis llaves en todas partes.
+right: Yo busqué mis llaves por todas partes.
+right: Busqué las llaves por todas partes.
+right: Busqué mis llaves en todos lados.
+wrong: Busque mis llaves por todas partes.
+wrong: Busquí mis llaves por todas partes.
+wrong: Busco mis llaves por todas partes.
+wrong: Busqué por mis llaves por todas partes.
+wrong: Busqué a mis llaves por todas partes.
+wrong: Busqué para mis llaves por todas partes.
+wrong: Buscó mis llaves por todas partes.
+wrong: Busqué mis llaves para todas partes.
+## es.g.preterite-spelling | change | Say it about yourself. | Marcos explicó el problema.
+right: Expliqué el problema.
+right: Yo expliqué el problema.
+wrong: Explicé el problema.
+wrong: Explique el problema.
+wrong: Explicó el problema.
+wrong: Expliqué la problema.
+wrong: Explico el problema.
+wrong: Explicué el problema.
+## es.g.preterite-stems | say | Did you hear that noise?
+right: ¿Oíste ese ruido?
+right: ¿Escuchaste ese ruido?
+right: ¿Tú oíste ese ruido?
+right: ¿Has oído ese ruido?
+right: ¿Oíste aquel ruido?
+right: ¿Oíste eso?
+right: ¿Oíste el ruido ese?
+right: ¿Escuchaste ese sonido?
+note: ¿Oiste ese ruido?
+note: ¿Oyó ese ruido?
+note: ¿Oíste el ruido?
+wrong: ¿Oyiste ese ruido?
+wrong: ¿Oyes ese ruido?
+wrong: ¿Oístes ese ruido?
+wrong: ¿Oíste eso ruido?
+wrong: ¿Oíste esa ruido?
+wrong: ¿Hiciste oír ese ruido?
+wrong: ¿Oyeste ese ruido?
+wrong: ¿Oías ese ruido?
+wrong: ¿Oíste que ruido?
+## es.g.preterite-stems | fix | My cousins slept on the floor.
+right: Mis primos durmieron en el suelo.
+right: Mis primos durmieron en el piso.
+right: Mis primas durmieron en el suelo.
+right: En el suelo durmieron mis primos.
+wrong: Mis primos durmeron en el suelo.
+wrong: Mis primos duermieron en el suelo.
+wrong: Mis primos durmió en el suelo.
+wrong: Mis primos duermen en el suelo.
+wrong: Mis primos durmieron en la suelo.
+wrong: Mis primos dormían en el suelo.
+wrong: Mis primos durmierón en el suelo.
+## es.g.preterite-stems | change | Say it about Elena. | Leí el mensaje.
+right: Elena leyó el mensaje.
+right: Leyó el mensaje.
+right: Ella leyó el mensaje.
+right: El mensaje lo leyó Elena.
+note: Elena leyo el mensaje.
+wrong: Elena leió el mensaje.
+wrong: Elena leí el mensaje.
+wrong: Elena lee el mensaje.
+wrong: Elena leyó la mensaje.
+wrong: Elena leyeron el mensaje.
+wrong: Elena leía el mensaje.
+## es.g.preterite-strong | say | Where did you put the scissors?
+right: ¿Dónde pusiste las tijeras?
+right: ¿En dónde pusiste las tijeras?
+right: ¿Dónde dejaste las tijeras?
+right: ¿Las tijeras dónde las pusiste?
+right: ¿Dónde has puesto las tijeras?
+right: ¿Tú dónde pusiste las tijeras?
+right: ¿A dónde pusiste las tijeras?
+note: ¿Donde pusiste las tijeras?
+note: ¿Dónde puso las tijeras?
+wrong: ¿Dónde poniste las tijeras?
+wrong: ¿Dónde pones las tijeras?
+wrong: ¿Dónde pusistes las tijeras?
+wrong: ¿Dónde pusiste los tijeras?
+wrong: ¿Dónde puse las tijeras?
+wrong: ¿Dónde hiciste poner las tijeras?
+wrong: ¿Dónde pusiste las scissors?
+wrong: ¿Dónde ponías las tijeras?
+wrong: ¿Dónde pusiste tijeras?
+## es.g.preterite-strong | fix | What did you do yesterday?
+right: ¿Qué hiciste ayer?
+right: ¿Ayer qué hiciste?
+right: ¿Tú qué hiciste ayer?
+right: ¿Qué hiciste tú ayer?
+note: ¿Qué hizo ayer?
+wrong: ¿Que hiciste ayer?
+wrong: ¿Qué hicistes ayer?
+wrong: ¿Qué haces ayer?
+wrong: ¿Qué hacías ayer?
+wrong: ¿Qué hice ayer?
+wrong: ¿Qué iciste ayer?
+wrong: ¿Qué hisiste ayer?
+## es.g.preterite-strong | change | Now it was yesterday. | Mis amigos vienen a mi casa.
+right: Ayer mis amigos vinieron a mi casa.
+right: Mis amigos vinieron a mi casa ayer.
+right: Mis amigos vinieron a mi casa.
+right: Ayer vinieron mis amigos a mi casa.
+right: Mis amigos ayer vinieron a mi casa.
+wrong: Ayer mis amigos venieron a mi casa.
+wrong: Ayer mis amigos vienieron a mi casa.
+wrong: Ayer mis amigos vinierón a mi casa.
+wrong: Ayer mis amigos vino a mi casa.
+wrong: Ayer mis amigos venían a mi casa.
+wrong: Ayer mis amigos vienen a mi casa.
+wrong: Ayer mis amigos fueron a mi casa.
+## es.g.fui | say | My parents went to Mexico last year.
+right: Mis papás fueron a México el año pasado.
+right: Mis padres fueron a México el año pasado.
+right: El año pasado mis papás fueron a México.
+right: El año pasado mis padres fueron a México.
+right: Mis padres viajaron a México el año pasado.
+right: Mis papás se fueron a México el año pasado.
+right: El año pasado fueron mis papás a México.
+note: Mis padres fueron a Mexico el año pasado.
+note: Mis padres fueron a Méjico el año pasado.
+wrong: Mis padres fueron a México el ano pasado.
+wrong: Mis padres fueron en México el año pasado.
+wrong: Mis padres iban a México el año pasado.
+wrong: Mis padres fueron a México último año.
+wrong: Mis padres fue a México el año pasado.
+wrong: Mis parientes fueron a México el año pasado.
+wrong: Mis padres fueron México el año pasado.
+wrong: Mis padres van a México el año pasado.
+wrong: Mis padres fuimos a México el año pasado.
+## es.g.fui | fix | Where did you go?
+right: ¿A dónde fuiste?
+right: ¿Adónde fuiste?
+right: ¿Dónde fuiste?
+right: ¿A dónde fuiste tú?
+right: ¿Tú a dónde fuiste?
+note: ¿A donde fuiste?
+note: ¿A dónde te fuiste?
+note: ¿A dónde fue?
+wrong: ¿A dónde fuíste tu?
+wrong: ¿A dónde fuisteis?
+wrong: ¿A dónde ibas?
+wrong: ¿A dónde vas?
+wrong: ¿A dónde fui?
+wrong: ¿A dónde iste?
+## es.g.fui | change | Say the same about `ellos`. | El sábado mi hermano fue al parque.
+right: El sábado ellos fueron al parque.
+right: El sábado fueron al parque.
+right: Ellos fueron al parque el sábado.
+right: Fueron al parque el sábado.
+note: El sabado ellos fueron al parque.
+wrong: El sábado ellos fue al parque.
+wrong: El sábado ellos fuimos al parque.
+wrong: El sábado ellos iban al parque.
+wrong: El sábado ellos van al parque.
+wrong: El sábado ellos fueron a el parque.
+wrong: El sábado ellos fuerón al parque.
+## es.g.imperfect | say | I used to watch cartoons every morning.
+right: Veía caricaturas todas las mañanas.
+right: Todas las mañanas veía caricaturas.
+right: Yo veía caricaturas todas las mañanas.
+right: Veía dibujos animados todas las mañanas.
+right: Miraba caricaturas todas las mañanas.
+right: Miraba dibujos animados cada mañana.
+right: Cada mañana veía caricaturas.
+right: Solía ver caricaturas todas las mañanas.
+right: Antes veía caricaturas todas las mañanas.
+right: Veía las caricaturas todas las mañanas.
+right: Yo solía ver dibujos animados cada mañana.
+note: Veia caricaturas todas las mañanas.
+note: Veía cartones todas las mañanas.
+wrong: Vi caricaturas todas las mañanas.
+wrong: Vía caricaturas todas las mañanas.
+wrong: Veo caricaturas todas las mañanas.
+wrong: Veía caricaturas todos las mañanas.
+wrong: Usaba ver caricaturas todas las mañanas.
+wrong: Veía cartoons todas las mañanas.
+wrong: Veían caricaturas todas las mañanas.
+wrong: Veía caricaturas toda la mañana.
+wrong: Veía caricaturas cada mananas.
+## es.g.imperfect | fix | We used to live near the ocean.
+right: Vivíamos cerca del mar.
+right: Antes vivíamos cerca del mar.
+right: Solíamos vivir cerca del mar.
+right: Nosotros vivíamos cerca del mar.
+right: Vivíamos cerca del océano.
+note: Viviamos cerca del mar.
+wrong: Vivíamos cerca de el mar.
+wrong: Vivamos cerca del mar.
+wrong: Vivía cerca del mar.
+wrong: Vivíamos cerca de la playa.
+wrong: Vivábamos cerca del mar.
+wrong: Vivíamos cerca mar.
+wrong: Vivían cerca del mar.
+## es.g.imperfect | change | Say what you used to do as a kid. | Juego en el parque.
+right: Jugaba en el parque.
+right: De niño jugaba en el parque.
+right: Cuando era niño, jugaba en el parque.
+right: Yo jugaba en el parque.
+right: Solía jugar en el parque.
+right: De niña jugaba en el parque.
+right: Cuando era niña jugaba en el parque.
+right: De chico jugaba en el parque.
+right: Cuando era pequeño jugaba en el parque.
+right: Antes jugaba en el parque.
+right: Jugaba en el parque de niño.
+right: Jugaba en el parque cuando era niño.
+wrong: Jugué en el parque.
+wrong: Jugaban en el parque.
+wrong: Jugía en el parque.
+wrong: Juego en el parque de niño.
+wrong: Cuando fui niño, jugué en el parque.
+wrong: Juegaba en el parque.
+wrong: Jugava en el parque.
+wrong: De niño juego en el parque.
+## es.g.two-pasts | say | I was sleeping when the phone rang.
+right: Estaba durmiendo cuando sonó el teléfono.
+right: Dormía cuando sonó el teléfono.
+right: Yo estaba durmiendo cuando sonó el teléfono.
+right: Cuando sonó el teléfono, estaba durmiendo.
+right: Estaba durmiendo cuando el teléfono sonó.
+right: Estaba dormido cuando sonó el teléfono.
+right: Estaba dormida cuando sonó el celular.
+right: Estaba durmiendo cuando sonó el celular.
+right: Yo dormía cuando sonó el teléfono.
+right: Me encontraba durmiendo cuando sonó el teléfono.
+note: Estaba durmiendo cuando sonó el telefono.
+note: Estaba durmiendo cuando timbró el teléfono.
+wrong: Dormí cuando sonó el teléfono.
+wrong: Estaba durmiendo cuando sonaba el teléfono.
+wrong: Estuve durmiendo cuando sonó el teléfono.
+wrong: Estaba dormiendo cuando sonó el teléfono.
+wrong: Era durmiendo cuando sonó el teléfono.
+wrong: Estaba durmiendo cuando sono el teléfono.
+wrong: Estaba durmiendo cuándo sonó el teléfono.
+wrong: Estaba durmiendo cuando suena el teléfono.
+wrong: Estaba durmiendo cuando soné el teléfono.
+## es.g.two-pasts | fix | It was raining when we left.
+right: Llovía cuando salimos.
+right: Estaba lloviendo cuando salimos.
+right: Cuando salimos, llovía.
+right: Cuando salimos estaba lloviendo.
+right: Llovía cuando nos fuimos.
+right: Estaba lloviendo cuando nos fuimos.
+note: Llovia cuando salimos.
+wrong: Llovió cuando salíamos.
+wrong: Llovía cuando salíamos.
+wrong: Llueve cuando salimos.
+wrong: Llovaba cuando salimos.
+wrong: Era lloviendo cuando salimos.
+wrong: Llovía cuando salemos.
+wrong: Estaba llovido cuando salimos.
+## es.g.two-pasts | change | Now it was every Friday, back then. | Ayer comí pizza.
+right: Comía pizza todos los viernes.
+right: Todos los viernes comía pizza.
+right: Cada viernes comía pizza.
+right: Los viernes comía pizza.
+right: Yo comía pizza todos los viernes.
+right: Comía pizza cada viernes.
+right: Antes comía pizza todos los viernes.
+right: Comía pizza los viernes.
+note: Comia pizza todos los viernes.
+wrong: Comí pizza todos los viernes.
+wrong: Como pizza todos los viernes.
+wrong: Comía pizza el viernes.
+wrong: Comaba pizza todos los viernes.
+wrong: Ayer comía pizza.
+wrong: Comía pizza todo los viernes.
+wrong: Comía pizza en viernes.
+## es.g.ago | say | The class started ten minutes ago.
+right: La clase empezó hace diez minutos.
+right: La clase comenzó hace diez minutos.
+right: Hace diez minutos que empezó la clase.
+right: Hace diez minutos empezó la clase.
+right: Empezó la clase hace diez minutos.
+right: La clase inició hace diez minutos.
+right: Hace diez minutos que comenzó la clase.
+right: La clase empezó hace 10 minutos.
+note: La clase ha empezado hace diez minutos.
+wrong: La clase empezó diez minutos hace.
+wrong: La clase empezó diez minutos atrás hace.
+wrong: La clase empieza hace diez minutos.
+wrong: La clase empezo hace diez minutos.
+wrong: La clase empezó hacen diez minutos.
+wrong: La clase empezó por diez minutos.
+wrong: La clase empezaba hace diez minutos.
+wrong: La clase empezé hace diez minutos.
+wrong: La clase empezó hace diez minutas.
+wrong: La clase empezó desde hace diez minutos.
+## es.g.ago | fix | How long ago did you arrive?
+right: ¿Hace cuánto que llegaste?
+right: ¿Hace cuánto llegaste?
+right: ¿Hace cuánto tiempo que llegaste?
+right: ¿Hace cuánto tiempo llegaste?
+right: ¿Cuánto hace que llegaste?
+right: ¿Cuánto tiempo hace que llegaste?
+right: ¿Cuándo llegaste?
+note: ¿Hace cuanto que llegaste?
+wrong: ¿Hace cuánto que llegas?
+wrong: ¿Hace cuántos que llegaste?
+wrong: ¿Cuánto largo hace que llegaste?
+wrong: ¿Hace cuánto que llegastes?
+wrong: ¿Hace cuánto que llegó?
+wrong: ¿Hace mucho que llegaste?
+## es.g.ago | change | Say it was an hour ago. | Comí.
+right: Comí hace una hora.
+right: Hace una hora que comí.
+right: Hace una hora comí.
+right: Yo comí hace una hora.
+note: Comi hace una hora.
+wrong: Comí una hora hace.
+wrong: Comí hace un hora.
+wrong: Como hace una hora.
+wrong: Comí por una hora.
+wrong: Comí desde hace una hora.
+wrong: Comió hace una hora.
+wrong: Comía hace una hora.
+wrong: Comí a una hora.
+## es.g.por-para | say | This is for you.
+right: Esto es para ti.
+right: Esto es para usted.
+right: Este es para ti.
+right: Esta es para ti.
+right: Es para ti.
+right: Esto es para vos.
+note: Esto es para tí.
+note: Ésto es para ti.
+wrong: Esto es por ti.
+wrong: Esto es para tú.
+wrong: Este es para tu.
+wrong: Esto está para ti.
+wrong: Esto es para te.
+wrong: Esto es para tigo.
+wrong: Eso es para ti.
+## es.g.por-para | fix | Thanks for coming.
+right: Gracias por venir.
+right: Muchas gracias por venir.
+right: Gracias por haber venido.
+right: Gracias por que viniste.
+wrong: Gracias por viniendo.
+wrong: Gracias por vienes.
+wrong: Gracias por ven.
+wrong: Gracias a venir.
+wrong: Gracias por venirte.
+wrong: Gracias de venir.
+wrong: Gracias por llegar.
+## es.g.por-para | form | The homework is for Monday.
+right: para
+wrong: por
+wrong: en
+wrong: a
+wrong: pará
+## es.g.compare | say | My brother is taller than me.
+right: Mi hermano es más alto que yo.
+right: Mi hermano es más grande que yo.
+right: Yo soy más bajo que mi hermano.
+right: Mi hermano mide más que yo.
+note: Mi hermano es mas alto que yo.
+wrong: Mi hermano es más alto que mí.
+wrong: Mi hermano es más alto que me.
+wrong: Mi hermano está más alto que yo.
+wrong: Mi hermano es más alto de yo.
+wrong: Mi hermano es más alta que yo.
+wrong: Mi hermano es alto que yo.
+wrong: Mi hermano es más alto como yo.
+wrong: Mi hermano es más taller que yo.
+wrong: Mi hermana es más alta que yo.
+## es.g.compare | fix | This one is better.
+right: Este es mejor.
+right: Éste es mejor.
+right: Esta es mejor.
+right: Este está mejor.
+note: Este es el mejor.
+wrong: Este es más bueno.
+wrong: Este es más bien.
+wrong: Esto es más mejor.
+wrong: Este es mejores.
+wrong: Este es mejora.
+wrong: Este es muy mejor.
+## es.g.compare | change | Say they’re the same (tan … como). | Ana es más alta que Elena.
+right: Ana es tan alta como Elena.
+right: Elena es tan alta como Ana.
+right: Ana es igual de alta que Elena.
+right: Ana y Elena son igual de altas.
+right: Ana mide lo mismo que Elena.
+wrong: Ana es tan alta que Elena.
+wrong: Ana es tan alto como Elena.
+wrong: Ana es tanto alta como Elena.
+wrong: Ana es como alta como Elena.
+wrong: Ana está tan alta como Elena.
+wrong: Ana es tan alta cómo Elena.
+wrong: Ana es tan más alta como Elena.
+wrong: Ana es tan alta como Elana.
+## es.g.know | fix | My little brother knows how to swim.
+right: Mi hermanito sabe nadar.
+right: Mi hermano menor sabe nadar.
+right: Mi hermano pequeño sabe nadar.
+right: Mi hermano chiquito sabe nadar.
+wrong: Mi hermanito conoce nadar.
+wrong: Mi hermanito sabe nada.
+wrong: Mi hermanito sabe a nadar.
+wrong: Mi hermanito sabe nadando.
+wrong: Mi hermanito sé nadar.
+wrong: Mi hermanito puede nadar.
+wrong: Mi hermanita sabe nadar.
+## es.g.know | form | Do you know what time it is?
+right: Sabes
+wrong: Conoces
+wrong: Sabe
+wrong: Saber
+wrong: Sé
+wrong: Saves
+## es.g.ask | say | She asked me where I live.
+right: Me preguntó dónde vivo.
+right: Ella me preguntó dónde vivo.
+right: Me preguntó dónde vivía.
+right: Me preguntó en dónde vivo.
+right: Ella me preguntó dónde vivía.
+right: Me preguntó que dónde vivo.
+right: Me ha preguntado dónde vivo.
+note: Me preguntó donde vivo.
+wrong: Me pidió dónde vivo.
+wrong: Me pregunto dónde vivo.
+wrong: Ella preguntó me dónde vivo.
+wrong: Me preguntó dónde vive.
+wrong: Me preguntó a dónde vivo.
+wrong: Me pregunta dónde vivo.
+wrong: Me preguntó dónde yo vive.
+wrong: Ella me preguntó dónde vives.
+wrong: Se preguntó dónde vivo.
+## es.g.ask | fix | Can I ask you a question?
+right: ¿Te puedo hacer una pregunta?
+right: ¿Puedo hacerte una pregunta?
+right: ¿Te puedo preguntar algo?
+right: ¿Puedo preguntarte algo?
+right: ¿Te hago una pregunta?
+note: ¿Le puedo hacer una pregunta?
+wrong: ¿Te puedo preguntar una pregunta?
+wrong: ¿Te puedo hacer un pregunta?
+wrong: ¿Puedo te hacer una pregunta?
+wrong: ¿Te puedo hago una pregunta?
+wrong: ¿Te puedes hacer una pregunta?
+wrong: ¿Puedo hacer te una pregunta?
+## es.g.ask | form | I’m going to ask him where he lives.
+right: preguntar
+wrong: pedir
+wrong: pregunta
+wrong: pregunto
+wrong: preguntarle
+## es.g.negatives | say | I don’t want anything.
+right: No quiero nada.
+right: Yo no quiero nada.
+right: No quiero nada más.
+right: Nada quiero.
+wrong: No quiero algo.
+wrong: Quiero nada.
+wrong: No quiero ningún.
+wrong: No quiero cualquier cosa.
+wrong: No quiere nada.
+wrong: No quiero nadie.
+wrong: No quiero nade.
+wrong: No queiro nada.
+## es.g.negatives | fix | Nobody came.
+right: No vino nadie.
+right: Nadie vino.
+right: No ha venido nadie.
+right: Nadie ha venido.
+right: Nadie llegó.
+wrong: Nadie no vino.
+wrong: No vino alguien.
+wrong: Vino nadie.
+wrong: Nadie vine.
+wrong: Nadie vinieron.
+wrong: No vino ninguno.
+wrong: Nadie viene.
+wrong: Nada vino.
+## es.g.negatives | change | Say the opposite. | Siempre llego tarde.
+right: Nunca llego tarde.
+right: Yo nunca llego tarde.
+right: No llego tarde nunca.
+right: No llego nunca tarde.
+right: Jamás llego tarde.
+right: Siempre llego temprano.
+right: Siempre llego a tiempo.
+right: Nunca llego tarde yo.
+wrong: Nunca no llego tarde.
+wrong: Nunca llega tarde.
+wrong: Nunca llegó tarde.
+wrong: Siempre no llego tarde.
+wrong: Llego nunca tarde.
+wrong: No siempre llego tarde.
+wrong: Nunca llegar tarde.
+## es.g.command-tu | say | Wait for me.
+right: Espérame.
+right: Espera por mí.
+right: Espérame un momento.
+right: Espérame, por favor.
+right: Me esperas.
+note: Esperame.
+note: Espéreme.
+wrong: Espera para mí.
+wrong: Me espera.
+wrong: Esperas me.
+wrong: Espera me.
+wrong: Espera a mí.
+wrong: Esperarme.
+wrong: Espero por mi.
+wrong: Espérate.
+wrong: Me espere.
+## es.g.command-tu | fix | Come here.
+right: Ven aquí.
+right: Ven acá.
+right: Ven para acá.
+right: Vente para acá.
+note: Ven aqui.
+note: Venga aquí.
+wrong: Vienes aquí.
+wrong: Vene aquí.
+wrong: Venir aquí.
+wrong: Ven allá.
+wrong: Viene acá.
+wrong: Ve aquí.
+wrong: Vengo aquí.
+## es.g.command-tu | change | Tell a friend to do it. | Tienes que leer las instrucciones.
+right: Lee las instrucciones.
+right: Lee las instrucciones, por favor.
+right: Léelas.
+right: Léete las instrucciones.
+wrong: Lea las instrucciones.
+wrong: Lees las instrucciones.
+wrong: Leer las instrucciones.
+wrong: Le las instrucciones.
+wrong: Lée los instrucciones.
+wrong: Leas las instrucciones.
+wrong: Leí las instrucciones.
+## es.g.command-not | say | Don’t touch that.
+right: No toques eso.
+right: No lo toques.
+right: No toques eso, por favor.
+right: No vayas a tocar eso.
+note: No toque eso.
+note: No toques esto.
+note: No toques aquello.
+wrong: No tocas eso.
+wrong: No toces eso.
+wrong: No toca eso.
+wrong: No tocar eso.
+wrong: No toques ese.
+wrong: No toqes eso.
+wrong: No toques que.
+wrong: No toqués eso.
+## es.g.command-not | fix | Don’t worry.
+right: No te preocupes.
+right: Tú no te preocupes.
+right: Tranquilo.
+note: No se preocupe.
+wrong: No preocupes.
+wrong: No preocúpate.
+wrong: No te preocupe.
+wrong: No te preocuparse.
+wrong: No te preocupés.
+wrong: No preocuparte.
+wrong: No me preocupes.
+wrong: No te preocupies.
+## es.g.command-not | change | Tell a friend not to. | Sal ahora.
+right: No salgas ahora.
+right: No salgas.
+right: Ahora no salgas.
+right: No salgas ahorita.
+right: No te salgas ahora.
+wrong: No sal ahora.
+wrong: No sales ahora.
+wrong: No salas ahora.
+wrong: No salga ahora.
+wrong: No salir ahora.
+wrong: No salges ahora.
+wrong: No sálgas ahora.
+## es.g.command-usted | say | Wait here, please. (to your teacher)
+right: Espere aquí, por favor.
+right: Por favor, espere aquí.
+right: Espere aquí por favor.
+right: Espere acá, por favor.
+right: Por favor espere acá.
+right: Espéreme aquí, por favor.
+right: ¿Puede esperar aquí, por favor?
+right: Usted espere aquí, por favor.
+right: Aguarde aquí, por favor.
+note: Espere aqui, por favor.
+wrong: Espera aquí, por favor.
+wrong: Espere aquí, por favour.
+wrong: Esperé aquí, por favor.
+wrong: Esperen aquí, por favor.
+wrong: Espeta aquí, por favor.
+wrong: Esperar aquí, por favor.
+wrong: Espere aquí, para favor.
+wrong: Espere hay, por favor.
+## es.g.command-usted | fix | Excuse me, tell me your name. (to a customer)
+right: Disculpe, dígame su nombre.
+right: Disculpe, ¿me dice su nombre?
+right: Disculpe, ¿me puede decir su nombre?
+right: Perdón, dígame su nombre.
+right: Perdone, dígame su nombre.
+right: Disculpe, dígame cómo se llama.
+right: Con permiso, dígame su nombre.
+note: Disculpe, digame su nombre.
+wrong: Disculpe, dígame tu nombre.
+wrong: Disculpe, me diga su nombre.
+wrong: Disculpe, diga me su nombre.
+wrong: Disculpe, dícame su nombre.
+wrong: Disculpe, dímelo su nombre.
+wrong: Disculpa, dime tu nombre.
+wrong: Disculpe, dígale su nombre.
+wrong: Disculpe, decirme su nombre.
+## es.g.command-usted | change | Say it to the whole class (ustedes). | Lee la página diez.
+right: Lean la página diez.
+right: Lean la página diez, por favor.
+right: Ustedes lean la página diez.
+right: Lean la página 10.
+note: Lean la pagina diez.
+wrong: Leen la página diez.
+wrong: Lea la página diez.
+wrong: Leer la página diez.
+wrong: Leed la página diez.
+wrong: Leyan la página diez.
+wrong: Lean el página diez.
+wrong: Leían la página diez.
+## es.g.command-pronouns | say | Tell it to me.
+right: Dímelo.
+right: Dímela.
+right: Cuéntamelo.
+right: Dímelo a mí.
+right: Dímelo, por favor.
+note: Dimelo.
+note: Dígamelo.
+wrong: Me lo di.
+wrong: Dilome.
+wrong: Dime lo.
+wrong: Dices me lo.
+wrong: Me lo dices tú decir.
+wrong: Dímele.
+wrong: Dícemelo.
+wrong: Dámelo.
+wrong: Dime.
+wrong: Decírmelo.
+## es.g.command-pronouns | fix | Don’t tell him.
+right: No le digas.
+right: No se lo digas.
+right: No le digas nada.
+right: No se lo digas a él.
+right: No le cuentes.
+right: No le digas a él.
+note: No le diga.
+wrong: No le dices.
+wrong: No lo digas.
+wrong: No digasle.
+wrong: No le di.
+wrong: No dígale.
+wrong: No le decir.
+wrong: No les digas.
+wrong: No le digás.
+wrong: No se le digas.
+## es.g.command-pronouns | change | Tell a friend not to. | Hazlo ahora.
+right: No lo hagas ahora.
+right: No lo hagas.
+right: Ahora no lo hagas.
+right: No lo hagas ahorita.
+wrong: No hazlo ahora.
+wrong: No hágaslo ahora.
+wrong: No lo haces ahora.
+wrong: No lo haz ahora.
+wrong: No hagas lo ahora.
+wrong: No le hagas ahora.
+wrong: No lo haga ahora.
+wrong: No la hagas ahora.
+## es.g.have-done | fix | We’ve done everything.
+right: Hemos hecho todo.
+right: Lo hemos hecho todo.
+right: Ya hemos hecho todo.
+right: Hicimos todo.
+right: Nosotros hemos hecho todo.
+right: Ya hicimos todo.
+right: Hemos hecho de todo.
+wrong: Hemos echo todo.
+wrong: Hemos hecha todo.
+wrong: Hemos todo hecho.
+wrong: Han hecho todo.
+wrong: Habemos hecho todo.
+wrong: Tenemos hecho todo.
+wrong: Hemos hecho toda.
+wrong: Hemos haciendo todo.
+wrong: Emos hecho todo.
+## es.g.have-done | change | Say you’ve never done it. | Como sushi.
+right: Nunca he comido sushi.
+right: Yo nunca he comido sushi.
+right: No he comido sushi nunca.
+right: No he comido nunca sushi.
+right: Jamás he comido sushi.
+right: Nunca comí sushi.
+right: Nunca en mi vida he comido sushi.
+right: Nunca he probado el sushi.
+wrong: Nunca como sushi.
+wrong: He nunca comido sushi.
+wrong: Nunca ha comido sushi.
+wrong: Nunca he como sushi.
+wrong: Nunca no he comido sushi.
+wrong: Nunca he comer sushi.
+wrong: Nunca e comido sushi.
+wrong: He comido sushi.
+wrong: Nunca tengo comido sushi.
+## es.g.future | say | I’ll never forget this day.
+right: Nunca olvidaré este día.
+right: Nunca voy a olvidar este día.
+right: Nunca me olvidaré de este día.
+right: Jamás olvidaré este día.
+right: Yo nunca olvidaré este día.
+right: No olvidaré nunca este día.
+right: Nunca se me va a olvidar este día.
+right: No voy a olvidar este día nunca.
+right: Este día nunca lo olvidaré.
+right: Nunca me voy a olvidar de este día.
+right: Este día no lo voy a olvidar nunca.
+right: Nunca se me olvidará este día.
+note: Nunca olvidare este día.
+note: Nunca olvidaré este dia.
+wrong: Nunca olvidará este día.
+wrong: Nunca olvidaré esta día.
+wrong: Nunca olvido este día.
+wrong: Yo voy nunca olvidar este día.
+wrong: Nunca olvidaré esto día.
+wrong: Nunca olvidaría este día.
+wrong: Nunca me olvidaré este día.
+wrong: Nunca vas a olvidar este día.
+wrong: Nunca olvidaré ese día.
+## es.g.future | fix | We’ll have more time in the summer.
+right: En el verano tendremos más tiempo.
+right: Tendremos más tiempo en el verano.
+right: En verano tendremos más tiempo.
+right: En el verano vamos a tener más tiempo.
+right: Vamos a tener más tiempo en el verano.
+note: En el verano tendremos mas tiempo.
+wrong: En el verano tenderemos más tiempo.
+wrong: En el verano tenemos más tiempo.
+wrong: En el verano tendrémos más tiempo que.
+wrong: En el verano tendríamos más tiempo.
+wrong: En el verano tendrán más tiempo.
+wrong: En el verano tendremos más tiempos.
+wrong: En el verano tenremos más tiempo.
+## es.g.future | change | Make it a promise for tomorrow. | Te digo la verdad.
+right: Mañana te diré la verdad.
+right: Te diré la verdad mañana.
+right: Te diré la verdad.
+right: Mañana te voy a decir la verdad.
+right: Te voy a decir la verdad mañana.
+right: Te prometo que mañana te diré la verdad.
+right: Te digo la verdad mañana.
+note: Manana te diré la verdad.
+wrong: Mañana te deciré la verdad.
+wrong: Mañana te dirá la verdad.
+wrong: Mañana te dije la verdad.
+wrong: Mañana te dire la verdad.
+wrong: Mañana te diría la verdad.
+wrong: Mañana te diré el verdad.
+wrong: Mañana diré te la verdad.
+## es.g.would | say | We would never say that.
+right: Nunca diríamos eso.
+right: Nosotros nunca diríamos eso.
+right: Jamás diríamos eso.
+right: No diríamos eso nunca.
+right: Nunca diríamos algo así.
+right: No diríamos nunca eso.
+right: Eso nunca lo diríamos.
+note: Nunca diriamos eso.
+wrong: Nunca deciríamos eso.
+wrong: Nunca decíamos eso.
+wrong: Nunca diremos eso.
+wrong: Nunca dirían eso.
+wrong: Nunca diríamos ese.
+wrong: Nunca diríamos que.
+wrong: Nunca no diríamos eso.
+wrong: Haríamos nunca decir eso.
+wrong: Nunca diríamos esto.
+## es.g.would | fix | What would you do?
+right: ¿Qué harías?
+right: ¿Qué harías tú?
+right: ¿Tú qué harías?
+note: ¿Qué harias?
+note: ¿Qué haría?
+wrong: ¿Qué hicieras?
+wrong: ¿Que harías?
+wrong: ¿Qué harás?
+wrong: ¿Qué hacías?
+wrong: ¿Qué arías?
+wrong: ¿Qué harían?
+wrong: ¿Qué hariás?
+## es.g.would | change | Make it more polite. | ¿Me puedes traer agua?
+right: ¿Me podrías traer agua?
+right: ¿Podrías traerme agua?
+right: ¿Me traerías agua?
+right: ¿Me podrías traer agua, por favor?
+right: ¿Me puedes traer agua, por favor?
+right: ¿Me podría traer agua?
+right: ¿Podrías traerme un poco de agua?
+right: ¿Me pudieras traer agua?
+note: ¿Me podrias traer agua?
+wrong: ¿Me poderías traer agua?
+wrong: ¿Podrías me traer agua?
+wrong: ¿Me podías traer agua?
+wrong: ¿Me podrías traes agua?
+wrong: ¿Me podrás traer agua?
+wrong: ¿Me podrías llevar agua?
+wrong: ¿Podrías traer agua a mi?
+## es.g.want-you-to | say | I want to go home.
+right: Quiero ir a casa.
+right: Quiero irme a casa.
+right: Me quiero ir a casa.
+right: Quiero ir a mi casa.
+right: Yo quiero ir a casa.
+right: Quiero irme a mi casa.
+right: Quiero regresar a casa.
+right: Quiero volver a casa.
+right: Me quiero ir a mi casa.
+right: Me quiero ir a la casa.
+wrong: Quiero voy a casa.
+wrong: Quiero ir casa.
+wrong: Quiero ir en casa.
+wrong: Quiero que vaya a casa.
+wrong: Quiero que yo vaya a casa.
+wrong: Quiero ir a hogar.
+wrong: Quiero a ir a casa.
+wrong: Quiero ir a caza.
+wrong: Quiere ir a casa.
+## es.g.want-you-to | fix | My dad wants me to study more.
+right: Mi papá quiere que estudie más.
+right: Mi papá quiere que yo estudie más.
+right: Mi padre quiere que estudie más.
+right: Quiere mi papá que estudie más.
+note: Mi papa quiere que estudie más.
+note: Mi papá quiere que estudie mas.
+wrong: Mi papá quiere que estudié más.
+wrong: Mi papá quiere que estudies más.
+wrong: Mi papá quiere que estudia más.
+wrong: Mi papá quiere estudiar más.
+wrong: Mi papá quiere me estudiar más.
+wrong: Mi papá quiere que estudiar más.
+wrong: Mi papá quiero que estudie más.
+wrong: Mi papá quiere que estudio mas.
+## es.g.want-you-to | change | Now you want your friend to do it: tell them. | Quiero descansar.
+right: Quiero que descanses.
+right: Quiero que tú descanses.
+right: Yo quiero que descanses.
+note: Quiero que descanse.
+wrong: Quiero que descansas.
+wrong: Quiero descansas.
+wrong: Quiero que descansar.
+wrong: Quiero descanses.
+wrong: Quiero que descances.
+wrong: Quiero que te descansas.
+wrong: Quieres que descanses.
+## es.g.doubt | say | I think it’s a good idea.
+right: Creo que es una buena idea.
+right: Creo que es buena idea.
+right: Pienso que es una buena idea.
+right: Yo creo que es una buena idea.
+right: Me parece una buena idea.
+right: Me parece buena idea.
+right: Me parece que es una buena idea.
+right: Opino que es una buena idea.
+right: Creo que sí es una buena idea.
+wrong: Creo es una buena idea.
+wrong: Creo que sea una buena idea.
+wrong: Creo que está una buena idea.
+wrong: Creo que es un buen idea.
+wrong: Creo que es una bueno idea.
+wrong: Creo que lo es una buena idea.
+wrong: Creó que es una buena idea.
+wrong: Creo que es una bien idea.
+wrong: Pienso es una buena idea.
+wrong: Creo qué es una buena idea.
+## es.g.doubt | fix | It might rain tomorrow.
+right: Es posible que llueva mañana.
+right: Puede que llueva mañana.
+right: Mañana es posible que llueva.
+right: Tal vez llueva mañana.
+right: Quizás llueva mañana.
+right: Puede ser que llueva mañana.
+right: Es posible que mañana llueva.
+note: Es posible que llueva manana.
+wrong: Es posible que llova mañana.
+wrong: Es posible que llover mañana.
+wrong: Está posible que llueva mañana.
+wrong: Es posible llueva mañana.
+wrong: Es posible que lloverá mañana.
+wrong: Es posible que lluevé mañana.
+wrong: Es posible que llueva ayer.
+wrong: Es posible que lluvia mañana.
+## es.g.doubt | change | Say you don’t think so. | Creo que es difícil.
+right: No creo que sea difícil.
+right: Yo no creo que sea difícil.
+right: No pienso que sea difícil.
+right: No me parece que sea difícil.
+note: No creo que sea dificil.
+wrong: No creo que es difícil.
+wrong: Creo que no es difícil.
+wrong: Creo que no sea difícil.
+wrong: No creo que está difícil.
+wrong: No creo que sé difícil.
+wrong: No creo que sera difícil.
+wrong: No creo que ser difícil.
+wrong: No creo que esté difícil.
+## es.g.feelings | say | I’m glad you’re here.
+right: Me alegra que estés aquí.
+right: Me alegro de que estés aquí.
+right: Qué bueno que estás aquí.
+right: Estoy feliz de que estés aquí.
+right: Estoy contento de que estés aquí.
+right: Estoy contenta de que estés aquí.
+right: Me da gusto que estés aquí.
+right: Me alegro que estés aquí.
+right: Me alegra de que estés aquí.
+right: Me alegra que estés acá.
+right: Qué bueno que estés aquí.
+right: Me alegra mucho que estés aquí.
+right: Me da gusto que estés acá.
+note: Me alegra que esté aquí.
+note: Me alegra que estés aqui.
+wrong: Me alegra que estás aquí.
+wrong: Me alegra que seas aquí.
+wrong: Me alegra que estes aquí.
+wrong: Estoy alegre estás aquí.
+wrong: Me alegro estás aquí.
+wrong: Me alegra estar aquí.
+wrong: Soy feliz que estás aquí.
+wrong: Me alegra que eres aquí.
+wrong: Me alegras que estés aquí.
+## es.g.feelings | fix | Hopefully it doesn’t rain.
+right: Ojalá no llueva.
+right: Ojalá que no llueva.
+right: Espero que no llueva.
+note: Ojala no llueva.
+note: Con suerte no llueve.
+wrong: Ojalá no llover.
+wrong: Ojalá no lloverá.
+wrong: Ojalá llueva.
+wrong: Ojalá no llova.
+wrong: Ojalá no lo llueva.
+wrong: Ojalá que no llueve.
+wrong: Ojalá no lluevas.
+## es.g.feelings | change | Say you hope so. | Mi hermana llega temprano.
+right: Espero que mi hermana llegue temprano.
+right: Ojalá que mi hermana llegue temprano.
+right: Ojalá mi hermana llegue temprano.
+right: Espero que llegue temprano mi hermana.
+right: Espero que llegue temprano.
+note: Ojala que mi hermana llegue temprano.
+wrong: Espero que mi hermana llega temprano.
+wrong: Espero que mi hermana llegué temprano.
+wrong: Espero que mi hermana llege temprano.
+wrong: Espero mi hermana llegue temprano.
+wrong: Espero que mi hermana llegar temprano.
+wrong: Espero que mi hermana lleguen temprano.
+wrong: Espera que mi hermana llegue temprano.
+## es.g.when-so-that | say | She always calls me when she gets home.
+right: Siempre me llama cuando llega a casa.
+right: Ella siempre me llama cuando llega a casa.
+right: Me llama siempre que llega a casa.
+right: Siempre me llama cuando llega a su casa.
+right: Cuando llega a casa siempre me llama.
+right: Siempre me llama al llegar a casa.
+right: Me llama siempre cuando llega a casa.
+right: Ella siempre me llama cuando llega.
+right: Siempre me habla cuando llega a su casa.
+right: Siempre me marca cuando llega a casa.
+wrong: Siempre me llama cuando llegue a casa.
+wrong: Siempre llama me cuando llega a casa.
+wrong: Siempre me llamo cuando llega a casa.
+wrong: Siempre me llama cuando llega casa.
+wrong: Siempre me llama cuándo llega a casa.
+wrong: Siempre me llama cuando llega en casa.
+wrong: Ella siempre llama a mí cuando llega a casa.
+wrong: Siempre me llama cuando consigue casa.
+wrong: Siempre me llamaba cuando llegaba a casa.
+wrong: Siempre me llama cuando ella se casa.
+wrong: Siempre me yama cuando llega a casa.
+## es.g.when-so-that | fix | I’ll tell you so that you know.
+right: Te lo digo para que sepas.
+right: Te digo para que sepas.
+right: Te lo diré para que sepas.
+right: Te lo digo para que lo sepas.
+right: Te lo voy a decir para que sepas.
+right: Voy a decirte para que sepas.
+wrong: Te lo digo para que sabas.
+wrong: Te lo digo por que sepas.
+wrong: Te lo digo para que sepa yo.
+wrong: Te lo digo para saber.
+wrong: Te lo digo para sepas.
+wrong: Te lo digo para que sabe.
+wrong: Te lo digo para qué sepas.
+wrong: Te lo digo para que sépas.
+## es.g.when-so-that | change | Now it’s about the next time, and it hasn’t happened yet. | Siempre me llama cuando sale.
+right: Me va a llamar cuando salga.
+right: Me llamará cuando salga.
+right: Va a llamarme cuando salga.
+right: Cuando salga me va a llamar.
+right: Cuando salga, me llamará.
+right: Me llama cuando salga.
+right: Mañana me va a llamar cuando salga.
+wrong: Me va a llamar cuando sale.
+wrong: Me llamará cuando sale.
+wrong: Siempre me llama cuando salga.
+wrong: Me va a llamar cuando saldrá.
+wrong: Me llamará cuando salgo.
+wrong: Me va llamar cuando salga.
+wrong: Me llamara cuando salga.
+wrong: Me llamaré cuando salga.
+wrong: Me va a llamar cuando sala.
+## es.g.accents | say | She said yes.
+right: Dijo que sí.
+right: Ella dijo que sí.
+right: Me dijo que sí.
+right: Ella ha dicho que sí.
+right: Dijo sí.
+wrong: Dijo que si.
+wrong: Ella dijo si.
+wrong: Dice que sí.
+wrong: Dijé que sí.
+wrong: Ella dije que sí.
+wrong: Ella dició que sí.
+wrong: Dijo qué sí.
+wrong: Ella habló sí.
+## es.g.accents | fix | When is your birthday?
+right: ¿Cuándo es tu cumpleaños?
+right: ¿Tu cumpleaños cuándo es?
+right: ¿Qué día es tu cumpleaños?
+right: ¿Cuándo cumples años?
+note: ¿Cuándo es su cumpleaños?
+wrong: ¿Cuándo está tu cumpleaños?
+wrong: ¿Cuándo es tú cumpleaños?
+wrong: ¿Cuándo es tu cumpleanos?
+wrong: ¿Cuándo son tu cumpleaños?
+wrong: ¿Cuánto es tu cumpleaños?
+wrong: ¿Cuándo es tu cumpleaño?
+wrong: ¿Cúando es tu cumpleaños?
+## es.g.accents | form | Is this your phone?
+right: tu
+wrong: tú
+wrong: tus
+wrong: te
+wrong: tuyo
+## es.g.connectors | say | I didn’t go because I was tired.
+right: No fui porque estaba cansado.
+right: No fui porque estaba cansada.
+right: Yo no fui porque estaba cansado.
+right: Como estaba cansado, no fui.
+right: No fui porque yo estaba cansada.
+right: Estaba cansado, por eso no fui.
+right: No fui porque tenía sueño.
+right: No he ido porque estaba cansado.
+right: No fui, porque estaba muy cansado.
+note: No fuí porque estaba cansado.
+wrong: No fui porque era cansado.
+wrong: No fui porque estuve cansado.
+wrong: No fui por que estaba cansado.
+wrong: No fui porqué estaba cansado.
+wrong: No iba porque estaba cansado.
+wrong: No fui porque estaba casado.
+wrong: No fue porque estaba cansado.
+wrong: No fui porque estoy cansado.
+wrong: No voy porque estaba cansado.
+wrong: No fui porque fui cansado.
+wrong: No hice ir porque estaba cansado.
+## es.g.connectors | fix | Although it’s expensive, I like it.
+right: Aunque es caro, me gusta.
+right: Me gusta aunque es caro.
+right: Aunque sea caro, me gusta.
+right: Me gusta, aunque es caro.
+right: Aunque es caro, sí me gusta.
+right: Aunque es cara, me gusta.
+right: Es caro, pero me gusta.
+wrong: Aunque está caro me gusto.
+wrong: Aún que es caro, me gusta.
+wrong: Aunque es caro, me gusto.
+wrong: Porque es caro, me gusta.
+wrong: Aunque es caro, lo gusta.
+wrong: Aunque es carro, me gusta.
+wrong: Aunque es caro, pero me gusta.
+wrong: Sino es caro, me gusta.
+## es.g.connectors | change | Join them with `aunque`. | Tengo sueño. Voy a terminar la tarea.
+right: Aunque tengo sueño, voy a terminar la tarea.
+right: Voy a terminar la tarea aunque tengo sueño.
+right: Voy a terminar la tarea, aunque tengo sueño.
+right: Aunque tenga sueño, voy a terminar la tarea.
+right: Tengo sueño, aunque voy a terminar la tarea.
+note: Aunque tengo sueno, voy a terminar la tarea.
+wrong: Aunque tengo sueño, voy a termino la tarea.
+wrong: Aunque tengo sueño, pero voy a terminar la tarea.
+wrong: Aunque estoy sueño, voy a terminar la tarea.
+wrong: Aunque tiene sueño, voy a terminar la tarea.
+wrong: Aunque tengo sueño voy terminar la tarea.
+wrong: Tengo sueño aunque. Voy a terminar la tarea.
+wrong: Aunque voy a terminar la tarea, tengo sueño.
+## es.g.ordering | say | Can I have a glass of water, please? (to a waiter)
+right: ¿Me da un vaso de agua, por favor?
+right: ¿Me trae un vaso de agua, por favor?
+right: ¿Me puede dar un vaso de agua, por favor?
+right: ¿Me puede traer un vaso de agua, por favor?
+right: ¿Me regala un vaso de agua, por favor?
+right: Quisiera un vaso de agua, por favor.
+right: ¿Me podría traer un vaso de agua, por favor?
+right: Me da un vaso con agua, por favor.
+right: Por favor, ¿me trae un vaso de agua?
+right: ¿Puede traerme un vaso de agua, por favor?
+right: ¿Me da un vaso con agua, por favor?
+right: ¿Podría darme un vaso de agua, por favor?
+right: Para mí un vaso de agua, por favor.
+right: Un vaso de agua, por favor.
+right: Me gustaría un vaso de agua, por favor.
+right: ¿Me podría dar un vaso de agua, por favor?
+note: ¿Me das un vaso de agua, por favor?
+note: ¿Puedo tener un vaso de agua, por favor?
+note: Deme un vaso de agua, por favor.
+wrong: ¿Me da un vaso de aqua, por favor?
+wrong: ¿Me da un vidrio de agua, por favor?
+wrong: ¿Me da una vaso de agua, por favor?
+wrong: ¿Me doy un vaso de agua, por favor?
+wrong: ¿Me da un vaso agua, por favor?
+wrong: ¿Me da un vaso de agua, para favor?
+wrong: ¿Puede me traer un vaso de agua, por favor?
+wrong: ¿Me dé un vaso de agua, por favor?
+wrong: ¿Me da un baso de agua, por favor?
+## es.g.ordering | fix | The check, please.
+right: La cuenta, por favor.
+right: La cuenta por favor.
+right: Por favor, la cuenta.
+right: ¿Me trae la cuenta, por favor?
+right: ¿Nos trae la cuenta, por favor?
+wrong: El cuenta, por favor.
+wrong: La cuneta, por favor.
+wrong: La cuento por favor.
+wrong: La cheque, por favor.
+wrong: La conta, por favor.
+wrong: Las cuentas, por favor.
+wrong: La cuenta, para favor.
+## es.g.ordering | change | Say it to a waiter (usted). | ¿Me traes otra servilleta?
+right: ¿Me trae otra servilleta?
+right: ¿Me trae otra servilleta, por favor?
+right: ¿Me puede traer otra servilleta?
+right: ¿Puede traerme otra servilleta?
+right: ¿Me podría traer otra servilleta?
+right: ¿Usted me trae otra servilleta?
+wrong: ¿Me traiga otra servilleta?
+wrong: ¿Me traes otra servilleta?
+wrong: ¿Me trae otro servilleta?
+wrong: ¿Me trae una otra servilleta?
+wrong: ¿Se trae otra servilleta?
+wrong: ¿Me traen otra servilleta?
+wrong: ¿Le trae otra servilleta?
+wrong: ¿Me tráe otra serviyeta?
+## es.g.directions | say | Go straight. (to a stranger)
+right: Siga derecho.
+right: Siga recto.
+right: Vaya derecho.
+right: Siga todo derecho.
+right: Siga derecho, por favor.
+right: Vaya recto.
+right: Continúe derecho.
+right: Siga directo.
+right: Usted siga derecho.
+wrong: Sigue derecho.
+wrong: Siga a la derecha.
+wrong: Siga derecha.
+wrong: Sigua derecho.
+wrong: Seguir derecho.
+wrong: Va derecho.
+wrong: Sega derecho.
+wrong: Siga derecho a.
+wrong: Siga estrecho.
+wrong: Siguen derecho.
+wrong: Vayas derecho.
+## es.g.directions | fix | Turn right at the corner. (to a stranger)
+right: Dé vuelta a la derecha en la esquina.
+right: Doble a la derecha en la esquina.
+right: En la esquina, dé vuelta a la derecha.
+right: Gire a la derecha en la esquina.
+right: En la esquina doble a la derecha.
+right: Voltee a la derecha en la esquina.
+note: De vuelta a la derecha en la esquina.
+note: Da vuelta a la derecha en la esquina.
+wrong: Dé vuelta a la izquierda en la esquina.
+wrong: Dé vuelta al derecho en la esquina.
+wrong: Dé vuelta derecha en la esquina.
+wrong: Dé vuelta a la derecho en la esquina.
+wrong: Dé vuelta a derecha en la esquina.
+wrong: Dé vuelta la derecha en la esquina.
+wrong: Des vuelta a la derecha en la esquina.
+wrong: Dé vuelta a la derecha a la esquina.
+## es.g.directions | change | Say it to a friend (tú). | Siga derecho.
+right: Sigue derecho.
+right: Sigue recto.
+right: Ve derecho.
+right: Tú sigue derecho.
+right: Sigue todo derecho.
+wrong: Sigues derecho.
+wrong: Siga derecho.
+wrong: Seguí derecho.
+wrong: Sigue a la derecha.
+wrong: Sigas derecho.
+wrong: Sige derecho.
+wrong: Sigue derecha.
+## es.g.repeat | say | More slowly, please.
+right: Más despacio, por favor.
+right: Por favor, más despacio.
+right: Más lento, por favor.
+right: Más lentamente, por favor.
+right: Más despacio por favor.
+right: Hable más despacio, por favor.
+right: Habla más despacio, por favor.
+right: ¿Puede hablar más despacio, por favor?
+right: Un poco más despacio, por favor.
+note: Mas despacio, por favor.
+wrong: Más despacito mente, por favor.
+wrong: Mucho despacio, por favor.
+wrong: Más lenta, por favor.
+wrong: Despacio más, por favor.
+wrong: Más slow, por favor.
+wrong: Más despasio, por favor.
+wrong: Más despacio, para favor.
+wrong: Más espacio, por favor.
+wrong: Menos despacio, por favor.
+## es.g.repeat | fix | How do you say “raincoat” in Spanish?
+right: ¿Cómo se dice raincoat en español?
+right: ¿Cómo se dice «raincoat» en español?
+right: ¿En español cómo se dice raincoat?
+right: ¿Cómo dices raincoat en español?
+right: ¿Cómo se dice en español raincoat?
+right: ¿Cómo se dice "raincoat" en español?
+wrong: ¿Como se dice raincoat en español?
+wrong: ¿Cómo se dices raincoat en español?
+wrong: ¿Cómo se dicen raincoat en español?
+wrong: ¿Cómo hace dice raincoat en español?
+wrong: ¿Cómo se dice raincoat en espanol?
+wrong: ¿Cómo tú dices raincoat en español?
+wrong: ¿Cómo se llama raincoat en español?
+wrong: ¿Cómo se dice raincoat en inglés?
+wrong: ¿Qué se dice raincoat en español?
+## es.g.repeat | change | Say it to your teacher (usted). | ¿Puedes hablar más despacio?
+right: ¿Puede hablar más despacio?
+right: ¿Usted puede hablar más despacio?
+right: ¿Podría hablar más despacio?
+right: ¿Puede hablar más despacio, por favor?
+right: ¿Puede usted hablar más despacio?
+note: ¿Puede hablar mas despacio?
+wrong: ¿Puede habla más despacio?
+wrong: ¿Puedo hablar más despacio?
+wrong: ¿Puedes hablar más despacio?
+wrong: ¿Pueden hablar más despacio?
+wrong: ¿Puede hablar despacio más?
+wrong: ¿Pueda hablar más despacio?
+wrong: ¿Pudo hablar más despacio?
+## es.g.disagree | say | You’re right.
+right: Tienes razón.
+right: Tú tienes razón.
+right: Tiene razón.
+right: Sí, tienes razón.
+right: Tienes toda la razón.
+right: Estás en lo correcto.
+right: Estás en lo cierto.
+note: Tienes razon.
+note: Es verdad.
+wrong: Eres correcto.
+wrong: Estás derecho.
+wrong: Eres razón.
+wrong: Tienes razones.
+wrong: Estás correcto.
+wrong: Eres derecho.
+wrong: Tienes la derecha.
+wrong: Tengo razón.
+wrong: Estás razón.
+wrong: Tienes ración.
+## es.g.disagree | fix | I agree with you.
+right: Estoy de acuerdo contigo.
+right: Yo estoy de acuerdo contigo.
+right: Estoy de acuerdo con usted.
+right: Coincido contigo.
+right: Sí estoy de acuerdo contigo.
+wrong: Estoy de acuerdo con ti.
+wrong: Estoy de acuerdo con tú.
+wrong: Estoy acuerdo contigo.
+wrong: Está de acuerdo contigo.
+wrong: Acuerdo contigo.
+wrong: Estoy de acuerdo conmigo.
+wrong: Estoy en acuerdo contigo.
+wrong: Estoy de acuerdo con te.
+## es.g.disagree | change | Say the opposite. | Estoy de acuerdo.
+right: No estoy de acuerdo.
+right: Yo no estoy de acuerdo.
+right: Estoy en desacuerdo.
+right: No concuerdo.
+right: No estoy de acuerdo contigo.
+wrong: Estoy no de acuerdo.
+wrong: No soy de acuerdo.
+wrong: No está de acuerdo.
+wrong: No estoy acuerdo.
+wrong: Estoy de desacuerdo.
+wrong: No estoy de cuerdo.
+wrong: Nunca estoy de acuerdo.
+## es.g.telling | say | I was on my way to school when I fell.
+right: Iba a la escuela cuando me caí.
+right: Iba camino a la escuela cuando me caí.
+right: Iba de camino a la escuela cuando me caí.
+right: Yo iba a la escuela cuando me caí.
+right: Iba para la escuela cuando me caí.
+right: Me caí cuando iba a la escuela.
+right: Estaba en camino a la escuela cuando me caí.
+right: Iba en camino a la escuela cuando me caí.
+right: Cuando iba a la escuela me caí.
+right: Iba caminando a la escuela cuando me caí.
+right: Me caí camino a la escuela.
+right: Iba al colegio cuando me caí.
+right: Iba hacia la escuela cuando me caí.
+right: Me dirigía a la escuela cuando me caí.
+note: Iba a la escuela cuando me cai.
+note: Iba rumbo a la escuela cuando me caí.
+wrong: Fui a la escuela cuando me caí.
+wrong: Iba a la escuela cuando caigo.
+wrong: Iba a la escuela cuando me caía.
+wrong: Estaba en mi manera a la escuela cuando me caí.
+wrong: Iba a escuela cuando me caí.
+wrong: Iba a la escuela cuando se cayó.
+wrong: Estaba yendo a la escuela cuando me caigo.
+wrong: Iba a la escuela cuando me cayó.
+wrong: Iba a la escuela cuando me sentí.
+wrong: Iva a la escuela cuando me caí.
+wrong: Iba al escuela cuando me caí.
+wrong: Iba a la escuela cuándo me caí.
+## es.g.telling | fix | First we ate, and then we went to the movies.
+right: Primero comimos y luego fuimos al cine.
+right: Primero comimos y después fuimos al cine.
+right: Primero comimos, y luego fuimos al cine.
+right: Comimos primero y luego fuimos al cine.
+right: Primero nosotros comimos y luego fuimos al cine.
+right: Primero comimos y luego nos fuimos al cine.
+wrong: Primero comimos y luego íbamos al cine.
+wrong: Primero comemos y luego fuimos al cine.
+wrong: Primero comimos y luego fuimos a el cine.
+wrong: Primer comimos y luego fuimos al cine.
+wrong: Primero comimos y luego vamos al cine.
+wrong: Primero comieron y luego fuimos al cine.
+wrong: Primero comimos y luego fuimos a cine.
+wrong: Primera comimos y luego fuimos al cine.
+## es.g.telling | change | Tell what Ana said. | Ana: Tengo hambre.
+right: Ana dijo que tenía hambre.
+right: Ana me dijo que tenía hambre.
+right: Dijo que tenía hambre.
+right: Ana dijo que tiene hambre.
+right: Ana dice que tiene hambre.
+right: Me dijo Ana que tenía hambre.
+right: Dijo Ana que tenía hambre.
+right: Ana dijo: «Tengo hambre».
+right: Ella dijo que tenía hambre.
+note: Ana dijo que tenia hambre.
+wrong: Ana dijo que tengo hambre.
+wrong: Ana dijo que tuvo hambre.
+wrong: Ana dijo tenía hambre.
+wrong: Ana dijo que estaba hambre.
+wrong: Ana dijo que era hambre.
+wrong: Ana dijo que tenía hombre.
+wrong: Ana me dijo que tenías hambre.
+wrong: Ana dije que tenía hambre.

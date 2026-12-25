@@ -9,7 +9,7 @@ import { join, type Tense, forms, form } from './conjugate.ts'
 import { accent, extra, instead, lineOf, missing, PLEASES, usted, type Line, type Off, type Step } from './faults.ts'
 import { type Answer, type Problem, typedOf } from './make.ts'
 import { pretty } from './pattern.ts'
-import { canon, cells, CLITICS, compared, fold, inEnglish, isWord, letters, loosened, loosely, normal, nounOf, sound, tokens, unjoin, type Words } from './words.ts'
+import { canon, cells, CLITICS, compared, fold, inEnglish, isThing, isWord, letters, loosened, loosely, normal, nounOf, sound, tokens, unjoin, type Words } from './words.ts'
 import { likeTyped, sameIn, waysOf, type Way } from './ways.ts'
 
 /** `` `x` `` in what's said is Spanish. */
@@ -110,11 +110,13 @@ function gap(p: Problem, typed: string): Verdict {
   return { v: 'unsure', say: [], diff }
 }
 
+const finite = (w: string): boolean => cells(w).some((c) => c.who !== null)
 /** ñ typed as n, and tu for tú before its verb: read as what they are, and said. */
 function mended(ws: readonly string[], strict: boolean): { ws: string[]; say: string[] } {
   const say: string[] = []
   const out = ws.map((w, i) => {
     if (!strict && w === 'tu' && ws[i + 1] !== undefined && !nounOf(ws[i + 1]) && loosely(ws[i + 1]).some((c) => c.who === 'tú' && c.as !== 'tú')) { say.push('One accent to watch: `tú`, for you.'); return 'tú' }
+    if (!strict && w === 'el' && ws[i + 1] !== undefined && !nounOf(ws[i + 1]) && /^(no|me|te|se|lo|la|le|nos)$|^$/.test(finite(ws[i + 1]) ? '' : ws[i + 1])) { say.push('One accent to watch: `él`, for he.'); return 'él' }
     if (isWord(w) || !w.includes('n')) return w
     for (let k = w.indexOf('n'); k >= 0; k = w.indexOf('n', k + 1)) {
       const y = `${w.slice(0, k)}ñ${w.slice(k + 1)}`
@@ -136,9 +138,10 @@ function accents(t: Words, w: Way, l: Line): { say: string[]; bad: string | null
 function bare(raw: readonly string[], plain: string): string[] {
   const rs = tokens(plain)
   return raw.flatMap((w) => {
-    if (isWord(w) && !unjoinedLoosely(w)) return []
+    // Futbol, with no accent, is how Mexico writes it.
+    if (w === 'futbol' || (isWord(w) && !unjoinedLoosely(w))) return []
     const r = rs.find((x) => x !== w && fold(x) === fold(w)) ?? (loosely(w).length ? accentOf(w) : unjoinedLoosely(w))
-    return r && r !== w ? [`One accent to watch: ${q(r)}.`] : []
+    return r && r !== w ? [r === fold(w) ? `No accent here: ${q(r)}.` : `One accent to watch: ${q(r)}.`] : []
   })
 }
 const accentOf = (w: string): string | null => { const c = loosely(w)[0]; return !c || c.who === null ? null : [...forms(c.verb, (c.as === 'tú' ? 'pres' : c.as) as Tense)].find((f) => fold(f) === fold(w)) ?? null }
@@ -152,6 +155,10 @@ function sentence(p: Problem, said: string): Verdict {
   const please = /\bplease\b/i.test(p.en) && !/por favor/.test(fold(text))
   const open = (plain = own[0].plain): Verdict => ({ v: 'unsure', say: [], diff: marks(raw, plain) })
   if (!t.length) return open()
+
+  // No te preocupés: vos, and not an accent too many.
+  const voseo = raw.some(vos) && !own.some((w) => tokens(w.plain).some((x) => SPAIN.test(x)))
+  if (voseo) return { v: 'form', say: [VOS] }
 
   // One of the ways, in any order that's said.
   let bad: { say: string; w: Way } | null = null
@@ -168,8 +175,7 @@ function sentence(p: Problem, said: string): Verdict {
 
   // Asked to be more polite, please does it too.
   if (/polite/.test(p.ask) && /por favor/.test(fold(text)) && t.join(' ') === canon(p.shown, p.en).join(' ')) return right(letters)
-  const spain = raw.some((w) => SPAIN.test(w)), voseo = raw.some(vos)
-  if ((spain || voseo) && !own.some((w) => tokens(w.plain).some((x) => SPAIN.test(x)))) return { v: 'form', say: [voseo ? VOS : VOSOTROS] }
+  if (raw.some((w) => SPAIN.test(w)) && !own.some((w) => tokens(w.plain).some((x) => SPAIN.test(x)))) return { v: 'form', say: [VOSOTROS] }
 
   // Right, and not what the lesson is after.
   for (const w of others) {
@@ -183,9 +189,9 @@ function sentence(p: Problem, said: string): Verdict {
   if (other) return other
 
   // One mistake that takes more than one word: put right, the rest is a right answer.
-  for (const [ws, say, v] of repaired(raw, p)) {
+  if (p.kind !== 'order') for (const [ws, say, v] of repaired(raw, p)) {
     const x = canon(ws.join(' '), p.en), w = own.find((o) => sameIn(x, o))
-    if (w) return v === 'slip' ? { v, say: [say] } : lost(say, w)
+    if (w) return v === 'note' ? right([...letters, say]) : v === 'slip' ? { v, say: [say] } : lost(say, w)
   }
 
   // The nearest right answers, and the one mistake between them.
@@ -198,9 +204,11 @@ function sentence(p: Problem, said: string): Verdict {
     for (const w of own) {
       // Set out in the order it was typed, or as it's written, whichever is nearer.
       const { rs, cost, steps } = nearest(u, w), out = displaced(loose, rs)
+      // All its words are there, in an order this can't name: nothing is missing, and nothing is extra.
+      const all = bag(loose) === bag(apartAll(rs))
       if (out) { hold(0.4, out, w); if (u === full) model = { cost: 0, w }; continue }
       if (u === full && (!model || cost < model.cost - 1e-9)) model = { cost, w }
-      if (cost > 4) continue
+      if (all || p.kind === 'order' || cost > 4) continue
       const offs = reading(u, rs, w, steps, l)
       if (offs.some((o) => o === null)) continue
       const faults = offs.filter((o) => o!.v === 'fault'), slips = offs.filter((o) => o!.v === 'slip'), say = offs.flatMap((o) => (o && o.v === 'fine' && o.say ? [o.say] : []))
@@ -242,14 +250,15 @@ function reading(t: Words, rs: readonly string[], w: Way | null, steps: readonly
 }
 
 /** The words with every joined pronoun taken off. */
-const apartAll = (ws: readonly string[]): string[] => ws.flatMap((w) => { const j = cells(w).length || w.length < 4 ? null : unjoin(w, true); return j ? [j.base, ...(j.pro.match(/me|te|se|nos|l[aeo]s?/g) ?? [])] : [w] }).map(fold)
+const apartAll = (ws: readonly string[]): string[] => ws.flatMap((w) => { const j = cells(w).length || w.length < 4 ? null : unjoin(w, true); return j ? [j.base, ...(j.pro.match(/me|te|se|nos|l[aeo]s?/g) ?? [])] : [w] }).map((w) => (w === 'sé' ? w : fold(w)))
+const bag = (ws: readonly string[]): string => [...ws].sort().join(' ')
 /** The right words with one kind of word in the wrong place, and what the place is. */
 function displaced(loose: readonly string[], rs: readonly string[]): string | null {
   const right = apartAll(rs)
-  if (loose.length !== right.length || [...loose].sort().join(' ') !== [...right].sort().join(' ')) return null
+  if (bag(loose) !== bag(right)) return null
   if (loose.join(' ') === right.join(' ')) return null
   // Which of the right sentence's little words are pronouns, and not articles.
-  const pros = right.filter((w, i) => CLITICS.has(w) && (!/^(la|los|las)$/.test(w) || !nounOf(right[i + 1] ?? '')))
+  const pros = rs.flatMap((w, i) => (CLITICS.has(w) ? (/^(la|los|las)$/.test(w) && (isThing(rs[i + 1] ?? '') || !finite(rs[i + 1] ?? '')) ? [] : [w]) : apartAll([w]).slice(1)))
   if (pros.length && without(loose, pros) === without(right, pros)) {
     const near = right.findIndex((w, i) => CLITICS.has(w) && CLITICS.has(right[i + 1] ?? '')), a = right[near], b = right[near + 1]
     if (near >= 0 && ` ${loose.join(' ')} `.includes(` ${b} ${a} `)) return 'With two pronouns, the person comes first and the thing second.'
@@ -257,9 +266,9 @@ function displaced(loose: readonly string[], rs: readonly string[]): string | nu
   }
   for (const [w, say] of [['no', '`No` goes right before the verb, or before its pronouns.'], ['hace', '`Hace` goes before the time: `hace dos años`.']] as const) if (right.includes(w) && without(loose, [w]) === without(right, [w])) return say
   const has = right.findIndex((w, i) => cells(w).some((c) => c.verb === 'haber') && cells(right[i + 1] ?? '').some((c) => c.as === 'part'))
-  if (has >= 0 && loose[loose.indexOf(right[has]) + 1] !== right[has + 1]) return 'Nothing goes between `haber` and the -do form.'
+  if (has >= 0 && loose[loose.indexOf(right[has]) + 1] !== right[has + 1] && [[right[has]], [right[has + 1]]].some((x) => without(loose, x) === without(right, x))) return 'Nothing goes between `haber` and the -do form.'
   // A color, or what kind it is, comes after its noun.
-  const k = right.findIndex((w, i) => nounOf(w) !== null && KIND.test(right[i + 1] ?? '') && loose.some((x, n) => x === right[i + 1] && loose[n + 1] === w))
+  const k = right.findIndex((w, i) => isThing(w) && KIND.test(right[i + 1] ?? '') && loose.some((x, n) => x === right[i + 1] && loose[n + 1] === w) && without(loose, [right[i + 1]]) === without(right, [right[i + 1]]))
   if (k >= 0) return `Most descriptions go after the noun: ${q(`${right[k]} ${right[k + 1]}`)}.`
   return null
 }
@@ -268,7 +277,7 @@ function without(ws: readonly string[], drop: readonly string[]): string {
   const left = [...drop], n = new Map<string, number>()
   for (const w of ws) n.set(w, (n.get(w) ?? 0) + 1)
   // Where a word is there more than once, "la" the article stays: the one before a noun.
-  return ws.filter((w, i) => { const k = left.indexOf(w); if (k < 0 || ((n.get(w) ?? 0) > left.filter((x) => x === w).length && nounOf(ws[i + 1] ?? '') !== null)) return true; left.splice(k, 1); return false }).join(' ')
+  return ws.filter((w, i) => { const k = left.indexOf(w); if (k < 0 || ((n.get(w) ?? 0) > left.filter((x) => x === w).length && isThing(ws[i + 1] ?? ''))) return true; left.splice(k, 1); return false }).join(' ')
 }
 
 /** "No hazlo", "no dime": after no, the command changes and its pronoun goes in front. */
@@ -285,7 +294,7 @@ function afterNo({ ws: t }: Words, own: readonly Way[], l: Line): { say: string;
   return null
 }
 
-type Repair = readonly [string[], string, 'miss' | 'slip']
+type Repair = readonly [string[], string, 'miss' | 'slip' | 'note']
 const LINKS: readonly (readonly [string, string, RegExp])[] = [['a', 'ir empezar comenzar volver aprender', /^(de|que|por|para|en)$/], ['de', 'acabar terminar', /^(a|que|por|en)$/], ['que', 'tener', /^(a|de|por)$/]]
 const isForm = (w: string | undefined, verbs: string): boolean => w !== undefined && cells(w).some((c) => verbs.split(' ').includes(c.verb))
 const plainVerb = (w: string | undefined): boolean => w !== undefined && (cells(w).some((c) => c.as === 'inf') || cells(unjoin(w, true)?.base ?? '').some((c) => c.as === 'inf'))
@@ -312,6 +321,20 @@ function* repaired(raw: readonly string[], p: Problem): Generator<Repair> {
       if (plainVerb(a)) yield [put(i + 1, 0, link), why, 'miss']
       if (not.test(a ?? '') && plainVerb(b)) yield [put(i + 1, 1, link), why, 'miss']
     }
+    // Mi papá me quiere estudiar: what one wants of another is que and the subjunctive.
+    if (isForm(w, 'querer necesitar esperar') && plainVerb(a)) {
+      const base = cells(a).length ? a : unjoin(a, true)!.base, pro = cells(a).length ? [] : [unjoin(a, true)!.pro], verb = cells(base).find((c) => c.as === 'inf')!.verb, from = CLITICS.has(raw[i - 1] ?? '') ? 1 : 0
+      for (const x of new Set(forms(verb, 'subj'))) yield [[...raw.slice(0, i - from), w, 'que', ...pro, x, ...raw.slice(i + 2)], `When somebody wants another person to do it, it’s ${q('que')} and the subjunctive: ${q(`${w} que ${x}`)}.`, 'miss']
+    }
+    // Yo gusto los perros, and mi mamá gusta cocinar.
+    if (w === 'gusto') for (const x of ['gusta', 'gustan']) yield [[...raw.slice(0, i).filter((y) => y !== 'yo'), 'me', x, ...raw.slice(i + 1)], 'With `gustar` it’s the thing that pleases, and you’re the one it pleases: `me gusta`, not `gusto`.', 'miss']
+    if (/^gustan?$/.test(w) && i > 0 && !raw.slice(0, i).some((x) => CLITICS.has(x) && !/^l[ao]s?$/.test(x))) for (const x of ['le', 'les']) for (const y of ['gusta', 'gustan']) yield [[...(raw[0] === 'a' ? [] : ['a']), ...raw.slice(0, i), x, y, ...raw.slice(i + 1)], `It’s the thing that pleases, and the person takes ${raw[0] === 'a' ? '' : '`a` in front and '}\`${x}\` before the verb: \`${x} ${y}\`.`, 'miss']
+    // La mejor jugadora en el equipo.
+    if (w === 'en' && /^(el|la)$/.test(a ?? '') && raw.slice(0, i).some((x) => /^(más|mejor|peor|mayor|menor)$/.test(x)) && raw.slice(0, i).some((x) => /^(el|la|los|las)$/.test(x))) yield [a === 'el' ? put(i, 2, 'del') : put(i, 1, 'de'), `“The best in” is ${q('de')} in Spanish: ${q(a === 'el' ? 'del' : `de ${a}`)}.`, 'miss']
+    // Haber qué pasa, vamos a haber: a ver to the ear.
+    if (w === 'haber' && /^(qué|que|si|cómo|como|quién|quien)$/.test(a ?? '')) yield [raw[i - 1] === 'a' ? put(i, 1, 'ver') : put(i, 1, 'a', 'ver'), 'It sounds the same, and it’s spelled `a ver`.', 'note']
+    if (p.accents && w === 'tu' && a !== undefined && finite(a) && !nounOf(a)) yield [put(i, 1, 'tú'), 'You is `tú`, with its accent. `Tu` is “your”.', 'miss']
+    if (p.accents && w === 'el' && a !== undefined && finite(a) && !nounOf(a)) yield [put(i, 1, 'él'), 'He is `él`, with its accent. `El` is “the”.', 'miss']
     // The article and the description around a noun, all for the other gender.
     const n = nounOf(w)
     if (n) {
@@ -322,11 +345,12 @@ function* repaired(raw: readonly string[], p: Problem): Generator<Repair> {
       }
     }
     // A verb and its pronoun in two words: espera me.
-    if (CLITICS.has(a ?? '') && p.kind !== 'order' && cells(w).some((c) => /^(inf|ger|tú|subj)$/.test(c.as))) {
+    if (CLITICS.has(a ?? '') && cells(w).some((c) => /^(inf|ger|tú|subj)$/.test(c.as))) {
       const two = CLITICS.has(b ?? ''), one = join(w, two ? `${a}${b}` : a!)
       yield [put(i, two ? 3 : 2, one), `${q(one)} is one word.`, 'slip']
     }
-    if (p.kind === 'order') continue
+    const had = a !== undefined && CLITICS.has(a) && !cells(w).length ? unjoin(w, true) : null
+    if (had && /^(me|te|se|nos)$/.test(had.pro)) { const whole = join(had.base, `${had.pro}${a}`); yield [put(i, 2, whole), `${q(whole)} is one word.`, 'slip'] }
     const one = w + (a ?? '')
     if (a && isWord(one)) yield [put(i, 2, one), `${q(one)} is one word.`, 'slip']
     if (!isWord(w)) for (let k = 1; k < w.length; k++) { const x = w.slice(0, k), y = w.slice(k); if (isWord(x) && isWord(y)) yield [put(i, 1, x, y), `${q(`${x} ${y}`)} is two words.`, 'slip'] }

@@ -68,9 +68,9 @@ function right(r: string, l: Line, like: readonly Cell[]): Cell | null {
   return all[0] ?? null
 }
 /** The reading of a typed word nearest the right one's. */
-function typed(t: string, r: Cell): Cell | null {
+function typed(t: string, r: Cell, telling = false): Cell | null {
   const all = at(t), of = all.filter((c) => c.verb === r.verb)
-  return of.find((c) => c.as === r.as) ?? of.find((c) => c.who === r.who) ?? of[0] ?? all.find((c) => c.as === r.as && c.who === r.who) ?? all[0] ?? null
+  return of.find((c) => c.as === r.as) ?? (telling ? of.find((c) => c.as === 'tú') : undefined) ?? of.find((c) => c.who === r.who) ?? of[0] ?? all.find((c) => c.as === r.as && c.who === r.who) ?? all[0] ?? null
 }
 
 // ---------- a form that isn't one ----------
@@ -93,8 +93,13 @@ function misformed(t: string, r: string, c: Cell): Off {
   // The verb's own name, spelled wrong, is only that.
   if (!own || letters(f, g) > 3 || c.as === 'inf') return null
   if (f === `${g}s` && c.as === 'pret' && c.who === 'tú') return fault(`The tú form ends in -ste, with no s after it: ${q(r)}.`)
-  if (!asRegular(t, c.verb) && bones(t) !== bones(r)) return null
   if (c.as === 'imp' && /[aá]ba/.test(t) && !/ar$/.test(c.verb)) return fault(`Verbs in -er and -ir take -ía here, not -aba: ${q(r)}.`)
+  if (!asRegular(t, c.verb) && bones(t) !== bones(r)) {
+    // Trayo, dició: a verb's ending on this verb, and none of its forms. A letter off is only a slip.
+    return letters(f, g) > 1 && f.slice(0, 2) === fold(c.verb).slice(0, 2) && /(o|as?|es?|[aei]mos|[ae]n|[aei]ste|[eia]?ron|[ae]ndo|[aid]o|i)$/.test(f) ? fault(`${q(t)} isn’t a form of ${q(c.verb)}. Here it’s ${q(r)}.`) : null
+  }
+  // Llegé, buscé: right to the ear, so it's the spelling that's off.
+  if (c.as === 'pret' && c.who === 'yo' && /[cgz]ar$/.test(c.verb) && f === fold(plainly(c.verb, c.as, c.who))) return fault(`It’s spelled ${q(r)}, not ${q(t)}.`)
   return fault(fold(plainly(c.verb, c.as, c.who)) !== g ? `${q(c.verb)} is irregular here: ${q(r)}, not ${q(t)}.` : `Here ${q(c.verb)} is ${q(r)}, not ${q(t)}.`)
 }
 
@@ -125,6 +130,8 @@ const LESSONS = new Map([
 ] as [string, [string, string, string][]][])
 const BE = '`ser` is what something is; `estar` is where it is and how it is right now'
 const ASKING = '`pedir` asks for something; `preguntar` asks a question', KNOWING = '`saber` is facts and how to do things; `conocer` is people and places'
+/** Lessons with spelling in what they teach: h, c and qu, a y between vowels. */
+const SPELLED = /^(preterite-spelling|preterite-stems|accents|hay|have-done)$/
 const HOUR = /^(una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)$/
 const MOVES = /^(ir|venir|llegar|salir|regresar|volver|entrar)$/
 
@@ -141,7 +148,7 @@ export function instead(ts: readonly string[], i: number, rs: readonly string[],
   if (fold(t) === fold(r)) return accent(t, r, l, before)
   if (t.replace(/n/g, 'ñ') === r.replace(/n/g, 'ñ') || fold(t).replace(/ñ/g, 'n') === fold(r).replace(/ñ/g, 'n')) return /^anos?$/.test(fold(t)) ? fault('The ñ is a letter of its own: `año` is year, and `ano` is another word.') : fine(`The ñ is a letter of its own: ${q(r)}.`)
   // Sounds the same: written another way.
-  if (sound(t) === sound(r) && r.length > 1 || (sound(t) === sound(r) && /^(ha|he|a|e)$/.test(t))) return point ? fault(`It sounds the same, and it’s written ${q(r)}.`) : fine(`It’s spelled ${q(r)}.`)
+  if (sound(t) === sound(r) && r.length > 1 || (sound(t) === sound(r) && /^(ha|he|a|e)$/.test(t))) return point && (isWord(t) || SPELLED.test(l.skill)) ? fault(`It sounds the same, and it’s written ${q(r)}.`) : fine(`It’s spelled ${q(r)}.`)
   if (target && target.wrong && tokens(target.wrong).join(' ') === t && tokens(target.right).join(' ') === r && !at(r).length) { const why = pair(t, r); return fault(why ? `Here it’s ${q(r)}, not ${q(t)}: ${why}.` : `Here it’s ${q(r)}, not ${q(t)}.`) }
 
   // ---------- small words ----------
@@ -216,7 +223,7 @@ function verbs(ts: readonly string[], i: number, rs: readonly string[], j: numbe
     return misformed(a ? a.base : t, b ? b.base : r, R) ?? undefined
   }
   if (a && b && a.pro !== b.pro) return null
-  const T = typed(t, R)!, no = ts[i - 1] === 'no' || (CLITICS.has(ts[i - 1] ?? '') && ts.slice(0, i).includes('no'))
+  const T = typed(t, R, l.telling)!, no = ts[i - 1] === 'no' || (CLITICS.has(ts[i - 1] ?? '') && ts.slice(0, i).includes('no'))
   if (T.verb === R.verb) {
     // abierto and abierta: a description like any other. After haber it never changes.
     if (T.as === 'part' && R.as === 'part') return verbOf(rs[j - 1], 'haber') ? fault(`After ${q('haber')} the -do form never changes: ${q(r)}.`) : undefined
@@ -244,7 +251,7 @@ function verbs(ts: readonly string[], i: number, rs: readonly string[], j: numbe
     const known = LESSONS.get(l.skill)?.find(([x, y]) => pairOf(x, y))
     if (known) return fault(known[2] ? `Here it’s ${q(r)}, not ${q(t)}: ${known[2]}.` : `Here it’s ${q(r)}, not ${q(t)}.`)
     // sientan is from sentar and sienten from sentir: the ending has them traded.
-    if (alike && letters(fold(t), fold(r)) <= 2 && l.verbs.includes(R.verb)) return fault(`${q(t)} comes from ${q(T.verb)}, ${meaning(T.verb)}. Here it’s ${q(r)}, from ${q(R.verb)}.`)
+    if (alike && t[0] === r[0] && letters(fold(t), fold(r)) <= 2 && l.verbs.includes(R.verb)) return fault(`${q(t)} comes from ${q(T.verb)}, ${meaning(T.verb)}. Here it’s ${q(r)}, from ${q(R.verb)}.`)
     const near = at(t).find((x) => letters(fold(x.verb), fold(R.verb)) <= 1)
     if (near && l.verbs.includes(R.verb) && letters(fold(t), fold(r)) <= 2) return fault(`${q(t)} comes from ${q(near.verb)}, ${meaning(near.verb)}. Here it’s ${q(r)}, from ${q(R.verb)}.`)
   }
@@ -260,8 +267,8 @@ export function accent(t: string, r: string, l: Line, before?: string): Off {
   if (!otherWord(t, r)) return strict ? fault(it) : fine(lost ? `One accent to watch: ${q(r)}.` : `No accent here: ${q(r)}.`)
   // A question word, and a few more, that nobody would take for the other one.
   if (!strict && lost && (ASKS.test(r) || /^(más|papás?|dé|tú)$/.test(r) || (r === 'mí' && /^(a|para|de|sin|por)$/.test(before ?? '')))) return fine(`One accent to watch: ${q(r)}.`)
-  const R = right(r, l, at(t)), T = R && typed(t, R)
-  if (R && T && R.verb === T.verb) return fault(`${q(r)} is ${called(R, l)}. ${lost ? 'Without that accent' : 'With an accent'}, ${q(t)} is ${called(T, l)}.`)
+  const R = right(r, l, at(t)), T = R && typed(t, R, l.telling)
+  if (R && T && R.verb === T.verb && (R.as !== T.as || R.who !== T.who)) return fault(`${q(r)} is ${called(R, l)}. ${lost ? 'Without that accent' : 'With an accent'}, ${q(t)} is ${called(T, l)}.`)
   if (ASKS.test(r)) return fault(`Where there’s a question, the word for it takes an accent: ${q(r)}.`)
   if (ASKS.test(t)) return fault(`There’s no question here, so it’s ${q(r)}, without an accent.`)
   return fault(`The accent makes these two words: it’s ${q(r)}, not ${q(t)}.`)

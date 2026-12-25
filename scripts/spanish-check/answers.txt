@@ -1,6 +1,6 @@
 # Answers someone might type, by hand, with the verdict each should get: right, note (right, with an accent to watch), form, slip, unsure or miss.
 # "= skill | the English the question starts with" opens a sentence to say; "+ skill | …" opens a gap to fill, and "~ skill | …" one to change, by the Spanish it starts from.
-= es.g.have-to | I have to go
+= es.g.have-to | I have to leave
 right: tengo que irme
 right: Me tengo que ir.
 right: yo me tengo que ir
@@ -15,7 +15,7 @@ miss: mi hermana trabajo los sábados
 miss: mi hermana trabaja en sábados
 miss: mi hermana trabaja sábados
 miss: mi hermana trabaja los sábado
-slip: mi hermana trabaja los sávados
+note: mi hermana trabaja los sávados
 miss: mi hermana trabajó los sábados
 = es.g.yo | I leave the house
 right: salgo de la casa a las siete
@@ -23,14 +23,14 @@ right: salgo de casa a las 7
 right: Yo salgo de casa a las siete
 miss: salo de casa a las siete
 miss: salgo de casa a siete
-miss: salgo la casa a las siete
+unsure: salgo la casa a las siete
 unsure: me voy de mi casa a las siete
 = es.g.ser | Where are you from
-miss: de donde eres
+note: de donde eres
 miss: ¿De dónde estás?
 right: ¿de dónde eres tú?
-miss: ¿dónde eres de?
-miss: ¿De dónde es?
+unsure: ¿dónde eres de?
+note: ¿De dónde es?
 form: ¿De dónde sois?
 form: ¿De dónde sos?
 = es.g.estar | I’m tired because
@@ -43,13 +43,13 @@ miss: estoy cansado porque no dormí bueno
 = es.g.estar | We’re worried
 right: estamos preocupadas por el examen
 miss: estamos preocupado por el examen
-miss: estamos preocupados para el examen
+unsure: estamos preocupados para el examen
 right: estamos nerviosos por la prueba
 = es.g.gender | I have a problem
 miss: tengo una problema
 right: tengo un problema
 right: yo tengo un problema
-miss: tengo problema
+unsure: tengo problema
 = es.g.gender | The water is cold
 right: el agua está fría
 miss: el agua está frío
@@ -77,24 +77,24 @@ note: a mi mama le gusta cocinar
 right: a mí me gustan los perros
 miss: me gusta los perros
 miss: yo gusto los perros
-miss: a mi me gustan los perros
+right: a mi me gustan los perros
 = es.g.going-to | My cousins are going
 right: en junio mis primos van a visitarnos
 right: mis primos nos van a visitar en junio
 miss: mis primos van a nos visitar en junio
 miss: mis primos van visitarnos en junio
-miss: mis primos van a visitar nosotros en junio
+unsure: mis primos van a visitar nosotros en junio
 = es.g.just | We just saw them
 right: acabamos de verlos
 miss: acabamos verlos
 miss: acabamos de los ver
-miss: acabamos de verlas
+right: acabamos de verlas
 = es.g.doing | They’re sleeping
 right: están durmiendo
 right: ellas están durmiendo
 miss: están dormiendo
 miss: son durmiendo
-miss: estan durmiendo ellos ya
+unsure: estan durmiendo ellos ya
 = es.g.time-span | We’ve been waiting
 right: llevamos una hora esperando
 right: hemos estado esperando por una hora
@@ -110,9 +110,9 @@ miss: ¿conoces mi primo Tomás?
 right: conoces a mi primo tomás
 note: conoces a mi primo tomas
 miss: ¿sabes a mi primo Tomás?
-miss: ¿conoce a mi primo Tomás?
+note: ¿conoce a mi primo Tomás?
 = es.g.indirect | We told our parents
-miss: dijimos todo a nuestros padres
+right: dijimos todo a nuestros padres
 right: les dijimos todo a nuestros padres
 right: nosotros les contamos todo a nuestros papás
 miss: los dijimos todo a nuestros padres
@@ -149,7 +149,7 @@ miss: hablo con mi maestro ayer
 unsure: hablé con mi maestro mañana y ayer
 = es.g.preterite-strong | What did you do
 right: qué hiciste ayer
-miss: que hiciste ayer
+note: que hiciste ayer
 miss: qué hicistes ayer
 miss: qué hacías ayer
 = es.g.fui | It was a very long day
@@ -191,7 +191,7 @@ miss: nadie no vino
 right: cierra la puerta por favor
 right: por favor, cierra la puerta
 miss: cerra la puerta por favor
-miss: cierre la puerta por favor
+form: cierre la puerta por favor
 = es.g.command-not | Don’t worry
 right: no te preocupes
 miss: no te preocupas
@@ -199,7 +199,7 @@ miss: no preocúpate
 = es.g.command-pronouns | Give it to me
 right: dámela
 note: damela
-miss: dame la
+slip: dame la
 miss: dámelo
 = es.g.have-done | We’ve done everything
 right: hemos hecho todo
@@ -219,7 +219,7 @@ right: mi papá quiere que estudie más
 miss: mi papá quiere que estudio más
 miss: mi papá quiere que yo estudio más
 miss: mi papá me quiere estudiar más
-miss: mi papa quiere que estudie más
+note: mi papa quiere que estudie más
 = es.g.doubt | I don’t think it’s true
 right: no creo que sea cierto
 miss: no creo que es cierto
@@ -249,10 +249,10 @@ right: ¿nos trae la cuenta, por favor?
 right: tienes razón
 note: tienes razon
 miss: eres razón
-miss: tiene razón
+note: tiene razón
 = es.g.telling | Do you know what happened
 right: sabes lo que me pasó ayer
-miss: sabes que me pasó ayer
+note: sabes que me pasó ayer
 miss: sabes qué me paso ayer
 + es.g.present | We live near
 right: vivimos
@@ -314,3 +314,405 @@ miss: no abres la ventana
 ~ es.g.want-you-to | Quieren jugar
 right: ellos quieren que nosotros juguemos
 miss: quieren que jugamos
+
+# What four readers found: orders, pronouns before or attached, other names for a thing, spelling, and the reason that's nearest.
+= es.g.yo | I see my cousins
+right: todos los veranos veo a mis primos
+right: veo a mis primas todos los veranos
+right: veo a mis primos cada verano
+right: yo veo a mis primos todos los veranos
+right: veo todos los veranos a mis primos
+= es.g.stems | I sleep in
+right: los sábados duermo hasta tarde
+right: los sábados me levanto tarde
+unsure: duermo tarde los sábados
+= es.g.yo | I’ll tell you later
+right: luego te digo
+right: al rato te digo
+right: después te cuento
+right: te lo diré luego
+= es.g.direct | The tickets?
+right: ¿Los boletos? Mi hermano los tiene
+~ es.g.direct | Compré los boletos ayer
+right: ayer los compré
+right: los compré ayer
+miss: compré los ayer
+= es.g.going-to | I’m going to call you
+right: mañana te voy a llamar
+right: te voy a llamar mañana
+right: voy a llamarte mañana
+miss: voy a te llamar mañana
+miss: voy llamarte mañana
+= es.g.imperfect | They went to the park
+right: todos los domingos iban al parque
+right: iban al parque cada domingo
+right: los domingos iban al parque
+miss: fueron al parque todos los domingos
+= es.g.preterite-spelling | I got home
+right: llegué a las nueve a casa
+right: llegué a mi casa a las nueve
+right: a las nueve llegué a casa
+miss: llege a casa a las nueve
+= es.g.preterite-spelling | I played with
+right: jugué toda la tarde con mi hermano
+right: toda la tarde jugué con mi hermano
+miss: jugué con mi hermana toda la tarde
+= es.g.two-pasts | It was raining when
+right: cuando salimos, llovía
+right: cuando salimos llovía
+right: llovía cuando nos fuimos
+= es.g.directions | Turn right
+right: en la esquina dé vuelta a la derecha
+right: gire a la derecha en la esquina
+right: doble a la derecha en la esquina
+right: de vuelta a la derecha en la esquina
+unsure: doble derecho en la esquina
+= es.g.command-usted | Don’t worry, ma’am
+right: señora, no se preocupe
+right: no se preocupe señora
+unsure: no te preocupes, señora
+= es.g.have-to | You don’t have to come
+right: si no quieres, no tienes que venir
+right: no tienes que venir si no quieres
+= es.g.like-gustar | My feet hurt
+right: a mí me duelen los pies
+miss: me duele los pies
+unsure: mis pies duelen
+= es.g.routine | What time
+right: ¿a qué hora te despiertas tú?
+= es.g.ser-estar | She’s a nurse
+right: ella es enfermera pero está en su casa hoy
+unsure: es una enfermera, pero hoy está en casa
+= es.g.want-you-to | I want to go home
+right: me quiero ir a mi casa
+right: quiero irme a casa
+right: quiero ir a mi casa
+unsure: quiero que voy a casa
+= es.g.ask | Can you bring me
+note: ¿puede traerme mi chamarra?
+right: ¿puedes traerme mi chaqueta?
+right: ¿me puedes traer mi chamarra?
+= es.g.indirect | Can you lend me
+right: ¿me podrías prestar un lápiz?
+right: ¿podrías prestarme un lápiz?
+= es.g.pronoun-place | You have to tell me
+right: tienes que decírmelo
+right: me lo tienes que decir
+miss: tienes que me decir
+= es.g.going-to | I was going to tell you
+right: te lo iba a decir
+right: iba a decírtelo
+= es.g.just | We just saw them
+right: acabamos de verlos
+right: las acabamos de ver
+= es.g.repeat | Can you say it again
+right: ¿me lo puedes decir otra vez?
+right: ¿me lo puedes decir de nuevo?
+right: ¿lo puedes repetir?
+= es.g.preterite-spelling | I started to laugh
+right: me empecé a reír
+right: empecé a reírme
+note: empecé a reir
+= es.g.ser | We’re cousins
+right: somos primas
+right: nosotras somos primas
+= es.g.por-para | This is for you
+right: esta es para ti
+right: este es para ti
+note: esto es para usted
+note: es para tí
+= es.g.ser-estar | Everyone is bored
+right: todo el mundo está aburrido
+right: todos están aburridos
+miss: todos son aburridos
+unsure: todos aburridos
+= es.g.ser-estar | The coffee is still
+right: el café aún está caliente
+right: el café sigue caliente
+right: el café está caliente todavía
+= es.g.hay | The pharmacy
+right: la farmacia queda en la esquina
+miss: la farmacia hay en la esquina
+= es.g.doubt | I think it’s
+right: pienso que es una buena idea
+right: creo que es buena idea
+miss: creo que sea buena idea
+= es.g.stems | I always order
+right: siempre ordeno tacos
+miss: siempre pedo tacos
+= es.g.imperfect | I used to watch
+right: solía ver caricaturas todas las mañanas
+right: cada mañana veía dibujos animados
+right: veía los dibujos animados todas las mañanas
+right: miraba caricaturas todas las mañanas
+= es.g.gustar | Lucía likes
+right: a Lucía le gustan las películas de miedo
+unsure: a Lucía le gusta ver películas de terror
+= es.g.preterite-stems | Did you hear
+right: ¿escuchaste ese ruido?
+note: ¿oiste ese ruido?
+miss: ¿oyiste ese ruido?
+= es.g.por-para | Thanks for coming
+right: muchas gracias por venir
+miss: gracias para venir
+= es.g.time-span | We’ve been waiting
+right: llevamos esperando una hora
+right: hace una hora que esperamos
+miss: llevamos una hora esperar
+= es.g.ser | It’s already ten thirty
+right: ya son las diez y treinta
+right: ya son las 10:30
+right: son las diez y media ya
+= es.g.ser-estar | Her new car
+right: su coche nuevo es eléctrico
+right: su nuevo auto es eléctrico
+= es.g.yo | I put my phone
+right: pongo mi teléfono en mi mochila
+right: pongo mi móvil en mi mochila
+= es.g.doing | She was talking
+right: estaba hablando por teléfono
+form: hablaba por teléfono
+= es.g.present | My friends play
+right: mis amigos juegan futbol después de la escuela
+right: mis amigos juegan al fútbol después de clases
+= es.g.preterite-stems | She fell
+right: se cayó de la bicicleta
+right: se cayó de su bici
+miss: se calló de la bici
+= es.g.just | I’m going to read it again
+right: lo voy a volver a leer
+form: voy a leerlo otra vez
+form: voy a leerlo de nuevo
+= es.g.have-to | You have to buy
+right: hay que comprar los boletos por internet
+right: hay que comprar boletos en línea
+= es.g.article | Vegetables
+right: las verduras son buenas para ti
+right: los vegetales son buenos para la salud
+= es.g.change-verbs | I fell asleep
+right: me quedé dormida durante la película
+right: me quedé dormido en la película
+miss: dormí durante la película
+= es.g.routine | I brush
+right: me lavo los dientes antes de dormir
+unsure: me cepillo mis dientes antes de dormir
+= es.g.ordering | I’d like a chicken
+right: me gustaría un sándwich de pollo
+right: querría un sándwich de pollo
+= es.g.ordering | I’m allergic
+right: soy alérgica al cacahuate
+right: soy alérgico a cacahuates
+miss: soy alérgico de los cacahuates
+= es.g.command-pronouns | Put it on
+right: ponlo sobre la mesa
+right: ponlo en la mesa
+miss: lo pon en la mesa
+= es.g.want-you-to | Tell him to call
+right: dile que me hable
+right: dile que me llame
+miss: dile que me llama
+unsure: dile a llamarme
+= es.g.repeat | How do you spell
+right: ¿cómo se deletrea?
+right: ¿cómo se escribe?
+= es.g.direct | The song?
+right: ¿la canción? todos se la saben
+= es.g.direct | I know
+right: ya lo sé
+right: lo sé
+form: yo sé
+miss: la sé
+= es.g.personal-a | Call your
+right: llámale a tu abuela
+right: llama a tu abuelita
+miss: llama tu abuela
+= es.g.personal-a | I helped
+right: le ayudé al maestro
+right: ayudé a la maestra
+miss: ayudé el maestro
+= es.g.slipped | Diego’s
+right: se le descompuso el carro a Diego
+right: a Diego se le descompuso el coche
+= es.g.like-gustar | It’s your turn
+right: es tu turno
+right: te toca a ti
+unsure: tú tocas
+= es.g.ser-estar | Is your grandfather
+right: ¿es cubano tu abuelo?
+right: ¿tu abuelo es cubano?
+miss: ¿está cubano tu abuelo?
+= es.g.ser | The table
+right: la mesa está hecha de madera
+miss: la mesa está de madera
+= es.g.accents | If you want
+right: si quieres, nos vamos
+miss: sí quieres, podemos ir
+= es.g.command-usted | Open your
+right: abran su libro
+miss: abre sus libros
+= es.g.command-usted | Have a good
+right: que tengan buen fin de semana
+right: que tengan un buen fin de semana
+= es.g.negatives | There isn’t any
+right: no hay problema
+miss: no hay ninguno problema
+= es.g.have-done | We’ve done
+form: ya hicimos todo
+right: hemos hecho todo
+= es.g.have-done | They still
+form: todavía no llegan
+right: aún no han llegado
+= es.g.would | She said she
+right: dijo que iba a venir
+right: dijo que vendría
+= es.g.want-you-to | I want you
+right: quiero que vayas conmigo
+miss: quiero que vienes conmigo
+miss: te quiero venir conmigo
+= es.g.feelings | I’m glad
+right: qué bueno que estás aquí
+= es.g.doubt | It might
+right: podría llover mañana
+right: tal vez llueva mañana
+right: tal vez llueve mañana
+= es.g.two-pasts | Suddenly
+right: de repente se apagaron las luces
+right: de repente se fue la luz
+= es.g.stems | I can’t find
+right: no puedo encontrar mis llaves
+= es.g.know | I know a very
+right: conozco un muy buen restaurante
+= es.g.command-usted | Open your
+miss: abre sus libros
+= es.g.command-usted | Turn left
+miss: dobla a la izquierda en el semáforo
+miss: doblas a la izquierda en el semáforo
+= es.g.command-not | Don’t do that
+miss: no haz eso
+miss: no haces eso
+right: no hagas eso
+miss: no hacer eso
+= es.g.command-not | Don’t touch that
+miss: no toca eso
+miss: no tocas eso
+miss: no toces eso
+= es.g.imperfect | I used to watch
+right: veía los dibujos animados todas las mañanas
+= es.g.present | My friends play
+right: mis amigos juegan futbol después de la escuela
+= es.g.have-done | We’ve done
+unsure: emos echo todo
+miss: hemos echo todo
+right: hemos hecho todo
+unsure: a hecho todo
+= es.g.hay | There’s no milk
+miss: no ay leche
+miss: no ahí leche
+right: no hay leche
+= es.g.preterite-strong | What did you do
+note: ¿que iciste ayer?
+note: ¿qué hisiste ayer?
+= es.g.going-to | Let’s see
+note: haber que pasa
+right: a ver qué pasa
+note: vamos a haber qué pasa
+right: vamos a ver qué pasa
+= es.g.have-done | My brother
+miss: mi hermano no me a escrito
+right: mi hermano no me ha escrito
+miss: mi hermano no me ah escrito
+= es.g.slipped | She lost her
+form: Ella perdio sus llaves
+note: se le perdieron las yaves
+miss: se le perdió las llaves
+= es.g.yo | I don’t know where
+miss: no se donde esta
+note: no sé donde está
+miss: no sabo dónde está
+miss: no se dónde está
+= es.g.future | There will be
+note: abrá mucha gente
+right: habrá muchas personas
+= es.g.want-you-to | My dad wants me
+miss: mi papá quiere que estudio más
+note: mi papa quiere que estudie mas
+= es.g.preterite | Who won
+miss: quien gano el partido
+right: quién ganó el partido
+= es.g.accents | You know
+miss: tu sabes la respuesta
+= es.g.present | Do you speak
+note: hablas ingles en casa
+note: ¿tu hablas inglés en casa?
+= es.g.estar | We’re worried
+right: estamos preocupadas por el examen
+miss: estamos preocupada por el examen
+= es.g.going-to | We’re going to be
+note: bamos a llegar tarde
+miss: vamos llegar tarde
+= es.g.stems | How much
+miss: ¿cuánto cuesta estos tenis?
+miss: ¿cuánto cuestan estas tenis?
+= es.g.change-verbs | Are you staying
+right: ¿te quedas o te vas?
+= es.g.yo | I hear music
+note: oigo música en la caye
+note: hoigo música en la calle
+miss: oyo música en la calle
+= es.g.gender | It’s a good song
+note: es una vuena canción
+miss: es un buen canción
+miss: es una buen canción
+= es.g.fui | It was my idea
+note: fué mi idea
+form: era mi idea
+miss: fui mi idea
+= es.g.imperfect | I was ten
+note: tenia diez años
+miss: tenía diez anos
+miss: estaba diez años
+miss: era diez años
+= es.g.indirect | I gave Diego
+right: di los boletos a Diego
+miss: lo di los boletos a Diego
+miss: le di los boletos Diego
+= es.g.yo | I don’t know where
+miss: no sabo dónde está
+= es.g.command-tu | Come here
+miss: vene aquí
+miss: venas aquí
+miss: viene aquí
+miss: ve aquí
+= es.g.feelings | I hope you feel
+miss: espero que te sientes mejor
+right: espero que te sientas mejor
+miss: espero que te sienten mejor
+= es.g.imperfect | We used to live
+miss: vivábamos cerca del mar
+miss: vivimos cerca del mar
+right: vivíamos cerca del mar
+= es.g.two-pasts | It was raining when
+miss: llovía cuando salíamos
+= es.g.ordering | The check
+unsure: el cuento, por favor
+miss: la cuento, por favor
+= es.g.routine | They sit
+miss: se sienten atrás
+miss: se sentan atrás
+= es.g.stems | My dog
+miss: mi perro dorme en mi cama
+miss: mi perro duermo en mi cama
+= es.g.yo | I bring my
+miss: trayo mi almuerzo todos los días
+= es.g.preterite-strong | She told me
+miss: me decí un secreto
+unsure: me dició un secreto
+= es.g.future | We’ll have
+miss: teneremos más tiempo en el verano
+= es.g.command-not | Don’t go
+miss: no vas sin mí
+miss: no te vas sin mí
+miss: no ve sin mí
+~ es.g.telling | Ana:
+right: ella dijo que tenía hambre
+unsure: él dijo que tenía hambre

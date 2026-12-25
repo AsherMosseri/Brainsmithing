@@ -10,7 +10,7 @@ export const TWO_VERBS: Unit = {
       examples: ['Voy a estudiar en la noche. = I’m going to study tonight.', 'Iba a llamarte, pero me dormí. = I was going to call you, but I fell asleep.'],
       lines: [
         'I’m going to call you tomorrow. = {mañana} <te|«voy a¦ir a¦voy»|llamar> ~ {mañana} [te llamo|te llamaré] # Without the `a` it isn’t Spanish.',
-        'We’re going to be late. = «vamos a¦ir a¦vamos» llegar tarde # Being late is `llegar tarde`.',
+        'We’re going to be late. = «vamos a¦ir a¦vamos» llegar tarde # `Vamos a` and the plain verb: the `a` can’t be left out.',
         'What are you going to do this weekend? = ¿qué «vas a¦ir a¦vas» hacer {[este|el] fin de semana}? # The second verb stays plain: `hacer`.',
         'It’s going to rain. = «va a¦ir a¦va» llover ~ lloverá # `Ir a` works for the weather too.',
         'My cousins are going to visit us in June. = mis primos <nos|«van a¦ir a¦van»|visitar> {en junio} # More than one: `van a`.',
@@ -109,7 +109,7 @@ export const PRONOUNS: Unit = {
       lines: [
         'My keys? I can’t find them. = ¿mis llaves? no [«las¦lo, la, los o las¦los» encuentro|puedo encontrarlas|las puedo encontrar] # `Llaves` is feminine: `las`.',
         'The book? I left it at home. = ¿el libro? «lo¦lo, la, los o las¦la» dejé en (la) casa # `Libro` is masculine: `lo`.',
-        'I know. = [(ya) «lo¦lo, la, los o las¦la» sé|ya sé] # A whole idea is `lo`.',
+        'I know. = [(ya) «lo¦lo, la, los o las¦la» sé|ya sé] ~ (yo) sé # A whole idea is `lo`.',
         'The song? Everybody knows it. = ¿la canción? todos [«la¦lo, la, los o las¦lo» [conocen|saben]|se la saben] # `Canción` is feminine: `la`.',
         'The tickets? My brother has them. = ¿los boletos? [mi hermano «los¦lo, la, los o las¦lo» tiene|los tiene mi hermano] # Many: `los`. The person can come after.',
         'I love that movie. I’ve seen it three times. = me encanta esa película. «la¦lo, la, los o las¦lo» he visto tres veces # `Película` is feminine: `la`.',
@@ -125,7 +125,7 @@ export const PRONOUNS: Unit = {
       hint: 'A person as the object gets `a` in front.',
       examples: ['¿Conoces a mi hermana? = Do you know my sister?', 'Extraño a mi perro. = I miss my dog.'],
       lines: [
-        'I’m waiting for my mom. = [estoy esperando|espero] «a¦a o —¦» mi mamá # `Esperar` needs no word for “for”, but a person needs `a`.',
+        'I’m waiting for my mom. = [estoy esperando|espero] «a¦a o —¦» [mi mamá|mamá] # `Esperar` needs no word for “for”, but a person needs `a`.',
         'Do you know my cousin Tomás? = ¿conoces «a¦a o —¦» mi primo Tomás? # A person as the object takes `a`.',
         'We saw Elena at the park. = [vimos «a¦a o —¦» Elena|a Elena la vimos] {en el parque} # A person as the object takes `a`.',
         'I don’t know anybody here. = no conozco «a¦a o —¦» nadie {aquí} # `Nadie` takes it too.',
@@ -177,7 +177,7 @@ export const PRONOUNS: Unit = {
     },
     {
       id: 'es.g.pronoun-place', title: 'Lo quiero ver, quiero verlo',
-      idea: 'Pronouns go right before a verb that has a person in it: `lo veo`, `no te oigo`. With two verbs there’s a choice, and both mean the same: in front of the first (`lo quiero ver`) or joined to the end of an infinitive or -ndo form (`quiero verlo`). Never in between. Joining can call for an accent, to keep the stress in place: `estoy haciéndolo`.',
+      idea: 'Pronouns go right before a verb that has a person in it, unless it’s a yes command: `lo veo`, `no te oigo`. With two verbs there’s a choice, and both mean the same: in front of the first (`lo quiero ver`) or joined to the end of an infinitive or -ndo form (`quiero verlo`). Never in between. Joining can call for an accent, to keep the stress in place: `estoy haciéndolo`.',
       hint: 'In front of the first verb, or joined to the end of the second. Never in between.',
       examples: ['Quiero verlo. Lo quiero ver. = I want to see it.', 'Estoy leyéndola. La estoy leyendo. = I’m reading it.'],
       lines: [
@@ -237,7 +237,7 @@ export const SELF: Unit = {
         'They got bored. = (ellos) «se aburrieron¦aburrirse¦aburrieron» # Getting bored is `aburrirse`.',
         'Are you staying or leaving? = ¿«te quedas¦quedarse¦quedas» o te vas? # `Quedarse` and `irse`.',
       ],
-      change: ['Say it about my friends. | Me quedé en casa. | (mis amigos) se quedaron en casa # `Se quedaron`.', 'Say it about you and your friends (we). | Me perdí en el centro. | nos perdimos en el centro # `Nos perdimos`.', 'Say it about Elena. | Me puse nervioso. | Elena se puso nerviosa # `Se puso`, and `nerviosa`.'],
+      change: ['Say it about my friends. | Me quedé en casa. | (mis amigos) se quedaron en casa # `Se quedaron`.', 'Say it about you and your friends (we). | Me perdí en el centro. | nos perdimos en el centro # `Nos perdimos`.', 'Say it about Elena. | Me puse nervioso. | [Elena|ella|] se puso nerviosa # `Se puso`, and `nerviosa`.'],
       means: ['What’s the person doing? | Ya me voy. | Leaving | Going somewhere every day # `Irse` is to leave.', 'What happened? | Perdimos. | We lost the game | We got lost # `Nos perdimos` would be we got lost.', 'What happened? | Me dormí en el autobús. | I fell asleep | I spent the whole night there # `Dormirse` is to fall asleep.'],
     },
     {
