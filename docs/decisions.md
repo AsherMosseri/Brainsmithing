@@ -715,8 +715,9 @@ A year simulated with math, English, FTC and words on, and 7 new spelling words 
 - **The page to write on is held to what a phone's keyboard leaves free,** and the text scrolls inside it. The browser's own spelling check is left as it is.
 
 **213. Finished pieces and drafts have a database of their own on the device,** beside the log's. The log's database stays at version 2, untouched, so nothing has to be upgraded and an older version of the app still opens it. If the new one can't be opened, everything but writing works.
-- **A draft is saved at every keystroke** and never leaves the device: not to the server, the log or a backup. If the device won't save, the page says so and keeps trying.
-- **A piece is kept first, then the log is told.** If the app closes in between, the next launch tells it.
+- **A draft is saved at every keystroke** and never leaves the device: not to the server, the log or a backup. If the device won't save, the page says so and keeps trying, and the words stay in memory until the app is closed, even if the page is left.
+- **A piece is kept first, then the log is told.** If the app closes in between, the next launch tells it. Once it's kept its page can't be typed on, so a second try can't make a second piece or bring the draft back.
+- **The app waits five seconds for it to open,** then starts without writing. Then My writing, a backup and a restore each say so, and no day plans any.
 
 **214. On the server, each version is one document in `users/{uid}/subs`,** created once, as the rules already had it. No rule or index changed. A piece carries its title and what it asked, so it can be read after its task changes.
 - **What isn't confirmed waits in an outbox,** so writing done offline or as a guest goes up later. A second send of the same piece is refused by the rules and counts as sent.

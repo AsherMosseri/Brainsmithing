@@ -33,7 +33,7 @@ export function Home() {
   const d = useDerived()
   const s = settingsOf(d)
   const at = now.getTime()
-  const plan = useMemo(() => previewPlan(d, sch, store.writer, new Date(at)), [d, sch, store.writer, at])
+  const plan = useMemo(() => previewPlan(d, sch, store.writer, new Date(at), store.pieces !== null), [d, sch, store, at])
   const [paused, setPaused] = useState<MentalSession | null>(null)
   const [hideInstall, setHideInstall] = useState(installHidden)
   // The last backup's time (null: never) when a nudge is due, else undefined.
@@ -143,7 +143,7 @@ export function Home() {
           <p className="note">This device’s clock is off by about {Math.round(Math.abs(skew) / 60_000)} minutes. Set it to update automatically, or reviews may land on the wrong day.</p>
         )}
       </div>
-      {!snap && <More d={d} now={now} s={s} go={(x) => router.go(x)} />}
+      {!snap && <More d={d} now={now} s={store.pieces ? s : { ...s, writing: false }} go={(x) => router.go(x)} />}
       <div className="actionbar">
         {snap ? (
           <>

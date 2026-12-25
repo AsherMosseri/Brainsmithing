@@ -44,8 +44,8 @@ export function WritePiece(p: Props) {
   const d = useDraft(store, task.id, start), { draft } = d
   // A draft opens where it was left; a new one, on the task.
   const [stage, setStage] = useState<Stage>(() => (store.drafts.has(task.id) ? draft.stage : 'task'))
-  const [saving, setSaving] = useState(false), [lost, setLost] = useState(false)
-  const began = useRef(store.drafts.has(task.id)), kept = useRef<{ of: string; words: number } | null>(null), page = useRef<HTMLTextAreaElement>(null)
+  const [saving, setSaving] = useState(false), [missed, setMissed] = useState(false)
+  const began = useRef(store.drafts.has(task.id)), page = useRef<HTMLTextAreaElement>(null)
 
   const go = (to: Stage) => {
     flushSync(() => setStage(to))
@@ -61,17 +61,18 @@ export function WritePiece(p: Props) {
   }
   const finish = async () => {
     if (saving) return
-    setSaving(true); setLost(false)
-    const { first, text } = draft, versions = first === undefined || !text.trim() || text.trim() === first.trim() ? [first ?? text] : [first, text]
+    setSaving(true); setMissed(false)
+    const { first, text } = d.draft, versions = first === undefined || !text.trim() || text.trim() === first.trim() ? [first ?? text] : [first, text]
     try {
-      await d.settled()
       // Kept once, even if it was the log that failed and this is a second try.
-      kept.current ??= await store.save(p.writer, { task: task.id, cv: taskVersion(task.id), title: task.title, prompt: task.ask.join('\n') }, versions.map((x) => ({ text: x.trim(), words: wordCount(x) })))
-      await p.onDone(kept.current)
-    } catch { setLost(true); setSaving(false) }
+      await p.onDone(await d.finish(p.writer, { task: task.id, cv: taskVersion(task.id), title: task.title, prompt: task.ask.join('\n') }, versions.map((x) => ({ text: x.trim(), words: wordCount(x) }))))
+    } catch { setMissed(true); setSaving(false) }
   }
   const shared = { ...p, d, go, page }
-  const trouble = lost ? <p className="note" role="alert">This device didn’t keep that. Your draft is still here. Try again, or copy it somewhere safe.</p> : null
+  const trouble = !missed ? null : (
+    <p className="note" role="alert">{d.kept ? 'Your writing is kept, but the app couldn’t mark it as done. Try again, or close the app: it does that itself the next time it opens.'
+      : 'This device didn’t keep that. Your draft is still here. Try again, or copy it somewhere safe.'}</p>
+  )
   switch (stage) {
     case 'task': return <TaskPage {...shared} />
     case 'write': return <Editor key="write" {...shared} type={type} next="Look it over" onNext={() => go('look')} />
@@ -163,12 +164,12 @@ function Editor({ task, d, page, out, onOut, onLater, type, next, onNext, busy =
           <TaskBody task={task} />
         </div>
       )}
-      <textarea ref={page} className="page" aria-label="Your writing" aria-describedby={note} value={text} readOnly={busy} onChange={(e) => type(e.target.value)} placeholder="Start anywhere." />
+      <textarea ref={page} className="page" aria-label="Your writing" aria-describedby={note} value={text} readOnly={busy || d.kept} onChange={(e) => type(e.target.value)} placeholder="Start anywhere." />
       <p id={note} className={extra > 0 ? 'note' : 'lead kept'}>{extra > 0 ? `That’s ${extra.toLocaleString('en-US')} characters more than a piece here can hold. Nothing is lost, but some of it has to go before you can go on.` : failed ? '' : 'Kept on this device as you type.'}</p>
       <span role="status" className={failed ? 'note' : undefined}>{failed ? 'This device isn’t saving right now. Copy your writing somewhere safe before you close this.' : ''}</span>
       {trouble}
       <div className="actionbar write-bar">
-        {onLater && <button type="button" className="secondary" disabled={busy} onClick={onLater}>Finish it later</button>}
+        {onLater && <button type="button" className="secondary" disabled={busy || d.kept} onClick={onLater}>Finish it later</button>}
         <button type="button" className="primary" disabled={busy || !canGoOn(task, text, again)} onClick={onNext}>{next}</button>
       </div>
     </div>
@@ -244,9 +245,9 @@ function Examples({ task, d, go, out, onOut, onLater, busy, onFinish, trouble }:
       </div>
       <p className="prose">{again ? 'You’ve begun a second version. Both are kept.' : 'Is there anything you’d change in yours now? If you write a second version, both are kept.'}</p>
       {trouble}
-      <Later onLater={onLater} busy={busy} />
+      <Later onLater={onLater} busy={busy || d.kept} />
       <div className="actionbar two">
-        <button type="button" className="secondary" disabled={busy} onClick={revise}>{again ? 'Go on revising' : 'Revise mine'}</button>
+        <button type="button" className="secondary" disabled={busy || d.kept} onClick={revise}>{again ? 'Go on revising' : 'Revise mine'}</button>
         <button type="button" className="primary" disabled={busy} onClick={onFinish}>I’m done</button>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actionFor, isControl, isHeld, isPhysicalKey, type Context } from './shortcuts.ts'
+import { actionFor, holdTypes, isControl, isHeld, isPhysicalKey, type Context } from './shortcuts.ts'
 
 const el = (tagName: string, attrs: Record<string, string> = {}, editable = false) => ({
   tagName, isContentEditable: editable,
@@ -50,6 +50,13 @@ describe('shortcuts', () => {
     expect(isHeld({ key: 'Enter' })).toBe(false)
     expect(actionFor({ key: 'Backspace', repeat: true, target: body }, keypad)).toEqual({ do: 'type', key: 'del' })
     expect(actionFor({ key: '4', repeat: true, target: body }, keypad)).toEqual({ do: 'type', key: '4' })
+  })
+  it('lets a held Enter or Space type in a page of writing, but not when the press is what opened it', () => {
+    const page = el('TEXTAREA')
+    expect(holdTypes({ key: 'Enter', repeat: true, target: page }, page)).toBe(true)
+    expect(holdTypes({ key: 'Enter', repeat: true, target: page }, null)).toBe(false)
+    expect(holdTypes({ key: 'Enter', repeat: true, target: page }, el('BUTTON'))).toBe(false)
+    expect(holdTypes({ key: ' ', repeat: true, target: body }, body)).toBe(false)
   })
   it('moves a mark with the arrow keys, wherever focus is, and only on a question answered that way', () => {
     const spot: Context = { single: false, input: 'spot' }

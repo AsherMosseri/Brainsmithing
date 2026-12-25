@@ -14,14 +14,14 @@ ask: Invent a simple flag. Describe it so exactly that your friend could draw it
 ? Does every part have a size, or something to compare it with?
 ? Could your friend draw it in the order you wrote it?
 = Built up in layers
-. Draw a rectangle about twice as wide as it is tall, and make it dark blue. Across the bottom third, put a band of white. Where the blue meets the white, draw half of an orange sun, flat side down, sitting on the white like a sun on the horizon. The half sun is about as wide as your fist. There’s nothing else on it.
+. Draw a rectangle about twice as wide as it is tall, and make it dark blue. Across the bottom third, put a band of white. Where the blue meets the white, draw half of an orange circle, flat side down, so that it sits there like a sun on the horizon. Make it about a third as wide as the whole flag. There’s nothing else on it.
 ^ Draw a rectangle about twice as wide as it is tall :: The page is set up before anything goes on it.
-^ like a sun on the horizon :: A picture your friend already has saves three measurements.
+^ like a sun on the horizon :: Your friend already has this picture, so they can check the drawing against it.
 ^ There’s nothing else on it. :: It tells your friend when to stop.
 = Measured with a fold
-. The flag is a square. Fold it corner to corner in your mind, from top left to bottom right. The half above the fold is yellow, and the half below is black. In the yellow half, near the top right corner, there’s a black circle the size of a quarter. In the black half, near the bottom left corner, there’s a yellow one to match.
+. The flag is a square, a bit bigger than your hand. Fold it corner to corner in your mind, from top left to bottom right. The half above the fold is yellow, and the half below is black. In the yellow half, near the top right corner, there’s a black circle the size of a quarter. In the black half, near the bottom left corner, there’s a yellow one to match.
 ^ Fold it corner to corner in your mind :: One move draws the diagonal and gets it going the right way.
-^ a yellow one to match :: “To match” gives the size, the shape and the distance in two words.
+^ a yellow one to match :: “To match” gives the size, the shape and the distance without repeating them.
 
 @ two-more-days|2|note|55-105|Asking for more time
 ! real letter ask when
@@ -38,7 +38,7 @@ ask: Your essay on “The Lottery Machine,” a made-up story, is due Thursday. 
 ? Is there an exact day you’ll turn it in?
 ? Does it say what you’ve already done?
 ? Is the reason one sentence, and true?
-? Did you ask before the due date, and not after?
+? Is the teacher free to say no?
 ? Is there a greeting, and your name at the end?
 = Straight to it
 . Dear Ms. Ortega,
@@ -51,13 +51,13 @@ ask: Your essay on “The Lottery Machine,” a made-up story, is due Thursday. 
 ^ If Thursday has to stay, I’ll hand in what I have. :: The teacher is free to say no.
 = A bit softer
 . Hello Ms. Ortega,
-. I’m writing about Thursday’s essay. My draft is finished, and I can tell that it isn’t my best work yet, because the ending doesn’t answer the question you asked. Would it be all right if I gave it to you on Friday afternoon? That one extra night would make a real difference, since I also have a project due on Thursday.
-. I’d be happy to show you the draft before then, so you can see where it is.
+. I’m writing about Thursday’s essay. Would it be all right if I gave it to you on Friday afternoon? The draft is finished, but the ending doesn’t answer the question you asked, and I need one more night to fix it. I also have a science project and a Spanish quiz on Thursday.
+. I can bring you the draft tomorrow if you’d like to see it. If the answer is no, I understand, and you’ll have the essay on Thursday as it is.
 . Thanks for considering it,
 . Lena Fisk
 ^ the ending doesn’t answer the question you asked :: The writer has read their own work and says what’s wrong with it.
 ^ on Friday afternoon :: A small request with a clear end to it.
-^ I’d be happy to show you the draft before then :: Offering proof makes it easy to trust.
+^ I can bring you the draft tomorrow :: Offering to show the work makes the request easy to trust.
 
 @ band-practice|2|cut|38-68|Band practice has moved
 ! when
@@ -74,7 +74,7 @@ src: draft|The message now
 ? Does the first sentence say what’s changed?
 ? Are the day, the time and the place all in one spot?
 ? Did you keep the music stand?
-? Can you find a word that could still go? If so, did you try without it?
+? Does every sentence tell the band something to do or to know?
 = All the news in one sentence
 . Next week’s band practice is on Wednesday at 3:30 in the cafeteria, because the band room is being used for testing on Tuesday. Bring your own music stand, since there are none in the cafeteria. The week after that, we’re back to Tuesday in the band room.
 ^ on Wednesday at 3:30 in the cafeteria :: Day, time and place are together, so one glance is enough.
@@ -83,7 +83,7 @@ src: draft|The message now
 . Band practice moves next week: Wednesday, 3:30, in the cafeteria. The band room is being used for testing.
 . There are no music stands in the cafeteria, so please bring yours. We’ll be back in the band room at the usual time the following week.
 ^ Wednesday, 3:30, in the cafeteria :: The colon sets the three facts apart, almost like a sign.
-^ so please bring yours :: The one job for the reader has a sentence to itself.
+^ so please bring yours :: The one thing to do comes right after the reason for it.
 
 @ zipper|2|how|50-95|How a zipper closes
 to: A curious eight-year-old.
@@ -104,7 +104,7 @@ src: facts|What you need to know
 ? Do the steps come in the order they happen?
 ? Is there one comparison to something a child knows?
 = Following the slider
-. A zipper has two rows of little teeth. Each tooth has a bump on one side and a dent on the other. When you pull the slider up, it squeezes the two rows together, and every bump drops into the dent across from it. Now they’re holding on tight. When you pull it down, a wedge inside the slider pushes between the rows and pops them apart again, one tooth at a time.
+. A zipper has two rows of little teeth. Each tooth has a bump on one side and a dent on the other. When you pull the slider up, it squeezes the two rows together, and every bump drops into the dent across from it, like an egg into a carton. Now they’re holding on tight. When you pull it down, a wedge inside the slider pushes between the rows and pops them apart again, one tooth at a time.
 ^ a bump on one side and a dent on the other :: “Dent” is a word the reader has used. “Hollow” might not be.
 ^ Now they’re holding on tight. :: A short stop between closing and opening.
 = Starting with hands
@@ -129,11 +129,11 @@ ask: You’re lost on graphing inequalities, and there’s a quiz on Friday. Ask
 ? Is there a greeting, and your name at the end?
 = Pointing at the step
 . Hi Mr. Lindqvist,
-. I’m stuck on graphing inequalities, and I’d like to sort it out before Friday’s quiz. I can draw the line. What I can’t tell is which side to shade, and when the line should be dotted. I tried numbers 4 to 9 on the worksheet and got the shading wrong on most of them.
+. I’m stuck on graphing inequalities, and I’d like to figure it out before Friday’s quiz. I can draw the line. What I can’t tell is which side to shade, and when the line should be dotted. I tried numbers 4 to 9 on the worksheet and got the shading wrong on most of them.
 . Could I come by at lunch on Wednesday or Thursday for ten minutes?
 . Thank you,
 . Ravi Coleman
-^ I can draw the line. :: Four words tell the teacher where to start.
+^ I can draw the line. :: Now the teacher knows which part to skip.
 ^ which side to shade, and when the line should be dotted :: Two exact questions, so ten minutes will be enough.
 ^ on Wednesday or Thursday for ten minutes :: The favor has a size and a time, and that makes it easier to grant.
 = With an example to look at
@@ -165,7 +165,7 @@ src: draft|Smooth this out
 = It builds to the letters
 . My neighbor writes letters on a green typewriter from the 1950s that weighs more than a bowling ball. The E sticks, and there’s no way to erase, so every page comes out a little uneven. People keep those letters. Nobody has ever kept an email.
 ^ a green typewriter from the 1950s that weighs more than a bowling ball :: Three of the short sentences now ride in one.
-^ People keep those letters. :: After two long sentences, four words land hard.
+^ People keep those letters. :: After two long sentences, a short one gets noticed.
 ^ so every page comes out a little uneven :: “So” ties the sticking key to the crooked letters.
 = It starts with the letters
 . People keep the letters my neighbor sends, which is more than anyone does with an email. They come out of a green 1950s typewriter with a sticky E and no way to erase. Every line is a little crooked. The machine weighs more than a bowling ball, and I don’t think it has moved since it was set down.
@@ -190,7 +190,7 @@ src: facts|What you can use
 ? Can you underline the claim?
 ? Is there one main reason, and not a list?
 ? Is there a number from the notes?
-? Does the sentence after the number say what it means for the bill?
+? Does the sentence after the number say what it means for this reader?
 ? Would someone who disagreed know exactly what to argue with?
 = The bill does the talking
 . The school should replace its old bulbs with LEDs, because the ones we have cost more to run every hour they’re on. An LED gives the same light for about 75 percent less energy. Our halls are lit from early morning until the cleaners leave, so that saving would add up all day long. The new bulbs may cost more to buy, but they only have to be bought once in a long while.
@@ -198,7 +198,7 @@ src: facts|What you can use
 ^ so that saving would add up all day long :: This is the sentence that ties the number to the bill.
 ^ The new bulbs may cost more to buy :: It names the weak spot before the reader does.
 = The ladder does the talking
-. Buy LEDs for the gym first. The bulbs up there can only be changed by someone on a tall ladder, and an LED can last up to 25 times as long as the kind we use now. That means one trip up the ladder in place of a couple of dozen. The energy savings are a bonus.
+. Buy LEDs for the gym first. The bulbs up there can only be changed by someone on a tall ladder, and an LED can last up to 25 times as long as the kind we use now. That means one trip up the ladder in place of a couple of dozen, and the school pays for every trip. The energy savings are a bonus.
 ^ Buy LEDs for the gym first. :: A small, exact claim is easier to say yes to than a big one.
 ^ one trip up the ladder in place of a couple of dozen :: “25 times” becomes something you can count and picture.
 
@@ -225,7 +225,7 @@ ask: You told your group you’d meet on Tuesday after school, and you forgot. T
 . See you then,
 . Alex
 ^ I forgot :: The plain truth, with no decoration, is easier to forgive.
-^ because of me :: Three words put the blame in the right place.
+^ because of me :: The blame goes in the right place, and no “but” comes after it.
 ^ and the map as well :: The writer gives back more than they took.
 = Shorter, and asking
 . Nadia, Cole,
@@ -252,7 +252,7 @@ ask: Tell a small mishap in one paragraph, true or made up: a spill, a wrong bus
 ? Does it stop soon after the high point?
 = The wrong pizza
 . We’d been waiting forty minutes when the man at the counter called out “Rosa,” and my friend, whose name is not Rosa, said “Yes” and took the box. We were halfway down the block before we opened it. It had pineapple, anchovies and a candle. Somebody named Rosa was having a birthday. We walked back a lot faster than we’d left. She was standing at the counter with a paper crown on, and all she said was, “Did you at least light it?”
-^ whose name is not Rosa :: Five words, and you know that trouble is coming.
+^ whose name is not Rosa :: You know right away that trouble is coming.
 ^ It had pineapple, anchovies and a candle. :: The candle comes last in the list because it’s the one that matters.
 ^ “Did you at least light it?” :: It ends on the line everyone will repeat, and doesn’t explain it.
 = The quiet door
@@ -315,12 +315,12 @@ ask: Your bike’s back brake squeals, and the lever goes almost all the way to 
 . I have a mountain bike with disc brakes, about five years old. The back brake has started to squeal, and I have to pull the lever nearly to the grip to stop. Three questions:
 . 1. Is it safe to ride until it’s fixed?
 . 2. What would you guess it costs, from the sound of it?
-. 3. Do I need an appointment, or can I bring it in on Saturday?
+. 3. If I bring it in on Saturday, could it be ready by the next Friday?
 . Thanks for your help,
 . June Okafor
 ^ Is it safe to ride until it’s fixed? :: The most urgent question goes first.
 ^ from the sound of it :: It asks for a guess, so nobody has to promise a price for a bike they haven’t seen.
-^ can I bring it in on Saturday :: A question that also says when you’re free.
+^ could it be ready by the next Friday :: It says when you need it, and lets them tell you if that’s too soon.
 
 @ bus-sum|2|sum|40-75|Why school buses are yellow
 ! own
@@ -336,18 +336,18 @@ src: text|How the school bus got its color
 ~ To find the main point, ask what the writer would keep if they had one breath. Then add only what helps that point along.
 < In 1939 there was a meeting that lasted seven days and set 44 standards, including aisle width.
 > The main thing is that people notice yellow, even when they aren’t looking for a bus.
-? Does the main reason come first?
+? Is the main reason there, in one plain sentence?
 ? Did you leave out most of the numbers?
 ? Is it in your own words, with no long piece copied?
 ? Could someone who never read the text follow it?
-? Is there anything in it that isn’t in the text?
+? Is everything in it also in the text?
 = The answer first
 . School buses are yellow because yellow is hard to miss. Your eyes pick it up fast, even if you’re looking somewhere else. Buses used to come in all kinds of colors, until a professor got people from every part of the country together in 1939 to agree on some rules. They looked at 50 shades and picked that one.
 ^ yellow is hard to miss :: The question is answered in the first sentence, in words a child uses.
-^ to agree on some rules :: The 44 standards shrink to two words.
+^ to agree on some rules :: The 44 standards shrink to “some rules.” A cousin doesn’t need the list.
 = Told as a story
 . A long time ago, kids rode to school in trucks and wagons, and the buses were any color you like. Then a professor named Frank Cyr called a big meeting to fix that. He wanted a color that drivers would notice, so they chose an orangey yellow. It was a good pick. We see that color quickly, even out of the corner of an eye.
-^ kids rode to school in trucks and wagons :: For this reader, the horses and trucks are the way in.
+^ kids rode to school in trucks and wagons :: For this reader, the trucks and wagons are the way in.
 ^ a color that drivers would notice :: The main reason is right in the middle of the story, where it did its work.
 
 @ group-projects|2|other|50-100|Group projects
@@ -365,13 +365,13 @@ ask: Answer them. Say what’s right about their point first, then say where you
 ? Is there a reason, not only a different opinion?
 ? Is it about the point, and not about the person?
 = Agreeing, then fixing
-. You’re right, and I’ve been that one person. It’s worst when nobody says who’s doing what until the night before. I don’t think the answer is to stop having group projects, though. If everyone puts their name next to one part on the first day, it’s obvious by the middle of the week whose part is missing. Then you can say something while there’s still time.
-^ I’ve been that one person :: The writer is on the same side before the disagreement starts.
+. You’re right that one person usually gets stuck with it, and I’ve been that person. It’s worst when nobody says who’s doing what until the night before. I don’t think the answer is to stop having group projects, though. If everyone puts their name next to one part on the first day, it’s obvious by the middle of the week whose part is missing. Then you can say something while there’s still time.
+^ I’ve been that person :: The writer is on the same side before the disagreement starts.
 ^ while there’s still time :: It says why the fix works, not only what it is.
 = Turning it around
 . It does happen, and it’s maddening when the grade is the same for everybody. But “always” doesn’t fit what I’ve seen. The last time I did one, a kid who never talks in class built the whole model, and I’d never have found out they could do that. What’s unfair is the grade. If each of us handed in a paragraph about our own part, I think you’d mind the group a lot less.
 ^ “always” doesn’t fit what I’ve seen :: It questions one word, and leaves the rest of the point standing.
-^ What’s unfair is the grade. :: The complaint gets moved to where it belongs, in five words.
+^ What’s unfair is the grade. :: The complaint gets moved to where it belongs.
 
 @ loud-saturday|2|note|45-95|A note to the neighbors
 ! real letter when
@@ -391,18 +391,18 @@ ask: Your friends’ band is going to practice in your garage on Saturday from 2
 = Plain and friendly
 . Hi neighbors,
 . Four of us are going to practice in our garage this Saturday, from 2:00 until 5:00. There’ll be drums, so you’ll probably hear it. We’ll keep the door shut, and we’ll stop at 5:00 even if we’re in the middle of a song.
-. If it’s a bad day for noise, knock on the door or call the number below, and we’ll move it.
+. If it’s a bad day for noise, knock on our door or leave a note in our mailbox by Friday, and we’ll move it.
 . Robin, at number 18
-^ There’ll be drums :: Honest about the worst of it, in three words.
+^ There’ll be drums :: It’s honest about the worst of it.
 ^ even if we’re in the middle of a song :: A promise with a picture in it is easier to believe.
 ^ and we’ll move it :: The neighbor gets a real choice.
 = Asking about the timing
 . Hello from number 18,
 . I wanted to warn you before Saturday. My friends have a band, they’ve lost the place where they practice, and I’ve said they can use our garage from 2:00 to 5:00. It’s only this once.
-. Is anyone on your side of the fence trying to sleep or study at that hour? If so, tell me by Friday, and we’ll find another time. Otherwise, you’re welcome to come and hear them. They know six songs.
+. Is anyone on your side of the fence trying to sleep or study at that hour? If so, knock at number 18 by Friday, and we’ll find another time. Otherwise, you’re welcome to come and hear them. They know six songs.
 . Robin Vance
-^ It’s only this once. :: The first question a neighbor would have, answered in four words.
-^ tell me by Friday :: They know how to say no, and how long they have to do it.
+^ It’s only this once. :: It answers the first question a neighbor would have.
+^ knock at number 18 by Friday :: They know how to say no, and how long they have to do it.
 ^ They know six songs. :: A small joke makes this a note from a person.
 
 @ within-reach|2|draw|50-100|Something within reach
@@ -506,7 +506,7 @@ ask: Compare a pencil and a pen for taking notes in class. Then say which one yo
 ^ In class, speed matters most :: It says what the contest is about before keeping score.
 ^ I’d pack the pen. :: The pick is short and has nowhere to hide.
 = It depends, with an answer
-. For words, bring a pen. It’s dark, it doesn’t smear in your bag, and nobody erases a sentence in the middle of a lecture anyway. For math, bring a pencil, because half of math is changing your mind. If you really have room for only one, take the pencil. It does a fair job at both, and the pen does a bad job at one of them.
-^ half of math is changing your mind :: A reason and a small joke, in the same six words.
+. For words, bring a pen. It’s dark, it doesn’t smear the way pencil does, and nobody erases a sentence in the middle of a lecture anyway. For math, bring a pencil, because half of math is changing your mind. If you really have room for only one, take the pencil. It does a fair job at both, and the pen does a bad job at one of them.
+^ half of math is changing your mind :: It’s a reason and a small joke at once.
 ^ It does a fair job at both :: The tie is broken by a rule the reader can check.
 `

@@ -30,11 +30,11 @@ src: facts|What you need to know
 . A boat going down does the same thing backward. It floats in at the top, the water drains out to the low side, and it leaves at the bottom.
 ^ You’re looking at a set of steps for boats. :: The whole idea comes in one line, and it uses where the reader is standing.
 ^ like a toy in a bathtub :: Everyone has watched something float up as a tub fills.
-^ Nothing is pumping. :: Three words answer the question people ask most.
+^ Nothing is pumping. :: It answers the question people ask most.
 = Numbered, for quick reading
 . A canal is level, but the land isn’t. When the ground rises, the canal goes up in steps, and this lock is one step. It works like an elevator, with water in place of the cable.
 . To go up:
-. 1. The boat enters the empty chamber from the low side, and the gate shuts behind it.
+. 1. The water in the chamber starts out low. The boat comes in from the low side, and the gate shuts behind it.
 . 2. Openings in the upper end let water flow in from the high side.
 . 3. The boat rises with the water. This takes several minutes, so there’s time to watch.
 . 4. When the water in the chamber matches the water beyond it, the upper gate opens, and out goes the boat.
@@ -60,9 +60,9 @@ ask: Compare two places where you’ve worked on something, like a library and a
 ? Does it say what each is best for?
 ? Is the advice meant for this friend, and not for everybody?
 = One place at a time
-. I’ve tried both, so here’s an honest report.
+. I’ve tried both the library and the kitchen table, so here’s my report.
 . The library is quiet in a way that makes you feel watched. If you stop typing, you notice. I get more done there in one hour than I do in an evening at home, mainly because there’s nothing else to do. The chairs are hard, though, you can’t bring soup, and at eight o’clock a voice comes over the speaker and sends you out into the cold with half a paragraph.
-. The kitchen table is the opposite. It’s warm, it’s free, and it’s open all night. But people come through. They’re nice people, and each of them only wants to ask one thing. By nine I’ve answered six questions and written two sentences.
+. The kitchen table is the opposite. The chairs have cushions, there’s soup, and nobody closes it. But people come through. They’re nice people, and each of them only wants to ask one thing. By nine I’ve answered six questions and written two sentences.
 . So I split the work. Anything that’s hard to start goes to the library, because starting is what the quiet is good for. Anything that’s already going, like fixing up a draft or making a list, I can do at the table with noise all around me.
 . You said that starting is your problem. Go to the library. Bring one thing to do, and leave when it’s done.
 ^ quiet in a way that makes you feel watched :: More exact than “very quiet,” and a little bit funny.
@@ -93,7 +93,7 @@ ask: You borrowed the yearbook’s good camera for a weekend. You returned the c
 ? Does it avoid “it got lost,” as if nobody had lost it?
 ? Have you done something already, and not only promised to?
 ? Does it say what will happen, with a day?
-? Is there anything in it that sounds like an excuse? Could it go?
+? Is it free of excuses?
 ? Is there a greeting, and your name at the end?
 = Everything up front
 . Dear Mrs. Okoye,
@@ -101,7 +101,7 @@ ask: You borrowed the yearbook’s good camera for a weekend. You returned the c
 . I heard that Jonah couldn’t use the camera at the game today because the battery was dead. That was my fault. He missed those pictures, and we can’t take them again.
 . Here’s what I’ve done so far. I’ve ordered the same charger and battery, and they should arrive on Friday. I paid for them myself. I’ve also asked my cousin, who has the same camera, to lend us a charger until then. I’ll bring it to your room before first period tomorrow.
 . I’ll tell Jonah tonight. If there are other pictures he needs, I’d like to help him get them.
-. From now on, I’d understand if you wanted to check the bag with me whenever I return something. I’d rather you did.
+. From now on, I’d understand if you wanted to check the bag with me whenever I return something. For now, would you look through the rest of the bag, in case I missed something else?
 . Sincerely,
 . Claire Boudreaux
 ^ I had lost them, I knew it, and I didn’t tell you. :: Three short facts, each a little harder to say than the one before.
@@ -132,7 +132,7 @@ src: facts|What you can use
 + Two reasons, with evidence for at least one
 + What the figures come from
 + One worry your neighbors have, taken seriously
-~ Give a statistic a neighbor. Put it next to the thing it’s about, so the reader sees the corner and not just the percent.
+~ A percent on its own is easy to forget. Put it right beside the thing it’s about, so that people see the corner when they hear the number.
 < Roundabouts reduce crashes by 82 percent.
 > At corners like ours, with stop signs on one street only, serious crashes fell by 82 percent.
 ? Can a listener tell your side by the end of the first paragraph?
@@ -151,13 +151,13 @@ src: facts|What you can use
 ^ everyone has to guess :: The danger gets a cause that people know from their own driving.
 ^ I expect to be one of them. :: A light touch, and the joke is on the speaker.
 = Starting from the strongest worry
-. The best argument against this roundabout is that nobody asked for one, and I understand it. They’re strange at first. They cost more than a stop sign, and this one would take a strip of the lawn next to the bakery.
+. The arguments against this roundabout are good ones. Roundabouts are strange at first. They cost more than a stop sign, and this one would take a strip of the lawn next to the bakery. I’m still for it.
 . So let me say what we’d get for that. The Federal Highway Administration has the figures for corners that made this change. Where a two-way stop became a roundabout, crashes that injured or killed someone fell by 82 percent. Ours is a two-way stop.
-. The reason isn’t magic. You have to slow down to go around a circle, and a slow crash is a dented door. You also can’t be hit from the side by someone going 40 miles an hour, because nobody is going straight through.
+. It isn’t hard to see why. You have to slow down to go around a circle, and a slow crash is a dented door. You also can’t be hit from the side by someone going 40 miles an hour, because nobody is going straight through.
 . If the money is the problem, let’s talk about money. We could do it in two stages, with paint and posts the first year and concrete the next. If we hate it, we’ll have spent very little to find out.
 . All I’m asking tonight is that we get a price for the first stage. We can argue about the rest once we’ve seen it.
-^ The best argument against this roundabout :: It gives the other side its due in the very first line.
-^ Ours is a two-way stop. :: Five words carry the statistic home.
+^ The arguments against this roundabout are good ones. :: It gives the other side its due in the very first line.
+^ Ours is a two-way stop. :: A short sentence brings the statistic home to this corner.
 ^ a slow crash is a dented door :: The reason is a picture instead of a principle.
 
 @ lost-and-found|4|tell|150-225|Lost, or found
@@ -174,7 +174,7 @@ ask: Tell about something that got lost or was found: a key, a glove, a library 
 ? Do people show how they feel by what they do, instead of the story telling us?
 ? Is there a moment when things turn?
 ? Does the ending grow out of something that came earlier?
-? Can you cut the first sentence without losing anything? If so, did you?
+? Would the story lose something without its first sentence?
 = The library book
 . The book was in the wall. We found it when we took out the old medicine cabinet: a small green paperback about knots, with a card in the back that said it was due on May 9, 1987.
 . My mother wanted to throw it out. I wanted to know what it would cost. At ten cents a day, I worked out, it was a little over $1,400, which was more than the new bathroom sink.
@@ -205,7 +205,7 @@ ask: You take good photographs. A bakery near you has a website with dark, blurr
 + What you noticed, said kindly
 + What you’re offering, and the price
 + A reason to trust you
-+ One small, easy next step
++ One small, easy next step, and how to reach you
 ~ Write about their shop before you write about yourself. The owner wants to know what will be better on Monday, not how much you love your camera.
 < I am a passionate photographer with a love of storytelling through images.
 > Your lemon tart is the best thing on Dover Street, and on your website you can hardly see it.
@@ -217,28 +217,28 @@ ask: You take good photographs. A bakery near you has a website with dark, blurr
 ? Is there a greeting, and your name at the end?
 = Starting with the tart
 . Dear Ms. Pruitt,
-. Your lemon tart is the best thing on Dover Street, and I only know that because a friend dragged me in. On your website, the photo of it is so dark that I’d taken it for a pie.
+. Your lemon tart is the best thing on Dover Street, and I only know that because a friend dragged me in. On your website, the photo of it is so dark that I’d taken it for chocolate.
 . I’m a student who photographs food, and I’d like to take new pictures for your site. For $90, I’d come in early one morning before you open, spend about an hour, and give you 12 finished photos that you can use anywhere you like. I’d bring my own light, and I’d stay out of the way of the ovens.
-. Three of my pictures are printed on the back of this letter. The bread is from the Tuesday market, and the soup is my uncle’s.
+. Three of my pictures are printed on the back of this letter, with my phone number under them. The bread is from the Tuesday market, and the soup is my uncle’s.
 . If you’re curious, may I photograph just the tart, for free? It would take ten minutes. If you like the picture, we can talk about the rest, and if you don’t, you’ll have lost nothing but a tart.
 . Thank you for reading this,
 . Ellis Moreau
-^ so dark that I’d taken it for a pie :: It names the problem with a joke, so it doesn’t sting.
+^ so dark that I’d taken it for chocolate :: It names the problem with a joke, so it doesn’t sting.
 ^ For $90, I’d come in early one morning before you open :: Price, time and what she gets are all in one sentence.
 ^ may I photograph just the tart, for free? :: The first yes is so small that it’s hard to refuse.
 = Shorter and more businesslike
 . Hello Ms. Pruitt,
-. People choose where to eat by looking at pictures, and yours don’t do your bakery justice. The shop is bright and full of color. The photos on the site were taken at night, I think, and it’s hard to tell the rolls from the cookies.
+. Your shop is bright and full of color, and the photos on your website don’t show it. They were taken at night, I think, and it’s hard to tell the rolls from the cookies.
 . I can fix that in one morning. Here’s what I’m offering:
 . - Twelve new photos of the food you sell most
 . - Two of the shop itself, with the morning light in the window
 . - Everything ready to put on your website within three days
 . The price is $90. You’d pay after you’ve seen the pictures, and only if you want to use them.
 . I took the photos on the menu at the Lantern Cafe last fall, and the owner has said that you’re welcome to ask about me.
-. Would next Tuesday or Wednesday at seven suit you? I live nearby, so I can work around your baking.
+. Would next Tuesday or Wednesday at seven suit you? I live nearby, so I can work around your baking. A reply to this email will reach me.
 . Best wishes,
 . Rosalind Achebe
-^ The shop is bright and full of color. :: The praise is true, and it’s also the reason the photos should change.
+^ Your shop is bright and full of color :: The praise is true, and it’s also the reason the photos should change.
 ^ You’d pay after you’ve seen the pictures :: It takes the risk away from a person who has never met you.
 ^ Would next Tuesday or Wednesday at seven suit you? :: Choosing between two days is easier than deciding from nothing.
 
@@ -263,7 +263,7 @@ src: draft|The draft
 ? Is every fact still the same as in the draft?
 = The line leads
 . The council should spend $900 of the $1,500 it has left on a bottle-filling station outside the library.
-. We have four water fountains. One has been broken since the start of the year, and the one by the gym tastes like metal. That leaves two, and everybody knows it. Last week, between second and third period, I counted 14 people in line at the fountain near the library. The passing period is five minutes long. Most of those people either gave up or came to class late.
+. We have four water fountains. One has been broken since the start of the year, and the one by the gym tastes like metal. That leaves two, and everybody knows it. Last week, between second and third period, I counted 14 people in line at the fountain near the library. The passing period is five minutes long. That doesn’t leave much time for the walk.
 . A filling station fills a bottle in about 10 seconds. The same 14 people would be finished in under three minutes, with time left to walk to class.
 . I know that some of you would like to put the money toward the dance. It’s a fair idea, and there would still be $600 for it. But the dance is one night. People are thirsty every day of the year.
 . Please vote yes tomorrow on the filling station.
@@ -271,14 +271,14 @@ src: draft|The draft
 ^ That leaves two, and everybody knows it. :: Four fountains become two in front of your eyes.
 ^ in under three minutes :: The writer did the arithmetic, so the council doesn’t have to.
 = Starting in the hallway
-. Between second and third period last week, 14 people stood in line for one water fountain. They had five minutes to get a drink and get to class. You can guess how that went.
-. It isn’t that the school has only one fountain. It has four. But one has been broken all year, another tastes like metal, and so everyone goes to the one by the library.
-. We can fix this for $900. That’s the price of a bottle-filling station, which fills a bottle in about 10 seconds. My cousin’s school has one, and it does what it’s supposed to do, which is make the line go away.
-. The council has $1,500 left this year. If we buy the station, that leaves $600, and I hope some of it goes to the dance. I wouldn’t want to choose between them, and we don’t have to. If we did, though, I’d choose the thing that people will use tomorrow, and the day after that.
-. I’m asking for one vote, for one machine, to go where the line is.
+. Between second and third period last week, 14 people stood in line for one water fountain, with five minutes to get a drink and get to class. You can guess how that went. For $900, the council can put a bottle-filling station there.
+. It isn’t that the school has only one fountain. It has four. But one has been broken all year, another tastes like metal, and a lot of us end up at the one by the library.
+. A station fills a bottle in about 10 seconds. At that rate, 14 people take less than two and a half minutes, and the last one in line still gets to class.
+. The council has $1,500 left this year. If we buy the station, that leaves $600, and I hope some of it goes to the dance. I wouldn’t want to choose between them, and we don’t have to. If we did, though, I’d choose the thing that people will use every day.
+. Please vote for the station tomorrow, and put it where the line is.
 ^ You can guess how that went. :: It trusts the reader, and gets a smile for it.
 ^ It isn’t that the school has only one fountain. :: It clears up what the reader is about to assume.
-^ to go where the line is :: The ending goes back to the picture at the start.
+^ put it where the line is :: The ending goes back to the picture at the start.
 
 @ paper-or-screen|4|other|140-215|Argue it, then answer it
 to: A teacher choosing between paper books and e-readers for next year.
@@ -299,13 +299,13 @@ ask: Pick a side: should a class read its novels on paper or on an e-reader? Mak
 . For novels, I’d choose paper.
 . The first reason is finding things. Halfway through a class discussion, somebody says, “Where does it say that?” and with a paper book you flip back to about where you were, a third of the way in, near the bottom of the left page. On a screen, every page is the same page. You can search for a word, but only if you remember the word.
 . The second reason is writing in the margins. I know e-readers have notes. Nobody in my class has ever gone back and opened one. A pencil mark is right there when you turn the page.
-. The best argument for e-readers is that they’re easier for some people to read. You can make the type bigger, change the spacing, and look up a word with one tap. That isn’t a small thing, and for a few students it settles the question. So I wouldn’t make a rule. I’d order paper books for the room and keep some e-readers on the shelf, for anyone who reads better that way and without having to explain why.
-^ every page is the same page :: The reason comes down to six plain words, after an example that earned them.
+. The best argument for e-readers is that they’re easier for some people to read. You can make the type bigger, change the spacing, and look up a word with one tap. That isn’t a small thing, and for a few students it settles the question. So I wouldn’t make a rule. I’d order paper books for the room and keep some e-readers on the shelf, for anyone who reads better that way. They wouldn’t have to explain why.
+^ every page is the same page :: The reason comes down to one plain line, after an example that earned it.
 ^ That isn’t a small thing :: The other side’s argument gets its full weight before it’s answered.
-^ without having to explain why :: The answer thinks about the students it would affect.
+^ They wouldn’t have to explain why. :: The answer thinks about the students it would affect.
 = For e-readers
 . I’d choose e-readers, mostly because of September. Every year, we wait two weeks for a box of novels, and then the box is three books short. With e-readers, the whole class can start on the same afternoon. If a book turns out to be a bad fit, we could switch to another one by Friday.
-. They also make it easier to be a slow reader. The dictionary is one tap away. The type can be as large as you like, and no one across the aisle can see how big yours is or how far behind you are.
+. They also make it easier to be a slow reader. The dictionary is one tap away. The type can be as large as you like, and no one across the aisle can tell what size you picked, or how far behind you are.
 . Here’s what worries me. People who love paper say they remember a story better when they can feel how much of it is left, and I believe them. I also know that a screen comes with a hundred other things to do. Both of those are good reasons to choose a plain e-reader, the gray kind that only shows books, and to turn off the wireless once the novel is loaded. After that, it’s about as distracting as a brick.
 . Paper is lovely. I’d just like all of us to be on the same page in September.
 ^ mostly because of September :: An unexpected reason, from someone who has sat in the room.

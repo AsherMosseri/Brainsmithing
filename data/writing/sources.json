@@ -18,6 +18,7 @@
     {"site": "Canal & River Trust", "page": "How does a canal lock work?", "url": "https://canalrivertrust.org.uk/canals-and-rivers/how-does-a-canal-lock-work", "tasks": ["canal-lock"]},
     {"site": "Practical Engineering", "page": "How do canal locks work?", "url": "https://practical.engineering/blog/2020/4/7/how-do-canal-locks-work", "tasks": ["canal-lock"]},
     {"site": "HowStuffWorks", "page": "How zippers work", "url": "https://science.howstuffworks.com/innovation/everyday-innovations/zipper.htm/printable", "tasks": ["zipper"]},
-    {"site": "BikeTips", "page": "Bike gear ratios explained", "url": "https://biketips.com/bike-gear-ratios-explained/", "tasks": ["bicycle-gears"]}
+    {"site": "BikeTips", "page": "Bike gear ratios explained", "url": "https://biketips.com/bike-gear-ratios-explained/", "tasks": ["bicycle-gears"]},
+    {"site": "Active.com", "page": "Bike shifting 101", "url": "https://www.active.com/cycling/articles/bike-shifting-101", "tasks": ["bicycle-gears"]}
   ]
 }

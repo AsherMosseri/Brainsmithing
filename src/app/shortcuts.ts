@@ -79,6 +79,9 @@ export function isControl(target: unknown): boolean {
  */
 export const isHeld = (e: KeyLike) => e.repeat === true && (e.key === 'Enter' || e.key === ' ')
 
+/** Except in a page of writing, where they're only blank lines and spaces: unless the press began before the page opened (`from` is what it began on). */
+export const holdTypes = (e: KeyLike, from: unknown): boolean => (e.target as ElLike | null | undefined)?.tagName === 'TEXTAREA' && e.target === from
+
 export function actionFor(e: KeyLike, ctx: Context): Action | null {
   if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || isHeld(e)) return null
   if (e.key === 'Escape') return { do: 'pause' }

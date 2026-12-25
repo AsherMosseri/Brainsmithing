@@ -7,18 +7,24 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Booted } from '../app/boot.ts'
+import { day, writingSeed } from '../../e2e/writing-seed.ts'
+import { fold } from '../engine/fold.ts'
 import { createSchedulers } from '../engine/fsrs.ts'
 import { rng } from '../engine/rng.ts'
+import { ENGLISH_SKILLS } from '../gen/english/map.ts'
+import { MATH_SKILLS } from '../gen/math/map.ts'
 import { startingText, wordsAsked, type Task } from '../gen/writing/kit.ts'
 import '../gen/writing/load-now.ts'
 import { allTasks } from '../gen/writing/writing.ts'
 import { GRAPH } from '../subjects/graph.ts'
 import { finishedEvent } from '../subjects/writing/finish.ts'
 import { writingStats } from '../subjects/writing/stats.ts'
+import type { Stored } from '../sync/events.ts'
 import { openLocal } from '../sync/local.ts'
 import { MAX_CHARS, PieceStore, type Draft } from '../sync/pieces.ts'
 import { EventStore } from '../sync/store.ts'
 import { Ctx } from './ctx.tsx'
+import { previewPlan } from './session.ts'
 import { MyWritingScreen } from './MyWriting.tsx'
 import { REAL_NOTE, WritePiece } from './Write.tsx'
 import { WriteScreen } from './WriteSomething.tsx'
@@ -134,6 +140,17 @@ describe('writing a piece', () => {
 })
 
 describe('the lists', () => {
+  it('where writing can’t be kept, nothing says it’s gone, the day doesn’t plan any, and a day with somewhere to keep it does', async () => {
+    const seed = writingSeed(MATH_SKILLS, ENGLISH_SKILLS, { len: 20 }) as unknown as Stored[], sch = await createSchedulers()
+    const bare = await EventStore.open({ local: await openLocal('bare', new IDBFactory()), sch, graph: GRAPH, random: rng('bare').next, now: () => NOW })
+    const html = draw(<MyWritingScreen />, bare)
+    sound(html, 'mine, not opened')
+    expect(words(html)).toContain('Nothing has been deleted.')
+    expect(words(html)).not.toContain('Nothing here yet')
+    const d = fold(sch, seed, undefined, GRAPH), line = (keeps?: boolean) => previewPlan(d, sch, 'waaaaa', day(1), keeps).line
+    expect([line(), line(true)].every((x) => x.includes('a short piece of writing'))).toBe(true)
+    expect(line(false)).not.toContain('writing')
+  })
   it('"Write something" suggests one, lists the rest by length, and puts a draft on top', async () => {
     const s = await fresh(), t = allTasks().find((x) => x.size === 3)!
     let html = draw(<WriteScreen />, s)

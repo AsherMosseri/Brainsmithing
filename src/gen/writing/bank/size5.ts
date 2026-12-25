@@ -16,7 +16,7 @@ ask: Tell about the first time you did something that’s ordinary now: rode a b
 ? Does something go wrong, or almost?
 ? Is there another person who says or does something?
 ? Do you show the change at the end, without a lesson?
-? Is there a part you’d skip if you were the reader? If so, did you trim it?
+? Have you cut the parts you’d skip if you were the reader?
 = The phone call
 . I’d written it all down on an index card. “Hello, my name is Wes. Do you have any bicycle inner tubes, twenty by one and three quarters?” I was ten, and the bike shop was four blocks away. I could have walked there in less time than I’d spent on the card.
 . My grandfather sat across the kitchen table and didn’t help. He’d offered me a deal. He would pay for the tube if I made the call.
@@ -38,7 +38,7 @@ ask: Tell about the first time you did something that’s ordinary now: rode a b
 . The half in the pan spat at me. I stepped back. It crackled, and the edges went up like lace, and I stood there holding out the spatula, as if one of us would have to back down.
 . My sister came in at that point. She looked at the stove, and the shell, and me. She reached past me and turned the knob down, slowly, to a place near the bottom. “It isn’t in a hurry,” she said. “You are.” Then she took an apple and went out again.
 . I ate it. It was black on the bottom and loose on the top, and I ate every bit of it standing up.
-. I made another one straight away. I turned the knob to where she’d turned it, and waited, and put my hand above the pan to feel for the heat, the way I’d seen people do and never wondered why.
+. I made another one right away. I turned the knob to where she’d turned it, and waited, and put my hand above the pan to feel for the heat, the way I’d seen people do and never wondered why.
 ^ It seemed to think I knew the rest. :: An old hand forgets how much a recipe leaves out.
 ^ The butter went from yellow to brown to a smell. :: The last word isn’t a color, and that’s when you know it’s gone wrong.
 ^ never wondered why :: It ends with the thing understood, and the understanding is in the hand above the pan.
@@ -51,6 +51,7 @@ src: facts|What you need to know
 | Divide the teeth in front by the teeth in back to see how many times the back wheel turns for one turn of the pedals. With 44 teeth in front and 22 in back, the wheel turns twice. With 34 and 34, it turns once.
 | A common bike wheel rolls about seven feet in one turn.
 | More turns of the wheel means more distance from each push, and each push is harder. Fewer turns means less distance and an easier push.
+| On most shifters, 1 is the easiest gear, and the biggest number is the hardest.
 | The chain can only shift while the pedals are turning. It moves best when you aren’t pushing hard.
 + What a gear changes, in one plain idea
 + An example with real numbers
@@ -68,18 +69,18 @@ src: facts|What you need to know
 = The trade, then the numbers
 . Gears let you trade. You can go a long way with each push, or you can make each push easy, but you can’t have both. Changing gears is choosing which one you want right now.
 . Here’s how it works. The chain runs from a big toothed ring at the pedals to a small one on the back wheel, called a cog. If the ring in front has 44 teeth and the cog has 22, every turn of your pedals spins the wheel twice. Your wheel rolls about seven feet each time around, so that’s 14 feet from a single turn. It’s fast, and it’s hard work to get started.
-. Now put the chain on a cog as big as the ring in front, say 34 teeth and 34. One turn of the pedals gives one turn of the wheel, or seven feet. You’ll feel as if you’re hardly moving, but your legs won’t mind, even on a hill.
-. So use the easy gears for starting off and climbing, and the hard ones on flat road or with the wind behind you. If your feet are spinning and nothing is happening, shift to a harder gear. If you’re standing on the pedals and grunting, shift to an easier one.
+. Now shift to a smaller ring in front and a bigger cog in back, with 34 teeth on each. One turn of the pedals gives one turn of the wheel, or seven feet. You’ll feel as if you’re hardly moving, but your legs won’t mind, even on a hill.
+. So use the easy gears for starting off and climbing (on most shifters, 1 is the easiest), and the hard ones on flat road or with the wind behind you. If your feet are spinning and nothing is happening, shift to a harder gear. If you’re standing on the pedals and grunting, shift to an easier one.
 . One tip that took me too long to learn: shift before the hill, not halfway up it. The chain needs the pedals to be turning, and it moves best when you aren’t pushing hard.
-^ Gears let you trade. :: Four words hold the whole explanation, and everything after builds on them.
+^ Gears let you trade. :: This is the whole explanation, and everything after builds on it.
 ^ so that’s 14 feet from a single turn :: The teeth become a distance you could pace out on the street.
 ^ If you’re standing on the pedals and grunting :: The signal to shift is something the rider will notice, not a number.
 = Starting from the hill
 . Think of the last hill you hated. You were probably pushing with your whole weight, and the bike still crawled. That’s what gears are for.
 . Your shifter doesn’t make you stronger. It changes how far the bike goes each time your feet go around. In a high gear, one turn of the pedals might turn the back wheel twice and roll you 14 feet. In a low gear it might turn the wheel only once, for seven feet. Half the distance takes about half the push, so a hill that beat you in one gear is only slow in another.
-. It works because the chain can sit on rings of different sizes. A big ring in front and a small one in back means more distance and harder work. When the two are close to the same size, the pedaling gets light. That’s all the numbers on your shifter mean.
+. It works because the chain can sit on rings of different sizes. A big ring in front and a small one in back means more distance and harder work. When the two are close to the same size, the pedaling gets light. The numbers on your shifter only count the gears, and on most bikes 1 is the lightest.
 . Try this in an empty parking lot. Start in the easiest gear you have. As you speed up, your feet will begin to whirl, and that’s your cue to go up one. Keep going up until each push feels solid but not heavy. When you slow down, come back the other way, so that you’re in an easy gear again before you stop.
-. Two warnings. Keep pedaling while you shift, because the chain can’t move if it isn’t turning. And ease off for a second as you do it, or you’ll hear a crunch.
+. Two warnings. Keep pedaling while you shift, because the chain can’t move if it isn’t turning. And ease off for a second as you do it, or you’ll hear a crunch. You can’t ease off halfway up a hill, so shift before you get there.
 ^ Think of the last hill you hated. :: It starts with something the reader has felt in their legs.
 ^ Your shifter doesn’t make you stronger. :: It clears up what gears don’t do before saying what they do.
 ^ Try this in an empty parking lot. :: The advice turns into something to do this afternoon.
@@ -111,13 +112,13 @@ ask: Think of one small thing at a school, on a street or in a park that would b
 ^ They’re just doing it in the worst place. :: The reason is turned around: the bench isn’t a luxury, because the sitting already happens.
 ^ there are two behind the tennis courts that nobody uses :: It answers the cost before the reader reaches for it.
 = The clocks
-. Our school has 31 classrooms, and no two of the clocks in them agree. I’ve checked eleven. The fastest is four minutes ahead of the slowest. I’d like somebody to set them all on the same morning, once in the fall and once in the spring.
-. Four minutes sounds like nothing, until you’re the one who’s late. If you leave a room with a slow clock and walk to one with a fast clock, the walk eats your whole break before you’ve taken a step. A teacher can only go by the clock on the wall. So people get marked late for being on time.
+. Our school has 31 classrooms. I’ve checked the clocks in eleven of them, and no two agree. The fastest is four minutes ahead of the slowest. I’d like somebody to set them all on the same morning, once in the fall and once in the spring.
+. Four minutes sounds like nothing, until you’re the one who’s late. If the next room has a fast clock, four of your five minutes between classes are gone before you’ve taken a step, and the teacher can only go by the clock on the wall. So people get marked late for being on time.
 . It costs learning time too. In the room with the fastest clock, class starts to pack up when that clock says so, not when the bell does. I timed it on two days, and books were closed three minutes early both times. Three minutes a day comes to about nine hours over a school year.
 . I can guess the objection. The clocks will drift apart again, so why bother? They will, but slowly. They probably took years to get this bad. Twice a year is plenty.
-. It wouldn’t cost anything except a ladder and an hour. Two of us would be glad to do it on a Saturday with someone from the office, if that’s easier than asking the custodian. All we’d need is a yes and one phone set to the right time.
+. It would take a ladder and a morning, and no money. Two of us would be glad to do it on a Saturday with someone from the office, if that’s easier than asking the custodian. All we’d need is a yes and one phone set to the right time.
 . (The school here is invented, and so are its numbers. The idea isn’t.)
-^ no two of the clocks in them agree :: The problem fits in one line, and it’s a little funny.
+^ no two agree :: The problem fits in one line, and it’s a little funny.
 ^ people get marked late for being on time :: This is the real cost, in words you could repeat to someone else.
 ^ Three minutes a day comes to about nine hours over a school year. :: Simple multiplication turns something tiny into something worth fixing.
 
@@ -189,17 +190,17 @@ src: facts|What you can use
 . So, 40 trees, along one mile, before winter. Please put it to a vote.
 . Thank you.
 ^ you can see the whole way there, because there’s nothing in between :: The problem is a view. The council can see it from their chairs.
-^ I like the baskets. :: It heads off a fight about flowers in four words.
+^ I like the baskets. :: It heads off a fight about flowers.
 ^ a tree is just getting started :: The same $6,000 begins to look like a bargain.
 = Beginning with the objection
 . I know what somebody is going to say tonight, so I’ll say it first. Trees take too long.
-. They do. If you plant one tonight, it will be a stick with some leaves on it for years. I’ll have finished school before anyone can stand in its shade.
-. I’m asking you to do it anyway. I’d like the town to plant 40 trees on the path from the high school to the library, and I’d like it to happen this fall.
+. They do. For years, a new tree is a stick with some leaves on it. I’ll have finished school before anyone can stand in its shade.
+. I’d like you to plant 40 of them anyway, this fall, on the path from the high school to the library.
 . Here’s why. That path is a mile of open gravel. A few hundred of us could use it every day, and on hot afternoons hardly anybody does. A tree fixes that in two ways. It blocks the sun, and the water that leaves its leaves cools the air around it. The difference has been measured. One review took in 308 studies and found that city woods average three degrees cooler than places with no green at all.
-. It would cost $6,000. That’s one time, and not every year. My friends and I will water them. There’s a sign-up sheet at the back of the room, with 26 names on it so far, and it covers every week from May to September.
+. It would cost $6,000, once. The flower baskets cost $9,000 every year. My friends and I will water the trees. There’s a sign-up sheet at the back of the room, with 26 names on it so far, and it covers every week of the first summer. We’ll need new names each spring until they can manage alone.
 . About the time it takes. In ten years, there’s going to be a kid walking down that path in September. The path will either have trees on it or it won’t. Those ten years are going to go by in any case. The only thing we get to decide tonight is what’s there at the end of them.
 . Forty trees. Would somebody please make the motion?
 ^ Trees take too long. :: The strongest objection is out in the open before anyone can raise it.
-^ a stick with some leaves on it for years :: Being this honest about the weak point earns trust for the rest.
+^ a stick with some leaves on it :: Being this honest about the weak point earns trust for the rest.
 ^ Those ten years are going to go by in any case. :: The objection turns into the reason to start now.
 `

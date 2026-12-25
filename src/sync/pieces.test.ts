@@ -122,6 +122,60 @@ describe('drafts', () => {
     expect(k.failed).toBe(false)
     expect(p.drafts.get(TASK)?.text).toBe('Words that must not be lost')
   })
+  it('that couldn’t be saved are still there after leaving the page, and are saved when it’s opened again', async () => {
+    const p = await PieceStore.open('held', new IDBFactory()), k = new DraftKeeper(p, TASK, '', () => undefined)
+    k.change({ text: 'Saved' })
+    await k.settled()
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => { throw new DOMException('no room', 'QuotaExceededError') })
+    k.change({ text: 'Saved, and a page more' })
+    await k.settled()
+    // Closed, listed under "Go on with", and opened again: another page, the same app. Another tab changing something doesn't take it away.
+    await (p as unknown as { reload(): Promise<void> }).reload()
+    expect(p.drafts.get(TASK)?.text).toBe('Saved, and a page more')
+    const back = new DraftKeeper(p, TASK, '', () => undefined)
+    expect([back.draft.text, back.failed]).toEqual(['Saved, and a page more', true])
+    put.mockRestore()
+    await back.back()
+    expect([back.failed, (await p.freshDraft(TASK))?.text]).toEqual([false, 'Saved, and a page more'])
+    expect(new DraftKeeper(p, TASK, '', () => undefined).failed).toBe(false)
+  })
+  it('are saved though the browser closed the database and wouldn’t open it the first time', async () => {
+    const idb = new IDBFactory(), p = await PieceStore.open('shut', idb), k = new DraftKeeper(p, TASK, '', () => undefined)
+    const open = vi.spyOn(idb, 'open').mockImplementation(() => { throw new DOMException('not now', 'UnknownError') })
+    forceCloseDatabase((p as unknown as { db: Parameters<typeof forceCloseDatabase>[0] }).db)
+    await later()
+    k.change({ text: 'O' })
+    await k.settled()
+    expect(k.failed).toBe(true)
+    open.mockRestore()
+    for (const text of ['On', 'One', 'One line']) k.change({ text })
+    await k.settled()
+    expect([k.failed, (await p.freshDraft(TASK))?.text]).toEqual([false, 'One line'])
+  })
+  it('end with the piece: it’s kept once, and nothing typed or tried after brings the draft back', async () => {
+    const a = await device('end'), p = a.store.pieces!, k = new DraftKeeper(p, TASK, '', () => undefined)
+    k.change({ text: 'All of it' })
+    // Two taps, and a third after the log didn't take it.
+    const [x, y] = await Promise.all([k.finish('waaaaa', ABOUT, one('All of it')), k.finish('waaaaa', ABOUT, one('All of it'))])
+    expect([y, await k.finish('waaaaa', ABOUT, one('Something else'))]).toEqual([x, x])
+    expect(k.kept).toBe(true)
+    k.change({ text: 'All of it, and more' })
+    k.failed = true
+    await k.back()
+    await k.settled()
+    expect([p.pieces.map((v) => v.text), await p.freshDraft(TASK), p.drafts.size]).toEqual([['All of it'], undefined, 0])
+  })
+  it('go on when the piece couldn’t be kept', async () => {
+    const p = await PieceStore.open('notyet', new IDBFactory()), k = new DraftKeeper(p, TASK, '', () => undefined)
+    k.change({ text: 'All of it' })
+    const save = vi.spyOn(p, 'save').mockRejectedValueOnce(new Error('no room'))
+    await expect(k.finish('waaaaa', ABOUT, one('All of it'))).rejects.toThrow()
+    expect(k.kept).toBe(false)
+    save.mockRestore()
+    k.change({ text: 'All of it now' })
+    await k.finish('waaaaa', ABOUT, one('All of it now'))
+    expect([p.pieces.map((v) => v.text), p.drafts.size]).toEqual([['All of it now'], 0])
+  })
   it('go on in another window from where they got to, and never take newer words back', async () => {
     const idb = new IDBFactory(), p1 = await PieceStore.open('two', idb), p2 = await PieceStore.open('two', idb)
     const k1 = new DraftKeeper(p1, TASK, '', () => undefined), k2 = new DraftKeeper(p2, TASK, '', () => undefined)
@@ -164,6 +218,7 @@ describe('finished pieces', () => {
     vi.restoreAllMocks()
     const again = await a.reopen()
     expect(again.pieces!.drafts.get(TASK)?.text).toBe('Every word')
+    expect(again.pieces!.pieces).toEqual([])
   })
   it('are refused empty or past the size limit, which is far over the longest task and far under the server’s', async () => {
     const p = await PieceStore.open('size', new IDBFactory())
@@ -185,6 +240,29 @@ describe('finished pieces', () => {
     expect(await marks(a)).toMatchObject([{ skill: TASK, mark: 'placed', sub: of, w: 3 }])
     await a.reopen()
     expect(await marks(a)).toHaveLength(1)
+  })
+  it('written a second time, just before the app closed, are told to the log too, with the last version’s words', async () => {
+    const a = await device('again'), first = await finish(a.store, 'The first time'), day = 86_400_000
+    a.clock.t = T0 + 100 * day
+    const { of } = await a.store.pieces!.save(a.store.writer, ABOUT, [...one('Long after'), ...one('Long after, and longer')], a.clock.t)
+    expect(of).not.toBe(first)
+    const again = await a.reopen(), told = async () => (await allEvents(await openLocal('brainsmithing', a.idb))).filter((e) => e.k === 'mk')
+    expect(await told()).toMatchObject([{ mark: 'placed', sub: first }, { mark: 'rebuilt', sub: of, w: 4 }])
+    expect(again.derived.marks[TASK].rebuilt).toBeDefined()
+    await a.reopen()
+    expect(await told()).toHaveLength(2)
+  })
+  it('are kept once, though the list can’t be read again straight after', async () => {
+    const p = await PieceStore.open('reread', new IDBFactory())
+    vi.spyOn(p as unknown as { reload(): Promise<void> }, 'reload').mockRejectedValueOnce(new Error('closed'))
+    const { of } = await p.save('waaaaa', ABOUT, one('Safe and sound'), T0)
+    expect(p.pieces.map((x) => x.of)).toEqual([of])
+  })
+  it('never take the name of a deleted one, which would delete them too', async () => {
+    const a = await device('name'), of = await finish(a.store, 'Not this')
+    await a.store.deletePiece(of)
+    expect(await finish(a.store, 'This one stays')).not.toBe(of)
+    expect(texts(await a.reopen())).toEqual([['This one stays']])
   })
   it('written or deleted in one tab show in another', async () => {
     const idb = new IDBFactory(), p1 = await PieceStore.open('tabs', idb, 'tabs-test'), p2 = await PieceStore.open('tabs', idb, 'tabs-test')
@@ -249,6 +327,26 @@ describe('the server', () => {
     expect(server.sent.filter((x) => x === `put ${of}_1`)).toHaveLength(2)
     expect(server.subs.size).toBe(1)
     expect(again.pieces!.pending).toBe(0)
+  })
+  it('gets a piece another tab wrote, though this one hasn’t heard of it yet', async () => {
+    const idb = new IDBFactory(), p1 = await PieceStore.open('stale', idb), p2 = await PieceStore.open('stale', idb), put: string[] = []
+    // Kept by a tab that isn't connected. No word of it reaches the first, as in a browser without channels.
+    const { of } = await p2.save('waaaaa', ABOUT, one('From the other tab'), T0)
+    p1.attach({ put: async (x) => { put.push(x.text) }, remove: async () => undefined, fetchSince: async () => ({ pieces: [], maxU: 0 }) })
+    await p1.sync()
+    await later()
+    expect(put).toEqual(['From the other tab'])
+    expect([p1.pending, of.startsWith('waaaaa_')]).toEqual([0, true])
+  })
+  it('is asked again at once after signing out and in, whatever the first time is waiting for', async () => {
+    const p = await PieceStore.open('twice', new IDBFactory()), asked: string[] = []
+    p.attach({ put: async () => undefined, remove: async () => undefined, fetchSince: () => { asked.push('first'); return new Promise(() => undefined) } })
+    void p.sync()
+    await later()
+    p.detach()
+    p.attach({ put: async () => undefined, remove: async () => undefined, fetchSince: async () => { asked.push('second'); return { pieces: [], maxU: 0 } } })
+    await p.sync()
+    expect(asked).toEqual(['first', 'second'])
   })
   it('brings two devices to the same pieces, whichever was offline', async () => {
     const server = new FakeServer(), netA = { online: true }, netB = { online: true }
@@ -356,6 +454,15 @@ describe('deleting', () => {
     await b.store.pull()
     expect(texts(b.store)).toEqual([])
   })
+  it('of a piece that came back is queued in the same step as the news of it, so closing the app then can’t leave it there', async () => {
+    const idb = new IDBFactory(), p = await PieceStore.open('step', idb), back: Piece = { id: 'wbbbbb_abc_1', of: 'wbbbbb_abc', n: 1, ...ABOUT, text: 'Back', words: 1, t: 5 }
+    p.gone = () => new Set([back.of])
+    p.attach({ put: async () => undefined, remove: () => new Promise(() => undefined), fetchSince: async () => ({ pieces: [back], maxU: 9 }) })
+    // The app closes as soon as where it got to is written down.
+    vi.spyOn(p as unknown as { queueDeletes(): Promise<void> }, 'queueDeletes').mockRejectedValue(new Error('closed'))
+    await p.sync().catch(() => undefined)
+    expect((await PieceStore.open('step', idb)).pending).toBe(1)
+  })
   it('is finished at the next launch if the app closed half-way', async () => {
     const a = await device('half'), of = await finish(a.store, 'Nearly gone')
     // The log has been told, and nothing else has happened yet.
@@ -389,6 +496,14 @@ describe('backups', () => {
     await b.store.importBackup(await a.store.exportBackup())
     expect(texts(b.store)).toEqual([])
   })
+  it('say what they held when this device has nowhere to keep it', async () => {
+    const a = await device('bna'), of = await finish(a.store, 'One', 'Two')
+    await finish(a.store, 'Another')
+    const file = await a.store.exportBackup(), bare = () => openLocal('bare', new IDBFactory()).then((local) => EventStore.open({ local, sch, graph: GRAPH, random: rng('bare').next, now: () => T0 }))
+    expect(await (await bare()).importBackup(file)).toEqual({ added: 2, unkept: 2 })
+    await a.store.deletePiece(of)
+    expect(await (await bare()).importBackup(await a.store.exportBackup())).toEqual({ added: 3, unkept: 1 })
+  })
   it('from before writing, and with damaged pieces, still restore', async () => {
     const zip = (x: unknown) => new Response(new Blob([JSON.stringify(x)]).stream().pipeThrough(new CompressionStream('gzip'))).blob()
     const a = await device('bo'), format = (JSON.parse(await new Response((await a.store.exportBackup()).stream().pipeThrough(new DecompressionStream('gzip'))).text()) as { format: string }).format
@@ -396,6 +511,24 @@ describe('backups', () => {
     expect(await a.store.importBackup(await zip({ format, version: 1, events }))).toEqual({ added: 1 })
     expect(await a.store.importBackup(await zip({ format, version: 1, events, subs: 'nonsense' }))).toEqual({ added: 0 })
     expect(await a.store.importBackup(await zip({ format, version: 1, events, subs: [{ id: 1 }, null] }))).toEqual({ added: 0 })
+  })
+})
+
+describe('a device that won’t open the database', () => {
+  it('says so in good time, and lets go of one that opens late', async () => {
+    const idb = new IDBFactory(), real = idb.open.bind(idb)
+    let release: () => void = () => undefined
+    // Another tab in the way: the answer comes when that's gone.
+    vi.spyOn(idb, 'open').mockImplementation((...x) => {
+      const it = real(...x), held = { result: undefined as unknown, error: null, onsuccess: null as null | (() => void), onerror: null, onupgradeneeded: null as null | (() => void) }
+      it.onupgradeneeded = () => { held.result = it.result; held.onupgradeneeded?.() }
+      it.onsuccess = () => { held.result = it.result; release = () => held.onsuccess?.() }
+      return held as unknown as IDBOpenDBRequest
+    })
+    await expect(PieceStore.open('blocked', idb, undefined, 30)).rejects.toThrow()
+    release()
+    vi.restoreAllMocks()
+    await expect(PieceStore.open('blocked', idb)).resolves.toBeDefined()
   })
 })
 

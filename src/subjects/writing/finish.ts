@@ -1,11 +1,13 @@
 // Finishing a piece: what the log hears about it, from a session or from
 // "Write something". The words themselves go to the piece store, never the log.
 
+import { studyDay } from '../../engine/day.ts'
 import type { Derived } from '../../engine/fold.ts'
 import { startingText, wordCount, type Task } from '../../gen/writing/kit.ts'
 import type { NewEv } from '../../sync/events.ts'
-import { MAX_CHARS } from '../../sync/pieces.ts'
+import { MAX_CHARS, written } from '../../sync/pieces.ts'
 import type { EventStore } from '../../sync/store.ts'
+import { lastDone } from './catalog.ts'
 
 /** Characters past what a piece can hold; 0 or less when it fits. */
 export const over = (text: string): number => text.length - MAX_CHARS
@@ -25,7 +27,9 @@ export async function settleWriting(store: EventStore): Promise<void> {
   const { pieces } = store
   if (!pieces) return
   await pieces.sweep()
-  for (const p of pieces.pieces) {
-    if (p.n === 1 && p.of.startsWith(`${store.writer}_`) && store.derived.marks[p.task]?.placed === undefined) await store.record(finishedEvent(store.derived, p.task, { of: p.of, words: p.words }))
+  for (const { of, task, t, versions } of written(pieces.pieces).reverse()) {
+    // The log is told moments after a piece is kept, so a mark from days before is about an earlier one. A day either way may be a time zone.
+    const told = lastDone(store.derived, task)
+    if (of.startsWith(`${store.writer}_`) && (told === undefined || told < studyDay(new Date(t)) - 1)) await store.record(finishedEvent(store.derived, task, { of, words: versions.at(-1)!.words }))
   }
 }

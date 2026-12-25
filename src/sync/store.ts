@@ -12,7 +12,7 @@ import {
   addOutbox, allEvents, clearOutbox, countThrough, dropSnapshotsFrom, eventsFrom, getEvents, getMeta, outboxCount, outboxIds, putEvents,
   putSnapshot, record, setMeta, snapshotsBefore, writerId, type LocalStore,
 } from './local.ts'
-import { GONE, goneIn, type PieceRemote, type PieceStore } from './pieces.ts'
+import { GONE, goneIn, restorable, type PieceRemote, type PieceStore } from './pieces.ts'
 
 export interface Pending {
   id: string
@@ -303,8 +303,8 @@ export class EventStore {
   async savedSession<T>(): Promise<T | null> { return (await getMeta<T>(this.local, 'session')) ?? null }
   async keepSession(snap: unknown): Promise<void> { await setMeta(this.local, 'session', snap ?? null) }
 
-  /** Add a backup's events and writing (already-known ones are skipped), re-send the new ones, and rebuild. */
-  importBackup(file: Blob): Promise<{ added: number; pieces?: number }> {
+  /** Add a backup's events and writing (already-known ones are skipped), re-send the new ones, and rebuild. `unkept`: pieces of writing in it that this device has nowhere to keep. */
+  importBackup(file: Blob): Promise<{ added: number; pieces?: number; unkept?: number }> {
     return this.serial(async () => {
       const text = await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text()
       const data = JSON.parse(text) as { format?: string; events?: unknown[]; subs?: unknown }
@@ -324,8 +324,9 @@ export class EventStore {
       // After the events, which can say that a piece in the file has since been deleted, or that one here has.
       await this.pieces?.sweep()
       const pieces = (await this.pieces?.import(data.subs)) ?? 0
+      const unkept = this.pieces ? 0 : new Set(restorable(data.subs, goneIn(this.derived)).map((p) => p.of)).size
       this.emit()
-      return { added: fresh.length, ...(pieces ? { pieces } : {}) }
+      return { added: fresh.length, ...(pieces ? { pieces } : {}), ...(unkept ? { unkept } : {}) }
     })
   }
 }

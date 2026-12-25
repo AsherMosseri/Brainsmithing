@@ -10,6 +10,7 @@ import { BedtimeForm } from './Bedtime.tsx'
 import { Checks } from './Checks.tsx'
 import { useApp, useAuth, useDerived, useSettings } from './ctx.tsx'
 import { COURSE_KEY, courseNow } from '../subjects/math/catalog.ts'
+import { hasWriting } from '../subjects/writing/stats.ts'
 import { CourseChoice } from './CourseChoice.tsx'
 import { Header } from './Header.tsx'
 import { Status } from './Status.tsx'
@@ -45,7 +46,7 @@ export function SettingsScreen() {
   )
   const backup = async () => {
     const r = await saveBackup(await store.exportBackup(), new Date())
-    if (saved(r)) { await store.markBackedUp(); setMsg(r === 'shared' ? 'Backup saved.' : 'Backup downloaded.') }
+    if (saved(r)) { await store.markBackedUp(); setMsg(`${r === 'shared' ? 'Backup saved.' : 'Backup downloaded.'}${!store.pieces && hasWriting(d) ? ' Your writing isn’t in it, because this device didn’t open the place it’s kept. Close the app, open it again, and save another.' : ''}`) }
     else if (r === 'failed') setMsg('The backup didn’t save. Tap Save a backup again.')
   }
   const restore = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -53,8 +54,8 @@ export function SettingsScreen() {
     e.target.value = ''
     if (!f) return
     try {
-      const { added, pieces = 0 } = await store.importBackup(f), writing = pieces === 1 ? '1 piece of writing' : `${pieces} pieces of writing`
-      setMsg(added ? `Restored ${added} answers and settings from the backup${pieces ? `, and ${writing}` : ''}.` : pieces ? `Restored ${writing} from the backup.` : 'Everything in that backup was already here.')
+      const { added, pieces = 0, unkept } = await store.importBackup(f), writing = pieces === 1 ? '1 piece of writing' : `${pieces} pieces of writing`
+      setMsg((added ? `Restored ${added} answers and settings from the backup${pieces ? `, and ${writing}` : ''}.` : pieces ? `Restored ${writing} from the backup.` : unkept ? 'The answers in that backup were already here.' : 'Everything in that backup was already here.') + (unkept ? ' The writing in it isn’t restored, because this device didn’t open the place to keep it. Close the app, open it again, and restore the same file.' : ''))
     } catch (err) {
       setMsg(err instanceof Error ? err.message : 'That file could not be read.')
     }

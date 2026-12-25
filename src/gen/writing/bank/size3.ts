@@ -17,13 +17,13 @@ ask: Leave out anything you wouldn’t want a stranger to know.
 ? Are there at least four objects someone could draw?
 ? Would two people draw roughly the same map?
 = Around the walls, clockwise
-. You’re standing in the doorway of a small square kitchen. Go around it clockwise. On the wall to your left is a long counter, with the sink in the middle and the stove at the far end. The wall facing you has one wide window, and under it a table is pushed up against the wall, so only three sides of it have chairs. On the wall to your right there’s a refrigerator in the far corner, and next to it, coming back toward you, a row of coat hooks. The middle of the floor is empty except for a round rug.
+. You’re standing in the doorway of a small square kitchen, in the middle of one wall. Go around it clockwise. On the wall to your left is a long counter, with the sink in the middle and the stove at the far end. The wall facing you has one wide window, and under it a table is pushed up against the wall, so only three sides of it have chairs. On the wall to your right there’s a refrigerator in the far corner, and next to it, coming back toward you, a row of coat hooks. The middle of the floor is empty except for a round rug.
 ^ Go around it clockwise. :: The reader knows the route before the first object.
 ^ in the far corner, and next to it, coming back toward you :: Each thing is placed against the one before it.
 ^ The middle of the floor is empty :: Saying what isn’t there stops the reader from inventing it.
 = From near to far
-. The room is long and narrow, like a train car, and the door is at one of the short ends. Close to you, on both sides, shelves of paint cans run from the floor to the ceiling. Halfway down, the shelves stop. There’s a workbench on the right, and across from it, on the left, a tall window with no curtain. The far end is all storage: a ladder lying on its side along the back wall, and a bicycle hanging above it, front wheel to the left. One bare bulb hangs over the workbench.
-^ like a train car :: The shape arrives in three words.
+. The room is long and narrow, like a train car, and the door is at one of the short ends. Close to you, on both sides, shelves of paint cans run from the floor to the ceiling. Halfway down, the shelves stop. There’s a workbench on the right, with one bare bulb hanging over it, and across from it, on the left, a tall window with no curtain. The far end is all storage: a ladder lying on its side along the back wall, and a bicycle hanging above it, front wheel to the left.
+^ like a train car :: You have the shape of the room before anything is put in it.
 ^ Halfway down, the shelves stop. :: A short sentence marks the border between two parts of the room.
 ^ front wheel to the left :: One small exact detail, and the sketch can’t come out backward.
 
@@ -40,7 +40,7 @@ ask: You ordered blue headphones for $35, order 20418. They came on March 3, six
 > The lamp arrived with a cracked base. Please send a new base, or refund the $18.
 ? Is what you want in the first few lines?
 ? Are the order number and the date there?
-? Is every sentence a fact, a request or a thank-you?
+? Is it free of threats and insults?
 ? Did you say what you’d accept, like a refund or a replacement?
 ? Would you be glad to help the person who wrote this?
 ? Is there a greeting, and your name at the end?
@@ -57,13 +57,13 @@ ask: You ordered blue headphones for $35, order 20418. They came on March 3, six
 ^ If the blue ones are out of stock :: A second choice saves everyone another round of messages.
 = Told in order
 . Dear customer service team,
-. I’m writing about order 20418, a pair of blue headphones that cost $35. Three things went wrong with it. It arrived on March 3, almost a week after the date you gave me. The headphones in the box were red. And when I tried them, only the right side worked.
-. Mistakes happen, and I’d be happy to give the store another try. I just don’t want to pay for these. Would you please refund my $35 and tell me how to send them back? I need them for a trip on March 20, so I plan to buy another pair as soon as the refund comes through.
+. I’m writing about order 20418, a pair of blue headphones that cost $35, and I’d like a refund. Three things went wrong with it. It arrived on March 3, almost a week after the date you gave me. The headphones in the box were red. And when I tried them, only the right side worked.
+. Mistakes happen, and I’d order from you again. This time, though, would you please refund my $35 and tell me how to send these back? I need them for a trip on March 20, so I plan to buy another pair as soon as the refund comes through.
 . I can send photos or the packing slip if they’d be useful.
 . Thanks very much,
 . Daniel Kerr
 ^ Three things went wrong with it. :: The reader knows how many problems to look for.
-^ Mistakes happen, and I’d be happy to give the store another try. :: Kindness here costs nothing, and it makes people want to help.
+^ I’d order from you again :: The person reading didn’t pack the box, and this shows you know it.
 ^ I need them for a trip on March 20 :: The deadline has a reason, so it doesn’t sound like a threat.
 
 @ hot-soup|3|how|85-145|Why the soup stays hot
@@ -86,7 +86,7 @@ src: facts|What you need to know
 ? Does each part of the flask have a job in your explanation?
 ? Did you explain “vacuum,” if you used the word?
 ? Does it say why the soup cools down in the end?
-? Is there a line that would make the reader feel foolish? If so, can it go?
+? Could someone who had it wrong read this without feeling foolish?
 = A story of escape
 . Soup stays hot in a flask because the heat has trouble getting out. The flask doesn’t add any. It’s really two bottles, one inside the other, with nearly all the air taken out from between them. That empty space is called a vacuum. Heat likes to travel by touch, or to be carried along by moving air, and in a vacuum there’s almost nothing to touch and no air to ride on. Some heat can still cross as invisible rays, so the walls are shiny, and they bounce most of it back. What’s left is the lid. Heat slips out there little by little, which is why your soup is only warm by evening.
 ^ The flask doesn’t add any. :: The mistake is corrected in five words, with nobody blamed.
@@ -94,7 +94,7 @@ src: facts|What you need to know
 ^ What’s left is the lid. :: It leads straight from what works to what doesn’t.
 = Starting with a cold drink
 . Here’s a clue: the same flask that keeps soup hot will keep lemonade cold. So it can’t be a heater. It’s a barrier, and it works in both directions.
-. Between the outside wall and the inside one is a gap with almost no air in it. Heat needs something to pass through, and in that gap it hardly finds anything. The walls around the gap are shiny as well, so heat that travels as rays is reflected, the way a mirror sends back light. The weak spot is the top. The two walls meet at the neck, and the lid sits right on it, so that’s where most of the warmth sneaks away.
+. Between the outside wall and the inside one is a gap with almost no air in it. Heat needs something to pass through, and in that gap it hardly finds anything. The walls around the gap are shiny as well, so heat that travels as rays is reflected, the way a mirror sends back light. The weak spot is the top. The two walls meet at the neck, and the lid sits right on it, so that’s where most of the warmth sneaks away. It’s also why the soup does cool down in the end.
 ^ So it can’t be a heater. :: The reader works it out along with you, one step at a time.
 ^ It’s a barrier, and it works in both directions. :: One new idea replaces the old one.
 ^ the way a mirror sends back light :: The shiny walls make sense without any new vocabulary.
@@ -105,7 +105,7 @@ ask: Tell a short story, true or made up, that begins in the middle of something
 + A first sentence with something already going on
 + Enough hints to work out who, where and why
 + One line of speech
-+ An ending that changes how the beginning looks
++ An ending that sends the reader back to the beginning
 ~ Skip the part where everyone wakes up. Begin where something is already at stake, and let the explanation arrive late.
 < It was a Saturday, and I woke up, had breakfast and got dressed.
 > “Hold the ladder,” said my aunt, who was already on the roof.
@@ -113,7 +113,7 @@ ask: Tell a short story, true or made up, that begins in the middle of something
 ? Did you let the reader wonder about at least one thing for a while?
 ? By the end, can they tell who, where and why?
 ? Does somebody speak?
-? Does the last sentence send you back to the first?
+? Does the ending send you back to the beginning?
 = The bucket line
 . The bucket was already half full, and we had only one other bucket. “Swap,” said Dana, and we swapped. I ran the full one down two flights of stairs, dumped it in the street, and ran back up. Swap. By the sixth trip my socks were soaked, and I had stopped being careful on the landing.
 . The hole in the ceiling was about the size of a dime. I hadn’t known that much rain could fit through something so small.
@@ -121,9 +121,10 @@ ask: Tell a short story, true or made up, that begins in the middle of something
 . My brother was up on the roof with a sheet of plastic and a stapler. We could hear him walking around, slowly, as though he’d lost something. Then the drip stopped. We stood there and listened to it not dripping.
 . A shoe came through the ceiling.
 . “Found the soft spot,” said my brother.
+. We were going to need more buckets.
 ^ The bucket was already half full :: “Already” tells you that you’ve come in late.
 ^ We stood there and listened to it not dripping. :: The story holds still for a second, just before the turn.
-^ A shoe came through the ceiling. :: Six plain words. The writer trusts the picture.
+^ A shoe came through the ceiling. :: Said as flatly as that, it’s funnier. The writer trusts the picture.
 = The last violin
 . Nobody would look at the violin, so I put it back in its case and kept my hand on the lid.
 . There were four of us left on the bench. Every few minutes the door at the end of the hall opened, a woman with a clipboard read a number, and one of us went in. We heard music through the wall, a minute or so each time. Then we heard nothing, and the next number.
@@ -156,7 +157,7 @@ src: facts|What you can use
 ? Is there a clear thing for the board to vote on?
 = For dropping them
 . The library should stop charging late fines for a year and see what happens. The point of a fine is to get the book back, and there’s some evidence that it does the opposite. When Chicago dropped its fines in October 2019, the library commissioner reported within weeks that returns had gone up 240 percent. People who had been avoiding the desk came back with their books.
-. That was one city over a short time, and part of the jump may have been a rush of old books, so we shouldn’t expect the same number here. But we’d be risking only about $900 a year to find out. A book on our shelf is worth more to the town than a dollar in the drawer.
+. That was one city over a short time, and part of the jump may have been a rush of old books, so we shouldn’t expect the same number here. But we’d be risking only about $900 a year to find out. If the shelves look no fuller next spring, the board can bring the fines back.
 ^ for a year and see what happens :: A trial is a smaller thing to ask of a careful board.
 ^ part of the jump may have been a rush of old books :: Admitting a limit makes the rest easier to believe.
 ^ only about $900 a year :: The local number shows what’s at stake for these readers.
@@ -181,7 +182,7 @@ src: draft|The directions now
 ? Could someone do each step as they read it, without looking ahead?
 ? Does the warning about rocks come before the tent is spread out?
 ? Does each step start with something to do?
-? Did you check all the steps in the original? Is anything missing?
+? Is every step from the original still there?
 ? Would it work by flashlight?
 = Numbered
 . 1. Find a flat place, and clear away any sharp rocks. They’ll make holes in the floor of the tent.
@@ -223,8 +224,8 @@ src: text|The box
 ? Is the harm there as well as the good?
 ? Did you leave your own opinion out?
 = Problem, idea, result
-. Shipping used to be slow because every barrel and sack had to be loaded by hand, and ships could lose a week or more in port. In the 1950s, a truck owner named Malcom McLean tried something simpler. He packed the goods in big metal boxes and lifted the boxes, full, from truck to ship. On the first trip, in 1956, the cost of loading a ton fell from almost six dollars to 16 cents. It took a long time for everyone to agree on box sizes, and many dockworkers lost their jobs. Still, most of what we buy from overseas now travels this way.
-^ something simpler :: The idea is named as an idea before it’s explained.
+. Shipping used to be slow because every barrel and sack had to be loaded by hand, and ships could lose a week or more in port. In the 1950s, a truck owner named Malcom McLean cut that down by packing goods in big metal boxes and lifting the boxes, full, from truck to ship. On the first trip, in 1956, the cost of loading a ton fell from almost six dollars to 16 cents. It took a long time for everyone to agree on box sizes, and many dockworkers lost their jobs. Still, most of what we buy from overseas now travels this way.
+^ lifting the boxes, full, from truck to ship :: “Full” is the idea. Nobody has to open the box on the pier.
 ^ from almost six dollars to 16 cents :: One number carries the whole change, rounded so that it’s easy to say.
 ^ many dockworkers lost their jobs :: The harm gets its place, without a speech about it.
 = The idea first
@@ -321,12 +322,12 @@ ask: You’d like the school to buy six board games, for about $120, so that peo
 ? Is there one thing you’ve seen or counted?
 ? Does it say who does the work after the money is spent?
 ? Could the principal answer with one word?
-? Is it something a person with thirty emails would finish reading?
+? Is every paragraph four sentences or fewer?
 ? Is there a greeting, and your name at the end?
 = The rainy-day problem
 . Dear Dr. Hale,
 . Could the school spend $120 on six board games for the cafeteria? They would be for the days when it rains and nobody can go outside.
-. On those days, about 200 people are in one room for 40 minutes with nothing to do. Last Thursday I counted three arguments, one flood at the water fountain and a great many people staring at their phones. In October, a teacher brought in one old checkers set. There was a line for it.
+. On those days, about 200 people are in one room for 40 minutes, with nothing to do once they’ve eaten. Last Thursday I counted three arguments, one flood at the water fountain and a great many people staring at their phones. In October, a teacher brought in one old checkers set. There was a line for it.
 . I’ve priced the games at two stores, and the list is below. Five of us have agreed to hand them out, count the pieces and put them away. If it isn’t working by spring break, we’ll give the games to the library.
 . If you say yes, I’ll bring the order form to the office tomorrow, and all it will need is a signature.
 . Thank you,
@@ -371,9 +372,9 @@ src: text|The letter
 ^ It’s a bit like deciding against a bridge because nobody is swimming across. :: One comparison does the work of a paragraph.
 ^ What if the spaces right in front of the shops :: It ends with something to try rather than a winner.
 = Taking the shops seriously
-. I read the letter about Orchard Avenue twice, because I think its writer is asking the right question. Who pays for the bike lane? If the answer is six shops that just had a hard winter, then the plan needs work.
+. I read the letter about Orchard Avenue twice, because I think its writer is asking the right question. Who pays for the bike lane? If the answer is six shops that just had a hard winter and can’t spare eleven spaces, then the plan needs work.
 . But I don’t think the answer is to drop it. I ride to my job past those shops every day, and I never stop, because there’s nowhere safe to pull over. Give me a lane and a rack, and I’m a customer. A bike takes up very little room at the curb, and there are more of us than you’d see on a wet Tuesday.
-. So let’s test it. Paint the lane from May to September, keep two loading spaces, and ask all six shops for their sales. If they’ve lost business by the fall, I’ll sign the letter against it myself.
+. So let’s test it. Mark the lane with cones from May to September, keep two loading spaces, and ask all six shops for their sales. If they’ve lost business by the fall, I’ll sign the letter against it myself.
 ^ asking the right question :: It gives real respect to the letter without giving in to it.
 ^ Give me a lane and a rack, and I’m a customer. :: The shop owner hears an answer in terms they care about.
 ^ I’ll sign the letter against it myself :: The writer puts something at risk, which makes the offer believable.
@@ -396,12 +397,12 @@ ask: You’re applying for a job at a day camp, and it asks for the name of some
 ? Is there a greeting, and your name at the end?
 = A reminder and a clear request
 . Dear Ms. Adair,
-. I helped with the summer reading program last July, mostly at the table by the window with the six- and seven-year-olds. I hope the new year’s group is as funny as they were.
+. I helped with the summer reading program last July, mostly at the table by the window with the six- and seven-year-olds. We read the dragon book so many times that they could say it along with me.
 . I’m applying to be a junior counselor at a day camp, and they’d like to talk with someone who has seen me work with children. Would you be willing to be my reference? It would mean one phone call, about ten minutes long, in the week of April 12.
 . If you’re too busy, or if you’d rather not, I completely understand. If you can do it, I’ll send you the job description, so you’ll know what they’re looking for.
 . Thank you for a good summer,
 . Noor Haddad
-^ mostly at the table by the window :: A place helps someone remember a face.
+^ mostly at the table by the window :: A place helps someone remember a face. So does the dragon book.
 ^ one phone call, about ten minutes long, in the week of April 12 :: She knows the whole size of the favor before she answers.
 ^ or if you’d rather not :: A real way out makes a yes worth more.
 = Helping her know what to say
@@ -433,7 +434,7 @@ src: facts|What actually happened
 ~ Swap each vague word for the fact that made you want to use it. “Nice service” was a second bowl.
 < The show was amazing and the actors were great.
 > The actor who plays the thief gets a laugh just by closing a door.
-? Can you find any “good,” “nice,” “amazing” or “great”? Does each one have a fact beside it?
+? Does every “good,” “nice,” “amazing” or “great” have a fact beside it?
 ? Could someone order from your review?
 ? Is the bad part there, and is it exact?
 ? Would the reader know whether they, in particular, would like it?
@@ -441,14 +442,14 @@ src: facts|What actually happened
 = Fact by fact
 . Go to Blue Door Noodles for the sesame soup. The broth is thick and nutty, the noodles have some bite, and a bowl costs less than $15. There are eight other soups, but I’d have to be talked into trying one.
 . The server saw that we were sharing and brought a second bowl before we could ask. That’s the kind of place it is.
-. It’s also loud. The tables are so close together that I can tell you what the people next to us are doing for Thanksgiving. They don’t take reservations, and we waited 25 minutes at seven on a Friday. Bring a friend you don’t need to have a serious talk with, or go early.
+. It’s also loud. The tables are so close together that I could have tasted my neighbor’s soup without standing up. They don’t take reservations, and we waited 25 minutes at seven on a Friday. Bring a friend you don’t need to have a serious talk with, or go early.
 ^ Go to Blue Door Noodles for the sesame soup. :: The advice comes first, and it’s exact enough to act on.
-^ I can tell you what the people next to us are doing for Thanksgiving :: “Close together” becomes something that happened.
+^ I could have tasted my neighbor’s soup without standing up :: “Close together” becomes something you can picture.
 ^ Bring a friend you don’t need to have a serious talk with :: It tells the reader whether this is their kind of night.
 = For someone in a hurry
 . Blue Door Noodles is worth the wait, as long as you know there is one. We got there at 7:00 on a Friday and sat down at 7:25, since they don’t take names ahead of time.
 . What you’re waiting for is soup. There are nine kinds, from $11 to $14. Mine was sesame, with a broth so thick that it coated the spoon and noodles that still had some chew in them. When our server saw two spoons in one bowl, a second bowl appeared.
-. I wouldn’t take my grandparents. It’s a noisy room with tables packed in close, and you’d have to shout. For two hungry people who don’t mind sharing an elbow, it’s a very good dinner for under $30.
+. I wouldn’t take my grandparents. It’s a noisy room with tables packed in close, and you’d have to shout. For two hungry people who don’t mind bumping elbows, it’s a very good dinner, and two bowls come to less than $30.
 ^ as long as you know there is one :: The praise and the catch come in the same sentence.
 ^ a second bowl appeared :: The kindness is shown as a small surprise, the way it felt.
 ^ I wouldn’t take my grandparents. :: Saying who it’s not for makes the rest more believable.
@@ -469,12 +470,12 @@ ask: A shop called Second Wind fixes old bicycles and sells them. The owner want
 ? Does it say at least one thing the painter can decide?
 ? Could the painter start without calling you?
 = Exact where it matters
-. The sign is a wooden board, six feet long and two feet tall, with rounded corners. The background is cream. In the center, in dark green capital letters about ten inches tall, it should say “SECOND WIND.” Under that, in small plain letters, put “Old bicycles, fixed and sold.” On the left end, paint one bicycle wheel with a few leaves blowing through the spokes from left to right, as if the wheel had stirred them up. Leave the right end empty, because the street lamp hides it. The style of the lettering is your choice, as long as people can read it from across the street.
+. The sign is a wooden board, six feet long and two feet tall, with rounded corners. The background is cream. In the center, in dark green capital letters about five inches tall, it should say “SECOND WIND.” Under that, in small plain letters, put “Old bicycles, fixed and sold.” On the left end, paint one bicycle wheel with a few leaves blowing through the spokes from left to right, as if the wheel had stirred them up. Leave the right end empty, because the street lamp hides it. The style of the lettering is your choice, as long as people can read it from across the street.
 ^ six feet long and two feet tall :: The painter can order the board from the first sentence.
 ^ because the street lamp hides it :: A reason keeps the painter from filling the empty space to be helpful.
 ^ The style of the lettering is your choice :: It gives real freedom, along with the one limit that counts.
 = Starting from the picture
-. Picture an old bicycle, seen from the side, leaning into the wind. That’s the whole idea. It goes on a round sign, three feet across, painted sky blue. The bicycle is black and fills the lower two thirds. A scarf is tied to the back of the seat, and it streams out behind in bright red. Nothing else on the sign is red. The words “Second Wind” curve along the top edge, in white, large enough to read from a passing car. We don’t need the word “bicycles,” since the picture says it. You know better than we do which paints will last outdoors.
+. Picture an old bicycle, seen from the side, leaning into the wind. That’s the whole idea. It goes on a round sign, three feet across, painted deep blue. The bicycle is white and fills the lower two thirds. A scarf is tied to the back of the seat, and it streams out behind in bright red. Nothing else on the sign is red. The words “Second Wind” curve along the top edge, in white, large enough to read from a passing car. We don’t need the word “bicycles,” since the picture says it. You know better than we do which paints will last outdoors.
 ^ That’s the whole idea. :: The painter now knows what to protect if anything has to change.
 ^ Nothing else on the sign is red. :: One rule about color does more than a list of colors would.
 ^ You know better than we do :: It hands over the part the painter is expert in.
@@ -497,7 +498,7 @@ src: text|Give us back the last ten minutes
 > The writer argues that classes are longer than they need to be.
 ? Is it clear that this is the writer’s view and not yours?
 ? Can you find the claim, the evidence and the worry?
-? Is there any word that gives your opinion away, like “rightly” or “sadly”?
+? Is it free of words that give your opinion away, like “rightly” or “sadly”?
 ? Would the writer agree that this is what they said?
 ? Is it in your own words, with no long piece copied?
 = In the order of the argument

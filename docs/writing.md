@@ -51,6 +51,7 @@ The first line has a key, the length (1 to 5), the kind, the range in words and 
 - **Questions with a yes or no a writer can see on their own page:** "Does the first sentence say what you want?", not "Is it clear?"
 - **Two examples, good in different ways,** each inside the range. Read them aloud. If they could have come from a brochure, or a machine, write them again.
 - **Left out:** religion, politics, illness, bodies, dieting, alcohol, gambling, weapons and romance; anything that asks for private feelings or a real person's name. Tasks like a real message are marked, and the page says that made-up names are fine.
+- **Never take away a task, or change its key, length or kind,** once it's been live. A draft is kept under all three, and without its task nothing can open it.
 - **After a change** to a task, bump its version in `writing.ts` and update the snapshot.
 
 ## What code says about a piece

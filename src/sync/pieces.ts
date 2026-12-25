@@ -69,7 +69,29 @@ export const GONE = 'gone.'
 /** The pieces deleted on any device, from the log. */
 export const goneIn = (d: Derived): ReadonlySet<string> => new Set(Object.keys(d.settings).filter((k) => k.startsWith(GONE) && d.settings[k].val === true).map((k) => k.slice(GONE.length)))
 
+/** The pieces in a backup, or whatever a file has in their place, that haven't been deleted. */
+export const restorable = (all: unknown, gone: ReadonlySet<string>): Piece[] => (Array.isArray(all) ? all : []).filter(wellFormedPiece).filter((p) => !gone.has(p.of)).map(clean)
+
 type Op = 'put' | 'del'
+const inOrder = (pieces: readonly Piece[]): Piece[] => [...pieces].sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1))
+
+/** The database, or an error if the browser hasn't opened it in `wait` ms: another tab can be in the way, and the app starts without it then. */
+function connect(name: string, idb: IDBFactory, wait: number): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const open = idb.open(name, 1)
+    let late = false
+    const timer = setTimeout(() => { late = true; reject(new Error('the database didn’t open in time')) }, wait)
+    open.onupgradeneeded = () => {
+      const db = open.result
+      db.createObjectStore('pieces', { keyPath: 'id' })
+      db.createObjectStore('drafts', { keyPath: 'task' })
+      db.createObjectStore('outbox')
+      db.createObjectStore('meta')
+    }
+    open.onsuccess = () => { clearTimeout(timer); if (late) open.result.close(); else resolve(open.result) }
+    open.onerror = () => { clearTimeout(timer); reject(open.error) }
+  })
+}
 
 export class PieceStore {
   /** Every version kept here, oldest first. */
@@ -81,32 +103,22 @@ export class PieceStore {
   gone: () => ReadonlySet<string> = () => new Set()
   private remote: PieceRemote | null = null
   private readonly inflight = new Map<string, Op>()
-  private syncing: Promise<void> | null = null
+  /** The sync in progress, and the connection it's on. */
+  private syncing: { remote: PieceRemote; done: Promise<void> } | null = null
+  /** Drafts the device hasn't taken yet, or wouldn't. They stay here until it does, so leaving the page doesn't lose them. */
+  private readonly held = new Map<string, Draft>()
+  /** The tasks whose last save it wouldn't take. */
+  private readonly refused = new Set<string>()
   private channel: BroadcastChannel | null = null
   private readonly listeners = new Set<() => void>()
   private db: IDBDatabase
-  private constructor(db: IDBDatabase) { this.db = db }
+  private readonly connect: () => Promise<IDBDatabase>
+  private reopening: Promise<void> | null = null
+  private constructor(db: IDBDatabase, connect: () => Promise<IDBDatabase>) { this.db = db; this.connect = connect; this.watch() }
 
-  static async open(name = 'brainsmithing-writing', idb: IDBFactory = indexedDB, channel?: string): Promise<PieceStore> {
-    const connect = async () => {
-      const open = idb.open(name, 1)
-      open.onupgradeneeded = () => {
-        const db = open.result
-        db.createObjectStore('pieces', { keyPath: 'id' })
-        db.createObjectStore('drafts', { keyPath: 'task' })
-        db.createObjectStore('outbox')
-        db.createObjectStore('meta')
-      }
-      return req(open)
-    }
-    const s = new PieceStore(await connect())
-    // iOS can close a database under an app left in the background: open it again in place, as the log's does.
-    const watch = () => {
-      s.db.onclose = () => { void connect().then((db) => { s.db = db; watch() }, () => undefined) }
-      // A later version of the app that changes this database shouldn't wait for this tab.
-      s.db.onversionchange = () => s.db.close()
-    }
-    watch()
+  static async open(name = 'brainsmithing-writing', idb: IDBFactory = indexedDB, channel?: string, wait = 5000): Promise<PieceStore> {
+    const again = async () => connect(name, idb, wait)
+    const s = new PieceStore(await again(), again)
     if (channel && typeof BroadcastChannel === 'function') {
       s.channel = new BroadcastChannel(channel)
       s.channel.onmessage = () => { void s.reload() }
@@ -115,38 +127,71 @@ export class PieceStore {
     return s
   }
 
+  private watch(): void {
+    const { db } = this
+    // iOS can close a database under an app left in the background: open it again in place, as the log's does.
+    db.onclose = () => { if (this.db === db) void this.reopen().catch(() => undefined) }
+    // A later version of the app that changes this database shouldn't wait for this tab.
+    db.onversionchange = () => db.close()
+  }
+  private reopen(): Promise<void> {
+    this.reopening ??= this.connect().then((db) => { this.db = db; this.watch() }).finally(() => { this.reopening = null })
+    return this.reopening
+  }
+  /** One transaction, all of it or none. If the browser has closed the database, it's opened again first, and whatever waited for that goes in the order it came. */
+  private async tx<T>(stores: string[], mode: IDBTransactionMode, work: (tx: IDBTransaction) => Promise<T>): Promise<T> {
+    let tx: IDBTransaction
+    try { tx = this.db.transaction(stores, mode) } catch { await this.reopen(); tx = this.db.transaction(stores, mode) }
+    try { return await work(tx) } catch (e) {
+      try { tx.abort() } catch { /* it's over already */ }
+      throw e
+    }
+  }
+
   subscribe(fn: () => void): () => void { this.listeners.add(fn); return () => this.listeners.delete(fn) }
   private emit() { for (const fn of this.listeners) fn() }
   private changed() { this.channel?.postMessage(1) }
 
   /** Reads everything again: at the start, and when another tab has changed something. */
   private async reload(): Promise<void> {
-    const tx = this.db.transaction(['pieces', 'drafts', 'outbox'])
-    const [pieces, drafts, pending] = await Promise.all([req(tx.objectStore('pieces').getAll() as IDBRequest<Piece[]>), req(tx.objectStore('drafts').getAll() as IDBRequest<Draft[]>), req(tx.objectStore('outbox').count())])
-    this.pieces = pieces.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1))
-    this.drafts = new Map(drafts.map((x) => [x.task, x]))
+    const [pieces, drafts, pending] = await this.tx(['pieces', 'drafts', 'outbox'], 'readonly', (tx) => Promise.all([req(tx.objectStore('pieces').getAll() as IDBRequest<Piece[]>), req(tx.objectStore('drafts').getAll() as IDBRequest<Draft[]>), req(tx.objectStore('outbox').count())]))
+    this.pieces = inOrder(pieces)
+    this.drafts = new Map([...drafts.map((x) => [x.task, x] as const), ...this.held])
     this.pending = pending
     this.emit()
+  }
+  /** After a change that's safely stored. If it can't be read back just now, `pieces` is what it came to: the change was made, and mustn't look as if it failed. */
+  private async reread(pieces: readonly Piece[]): Promise<void> {
+    await this.reload().catch(() => { this.pieces = inOrder(pieces); this.emit() })
   }
 
   // ---------- drafts ----------
 
-  /** Saves a draft as it is now. Rejects when the device won't (no room left), so the screen can say so. */
+  /** Saves a draft as it is now. Rejects when the device won't (no room left), so the screen can say so; it's held in memory then. */
   async keepDraft(d: Draft): Promise<void> {
-    const tx = this.db.transaction('drafts', 'readwrite')
-    tx.objectStore('drafts').put(d)
-    await done(tx)
-    this.drafts = new Map([...this.drafts, [d.task, d]])
-    this.emit()
+    this.held.set(d.task, d)
+    try {
+      await this.tx(['drafts'], 'readwrite', (tx) => { tx.objectStore('drafts').put(d); return done(tx) })
+      if (this.held.get(d.task) === d) this.held.delete(d.task)
+      this.refused.delete(d.task)
+    } catch (e) {
+      this.refused.add(d.task)
+      throw e
+    } finally {
+      const newest = this.held.get(d.task) ?? d
+      this.drafts = new Map([...this.drafts, [d.task, newest]])
+      this.emit()
+    }
   }
+  /** Whether the newest words of a draft are only in memory, because the device wouldn't save them. */
+  unsaved(task: string): boolean { return this.held.has(task) && this.refused.has(task) }
   /** The draft as it's stored now: another tab may have changed it. */
   async freshDraft(task: string): Promise<Draft | undefined> {
-    return req(this.db.transaction('drafts').objectStore('drafts').get(task) as IDBRequest<Draft | undefined>)
+    return this.tx(['drafts'], 'readonly', (tx) => req(tx.objectStore('drafts').get(task) as IDBRequest<Draft | undefined>))
   }
   async dropDraft(task: string): Promise<void> {
-    const tx = this.db.transaction('drafts', 'readwrite')
-    tx.objectStore('drafts').delete(task)
-    await done(tx)
+    this.held.delete(task)
+    await this.tx(['drafts'], 'readwrite', (tx) => { tx.objectStore('drafts').delete(task); return done(tx) })
     this.drafts = new Map([...this.drafts].filter(([k]) => k !== task))
     this.emit()
     this.changed()
@@ -157,18 +202,21 @@ export class PieceStore {
   /** Keeps a finished piece, one or two versions of it, and lets its draft go: all of it or none. */
   async save(writer: string, about: Pick<Piece, 'task' | 'cv' | 'title' | 'prompt'>, versions: readonly { text: string; words: number }[], now = Date.now()): Promise<{ of: string; words: number }> {
     if (!versions.length || versions.length > 2 || versions.some((v) => !v.text.trim() || v.text.length > MAX_CHARS)) throw new Error('nothing to keep, or too much')
-    const taken = new Set(this.pieces.map((p) => p.of))
+    // Nor a deleted one's name: whatever has it is removed.
+    const taken = new Set([...this.pieces.map((p) => p.of), ...this.gone()])
     let t = now
     while (taken.has(`${writer}_${t.toString(36)}`)) t++
     const of = `${writer}_${t.toString(36)}`
     const made = versions.map(({ text, words }, i): Piece => ({ id: `${of}_${i + 1}`, of, n: (i + 1) as 1 | 2, task: about.task, cv: about.cv, title: about.title, prompt: about.prompt, text, words, t }))
-    const tx = this.db.transaction(['pieces', 'outbox', 'drafts'], 'readwrite')
-    for (const p of made) { tx.objectStore('pieces').put(p); tx.objectStore('outbox').put('put' satisfies Op, p.id) }
-    tx.objectStore('drafts').delete(about.task)
-    await done(tx)
-    await this.reload()
+    await this.tx(['pieces', 'outbox', 'drafts'], 'readwrite', (tx) => {
+      for (const p of made) { tx.objectStore('pieces').put(p); tx.objectStore('outbox').put('put' satisfies Op, p.id) }
+      tx.objectStore('drafts').delete(about.task)
+      return done(tx)
+    })
+    this.held.delete(about.task)
+    await this.reread([...this.pieces, ...made])
     this.changed()
-    void this.push()
+    void this.push().catch(() => undefined)
     return { of, words: made.at(-1)!.words }
   }
 
@@ -178,28 +226,29 @@ export class PieceStore {
     if (!ids.length) return
     await this.queueDeletes(ids)
     this.changed()
-    void this.push()
+    void this.push().catch(() => undefined)
   }
   private async queueDeletes(ids: readonly string[]): Promise<void> {
-    const tx = this.db.transaction(['pieces', 'outbox'], 'readwrite')
-    for (const id of ids) { tx.objectStore('pieces').delete(id); tx.objectStore('outbox').put('del' satisfies Op, id) }
-    await done(tx)
-    await this.reload()
+    await this.tx(['pieces', 'outbox'], 'readwrite', (tx) => {
+      for (const id of ids) { tx.objectStore('pieces').delete(id); tx.objectStore('outbox').put('del' satisfies Op, id) }
+      return done(tx)
+    })
+    await this.reread(this.pieces.filter((p) => !ids.includes(p.id)))
   }
   /** Removes whatever the log says was deleted, here or on another device. */
   sweep(): Promise<void> { return this.remove(this.gone()) }
 
   /** Pieces from a backup: new ones that haven't been deleted, sent on to the server too. */
   async import(all: unknown): Promise<number> {
-    const have = new Set(this.pieces.map((p) => p.id)), gone = this.gone()
-    const fresh = (Array.isArray(all) ? all : []).filter(wellFormedPiece).filter((p) => !have.has(p.id) && !gone.has(p.of)).map(clean)
+    const have = new Set(this.pieces.map((p) => p.id)), fresh = restorable(all, this.gone()).filter((p) => !have.has(p.id))
     if (!fresh.length) return 0
-    const tx = this.db.transaction(['pieces', 'outbox'], 'readwrite')
-    for (const p of fresh) { tx.objectStore('pieces').put(p); tx.objectStore('outbox').put('put' satisfies Op, p.id) }
-    await done(tx)
-    await this.reload()
+    await this.tx(['pieces', 'outbox'], 'readwrite', (tx) => {
+      for (const p of fresh) { tx.objectStore('pieces').put(p); tx.objectStore('outbox').put('put' satisfies Op, p.id) }
+      return done(tx)
+    })
+    await this.reread([...this.pieces, ...fresh])
     this.changed()
-    void this.push()
+    void this.push().catch(() => undefined)
     return new Set(fresh.map((p) => p.of)).size
   }
 
@@ -213,10 +262,11 @@ export class PieceStore {
   private async push(): Promise<void> {
     const remote = this.remote
     if (!remote) return
-    const tx = this.db.transaction(['outbox', 'pieces']), box = tx.objectStore('outbox')
-    const [ids, ops] = await Promise.all([req(box.getAllKeys()) as Promise<string[]>, req(box.getAll()) as Promise<Op[]>])
+    // The pieces as they're stored, not as this tab last saw them: another may just have written one.
+    const [ids, ops, pieces] = await this.tx(['outbox', 'pieces'], 'readonly', (tx) => { const box = tx.objectStore('outbox'); return Promise.all([req(box.getAllKeys()) as Promise<string[]>, req(box.getAll()) as Promise<Op[]>, req(tx.objectStore('pieces').getAll()) as Promise<Piece[]>]) })
+    if (this.remote !== remote) return
     ids.forEach((id, i) => {
-      const op = ops[i], piece = this.pieces.find((p) => p.id === id)
+      const op = ops[i], piece = pieces.find((p) => p.id === id)
       if (this.inflight.get(id) === op) return
       this.inflight.set(id, op)
       const over = () => { if (this.inflight.get(id) === op) this.inflight.delete(id) }
@@ -226,35 +276,44 @@ export class PieceStore {
   }
   /** The server has it. Only what it confirmed is crossed off: a piece deleted while it was being sent still has its delete to come. */
   private async settled(id: string, op: Op): Promise<void> {
-    const tx = this.db.transaction('outbox', 'readwrite'), box = tx.objectStore('outbox')
-    if ((await req(box.get(id))) === op) box.delete(id)
-    await done(tx)
-    this.pending = await req(this.db.transaction('outbox').objectStore('outbox').count())
+    this.pending = await this.tx(['outbox'], 'readwrite', async (tx) => {
+      const box = tx.objectStore('outbox')
+      if ((await req(box.get(id))) === op) box.delete(id)
+      const left = await req(box.count())
+      await done(tx)
+      return left
+    })
     this.emit()
   }
 
   /** After the log has been fetched: remove what's been deleted, send what's waiting, and fetch what other devices wrote. One at a time. Throws when offline. */
   sync(): Promise<void> {
-    this.syncing ??= this.syncNow().finally(() => { this.syncing = null })
-    return this.syncing
+    const { remote } = this
+    if (!remote) return Promise.resolve()
+    if (this.syncing?.remote === remote) return this.syncing.done
+    const done = this.syncNow(remote).finally(() => { if (this.syncing?.done === done) this.syncing = null })
+    this.syncing = { remote, done }
+    return done
   }
-  private async syncNow(): Promise<void> {
-    const remote = this.remote
-    if (!remote) return
+  private async syncNow(remote: PieceRemote): Promise<void> {
     await this.sweep()
-    void this.push()
-    const since = (await req(this.db.transaction('meta').objectStore('meta').get('syncedU') as IDBRequest<number | undefined>)) ?? null
+    void this.push().catch(() => undefined)
+    const since = (await this.tx(['meta'], 'readonly', (tx) => req(tx.objectStore('meta').get('syncedU') as IDBRequest<number | undefined>))) ?? null
     const got = await remote.fetchSince(since)
     if (this.remote !== remote) return
     const have = new Set(this.pieces.map((p) => p.id)), gone = this.gone(), found = got.pieces.filter(wellFormedPiece)
-    // Sent by a device that hadn't heard it was deleted: delete it again.
-    const back = found.filter((p) => gone.has(p.of)).map((p) => p.id), fresh = found.filter((p) => !gone.has(p.of) && !have.has(p.id))
-    const tx = this.db.transaction(['pieces', 'meta'], 'readwrite')
-    for (const p of fresh) tx.objectStore('pieces').put(clean(p))
-    tx.objectStore('meta').put(Math.max(got.maxU, since ?? 0), 'syncedU')
-    await done(tx)
-    if (back.length) { await this.queueDeletes(back); void this.push() } else if (fresh.length) await this.reload()
-    if (fresh.length || back.length) this.changed()
+    // Sent by a device that hadn't heard it was deleted: delete it again. In one step with where the fetch got to, since it isn't fetched twice.
+    const back = found.filter((p) => gone.has(p.of)).map((p) => p.id), fresh = found.filter((p) => !gone.has(p.of) && !have.has(p.id)).map(clean)
+    await this.tx(['pieces', 'outbox', 'meta'], 'readwrite', (tx) => {
+      for (const p of fresh) tx.objectStore('pieces').put(p)
+      for (const id of back) { tx.objectStore('pieces').delete(id); tx.objectStore('outbox').put('del' satisfies Op, id) }
+      tx.objectStore('meta').put(Math.max(got.maxU, since ?? 0), 'syncedU')
+      return done(tx)
+    })
+    if (!fresh.length && !back.length) return
+    await this.reread([...this.pieces.filter((p) => !back.includes(p.id)), ...fresh])
+    if (back.length) void this.push().catch(() => undefined)
+    this.changed()
   }
 }
 

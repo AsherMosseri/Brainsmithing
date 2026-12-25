@@ -17,12 +17,12 @@ import { MentalSession, sessionKey, type RunnerDeps, type SessionSnap, type View
 
 export const seedFor = (writer: string, d: Derived, now: Date) => `${writer}:${studyDay(now)}:${d.last?.id ?? 'none'}`
 
-/** Today's plan as Begin would start it. */
-export function previewPlan(d: Derived, sch: Schedulers, writer: string, now: Date): Plan {
+/** Today's plan as Begin would start it. `keeps`: the device has somewhere to keep writing; without it, a turn at writing would come up every time and be passed over. */
+export function previewPlan(d: Derived, sch: Schedulers, writer: string, now: Date, keeps = true): Plan {
   const s = settingsOf(d)
   // Wind-down (before bedtime) works like Pause for new tricks.
   const calm = isWindDown(now, s)
-  const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch, ftc: s.ftc, math: s.math, english: s.english, words: s.words, spelling: s.spelling, reading: s.reading, writing: s.writing, trivia: s.trivia }, rng(`${seedFor(writer, d, now)}:plan`))
+  const plan = planDay({ d, now, len: s.len, light: isLight(now, s), paused: s.paused || calm, sch, ftc: s.ftc, math: s.math, english: s.english, words: s.words, spelling: s.spelling, reading: s.reading, writing: s.writing && keeps, trivia: s.trivia }, rng(`${seedFor(writer, d, now)}:plan`))
   if (calm && !s.paused && plan.blocks.length) plan.line = `Winding down before bed, so nothing new tonight. ${plan.line}`
   return plan
 }
@@ -85,7 +85,7 @@ export async function openSession(store: EventStore, sch: Schedulers, inp: Input
   if (old) return { run: old, view: await old.resume(), resumed: true }
   const at = new Date(now())
   const seed = seedFor(store.writer, store.derived, at)
-  const plan = pick?.key === planKey(store.writer, store.derived, at) ? pick.plan : previewPlan(store.derived, sch, store.writer, at)
+  const plan = pick?.key === planKey(store.writer, store.derived, at) ? pick.plan : previewPlan(store.derived, sch, store.writer, at, store.pieces !== null)
   const run = new MentalSession(deps(store, sch, seed, inp, now), plan)
   return { run, view: await run.start(), resumed: false }
 }

@@ -29,6 +29,16 @@ export function MyWritingScreen() {
   const copy = async (text: string) => {
     try { await navigator.clipboard.writeText(text); setMsg('Copied.') } catch { setMsg('That didn’t copy. Press and hold the text to select it instead.') }
   }
+  if (!booted.store.pieces) {
+    return (
+      <div className="screen">
+        <Header at="mine" />
+        <h1 ref={heading} className="page-title" tabIndex={-1}>My writing</h1>
+        <p className="prose">This device didn’t open the place your writing is kept. Nothing has been deleted. Close the app, then open it again.</p>
+        <div className="hint-row"><button type="button" className="linkish" onClick={() => router.go('home')}>Back to today</button></div>
+      </div>
+    )
+  }
   const total = all.length === 1 ? '1 piece' : `${all.length} pieces`
   return (
     <div className="screen">

@@ -44,7 +44,8 @@ export const AGAIN_DAYS = 90
 export const STEP_UP = 3
 
 const marks = (d: Derived, id: string) => d.marks[id] ?? {}
-const lastDone = (d: Derived, id: string): number | undefined => marks(d, id).rebuilt ?? marks(d, id).placed
+/** The study day a task was last finished. */
+export const lastDone = (d: Derived, id: string): number | undefined => marks(d, id).rebuilt ?? marks(d, id).placed
 /** Tasks written, in the order they were. */
 export const finished = (d: Derived): string[] => Object.keys(d.marks).filter((id) => isTask(id) && d.marks[id].placed !== undefined).sort((a, b) => d.marks[a].placed! - d.marks[b].placed! || (a < b ? -1 : 1))
 /** Whether a piece has been finished today, in a session or outside one. */
