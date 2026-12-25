@@ -53,7 +53,7 @@ export const U04: Unit = {
         ],
         fix: [
           (r) => { const lo = r.int(1, 10), hi = lo + r.int(5, 20); return { ask: `Java won’t compile this. inside should be true from ${lo} to ${hi}. Fix the line that’s wrong.`, given: 'int x', cases: around(lo, hi), code: `«boolean inside = ${lo} <= x && x <= ${hi};¦boolean inside = ${lo} <= x <= ${hi};»\nSystem.out.println(inside);`, why: 'The first comparison gives true or false, and that can’t be compared with a number.' } },
-          (r) => { const [t, k] = r.pick([[60, 5], [60, 12], [48, 6], [40, 8], [90, 10]] as const); return { ask: `This stops with an error when n is 0. big should be false then. Fix the line that’s wrong.`, given: 'int n', cases: ['0', ...around(t / k)], code: `«boolean big = n != 0 && ${t} / n >= ${k};¦boolean big = ${t} / n >= ${k} && n != 0;»\nSystem.out.println(big);`, why: 'Java looks at the left side first. Asking about 0 there keeps it from ever dividing by it.' } },
+          (r) => { const [t, k] = r.pick([[60, 5], [60, 12], [48, 6], [40, 8], [90, 10]] as const); return { ask: `This stops with an error when n is 0. big should be false then. Fix the line that’s wrong.`, given: 'int n', cases: ['0', '1', ...around(t / k)], code: `«boolean big = n != 0 && ${t} / n >= ${k};¦boolean big = ${t} / n >= ${k} && n != 0;»\nSystem.out.println(big);`, why: 'Java looks at the left side first. Asking about 0 there keeps it from ever dividing by it.' } },
         ],
         says: [
           (r) => { const a = r.bool(), b = r.bool(), c = r.bool(); return { ask: 'What does this print?', code: `boolean a = ${a};\nboolean b = ${b};\nboolean c = ${c};\nSystem.out.println(a || b && c);`, why: '&& goes before ||, so it’s a, or both of b and c.' } },

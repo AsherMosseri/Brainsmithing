@@ -156,8 +156,9 @@ export const ROBOT: readonly string[] = [
   `public class ElapsedTime {
   private int from = Sim.ms;
   public void reset() { from = Sim.ms; }
-  public double seconds() { Sim.look(); return (Sim.ms - from) / 1000.0; }
-  public double milliseconds() { Sim.look(); return Sim.ms - from; }
+  public double seconds() { return milliseconds() / 1000.0; }
+  // A real clock is never read at an even number.
+  public double milliseconds() { Sim.look(); return Sim.ms - from + 0.4; }
   public String toString() { return String.format("%.4f seconds", seconds()); }
 }`,
   `public class Range {
@@ -276,7 +277,8 @@ export const ROBOT: readonly string[] = [
     String s = "";
     for (SimMotor m : motors) s += (s.isEmpty() ? "" : ", ") + m;
     for (SimServo v : servos) s += (s.isEmpty() ? "" : ", ") + v;
-    if (!screen.isEmpty()) s += (s.isEmpty() ? "screen: " : ", screen: ") + screen;
+    // With something to move, that's what counts, and a line on the screen besides is nobody's mistake.
+    if (s.isEmpty() && !screen.isEmpty()) return "screen: " + screen;
     return s.isEmpty() ? "nothing" : s;
   }
 }`,

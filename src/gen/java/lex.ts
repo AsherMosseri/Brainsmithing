@@ -34,8 +34,8 @@ export const KEYWORDS: ReadonlySet<string> = new Set(('abstract assert boolean b
 /** Longest first. ">" always stands alone, since "ArrayList<ArrayList<Integer>>" closes two lists; the parser joins neighbors. */
 const OPS = ['<<=', '...', '->', '::', '++', '--', '&&', '||', '==', '!=', '<=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<', '(', ')', '{', '}', '[', ']', ';', ',', '.', '@', '=', '<', '>', '!', '~', '?', ':', '+', '-', '*', '/', '%', '&', '|', '^']
 
-/** The same text with straight quotes and plain dashes and spaces. */
-export const straighten = (s: string): string => s.replace(/[“”„‟″]/g, '"').replace(/[‘’‚‛′]/g, "'").replace(/—/g, '--').replace(/[–−]/g, '-').replace(/…/g, '...').replace(/[\u00a0\u2007\u202f]/g, ' ')
+/** The same text with straight quotes and plain dashes and spaces, and without marks that can't be seen. */
+export const straighten = (s: string): string => s.replace(/[\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, '').replace(/[“”„‟″]/g, '"').replace(/[‘’‚‛′]/g, "'").replace(/—/g, '--').replace(/[–−]/g, '-').replace(/…/g, '...').replace(/[\u00a0\u2007\u202f]/g, ' ')
 
 const ESC: Record<string, string> = { n: '\n', t: '\t', b: '\b', r: '\r', f: '\f', '"': '"', "'": "'", '\\': '\\' }
 
@@ -94,6 +94,7 @@ export function lex(src: string): Tok[] {
       out.push({ k: 'char', v, pos, end: i })
       continue
     }
+    if (/^\\u+[0-9a-fA-F]{4}/.test(src.slice(i))) throw new JavaError(i, 'This page’s Java reader doesn’t know \\u outside quotes. It’s fine in real Java, so it isn’t counted. Try it another way.', 'beyond')
     const op = OPS.find((o) => src.startsWith(o, i))
     if (!op) throw new JavaError(i, `Java can’t read the character ${c} here.`)
     i += op.length

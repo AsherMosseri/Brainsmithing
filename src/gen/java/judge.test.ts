@@ -43,7 +43,7 @@ describe('judging', () => {
   })
   it('stops a loop that never ends, and names what stops a program', () => {
     expect(say(adding, 'while (true) total += 5;')).toMatch(/^miss: /)
-    expect(say(adding, 'while (total > 0) { }')).toBe('miss: With total = 1: it never ends, so it was stopped. / Wanted: total = 6')
+    expect(say(adding, 'while (total > 0) { }')).toBe('miss: With total = 1: it goes on and on, so it was stopped. / Wanted: total = 6')
     expect(say(adding, 'total += 5 / (total - 1);')).toMatch(/^miss: With total = 1: it stops with ArithmeticException \(\/ by zero\)\. \/ Line 1: A whole number was divided by zero\./)
   })
   it('never counts what it can’t read', () => {
@@ -51,13 +51,14 @@ describe('judging', () => {
   })
   it('asks for a form only where the question did, and then without a miss', () => {
     const p = line({ given: 'int n', cases: ['3', '8'], code: '«n++;»', run: 'System.out.println(n);', form: { has: ['++'], say: 'The question asks for the shortest form.' } })
-    expect(say(p, 'n = n + 1;')).toBe('slip: That works. The question asks for the shortest form.')
+    expect(say(p, 'n = n + 1;')).toBe('form: That works. / The question asks for the shortest form.')
     expect(say(p, 'n++;')).toBe('right'); expect(say(p, '++n;')).toBe('right')
   })
   it('holds a variable to the type it was asked for', () => {
     const p = line({ given: 'int a', cases: ['4'], code: '«double half = a / 2.0;»', run: 'System.out.println("half = " + half);', types: { half: 'double' } })
     expect(say(p, 'double half = a * 0.5;')).toBe('right')
-    expect(say(p, 'float half = a / 2.0f;')).toBe('miss: half is a float here, and it should be a double.')
+    expect(say(p, 'float half = a / 2.0f;')).toBe('form: That works, with another type. / half is a float here, and it should be a double.')
+    expect(say(p, 'int half = a / 2 + 1;')).toBe('miss: half is an int here, and it should be a double.')
   })
   it('takes a semicolon typed twice at the end of a line', () => {
     const p = made('blank', { ask: '', given: 'int n', cases: ['2', '3'], code: 'int m = «n * 2»;', run: 'System.out.println(m);' })

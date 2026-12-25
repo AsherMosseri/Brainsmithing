@@ -71,6 +71,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if (isPrim(t) || t === 'void') return t
     const g = /^([\w.]+)<(.*)>$/.exec(t)
     if (g) {
+      if (g[1].startsWith('java.')) beyond(pos, 'a class by its whole name')
       if (g[1] !== 'ArrayList' && g[1] !== 'List') { if (ELSEWHERE.has(g[1])) beyond(pos, g[1]); const n = findType(g[1]); return n ? fail(pos, `${g[1]} doesn’t take a type in < >.`) : unknownType(g[1], pos) }
       if (g[2] === '') return `${g[1]}<>`
       if (g[2].includes(',') && !g[2].includes('<')) return fail(pos, `${g[1]} holds one type of thing.`)
@@ -79,6 +80,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
       return `${g[1]}<${inner}>`
     }
     const parts = t.split('.')
+    if (parts[0] === 'java' && parts.length > 1) return beyond(pos, 'a class by its whole name')
     let n = findType(parts[0])
     for (const p of parts.slice(1)) { if (n === null) break; const m: string | null = nested(n, p); if (m === null) return ROBOT_TYPES.has(p) ? beyond(pos, p) : unknownType(p, pos, classes.has(n) ? [...classes.keys()].filter((c) => c.startsWith(`${n}.`)).map(lastName) : []); n = m }
     if (n === null) return unknownType(parts[0], pos)
@@ -198,7 +200,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     for (let s = scope; s; s = s.up) here.push(...s.names.keys())
     const fields = [...outers(cls)].flatMap((c) => allNames(c.name)), methods = [...outers(cls)].flatMap((c) => allMethods(c.name))
     const names = call ? methods : [...here, ...fields, ...typeNames(), 'System', 'true', 'false', 'null', 'this']
-    if (ELSEWHERE.has(id) || (call && cls.super && ROBOT_MORE.has(id))) beyond(pos, id)
+    if (ELSEWHERE.has(id) || (id === 'java' && !call) || (call && cls.super && ROBOT_MORE.has(id))) beyond(pos, id)
     const n = nearest(id, names)
     if (n) fail(pos, call ? `There’s no method named ${id}. There is ${n}.` : `Nothing here is named ${id}. There is ${n}.`, 'name')
     if (call && (here.includes(id) || fields.includes(id))) fail(pos, `${id} is a variable, not a method, so it takes no ( ).`)

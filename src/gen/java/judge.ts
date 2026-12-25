@@ -65,7 +65,7 @@ function attempt(p: Problem, a: Answer): { v: Verdict; stopped?: true } {
   /** The visible line a place is on, from 1, or null when it's out of sight. */
   const lineOf = (pos: number): number | null => (pos < w.from || pos > w.to ? null : w.src.slice(w.from, pos).split('\n').length)
   const at = (pos: number, say: string) => { const n = lineOf(pos); return n === null ? `The rest of the program, which isn’t shown, needs what this makes, and Java stops there. ${say}` : `Line ${n}: ${say}` }
-  const mine = (n: number): boolean => (p.kind === 'fix' ? n - 1 === a.edit?.line : (p.lines[p.kind === 'order' ? (a.order ?? p.start)[n - 1] : n - 1] ?? []).some((x) => typeof x !== 'string'))
+  const mine = (n: number): boolean => (p.kind === 'fix' ? n - 1 === a.edit?.line || n - 1 === p.bug!.line : (p.lines[p.kind === 'order' ? (a.order ?? p.start)[n - 1] : n - 1] ?? []).some((x) => typeof x !== 'string'))
   let t: Typed, ran: Ran[] = [], off = -1
   const want = wanted(p)
   try {
@@ -132,7 +132,7 @@ const article = (t: string) => (/^[aeiou]/i.test(t) ? `an ${t}` : `a ${t}`)
 /** What the learner's program did, for the first input where it went another way. */
 function told(p: Problem, got: Ran, want: Ran, i: number, at: (pos: number, say: string) => string): string[] {
   const given = inputs(p.draft, i), withs = given ? `With ${given}: ` : '', say: string[] = []
-  if (got.endless !== undefined) say.push(`${withs || ''}${given ? 'it' : 'It'} never ends, so it was stopped.`)
+  if (got.endless !== undefined) say.push(`${withs || ''}${given ? 'it' : 'It'} goes on and on, so it was stopped.`)
   else if (got.err && got.err.name !== want.err?.name) say.push(got.err.name === 'missing' ? 'A { or a } is off, and the program came apart.' : `${withs}${given ? 'it' : 'It'} stops with ${got.err.name}${got.err.msg ? ` (${got.err.msg})` : ''}.`, ...(got.err.name === 'missing' ? [] : [at(got.err.p, /^Unable to find/.test(got.err.msg ?? '') ? 'The robot’s configuration has no such device by that name.' : MEANS[got.err.name] ?? 'That’s where it stopped.')]))
   else if (want.err && !got.err) say.push(`${withs}${given ? 'it' : 'It'} should have stopped with ${want.err.name}, and it went on.`)
   const out = tidied(got.out, want.out), a = outText(want.out), b = got.endless === undefined ? outText(out) : cut(outText(out), 40)
