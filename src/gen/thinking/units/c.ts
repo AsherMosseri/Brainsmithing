@@ -350,7 +350,7 @@ A chart in an ad looks dramatic.
 = Where the side starts
 = What the steps along the bottom are
 - What colors were used ~ They can set a mood, but look at the numbers first.
-- Whether it’s in 3D ~ That’s next. A 3D chart is harder to read, but the side tells you more.
+- How big it’s printed ~ A big chart can be a fair one, and a small one can mislead.
 = What’s being counted
 > It takes ten seconds and saves you from most of them.
 @wrong total own

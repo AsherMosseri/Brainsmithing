@@ -126,7 +126,8 @@ test('the three open with no network, judge an answer there, and carry on after 
     await page.reload()
     await page.getByRole('button', { name: 'Go on with the lesson' }).click()
     await expect(verdict(page)).toHaveText('Right.')
-    await page.goto('/')
+    await page.getByRole('button', { name: /^Stop/ }).click()
+    await page.getByRole('button', { name: /^Today/ }).click()
   }
   await context.setOffline(false)
 })

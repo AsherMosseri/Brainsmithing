@@ -18,7 +18,7 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `data/lessons/*.json` | What each fact rests on, with the page it was read on. The app doesn't ship it |
 | `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
 
-The main file grew by 2.6 KB. Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
+The main file grew by 2.3 KB (0.8 compressed). Money is 102 KB (36 compressed), Clear thinking 134 (49) and How computers work 97 (36), with 15 (6) they share, and the list is 7 (4). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
 
 ## The kinds of question in the three plain subjects
 
@@ -83,7 +83,7 @@ A subject whose questions need a judge of their own, as Java's and Spanish's do,
 ## What the tests hold every written question to
 
 - Three kinds or more a skill, and twelve different questions or more.
-- An idea of 80 words at most. Short sentences, American spelling, and nobody called he or she.
+- An idea of 80 words at most. Short sentences, American spelling, and no pronoun for someone who gave none.
 - One of four has exactly four, a reason for each wrong one, and never "all of the above".
 - The right one isn't given away: it isn't much longer than the others, it isn't the only careful one, it doesn't repeat a word of the question that the others lack, and "always" and "never" aren't only in wrong ones.
 - The line that's off can be anywhere. "Every one that holds" can be one, two, three or more.
