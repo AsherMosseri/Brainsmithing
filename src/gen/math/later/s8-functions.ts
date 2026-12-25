@@ -142,7 +142,7 @@ const S802: Maker = {
     if (kind === 'put') { const cs = unpack<number[]>(p, 'cs'), c = n(p, 'c'); return cs.length === 3 ? [slip(-c * c + cs[1] * c + cs[2], 'A negative number squared is positive.'), slip(c * c - cs[1] * c + cs[2], 'Check the sign of the middle term: a negative input goes in with its sign.')] : [slip(-cs[0] * c + cs[1], 'Check the sign where the input goes in: a minus times a minus is a plus.'), slip(cs[0] * (c + cs[1]), 'Multiply by the input first, then add or subtract the other number.'), slip(cs[0] + c + cs[1], `Beside ${m('x')}, the number multiplies it.`)] }
     if (kind === 'solve') { const [a, b] = unpack<number[]>(p, 'cs'), v = a * n(p, 'c') + b; return [slip(a * v + b, `That puts ${N(v)} in as the input. It’s the output here: the question asks which input gives it.`), slip(-n(p, 'c'), SIGN)] }
     if (kind === 'two') { const [a, b, k, c, e] = ['a', 'b', 'k', 'c', 'e'].map((x) => n(p, x)); return [slip(a * c + b - e * e + k, 'A negative number squared is positive.'), slip(a * e + b + c * c + k, 'The inputs are the wrong way round. Each one goes in the function it’s written with.'), slip(a * c + b, 'That’s f alone. g’s output is still to add.')] }
-    if (kind === 'change') { const [k, u, v, a] = ['k', 'u', 'v', 'a'].map((x) => n(p, x)), w = u - v; return [slip(w * w + a * w + k, `That puts ${N(w)} in once. The two outputs have to be worked out apart, then subtracted.`), slip(v * v + a * v - u * u - a * u, 'That subtracts them the other way round.')] }
+    if (kind === 'change') { const [k, u, v, a] = ['k', 'u', 'v', 'a'].map((x) => n(p, x)), w = u - v; return [slip(w * w + a * w + k, `That puts ${N(w)} in once. The two outputs have to be worked out apart, then subtracted.`), slip(v * v + a * v - u * u - a * u, 'That subtracts them the other way around.')] }
     return []
   },
   mistakes(p): Mistake[] {
@@ -244,7 +244,7 @@ const S813: Maker = {
     if (tier === 1) {
       const [runs, x, y, off] = until((): [Run[], number, number, number | null] | null => {
         if (r.bool(0.5)) {
-          // Steps: one piece's end is filled where the next begins open, or the other way round.
+          // Steps: one piece's end is filled where the next begins open, or the other way around.
           const c = r.int(-1, 1), hs = r.shuffle([-4, -3, -2, -1, 1, 2, 3, 4]).slice(0, 3), left = r.bool(), at = [c - 3, c, c + 3], runs = hs.map((h, i): Run => ({ at: [[at[i], h], [i < 2 ? at[i + 1] : Math.min(4, c + 3), h]], ends: left ? ['dot', 'open'] : ['open', 'dot'] })).filter((q) => q.at[0][0] < q.at[1][0])
           const x = c, i = left ? 1 : 0
           return runs.length === 2 && Math.abs(hs[0] - hs[1]) > 1 ? [runs, x, hs[i], hs[1 - i]] : null

@@ -221,8 +221,8 @@ export interface Bell {
 export interface Venn { kind: 'venn'; names: [string, string]; parts: [string, string, string, string] }
 /** A spinner's parts, clockwise from the top: each one's size in degrees and its label. */
 export interface Spinner { kind: 'spinner'; parts: [size: number, text: string][]; /** Shaded ones, by place. */ shade?: number[] }
-/** One shape inside another, for a point picked at random: a rectangle or triangle by its width and height, a circle by its radius. */
-export type Shape = ['rectangle' | 'triangle', number, number] | ['circle', number]
+/** One shape inside another, for a point picked at random: a rectangle by its width and height, a circle by its radius. */
+export type Shape = ['rectangle', number, number] | ['circle', number]
 export interface Target { kind: 'target'; outer: Shape; inner: Shape; shade: 'inside' | 'outside'; unit: string }
 /** Rows of Pascal's triangle, the first of them numbered `from`. */
 export interface Pascal { kind: 'pascal'; from: number; rows: string[][] }

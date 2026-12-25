@@ -6,7 +6,7 @@
 import type { Rng } from '../../engine/rng.ts'
 import { norm } from '../dec.ts'
 import { algebra, D, end, F, fraction, isWhole, mistake, mixed, num, say, slip, until } from './build.ts'
-import { bringFigures } from '../../diagram/late.ts'
+import { bringChance, bringFigures } from '../../diagram/late.ts'
 import { bringMakers } from './late.ts'
 import type { Frame, Told } from './stories/kit.ts'
 import type { MathGenerator, Problem, Tier } from './types.ts'
@@ -16,10 +16,10 @@ export const STORY_MAX = 280
 
 let frames: Readonly<Record<string, readonly Frame[]>> | null = null
 let loading: Promise<void> | null = null
-/** Fetches the frames, and the problems about graphs, lines, triangles and circles, once; a failed try can be made again. Needed before any of those skills makes anything. */
+/** Fetches the frames, and the problems about graphs, lines, triangles, circles, data and chance, once; a failed try can be made again. Needed before any of those skills makes anything. */
 export function loadStories(): Promise<void> {
-  loading ??= Promise.all([import('./stories/index.ts'), import('./later/index.ts'), import('./later/geo/index.ts')])
-    .then(([s, m, g]) => { frames = s.FRAMES; bringFigures(g.FIGURES); bringMakers({ ...m.MAKERS, ...g.GEO_MAKERS }) }, (e: unknown) => { loading = null; throw e })
+  loading ??= Promise.all([import('./stories/index.ts'), import('./later/index.ts'), import('./later/geo/index.ts'), import('./later/chance/index.ts')])
+    .then(([s, m, g, c]) => { frames = s.FRAMES; bringFigures(g.FIGURES); bringChance(c.CHANCE_PICTURES); bringMakers({ ...m.MAKERS, ...g.GEO_MAKERS, ...c.CHANCE_MAKERS }) }, (e: unknown) => { loading = null; throw e })
   return loading
 }
 export function framesOf(id: string): readonly Frame[] {
@@ -70,9 +70,9 @@ export const storySkill = (meta: StoryMeta): MathGenerator => ({
 /** Marks a frame as asked, beside the prompts a session keeps: a story doesn't come back with other numbers. */
 export const frameKey = (p: Pick<Problem, 'tech' | 'params'>): string | null => (typeof p.params.frame === 'string' ? `${p.tech}#${p.params.frame}` : null)
 
-/** A story's prompt in two: what happens, and the question it ends with, with any algebra still marked. Null for any other prompt. */
+/** A story's prompt in two: what happens, and the question it ends with, with any algebra still marked. So is one that's made by code and marked as told. Null for any other prompt. */
 export function storyParts(p: Pick<Problem, 'params' | 'prompt' | 'math'>): { story: string; ask: string } | null {
-  if (typeof p.params.frame !== 'string') return null
+  if (typeof p.params.frame !== 'string' && !p.params.told) return null
   const text = p.math ?? p.prompt, cut = text.lastIndexOf('. ') + 1
   return cut > 0 ? { story: text.slice(0, cut), ask: text.slice(cut + 1) } : null
 }

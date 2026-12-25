@@ -167,7 +167,7 @@ const S806: Maker = {
   },
   mistakes(p) {
     const kind = str(p, 'kind'), s = slopeOf(p), h = n(p, 'h'), k = n(p, 'k')
-    if (kind === 'read') return [mistake(pt(-h, -k), 'The form takes h and k away, so both signs are the other way round.'), mistake(pt(k, h), 'Those are swapped. h goes with x and comes first.'), mistake(pt(-h, k), 'Check the sign of h: the form takes it away.'), mistake(pt(h, -k), 'Check the sign of k: the form takes it away.')]
+    if (kind === 'read') return [mistake(pt(-h, -k), 'The form takes h and k away, so both signs are the other way around.'), mistake(pt(k, h), 'Those are swapped. h goes with x and comes first.'), mistake(pt(-h, k), 'Check the sign of h: the form takes it away.'), mistake(pt(h, -k), 'Check the sign of k: the form takes it away.')]
     if (kind === 'make') return [mistake(pointSlope(s, -h, -k), 'The form takes the coordinates away. Check both signs.'), mistake(pointSlope(s, k, h), 'The coordinates are swapped. The first number goes with x.'), mistake(pointSlope(s, -h, k), 'Check the sign beside x: the form takes h away.'), mistake(pointSlope(s, h, -k), 'Check the sign beside y: the form takes k away.')]
     if (kind === 'at') return []
     const c = fmul(s, frac(-h)), at = (v: Frac) => yIs(s, v)

@@ -80,7 +80,9 @@ export const MAP_FILE = fileURLToPath(new URL('../data/math/skills.json', import
 export const FIRST_EDGES = JSON.parse(readFileSync(new URL('../data/math/first-edges.json', import.meta.url), 'utf8')) as Edges
 /** The edges among the 119 skills that were live in fold version 11: every one of the first 37's is in here too (decision 221). */
 export const EDGES_119 = JSON.parse(readFileSync(new URL('../data/math/edges-119.json', import.meta.url), 'utf8')) as Edges
-/** The edges among all 149 skills that were live in fold version 12, with every one from before. They stay whatever joins the graph (decision 232). */
+/** The edges among the 149 skills that were live in fold version 12 (decision 232). */
+export const EDGES_149 = JSON.parse(readFileSync(new URL('../data/math/edges-149.json', import.meta.url), 'utf8')) as Edges
+/** The edges among all 182 skills that were live in fold version 13, with every one from before. They stay whatever joins the graph (decision 245). */
 export const LIVE_EDGES = JSON.parse(readFileSync(new URL('../data/math/live-edges.json', import.meta.url), 'utf8')) as Edges
 export const SHIPPED_FILE = fileURLToPath(new URL('../src/gen/math/skills.gen.json', import.meta.url))
 export const readMap = (): SkillMap => JSON.parse(readFileSync(MAP_FILE, 'utf8')) as SkillMap

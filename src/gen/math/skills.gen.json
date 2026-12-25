@@ -1,5 +1,5 @@
 {
-"strands": {"s1":"Whole numbers","s2":"Fractions, decimals and percents","s3":"Ratios","s4":"Integers and the number system","s5":"Expressions and simple equations","s6":"Exponents and radicals","s7":"Linear equations","s8":"Functions and lines","s9":"Systems of equations","s10":"Polynomials","s11":"Quadratics","s17":"Measuring shapes","s18":"Triangles and proof","s19":"Transformations and coordinates","s20":"Right-triangle trig and circles","s22":"Statistics"},
+"strands": {"s1":"Whole numbers","s2":"Fractions, decimals and percents","s3":"Ratios","s4":"Integers and the number system","s5":"Expressions and simple equations","s6":"Exponents and radicals","s7":"Linear equations","s8":"Functions and lines","s9":"Systems of equations","s10":"Polynomials","s11":"Quadratics","s17":"Measuring shapes","s18":"Triangles and proof","s19":"Transformations and coordinates","s20":"Right-triangle trig and circles","s22":"Statistics","s23":"Probability and counting"},
 "skills": [
   {"id":"ma.s1.01","title":"Place value and rounding","strand":"s1","course":"pre-alg","prereqs":[]},
   {"id":"ma.s1.02","title":"Comparing whole numbers","strand":"s1","course":"pre-alg","prereqs":[{"id":"ma.s1.01","w":0.5}]},
@@ -182,6 +182,27 @@
   {"id":"ma.s22.04","title":"Quartiles and box plots","strand":"s22","course":"stats","prereqs":[{"id":"ma.s22.02","w":0.5}]},
   {"id":"ma.s22.05","title":"Outliers","strand":"s22","course":"stats","prereqs":[{"id":"ma.s2.14","w":0.35},{"id":"ma.s22.04","w":0.5}]},
   {"id":"ma.s22.06","title":"Average distance from the mean","strand":"s22","course":"stats","prereqs":[{"id":"ma.s4.01","w":0.1},{"id":"ma.s4.08","w":0.1},{"id":"ma.s22.02","w":0.7}]},
-  {"id":"ma.s22.17","title":"Weighted averages","strand":"s22","course":"stats","prereqs":[{"id":"ma.s2.19","w":0.35},{"id":"ma.s22.02","w":0.7}]}
+  {"id":"ma.s22.07","title":"Shape, center and spread","strand":"s22","course":"stats","prereqs":[{"id":"ma.s22.03","w":0.5},{"id":"ma.s22.04","w":0.5},{"id":"ma.s22.06","w":0.1}]},
+  {"id":"ma.s22.08","title":"Two-way tables","strand":"s22","course":"stats","prereqs":[{"id":"ma.s2.18","w":0.5}]},
+  {"id":"ma.s22.09","title":"Scatter plots","strand":"s22","course":"stats","prereqs":[{"id":"ma.s4.06","w":0.5}]},
+  {"id":"ma.s22.10","title":"Lines of fit and residuals","strand":"s22","course":"stats","prereqs":[{"id":"ma.s8.11","w":0.5},{"id":"ma.s22.09","w":0.7}]},
+  {"id":"ma.s22.14","title":"The normal distribution and z-scores","strand":"s22","course":"stats","prereqs":[{"id":"ma.s2.14","w":0.35},{"id":"ma.s22.06","w":0.1},{"id":"ma.s22.07","w":0.1}]},
+  {"id":"ma.s22.17","title":"Weighted averages","strand":"s22","course":"stats","prereqs":[{"id":"ma.s2.19","w":0.35},{"id":"ma.s22.02","w":0.7}]},
+  {"id":"ma.s23.01","title":"Simple probability","strand":"s23","course":"stats","prereqs":[{"id":"ma.s2.03","w":0.5},{"id":"ma.s2.18","w":0.35}]},
+  {"id":"ma.s23.02","title":"Experimental and theoretical chance","strand":"s23","course":"stats","prereqs":[{"id":"ma.s23.01","w":0.7}]},
+  {"id":"ma.s23.03","title":"Tree diagrams and compound events","strand":"s23","course":"stats","prereqs":[{"id":"ma.s23.01","w":0.7}]},
+  {"id":"ma.s23.04","title":"The counting principle","strand":"s23","course":"stats","prereqs":[{"id":"ma.s1.05","w":0.35}]},
+  {"id":"ma.s23.05","title":"Permutations","strand":"s23","course":"stats","prereqs":[{"id":"ma.s23.04","w":0.7}]},
+  {"id":"ma.s23.06","title":"Combinations","strand":"s23","course":"stats","prereqs":[{"id":"ma.s23.05","w":0.7}]},
+  {"id":"ma.s23.07","title":"Independent and dependent events","strand":"s23","course":"stats","prereqs":[{"id":"ma.s2.09","w":0.5},{"id":"ma.s23.03","w":0.5}]},
+  {"id":"ma.s23.08","title":"Conditional probability","strand":"s23","course":"stats","prereqs":[{"id":"ma.s22.08","w":0.1},{"id":"ma.s23.07","w":0.5}]},
+  {"id":"ma.s23.09","title":"The addition rule","strand":"s23","course":"stats","prereqs":[{"id":"ma.s2.07","w":0.35},{"id":"ma.s23.01","w":0.5}]},
+  {"id":"ma.s23.10","title":"Complements and “at least one”","strand":"s23","course":"stats","prereqs":[{"id":"ma.s23.07","w":0.7}]},
+  {"id":"ma.s23.11","title":"Expected value","strand":"s23","course":"stats","prereqs":[{"id":"ma.s22.17","w":0.5},{"id":"ma.s23.01","w":0.5}]},
+  {"id":"ma.s23.12","title":"Geometric probability","strand":"s23","course":"stats","prereqs":[{"id":"ma.s17.09","w":0.5},{"id":"ma.s23.01","w":0.5}]},
+  {"id":"ma.s23.13","title":"Binomial probability","strand":"s23","course":"stats","prereqs":[{"id":"ma.s6.01","w":0.1},{"id":"ma.s23.06","w":0.7},{"id":"ma.s23.07","w":0.5}]},
+  {"id":"ma.s23.14","title":"Bayes and base rates","strand":"s23","course":"stats","prereqs":[{"id":"ma.s23.08","w":0.7}]},
+  {"id":"ma.s23.15","title":"Counting with restrictions","strand":"s23","course":"stats","prereqs":[{"id":"ma.s23.06","w":0.7}]},
+  {"id":"ma.s23.16","title":"Pascal’s triangle","strand":"s23","course":"stats","prereqs":[{"id":"ma.s1.14","w":0.1},{"id":"ma.s23.06","w":0.35}]}
 ]
 }

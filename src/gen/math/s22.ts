@@ -6,6 +6,7 @@ import { TICKS_PER_LABEL } from '../../diagram/say.ts'
 import type { Chart } from '../../diagram/types.ts'
 import type { Rng } from '../../engine/rng.ts'
 import { drawn, end, frac, list, n, num, S, say, scaled, slip, str, until, words } from './build.ts'
+import { lateAll } from './late.ts'
 import type { MathGenerator, Problem, Slip, Step } from './types.ts'
 
 const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0)
@@ -292,4 +293,13 @@ const S2217: MathGenerator = {
   },
 }
 
-export const S22: readonly MathGenerator[] = [S2201, S2202, S2203, S2204, S2205, S2206, S2217]
+// The rest of the strand loads with a session (later/chance/s22.ts).
+export const S22: readonly MathGenerator[] = [
+  S2201, S2202, S2203, S2204, S2205, S2206,
+  lateAll('ma.s22.07', 1, [16, 50, 25], [['shape', 'one value moves'], ['mean and median', 'without the far one'], ['which numbers', 'where the mean is', 'two sets']]),
+  lateAll('ma.s22.08', 1, [12, 22, 40], [['one count', 'missing count'], ['percent of all', 'percent of a group'], ['the other way around', 'two groups compared', 'if there were no link']]),
+  lateAll('ma.s22.09', 1, [12, 20, 25], [['what pattern', 'one dot', 'how many past'], ['two dots', 'the odd one out', 'in one corner'], ['how strong', 'in words']]),
+  lateAll('ma.s22.10', 1, [18, 28, 35], [['predict', 'read the line'], ['residual', 'residual from the plot'], ['back to the actual', 'from two points', 'which line', 'what it means']]),
+  lateAll('ma.s22.14', 1, [15, 25, 45], [['z-score', 'around the middle'], ['decimal z-score', 'back from z', 'one side'], ['between two values', 'how many', 'which is higher', 'find the spread']]),
+  S2217,
+]

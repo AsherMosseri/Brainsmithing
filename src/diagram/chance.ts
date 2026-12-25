@@ -145,7 +145,7 @@ function spinnerWords(d: Spinner): string {
 const spread = (x: Shape): [number, number] => (x[0] === 'circle' ? [2 * x[1], 2 * x[1]] : [x[1], x[2]])
 const outlineOf = (x: Shape, k: number): XY[] => {
   const [w, h] = spread(x).map((n) => (n * k) / 2)
-  return x[0] === 'circle' ? arcPoints([0, 0], w, h, 0, 360, 4).slice(0, -1) : x[0] === 'triangle' ? [[-w, h], [w, h], [0, -h]] : [[-w, h], [w, h], [w, -h], [-w, -h]]
+  return x[0] === 'circle' ? arcPoints([0, 0], w, h, 0, 360, 4).slice(0, -1) : [[-w, h], [w, h], [w, -h], [-w, -h]]
 }
 function target(s: Sketch, d: Target) {
   const [w, h] = spread(d.outer), k = Math.min((s.w - 90) / w, (s.h - 24) / h), outer = outlineOf(d.outer, k), inner = outlineOf(d.inner, k), size = (n: number) => `${whole(n)} ${d.unit}`
@@ -153,15 +153,13 @@ function target(s: Sketch, d: Target) {
   s.path(inner, { fill: d.shade === 'outside' ? 'paper' : 'shade' })
   const [iw, ih] = spread(d.inner).map((n) => n * k)
   if (d.outer[0] === 'circle') { const r = d.outer[1] * k; s.dot([0, 0], 2.5); s.line([0, 0], toward(130, r), 'thin'); s.label(size(d.outer[1]), toward(130, r), [130, 150, 110], { gap: 5, reach: 9 }) }
-  else { s.edge(size(d.outer[1]), outer[0], outer[1]); if (d.outer[0] === 'rectangle') s.edge(size(d.outer[2]), outer[1], outer[2]) }
+  else { s.edge(size(d.outer[1]), outer[0], outer[1]); s.edge(size(d.outer[2]), outer[1], outer[2]) }
   if (d.inner[0] === 'circle') { s.line([0, 0], [iw / 2, 0], 'mark'); s.dot([0, 0], 2.5); s.label(size(d.inner[1]), [[iw / 4, 0], [iw / 8, 0], [0, 0]], [UP, DOWN], { gap: 4, reach: 3 }) }
-  else if (d.inner[0] === 'rectangle') { s.label(size(d.inner[1]), [0, ih / 2], [UP, DOWN], { gap: 4, reach: 3 }); s.label(size(d.inner[2]), [-iw / 2, 0], [LEFT, RIGHT], { gap: 4, reach: 3 }) }
-  // A triangle here always reaches from side to side and from the bottom to the top, so the rectangle's labels are its own as well.
+  else { s.label(size(d.inner[1]), [0, ih / 2], [UP, DOWN], { gap: 4, reach: 3 }); s.label(size(d.inner[2]), [-iw / 2, 0], [LEFT, RIGHT], { gap: 4, reach: 3 }) }
 }
-const shapeName = (x: Shape, unit: string): string => (x[0] === 'circle' ? `circle with a radius of ${whole(x[1])} ${unit}` : x[1] === x[2] && x[0] === 'rectangle' ? `square, ${whole(x[1])} ${unit} on each side,` : `${x[0]} ${whole(x[1])} ${unit} wide and ${whole(x[2])} ${unit} tall`)
+const shapeName = (x: Shape, unit: string): string => (x[0] === 'circle' ? `circle with a radius of ${whole(x[1])} ${unit}` : x[1] === x[2] ? `square with sides of ${whole(x[1])} ${unit}` : `${x[0]} ${whole(x[1])} ${unit} wide and ${whole(x[2])} ${unit} tall`)
 const targetWords = (d: Target): string => {
-  const middle = d.inner[0] === 'triangle' ? 'inside it, as wide and as tall as the rectangle' : 'inside it'
-  return `A ${shapeName(d.outer, d.unit)}${/,$/.test(shapeName(d.outer, d.unit)) ? '' : ','} with a ${shapeName(d.inner, d.unit).replace(/,$/, '')} ${middle}. The part ${d.shade === 'inside' ? `inside the ${d.inner[0] === d.outer[0] ? 'smaller one' : d.inner[0] === 'rectangle' && d.inner[1] === d.inner[2] ? 'square' : d.inner[0]}` : 'between the two'} is shaded.`
+  return `A ${shapeName(d.outer, d.unit)}. Inside it is a ${shapeName(d.inner, d.unit)}. The part ${d.shade === 'inside' ? `inside the ${d.inner[0] === d.outer[0] ? 'smaller one' : d.inner[0] === 'rectangle' && d.inner[1] === d.inner[2] ? 'square' : d.inner[0]}` : 'between the two'} is shaded.`
 }
 
 // ---------- Pascal's triangle ----------

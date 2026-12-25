@@ -117,7 +117,7 @@ const S703: MathGenerator = {
   idea: 'Sometimes the letter disappears when you solve. If what’s left is false, like 3 = 7, no number works. If it’s always true, like 5 = 5, every number works. It happens when both sides have the same number of `x`s.',
   gen(r, tier) {
     if (tier === 2) {
-      // Asked the other way round, for a number: a button would be too easy to guess.
+      // Asked the other way around, for a number: a button would be too easy to guess.
       const a = r.int(2, 6), b = r.int(1, 5), c = signed(r, 1, 9)
       if (r.bool()) { const d = until(() => { const d = signed(r, 1, 20); return d !== a * c ? d : null }); return num(this.id, tier, { kind: 'none', a, b, c, d }, `For what number k does ${m(`${a}${br(side(b, c))} = kx ${signOf(d)} ${Math.abs(d)}`)} have no solution?`, a * b) }
       return num(this.id, tier, { kind: 'all', a, b, c, d: a * c }, `For what number k is ${m(`${a}${br(`${term(b, 'x')} + k`)} = ${side(a * b, a * c)}`)} true for every ${m('x')}?`, c)
@@ -130,7 +130,7 @@ const S703: MathGenerator = {
     })
     const text = kind === 'none' ? NO_SOLUTION : kind === 'all' ? ALL_REALS : N(x)
     if (tier === 1) {
-      // For "all", one side is written as brackets, or the terms the other way round.
+      // For "all", one side is written as brackets, or the terms the other way around.
       const brackets = kind === 'all' && r.bool()
       return algebra(this.id, tier, { kind, a: brackets ? a * 1 : a, b: brackets ? a * b : b, c, d: brackets ? a * b : d, x, l: brackets ? 'group' : 'plain', q: b }, brackets ? ask(`${a}${br(side(1, b))}`, side(a, a * b)) : ask(side(a, b), kind === 'all' ? `${N(b)} + ${term(a, 'x')}` : side(c, d)), text, 'solution')
     }

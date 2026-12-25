@@ -45,12 +45,14 @@ export interface Way {
   same?(v: Vals, p: Problem): readonly (number | string)[]
   /** An example of one gives away the next one’s answer, so after it the next problem may be of any kind shown so far. */
   tells?: true
+  /** A situation and then a question, laid out as a story is. It can be longer than other prompts. */
+  told?: true
   steps(v: Vals, p: Problem): string[]
   slips?(v: Vals, p: Problem): Wrong[]
 }
 
-function build(id: string, tier: Tier, kind: string, a: Ask, r: R): Problem {
-  const v = { kind, ...a.v }, p = 'num' in a ? num(id, tier, v, a.q, a.num) : 'raw' in a ? toRound(num(id, tier, v, a.q, rounded(a.raw, a.places)), a.raw, a.places) : 'frac' in a ? fraction(id, tier, v, a.q, a.frac)
+function build(id: string, tier: Tier, { kind, told }: Way, a: Ask, r: R): Problem {
+  const v = { kind, ...(told ? { told: 1 } : {}), ...a.v }, p = 'num' in a ? num(id, tier, v, a.q, a.num) : 'raw' in a ? toRound(num(id, tier, v, a.q, rounded(a.raw, a.places)), a.raw, a.places) : 'frac' in a ? fraction(id, tier, v, a.q, a.frac)
     : 'yes' in a ? yesNo(id, tier, v, a.q, a.yes) : 'spot' in a ? spot(id, tier, v, a.q, ...a.spot) : 'right' in a ? pick(r, id, tier, v, a.q, a.right, a.wrong)
       : algebra(id, tier, v, a.q, a.text, a.form, a.letters)
   if ('exact' in a && a.exact && p.answer.kind === 'math') p.answer.exact = true
@@ -70,7 +72,7 @@ export function skill(id: string, when: string, idea: string, ways: readonly Way
       const here = ways.filter((w) => w.at[tier - 1]), total = here.reduce((s, w) => s + w.at[tier - 1], 0)
       let k = r.int(1, total)
       const w = here.find((x) => (k -= x.at[tier - 1]) <= 0)!
-      return build(id, tier, w.kind, until(() => { const a = w.make(r, tier); return w.tight && a.fig && picture(a.fig).crowded.length ? null : a }), r)
+      return build(id, tier, w, until(() => { const a = w.make(r, tier); return w.tight && a.fig && picture(a.fig).crowded.length ? null : a }), r)
     },
     steps(p) { const lines = wayOf(p).steps(vals(p), p); return lines.map((t, i) => (i === lines.length - 1 ? end(t, p) : say(t))) },
     slips: (p): Slip[] => (p.answer.kind === 'math' ? [] : wrong(p).flatMap(([v, note]) => (typeof v === 'string' ? [] : Array.isArray(v) ? [{ ...slip(v[0], note), up: frac(v[1]) }] : typeof v === 'number' && !Number.isInteger(v) ? [] : [slip(v, note)]))),

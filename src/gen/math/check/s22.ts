@@ -76,7 +76,7 @@ export const CHECK_S22: Record<string, Checker> = {
   ]),
   'ma.s22.05': (p) => read(p, [
     [/^The quartiles are (\d+) and (\d+)\. What is 1\.5 times the interquartile range\?$/, (a, b) => fmul(LIMIT, fsub(calc(b), calc(a)))],
-    // Five halves of the upper quartile less three halves of the lower one, and the other way round.
+    // Five halves of the upper quartile less three halves of the lower one, and the other way around.
     [/^The quartiles are (\d+) and (\d+)\. (Above|Below) what number is a value an outlier\?$/, (a, b, w) => { const [x, y] = w === 'Above' ? [calc(b), calc(a)] : [calc(a), calc(b)]; return fsub(fmul(frac(5, 2), x), fmul(LIMIT, y)) }],
     [/^How many outliers are in (.+)\?$/, (list) => { const xs = data(list), [a, b] = quartiles(xs), far = fmul(LIMIT, fsub(b, a)); return count(xs, (x) => fcmp(fsub(a, x), far) > 0 || fcmp(fsub(x, b), far) > 0) }],
   ]),

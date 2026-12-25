@@ -11,8 +11,8 @@ import { feq, frac, fsub, fdiv, type Frac } from '../../frac.ts'
 export interface Point { value: Frac; up: Frac }
 /** A number, a yes or no, a point, the name of one of four choices, or for an algebra answer a test of it: answers can be written many ways, so the checker says whether one is right. */
 export type Truth = Frac | boolean | string | Point | ((answer: string) => boolean)
-/** `picture` is what a screen reader says for the problem's diagram, or for each graph to choose from; empty when there is none. */
-export type Checker = (prompt: string, picture: string) => Truth
+/** `picture` is what a screen reader says for the problem's diagram, or for each graph to choose from; empty when there is none. `choices` are the ones on screen, for a question that can't be answered without them. */
+export type Checker = (prompt: string, picture: string, choices?: readonly string[]) => Truth
 export const isPoint = (t: Truth): t is Point => typeof t === 'object' && 'up' in t
 
 /** Plain spaces, and no thousands commas (a comma before a space stays: it separates a list). */

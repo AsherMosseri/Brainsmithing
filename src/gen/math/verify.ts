@@ -38,7 +38,8 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (!Number.isFinite(p.b)) err('b is not finite')
   if (p.decoy) err('math has no decoys')
   const text = (raw: string, what: string) => {
-    const s = plainText(raw)
+    // A factorial, the one use for "!" here.
+    const s = plainText(raw).replace(/(?<=\d)!/g, '')
     if (BROKEN.test(p.answer.kind === 'math' && p.answer.form === 'slope' ? s.replace(/\b(is|say) undefined\b/g, '$1') : s)) err(`${what} is malformed: ${s}`)
     if (!GLYPHS.test(s)) err(`${what} has a character the fonts lack: ${s}`)
     if (/bracket/i.test(s)) err(`${what} says bracket, not parentheses: ${s}`)
@@ -57,7 +58,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
 
   // 1. The answer, worked out again from the words on screen.
   let right: ReturnType<Checker>
-  try { right = truth(p.prompt, wordsOf(p)) } catch (e) { err(String(e)); return errs }
+  try { right = truth(p.prompt, wordsOf(p), p.answer.kind === 'choice' ? p.answer.options.map((o) => o.text) : undefined) } catch (e) { err(String(e)); return errs }
   const a = p.answer
   if (a.kind === 'math' || typeof right === 'function') {
     if (a.kind !== 'math' || typeof right !== 'function' || !right(a.text)) err(`the answer ${a.kind === 'math' ? a.text : a.kind} is wrong`)
@@ -157,7 +158,7 @@ function verifyOne(p: Problem, d: Diagram, wide = WIDTH): string[] {
   if (BROKEN.test(words) || !GLYPHS.test(words)) err(`its words are malformed: ${words}`)
   if (words.length > (d.kind === 'grid' && d.curve && d.lines ? 760 : 540)) err(`its words are ${words.length} characters`)
   // The scale's own numbers are counted in the words, not listed.
-  const scaled = d.kind === 'grid' || d.kind === 'protractor' || d.kind === 'chart'
+  const scaled = d.kind === 'grid' || d.kind === 'protractor' || d.kind === 'chart' || d.kind === 'scatter'
   for (const m of pic.marks) {
     if (m.t !== 'text') continue
     if (m.size < SMALL) err(`"${m.text}" is too small`)
