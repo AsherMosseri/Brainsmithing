@@ -270,7 +270,7 @@ describe('fold inputs', () => {
   it('pins the skill graph to FOLD_VERSION (change an edge or weight: bump FOLD_VERSION and update this pin)', async () => {
     const { GRAPH } = await import('../subjects/graph.ts')
     const { HOP_DECAY, MIN_CREDIT } = await import('./graph.ts')
-    const first = (await import('../../data/math/first-edges.json')).default, live = (await import('../../data/math/live-edges.json')).default
+    const first = (await import('../../data/math/first-edges.json')).default, second = (await import('../../data/math/edges-119.json')).default, live = (await import('../../data/math/live-edges.json')).default
     const pin = (of: (id: string) => boolean) => {
       const edges = [...GRAPH.prereqs].filter(([id]) => of(id)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.filter((e) => of(e.id)).map((e) => `${e.id}:${e.w}`).join(',')}`)
       const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
@@ -280,9 +280,9 @@ describe('fold inputs', () => {
     }
     expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
     // Mental math's part is what it was in version 8, before math joined the graph.
-    // The edges among the 37 math skills of version 9 are what they were then, and those among the 119 of version 11 too.
-    expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
-      .toEqual({ FOLD_VERSION: 12, mental: '5a319e0e', first: '41b332a5', live: 'd8a07548', math: '156dddcc', english: 'bfa7eda6' })
+    // The edges among the 37 math skills of version 9 are what they were then, and so are those among the 119 of version 11 and the 149 of version 12.
+    expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), second: pin((id) => id in second), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
+      .toEqual({ FOLD_VERSION: 13, mental: '5a319e0e', first: '41b332a5', second: 'd8a07548', live: '156dddcc', math: '77883bda', english: 'bfa7eda6' })
   })
 })
 
@@ -300,11 +300,11 @@ describe('math joining the log', () => {
   })
 
   type Edges = Record<string, Record<string, number>>
-  /** The math skills there were at an earlier version of the fold, with the edges they had among them: 37 in version 9, 119 in version 11. */
-  const EARLIER = { 37: async () => (await import('../../data/math/first-edges.json')).default as unknown as Edges, 119: async () => (await import('../../data/math/live-edges.json')).default as unknown as Edges }
-  const SIZES = [37, 119] as const
+  /** The math skills there were at an earlier version of the fold, with the edges they had among them: 37 in version 9, 119 in version 11, 149 in version 12. */
+  const EARLIER = { 37: async () => (await import('../../data/math/first-edges.json')).default as unknown as Edges, 119: async () => (await import('../../data/math/edges-119.json')).default as unknown as Edges, 149: async () => (await import('../../data/math/live-edges.json')).default as unknown as Edges }
+  const SIZES = [37, 119, 149] as const
   /** Those skills and mental math: the graph of that version. */
-  const earlierGraph = async (size: 37 | 119) => {
+  const earlierGraph = async (size: (typeof SIZES)[number]) => {
     const { SKILLS } = await import('../subjects/mental/catalog.ts')
     const { buildGraph } = await import('./graph.ts')
     const first = Object.entries(await EARLIER[size]())

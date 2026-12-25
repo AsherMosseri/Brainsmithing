@@ -6,6 +6,7 @@ import type { Corner, Diagram, Flat, Solid } from '../../diagram/types.ts'
 import { cmp, dec } from '../dec.ts'
 import type { Rng } from '../../engine/rng.ts'
 import { D, dadd, ddiv, dmul, drawn, end, frac, list, n, num, S, say, scaled, slip, str, until, yesNo, type Dec } from './build.ts'
+import { storySkill } from './story.ts'
 import type { MathGenerator, Slip } from './types.ts'
 
 const UNITS = { cm: 'centimeters', m: 'meters', in: 'inches', ft: 'feet' } as const
@@ -611,4 +612,12 @@ const S1716: MathGenerator = {
   },
 }
 
-export const S17: readonly MathGenerator[] = [S1702, S1703, S1704, S1705, S1706, S1707, S1708, S1709, S1710, S1712, S1713, S1714, S1716]
+// ---------- 17.17 Density and geometric models ----------
+
+const S1717 = storySkill({
+  id: 'ma.s17.17', v: 1, kinds: [['how many in all', 'density'], ['mass of a box', 'size from the total'], ['something round']], softTime: [35, 60, 85],
+  when: 'Working with how much there is in each unit of area or volume.',
+  idea: 'Density is how much there is in each unit of space: people for each square mile, or grams for each cubic centimeter. Density × size gives the total, and the total ÷ size gives the density. When the size isn’t given, find the area or the volume first, from a shape that’s close to the real thing.',
+})
+
+export const S17: readonly MathGenerator[] = [S1702, S1703, S1704, S1705, S1706, S1707, S1708, S1709, S1710, S1712, S1713, S1714, S1716, S1717]

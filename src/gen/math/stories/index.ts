@@ -2,9 +2,11 @@
 
 import type { Frame } from './kit.ts'
 import { S107, S115 } from './s1.ts'
+import { S1717 } from './s17-density.ts'
 import { S212 } from './s2-fractions.ts'
 import { S220, S221 } from './s2-percents.ts'
 import { S306, S308, S310 } from './s3-parts.ts'
+import { S2005 } from './s20-heights.ts'
 import { S303, S309 } from './s3-rates.ts'
 import { S510 } from './s5-equations.ts'
 import { S501 } from './s5-words.ts'
@@ -18,4 +20,5 @@ export const FRAMES: Readonly<Record<string, readonly Frame[]>> = {
   'ma.s2.12': S212, 'ma.s2.20': S220, 'ma.s2.21': S221,
   'ma.s3.03': S303, 'ma.s3.06': S306, 'ma.s3.08': S308, 'ma.s3.09': S309, 'ma.s3.10': S310,
   'ma.s5.01': S501, 'ma.s5.10': S510, 'ma.s7.09': S709, 'ma.s7.10': S710, 'ma.s8.11': S811, 'ma.s9.05': S905,
+  'ma.s17.17': S1717, 'ma.s20.05': S2005,
 }

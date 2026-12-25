@@ -17,16 +17,19 @@ import { S9 } from './s9.ts'
 import { S10 } from './s10.ts'
 import { S11 } from './s11.ts'
 import { S17 } from './s17.ts'
+import { S18 } from './s18.ts'
+import { S19 } from './s19.ts'
+import { S20 } from './s20.ts'
 import { S22 } from './s22.ts'
 import type { MathGenerator, Problem, Tier } from './types.ts'
 
 /** Every generator, in map order whichever file it's in. */
 const PLACE = new Map(MATH_SKILLS.map((s, i) => [s.id, i]))
-export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S3, ...S4, ...S5, ...S6, ...S7, ...S8, ...S9, ...S10, ...S11, ...S17, ...S22, ...PICTURES]
+export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S3, ...S4, ...S5, ...S6, ...S7, ...S8, ...S9, ...S10, ...S11, ...S17, ...S18, ...S19, ...S20, ...S22, ...PICTURES]
   .sort((a, b) => (PLACE.get(a.id) ?? 0) - (PLACE.get(b.id) ?? 0))
 /** The skills whose problems can have a picture. */
 export const PICTURED: ReadonlySet<string> = new Set([
-  ...[...S17, ...S22, ...PICTURES].map((g) => g.id),
+  ...[...S17, ...S18, ...S19, ...S20, ...S22, ...PICTURES].map((g) => g.id),
   'ma.s5.09', 'ma.s7.06', 'ma.s8.01', 'ma.s8.03', 'ma.s8.04', 'ma.s8.05', 'ma.s8.07', 'ma.s8.10', 'ma.s8.12', 'ma.s8.13', 'ma.s8.14', 'ma.s9.01', 'ma.s9.06', 'ma.s9.08',
 ])
 export const mathById: ReadonlyMap<string, MathGenerator> = new Map(GENERATORS.map((g) => [g.id, g]))
