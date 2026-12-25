@@ -7,8 +7,8 @@ import { sorted, type Asks, type Item } from '../kit.ts'
 // ---------- who has which part ----------
 
 const PARTS: readonly Item[] = [
-  ['A nucleus', 'leaf skin', 'Plant and animal cells have one. Bacteria don’t.'], ['Mitochondria', 'leaf skin', 'Plant and animal cells both have them. Bacteria don’t.'], ['Chloroplasts', 'leaf', 'Only the green parts of plants and some one-celled life have them.'],
-  ['A stiff outer wall', 'leaf bacterium', 'Plants and most bacteria have one. Animal cells don’t.'], ['Ribosomes', 'leaf skin bacterium', 'Every cell needs them, to build its proteins.'], ['A membrane', 'leaf skin bacterium', 'Every cell has one. It’s what keeps the inside in.'],
+  ['A nucleus', 'leaf skin', 'Plant and animal cells have one. Bacteria don’t.'], ['Mitochondria', 'leaf skin', 'Plant and animal cells both have them. Bacteria don’t.'], ['Chloroplasts', 'leaf', 'Green plants and algae have them. Animals and bacteria don’t.'],
+  ['A stiff outer wall', 'leaf bacterium', 'Plants and most bacteria have one. Animal cells don’t.'], ['Ribosomes', 'leaf skin bacterium', 'Plants, animals and bacteria all need them, to build proteins.'], ['A membrane', 'leaf skin bacterium', 'Every cell has one. It’s what keeps the inside in.'],
   ['DNA that lies loose, with no nucleus around any of it', 'bacterium', 'That’s how bacteria keep it. Plant and animal cells keep nearly all of theirs in a nucleus.'],
 ]
 const WHO: Asks = {
@@ -45,7 +45,7 @@ export const CELLS: Unit = { title: 'Cells', skills: [
       number: [
         ['ratio', (r) => { const s = r.pick([1, 2, 3, 4, 5, 6, 10, 12]), v = 6 / s; return { scene: { text: [`Think of a cell as a cube, ${s} units on each side.`] }, ask: 'How many units of surface does it have for each unit of inside? Divide the surface by the inside.', num: count(v, '', v.toString().split('.')[1]?.length ?? 0), slips: [[6 * s * s, 'That’s all of its surface. Divide it by the inside.'], [s / 6, 'That’s the other way up.']], why: `The surface is 6 × ${s} × ${s} = ${num(6 * s * s)}. The inside is ${s} × ${s} × ${s} = ${num(s ** 3)}. So it’s ${num(v)} for each one.`, look: 'A cube has 6 faces. Its inside is side × side × side.' } }],
         ['cut', (r) => { const s = r.int(2, 6); return { scene: { text: [`A cube has ${s} units on each side. You cut it into little cubes with a side of 1 unit.`] }, ask: 'How much surface do all the little cubes have together?', num: count(6 * s ** 3, 'square units'), slips: [[6 * s * s, 'That’s the big cube before it was cut.'], [s ** 3, 'That’s how many little cubes there are. Each one has 6 faces.']], why: `There are ${num(s ** 3)} little cubes with 6 faces each: ${num(6 * s ** 3)}. The big cube had ${num(6 * s * s)}, so cutting it gave ${s} times the surface for the same stuff.` } }],
-        ['across', (r) => { const small = r.pick([1, 2, 4, 5]), k = r.int(4, 25); return { scene: { rows: [['A bacterium', `${small} µm long`], ['An animal cell', `${small * k} µm across`]], text: ['1,000 µm make a millimeter.'] }, ask: 'How many of those bacteria fit end to end across the animal cell?', num: count(k, 'bacteria'), slips: [[small * k * small, 'Divide, to see how many times the small one fits.']], why: `${small * k} ÷ ${small} = ${k}. A cell that’s ${k} times as wide has room for far more than ${k} of them inside, since it’s bigger in every direction.` } }],
+        ['across', (r) => { const small = r.pick([1, 2, 3, 4]), k = r.int(4, Math.floor(50 / small)); return { scene: { rows: [['A bacterium', `${small} µm long`], ['An animal cell', `${small * k} µm across`]], text: ['1,000 µm make a millimeter.'] }, ask: 'How many of those bacteria fit end to end across the animal cell?', num: count(k, 'bacteria'), slips: [[small * k * small, 'Divide, to see how many times the small one fits.']], why: `${small * k} ÷ ${small} = ${k}. A cell that’s ${k} times as wide has room for far more than ${k} of them inside, since it’s bigger in every direction.` } }],
       ],
     },
     items: `
@@ -61,7 +61,7 @@ Mitochondria are thought to come from bacteria that moved into a bigger cell lon
 @wrong jobs parts
 ? Which line is wrong?
 - The nucleus holds the DNA. ~ Right, in plant and animal cells.
-- Ribosomes build proteins. ~ Right. Every kind of cell has them.
+- Ribosomes build proteins. ~ Right, in bacteria as well.
 - Mitochondria turn food into energy the cell can use. ~ Right.
 = Plant cells have chloroplasts in place of mitochondria.
 > Plant cells have both. The chloroplasts build sugar, and the mitochondria get the energy back out of it.
@@ -75,9 +75,9 @@ A gland cell makes a protein that has to leave it.
 + The package opens at the outer membrane
 > It’s like a workshop: plans, building, finishing, packing, shipping.
 @sure basketball own
-? If a cell grew to the size of a basketball and kept its shape, it would have more surface for each bit of its inside.
-= false
-> It would have far less. Its middle would starve, since food comes in at the surface.`,
+? If a cell grew to the size of a basketball and kept its shape, it would have far less surface for each bit of its inside.
+= true
+> And its middle would starve, since food comes in at the surface.`,
   }),
   skill({
     id: 'sci.bio.membranes', title: 'What gets in and out', facts: 'membrane osmosis saline seawater turgor pump',
@@ -244,8 +244,8 @@ You have a cut on your finger, and it heals.
 - Once the gap is closed, the splitting slows down again. ~ Right. Genes tell the cells when to stop.
 > Half is only for eggs and sperm. A skin cell needs the whole set.
 @sure same-eggs meiosis
-? Every egg or sperm that a person makes carries the same 23 chromosomes.
-= false
-> For each pair, chance picks which of the two goes in, and the pairs swap pieces first. That’s why brothers and sisters differ.`,
+? Two egg cells from the same person are nearly certain to carry different mixes of genes.
+= true
+> For each pair of chromosomes, chance picks which one goes in, and the pairs swap pieces first. That’s why brothers and sisters differ.`,
   }),
 ] }

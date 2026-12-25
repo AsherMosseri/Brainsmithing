@@ -49,7 +49,7 @@ const LINES: Asks = {
 export const BODY: Unit = { title: 'The body', skills: [
   skill({
     id: 'sci.bio.heart', title: 'Getting oxygen around', facts: 'heart lungs output blood-red',
-    idea: 'Your heart is two pumps side by side. The right side sends blood to the lungs. There it drops off carbon dioxide and picks up oxygen, through walls thin enough for both to cross. It comes back to the left side, which pushes it out to all the rest of you. So blood goes through the heart twice on every trip. No part works alone. The gut loads the fuel, the lungs load the oxygen, the blood carries both, and nerves set the pace.',
+    idea: 'Your heart is two pumps side by side. The right side sends blood to the lungs. There it trades carbon dioxide for oxygen, through very thin walls. It comes back to the left side, which pushes it out to all the rest of you. So blood goes through the heart twice on every trip. No part works alone. The gut loads fuel, the lungs load oxygen, the blood carries both, and nerves set the pace.',
     hint: 'Right side to the lungs, left side to the body. Lungs come between the two.',
     example: `| Body | uses oxygen, gives off carbon dioxide
 | Right side of the heart | pumps to the lungs
@@ -89,7 +89,7 @@ You run up four flights of stairs.
   }),
   skill({
     id: 'sci.bio.nerves', title: 'Signals, and staying steady', facts: 'neuron speed reflex sugar warmth',
-    idea: 'Touch a hot pan, and your hand is back before it hurts. The signal runs up a nerve to the spinal cord, and the order comes straight back. The brain hears about it later. Along a nerve cell the signal is electric. At the gap to the next cell it crosses as a chemical. Hormones are slower: they go by blood, to all of you. With both, your body works like a thermostat. When something drifts, it sets off what brings it back.',
+    idea: 'Touch a hot pan, and your hand is back before it hurts. The signal runs to the spinal cord, and the order comes straight back. The brain hears later. Along a nerve cell the signal is electric. At the gap to the next cell it crosses as a chemical. Hormones are slower: they go by blood, to all of you. Both help your body work like a thermostat: when something drifts, that sets off what brings it back.',
     hint: 'Nerves: quick, and to one place. Hormones: slower, and all over. Both push back against a change.',
     example: `| What drifts | What the body does
 | Too warm | sweats
@@ -117,8 +117,8 @@ You touch a hot pan.
 + You feel the burn
 > The pain comes last. If your hand waited for the brain, it would be on the pan for longer.
 @sure mind reflex
-? When a doctor taps your knee and your leg kicks, your brain gave the order.
-= false
+? When a doctor taps your knee, the order to kick goes out without waiting for your brain.
+= true
 > The signal goes from the knee to the spinal cord and straight back. The kick comes about 50 thousandths of a second after the tap.
 @wrong gap neuron
 ? Which line about nerve cells is wrong?
@@ -138,7 +138,7 @@ A heater is wired backward. When the room gets warm, it turns up. When the room 
   }),
   skill({
     id: 'sci.bio.immune', title: 'How you fight germs', facts: 'defense memory vaccines smallpox herd measles flu allergy resistance',
-    idea: 'Skin and mucus keep most germs out. What gets in meets white blood cells that swallow anything foreign. That’s quick, and the same every time. Meanwhile the few cells that happen to fit this germ multiply, and some make antibodies that stick to it. That takes days. A few of them stay on for years as memory, so the next time is much quicker. A vaccine shows your body a harmless piece or form of a germ. You get the memory without the sickness.',
+    idea: 'Skin and mucus keep most germs out. What gets in meets white blood cells that swallow whatever’s foreign. That’s quick, and always the same. Meanwhile the few cells that happen to fit this germ multiply, and some make antibodies that stick to it. That takes days. A few stay on for years as memory, so the next time is quicker. A vaccine shows your body a harmless piece or form of a germ. You get the memory without the sickness.',
     hint: 'First defense: fast, the same for any germ. Second: slow the first time, then it remembers.',
     example: `| | First time you meet a germ | Second time
 | Cells that fit it | a few | many, kept as memory
@@ -164,6 +164,14 @@ A germ your body has never met gets in through a cut.
 + They make a flood of antibodies
 + When it’s over, some stay on as memory
 > The first step takes minutes to hours, and works on any germ. The rest takes days, and works on this one.
+@number measles measles herd
+Measles is one of the easiest things to catch. Where nobody is immune, one case leads to somewhere from 12 to 18 more.
+? Say it’s 18. What percent of people must be immune, so that each case leads to only 1? Round to the nearest whole percent.
+= 94 %
+- 6 ~ That’s the share who may still catch it. The rest have to be immune.
+- 90 ~ Then 10% of 18 is 1.8, and it goes on spreading.
+^ Out of the 18, only 1 may still catch it.
+> 17 of 18 is 94%. That’s why health agencies ask for about 95%, more than for most things.
 @sure antibiotic resistance
 ? An antibiotic helps you get over a cold faster.
 = false

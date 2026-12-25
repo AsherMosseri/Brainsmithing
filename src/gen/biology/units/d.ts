@@ -65,7 +65,7 @@ export const CHANGE: Unit = { title: 'How life changes', skills: [
 > No bird’s beak grew. The birds that were there changed places in the count.`,
     make: {
       number: [
-        ['beetles', (r) => { const g = r.pick([100, 200, 300, 400]), b = r.pick([100, 200, 300, 400]), x = r.pick([10, 20, 30]), y = r.pick([40, 50, 60, 80]), gl = g * x / 100, bl = b * y / 100, p = bl / (gl + bl) * 100; if (!Number.isInteger(p)) { return beetle(100, 100, 20, 80) } return beetle(g, b, x, y) }],
+        ['beetles', (r) => { for (;;) { const g = r.int(1, 9) * 100, b = r.int(1, 5) * 100, x = r.int(1, 4) * 10, y = r.int(5, 9) * 10; if (Number.isInteger(b * y * 100 / (g * x + b * y))) return beetle(g, b, x, y) } }],
         ['survivors', (r) => { const n = r.int(2, 9), per = r.pick([10_000, 100_000]), all = n * 1_000_000, left = all / per, d = r.int(3, 6); return { scene: { text: [`There are ${num(all)} bacteria in a flask, and 1 in ${num(per)} happens to resist a drug. You add the drug, and all the others die. The ones left double every half hour.`] }, ask: `How many bacteria are in the flask after ${d} doublings?`, num: count(left * 2 ** d, 'bacteria'), slips: [[left, 'That’s how many were left at the start.'], [left * 2 * d, 'Each doubling multiplies by 2 again.']], why: `${num(all)} ÷ ${num(per)} = ${num(left)} were left. Doubled ${d} times, that’s ${num(left * 2 ** d)}, and nearly every one of them resists the drug.` } }],
       ],
       predict: [['next', (r) => { const [scene, passes, why] = r.pick(PASSED); return { scene: { text: [scene] }, ask: 'Would you expect the ones born after all that to be different from the first ones?', options: [['Yes', why], ['No', why]].map(([t, w], i) => (i === (passes ? 0 : 1) ? good(t) : opt(t, w))), then: passes ? 'Yes. The mix has shifted.' : 'No. They’re born just as the first ones were.', why } }]],
@@ -110,7 +110,7 @@ After the drought, a very wet year covers the island in small, soft seeds.
   }),
   skill({
     id: 'sci.bio.evidence', title: 'How do we know?', facts: 'layers limbs whales tiktaalik dna-apes clock evo-myths',
-    idea: 'Nobody watched whales leave the land. So how can anyone say they did? By many clues that didn’t have to agree, and do. In layers of rock, older fossils lie deeper. A whale’s flipper has the same bones as your arm. Early whales had tiny back legs, too small to walk on. And DNA, which nobody could read until lately, puts whales next to hippos. Any one clue could mislead. It’s hard to see why they’d all mislead the same way.',
+    idea: 'Nobody watched whales leave the land. So how can anyone say they did? By many clues that didn’t have to agree, and do. In layers of rock, older fossils lie deeper. A whale’s flipper has the same bones as your arm. Early whales had tiny back legs, too small to walk on. And DNA puts whales next to hippos. Any one clue could mislead. It’s hard to see why they’d all mislead the same way.',
     hint: 'Look for clues of different kinds that point the same way.',
     example: `| Clue | What it says about whales
 | Old fossils | legs that shrink as time goes on
@@ -157,7 +157,7 @@ A whale’s flipper, a bat’s wing and your arm all have one upper bone, then t
   }),
   skill({
     id: 'sci.bio.tree', title: 'The tree of life', facts: 'tree-read birds whales domains fungi dna-apes wings chickens evo-myths',
-    idea: 'All living things are on one family tree. Each fork is an ancestor that two lines share. To see who’s closest to whom, don’t look at whose names are side by side. Go back from each name to the fork where they meet. The later that fork, the closer the cousins. That’s how life is sorted now, by descent and not by looks. So a crocodile is closer to a bird than to a lizard, and a mushroom is closer to you than to a tree.',
+    idea: 'All living things are on one family tree. Each fork is an ancestor that two lines share. To see who’s closest to whom, don’t look at whose names are side by side. Go back to the fork where their lines meet. The later it is, the closer the cousins. Life is sorted by descent now, not by looks. So a crocodile is closer to a bird than to a lizard, and a mushroom to you than to a tree.',
     hint: 'Go back from both names until the lines meet. The later the fork, the closer they are.',
     example: `The oldest fork is on the left. Names on the right are alive today.
 \` ┌───── Lizard
@@ -221,14 +221,14 @@ You compare a blue whale with four other animals.
 
 /** Green and brown beetles, how many of each the birds leave, and the new share of brown. */
 function beetle(g: number, b: number, x: number, y: number) {
-  const gl = g * x / 100, bl = b * y / 100, p = bl / (gl + bl) * 100
+  const gl = g * x / 100, bl = b * y / 100, p = b * y * 100 / (g * x + b * y)
   return { scene: { rows: [['Beetles', 'At first', 'Left after the birds'], ['Green', String(g), `${x}% of them`], ['Brown', String(b), `${y}% of them`]] }, ask: 'What percent of the beetles that are left are brown?', num: count(p, '%'), slips: [[y, 'That’s how many of the brown ones live. The question is their share of all that are left.'], [b / (g + b) * 100, 'That was their share at first.']] as const, why: `${num(gl)} green and ${num(bl)} brown are left, so ${num(bl)} of ${num(gl + bl)} are brown: ${num(p)}%. If color is inherited, the next generation starts from there.` }
 }
 
 export const TOGETHER: Unit = { title: 'Living together', skills: [
   skill({
     id: 'sci.bio.energy', title: 'Energy runs through, matter goes round', facts: 'tenth matter nitrogen',
-    idea: 'A field can feed hundreds of mice and only a few owls. Why so few? An animal burns most of what it eats just to live, and that energy leaves as heat. As a rough rule, about a tenth gets built into its body, where the next eater can have it. So each step up has far less to live on. Energy passes through once. Matter doesn’t get used up: things that rot are taken apart, and the same atoms are built in again.',
+    idea: 'A field can feed hundreds of mice and only a few owls. Why so few? An animal burns most of what it eats just to live, and that energy leaves as heat. As a rough rule, a tenth gets built into its body, for the next eater to have. So each step up has far less to live on. Energy passes through once. Matter isn’t used up: things rot, and the same atoms are built in again.',
     hint: 'Take a tenth at each step up. Energy leaves as heat, and atoms stay.',
     example: `| Grass | 100,000 units of energy
 | Mice that eat it | about 10,000
@@ -239,8 +239,8 @@ export const TOGETHER: Unit = { title: 'Living together', skills: [
     make: {
       number: [
         ['up', (r) => { const c = r.pick(CHAINS), e = r.int(2, 90) * 1000, n = r.int(2, 3); return { scene: { text: [`The ${c[0]} in one place ${one(c[0]) ? 'holds' : 'hold'} ${num(e)} units of energy.`, `The chain goes ${c.slice(0, n + 1).join(', then ')}.`] }, ask: `If a tenth gets passed on at each step, how many units reach the ${c[n]}?`, num: count(e / 10 ** n, 'units'), slips: [[e / 10 ** (n - 1), 'Count the steps again. Each arrow in the chain takes a tenth.'], [e / 10 ** (n + 1), 'That’s one step too many.'], [e * (1 - n / 10), 'It keeps a tenth. It doesn’t lose a tenth.']], why: `There are ${n} steps, so divide by 10 ${n === 2 ? 'twice' : 'three times'}: ${num(e / 10 ** n)}.` } }],
-        ['down', (r) => { const c = r.pick(CHAINS), e = r.int(2, 60) * 10, n = r.int(2, 3); return { scene: { text: [`The ${c[n]} in one place need ${num(e)} units of energy a year. The chain goes ${c.slice(0, n + 1).join(', then ')}.`] }, ask: `If a tenth gets passed on at each step, how many units must the ${c[0]} hold?`, num: count(e * 10 ** n, 'units'), slips: [[e * 10 ** (n - 1), 'Count the steps again. Each arrow in the chain takes 10 times as much below it.'], [e * 10 * n, 'Multiply by 10 again for each step.']], why: `Going down the chain it’s 10 times as much at each of ${n} steps: ${num(e * 10 ** n)}. That’s why big hunters are few.` } }],
-        ['passed', (r) => { const p = r.int(3, 15), e = r.int(4, 60) * 100; return { scene: { rows: [['Energy in the plants', `${num(e)} units`], ['Energy built into the animals that eat them', `${num(e * p / 100)} units`]] }, ask: 'What percent was passed on?', num: count(p, '%'), slips: [[100 - p, 'That’s the share that wasn’t passed on.']], why: `${num(e * p / 100)} ÷ ${num(e)} = ${p}%. Some was never eaten, some went through undigested, and most was burned to stay alive.` } }],
+        ['down', (r) => { const c = r.pick(CHAINS), e = r.int(2, 60) * 10, n = r.int(2, 3); return { scene: { text: [`The ${c[n]} in one place need ${num(e)} units of energy a year. The chain goes ${c.slice(0, n + 1).join(', then ')}.`] }, ask: `If a tenth gets passed on at each step, how many units must the ${c[0]} hold?`, num: count(e * 10 ** n, 'units'), slips: [[e * 10 ** (n - 1), 'Count the steps again. Each arrow in the chain takes 10 times as much below it.'], [e * 10 * n, 'Multiply by 10 again for each step.']], why: `Going down the chain it’s 10 times as much at each of ${n} steps: ${num(e * 10 ** n)}. That’s why there’s always far more plant than hunter.` } }],
+        ['passed', (r) => { const p = r.int(3, 15), e = r.int(4, 60) * 100; return { scene: { rows: [['Energy in the plants', `${num(e)} units`], ['Energy built into the animals that eat them', `${num(e * p / 100)} units`]] }, ask: 'What percent was passed on?', num: count(p, '%'), slips: [[100 - p, 'That’s the share that wasn’t passed on.']], why: `${num(e * p / 100)} ÷ ${num(e)} = ${p}%. Some was never eaten, some went through undigested, and a good deal was burned to stay alive.` } }],
       ],
       all: [['around', sorted(ROUND, TURNS)]],
     },
@@ -277,7 +277,7 @@ Suppose everything that makes dead things rot stopped working: the fungi, the ba
   }),
   skill({
     id: 'sci.bio.populations', title: 'How many can live here?', facts: 'growth recapture reindeer otter',
-    idea: 'With room and food, living things multiply, and the more of them there are, the faster they do it: 2, 4, 8, 16. It can’t last. Food runs short, sickness spreads, hunters come. Growth slows, and the number settles near what the place can keep feeding. That’s its carrying capacity. If a herd shoots past it and eats the ground bare, the number can crash. You can’t count most wild animals one by one, so people mark some, and see how many marks turn up later.',
+    idea: 'With room and food, living things multiply, and the more of them there are, the faster they do it: 2, 4, 8, 16. It can’t last. Food runs short, sickness spreads, hunters come. Growth slows, and the number settles near what the place can keep feeding. That’s its carrying capacity. A herd that shoots past it can crash. You can’t count most wild animals one by one, so people mark some, and see how many marks turn up later.',
     hint: 'Marked in the lake is to all in the lake as marked in the net is to all in the net.',
     example: `| 1944 | 29 reindeer are set down on an island with no wolves
 | 1957 | 1,350
@@ -289,7 +289,7 @@ Suppose everything that makes dead things rot stopped working: the fungi, the ba
       number: [
         ['mark', (r) => { const k = r.int(3, 12), m = r.int(4, 16) * 10, back = r.int(4, 20), c = back * k; return { scene: { text: [`People catch ${m} fish in a lake, mark them and let them go. A week later they catch ${c}, and ${back} of those have a mark.`] }, ask: 'About how many fish are in the lake?', num: count(m * k, 'fish'), slips: [[m + c - back, 'That only counts fish they’ve held. Most were never caught.'], [m + c, 'That adds the two catches. The marks can tell you about the rest.'], [c * k, `The share with a mark goes with the ${m} that were marked.`]], why: `${back} of ${c} is 1 in ${k}. If 1 fish in ${k} has a mark, and ${m} were marked, there are about ${m} × ${k} = ${num(m * k)}.`, look: 'What share of the second catch has a mark?' } }],
         ['change', (r) => { const n = r.int(10, 60) * 10, b = r.int(20, 90), d = r.int(10, 80), i = r.int(2, 20), o = r.int(2, 20); return { scene: { rows: [['Deer on January 1', num(n)], ['Born', String(b)], ['Died', String(d)], ['Moved in', String(i)], ['Moved away', String(o)]] }, ask: 'How many deer are there at the end of the year?', num: count(n + b + i - d - o, 'deer'), slips: [[n + b - d, 'Some moved in and some moved away, too.'], [b + i - d - o, 'That’s the change. Add it to the deer that were there.']], why: `${num(n)} + ${b} + ${i} − ${d} − ${o} = ${num(n + b + i - d - o)}. Being born and moving in add. Dying and moving away take off.` } }],
-        ['double', (r) => { const s = r.int(2, 9) * 2, y = r.int(3, 7); return { scene: { text: [`${s} rabbits land on an island with plenty of food and nothing that eats them. For now, the number doubles every year.`] }, ask: `How many are there after ${y} years?`, num: count(s * 2 ** y, 'rabbits'), slips: [[s * 2 * y, 'It doubles each year. Multiply by 2 again and again.'], [s * 2 ** (y - 1), 'That’s one year short.'], [s + s * y, 'That adds the same number every year. The more there are, the more get born.']], why: `${s} × 2, ${y} times over, is ${num(s * 2 ** y)}. The last year alone added ${num(s * 2 ** (y - 1))}, more than had ever lived there.` } }],
+        ['double', (r) => { const s = r.int(2, 9) * 2, y = r.int(3, 7); return { scene: { text: [`${s} rabbits land on an island with plenty of food and nothing that eats them. For now, the number doubles every year.`] }, ask: `How many are there after ${y} years?`, num: count(s * 2 ** y, 'rabbits'), slips: [[s * 2 * y, 'It doubles each year. Multiply by 2 again and again.'], [s * 2 ** (y - 1), 'That’s one year short.'], [s + s * y, 'That adds the same number every year. The more there are, the more get born.']], why: `${s} × 2, ${y} times over, is ${num(s * 2 ** y)}. The last year alone added ${num(s * 2 ** (y - 1))}, as many as there were before it.` } }],
         ['settle', (r) => { const k = r.int(3, 9) * 100, at = [0.1, 0.25, 0.55, 0.85].map((x) => Math.round(k * x / 10) * 10), near = [r.int(5, 20), -r.int(5, 20), r.int(2, 12)].map((x) => k + x); return { scene: { text: ['Fish are put in a new pond, and counted every spring.'], rows: [['Spring', 'Fish'], ...[...at, ...near].map((n, i) => [String(i + 1), num(n)])] }, ask: 'How many fish can this pond support? Give it to the nearest hundred.', num: count(k, 'fish'), slips: [[Math.max(...near), 'That’s the most it ever had. Look at where it settles, then round.']], why: `The number climbs, then stays around ${num(k)}, a little over and a little under. That’s the pond’s carrying capacity.`, look: 'Look at the last few springs. Where does the number stop climbing?' } }],
       ],
     },
@@ -310,9 +310,9 @@ In a bay, sea otters eat sea urchins, and sea urchins eat kelp. Hunters take nea
 - A flood ~ It doesn’t ask how many there are.
 > The ones that bite harder in a crowd are what settles a population near one number.
 @sure same-each own
-? A herd that grows by 10% a year adds the same number of animals every year.
-= false
-> It adds more each year: 10% of 100 is 10, and 10% of 1,000 is 100.
+? A herd that grows by 10% every year adds more animals each year than the year before.
+= true
+> The 10% stays the same, and what it’s taken from grows: 10% of 100 is 10, and 10% of 1,000 is 100.
 @wrong assume recapture
 You mark 50 frogs in a pond, and catch 50 again a week later.
 ? Which of these would NOT throw off your count?
@@ -332,7 +332,7 @@ You mark 50 frogs in a pond, and catch 50 again a week later.
   }),
   skill({
     id: 'sci.bio.people', title: 'What people change', facts: 'bay lionfish carbon co2 acid mercury eagles',
-    idea: 'Much of the harm people do to nature isn’t meant. Fertilizer washes into a bay. Algae bloom on it and die, and the bacteria that rot them use up the oxygen the fish need. A pet fish let go in the wrong sea has few enemies there. Burning coal and oil brings back carbon that was buried for millions of years. A chain like that can be stopped, too. A pesticide called DDT was banned in 1972, and bald eagles came back.',
+    idea: 'Much of the harm people do to nature isn’t meant. Fertilizer washes into a bay. Algae bloom on it and die, and the bacteria that rot them use up the oxygen the fish need. A pet fish let go in the wrong sea has few enemies there. Burning coal and oil brings back carbon that was buried for millions of years. But a chain can be stopped. A pesticide called DDT was banned in 1972, and bald eagles came back.',
     hint: 'Follow the chain, one step at a time: what does this feed, and what does that use up?',
     example: `| 1963 | 417 pairs of bald eagles known in the lower 48 states
 | Why so few | DDT went from water to fish to eagles, and their eggshells broke

@@ -88,12 +88,12 @@ export const GENES: Unit = { title: 'Genes', skills: [
 + The two strands are pulled apart
 + Loose letters pair up along each old strand
 + The letters are joined into new strands
-+ Mistakes are looked for and mended
++ Mistakes that slipped through are found and mended
 > No strand has to be read from start to end before the work begins. It’s copied at many places at once.
 @sure halves copying
-? When a cell copies its DNA, one of the two copies is all old and the other is all new.
-= false
-> Each one has an old strand and a new one. That’s the reason for pulling the strands apart first.
+? When a cell has copied its DNA, each of the two copies has one old strand in it.
+= true
+> The old strands are pulled apart, and each gets a new partner. No copy is all new.
 @choose eye-liver express
 An eye cell and a liver cell have the same DNA.
 ? Then how can they be so different?
@@ -136,6 +136,7 @@ RNA has 4 letters, and proteins need 20 amino acids.
 - 64 ~ That’s for three letters.
 > 4 × 4 = 16, and that’s too few for 20. Three letters give 64, which is plenty, so most amino acids have more than one codon.
 @order path code parts
+One of your cells needs a protein.
 ? Put these in order.
 + The gene’s two strands open up
 + A messenger RNA copy is made
@@ -178,7 +179,7 @@ RNA has 4 letters, and proteins need 20 amino acids.
             return { scene: { text: [`In the middle of a gene, a swap changes the codon ${from} to ${to}.`], rows: table([from, to, ...r.shuffle(CODONS).slice(0, 2)]) }, ask: 'What happens to the protein?', options: all.map(([t, w], i): Option => (i === now ? good(t) : opt(t, w))), then: [`Nothing. ${from} and ${to} both mean ${rowName(from)}.`, `It has ${rowName(to)} where it had ${rowName(from)}.`, `${to} means stop, so the rest of the chain is never built.`][now], why: ['Most amino acids have more than one codon, so many swaps don’t show.', 'That may matter a lot or not at all. It depends on what that spot does.', 'A chain cut short usually can’t do its job.'][now] }
           }
         }],
-        ['frame', (r) => { const n = r.int(1, 9), lost = r.bool(), whole = n % 3 === 0; return { scene: { text: [`In a gene, ${n} ${n === 1 ? 'letter is' : 'letters in a row are'} ${lost ? 'lost' : 'added'}.`] }, ask: 'What happens to the codons after that spot?', options: [['They’re read just as before', `${n} doesn’t come in threes, so the reading shifts.`], ['They’re all read out of step', `${n} letters are ${n / 3 === 1 ? 'one whole codon' : `${n / 3} whole codons`}, so the reading stays in step.`]].map(([t, w], i) => (i === (whole ? 0 : 1) ? good(t) : opt(t, w))), then: whole ? `The chain is ${n / 3 === 1 ? 'one amino acid' : `${n / 3} amino acids`} ${lost ? 'shorter' : 'longer'}, and nearly all the rest is right.` : 'Every codon from there on is cut in the wrong place.', why: whole ? 'A ribosome counts in threes. Take out or put in a whole number of threes, and it doesn’t notice.' : 'A ribosome counts in threes, and it can’t tell that the count is off.' } }],
+        ['frame', (r) => { const n = r.int(1, 9), lost = r.bool(), whole = n % 3 === 0; return { scene: { text: [`In a gene, ${n} ${n === 1 ? 'letter is' : 'letters in a row are'} ${lost ? 'lost' : 'added'}.`] }, ask: 'What happens to the codons after that spot?', options: [['They’re read just as before', `${n} isn’t a multiple of 3, so the reading shifts.`], ['They’re all read out of step', `${n} letters are ${n / 3 === 1 ? 'one whole codon' : `${n / 3} whole codons`}, so the reading stays in step.`]].map(([t, w], i) => (i === (whole ? 0 : 1) ? good(t) : opt(t, w))), then: whole ? `The chain is ${n / 3 === 1 ? 'one amino acid' : `${n / 3} amino acids`} ${lost ? 'shorter' : 'longer'}, and nearly all the rest is right.` : 'Every codon from there on is cut in the wrong place.', why: whole ? 'A ribosome counts in threes. Take out or put in a whole number of threes, and it doesn’t notice.' : 'A ribosome counts in threes, and it can’t tell that the count is off.' } }],
       ],
       word: [['lost', (r) => {
         for (;;) {
@@ -187,7 +188,7 @@ RNA has 4 letters, and proteins need 20 amino acids.
           return { scene: { code: [`before  ${m}`, `after   ${cut}`], text: ['One letter was lost from this RNA. It goes on past what’s shown.'], rows: table(after) }, ask: `What do its first ${after.length} codons spell now? Type the letters for the amino acids.`, words: [chain(after)], why: `${after.join(' ')} reads ${chain(after).split('').join(', ')}. Before, it was ${chain(threes(m).slice(0, after.length)).split('').join(', ')}.`, look: 'Work from the “after” line. Cut it in threes from the left.' }
         }
       }]],
-      number: [['slips', (r) => { const m = r.pick([1, 2, 3, 5, 6]), per = r.pick([100_000, 1_000_000]), miss = r.pick([100, 1000]), first = m * 1e9 / per, left = first / miss; return { scene: { rows: [['Letters to copy', `${m} billion`], ['Wrong at first', `1 in ${num(per)}`], ['Not caught when it’s checked', `1 in ${num(miss)} of those`]] }, ask: 'How many mistakes are left at the end?', num: count(left, left === 1 ? 'mistake' : 'mistakes'), slips: [[first, 'That’s before the checking.'], [first - left, 'That’s how many are caught.']], why: `${num(m * 1e9)} ÷ ${num(per)} = ${num(first)} at first, and ÷ ${num(miss)} leaves ${num(left)}. Two so-so checks in a row make a very good one.` } }]],
+      number: [['slips', (r) => { const m = r.pick([1, 2, 3, 5, 6]), per = r.pick([100_000, 1_000_000]), miss = r.pick([100, 1000]), first = m * 1e9 / per, left = first / miss; return { scene: { rows: [['Letters to copy', `${m} billion`], ['Wrong at first', `1 in ${num(per)}`], ['Not caught when it’s checked', `1 in ${num(miss)} of those`]] }, ask: 'How many mistakes are left at the end?', num: count(left, left === 1 ? 'mistake' : 'mistakes'), slips: [[first, 'That’s before the checking.'], [first - left, 'That’s how many are caught.']], why: `${num(m * 1e9)} ÷ ${num(per)} = ${num(first)} at first, and ÷ ${num(miss)} leaves ${num(left)}. One good check after another makes a very good one.` } }]],
     },
     items: `
 @all handed causes-dna
@@ -236,7 +237,7 @@ In the gene for part of hemoglobin, one swap puts valine where glutamic acid was
       choose: [['parents', (r) => {
         const t = r.pick(TRAITS.slice(2)), now = r.int(0, 2), n = r.int(20, 90) * 4, off = r.int(-3, 3), hid = now === 0 ? n / 4 + off : now === 1 ? n / 2 + off : 0
         const all = [['Both have one of each', 'That gives about 3 to 1.'], [`One has one of each, and the other has two ${t.hidden}`, 'That gives about half and half.'], [`One has two ${t.strong}, and the other has two ${t.hidden}`, `Then every one of them has ${t.shows}.`], [`Both have two ${t.hidden}`, `Then every one of them has ${t.hides}.`]]
-        return { scene: { text: [setup(t)], rows: [[`With ${t.shows}`, num(n - hid)], [`With ${t.hides}`, num(hid)]] }, ask: 'You don’t know the parents. Which copies do they have, going by these young ones?', options: all.map(([x, w], i) => (i === now ? good(x) : opt(x, w))), why: [`It’s close to 3 to 1. Two parents with ${t.shows} each hid a ${t.hidden}.`, `It’s close to half and half. The ${t.strong} parent has a ${t.hidden} as well, or none would have ${t.hides}.`, `None has ${t.hides}, so every one got a ${t.strong}. The same parent gave it each time.`][now] }
+        return { scene: { text: [setup(t)], rows: [[`With ${t.shows}`, num(n - hid)], [`With ${t.hides}`, num(hid)]] }, ask: 'You don’t know the parents. Which copies do they have, going by these young ones?', options: all.map(([x, w], i) => (i === now ? good(x) : opt(x, w))), why: [`It’s close to 3 to 1. Two parents with ${t.shows} each hid one ${t.hidden}.`, `It’s close to half and half. The parent with ${t.shows} hides one ${t.hidden}, or none would have ${t.hides}.`, `None has ${t.hides}, so every one got one ${t.strong}, and from the same parent each time.`][now] }
       }]],
     },
     items: `
@@ -285,7 +286,7 @@ Rolling your tongue used to be taught as one gene with two versions, where rolli
         ['blood-odds', (r) => { const a = r.pick(BLOOD), b = r.pick(BLOOD), all = boxes(a, b), t = r.pick([...new Set(all.map(typeOf)), r.pick(TYPES)]), p = share(all, (x) => typeOf(x) === t); return { scene: { text: [`For blood type, one parent has ${saidPair(a)}. The other has ${saidPair(b)}.`] }, ask: `What’s the chance, in percent, that a child of theirs has type ${t}?`, num: count(p, '%'), slips: [[100 - p, 'That’s the chance of any other type.']], why: `The four boxes are ${all.map((x) => x.join(' and ')).join('; ')}. ${p === 0 ? 'None' : p === 100 ? 'All' : p / 25} of them ${p === 25 || p === 0 ? 'is' : 'are'} type ${t}.`, look: 'O shows only when it comes twice. A and B show whenever they’re there.' } }],
       ],
       all: [
-        ['blood', (r) => { let a, b, can: Set<string>; do { a = r.pick(BLOOD); b = r.pick(BLOOD); can = new Set(boxes(a, b).map(typeOf)) } while (can.size === 4); return { scene: { text: [`For blood type, one parent has ${saidPair(a)}. The other has ${saidPair(b)}.`] }, ask: 'Which types can their children have?', options: TYPES.map((t) => (can.has(t) ? good(`Type ${t}`, 'One of the four boxes gives it.') : opt(`Type ${t}`, 'None of the four boxes gives it.'))), why: `The boxes are ${boxes(a, b).map((x) => x.join(' and ')).join('; ')}.` } }],
+        ['blood', (r) => { let a, b, can: Set<string>; do { a = r.pick(BLOOD); b = r.pick(BLOOD); can = new Set(boxes(a, b).map(typeOf)) } while (can.size === 4); return { scene: { text: [`For blood type, one parent has ${saidPair(a)}. The other has ${saidPair(b)}.`] }, ask: 'Which types can their children have?', options: TYPES.map((t) => (can.has(t) ? good(`Type ${t}`, 'It’s there among the four boxes.') : opt(`Type ${t}`, 'None of the four boxes gives it.'))), why: `The boxes are ${boxes(a, b).map((x) => x.join(' and ')).join('; ')}.` } }],
         ['who-parents', (r) => { const kid = r.pick(TYPES), all: string[][] = []; for (let i = 0; i < 4; i++) for (let j = i; j < 4; j++) all.push([TYPES[i], TYPES[j]]); const can = (p: readonly string[]) => BLOOD.some((x) => typeOf(x) === p[0] && BLOOD.some((y) => typeOf(y) === p[1] && boxes(x, y).some((z) => typeOf(z) === kid))); const yes = r.shuffle(all.filter(can)), no = r.shuffle(all.filter((p) => !can(p))), n = r.int(Math.max(1, 5 - no.length), Math.min(4, yes.length)); return { scene: { text: [`A child has type ${kid} blood. You know the parents’ types, but not what they hide.`] }, ask: 'Which pairs of parents could that child have?', options: [...yes.slice(0, n).map(([x, y]) => good(`One with ${x}, one with ${y}`, 'With the right hidden copies, they could.')), ...no.slice(0, 5 - n).map(([x, y]) => opt(`One with ${x}, one with ${y}`, 'Whatever they hide, none of the boxes gives it.'))], why: { A: 'It needs an A, and no B. So one parent has type A or AB, and the other can hand on an A or an O.', B: 'It needs a B, and no A. So one parent has type B or AB, and the other can hand on a B or an O.', AB: 'It needs an A from one and a B from the other.', O: 'It needs an O from each. A parent with type AB has none to give.' }[kid], look: 'Type A could be A and A, or A and O. AB hides nothing, and neither does O.' } }],
       ],
     },
@@ -360,7 +361,7 @@ A cat has one orange X and one black X.
   }),
   skill({
     id: 'sci.bio.pedigrees', title: 'Reading a family tree', facts: 'patterns x-chrom',
-    idea: 'Write down who in a family has a trait, and you can often tell how it’s handed down. Look for this first: two parents who don’t have it, with a child who does. Then the version was hiding, so it’s recessive, and both parents carry it. Or two parents who have it, with a child who doesn’t. Then what was hiding was the normal version, so the trait is dominant. If you see neither, you may not be able to tell yet.',
+    idea: 'Write down who in a family has a trait, and you can often tell how it’s handed down. Look for this first: two parents who don’t have it, with a child who does. It was hiding, so it’s recessive, and both parents carry it. Or two parents who have it, with a child who doesn’t. Then the normal version was hiding, so the trait is dominant. If you see neither, you may not be able to tell yet.',
     hint: 'Two without it have a child with it: recessive. Two with it have a child without it: dominant.',
     example: `| Person | Parents | Has it?
 | Ana | not shown | no
@@ -381,7 +382,7 @@ A cat has one orange X and one black X.
       }]],
       number: [['next', (r) => {
         const a = r.int(0, 2), b = a === 0 ? r.int(1, 2) : r.int(0, 2), k = r.int(1, 4), carry = r.bool(0.35), who = (n: number) => ['has no copy of it', 'carries one hidden copy', 'has the trait'][n], all = boxes(['x', 'x'].map((_, i) => (i < a ? 'h' : 'N')), ['x', 'x'].map((_, i) => (i < b ? 'h' : 'N'))), p = share(all, (x) => x.filter((y) => y === 'h').length === (carry ? 1 : 2)), v = all.filter((x) => x.filter((y) => y === 'h').length === (carry ? 1 : 2)).length, healthy = a === 2 && b === 2 ? 'with the trait' : a * b === 0 ? 'without the trait' : ''
-        return { scene: { text: [`This trait is recessive. One parent ${who(a)}, and the other ${who(b)}.${healthy ? ` They have ${k === 1 ? 'one child' : `${k} children`}, ${k === 1 ? '' : 'all '}${healthy}.` : ` They have ${k === 1 ? 'one child' : `${k} children`} already.`}`] }, ask: `What’s the chance, in percent, that their next child ${carry ? 'carries one hidden copy' : 'has the trait'}?`, num: count(p, '%'), slips: [[100 - p, 'That’s the chance that it won’t.']], why: `${v === 0 ? 'None' : v === 4 ? 'All' : v} of the four boxes ${v === 1 ? 'gives' : 'give'} that. The children they already have change nothing: each one is a new draw.` }
+        return { scene: { text: [`This trait is recessive. One parent ${who(a)}, and the other ${who(b)}.${healthy ? ` They have ${k === 1 ? 'one child' : `${k} children`}, ${k === 1 ? '' : 'all '}${healthy}.` : ` They have ${k === 1 ? 'one child' : `${k} children`} already.`}`] }, ask: `What’s the chance, in percent, that their next child ${carry ? 'carries one hidden copy' : 'has the trait'}?`, num: count(p, '%'), slips: [[100 - p, 'That’s the chance that it won’t.']], why: `${v === 0 ? 'None' : v === 4 ? 'All' : v} of the four boxes ${v < 2 ? 'gives' : 'give'} that. The children they already have change nothing: each one is a new draw.` }
       }]],
     },
     items: `
@@ -395,8 +396,8 @@ Two parents each carry one hidden copy of a recessive trait. Their daughter Mia 
 ^ Draw the four boxes, and cross out the one that Mia can’t be in.
 > Of the four boxes, one is ruled out. Two of the three that are left carry a copy: 2 ÷ 3 is 67%.
 @sure skipped patterns
-? If neither you nor your parents have a recessive trait that your grandmother has, it’s gone from your part of the family.
-= false
+? Your grandmother has a recessive trait. Your parents don’t, and you don’t. It could still turn up in a child of yours.
+= true
 > A grandmother with the trait has two copies, so one of your parents got one for certain. It can be hiding there, and in you.
 @order read-tree patterns
 ? You want the odds for a couple’s next child. Put the steps in order.

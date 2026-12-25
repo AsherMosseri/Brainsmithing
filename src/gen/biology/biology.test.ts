@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import DATA from '../../../data/lessons/biology.json'
 import { checkBank, spoken } from '../plain/check/checks.ts'
 import { kindsOf, type Problem } from '../plain/problem.ts'
 import { CHECK_BIOLOGY } from './check.ts'
@@ -54,7 +54,7 @@ describe('the drawn tree', () => {
 
 // The three older subjects have this in scripts/lesson-sources.test.ts. Whoever joins Biology to the app can add it there.
 describe('its sources', () => {
-  const { read, facts } = JSON.parse(readFileSync(new URL('../../../data/lessons/biology.json', import.meta.url), 'utf8')) as { read: string; facts: Record<string, { says: string; pages: string[] }> }
+  const { read, facts }: { read: string; facts: Readonly<Record<string, { says: string; pages: readonly string[] }>> } = DATA
   it('cover every fact a lesson or a question names, and none that nothing names', () => {
     const named = new Set<string>()
     for (const s of BIOLOGY.skills) { for (const f of s.facts) named.add(f); for (const [q, cites] of Object.entries(s.cites)) { expect(cites.length, `${s.id}/${q}`).toBeGreaterThan(0); for (const f of cites) { named.add(f); if (f !== 'own') expect(s.facts, `${s.id}/${q}: ${f}`).toContain(f) } } }
