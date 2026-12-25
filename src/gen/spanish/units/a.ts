@@ -43,7 +43,7 @@ export const PRESENT: Unit = {
     },
     {
       id: 'es.g.yo', title: 'Hago, salgo, conozco',
-      idea: 'Some very common verbs are odd only with `yo`. Many add a g: `hago`, `salgo`, `pongo`, `traigo`, `tengo`, `vengo`, `digo`. Verbs in -cer and -cir after a vowel take zc: `conozco`, `traduzco`. And a few go their own way: `sé`, `veo`, `doy`, `voy`. The other forms are what you’d expect: `haces`, `sale`, `conocemos`.',
+      idea: 'Some very common verbs are odd only with `yo`. Many add a g: `hago`, `salgo`, `pongo`, `traigo`, `tengo`, `vengo`, `digo`. Most others in -cer and -cir after a vowel take zc: `conozco`, `traduzco`. And a few go their own way: `sé`, `veo`, `doy`, `voy`. The other forms are what you’d expect: `haces`, `sale`, `conocemos`.',
       hint: 'It’s only the yo form that’s odd.',
       examples: ['Salgo de la escuela a las tres. = I leave school at three.', 'No conozco a nadie aquí. = I don’t know anyone here.'],
       lines: [

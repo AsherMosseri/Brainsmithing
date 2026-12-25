@@ -197,8 +197,9 @@ function sentence(p: Problem, said: string): Verdict {
   }
   if (p.kind === 'order') return miss(['The words are right, and the order isn’t.'], diff, near)
 
-  // One word that isn't Spanish as far as this page knows, and is a letter or so from the right one: a typing slip.
-  const typos = off.filter(({ s }) => s.t && s.r && !isWord(s.t) && s.t.length > 3 && fold(s.t).replace(/ñ/g, 'n') !== fold(s.r).replace(/ñ/g, 'n') && letters(fold(s.t), fold(s.r)) <= (s.r.length > 7 ? 2 : 1) && !tokens(p.target?.right ?? '').includes(s.r))
+  // One word that isn't Spanish as far as this page knows, and is a letter or so from the right one: a typing slip. Not in what the line is about, which in a sentence to change is the verb that's new.
+  const about = (w: string) => tokens(p.target?.right ?? '').includes(w) || (p.kind === 'change' && cells(w).length > 0 && !tokens(p.shown).includes(w))
+  const typos = off.filter(({ s }) => s.t && s.r && !isWord(s.t) && s.t.length > 3 && fold(s.t).replace(/ñ/g, 'n') !== fold(s.r).replace(/ñ/g, 'n') && letters(fold(s.t), fold(s.r)) <= (s.r.length > 7 ? 2 : 1) && !about(s.r))
   if (typos.length && typos.length === off.length && typos.length <= 2) return { v: 'slip', say: typos.map(({ s }) => `Check the spelling of ${q(s.t!)}.`) }
 
   // The slip this line expects.

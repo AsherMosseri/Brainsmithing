@@ -945,3 +945,35 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **269. "I was right" can't turn a bad lesson into a good one.** The mark regrades the answer it's on, and a lesson's last answer carries the whole lesson's grade. There the answer is logged as right and the mark as a report, so the question is fixed, the grade stays, and it still shows among the answers to look at.
 
 **270. Everything in the Java lessons is explained before it's used, and a test says where.** Robot code that ran a lift or an arm with nothing to stop it runs an intake or a roller now, since the real thing could break or hurt someone. Imports are mentioned once and never asked for.
+
+## Spanish
+
+**271. Spanish gets a page of its own, as Java did,** with 56 skills in 12 units, opened from Today and outside the daily session. It's sentences from the first lesson: every line is said, put in order, filled in or fixed. How it works is in `docs/spanish.md`. The language deep dives in the plan (listening, speaking, reading, AP, Italian) still stand.
+
+**272. The two pages share one engine.** What's next, sittings, tries, grades, saving and the screens around a question are in `src/subjects/lessons/` and `src/ui/lessons/`, and each page hands them its own questions. Java's tests ran unchanged over it, and 5,592 of its problems came out the same as before. The shared styles keep their `jv-` names, since renaming them would have touched every line of Java's.
+
+**273. Skills are `es.g.*`, and `FOLD_VERSION` stays 14.** The engine already had a place for Spanish grammar, at 0.90 retention, so no log folds differently. A half-done lesson is kept on its device, apart from Java's.
+
+**274. The conjugator is the app's own, checked against forms written by hand first.** 78 verbs, 2,573 forms, were written and committed before it, and all agreed at the first run. The Real Academia Española's published models were then looked at for 48 verbs, 672 forms, with no difference. Nothing is copied from there or from any word list.
+
+**275. One try, where Java gives two.** With the mistake marked, a second try at the same sentence is copying. A miss shows both sentences, what differs and why, and another question like it comes at the end.
+
+**276. An answer the page doesn't know isn't called wrong.** No list of right sentences is ever complete. The first one in a question costs nothing, shows one way to say it, and has "I was right" beside it. Right after seeing that counts as helped, so Hard. A second one is a miss.
+
+**277. A missing accent is right, with a note, unless it makes another word.** `Hablo` for `habló` is a miss, and so is `que` for `qué`. In the lesson about accents and in a sentence to fix, every accent counts. `ñ` always does.
+
+**278. A miss that got the point is Hard, not Again.** The card is for the skill, so a wrong article in a sentence with the right preterite shouldn't bring the preterite back tomorrow.
+
+**279. `Vosotros`, `vos`, and what's right but not what the lesson is after are said and never counted,** as Java does with another form that works. The page teaches Latin American Spanish, with Mexico's and the United States' words where they differ, and takes the others.
+
+**280. "You" is one friend unless the question says otherwise,** and the screen says so each time, since English can't.
+
+**281. Accents come from the keyboard anyone has:** a then ', n then ~, u then :, and a row of letters on touch screens. The first works everywhere, not only on a Mac.
+
+**282. "Word by word" is one button under an example,** not a press on each word. Words in a sentence are too small and too close to be pressed on a phone.
+
+**283. "Hear it" uses only voices on the device,** and only once a question is over. A voice from the network would send what's on the screen elsewhere, and wouldn't work offline.
+
+**284. Code words in Java's questions and ideas are in the code font now,** marked by backticks that the judge, the log and the word count never see.
+
+**285. Only its writer has read the Spanish so far.** Every way each line allows was listed and read, and tests hold the verbs and the words to what the page knows, but no second reader has gone over it. `scripts/spanish-blind.ts` makes the packets for one.

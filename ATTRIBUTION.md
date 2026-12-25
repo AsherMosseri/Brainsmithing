@@ -107,6 +107,7 @@ Runtime browser voices (Web Speech API) belong to the device and aren't redistri
 | AHA/ARC 2024 and AHA 2025 first-aid guidance | Facts for first-aid items | Followed, not copied | Planned |
 | Wikipedia and Wiktionary | Consulted to check the trivia facts, page by page (`data/trivia/sources.json`) | Consulted only. No text is copied | In use now |
 | The FTC SDK's Javadoc and samples, and the FTC docs (FIRST) | Consulted for the names, signatures and behavior the Java page's FTC lessons use (`docs/java.md`) | Consulted only. No code or text is copied | In use now |
+| The conjugation models of the Real Academia Española (rae.es) | Consulted to check the Spanish page's own conjugator, 48 verbs (`docs/spanish.md`) | Consulted only. No text or table is copied | In use now |
 | NASA, NOAA, NIST, Wiktionary, Centro Virtual Cervantes | Consulted to verify facts in bank items | Consulted only. Nothing copyrighted is redistributed | Planned |
 | Arthur Benjamin's mental-math sequence; Vedic and Trachtenberg methods | The order and origin of mental-math techniques, written in the app's own words | Methods, credited | Planned |
 

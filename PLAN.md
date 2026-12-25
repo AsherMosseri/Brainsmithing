@@ -755,6 +755,8 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 ### Languages (phase 3)
 From the Spanish and Italian research for this learner's profile.
 
+**In the app now (D271 to D285):** 56 skills of Spanish grammar and everyday talk in 12 units, on a page of their own, typed, judged on the device and reviewed with the same scheduler, with the app's own conjugator. How it works is in `docs/spanish.md`. What follows is still the plan for the rest: placement, vocabulary, reading, listening, speaking, AP and Italian.
+
 **AP Spanish changed.** AP Spanish Language and Culture was revised for 2026–27, with a new digital exam:
 - a presentation of a project the student researches (20%): 3 minutes to prepare and 3 to present. The topic comes out in January of the exam year, and a project reference is due at the end of April;
 - a Q&A of four 40-second spoken answers about that project (15%);
@@ -1240,7 +1242,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - English writing tasks, including real-life emails. They get the free code checks (word range, greeting and sign-off, the rubric as a self-check list) plus self-rating. Haiku feedback joins in phase 5, the same way as Spanish.
 - Trivia, riddles, the 8 brain games, puzzles and logic, math H/M items, spelling.
 
-**Phase 3:** Spanish rebuild and Italian through Spanish: conjugator, vocabulary generators, listening, speaking, audio.
+**Phase 3:** Spanish rebuild and Italian through Spanish: conjugator, vocabulary generators, listening, speaking, audio. A first part, the conjugator and a page of grammar in sentences, is in the app already (D271).
 
 **Phase 4:**
 - School calendar sync.
@@ -1540,3 +1542,11 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D258: A first slip isn't counted, a second miss shows an answer, and a lesson sends one grade.
 - D261: Its FTC lessons run on a made-up robot that keeps the SDK's names.
 - D263: CI runs the unit tests in three jobs side by side.
+- D271: A first part of Spanish is a page of its own on Today, outside the daily session: 56 skills in 12 units, sentences from the start.
+- D272: It shares one engine with the Java page.
+- D273: Its skills are `es.g.*` in the same log and scheduler; FOLD_VERSION stays 14.
+- D274: The conjugator is the app's own, checked against forms written by hand before it.
+- D275: One try, then the right sentence, what differs and why.
+- D276: An answer the page doesn't know isn't called wrong, and costs nothing the first time.
+- D277: A missing accent is right with a note, unless it makes another word.
+- D285: No second reader has gone over its Spanish yet.
