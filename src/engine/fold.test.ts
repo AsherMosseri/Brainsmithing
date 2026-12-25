@@ -270,7 +270,7 @@ describe('fold inputs', () => {
   it('pins the skill graph to FOLD_VERSION (change an edge or weight: bump FOLD_VERSION and update this pin)', async () => {
     const { GRAPH } = await import('../subjects/graph.ts')
     const { HOP_DECAY, MIN_CREDIT } = await import('./graph.ts')
-    const first = (await import('../../data/math/first-edges.json')).default
+    const first = (await import('../../data/math/first-edges.json')).default, live = (await import('../../data/math/live-edges.json')).default
     const pin = (of: (id: string) => boolean) => {
       const edges = [...GRAPH.prereqs].filter(([id]) => of(id)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.filter((e) => of(e.id)).map((e) => `${e.id}:${e.w}`).join(',')}`)
       const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
@@ -280,9 +280,9 @@ describe('fold inputs', () => {
     }
     expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
     // Mental math's part is what it was in version 8, before math joined the graph.
-    // The edges among the 37 math skills of version 9 are what they were then, and all of math's are what they were in version 10.
-    expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
-      .toEqual({ FOLD_VERSION: 11, mental: '5a319e0e', first: '41b332a5', math: 'd8a07548', english: 'bfa7eda6' })
+    // The edges among the 37 math skills of version 9 are what they were then, and those among the 119 of version 11 too.
+    expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
+      .toEqual({ FOLD_VERSION: 12, mental: '5a319e0e', first: '41b332a5', live: 'd8a07548', math: '156dddcc', english: 'bfa7eda6' })
   })
 })
 
@@ -299,12 +299,16 @@ describe('math joining the log', () => {
     expect(Object.keys(d.subjects).some((k) => k === 'ma')).toBe(false)
   })
 
-  /** The 37 math skills that shipped first, with the edges they had among them, and mental math: the graph of fold version 9. */
-  const firstGraph = async () => {
+  type Edges = Record<string, Record<string, number>>
+  /** The math skills there were at an earlier version of the fold, with the edges they had among them: 37 in version 9, 119 in version 11. */
+  const EARLIER = { 37: async () => (await import('../../data/math/first-edges.json')).default as unknown as Edges, 119: async () => (await import('../../data/math/live-edges.json')).default as unknown as Edges }
+  const SIZES = [37, 119] as const
+  /** Those skills and mental math: the graph of that version. */
+  const earlierGraph = async (size: 37 | 119) => {
     const { SKILLS } = await import('../subjects/mental/catalog.ts')
     const { buildGraph } = await import('./graph.ts')
-    const first = Object.entries((await import('../../data/math/first-edges.json')).default as unknown as Record<string, Record<string, number>>)
-    expect(first).toHaveLength(37)
+    const first = Object.entries(await EARLIER[size]())
+    expect(first).toHaveLength(size)
     return { ids: first.map(([id]) => id), old: buildGraph([...SKILLS, ...first.map(([id, es]) => ({ id, prereqs: Object.entries(es).map(([p, w]) => ({ id: p, w })) }))]) }
   }
   /** Two made-up logs of three months on those skills: a heavy one, and one with every kind of review, retry and mark. */
@@ -322,7 +326,7 @@ describe('math joining the log', () => {
           graded.add(skill)
           evs.push(at('waaaaa', seq++, (t += r.int(2000, 40_000)), { skill, gen: `${skill}@1`, tier: r.int(1, 3), ok, g, ms: r.int(2000, 60_000), b: r.int(-15, 15) / 10, ...(blk ? { blk } : {}) }))
         }
-        for (const mark of ['started', 'passed'] as const) evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: (t += 1000), skill: ids[day % 37], mark })
+        for (const mark of ['started', 'passed'] as const) evs.push({ id: eventId('waaaaa', seq++), k: 'mk', t: (t += 1000), skill: ids[day % ids.length], mark })
       }
       return evs
     },
@@ -339,9 +343,9 @@ describe('math joining the log', () => {
       return evs
     },
   }
-  for (const [name, log] of Object.entries(logs)) it(`folds a log from the first 37 math skills to the same state, whatever has joined the graph since: ${name}`, async () => {
+  for (const size of SIZES) for (const [name, log] of Object.entries(logs)) it(`folds a log from the first ${size} math skills to the same state, whatever has joined the graph since: ${name}`, async () => {
     const { GRAPH } = await import('../subjects/graph.ts')
-    const { ids, old } = await firstGraph(), evs = log(ids)
+    const { ids, old } = await earlierGraph(size), evs = log(ids)
     const now = fold(sch, evs, undefined, GRAPH), then = fold(sch, evs, undefined, old)
     expect(Object.keys(now.cards).length).toBeGreaterThan(30)
     expect(Object.values(then.credit).some((x) => x > 0)).toBe(true)
@@ -364,10 +368,10 @@ describe('math joining the log', () => {
     expect({ ...now, credit: Object.fromEntries(Object.entries(now.credit).filter(([id]) => id in first)) }).toEqual(before.state)
   })
 
-  it('passes the same credit and the same pull between the first 37 math skills, whatever sits between them now', async () => {
+  it.each(SIZES)('passes the same credit and the same pull between the first %i math skills, whatever sits between them now', async (size) => {
     const { GRAPH } = await import('../subjects/graph.ts')
     const { buildGraph, creditTargets } = await import('./graph.ts')
-    const first = (await import('../../data/math/first-edges.json')).default as unknown as Record<string, Record<string, number>>
+    const first = await EARLIER[size]()
     const old = buildGraph(Object.entries(first).map(([id, es]) => ({ id, prereqs: Object.entries(es).map(([p, w]) => ({ id: p, w })) })))
     const among = (es: readonly { id: string; w: number }[]) => es.filter((e) => e.id in first).map((e) => `${e.id} ${e.w}`).sort()
     for (const id of Object.keys(first)) {

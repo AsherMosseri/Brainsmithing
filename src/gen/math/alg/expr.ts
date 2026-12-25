@@ -24,13 +24,15 @@ export type Ex =
   | { k: 'pow'; x: Ex; e: Ex }
   | { k: 'root'; n: number; x: Ex }
   | { k: 'par'; x: Ex }
+  /** A point, or a solution with a number for each letter: (3, −2). */
+  | { k: 'pair'; xs: Ex[] }
   | { k: 'abs'; x: Ex }
   | { k: 'rel'; xs: Ex[]; ops: Rel[] }
   | { k: 'list'; xs: Ex[]; sep: ',' | 'or' }
 
-export const NO_SOLUTION = 'no solution', ALL_REALS = 'all real numbers'
+export const NO_SOLUTION = 'no solution', ALL_REALS = 'all real numbers', EVERY_POINT = 'every point on the line', UNDEFINED = 'undefined'
 /** Answers with a button of their own, in place of anything typed. */
-export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS])
+export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS, EVERY_POINT, UNDEFINED])
 
 // ---------- reading ----------
 
@@ -86,7 +88,13 @@ export function parse(src: string): Ex {
       return { k: 'num', s: t.replace(/,/g, '') }
     }
     if (/^[a-zA-Zπ?]$/.test(t)) return { k: 'sym', s: t }
-    if (t === '(') { const saved = bars; bars = 0; const x = sum(); bars = saved; need(')'); return { k: 'par', x } }
+    if (t === '(') {
+      const saved = bars, xs = [(bars = 0, sum())]
+      while (peek() === ',') { take(); xs.push(sum()) }
+      bars = saved
+      need(')')
+      return xs.length > 1 ? { k: 'pair', xs } : { k: 'par', x: xs[0] }
+    }
     if (t === '|') { bars++; const x = sum(); bars--; need('|'); return { k: 'abs', x } }
     if (t === '√' || t.startsWith('root')) { const x = atom(); return { k: 'root', n: t === '√' ? 2 : Number(t.slice(4)), x: bareOnce(x) } }
     throw new Error(`unexpected ${t} in "${src}"`)
@@ -156,6 +164,7 @@ export function write(x: Ex): string {
     case 'num': case 'sym': return x.s
     case 'mixed': return `${x.w} ${x.a}/${x.b}`
     case 'par': return `(${write(x.x)})`
+    case 'pair': return `(${x.xs.map(write).join(', ')})`
     case 'abs': return `|${write(x.x)}|`
     case 'frac': return `${wrap(x.a, tight(x.a))}/${wrap(x.b, tight(x.b))}`
     case 'pow': return `${wrap(x.x, simple(x.x) || x.x.k === 'par' || x.x.k === 'abs')}^${wrap(x.e, simple(x.e))}`
@@ -198,6 +207,7 @@ export function tex(x: Ex, small = false): string {
     case 'sym': return symTex(x.s)
     case 'mixed': return `${x.w}${f}{${x.a}}{${x.b}}`
     case 'par': return fence(x.x, '(', ')', small)
+    case 'pair': return `${x.xs.some(tall) ? '\\left(' : '('}${x.xs.map((t) => tex(t, small)).join(',\\,')}${x.xs.some(tall) ? '\\right)' : ')'}`
     case 'abs': return fence(x.x, '|', '|', small)
     case 'frac': return `${f}{${tex(x.a, true)}}{${tex(x.b, true)}}`
     case 'pow': return `${texWrap(x.x, simple(x.x) || x.x.k === 'par' || x.x.k === 'abs', small)}^{${tex(x.e, true)}}`

@@ -27,6 +27,7 @@ export function solveMath(prompt: string, picture = ''): string | null {
     try { v = read(prompt, picture) } catch { continue }
     // An algebra answer can be tested from the prompt, but not written out from it.
     if (typeof v === 'function') continue
+    if (typeof v === 'string') return v
     if (typeof v === 'boolean') return v ? 'yes' : 'no'
     if (isPoint(v)) return `(${plainFrac(v.value)}, ${plainFrac(v.up)})`
     if (/^Mark /.test(prompt)) return plainFrac(v)

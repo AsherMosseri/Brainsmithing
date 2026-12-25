@@ -10,12 +10,12 @@ import { checkList } from '../engine/fold.ts'
 import type { Stored } from '../sync/events.ts'
 import { useApp, useDerived } from './ctx.tsx'
 import { hideKey } from '../gen/mental/report.ts'
-import { flaggedRow, markedRow } from './checks.ts'
+import { flaggedRow, markedRow, wantsMaker } from './checks.ts'
 import { isVocab } from '../subjects/words/catalog.ts'
 import { isSpelling } from '../subjects/spelling/catalog.ts'
 import { isTrivia } from '../subjects/trivia/catalog.ts'
 import { isReading } from '../subjects/reading/catalog.ts'
-import { useFacts, useLonger, useSpellings, useWords } from './useWords.ts'
+import { useFacts, useLonger, useMakers, useSpellings, useWords } from './useWords.ts'
 
 export function Checks() {
   const { booted } = useApp()
@@ -25,7 +25,7 @@ export function Checks() {
   useEffect(() => { void booted.store.events(d.anomalies).then(setEvs) }, [booted.store, d.anomalies])
   // A word's question, a spelling word's, a fact's or a passage's is asked again from its bank, which is fetched only when there's one to show.
   const holds = (is: (id: string) => boolean) => evs.some((e) => e.k === 'rv' && is(e.card)) || checkList(d).some(is)
-  useWords(holds(isVocab)); useSpellings(holds(isSpelling)); useFacts(holds(isTrivia)); useLonger(holds(isReading))
+  useWords(holds(isVocab)); useSpellings(holds(isSpelling)); useFacts(holds(isTrivia)); useLonger(holds(isReading)); useMakers(evs.some(wantsMaker))
   const shown = (id: string) => d.settings[hideKey(id)]?.val !== true
   const marked = evs.filter((e) => shown(e.id)).flatMap((e) => { const row = markedRow(e); return row ? [{ id: e.id, row }] : [] })
   const flagged = checkList(d).filter(shown).flatMap((key) => { const row = flaggedRow(key, d.items[key]); return row ? [{ key, row }] : [] })
@@ -49,7 +49,7 @@ export function Checks() {
           const right = d.fixed[id] === 'right'
           return (
             <li key={id}>
-              <span className="k">{row.prompt}{row.picture && <span className="figure"><DiagramView {...row.picture} /></span>}<small>Key {row.ans}, you wrote {row.resp}. {right ? 'Marked right.' : 'Reported.'} From {row.from}.</small></span>
+              <span className="k">{row.prompt}{row.picture && <span className="figure"><DiagramView {...row.picture} /></span>}{row.graphs?.map((g) => <span key={g.name} className="figure"><small>{g.name}</small><DiagramView diagram={g.diagram} /></span>)}<small>Key {row.ans}, you wrote {row.resp}. {right ? 'Marked right.' : 'Reported.'} From {row.from}.</small></span>
               {actions(id, row.report(right ? 'marked right' : 'reported'))}
             </li>
           )

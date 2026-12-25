@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { FRAMES } from '../src/gen/math/stories/index.ts'
-import { asText, enabledPrereqs, FIRST_EDGES, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
+import { asText, enabledPrereqs, FIRST_EDGES, LIVE_EDGES, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
 
 const map = readMap()
 const byId = new Map(map.skills.map((s) => [s.id, s]))
@@ -70,7 +70,7 @@ describe('the math skill map', () => {
   })
 
   it('ships exactly the enabled skills (run: node scripts/math-map.ts)', () => {
-    expect(readFileSync(SHIPPED_FILE, 'utf8')).toBe(asText(shipped(map, FIRST_EDGES)))
+    expect(readFileSync(SHIPPED_FILE, 'utf8')).toBe(asText(shipped(map, LIVE_EDGES)))
   })
 })
 
@@ -113,11 +113,11 @@ describe('a prerequisite that isn’t enabled', () => {
     expect(ship.get('ma.s17.14')!.prereqs.map((p) => p.id)).toEqual(['ma.s17.07', 'ma.s17.08', 'ma.s17.09'])
   })
 
-  it('keeps every edge the first 37 skills shipped with, as strong as it was, and adds none that skips more', () => {
-    const ship = new Map(shipped(map, FIRST_EDGES).skills.map((s) => [s.id, new Map(s.prereqs.map((p) => [p.id, p.w]))]))
-    expect(Object.keys(FIRST_EDGES)).toHaveLength(37)
-    for (const [id, edges] of Object.entries(FIRST_EDGES)) {
-      const now = [...ship.get(id)!].filter(([p]) => p in FIRST_EDGES)
+  it.each([['first 37', FIRST_EDGES, 37], ['119 live in fold version 11', LIVE_EDGES, 119]] as const)('keeps every edge the %s skills shipped with, as strong as it was, and adds none that skips more', (_, was, count) => {
+    const ship = new Map(shipped(map, LIVE_EDGES).skills.map((s) => [s.id, new Map(s.prereqs.map((p) => [p.id, p.w]))]))
+    expect(Object.keys(was)).toHaveLength(count)
+    for (const [id, edges] of Object.entries(was)) {
+      const now = [...ship.get(id)!].filter(([p]) => p in was)
       expect(Object.fromEntries(now), id).toEqual(edges)
     }
   })

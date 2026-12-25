@@ -4,7 +4,8 @@ import { rng } from '../../engine/rng.ts'
 import { frac } from '../../gen/frac.ts'
 import { makeMath, mathById } from '../../gen/math/index.ts'
 import type { Problem } from '../../gen/math/types.ts'
-import { answerText, check, serve } from '../items.ts'
+import { NOT_LEARNED } from '../../sync/events.ts'
+import { answerText, check, formToFix, serve } from '../items.ts'
 import { MATH_ORDER } from './catalog.ts'
 import '../../gen/math/stories/load-now.ts'
 import { askedKeys, slipOf, typedValue } from './items.ts'
@@ -56,6 +57,7 @@ describe('math items', () => {
       for (let seed = 1; seed <= 40; seed++) {
         const p: Problem = makeMath(g, seed, 2)
         expect(slipOf(p, answerText(p))).toBeNull()
+        expect(formToFix(p, NOT_LEARNED), tech).toBeNull()
         for (const x of p.answer.kind === 'yesno' ? [] : g.slips?.(p) ?? []) {
           const neg = x.value.p < 0n ? '-' : '', top = x.value.p < 0n ? -x.value.p : x.value.p
           const note = slipOf(p, `${neg}${top}/${x.value.q}`)

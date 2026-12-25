@@ -154,6 +154,14 @@ export function knowingEnglish(seed: string, gaps: number): Set<string> {
   return out
 }
 
+/** A wrong typed answer in a form the question takes, so it's judged and not sent back to fix. */
+const WRONG_MATH = ['x = 999999', '(999, 998)', '(999, 998, 997)', 'y = 999x + 998', 'y > 999x + 998', 'x > 999999', '999999']
+function wrongMath(p: Parameters<typeof formToFix>[0]): string {
+  const at = WRONG_MATH.find((x) => !formToFix(p, x))
+  if (at === undefined) throw new Error(`no wrong answer for ${p.prompt}`)
+  return at
+}
+
 export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; events: Stored[] }> {
   const learner = rng(`learner:${o.seed}`), speller = rng(`speller:${o.seed}`), reader = rng(`reader:${o.seed}`), writer = rng(`writer:${o.seed}`), start = o.start ?? new Date(2027, 0, 4, 17).getTime(), pace = o.pace ?? 1
   const knows = new Set([...(o.knows ?? []), ...(o.knowsEnglish ?? [])])
@@ -240,7 +248,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
         const ms = Math.round((en ? englishSoftTime(slot.tech, v.served.tier) * 1000 * (0.6 + learner.next() * 0.8) : math ? math.softTime[v.served.tier - 1] * 1000 * (0.6 + learner.next() * 0.8) : 3500 + learner.next() * 4000) * pace)
         clock += ms
         const resp = problem.answer.kind === 'self' ? (ok ? 'got' : 'missed') : ok ? answerText(problem)
-          : v.canSkip && learner.next() < 0.6 ? NOT_LEARNED : problem.answer.kind === 'choice' ? learner.pick(problem.answer.options.filter((x) => x.text !== answerText(problem))).text : problem.answer.kind === 'yesno' ? (answerText(problem) === 'yes' ? 'no' : 'yes') : problem.answer.kind === 'math' ? 'x = 999999' : '999999'
+          : v.canSkip && learner.next() < 0.6 ? NOT_LEARNED : problem.answer.kind === 'choice' ? learner.pick(problem.answer.options.filter((x) => x.text !== answerText(problem))).text : problem.answer.kind === 'yesno' ? (answerText(problem) === 'yes' ? 'no' : 'yes') : problem.answer.kind === 'math' ? wrongMath(problem) : '999999'
         if (formToFix(problem, resp)) throw new Error(`asked to fix ${resp} for ${problem.prompt}`)
         await run.answer(resp, ms, { visible: true })
         clock += 4000

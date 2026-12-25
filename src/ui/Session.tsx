@@ -9,7 +9,8 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { complete, display, press, type Key } from '../app/keypad.ts'
-import { DiagramView, MarkView } from '../diagram/Diagram.tsx'
+import { DiagramView, MarkView, SmallView } from '../diagram/Diagram.tsx'
+import { say } from '../diagram/say.ts'
 import { markable, moved, spotAt, spotText, spotWords, type Spot } from '../diagram/mark.ts'
 import { complete as entryComplete, EMPTY, inFraction, placeOf, press as pressMath, textOf, type Entry, type MathKey } from '../app/mathpad.ts'
 import { isTextEntry } from '../app/shortcuts.ts'
@@ -232,7 +233,7 @@ function PromptText({ problem, filled }: { problem: Prompted; filled?: string })
   const sentence = sentenceParts(problem)
   if (sentence) return <>{sentence.text && <><Sentence text={sentence.text} filled={filled} /> </>}<span className="ask">{sentence.ask}</span></>
   const parts = storyParts(problem)
-  return parts ? <>{parts.story} <span className="ask">{parts.ask}</span></> : <MathText>{problem.math ?? problem.prompt}</MathText>
+  return parts ? <><MathText>{parts.story}</MathText> <span className="ask"><MathText>{parts.ask}</MathText></span></> : <MathText>{problem.math ?? problem.prompt}</MathText>
 }
 
 /** A sentence with its blank drawn as one, and said as one; or with the right words in it, once it's been answered. */
@@ -306,6 +307,8 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // An English question: one of a few choices is right.
   const options = problem.answer.kind === 'choice' ? problem.answer.options.map((o) => o.text) : null
   const [aloud] = useState(() => options && marksAloud(options))
+  // Four graphs to pick from: each one is drawn small, with its words kept beside it for a screen reader.
+  const graphs = problem.answer.kind === 'choice' && problem.answer.options.every((o) => o.graph) ? problem.answer.options.map((o) => o.graph!) : null
   // A self-rated card: recall it, show the answer, then say how it went.
   const self = problem.answer.kind === 'self'
   // Algebra has a pad and an answer line of its own (mathpad.ts). `raw` holds a word answer ("no solution"), and what's typed is in `entry`.
@@ -472,12 +475,13 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
             ))}
           </div>
         ) : options ? (
-          <div className="choices stacked" role="group" aria-label="Your answer">
+          <div className={`choices stacked${graphs ? ` graphs${graphs[0].kind === 'line' ? ' long' : ''}` : ''}`} role="group" aria-label="Your answer">
             {options.map((o, i) => (
-              <button key={o} type="button" aria-pressed={raw === o} aria-describedby={aloud ? `aloud-${i}` : undefined} disabled={!!fb}
+              <button key={o} type="button" aria-pressed={raw === o} aria-describedby={aloud || graphs ? `aloud-${i}` : undefined} disabled={!!fb}
                 className={o === seen?.answer ? 'right' : seen && o === sent ? 'wrong' : undefined} onClick={() => choose(o, likelyInput())}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (e.repeat || inflight.current) return; typedBy.current = 'kbd'; setRaw(o); void check(o) } }}>
-                <span>{o}{aloud && <span id={`aloud-${i}`} hidden>{aloud[i]}</span>}</span>
+                <span><MathText>{o}</MathText>{(aloud || graphs) && <span id={`aloud-${i}`} hidden>{aloud ? aloud[i] : say(graphs![i])}</span>}</span>
+                {graphs && <SmallView diagram={graphs[i]} />}
                 {o === seen?.answer ? <Right /> : seen && o === sent ? <Miss /> : s.shortcuts && <Hint k={String(i + 1)} />}
               </button>
             ))}
@@ -526,14 +530,14 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
               <>
                 <p className={`verdict ${fb.ok ? 'right' : 'wrong'}`}>
                   {fb.ok ? <Right /> : <Miss />}
-                  <span>{self ? `${RATING_LABEL[sent as SelfRating]}.` : fb.ok ? 'Right.' : options ? 'Not quite. The answer is:' : word ? `${sent ? 'Not quite. It’s' : 'The word is'} “${fb.answer}”.` : algebra ? <MathText>{algebraMiss(algebra)}</MathText> : missText(fb.answer)}</span>
+                  <span>{self ? `${RATING_LABEL[sent as SelfRating]}.` : fb.ok ? 'Right.' : graphs ? `Not quite. It’s ${fb.answer}.` : options ? 'Not quite. The answer is:' : word ? `${sent ? 'Not quite. It’s' : 'The word is'} “${fb.answer}”.` : algebra ? <MathText>{algebraMiss(algebra)}</MathText> : missText(fb.answer)}</span>
                 </p>
-                {!fb.ok && options && <p className="chosen">{aloud ? <><span aria-hidden="true">{fb.answer}</span><span className="visually-hidden">{aloud[options.indexOf(fb.answer)]}</span></> : fb.answer}</p>}
+                {!fb.ok && options && !graphs && <p className="chosen">{aloud ? <><span aria-hidden="true">{fb.answer}</span><span className="visually-hidden">{aloud[options.indexOf(fb.answer)]}</span></> : fb.answer}</p>}
                 {!fb.ok && !self && !options && sent && <p className="yours">{word ? `You wrote “${sent.trim()}”.` : algebra ? <MathText>{algebraYours(sent)}</MathText> : yoursText(sent, board !== null)}</p>}
                 {fb.slip && <p className="slip"><MathText>{fb.slip}</MathText></p>}
                 {fb.note && <p className="slip">{fb.note}</p>}
-                {(options || (spelling && !fb.ok)) && fb.steps.map((x) => <p key={x.text} className="slip">{x.text}</p>)}
-                {!options && !word && (!fb.ok || served.card !== undefined) && fb.steps.length > 0 && <StepList steps={fb.steps} off={fb.misstep} />}
+                {((options && !math) || (spelling && !fb.ok)) && fb.steps.map((x) => <p key={x.text} className="slip">{x.text}</p>)}
+                {(!options || math) && !word && (!fb.ok || served.card !== undefined) && fb.steps.length > 0 && <StepList steps={fb.steps} off={fb.misstep} />}
                 {fb.retry && <p className="gate-note">It comes back later in this session.</p>}
                 {fb.again && <p className="gate-note">It’s asked once more in a few days, and then it’s done with.</p>}
                 {fb.gate === 'passed' && <p className="gate-note">Lesson passed. {titleOf(slot.tech)} now comes back in reviews.</p>}

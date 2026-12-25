@@ -13,6 +13,7 @@ import { feq, fromDec, parseFraction, parseMixed, type Frac } from '../../gen/fr
 import { parseTyped } from '../../gen/dec.ts'
 import { makeMath, mathById } from '../../gen/math/index.ts'
 import { matchSet, sameAnswer } from '../../gen/math/alg/judge.ts'
+import { somePoints } from '../../gen/math/alg/plane.ts'
 import type { Problem, Tier } from '../../gen/math/types.ts'
 import { frameKey } from '../../gen/math/story.ts'
 import type { Served } from '../items.ts'
@@ -59,7 +60,8 @@ export const typedValue = (resp: string): Frac | null => {
 export function slipOf(p: Problem, resp: string): string | null {
   if (p.answer.kind === 'math') {
     const a = p.answer, note = mathById.get(p.tech)?.mistakes?.(p).find((x) => sameAnswer(a, resp, x.text) && !sameAnswer(a, a.text, x.text))?.note
-    return note ?? (a.form === 'solutions' && matchSet(a, resp) === 'some' ? 'That’s a solution, and there’s another one.' : null)
+    if (note) return note
+    return (a.form === 'solutions' && matchSet(a, resp) === 'some') || (a.form === 'points' && somePoints(a, resp)) ? 'That’s a solution, and there’s another one.' : null
   }
   if (p.answer.kind === 'spot') {
     const at = parseSpot(resp), right = p.answer
@@ -67,7 +69,7 @@ export function slipOf(p: Problem, resp: string): string | null {
     return mathById.get(p.tech)?.slips?.(p).find((x) => sameSpot(at, x))?.note ?? null
   }
   const v = typedValue(resp)
-  if (!v || p.answer.kind === 'yesno') return null
+  if (!v || p.answer.kind === 'yesno' || p.answer.kind === 'choice') return null
   const right = p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value
   if (feq(v, right)) return null
   return mathById.get(p.tech)?.slips?.(p).find((x) => feq(x.value, v))?.note ?? null

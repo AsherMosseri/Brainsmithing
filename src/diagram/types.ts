@@ -19,7 +19,18 @@ export interface NumberLine {
   points?: { at: number; name?: string }[]
   /** A point at the square root of this whole number, wherever that falls. */
   root?: number
+  /** Shaded stretches, left to right: from one tick to another, or on past the end of the line. A circle at an end is filled when its number counts. */
+  spans?: { from?: number; to?: number; open?: ('from' | 'to')[] }[]
 }
+
+/** A place on a grid: squares across and up from the origin. */
+export type At = [number, number]
+/** A straight line across the whole grid, given by two crossings it goes through. */
+export interface PlaneLine { a: At; b: At; dash?: true; name?: string }
+/** How a graph's end is drawn: a filled circle, an open one, or an arrow that carries on past the grid. */
+export type End = 'dot' | 'open' | 'on'
+/** A graph in straight pieces, through crossings from left to right. */
+export interface Run { at: At[]; ends: [End, End] }
 
 /** A coordinate grid, in squares. A square is worth `worth` on each axis (1 when left out). */
 export interface Grid {
@@ -30,8 +41,22 @@ export interface Grid {
   /** Squares between the numbers along an axis. */
   every?: [number, number]
   points?: { x: number; y: number; name?: string }[]
+  /** Numbers along the grid's edges in place of its axes, as when there's a graph on it: points can sit anywhere. */
+  frame?: true
   /** A straight line from the origin through this point, on to the edge. */
   through?: [number, number]
+  lines?: PlaneLine[]
+  /** The part of the grid on these sides of the lines (by place in the list), shaded: where all of them hold. */
+  shade?: [number, 'above' | 'below' | 'left' | 'right'][]
+  runs?: Run[]
+  /** The curve y = a(x − h)² + k. */
+  curve?: { a: number; h: number; k: number }
+}
+
+/** Numbers in rows, one under another. */
+export interface Table {
+  kind: 'table'
+  rows: { name: string; cells: string[] }[]
 }
 
 /** Bars cut into equal boxes, for fractions of an amount and for ratios. */
@@ -141,6 +166,6 @@ export interface Chart {
   step?: number
 }
 
-export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart
+export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table
 /** The ones an answer can be marked on. */
 export type Markable = NumberLine | Grid

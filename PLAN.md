@@ -1501,3 +1501,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D217: One new piece a day; the suggested length goes up after every three, whatever they were like.
 - D218: FOLD_VERSION stays 11, and a session with writing in it is saved as version 8.
 - D219: Writing has its own switch, under English's, and three plain counts in Stats. The short tasks and the longer ones are two files, both offline.
+- D220: Math's strands 8 and 9 (lines, functions and systems) and the rest of 5 and 7 are on: 30 more skills, 149 in all, six of them stories.
+- D221: The edges among the 119 skills already live stay as they were; FOLD_VERSION goes to 12, and old logs come out the same.
+- D222: Coordinate planes are drawn with lines, shading, open and filled ends and a parabola. Only crossings are asked for, and the words count squares.
+- D223: To answer with a graph, pick one of four, at the hardest tier only; each wrong one is a common slip and says so.
+- D224: A line is right in any form the question allows, and a right line in the wrong form gets another go. Systems have "No solution" and "Every point on the line" as buttons.
+- D225: The checkers test lines, inequalities and systems at points, from the printed question alone.
+- D226: The new makers load with the stories; the main file grew by 11 KB compressed.
+- D227: The math check still asks 27 questions at most; someone checked before is asked about the two new strands alone.
+- D228: No lesson is planned for more than eight minutes; a longer one goes on another day.
+- D229: A script writes problems and their keys apart, for someone else to solve.

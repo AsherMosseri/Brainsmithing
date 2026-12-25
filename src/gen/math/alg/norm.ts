@@ -143,7 +143,7 @@ function work(x: Ex): Value {
     case 'root': return vpow(work(x.x), frac(1, x.n))
     case 'pow': { const e = asNumber(work(x.e)); if (!e) throw new TooMuch(); return vpow(work(x.x), e) }
     case 'abs': { const v = work(x.x), n = asNumber(v); if (!n) throw new TooMuch(); return n.p < 0n ? vneg(v) : v }
-    case 'rel': case 'list': throw new TooMuch()
+    case 'rel': case 'list': case 'pair': throw new TooMuch()
   }
 }
 
@@ -179,7 +179,7 @@ export function put(x: Ex, letter: string, by: Ex): Ex {
     case 'num': case 'mixed': return x
     case 'sym': return x.s === letter ? { k: 'par', x: bare(by) } : x
     case 'sum': return { ...x, xs: x.xs.map((t) => ({ ...t, x: go(t.x) })) }
-    case 'prod': case 'rel': case 'list': return { ...x, xs: x.xs.map(go) } as Ex
+    case 'prod': case 'rel': case 'list': case 'pair': return { ...x, xs: x.xs.map(go) } as Ex
     case 'frac': return { ...x, a: go(x.a), b: go(x.b) }
     case 'pow': return { ...x, x: go(x.x), e: go(x.e) }
     case 'root': case 'par': case 'abs': return { ...x, x: go(x.x) }

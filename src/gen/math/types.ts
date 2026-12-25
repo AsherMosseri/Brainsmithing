@@ -5,12 +5,12 @@
 
 import type { Rng } from '../../engine/rng.ts'
 import type { Frac } from '../frac.ts'
-import type { Answer, Problem as Item, Step, Tier } from '../mental/types.ts'
+import type { Answer, ChoiceAnswer, Problem as Item, Step, Tier } from '../mental/types.ts'
 import type { MathAnswer } from './alg/types.ts'
 
 export type { Step, Tier }
-/** A math problem: mental math's shape, with algebra as one more kind of answer. */
-export interface Problem extends Omit<Item, 'answer'> { answer: Answer | MathAnswer }
+/** A math problem: mental math's shape, with algebra and a choice of four as two more kinds of answer. */
+export interface Problem extends Omit<Item, 'answer'> { answer: Answer | MathAnswer | ChoiceAnswer }
 
 /** A common mistake, worked out for one item: the answer it gives, and what to say about it. */
 export interface Slip {
@@ -36,6 +36,8 @@ export interface MathGenerator {
   idea: string
   /** Seconds a problem takes someone who knows the skill, per tier. */
   softTime: readonly [number, number, number]
+  /** Its problems come from a file that loads with a session (late.ts, story.ts): until then there's nothing to make one with. */
+  late?: true
   gen(r: Rng, tier: Tier): Problem
   /** The worked solution, with the problem's own numbers. The last line gives the answer. */
   steps(p: Problem): Step[]

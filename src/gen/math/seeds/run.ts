@@ -13,7 +13,7 @@ const SEEDS = 10_000
 /** How many of them also have their working and their picture's drawing checked. */
 const CLOSE = 1500
 /** Which file checks which strands. */
-export const SPLIT = [['s1', 's2', 's3', 's4'], ['s5', 's7'], ['s6', 's11'], ['s10'], ['s17', 's22']] as const
+export const SPLIT = [['s1', 's2', 's3', 's4'], ['s5', 's7'], ['s6', 's11'], ['s10'], ['s17', 's22'], ['s8'], ['s9']] as const
 const strandOf = (id: string) => id.split('.')[1]
 
 export function runSeeds(part: number): void {
@@ -30,7 +30,7 @@ export function runSeeds(part: number): void {
             seen.add(same)
             errs.push(...verify(g, p, CHECKERS[g.id], { steps: seed < CLOSE }))
             // A picture has room for every label, and words for all of it.
-            if (p.diagram && seed < CLOSE) errs.push(...verifyPicture(p))
+            if ((p.diagram || p.answer.kind === 'choice') && seed < CLOSE) errs.push(...verifyPicture(p))
           }
         }
         expect(errs).toEqual([])

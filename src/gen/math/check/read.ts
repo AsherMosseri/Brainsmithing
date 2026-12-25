@@ -9,9 +9,9 @@ import { feq, frac, fsub, fdiv, type Frac } from '../../frac.ts'
 
 /** A point on a grid: `value` across and `up`. */
 export interface Point { value: Frac; up: Frac }
-/** A number, a yes or no, a point, or for an algebra answer a test of it: answers can be written many ways, so the checker says whether one is right. */
-export type Truth = Frac | boolean | Point | ((answer: string) => boolean)
-/** `picture` is what a screen reader says for the problem's diagram; empty when there is none. */
+/** A number, a yes or no, a point, the name of one of four choices, or for an algebra answer a test of it: answers can be written many ways, so the checker says whether one is right. */
+export type Truth = Frac | boolean | string | Point | ((answer: string) => boolean)
+/** `picture` is what a screen reader says for the problem's diagram, or for each graph to choose from; empty when there is none. */
 export type Checker = (prompt: string, picture: string) => Truth
 export const isPoint = (t: Truth): t is Point => typeof t === 'object' && 'up' in t
 

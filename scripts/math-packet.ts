@@ -1,0 +1,50 @@
+// A blind test of the math questions, for someone (or something) that hasn't
+// seen the code: some problems from every tier of each skill, with pictures
+// given in the words a screen reader says, and no answers. The answers and
+// where each problem came from go in a file of their own.
+//
+//   node scripts/math-packet.ts <folder> [skills, as the start of their ids: s8,s9] [problems a skill: 8] [seed: 1]
+//
+// Writes packet-<strand>.txt, key-<strand>.txt, and lessons-<strand>.txt with
+// each lesson's words and its first worked example.
+
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { registerHooks } from 'node:module'
+import { join } from 'node:path'
+
+const [folder, only = '', per = '8', salt = '1'] = process.argv.slice(2)
+if (!folder) { console.error('Usage: node scripts/math-packet.ts <folder> [skills] [per skill] [seed]'); process.exit(1) }
+// The app imports its JSON the way the bundler reads it; Node wants to be told the type.
+registerHooks({ load: (url, ctx, next) => next(url, url.endsWith('.json') ? { ...ctx, importAttributes: { type: 'json' } } : ctx) })
+const { GENERATORS, makeMath, skillById } = await import('../src/gen/math/index.ts')
+const { loadStories } = await import('../src/gen/math/story.ts')
+const { askedAs, say } = await import('../src/diagram/say.ts')
+const { plainText } = await import('../src/gen/math/alg/expr.ts')
+const { answerText } = await import('../src/subjects/items.ts')
+await loadStories()
+
+const wanted = only.split(',').filter(Boolean), out = new Map<string, { packet: string[]; key: string[]; lessons: string[] }>()
+for (const g of GENERATORS) {
+  if (wanted.length && !wanted.some((w) => g.id.startsWith(`ma.${w}`))) continue
+  const strand = g.id.split('.')[1], file = out.get(strand) ?? { packet: [], key: [], lessons: [] }, seen = new Set<string>()
+  out.set(strand, file)
+  file.packet.push(`== ${g.id} ${skillById.get(g.id)!.title} ==`)
+  for (let i = 0; seen.size < Number(per) && i < 500; i++) {
+    const tier = ([1, 2, 3, 2, 3, 1, 3, 2] as const)[seen.size % 8], seed = Number(salt) * 100_000 + i, p = makeMath(g, seed, tier), frame = String(p.params.frame ?? askedAs(p))
+    if (seen.has(frame)) continue
+    seen.add(frame)
+    const a = p.answer, no = `${strand.slice(1)}-${file.key.length + 1}`
+    const kind = a.kind === 'choice' ? a.options.map((o) => `   ${o.text}${o.graph ? `: ${say(o.graph)}` : ''}`).join('\n') : a.kind === 'yesno' ? '   (yes or no)' : a.kind === 'spot' ? '   (mark a place on the picture)' : ''
+    file.packet.push(`${no}. ${p.prompt}${p.diagram ? `\n   Picture: ${say(p.diagram)}` : ''}${kind ? `\n${kind}` : ''}`)
+    file.key.push(`${no}\t${answerText(p)}\t${g.id} tier ${tier} seed ${seed}`)
+  }
+  const ex = makeMath(g, 1, 1)
+  file.lessons.push([`== ${g.id} ${skillById.get(g.id)!.title} ==`, plainText(g.when), plainText(g.idea), '', `Worked example: ${ex.prompt}`, ...(ex.diagram ? [`Picture: ${say(ex.diagram)}`] : []), ...g.steps(ex).map((s, i) => `${i + 1}. ${plainText(s.text)}`)].join('\n'))
+}
+mkdirSync(folder, { recursive: true })
+for (const [strand, { packet, key, lessons }] of out) {
+  writeFileSync(join(folder, `packet-${strand}.txt`), `Answer each question from its words alone. A picture is given in words. Where a line's equation is asked for, any correct form the question allows is fine.\n\n${packet.join('\n\n')}\n`)
+  writeFileSync(join(folder, `key-${strand}.txt`), `${key.join('\n')}\n`)
+  writeFileSync(join(folder, `lessons-${strand}.txt`), `${lessons.join('\n\n')}\n`)
+  console.log(`${strand}: ${key.length} problems`)
+}

@@ -1,7 +1,7 @@
 // The keys that type an algebra answer on a keyboard, for tests and the
 // browser tests. Test code only.
 
-import { ALL_REALS, NO_SOLUTION, parse, type Ex } from '../alg/expr.ts'
+import { parse, WORD_ANSWERS, type Ex } from '../alg/expr.ts'
 
 const KEY: Record<string, string> = { '−': '-', '×': '*', '·': '*', '≤': '<=', '≥': '>=', 'π': 'p' }
 const all = (s: string) => [...(KEY[s] ?? s)]
@@ -20,9 +20,10 @@ function keys(x: Ex): string[] {
     case 'pow': return [...(x.x.k === 'num' || x.x.k === 'sym' || x.x.k === 'par' ? keys(x.x) : group(x.x)), '^', ...keys(x.e), ' ']
     case 'root': return ['s', ...keys(x.x), ' ']
     case 'abs': throw new Error('no key for |')
+    case 'pair': return ['(', ...x.xs.flatMap((t, i) => [...(i ? [','] : []), ...keys(t)]), ')']
     case 'rel': return x.xs.flatMap((t, i) => [...(i ? all(x.ops[i - 1]) : []), ...keys(t)])
-    case 'list': return x.xs.flatMap((t, i) => [...(i ? [','] : []), ...keys(t)])
+    case 'list': return x.xs.flatMap((t, i) => [...(i ? [x.sep === 'or' ? 'o' : ','] : []), ...keys(t)])
   }
 }
 /** Keyboard keys for an answer in the notation, or null for one of the word buttons. */
-export const keysFor = (answer: string): string[] | null => (answer === NO_SOLUTION || answer === ALL_REALS ? null : keys(parse(answer)))
+export const keysFor = (answer: string): string[] | null => (WORD_ANSWERS.has(answer) ? null : keys(parse(answer)))

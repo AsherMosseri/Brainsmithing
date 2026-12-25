@@ -97,12 +97,81 @@ const CASES: Case[] = [
   ['solutions', 'no solution', { right: ['no solution'], wrong: ['0', 'all real numbers', '5', '±5'] }],
   ['solution', 'all real numbers', { right: ['all real numbers'], wrong: ['no solution', '0', 'x = x'] }],
   ['solution', '3', { right: ['3', 'x = 3'], 'reduce-math': ['6/2'], wrong: ['no solution', 'all real numbers', '−3', '3, 4', 'x'] }],
+  // ---------- an expression for something in words: any way of writing it ----------
+  ['any', '2(n + 4)', { right: ['2(n + 4)', '2n + 8', '8 + 2n', 'n + 4 + n + 4', '(n + 4)·2'], wrong: ['2n + 4', '2 + n + 4', '2(x + 4)', 'n + 8', ''] }, 'n'],
+  ['any', '15 − 2t', { right: ['15 − 2t', '−2t + 15', '15 − t·2'], wrong: ['2t − 15', '15 + 2t', '13t', '15 − t'] }, 't'],
+
+  // ---------- lists of numbers ----------
+  ['set', '−2, 0, 3', { right: ['−2, 0, 3', '3, 0, −2', '0, 3, −2, 3'], evaluate: ['−2, 0, 1.5·2'], wrong: ['−2, 3', '−2, 0, 3, 4', '2, 0, 3', '0', '−2 0 3'] }],
+
+  // ---------- points ----------
+  ['pair', '(3, −2)', {
+    right: ['(3, −2)', '(3,-2)', '( 3 , −2 )', 'x = 3, y = −2', 'y = −2, x = 3', '((3), −2)'],
+    point: ['3', '−2', '3, −2', '(3 −2)', 'x = 3', 'y = 7', '5', '−2, 3'],
+    evaluate: ['(1.5·2, −2)'], 'reduce-math': ['(6/2, −2)'], combine: ['(1 + 2, −2)'],
+    wrong: ['(−2, 3)', '(3, 2)', '(−3, −2)', '(3, 0)', '(3, −2, 0)', '(x, y)', 'x = −2, y = 3', '(3, −2), (0, 1)', 'no solution', 'x > 3', '', '(3, '],
+  }, 'xy'],
+  ['pair', '(1/2, −3/4)', { right: ['(1/2, −3/4)', '(0.5, −0.75)', '(1/2, −0.75)'], 'reduce-math': ['(2/4, −3/4)', '(1/2, −6/8)'], wrong: ['(−1/2, 3/4)', '(1/2, 3/4)', '(2, −3/4)'] }, 'xy'],
+  ['pair', '(2, −1, 4)', { right: ['(2, −1, 4)', 'x = 2, y = −1, z = 4', 'z = 4, x = 2, y = −1'], triple: ['2', '2, −1, 4', 'x = 2'], wrong: ['(2, −1)', '(4, −1, 2)', '(2, 1, 4)', '(2, −1, 4, 0)'] }, 'xyz'],
+  ['system', '(0, 5)', { right: ['(0, 5)', 'x = 0, y = 5'], point: ['5', 'y = 5', '0'], wrong: ['(5, 0)', 'no solution', 'every point on the line'] }, 'xy'],
+  ['system', 'no solution', { right: ['no solution'], point: ['0', '3'], wrong: ['(0, 0)', 'every point on the line', 'all real numbers'] }, 'xy'],
+  ['system', 'every point on the line', { right: ['every point on the line'], wrong: ['no solution', '(0, 1)', 'undefined'] }, 'xy'],
+  ['points', '(−1, 1), (2, 4)', { right: ['(−1, 1), (2, 4)', '(2, 4), (−1, 1)', '(2, 4), (−1, 1), (2, 4)'], point: ['−1, 2', '4', 'x = 2'], 'reduce-math': ['(−1, 1), (4/2, 4)'], wrong: ['(−1, 1)', '(2, 4)', '(1, −1), (4, 2)', '(−1, 1), (2, 4), (0, 0)', '(−1, 4), (2, 1)', 'no solution'] }, 'xy'],
+  ['points', '(3, 9)', { right: ['(3, 9)', 'x = 3, y = 9'], wrong: ['(9, 3)', '(3, 9), (0, 0)'] }, 'xy'],
+
+  // ---------- slopes ----------
+  ['slope', '−2/3', { right: ['−2/3', 'm = −2/3', '(−2)/3', '2/(−3)'], 'reduce-math': ['−4/6'], wrong: ['2/3', '−3/2', '−0.67', 'undefined', '0', '−2'] }, 'm'],
+  ['slope', '1/2', { right: ['1/2', '0.5'], wrong: ['2', '−1/2'] }, 'm'],
+  ['slope', '0', { right: ['0'], evaluate: ['0·3'], wrong: ['undefined', '1'] }, 'm'],
+  ['slope', 'undefined', { right: ['undefined'], wrong: ['0', '4/0', '4', 'no solution'] }, 'm'],
+
+  // ---------- lines ----------
+  ['slope-int', 'y = 2x + 3', {
+    right: ['y = 2x + 3', 'y=3+2x', 'y = 2·x + 3', '2x + 3 = y', 'y = 3 + 2x', 'y = −(−2x) + 3'],
+    equation: ['2x + 3', '3 + 2x'], combine: ['y = x + x + 3', 'y = 2x + 1 + 2'], 'reduce-math': ['y = (4/2)x + 3', 'y = 2x + 6/2'],
+    'slope-int': ['y − 3 = 2x', '2x − y = −3', 'y − 5 = 2(x − 1)', '2y = 4x + 6', 'y = 2(x + 3/2)', '−y = −2x − 3'],
+    wrong: ['y = 3x + 2', 'y = 2x − 3', 'y = −2x + 3', 'x = 2y + 3', 'y = 2x', '3x + 2', 'y > 2x + 3', '(2, 3)', 'y = 2x + 3 = 5', 'y = 2m + 3', 'y ='],
+  }, 'xy'],
+  ['slope-int', 'y = −(2/3)x + 4', { right: ['y = −(2/3)x + 4', 'y = (−2/3)x + 4', 'y = −(2x)/3 + 4', 'y = 4 − (2/3)x', 'y = 4 − (2x)/3'], 'reduce-math': ['y = −(4/6)x + 4'], 'slope-int': ['y = (−2x + 12)/3', '3y = −2x + 12', '2x + 3y = 12'], wrong: ['y = −(3/2)x + 4', 'y = (2/3)x + 4', 'y = −2/(3x) + 4', 'y = −0.67x + 4'] }, 'xy'],
+  ['slope-int', 'y = −4', { right: ['y = −4', '−4 = y'], equation: ['−4'], wrong: ['x = −4', 'y = 4', 'y = −4x'] }, 'xy'],
+  ['line', 'x = 3', { right: ['x = 3', '3 = x', 'x − 3 = 0', '2x = 6'], wrong: ['y = 3', '3', 'x = −3', 'x = 3y'] }, 'xy'],
+  ['line', 'y = 2x + 3', { right: ['y = 2x + 3', 'y − 5 = 2(x − 1)', '2x − y = −3', '4x − 2y = −6'], equation: ['2x + 3'], combine: ['y = 2x + 1 + 2'], wrong: ['y = 2x', 'y = −2x + 3'] }, 'xy'],
+  ['point-slope', 'y − 5 = 3(x − 2)', {
+    right: ['y − 5 = 3(x − 2)', 'y-5=3(x-2)', '3(x − 2) = y − 5', 'y + 4 = 3(x + 1)', 'y − 2 = 3(x − 1)', 'y = 3(x − 1/3)', 'y − 5 = (x − 2)·3', '−5 + y = 3(−2 + x)'],
+    'point-slope': ['y = 3x − 1', 'y − 5 = 3x − 6', '3x − y = 1', 'y + 1 = 3x', 'y − 3(x − 2) = 5'],
+    wrong: ['y − 2 = 3(x − 5)', 'y + 5 = 3(x + 2)', 'y − 5 = −3(x − 2)', 'y − 5 = 3(x + 2)', '3(x − 2)', 'y − 5 = 3'],
+  }, 'xy'],
+  ['point-slope', 'y + 1 = −(2/3)(x − 4)', { right: ['y + 1 = −(2/3)(x − 4)', 'y + 1 = (−2/3)(x − 4)', 'y + 1 = −(2(x − 4))/3', 'y − 1 = −(2/3)(x − 1)'], 'reduce-math': ['y + 1 = −(4/6)(x − 4)'], 'point-slope': ['3(y + 1) = −2(x − 4)'], wrong: ['y − 1 = −(2/3)(x + 4)', 'y + 1 = (2/3)(x − 4)'] }, 'xy'],
+  ['point-slope', 'y − 2 = −(x − 3)', { right: ['y − 2 = −(x − 3)', 'y − 2 = −1(x − 3)'], 'point-slope': ['y − 2 = −x + 3', 'y = −x + 5'], wrong: ['y − 2 = x − 3', 'y − 3 = −(x − 3)'] }, 'xy'],
+  ['standard-line', '2x − 3y = 6', {
+    right: ['2x − 3y = 6', '−2x + 3y = −6', '4x − 6y = 12', '6 = 2x − 3y', '−3y + 2x = 6'],
+    'standard-line': ['y = (2/3)x − 2', 'x − (3/2)y = 3', '2x − 3y − 6 = 0', '2x = 3y + 6', '(2/3)x − y = 2'],
+    combine: ['x + x − 3y = 6', '2x − 3y = 5 + 1'],
+    wrong: ['2x + 3y = 6', '2x − 3y = −6', '3x − 2y = 6', '2x − 3y', '2x − 3y > 6'],
+  }, 'xy'],
+
+  // ---------- inequalities in x and y ----------
+  ['region', 'y > 2x + 1', { right: ['y > 2x + 1', '2x + 1 < y', 'y > 1 + 2x', 'y − 2x > 1', '−2x + y > 1', '2x − y < −1', '2y > 4x + 2'], region: ['y = 2x + 1', '2x + 1', '(1, 2)'], wrong: ['y ≥ 2x + 1', 'y < 2x + 1', 'y > −2x + 1', 'y > x + 2', '2x − y > −1', 'x > 2y + 1'] }, 'xy'],
+  ['region-y', 'y ≤ (3/2)x − 3', { right: ['y ≤ (3/2)x − 3', 'y <= −3 + (3x)/2', '(3/2)x − 3 ≥ y'], 'isolate-y': ['2y ≤ 3x − 6', '3x − 2y ≥ 6', 'y + 3 ≤ (3/2)x'], expand: ['y ≤ (3x − 6)/2'], 'reduce-math': ['y ≤ (6/4)x − 3'], region: ['y = (3/2)x − 3'], wrong: ['y ≥ (3/2)x − 3', 'y < (3/2)x − 3', 'y ≤ (3/2)x + 3', 'y ≤ −(3/2)x − 3'] }, 'xy'],
+  ['region', 'x ≥ −2', { right: ['x ≥ −2', '−2 ≤ x', '−x ≤ 2'], wrong: ['y ≥ −2', 'x ≤ −2', 'x > −2'] }, 'xy'],
+
+  // ---------- between two ends, or outside them ----------
+  ['interval', '−3 < x ≤ 5', {
+    right: ['−3 < x ≤ 5', '-3<x<=5', '5 ≥ x > −3'], isolate: ['−6 < 2x ≤ 10', '−2 < x + 1 ≤ 6'], 'reduce-math': ['−3 < x ≤ 10/2'],
+    'one-line': ['x > −3, x ≤ 5', 'x > −3 or 5'], 'one-way': ['−3 < x ≥ 5', '−3 > x < 5'], inequality: ['5', '−3, 5', 'x'],
+    wrong: ['−3 ≤ x ≤ 5', '−3 < x < 5', '3 < x ≤ 5', 'x ≤ 5', 'x > −3', 'x > −3 or x ≤ 5', '5 < x ≤ −3', '−3 < y ≤ 5', '−3 < 5', '−3 = x ≤ 5', 'x = 5'],
+  }],
+  ['interval', 'x < −2 or x ≥ 4', { right: ['x < −2 or x ≥ 4', 'x ≥ 4 or x < −2', '4 ≤ x or −2 > x'], isolate: ['2x < −4 or x ≥ 4'], 'one-line': ['x < −2, x ≥ 4', 'x < −2 or 4'], wrong: ['x < −2', 'x ≤ −2 or x > 4', '−2 < x ≤ 4', 'x > −2 or x ≤ 4', '4 ≤ x < −2', 'x < −2 or x ≥ 5'] }],
+  ['interval', 'x ≥ −1', { right: ['x ≥ −1', '−1 ≤ x', 'x ≥ −1 or x > 3'], wrong: ['x > −1', 'x ≤ −1', '−1 ≤ x ≤ 5'] }],
+  ['interval-any', 'no solution', { right: ['no solution'], wrong: ['all real numbers', '5 < x < 2', 'x > 0'] }],
+  ['interval-any', 'all real numbers', { right: ['all real numbers', 'x < 2 or x ≥ 2'], wrong: ['no solution', 'x > 0', 'x < 2 or x > 2'] }],
+  ['interval-any', '−2 ≤ y ≤ 3', { right: ['−2 ≤ y ≤ 3', '3 ≥ y ≥ −2'], wrong: ['−2 ≤ x ≤ 3', 'all real numbers', '−2 ≤ y < 3'] }, 'y'],
 ]
 
 describe('judging typed algebra', () => {
   const rows = CASES.flatMap(([form, expected, typed, letters]) =>
     Object.entries(typed).flatMap(([verdict, inputs]) => inputs.map((input) => ({ form, expected, verdict, input, letters: letters ?? 'x' }))))
-  it('has a corpus worth the name', () => { expect(rows.length).toBeGreaterThanOrEqual(300) })
+  it('has a corpus worth the name', () => { expect(rows.length).toBeGreaterThanOrEqual(600) })
   for (const [form, expected, , letters] of CASES) {
     it(`${form}: ${expected}`, () => {
       const got = rows.filter((r) => r.form === form && r.expected === expected)

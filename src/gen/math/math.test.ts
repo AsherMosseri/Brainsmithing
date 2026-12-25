@@ -70,8 +70,8 @@ describe('every math problem', () => {
     }
   })
 
-  it('asks for a number, not a yes or no or a tap, at the standard tier (a check needs answers a guess won’t get)', () => {
-    for (const g of GENERATORS) for (let seed = 0; seed < 500; seed++) expect(['yesno', 'spot'], g.id).not.toContain(makeMath(g, seed, 2).answer.kind)
+  it('asks for a number, not a yes or no, a tap or a choice, at the standard tier (a check needs answers a guess won’t get)', () => {
+    for (const g of GENERATORS) for (let seed = 0; seed < 500; seed++) expect(['yesno', 'spot', 'choice'], g.id).not.toContain(makeMath(g, seed, 2).answer.kind)
   })
 })
 

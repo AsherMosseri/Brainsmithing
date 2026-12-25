@@ -2,11 +2,11 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { frac } from '../gen/frac.ts'
-import { GENERATORS, makeMath } from '../gen/math/index.ts'
+import { GENERATORS, makeMath, PICTURED } from '../gen/math/index.ts'
 import '../gen/math/stories/load-now.ts'
 import { answerText } from '../subjects/items.ts'
 import { DiagramView, MarkView } from './Diagram.tsx'
-import { picture, TALL, TALLEST } from './draw.ts'
+import { picture, smallWidth, TALL, TALLEST } from './draw.ts'
 import { moved, nearest, parseSpot, spotAt, spotText, spotWords } from './mark.ts'
 import { say } from './say.ts'
 import { crosses, heading, overlap, textBox, WIDTH, type Mark, type XY } from './sketch.ts'
@@ -51,11 +51,8 @@ describe('labels', () => {
   /** The same check as the generators' tests make, done again from the finished picture instead of the drawing's own word for it. */
   it('stay inside the picture, off the lines and apart, in every kind of picture', { timeout: 60_000 }, () => {
     const kinds = new Set<string>()
-    for (const g of GENERATORS) for (const tier of [1, 2, 3] as const) for (let seed = 5000; seed < 5120; seed++) {
-      const { diagram: d, answer } = makeMath(g, seed, tier)
-      if (!d) break
+    const clear = (d: Diagram, p: ReturnType<typeof picture>, at: string) => {
       kinds.add(d.kind)
-      const p = picture(d, answer.kind === 'spot' ? TALLEST : TALL), at = `${g.id} T${tier} ${seed}`
       const texts = p.marks.filter((m) => m.t === 'text'), boxes = texts.map(textBox)
       boxes.forEach((b, i) => {
         expect(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= p.w && b.y1 <= p.h, `${at}: "${texts[i].text}" is outside`).toBe(true)
@@ -63,7 +60,16 @@ describe('labels', () => {
         for (const m of p.marks) if (m.t === 'path' && m.ink && m.ink !== 'soft') for (let k = 1; k < m.pts.length; k++) expect(crosses(m.pts[k - 1], m.pts[k], b), `${at}: a line runs through "${texts[i].text}"`).toBe(false)
       })
     }
-    expect([...kinds].sort()).toEqual(['angles', 'chart', 'circle', 'combined', 'flat', 'grid', 'line', 'parallels', 'protractor', 'solid', 'tape', 'triangle'])
+    const pictured = new Set<string>()
+    for (const g of GENERATORS) for (const tier of [1, 2, 3] as const) for (let seed = 5000; seed < 5120; seed++) {
+      const { diagram: d, answer } = makeMath(g, seed, tier), small = answer.kind === 'choice' ? answer.options.flatMap((o) => (o.graph ? [o.graph] : [])) : [], at = `${g.id} T${tier} ${seed}`
+      if (d || small.length) pictured.add(g.id)
+      else if (!PICTURED.has(g.id)) break
+      if (d) clear(d, picture(d, answer.kind === 'spot' ? TALLEST : TALL), at)
+      for (const x of small) clear(x, picture(x, TALL, smallWidth(x)), at)
+    }
+    expect([...pictured].filter((id) => !PICTURED.has(id))).toEqual([])
+    expect([...kinds].sort()).toEqual(['angles', 'chart', 'circle', 'combined', 'flat', 'grid', 'line', 'parallels', 'protractor', 'solid', 'table', 'tape', 'triangle'])
   })
   it('are at least 14 pixels tall on a 320px phone, where the picture is drawn at its own size', () => {
     expect(WIDTH).toBe(320 - 2 * 16)

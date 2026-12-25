@@ -1,7 +1,9 @@
 // Independent answers for strand 5, from the prompt's words alone.
 
 import { calc, read, type Checker } from './read.ts'
-import { exactly, linear, valueAt, worth } from './algebra.ts'
+import { STORIES } from './story.ts'
+import { exactly, linear, sameRay, valueAt, worth } from './algebra.ts'
+import { lineShowing, onLine, sameStretch } from './plane.ts'
 import type { Frac } from '../../frac.ts'
 
 /** A number for the ?, found from a linear equation in it at one x, that works at another x too. */
@@ -20,4 +22,11 @@ export const CHECK_S5: Record<string, Checker> = {
   'ma.s5.06': (p) => read(p, [[/for every x\? (.+)$/, always]]),
   'ma.s5.07': (p) => read(p, [[/^Solve (.+?)\.(?: Answer as a decimal\.)?$/, (e) => linear(e)]]),
   'ma.s5.08': (p) => read(p, [[/^Solve (.+?)\.(?: Answer as a fraction in lowest terms\.)?$/, (e) => linear(e)]]),
+  'ma.s5.01': STORIES['ma.s5.01'].check,
+  'ma.s5.10': STORIES['ma.s5.10'].check,
+  'ma.s5.09': (p, d) => read(p, [
+    [/^What inequality in x does this number line show\?$/, () => sameStretch(onLine(d))],
+    [/^Which number line shows the solution of (.+)\?$/, (e) => lineShowing(e, d)],
+    [/^Solve (.+)\.$/, (e) => sameRay(e)],
+  ]),
 }

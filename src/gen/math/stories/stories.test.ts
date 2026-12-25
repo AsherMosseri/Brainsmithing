@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest'
 import map from '../../../../data/math/skills.json'
 import { rng } from '../../../engine/rng.ts'
 import { feq } from '../../frac.ts'
+import { plainText } from '../alg/expr.ts'
+import { sameAnswer } from '../alg/judge.ts'
 import { valueOf } from '../build.ts'
 import { STORIES } from '../check/story.ts'
 import { makeMath, mathById } from '../index.ts'
@@ -61,7 +63,7 @@ describe('story frames', () => {
   it('split into what happens and one question, whatever the numbers', { timeout: 60_000 }, () => {
     each(12, (p, at) => {
       const x = storyParts(p)!
-      expect(`${x.story} ${x.ask}`, at).toBe(p.prompt)
+      expect(plainText(`${x.story} ${x.ask}`), at).toBe(p.prompt)
       expect(x.ask, at).toMatch(/^[A-Z].*\?$/)
       expect(x.ask.length, at).toBeLessThanOrEqual(130)
       expect(p.prompt.length, at).toBeLessThanOrEqual(STORY_MAX)
@@ -73,7 +75,7 @@ describe('story frames', () => {
   it('use plain words: no pronoun for a person, no hype, no stray "a 8" or "1 cups"', { timeout: 60_000 }, () => {
     each(25, (p, at) => {
       const g = mathById.get(p.tech)!
-      for (const text of [p.prompt, ...g.steps(p).map((s) => s.text), ...g.slips!(p).map((s) => s.note)]) {
+      for (const text of [p.prompt, ...g.steps(p).map((s) => s.text), ...g.slips!(p).map((s) => s.note), ...g.mistakes!(p).map((s) => s.note)]) {
         expect(text, at).not.toMatch(/\b(he|she|him|her|his|hers|himself|herself)\b/i)
         expect(text, at).not.toMatch(/!|—|\b(simply|obviously|of course|easy|easily|just)\b(?! \d)/i)
         expect(text, `${at}: ${text}`).not.toMatch(/\ba \$?(8|11|18|8\d|8\d\d|8,\d+|11,\d+|18,\d+)\b/)
@@ -91,8 +93,12 @@ describe('story frames', () => {
   })
 
   it('come out with sensible numbers', { timeout: 60_000 }, () => {
+    let algebra = 0
     each(40, (p, at) => {
-      const v = valueOf(p)!, n = Number(v.p) / Number(v.q)
+      const v = valueOf(p)
+      // An expression or an equation has no one value; its own numbers are whole, and none is 0.
+      if (!v) { algebra++; expect(p.answer.kind === 'math' && /^(?!.*\b0\b)[^.]+$/.test(p.answer.text), `${at}: ${p.prompt}`).toBe(true); return }
+      const n = Number(v.p) / Number(v.q)
       expect(n, `${at}: ${p.prompt}`).toBeGreaterThan(0)
       // Whole things are whole, and money has at most two places.
       const { ask } = storyParts(p)!
@@ -103,12 +109,14 @@ describe('story frames', () => {
       for (const m of /\b(car|bus|buses|van|truck|motorcycle)\b/i.test(p.prompt) ? p.prompt.matchAll(/(\d+) miles per hour/g) : []) expect(Number(m[1]), p.prompt).toBeLessThanOrEqual(80)
       if (/miles per hour/.test(ask) && /\b(car|bus|van|truck|motorcycle|driv\w+)\b/i.test(p.prompt)) expect(n, p.prompt).toBeLessThanOrEqual(80)
     })
+    expect(algebra).toBeGreaterThan(500)
   })
 
   it('name no one mistake that is really the answer, and most have at least two', { timeout: 60_000 }, () => {
     let two = 0, all = 0
     each(10, (p) => {
-      const wrong = new Set(mathById.get(p.tech)!.slips!(p).filter((s) => !feq(s.value, valueOf(p)!)).map((s) => `${s.value.p}/${s.value.q}`))
+      const g = mathById.get(p.tech)!, v = valueOf(p), a = p.answer
+      const wrong = new Set(v ? g.slips!(p).filter((s) => !feq(s.value, v)).map((s) => `${s.value.p}/${s.value.q}`) : a.kind === 'math' ? g.mistakes!(p).filter((x) => !sameAnswer(a, a.text, x.text)).map((x) => x.text) : [])
       all++
       if (wrong.size >= 2) two++
     })

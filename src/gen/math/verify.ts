@@ -5,11 +5,12 @@
 // doesn't ship it.
 
 import { MAX_DIGITS, MAX_PLACES } from '../../app/keypad.ts'
+import { wordsFor } from '../../app/mathpad.ts'
 import { plain } from '../dec.ts'
 import { evaluateFrac } from '../expr.ts'
-import { picture, TALL, TALLEST } from '../../diagram/draw.ts'
+import { picture, smallWidth, TALL, TALLEST } from '../../diagram/draw.ts'
 import { markable, spotAt } from '../../diagram/mark.ts'
-import { say } from '../../diagram/say.ts'
+import { say, wordsOf } from '../../diagram/say.ts'
 import { SMALL, WIDTH } from '../../diagram/sketch.ts'
 import { cutOff, feq, fromDec, mixedParts, plainFrac, showFrac } from '../frac.ts'
 import { equations } from '../mental/explain-lint.ts'
@@ -17,6 +18,8 @@ import { hasMath, parse, pieces, plainText, tryParse, WORD_ANSWERS } from './alg
 import { judge, solutions } from './alg/judge.ts'
 import { asSum } from './alg/norm.ts'
 import type { MathAnswer, MathForm } from './alg/types.ts'
+import type { Diagram } from '../../diagram/types.ts'
+import type { ChoiceAnswer } from '../mental/types.ts'
 import { falseAlgebra } from './check/lines.ts'
 import { isPoint, spell, tidy, type Checker } from './check/read.ts'
 import { keysFor } from './check/typing.ts'
@@ -35,7 +38,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (p.decoy) err('math has no decoys')
   const text = (raw: string, what: string) => {
     const s = plainText(raw)
-    if (BROKEN.test(s)) err(`${what} is malformed: ${s}`)
+    if (BROKEN.test(p.answer.kind === 'math' && p.answer.form === 'slope' ? s.replace(/\bis undefined\b/g, 'is') : s)) err(`${what} is malformed: ${s}`)
     if (!GLYPHS.test(s)) err(`${what} has a character the fonts lack: ${s}`)
     if (/bracket/i.test(s)) err(`${what} says bracket, not parentheses: ${s}`)
   }
@@ -46,18 +49,21 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (story) {
     // One to three sentences, one more when it has a number that isn't needed, then one question.
     const before = story.story.split(/(?<=\.) (?=[A-Z0-9])/).length
-    if (before > (p.params.x ? 4 : 3)) err(`${before} sentences before the question`)
+    if (before > ((p.params.more ?? p.params.x) ? 4 : 3)) err(`${before} sentences before the question`)
     if (!/^[A-Z][^?]*\?$/.test(story.ask) || story.story.includes('?')) err('doesn’t end in one question')
   }
   if (!truth) { err('has no checker'); return errs }
 
   // 1. The answer, worked out again from the words on screen.
   let right: ReturnType<Checker>
-  try { right = truth(p.prompt, p.diagram ? say(p.diagram) : '') } catch (e) { err(String(e)); return errs }
+  try { right = truth(p.prompt, wordsOf(p)) } catch (e) { err(String(e)); return errs }
   const a = p.answer
   if (a.kind === 'math' || typeof right === 'function') {
     if (a.kind !== 'math' || typeof right !== 'function' || !right(a.text)) err(`the answer ${a.kind === 'math' ? a.text : a.kind} is wrong`)
     else for (const m of algebraForm(p.prompt, a)) err(m)
+  } else if (a.kind === 'choice' || typeof right === 'string') {
+    if (a.kind !== 'choice' || right !== a.text) err(`the choice ${a.kind === 'choice' ? a.text : a.kind} is wrong: ${typeof right === 'string' ? right : typeof right}`)
+    else for (const m of choiceForm(p.tier, a)) err(m)
   } else if (a.kind === 'yesno' || typeof right === 'boolean') {
     if (a.kind !== 'yesno' || right !== a.value) err('the yes/no answer is wrong')
   } else if (isPoint(right)) {
@@ -96,10 +102,11 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (!last) err('no steps')
   for (const s of steps) {
     text(s.text, 'a step')
-    for (const m of hasMath(s.text) ? falseAlgebra(s.text, p) : falseEquations(s.text)) err(m)
+    for (const m of hasMath(s.text) ? falseAlgebra(s.text, p, steps.map((x) => x.text)) : falseEquations(s.text)) err(m)
   }
   if (last && a.kind === 'num' && !(last.value && feq(fromDec(last.value), fromDec(a.value)))) err('the last step doesn’t carry the answer')
   if (last && (a.kind === 'frac' || a.kind === 'mixed') && !(last.frac && feq(last.frac, a.value))) err('the last step doesn’t carry the answer')
+  if (last && a.kind === 'choice' && !last.text.includes(a.text)) err(`the last step doesn’t name ${a.text}: ${last.text}`)
   if (last && a.kind === 'math' && !givesAnswer(last.text, a)) err(`the last step doesn’t give the answer ${a.text}: ${last.text}`)
   for (const x of g.mistakes?.(p) ?? []) {
     text(x.note, 'a mistake’s note')
@@ -112,17 +119,28 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   return errs
 }
 
+/** Four different choices, one of them right, each with a sentence about it. */
+function choiceForm(tier: number, a: ChoiceAnswer): string[] {
+  const out: string[] = [], seen = a.options.map((o) => (o.graph ? say(o.graph) : o.text))
+  if (tier === 2) out.push('a choice at the tier checks use')
+  if (a.options.length !== 4 || new Set(seen).size !== 4) out.push('not four different choices')
+  for (const o of a.options) if (!/^[A-Z√0-9`].*\.$/.test(o.why)) out.push(`a choice says nothing about itself: ${o.why}`)
+  return out
+}
+
 /** Everything a picture must be: the right size, with every label readable and clear of the lines, and in words as well. */
 export function verifyPicture(p: Problem): string[] {
-  const d = p.diagram
-  if (!d) return []
+  const graphs = p.answer.kind === 'choice' ? p.answer.options.flatMap((o) => (o.graph ? [o.graph] : [])) : []
+  return [...(p.diagram ? verifyOne(p, p.diagram) : []), ...graphs.flatMap((d) => verifyOne(p, d, smallWidth(d)))]
+}
+function verifyOne(p: Problem, d: Diagram, wide = WIDTH): string[] {
   const errs: string[] = [], err = (m: string) => errs.push(`${p.tech} T${p.tier} ${JSON.stringify(d)}: ${m}`)
-  const words = say(d), high = p.answer.kind === 'spot' ? TALLEST : TALL, pic = picture(d, high)
+  const words = say(d), high = p.answer.kind === 'spot' ? TALLEST : TALL, pic = picture(d, high, wide)
   if (pic.crowded.length) err(`labels with no clear place: ${pic.crowded.join(', ')}`)
-  if (pic.w !== WIDTH || pic.h > high || pic.h < 40) err(`${pic.w} by ${pic.h}`)
+  if (pic.w !== wide || pic.h > high || pic.h < 40) err(`${pic.w} by ${pic.h}`)
   if (JSON.stringify(d).length > 400) err('too much data')
   if (BROKEN.test(words) || !GLYPHS.test(words)) err(`its words are malformed: ${words}`)
-  if (words.length > 520) err(`its words are ${words.length} characters`)
+  if (words.length > (d.kind === 'grid' && d.curve && d.lines ? 660 : 520)) err(`its words are ${words.length} characters`)
   // The scale's own numbers are counted in the words, not listed.
   const scaled = d.kind === 'grid' || d.kind === 'protractor' || d.kind === 'chart'
   for (const m of pic.marks) {
@@ -151,9 +169,12 @@ function spellSafe(s: string): string { try { return spell(s) } catch { return s
 
 /** How each form is asked for. */
 const ASKS: Record<MathForm, RegExp> = {
-  simplest: /^(Simplify|Expand|Add|Subtract|Write|Multiply)|simplify/, standard: /standard form/, factored: /^Factor|factored form/, gcf: /^Factor out/,
+  simplest: /^(Simplify|Expand|Add|Subtract|Write|Multiply)|simplify|in simplest form/, standard: /standard form/, factored: /^Factor|factored form/, gcf: /^Factor out/,
   power: /positive exponents|^Simplify|as one power/, exponent: /power of/, base: /as one power/, radical: /simplest form|[Ss]implify/, scientific: /scientific notation/, vertex: /in the form/,
-  formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]/, solutions: /^Solve/, solution: /^Solve/,
+  formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]|What inequality/, solutions: /^Solve/, solution: /^Solve/,
+  any: /[Ww]hat expression/, set: /domain|range/, pair: /point|as \(x, y(, z)?\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
+  line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, with whole numbers/,
+  region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
 }
 /** An algebra answer that isn't in its own form, that the prompt doesn't ask for, or that the pad can't type. */
 function algebraForm(prompt: string, a: MathAnswer): string[] {
@@ -161,8 +182,8 @@ function algebraForm(prompt: string, a: MathAnswer): string[] {
   if (!ASKS[a.form].test(prompt)) out.push(`doesn’t ask for ${a.form}`)
   const v = judge(a, a.text)
   if (v !== 'right') out.push(`its own answer ${a.text} is ${v}`)
-  if (WORD_ANSWERS.has(a.text)) return out
-  const letters = new Set(a.text.match(/[A-Za-z]/g) ?? [])
+  if (WORD_ANSWERS.has(a.text)) { if (!wordsFor(a).includes(a.text)) out.push(`no button says ${a.text}`); return out }
+  const letters = new Set(a.text.replaceAll(' or ', ' ').match(/[A-Za-z]/g) ?? [])
   for (const x of letters) if (!a.letters.includes(x)) out.push(`no key for ${x}`)
   if ((keysFor(a.text)?.length ?? 0) > 60) out.push('too long to type')
   if (a.form === 'factored') for (const f of a.text.match(/\([^()]+\)/g) ?? []) if (splits(f)) out.push(`${f} still factors`)

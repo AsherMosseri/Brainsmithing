@@ -3,8 +3,9 @@
 // and shortened, as solids usually are.
 
 import { between, fit, FONT, heading, plus, Sketch, SMALL, toward, WIDTH, type Picture, type XY } from './sketch.ts'
+import { across, curved, runPath, shaded } from './plane.ts'
 import { TICKS_PER_LABEL, tickText, whole } from './say.ts'
-import type { Angles, Chart, Circle, Combined, Diagram, Flat, Grid, NumberLine, Parallels, Protractor, Solid, Tape, Triangle } from './types.ts'
+import type { Angles, Chart, Circle, Combined, Diagram, Flat, Grid, NumberLine, Parallels, Protractor, Solid, Table, Tape, Triangle } from './types.ts'
 
 const UP = 90, DOWN = -90, LEFT = 180, RIGHT = 0
 
@@ -23,7 +24,62 @@ function line(s: Sketch, d: NumberLine) {
     s.dot([x(p.at), y], 6)
     if (p.name) s.label(p.name, [x(p.at), y], UP, { gap: 11, italic: true, fixed: true })
   }
+  for (const { from, to, open = [] } of d.spans ?? []) {
+    const a: XY = from === undefined ? [0, y] : [x(from), y], b: XY = to === undefined ? [s.w, y] : [x(to), y]
+    s.path([a, b], { ink: 'span', close: false })
+    if (from === undefined) s.arrow(a, LEFT, 'mark', 9); else s.dot(a, 6, open.includes('from'))
+    if (to === undefined) s.arrow(b, RIGHT, 'mark', 9); else s.dot(b, 6, open.includes('to'))
+  }
   s.place = { origin: [x(0), y], step: [step, 0], x: [d.from, d.to], y: [0, 0] }
+}
+
+/** Whether a grid has graphs on it. Then its numbers go along its left and bottom edges, where no graph runs through them. */
+const graphed = (d: Grid) => !!(d.frame || d.lines || d.runs || d.curve)
+/** A grid with graphs: axes through the origin, numbers along the edges, and everything clipped to it. */
+function plane(s: Sketch, d: Grid) {
+  const [x0, x1] = d.x, [y0, y1] = d.y, small = s.full < WIDTH, k = Math.min(s.w / (x1 - x0), s.h / (y1 - y0)), at = (x: number, y: number): XY => [(x - x0) * k, (y1 - y) * k]
+  const to = (p: readonly [number, number]) => at(p[0], p[1]), [wx, wy] = d.worth ?? [1, 1], [ex, ey] = small ? [4, 4] : d.every ?? [2, 2]
+  if (d.shade) s.path(shaded(d).map(to), { ink: null, fill: 'shade' })
+  for (let x = x0; x <= x1; x++) s.line(at(x, y0), at(x, y1), 'soft')
+  for (let y = y0; y <= y1; y++) s.line(at(x0, y), at(x1, y), 'soft')
+  s.line(at(x0, 0), at(x1, 0), small ? 'thin' : 'main')
+  s.line(at(0, y0), at(0, y1), small ? 'thin' : 'main')
+  for (let x = Math.ceil(x0 / ex) * ex; x <= x1; x += ex) s.label(whole(x * wx), at(x, y0), DOWN, { gap: 4, size: SMALL, fixed: true })
+  for (let y = Math.ceil(y0 / ey) * ey; y <= y1; y += ey) s.label(whole(y * wy), at(x0, y), LEFT, { gap: 4, size: SMALL, fixed: true })
+  if (!small) {
+    s.label('x', at(x1, 0), RIGHT, { gap: 6, italic: true, fixed: true })
+    s.label('y', at(0, y1), UP, { gap: 5, italic: true, fixed: true })
+  }
+  for (const l of d.lines ?? []) {
+    const [a, b] = across(d, l.a, l.b).map(to)
+    s.line(a, b, l.dash ? 'markdash' : 'mark')
+    if (l.name && !small) { const turn = heading(a, b); s.label(l.name, [0.85, 0.15, 0.75, 0.25, 0.65, 0.35, 0.9, 0.1].map((t) => between(a, b, t)), [turn + 90, turn - 90], { gap: 6, italic: true, reach: 12 }) }
+  }
+  if (d.curve) s.path(curved(d).map(to), { ink: 'mark', close: false })
+  for (const r of d.runs ?? []) {
+    const path = runPath(d, r).map(to)
+    s.path(path, { ink: 'mark', close: false })
+    r.ends.forEach((e, i) => {
+      const [tip, back] = i ? [path.at(-1)!, path.at(-2)!] : [path[0], path[1]]
+      if (e === 'on') s.arrow(tip, heading(back, tip), 'mark'); else s.dot(tip, small ? 4 : 5, e === 'open')
+    })
+  }
+  for (const p of d.points ?? []) {
+    s.dot(at(p.x, p.y))
+    if (p.name) s.label(p.name, at(p.x, p.y), [45, 135, -45, -135, 90, 0, 180, -90], { gap: 6, italic: true, reach: 18 })
+  }
+  s.place = { origin: at(0, 0), step: [k, -k], x: d.x, y: d.y }
+}
+
+function table(s: Sketch, d: Table) {
+  const head = 30, tall = 34, cells = Math.max(...d.rows.map((r) => r.cells.length)), wide = Math.min(48, (s.w - head) / cells), full = head + wide * cells
+  const put = (text: string, x: number, y: number, italic = false) => s.label(text, [x, y - (FONT * 0.86) / 2], DOWN, { gap: 0, fixed: true, italic })
+  d.rows.forEach((r, i) => {
+    if (i) s.line([0, i * tall], [full, i * tall], 'thin')
+    put(r.name, head / 2, (i + 0.5) * tall, true)
+    r.cells.forEach((c, j) => put(c, head + (j + 0.5) * wide, (i + 0.5) * tall))
+  })
+  s.line([head, 0], [head, d.rows.length * tall], 'thin')
 }
 
 function grid(s: Sketch, d: Grid) {
@@ -333,7 +389,7 @@ function chart(s: Sketch, d: Chart) {
 function draw(s: Sketch, d: Diagram) {
   switch (d.kind) {
     case 'line': return line(s, d)
-    case 'grid': return grid(s, d)
+    case 'grid': return graphed(d) ? plane(s, d) : grid(s, d)
     case 'tape': return tape(s, d)
     case 'angles': return angles(s, d)
     case 'protractor': return protractor(s, d)
@@ -344,19 +400,24 @@ function draw(s: Sketch, d: Diagram) {
     case 'circle': return circle(s, d)
     case 'solid': return solid(s, d)
     case 'chart': return chart(s, d)
+    case 'table': return table(s, d)
   }
 }
 
 /** The tallest a picture gets above the keypad, and with nothing to type under it. */
 export const TALL = 190, TALLEST = 290
 
+/** The pictures in a choice of four: two to a row, or a number line each. */
+export const SMALL_GRID = 124, SMALL_LINE = 224
+export const smallWidth = (d: Diagram): number => (d.kind === 'line' ? SMALL_LINE : SMALL_GRID)
+
 /** The finished picture: drawn as big as fits with its labels, in pixels for the narrowest phone. */
-export function picture(d: Diagram, tall = TALL): Picture {
+export function picture(d: Diagram, tall = TALL, full = WIDTH): Picture {
   for (let k = 1; ; k -= 0.05) {
-    const s = new Sketch((WIDTH - 8) * k, (tall - 8) * k)
+    const s = new Sketch((full - 8) * k, (tall - 8) * k, full)
     draw(s, d)
     const p = s.finish()
-    if ((p.w <= WIDTH && p.h <= tall) || k < 0.35) return p.w > WIDTH ? { ...p, crowded: [...p.crowded, 'too wide'] } : p
+    if ((p.w <= full && p.h <= tall) || k < 0.35) return p.w > full ? { ...p, crowded: [...p.crowded, 'too wide'] } : p
   }
 }
 export { FONT }

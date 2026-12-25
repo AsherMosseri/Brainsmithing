@@ -2,6 +2,7 @@
 // answers. The runner and the session screen go through here, so neither
 // special-cases a subject beyond what an item carries.
 
+import { NOT_LEARNED } from '../sync/events.ts'
 import { parseSpot, sameSpot } from '../diagram/mark.ts'
 import type { Derived } from '../engine/fold.ts'
 import type { Rng } from '../engine/rng.ts'
@@ -123,6 +124,8 @@ export function check(p: ServedProblem, resp: string): boolean {
  */
 export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | 'other-word' | 'other-form' | 'misheard' | MathFix
 export function formToFix(p: ServedProblem, resp: string): FormFix | null {
+  // "I haven't learned this" is an answer in any form.
+  if (resp === NOT_LEARNED) return null
   if (p.answer.kind === 'math') { const v = judge(p.answer, resp); return v === 'right' || v === 'wrong' ? null : v }
   if (p.answer.kind === 'word') { const v = judgeWord(p.answer, resp); return v === 'near' ? 'other-word' : v === 'kin' ? 'other-form' : null }
   if (p.answer.kind === 'spell') return judgeSpelling(p.answer, resp) === 'different' ? 'misheard' : null

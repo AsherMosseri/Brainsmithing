@@ -4,7 +4,7 @@ import { complete, press } from '../../../app/keypad.ts'
 import { complete as entryComplete, EMPTY, inFraction, press as pressMath, textOf } from '../../../app/mathpad.ts'
 import { actionFor, type Context } from '../../../app/shortcuts.ts'
 import { markable, moved, spotText, type Spot } from '../../../diagram/mark.ts'
-import { say as sayIt } from '../../../diagram/say.ts'
+import { wordsOf } from '../../../diagram/say.ts'
 import { answerText, check } from '../../../subjects/items.ts'
 import type { Served } from '../../../subjects/items.ts'
 import { makeEnglish } from '../../english/english.ts'
@@ -39,7 +39,7 @@ describe('the browser tests’ solver', () => {
   it('answers every math prompt in the form it asks for', { timeout: 60_000 }, () => {
     for (const g of GENERATORS) for (const tier of [1, 2, 3] as Tier[]) for (let seed = 1; seed <= 150; seed++) {
       const p = makeMath(g, seed, tier)
-      const a = solveMath(p.prompt, p.diagram ? sayIt(p.diagram) : '')
+      const a = solveMath(p.prompt, wordsOf(p))
       // Most algebra answers can be tested from the prompt, not written out from it.
       if (p.answer.kind === 'math' && a === null) continue
       expect(a !== null && check(p, a), `${g.id} tier ${tier}: "${p.prompt}" gave ${a}, not ${answerText(p)}`).toBe(true)
@@ -73,7 +73,7 @@ describe('the browser tests’ solver', () => {
     const kinds = new Set<string>(), words = new Set<string>()
     const tried = (p: Served['problem'], where: string) => {
       const a = p.answer, kept: Kept = { kind: a.kind, ...(a.kind === 'math' || a.kind === 'word' || a.kind === 'spell' ? { text: a.text } : {}), ...(a.kind === 'choice' ? { text: a.text, options: a.options.map((o) => o.text) } : {}), ...(a.kind === 'spot' && markable(p.diagram) ? { board: p.diagram } : {}) }
-      const right = rightAnswer(p.prompt, p.diagram ? sayIt(p.diagram) : '', kept)
+      const right = rightAnswer(p.prompt, wordsOf(p), kept)
       expect(right, `${where}: ${p.prompt}`).not.toBeNull()
       const how = giving(right!, kept)
       kinds.add(a.kind)
@@ -95,7 +95,7 @@ describe('the browser tests’ solver', () => {
     for (const f of allFacts()) tried(makeFact(f.id, 3), f.id)
     for (const p of allPassages()) p.questions.forEach((_, q) => tried(makeReading(p.id, q, 3), `${p.id}#${q}`))
     expect([...kinds].sort()).toEqual(['choice', 'frac', 'math', 'mixed', 'num', 'spell', 'spot', 'word', 'yesno'])
-    expect(words.size).toBe(4)
+    expect([...words].sort()).toEqual(['all real numbers', 'every point on the line', 'no', 'no solution', 'undefined', 'yes'])
   })
 
   it('has something to write for every writing task, found by the title on screen, that the page would take', async () => {

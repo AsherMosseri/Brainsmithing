@@ -5,7 +5,8 @@
 
 import type { Rng } from '../../engine/rng.ts'
 import { norm } from '../dec.ts'
-import { D, end, F, fraction, isWhole, mixed, num, say, slip, until } from './build.ts'
+import { algebra, D, end, F, fraction, isWhole, mistake, mixed, num, say, slip, until } from './build.ts'
+import { bringMakers } from './late.ts'
 import type { Frame, Told } from './stories/kit.ts'
 import type { MathGenerator, Problem, Tier } from './types.ts'
 
@@ -14,9 +15,10 @@ export const STORY_MAX = 280
 
 let frames: Readonly<Record<string, readonly Frame[]>> | null = null
 let loading: Promise<void> | null = null
-/** Fetches the frames once; a failed try can be made again. Needed before a story skill makes anything. */
+/** Fetches the frames, and the graph and line problems, once; a failed try can be made again. Needed before any of those skills makes anything. */
 export function loadStories(): Promise<void> {
-  loading ??= import('./stories/index.ts').then((m) => { frames = m.FRAMES }, (e: unknown) => { loading = null; throw e })
+  loading ??= Promise.all([import('./stories/index.ts'), import('./later/index.ts')])
+    .then(([s, m]) => { frames = s.FRAMES; bringMakers(m.MAKERS) }, (e: unknown) => { loading = null; throw e })
   return loading
 }
 export function framesOf(id: string): readonly Frame[] {
@@ -41,9 +43,11 @@ export const storySkill = (meta: StoryMeta): MathGenerator => ({
     const f = r.pick(framesOf(meta.id).filter((x) => x.tiers.includes(tier)))
     const who = r.pick(NAMES), pal = r.pick(NAMES.filter((x) => x !== who))
     const x = f.extra && tier === 3 ? r.int(f.extra.lo, f.extra.hi) * f.extra.step : 0
-    const v = { ...until(() => f.pick(r, tier)), x, who, pal } as unknown as Told
+    // The number that isn't needed is kept as x, or as `more` in a frame that has an x of its own.
+    const got = until(() => f.pick(r, tier)), v = { ...got, ...('x' in got ? { more: x } : { x }), who, pal } as unknown as Told
     const prompt = [f.story(v), ...(x && f.extra ? [f.extra.text(x, v)] : []), f.ask(v)].join(' ')
     const s = f.solve(v), params = { frame: f.key, ...v } as unknown as Problem['params'], value = F(s.value)
+    if (s.algebra) return algebra(meta.id, tier, params, prompt, s.algebra.text, s.algebra.form, s.algebra.letters)
     if (s.frac && !isWhole(value)) return (s.frac === 'ratio' || value.p < value.q ? fraction : mixed)(meta.id, tier, params, prompt, value)
     const p = num(meta.id, tier, params, prompt, D(value))
     if (p.answer.kind === 'num' && s.money && norm(p.answer.value).s) p.answer.places = 2
@@ -54,14 +58,15 @@ export const storySkill = (meta: StoryMeta): MathGenerator => ({
     return lines.map((text, i) => (i === lines.length - 1 ? end(text, p) : say(text)))
   },
   slips: (p) => frameIn(p).solve(told(p)).slips.map(([value, note]) => slip(value, note)),
+  mistakes: (p) => (frameIn(p).solve(told(p)).mistakes ?? []).map(([text, note]) => mistake(text, note)),
 })
 
 /** Marks a frame as asked, beside the prompts a session keeps: a story doesn't come back with other numbers. */
 export const frameKey = (p: Pick<Problem, 'tech' | 'params'>): string | null => (typeof p.params.frame === 'string' ? `${p.tech}#${p.params.frame}` : null)
 
-/** A story's prompt in two: what happens, and the question it ends with. Null for any other prompt. */
-export function storyParts(p: Pick<Problem, 'params' | 'prompt'>): { story: string; ask: string } | null {
+/** A story's prompt in two: what happens, and the question it ends with, with any algebra still marked. Null for any other prompt. */
+export function storyParts(p: Pick<Problem, 'params' | 'prompt' | 'math'>): { story: string; ask: string } | null {
   if (typeof p.params.frame !== 'string') return null
-  const cut = p.prompt.lastIndexOf('. ') + 1
-  return cut > 0 ? { story: p.prompt.slice(0, cut), ask: p.prompt.slice(cut + 1) } : null
+  const text = p.math ?? p.prompt, cut = text.lastIndexOf('. ') + 1
+  return cut > 0 ? { story: text.slice(0, cut), ask: text.slice(cut + 1) } : null
 }

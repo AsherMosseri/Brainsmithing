@@ -27,6 +27,8 @@ export interface Choice {
   why: string
   /** The skill the mistake belongs to, when that isn't the one being asked about. */
   skill?: string
+  /** A choice that's a picture: `text` is then only its name, "Graph A". */
+  graph?: Diagram
   /** The mistake's name in English's list (english/frames/kit.ts), for the check. None on the right choice. */
   fault?: string
 }

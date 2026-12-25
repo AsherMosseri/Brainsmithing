@@ -14,7 +14,7 @@ export const FONT = 15
 export const SMALL = 14
 const EDGE = 4
 
-export type Ink = 'main' | 'thin' | 'dash' | 'soft' | 'mark'
+export type Ink = 'main' | 'thin' | 'dash' | 'soft' | 'mark' | 'markdash' | 'span'
 export type Fill = 'shade' | 'paper'
 export type Mark =
   | { t: 'path'; pts: XY[]; close?: true; ink: Ink | null; fill?: Fill }
@@ -89,7 +89,9 @@ export class Sketch {
   /** The room this drawing has, before labels. */
   readonly w: number
   readonly h: number
-  constructor(w: number, h: number) { this.w = w; this.h = h }
+  /** How wide the finished picture is, whatever's in it. */
+  readonly full: number
+  constructor(w: number, h: number, full = WIDTH) { this.w = w; this.h = h; this.full = full }
 
   line(a: XY, b: XY, ink: Ink = 'main') { this.marks.push({ t: 'path', pts: [a, b], ink }) }
   path(pts: XY[], o: { ink?: Ink | null; fill?: Fill; close?: boolean } = {}) {
@@ -99,7 +101,7 @@ export class Sketch {
     const [rx, ry] = typeof r === 'number' ? [r, r] : r
     this.marks.push({ t: 'arc', c, rx, ry, from, to, ink: o.ink === undefined ? 'main' : o.ink, ...(o.fill ? { fill: o.fill } : {}), ...(o.pie ? { pie: true as const } : {}) })
   }
-  dot(at: XY, r = 5) { this.marks.push({ t: 'dot', at, r }) }
+  dot(at: XY, r = 5, open = false) { this.marks.push({ t: 'dot', at, r, ...(open ? { open: true as const } : {}) }) }
 
   /**
    * A label for whatever is at `at` (or at any of several places, best first):
@@ -164,10 +166,10 @@ export class Sketch {
     for (const b of placed) { xs.push(b.x0, b.x1); ys.push(b.y0, b.y1) }
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
     const wide = x1 - x0 + 2 * EDGE
-    const by: XY = [(Math.max(WIDTH, wide) - (x1 - x0)) / 2 - x0, EDGE - y0]
+    const by: XY = [(Math.max(this.full, wide) - (x1 - x0)) / 2 - x0, EDGE - y0]
     const moved = (m: Mark): Mark => (m.t === 'path' ? { ...m, pts: m.pts.map((p) => plus(p, by)) } : m.t === 'arc' ? { ...m, c: plus(m.c, by) } : { ...m, at: plus(m.at, by) })
     return {
-      w: Math.max(WIDTH, wide), h: Math.ceil(y1 - y0 + 2 * EDGE), marks: [...this.marks, ...texts].map(moved), crowded,
+      w: Math.max(this.full, wide), h: Math.ceil(y1 - y0 + 2 * EDGE), marks: [...this.marks, ...texts].map(moved), crowded,
       ...(this.place ? { place: { ...this.place, origin: plus(this.place.origin, by) } } : {}),
     }
   }

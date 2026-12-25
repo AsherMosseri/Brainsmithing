@@ -6,9 +6,16 @@ import { S212 } from './s2-fractions.ts'
 import { S220, S221 } from './s2-percents.ts'
 import { S306, S308, S310 } from './s3-parts.ts'
 import { S303, S309 } from './s3-rates.ts'
+import { S510 } from './s5-equations.ts'
+import { S501 } from './s5-words.ts'
+import { S709 } from './s7-models.ts'
+import { S710 } from './s7-puzzles.ts'
+import { S811 } from './s8-context.ts'
+import { S905 } from './s9-systems.ts'
 
 export const FRAMES: Readonly<Record<string, readonly Frame[]>> = {
   'ma.s1.07': S107, 'ma.s1.15': S115,
   'ma.s2.12': S212, 'ma.s2.20': S220, 'ma.s2.21': S221,
   'ma.s3.03': S303, 'ma.s3.06': S306, 'ma.s3.08': S308, 'ma.s3.09': S309, 'ma.s3.10': S310,
+  'ma.s5.01': S501, 'ma.s5.10': S510, 'ma.s7.09': S709, 'ma.s7.10': S710, 'ma.s8.11': S811, 'ma.s9.05': S905,
 }

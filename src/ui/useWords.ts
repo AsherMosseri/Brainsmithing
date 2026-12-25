@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { loadWords, wordsLoaded } from '../gen/words/words.ts'
+import { makersLoaded } from '../gen/math/late.ts'
+import { loadStories } from '../gen/math/story.ts'
 import { factsLoaded, loadFacts } from '../gen/trivia/trivia.ts'
 import { loadSpellings, spellingsLoaded } from '../gen/spelling/spelling.ts'
 import { loadRiddles, riddlesLoaded } from '../gen/riddles/riddles.ts'
@@ -20,6 +22,8 @@ const bank = (loaded: () => boolean, load: () => Promise<void>) => function useB
   return st
 }
 
+/** The makers of graph, line and system problems, for a picture shown again. */
+export const useMakers = bank(makersLoaded, loadStories)
 export const useWords = bank(wordsLoaded, loadWords)
 export const useFacts = bank(factsLoaded, loadFacts)
 export const useSpellings = bank(spellingsLoaded, loadSpellings)

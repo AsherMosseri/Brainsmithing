@@ -13,8 +13,10 @@ if (!out) { console.error('Usage: node scripts/diagram-samples.mjs <folder> [ite
 const server = await createServer({ server: { middlewareMode: true, watch: null, ws: false }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } })
 try {
   const { GENERATORS, makeMath } = await server.ssrLoadModule('/src/gen/math/index.ts')
-  const { DiagramView } = await server.ssrLoadModule('/src/diagram/Diagram.tsx')
-  const { say } = await server.ssrLoadModule('/src/diagram/say.ts')
+  const { loadStories } = await server.ssrLoadModule('/src/gen/math/story.ts')
+  await loadStories()
+  const { DiagramView, SmallView } = await server.ssrLoadModule('/src/diagram/Diagram.tsx')
+  const { wordsOf } = await server.ssrLoadModule('/src/diagram/say.ts')
   const { answerText } = await server.ssrLoadModule('/src/subjects/items.ts')
   const { createElement } = await import('react')
   const { renderToStaticMarkup } = await import('react-dom/server')
@@ -26,17 +28,21 @@ try {
   const index = []
   for (const g of GENERATORS) for (const tier of [1, 2, 3]) for (let seed = 0, n = 0; seed < 200 && n < Number(per); seed++) {
     const p = makeMath(g, seed, tier)
-    if (!p.diagram) continue
+    // A question's own picture, or the four small graphs it lets you pick from.
+    const graphs = (p.answer.options ?? []).filter((o) => o.graph)
+    if (!p.diagram && !graphs.length) continue
     n++
+    const views = [...(p.diagram ? [['', DiagramView, { diagram: p.diagram, ...(p.answer.kind === 'spot' ? { mark: null } : {}) }]] : []), ...graphs.map((o) => [`-${o.text.slice(-1)}`, SmallView, { diagram: o.graph }])]
     for (const look of ['light', 'dark']) {
       if (look === 'dark' && n > 1) continue
-      const svg = renderToStaticMarkup(createElement(DiagramView, { diagram: p.diagram, ...(p.answer.kind === 'spot' ? { mark: null } : {}) }))
-      const file = `${g.id}-t${tier}-${seed}${look === 'dark' ? '-dark' : ''}.svg`
-      const [, w, h] = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg)
-      writeFileSync(join(out, file), svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" `).replace(/(<svg[^>]*>)/, `$1<style>${styled(look)}</style><rect width="100%" height="100%" fill="${tokens[look].paper}"/>`))
-      if (look === 'light') index.push(`${file}\n  ${p.prompt}\n  ${say(p.diagram)}\n  Answer: ${answerText(p)}\n`)
+      for (const [name, View, props] of views) {
+        const svg = renderToStaticMarkup(createElement(View, props))
+        const [, w, h] = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg)
+        writeFileSync(join(out, `${g.id}-t${tier}-${seed}${name}${look === 'dark' ? '-dark' : ''}.svg`), svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" `).replace(/(<svg[^>]*>)/, `$1<style>${styled(look)}</style><rect width="100%" height="100%" fill="${tokens[look].paper}"/>`))
+      }
     }
+    index.push(`${g.id}-t${tier}-${seed}\n  ${p.prompt}\n  ${wordsOf(p)}\n  Answer: ${answerText(p)}\n`)
   }
   writeFileSync(join(out, 'index.txt'), index.join('\n'))
-  console.log(`${index.length} diagrams in ${out}`)
+  console.log(`${index.length} questions with diagrams in ${out}`)
 } finally { await server.close() }

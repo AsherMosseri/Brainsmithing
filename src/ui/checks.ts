@@ -9,6 +9,7 @@ import type { Derived } from '../engine/fold.ts'
 import { englishSkill, englishVersion } from '../gen/english/map.ts'
 import { pretty } from '../gen/math/alg/expr.ts'
 import { makeMath, mathById, PICTURED } from '../gen/math/index.ts'
+import { makersLoaded } from '../gen/math/late.ts'
 import { byId } from '../gen/mental/index.ts'
 import type { Tier } from '../gen/mental/types.ts'
 import { genParts, reportLine } from '../gen/mental/report.ts'
@@ -46,16 +47,22 @@ const replaced = (gen: string) => {
 
 /** The question's picture, with where the answer and the learner's mark sit when it was answered on the picture. */
 export interface Pictured { diagram: Diagram; mark?: Spot | null; right?: Spot | null }
-export interface MarkedRow { prompt: string; ans: string; resp: string; from: string; picture?: Pictured; report: (note: string) => string }
+/** For four graphs to pick from, the right one and the one picked. */
+export interface Named { name: string; diagram: Diagram }
+export interface MarkedRow { prompt: string; ans: string; resp: string; from: string; picture?: Pictured; graphs?: Named[]; report: (note: string) => string }
 
 /** The log keeps a question's words and seed, so its picture is made again; only when that gives the same question. */
-function pictureOf(e: Extract<Stored, { k: 'at' }>): Pictured | null {
+function pictureOf(e: Extract<Stored, { k: 'at' }>): Pick<MarkedRow, 'picture' | 'graphs'> {
   const g = mathById.get(e.skill)
-  if (!g || !PICTURED.has(g.id) || e.gen !== `${g.id}@${g.v}`) return null
+  if (!g || !PICTURED.has(g.id) || e.gen !== `${g.id}@${g.v}` || (g.late && !makersLoaded())) return {}
   const { prompt, diagram, answer } = makeMath(g, e.seed, e.tier as Tier)
-  if (!diagram || prompt !== e.prompt) return null
-  return answer.kind === 'spot' && markable(diagram) ? { diagram, mark: spotAt(diagram, e.resp), right: spotAt(diagram, e.ans) } : { diagram }
+  if (prompt !== e.prompt) return {}
+  if (answer.kind === 'choice') return { graphs: [...new Set([e.ans, e.resp])].flatMap((name) => { const graph = answer.options.find((o) => o.text === name)?.graph; return graph ? [{ name, diagram: graph }] : [] }) }
+  if (!diagram) return {}
+  return { picture: answer.kind === 'spot' && markable(diagram) ? { diagram, mark: spotAt(diagram, e.resp), right: spotAt(diagram, e.ans) } : { diagram } }
 }
+/** Whether an answer's picture needs the file its problems come from. */
+export const wantsMaker = (e: Stored): boolean => e.k === 'at' && PICTURED.has(e.skill) && mathById.get(e.skill)?.late === true
 
 /** A question about a word or a word part, by its item id ("vo.mitigate#t2"): asked again from the bank, once that's in. */
 function wordQuestion(item: string): { prompt: string; ans: string } | null {
@@ -77,9 +84,8 @@ function bankQuestion(id: string): { prompt: string; ans: string } | null {
 export function markedRow(e: Stored): MarkedRow | null {
   if (e.k === 'at') {
     if (replaced(e.gen)) return null
-    const picture = pictureOf(e)
     return {
-      ...(picture ? { picture } : {}),
+      ...pictureOf(e),
       prompt: e.prompt, ans: num(e.ans), resp: num(e.resp), from: `${e.gen}, tier ${e.tier}, seed ${e.seed}`,
       report: (note) => reportLine({ gen: e.gen, tier: e.tier, seed: e.seed, prompt: e.prompt, ans: e.ans, resp: e.resp, note }),
     }

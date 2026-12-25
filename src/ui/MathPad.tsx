@@ -2,14 +2,10 @@
 // takes focus and the system keyboard never opens. mathpad.ts has the layout
 // and the rules; this only draws the keys.
 
-import { PAD_EXTRAS, padKeys, type MathKey } from '../app/mathpad.ts'
+import { PAD_EXTRAS, padKeys, wordsFor, type MathKey } from '../app/mathpad.ts'
 import type { MathAnswer } from '../gen/math/alg/types.ts'
-import { ALL_REALS, NO_SOLUTION } from '../gen/math/alg/expr.ts'
 import { capital } from './drawn.ts'
 import { Backspace, FractionBox, PowerBox, RootBox } from './icons.tsx'
-
-/** Answers that aren't typed: always there when an equation is solved, so they give nothing away. */
-const words = (a: MathAnswer): string[] => (a.form === 'solutions' ? [NO_SOLUTION] : a.form === 'solution' ? [NO_SOLUTION, ALL_REALS] : [])
 
 const face = (key: MathKey) => {
   switch (key) {
@@ -29,7 +25,7 @@ export function MathPad({ answer, word, onKey, onWord, disabled }: { answer: Mat
     <button key={k.key} type="button" className={k.wide ? 'wide' : undefined} disabled={disabled} tabIndex={-1} aria-label={k.name}
       onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(k.key)}>{face(k.key)}</button>
   )
-  const say = words(answer)
+  const say = wordsFor(answer)
   return (
     <div className="keypad algebra" role="group" aria-label="Algebra keypad">
       {say.map((w) => <button key={w} type="button" className={say.length === 1 ? 'word all' : 'word'} disabled={disabled} aria-pressed={word === w} onClick={() => onWord(w)}>{capital(w)}</button>)}

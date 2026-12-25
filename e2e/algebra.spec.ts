@@ -86,7 +86,7 @@ async function finish(page: Page) {
 }
 
 /** The pad's name for each key, by what the key does. */
-const NAMES = new Map([padKeys('x', []), padKeys('x', Object.values(PAD_EXTRAS).flat())].flatMap((p) => [...p.keys, ...p.more]).map((k) => [k.key, k.name]))
+const NAMES = new Map([[], ...Object.values(PAD_EXTRAS)].map((extras) => padKeys('x', extras)).flatMap((p) => [...p.keys, ...p.more]).map((k) => [k.key, k.name]))
 
 /** The answer on screen, as the names of the pad keys that type it. */
 async function tapsFor(page: Page): Promise<string[]> {

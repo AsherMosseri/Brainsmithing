@@ -172,9 +172,9 @@ function promises(days: MathDay[], len: number) {
 }
 
 describe('months of sessions with math', () => {
-  // How long the whole map of 119 skills takes at one new skill a day at most, with lessons taking turns with mental math,
+  // How long the whole map of 149 skills takes at one new skill a day at most, with lessons taking turns with mental math,
   // two weeks and a week off, and every seventh day: for someone who knows most of it, and for three who start with next to none.
-  for (const [len, gaps, ftc, course, span] of [[10, 0.03, false, 'alg1', 330], [10, 0.6, true, undefined, 500], [20, 0.25, true, 'geo', 420], [30, 1, false, undefined, 390]] as const) {
+  for (const [len, gaps, ftc, course, span] of [[10, 0.03, false, 'alg1', 330], [10, 0.6, true, undefined, 620], [20, 0.25, true, 'geo', 540], [30, 1, false, undefined, 480]] as const) {
     it(`${len} minutes a day, ${gaps * 100}% of skills missing${ftc ? ', with FTC' : ''}: within time, no growing backlog, and both subjects move`, { timeout: 240_000 }, async () => {
       const { days } = await simulateMath({ sch, days: span, seed: `months${len}${gaps}`, len, ftc, course, knows: knowing(`g${gaps}`, gaps), skip: DAY_OFF, light: (d) => d > 0 && LATE(d), paused: PAUSED })
       promises(days, len)

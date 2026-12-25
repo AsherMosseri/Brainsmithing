@@ -8,8 +8,8 @@
 // Typing straight through works as it reads: in x^2+5 the plus leaves the
 // power, and in (x+1)/(x+2)+3 the second plus leaves the fraction.
 
-import { pretty, tryParse, write } from '../gen/math/alg/expr.ts'
-import type { MathForm } from '../gen/math/alg/types.ts'
+import { ALL_REALS, EVERY_POINT, NO_SOLUTION, pretty, tryParse, UNDEFINED, write } from '../gen/math/alg/expr.ts'
+import type { MathAnswer, MathForm } from '../gen/math/alg/types.ts'
 
 /** A character, or a template: a fraction's top and bottom, what's under a root, a power's exponent. */
 export type Node = string | { f: readonly [Row, Row] } | { r: Row } | { p: Row }
@@ -19,7 +19,7 @@ export interface Hop { at: number; slot: 0 | 1 }
 export interface Entry { row: Row; path: readonly Hop[]; at: number }
 
 export type MathKey =
-  | '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | '+' | '−' | '±' | '×' | '=' | '<' | '>' | '≤' | '≥' | '(' | ')' | ',' | 'π'
+  | '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | '+' | '−' | '±' | '×' | '=' | '<' | '>' | '≤' | '≥' | '(' | ')' | ',' | 'or' | 'π'
   | 'power' | 'fraction' | 'root' | 'left' | 'right' | 'up' | 'down' | 'out' | 'del' | 'clear' | (string & {})
 
 export const EMPTY: Entry = { row: [], path: [], at: 0 }
@@ -31,8 +31,8 @@ const isDigit = (n: Node | undefined): n is string => typeof n === 'string' && /
 const OPS = new Set(['+', '−', '±', '×']), RELS = new Set(['=', '<', '>', '≤', '≥'])
 const isOp = (n: Node | undefined) => typeof n === 'string' && OPS.has(n)
 const isRel = (n: Node | undefined) => typeof n === 'string' && RELS.has(n)
-/** Nothing before it to carry on from: the start of a row, after an open bracket, a relation or a comma. */
-const isStart = (n: Node | undefined) => n === undefined || n === '(' || n === ',' || isRel(n)
+/** Nothing before it to carry on from: the start of a row, after an open bracket, a relation, a comma or “or”. */
+const isStart = (n: Node | undefined) => n === undefined || n === '(' || n === ',' || n === 'or' || isRel(n)
 
 const slotOf = (n: Node, slot: 0 | 1): Row => (typeof n === 'string' ? [] : 'f' in n ? n.f[slot] : 'r' in n ? n.r : n.p)
 const withSlot = (n: Node, slot: 0 | 1, row: Row): Node =>
@@ -133,6 +133,7 @@ export function press(e: Entry, key: MathKey, letters: string): Entry {
     return isStart(before) || isOp(before) ? e : insert(e, [key])
   }
   if (key === ',') return kind || isStart(before) || isOp(before) ? e : insert(e, [','])
+  if (key === 'or') return kind || openBefore(here, e.at) || isStart(before) || isOp(before) ? e : insert(e, ['or'])
   if (key === '(') return insert(e, ['('])
   if (key === ')') {
     if (openBefore(here, e.at)) return isStart(before) || isOp(before) ? e : insert(e, [')'])
@@ -213,7 +214,7 @@ function rowText(row: Row): string {
     if (typeof n === 'string') {
       if (n === '(') open++
       if (n === ')') open--
-      out += OPS.has(n) || RELS.has(n) ? (isStart(row[i - 1]) ? n : ` ${n} `) : n === ',' ? ', ' : n
+      out += OPS.has(n) || RELS.has(n) ? (isStart(row[i - 1]) ? n : ` ${n} `) : n === ',' ? ', ' : n === 'or' ? ' or ' : n
     } else if ('p' in n) out += `^${grouped(n.p)}`
     else if ('r' in n) out += `√${grouped(n.r)}`
     // A number right in front of a plain fraction is a mixed number, as it looks.
@@ -234,7 +235,7 @@ export const complete = (e: Entry): boolean => tryParse(rowText(e.row)) !== null
 
 // ---------- on the page ----------
 
-const TEX: Record<string, string> = { '−': '-', '±': '\\pm ', '×': '\\times ', '≤': '\\le ', '≥': '\\ge ', '<': '<', '>': '>', 'π': '\\pi ', ',': ',\\;\\allowbreak ' }
+const TEX: Record<string, string> = { '−': '-', '±': '\\pm ', '×': '\\times ', '≤': '\\le ', '≥': '\\ge ', '<': '<', '>': '>', 'π': '\\pi ', ',': ',\\;\\allowbreak ', or: '\\text{ or }\\allowbreak ' }
 export const CARET = '\\htmlClass{mx-caret}{\\rule{0pt}{0.7em}}'
 const BOX = '\\htmlClass{mx-box}{\\phantom{0}}'
 
@@ -282,6 +283,7 @@ export function mathKey(key: string, letters: string): MathKey | null {
     case '/': case '÷': return 'fraction'
     case '√': case 's': return 'root' // "sqrt" typed out: the s makes the root, and the rest isn't used
     case 'p': return 'π'
+    case 'o': return 'or'
     case ' ': return 'out'
     case 'ArrowLeft': return 'left'
     case 'ArrowRight': return 'right'
@@ -300,26 +302,48 @@ export const inFraction = (e: Entry): boolean => e.path.some((_, i) => kindOf(ro
 
 /** One key as the pad shows it: what it types, its name, and how many columns it takes. */
 export interface PadKey { key: MathKey; name: string; wide?: true }
-const NAMES: Record<string, string> = { ',': 'Comma, between solutions', '±': 'Plus or minus', '×': 'Times', '<': 'Less than', '>': 'Greater than', '≤': 'Less than or equal to', '≥': 'Greater than or equal to', 'π': 'Pi' }
+const NAMES: Record<string, string> = { ',': 'Comma', '±': 'Plus or minus', '×': 'Times', '<': 'Less than', '>': 'Greater than', '≤': 'Less than or equal to', '≥': 'Greater than or equal to', 'π': 'Pi' }
 const keyOf = (key: MathKey): PadKey => ({ key, name: NAMES[key] ?? key })
 /** Keys an answer's form needs beyond its letters. */
-export const PAD_EXTRAS: Partial<Record<MathForm, readonly MathKey[]>> = { inequality: ['<', '>', '≤', '≥'], solutions: [',', '±'], scientific: ['×'] }
+const SIGNS: readonly MathKey[] = ['<', '>', '≤', '≥']
+export const PAD_EXTRAS: Partial<Record<MathForm, readonly MathKey[]>> = {
+  inequality: SIGNS, solutions: [',', '±'], scientific: ['×'], set: [','], pair: [','], system: [','], points: [','],
+  line: ['='], 'slope-int': ['='], 'point-slope': ['='], 'standard-line': ['='], region: SIGNS, 'region-y': SIGNS, interval: [...SIGNS, 'or'], 'interval-any': [...SIGNS, 'or'],
+}
+/** Answers that aren't typed: always there for a kind of question that can have them, so they give nothing away. */
+const WORDS: Partial<Record<MathForm, readonly string[]>> = {
+  solutions: [NO_SOLUTION], points: [NO_SOLUTION], solution: [NO_SOLUTION, ALL_REALS], 'interval-any': [NO_SOLUTION, ALL_REALS], system: [NO_SOLUTION, EVERY_POINT], slope: [UNDEFINED],
+}
+export const wordsFor = (a: MathAnswer): readonly string[] => WORDS[a.form] ?? []
+
 /**
  * The pad for an item: four rows of six that never move, and above them a row
  * for whatever else it needs (more letters, or the inequality signs). Two
  * places in the four rows take one or two extras, so most items need no row.
+ * An answer with “or” in it is only signs and numbers, so there the signs take
+ * the places of the parentheses, the power and the root.
  */
 export function padKeys(letters: string, extras: readonly MathKey[]): { more: PadKey[]; keys: PadKey[] } {
   const also = [...[...letters].slice(1), ...extras].map(keyOf), few = also.length <= 2
   const [one, two] = few ? also : []
   const k = keyOf, minus = { key: '−', name: 'Minus' }
+  const moves = [{ key: 'left', name: 'Move left' }, { key: 'right', name: 'Move right' }, { key: 'del', name: 'Delete' }]
+  if (extras.includes('or')) {
+    return {
+      more: [],
+      keys: [
+        k(letters[0]), k('<'), k('>'), k('7'), k('8'), k('9'), k('or'), k('≤'), k('≥'), k('4'), k('5'), k('6'),
+        { key: 'fraction', name: 'Fraction' }, { ...minus, wide: true }, k('1'), k('2'), k('3'), ...moves, { ...k('0'), wide: true }, { key: '.', name: 'Point' },
+      ],
+    }
+  }
   return {
     more: few ? [] : also,
     keys: [
       k(letters[0]), { key: '(', name: 'Open parenthesis' }, { key: ')', name: 'Close parenthesis' }, k('7'), k('8'), k('9'),
       { key: 'power', name: 'Power' }, { key: 'fraction', name: 'Fraction' }, { key: 'root', name: 'Square root' }, k('4'), k('5'), k('6'),
       { key: '+', name: 'Plus' }, ...(one ? [minus, one] : [{ ...minus, wide: true as const }]), k('1'), k('2'), k('3'),
-      { key: 'left', name: 'Move left' }, { key: 'right', name: 'Move right' }, { key: 'del', name: 'Delete' }, ...(two ? [k('0'), { key: '.', name: 'Point' }, two] : [{ ...k('0'), wide: true as const }, { key: '.', name: 'Point' }]),
+      ...moves, ...(two ? [k('0'), { key: '.', name: 'Point' }, two] : [{ ...k('0'), wide: true as const }, { key: '.', name: 'Point' }]),
     ],
   }
 }

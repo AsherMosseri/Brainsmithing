@@ -31,6 +31,34 @@ export type MathForm =
   | 'solutions'
   /** One solution, "no solution" or "all real numbers". */
   | 'solution'
+  /** Any way of writing the same value: an expression for something in words. */
+  | 'any'
+  /** A list of numbers in any order. */
+  | 'set'
+  /** A point, or a number for each letter: (3, −2). */
+  | 'pair'
+  /** The same, or "no solution" or "every point on the line". */
+  | 'system'
+  /** Every point that works, in any order, or "no solution". */
+  | 'points'
+  /** A number, or "undefined". */
+  | 'slope'
+  /** An equation of a line, however it's written. */
+  | 'line'
+  /** y = mx + b. */
+  | 'slope-int'
+  /** y − k = m(x − h), from any point on the line. */
+  | 'point-slope'
+  /** Ax + By = C, in whole numbers. */
+  | 'standard-line'
+  /** An inequality in x and y, however it's written. */
+  | 'region'
+  /** The same, with y alone on one side. */
+  | 'region-y'
+  /** Numbers between two ends, or outside them: −2 < x ≤ 5, x < 1 or x > 4. */
+  | 'interval'
+  /** The same, or "no solution" or "all real numbers". */
+  | 'interval-any'
 
 export interface MathAnswer {
   kind: 'math'
@@ -45,3 +73,4 @@ export interface MathAnswer {
 export type MathFix =
   | 'expand' | 'combine' | 'reduce-math' | 'evaluate' | 'improper' | 'order' | 'factor' | 'factor-more' | 'whole-factors'
   | 'positive' | 'as-exponent' | 'as-power' | 'one-power' | 'radical' | 'rationalize' | 'as-root' | 'scientific' | 'vertex' | 'isolate' | 'inequality'
+  | 'point' | 'triple' | 'one-line' | 'one-way' | 'equation' | 'slope-int' | 'point-slope' | 'standard-line' | 'region' | 'isolate-y'

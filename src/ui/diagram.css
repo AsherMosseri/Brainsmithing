@@ -8,9 +8,12 @@
 .diagram .dg-dash { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 5; }
 .diagram .dg-soft { stroke: var(--line); stroke-width: 1; }
 .diagram .dg-mark { stroke: var(--accent); stroke-width: 2.5; }
+.diagram .dg-markdash { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 7 6; }
+.diagram .dg-span { stroke: var(--accent); stroke-width: 5; stroke-linecap: butt; }
 .diagram .dg-shade { fill: var(--accent); fill-opacity: .18; }
 .diagram .dg-paper { fill: var(--paper); }
 .diagram .dg-dot { fill: currentColor; }
+.diagram .dg-open { fill: var(--paper); stroke: currentColor; stroke-width: 2; }
 .diagram .dg-yours { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
 .diagram .dg-right { fill: none; stroke: var(--right); stroke-width: 3; }
 /* A rim of paper keeps a label readable where a grid line runs behind it. */
@@ -28,6 +31,15 @@
 .arrows button { min-height: 52px; min-width: 44px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; touch-action: manipulation; }
 .arrows svg { width: 24px; height: 24px; }
 .answered-pad .arrows { opacity: .45; pointer-events: none; }
+
+/* Four graphs to pick from: two by two, or one under another for number lines. The name is over its graph, and the whole card is the button. */
+.choices.graphs { grid-template-columns: 1fr 1fr; max-width: 460px; }
+.choices.graphs.long { grid-template-columns: 1fr; max-width: 420px; }
+.choices.graphs button { flex-wrap: wrap; align-content: start; gap: 4px 8px; padding: 8px; }
+.choices.graphs button > span:first-child { flex: 1; min-height: 24px; }
+.choices.graphs .diagram { order: 1; flex: 0 0 100%; }
+.choices.graphs .diagram text { stroke: var(--surface); }
+.choices.graphs .dg-paper, .choices.graphs .dg-open { fill: var(--surface); }
 
 /* Room for the keypad beside or under the picture on short and ordinary phones. */
 @media (max-width: 599px) and (max-height: 900px) { .figure { max-width: 330px; } .item.pictured { padding-top: 12px; } }

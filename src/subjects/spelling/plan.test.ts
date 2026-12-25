@@ -102,9 +102,9 @@ describe('spelling and a fact in a day’s plan', () => {
 describe('months with spelling and facts', () => {
   const DAYS = 240
   const years = new Map<string, Promise<{ days: MathDay[]; events: Stored[] }>>()
-  const run = (len: Length, on: boolean) => {
-    const key = `${len} ${on}`
-    if (!years.has(key)) years.set(key, simulateMath({ sch, days: DAYS, seed: 'year', len, words: true, spelling: on, trivia: on, ftc: true, english: true, knows: knowing('k', 0.35), knowsEnglish: knowingEnglish('e', 0.35) }))
+  const run = (len: Length, on: boolean, seed = '') => {
+    const key = `${len} ${on} ${seed}`
+    if (!years.has(key)) years.set(key, simulateMath({ sch, days: DAYS, seed: seed || 'year', len, words: true, spelling: on, trivia: on, ftc: true, english: true, knows: knowing(`k${seed}`, 0.35), knowsEnglish: knowingEnglish(`e${seed}`, 0.35) }))
     return years.get(key)!
   }
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
@@ -134,14 +134,17 @@ describe('months with spelling and facts', () => {
     }
   })
   it('leave the other subjects their pace, even in ten minutes', { timeout: 120_000 }, async () => {
-    const [off, on] = [(await run(10, false)).days, (await run(10, true)).days]
-    const end = (days: MathDay[]) => days.at(-1)!
-    expect(end(on).freshMath).toBeLessThanOrEqual(end(off).freshMath + 6)
-    expect(end(on).freshEnglish).toBeLessThanOrEqual(end(off).freshEnglish + 2)
-    expect(end(on).freshMental).toBeLessThanOrEqual(end(off).freshMental + 2)
-    expect(end(on).met).toBeGreaterThanOrEqual(end(off).met - 10)
-    expect(sum(on, (x) => x.left - x.leftSpelling)).toBeLessThanOrEqual(sum(off, (x) => x.left) * 1.25 + 20)
-    expect(median(on.map((x) => x.ms))).toBeLessThan(median(off.map((x) => x.ms)) + 60_000)
+    // Three made-up learners taken together: one's luck moves these by more than spelling does.
+    const seeds = ['', 'a', 'b'], all = async (on: boolean) => Promise.all(seeds.map(async (seed) => (await run(10, on, seed)).days)), off = await all(false), on = await all(true)
+    const each = (runs: MathDay[][], f: (days: MathDay[]) => number) => runs.reduce((a, days) => a + f(days), 0) / runs.length, compare = (f: (days: MathDay[]) => number) => [each(on, f), each(off, f)]
+    const [math, math0] = compare((x) => x.at(-1)!.freshMath), [english, english0] = compare((x) => x.at(-1)!.freshEnglish), [mental, mental0] = compare((x) => x.at(-1)!.freshMental), [met, met0] = compare((x) => x.at(-1)!.met)
+    const [left, left0] = compare((x) => sum(x, (y) => y.left - y.leftSpelling)), [ms, ms0] = compare((x) => median(x.map((y) => y.ms)))
+    expect(math).toBeLessThanOrEqual(math0 + 6)
+    expect(english).toBeLessThanOrEqual(english0 + 2)
+    expect(mental).toBeLessThanOrEqual(mental0 + 2)
+    expect(met).toBeGreaterThanOrEqual(met0 - 10)
+    expect(left).toBeLessThanOrEqual(left0 * 1.25 + 20)
+    expect(ms).toBeLessThan(ms0 + 60_000)
   })
   it('fold to the same state for every other subject as a log without them', { timeout: 60_000 }, async () => {
     const { events } = await run(20, true), mine = (id: string) => isSpelling(id) || isTrivia(id) || id === 'sp' || id === 'tr'

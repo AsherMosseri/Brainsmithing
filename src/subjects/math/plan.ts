@@ -103,9 +103,11 @@ export function mathLessonSlots(d: Derived, id: string): Slot[] {
   ]
 }
 
+/** The most a lesson is planned for. One with longer problems, like three equations in three unknowns, has time for a clean climb, and otherwise goes on another day. */
+export const LESSON_MOST_S = 480
 /** About how long a lesson takes: reading, two examples, and six problems on the way up. */
 export const lessonSeconds = (id: string): number =>
-  EXPLAIN_S + 2 * mathSeconds(id, 1) + mathSeconds(id, 1) + 2 * mathSeconds(id, 2) + 3 * mathSeconds(id, 3)
+  Math.min(LESSON_MOST_S, EXPLAIN_S + 2 * mathSeconds(id, 1) + mathSeconds(id, 1) + 2 * mathSeconds(id, 2) + 3 * mathSeconds(id, 3))
 
 /** Learned skills under the mastery bar: worth practising. */
 export function mathTargets(d: Derived, today: number): string[] {

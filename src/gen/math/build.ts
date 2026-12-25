@@ -5,6 +5,7 @@ import { add, dec, div, mul, norm, plain, show, sub, type Dec } from '../dec.ts'
 import { feq, frac, fromDec, mixedParts, showFrac, showMixed, toDec, type Frac } from '../frac.ts'
 import { until } from '../mental/build.ts'
 import type { Diagram } from '../../diagram/types.ts'
+import type { Rng } from '../../engine/rng.ts'
 import { hasMath, parse, plainText, WORD_ANSWERS, write, type Markup } from './alg/expr.ts'
 import type { MathForm } from './alg/types.ts'
 import type { Mistake, Problem, Slip, Step, Tier } from './types.ts'
@@ -48,9 +49,20 @@ export const yesNo = (id: string, tier: Tier, params: Params, prompt: string, va
 export const algebra = (id: string, tier: Tier, params: Params, prompt: Markup, text: string, form: MathForm, letters = 'x'): Problem =>
   problem(id, tier, params, prompt, { kind: 'math', text: WORD_ANSWERS.has(text) ? text : write(parse(text)), form, letters })
 
-/** The answer's exact value. A yes/no, an algebra answer and a point on a grid have none. */
+/** A choice before it has its place: a graph or a phrase, and what to say about it. */
+export interface Option { graph?: Diagram; text?: string; why: string }
+/**
+ * Picked from four: the right one first, then the wrong ones, each with what's
+ * wrong with it. They're shuffled here, and graphs are named A to D in the
+ * order shown. Only for the first and last tiers: a check needs answers a guess won't get.
+ */
+export function pick(r: Rng, id: string, tier: Tier, params: Params, prompt: Markup, right: Option, wrong: readonly Option[]): Problem {
+  const options = r.shuffle([right, ...wrong]).map((o, i) => ({ ...o, text: o.text ?? `Graph ${'ABCD'[i]}`, right: o === right }))
+  return problem(id, tier, params, prompt, { kind: 'choice', text: options.find((o) => o.right)!.text, options: options.map(({ text, why, graph }) => ({ text, why, ...(graph ? { graph } : {}) })) })
+}
+/** The answer's exact value. A yes/no, an algebra answer, a choice and a point on a grid have none. */
 export const valueOf = (p: Problem): Frac | null =>
-  p.answer.kind === 'yesno' || p.answer.kind === 'math' || (p.answer.kind === 'spot' && p.answer.up) ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value
+  p.answer.kind === 'yesno' || p.answer.kind === 'math' || p.answer.kind === 'choice' || (p.answer.kind === 'spot' && p.answer.up) ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value
 
 // ---------- params ----------
 
@@ -78,7 +90,7 @@ export const list = (p: Problem, k: string): string[] => {
 export const say = (text: string): Step => ({ text })
 /** The last line: the one that gives the answer. */
 export const end = (text: string, p: Problem): Step =>
-  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' || p.answer.kind === 'math' || p.answer.kind === 'spot' ? { text } : { text, frac: p.answer.value }
+  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' || p.answer.kind === 'math' || p.answer.kind === 'choice' || p.answer.kind === 'spot' ? { text } : { text, frac: p.answer.value }
 export const slip = (value: Value, note: string): Slip => ({ value: F(value), note })
 /** A mistake whose answer is algebra. */
 export const mistake = (text: string, note: string): Mistake => ({ text, note })

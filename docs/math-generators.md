@@ -12,13 +12,14 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 | `src/gen/math/check/sN.ts` | The same strand's checkers, exported as `CHECK_SN`. Test code: the app never imports it |
 | `src/gen/math/stories/` | The story frames, by strand and skill, in a chunk of their own. `story.ts` beside it turns a skill's frames into a generator |
 | `src/gen/math/check/story.ts` | One line a frame: what the printed story says, and how to work it out. Test code |
+| `src/gen/math/later/` | Makers that load with the stories (decision 226): lines, functions, systems and inequalities. `late.ts` beside it holds their place in the main file until then, and `kit.ts` has what they share |
 | `src/gen/math/pictures.ts` | The skills of strands 1 to 4 that need a picture, with `check/pictures.ts` |
 | `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one |
-| `data/math/first-edges.json` | The edges between the first 37 skills, kept as they shipped (decision 126) |
+| `data/math/first-edges.json`, `live-edges.json` | The edges between the first 37 skills, and between the 119 live in fold version 11, kept as they shipped (decisions 126 and 221). When a new version goes live, write the next set from its `skills.gen.json` |
 | `src/gen/math/index.ts`, `check/index.ts` | The registries: one line a strand in each |
 | `src/gen/math/map.ts` | The enabled skills alone, for code that needs the map but no generators (the fold's worker) |
-| `src/gen/math/alg/` | Algebra: the notation and its reader (`expr.ts`), exact comparing (`norm.ts`), judging an answer and its form (`judge.ts`), text helpers for generators (`write.ts`) |
-| `src/gen/math/check/algebra.ts` | Algebra for checkers, sharing nothing with `alg/` |
+| `src/gen/math/alg/` | Algebra: the notation and its reader (`expr.ts`), exact comparing (`norm.ts`), judging an answer and its form (`judge.ts`; points, lines and inequalities in `plane.ts`), text helpers for generators (`write.ts`) |
+| `src/gen/math/check/algebra.ts` | Algebra for checkers, sharing nothing with `alg/`. `check/plane.ts` and `check/lines.ts` do the same for graphs, lines and systems |
 | `src/gen/math/seeds/` | The 10,000-seed runs, split so they run side by side. A new strand goes in the list in `run.ts` |
 
 Tags: **G** is made by code. **GD** also needs a diagram, **M** a story, **H** hand-written items. G, GD and M skills can be on now, and an M skill needs at least 30 frames before it's switched on. A prerequisite that isn't enabled is skipped over to the skills under it, so the order still holds (`scripts/math-map.ts`).
@@ -47,10 +48,10 @@ Rules that tests hold you to (`src/gen/math/math.test.ts` and `seeds/`):
 - **Two ways to every answer.** The checker sees only the prompt's text, and the words that go with its picture, and works the answer out another way (brute force, substitution, `calc()` on the printed expression). It shares no code with the generator. 10,000 seeds a tier have to agree.
 - **Exact numbers only.** Use the `Dec` and `Frac` helpers in `build.ts`. No floating-point arithmetic decides an answer.
 - **The prompt says the form it wants** whenever that isn't plain: "as a fraction in lowest terms", "as a mixed number", "as a decimal", "is what percent?".
-- **The keypad can type it.** At most 9 digits and 4 decimal places; a fraction, a mixed number, or yes/no. Avoid yes/no at tier 2, which the math check uses.
+- **The keypad can type it.** At most 9 digits and 4 decimal places; a fraction, a mixed number, or yes/no. Tier 2, which the math check uses, has no yes/no, no graphs to pick from and nothing to mark: a guess shouldn't place a skill.
 - **`params` is everything `steps` and `slips` need**, as plain numbers, text or lists of text. Never keep state outside it.
 - **Every line of working is true.** Any "a = b" between numbers is evaluated. A line with a letter or a "…" beside the equals sign is skipped, so read those yourself.
-- **Prompts are at most 110 characters** (a story, 280), in glyphs the fonts have (listed in `verify.ts`): ² and ³ but no higher powers, √ but no ∛. Algebra is drawn instead (below).
+- **Prompts are at most 110 characters** (a story, 280, its question 130), in glyphs the fonts have (listed in `verify.ts`): ² and ³ but no higher powers, √ but no ∛. Algebra is drawn instead (below).
 - **At least 20 different problems a tier**, so a session never repeats one. A different picture makes a different problem.
 - **A picture has room for its labels.** `verifyPicture` fails on a label that touches a line or another label. Narrow the numbers, or give the label another place in `draw.ts`; don't make the text smaller.
 
@@ -67,6 +68,24 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 - **`mistakes`** takes the place of `slips` for these answers: the text the mistake gives, and the note.
 - **Working** for an equation is checked against its solution, and every other "=" has to hold for all values. Keep each piece in backticks short: a long one is tested against a 320 px phone (`src/ui/katex.test.ts`).
 - The answer has to be one the pad can type, and a test types them all (`src/app/mathpad-answers.test.ts`).
+
+### Points, lines and inequalities
+
+| Form | Takes | Asks for |
+|---|---|---|
+| `pair` | (x, y), or (x, y, z), any equal numbers | the point |
+| `system` | a point, "No solution" or "Every point on the line" | the solution |
+| `points` | every point, in any order, or "No solution" | all of them |
+| `slope` | a number or "Undefined" | |
+| `line` | any equation of the line | |
+| `slope-int` | y = mx + b, its right side in any order | "slope-intercept form" |
+| `point-slope` | y − k = m(x − h) through any point of the line | "point-slope form" |
+| `standard-line` | Ax + By = C in whole numbers, any multiple, either sign | "standard form, with whole numbers" |
+| `region`, `region-y` | any inequality with the same points; `region-y` wants y alone | |
+| `interval`, `interval-any` | −2 < x ≤ 5, or two rays with "or"; the second adds the word answers | |
+| `set` | numbers in any order, each once | "List the numbers." |
+
+A right line in another form gets "Right value. Now …" and another go, never a wrong. `judge.test.ts` has the accept and reject cases: add to them whenever a form changes.
 
 ## Story skills
 
@@ -92,7 +111,9 @@ interface Frame {
 - **Settings**: everyday ones a teenager would know, neutral about food, faith and family. Nothing about bodies, dieting, illness, alcohol, gambling or weapons. People are "they".
 - **Read each frame back with several sets of numbers**, trying to misread it. Which number is the whole? Does "left" mean time or things? Is the extra number tempting for a fair reason?
 
-Frames are loaded by `loadStories()`, which the session screen waits for. In a test, `import '…/stories/load-now.ts'` first. Bump the skill's `v` when a frame changes what a seed gives: a paused session showing a story from the old version then starts fresh.
+An algebra story gives `algebra: { text, form, letters }` and `mistakes` in place of `value` and `slips`, and its question names the letter: "What expression gives…", "What equation, starting with y =, gives…". Its line in `check/story.ts` compares what's typed with an expression or an equation on the printed numbers. A frame can use `x` for its own number; the extra one is `more` then.
+
+Frames and the makers in `later/` are loaded by `loadStories()`, which the session screen waits for. In a test, `import '…/stories/load-now.ts'` first. Bump the skill's `v` when a frame changes what a seed gives: a paused session showing a story from the old version then starts fresh.
 
 ## Pictures
 
@@ -102,13 +123,20 @@ Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], tex
 - `spot(...)` makes a problem answered on the picture ("Mark 3/4 on the number line."), on a `line` or a `grid` only. The prompt starts with "Mark", and tier 2 can't use it.
 - To look at pictures: `node scripts/diagram-samples.mjs <folder> 4` writes SVG files, light and dark, for every skill that has them, with an `index.txt` of prompts, words and answers.
 
+- **A coordinate plane** is a `grid` with any of `points`, `lines` (dashed or not, named or not), `shade` (which side of which lines), `runs` (pieces of a graph, each end a filled circle, an open one or an arrow) and a `curve` (a parabola). Give a line by two crossings it goes through. Ask only for what sits on a crossing, and keep two lines well apart in direction so that where they meet is plain. `table` is a two-row table.
+- **Four graphs to pick from:** `pick(r, id, tier, params, prompt, right, wrong)`, tier 3 only. Each wrong one is a slip someone would make and has a `why`, shown when it's chosen. The four are drawn small under "Graph A" to "Graph D", and each one's words are its button's description. Lines on them go by P and Q, never A to D.
+
 A new kind of diagram is a type in `types.ts`, a function in `draw.ts` and a sentence in `say.ts`. In the sentence, count places rather than giving a number the learner is meant to read.
+
+## A blind packet
+
+`node scripts/math-packet.ts <folder> [skills] [how many each] [seed]` writes problems for someone else to solve: `packet-sN.txt` with the questions and each picture's words, `lessons-sN.txt` with the lessons, and `key-sN.txt` apart from them. Skills are strands or ids, such as `s8,s9,s5.01`.
 
 ## Adding a strand
 
 1. In the map, set `"enabled": true` on the strand's G skills, and on M skills once their frames are written. Keep titles of enabled skills to 38 characters.
 2. Write `sN.ts` and `check/sN.ts`, and add a line to each registry. Keep the skills in map order.
-3. Add the strand to `SPLIT` in `seeds/run.ts`. Run `node scripts/math-map.ts` (it keeps the edges that have already shipped), then `npx vitest run src/gen/math scripts src/ui/katex.test.ts src/app`. The graph changed, so bump `FOLD_VERSION` and its pin (`src/engine/fold.test.ts`).
+3. Add the strand to `SPLIT` in `seeds/run.ts`. Run `node scripts/math-map.ts` (it keeps the edges that have already shipped, in `live-edges.json`), then `npx vitest run src/gen/math scripts src/ui/katex.test.ts src/app`. The graph changed, so bump `FOLD_VERSION` and its pin (`src/engine/fold.test.ts`).
 4. Read some. Tests can't tell when a question is dull or a line is clumsy.
 
 After two branches that each add a strand are merged, run step 3 again, with one bump of `FOLD_VERSION` for both.

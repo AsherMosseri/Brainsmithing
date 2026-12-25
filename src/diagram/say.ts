@@ -7,7 +7,8 @@
 
 import { dec, show } from '../gen/dec.ts'
 import { frac, showFrac, toDec } from '../gen/frac.ts'
-import type { Chart, Circle, Combined, Diagram, Grid, NumberLine, Solid, Tape } from './types.ts'
+import { curveCrossings, meeting, meetings } from './plane.ts'
+import type { At, Chart, Circle, Combined, Diagram, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
 
 export const tickValue = (d: NumberLine, at: number) => frac(at * d.tick[0], d.tick[1])
 /** The number written under a tick. */
@@ -34,6 +35,11 @@ function line(d: NumberLine): string {
     const x = (Math.sqrt(d.root) * d.tick[1]) / d.tick[0], near = from(x), low = Math.floor(x) - near
     out.push(`The point is between ${low} and ${low + 1} spaces to the right of ${name(near)}, closer to ${x - Math.floor(x) < 0.5 ? low : low + 1}.`)
   }
+  const end = (t: number, open: boolean) => { const near = from(t), off = t - near; return `${open ? 'an open' : 'a filled'} circle ${off === 0 ? `on ${name(near)}` : `${count(Math.abs(off), 'space')} to the ${off > 0 ? 'right' : 'left'} of ${name(near)}`}` }
+  for (const [i, x] of (d.spans ?? []).entries()) {
+    const open = x.open ?? [], lo = x.from === undefined ? null : end(x.from, open.includes('from')), hi = x.to === undefined ? null : end(x.to, open.includes('to'))
+    out.push(`${i ? 'It is also' : 'The line is'} shaded ${lo && hi ? `from ${lo} to ${hi}` : lo ? `from ${lo} all the way to the right` : hi ? `from ${hi} all the way to the left` : 'from end to end'}.`)
+  }
   return out.join(' ')
 }
 
@@ -47,7 +53,38 @@ function grid(d: Grid): string {
   out.push(`It runs from ${whole(d.x[0] * wx)} to ${whole(d.x[1] * wx)} across and from ${whole(d.y[0] * wy)} to ${whole(d.y[1] * wy)} up.`)
   if (d.through) out.push('A straight line starts at the origin.')
   for (const p of d.points ?? []) out.push(`${named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
-  return out.join(' ')
+  return [...out, ...graphs(d)].join(' ')
+}
+
+const place = ([x, y]: At) => where(x, y)
+/** A line by two crossings it goes through; the drawing doesn't mark them, any more than it marks the rest. */
+function lineWords(l: PlaneLine, d: Grid): string {
+  const kind = l.dash ? 'dashed' : d.shade || d.lines!.some((x) => x.dash) ? 'solid' : ''
+  return `${l.name ? `Line ${l.name}${kind ? `, ${kind},` : ''}` : `A ${kind ? `${kind} ` : ''}straight line`} goes through these crossings: ${place(l.a)}; ${place(l.b)}.`
+}
+function runWords(r: Run, name: string): string {
+  const circle = (e: 'dot' | 'open') => (e === 'open' ? 'an open circle' : 'a filled circle'), [first, last] = r.ends
+  return `${name} ${[
+    first === 'on' ? `comes in from the edge, straight through the crossing ${place(r.at[0])}` : `starts at ${circle(first)} ${place(r.at[0])}`,
+    ...r.at.slice(1, -1).map((p) => `turns at the crossing ${place(p)}`),
+    last === 'on' ? `goes on to the edge, straight through the crossing ${place(r.at.at(-1)!)}` : `ends at ${circle(last)} ${place(r.at.at(-1)!)}`,
+  ].join('; ')}.`
+}
+/** What's graphed on a grid. Where two graphs meet is said as a place, counted like any other, since the drawing shows it at a glance. */
+function graphs(d: Grid): string[] {
+  const { lines = [], shade = [], runs = [], curve } = d, out = lines.map((l) => lineWords(l, d)), meet = meetings(d)
+  if (lines.length === 2) out.push(...(meet.length ? [`They cross ${place(meet[0])}.`] : meeting(lines[0], lines[1]) ? [] : ['They never cross.']))
+  if (shade.length) {
+    const side = { above: 'above', below: 'below', left: 'to the left of', right: 'to the right of' } as const
+    out.push(`The part ${shade.map(([i, s]) => `${side[s]} ${lines[i].name ? `line ${lines[i].name}` : 'the line'}`).join(' and ')} is shaded.`)
+  }
+  out.push(...runs.map((r, i) => runWords(r, runs.length > 1 ? `Piece ${i + 1} of the graph` : 'The graph')))
+  if (curve) {
+    const up = curve.a > 0, more = curveCrossings(d, lines.length ? 1 : 2)
+    out.push(`A curve shaped like a U${up ? '' : ' turned upside down'} has its ${up ? 'lowest' : 'highest'} point ${where(curve.h, curve.k)}. It also goes through these crossings: ${more.map(place).join('; ')}.`)
+    if (lines.length) out.push(meet.length ? `The line and the curve meet at ${meet.length === 1 ? 'one crossing' : `${meet.length} crossings`}: ${meet.map(place).join('; ')}.` : 'The line and the curve never meet.')
+  }
+  return out
 }
 
 function tape(d: Tape): string {
@@ -144,8 +181,14 @@ export function say(d: Diagram): string {
     case 'circle': return circle(d)
     case 'solid': return solid(d)
     case 'chart': return chart(d)
+    case 'table': return `A table. ${d.rows.map((r) => `The ${r.name} row: ${r.cells.join(', ')}.`).join(' ')}`
   }
 }
 
+interface Pictured { prompt: string; diagram?: Diagram; answer?: { kind: string; options?: readonly { text: string; graph?: Diagram }[] } }
+/** Everything a question's pictures say: its own, or each of the ones to choose from by name. */
+export const wordsOf = (p: Omit<Pictured, 'prompt'>): string => [
+  ...(p.diagram ? [say(p.diagram)] : []), ...(p.answer?.options ?? []).flatMap((o) => (o.graph ? [`${o.text}: ${say(o.graph)}`] : [])),
+].join(' ')
 /** What tells one question from another: its words, and its picture's. */
-export const askedAs = (p: { prompt: string; diagram?: Diagram }): string => (p.diagram ? `${p.prompt} ${say(p.diagram)}` : p.prompt)
+export const askedAs = (p: Pictured): string => { const seen = wordsOf(p); return seen ? `${p.prompt} ${seen}` : p.prompt }

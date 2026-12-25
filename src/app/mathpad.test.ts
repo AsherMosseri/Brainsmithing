@@ -104,6 +104,14 @@ describe('typing on the pad', () => {
     expect(placeOf(press(tap(['3', 'fraction', '4']), 'up', 'x'))).toBe('top of the fraction')
     expect(placeOf(press(tap(['3', 'fraction', '4', 'up']), 'down', 'x'))).toBe('bottom of the fraction')
   })
+  it('types a point, an equation of a line, and two parts with “or” between them', () => {
+    expect(textOf(tap(['(', '3', ',', '−', '2', ')']))).toBe('(3, −2)')
+    expect(textOf(tap(['(', '1', 'fraction', '2', 'right', ',', '4', ')']))).toBe('(1/2, 4)')
+    expect(textOf(tap(['x', '<', '−', '2', 'or', 'x', '≥', '4']))).toBe('x < −2 or x ≥ 4')
+    expect(textOf(tap(['−', '3', '<', 'x', '≤', '5']))).toBe('−3 < x ≤ 5')
+    for (const k of [[], ['x', '<'], ['x', '<', '3', 'or']]) expect(tap([...k, 'or'])).toEqual(tap(k))
+    expect(mathKey('o', 'x')).toBe('or')
+  })
   it('says what is typed, with blanks for what is missing', () => {
     expect(spoken(tap(['x', 'power', '2']))).toBe('x²')
     expect(spoken(tap(['3', 'fraction']))).toBe('(3)/(blank)')
@@ -112,7 +120,7 @@ describe('typing on the pad', () => {
 })
 
 describe('any keys at all', () => {
-  const KEYS: MathKey[] = ['0', '1', '7', '.', '+', '−', '±', '×', '=', '<', '>', '≤', '(', ')', ',', 'π', 'x', 'y', 'power', 'fraction', 'root', 'left', 'right', 'up', 'down', 'out', 'del', 'home', 'end']
+  const KEYS: MathKey[] = ['0', '1', '7', '.', '+', '−', '±', '×', '=', '<', '>', '≤', '(', ')', ',', 'or', 'π', 'x', 'y', 'power', 'fraction', 'root', 'left', 'right', 'up', 'down', 'out', 'del', 'home', 'end']
   it('never break the entry: it always draws, reads the same once finished, and deletes to nothing', { timeout: 60_000 }, () => {
     let finished = 0
     for (let s = 0; s < 3000; s++) {

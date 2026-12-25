@@ -7,11 +7,12 @@
 import type { Rng } from '../../../engine/rng.ts'
 import { norm, type Dec } from '../../dec.ts'
 import { fmul, frac, mixedParts, showFrac, showMixed, type Frac } from '../../frac.ts'
-import { S } from '../build.ts'
+import { gcd, S } from '../build.ts'
+import { m as mark, N, sum, term } from '../alg/write.ts'
 import type { Tier } from '../types.ts'
 
 type Nums = Record<string, number>
-/** A frame's numbers, two different names, and `x`: a number that isn't needed, 0 when there's none. */
+/** A frame's numbers, two different names, and `x`: a number that isn't needed, 0 when there's none (a frame with an x of its own has it as `more`). */
 export type Told = Nums & { who: string; pal: string }
 
 export interface Solved {
@@ -23,6 +24,10 @@ export interface Solved {
   /** Why this operation, then the arithmetic. The last line gives the answer. */
   steps: string[]
   slips: [Dec | Frac | number, string][]
+  /** Answered with algebra in place of `value`: an expression, or an equation that starts with y =. */
+  algebra?: { text: string; form: 'any' | 'slope-int'; letters: string }
+  /** For those, what a slip gives, written out. */
+  mistakes?: [string, string][]
 }
 
 export interface Extra { lo: number; hi: number; step: number; text: (x: number, v: Told) => string }
@@ -50,6 +55,12 @@ export function fr(
   return extra ? { ...f, extra: { lo: extra[0], hi: extra[1], text: extra[2], step: extra[3] ?? 1 } } : f
 }
 export const sol = (value: Solved['value'], steps: string[], slips: Solved['slips'] = []): Solved => ({ value, steps, slips })
+/** Marked for the math display, where a big number has no commas. */
+export const m = (s: string): string => mark(s.replace(/(\d),(?=\d{3})/g, '$1'))
+/** An answer that is an expression in the given letters. */
+export const expr = (text: string, letters: string, steps: string[], mistakes: [string, string][]): Solved => ({ value: 0, algebra: { text, form: 'any', letters }, steps, slips: [], mistakes })
+/** An answer that is an equation: y = 3x + 40. */
+export const model = (rate: number, start: number, steps: string[], mistakes: [string, string][]): Solved => ({ value: 0, algebra: { text: `y = ${sum([[rate, 'x'], [start, '']])}`, form: 'slope-int', letters: 'xy' }, steps, slips: [], mistakes })
 /** An answer in dollars, from cents. */
 export const cash = (cents: number, steps: string[], slips: [number, string][] = []): Solved =>
   ({ value: hundredths(cents), money: true, steps, slips: slips.map(([c, note]) => [frac(Math.round(c), 100), note]) })
@@ -84,5 +95,5 @@ export const lowest = (f: Frac): string =>
 export const times = (f: Frac, n: number): Frac => fmul(f, frac(n))
 /** By tier. */
 export const at = <T,>(t: Tier, a: T, b: T, c: T): T => (t === 1 ? a : t === 2 ? b : c)
-export { S }
+export { gcd, N, S, sum, term }
 export type { Frac, Rng, Tier }

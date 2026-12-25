@@ -69,6 +69,25 @@ const part = (n = PER_PART): Block => ({ kind: 'check', subject: MATH, budgetS: 
 const lesson = (d: Derived, id: string, budgetS = 600): Block => ({ kind: 'lesson', subject: MATH, tech: id, slots: mathLessonSlots(d, id), budgetS })
 const ID = 'ma.s2.07'
 
+describe('graphs to pick from', () => {
+  it('says what a wrong one got wrong, shows the working, and passes the lesson on right ones', async () => {
+    const w = new World()
+    await w.checked(MATH_ORDER.filter((id) => id !== 'ma.s9.06'))
+    let missed = 0
+    const { fbs, items } = await play(w, w.run([{ ...lesson(w.d, 'ma.s9.06'), slots: mathLessonSlots(w.d, 'ma.s9.06').filter((x) => x.role !== 'probe') }]), (v) => {
+      const a = v.served.problem.answer
+      return a.kind === 'choice' && !missed++ ? a.options.find((o) => o.text !== a.text)!.text : answerText(v.served.problem)
+    })
+    const at = items.findIndex((v) => v.served.problem.answer.kind === 'choice'), a = items[at].served.problem.answer
+    if (a.kind !== 'choice') throw new Error('no graphs came')
+    expect(a.options.map((o) => o.text)).toEqual(['Graph A', 'Graph B', 'Graph C', 'Graph D'])
+    expect(fbs[at]).toMatchObject({ ok: false, answer: a.text, slip: a.options.find((o) => o.text !== a.text)!.why })
+    expect(fbs[at].steps.length).toBeGreaterThan(1)
+    expect(fbs.at(-1)).toMatchObject({ ok: true, gate: 'passed' })
+    expect(w.d.marks['ma.s9.06'].passed).toBe(w.today)
+  })
+})
+
 describe('a part of the math check', () => {
   it('says what it is first, asks ten questions, and carries on another day until it has what it needs', async () => {
     const w = new World()

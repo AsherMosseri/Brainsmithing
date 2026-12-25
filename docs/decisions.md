@@ -746,3 +746,47 @@ A year simulated with math, English, FTC and words on, and 7 new spelling words 
 **218. No version of the fold changed, and a session with writing in it is saved as version 8.** Writing leaves marks (`mk`) in the log and no answers, cards or estimate, so FOLD_VERSION stays 11. A test folds months of a log with writing and without it, and every other subject comes out the same. An app from before version 8 refuses such a session and starts fresh, with every answer kept.
 
 **219. A switch of its own under English, three plain lines in Stats, and two files in the offline copy.** Stats says how many pieces are kept, the words in them, and the kinds tried. The short tasks are 65 KB (23 KB compressed), fetched when a session opens, and the longer ones 104 KB (37 KB), fetched by "Write something". The main file grew by 14 KB compressed.
+
+## Math: lines, functions and systems
+
+**220. Strands 8 and 9, and what was left of 5 and 7: 30 more skills.** With them, 149 of the map's 342 are on, and strands 5, 7, 8 and 9 are whole.
+- **On:** functions, slope, lines in every form, domain and range, piecewise and absolute-value graphs (strand 8, 15 skills); systems by graphing, substitution and elimination, systems of inequalities, three unknowns, and a line with a parabola (strand 9, 8); expressions from words, inequalities and equation stories (5.01, 5.09, 5.10); compound and absolute-value inequalities, linear models, and number, age and coin problems (7.06, 7.08, 7.09, 7.10).
+- **Six are stories,** 193 frames in all, 31 to 36 a skill. Two of them (5.01 and 7.09) can ask for an expression or an equation in place of a number.
+- Three long titles are shorter, to fit a phone.
+
+**221. The edges among the 119 live skills stay as they are.** With strands 8 and 9 in the graph, some links that skipped over them would have gone round through them and come out weaker, which would change the credit earlier answers gave. `data/math/live-edges.json` keeps them, as `first-edges.json` did for the first 37 (decision 126). New skills link in as the map says. FOLD_VERSION goes to 12. A test folds months of answers from before with the old graph and the new: every card, mark and estimate comes out the same, and only credit waiting for a new skill is added. The session snapshot keeps version 8, since its shape didn't change.
+
+**222. Graphs are drawn from data, and their words are enough to answer from.** A coordinate plane can now hold lines, shaded sides, pieces with filled and open ends, arrows and a parabola, and there's a two-row table.
+- **Only crossings are asked for.** Everything read off a graph sits where two grid lines meet, and two lines are never close to parallel, so where they cross is plain.
+- **The words give places, not answers.** A line is two crossings it goes through, each counted in squares from the origin. Slope, equation, domain and range still have to be worked out. Where two lines cross is said the same way, as a count of squares, because the drawing shows that at a glance too. Turning it into (x, y) is the question.
+
+**223. To answer with a graph, pick one of four.** Tapping points to place a line was the other way. It asks for precise taps on a small screen, needs a second way in for keys and screen readers, and takes longer to do than to think about. Four graphs are quick on a phone, and each wrong one can be a real slip: rise over run upside down, the slope's sign lost, the wrong side shaded, a dashed edge where a solid one belongs. The line under a miss says which it was.
+- **Only the hardest tier has them,** never the check, because one guess in four is right.
+- **Each graph is a button,** named "Graph A" to "Graph D", with its words as the description. Keys 1 to 4 pick one, and focus goes to Check.
+- **Marking a point stays** for questions about a place, as in decision 122: a y-intercept, a vertex, where two lines cross.
+
+**224. A line is right in any form the question allows.** y = 2x + 3, y = 3 + 2x and 2x − y = −3 are one line. When a form is being taught the question names it, and a right line in another form gets "Right value. Now …" and another go. Standard form takes any whole-number multiple, with either sign. Point-slope form takes any point on the line.
+- **Systems** take (x, y), and have "No solution" and "Every point on the line" as buttons whether or not they're needed.
+- **Inequalities** are right when they hold for the same numbers. −2 < x ≤ 5 can be typed from either end, and two rays with "or" in either order.
+- **What's being taught is never let off:** a flipped sign, < for ≤, swapped coordinates, or one letter of two is wrong, and has a note of its own.
+
+**225. The second way to every answer works from points.** The checkers read the printed question and the picture's words, and share no code with the makers. A line is tested on the points it has to go through, an inequality at places on and around its edges, a system by putting the answer back in, and a graph to pick by testing all four against the rule. 10,000 seeds a tier agree for every skill.
+
+**226. The new makers load with the stories.** They are 104 KB (33 compressed) in a file of their own, fetched when a session opens and kept for offline use. The stories' file is 266 KB (75 compressed), from 176 (49). The main file grew by 32 KB (11 compressed), which holds what the planner and the answer checker need from the start.
+
+**227. The check stays as long as it was.** It asks at most 27 counted questions of the bigger map. Someone checked before is asked about strands 8 and 9 alone: 2 to 15 questions in simulation, in one or two parts. The new skills in strands 5 and 7 go straight to lessons, which open with two questions when there's a chance they're known.
+
+**228. No lesson is planned for more than eight minutes.** Three equations in three unknowns take over two minutes each at the top tier, and their lesson would have been planned at almost 14, in a ten-minute day. Eight leaves room for a clean climb. A lesson that needs more goes on another day, as any that runs out of time does. Simulated until every skill is placed or taught, with every seventh day off and breaks of two weeks and one:
+
+| Minutes a day | Missing at the start | Minutes planned, average and most | Minutes taken, average and most | Reviews left over, most | Whole map done, day |
+|---|---|---|---|---|---|
+| 10 | 3% | 9.2 and 10 | 9.6 and 15.1 | 3 | 296 |
+| 10, with FTC | 60% | 9.5 and 12 | 8.6 and 15.9 | 8 | 527 |
+| 20, with FTC | 25% | 16.8 and 20 | 14.6 and 24.5 | 0 | 472 |
+| 30 | all of it | 12.7 and 21 | 14.3 and 26.0 | 0 | 416 |
+
+The longest days are ones where a lesson took longer than usual, and are inside the limit tests held before.
+
+**The other subjects keep their pace.** Sixteen made-up learners with every subject on, for 120 days at each length, before and after: the usual session is within half a minute of what it was, and words, word parts, grammar, reading, FTC and tricks come as often. Math starts as many new skills as before, so the whole map takes longer. The tests that compare a subject on and off now take more learners together where one or two decided it, with the same limits.
+
+**229. Problems can be tried by someone who hasn't seen the answers.** `scripts/math-packet.ts` writes problems from any skills, with each picture in the words a screen reader gets, and the key in another file (`docs/math-generators.md`).

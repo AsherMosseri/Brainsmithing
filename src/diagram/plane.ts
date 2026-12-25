@@ -1,0 +1,82 @@
+// The coordinate plane's sums: where a line leaves the grid, what part of it a
+// shaded side covers, and where two graphs cross. Everything is in squares
+// from the origin. The drawing and the words both use these.
+
+import type { At, Grid, PlaneLine, Run } from './types.ts'
+
+type Box = Pick<Grid, 'x' | 'y'>
+const EPS = 1e-9
+
+/** The part of the straight line through two places that's on the grid, left to right (or bottom to top). */
+export function across({ x: [x0, x1], y: [y0, y1] }: Box, a: At, b: At): [At, At] {
+  const dx = b[0] - a[0], dy = b[1] - a[1]
+  let lo = -Infinity, hi = Infinity
+  for (const [p, d, min, max] of [[a[0], dx, x0, x1], [a[1], dy, y0, y1]]) {
+    if (Math.abs(d) < EPS) continue
+    const s = (min - p) / d, t = (max - p) / d
+    lo = Math.max(lo, Math.min(s, t))
+    hi = Math.min(hi, Math.max(s, t))
+  }
+  const at = (t: number): At => [a[0] + dx * t, a[1] + dy * t]
+  const ends: [At, At] = [at(lo), at(hi)]
+  return ends[0][0] < ends[1][0] - EPS || (Math.abs(ends[0][0] - ends[1][0]) < EPS && ends[0][1] < ends[1][1]) ? ends : [ends[1], ends[0]]
+}
+/** From a place, on in the direction away from another, to the grid's edge. */
+export function onward(box: Box, from: At, away: At): At {
+  const [p, q] = across(box, from, away)
+  return (q[0] - from[0]) * (from[0] - away[0]) + (q[1] - from[1]) * (from[1] - away[1]) > 0 ? q : p
+}
+
+/** The corners of the part of the grid on the given sides of its lines. */
+export function shaded(g: Grid): At[] {
+  const { x: [x0, x1], y: [y0, y1] } = g
+  let out: At[] = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+  for (const [i, side] of g.shade ?? []) {
+    const { a, b } = g.lines![i], up = a[0] === b[0] ? null : (b[1] - a[1]) / (b[0] - a[0])
+    // How far a place is onto the shaded side; negative is off it.
+    const on = ([x, y]: At) => (up === null ? (x - a[0]) * (side === 'right' ? 1 : -1) : (y - a[1] - up * (x - a[0])) * (side === 'above' ? 1 : -1))
+    out = out.flatMap((p, k) => {
+      const q = out[(k + 1) % out.length], u = on(p), v = on(q), cut: At[] = u * v < -EPS ? [[p[0] + ((q[0] - p[0]) * u) / (u - v), p[1] + ((q[1] - p[1]) * u) / (u - v)]] : []
+      return u >= -EPS ? [p, ...cut] : cut
+    })
+  }
+  return out
+}
+
+/** A curve's points on the grid, close together. */
+export function curved(g: Grid): At[] {
+  const { a, h, k } = g.curve!, { x: [x0, x1], y: [y0, y1] } = g, end = a > 0 ? y1 : y0, half = Math.sqrt(Math.max(0, (end - k) / a))
+  const from = Math.max(x0, h - half), to = Math.min(x1, h + half), n = 48
+  return Array.from({ length: n + 1 }, (_, i) => { const x = from + ((to - from) * i) / n; return [x, a * (x - h) ** 2 + k] })
+}
+
+const whole = (n: number) => Math.abs(n - Math.round(n)) < 1e-6
+const inside = (g: Box, [x, y]: At) => x >= g.x[0] && x <= g.x[1] && y >= g.y[0] && y <= g.y[1]
+/** Where two lines cross, or null when they never do, or are the same line. */
+export function meeting(p: PlaneLine, q: PlaneLine): At | null {
+  const [a, b] = [p.b[0] - p.a[0], p.b[1] - p.a[1]], [c, d] = [q.b[0] - q.a[0], q.b[1] - q.a[1]], det = a * d - b * c
+  if (!det) return null
+  const t = ((q.a[0] - p.a[0]) * d - (q.a[1] - p.a[1]) * c) / det
+  return [p.a[0] + a * t, p.a[1] + b * t]
+}
+/** The crossings where a grid's graphs meet each other: two lines, or a line and a curve. Only ones that sit on the grid's own crossings. */
+export function meetings(g: Grid): At[] {
+  const [p, q] = g.lines ?? [], out: At[] = []
+  if (p && q) { const m = meeting(p, q); if (m) out.push(m) }
+  if (p && g.curve) {
+    const { a, h, k } = g.curve
+    for (let x = g.x[0]; x <= g.x[1]; x++) { const y = p.a[1] + ((p.b[1] - p.a[1]) * (x - p.a[0])) / (p.b[0] - p.a[0]); if (Math.abs(y - (a * (x - h) ** 2 + k)) < 1e-6) out.push([x, y]) }
+  }
+  return out.filter((m) => inside(g, m) && m.every(whole)).map(([x, y]) => [Math.round(x) + 0, Math.round(y) + 0])
+}
+/** Crossings a curve goes through, nearest its turn first: `most` on each side. */
+export function curveCrossings(g: Grid, most: number): At[] {
+  const { a, h, k } = g.curve!, out: At[] = []
+  for (let d = 1; out.length < 2 * most && d <= g.x[1] - g.x[0]; d++) for (const x of [h - d, h + d]) { const at: At = [x, a * d * d + k]; if (whole(at[1]) && inside(g, at)) out.push(at) }
+  return out.sort((p, q) => p[0] - q[0])
+}
+/** Every corner of a run's drawn path: carried on to the edge where it has an arrow. */
+export function runPath(g: Grid, r: Run): At[] {
+  const at = r.at, first = r.ends[0] === 'on' ? [onward(g, at[0], at[1])] : [], last = r.ends[1] === 'on' ? [onward(g, at.at(-1)!, at.at(-2)!)] : []
+  return [...first, ...at, ...last]
+}

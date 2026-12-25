@@ -65,9 +65,9 @@ describe('words in a day’s plan', () => {
 
 describe('a year with words in it', () => {
   const years = new Map<string, { days: MathDay[]; events: Stored[] }>()
-  const year = async (len: Length, words: boolean) => {
-    const key = `${len} ${words}`
-    if (!years.has(key)) years.set(key, await simulateMath({ sch, days: 365, seed: 'year', len, words, ftc: true, english: true, knows: knowing('k', 0.35), knowsEnglish: knowingEnglish('e', 0.35) }))
+  const year = async (len: Length, words: boolean, seed = '') => {
+    const key = `${len} ${words} ${seed}`
+    if (!years.has(key)) years.set(key, await simulateMath({ sch, days: 365, seed: seed || 'year', len, words, ftc: true, english: true, knows: knowing(`k${seed}`, 0.35), knowsEnglish: knowingEnglish(`e${seed}`, 0.35) }))
     return years.get(key)!
   }
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
@@ -90,10 +90,16 @@ describe('a year with words in it', () => {
       // Words stay together at the start of the review.
       for (const x of days) for (const b of x.plan.blocks) if (b.kind === 'review') { const vo = b.slots.map((sl) => isVocab(sl.tech)); expect(vo.lastIndexOf(true), `${at} day ${x.day}`).toBe(vo.filter(Boolean).length - 1) }
     }
-    const [a, b] = [await year(10, false), await year(10, true)].map(({ days }) => ({
+    // Five made-up learners taken together: the most left over on any day of a year is one's luck more than the words' doing.
+    const measure = ({ days }: { days: MathDay[] }) => ({
       math: days.reduce((s, x) => s + x.startedMath.length, 0), english: days.reduce((s, x) => s + x.startedEnglish.length, 0),
       dives: days.filter((x) => x.ran.some((k) => k.kind === 'dive' && !k.subject)).length, others: Math.max(...days.map((x) => x.left - x.leftWords)), mental: days.at(-1)!.freshMental,
-    }))
+    })
+    const together = async (words: boolean) => {
+      const each = (await Promise.all(['', 'a', 'b', 'c', 'd'].map((seed) => year(10, words, seed)))).map(measure), mean = (k: keyof (typeof each)[number]) => each.reduce((s, x) => s + x[k], 0) / each.length
+      return { math: mean('math'), english: mean('english'), dives: mean('dives'), others: mean('others'), mental: mean('mental') }
+    }
+    const a = await together(false), b = await together(true)
     expect(b.math).toBeGreaterThan(a.math * 0.9)
     expect(b.english).toBeGreaterThan(a.english * 0.8)
     expect(b.dives).toBeGreaterThan(a.dives * 0.95)

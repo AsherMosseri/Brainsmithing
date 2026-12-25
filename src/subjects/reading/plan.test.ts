@@ -250,8 +250,8 @@ describe('months with reading', () => {
   })
   it('leave the other subjects their pace', { timeout: 240_000 }, async () => {
     for (const len of [10, 20, 30] as const) {
-      // One made-up learner's luck moves these by more than reading does, so several are taken together.
-      const seeds = ['year', 'a', 'b', 'c', 'd'].slice(0, { 10: 5, 20: 4, 30: 2 }[len]), at = `${len} minutes`
+      // One made-up learner's luck moves these by more than reading does, so several are taken together: most at thirty minutes, where days differ most.
+      const seeds = ['year', 'a', 'b', 'c', 'd', 'e'].slice(0, { 10: 3, 20: 3, 30: 6 }[len]), at = `${len} minutes`
       const all = async (on: boolean) => Promise.all(seeds.map(async (seed) => (await run(len, on, seed)).days))
       const off = await all(false), on = await all(true), each = (runs: MathDay[][], f: (days: MathDay[]) => number) => runs.reduce((a, days) => a + f(days), 0) / runs.length
       const compare = (f: (days: MathDay[]) => number) => [each(on, f), each(off, f)]
@@ -280,7 +280,8 @@ describe('months with reading', () => {
     expect(Object.keys(a.cards).filter(mine)).toEqual([])
   })
   it('take about as long as they’re planned to', { timeout: 60_000 }, async () => {
-    const { days } = await run(30, true), took = (size: string) => median(days.filter((x) => x.read.length && sizeOf(x.read[0].id) === size).map((x) => x.readMs / 1000))
+    // The learners from before: one of them alone may never have a day that starts with a short passage.
+    const days = (await Promise.all(['year', 'a', 'b', 'c', 'd', 'e'].map((seed) => run(30, true, seed)))).flatMap((x) => x.days), took = (size: string) => median(days.filter((x) => x.read.length && sizeOf(x.read[0].id) === size).map((x) => x.readMs / 1000))
     expect(Math.abs(took('m') / READ_S.m - 1)).toBeLessThan(0.25)
     expect(Math.abs(took('s') / (2 * READ_S.s) - 1)).toBeLessThan(0.3)
   })

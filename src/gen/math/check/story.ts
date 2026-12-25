@@ -4,9 +4,11 @@
 // solutions go a different way from the frames' where there is one (counting
 // up, or working back from the answer's meaning). Test code only.
 
+import { worth } from './algebra.ts'
+import { sameLineAs } from './plane.ts'
 import { calc, tidy, whole, type Checker } from './read.ts'
 
-/** A sum with A for the first number read, B for the second and so on; or a function of the numbers. */
+/** A sum with A for the first number read, B for the second and so on; the same with letters left in it, for an answer that's an expression or an equation; or a function of the numbers. */
 type Solution = string | ((...n: number[]) => number)
 type Line = readonly [words: string, solution: Solution]
 
@@ -27,7 +29,10 @@ const reader = (lines: readonly Line[]) => {
         const m = re.exec(s)
         if (!m) continue
         const got = m.slice(1)
-        return typeof solution === 'string' ? calc(solution.replace(/\b[A-F]\b/g, (x) => `(${got['ABCDEF'.indexOf(x)]})`)) : whole(solution(...got.map(Number)))
+        if (typeof solution !== 'string') return whole(solution(...got.map(Number)))
+        const text = solution.replace(/\b[A-F]\b/g, (x) => `(${got['ABCDEF'.indexOf(x)]})`), [l, r] = text.split(' = ')
+        // With a letter left in it, the answer is an expression or an equation, tried with numbers in for its letters.
+        return r ? sameLineAs(text) : /(?<![a-z])[a-z](?![a-z])/.test(l) ? worth(l) : calc(l)
       }
       throw new Error(`no story line reads "${prompt}"`)
     }) satisfies Checker,
@@ -42,6 +47,27 @@ const groups = (n: number, k: number) => { let c = 0; while (c * k < n) c++; ret
 const full = (n: number, k: number) => { let c = 0; while ((c + 1) * k <= n) c++; return c }
 /** What's left after taking k away as often as it goes. */
 const over = (n: number, k: number) => { while (n >= k) n -= k; return n }
+
+/** The one whole number from 0 up that makes a story true. */
+function seek(ok: (k: number) => boolean): number {
+  const hits: number[] = []
+  for (let k = 0; k <= 1500 && hits.length < 2; k++) if (ok(k)) hits.push(k)
+  if (hits.length !== 1) throw new Error(`${hits.length ? 'more than one' : 'no'} number fits`)
+  return hits[0]
+}
+/** The one pair of whole numbers that makes two facts true. Any two facts here fix the second number once the first is known, so it's looked for only as far as both can go. */
+function pair(ok: (x: number, y: number) => boolean, upTo = 130): [number, number] {
+  const hits: [number, number][] = []
+  for (let x = 0; x <= upTo; x++) for (let y = 0; y <= upTo; y++) if (ok(x, y)) hits.push([x, y])
+  if (hits.length !== 1) throw new Error(`${hits.length} pairs fit`)
+  return hits[0]
+}
+const cents = (dollars: number): number => Math.round(dollars * 100)
+/** What one step adds, when a reading of u after p steps becomes w after q: tried until it fits. */
+const each = (p: number, u: number, q: number, w: number): number => { for (let s = -1000; s <= 1000; s++) if (u + s * (q - p) === w) return s; return NaN }
+/** The reading after n steps, one step at a time from the first; before any steps, `first`. */
+const at = (p: number, u: number, q: number, w: number, n: number): number => { const s = each(p, u, q, w); let v = u; for (let i = p; i < n; i++) v += s; return v }
+const first = (p: number, u: number, q: number, w: number): number => { const s = each(p, u, q, w); let v = u; for (let i = p; i > 0; i--) v -= s; return v }
 
 export const STORIES = {
   'ma.s1.07': reader([
@@ -383,5 +409,218 @@ export const STORIES = {
     ['A jar holds # coins, all of them dimes and quarters. Together they are worth #', (n, all) => { for (let k = 0; k <= n; k++) if (25 * k + 10 * (n - k) === Math.round(all * 100)) return k; return NaN }],
     ['has # pounds of nuts at # a pound, and the rest is dried fruit at # a pound. All of it together costs #', '(D − A × B) ÷ C'],
     ['A tank has # gallons of a #% salt mix. # gallons are drained out and replaced with # gallons of a.. #% salt mix', '((A − C) × B + D × E) ÷ A'],
+  ]),
+  // An expression is written with the prompt's own letter; it's tried with numbers in for it.
+  'ma.s5.01': reader([
+    ['One movie ticket costs #.', 'n × A'],
+    ['is # years older than .. who is x years old', 'x + A'],
+    ['# friends share a bill of c dollars', 'c ÷ A'],
+    ['A book has # pages. .. has read p of them', 'A − p'],
+    ['scored s points in a game. .. scored # points fewer', 's − A'],
+    ['has s songs. Another has # times as many', 's × A'],
+    ['A club has # members. n of them play chess', 'A − n'],
+    ['A rope is # feet long. .. into n equal pieces', 'A ÷ n'],
+    ['has # saved and adds # every week', 'A + w × B'],
+    ['Markers come # to a pack. .. p full packs and # loose', 'B + p × A'],
+    ['bikes for t hours at # miles per hour, then walks # more', 'B + t × A'],
+    ['charges # to set up a design, plus # for each shirt', 'A + n × B'],
+    ['A phone is at # percent. Playing a video uses # percent', 'A − h × B'],
+    ['It’s # degrees at noon, and the temperature drops # degrees', 'A − h × B'],
+    ['has room for # photos. .. takes # photos every day', 'A − d × B'],
+    ['has s stickers. .. had # times as many, then gave # of them away', 's × A − B'],
+    ['Think of a number, x. Multiply it by #, then add #.', 'x × A + B'],
+    ['Think of a number, x. Add # to it, then multiply the result by #.', '(x + A) × B'],
+    ['“# less than # times a number.”', 'x × B − A'],
+    ['“# more than the quotient of a number and #.”', 'x ÷ B + A'],
+    ['“# times the difference of a number and #.”', '(x − B) × A'],
+    ['“# times the sum of a number and #.”', '(x + B) × A'],
+    ['runs x miles on Monday, and # miles more than that on Tuesday', 'x + x + A'],
+    ['A rug is w feet wide. It’s # feet longer than it is wide', 'w + w + (w + A) + (w + A)'],
+    ['an adult ticket costs # and a student ticket costs #', 'x × A + y × B'],
+    ['buys # drinks in all. x of them are smoothies for # each, and the rest are juices for # each', 'A × C − x × C'],
+    ['n nickels and # dimes. A nickel is worth # cents, and a dime # cents', 'n × B + A × C'],
+    ['costs p dollars. A coupon takes # off each pair, and .. buys # pairs', 'p × B − A × B'],
+    ['got # and # on two quizzes, and x on a third', '(x + A + B) ÷ 3'],
+    ['Parking costs # for the first hour and # for each hour after that', 'h × B − B + A'],
+    ['Renting a kayak for h hours costs # + #h dollars', '(A + 5 × B) − (A + 4 × B)'],
+    ['After m months, a savings account holds #m + # dollars', '0 × A + B'],
+    ['After t minutes, a tank has # − #t liters', '(A − 3 × B) − (A − 4 × B)'],
+    ['costs # + #m dollars. .. a ride of # miles', (a, b, k) => { let c = a; for (let i = 0; i < k; i++) c += b; return c }],
+    ['w inches wide and w + # inches tall', '(50 + A) − 50'],
+    ['A quiz with c correct answers gets #c − # points', '(5 × A − B) − (4 × A − B)'],
+  ]),
+  // The unknown is found by trying numbers in the story until it comes true.
+  'ma.s5.10': reader([
+    ['charges # to join and # for each visit. .. has paid #', (j, v, t) => seek((k) => j + v * k === t)],
+    ['has # and saves # a week for a headset that costs #', (h, w, t) => seek((k) => h + w * k === t)],
+    ['charges # to start and # for every mile. A ride costs #', (s, m, t) => seek((k) => s + m * k === t)],
+    ['made # candles. They fill # boxes, with # candles left over', (t, b, o) => seek((k) => k * b + o === t)],
+    ['buys # concert tickets and one # poster, and pays #', (n, p, t) => seek((k) => n * k + p === t)],
+    ['A plant is # inches tall and grows # inches every week. How many weeks until it’s #', (h, g, t) => seek((k) => h + g * k === t)],
+    ['buys # books at the same price and uses a coupon for # off the whole order. The total is #', (n, c, t) => seek((k) => n * k - c === t)],
+    ['gives # coins for every level. .. spent # coins on a map and has # left', (c, s, l) => seek((k) => c * k - s === l)],
+    ['earns # for each dog walk, and got a tip of # this month. That made #', (w, p, t) => seek((k) => w * k + p === t)],
+    ['has already made # parts. It makes # more every hour. How many hours until it has made #', (m, h, t) => seek((k) => m + h * k === t)],
+    ['picks a number, multiplies it by # and adds #. The result is #', (a, b, t) => seek((k) => k * a + b === t)],
+    ['already has # gallons in it, and a hose adds # gallons a minute. After how many minutes does it hold #', (g, a, t) => seek((k) => g + a * k === t)],
+    ['first chair in a stack is # inches tall. Each chair added on top makes the stack # inches taller, and now it’s #', (f, a, t) => seek((k) => f + a * k === t)],
+    ['has heard # episodes of a podcast and plays # more every week. After how many weeks will that be #', (h, a, t) => seek((k) => h + a * k === t)],
+    ['A gift card starts with #. .. drinks that cost # each until # is left', (g, d, l) => seek((k) => g - d * k === l)],
+    ['A candle is # centimeters tall, and burns down # centimeters every hour. How many hours until it’s #', (h, b, l) => seek((k) => h - b * k === l)],
+    ['comes with # gigabytes of data. .. uses # gigabytes a day. .. are # gigabytes left', (g, u, l) => seek((k) => g - u * k === l)],
+    ['A ribbon is # inches long. .. cuts # equal pieces from it, and # inches are left', (r, n, l) => seek((k) => r - n * k === l)],
+    ['# friends each order a sandwich and a # drink. .. the bill is #', (n, d, t) => seek((k) => n * k + n * d === t)],
+    ['takes # off every hoodie. .. buys # of them at the sale price and pays #', (o, n, t) => seek((k) => n * k - n * o === t)],
+    ['has # booths with the same number of volunteers. Then # more join each booth, which makes #', (b, m, t) => seek((k) => b * k + b * m === t)],
+    ['A picture frame is # inches longer than it is wide. The distance around it is #', (l, t) => seek((k) => k + k + (k + l) + (k + l) === t)],
+    ['got # and # on the first two quizzes. .. the average of all three #', (a, b, m) => seek((k) => a + b + k === m + m + m)],
+    ['A board # inches long is cut into two pieces. One piece is # inches longer', (t, d) => seek((k) => k + k + d === t)],
+    ['A theater has # seats on two floors. The main floor has # more seats', (t, d) => seek((k) => k + (k - d) === t)],
+    ['# students voted for class president. .. by # votes', (t, d) => seek((k) => k + (k - d) === t)],
+    ['have # songs saved between them. .. has # times as many as', (t, n) => seek((k) => k + n * k === t)],
+    ['A garden has # plants, all of them tomatoes or peppers. There are # times as many tomatoes', (t, n) => { const p = seek((k) => k + n * k === t); return t - p }],
+    ['hiked for three days. Day two was # miles longer than day one, and day three was # miles longer than day two. That made #', (a, b, t) => seek((k) => k + (k + a) + (k + a + b) === t)],
+    ['gave half of a stamp collection to .. then gave # more stamps to a friend. That left #', (g, l) => seek((k) => k / 2 - g === l)],
+    ['# friends share the cost of a gift equally. .. one share and # for a card, which comes to #', (n, c, t) => seek((k) => k / n + c === t)],
+  ]),
+  'ma.s7.09': reader([
+    ['A pool has # gallons of water in it. A hose adds # gallons', 'y = B × x + A'],
+    ['A candle is # centimeters tall. It burns down # centimeters', 'y = A − B × x'],
+    ['A plumber charges # to come to the house, plus # for every hour', 'y = A + B × x'],
+    ['A trail starts # feet above sea level and climbs # feet', 'y = A + B × x'],
+    ['a blanket that’s # inches long so far, and adds # inches', 'y = A + B × x'],
+    ['has # in the bank and adds # each month', 'y = A + B × x'],
+    ['A rain tank holds # liters. A garden uses # liters', 'y = A − B × x'],
+    ['gets a.. # gift card and spends # of it at each visit', 'y = A − B × x'],
+    ['There are # inches of snow on the ground. Then a storm adds # more', 'y = A + B × x'],
+    ['Renting a hall for a banquet costs #. Dinner costs # for each guest', 'y = A + B × x'],
+    ['A plane is # feet up. It comes down # feet', 'y = A − B × x'],
+    ['A book has # pages. .. reads # pages every night', 'y = A − B × x'],
+    // Known at a later time: the line that is there then.
+    ['A tree grows # feet every year. # years after it was planted, it’s #', 'y = C + A × (x − B)'],
+    ['adds # to its trip fund every week. After # weeks the fund has #', 'y = C + A × (x − B)'],
+    ['loses # gallons every minute through an open valve. # minutes after the valve was opened, # gallons', 'y = C − A × (x − B)'],
+    ['toward a city at # miles per hour. After # hours it’s # miles', 'y = C − A × (x − B)'],
+    ['has # words of an essay done and types # more every minute. .. after # minutes', (a, b, k) => { let w = a; for (let i = 0; i < k; i++) w += b; return w }],
+    ['A drone is # meters up. It comes down # meters every second. .. after # seconds', (a, b, k) => { let w = a; for (let i = 0; i < k; i++) w -= b; return w }],
+    ['A gym costs # to join and # a month. What do # months', (a, b, k) => { let w = a; for (let i = 0; i < k; i++) w += b; return w }],
+    ['has # graphic novels and buys # more every year. .. in # years', (a, b, k) => { let w = a; for (let i = 0; i < k; i++) w += b; return w }],
+    // Two amounts, a step at a time, until they're the same.
+    ['Gym A charges # to join and # a visit. Gym B charges # to join and # a visit', (a, b, c, d) => seek((k) => a + b * k === c + d * k)],
+    ['starts a race # meters ahead and runs # meters a second. .. runs # meters a second', (h, p, w) => seek((k) => h + p * k === w * k)],
+    ['has # and saves # a week. .. has # and saves # a week', (a, b, c, d) => seek((k) => a + b * k === c + d * k)],
+    ['One printer has printed # pages and prints # more a minute. Another has printed # and prints # more', (a, b, c, d) => seek((k) => a + b * k === c + d * k)],
+    ['A bean plant is # inches tall and grows # inches a week. A sunflower is # inches tall and grows #', (a, b, c, d) => seek((k) => a + b * k === c + d * k)],
+    ['Tank A has # liters in it and gains # liters a minute. Tank B has # liters and loses # liters', (a, b, c, d) => seek((k) => a + b * k === c - d * k)],
+    ['Plan A costs # a month plus # for each gigabyte of data. Plan B costs # a month plus # for each', (a, b, c, d) => a + b * seek((k) => a + b * k === c + d * k)],
+    ['A shop rents bikes for # plus # an hour. Another shop asks # plus # an hour', (a, b, c, d) => seek((k) => a + b * k === c + d * k)],
+    ['One balloon is # feet up and rises # feet a second. Another is # feet up and comes down # feet', (a, b, c, d) => c - d * seek((k) => a + b * k === c - d * k)],
+    ['Making shirts at home costs # for supplies plus # a shirt. A print shop charges # to set up plus # a shirt', (a, b, c, d) => seek((k) => a + b * k === c + d * k)],
+    ['A club spends # on a button machine and # on the parts for each set of buttons. It sells the sets for #', (m, p, s) => seek((k) => s * k - p * k === m)],
+  ]),
+  'ma.s7.10': reader([
+    ['Two whole numbers in a row add up to #', (t) => seek((k) => k + (k + 1) === t)],
+    ['Three whole numbers in a row add up to #. What is the smallest', (t) => seek((k) => k + (k + 1) + (k + 2) === t)],
+    ['Three whole numbers in a row add up to #. What is the largest', (t) => seek((k) => k + (k - 1) + (k - 2) === t)],
+    ['Two even numbers in a row, like 6 and 8, add up to #', (t) => seek((k) => k + (k - 2) === t && k % 2 === 0)],
+    ['Three odd numbers in a row, like 5, 7 and 9, add up to #', (t) => seek((k) => k + (k + 2) + (k + 4) === t && k % 2 === 1)],
+    ['The page numbers on the left and the right are one apart, and they add up to #', (t) => seek((k) => k + (k + 1) === t)],
+    ['have lockers side by side, with numbers that go up by one. The three numbers add up to #', (t) => seek((k) => k + (k + 1) + (k + 2) === t)],
+    ['House numbers on one side of a street go up by 2. .. add up to #', (t) => seek((k) => k + (k - 2) + (k - 4) === t)],
+    ['Four whole numbers in a row add up to #', (t) => seek((k) => k + (k - 1) + (k - 2) + (k - 3) === t)],
+    ['on the same weekday three weeks in a row, all in one month. The three dates add up to #', (t) => seek((k) => k + (k + 7) + (k + 14) === t && k + 14 <= 31)],
+    ['A camp runs for three days in a row in July. The three dates add up to #', (t) => seek((k) => k + (k - 1) + (k - 2) === t && k <= 31)],
+    ['# times the smaller one, plus the bigger one, is #', (n, t) => seek((k) => n * k + (k + 1) === t)],
+    ['is # years older than .. Their ages add up to #', (d, t) => seek((k) => k + (k + d) === t)],
+    ['aunt is # times as old as .. Their ages add up to #', (n, t) => seek((k) => k + n * k === t)],
+    ['are twins. Their brother is # year.. younger, and the three ages add up to #', (d, t) => seek((k) => k + k + (k - d) === t)],
+    ['In # years, .. will be # times as old as now', (y, n) => seek((k) => k + y === n * k)],
+    ['Two times .. age, plus #, is .. age. .. is #.', (b, p) => seek((k) => k + k + b === p)],
+    ['is # years older than .. In # years, their ages will add up to #', (d, y, t) => seek((k) => (k + y) + (k + d + y) === t)],
+    ['parent is # times as old as .. In # years, the parent will be # times as old', (n, y, m) => seek((k) => n * k + y === m * (k + y))],
+    ['is # years older than .. # years ago, .. was # times as old', (d, y, n) => seek((k) => k > y && k + d - y === n * (k - y))],
+    ['An oak is # times as old as the maple beside it. In # years, it will be # times', (n, y, m) => seek((k) => n * k + y === m * (k + y))],
+    ['has a sister who is # year.. older and a cousin who is # times as old as .. The three ages add up to #', (d, n, t) => seek((k) => k + (k + d) + n * k === t)],
+    ['has # dimes and some quarters. Together they’re worth #', (d, t) => seek((k) => 10 * d + 25 * k === cents(t))],
+    ['the same number of nickels, dimes and quarters. All of them together are worth #', (t) => seek((k) => 5 * k + 10 * k + 25 * k === cents(t))],
+    ['A wallet has # one-dollar bills, and the rest are five-dollar bills. It holds #', (o, t) => seek((k) => o + 5 * k === t)],
+    ['There are # pennies, and all of it is worth # cents', (p, t) => seek((k) => p + 5 * k === t)],
+    ['pays a # bus fare with one dollar bill, and the rest in quarters', (t) => seek((k) => 100 + 25 * k === cents(t))],
+    ['pays a # bus fare with # dollar bills, and the rest in quarters', (t, b) => seek((k) => 100 * b + 25 * k === cents(t))],
+    ['has # more nickels than quarters, and no other coins. They’re worth #', (d, t) => seek((k) => 25 * k + 5 * (k + d) === cents(t))],
+    ['has # times as many dimes as quarters, and nothing else. It holds #', (n, t) => n * seek((k) => 25 * k + 10 * n * k === cents(t))],
+    ['has # coins, all of them dimes and quarters. They’re worth #', (n, t) => seek((k) => 25 * k + 10 * (n - k) === cents(t))],
+    ['has # bills, all fives and tens. They add up to #', (n, t) => seek((k) => 10 * k + 5 * (n - k) === t)],
+    ['buys # stamps, some for # cents each and the rest for # cents each. They cost #', (n, a, b, t) => seek((k) => b * k + a * (n - k) === cents(t))],
+    ['A school play sells # tickets. Adults pay # and students pay #, and the tickets bring in #', (n, a, b, t) => seek((k) => a * k + b * (n - k) === t)],
+    ['A shop has # bikes and trikes. A bike has # wheels and a trike has #, and there are #', (n, a, b, t) => seek((k) => b * k + a * (n - k) === t)],
+  ]),
+  // Two readings: the rate is what one step adds, tried until both fit.
+  'ma.s8.11': reader([
+    ['bamboo plant, in inches, after x days is y = #x + #', '(A × 6 + B) − (A × 5 + B)'],
+    ['distance from home, in miles, after x hours is y = −#x + #', '0 × A + B'],
+    ['a package that travels x zones is y = #x + #', '(A × 6 + B) − (A × 5 + B)'],
+    ['water in a heater, in degrees, after x minutes is y = #x + #', '0 × A + B'],
+    ['ink left in a printer after x hundred pages is y = −#x + #', '(B − A × 5) − (B − A × 6)'],
+    ['following a cooking channel after x weeks is y = #x + #', '0 × A + B'],
+    ['The depth in feet after x minutes is y = −#x + #', '(B − A × 5) − (B − A × 6)'],
+    ['Renting a photo booth for x hours costs #x + # dollars', '0 × A + B'],
+    ['After # hour.. the car had gone # miles in all that day, and after # hours, # miles', (p, u, q, w) => each(p, u, q, w)],
+    ['Snow on a hill .. After # day.. it was # inches deep, and after # days, # inch', (p, u, q, w) => -each(p, u, q, w)],
+    ['A pottery studio .. # class.. cost.. # in all, and # classes cost #', (p, u, q, w) => each(p, u, q, w)],
+    ['It was at # percent after # hour.. and at # percent after # hours', (u, p, w, q) => -each(p, u, q, w)],
+    ['# carts make a line # inches long, and # carts make one # inches long', (p, u, q, w) => each(p, u, q, w)],
+    ['It had # after # week.. and # after # weeks', (u, p, w, q) => each(p, u, q, w)],
+    ['An elevator .. It’s # feet up after # seconds and # feet up after # seconds', (u, p, w, q) => -each(p, u, q, w)],
+    ['to a scarf every evening. It’s # inches long after # evening.. and # inches after # evenings', (u, p, w, q) => each(p, u, q, w)],
+    ['Renting a paddle board .. # hours cost #, and # hours cost #', (p, u, q, w) => first(p, u, q, w)],
+    ['Water drains from a tank at a steady rate. After # minutes it holds # gallons, and after # minutes, # gallons', (p, u, q, w) => first(p, u, q, w)],
+    ['After # weeks there’s # in the jar, and after # weeks, #', (p, u, q, w) => first(p, u, q, w)],
+    ['A seedling .. It’s # centimeters tall after # days and # centimeters after # days', (u, p, w, q) => first(p, u, q, w)],
+    ['An oven .. # minutes after it’s turned on, it’s at # degrees. After # minutes it’s at # degrees', (p, u, q, w) => first(p, u, q, w)],
+    ['A candle burns down evenly. After # hours it’s # centimeters tall, and after # hours, # centimeters', (p, u, q, w) => first(p, u, q, w)],
+    ['A repair shop .. # hour.. #, and # hours cost #', 'y = B + (D − B) ÷ (C − A) × (x − A)'],
+    ['A trail climbs at a steady rate. After # mile.. it’s # feet above sea level, and after # miles, # feet', 'y = B + (D − B) ÷ (C − A) × (x − A)'],
+    ['A pool is being emptied .. It holds # gallons after # minute.. and # gallons after # minutes', 'y = A + (C − A) ÷ (D − B) × (x − B)'],
+    ['A vine .. It’s # feet long after # week.. and # feet after # weeks', 'y = A + (C − A) ÷ (D − B) × (x − B)'],
+    ['Printing yearbooks .. # books cost #, and # books cost #', 'y = B + (D − B) ÷ (C − A) × (x − A)'],
+    ['A bakery .. It has # after # hour.. and # after # hours. .. after # hours, if none', (u, p, w, q, n) => at(p, u, q, w, n)],
+    ['A kite .. It’s # feet up after # seconds and # feet up after # seconds. How many feet up is it after #', (u, p, w, q, n) => at(p, u, q, w, n)],
+    ['# are gone after # day.., and # after # days. How many are gone after #', (u, p, w, q, n) => at(p, u, q, w, n)],
+    ['It has cost .. # after # months and # after # months. .. after # months', (u, p, w, q, n) => at(p, u, q, w, n)],
+  ]),
+  // Two unknowns: every pair is tried until both facts hold.
+  'ma.s9.05': reader([
+    ['A school concert sells # tickets. Adults pay # and students pay #, and the tickets bring in #', (n, a, b, t) => pair((x, y) => x + y === n && a * x + b * y === t)[0]],
+    ['made # shots .. some worth # points and the rest worth #. They made # points', (n, a, b, t) => pair((x, y) => x + y === n && a * x + b * y === t)[0]],
+    ['A farm has goats and chickens. There are # heads and # legs', (n, t) => pair((x, y) => x + y === n && 4 * x + 2 * y === t)[0]],
+    ['A test has # questions, some worth # points and the rest worth #. All of them together are worth #', (n, a, b, t) => pair((x, y) => x + y === n && a * x + b * y === t)[1]],
+    ['A camp takes # people on a trip in # vehicles. Each van holds # people, each car holds #', (t, n, a, b) => pair((x, y) => x + y === n && a * x + b * y === t)[0]],
+    ['buys # plants for #. Ferns cost # each and herbs cost # each', (n, t, a, b) => pair((x, y) => x + y === n && a * x + b * y === t)[1]],
+    ['worked # hours last week at two jobs. The bakery pays # an hour and tutoring pays #, and it came to #', (n, a, b, t) => pair((x, y) => x + y === n && a * x + b * y === t)[0]],
+    ['A parking meter holds # coins, all quarters and nickels, worth #', (n, t) => pair((x, y) => x + y === n && 25 * x + 5 * y === cents(t))[1]],
+    ['A truck carries # boxes. Big ones are # cubic feet and small ones are #, and together they fill #', (n, a, b, t) => pair((x, y) => x + y === n && a * x + b * y === t)[0]],
+    ['downloads # files. Each video is # megabytes and each song is # megabytes, which makes #', (n, a, b, t) => pair((x, y) => x + y === n && a * x + b * y === t)[0]],
+    ['Two numbers add up to #, and one is # more than the other', (n, d) => pair((x, y) => x + y === n && x - y === d)[0]],
+    ['The sum of two numbers is #. Their difference is #', (n, d) => pair((x, y) => x + y === n && x - y === d)[1]],
+    ['An orchestra has # players. There are # more string players', (n, d) => pair((x, y) => x + y === n && x - y === d)[0]],
+    ['took # photos between them. .. took # more than', (n, d) => pair((x, y) => x + y === n && x - y === d)[1]],
+    ['A jacket and a pair of jeans cost # together. The jacket costs # more', (n, d) => pair((x, y) => x + y === n && x - y === d)[0]],
+    ['A rectangular field is # feet longer than it is wide. A fence all the way around it is #', (d, t) => pair((x, y) => x - y === d && x + y + x + y === t)[1]],
+    ['Two schools have # students in a chess league. Hill School has # more', (n, d) => pair((x, y) => x + y === n && x - y === d, 430)[1]],
+    ['# taco.. and # drink.. cost #. # taco.. and # drink.. cost #.', (a, b, c, d, e, f) => pair((x, y) => a * x + b * y === c && d * x + e * y === f)[0]],
+    ['buys # glue stick.. and # paint set.. for #. Another buys # glue stick.. and # paint set.. for #', (a, b, c, d, e, f) => pair((x, y) => a * x + b * y === c && d * x + e * y === f)[1]],
+    ['At an aquarium, tickets for # adult.. and # child.. cost #. For # adult.. and # child.. they cost #', (a, b, c, d, e, f) => pair((x, y) => a * x + b * y === c && d * x + e * y === f)[0]],
+    ['pays # for # pound.. of cherries and # pound.. of apples. .. pays # for # pound.. of cherries and # pound.. of apples', (c, a, b, f, d, e) => pair((x, y) => a * x + b * y === c && d * x + e * y === f)[0]],
+    ['Beads come in big and small bags. # big bag.. and # small bag.. hold # beads, and # big bag.. and # small bag.. hold #', (a, b, c, d, e, f) => pair((x, y) => a * x + b * y === c && d * x + e * y === f)[1]],
+    ['# big truck.. and # small truck.. carry # tons of sand. # big truck.. and # small truck.. carry # tons', (a, b, c, d, e, f) => pair((x, y) => a * x + b * y === c && d * x + e * y === f)[0]],
+    ['practices scales and songs on the piano. # scale.. and # song.. take # minutes, and # scale.. and # song.. take #', (a, b, c, d, e, f) => pair((x, y) => a * x + b * y === c && d * x + e * y === f)[1]],
+    ['In a game, # gem.. and # star.. are worth # points. # gem.. and # star.. are worth # points', (a, b, c, d, e, f) => pair((x, y) => a * x + b * y === c && d * x + e * y === f)[0]],
+    ['A boat goes # miles down a river in # hours, with the current. The trip back, against the current, takes # hours', (g, t, u) => pair((x, y) => (x + y) * t === g && (x - y) * u === g)[0]],
+    ['A plane flies # miles in # hours with the wind behind it. Flying back against the same wind takes # hours', (g, t, u) => pair((x, y) => (x + y) * t === g && (x - y) * u === g, 470)[1]],
+    ['Walking along a moving walkway, .. covers # feet in # seconds. Walking against it at the same pace, the same distance takes # seconds', (g, t, u) => pair((x, y) => (x + y) * t === g && (x - y) * u === g)[1]],
+    ['almonds that cost # a pound with raisins that cost # a pound. It makes # pounds that cost #', (a, b, n, m) => pair((x, y) => x + y === n && a * x + b * y === m * n)[0]],
+    ['One drink is # percent juice and another is # percent juice. Mixing some of each makes # liters that are # percent', (a, b, n, m) => pair((x, y) => x + y === n && a * x + b * y === m * n)[0]],
+    ['The two digits of a number add up to #. Swapping the digits makes the number # bigger', (n, d) => seek((k) => { const t = Math.floor(k / 10), u = k % 10; return k > 9 && k < 100 && t + u === n && 10 * u + t - k === d })],
   ]),
 } as const

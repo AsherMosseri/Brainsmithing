@@ -249,8 +249,8 @@ describe('months with writing', () => {
   })
   it('leave the other subjects their pace', { timeout: 300_000 }, async () => {
     for (const len of [10, 20, 30] as const) {
-      // One made-up learner's luck moves these by more than writing does, so several are taken together.
-      const seeds = ['year', 'a', 'b', 'c', 'd'].slice(0, { 10: 5, 20: 4, 30: 2 }[len]), at = `${len} minutes`
+      // One made-up learner's luck moves these by more than writing does, so several are taken together: most at thirty minutes, where days differ most.
+      const seeds = ['year', 'a', 'b', 'c', 'd'].slice(0, { 10: 3, 20: 3, 30: 5 }[len]), at = `${len} minutes`
       const all = async (on: boolean) => Promise.all(seeds.map(async (seed) => (await run(len, on, seed)).days))
       const off = await all(false), on = await all(true), each = (runs: MathDay[][], f: (days: MathDay[]) => number) => runs.reduce((a, days) => a + f(days), 0) / runs.length
       const compare = (f: (days: MathDay[]) => number) => [each(on, f), each(off, f)]

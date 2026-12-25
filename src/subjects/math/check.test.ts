@@ -3,7 +3,7 @@ import { empty, type CheckAnswer, type Derived } from '../../engine/fold.ts'
 import { rng } from '../../engine/rng.ts'
 import { mathById, skillById } from '../../gen/math/index.ts'
 import { below, COURSE_KEY, COURSES, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
-import { beliefs, beliefsOf, checkBegun, checkIsLater, checkOpen, extraProblem, KNOWN, MOST, nextQuestion, outcome, prior, SLOW, strandMark, toCheck, UNKNOWN, unsure, weigh } from './check.ts'
+import { beliefs, beliefsOf, checkBegun, checkIsLater, checkOpen, extraProblem, KNOWN, MOST, nextQuestion, outcome, PER_PART, prior, SLOW, strandMark, toCheck, UNKNOWN, unsure, weigh } from './check.ts'
 import { knowing } from './sim-learner.ts'
 
 const answer = (skill: string, ok: boolean, extra: Partial<CheckAnswer> = {}): CheckAnswer => ({ skill, ok, ms: 5000, tier: 2, day: 100, ...extra })
@@ -57,6 +57,22 @@ describe('the math check', () => {
     }
   })
 
+  it('asks someone who was checked before lines and systems came about those two strands alone, and briefly', () => {
+    const fresh = new Set(['s8', 's9']), counts: number[] = []
+    for (const course of [undefined, 'alg1', 'geo'] as const) for (const gaps of [0, 0.3, 1]) for (let s = 0; s < 4; s++) {
+      const r = rng(`later${course}:${gaps}:${s}`), knows = knowing(`l${gaps}:${s}`, gaps), d = learner(course)
+      for (const strand of new Set(MATH_ORDER.map(strandOf))) if (!fresh.has(strand)) d.marks[strandMark(strand)] = { placed: 90 }
+      for (const id of MATH_ORDER) if (!fresh.has(strandOf(id)) && knows.has(id)) d.marks[id] = { placed: 90 }
+      const asked = run(d, (id) => (knows.has(id) ? r.bool(0.92) : r.bool(0.04)))
+      expect(asked.every((id) => fresh.has(strandOf(id)))).toBe(true)
+      expect(outcome(d)!.known.every((id) => fresh.has(strandOf(id)))).toBe(true)
+      counts.push(asked.length)
+    }
+    // Two parts at most, each with one question that isn't counted.
+    expect(Math.min(...counts)).toBeGreaterThan(0)
+    expect(Math.max(...counts)).toBeLessThanOrEqual(2 * PER_PART - 2)
+  })
+
   it('places most of a big map for a learner who knows it all, leaves the rest open, and places nothing for one who knows none of it', () => {
     for (const [course, share] of [['geo', 0.7], ['alg2', 0.75], [undefined, 0.5]] as const) {
       const all = learner(course), asked = run(all, () => true)
@@ -87,7 +103,7 @@ describe('the math check', () => {
       }
     }
     expect(wrongly / runs).toBeLessThan(2)
-    // With 27 questions for 119 skills, some known ones stay open; few are taken for unknown.
+    // With 27 questions for 149 skills, some known ones stay open; few are taken for unknown.
     expect(missed / knew).toBeLessThan(0.45)
     expect(ruledOut / knew).toBeLessThan(0.15)
   })

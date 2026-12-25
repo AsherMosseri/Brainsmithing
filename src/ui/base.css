@@ -188,7 +188,7 @@ body:not(.kb) .kbd-hint { display: none; }
 .mx-box { border: 1px dashed var(--mute); border-radius: 2px; }
 .keypad.algebra { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .keypad.algebra .wide { grid-column: span 2; }
-.keypad.algebra .word { grid-column: span 3; font-size: 1.05rem; }
+.keypad.algebra .word { grid-column: span 3; font-size: 1.05rem; line-height: 1.15; padding: 0 6px; }
 .keypad.algebra .word.all { grid-column: 1 / -1; }
 .keypad.algebra .word[aria-pressed='true'] { border-color: var(--accent); border-width: 2px; }
 .keypad.algebra .more { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: inherit; }

@@ -6,6 +6,8 @@ import { algebra, end, frac, fraction, gcd, inside, isWhole, mistake, n, num, S,
 import { br, eq, m, N, plus, poly, sum, term, undoAdd } from './alg/write.ts'
 import { op, pow, passing, value, working, type Tree } from './ops.ts'
 import { orderSlips } from './s1.ts'
+import { late } from './late.ts'
+import { storySkill } from './story.ts'
 import type { MathGenerator, Mistake, Slip } from './types.ts'
 
 type R = Parameters<MathGenerator['gen']>[0]
@@ -293,5 +295,23 @@ const S508: MathGenerator = {
   },
 }
 
-export const S5: readonly MathGenerator[] = [S502, S503, S504, S505, S506, S507, S508]
+// ---------- with their problems in later/ and stories/ ----------
+
+const S501 = storySkill({
+  id: 'ma.s5.01', v: 1, softTime: [20, 28, 38],
+  when: 'Saying with a letter what a situation says in words.',
+  idea: 'A letter stands for a number that can change. If one ticket costs 8 dollars, then `t` tickets cost `8t`. Watch the order: 5 less than `x` is `x − 5`, not `5 − x`. To read an expression back, ask what each part would count.',
+})
+const S509 = late({
+  id: 'ma.s5.09', v: 1, softTime: [12, 18, 30],
+  when: 'Finding every number that’s big enough, or small enough.',
+  idea: 'Solve it like an equation, and keep the sign as it is, until you multiply or divide both sides by a negative. That flips the sign. On a number line, a filled circle counts its number, for ≤ and ≥. An open one doesn’t, for < and >.',
+})
+const S510 = storySkill({
+  id: 'ma.s5.10', v: 1, softTime: [35, 48, 60],
+  when: 'Turning a situation into an equation, then solving it.',
+  idea: 'Pick a letter for the number you don’t know. Follow the story to say one amount in two ways, and put an equals sign between them. Often there’s a part that repeats and a part that happens once. Solve, then check your answer in the story.',
+})
+
+export const S5: readonly MathGenerator[] = [S501, S502, S503, S504, S505, S506, S507, S508, S509, S510]
 export { signed }

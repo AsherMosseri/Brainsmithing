@@ -9,7 +9,8 @@ import '../gen/spelling/load-now.ts'
 import '../gen/reading/load-now.ts'
 import { findPassage } from '../gen/reading/reading.ts'
 import '../gen/trivia/load-now.ts'
-import { flaggedRow, markedRow } from './checks.ts'
+import '../gen/math/stories/load-now.ts'
+import { flaggedRow, markedRow, wantsMaker } from './checks.ts'
 
 describe('questions to check', () => {
   it('lists a reported FTC card, with its question and answer', () => {
@@ -47,6 +48,17 @@ describe('questions to check', () => {
     expect(markedRow(at('ma.s2.07', 1, 2, '1/2').e)).not.toHaveProperty('picture')
     // A newer generator has replaced the one that went wrong.
     expect(markedRow({ ...angle.e, gen: 'ma.s17.05@0' })).toBeNull()
+  })
+  it('shows a question that had graphs to pick from with the right one and the one chosen, by name', () => {
+    const g = mathById.get('ma.s9.06')!, p = makeMath(g, 5, 3)
+    if (p.answer.kind !== 'choice') throw new Error('not four graphs')
+    const { text, options } = p.answer, other = options.find((o) => o.text !== text)!
+    const e = { k: 'at', id: 'waaaaa_000006', t: 3, skill: g.id, gen: `${g.id}@${g.v}`, seed: 5, tier: 3, prompt: p.prompt, ans: text, resp: other.text, b: 0, g: null, ok: false, ms: 900 } as Stored
+    expect(wantsMaker(e)).toBe(true)
+    const row = markedRow(e)!
+    expect(row.graphs).toEqual([options.find((o) => o.text === text)!, other].map((o) => ({ name: o.text, diagram: o.graph })))
+    expect(row).not.toHaveProperty('picture')
+    expect(markedRow({ ...e, prompt: 'Something else' } as Stored)).not.toHaveProperty('graphs')
   })
   it('asks a word’s question again from the bank, by its item id', () => {
     const e = { k: 'rv', id: 'waaaaa_000004', t: 4, card: 'vo.mitigate', item: 'vo.mitigate#t2', skill: 'vo.words', b: 0, cv: 1, g: 1, ok: false, ms: 900, resp: 'fix' } as Stored
