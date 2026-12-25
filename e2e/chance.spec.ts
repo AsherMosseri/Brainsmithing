@@ -40,6 +40,10 @@ for (const [skill, what, says, on] of [
   })
 })
 
+// A lesson draws its own questions, so now and then one never asks the kind a test
+// has to see, and says so. A fresh lesson draws others.
+test.describe.configure({ retries: 3 })
+
 test.describe('small phone', () => {
   test.use({ viewport: SMALL.viewport, hasTouch: true })
 
