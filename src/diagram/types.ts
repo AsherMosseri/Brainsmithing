@@ -51,6 +51,26 @@ export interface Grid {
   runs?: Run[]
   /** The curve y = a(x − h)² + k. */
   curve?: { a: number; h: number; k: number }
+  /** Shapes by their corners, in order around each. A name for each corner, or none. A dashed one isn't filled. */
+  shapes?: { at: At[]; names?: string; dash?: true }[]
+}
+
+/** A line between two named places, "AB"; its label ('' for none); and its marks: | for each tick, > for each arrow, - for dashed, n when the label is a number to call the part by, not its size. */
+export type FigureSide = [on: string, text?: string, marks?: string]
+/** An angle by three places, "BAC": the one at A, the short way round. Its marks: ( for each arc, # for a square corner, n for a number to call it by. */
+export type FigureAngle = [on: string, text?: string, marks?: string]
+/** Named places with lines, angles and maybe a circle, in any units. Drawn to scale. */
+export interface Figure {
+  kind: 'figure'
+  /** What it is, in the words a screen reader hears first: "Triangle ABC." */
+  of: string
+  at: Record<string, At>
+  sides: FigureSide[]
+  angles?: FigureAngle[]
+  /** Its center's name and its radius. */
+  circle?: [center: string, r: number]
+  /** Labels on the circle's edge, each counterclockwise from one place to another. */
+  arcs?: [from: string, to: string, text: string][]
 }
 
 /** Numbers in rows, one under another. */
@@ -166,6 +186,6 @@ export interface Chart {
   step?: number
 }
 
-export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table
+export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure
 /** The ones an answer can be marked on. */
 export type Markable = NumberLine | Grid

@@ -59,6 +59,10 @@ export type MathForm =
   | 'interval'
   /** The same, or "no solution" or "all real numbers". */
   | 'interval-any'
+  /** (x − h)^2 + (y − k)^2 = r^2. */
+  | 'circle'
+  /** An equation of a parabola, however it's written. */
+  | 'curve'
 
 export interface MathAnswer {
   kind: 'math'
@@ -67,10 +71,12 @@ export interface MathAnswer {
   form: MathForm
   /** The letters the answer can use, main one first: the pad's letter keys. */
   letters: string
+  /** The question wants a root or π left in it: a decimal close to the answer isn't scored, and is asked for again exactly. */
+  exact?: true
 }
 
 /** A right value that isn't in the form asked for yet, and what to do about it. */
 export type MathFix =
   | 'expand' | 'combine' | 'reduce-math' | 'evaluate' | 'improper' | 'order' | 'factor' | 'factor-more' | 'whole-factors'
   | 'positive' | 'as-exponent' | 'as-power' | 'one-power' | 'radical' | 'rationalize' | 'as-root' | 'scientific' | 'vertex' | 'isolate' | 'inequality'
-  | 'point' | 'triple' | 'one-line' | 'one-way' | 'equation' | 'slope-int' | 'point-slope' | 'standard-line' | 'region' | 'isolate-y'
+  | 'point' | 'triple' | 'one-line' | 'one-way' | 'equation' | 'slope-int' | 'point-slope' | 'standard-line' | 'region' | 'isolate-y' | 'circle' | 'curve' | 'exact'

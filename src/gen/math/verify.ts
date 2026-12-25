@@ -81,7 +81,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (a.kind === 'num') {
     const s = plain(a.value).replace('-', '')
     if (s.replace('.', '').length > MAX_DIGITS || a.value.s > MAX_PLACES) err(`${s} can't be typed`)
-    if (a.value.s > 0 && !/as a decimal|percent|in dollars|\d\.\d/.test(p.prompt)) err('doesn’t say it wants a decimal')
+    if (a.value.s > 0 && !/as a decimal|percent|in dollars|\d\.\d|nearest tenth/.test(p.prompt)) err('doesn’t say it wants a decimal')
   } else if (a.kind === 'frac') {
     if (a.value.q === 1n) err('a whole number, so there’s no fraction to write')
     if (!/as an? (improper )?fraction|in lowest terms|^Which is (bigger|smaller), /.test(p.prompt)) err('doesn’t ask for a fraction')
@@ -184,12 +184,12 @@ function spellSafe(s: string): string { try { return spell(s) } catch { return s
 
 /** How each form is asked for. */
 const ASKS: Record<MathForm, RegExp> = {
-  simplest: /^(Simplify|Expand|Add|Subtract|Write|Multiply)|simplify|in simplest form/, standard: /standard form/, factored: /^Factor|factored form/, gcf: /^Factor out/,
-  power: /positive exponents|^Simplify|as one power/, exponent: /power of/, base: /as one power/, radical: /simplest form|[Ss]implify/, scientific: /scientific notation/, vertex: /in the form/,
+  simplest: /^(Simplify|Expand|Add|Subtract|Write|Multiply)|simplify|in simplest form|in terms of π/, standard: /standard form/, factored: /^Factor|factored form/, gcf: /^Factor out/,
+  power: /positive exponents|^Simplify|as one power/, exponent: /power of/, base: /as one power/, radical: /simplest (radical )?form|[Ss]implify/, scientific: /scientific notation/, vertex: /in the form/,
   formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]|What inequality/, solutions: /^Solve/, solution: /^Solve/,
-  any: /[Ww]hat expression/, set: /domain|range/, pair: /point|as \(x, y(, z)?\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
+  any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \(x, y(, z)?\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
   line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, Ax \+ By = C, with no fractions/,
-  region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
+  circle: /as \(x − h\)² \+ \(y − k\)² = r²/, curve: /equation/, region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
 }
 /** An algebra answer that isn't in its own form, that the prompt doesn't ask for, or that the pad can't type. */
 function algebraForm(prompt: string, a: MathAnswer): string[] {

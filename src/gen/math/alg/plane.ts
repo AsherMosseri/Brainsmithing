@@ -10,7 +10,7 @@ import { asSum, equal, norm, same } from './norm.ts'
 import type { MathAnswer, MathFix, MathForm } from './types.ts'
 
 type Verdict = 'right' | 'wrong' | MathFix
-export const PLANE_FORMS: ReadonlySet<MathForm> = new Set<MathForm>(['any', 'pair', 'system', 'points', 'slope', 'line', 'slope-int', 'point-slope', 'standard-line', 'region', 'region-y', 'interval', 'interval-any'])
+export const PLANE_FORMS: ReadonlySet<MathForm> = new Set<MathForm>(['any', 'pair', 'system', 'points', 'slope', 'line', 'slope-int', 'point-slope', 'standard-line', 'region', 'region-y', 'interval', 'interval-any', 'circle', 'curve'])
 
 const ZERO = frac(0)
 const isLetter = (x: Ex, s: string) => { const y = bare(x); return y.k === 'sym' && y.s === s }
@@ -119,6 +119,30 @@ function judgeLine(a: MathAnswer, x: Ex): Verdict {
   return !rest ? 'slope-int' : undone(rest) ?? (sumFix(rest) ? 'slope-int' : 'right')
 }
 
+// ---------- circles and parabolas ----------
+
+/** Whether two equations in x and y are true at the same points: one is a multiple of the other, everything moved to one side. */
+export function sameCurve(x: Ex, y: Ex): boolean {
+  if (x.k !== 'rel' || y.k !== 'rel' || x.ops.length !== 1 || y.ops.length !== 1 || x.ops[0] !== '=' || y.ops[0] !== '=') return false
+  const [p, q] = [x, y].map((e) => asSum({ k: 'sum', xs: [{ sign: '+', x: e.xs[0] }, { sign: '−', x: e.xs[1] }] }))
+  if (!p?.size || !q || p.size !== q.size) return false
+  const [key, first] = [...p][0], other = q.get(key), k = other && fdiv(first.c, other.c)
+  return !!k && [...p].every(([n, t]) => { const u = q.get(n); return u !== undefined && feq(t.c, fmul(u.c, k)) })
+}
+/** (x − 3)^2 + y^2 = 25: a square for each letter, nothing in front of either, and one number on the other side. */
+function circleFix(x: Ex & { k: 'rel' }): MathFix | null {
+  const [l, r] = anyLetter(x.xs[0]) ? x.xs : [x.xs[1], x.xs[0]], ts = terms(l)
+  const square = (t: Ex, v: string) => { const y = bare(t); return y.k === 'pow' && mentions(y.x, v) && !['x', 'y'].some((w) => w !== v && mentions(y.x, w)) && equal(y.e, { k: 'num', s: '2' }) === true }
+  if (anyLetter(r) || ts.length !== 2 || !(['x', 'y'].every((v) => ts.some((t) => square(t, v))))) return 'circle'
+  // 5^2 on the right is as good as 25.
+  return bare(r).k === 'pow' ? null : undone(r)
+}
+function judgeCurve(a: MathAnswer, x: Ex): Verdict {
+  if (x.k !== 'rel') return anyLetter(x) ? 'curve' : 'wrong'
+  if (!sameCurve(x, parse(a.text))) return 'wrong'
+  return a.form === 'circle' ? circleFix(x) ?? 'right' : 'right'
+}
+
 // ---------- inequalities in x and y ----------
 
 export const sameRegion = (x: Ex, y: Ex): boolean => {
@@ -206,6 +230,7 @@ export function judgePlane(a: MathAnswer, resp: string): Verdict {
     case 'slope': return !WORD_ANSWERS.has(a.text) && equal(after(x), parse(a.text)) === true ? radicalFix(after(x)) ?? 'right' : 'wrong'
     case 'pair': case 'system': case 'points': return judgePoints(a, x)
     case 'region': case 'region-y': return judgeRegion(a, x)
+    case 'circle': case 'curve': return judgeCurve(a, x)
     case 'interval': case 'interval-any': return judgeInterval(a, resp, x)
     default: return judgeLine(a, x)
   }
@@ -223,6 +248,7 @@ export function samePlane(a: MathAnswer, resp: string, other: string): boolean {
       return !!p && !!q && p.length === q.length && p.every((u) => q.some((v) => samePoint(u, v)))
     }
     case 'region': case 'region-y': return sameRegion(x, y)
+    case 'circle': case 'curve': return sameCurve(x, y)
     case 'interval': case 'interval-any': { const p = spansOf(resp, a.letters[0]), q = spansOf(other, a.letters[0]); return !!p && !!q && sameSpans(p, q) }
     // A mistake that's only the right-hand side is matched with or without its "y =".
     default: return sameLine(x, y) || (x.k !== 'rel' && y.k === 'rel' && besides(y, 'y') !== null && equal(x, besides(y, 'y')!) === true)

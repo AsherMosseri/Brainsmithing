@@ -28,6 +28,8 @@ export interface Solved {
   algebra?: { text: string; form: 'any' | 'slope-int'; letters: string }
   /** For those, what a slip gives, written out. */
   mistakes?: [string, string][]
+  /** What it comes to before it's rounded, when the question asks for that. */
+  raw?: Dec
 }
 
 export interface Extra { lo: number; hi: number; step: number; text: (x: number, v: Told) => string }

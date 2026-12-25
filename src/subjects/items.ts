@@ -8,7 +8,7 @@ import type { Derived } from '../engine/fold.ts'
 import type { Rng } from '../engine/rng.ts'
 import type { Slot } from '../engine/session.ts'
 import { subjectOf } from '../engine/subjects.ts'
-import { eq, parseTyped, plain } from '../gen/dec.ts'
+import { abs, cmp, eq, parseTyped, plain, sub, type Dec } from '../gen/dec.ts'
 import { feq, fromDec, parseFraction, parseMixed, plainFrac, plainMixed } from '../gen/frac.ts'
 import { firstWrongStep, wrongFractionStep, type Misstep } from '../gen/mental/diagnose.ts'
 import { byId } from '../gen/mental/index.ts'
@@ -122,7 +122,7 @@ export function check(p: ServedProblem, resp: string): boolean {
  * same as the one asked for isn't scored either, nor is one built from it, nor a
  * spelling nothing like the word said, which was misheard. Null for anything else.
  */
-export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | 'other-word' | 'other-form' | 'misheard' | MathFix
+export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | 'other-word' | 'other-form' | 'misheard' | 'round' | 'round-last' | MathFix
 export function formToFix(p: ServedProblem, resp: string): FormFix | null {
   // "I haven't learned this" is an answer in any form.
   if (resp === NOT_LEARNED) return null
@@ -134,11 +134,23 @@ export function formToFix(p: ServedProblem, resp: string): FormFix | null {
     if (typed === null || !feq(typed, p.answer.value)) return null
     return !m || !m.proper ? 'mixed' : m.lowest ? null : 'simplify-mixed'
   }
+  if (p.answer.kind === 'num' && p.answer.raw) return roundingLeft(p.answer.value, p.answer.places, p.answer.raw, parseTyped(resp))
   if (p.answer.kind !== 'frac') return null
   const f = parseFraction(resp)
   if (f) return feq(f.value, p.answer.value) && !f.lowest ? 'simplify' : null
   const x = parseTyped(resp)
   return x !== null && feq(fromDec(x), p.answer.value) ? 'fraction' : null
+}
+
+/**
+ * An answer to be rounded, typed with places to spare or a little off in the
+ * last one asked for: right in every way but the rounding, so it isn't scored.
+ * More than one step off in that place is another number, and wrong.
+ */
+function roundingLeft(value: Dec, places: number, raw: Dec, typed: Dec | null): 'round' | 'round-last' | null {
+  const off = typed && abs(sub(typed, raw))
+  if (!off || eq(typed, value) || cmp(off, { n: 1n, s: places }) >= 0) return null
+  return typed.s > places && cmp(off, { n: 2n, s: places + 1 }) < 0 ? 'round' : 'round-last'
 }
 
 /** The step a wrong answer matches leaving out or doing backwards, when the code can tell. */

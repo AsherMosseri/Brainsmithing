@@ -43,6 +43,9 @@ export const FIX_NOTES: Readonly<Record<MathFix, string>> = {
   'standard-line': 'Right line. Now write it as Ax + By = C: whole numbers, with both letters on the left.',
   region: 'Write it as an inequality with x and y, like y > 2x + 1.',
   'isolate-y': 'Right so far. Now get y alone on one side.',
+  circle: 'Right circle. Now write it as (x − h)^2 + (y − k)^2 = r^2.',
+  curve: 'Write it as an equation with x and y.',
+  exact: 'That’s about the right size. Now give it exactly, with the root or the π left in.',
 }
 
 // ---------- factors ----------
@@ -188,7 +191,26 @@ export function judge(a: MathAnswer, resp: string): Verdict {
   if (!typed) return 'wrong'
   if (a.form === 'inequality') return judgeInequality(a, typed)
   const x = withoutLead(typed)
-  return equal(x, parse(a.text)) === true ? formFix(x, a) ?? 'right' : 'wrong'
+  return equal(x, parse(a.text)) === true ? formFix(x, a) ?? 'right' : a.exact && isClose(x, parse(a.text)) ? 'exact' : 'wrong'
+}
+/** What an expression comes to, near enough to compare with a decimal someone typed. */
+function size(x: Ex): number {
+  const y = bare(x)
+  switch (y.k) {
+    case 'num': return Number(y.s)
+    case 'sym': return y.s === 'π' ? Math.PI : NaN
+    case 'sum': return y.xs.reduce((s, t) => s + (t.sign === '−' ? -1 : 1) * size(t.x), 0)
+    case 'prod': return y.xs.slice(1).reduce((v, t, i) => (y.ops[i] === '÷' ? v / size(t) : v * size(t)), size(y.xs[0]))
+    case 'frac': return size(y.a) / size(y.b)
+    case 'root': return size(y.x) ** (1 / y.n)
+    case 'pow': return size(y.x) ** size(y.e)
+    default: return NaN
+  }
+}
+/** A decimal that's the exact answer cut off or rounded: 8.66 for 5√3. One place at least, so a whole number that's near by chance is still wrong. */
+function isClose(typed: Ex, exact: Ex): boolean {
+  const lone = typed.k === 'sum' && typed.xs.length === 1 ? typed.xs[0].x : typed, places = lone.k === 'num' ? lone.s.split('.')[1]?.length ?? 0 : 0
+  return places > 0 && Math.abs(size(typed) - size(exact)) < 10 ** -places
 }
 /** "y = 3x" typed for "3x": the part after the equals sign is the answer. */
 const withoutLead = (x: Ex): Ex => (x.k === 'rel' && x.ops.length === 1 && x.ops[0] === '=' && bare(x.xs[0]).k === 'sym' ? x.xs[1] : x)

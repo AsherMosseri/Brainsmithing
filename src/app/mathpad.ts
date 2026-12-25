@@ -308,7 +308,7 @@ const keyOf = (key: MathKey): PadKey => ({ key, name: NAMES[key] ?? key })
 const SIGNS: readonly MathKey[] = ['<', '>', '≤', '≥']
 export const PAD_EXTRAS: Partial<Record<MathForm, readonly MathKey[]>> = {
   inequality: SIGNS, solutions: [',', '±'], scientific: ['×'], set: [','], pair: [','], system: [','], points: [','],
-  line: ['='], 'slope-int': ['='], 'point-slope': ['='], 'standard-line': ['='], region: SIGNS, 'region-y': SIGNS, interval: [...SIGNS, 'or'], 'interval-any': [...SIGNS, 'or'],
+  line: ['='], 'slope-int': ['='], 'point-slope': ['='], 'standard-line': ['='], circle: ['='], curve: ['='], region: SIGNS, 'region-y': SIGNS, interval: [...SIGNS, 'or'], 'interval-any': [...SIGNS, 'or'],
 }
 /** Answers that aren't typed: always there for a kind of question that can have them, so they give nothing away. */
 const WORDS: Partial<Record<MathForm, readonly string[]>> = {

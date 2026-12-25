@@ -6,6 +6,7 @@
 import type { Rng } from '../../engine/rng.ts'
 import { norm } from '../dec.ts'
 import { algebra, D, end, F, fraction, isWhole, mistake, mixed, num, say, slip, until } from './build.ts'
+import { bringFigures } from '../../diagram/late.ts'
 import { bringMakers } from './late.ts'
 import type { Frame, Told } from './stories/kit.ts'
 import type { MathGenerator, Problem, Tier } from './types.ts'
@@ -15,10 +16,10 @@ export const STORY_MAX = 280
 
 let frames: Readonly<Record<string, readonly Frame[]>> | null = null
 let loading: Promise<void> | null = null
-/** Fetches the frames, and the graph and line problems, once; a failed try can be made again. Needed before any of those skills makes anything. */
+/** Fetches the frames, and the problems about graphs, lines, triangles and circles, once; a failed try can be made again. Needed before any of those skills makes anything. */
 export function loadStories(): Promise<void> {
-  loading ??= Promise.all([import('./stories/index.ts'), import('./later/index.ts')])
-    .then(([s, m]) => { frames = s.FRAMES; bringMakers(m.MAKERS) }, (e: unknown) => { loading = null; throw e })
+  loading ??= Promise.all([import('./stories/index.ts'), import('./later/index.ts'), import('./later/geo/index.ts')])
+    .then(([s, m, g]) => { frames = s.FRAMES; bringFigures(g.FIGURES); bringMakers({ ...m.MAKERS, ...g.GEO_MAKERS }) }, (e: unknown) => { loading = null; throw e })
   return loading
 }
 export function framesOf(id: string): readonly Frame[] {
@@ -52,6 +53,7 @@ export const storySkill = (meta: StoryMeta): MathGenerator => ({
     if (s.frac && !isWhole(value)) return (s.frac === 'ratio' || value.p < value.q ? fraction : mixed)(meta.id, tier, params, prompt, value)
     const p = num(meta.id, tier, params, prompt, D(value))
     if (p.answer.kind === 'num' && s.money && norm(p.answer.value).s) p.answer.places = 2
+    if (p.answer.kind === 'num' && s.raw) p.answer.raw = s.raw
     return p
   },
   steps(p) {

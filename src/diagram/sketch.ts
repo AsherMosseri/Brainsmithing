@@ -65,6 +65,18 @@ export function crosses(a: XY, b: XY, box: Box): boolean {
   return true
 }
 
+/** Whether the line from a to b comes between p and q. One that starts at p, or runs through it, doesn't. */
+function parts(a: XY, b: XY, p: XY, q: XY): boolean {
+  const side = (u: XY, v: XY, w: XY) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]), long = Math.hypot(b[0] - a[0], b[1] - a[1])
+  return Math.abs(side(a, b, p)) > long * 0.5 && side(a, b, p) * side(a, b, q) < 0 && side(p, q, a) * side(p, q, b) < 0
+}
+
+/** How far a place is from the line between a and b. */
+function apart(p: XY, a: XY, b: XY): number {
+  const u = [b[0] - a[0], b[1] - a[1]], t = Math.min(1, Math.max(0, ((p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2 || 1)))
+  return Math.hypot(p[0] - a[0] - u[0] * t, p[1] - a[1] - u[1] * t)
+}
+
 export const arcPoints = (c: XY, rx: number, ry: number, from: number, to: number): XY[] => {
   const n = Math.max(2, Math.ceil(Math.abs(to - from) / 8))
   return Array.from({ length: n + 1 }, (_, i) => { const a = (from + ((to - from) * i) / n) * RAD; return [c[0] + Math.cos(a) * rx, c[1] - Math.sin(a) * ry] })
@@ -80,7 +92,7 @@ export function outline(m: Mark): [XY, XY][] {
 /** Where along an edge its label may sit: the middle, or a bit to either side. */
 const ALONG = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]
 
-interface Label { text: string; ats: readonly XY[]; dirs: readonly number[]; gap: number; reach: number; size: number; italic?: true; start?: true; fixed?: boolean }
+interface Label { text: string; ats: readonly XY[]; dirs: readonly number[]; gap: number; reach: number; size: number; italic?: true; start?: true; fixed?: boolean; seen?: XY | true }
 
 export class Sketch {
   readonly marks: Mark[] = []
@@ -107,9 +119,12 @@ export class Sketch {
    * A label for whatever is at `at` (or at any of several places, best first):
    * beside it in the first direction, or as near that as is clear. `reach` is
    * how much further out it may go; `fixed` ones go in first and don't move out.
+   * One with `seen` keeps every line from coming between it and that place, or
+   * with `true`, between it and what it's a label for, and would rather be nearer
+   * to that than to any other line.
    */
-  label(text: string, at: XY | readonly XY[], dir: number | readonly number[], o: { gap?: number; reach?: number; size?: number; italic?: boolean; fixed?: boolean; start?: boolean } = {}) {
-    this.labels.push({ text, ats: typeof at[0] === 'number' ? [at as XY] : at as readonly XY[], dirs: typeof dir === 'number' ? [dir] : dir, gap: o.gap ?? 5, reach: o.reach ?? 24, size: o.size ?? FONT, ...(o.italic ? { italic: true as const } : {}), ...(o.fixed ? { fixed: true } : {}), ...(o.start ? { start: true as const } : {}) })
+  label(text: string, at: XY | readonly XY[], dir: number | readonly number[], o: { gap?: number; reach?: number; size?: number; italic?: boolean; fixed?: boolean; start?: boolean; seen?: XY | true } = {}) {
+    this.labels.push({ text, ats: typeof at[0] === 'number' ? [at as XY] : at as readonly XY[], dirs: typeof dir === 'number' ? [dir] : dir, gap: o.gap ?? 5, reach: o.reach ?? 24, size: o.size ?? FONT, ...(o.italic ? { italic: true as const } : {}), ...(o.fixed ? { fixed: true } : {}), ...(o.start ? { start: true as const } : {}), ...(o.seen ? { seen: o.seen } : {}) })
   }
   /** A label on the outside of the edge from a to b, for a shape drawn counterclockwise (or on its inside). */
   edge(text: string, a: XY, b: XY, inside = false) {
@@ -144,6 +159,8 @@ export class Sketch {
   finish(): Picture {
     const crowded: string[] = [], placed: Box[] = [], texts: Mark[] = []
     const lines = this.marks.flatMap((m) => ((m.t === 'path' || m.t === 'arc') && (m.ink === 'soft' || m.ink === null) ? [] : outline(m)))
+    // An angle's own curve and a tick are no wall.
+    const walls = this.marks.flatMap((m) => (m.t === 'path' && m.ink !== 'thin' && m.ink !== 'soft' ? outline(m) : [])).filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 14)
     for (const l of [...this.labels].sort((a, b) => Number(b.fixed ?? false) - Number(a.fixed ?? false))) {
       const w = textWidth(l.text, l.size), h = l.size * 0.86
       let best: { at: XY; box: Box; cost: number } | null = null
@@ -152,7 +169,7 @@ export class Sketch {
           const u = toward(deg), far = l.gap + out + (Math.abs(u[0]) * w + Math.abs(u[1]) * h) / 2
           const at = plus(from, [u[0] * far, u[1] * far]), box = boxAt(at, w, h)
           const near = { x0: box.x0 - 2, y0: box.y0 - 1.5, x1: box.x1 + 2, y1: box.y1 + 1.5 }
-          const cost = 100 * placed.filter((b) => overlap(b, box, 3)).length + 10 * lines.filter(([a, b]) => crosses(a, b, near)).length + (out / 3 + i + j) * 0.01
+          const cost = 100 * placed.filter((b) => overlap(b, box, 3)).length + 10 * lines.filter(([a, b]) => crosses(a, b, near)).length + (l.seen && walls.some(([a, b]) => parts(a, b, l.seen === true ? from : l.seen!, at)) ? 20 : 0) + (l.seen === true && walls.some(([a, b]) => { const d = apart(from, a, b); return d > 1 && apart(at, a, b) < Math.min(d, far * 1.25) }) ? 3 : 0) + (out / 3 + i + j) * 0.01
           if (!best || cost < best.cost) best = { at, box, cost }
           if (cost < 1) break search
         }

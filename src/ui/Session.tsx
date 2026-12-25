@@ -591,6 +591,8 @@ const FORM_NOTE = {
   'other-word': 'That means nearly the same. The word here is a different one: try again from its first letter.',
   'other-form': 'That’s from the same word. This sentence takes another form of it.',
   misheard: MISHEARD,
+  round: 'Right so far. Now round it as the question asks.',
+  'round-last': 'Very close, so it’s the rounding. Keep every digit until the last step, then round once.',
 } as const
 
 

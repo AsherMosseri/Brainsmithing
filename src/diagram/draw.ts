@@ -3,6 +3,7 @@
 // and shortened, as solids usually are.
 
 import { between, fit, FONT, heading, plus, Sketch, SMALL, toward, WIDTH, type Picture, type XY } from './sketch.ts'
+import { figures } from './late.ts'
 import { across, curved, runPath, shaded } from './plane.ts'
 import { TICKS_PER_LABEL, tickText, whole } from './say.ts'
 import type { Angles, Chart, Circle, Combined, Diagram, Flat, Grid, NumberLine, Parallels, Protractor, Solid, Table, Tape, Triangle } from './types.ts'
@@ -34,7 +35,7 @@ function line(s: Sketch, d: NumberLine) {
 }
 
 /** Whether a grid has graphs on it. Then its numbers go along its left and bottom edges, where no graph runs through them. */
-const graphed = (d: Grid) => !!(d.frame || d.lines || d.runs || d.curve)
+const graphed = (d: Grid) => !!(d.frame || d.lines || d.runs || d.curve || d.shapes)
 /** A grid with graphs: axes through the origin, numbers along the edges, and everything clipped to it. */
 function plane(s: Sketch, d: Grid) {
   const [x0, x1] = d.x, [y0, y1] = d.y, small = s.full < WIDTH, k = Math.min(s.w / (x1 - x0), s.h / (y1 - y0)), at = (x: number, y: number): XY => [(x - x0) * k, (y1 - y) * k]
@@ -45,11 +46,13 @@ function plane(s: Sketch, d: Grid) {
   s.line(at(x0, 0), at(x1, 0), small ? 'thin' : 'main')
   s.line(at(0, y0), at(0, y1), small ? 'thin' : 'main')
   for (let x = Math.ceil(x0 / ex) * ex; x <= x1; x += ex) s.label(whole(x * wx), at(x, y0), DOWN, { gap: 4, size: SMALL, fixed: true })
-  for (let y = Math.ceil(y0 / ey) * ey; y <= y1; y += ey) s.label(whole(y * wy), at(x0, y), LEFT, { gap: 4, size: SMALL, fixed: true })
+  // Where both edges would number the corner, the bottom one does.
+  for (let y = Math.ceil(y0 / ey) * ey; y <= y1; y += ey) if (y > y0 || x0 % ex) s.label(whole(y * wy), at(x0, y), LEFT, { gap: 4, size: SMALL, fixed: true })
   if (!small) {
     s.label('x', at(x1, 0), RIGHT, { gap: 6, italic: true, fixed: true })
     s.label('y', at(0, y1), UP, { gap: 5, italic: true, fixed: true })
   }
+  if (d.shapes) figures().shapes(s, d, to, small)
   for (const l of d.lines ?? []) {
     const [a, b] = across(d, l.a, l.b).map(to)
     s.line(a, b, l.dash ? 'markdash' : 'mark')
@@ -406,6 +409,7 @@ function draw(s: Sketch, d: Diagram) {
     case 'solid': return solid(s, d)
     case 'chart': return chart(s, d)
     case 'table': return table(s, d)
+    case 'figure': return figures().figure(s, d)
   }
 }
 

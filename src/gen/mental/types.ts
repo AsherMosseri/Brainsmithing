@@ -9,7 +9,8 @@ export type Strand = 'A' | 'B' | 'C' | 'D' | 'E'
 
 export type Answer =
   /** `cut`: the first `places` decimals of one that goes on, not rounded (4/11 as 0.3636). */
-  | { kind: 'num'; value: Dec; places: number; cut?: true }
+  /** `raw`: what it comes to before the rounding the prompt asks for, so that a digit too many, or rounding too soon, can be told from a wrong idea. */
+  | { kind: 'num'; value: Dec; places: number; cut?: true; raw?: Dec }
   /** Typed as a fraction in lowest terms. */
   | { kind: 'frac'; value: Frac }
   /** Typed as a mixed number in lowest terms: a whole number, then a fraction less than 1. */
