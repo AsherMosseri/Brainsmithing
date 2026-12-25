@@ -26,6 +26,11 @@ export const Cap = (s: string): string => s[0].toUpperCase() + s.slice(1)
 /** "3 red, 4 blue and 5 green". */
 export const mix = (xs: readonly (readonly [number, string])[]): string => { const t = xs.map(([n, c]) => `${n} ${c}`); return t.length < 2 ? t.join('') : `${t.slice(0, -1).join(', ')} and ${t.at(-1)}` }
 
+/** "one head", "two heads", "no tails": a side of a coin is one head, however many flips land on heads. */
+export const faces = (n: number, side: string): string => (n === 0 ? `no ${side}` : n === 1 ? `one ${side.slice(0, -1)}` : `${wd(n)} ${side}`)
+/** "at least one of the three rolls is" and so on need a plural now and then: "a 6" is "6s", "a 5 or a 6" is "5s or 6s". */
+export const plural = (what: string): string => what.replace(/\ban? (\d+)/g, '$1s').replace(/^a number /, 'numbers ')
+
 export const factorial = (n: number): number => (n < 2 ? 1 : n * factorial(n - 1))
 /** Ways to put k of n in order. */
 export const orders = (n: number, k: number): number => Array.from({ length: k }, (_, i) => n - i).reduce((a, b) => a * b, 1)

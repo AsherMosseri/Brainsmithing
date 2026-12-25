@@ -4,7 +4,7 @@
 // into words from the same data. This file loads with the problems about chance
 // (late.ts).
 
-import { whole } from './say.ts'
+import { mark, whole } from './say.ts'
 import type { ChanceKit } from './late.ts'
 import { across } from './plane.ts'
 import { arcPoints, between, FONT, heading, SMALL, textWidth, toward, type Sketch, type XY } from './sketch.ts'
@@ -28,10 +28,10 @@ function scatter(s: Sketch, d: Scatter) {
   s.label(d.up, [-32, -ny * ky - 17], RIGHT, { gap: 0, size: SMALL, fixed: true, start: true })
   s.label(d.across, [full / 2, 20], DOWN, { gap: 5, size: SMALL, fixed: true })
 }
-const pair = ([x, y]: At) => `${x} and ${y}`
+const pair = ([x, y]: At) => `${x} across and ${y} up`
 const scatterWords = (d: Scatter): string => [
   `A scatter plot: ${d.across} across, and ${d.up} up. Each square is ${whole(d.worth[0])} across and ${whole(d.worth[1])} up, starting from 0.`,
-  `The dots, by how many squares across and up: ${[...d.dots].sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(pair).join('; ')}.`,
+  `The dots, counted in squares: ${[...d.dots].sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(pair).join('; ')}.`,
   ...(d.line ? [`A straight line goes through ${pair(d.line[0])}, and ${pair(d.line[1])}.`] : []),
 ].join(' ')
 
@@ -49,7 +49,7 @@ function counts(s: Sketch, d: Counts) {
   s.line([first, 0], [first, (n + 1) * tall], 'thin')
   if (d.cols.at(-1) === 'Total') s.line([full - wide, 0], [full - wide, (n + 1) * tall], 'soft')
 }
-const countsWords = (d: Counts): string => `A table. Its columns are ${list(d.cols)}. ${d.rows.map(([name, ...cells]) => `${name}: ${cells.join(', ')}.`).join(' ')}`
+const countsWords = (d: Counts): string => `A table. Its columns are ${list(d.cols)}. ${d.rows.map(([name, ...cells]) => `${name}: ${cells.map(mark).join(', ')}.`).join(' ')}`
 
 // ---------- a tree ----------
 
@@ -78,7 +78,7 @@ function tree(s: Sketch, d: Tree) {
   grow([0, middle(all)], all, 0)
 }
 function treeWords(d: Tree): string {
-  const one = ([name, chance]: Branch) => `${name}${chance ? ` ${chance}` : ''}`, out = [`First: ${list(d.of.map(one))}.`]
+  const one = ([name, chance]: Branch) => `${name}${chance ? ` ${mark(chance)}` : ''}`, out = [`First: ${list(d.of.map(one))}.`]
   const walk = (bs: readonly Branch[], path: string) => { for (const b of bs) if (b[2]) { const at = path ? `${path}, then ${b[0]}` : b[0]; out.push(`After ${at}: ${list(b[2].map(one))}.`); walk(b[2], at) } }
   walk(d.of, '')
   return `A tree diagram${d.of[0][1] ? ', with a probability on each branch' : ''}. ${out.join(' ')}`
@@ -93,7 +93,8 @@ function bell(s: Sketch, d: Bell) {
   s.line(at(-ends, 0), at(ends, 0))
   d.marks.forEach((m, i) => {
     const x = i - (d.marks.length - 1) / 2
-    s.line(at(x, 0), at(x), x ? 'soft' : 'thin')
+    // In the ink of the text, so they show in the dark and on the shading; the mean's is the one that isn't dashed.
+    s.line(at(x, 0), at(x), x ? 'dash' : 'thin')
     s.line([x * k, 0], [x * k, 5], 'thin')
     s.label(m, [x * k, 5], DOWN, { gap: 4, size: SMALL, fixed: true })
   })
@@ -132,7 +133,9 @@ function spinner(s: Sketch, d: Spinner) {
   for (const p of parts) if (p.shaded) s.arc(c, r, p.from, p.to, { ink: null, fill: 'shade', pie: true })
   s.arc(c, r, 0, 360)
   for (const p of parts) s.line(c, toward(p.to, r), 'thin')
-  s.dot(c, 4)
+  // Its pointer, resting on the line at the top, so that it's in no part. Every spinner starts with that line.
+  s.path([[0, -r * 0.54], [5.5, 0], [0, r * 0.17], [-5.5, 0]], { ink: 'mark', fill: 'paper' })
+  s.dot(c, 3)
   for (const p of parts) if (p.text) { const u = toward((p.from + p.to) / 2, r * (p.to - p.from < 60 ? 0.72 : 0.6)); put(s, p.text, u) }
 }
 function spinnerWords(d: Spinner): string {
@@ -154,7 +157,15 @@ function target(s: Sketch, d: Target) {
   const [iw, ih] = spread(d.inner).map((n) => n * k)
   if (d.outer[0] === 'circle') { const r = d.outer[1] * k; s.dot([0, 0], 2.5); s.line([0, 0], toward(130, r), 'thin'); s.label(size(d.outer[1]), toward(130, r), [130, 150, 110], { gap: 5, reach: 9 }) }
   else { s.edge(size(d.outer[1]), outer[0], outer[1]); s.edge(size(d.outer[2]), outer[1], outer[2]) }
-  if (d.inner[0] === 'circle') { s.line([0, 0], [iw / 2, 0], 'mark'); s.dot([0, 0], 2.5); s.label(size(d.inner[1]), [[iw / 4, 0], [iw / 8, 0], [0, 0]], [UP, DOWN], { gap: 4, reach: 3 }) }
+  if (d.inner[0] === 'circle') {
+    const r = iw / 2, text = size(d.inner[1]), w = textWidth(text, SMALL)
+    s.line([0, 0], [r, 0], 'mark')
+    s.dot([0, 0], 2.5)
+    // Over the line, past the dot and inside the circle; where there's no room for that, at the line's end, outside.
+    const from = w / 2 + 4.5, to = Math.sqrt(Math.max(0, r * r - 16.6 ** 2)) - w / 2 - 2.05
+    if (from <= to) s.label(text, [Math.min(to, Math.max(from, r / 2)), 0], UP, { gap: 3, reach: 0, size: SMALL })
+    else s.label(text, [r, 0], RIGHT, { gap: 4, reach: 0, size: SMALL })
+  }
   else { s.label(size(d.inner[1]), [0, ih / 2], [UP, DOWN], { gap: 4, reach: 3 }); s.label(size(d.inner[2]), [-iw / 2, 0], [LEFT, RIGHT], { gap: 4, reach: 3 }) }
 }
 const shapeName = (x: Shape, unit: string): string => (x[0] === 'circle' ? `circle with a radius of ${whole(x[1])} ${unit}` : x[1] === x[2] ? `square with sides of ${whole(x[1])} ${unit}` : `${x[0]} ${whole(x[1])} ${unit} wide and ${whole(x[2])} ${unit} tall`)
@@ -172,7 +183,7 @@ function pascal(s: Sketch, d: Pascal) {
     r.forEach((x, j) => put(s, x, [mid + (j - (r.length - 1) / 2) * wide, y]))
   })
 }
-const pascalWords = (d: Pascal): string => `Rows of Pascal’s triangle. ${d.rows.map((r, i) => `Row ${d.from + i}: ${r.join(', ')}.`).join(' ')}`
+const pascalWords = (d: Pascal): string => `Rows of Pascal’s triangle. ${d.rows.map((r, i) => `Row ${d.from + i}: ${r.map(mark).join(', ')}.`).join(' ')}`
 
 function draw(s: Sketch, d: ChanceDiagram): void {
   switch (d.kind) {

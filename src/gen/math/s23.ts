@@ -10,13 +10,13 @@ import type { MathGenerator } from './types.ts'
 const S2311 = storySkill({
   id: 'ma.s23.11', v: 1, softTime: [25, 45, 70],
   when: 'Working out what something comes to on average, over many tries.',
-  idea: 'Multiply each result by its probability, and add those up. That’s the expected value: the average for each try over the long run. It doesn’t have to be a result that can really happen. A choice is better in the long run if its expected value is better, though any single try can still go either way.',
+  idea: 'An expected value is the average for each try, over a great many tries. Multiply each result by its probability, and add those up. It doesn’t have to be a result that can really happen. A choice is better in the long run if its expected value is better, though any single try can still go either way.',
   kinds: [['points', 'counts'], ['costs'], ['which is better', 'what makes it even']],
 })
 const S2314 = storySkill({
   id: 'ma.s23.14', v: 1, softTime: [40, 60, 85],
   when: 'Working out how much a sign or an alert really tells you.',
-  idea: 'Picture a round number of cases, like 1,000, and split them twice: first by what they really are, then by what the sign says. Then look only at the cases with the sign. When the thing itself is rare, even a good sign gives many false alarms, so a sign can be right far less often than it seems.',
+  idea: 'The base rate is how common a thing is to begin with. Imagine a round number of cases, like 1,000. Split them by the base rate, and then by what the sign says. Now look only at the cases with the sign. When the thing is rare, even a good sign gives many false alarms.',
   kinds: [['from counts'], ['two sources'], ['rare things', 'no sign']],
 })
 

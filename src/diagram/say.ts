@@ -99,7 +99,8 @@ function tape(d: Tape): string {
     ...(d.total ? [`Both bars together: ${d.total}.`] : []), ...(d.more ? [`The longer bar has ${d.more} more.`] : [])].join(' ')
 }
 
-const mark = (t: string | null | undefined) => (t === null || t === undefined ? 'not labeled' : t === '?' ? 'marked ?' : t)
+/** A label in words, where a missing one is what's asked for. */
+export const mark = (t: string | null | undefined): string => (t === null || t === undefined ? 'not labeled' : t === '?' ? 'marked ?' : t)
 
 function solid(d: Solid): string {
   const t = d.texts, parts = (xs: [string, string | undefined][]) => list(xs.filter(([, v]) => v !== undefined).map(([k, v]) => `${k} ${mark(v)}`))

@@ -147,7 +147,7 @@ Frames and the makers in `later/` are loaded by `loadStories()`, which the sessi
 
 ## Pictures
 
-Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], texts: ['50°', '60°', '?'] })`. The data says what is there, with "?" on the part being asked for. Everything else follows from it: the drawing, its words for a screen reader, and what the checker reads. Keep the prompt short and leave the numbers in the picture.
+Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], texts: ['50°', '60°', '?'] })`. The data says what is there, with "?" on the part being asked for ("marked ?" in the words). Everything else follows from it: the drawing, its words for a screen reader, and what the checker reads. Keep the prompt short and leave the numbers in the picture.
 
 - `check/see.ts` reads the words for a checker: a point on a number line, a point on a grid, labels with an x in them.
 - `spot(...)` makes a problem answered on the picture ("Mark 3/4 on the number line."), on a `line` or a `grid` only. The prompt starts with "Mark", and tier 2 can't use it.

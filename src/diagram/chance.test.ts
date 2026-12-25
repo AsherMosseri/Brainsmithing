@@ -7,7 +7,7 @@ import '../gen/math/stories/load-now.ts'
 import { answerText } from '../subjects/items.ts'
 import { picture } from './draw.ts'
 import { say } from './say.ts'
-import { heading, type Mark, type XY } from './sketch.ts'
+import { heading, textWidth, type Mark, type XY } from './sketch.ts'
 import type { Diagram } from './types.ts'
 
 const of = <T extends Mark['t']>(d: Diagram, t: T) => picture(d).marks.filter((m): m is Extract<Mark, { t: T }> => m.t === t)
@@ -48,10 +48,33 @@ describe('pictures of chance are true to scale', () => {
   })
 })
 
+describe('nothing in them is hard to make out', () => {
+  it('rests a spinner’s pointer on the line at its top, in no part', () => {
+    for (const parts of [[[60, '60°'], [180, '180°'], [120, '120°']], Array.from({ length: 10 }, () => [36, 'A'])] as [number, string][][]) {
+      const d: Diagram = { kind: 'spinner', parts }, hub = of(d, 'dot')[0].at, pointer = of(d, 'path').find((m) => m.ink === 'mark')!.pts, tip = pointer.reduce((a, b) => (b[1] < a[1] ? b : a))
+      expect(tip[0]).toBeCloseTo(hub[0], 6)
+      expect(of(d, 'path').some((m) => m.pts.length === 2 && Math.abs(heading(m.pts[0], m.pts[1]) - 90) < 0.01)).toBe(true)
+      expect(picture(d).crowded).toEqual([])
+    }
+  })
+  it('keeps the small circle’s radius off its middle: over the line, or at its end', () => {
+    for (const [big, small] of [[4, 2], [15, 5], [12, 4], [10, 7], [14, 10]] as const) {
+      const d: Diagram = { kind: 'target', outer: ['circle', big], inner: ['circle', small], shade: 'inside', unit: 'cm' }, line = of(d, 'path').find((m) => m.ink === 'mark')!.pts, label = of(d, 'text').find((m) => m.text === `${small} cm`)!, half = textWidth(label.text, label.size) / 2
+      expect(label.at[0] - half, `${small} in ${big}`).toBeGreaterThan(line[0][0] + 4)
+      expect(picture(d).crowded, `${small} in ${big}`).toEqual([])
+    }
+  })
+  it('draws every guide line of a bell curve in the ink of the text', () => {
+    const lines = of({ kind: 'bell', marks: ['1', '2', '3', '4', '5', '6', '7'], shade: [-1, 1] }, 'path').filter((m) => m.pts.length === 2)
+    expect(lines.length).toBeGreaterThan(13)
+    expect(lines.filter((m) => m.ink === 'soft')).toEqual([])
+  })
+})
+
 describe('their words', () => {
   it('give the data and never the answer', () => {
     expect(say({ kind: 'venn', names: ['Tent', 'Kayak'], parts: ['4', '8', '18', '3'] })).toBe('Two overlapping circles in a box, Tent and Kayak. Only in Tent: 4. In both: 8. Only in Kayak: 18. Outside both: 3.')
-    expect(say({ kind: 'tree', of: [['Red', '1/3', [['Red', '1/2'], ['Blue', '1/2']]], ['Blue', '?', [['Red', '1/4'], ['Blue', '3/4']]]] })).toBe('A tree diagram, with a probability on each branch. First: Red 1/3 and Blue ?. After Red: Red 1/2 and Blue 1/2. After Blue: Red 1/4 and Blue 3/4.')
+    expect(say({ kind: 'tree', of: [['Red', '1/3', [['Red', '1/2'], ['Blue', '1/2']]], ['Blue', '?', [['Red', '1/4'], ['Blue', '3/4']]]] })).toBe('A tree diagram, with a probability on each branch. First: Red 1/3 and Blue marked ?. After Red: Red 1/2 and Blue 1/2. After Blue: Red 1/4 and Blue 3/4.')
     let seen = 0
     for (const g of GENERATORS.filter((x) => /s2[23]/.test(x.id))) for (const tier of [1, 2, 3] as const) for (let seed = 0; seed < 100; seed++) {
       const p = makeMath(g, seed, tier)

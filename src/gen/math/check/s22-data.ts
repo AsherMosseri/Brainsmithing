@@ -62,17 +62,17 @@ const shape: Checker = (prompt, pic) => {
 
 /** The groups by how the question names them, and the row or column they are. */
 const NAMED: readonly [RegExp, string][] = [
-  [/ninth graders/, 'Ninth grade'], [/tenth graders/, 'Tenth grade'], [/cat owners/, 'Has a cat'], [/people without a cat/, 'No cat'], [/weekdays/, 'Weekday'], [/weekend days/, 'Weekend'], [/morning orders/, 'Morning'], [/evening orders/, 'Evening'],
+  [/ninth graders/, 'Ninth grade'], [/tenth graders/, 'Tenth grade'], [/cat owners/, 'Has a cat'], [/people without a cat/, 'No cat'], [/indoor plants/, 'Indoors'], [/outdoor plants/, 'Outdoors'], [/morning orders/, 'Morning'], [/evening orders/, 'Evening'],
   [/band members/, 'In band'], [/students not in band/, 'Not in band'], [/paperbacks/, 'Paperback'], [/hardcovers/, 'Hardcover'],
 ]
 const DOES: readonly [RegExp, string][] = [
-  [/take the bus/, 'Bus'], [/walk/, 'Walk'], [/don’t have a dog/, 'No dog'], [/have a dog/, 'Dog'], [/had rain/, 'Rain'], [/were dry/, 'Dry'], [/were for tea/, 'Tea'], [/were for coffee/, 'Coffee'], [/don’t play a sport/, 'No sport'], [/play a sport/, 'Sport'], [/are new/, 'New'], [/are used/, 'Used'],
+  [/take the bus/, 'Bus'], [/walk/, 'Walk'], [/don’t have a dog/, 'No dog'], [/have a dog/, 'Dog'], [/are tall/, 'Tall'], [/are short/, 'Short'], [/were for tea/, 'Tea'], [/were for coffee/, 'Coffee'], [/don’t play a sport/, 'No sport'], [/play a sport/, 'Sport'], [/are new/, 'New'], [/are used/, 'Used'],
 ]
 const which = (s: string, xs: readonly [RegExp, string][]): string => { const hit = xs.find(([re]) => re.test(s)); if (!hit) throw new Error(`nobody named in ${s}`); return hit[1] }
 /** The table as numbers by row and column name. */
 function sheet(pic: string): { cols: string[]; rows: Map<string, number[]> } {
   const cols = find(pic, /Its columns are (.+?)\./)[0].split(/, | and /), rows = new Map<string, number[]>()
-  for (const [name, cells] of all(tidy(pic).replace(/^.*?\. Its columns are .+?\. /, ''), /([A-Z][A-Za-z ]*): ([\d?, ]+)\./)) rows.set(name, cells.split(', ').map((c) => (c === '?' ? NaN : Number(c))))
+  for (const [name, cells] of all(tidy(pic).replace(/^.*?\. Its columns are .+?\. /, ''), /([A-Z][A-Za-z ]*): ([\w?, ]+)\./)) rows.set(name, cells.split(', ').map((c) => (c === 'marked ?' ? NaN : Number(c))))
   return { cols, rows }
 }
 const twoWay: Checker = (prompt, pic) => {
@@ -88,7 +88,7 @@ const twoWay: Checker = (prompt, pic) => {
   if (s.startsWith('How many')) return exact(cell)
   if (s.startsWith('What percent of all')) return exact((100 * cell) / sum(names.flatMap((r) => rows.get(r)!.slice(0, 2))))
   // "Of the students who walk, what percent are…" starts from the column.
-  if (/^Of the .*, what percent are (?!new|used)/.test(s)) return exact((100 * cell) / sum(names.map((r) => at(r, col))))
+  if (/^Of the .*, what percent are (?!new|used|tall|short)/.test(s)) return exact((100 * cell) / sum(names.map((r) => at(r, col))))
   if (s.startsWith('Of the')) return exact((100 * cell) / sum(rows.get(row)!.slice(0, 2)))
   const share = (r: string) => (100 * at(r, col)) / sum(rows.get(r)!.slice(0, 2)), other = names.find((r) => r !== row)!
   if (s.startsWith('Compare')) return exact(share(row) - share(other))
@@ -105,9 +105,9 @@ const twoWay: Checker = (prompt, pic) => {
 type P = [number, number]
 /** The dots in the plot's own numbers, and in squares, with its line. */
 function plot(pic: string): { dots: P[]; wx: number; wy: number; line: [P, P] | null } {
-  const [wx, wy] = find(pic, /Each square is (\d+) across and (\d+) up/).map(Number), list = find(pic, /The dots, by how many squares across and up: ([^.]+)\./)[0]
-  const line = /A straight line goes through (\d+) and (\d+), and (\d+) and (\d+)\./.exec(tidy(pic))
-  return { dots: list.split('; ').map((p) => p.split(' and ').map(Number) as P), wx, wy, line: line ? [[Number(line[1]), Number(line[2])], [Number(line[3]), Number(line[4])]] : null }
+  const [wx, wy] = find(pic, /Each square is (\d+) across and (\d+) up/).map(Number), list = find(pic, /The dots, counted in squares: ([^.]+)\./)[0]
+  const line = /A straight line goes through (\d+) across and (\d+) up, and (\d+) across and (\d+) up\./.exec(tidy(pic))
+  return { dots: list.split('; ').map((p) => find(p, /^(\d+) across and (\d+) up$/).map(Number) as P), wx, wy, line: line ? [[Number(line[1]), Number(line[2])], [Number(line[3]), Number(line[4])]] : null }
 }
 function r(ps: readonly P[]): number {
   const z = (k: 0 | 1) => { const xs = ps.map((p) => p[k]), m = mean(xs), sd = Math.sqrt(mean(xs.map((x) => (x - m) ** 2))); return xs.map((x) => (sd ? (x - m) / sd : 0)) }, a = z(0), b = z(1)
@@ -141,8 +141,13 @@ const scatter: Checker = (prompt, pic) => {
     // "Every" would have to hold for each dot next to the one before it.
     const steps = [...ps].sort((a, b) => a[0] - b[0]), always = steps.slice(1).every(([, v], i) => (way === 'up' ? v > steps[i][1] : v < steps[i][1]))
     if (always) throw new Error('true of every one, so two choices are right')
-    const who: Record<string, string> = { 'hours of practice': 'Students', 'weeks of growth': 'Plants', 'miles of trail': 'Hikes', 'hours of sunshine': 'Fairs', 'years of use': 'Phones', 'hours of rain': 'Parks', 'hours of burning': 'Candles' }
-    return `${who[x]} with more ${x} tend to have ${way === 'up' ? 'more' : 'fewer'} ${y}.`
+    const says: Record<string, [up: string, down: string]> = {
+      'hours of practice': ['Students who practice more hours tend to learn more songs.', 'Students who practice more hours tend to learn fewer songs.'], 'weeks of growth': ['Plants that have grown for more weeks tend to be taller.', 'Plants that have grown for more weeks tend to be shorter.'],
+      'miles of trail': ['Longer trails tend to take more minutes to walk.', 'Longer trails tend to take fewer minutes to walk.'], 'hours of sunshine': ['Fairs with more hours of sunshine tend to get more visitors.', 'Fairs with more hours of sunshine tend to get fewer visitors.'],
+      'years of use': ['Phones used for more years tend to have more battery life.', 'Phones used for more years tend to have less battery life.'], 'hours of rain': ['Parks with more hours of rain tend to get more visitors.', 'Parks with more hours of rain tend to get fewer visitors.'],
+      'hours of burning': ['Candles that have burned for more hours tend to be taller.', 'Candles that have burned for more hours tend to be shorter.'],
+    }
+    return says[x][way === 'up' ? 0 : 1]
   }
   throw new Error(`no scatter question: ${s}`)
 }
@@ -189,7 +194,7 @@ const normal: Checker = (prompt, pic) => {
   }
   const higher = /^A score of (\d+) was on a test with mean (\d+) and standard deviation (\d+)\. A score of (\d+) was on one with mean (\d+) and standard deviation (\d+)\./.exec(s)
   if (higher) { const [a, m1, s1, b, m2, s2] = higher.slice(1).map(Number); return exact(Math.max((a - m1) / s1, (b - m2) / s2)) }
-  const spread = /have a mean of (\d+) \w+\. One of (\d+) has a z-score of (−?[\d.]+)\. What is the standard deviation\?$/.exec(s)
+  const spread = /have a mean of (\d+) \w+\. (?:An? (?=\d+-)|A battery that lasts )(\d+)(?:-\w+ \w+| hours) has a z-score of (−?[\d.]+)\. What is the standard deviation\?$/.exec(s)
   if (spread) { for (let sd = 1; sd < 100; sd++) if (Number(spread[1]) + num(spread[3]) * sd === Number(spread[2])) return count(sd) }
   const [mu, sd] = find(s, /have a mean of (\d+) \w+ and a standard deviation of (\d+)\./).map(Number)
   const z = /What is the z-score of (\d+) /.exec(s)

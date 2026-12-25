@@ -128,7 +128,7 @@ const S2207 = skill('ma.s22.07',
 const SORTED = [
   { rows: ['Ninth grade', 'Tenth grade'], cols: ['Bus', 'Walk'], all: 'students', of: ['ninth graders', 'tenth graders'], who: 'who', does: ['take the bus', 'walk'], link: 'grade' },
   { rows: ['Has a cat', 'No cat'], cols: ['Dog', 'No dog'], all: 'people', of: ['cat owners', 'people without a cat'], who: 'who', does: ['have a dog', 'don’t have a dog'], link: 'having a cat' },
-  { rows: ['Weekday', 'Weekend'], cols: ['Rain', 'Dry'], all: 'days', of: ['weekdays', 'weekend days'], who: 'that', does: ['had rain', 'were dry'], link: 'the kind of day' },
+  { rows: ['Indoors', 'Outdoors'], cols: ['Tall', 'Short'], all: 'plants', of: ['indoor plants', 'outdoor plants'], who: 'that', does: ['are tall', 'are short'], link: 'where a plant grows' },
   { rows: ['Morning', 'Evening'], cols: ['Tea', 'Coffee'], all: 'orders', of: ['morning orders', 'evening orders'], who: 'that', does: ['were for tea', 'were for coffee'], link: 'the time of day' },
   { rows: ['In band', 'Not in band'], cols: ['Sport', 'No sport'], all: 'students', of: ['band members', 'students not in band'], who: 'who', does: ['play a sport', 'don’t play a sport'], link: 'being in band' },
   { rows: ['Paperback', 'Hardcover'], cols: ['New', 'Used'], all: 'books', of: ['paperbacks', 'hardcovers'], who: 'that', does: ['are new', 'are used'], link: 'the kind of cover' },
@@ -203,17 +203,20 @@ const S2208 = skill('ma.s22.08',
 
 // ---------- 22.09 Scatter plots ----------
 
-/** What each dot is, what's along the bottom and up the side with what a square is worth, and which way it goes. */
+/**
+ * What each dot is, what's along the bottom and up the side with what a square is worth, and which way it goes.
+ * `says` is the pattern in words: what tends to go with more along the bottom, how that ends going up and going down, and the same of every single one.
+ */
 const PLOTS = [
-  { dot: 'student', x: 'hours of practice', y: 'songs learned', w: [1, 2], way: 1 },
-  { dot: 'plant', x: 'weeks of growth', y: 'inches of height', w: [1, 2], way: 1 },
-  { dot: 'hike', x: 'miles of trail', y: 'minutes of walking', w: [1, 20], way: 1 },
-  { dot: 'fair', x: 'hours of sunshine', y: 'visitors', w: [1, 50], way: 1 },
-  { dot: 'phone', x: 'years of use', y: 'hours of battery life', w: [1, 2], way: -1 },
-  { dot: 'park', x: 'hours of rain', y: 'visitors', w: [1, 20], way: -1 },
-  { dot: 'candle', x: 'hours of burning', y: 'inches left', w: [1, 1], way: -1 },
-  { dot: 'bag', x: 'pockets', y: 'books inside', w: [1, 1], way: 0 },
-  { dot: 'song', x: 'words in the title', y: 'minutes of music', w: [1, 1], way: 0 },
+  { x: 'hours of practice', y: 'songs learned', w: [1, 2], way: 1, says: ['Students who practice more hours tend to learn', 'more songs', 'fewer songs', 'Every student who practices more hours learns'] },
+  { x: 'weeks of growth', y: 'inches of height', w: [1, 2], way: 1, says: ['Plants that have grown for more weeks tend to be', 'taller', 'shorter', 'Every plant that has grown for more weeks is'] },
+  { x: 'miles of trail', y: 'minutes of walking', w: [1, 20], way: 1, says: ['Longer trails tend to take', 'more minutes to walk', 'fewer minutes to walk', 'Every longer trail takes'] },
+  { x: 'hours of sunshine', y: 'visitors', w: [1, 50], way: 1, says: ['Fairs with more hours of sunshine tend to get', 'more visitors', 'fewer visitors', 'Every fair with more hours of sunshine gets'] },
+  { x: 'years of use', y: 'hours of battery life', w: [1, 2], way: -1, says: ['Phones used for more years tend to have', 'more battery life', 'less battery life', 'Every phone used for more years has'] },
+  { x: 'hours of rain', y: 'visitors', w: [1, 20], way: -1, says: ['Parks with more hours of rain tend to get', 'more visitors', 'fewer visitors', 'Every park with more hours of rain gets'] },
+  { x: 'hours of burning', y: 'inches left', w: [1, 1], way: -1, says: ['Candles that have burned for more hours tend to be', 'taller', 'shorter', 'Every candle that has burned for more hours is'] },
+  { x: 'pockets', y: 'books inside', w: [1, 1], way: 0, says: ['Bags with more pockets tend to hold', 'more books', 'fewer books', 'Every bag with more pockets holds'] },
+  { x: 'words in the title', y: 'minutes of music', w: [1, 1], way: 0, says: ['Songs with more words in the title tend to be', 'longer', 'shorter', 'Every song with more words in the title is'] },
 ] as const
 const POS = 'Positive association', NEG = 'Negative association', NONE = 'No association', CURVE = 'A curved pattern'
 /** How closely dots follow a line: r. Used to turn down data that would be a matter of taste. */
@@ -236,7 +239,8 @@ function cloud(r: R, way: number, spread = 1): At[] {
 const plotOf = (i: number, dots: readonly At[], more: Partial<Scatter> = {}): Scatter => { const p = PLOTS[i]; return { kind: 'scatter', across: Cap(p.x), up: Cap(p.y), size: [10, 10], worth: [...p.w], dots: [...dots], ...more } }
 const plotFor = (r: R, way?: number): number => r.pick(range(PLOTS.length).filter((i) => way === undefined || PLOTS[i].way === way))
 const cloudFor = (r: R): { i: number; dots: At[] } => { const i = plotFor(r); return { i, dots: cloud(r, PLOTS[i].way) } }
-const lots = (i: number, ys: string): string => { const p = PLOTS[i]; return `${Cap(p.dot)}s with more ${p.x} tend to have ${ys} ${p.y}.` }
+/** "Students who practice more hours tend to learn more songs." */
+const lots = (i: number, up: boolean): string => { const [who, more, fewer] = PLOTS[i].says; return `${who} ${up ? more : fewer}.` }
 const RS = ['0.95', '0.5', '0', '−0.5', '−0.95'] as const
 const S2209 = skill('ma.s22.09',
   'Seeing whether two measurements go together.',
@@ -299,12 +303,12 @@ const S2209 = skill('ma.s22.09',
     {
       kind: 'in words', at: [0, 0, 4], same: (_, p) => ['words', JSON.stringify(p.diagram)],
       make: (r) => {
-        const way = r.pick([1, 1, -1, -1, 0]), i = plotFor(r, way), p = PLOTS[i], more = lots(i, 'more'), less = lots(i, 'fewer'), no = `There’s no clear link between ${p.x} and ${p.y}.`, every = way < 0 ? `Every ${p.dot} with more ${p.x} has fewer ${p.y}.` : `Every ${p.dot} with more ${p.x} has more ${p.y}.`, right = way > 0 ? more : way < 0 ? less : no
+        const way = r.pick([1, 1, -1, -1, 0]), i = plotFor(r, way), p = PLOTS[i], more = lots(i, true), less = lots(i, false), no = `There’s no clear link between ${p.x} and ${p.y}.`, every = `${p.says[3]} ${p.says[way < 0 ? 2 : 1]}.`, right = way > 0 ? more : way < 0 ? less : no
         const dots = until(() => { const d = cloud(r, way); return way === 0 || d.slice(1).some(([, y], j) => (way > 0 ? y < d[j][1] : y > d[j][1])) ? d : null })
         const why = new Map([[more, 'The dots don’t climb as you go right.'], [less, 'The dots don’t fall as you go right.'], [no, `The dots ${way > 0 ? 'climb' : 'fall'} together along a line, so there’s a link.`], [every, 'Not every one. Some dots go against the others, and a pattern is only about most of them.']])
         return { q: 'What does this scatter plot show?', v: { i, way }, fig: plotOf(i, dots), right: { text: right, why: way ? `Most of the dots ${way > 0 ? 'climb' : 'fall'} as you go right.` : 'The dots are scattered, high and low all the way along.' }, wrong: [more, less, no, every].filter((x) => x !== right).map((text) => ({ text, why: why.get(text)! })) }
       },
-      steps: (v) => { const p = PLOTS[v.i]; return [v.way ? `Going right, most of the dots ${v.way > 0 ? 'climb' : 'fall'}, but not every single one.` : 'Going right, the dots are high and low with no pattern.', v.way ? 'So say what tends to happen, not what always does.' : 'So knowing one number doesn’t help with the other.', v.way ? `So: ${lots(v.i, v.way > 0 ? 'more' : 'fewer')}` : `So: There’s no clear link between ${p.x} and ${p.y}.`] },
+      steps: (v) => { const p = PLOTS[v.i]; return [v.way ? `Going right, most of the dots ${v.way > 0 ? 'climb' : 'fall'}, but not every single one.` : 'Going right, the dots are high and low with no pattern.', ...(v.way ? ['So say what tends to happen, not what always does.', 'A link like this doesn’t show that one thing causes the other.'] : ['So knowing one number doesn’t help with the other.']), v.way ? `So: ${lots(v.i, v.way > 0)}` : `So: There’s no clear link between ${p.x} and ${p.y}.`] },
     },
   ])
 
@@ -338,7 +342,8 @@ function fitted(r: R): { i: number; dots: At[]; line: [At, At] } {
 }
 const onLine = ([a, b]: readonly [At, At], x: number): number => a[1] + ((x - a[0]) * (b[1] - a[1])) / (b[0] - a[0])
 const RESID = 'residual (actual minus predicted)'
-const GAIN = [['weeks', 'dollars saved'], ['hours', 'pages read'], ['days', 'seeds sprouted'], ['months', 'songs learned'], ['trips', 'boxes moved']] as const
+/** Things there can be some of already at the start, so that the number standing alone means something. */
+const GAIN = [['weeks', 'dollars saved'], ['months', 'songs on the playlist'], ['minutes', 'gallons in the tank'], ['months', 'members in the club'], ['days', 'photos on the phone']] as const
 const S2210 = skill('ma.s22.10',
   'Predicting one measurement from another, and seeing how far off the prediction is.',
   'A line of fit runs through the middle of the dots. Put x into its equation and it predicts y. The residual is how far off that was: actual minus predicted. It’s positive when the dot is above the line and negative when it’s below. The best line keeps the residuals small overall.',
@@ -405,7 +410,12 @@ const S2210 = skill('ma.s22.10',
 
 // ---------- 22.14 The normal distribution and z-scores ----------
 
-const NORMAL = [['Bags of rice', 'grams', [480, 520], [4, 10]], ['Commutes', 'minutes', [30, 60], [3, 8]], ['Sunflowers', 'inches', [60, 80], [3, 8]], ['Phone batteries', 'hours', [18, 30], [1, 3]], ['Loaves of bread', 'ounces', [22, 34], [1, 2]], ['Songs', 'seconds', [180, 240], [10, 30]], ['Train rides', 'minutes', [40, 90], [2, 10]]] as const
+/** "an" before a number said with a vowel first: 8, 11, 18, 80 to 89. */
+const an = (n: number): string => (/^(8|11$|18$)/.test(String(n)) ? 'An' : 'A')
+const NORMAL: readonly (readonly [all: string, unit: string, mean: readonly [number, number], sd: readonly [number, number], one: (x: number) => string])[] = [
+  ['Bags of rice', 'grams', [480, 520], [4, 10], (x) => `${an(x)} ${x}-gram bag`], ['Commutes', 'minutes', [30, 60], [3, 8], (x) => `${an(x)} ${x}-minute commute`], ['Sunflowers', 'inches', [60, 80], [3, 8], (x) => `${an(x)} ${x}-inch sunflower`], ['Phone batteries', 'hours', [18, 30], [1, 3], (x) => `A battery that lasts ${x} hours`],
+  ['Loaves of bread', 'ounces', [22, 34], [1, 2], (x) => `${an(x)} ${x}-ounce loaf`], ['Songs', 'seconds', [180, 240], [10, 30], (x) => `${an(x)} ${x}-second song`], ['Train rides', 'minutes', [40, 90], [2, 10], (x) => `${an(x)} ${x}-minute ride`],
+]
 const model = (r: R): { i: number; mu: number; sd: number } => { const i = r.int(0, NORMAL.length - 1), [, , a, b] = NORMAL[i]; return { i, mu: r.int(a[0], a[1]), sd: r.int(b[0], b[1]) } }
 const has = (v: { i: number; mu: number; sd: number }): string => `${NORMAL[v.i][0]} have a mean of ${v.mu} ${NORMAL[v.i][1]} and a standard deviation of ${v.sd}.`
 const curve = (mu: number, sd: number, shade?: Bell['shade']): Bell => ({ kind: 'bell', marks: range(7, -3).map((k) => S(mu + k * sd)), ...(shade ? { shade } : {}) })
@@ -418,7 +428,7 @@ const away = (k: number): string => `${wd(Math.abs(k))} standard deviation${Math
 const z2 = (z: number): string => S(scaled(z, 2))
 const S2214 = skill('ma.s22.14',
   'Saying how unusual a value is.',
-  'Many measurements pile up around the mean in a bell shape. About 68% are within one standard deviation of the mean, 95% within two and 99.7% within three. Half of each is on either side. A z-score counts how many standard deviations a value is from the mean: take the mean away, then divide. Below the mean, it’s negative.',
+  'Values are called normal when they make a bell-shaped curve: most near the mean, fewer far away, the same on both sides. About 68% are within one standard deviation of the mean, 95% within two and 99.7% within three. A z-score counts how many standard deviations a value is from the mean: take the mean away, then divide. Below the mean, it’s negative.',
   [
     {
       kind: 'z-score', at: [5, 0, 0], told: true,
@@ -476,7 +486,7 @@ const S2214 = skill('ma.s22.14',
     },
     {
       kind: 'find the spread', at: [0, 0, 4], told: true,
-      make: (r) => until(() => { const v = model(r), z = 50 * r.pick([-5, -4, -3, 3, 4, 5]), x = z * v.sd; return x % 100 ? null : { q: `${NORMAL[v.i][0]} have a mean of ${v.mu} ${NORMAL[v.i][1]}. One of ${v.mu + x / 100} has a z-score of ${z2(z)}. What is the standard deviation?`, v: { ...v, z }, num: v.sd } }),
+      make: (r) => until(() => { const v = model(r), z = 50 * r.pick([-5, -4, -3, 3, 4, 5]), x = z * v.sd; return x % 100 ? null : { q: `${NORMAL[v.i][0]} have a mean of ${v.mu} ${NORMAL[v.i][1]}. ${NORMAL[v.i][4](v.mu + x / 100)} has a z-score of ${z2(z)}. What is the standard deviation?`, v: { ...v, z }, num: v.sd } }),
       steps: (v) => { const x = Math.abs(v.z * v.sd) / 100, z = S(scaled(Math.abs(v.z), 2)); return [`From the mean to the value is ${x}: ${v.z > 0 ? `${v.mu + x} − ${v.mu}` : `${v.mu} − ${v.mu - x}`} = ${x}.`, `The z-score says that’s ${z} standard deviations.`, `So one of them is ${x} ÷ ${z} = ${v.sd}`] },
       slips: (v): Wrong[] => { const x = Math.abs(v.z * v.sd) / 100; return [[x, 'That’s the whole distance. Divide it by the z-score.'], [frac(x * Math.abs(v.z), 100), 'Divide by the z-score. Multiplying makes one standard deviation bigger than the whole distance.'], [-v.sd, 'A standard deviation is a distance, so it’s never negative.']] },
     },

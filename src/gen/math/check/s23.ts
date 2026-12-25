@@ -92,14 +92,14 @@ const tried: Checker = (prompt, _pic, choices) => {
 
 /** Every path of a tree in words, with its chance; a "?" is what's left of 1. */
 function paths(pic: string): { path: string[]; p: Frac }[] {
-  const s = tidy(pic).replace(/\.(?= |$)/g, ';'), branches = (list: string): [string, Frac | null][] => list.split(/, | and /).map((b) => { const m = /^(.+?)(?: ([\d./]+|\?))?$/.exec(b)!; return [m[1], m[2] && m[2] !== '?' ? calc(m[2]) : null] })
+  const s = tidy(pic).replace(/\.(?= |$)/g, ';'), branches = (list: string): [string, Frac | null][] => list.split(/, | and /).map((b) => { const m = /^(.+?)(?: ([\d./]+|marked \?))?$/.exec(b)!; return [m[1], m[2] && m[2] !== 'marked ?' ? calc(m[2]) : null] })
   const full = (xs: [string, Frac | null][]): [string, Frac][] => { const known = xs.reduce((t, [, p]) => (p ? fadd(t, p) : t), frac(0)), open = xs.filter(([, p]) => !p).length; return xs.map(([n, p]) => [n, p ?? (open === xs.length ? frac(1, xs.length) : fsub(frac(1), known))]) }
   const first = full(branches(find(s, /First: ([^;]+);/)[0]))
   return first.flatMap(([a, p]) => full(branches(find(s, new RegExp(`After ${a}: ([^;]+);`))[0])).map(([b, q]) => ({ path: [a, b], p: fmul(p, q) })))
 }
 const flips = (n: number): string[][] => Array.from({ length: 2 ** n }, (_, x) => Array.from({ length: n }, (__, i) => ((x >> i) & 1 ? 'heads' : 'tails')))
-/** "at least two heads", "exactly one tails": whether a run of flips fits. */
-const flipFits = (words: string) => { const m = new RegExp(`(at least|at most|exactly) (${N}) (head|tail)s?`).exec(words) ?? no(words), k = count(m[2]); return (run: readonly string[]) => { const n = run.filter((x) => x === `${m[3]}s`).length; return m[1] === 'exactly' ? n === k : m[1] === 'at least' ? n >= k : n <= k } }
+/** "at least two heads", "exactly one tail": whether a run of flips fits. */
+const flipFits = (words: string) => { const m = new RegExp(`(at least|at most|exactly) (${N}) (head|tail)(s?)\\b`).exec(words) ?? no(words), k = count(m[2]); if ((k === 1) === (m[4] === 's')) no(words); return (run: readonly string[]) => { const n = run.filter((x) => x === `${m[3]}s`).length; return m[1] === 'exactly' ? n === k : m[1] === 'at least' ? n >= k : n <= k } }
 const TWO_DICE = upTo(6).flatMap((a) => upTo(6).map((b): [number, number] => [a, b]))
 const trees: Checker = (prompt, pic) => {
   const s = tidy(prompt), sum = (ok: (path: string[]) => boolean) => paths(pic).filter((x) => ok(x.path)).reduce((t, x) => fadd(t, x.p), frac(0))
@@ -114,8 +114,8 @@ const trees: Checker = (prompt, pic) => {
   if (s.includes('one of each color')) return sum(([a, b]) => a !== b)
   const then = /^What is the probability of (.+?) and then (.+?), as/.exec(s)
   if (then) return sum(([a, b]) => a.toLowerCase() === then[1] && b.toLowerCase() === then[2])
-  const being = /^What is the probability of (being late|getting a seat|the pool being open), \w+ or \w+, as/.exec(s)
-  if (being) return sum(([, b]) => b === { 'being late': 'Late', 'getting a seat': 'Seat', 'the pool being open': 'Open' }[being[1]])
+  const being = /^What is the probability of (being late|getting a seat|an outdoor pool being open), (?:whether or not it rains|whether or not there’s traffic|by train or by bus|windy or calm), as/.exec(s)
+  if (being) return sum(([, b]) => b === { 'being late': 'Late', 'getting a seat': 'Seat', 'an outdoor pool being open': 'Open' }[being[1]])
   return no(s)
 }
 
@@ -135,13 +135,15 @@ const counting: Checker = (prompt) => {
   const s = tidy(prompt)
   const each = /There are (.+?) to choose from\. How many different/.exec(s)
   if (each) return whole(all(each[1], /(\d+) /).map(([k]) => Number(k)).reduce((n, k) => { let t = 0; for (let i = 0; i < k; i++) t += n; return t }, 1))
-  const some = /can (?:have|be set up with) any of (\d+) [\w ]+?(, but at least one|: none, some, or all)\./.exec(s)
-  if (some) return whole(upTo(Number(some[1]), 0).slice(some[2].startsWith(',') ? 1 : 0).reduce((t, k) => t + ways(Number(some[1]), k), 0))
+  const some = /^There are (\d+) different ([\w ]+)\. A [\w ]+ can (?:have|be set up with) any number of them, (but at least one|or none at all)\. Only which \2 are (?:on it|used) matters\./.exec(s)
+  if (some) return whole(upTo(Number(some[1]), 0).slice(some[3].startsWith('but') ? 1 : 0).reduce((t, k) => t + ways(Number(some[1]), k), 0))
   const label = new RegExp(`^A label is (${N}) or (${N}) letters from A to ([A-Z]), and a letter can repeat\\.`).exec(s)
   if (label) { const abc = LETTERS.slice(0, LETTERS.indexOf(label[3]) + 1); return whole([label[1], label[2]].reduce((t, k) => t + codes(Array.from({ length: count(k) }, () => abc), true), 0)) }
   const pool = (kind: string, from: string, to: string): string[] => { const xs = kind.startsWith('letter') ? LETTERS : DIGITS; return xs.slice(xs.indexOf(from), xs.indexOf(to) + 1) }
   const code = /^A code is (.+?)\. /.exec(s) ?? no(s), parts = all(code[1], new RegExp(`(${N}) (?:different )?(letters?|digits?) from (\\w) to (\\w)`)), places = parts.flatMap(([k, kind, a, b]) => Array.from({ length: count(k) }, () => pool(kind, a, b)))
-  const rule = /The (first|last) digit (can’t be 0 or 1|can’t be 0|has to be even|has to be 0 or 5|has to be 7), and digits (can|can’t) repeat\./.exec(s)
+  const rule = /The (first|last) digit (can’t be 0 or 1|can’t be 0|has to be even|has to be 0 or 5|has to be 7), and digits (can|can’t) repeat\.( The first digit can be 0\.)?/.exec(s)
+  // What isn't ruled out is said: a code can start with 0 unless its first digit has the rule.
+  if (rule && (rule[1] === 'last') !== Boolean(rule[4])) no(s)
   if (rule) { const at = rule[1] === 'first' ? 0 : places.length - 1; places[at] = places[at].filter((d) => ({ 'can’t be 0': d !== '0', 'can’t be 0 or 1': d > '1', 'has to be even': '02468'.includes(d), 'has to be 0 or 5': '05'.includes(d), 'has to be 7': d === '7' })[rule[2]]) }
   return whole(codes(places, rule ? rule[3] === 'can' : !s.includes('None can be used twice')))
 }
@@ -186,7 +188,7 @@ const choosing: Checker = (prompt) => {
 const shares = (n: number, k: number, least: number): number => { if (k === 1) return n >= least ? 1 : 0; let t = 0; for (let x = least; x <= n; x++) t += shares(n - x, k - 1, least); return t }
 const restricted: Checker = (prompt) => {
   const s = tidy(prompt)
-  const share_ = new RegExp(`^(\\w+) identical \\w+ are shared among (${N}) \\w+(\\. Some may get none|, and each has to get at least one)\\.`).exec(s)
+  const share_ = new RegExp(`^(\\w+) identical \\w+ are shared among (${N}) (?:friends|different \\w+)(\\. Some may get none|, and each has to get at least one)\\.`).exec(s)
   if (share_) return whole(shares(count(share_[1]), count(share_[2]), share_[3].startsWith(',') ? 1 : 0))
   const team = /^A \w+ of (\d+) is chosen from (\d+) \w+\. One particular person (has to|can’t) be on it/.exec(s)
   // Those with the person are all of them less those without.
@@ -262,7 +264,7 @@ const opposite: Checker = (prompt) => {
   if (not) return calc(`1 − ${not[1]}`)
   const coin = new RegExp(`^A fair coin is flipped (twice|(?:${N}) times)\\. What is the probability of (.+?), as`).exec(s)
   if (coin) { const xs = flips(count(coin[1])), all_ = /^not getting (?:two|all \w+) (heads|tails)$/.exec(coin[2]), one = /^at least one (head|tail)$/.exec(coin[2]); return all_ ? share(xs, (x) => !x.every((c) => c === all_[1])) : one ? share(xs, (x) => x.includes(`${one[1]}s`)) : no(s) }
-  const die = new RegExp(`^A fair die is rolled (twice|(?:${N}) times)\\. What is the probability of rolling (.+) at least once, as`).exec(s)
+  const die = new RegExp(`^A fair die is rolled (twice|(?:${N}) times)\\. What is the probability that at least one roll is (.+?), as`).exec(s)
   if (die) { const n = count(die[1]), f = fits(die[2]); let runs: number[][] = [[]]; for (let i = 0; i < n; i++) runs = runs.flatMap((r) => upTo(6).map((x) => [...r, x])); return share(runs, (r) => r.some(f)) }
   const each = /^Each .+? with probability ([\d.]+), independently of the others\. What is the probability that at least one out of two /.exec(s), two = /^Two .+? with probabilities ([\d.]+) and ([\d.]+), independently\. What is the probability that at least one /.exec(s)
   // Both, only the first, or only the second.
@@ -313,8 +315,12 @@ const repeated: Checker = (prompt) => {
   if (coin) return share(flips(count(coin[1])), flipFits(coin[2]))
   const order = /^(A fair .+? three times)\. What is the probability of (.+?) on the (.+?) (?:roll|spin)s? but not the (.+?), as/.exec(s)
   if (order) { const p = chanceOf(order[1], order[2]), on = order[3].split(' and '), off = order[4].split(' and '); if (on.length + off.length !== 3) no(s); return [...on.map(() => p), ...off.map(() => fsub(frac(1), p))].reduce(fmul) }
-  const exact = new RegExp(`^(A fair .+?) (${N}) times\\. What is the probability of (.+?) exactly (once|twice|(?:${N}) times), as`).exec(s)
-  if (exact) return runOf(chanceOf(exact[1], exact[3]), count(exact[2]))[count(exact[4])]
+  const exact = new RegExp(`^(A fair .+?) (${N}) times\\. What is the probability that exactly (${N}) of the (${N}) (?:rolls|spins) (is|are) (.+?), as`).exec(s)
+  if (exact) {
+    // "5s or 6s" are each a 5 or a 6, and "numbers less than 4" each a number less than 4.
+    const [, did, n, k, all_, verb, what] = exact, one = verb === 'is' ? what : what.replace(/(\d+)s/g, 'a $1').replace(/^numbers/, 'a number')
+    return n === all_ && (verb === 'is') === (count(k) === 1) ? runOf(chanceOf(did, one), count(n))[count(k)] : no(s)
+  }
   const p = frac(Number(/(\d+)%/.exec(s)?.[1] ?? no(s)), 100), some = /probability that exactly (\d+) of (\d+) /.exec(s), many = /Of (\d+) [\w ]+, how many should be expected to /.exec(s)
   if (some) return percent(runOf(p, Number(some[2]))[Number(some[1])])
   if (many) return fmul(p, frac(Number(many[1])))
@@ -327,11 +333,11 @@ const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
 const pascal: Checker = (prompt, pic) => {
   const s = tidy(prompt), rowIn = (t: string) => { const [n, xs] = find(t, /Row (\d+) of Pascal’s triangle is ([\d, ]+)\./), row = xs.split(', ').map(Number); if (row.length !== Number(n) + 1 || row.some((x, k) => x !== ways(Number(n), k))) no(t); return row }
   if (s === 'What number is missing from Pascal’s triangle?') {
-    const rows = all(pic, /Row (\d+): ([\d?, ]+)\./), [n, xs] = rows.find(([, r]) => r.includes('?'))!, k = xs.split(', ').indexOf('?')
+    const rows = all(pic, /Row (\d+): ([\w?, ]+)\./), [n, xs] = rows.find(([, r]) => r.includes('?'))!, k = xs.split(', ').indexOf('marked ?')
     return whole(ways(Number(n), k))
   }
   if (/In the next row, what is the/.test(s)) { const row = rowIn(s), k = ORDINAL.indexOf(find(s, /what is the (\w+) number\?/)[0]); return whole((row[k - 1] ?? 0) + (row[k] ?? 0)) }
-  if (/A fair coin is flipped/.test(s)) { const row = rowIn(s), [n, k] = find(s, new RegExp(`flipped (${N}) times\\. What is the probability of exactly (${N}) (?:heads|tails)`)).map(count); if (n + 1 !== row.length) no(s); return share(flips(n), (x) => x.filter((c) => c === 'heads').length === k) }
+  if (/A fair coin is flipped/.test(s)) { const row = rowIn(s), [n, k] = find(s, new RegExp(`flipped (${N}) times\\. What is the probability of exactly (${N}) (?:heads|tails|head|tail)\\b`)).map(count); if (n + 1 !== row.length || k >= n) no(s); return share(flips(n), flipFits(s)) }
   const c = /Using Pascal’s triangle, what is C\((\d+), (\d+)\)\?$/.exec(s)
   if (c) { for (const [n, k, v] of all(s.replace(/Using.*$/, ''), /C\((\d+), (\d+)\) is (\d+)/)) if (ways(Number(n), Number(k)) !== Number(v)) no(s); return whole(ways(Number(c[1]), Number(c[2]))) }
   const row = /^The 1 at the top is row 0\. (?:What do all the numbers in row (\d+) of Pascal’s triangle add up to|Row (\d+) counts the ways to choose 0, 1, 2 and so on from \2 things\. How many ways is that in all)\?$/.exec(s)

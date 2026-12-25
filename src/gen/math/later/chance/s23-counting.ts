@@ -4,7 +4,7 @@
 // A question always says whether something can repeat and whether order counts.
 
 import {
-  again, Cap, choose, chooseLine, cut, down, factorial, frac, h, LOWEST, m, orders, range, S, scaled, skill, some, total, until, wd, wholePercent, words,
+  again, Cap, choose, chooseLine, cut, down, faces, factorial, frac, h, LOWEST, m, orders, plural, range, S, scaled, skill, some, total, until, wd, wholePercent, words,
   type Frac, type FullMaker, type Vals, type Wrong,
 } from './kit.ts'
 
@@ -15,7 +15,7 @@ const with_ = (nums: Record<string, number>, names: Record<string, string> = {})
 
 const PICKS = [['A lunch is', 'sandwich', 'fruit', 'drink', 'lunches'], ['An outfit is', 'shirt', 'pair of pants', 'hat', 'outfits'], ['A robot has', 'base', 'arm', 'sensor', 'robots'], ['A poster has', 'color', 'font', 'border', 'posters'], ['A bike has', 'frame', 'seat', 'bell', 'bikes']] as const
 const many = (s: string): string => (s === 'pair of pants' ? 'pairs of pants' : s === 'sandwich' ? 'sandwiches' : s === 'fruit' ? 'fruits' : `${s}s`)
-const EXTRAS = [['A sandwich can have', 'toppings', 'sandwiches'], ['A phone case can have', 'stickers', 'cases'], ['A game can be set up with', 'bonus rules', 'setups'], ['A bracelet can have', 'charms', 'bracelets']] as const
+const EXTRAS = [['A sandwich can have', 'toppings', 'on it', 'sandwiches'], ['A phone case can have', 'stickers', 'on it', 'cases'], ['A game can be set up with', 'bonus rules', 'used', 'setups'], ['A bracelet can have', 'charms', 'on it', 'bracelets']] as const
 const S2304 = skill('ma.s23.04',
   'Counting how many ways something can go, without listing them.',
   'When something is made of several choices, multiply how many ways each one can go. It works because every way of making the first choice goes with every way of making the next. Watch whether something used once can be used again. If it can’t, the next choice has one fewer.',
@@ -44,13 +44,13 @@ const S2304 = skill('ma.s23.04',
     },
     {
       kind: 'a rule for one place', at: [0, 0, 5], told: true,
-      make: (r) => until(() => { const k = r.int(3, 4), i = r.int(0, 4), again_ = r.bool(), [rule, first, last] = ([['The first digit can’t be 0', 9, 10], ['The last digit has to be even', 10, 5], ['The last digit has to be 0 or 5', 10, 2], ['The first digit has to be 7', 1, 10], ['The first digit can’t be 0 or 1', 8, 10]] as const)[i]; const rest = again_ ? 10 ** (k - (last < 10 ? 1 : first < 10 ? 1 : 0)) : orders(9, k - 1), t = Math.min(first, last) * rest; return { q: `A code is ${wd(k)} digits from 0 to 9. ${rule}, and digits ${again_ ? 'can' : 'can’t'} repeat. How many codes are possible?`, v: with_({ k, i, few: Math.min(first, last), rep: Number(again_), t }, { place: last < 10 ? 'last' : 'first' }), num: t } }),
+      make: (r) => until(() => { const k = r.int(3, 4), i = r.int(0, 4), again_ = r.bool(), [rule, first, last] = ([['The first digit can’t be 0', 9, 10], ['The last digit has to be even', 10, 5], ['The last digit has to be 0 or 5', 10, 2], ['The first digit has to be 7', 1, 10], ['The first digit can’t be 0 or 1', 8, 10]] as const)[i]; const rest = again_ ? 10 ** (k - (last < 10 ? 1 : first < 10 ? 1 : 0)) : orders(9, k - 1), t = Math.min(first, last) * rest; return { q: `A code is ${wd(k)} digits from 0 to 9. ${rule}, and digits ${again_ ? 'can' : 'can’t'} repeat.${last < 10 ? ' The first digit can be 0.' : ''} How many codes are possible?`, v: with_({ k, i, few: Math.min(first, last), rep: Number(again_), t }, { place: last < 10 ? 'last' : 'first' }), num: t } }),
       steps: (v) => [`Start with the place that has the rule. The ${text(v, 'place')} digit has ${v.few} choice${v.few > 1 ? 's' : ''}.`, v.rep ? 'Each of the others can be any of the 10 digits.' : 'One digit is used up now, so the others have 9, then 8, and so on.', `${[v.few, ...(v.rep ? range(v.k - 1).map(() => 10) : range(v.k - 1).map((x) => 9 - x))].join(' × ')} = ${S(v.t)}`],
       slips: (v): Wrong[] => [[v.rep ? 10 ** v.k : orders(10, v.k), 'That leaves out the rule for one of the places.'], [v.rep ? v.few * orders(9, v.k - 1) : v.few * 10 ** (v.k - 1), v.rep ? 'Digits can repeat here, so the other places all have 10 choices.' : 'Digits can’t repeat here, so each place has fewer choices than the one before.'], [v.rep ? v.few * 9 ** (v.k - 1) : v.few * orders(10, v.k - 1), v.rep ? 'There are 10 digits, counting 0.' : 'One digit is already used in the place with the rule, so start the others from 9.']],
     },
     {
       kind: 'yes or no for each', at: [0, 0, 4], told: true,
-      make(r) { const i = r.int(0, EXTRAS.length - 1), [has, what, all] = EXTRAS[i], n = r.int(3, 9), least = r.bool(0.5); return { q: `${has} any of ${n} ${what}${least ? ', but at least one' : ': none, some, or all'}. How many different ${all} are possible?`, v: { n, least: Number(least) }, num: 2 ** n - Number(least) } },
+      make(r) { const i = r.int(0, EXTRAS.length - 1), [has, what, on, all] = EXTRAS[i], n = r.int(3, 9), least = r.bool(0.5); return { q: `There are ${n} different ${what}. ${has} any number of them, ${least ? 'but at least one' : 'or none at all'}. Only which ${what} are ${on} matters. How many different ${all} are possible?`, v: { n, least: Number(least) }, num: 2 ** n - Number(least) } },
       steps: (v) => ['Each one is its own choice with two ways to go: on or off.', `So multiply a 2 for each of the ${v.n}: ${again('2', v.n)} = ${2 ** v.n}${v.least ? '.' : ''}`, ...(v.least ? [`One of those has none at all, and that isn’t allowed: ${2 ** v.n} − 1 = ${2 ** v.n - 1}`] : [])],
       slips: (v): Wrong[] => [v.least ? [2 ** v.n, 'That includes the one with none at all.'] : [2 ** v.n - 1, 'Having none is allowed here, so it counts too.'], [2 * v.n, 'The twos multiply: every choice doubles the count.'], [v.n * v.n, `It’s ${v.n} twos multiplied, not ${v.n} times itself.`], [factorial(v.n), 'Order doesn’t matter here. Each one is only on or off.']],
     },
@@ -116,7 +116,7 @@ const S2305 = skill('ma.s23.05',
 const TEAMS = [['players', 'a team of', ''], ['students', 'a committee of', ''], ['books', 'a stack of', ' to take home'], ['songs', 'a set of', ' for a mix'], ['photos', 'a group of', ' to print'], ['colors', 'a set of', ' for a mural']] as const
 const DUO = [['teams', 'plays every other team once', 'games', 'are played'], ['friends', 'shakes hands with every other one once', 'handshakes', 'are there'], ['towns', 'is joined to every other one by its own road', 'roads', 'are there'], ['computers', 'is linked to every other one by its own cable', 'cables', 'are there']] as const
 const MIXED: readonly { ordered: boolean; ask: (n: number, k: string) => string }[] = [
-  { ordered: true, ask: (n, k) => `From ${n} singers, ${k} are picked to sing one after another. How many different programs are possible?` }, { ordered: false, ask: (n, k) => `From ${n} singers, ${k} are picked to form a group. How many different groups are possible?` },
+  { ordered: true, ask: (n, k) => `From ${n} singers, ${k} are picked to sing one after another. A different order is a different program. How many different programs are possible?` }, { ordered: false, ask: (n, k) => `From ${n} singers, ${k} are picked to form a group. How many different groups are possible?` },
   { ordered: true, ask: (n, k) => `From ${n} paintings, ${k} are hung in a row. How many different rows are possible?` }, { ordered: false, ask: (n, k) => `From ${n} paintings, ${k} are lent to a school, all together. How many different sets are possible?` },
   { ordered: false, ask: (n, k) => `A pizza gets ${k} different toppings out of ${n}. How many different pizzas are possible?` }, { ordered: true, ask: (n, k) => `A path visits ${k} different stops out of ${n}, one after another. How many different paths are possible?` },
 ]
@@ -170,10 +170,10 @@ const S2306 = skill('ma.s23.06',
 
 // ---------- 23.13 Binomial probability ----------
 
-/** What each try is, with its chance; the tries; what most of them do, and what one is expected to do. */
-const SHOTS: readonly { each: (p: number) => string; what: string; does: string; to: string }[] = [
-  { each: (p) => `A player makes ${p}% of their free throws`, what: 'free throws', does: 'go in', to: 'go in' }, { each: (p) => `A seed sprouts with probability ${p}%`, what: 'seeds', does: 'sprout', to: 'sprout' },
-  { each: (p) => `A bus is on time with probability ${p}%`, what: 'buses', does: 'are on time', to: 'be on time' }, { each: (p) => `An email gets a reply with probability ${p}%`, what: 'emails', does: 'get a reply', to: 'get a reply' },
+/** What each try is, with its chance; the tries; what most of them do, what one is expected to do, and the least percent that makes sense. */
+const SHOTS: readonly { each: (p: number) => string; what: string; does: string; to: string; least: number }[] = [
+  { each: (p) => `A player makes ${p}% of their free throws`, what: 'free throws', does: 'go in', to: 'go in', least: 30 }, { each: (p) => `A seed sprouts with probability ${p}%`, what: 'seeds', does: 'sprout', to: 'sprout', least: 60 },
+  { each: (p) => `A bus is on time with probability ${p}%`, what: 'buses', does: 'are on time', to: 'be on time', least: 60 }, { each: (p) => `An email gets a reply with probability ${p}%`, what: 'emails', does: 'get a reply', to: 'get a reply', least: 20 },
 ]
 const EACH = 'Each time is independent of the others.'
 /** One chance of n and k at top/bottom: how many ways, and the top once it's all over bottom to the n. */
@@ -188,7 +188,7 @@ const S2313 = skill('ma.s23.13',
   [
     {
       kind: 'how many orders', at: [5, 0, 0], told: true,
-      make(r) { const n = r.int(3, 7), k = r.int(1, n - 1), side = r.bool() ? 'heads' : 'tails'; return { q: `A coin is flipped ${wd(n)} times. In how many orders can it land with exactly ${wd(k)} ${side}?`, v: with_({ n, k }, { side }), num: choose(n, k) } },
+      make(r) { const n = r.int(3, 7), k = r.int(1, n - 1), side = r.bool() ? 'heads' : 'tails'; return { q: `A coin is flipped ${wd(n)} times. In how many orders can it land with exactly ${faces(k, side)}?`, v: with_({ n, k }, { side }), num: choose(n, k) } },
       steps: (v) => { const j = Math.min(v.k, v.n - v.k); return [`Choose which ${wd(v.k)} of the ${wd(v.n)} flips ${v.k === 1 ? 'is' : 'are'} ${text(v, 'side')}. The rest have to be the other side.`, j === 1 ? `${v.k === 1 ? 'It' : 'The other side'} can be any one of the ${wd(v.n)}: ${v.n}` : `${j < v.k ? `Choosing the ${j} others is the same thing: ` : ''}${chooseLine(v.n, j)}`] },
       slips: (v): Wrong[] => [[orders(v.n, v.k), 'Swapping two flips that landed the same way changes nothing, so divide by their orders.'], [2 ** v.n, 'That’s every result. Only some have exactly that many.'], [v.n * v.k, 'Choose which flips they are. Multiplying the two numbers doesn’t count that.'], [v.k + 1, 'Count the orders, not the numbers of heads.']],
     },
@@ -200,31 +200,31 @@ const S2313 = skill('ma.s23.13',
     },
     {
       kind: 'coin, exactly', at: [0, 5, 0], told: true,
-      make(r) { const n = r.int(4, 7), k = r.int(1, n - 1), side = r.bool() ? 'heads' : 'tails'; return { q: `A fair coin is flipped ${wd(n)} times. What is the probability of exactly ${wd(k)} ${side}${LOWEST}`, v: with_({ n, k }, { side }), frac: frac(choose(n, k), 2 ** n) } },
+      make(r) { const n = r.int(4, 7), k = r.int(1, n - 1), side = r.bool() ? 'heads' : 'tails'; return { q: `A fair coin is flipped ${wd(n)} times. What is the probability of exactly ${faces(k, side)}${LOWEST}`, v: with_({ n, k }, { side }), frac: frac(choose(n, k), 2 ** n) } },
       steps: (v) => { const j = Math.min(v.k, v.n - v.k), c = choose(v.n, v.k); return [`Every order is equally likely, and there are ${again('2', v.n)} = ${2 ** v.n}.`, j === 1 ? `The odd one out can be any of the ${wd(v.n)} flips, so ${c} of them fit.` : `Choose which ${wd(j)} flips are ${j === v.k ? text(v, 'side') : 'the other side'}: ${chooseLine(v.n, j)}.`, `${c} out of ${2 ** v.n}: ${cut(c, 2 ** v.n)}`] },
       slips: (v): Wrong[] => [[frac(1, 2 ** v.n), 'That’s one order. Others have just as many.'], [frac(v.k, v.n), 'That’s the share of the flips, not a probability.'], [frac(1, 2), 'Even an even split isn’t a sure half. Count the orders.'], [frac(1, v.n + 1), 'The numbers of heads aren’t equally likely.']],
     },
     {
       kind: 'exactly so many', at: [0, 5, 0], told: true,
-      make: (r) => until(() => { const [did, what, a, b] = r.pick(SPIN), n = r.int(3, b < 5 ? 4 : 3), k = r.int(1, n - 1); return { q: `${did} ${wd(n)} times. What is the probability of ${what} exactly ${k === 1 ? 'once' : k === 2 ? 'twice' : `${wd(k)} times`}${LOWEST}`, v: { a, b, n, k }, frac: frac(tops(n, k, a, b), b ** n) } }),
+      make: (r) => until(() => { const [did, what, a, b] = r.pick(SPIN), n = r.int(3, b < 5 ? 4 : 3), k = r.int(1, n - 1); return { q: `${did} ${wd(n)} times. What is the probability that exactly ${wd(k)} of the ${wd(n)} ${did.includes('die') ? 'rolls' : 'spins'} ${k === 1 ? `is ${what}` : `are ${plural(what)}`}${LOWEST}`, v: { a, b, n, k }, frac: frac(tops(n, k, a, b), b ** n) } }),
       steps: (v) => { const one = v.a ** v.k * (v.b - v.a) ** (v.n - v.k), c = choose(v.n, v.k); return [`One order that fits: ${oneWay(v.n, v.k, v.a, v.b)} = ${one}/${v.b ** v.n}.`, `Choose which ${wd(v.k)} of the ${wd(v.n)} tries ${v.k === 1 ? 'it is' : 'they are'}: ${c} orders, all with that same chance.`, `${c} × ${one}/${v.b ** v.n} = ${cut(c * one, v.b ** v.n)}`] },
       slips: (v): Wrong[] => { const one = v.a ** v.k * (v.b - v.a) ** (v.n - v.k); return [[frac(one, v.b ** v.n), `That’s one order. There are ${choose(v.n, v.k)}.`], [frac(choose(v.n, v.k) * v.a ** v.k, v.b ** v.k), 'The tries when it doesn’t happen have a chance too. Multiply by it.'], [frac(v.k * v.a, v.b), 'Adding the chances doesn’t give exactly that many.'], [frac(v.a ** v.k, v.b ** v.k), 'That leaves out the other tries, and the different orders.']] },
     },
     {
       kind: 'at least', at: [0, 0, 5], told: true,
-      make: (r) => until(() => { const n = r.int(4, 7), least = r.bool(), k = least ? r.int(n - 2, n - 1) : r.int(1, 2), side = r.bool() ? 'heads' : 'tails', t = total((least ? range(n - k + 1, k) : range(k + 1)).map((x) => choose(n, x))); return { q: `A fair coin is flipped ${wd(n)} times. What is the probability of at ${least ? 'least' : 'most'} ${wd(k)} ${side}${LOWEST}`, v: with_({ n, k, t, least: Number(least) }, { side }), frac: frac(t, 2 ** n) } }),
-      steps: (v) => { const xs = v.least ? range(v.n - v.k + 1, v.k) : range(v.k + 1), side = text(v, 'side'); return [`At ${v.least ? 'least' : 'most'} ${wd(v.k)} means ${words(xs.map(String)).replace(' and ', ' or ')} ${side}.`, `Count the orders for each: ${xs.map((x) => `${choose(v.n, x)} for ${x}`).join(', ')}. That’s ${xs.map((x) => choose(v.n, x)).join(' + ')} = ${v.t}.`, `There are ${again('2', v.n)} = ${2 ** v.n} in all: ${cut(v.t, 2 ** v.n)}`] },
+      make: (r) => until(() => { const n = r.int(4, 7), least = r.bool(), k = least ? r.int(n - 2, n - 1) : r.int(1, 2), side = r.bool() ? 'heads' : 'tails', t = total((least ? range(n - k + 1, k) : range(k + 1)).map((x) => choose(n, x))); return { q: `A fair coin is flipped ${wd(n)} times. What is the probability of at ${least ? 'least' : 'most'} ${faces(k, side)}${LOWEST}`, v: with_({ n, k, t, least: Number(least) }, { side }), frac: frac(t, 2 ** n) } }),
+      steps: (v) => { const xs = v.least ? range(v.n - v.k + 1, v.k) : range(v.k + 1), said_ = xs.map((x) => (x ? wd(x) : 'none')); return [`At ${v.least ? 'least' : 'most'} ${faces(v.k, text(v, 'side'))} means ${words(said_).replace(' and ', ' or ')}.`, `Count the orders for each: ${xs.map((x, i) => `${choose(v.n, x)} for ${said_[i]}`).join(', ')}. That’s ${xs.map((x) => choose(v.n, x)).join(' + ')} = ${v.t}.`, `There are ${again('2', v.n)} = ${2 ** v.n} in all: ${cut(v.t, 2 ** v.n)}`] },
       slips: (v): Wrong[] => [[frac(choose(v.n, v.k), 2 ** v.n), `That’s exactly ${wd(v.k)}. ${v.least ? 'More' : 'Fewer'} counts too.`], [frac(v.t - choose(v.n, v.k), 2 ** v.n), `That leaves out ${wd(v.k)} itself. “At ${v.least ? 'least' : 'most'}” includes it.`], [frac(2 ** v.n - v.t, 2 ** v.n), 'That’s the chance of the opposite.'], ...(v.least ? [] : [[frac(v.t - 1, 2 ** v.n), 'None at all counts too.'] as Wrong])],
     },
     {
       kind: 'to a percent', at: [0, 0, 5], told: true,
-      make: (r) => until(() => { const x = r.pick(SHOTS), p = 10 * r.int(2, 9), n = r.int(3, 6), k = r.int(1, n - 1), f = frac(tops(n, k, p / 10, 10), 10 ** n), w = wholePercent(f); return !w || p === 50 ? null : { q: `${x.each(p)}. ${EACH} Use a calculator. What is the probability that exactly ${k} of ${n} ${x.what} ${k === 1 ? x.does.replace(/^are /, 'is ').replace(/^(go|get|sprout)\b/, (w) => (w === 'go' ? 'goes' : `${w}s`)) : x.does}, to the nearest whole percent?`, v: { p, n, k }, raw: w.raw, places: 0 } }),
+      make: (r) => until(() => { const x = r.pick(SHOTS), p = 10 * r.int(x.least / 10, 9), n = r.int(3, 6), k = r.int(1, n - 1), f = frac(tops(n, k, p / 10, 10), 10 ** n), w = wholePercent(f); return !w || p === 50 ? null : { q: `${x.each(p)}. ${EACH} Use a calculator. What is the probability that exactly ${k} of ${n} ${x.what} ${k === 1 ? x.does.replace(/^are /, 'is ').replace(/^(go|get|sprout)\b/, (w) => (w === 'go' ? 'goes' : `${w}s`)) : x.does}, to the nearest whole percent?`, v: { p, n, k }, raw: w.raw, places: 0 } }),
       steps: (v) => { const q = 100 - v.p, c = choose(v.n, v.k), one = (v.p / 10) ** v.k * (q / 10) ** (v.n - v.k); return [`One order that fits: ${[...range(v.k).map(() => h(v.p)), ...range(v.n - v.k).map(() => h(q))].join(' × ')} = ${S(scaled(Math.round(one), v.n), v.n)}.`, `There are ${c} orders, one for each way to choose which ${v.k} of the ${v.n}.`, `${c} × ${S(scaled(Math.round(one), v.n), v.n)} = ${S(scaled(Math.round(c * one), v.n))}. As a whole percent, that’s ${wholePercent(frac(tops(v.n, v.k, v.p / 10, 10), 10 ** v.n))!.shown}`] },
       slips(v): Wrong[] { const out: Wrong[] = [], add = (f: Frac, note: string) => { const w = f.p > 0n && f.p < f.q ? wholePercent(f) : null; if (w) out.push([scaled(Number(w.shown), 0), note]) }, a = v.p / 10; add(frac(a ** v.k * (10 - a) ** (v.n - v.k), 10 ** v.n), `That’s one order. There are ${choose(v.n, v.k)}.`); add(frac(a ** v.k, 10 ** v.k), 'That leaves out the ones that don’t, and the different orders.'); add(frac(choose(v.n, v.k) * a ** v.k, 10 ** v.k), 'The ones that don’t have a chance too. Multiply by it.'); add(frac(v.k, v.n), 'That’s the share, not a probability.'); return out },
     },
     {
       kind: 'how many to expect', at: [0, 0, 3], told: true,
-      make: (r) => until(() => { const x = r.pick(SHOTS), p = 5 * r.int(3, 19), n = 10 * r.int(2, 30); return (p * n) % 100 || p === 50 ? null : { q: `${x.each(p)}. Of ${n} ${x.what}, how many should be expected to ${x.to}?`, v: { p, n }, num: (p * n) / 100 } }),
+      make: (r) => until(() => { const x = r.pick(SHOTS), p = 5 * r.int(x.least / 5, 19), n = 10 * r.int(2, 30); return (p * n) % 100 || p === 50 ? null : { q: `${x.each(p)}. Of ${n} ${x.what}, how many should be expected to ${x.to}?`, v: { p, n }, num: (p * n) / 100 } }),
       steps: (v) => ['On average, that percent of all the tries work.', `${v.p}/100 × ${v.n} = ${(v.p * v.n) / 100}`],
       slips: (v): Wrong[] => [[((100 - v.p) * v.n) / 100, 'That’s how many you’d expect not to.'], [v.p, 'That’s the percent. Take that percent of all the tries.'], [frac(v.n, 2), 'That would be for a chance of one half.']],
     },
@@ -233,7 +233,8 @@ const S2313 = skill('ma.s23.13',
 // ---------- 23.15 Counting with restrictions ----------
 
 const ROWS = [['friends', 'stand in a line', 'friend'], ['books', 'go on a shelf', 'book'], ['singers', 'stand in a row', 'singer'], ['cars', 'park in a row', 'car']] as const
-const SHARE = [['identical stickers', 'friends'], ['identical apples', 'baskets'], ['identical coins', 'jars'], ['identical tickets', 'classes'], ['identical marbles', 'boxes']] as const
+/** Who gets a share. Friends are different people as it is; boxes have to be said to be. */
+const SHARE = [['identical stickers', 'friends'], ['identical apples', 'different baskets'], ['identical coins', 'different jars'], ['identical tickets', 'different classes'], ['identical marbles', 'different boxes']] as const
 const S2315 = skill('ma.s23.15',
   'Counting when there’s a rule about what’s allowed.',
   'Deal with the rule first. If two must be together, treat them as one. If two must be apart, take the ways they’re together from all the ways. To share identical things, draw them in a row with dividers between the shares: 7 things for 3 people is 7 dots and 2 dividers, so choose which 2 of the 9 places are dividers.',
@@ -323,9 +324,9 @@ const S2316 = skill('ma.s23.16',
     },
     {
       kind: 'coins from a row', at: [0, 0, 4], told: true,
-      make: (r) => until(() => { const n = r.int(4, 8), k = r.int(1, n - 1), side = r.bool() ? 'heads' : 'tails'; return { q: `Row ${n} of Pascal’s triangle is ${said(n)}. A fair coin is flipped ${wd(n)} times. What is the probability of exactly ${wd(k)} ${side}${LOWEST}`, v: with_({ n, k }, { side }), frac: frac(choose(n, k), 2 ** n) } }),
-      steps: (v) => [`The row counts the orders with 0, 1, 2 and so on ${text(v, 'side')}. For ${v.k}, it’s ${choose(v.n, v.k)}.`, `The whole row adds up to ${again('2', v.n)} = ${2 ** v.n}, which is every order.`, `${choose(v.n, v.k)} out of ${2 ** v.n}: ${cut(choose(v.n, v.k), 2 ** v.n)}`],
-      slips: (v): Wrong[] => [[frac(choose(v.n, v.k - 1), 2 ** v.n), `The first number in the row is for 0 ${text(v, 'side')}, so count from 0.`], [frac(choose(v.n, v.k), 2 ** (v.n - 1)), 'That’s the sum of the row before.'], [frac(v.k, v.n), 'That’s the share of the flips, not a probability.'], [frac(1, 2 ** v.n), 'That’s one order. Others fit too.']],
+      make: (r) => until(() => { const n = r.int(4, 8), k = r.int(1, n - 1), side = r.bool() ? 'heads' : 'tails'; return { q: `Row ${n} of Pascal’s triangle is ${said(n)}. A fair coin is flipped ${wd(n)} times. What is the probability of exactly ${faces(k, side)}${LOWEST}`, v: with_({ n, k }, { side }), frac: frac(choose(n, k), 2 ** n) } }),
+      steps: (v) => [`The row counts the orders with no ${text(v, 'side')}, then with one, two and so on. For ${wd(v.k)}, it’s ${choose(v.n, v.k)}.`, `The whole row adds up to ${again('2', v.n)} = ${2 ** v.n}, which is every order.`, `${choose(v.n, v.k)} out of ${2 ** v.n}: ${cut(choose(v.n, v.k), 2 ** v.n)}`],
+      slips: (v): Wrong[] => [[frac(choose(v.n, v.k - 1), 2 ** v.n), `The first number in the row is for no ${text(v, 'side')}, so count from 0.`], [frac(choose(v.n, v.k), 2 ** (v.n - 1)), 'That’s the sum of the row before.'], [frac(v.k, v.n), 'That’s the share of the flips, not a probability.'], [frac(1, 2 ** v.n), 'That’s one order. Others fit too.']],
     },
     {
       kind: 'paths on a grid', at: [0, 0, 4],

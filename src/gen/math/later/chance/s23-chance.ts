@@ -5,7 +5,7 @@
 
 import type { Branch, Shape, Target, Tree, Venn } from '../../../../diagram/types.ts'
 import {
-  again, Cap, choose, cut, frac, h, low, LOWEST, mix, range, S, scaled, skill, some, someOf, total, until, wd, wholePercent, words,
+  again, Cap, choose, cut, faces, frac, h, low, LOWEST, mix, range, S, scaled, skill, some, someOf, total, until, wd, wholePercent, words,
   type Frac, type FullMaker, type R, type Vals, type Wrong,
 } from './kit.ts'
 
@@ -92,7 +92,7 @@ const FAIR = [['A fair coin is flipped', 'heads', 1, 2, 'flips'], ['A fair die i
 const LONG = 'With more tries, the results settle closer to the real chance. With few, luck shows more.'
 const S2302 = skill('ma.s23.02',
   'Telling what should happen from what did happen.',
-  'Theoretical probability comes from counting equal outcomes. Experimental probability comes from trying: how many times it happened, over how many tries. They’re rarely the same, but with more and more tries the experimental one settles close to the theoretical one. Either one times the number of tries tells you about how many to expect.',
+  'Theoretical probability comes from counting equally likely outcomes. Experimental probability comes from trying: how many times it happened, over how many tries. They’re rarely the same, but with more and more tries the experimental one settles close to the theoretical one. Either one times the number of tries tells you about how many to expect.',
   [
     {
       kind: 'from results', at: [5, 0, 0], told: true,
@@ -151,7 +151,15 @@ const plain = (names: readonly string[], next?: Branch[]): Branch[] => names.map
 /** Two stages with chances out of small numbers: each second stage can differ. */
 const twoStage = (names: readonly [string, string], first: string[], next: string[][]): Tree => ({ kind: 'tree', of: names.map((n, i): Branch => [n, first[i], names.map((m, j): Branch => [m, next[i][j]])]) })
 const SUMS = range(13).map((s) => range(6, 1).flatMap((a) => (s - a >= 1 && s - a <= 6 ? [`${a} and ${s - a}`] : [])))
-const LATE = [['Rain', 'Dry', 'Late', 'On time', 'being late', 'It rains'], ['Traffic', 'Clear', 'Late', 'On time', 'being late', 'There’s traffic'], ['Train', 'Bus', 'Seat', 'No seat', 'getting a seat', 'Someone takes the train'], ['Windy', 'Calm', 'Open', 'Closed', 'the pool being open', 'It’s windy']] as const
+/** What comes first, then what it leads to, and that in words. The last two are how likely it is after each first branch, lowest to highest: rain makes lateness likelier, and wind keeps an outdoor pool closed. */
+const LATE = [
+  ['Rain', 'Dry', 'Late', 'On time', 'being late, whether or not it rains', [40, 90], [5, 35]],
+  ['Traffic', 'Clear', 'Late', 'On time', 'being late, whether or not there’s traffic', [40, 90], [5, 35]],
+  ['Train', 'Bus', 'Seat', 'No seat', 'getting a seat, by train or by bus', [10, 90], [10, 90]],
+  ['Windy', 'Calm', 'Open', 'Closed', 'an outdoor pool being open, windy or calm', [5, 40], [60, 95]],
+] as const
+/** The two chances of the same thing, by fives or tens, well apart. */
+const after = (r: R, i: number, by: number): [number, number] => until(() => { const [q1, q2] = [LATE[i][5], LATE[i][6]].map(([lo, hi]) => by * r.int(Math.ceil(lo / by), Math.floor(hi / by))); return Math.abs(q1 - q2) < 15 ? null : [q1, q2] })
 const S2303 = skill('ma.s23.03',
   'Working out the chances when two things happen, one after the other.',
   'A tree diagram has a branch for everything that can happen, and more branches after each one. A path from start to end is one full outcome. Multiply along a path to get its probability. When more than one path fits, add those paths. The branches from any one point always add to 1.',
@@ -171,7 +179,7 @@ const S2303 = skill('ma.s23.03',
     {
       kind: 'two dice', at: [0, 5, 0], told: true,
       make(r) { const s = r.int(3, 11), over = r.pick([0, 0, 1, 2]), sums = over === 1 ? range(13 - s, s) : over === 2 ? range(s - 1, 2) : [s], k = total(sums.map((x) => SUMS[x].length)); return over && (k < 3 || k > 15) ? this.make(r, 2) : { q: `Two fair dice are rolled. What is the probability that they add up to ${s}${over === 1 ? ' or more' : over === 2 ? ' or less' : ''}${LOWEST}`, v: { s, over, k }, frac: frac(k, 36) } },
-      steps: (v) => (v.over ? ['Each die has 6 numbers, so there are 6 × 6 = 36 equal outcomes.', `Count each sum: ${(v.over === 1 ? range(13 - v.s, v.s) : range(v.s - 1, 2)).map((x) => `${SUMS[x].length} for ${x}`).join(', ')}.`, `That’s ${v.k} in all: ${cut(v.k, 36)}`] : ['Each die has 6 numbers, so there are 6 × 6 = 36 equal outcomes.', `These add up to ${v.s}: ${SUMS[v.s].join('; ')}. That’s ${v.k}.`, `${v.k} out of 36: ${cut(v.k, 36)}`]),
+      steps: (v) => (v.over ? ['Each die has 6 numbers, so there are 6 × 6 = 36 equally likely outcomes.', `Count each sum: ${(v.over === 1 ? range(13 - v.s, v.s) : range(v.s - 1, 2)).map((x) => `${SUMS[x].length} for ${x}`).join(', ')}.`, `That’s ${v.k} in all: ${cut(v.k, 36)}`] : ['Each die has 6 numbers, so there are 6 × 6 = 36 equally likely outcomes.', `These add up to ${v.s}: ${SUMS[v.s].join('; ')}. That’s ${v.k}.`, `${v.k} out of 36: ${cut(v.k, 36)}`]),
       slips: (v): Wrong[] => [...(v.over ? [[frac(v.k - SUMS[v.s].length, 36), `That leaves out ${v.s} itself.`] as Wrong] : [[frac(Math.ceil(v.k / 2), 36), `${Cap(SUMS[v.s][0])} is one outcome, and ${SUMS[v.s].at(-1)} is another. Count both.`] as Wrong, [frac(1, 11), 'The sums from 2 to 12 aren’t equally likely. Count the ways to make each.'] as Wrong]), [frac(v.k, 12), 'Two dice have 6 × 6 outcomes, not 6 + 6.'], [frac(36 - v.k, 36), 'That’s the chance of any other sum.']],
     },
     {
@@ -186,7 +194,7 @@ const S2303 = skill('ma.s23.03',
     },
     {
       kind: 'three flips', at: [0, 0, 4], told: true,
-      make(r) { const n = r.pick([3, 3, 4]), side = r.bool() ? 'heads' : 'tails', k = r.int(1, n - 1), least = r.bool(), t = least ? total(range(n - k + 1, k).map((x) => choose(n, x))) : choose(n, k); return { q: `A fair coin is flipped ${wd(n)} times. What is the probability of ${least ? 'at least' : 'exactly'} ${wd(k)} ${side}${LOWEST}`, v: with_({ n, k, t, least: Number(least) }, { side }), frac: frac(t, 2 ** n) } },
+      make(r) { const n = r.pick([3, 3, 4]), side = r.bool() ? 'heads' : 'tails', k = r.int(1, n - 1), least = r.bool(), t = least ? total(range(n - k + 1, k).map((x) => choose(n, x))) : choose(n, k); return { q: `A fair coin is flipped ${wd(n)} times. What is the probability of ${least ? 'at least' : 'exactly'} ${faces(k, side)}${LOWEST}`, v: with_({ n, k, t, least: Number(least) }, { side }), frac: frac(t, 2 ** n) } },
       steps(v) {
         const H = text(v, 'side')[0].toUpperCase(), T = H === 'H' ? 'T' : 'H', all = range(2 ** v.n).map((x) => range(v.n).map((i) => ((x >> i) & 1 ? T : H)).join('')).filter((s) => { const c = [...s].filter((x) => x === H).length; return v.least ? c >= v.k : c === v.k }).sort()
         return [`Each flip doubles the paths, so there are ${again('2', v.n)} = ${2 ** v.n}, all equally likely.`, all.length <= 8 ? `These fit: ${all.join(', ')}. That’s ${v.t}.` : `It’s quicker to list the ones that don’t fit. There are ${2 ** v.n - v.t}, so ${2 ** v.n} − ${2 ** v.n - v.t} = ${v.t} fit.`, `${v.t} out of ${2 ** v.n}: ${cut(v.t, 2 ** v.n)}`]
@@ -195,13 +203,13 @@ const S2303 = skill('ma.s23.03',
     },
     {
       kind: 'missing branch', at: [0, 0, 4],
-      make: (r) => until(() => { const i = r.int(0, LATE.length - 1), [a, b, c, d] = LATE[i], p = 10 * r.int(1, 9), q1 = 5 * r.int(1, 19), q2 = 5 * r.int(1, 19), side = r.int(0, 1); if (Math.abs(q1 - q2) < 15) return null; const hidden = side ? 100 - p : p, path = hidden * (side ? q2 : q1), fig: Tree = { kind: 'tree', of: [[a, side ? h(p) : '?', [[c, h(q1)], [d, h(100 - q1)]]], [b, side ? '?' : h(100 - p), [[c, h(q2)], [d, h(100 - q2)]]]] }; return { q: `What is the probability of ${(side ? b : a).toLowerCase()} and then ${c.toLowerCase()}, as a decimal?`, v: { i, p, q1, q2, side, path }, fig, num: scaled(path, 4) } }),
+      make(r) { const i = r.int(0, LATE.length - 1), [a, b, c, d] = LATE[i], p = 10 * r.int(1, 9), [q1, q2] = after(r, i, 5), side = r.int(0, 1), hidden = side ? 100 - p : p, path = hidden * (side ? q2 : q1), fig: Tree = { kind: 'tree', of: [[a, side ? h(p) : '?', [[c, h(q1)], [d, h(100 - q1)]]], [b, side ? '?' : h(100 - p), [[c, h(q2)], [d, h(100 - q2)]]]] }; return { q: `What is the probability of ${(side ? b : a).toLowerCase()} and then ${c.toLowerCase()}, as a decimal?`, v: { i, p, q1, q2, side, path }, fig, num: scaled(path, 4) } },
       steps(v) { const hidden = v.side ? 100 - v.p : v.p, q = v.side ? v.q2 : v.q1; return ['Branches from one point add to 1.', `So the missing one is 1 − ${h(100 - hidden)} = ${h(hidden)}.`, `Multiply along the path: ${h(hidden)} × ${h(q)} = ${h(v.path, 4)}`] },
       slips(v): Wrong[] { const hidden = v.side ? 100 - v.p : v.p, q = v.side ? v.q2 : v.q1; return [[scaled((100 - hidden) * q, 4), 'That uses the other branch. Find the missing one first.'], [scaled(hidden, 2), 'That’s the missing branch. Now multiply along the path.'], [scaled(q, 2), 'That’s only the second branch.']] },
     },
     {
       kind: 'however it starts', at: [0, 0, 5],
-      make: (r) => until(() => { const i = r.int(0, LATE.length - 1), [a, b, c, d, says] = LATE[i], p = 10 * r.int(1, 9), q1 = 10 * r.int(1, 9), q2 = 10 * r.int(1, 9); return Math.abs(q1 - q2) < 20 || p === 50 ? null : { q: `What is the probability of ${says}, ${a.toLowerCase()} or ${b.toLowerCase()}, as a decimal?`, v: { i, p, q1, q2 }, fig: { kind: 'tree', of: [[a, h(p), [[c, h(q1)], [d, h(100 - q1)]]], [b, h(100 - p), [[c, h(q2)], [d, h(100 - q2)]]]] }, num: scaled(p * q1 + (100 - p) * q2, 4) } }),
+      make: (r) => until(() => { const i = r.int(0, LATE.length - 1), [a, b, c, d, says] = LATE[i], p = 10 * r.int(1, 9), [q1, q2] = after(r, i, 10); return p === 50 ? null : { q: `What is the probability of ${says}, as a decimal?`, v: { i, p, q1, q2 }, fig: { kind: 'tree', of: [[a, h(p), [[c, h(q1)], [d, h(100 - q1)]]], [b, h(100 - p), [[c, h(q2)], [d, h(100 - q2)]]]] }, num: scaled(p * q1 + (100 - p) * q2, 4) } }),
       steps: (v) => { const [a, b, c] = LATE[v.i]; return [`Two paths end in “${c}”: one from ${a} and one from ${b}.`, `${a}: ${h(v.p)} × ${h(v.q1)} = ${h(v.p * v.q1, 4)}. ${b}: ${h(100 - v.p)} × ${h(v.q2)} = ${h((100 - v.p) * v.q2, 4)}.`, `Add them: ${h(v.p * v.q1, 4)} + ${h((100 - v.p) * v.q2, 4)} = ${h(v.p * v.q1 + (100 - v.p) * v.q2, 4)}`] },
       slips: (v): Wrong[] => [[scaled(v.p * v.q1, 4), 'That’s only one path. The other one can end that way too.'], [scaled((100 - v.p) * v.q2, 4), 'That’s only one path. The other one can end that way too.'], [scaled((v.q1 + v.q2) * 50, 4), 'That averages the two chances, but one first branch is likelier than the other.'], [scaled(v.q1 + v.q2, 2), 'Multiply along each path before you add.']],
     },
@@ -247,7 +255,7 @@ const S2307 = skill('ma.s23.07',
     {
       kind: 'are they independent', at: [0, 0, 4], told: true,
       make: (r) => until(() => { const a = 10 * r.int(2, 9), b = 10 * r.int(1, 9), ok = r.bool(), t = (a * b) / 100, x = ok ? t : t + r.pick([-10, -5, 5, 10, -4, 6]); return a === b || x <= 0 || x >= Math.min(a, b) || x < a + b - 100 ? null : { q: `The probability of A is ${h(a)}, of B is ${h(b)}, and of both A and B is ${h(x)}. Are A and B independent?`, v: { a, b, x }, yes: ok } }),
-      steps: (v) => ['If they’re independent, the chance of both is the two chances multiplied.', `${h(v.a)} × ${h(v.b)} = ${h(v.a * v.b, 4)}.`, v.a * v.b === 100 * v.x ? `The chance of both really is ${h(v.x)}, so yes, they’re independent.` : `The chance of both is ${h(v.x)}, not that, so no: one changes the chance of the other.`],
+      steps: (v) => ['If they’re independent, the chance of both is the two chances multiplied.', `${h(v.a)} × ${h(v.b)} = ${h(v.a * v.b, 4)}.`, v.a * v.b === 100 * v.x ? `The chance of both really is ${h(v.x)}, so yes, they’re independent.` : `The chance of both is ${h(v.x)}, not that, so no: knowing that one happened changes the chance of the other.`],
     },
     {
       kind: 'three in a row', at: [0, 0, 4], told: true, same: (v) => ['three', v.a, v.n],
@@ -372,7 +380,8 @@ const S2309 = skill('ma.s23.09',
 
 // ---------- 23.10 Complements and "at least one" ----------
 
-const TRIES = [['free throw', 'goes in', 'misses'], ['seed', 'sprouts', 'doesn’t sprout'], ['light on a street', 'is green', 'is red'], ['message', 'gets an answer', 'goes unanswered']] as const
+/** What each try is, what it does or doesn't do, and the least and most likely it can sensibly be, in tens. */
+const TRIES = [['free throw', 'goes in', 'misses', 3, 9], ['seed', 'sprouts', 'doesn’t sprout', 6, 9], ['light on a street', 'is green', 'isn’t green', 2, 8], ['message', 'gets an answer', 'goes unanswered', 1, 9]] as const
 /** "twice", "three times". */
 const times = (n: number): string => (n === 2 ? 'twice' : `${wd(n)} times`)
 const S2310 = skill('ma.s23.10',
@@ -393,14 +402,14 @@ const S2310 = skill('ma.s23.10',
     },
     {
       kind: 'at least one', at: [0, 5, 0], told: true,
-      make: (r) => until(() => { const die = r.bool(0.4); if (die) { const n = r.int(2, 3), i = r.int(0, 4), [what, k] = ([['a 6', 1], ['a 1', 1], ['a 5 or a 6', 2], ['a 3', 1], ['a number less than 3', 2]] as const)[i]; return { q: `A fair die is rolled ${times(n)}. What is the probability of rolling ${what} at least once${LOWEST}`, v: with_({ die: 1, n, a: 6 - k, b: 6 }), frac: frac(6 ** n - (6 - k) ** n, 6 ** n) } } const i = r.int(0, 3), [one, does] = TRIES[i], n = 2, p = 10 * r.int(1, 9); return { q: `Each ${one} ${does} with probability ${h(p)}, independently of the others. What is the probability that at least one out of two ${does}, as a decimal?`, v: with_({ die: 0, i, n, p }), num: scaled(10000 - (100 - p) ** 2, 4) } }),
+      make: (r) => until(() => { const die = r.bool(0.4); if (die) { const n = r.int(2, 3), i = r.int(0, 4), [what, k] = ([['a 6', 1], ['a 1', 1], ['a 5 or a 6', 2], ['a 3', 1], ['a number less than 3', 2]] as const)[i]; return { q: `A fair die is rolled ${times(n)}. What is the probability that at least one roll is ${what}${LOWEST}`, v: with_({ die: 1, n, a: 6 - k, b: 6 }), frac: frac(6 ** n - (6 - k) ** n, 6 ** n) } } const i = r.int(0, 3), [one, does, , lo, hi] = TRIES[i], n = 2, p = 10 * r.int(lo, hi); return { q: `Each ${one} ${does} with probability ${h(p)}, independently of the others. What is the probability that at least one out of two ${does}, as a decimal?`, v: with_({ die: 0, i, n, p }), num: scaled(10000 - (100 - p) ** 2, 4) } }),
       steps(v) {
-        if (v.die) { const f = frac(v.a, v.b), x = low(v.a, v.b), t = Number(f.p) ** v.n, u = Number(f.q) ** v.n; return ['The opposite of “at least once” is “never”.', `Each roll misses with probability ${cut(v.a, v.b)}. Missing every time: ${again(x, v.n)} = ${t}/${u}.`, `1 − ${t}/${u} = ${u - t}/${u}`] }
+        if (v.die) { const f = frac(v.a, v.b), x = low(v.a, v.b), t = Number(f.p) ** v.n, u = Number(f.q) ** v.n; return ['The opposite of “at least one” is “none”.', `Each roll misses with probability ${cut(v.a, v.b)}. Missing every time: ${again(x, v.n)} = ${t}/${u}.`, `1 − ${t}/${u} = ${u - t}/${u}`] }
         const q = 100 - v.p
         return ['The opposite of “at least one” is “none”.', `Each one ${TRIES[v.i][2]} with probability 1 − ${h(v.p)} = ${h(q)}. None at all: ${h(q)} × ${h(q)} = ${h(q * q, 4)}.`, `1 − ${h(q * q, 4)} = ${h(10000 - q * q, 4)}`]
       },
       slips(v): Wrong[] {
-        if (v.die) return [[frac(v.a ** v.n, v.b ** v.n), 'That’s the chance of never. Take it from 1.'], [frac((v.b - v.a) * v.n, v.b), 'Adding the chances counts the times when it happens twice.'], [frac((v.b - v.a) ** v.n, v.b ** v.n), 'That’s the chance that it happens every time.']]
+        if (v.die) return [[frac(v.a ** v.n, v.b ** v.n), 'That’s the chance of none. Take it from 1.'], [frac((v.b - v.a) * v.n, v.b), 'Adding the chances counts the times when it happens twice.'], [frac((v.b - v.a) ** v.n, v.b ** v.n), 'That’s the chance that it happens every time.']]
         return [[scaled((100 - v.p) ** 2, 4), 'That’s the chance of none. Take it from 1.'], [scaled(v.p * v.p, 4), 'That’s the chance of both. One is enough.'], [scaled(2 * v.p, 2), 'Adding the chances counts the times when both happen twice.'], [scaled(2 * v.p * (100 - v.p), 4), 'That’s for exactly one. Both counts as well.']]
       },
     },
@@ -426,7 +435,7 @@ const S2310 = skill('ma.s23.10',
 
 // ---------- 23.12 Geometric probability ----------
 
-const WAITS = [['A bus leaves', 'minute', 'arrive at the stop'], ['A ferry leaves', 'minute', 'arrive at the dock'], ['A clock chimes', 'minute', 'start listening'], ['A sprinkler starts', 'minute', 'walk past']] as const
+const WAITS: readonly (readonly [what: string, come: string, gaps: readonly number[]])[] = [['A bus leaves', 'arrive at the stop', [10, 12, 15, 20, 24, 30, 40]], ['A ferry leaves', 'arrive at the dock', [20, 24, 30, 40, 45, 60]], ['A clock chimes', 'start listening', [15, 30, 60]], ['A sprinkler starts', 'walk past', [10, 12, 15, 20, 24, 30, 40]]]
 const AIM = 'A point in the big shape is picked at random. What is the probability that it’s in the shaded part'
 const aim = (outer: Shape, inner: Shape, shade: 'inside' | 'outside', unit = 'cm'): Target => ({ kind: 'target', outer, inner, shade, unit })
 const S2312 = skill('ma.s23.12',
@@ -447,9 +456,9 @@ const S2312 = skill('ma.s23.12',
     },
     {
       kind: 'a wait', at: [0, 5, 0], told: true,
-      make: (r) => until(() => { const i = r.int(0, WAITS.length - 1), [what, , come] = WAITS[i], n = r.pick([10, 12, 15, 20, 24, 30, 40]), k = r.int(2, n - 2), more = r.bool(0.4), t = more ? n - k : k; return 2 * k === n ? null : { q: `${what} every ${n} minutes, and you ${come} at a random time. What is the probability that you wait ${more ? 'more' : 'less'} than ${k} minutes${LOWEST}`, v: { n, k, t, more: Number(more) }, frac: frac(t, n) } }),
+      make: (r) => until(() => { const i = r.int(0, WAITS.length - 1), [what, come, gaps] = WAITS[i], n = r.pick(gaps), k = r.int(2, n - 2), more = r.bool(0.4), t = more ? n - k : k; return 2 * k === n ? null : { q: `${what} every ${n} minutes, and you ${come} at a random time. What is the probability that you wait ${more ? 'more' : 'less'} than ${k} minutes${LOWEST}`, v: { n, k, t, more: Number(more) }, frac: frac(t, n) } }),
       steps: (v) => [`Your wait is anywhere from 0 to ${v.n} minutes, all equally likely.`, v.more ? `More than ${v.k} is the stretch from ${v.k} to ${v.n}: ${v.n} − ${v.k} = ${v.t} minutes.` : `Less than ${v.k} is the stretch from 0 to ${v.k}: ${v.t} minutes.`, `${v.t} out of ${v.n}: ${cut(v.t, v.n)}`],
-      slips: (v): Wrong[] => [[frac(v.n - v.t, v.n), `That’s the chance of waiting ${v.more ? 'less' : 'more'} than that.`], [frac(v.t, 60), `The wait is never longer than ${v.n} minutes, so compare with that, not with an hour.`], [frac(v.n, 60), 'That compares the gap with an hour. Compare the wait with the gap.']],
+      slips: (v): Wrong[] => [[frac(v.n - v.t, v.n), `That’s the chance of waiting ${v.more ? 'less' : 'more'} than that.`], [frac(v.t, 60), `The wait is never longer than ${v.n} minutes, so compare with that, not with an hour.`], ...(v.n < 60 ? [[frac(v.n, 60), 'That compares the gap with an hour. Compare the wait with the gap.'] as Wrong] : [])],
     },
     {
       kind: 'one shape in another', at: [0, 5, 0], told: true, tight: true,
