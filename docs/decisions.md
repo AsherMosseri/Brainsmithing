@@ -933,3 +933,15 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **263. The unit tests run in three jobs side by side in CI,** a third of the files each. The lints, the build and the check against real Java stay in the build job. Every test still runs once.
 
 **264. Left out of this part of Java:** `try` and `catch`, lambdas, maps, encoders and run modes, the IMU, sensors and cameras, a season's own unit, whole programs, and hardware beyond motors and servos. Nothing here comes from the private course.
+
+**265. After three people went over the Java page, a wrong form or another type stopped counting.** What works and isn't what was asked for gets a verdict of its own: said, never counted. Leaving out the `{` at a line's end is a slip. Real Java outside the reader is looked up before near names are suggested, so it's never said not to exist. The last runs against real Java, 12,812 programs on seed 1 and 31,875 on a new one, found no difference.
+
+**266. Every key's signs are turned in a test.** An outside check found wrong answers taken where the inputs missed a boundary, so now each key is tried with `<` for `<=`, `&&` for `||` and `+` for `-`, and the judge has to say no unless it comes to the same on many more inputs. The 4,725 answers that check typed were carried over to the changed questions, and 2,859 of them are kept with their verdicts.
+
+**267. One answer checked twice is one try, whatever pressed it.** A sitting remembers the last answer it judged. Buttons at the end of a sitting ignore the second half of a double tap. The cost: someone who retypes the very same wrong line gets no new answer, only the old one.
+
+**268. Practice that isn't due can bring a review sooner, and never later.** An answer that had to be shown sends Again, once a day; a right one still sends nothing, since early reviews would push the next one off for little. "I know this" passed on the day of a miss sends Good, as a retry does. Neither needed a change to how logs fold.
+
+**269. "I was right" can't turn a bad lesson into a good one.** The mark regrades the answer it's on, and a lesson's last answer carries the whole lesson's grade. There the answer is logged as right and the mark as a report, so the question is fixed, the grade stays, and it still shows among the answers to look at.
+
+**270. Everything in the Java lessons is explained before it's used, and a test says where.** Robot code that ran a lift or an arm with nothing to stop it runs an intake or a roller now, since the real thing could break or hurt someone. Imports are mentioned once and never asked for.
