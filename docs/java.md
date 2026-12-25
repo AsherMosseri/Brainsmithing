@@ -1,6 +1,6 @@
 # Java
 
-A page of its own, opened from Today under "If you'd like more". It's for someone who can recognize Java and can't yet write it, so nearly everything is typed. 50 skills in 11 units, each with a lesson, five kinds of problem and spaced review. No Java from a course or a book is in it: every idea, example and problem was written for this app.
+A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed. 50 skills in 11 units, each with a lesson, five kinds of problem and spaced review. No Java from a course or a book is in it: every idea, example and problem was written for this app.
 
 It never touches the day's session: no plan reads its cards, and no setting turns it on.
 
@@ -15,7 +15,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/gen/java/units/` | The lessons and problems, a file a unit |
 | `src/subjects/java/` | What's next, what's due, what a try costs, and what the log keeps |
 | `src/ui/lessons/Door.tsx`, `src/ui/java/` | The door in the main file, and the page's own parts |
-| `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the Spanish page: standings, sittings, tries and grades, and the screens around a question |
+| `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the other lesson pages (`docs/lessons.md`): standings, sittings, tries and grades, and the screens around a question |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
 The content, reader and page are one file of 345 KB (100 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).

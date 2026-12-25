@@ -1,6 +1,6 @@
 # Spanish
 
-A page of its own, opened from Today under "If you'd like more", and a sister of the Java page (`docs/java.md`). It's for someone who has studied Spanish for years and has let it fade, so it goes for making sentences rather than recognizing them. 56 skills in 12 units, each with a short lesson, at least four kinds of question and spaced review. Every idea, sentence and question was written for this app.
+A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`), and a sister of the Java page (`docs/java.md`). It's for someone who has studied Spanish for years and has let it fade, so it goes for making sentences rather than recognizing them. 56 skills in 12 units, each with a short lesson, at least four kinds of question and spaced review. Every idea, sentence and question was written for this app.
 
 The Spanish is Latin American, Mexico and the United States first: `ustedes` for a group, `tú` for a friend, `usted` where a stranger or a teacher calls for it. There's no `vosotros` and no `vos`. Someone who types either is told what it is, and it isn't counted.
 
@@ -19,7 +19,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/gen/spanish/words.ts`, `lexicon.ts` | What counts as the same word, and the words the page knows with what they mean in a sentence |
 | `src/gen/spanish/units/` | The lessons, three units a file |
 | `src/subjects/spanish/course.ts` | What makes this page's sittings its own: one try, ten in a practice |
-| `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the Java page: standings, sittings, tries, grades, saving, and the screens around a question |
+| `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the other lesson pages (`docs/lessons.md`): standings, sittings, tries, grades, saving, and the screens around a question |
 | `src/ui/spanish/` | The page's own parts: questions, Spanish marked as Spanish, reading aloud, accents from a plain keyboard |
 | `scripts/spanish-check/` | Forms and answers written by hand, which the tests hold the code to |
 

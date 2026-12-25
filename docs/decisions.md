@@ -1003,3 +1003,29 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **297. `¿Puedo tener…?` for “can I have” isn't counted, and says why:** people understand it, and it copies English. It had been called "right too".
 
 **298. Two readers disagree on two sentences.** `Mi hermano está más alto que yo` is right to one and wrong to the other, so it's said to be right and isn't counted. `Me alegra de que` was right to one. The other, and the page, say `me alegra que` or `me alegro de que`.
+
+## Money, Clear thinking, How computers work
+
+**299. Three subjects get a page each, as Java and Spanish did, and one quiet list opens all five.** Money (24 skills), Clear thinking (23) and How computers work (24). Today's "If you'd like more" has "Lessons" where it had Java and Spanish, so the row is one shorter, not three longer. The list has a line on each subject and what's next in it. `/java` and `/spanish` open as before, and it's all offered on the same rule as they were: after a first session, and not at bedtime.
+
+**300. One kit for the three.** Their questions are of the same kinds, so how one is written, made, judged and drawn is shared (`src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/`), on top of the page Java and Spanish share. A fourth subject like them is only its content. Java's and Spanish's own judges are untouched. The shared page learned three small things: a lesson can go well with more than one kind of question, a kind can have one try or two, and an answer can say its own step for the log.
+
+**301. The engine isn't touched, and `FOLD_VERSION` stays 14.** Its list of subjects already had a place for `logic.` and `cs.`, so those come back at 0.90 retention. It has none for `mo.`, so Money comes back at 0.85, as words and facts do: a little further apart. Adding it to the list would have changed how logs fold for one small gain.
+
+**302. How sure is kept as the step of the answer's own event:** 11 for 50%, up to 16 for 99%. The fold already counts right and wrong by step, so nothing new goes in the log. The page says how often they were right only once a group has 20 answers, in one plain line, with groups of two steps (50 and 60, 70 and 80, 90 and 99) so that 20 comes within reach.
+
+**303. Every yearly number of Money is in one dated file, `src/gen/money/year.ts`,** with the page it's from, and the page says "for 2026". The table of brackets is typed a second time in the checker, so one slip of the finger shows.
+
+**304. "No tax on tips" is taught as what it is.** For 2025 through 2028 up to $25,000 of tips can be deducted, and Social Security and Medicare still come off. So the lesson says tips are income and have to be reported, and doesn't say that they're taxed like pay.
+
+**305. A chart can start above zero.** The diagrams' bars and trend lines take a `base`, for the lessons on charts that mislead. What a screen reader hears says where the side starts. No other chart uses it.
+
+**306. Every made question is worked out twice.** Its checker sees only what's printed and goes another way: in cents, by counting up, by running a second CPU. 400 of each, at every run of the tests.
+
+**307. One of four is the last resort:** 8 of the 173 ways to ask in Money, 6 of 174 in How computers work and 33 of 259 in Clear thinking, which has few answers to type. A lint holds the choices to a length, a voice, and no words that give the right one away. The line that's off in a slip or an argument does most of that work.
+
+**308. Each fact has a line in `data/lessons/`,** in our own words with the page it was read on, and each question names the facts it stands on. A question marked `own` stands on nothing but itself. Official pages come first, and Wikipedia where there's nothing official, such as how a logic gate works. Something no page said was cut.
+
+**309. Only its writer has read it.** The facts were read on the web as they were written, and code checks the made questions, but no second person or reader has gone through the 412 written ones. `scripts/lessons-blind.ts` makes the packets for one.
+
+**310. Left out of this part:** state income tax by state, property tax, capital gains, retirement accounts, insurance and student loans; persuasion, business and public speaking; and code to write in How computers work, since Java has that. "I know this" asks three questions of the kinds that ask for the most, never one of four.

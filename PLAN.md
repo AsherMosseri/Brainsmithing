@@ -1249,7 +1249,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - School-aligned science, with the other sciences ahead.
 - AP social-science prep, geography and history.
 - Engineering.
-- How computers work.
+- How computers work. A first part, a page of 24 lessons, is in the app already (D299).
 - SAT/PSAT.
 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key.
@@ -1257,8 +1257,8 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Phase 6:**
 - Java/FTC coding with CheerpJ. A first part, a line at a time and without CheerpJ, is in the app already (D254).
 - The optional contest and research tracks the learner picks.
-- Money and all taxes.
-- Life lessons, critical thinking, business and persuasion, respect and clean speech, public speaking.
+- Money and all taxes. A first part, a page of 24 lessons with federal income tax for one adult filing alone, is in the app already (D299).
+- Critical thinking has a page of 23 lessons in the app already (D299). Life lessons, the rest of critical thinking, business and persuasion, respect and clean speech, public speaking.
 
 ## Verification
 
@@ -1550,3 +1550,9 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D276: An answer the page doesn't know isn't called wrong, and costs nothing the first time.
 - D277: A missing accent is right with a note, unless it makes another word.
 - D285: No second reader has gone over its Spanish yet.
+- D299: Money, Clear thinking and How computers work have a page each; "Lessons" on Today opens all five subjects.
+- D301: The engine isn't touched. Money comes back at 0.85 retention, the other two at 0.90.
+- D302: How sure an answer was is kept as its step; the page says how often it was right only after 20 in a group.
+- D303: Money's yearly numbers are in one dated file, for 2026.
+- D308: Each fact has a line in `data/lessons/` with the page it was read on.
+- D309: No second reader has gone over the 412 written questions yet.

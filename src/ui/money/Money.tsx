@@ -3,6 +3,7 @@
 
 import { MONEY } from '../../gen/money/index.ts'
 import { plainPage } from '../../subjects/plain/course.ts'
-import { plainScreen } from '../plain/Page.tsx'
+import { plainScreen } from '../plain/screen.tsx'
 
-export default plainScreen('money', 'Pay, taxes, prices, saving and borrowing, with made-up people and the real rules. The yearly numbers are for 2026.', plainPage('money', MONEY))
+const Money = plainScreen('money', 'Pay, taxes, prices, saving and borrowing, with made-up people and the real rules. The yearly numbers are for 2026.', plainPage('money', MONEY))
+export default Money

@@ -6,10 +6,11 @@ import { THINKING } from '../../gen/thinking/index.ts'
 import { plainPage } from '../../subjects/plain/course.ts'
 import { sureLines } from '../../subjects/plain/sure.ts'
 import { useDerived } from '../ctx.tsx'
-import { plainScreen } from '../plain/Page.tsx'
+import { plainScreen } from '../plain/screen.tsx'
 
 function Sure() {
   const lines = sureLines(useDerived())
   return lines.length > 0 && <div className="pn-tally">{lines.map((x) => <p key={x}>{x}</p>)}</div>
 }
-export default plainScreen('thinking', 'How to weigh what you’re told, and what you tell yourself. The people, studies and pages in it are made up, unless it says otherwise.', plainPage('thinking', THINKING), Sure)
+const Thinking = plainScreen('thinking', 'How to weigh what you’re told, and what you tell yourself. The people, studies and pages in it are made up, unless it says otherwise.', plainPage('thinking', THINKING), Sure)
+export default Thinking

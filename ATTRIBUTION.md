@@ -101,13 +101,14 @@ Runtime browser voices (Web Speech API) belong to the device and aren't redistri
 | Shakespeare, public-domain editions | Drama reading | Public domain | Planned |
 | Wikipedia (English and Spanish) | Fact-check grounding; any stored quote keeps its oldid link | CC BY-SA 4.0 | Planned |
 | Italian Wikipedia's false-friends glossary and article | About 150 verified Spanish–Italian false friends | CC BY-SA 4.0 | Planned |
-| SIFT (Mike Caulfield) | The critical-thinking strand | CC BY 4.0 | Planned |
 | MERLIN learner corpus | Italian anchor texts for the writing-grading evaluation (not shipped in the app) | CC BY-SA | Planned |
 | CEFR descriptors (Council of Europe) | Paraphrased, with a citation, in the language-writing rubric | Cited, not copied | Planned |
 | AHA/ARC 2024 and AHA 2025 first-aid guidance | Facts for first-aid items | Followed, not copied | Planned |
 | Wikipedia and Wiktionary | Consulted to check the trivia facts, page by page (`data/trivia/sources.json`) | Consulted only. No text is copied | In use now |
 | The FTC SDK's Javadoc and samples, and the FTC docs (FIRST) | Consulted for the names, signatures and behavior the Java page's FTC lessons use (`docs/java.md`) | Consulted only. No code or text is copied | In use now |
 | The conjugation models of the Real Academia Española (rae.es) | Consulted to check the Spanish page's own conjugator, 48 verbs (`docs/spanish.md`) | Consulted only. No text or table is copied | In use now |
+| Official pages for the three plain subjects (IRS, SSA, Labor, FTC, CFPB, FDIC, SEC, BLS, SBA; NIST, IETF, CISA, NASA, NOAA, USGS, Census), with MDN, OWASP, Git, PostgreSQL, a university textbook and Wikipedia | Consulted to check the facts in Money, Clear thinking and How computers work, page by page (`data/lessons/`) | Consulted only. No text is copied | In use now |
+| SIFT, by Mike Caulfield (hapgood.us) | The four moves for checking a source, in Clear thinking | CC BY 4.0. Credited in About, told in our own words | In use now |
 | NASA, NOAA, NIST, Wiktionary, Centro Virtual Cervantes | Consulted to verify facts in bank items | Consulted only. Nothing copyrighted is redistributed | Planned |
 | Arthur Benjamin's mental-math sequence; Vedic and Trachtenberg methods | The order and origin of mental-math techniques, written in the app's own words | Methods, credited | Planned |
 

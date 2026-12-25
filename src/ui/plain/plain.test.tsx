@@ -24,7 +24,7 @@ import Computers from '../computers/Computers.tsx'
 import { Ctx } from '../ctx.tsx'
 import Money from '../money/Money.tsx'
 import Thinking from '../thinking/Thinking.tsx'
-import { questionFor } from './Question.tsx'
+import { questionFor } from './screen.tsx'
 
 vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
 

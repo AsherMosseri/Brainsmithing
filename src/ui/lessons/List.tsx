@@ -2,30 +2,12 @@
 // Nothing here starts a lesson or counts anything. The subjects are fetched when
 // they're opened, not for this.
 
-import type { Screen } from '../../app/router.ts'
-import type { Derived } from '../../engine/fold.ts'
-import { nextOf } from '../../subjects/lessons/catalog.ts'
 import { useApp, useDerived } from '../ctx.tsx'
 import { useKeys } from '../play/keys.ts'
 import { Ask } from '../play/kit.tsx'
 import { Hint } from '../Session.tsx'
-import { TITLES } from './titles.ts'
+import { saysNext, SUBJECTS } from './subjects.ts'
 import './lessons.css'
-
-/** A new subject is one more line here, and its titles in titles.ts. */
-export const SUBJECTS: readonly { screen: Screen & keyof typeof TITLES; name: string; line: string }[] = [
-  { screen: 'java', name: 'Java', line: 'Writing Java from the first line, with robot code at the end.' },
-  { screen: 'spanish', name: 'Spanish', line: 'Grammar you use: whole sentences to type.' },
-  { screen: 'money', name: 'Money', line: 'Paychecks, taxes, prices, saving, borrowing and scams.' },
-  { screen: 'thinking', name: 'Clear thinking', line: 'Weighing claims, numbers, sources and choices.' },
-  { screen: 'computers', name: 'How computers work', line: 'From ones and zeros to web pages, passwords and AI.' },
-]
-
-export function saysNext(d: Derived, screen: keyof typeof TITLES): string {
-  const up = nextOf(TITLES[screen], d)
-  if (!up) return 'You’ve been through every lesson.'
-  return `${d.marks[up.id]?.started !== undefined ? 'Started' : 'Next'}: ${up.title}`
-}
 
 export default function LessonsList() {
   const { router } = useApp(), d = useDerived()

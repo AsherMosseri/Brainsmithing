@@ -9,12 +9,13 @@ import type { PlainPage, Sitting } from '../../subjects/plain/course.ts'
 import { Miss, Right } from '../icons.tsx'
 import { Blank } from '../lessons/box.tsx'
 import { QuestionFrame, RightNow, type Fill, type QuestionProps } from '../lessons/Question.tsx'
-import { coded, SceneView } from './Scene.tsx'
+import { coded } from './coded.tsx'
+import { SceneView } from './Scene.tsx'
 
 const HINTS = ['The idea', 'Where to look']
 const DO: Partial<Record<Kind, string>> = { wrong: 'Choose the line.', all: 'Choose every one that fits.', order: 'Press them in order. Press one again to take it back.', sure: 'True or false, and how sure are you?' }
 
-export const questionFor = (page: PlainPage) => function PlainQuestion(props: QuestionProps<Kind, Answer>) {
+export function Question({ page, ...props }: QuestionProps<Kind, Answer> & { page: PlainPage }) {
   const { s } = props, p = page.sit.problemNow(s)
   return (
     <QuestionFrame {...props} sit={page.sit} ask={coded(p.ask)} strange="" text={coded} keys={null} hintName={(i) => HINTS[i]}

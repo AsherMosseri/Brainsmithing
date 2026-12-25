@@ -3,9 +3,7 @@
 
 import { DiagramView } from '../../diagram/Diagram.tsx'
 import type { Scene } from '../../gen/plain/kit.ts'
-
-/** Words with code in them, marked by backticks. */
-export const coded = (s: string) => s.split('`').map((x, i) => (i % 2 ? <code key={i} className="pn-code">{x}</code> : x))
+import { coded } from './coded.tsx'
 
 /** `label` names the table for a screen reader. */
 export function SceneView({ scene, label }: { scene: Scene; label: string }) {

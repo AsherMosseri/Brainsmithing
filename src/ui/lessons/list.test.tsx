@@ -18,7 +18,8 @@ import { GRAPH } from '../../subjects/graph.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import { Ctx } from '../ctx.tsx'
-import LessonsList, { saysNext, SUBJECTS } from './List.tsx'
+import LessonsList from './List.tsx'
+import { saysNext, SUBJECTS } from './subjects.ts'
 import { TITLES } from './titles.ts'
 
 vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))

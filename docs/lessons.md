@@ -1,0 +1,93 @@
+# The lesson pages
+
+Five subjects have a page of their own: Java (`docs/java.md`), Spanish (`docs/spanish.md`), Money (`docs/money.md`), Clear thinking (`docs/thinking.md`) and How computers work (`docs/computers.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has a line on each subject and says what's next in it. `/java` and `/spanish` open as they did.
+
+None of them touches the day's session. No plan reads their cards, no setting turns them on, nothing is locked, and nothing counts days or points.
+
+## Where things are
+
+| Files | What they hold |
+|---|---|
+| `src/subjects/lessons/catalog.ts` | The rules every page shares: where a skill stands, what's next, what's due, what a lesson asks, what an answer leaves in the log |
+| `src/subjects/lessons/sitting.ts` | A sitting: tries, hints, leaving and coming back |
+| `src/ui/lessons/Lessons.tsx`, `Question.tsx` | The page and the screen around a question |
+| `src/ui/lessons/Door.tsx` | Fetches a page the first time it opens |
+| `src/ui/lessons/List.tsx`, `subjects.ts`, `titles.ts` | The Lessons page, its line for each subject, and every lesson's name |
+| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What Money, Clear thinking and How computers work share: how a question is written, made, judged and drawn |
+| `src/gen/plain/subjects.ts` | The little the main file knows of those three: names, prefixes, versions |
+| `data/lessons/*.json` | What each fact rests on, with the page it was read on. The app doesn't ship it |
+| `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
+
+The main file grew by 2.6 KB. Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
+
+## The kinds of question in the three plain subjects
+
+| Kind | What it asks | Tries |
+|---|---|---|
+| `number` | A number to type | 2 |
+| `word` | A word or a short code to type | 2 |
+| `order` | Steps to put in order | 1 |
+| `all` | Every one that holds, of four to six | 1 |
+| `wrong` | The line that's off, in a slip, a receipt, an argument | 1 |
+| `sure` | True or false, and how sure: 50 to 99% | 1 |
+| `predict` | What will happen, then what does | 1 |
+| `choose` | One of four | 1 |
+
+Every answer says why in a line or two, right or not. A pick has one try, since the answer is on the screen. Something typed has two. An answer a cent off, or a percent typed as a decimal, is said and not counted.
+
+A lesson asks six or so, each kind once before any comes twice. "I know this" asks three, never one of four.
+
+## How a question is written
+
+In a unit's file, one after another, as lines:
+
+```
+@wrong rent own
+| Rent | $900
+| Food | $300
+| Total | $1,300
+? Which line is off?
+- Rent ~ Nothing here says so.
+- Food ~ Nothing here says so.
+= Total
+> $900 + $300 is $1,200.
+```
+
+| A line starting | Is |
+|---|---|
+| `@kind name fact fact` | A new question, its name in its skill, and the facts it stands on. `own` is one made up here that rests on nothing but itself |
+| nothing | The situation, in words |
+| `\|` | A row of a slip, a receipt or a source card |
+| `` ` `` and a space | A line of code |
+| `?` | What's asked. For `sure`, the claim |
+| `=` | Right. For `sure`, true or false. For `number`, the number and its unit |
+| `&` | Another way to type the word |
+| `-` … `~` | A wrong one, and what's said to someone who took it |
+| `+` | A step, in its right place |
+| `<` | What happens, for `predict` |
+| `^` | A second hint |
+| `>` | Why |
+
+Questions with numbers are made by code: a name and a function of the random numbers, in the skill's `make`. Each one needs a checker of the same name in the subject's `check.ts`, which sees only what's printed and gets the answer another way.
+
+## How to add a subject
+
+1. Write its units in `src/gen/<subject>/units/`, with `skill()` from `src/gen/plain/kit.ts`. 20 to 24 skills in five or six units. An id goes in the log, so it's never renamed.
+2. Join them in `index.ts` with `bankOf`, write `check.ts`, and test both with `checkBank` from `src/gen/plain/check/checks.ts`.
+3. Put each fact in `data/lessons/<subject>.json`, in your own words, with the page you read it on.
+4. Add the subject to `src/gen/plain/subjects.ts`, its page to `src/ui/<subject>/`, a door in `src/ui/lessons/Door.tsx`, a path in `src/app/router.ts`, a case and a title in `src/ui/App.tsx`, and a line in `src/ui/lessons/subjects.ts` with its titles in `titles.ts`.
+5. When a skill's questions change after it has shipped, raise its version in `src/gen/plain/subjects.ts`.
+
+A subject whose questions need a judge of their own, as Java's and Spanish's do, writes its own `Course` (`catalog.ts`) and hands `LessonsPage` its question.
+
+## What the tests hold every written question to
+
+- Three kinds or more a skill, and twelve different questions or more.
+- An idea of 80 words at most. Short sentences, American spelling, and nobody called he or she.
+- One of four has exactly four, a reason for each wrong one, and never "all of the above".
+- The right one isn't given away: it isn't much longer than the others, it isn't the only careful one, it doesn't repeat a word of the question that the others lack, and "always" and "never" aren't only in wrong ones.
+- The line that's off can be anywhere. "Every one that holds" can be one, two, three or more.
+- Every made question comes out the same when it's worked out again from what's printed, 400 times over.
+- Every fact a question names has a source, and no source is left over.
+
+They can't tell whether a wrong answer is one someone would really give, or whether a second one is right too. That takes a reader: `node scripts/lessons-blind.ts <packets> <keys> [everything] [seed]`.
