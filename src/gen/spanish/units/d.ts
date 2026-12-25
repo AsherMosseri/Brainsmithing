@@ -58,7 +58,7 @@ export const LATER: Unit = {
         'She said she would come. = (ella) dijo que [«vendría¦venir¦venirá»|iba a venir] # What was still ahead, seen from the past: `vendría`.',
         'My parents would never let me go alone. = mis [papás|padres] nunca me «dejarían¦dejar¦dejarán» ir [solo|sola] # `Dejarán` is they will.',
       ],
-      change: ['Make it more polite. | ¿Me puedes traer agua? | ¿[me podrías traer|podrías traerme|me traerías|me pudieras traer|pudieras traerme] [agua|un poco de agua]? # `Podrías`.', 'Make it more polite. | Quiero un café. | [me gustaría|quisiera|querría] un café # `Me gustaría`, or `quisiera`.', 'Make it what you would do. | Hablo con el maestro. | hablaría con el maestro # `Hablaría`.'],
+      change: ['Make it more polite. | ¿Me puedes traer agua? | ¿[me podrías traer|podrías traerme|me traerías|me pudieras traer|pudieras traerme|me puede traer|puede traerme|me podría traer|podría traerme] [agua|un poco de agua]? # `Podrías`.', 'Make it more polite. | Quiero un café. | [me gustaría|quisiera|querría] un café # `Me gustaría`, or `quisiera`.', 'Make it what you would do. | Hablo con el maestro. | hablaría con el maestro # `Hablaría`.'],
       drill: { tense: 'cond', verbs: ['ir | a la playa todos los días | would go to the beach every day', 'comer | tacos todos los días | would eat tacos every day', 'hacer | lo mismo | would do the same thing', 'salir | más temprano | would leave earlier', 'tener | más cuidado | would be more careful'] },
     },
   ],
@@ -121,7 +121,7 @@ export const SUBJUNCTIVE: Unit = {
         'I like it when you say that. = me gusta [que «digas¦decir¦dices»|cuando dices] eso # Liking what someone does: `digas`.',
         'I hope my team wins. = [[espero|ojalá] que «gane¦ganar¦gana» mi equipo|[espero|ojalá] que mi equipo gane|ojalá gane mi equipo|ojalá mi equipo gane] # Hoping: `gane`.',
       ],
-      change: ['Say you hope so. | Mi hermana llega temprano. | [espero que|ojalá que|ojalá] [mi hermana llegue temprano|llegue temprano mi hermana|llegue temprano] # `Llegue`, with a u.', 'Say you’re glad. | Estás bien. | [me alegra|me alegro de|me alegro|qué bueno|estoy [feliz|contento|contenta] de|me da gusto] que estés bien # `Estés`.', 'Say you hope so. | El examen es fácil. | [espero que|ojalá que|ojalá] el examen sea fácil # `Sea`.', 'Say you hope so. | Hay lugar para todos. | [espero que|ojalá que|ojalá] haya lugar para todos # `Hay` turns into `haya`.'],
+      change: ['Say you hope so. | Mi hermana llega temprano. | [espero que|ojalá que|ojalá] [mi hermana llegue temprano|llegue temprano mi hermana|llegue temprano] # `Llegue`, with a u.', 'Say you’re glad. | Estás bien. | [me alegra|me alegro de|me alegro|qué bueno|estoy [feliz|contento|contenta] de|me da gusto] que estés bien ~ qué bueno que estás bien # `Estés`.', 'Say you hope so. | El examen es fácil. | [espero que|ojalá que|ojalá] el examen sea fácil # `Sea`.', 'Say you hope so. | Hay lugar para todos. | [espero que|ojalá que|ojalá] haya lugar para todos # `Hay` turns into `haya`.'],
       means: ['Is Diego here? | Me alegra que Diego esté aquí. | Yes, and I’m glad | It isn’t known # The subjunctive comes from the feeling, not from doubt.', 'Is Diego here? | Ojalá que Diego esté aquí. | It isn’t known | Yes, and I’m glad # `Ojalá` is only hoping.'],
     },
     {

@@ -211,6 +211,7 @@ const VERB_PAIRS: readonly (readonly [string, string, RegExp?])[] = [
 /** Longer names for one thing, tried in this order on what's between two spaces. Written without accents. */
 const PHRASES: readonly (readonly [RegExp, string])[] = ([
   ['mis amig[oa]s y yo', 'nosotros'], ['mi amiga lucia', 'lucía'],
+  ['a que horas', 'a qué hora'], ['(tu|mi|su) cumple(?! años)', '$1 cumpleaños'],
   ['telefono celular', 'celular'], ['por favor', ''], ['(una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?: y)? treinta', '$1 y media'], ['(una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)(?: y)? quince', '$1 y cuarto'],
   ['(en|a|de) la casa', '$1 casa'], ['adonde', 'a dónde'],
   ['ayer (?:en|por) la noche', 'anoche'], ['(?:en|por|de) las? (mañana|tarde|noche)s?', 'en la $1'], ['hoy en la (mañana|tarde|noche)', 'esta $1'],

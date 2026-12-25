@@ -716,3 +716,538 @@ miss: no ve sin mí
 ~ es.g.telling | Ana:
 right: ella dijo que tenía hambre
 unsure: él dijo que tenía hambre
+
+# Good Spanish the page wasn’t written for. None of it is called wrong: right, or right and not counted, or asked about.
+= es.g.present | We live near
+unsure: vivimos cerca de un parque
+unsure: nosotros vivimos por el parque
+= es.g.present | What do you eat
+unsure: ¿qué comes en la mañana?
+unsure: ¿qué desayunas normalmente?
+= es.g.stems | Can you help
+right: ¿puedes ayudarme por favor?
+unsure: ¿me echas una mano?
+= es.g.stems | My dog
+unsure: mi perro duerme encima de mi cama
+unsure: el perro mío duerme en mi cama
+= es.g.yo | I do my homework
+unsure: hago mis tareas en la cocina
+unsure: yo hago la tarea en mi cocina
+= es.g.yo | I know a good place
+unsure: sé dónde hay un buen lugar para comer
+unsure: conozco un lugar muy bueno para comer
+= es.g.ser | The party
+unsure: la fiesta es en casa de mi hermano
+unsure: la fiesta será en mi casa
+unsure: la fiesta va a ser en mi casa
+= es.g.ser | My neighbor
+right: mi vecino es doctor
+unsure: mi vecina trabaja de doctora
+= es.g.estar | My parents aren’t
+unsure: mis padres no se encuentran en casa
+unsure: mis papás no están
+right: mis padres no están en la casa
+= es.g.hay | There’s a problem
+unsure: tengo un problema con mi computadora
+unsure: mi computadora tiene un problema
+unsure: existe un problema con mi computadora
+= es.g.gender | Wash your hands
+unsure: lávate tus manos
+unsure: lávate bien las manos
+= es.g.agreement | It was a good day
+unsure: fue un día bueno
+unsure: el día fue bueno
+unsure: estuvo bien el día
+= es.g.agreement | There are a lot of new people
+unsure: hay muchísima gente nueva
+unsure: hay bastante gente nueva
+= es.g.article | We have practice
+unsure: los martes hay práctica
+right: nosotros tenemos entrenamiento los martes
+right: tenemos práctica todos los martes
+= es.g.gustar | They like swimming
+right: a ellas les gusta nadar y correr
+unsure: les gusta la natación y correr
+= es.g.like-gustar | I love this song
+right: amo esta canción
+right: esta canción me encanta
+unsure: me gusta mucho esta canción
+unsure: adoro esta canción
+= es.g.like-gustar | How much money
+unsure: ¿cuánto dinero tienes todavía?
+unsure: ¿cuánta plata te queda?
+unsure: ¿cuánto te queda de dinero?
+= es.g.going-to | What are you going
+form: ¿qué harás este fin de semana?
+right: ¿qué vas a hacer el fin?
+unsure: ¿qué planes tienes para el fin de semana?
+= es.g.have-to | You should sleep
+unsure: deberías de dormir más
+unsure: tienes que dormir más
+unsure: debes de dormir más
+unsure: te hace falta dormir más
+= es.g.have-to | We have to finish
+unsure: hoy debemos terminar esto
+right: tenemos que acabar esto hoy
+unsure: hay que terminar esto hoy
+= es.g.just | It started to rain
+right: comenzó a llover
+unsure: se puso a llover
+unsure: se soltó a llover
+= es.g.doing | It’s raining
+form: llueve
+unsure: está cayendo lluvia
+= es.g.time-span | How long have you been
+right: ¿cuánto tiempo llevas acá?
+unsure: ¿desde hace cuánto estás aquí?
+unsure: ¿cuántas horas llevas aquí?
+= es.g.direct | The book?
+unsure: ¿el libro? se me quedó en la casa
+unsure: ¿el libro? lo olvidé en casa
+= es.g.indirect | My dad bought
+unsure: mi papá nos invitó un helado
+unsure: nuestro papá nos compró helado
+right: mi padre nos compró helado
+= es.g.double | She gave them
+unsure: ella nos las entregó
+right: nos las dio ella
+= es.g.pronoun-place | Nobody helped
+unsure: no nos ayudó nadie
+right: a nosotros nadie nos ayudó
+= es.g.routine | I get up
+unsure: me levanto a las seis de la mañana
+unsure: me despierto a las seis
+unsure: me paro a las seis
+= es.g.change-verbs | She got mad
+right: ella se enfadó conmigo
+unsure: se molestó conmigo
+unsure: se puso enojada conmigo
+= es.g.slipped | I dropped my phone
+unsure: se me cayó el teléfono al suelo
+form: tiré el celular
+= es.g.preterite | They sold
+form: han vendido su casa
+unsure: vendieron la casa
+unsure: ellos vendieron la casa de ellos
+= es.g.preterite-stems | My dad read
+unsure: mi papá leyó el libro completo
+unsure: mi papá se leyó todo el libro
+unsure: mi papá leyó todo el libro entero
+= es.g.preterite-strong | We were at the beach
+unsure: pasamos todo el día en la playa
+= es.g.fui | It was a very long
+unsure: el día fue muy largo
+unsure: fue un largo día
+= es.g.imperfect | It was three
+unsure: eran las tres de la tarde
+right: eran las 3
+unsure: eran las tres en punto
+= es.g.ago | I bought it
+right: hace un mes que lo compré
+unsure: lo compré el mes pasado
+unsure: la compré hace un mes
+= es.g.por-para | We walked through
+unsure: caminamos en el parque
+unsure: caminamos a través del parque
+unsure: nos paseamos por el parque
+= es.g.compare | This one is better
+right: este está mejor
+right: esta es mejor
+unsure: este de aquí es mejor
+= es.g.know | How did you find out
+unsure: ¿cómo te diste cuenta?
+unsure: ¿y cómo lo supiste?
+= es.g.ask | Can I ask you
+unsure: ¿puedo preguntarte una cosa?
+unsure: ¿me dejas hacerte una pregunta?
+= es.g.negatives | I don’t have any
+right: no tengo preguntas
+unsure: no tengo ninguna duda
+= es.g.command-tu | Be careful
+unsure: cuidado
+unsure: cuídate
+unsure: ve con cuidado
+= es.g.command-tu | Do your homework
+unsure: ponte a hacer la tarea
+unsure: haz tus tareas
+= es.g.command-not | Don’t be late
+unsure: no vengas tarde
+unsure: no te tardes
+unsure: no llegues atrasado
+= es.g.command-usted | Excuse me, tell me
+unsure: disculpe, ¿cuál es su nombre?
+unsure: discúlpeme, dígame su nombre
+= es.g.have-done | I’ve never been
+form: nunca fui a Nueva York
+right: yo nunca he ido a Nueva York
+unsure: no conozco Nueva York
+= es.g.future | It won’t be easy
+right: no va a ser fácil
+unsure: eso no será fácil
+unsure: no será nada fácil
+= es.g.would | Could you help
+note: ¿podría ayudarme?
+unsure: ¿me ayudarías?
+form: ¿me puedes ayudar?
+= es.g.doubt | I doubt they
+unsure: dudo que les dé tiempo
+unsure: no creo que tengan tiempo
+= es.g.feelings | I hope my team
+right: espero que gane mi equipo
+unsure: espero que mi equipo salga ganando
+= es.g.when-so-that | Call me when
+right: márcame cuando llegues a tu casa
+unsure: llámame al llegar a casa
+unsure: llámame en cuanto llegues a casa
+= es.g.connectors | It was raining
+right: estaba lloviendo así que nos quedamos en casa
+unsure: como llovía, nos quedamos en casa
+unsure: nos quedamos en casa porque llovía
+= es.g.ordering | How much
+unsure: ¿cuánto le debo?
+unsure: ¿cuánto cuesta esto?
+unsure: ¿a cuánto está?
+= es.g.directions | I’m lost
+right: me perdí
+unsure: ando perdido
+= es.g.repeat | What does this
+unsure: ¿qué es lo que quiere decir esta palabra?
+unsure: ¿cuál es el significado de esta palabra?
+= es.g.disagree | I agree
+unsure: yo también pienso como tú
+note: estoy de acuerdo con usted
+unsure: pienso igual que tú
+= es.g.telling | It was the best
+unsure: ese fue el mejor día del verano
+unsure: era el mejor día del verano
+= es.g.present | I don’t under
+right: no comprendo la pregunta
+unsure: la pregunta no la entiendo
+unsure: no le entiendo a la pregunta
+= es.g.present | I read before
+unsure: siempre leo antes de dormir
+unsure: leo antes de ir a dormir
+= es.g.stems | We want to win
+right: nosotros queremos ganar
+unsure: tenemos ganas de ganar
+= es.g.yo | I hear music
+unsure: se oye música en la calle
+right: escucho música en la calle
+unsure: oigo la música en la calle
+= es.g.ser | These books
+unsure: estos libros me pertenecen
+unsure: esos libros son míos
+= es.g.estar | Where are my
+unsure: ¿dónde quedaron mis zapatos?
+right: mis zapatos, ¿dónde están?
+= es.g.estar | Are you ready
+right: ¿ya estás listo?
+right: ¿estás preparado?
+= es.g.ser-estar | My brother is tall
+unsure: mi hermano mide mucho
+unsure: mi hermano es muy alto
+= es.g.article | Mrs. Ortiz
+unsure: la señora Ortiz es vecina mía
+unsure: la Sra. Ortiz es mi vecina
+= es.g.gustar | Did you like the movie
+right: ¿te gustó la peli?
+unsure: ¿qué te pareció la película?
+= es.g.like-gustar | My brother doesn’t
+right: a mi hermano no le importa
+unsure: a mi hermano le vale
+= es.g.going-to | My cousins are going
+form: mis primos nos visitarán en junio
+unsure: mis primos van a venir a visitarnos en junio
+= es.g.have-to | I have to leave
+right: ya me tengo que ir
+form: debo irme
+unsure: me tengo que salir
+= es.g.just | Stop yelling
+unsure: no grites más
+unsure: para de gritar
+unsure: ya no grites
+= es.g.time-span | I’ve lived here
+right: vivo aquí desde junio
+unsure: llevo aquí desde junio
+unsure: estoy viviendo aquí desde junio
+= es.g.direct | I don’t believe
+unsure: no me lo creo
+unsure: no puedo creerlo
+= es.g.personal-a | We saw Elena
+unsure: vimos a Elena por el parque
+right: la vimos a Elena en el parque
+unsure: nos encontramos a Elena en el parque
+= es.g.indirect | What did they give
+unsure: ¿qué te dieron de cumpleaños?
+right: ¿qué te regalaron en tu cumple?
+= es.g.double | Who told you
+unsure: ¿quién te dijo?
+unsure: ¿eso quién te lo dijo?
+= es.g.pronoun-place | I’m doing it
+right: ya lo estoy haciendo
+unsure: estoy en eso
+= es.g.change-verbs | We got lost
+unsure: nos extraviamos
+unsure: estamos perdidos
+= es.g.slipped | I had an idea
+unsure: me vino una idea
+unsure: se me vino una idea
+= es.g.preterite | What time did you
+right: ¿a qué horas te levantaste?
+unsure: ¿a qué hora te despertaste?
+= es.g.preterite-spelling | I paid for
+unsure: yo pagué por la pizza
+unsure: pagué las pizzas
+= es.g.preterite-stems | He repeated
+unsure: volvió a hacer la pregunta
+unsure: repitió su pregunta
+= es.g.preterite-strong | They brought
+unsure: trajeron el perro
+unsure: ellos trajeron a su perrito
+= es.g.fui | He saw us
+unsure: nos miró en la tienda
+unsure: él nos vio en el súper
+= es.g.imperfect | We used to live
+right: solíamos vivir cerca del mar
+unsure: vivíamos por el mar
+unsure: vivíamos cerca de la playa
+= es.g.two-pasts | I was walking home
+unsure: iba para mi casa cuando vi un accidente
+right: iba camino a casa cuando vi un accidente
+= es.g.ago | We moved here
+unsure: llevamos dos años aquí
+unsure: nos cambiamos de casa hace dos años
+= es.g.por-para | I bought it for
+unsure: me costó veinte dólares
+unsure: lo compré en veinte dólares
+= es.g.compare | He reads more
+unsure: lee más de lo que yo leo
+right: él lee más que yo
+= es.g.know | Do you know what time
+unsure: ¿sabes la hora?
+unsure: ¿qué hora es?
+= es.g.negatives | Nobody came
+unsure: no vino ninguna persona
+unsure: ninguno vino
+= es.g.command-tu | Wait for me
+unsure: aguántame
+right: espérame tantito
+= es.g.command-not | Don’t say any
+unsure: no digas ni una palabra
+unsure: no digas absolutamente nada
+= es.g.command-usted | Don’t run
+unsure: niños, no corran
+unsure: no anden corriendo
+= es.g.command-pronouns | Sit down
+unsure: toma asiento
+form: siéntese
+= es.g.have-done | Have you seen
+unsure: ¿has visto mis gafas?
+unsure: ¿no has visto mis lentes?
+right: ¿viste mis lentes?
+= es.g.future | They’ll come
+right: van a venir si pueden
+unsure: ellos vendrán si es posible
+= es.g.would | It would be
+unsure: mejor esperamos
+unsure: sería mejor si esperamos
+= es.g.want-you-to | I need you
+unsure: necesito que me pongas atención
+unsure: tienes que escucharme
+= es.g.doubt | I’m sure
+unsure: seguro que viene
+right: estoy segura que él viene
+unsure: de seguro viene
+= es.g.feelings | It bothers me
+right: me molesta que hagan tanto ruido
+unsure: no me gusta que hagan tanto ruido
+unsure: me fastidia que hagan tanto ruido
+= es.g.when-so-that | We’ll wait
+unsure: nos esperamos hasta que lleguen
+unsure: vamos a esperar a que vengan
+= es.g.accents | When is your
+unsure: ¿cuándo cumples?
+unsure: ¿qué día cumples años?
+= es.g.connectors | It isn’t Monday
+unsure: no es lunes, es martes
+unsure: hoy no es lunes, sino martes
+= es.g.ordering | We’re ready
+right: ya estamos listos para pedir
+unsure: estamos listos para ordenar nuestra comida
+unsure: ya podemos ordenar
+= es.g.directions | Go straight
+right: siga recto
+unsure: váyase derecho
+unsure: camine derecho
+= es.g.repeat | I didn’t under
+unsure: no comprendí la última parte
+unsure: no entendí lo último
+= es.g.disagree | Thanks, but
+unsure: gracias, pero hoy no se puede
+unsure: hoy no puedo, gracias
+= es.g.telling | Nobody said
+unsure: nadie dijo una palabra
+unsure: no dijo nadie nada
+~ es.g.present | Mis primos viven
+right: nosotros vivimos en Texas
+right: mis amigos y yo vivimos en Texas
+~ es.g.stems | Mi hermano duerme
+right: yo duermo en el sofá
+~ es.g.yo | Mi hermano sale
+right: yo salgo temprano
+right: salgo temprano yo
+~ es.g.agreement | El perro es blanco
+right: los perros son blancos
+unsure: mis perros son blancos
+unsure: esos perros son blancos
+~ es.g.agreement | Es un carro nuevo
+right: es una casa nueva
+right: es una nueva casa
+~ es.g.agreement | Son unos
+right: es un chico muy amable
+right: él es un chico muy amable
+right: es una chica muy amable
+~ es.g.agreement | Mi maestro
+right: mi maestra está cansada
+right: mi profesora está cansada
+~ es.g.gustar | Me gusta tu perro
+right: me gustan tus perros
+right: a mí me gustan los perros
+unsure: me gustan mucho los perros
+~ es.g.like-gustar | Nos encanta
+right: a mis papás les encanta la playa
+right: a mis padres les encanta la playa
+right: les encanta la playa a mis papás
+~ es.g.going-to | Voy a jugar
+right: vamos a jugar en la tarde
+right: mis amigos y yo vamos a jugar en la tarde
+~ es.g.just | Leo el
+right: vuelvo a leer el mensaje
+unsure: lo leo otra vez
+unsure: estoy volviendo a leer el mensaje
+~ es.g.doing | Leo un
+right: estoy leyendo un libro
+right: ahora mismo estoy leyendo un libro
+form: ahora leo un libro
+~ es.g.time-span | Estoy esperando
+right: llevo una hora esperando
+unsure: he esperado una hora
+~ es.g.direct | Veo la
+right: la veo en la noche
+right: por la noche la veo
+right: la veo por las noches
+~ es.g.personal-a | Busco mi
+right: busco a mi hermano
+right: estoy buscando a mi hermano
+~ es.g.indirect | Te escribo
+right: les escribo cada semana
+right: les escribo a mis abuelos cada semana
+note: le escribo a mis abuelos cada semana
+~ es.g.double | Le di el
+right: se lo di
+right: se lo di a Ana
+right: se lo di a ella
+~ es.g.pronoun-place | Lo voy
+right: voy a hacerlo
+~ es.g.routine | Ana se
+right: me levanto temprano
+right: yo me levanto temprano
+~ es.g.change-verbs | Me perdí
+right: nos perdimos en el centro
+right: nosotros nos perdimos en el centro
+~ es.g.slipped | Se me perdió
+right: se me perdieron las llaves
+right: se me perdieron mis llaves
+unsure: perdí las llaves
+~ es.g.preterite | Hoy desayuno
+right: ayer desayuné temprano
+right: desayuné temprano
+right: desayuné temprano ayer
+~ es.g.preterite-stems | Pedí un
+right: Marcos pidió un jugo
+right: él pidió un jugo
+right: pidió un jugo
+~ es.g.preterite-strong | Tenemos
+right: ayer tuvimos examen
+right: tuvimos examen
+right: tuvimos un examen ayer
+~ es.g.imperfect | Vamos a
+right: antes íbamos a la playa los domingos
+right: solíamos ir a la playa los domingos
+right: íbamos a la playa todos los domingos
+~ es.g.two-pasts | Ayer comí
+right: los viernes comía pizza
+right: todos los viernes comía pizza
+unsure: siempre comía pizza los viernes
+right: cada viernes comía pizza
+~ es.g.ago | Comí
+right: comí hace una hora
+right: hace una hora comí
+~ es.g.compare | Diego es
+right: Diego es el más rápido de la clase
+right: es el más rápido de su clase
+unsure: Diego es el chico más rápido de la clase
+~ es.g.negatives | Hay alguien
+right: no hay nadie en la puerta
+right: en la puerta no hay nadie
+~ es.g.negatives | Compré
+right: no compré nada
+right: nada compré
+~ es.g.command-tu | Tienes que esperar
+right: espera
+right: espera un momento
+~ es.g.command-usted | Repite
+right: repita la pregunta
+right: repita la pregunta, por favor
+~ es.g.command-pronouns | Dáselo
+right: no se lo des a Marcos
+unsure: no se lo des
+~ es.g.have-done | Como sushi
+right: nunca he comido sushi
+right: yo nunca he comido sushi
+~ es.g.future | Vivimos
+right: viviremos en otra ciudad
+right: el próximo año viviremos en otra ciudad
+form: el año que viene vamos a vivir en otra ciudad
+~ es.g.would | ¿Me puedes
+right: ¿me podrías traer agua?
+right: ¿me traerías agua, por favor?
+right: ¿me puede traer agua?
+right: ¿me puedes traer agua, por favor?
+~ es.g.want-you-to | Quieren jugar
+right: quieren que juguemos
+right: ellos quieren que nosotros juguemos
+~ es.g.doubt | Tienen razón
+right: es posible que tengan razón
+form: tal vez tienen razón
+right: quizá tengan razón
+~ es.g.feelings | Estás bien
+right: me alegra que estés bien
+form: qué bueno que estás bien
+~ es.g.when-so-that | Cuando termino
+right: cuando termine, voy a descansar
+right: mañana, cuando termine, descansaré
+~ es.g.connectors | Me voy
+right: me voy porque es tarde
+right: porque es tarde me voy
+~ es.g.connectors | No es café
+right: no es café sino té
+right: no es café, sino té
+~ es.g.ordering | Quiero un jugo
+right: quisiera un jugo de naranja
+right: ¿me da un jugo de naranja?
+right: quiero un jugo de naranja, por favor
+~ es.g.directions | Doble
+right: doble a la izquierda
+unsure: a la izquierda
+~ es.g.repeat | ¿Me explicas
+right: ¿me explica esto?
+right: ¿me puede explicar esto?
+~ es.g.disagree | Es muy caro
+right: me parece que es muy caro
+unsure: me parece muy caro
+right: a mí me parece que es muy caro
+~ es.g.telling | Diego: No
+right: Diego dijo que no quería ir
+right: me dijo que no quería ir
+form: dijo Diego que no quiere ir

@@ -35,7 +35,7 @@ export const PRESENT: Unit = {
         'My dog sleeps on my bed. = mi [perro|perra] «duerme¦dormir¦dorme» en mi cama # `dormir`: o turns into ue.',
         'I sleep in on Saturdays. = {los sábados} [«duermo¦dormir¦dormo» hasta tarde|me levanto tarde] # `Dormir hasta tarde` is to sleep in. `Dormir tarde` would be going to sleep late.',
         'I always order tacos. = siempre «pido¦pedir¦pedo» tacos # `pedir`: e turns into i.',
-        'Do you remember her name? = ¿[«recuerdas¦recordar¦recordas» [su nombre|el nombre de ella|cómo se llama]|te acuerdas de [su nombre|cómo se llama]]? # `recordar`: o turns into ue.',
+        'Do you remember her name? = ¿[«recuerdas¦recordar¦recordas» [su nombre|el nombre de ella|cómo se llama]|te acuerdas de su nombre|te acuerdas (de) cómo se llama]? # `recordar`: o turns into ue.',
         'We can’t go today. = {hoy} no «podemos¦poder¦puedemos» ir # With nosotros the vowel stays: `podemos`.',
         'How much do these sneakers cost? = ¿cuánto «cuestan¦costar¦costan» estos tenis? # `costar`: o turns into ue.',
       ],
@@ -185,7 +185,7 @@ export const NOUNS: Unit = {
         'We live in a white house. = vivimos en una casa «blanca¦blanco¦blanco» # The color goes after the noun, and matches it.',
         'That’s a great idea. = [es una|esa es una|qué] «gran¦grande¦grande» idea # Before a noun, `grande` is `gran`, and means great.',
       ],
-      change: ['Now there are two or more. | El perro es blanco. | [los|los dos|unos] perros son blancos # Everything changes: `los`, `son`, `blancos`.', 'Now it’s a house. | Es un carro nuevo. | es una casa nueva # `Casa` is feminine.', 'Now there’s only one. | Son unos chicos muy amables. | es un chico muy amable # `Amable` only loses its s.', 'Say it about a woman. | Mi maestro está cansado. | mi maestra está cansada # Both change to -a.'],
+      change: ['Now there are two or more. | El perro es blanco. | [los|los dos|unos] perros son blancos # Everything changes: `los`, `son`, `blancos`.', 'Now it’s a house. | Es un carro nuevo. | es una [casa nueva|nueva casa] # `Casa` is feminine.', 'Now there’s only one. | Son unos chicos muy amables. | (él) es un chico muy amable # `Amable` only loses its s.', 'Say it about a woman. | Mi maestro está cansado. | mi maestra está cansada # Both change to -a.'],
     },
     {
       id: 'es.g.article', title: 'The “the” that English leaves out',

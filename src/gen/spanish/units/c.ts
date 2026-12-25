@@ -61,7 +61,7 @@ export const PAST: Unit = {
         'He repeated the question. = (él) «repitió¦repetir¦repetió» la pregunta # `Repetir` changes for él: `repitió`.',
         'Nobody believed the story. = nadie «creyó¦creer¦creió» la historia # Between vowels, y: `creyó`.',
       ],
-      change: ['Say it about Marcos. | Pedí un jugo. | Marcos pidió un jugo # `Pidió`, with an i.', 'Say it about my friends. | Anoche dormimos en el carro. | {[anoche|]} mis amigos durmieron en el carro # `Durmieron`, with a u.', 'Say it about Elena. | Leí el mensaje. | [Elena|ella|] leyó el mensaje # `Leyó`, with a y.', 'Say it about yourself. | Diego siguió las instrucciones. | seguí las instrucciones # With yo nothing changes: `seguí`.'],
+      change: ['Say it about Marcos. | Pedí un jugo. | [Marcos|él|] pidió un jugo # `Pidió`, with an i.', 'Say it about my friends. | Anoche dormimos en el carro. | {[anoche|]} mis amigos durmieron en el carro # `Durmieron`, with a u.', 'Say it about Elena. | Leí el mensaje. | [Elena|ella|] leyó el mensaje # `Leyó`, with a y.', 'Say it about yourself. | Diego siguió las instrucciones. | seguí las instrucciones # With yo nothing changes: `seguí`.'],
       drill: { tense: 'pret', verbs: ['dormir | muy bien | slept very well', 'pedir | ayuda | asked for help', 'seguir | el mapa | followed the map', 'leer | todo el artículo | read the whole article', 'oír | la noticia | heard the news'] },
     },
     {
@@ -82,7 +82,7 @@ export const PAST: Unit = {
         'We were at the beach all day. = «estuvimos¦estar¦estamos» {todo el día} en la playa # `Estar`: `estuv-`, for a stretch that’s over.',
         'They refused to come. = (ellos) no «quisieron¦querer¦querieron» venir ~ (ellos) no querían venir # `Querer`: `quis-`. With `no`, in the preterite, it’s refusing.',
       ],
-      change: ['Now it was yesterday. | Hago la tarea. | {[ayer|]} hice la tarea # `Hice`.', 'Now it was yesterday. | Tenemos examen. | {[ayer|]} tuvimos examen # `Tuvimos`.', 'Now it was yesterday. | Mis amigos vienen a mi casa. | {[ayer|]} mis amigos vinieron a mi casa # `Vinieron`.', 'Now it was yesterday. | No puedo ir. | {[ayer|]} no pude ir # `Pude`.'],
+      change: ['Now it was yesterday. | Hago la tarea. | {[ayer|]} hice la tarea # `Hice`.', 'Now it was yesterday. | Tenemos examen. | {[ayer|]} tuvimos (un) examen # `Tuvimos`.', 'Now it was yesterday. | Mis amigos vienen a mi casa. | {[ayer|]} mis amigos vinieron a mi casa # `Vinieron`.', 'Now it was yesterday. | No puedo ir. | {[ayer|]} no pude ir # `Pude`.'],
       drill: { tense: 'pret', verbs: ['hacer | un pastel | made a cake', 'tener | mucha suerte | was|were|was very lucky', 'poner | la mesa | set the table', 'traer | los refrescos | brought the sodas', 'decir | la verdad | told the truth', 'estar | [allí|ahí|allá] toda la tarde | was|were|was there all afternoon'] },
     },
     {
@@ -136,7 +136,7 @@ export const PAST: Unit = {
         'While I was cooking, my brother set the table. = mientras (yo) [«cocinaba¦cocinar¦cociné»|estaba cocinando], mi hermano [puso|ponía] la mesa # `Mientras` and what was going on: `cocinaba`.',
         'It was cold and there was nobody outside. = hacía frío y no «había¦haber¦hay» nadie [afuera|en la calle] # What things were like: `había`.',
         'Suddenly the lights went out. = de repente [se «fue¦ir¦iba» la luz|se apagaron las luces|se apagó la luz] # `De repente` calls for the preterite.',
-        'I was walking home when I saw an accident. = [«caminaba¦caminar¦caminé»|iba caminando|estaba caminando] a [|la |mi ]casa cuando vi un accidente # Going on at the time: `caminaba`.',
+        'I was walking home when I saw an accident. = [«caminaba¦caminar¦caminé»|iba caminando|iba camino|estaba caminando] a [|la |mi ]casa cuando vi un accidente # Going on at the time: `caminaba`.',
         'We were watching a movie and Ana fell asleep. = [«estábamos viendo¦estar + ver¦estamos viendo»|veíamos] una película y Ana se [durmió|quedó dormida] # The movie was going on. Falling asleep happened.',
         'It was my birthday and nobody called me. = «era¦ser¦estaba» mi cumpleaños y nadie me llamó # The day is the scene: `era`.',
         'When I arrived, everyone was already eating. = cuando «llegué¦llegar¦llegaba», [todos ya|ya todos] [estaban comiendo|comían] # Arriving happened: `llegué`.',
@@ -259,7 +259,7 @@ export const MIXED: Unit = {
         'We don’t have milk or sugar. = no tenemos (ni) leche «ni¦ni u o¦o» azúcar # After a no, “or” is `ni`.',
         'I don’t play soccer anymore. = «ya no¦not anymore¦no más» juego (al) fútbol # `Ya no` is not anymore.',
       ],
-      change: ['Say the opposite. | Siempre llego tarde. | [nunca llego tarde|no llego tarde nunca|no llego nunca tarde|jamás llego tarde|siempre llego temprano|siempre llego a tiempo] # `Nunca`.', 'Say the opposite. | Hay alguien en la puerta. | no hay nadie en la puerta # `Nadie`.', 'Say the opposite. | Compré algo. | no compré nada # `Nada`.', 'Start with `no`. | Nadie llamó. | no (me) llamó nadie # With `no` in front, `nadie` goes after.'],
+      change: ['Say the opposite. | Siempre llego tarde. | [nunca llego tarde|no llego tarde nunca|no llego nunca tarde|jamás llego tarde|siempre llego temprano|siempre llego a tiempo] # `Nunca`.', 'Say the opposite. | Hay alguien en la puerta. | no hay nadie en la puerta # `Nadie`.', 'Say the opposite. | Compré algo. | [no compré nada|nada compré] # `Nada`.', 'Start with `no`. | Nadie llamó. | no (me) llamó nadie # With `no` in front, `nadie` goes after.'],
     },
   ],
 }
@@ -284,7 +284,7 @@ export const COMMANDS: Unit = {
         'Go to the store and buy bread. = «ve¦ir¦va» a la tienda y compra pan # `Ir` is short: `ve`.',
         'Leave early tomorrow. = {mañana} [«sal¦salir¦sale»|vete] temprano # `Salir` is short: `sal`.',
       ],
-      change: ['Tell a friend to do it. | Tienes que esperar. | espera # `Espera`, without the -s.', 'Tell a friend to do it. | Tienes que venir temprano. | ven temprano # `Ven`.', 'Tell a friend to do it. | Tienes que leer las instrucciones. | [lee|léete] las instrucciones # `Lee`.', 'Tell a friend to do it. | Tienes que poner la mesa. | pon la mesa # `Pon`.', 'Tell a friend to do it. | Tienes que decir algo. | di algo # `Di`.'],
+      change: ['Tell a friend to do it. | Tienes que esperar. | espera (un momento) # `Espera`, without the -s.', 'Tell a friend to do it. | Tienes que venir temprano. | ven temprano # `Ven`.', 'Tell a friend to do it. | Tienes que leer las instrucciones. | [lee|léete] las instrucciones # `Lee`.', 'Tell a friend to do it. | Tienes que poner la mesa. | pon la mesa # `Pon`.', 'Tell a friend to do it. | Tienes que decir algo. | di algo # `Di`.'],
       means: ['What does it say? | Abre la ventana. | Open the window! | You’re opening the window # `Abres` would be you’re opening.'],
     },
     {

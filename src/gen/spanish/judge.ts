@@ -369,6 +369,15 @@ const GOING = /^going-to$/, FUTURE = /^future$/, HAVE = /^have-done$/, PRETERITE
 function otherTense(t: readonly string[], own: readonly Way[], p: Problem, l: Line): 'right' | 'form' | null {
   // What's still going isn't what's over: he vivido aquí desde junio.
   if (l.skill === 'time-span') return null
+  // The same but for one verb, in the present where this has another tense.
+  const now = (as: 'fut' | 'cond') => own.some((w) => {
+    const rs = likeTyped(t, w), at = rs.findIndex((r, i) => r !== t[i])
+    return rs.length === t.length && at >= 0 && rs.every((r, i) => i === at || r === t[i]) && cells(t[at]).some((x) => x.as === 'pres' && cells(rs[at]).some((y) => y.as === as && y.verb === x.verb && y.who === x.who))
+  })
+  // Mañana salgo, for what's ahead: only where the sentence says when.
+  if (/\b(tomorrow|tonight|next|later)\b/i.test(p.en) && now('fut')) return FUTURE.test(l.skill) ? 'form' : 'right'
+  // ¿Me puedes…? for could you: a request either way, and the lesson is after the other.
+  if (/^(could|would) you\b/i.test(p.en) && l.skill === 'would' && now('cond')) return 'form'
   const a = loosened(t)
   for (const w of own) {
     const b = loosened(w.ws)

@@ -255,7 +255,7 @@ export const SELF: Unit = {
         'I had an idea. = «se me ocurrió¦se + me + ocurrir¦se me ocurrí» una idea ~ tuve una idea # The idea came to me.',
         'Diego’s car broke down. = [a Diego «se le descompuso¦se + le + descomponer¦se le descompuse» el carro|el carro de Diego se descompuso|se descompuso el carro de Diego] # It broke down on him.',
       ],
-      change: ['Say it happened to us. | Se me olvidó la contraseña. | se nos olvidó [la|nuestra] contraseña ~ [olvidamos|nos olvidamos de] la contraseña # Only the person changes: `nos`.', 'Now it’s your keys. | Se me perdió el cargador. | se me perdieron las llaves # Many: `perdieron`.', 'Now it was an accident. | Rompí el vaso. | se me rompió el vaso ~ se me cayó el vaso # `Se me rompió`: it broke on me.'],
+      change: ['Say it happened to us. | Se me olvidó la contraseña. | se nos olvidó [la|nuestra] contraseña ~ [olvidamos|nos olvidamos de] la contraseña # Only the person changes: `nos`.', 'Now it’s your keys. | Se me perdió el cargador. | se me perdieron [las|mis] llaves # Many: `perdieron`.', 'Now it was an accident. | Rompí el vaso. | se me rompió el vaso ~ se me cayó el vaso # `Se me rompió`: it broke on me.'],
       means: ['How does this sound? | Se me cayó el plato. | An accident | Something done on purpose # `Se me` says it happened to me.'],
     },
   ],

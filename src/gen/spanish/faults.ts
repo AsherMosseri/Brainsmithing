@@ -69,7 +69,8 @@ function right(r: string, l: Line, like: readonly Cell[]): Cell | null {
 }
 /** The reading of a typed word nearest the right one's. */
 function typed(t: string, r: Cell, telling = false): Cell | null {
-  const all = at(t), of = all.filter((c) => c.verb === r.verb)
+  // Puede is usted long before it's a command, where commands aren't the lesson.
+  const any = at(t), plain = any.filter((c) => c.as !== 'tú'), all = telling || r.as === 'tú' || !plain.length ? any : plain, of = all.filter((c) => c.verb === r.verb)
   return of.find((c) => c.as === r.as) ?? (telling ? of.find((c) => c.as === 'tú') : undefined) ?? of.find((c) => c.who === r.who) ?? of[0] ?? all.find((c) => c.as === r.as && c.who === r.who) ?? all[0] ?? null
 }
 
@@ -138,8 +139,8 @@ const MOVES = /^(ir|venir|llegar|salir|regresar|volver|entrar)$/
 const isInf = (w: string | undefined): boolean => w !== undefined && at(w).some((c) => c.as === 'inf')
 const verbOf = (w: string | undefined, ...of: string[]): boolean => w !== undefined && at(w).some((c) => of.includes(c.verb))
 const finite = (w: string | undefined): boolean => w !== undefined && cells(w).some((c) => c.who !== null)
-/** The thing "it" stands for is said on the screen, or it's a whole idea. */
-const known = (l: Line): boolean => !/\b(it|them)\b/i.test(l.p.en) || /[(?]/.test(l.p.en) || /\b(know|believe|do|did|tell|told|doing) (it|that)\b|\bbelieve it\b/i.test(l.p.en)
+/** The thing "it" stands for is said on the screen, or it's a whole idea. Tickets are boletos or entradas, and a cake is a pastel or a torta. */
+const known = (l: Line): boolean => /\((the tickets|the cake)\)/.test(l.p.en) ? false : !/\b(it|them)\b/i.test(l.p.en) || /[(?]/.test(l.p.en) || /\b(know|believe|do|did|tell|told|doing) (it|that)\b|\bbelieve it\b/i.test(l.p.en)
 
 /** A word where there should be another. `ts` and `rs` are the two sentences, `i` and `j` where the two words stand in them. */
 export function instead(ts: readonly string[], i: number, rs: readonly string[], j: number, l: Line): Off {
@@ -155,6 +156,8 @@ export function instead(ts: readonly string[], i: number, rs: readonly string[],
   if (CLITICS.has(t) && CLITICS.has(r) && !nounOf(after ?? '')) {
     if (r === 'se' && LE.has(t) && LO.has(after ?? '')) return fault(`${q('le')} and ${q('les')} turn into ${q('se')} before ${q(after!)}: ${q(`se ${after}`)}.`)
     if (t === 'le' && r === 'les') return fine('Many people say `le` here. With more than one person, the careful form is `les`.')
+    // Se los dije, for telling them: half of the Americas puts the s of les there.
+    if (/^l[oa]$/.test(r) && t === `${r}s` && before === 'se' && /\b(them|us|parents|friends|cousins|kids)\b/i.test(l.p.en)) return fine(`Many people say ${q(`se ${t}`)} to mean them. The careful form is ${q(`se ${r}`)}.`)
     // Them is more than one, and it is just one, whatever they are.
     if (LO.has(t) && LO.has(r) && (/s$/.test(r) !== /s$/.test(t)) && (/s$/.test(r) ? /\bthem\b/i : /\bit\b/i).test(l.p.en)) return fault(/s$/.test(r) ? `There’s more than one, so it’s ${q(r)}.` : `It’s just one, so it’s ${q(r)}.`)
     if (LO.has(t) && LO.has(r)) return known(l) || point ? fault(`${q(t)} is for ${({ lo: 'one thing that takes el', la: 'one that takes la', los: 'several', las: 'several that take la' })[t]}. Here it’s ${q(r)}.`) : null
@@ -189,7 +192,8 @@ export function instead(ts: readonly string[], i: number, rs: readonly string[],
   if (/^(por|para)$/.test(t) && /^(por|para)$/.test(r)) return point || l.skill === 'por-para' ? fault('Here it’s ' + q(r) + ', not ' + q(t) + ': `para` looks ahead to a goal, a person or a deadline; `por` looks at the cause, the way or the swap.') : null
 
   // ---------- verbs ----------
-  const byTheir = typeof before === 'string' && /^(el|la|los|las|un|una|mi|tu|su)$/.test(before) && nounOf(r) !== null
+  // La pregunta, tengo preguntas: a thing, though it looks like a verb this line hasn't got.
+  const byTheir = nounOf(r) !== null && (/^(el|la|los|las|un|una|mi|tu|su)$/.test(before ?? '') || (nounOf(t) !== null && !at(r).some((c) => l.verbs.includes(c.verb))))
   if (!byTheir) { const v = verbs(ts, i, rs, j, l); if (v !== undefined) return v }
   else if (isWord(t) && meaning(t) && meaning(r) && fold(t).slice(0, 4) === fold(r).slice(0, 4) && !nounOf(t)) return fault(`${q(t)} is ${meaning(t)}. Here it’s ${q(r)}, ${meaning(r)}.`)
 
@@ -209,13 +213,15 @@ export function instead(ts: readonly string[], i: number, rs: readonly string[],
 }
 const stem = (w: string): string => fold(w).replace(/(es|s)$/, '').replace(/[aoe]$/, '').replace(/z$/, 'c')
 
+const plainName = (t: string): string => at(t).find((c) => c.as === 'inf')?.verb ?? ''
 /** Undefined when neither is a verb here. */
 function verbs(ts: readonly string[], i: number, rs: readonly string[], j: number, l: Line): Off | undefined {
   const t = ts[i], r = rs[j]
   if (!at(r).length) return undefined
   const a = cells(t).length ? null : unjoin(t, true), b = cells(r).length ? null : unjoin(r, true)
   if (a && b && fold(a.base) === fold(b.base)) return /^l[ao]s?$/.test(a.pro) && /^l[ao]s?$/.test(b.pro) || a.pro.replace(/l[ao]s?$/, '') === b.pro.replace(/l[ao]s?$/, '') && a.pro.length === b.pro.length ? (known(l) ? fault(`Here it’s ${q(r)}, not ${q(t)}.`) : null) : fault(`The pronouns joined on are ${q(b.pro)} here: ${q(r)}.`)
-  if (b && !a && fold(b.base) === fold(t)) return fault(`${q(b.pro)} is missing at the end: ${q(r)}.`)
+  // Ir a dormir for irme a dormir: only where the pronoun is what the line is about.
+  if (b && !a && fold(b.base) === fold(t)) return !inPointOf(l, r) && !inPoint(l, r) && /^(ir|dormir|reír|salir|quedar)$/.test(plainName(t)) ? null : fault(`${q(b.pro)} is missing at the end: ${q(r)}.`)
   const R = right(r, l, at(t))
   if (!R) return undefined
   if (!at(t).length) {
@@ -232,8 +238,10 @@ function verbs(ts: readonly string[], i: number, rs: readonly string[], j: numbe
     if (T.who === R.who || T.who === null || R.who === null) {
       // Asking a little more politely, or saying it as a plan: that may do as well.
       if (asks && tense(T, 'cond', 'pres', 'fut') && tense(R, 'cond', 'pres') && !inPointOf(l, r)) return fine()
+      // Tienes que for tendrías que: stronger, and hardly a mistake.
+      if (tense(T, 'pres') && tense(R, 'cond') && l.skill !== 'would') return null
       if (tense(T, 'pres') && tense(R, 'fut') || (tense(T, 'fut') && tense(R, 'pres'))) return null
-      if ((tense(T, 'pret') && tense(R, 'imp')) || (tense(T, 'imp') && tense(R, 'pret'))) { if (!PASTS.test(l.skill) && !inPointOf(l, r)) return null }
+      if ((tense(T, 'pret') && tense(R, 'imp')) || (tense(T, 'imp') && tense(R, 'pret'))) { if ((!PASTS.test(l.skill) || l.skill === 'telling') && !inPointOf(l, r)) return null }
       if (T.as === 'part' && R.as === 'ger' && /^(dormir|sentar)$/.test(R.verb)) return null
       if (T.as === 'inf' && R.as === 'inf') return null
     }
@@ -249,6 +257,8 @@ function verbs(ts: readonly string[], i: number, rs: readonly string[], j: numbe
   if (R.verb === 'tener' && /^(ser|estar)$/.test(T.verb) && alike && /^(hambre|sed|sueño|razón|frío|calor|miedo|cuidado|prisa|\p{L}+ años)$/u.test([rs[j + 1], rs[j + 2] === 'años' ? 'años' : ''].join(' ').trim())) return fault(`In Spanish you have it: ${q(r)}, not ${q(t)}.`)
   if (inPointOf(l, r)) {
     const known = LESSONS.get(l.skill)?.find(([x, y]) => pairOf(x, y))
+    // Tengo un problema says it too, another way.
+    if (known && l.skill === 'hay' && T.verb === 'tener' && T.who !== 'él') return null
     if (known) return fault(known[2] ? `Here it’s ${q(r)}, not ${q(t)}: ${known[2]}.` : `Here it’s ${q(r)}, not ${q(t)}.`)
     // sientan is from sentar and sienten from sentir: the ending has them traded.
     if (alike && t[0] === r[0] && letters(fold(t), fold(r)) <= 2 && l.verbs.includes(R.verb)) return fault(`${q(t)} comes from ${q(T.verb)}, ${meaning(T.verb)}. Here it’s ${q(r)}, from ${q(R.verb)}.`)
@@ -278,6 +288,7 @@ const SEASON = /^(verano|invierno|perú|estados|méxico)$/
 /** A word that isn't there. `j` is its place in the right sentence. */
 export function missing(ts: readonly string[], rs: readonly string[], j: number, l: Line): Off {
   const r = rs[j], after = rs[j + 1], before = rs[j - 1], gone = fault(`${q(r)} is missing${after ? ` before ${q(after)}` : ' at the end'}.`), point = inPoint(l, r)
+  if (r === 'no' && after === undefined) return null
   if (r === 'no') return ts.some((w) => /^(nunca|nada|nadie|ningún|ninguna|tampoco)$/.test(w)) ? fault('When `nada`, `nadie` or `nunca` comes after the verb, `no` goes before it.') : fault('Without `no`, it says the opposite.')
   if (r === 'a') return point || !SEASON.test(after ?? '') ? gone : null
   if (r === 'de') return /^(que|cómo)$/.test(after ?? '') ? null : gone
@@ -312,7 +323,7 @@ export function extra(ts: readonly string[], i: number, rs: readonly string[], l
   if (/^(unos|unas)$/.test(t) && nounOf(after ?? '')?.many) return fine()
   if (t === 'el' && SEASON.test(after ?? '')) return fine()
   if (/^(en|que)$/.test(t) && ASKS.test(after ?? '') && (t === 'en' ? /^dónde$/.test(after!) : verbOf(before, 'preguntar'))) return fine()
-  if (t === 'no') return ts.some((w) => /^(nunca|nadie|nada|tampoco)$/.test(w)) ? fault(`${q(ts.find((w) => /^(nunca|nadie|nada|tampoco)$/.test(w))!)} before the verb already says no, so there’s no ${q('no')}.`) : fault('With `no`, it says the opposite.')
+  if (t === 'no') return ts.some((w) => /^(nunca|nadie|nada|tampoco)$/.test(w)) ? fault(`${q(ts.find((w) => /^(nunca|nadie|nada|tampoco)$/.test(w))!)} before the verb already says no, so there’s no ${q('no')}.`) : /\?$/.test(l.p.en) ? null : fault('With `no`, it says the opposite.')
   if (t === 'a' && isInf(after) && (verbOf(before, 'querer', 'poder', 'saber', 'deber', 'necesitar', 'gustar', 'preferir') || before === 'que' || before === 'de')) return fault(`Nothing goes between ${q(before!)} and ${q(after!)}.`)
   if (t === 'a' && l.p.kind !== 'means') {
     const n = ts.slice(i + 1, i + 5).find((w) => nounOf(w)), people = /^(amig|prim|herman|maestr|vecin|mam|pap|abuel|equipo|gente|niñ|hij|t[íi][oa]|perr|gat|señor|person|jugador|chic|muchach)/
