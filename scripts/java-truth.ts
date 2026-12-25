@@ -1,0 +1,65 @@
+// The Java page's own reader against real Java, over everything it can show:
+//
+//   node scripts/java-truth.ts [slips: 6000] [seed: 1] [seeds a format: 24]
+//
+// - every worked example;
+// - every skill's problems in every format, for so many seeds: the key's
+//   program, the program with its bug, and the one a "what does it print" shows;
+// - small programs from Java's corners (scripts/java-check/corpus.ts);
+// - thousands of slips made in all of those, the kind a hand makes.
+//
+// Real Java compiles each by Java 8's rules and runs what compiles. The two have
+// to agree on what's accepted, on every line printed, and on the error that
+// stops a program. It needs a JDK, 11 or later. Any difference fails.
+
+import { rng } from '../src/engine/rng.ts'
+import { kindsOf, problem, SKILLS } from '../src/gen/java/index.ts'
+import { keyAnswer, programOf, whole } from '../src/gen/java/program.ts'
+import { corpus } from './java-check/corpus.ts'
+import { mutate } from './java-check/mutants.ts'
+import { hasJava, truth, type Prog, type Truth } from './java-check/truth.ts'
+
+export interface Asked { examples: number; keys: number; bugs: number; corners: number; slips: number }
+
+/** Every program to ask real Java about, and how many of each sort. */
+export function programs(slips: number, seed: string, seeds: number): { progs: Prog[]; asked: Asked } {
+  const r = rng(`java-truth:${seed}`), seen = new Set<string>(), progs: Prog[] = [], asked: Asked = { examples: 0, keys: 0, bugs: 0, corners: 0, slips: 0 }
+  const spots: { p: Prog; from: number; to: number }[] = []
+  const add = (sort: keyof Asked, p: Prog, spot?: { from: number; to: number }) => { if (seen.has(p.src)) return; seen.add(p.src); progs.push(p); asked[sort]++; if (spot) spots.push({ p, ...spot }) }
+  for (const s of SKILLS) {
+    const w = whole(s.example, s.example.code), robot = s.example.robot === true
+    add('examples', { ...w, robot, from: `${s.id}, its example` }, w)
+    for (const k of kindsOf(s)) {
+      for (let i = 0; i < seeds; i++) {
+        const p = problem(s.id, k, Number(seed) * 1000 + i), key = programOf(p, keyAnswer(p)), name = `${s.id}, ${k} ${p.seed}`
+        add('keys', { ...key, robot: p.draft.robot === true, from: name }, key)
+        if (k === 'fix') add('bugs', { ...programOf(p, { typed: [] }), robot: p.draft.robot === true, from: `${name}, with its bug` })
+      }
+    }
+  }
+  for (const p of corpus(() => r.next())) { add('corners', p, p.from.startsWith('numbers') ? undefined : { from: 0, to: p.src.length }) }
+  for (let i = 0; asked.slips < slips && i < slips * 5; i++) {
+    const { p, from, to } = r.pick(spots)
+    let src: string | null = null
+    try { src = mutate(p.src, r, from, to) } catch { /* A slip in a slip can leave nothing to read. */ }
+    if (src) add('slips', { ...p, src, from: `${p.from}, with a slip` })
+  }
+  return { progs, asked }
+}
+
+export const summary = (t: Truth, a: Asked): string => [
+  `Real Java: ${t.java}`,
+  `${t.programs} programs: ${a.examples} examples, ${a.keys} keys, ${a.bugs} with their bug, ${a.corners} from Java's corners, ${a.slips} with a slip`,
+  `${t.accepted} accepted and ${t.rejected} turned down by both, and ${t.runs} runs that printed the same; ${t.differences.length} differences`,
+  `Not compared: ${t.beyond} that use more than the reader knows, ${t.endless} that never end`,
+].join('\n')
+export const tell = (t: Truth, most = 20): string => t.differences.slice(0, most).map((d) => `--- ${d.prog.from}\n${d.prog.src}\n  the app: ${d.app}\n  Java:    ${d.java}`).join('\n')
+
+if (process.argv[1]?.endsWith('java-truth.ts')) {
+  const [slips = '6000', seed = '1', seeds = '24'] = process.argv.slice(2)
+  if (!hasJava()) { console.error('No javac here, so there’s nothing to check against.'); process.exit(1) }
+  const { progs, asked } = programs(Number(slips), seed, Number(seeds)), t = truth(progs)
+  if (t.differences.length) console.error(tell(t))
+  console.log(summary(t, asked))
+  if (t.differences.length) process.exit(1)
+}
