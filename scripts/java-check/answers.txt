@@ -814,8 +814,8 @@ beyond boolean match = mode.contentEquals("practice");
 miss boolean match = mode == "practice";
 ## equals fix 1
 right boolean found = side.equals("Blue");
-right boolean found = side.equalsIgnoreCase("blue");
-right boolean found = side.toLowerCase().equals("blue");
+miss boolean found = side.equalsIgnoreCase("blue");
+miss boolean found = side.toLowerCase().equals("blue");
 miss boolean found = side.equals("BLUE");
 miss boolean found = side.equals(Blue);
 miss boolean found = side.toLowerCase.equals("blue");
