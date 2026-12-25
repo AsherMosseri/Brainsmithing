@@ -17,8 +17,12 @@ export function placeIn(words: string): P {
   return { x: x ? Number(x[1]) * (x[2] === 'right' ? 1 : -1) : 0, y: y ? Number(y[1]) * (y[2] === 'up' ? 1 : -1) : 0 }
 }
 export interface Edge { a: P; b: P; dashed: boolean; name: string }
-export const edges = (s: string): Edge[] => all(s, /(?:Line (\w)|A)(?:,? (dashed|solid),?)?(?: straight line)? goes through these crossings: ([^.;]+); ([^.;]+)\./)
-  .map(([name, kind, a, b]) => ({ a: placeIn(a), b: placeIn(b), dashed: kind === 'dashed', name: name ?? '' }))
+export const edges = (s: string): Edge[] => all(s, /(?:Line (\w)|A)(?:,? (dashed|solid),?)?(?: straight line)? goes through these grid points: ([^.]+)\./)
+  .map(([name, kind, at]) => {
+    const ps = at.split('; ').map(placeIn), e = { a: ps[0], b: ps.at(-1)!, dashed: kind === 'dashed', name: name ?? '' }
+    if (ps.length < 2 || (e.a.x === e.b.x && e.a.y === e.b.y) || ps.some((p) => over(e, p) !== 0)) throw new Error(`not one line: ${at}`)
+    return e
+  })
 /** How far a place is above a line: 0 on it. For an upright line, how far right of it. */
 export const over = (e: Edge, p: P): number => (e.a.x === e.b.x ? p.x - e.a.x : (p.y - e.a.y) * Math.abs(e.b.x - e.a.x) - (p.x - e.a.x) * (e.b.y - e.a.y) * Math.sign(e.b.x - e.a.x))
 /** Whether a place is in the shaded part, its edges counted only where they're solid. */
@@ -33,13 +37,13 @@ export function inShade(s: string): (p: P) => boolean {
 
 export type Ending = 'filled' | 'open' | 'edge'
 export interface Trail { at: P[]; from: Ending; to: Ending }
-export const trails = (s: string): Trail[] => all(s, /(?:The graph|Piece \d of the graph) ((?:starts|comes in) [^.]+)\./).map(([w]) => {
+export const trails = (s: string): Trail[] => all(s, /(?:The graph|Piece \d) ((?:starts|comes in) [^.]+)\./).map(([w]) => {
   const parts = w.split('; '), how = (t: string): Ending => (/edge/.test(t) ? 'edge' : /open circle/.test(t) ? 'open' : 'filled')
   return { at: parts.map(placeIn), from: how(parts[0]), to: how(parts.at(-1)!) }
 })
 /** A curve's turning point, which way it opens, and one more place on it. */
 export function bowl(s: string): { turn: P; up: boolean; on: P[] } | null {
-  const m = all(s, /A curve shaped like a U( turned upside down)? has its (?:lowest|highest) point ([^.]+)\. It also goes through these crossings: ([^.]+)\./)[0]
+  const m = all(s, /A curve shaped like a U( turned upside down)? has its (?:lowest|highest) point ([^.]+)\. It also goes through these grid points: ([^.]+)\./)[0]
   return m ? { turn: placeIn(m[1]), up: !m[0], on: m[2].split('; ').map(placeIn) } : null
 }
 /** A curve's height at an x, from three of its places. */

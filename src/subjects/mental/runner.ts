@@ -51,12 +51,13 @@ import { chooseEnglish, dueEnglish, ENGLISH_STREAK, englishLessonSeconds, englis
 import { cardById, DRILL_SKILLS, dueCards, FTC } from '../ftc/catalog.ts'
 import { GRAPH } from '../graph.ts'
 import { answerText, check, misstepOf, noteOn, serve, slipIn, stepsOf, type Served } from '../items.ts'
-import { COURSE_KEY, isMath, MATH, type Course } from '../math/catalog.ts'
+import { COURSE_KEY, isMath, MATH, mathSeconds, type Course } from '../math/catalog.ts'
 import { checkBegun, extraProblem, nextQuestion, outcome, SLOW } from '../math/check.ts'
-import { climb, type Rung } from '../math/lesson.ts'
+import { climb, exampleFirst, type Rung, type Shown } from '../math/lesson.ts'
 import { askedKeys } from '../math/items.ts'
 import { chooseMath, dueMath, lessonSeconds, mathLessonSlots } from '../math/plan.ts'
 import { mathById } from '../../gen/math/index.ts'
+import type { Problem as MathProblem } from '../../gen/math/types.ts'
 import { canPass, dueVocab, isPart, isVocab, known, nextWord, VOCAB } from '../words/catalog.ts'
 import { meetSlots, partsSlots } from '../words/plan.ts'
 import { wordKey, wordsLoaded, wordVersion } from '../../gen/words/words.ts'
@@ -110,7 +111,7 @@ export interface RunnerDeps {
 export type SnapVersion = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
 /** A lesson under way: every answer for the frustration guard, and its graded problems (with their tiers, for math's climb). */
-interface Lesson { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean; tier?: Tier }[]; /** Stopped by the guard: no more problems. */ over?: true }
+interface Lesson extends Shown { tech: string; answers: boolean[]; gate: { ok: boolean; hint: boolean; tier?: Tier }[]; /** Stopped by the guard: no more problems. */ over?: true }
 
 /** Everything a session needs to carry on: structured-clone data (exact answers are BigInt), kept in IndexedDB. */
 export interface SessionSnap {
@@ -491,10 +492,15 @@ export class MentalSession {
     const b = this.block
     const over = b.budgetS !== null && this.blockMs >= b.budgetS * 1000
     if (over && this.climbed(L, [{ ok: true, hint: false, tier: next.tier }]) !== 'passed') return undefined
-    return { tech: L.tech, role: 'gate', tier: next.tier, stepsHelp: isMath(L.tech) && next.tier < 3 }
+    // With no time left for an example and a problem like it, it keeps to the kinds it has shown.
+    const late = b.budgetS !== null && isMath(L.tech) && this.blockMs / 1000 + mathSeconds(L.tech, next.tier) >= b.budgetS
+    const kinds = late ? L.seen : L.then
+    L.then = undefined
+    return { tech: L.tech, role: 'gate', tier: next.tier, stepsHelp: isMath(L.tech) && next.tier < 3, ...(kinds ? { kinds: [...kinds] } : {}) }
   }
 
-  private serveSlot(slot: Slot, block: BlockKind) {
+  private serveSlot(asks: Slot, block: BlockKind) {
+    let slot = asks
     if (slot.role === 'meet') {
       this.view = { type: 'meet', word: slot.tech, block: 'close', subject: VOCAB, canPass: canPass(this.d, this.today()) }
       return
@@ -502,6 +508,7 @@ export class MentalSession {
     if (isWriting(slot.tech)) { this.leftOff = false; this.view = { type: 'write', task: slot.tech, block: 'dive', subject: WRITING }; return }
     const pt = this.targetFor(slot, block)
     const served: Served = { ...serve(slot, this.d, pt, this.r, this.asked), pt }
+    if (this.lesson && isMath(slot.tech)) served.slot = slot = exampleFirst(slot, served.problem as MathProblem, this.lesson)
     if (isMath(slot.tech)) for (const k of askedKeys(served.problem)) this.asked.add(k)
     // An English explanation shows its own examples, not the sentence drawn for its slot.
     const sentence = isEnglish(slot.tech) && slot.role !== 'explain' ? sentenceKey(served.problem) : null
@@ -588,10 +595,25 @@ export class MentalSession {
     const b = this.block!
     const subject = blockSubject(b)
     if (b.kind === 'check') await this.settleCheck()
+    this.holdPractice(b)
     const rest = b.subject !== undefined && (b.subject === WRITING ? this.leftOff : b.kind === 'check' ? this.checkLeft : b.kind === 'lesson' && b.tech !== undefined && this.lessonCut)
     const nudged = nudgeBias(this.bias(subject), this.recentIn(subject).slice(-10))
     if (rated(b) && nudged !== this.bias(subject)) await this.rec({ k: 'st', key: `bias.${subject}`, val: nudged })
     this.view = { type: 'block-end', block: b.kind, rate: rated(b), ...(b.subject ? { subject: b.subject } : {}), ...(rest ? { rest: true } : {}) }
+  }
+
+  /**
+   * A math lesson may go past the time it was planned for, into the time after
+   * it. The mental-math practice that would fill that time gets what's left, and
+   * is dropped when that's under a minute.
+   */
+  private holdPractice(b: Block): void {
+    if (b.kind !== 'lesson' || b.tech === undefined || !isMath(b.tech)) return
+    const over = this.blockMs / 1000 - lessonSeconds(b.tech), at = this.plan.blocks.findIndex((x, i) => i > this.bi && x.kind === 'practice' && !x.subject && x.budgetS !== null)
+    if (over <= 0 || at < 0) return
+    const left = this.plan.blocks[at].budgetS! - over
+    if (left < 60) this.plan.blocks.splice(at, 1)
+    else this.plan.blocks[at].budgetS = left
   }
 
   /** The math or English lesson ran out of time part-way up: neither passed, nor out of tries, nor stopped, nor placed by its opening questions. */

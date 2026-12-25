@@ -123,7 +123,7 @@ const CASES: Case[] = [
   ['slope', '−2/3', { right: ['−2/3', 'm = −2/3', '(−2)/3', '2/(−3)'], 'reduce-math': ['−4/6'], wrong: ['2/3', '−3/2', '−0.67', 'undefined', '0', '−2'] }, 'm'],
   ['slope', '1/2', { right: ['1/2', '0.5'], wrong: ['2', '−1/2'] }, 'm'],
   ['slope', '0', { right: ['0'], evaluate: ['0·3'], wrong: ['undefined', '1'] }, 'm'],
-  ['slope', 'undefined', { right: ['undefined'], wrong: ['0', '4/0', '4', 'no solution'] }, 'm'],
+  ['slope', 'undefined', { right: ['undefined', 'none', 'no slope'], wrong: ['0', '4/0', '4', 'no solution'] }, 'm'],
 
   // ---------- lines ----------
   ['slope-int', 'y = 2x + 3', {
@@ -149,6 +149,8 @@ const CASES: Case[] = [
     combine: ['x + x − 3y = 6', '2x − 3y = 5 + 1'],
     wrong: ['2x + 3y = 6', '2x − 3y = −6', '3x − 2y = 6', '2x − 3y', '2x − 3y > 6'],
   }, 'xy'],
+  // Any multiple, and either sign in front.
+  ['standard-line', '3x − 2y = 6', { right: ['3x − 2y = 6', '−3x + 2y = −6', '6x − 4y = 12', '−6x + 4y = −12', '9x − 6y = 18'], wrong: ['−3x + 2y = 6', '3x + 2y = −6', '6x − 4y = 6'] }, 'xy'],
 
   // ---------- inequalities in x and y ----------
   ['region', 'y > 2x + 1', { right: ['y > 2x + 1', '2x + 1 < y', 'y > 1 + 2x', 'y − 2x > 1', '−2x + y > 1', '2x − y < −1', '2y > 4x + 2'], region: ['y = 2x + 1', '2x + 1', '(1, 2)'], wrong: ['y ≥ 2x + 1', 'y < 2x + 1', 'y > −2x + 1', 'y > x + 2', '2x − y > −1', 'x > 2y + 1'] }, 'xy'],

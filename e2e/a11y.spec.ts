@@ -36,6 +36,7 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(await page.locator('h1, h2').first().evaluate((h) => h.tagName)).toBe('H1')
     await page.getByRole('button', { name: 'Not now' }).click()
     await page.getByRole('button', { name: 'Begin' }).click()
+    await expect(page.getByRole('heading', { name: /timing check/ })).toBeVisible()
     await scan(page, 'timing check intro')
     await page.getByRole('button', { name: /^Start/ }).click()
     await scan(page, 'timing check item')

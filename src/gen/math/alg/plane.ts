@@ -4,7 +4,7 @@
 // the other), then the form the prompt asked for.
 
 import { fcmp, fdiv, feq, fmul, fneg, frac, type Frac } from '../../frac.ts'
-import { bare, parse, tryParse, WORD_ANSWERS, ALL_REALS, NO_SOLUTION, type Ex, type Rel } from './expr.ts'
+import { bare, parse, tryParse, WORD_ANSWERS, ALL_REALS, NO_SOLUTION, UNDEFINED, type Ex, type Rel } from './expr.ts'
 import { FLIP, gcd, has, ONE, parts, radicalFix, rayOf, sumFix, terms } from './form.ts'
 import { asSum, equal, norm, same } from './norm.ts'
 import type { MathAnswer, MathFix, MathForm } from './types.ts'
@@ -195,8 +195,10 @@ function judgeInterval(a: MathAnswer, resp: string, x: Ex): Verdict {
 
 // ---------- the whole answer ----------
 
+/** An upright line's slope is “undefined”, and “none” and “no slope” say the same. */
+const said = (a: MathAnswer, resp: string): string => (a.form === 'slope' && /^(none|no slope)$/i.test(resp.trim()) ? UNDEFINED : resp)
 export function judgePlane(a: MathAnswer, resp: string): Verdict {
-  if (WORD_ANSWERS.has(resp)) return resp === a.text ? 'right' : 'wrong'
+  if (WORD_ANSWERS.has(said(a, resp))) return said(a, resp) === a.text ? 'right' : 'wrong'
   const x = tryParse(resp)
   if (!x) return 'wrong'
   switch (a.form) {
@@ -211,7 +213,7 @@ export function judgePlane(a: MathAnswer, resp: string): Verdict {
 
 /** Whether two answers are worth the same, whatever form they're in. */
 export function samePlane(a: MathAnswer, resp: string, other: string): boolean {
-  if (WORD_ANSWERS.has(resp) || WORD_ANSWERS.has(other)) return resp === other
+  if (WORD_ANSWERS.has(said(a, resp)) || WORD_ANSWERS.has(said(a, other))) return said(a, resp) === said(a, other)
   const x = tryParse(resp), y = tryParse(other)
   if (!x || !y) return false
   switch (a.form) {

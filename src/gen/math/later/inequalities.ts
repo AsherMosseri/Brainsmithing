@@ -30,7 +30,10 @@ const COUNTS = 'The numbers are right. Look at each end again: ≤ and ≥ count
 
 // ---------- 5.09 One- and two-step inequalities ----------
 
+/** "Divide both sides by −4. That's a negative, so < turns into >." */
+const divide = (a: number, o: Op, what = 'both sides'): string => `Divide ${what} by ${N(a)}. ${a < 0 ? `That’s a negative, so ${o} turns into ${TURN[o]}` : `${N(a)} is positive, so ${o} stays as it is`}`
 const S509: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return k === 'pick' || k === 'read' ? k : k === 'two' || k === 'under' ? (n(p, 'a') < 0 ? 'two steps, turned' : 'two steps') : n(p, 'a') < 0 ? 'turned' : 'one step' },
   gen(r, tier) {
     const id = 'ma.s5.09', o = r.pick(OPS), solve = (l: string, q: number) => `Solve ${m(`${l} ${o} ${N(q)}`)}.`
     if (tier === 1) {
@@ -50,7 +53,7 @@ const S509: Maker = {
     }
     const a = -r.int(2, 9), b = signed(r, 1, 15)
     if (r.bool(0.4)) {
-      const x = signed(r, 1, 6), t = TURN[o], says = (q: Op, v: number) => (v !== x ? 'The number has the wrong sign.' : q === TURN[t] ? 'This goes the wrong way: dividing by a negative flips the sign.' : 'The circle at the end is the wrong kind.')
+      const x = signed(r, 1, 6), t = TURN[o], says = (q: Op, v: number) => (v !== x ? 'The number has the wrong sign.' : q === TURN[t] ? 'This goes the wrong way: dividing by a negative turns the sign around.' : 'The circle at the end is the wrong kind.')
       const wrong = three(rail([ray(t, x)]), r.shuffle([[TURN[t], x], [STRICT[t], x], [t, -x], [TURN[STRICT[t]], x]] as [Op, number][]).map(([q, v]) => ({ graph: rail([ray(q, v)]), why: q === TURN[STRICT[t]] && v === x ? 'This goes the wrong way, and the circle is the wrong kind.' : says(q, v) })))!
       return pick(r, id, tier, { kind: 'pick', a, b, x, o }, `Which number line shows the solution of ${m(`${sum([[b, ''], [a, 'x']])} ${o} ${N(a * x + b)}`)}?`, { graph: rail([ray(t, x)]), why: 'It starts at the right number, goes the right way and has the right kind of circle.' }, wrong)
     }
@@ -59,12 +62,12 @@ const S509: Maker = {
   },
   steps(p) {
     const kind = str(p, 'kind'), x = n(p, 'x'), o = op(p, 'o')
-    if (kind === 'read') return ends([`The circle is at ${N(x)}. It’s ${circle(o)}.`, `The shading goes to the ${less(o) ? 'left, where numbers are less' : 'right, where numbers are greater'}: ${m(`x ${o} ${N(x)}`)}`], p)
+    if (kind === 'read') return ends([`The circle is at ${N(x)}. It’s ${circle(o)}.`, `The shading goes to the ${less(o) ? 'left, where numbers are less' : 'right, where numbers are greater'}.`, `So it’s ${m(`x ${o} ${N(x)}`)}.`], p)
     const a = n(p, 'a'), b = n(p, 'b')
-    if (kind === 'over' || kind === 'under') return ends([...(b ? [`${undoAdd(b, b < 0)}: ${m(`x/${a} ${o} ${N(x / a)}`)}`] : []), `Multiply both sides by ${a}: ${m(`x ${o} ${N(x)}`)}`], p)
-    const t = a < 0 ? TURN[o] : o, lines = b ? [`${undoAdd(b, b < 0)}: ${m(a === 1 ? `x ${o} ${N(x)}` : `${N(a)}x ${o} ${N(a * x)}`)}`] : []
-    if (a !== 1) lines.push(`Divide both sides by ${N(a)}${a < 0 ? ', which flips the sign' : ''}: ${m(`x ${t} ${N(x)}`)}`)
-    return ends(kind === 'pick' ? [...lines, `So the circle at ${N(x)} is ${strict(t) ? 'open' : 'filled'} and the shading goes ${less(t) ? 'left' : 'right'}. That’s ${choice(p)}.`] : lines, p)
+    if (kind === 'over' || kind === 'under') return ends([b ? `${undoAdd(b, b < 0)}: ${m(`x/${a} ${o} ${N(x / a)}`)}` : `${m('x')} is divided by ${a}, so multiply to undo that.`, `Multiply both sides by ${a}. ${a} is positive, so ${o} stays as it is: ${m(`x ${o} ${N(x)}`)}`], p)
+    if (a === 1) return ends([`${b < 0 ? `${-b} is taken away from` : `${b} is added to`} ${m('x')}, so do the opposite. Adding and taking away never turn the sign.`, `${undoAdd(b, b < 0)}: ${m(`x ${o} ${N(x)}`)}`], p)
+    const t = a < 0 ? TURN[o] : o, lines = [b ? `${undoAdd(b, b < 0)}: ${m(`${N(a)}x ${o} ${N(a * x)}`)}` : `${m('x')} is multiplied by ${N(a)}, so divide to undo that.`, `${divide(a, o)}: ${m(`x ${t} ${N(x)}`)}`]
+    return ends(kind === 'pick' ? [...lines, `So the circle at ${N(x)} is ${strict(t) ? 'open' : 'filled'} and the shading goes ${less(t) ? 'left' : 'right'}.`, `That’s ${choice(p)}.`] : lines, p)
   },
   mistakes(p) {
     if (p.answer.kind !== 'math') return []
@@ -72,7 +75,7 @@ const S509: Maker = {
     if (kind === 'read') return [mistake(`x ${TURN[o]} ${N(x)}`, 'The number is right. Check which way the shading goes: numbers to the right are greater.'), mistake(`x ${STRICT[o]} ${N(x)}`, 'The number is right. A filled circle counts its number (≤ or ≥), and an open one doesn’t (< or >).'), mistake(`x ${o} ${N(-x)}`, 'Check which side of 0 the circle is on.')]
     const a = n(p, 'a'), b = n(p, 'b'), t = a < 0 && kind !== 'over' && kind !== 'under' ? TURN[o] : o, over = kind === 'over' || kind === 'under'
     const out: Mistake[] = [
-      mistake(`x ${TURN[t]} ${N(x)}`, t !== o ? 'The number is right. Dividing by a negative flips the sign.' : 'The number is right, but the sign only flips when both sides are multiplied or divided by a negative.'),
+      mistake(`x ${TURN[t]} ${N(x)}`, t !== o ? 'The number is right. Dividing by a negative turns the sign around.' : 'The number is right, but the sign only turns around when both sides are multiplied or divided by a negative.'),
       mistake(`x ${STRICT[t]} ${N(x)}`, `The number is right. The question has ${o}, so ${strict(o) ? 'the end isn’t counted' : 'the end is counted'}.`),
       mistake(`x ${t} ${N(-x)}`, 'The size is right, but the number’s sign isn’t.'), mistake(`x ${TURN[t]} ${N(-x)}`, 'Check the number’s sign, and which way the inequality goes.'),
     ]
@@ -86,6 +89,7 @@ const S509: Maker = {
 // ---------- 7.06 Compound inequalities ----------
 
 const S706: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return k === 'read' || k === 'readOr' ? 'read' : k === 'pick' ? k : k === 'or' ? (Math.min(n(p, 'a'), n(p, 'c')) < 0 ? 'or, turned' : 'or') : n(p, 'a') === 1 ? 'three parts' : n(p, 'a') < 0 ? 'turned' : 'divided' },
   gen(r, tier) {
     const id = 'ma.s7.06', l = r.pick(['<', '≤'] as const), h = r.pick(['<', '≤'] as const)
     if (tier === 1 && r.bool(0.4)) {
@@ -119,13 +123,16 @@ const S706: Maker = {
     if (kind === 'readOr') return ends(['There are two shaded parts that don’t touch, so it takes two inequalities with “or” between them.', `One goes left from ${N(lo)}, and its circle is ${circle(l)}. The other goes right from ${N(hi)}, and its circle is ${circle(h)}.`, `So it’s ${m(outside(lo, l, h, hi))}.`], p)
     const a = n(p, 'a'), b = n(p, 'b')
     if (kind === 'or') {
-      const [c, d] = [n(p, 'c'), n(p, 'd')], part = (a: number, b: number, o: Op, v: number) => `${m(`${side(a, b)} ${a < 0 ? TURN[o] : o} ${N(a * v + b)}`)} gives ${m(`x ${o} ${N(v)}`)}${a < 0 ? `. Dividing by ${N(a)} flips the sign.` : '.'}`
-      return ends(['Solve each part on its own.', part(a, b, l, lo), part(c, d, h, hi), `Either one will do, so keep both with “or”: ${m(outside(lo, l, h, hi))}`], p)
+      const [c, d] = [n(p, 'c'), n(p, 'd')]
+      const part = (which: string, a: number, b: number, o: Op, v: number) => { const g = a < 0 ? TURN[o] : o, one = `${which}: ${m(`${side(a, b)} ${g} ${N(a * v + b)}`)}. ${undoAdd(b, b < 0)}: ${m(a === 1 ? `x ${o} ${N(v)}` : `${N(a)}x ${g} ${N(a * v)}`)}`; return a === 1 ? [`${one}.`] : [`${one}.`, `${a < 0 ? divide(a, g) : `Divide both sides by ${a}`}: ${m(`x ${o} ${N(v)}`)}.`] }
+      return ends(['With “or”, either part will do. So solve each one on its own and keep both.', ...part('First', a, b, l, lo), ...part('Second', c, d, h, hi), `Put them together with “or”: ${m(outside(lo, l, h, hi))}`], p)
     }
-    const [u, v, first, last] = a > 0 ? [lo, hi, l, h] : [hi, lo, h, l], lines = [`Do the same to all three parts. ${undoAdd(b, b < 0).replace('both sides', 'each')}: ${m(`${N(a * u)} ${first} ${a === 1 ? 'x' : `${N(a)}x`} ${last} ${N(a * v)}`)}`]
-    if (a > 1) lines.push(`Divide each part by ${a}: ${m(between(lo, l, h, hi))}`)
-    if (a < 0) lines.push(`Divide each part by ${N(a)}, which flips both signs: ${m(`${N(hi)} ${TURN[h]} x ${TURN[l]} ${N(lo)}`)}`, `Written from small to large, that’s ${m(between(lo, l, h, hi))}.`)
-    return ends(kind === 'pick' ? [...lines, `So it’s shaded between ${N(lo)} and ${N(hi)}, with ${l === h ? `both circles ${strict(l) ? 'open' : 'filled'}` : `the circle at ${N(lo)} ${strict(l) ? 'open' : 'filled'} and the one at ${N(hi)} ${strict(h) ? 'open' : 'filled'}`}. That’s ${choice(p)}.`] : lines, p)
+    const [u, v, first, last] = a > 0 ? [lo, hi, l, h] : [hi, lo, h, l], each = undoAdd(b, b < 0).replace('both sides', 'each of the three parts')
+    if (a === 1) return ends(['Whatever is done to the middle has to be done to both ends.', `${each}: ${m(between(lo, l, h, hi))}`], p)
+    const lines = [`Do the same to all three parts. ${each}: ${m(`${N(a * u)} ${first} ${N(a)}x ${last} ${N(a * v)}`)}`]
+    if (a > 0) lines.push(`Divide each part by ${a}: ${m(between(lo, l, h, hi))}`)
+    else lines.push(`Divide each part by ${N(a)}. That’s a negative, so both signs turn around: ${m(`${N(hi)} ${TURN[h]} x ${TURN[l]} ${N(lo)}`)}`, `Written from small to large, that’s ${m(between(lo, l, h, hi))}.`)
+    return ends(kind === 'pick' ? [...lines, `So it’s shaded between ${N(lo)} and ${N(hi)}, with ${l === h ? `both circles ${strict(l) ? 'open' : 'filled'}` : `the circle at ${N(lo)} ${strict(l) ? 'open' : 'filled'} and the one at ${N(hi)} ${strict(h) ? 'open' : 'filled'}`}.`, `That’s ${choice(p)}.`] : lines, p)
   },
   mistakes(p) {
     if (p.answer.kind !== 'math') return []
@@ -135,13 +142,13 @@ const S706: Maker = {
     if (or) out.push(mistake(between(lo, strict(l) ? '<' : '≤', strict(h) ? '<' : '≤', hi), 'Those are the numbers in between. With “or”, x is on the outside: left of one number or right of the other.'))
     if (kind === 'and') {
       const a = n(p, 'a'), b = n(p, 'b'), miss = frac(a * (a > 0 ? hi : lo) + b, a), f = (v: number) => frac(a * v + 2 * b, a)
-      out.push(a < 0 ? mistake(between(-hi, h, l, -lo), 'Divide by the negative on every part: the signs of the numbers change, and both inequality signs flip.') : mistake(between(lo, l, h, miss), 'Whatever you do to the middle, do to both ends.'))
+      out.push(a < 0 ? mistake(between(-hi, h, l, -lo), 'Divide by the negative on every part: the signs of the numbers change, and both inequality signs turn around.') : mistake(between(lo, l, h, miss), 'Whatever you do to the middle, do to both ends.'))
       out.push(mistake(between(f(lo), l, h, f(hi)), 'That moves the plain number across without changing its sign. Do the opposite to all three parts.'))
     }
     if (kind === 'or') {
       const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((k) => n(p, k))
-      if (a < 0) out.push(mistake(`x ${TURN[l]} ${N(lo)} or x ${h} ${N(hi)}`, `The numbers are right. In the first part, dividing by ${N(a)} flips the sign.`), mistake(ALL_REALS, 'Check the signs: dividing by a negative flips the inequality.'))
-      if (c < 0) out.push(mistake(`x ${l} ${N(lo)} or x ${TURN[h]} ${N(hi)}`, `The numbers are right. In the second part, dividing by ${N(c)} flips the sign.`))
+      if (a < 0) out.push(mistake(`x ${TURN[l]} ${N(lo)} or x ${h} ${N(hi)}`, `The numbers are right. In the first part, dividing by ${N(a)} turns the sign around.`), mistake(ALL_REALS, 'Check the signs: dividing by a negative turns the inequality around.'))
+      if (c < 0) out.push(mistake(`x ${l} ${N(lo)} or x ${TURN[h]} ${N(hi)}`, `The numbers are right. In the second part, dividing by ${N(c)} turns the sign around.`))
       out.push(mistake(outside(frac(a * lo + 2 * b, a), l, h, frac(c * hi + 2 * d, c)), 'That moves the plain numbers across without changing their signs. Do the opposite to both sides.'), mistake(`x ${l} ${N(lo)}`, 'That’s the first part. Solve the second one too, and join them with “or”.'), mistake(`x ${h} ${N(hi)}`, 'That’s the second part. Solve the first one too, and join them with “or”.'))
     }
     return out
@@ -154,6 +161,7 @@ const bars = (a: number, b: number): string => `|${b ? side(a, b) : a === 1 ? 'x
 /** What |ax + b| (o) c comes to, for a positive c. */
 const spread = (a: number, b: number, c: number, o: Op): string => { const [lo, hi] = [frac(-c - b, a), frac(c - b, a)]; return less(o) ? between(lo, o, o, hi) : outside(lo, TURN[o], o, hi) }
 const S708: Maker = {
+  kindOf: (p) => (n(p, 'c') < 0 ? 'negative' : n(p, 'k') !== 1 ? 'bars alone' : less(op(p, 'o')) ? 'between' : 'outside'),
   gen(r, tier) {
     const id = 'ma.s7.08', o = r.pick(OPS)
     if (tier === 1) { const b = r.bool(0.4) ? 0 : signed(r, 1, 9), c = r.int(1, 12); return algebra(id, tier, { a: 1, b, c, k: 1, h: 0, o }, `Solve ${m(`${bars(1, b)} ${o} ${c}`)}.`, spread(1, b, c, o), 'interval-any') }
@@ -167,14 +175,14 @@ const S708: Maker = {
   },
   steps(p) {
     const [a, b, c, k, h] = ['a', 'b', 'c', 'k', 'h'].map((x) => n(p, x)), o = op(p, 'o'), size = bars(a, b), inner = b ? side(a, b) : 'x', lines: string[] = []
-    if (k !== 1) lines.push(`Get the bars alone first. ${undoAdd(h, h < 0)}: ${m(`${k === -1 ? '−' : N(k)}${size} ${k < 0 ? TURN[o] : o} ${N(k * c)}`)}`, `Divide both sides by ${N(k)}${k < 0 ? ', which flips the sign' : ''}: ${m(`${size} ${o} ${N(c)}`)}`)
-    if (c < 0) return ends([...lines, less(o) ? `A distance is never negative, so it can’t be ${strict(o) ? 'less than' : `${N(c)} or less`}${strict(o) ? ` ${N(c)}` : ''}: ${NO_SOLUTION}.` : `A distance is never negative, so it’s always more than ${N(c)}, whatever x is: ${ALL_REALS}.`], p)
+    if (k !== 1) lines.push(`Get the bars alone first. ${undoAdd(h, h < 0)}: ${m(`${k === -1 ? '−' : N(k)}${size} ${k < 0 ? TURN[o] : o} ${N(k * c)}`)}`, `${divide(k, k < 0 ? TURN[o] : o)}: ${m(`${size} ${o} ${N(c)}`)}`)
+    if (c < 0) return ends([...lines, 'The bars mean a distance from 0, and a distance is never negative.', less(o) ? `So it can’t be ${strict(o) ? `less than ${N(c)}` : `${N(c)} or less`}: ${NO_SOLUTION}.` : `So it’s always more than ${N(c)}, whatever x is: ${ALL_REALS}.`], p)
     const answer = p.answer.kind === 'math' ? p.answer.text : ''
     if (less(o)) {
       lines.push(`The distance from 0 is ${strict(o) ? `less than ${c}` : `${c} or less`}, so what’s inside is between ${-c === 0 ? 0 : N(-c)} and ${c}: ${m(`${N(-c)} ${o} ${inner} ${o} ${c}`)}`)
       if (b) lines.push(`${undoAdd(b, b < 0).replace('both sides', 'each part')}: ${m(a === 1 ? answer : `${N(-c - b)} ${o} ${N(a)}x ${o} ${N(c - b)}`)}`)
     } else {
-      lines.push(`The distance from 0 is ${strict(o) ? `more than ${c}` : `${c} or more`}, so what’s inside is out past ${N(-c)} or past ${c}: ${m(`${inner} ${TURN[o]} ${N(-c)} or ${inner} ${o} ${c}`)}`)
+      lines.push(`The distance from 0 is ${strict(o) ? `more than ${c}` : `${c} or more`}, so what’s inside is ${strict(o) ? `below ${N(-c)} or above ${c}` : `${N(-c)} or below, or ${c} or above`}: ${m(`${inner} ${TURN[o]} ${N(-c)} or ${inner} ${o} ${c}`)}`)
       if (b) lines.push(`${undoAdd(b, b < 0)}, in each part: ${m(a === 1 ? answer : `${N(a)}x ${TURN[o]} ${N(-c - b)} or ${N(a)}x ${o} ${N(c - b)}`)}`)
     }
     if (a > 1) lines.push(`Divide by ${a}: ${m(answer)}`)
@@ -191,7 +199,7 @@ const S708: Maker = {
       mistake(less(o) ? between(frac(-(c - b), a), o, o, hi) : outside(frac(-(c - b), a), TURN[o], o, hi), 'The other end isn’t this one with its sign changed. Solve with the negative number too.'),
       mistake(NO_SOLUTION, 'The number across from the bars isn’t negative, so there are solutions.'), mistake(ALL_REALS, 'Try a few numbers for x: not all of them work.'),
     ]
-    if (k < 0) out.push(mistake(spread(a, b, c, TURN[o]), 'The numbers are right. Dividing by a negative flips the sign, and that changes between and outside.'))
+    if (k < 0) out.push(mistake(spread(a, b, c, TURN[o]), 'The numbers are right. Dividing by a negative turns the sign around, and that changes between and outside.'))
     return out
   },
 }

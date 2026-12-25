@@ -6,7 +6,9 @@
 //   node scripts/math-packet.ts <folder> [skills, as the start of their ids: s8,s9] [problems a skill: 8] [seed: 1]
 //
 // Writes packet-<strand>.txt, key-<strand>.txt, and lessons-<strand>.txt with
-// each lesson's words and its first worked example.
+// each lesson's words and its worked examples: one of each kind of problem, at
+// the tier it first comes, as the app shows them (subjects/math/lesson.ts).
+// Every one but the first has its last line cut where the app leaves it.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { registerHooks } from 'node:module'
@@ -20,7 +22,8 @@ const { GENERATORS, makeMath, skillById } = await import('../src/gen/math/index.
 const { loadStories } = await import('../src/gen/math/story.ts')
 const { askedAs, say } = await import('../src/diagram/say.ts')
 const { plainText } = await import('../src/gen/math/alg/expr.ts')
-const { answerText } = await import('../src/subjects/items.ts')
+const { answerText, cueOf } = await import('../src/subjects/items.ts')
+const { wordsFor } = await import('../src/app/mathpad.ts')
 await loadStories()
 
 const wanted = only.split(',').filter(Boolean), out = new Map<string, { packet: string[]; key: string[]; lessons: string[] }>()
@@ -34,12 +37,19 @@ for (const g of GENERATORS) {
     if (seen.has(frame)) continue
     seen.add(frame)
     const a = p.answer, no = `${strand.slice(1)}-${file.key.length + 1}`
-    const kind = a.kind === 'choice' ? a.options.map((o) => `   ${o.text}${o.graph ? `: ${say(o.graph)}` : ''}`).join('\n') : a.kind === 'yesno' ? '   (yes or no)' : a.kind === 'spot' ? '   (mark a place on the picture)' : ''
+    const kind = a.kind === 'choice' ? a.options.map((o) => `   ${o.text}${o.graph ? `: ${say(o.graph)}` : ''}`).join('\n') : a.kind === 'yesno' ? '   (yes or no)' : a.kind === 'spot' ? '   (mark a place on the picture)' : a.kind === 'math' && wordsFor(a).length ? `   (or a button: ${wordsFor(a).join(', ')})` : ''
     file.packet.push(`${no}. ${p.prompt}${p.diagram ? `\n   Picture: ${say(p.diagram)}` : ''}${kind ? `\n${kind}` : ''}`)
     file.key.push(`${no}\t${answerText(p)}\t${g.id} tier ${tier} seed ${seed}`)
   }
-  const ex = makeMath(g, 1, 1)
-  file.lessons.push([`== ${g.id} ${skillById.get(g.id)!.title} ==`, plainText(g.when), plainText(g.idea), '', `Worked example: ${ex.prompt}`, ...(ex.diagram ? [`Picture: ${say(ex.diagram)}`] : []), ...g.steps(ex).map((s, i) => `${i + 1}. ${plainText(s.text)}`)].join('\n'))
+  const kinds = g.kinds?.flatMap((names, i) => names.map((kind) => ({ kind, tier: (i + 1) as 1 | 2 | 3 }))) ?? [{ kind: '', tier: 1 as const }]
+  file.lessons.push([`== ${g.id} ${skillById.get(g.id)!.title} ==`, plainText(g.when), plainText(g.idea), ...kinds.flatMap(({ kind, tier }, n) => {
+    let ex = makeMath(g, 1, tier)
+    for (let seed = 2; g.kindOf && g.kindOf(ex) !== kind; seed++) ex = makeMath(g, seed, tier)
+    const a = ex.answer, steps = g.steps(ex), end = steps.length - 1, cue = cueOf(steps[end])
+    const graphs = a.kind === 'choice' ? a.options.map((o) => `${o.text}${o.graph ? `: ${say(o.graph)}` : ''}`) : []
+    return ['', `${n ? `Before the first problem like it (tier ${tier}), an example` : 'Worked example'}: ${ex.prompt}`, ...(ex.diagram ? [`Picture: ${say(ex.diagram)}`] : []), ...graphs,
+      ...steps.map((s, i) => `${i + 1}. ${n && i === end ? `${cue ? `${plainText(cue)} ` : ''}[Your turn: finish it.] (${answerText(ex)})` : plainText(s.text)}`)]
+  })].join('\n'))
 }
 mkdirSync(folder, { recursive: true })
 for (const [strand, { packet, key, lessons }] of out) {

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { judge } from '../gen/math/alg/judge.ts'
 import { WORD_ANSWERS } from '../gen/math/alg/expr.ts'
-import { keysFor } from '../gen/math/check/typing.ts'
+import { keysFor, tapsFor } from '../gen/math/check/typing.ts'
 import { GENERATORS, makeMath } from '../gen/math/index.ts'
 import '../gen/math/stories/load-now.ts'
 import type { Tier } from '../gen/math/types.ts'
@@ -37,6 +37,8 @@ describe('every algebra answer', () => {
         if (!there.has(tap)) errs.push(`${g.id}: no ${tap} key for ${a.text}`)
         p = press(p, tap, a.letters)
       })
+      // The browser tests tap these.
+      for (const k of tapsFor(a.text)!) { const tap = mathKey(k, a.letters) ?? k; if (!there.has(tap === 'out' ? 'right' : tap)) errs.push(`${g.id}: a tap on ${tap} for ${a.text}`) }
       if (textOf(p) !== textOf(e)) errs.push(`${g.id}: the pad gave ${textOf(p)} for ${a.text}`)
     }
     expect(errs.slice(0, 12)).toEqual([])

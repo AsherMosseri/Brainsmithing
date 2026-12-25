@@ -7,7 +7,7 @@
 
 import { dec, show } from '../gen/dec.ts'
 import { frac, showFrac, toDec } from '../gen/frac.ts'
-import { curveCrossings, meeting, meetings } from './plane.ts'
+import { curveCrossings, meetings, pointsOn } from './plane.ts'
 import type { At, Chart, Circle, Combined, Diagram, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
 
 export const tickValue = (d: NumberLine, at: number) => frac(at * d.tick[0], d.tick[1])
@@ -57,32 +57,34 @@ function grid(d: Grid): string {
 }
 
 const place = ([x, y]: At) => where(x, y)
-/** A line by two crossings it goes through; the drawing doesn't mark them, any more than it marks the rest. */
-function lineWords(l: PlaneLine, d: Grid): string {
-  const kind = l.dash ? 'dashed' : d.shade || d.lines!.some((x) => x.dash) ? 'solid' : ''
-  return `${l.name ? `Line ${l.name}${kind ? `, ${kind},` : ''}` : `A ${kind ? `${kind} ` : ''}straight line`} goes through these crossings: ${place(l.a)}; ${place(l.b)}.`
+/** Grid points, each once, left to right. */
+const through = (ps: readonly At[]): string => ps.filter((p, i) => !ps.slice(0, i).some((q) => q[0] === p[0] && q[1] === p[1])).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(place).join('; ')
+/** A line by the grid points it goes through: two, and any it shares with another graph. The drawing doesn't mark them, any more than it marks the rest. */
+function lineWords(l: PlaneLine, d: Grid, shared: readonly At[]): string {
+  const kind = l.dash ? 'dashed' : d.shade || d.lines!.some((x) => x.dash) ? 'solid' : '', two: At[] = [l.a, l.b]
+  // When a shared point is one of the two, one more keeps it from standing out.
+  const more = shared.some((p) => two.some((q) => p[0] === q[0] && p[1] === q[1])) ? pointsOn(d, l).filter((p) => !shared.concat(two).some((q) => p[0] === q[0] && p[1] === q[1])).slice(0, 1) : []
+  return `${l.name ? `Line ${l.name}${kind ? `, ${kind},` : ''}` : `A ${kind ? `${kind} ` : ''}straight line`} goes through these grid points: ${through([...two, ...shared, ...more])}.`
 }
 function runWords(r: Run, name: string): string {
   const circle = (e: 'dot' | 'open') => (e === 'open' ? 'an open circle' : 'a filled circle'), [first, last] = r.ends
   return `${name} ${[
-    first === 'on' ? `comes in from the edge, straight through the crossing ${place(r.at[0])}` : `starts at ${circle(first)} ${place(r.at[0])}`,
-    ...r.at.slice(1, -1).map((p) => `turns at the crossing ${place(p)}`),
-    last === 'on' ? `goes on to the edge, straight through the crossing ${place(r.at.at(-1)!)}` : `ends at ${circle(last)} ${place(r.at.at(-1)!)}`,
+    first === 'on' ? `comes in from past the edge, with an arrow, in a straight line through the grid point ${place(r.at[0])}` : `starts at ${circle(first)} ${place(r.at[0])}`,
+    ...r.at.slice(1, -1).map((p) => `turns at the grid point ${place(p)}`),
+    last === 'on' ? `goes on past the edge, with an arrow, in a straight line through the grid point ${place(r.at.at(-1)!)}` : `ends at ${circle(last)} ${place(r.at.at(-1)!)}`,
   ].join('; ')}.`
 }
-/** What's graphed on a grid. Where two graphs meet is said as a place, counted like any other, since the drawing shows it at a glance. */
+/** What's graphed on a grid. Where two graphs meet isn't said, since that's what a question asks: each one's list has the point in it, to be found. */
 function graphs(d: Grid): string[] {
-  const { lines = [], shade = [], runs = [], curve } = d, out = lines.map((l) => lineWords(l, d)), meet = meetings(d)
-  if (lines.length === 2) out.push(...(meet.length ? [`They cross ${place(meet[0])}.`] : meeting(lines[0], lines[1]) ? [] : ['They never cross.']))
+  const { lines = [], shade = [], runs = [], curve } = d, meet = shade.length ? [] : meetings(d), out = lines.map((l) => lineWords(l, d, meet))
   if (shade.length) {
     const side = { above: 'above', below: 'below', left: 'to the left of', right: 'to the right of' } as const
     out.push(`The part ${shade.map(([i, s]) => `${side[s]} ${lines[i].name ? `line ${lines[i].name}` : 'the line'}`).join(' and ')} is shaded.`)
   }
-  out.push(...runs.map((r, i) => runWords(r, runs.length > 1 ? `Piece ${i + 1} of the graph` : 'The graph')))
+  out.push(...runs.map((r, i) => runWords(r, runs.length > 1 ? `Piece ${i + 1}` : 'The graph')))
   if (curve) {
-    const up = curve.a > 0, more = curveCrossings(d, lines.length ? 1 : 2)
-    out.push(`A curve shaped like a U${up ? '' : ' turned upside down'} has its ${up ? 'lowest' : 'highest'} point ${where(curve.h, curve.k)}. It also goes through these crossings: ${more.map(place).join('; ')}.`)
-    if (lines.length) out.push(meet.length ? `The line and the curve meet at ${meet.length === 1 ? 'one crossing' : `${meet.length} crossings`}: ${meet.map(place).join('; ')}.` : 'The line and the curve never meet.')
+    const up = curve.a > 0, turn: At = [curve.h, curve.k], more = curveCrossings(d, lines.length ? 1 : 2).concat(meet).filter((p) => p[0] !== turn[0])
+    out.push(`A curve shaped like a U${up ? '' : ' turned upside down'} has its ${up ? 'lowest' : 'highest'} point ${place(turn)}. It also goes through these grid points: ${through(more)}. It goes on ${up ? 'up' : 'down'} past the edge on both sides, with arrows.`)
   }
   return out
 }

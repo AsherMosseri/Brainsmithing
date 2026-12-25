@@ -39,6 +39,8 @@ interface MathGenerator {
   steps(p: Problem): Step[]     // the worked solution; the last line gives the answer
   slips?(p: Problem): Slip[]    // answers that common mistakes give, each with a note
   mistakes?(p: Problem): Mistake[]  // the same for algebra answers, as text
+  kinds?: [string[], string[], string[]]  // its kinds of problem, each at the tier it first comes
+  kindOf?(p: Problem): string   // which one a problem is
 }
 type Checker = (prompt: string, picture: string) => Frac | boolean | Point | ((answer: string) => boolean)
 ```
@@ -56,6 +58,10 @@ Rules that tests hold you to (`src/gen/math/math.test.ts` and `seeds/`):
 - **A picture has room for its labels.** `verifyPicture` fails on a label that touches a line or another label. Narrow the numbers, or give the label another place in `draw.ts`; don't make the text smaller.
 
 Tier 2 is the standard problem: it's what the math check asks and what Stats predicts. Tier 1 is a first step, tier 3 is where the skill is really needed (a zero to hold a place, a borrow, a second step). `num`, `fraction`, `mixed`, `cutNum` and `yesNo` in `build.ts` set the difficulty for you.
+
+**Kinds.** A tier often holds problems that are worked in different ways: a line through two points, and an upright line, which has no slope. Name them in `kinds`, at the tier where each first comes, and say which one a problem is in `kindOf` (a story's frames are grouped with `as('kind', [...])`). A lesson then shows a worked example of every kind before it asks one (decision 230), and the explanation shows the first kind listed, so put the plainest there. Two problems are the same kind when someone who followed one could do the other. Skills without `kinds` show two examples from tier 1. `kinds.test.ts` checks the lists against what's made, and that a kind has enough problems.
+
+**Steps are read by someone who can't do it yet.** One thing a line, in plain words. A sign that changes gets its own few words ("That’s a negative, so < turns into >"). End the last line with a colon and the result ("Divide both sides by 5: `x = 3`") where you can: when the line is left to finish, its first words stay.
 
 A slip whose answer happens to be right is ignored when it's looked up, so you don't need to guard against it. List the likeliest first, and write the note about the mistake, not the learner. "That fits…" is better than "You…", because the code is guessing.
 
@@ -76,14 +82,16 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 | `pair` | (x, y), or (x, y, z), any equal numbers | the point |
 | `system` | a point, "No solution" or "Every point on the line" | the solution |
 | `points` | every point, in any order, or "No solution" | all of them |
-| `slope` | a number or "Undefined" | |
+| `slope` | a number or "Undefined" (typed, "none" and "no slope" are the same) | "If it has none, say undefined." wherever it could be |
 | `line` | any equation of the line | |
 | `slope-int` | y = mx + b, its right side in any order | "slope-intercept form" |
 | `point-slope` | y − k = m(x − h) through any point of the line | "point-slope form" |
-| `standard-line` | Ax + By = C in whole numbers, any multiple, either sign | "standard form, with whole numbers" |
+| `standard-line` | Ax + By = C with no fractions, any multiple, either sign | "in standard form, `Ax + By = C`, with no fractions" |
 | `region`, `region-y` | any inequality with the same points; `region-y` wants y alone | |
 | `interval`, `interval-any` | −2 < x ≤ 5, or two rays with "or"; the second adds the word answers | |
 | `set` | numbers in any order, each once | "List the numbers." |
+
+An answer in words that a kind of question can have is named in every question of that kind ("Answer as (x, y), or say no solution."), or has its button on the pad every time. Then neither gives anything away.
 
 A right line in another form gets "Right value. Now …" and another go, never a wrong. `judge.test.ts` has the accept and reject cases: add to them whenever a form changes.
 
@@ -104,7 +112,8 @@ interface Frame {
 ```
 
 - **At least 30 frames a skill, 15 a tier and 5 with an extra number.** Thirty different situations and structures, not one sentence with thirty nouns. Fifteen a tier is what keeps a session from telling a story twice.
-- **Numbers stay sensible** through `pick`: whole people, plausible speeds and prices, an answer someone could say out loud.
+- **Numbers stay sensible** through `pick`: whole people, plausible speeds and prices, an answer someone could say out loud. Limit what the numbers come to as well as each one: a walk at 18 to 25 minutes a mile, adults at a fifth to three fifths of a crowd, a gift card that runs out evenly. `kinds.test.ts` holds some of these.
+- **No sentence starts with a digit.** `Say(n)` writes a small number as a word.
 - **The question names the form and the unit**: "How many vans are needed?", "in dollars", "as a decimal", "as a fraction in lowest terms". Money is typed without the dollar sign.
 - **Steps say why, not only what.** The first line is about the situation ("The leftover people still need a van, so round up"), and the arithmetic comes after it.
 - **The checker is a second solution.** For each frame, `check/story.ts` has the printed text with `#` for each number and `..` for what doesn't matter, and an expression on those numbers in the order they're printed. Write it from the printed story, not from the frame's code. Every printed story has to match exactly one line.
@@ -123,14 +132,14 @@ Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], tex
 - `spot(...)` makes a problem answered on the picture ("Mark 3/4 on the number line."), on a `line` or a `grid` only. The prompt starts with "Mark", and tier 2 can't use it.
 - To look at pictures: `node scripts/diagram-samples.mjs <folder> 4` writes SVG files, light and dark, for every skill that has them, with an `index.txt` of prompts, words and answers.
 
-- **A coordinate plane** is a `grid` with any of `points`, `lines` (dashed or not, named or not), `shade` (which side of which lines), `runs` (pieces of a graph, each end a filled circle, an open one or an arrow) and a `curve` (a parabola). Give a line by two crossings it goes through. Ask only for what sits on a crossing, and keep two lines well apart in direction so that where they meet is plain. `table` is a two-row table.
-- **Four graphs to pick from:** `pick(r, id, tier, params, prompt, right, wrong)`, tier 3 only. Each wrong one is a slip someone would make and has a `why`, shown when it's chosen. The four are drawn small under "Graph A" to "Graph D", and each one's words are its button's description. Lines on them go by P and Q, never A to D.
+- **A coordinate plane** is a `grid` with any of `points`, `lines` (dashed or not, named or not), `shade` (which side of which lines), `runs` (pieces of a graph, each end a filled circle, an open one or an arrow) and a `curve` (a parabola). Give a line by two grid points it goes through. Ask only for what sits on a grid point, and keep two lines well apart in direction so that where they cross is plain. The words never say where two lines cross: each line's list of grid points has the shared one in it. A piece or a curve that goes on is said to, "past the edge, with an arrow", and drawn with one. `table` is a two-row table.
+- **Four graphs to pick from:** `pick(r, id, tier, params, prompt, right, wrong)`, tier 3 only. Each wrong one is a slip someone would make and has a `why`, shown when it's chosen. The four are drawn small under "Graph A" to "Graph D", and each one's words are its button's description. Lines on them go by P and Q, never A to D. No two of the four may draw the same picture: `verify` compares what's drawn, so the same two lines in another order fail (`lookOf` in `plane.ts`).
 
 A new kind of diagram is a type in `types.ts`, a function in `draw.ts` and a sentence in `say.ts`. In the sentence, count places rather than giving a number the learner is meant to read.
 
 ## A blind packet
 
-`node scripts/math-packet.ts <folder> [skills] [how many each] [seed]` writes problems for someone else to solve: `packet-sN.txt` with the questions and each picture's words, `lessons-sN.txt` with the lessons, and `key-sN.txt` apart from them. Skills are strands or ids, such as `s8,s9,s5.01`.
+`node scripts/math-packet.ts <folder> [skills] [how many each] [seed]` writes problems for someone else to solve: `packet-sN.txt` with the questions and each picture's words, `lessons-sN.txt` with the lessons and an example of each kind, and `key-sN.txt` apart from them. Skills are strands or ids, such as `s8,s9,s5.01`.
 
 ## Adding a strand
 

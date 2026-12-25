@@ -25,7 +25,7 @@ import { WORD_ANSWERS } from '../gen/math/alg/expr.ts'
 import { FIX_NOTES } from '../gen/math/alg/judge.ts'
 import type { MathAnswer as AlgebraAnswer } from '../gen/math/alg/types.ts'
 import { showFrac, showMixed } from '../gen/frac.ts'
-import { answerOf, formToFix, SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
+import { answerOf, cueOf, formToFix, SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
 import { NOT_LEARNED, type Input } from '../sync/events.ts'
 import { mathById, skillById } from '../gen/math/index.ts'
 import { loadStories, storyParts } from '../gen/math/story.ts'
@@ -48,6 +48,7 @@ import { checkIsLater } from '../subjects/math/check.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
 import { likelyInput, useApp, useDerived, useNow, useSettings } from './ctx.tsx'
+import { clearOfPad } from './dock.ts'
 import { arrive, focusIsFree } from './focus.ts'
 import { blockLabel, FAMILY_NOTE, marksAloud, MISHEARD, missText, RATING_LABEL, shown, titleOf, yoursText } from './format.ts'
 import { HearWord } from './Hear.tsx'
@@ -105,7 +106,8 @@ export function SessionScreen() {
 
   const pause = useCallback(() => router.go('home'), [router])
 
-  if (st.k === 'loading') return <div className="screen session" aria-busy="true" />
+  // Only for a moment, and never seen; a screen reader arriving in that moment still finds a heading.
+  if (st.k === 'loading') return <div className="screen session" aria-busy="true"><h1 className="visually-hidden">Opening your session</h1></div>
   if (st.k === 'unloaded') return <Unloaded onPause={pause} />
   if (st.k === 'copy') return <CopyCheck onDone={(used) => { inp.current = used; void open() }} onPause={pause} />
   return <Runner run={st.run} first={st.view} onPause={pause} />
@@ -279,7 +281,8 @@ function Arrows({ line, onMove, disabled }: { line: boolean; onMove: (dx: number
   )
 }
 
-function StepList({ steps, hideLast = 0, off, ref }: { steps: Step[]; hideLast?: number; off?: Feedback['misstep']; ref?: Ref<HTMLOListElement> }) {
+/** `cue`: the last line's first words, up to what's left to write. */
+function StepList({ steps, hideLast = 0, cue = null, off, ref }: { steps: Step[]; hideLast?: number; cue?: string | null; off?: Feedback['misstep']; ref?: Ref<HTMLOListElement> }) {
   return (
     <ol className="steps" ref={ref} tabIndex={ref ? -1 : undefined}>
       {steps.slice(0, steps.length - hideLast).map((s, i) => (
@@ -290,7 +293,7 @@ function StepList({ steps, hideLast = 0, off, ref }: { steps: Step[]; hideLast?:
           )}
         </li>
       ))}
-      {hideLast > 0 && <li className="hidden-step">Your turn: finish it.</li>}
+      {hideLast > 0 && <li className="hidden-step">{cue !== null && <><span className="cue"><MathText>{cue}</MathText></span> </>}Your turn: finish it.</li>}
     </ol>
   )
 }
@@ -341,6 +344,7 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   const typedBy = useRef<Input | null>(null)
   const inflight = useRef(false)
   const checkBtn = useRef<HTMLButtonElement>(null)
+  const screen = useRef<HTMLDivElement>(null)
   const prompt = useRef<HTMLHeadingElement>(null)
   const hintSteps = useRef<HTMLOListElement>(null)
 
@@ -349,7 +353,10 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   useEffect(() => watchAway(window, document, () => { away.current = true }), [])
   useEffect(() => { arrive(prompt.current) }, [])
   // Show steps removes its button; the steps take its place for focus.
-  useEffect(() => { if (hint) arrive(hintSteps.current) }, [hint])
+  useEffect(() => { if (hint) { arrive(hintSteps.current); clearOfPad(hintSteps.current) } }, [hint])
+  // The answer line, and a note on its form, stay in view above a keypad that's docked over the page.
+  useEffect(() => { if (raw !== '' || entry !== EMPTY) clearOfPad(screen.current?.querySelector('.answer')) }, [raw, entry])
+  useEffect(() => { if (form) clearOfPad(screen.current?.querySelector('.feedback')) }, [form])
 
   // The optional timer counts down from twice this trick's median time; it never grades.
   const times = d.skills[served.skill]?.times ?? []
@@ -436,19 +443,22 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // The trick's name shows only in blocks about one trick (lessons, refreshers, blocked practice). Mixed rounds are for picking the method, and a name would also give the decoys away.
   // A card's topic always shows: cards have no decoys to give away.
   const showSkill = (served.card !== undefined && !isPart(served.card) && !fact && view.subject !== SPELLING) || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
+  // A picture and a keypad together don't fit on a phone: the keypad stays in reach at the bottom until there's an answer.
+  const docked = !fb && problem.diagram !== undefined && !board && !yesno && !options && !self && !word
   return (
-    <div className={`screen session${fb ? ' answered-pad' : ''}`}>
+    <div ref={screen} className={`screen session${fb ? ' answered-pad' : docked ? ' docked' : ''}`}>
       <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
       <div className={`item${fb ? ' answered' : ''}${problem.diagram ? ' pictured' : ''}`}>
         {showSkill && !slot.decoy && <p className="skill">{titleOf(served.card !== undefined ? served.skill : slot.tech)}</p>}
-        <h1 ref={prompt} tabIndex={-1} className={promptClass(problem)} data-prompt={problem.prompt} aria-describedby={problem.diagram ? 'picture' : undefined}><PromptText problem={problem} filled={(options || word) && seen ? seen.answer : undefined} /></h1>
+        <h1 ref={prompt} tabIndex={-1} className={promptClass(problem)} data-prompt={problem.prompt} aria-describedby={[...(problem.diagram ? ['picture'] : []), ...(slot.fresh ? ['new-kind'] : [])].join(' ') || undefined}><PromptText problem={problem} filled={(options || word) && seen ? seen.answer : undefined} /></h1>
         {problem.diagram && (
           <div className="figure">
             {board ? <MarkView diagram={board} id="picture" mark={spot} right={fb ? spotAt(board, fb.answer) : null} onMark={fb || busy ? undefined : (s) => place(s, 'pad')} />
               : <DiagramView diagram={problem.diagram} id="picture" />}
           </div>
         )}
-        {example > 0 && <StepList steps={steps} hideLast={example} />}
+        {slot.fresh && <p id="new-kind" className="lead new-kind">A new kind of problem. Its steps are shown, and the last one is yours.</p>}
+        {example > 0 && <StepList steps={steps} hideLast={example} cue={slot.kinds ? cueOf(steps.at(-1)!) : null} />}
         {self ? (
           revealed && (
             <div ref={revealBox} tabIndex={-1} className="reveal">

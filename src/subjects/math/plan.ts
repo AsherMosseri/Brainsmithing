@@ -9,6 +9,7 @@ import { band, isDue, reviewedToday, type Schedulers } from '../../engine/fsrs.t
 import type { Rng } from '../../engine/rng.ts'
 import type { Block, Slot } from '../../engine/session.ts'
 import { mathById, skillById } from '../../gen/math/index.ts'
+import type { Kinds } from '../../gen/math/types.ts'
 import { FTC } from '../ftc/catalog.ts'
 import { beingLearned, MASTER_PREF, ORDER, statusOf, type Status } from '../mental/catalog.ts'
 import { checkedOn, checkedStrand, checkBegun, checkOpen, CHECK_TIER, PER_PART, unsure } from './check.ts'
@@ -92,22 +93,36 @@ export function chooseMath(d: Derived, today: number, opts: { paused: boolean; c
   return next === undefined ? null : { skill: next, continuing: false }
 }
 
-/** The lesson's fixed start; its problems are added one by one as it climbs (lesson.ts). A skill the check couldn't settle opens with two questions. */
+/**
+ * The lesson's fixed start; its problems are added one by one as it climbs
+ * (lesson.ts). A skill the check couldn't settle opens with two questions. One
+ * with kinds of problem has an example of each kind its first tier can ask,
+ * two at most (the climb brings in the rest); any other has two of the same.
+ */
 export function mathLessonSlots(d: Derived, id: string): Slot[] {
+  const kinds = mathById.get(id)?.kinds
   const probe: Slot = { tech: id, role: 'probe', tier: CHECK_TIER }
   return [
     ...(d.marks[id]?.started === undefined && unsure(d, id) ? [probe, { ...probe }] : []),
     { tech: id, role: 'explain', tier: 1 },
-    { tech: id, role: 'example', tier: 1, fade: 1 },
-    { tech: id, role: 'example', tier: 1, fade: 2 },
+    ...(kinds ? openers(kinds).map((x): Slot => ({ tech: id, role: 'example', tier: 1, fade: 1, ...x }))
+      : [{ tech: id, role: 'example', tier: 1, fade: 1 }, { tech: id, role: 'example', tier: 1, fade: 2 }] as Slot[]),
   ]
 }
+/** The examples after the explanation: the first tier's other kinds, or one more of the only one. */
+const openers = ([[lead, ...others]]: Kinds): Pick<Slot, 'kinds' | 'fresh'>[] =>
+  others.length ? others.slice(0, OPENERS).map((k) => ({ kinds: [k], fresh: true })) : [{ kinds: [lead] }]
 
 /** The most a lesson is planned for. One with longer problems, like three equations in three unknowns, has time for a clean climb, and otherwise goes on another day. */
 export const LESSON_MOST_S = 480
-/** About how long a lesson takes: reading, two examples, and six problems on the way up. */
-export const lessonSeconds = (id: string): number =>
-  Math.min(LESSON_MOST_S, EXPLAIN_S + 2 * mathSeconds(id, 1) + mathSeconds(id, 1) + 2 * mathSeconds(id, 2) + 3 * mathSeconds(id, 3))
+/** Examples right after an explanation, at most. */
+const OPENERS = 2
+/** About how long a lesson takes: reading, its examples (one of each kind a clean climb is likely to meet), and six problems on the way up. */
+export const lessonSeconds = (id: string): number => {
+  const kinds = mathById.get(id)?.kinds
+  const [one, two, three] = kinds ? [openers(kinds).length, Math.min(1, kinds[1].length), Math.min(2, kinds[2].length)] : [2, 0, 0]
+  return Math.min(LESSON_MOST_S, EXPLAIN_S + (one + 1) * mathSeconds(id, 1) + (two + 2) * mathSeconds(id, 2) + (three + 3) * mathSeconds(id, 3))
+}
 
 /** Learned skills under the mastery bar: worth practising. */
 export function mathTargets(d: Derived, today: number): string[] {

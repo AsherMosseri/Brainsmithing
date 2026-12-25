@@ -302,24 +302,24 @@ const S707: MathGenerator = {
 // ---------- with their problems in later/ and stories/ ----------
 
 const S706 = late({
-  id: 'ma.s7.06', v: 1, softTime: [18, 32, 42],
+  id: 'ma.s7.06', v: 1, kinds: [['three parts', 'read'], ['divided', 'or'], ['turned', 'or, turned', 'pick']], softTime: [18, 32, 42],
   when: 'Holding a number between two others, or outside them.',
   idea: '`−2 < x ≤ 5` says two things at once: x is more than −2, and it’s 5 or less. Whatever you do to the middle, do to both ends. With “or”, only one part has to be true, so solve each part on its own and keep both.',
 })
 const S708 = late({
-  id: 'ma.s7.08', v: 1, softTime: [22, 40, 55],
+  id: 'ma.s7.08', v: 1, kinds: [['between', 'outside'], [], ['bars alone', 'negative']], softTime: [22, 40, 55],
   when: 'Finding everything within a distance, or beyond it.',
   idea: 'The bars mean distance from 0. If the distance is less than 5, what’s inside is between −5 and 5. If it’s more than 5, what’s inside is below −5 or above 5. Get the bars alone first, and remember that a distance is never negative.',
 })
 const S709 = storySkill({
-  id: 'ma.s7.09', v: 1, softTime: [35, 48, 65],
+  id: 'ma.s7.09', v: 1, kinds: [['equation', 'after'], ['same'], ['later']], softTime: [35, 48, 65],
   when: 'Describing something that changes by the same amount each time.',
   idea: 'Many things start somewhere and change at a steady rate. The model is `y = start + rate × x`, with a negative rate when it goes down. To find when two plans or amounts are equal, set their expressions equal and solve.',
 })
 const S710 = storySkill({
-  id: 'ma.s7.10', v: 1, softTime: [40, 55, 75],
+  id: 'ma.s7.10', v: 1, kinds: [['in a row', 'ages', 'coins'], ['how many of each', 'ages over time'], []], softTime: [40, 55, 75],
   when: 'Solving puzzles where one unknown number leads to all the others.',
-  idea: 'Let one letter lead to everything else. Numbers in a row are `n`, `n + 1`, `n + 2`, and even or odd ones go up by 2. For ages, add the same years to everyone. For coins, multiply how many by what each is worth.',
+  idea: 'Let one letter lead to everything else. Numbers that come one after another are `n`, `n + 1`, `n + 2`, and even or odd ones go up by 2. For ages, add the same number of years to everyone, or take it away for the past. For coins, work in cents: how many, times what each is worth.',
 })
 
 export const S7: readonly MathGenerator[] = [S701, S702, S703, S704, S705, S706, S707, S708, S709, S710]

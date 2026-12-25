@@ -4,11 +4,13 @@
 
 import type { Grid, PlaneLine } from '../../../diagram/types.ts'
 import {
-  algebra, drawn, eq, EVERY_POINT, frac, gcd, lcm, m, mistake, n, N, neg, NO_SOLUTION, num, pick, poly, signOf, slip, spot, str, sum, term, until, yesNo,
+  algebra, drawn, eq, EVERY_POINT, frac, gcd, lcm, m, mistake, n, N, neg, NO_SOLUTION, num, pick, poly, signOf, slip, spot, str, sum, term, undoAdd, until, yesNo,
   type Frac, type Maker, type Mistake, type Problem, type Slip,
 } from './parts.ts'
 import { choice, count, ends, graphOf, lineAt, lots, PLANE, pt, rise, signed, std, steep, three, yIs, type R } from './kit.ts'
 
+/** From one side equal to the other to x alone, as one line. */
+const gather = (a: number, b: number, c: number, d: number, x: number): string => `Put the ${m('x')} terms on one side and the plain numbers on the other: ${m(`${term(a - c, 'x')} = ${N(d - b)}`)}${a - c === 1 ? '' : `, so ${m(`x = ${N(x)}`)}`}.`
 const both = (one: string, two: string): string => `Solve ${m(one)} and ${m(two)}. Answer as (x, y).`
 const nums = (p: Problem, keys: string): number[] => keys.split(' ').map((k) => n(p, k))
 /** Mistakes that are points, when they come out as numbers someone would get. */
@@ -19,7 +21,7 @@ const SWAPPED = 'Those are swapped. x comes first.'
 
 /** Far enough apart in direction to see where they cross. */
 const apart = (p1: number, q1: number, p2: number, q2: number) => Math.abs(p1 * q2 - p2 * q1) / Math.hypot(p1, q1) / Math.hypot(p2, q2) > 0.3
-/** Two lines through one crossing, by slope and y-intercept. */
+/** Two lines through one grid point, by slope and y-intercept. */
 function twoLines(r: R, whole: boolean): { p1: number; q1: number; b1: number; p2: number; q2: number; b2: number; x: number; y: number; g: Grid } {
   return until(() => {
     const [p1, q1] = steep(r, whole), [p2, q2] = steep(r, whole), x = r.int(-4, 4), y = r.int(-4, 4), b1 = y - (p1 * x) / q1, b2 = y - (p2 * x) / q2
@@ -29,16 +31,17 @@ function twoLines(r: R, whole: boolean): { p1: number; q1: number; b1: number; p
   })
 }
 const S901: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return k === 'mark' ? 'see' : k },
   gen(r, tier) {
     const id = 'ma.s9.01'
     if (tier === 2 && r.bool(0.2)) {
       const [p1, q1, b1, b2, g] = until(() => { const [p, q] = steep(r), b1 = r.int(-4, 4), b2 = r.int(-4, 4), one = lineAt(p, q, b1, { name: 'A' }), two = lineAt(p, q, b2, { name: 'B' }); return one && two && Math.abs(b1 - b2) > 1 ? [p, q, b1, b2, graphOf([one, two])] as const : null })
-      return drawn(algebra(id, tier, { kind: 'side', p1, q1, b1, b2 }, 'What is the solution of the system these two lines show? Answer as (x, y).', NO_SOLUTION, 'system', 'xy'), g)
+      return drawn(algebra(id, tier, { kind: 'side', p1, q1, b1, b2 }, 'What is the solution of the system these two lines show? Answer as (x, y), or say no solution.', NO_SOLUTION, 'system', 'xy'), g)
     }
     if (tier < 3) {
       const { g, ...v } = twoLines(r, tier === 1)
       if (tier === 1 && r.bool(0.4)) return drawn(spot(id, tier, { kind: 'mark', ...v }, 'Mark the solution of the system these two lines show.', v.x, v.y), g)
-      return drawn(algebra(id, tier, { kind: 'see', ...v }, 'What is the solution of the system these two lines show? Answer as (x, y).', pt(v.x, v.y), 'system', 'xy'), g)
+      return drawn(algebra(id, tier, { kind: 'see', ...v }, 'What is the solution of the system these two lines show? Answer as (x, y), or say no solution.', pt(v.x, v.y), 'system', 'xy'), g)
     }
     if (r.bool()) {
       const { g: _, ...v } = twoLines(r, r.bool(0.6))
@@ -59,12 +62,12 @@ const S901: Maker = {
   },
   steps(p) {
     const kind = str(p, 'kind')
-    if (kind === 'side') return ends(['A solution is a point on both lines, so look for where they cross.', `These two have the same slope and stay the same distance apart, so they never cross: ${NO_SOLUTION}.`], p)
+    if (kind === 'side') return ends(['A solution is a point on both lines, so look for where they cross.', 'These two have the same slope and stay the same distance apart, so they never cross.', `No point is on both: ${NO_SOLUTION}.`], p)
     const [x, y, p1, q1, b1, p2, q2, b2] = nums(p, 'x y p1 q1 b1 p2 q2 b2'), s = frac(p1, q1), t = frac(p2, q2)
-    if (kind === 'see' || kind === 'mark') return ends(['A solution is a point on both lines, so look for where they cross.', `They cross where x is ${N(x)} and y is ${N(y)}, so the solution is ${m(pt(x, y))}.`], p)
+    if (kind === 'see' || kind === 'mark') return ends(['A solution is a point on both lines, so look for where they cross.', 'From the origin, count how far across that place is, then how far up or down.', `They cross where x is ${N(x)} and y is ${N(y)}, so the solution is ${m(pt(x, y))}.`], p)
     const line = (f: Frac, b: number) => `${m(yIs(f, b))} starts at ${N(b)} on the y-axis and goes ${count(Math.abs(Number(f.p)), 'square')} ${f.p > 0n ? 'up' : 'down'} for every ${f.q === 1n ? 'square' : `${f.q} squares`} to the right.`
     if (kind === 'pick') return ends([line(s, b1), line(t, b2), `The graph with both of those lines is ${choice(p)}.`], p)
-    return ends([line(s, b1), line(t, b2), `They cross at ${m(pt(x, y))}. Check it in both: ${([[s, b1], [t, b2]] as const).map(([f, b]) => eq(`${by(f, x)} ${signOf(b)} ${Math.abs(b)}`, N(y))).join(' and ')}`], p)
+    return ends([line(s, b1), line(t, b2), 'Find a few points on each from there, and look for the one they share.', `They cross at ${m(pt(x, y))}. Check it in both: ${([[s, b1], [t, b2]] as const).map(([f, b]) => eq(`${by(f, x)} ${signOf(b)} ${Math.abs(b)}`, N(y))).join(' and ')}`], p)
   },
   slips(p): Slip[] {
     if (p.answer.kind !== 'spot') return []
@@ -85,6 +88,7 @@ const by = (f: Frac, x: number): string => (f.q === 1n ? lots(Number(f.p), x) : 
 /** "3x − 2(4x + 1)": a letter's expression in its place in the other equation. */
 const put = (c: number, d: number, v: string, e: string): string => (c === 0 ? '' : `${term(c, v)} ${signOf(d)} ${Math.abs(d) === 1 ? '' : Math.abs(d)}(${e})`)
 const S902: Maker = {
+  kindOf: (p) => (p.tier === 3 ? 'neither alone' : n(p, 'd') === 1 ? 'alone' : 'multiplied'),
   gen(r, tier) {
     const id = 'ma.s9.02'
     // u = a·v + b, and c·v + d·u = e. u is y unless `turn` says x.
@@ -103,7 +107,9 @@ const S902: Maker = {
     return ends([
       ...(p.tier === 3 ? [`Get ${o} alone in the equation where it has no number beside it: ${m(`${o} = ${is}`)}`] : []),
       `Put ${m(is)} in for ${o} in the other equation: ${m(`${put(c, d, i, is)} = ${N(e)}`)}`,
-      `Multiply out and put like terms together: ${m(`${sum([[c + d * a, i], [d * b, '']])} = ${N(e)}`)}, so ${m(`${i} = ${N(s)}`)}.`,
+      ...(d === 1 ? [] : [`Multiply out, each term with its sign: ${m(`${sum([[c, i], [d * a, i], [d * b, '']])} = ${N(e)}`)}`]),
+      `Put like terms together: ${m(`${sum([[c + d * a, i], [d * b, '']])} = ${N(e)}`)}`,
+      `${undoAdd(d * b, d * b < 0)}: ${m(`${term(c + d * a, i)} = ${N(e - d * b)}`)}, so ${m(`${i} = ${N(s)}`)}.`,
       `Now find ${o}: ${m(`${o} = ${lots(a, s)} ${signOf(b)} ${Math.abs(b)} = ${N(t)}`)}`,
       `The solution is ${m(turn ? pt(t, s) : pt(s, t))}.`,
     ], p)
@@ -129,6 +135,7 @@ function plan(a1: number, b1: number, a2: number, b2: number): { gone: 'x' | 'y'
   return cost(x) < cost(y) ? x : y
 }
 const S903: Maker = {
+  kindOf(p) { const [a1, b1, a2, b2] = nums(p, 'a1 b1 a2 b2'), w = plan(a1, b1, a2, b2); return w.k1 > 1 && w.k2 > 1 ? 'both multiplied' : w.k1 > 1 || w.k2 > 1 ? 'one multiplied' : w.add ? 'add' : 'subtract' },
   gen(r, tier) {
     const id = 'ma.s9.03'
     const v = until(() => {
@@ -147,10 +154,12 @@ const S903: Maker = {
     const [a1, b1, c1, a2, b2, c2, x, y] = nums(p, 'a1 b1 c1 a2 b2 c2 x y'), { gone, k1, k2, add } = plan(a1, b1, a2, b2), kept = gone === 'x' ? 'y' : 'x', lines: string[] = []
     const times = (k: number, which: string, a: number, b: number, c: number) => { if (k > 1) lines.push(`Multiply every term of the ${which} equation by ${k}${lines.length ? '' : `, so the ${gone} terms match`}: ${m(std(k * a, k * b, k * c))}`) }
     times(k1, 'first', a1, b1, c1); times(k2, 'second', a2, b2, c2)
-    const sign = add ? 1 : -1, [u, v] = gone === 'y' ? [k1 * a1, k2 * a2] : [k1 * b1, k2 * b2], left = u + sign * v, right = k1 * c1 + sign * k2 * c2, got = gone === 'y' ? x : y
-    lines.push(`${add ? `The ${gone} terms are opposites, so add the equations and they cancel` : `The ${gone} terms are the same, so take the second equation from the first and they cancel`}: ${m(`${term(left, kept)} = ${N(right)}`)}${left === 1 ? '' : `, so ${m(`${kept} = ${N(got)}`)}`}.`)
-    const [f, g] = gone === 'y' ? [a1, b1] : [b1, a1], other = gone === 'y' ? y : x
-    lines.push(`Put ${N(got)} in for ${kept} in the first equation: ${m(gone === 'y' ? `${lots(f, x)} ${signOf(g)} ${term(Math.abs(g), 'y')} = ${N(c1)}` : `${term(g, 'x')} ${signOf(f)} ${Math.abs(f) === 1 ? neg(y) : lots(Math.abs(f), y)} = ${N(c1)}`)}, so ${m(`${gone} = ${N(other)}`)}.`)
+    const sign = add ? 1 : -1, [u, v] = gone === 'y' ? [k1 * a1, k2 * a2] : [k1 * b1, k2 * b2], left = u + sign * v, right = k1 * c1 + sign * k2 * c2, got = gone === 'y' ? x : y, op = add ? '+' : '−'
+    // One column at a time, so taking away a negative is seen on its own.
+    const letters = eq(`${term(u, kept)} ${op} ${v < 0 ? `(${term(v, kept)})` : term(v, kept)}`, term(left, kept)), numbers = eq(`${N(k1 * c1)} ${op} ${neg(k2 * c2)}`, N(right))
+    lines.push(`${add ? `The ${gone} terms are opposites, so add the equations and they cancel` : `The ${gone} terms are the same, so take the second equation from the first and they cancel`}. One column at a time: ${letters} and ${numbers}.`, `That leaves ${m(`${term(left, kept)} = ${N(right)}`)}${left === 1 ? '' : `, so ${m(`${kept} = ${N(got)}`)}`}.`)
+    const [f, g] = gone === 'y' ? [a1, b1] : [b1, a1], other = gone === 'y' ? y : x, moved = f * got
+    lines.push(`Put ${N(got)} in for ${kept} in the first equation: ${m(gone === 'y' ? `${lots(f, x)} ${signOf(g)} ${term(Math.abs(g), 'y')} = ${N(c1)}` : `${term(g, 'x')} ${signOf(f)} ${Math.abs(f) === 1 ? neg(y) : lots(Math.abs(f), y)} = ${N(c1)}`)}`, `${undoAdd(moved, moved < 0)}: ${m(`${term(g, gone)} = ${N(c1 - moved)}`)}${g === 1 ? '' : `, so ${m(`${gone} = ${N(other)}`)}`}.`)
     return ends([...lines, `The solution is ${m(pt(x, y))}.`], p)
   },
   mistakes(p) {
@@ -171,11 +180,12 @@ const S903: Maker = {
 // ---------- 9.04 Systems with no single solution ----------
 
 const S904: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return p.tier === 2 ? 'k' : p.tier === 3 ? 'cancel' : k },
   gen(r, tier) {
-    const id = 'ma.s9.04', ask = (one: string, two: string) => `Solve ${m(one)} and ${m(two)}. If there’s one solution, answer as (x, y).`
+    const id = 'ma.s9.04', ask = (one: string, two: string) => `Solve ${m(one)} and ${m(two)}. Answer as (x, y), ${NO_SOLUTION}, or ${EVERY_POINT}.`
     if (tier === 2) {
       const [a, b, c, k, none] = until(() => { const a = r.int(1, 6), b = signed(r, 1, 6), c = signed(r, 1, 9), k = r.pick([-3, -2, 2, 3, 4]); return gcd(gcd(a, b), c) === 1 && a !== Math.abs(b) ? [a, b, c, k, r.bool()] as const : null })
-      if (!none) { const at = r.pick(['b', 'c']); return num(id, tier, { kind: 'all', a, b, c, k, at }, `For what number k do ${m(std(a, b, c))} and ${m(at === 'c' ? `${sum([[k * a, 'x'], [k * b, 'y']])} = k` : `${term(k * a, 'x')} + ky = ${N(k * c)}`)} have ${EVERY_POINT} as a solution?`, k * (at === 'c' ? c : b)) }
+      if (!none) { const at = r.pick(['b', 'c']); return num(id, tier, { kind: 'all', a, b, c, k, at }, `For what number k are ${m(std(a, b, c))} and ${m(at === 'c' ? `${sum([[k * a, 'x'], [k * b, 'y']])} = k` : `${term(k * a, 'x')} + ky = ${N(k * c)}`)} the same line?`, k * (at === 'c' ? c : b)) }
       const c2 = until(() => { const v = signed(r, 1, 20); return v !== k * c ? v : null }), at = r.pick(['a', 'b'])
       return num(id, tier, { kind: 'none', a, b, c, k, c2, at }, `For what number k do ${m(std(a, b, c))} and ${m(at === 'a' ? `kx ${signOf(k * b)} ${term(Math.abs(k * b), 'y')} = ${N(c2)}` : `${term(k * a, 'x')} + ky = ${N(c2)}`)} have ${NO_SOLUTION}?`, k * (at === 'a' ? a : b))
     }
@@ -194,14 +204,14 @@ const S904: Maker = {
     const kind = str(p, 'kind')
     if (p.tier === 2) {
       const [a, b, c, k] = nums(p, 'a b c k'), at = str(p, 'at'), from = at === 'a' ? [b, k * b, 'y'] : [a, k * a, 'x'], what = at === 'a' ? a : at === 'b' ? b : c
-      const lead = kind === 'all' ? 'Every point on the line is a solution when both equations are the same line, so one is a multiple of the other.' : 'There’s no solution when the lines are parallel: the x and y numbers of one are a multiple of the other’s, and the plain number isn’t.'
-      return ends([lead, `The ${from[2]} numbers show which multiple: ${N(from[0] as number)} times ${neg(k)} is ${N(from[1] as number)}.`, `So k is ${N(what)} times ${neg(k)}: ${m(`k = ${lots(k, what)}${k * what === what ? '' : ` = ${N(k * what)}`}`)}`], p)
+      const lead = kind === 'all' ? 'Two equations are the same line when one is a multiple of the other: every number in it, the plain one too.' : 'There’s no solution when the lines are parallel: the x and y numbers of one are a multiple of the other’s, and the plain number isn’t.'
+      return ends([lead, `The ${from[2]} numbers show which multiple: ${N(from[0] as number)} times ${neg(k)} is ${N(from[1] as number)}.`, `k has to be the same multiple, so it’s ${N(what)} times ${neg(k)}: ${m(`k = ${lots(k, what)}${k * what === what ? '' : ` = ${N(k * what)}`}`)}`], p)
     }
     if (p.tier === 1) {
-      if (kind === 'one') { const [a1, b1, a2, b2, x, y] = nums(p, 'a1 b1 a2 b2 x y'); return ends([`The slopes are ${N(a1)} and ${N(a2)}. They’re different, so the lines cross once.`, `Both equal y, so ${m(`${rise(a1, b1)} = ${rise(a2, b2)}`)}, which gives ${m(`x = ${N(x)}`)}.`, `Then ${m(`y = ${lots(a1, x)} ${signOf(b1)} ${Math.abs(b1)} = ${N(y)}`)}. The solution is ${m(pt(x, y))}.`], p) }
+      if (kind === 'one') { const [a1, b1, a2, b2, x, y] = nums(p, 'a1 b1 a2 b2 x y'); return ends([`The slopes are ${N(a1)} and ${N(a2)}. They’re different, so the lines cross once.`, `Both equal y, so ${m(`${rise(a1, b1)} = ${rise(a2, b2)}`)}.`, gather(a1, b1, a2, b2, x), `Then ${m(`y = ${lots(a1, x)} ${signOf(b1)} ${Math.abs(b1)} = ${N(y)}`)}. The solution is ${m(pt(x, y))}.`], p) }
       const [a, b, c, k] = nums(p, 'a b c k')
-      if (kind === 'none') return ends([`Both lines have a slope of ${N(a)}, so they go the same way.`, `They cross the y-axis at different places, ${N(b)} and ${N(c)}, so they never meet: ${NO_SOLUTION}.`], p)
-      return ends([`Divide every term of the second equation by ${k}: ${m(yIs(a, b))}`, `That’s the first equation again, so they’re one line. The answer is ${EVERY_POINT}.`], p)
+      if (kind === 'none') return ends([`Both lines have a slope of ${N(a)}, so they go the same way.`, `They cross the y-axis at different places, ${N(b)} and ${N(c)}, so they never meet.`, `No point is on both: ${NO_SOLUTION}.`], p)
+      return ends([`Get y alone in the second equation too. Divide every term by ${k}: ${m(yIs(a, b))}`, 'That’s the first equation again, so they’re the same line.', `The answer is ${EVERY_POINT}.`], p)
     }
     const [a1, b1, c1, a2, b2, c2] = nums(p, 'a1 b1 c1 a2 b2 c2')
     if (kind === 'one') return S903.steps(p)
@@ -251,6 +261,7 @@ function overlap(s: Half, t: Half, names = 'AB'): Grid | null {
 const halfOf = (p: Problem, i: 1 | 2): Half => ({ p: n(p, `p${i}`), q: n(p, `q${i}`), b: n(p, `b${i}`), o: str(p, `o${i}`) as Op })
 const keep = (s: Half, t: Half) => ({ p1: s.p, q1: s.q, b1: s.b, o1: s.o, p2: t.p, q2: t.q, b2: t.b, o2: t.o })
 const S906: Maker = {
+  kindOf: (p) => str(p, 'kind'),
   gen(r, tier) {
     const id = 'ma.s9.06', op = () => r.pick(['<', '>', '≤', '≥'] as const)
     if (tier === 1) {
@@ -267,7 +278,7 @@ const S906: Maker = {
       return algebra(id, tier, { kind: 'corner', ...keep(s, t), x, y }, `At what point do the edges of ${m(halfWords(s))} and ${m(halfWords(t))} meet? Answer as (x, y).`, pt(x, y), 'pair', 'xy')
     }
     const draw = () => until(() => { const { p1, q1, b1, p2, q2, b2 } = twoLines(r, tier === 3 || r.bool(0.5)), s: Half = { p: p1, q: q1, b: b1, o: op() }, t: Half = { p: p2, q: q2, b: b2, o: op() }, g = overlap(s, t, tier === 3 ? PQ : 'AB'); return g && b1 !== b2 ? [s, t, g] as const : null })
-    if (tier === 2) { const [s, t, g] = draw(); return drawn(algebra(id, tier, { kind: 'other', ...keep(s, t) }, `This graph shows a system. One inequality is ${m(halfWords(s))}. What’s the other inequality?`, halfWords(t), 'region', 'xy'), g) }
+    if (tier === 2) { const [s, t, g] = draw(); return drawn(algebra(id, tier, { kind: 'other', ...keep(s, t) }, `One inequality this graph shows is ${m(halfWords(s))}. What’s the other? Write it with y alone on the left.`, halfWords(t), 'region', 'xy'), g) }
     const [s, t, right, wrong] = until(() => {
       const [s, t, g] = draw(), turn = (h: Half): Half => ({ ...h, o: TURN[h.o] }), kind = (h: Half): Half => ({ ...h, o: STRICT[h.o] })
       const side = (h: Half) => `Only one side is right. ${m(halfWords(h))} is ${above(h.o) ? 'above' : 'below'} its line.`, edge = (h: Half) => `The shading is right. The edge of ${m(halfWords(h))} should be ${strict(h.o) ? 'dashed' : 'solid'}.`
@@ -285,11 +296,11 @@ const S906: Maker = {
       const [x, y] = nums(p, 'x y'), ok = (h: Half) => holds(y, h.o, h.p * x + h.b), test = (h: Half) => `In ${m(halfWords(h))}: ${eq(`${lots(h.p, x)} ${signOf(h.b)} ${Math.abs(h.b)}`, N(h.p * x + h.b))}, and ${N(y)} ${ok(h) ? 'is' : 'isn’t'} ${THAN[h.o]} ${N(h.p * x + h.b)}.`
       return ends(['A solution of a system has to make both true.', test(s), test(t), ok(s) && ok(t) ? 'Both are true, so the answer is yes.' : `${!ok(s) && !ok(t) ? 'Neither is' : 'They aren’t both'} true, so the answer is no.`], p)
     }
-    if (kind === 'corner') { const [x, y] = nums(p, 'x y'); return ends([`The edges are the lines ${m(yIs(s.p, s.b))} and ${m(yIs(t.p, t.b))}.`, `Where they meet, both equal y: ${m(`${rise(s.p, s.b)} = ${rise(t.p, t.b)}`)}, so ${m(`x = ${N(x)}`)}.`, `Then ${m(`y = ${lots(s.p, x)} ${signOf(s.b)} ${Math.abs(s.b)} = ${N(y)}`)}. The point is ${m(pt(x, y))}.`], p) }
+    if (kind === 'corner') { const [x, y] = nums(p, 'x y'); return ends([`The edges are the lines ${m(yIs(s.p, s.b))} and ${m(yIs(t.p, t.b))}.`, `Where they meet, both equal y: ${m(`${rise(s.p, s.b)} = ${rise(t.p, t.b)}`)}`, gather(s.p, s.b, t.p, t.b, x), `Then ${m(`y = ${lots(s.p, x)} ${signOf(s.b)} ${Math.abs(s.b)} = ${N(y)}`)}.`, `The point is ${m(pt(x, y))}.`], p) }
     const lineWords = (h: Half) => `it crosses the y-axis at ${N(h.b)} with a slope of ${m(N(frac(h.p, h.q)))}`
-    if (kind === 'other') return ends([`Line A goes with ${m(halfWords(s))}, so look at line B: ${lineWords(t)}.`, `It’s ${strict(t.o) ? 'dashed, so its own points don’t count' : 'solid, so its own points count'}, and the shaded part is ${above(t.o) ? 'above' : 'below'} it.`, `So the other inequality is ${m(halfWords(t))}.`], p)
+    if (kind === 'other') return ends([`Line A goes with ${m(halfWords(s))}, so look at line B: ${lineWords(t)}.`, `Line B is ${strict(t.o) ? 'dashed, so its own points don’t count' : 'solid, so its own points count'}, and the shaded part is ${above(t.o) ? 'above' : 'below'} it.`, `So the other inequality is ${m(halfWords(t))}.`], p)
     const say2 = (h: Half) => `${m(halfWords(h))} has a ${strict(h.o) ? 'dashed' : 'solid'} edge and is shaded ${above(h.o) ? 'above' : 'below'} it.`
-    return ends([say2(s), say2(t), `The system is only the part where both shadings overlap. That’s ${choice(p)}.`], p)
+    return ends([say2(s), say2(t), 'The system is only the part where both shadings overlap.', `That’s ${choice(p)}.`], p)
   },
   mistakes(p) {
     if (p.answer.kind !== 'math') return []
@@ -315,7 +326,17 @@ function away(rows: readonly Row[], most: number): { by: number; gone: number; l
   }
   return null
 }
+/** Two rows with the same two letters left, solved in two or three lines. */
+function pairOff(one: Row, two: Row, [i, j]: readonly number[], at: readonly number[]): string[] {
+  const L = 'xyz', w = plan(one[i], one[j], two[i], two[j]), [gone, kept] = w.gone === 'x' ? [i, j] : [j, i], s = w.add ? 1 : -1, left = w.k1 * one[kept] + s * w.k2 * two[kept], right = w.k1 * one[3] + s * w.k2 * two[3]
+  const times = [w.k1 > 1 ? `the first by ${w.k1}` : '', w.k2 > 1 ? `the second by ${w.k2}` : ''].filter(Boolean).join(' and '), from = Math.abs(one[gone]) === 1 || Math.abs(two[gone]) !== 1 ? one : two
+  return [
+    `Those two have only ${L[i]} and ${L[j]}. ${times ? `Multiply ${times}, then ${w.add ? 'add them' : 'subtract'}` : w.add ? 'Add them' : 'Take the second from the first'}, and ${L[gone]} cancels: ${m(`${term(left, L[kept])} = ${N(right)}`)}${left === 1 ? '' : `, so ${m(`${L[kept]} = ${N(at[kept])}`)}`}.`,
+    `Put that in ${m(row(from))}, and ${m(`${L[gone]} = ${N(at[gone])}`)}.`,
+  ]
+}
 const S907: Maker = {
+  kindOf: (p) => (p.tier === 1 ? 'stairs' : 'combine'),
   gen(r, tier) {
     const id = 'ma.s9.07'
     const [rows, at] = until(() => {
@@ -342,7 +363,7 @@ const S907: Maker = {
     const how = ({ from, k }: { from: number; k: number }) => `${k > 0 ? 'Add' : 'Take'} ${Math.abs(k) > 1 ? `${Math.abs(k)} times ` : ''}the ${ORD[by]} equation ${k > 0 ? 'to' : 'from'} the ${ORD[from]}`
     return ends([
       `Get rid of ${L[gone]} first. ${how(left[0])}: ${m(row(left[0].row))}`, `${how(left[1])}: ${m(row(left[1].row))}`,
-      `Those two have only ${L[keepers[0]]} and ${L[keepers[1]]}, and solving them gives ${m(`${L[keepers[0]]} = ${N(at[keepers[0]])}`)} and ${m(`${L[keepers[1]]} = ${N(at[keepers[1]])}`)}.`,
+      ...pairOff(left[0].row, left[1].row, keepers, at),
       `Put both in the ${ORD[by]} equation: ${m(filled(rows[by], (j) => j !== gone))}, so ${m(`${L[gone]} = ${N(at[gone])}`)}.`, done], p)
   },
   mistakes(p) {
@@ -354,8 +375,9 @@ const S907: Maker = {
 // ---------- 9.08 A line and a parabola ----------
 
 const S908: Maker = {
+  kindOf: (p) => str(p, 'kind'),
   gen(r, tier) {
-    const id = 'ma.s9.08', tell = 'Give every solution as (x, y).'
+    const id = 'ma.s9.08', tell = `Give every solution as (x, y), or say ${NO_SOLUTION}.`
     if (tier === 1) {
       const [a, h, k, p, b, s, t, g] = until(() => {
         const a = r.pick([1, 1, -1]), h = r.int(-2, 2), k = r.int(-4, 4), f = (x: number) => a * (x - h) ** 2 + k, s = r.int(-4, 3), t = r.bool(0.15) || s === 3 ? s : r.int(s + 2, 4), p = a * (s + t - 2 * h), b = f(s) - p * s
@@ -378,11 +400,11 @@ const S908: Maker = {
   },
   steps(p) {
     const kind = str(p, 'kind'), all = p.answer.kind === 'math' ? p.answer.text : '', [s, t] = nums(p, 's t'), xs = s === t ? [s] : [s, t]
-    if (kind === 'see') return ends(['A solution is a point on both, so look for every place where the line and the curve meet.', `${xs.length === 1 ? 'They touch once' : 'They meet twice'}: ${m(all)}`], p)
+    if (kind === 'see') return ends(['A solution is a point on both, so look for every place where the line and the curve meet.', `${xs.length === 1 ? 'They touch once. Count' : 'They meet twice. For each place, count'} across from the origin, then up or down.`, `${xs.length === 1 ? 'The solution is' : 'The solutions are'} ${m(all)}.`], p)
     const [a, b, c, q0, q, b2, c2] = nums(p, 'a b c p q b2 c2'), line = rise(q0, q), lines: string[] = []
     if (n(p, 'std')) lines.push(`Get y alone in the line’s equation: ${m(`y = ${line}`)}`)
-    lines.push(`Both equal y, so ${m(`${poly([a, b, c])} = ${line}`)}.`, `Get 0 on one side: ${m(`${poly([a, b2, c2])} = 0`)}`)
-    if (kind === 'none') return ends([...lines, `Check ${m('b^2 − 4ac')}: ${eq(`${b2 < 0 ? `(${N(b2)})` : b2}^2 − 4(1)(${c2})`, N(b2 * b2 - 4 * c2))}. It’s negative, so no x works: ${NO_SOLUTION}.`], p)
+    lines.push(`Both equal y, so ${m(`${poly([a, b, c])} = ${line}`)}.`, `Take ${m(line)} from both sides, so one side is 0: ${m(`${poly([a, b2, c2])} = 0`)}`)
+    if (kind === 'none') return ends([...lines, `Check ${m('b^2 − 4ac')}: ${eq(`${b2 < 0 ? `(${N(b2)})` : b2}^2 − 4(1)(${c2})`, N(b2 * b2 - 4 * c2))}. It’s negative, so no x works.`, `The line misses the curve: ${NO_SOLUTION}.`], p)
     const f = (x: number) => (x ? `(x ${signOf(-x)} ${Math.abs(x)})` : 'x'), front = a === 1 ? '' : a === -1 ? '−' : N(a), product = s === t ? `${front}${f(s)}^2` : s === 0 ? `${front}x${f(t)}` : t === 0 ? `${front}x${f(s)}` : `${front}${f(s)}${f(t)}`
     lines.push(`Factor: ${m(`${product} = 0`)}, so x is ${xs.map(N).join(' or ')}.`)
     lines.push(`Put ${xs.length === 1 ? 'it' : 'each'} in the line for y: ${xs.map((x) => eq(`${lots(q0, x)}${q ? ` ${signOf(q)} ${Math.abs(q)}` : ''}`, ...(q || Math.abs(q0) !== 1 ? [N(q0 * x + q)] : []))).join(' and ')}`)

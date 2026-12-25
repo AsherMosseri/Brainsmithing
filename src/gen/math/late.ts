@@ -1,13 +1,13 @@
 // Skills whose problem makers come in a file of their own (later/), so they
 // don't weigh on starting the app: graphs, lines and systems. What the planner
-// needs, the time a problem takes and its version, is here from the start. The
+// needs (the time a problem takes, its kinds and its version) is here from the start. The
 // makers arrive with the stories (loadStories), before any session, and
 // nothing makes a problem earlier than that.
 
-import type { MathGenerator, Problem, Tier } from './types.ts'
+import type { Kinds, MathGenerator, Problem, Tier } from './types.ts'
 
-export type Maker = Pick<MathGenerator, 'gen' | 'steps' | 'slips' | 'mistakes'>
-export type LateMeta = Pick<MathGenerator, 'id' | 'v' | 'when' | 'idea' | 'softTime'>
+export type Maker = Pick<MathGenerator, 'gen' | 'steps' | 'slips' | 'mistakes'> & { kindOf(p: Problem): string }
+export type LateMeta = Pick<MathGenerator, 'id' | 'v' | 'when' | 'idea' | 'softTime'> & { kinds: Kinds }
 
 let makers: Readonly<Record<string, Maker>> | null = null
 export const bringMakers = (m: Readonly<Record<string, Maker>>): void => { makers = m }
@@ -21,6 +21,7 @@ export const late = (meta: LateMeta): MathGenerator => ({
   ...meta,
   late: true,
   gen: (r, tier: Tier) => makerOf(meta.id).gen(r, tier),
+  kindOf: (p: Problem) => makerOf(meta.id).kindOf(p),
   steps: (p: Problem) => makerOf(meta.id).steps(p),
   slips: (p: Problem) => makerOf(meta.id).slips?.(p) ?? [],
   mistakes: (p: Problem) => makerOf(meta.id).mistakes?.(p) ?? [],

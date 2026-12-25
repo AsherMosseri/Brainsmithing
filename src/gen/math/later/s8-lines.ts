@@ -4,7 +4,7 @@
 
 import type { Table } from '../../../diagram/types.ts'
 import {
-  algebra, br, drawn, eq, fmul, fneg, frac, fsub, gcd, isWhole, m, mistake, n, N, neg, num, pick, signOf, slip, spot, str, sum, term, UNDEFINED, undoAdd, until, yesNo,
+  algebra, br, drawn, eq, fmul, fneg, frac, fsub, gcd, isWhole, m, mistake, n, N, neg, num, pick, signOf, slip, spot, str, sum, term, UNDEFINED, undoAdd, until, words, yesNo,
   type Frac, type Maker, type Mistake, type Problem, type Slip,
 } from './parts.ts'
 import { choice, count, crossings, ends, graphOf, less, lineAt, lots, PLANE, pointSlope, pt, rise, signed, std, steep, three, yIs, type R } from './kit.ts'
@@ -16,28 +16,31 @@ const by = (f: Frac, x: number | Frac): string => `${f.q === 1n ? N(f) : f.p < 0
 
 // ---------- 8.04 Slope ----------
 
+/** On every question in the skill, so it gives nothing away. */
+const NONE = ' If it has none, say undefined.'
 const S804: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return k === 'graph' && !n(p, 'p') ? 'level' : k },
   gen(r, tier) {
     const id = 'ma.s8.04'
     if (tier === 3 && r.bool(0.45)) {
       const kind = r.bool(0.5) ? 'k' : 'flat'
-      if (kind === 'flat') { const up = r.bool(0.65), [a, b, c] = until(() => { const v = [signed(r, 1, 9), signed(r, 1, 9), signed(r, 1, 9)]; return v[1] !== v[2] ? v : null }), [P, Q] = up ? [[a, b], [a, c]] : [[b, a], [c, a]]; return algebra(id, tier, { kind, x1: P[0], y1: P[1], x2: Q[0], y2: Q[1] }, `What is the slope of the line through ${m(pt(...P))} and ${m(pt(...Q))}?`, up ? UNDEFINED : '0', 'slope', 'm') }
+      if (kind === 'flat') { const up = r.bool(0.65), [a, b, c] = until(() => { const v = [signed(r, 1, 9), signed(r, 1, 9), signed(r, 1, 9)]; return v[1] !== v[2] ? v : null }), [P, Q] = up ? [[a, b], [a, c]] : [[b, a], [c, a]]; return algebra(id, tier, { kind, x1: P[0], y1: P[1], x2: Q[0], y2: Q[1] }, `What is the slope of the line through ${m(pt(...P))} and ${m(pt(...Q))}?${NONE}`, up ? UNDEFINED : '0', 'slope', 'm') }
       const [s, q, x, y, t] = until(() => { const [s, q] = steep(r), x = signed(r, 1, 6), y = signed(r, 1, 8), t = signed(r, 1, 3); return Math.abs(y + s * t) <= 15 && x + q * t !== 0 && q > 1 && y + s * t !== 0 ? [s, q, x, y, t] : null })
       return num(id, tier, { kind, p: s, q, x1: x, y1: y, x2: x + q * t, y2: y + s * t }, `The line through ${m(pt(x, y))} and ${m(`(${N(x + q * t)}, k)`)} has a slope of ${m(N(frac(s, q)))}. What is k?`, y + s * t)
     }
     if (tier === 1 || (tier === 2 && r.bool(0.45))) {
       const [line, s, q] = until(() => { const [s, q] = tier === 1 && r.bool(0.1) ? [0, 1] : steep(r), l = lineAt(s, q, r.int(-3, 3)); return l && [l, s, q] as const })
-      const [x1, y1] = line.a, [x2, y2] = line.b, p = algebra(id, tier, { kind: 'graph', p: s, q, x1, y1, x2, y2 }, 'What is the slope of this line?', N(frac(s, q)), 'slope', 'm')
+      const [x1, y1] = line.a, [x2, y2] = line.b, p = algebra(id, tier, { kind: 'graph', p: s, q, x1, y1, x2, y2 }, `What is the slope of this line?${NONE}`, N(frac(s, q)), 'slope', 'm')
       return drawn(p, graphOf([line], tier === 1 ? { points: [{ x: x1, y: y1, name: 'P' }, { x: x2, y: y2, name: 'Q' }] } : {}))
     }
     const [x1, y1, x2, y2] = until(() => { const v = tier === 2 ? [signed(r, 0, 9), signed(r, 0, 9), signed(r, 0, 9), signed(r, 0, 9)] : [signed(r, 1, 12), signed(r, 1, 12), signed(r, 1, 12), signed(r, 1, 12)], f = v[0] === v[2] ? null : frac(v[3] - v[1], v[2] - v[0]); return f && f.p !== 0n && f.q <= 7n && (f.p < 0n ? -f.p : f.p) <= 9n && (tier === 2 || (f.q > 1n && v.filter((k) => k < 0).length >= 2)) && v.some((k) => k < 0) ? v : null })
-    return algebra(id, tier, { kind: 'points', x1, y1, x2, y2 }, `What is the slope of the line through ${m(pt(x1, y1))} and ${m(pt(x2, y2))}?`, N(frac(y2 - y1, x2 - x1)), 'slope', 'm')
+    return algebra(id, tier, { kind: 'points', x1, y1, x2, y2 }, `What is the slope of the line through ${m(pt(x1, y1))} and ${m(pt(x2, y2))}?${NONE}`, N(frac(y2 - y1, x2 - x1)), 'slope', 'm')
   },
   steps(p) {
     const kind = str(p, 'kind'), [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((k) => n(p, k)), f = x1 === x2 ? null : frac(y2 - y1, x2 - x1)
     if (kind === 'graph') {
       const up = y2 - y1, over = x2 - x1
-      return ends([`${p.tier === 1 ? 'Go from P to Q' : 'Pick two places where the line meets the corners of squares, and go from the left one to the right one'}: ${up ? `${count(Math.abs(up), 'square')} ${up > 0 ? 'up' : 'down'}` : 'no squares up'} and ${count(over, 'square')} right.`, `Slope is rise over run: ${gcd(up, over) === 1 && over > 1 ? m(N(f!)) : eq(`${N(up)}/${over}`, N(f!))}`], p)
+      return ends([`${p.tier === 1 ? 'Go from P to Q' : 'Pick two places where the line goes through grid corners, and go from the left one to the right one'}: ${up ? `${count(Math.abs(up), 'square')} ${up > 0 ? 'up' : 'down'}` : 'no squares up'} and ${count(over, 'square')} right.`, ...(up < 0 ? [`Down counts as negative, so the rise is ${N(up)}.`] : []), `Slope is rise over run: ${gcd(up, over) === 1 && over > 1 ? m(N(f!)) : eq(`${N(up)}/${over}`, N(f!))}`], p)
     }
     if (kind === 'k') { const s = slopeOf(p), run = x2 - x1; return ends([`From one point to the other, the run is ${eq(less(x2, x1), N(run))}.`, `The slope is the rise for each 1 of run, so the rise is ${eq(by(s, run), N(y2 - y1))}.`, `Start from ${N(y1)}: ${eq(`${N(y1)} ${signOf(y2 - y1)} ${Math.abs(y2 - y1)}`, N(y2))}`], p) }
     if (!f) return ends([`Both points have an x of ${N(x1)}, so the line goes straight up and the run is 0.`, `Slope is rise divided by run, and nothing can be divided by 0. The slope is ${UNDEFINED}.`], p)
@@ -72,6 +75,7 @@ const lookalikes = (r: R, p: number, q: number, b: number, one = {}) => r.shuffl
   { graph: q === 1 ? [b, 1, p] : [p, 1, b], why: q === 1 ? 'The slope and the y-intercept are swapped.' : `This line goes ${p > 0 ? 'up' : 'down'} ${count(Math.abs(p), 'square')} for each square across. The slope says for every ${q}.` },
 ]).map(({ graph: [s, t, c], why }) => { const g = s ? gcd(s, t) : 1, l = lineAt(s / g, t / g, c, one); return { graph: l && graphOf([l]), why } })
 const S805: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return k === 'slope' || k === 'start' ? 'read' : k },
   gen(r, tier) {
     const id = 'ma.s8.05'
     if (tier === 1) {
@@ -127,6 +131,7 @@ const S805: Maker = {
 // ---------- 8.06 Point-slope form ----------
 
 const S806: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return k === 'open' && p.tier === 3 ? 'through' : k },
   gen(r, tier) {
     const id = 'ma.s8.06', h = signed(r, 1, 7, tier === 1 ? 0.3 : 0.6), k = signed(r, 1, 9, tier === 1 ? 0.3 : 0.5)
     const across = (s: string) => m(s)
@@ -170,7 +175,9 @@ const S806: Maker = {
 
 // ---------- 8.07 Standard form and intercepts ----------
 
+const STANDARD = `standard form, ${m('Ax + By = C')}, with no fractions`
 const S807: Maker = {
+  kindOf: (p) => str(p, 'kind'),
   gen(r, tier) {
     const id = 'ma.s8.07'
     if (tier < 3) {
@@ -181,8 +188,8 @@ const S807: Maker = {
       return algebra(id, tier, { kind: 'cross', on, a: x, b: y, c: z, u, v }, `At what point does the line ${m(std(x, y, z))} cross the ${on}-axis?`, on === 'x' ? pt(u, 0) : pt(0, v), 'pair', 'xy')
     }
     const kind = r.pick(['write', 'write', 'both', 'pick'])
-    if (kind === 'write') { const [p, q, b] = until(() => { const [p, q] = steep(r), b = signed(r, 1, 7); return q > 1 ? [p, q, b] : null }); return algebra(id, tier, { kind, p, q, b }, `Write ${m(yIs(frac(p, q), b))} in standard form, with whole numbers.`, std(p < 0 ? -p : p, p < 0 ? q : -q, p < 0 ? q * b : -q * b), 'standard-line', 'xy') }
-    if (kind === 'both') { const [u, v, a, b, c] = until(() => { const u = signed(r, 2, 8), v = signed(r, 2, 8), g = gcd(u, v), a = v / g, b = u / g, s = a < 0 ? -1 : 1; return Math.abs(u) !== Math.abs(v) ? [u, v, a * s, b * s, a * s * u] : null }); return algebra(id, tier, { kind, u, v, a, b, c }, `A line crosses the axes at ${m(pt(u, 0))} and ${m(pt(0, v))}. Write it in standard form, with whole numbers.`, std(a, b, c), 'standard-line', 'xy') }
+    if (kind === 'write') { const [p, q, b] = until(() => { const [p, q] = steep(r), b = signed(r, 1, 7); return q > 1 ? [p, q, b] : null }); return algebra(id, tier, { kind, p, q, b }, `Write ${m(yIs(frac(p, q), b))} in ${STANDARD}.`, std(p < 0 ? -p : p, p < 0 ? q : -q, p < 0 ? q * b : -q * b), 'standard-line', 'xy') }
+    if (kind === 'both') { const [u, v, a, b, c] = until(() => { const u = signed(r, 2, 8), v = signed(r, 2, 8), g = gcd(u, v), a = v / g, b = u / g, s = a < 0 ? -1 : 1; return Math.abs(u) !== Math.abs(v) ? [u, v, a * s, b * s, a * s * u] : null }); return algebra(id, tier, { kind, u, v, a, b, c }, `A line crosses the axes at ${m(pt(u, 0))} and ${m(pt(0, v))}. Write it in ${STANDARD}.`, std(a, b, c), 'standard-line', 'xy') }
     const [a, b, c, u, v, right, wrong] = until(() => {
       const u = signed(r, 1, 4), v = signed(r, 1, 4), g = gcd(u, v), s = v < 0 ? -1 : 1, [a, b] = [(v * s) / g, (u * s) / g], line = (x: number, y: number) => graphOf([{ a: [x, 0], b: [0, y] }])
       if (Math.abs(u) === Math.abs(v)) return null
@@ -199,9 +206,9 @@ const S807: Maker = {
     if (kind === 'write') { const p0 = n(p, 'p'), q = n(p, 'q'), b = n(p, 'b'), pos = p0 < 0; return ends([`Multiply every term by ${q} to clear the fraction: ${m(`${q}y = ${rise(p0, q * b)}`)}`, `Bring the ${m('x')} term to the ${m('y')} side: ${m(std(-p0, q, q * b))}`, ...(pos ? [] : [`Changing every sign is fine too, so the first number is positive: ${m(std(p0, -q, -q * b))}`])], p) }
     const [a, b, c, u, v] = ['a', 'b', 'c', 'u', 'v'].map((k) => n(p, k))
     if (kind === 'both') return ends([`The slope is rise over run, from one crossing to the other: ${eq(`${br(less(v, 0))}/${br(less(0, u))}`, N(frac(-v, u)))}`, `With the y-intercept, that’s ${m(yIs(frac(-v, u), v))}.`, `Clear the fraction and put both letters on one side: ${m(std(a, b, c))}`], p)
-    if (kind === 'slope') return ends([`Get ${m('y')} alone. ${undoAdd(term(Math.abs(a), 'x'), a < 0)}: ${m(`${term(b, 'y')} = ${sum([[-a, 'x'], [c, '']])}`)}`, `Divide by ${N(b)}. The number beside ${m('x')} is the slope: ${gcd(a, b) === 1 && b > 1 ? m(N(frac(-a, b))) : eq(`${N(-a)}/${neg(b)}`, N(frac(-a, b)))}`], p)
+    if (kind === 'slope') return ends([`Get ${m('y')} alone. ${undoAdd(term(Math.abs(a), 'x'), a < 0)}: ${m(`${term(b, 'y')} = ${sum([[-a, 'x'], [c, '']])}`)}`, `Divide every term by ${N(b)}. The number beside ${m('x')} is then the slope: ${gcd(a, b) === 1 && b > 1 ? m(N(frac(-a, b))) : eq(`${N(-a)}/${neg(b)}`, N(frac(-a, b)))}`], p)
     const solve = (on: string) => (on === 'x' ? `On the x-axis, ${m('y')} is 0. That leaves ${m(`${term(a, 'x')} = ${N(c)}`)}, so ${m('x')} is ${N(u)}.` : `On the y-axis, ${m('x')} is 0. That leaves ${m(`${term(b, 'y')} = ${N(c)}`)}, so ${m('y')} is ${N(v)}.`)
-    if (kind === 'cross') { const on = str(p, 'on'); return ends([solve(on), `The point is ${m(on === 'x' ? pt(u, 0) : pt(0, v))}.`], p) }
+    if (kind === 'cross') { const on = str(p, 'on'); const [zero, left] = solve(on).split('. That'); return ends([`${zero}. Put 0 in for it.`, `That${left}`, `The point is ${m(on === 'x' ? pt(u, 0) : pt(0, v))}.`], p) }
     return ends([solve('x').replaceAll('`', ''), solve('y').replaceAll('`', ''), `The line through those two places is ${choice(p)}.`], p)
   },
   mistakes(p) {
@@ -219,6 +226,7 @@ const S807: Maker = {
 // ---------- 8.08 The line through two points ----------
 
 const S808: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return k === 'line' && !n(p, 'x1') ? 'start known' : k },
   gen(r, tier) {
     const id = 'ma.s8.08', ask = (P: readonly number[], Q: readonly number[]) => `What line goes through ${m(pt(...P))} and ${m(pt(...Q))}? Write it in slope-intercept form.`
     if (tier === 3 && r.bool(0.3)) {
@@ -235,10 +243,10 @@ const S808: Maker = {
     const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((k) => n(p, k))
     if (str(p, 'kind') === 'flat') return x1 === x2 ? ends([`Both points have the same x, ${N(x1)}, so the line goes straight up and down.`, `Every point on it has that x, whatever its y: ${m(`x = ${N(x1)}`)}`], p) : ends([`Both points have the same y, ${N(y1)}, so the line is flat.`, `Every point on it has that y, whatever its x: ${m(`y = ${N(y1)}`)}`], p)
     const s = slopeOf(p), b = Number(fsub(frac(y1), fmul(s, frac(x1))).p), top = y2 - y1, bottom = x2 - x1
-    const slope = `Find the slope: ${eq(`(${less(y2, y1)})/(${less(x2, x1)})`, ...(gcd(top, bottom) === 1 && bottom > 1 ? [] : [`${N(top)}/${neg(bottom)}`]), N(s))}`
-    if (x1 === 0) return ends([slope, `${m(pt(x1, y1))} is on the y-axis, so ${m('b')} is ${N(y1)}: ${m(yIs(s, y1))}`], p)
+    const slope = [`The change in y: ${eq(less(y2, y1), N(top))}`, `The change in x, in the same order: ${eq(less(x2, x1), N(bottom))}`, `The slope is one over the other: ${gcd(top, bottom) === 1 && bottom > 1 ? m(N(s)) : eq(`${N(top)}/${neg(bottom)}`, N(s))}`]
+    if (x1 === 0) return ends([...slope, `${m(pt(x1, y1))} is on the y-axis, so ${m('b')} is ${N(y1)}.`, `Put both in ${m('y = mx + b')}: ${m(yIs(s, y1))}`], p)
     const up = Number(fmul(s, frac(x1)).p)
-    return ends([slope, `Put ${m(pt(x1, y1))} in ${m('y = mx + b')}: ${m(`${N(y1)} = ${by(s, x1)} + b`)}`, `That’s ${m(`${N(y1)} = ${N(up)} + b`)}, so ${m(`b = ${N(b)}`)}.`, `The line is ${m(yIs(s, b))}.`], p)
+    return ends([...slope, `Put ${m(pt(x1, y1))} in ${m('y = mx + b')}: ${m(`${N(y1)} = ${by(s, x1)} + b`)}`, `That’s ${m(`${N(y1)} = ${N(up)} + b`)}. ${undoAdd(up, up < 0)}: ${m(`b = ${N(b)}`)}`, `The line is ${m(yIs(s, b))}.`], p)
   },
   mistakes(p) {
     const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((k) => n(p, k))
@@ -251,6 +259,7 @@ const S808: Maker = {
 // ---------- 8.09 Parallel and perpendicular lines ----------
 
 const S809: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return p.params.std ? 'standard' : k },
   gen(r, tier) {
     const id = 'ma.s8.09'
     if (tier === 1) {
@@ -273,10 +282,15 @@ const S809: Maker = {
   },
   steps(p) {
     const kind = str(p, 'kind'), way = str(p, 'way'), f = slopeOf(p), s = way === 'parallel' ? f : fneg(flip(f)), rule = way === 'parallel' ? 'Parallel lines have the same slope' : 'For perpendicular lines, turn the slope upside down and change its sign'
-    if (kind === 'yes') { const o = frac(n(p, 'sp'), n(p, 'sq')), yes = p.answer.kind === 'yesno' && p.answer.value; return ends([`${rule}. The slopes here are ${m(N(f))} and ${m(N(o))}.`, `${way === 'parallel' ? 'They would have to be the same' : `The second would have to be ${m(N(s))}`}, so the answer is ${yes ? 'yes' : 'no'}.`], p) }
-    if (kind === 'slope') return ends([`The slope of the given line is ${m(N(f))}.`, `${rule}: ${m(N(s))}`], p)
+    /** Upside down first, then the sign. */
+    const turned = way === 'parallel' ? [`${rule}: ${m(N(s))}`] : [`${rule}. Upside down, ${m(N(f))} is ${m(N(flip(f)))}. With its sign changed, that’s ${m(N(s))}.`]
+    if (kind === 'yes') { const o = frac(n(p, 'sp'), n(p, 'sq')), yes = p.answer.kind === 'yesno' && p.answer.value; return ends([`${rule}.`, `The slopes here are ${m(N(f))} and ${m(N(o))}.`, `${way === 'parallel' ? 'They would have to be the same' : `The second would have to be ${m(N(s))}`}, so the answer is ${yes ? 'yes' : 'no'}.`], p) }
+    if (kind === 'slope') return ends([`The slope of the given line is ${m(N(f))}.`, ...(way === 'parallel' ? turned : [`${rule}. Upside down, ${m(N(f))} is ${m(N(flip(f)))}.`, `Change its sign: ${m(N(s))}`])], p)
     const h = n(p, 'h'), k = n(p, 'k'), b = fsub(frac(k), fmul(s, frac(h))), up = Number(fmul(s, frac(h)).p)
-    return ends([`${p.params.std ? `Get y alone to see the slope: ${m(yIs(f, n(p, 'b')))}` : `The slope of the given line is ${m(N(f))}.`}`, `${rule}: ${m(N(s))}`, `Put ${m(pt(h, k))} in ${m('y = mx + b')}: ${m(`${N(k)} = ${N(up)} + b`)}, so ${m(`b = ${N(b)}`)}.`, `The line is ${m(yIs(s, b))}.`], p)
+    // The given line, as it's written in standard form.
+    const [A, B, C] = [-n(p, 'p'), n(p, 'q'), n(p, 'q') * n(p, 'b')].map((v) => v * Math.sign(-n(p, 'p')))
+    const given = p.params.std ? [`Get y alone in the given line. ${undoAdd(term(Math.abs(A), 'x'), A < 0)}: ${m(`${term(B, 'y')} = ${sum([[-A, 'x'], [C, '']])}`)}`, ...(B === 1 ? [`Its slope is ${m(N(f))}.`] : [`Divide every term by ${N(B)}${B < 0 ? ', which changes every sign' : ''}: ${m(yIs(f, n(p, 'b')))}. Its slope is ${m(N(f))}.`])] : [`The slope of the given line is ${m(N(f))}.`]
+    return ends([...given, ...turned, `Put ${m(pt(h, k))} in ${m('y = mx + b')}: ${m(`${N(k)} = ${by(s, h)} + b`)}`, `That’s ${m(`${N(k)} = ${N(up)} + b`)}. ${undoAdd(up, up < 0)}: ${m(`b = ${N(b)}`)}`, `The line is ${m(yIs(s, b))}.`], p)
   },
   mistakes(p) {
     if (p.answer.kind !== 'math') return []
@@ -294,6 +308,7 @@ const S809: Maker = {
 const table = (xs: readonly number[], ys: readonly (number | null)[]): Table => ({ kind: 'table', rows: [{ name: 'x', cells: xs.map(N) }, { name: 'y', cells: ys.map((y) => (y === null ? '?' : N(y))) }] })
 const pack = (x: unknown): string => JSON.stringify(x)
 const S810: Maker = {
+  kindOf: (p) => str(p, 'kind'),
   gen(r, tier) {
     const id = 'ma.s8.10', even = () => { const at = r.int(-3, 4), by = tier === 1 ? r.pick([1, 1, 2]) : r.int(1, 3); return Array.from({ length: 4 }, (_, i) => at + i * by) }
     const uneven = () => { const at = r.int(-4, 3), gaps = until(() => { const g = [r.int(1, 4), r.int(1, 4), r.int(1, 4)]; return new Set(g).size > 1 ? g : null }); return gaps.reduce<number[]>((xs, g) => [...xs, xs.at(-1)! + g], [at]) }
@@ -319,7 +334,8 @@ const S810: Maker = {
     const rate = (i: number, j = i + 1) => `${N(ys[j] - ys[i])}/${N(xs[j] - xs[i])}`
     if (kind === 'yes') {
       const rates = [0, 1, 2].map((i) => frac(ys[i + 1] - ys[i], xs[i + 1] - xs[i])), yes = p.answer.kind === 'yesno' && p.answer.value
-      return ends([`Divide each change in y by the change in x beside it: ${[0, 1, 2].map((i) => (xs[i + 1] - xs[i] === 1 ? N(ys[i + 1] - ys[i]) : rate(i))).map((t) => m(t)).join(', ')}.`, yes ? `They all come to ${m(N(rates[0]))}, so the slope never changes: yes.` : 'They aren’t all the same, so the slope changes and it isn’t a line: no.'], p)
+      const steps = (vs: readonly number[]) => [0, 1, 2].map((i) => N(vs[i + 1] - vs[i]))
+      return ends([`From one column to the next, x changes by ${words(steps(xs))}, and y changes by ${words(steps(ys))}.`, `Divide each change in y by the change in x beside it: ${[0, 1, 2].map((i) => (xs[i + 1] - xs[i] === 1 ? N(ys[i + 1] - ys[i]) : rate(i))).map((t) => m(t)).join(', ')}.`, yes ? `They all come to ${m(N(rates[0]))}, so the slope never changes: yes.` : 'They aren’t all the same, so the slope changes and it isn’t a line: no.'], p)
     }
     if (kind === 'gap') {
       const i = n(p, 'i'), a = n(p, 'p'), [u, v] = [0, 1, 2, 3].filter((k) => k !== i).slice(0, 2), from = i - 1
@@ -347,6 +363,7 @@ const TURN: Record<Op, Op> = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' }
 const holds = (l: number, o: Op, g: number) => (o === '<' ? l < g : o === '>' ? l > g : o === '≤' ? l <= g : l >= g)
 const half = (p: number, q: number, b: number, o: Op) => { const l = lineAt(p, q, b, o === '<' || o === '>' ? { dash: true } : {}); return l && graphOf([l], { shade: [[0, o === '>' || o === '≥' ? 'above' : 'below']] }) }
 const S812: Maker = {
+  kindOf(p) { const k = str(p, 'kind'); return k === 'solve' && n(p, 'b') < 0 ? 'turned' : k },
   gen(r, tier) {
     const id = 'ma.s8.12', o = r.pick(['<', '>', '≤', '≥'] as const)
     if (tier === 1) {
@@ -355,7 +372,7 @@ const S812: Maker = {
     }
     if (tier === 2 && r.bool(0.55)) {
       const [p, q, b, g] = until(() => { const [p, q] = r.bool(0.6) ? steep(r, true) : steep(r), b = signed(r, 0, 3), g = half(p, q, b, o); return g && crossings(p, q, b).some(([x]) => x === 0) ? [p, q, b, g] as const : null })
-      return drawn(algebra(id, tier, { kind: 'graph', p, q, b, o }, 'What inequality does this graph show?', `y ${o} ${rise(frac(p, q), b)}`, 'region', 'xy'), g)
+      return drawn(algebra(id, tier, { kind: 'graph', p, q, b, o }, 'What inequality does this graph show? Write it with y alone on the left.', `y ${o} ${rise(frac(p, q), b)}`, 'region', 'xy'), g)
     }
     if (tier === 2 || r.bool(0.4)) {
       const [a, b, c] = until(() => { const b = tier === 2 ? r.pick([-1, 1, 1]) * r.int(1, 6) : -r.int(2, 6), a = signed(r, 1, 9), c = b * signed(r, 1, 6); return (b < 0 || Math.abs(a) > 1) && (b !== 1) && gcd(gcd(a, b), c) === 1 && (tier === 2 ? a % b === 0 || r.bool(0.4) : a % b !== 0) ? [a, b, c] : null })
@@ -375,7 +392,7 @@ const S812: Maker = {
   steps(p) {
     const kind = str(p, 'kind'), o = str(p, 'o') as Op, below = o === '<' || o === '≤', strict = o === '<' || o === '>'
     if (kind === 'yes') { const [a, b, x, y] = ['a', 'b', 'x', 'y'].map((k) => n(p, k)), v = a * x + b, yes = holds(y, o, v), than = { '<': 'less than', '>': 'greater than', '≤': 'less than or equal to', '≥': 'greater than or equal to' }[o]; return ends([`Put ${N(x)} in for x: ${eq(`${lots(a, x)} ${signOf(b)} ${Math.abs(b)}`, N(v))}`, `Is ${N(y)} ${than} ${N(v)}? ${yes ? 'Yes' : 'No'}, so the answer is ${yes ? 'yes' : 'no'}.`], p) }
-    if (kind === 'solve') { const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)), t = b < 0 ? TURN[o] : o; return ends([`${undoAdd(term(Math.abs(a), 'x'), a < 0)}: ${m(`${term(b, 'y')} ${o} ${sum([[-a, 'x'], [c, '']])}`)}`, `Divide every term by ${N(b)}${b < 0 ? ', which flips the sign' : ''}: ${m(`y ${t} ${rise(frac(-a, b), c / b)}`)}`], p) }
+    if (kind === 'solve') { const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)), t = b < 0 ? TURN[o] : o; return ends([`${undoAdd(term(Math.abs(a), 'x'), a < 0)}: ${m(`${term(b, 'y')} ${o} ${sum([[-a, 'x'], [c, '']])}`)}`, `Divide every term by ${N(b)}.${b < 0 ? ` That’s a negative, so ${o} turns into ${t}.` : ''} That leaves y alone: ${m(`y ${t} ${rise(frac(-a, b), c / b)}`)}`], p) }
     const s = slopeOf(p), b = n(p, 'b'), line = yIs(s, b), kindOf = strict ? 'dashed, so its own points don’t count' : 'solid, so its own points count too'
     if (kind === 'graph') return ends([`The edge crosses the y-axis at ${N(b)} and has a slope of ${m(N(s))}, so it’s the line for ${m(rise(s, b))}.`, `It’s ${kindOf}, and the shading is ${below ? 'below' : 'above'} it, where y is ${below ? 'less' : 'greater'}.`, `So it’s ${m(`y ${o} ${rise(s, b)}`)}.`], p)
     return ends([`The edge is the line for ${m(line.replace('y = ', ''))}: it crosses the y-axis at ${N(b)}, with a slope of ${m(N(s))}.`, `The sign is ${o}, so the edge is ${strict ? 'dashed' : 'solid'} and the shading goes ${below ? 'below' : 'above'} it.`, `That’s ${choice(p)}.`], p)
@@ -385,7 +402,7 @@ const S812: Maker = {
     const o = str(p, 'o') as Op, strict: Record<Op, Op> = { '<': '≤', '≤': '<', '>': '≥', '≥': '>' }
     if (str(p, 'kind') === 'solve') {
       const [a, b, c] = ['a', 'b', 'c'].map((k) => n(p, k)), t = b < 0 ? TURN[o] : o, rest = rise(frac(-a, b), c / b)
-      return [mistake(`y ${TURN[t]} ${rest}`, b < 0 ? 'The line is right. Dividing by a negative flips the sign.' : 'The line is right, but the sign only flips when both sides are divided by a negative.'), mistake(`y ${t} ${rise(frac(a, b), c / b)}`, 'Check the sign of the slope: moving the x term to the other side changes it.'), mistake(`y ${t} ${rise(frac(-a, b), -c / b)}`, 'Check the sign of the plain number.'), mistake(`y ${t} ${rise(-a, c / b)}`, `Divide the x term by ${N(b)} too.`)]
+      return [mistake(`y ${TURN[t]} ${rest}`, b < 0 ? 'The line is right. Dividing by a negative turns the sign around.' : 'The line is right, but the sign only turns around when both sides are divided by a negative.'), mistake(`y ${t} ${rise(frac(a, b), c / b)}`, 'Check the sign of the slope: moving the x term to the other side changes it.'), mistake(`y ${t} ${rise(frac(-a, b), -c / b)}`, 'Check the sign of the plain number.'), mistake(`y ${t} ${rise(-a, c / b)}`, `Divide the x term by ${N(b)} too.`)]
     }
     const s = slopeOf(p), b = n(p, 'b'), rest = rise(s, b)
     return [mistake(`y ${TURN[o]} ${rest}`, 'The line is right. Check which side is shaded: above it, y is greater.'), mistake(`y ${strict[o]} ${rest}`, 'Nearly. A dashed line doesn’t count its own points (< or >), and a solid one does (≤ or ≥).'), mistake(`y ${TURN[strict[o]]} ${rest}`, 'The line is right. Check which side is shaded, and whether the line is dashed.'), mistake(`y ${o} ${rise(fneg(s), b)}`, 'Check the slope: going left to right, see whether the line goes up or down.'), mistake(`y ${o} ${rise(flip(s), b)}`, 'The slope is upside down: it’s rise over run.')]

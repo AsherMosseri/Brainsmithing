@@ -1,6 +1,7 @@
-// What the graph, line and system makers share: lines through grid crossings,
+// What the graph, line and system makers share: lines through grid points,
 // points and equations as they're written, and picking three wrong graphs.
 
+import { lookOf } from '../../../diagram/plane.ts'
 import type { At, Diagram, Grid, PlaneLine } from '../../../diagram/types.ts'
 import { end, N, neg, say, sum, type Frac, type Problem, type Step } from './parts.ts'
 
@@ -36,12 +37,14 @@ export function lineAt(p: number, q: number, b: number, more: Omit<PlaneLine, 'a
   return at.length < 2 ? null : { a: at[i], b: at[i + 1], ...more }
 }
 export const graphOf = (lines: readonly PlaneLine[], more: Partial<Grid> = {}): Grid => ({ ...PLANE, x: [...PLANE.x], y: [...PLANE.y], lines: [...lines], ...more })
-/** The first three wrong graphs that can be drawn and differ from the right one and each other. */
+const looks = (d: Diagram): string => (d.kind === 'grid' ? lookOf(d) : JSON.stringify(d))
+/** The first three wrong graphs that can be drawn and look different from the right one and each other. */
 export function three<T extends { graph: Diagram | null; why: string }>(right: Diagram, wrong: readonly T[]): { graph: Diagram; why: string }[] | null {
-  const seen = new Set([JSON.stringify(right)]), out: { graph: Diagram; why: string }[] = []
+  const seen = new Set([looks(right)]), out: { graph: Diagram; why: string }[] = []
   for (const { graph, why } of wrong) {
-    const key = JSON.stringify(graph)
-    if (!graph || seen.has(key) || out.length === 3) continue
+    if (!graph || out.length === 3) continue
+    const key = looks(graph)
+    if (seen.has(key)) continue
     seen.add(key)
     out.push({ graph, why })
   }
@@ -58,5 +61,5 @@ export const ends = (lines: readonly string[], p: Problem): Step[] => lines.map(
 export const choice = (p: Problem): string => (p.answer.kind === 'choice' ? p.answer.text : '')
 /** A slope as p over q, q positive. */
 export const steep = (r: R, whole = false): [number, number] => { const [a, b] = r.pick(whole ? STEEP.filter(([, q]) => q === 1) : STEEP); return [a * (r.bool() ? 1 : -1), b] }
-/** A number times what's in for a letter: "3(−2)"; once is "−2" alone, and −1 times 4 is "−4". */
-export const lots = (a: number, x: number): string => (a === 1 ? N(x) : a === -1 && x > 0 ? `−${x}` : `${a === -1 ? '−' : N(a)}(${N(x)})`)
+/** A number times what's in for a letter: "3(−2)"; once is "−2" alone, and −1 times 4 is "−4". With `kept`, a number that's just been put in keeps its parentheses. */
+export const lots = (a: number, x: number, kept = false): string => (a === 1 && kept ? `(${N(x)})` : a === 1 ? N(x) : a === -1 && x > 0 ? `−${x}` : `${a === -1 ? '−' : N(a)}(${N(x)})`)

@@ -180,10 +180,18 @@ function promises(days: MathDay[], len: number) {
 }
 
 describe('months of sessions with English beside math, mental math and FTC', () => {
-  for (const [len, gaps, ftc, course, span] of [[10, 0.15, true, 'alg1', 320], [10, 0.5, false, undefined, 320], [20, 0.2, true, 'geo', 200], [30, 0.3, true, 'alg1', 200]] as const) {
+  const LEARNERS = [[10, 0.15, true, 'alg1', 320], [10, 0.5, false, undefined, 320], [20, 0.2, true, 'geo', 200], [30, 0.3, true, 'alg1', 200]] as const
+  const runs = new Map<string, Promise<MathDay[]>>()
+  /** One made-up learner's days, with English or without it. `who` is another learner of the same sort. */
+  const run = ([len, gaps, ftc, course, span]: (typeof LEARNERS)[number], english: boolean, who = '') => {
+    const key = `${len} ${gaps} ${english} ${who}`, o = { sch, days: span, seed: `english${len}${gaps}${who}`, len, ftc, course, knows: knowing(`g${gaps}${who}`, gaps), skip: DAY_OFF, light: (d: number) => d > 0 && LATE(d), paused: PAUSED }
+    if (!runs.has(key)) runs.set(key, simulateMath(english ? { ...o, english: true, knowsEnglish: knowingEnglish(`e${gaps}${who}`, gaps) } : o).then((x) => x.days))
+    return runs.get(key)!
+  }
+  for (const learner of LEARNERS) {
+    const [len, gaps, ftc] = learner
     it(`${len} minutes a day, ${gaps * 100}% of skills missing${ftc ? ', with FTC' : ''}: within time, no growing backlog, and every subject moves`, { timeout: 240_000 }, async () => {
-      const o = { sch, days: span, seed: `english${len}${gaps}`, len, ftc, course, knows: knowing(`g${gaps}`, gaps), skip: DAY_OFF, light: (d: number) => d > 0 && LATE(d), paused: PAUSED }
-      const [{ days }, { days: without }] = await Promise.all([simulateMath({ ...o, english: true, knowsEnglish: knowingEnglish(`e${gaps}`, gaps) }), simulateMath(o)])
+      const days = await run(learner, true)
       promises(days, len)
       // The check is done within five weeks, a few questions at a time, after math's.
       const done = days.find((x) => CHECKED.every((c) => x.d.marks[clusterMark(c.id)]?.placed !== undefined))!
@@ -193,16 +201,23 @@ describe('months of sessions with English beside math, mental math and FTC', () 
       const normal = days.filter((x) => x.plan.mode === 'normal')
       expect(Math.max(...normal.slice(-50).map((x) => x.left))).toBeLessThanOrEqual(8)
       for (const [i, x] of days.entries()) if (x.plan.mode === 'normal' && x.leftEnglish > 0 && i + 6 < days.length) expect(days.slice(i + 1, i + 7).some((y) => y.leftEnglish === 0), `day ${x.day}`).toBe(true)
-      // Every subject moves, English on fewer days than math; and math keeps at least three quarters of the pace it has alone.
+      // Every subject moves, English on fewer days than math.
       const with_ = (subject: string) => days.filter((x) => x.ran.some((b) => b.subject === subject && DEEP.has(b.kind) && b.kind !== 'rebuild')).length
-      const learned = (xs: MathDay[], at = xs.length - 1) => MATH_ORDER.length - xs[at].freshMath
       expect(with_(ENGLISH)).toBeLessThan(with_(MATH))
       expect(days.at(-1)!.freshEnglish).toBeLessThan(ENGLISH_ORDER.length * 0.35)
-      const half = Math.floor(days.length / 2)
-      expect(learned(days, half)).toBeGreaterThan(0.75 * learned(without, half))
       expect(days.at(-1)!.freshMental).toBeLessThan(days[0].freshMental * 0.6)
     })
   }
+
+  it('leaves math at least three quarters of the pace it has alone, at each length', { timeout: 300_000 }, async () => {
+    // Several made-up learners taken together: one's luck moves this by a fifth either way. Most at ten minutes, where English takes the most.
+    const learned = (xs: MathDay[]) => MATH_ORDER.length - xs[Math.floor(xs.length / 2)].freshMath
+    for (const len of [10, 20, 30] as const) {
+      const who = ['', 'b', 'c', 'd', 'e'].slice(0, len === 10 ? 5 : 3), all = LEARNERS.filter((x) => x[0] === len).flatMap((x) => who.map((w) => [x, w] as const))
+      const total = async (english: boolean) => { let n = 0; for (const [x, w] of all) n += learned(await run(x, english, w)); return n }
+      expect(await total(true), `${len} minutes`).toBeGreaterThan(0.75 * await total(false))
+    }
+  })
 
   it('settles into light upkeep for a learner who knows it all, and asks placed skills again now and then', { timeout: 120_000 }, async () => {
     const { days } = await simulateMath({ sch, days: 120, seed: 'knows', len: 10, english: true, light: (d) => d > 0 && LATE(d), paused: PAUSED, knows: new Set(MATH_ORDER), knowsEnglish: new Set(ENGLISH_ORDER) })

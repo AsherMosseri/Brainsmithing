@@ -10,6 +10,7 @@ import { plain } from '../dec.ts'
 import { evaluateFrac } from '../expr.ts'
 import { picture, smallWidth, TALL, TALLEST } from '../../diagram/draw.ts'
 import { markable, spotAt } from '../../diagram/mark.ts'
+import { lookOf } from '../../diagram/plane.ts'
 import { say, wordsOf } from '../../diagram/say.ts'
 import { SMALL, WIDTH } from '../../diagram/sketch.ts'
 import { cutOff, feq, fromDec, mixedParts, plainFrac, showFrac } from '../frac.ts'
@@ -38,7 +39,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   if (p.decoy) err('math has no decoys')
   const text = (raw: string, what: string) => {
     const s = plainText(raw)
-    if (BROKEN.test(p.answer.kind === 'math' && p.answer.form === 'slope' ? s.replace(/\bis undefined\b/g, 'is') : s)) err(`${what} is malformed: ${s}`)
+    if (BROKEN.test(p.answer.kind === 'math' && p.answer.form === 'slope' ? s.replace(/\b(is|say) undefined\b/g, '$1') : s)) err(`${what} is malformed: ${s}`)
     if (!GLYPHS.test(s)) err(`${what} has a character the fonts lack: ${s}`)
     if (/bracket/i.test(s)) err(`${what} says bracket, not parentheses: ${s}`)
   }
@@ -63,7 +64,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
     else for (const m of algebraForm(p.prompt, a)) err(m)
   } else if (a.kind === 'choice' || typeof right === 'string') {
     if (a.kind !== 'choice' || right !== a.text) err(`the choice ${a.kind === 'choice' ? a.text : a.kind} is wrong: ${typeof right === 'string' ? right : typeof right}`)
-    else for (const m of choiceForm(p.tier, a)) err(m)
+    else for (const m of choiceForm(p.tier, a, opts.steps !== false)) err(m)
   } else if (a.kind === 'yesno' || typeof right === 'boolean') {
     if (a.kind !== 'yesno' || right !== a.value) err('the yes/no answer is wrong')
   } else if (isPoint(right)) {
@@ -120,12 +121,26 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
 }
 
 /** Four different choices, one of them right, each with a sentence about it. */
-function choiceForm(tier: number, a: ChoiceAnswer): string[] {
+function choiceForm(tier: number, a: ChoiceAnswer, close: boolean): string[] {
   const out: string[] = [], seen = a.options.map((o) => (o.graph ? say(o.graph) : o.text))
   if (tier === 2) out.push('a choice at the tier checks use')
   if (a.options.length !== 4 || new Set(seen).size !== 4) out.push('not four different choices')
+  // By what they come to for every seed, and by the marks themselves for the ones looked at closely (drawing takes longer).
+  const graphs = a.options.flatMap((o) => (o.graph ? [o.graph] : [])), looks = [...(close ? [graphs.map(drawnAs)] : []), graphs.map((g) => (g.kind === 'grid' ? lookOf(g) : JSON.stringify(g)))]
+  if (looks.some((x) => new Set(x).size !== x.length)) out.push('two choices draw the same picture')
   for (const o of a.options) if (!/^[A-Z√0-9`].*\.$/.test(o.why)) out.push(`a choice says nothing about itself: ${o.why}`)
   return out
+}
+
+/** A small graph as it's drawn, whatever order its marks go on in and whichever end each starts from. A line's letter doesn't count: the same two lines with their names swapped are the same graph. */
+export function drawnAs(d: Diagram): string {
+  const at = (p: readonly number[]) => p.map((n) => Math.round(n * 10) / 10 + 0).join(), marks = picture(d, TALL, smallWidth(d)).marks
+  return marks.map((m) => {
+    if (m.t === 'text') return /^[A-Z]$/.test(m.text) ? '' : `${m.text} ${at(m.at)}`
+    if (m.t !== 'path') return JSON.stringify(m)
+    const pts = m.pts.map(at), way = m.close !== undefined || m.ink === null ? [...pts].sort().join(' ') : [pts.join(' '), [...pts].reverse().join(' ')].sort()[0]
+    return `${m.ink} ${m.fill ?? ''} ${way}`
+  }).sort().join('\n')
 }
 
 /** Everything a picture must be: the right size, with every label readable and clear of the lines, and in words as well. */
@@ -140,7 +155,7 @@ function verifyOne(p: Problem, d: Diagram, wide = WIDTH): string[] {
   if (pic.w !== wide || pic.h > high || pic.h < 40) err(`${pic.w} by ${pic.h}`)
   if (JSON.stringify(d).length > 400) err('too much data')
   if (BROKEN.test(words) || !GLYPHS.test(words)) err(`its words are malformed: ${words}`)
-  if (words.length > (d.kind === 'grid' && d.curve && d.lines ? 660 : 520)) err(`its words are ${words.length} characters`)
+  if (words.length > (d.kind === 'grid' && d.curve && d.lines ? 760 : 540)) err(`its words are ${words.length} characters`)
   // The scale's own numbers are counted in the words, not listed.
   const scaled = d.kind === 'grid' || d.kind === 'protractor' || d.kind === 'chart'
   for (const m of pic.marks) {
@@ -173,7 +188,7 @@ const ASKS: Record<MathForm, RegExp> = {
   power: /positive exponents|^Simplify|as one power/, exponent: /power of/, base: /as one power/, radical: /simplest form|[Ss]implify/, scientific: /scientific notation/, vertex: /in the form/,
   formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]|What inequality/, solutions: /^Solve/, solution: /^Solve/,
   any: /[Ww]hat expression/, set: /domain|range/, pair: /point|as \(x, y(, z)?\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
-  line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, with whole numbers/,
+  line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, Ax \+ By = C, with no fractions/,
   region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
 }
 /** An algebra answer that isn't in its own form, that the prompt doesn't ask for, or that the pad can't type. */

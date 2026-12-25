@@ -58,14 +58,14 @@ export const CHECK_S9: Record<string, Checker> = {
   'ma.s9.02': (p) => read(p, [[/^Solve (.+) and (.+)\. Answer as \(x, y\)\.$/, system]]),
   'ma.s9.03': (p) => read(p, [[/^Solve (.+) and (.+)\. Answer as \(x, y\)\.$/, system]]),
   'ma.s9.04': (p) => read(p, [
-    [/^Solve (.+) and (.+)\. If there’s one solution, answer as \(x, y\)\.$/, system],
-    [/^For what number k do (.+) and (.+) have (no solution|every point on the line)/, (a, b, what) => tryAll((k) => { try { return kindOf(a, b, { k: frac(k) }) === what } catch (e) { if (e instanceof RangeError) return false; throw e } }, 40)],
+    [/^Solve (.+) and (.+)\. Answer as \(x, y\), no solution, or every point on the line\.$/, system],
+    [/^For what number k (?:do|are) (.+) and (.+) (have no solution|the same line)\?$/, (a, b, how) => tryAll((k) => { try { return kindOf(a, b, { k: frac(k) }) === (how === 'the same line' ? 'every point on the line' : 'no solution') } catch (e) { if (e instanceof RangeError) return false; throw e } }, 40)],
   ]),
   'ma.s9.05': STORIES['ma.s9.05'].check,
   'ma.s9.06': (p, d) => read(p, [
     [/^Is \((.+), (.+)\) a solution of the system (.+) and (.+)\?$/, (x, y, a, b) => [a, b].every((s) => heldAt(s, { x: valueAt(x), y: valueAt(y) }))],
     [/^At what point do the edges of (.+) and (.+) meet\? Answer as \(x, y\)\.$/, (a, b) => system(asLine(a), asLine(b))],
-    [/^This graph shows a system\. One inequality is (.+)\. What’s the other inequality\?$/, (given) => {
+    [/^One inequality this graph shows is (.+)\. What’s the other\? Write it with y alone on the left\.$/, (given) => {
       const es = edges(d), [one, two] = find(d, /The part (.+? line A) and (.+? line B) is shaded\./)
       const mine = es.findIndex((e) => onEdge(e, asLine(given)))
       return sameField(inShade(d.replace(/The part .+? is shaded\./, `The part ${mine === 0 ? two : one} is shaded.`)))
@@ -84,7 +84,7 @@ export const CHECK_S9: Record<string, Checker> = {
       const c = bowl(d)!, [e] = edges(d), up = (x: number) => e.a.y + ((e.b.y - e.a.y) / (e.b.x - e.a.x)) * (x - e.a.x), gap = (x: number) => bowlAt(c, x) - up(x)
       return allMeet(gap, roots(gap), (x, y) => Math.abs(up(Number(x.p) / Number(x.q)) - Number(y.p) / Number(y.q)) < 1e-9)
     }],
-    [/^Solve y = (.+) and (.+)\. Give every solution as \(x, y\)\.$/, (curve, l) => {
+    [/^Solve y = (.+) and (.+)\. Give every solution as \(x, y\), or say no solution\.$/, (curve, l) => {
       const [y0, y1] = line(l).map(num), gap = (x: number) => { const at = frac(Math.round(x * 1000), 1000); return num(valueAt(curve, { x: at })) - (y0 + (y1 - y0) * x) }
       return allMeet(gap, roots(gap), (x, y) => trueAt(l, { x, y }) && trueAt(`y = ${curve}`, { x, y }))
     }],

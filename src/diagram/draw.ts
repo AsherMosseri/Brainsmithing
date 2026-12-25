@@ -55,7 +55,12 @@ function plane(s: Sketch, d: Grid) {
     s.line(a, b, l.dash ? 'markdash' : 'mark')
     if (l.name && !small) { const turn = heading(a, b); s.label(l.name, [0.85, 0.15, 0.75, 0.25, 0.65, 0.35, 0.9, 0.1].map((t) => between(a, b, t)), [turn + 90, turn - 90], { gap: 6, italic: true, reach: 12 }) }
   }
-  if (d.curve) s.path(curved(d).map(to), { ink: 'mark', close: false })
+  if (d.curve) {
+    const path = curved(d).map(to)
+    s.path(path, { ink: 'mark', close: false })
+    // It goes on past the edge both ways, as a graph in pieces does with an arrow.
+    for (const [tip, back] of [[path[0], path[1]], [path.at(-1)!, path.at(-2)!]]) s.arrow(tip, heading(back, tip), 'mark')
+  }
   for (const r of d.runs ?? []) {
     const path = runPath(d, r).map(to)
     s.path(path, { ink: 'mark', close: false })

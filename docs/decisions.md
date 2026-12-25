@@ -757,36 +757,48 @@ A year simulated with math, English, FTC and words on, and 7 new spelling words 
 **221. The edges among the 119 live skills stay as they are.** With strands 8 and 9 in the graph, some links that skipped over them would have gone round through them and come out weaker, which would change the credit earlier answers gave. `data/math/live-edges.json` keeps them, as `first-edges.json` did for the first 37 (decision 126). New skills link in as the map says. FOLD_VERSION goes to 12. A test folds months of answers from before with the old graph and the new: every card, mark and estimate comes out the same, and only credit waiting for a new skill is added. The session snapshot keeps version 8, since its shape didn't change.
 
 **222. Graphs are drawn from data, and their words are enough to answer from.** A coordinate plane can now hold lines, shaded sides, pieces with filled and open ends, arrows and a parabola, and there's a two-row table.
-- **Only crossings are asked for.** Everything read off a graph sits where two grid lines meet, and two lines are never close to parallel, so where they cross is plain.
-- **The words give places, not answers.** A line is two crossings it goes through, each counted in squares from the origin. Slope, equation, domain and range still have to be worked out. Where two lines cross is said the same way, as a count of squares, because the drawing shows that at a glance too. Turning it into (x, y) is the question.
+- **Only grid points are asked for.** Everything read off a graph sits where two grid lines meet, and two lines are never close to parallel, so where they cross is plain.
+- **The words give places, not answers.** A line is a few grid points it goes through, each counted in squares from the origin. Slope, equation, domain and range still have to be worked out. Where two lines cross isn't said. The place is in both lines' lists, so someone listening finds it by comparing them, as someone looking finds it by eye.
+- **What goes on is said to.** A piece or a curve that leaves the picture has an arrow, and its words say it goes on past the edge.
 
 **223. To answer with a graph, pick one of four.** Tapping points to place a line was the other way. It asks for precise taps on a small screen, needs a second way in for keys and screen readers, and takes longer to do than to think about. Four graphs are quick on a phone, and each wrong one can be a real slip: rise over run upside down, the slope's sign lost, the wrong side shaded, a dashed edge where a solid one belongs. The line under a miss says which it was.
 - **Only the hardest tier has them,** never the check, because one guess in four is right.
 - **Each graph is a button,** named "Graph A" to "Graph D", with its words as the description. Keys 1 to 4 pick one, and focus goes to Check.
+- **No two draw the same picture.** The first set had the same two lines in another order as two of the choices. The verifier now compares what each graph draws, whatever order its lines are in.
 - **Marking a point stays** for questions about a place, as in decision 122: a y-intercept, a vertex, where two lines cross.
 
-**224. A line is right in any form the question allows.** y = 2x + 3, y = 3 + 2x and 2x − y = −3 are one line. When a form is being taught the question names it, and a right line in another form gets "Right value. Now …" and another go. Standard form takes any whole-number multiple, with either sign. Point-slope form takes any point on the line.
-- **Systems** take (x, y), and have "No solution" and "Every point on the line" as buttons whether or not they're needed.
+**224. A line is right in any form the question allows.** y = 2x + 3, y = 3 + 2x and 2x − y = −3 are one line. When a form is being taught the question names it, and a right line in another form gets "Right value. Now …" and another go. Standard form takes any multiple without fractions, with either sign, and the question says "with no fractions", not "whole numbers", which leaves negatives in doubt. Point-slope form takes any point on the line.
+- **Systems** take (x, y), and have "No solution" and "Every point on the line" as buttons whether or not they're needed. Where one of those can be the answer, every question of the kind says so.
+- **An upright line's slope** is "Undefined", and "none" or "no slope" counts as the same.
 - **Inequalities** are right when they hold for the same numbers. −2 < x ≤ 5 can be typed from either end, and two rays with "or" in either order.
 - **What's being taught is never let off:** a flipped sign, < for ≤, swapped coordinates, or one letter of two is wrong, and has a note of its own.
 
 **225. The second way to every answer works from points.** The checkers read the printed question and the picture's words, and share no code with the makers. A line is tested on the points it has to go through, an inequality at places on and around its edges, a system by putting the answer back in, and a graph to pick by testing all four against the rule. 10,000 seeds a tier agree for every skill.
 
-**226. The new makers load with the stories.** They are 104 KB (33 compressed) in a file of their own, fetched when a session opens and kept for offline use. The stories' file is 266 KB (75 compressed), from 176 (49). The main file grew by 32 KB (11 compressed), which holds what the planner and the answer checker need from the start.
+**226. The new makers load with the stories.** They are 110 KB (35 compressed) in a file of their own, fetched when a session opens and kept for offline use. The stories’ file is 267 KB (75 compressed), from 176 (49). The main file grew by 32 KB (11 compressed), which holds what the planner and the answer checker need from the start.
 
 **227. The check stays as long as it was.** It asks at most 27 counted questions of the bigger map. Someone checked before is asked about strands 8 and 9 alone: 2 to 15 questions in simulation, in one or two parts. The new skills in strands 5 and 7 go straight to lessons, which open with two questions when there's a chance they're known.
 
-**228. No lesson is planned for more than eight minutes.** Three equations in three unknowns take over two minutes each at the top tier, and their lesson would have been planned at almost 14, in a ten-minute day. Eight leaves room for a clean climb. A lesson that needs more goes on another day, as any that runs out of time does. Simulated until every skill is placed or taught, with every seventh day off and breaks of two weeks and one:
+**228. No lesson is planned for more than eight minutes.** Three equations in three unknowns take over two minutes each at the top tier, and their lesson would have been planned at almost 14, in a ten-minute day. Eight leaves room for a clean climb, with the examples of decision 230. A lesson that needs more goes on another day, as any that runs out of time does. Simulated until every skill is placed or taught, with every seventh day off and breaks of two weeks and one:
 
 | Minutes a day | Missing at the start | Minutes planned, average and most | Minutes taken, average and most | Reviews left over, most | Whole map done, day |
 |---|---|---|---|---|---|
-| 10 | 3% | 9.2 and 10 | 9.6 and 15.1 | 3 | 296 |
-| 10, with FTC | 60% | 9.5 and 12 | 8.6 and 15.9 | 8 | 527 |
-| 20, with FTC | 25% | 16.8 and 20 | 14.6 and 24.5 | 0 | 472 |
-| 30 | all of it | 12.7 and 21 | 14.3 and 26.0 | 0 | 416 |
+| 10 | 3% | 9.0 and 10 | 9.5 and 15.2 | 1 | 276 |
+| 10, with FTC | 60% | 9.6 and 12 | 8.8 and 13.7 | 8 | 567 |
+| 20, with FTC | 25% | 16.3 and 20 | 14.0 and 24.3 | 0 | 442 |
+| 30 | all of it | 10.3 and 21 | 11.6 and 23.2 | 0 | 441 |
 
-The longest days are ones where a lesson took longer than usual, and are inside the limit tests held before.
+The longest days are ones where a lesson took longer than usual, and are inside the limit tests held before. A math lesson that goes past its planned time now takes it from the mental-math practice after it, not from the day.
 
 **The other subjects keep their pace.** Sixteen made-up learners with every subject on, for 120 days at each length, before and after: the usual session is within half a minute of what it was, and words, word parts, grammar, reading, FTC and tricks come as often. Math starts as many new skills as before, so the whole map takes longer. The tests that compare a subject on and off now take more learners together where one or two decided it, with the same limits.
 
 **229. Problems can be tried by someone who hasn't seen the answers.** `scripts/math-packet.ts` writes problems from any skills, with each picture in the words a screen reader gets, and the key in another file (`docs/math-generators.md`).
+
+**230. In the new lessons, no kind of problem is asked before a worked example of it.** Someone solving a set blind noticed that most lessons showed the easiest kind and then asked harder ones: an example with y already alone, then a system where nothing is. The app did the same: its explanation and both examples were from tier 1.
+- **Each of the 30 skills names its kinds,** two to seven of them, at the tier where each first comes. The explanation shows the first. The examples after it are the other kinds tier 1 can ask, two at most.
+- **The climb brings in the rest.** When it draws a kind the lesson hasn't shown, that problem becomes the example. Its steps are all there but the last line, whose first words stay ("Divide both sides by 5:"). The next problem is one like it. After an answer in words, such as "no solution", it's any kind shown so far, or the example would give it away.
+- **An example counts for nothing** in the climb, and can end a lesson only the way any run of misses does. A clean lesson has two to five of them, planned for in its time. With no time left for one, the lesson keeps to kinds it has shown.
+- **Only inside a lesson.** Reviews and practice can bring a kind a short, clean lesson never drew. A miss there shows the working, and brings a twin.
+- **The 119 skills live before this keep their lessons** as they are, two examples from tier 1.
+
+**231. On a phone, a question with a picture keeps its keypad at the bottom of the screen.** A coordinate plane and the algebra keys together are taller than a small phone, so the keys were under the fold, with only Check in reach. Now the keypad stays over the page, right above Check, while the picture and the answer scroll above it, and typing brings the answer into view with the picture. On a 320 by 568 screen the keys are 44 px and the whole picture, the answer, the keys and Check fit at once. Once it's answered, the keypad goes back under the page and the working has the screen. It isn't done on a screen under 540 px tall, such as a phone on its side, where the keys would cover everything, nor on a wide one, where they sit beside the question.

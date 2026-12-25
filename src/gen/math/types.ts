@@ -25,6 +25,8 @@ export interface Mistake {
   note: string
 }
 
+export type Kinds = readonly [readonly string[], readonly string[], readonly string[]]
+
 export interface MathGenerator {
   /** The skill it makes problems for: "ma.s2.07". */
   id: string
@@ -38,6 +40,10 @@ export interface MathGenerator {
   softTime: readonly [number, number, number]
   /** Its problems come from a file that loads with a session (late.ts, story.ts): until then there's nothing to make one with. */
   late?: true
+  /** Its kinds of problem, by name, each at the tier it first turns up. The first one is what the explanation shows, and every other gets a worked example of its own before it's asked (subjects/math/lesson.ts). Without this, a lesson has two examples from tier 1. */
+  kinds?: Kinds
+  /** Which kind a problem is. */
+  kindOf?(p: Problem): string
   gen(r: Rng, tier: Tier): Problem
   /** The worked solution, with the problem's own numbers. The last line gives the answer. */
   steps(p: Problem): Step[]

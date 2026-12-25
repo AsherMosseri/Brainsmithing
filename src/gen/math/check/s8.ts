@@ -65,8 +65,8 @@ export const CHECK_S8: Record<string, Checker> = {
     [/^Is this a function\? (.+)$/, (s) => single(pairs(s))],
     [/^Is y a function of x in this table\?$/, () => { const [x, y] = rows(d); return single(x.map((v, i) => [v, y[i]])) }],
     [/^Which graph (shows|does not show) y as a function of x\?$/, (w) => theOne(choices(d), (g) => function_(g) === (w === 'shows'))],
-    [/^For what number k is this not a function\? (.+)$/, (s) => { const all = pairs(s), out = all.find(([x]) => x === 'k')![1]; return tryAll((k) => !single(all.map(([x, y]) => [x === 'k' ? String(k).replace('-', '−') : x, y])) && all.some(([x, y]) => x !== 'k' && feq(F(x), frac(k)) && !feq(F(y), F(out))), 20) }],
-    [/^What is the (domain|range) of (the four points on this graph|.+)\? List the numbers\.$/, (what, s) => {
+    [/^These points do not make a function: (.+)\. What number is k\?$/, (s) => { const all = pairs(s), out = all.find(([x]) => x === 'k')![1]; return tryAll((k) => !single(all.map(([x, y]) => [x === 'k' ? String(k).replace('-', '−') : x, y])) && all.some(([x, y]) => x !== 'k' && feq(F(x), frac(k)) && !feq(F(y), F(out))), 20) }],
+    [/^What is the (domain|range) of (the four points on this graph|these points: .+)\? List the numbers\.$/, (what, s) => {
       const i = what === 'domain' ? 0 : 1, of = s.startsWith('the four') ? dots(d).map((q) => [q.x, q.y].map((v) => String(v).replace('-', '−'))) : pairs(s)
       return sameSet(of.map((q) => q[i]))
     }],
@@ -93,8 +93,8 @@ export const CHECK_S8: Record<string, Checker> = {
     return sameNumbers(letter, there)
   }]]),
   'ma.s8.04': (p, d) => read(p, [
-    [/^What is the slope of this line\?$/, () => { const [e] = edges(d); return isSlope(e.a.x === e.b.x ? null : frac(e.b.y - e.a.y, e.b.x - e.a.x)) }],
-    [/^What is the slope of the line through \((.+?), (.+?)\) and \((.+?), (.+?)\)\?$/, (...v) => { const [a, b, c, e] = v.map(F); return isSlope(slopeBetween(a, b, c, e)) }],
+    [/^What is the slope of this line\? If it has none, say undefined\.$/, () => { const [e] = edges(d); return isSlope(e.a.x === e.b.x ? null : frac(e.b.y - e.a.y, e.b.x - e.a.x)) }],
+    [/^What is the slope of the line through \((.+?), (.+?)\) and \((.+?), (.+?)\)\? If it has none, say undefined\.$/, (...v) => { const [a, b, c, e] = v.map(F); return isSlope(slopeBetween(a, b, c, e)) }],
     // Step by step: the height that keeps the three-place rule true.
     [/^The line through \((.+?), (.+?)\) and \((.+?), k\) has a slope of (.+?)\. What is k\?$/, (x, y, u, s) => tryAll((k) => feq(fsub(frac(k), F(y)), fmul(F(s), fsub(F(u), F(x)))))],
   ]),
@@ -117,7 +117,7 @@ export const CHECK_S8: Record<string, Checker> = {
   'ma.s8.07': (p, d) => read(p, [
     [/^At what point does the line (.+) cross the ([xy])-axis\?$/, (e, on): Truth => (answer) => { const [x, y] = pairIn(answer); return (on === 'x' ? y : x).p === 0n && trueAt(e, { x, y }) }],
     [/^What is the slope of the line (.+)\?$/, (e) => isSlope(slopeIn(e))],
-    [/^Write (.+) in standard form, with whole numbers\.$/, sameLineAs],
+    [/^Write (.+) in standard form, Ax \+ By = C, with no fractions\.$/, sameLineAs],
     [/^A line crosses the axes at \((.+?), 0\) and \(0, (.+?)\)\. Write/, (u, v) => lineThrough(F(u), frac(0), frac(0), F(v))],
     [/^Which is the graph of (.+)\?$/, (e) => theOne(choices(d), graphIs(e))],
   ]),
@@ -139,16 +139,16 @@ export const CHECK_S8: Record<string, Checker> = {
   'ma.s8.11': STORIES['ma.s8.11'].check,
   'ma.s8.12': (p, d) => read(p, [
     [/^Is \((.+?), (.+?)\) a solution of (.+)\?$/, (x, y, s) => fieldOf(s.replace(/x/g, `(${x})`).replace(/y/g, `(${y})`))({ x: 0, y: 0 })],
-    [/^What inequality does this graph show\?$/, () => sameField(inShade(d))],
+    [/^What inequality does this graph show\? Write it with y alone on the left\.$/, () => sameField(inShade(d))],
     [/^Solve (.+) for y\.$/, (s) => sameField(fieldOf(s))],
     [/^Which is the graph of (.+)\?$/, (s) => theOne(choices(d), (w) => agreeOnField(inShade(w), fieldOf(s)))],
   ]),
   'ma.s8.13': (p, d) => read(p, [
     [/^This is the graph of f\. What is f\((.+)\)\?$/, (x) => { const v = heights(trails(d), toNumber(F(x))); if (v.length !== 1) throw new Error(`${v.length} heights`); return place(v[0]) }],
     [/^(f\(x\) = .+)\. What is f\((.+)\)\?$/, (s, x) => { const m = PIECES.exec(`${s}.`)!; return pieces([[m[1], m[2]], [m[3], m[4]]], F(x)) }],
-    [/^A garage charges \$(\d+) for each hour .+ What do (.+) hours cost/, (c, t) => { let paid = 0; for (let left = toNumber(calc(t)); left > 0; left--) paid += Number(c); return frac(paid) }],
-    [/^A climbing wall charges \$(\d+) for each half hour .+ What do (\d+) minutes/, (c, t) => { let paid = 0; for (let left = Number(t); left > 0; left -= 30) paid += Number(c); return frac(paid) }],
-    [/^A (?:copy shop|bike rental) charges \$(\d+) for every (\d+) .+ What do (\d+) (?:pages|minutes) cost/, (c, per, t) => { let paid = 0; for (let left = Number(t); left > 0; left -= Number(per)) paid += Number(c); return frac(paid) }],
+    [/^A garage charges \$(\d+) for each hour, .+ What do (.+) hours cost/, (c, t) => { let paid = 0; for (let left = toNumber(calc(t)); left > 0; left--) paid += Number(c); return frac(paid) }],
+    [/^A climbing wall charges \$(\d+) for each half hour, .+ What do (\d+) minutes/, (c, t) => { let paid = 0; for (let left = Number(t); left > 0; left -= 30) paid += Number(c); return frac(paid) }],
+    [/^A (?:copy shop charges|bike rental costs) \$(\d+) for every (\d+) .+ What do (\d+) (?:pages|minutes) cost/, (c, per, t) => { let paid = 0; for (let left = Number(t); left > 0; left -= Number(per)) paid += Number(c); return frac(paid) }],
     [/^Which graph shows (.+)$/, (s) => { const m = PIECES.exec(s)!, rule = (x: number) => toNumber(pieces([[m[1], m[2]], [m[3], m[4]]], frac(x * 4, 4))); return theOne(choices(d), (w) => follows(w, rule)) }],
   ]),
   'ma.s8.14': (p, d) => read(p, [

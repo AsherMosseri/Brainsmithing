@@ -3,7 +3,16 @@
 // each clean answer (right, without "Show steps"). A miss stays put, and a
 // second in a row drops a tier. Three clean answers in a row, two of them at
 // the top, pass it: four problems for someone who has it, ten at most.
+//
+// Where a skill names its kinds of problem (gen/math/types.ts), no kind is
+// asked before a worked example of it. The explanation shows the first kind.
+// When the climb draws a kind the lesson hasn't shown, that problem is the
+// example, its last line left out, and the next one is a problem like it.
 
+import type { Slot } from '../../engine/session.ts'
+import { WORD_ANSWERS } from '../../gen/math/alg/expr.ts'
+import { mathById } from '../../gen/math/index.ts'
+import type { Problem } from '../../gen/math/types.ts'
 import type { Tier } from '../../gen/mental/types.ts'
 
 export const CLIMB = { streak: 3, atTop: 2, most: 10, top: 3 } as const
@@ -30,4 +39,24 @@ export function climb(done: readonly Rung[], needed: number = CLIMB.streak): Cli
   if (streak >= needed && atTop >= CLIMB.atTop) return 'passed'
   if (done.length >= CLIMB.most) return 'out'
   return { tier: tier as Tier }
+}
+
+/** The kinds of problem a lesson has shown, and what the next one may be. */
+export interface Shown { seen?: string[]; then?: string[] }
+
+/**
+ * The slot a lesson's problem is served in, once it's drawn: a problem to
+ * answer, or, if its kind is new here, that kind's example. Keeps `shown` up to
+ * date. After an example the next problem is one like it, except after an
+ * answer in words ("no solution"), which that would give away: then it's any
+ * kind shown so far.
+ */
+export function exampleFirst(slot: Slot, p: Problem, shown: Shown): Slot {
+  const kind = mathById.get(p.tech)?.kindOf?.(p)
+  if (kind === undefined || !['explain', 'example', 'gate'].includes(slot.role)) return slot
+  const seen = shown.seen ?? [], known = seen.includes(kind)
+  if (!known) shown.seen = [...seen, kind]
+  if (known || slot.role !== 'gate') return slot
+  shown.then = p.answer.kind === 'math' && WORD_ANSWERS.has(p.answer.text) ? shown.seen : [kind]
+  return { tech: slot.tech, role: 'example', tier: slot.tier, fade: 1, fresh: true, kinds: [kind] }
 }

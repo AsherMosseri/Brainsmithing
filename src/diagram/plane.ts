@@ -52,6 +52,12 @@ export function curved(g: Grid): At[] {
 
 const whole = (n: number) => Math.abs(n - Math.round(n)) < 1e-6
 const inside = (g: Box, [x, y]: At) => x >= g.x[0] && x <= g.x[1] && y >= g.y[0] && y <= g.y[1]
+/** The grid points a line goes through, left to right (or bottom to top). */
+export function pointsOn(g: Box, l: PlaneLine): At[] {
+  const out: At[] = [], dx = l.b[0] - l.a[0], dy = l.b[1] - l.a[1]
+  for (let x = g.x[0]; x <= g.x[1]; x++) for (let y = g.y[0]; y <= g.y[1]; y++) if ((x - l.a[0]) * dy === (y - l.a[1]) * dx) out.push([x, y])
+  return out
+}
 /** Where two lines cross, or null when they never do, or are the same line. */
 export function meeting(p: PlaneLine, q: PlaneLine): At | null {
   const [a, b] = [p.b[0] - p.a[0], p.b[1] - p.a[1]], [c, d] = [q.b[0] - q.a[0], q.b[1] - q.a[1]], det = a * d - b * c
@@ -59,7 +65,7 @@ export function meeting(p: PlaneLine, q: PlaneLine): At | null {
   const t = ((q.a[0] - p.a[0]) * d - (q.a[1] - p.a[1]) * c) / det
   return [p.a[0] + a * t, p.a[1] + b * t]
 }
-/** The crossings where a grid's graphs meet each other: two lines, or a line and a curve. Only ones that sit on the grid's own crossings. */
+/** The grid points where a grid's graphs meet each other: two lines, or a line and a curve. */
 export function meetings(g: Grid): At[] {
   const [p, q] = g.lines ?? [], out: At[] = []
   if (p && q) { const m = meeting(p, q); if (m) out.push(m) }
@@ -69,7 +75,7 @@ export function meetings(g: Grid): At[] {
   }
   return out.filter((m) => inside(g, m) && m.every(whole)).map(([x, y]) => [Math.round(x) + 0, Math.round(y) + 0])
 }
-/** Crossings a curve goes through, nearest its turn first: `most` on each side. */
+/** Grid points a curve goes through, nearest its turn first: `most` on each side. */
 export function curveCrossings(g: Grid, most: number): At[] {
   const { a, h, k } = g.curve!, out: At[] = []
   for (let d = 1; out.length < 2 * most && d <= g.x[1] - g.x[0]; d++) for (const x of [h - d, h + d]) { const at: At = [x, a * d * d + k]; if (whole(at[1]) && inside(g, at)) out.push(at) }
@@ -79,4 +85,15 @@ export function curveCrossings(g: Grid, most: number): At[] {
 export function runPath(g: Grid, r: Run): At[] {
   const at = r.at, first = r.ends[0] === 'on' ? [onward(g, at[0], at[1])] : [], last = r.ends[1] === 'on' ? [onward(g, at.at(-1)!, at.at(-2)!)] : []
   return [...first, ...at, ...last]
+}
+
+const near = (n: number) => Math.round(n * 1000) / 1000 + 0
+/** What a plane's graphs come to on the page, whatever order they're listed in and whichever two points give a line: two planes that draw the same picture have the same key. */
+export function lookOf(g: Grid): string {
+  const at = (p: At) => p.map(near).join(), sorted = (xs: readonly string[]) => [...xs].sort()
+  return JSON.stringify([
+    sorted((g.lines ?? []).map((l) => `${across(g, l.a, l.b).map(at).join(' ')}${l.dash ? ' dashed' : ''}`)), g.shade ? sorted(shaded(g).map(at)) : [],
+    sorted((g.runs ?? []).map((r) => { const path = runPath(g, r).map(at), ends = [...r.ends]; return [`${path.join(' ')} ${ends.join()}`, `${path.reverse().join(' ')} ${ends.reverse().join()}`].sort()[0] })),
+    g.curve ?? null, sorted((g.points ?? []).map((p) => at([p.x, p.y]))), g.x, g.y,
+  ])
 }

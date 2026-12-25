@@ -1,7 +1,8 @@
 // Turning a math slot into a concrete problem: at the slot's tier, or matched
 // to the learner's estimate the way mental math's are. A question already
 // asked this session (its words and its picture's) is drawn again, and so is a
-// story already told, whatever its numbers.
+// story already told, whatever its numbers. A slot can also say which kinds of
+// problem it takes (lesson.ts).
 
 import { parseSpot, sameSpot } from '../../diagram/mark.ts'
 import { askedAs } from '../../diagram/say.ts'
@@ -35,10 +36,17 @@ export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: Rea
   if (!g) throw new Error(`unknown math skill ${slot.tech}`)
   const draw = (tier: Tier) => { const seed = r.int(0, SEED_MAX); return { tier, seed, problem: makeMath(g, seed, tier) } }
   const seen = (p: Problem) => askedKeys(p).some((k) => asked.has(k))
+  // An explanation shows its skill's first kind of problem; a lesson says which kinds its others may be.
+  const kinds = slot.kinds ?? (slot.role === 'explain' && g.kinds ? [g.kinds[0][0]] : null)
+  const fits = (p: Problem) => !kinds || kinds.includes(g.kindOf?.(p) ?? '')
+  // One that fits and is new; with none in reach, a new one of any kind.
   const fresh = (tier: Tier) => {
-    let x = draw(tier)
-    for (let i = 0; i < TRIES && seen(x.problem); i++) x = draw(tier)
-    return x
+    let x = draw(tier), spare: typeof x | null = null
+    for (let i = 0; i < TRIES && (seen(x.problem) || !fits(x.problem)); i++) {
+      if (!seen(x.problem)) spare ??= x
+      x = draw(tier)
+    }
+    return seen(x.problem) || !fits(x.problem) ? spare ?? x : x
   }
   const served = ({ tier, seed, problem }: { tier: Tier; seed: number; problem: Problem }): Served => ({ slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}` })
   if (slot.tier) return served(fresh(slot.tier))

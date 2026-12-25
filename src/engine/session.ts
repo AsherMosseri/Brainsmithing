@@ -27,6 +27,10 @@ export interface Slot {
   tier?: Tier
   /** Faded example: how many of the last worked steps are hidden. */
   fade?: 1 | 2
+  /** In a math lesson: only a problem of one of these kinds (gen/math/types.ts). */
+  kinds?: string[]
+  /** An example of a kind of problem this lesson hasn't shown yet. */
+  fresh?: true
   /** Lesson gate items: whether "Show steps" is offered. */
   stepsHelp?: boolean
   /** Success target for this item, instead of the block's (rebuild items: 0.90, then 0.80). */

@@ -44,6 +44,8 @@ export interface Frame {
   solve: (v: Told) => Solved
   /** Tier 3 only: a sentence with a number that isn't needed, lo to hi times step. */
   extra?: Extra
+  /** What kind of problem it is, in a skill whose lesson shows an example of each. */
+  kind?: string
 }
 
 /** A frame. `tiers` is "12", "23" and so on. */
@@ -54,6 +56,8 @@ export function fr(
   const f: Frame = { key, tiers: tiers.split('').map(Number) as Tier[], pick, story, ask, solve }
   return extra ? { ...f, extra: { lo: extra[0], hi: extra[1], text: extra[2], step: extra[3] ?? 1 } } : f
 }
+/** Frames that are one kind of problem. */
+export const as = (kind: string, frames: readonly Frame[]): Frame[] => frames.map((f) => ({ ...f, kind }))
 export const sol = (value: Solved['value'], steps: string[], slips: Solved['slips'] = []): Solved => ({ value, steps, slips })
 /** Marked for the math display, where a big number has no commas. */
 export const m = (s: string): string => mark(s.replace(/(\d),(?=\d{3})/g, '$1'))
@@ -82,6 +86,9 @@ export const tenths = (n: number): Dec => places(n, 1)
 export const usd = (cents: number): string => `$${cents % 100 ? S(hundredths(cents), 2) : S(cents / 100)}`
 /** Tenths as a decimal: 35 is "3.5". */
 export const t1 = (n: number): string => S(tenths(n))
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
+/** A small number that starts a sentence: "Four". */
+export const Say = (n: number): string => { if (!WORDS[n]) throw new Error(`${n} has no word`); return WORDS[n] }
 /** "a" or "an", as the number is said: an 8, an 11, an 18, an 80, an 840. */
 export const an = (n: number): string => (/^(8|11$|18$|1[18]\d{3}$)/.test(String(n)) ? 'an' : 'a')
 /** "1 mile", "3 miles". */

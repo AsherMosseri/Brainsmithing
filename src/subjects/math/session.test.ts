@@ -20,7 +20,12 @@ import { checkOpen, PER_PART, strandMark } from './check.ts'
 import '../../gen/math/stories/load-now.ts'
 import { frameKey } from '../../gen/math/story.ts'
 import type { Problem } from '../../gen/mental/types.ts'
-import { mathLessonSlots } from './plan.ts'
+import { WORD_ANSWERS } from '../../gen/math/alg/expr.ts'
+import { mathById } from '../../gen/math/index.ts'
+import type { Problem as MathProblem } from '../../gen/math/types.ts'
+import { askedAs } from '../../diagram/say.ts'
+import { cueOf, stepsOf } from '../items.ts'
+import { lessonSeconds, LESSON_MOST_S, mathLessonSlots } from './plan.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -228,6 +233,122 @@ describe('a math lesson', () => {
     expect(items.map((v) => v.served.slot.role)).toEqual(['review', 'twin', 'retry'])
     expect(fbs[0].steps.length).toBeGreaterThan(0)
     expect(w.attempts().slice(-3).map((e) => e.g)).toEqual([null, Grade.Again, Grade.Good])
+  })
+})
+
+describe('a lesson with more than one kind of problem', () => {
+  const KINDS = MATH_ORDER.filter((id) => mathById.get(id)!.kinds)
+  const kindIn = (p: { tech: string }) => mathById.get(p.tech)!.kindOf!(p as MathProblem)
+  const alone = (w: World, id: string, budgetS?: number): Block => ({ ...lesson(w.d, id, budgetS), slots: mathLessonSlots(w.d, id).filter((x) => x.role !== 'probe') })
+  const teach = async (id: string, seed: string, right: (n: number) => boolean) => {
+    const w = new World()
+    await w.checked()
+    return { w, ...await play(w, w.run([alone(w, id)], seed), (v, n) => (right(n) ? answerText(v.served.problem) : wrong(v)), 9000) }
+  }
+
+  it('never asks one before a worked example of it, whoever is learning', { timeout: 60_000 }, async () => {
+    let brought = 0
+    for (const id of KINDS) for (const [seed, skill] of [['a', 1], ['b', 0.7], ['c', 0.5]] as const) {
+      const r = rng(`${id}${seed}`), { views } = await teach(id, seed, () => r.bool(skill)), shown: string[] = []
+      let after: string | null = null
+      for (const v of views) {
+        if (v.type !== 'explain' && v.type !== 'item') continue
+        const { slot, problem } = v.served, kind = kindIn(problem), at = `${id} ${seed}: ${problem.prompt}`
+        if (v.type === 'explain') expect(kind, at).toBe(mathById.get(id)!.kinds![0][0])
+        if (slot.role === 'gate') {
+          expect(shown, at).toContain(kind)
+          // The one after an example is like it, unless that would give away an answer in words.
+          if (after !== null) expect(kind, at).toBe(after)
+        }
+        if (slot.fresh) { expect(shown, at).not.toContain(kind); expect(slot).toMatchObject({ role: 'example', fade: 1 }); if (slot.tier !== 1) brought++ }
+        after = slot.fresh && slot.tier !== 1 && !(problem.answer.kind === 'math' && WORD_ANSWERS.has(problem.answer.text)) ? kind : null
+        if (!shown.includes(kind)) shown.push(kind)
+      }
+    }
+    expect(brought).toBeGreaterThan(60)
+  })
+
+  it('counts an example as neither a problem nor a clean answer, and still passes on two at the top', async () => {
+    for (const id of KINDS) {
+      const { w, items, fbs } = await teach(id, 'clean', () => true), gates = items.filter((v) => v.served.slot.role === 'gate')
+      expect(gates.map((v) => v.served.tier), id).toEqual([1, 2, 3, 3])
+      expect(fbs.at(-1), id).toMatchObject({ gate: 'passed' })
+      expect(items.length - gates.length, id).toBeLessThanOrEqual(5)
+      expect(new Set(items.map((v) => askedAs(v.served.problem as MathProblem))).size, id).toBe(items.length)
+      expect(w.d.marks[id].passed).toBe(w.today)
+    }
+  })
+
+  it('is planned time for its examples, and no lesson is planned for longer than the most', () => {
+    for (const id of KINDS) { expect(lessonSeconds(id), id).toBeGreaterThan(120); expect(lessonSeconds(id), id).toBeLessThanOrEqual(LESSON_MOST_S) }
+  })
+
+  it('can be passed in the time it is planned for, at the pace its problems are timed for', async () => {
+    for (const id of KINDS) {
+      const w = new World()
+      await w.checked()
+      const run = w.run([alone(w, id, lessonSeconds(id))], 'pace')
+      let v = await run.start(), last: Feedback | undefined
+      while (v.type !== 'block-end') {
+        if (v.type === 'item') { const ms = mathById.get(id)!.softTime[v.served.tier - 1] * 1000; w.clock += ms; last = await run.answer(answerText(v.served.problem), ms, { visible: true }) }
+        v = await run.next()
+      }
+      expect(last, id).toMatchObject({ gate: 'passed' })
+    }
+  })
+
+  it('takes its extra time from the practice after it, not from the day', async () => {
+    const after = async (ms: number) => {
+      const w = new World()
+      await w.checked()
+      const run = w.run([alone(w, 'ma.s9.03', 900), { kind: 'practice', slots: [{ tech: 'mm.a1', role: 'practice' }], budgetS: 300 }])
+      let v = await run.start()
+      while (v.type !== 'block-end') { if (v.type === 'item') await run.answer(answerText(v.served.problem), ms, { visible: true }); v = await run.next() }
+      return run.snapshot().plan.blocks.slice(1).map((b) => b.budgetS)
+    }
+    expect(await after(10_000)).toEqual([300])
+    const [left] = await after(80_000)
+    expect(left).toBeGreaterThanOrEqual(60)
+    expect(left).toBeLessThan(300)
+    expect(await after(110_000)).toEqual([])
+  })
+
+  it('brings in no new kind once its time is up', async () => {
+    const w = new World()
+    await w.checked()
+    // Slow enough that the last question comes after the budget: it’s of a kind already shown.
+    const { items, fbs } = await play(w, w.run([alone(w, 'ma.s9.08', 130)], 'late'), (v) => answerText(v.served.problem), 26_000)
+    const late = items.slice(5)
+    expect(late.length).toBeGreaterThan(0)
+    expect(late.every((v) => !v.served.slot.fresh)).toBe(true)
+    expect(fbs.at(-1)).toMatchObject({ ok: true })
+  })
+
+  it('knows what it has shown after the app is closed and opened again', async () => {
+    const w = new World()
+    await w.checked()
+    let run = w.run([alone(w, 'ma.s9.03')], 'again'), v = await run.start()
+    const shown: string[] = []
+    for (let i = 0; v.type !== 'block-end'; i++) {
+      if (i > 40) throw new Error('the lesson never ended')
+      if (v.type === 'item' || v.type === 'explain') { const k = kindIn(v.served.problem); if (v.served.slot.role === 'gate') expect(shown).toContain(k); shown.push(k) }
+      if (v.type === 'item') await run.answer(answerText(v.served.problem), 4000, { visible: true })
+      await run.next()
+      run = MentalSession.restore(w.deps('again'), structuredClone(w.saved!))!
+      expect(run).not.toBeNull()
+      v = await run.resume()
+    }
+    expect(new Set(shown)).toEqual(new Set(mathById.get('ma.s9.03')!.kinds!.flat()))
+  })
+
+  it('leaves the start of the last line to finish from, when it has one', () => {
+    expect(cueOf({ text: 'Divide both sides by −2. That’s a negative, so < turns into >: `x > 3`' })).toBe('Divide both sides by −2. That’s a negative, so < turns into >:')
+    for (const text of ['So it’s `x > 5`.', 'It can’t be −6 or less: no solution.', 'In `y ≥ 2x`: `2(3) = 6`, and 0 isn’t.']) expect(cueOf({ text })).toBeNull()
+    // Never the answer itself.
+    for (const id of KINDS) for (const tier of [1, 2, 3] as const) for (let seed = 0; seed < 60; seed++) {
+      const g = mathById.get(id)!, p = g.gen(rng(`${seed}`), tier), cue = cueOf(stepsOf({ slot: { tech: id, role: 'example' }, skill: id, tier, seed, problem: p, gen: '' }).at(-1)!)
+      if (cue !== null && p.answer.kind === 'math') expect(cue).not.toContain(`\`${p.answer.text}\``)
+    }
   })
 })
 

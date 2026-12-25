@@ -36,9 +36,10 @@ const frameIn = (p: Problem): Frame => {
 }
 const told = (p: Problem) => p.params as unknown as Told
 
-export type StoryMeta = Pick<MathGenerator, 'id' | 'v' | 'when' | 'idea' | 'softTime'>
+export type StoryMeta = Pick<MathGenerator, 'id' | 'v' | 'when' | 'idea' | 'softTime' | 'kinds'>
 export const storySkill = (meta: StoryMeta): MathGenerator => ({
   ...meta,
+  ...(meta.kinds ? { kindOf: (p: Problem) => frameIn(p).kind ?? '' } : {}),
   gen(r: Rng, tier: Tier): Problem {
     const f = r.pick(framesOf(meta.id).filter((x) => x.tiers.includes(tier)))
     const who = r.pick(NAMES), pal = r.pick(NAMES.filter((x) => x !== who))

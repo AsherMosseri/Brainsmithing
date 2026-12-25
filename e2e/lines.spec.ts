@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mathKey, PAD_EXTRAS, padKeys } from '../src/app/mathpad.ts'
-import { keysFor } from '../src/gen/math/check/typing.ts'
+import { tapsFor } from '../src/gen/math/check/typing.ts'
 import { algebraAnswer, blockOf, enterRight, keptFor, pictureOf, promptOf } from './helpers'
 import { lessonOver, look, toLesson } from './one-lesson'
 
@@ -43,6 +43,22 @@ async function legible(page: Page) {
 
 /** The pad's name for each key, by what the key does. */
 const NAMES = new Map([[], ...Object.values(PAD_EXTRAS)].map((extras) => padKeys('xy', extras)).flatMap((p) => [...p.keys, ...p.more]).map((k) => [k.key, k.name]))
+
+/** On a phone the whole pad and Check are on screen, one above the other, and once a key is pressed the answer and the whole picture are above them. */
+async function docked(page: Page, phone: boolean) {
+  const pad = page.locator('.keypad')
+  await expect(pad).toBeInViewport({ ratio: 1 })
+  await expect(check(page)).toBeInViewport({ ratio: 1 })
+  const keys = (await pad.boundingBox())!, bar = (await page.locator('.actionbar').boundingBox())!
+  expect(keys.y + keys.height, 'the pad ends where the action bar starts').toBeLessThanOrEqual(bar.y + 1)
+  await pad.getByRole('button', { name: '1', exact: true }).click()
+  const answer = page.locator('.answer')
+  await expect(answer).toBeInViewport({ ratio: 1 })
+  const line = (await answer.boundingBox())!, drawn = (await page.locator('svg#picture').boundingBox())!, top = (await pad.boundingBox())!.y
+  if (phone) expect(line.y + line.height, 'the answer is above the pad').toBeLessThanOrEqual(top)
+  expect(drawn.y, 'the whole picture shows with it').toBeGreaterThanOrEqual(0)
+  await pad.getByRole('button', { name: 'Delete', exact: true }).click()
+}
 
 for (const c of CELLS) test.describe(c.name, () => {
   test.use({ viewport: c.viewport, colorScheme: c.colorScheme, hasTouch: c.hasTouch })
@@ -132,7 +148,7 @@ for (const c of CELLS) test.describe(c.name, () => {
       const prompt = await promptOf(page)
       if ((await algebraAnswer(page)) !== null && typed++ === 0) {
         await expect(page.locator('svg#picture')).toBeVisible()
-        expect(await pictureOf(page)).toMatch(/^A coordinate grid\..*Line A goes through these crossings: .+ Line B goes through these crossings: /)
+        expect(await pictureOf(page)).toMatch(/^A coordinate grid\..*Line A goes through these grid points: .+ Line B goes through these grid points: /)
         const none = page.getByRole('button', { name: 'No solution' }), every = page.getByRole('button', { name: 'Every point on the line' })
         await every.click()
         await expect(every).toHaveAttribute('aria-pressed', 'true')
@@ -154,15 +170,24 @@ for (const c of CELLS) test.describe(c.name, () => {
     await page.getByRole('button', { name: /^Try one/ }).click()
     await expect(page.locator('h1.prompt')).toBeFocused()
     const pad = page.getByRole('group', { name: 'Algebra keypad' })
+    let asked = false
     for (let i = 0; !(await lessonOver(page)); i++) {
       if (i > 14) throw new Error('the lesson never ended')
-      const prompt = await promptOf(page), answer = (await algebraAnswer(page))!, keys = keysFor(answer)
+      const prompt = await promptOf(page), answer = (await algebraAnswer(page))!, keys = tapsFor(answer)
       if (i === 0) {
         for (const key of await pad.getByRole('button').all()) {
           const box = (await key.boundingBox())!, name = await key.getAttribute('aria-label')
           expect(Math.min(box.width, box.height), `${name}`).toBeGreaterThanOrEqual(44)
           expect(box.x + box.width, `${name}`).toBeLessThanOrEqual(c.viewport.width)
         }
+        // The first is an example, its last line left to finish.
+        await expect(page.getByText('A new kind of problem.')).toBeVisible()
+        await expect(page.locator('.hidden-step')).toHaveCount(1)
+        await look(page, 'a graph, its steps and a pad')
+      }
+      if (!asked && !(await page.locator('.hidden-step').count())) {
+        asked = true
+        await docked(page, c.viewport.width < 900)
         await look(page, 'a graph and a pad')
       }
       if (!keys) await page.getByRole('button', { name: answer }).click()
