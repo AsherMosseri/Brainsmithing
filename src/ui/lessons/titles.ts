@@ -1,5 +1,5 @@
 // Every lesson's name, for the Lessons page to say what's next without fetching a
-// subject. Kept by hand beside the subjects: titles.test.ts says when one is off.
+// subject. Kept by hand beside the subjects: list.test.tsx says when one is off.
 
 const read = (prefix: string, lines: string) => lines.split('\n').map((l) => { const [id, title] = l.split('|'); return { id: prefix + id, title } })
 
@@ -181,4 +181,76 @@ data|Databases and APIs
 git|Version control
 ai-next|How an AI writes
 ai-wrong|Why an AI makes things up`),
+  biology: read('sci.bio.', `fair-test|A fair test
+theory|“Just a theory”
+molecules|What you’re made of
+enzymes|Enzymes
+cells|Cells and their parts
+membranes|What gets in and out
+loop|Where a tree comes from
+division|One cell into two
+dna|DNA, and how it’s copied
+protein|From gene to protein
+mutation|When a letter changes
+punnett|Two copies of each gene
+blends|When neither one hides
+x-linked|Genes on the X
+pedigrees|Reading a family tree
+selection|Natural selection
+evidence|How do we know?
+tree|The tree of life
+energy|Energy runs through, matter goes round
+populations|How many can live here?
+people|What people change
+heart|Getting oxygen around
+nerves|Signals, and staying steady
+immune|How you fight germs`),
+  chemistry: read('sci.chem.', `phases|Solid, liquid, gas
+atoms|Atoms and isotopes
+table|How the periodic table works
+ions|Full layers and ions
+bonds|Two ways to bond
+solids|Why metal bends and salt shatters
+water|Why water is odd
+dissolving|What dissolves in what
+formulas|Reading a formula
+names|From charges to formulas
+balance|Balancing equations
+types|What kind of reaction is it?
+mole|The mole
+recipes|Reactions as recipes
+strength|Concentration and dilution
+gases|Gases under pressure
+acids|Acids, bases and pH
+energy|Where the heat comes from
+speed|How fast it goes
+rust|Rust and moving electrons
+batteries|What’s inside a battery
+soap|How soap works
+cooking|Chemistry in the kitchen
+fuels|Burning and fuels`),
+  physics: read('sci.phys.', `units|Units and rough answers
+speed|Speed and place
+acceleration|Acceleration
+falling|Falling
+two-ways|Two directions at once
+no-push|When the pushes cancel
+force|Push, mass and weight
+pairs|Pushes come in pairs
+friction|Grip and slip
+circles|Circles and orbits
+energy|Energy changes form
+power|Work, power and waste
+momentum|Momentum and softer landings
+levers|Turning and levers
+gears|Gears
+pressure|Pressure
+floating|Why things float
+heat|Heat and temperature
+waves|Waves and sound
+resonance|Shaking in time
+light|Light
+circuits|Volts, amps and ohms
+branches|One path or many
+motors|Motors and batteries`),
 } as const

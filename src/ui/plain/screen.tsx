@@ -1,4 +1,4 @@
-// The page Money, Clear thinking and How computers work are each made from:
+// The page each plain subject, Money to Physics, is made from:
 // ui/lessons with a subject's skills, its worked examples and its questions.
 
 import type { ComponentType } from 'react'

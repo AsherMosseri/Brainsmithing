@@ -1,6 +1,6 @@
 # The lesson pages
 
-Five subjects have a page of their own: Java (`docs/java.md`), Spanish (`docs/spanish.md`), Money (`docs/money.md`), Clear thinking (`docs/thinking.md`) and How computers work (`docs/computers.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has a line on each subject and says what's next in it. `/java` and `/spanish` open as they did.
+Eight subjects have a page of their own: Java (`docs/java.md`), Spanish (`docs/spanish.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Clear thinking (`docs/thinking.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`) and Physics (`docs/physics.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has three headings (Languages and computers, Everyday life, Science), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did.
 
 None of them touches the day's session. No plan reads their cards, no setting turns them on, nothing is locked, and nothing counts days or points.
 
@@ -12,15 +12,16 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `src/subjects/lessons/sitting.ts` | A sitting: tries, hints, leaving and coming back |
 | `src/ui/lessons/Lessons.tsx`, `Question.tsx` | The page and the screen around a question |
 | `src/ui/lessons/Door.tsx` | Fetches a page the first time it opens |
-| `src/ui/lessons/List.tsx`, `subjects.ts`, `titles.ts` | The Lessons page, its line for each subject, and every lesson's name |
-| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What Money, Clear thinking and How computers work share: how a question is written, made, judged and drawn |
-| `src/gen/plain/subjects.ts` | The little the main file knows of those three: names, prefixes, versions |
+| `src/ui/lessons/List.tsx`, `subjects.ts`, `titles.ts` | The Lessons page, its headings with a line for each subject, and every lesson's name |
+| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the six plain subjects, Money to Physics, share: how a question is written, made, judged and drawn |
+| `src/ui/plain/lines.ts` | A tree, letters of DNA and equations, in words for a screen reader |
+| `src/gen/plain/subjects.ts` | The little the main file knows of those six: names, prefixes, versions |
 | `data/lessons/*.json` | What each fact rests on, with the page it was read on. The app doesn't ship it |
 | `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
 
-The main file grew by 2.3 KB (0.8 compressed). Money is 103 KB (36 compressed), Clear thinking 136 (50) and How computers work 99 (36), with 19 (8) they share, and the list is 7 (4). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
+The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects, and 1.2 (0.5) for the sciences. Money is 103 KB (36 compressed), Clear thinking 136 (50), How computers work 98 (36), Biology 139 (50), Chemistry 120 (43) and Physics 121 (41), with 20 (8) they share, and the list is 10 (5). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
 
-## The kinds of question in the three plain subjects
+## The kinds of question in the plain subjects
 
 | Kind | What it asks | Tries |
 |---|---|---|
@@ -45,6 +46,19 @@ What counts as a miss is only a wrong answer, never its form (`src/gen/plain/jud
 With a choice picked and nothing left to pick, Enter checks, even with focus still on the choice, and Space takes it back. On any other choice Enter picks it.
 
 A lesson asks six or so, each kind once before any comes twice. "I know this" asks three, never one of four.
+
+## What a science lesson draws
+
+Money, Clear thinking and How computers work show their lines of code as they are. In a skill whose id starts with `sci.`, `src/ui/plain/Scene.tsx` does more:
+
+- **A tree** (lines with `┤`) is one picture. Its lines touch, and a screen reader is told it fork by fork: "Fork 1 leads to Lizard and to fork 2."
+- **Lines whose places matter** (two spaces in a row, as in a piece of the periodic table) are never wrapped. They're 27 characters at most, which fits the narrowest phone, and they scroll in their box if the text is made bigger.
+- **An equation** wraps between its parts and goes on under itself, and `6 CO₂` stays in one piece, here and in any sentence. Its arrow is read as "gives".
+- **Letters of DNA or RNA** are read one at a time.
+- **A table** has four columns at most, with smaller margins on a 320 px phone so no word is cut.
+- **A chart's title** goes on two lines where one would be wider than the picture (`src/diagram/draw.ts`).
+
+`src/ui/plain/scenes.test.tsx` looks at every scene for this. It's done from the markup and from measured lengths, not in a browser.
 
 ## How a question is written
 
@@ -84,7 +98,7 @@ Questions with numbers are made by code: a name and a function of the random num
 1. Write its units in `src/gen/<subject>/units/`, with `skill()` from `src/gen/plain/kit.ts`. 20 to 24 skills in five or six units. An id goes in the log, so it's never renamed.
 2. Join them in `index.ts` with `bankOf`, write `check.ts`, and test both with `checkBank` from `src/gen/plain/check/checks.ts`.
 3. Put each fact in `data/lessons/<subject>.json`, in your own words, with the page you read it on.
-4. Add the subject to `src/gen/plain/subjects.ts`, its page to `src/ui/<subject>/`, a door in `src/ui/lessons/Door.tsx`, a path in `src/app/router.ts`, a case and a title in `src/ui/App.tsx`, and a line in `src/ui/lessons/subjects.ts` with its titles in `titles.ts`.
+4. Add the subject to `src/gen/plain/subjects.ts`, its page to `src/ui/<subject>/`, a door in `src/ui/lessons/Door.tsx`, a path in `src/app/router.ts`, a case and a title in `src/ui/App.tsx`, and a line of 60 characters or fewer under a heading in `src/ui/lessons/subjects.ts`, with its titles in `titles.ts`. Add its news to `src/widget/news.ts`, and its bank to `scripts/lesson-sources.test.ts`, `scripts/lessons-blind.ts`, `e2e/lessons-answers.ts` and the lists at the top of the tests in `src/ui/plain`, `src/ui/lessons`, `src/subjects/plain` and `src/widget`.
 5. When a skill's questions change after it has shipped, raise its version in `src/gen/plain/subjects.ts`.
 
 A subject whose questions need a judge of their own, as Java's and Spanish's do, writes its own `Course` (`catalog.ts`) and hands `LessonsPage` its question.

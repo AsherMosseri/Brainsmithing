@@ -4,26 +4,36 @@
 import { DiagramView } from '../../diagram/Diagram.tsx'
 import type { Scene } from '../../gen/plain/kit.ts'
 import { coded } from './coded.tsx'
+import { held, linedUp, lineSaid, treeSaid } from './lines.ts'
 
-/** `label` names the table for a screen reader. */
-export function SceneView({ scene, label }: { scene: Scene; label: string }) {
-  const { text, rows, code, chart } = scene
+/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. */
+export function SceneView({ scene, label, of }: { scene: Scene; label: string; of: string }) {
+  const { text, rows, code, chart } = scene, science = of.startsWith('sci.')
   return (
     <>
       {text?.map((x) => <p key={x} className="pn-text">{coded(x)}</p>)}
-      {rows && <Rows rows={rows} label={label} />}
-      {code && <pre className="pn-pre">{code.join('\n')}</pre>}
+      {rows && <Rows rows={rows} label={label} snug={science} />}
+      {code && (science ? <Lines code={code} /> : <pre className="pn-pre">{code.join('\n')}</pre>)}
       {chart && <div className="figure"><DiagramView diagram={chart} /></div>}
     </>
   )
 }
+/** A tree is one picture. Letters and equations are read out in words, and an equation too long for a line goes on under itself. */
+function Lines({ code }: { code: readonly string[] }) {
+  if (code.some((l) => l.includes('┤'))) return <pre className="pn-pre pn-set pn-tree" role="img" aria-label={treeSaid(code)}>{code.join('\n')}</pre>
+  return (
+    <pre className={linedUp(code) ? 'pn-pre pn-set' : 'pn-pre'}>
+      {code.map((l, i) => { const said = lineSaid(l); return <span key={i} className="pn-line">{said === l ? l : <><span aria-hidden="true">{held(l)}</span><span className="visually-hidden">{said}</span></>}</span> })}
+    </pre>
+  )
+}
 /** Rows of two are a name and what goes with it. With more, or with nothing in its first cell, the first row is the heads of the columns. */
-function Rows({ rows, label }: { rows: readonly (readonly string[])[]; label: string }) {
+function Rows({ rows, label, snug }: { rows: readonly (readonly string[])[]; label: string; snug: boolean }) {
   const headed = rows[0].length > 2 || rows[0][0] === '', body = headed ? rows.slice(1) : rows
   return (
-    <table className={headed ? 'pn-rows pn-headed' : 'pn-rows'} aria-label={label}>
-      {headed && <thead><tr>{rows[0].map((c, i) => (c ? <th key={i} scope="col">{c}</th> : <td key={i} />))}</tr></thead>}
-      <tbody>{body.map((r, i) => <tr key={i}>{r.map((c, n) => (n ? <td key={n}>{coded(c)}</td> : <th key={n} scope="row">{c}</th>))}</tr>)}</tbody>
+    <table className={headed ? `pn-rows pn-headed${snug ? ' pn-snug' : ''}` : 'pn-rows'} aria-label={label}>
+      {headed && <thead><tr>{rows[0].map((c, i) => (c ? <th key={i} scope="col">{held(c)}</th> : <td key={i} />))}</tr></thead>}
+      <tbody>{body.map((r, i) => <tr key={i}>{r.map((c, n) => (n ? <td key={n}>{coded(c)}</td> : <th key={n} scope="row">{held(c)}</th>))}</tr>)}</tbody>
     </table>
   )
 }

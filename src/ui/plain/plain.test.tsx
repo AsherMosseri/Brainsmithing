@@ -1,4 +1,4 @@
-// The three pages' screens, drawn. No browser: what can be read off the markup,
+// The six pages' screens, drawn. No browser: what can be read off the markup,
 // which is the words, the names of the controls and what's switched on. Typing
 // and pressing are in e2e/lessons.spec.ts.
 
@@ -10,9 +10,12 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Booted } from '../../app/boot.ts'
 import { createSchedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
+import { BIOLOGY } from '../../gen/biology/index.ts'
+import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
 import type { Kind } from '../../gen/plain/kit.ts'
 import { MONEY } from '../../gen/money/index.ts'
+import { PHYSICS } from '../../gen/physics/index.ts'
 import { keyAnswer, keyText, SURE } from '../../gen/plain/problem.ts'
 import { THINKING } from '../../gen/thinking/index.ts'
 import { GRAPH } from '../../subjects/graph.ts'
@@ -20,9 +23,12 @@ import type { Took } from '../../subjects/lessons/sitting.ts'
 import { plainPage, SURE_TIER, type PlainPage, type Sitting } from '../../subjects/plain/course.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
+import Biology from '../biology/Biology.tsx'
+import Chemistry from '../chemistry/Chemistry.tsx'
 import Computers from '../computers/Computers.tsx'
 import { Ctx } from '../ctx.tsx'
 import Money from '../money/Money.tsx'
+import Physics from '../physics/Physics.tsx'
 import Thinking from '../thinking/Thinking.tsx'
 import { ENTER_CHECKS } from '../play/keys.ts'
 import { questionFor } from './screen.tsx'
@@ -39,7 +45,10 @@ const nothing = () => undefined, TOOK: Took = { ms: 1, vis: true, inp: 'pad' }
 const draw = (what: ReactNode) => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'money', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}>{what}</Ctx.Provider>)
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ')
 const flat = (s: string) => s.replace(/[\s`]+/g, '')
-const PAGES = [{ Page: Money, x: plainPage('money', MONEY) }, { Page: Thinking, x: plainPage('thinking', THINKING) }, { Page: Computers, x: plainPage('computers', COMPUTERS) }]
+const PAGES = [
+  { Page: Money, x: plainPage('money', MONEY) }, { Page: Thinking, x: plainPage('thinking', THINKING) }, { Page: Computers, x: plainPage('computers', COMPUTERS) },
+  { Page: Biology, x: plainPage('biology', BIOLOGY) }, { Page: Chemistry, x: plainPage('chemistry', CHEMISTRY) }, { Page: Physics, x: plainPage('physics', PHYSICS) },
+]
 const LOUD = /streak|\blevel (up|\d)|great job|well done|awesome|—/i
 
 function on(x: PlainPage, id: string, kind: Kind, seed: number): Sitting {

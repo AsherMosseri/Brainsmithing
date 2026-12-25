@@ -9,7 +9,7 @@ export function Example({ skill }: { skill: Skill }) {
   return (
     <div className="worked pn">
       <p className="skill">For instance</p>
-      <SceneView scene={scene} label="An example" />
+      <SceneView scene={scene} label="An example" of={skill.id} />
       {notes.length > 0 && <ul className="pn-notes">{notes.map((n) => <li key={n}>{coded(n)}</li>)}</ul>}
     </div>
   )

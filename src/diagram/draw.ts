@@ -2,7 +2,7 @@
 // The one exception is depth: a solid's edges going back are drawn at a slant
 // and shortened, as solids usually are.
 
-import { between, fit, FONT, heading, plus, Sketch, SMALL, toward, WIDTH, type Picture, type XY } from './sketch.ts'
+import { between, fit, FONT, heading, plus, Sketch, SMALL, textWidth, toward, WIDTH, type Picture, type XY } from './sketch.ts'
 import { chanceKit, figures } from './late.ts'
 import { across, curved, runPath, shaded } from './plane.ts'
 import { TICKS_PER_LABEL, tickText, whole } from './say.ts'
@@ -344,6 +344,13 @@ function solid(s: Sketch, d: Solid) {
   }
 }
 
+/** A chart's title under it, in two lines where one would be wider than the picture. */
+function titled(s: Sketch, title: string, [x, y]: XY) {
+  const words = title.split(' '), wide = (t: string) => textWidth(t, SMALL)
+  const cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]), longer = (c: readonly string[]) => Math.max(...c.map(wide))
+  const lines = wide(title) > s.full && cuts.length ? cuts.reduce((a, b) => (longer(b) < longer(a) ? b : a)) : [title]
+  lines.forEach((t, i) => s.label(t, [x, y + i * 17], DOWN, { gap: 6, size: SMALL, fixed: true }))
+}
 function chart(s: Sketch, d: Chart) {
   const right = s.w - 34
   if (d.form === 'dots') {
@@ -355,7 +362,7 @@ function chart(s: Sketch, d: Chart) {
       s.label(x, [at, 5], DOWN, { gap: 4, fixed: true })
       for (let k = 0; k < d.values[i]; k++) s.dot([at, -up * (k + 0.65)], Math.min(5, up * 0.42))
     })
-    s.label(d.title, [(gap * n) / 2, 22], DOWN, { gap: 6, size: SMALL, fixed: true })
+    titled(s, d.title, [(gap * n) / 2, 22])
     return
   }
   if (d.form === 'box') {
@@ -374,7 +381,7 @@ function chart(s: Sketch, d: Chart) {
     s.line([min, y], [q1, y])
     s.line([q3, y], [max, y])
     for (const v of [min, max]) s.line([v, y - 8], [v, y + 8])
-    s.label(d.title, [s.w / 2, 24], DOWN, { gap: 6, size: SMALL, fixed: true })
+    titled(s, d.title, [s.w / 2, 24])
     return
   }
   const step = d.step!, base = d.base ?? 0, lines = Math.ceil((Math.max(...d.values) - base) / step), up = (s.h - 40) / lines, y = (v: number) => -((v - base) / step) * up, n = d.values.length, wide = right / n
@@ -391,7 +398,7 @@ function chart(s: Sketch, d: Chart) {
     d.values.forEach((v, i) => { if (v - base) s.path([[mid(i) - k, 0], [mid(i) + k, 0], [mid(i) + k, y(v)], [mid(i) - k, y(v)]], { fill: 'shade' }) })
   }
   d.along.forEach((x, i) => s.label(x, [d.form === 'histogram' ? wide * i : mid(i), 0], DOWN, { gap: 5, size: SMALL, fixed: true }))
-  s.label(d.title, [right / 2, 20], DOWN, { gap: 6, size: SMALL, fixed: true })
+  titled(s, d.title, [right / 2, 20])
 }
 
 function draw(s: Sketch, d: Diagram) {

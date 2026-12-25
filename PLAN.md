@@ -1246,7 +1246,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 
 **Phase 4:**
 - School calendar sync.
-- School-aligned science, with the other sciences ahead.
+- School-aligned science, with the other sciences ahead. A first part, a page of 24 lessons each for biology, chemistry and physics, is in the app already (D325). It isn't aligned to a textbook, and earth science isn't in it.
 - AP social-science prep, geography and history.
 - Engineering.
 - How computers work. A first part, a page of 24 lessons, is in the app already (D299).
@@ -1556,3 +1556,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D303: Money's yearly numbers are in one dated file, for 2026.
 - D308: Each fact has a line in `data/lessons/` with the page it was read on.
 - D309: No second reader has gone over the 412 written questions yet.
+- D325: Biology, Chemistry and Physics have a page each, on the same kit and outside the daily session. FOLD_VERSION stays 14.
+- D326: The Lessons page has three headings, so eight subjects aren't one long list.
+- D327: A science lesson's trees, equations and letters are read out in words, and nothing is wider than a phone.
+- D331: No second reader's notes on the sciences were in when they were joined.

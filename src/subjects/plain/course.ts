@@ -1,5 +1,5 @@
-// Money, Clear thinking and How computers work as a lesson page sees them. One
-// recipe for the three: what differs is their questions. The rules they share
+// The plain subjects, Money to Physics, as a lesson page sees them. One
+// recipe for them all: what differs is their questions. The rules they share
 // with Java and Spanish are in subjects/lessons.
 
 import { judge, sameAs, triesOf } from '../../gen/plain/judge.ts'

@@ -14,7 +14,7 @@ import { arrive } from './focus.ts'
 import { Game24Screen } from './Game24.tsx'
 import { GamesScreen } from './GamesScreen.tsx'
 import { Home } from './Home.tsx'
-import { ComputersScreen, JavaScreen, LessonsScreen, MoneyScreen, SpanishScreen, ThinkingScreen } from './lessons/Door.tsx'
+import { BiologyScreen, ChemistryScreen, ComputersScreen, JavaScreen, LessonsScreen, MoneyScreen, PhysicsScreen, SpanishScreen, ThinkingScreen } from './lessons/Door.tsx'
 import { SessionScreen } from './Session.tsx'
 import { SettingsScreen } from './Settings.tsx'
 import { SprintScreen } from './Sprint.tsx'
@@ -56,7 +56,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', lessons: 'Lessons – Brainsmithing', java: 'Java – Brainsmithing', spanish: 'Spanish – Brainsmithing', money: 'Money – Brainsmithing', thinking: 'Clear thinking – Brainsmithing', computers: 'How computers work – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing', write: 'Write something – Brainsmithing', mine: 'My writing – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', lessons: 'Lessons – Brainsmithing', java: 'Java – Brainsmithing', spanish: 'Spanish – Brainsmithing', money: 'Money – Brainsmithing', thinking: 'Clear thinking – Brainsmithing', computers: 'How computers work – Brainsmithing', biology: 'Biology – Brainsmithing', chemistry: 'Chemistry – Brainsmithing', physics: 'Physics – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing', write: 'Write something – Brainsmithing', mine: 'My writing – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -81,6 +81,9 @@ function Screens() {
     case 'money': return <MoneyScreen />
     case 'thinking': return <ThinkingScreen />
     case 'computers': return <ComputersScreen />
+    case 'biology': return <BiologyScreen />
+    case 'chemistry': return <ChemistryScreen />
+    case 'physics': return <PhysicsScreen />
     case 'words': return <WordsScreen />
     case 'read': return <LongerScreen />
     case 'write': return <WriteScreen />

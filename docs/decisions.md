@@ -1059,3 +1059,19 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **323. The build makes it with Vite's own loader, apart from the app's bundle.** The app's main file is the same to the byte. A missing or empty part stops the build, so a broken file never goes out and the last good one stays up.
 
 **324. News is written by hand, and a test asks for it.** Commit messages aren't written for the learner. Every subject needs a line, so a new one can't ship unannounced. The dates are the days things reached `main`, in US Eastern time, so reading and writing are on December 24.
+
+## Biology, Chemistry, Physics
+
+**325. The three sciences are pages like Money's, 24 skills each, on the same kit.** Nothing in the daily session reads them, and nothing in the engine changed: `sci.` was already at the 0.90 pace, so FOLD_VERSION stays 14. Earth science and matching a class's textbook, which the plan has for later, aren't in this part.
+
+**326. The Lessons page has three headings:** Languages and computers (Java, Spanish, How computers work), Everyday life (Money, Clear thinking) and Science. Eight in a row was a wall, and more will come. They're real headings, always open: something folded away has to be remembered. New lines there are 60 characters at most, so the widget's file can use them too, and each page opens with its writer's longer one.
+
+**327. A tree, an equation and letters of DNA are read out in words.** They're lines of text, which a screen reader would have said as "vertical line" and as made-up words. A tree is told fork by fork and says only what the drawing does, so a question about it stays a question. This is only for skills whose id starts with `sci.`; the three older plain subjects are drawn as they were, and a test holds them to it.
+
+**328. A chart's title may take two lines.** Physics' were wider than a phone, and the layout made room by shrinking the graph to a strip about 25 pixels high, with its numbers on top of each other. No older chart has a title that long, so none of them changed.
+
+**329. Rounding along the way can't change an answer in Physics.** It draws its numbers again until the answer isn't near a half, and says how to round each time. Chemistry prints each weight, charge and energy it uses, and treats a wrong small number in a formula as a miss, never as a spelling slip.
+
+**330. What's dangerous is explained and never made into steps.** Chemistry says why bleach isn't mixed with other cleaners and stops there. Biology has plain facts about health and no advice, and nothing about weight or diets. Physics has a bird on a wire and an overloaded cord to understand, not to try.
+
+**331. No second reader's notes were in when they were joined.** The made questions are worked out twice by code and each fact has the page it was read on. The packets for a reader are ready (`scripts/lessons-blind.ts`). Nor has anyone heard them with a real screen reader or seen them on a real phone.

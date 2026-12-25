@@ -49,8 +49,7 @@
   .session.jv-lesson .item { padding-top: 12px; }
 }
 
-/* The Lessons page: a subject, what it is, and what's next in it. */
-.jv-subjects { margin-top: 20px; }
+/* The Lessons page: under each heading a subject, what it is, and what's next in it. */
 /* The button is the subject's name, and its press reaches over the whole row. */
 .jv-subjects li { position: relative; padding: 4px 0 14px; line-height: 1.4; }
 .jv-subjects button { min-height: 44px; padding: 8px 0 2px; }

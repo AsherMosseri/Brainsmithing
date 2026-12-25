@@ -1,11 +1,16 @@
-/* Money, Clear thinking and How computers work (src/ui/plain), on top of what
-   the lesson pages share. */
+/* The plain subjects, Money to Physics (src/ui/plain), on top of what the
+   lesson pages share. */
 
 .pn > * { margin-top: 12px; }
 .pn-text { max-width: 34em; font-family: var(--font-read); font-size: 1.15rem; line-height: 1.5; text-wrap: pretty; }
 .pn-do { color: var(--mute); }
 .pn-code { padding: 0 3px; background: var(--surface); border-radius: 3px; font-family: var(--mono); font-size: .94em; overflow-wrap: anywhere; }
 .pn-pre { max-width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: .95rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* In a science lesson: a tree or a piece of a table keeps its places, and scrolls in its box if it must. A tree's lines have to touch. */
+.pn-set { overflow-x: auto; white-space: pre; overflow-wrap: normal; }
+.pn-tree { line-height: 1.15; }
+.pn-line { display: block; position: relative; }
+.pn-pre:not(.pn-set) > .pn-line { padding-left: 1.5em; text-indent: -1.5em; }
 
 /* A pay slip, a receipt, a source card. */
 .pn-rows { width: 100%; max-width: 30em; background: var(--surface); border: 1px solid var(--line); border-collapse: collapse; }
@@ -13,6 +18,8 @@
 .pn-rows:not(.pn-headed) th { width: 42%; color: var(--mute); }
 .pn-rows thead th { color: var(--mute); }
 .pn-headed td { font-variant-numeric: tabular-nums; }
+/* On the narrowest phones, room for four heads as long as “Electrons”. */
+@media (max-width: 359px) { .pn-snug :is(th, td) { padding: 7px 4px; font-size: .95em; } }
 
 /* One, or several, or steps with their numbers. */
 .pn-options { display: grid; gap: 8px; max-width: 40em; }

@@ -8,9 +8,12 @@ import { beforeAll, expect, it, vi } from 'vitest'
 import type { Booted } from '../../app/boot.ts'
 import { createSchedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
+import { BIOLOGY } from '../../gen/biology/index.ts'
+import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
 import { SKILLS as JAVA } from '../../gen/java/index.ts'
 import { MONEY } from '../../gen/money/index.ts'
+import { PHYSICS } from '../../gen/physics/index.ts'
 import { PLAIN } from '../../gen/plain/subjects.ts'
 import { SKILLS as SPANISH } from '../../gen/spanish/index.ts'
 import { THINKING } from '../../gen/thinking/index.ts'
@@ -19,7 +22,7 @@ import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import { Ctx } from '../ctx.tsx'
 import LessonsList from './List.tsx'
-import { saysNext, SUBJECTS } from './subjects.ts'
+import { GROUPS, saysNext, SUBJECTS } from './subjects.ts'
 import { TITLES } from './titles.ts'
 
 vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
@@ -36,17 +39,27 @@ vi.mock('../../games/catalog.ts', async (load) => ({ ...await load<typeof import
 const draw = () => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'lessons', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}><LessonsList /></Ctx.Provider>)
 
 it('names every lesson as its subject does, in the same order', () => {
-  const real = { java: JAVA, spanish: SPANISH, money: MONEY.skills, thinking: THINKING.skills, computers: COMPUTERS.skills }
+  const real = { java: JAVA, spanish: SPANISH, money: MONEY.skills, thinking: THINKING.skills, computers: COMPUTERS.skills, biology: BIOLOGY.skills, chemistry: CHEMISTRY.skills, physics: PHYSICS.skills }
   expect(Object.keys(TITLES).sort()).toEqual(Object.keys(real).sort())
   for (const k of Object.keys(real) as (keyof typeof real)[]) expect(TITLES[k], k).toEqual(real[k].map(({ id, title }) => ({ id, title })))
   for (const p of PLAIN) expect(SUBJECTS.find((s) => s.screen === p.screen)?.name).toBe(p.name)
 })
-it('lists the five subjects, a line each and what’s next, and nothing that counts or cheers', () => {
+it('lists the eight subjects, a line each and what’s next, and nothing that counts or cheers', () => {
   const html = draw(), text = html.replace(/<[^>]+>/g, ' ')
-  expect([...html.matchAll(/<li>/g)]).toHaveLength(5)
+  expect([...html.matchAll(/<li>/g)]).toHaveLength(8)
   for (const s of SUBJECTS) { expect(text).toContain(s.name); expect(text).toContain(s.line); expect(text).toContain(`Next: ${TITLES[s.screen][0].title}`) }
   expect(text).not.toMatch(/\d|points|streak|level|locked|great/i)
   expect([...html.matchAll(/<h1/g)]).toHaveLength(1)
+})
+it('puts each under one of three headings, which name their lists', () => {
+  const html = draw(), parts = html.split('<section').slice(1)
+  expect(parts).toHaveLength(3)
+  expect(new Set(SUBJECTS.map((s) => s.screen)).size).toBe(SUBJECTS.length); expect(SUBJECTS.map((s) => s.screen).sort()).toEqual(Object.keys(TITLES).sort())
+  parts.forEach((part, i) => {
+    const [, by] = /^[^>]*aria-labelledby="([^"]+)"/.exec(part)!, [, id, title] = /<h2 id="([^"]+)">(.*?)<\/h2>/.exec(part)!
+    expect(by).toBe(id); expect(title).toBe(GROUPS[i].title)
+    expect([...part.matchAll(/class="jv-subject"[^>]*>(.*?)<\/button>/g)].map((m) => m[1])).toEqual(GROUPS[i].of.map((s) => s.name))
+  })
 })
 it('each button is the subject’s name, with the rest beside it, and what’s described is there', () => {
   const html = draw(), buttons = [...html.matchAll(/<button[^>]*class="jv-subject"[^>]*>(.*?)<\/button>/g)]
@@ -56,7 +69,7 @@ it('each button is the subject’s name, with the rest beside it, and what’s d
 it('left open into the evening, it says lessons are done for today', () => {
   const d = store.derived, was = d.lastEnd
   d.lastEnd = { day: 1, left: 0 }; offered = false
-  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(5) } finally { d.lastEnd = was; offered = true }
+  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(8) } finally { d.lastEnd = was; offered = true }
   expect(draw()).not.toContain('aria-disabled')
 })
 it('says a lesson was started, and moves on once it’s done', async () => {

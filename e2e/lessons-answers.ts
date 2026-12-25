@@ -1,15 +1,25 @@
 import { expect, type Page } from '@playwright/test'
+import { BIOLOGY } from '../src/gen/biology/index.ts'
+import { CHEMISTRY } from '../src/gen/chemistry/index.ts'
 import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
+import { PHYSICS } from '../src/gen/physics/index.ts'
 import { keyAnswer, SURE, type Answer, type Bank, type Problem } from '../src/gen/plain/problem.ts'
 import { THINKING } from '../src/gen/thinking/index.ts'
 import type { Sitting } from '../src/subjects/plain/course.ts'
 
-export const SUBJECTS = [
+export const EARLIER = [
   { screen: 'money', name: 'Money', bank: MONEY },
   { screen: 'thinking', name: 'Clear thinking', bank: THINKING },
   { screen: 'computers', name: 'How computers work', bank: COMPUTERS },
 ] as const satisfies readonly { screen: string; name: string; bank: Bank }[]
+/** `drawn` has lessons whose examples hold a tree, an equation, a piece of the periodic table, or four columns. */
+export const SCIENCE = [
+  { screen: 'biology', name: 'Biology', bank: BIOLOGY, drawn: ['The tree of life', 'Where a tree comes from', 'When a letter changes'] },
+  { screen: 'chemistry', name: 'Chemistry', bank: CHEMISTRY, drawn: ['Atoms and isotopes', 'How the periodic table works', 'Reactions as recipes'] },
+  { screen: 'physics', name: 'Physics', bank: PHYSICS, drawn: ['Speed and place', 'Shaking in time'] },
+] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]
+export const SUBJECTS = [...EARLIER, ...SCIENCE]
 export type Subject = (typeof SUBJECTS)[number]
 
 /** The subject's sitting on screen, as the device keeps it. Only one is half done in these tests. */

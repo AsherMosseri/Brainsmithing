@@ -3,8 +3,9 @@
 A personal learning app: short daily sessions that mix quick brain games with
 short deep dives, and pick the work for you. Mental math and math came first, then
 English, reading, writing, a word of the day, spelling and a daily fact. Java, for a
-robotics team, Spanish, money, clear thinking and how computers work each have a page
-of lessons, opened from Today and never part of the daily session.
+robotics team, Spanish, how computers work, money, clear thinking, biology, chemistry
+and physics each have a page of lessons, opened from Today and never part of the daily
+session.
 
 - Vite + React + TypeScript, installable as a web app
 - Firebase (Google sign-in, Firestore) for sync across devices

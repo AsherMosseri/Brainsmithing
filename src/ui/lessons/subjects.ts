@@ -5,14 +5,31 @@ import type { Derived } from '../../engine/fold.ts'
 import { nextOf } from '../../subjects/lessons/catalog.ts'
 import { TITLES } from './titles.ts'
 
-/** A new subject is one more line here, and its titles in titles.ts. */
-export const SUBJECTS: readonly { screen: Screen & keyof typeof TITLES; name: string; line: string }[] = [
-  { screen: 'java', name: 'Java', line: 'Writing Java from the first line, with robot code at the end.' },
-  { screen: 'spanish', name: 'Spanish', line: 'Grammar you use: whole sentences to type.' },
-  { screen: 'money', name: 'Money', line: 'Paychecks, taxes, prices, saving, borrowing and scams.' },
-  { screen: 'thinking', name: 'Clear thinking', line: 'Weighing claims, numbers, sources and choices.' },
-  { screen: 'computers', name: 'How computers work', line: 'From ones and zeros to web pages, passwords and AI.' },
+export interface Subject { screen: Screen & keyof typeof TITLES; name: string; line: string }
+/** The list under its headings. A new subject is one more line here, and its titles in titles.ts. */
+export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
+  {
+    title: 'Languages and computers', of: [
+      { screen: 'java', name: 'Java', line: 'Writing Java from the first line, with robot code at the end.' },
+      { screen: 'spanish', name: 'Spanish', line: 'Grammar you use: whole sentences to type.' },
+      { screen: 'computers', name: 'How computers work', line: 'From ones and zeros to web pages, passwords and AI.' },
+    ],
+  },
+  {
+    title: 'Everyday life', of: [
+      { screen: 'money', name: 'Money', line: 'Paychecks, taxes, prices, saving, borrowing and scams.' },
+      { screen: 'thinking', name: 'Clear thinking', line: 'Weighing claims, numbers, sources and choices.' },
+    ],
+  },
+  {
+    title: 'Science', of: [
+      { screen: 'biology', name: 'Biology', line: 'Why living things are as they are: cells, genes and you.' },
+      { screen: 'chemistry', name: 'Chemistry', line: 'What things are made of, why they react, and how soap works.' },
+      { screen: 'physics', name: 'Physics', line: 'Why things move, float, heat up, ring and light up.' },
+    ],
+  },
 ]
+export const SUBJECTS: readonly Subject[] = GROUPS.flatMap((g) => g.of)
 
 export function saysNext(d: Derived, screen: keyof typeof TITLES): string {
   const up = nextOf(TITLES[screen], d)

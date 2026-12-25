@@ -1,5 +1,5 @@
-// One question of Money, Clear thinking or How computers work: what it's about,
-// a place to answer, and what came of it. The screen around it is
+// One question of a plain subject, Money to Physics: what it's about, a place
+// to answer, and what came of it. The screen around it is
 // ui/lessons/Question.tsx's.
 
 import { useState, type ReactNode } from 'react'
@@ -24,7 +24,7 @@ export function Question({ page, ...props }: QuestionProps<Kind, Answer> & { pag
       onKey={(key, f) => pressed(p, key, f)} end={<Over p={p} s={s} />}
       body={(f) => (
         <div className="pn">
-          <SceneView scene={p.scene} label="What the question is about" />
+          <SceneView scene={p.scene} label="What the question is about" of={p.skill} />
           {DO[p.kind] && <p className="pn-do">{DO[p.kind]}</p>}
           <Answering p={p} {...f} />
         </div>

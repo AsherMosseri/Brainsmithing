@@ -27,7 +27,7 @@ describe('router', () => {
     expect(screenOf('/games')).toBe('games')
     expect(screenOf('/java')).toBe('java')
     expect(screenOf('/spanish')).toBe('spanish')
-    for (const s of ['lessons', 'money', 'thinking', 'computers'] as const) expect(screenOf(`/${s}`)).toBe(s)
+    for (const s of ['lessons', 'money', 'thinking', 'computers', 'biology', 'chemistry', 'physics'] as const) expect(screenOf(`/${s}`)).toBe(s)
     expect(screenOf('/words')).toBe('words')
     expect(screenOf('/read')).toBe('read')
     expect(screenOf('/write')).toBe('write')

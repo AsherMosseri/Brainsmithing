@@ -1,10 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { headingOf, scan } from './helpers'
-import { give, giveRight, questionOf, sittingOf, SUBJECTS, wrongTo, type Subject } from './lessons-answers'
+import { EARLIER, give, giveRight, questionOf, SCIENCE, sittingOf, SUBJECTS, wrongTo, type Subject } from './lessons-answers'
 
-// The Lessons page, and Money, Clear thinking and How computers work opened from
-// it: a lesson started at phone size with a wrong answer and right ones, leaving
+// The Lessons page, and the plain subjects, Money to Physics, opened from it: a lesson started at phone size with a wrong answer and right ones, leaving
 // and coming back, with no network, and every kind of question's look in light
 // and dark. What counts as right is for the unit tests.
 
@@ -12,6 +11,8 @@ const verdict = (page: Page) => page.locator('.verdict')
 const check = (page: Page) => page.getByRole('button', { name: /^Check/ })
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
 const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
+/** The list, in its order. */
+const NAMES = ['Java', 'Spanish', 'How computers work', 'Money', 'Clear thinking', 'Biology', 'Chemistry', 'Physics']
 const subject = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 async function open(page: Page, x: Subject) {
@@ -32,7 +33,7 @@ test('not there on the first day, by address either', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(lessons(page)).toHaveCount(0)
-  for (const path of ['/lessons', '/money', '/thinking', '/computers']) {
+  for (const path of ['/lessons', ...SUBJECTS.map((x) => `/${x.screen}`)]) {
     await page.goto(path)
     await expect(page.locator('.plan-line')).toBeVisible()
     await expect(page).toHaveURL(/\/$/)
@@ -42,14 +43,15 @@ test('not there on the first day, by address either', async ({ page }) => {
 test.describe('at phone size', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
 
-  test('Lessons lists the five, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
+  test('Lessons lists the eight under three headings, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
     await afterASession(page, MONDAY(17))
     await expect(subject(page, 'Java')).toHaveCount(0)
     await expect(subject(page, 'Spanish')).toHaveCount(0)
     await lessons(page).click()
-    await expect(page.locator('.jv-subject')).toHaveText(['Java', 'Spanish', 'Money', 'Clear thinking', 'How computers work'])
-    for (const [i, title] of ['Making a variable', 'Hablo, comes, vive', ...SUBJECTS.map((x) => x.bank.skills[0].title)].entries()) await expect(page.locator('.jv-subjects .v').nth(i)).toHaveText(`Next: ${title}`)
-    for (const name of ['Java', 'Spanish', 'Money', 'Clear thinking', 'How computers work']) {
+    await expect(page.locator('.jv-subject')).toHaveText(NAMES)
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Languages and computers', 'Everyday life', 'Science'])
+    for (const [screen, title] of [['java', 'Making a variable'], ['spanish', 'Hablo, comes, vive'], ...SUBJECTS.map((x) => [x.screen, x.bank.skills[0].title])]) await expect(page.locator(`#ls-${screen}-up`)).toHaveText(`Next: ${title}`)
+    for (const name of NAMES) {
       await subject(page, name).click()
       await expect(headingOf(page)).toHaveText(name)
       await page.goBack()
@@ -87,7 +89,7 @@ test.describe('at phone size', () => {
       await page.getByRole('button', { name: /^Stop/ }).click()
       await expect(headingOf(page)).toHaveText(x.name)
       await page.goBack()
-      await expect(page.locator('.jv-subjects .v').nth(2 + SUBJECTS.indexOf(x))).toHaveText(`Started: ${x.bank.skills[0].title}`)
+      await expect(page.locator(`#ls-${x.screen}-up`)).toHaveText(`Started: ${x.bank.skills[0].title}`)
       await subject(page, x.name).click()
       await page.reload()
       await page.getByRole('button', { name: 'Go on with the lesson' }).click()
@@ -110,8 +112,8 @@ test.describe('at phone size', () => {
   }
 })
 
-test('the three open with no network, judge an answer there, and carry on after a reload', async ({ page, context }) => {
-  test.setTimeout(120_000)
+test('all six open with no network, judge an answer there, and carry on after a reload', async ({ page, context }) => {
+  test.setTimeout(240_000)
   await page.goto('/')
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state)).toBe('activated')
   await page.reload()
@@ -173,7 +175,7 @@ for (const c of [
       await look('Lessons')
       await page.goto('/')
       const seen = new Set<string>()
-      for (const x of SUBJECTS) {
+      for (const x of EARLIER) {
         await open(page, x)
         await look(x.name)
         await page.getByRole('button', { name: 'Open the lesson' }).click()
@@ -194,6 +196,32 @@ for (const c of [
         await page.goto('/')
       }
       expect(seen.size).toBeGreaterThanOrEqual(6)
+    })
+    for (const x of SCIENCE) test(`${x.name}: a lesson starts, and what it draws fits and passes axe`, async ({ page }) => {
+      test.setTimeout(180_000)
+      const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }
+      await afterASession(page, MONDAY(17))
+      await open(page, x)
+      await look(x.name)
+      for (const title of x.drawn) {
+        await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
+        await expect(headingOf(page)).toHaveText(title)
+        await look(`${x.name}: ${title}`)
+        // Nothing in its box needs scrolling at this size.
+        for (const box of await page.locator('.pn-pre').all()) expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth), title).toBeLessThanOrEqual(0)
+        await page.goto(`/${x.screen}`)
+        await expect(headingOf(page)).toHaveText(x.name)
+      }
+      await page.getByRole('button', { name: 'Open the lesson' }).click()
+      await look(`${x.name}: the first lesson`)
+      await page.getByRole('button', { name: /^Start the problems/ }).click()
+      await expect(check(page)).toBeInViewport({ ratio: 1 })
+      await look(`${x.name}: a question`)
+      const p = await giveRight(page, x)
+      await check(page).click()
+      await expect(verdict(page)).toHaveText('Right.')
+      await expect(page.getByText(p.why.replaceAll('`', ''))).toBeVisible()
+      await look(`${x.name}: a question, answered`)
     })
   })
 }
