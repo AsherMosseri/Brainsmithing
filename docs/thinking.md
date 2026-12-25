@@ -8,8 +8,11 @@ Most of it is written, not made: two short people talking, a poster, a post, a p
 
 - **An example comes before a name.** A slip in an argument is shown first and named after, and only two questions turn on knowing the name.
 - **No party politics, religion, race or health scares, and no real living person.** The examples are dogs, bikes, robots, lunch lines and school trips.
-- **Studies, sites and writers are made up, and look it.** The few real ones are named in `data/lessons/thinking.json`: the kidney stone figures, the planes, the 2-4-6 rule, the flight teacher, and the fact checkers.
+- **Studies, sites and writers are made up, and look it.** The few real ones are named in `data/lessons/thinking.json`: the kidney stone figures, the storks, the 2-4-6 rule, the flight teacher, and the fact checkers.
+- **The planes with holes are told as far as the sources go.** Abraham Wald did work out where planes were weakest from the ones that got home. The scene where Wald corrects the military is a later story, so it isn't in here, and the table beside it says it's made simple.
 - **A right answer isn't always "it's wrong".** Some arguments hold, some links are causes, and some choices really have two sides.
+- **An order has one good answer.** Where two steps could change places, they're joined, or the second one says what it leans on.
+- **A note stands alone.** Choices are shuffled and only two notes are shown, so none says "the last one" or "same here". A test looks for such words.
 
 ## Checking a source
 

@@ -32,7 +32,7 @@ export const CHECK_THINKING: Checkers = {
   'logic.base-rate/false-ones': ({ nums: [all, has, pct] }) => { let n = 0; for (let i = has; i < all; i++) n += pct; return n / 100 },
   'logic.base-rate/beeps': (q) => { const [hit] = q.row('Broken, and'), [no] = q.row('Fine'); return Math.round(100 - no / (hit + no) * 100) },
   'logic.base-rate/which': (q) => {
-    const m = /has (\d+) (.+?) and (\d+) (.+?)\. That line fits (\d+)% of the (.+?) and (\d+)% of the (.+?)\./.exec(q.all)!
+    const m = /has (\d+) (.+?) and (\d+) (.+?)\. That description fits (\d+)% of the (.+?) and (\d+)% of the (.+?)\./.exec(q.all)!
     const fits = (who: string): number => Number(m[2] === who ? m[1] : m[3]) * Number(m[6] === who ? m[5] : m[7])
     return one(q, new RegExp((fits(m[2]) > fits(m[4]) ? m[2] : m[4]).replace(/s$/, ''), 'i'))
   },

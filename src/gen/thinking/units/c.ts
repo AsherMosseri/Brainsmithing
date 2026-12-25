@@ -4,6 +4,7 @@
 import { count, good, num, opt, skill, type Unit } from '../../plain/kit.ts'
 import type { Diagram } from '../../../diagram/types.ts'
 import type { Rng } from '../../../engine/rng.ts'
+import { apart } from '../slips.ts'
 
 const YEARS = [2019, 2020, 2021, 2022, 2023, 2024] as const
 const THINGS = [['Tickets sold at a small theater', 'tickets'], ['Books lent by a library', 'books'], ['Riders on a ferry each day', 'riders'], ['Bikes sold by a shop', 'bikes']] as const
@@ -16,16 +17,16 @@ function cutBars(r: Rng) {
 
 export const CAUSE: Unit = { title: 'Causes and picked numbers', skills: [
   skill({
-    id: 'logic.cause', title: 'Together isn’t because', facts: 'cause own',
+    id: 'logic.cause', title: 'Together isn’t because', facts: 'cause storks own',
     idea: 'Two things go up and down together. That can mean the first causes the second. It can also mean the second causes the first, or that some third thing moves both, or that it’s chance. Ice cream sales and drownings rise together. Ice cream isn’t drowning anyone: it’s summer. So before you believe a “because”, try the other three on for size. Often one of them fits better.',
     hint: 'Try four stories: this causes that, that causes this, something else causes both, chance.',
-    example: `| Seen | Towns with more storks have more babies
+    example: `| Seen | In 17 countries of Europe, more storks went with more babies
 | Storks bring babies | No
 | Babies bring storks | No
-| Something else | Bigger towns have more roofs, and more people
-| Chance | Could be, with few towns
-> The third story does the job, and it can be checked.
-> Compare towns of the same size and see if the link is still there.`,
+| Something else | Bigger countries have room for more storks, and for more people
+| Chance | Could be, with only 17 countries
+> “Something else” does the job, and it can be checked.
+> Compare countries of about the same size and see if the link is still there.`,
     items: `
 @all shoes cause
 Children with bigger feet read better.
@@ -37,7 +38,7 @@ Children with bigger feet read better.
 > Age moves both. Look at children of one age, and the link should go away.
 @all fire cause
 The more firefighters at a fire, the more damage there is.
-? Which stories could be true?
+? Which stories make sense?
 = Big fires bring more firefighters and do more damage
 - Firefighters cause most of the damage ~ Sending fewer wouldn’t make a big fire small.
 = Some water damage comes with putting it out
@@ -55,7 +56,7 @@ Students who sleep more get better grades.
 People with dogs walk more than people without.
 ? What would help show that the dog is the reason?
 = Watching how much people walk before and after they get one
-- Asking dog owners if they like walking ~ They’d say yes either way.
+- Asking dog owners if they like walking ~ They may have liked walking before the dog came.
 - Counting how many people have dogs ~ It doesn’t tell you what they’d do without one.
 = Looking at people whose dog goes away for a month
 > People who like walking may be the ones who get dogs. Before and after gets around that.
@@ -74,7 +75,7 @@ Students who go to the help room have lower grades than students who don’t.
 - You could compare each student before and after. ~ Good idea.
 - Grades are lower in the group that goes. ~ That’s what was seen.
 = The help room is bringing grades down.
-> Hospitals are full of sick people too. That isn’t the hospital’s fault.
+> Firefighters turn up at fires, too. They didn’t start them.
 @wrong chance own
 Someone lined up 1,000 lists of numbers and found that cheese eaten and films made went up and down together for ten years.
 ? Which reply misses something?
@@ -106,7 +107,7 @@ Students who play the piano do better in math.
 - Many great mathematicians played the piano ~ Many didn’t. Those are easy to leave out.
 - Piano teachers say so ~ They may be right. It isn’t a test.
 - The same link shows up in five other schools ~ The link isn’t in doubt. The reason is.
-> A coin toss splits money, parents and talent evenly. So only the piano is left to differ.
+> A coin toss spreads money, parents and talent about evenly. So the piano is the main thing left to differ.
 @order stories own
 “Our sales went up after the new sign.” You want to be fair about it.
 ? Put these in order.
@@ -137,11 +138,11 @@ Put these in order, from the weakest reason to think A causes B to the strongest
       number: [
         ['credit', (r) => {
           const a = r.int(50, 70), b = a + r.int(-3, 3), rest = r.int(2, 9), extra = r.int(1, 8)
-          return { scene: { rows: [['Average score', 'Before', 'After'], ['Took the class', `${a}`, `${a + rest + extra}`], ['Didn’t', `${b}`, `${b + rest}`]] }, ask: 'How many points can the class take credit for, at most?', num: count(extra, 'points'), slips: [[rest + extra, 'That’s all they gained. The others gained some too, without the class.'], ...(a > b ? [[a + extra - b, 'Compare how much each group gained, not where they ended.'] as const] : [])], why: `One group gained ${rest + extra} and the other ${rest}. ${rest + extra} − ${rest} = ${extra}.` }
+          return { scene: { rows: [['Average score', 'Before', 'After'], ['Took the class', `${a}`, `${a + rest + extra}`], ['Didn’t', `${b}`, `${b + rest}`]] }, ask: 'About how many points can the class take credit for?', num: count(extra, 'points'), slips: apart(extra, [[rest + extra, 'That’s all they gained. The others gained some too, without the class.'], ...(a > b ? [[a + extra - b, 'Compare how much each group gained, not where they ended.'] as const] : [])]), why: `One group gained ${rest + extra} and the other ${rest}. ${rest + extra} − ${rest} = ${extra}.` }
         }],
         ['percent', (r) => {
           const n = r.pick([50, 100, 200]), m = r.pick([50, 100, 200].filter((x) => x !== n)), p = r.pick([60, 70, 80, 90]), q = p - r.pick([0, 10, 20]), x = n * p / 100, y = m * q / 100
-          return { scene: { text: [`${n} plants got a new plant food, and ${x} grew flowers. ${m} got plain water, and ${y} did.`] }, ask: 'How many percentage points better did the plant food do?', num: count(p - q, 'points'), slips: [...(Math.abs(x - y) !== p - q ? [[Math.abs(x - y), 'The groups aren’t the same size. Turn each into a percent first.'] as const] : []), ...(p !== p - q ? [[p, 'That’s the plant food alone. Take away what water did.'] as const] : [])], why: `${x} of ${n} is ${p}%, and ${y} of ${m} is ${q}%. ${p === q ? 'It did no better at all.' : `The difference is ${p - q} points.`}` }
+          return { scene: { text: [`${n} plants got a new plant food, and ${x} grew flowers. ${m} got plain water, and ${y} did.`] }, ask: 'How many percentage points better did the plant food do?', num: count(p - q, 'points'), slips: apart(p - q, [...(Math.abs(x - y) !== p - q ? [[Math.abs(x - y), 'The groups aren’t the same size. Turn each into a percent first.'] as const] : []), ...(p !== p - q ? [[p, 'That’s the plant food alone. Take away what water did.'] as const] : [])]), why: `${x} of ${n} is ${p}%, and ${y} of ${m} is ${q}%. ${p === q ? 'It did no better at all.' : `The difference is ${p - q} points.`}` }
         }],
       ],
       predict: [
@@ -149,7 +150,7 @@ Put these in order, from the weakest reason to think A causes B to the strongest
           const n = 200, rest = r.pick([70, 75, 80]), more = r.pick([-15, 0, 1, 2, 15]), x = n * (rest + more) / 100, y = n * rest / 100
           const right = more > 5 ? 'It may well help' : more < 0 ? 'It may do harm' : 'It’s too close to tell'
           const say = (t: string, why: string) => (t === right ? good(t) : opt(t, why))
-          return { scene: { text: [`An ad says: “${rest + more}% of people who drank our tea were over their cold in a week!”`] }, ask: `In the same study ${n} people drank it and ${n} drank hot water. For hot water it was ${rest}%. What do you make of it?`, options: [say('It may well help', 'Most people get over a cold in a week. Compare with the hot water.'), say('It’s too close to tell', 'Look at the two percents again. They aren’t that close.'), say('It may do harm', 'Look at which percent is bigger.')], then: `${x} of ${n} with tea, ${y} of ${n} with water.`, why: Math.abs(more) > 5 ? '15 points is a big gap for groups this size, though someone should try it again.' : 'The ad’s number is true. It’s the number beside it that tells you what it means.' }
+          return { scene: { text: [`An ad says: “${rest + more}% of people who drank our tea were over their cold in a week!”`] }, ask: `In the same study ${n} people drank it and ${n} drank hot water. For hot water it was ${rest}%. What do you make of it?`, options: [say('It may well help', 'Most people get over a cold in a week. Compare with the hot water.'), say('It’s too close to tell', 'Look at the two percents again. They aren’t that close.'), say('It may do harm', more ? 'Look at which percent is bigger.' : 'The two percents are the same.')], then: `${x} of ${n} with tea, ${y} of ${n} with water.`, why: Math.abs(more) > 5 ? '15 points is a big gap for groups this size, though someone should try it again.' : 'The ad’s number is true. It’s the number beside it that tells you what it means.' }
         }],
       ],
     },
@@ -172,8 +173,8 @@ You want to test whether a new warm-up makes players faster.
 @wrong placebo compare
 Half the people in a test get a new pill and half get one with nothing in it. Nobody is told which.
 ? Which line is mistaken?
-- Some people feel better just from taking a pill. ~ They do, and this lets you count them.
-- Not telling them keeps hope out of the answer. ~ Yes. That’s what it’s for.
+- Some people feel better just from taking a pill. ~ They do, so you need to see how the empty one does.
+- Not telling them keeps hope the same in both halves. ~ Yes. That’s what it’s for.
 = The empty pill is there to save money.
 - If both halves improve the same, the pill isn’t doing it. ~ Right.
 > The empty pill shows what happens with everything except the medicine.
@@ -184,7 +185,7 @@ Crime fell 10% after a town put in new street lights.
 - Was it already falling before? ~ A good one to ask.
 - Were the lights put where crime was worst that year? ~ Good. It may have dropped anyway.
 = Were the lights bright?
-> If crime fell 10% everywhere, the lights did nothing.
+> If crime fell 10% everywhere, the lights can’t take the credit, bright or not.
 @wrong own-control own
 You test a new keyboard: a week on the old one, then a week on the new one. You’re 6 words a minute faster.
 ? Which would leave the question open?
@@ -198,13 +199,13 @@ You test a new keyboard: a week on the old one, then a week on the new one. You�
 ? Which number do you want beside it?
 = How many pass the first time elsewhere
 - How many students the school has ~ It matters a little. It doesn’t tell you if 80 is good.
-- How many lessons they offer ~ That’s about the shop, not the result.
+- How many lessons they offer ~ That’s about the school, not the result.
 - What share passed the second time ~ It’s about another group of people.
 > If 85% pass everywhere else, 80% is a reason to look for another school.
 @order trial own
 ? Put a fair test in order.
 + Say what you’ll measure
-+ Find people willing to take part
++ Tell people that, and find some willing to take part
 + Toss a coin for who gets the new thing
 + Measure both groups in the same way
 + Compare
@@ -223,8 +224,10 @@ You test a new keyboard: a week on the old one, then a week on the new one. You�
       word: [
         ['since', (r) => {
           const [title, unit] = r.pick(THINGS), low = r.pick([200, 400, 500]), up = r.pick([20, 25, 50, 75, 100]), end = low * (1 + up / 100), top = end + r.int(1, 4) * low / 10
-          const v = [top - low / 20, top, low, low + (end - low) / 2 - (((end - low) / 2) % 5), end]
-          return { scene: { rows: [['Year', ...YEARS.slice(0, 5).map(String)], [title, ...v.map(num)]] }, ask: `A headline says “Up ${up}%!” Which year did it start from?`, words: ['2021'], slips: [['2019', `Since 2019 it’s down, from ${num(v[0])} to ${num(end)}.`], ['2020', `Since 2020 it’s down, from ${num(top)} to ${num(end)}.`], ['2022', 'Work out that rise: it isn’t the one in the headline.']], why: `${num(low)} to ${num(end)} is up ${up}%. 2021 was the lowest year of the five. Start in 2020 and the ${unit} are down.` }
+          // The low year can be any of the three in the middle. The years before it are all above where it ends.
+          const at = r.int(1, 3), before = [[top], [top - low / 20, top], [top - low / 20, top, end + low / 25]][at - 1], after = [[0.3, 0.6], [0.4], []][at - 1].map((f) => Math.round(low + (end - low) * f)), v = [...before, low, ...after, end]
+          const slips = v.slice(0, 4).flatMap((x, i): [string, string][] => (i === at ? [] : [[String(YEARS[i]), x > end ? `Since ${YEARS[i]} it’s down, from ${num(x)} to ${num(end)}.` : `Since ${YEARS[i]} it’s up only about ${Math.round((end - x) / x * 100)}%.`]]))
+          return { scene: { rows: [['Year', ...YEARS.slice(0, 5).map(String)], [title, ...v.map(num)]] }, ask: `A headline says “Up ${up}%!” Which year did it start from?`, words: [String(YEARS[at])], slips, why: `${num(low)} to ${num(end)} is up ${up}%. ${YEARS[at]} was the lowest year of the five. Start a year sooner and the ${unit} are down.` }
         }],
       ],
       number: [
@@ -234,7 +237,7 @@ You test a new keyboard: a week on the old one, then a week on the new one. You�
         }],
         ['true-change', (r) => {
           const [title, unit] = r.pick(THINGS), a = r.int(4, 9) * 100, pct = r.pick([5, 10, 15, 20]), e = a - a * pct / 100, dip = r.int(2, 3) * 100 - 50
-          return { scene: { rows: [['Year', '2019', '2020', '2021', '2022', '2023'], [title, num(a), num(e - dip + 100), num(e - dip), num(e - 20), num(e)]], text: ['A report says things have been going up since 2021.'] }, ask: 'How many percent are they down over the whole table?', num: count(pct, '%'), slips: [[a - e, `That’s how many ${unit}. Divide by the ${num(a)} it started from.`]], why: `${num(a)} to ${num(e)} is ${num(a - e)} fewer, and ${num(a - e)} ÷ ${num(a)} = ${pct}%. The report’s true, for the part it shows.` }
+          return { scene: { rows: [['Year', '2019', '2020', '2021', '2022', '2023'], [title, num(a), num(e - dip + 100), num(e - dip), num(e - 20), num(e)]], text: ['A report says the numbers have been going up since 2021.'] }, ask: 'By what percent are they down from 2019 to 2023?', num: count(pct, '%'), slips: [[a - e, `That’s how many ${unit}. Divide by the ${num(a)} it started from.`]], why: `${num(a)} to ${num(e)} is ${num(a - e)} fewer, and ${num(a - e)} ÷ ${num(a)} = ${pct}%. The report’s true, for the part it shows.` }
         }],
       ],
     },
@@ -246,7 +249,7 @@ You test a new keyboard: a week on the old one, then a week on the new one. You�
 = How many games that is
 - What time the games start ~ That won’t tell you why March 3.
 - Whether 80% is the same as four in five ~ It is.
-> An odd starting date usually has a loss right behind it.
+> An odd starting date often has a loss right behind it.
 @all fair-use own
 ? Which of these are picking cherries?
 = Showing the two tests that worked and leaving out the six that didn’t
@@ -270,7 +273,7 @@ A drink’s makers ran 20 small studies. One found that it helps memory. The ad 
 - The ad didn’t make the study up. ~ Right. It’s real.
 - What the other 19 found matters more. ~ Yes.
 = If one study found it, it helps memory.
-> The study is true. The nineteen in the drawer are the news.
+> The study is real. The nineteen in the drawer are the news.
 @wrong weather own
 “It was freezing on Tuesday. So much for a warmer year!”
 ? Which reply gets it wrong?
@@ -280,25 +283,24 @@ A drink’s makers ran 20 small studies. One found that it helps memory. The ad 
 - A warm Wednesday wouldn’t prove the opposite either. ~ Right. It works both ways.
 > You can find a day for any claim you like.
 @choose why-ten own
-A fund says: “Up 12% a year over the last 9 years!”
+A fund that’s 20 years old says: “Up 12% a year over the last 9 years!”
 ? Why might it say 9 and not 10?
 = The tenth year back was a bad one
-- Nine is a lucky number in finance ~ Somebody chose it for a reason they can count.
-- It’s only 9 years old ~ It could be, and then it would say “since we started”.
+- Nine is a lucky number in finance ~ An ad picks a number for what it shows, not for luck.
+- Nobody keeps money in a fund for ten years ~ Plenty of people do, and for longer.
 - Ten years is too long to measure ~ It’s just as easy to look up.
 > It could be innocent. Ask for ten, and see what they say.
 @order all own
 Someone shows you a striking number.
 ? Put these in order.
-+ Ask where it starts and stops
-+ Ask what else was measured
++ Ask where it starts and stops, and what else was measured
 + Look for the whole list
 + See if the claim still holds with everything in
 > Honest numbers get through this without a scratch.`,
   }),
   skill({
     id: 'logic.charts', title: 'Charts that shout', facts: 'graph own',
-    idea: 'You read a chart by looking, long before you read the numbers. So look at the side first. If the bars start at 90 and not at 0, one can look three times as tall when it’s only 4% more. A line chart may start higher up, since you read its slope, but check how far the side really runs. Then look for missing years, two sides with different steps, and pictures that grow both ways.',
+    idea: 'You read a chart by looking, long before you read the numbers. So read in order: the title, the side, the bottom, and only then the bars. If the bars start at 90 and not at 0, one can look three times as tall when it’s only 4% more. A line chart may start higher up, since you read its slope. Watch for missing years, two sides with different steps, and pictures that grow both ways.',
     hint: 'Read the numbers on the side before you look at the bars.',
     example: `| Side of the chart starts at | 90
 | Last year | 92
@@ -311,7 +313,7 @@ Someone shows you a striking number.
       number: [
         ['really', (r) => {
           const c = cutBars(r)
-          return { scene: { chart: c.chart }, ask: 'How many percent more is this year than last year, to the nearest whole percent?', num: count(c.more, '%'), slips: [[(c.looks - 1) * 100, `That’s what it looks like. The side starts at ${c.base}, so read the numbers.`], [c.b - c.a, `That’s how many ${c.unit} more. Divide by last year’s ${c.a}.`]], why: `${c.a} to ${c.b} is ${c.b - c.a} more, and ${c.b - c.a} ÷ ${c.a} is about ${c.more}%. It looks ${c.looks} times as tall because the side starts at ${c.base}.` }
+          return { scene: { chart: c.chart }, ask: 'How many percent more is this year than last year, to the nearest whole percent?', num: count(c.more, '%'), slips: apart(c.more, [[(c.looks - 1) * 100, `That’s what it looks like. The side starts at ${c.base}, so read the numbers.`], [c.b - c.a, `That’s how many ${c.unit} more. Divide by last year’s ${c.a}.`]]), why: `${c.a} to ${c.b} is ${c.b - c.a} more, and ${c.b - c.a} ÷ ${c.a} is about ${c.more}%. It looks ${c.looks} times as tall because the side starts at ${c.base}.` }
         }],
         ['looks', (r) => {
           const c = cutBars(r)
@@ -325,7 +327,7 @@ Someone shows you a striking number.
       predict: [
         ['zero', (r) => {
           const c = cutBars(r)
-          return { scene: { chart: c.chart, text: ['The side is about to be redrawn to start at 0.'] }, ask: 'What will the two bars look like then?', options: [good('Almost the same height'), opt(`One ${c.looks} times the other, as now`, 'Bars from 0 show the real sizes, and those are close.'), opt('Last year’s will be the taller one', 'This year is still a little more.')], then: `They stand for ${c.a} and ${c.b}. From 0, that’s ${c.more}% taller.`, why: 'A bar is read by its length, so a bar chart should start at 0.' }
+          return { scene: { chart: c.chart, text: ['The side is about to be redrawn to start at 0.'] }, ask: 'What will the two bars look like then?', options: [good('Almost the same height'), opt(`This year’s ${c.looks} times as tall, as now`, 'Bars from 0 show the real sizes, and those are close.'), opt('Last year’s will be the taller one', 'This year is still a little more.')], then: `They stand for ${c.a} and ${c.b}. From 0, that’s ${c.more}% taller.`, why: 'A bar is read by its length, so a bar chart should start at 0.' }
         }],
       ],
     },
@@ -335,7 +337,7 @@ Someone shows you a striking number.
 = A line of body temperature over a day
 - Bars for the number of votes in a class ~ You compare bars by length, so they need the 0.
 = A line of a town’s temperature in degrees Fahrenheit
-- Bars for how much each club raised ~ Same thing: bars need the 0.
+- Bars for how much each club raised ~ The eye measures a bar from its foot, so that has to be 0.
 > A line is read by its slope and its ups and downs. A bar is read by how long it is.
 @all tricks graph
 ? Which of these can make a chart mislead, with every number true?
@@ -352,7 +354,7 @@ A chart in an ad looks dramatic.
 - What colors were used ~ They can set a mood, but look at the numbers first.
 - How big it’s printed ~ A big chart can be a fair one, and a small one can mislead.
 = What’s being counted
-> It takes ten seconds and saves you from most of them.
+> It takes ten seconds and saves you from most tricks.
 @wrong total own
 A company shows a chart of “all customers we’ve ever had”. It goes up every year.
 ? Which reading is wrong?
@@ -370,10 +372,10 @@ A chart has prices on the left side, from 0 to 10, and rainfall on the right, fr
 - They may move together, or may not. ~ You’d have to look at the numbers.
 > With two sides you can make almost any two lines meet.
 @order read own
-? Put these in order, for reading any chart.
+? Put these in order, the way to read any chart.
 + Read the title: what’s being counted?
 + Read the side: where does it start, and in what steps?
-+ Read the bottom: is anything missing?
++ Then read along the bottom: is anything missing?
 + Now look at the shape
 > The shape shouts first. Make it wait.`,
   }),

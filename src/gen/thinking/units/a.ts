@@ -8,7 +8,7 @@ export const CLAIMS: Unit = { title: 'Claims and reasons', skills: [
   skill({
     id: 'logic.claim', title: 'What’s shown, and what’s claimed', facts: 'own',
     idea: 'A claim is what someone wants you to believe. The evidence is what they’ve really got. Put the two side by side and look at the gap. “Three people in my class like it” is evidence. “Everyone likes it” is a claim, and a much bigger one. Most bad arguments aren’t lies. They’re a true small thing with a big thing standing on top of it.',
-    hint: 'Say what was really seen or counted. Then see how much bigger the claim is.',
+    hint: 'Say what’s claimed, then what was really seen or counted. How big is the gap?',
     example: `| Seen | The new bus was late twice this week.
 | Fair | It was late twice this week.
 | Too far | The new bus is always late.
@@ -77,7 +77,7 @@ Four headlines come from one study of 40 office workers who took a short walk at
 ? Which go further than the study?
 = Walking cures stress
 = A lunch walk makes you better at your job
-- Office workers felt better in a week of lunch walks ~ That’s what they said.
+- These 40 office workers said they felt better after a week of lunch walks ~ That’s what they said.
 = Everyone should walk at lunch
 > The study is 40 people, one week, and how they said they felt. That’s worth something, and not that much.
 @order ladder own
@@ -92,7 +92,7 @@ Six of the eight dogs in one training class learned to sit in a day.
 You hear a surprising claim.
 ? Put these in order.
 + Say in your own words what’s being claimed
-+ Find out what was really seen or counted
++ Find out what was really seen or counted to back that up
 + Look at the gap between the two
 + Decide how much to believe
 > People often jump from the first step to the last.
@@ -126,9 +126,9 @@ A poster says: “9 out of 10 users recommend it.”
 @all lucky own
 Dana thinks a pair of socks brings good luck in games.
 ? Which results should make Dana less sure?
-= The team wins as often without them as with them
-= They lose five games in a row in those socks
-- They win again in the socks ~ That fits the idea, so it can’t count against it.
+= Dana’s team wins as often without the socks as with them
+= Dana loses five games in a row in those socks
+- Dana wins again in the socks ~ That fits the idea, so it can’t count against it.
 - A teammate likes the socks too ~ That says nothing about winning.
 > If the only results you write down are wins in the socks, you’ll never find out.
 @all closed own
@@ -140,7 +140,7 @@ Dana thinks a pair of socks brings good luck in games.
 > When every result counts as a yes, a yes means nothing.
 @all test-tea own
 Someone says they can taste whether the milk went in before or after the tea.
-? Which would be a fair test?
+? What would help make the test fair?
 = Cups they can’t see being poured, in a mixed order
 = Enough cups that guessing right would be hard
 - One cup, and they say which it was ~ Half of guessers would get that right.
@@ -151,7 +151,7 @@ You think your town should have a skate park. What could honestly make you chang
 ? Which of these would count?
 = It would cost more than the town spends on all its other parks
 = Hardly anyone would use it
-= A better place for the same money
+= The town needs something else more, for the same money
 - Someone you don’t like is against it ~ That’s about them, not about the park.
 > If the list were empty, that would be worth noticing.
 @wrong study own
@@ -178,13 +178,13 @@ A gardener thinks the cat is digging up the bulbs.
 - “If it goes on while the cat’s indoors, it’s something else.” ~ That’s just the right question.
 > Not seeing it can’t be proof that it happens.
 @choose best-test wason
-You guess that a rule for three numbers is “each is 2 more than the last”. You know 2, 4, 6 fits.
+A friend has a secret rule for three numbers, and says 2, 4, 6 fits it. You guess the rule is “each is 2 more than the last”. You can name three more, and your friend will say if they fit.
 ? Which three should you try next?
 = 5, 6, 7
 - 10, 12, 14 ~ It fits your guess. A yes would tell you nothing new.
 - 20, 22, 24 ~ It fits your guess. A yes would tell you nothing new.
 - 1, 3, 5 ~ It fits your guess. A yes would tell you nothing new.
-> If 5, 6, 7 gets a yes, your guess is wrong, and you’ve learned something. In the real study the rule was only “going up”.
+> If 5, 6, 7 gets a yes, your guess is wrong, and you’ve learned something. In a famous study from 1960, the rule was only “going up”.
 @choose ask own
 A friend is sure that a certain brand of shoe is the most comfortable.
 ? Which question is most likely to open things up?
@@ -204,8 +204,8 @@ You think a plant’s leaves are going yellow because it’s thirsty.
 @order test own
 You think your bike is slower because of the tires. Put a good test in order.
 ? What comes first?
-+ Say what you expect to see if you’re right
-+ Say what you’d see if you’re wrong
++ Write down what you expect to see if you’re right
++ Next to that, write what you’d see if you’re wrong
 + Ride the same route with each set of tires, a few times
 + Compare the times with what you wrote down
 > Writing it first stops you from deciding afterward what the result means.
@@ -238,7 +238,7 @@ You turn out to be wrong about something you said in front of friends.
 > Repairs, chargers, apps and lost ones all cost something. If those are big, the saving is gone.
 @choose tall own
 “Jo is tall, so Jo should play center.”
-? Which line is this leaning on?
+? Which line gets you from “tall” to “center”?
 = Height is what a center needs most
 - Jo has played before ~ It may help. The argument never mentions it.
 - The team has no other tall players ~ That would be a separate reason.
@@ -257,7 +257,7 @@ You turn out to be wrong about something you said in front of friends.
 ? What’s being taken for granted?
 = Kit comes by bus
 = There’s no other likely reason
-- The bus is red ~ Turn it around and nothing changes.
+- The next bus is an hour later ~ That’s how late Kit will be, not why.
 - Kit’s often late ~ It doesn’t need that. It’s about today.
 > Two unsaid lines, and either one could be false.
 @all none own
@@ -273,7 +273,7 @@ You turn out to be wrong about something you said in front of friends.
 ? What’s it leaning on?
 = More reviews means people like them more
 = The reviews are from real buyers
-= They were on sale for about as long as the others
+= Both kinds have been sold for about as long
 - The expensive ones are louder ~ Nobody mentioned loudness.
 > Old products collect reviews. So do hated ones.
 @wrong hidden own
@@ -296,15 +296,15 @@ A coach says: “We won every game when it was hot, so heat helps us.”
 “This one’s 40% off, so it’s the best deal.”
 ? Which line is it leaning on?
 = The price before was a fair one
-- The shop is honest about its opening hours ~ That isn’t what’s in question.
-- Forty is a round number ~ It wouldn’t matter if it were 41.
+- The sale ends tonight ~ That hurries you. It doesn’t change the price.
+- Lots of people want one ~ That doesn’t make it cheaper.
 - You need two of them ~ It’s about one.
 > 40% off double the usual price is still a bad deal.
 @wrong robot-sensor own
 “The robot stopped at the line in all ten practice runs, so it’ll stop at the line on game day.”
 ? Which unsaid line should the team check?
-- The robot has a name ~ Fun, and beside the point.
-- Ten is more than nine ~ True and no help.
+- The team has practiced more than ten times ~ Ten is all the argument uses.
+- The judges will be watching the line ~ They’ll see if it stops. They don’t change it.
 - The other teams’ robots have sensors ~ It’s about this robot.
 = The light in the gym is like the light in the lab
 > Sensors that look for a line can be fooled by brighter lights. That’s the thing that will be different.
@@ -312,7 +312,7 @@ A coach says: “We won every game when it was hot, so heat helps us.”
 You want to find what an argument isn’t saying.
 ? Put these in order.
 + Find what it wants you to believe
-+ Find the reasons it gives
++ Find the reasons it gives for that
 + Ask what has to be true to get from the one to the other
 + Turn that line around and see if the argument still stands
 > Now you know which line to go and check.
@@ -321,7 +321,7 @@ A club leader says, “Only five people came, so nobody wants the club.” You t
 ? Put a good reply together, in order.
 + “Five did come, that’s true.”
 + “That only means nobody wants it if everyone knew about it.”
-+ “Was it announced?”
++ “So was it announced?”
 + “Let’s put up a sign and try once more.”
 > Agree with what’s so, name the unsaid line, then check it.`,
   }),
@@ -358,7 +358,7 @@ Riley writes down the other side of an argument about keeping paper maps on clas
 - “You see the whole area at once.” ~ That’s a real reason.
 = “They just can’t use a phone.”
 - “It’s a skill worth having.” ~ You may not agree, and it’s a real reason.
-> The other three can be weighed. That one only makes them look bad.
+> A reason can be weighed. That line only makes them look bad.
 @wrong uniforms own
 ? Which of these is the weak version of “our team should have uniforms”?
 = “They think clothes win games.”
@@ -416,9 +416,9 @@ Someone wants the school garden turned into parking.
 Put a good disagreement in order.
 ? What comes first?
 + Say their view back to them, at its best
-+ Say what you agree with
-+ Say where you part ways, and why
-+ Ask what they think of that
++ Say which parts of it you agree with
++ Then say where you part ways, and why
++ Ask what they think of your reasons
 > Most people start at the third step, and wonder why nobody’s listening.
 @order essay own
 You’re writing an essay for a four-day school week.

@@ -3,6 +3,7 @@
 // facts are real and each has its source; everything else is made up.
 
 import { count, good, num, opt, skill, usd, type Unit } from '../../plain/kit.ts'
+import { apart } from '../slips.ts'
 
 export const DECIDING: Unit = { title: 'Deciding', skills: [
   skill({
@@ -22,7 +23,7 @@ export const DECIDING: Unit = { title: 'Deciding', skills: [
         }],
         ['resell', (r) => {
           const paid = r.int(6, 15) * 10, offer = r.int(2, 5) * 10
-          return { scene: { text: [`You paid ${usd(paid)} for a coat you never wear. The shop won’t take it back. Someone offers you ${usd(offer)} for it.`] }, ask: 'How much better off are you, in money, if you say yes?', num: count(offer, '$'), slips: [[paid - offer, `That’s what you’ve lost since the shop. Keeping the coat doesn’t bring back the ${usd(paid)}.`], [-(paid - offer), `The ${usd(paid)} is gone either way. Compare a coat you don’t wear with ${usd(offer)}.`]], why: `Say no, and you have a coat you don’t wear. Say yes, and you have ${usd(offer)}. The ${usd(paid)} is gone in both.` }
+          return { scene: { text: [`You paid ${usd(paid)} for a coat you never wear. The shop won’t take it back. Someone offers you ${usd(offer)} for it.`] }, ask: 'How much better off are you, in money, if you say yes?', num: count(offer, '$'), slips: apart(offer, [[paid - offer, `That’s what you’ve lost since the shop. Keeping the coat doesn’t bring back the ${usd(paid)}.`], [-(paid - offer), `The ${usd(paid)} is gone either way. Compare a coat you don’t wear with ${usd(offer)}.`]]), why: `Say no, and you have a coat you don’t wear. Say yes, and you have ${usd(offer)}. The ${usd(paid)} is gone in both.` }
         }],
       ],
       predict: [
@@ -38,7 +39,7 @@ You paid $12 for a film. It’s terrible, and there’s an hour to go.
 ? Which reason to stay is no reason?
 - “My friend loves it, and I want to be here.” ~ That’s about the next hour. Fair.
 = “I paid $12.”
-- “It’s raining, and it’s warm in here.” ~ That’s about the next hour too.
+- “It’s raining, and it’s warm in here.” ~ That’s about how the next hour will be.
 - “I hear the end is great.” ~ A real reason, if it’s so.
 > The $12 is gone if you stay and gone if you leave.
 @wrong essay-start own
@@ -98,7 +99,7 @@ You’re halfway into something and have doubts.
         }],
         ['pulled', (r) => {
           const own = r.int(4, 12) * 10, first = own * 3, half = r.pick([20, 30, 40, 50]), said = own + (first - own) * half / 100
-          return { scene: { text: [`Alone, people guess that a jar holds ${own} beads. Others are first asked, “Is it more or less than ${first}?” and then guess ${num(said)}.`] }, ask: 'How far did that first number pull the guess?', num: count(said - own, 'beads'), slips: [[first - said, 'That’s how far they stayed from the first number.'], [first - own, 'That’s the whole gap. They only moved part of it.']], why: `${num(said)} − ${own} = ${num(said - own)}. That’s ${half}% of the way to a number that told them nothing.` }
+          return { scene: { text: [`Alone, people guess that a jar holds ${own} beads. Others are first asked, “Is it more or less than ${first}?” and then guess ${num(said)}.`] }, ask: 'How far did that first number pull the guess?', num: count(said - own, 'beads'), slips: apart(said - own, [[first - said, 'That’s how far they stayed from the first number.'], [first - own, 'That’s the whole gap. They only moved part of it.']]), why: `${num(said)} − ${own} = ${num(said - own)}. That’s ${half}% of the way to a number that told them nothing.` }
         }],
       ],
       predict: [
@@ -117,14 +118,14 @@ A seller has just named a price.
 = Think of reasons their number is too high
 - Tell yourself not to be fooled ~ People who’ve been warned still get pulled.
 - Answer fast, before you think ~ Then the only number in your head is theirs.
-> You need another number to hold on to, not more willpower.
+> Another number helps, and so do reasons. Willpower alone does little.
 @all anchors own
-? Which of these work as anchors?
+? Which of these can work as anchors?
 = A crossed-out price above the real one
 = A $90 steak at the top of a menu where most plates are $30
 = “Most people give $50” on a form
-- A price tag with no other number near it ~ With nothing to compare it to, you have to think of one.
-> The $90 steak doesn’t have to sell. It makes $45 look reasonable.
+- “Make me an offer” on a sign ~ No number, so nothing to pull you.
+> The $90 steak doesn’t have to sell. It can make $45 look reasonable.
 @wrong haggle own
 At a yard sale, the seller asks $80 for a lamp. You’d thought about $20.
 ? Which thought has already been pulled?
@@ -142,11 +143,11 @@ A friend says, “It’ll take an hour, right?” You were about to say three.
 = “Maybe an hour and a half.”
 > You slid most of the way to a number that was only a guess.
 @choose first own
-You’re selling your old bike to someone who doesn’t know bikes.
+You’re selling your old bike.
 ? Why might it help to name a price first?
 = Their offer will start from your number
 - It shows that you’re in a hurry ~ It doesn’t show that, and it wouldn’t help you.
-- The first price is the legal one ~ There’s no such rule at a yard sale.
+- The first price is the legal one ~ There’s no such rule.
 - They’ll have to say yes ~ They can say no to any price.
 > It works on them just as it works on you. So name a price you could explain.
 @order before own
@@ -166,8 +167,9 @@ You’re going to buy something from a person who’s good at selling.
 | Washed, then rain | 4 times. You remember these.
 | Washed, no rain | 11 times. You don’t.
 | Not washed, rain | 30 times. You never thought of counting.
-> Four good memories, out of 15 washes.
-> You need all the boxes to see if there’s anything there.`,
+| Not washed, no rain | 70 times. You never counted these either.
+> It rained after 4 of 15 washes, and on 30 of the 100 other days. That’s about the same.
+> You need all four boxes to see it.`,
     make: {
       number: [
         ['count-all', (r) => {
@@ -175,8 +177,8 @@ You’re going to buy something from a person who’s good at selling.
           return { scene: { text: [`“When I think of a friend, they text me!” For a month you write it down. You thought of a friend ${all} times, and ${hit} times they texted within the hour.`] }, ask: 'In what percent of the times did it happen?', num: count(hit * 100 / all, '%'), slips: [[100, 'That’s how it feels, since you remember the ones that came true.'], [hit, `That’s how many times. Divide by ${all}.`]], why: `${hit} ÷ ${all} = ${hit * 100 / all}%. The other ${all - hit} times nothing happened, and nothing is easy to forget.` }
         }],
         ['same-rate', (r) => {
-          const pct = r.pick([10, 20, 25, 40]), a = r.pick([20, 40]), b = r.pick([60, 100, 120]), x = a * pct / 100, y = b * pct / 100
-          return { scene: { rows: [['', 'Days', 'Headache'], ['Ate cheese', `${a}`, `${x}`], ['Didn’t', `${b}`, `${y}`]] }, ask: 'On what percent of the days without cheese was there a headache?', num: count(pct, '%'), slips: [[y, `That’s how many days. Divide by ${b}.`]], why: `${y} of ${b} is ${pct}%, and with cheese it’s ${x} of ${a}: ${pct}% too. If you only looked at the ${x} cheese days, you’d blame the cheese.` }
+          const pct = r.pick([10, 20, 25, 40]), a = r.pick([20, 40]), b = r.pick([60, 80, 120]), x = a * pct / 100, y = b * pct / 100
+          return { scene: { rows: [['', 'Days', 'Headache'], ['Ate cheese', `${a}`, `${x}`], ['Didn’t', `${b}`, `${y}`]] }, ask: 'On what percent of the days without cheese was there a headache?', num: count(pct, '%'), slips: [[y, `That’s how many days. Divide by ${b}.`]], why: `${y} of ${b} is ${pct}%, and with cheese it’s ${x} of ${a}: ${pct}% too. If you only counted the ${x} headaches after cheese, you’d blame the cheese.` }
         }],
       ],
     },
@@ -227,7 +229,7 @@ You’re about to spend a lot on a used car you love.
 - The friend who found it for you ~ They’d like it to have been a good find.
 - Someone who drives the same one happily ~ That’s one happy owner. You’d hear a yes.
 - The seller ~ They know the most, and want you to buy.
-> You can already make the case for it. You need someone who’ll make the other one.
+> You can already make the case for it. You need someone who’ll make the case against it.
 @order fix own
 You notice that you’re sure of something you’ve never checked.
 ? Put these in order.
@@ -255,7 +257,7 @@ You notice that you’re sure of something you’ve never checked.
         }],
         ['free-thing', (r) => {
           const line = r.int(2, 4), pay = r.int(10, 18), gift = pay * line - r.int(1, 3) * 5
-          return { scene: { text: [`A shop gives away a ${usd(gift)} T-shirt to people who wait ${line} hours in line. You could be working for ${usd(pay)} an hour.`] }, ask: 'In money, how far behind are you if you wait?', num: count(pay * line - gift, '$'), slips: [[pay * line, 'You did get a shirt. Take that off.'], [0, 'The shirt’s free. The hours aren’t.']], why: `${line} hours at ${usd(pay)} is ${usd(pay * line)}. The shirt is worth ${usd(gift)}. ${usd(pay * line)} − ${usd(gift)} = ${usd(pay * line - gift)}.` }
+          return { scene: { text: [`A shop gives a T-shirt worth ${usd(gift)} to people who wait ${line} hours in line. You could be working for ${usd(pay)} an hour.`] }, ask: `Count the shirt as ${usd(gift)}. How far behind are you if you wait?`, num: count(pay * line - gift, '$'), slips: [[pay * line, `You did get a shirt. Subtract its ${usd(gift)}.`], [0, 'The shirt’s free. The hours aren’t.']], why: `${line} hours at ${usd(pay)} is ${usd(pay * line)}. The shirt is worth ${usd(gift)}. ${usd(pay * line)} − ${usd(gift)} = ${usd(pay * line - gift)}.` }
         }],
       ],
     },
@@ -263,10 +265,10 @@ You notice that you’re sure of something you’ve never checked.
 @order undo own
 ? From the easiest to undo to the hardest, put these in order.
 + Trying a new way to school
-+ Getting a short haircut
-+ Selling your bike to someone who’s moving away
++ Cutting two inches off your hair
++ Quitting a team that takes people once a year
 + Telling a friend’s secret
-> A route is back to normal tomorrow, and hair in some months. A secret never goes back in.
+> A route is back to normal tomorrow, hair in some months, and a team in a year. A secret never goes back in.
 @order steps own
 A decision has you stuck.
 ? Put these in order.
@@ -323,14 +325,14 @@ You wonder if you’d like living in a big city.
   }),
   skill({
     id: 'logic.sure', title: 'As sure as you should be', facts: 'calibration overconfident space wall ocean sound lightning bats iceberg water seasons states',
-    idea: 'Saying “I’m 90% sure” is a claim you can test. Out of ten things you’re 90% sure of, about nine should turn out right. If only six do, you aren’t bad at facts. You’re too sure of yourself, which most people are. It’s a skill, and you get better by saying a number each time and looking back. 50% means it’s a coin toss to you, and that’s a perfectly good answer.',
+    idea: 'Saying “I’m 90% sure” is a claim you can test. Out of ten things you’re 90% sure of, about nine should turn out right. If only six do, you aren’t bad at facts. You’re too sure of yourself, which people often are. It’s a skill, and you get better by saying a number each time and looking back. 50% means it’s a coin toss to you, and that’s a perfectly good answer.',
     hint: 'If you had ten questions like this one, how many would you get?',
     example: `| You said | How many times | Right
 | 50% | 10 | 5
 | 70% | 10 | 7
 | 90% | 10 | 6
 > The first two rows are just right.
-> In the last one, “90%” really meant about 60%. So next time it feels like 90, say 70 or 80.`,
+> In the last one, “90%” really meant about 60%. So next time it feels like 90, say 60 or 70.`,
     make: {
       sure: [
         ['product', (r) => {
@@ -339,7 +341,7 @@ You wonder if you’d like living in a big city.
         }],
         ['days', (r) => {
           const n = r.int(3, 12) * 1000, d = Math.floor(n / 24), line = Math.round(d / 25) * 25 + r.pick([-50, -25, 25, 50])
-          return { ask: `${num(n)} hours is more than ${line} days.`, truth: n > line * 24, look: 'A thousand hours is a bit under 42 days.', why: `${num(n)} ÷ 24 is about ${num(Math.round(n / 24))} days.` }
+          return { ask: `${num(n)} hours is more than ${line} days.`, truth: n > line * 24, look: 'A thousand hours is a bit under 42 days.', why: `${num(n)} ÷ 24 is ${n % 24 ? 'about ' : ''}${num(Math.round(n / 24))} days.` }
         }],
         ['percent-of', (r) => {
           const p = r.pick([15, 35, 45, 65, 85]), n = r.int(5, 19) * 20, v = p * n / 100, line = Math.round(v / 10) * 10 + r.pick([-10, 0, 10]), at = line === v ? line + 10 : line
@@ -349,7 +351,7 @@ You wonder if you’d like living in a big city.
       number: [
         ['expect', (r) => {
           const n = r.pick([10, 20, 50, 100]), pct = r.pick([60, 70, 80, 90])
-          return { scene: { text: [`Someone is just as sure as they should be. They say “${pct}%” about ${n} different things.`] }, ask: 'About how many of those should turn out right?', num: count(n * pct / 100, 'of them'), slips: [[n, `Then they should have said 100%. At ${pct}% some will be wrong.`], [n - n * pct / 100, 'That’s how many should turn out wrong.']], why: `${pct}% of ${n} is ${n * pct / 100}. If all ${n} came out right, they weren’t sure enough.` }
+          return { scene: { text: [`Someone is just as sure as they should be. They say “${pct}%” about ${n} different things.`] }, ask: 'About how many of those should turn out right?', num: count(n * pct / 100, 'of them'), slips: [[n, `Then they should have said 100%. At ${pct}%, expect some to be wrong.`], [n - n * pct / 100, 'That’s how many should turn out wrong.']], why: `${pct}% of ${n} is ${n * pct / 100}. If all of them came out right every time, they weren’t sure enough.` }
         }],
         ['gap', (r) => {
           const n = r.pick([20, 50]), said = r.pick([80, 90]), was = said - r.pick([10, 20, 30]), hit = n * was / 100
@@ -385,7 +387,7 @@ You wonder if you’d like living in a big city.
 @sure bats bats
 ? Bats are blind.
 = false
-> Their eyes are small and work well in the dark.
+> They can see. Their eyes are small and good in very dim light.
 @sure iceberg iceberg
 ? More than three quarters of an iceberg is under the water.
 = true

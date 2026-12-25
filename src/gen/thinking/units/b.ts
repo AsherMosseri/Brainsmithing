@@ -3,6 +3,7 @@
 // team and test in here is made up, except the ones a source is named for.
 
 import { count, good, num, opt, skill, type Unit } from '../../plain/kit.ts'
+import { apart } from '../slips.ts'
 
 const mean = (v: readonly number[]): number => v.reduce((a, b) => a + b, 0) / v.length
 const mid = (v: readonly number[]): number => { const s = [...v].sort((a, b) => a - b), n = s.length >> 1; return s.length % 2 ? s[n] : (s[n - 1] + s[n]) / 2 }
@@ -26,7 +27,7 @@ export const GROUPS: Unit = { title: 'Numbers about groups', skills: [
         }],
         ['tagged', (r) => {
           const tag = r.int(2, 6) * 10, share = r.pick([5, 10, 20, 25]), per = r.int(2, 5), caught = per * 100 / share
-          return { scene: { text: [`To count the fish in a pond, a class catches ${tag}, tags them and puts them back. A week later it catches ${caught}, and ${per} have tags.`] }, ask: 'About how many fish are in the pond?', num: count(tag * 100 / share, 'fish'), slips: [[tag + caught, 'That’s only the fish they’ve held. The sample tells you about the rest.'], [tag * caught, `Divide by the ${per} that had tags, too.`]], why: `${per} of ${caught} had tags, so the ${tag} tagged ones are about ${share}% of the pond. It only works if tagged fish are as easy to catch as the others.` }
+          return { scene: { text: [`To count the fish in a pond, a class catches ${tag}, tags them and puts them back. A week later it catches ${caught}, and ${per} have tags.`] }, ask: 'About how many fish are in the pond?', num: count(tag * 100 / share, 'fish'), slips: [[tag + caught, 'That just adds the two catches. The tags tell you about the rest.'], [tag * caught, `Divide by the ${per} that had tags, too.`]], why: `${per} of ${caught} had tags, so the ${tag} tagged ones are about ${share}% of the pond. It only works if tagged fish are as easy to catch as the others.` }
         }],
       ],
     },
@@ -38,7 +39,7 @@ A school of 900 wants to know how students get there each morning.
 = Ask in every homeroom at the same time
 - Ask everyone in the parking lot at 8:00 ~ They came by car. You’d miss the walkers and the bus.
 - Put a link in the car club’s newsletter ~ You’d hear mostly from people who like cars.
-> In the first two, how you travel doesn’t change your chance of being asked.
+> With names from a hat, or every homeroom at once, how you travel doesn’t change your chance of being asked.
 @all self sample
 A radio show asks listeners to call in about late buses. 300 call, and 270 are angry.
 ? Why isn’t that “90% of riders are angry”?
@@ -61,7 +62,7 @@ A gym asks its members at the door, on a Saturday morning, how often they work o
 ? Who’s missing from the answers?
 = People who joined and stopped coming
 = People who only come on weekdays
-= People who come in the evening
+= People who only come in the evening
 - People who came in that morning ~ They’re the ones who were asked.
 > The gym would hear that its members work out a lot. The ones who don’t weren’t there to say so.
 @wrong plan own
@@ -107,33 +108,34 @@ A poll asked 5,000 people leaving a skate shop whether the town needs a skate pa
   }),
   skill({
     id: 'logic.missing', title: 'Who’s missing', facts: 'survivor own',
-    idea: 'Often the numbers you can see have already been through a filter. You meet the bands that made it, not the thousands that broke up. In the 1940s people looked at where returning planes had been hit, and thought of adding armor there. Abraham Wald pointed out what was missing: the planes hit in the other places hadn’t come back. So ask what you’d never get to see, and why.',
+    idea: 'Often the numbers you can see have already been through a filter. You meet the bands that made it, not the thousands that broke up. In the 1940s, people could count the holes only in planes that got home. Abraham Wald saw what that hid: a plane hit in a weak spot was less likely to come back, so few holes there could be bad news. So ask what you’d never get to see, and why.',
     hint: 'What would have to happen for something not to show up here?',
-    example: `| Planes that came back | Holes in the wings and the body
+    example: `Wald’s point, made simple, with made-up planes.
+| Planes that came back | Holes in the wings and the body
 | Few holes | The engines
 | Planes that didn’t | Nobody could look
 > Few holes in the engines doesn’t mean engines weren’t hit.
-> It means planes hit there didn’t get home. So that’s where the armor should go.`,
+> It may mean that planes hit there didn’t get home. Then that’s where armor would help most.`,
     make: {
       number: [
         ['all-tries', (r) => {
           const won = r.int(2, 9), per = r.pick([10, 20, 25, 50]), all = won * per
-          return { scene: { text: [`An article praises ${won} people who quit their jobs to sell art and got rich. It leaves out that ${num(all)} people in the same town tried it that year, and only those ${won} got rich.`] }, ask: 'What percent of those who tried got rich?', num: count(100 / per, '%'), slips: [[100, 'That’s what you’d think from the article: everyone in it got rich.'], [won, `That’s how many. Divide by the ${num(all)} who tried.`]], why: `${won} ÷ ${num(all)} = ${100 / per}%. The article isn’t false. It just never met the others.` }
+          return { scene: { text: [`An article praises ${won} people who quit their jobs to sell art and got rich. It leaves out that ${num(all)} people in the same town tried it that year, and only those ${won} got rich.`] }, ask: 'What percent of those who tried got rich?', num: count(100 / per, '%'), slips: apart(100 / per, [[100, 'That’s what you’d think from the article: everyone in it got rich.'], [won, `That’s how many. Divide by the ${num(all)} who tried.`]]), why: `${won} ÷ ${num(all)} = ${100 / per}%. The article isn’t false. It just never met the others.` }
         }],
         ['finish', (r) => {
           const start = r.int(2, 8) * 100, left = r.pick([10, 20, 30, 40]), stayed = start * left / 100, share = r.pick([50, 60, 80, 90]), good1 = stayed * share / 100
-          return { scene: { text: [`${start} people start an online course. ${stayed} finish it, and ${good1} of those say they learned a lot. The ad says “${share}% learned a lot”.`] }, ask: 'What percent of the people who started finished it and said so?', num: count(left * share / 100, '%'), slips: [[share, 'That’s the ad’s number, out of the ones who finished.'], [left, 'That’s the share who finished.']], why: `${good1} ÷ ${start} = ${num(left * share / 100)}%. Most of the people who weren’t happy had already left.` }
+          return { scene: { text: [`${start} people start an online course. ${stayed} finish it, and ${good1} of those say they learned a lot. The ad says “${share}% learned a lot”.`] }, ask: 'What percent of everyone who started said they learned a lot?', num: count(left * share / 100, '%'), slips: [[share, 'That’s the ad’s number, out of the ones who finished.'], [left, 'That’s the share who finished.']], why: `${good1} ÷ ${start} = ${num(left * share / 100)}%. The ad leaves out the ${start - stayed} who quit.` }
         }],
       ],
     },
     items: `
-@all old-houses survivor
+@all old-houses own
 “Houses from 1900 are still standing. They built things better then.”
-? What’s missing from this?
+? Which houses from 1900 don’t you get to see?
 = The houses from 1900 that fell down
 = The ones that were pulled down because they were bad
-- Houses built this year ~ They aren’t missing. You can go and look at them.
-- What the houses cost to paint ~ It has nothing to do with whether they lasted.
+- Houses built this year ~ They aren’t from 1900.
+- The ones people still live in ~ Those are still standing. You can see them.
 > The ones still standing are the best of 1900. They aren’t a picture of 1900.
 @all songs own
 “Music was better 40 years ago. Listen to an oldies station!”
@@ -149,7 +151,7 @@ A phone case has 200 five-star reviews on the maker’s own site, and nothing lo
 = Reviews the maker didn’t put up
 = People who sent it back and said nothing
 - The price ~ That’s on the page.
-- How it looks ~ So is that.
+- How it looks ~ The page has pictures of it.
 > 200 is a lot. But if bad ones can’t get in, 200 good ones tell you about the door.
 @all alarm own
 A company says none of the customers who called had trouble canceling.
@@ -169,14 +171,14 @@ In a made-up country, every bike rider starts wearing a helmet. Hospitals then t
 > Someone who’d have died before may now be in a hospital bed, and counted there for the first time.
 @wrong ceo own
 A book studies 30 rich founders and finds that most got up before 6.
-? Which step in its thinking fails?
+? Which line says more than the count can show?
 - It asked rich founders about their mornings. ~ That’s fine, as far as it goes.
 - It counted how many got up early. ~ Counting is fine.
 = It says getting up early is what did it.
 - It printed the count. ~ Good. You can check it.
 > Nobody asked the founders who failed. If most of them got up early too, the alarm clock isn’t the secret.
 @wrong plane-armor survivor
-Returning planes have many holes in the wings and few in the engines.
+Say the planes that get home have many holes in the wings and few in the engines.
 ? Which reply misses the point?
 = “Put the armor on the wings, where the holes are.”
 - “We’ve only seen the planes that got home.” ~ That’s just what to notice.
@@ -217,7 +219,7 @@ You see a list of “habits of people who made it”.
         }],
         ['join', (r) => {
           const n = r.int(3, 9), avg = r.int(12, 20), add = avg + (n + 1) * r.int(2, 5)
-          return { scene: { text: [`${n} friends have an average age of ${avg}. Someone who is ${add} joins them.`] }, ask: 'What’s the average age now?', num: count((n * avg + add) / (n + 1), 'years'), slips: [[(avg + add) / 2, `That counts the new person as much as all ${n} others together.`]], why: `${n} × ${avg} + ${add} = ${n * avg + add}, shared by ${n + 1} is ${(n * avg + add) / (n + 1)}. ${n} of the ${n + 1} are still about ${avg}.` }
+          return { scene: { text: [`${n} friends have an average age of ${avg}. Someone who is ${add} joins them.`] }, ask: 'What’s the average age now?', num: count((n * avg + add) / (n + 1), 'years'), slips: [[(avg + add) / 2, `That counts the new person as much as all ${n} others together.`]], why: `${n} × ${avg} + ${add} = ${n * avg + add}, shared by ${n + 1} is ${(n * avg + add) / (n + 1)}. The first ${n} still average ${avg}.` }
         }],
       ],
       predict: [
@@ -259,16 +261,16 @@ In a real study of two treatments for kidney stones, A worked for 81 of 87 small
 ? Which statement is wrong?
 - A did better on small stones. ~ 93% to 87%. That’s right.
 - A did better on large stones. ~ 73% to 69%. That’s right.
-- B did better in the total. ~ 83% to 78%. That’s right too.
+- B did better in the total. ~ 83% to 78%. That’s right.
 = So B is the better treatment for any stone.
 > A got most of the large, hard ones. The mix pulls its total down, though it did better on each kind.
 @wrong family own
 “The average family here has 1.8 children.”
 ? Which line gets it wrong?
-- Some families have none. ~ Very likely so.
-- Some have four or more. ~ They could, and the average would still be 1.8.
+- Some families may have none. ~ They could, and it would fit.
+- Some may have four or more. ~ They could, and the average would still be 1.8.
 - No family has 1.8. ~ Right, and nobody thinks so.
-= Most families have two, and a few have one.
+= So most families must have two.
 > 1.8 could come from lots of families with none and lots with four. It doesn’t say which.
 @wrong temp own
 Two towns both average 60 degrees over a year. One goes from 55 to 65. The other goes from 10 to 105.
@@ -291,7 +293,7 @@ Someone gives you an average to settle an argument.
 ? Put these in order.
 + Ask what’s being averaged, and over whom
 + Ask for the middle one and the spread
-+ Ask whether there are groups in it that differ
++ If the spread is wide, ask whether there are groups in it that differ
 + Compare like with like, group by group
 > By the last step you often have a different answer, or a better question.`,
   }),
@@ -320,7 +322,7 @@ Someone gives you an average to settle an argument.
         ['which', (r) => {
           const [person, common, one, rare, other] = r.pick([['is quiet and likes poetry', 'store clerks', 'A store clerk', 'poets', 'A poet'], ['is very neat and loves maps', 'office workers', 'An office worker', 'map makers', 'A map maker'], ['is strong and loves the sea', 'builders', 'A builder', 'lighthouse keepers', 'A lighthouse keeper']] as const), per = r.pick([60, 100, 200, 500]), a = r.pick([80, 90]), b = r.pick([5, 10])
           const from = per * b / 100, to = a / 10
-          return { scene: { text: [`Someone ${person}. Their town has ${per} ${common} and 10 ${rare}. That line fits ${a}% of the ${rare} and ${b}% of the ${common}.`] }, ask: 'Which is this person more likely to be?', options: from > to ? [good(one), opt(other, 'The line fits them well. But count how many people of each kind it fits.')] : [opt(one, 'There are more of them. This time the line fits too few of them to make up for it.'), good(other)], then: `The line fits ${from} of the ${common} and ${to} of the ${rare}.`, why: 'How well the words fit is half of it. How many there are to begin with is the other half.' }
+          return { scene: { text: [`Someone ${person}. Their town has ${per} ${common} and 10 ${rare}. That description fits ${a}% of the ${rare} and ${b}% of the ${common}.`] }, ask: 'Which is this person more likely to be?', options: from > to ? [good(one), opt(other, 'The description fits them well. But count how many people of each kind it fits.')] : [opt(one, 'There are more of them. This time the description fits too few of them to make up for it.'), good(other)], then: `The description fits ${from} of the ${common} and ${to} of the ${rare}.`, why: 'How well the words fit is half of it. How many there are to begin with is the other half.' }
         }],
       ],
     },
@@ -344,18 +346,18 @@ A test for a rare fault in cars is right 95% of the time, and one car in 1,000 h
 @wrong near-home own
 “Most car crashes happen within a few miles of home, so roads near home are the most dangerous.”
 ? Which reply misses what’s going on?
-- Most driving happens near home. ~ That’s the key to it.
+- People drive near home a lot. ~ That’s the key to it.
 - You’d want crashes for each mile driven. ~ Yes, that’s a fair comparison.
 = It’s safer to park far away and walk the rest.
 - A road nobody uses has no crashes. ~ True, and it shows the problem.
-> If you’re near home most of the time, most of everything happens there.
+> The more you drive on a road, the more of everything happens to you there, crashes too.
 @wrong lefty own
 Ten percent of a team is left-handed. In a list of 20 players who got hurt, 2 were left-handed.
 ? Which conclusion is wrong?
 - 10% of the hurt players were left-handed. ~ 2 of 20 is 10%.
 = Being left-handed protects you, since only 2 were hurt.
 - Left-handers were hurt about as often as others. ~ That’s what it shows.
-- You need to know how many left-handers there are. ~ Right. That’s the base rate.
+- You need to know how many left-handers there are. ~ Right. That’s what to compare with.
 > Two sounds like few until you know they’re only a tenth of the team.
 @choose two-numbers base-rate
 A bag scanner “catches 99% of knives”.
@@ -370,14 +372,13 @@ A test beeps. Put the counting in order.
 ? What comes first?
 + Picture 1,000
 + Work out how many of them really have it
-+ Work out how many of those would beep
-+ Work out how many of the others would beep anyway
++ Work out how many of those would beep, and how many of the others would beep anyway
 + Compare the real beeps with all the beeps
 > Counting people gives the same answer as the percents, and you can see why.`,
   }),
   skill({
     id: 'logic.regression', title: 'After an extreme, something ordinary', facts: 'regression own',
-    idea: 'Every result is part skill and part luck. A very good day usually had good luck in it, and luck doesn’t come back on request. So the next one is likely to be closer to normal, whatever you do. The same goes for a very bad day. It’s easy to give the credit to what you did in between: the scolding, the new shoes, the tea. This is called regression to the mean.',
+    idea: 'Most results are part skill and part luck. A very good day usually had good luck in it, and luck doesn’t come back on request. So the next one is likely to be closer to normal, whatever you do. The same goes for a very bad day. It’s easy to give the credit to what you did in between: the scolding, the new shoes, the tea. This is called regression to the mean.',
     hint: 'What usually happens next, if nobody does anything?',
     example: `| Usual score | About 70
 | Last week | 52, a terrible day
@@ -392,7 +393,7 @@ A test beeps. Put the counting in order.
           return { scene: { text: [`Points a player scored in four usual games: ${list.join(', ')}. Then came a game with ${top}.`] }, ask: 'With only this to go on, what’s your best guess from the usual games for the next one?', num: count(u, 'points'), slips: [[top, 'That game was far from usual. It’s the least likely one to happen again.'], [top + (top - u), 'One big game isn’t a climb.']], look: 'Take the average of the four usual games.', why: `The four usual games average ${u}. One great game might nudge your guess up a little, but the next one will likely be nearer ${u} than ${top}.` }
         }],
         ['skill-part', (r) => {
-          const avg = r.int(6, 9) * 10, up = r.pick([10, 12, 16, 20]), keep = r.pick([50, 25, 75])
+          const avg = r.int(5, 7) * 10, up = r.pick([10, 12, 16, 20]), keep = r.pick([50, 25, 75])
           return { scene: { text: [`Class average on a quiz: ${avg}. In past years, students who were above average on the first quiz kept about ${keep}% of that lead on the next one. Someone gets ${avg + up}.`] }, ask: 'What would you guess for their next quiz, if the class average stays the same?', num: count(avg + up * keep / 100, '', Number.isInteger(up * keep / 100) ? 0 : 1), slips: [[avg + up, 'That keeps the whole lead. Part of it was luck.'], [avg, 'That gives up the whole lead. Part of it was real.']], why: `${keep}% of ${up} is ${num(up * keep / 100)}, so ${avg} + ${num(up * keep / 100)} = ${num(avg + up * keep / 100)}. Still good, and closer to the middle.` }
         }],
       ],
@@ -400,7 +401,7 @@ A test beeps. Put the counting in order.
         ['next', (r) => {
           const [what, hi, lo, usual] = r.pick([['A runner’s usual time for a mile is about 7:00.', 'faster', 'slower', '7:00'], ['A shop usually sells about 40 cups a day.', 'more', 'fewer', '40'], ['A bowler usually scores about 120.', 'higher', 'lower', '120']] as const), up = r.bool()
           const one = { '7:00': up ? '6:10' : '7:55', 40: up ? '95' : '6', 120: up ? '210' : '55' }[usual]
-          return { scene: { text: [`${what} Today it was ${one}, and nothing special had changed.`] }, ask: 'What’s most likely next time?', options: [good(`Somewhere nearer ${usual}`), opt(`About ${one} again`, 'Days like that are rare, or it wouldn’t be so far from usual.'), opt(`Even ${up ? hi : lo}`, 'One day isn’t a direction.')], then: `Most days are near ${usual}, so most next days are too.`, why: 'An unusual day is usually followed by a more usual one.' }
+          return { scene: { text: [`${what} Today it was ${one}, and nothing special had changed.`] }, ask: 'What’s most likely next time?', options: [good(`Somewhere nearer ${usual}`), opt(`About ${one} again`, 'Days like that are rare. That’s why it stood out.'), opt(`Even ${up ? hi : lo}`, 'One day isn’t a direction.')], then: `Most days are near ${usual}, so most next days are too.`, why: 'An unusual day is usually followed by a more usual one.' }
         }],
       ],
     },
@@ -432,7 +433,7 @@ How could the town find out whether signs work?
 A flight teacher found that after praise for a great landing, the next one was usually worse, and after a scolding for a bad one, the next was usually better.
 ? Which conclusion is wrong?
 - Great landings are usually followed by more ordinary ones. ~ That’s what happens with luck in it.
-- Bad landings are too. ~ Yes, for the same reason.
+- Bad landings are usually followed by better ones. ~ Yes. Bad luck doesn’t last either.
 = Praise hurts and scolding helps.
 - You’d want to see what happens with neither. ~ Yes. That’s how you’d find out.
 > It’s from a true story told by a psychologist. The next landing was going to be more ordinary either way.
@@ -466,7 +467,7 @@ The worst team last year is better this year, and it has a new coach.
 + Notice that it was picked out because it was the worst
 + Guess where it would be with no change at all
 + Compare that with where it really is
-+ Give the coach credit for the difference
++ Give the coach credit for some of the difference, at most
 > Most people jump right to the last step and give the coach all of it.`,
   }),
 ] }

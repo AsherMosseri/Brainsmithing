@@ -31,12 +31,12 @@ A coach who never stretches tells the team to stretch.
 - “You should do it too, then.” ~ Fair, and it doesn’t say the advice is wrong.
 > Someone can give good advice and not take it. Most of us do.
 @wrong star own
-? Which of these is a reason to buy the bike?
+? Which of these is the best reason to buy the bike?
 - “The fastest rider in the world is in the ad.” ~ They were paid to be, and would be fast on another.
 - “Everyone’s getting one.” ~ They may all be guessing.
 - “It’s the one my cousin’s friend swears by.” ~ One person you’ve never met.
 = “It’s been tested on hills like the ones here.”
-> Only one of these is about the bike.
+> Somebody tried it where you’d ride it. The rest only tell you who likes it.
 @wrong paid own
 A study says a certain bread is good for you. The bread’s maker paid for it.
 ? Which reply goes too far?
@@ -49,7 +49,7 @@ A study says a certain bread is good for you. The bread’s maker paid for it.
 The worst cook you know says, “This soup needs salt.”
 ? Which reply makes the most sense?
 - “You burned the toast last week.” ~ That’s about the cook. Is the soup short of salt or not?
-- “You’d say that about any soup.” ~ It’s a guess about the cook again.
+- “You’d say that about any soup.” ~ It’s a guess about the cook, not the soup.
 = “Let me taste it.”
 - “Nobody else has said so.” ~ Maybe nobody else has tried it.
 > The soup is right there. You don’t need to settle who’s a good cook.
@@ -57,7 +57,7 @@ The worst cook you know says, “This soup needs salt.”
 You hear a point from someone you can’t stand.
 ? Put these in order.
 + Write the point down without the name
-+ Ask what you’d think of it from a friend
++ Read it as if a friend had said it
 + Check the reasons it gives
 + Agree with whatever holds up
 > It’s annoying when they’re right. It’s worse to be wrong because of them.
@@ -65,7 +65,7 @@ You hear a point from someone you can’t stand.
 “You’re 14. What would you know about it?”
 ? What’s the strongest reply?
 = “Which part of what I said is wrong?”
-- “You’re old. What would you know?” ~ Same slip, thrown back.
+- “You’re old. What would you know?” ~ That goes after them, just as they went after you.
 - “I’m nearly 15.” ~ Now you’re both talking about age.
 - “Lots of people my age agree with me.” ~ A crowd isn’t a reason either.
 > It walks the talk back to the point without a fight.
@@ -81,7 +81,7 @@ A famous chemist says a certain phone is the best.
 ? When does it make sense to look at who’s speaking?
 = They say “I saw it”, and you wonder if they were there
 = They’d make money if you believed them
-= They’re giving an expert’s view, and you ask in what
+= They say they’re an expert, and you ask what in
 - You don’t like how they dress ~ That can’t tell you anything about the point.
 > If you’re asked to take someone’s word, then their word is part of the evidence.
 @all slip-ones fallacies
@@ -116,18 +116,18 @@ Someone attacks you and not your point.
 | Step 1 | One retakes it. Sure.
 | Step 2 | Everyone asks to. Maybe.
 | Step 3 | The teacher always says yes. Not likely.
-| Step 4 | Nobody studies. Why not?
-> The slide is only as strong as its weakest step.
+| Step 4 | Nobody studies. Why would they stop?
+> The whole slide is even less likely than its weakest step.
 > The teacher can stop at any step.`,
     make: {
       number: [
         ['chain', (r) => {
-          const p = r.pick([50, 80, 90]), n = p === 50 ? r.int(2, 4) : 2, right = p === 50 ? 100 / 2 ** n : p * p / 100, places = Number.isInteger(right) ? 0 : 1
-          return { scene: { text: [`A slide has ${n} steps. Say each one has ${p === 80 ? 'an' : 'a'} ${p}% chance of following from the one before.`] }, ask: 'What’s the chance of reaching the end, in percent?', num: { value: right, unit: '%', places }, slips: [[p, 'That’s one step. They all have to happen.'], ...(p * n <= 100 ? [[p * n, 'Chances of things that must all happen get multiplied, not added.'] as const] : [])], why: `${Array(n).fill(`${p}%`).join(' × ')} = ${right}%. Every step you add makes the end less likely.` }
+          const p = r.pick([50, 80, 90]), n = p === 50 ? r.int(2, 4) : 2, right = p === 50 ? 100 / 2 ** n : p * p / 100, places = [0, 0, 0, 1, 2][n]
+          return { scene: { text: [`The first thing has happened, and there are ${n} steps to go. Say each step has ${p === 80 ? 'an' : 'a'} ${p}% chance once the one before it has happened.`] }, ask: 'What’s the exact chance of reaching the end, in percent?', num: { value: right, unit: '%', places }, slips: [[p, 'That’s one step. They all have to happen.'], ...(p * n <= 100 ? [[p * n, 'Chances of things that must all happen get multiplied, not added.'] as const] : [])], why: `${Array(n).fill(`${p}%`).join(' × ')} = ${right}%. Every step you add makes the end less likely.` }
         }],
         ['long-chain', (r) => {
           const p = r.pick([[50, 5, 3], [60, 3, 22], [70, 3, 34], [80, 4, 41], [90, 5, 59], [70, 4, 24], [60, 4, 13], [80, 3, 51]] as const)
-          return { scene: { text: [`“If this, then that, and then the next thing.” Someone’s story has ${p[1]} steps, and you’d give each one ${p[0]}%.`] }, ask: 'What’s the chance the whole story comes true, to the nearest percent?', num: { value: p[2], unit: '%', places: 0 }, slips: [[p[0], 'That’s for one step. The story needs all of them.']], look: `Multiply ${p[0] / 100} by itself, once for each step.`, why: `${p[0] / 100} multiplied ${p[1]} times is about ${p[2]}%. Each step sounds likely, and the story isn’t.` }
+          return { scene: { text: [`“If this, then that, and then the next thing.” Someone’s story has ${p[1]} steps. You’d give the first a ${p[0]}% chance, and each of the others ${p[0]}% once the one before it has happened.`] }, ask: 'What’s the chance the whole story comes true, to the nearest percent?', num: { value: p[2], unit: '%', places: 0 }, slips: [[p[0], 'That’s for one step. The story needs all of them.']], look: `Multiply ${p[0] / 100} by itself, once for each step.`, why: `${p[0] / 100} multiplied ${p[1]} times is about ${p[2]}%. The whole story is less likely than any one of its steps.` }
         }],
       ],
     },
@@ -169,14 +169,14 @@ Sometimes there really are two choices.
 = “If the pipe bursts, the floor gets wet, and then the rug does.”
 - “If you skip one practice you’ll quit the team and leave school.” ~ Two big jumps, and no reason for either.
 - “If we allow hats, next it’ll be costumes, then chaos.” ~ Somebody would have to say yes each time.
-- “One late homework, and your whole year’s ruined.” ~ One is one.
+- “One late homework, and your whole year’s ruined.” ~ One late homework is a small part of a year.
 > A chain isn’t wrong for being a chain. Check each link.
 @wrong false-choice fallacies
 ? Which one hides other choices?
-- “We could go Friday, Saturday, or not at all.” ~ It lays out three, and leaves room.
+- “We could go Friday, Saturday, or some other day.” ~ It leaves room.
 - “I can’t do both, so I’ll do the shorter one.” ~ A real choice, with a reason.
 = “If you don’t sign, you don’t care.”
-- “It’s raining, so inside or under the porch?” ~ A question, not a trap.
+- “Do you want to eat inside or outside?” ~ That covers everywhere.
 > You can care and still not sign. Maybe you want to read it first.
 @wrong middle own
 One person says 2 + 2 is 4. Another says it’s 6.
@@ -226,8 +226,11 @@ Someone tells you where it’ll “all end up”.
 “It’s the best because it’s better than the others.”
 ? The reason goes around and comes back to the claim. What shape is that, in one word?
 = circle
-& a circle
+& circles
 & circular
+& circular reasoning
+& loop
+& ring
 - line ~ A line would get somewhere.
 > Take away the claim and nothing’s left. It’s called circular reasoning.
 @wrong candy fallacies
@@ -273,7 +276,7 @@ A store is asked why the refund is late.
 = “You should trust me, because I’m trustworthy.”
 = “It’s popular because so many people like it.”
 - “It’s warm because it’s lined with wool.” ~ Wool is a reason.
-- “I’m late because the bus broke down.” ~ So is a bus.
+- “I’m late because the bus broke down.” ~ A broken bus is a reason.
 > Swap the two halves. If nothing changes, you’re in a circle.
 @all answers own
 “Why does the app need my location?”
@@ -283,7 +286,7 @@ A store is asked why the refund is late.
 - “Other apps ask for more.” ~ That’s about other apps.
 = “It doesn’t. You can say no.”
 = “It’s for the map on the second screen.”
-> Put “because” in front. If it still makes sense, it was an answer.
+> An answer says what the location is for, or that it isn’t needed.
 @order straw-order own
 “We should read one less book this term.” Watch it change.
 ? Put these in order, from what was said to the flimsiest copy.
@@ -325,12 +328,12 @@ export const SOURCES: Unit = { title: 'Checking a source', skills: [
     items: `
 @order moves sift
 A surprising story turns up in your feed.
-? Put the four moves in order.
+? There are four moves, and their first letters spell SIFT. Put them in that order.
 + Stop before you react or share
-+ Find out who’s behind it
-+ Look for better reporting on the same thing
++ Investigate who’s behind it
++ Find better reporting on the same thing
 + Trace the quote, number or picture back to where it started
-> You can quit as soon as you know enough. These are Mike Caulfield’s four moves, called SIFT.
+> The word is there to help you remember. Quit as soon as you know enough. The four moves are Mike Caulfield’s.
 @order tab own
 You land on a site you’ve never heard of.
 ? Put these in order.
@@ -349,14 +352,14 @@ You land on a site you’ve never heard of.
 - The footnotes ~ They could lead nowhere. You’d have to follow one.
 - “Trusted by millions” ~ They wrote that themselves.
 = Three newspapers that call it careful
-> The first three are on the page. The last one isn’t, and that’s why it counts.
+> The address, the footnotes and the slogan were all put there by the site. The newspapers weren’t, and that’s why they count.
 @all leave lateral
 ? Why do people who check facts leave the page so fast?
 = The page only tells you what it wants to
 = Others may have looked into it already
 - Pages change while you read them ~ They can. It isn’t the reason.
-- Reading is a waste of time ~ They read plenty, once they know what they’re reading.
-> In one study, fact checkers opened new tabs almost at once. Historians and students stayed and studied the page, and were fooled more.
+- The writing there is usually bad ~ It’s often very good. That’s part of the trouble.
+> In one small study, fact checkers opened new tabs almost at once. Historians and students stayed and studied the page, and were fooled more.
 @all stop-signs sift
 ? When is it most worth stopping?
 = It makes you furious
@@ -380,7 +383,7 @@ You land on a site you’ve never heard of.
 | Likes | 210,000
 ? Which is the weakest reason to believe it?
 - A local paper has the same picture, with a name. ~ That’s a good reason.
-- The town’s own page mentions it. ~ That’s good too.
+- The town’s own page mentions it. ~ The town would know, and has its name on it.
 - Another photo shows the same street from a window. ~ Better than one picture alone.
 = 210,000 people liked it.
 > People like a picture because it’s fun. Nobody checks before they tap.
@@ -391,7 +394,7 @@ You land on a site you’ve never heard of.
 ? Which note would be a mistake?
 = “A doctor wrote it, so it’s safe to follow.”
 - “What do dog trainers say about this?” ~ A good check.
-- “Doctor of what?” ~ The first thing to ask.
+- “Has Dr. Vane ever trained a dog?” ~ The first thing to ask.
 - “It could still be good advice.” ~ It could. You’d just need another reason to think so.
 > The title is real, and it’s for something else.
 @wrong share-it sift
@@ -407,7 +410,7 @@ You land on a site you’ve never heard of.
 ? When can you stop checking?
 = You’ve found that the site makes things up
 = You don’t need the story for anything
-- The page has loaded all the way ~ That’s where the checking starts.
+- The page has a date and a writer’s name ~ Good to see, and a page can make up both.
 - You’ve read it twice ~ You’ve still only heard from the page.
 > Checking takes time, and most posts aren’t worth it. Dropping one is a fine way to finish.
 @choose first-move sift
@@ -436,8 +439,8 @@ A news site and a comic site both have a story about a talking dog.
 | The press note | “Tea linked to better sleep”
 | The headline | “Tea fixes sleep!”
 | The post | “Doctors say drink tea every night”
-> Nobody told a big lie. Each one only rounded up.
-> Four steps later there’s a doctor in it who was never there.`,
+> Nobody told a big lie. Each copy stretched it a little more.
+> Three copies later there are doctors in it who were never there.`,
     items: `
 @order copies own
 Four versions of one story.
@@ -446,7 +449,7 @@ Four versions of one story.
 + “Most cooks in a test liked the new pan.”
 + “Cooks love the new pan.”
 + “The pan every cook wants.”
-> The numbers go first, then “in a test”, then “most”.
+> First the numbers go, then “most” and “in a test”. By the end it’s an ad.
 @order trace-it sift
 You see a quote on a picture with a famous-looking face.
 ? Put these in order.
@@ -472,7 +475,7 @@ You see a quote on a picture with a famous-looking face.
 ? Which conclusion is wrong?
 - The photo may be real. ~ It may be. It did snow somewhere, once.
 - It isn’t from today. ~ Right.
-- The person sharing it may not have known. ~ Most don’t.
+- The person sharing it may not have known. ~ They may have been fooled too.
 = It’s snowing on the palm trees now.
 > An old picture with a new date is one of the easiest tricks there is.
 @wrong cut own
@@ -489,7 +492,7 @@ A small site says a bridge in your city is closing.
 ? Where would you look for better coverage?
 = The city’s own page
 = A local paper with a reporter’s name on it
-- The comments under the post ~ They’ve read the same post you have.
+- Another site that links to this one ~ It’s passing on the same story.
 - The site’s other stories ~ They’re from the same place.
 > You’re looking for someone who went and asked, not someone who passed it on.
 @all same-root own
