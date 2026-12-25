@@ -292,7 +292,8 @@ function states(motor: string, first = 'UP', around: readonly [string, string] =
 }
 
 /** The same problem on a lift about half the time, so no answer is learned by its motor's name. */
-const vary = (d: Draft, r: Rng): Draft => { const s = JSON.stringify(d); return /\blift\b/.test(s) || r.bool() ? d : JSON.parse(s.replace(/\barm\b/g, 'lift')) as Draft }
+const swap = <T,>(x: T): T => (typeof x === 'string' ? x.replace(/\barm\b/g, 'lift') as T : Array.isArray(x) ? x.map(swap) as T : x !== null && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, swap(v)])) as T : x)
+const vary = (d: Draft, r: Rng): Draft => (/\blift\b/.test(JSON.stringify(d).replace(/\\n/g, ' ')) || r.bool() ? d : swap(d))
 export const U11: Unit = {
   ...UNIT,
   skills: UNIT.skills.map((s) => ({ ...s, make: Object.fromEntries(Object.entries(s.make).map(([k, ms]) => [k, ms.map((m) => (r: Rng) => vary(m(r), r))])) })),
