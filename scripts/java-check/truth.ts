@@ -23,7 +23,7 @@ export interface Truth {
   runs: number
   /** More than the reader knows, so there's nothing to compare. The app says so, and never counts them. */
   beyond: number
-  /** Never ends, so real Java isn't asked to run it. */
+  /** Never ends, or grows without end, so real Java isn't asked to run it. */
   endless: number
   differences: Difference[]
 }
@@ -46,7 +46,7 @@ export function appSays(p: Prog): Said | null | 'endless' {
     const t = read(p.src, p.robot), ran: { out: string; err: string }[] = []
     for (let c = 0; c < p.cases; c++) {
       const r = run(t, 'Main', `case${c}`)
-      if (r.endless !== undefined) return 'endless'
+      if (r.endless !== undefined || r.big !== undefined) return 'endless'
       ran.push({ out: settle(r.out), err: r.err?.name ?? '-' })
     }
     return { ok: true, ran }

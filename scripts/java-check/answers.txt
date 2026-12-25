@@ -1,0 +1,3181 @@
+# Answers typed by hand at the Java page's questions, and what the judge has to say
+# to each: right, slip, form, beyond or miss (docs/java.md). Read by answers.ts.
+#
+# "## skill kind seed" names the question. Each line under it is a verdict and what
+# was typed, with ⌫ for nothing at all. A lesson that's changed can give a seed
+# other numbers: then change the answers under it too.
+
+## variable blank 0
+right int
+right  int 
+right final int
+right int /* whole */
+slip Int
+slip integer
+form Integer
+miss number
+miss var
+miss let
+miss double
+form long
+beyond short
+beyond byte
+right int pages = 75;
+slip string
+## variable blank 1
+right tries = 5
+right tries=5
+right tries = 5;
+right tries = (5)
+right tries = 10 / 2
+slip tries == 5
+slip tries: 5
+miss 5 = tries
+slip Tries = 5
+miss tries = 5.0
+miss tries = "5"
+miss int tries = 5
+## variable write 0
+right int wheels = 391;
+right int   wheels=391 ;
+right int wheels; wheels = 391;
+right final int wheels = 391;
+right int wheels = 391; // how many wheels
+slip int wheels = 391
+miss wheels = 391;
+slip int wheels == 391;
+slip Int wheels = 391;
+form Integer wheels = 391;
+miss double wheels = 391;
+miss var wheels = 391;
+miss let wheels = 391;
+beyond \u0069nt wheels = 391;
+## variable write 1
+right int wheels = pages;
+right int wheels = (pages);
+right int wheels = pages + 0;
+right int wheels = 0 + pages;
+right int wheels; wheels = pages;
+miss int pages = wheels;
+miss wheels = pages;
+miss int wheels = "pages";
+slip int wheels = Pages;
+slip int wheels = page;
+slip int wheels == pages;
+miss int wheels = 38;
+## variable fix 0
+right int pages = 34;
+right int pages=34;
+right final int pages = 34;
+right int pages; pages = 34;
+miss pages = 34;
+slip int pages = 34
+slip int pages == 34;
+slip int pages 34;
+miss 34 = pages;
+miss int 34 = pages
+## variable fix 1
+right System.out.println(nextTurn);
+right System.out.println(nextTurn) ;
+right System.out.println((nextTurn));
+right System.out.println("" + nextTurn);
+right System.out.println(19);
+slip system.out.println(nextTurn);
+slip System.out.printLn(nextTurn);
+slip System.out.println(nextTurn)
+miss System.out.println[nextTurn];
+miss System.out.println("nextTurn");
+form System.out.print(nextTurn);
+miss println(nextTurn);
+miss console.log(nextTurn);
+## types blank 0
+right double
+right final double
+miss float
+form Double
+miss int
+miss decimal
+slip Doubel
+slip string
+slip double distance
+miss boolean
+## types blank 1
+right boolean
+slip bool
+form Boolean
+slip boolen
+slip bolean
+miss true
+miss String
+## types blank 2
+right String
+beyond java.lang.String
+slip string
+slip str
+miss Str
+miss char
+miss text
+form Object
+beyond CharSequence
+slip STRING
+miss var
+## types write 0
+right double mass = 8.5;
+right double mass = 8.50;
+right double mass = 8.5d;
+right double mass = 8.5f;
+right double mass = 17 / 2.0;
+miss double mass = 8,5;
+miss float mass = 8.5;
+form float mass = 8.5f;
+miss int mass = 8.5;
+miss double mass = "8.5";
+slip double mass = 8.5
+form Double mass = 8.5;
+slip double mass = 8. 5;
+slip double mass = 8.5 kg;
+## types write 1
+right boolean open = false;
+right boolean open = !true;
+right boolean open = 1 > 2;
+right boolean open = (false);
+right boolean open; open = false;
+slip bool open = false;
+slip boolean open = False;
+miss boolean open = "false";
+miss boolean open = 0;
+miss boolean open = 'false';
+miss boolean open;
+form Boolean open = false;
+slip boolean open = false
+## types write 2
+right String robot = "Rusty";
+right String robot = “Rusty”;
+right String robot = "Rus" + "ty";
+right String robot = new String("Rusty");
+right String robot="Rusty";
+slip string robot = "Rusty";
+miss String robot = 'Rusty';
+miss String robot = Rusty;
+miss String robot = "rusty";
+slip String robot = "Rusty;
+miss String robot = "Rusty ";
+slip String robot = "Rusty"
+## types write 3
+right char key = 'B';
+right char key = ‘B’;
+right char key = 66;
+right char key = (char) 66;
+right char key = "B".charAt(0);
+miss char key = "B";
+miss char key = B;
+miss char key = 'b';
+slip char key = 'B;
+form String key = "B";
+slip Char key = 'B';
+miss char key = '';
+slip character key = 'B';
+form Character key = 'B';
+## types fix 0
+right double speed = 3.1;
+right double speed = 3.10;
+right Double speed = 3.1;
+right float speed = 3.1f;
+right String speed = "3.1";
+miss float speed = 3.1;
+miss int speed = 3;
+miss double speed = 3,1;
+slip doubl speed = 3.1;
+## types fix 1
+right String mode = "practice";
+right String mode = “practice”;
+slip string mode = "practice";
+miss char mode = 'practice';
+miss String mode = practice;
+miss String mode = "Practice";
+## types fix 2
+right boolean finished = false;
+right Boolean finished = false;
+right String finished = "false";
+right boolean finished = Boolean.parseBoolean("false");
+slip boolean finished = False;
+miss boolean finished = 'false';
+slip bool finished = false;
+miss boolean finished;
+## update blank 0
+right steps + 7
+right 7 + steps
+right (steps + 7)
+right steps + 7;
+right steps - -7
+miss 7
+slip step + 7
+miss steps+
+miss steps + 7.0
+slip steps ++ 7
+slip Steps + 7
+miss steps + "7"
+## update blank 1
+right spare
+right spare;
+right (spare)
+right spare + 0
+miss steps
+slip Spare
+slip spar
+miss "spare"
+miss int spare
+miss spare()
+## update write 0
+right rows = 1;
+right rows = 0 + 1;
+right rows -= rows - 1;
+right rows = rows / rows;
+right { rows = 1; }
+miss this.rows = 1;
+miss int rows = 1;
+miss rows == 1;
+miss row = 1;
+slip Rows = 1;
+beyond rows := 1;
+## update write 1
+right batteries = batteries - 7;
+right batteries -= 7;
+right batteries = -7 + batteries;
+right batteries += -7;
+right batteries = (batteries - 7);
+miss batteries =- 7;
+miss batteries - 7;
+miss int batteries = batteries - 7;
+miss batteries = battery - 7;
+slip batteries = batteries -- 7;
+## update write 2
+right cones = cones + pages;
+right cones += pages;
+right cones = pages + cones;
+right cones -= -pages;
+right cones = cones + (pages);
+miss pages = cones + pages;
+miss cones + pages;
+miss int cones = cones + pages;
+slip cones = cones + page;
+miss cones + = pages;
+slip cones++pages;
+## update fix 0
+right batteries = batteries + 6;
+right batteries += 6;
+right batteries = 15;
+miss int batteries = 15;
+miss batteries = 6;
+miss batteries + 6;
+slip Batteries = batteries + 6;
+## update fix 1
+right steps = steps + 2;
+right steps += 2;
+right steps = 7;
+right steps++; steps++;
+right ++steps; steps++;
+miss steps =+ 2;
+miss steps + 2;
+miss int steps = steps + 2;
+slip steps ++ 2;
+## order blank 0
+right (monday + tuesday)
+right (tuesday+monday)
+right ((monday) + (tuesday))
+right (monday + tuesday) * 1
+right (double) (monday + tuesday)
+miss monday + tuesday
+slip (monday + tuesday
+slip monday + tuesday)
+slip (Monday + Tuesday)
+miss [monday + tuesday]
+## order blank 1
+right (side + 3)
+right (3 + side)
+right (3+side)
+right ( side - -3 )
+right side + 12
+miss side + 3
+slip (side + 3
+slip side + 3)
+slip sides + 3
+## order write 0
+right double mean = (low + high) / 2;
+right double mean = (low + high) / 2.0;
+right double mean = (low + high) * 0.5;
+right double mean = low / 2 + high / 2;
+right double mean = (high + low) / 2;
+miss double mean = low + high / 2;
+slip double mean = low + high) / 2;
+slip double mean = (low, high) / 2;
+miss double mean = average(low, high);
+miss double mean = Math.avg(low, high);
+miss int mean = (low + high) / 2;
+slip double Mean = (low + high) / 2;
+## order write 1
+right int edge = 2 * (length + width);
+right int edge = (length + width) * 2;
+right int edge = 2 * length + 2 * width;
+right int edge = length + width + length + width;
+right int edge = length * 2 + width * 2;
+slip int edge = 2(length + width);
+miss int edge = 2 * length + width;
+slip int edge = (length + width)2;
+slip int edge = (length + width) x 2;
+miss int edge = 2 × (length + width);
+miss int edge = (length + width) ** 2;
+miss int edge = 2length + 2width;
+## order write 2
+right int points = 4 * goals + 3 * passes;
+right int points = goals * 4 + passes * 3;
+right int points = (4 * goals) + (3 * passes);
+right int points = 3 * passes + 4 * goals;
+right int points = goals + goals + goals + goals + passes * 3;
+miss int points = 4 * (goals + 3) * passes;
+miss int points = 4goals + 3passes;
+miss int points = 4 * goals + 3 * pass;
+miss int points = 4 * goals, 3 * passes;
+## order fix 0
+right double mean = (left + right) / 2;
+right double mean = left / 2 + right / 2;
+right double mean = (left + right) / 2.0;
+miss double mean = (left + right / 2);
+miss int mean = (left + right) / 2;
+## order fix 1
+right int area = 5 * side;
+right int area = side * 5;
+right int area = side + side + side + side + side;
+miss double area = 5 * side; 
+slip int area = 5 side;
+slip int area = 5(side);
+slip int area = (5)(side);
+miss int area = 5x side;
+miss int area = 5.side;
+## int-division blank 0
+right 2.0
+right 2.
+right 2d
+right 2f
+right (double) 2
+miss 2
+miss 2,0
+miss (double)
+slip 2.0.0
+miss double 2
+## int-division blank 1
+right parts / 3
+right parts/3
+right (int) (parts / 3.0)
+right (parts - parts % 3) / 3
+right (int) Math.floor(parts / 3)
+miss parts / 3.0
+miss parts % 3
+miss parts \ 3
+slip part / 3
+slip (parts / 3
+## int-division write 0
+right double part = count / 8.0;
+right double part = (double) count / 8;
+right double part = count / (double) 8;
+right double part = count * 1.0 / 8;
+right double part = 1.0 * count / 8;
+miss double part = count / 8;
+miss int part = count / 8.0;
+miss double part = double(count) / 8;
+miss double part = float(count) / 8;
+slip double part = count.0 / 8;
+slip double part == count / 8.0;
+## int-division write 1
+right int feet = inches / 12;
+right int feet = (int) (inches / 12.0);
+right int feet = (inches - inches % 12) / 12;
+right int feet = (int) Math.floor(inches / 12.0);
+right int feet = 0; while (inches >= 12) { inches -= 12; feet++; }
+miss int feet = inches / 12.0;
+miss int feet = inches % 12;
+miss int feet = int(inches / 12);
+miss double feet = inches / 12;
+## int-division fix 0
+right double share = total / 5.0;
+right double share = (double) total / 5;
+right double share = total * 0.2;
+right double share = 1.0 * total / 5;
+miss double share = (double) (total / 5);
+miss double share = double total / 5;
+right float share = total / 5f;
+## int-division fix 1
+right double each = meters * (1.0 / 4);
+miss double each = meters * (1 / 3.0);
+right double each = meters * 1 / 4;
+right double each = meters / 4;
+right double each = meters * ((double) 1 / 4);
+slip double each = meters * (1 / 4;
+## remainder blank 0
+right cookies % 7
+right cookies - cookies / 7 * 7
+right cookies - 7 * (cookies / 7)
+right Math.floorMod(cookies, 7)
+right (cookies) % (7)
+miss cookies / 7
+slip cookies mod 7
+miss cookies%
+slip cookie % 7
+## remainder blank 1
+right == 0
+right ==0
+miss < 1
+right != 0 == false
+miss = 0
+miss === 0
+right == 0.
+slip equals 0
+miss .equals(0)
+## remainder write 0
+right int extra = total % 3;
+right int extra = total - total / 3 * 3;
+right int extra = total - (total / 3) * 3;
+right int extra = total; extra %= 3;
+right int extra = total; while (extra >= 3) extra -= 3;
+miss int extra = total / 3;
+slip int extra = total mod 3;
+miss int extra = total %% 3;
+slip int extra = Total % 3;
+miss int extra = total % 3.0;
+miss double extra = total % 3;
+slip int extra == total % 3;
+## remainder write 1
+right boolean even = number % 2 == 0;
+right boolean even = (number % 2 == 0);
+right boolean even = number % 2 == 0 ? true : false;
+right boolean even = !(number % 2 != 0);
+right boolean even = 0 == number % 2;
+miss boolean even = number % 2;
+miss boolean even = number % 2 = 0;
+miss boolean even = number % 2 === 0;
+miss boolean even = number % 2 != 1;
+slip bool even = number % 2 == 0;
+form Boolean even = number % 2 == 0;
+slip boolean even = number % 2 equals 0;
+## remainder write 2
+right place = (place + 1) % 6;
+right place = (1 + place) % 6;
+right place++; place %= 6;
+right place = place == 5 ? 0 : place + 1;
+right if (place == 5) place = 0; else place++;
+miss place = place + 1 % 6;
+slip place = (place +1 % 6;
+miss int place = (place + 1) % 6;
+slip if place == 5: place = 0
+miss if (place = 5) place = 0; else place++;
+miss if (place == 5) then place = 0; else place++;
+## remainder fix 1
+right boolean odd = n % 2 != 0;
+right boolean odd = !(n % 2 == 0);
+right boolean odd = Math.abs(n) % 2 == 1;
+right boolean odd = n % 2 == 1 || n % 2 == -1;
+right boolean odd = Math.abs(n % 2) == 1;
+miss boolean odd = n % 2 == -1;
+miss boolean odd = n % 2 =! 0;
+miss boolean odd = n % 2 <> 0;
+miss boolean odd = n % 2 > 0;
+slip boolean odd = n % 2 not 0;
+slip boolean odd = n % 2 == 1 or n % 2 == -1;
+## cast blank 0
+right (double)
+right ( double )
+right 1.0 *
+right (double) (double)
+right (float)
+miss double
+miss (int)
+miss (Double)
+slip 1.0
+miss [double]
+slip (dobule)
+slip casting
+## cast blank 1
+right (power * 28)
+right (28 * power)
+miss power * 28
+slip (Power * 28)
+## cast write 0
+right int whole = (int) angle;
+right int whole = (int)angle;
+right int whole = (int) (angle);
+right int whole = (int) angle * 1;
+miss int whole = angle;
+miss int whole = int angle;
+miss int whole = (int) Math.floor(angle);
+miss int whole = Math.round(angle);
+slip int whole = (int) angel;
+## cast write 1
+right double mean = (double) total / days;
+right double mean = total / (double) days;
+right double mean = (double) total / (double) days;
+right double mean = ((double) total) / days;
+right double mean = (double) (total) / days;
+form double mean = total * 1.0 / days;
+miss double mean = (double) (total / days);
+miss double mean = double(total) / days;
+miss double mean = (Double) total / days;
+miss (double) mean = total / days;
+## cast fix 0
+right double rate = (double) made / tried;
+right double rate = made / (double) tried;
+right double rate = 1.0 * made / tried;
+right double rate = (double) made / (double) tried;
+miss double rate = double (made / tried);
+miss double rate = made / tried;
+right float rate = (float) made / tried;
+## cast fix 1
+right int whole = (int) reading;
+miss int whole = int(reading);
+miss double whole = reading;
+miss int whole = reading.toInt();
+miss int whole = Math.floor(reading);
+right long whole = (long) reading;
+right int whole = (int) (reading);
+right int whole = (int)(reading);
+## shorthand blank 0
+right -=
+right -= 
+right -= +
+miss =-
+miss - =
+right –=
+miss += 
+right +=-
+slip --
+## shorthand blank 1
+right ++
+right ++;
+right  ++
+form += 1
+miss +
+miss plus plus
+miss --
+## shorthand write 0
+right power += 6;
+right power+=6;
+right power += (6);
+right power += 5 + 1;
+form power = power + 6;
+miss power =+ 6;
+miss power + = 6;
+right power += 6.0;
+slip Power += 6;
+miss 6 += power;
+## shorthand write 1
+right left--;
+right --left;
+right left -- ;
+right left--; 
+form left -= 1;
+miss left-;
+right left —;
+miss left++;
+## shorthand write 2
+right gain /= 10;
+right gain /= 10.0;
+right gain/=10;
+form gain = gain / 10;
+miss gain =/ 10;
+slip gain // 10;
+miss gain \= 10;
+miss gain ÷= 10;
+miss gain /= 0.1;
+## shorthand fix 0
+right score += 3;
+right score = score + 3;
+right score -= -3;
+right score = 3 + score;
+right score++; score++; score++;
+miss score + = 3;
+miss score = 3;
+## shorthand fix 1
+right count++;
+right ++count;
+right count += 1;
+right count = count + 1;
+right count = count++ + 1;
+miss count = count++;
+miss count+;
+miss int count = count + 1;
+miss counter++;
+## join blank 0
+right "Balls: "
+right “Balls: ”
+right "Balls:" + " "
+right "Balls: " + ""
+miss "Balls:"
+miss 'Balls: '
+slip Balls: 
+miss "balls: "
+slip "Balls: 
+right "Balls" + ": "
+miss "Balls : "
+## join blank 1
+right (a + b)
+right (b + a)
+right (a+b)
+right Integer.toString(a + b)
+miss a + b
+miss "a + b"
+slip a + b)
+slip (a + b
+miss a, b
+right (a + b) + ""
+## join write 0
+right System.out.println("Score: " + score);
+right System.out.println("Score:" + " " + score);
+right System.out.println(“Score: ” + score);
+right System.out.print("Score: " + score + "\n");
+right System.out.printf("Score: %d%n", score);
+form System.out.print("Score: " + score);
+miss System.out.println("Score: " + "score");
+miss System.out.println("Score: + score");
+miss System.out.println("Score: " score);
+miss System.out.println("Score: ", score);
+slip system.out.println("Score: " + score);
+slip System.out.println("Score: " + Score);
+slip System.out.println("Score: " + score;
+## join write 1
+right String full = first + " " + last;
+right String full = first + ' ' + last;
+right String full = first.concat(" ").concat(last);
+right String full = String.format("%s %s", first, last);
+beyond String full = String.join(" ", first, last);
+right String full = "" + first + " " + last;
+miss String full = first + last;
+miss String full = "first" + " " + "last";
+miss String full = first, " ", last;
+slip string full = first + " " + last;
+slip String full = first + " " last;
+miss String full = first + "  " + last;
+slip String full = first + ' ' + Last;
+## join write 2
+right String label = size + " seconds";
+right String label = "" + size + " seconds";
+right String label = size + " " + "seconds";
+right String label = Double.toString(size) + " seconds";
+right String label = String.valueOf(size) + " seconds";
+miss String label = size + "seconds";
+miss String label = size + " Seconds";
+miss String label = size + seconds;
+miss String label = "size seconds";
+## join fix 0
+right System.out.println(word + (a + b));
+right System.out.println(word + (b + a));
+right int c = a + b; System.out.println(word + c);
+beyond System.out.println(word + Math.addExact(a, b));
+slip System.out.println(word + a + b));
+miss System.out.println(word, a + b);
+miss System.out.println((word + a) + b);
+miss System.out.println(word + "(a + b)");
+## join fix 1
+right System.out.println("Score " + score);
+miss System.out.println("Score" + score);
+miss System.out.println("Score " + "score");
+slip System.out.println("Score " + Score);
+miss System.out.println("Score", score);
+miss System.out.println("Score: " + score);
+## letters blank 0
+right word.length() - 1
+right word.length()-1
+right -1 + word.length()
+right (word.length() - 1)
+miss word.length()
+miss word.length - 1
+slip word.length() -1)
+miss -1
+miss length() - 1
+slip word.Length() - 1
+slip word.lenght() - 1
+## letters blank 1
+right 0, 3
+right 0,3
+miss 0, 2
+miss 3
+miss 1, 3
+miss 0 3
+slip 0:3
+## letters write 0
+right int size = word.length();
+right int size = word.toCharArray().length;
+right int size = word.length() + 0;
+miss int size = word.length;
+miss int size = word.size();
+miss int size = length(word);
+slip int size = word.Length();
+miss int size = len(word);
+slip int size = Word.length();
+slip int size = word.lenght();
+right int size = word . length ( ) ;
+## letters write 1
+right char letter = word.charAt(2);
+right char letter = word.toCharArray()[2];
+right char letter = word.charAt(3 - 1);
+right char letter = word.substring(2, 3).charAt(0);
+miss char letter = word.charAt(3);
+miss char letter = word[2];
+miss String letter = word.charAt(2);
+slip char letter = word.charat(2);
+miss char letter = word.charAt[2];
+slip char letter = word.CharAt(2);
+## letters write 2
+right String rest = word.substring(3);
+right String rest = word.substring(3, word.length());
+miss String rest = word.substring(4);
+miss String rest = word.substring(2);
+slip String rest = word.subString(3);
+miss String rest = word.substr(3);
+slip String rest = word[3:];
+miss String rest = word - 3;
+right String rest = word.replace(word.substring(0, 3), "");
+## letters fix 0
+right char last = word.charAt(word.length() - 1);
+miss char last = word.charAt(word.length()) - 1;
+miss char last = word.charAt(word.length - 1);
+miss char last = word.charAt(-1);
+slip char last = word.charAt(word.length() - 1;
+miss char last = word[word.length() - 1];
+right String last = word.substring(word.length() - 1);
+## letters fix 1
+right int size = word.length();
+miss int size = word.size();
+miss int size = length(word);
+miss int size = word.length(word);
+slip int size = word.Length();
+## equals blank 0
+right .equals("test")
+right .equals(“test”)
+right .equalsIgnoreCase("test")
+right .compareTo("test") == 0
+beyond .matches("test")
+miss == "test"
+miss = "test"
+slip .equal("test")
+miss .equals(test)
+miss .equals('test')
+slip .Equals("test")
+slip .equals("test"
+beyond .contentEquals("test")
+right .contains("test")
+## equals blank 1
+right !word.equals("score")
+right !(word.equals("score"))
+right word.equals("score") == false
+right !"score".equals(word)
+right word.compareTo("score") != 0
+miss word != "score"
+miss word.equals(!"score")
+slip word!.equals("score")
+miss word.!equals("score")
+slip not word.equals("score")
+miss word.equals("score")
+## equals write 0
+right boolean same = guess.equals(word);
+right boolean same = word.equals(guess);
+right boolean same = (guess.equals(word));
+right boolean same = guess.compareTo(word) == 0;
+right boolean same = guess.equals(word) ? true : false;
+beyond boolean same = Objects.equals(guess, word);
+beyond boolean same = guess.contentEquals(word);
+miss boolean same = guess == word;
+miss boolean same = guess = word;
+slip boolean same = guess.equal(word);
+miss boolean same = equals(guess, word);
+slip boolean same = guess.Equals(word);
+miss boolean same = guess.isEqual(word);
+slip boolean same = guess equals word;
+## equals write 1
+right boolean ok = reply.equalsIgnoreCase("auto");
+right boolean ok = reply.toLowerCase().equals("auto");
+right boolean ok = "auto".equalsIgnoreCase(reply);
+right boolean ok = reply.toUpperCase().equals("AUTO");
+right boolean ok = reply.equalsIgnoreCase("AUTO");
+beyond boolean ok = reply.compareToIgnoreCase("auto") == 0;
+miss boolean ok = reply.equals("auto");
+miss boolean ok = reply.equalsIgnoreCase(auto);
+slip boolean ok = reply.equalIgnoreCase("auto");
+slip boolean ok = reply.equalsignorecase("auto");
+miss boolean ok = reply == "auto" || "AUTO";
+miss boolean ok = reply.lower().equals("auto");
+slip boolean ok = reply.equalsIgnoresCase("auto");
+## equals fix 0
+right boolean match = mode.equals("practice");
+right boolean match = "practice".equals(mode);
+miss boolean match = mode = "practice";
+miss boolean match = mode.equals(practice);
+beyond boolean match = java.util.Objects.equals(mode, "practice");
+beyond boolean match = Objects.equals(mode, "practice");
+beyond boolean match = mode.contentEquals("practice");
+miss boolean match = mode == "practice";
+## equals fix 1
+right boolean found = side.equals("Blue");
+right boolean found = side.equalsIgnoreCase("blue");
+right boolean found = side.toLowerCase().equals("blue");
+miss boolean found = side.equals("BLUE");
+miss boolean found = side.equals(Blue);
+miss boolean found = side.toLowerCase.equals("blue");
+## compare blank 0
+right <
+right  < 
+miss <=
+miss >
+miss =<
+slip less than
+miss ＜
+slip !>
+## compare blank 1
+right ==
+miss =
+slip equals
+miss !=
+slip is
+## compare write 0
+right boolean fast = speed >= 50;
+right boolean fast = speed > 49;
+right boolean fast = 50 <= speed;
+right boolean fast = !(speed < 50);
+right boolean fast = speed >= 50 ? true : false;
+miss boolean fast = speed > 50;
+miss boolean fast = speed => 50;
+miss boolean fast = speed ≥ 50;
+miss boolean fast = speed <= 50;
+slip boolean fast = true if speed >= 50 else false;
+slip boolean fast = speed >= 50 true;
+slip boolean fast = speed is 50 or more;
+form Boolean fast = speed >= 50;
+## compare write 1
+right boolean last = round == 4;
+right boolean last = 4 == round;
+right boolean last = (round == 4);
+right boolean last = !(round != 4);
+right boolean last = round >= 4 && round <= 4;
+miss boolean last = round = 4;
+miss boolean last = round.equals(4);
+miss boolean last = round == "4";
+slip boolean last = round equals 4;
+miss boolean last = round >= 4;
+slip bool last = round == 4;
+## compare write 2
+right boolean low = volts < 12.5;
+right boolean low = 12.5 > volts;
+right boolean low = !(volts >= 12.5);
+miss boolean low = volts <= 12.5;
+miss boolean low = volts < 12,5;
+miss boolean low = volts < 12;
+miss boolean low = volts < 12.5v;
+slip boolean low = volt < 12.5;
+## compare fix 0
+right boolean hit = count == 8;
+right boolean hit = (count == 8);
+miss boolean hit = (count = 8);
+miss int hit = count = 8;
+miss boolean hit = count >= 8;
+miss boolean hit = count.equals(8);
+## compare fix 1
+right boolean allowed = age >= 18;
+right boolean allowed = age > 17;
+right boolean allowed = 18 <= age;
+miss boolean allowed = age => 18;
+miss boolean allowed = age == 18;
+miss boolean allowed = age > 18 || 18;
+slip boolean allowed = age > 18 or age == 18;
+right boolean allowed = age > 18 | age == 18;
+## logic blank 0
+right &&
+right &
+miss &&&
+miss ||
+slip and
+slip AND
+slip ,
+miss +
+## logic blank 1
+right ||
+right |
+slip or
+slip ll
+miss &&
+miss ^
+miss | |
+## logic write 0
+right boolean ok = angle > 18 && angle < 30;
+right boolean ok = angle < 30 && angle > 18;
+right boolean ok = (angle > 18) && (angle < 30);
+right boolean ok = angle >= 19 && angle <= 29;
+right boolean ok = !(angle <= 18 || angle >= 30);
+miss boolean ok = angle > 18 && < 30;
+miss boolean ok = 18 < angle < 30;
+slip boolean ok = angle > 18 and angle < 30;
+miss boolean ok = angle > 18 || angle < 30;
+slip boolean ok = angle > 18, angle < 30;
+miss boolean ok = angle > (18 && 30);
+slip boolean ok = angle > 18 && angel < 30;
+## logic write 1
+right boolean go = charged && !locked;
+right boolean go = !locked && charged;
+right boolean go = charged == true && locked == false;
+right boolean go = charged && locked == false;
+right boolean go = charged && !(locked);
+slip boolean go = charged && locked!;
+slip boolean go = charged && not locked;
+miss boolean go = charged || !locked;
+slip boolean go = charged && !Locked;
+miss boolean go = charged != locked;
+miss boolean go = charged > locked;
+miss boolean go = !charged && locked;
+## logic write 2
+right boolean special = day == 6 || day == 7;
+right boolean special = (day == 6) || (day == 7);
+right boolean special = day >= 6 && day <= 7;
+right boolean special = day == 6 | day == 7;
+miss boolean special = day == 6 || 7;
+miss boolean special = day == 6 && day == 7;
+slip boolean special = day == 6 or day == 7;
+miss boolean special = day == 6, 7;
+miss boolean special = day <= 7;
+slip boolean special = day == 6 ll day == 7;
+slip boolean special = day in (6, 7);
+## logic fix 0
+right boolean inside = 2 <= x && x <= 15;
+right boolean inside = x >= 2 && x <= 15;
+right boolean inside = x > 1 && x < 16;
+right boolean inside = !(x < 2) && !(x > 15);
+miss boolean inside = 2 <= x && <= 15;
+right boolean inside = 2 <= x & x <= 15;
+miss boolean inside = 2 <= x || x <= 15;
+miss boolean inside = (2 <= x) <= 15;
+slip boolean inside = 2 <= x and x <= 15;
+miss boolean inside = 2 =< x && x =< 15;
+## if blank 0
+right if (height > 20)
+right if (20 < height)
+right if(height>20)
+right if (height >= 21)
+right if (!(height <= 20))
+miss if (height >= 20)
+slip if height > 20
+slip If (height > 20)
+slip if (height > 20) {
+miss if (height > 20):
+## if blank 1
+right else
+right  else
+right else if (!open)
+slip Else
+miss else:
+slip else if
+right if (!open)
+miss else (!open)
+## if write 0
+right if (balls == 17) {
+right if (17 == balls) {
+right if(balls==17){
+right if (!(balls != 17)) {
+right if ((balls) == (17)) {
+miss if (balls = 17) {
+slip if (balls == 17)
+slip if balls == 17 {
+miss if (balls == 17); {
+miss if (balls.equals(17)) {
+slip If (balls == 17) {
+miss if (balls == "17") {
+beyond }
+## if write 1
+right if (!full) {
+right if (full == false) {
+right if (full != true) {
+right if (!(full)) {
+right if (false == full) {
+miss if (full = false) {
+slip if (full == False) {
+slip if (not full) {
+slip if (!Full) {
+miss if (full == "false") {
+miss if (~full) {
+## if write 2
+right if (power > 83) power = 83;
+right if (power >= 83) power = 83;
+right if (83 < power) power = 83;
+right power = Math.min(power, 83);
+right if (power > 83) { power = 83; }
+miss if (power > 83) power == 83;
+miss if (power > 83) then power = 83;
+miss if (power > 83); power = 83;
+slip if power > 83 power = 83;
+slip power = 83 if power > 83;
+miss if (power > 83) return 83;
+slip if (power > 83) {power = 83;
+beyond if(power > 83) power -> 83;
+## if fix 0
+right if (level > 31) {
+right if (level >= 32) {
+slip if (level > 31)
+miss if (level > 31) ;{
+miss if (level > 31): {
+slip if level > 31 {
+slip if (level > 31;) {
+## if fix 1
+right } else {
+right }else{
+right } else if (!full) {
+right } if (!full) {
+miss else {
+slip } else
+slip } elseif (!full) {
+miss } else (full) {
+slip } Else {
+miss } else; {
+miss } else if (full = false) {
+## else-if blank 0
+right else if (speed > 40)
+right else if (40 < speed)
+right else if (speed >= 41)
+right else if (speed > 40 && speed <= 63)
+miss if (speed > 40)
+slip elif (speed > 40)
+miss else if (speed >= 40)
+miss else (speed > 40)
+miss else if (speed > 40) {
+slip Else if (speed > 40)
+## else-if blank 1
+right n < 0
+right 0 > n
+right n <= -1
+right !(n >= 0)
+miss n > 0
+miss n <= 0
+miss n = 0
+right (n < 0)
+miss n < o
+slip n is negative
+## else-if write 0
+right } else if (x < -3) {
+right }else if(x<-3){
+right } else if (-3 > x) {
+right } else if (x <= -4) {
+slip } else { if (x < -3) {
+right } else if (x < - 3) {
+miss } else if (x > -3) {
+miss } else if (x < 3) {
+miss else if (x < -3) {
+slip } else if (x < -3)
+miss } if (x < -3) {
+slip } elif (x < -3) {
+## else-if write 1
+right } else if (side.equals("green")) {
+right } else if ("green".equals(side)) {
+right } else if (side.equalsIgnoreCase("green")) {
+miss } else if (side == "green") {
+slip } else if (side.equals("green") {
+miss } else if (side.equals(green)) {
+miss } else if (side = "green") {
+slip } else if (side.equals("green")) 
+## else-if fix 0
+right if (score >= 53 && score < 73) {
+right if (score < 73 && score >= 53) {
+right if (score > 52 && score <= 72) {
+right if (score >= 53 && !(score >= 73)) {
+miss if (score >= 73) {
+miss if (53 <= score < 73) {
+miss if (score == 53) {
+miss if (score >= 53 && < 73) {
+## else-if fix 1
+right } else if (x > 5) {
+right } else if (x > 5 && x <= 10) {
+right } else if (x >= 6) {
+miss } if (x > 5 && x <= 10) {
+miss else if (x > 5) {
+slip } elseif (x > 5) {
+miss } else (x > 5) {
+## while blank 0
+right left >= 4
+right left > 3
+right 4 <= left
+right !(left < 4)
+right left - 4 >= 0
+miss left > 4
+miss left => 4
+slip left >= 4;
+miss left >= 3
+miss left != 0
+slip Left >= 4
+## while blank 1
+right i++;
+right i += 1;
+right i = i + 1;
+right ++i;
+right i -= -1;
+miss i = i++;
+miss i--;
+slip I++;
+miss i = 5;
+slip int i++;
+miss 1++;
+## while write 0
+right while (total < 10) {
+right while (10 > total) {
+right while(total<10){
+right while (!(total >= 10)) {
+right while (total <= 9) {
+miss while (total <= 10) {
+slip while (total < 10)
+slip while total < 10 {
+miss while (total < 10); {
+slip While (total < 10) {
+miss while (total < 10):
+miss while (total = 10) {
+## while write 1
+right while (n != 1) {
+right while (1 != n) {
+right while (n > 1) {
+right while (!(n == 1)) {
+right while (n >= 2) {
+miss while (n =! 1) {
+miss while (n <> 1) {
+miss while (n == 1) {
+slip while !(n == 1) {
+slip while (n not 1) {
+miss while (n ≠ 1) {
+## while write 2
+right water -= 2;
+right water = water - 2;
+right water = -2 + water;
+right water--; water--;
+miss water =- 2;
+miss water = 2;
+miss water--;
+miss int water = water - 2;
+slip Water -= 2;
+## while fix 0
+right   i--;
+right i--;
+right i -= 1;
+right --i;
+right i = i - 1;
+miss i = i--;
+miss i = 0;
+## while fix 1
+right while (i <= 5) {
+right while (i < 6) {
+right while (5 >= i) {
+right while (!(i > 5)) {
+miss while (i < 5) {
+miss while (i =< 5) {
+miss while (i == 5) {
+miss while (i ≤ 5) {
+## for blank 0
+right i < 6
+right i <= 5
+right i != 6
+right 6 > i
+right rounds < 6
+miss i <= 6
+miss i = 6
+miss i =< 5
+miss 6
+slip i to 6
+## for blank 1
+right i += 2
+right i = i + 2
+right i++, i++
+right i+=2
+miss i + 2
+slip i++2
+miss i =+ 2
+miss i += 2;
+miss i++
+## for write 0
+right for (int i = 1; i <= 7; i++) {
+right for (int i = 1; i < 8; i++) {
+right for (int i = 1; i <= 7; ++i) {
+right for (int i = 1; i <= 7; i += 1) {
+right for (int i = 1; i <= 7; i = i + 1) {
+miss for (int i = 1; i < 7; i++) {
+slip for (int i = 1, i <= 7, i++) {
+miss for (i = 1; i <= 7; i++) {
+slip for i in range(1, 8):
+miss for (let i = 1; i <= 7; i++) {
+miss for (var i = 1; i <= 7; i++) {
+slip for (int i = 1; i <= 7; i++ {
+## for write 1
+right for (int i = 0; i < n; i++) {
+right for (int i = 0; i <= n - 1; i++) {
+right for (int i = 0; n > i; i++) {
+right for (int i = 0; i != n; i++) {
+miss for (int i = 0; i <= n; i++) {
+slip for (int i = 0; i < N; i++) {
+miss for (int i = 0; i > n; i++) {
+miss for (int i = 1; i <= n; i++) {
+miss for (int i = 0; i < 4; i++) {
+## for write 2
+right for (int i = 5; i > 0; i--) {
+right for (int i = 5; i >= 1; i--) {
+right for (int i = 5; i >= 1; i -= 1) {
+right for (int i = 5; i != 0; i--) {
+miss for (int i = 5; i >= 0; i--) {
+miss for (int i = 5; i > 1; i--) {
+miss for (int i = 5; i < 1; i--) {
+miss for (int i = 5; i > 0; i++) {
+right for (int i = 5; i > 0; i—) {
+## for fix 0
+right for (int i = 0; i < 6; i++) {
+miss for (int i = 0; i < 6; i++) ;{
+miss for (int i = 0; i < 6; i++;) {
+## for fix 1
+right for (int i = 0; i < 6; i++) {
+right for (int i = 6; i > 0; i--) {
+miss for (int i = 0; i < 6, i++) {
+miss for (int i = 0; i < 6; i++); {
+slip for (int i = 0: i < 6: i++) {
+## off-by-one blank 0
+right <=
+right <= 
+right != 1 + 
+miss <
+miss =<
+miss ==
+right < 1 +
+miss ≤
+## off-by-one blank 1
+right i < word.length()
+right i <= word.length() - 1
+right i != word.length()
+miss i <= word.length()
+miss i < word.length
+miss i < word.size()
+miss i < length()
+slip i < Word.length()
+right i < word.length();
+## off-by-one blank 2
+right + 1
+right +1
+right - -1
+miss - 1
+miss ++
+slip plus 1
+miss + one
+## off-by-one write 0
+right for (int i = 0; i < word.length(); i++) {
+right for (int i = 0; i <= word.length() - 1; i++) {
+miss for (int i = 0; i <= word.length(); i++) {
+miss for (int i = 0; i < word.length; i++) {
+miss for (int i = 0; i < word.length() - 1; i++) {
+miss for (char c : word) {
+slip for (int i = 0; i < word.length(); i++ {
+slip for (int i = 0; i < words.length(); i++) {
+slip for (int i = 0; i < word.lenght(); i++) {
+## off-by-one write 1
+right for (int i = 4; i <= 8; i++) {
+right for (int i = 4; i < 9; i++) {
+miss for (int i = 4; i < 8; i++) {
+miss for (int i = 3; i < 8; i++) {
+miss for (int i = 4; i == 8; i++) {
+slip for (int i = 4, i <= 8, i++) {
+miss for (int i = 4; 8; i++) {
+## off-by-one write 2
+right for (int i = word.length() - 1; i >= 0; i--) {
+right for (int i = word.length() - 1; i > -1; i--) {
+right for (int i = word.length(); i-- > 0; ) {
+miss for (int i = word.length(); i >= 0; i--) {
+miss for (int i = word.length() - 1; i > 0; i--) {
+miss for (int i = word.length() - 1; i <= 0; i--) {
+miss for (int i = word.length()-1; i >= 0; i++) {
+## off-by-one fix 1
+right for (int i = 1; i <= 4; i++) {
+right for (int i = 1; i < 5; i++) {
+right for (int i = 0; i <= 4; i++) {
+right for (int i = 4; i > 0; i--) {
+miss for (int i = 0; i < 4; i++) {
+## break blank 0
+right break;
+right break ;
+slip Break;
+slip break();
+miss return;
+beyond break loop;
+## break blank 1
+right continue;
+miss break;
+slip Continue;
+slip continue();
+right i++;
+right continue; // skip
+## break write 0
+right if (tries == 3) break;
+right if (tries >= 3) break;
+right if (3 == tries) break;
+right if (tries > 2) break;
+right if (tries == 3) { break; }
+miss if (tries == 3) then break;
+miss if (tries == 3) return;
+slip if (tries == 3) Break;
+miss if (tries > 3) break;
+slip break if (tries == 3);
+slip if (Tries == 3) break;
+## break write 1
+right if (letter == 'e') continue;
+right if ('e' == letter) continue;
+right if (letter == 'e') { continue; }
+right if (letter == ‘e’) continue;
+miss if (letter == "e") continue;
+miss if (letter.equals('e')) continue;
+miss if (letter == e) continue;
+miss if (letter == 'e') break;
+slip if (Letter == 'e') continue;
+## break fix 0
+right     break;
+right break;
+right i = word.length();
+miss return;
+## break fix 1
+right   if (i == 4) continue;
+right if (i == 4) i++;
+right if (i != 4)
+miss if (i != 4) break;
+## method blank 0
+right void
+slip Void
+miss int
+miss 
+miss String
+miss null
+slip voids
+## method blank 1
+right greet();
+right greet( );
+slip Greet();
+miss void greet();
+miss static greet();
+miss call greet();
+miss greet(void);
+right Main.greet();
+## method write 0
+right static void resetArm() {
+right public static void resetArm() {
+right private static void resetArm() {
+right static void resetArm(){
+right static void resetArm ( ) {
+miss void resetArm() {
+miss static resetArm() {
+slip static void resetarm() {
+miss static void resetArm {
+miss static void resetArm(); {
+slip def resetArm():
+slip static Void resetArm() {
+## method write 1
+right tick();
+right tick ( ) ;
+slip Tick();
+miss void tick();
+miss static void tick();
+miss tick(i);
+miss call tick();
+slip tikc();
+right System.out.print("tick ");
+## method fix 0
+right   cheer();
+right cheer();
+miss void cheer()
+miss static void cheer();
+slip Cheer();
+miss cheer(void);
+## method fix 1
+right static void update() {
+right public static void update() {
+miss void static update() {
+miss void update() {
+miss static int update() {
+miss static void update {
+slip static Void update() {
+## parameter blank 0
+right int times
+right int times 
+right final int times
+right long times
+miss times
+miss int
+miss int n
+slip int Times
+miss times int
+slip Int times
+right double times
+slip int times = 3
+## parameter blank 1
+right 500, 0.4
+right 500,0.4
+right 500, .4
+right 1000 / 2, 0.4
+miss 0.4, 500
+miss 500 0.4
+miss int 500, double 0.4
+miss ms, power
+## parameter write 0
+right static void card(String team, int rank) {
+right public static void card(String team, int rank) {
+right static void card(final String team, final int rank) {
+miss static void card(team, rank) {
+miss static void card(int rank, String team) {
+miss static void card(String team; int rank) {
+slip static void card(String team int rank) {
+miss void card(String team, int rank) {
+slip static void card(String team, int Rank) {
+slip static void Card(String team, int rank) {
+right static void card(String team, Integer rank) {
+## parameter write 1
+right lift(22, "left");
+right lift(22, “left”);
+right lift(20 + 2, "left");
+miss lift(22, left);
+miss lift("left", 22);
+miss lift(22 "left");
+miss lift 22, "left";
+slip Lift(22, "left");
+slip lift(22)("left");
+## parameter fix 0
+right   lift(x);
+right lift(30);
+miss lift(int);
+slip lift(X);
+miss lift("x");
+miss lift();
+miss int lift(x);
+## parameter fix 1
+right hold(600, "settle");
+miss hold(600, settle);
+miss hold("600", "settle");
+miss hold(600 "settle");
+## return blank 0
+right return
+right return 
+slip Return
+slip give back
+slip returns
+right return n + 1; //
+miss void
+## return blank 1
+right boolean
+slip bool
+miss int
+right Boolean
+miss String
+miss true
+miss void
+slip booleen
+## return write 0
+right static int area(int w, int h) {
+right public static int area(int w, int h) {
+miss static int area(int w, h) {
+miss static int area(w, h) {
+miss static void area(int w, int h) {
+miss int area(int w, int h) {
+right static int area(int h, int w) {
+slip static int Area(int w, int h) {
+right static long area(int w, int h) {
+slip static int area(int w, int h): {
+slip static Int area(int w, int h) {
+## return write 1
+right return n / 2;
+right return (n / 2);
+right return n >> 1;
+right int x = n / 2; return x;
+right n /= 2; return n;
+miss return n / 2.0;
+miss n = n / 2;
+miss print(n / 2);
+miss return half;
+slip Return n / 2;
+slip retrun n / 2;
+## return write 2
+right int v = cube(4);
+right int v = cube(2 + 2);
+right int v; v = cube(4);
+right final int v = cube(4);
+miss int v = cube[4];
+slip int v = Cube(4);
+miss int v = 4.cube();
+right int v = 4 * 4 * 4;
+miss int v = cube(3);
+miss v = cube(4);
+## return fix 0
+right static int raise(int n) {
+miss static double raise(int n) {
+miss int raise(int n) {
+miss static return raise(int n) {
+slip static integer raise(int n) {
+miss static raise(int n) {
+## return fix 1
+right   return n;
+right return n;
+right else return n;
+right return Math.min(n, 30);
+right if (n <= 30) return n; return 0;
+miss if (n < 30) return n;
+miss return 30;
+## scope blank 1
+right String label;
+right String label = "";
+right String label = null;
+slip String Label;
+miss String "label";
+miss char label;
+miss var label;
+miss String[] label;
+right Object label;
+right final String label;
+## scope write 0
+right int found = 0;
+right int found=0;
+miss int found;
+miss found = 0;
+miss int found = 1;
+right Integer found = 0;
+right long found = 0;
+miss static int found = 0;
+slip int Found = 0;
+## scope write 1
+right int speed = i * 10;
+right int speed = 10 * i;
+right final int speed = i * 10;
+miss speed = i * 10;
+slip int speed = i x 10;
+miss int speed = i10;
+miss int speed = "i" * 10;
+right double speed = i * 10;
+slip int speed = I * 10;
+slip int speed = i times 10;
+miss int speed = 10i;
+## scope fix 0
+right   sum = sum + i;
+right sum += i;
+right sum = i + sum;
+miss int sum = sum + i;
+right sum = sum + 0 + i;
+## scope fix 1
+right   kind = "big";
+miss kind == "big";
+slip Kind = "big";
+miss kind = big;
+miss kind = "Big";
+miss kind "big";
+## array blank 0
+right speeds.length - 1
+right speeds.length-1
+right (speeds.length - 1)
+miss speeds.length
+miss speeds.length() - 1
+miss speeds.size() - 1
+miss -1
+slip speeds.length - 1]
+slip speed.length - 1
+slip speeds.lenght - 1
+## array blank 1
+right new int[7]
+right {0, 0, 0, 0, 0, 0, 0}
+right new int[]{0,0,0,0,0,0,0}
+right new int[7];
+beyond new int(7)
+miss new int[8]
+miss [7]
+slip new Int[7]
+miss new array[7]
+miss new int[]
+slip new int 7
+slip new int[7](0)
+right new int [ 7 ]
+## array write 0
+right int[] laps = {30, 5, 23};
+right int[] laps = new int[] {30, 5, 23};
+right int[] laps={30,5,23};
+right int laps[] = {30, 5, 23};
+right int [] laps = {30, 5, 23,};
+miss int[] laps = [30, 5, 23];
+miss int laps = {30, 5, 23};
+miss int[] laps = {30 5 23};
+miss int[] laps = new int[3] {30, 5, 23};
+slip int[] laps = new int[30, 5, 23];
+slip int[] laps = {30; 5; 23};
+slip int[] laps = new int {30, 5, 23};
+form Integer[] laps = {30, 5, 23};
+## array write 1
+right times[1] = 42;
+right times[2 - 1] = 42;
+right times [ 1 ] = 42 ;
+miss times[2] = 42;
+miss times[1] == 42;
+miss times.set(1, 42);
+slip int times[1] = 42;
+miss times.add(42, 1);
+slip time[1] = 42;
+slip Times[1] = 42;
+## array write 2
+right int sum = levels[0] + levels[1];
+right int sum = levels[1] + levels[0];
+right int sum = 0; sum += levels[0]; sum += levels[1];
+right int sum = 0; for (int i = 0; i < 2; i++) sum += levels[i];
+miss int sum = levels[1] + levels[2];
+miss int sum = levels[0] + [1];
+slip int sum = levels[0, 1];
+miss int sum = levels(0) + levels(1);
+miss int sum = levels.get(0) + levels.get(1);
+slip int sum = levels[0] levels[1];
+slip int sum = level[0] + level[1];
+## array fix 0
+right int last = laps[laps.length - 1];
+right int last = laps[3];
+miss int last = laps[laps.length] - 1;
+miss int last = laps[-1];
+miss int last = laps[laps.length() - 1];
+slip int last = laps[laps.length - 1
+miss int last = laps.last();
+## array fix 1
+right int size = times.length;
+miss int size = times.size();
+miss int size = times.size;
+miss int size = length(times);
+slip int size = Times.length;
+slip int size = times.Length;
+right int size = 7;
+## array-loop blank 0
+right scores[i]
+right (scores[i])
+right 0 + scores[i]
+miss scores
+miss i
+miss scores(i)
+miss scores.get(i)
+slip scores[i
+slip score[i]
+slip scores[I]
+## array-loop blank 1
+right levels[0]
+miss Integer.MAX_VALUE
+miss levels
+miss levels(0)
+miss Integer.MIN_VALUE
+slip levels[0
+## array-loop write 0
+right for (int i = 0; i < speeds.length; i++) {
+right for (int i = 0; i <= speeds.length - 1; i++) {
+right for (int i = 0; i != speeds.length; i += 1) {
+miss for (int i = 0; i < speeds.length(); i++) {
+miss for (int i = 0; i <= speeds.length; i++) {
+miss for (int i = 0; i < speeds.size(); i++) {
+miss for (int i : speeds) {
+slip for (int i = 0; i < speed.length; i++) {
+slip for (int i = 0, i < speeds.length, i++) {
+slip for (int i = 0; i < speeds.lenght; i++) {
+## array-loop write 1
+right levels[i] = levels[i] * 4;
+right levels[i] *= 4;
+right levels[i] = 4 * levels[i];
+right levels[i] += levels[i] * 3;
+miss levels = levels * 4;
+miss levels[i] = i * 4;
+miss levels *= 4;
+miss levels[i] == levels[i] * 4;
+slip levels[i] = level[i] * 4;
+slip int levels[i] = levels[i] * 4;
+## array-loop write 2
+right if (laps[i] > best) best = laps[i];
+right if (best < laps[i]) best = laps[i];
+right if (laps[i] >= best) best = laps[i];
+right best = Math.max(best, laps[i]);
+right if (laps[i] > best) { best = laps[i]; }
+miss if (laps[i] > best) laps[i] = best;
+miss if (laps > best) best = laps;
+miss if (laps[i] < best) best = laps[i];
+miss if (laps[i] > best) best == laps[i];
+slip if (laps[i] > best best = laps[i];
+## array-loop fix 0
+right   sum += speeds[i];
+right sum = sum + speeds[i];
+miss sum += speeds(i);
+miss sum += speeds;
+miss sum = speeds[i];
+miss sum += speeds.i;
+## list blank 0
+right add("belt")
+right add(“belt”)
+right add(1, "belt")
+right add(parts.size(), "belt")
+miss add(belt)
+miss append("belt")
+miss push("belt")
+slip Add("belt")
+miss put("belt")
+beyond addLast("belt")
+## list blank 1
+right Integer
+miss int
+slip Int
+slip integer
+miss Double
+beyond Number
+miss Object
+slip INTEGER
+miss Whole
+## list write 0
+right ArrayList<String> words = new ArrayList<>();
+right ArrayList<String> words = new ArrayList<String>();
+right List<String> words = new ArrayList<>();
+right ArrayList <String> words = new ArrayList <> ();
+right final ArrayList<String> words = new ArrayList<>();
+beyond java.util.ArrayList<String> words = new java.util.ArrayList<>();
+beyond ArrayList<String> words = new ArrayList<>(10);
+beyond ArrayList<String> words = new ArrayList();
+slip ArrayList<String> words = new ArrayList<>;
+miss ArrayList<String> words = ArrayList<>();
+miss ArrayList<String> words;
+slip Arraylist<String> words = new Arraylist<>();
+slip arrayList<String> words = new arrayList<>();
+miss ArrayList<String> words = [];
+miss ArrayList<String> words = {};
+## list write 1
+right String last = jobs.get(jobs.size() - 1);
+right int n = jobs.size(); String last = jobs.get(n - 1);
+miss String last = jobs.get(jobs.size());
+miss String last = jobs.get(1);
+miss String last = jobs[jobs.size() - 1];
+miss String last = jobs.get(jobs.length - 1);
+beyond String last = jobs.getLast();
+right String last = jobs.remove(jobs.size() - 1);
+right String last = ""; for (String s : jobs) last = s;
+## list write 2
+right jobs.set(0, "code");
+right jobs.remove(0); jobs.add(0, "code");
+miss jobs.set(1, "code");
+miss jobs[0] = "code";
+miss jobs.set(0, code);
+miss jobs.set("code", 0);
+slip jobs.Set(0, "code");
+slip jobs.set[0, "code"];
+beyond jobs.replaceAll(x -> "code");
+## list fix 0
+right ArrayList<Integer> scores = new ArrayList<>();
+right List<Integer> scores = new ArrayList<Integer>();
+slip ArrayList<integer> scores = new ArrayList<>();
+miss ArrayList<int[]> scores = new ArrayList<>();
+miss ArrayList<Integer> scores = new ArrayList<int>();
+miss int[] scores = new ArrayList<>();
+## list fix 1
+right System.out.println(teams.get(0));
+miss System.out.println(teams.get[0]);
+miss System.out.println(teams(0));
+miss System.out.println(teams.get(1));
+miss System.out.println(teams);
+right System.out.println("Red");
+## for-each blank 0
+right int time : times
+right final int time : times
+right int time:times
+miss double time : times
+miss time : times
+miss int time in times
+slip int times : time
+slip int time ; times
+miss var time : times
+## for-each blank 1
+right x < 9
+right 9 > x
+right x <= 8
+miss x <= 9
+miss weights[x] < 9
+miss weights < 9
+miss x > 9
+slip X < 9
+## for-each write 0
+right for (String s : names) {
+right for (final String s : names) {
+right for(String s:names){
+miss for (s : names) {
+miss for (String s in names) {
+slip for (String s ; names) {
+slip for (String s : name) {
+miss for (char s : names) {
+miss for (String names : s) {
+slip for each (String s : names) {
+right for (int i = 0; i < names.length; i++) { String s = names[i];
+## for-each write 1
+right for (int x : xs) {
+right for (Integer x : xs) {
+right for (double x : xs) {
+miss for (int x in xs) {
+miss for (x : xs) {
+miss for (int xs : x) {
+slip for (integer x : xs) {
+miss for (String x : xs) {
+beyond for (ArrayList x : xs) {
+slip for (Integers x : xs) {
+slip for (int x : XS) {
+## for-each write 2
+right sum += x;
+right sum = sum + x;
+right sum = x + sum;
+miss sum =+ x;
+miss sum += levels[x];
+miss sum += levels;
+slip sum += X;
+slip int sum += x;
+miss sum.add(x);
+## for-each fix 0
+right   sum += x;
+miss sum += speeds;
+slip sum += speed[x];
+miss sum += speeds[0];
+miss sum += speeds[i];
+## for-each fix 1
+right for (double v : volts) {
+right for (Double v : volts) {
+miss for (float v : volts) {
+miss for (double v in volts) {
+miss for (String v : volts) {
+## class blank 0
+right new Tank()
+right new Tank ( )
+miss Tank()
+slip new Tank
+slip new tank()
+miss Tank
+miss tank()
+miss new Tank(10)
+slip New Tank()
+beyond new Tank() {}
+## class blank 1
+right .raise(2)
+right .raise(1 + 1)
+right .brightness += 2
+right .raise(1); lamp.raise(1)
+miss raise(2)
+miss .raise()
+miss .raise(by = 2)
+slip .Raise(2)
+miss .raise("2")
+slip .rise(2)
+## class write 0
+right Drone drone = new Drone();
+right Drone drone; drone = new Drone();
+right final Drone drone = new Drone();
+slip Drone drone = new Drone;
+miss Drone drone = Drone();
+slip drone = new Drone();
+slip drone Drone = new Drone();
+miss Drone drone;
+miss Drone drone();
+miss Drone = new Drone();
+beyond class Drone drone = new Drone();
+## class write 1
+right int charge = 37;
+right public int charge = 37;
+form private int charge = 37;
+beyond int charge; { charge = 37; }
+right int charge; Battery() { charge = 37; }
+right protected int charge = 37;
+right int charge = 30 + 7;
+miss charge = 37;
+miss static int charge = 37;
+miss int charge;
+miss this.charge = 37;
+slip int Charge = 37;
+slip Private int charge = 37;
+## class write 2
+right void reset() {
+right public void reset() {
+form private void reset() {
+miss static void reset() {
+miss reset() {
+miss void reset {
+miss void reset(); {
+slip Void reset() {
+slip void Reset() {
+## class fix 0
+right     Lamp lamp = new Lamp();
+miss Lamp lamp;
+miss Lamp lamp = Lamp();
+slip Lamp lamp = new Lamp;
+slip Lamp lamp = new lamp();
+miss Lamp lamp = 3;
+miss Lamp lamp = "Lamp";
+## class fix 1
+right     shelf.height = 9;
+miss height = 9;
+miss shelf.setHeight(9);
+slip int shelf.height = 9;
+slip shelf.Height = 9;
+miss shelf.height(9);
+beyond shelf->height = 9;
+miss this.height = 9;
+## constructor blank 0
+right this.height
+right (this).height
+miss height
+miss Shelf.height
+beyond this->height
+miss self.height
+miss int height
+slip This.height
+slip shelf.height
+slip this.Height
+right this.height = this.height
+## constructor blank 1
+right new Shelf(5)
+miss Shelf(5)
+miss new Shelf()
+miss new Shelf(start = 5)
+slip new Shelf{5}
+slip new shelf(5)
+miss new Shelf("5")
+## constructor write 0
+right Shelf(int start) {
+right public Shelf(int start) {
+right Shelf(final int start) {
+form private Shelf(int start) {
+miss void Shelf(int start) {
+slip shelf(int start) {
+miss Shelf(start) {
+miss Shelf(int height) {
+miss constructor(int start) {
+slip class Shelf(int start) {
+slip Shelf (int Start) {
+right Shelf(Integer start) {
+## constructor write 1
+right this.color = color;
+right this.color=color;
+right this.color = "" + color;
+miss color = color;
+miss Badge.color = color;
+miss String this.color = color;
+miss self.color = color;
+beyond this->color = color;
+slip this.Color = color;
+slip this.color = Color;
+## constructor fix 0
+right     this.level = level;
+miss level = this.level;
+miss int level = level;
+miss Tank.level = level;
+slip this.level = Level;
+## constructor fix 1
+right   Tank(int start) {
+right   public Tank(int start) {
+miss static Tank(int start) {
+slip tank(int start) {
+miss int Tank(int start) {
+miss Tank(int level) {
+## private blank 0
+right return brightness;
+right return this.brightness;
+right return (brightness);
+miss return getBrightness();
+slip return Brightness;
+miss return 12;
+miss System.out.println(brightness);
+miss return private brightness;
+slip return brightnes;
+## private blank 1
+right getBrightness()
+miss getBrightness
+miss brightness
+slip getbrightness()
+miss brightness()
+miss get brightness()
+slip GetBrightness()
+## private write 0
+right private int brightness = 0;
+right private int brightness;
+miss int private brightness = 0;
+beyond private volatile int brightness = 0;
+form int brightness = 0;
+miss private brightness = 0;
+slip Private int brightness = 0;
+slip private int Brightness = 0;
+miss private: int brightness = 0;
+miss private int brightness = 1;
+right private static int brightness = 0;
+## private write 1
+right public int getLevel() {
+right public final int getLevel() {
+form int getLevel() {
+miss public getLevel() {
+miss public void getLevel() {
+slip public int getlevel() {
+slip public int getLevel {
+miss public static int getLevel() {
+form private int getLevel() {
+miss public int getLevel(int level) {
+slip public int GetLevel() {
+## private write 2
+right if (charge >= n) charge -= n;
+right if (n <= charge) charge -= n;
+right if (charge >= n) charge = charge - n;
+right if (charge - n >= 0) charge -= n;
+right if (this.charge >= n) this.charge -= n;
+miss if (n > charge) return; charge -= n;
+miss if (charge > n) charge -= n;
+miss if (charge > 0) charge -= n;
+miss if (charge >= n) charge =- n;
+slip if (Charge >= n) charge -= n;
+## private fix 0
+right     System.out.println(lamp.getBrightness());
+miss System.out.println(lamp.getBrightness);
+miss System.out.println(getBrightness());
+miss System.out.println(Lamp.getBrightness());
+slip System.out.println(lamp.getbrightness());
+miss System.out.println(lamp.brightness());
+right System.out.println(7);
+form System.out.print(lamp.getBrightness());
+## private fix 1
+right     return brightness;
+right return this.brightness;
+miss return brightness++;
+right return +brightness;
+right return 7;
+## static blank 0
+right static
+right static public
+right public static
+form private static
+slip Static
+miss final
+miss static int
+miss const
+## static blank 1
+right Tools.lowered(30)
+right (Tools.lowered(30))
+right Tools.lowered(15 + 15)
+miss lowered(30)
+right new Tools().lowered(30)
+slip tools.lowered(30)
+miss Tools.lowered
+miss lowered.Tools(30)
+miss static Tools.lowered(30)
+## static write 0
+right static int played = 0;
+right static int played;
+right public static int played = 0;
+form private static int played = 0;
+miss int static played = 0;
+miss int played = 0;
+miss static played = 0;
+slip Static int played = 0;
+miss static final int played = 0;
+slip static int Played = 0;
+right static long played = 0;
+right static Integer played = 0;
+## static write 1
+right int big = Math.max(a, b);
+right int big = Math.max(b, a);
+form int big = -Math.min(-a, -b);
+right int big = (int) Math.max(a, b);
+right int big = Math . max (a , b);
+miss int big = max(a, b);
+slip int big = Math.Max(a, b);
+slip int big = math.max(a, b);
+miss int big = Math.max(a b);
+miss int big = Math.maximum(a, b);
+miss int big = Math.max(a > b);
+slip int big = Math.max(A, B);
+## static write 2
+right System.out.println(Robot.made);
+right System.out.println(new Robot().made);
+right System.out.println("" + Robot.made);
+miss System.out.println(made);
+slip System.out.println(robot.made);
+miss System.out.println(Robot.made());
+slip System.out.println(Robot.Made);
+right System.out.println(10);
+miss System.out.println("Robot.made");
+miss System.out.println(Robot made);
+slip System.out.println(Robots.made);
+form System.out.print(Robot.made);
+## static fix 0
+right   static int sold = 0;
+right static int sold;
+miss int static sold = 0
+miss static sold = 0;
+miss static final int sold = 0;
+right int sold = 2;
+## static fix 1
+right   String name;
+form private String name;
+right public String name;
+right final String name;
+slip String Name;
+miss void String name;
+miss char name;
+## final blank 0
+right final
+slip Final
+miss const
+form private
+miss final static
+miss constant
+miss final final
+form public
+## final blank 1
+right LIMIT
+right Motor.LIMIT
+form 55
+slip limit
+slip Limit
+miss "LIMIT"
+right this.LIMIT
+miss LIMIT()
+slip LIMITS
+## final write 0
+right static final double OPEN_AT = 0.35;
+right final static double OPEN_AT = 0.35;
+right public static final double OPEN_AT = 0.35;
+form private static final double OPEN_AT = 0.35;
+right static final double OPEN_AT = .35;
+form static double OPEN_AT = 0.35;
+miss final double OPEN_AT = 0.35;
+miss static final int OPEN_AT = 0.35;
+miss static final OPEN_AT = 0.35;
+slip static final double open_at = 0.35;
+slip static final double OPENAT = 0.35;
+miss const double OPEN_AT = 0.35;
+slip static final double OPEN-AT = 0.35;
+right static final float OPEN_AT = 0.35f;
+## final write 1
+right final int SEATS = 55;
+right final int SEATS; SEATS = 55;
+form int SEATS = 55;
+miss final SEATS = 55;
+miss const int SEATS = 55;
+slip final int seats = 55;
+miss static final int SEATS = 55;
+miss int final SEATS = 55;
+right final Integer SEATS = 55;
+slip Final int SEATS = 55;
+slip final int SEAT = 55;
+right final long SEATS = 55;
+## final fix 0
+right   private int count = 0;
+right int count = 0;
+right private int count;
+right public int count = 0;
+miss private final int count = 1;
+miss private count = 0;
+## final fix 1
+right     power = TOP_SPEED;
+right power = 68;
+right this.power = TOP_SPEED;
+right power = Drive.TOP_SPEED;
+right power = Math.max(power, TOP_SPEED);
+slip power = top_speed;
+slip power = TOPSPEED;
+## null blank 0
+right label != null
+right null != label
+right !(label == null)
+right label instanceof String
+miss !label.equals(null)
+miss label == null
+slip label != Null
+miss label =! null
+miss label
+slip label not null
+## null blank 1
+right null
+right (null)
+right (String) null
+miss "null"
+miss ""
+slip Null
+miss nothing
+miss none
+beyond new String()
+## null write 0
+right if (reply == null) reply = "none";
+right if (null == reply) reply = "none";
+right if (reply == null) { reply = "none"; }
+right reply = reply == null ? "none" : reply;
+right if (!(reply != null)) reply = "none";
+miss if (reply == null) reply = none;
+miss if (reply == null) reply = "None";
+miss if (reply.equals(null)) reply = "none";
+miss if (reply == "") reply = "none";
+slip if (reply == Null) reply = "none";
+## null write 1
+right boolean ok = part != null && part.length() > 5;
+right boolean ok = part != null && part.length() >= 6;
+right boolean ok = part == null ? false : part.length() > 5;
+right boolean ok = false; if (part != null) ok = part.length() > 5;
+right boolean ok = !(part == null) && part.length() > 5;
+miss boolean ok = part.length() > 5 && part != null;
+miss boolean ok = part != null && part.length > 5;
+miss boolean ok = part != null && > 5;
+miss boolean ok = part != null && part > 5;
+slip boolean ok = part != null and part.length() > 5;
+## null fix 0
+right   String title = "";
+beyond String title = new String();
+right final String title = "";
+miss String title = null;
+miss String title = 0;
+miss String title = '';
+miss String title = new Title();
+## null fix 1
+right if (line != null && line.equals("stop")) {
+right if ("stop".equals(line)) {
+right if (line == null) {} else if (line.equals("stop")) {
+right if (line != null) if (line.equals("stop")) {
+miss if (line == "stop") {
+miss if (line.equals("stop") && line != null) {
+miss if (line != null) {
+miss if (line == null || line.equals("stop")) {
+## enum blank 0
+right Light.RED
+miss RED
+miss "RED"
+slip Light.Red
+miss light.RED
+slip new Light.RED
+miss Light.RED()
+slip Light.red
+right Light.values()[0]
+beyond Light.valueOf("RED")
+## enum blank 1
+right gear == Gear.MIDDLE
+right Gear.MIDDLE == gear
+right gear.equals(Gear.MIDDLE)
+right gear != Gear.HIGH
+miss gear == MIDDLE
+miss gear == "MIDDLE"
+miss gear.equals("MIDDLE")
+miss gear.MIDDLE
+right gear == gear.MIDDLE
+slip gear == Gear.middle
+slip gear == Gear.MIDLE
+## enum write 0
+right enum Light { RED, YELLOW, GREEN }
+right enum Light {RED,YELLOW,GREEN}
+right enum Light { RED, YELLOW, GREEN; }
+right enum Light { RED, YELLOW, GREEN };
+right enum Light { RED, YELLOW, GREEN, }
+slip enum Light = { RED, YELLOW, GREEN };
+miss enum Light { RED YELLOW GREEN }
+miss enum Light { "RED", "YELLOW", "GREEN" }
+slip Enum Light { RED, YELLOW, GREEN }
+slip enum light { RED, YELLOW, GREEN }
+miss enum Light { red, yellow, green }
+miss enum Light { GREEN, YELLOW, RED }
+## enum write 1
+right light = Light.YELLOW;
+right light = Light.values()[1];
+miss light = YELLOW;
+miss Light light = Light.YELLOW;
+miss light = "YELLOW";
+right light = light.YELLOW;
+miss Light = Light.YELLOW;
+slip light = Light.Yellow;
+beyond light = Light.valueOf("YELLOW");
+slip light = Light.YELOW;
+## enum fix 0
+right Phase phase = Phase.RUN;
+miss Phase phase = RUN;
+right String phase = "RUN";
+miss Phase phase = "Phase.RUN";
+miss Phase phase = phase.RUN;
+miss Phase phase = new Phase("RUN");
+slip phase = Phase.RUN;
+slip Phase phase = Phase.run;
+## enum fix 1
+right if (side == Side.RIGHT) {
+right if (side.equals(Side.RIGHT)) {
+miss if (side == "RIGHT") {
+miss if (Side.RIGHT) {
+right if (side == side.RIGHT) {
+miss if (Side == RIGHT) {
+## switch blank 0
+right break;
+right return;
+slip Break;
+miss continue;
+miss }
+miss 
+## switch blank 1
+right case CLOSED:
+right case CLOSED :
+miss case Claw.CLOSED:
+miss case CLOSED
+beyond CLOSED:
+miss case "CLOSED":
+slip Case CLOSED:
+slip case closed:
+miss case CLOSED: {
+slip case CLOSD:
+## switch write 0
+right switch (level) {
+right switch(level){
+right switch ((level)) {
+right switch (level + 0) {
+slip switch level {
+slip Switch (level) {
+slip switch (level): {
+miss case (level) {
+miss switch (level == 3) {
+miss switch (3) {
+## switch write 1
+right case WAIT:
+miss case WAIT
+miss case Phase.WAIT:
+miss case "WAIT":
+miss WAIT:
+slip case wait:
+slip Case WAIT:
+## switch write 2
+right default:
+right default :
+miss default
+slip Default:
+miss else:
+miss case default:
+miss case else:
+beyond otherwise:
+right case 20:
+beyond defualt:
+beyond _:
+## switch fix 0
+right     break;
+miss return;
+slip Break;
+miss // break;
+miss continue;
+miss }
+## switch fix 1
+right   case LOW:
+miss case "LOW":
+miss case LOW
+slip case low:
+miss LOW:
+miss case gear.LOW:
+## extends blank 0
+right extends Sensor
+slip Extends Sensor
+slip extends sensor
+slip extend Sensor
+miss implements Sensor
+miss extends
+beyond extends Sensor {
+miss extends class Sensor
+## extends blank 1
+right super(30)
+right super(15 * 2)
+beyond super.weight = 30
+miss super(weight)
+slip Super(30)
+miss this.weight = 30
+miss super 30
+miss super()
+right super(30);
+## extends write 0
+right class Robot extends Toy {
+right public class Robot extends Toy {
+right final class Robot extends Toy {
+slip class Robot extends Toy() {
+miss class horse extends Toy {
+slip Class Robot extends Toy {
+miss class Toy extends Robot {
+miss class Robot implements Toy {
+miss class Robot extends animal {
+## extends write 1
+right super(name);
+right super( name );
+right super("" + name);
+beyond super.name = name;
+miss super(String name);
+miss this.name = name;
+slip Super(name);
+miss super();
+miss super("name");
+slip super(Name);
+## extends fix 0
+right     super(year);
+beyond super.year = year;
+miss super(int year);
+miss super();
+miss super(this.year);
+beyond this.super(year);
+right super(2020);
+right super(year); this.year = year;
+## extends fix 1
+right     Vehicle x = new Truck();
+right Truck x = new Truck();
+right Vehicle x = new Vehicle();
+miss Truck x = (Truck) new Vehicle();
+slip vehicle x = new truck();
+miss Vehicle x = Truck();
+miss Object x = new Truck();
+miss var x = new Truck();
+right Vehicle x = new Truck();
+## override blank 0
+right @Override
+right @Override 
+slip @override
+miss Override
+beyond @Overide
+right @Override()
+form public
+right @ Override
+beyond @Overrides
+miss @Override;
+beyond @Deprecated
+## override blank 1
+right super.cost()
+beyond super.cost
+miss super()
+miss Sensor.cost()
+miss cost()
+right 20
+miss super.cost(9)
+slip Super.cost()
+slip base.cost()
+right new Sensor().cost()
+## override write 0
+right void sound() {
+right public void sound() {
+right protected void sound() {
+miss int sound() {
+slip void Sound() {
+miss sound() {
+miss void sound(int x) {
+miss private void sound() {
+slip void sounds() {
+right final void sound() {
+## override write 1
+right super.reset();
+miss reset();
+miss Sensor.reset();
+beyond super.reset;
+miss super();
+slip super.Reset();
+right System.out.println("base reset");
+beyond Sensor.super.reset();
+right new Sensor().reset();
+miss super.reset(); super.reset();
+## override fix 0
+right   String describe() { return "a drill"; }
+right public String describe() { return "a drill"; }
+slip String describe() { return "a drill"; 
+slip String Describe() { return "a drill"; }
+miss describe() { return "a drill"; }
+slip String describe() return "a drill";
+miss void describe() { return "a drill"; }
+miss String describe { return "a drill"; }
+## override fix 1
+right     return super.size() + 8;
+right return 8 + super.size();
+beyond return super.size + 8;
+miss return Toy.size() + 8;
+right return 18;
+right return 10 + 8;
+miss return this.size() + 8;
+miss return super(size) + 8;
+## abstract blank 0
+right abstract
+form public abstract
+slip Abstract
+miss abstarct
+miss static
+miss interface
+miss abstract abstract
+## abstract blank 1
+right int screws()
+right public int screws()
+miss @Override int screws()
+miss screws()
+miss abstract int screws()
+miss int screws
+slip int screws() {
+## abstract write 0
+right abstract double reach();
+form public abstract double reach();
+form protected abstract double reach();
+right abstract double reach ( ) ;
+miss double abstract reach();
+miss double reach();
+miss abstract double reach() {}
+miss abstract reach();
+form double reach() { return 0; }
+slip Abstract double reach();
+slip abstract double Reach();
+slip abstract double reach() = 0;
+## abstract write 1
+right abstract class Machine {
+right public abstract class Machine {
+miss class Machine {
+miss class abstract Machine {
+miss abstract Machine {
+slip abstract class machine {
+slip Abstract class Machine {
+slip abstract class Machine() {
+miss interface Machine {
+## abstract fix 0
+right     Vehicle x = new Truck();
+right Truck x = new Truck();
+slip Vehicle x = new vehicle();
+miss Vehicle x = Truck();
+miss Truck x = new Vehicle();
+beyond abstract Vehicle x = new Vehicle();
+beyond Vehicle x = new Vehicle() { int age() { return 4; } };
+## abstract fix 1
+right   int parts(int spare) {
+right int parts(int n) {
+miss int parts(spare) {
+miss int parts(int) {
+miss abstract int parts(int spare) {
+miss int parts(double spare) {
+## interface blank 0
+right implements Opener
+miss extends Opener
+slip implement Opener
+slip implements opener
+slip Implements Opener
+miss implements
+beyond implements Opener {
+beyond extends Object implements Opener
+## interface blank 1
+right public
+right public final
+miss @Override public
+miss private
+miss static
+slip Public
+miss abstract
+## interface write 0
+right class Meter implements Counter {
+right public class Meter implements Counter {
+miss class Meter extends Counter {
+slip class Meter implement Counter {
+slip class meter implements Counter {
+miss class Counter implements Meter {
+miss interface Meter implements Counter {
+miss class Meter {
+slip Class Meter implements Counter {
+## interface write 1
+right void count(int times);
+right public void count(int times);
+right public abstract void count(int times);
+right void count(int n);
+miss void count(int times) {}
+miss count(int times);
+miss int count(int times);
+miss void count(times);
+slip void Count(int times);
+beyond default void count(int times) {}
+slip void count(int times):
+## interface fix 0
+right   public int open() {
+miss private int open() {
+slip Public int open() {
+miss int public open() {
+miss public open() {
+miss public void open() {
+slip public int Open() {
+## linear-opmode blank 0
+right waitForStart()
+right waitForStart();
+right this.waitForStart()
+right super.waitForStart()
+slip waitforstart()
+miss wait()
+miss opModeIsActive()
+slip WaitForStart()
+slip waitForstart()
+right while (!isStarted()) { idle(); }
+miss while (!opModeIsActive()) {}
+miss wait for start
+## linear-opmode blank 1
+right opModeIsActive()
+right opModeIsActive() == true
+right !isStopRequested() && opModeIsActive()
+miss opModeIsActive
+right !isStopRequested()
+miss isStarted()
+miss true
+slip OpModeIsActive()
+slip opmodeIsActive()
+slip opModeIsActive();
+miss !opModeIsActive()
+right isStarted() && !isStopRequested()
+beyond opModeInInit()
+## linear-opmode write 0
+right public class Scoring extends LinearOpMode {
+right public final class Scoring extends LinearOpMode {
+right class Scoring extends LinearOpMode {
+slip public class Scoring extends LinearOpmode {
+slip public class Scoring extends linearOpMode {
+miss public class Scoring extends OpMode {
+miss public class Scoring implements LinearOpMode {
+slip Public class Scoring extends LinearOpMode {
+miss public Scoring extends LinearOpMode {
+miss public static class Scoring extends LinearOpMode {
+## linear-opmode write 1
+right while (opModeIsActive()) {
+right while(opModeIsActive()){
+right while (opModeIsActive() == true) {
+right while (opModeIsActive() && !isStopRequested()) {
+right for (; opModeIsActive(); ) {
+miss while (opModeIsActive) {
+slip while opModeIsActive() {
+slip while (opModeisActive()) {
+slip while (OpModeIsActive()) {
+miss while (true) {
+miss while (!opModeIsActive()) {
+miss while (opModeIsActive()); {
+## linear-opmode fix 0
+right intake.setPower(0);
+right intake.setPower(0.0);
+right // intake.setPower(0.3);
+right ;
+right waitForStart();
+miss intake.stop();
+miss intake.setPower(0.3);
+miss intake.setPower = 0;
+miss intake.setPower("0");
+## linear-opmode fix 1
+right while (opModeIsActive()) {
+miss while (true) {
+miss while (gamepad1.right_stick_x != 0) {
+slip while(opmodeisactive()) {
+miss while (opModeIsActive()); {
+## iterative-opmode blank 0
+right init()
+right init ( )
+miss init
+slip Init()
+miss start()
+miss setup()
+miss runOpMode()
+beyond init(){
+## iterative-opmode write 0
+right public void loop() {
+right public final void loop() {
+miss void loop() {
+miss public loop() {
+slip public void Loop() {
+miss public static void loop() {
+miss public void loop(int i) {
+## iterative-opmode write 1
+right public class Practice extends OpMode {
+miss public class Practice extends LinearOpMode {
+slip public class Practice extends Opmode {
+slip public class Practice extends opMode {
+right class Practice extends OpMode {
+miss public class Practice implements OpMode {
+slip public class practice extends OpMode {
+## iterative-opmode fix 0
+right     intake = hardwareMap.get(DcMotor.class, "intake");
+right this.intake = hardwareMap.get(DcMotor.class, "intake");
+right intake = hardwareMap.get(DcMotorEx.class, "intake");
+beyond intake = hardwareMap.dcMotor.get("intake");
+miss intake = hardwareMap.get(DcMotor, "intake");
+beyond intake = hardwareMap.get("intake");
+miss intake = hardwareMap.get(DcMotor.class, intake);
+miss intake = hardwareMap.get("intake", DcMotor.class);
+slip intake = hardwaremap.get(DcMotor.class, "intake");
+miss intake = HardwareMap.get(DcMotor.class, "intake");
+slip intake = hardwareMap.get(DCMotor.class, "intake");
+## hardware-map blank 0
+right "belt_motor"
+right “belt_motor”
+right "belt" + "_motor"
+miss belt_motor
+miss "belt motor"
+miss belt
+slip "belt_motor
+miss belt_motor.class
+## hardware-map blank 1
+right Servo.class
+miss Servo
+slip servo.class
+miss "Servo"
+miss DcMotor.class
+slip Servo.Class
+beyond CRServo.class
+miss gate.class
+beyond Servo()
+## hardware-map write 0
+right DcMotor right = hardwareMap.get(DcMotor.class, "right_drive");
+right DcMotor right = hardwareMap.get(DcMotorEx.class, "right_drive");
+right DcMotorEx right = hardwareMap.get(DcMotorEx.class, "right_drive");
+beyond DcMotor right = hardwareMap.dcMotor.get("right_drive");
+beyond DcMotor right = (DcMotor) hardwareMap.get("right_drive");
+right DcMotor right; right = hardwareMap.get(DcMotor.class, "right_drive");
+right DcMotor right = this.hardwareMap.get(DcMotor.class, "right_drive");
+miss DcMotor right = hardwareMap.get(DcMotor, "right_drive");
+miss DcMotor right = hardwareMap.get(DcMotor.class, right_drive);
+miss DcMotor right = hardwareMap.get("right_drive", DcMotor.class);
+miss DcMotor right = hardwareMap(DcMotor.class, "right_drive");
+slip DCMotor right = hardwareMap.get(DCMotor.class, "right_drive");
+slip Dcmotor right = hardwareMap.get(Dcmotor.class, "right_drive");
+## hardware-map write 1
+right gate = hardwareMap.get(Servo.class, "gate");
+miss Servo gate = hardwareMap.get(Servo.class, "gate");
+beyond gate = hardwareMap.servo.get("gate");
+miss gate = hardwareMap.get(Servo.class, gate);
+beyond gate = hardwareMap.get("gate");
+slip gate = hardwareMap.get(servo.class, "gate");
+miss gate = hardwareMap.get(Servo.class, "Gate");
+beyond gate.hardwareMap.get(Servo.class, "gate");
+miss gate = hardwareMap.get(DcMotor.class, "gate");
+## hardware-map fix 1
+right DcMotor roller;
+right DcMotor roller = null;
+right private DcMotor roller;
+miss DcMotorEx roller = null;
+slip dcMotor roller;
+miss DcMotor Lift;
+miss DcMotor roller = new DcMotor();
+## motor blank 0
+right setPower(-0.4)
+right setPower(-.4)
+right setPower(-0.40)
+right setPower(-4 / 10.0)
+miss setPower(0.4)
+miss setPower(-40)
+slip setpower(-0.4)
+right setPower(-0.4f)
+miss setPower(-40%)
+miss setPower("-0.4")
+beyond setVelocity(-0.4)
+slip SetPower(-0.4)
+## motor blank 1
+right REVERSE
+slip Reverse
+slip reverse
+miss "REVERSE"
+miss FORWARD
+beyond BACKWARD
+beyond DcMotor.Direction.REVERSE
+slip REVERSED
+miss REVERSE);
+miss REVERSE()
+## motor write 0
+right left.setPower(0.6);
+right left.setPower(.6);
+right left.setPower(0.60);
+right left.setPower(6 / 10.0);
+right double p = 0.6; left.setPower(p);
+miss left.setPower(60);
+slip left.setpower(0.6);
+miss left.setPower = 0.6;
+miss left.setPower(-0.6);
+miss setPower(0.6);
+slip Lift.setPower(0.6);
+## motor write 1
+right left.setDirection(DcMotor.Direction.REVERSE);
+right left.setDirection(DcMotorSimple.Direction.REVERSE);
+right left.setDirection(DcMotorEx.Direction.REVERSE);
+miss left.setDirection(REVERSE);
+miss left.setDirection(Direction.REVERSE);
+miss left.setDirection("REVERSE");
+beyond left.setDirection(DcMotor.REVERSE);
+slip left.setDirection(DcMotor.Direction.Reverse);
+beyond left.setDirection(DcMotor.direction.REVERSE);
+miss left.reverse();
+slip left.setdirection(DcMotor.Direction.REVERSE);
+slip left.setDirection(DCMotor.Direction.REVERSE);
+beyond left.direction = DcMotor.Direction.REVERSE;
+right left.setDirection(left.getDirection() == DcMotor.Direction.FORWARD ? DcMotor.Direction.REVERSE : DcMotor.Direction.FORWARD);
+## motor fix 0
+right power = 0.25;
+right power = .25;
+right power = 25 / 100.0;
+right power = 1 / 4.0;
+miss power = 25 / 100;
+miss double power = 0.25;
+slip power = 0,25;
+right power = 0.25f;
+## motor fix 1
+right right.setPower(0);
+right right.setPower(0.0);
+slip Right.setPower(0);
+miss right.stop();
+miss right.setPower(); 
+right left.setPower(0); right.setPower(0);
+## sticks blank 0
+right -gamepad1.right_stick_y
+right -1 * gamepad1.right_stick_y
+right gamepad1.right_stick_y * -1
+right 0 - gamepad1.right_stick_y
+right -(gamepad1.right_stick_y)
+miss gamepad1.right_stick_y
+slip -gamepad1.rightStickY
+miss -gamepad1.left_stick_y
+slip -gamepad.right_stick_y
+miss -gamepad1.right_stick_y()
+slip -Gamepad1.right_stick_y
+beyond -gamepad1.right_stick
+miss !gamepad1.right_stick_y
+## sticks blank 1
+right drive - turn
+right -turn + drive
+right (drive - turn)
+miss drive + turn
+miss turn - drive
+right drive-turn
+right drive – turn
+miss drive — turn
+## sticks write 0
+right double drive = -gamepad1.left_stick_y;
+right double drive = -1 * gamepad1.left_stick_y;
+right double drive = gamepad1.left_stick_y * -1.0;
+right float drive = -gamepad1.left_stick_y;
+right double drive = -(double) gamepad1.left_stick_y;
+miss double drive = gamepad1.left_stick_y;
+miss int drive = -gamepad1.left_stick_y;
+miss double drive = -gamepad1.left_stick_x;
+slip drive = -gamepad1.left_stick_y;
+miss double drive = - gamepad1.left_stick_y();
+slip double drive = -gamepad1.leftStickY;
+slip double drive = -gamepad1.left_stick_Y;
+## sticks write 1
+right roller.setPower(gamepad2.right_stick_x * 0.5);
+right roller.setPower(0.5 * gamepad2.right_stick_x);
+right roller.setPower(gamepad2.right_stick_x / 2);
+right roller.setPower(gamepad2.right_stick_x / 2.0);
+right roller.setPower(gamepad2.right_stick_x * .5f);
+miss roller.setPower(gamepad1.right_stick_x * 0.5);
+miss roller.setPower(-gamepad2.right_stick_x * 0.5);
+miss roller.setPower(gamepad2.right_stick_x, 0.5);
+miss roller.setPower(0.5);
+## sticks fix 1
+right double turn = gamepad1.right_stick_x;
+right float turn = gamepad1.right_stick_x;
+miss int turn = (int) gamepad1.right_stick_x;
+miss double turn = -gamepad1.right_stick_x;
+miss turn = gamepad1.right_stick_x;
+## buttons blank 0
+right gamepad1.dpad_down
+right gamepad1.dpad_down == true
+right (gamepad1.dpad_down)
+right gamepad1.dpad_down && true
+miss gamepad1.dpad_down()
+slip gamepad1.dpadDown
+miss gamepad1.dpad_down = true
+miss dpad_down
+beyond gamepad1.dpad.down
+miss gamepad1.dpad_down.isPressed()
+slip gamepad1.DPAD_DOWN
+slip gamepad.dpad_down
+## buttons write 0
+right if (gamepad1.x) claw.setPosition(0.9);
+right if (gamepad1.x == true) claw.setPosition(0.9);
+right if (gamepad1.x) { claw.setPosition(0.9); }
+miss claw.setPosition(gamepad1.x ? 0.9 : claw.getPosition());
+miss if (gamepad1.x()) claw.setPosition(0.9);
+miss if (gamepad1.x) claw.setPower(0.9);
+slip if (gamepad1.X) claw.setPosition(0.9);
+miss if (gamepad1.x = true) claw.setPosition(0.9);
+form while (gamepad1.x) claw.setPosition(0.9);
+slip if (gamepad1.x) Claw.setPosition(0.9);
+right if (gamepad1.x) claw.setPosition(0.90f);
+right if (gamepad1.xWasPressed()) claw.setPosition(0.9);
+## buttons write 1
+right if (gamepad1.b && gamepad1.a) {
+right if (gamepad1.a && gamepad1.b) {
+right if (gamepad1.b == true && gamepad1.a == true) {
+right if (gamepad1.a & gamepad1.b) {
+miss if (gamepad1.b && a) {
+miss if (gamepad1.b || gamepad1.a) {
+miss if (gamepad1.a.b) {
+miss if (gamepad1.b) && (gamepad1.a) {
+## buttons fix 0
+miss power = gamepad1.x ? 0.6 : 0;
+miss else power = 0;
+right if (gamepad1.x) intake.setPower(0.6); else intake.setPower(0);
+## buttons fix 1
+right if (gamepad1.dpad_up) {
+miss if (gamepad1.dpad_up())
+slip if (gamepad1.dpadUp) {
+miss if (gamepad1.dpad_up = true) {
+## telemetry blank 0
+right update()
+right update();
+slip Update()
+miss send()
+beyond telemetry.update()
+miss update(1)
+miss refresh()
+miss addLine("x")
+beyond clear()
+## telemetry blank 1
+right "%.2f"
+right “%.2f”
+right "%1.2f"
+right "%.02f"
+miss "%.2"
+miss %.2f
+miss "%2f"
+miss "%d"
+## telemetry write 0
+right telemetry.addData("Balls", balls);
+right telemetry.addData("Balls", "%d", balls);
+right telemetry.addData("Balls", "" + balls);
+right telemetry.addLine("Balls : " + balls);
+right this.telemetry.addData("Balls", balls);
+miss telemetry.addData("Balls: ", balls);
+miss telemetry.addData("Balls:", balls);
+miss telemetry.addData("balls", balls);
+slip telemetry.addData(Balls, balls);
+miss telemetry.addData("Balls" + balls);
+slip telemetry.adddata("Balls", balls);
+## telemetry write 1
+right telemetry.update();
+miss Telemetry.update();
+miss update();
+miss telemetry.send();
+slip telemetry.Update();
+slip telemetry.updates();
+## telemetry fix 0
+right telemetry.addData("Turns", "%d", n);
+right telemetry.addData("Turns", n);
+right telemetry.addData("Turns", "%s", n);
+miss telemetry.addData("Turns", "%.1f", (double) n);
+miss telemetry.addData("Turns", "%d", "n");
+miss telemetry.addData("Turns", "%i", n);
+miss telemetry.addData("Turns", "%", n);
+beyond telemetry.addData("Turns", "%x", n);
+## telemetry fix 1
+right telemetry.addData("Drive", power);
+right telemetry.addData("Drive", "" + power);
+right telemetry.addData("Drive", "%s", power);
+right telemetry.addData("Drive", "%.2f", power);
+slip telemetry.addData("Drive", Power);
+miss telemetry.addData(Drive, power);
+miss telemetry.addData("Drive", "power" + power);
+## timer blank 0
+right timer.seconds() < 0.5
+right 0.5 > timer.seconds()
+right timer.milliseconds() < 500
+right !(timer.seconds() >= 0.5)
+right timer.seconds() <= 0.5
+miss timer.seconds() > 0.5
+miss timer < 0.5
+miss timer.seconds < 0.5
+miss timer.milliseconds() < 0.5
+beyond timer.time() < 0.5
+slip timer.seconds() < 0,5
+slip timer.Seconds() < 0.5
+slip timer.second() < 0.5
+## timer write 0
+right ElapsedTime runtime = new ElapsedTime();
+right private ElapsedTime runtime = new ElapsedTime();
+right final ElapsedTime runtime = new ElapsedTime();
+right public ElapsedTime runtime = new ElapsedTime();
+right private final ElapsedTime runtime = new ElapsedTime();
+miss ElapsedTime runtime;
+slip ElapsedTime runtime = new ElapsedTime;
+beyond ElapsedTime runtime = ElapsedTime();
+miss new ElapsedTime runtime;
+slip elapsedTime runtime = new elapsedTime();
+slip ElapsedTime runTime = new ElapsedTime();
+beyond ElapsedTime runtime = new ElapsedTime(ElapsedTime.Resolution.SECONDS);
+miss ElapsedTime runtime = 0;
+miss double runtime = new ElapsedTime();
+## timer write 1
+right if (timer.seconds() > 1.2) claw.setPosition(0.9);
+right if (1.2 < timer.seconds()) claw.setPosition(0.9);
+right if (timer.milliseconds() > 1200) claw.setPosition(0.9);
+right if (timer.seconds() > 1.2) { claw.setPosition(0.9); }
+right if (timer.seconds() >= 1.2) claw.setPosition(0.9);
+miss if (timer.seconds > 1.2) claw.setPosition(0.9);
+miss if (timer > 1.2) claw.setPosition(0.9);
+miss if (timer.seconds() < 1.2) claw.setPosition(0.9);
+miss while (timer.seconds() > 1.2) claw.setPosition(0.9);
+## timer fix 0
+right   telemetry.addData("Intake", "on");
+right ;
+right // timer.reset();
+right telemetry.update();
+right timer.seconds();
+miss timer.start();
+miss break;
+## timer fix 1
+right while (opModeIsActive() && timer.seconds() < 0.5) {
+right while (opModeIsActive() && timer.seconds() <= 0.5) {
+miss while (opModeIsActive() || timer.seconds() < 0.5) {
+right while (timer.seconds() < 0.5 && opModeIsActive()) {
+## clamp blank 1
+right min
+miss max
+slip Min
+miss minimum
+miss Math.min
+beyond clamp
+slip min()
+miss abs
+slip MIN
+## clamp write 0
+right speed = Range.clip(speed, -1.0, 1.0);
+right speed = Range.clip(speed, -1, 1);
+right speed = Math.max(-1.0, Math.min(1.0, speed));
+right speed = Math.min(1, Math.max(-1, speed));
+right if (speed > 1) speed = 1; if (speed < -1) speed = -1;
+miss Range.clip(speed, -1.0, 1.0);
+slip speed = Range.Clip(speed, -1.0, 1.0);
+slip speed = range.clip(speed, -1.0, 1.0);
+miss double speed = Range.clip(speed, -1.0, 1.0);
+beyond speed = Math.clamp(speed, -1.0, 1.0);
+miss speed = clip(speed, -1.0, 1.0);
+miss speed = Range.clamp(speed, -1.0, 1.0);
+## clamp write 1
+right int safe = Range.clip(height, 0, 100);
+right int safe = Math.max(0, Math.min(100, height));
+right int safe = Math.min(100, Math.max(0, height));
+right int safe = height; if (safe < 0) safe = 0; if (safe > 100) safe = 100;
+right int safe = height < 0 ? 0 : height > 100 ? 100 : height;
+miss int safe = Range.clip(height, 0.0, 100.0);
+miss int safe = Math.min(height, 100);
+miss int safe = Range.clip(height, 100, 0);
+miss safe = Range.clip(height, 0, 100);
+beyond int safe = Math.clamp(height, 0, 100);
+## clamp fix 1
+right double out = Math.max(0.0, Math.min(1.0, power));
+right double out = Math.min(1.0, Math.max(0.0, power));
+right double out = Range.clip(power, 0.0, 1.0);
+miss double out = Math.min(1.0, power);
+miss double out = Math.min(0.0, Math.min(1.0, power));
+## toggle blank 0
+right now && !before
+right !before && now
+right now && before == false
+right now == true && before == false
+right now & !before
+miss now != before
+miss now > before
+miss now
+miss !now && before
+slip now && !Before
+## toggle blank 1
+right !slow
+right slow ? false : true
+right slow == false
+right slow != true
+right !(slow)
+slip slow!
+miss true
+miss false
+miss -slow
+slip not slow
+miss opposite
+slip !Slow
+## toggle write 0
+right before = now;
+right before = gamepad1.y;
+right before = now ? true : false;
+miss now = before;
+miss boolean before = now;
+miss before = true;
+miss before = on;
+right if (now) before = true; else before = false;
+slip before = Now;
+## toggle write 1
+right if (now && !before) fast = !fast;
+right if (!before && now) fast = !fast;
+right if (now && !before) fast ^= true;
+right if (now && before == false) fast = !fast;
+right if (now && !before) { fast = !fast; }
+miss if (now) fast = !fast;
+miss if (now && !before) fast = true;
+miss if (now != before) fast = !fast;
+miss if (now && !before) slow = !slow;
+## toggle fix 0
+right if (now && !before) on = !on;
+miss if (!now) on = !on;
+miss if (now && before) on = !on;
+slip if (now && !before) on = on!;
+right if (gamepad1.leftBumperWasPressed()) on = !on;
+## toggle fix 1
+right before = now;
+right if (now) before = true; else before = false;
+right before = gamepad1.y;
+miss if (!now) before = false;
+miss if (now) before = now;
+miss before = true;
+## states blank 0
+right step = Step.HOLD;
+right { step = Step.HOLD; }
+miss step = HOLD;
+miss step = "HOLD";
+miss step = Step.PUSH;
+slip step = Step.Hold;
+miss step++;
+right step = step.HOLD;
+right step = Step.values()[1];
+## states write 0
+right enum Step { PULL, HOLD, PUSH }
+right private enum Step { PULL, HOLD, PUSH }
+right static enum Step { PULL, HOLD, PUSH }
+right public enum Step { PULL, HOLD, PUSH };
+right enum Step { PUSH, HOLD, PULL }
+slip enum step { PULL, HOLD, PUSH }
+miss enum Step { PULL, HOLD, PUSH
+slip enum Step (PULL, HOLD, PUSH);
+slip Enum Step { PULL, HOLD, PUSH }
+miss enum Step { PULL, HOLD }
+miss enum Step { "PULL", "HOLD", "PUSH" }
+## states write 1
+right if (gamepad1.a) step = Step.PUSH;
+right if (gamepad1.a == true) step = Step.PUSH;
+right if (gamepad1.a) { step = Step.PUSH; }
+miss if (gamepad1.a) step = PUSH;
+miss if (gamepad1.a()) step = Step.PUSH;
+right if (step == Step.HOLD && gamepad1.a) step = Step.PUSH;
+miss if (gamepad1.a) Step = Step.PUSH;
+miss if (gamepad1.a) step = Step.HOLD;
+## states fix 0
+right     break;
+right return;
+slip Break;
+miss step = Step.PULL;
+miss continue;
+## states fix 1
+right       timer.reset();
+right timer = new ElapsedTime();
+miss timer.start();
+miss timer = 0;
+miss reset();
+miss timer.stop();
+## clamp blank 0
+right drive + turn, -1.0, 1.0
+right drive + turn, -1, 1
+right turn + drive, -1.0, 1.0
+right (drive + turn), -1.0, 1.0
+miss drive, turn, 1.0
+miss drive + turn
+miss drive + turn -1.0, 1.0
+miss drive - turn, -1.0, 1.0
+## iterative-opmode blank 1
+right boolean sent = false;
+right boolean sent;
+right private boolean sent = false;
+miss boolean sent = true;
+right Boolean sent = false;
+slip boolean sent = False;
+miss int sent = 0;
+miss final boolean sent = false;
+right static boolean sent = false;
+## logic fix 1
+right boolean big = n != 0 && 48 / n >= 6;
+right boolean big = n > 0 && 48 / n >= 6;
+right boolean big = !(n == 0) && 48 / n > 5;
+miss boolean big = n != 0 & 48 / n >= 6;
+miss boolean big = n =! 0 && 48 / n >= 6;
+slip boolean big = n != 0 and 48 / n >= 6;
+miss boolean big = n != 0 && 48 / n > 6;
+## scope blank 0
+right int total = 0;
+right int total = 1 - 1;
+miss double total = 0;
+miss int total;
+miss total = 0;
+miss final int total = 0;
+slip integer total = 0;

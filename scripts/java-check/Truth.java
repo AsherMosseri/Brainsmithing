@@ -68,7 +68,8 @@ public class Truth {
       now.cases = Integer.parseInt(h[3]);
       now.expected = h[4].equals("1");
     }
-    Path out = Files.createTempDirectory("java-truth");
+    // Beside the results, so it goes when they do.
+    Path out = Files.createDirectories(Paths.get(args[1]).toAbsolutePath().resolveSibling("classes"));
     JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
     List<Source> fakes = new ArrayList<>();
     for (int i = progs.size() - 1; i >= 0; i--) if (progs.get(i).id.startsWith("robot")) {

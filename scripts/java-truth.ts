@@ -6,6 +6,8 @@
 // - every skill's problems in every format, for so many seeds: the key's
 //   program, the program with its bug, and the one a "what does it print" shows;
 // - small programs from Java's corners (scripts/java-check/corpus.ts);
+// - thousands of answers typed by hand (scripts/java-check/answers.txt), and
+//   every key with one of its signs turned (scripts/java-check/flips.ts);
 // - thousands of slips made in all of those, the kind a hand makes.
 //
 // Real Java compiles each by Java 8's rules and runs what compiles. The two have
@@ -15,15 +17,17 @@
 import { rng } from '../src/engine/rng.ts'
 import { kindsOf, problem, SKILLS } from '../src/gen/java/index.ts'
 import { keyAnswer, programOf, whole } from '../src/gen/java/program.ts'
+import { answers, made } from './java-check/answers.ts'
 import { corpus } from './java-check/corpus.ts'
+import { flips } from './java-check/flips.ts'
 import { mutate } from './java-check/mutants.ts'
 import { hasJava, truth, type Prog, type Truth } from './java-check/truth.ts'
 
-export interface Asked { examples: number; keys: number; bugs: number; corners: number; slips: number }
+export interface Asked { examples: number; keys: number; bugs: number; corners: number; answers: number; signs: number; slips: number }
 
 /** Every program to ask real Java about, and how many of each sort. */
 export function programs(slips: number, seed: string, seeds: number): { progs: Prog[]; asked: Asked } {
-  const r = rng(`java-truth:${seed}`), seen = new Set<string>(), progs: Prog[] = [], asked: Asked = { examples: 0, keys: 0, bugs: 0, corners: 0, slips: 0 }
+  const r = rng(`java-truth:${seed}`), seen = new Set<string>(), progs: Prog[] = [], asked: Asked = { examples: 0, keys: 0, bugs: 0, corners: 0, answers: 0, signs: 0, slips: 0 }
   const spots: { p: Prog; from: number; to: number }[] = []
   const add = (sort: keyof Asked, p: Prog, spot?: { from: number; to: number }) => { if (seen.has(p.src)) return; seen.add(p.src); progs.push(p); asked[sort]++; if (spot) spots.push({ p, ...spot }) }
   for (const s of SKILLS) {
@@ -38,6 +42,8 @@ export function programs(slips: number, seed: string, seeds: number): { progs: P
     }
   }
   for (const p of corpus(() => r.next())) { add('corners', p, p.from.startsWith('numbers') ? undefined : { from: 0, to: p.src.length }) }
+  for (const x of answers()) add('answers', { ...made(x), robot: x.p.draft.robot === true, from: `${x.name}, typed: ${x.typed}` })
+  for (const f of flips(Math.ceil(seeds / 4), Number(seed) * 1000)) add('signs', { ...programOf(f.p, f.a), robot: f.p.draft.robot === true, from: `${f.name}, a sign turned: ${f.text}` })
   for (let i = 0; asked.slips < slips && i < slips * 5; i++) {
     const { p, from, to } = r.pick(spots)
     let src: string | null = null
@@ -49,7 +55,7 @@ export function programs(slips: number, seed: string, seeds: number): { progs: P
 
 export const summary = (t: Truth, a: Asked): string => [
   `Real Java: ${t.java}`,
-  `${t.programs} programs: ${a.examples} examples, ${a.keys} keys, ${a.bugs} with their bug, ${a.corners} from Java's corners, ${a.slips} with a slip`,
+  `${t.programs} programs: ${a.examples} examples, ${a.keys} keys, ${a.bugs} with their bug, ${a.corners} from Java's corners, ${a.answers} with an answer typed by hand, ${a.signs} with a sign turned, ${a.slips} with a slip`,
   `${t.accepted} accepted and ${t.rejected} turned down by both, and ${t.runs} runs that printed the same; ${t.differences.length} differences`,
   `Not compared: ${t.beyond} that use more than the reader knows, ${t.endless} that never end`,
 ].join('\n')
