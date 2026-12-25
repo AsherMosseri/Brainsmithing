@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { hints, judge, wanted } from './judge.ts'
 import { kindsOf, problem, shows, SKILLS, UNITS } from './index.ts'
 import type { Skill } from './kit.ts'
-import { keyAnswer, textOf, type Problem } from './program.ts'
+import { filled, keyAnswer, textOf, type Problem } from './program.ts'
 
 const SEEDS = 24
 const all = (s: Skill): Problem[] => kindsOf(s).flatMap((k) => Array.from({ length: SEEDS }, (_, i) => problem(s.id, k, i)))
@@ -20,6 +20,32 @@ describe('the units', () => {
     expect(new Set(SKILLS.map((s) => s.id)).size).toBe(50)
     expect(new Set(SKILLS.map((s) => s.title)).size).toBe(50)
     for (const s of SKILLS) expect(s.id).toMatch(/^cs\.java\.[a-z-]+$/)
+  })
+})
+
+describe('nothing is used before it’s taught', () => {
+  /** All the code a skill shows, its answers filled in. */
+  const code = new Map(SKILLS.map((s) => [s.id.slice(8), [`${s.example.code}\n${s.example.beside ?? ''}`, ...all(s).map((p) => `${filled(p, keyAnswer(p)).join('\n')}\n${p.draft.beside ?? ''}`)]]))
+  const order = SKILLS.map((s) => s.id.slice(8))
+  // Each thing, the lesson that brings it in, and any earlier one that explains it on the spot.
+  const FIRST: [string, RegExp, string, string[]?][] = [
+    ['if', /\bif \(/, 'if'], ['else', /\belse\b/, 'if'], ['while', /\bwhile \(/, 'while'], ['for', /\bfor \(/, 'for'], ['&&, || and !', /&&|\|\||!\w/, 'logic', ['equals']], ['== and !=', /[=!]=/, 'compare', ['remainder', 'equals']],
+    ['a cast', /\((int|double)\) /, 'cast'], ['++ and +=', /\+\+|\+=/, 'shorthand'], ['equals', /\.equals\(/, 'equals'], ['new String', /new String\(/, 'equals'], ['a method', /\breturn\b|\bvoid\b/, 'method'], ['an array', /\[\d*\]/, 'array'], ['a list', /ArrayList/, 'list'], ['null', /\bnull\b/, 'null'],
+    ['private', /\bprivate\b/, 'private'], ['static on a field', /\bstatic \w+ \w+ =/, 'static'], ['final', /\bfinal\b/, 'final'], ['an enum', /\benum\b/, 'enum'], ['switch', /\bswitch\b/, 'switch'], ['extends', /\bextends\b/, 'extends'], ['@Override', /@Override/, 'override'], ['a gamepad', /gamepad1/, 'sticks'], ['telemetry', /telemetry/, 'telemetry'], ['a timer', /ElapsedTime/, 'timer'], ['Range', /\bRange\b/, 'clamp'], ['? :', / \? .* : /, 'toggle'],
+  ]
+  for (const [what, like, by, also = []] of FIRST) it(`${what}: not before “${by}”`, () => {
+    expect(order).toContain(by)
+    expect(order.slice(0, order.indexOf(by)).filter((id) => !also.includes(id) && code.get(id)!.some((c) => like.test(c)))).toEqual([])
+    expect(code.get(by)!.some((c) => like.test(c))).toBe(true)
+  })
+  it('every if, else and loop has its braces, as the lessons teach them', () => {
+    for (const [id, all] of code) for (const c of all) for (const l of c.split('\n')) if (/^\s*(\} )?(if|else|for|while)\b/.test(l)) expect(l, id).toMatch(/\{|^\s*\} while/)
+  })
+  it('no robot lift or arm is run with nothing to stop it: the motors turn wheels, an intake or a roller', () => {
+    for (const s of UNITS.at(-1)!.skills) for (const c of code.get(s.id.slice(8))!) expect(c, s.id).not.toMatch(/\b(lift|arm)\w*\.setPower/)
+  })
+  it('says what the first printing line does, where it first shows', () => {
+    expect(wordsIn(SKILLS[0]).join(' ')).toMatch(/println/)
   })
 })
 
