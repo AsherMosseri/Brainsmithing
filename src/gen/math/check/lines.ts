@@ -131,6 +131,8 @@ function fits(x: Ex & { k: 'rel' }, p: Problem, whole: Ex): boolean {
   const text = a.kind === 'math' && !WORD_ANSWERS.has(a.text) ? parse(a.text) : null, known = text?.k === 'rel' ? [...given, text] : given
   if (x.ops.every((o) => o === '=')) {
     if (known.some((y) => sameLine(x, y))) return true
+    // The edge of an inequality in the question or its answer: y = 3x + 1 for y < 3x + 1.
+    if (known.some((y) => y.ops.length === 1 && y.ops[0] !== '=' && sameLine(x, { ...y, ops: ['='] }))) return true
     if (a.kind === 'math' && a.text === NO_SOLUTION && x.xs.length === 2 && never(x.xs[0], x.xs[1])) return true
     return letters(p).some((env) => {
       const at = x.xs.map((s) => Object.entries(env).reduce((e, [l, v]) => put(e, l, v), s))

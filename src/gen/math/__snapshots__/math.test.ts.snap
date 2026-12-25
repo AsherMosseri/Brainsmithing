@@ -1091,7 +1091,7 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "Do the points in this table lie on one straight line? A table. The x row: 2, 5, 9, 11. The y row: 3, 9, 18, 22. = no",
   ],
   "ma.s8.11@1": [
-    "A pottery studio charges one fee to join and the same price for every class. Two classes cost $46 in all, and 7 classes cost $106. What is the price of one class, in dollars? = 12",
+    "A pottery studio charges one fee to join and the same price for every class. Two classes and the fee to join cost $46 together. With the same fee, 7 classes cost $106 in all. How many dollars does each class add? = 12",
     "A laptop’s battery runs down at a steady rate. It was at 80 percent after 1 hour and at 50 percent after 4 hours. How many percent does it lose each hour? = 10",
     "The price in dollars for sending a package that travels x zones is y = 5x + 14. How much does each zone add, in dollars? = 5",
     "A printer’s ink level, in percent, after x hundred pages is y = −5x + 85. How many percent does it drop for every hundred pages? = 5",
@@ -1112,7 +1112,7 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "f(x) = x + 4 when x ≤ 3, and f(x) = −2x + 3 when x > 3. What is f(2)? = 6",
     "f(x) = −4x + 5 when x ≤ −1, and f(x) = 5x + 9 when x > −1. What is f(−1)? = 9",
     "Which graph shows f(x) = −3 when x ≤ 0, and f(x) = −x + 2 when x > 0? Graph A: A coordinate grid. Each square is 1 across and 1 up. It runs from −5 to 5 across and from −5 to 5 up. Piece 1 comes in from past the edge, with an arrow, in a straight line through the grid point 2 squares left of the origin and 3 squares down; ends at an open circle 3 squares down from the origin, straight below it. Piece 2 starts at a filled circle 2 squares up from the origin, straight above it; goes on past the edge, with an arrow, in a straight line through the grid point 2 squares right of the origin, level with it. Graph B: A coordinate grid. Each square is 1 across and 1 up. It runs from −5 to 5 across and from −5 to 5 up. Piece 1 comes in from past the edge, with an arrow, in a straight line through the grid point 2 squares left of the origin and 3 squares down; ends at a filled circle 3 squares down from the origin, straight below it. Piece 2 starts at an open circle 2 squares up from the origin, straight above it; goes on past the edge, with an arrow, in a straight line through the grid point 2 squares right of the origin and 4 squares up. Graph C: A coordinate grid. Each square is 1 across and 1 up. It runs from −5 to 5 across and from −5 to 5 up. Piece 1 comes in from past the edge, with an arrow, in a straight line through the grid point 2 squares left of the origin and 3 squares down; ends at a filled circle 3 squares down from the origin, straight below it. Piece 2 starts at an open circle 2 squares up from the origin, straight above it; goes on past the edge, with an arrow, in a straight line through the grid point 2 squares right of the origin, level with it. Graph D: A coordinate grid. Each square is 1 across and 1 up. It runs from −5 to 5 across and from −5 to 5 up. Piece 1 comes in from past the edge, with an arrow, in a straight line through the grid point 2 squares left of the origin and 4 squares up; ends at a filled circle 2 squares up from the origin, straight above it. Piece 2 starts at an open circle 3 squares down from the origin, straight below it; goes on past the edge, with an arrow, in a straight line through the grid point 2 squares right of the origin and 3 squares down. = Graph C",
-    "A bike rental costs $4 for every 20 minutes, or any part of 20 minutes. What do 80 minutes cost, in dollars? = 16",
+    "A bike rental costs $4 for every 20 minutes, or any part of 20 minutes. What do 60 minutes cost, in dollars? = 12",
   ],
   "ma.s8.14@1": [
     "Mark the vertex of the graph of y = |x + 1| − 4. A coordinate grid. Each square is 1 across and 1 up. It runs from −5 to 5 across and from −5 to 5 up. = (-1, -4)",
@@ -1168,7 +1168,7 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "A plane flies 1,680 miles in 6 hours with the wind behind it. Flying back against the same wind takes 7 hours. How fast is the wind, in miles per hour? = 20",
     "One class buys 1 glue stick and 3 paint sets for $29. Another buys 2 glue sticks and 3 paint sets for $34. How much is one paint set, in dollars? = 8",
     "Beads come in big and small bags. Four big bags and 2 small bags hold 420 beads, and 3 big bags and 5 small bags hold 490. How many beads are in a small bag? = 50",
-    "A shop mixes almonds that cost $7 a pound with raisins that cost $4 a pound. It makes 9 pounds that cost $6 a pound. It sells 9 bags of the mix. How many pounds of almonds go in? = 6",
+    "A shop mixes almonds that cost $7 a pound with raisins that cost $4 a pound. It makes 9 pounds that cost $6 a pound. The shop opens at 8. How many pounds of almonds are in the mix? = 6",
   ],
   "ma.s9.06@1": [
     "Is (0, 5) a solution of the system y < −x + 2 and y ≥ −2x − 1? = no",

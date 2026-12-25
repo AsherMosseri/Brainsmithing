@@ -24,7 +24,7 @@ const NOT_FUNCTIONS = (r: R): { graph: Diagram; why: string }[] => {
   const h = r.int(-3, 0), k = r.int(-1, 1), up = r.int(2, 3), out = r.int(2, 4), v = r.int(-3, 3), flip = r.bool() ? 1 : -1, [a, b] = r.shuffle([-3, -2, 1, 2, 3]).slice(0, 2)
   const steps = r.int(-1, 1)
   return [
-    { graph: plane({ runs: [{ at: [[h + out, k + up], [h, k], [h + out, k - up]], ends: ['on', 'on'] }] }), why: `At x = ${N(h + 1)}, and every number after it, the graph is in two places: one above the other.` },
+    { graph: plane({ runs: [{ at: [[h + out, k + up], [h, k], [h + out, k - up]], ends: ['on', 'on'] }] }), why: `At every x to the right of ${N(h)}, the graph is in two places, one above the other.` },
     { graph: plane({ lines: [{ a: [v, -1], b: [v, 2] }] }), why: `Every point of this line has the same input, ${N(v)}, with a different output each time.` },
     { graph: plane({ runs: [{ at: [[-4, -3 * flip], [2, 0], [-1, 3 * flip]], ends: ['dot', 'dot'] }] }), why: 'At x = 0 the graph is in two places, one above the other.' },
     { graph: plane({ points: [{ x: a, y: 3 }, { x: a, y: -2 }, { x: b, y: 1 }, { x: -b === a ? 4 : -b, y: 2 }], frame: true }), why: `Two of the points have the same input, ${N(a)}, and different outputs.` },
@@ -133,9 +133,9 @@ const S802: Maker = {
       ]
     }
     if (kind === 'shift') { const [a, b, h] = ['a', 'b', 'h'].map((k) => n(p, k)), of = `x ${h < 0 ? '−' : '+'} ${Math.abs(h)}`; return [say(`The input is all of ${m(of)}, so it goes where ${m('x')} was, in parentheses: ${m(`${a}(${of}) ${b < 0 ? '−' : '+'} ${Math.abs(b)}`)}`), say(`Multiply it out: ${m(sum([[a, 'x'], [a * h, ''], [b, '']]))}`), end(`Put the plain numbers together: ${m(poly([a, a * h + b]))}`, p)] }
-    if (kind === 'two') { const [a, b, k, c, e] = ['a', 'b', 'k', 'c', 'e'].map((x) => n(p, x)), u = a * c + b, v = e * e + k; return [say(`Each function has its own rule: ${eq(`f(${c})`, sum([[a * c, ''], [b, '']]), N(u))}`), say(`${eq(`g(${N(e)})`, sum([[e * e, ''], [k, '']]), N(v))}, since ${N(e)} squared is positive.`), end(`Add them: ${eq(`${N(u)} + ${neg(v)}`, N(u + v))}`, p)] }
-    const [k, u, v, a] = ['k', 'u', 'v', 'a'].map((x) => n(p, x)), fu = u * u + a * u + k, fv = v * v + a * v + k
-    return [say(`Work out each output first: ${eq(`f(${u})`, sum([[u * u, ''], [a * u, ''], [k, '']]), N(fu))}`), say(eq(`f(${v})`, sum([[v * v, ''], [a * v, ''], [k, '']]), N(fv))), end(`Then subtract: ${eq(`${N(fu)} − ${neg(fv)}`, N(fu - fv))}`, p)]
+    if (kind === 'two') { const [a, b, k, c, e] = ['a', 'b', 'k', 'c', 'e'].map((x) => n(p, x)), u = a * c + b, v = e * e + k; return [say(`Each function has its own rule: ${eq(`f(${c})`, `${a}(${c}) ${signOf(b)} ${Math.abs(b)}`, N(u))}`), say(`${eq(`g(${N(e)})`, `${neg(e)}^2 ${signOf(k)} ${Math.abs(k)}`, sum([[e * e, ''], [k, '']]), N(v))}. A negative times a negative is positive.`), end(`Add them: ${eq(`${N(u)} + ${neg(v)}`, N(u + v))}`, p)] }
+    const [k, u, v, a] = ['k', 'u', 'v', 'a'].map((x) => n(p, x)), fu = u * u + a * u + k, fv = v * v + a * v + k, put = (x: number) => `${x}^2 + ${a}(${x}) ${signOf(k)} ${Math.abs(k)}`
+    return [say(`Work out each output first: ${eq(`f(${u})`, put(u), sum([[u * u, ''], [a * u, ''], [k, '']]), N(fu))}`), say(eq(`f(${v})`, put(v), sum([[v * v, ''], [a * v, ''], [k, '']]), N(fv))), end(`Then subtract: ${eq(`${N(fu)} − ${neg(fv)}`, N(fu - fv))}`, p)]
   },
   slips(p): Slip[] {
     const kind = str(p, 'kind')
@@ -176,8 +176,8 @@ function clearOut(run: Run): boolean {
 const S803: Maker = {
   kindOf(p) {
     const what = str(p, 'what'), s = unpack<Span>(p, 'span'), run = unpack<Run | null>(p, 'run'), open = (at: number | null, inn: boolean) => at !== null && !inn
-    if (!run) return 'curve'
-    return s.lo === null || s.hi === null ? 'arrow' : open(s.lo, s.loIn) || open(s.hi, s.hiIn) ? 'open' : what === 'range' && run.at.slice(1, -1).some((q) => q[1] === s.lo || q[1] === s.hi) ? 'turn' : what
+    if (!run) return what === 'range' ? 'curve' : 'curve, across'
+    return s.lo === null || s.hi === null ? (what === 'range' ? 'arrow, range' : 'arrow') : open(s.lo, s.loIn) || open(s.hi, s.hiIn) ? 'open' : what === 'range' && run.at.slice(1, -1).some((q) => q[1] === s.lo || q[1] === s.hi) ? 'turn' : what
   },
   gen(r, tier) {
     const id = 'ma.s8.03', what = tier === 3 ? r.pick(['range', 'range', 'domain']) : r.pick(['domain', 'range'])
@@ -201,10 +201,12 @@ const S803: Maker = {
   steps(p) {
     const what = str(p, 'what'), v = what === 'domain' ? 'x' : 'y', s = unpack<Span>(p, 'span'), text = spanText(s, v), run = unpack<Run | null>(p, 'run')
     const first = say(what === 'domain' ? 'The domain is how far the graph goes across, so look along the bottom.' : 'The range is how far the graph goes up and down, so look along the side.')
-    const [from, to] = what === 'domain' ? ['left', 'right'] : ['down', 'up'], on = run?.ends.includes('on') ?? true
-    if (text === ALL_REALS) return [first, end(`${on && run ? 'Its arrows carry' : 'The curve carries'} on both ways for good, so it’s ${ALL_REALS}.`, p)]
+    const [from, to] = what === 'domain' ? ['left', 'right'] : ['down', 'up']
+    if (text === ALL_REALS) return [first, say(run ? `One arrow goes ${from} and the other goes ${to}, both for good. So every ${v} is used.` : `The arrows point ${unpack<{ a: number }>(p, 'curve').a > 0 ? 'up' : 'down'}, but the curve also keeps getting wider, left and right, for good. So every x is used.`), end(`The ${what} is ${ALL_REALS}.`, p)]
     const k = what === 'domain' ? 0 : 1, turn = (at: number) => (k && !run ? ', where the curve turns' : k && run!.at.slice(1, -1).some((q) => q[1] === at) && !run!.at.some((q, i) => q[1] === at && (i === 0 || i === run!.at.length - 1)) ? ', where it turns' : '')
-    const says = (at: number | null, inn: boolean, way: string) => (at === null ? `Going ${way}: an arrow carries on past the edge, so it goes on for good.` : `Going ${way}: it reaches ${N(at)}${turn(at)}.${inn ? '' : ' The circle there is open, so that number is left out.'}`)
+    /** Whether an end with a filled circle is there. */
+    const filled = (at: number) => run?.at.some((q, i) => q[k] === at && ((i === 0 && run.ends[0] === 'dot') || (i === run.at.length - 1 && run.ends[1] === 'dot'))) ?? false
+    const says = (at: number | null, inn: boolean, way: string) => (at === null ? `Going ${way}: an arrow carries on past the edge, so it goes on for good.` : `Going ${way}: it reaches ${N(at)}${turn(at)}${filled(at) ? `, and the circle there is filled, so ${N(at)} counts` : ''}.${inn ? '' : ' The circle there is open, so that number is left out.'}`)
     return [first, say(says(s.lo, s.loIn, from)), say(says(s.hi, s.hiIn, to)), end(`So the ${what} is ${m(text)}.`, p)]
   },
   mistakes(p) {
@@ -234,8 +236,9 @@ const CHARGES: readonly { say: (price: number, per: number) => string; ask: (t: 
   { say: (price, per) => `A copy shop charges $${price} for every ${per} pages, or any part of ${per} pages.`, ask: (t) => `What do ${t} pages cost, in dollars?` },
   { say: (price, per) => `A bike rental costs $${price} for every ${per} minutes, or any part of ${per} minutes.`, ask: (t) => `What do ${t} minutes cost, in dollars?` },
 ]
+const WHOLE = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven']
 const S813: Maker = {
-  kindOf(p) { const k = str(p, 'kind'); return k === 'read' && n(p, 'at') ? 'join' : k },
+  kindOf(p) { const k = str(p, 'kind'); return k === 'read' && n(p, 'at') ? 'join' : k === 'charge' && n(p, 'part') === n(p, 'k') ? 'charge, none over' : k },
   gen(r, tier) {
     const id = 'ma.s8.13'
     if (tier === 1) {
@@ -260,9 +263,11 @@ const S813: Maker = {
       return num(id, tier, { kind: 'rule', f: pack(f), g: pack(g), c, o, x, low }, `${pieceText(f, o, c)}, and ${pieceText(g, o === '<' ? '≥' : '>', c)}. What is ${m(`f(${N(x)})`)}?`, a * x + b)
     }
     if (r.bool(0.5)) {
-      const i = r.int(0, CHARGES.length - 1), c = CHARGES[i], per = i === 1 ? 30 : i === 0 ? 1 : r.pick([10, 15, 20, 25]), price = r.int(2, 9)
-      if (i === 0) { const w = r.int(1, 7), q = r.pick([1, 2, 3]), t = `${w} ${N(frac(q, 4))}`; return num(id, tier, { kind: 'charge', i, per, price, t, k: w + 1, part: w }, `${c.say(price, per)} ${c.ask(t)}`, price * (w + 1)) }
-      const k = r.int(2, 7), t = k * per - (r.bool(0.25) ? 0 : r.int(1, per - 1))
+      const i = r.int(0, CHARGES.length - 1), c = CHARGES[i], per = i === 1 ? 30 : i === 0 ? 1 : r.pick([10, 15, 20, 25]), 
+        // Never as many dollars as there are to pay for, so the two numbers can't be taken for each other.
+        priced = (k: number) => until(() => { const x = r.int(2, 9); return x !== k ? x : null })
+      if (i === 0) { const w = r.int(1, 7), price = priced(w + 1), q = r.pick([1, 2, 3]), t = `${w} ${N(frac(q, 4))}`; return num(id, tier, { kind: 'charge', i, per, price, t, k: w + 1, part: w }, `${c.say(price, per)} ${c.ask(t)}`, price * (w + 1)) }
+      const k = r.int(2, 7), price = priced(k), t = k * per - (r.bool(0.25) ? 0 : r.int(1, per - 1))
       return num(id, tier, { kind: 'charge', i, per, price, t: String(t), k, part: Math.floor(t / per) }, `${c.say(price, per)} ${c.ask(String(t))}`, price * k)
     }
     const [f, g, c, o, right, wrong] = until(() => {
@@ -289,9 +294,13 @@ const S813: Maker = {
   steps(p) {
     const kind = str(p, 'kind')
     if (kind === 'read') { const [x, y] = ['x', 'y'].map((k) => n(p, k)); return [say(`Go to ${N(x)} along the bottom, then straight up or down to the graph.`), ...(n(p, 'at') ? [say(`Two circles are there, an open one at a height of ${N(n(p, 'off'))} and a filled one at ${N(y)}. The filled one counts, and the open one shows a place that’s left out.`)] : []), end(`The graph is at a height of ${N(y)}, so ${m(`f(${N(x)})`)} is ${N(y)}.`, p)] }
-    if (kind === 'charge') { const [per, price, k, part] = ['per', 'price', 'k', 'part'].map((x) => n(p, x)), t = str(p, 't'), whole = Math.min(part, k); return [say(part >= k ? `${k} × ${per} = ${t}, so that’s ${k} of them, with nothing left over.` : per === 1 ? `${t} is more than ${count(whole, 'hour')}, and the part left over counts as a whole hour: ${k}.` : `${whole} × ${per} = ${whole * per}, and ${t} is more than that. The part left over counts as a whole one: ${k}.`), end(`${k} × ${price} = ${k * price}`, p)] }
+    if (kind === 'charge') { const [per, price, k, part] = ['per', 'price', 'k', 'part'].map((x) => n(p, x)), t = str(p, 't'), whole = Math.min(part, k); 
+      const unit = n(p, 'i') === 2 ? 'page' : 'minute', each = per === 1 ? 'hour' : unit === 'page' ? 'set' : 'block', over = Number(t) - whole * per, made = `${WHOLE[whole]} ${each}${whole === 1 ? '' : 's'} of ${per} ${unit}s make${whole === 1 ? 's' : ''} ${whole * per}`
+      const first = per === 1 ? `${t} is more than ${count(whole, 'hour')}. The part left over counts as a whole hour, so that’s ${k} hours.` : part >= k ? `${made}, with nothing left over.` : `${made}. The ${count(over, unit)} left over count${over === 1 ? 's' : ''} as a whole ${each}, so that’s ${k} ${each}s.`
+      return [say(first), end(`Each ${each} costs $${price}: ${m(`${k} × ${price} = ${k * price}`)}`, p)]
+    }
     const f = unpack<[number, number]>(p, 'f'), g = unpack<[number, number]>(p, 'g'), c = n(p, 'c'), o = str(p, 'o')
-    if (kind === 'pick') { const v = o === '≤' ? f[0] * c + f[1] : g[0] * c + g[1]; return [say(`Up to ${N(c)} the graph follows ${m(rise(...f))}, and past it ${m(rise(...g))}.`), say(`${N(c)} itself belongs to the piece with ${o === '≤' ? '≤' : '≥'}, so the filled circle is at a height of ${N(v)}.`), end(`That’s ${choice(p)}.`, p)] }
+    if (kind === 'pick') { const v = o === '≤' ? f[0] * c + f[1] : g[0] * c + g[1]; const goes = ([a, b]: readonly [number, number]) => (a ? ` follows ${m(`f(x) = ${rise(a, b)}`)}` : `’s flat, at a height of ${N(b)}`); return [say(`Up to ${m(`x = ${N(c)}`)}, the graph${goes(f).replace(/^’s/, ' is')}. After that, it${goes(g)}.`), say(`${N(c)} itself belongs to the piece with ${o === '≤' ? '≤' : '≥'}, so the filled circle is at a height of ${N(v)}.`), end(`That’s ${choice(p)}.`, p)] }
     const x = n(p, 'x'), low = p.params.low === true, [a, b] = low ? f : g, sign = low ? o : o === '<' ? '≥' : '>'
     return [say(`First see which rule ${N(x)} belongs to: ${m(`${N(x)} ${sign} ${N(c)}`)}, so it’s ${m(rise(a, b))}.`), say(`Put ${N(x)} in for ${m('x')}: ${m(`${lots(a, x)} ${signOf(b)} ${Math.abs(b)}`)}`), end(`That’s ${eq(sum([[a * x, ''], [b, '']]), N(a * x + b))}.`, p)]
   },

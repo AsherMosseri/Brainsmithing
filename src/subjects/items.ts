@@ -165,4 +165,4 @@ export const noteOn = (p: ServedProblem, resp: string): string | null =>
   p.answer.kind === 'word' && check(p, resp) ? wordNote(p.answer, resp) : p.answer.kind === 'spell' && judgeSpelling(p.answer, resp) === 'also' ? `That spelling is right too. “${p.answer.text}” is the usual one in American English.` : null
 
 /** The start of a worked step that ends in its result, up to the colon before it ("Divide both sides by 5:"), for an example whose last line is left to finish; or null when it has no such start. */
-export const cueOf = (s: Step): string | null => /^(.*:) `[^`]+`\.?$/.exec(s.text)?.[1] ?? null
+export const cueOf = (s: Step): string | null => /^(.*:) `[^`]+`(?:, which is the same as `[^`]+`)?\.?$/.exec(s.text)?.[1] ?? null

@@ -131,7 +131,7 @@ const S706: Maker = {
     if (a === 1) return ends(['Whatever is done to the middle has to be done to both ends.', `${each}: ${m(between(lo, l, h, hi))}`], p)
     const lines = [`Do the same to all three parts. ${each}: ${m(`${N(a * u)} ${first} ${N(a)}x ${last} ${N(a * v)}`)}`]
     if (a > 0) lines.push(`Divide each part by ${a}: ${m(between(lo, l, h, hi))}`)
-    else lines.push(`Divide each part by ${N(a)}. That’s a negative, so both signs turn around: ${m(`${N(hi)} ${TURN[h]} x ${TURN[l]} ${N(lo)}`)}`, `Written from small to large, that’s ${m(between(lo, l, h, hi))}.`)
+    else lines.push(`Divide each part by ${N(a)}. That’s a negative, so both signs turn around: ${m(`${N(hi)} ${TURN[h]} x ${TURN[l]} ${N(lo)}`)}`, `Now read it from the other end, so the smaller number comes first. x is ${l === '≤' ? `${N(lo)} or more` : `more than ${N(lo)}`}, and ${h === '≤' ? `${N(hi)} or less` : `less than ${N(hi)}`}: ${m(between(lo, l, h, hi))}`)
     return ends(kind === 'pick' ? [...lines, `So it’s shaded between ${N(lo)} and ${N(hi)}, with ${l === h ? `both circles ${strict(l) ? 'open' : 'filled'}` : `the circle at ${N(lo)} ${strict(l) ? 'open' : 'filled'} and the one at ${N(hi)} ${strict(h) ? 'open' : 'filled'}`}.`, `That’s ${choice(p)}.`] : lines, p)
   },
   mistakes(p) {
@@ -161,7 +161,7 @@ const bars = (a: number, b: number): string => `|${b ? side(a, b) : a === 1 ? 'x
 /** What |ax + b| (o) c comes to, for a positive c. */
 const spread = (a: number, b: number, c: number, o: Op): string => { const [lo, hi] = [frac(-c - b, a), frac(c - b, a)]; return less(o) ? between(lo, o, o, hi) : outside(lo, TURN[o], o, hi) }
 const S708: Maker = {
-  kindOf: (p) => (n(p, 'c') < 0 ? 'negative' : n(p, 'k') !== 1 ? 'bars alone' : less(op(p, 'o')) ? 'between' : 'outside'),
+  kindOf: (p) => (n(p, 'c') < 0 ? 'negative' : n(p, 'k') < 0 ? 'bars alone, turned' : n(p, 'k') !== 1 ? 'bars alone' : n(p, 'a') !== 1 ? 'number inside' : less(op(p, 'o')) ? 'between' : 'outside'),
   gen(r, tier) {
     const id = 'ma.s7.08', o = r.pick(OPS)
     if (tier === 1) { const b = r.bool(0.4) ? 0 : signed(r, 1, 9), c = r.int(1, 12); return algebra(id, tier, { a: 1, b, c, k: 1, h: 0, o }, `Solve ${m(`${bars(1, b)} ${o} ${c}`)}.`, spread(1, b, c, o), 'interval-any') }

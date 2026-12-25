@@ -48,7 +48,7 @@ for (const g of GENERATORS) {
     const a = ex.answer, steps = g.steps(ex), end = steps.length - 1, cue = cueOf(steps[end])
     const graphs = a.kind === 'choice' ? a.options.map((o) => `${o.text}${o.graph ? `: ${say(o.graph)}` : ''}`) : []
     return ['', `${n ? `Before the first problem like it (tier ${tier}), an example` : 'Worked example'}: ${ex.prompt}`, ...(ex.diagram ? [`Picture: ${say(ex.diagram)}`] : []), ...graphs,
-      ...steps.map((s, i) => `${i + 1}. ${n && i === end ? `${cue ? `${plainText(cue)} ` : ''}[Your turn: finish it.] (${answerText(ex)})` : plainText(s.text)}`)]
+      ...steps.map((s, i) => `${i + 1}. ${n && i === end ? `${cue ? `${plainText(cue)} ` : ''}[Your turn: finish it.] (${answerText(ex).replaceAll('-', '−')})` : plainText(s.text)}`)]
   })].join('\n'))
 }
 mkdirSync(folder, { recursive: true })

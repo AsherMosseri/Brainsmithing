@@ -248,6 +248,8 @@ const rated = (b: { kind: BlockKind; subject?: string }) => !['baseline', 'new',
 /** Seconds per item for feedback, counted against a block's budget. */
 const FEEDBACK_MS = 3000
 const RETRY_AFTER = 3
+/** How far past its time a math review or practice may end before the mental-math practice after it is cut to fit. */
+const LATE_S = 90
 const SLOW_FACTOR = 1.5
 
 /** Whether a saved math problem's or English question's generator, or a word's, spelling word's, fact's or passage's version, is still the one that made it: its working comes from that code. */
@@ -604,13 +606,17 @@ export class MentalSession {
 
   /**
    * A math lesson may go past the time it was planned for, into the time after
-   * it. The mental-math practice that would fill that time gets what's left, and
-   * is dropped when that's under a minute.
+   * it, and so may a review or practice where a long problem is missed: three
+   * equations in three unknowns take two minutes, and come back twice. (Any
+   * block can end a question late, so for those it takes more than that.) The
+   * mental-math practice that would fill that time gets what's left, and is
+   * dropped when that's under a minute.
    */
   private holdPractice(b: Block): void {
-    if (b.kind !== 'lesson' || b.tech === undefined || !isMath(b.tech)) return
-    const over = this.blockMs / 1000 - lessonSeconds(b.tech), at = this.plan.blocks.findIndex((x, i) => i > this.bi && x.kind === 'practice' && !x.subject && x.budgetS !== null)
-    if (over <= 0 || at < 0) return
+    const planned = b.kind === 'lesson' ? (b.tech !== undefined && isMath(b.tech) ? lessonSeconds(b.tech) : null) : ['review', 'practice'].includes(b.kind) && b.slots.some((x) => isMath(x.tech)) ? b.budgetS : null
+    if (planned === null) return
+    const over = this.blockMs / 1000 - planned, at = this.plan.blocks.findIndex((x, i) => i > this.bi && x.kind === 'practice' && !x.subject && x.budgetS !== null)
+    if (over <= (b.kind === 'lesson' ? 0 : LATE_S) || at < 0) return
     const left = this.plan.blocks[at].budgetS! - over
     if (left < 60) this.plan.blocks.splice(at, 1)
     else this.plan.blocks[at].budgetS = left

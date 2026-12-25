@@ -97,15 +97,15 @@ const S902: Maker = {
       const c = signed(r, 1, tier === 1 ? 5 : 6, tier === 1 ? 0 : 0.4), d = tier === 1 ? 1 : signed(r, tier === 2 ? 1 : 2, 5), e = c * s + d * t
       return c + d * a !== 0 && t !== 0 && s !== t && Math.abs(t) <= 25 && Math.abs(e) <= 60 && Math.abs(c + d * a) > 1 ? { turn: turn ? 1 : 0, a, b, c, d, e, s, t } : null
     })
-    const [i, o] = v.turn ? ['y', 'x'] : ['x', 'y'], x = v.turn ? v.t : v.s, y = v.turn ? v.s : v.t
+    const [i, o] = v.turn ? ['y', 'x'] : ['x', 'y'], x = v.turn ? v.t : v.s, y = v.turn ? v.s : v.t, lead = tier === 1 || r.bool() ? 1 : 2
     const first = tier === 3 ? (v.turn ? `x ${signOf(-v.a)} ${term(Math.abs(v.a), 'y')} = ${N(v.b)}` : `${sum([[-v.a, 'x'], [1, 'y']])} = ${N(v.b)}`) : `${o} = ${sum([[v.a, i], [v.b, '']])}`
     const second = v.turn ? std(v.d, v.c, v.e) : std(v.c, v.d, v.e)
-    return algebra(id, tier, { ...v, x, y }, tier === 1 || r.bool() ? both(first, second) : both(second, first), pt(x, y), 'system', 'xy')
+    return algebra(id, tier, { ...v, x, y, lead }, lead === 1 ? both(first, second) : both(second, first), pt(x, y), 'system', 'xy')
   },
   steps(p) {
     const [turn, a, b, c, d, e, s, t] = nums(p, 'turn a b c d e s t'), [i, o] = turn ? ['y', 'x'] : ['x', 'y'], is = sum([[a, i], [b, '']])
     return ends([
-      ...(p.tier === 3 ? [`Get ${o} alone in the equation where it has no number beside it: ${m(`${o} = ${is}`)}`] : []),
+      ...(p.tier === 3 ? [`In the ${n(p, 'lead') === 1 ? 'first' : 'second'} equation, ${o} has no number beside it. Get it alone by ${a > 0 ? 'adding' : 'taking'} ${m(term(Math.abs(a), i))} ${a > 0 ? 'to' : 'from'} both sides: ${m(`${o} = ${is}`)}`] : []),
       `Put ${m(is)} in for ${o} in the other equation: ${m(`${put(c, d, i, is)} = ${N(e)}`)}`,
       ...(d === 1 ? [] : [`Multiply out, each term with its sign: ${m(`${sum([[c, i], [d * a, i], [d * b, '']])} = ${N(e)}`)}`]),
       `Put like terms together: ${m(`${sum([[c + d * a, i], [d * b, '']])} = ${N(e)}`)}`,
@@ -152,7 +152,8 @@ const S903: Maker = {
   },
   steps(p) {
     const [a1, b1, c1, a2, b2, c2, x, y] = nums(p, 'a1 b1 c1 a2 b2 c2 x y'), { gone, k1, k2, add } = plan(a1, b1, a2, b2), kept = gone === 'x' ? 'y' : 'x', lines: string[] = []
-    const times = (k: number, which: string, a: number, b: number, c: number) => { if (k > 1) lines.push(`Multiply every term of the ${which} equation by ${k}${lines.length ? '' : `, so the ${gone} terms match`}: ${m(std(k * a, k * b, k * c))}`) }
+    const [U, V] = gone === 'x' ? [k1 * a1, k2 * a2] : [k1 * b1, k2 * b2], aim = `Aim for ${m(term(U, gone))} ${U === V ? 'in both equations' : `and ${m(term(V, gone))}`}, so they cancel. `
+    const times = (k: number, which: string, a: number, b: number, c: number) => { if (k > 1) lines.push(`${lines.length ? '' : aim}Multiply every term of the ${which} equation by ${k}: ${m(std(k * a, k * b, k * c))}`) }
     times(k1, 'first', a1, b1, c1); times(k2, 'second', a2, b2, c2)
     const sign = add ? 1 : -1, [u, v] = gone === 'y' ? [k1 * a1, k2 * a2] : [k1 * b1, k2 * b2], left = u + sign * v, right = k1 * c1 + sign * k2 * c2, got = gone === 'y' ? x : y, op = add ? '+' : '−'
     // One column at a time, so taking away a negative is seen on its own.
@@ -326,13 +327,16 @@ function away(rows: readonly Row[], most: number): { by: number; gone: number; l
   }
   return null
 }
+/** One column of two equations added, or the second taken from the first: "−3y − (−4y) = y". */
+const column = (a: number, b: number, add: boolean, v = ''): string => eq(`${term(a, v)} ${add ? '+' : '−'} ${b < 0 ? `(${term(b, v)})` : term(b, v)}`, term(a + (add ? b : -b), v))
 /** Two rows with the same two letters left, solved in two or three lines. */
 function pairOff(one: Row, two: Row, [i, j]: readonly number[], at: readonly number[]): string[] {
-  const L = 'xyz', w = plan(one[i], one[j], two[i], two[j]), [gone, kept] = w.gone === 'x' ? [i, j] : [j, i], s = w.add ? 1 : -1, left = w.k1 * one[kept] + s * w.k2 * two[kept], right = w.k1 * one[3] + s * w.k2 * two[3]
-  const times = [w.k1 > 1 ? `the first by ${w.k1}` : '', w.k2 > 1 ? `the second by ${w.k2}` : ''].filter(Boolean).join(' and '), from = Math.abs(one[gone]) === 1 || Math.abs(two[gone]) !== 1 ? one : two
+  const L = 'xyz', w = plan(one[i], one[j], two[i], two[j]), big = (v: Row, by: number) => v.map((x) => x * by) as Row, A = big(one, w.k1), B = big(two, w.k2), [gone, kept] = w.gone === 'x' ? [i, j] : [j, i], s = w.add ? 1 : -1, left = w.k1 * one[kept] + s * w.k2 * two[kept], right = w.k1 * one[3] + s * w.k2 * two[3]
+  const times = [w.k1 > 1 ? `Multiply the first by ${w.k1}: ${m(row(A))}.` : '', w.k2 > 1 ? `Multiply the second by ${w.k2}: ${m(row(B))}.` : ''].filter(Boolean).join(' '), from = Math.abs(one[gone]) === 1 || Math.abs(two[gone]) !== 1 ? one : two, known = from[kept] * at[kept], c = from[gone]
   return [
-    `Those two have only ${L[i]} and ${L[j]}. ${times ? `Multiply ${times}, then ${w.add ? 'add them' : 'subtract'}` : w.add ? 'Add them' : 'Take the second from the first'}, and ${L[gone]} cancels: ${m(`${term(left, L[kept])} = ${N(right)}`)}${left === 1 ? '' : `, so ${m(`${L[kept]} = ${N(at[kept])}`)}`}.`,
-    `Put that in ${m(row(from))}, and ${m(`${L[gone]} = ${N(at[gone])}`)}.`,
+    ...(times ? [`Those two have only ${L[i]} and ${L[j]}. ${times}`] : []),
+    `${times ? '' : `Those two have only ${L[i]} and ${L[j]}. `}${w.add ? 'Add them' : 'Take the second from the first'}, and ${L[gone]} cancels: ${column(A[kept], B[kept], w.add, L[kept])} and ${column(A[3], B[3], w.add)}. So ${left === 1 ? '' : `${m(`${term(left, L[kept])} = ${N(right)}`)} and `}${m(`${L[kept]} = ${N(at[kept])}`)}.`,
+    `Put that in ${m(row(from))}: ${m(`${kept < gone ? `${N(known)} ${signOf(c)} ${term(Math.abs(c), L[gone])}` : `${term(c, L[gone])} ${signOf(known)} ${Math.abs(known)}`} = ${N(from[3])}`)}, so ${c === 1 ? '' : `${m(`${term(c, L[gone])} = ${N(from[3] - known)}`)} and `}${m(`${L[gone]} = ${N(at[gone])}`)}.`,
   ]
 }
 const S907: Maker = {
@@ -360,9 +364,12 @@ const S907: Maker = {
       rows[2][2] === 1 ? `The third equation gives z: ${m(`z = ${N(at[2])}`)}` : `Start with the third equation, which has one letter: ${m(`z = ${N(at[2])}`)}`,
       `Put that in the second: ${m(filled(rows[1], (j) => j === 2))}, so ${m(`y = ${N(at[1])}`)}.`, `Put both in the first: ${m(filled(rows[0], (j) => j > 0))}, so ${m(`x = ${N(at[0])}`)}.`, done], p)
     const { by, gone, left } = away(rows, p.tier === 2 ? 1 : 3)!, keepers = [0, 1, 2].filter((j) => j !== gone)
-    const how = ({ from, k }: { from: number; k: number }) => `${k > 0 ? 'Add' : 'Take'} ${Math.abs(k) > 1 ? `${Math.abs(k)} times ` : ''}the ${ORD[by]} equation ${k > 0 ? 'to' : 'from'} the ${ORD[from]}`
+    const how = ({ from, k, row: got }: { from: number; k: number; row: Row }, lead = '', again = false) => {
+      const size = Math.abs(k), taken = rows[by].map((v) => v * size) as Row, [a, b, c] = [...keepers, 3].map((j) => column(rows[from][j], taken[j], k > 0, L[j] ?? ''))
+      return [...(size > 1 && !again ? [`${lead}Multiply the ${ORD[by]} equation by ${size}: ${m(row(taken))}`] : []), `${size > 1 ? '' : lead}${k > 0 ? 'Add' : 'Take'} ${size === 1 ? `the ${ORD[by]} equation` : again ? 'the same' : 'that'} ${k > 0 ? 'to' : 'from'} the ${ORD[from]}, one column at a time: ${a}, ${b} and ${c}. That leaves ${m(row(got))}.`]
+    }
     return ends([
-      `Get rid of ${L[gone]} first. ${how(left[0])}: ${m(row(left[0].row))}`, `${how(left[1])}: ${m(row(left[1].row))}`,
+      ...how(left[0], `Get rid of ${L[gone]} first. `), ...how(left[1], '', Math.abs(left[0].k) === Math.abs(left[1].k)),
       ...pairOff(left[0].row, left[1].row, keepers, at),
       `Put both in the ${ORD[by]} equation: ${m(filled(rows[by], (j) => j !== gone))}, so ${m(`${L[gone]} = ${N(at[gone])}`)}.`, done], p)
   },
@@ -375,7 +382,7 @@ const S907: Maker = {
 // ---------- 9.08 A line and a parabola ----------
 
 const S908: Maker = {
-  kindOf: (p) => str(p, 'kind'),
+  kindOf(p) { const k = str(p, 'kind'), once = n(p, 's') === n(p, 't'); return k === 'see' ? (once ? 'see once' : k) : k === 'solve' ? (once ? 'once' : 'twice') : k },
   gen(r, tier) {
     const id = 'ma.s9.08', tell = `Give every solution as (x, y), or say ${NO_SOLUTION}.`
     if (tier === 1) {
@@ -402,9 +409,12 @@ const S908: Maker = {
     const kind = str(p, 'kind'), all = p.answer.kind === 'math' ? p.answer.text : '', [s, t] = nums(p, 's t'), xs = s === t ? [s] : [s, t]
     if (kind === 'see') return ends(['A solution is a point on both, so look for every place where the line and the curve meet.', `${xs.length === 1 ? 'They touch once. Count' : 'They meet twice. For each place, count'} across from the origin, then up or down.`, `${xs.length === 1 ? 'The solution is' : 'The solutions are'} ${m(all)}.`], p)
     const [a, b, c, q0, q, b2, c2] = nums(p, 'a b c p q b2 c2'), line = rise(q0, q), lines: string[] = []
+    // The line's two terms, each undone its own way.
+    const terms = ([[q0, 'x'], [q, '']] as const).filter(([v]) => v), of = (up: boolean) => terms.filter(([v]) => v < 0 === up).map(([v, x]) => m(term(Math.abs(v), x))).join(' and ')
+    const clear = [of(true) && `add ${of(true)} to both sides`, of(false) && `take ${of(false)} from both sides`].filter(Boolean).join(' and ').replace(/^./, (x) => x.toUpperCase())
     if (n(p, 'std')) lines.push(`Get y alone in the line’s equation: ${m(`y = ${line}`)}`)
-    lines.push(`Both equal y, so ${m(`${poly([a, b, c])} = ${line}`)}.`, `Take ${m(line)} from both sides, so one side is 0: ${m(`${poly([a, b2, c2])} = 0`)}`)
-    if (kind === 'none') return ends([...lines, `Check ${m('b^2 − 4ac')}: ${eq(`${b2 < 0 ? `(${N(b2)})` : b2}^2 − 4(1)(${c2})`, N(b2 * b2 - 4 * c2))}. It’s negative, so no x works.`, `The line misses the curve: ${NO_SOLUTION}.`], p)
+    lines.push(`Both equal y, so ${m(`${poly([a, b, c])} = ${line}`)}.`, `Get 0 on one side. ${clear}: ${m(`${poly([a, b2, c2])} = 0`)}`)
+    if (kind === 'none') return ends([...lines, `This doesn’t factor, so check ${m('b^2 − 4ac')}, the part under the square root in the quadratic formula: ${eq(`${b2 < 0 ? `(${N(b2)})` : b2}^2 − 4(1)(${c2})`, N(b2 * b2 - 4 * c2))}. A negative number has no square root here, so no x works.`, `The line misses the curve: ${NO_SOLUTION}.`], p)
     const f = (x: number) => (x ? `(x ${signOf(-x)} ${Math.abs(x)})` : 'x'), front = a === 1 ? '' : a === -1 ? '−' : N(a), product = s === t ? `${front}${f(s)}^2` : s === 0 ? `${front}x${f(t)}` : t === 0 ? `${front}x${f(s)}` : `${front}${f(s)}${f(t)}`
     lines.push(`Factor: ${m(`${product} = 0`)}, so x is ${xs.map(N).join(' or ')}.`)
     lines.push(`Put ${xs.length === 1 ? 'it' : 'each'} in the line for y: ${xs.map((x) => eq(`${lots(q0, x)}${q ? ` ${signOf(q)} ${Math.abs(q)}` : ''}`, ...(q || Math.abs(q0) !== 1 ? [N(q0 * x + q)] : []))).join(' and ')}`)

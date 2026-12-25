@@ -44,13 +44,14 @@ async function legible(page: Page) {
 /** The pad's name for each key, by what the key does. */
 const NAMES = new Map([[], ...Object.values(PAD_EXTRAS)].map((extras) => padKeys('xy', extras)).flatMap((p) => [...p.keys, ...p.more]).map((k) => [k.key, k.name]))
 
-/** On a phone the whole pad and Check are on screen, one above the other, and once a key is pressed the answer and the whole picture are above them. */
+/** On a phone the whole pad and Check are on screen, one above the other, and once a key is pressed the answer and the whole picture are above them, wherever the page was scrolled to. */
 async function docked(page: Page, phone: boolean) {
   const pad = page.locator('.keypad')
   await expect(pad).toBeInViewport({ ratio: 1 })
   await expect(check(page)).toBeInViewport({ ratio: 1 })
   const keys = (await pad.boundingBox())!, bar = (await page.locator('.actionbar').boundingBox())!
   expect(keys.y + keys.height, 'the pad ends where the action bar starts').toBeLessThanOrEqual(bar.y + 1)
+  if (phone) await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await pad.getByRole('button', { name: '1', exact: true }).click()
   const answer = page.locator('.answer')
   await expect(answer).toBeInViewport({ ratio: 1 })

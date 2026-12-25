@@ -8,14 +8,14 @@ const OTHER = 'That’s the other one. Read again which one the question asks fo
 
 /**
  * x of one kind and y of another, n in all, worth p and q each: T altogether.
- * `letters` and `names` go with the kinds in that order; the answer is x, or y when `second`.
+ * `whole` says where T comes from, when the story doesn't give it. `letters` and `names` go with the kinds in that order; the answer is x, or y when `second`.
  */
-function tally(v: V, letters: [string, string], names: [string, string], what: string, second = false): Solved {
+function tally(v: V, letters: [string, string], names: [string, string], what: string, second = false, whole = ''): Solved {
   const { x, y, p, q } = v, n = x + y, T = p * x + q * y, [a, b] = letters
   // Take away as many of the cheaper kind as there are in all: what's left comes from the dearer ones.
   const big = p > q, [hi, lo, k, l] = big ? [p, q, x, a] : [q, p, y, b], want = second ? y : x, wantL = second ? b : a
   return sol(want, [
-    `Let ${m(a)} be ${names[0]} and ${m(b)} ${names[1]}. One equation counts them, and one adds up ${what}: ${m(`${a} + ${b} = ${S(n)}`)} and ${m(`${term(p, a)} + ${term(q, b)} = ${S(T)}`)}`,
+    `Let ${m(a)} be ${names[0]} and ${m(b)} ${names[1]}. ${whole ? `One equation counts them: ${m(`${a} + ${b} = ${S(n)}`)}. One adds up ${what}. ${whole} = ${S(T)}, so ${m(`${term(p, a)} + ${term(q, b)} = ${S(T)}`)}.` : `One equation counts them, and one adds up ${what}: ${m(`${a} + ${b} = ${S(n)}`)} and ${m(`${term(p, a)} + ${term(q, b)} = ${S(T)}`)}`}`,
     `${lo === 1 ? '' : `Multiply the first by ${S(lo)}: ${m(`${lo}${a} + ${lo}${b} = ${S(lo * n)}`)}. `}Take ${lo === 1 ? 'the first' : 'that'} from the second: ${m(`${term(hi - lo, l)} = ${S(T - lo * n)}`)}${hi - lo === 1 ? '' : `, so ${m(`${l} = ${S(k)}`)}`}.`,
     ...(wantL === l ? [] : [`Then ${m(`${wantL} = ${S(n)} − ${S(k)} = ${S(want)}`)}.`]),
   ], [[second ? x : y, OTHER], [Q(T, second ? q : p), 'That would be right if all of it came from one kind.'], [Q(T, p + q), `They don’t come in equal numbers. There are ${S(n)} in all.`], [Q(n, 2), 'Half and half fits the count, but check it against the other fact.']])
@@ -111,8 +111,8 @@ export const S905: Frame[] = [
 
   // ----- mixing -----
   ...as('mixing', [
-  fr('nuts', '3', counts([8, 20], [7, 10], [3, 6], (v) => (v.p * v.x + v.q * v.y) % (v.x + v.y) === 0), (v) => `A shop mixes almonds that cost ${D(v.p)} a pound with raisins that cost ${D(v.q)} a pound. It makes ${v.x + v.y} pounds that cost ${D((v.p * v.x + v.q * v.y) / (v.x + v.y))} a pound.`, () => 'How many pounds of almonds go in?', (v) => tally(v, ['a', 'r'], ['the pounds of almonds', 'the pounds of raisins'], 'the cost'), [6, 24, (x) => `It sells ${x} bags of the mix.`]),
-  fr('juice', '3', (r) => { const p = 10 * r.int(6, 9), q = 10 * r.int(1, 4), n = r.int(4, 20), x = r.int(1, n - 1), z = (p * x + q * (n - x)) / n; return Number.isInteger(z) && z % 5 === 0 && x * 2 !== n ? { x, y: n - x, p, q, z } : null }, (v) => `One drink is ${v.p} percent juice and another is ${v.q} percent juice. Mixing some of each makes ${v.x + v.y} liters that are ${v.z} percent juice.`, () => 'How many liters of the first drink go in?', (v) => tally(v, ['a', 'b'], ['the liters of the first drink', 'the liters of the second'], 'the percents, liter by liter')),
+  fr('nuts', '3', counts([8, 20], [7, 10], [3, 6], (v) => (v.p * v.x + v.q * v.y) % (v.x + v.y) === 0), (v) => `A shop mixes almonds that cost ${D(v.p)} a pound with raisins that cost ${D(v.q)} a pound. It makes ${v.x + v.y} pounds that cost ${D((v.p * v.x + v.q * v.y) / (v.x + v.y))} a pound.`, () => 'How many pounds of almonds are in the mix?', (v) => tally(v, ['a', 'r'], ['the pounds of almonds', 'the pounds of raisins'], 'the cost', false, `The whole mix costs ${v.x + v.y} × ${(v.p * v.x + v.q * v.y) / (v.x + v.y)}`), [8, 10, (x) => `The shop opens at ${x}.`]),
+  fr('juice', '3', (r) => { const p = 10 * r.int(6, 9), q = 10 * r.int(1, 4), n = r.int(4, 20), x = r.int(1, n - 1), z = (p * x + q * (n - x)) / n; return Number.isInteger(z) && z % 5 === 0 && x * 2 !== n ? { x, y: n - x, p, q, z } : null }, (v) => `One drink is ${v.p} percent juice and another is ${v.q} percent juice. Mixing some of each makes ${v.x + v.y} liters that are ${v.z} percent juice.`, () => 'How many liters of the first drink go in?', (v) => tally(v, ['a', 'b'], ['the liters of the first drink', 'the liters of the second'], 'the percents, liter by liter', false, `The whole mix comes to ${v.x + v.y} × ${v.z}`)),
   fr('digits', '3', (r) => { const a = r.int(1, 7), b = r.int(a + 1, 9); return a + b > 4 ? { a, b } : null }, (v) => `The two digits of a number add up to ${v.a + v.b}. Swapping the digits makes the number ${9 * (v.b - v.a)} bigger.`, () => 'What is the number, before the digits are swapped?', (v) => { const { a, b } = v, z = 10 * a + b; return sol(z, [`Let ${m('t')} be the first digit and ${m('u')} the second, so the number is ${m('10t + u')}: ${m(`t + u = ${a + b}`)}`, `Swapped, it’s ${m('10u + t')}. The change is ${m(`9u − 9t = ${9 * (b - a)}`)}, so ${m(`u − t = ${b - a}`)}.`, `Add the two equations: ${m(`2u = ${2 * b}`)}, so ${m(`u = ${b}`)} and ${m(`t = ${a}`)}.`, `The number is ${z}.`], [[10 * b + a, 'That’s the number after the swap.'], [b, 'That’s one digit. Put the two together.'], [b - a, 'That’s how far apart the digits are.']]) }),
   ]),
 ]

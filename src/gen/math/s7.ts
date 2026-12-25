@@ -307,7 +307,7 @@ const S706 = late({
   idea: '`−2 < x ≤ 5` says two things at once: x is more than −2, and it’s 5 or less. Whatever you do to the middle, do to both ends. With “or”, only one part has to be true, so solve each part on its own and keep both.',
 })
 const S708 = late({
-  id: 'ma.s7.08', v: 1, kinds: [['between', 'outside'], [], ['bars alone', 'negative']], softTime: [22, 40, 55],
+  id: 'ma.s7.08', v: 1, kinds: [['between', 'outside'], ['number inside'], ['bars alone', 'bars alone, turned', 'negative']], softTime: [22, 40, 55],
   when: 'Finding everything within a distance, or beyond it.',
   idea: 'The bars mean distance from 0. If the distance is less than 5, what’s inside is between −5 and 5. If it’s more than 5, what’s inside is below −5 or above 5. Get the bars alone first, and remember that a distance is never negative.',
 })

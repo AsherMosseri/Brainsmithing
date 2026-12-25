@@ -42,7 +42,7 @@ export const S9: readonly MathGenerator[] = [
     idea: 'Get rid of one letter first. Combine two of the equations so it cancels, then combine another two so the same letter cancels again. That leaves two equations with two letters, which you can solve. Put both answers back into an equation with all three to find the last one.',
   }),
   late({
-    id: 'ma.s9.08', v: 1, kinds: [['see'], ['solve'], ['none']], softTime: [18, 70, 90],
+    id: 'ma.s9.08', v: 1, kinds: [['see', 'see once'], ['twice', 'once'], ['none']], softTime: [18, 70, 90],
     when: 'Finding where a line meets a parabola.',
     idea: 'Where they meet, both have the same y, so set the two expressions equal. Get 0 on one side and solve the quadratic for `x`. Put each `x` in the line’s equation to find its y. A line can meet a parabola twice, touch it once, or miss it.',
   }),

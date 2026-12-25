@@ -313,6 +313,21 @@ describe('a lesson with more than one kind of problem', () => {
     expect(await after(110_000)).toEqual([])
   })
 
+  it('does the same for a review where a long problem is missed and comes back', async () => {
+    const after = async (ms: number, right: boolean) => {
+      const w = new World()
+      await w.checked()
+      const run = w.run([{ kind: 'review', slots: [{ tech: 'ma.s9.07', role: 'review' }, { tech: 'ma.s7.07', role: 'review' }], budgetS: 240 }, { kind: 'practice', slots: [{ tech: 'mm.a1', role: 'practice' }], budgetS: 300 }])
+      let v = await run.start()
+      while (v.type !== 'block-end') { if (v.type === 'item') await run.answer(right ? answerText(v.served.problem) : wrong(v), ms, { visible: true }); v = await run.next() }
+      return run.snapshot().plan.blocks.slice(1).map((b) => b.budgetS)
+    }
+    expect(await after(60_000, true)).toEqual([300])
+    const [left] = await after(110_000, false)
+    expect(left).toBeGreaterThanOrEqual(60)
+    expect(left).toBeLessThan(300)
+  })
+
   it('brings in no new kind once its time is up', async () => {
     const w = new World()
     await w.checked()
@@ -343,6 +358,8 @@ describe('a lesson with more than one kind of problem', () => {
 
   it('leaves the start of the last line to finish from, when it has one', () => {
     expect(cueOf({ text: 'Divide both sides by −2. That’s a negative, so < turns into >: `x > 3`' })).toBe('Divide both sides by −2. That’s a negative, so < turns into >:')
+    // The same answer written two ways is all left to finish.
+    expect(cueOf({ text: 'Start plus rate times x: `y = 30 − 2x`, which is the same as `y = −2x + 30`' })).toBe('Start plus rate times x:')
     for (const text of ['So it’s `x > 5`.', 'It can’t be −6 or less: no solution.', 'In `y ≥ 2x`: `2(3) = 6`, and 0 isn’t.']) expect(cueOf({ text })).toBeNull()
     // Never the answer itself.
     for (const id of KINDS) for (const tier of [1, 2, 3] as const) for (let seed = 0; seed < 60; seed++) {

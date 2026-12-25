@@ -354,8 +354,8 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   useEffect(() => { arrive(prompt.current) }, [])
   // Show steps removes its button; the steps take its place for focus.
   useEffect(() => { if (hint) { arrive(hintSteps.current); clearOfPad(hintSteps.current) } }, [hint])
-  // The answer line, and a note on its form, stay in view above a keypad that's docked over the page.
-  useEffect(() => { if (raw !== '' || entry !== EMPTY) clearOfPad(screen.current?.querySelector('.answer')) }, [raw, entry])
+  // The answer line, with the picture over it, and a note on its form, stay in view above a keypad that's docked over the page.
+  useEffect(() => { if (raw !== '' || entry !== EMPTY) clearOfPad(screen.current?.querySelector('.answer'), screen.current?.querySelector('#picture')) }, [raw, entry])
   useEffect(() => { if (form) clearOfPad(screen.current?.querySelector('.feedback')) }, [form])
 
   // The optional timer counts down from twice this trick's median time; it never grades.

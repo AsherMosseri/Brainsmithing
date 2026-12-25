@@ -449,7 +449,7 @@ export const STORIES = {
     ['After t minutes, a tank has # − #t liters', '(A − 3 × B) − (A − 4 × B)'],
     ['costs # + #m dollars. .. a ride of # miles', (a, b, k) => { let c = a; for (let i = 0; i < k; i++) c += b; return c }],
     ['w inches wide and w + # inches tall', '(50 + A) − 50'],
-    ['A quiz with c correct answers gets #c − # points', '(5 × A − B) − (4 × A − B)'],
+    ['With c correct answers it gets #c − # points', '(5 × A − B) − (4 × A − B)'],
   ]),
   // The unknown is found by trying numbers in the story until it comes true.
   'ma.s5.10': reader([
@@ -474,6 +474,7 @@ export const STORIES = {
     ['# friends each order a sandwich and a # drink. .. the bill is #', (n, d, t) => seek((k) => n * k + n * d === t)],
     ['takes # off every hoodie. .. buys # of them at the sale price and pays #', (o, n, t) => seek((k) => n * k - n * o === t)],
     ['has # booths with the same number of volunteers. Then # more join each booth, which makes #', (b, m, t) => seek((k) => b * k + b * m === t)],
+    ['A banner is # feet wider than it is tall. The ribbon all the way around its edge is #', (l, t) => seek((k) => k + k + (k - l) + (k - l) === t)],
     ['A picture frame is # inches longer than it is wide. The distance around it is #', (l, t) => seek((k) => k + k + (k + l) + (k + l) === t)],
     ['got # and # on the first two quizzes. .. the average of all three #', (a, b, m) => seek((k) => a + b + k === m + m + m)],
     ['A board # inches long is cut into two pieces. One piece is # inches longer', (t, d) => seek((k) => k + k + d === t)],
@@ -569,7 +570,7 @@ export const STORIES = {
     ['Renting a photo booth for x hours costs #x + # dollars', '0 × A + B'],
     ['After # hour.. the car had gone # miles in all that day, and after # hours, # miles', (p, u, q, w) => each(p, u, q, w)],
     ['Snow on a hill .. After # day.. it was # inches deep, and after # days, # inch', (p, u, q, w) => -each(p, u, q, w)],
-    ['A pottery studio .. # class.. cost.. # in all, and # classes cost #', (p, u, q, w) => each(p, u, q, w)],
+    ['A pottery studio .. # class.. and the fee to join cost # together. With the same fee, # classes cost # in all', (p, u, q, w) => each(p, u, q, w)],
     ['It was at # percent after # hour.. and at # percent after # hours', (u, p, w, q) => -each(p, u, q, w)],
     ['# carts make a line # inches long, and # carts make one # inches long', (p, u, q, w) => each(p, u, q, w)],
     ['It had # after # week.. and # after # weeks', (u, p, w, q) => each(p, u, q, w)],

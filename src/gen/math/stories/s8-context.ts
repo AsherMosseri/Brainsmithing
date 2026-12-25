@@ -6,6 +6,8 @@ type Slips = Solved['slips']
 const D = (n: number) => usd(n * 100)
 /** "1 hour", "3 hours", "1 class". */
 const of = (n: number, unit: string) => `${n} ${n === 1 ? unit.replace(/(?<=ss)es$|s$/, '') : unit}`
+/** "21 degrees each minute". */
+const per = (n: number, things: string, unit: string) => `${S(n)} ${n === 1 ? things.replace(/s$/, '') : things} each ${of(1, unit).slice(2)}`
 const right = (a: number, b: number) => `y = ${sum([[a, 'x'], [b, '']])}`
 
 /** Slope a, intercept b, and two readings at x = p and x = q. */
@@ -24,28 +26,28 @@ function startIn(v: Record<string, number>, line: string, rate: string): Solved 
 /** The rate from two readings. */
 function rate(v: Record<string, number>, unit: string, each: string): Solved {
   const { p, q, u, w, s } = v, up = w > u, d = Math.abs(w - u)
-  return sol(s, ['The rate is the slope: the change in one thing over the change in the other.', `From ${S(p)} to ${S(q)} ${unit} is ${q - p}. In that time it ${up ? 'went up' : 'went down'} by ${S(up ? w : u)} − ${S(up ? u : w)} = ${S(d)}.`, `${S(d)} ÷ ${q - p} = ${S(s)} ${each}.`], [
+  return sol(s, ['The rate is the slope: the change in one thing over the change in the other.', `From ${S(p)} to ${S(q)} ${unit} is ${q - p}. ${/class|cart/.test(unit) ? 'With those,' : 'In that time'} it ${up ? 'went up' : 'went down'} by ${S(up ? w : u)} − ${S(up ? u : w)} = ${S(d)}.`, `${S(d)} ÷ ${q - p} = ${S(s)} ${each}.`], [
     [Q(w, q), `That divides one reading by its ${unit}, as if it started from 0.`], [d, `That’s the change over ${of(q - p, unit)}. Divide by ${q - p}.`], [Q(u, p || 1), `That divides one reading by its ${unit}, as if it started from 0.`], [Q(q - p, d), 'That’s upside down.'],
   ])
 }
 /** The value at 0 from two readings. */
-function begin(v: Record<string, number>, unit: string): Solved {
+function begin(v: Record<string, number>, unit: string, things: string): Solved {
   const { p, q, u, w, s, b } = v, up = w > u, d = Math.abs(w - u)
-  return sol(b, [`First the rate: ${S(d)} in ${of(q - p, unit)}, so ${S(d)} ÷ ${q - p} = ${S(s)} each.`, `The start is ${of(p, unit)} before the first reading. That’s a change of ${p} × ${S(s)} = ${S(p * s)}.`, `Go back that far: ${S(u)} ${up ? '−' : '+'} ${S(p * s)} = ${S(b)}.`], [
+  return sol(b, [`First the rate: ${S(d)} in ${of(q - p, unit)}, so ${S(d)} ÷ ${q - p} = ${per(s, things, unit)}.`, `The start is ${of(p, unit)} before the first reading. That’s a change of ${p} × ${S(s)} = ${S(p * s)}.`, `Go back that far: ${S(u)} ${up ? '−' : '+'} ${S(p * s)} = ${S(b)}.`], [
     [u, `That’s the first reading, after ${of(p, unit)}. The question asks about the start.`], [s, 'That’s how much it changes each time.'], [Math.abs(up ? u + p * s : u - p * s) || s, 'That goes forward in time. The start is before the first reading.'], [Math.abs(up ? u - d : u + d) || s, `That goes back ${of(q - p, unit)}. The start is only ${p} before the first reading.`],
   ])
 }
 /** The equation from two readings. */
 function both(v: Record<string, number>, unit: string): Solved {
   const { p, q, u, w, s, a, b } = v, d = Math.abs(w - u)
-  return model(a, b, [`The slope is the change in y over the change in x: ${m(`(${S(w)} − ${S(u)})/(${S(q)} − ${S(p)}) = ${S(a)}`)}`, `Go back to x = 0 from ${S(p)}: ${S(u)} ${a > 0 ? '−' : '+'} ${S(p)} × ${S(s)} = ${S(b)}.`, `So it’s ${m(right(a, b))}.`], [
+  return model(a, b, [`The slope is the change in y over the change in x: ${m(`(${S(w)} − ${S(u)})/(${S(q)} − ${S(p)}) = ${S(a)}`)}`, `Go back ${of(p, unit)}, to where x is 0. Each ${of(1, unit).slice(2)} takes y ${a > 0 ? 'up' : 'down'} by ${S(s)}, so y was ${a > 0 ? 'less' : 'more'} there: ${S(u)} ${a > 0 ? '−' : '+'} ${p === 1 ? '' : `${S(p)} × `}${S(s)} = ${S(b)}.`, `So it’s ${m(right(a, b))}.`], [
     [right(a, u), `The rate is right. ${S(u)} is after ${of(p, unit)}, not at the start.`], [right(-a, b), a < 0 ? 'It goes down, so the slope is negative.' : 'It goes up, so the slope is positive.'], [right(b, a), 'Those are swapped. The rate goes with x.'], [right(a > 0 ? d : -d, b), `That’s the change over ${of(q - p, unit)}. The slope is for one.`], [right(a, w), `The rate is right. ${S(w)} is after ${of(q, unit)}, not at the start.`], [right(a, b + 2 * a * p), 'That works forward. Go back to x = 0 for the y-intercept.'],
   ])
 }
 /** A later reading, from two. */
-function ahead(v: Record<string, number>, n: number, unit: string): Solved {
+function ahead(v: Record<string, number>, n: number, unit: string, things: string): Solved {
   const { p, q, u, w, s, a } = v, d = Math.abs(w - u), z = w + a * (n - q)
-  return sol(z, [`First the rate: ${S(d)} in ${of(q - p, unit)}, so ${S(d)} ÷ ${q - p} = ${S(s)} each.`, `From ${q} to ${n} is ${n - q} more. That’s ${n - q} × ${S(s)} = ${S((n - q) * s)}.`, `${S(w)} ${a > 0 ? '+' : '−'} ${S((n - q) * s)} = ${S(z)}.`], [
+  return sol(z, [`First the rate: ${S(d)} in ${of(q - p, unit)}, so ${S(d)} ÷ ${q - p} = ${per(s, things, unit)}.`, `From ${q} to ${n} is ${n - q} more. That’s ${n - q} × ${S(s)} = ${S((n - q) * s)}.`, `${S(w)} ${a > 0 ? '+' : '−'} ${S((n - q) * s)} = ${S(z)}.`], [
     [Math.abs(w + a * n), `The ${S(w)} is already after ${of(q, unit)}. Only the time since then counts.`], [Q(w * n, q), 'That multiplies as if it started from 0.'], [Math.abs(w - a * (n - q)), a > 0 ? 'It’s still going up.' : 'It’s still going down.'], [w + (w - u), 'That adds the same change again. Check how much time goes by.'],
   ].filter(([x]) => typeof x !== 'number' || x > 0) as Slips)
 }
@@ -68,7 +70,7 @@ export const S811: Frame[] = [
   ...as('rate', [
   fr('trip', '123', seen([8, 13], [10, 60], [1, 3], [2, 4], false, 5), (v) => `A car trip was going at a steady speed. After ${v.p} ${v.p === 1 ? 'hour' : 'hours'} the car had gone ${v.u} miles in all that day, and after ${v.q} hours, ${v.w} miles.`, () => 'How many miles per hour is that?', (v) => rate(v, 'hours', 'miles each hour'), [2, 5, (x) => `There were ${x} people in the car.`]),
   fr('snowmelt', '12', seen([1, 4], [18, 40], [1, 4], [2, 6], true), (v) => `Snow on a hill melted by the same amount every day. After ${v.p} ${v.p === 1 ? 'day' : 'days'} it was ${v.u} inches deep, and after ${v.q} days, ${v.w} ${v.w === 1 ? 'inch' : 'inches'}.`, () => 'How many inches melted each day?', (v) => rate(v, 'days', v.s === 1 ? 'inch each day' : 'inches each day')),
-  fr('pottery', '12', seen([6, 15], [15, 40], [1, 3], [2, 5]), (v) => `A pottery studio charges one fee to join and the same price for every class. ${Say(v.p)} ${v.p === 1 ? 'class costs' : 'classes cost'} ${D(v.u)} in all, and ${v.q} classes cost ${D(v.w)}.`, () => 'What is the price of one class, in dollars?', (v) => rate(v, 'classes', 'dollars each')),
+  fr('pottery', '12', seen([6, 15], [15, 40], [1, 3], [2, 5]), (v) => `A pottery studio charges one fee to join and the same price for every class. ${Say(v.p)} ${v.p === 1 ? 'class' : 'classes'} and the fee to join cost ${D(v.u)} together. With the same fee, ${v.q} classes cost ${D(v.w)} in all.`, () => 'How many dollars does each class add?', (v) => rate(v, 'classes', 'dollars for each class')),
   fr('battery2', '12', seen([5, 12], [90, 100], [1, 3], [2, 4], true), (v) => `A laptop’s battery runs down at a steady rate. It was at ${v.u} percent after ${v.p} ${v.p === 1 ? 'hour' : 'hours'} and at ${v.w} percent after ${v.q} hours.`, () => 'How many percent does it lose each hour?', (v) => rate(v, 'hours', 'percent each hour')),
   fr('stacked', '1', seen([8, 12], [26, 32], [2, 5], [2, 6]), (v) => `Shopping carts are pushed together in a line. ${Say(v.p)} carts make a line ${v.u} inches long, and ${v.q} carts make one ${v.w} inches long.`, () => 'How many inches does each extra cart add?', (v) => rate(v, 'carts', 'inches for each one')),
   fr('podlisten', '1', seen([20, 70], [50, 300], [1, 4], [2, 6]), (v) => `A podcast gains the same number of listeners every week. It had ${v.u} after ${v.p} ${v.p === 1 ? 'week' : 'weeks'} and ${v.w} after ${v.q} weeks.`, () => 'How many listeners does it gain each week?', (v) => rate(v, 'weeks', 'listeners each week')),
@@ -78,12 +80,12 @@ export const S811: Frame[] = [
 
   // ----- the start, from two readings -----
   ...as('start', [
-  fr('rental', '23', seen([6, 14], [15, 45], [2, 4], [2, 4]), (v) => `Renting a paddle board costs a set fee plus the same amount for each hour. ${Say(v.p)} hours cost ${D(v.u)}, and ${v.q} hours cost ${D(v.w)}.`, () => 'What is the set fee, in dollars?', (v) => begin(v, 'hours'), [7, 12, (x) => `The board is ${x} feet long.`]),
-  fr('tankstart', '23', seen([4, 15], [120, 300], [2, 5], [2, 6], true), (v) => `Water drains from a tank at a steady rate. After ${v.p} minutes it holds ${v.u} gallons, and after ${v.q} minutes, ${v.w} gallons.`, () => 'How many gallons were in it at the start?', (v) => begin(v, 'minutes'), [3, 9, (x) => `The tank is ${x} feet tall.`]),
-  fr('savings3', '23', seen([8, 25], [20, 90], [2, 5], [2, 5]), (v) => `${v.who} saves the same amount every week. After ${v.p} weeks there’s ${D(v.u)} in the jar, and after ${v.q} weeks, ${D(v.w)}.`, () => 'How much was in the jar before the first week, in dollars?', (v) => begin(v, 'weeks')),
-  fr('seedling', '2', seen([1, 4], [2, 9], [2, 4], [2, 5]), (v) => `A seedling grows at a steady rate after it’s moved outside. It’s ${v.u} centimeters tall after ${v.p} days and ${v.w} centimeters after ${v.q} days.`, () => 'How many centimeters tall was it when it was moved?', (v) => begin(v, 'days')),
-  fr('oven', '23', seen([12, 30], [60, 80], [2, 4], [2, 5]), (v) => `An oven heats up at a steady rate. ${Say(v.p)} minutes after it’s turned on, it’s at ${v.u} degrees. After ${v.q} minutes it’s at ${v.w} degrees.`, () => 'What was its temperature when it was turned on, in degrees?', (v) => begin(v, 'minutes'), [15, 40, (x) => `The bread bakes for ${x} minutes.`]),
-  fr('candle4', '2', seen([1, 3], [18, 30], [2, 4], [2, 4], true), (v) => `A candle burns down evenly. After ${v.p} hours it’s ${v.u} centimeters tall, and after ${v.q} hours, ${v.w} centimeters.`, () => 'How many centimeters tall was the new candle?', (v) => begin(v, 'hours')),
+  fr('rental', '23', seen([6, 14], [15, 45], [2, 4], [2, 4]), (v) => `Renting a paddle board costs a set fee plus the same amount for each hour. ${Say(v.p)} hours cost ${D(v.u)}, and ${v.q} hours cost ${D(v.w)}.`, () => 'What is the set fee, in dollars?', (v) => begin(v, 'hours', 'dollars'), [7, 12, (x) => `The board is ${x} feet long.`]),
+  fr('tankstart', '23', seen([4, 15], [120, 300], [2, 5], [2, 6], true), (v) => `Water drains from a tank at a steady rate. After ${v.p} minutes it holds ${v.u} gallons, and after ${v.q} minutes, ${v.w} gallons.`, () => 'How many gallons were in it at the start?', (v) => begin(v, 'minutes', 'gallons'), [3, 9, (x) => `The tank is ${x} feet tall.`]),
+  fr('savings3', '23', seen([8, 25], [20, 90], [2, 5], [2, 5]), (v) => `${v.who} saves the same amount every week. After ${v.p} weeks there’s ${D(v.u)} in the jar, and after ${v.q} weeks, ${D(v.w)}.`, () => 'How much was in the jar before the first week, in dollars?', (v) => begin(v, 'weeks', 'dollars')),
+  fr('seedling', '2', seen([1, 4], [2, 9], [2, 4], [2, 5]), (v) => `A seedling grows at a steady rate after it’s moved outside. It’s ${v.u} centimeters tall after ${v.p} days and ${v.w} centimeters after ${v.q} days.`, () => 'How many centimeters tall was it when it was moved?', (v) => begin(v, 'days', 'centimeters')),
+  fr('oven', '23', seen([12, 30], [60, 80], [2, 4], [2, 5]), (v) => `An oven heats up at a steady rate. ${Say(v.p)} minutes after it’s turned on, it’s at ${v.u} degrees. After ${v.q} minutes it’s at ${v.w} degrees.`, () => 'What was its temperature when it was turned on, in degrees?', (v) => begin(v, 'minutes', 'degrees'), [15, 40, (x) => `The bread bakes for ${x} minutes.`]),
+  fr('candle4', '2', seen([1, 3], [18, 30], [2, 4], [2, 4], true), (v) => `A candle burns down evenly. After ${v.p} hours it’s ${v.u} centimeters tall, and after ${v.q} hours, ${v.w} centimeters.`, () => 'How many centimeters tall was the new candle?', (v) => begin(v, 'hours', 'centimeters')),
   ]),
 
   // ----- the whole equation -----
@@ -97,9 +99,9 @@ export const S811: Frame[] = [
 
   // ----- later on -----
   ...as('ahead', [
-  fr('bakery', '3', seen([6, 18], [10, 50], [1, 3], [2, 3]), (v) => `A bakery makes rolls at a steady rate, on top of some left from yesterday. It has ${v.u} after ${v.p} ${v.p === 1 ? 'hour' : 'hours'} and ${v.w} after ${v.q} hours.`, (v) => `How many will it have after ${v.q + 3} hours, if none are sold?`, (v) => ahead(v, v.q + 3, 'hours'), [2, 6, (x) => `The bakery has ${x} ovens.`]),
-  fr('kite', '3', seen([2, 6], [100, 160], [2, 4], [3, 6], true), (v) => `A kite comes down at a steady rate. It’s ${v.u} feet up after ${v.p} seconds and ${v.w} feet up after ${v.q} seconds.`, (v) => `How many feet up is it after ${v.q + 5} seconds?`, (v) => ahead(v, v.q + 5, 'seconds')),
-  fr('ticketsale', '3', seen([15, 40], [30, 120], [1, 3], [2, 4]), (v) => `Tickets for a show sell at a steady rate, after some were given out early. After ${v.p} ${v.p === 1 ? 'day' : 'days'}, ${v.u} are gone, and after ${v.q} days, ${v.w}.`, (v) => `How many are gone after ${v.q + 4} days?`, (v) => ahead(v, v.q + 4, 'days')),
-  fr('streaming', '3', seen([9, 16], [20, 45], [2, 4], [2, 4]), (v) => `A streaming box costs one price to buy, plus the same amount every month. It has cost ${v.who} ${D(v.u)} after ${v.p} months and ${D(v.w)} after ${v.q} months.`, (v) => `What will it have cost in all after ${v.q + 6} months, in dollars?`, (v) => ahead(v, v.q + 6, 'months')),
+  fr('bakery', '3', seen([6, 18], [10, 50], [1, 3], [2, 3]), (v) => `A bakery makes rolls at a steady rate, on top of some left from yesterday. It has ${v.u} after ${v.p} ${v.p === 1 ? 'hour' : 'hours'} and ${v.w} after ${v.q} hours.`, (v) => `How many will it have after ${v.q + 3} hours, if none are sold?`, (v) => ahead(v, v.q + 3, 'hours', 'rolls'), [2, 6, (x) => `The bakery has ${x} ovens.`]),
+  fr('kite', '3', seen([2, 6], [100, 160], [2, 4], [3, 6], true), (v) => `A kite comes down at a steady rate. It’s ${v.u} feet up after ${v.p} seconds and ${v.w} feet up after ${v.q} seconds.`, (v) => `How many feet up is it after ${v.q + 5} seconds?`, (v) => ahead(v, v.q + 5, 'seconds', 'feet')),
+  fr('ticketsale', '3', seen([15, 40], [30, 120], [1, 3], [2, 4]), (v) => `Tickets for a show sell at a steady rate, after some were given out early. After ${v.p} ${v.p === 1 ? 'day' : 'days'}, ${v.u} are gone, and after ${v.q} days, ${v.w}.`, (v) => `How many are gone after ${v.q + 4} days?`, (v) => ahead(v, v.q + 4, 'days', 'tickets')),
+  fr('streaming', '3', seen([9, 16], [20, 45], [2, 4], [2, 4]), (v) => `A streaming box costs one price to buy, plus the same amount every month. It has cost ${v.who} ${D(v.u)} after ${v.p} months and ${D(v.w)} after ${v.q} months.`, (v) => `What will it have cost in all after ${v.q + 6} months, in dollars?`, (v) => ahead(v, v.q + 6, 'months', 'dollars')),
   ]),
 ]

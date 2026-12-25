@@ -9,10 +9,12 @@ const right = (rate: number, start: number) => `y = ${sum([[rate, 'x'], [start, 
 /** Start b, change a each time: numbers for a story that asks for the equation. */
 const steady = (a: [number, number], b: [number, number]): Frame['pick'] => (r) => { const v = { a: r.int(...a), b: r.int(...b) }; return v.a !== v.b ? v : null }
 const equation = (gives: string) => () => `What equation, starting with y =, gives ${gives}?`
+/** Start first, as it's said, and then the way it's usually written. */
+const startPlus = (a: number, b: number) => `Start plus rate times x: ${m(`y = ${S(b)} ${a < 0 ? '−' : '+'} ${term(Math.abs(a), 'x')}`)}, which is the same as ${m(right(a, b))}`
 /** The equation y = ax + b (a below 0 when it goes down). */
 function build(a: number, b: number, rate: string, start: string): Solved {
   const s = Math.abs(a)
-  return model(a, b, [start, `${rate}, so the rate is ${m(S(a))}.`, `Start plus rate times x: ${m(right(a, b))}`], [
+  return model(a, b, [start, `${rate}, so the rate is ${m(S(a))}.`, startPlus(a, b)], [
     [right(b, a), `The ${S(b)} is there at the start, so it stands alone. What repeats is the ${S(s)}, so that goes with x.`], [right(-a, b), a < 0 ? 'It goes down, so the rate is negative.' : 'It goes up, so the rate is positive.'], [right(a, -b), `The ${S(b)} at the start is added, not taken away.`],
     [`y = ${term(a, 'x')}`, `That starts from 0. It starts from ${S(b)}.`],
   ])
@@ -20,7 +22,7 @@ function build(a: number, b: number, rate: string, start: string): Solved {
 /** The same when the amount is known after some time, not at the start. */
 function later(a: number, k: number, now: number, rate: string, time: string): Solved {
   const b = now - a * k
-  return model(a, b, [`${rate}, so the rate is ${m(S(a))}.`, `Work back to the start: ${S(k)} ${time} ${a < 0 ? 'took away' : 'added'} ${S(Math.abs(a * k))}, so it began at ${S(now)} ${a < 0 ? '+' : '−'} ${S(Math.abs(a * k))} = ${S(b)}.`, `Start plus rate times x: ${m(right(a, b))}`], [
+  return model(a, b, [`${rate}, so the rate is ${m(S(a))}.`, `Work back to the start: ${S(k)} ${time} ${a < 0 ? 'took away' : 'added'} ${S(Math.abs(a * k))}, so it began at ${S(now)} ${a < 0 ? '+' : '−'} ${S(Math.abs(a * k))} = ${S(b)}.`, startPlus(a, b)], [
     [right(a, now), `The ${S(now)} is after ${S(k)} ${time}, not at the start. Work back to the start.`], [right(b, a), 'Those are swapped. The rate goes with x.'], [right(a, now + a * k), 'That works forward. Go back in time to find the start.'], [right(-a, b), a < 0 ? 'It goes down, so the rate is negative.' : 'It goes up, so the rate is positive.'],
   ])
 }
@@ -93,7 +95,7 @@ export const S709: Frame[] = [
   fr('printers2', '2', even([18, 30], [8, 14], [2, 12], [5, 12]), (v) => `One printer has printed ${v.b} pages and prints ${v.a} more a minute. Another has printed ${v.d} and prints ${v.c} more a minute.`, () => 'After how many minutes have they printed the same number?', (v) => meets('m', 'the number of minutes', v, 'The two counts are equal:')),
   fr('plants2', '2', even([4, 7], [1, 3], [3, 12], [2, 6]), (v) => `A bean plant is ${v.b} inches tall and grows ${v.a} inches a week. A sunflower is ${v.d} inches tall and grows ${v.c} ${v.c === 1 ? 'inch' : 'inches'} a week.`, () => 'After how many weeks are they the same height?', (v) => meets('w', 'the number of weeks', v, 'The two heights are equal:')),
   fr('tanks', '23', (r) => { const a = r.int(4, 12), c = r.int(3, 11), b = r.int(20, 80), x = r.int(5, 14); return { a, c: -c, b, x, d: b + (a + c) * x } }, (v) => `Tank A has ${v.b} liters in it and gains ${v.a} liters a minute. Tank B has ${v.d} liters and loses ${-v.c} liters a minute.`, () => 'After how many minutes do they hold the same amount?', (v) => meets('t', 'the number of minutes', v, 'The two amounts are equal:')),
-  fr('phones', '3', even([9, 15], [4, 7], [15, 30], [3, 9]), (v) => `Plan A costs ${D(v.b)} a month plus ${D(v.a)} for each gigabyte of data. Plan B costs ${D(v.d)} a month plus ${D(v.c)} for each gigabyte.`, () => 'What is the monthly cost when the two plans cost the same, in dollars?', (v) => meets('g', 'the number of gigabytes', v, 'The two costs are equal:', 'Put that into plan A:'), [2, 5, (x) => `Both plans work on ${x} phones.`]),
+  fr('phones', '3', even([9, 15], [4, 7], [15, 30], [3, 9]), (v) => `Plan A costs ${D(v.b)} a month plus ${D(v.a)} for each gigabyte of data. Plan B costs ${D(v.d)} a month plus ${D(v.c)} for each gigabyte.`, () => 'What is the monthly cost when the two plans cost the same, in dollars?', (v) => meets('g', 'the number of gigabytes', v, 'The two costs are equal:', 'Put that into plan A:'), [2, 4, (x) => `Both plans come with a ${x}-day free trial.`, 7]),
   fr('bikes', '23', even([9, 14], [4, 7], [3, 12], [3, 8]), (v) => `A shop rents bikes for ${D(v.b)} plus ${D(v.a)} an hour. Another shop charges ${D(v.d)} plus ${D(v.c)} an hour.`, () => 'For how many hours do they cost the same?', (v) => meets('h', 'the number of hours', v, 'The two costs are equal:'), [10, 40, (x) => `The first shop has ${x} bikes.`]),
   fr('balloons', '3', (r) => { const a = r.int(4, 9), c = r.int(3, 8), b = 10 * r.int(1, 8), x = r.int(8, 20); return { a, c: -c, b, x, d: b + (a + c) * x } }, (v) => `One balloon is ${v.b} feet up and rises ${v.a} feet a second. Another is ${v.d} feet up and comes down ${-v.c} feet a second.`, () => 'How many feet up are they when they’re at the same height?', (v) => meets('t', 'the number of seconds', v, 'The two heights are equal:', 'Put that into the first one:')),
   fr('shirts2', '3', even([8, 12], [4, 6], [15, 40], [6, 14]), (v) => `Making shirts at home costs ${D(v.b)} for supplies plus ${D(v.a)} a shirt. A print shop charges ${D(v.d)} to set up plus ${D(v.c)} a shirt.`, () => 'For how many shirts is the cost the same?', (v) => meets('s', 'the number of shirts', v, 'The two costs are equal:'), [2, 6, (x) => `The shirts come in ${x} colors.`]),
