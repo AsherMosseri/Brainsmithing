@@ -99,7 +99,7 @@ export const CHECK_S18: Record<string, Checker> = {
       if (found.length > 1) throw new Error(`${found.join(' and ')} both fit`)
       return found[0] ?? 'Not enough is marked'
     }],
-    [/^Which numbered part, if equal to its match too, would prove congruence\? List every one\.$/, () => {
+    [/^Which numbered part would prove congruence on its own, if it equals its match\? List every one\.$/, () => {
       const [one, two] = pairOf(d), m = matched(d, one, two), parts = [...all(d, /([A-Z]{2}) is numbered (\d)/).map(([s, k]) => ({ k, side: across(one, s), angle: '' })), ...all(d, /Angle ([A-Z]) is numbered (\d)/).map(([a, k]) => ({ k, side: '', angle: a }))]
       const works = parts.filter((x) => rule(x.side ? [...m.sides, x.side] : m.sides, x.angle ? [...m.angles, x.angle] : m.angles, m.right) !== 'Not enough is marked').map((x) => x.k).sort()
       return (answer) => answer.split(', ').sort().join() === works.join()
@@ -214,7 +214,7 @@ export const CHECK_S18: Record<string, Checker> = {
       return frac(Math.round(angleAt(at[want[0]], at[want[1]], at[want[2]])))
     }],
     [/^([A-Z]{4}) is a kite\. How many degrees is angle ([A-Z])\?$/, (name, want) => { const f = seen(d), sides = f.sides.map((g) => [...g[0]].find((c) => g[1].includes(c))!), equal = [...name].filter((c) => !sides.includes(c)), known = (c: string) => (f.hasAngle(c) && f.angle(c) !== '?' ? count(f.angle(c)) : null), side = known(equal[0]) ?? known(equal[1]); return equal.includes(want) ? (side !== null ? frac(side) : frac(360 - known(sides[0])! - known(sides[1])!, 2)) : frac(360 - 2 * side! - known(sides.find((c) => c !== want)!)!) }],
-    [/^A four-sided shape: (.+)\. What is it\?$/, (what) => {
+    [/^A four-sided shape: (.+)\. What’s its most exact name\?$/, (what) => {
       const has4 = (re: RegExp) => re.test(what)
       if (has4(/exactly one pair/)) return 'Trapezoid'
       if (has4(/side by side/) || has4(/only one .*diagonal|one diagonal/)) return 'Kite'

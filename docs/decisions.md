@@ -860,3 +860,5 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 - **An example with only one possible answer** ("HL") is followed by any kind shown so far, as after "no solution" (decision 230).
 - **A number that isn't needed is named** in a story's working before the first step.
 - **A point with a half in it** can be typed as a fraction or a decimal, and the question says so.
+
+**244. What ten minutes with everything on costs the other subjects.** 24 made-up learners, eight months each, with math, English, FTC and words on: spelling and the day's fact leave 5.0 reviews a day for the next one, against 3.4 without, and 188 words met against 197. It was much the same before geometry (4.4 against 3.0, and 193 against 199). The pile doesn't grow: the last two months leave as many as the second and third. One learner's luck moves these by more than spelling does, so the tests on three learners allow for that, and check that the pile stays level.

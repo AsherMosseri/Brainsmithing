@@ -392,7 +392,7 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "A block of clay has a mass of 800 grams and a density of 2 grams per cubic centimeter. Its base is 8 cm by 5 cm. How tall is the block, in centimeters? = 10",
     "A block of ice for carving is 37 cm by 14 cm by 10 cm. Ice has a density of about 0.9 grams per cubic centimeter. What is the block’s mass, to the nearest gram? = 4662",
     "A solid steel rod has a radius of 1 cm and is 12 cm long. Steel’s density is about 7.8 grams per cubic centimeter. Use 3.14 for π. What is the rod’s mass, to the nearest gram? = 294",
-    "A park ranger wants no more than 12 deer for each square mile. The park’s herd has 516 deer. The park has 6 entrances. What is the smallest area, in square miles, that keeps to that? = 43",
+    "A park ranger wants no more than 12 deer for each square mile. The park’s herd has 516 deer. The park has 6 entrances. What is the smallest area, in square miles, that keeps to that limit? = 43",
   ],
   "ma.s18.01@1": [
     "How far apart are (−4, −6) and (−4, 11)? = 17",
@@ -429,8 +429,8 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
   "ma.s18.05@1": [
     "Which rule shows that these triangles are congruent? Two triangles, DEF and XYZ. DE and XY are marked equal. EF and YZ are marked equal. FD and ZX are marked equal. = SSS",
     "Which rule shows that these triangles are congruent? Two triangles, JKL and RST. JK and RS are marked equal. Angles L and T are marked equal. Angles J and R are marked equal. = AAS",
-    "Which numbered part, if equal to its match too, would prove congruence? List every one. Two triangles, DEF and XYZ. D matches X, E matches Y and F matches Z. EF is numbered 4. FD is numbered 2. Angle D is numbered 3. Angle E is numbered 1. DE and XY are marked equal. Angles F and Z are marked equal. = 1, 3",
-    "Which numbered part, if equal to its match too, would prove congruence? List every one. Two triangles, DEF and XYZ. D matches X, E matches Y and F matches Z. DE is numbered 1. EF is numbered 4. Angle D is numbered 2. Angle F is numbered 3. FD and ZX are marked equal. Angles E and Y are marked equal. = 2, 3",
+    "Which numbered part would prove congruence on its own, if it equals its match? List every one. Two triangles, DEF and XYZ. D matches X, E matches Y and F matches Z. EF is numbered 4. FD is numbered 2. Angle D is numbered 3. Angle E is numbered 1. DE and XY are marked equal. Angles F and Z are marked equal. = 1, 3",
+    "Which numbered part would prove congruence on its own, if it equals its match? List every one. Two triangles, DEF and XYZ. D matches X, E matches Y and F matches Z. DE is numbered 1. EF is numbered 4. Angle D is numbered 2. Angle F is numbered 3. FD and ZX are marked equal. Angles E and Y are marked equal. = 2, 3",
     "Which rule shows that triangles JLN and KMN are congruent, if one does? The lines JK and LM cross at N, making triangles JLN and KMN. JN and KN are marked equal. = Not enough is marked",
     "Which rule shows that triangles JKL and JML are congruent, if one does? Triangles JKL and JML share the side JL, with K and M on opposite sides of it. Angles KJL and MJL are marked equal. Angles K and M are marked equal. = AAS",
   ],

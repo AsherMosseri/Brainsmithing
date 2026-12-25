@@ -138,12 +138,16 @@ describe('months with spelling and facts', () => {
     const seeds = ['', 'a', 'b'], all = async (on: boolean) => Promise.all(seeds.map(async (seed) => (await run(10, on, seed)).days)), off = await all(false), on = await all(true)
     const each = (runs: MathDay[][], f: (days: MathDay[]) => number) => runs.reduce((a, days) => a + f(days), 0) / runs.length, compare = (f: (days: MathDay[]) => number) => [each(on, f), each(off, f)]
     const [math, math0] = compare((x) => x.at(-1)!.freshMath), [english, english0] = compare((x) => x.at(-1)!.freshEnglish), [mental, mental0] = compare((x) => x.at(-1)!.freshMental), [met, met0] = compare((x) => x.at(-1)!.met)
-    const [left, left0] = compare((x) => sum(x, (y) => y.left - y.leftSpelling)), [ms, ms0] = compare((x) => median(x.map((y) => y.ms)))
+    const others = (y: MathDay) => y.left - y.leftSpelling, [left, left0] = compare((x) => sum(x, others) / DAYS), [ms, ms0] = compare((x) => median(x.map((y) => y.ms)))
     expect(math).toBeLessThanOrEqual(math0 + 6)
     expect(english).toBeLessThanOrEqual(english0 + 2)
     expect(mental).toBeLessThanOrEqual(mental0 + 2)
-    expect(met).toBeGreaterThanOrEqual(met0 - 10)
-    expect(left).toBeLessThanOrEqual(left0 * 1.25 + 20)
+    // With every subject on, ten minutes leaves the others a few more reviews for the next day, and a few words of a year's fewer met. Over 24 learners that's 1.7 a day and 9 words in 197; three of them can be some way off that.
+    expect(met).toBeGreaterThanOrEqual(met0 * 0.85)
+    expect(left).toBeLessThanOrEqual(left0 + 4)
+    // But they don't pile up: the last two months leave about as many as the second and third did.
+    const per = (a: number, b: number) => each(on, (days) => sum(days.slice(a, b), others) / (b - a))
+    expect(per(DAYS - 60, DAYS)).toBeLessThanOrEqual(per(30, 90) + 3)
     expect(ms).toBeLessThan(ms0 + 60_000)
   })
   it('fold to the same state for every other subject as a log without them', { timeout: 60_000 }, async () => {

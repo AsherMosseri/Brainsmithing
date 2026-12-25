@@ -94,7 +94,7 @@ const S1805 = skill('ma.s18.05',
         const sides = [...[0, 1, 2].map((i): FigureSide => [sideOf(one, i), label('S', i), '|'.repeat(s.indexOf(i) + 1) || 'n']), ...[0, 1, 2].map((i): FigureSide => [sideOf(two, i), '', '|'.repeat(s.indexOf(i) + 1)])]
         const angles = [...[0, 1, 2].map((i): FigureAngle => [angleOf(one, i), label('A', i), '('.repeat(a.indexOf(i) + 1) || 'n']), ...a.map((i, n): FigureAngle => [angleOf(two, i), '', '('.repeat(n + 1)])]
         return {
-          q: 'Which numbered part, if equal to its match too, would prove congruence? List every one.', v: { form, k, names: `${one} ${two}`, parts: left.map((x) => (x.t === 'S' ? `side ${sideOf(one, x.i)}` : `angle ${one[x.i]}`)), rules: works.map((w) => w ?? ''), known: [...s.map((i) => `side ${sideOf(one, i)}`), ...a.map((i) => `angle ${one[i]}`)] },
+          q: 'Which numbered part would prove congruence on its own, if it equals its match? List every one.', v: { form, k, names: `${one} ${two}`, parts: left.map((x) => (x.t === 'S' ? `side ${sideOf(one, x.i)}` : `angle ${one[x.i]}`)), rules: works.map((w) => w ?? ''), known: [...s.map((i) => `side ${sideOf(one, i)}`), ...a.map((i) => `angle ${one[i]}`)] },
           fig: figure(`Two triangles, ${one} and ${two}. ${one[0]} matches ${two[0]}, ${one[1]} matches ${two[1]} and ${one[2]} matches ${two[2]}.`, sideBySide(one, two, pts, false), sides, angles),
           text: works.flatMap((w, i) => (w ? [`${i + 1}`] : [])).join(', '), form: 'set',
         }
