@@ -5,7 +5,8 @@ import type { FullMaker } from './kit.ts'
 import { QUAD_MAKERS } from './s18-quads.ts'
 import { RIGHT_MAKERS } from './s18-right.ts'
 import { TRIANGLE_MAKERS } from './s18-triangles.ts'
+import { COORD_MAKERS } from './s19-coords.ts'
 import { MOVE_MAKERS } from './s19-moves.ts'
 
 export { FIGURES } from '../../../../diagram/figure.ts'
-export const GEO_MAKERS: Readonly<Record<string, FullMaker>> = { ...RIGHT_MAKERS, ...TRIANGLE_MAKERS, ...QUAD_MAKERS, ...MOVE_MAKERS }
+export const GEO_MAKERS: Readonly<Record<string, FullMaker>> = { ...RIGHT_MAKERS, ...TRIANGLE_MAKERS, ...QUAD_MAKERS, ...MOVE_MAKERS, ...COORD_MAKERS }

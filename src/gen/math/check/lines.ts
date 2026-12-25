@@ -5,7 +5,7 @@
 import { ALL_REALS, NO_SOLUTION, parse, pieces, tryParse, WORD_ANSWERS, write, type Ex } from '../alg/expr.ts'
 import { asNumber, equal, norm, put, same } from '../alg/norm.ts'
 import { rayOf, solutions } from '../alg/judge.ts'
-import { lineOf, sameLine, sameRegion, spansOf } from '../alg/plane.ts'
+import { lineOf, sameCurve, sameLine, sameRegion, spansOf } from '../alg/plane.ts'
 import { fadd, fcmp, fdiv, feq, fneg, frac, plainFrac, type Frac } from '../../frac.ts'
 import { crossing, exactly, holds as trueAt, valueAt } from './algebra.ts'
 import { allowed } from './plane.ts'
@@ -123,18 +123,28 @@ function letters(p: Problem): Record<string, Ex>[] {
   return asked && v ? [{ [asked]: of(v) }] : []
 }
 /** Forms a line of working may quote as they are. */
-const FORMULAS = new Set(['y = mx + b', 'y − k = m(x − h)', 'Ax + By = C'])
+const FORMULAS = new Set(['y = mx + b', 'y − k = m(x − h)', 'Ax + By = C', '(x − h)^2 + (y − k)^2 = r^2'])
+/** What r stands for in a circle's equation, and p in a parabola's: the distance from its vertex up to its focus. */
+function curveLetters(eqs: readonly string[]): Record<string, Ex>[] {
+  return eqs.flatMap((t): Record<string, Ex>[] => {
+    const ring = /^\(?x(?: [+−] \d+\))?\^2 \+ \(?y(?: [+−] \d+\))?\^2 = (\d+)$/.exec(t), bowl = /^y = (−?)(?:\((\d+)\/(\d+)\)|(\d+))?\(?x(?: [+−] \d+\))?\^2/.exec(t)
+    if (ring) return [{ r: parse(`√${ring[1]}`) }]
+    if (!bowl) return []
+    const p = frac(BigInt(bowl[3] ?? 1), 4n * BigInt(bowl[2] ?? bowl[4] ?? 1))
+    return [{ p: parse(`${bowl[1]}${plainFrac(p)}`) }]
+  })
+}
 const isNumber = (x: Ex) => { const v = norm(x); return v !== null && asNumber(v) !== null }
 /** Whether a line about a graph is true: the same line as one in the question or its answer, or right at the point found. */
 function fits(x: Ex & { k: 'rel' }, p: Problem, whole: Ex): boolean {
   const a = p.answer, given = mathOf(p).map(tryParse).filter((y): y is Ex & { k: 'rel' } => y?.k === 'rel')
   const text = a.kind === 'math' && !WORD_ANSWERS.has(a.text) ? parse(a.text) : null, known = text?.k === 'rel' ? [...given, text] : given
   if (x.ops.every((o) => o === '=')) {
-    if (known.some((y) => sameLine(x, y))) return true
+    if (known.some((y) => sameLine(x, y) || sameCurve(x, y))) return true
     // The edge of an inequality in the question or its answer: y = 3x + 1 for y < 3x + 1.
     if (known.some((y) => y.ops.length === 1 && y.ops[0] !== '=' && sameLine(x, { ...y, ops: ['='] }))) return true
     if (a.kind === 'math' && a.text === NO_SOLUTION && x.xs.length === 2 && never(x.xs[0], x.xs[1])) return true
-    return letters(p).some((env) => {
+    return [...letters(p), ...curveLetters([...mathOf(p), ...(text ? [(a as { text: string }).text] : [])])].some((env) => {
       const at = x.xs.map((s) => Object.entries(env).reduce((e, [l, v]) => put(e, l, v), s))
       return at.slice(1).every((s, i) => equal(at[i], s) === true) || known.some((y) => at.length === 2 && sameLine({ ...x, xs: at }, y))
     })

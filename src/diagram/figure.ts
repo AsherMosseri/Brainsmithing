@@ -113,7 +113,8 @@ function figureWords(d: Figure): string {
 
 /** Shapes on a grid: a dashed one is where something was, a shaded one where it is now. */
 function shapes(s: Sketch, d: Grid, to: (p: At) => XY, small: boolean) {
-  for (const { at, dash } of d.shapes ?? []) s.path(at.map(to), dash ? { ink: small ? 'dash' : 'markdash' } : { ink: 'mark', fill: 'shade' })
+  // Shaded ones first, so none hides a dashed line.
+  for (const { at, dash } of [...(d.shapes ?? [])].sort((a, b) => Number(!!a.dash) - Number(!!b.dash))) s.path(at.map(to), dash ? { ink: small ? 'dash' : 'markdash' } : { ink: 'mark', fill: 'shade' })
   for (const { at, names } of d.shapes ?? []) {
     if (!names) continue
     const mid = [0, 1].map((i) => at.reduce((sum, p) => sum + p[i], 0) / at.length) as unknown as At
