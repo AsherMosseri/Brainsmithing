@@ -14,9 +14,10 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 | `src/gen/math/check/story.ts` | One line a frame: what the printed story says, and how to work it out. Test code |
 | `src/gen/math/later/` | Makers that load with the stories (decision 226): lines, functions, systems and inequalities. `late.ts` beside it holds their place in the main file until then, and `kit.ts` has what they share |
 | `src/gen/math/later/geo/` | Strands 18 to 20 (decision 240), in a file of their own that loads with the stories too. `kit.ts` there has the way a skill is written, roots, the table of sines, rounding, and places for a figure |
+| `src/gen/math/later/chance/` | The later skills of strand 22 and all of 23 but its two stories (decision 246), in a file of their own that loads the same way. They're written with the geometry kit's `skill()`; `kit.ts` there has counting, choosing and wording ("a, b and c", "three") |
 | `src/gen/math/pictures.ts` | The skills of strands 1 to 4 that need a picture, with `check/pictures.ts` |
-| `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one. `figure.ts` draws geometry’s figures and shapes on a grid, and loads with their makers |
-| `data/math/first-edges.json`, `edges-119.json`, `live-edges.json` | The edges between the first 37 skills, between the 119 live in fold version 11, and between the 149 live in version 12, kept as they shipped (decisions 126, 221 and 232). When a new version goes live, rename the last one and write the next from its `skills.gen.json` |
+| `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one. `figure.ts` draws geometry’s figures and shapes on a grid, and `chance.ts` scatter plots, two-way tables, trees, bell curves, Venn diagrams, spinners, a shape in a shape and Pascal’s triangle. Each loads with its makers |
+| `data/math/first-edges.json`, `edges-119.json`, `edges-149.json`, `live-edges.json` | The edges between the first 37 skills, between the 119 live in fold version 11, the 149 live in version 12 and the 182 live in version 13, kept as they shipped (decisions 126, 221, 232 and 245). When a new version goes live, rename the last one and write the next from its `skills.gen.json` |
 | `src/gen/math/index.ts`, `check/index.ts` | The registries: one line a strand in each |
 | `src/gen/math/map.ts` | The enabled skills alone, for code that needs the map but no generators (the fold's worker) |
 | `src/gen/math/alg/` | Algebra: the notation and its reader (`expr.ts`), exact comparing (`norm.ts`), judging an answer and its form (`judge.ts`; points, lines and inequalities in `plane.ts`), text helpers for generators (`write.ts`) |
@@ -45,7 +46,7 @@ interface MathGenerator {
   alike?(p: Problem): string | null  // the same for two problems that differ only in letters or in how they're drawn
   tells?(p: Problem): boolean   // every problem of its kind has the same answer
 }
-type Checker = (prompt: string, picture: string) => Frac | boolean | Point | ((answer: string) => boolean)
+type Checker = (prompt: string, picture: string, choices?: readonly string[]) => Frac | boolean | string | Point | ((answer: string) => boolean)
 ```
 
 Rules that tests hold you to (`src/gen/math/math.test.ts` and `seeds/`):
@@ -56,7 +57,7 @@ Rules that tests hold you to (`src/gen/math/math.test.ts` and `seeds/`):
 - **The keypad can type it.** At most 9 digits and 4 decimal places; a fraction, a mixed number, or yes/no. Tier 2, which the math check uses, has no yes/no, no graphs to pick from and nothing to mark: a guess shouldn't place a skill.
 - **`params` is everything `steps` and `slips` need**, as plain numbers, text or lists of text. Never keep state outside it.
 - **Every line of working is true.** Any "a = b" between numbers is evaluated. A line with a letter or a "…" beside the equals sign is skipped, so read those yourself.
-- **Prompts are at most 110 characters** (a story, 280, its question 130), in glyphs the fonts have (listed in `verify.ts`): ² and ³ but no higher powers, √ but no ∛. Algebra is drawn instead (below).
+- **Prompts are at most 110 characters** (a story, 280, its question 130), in glyphs the fonts have (listed in `verify.ts`): ² and ³ but no higher powers, √ but no ∛, and "!" only after a number, for a factorial. Algebra is drawn instead (below).
 - **At least 20 different problems a tier**, so a session never repeats one. A different picture makes a different problem.
 - **A picture has room for its labels.** `verifyPicture` fails on a label that touches a line or another label. Narrow the numbers, or give the label another place in `draw.ts`; don't make the text smaller.
 
@@ -69,9 +70,12 @@ Tier 2 is the standard problem: it's what the math check asks and what Stats pre
 **A geometry skill is a list of ways of asking**, each with its kind, how often it comes at each tier, how it's made, its working and its slips: `skill(id, when, idea, [{ kind, at: [6, 0, 0], make, steps, slips }])`. Its `when` and `idea` are there too, and load with it. The strand file has only what the planner needs: `lateAll(id, v, softTime, kinds)`.
 
 - **`same`** says what makes two problems of that way the same one, whatever their letters: `same: (v) => ['one', v.k]`. Left out, it's the kind and every number on screen. A problem that is the same isn't asked while there's another in reach, so an example never comes back with new letters on it.
+- **`told: true`** is for a question that needs a sentence or two before it ("A bag has 3 red and 5 blue marbles. Two are picked at random, without putting the first back."). It's laid out as a story is, the situation and then the question, and can be as long as one. Its key for `same` counts numbers written as words too.
 - **`tells: true`** is for a way whose problems all have one answer ("HL"). Its example would give the next answer away, so after it the next problem can be of any kind shown so far.
 - **A corner is never X when a label has an x in it.** By custom, x would be the side across from X. `trio(r, true)` leaves that set of letters out.
 - **Working that solves for x** takes one move a line: `solveLine(a, b, c, d, x)`.
+
+**A probability question says everything it takes for granted:** fair, picked at random, put back or not, whether order matters, "at least", "or both". It names the form of its answer. An answer of 0 or 1 only comes up where the answer is a decimal, since a fraction keypad would hint that it isn't one. A checker for these lists every outcome and counts, where the maker multiplies.
 
 A slip whose answer happens to be right is ignored when it's looked up, so you don't need to guard against it. List the likeliest first, and write the note about the mistake, not the learner. "That fits…" is better than "You…", because the code is guessing.
 

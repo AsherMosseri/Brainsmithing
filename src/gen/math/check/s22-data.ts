@@ -66,7 +66,7 @@ const NAMED: readonly [RegExp, string][] = [
   [/band members/, 'In band'], [/students not in band/, 'Not in band'], [/paperbacks/, 'Paperback'], [/hardcovers/, 'Hardcover'],
 ]
 const DOES: readonly [RegExp, string][] = [
-  [/take the bus/, 'Bus'], [/walk/, 'Walk'], [/don’t have a dog/, 'No dog'], [/have a dog/, 'Dog'], [/had rain/, 'Rain'], [/were dry/, 'Dry'], [/were for tea/, 'Tea'], [/were for coffee/, 'Coffee'], [/don’t play a sport/, 'No sport'], [/play a sport/, 'Sport'], [/are fiction/, 'Fiction'], [/are fact/, 'Fact'],
+  [/take the bus/, 'Bus'], [/walk/, 'Walk'], [/don’t have a dog/, 'No dog'], [/have a dog/, 'Dog'], [/had rain/, 'Rain'], [/were dry/, 'Dry'], [/were for tea/, 'Tea'], [/were for coffee/, 'Coffee'], [/don’t play a sport/, 'No sport'], [/play a sport/, 'Sport'], [/are new/, 'New'], [/are used/, 'Used'],
 ]
 const which = (s: string, xs: readonly [RegExp, string][]): string => { const hit = xs.find(([re]) => re.test(s)); if (!hit) throw new Error(`nobody named in ${s}`); return hit[1] }
 /** The table as numbers by row and column name. */
@@ -88,7 +88,7 @@ const twoWay: Checker = (prompt, pic) => {
   if (s.startsWith('How many')) return exact(cell)
   if (s.startsWith('What percent of all')) return exact((100 * cell) / sum(names.flatMap((r) => rows.get(r)!.slice(0, 2))))
   // "Of the students who walk, what percent are…" starts from the column.
-  if (/^Of the .*, what percent are (?!fiction|fact)/.test(s)) return exact((100 * cell) / sum(names.map((r) => at(r, col))))
+  if (/^Of the .*, what percent are (?!new|used)/.test(s)) return exact((100 * cell) / sum(names.map((r) => at(r, col))))
   if (s.startsWith('Of the')) return exact((100 * cell) / sum(rows.get(row)!.slice(0, 2)))
   const share = (r: string) => (100 * at(r, col)) / sum(rows.get(r)!.slice(0, 2)), other = names.find((r) => r !== row)!
   if (s.startsWith('Compare')) return exact(share(row) - share(other))

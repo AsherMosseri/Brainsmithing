@@ -131,7 +131,7 @@ const SORTED = [
   { rows: ['Weekday', 'Weekend'], cols: ['Rain', 'Dry'], all: 'days', of: ['weekdays', 'weekend days'], who: 'that', does: ['had rain', 'were dry'], link: 'the kind of day' },
   { rows: ['Morning', 'Evening'], cols: ['Tea', 'Coffee'], all: 'orders', of: ['morning orders', 'evening orders'], who: 'that', does: ['were for tea', 'were for coffee'], link: 'the time of day' },
   { rows: ['In band', 'Not in band'], cols: ['Sport', 'No sport'], all: 'students', of: ['band members', 'students not in band'], who: 'who', does: ['play a sport', 'don’t play a sport'], link: 'being in band' },
-  { rows: ['Paperback', 'Hardcover'], cols: ['Fiction', 'Fact'], all: 'books', of: ['paperbacks', 'hardcovers'], who: 'that', does: ['are fiction', 'are fact'], link: 'the kind of cover' },
+  { rows: ['Paperback', 'Hardcover'], cols: ['New', 'Used'], all: 'books', of: ['paperbacks', 'hardcovers'], who: 'that', does: ['are new', 'are used'], link: 'the kind of cover' },
 ] as const
 type Cells = { i: number; a: number; b: number; c: number; d: number }
 /** The table for four counts: rows a b and c d, with their totals, and maybe one number left out. */

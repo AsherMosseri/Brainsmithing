@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import { expect, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
-import { blockOf, headingOf, pressAll, scan } from './helpers'
+import { blockOf, headingOf, pressAll, promptOf, scan } from './helpers'
 import { padTaps } from './solve.ts'
 
 // A day with one math lesson in it: a made-up backup has everything known but
@@ -53,7 +53,7 @@ export async function look(page: Page, where: string) {
   await scan(page, where)
 }
 
-const checkButton = (page: Page) => page.getByRole('button', { name: /^Check/ })
+export const checkButton = (page: Page) => page.getByRole('button', { name: /^Check/ })
 
 /** Gives an algebra answer with the pad's own keys, or with its button when it's in words. */
 export async function tapAnswer(page: Page, answer: string) {
@@ -93,4 +93,43 @@ export async function legible(page: Page) {
     expect(c.left).toBeGreaterThanOrEqual(0)
     expect(c.right).toBeLessThanOrEqual(c.wide)
   }
+}
+
+/** Checks what's entered, expects it right, and goes on. */
+export async function checkRight(page: Page, prompt: string) {
+  await checkButton(page).click()
+  await expect(page.locator('.verdict'), prompt).toHaveText('Right.')
+  await page.getByRole('button', { name: /^Next/ }).click()
+  await expect(page.locator('.verdict')).toHaveCount(0)
+}
+
+/** A lesson from its explanation to its end, one question at a time. */
+export async function lesson(page: Page, skill: string, each: (prompt: string, n: number) => Promise<void>) {
+  test.setTimeout(120_000)
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await toLesson(page, skill)
+  await look(page, 'the explanation')
+  await page.getByRole('button', { name: /^Try one/ }).click()
+  await expect(page.locator('h1.prompt')).toBeFocused()
+  for (let i = 0; !(await lessonOver(page)); i++) {
+    if (i > 16) throw new Error('the lesson never ended')
+    await each(await promptOf(page), i)
+  }
+  expect(errors).toEqual([])
+}
+
+/** The picture is on screen, its labels are 14 px or more, and its lines take the text's color. */
+export async function readable(page: Page) {
+  const p = await page.locator('svg#picture').evaluate((el) => {
+    const box = el.getBoundingClientRect(), scale = box.width / (el as unknown as SVGSVGElement).viewBox.baseVal.width
+    return {
+      left: box.left, right: box.right, wide: window.innerWidth, stroke: getComputedStyle(el.querySelector('.dg-main, .dg-thin')!).stroke, ink: getComputedStyle(document.body).color,
+      smallest: Math.min(...[...el.querySelectorAll('text')].map((t) => Number(t.getAttribute('font-size')) * scale)),
+    }
+  })
+  expect(p.left).toBeGreaterThanOrEqual(0)
+  expect(p.right).toBeLessThanOrEqual(p.wide)
+  expect(p.smallest).toBeGreaterThanOrEqual(13.99)
+  expect(p.stroke).toBe(p.ink)
 }
