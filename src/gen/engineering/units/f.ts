@@ -8,7 +8,7 @@ import { sum, to } from '../help.ts'
 export const LASTING: Unit = { title: 'Made to last', skills: [
   skill({
     id: 'eng.reliable', title: 'Chains, spares and checklists', facts: 'series spare common checklist plane own',
-    idea: 'If ten parts all have to work, and each works 99 times in 100, the whole thing works about 90 times in 100. The chances multiply, so a chain is weaker than any of its links. Use fewer parts, or carry a spare. Two that each fail 1 time in 10 both fail 1 in 100, unless something takes out both. People are parts too. A checklist catches the step a good person skips on a busy day.',
+    idea: 'If ten parts all have to work, and each works 99 times in 100, the whole thing works about 90 times in 100. The chances multiply, so the whole thing is less reliable than any of its parts. Use fewer parts, or carry a spare. Two that each fail 1 time in 10 both fail 1 in 100, unless something takes out both. People are parts too. A checklist catches the step a good person skips on a busy day.',
     hint: 'All must work: multiply the chances. A spare: multiply the chances of failing.',
     example: `| Battery works | 99 in 100
 | Radio works | 90 in 100
@@ -18,7 +18,7 @@ export const LASTING: Unit = { title: 'Made to last', skills: [
 > With a spare radio, that link goes from 0.90 to 0.99, and all of it to about 0.93.`,
     make: {
       number: [
-        sum('all-work', 0, '%', (r) => ({ n: r.int(5, 60), p: r.pick([95, 97, 98, 99, 99.5]) }), ({ n, p }) => (p / 100) ** n * 100, ({ n, p }, v) => ({ scene: { text: [`A machine has ${n} parts, and it needs every one of them. Each works ${p}% of the time, whatever the others do.`] }, ask: 'What percent of the time does the whole machine work?', slips: [...(Number.isInteger(p) ? [[p, 'That’s one part. All of them have to work at once.'] as const] : []), [Math.max(0, 100 - n * (100 - p)), 'That’s close when there are few parts, but the chances multiply.'], [(1 - (p / 100) ** n) * 100, 'That’s how often it doesn’t work.']], why: `${num(p / 100)} multiplied by itself, ${n} of them in all, is ${v}%.` })),
+        sum('all-work', 0, '%', (r) => ({ n: r.int(5, 60), p: r.pick([95, 97, 98, 99, 99.5]) }), ({ n, p }) => (p / 100) ** n * 100, ({ n, p }, v) => ({ scene: { text: [`A machine has ${n} parts, and it needs every one of them. Each works ${p}% of the time, whatever the others do.`] }, ask: 'What percent of the time does the whole machine work?', slips: [...(Number.isInteger(p) ? [[p, 'That’s one part. All of them have to work at once.'] as const] : []), [Math.max(0, 100 - n * (100 - p)), 'That adds up the failures. It works only with a few parts. The chances multiply.'], [(1 - (p / 100) ** n) * 100, 'That’s how often it doesn’t work.']], why: `${num(p / 100)} multiplied by itself, ${n} of them in all, is ${v}%.` })),
         sum('spare', 2, '%', (r) => ({ f: r.int(2, 30) }), ({ f }) => (1 - (f / 100) ** 2) * 100, ({ f }, v) => ({ scene: { text: [`A pump fails on ${f}% of its jobs. You put in two, and either one is enough. They fail for reasons that have nothing to do with each other.`] }, ask: 'On what percent of jobs does at least one of them work?', slips: [[100 - f, 'That’s with one pump.'], [100 - f / 2, 'The chances of failing multiply. They don’t get halved.'], [f * f / 100, 'That’s how often both fail.']], why: `Both fail ${num(f / 100)} × ${num(f / 100)} = ${num(to(f * f / 1e4, 4))} of the time, which is ${num(to(f * f / 100, 2))}%. The rest is ${v}%.` })),
       ],
       predict: [['best-fix', (r) => {
@@ -48,7 +48,7 @@ In 1935 a big new plane took off with its tail controls still locked, and crashe
 Hospitals in eight cities started using a short checklist before, during and after operations.
 ? The number of serious problems after surgery fell by about a third.
 = true
-> It went from 11% to 7%. The teams already knew every step on the list. Now none got skipped.
+> It went from 11% to 7%. Six of the steps were checked. Before the list, about a third of patients got all six. With it, more than half did.
 @wrong good-list checklist own
 A robot team writes a checklist for before each match.
 ? Which line doesn’t belong on it?
@@ -79,7 +79,7 @@ A wheel fell off in the middle of a match. Put the steps in order.
     make: {
       number: [
         sum('height', 1, 'cm', (r) => ({ w: [r.int(5, 14), r.int(2, 6), r.int(1, 4)], h: [r.int(5, 14), r.int(18, 40), r.int(45, 100)] }), ({ w, h }) => w.reduce((s, x, i) => s + x * h[i], 0) / w.reduce((a, b) => a + b), ({ w, h }, v) => { const all = w.reduce((a, b) => a + b), s = w.map((x, i) => x * h[i]); return { scene: { rows: [['Part', 'Weight', 'Height'], ...['Base', 'Lift', 'Hand'].map((n, i) => [n, `${w[i]} kg`, `${h[i]} cm`])] }, ask: 'How high up is the center of mass of all three together, in centimeters?', slips: [[(h[0] + h[1] + h[2]) / 3, 'That treats them as if they all weighed the same.'], [s.reduce((a, b) => a + b), `Now divide by all of the weight, ${all} kg.`]], why: `${s.join(' + ')} = ${num(s.reduce((a, b) => a + b))}, and ÷ ${all} kg is ${v} cm.` } }),
-        sum('reach', 1, 'kg', (r) => ({ m: r.int(6, 18), a: r.int(8, 25), b: r.int(15, 60) }), ({ m, a, b }) => m * a / b, ({ m, a, b }, v) => ({ scene: { text: [`A ${m} kg robot’s center of mass is ${a} cm behind its front wheels. It holds a load ${b} cm in front of them.`] }, ask: 'How heavy can the load be before the robot starts to tip forward, in kilograms?', slips: [[m, 'That’s only if both sit equally far from the wheels.'], [m * b / a, 'Farther out means less, not more.']], why: `The front wheels are the pivot. ${m} × ${a} = ${m * a} on one side, and ${m * a} ÷ ${b} = ${v} on the other. Hold it closer in, and it can be heavier.` })),
+        sum('reach', 1, 'kg', (r) => ({ m: r.int(6, 18), a: r.int(8, 25), b: r.int(15, 60) }), ({ m, a, b }) => m * a / b, ({ m, a, b }, v) => ({ scene: { text: [`A ${m} kg robot’s center of mass is ${a} cm behind its front wheels. It holds a load ${b} cm in front of them.`] }, ask: 'How heavy can the load be before the robot starts to tip forward, in kilograms?', slips: [[m, 'That’s only if both sit equally far from the wheels.'], [m * b / a, 'Farther out means less, not more.']], why: `The front wheels are the pivot. ${m} × ${a} = ${m * a} on one side, and ${m * a} ÷ ${b} = ${v} on the other. That’s where it tips, so stay well below it.` })),
         sum('budget', 1, 'kg', (r) => ({ max: r.int(14, 19), w: [r.int(30, 50) / 10, r.int(25, 45) / 10, r.int(5, 20) / 10], keep: r.pick([0.5, 1, 1.5]) }), ({ max, w, keep }) => max - keep - w[0] - w[1] - w[2], ({ max, w, keep }, v) => ({ scene: { text: [`A robot may weigh ${max} kg at most. The team wants to keep ${num(keep)} kg spare for late changes.`], rows: [['Frame', `${num(w[0])} kg`], ['Wheels, motors', `${num(w[1])} kg`], ['Battery', `${num(w[2])} kg`]] }, ask: 'How much is left for everything else, in kilograms?', slips: [[max - w[0] - w[1] - w[2], 'That uses up the spare too.'], [w[0] + w[1] + w[2], 'That’s what’s used so far.']], why: `${max} − ${num(keep)} − ${w.map(num).join(' − ')} = ${v}. The spare goes fast. It’s for the thing nobody has thought of yet.` })),
         sum('steady', 2, 'on the scale', (r) => ({ t: r.int(145, 165), h: r.int(50, 66) }), ({ t, h }) => t / (2 * h), ({ t, h }, v) => ({ scene: { text: [`US safety officials rate how steady a car is by its wheels’ width apart, divided by twice the height of its center of mass. A car’s wheels are ${t} cm apart, and its center is ${h} cm up.`] }, ask: 'What’s its number on that scale?', slips: [[t / h, 'Twice the height goes underneath.'], [2 * h / t, 'It’s the width that goes on top.']], why: `${t} ÷ ${2 * h} = ${v}. Higher is steadier. Most cars come out between 1.3 and 1.5, and tall SUVs nearer to 1.2.` })),
       ],
@@ -212,13 +212,13 @@ Two walkways, one above the other, were to hang from the same long rods. To make
 < It carried twice the load. The first design had been too weak as well.
 > On the long rods, each walkway hung from its own nut. After the change, the lower one hung from the upper one.
 @choose phone hyatt
-The change to those rods was asked for and agreed to over the phone.
+The steel company said that the engineers had agreed to the change over the phone. The engineers said they never got that call.
 ? What went wrong there?
 = The math on it was never done, and nobody saw that
-- The steel company never told anyone ~ It did ask, and it was told yes.
+- The change was never put on a drawing ~ It was. The engineers sent those drawings back with their stamp on them.
 - The rods were made of the wrong steel ~ The joints failed, because of how they were loaded.
-- Nobody noticed that the rods had changed ~ Both sides had talked about it.
-> A yes on the phone leaves nothing to check. Written down, with its numbers, it would have had to be worked out.
+- Nobody noticed that the rods had changed ~ It was the steel company’s own change, and it was on the drawings.
+> Nobody can check a phone call. Written down, with its numbers, the change would have had to be worked out.
 @wrong twisting tacoma
 In 1940 the new Tacoma Narrows Bridge twisted itself apart, four months after it opened.
 ? Which line is wrong?
@@ -226,7 +226,7 @@ In 1940 the new Tacoma Narrows Bridge twisted itself apart, four months after it
 - Once it was twisting, the twisting itself fed on the wind. ~ Right. That’s called flutter.
 - Big new bridges now have models tested in a wind tunnel. ~ Right. It’s standard.
 = The wind that day was stronger than any it had met.
-> It had already stood up to about 50 miles an hour. Strength wasn’t the trouble. Nobody had asked how the moving air and the moving deck would push on each other.
+> It had already stood up to about 50 miles an hour. The designers hadn’t worked out how moving air and a moving deck push on each other. Tests on models had shown the twisting, but they were finished only five days before.
 @all orbiter-signs orbiter
 In 1999 one team’s program gave its numbers in pounds, and another’s took them as metric. A Mars orbiter was lost.
 ? Which of these could have caught it earlier?
@@ -258,7 +258,7 @@ Pilots and mechanics can send NASA a report of a close call. NASA takes the name
 > Over a million have come in. Each close call is a warning that nobody had to be hurt for.
 @wrong excuse challenger own
 A part has come back worn from each of the last five flights.
-? Which line should worry you most?
+? Which line is the most dangerous way to think?
 - “Let’s find out why it wears at all.” ~ That’s the right question.
 - “It’s wearing more each time. Here’s the graph.” ~ Good. That’s someone who’s looking.
 = “It’s held every time, so it must be fine.”

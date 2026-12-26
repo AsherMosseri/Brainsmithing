@@ -26,6 +26,25 @@ describe('a number to work out', () => {
   })
 })
 
+describe('a limit in a sum', () => {
+  // The answer is put back in, next to what's printed: it has to hold, not just come close.
+  const all = (skill: string, maker: string) => { const s = ENGINEERING.skills.find((x) => x.id === skill)!, got = Array.from({ length: 6000 }, (_, i) => ENGINEERING.problem(skill, 'number', i)).filter((p) => p.maker === maker); expect(s && got.length, `${skill}/${maker}`).toBeGreaterThan(400); return got.map((p) => ({ v: p.num!.value, text: [...(p.scene.text ?? []), ...(p.scene.rows ?? []).map((r) => r.join(' '))].join('\n') })) }
+  const find = (text: string, re: RegExp) => { const m = re.exec(text); if (!m) throw new Error(`${re} in ${text}`); return Number(m[1].replace(/,/g, '')) }
+  it('is never passed by rounding', () => {
+    for (const { v, text } of all('eng.load', 'allowed')) expect(v * find(text, /factor of (\d+)/), text).toBeLessThanOrEqual(find(text, /breaks at ([\d,]+) kg/))
+    for (const { v, text } of all('eng.wear', 'rust-years')) expect(find(text, /is (\d+) mm thick/) - v * find(text, /loses ([\d.]+) mm/), text).toBeGreaterThanOrEqual(find(text, /as long as (\d+) mm/) - 1e-9)
+    for (const { v, text } of all('eng.join', 'glue-area')) expect(v * find(text, /about (\d+) newtons for each/), text).toBeGreaterThanOrEqual(find(text, /with ([\d,]+) newtons/) * find(text, /factor of (\d+)/) - 1e-6)
+    for (const { v, text } of all('eng.drive', 'ratio')) expect(v * find(text, /motor gives ([\d.]+)/) * (1 - find(text, /lose (\d+)%/) / 100), text).toBeGreaterThanOrEqual(find(text, /arm needs ([\d.]+)/) - 1e-9)
+  })
+  it('is never passed by a wire’s amps, and is under the FAA’s and FIRST’s', () => {
+    const most: Record<string, number> = { 0.0052: 30, 0.0083: 20, 0.0132: 15, 0.0209: 10, 0.0332: 7.5, 0.0527: 5 }
+    for (const maker of ['lost', 'motor-gets']) for (const { text } of all('eng.wire', maker)) {
+      const amps = find(text, /(?:draws|Current) (\d+) amps/), safe = find(text, /safe up to (\d+) amps/), ohms = find(text, /([\d.]+) ohms/)
+      expect(amps, text).toBeLessThanOrEqual(safe); expect(safe, text).toBeLessThanOrEqual(most[ohms])
+    }
+  })
+})
+
 describe('a graph', () => {
   it('has every word inside it at a phone’s width, none on another, and every point on a line across or halfway to one', () => {
     const charts = some.flatMap((p) => (p.scene.chart?.kind === 'chart' ? [p.scene.chart] : []))

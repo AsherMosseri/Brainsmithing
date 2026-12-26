@@ -288,7 +288,7 @@ A guidance program had worked well on one rocket. In 1996 it was reused in a new
 A team’s robot has to run in a loud gym, all day. Which tests are like the real thing?
 ? Pick every one.
 = On a battery that’s nearly empty
-= With someone bumping it, as others will
+= With another robot bumping into it
 = 30 rounds in a row
 = On the same kind of floor as the gym’s
 - Once, on a table, with its wheels in the air ~ Nothing pushes back on the wheels there.
@@ -296,10 +296,10 @@ A team’s robot has to run in a loud gym, all day. Which tests are like the rea
 > You want to meet its bad day before the gym does.
 @wrong cant-fail needs own
 ? Which of these tests of a shelf couldn’t fail, whatever the shelf was like?
-- Put 40 kg on it for a day and measure the sag. ~ It can fail. The sag may be too big.
-- Push it sideways and see if it moves more than 5 mm. ~ It can fail, and it says when.
+- Put 40 kg on it for a day and see if it sags more than 5 mm. ~ It can fail, and it says when.
+- Push it sideways and see if it moves more than 3 mm. ~ It can fail. It may move 4.
 = Look at it and see if it seems solid.
-- Load it until it breaks, and write down the load. ~ That tells you exactly how far it goes.
+- Load it with 80 kg and see if it breaks. ~ It can fail. It may break at 70.
 > “Seems solid” has no line to cross, so you’ll see what you hope to see.
 @sure once own
 ? If a bridge made of spaghetti holds 5 kg once, you know that the next one built the same way will hold 5 kg too.

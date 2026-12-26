@@ -61,7 +61,7 @@ export const CHECK_ENGINEERING: Checkers = {
   'eng.beam/longer': ({ nums: [a, s, b] }) => tenth(times(3, s, (x) => x * b / a)),
   'eng.beam/tube': (q) => { const a = q.nums[0], hole = Number(/hollow is (\d+) mm/.exec(q.all)![1]); return whole(stiff(a, a, hole) / stiff(a, a) * 100) },
   'eng.frame/bars': ({ nums: [j, m] }) => { let need = 1; for (let c = 3; c <= j; c++) need += 2; return need - m },
-  'eng.frame/hanging': (q) => { const w = q.rows.map((r) => Number(r[1].replace(' kg', ''))); let sum = 0; for (let i = 2; i >= (/the top bucket’s/.test(q.all) ? 0 : 1); i--) sum += w[i]; return sum },
+  'eng.frame/hanging': (q) => { const w = q.rows.map((r) => Number(r[1].replace(' kg', ''))); let sum = 0; for (let i = 2; i >= (/above the top bucket/.test(q.all) ? 0 : 1); i--) sum += w[i]; return sum },
   'eng.frame/corner-bar': (q) => { // Move the top a little and measure the bar again.
     const from = /bottom left/.test(q.all) ? 0 : 1, move = /top to the right/.test(q.all) ? 0.01 : -0.01, long = Math.hypot((1 - from) + move - from, 1); return one(q, long > Math.SQRT2 ? /pulled/ : /squeezed/) },
   'eng.load/factor': (q) => tenth(solve((f) => f * first(q.row('It has')), first(q.row('A hook')))),

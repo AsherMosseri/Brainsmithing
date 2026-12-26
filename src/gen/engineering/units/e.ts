@@ -9,6 +9,8 @@ import { sum, to } from '../help.ts'
 const MOTORS = [[6000, 0.105], [300, 2.1], [150, 4.2], [317, 1.98], [1147, 0.55]] as const
 /** Ohms in a meter of copper wire, by its gauge. */
 const WIRE = { 12: 0.0052, 14: 0.0083, 16: 0.0132, 18: 0.0209, 20: 0.0332, 22: 0.0527 } as const
+/** The most amps a sum puts through each: what the FAA's chart gives its breaker, which is under what FIRST allows a robot. */
+const SAFE = { 12: 30, 14: 20, 16: 15, 18: 10, 20: 7, 22: 5 } as const
 const GAUGES = [12, 14, 16, 18, 20, 22] as const
 const FUSES = [3, 5, 7.5, 10, 15, 20, 25, 30, 40]
 
@@ -25,7 +27,7 @@ const FIX = { ease: 'It gets there without going past. That’s what most jobs w
 export const MOVING: Unit = { title: 'Making it move', skills: [
   skill({
     id: 'eng.drive', title: 'Fitting a motor to a job', facts: 'motor peak drives own',
-    idea: 'A motor’s sheet gives two numbers that never come together: its speed with nothing to turn, and its torque when it’s jammed. In between, speed it gives up is torque it gains. Half of each is where it does the most work. Near jammed, all that current turns to heat. So take the torque your job needs, divide by what the motor gives comfortably, and that’s your gear ratio. Then check the speed.',
+    idea: 'A motor’s sheet gives two numbers that never come together: its speed with nothing to turn, and its torque when it’s jammed. In between, speed it gives up is torque it gains. Half of each is where it gives the most power. Near jammed, all that current turns to heat. So take the torque your job needs, divide by what the motor gives comfortably, and that’s your gear ratio. Then check the speed.',
     hint: 'Ratio = torque needed ÷ torque the motor gives comfortably. Then see if the speed will do.',
     example: `| This motor, no load | 6,000 turns a minute
 | Jammed | 0.105 N·m
@@ -35,8 +37,8 @@ export const MOVING: Unit = { title: 'Making it move', skills: [
 > Each pair of gears loses a few percent, so 1 is a little hopeful.`,
     make: {
       number: [
-        sum('under-load', 0, 'turns a minute', (r) => { const m = r.pick(MOTORS); return { m, p: r.int(2, 16) * 5 } }, ({ m, p }) => m[0] * (1 - to(m[1] * p / 100, 4) / m[1]), ({ m, p }, v) => ({ scene: { rows: [['Speed, no load', `${num(m[0])} turns a minute`], ['Torque, jammed', `${m[1]} N·m`], ['Your load', `${num(to(m[1] * p / 100, 4))} N·m`]] }, ask: 'How many turns a minute does this motor make with your load on it?', slips: [[m[0] * p / 100, 'That’s the speed it gives up. Take it off the top speed.'], [m[0], 'That’s with nothing to turn.']], why: `The load is ${p}% of the jammed torque, so it gives up ${p}% of its speed: ${v} are left.`, look: 'What part of the jammed torque is the load? It gives up that part of its speed.' })),
-        sum('ratio', 0, 'to 1', (r) => ({ need: r.int(5, 60) / 10, gives: r.pick([0.03, 0.04, 0.05, 0.08, 0.1]), loss: r.pick([10, 20]) }), ({ need, gives, loss }) => need / (gives * (100 - loss) / 100), ({ need, gives, loss }, v) => ({ scene: { rows: [['The arm needs', `${need} N·m`], ['The motor gives', `${gives} N·m, comfortably`], ['The gears lose', `${loss}% of it`]] }, ask: 'What gear ratio does it take, as a number to 1?', slips: [[need / gives, 'That’s with perfect gears. Some of the torque never gets through.'], [need * gives, 'How many times does the motor’s torque go into what the arm needs?']], why: `${gives} N·m less ${loss}% is ${num(to(gives * (100 - loss) / 100, 4))}. ${need} ÷ ${num(to(gives * (100 - loss) / 100, 4))} = ${v}. In practice you’d take the next bigger one they sell.` })),
+        sum('under-load', 0, 'turns a minute', (r) => { const m = r.pick(MOTORS); return { m, p: r.int(2, 16) * 5 } }, ({ m, p }) => m[0] * (1 - to(m[1] * p / 100, 4) / m[1]), ({ m, p }, v) => ({ scene: { rows: [['Speed, no load', `${num(m[0])} turns a minute`], ['Torque, jammed', `${m[1]} N·m`], ['Your load', `${num(to(m[1] * p / 100, 4))} N·m`]] }, ask: 'How many turns a minute does this motor make with your load on it?', slips: [[m[0] * p / 100, 'That’s the speed it gives up. Take it off the top speed.'], [m[0], 'That’s with nothing to turn.']], why: `The load is ${p}% of the jammed torque, so it gives up ${p}% of its speed: ${v} are left.${p > 50 ? ' With that much load, it won’t take long to get hot.' : ''}`, look: 'What part of the jammed torque is the load? It gives up that part of its speed.' })),
+        sum('ratio', 'whole', 'to 1', (r) => { for (;;) { const need = r.int(5, 60) / 10, gives = r.pick([0.03, 0.04, 0.05, 0.08, 0.1]), loss = r.pick([10, 20]), n = need / (gives * (100 - loss) / 100); if (Math.abs(n - Math.round(n)) < 1e-9) return { need, gives, loss } } }, ({ need, gives, loss }) => need / (gives * (100 - loss) / 100), ({ need, gives, loss }, v) => ({ scene: { rows: [['The arm needs', `${need} N·m`], ['The motor gives', `${gives} N·m, comfortably`], ['The gears lose', `${loss}% of it`]] }, ask: 'What gear ratio does it take, as a number to 1?', slips: [[need / gives, 'That’s with perfect gears. Some of the torque never gets through.'], [need * gives, 'How many times does the motor’s torque go into what the arm needs?']], why: `${gives} N·m less ${loss}% is ${num(to(gives * (100 - loss) / 100, 4))}. ${need} ÷ ${num(to(gives * (100 - loss) / 100, 4))} = ${v}. If nobody sells that one, take the next bigger.` })),
         sum('swing', 2, 'seconds', (r) => ({ n: r.int(6, 80), deg: r.pick([45, 60, 90, 120, 135, 180]) }), ({ n, deg }) => deg / 360 / n * 60, ({ n, deg }, v) => ({ scene: { text: [`After its gears, a shaft turns ${n} times a minute. It swings an arm through ${deg} degrees. A full turn is 360. Leave starting and stopping aside.`] }, ask: 'How many seconds does the swing take?', slips: [[60 / n, `That’s a full turn. The arm swings only ${deg} degrees.`], [deg / 360 / n, 'That’s in minutes.']], why: `A full turn takes 60 ÷ ${n} seconds, and ${deg} ÷ 360 of that is ${v}. If that’s too slow, the ratio is too big.` })),
       ],
     },
@@ -197,10 +199,10 @@ A robot drives by the clock: full power for three seconds is 2 meters. That was 
 + Raise P until the arm gets there fast but wobbles
 + Add D until the wobble is gone
 + Only if it still stops short, deal with that
-> Check the sensor first. No tuning can fix a wrong number.`,
+> Check the sensor first. No tuning can fix a wrong number. And stay out of the arm’s reach, since it’s meant to wobble.`,
   }),
   skill({
-    id: 'eng.wire', title: 'Wires, plugs and fuses', facts: 'wires fuse harness own',
+    id: 'eng.wire', title: 'Wires, plugs and fuses', facts: 'wires amps fuse harness own',
     idea: 'Every wire has a little resistance. So a long thin one uses up some of your volts before the motor sees them. A thicker or shorter one loses less. A fuse is a weak link on purpose. It sits near the battery and melts before the wire gets too hot, so its size has to suit the wire. Never put in a bigger one to stop it blowing. And wires fail where they bend and rub, so hold them down.',
     hint: 'Lost volts = amps × ohms, out and back. The fuse guards the wire.',
     example: `| Battery | 12 V
@@ -211,8 +213,8 @@ A robot drives by the clock: full power for three seconds is 2 meters. That was 
 > The current goes out and comes back, so both wires count.`,
     make: {
       number: [
-        sum('lost', 2, 'volts', (r) => ({ g: r.pick(GAUGES), m: r.int(2, 24) / 4, a: r.int(4, 30) }), ({ g, m, a }) => a * 2 * m * WIRE[g], ({ g, m, a }, v) => ({ scene: { text: [`A motor draws ${a} amps. It’s ${m} meters from the battery, with one wire out and one back. The wire has ${WIRE[g]} ohms for each meter.`] }, ask: 'How many volts are lost in the wires?', slips: [[a * m * WIRE[g], 'The current comes back too, so there’s twice as much wire.'], [2 * m * WIRE[g], 'Those are the ohms. Multiply by the amps.']], why: `${num(2 * m)} m of wire is ${num(to(2 * m * WIRE[g], 4))} ohms. × ${a} amps is ${v} volts.` })),
-        sum('motor-gets', 1, 'volts', (r) => ({ b: r.pick([12, 24]), g: r.pick([14, 16, 18, 20, 22] as const), m: r.int(2, 16) / 4, a: r.int(6, 20) }), ({ b, g, m, a }) => b - a * 2 * m * WIRE[g], ({ b, g, m, a }, v) => ({ scene: { rows: [['Battery', `${b} volts`], ['Current', `${a} amps`], ['Wire', `${num(2 * m)} meters, there and back`], ['Resistance', `${WIRE[g]} ohms a meter`]] }, ask: 'How many volts does the motor get?', slips: [[a * 2 * m * WIRE[g], 'That’s what the wire uses up. Take it from the battery’s.'], [b, 'That’s at the battery. Some is lost on the way.']], why: `The wire uses ${a} × ${num(2 * m)} × ${WIRE[g]} = ${num(to(a * 2 * m * WIRE[g], 2))} volts, and ${b} less that is ${v}.` })),
+        sum('lost', 2, 'volts', (r) => { const g = r.pick(GAUGES); return { g, m: r.int(2, 8) / 4, a: r.int(Math.ceil(SAFE[g] / 2), SAFE[g]) } }, ({ g, m, a }) => a * 2 * m * WIRE[g], ({ g, m, a }, v) => ({ scene: { text: [`A motor draws ${a} amps. It’s ${m} meters from the battery, with one wire out and one back. The wire has ${WIRE[g]} ohms for each meter. On a short run inside a machine, it’s safe up to ${SAFE[g]} amps.`] }, ask: 'How many volts are lost in the wires?', slips: [[a * m * WIRE[g], 'The current comes back too, so there’s twice as much wire.'], [2 * m * WIRE[g], 'Those are the ohms. Multiply by the amps.']], why: `${num(2 * m)} m of wire is ${num(to(2 * m * WIRE[g], 4))} ohms. × ${a} amps is ${v} volts.` })),
+        sum('motor-gets', 1, 'volts', (r) => { for (;;) { const b = r.pick([12, 24]), g = r.pick([14, 16, 18, 20, 22] as const), m = r.int(3, 8) / 4, a = r.int(Math.ceil(SAFE[g] / 2), SAFE[g]); if (a * 2 * m * WIRE[g] > 0.15) return { b, g, m, a } } }, ({ b, g, m, a }) => b - a * 2 * m * WIRE[g], ({ b, g, m, a }, v) => ({ scene: { text: [`On a short run inside a machine, this wire is safe up to ${SAFE[g]} amps.`], rows: [['Battery', `${b} volts`], ['Current', `${a} amps`], ['Wire', `${num(2 * m)} meters, there and back`], ['Resistance', `${WIRE[g]} ohms a meter`]] }, ask: 'How many volts does the motor get?', slips: [[a * 2 * m * WIRE[g], 'That’s what the wire uses up. Take it from the battery’s.'], [b, 'That’s at the battery. Some is lost on the way.']], why: `The wire uses ${a} × ${num(2 * m)} × ${WIRE[g]} = ${num(to(a * 2 * m * WIRE[g], 2))} volts, and ${b} less that is ${v}.` })),
       ],
       choose: [['which-fuse', (r) => {
         const i = r.int(2, 6), f = FUSES[i], draw = Math.floor(f * 0.75), wire = r.int(Math.ceil(f), Math.ceil(FUSES[i + 1]) - 1), others = [...FUSES.slice(0, i).filter((x) => x < draw).slice(-1), ...FUSES.slice(i + 1)].slice(0, 3)
@@ -246,7 +248,7 @@ Wire sizes are numbers, and a bigger number is a thinner wire.
 @wrong intermittent harness own
 A robot stops now and then, and starts again by itself.
 ? Which step is the least use in finding out why?
-- Wiggle each wire, one at a time, while it’s running. ~ Good. If one makes it stop, you’ve found the spot.
+- With the motors unplugged and the rest switched on, wiggle each wire. ~ Good. If its lights go out, you’ve found the spot, and nothing can move.
 - Tug gently at every plug. ~ Good. A loose one is a common cause.
 - Look for a wire that has rubbed on an edge. ~ Good. It touches metal only now and then.
 = Rewrite the program from the start.
