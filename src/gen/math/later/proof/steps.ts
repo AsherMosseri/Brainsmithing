@@ -2,7 +2,7 @@
 // in one step, which lines a step rests on, the line that doesn't hold up, the
 // one that's missing, and what falls when a line is taken away. A question
 // shows only the lines it needs, numbered from 1. One that rests on a line that
-// isn't there says that it was shown earlier.
+// isn't there says that it was shown earlier, unless that line was given.
 
 import type { Figure, Item, Said } from './kit.ts'
 
@@ -19,7 +19,7 @@ type Line = readonly [says: string, reason: string]
 const line = ([says, reason]: Line): string => `${says} (${reason}).`
 const low = (s: string): string => s.replace(/^(Angles?|Triangles?) /, (w) => w.toLowerCase())
 type Shown = readonly number[]
-const pick = (p: Proof, shown: Shown): Line[] => shown.map((k) => { const [says, reason, ...rests] = p.lines[k - 1]; return [says, rests.every((x) => shown.includes(x)) ? reason : 'shown earlier'] })
+const pick = (p: Proof, shown: Shown): Line[] => shown.map((k) => { const [says, reason, ...rests] = p.lines[k - 1]; return [says, rests.every((x) => shown.includes(x) || p.lines[x - 1][1] === 'given') ? reason : 'shown earlier'] })
 const item = (p: Proof, how: string, rest: Omit<Item, 'id' | 'fig' | 'tell'>): Item => ({ id: `${p.id}-${how}`, fig: p.fig, tell: told(p), ...rest })
 const quad = (right: Said, wrong: readonly Said[]): readonly [Said, Said, Said, Said] => [right, wrong[0], wrong[1], wrong[2]]
 type Three = readonly [Said, Said, Said]
@@ -55,5 +55,6 @@ export const gap = (p: Proof, shown: Shown, at: number, good: string, how: reado
 /** A line is taken away. Which later one is the first to fail? */
 export const drop = (p: Proof, shown: Shown, out: number, falls: number, how: readonly string[]): Item => {
   const ls = pick(p, shown), a = shown.indexOf(out) + 1, b = shown.indexOf(falls) + 1
-  return item(p, `drop${out}`, { at: 3, kind: 'when a line is taken away', lines: ls.map(line), ask: `Without line ${a}, which later line is the first to lose its support?`, how, num: b, off: ls.flatMap((_, i) => (i + 1 <= a || i + 1 === b ? [] : [[i + 1, i + 1 < b ? `Line ${i + 1} doesn’t need line ${a}.` : `Line ${i + 1} falls too, but an earlier one falls first.`] as const])) })
+  const leans = (k: number): boolean => { const rests = p.lines[k - 1].slice(2) as readonly number[]; return k !== out && rests.some((x) => x === out || leans(x)) }
+  return item(p, `drop${out}`, { at: 3, kind: 'when a line is taken away', lines: ls.map(line), ask: `Without line ${a}, which later line is the first to lose its support?`, how, num: b, off: ls.flatMap((_, i) => (i + 1 <= a || i + 1 === b ? [] : [[i + 1, !leans(shown[i]) ? `Line ${i + 1} doesn’t need line ${a}.` : `Line ${i + 1} falls too, but an earlier one falls first.`] as const])) })
 }

@@ -93,6 +93,21 @@ describe('geometry written by hand', () => {
     expect([...errs].slice(0, 30)).toEqual([])
   })
 
+  it('names lines of a proof by the numbers on the page', () => {
+    const errs = new Set<string>()
+    for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 300; seed++) {
+      const p = make(g, seed, tier), a = p.answer, id = String(p.params.it), lines = p.prompt.split(/ (?=\(\d\) )/).slice(1)
+      if (!p.prompt.includes('Prove: ')) continue
+      const says = [...g.steps(p).map((x) => x.text), ...(a.kind === 'choice' ? a.options.map((o) => o.why) : []), ...(g.slips?.(p) ?? []).map((x) => x.note), ...(g.mistakes?.(p) ?? []).map((x) => x.note)]
+      for (const t of says) {
+        for (const [, n] of t.matchAll(/\bline (\d)/gi)) if (Number(n) > lines.length) errs.add(`${id}: ${t}`)
+        // What it says a line uses has to be that line's reason, where the reason shows.
+        for (const [, n, rule] of t.matchAll(/\bLine (\d) uses (SSS|SAS|ASA|AAS|HL)/g)) if (!lines[Number(n) - 1]?.includes(`(${rule})`)) errs.add(`${id}: ${t}`)
+      }
+    }
+    expect([...errs]).toEqual([])
+  })
+
   it('doesn’t give the right choice away by its length or its place', () => {
     const errs: string[] = []
     for (const g of ALL) {

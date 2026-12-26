@@ -148,7 +148,9 @@ const cutWords = (d: Cut): string => `${BODY[d.solid]}. A flat cut goes through 
 // ---------- spins ----------
 
 function spin(s: Sketch, d: Spin) {
-  const half = d.half ?? 0, pts: At[] = d.at ?? [[0, 0], [0, 2 * half], [half, half]], high = Math.max(...pts.map((p) => p[1])), low = Math.min(...pts.map((p) => p[1])), wide = Math.max(...pts.map((p) => p[0])), room = (high - low) * 0.16
+  const half = d.half ?? 0, [cx, cy, r, from, turn] = d.curve ?? [0, 0, 0, 0, 0]
+  const bend = d.curve ? Array.from({ length: 49 }, (_, i): At => { const a = (from + ((turn - from) * i) / 48) * RAD; return [cx + r * Math.cos(a), cy + r * Math.sin(a)] }) : []
+  const pts: At[] = d.at ? [...d.at, ...bend] : [[0, 0], [0, 2 * half], [half, half]], high = Math.max(...pts.map((p) => p[1])), low = Math.min(...pts.map((p) => p[1])), wide = Math.max(...pts.map((p) => p[0])), room = (high - low) * 0.16
   const f = fit([...pts, [-wide * 0.45, low], [0, high + room * 2], [0, low - room]], s.w, s.h), to = (p: At): XY => f.at(p[0], p[1])
   if (half) s.arc(to([0, half]), half * f.k, -90, 90, { ink: 'mark', fill: 'shade' })
   else s.path(pts.map(to), { ink: 'mark', fill: 'shade' })

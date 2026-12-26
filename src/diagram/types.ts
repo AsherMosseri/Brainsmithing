@@ -309,11 +309,13 @@ export interface Unfold {
 export type CutWay = 'level' | 'middle' | 'side' | 'slant' | 'corners' | 'tip' | 'six'
 /** A solid with a flat cut through it, the cut shaded. Nothing in it is measured. */
 export interface Cut { kind: 'cut'; solid: 'cube' | 'box' | 'prism' | 'pyramid' | 'cylinder' | 'cone' | 'sphere'; way: CutWay }
-/** A flat shape beside an upright dashed line it turns around: its corners, how far right of the line and how far up, or a half circle on the line by its radius. */
+/** A flat shape beside an upright dashed line it turns around: its corners, how far right of the line and how far up, and then part of a circle; or a half circle on the line by its radius. */
 export interface Spin {
   kind: 'spin'
   of: string
   at?: At[]
+  /** Its curved edge, after the corners: the middle, the radius, and the degrees it runs from and to. */
+  curve?: [x: number, y: number, r: number, from: number, to: number]
   half?: number
   sizes?: [from: At, to: At, text: string][]
 }

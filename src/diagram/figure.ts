@@ -59,7 +59,9 @@ function figure(s: Sketch, d: Figure) {
     }
     // Every arrow points right, or up on an upright line, so parallel ones match.
     const right = way > 89 || way <= -91 ? (way > 91 || way <= -91 ? way + 180 : way) : way
-    for (let i = 0; i < arrows; i++) s.arrow(plus(at, toward(right, 4 + (i - (arrows - 1) / 2) * 7)), right)
+    // Clear of a named point halfway along: a quarter of the way instead.
+    const clear = (inside.get(on) ?? []).some((n) => { const m = to(n); return Math.hypot(m[0] - at[0], m[1] - at[1]) < 14 }) ? between(at, b) : at
+    for (let i = 0; i < arrows; i++) s.arrow(plus(clear, toward(right, 4 + (i - (arrows - 1) / 2) * 7)), right)
     if (!text) continue
     // Away from the rest of the figure first.
     const out = Math.cos(((heading(middle(on), at) - (way + 90)) * Math.PI) / 180) >= 0 ? way + 90 : way - 90
