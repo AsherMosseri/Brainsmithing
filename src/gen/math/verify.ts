@@ -42,7 +42,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   const text = (raw: string, what: string) => {
     // A factorial, the one use for "!" here.
     const s = plainText(raw).replace(/(?<=\d)!/g, '')
-    if (BROKEN.test(p.answer.kind === 'math' && p.answer.form === 'slope' ? s.replace(/\b(is|say) undefined\b/g, '$1') : s)) err(`${what} is malformed: ${s}`)
+    if (BROKEN.test(p.answer.kind === 'math' && (p.answer.form === 'slope' || p.answer.form === 'exact-value') ? s.replace(/\b(is|say) undefined\b/g, '$1') : s)) err(`${what} is malformed: ${s}`)
     if (!GLYPHS.test(drawnOnly(s, raw))) err(`${what} has a character the fonts lack: ${s}`)
     if (/bracket/i.test(s)) err(`${what} says bracket, not parentheses: ${s}`)
   }

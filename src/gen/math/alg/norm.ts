@@ -286,20 +286,9 @@ function turnOf(part: Frac): Turn {
  * Set for everything that's compared together (equal), or for one expression on its own.
  */
 let units: Map<string, bigint> | null = null
-/** Angles in degrees as so much of π. */
-const inRadians = (x: Ex): Ex => {
-  switch (x.k) {
-    case 'deg': return { k: 'frac', a: { k: 'prod', xs: [x.x, { k: 'sym', s: 'π' }], ops: ['·'] }, b: { k: 'num', s: '180' } }
-    case 'par': return { ...x, x: inRadians(x.x) }
-    case 'sum': return { ...x, xs: x.xs.map((t) => ({ ...t, x: inRadians(t.x) })) }
-    case 'prod': return { ...x, xs: x.xs.map(inRadians) }
-    case 'frac': return { ...x, a: inRadians(x.a), b: inRadians(x.b) }
-    default: return x
-  }
-}
 /** An angle as a sum with nothing under it. */
 function angleOf(x: Ex): Term[] {
-  const v = work(inRadians(x)), d = only(v.den)
+  const v = work(x), d = only(v.den)
   if (!d) throw new TooMuch()
   const under = termPow(d, frac(-1))
   return [...v.num.values()].map((t) => mulTerm(t, under))
@@ -337,7 +326,7 @@ function anglesIn(x: Ex, found: Map<string, bigint>): void {
     case 'frac': anglesIn(x.a, found); anglesIn(x.b, found); return
     case 'pow': anglesIn(x.x, found); anglesIn(x.e, found); return
     case 'log': anglesIn(x.b, found); anglesIn(x.x, found); return
-    case 'root': case 'par': case 'abs': case 'trig': anglesIn(x.x, found); return
+    case 'root': case 'par': case 'abs': case 'trig': case 'deg': anglesIn(x.x, found); return
     case 'mat': for (const t of x.rows.flat()) anglesIn(t, found)
   }
 }
@@ -404,7 +393,9 @@ function work(x: Ex): Value {
       return v
     }
     case 'trig': return trig(x.f, x.x)
-    case 'deg': case 'mat': case 'rel': case 'list': case 'pair': case 'span': case 'vec': case 'sets': case 'not': case 'braces': case 'mod': throw new TooMuch()
+    // 180° is π.
+    case 'deg': return vmul(work(x.x), ofPoly(poly([{ c: frac(1, 180), m: one('π') }])))
+    case 'mat': case 'rel': case 'list': case 'pair': case 'span': case 'vec': case 'sets': case 'not': case 'braces': case 'mod': throw new TooMuch()
   }
 }
 

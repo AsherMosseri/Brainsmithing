@@ -1,0 +1,8 @@
+// The makers of trigonometry and their pictures: a file of their own, fetched
+// with a session (story.ts).
+
+import type { FullMaker } from './kit.ts'
+import { CIRCLE_TRIG } from './s21-circle.ts'
+
+export { TURNS } from '../../../../diagram/turns.ts'
+export const TRIG_MORE: Readonly<Record<string, FullMaker>> = { ...CIRCLE_TRIG }

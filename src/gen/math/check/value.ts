@@ -38,7 +38,7 @@ export function calculation(src: string): Calc {
       let v: Calc
       if (toks[i] === '(') v = group()
       else { v = atom(); if (/^(\d|π)/.test(toks[i - 1])) while (/^[a-zπθ]$/.test(toks[i] ?? '')) { const a = v, b = atom(); v = (e) => a(e) * b(e) } }
-      if (toks[i] === '°') { i++; const a = v; v = (e) => (a(e) * Math.PI) / 180 }
+      if (toks[i] === '°') { i++; const a = v; v = (e) => a(e) * DEGREE }
       const f = TRIG[t]
       return (e) => { const y = f(v(e)); if (!(Math.abs(y) < 1e12)) throw NO_SHARE; return y ** up }
     }
@@ -59,7 +59,7 @@ export function calculation(src: string): Calc {
     let v = atom()
     for (;;) {
       const t = toks[i], b = v
-      if (t === '²' || t === '³') { i++; const n = t === '²' ? 2 : 3; v = (e) => b(e) ** n } else if (t === '^') { i++; const p = toks[i] === '−' ? (i++, ((x: Calc): Calc => (e) => -x(e))(atom())) : atom(); v = (e) => b(e) ** p(e) } else return v
+      if (t === '°') { i++; v = (e) => b(e) * DEGREE } else if (t === '²' || t === '³') { i++; const n = t === '²' ? 2 : 3; v = (e) => b(e) ** n } else if (t === '^') { i++; const p = toks[i] === '−' ? (i++, ((x: Calc): Calc => (e) => -x(e))(atom())) : atom(); v = (e) => b(e) ** p(e) } else return v
     }
   }
   const over = (): Calc => { let v = raised(); while (toks[i] === '/') { i++; const a = v, b = raised(); v = (e) => { const d = b(e); if (Math.abs(d) < 1e-12) throw NO_SHARE; return a(e) / d } } return v }
@@ -83,6 +83,7 @@ export function calculation(src: string): Calc {
   cache.set(src, v)
   return v
 }
+const DEGREE = Math.PI / 180
 const TRIG: Readonly<Record<string, Fn>> = { sin: Math.sin, cos: Math.cos, tan: Math.tan, csc: (x) => 1 / Math.sin(x), sec: (x) => 1 / Math.cos(x), cot: (x) => 1 / Math.tan(x), arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan }
 /** The names that call something when parentheses follow. */
 const FUNCTIONS = new Set(['f', 'g', 'h', 'P', 'V', 'C', 'R', 'T', 'A', 'N', 'c', 'd'])
