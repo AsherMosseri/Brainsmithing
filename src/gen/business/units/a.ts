@@ -31,7 +31,7 @@ export const FINDING: Unit = { title: 'Finding a problem', skills: [
     items: `
 @all signs interviews
 You ask people at a plant shop about their houseplants.
-? Which answers show a problem they’d like solved?
+? Which answers show a problem that’s already costing them something?
 = “I set three alarms a week, and still forgot the fern.”
 = “I pay my neighbor’s kid $10 to water when I’m away.”
 - “An app for that? Cute idea!” ~ Kind words about your idea. Nothing about their life.
@@ -107,7 +107,7 @@ You’d like to help local restaurants, and don’t know how yet.
       number: [
         ['said-did', (r) => {
           const n = r.pick([20, 30, 40, 50]), said = r.pick([60, 70, 80]) * n / 100, did = r.pick([10, 20, 30]) * n / 100
-          return { scene: { text: [`${n} people are asked, “Would you come to a Saturday coding club?” ${said} say yes. On Saturday ${did} come.`] }, ask: 'What percent of the ones who said yes came?', num: count(Math.round(did / said * 100), '%'), slips: [[Math.round(did / n * 100), `That’s out of all ${n}. The question is about the ${said} who said yes.`], [Math.round(said / n * 100), 'That’s how many said yes.']], why: `${did} ÷ ${said} is ${did * 100 % said ? 'about ' : ''}${Math.round(did / said * 100)}%. Nobody lied. Saying yes was easy, and Saturday came.`, look: 'The ones who said yes are the whole here. Round to the nearest percent.' }
+          return { scene: { text: [`${n} people are asked, “Would you come to a Saturday coding club?” ${said} say yes. On Saturday ${did} come.`] }, ask: 'What percent of the ones who said yes came, to the nearest percent?', num: count(Math.round(did / said * 100), '%'), slips: [[Math.round(did / n * 100), `That’s out of all ${n}. The question is about the ${said} who said yes.`], [Math.round(said / n * 100), 'That’s how many said yes.']], why: `${did} ÷ ${said} is ${did * 100 % said ? 'about ' : ''}${Math.round(did / said * 100)}%. Nobody lied. Saying yes was easy, and Saturday came.`, look: 'The ones who said yes are the whole here.' }
         }],
       ],
       sure: [
@@ -132,7 +132,7 @@ You want to help people who bake bread at home.
 = “Wouldn’t it be great to have this on your phone?”
 = “How much time would our app save you?”
 - “How do you do it now?” ~ It could go anywhere, so you’ll learn something.
-- “What’s the most annoying part?” ~ It does guess that some part is. The answer’s still theirs.
+- “Which part takes the longest?” ~ It could be any part. The answer’s theirs.
 > A question with your idea inside it gets your idea back.
 @wrong rewrite interviews
 A friend is going to talk to dog walkers.
@@ -263,10 +263,10 @@ You start with a feature: “It works without a signal.”
 + “You can go away for the weekend and leave the charger at home.”
 > Each step does a bit more of the thinking for them.
 @predict two-signs own
-Two students sell the same homemade dog biscuits at a park. Sign A says “Oat, peanut, no salt.” Sign B says “A treat for after the walk.” Most people there have a dog with them.
+Two students sell the same homemade rope toy for dogs at a park. Sign A says “Cotton, two knots, 14 inches.” Sign B says “For your dog, after the walk.” Most people there have a dog with them.
 ? Which sign most likely starts more conversations?
 = Sign B
-- Sign A ~ It’s good to have for those who ask what’s in them. It’s an answer to a question nobody has asked yet.
+- Sign A ~ It’s good to have for those who ask what it’s made of. It’s an answer to a question nobody has asked yet.
 < Most likely B. People look at the sign, then at the dog.
 > B is about what they’re doing right now. Keep A for the back of the bag.
 @predict same-page own
@@ -279,7 +279,7 @@ A page for a note-taking app opens with “Built on a new database engine.” Th
 > Nobody can want what they don’t understand.`,
   }),
   skill({
-    id: 'biz.start-small', title: 'Start with what you have', facts: 'effectuation own',
+    id: 'biz.start-small', title: 'Start with what you have', facts: 'effectuation home-food own',
     idea: 'You can wait for the right idea and enough money. Or you can look at what’s here: what you can do, what you know, and who’d pick up the phone. That’s how a professor found that many experienced founders begin. The other half is a question. Don’t ask how much you could make. Ask how much you could lose and still be fine: money, hours, a favor. Then make a bet of that size.',
     hint: 'What can you do with what’s here, and what could you stand to lose?',
     example: `| What I can do | Fix phones, draw
@@ -332,14 +332,14 @@ Someone’s thinking about selling prints at a fair.
 - “Could I use the frames for something else?” ~ That makes the loss smaller.
 - “Can I try it with ten prints first?” ~ That shrinks the bet, and still teaches you something.
 > A dream number makes any cost look small. Look at the worst day first.
-@choose who-first own
+@choose who-first home-food
 You bake well and want to find out if you could sell cakes.
 ? What’s the best first move?
 = Sell two for a neighbor’s party
 - Design a logo, and order boxes with it on them ~ It feels like progress. It won’t tell you if anyone will pay.
 - Take a six-month course in business ~ You’d learn a lot, and still not know if your cake sells.
 - Give fifty away to strangers ~ Free cake is popular. It costs you fifty cakes and leaves the question open.
-> One real sale to someone who could say no. Check your state’s rules on selling home-baked food before you grow it.
+> One real sale to someone who could say no. Check your state’s rules on selling home-baked food before you sell any.
 @choose surprise effectuation
 You make bookmarks to sell. Hardly anyone buys one, but five people ask if you’d do the same drawing on a tote bag.
 ? What would many experienced founders do with that?
@@ -353,7 +353,7 @@ You’d like to start something this month, with very little money.
 ? Put these in order.
 + List what you can do, what you know and who you know
 + Pick an idea that needs mostly things on that list
-+ Decide the most you could lose on it and be fine
++ Decide the most you could lose on that idea and be fine
 + Try it without going past that
 + Look at what you’ve learned, and at your list again
 > The list grows each time. After the first try you know more, and more people.

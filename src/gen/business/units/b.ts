@@ -27,14 +27,14 @@ export const TRYING: Unit = { title: 'Trying it, and pricing it', skills: [
     },
     items: `
 @all left-out own
-You want to know if people will pay for lunch brought to the skate park.
+You want to know if people will pay to have a skateboard fixed right at the skate park.
 ? What does the first version need?
-= Food
+= The tools to fix one
 = A way to pay you
 - An app that shows where you are ~ You’ll be standing next to them.
 - Loyalty points ~ Those are for people who come back. Nobody’s come yet.
-- A menu of twelve things ~ Two would tell you if they’ll pay. Twelve would mostly be waste.
-> Anything that isn’t part of “food for money” can wait.
+- A list of twelve repairs ~ Two would tell you if they’ll pay. Twelve would mostly be waste.
+> Anything that isn’t part of “a fixed board for money” can wait.
 @all by-hand own
 ? Which of these are fair first versions?
 = A page that says “Text me your order”, for a bakery with no shop
@@ -104,8 +104,8 @@ You’d like to run a class on fixing bikes.
     id: 'biz.test', title: 'A test you can fail', facts: 'plan-first own',
     idea: 'Before a test, write down what would count as a yes. “If 10 of 50 people order, I go on. Fewer, and I change something.” Do it first, because afterward you’ll want to like whatever you got. Six orders will sound like “a good start”. Then change one thing at a time. If you change the price and the photo together and sales jump, you won’t know which one did it.',
     hint: 'What number did you say would be enough, before you looked?',
-    example: `| The guess | People at the market will pay $8 for hot sauce
-| The bar, set on Friday | At least 12 of the first 60 who taste it
+    example: `| The guess | People at the market will pay $8 for a hand-drawn map of the town
+| The bar, set on Friday | At least 12 of the first 60 who pick one up
 | Saturday | 7 of 60
 > 7 isn’t 12. So $8, here, isn’t a yes.
 > Without the 12, Saturday would have been “seven sales on the first day!”`,
@@ -122,8 +122,9 @@ You’d like to run a class on fixing bikes.
       ],
       predict: [
         ['pass', (r) => {
-          const a = r.pick([20, 40, 50]), x = r.int(2, Math.floor(a * 0.4)), b = a * r.pick([3, 4, 5]), y = Math.max(x + 1, Math.round(b * (x / a) + r.pick([-1, 1]) * b * r.pick([0.04, 0.06, 0.08]))), up = y / b > x / a, pc = (p: number, q: number) => Math.round(p / q * 1000) / 10
-          return { scene: { rows: [['', 'Saw it', 'Bought'], ['Old sign', num(a), num(x)], ['New sign', num(b), num(y)]] }, ask: 'Which sign worked better on the people who saw it?', options: [up ? opt('The old sign', `It sold to a smaller share: ${pc(x, a)}%.`) : good('The old sign'), up ? good('The new sign') : opt('The new sign', `It sold more, because ${num(b)} people saw it. The share is ${pc(y, b)}%.`)], then: `The old one sold to ${pc(x, a)}% of them, the new one to ${pc(y, b)}%.`, why: 'Compare shares, not counts, whenever different numbers of people saw them.' }
+          // Hundreds of people and ten points or more, so the gap isn’t luck. The new sign always sells more, and not always a bigger share.
+          const a = r.pick([200, 250, 400]), p = r.int(11, 19) * 2, x = a * p / 100, b = a * r.pick([3, 4, 5]), up = r.bool(), y = b * (p + (up ? 1 : -1) * r.pick([10, 12])) / 100, pc = (p: number, q: number) => Math.round(p / q * 1000) / 10
+          return { scene: { rows: [['', 'Saw it', 'Bought'], ['Old sign', num(a), num(x)], ['New sign', num(b), num(y)]] }, ask: 'Which sign worked better on the people who saw it?', options: [up ? opt('The old sign', `It sold to a smaller share: ${pc(x, a)}%.`) : good('The old sign'), up ? good('The new sign') : opt('The new sign', `It sold more, because ${num(b)} people saw it. The share is ${pc(y, b)}%.`)], then: `The old one sold to ${pc(x, a)}% of them, the new one to ${pc(y, b)}%.`, why: 'Compare shares, not counts, whenever different numbers of people saw them. With hundreds of people, a gap this wide is hard to put down to luck.' }
         }],
       ],
     },
@@ -232,7 +233,7 @@ A student makes websites for local shops.
 ? Which questions help you find out what it’s worth to a customer?
 = “What does it cost you when this goes wrong?”
 = “What did you pay the last person who did it?”
-- “How much do you want to pay?” ~ As little as they can, and that’s fair. It tells you nothing about worth.
+- “Would you like it to be cheap?” ~ Nearly everyone would. That’s about the price, not the worth.
 - “Do you think I’m worth $20 an hour?” ~ Now you’re both talking about you.
 > Look for the cost of the problem, and the price of the next-best fix.
 @wrong reason own

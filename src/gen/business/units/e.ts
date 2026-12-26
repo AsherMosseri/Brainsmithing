@@ -84,9 +84,9 @@ You and a friend both want to run the booth on Saturday.
 = false
 > Sometimes, yes. But what they ask for can clash while what they need doesn’t, and you can’t tell until you’ve asked.
 @sure tell-yours interests
-? Telling the other side why you want something makes you weaker.
+? Telling the other side why you want something always makes you weaker.
 = false
-> Not as a rule. They can’t offer you another way if they don’t know what it’s for. Keep the lowest price you’d take to yourself, though.
+> It often helps you. They can’t offer you another way if they don’t know what it’s for. Keep the lowest price you’d take to yourself, though.
 @all their-side own
 Your cousin won’t lend you the camera. “You’ll lose it.” You ask, and hear that the last one they lent got lost, and they had to pay for it.
 ? Which offers fit what’s under that?
@@ -122,7 +122,7 @@ A neighbor asks you to stop practicing the trumpet at eight. You ask what’s go
         }],
         ['least', (r) => {
           const other = r.int(12, 25), h = r.int(3, 8), bus = r.int(3, 9)
-          return { scene: { text: [`A neighbor has promised you ${h} hours of yard work on Saturday at ${usd(other)} an hour. A shop wants you that day instead, for a fixed sum. Getting to the shop costs you ${usd(bus)}.`] }, ask: 'You like both jobs the same. What sum from the shop would leave you just as well off?', num: count(other * h + bus, '$'), slips: [[other * h, `You’d be ${usd(bus)} behind. The trip costs you something.`], [other * h - bus, 'The trip makes the shop job worth less to you, so the sum has to be higher.']], why: `${h} × ${usd(other)} = ${usd(other * h)} at the neighbor’s, plus ${usd(bus)} for the trip. Anything over ${usd(other * h + bus)} is worth a talk.` }
+          return { scene: { text: [`A neighbor offers you ${h} hours of yard work on Saturday at ${usd(other)} an hour. A shop wants you for the same hours, for a fixed sum. You haven’t said yes to either. Getting to the shop costs you ${usd(bus)}.`] }, ask: 'You like both jobs the same. What sum from the shop would leave you just as well off?', num: count(other * h + bus, '$'), slips: [[other * h, `You’d be ${usd(bus)} behind. The trip costs you something.`], [other * h - bus, 'The trip makes the shop job worth less to you, so the sum has to be higher.']], why: `${h} × ${usd(other)} = ${usd(other * h)} at the neighbor’s, plus ${usd(bus)} for the trip. Anything over ${usd(other * h + bus)} is worth a talk.` }
         }],
       ],
       predict: [
@@ -267,7 +267,7 @@ Your client thinks the new page will bring 10 orders a week. You think 30. You c
 @order find-trade logroll
 You and a client are working out a deal.
 ? Put these in order.
-+ List what you care about, and how much
++ Before you meet, list what you care about, and how much
 + Ask what matters most to them
 + Look for something cheap for you that they rated high
 + Offer it, with an “if”

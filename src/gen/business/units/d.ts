@@ -43,10 +43,10 @@ A pitch goes like this.
 > Who you are matters once they care about the problem. Before that, it’s just names.
 @all small-ask own
 You’ve pitched a chess club to the head of a library.
-? Which asks could get a yes on the spot?
+? Which asks could get a yes on the spot that you can act on?
 = “Can we use the back room once, on the 12th?”
 = “Shall I send you a one-page plan tonight?”
-- “Will you support us?” ~ With what? They’d have to work out the ask for you.
+- “Will you support us?” ~ With what? You may get a quick yes, and still not know what you’ve got.
 - “Can we have $2,000 and a room for the year?” ~ Few people can say yes to that standing up. It comes after a good try.
 > Small, with a day or a thing in it. A big yes is often made of small ones.
 @all why-you own
@@ -86,30 +86,31 @@ Your pitch is too long. You want to cut it and keep what works.
 ? Put these in order.
 + Write down the ask
 + Cross out each line that doesn’t lead to it
-+ Say what’s left out loud, with a clock
++ Read out loud what’s left, with a clock
 + Try it on someone who’s never heard it
 + Ask them to tell it back to you
 > Whatever they can’t tell back didn’t land. That’s the line to fix.
 @sure ask-once pitch
-? A pitch for money and a pitch for a meeting room need the same ending.
+? A pitch for money and a pitch for a meeting room can end with the very same words.
 = false
-> The ask changes with who’s listening and what they can give.`,
+> Each one ends with an ask. What you ask for changes with who’s listening and what they can give.`,
   }),
   skill({
     id: 'biz.cold-email', title: 'Emails to people who don’t know you', facts: 'email canspam own',
-    idea: 'A stranger gives your email a few seconds, often on a phone. So it answers three things fast: why them, what’s in it for them, and what you’re asking. Say one true thing that shows you looked. Offer one thing they can use. Ask one question they can answer in a line. If you’re selling, US law asks for some things too, even in one email, like an honest subject line and a postal address.',
+    idea: 'A stranger gives your email a few seconds, often on a phone. So it answers three things fast: why them, what’s in it for them, and what you’re asking. Say one true thing that shows you looked. Offer one thing they can use. Ask one question they can answer in a line. If you’re selling, US law asks for more, even in one email: an honest subject line, a postal address and a way to say “no more”.',
     hint: 'Why them, what’s in it for them, one easy question.',
     example: `| Subject | Your Saturday hours show as “closed”
 | Line 1 | I tried to visit Bao’s Bikes this Saturday, and your page said closed. You were open!
 | Line 2 | I fix small things like that for shops, $40 each, done in a day.
 | Line 3 | Want me to fix it this week?
+| Under the name | A mailing address (a post office box is fine), and “Tell me if you’d rather not hear from me.”
 > It could only be to Bao’s Bikes.
 > The problem is theirs, the price is there, and “yes” is a whole answer.`,
     make: {
       number: [
         ['replies', (r) => {
-          const n = r.pick([20, 25, 40, 50]), rate = r.pick([4, 8, 12, 20].filter((x) => x * n % 100 === 0)), better = r.pick([2, 3]), now = n * rate / 100
-          return { scene: { text: [`You sent the same email to ${n} shops, and ${rate}% of them wrote back. Then you wrote ${n} more, each with one line about that shop. ${rate * better}% wrote back.`] }, ask: 'How many more replies did the second batch get?', num: count(now * better - now, 'more'), slips: [[now * better, 'That’s how many wrote back the second time. Take away the first.'], [rate * better - rate, 'That’s the gap in percent. Turn each one into people.'], [now, 'That’s the first batch.']], why: `${rate}% of ${n} is ${now}, and ${rate * better}% of ${n} is ${now * better}. The gap is ${now * better - now}, for a line each.` }
+          const n = r.pick([25, 50, 75, 100]), rate = r.pick([4, 8, 12]), better = rate === 12 ? 2 : r.pick([2, 3]), now = n * rate / 100
+          return { scene: { text: [`You sent the same email to ${n} shops, and ${rate}% of them wrote back. Then you wrote ${n} more, each with one line about that shop. ${rate * better}% wrote back.`] }, ask: 'How many more replies did the second batch get?', num: count(now * better - now, 'replies'), slips: [[now * better, 'That’s how many wrote back the second time. Take away the first.'], [rate * better - rate, 'That’s the gap in percent. Turn each one into people.'], [now, 'That’s the first batch.']], why: `${rate}% of ${n} is ${now}, and ${rate * better}% of ${n} is ${now * better}. The gap is ${now * better - now}, for a line each.` }
         }],
       ],
     },
@@ -146,7 +147,7 @@ A freelancer emails one shop to sell a website.
 = A way to ask for no more emails
 - A discount for replying ~ That’s up to you. No law asks for it.
 - A lawyer’s name at the bottom ~ No. It’s an email, not a court case.
-> It counts even if it’s one email, and even from one business to another. A post office box will do for the address.
+> It counts even if it’s one email, and even from one business to another. It also has to be plain that you’re selling. A post office box will do for the address.
 @choose first-line own
 You’re writing to a photographer you’d like to help on weekends.
 ? Which first line is best?
@@ -186,8 +187,8 @@ You’d like to find a few shops to work for.
 > They count there too. And if someone says no more, you have ten business days at most. Do it the same day.`,
   }),
   skill({
-    id: 'biz.follow-up', title: 'When nobody answers', facts: 'asking email canspam own',
-    idea: 'No answer isn’t a no. Mostly it means they meant to, and then the day happened. So write once more, about a week later, shorter than before, with something new in it or an easier question. Then once more, to close it kindly. After that, stop. And ask in the first place: in studies, people guessed far too low when they were asked how many others would say yes to a plain request.',
+    id: 'biz.follow-up', title: 'When nobody answers', facts: 'asking asking-email email canspam own',
+    idea: 'No answer isn’t always a no. Sometimes they meant to write back, and then the day happened. So write once more, about a week later, shorter than before, with something new in it or an easier question. Then once more, to close it kindly. After that, stop. And ask in person when you can. In studies, people who asked face to face got more yeses than they’d guessed, and people who asked by email got far fewer.',
     hint: 'Wait a week, be brief, bring something new, and know when to stop.',
     example: `| Mon, March 2 | “Could I help at your booth in April?”
 | Mon, March 9 | “Me again, about April. I can do set-up at 7 a.m., if that’s the hard part to fill.”
@@ -198,13 +199,13 @@ You’d like to find a few shops to work for.
       number: [
         ['asks-needed', (r) => {
           const yes = r.int(3, 9), real = r.pick([2, 3, 4]), guess = real * 2
-          return { scene: { text: [`You need ${yes} people to fill in your survey. You guess that 1 in ${guess} will say yes. It turns out to be 1 in ${real}.`] }, ask: 'How many people did you need to ask, as it turned out?', num: count(yes * real, 'people'), slips: [[yes * guess, 'That’s by your guess.'], [yes * guess - yes * real, 'That’s how many fewer you had to ask.']], why: `${yes} × ${real} = ${yes * real}, not ${yes * guess}. People often guess too low here, and then they don’t ask at all.` }
+          return { scene: { text: [`You need ${yes} people to fill in your survey, and you ask in person. You guess that 1 in ${guess} will say yes. It turns out to be 1 in ${real}.`] }, ask: 'How many people did you need to ask, as it turned out?', num: count(yes * real, 'people'), slips: [[yes * guess, 'That’s by your guess.'], [yes * guess - yes * real, 'That’s how many fewer you had to ask.']], why: `${yes} × ${real} = ${yes * real}, not ${yes * guess}. Face to face, people often guess too low, and then they don’t ask at all.` }
         }],
       ],
       word: [
         ['which-day', (r) => {
           const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], at = r.int(0, 4), n = r.int(3, 8), day = days[(at + n) % 5], plain = ['Sunday', ...days, 'Saturday'][(at + 1 + n) % 7]
-          return { scene: { text: [`You wrote on a ${days[at]}. You want to give them ${n} business days, so weekends don’t count, and write again on the last of those days.`] }, ask: 'What day of the week do you write?', words: [day, day.slice(0, 3)], slips: plain === day ? [] : [[plain, 'That counts the weekend. Skip Saturday and Sunday.']], why: `Count ${n} from ${days[at]}, skipping the weekend: ${day}. They’ve had ${n} working days, and a quiet inbox isn’t a no.`, look: 'The day after you wrote is day 1.' }
+          return { scene: { text: [`You wrote on a ${days[at]}. You want to give them ${n} business days, so weekends don’t count, and write again on the last of those days. The next business day is day 1.`] }, ask: 'What day of the week do you write?', words: [day, day.slice(0, 3)], slips: plain === day ? [] : [[plain, 'That counts the weekend. Skip Saturday and Sunday.']], why: `Count ${n} from ${days[at]}, skipping the weekend: ${day}. They’ve had ${n} working days, and a quiet inbox isn’t always a no.`, look: 'Say the days out loud, and leave out Saturday and Sunday.' }
         }],
       ],
     },
@@ -245,7 +246,7 @@ A shop answers your offer: “No thanks. Please don’t email us again.”
 - Send one last note to explain ~ They asked for no more. This is more.
 - Wait half a year and try again ~ They didn’t say “not now”. They said don’t.
 - Write from another address ~ It’s the same you, and now it’s sneaky.
-> For sales emails it’s the law too, with ten business days at the longest. A quick “Done, and sorry to bother you” is fine.
+> For sales emails it’s the law too, with ten business days at the longest. Don’t write back to say so. Just stop.
 @choose not-now own
 Someone answers: “Looks good, but we’re swamped until June.”
 ? What’s the best reply?
@@ -260,12 +261,12 @@ You’re writing to someone about a summer job.
 + Send the first email, and note the date
 + A week later, send a shorter one with something new
 + Two weeks after that, close it kindly
-+ Put your time into the next person
-> Three tries, then on you go. Someone else is easier to reach.
-@sure ask-yes asking
-? In studies where people asked strangers for a favor, more said yes than the askers had expected.
++ Stop writing to this one
+> Three tries, then stop. Write to other places the whole time, so you’re never waiting on one.
+@sure ask-yes asking asking-email
+? In studies where people asked strangers for a favor face to face, more said yes than the askers had expected.
 = true
-> The askers thought about how much trouble it was. They forgot how awkward it is to say no to someone’s face.
+> The askers thought about how much trouble it was. They forgot how awkward it is to say no to someone’s face. By email it went the other way: far fewer said yes than they’d guessed.
 @sure hint asking
 ? Dropping a hint works better than asking straight out.
 = false
@@ -273,7 +274,7 @@ You’re writing to someone about a summer job.
   }),
   skill({
     id: 'biz.objections', title: 'What a “no” is about', facts: 'objections own',
-    idea: '“It’s too expensive” can mean six things. Too much for what? Not in the budget till fall? The last one broke? You can’t answer until you know which. So don’t defend. Ask: “Too much compared with what?” Then say back what you heard, and answer that one thing. Sometimes the honest answer is that they’re right, and it isn’t for them. Say so. They’ll trust you next time, and tell others.',
+    idea: '“It’s too expensive” can mean many things. Too much for what? Not in the budget till fall? The last one broke? You can’t answer until you know which. So don’t defend. Ask: “Too much compared with what?” Then say back what you heard, and answer that one thing. Sometimes the honest answer is that they’re right, and it isn’t for them. Say so. They’ll trust you next time, and tell others.',
     hint: 'Ask what’s behind it before you answer it.',
     example: `| They say | “We don’t need a new sign.”
 | You ask | “What’s the one you have doing well?”
@@ -332,7 +333,7 @@ A customer describes what they need, and you see that a rival’s cheaper tool d
 @order handle objections
 Someone says, “I’m not sure this is for us.”
 ? Put these in order.
-+ Hear them out, without cutting in
++ Let them finish the sentence
 + Ask what’s behind it
 + Say back what you heard
 + Answer that one thing
@@ -359,7 +360,7 @@ A club leader says, “We’d love it, but we’ve spent this year’s money.”
 = true
 > You don’t know yet which reason they need. The question finds out.
 @sure price-first own
-? When people say “too expensive”, a lower price is what they’re after.
+? When people say “too expensive”, a lower price is always what they’re after.
 = false
 > Sometimes it is. Often it’s “I can’t see what I’d get for that”. A lower price doesn’t fix that one.
 @predict pushy own

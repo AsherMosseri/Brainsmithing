@@ -8,7 +8,7 @@ import { cent, count, num, skill, usd, type Unit } from '../../plain/kit.ts'
 export const FAIR: Unit = { title: 'Moving people, fairly', skills: [
   skill({
     id: 'biz.reasons', title: 'A reason, and proof', facts: 'ad-proof own',
-    idea: '“It’s the best” moves nobody. A reason says why it matters to this person. Proof lets them check. “It’s light” is a claim. “It’s light, so you can carry it up to the third floor” is a reason. “Pick it up” is proof. The best proof is something they can see, try or count. And one strong reason beats five, because people judge the pile by the weakest thing in it.',
+    idea: '“It’s the best” moves nobody. A reason says why it matters to this person. Proof lets them check. “It’s light” is a claim. “It’s light, so you can carry it up to the third floor” is a reason. “Pick it up” is proof. The best proof is something they can see, try or count. And one strong reason often beats five, because a weak one drags the others down.',
     hint: 'Why would it matter to them, and how could they check?',
     example: `| Claim | “Our club is great.”
 | Reason | “You’d get to build something that moves by the second week.”
@@ -34,13 +34,13 @@ You want the principal to let your club use the gym on Mondays.
 - “The gym floor’s good for our robots.” ~ That’s your reason. A principal hears “wheels on the floor”.
 > Same ask, two ears. Pick the reasons that would work on you if you had their job.
 @wrong weakest own
-Your aunt runs a café. You’d like it to sell your homemade granola.
+Your aunt runs a café. You’d like it to sell your handmade cards.
 ? Which reason would you drop?
-- “Your customers ask for something to go.” ~ It comes from the café’s own day.
-- “I’d bring it fresh on Mondays and Thursdays.” ~ It answers how it would work.
-= “It’s got a really cool label.”
+- “Your customers often ask where to buy a card.” ~ It comes from the café’s own day.
+- “I’d refill the rack on Mondays and Thursdays.” ~ It answers how it would work.
+= “The rack is a really cool color.”
 - “I’ll take back what you don’t sell.” ~ That takes the risk off the café.
-> Three good ones, and then this. The talk will be about the label.
+> Three good ones, and then this. The talk will be about the rack.
 @wrong claims ad-proof
 A flyer makes four claims.
 ? Which one has a reason and no proof behind it?
@@ -48,11 +48,11 @@ A flyer makes four claims.
 - “4 of our last 5 students passed. Two are here today.” ~ A count, and people you can ask.
 = “Best tutors in town, so your grades will jump!”
 - “First hour free. See if it helps.” ~ That’s proof you can sit in on.
-> In the US, a business has to be able to back up what an ad claims before it runs. “Best” with nothing behind it is only noise.
+> “Best” is only noise. “Your grades will jump” is a promise, and in the US a business needs proof of a claim like that before the ad runs.
 @choose number own
 ? Which line is the easiest to believe?
 = “We cut the line from 14 minutes to 6.”
-- “We made the line much, much shorter.” ~ How much is much? The reader has to guess, and guesses low.
+- “We made the line much, much shorter.” ~ How much is much? The reader has to guess.
 - “We cut the line by 100%.” ~ Then there’d be no line. It sounds made up, and the rest will too.
 - “Our line is a whole new experience.” ~ What is it, though? Nobody can picture it.
 > Two plain numbers that someone could go and time. They didn’t need a single big word.
@@ -117,7 +117,7 @@ Two sellers at a market have the same jam. One says, “Everyone loves it!” Th
       number: [
         ['small-many', (r) => {
           const homes = r.int(2, 9) * 1000, use = r.pick([800, 900, 1000, 1100]), saved = homes * use * 0.02
-          return { scene: { text: [`A power company mails ${num(homes)} homes a letter that shows how their use compares with their neighbors’. Before it, each used about ${num(use)} units a month. Then use falls by 2%.`] }, ask: 'How many units a month is that, for all the homes together?', num: count(saved, 'units'), slips: [[use * 0.02, `That’s one home. There are ${num(homes)}.`], [homes * use, 'That’s all they used before.'], [homes * use * 0.98, 'That’s what they still use.']], why: `2% of ${num(use)} is ${use * 0.02}, times ${num(homes)} homes is ${num(saved)}. In a real study of about 600,000 homes, letters like that cut use by 2% on average.` }
+          return { scene: { text: [`A power company mails ${num(homes)} homes a letter that shows how their use compares with their neighbors’. Before it, each used about ${num(use)} units a month. Then use falls by 2%.`] }, ask: 'How many fewer units a month is that, for all the homes together?', num: count(saved, 'units'), slips: [[use * 0.02, `That’s one home. There are ${num(homes)}.`], [homes * use, 'That’s all they used before.'], [homes * use * 0.98, 'That’s what they still use.']], why: `2% of ${num(use)} is ${use * 0.02}, times ${num(homes)} homes is ${num(saved)}. In a real study of about 600,000 homes, letters like that cut use by 2% on average.` }
         }],
         ['seats', (r) => {
           const room = r.pick([20, 24, 30, 40, 50]), gone = r.int(Math.ceil(room * 0.5), room - 3), hold = r.int(1, Math.min(3, room - gone - 2))
@@ -142,7 +142,7 @@ A student sells phone stands online, and wants good reviews.
 - Having a cousin who never bought one write a review ~ It’s a fake, and US rules ban those.
 - A free stand for each 5-star review ~ That’s paying for praise. US rules ban it, even if the review says so.
 - Taking down the bad ones and saying “all our reviews” ~ Then “all” isn’t true, and the rules cover hiding them too.
-> You can ask for a review, and you can even give something for one. It just can’t depend on what they say.
+> You can ask for a review. You can even give something for one, if readers are told and it doesn’t depend on what they say.
 @wrong clock dark
 Four offers with a deadline.
 ? Which one is a trick?
@@ -174,7 +174,7 @@ You run a bake sale by order, and want people to order in time.
 + Make that the deadline
 + Tell people the date, and the reason for it
 + When it’s past, stop taking orders
-> The flour comes first, so the date has a reason. And if you let one in on Sunday, there’s no deadline next time.
+> The flour comes first, so the date has a reason. And if you let one in late, there’s no deadline next time.
 @sure neighbor-letters neighbors
 ? In a big US study, letters that compared a home’s power use with the neighbors’ cut it by about a third.
 = false
@@ -185,7 +185,7 @@ You run a bake sale by order, and want people to order in time.
 > That goes for gifts, for pay, and for being someone’s friend or family. It changes how much people will lean on what you say.`,
   }),
   skill({
-    id: 'biz.fair-check', title: 'Three questions before you persuade', facts: 'dark ad-proof own',
+    id: 'biz.fair-check', title: 'Three questions before you persuade', facts: 'dark ad-proof aware own',
     idea: 'The same tools can help someone choose or trick them. Three questions tell the two apart. Is it true, and is anything big left out? Would it still work if they knew what you were doing? Does it do something for them, too? “Only 12 seats, and here’s the room” passes. It works better once they see the room. A fake clock works only while nobody notices. If you’d hate for them to find out, that’s your answer.',
     hint: 'True? Would it still work if they knew? Good for them as well?',
     example: `| You say | “Most people take the medium.”
@@ -193,7 +193,7 @@ You run a bake sale by order, and want people to order in time.
 | If they knew why you said it? | Still helps. They wanted to know.
 | Good for them? | Yes. The large goes to waste for one person.
 > Three times yes. Say it.
-> If you’d said it because the medium makes you the most, the third question would trip you up.`,
+> If the medium were wrong for them, and you said it because it makes you the most, the third question would trip you up.`,
     items: `
 @wrong trick own
 Four ways to get someone to back up their photos.
@@ -208,12 +208,12 @@ You sell a used laptop.
 ? Which line isn’t a lie, and still misleads?
 - “The battery lasts about two hours.” ~ Bad news, plainly told.
 - “There’s a dent on the lid. See the photo.” ~ They know before they come.
-= “Works great!” (when it’s plugged in)
+= “The screen and the keys are like new.” (It shuts off when it gets warm, and you don’t say so.)
 - “I’ve had it for four years.” ~ They can work out the rest.
 > Each word is true. The big thing is what’s missing. Ads can break US rules that way, too.
 @all passes own
 ? Which of these pass all three?
-= Telling a new runner, “Most quit in week two. Shall we go together?”
+= Telling a new runner, “Week two is hard for a lot of people. Shall we go together?”
 = Putting the class people learn most from at the top of the list, and saying so
 - Hiding the “no thanks” button, since the plan’s good for them ~ It can’t survive them noticing. If it’s good for them, show it.
 - “Everyone else said yes”, when two did ~ It isn’t true, so it’s out at the first question.
@@ -248,7 +248,7 @@ You’ve written an ad and it feels a bit pushy.
 + Read it as the person who’ll get it
 + Mark anything you’d hate for them to find out
 + Change it to something you’d gladly explain
-+ Show it to someone who’ll be honest with you
++ Show the new version to someone who’ll be honest with you
 > The mark in step two does most of the work. You knew already.
 @order kinds own
 ? From the fairest to the least fair, put these in order.
@@ -265,26 +265,26 @@ You’ve written an ad and it feels a bit pushy.
 ? It’s fair to persuade someone of a thing that’s good for you as well.
 = true
 > Most good deals are like that. Just say so: “I earn a bit if you sign up. I’d still tell you to.”
-@predict told own
-A shop puts its most expensive coffee machine at the top of its page, to make the next one look cheap. A buyer reads about that trick, comes back, and sees it.
+@predict told aware
+A shop puts its most expensive coffee machine at the top of its page, to make the next one look cheap. A buyer knows that trick, so they look up what the cheaper machine costs in two other shops.
 ? What most likely happens to the trick?
 = It works less well
-- It works better ~ Knowing helps them compare it with other shops instead.
+- It works better ~ Now the price sits next to two like it, and not next to a huge one.
 - It gets the shop a fine ~ Showing an expensive one first is allowed. It’s a nudge, not a lie.
-< It works less well. The buyer looks up what the second machine costs elsewhere.
-> That’s the second question at work. If knowing spoils it, it was leaning on them not knowing.
+< It works less well. The buyer has a fair price to hold it against.
+> Knowing about a trick often isn’t enough. Looking up the price is what did it. A trick that can’t stand that fails the question “Would it still work if they knew?”
 @predict open-hand own
 A tutor tells a family, “For this test, the free videos would do. If you get stuck on fractions, call me.”
-? What’s most likely, a few months on?
-= They call, or send a friend
-- They feel they were turned away ~ They got good advice for free. That’s a nice thing to be given.
-- They forget that the tutor exists ~ Few people tell you not to spend money. It sticks.
-< They call, or send a friend. They know this tutor won’t sell them what they don’t need.
+? If this family needs a tutor one day, what’s most likely?
+= They call this one
+- They stay away from this one ~ They got good advice for free. That’s a nice thing to be given.
+- They pick any name from a list ~ Few people tell you not to spend money. It sticks.
+< They call this one, or send a friend. They know this tutor won’t sell them what they don’t need.
 > It cost one sale. Being believed is worth more, and it lasts longer.`,
   }),
   skill({
-    id: 'biz.push', title: 'How ads and apps push you', facts: 'dark epic own',
-    idea: 'Some screens are built so that the easy tap is the one that pays them. The big bright button and the small gray one. The price that grows at checkout. The box that’s already checked. Joining takes a tap, and leaving takes six pages. These have a name, dark patterns, and US regulators go after some of them. Once you can name the trick, it loses most of its pull: you see the button, not the feeling.',
+    id: 'biz.push', title: 'How ads and apps push you', facts: 'dark epic aware fees search-ads own',
+    idea: 'Some screens are built so that the easy tap is the one that pays them. The big bright button and the small gray one. The price that grows at checkout. The box that’s already checked. Joining takes a tap, and leaving takes six pages. These have a name, dark patterns, and US regulators go after some of them. Naming the trick doesn’t make you safe from it. It tells you when to slow down and read the button.',
     hint: 'Which tap is made easy, and who does it pay?',
     example: `| On the screen | YES, KEEP MY PERKS
 | Under it, small and gray | No, I don’t like saving money
@@ -297,7 +297,7 @@ A tutor tells a family, “For this test, the free videos would do. If you get s
       number: [
         ['drip', (r) => {
           const p = r.int(8, 40), a = r.int(4, 16) * 0.5, b = r.int(3, 12) * 0.5, n = r.int(2, 4), one = cent(p + a), all = cent(one * n + b)
-          return { scene: { rows: [['Page 1', `Tickets from ${usd(p)}`], ['Page 3', `+ ${usd(a, true)} service fee, per ticket`], ['Page 4', `+ ${usd(b, true)} order fee`]] }, ask: `You buy ${n} tickets. How much more is that than page 1 made you think?`, num: { value: cent(all - p * n), unit: '$', places: 2 }, slips: [[all, 'That’s all you pay. The question is about the extra.'], [cent(a + b), `The service fee comes on each of the ${n}.`], [cent((a + b) * n), 'The order fee comes once.']], why: `${n} × ${usd(a, true)} + ${usd(b, true)} = ${usd(all - p * n, true)}. By page 4 you’ve picked your seats, and that’s why it’s on page 4.` }
+          return { scene: { rows: [['Page 1', `Tickets from ${usd(p)}`], ['Page 3', `+ ${usd(a, true)} service fee, per ticket`], ['Page 4', `+ ${usd(b, true)} order fee`]] }, ask: `You buy ${n} tickets. How much more is that than page 1 made you think?`, num: { value: cent(all - p * n), unit: '$', places: 2 }, slips: [[all, 'That’s all you pay. The question is about the extra.'], [cent(a + b), `The service fee comes on each of the ${n}.`], [cent((a + b) * n), 'The order fee comes once.']], why: `${n} × ${usd(a, true)} + ${usd(b, true)} = ${usd(all - p * n, true)}. By page 4 you’ve picked your seats, and that’s why it’s there. For live shows and games, US rules have said since May 2025 that the first price has to include fees like these.` }
         }],
         ['steps', (r) => {
           const inn = r.int(1, 2), out = r.int(6, 12), each = r.pick([20, 30, 40])
@@ -321,7 +321,7 @@ A tutor tells a family, “For this test, the free videos would do. If you get s
 ? Which of these are tricks?
 = A “cancel” link that goes to a page of offers, then another one
 = “Not now” as the only way to say no
-- A free sample with the price on the next page ~ They showed you the price before you paid.
+- A free sample with the price on the next page ~ The sample really is free, and you see the price before you choose to buy.
 - “Save 10% if you pay for the year”, with both prices shown ~ It’s a push, and an open one. You can do the math.
 > A push you can see and work out is fair. A trick needs you to be tired, or in a hurry.
 @all your-moves own
@@ -360,18 +360,18 @@ You want to stay on the free plan.
 ? US regulators said that a game’s confusing buttons led players to buy things with one press by mistake.
 = true
 > That was the FTC on Fortnite. Its maker, Epic Games, agreed to pay $245 million to settle, and refunds went out to players.
-@sure smart own
-? Tricks like these only work on people who aren’t paying much attention in life.
+@sure smart aware
+? Tricks like these only work on careless people.
 = false
-> They work on nearly anyone who’s tired, busy or in a hurry, and that’s all of us by evening.
-@order leave own
+> They can work on anyone who’s tired, busy or in a hurry, and that’s all of us by evening. In one survey, people mostly knew about them, and knowing wasn’t enough to resist.
+@order leave search-ads
 You want to leave a service that makes it hard.
 ? Put these in order.
-+ Search for its name and “cancel” to find the page
++ Open your account on its own site or app, and find the page to cancel
 + Go through it to the very end, saying no each time
 + Save the message that says you’ve left
 + Check that the next charge doesn’t come
-> The next-to-last page often looks like the last one. You’re done when you get the message.`,
+> The next-to-last page often looks like the last one. You’re done when you get the message. And don’t trust a phone number from a search. Some are fake.`,
   }),
   skill({
     id: 'biz.word', title: 'Credit, blame, and your word', facts: 'overclaim planning own',
@@ -385,7 +385,8 @@ You want to leave a service that makes it hard.
     make: {
       number: [
         ['over-hundred', (r) => {
-          const parts = [r.int(6, 10) * 5, r.int(5, 9) * 5, r.int(5, 8) * 5], sum = parts.reduce((a, b) => a + b), extra = sum > 100 ? parts : [parts[0] + 20, parts[1] + 10, parts[2]], total = extra.reduce((a, b) => a + b)
+          // In the study it stands on, three people came to about 104%.
+          const total = r.int(103, 115), a = r.int(7, 9) * 5, b = r.int(6, 8) * 5, extra = [a, b, total - a - b]
           return { scene: { text: ['Three people made a film together. Each says, in private, how much of the work was theirs.'], rows: [['Nia', `${extra[0]}%`], ['Sven', `${extra[1]}%`], ['Paolo', `${extra[2]}%`]] }, ask: 'By how many percentage points do they claim more than there is?', num: count(total - 100, 'points'), slips: [[total, 'That’s what they claim in all. There’s 100 to claim.']], why: `${extra.join(' + ')} = ${total}. Nobody’s lying. Each one saw all of their own work, and only some of the rest.` }
         }],
         ['slack', (r) => {
@@ -442,7 +443,7 @@ In front of the group, the coach praises you for a fix that Imani made.
 - Tell Imani later that you feel bad ~ Imani hears it. The coach still has it wrong.
 - Keep quiet, since you helped a bit ~ Imani noticed. You may not hear about it, and it’ll matter.
 - Wait until the coach asks you ~ Nobody will. They think they know.
-> It takes four words. You look better for saying them than you did for the fix.
+> It takes three words. You look better for saying them than you did for the fix.
 @order slip own
 You broke something that others are waiting for.
 ? Put these in order.

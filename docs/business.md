@@ -20,11 +20,13 @@ All of it is US law, told in a line, and none of it is advice about anyone's own
 
 | What it says | Where to look again |
 |---|---|
-| One sales email needs an honest subject line, a postal address and a way to opt out, and business to business counts | FTC, CAN-SPAM guide |
+| One sales email has to be plain that it’s selling, with an honest subject line, a postal address and a way to opt out, and business to business counts | FTC, CAN-SPAM guide |
 | A freelancer usually holds the copyright until a signed paper moves it | Copyright Office, Circular 30, and title 17, sections 201 and 204 |
+| What was agreed before signing and left out of the contract may not count | Saylor, *Law for Entrepreneurs*, the parol evidence rule |
 | In most states someone under 18 can often back out of a contract | Cornell's Wex |
 | Fake reviews, and paying for reviews that have to be good, are banned; a gift or a friendship is said out loud | FTC, the reviews rule and the endorsement guides |
 | An ad's claim needs proof before it runs | FTC, advertising questions for small business |
+| The price shown for live-event tickets includes the fees, since May 2025 | FTC, questions on the fees rule |
 
 These don't change with the year, as Money's numbers do. They can change, so read the pages again when the subject is next worked on.
 

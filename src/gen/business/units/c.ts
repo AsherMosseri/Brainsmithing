@@ -25,7 +25,7 @@ export const RUNNING: Unit = { title: 'Running it', skills: [
         }],
         ['deposit', (r) => {
           const have = r.int(4, 20) * 10, need = have + r.int(3, 20) * 10, price = need + r.int(6, 20) * 10
-          return { scene: { text: [`You’re offered a job that pays ${usd(price)} when it’s done, in a month. The materials cost ${usd(need)}, and you need them today. You have ${usd(have)}.`] }, ask: 'What’s the smallest deposit that lets you start?', num: count(need - have, '$'), slips: [[need, `You have ${usd(have)} of it already.`], [price - need, 'That’s what the job earns. The question is about today.'], [price / 2, 'Half is a common deposit. The smallest that works is less tidy.']], why: `${usd(need)} − ${usd(have)} = ${usd(need - have)}. Asking for it isn’t rude. You’d be lending them the materials otherwise.` }
+          return { scene: { text: [`You’re offered a job that pays ${usd(price)} when it’s done, in a month. The materials cost ${usd(need)}, and you need them today. You have ${usd(have)}.`] }, ask: 'What’s the smallest deposit that lets you start?', num: count(need - have, '$'), slips: [[need, `You have ${usd(have)} of it already.`], [price - need, 'That’s what the job earns. The question is about today.'], [price / 2, price / 2 < need - have ? 'Half is a common deposit. Here, with what you have, it still wouldn’t cover the materials.' : 'Half is a common deposit, and it would do. A smaller one would do as well.']], why: `${usd(need)} − ${usd(have)} = ${usd(need - have)}. Asking for it isn’t rude. You’d be lending them the materials otherwise.` }
         }],
       ],
       predict: [
@@ -43,7 +43,7 @@ export const RUNNING: Unit = { title: 'Running it', skills: [
 = “Payment due in 7 days” on the bill, not 30
 - Raising your price ~ You’d get more, on the same day as before.
 - Taking on two more jobs like it ~ Now you’re buying materials for three.
-> None of them changes the profit much. They change the day.
+> Those three hardly touch the profit. They change the day.
 @all trouble cash
 A small print shop is growing fast, and it makes a profit on every order.
 ? Which of these could still leave it with no cash?
@@ -57,7 +57,7 @@ A small print shop is growing fast, and it makes a profit on every order.
 - “We made $900 on that job, and we’ll see it in March.” ~ That’s both, kept apart.
 = “We sold $5,000 this month, so we can pay the $4,000 rent.”
 - “We’re short this week, though the year looks good.” ~ That can be true, and it’s common.
-- “The bill’s paid, so that’s in the bank.” ~ Paid is cash. Right.
+- “The customer has paid the bill, so that’s in the bank.” ~ Paid is cash. Right.
 > Sold isn’t paid. Ask how much of the $5,000 has come in.
 @choose first-look own
 You can take one of two jobs. Both earn $200. One pays in two days, the other in two months.
@@ -66,7 +66,7 @@ You can take one of two jobs. Both earn $200. One pays in two days, the other in
 - Half of the profit ~ The profit’s the same $200.
 - A day more of work ~ The work is the same. The wait is what differs.
 - The right to complain if they’re late ~ You have that in both.
-> Materials you paid for sit in someone else’s pocket. You can’t start the next job with them.
+> The money you spent on materials is tied up until they pay. You can’t start the next job with it.
 @order plan own
 You’ve been offered a big order. Can you get to the day it pays?
 ? Put these in order.
@@ -120,7 +120,7 @@ Three friends are starting a car wash.
 @wrong gap own
 | Omar | Builds the website
 | Tess | Finds customers
-| Split | 50% each
+| Split | Costs come off first, then 50% each
 | Decide | Together
 ? Which line sounds settled, and settles nothing?
 - Omar ~ A name and a job. You’d know whom to ask about the site.
@@ -166,16 +166,17 @@ Four friends want to sell a zine.
 > It’s one fair split. If one puts in the money, or three times the hours, another may be fairer. What matters is that both said yes to it.`,
   }),
   skill({
-    id: 'biz.contract', title: 'The few lines that matter', facts: 'contract signed minors work-owner terms in-writing own',
+    id: 'biz.contract', title: 'The few lines that matter', facts: 'contract signed minors work-owner terms in-writing outside own',
     idea: 'A contract is a promise the law can hold you to. Before you sign, find six things. What exactly will be done? By when? How much, and when is it paid? Who owns the work? How do changes happen? How does it end? If one’s missing, ask. If someone promised you something out loud, ask for it to go in. And if you’re under 18, have a parent read it with you.',
     hint: 'What, when, how much, who owns it, how it changes, and how it ends.',
-    example: `| 1. Work | A logo, with two rounds of changes
+    example: `| 1. Work | One logo
 | 2. Date | March 14
 | 3. Pay | $200: $100 now, $100 within 14 days of the finished logo
 | 4. Ownership | Goes to the client once the last $100 is paid
-| 5. Ending | Either side may stop, and work done so far is paid for
-> “Two rounds of changes” saves more arguments than any other line here.
-> In line 4, nobody owns the logo for free, and nobody pays for a logo they can’t use.`,
+| 5. Changes | Two rounds. After that, $20 each.
+| 6. Ending | Either side may stop, and work done so far is paid for
+> Line 5 often saves the most arguments.
+> In line 4, you keep the logo until you’re paid in full, and then it’s theirs.`,
     make: {
       number: [
         ['end-early', (r) => {
@@ -221,7 +222,7 @@ On the phone, the seller said, “You can cancel any time.” The contract says 
 = If you didn’t read it, it doesn’t count.
 - Some kinds of deals have to be in writing. ~ Yes, such as selling land.
 - You can ask for a line to be changed. ~ You can always ask. They can say no, and so can you.
-> As a rule, signing says you agree to what’s there, read or not. So read the six lines at least.
+> As a rule, signing says you agree to what’s there, read or not. So read all of it, and the six lines twice.
 @choose logo work-owner
 A freelancer draws a logo for a bakery. Nobody writes anything down about who owns it.
 ? In the US, who usually holds the copyright?
@@ -238,14 +239,14 @@ A freelancer draws a logo for a bakery. Nobody writes anything down about who ow
 ? The longer a contract is, the better it protects you.
 = false
 > Six clear lines beat twelve pages you didn’t read. And long ones are good places to put a line you’d mind.
-@order before-sign own
+@order before-sign outside
 Someone sends you a contract for a job.
 ? Put these in order.
 + Read all of it, and mark what you don’t understand
 + Ask about what you marked
 + Get the changes you agreed on put into the text
 + Read it again, sign it, and keep a copy
-> What you agreed on in an email and forgot to put in isn’t in the contract.
+> If you agreed on it in an email and it isn’t in the contract, it may not count.
 @order pay-line terms
 A contract says: half up front, half within 14 days of the finished work, and the client owns it once all is paid.
 ? Put what happens in order.
@@ -336,8 +337,8 @@ You’re running a meeting for the first time.
 + Say who does what, and by when
 > The plan goes out early, so people can think before they walk in.
 @sure late own
-? If two people are late, it’s kinder to everyone to wait for them.
+? If two of ten people are late, waiting for them costs nobody anything.
 = false
-> It’s kind to two, and it costs the ones who came on time. Start with something the late ones can catch up on.`,
+> It costs eight people their time. Start with something the late ones can catch up on.`,
   }),
 ] }
