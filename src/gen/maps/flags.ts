@@ -5,18 +5,20 @@ import type { Rng } from '../../engine/rng.ts'
 import { oneOff, plainWord } from '../plain/judge.ts'
 import { good, opt, skill, type Atlas, type Kind, type Maker, type Skill, type Written } from '../plain/kit.ts'
 import { cap, list } from './ask.ts'
-import { COUNTRY } from './places.ts'
+import { COUNTRY, NUDGES } from './places.ts'
 
 export interface Flag {
   id: string
   /** Every color on it. */
   colors: readonly string[]
+  /** Colors that are only hairlines, like the ones on the sun’s face. No question turns on them. */
+  fine: readonly string[]
   /** What it looks like, without whose it is. */
   looks: string
   /** What to know it by, or tell it from its double by. */
   tell: string
 }
-/** Colors | what it looks like | what to know it by. The pole is on the left. */
+/** Colors, with any hairlines in brackets | what it looks like | what to know it by. The pole is on the left. */
 const FLAGS = `
 dk|red, white|Red, with a white cross that reaches the edges. Its upright is nearer the pole.|It’s the oldest of the Nordic crosses, and the others follow it.
 se|blue, yellow|Blue, with a yellow cross that reaches the edges. Its upright is nearer the pole.|It’s the Nordic cross in blue and yellow.
@@ -73,15 +75,15 @@ cl|white, red, blue|Two bands across, white over red, with a white star on a blu
 pa|white, blue, red|Four boxes: white with a blue star, red, blue, and white with a red star.|It’s in quarters, with two stars.
 jp|white, red|White, with a red disk in the middle.|The disk is the sun.
 bd|green, red|Green, with a red disk that’s a little nearer the pole than the middle.|The disk is off center so that it looks centered when the flag flies.
-ar|blue, white, yellow, brown|Three bands across, light blue, white, light blue, with a golden sun with a face in the middle.|It has the sun in the middle, on white.
-uy|white, blue, yellow, black|Nine stripes, white and blue by turns, with a golden sun with a face on white in the top corner.|It has the sun in the corner, and stripes.
+ar|blue, white, yellow (brown)|Three bands across, light blue, white, light blue, with a golden sun with a face in the middle.|It has the sun in the middle, on white.
+uy|white, blue, yellow (black)|Nine stripes, white and blue by turns, with a golden sun with a face on white in the top corner.|It has the sun in the corner, and stripes.
 kz|blue, yellow|Sky blue, with a golden sun over a flying eagle, and a golden pattern down the pole side.|It’s the one with an eagle under a sun.
 na|blue, red, green, white, yellow|A red diagonal band with white edges. Above it is blue with a golden sun, and below it green.|The sun is in the top corner, over a slanted red band.
 mk|red, yellow|Red, with a yellow sun in the middle whose eight rays reach the edges.|The rays go all the way to the edges.
 rw|blue, yellow, green|A wide light blue band over a yellow one and a green one, with a golden sun in the top right corner.|Its sun is in the corner away from the pole.
 np|red, blue, white|Two triangles, one over the other, red with a blue edge. A white moon is on the top one and a white sun on the bottom one.|It’s the only one that isn’t a rectangle.
 ph|blue, red, white, yellow|Blue over red, with a white triangle at the pole. On the triangle are a golden sun and three golden stars.|It has a sun and three stars on a white triangle.`
-export const FLAG: ReadonlyMap<string, Flag> = new Map(FLAGS.trim().split('\n').map((l) => { const [id, colors, looks, tell] = l.split('|'); return [id, { id, colors: colors.split(', '), looks, tell }] }))
+export const FLAG: ReadonlyMap<string, Flag> = new Map(FLAGS.trim().split('\n').map((l) => { const [id, all, looks, tell] = l.split('|'), [colors, fine = ''] = all.split(/ \(|\)/); return [id, { id, colors: colors.split(', '), fine: fine ? fine.split(', ') : [], looks, tell }] }))
 
 /** Pairs nobody could tell apart from a small drawing. Neither is asked by its picture alone, and the two are never choices together. */
 const TWINS: readonly (readonly [string, string])[] = [['ro', 'td'], ['id', 'mc'], ['nl', 'lu']]
@@ -103,16 +105,16 @@ export function askFlags(ids: readonly string[]): Partial<Record<Kind, readonly 
   const whose: Maker = ['whose', (r) => { const id = r.pick(clear); return { scene: { atlas: flagsOf([[id, '']]) }, ask: 'Whose flag is this?', options: [good(nameOf(id).name), ...others(r, id).map((x) => opt(nameOf(x).name, `${cap(own(x))}: ${look(x).looks}`))], why: `${cap(nameOf(id).said)}. ${look(id).tell}` } }]
   const which: Maker = ['which', (r) => { const id = r.pick(clear), all = r.shuffle([id, ...others(r, id)]), tags = all.map((x, i) => [x, String(i + 1)] as const); return { scene: { atlas: flagsOf(tags) }, ask: `Which one is ${own(id)} flag?`, options: tags.map(([x, n]) => (x === id ? good(n) : opt(n, `That’s ${own(x)}. ${look(x).tell}`))), why: `${look(id).looks} ${look(id).tell}` } }]
   const name: Maker = ['name', (r) => {
-    const id = r.pick(clear), words = typed(id), slips = [...FLAG.keys()].filter((x) => x !== id && (ids.includes(x) || typed(x).some((n) => words.some((m) => oneOff(plainWord(n), plainWord(m)))))).flatMap((x) => typed(x).map((n) => [n, `${cap(own(x))} is another one. ${look(x).looks}`] as const)).filter(([n], i, all) => all.findIndex(([m]) => plainWord(m) === plainWord(n)) === i)
+    const id = r.pick(clear), words = typed(id), slips = [...(NUDGES[id] ?? []), ...[...FLAG.keys()].filter((x) => x !== id && (ids.includes(x) || typed(x).some((n) => words.some((m) => oneOff(plainWord(n), plainWord(m)))))).flatMap((x) => typed(x).map((n) => [n, `${cap(own(x))} is another one. ${look(x).looks}`] as const))].filter(([n], i, all) => all.findIndex(([m]) => plainWord(m) === plainWord(n)) === i)
     return { scene: { atlas: flagsOf([[id, '']]) }, ask: 'Whose flag is this? Type the country.', words, slips, why: `${cap(nameOf(id).said)}. ${look(id).tell}` }
   }]
   const color: Maker = ['color', (r) => {
-    const c = r.pick(COLORS.filter((x) => ids.filter((id) => look(id).colors.includes(x)).length > 1 && ids.filter((id) => !look(id).colors.includes(x)).length > 3)), yes = r.shuffle(ids.filter((id) => look(id).colors.includes(c))).slice(0, r.int(2, 3)), no = r.shuffle(ids.filter((id) => !look(id).colors.includes(c))).slice(0, 5 - yes.length)
+    const has = (x: string) => ids.filter((id) => look(id).colors.includes(x)), without = (x: string) => ids.filter((id) => !look(id).colors.includes(x) && !look(id).fine.includes(x)), c = r.pick(COLORS.filter((x) => has(x).length > 1 && without(x).length > 3)), yes = r.shuffle(has(c)).slice(0, r.int(2, 3)), no = r.shuffle(without(c)).slice(0, 5 - yes.length)
     return { ask: `Picture each flag. Which of these have ${c === 'yellow' ? 'yellow or gold' : c} on them?`, options: [...yes, ...no].map((id) => ({ text: `${cap(own(id))} flag`, right: yes.includes(id), why: look(id).looks })), why: `${cap(c)} is on ${list(yes.map(own))}.` }
   }]
   const line = (id: string, from = id) => `${cap(own(id))} flag has ${list(look(from).colors)} on it, and no other color.`, same = (a: string, b: string) => [...look(a).colors].sort().join() === [...look(b).colors].sort().join()
   const lines: Maker = ['lines', (r) => {
-    const all = r.shuffle(ids).slice(0, 4), wrong = r.pick(all), from = r.pick(ids.filter((x) => !same(x, wrong)))
+    const plain = ids.filter((x) => !look(x).fine.length), all = r.shuffle(plain).slice(0, 4), wrong = r.pick(all), from = r.pick(plain.filter((x) => !same(x, wrong)))
     return { ask: 'Picture each flag, and count gold as yellow. One of these is wrong. Which?', options: all.map((id) => (id === wrong ? good(line(id, from)) : opt(line(id), `Right. ${look(id).looks}`))), why: `${cap(own(wrong))}: ${look(wrong).looks}` }
   }]
   return { choose: [whose, which], wrong: [lines], all: [color], word: [name] }

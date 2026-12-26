@@ -477,7 +477,7 @@ southeast-europe|The southeast of Europe
 west-asia|Around Türkiye
 arabia|Arabia and the Gulf
 south-asia|From Kazakhstan to Sri Lanka
-east-asia|East Asia
+east-asia|East and Southeast Asia
 pacific|From Malaysia to Fiji
 sahara|The Sahara and its edges
 west-africa|The coast of West Africa

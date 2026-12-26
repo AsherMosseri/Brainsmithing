@@ -6,12 +6,12 @@ import { regionSkill } from '../ask.ts'
 export const AMERICAS: Unit = { title: 'The Americas', skills: [
   regionSkill({
     id: 'map.central-america', title: 'Mexico, Central America and the big islands', region: 'central-america', of: 'Mexico, Central America and the big Caribbean islands', ids: 'mx gt bz sv hn ni cr pa cu jm ht do'.split(' '), way: ['across'], facts: 'ne names panama belize hispaniola own',
-    idea: 'A bridge of land gets thinner from Mexico down to Panama. Three small ones share Mexico’s end: Guatemala, Belize on the Caribbean side, and El Salvador on the Pacific side. Then go down the bridge: Honduras, Nicaragua, Costa Rica, Panama. Out in the sea, Cuba is the long island. Jamaica is under it, and Haiti and the Dominican Republic share the next one.',
+    idea: 'A bridge of land gets thinner from Mexico down to Panama. Three small ones share Mexico’s end: Guatemala, Belize on the Caribbean side, El Salvador on the Pacific side. Then come Honduras, Nicaragua, Costa Rica and Panama. Out at sea, Cuba is the long island. Jamaica is under it. Haiti and the Dominican Republic share the next one.',
     hint: 'Down the bridge: Honduras, Nicaragua, Costa Rica, Panama.',
-    notes: ['Belize has no Pacific coast, and El Salvador has no Caribbean one.', 'The Panama Canal cuts through the thinnest part of the bridge.', 'Haiti is the west side of its island, and the Dominican Republic the east.'],
+    notes: ['Belize has no Pacific coast, and El Salvador has no Caribbean one.', 'The Panama Canal cuts through a thin part of the bridge.', 'Haiti is the west side of its island, and the Dominican Republic the east.'],
     items: `
 @order down-bridge ne
-? Drive down the bridge from Mexico to South America. Put these in the order you come to them.
+? Go down the bridge of land from Mexico toward South America. Put these in the order you come to them.
 + Guatemala
 + Honduras
 + Nicaragua
@@ -37,7 +37,7 @@ export const AMERICAS: Unit = { title: 'The Americas', skills: [
   }),
   regionSkill({
     id: 'map.south-america', title: 'South America', region: 'south-america', of: 'South America', ids: 'co ve gy sr ec pe br bo py uy ar cl'.split(' '), way: ['across', 'down'], facts: 'ne names brazil bolivia ecuador suriname own',
-    idea: 'Brazil fills the east, and nearly everyone touches it. Go around it from the top. Along the north coast are Colombia, Venezuela, Guyana and Suriname. Down the Pacific are Ecuador, Peru and Chile, the ribbon. Argentina is on the other side of Chile, with small Uruguay in the corner by Brazil. Two in the middle have no coast: Bolivia, and Paraguay below it.',
+    idea: 'Brazil fills the east, and nearly every other one touches it. Go around it from the top. Along the north coast are Colombia, Venezuela, Guyana and Suriname. Down the Pacific are Ecuador, Peru and Chile. Argentina is beside Chile, with small Uruguay in its corner by Brazil. Bolivia, and Paraguay below it, have no coast.',
     hint: 'Brazil first. Then go around it, from Colombia.',
     notes: ['Only Chile and Ecuador don’t touch Brazil.', 'Bolivia is above Paraguay, and B comes before P.', 'The strip east of Suriname is French Guiana. It’s part of France, not a country.'],
     items: `

@@ -14,7 +14,7 @@ const CONTINENTS: readonly Big[] = [
   { id: 'oceania', name: 'Oceania', also: ['Australia', 'Australia and Oceania'], tell: 'It’s one big dry land and many islands, between the Indian Ocean and the Pacific, south of the equator for the most part.', where: 'It’s Australia, New Zealand and the islands of the Pacific. As a landmass alone it’s called Australia.' },
   { id: 'europe', name: 'Europe', also: [], tell: 'It’s a small ragged one, north of the Mediterranean, with a longer landmass going on to its east.', where: 'It’s north of the Mediterranean, on the west end of the same land as Asia.' },
   { id: 'north-america', name: 'North America', also: ['N America'], tell: 'It’s between the Pacific and the Atlantic, north of the equator, and gets thin toward the south.', where: 'It goes from the Arctic down to Panama.' },
-  { id: 'south-america', name: 'South America', also: ['S America'], tell: 'It’s between the Pacific and the Atlantic, wide at the top, with a thin tip that points south.', where: 'It’s below Panama, and gets thin toward the south.' },
+  { id: 'south-america', name: 'South America', also: ['S America'], tell: 'It’s between the Pacific and the Atlantic, wide at the top, with a thin tip that points south, and most of it is south of the equator.', where: 'It’s below Panama, and gets thin toward the south.' },
 ]
 const OCEANS: readonly { id: string; name: string; tell: string; where: string }[] = [
   { id: 'pacific', name: 'the Pacific', tell: 'west of the Americas', where: 'It’s the biggest, from the Americas around to Asia and Australia.' },
@@ -53,10 +53,10 @@ const which: Maker = ['on-it', (r) => {
 
 const base: Skill = skill({
   id: 'map.continents', title: 'Seven continents, five oceans', facts: 'ne continents seven oceans lines own',
-  idea: 'Continents are partly nature and partly habit. Europe and Asia are one piece of land. People drew a line down the Ural Mountains long ago and it stuck. So some places count six continents, or five, and seven is what’s taught in the United States. Oceans are the same: it’s all one water with five names. This map keeps sizes true, so you can compare them.',
+  idea: 'Continents are partly nature and partly habit. Europe and Asia are one piece of land, and people drew a line between them long ago. Some places count six continents, or five. Seven is what’s taught in the United States. Oceans are like that too: one water with five names. This map keeps sizes true, so you can compare them.',
   hint: 'Seven by habit: two Americas, Europe, Asia, Africa, Oceania and Antarctica.',
   example: `> Asia is the biggest, and Africa is second.
-> The Pacific is on both edges of this map. It’s one ocean, and the paper cuts it.
+> The Pacific is on both edges of this map. It’s one ocean, and the map’s edge cuts it.
 > The ocean around Antarctica got its own name last. Not every country uses it.`,
   make: { choose: [marked, ocean], all: [which], word: [name] },
   items: `
@@ -73,7 +73,7 @@ const base: Skill = skill({
 = false
 > They’re one landmass. The line between them follows the Urals and then rivers and seas, and people have moved it many times.
 @sure five-oceans oceans
-? Everyone agrees that there are five oceans.
+? Every country counts five oceans.
 = false
 > The Southern Ocean, around Antarctica, is the newest name. The United States uses it, and some other countries don’t.
 @wrong touching ne oceans

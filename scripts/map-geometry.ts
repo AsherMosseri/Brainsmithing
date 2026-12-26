@@ -49,6 +49,11 @@ function albers([lon, lat]: XY): XY {
   const mid = -0.6 * n * RAD
   return [r(lat) * Math.sin(turn) - r(38.7) * Math.sin(mid), -(r(38.7) * Math.cos(mid) - r(lat) * Math.cos(turn))]
 }
+/** Alaska as the US atlas has it, in the corner: a cone of its own, parallels at 55 and 65, at 0.35 of the size. In the atlas's own units. */
+export function alaska([lon, lat]: XY): XY {
+  const s = (d: number) => Math.sin(d * RAD), n = (s(55) + s(65)) / 2, c = 1 + s(55) * (2 * n - s(55)), r = (y: number) => Math.sqrt(c - 2 * n * s(y)) / n, turn = n * ((lon < 0 ? lon : lon - 360) + 154) * RAD, k = 1300 * 0.35, mid = -2 * n * RAD
+  return [(r(lat) * Math.sin(turn) - r(58.5) * Math.sin(mid)) * k + 487.5 - 0.307 * 1300, -(r(58.5) * Math.cos(mid) - r(lat) * Math.cos(turn)) * k + 305 + 0.201 * 1300]
+}
 export function lay(p: XY, f: Flat): XY {
   const [x, y] = f.kind === 'world' ? equalEarth(p) : f.kind === 'states' ? albers(p) : lambert(p, f.at)
   return [x * f.k - f.x, y * f.k - f.y]
@@ -57,6 +62,13 @@ export function lay(p: XY, f: Flat): XY {
 export function apart([a, b]: XY, [c, d]: XY): number { return Math.acos(Math.max(-1, Math.min(1, Math.sin(b * RAD) * Math.sin(d * RAD) + Math.cos(b * RAD) * Math.cos(d * RAD) * Math.cos((a - c) * RAD)))) / RAD }
 
 // ---------- making it small ----------
+
+/** Points put in along long stretches, so a line that's straight on the globe's grid bends as it should once it's laid flat. */
+export const dense = (points: readonly XY[], step: number): XY[] => points.flatMap((p, i) => {
+  if (!i) return [p]
+  const [a, b] = points[i - 1], n = Math.max(1, Math.ceil(Math.hypot(p[0] - a, p[1] - b) / step))
+  return Array.from({ length: n }, (_, j): XY => (j === n - 1 ? p : [a + (p[0] - a) * (j + 1) / n, b + (p[1] - b) * (j + 1) / n]))
+})
 
 const offLine = ([x, y]: XY, [ax, ay]: XY, [bx, by]: XY): number => {
   const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0
@@ -111,13 +123,14 @@ export const within = ([x, y]: XY, rings: readonly Ring[]): boolean => {
   return on
 }
 export const toEdge = (p: XY, rings: readonly Ring[]): number => Math.min(...rings.flatMap((r) => r.map((a, i) => offLine(p, a, r[(i + 1) % r.length]))))
-/** A place well inside, for a number or a pin: the best of a grid, then of a finer one around it. */
-export function deepIn(rings: readonly Ring[]): { at: XY; deep: number } {
+/** A place well inside, for a number or a pin: the best of a grid, then of a finer one around it. Not in a lake, if there are any. */
+export function deepIn(rings: readonly Ring[], lakes: readonly Ring[] = []): { at: XY; deep: number } {
+  const dry = (p: XY) => within(p, rings) && !within(p, lakes), far = (p: XY) => toEdge(p, [...rings, ...lakes])
   const all = rings.flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1])
-  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), at: XY = middleOf(rings[0]), deep = within(at, rings) ? toEdge(at, rings) : -1
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), at: XY = middleOf(rings[0]), deep = dry(at) ? far(at) : -1
   for (let round = 0; round < 4; round++) {
     const w = x1 - x0, h = y1 - y0
-    for (let i = 0; i <= 14; i++) for (let j = 0; j <= 14; j++) { const p: XY = [x0 + w * i / 14, y0 + h * j / 14]; if (within(p, rings)) { const d = toEdge(p, rings); if (d > deep) { deep = d; at = p } } }
+    for (let i = 0; i <= 14; i++) for (let j = 0; j <= 14; j++) { const p: XY = [x0 + w * i / 14, y0 + h * j / 14]; if (dry(p)) { const d = far(p); if (d > deep) { deep = d; at = p } } }
     x0 = at[0] - w / 10; x1 = at[0] + w / 10; y0 = at[1] - h / 10; y1 = at[1] + h / 10
   }
   return { at, deep: Math.max(0, deep) }
@@ -133,6 +146,18 @@ export function pathOf(rings: readonly Ring[]): string {
     if (p.length < 3) return ''
     return `M${p[0].join(' ')}l${p.slice(1).map(([x, y], i) => `${x - p[i][0]} ${y - p[i][1]}`).join(' ').replace(/ -/g, '-')}z`
   }).join('')
+}
+/** The same for lines that don't close. */
+export const linesOf = (runs: readonly (readonly XY[])[]): string => runs.map((r) => {
+  const p = r.map(([x, y]): XY => [Math.round(x), Math.round(y)]).filter(([x, y], i, all) => i === 0 || x !== all[i - 1][0] || y !== all[i - 1][1])
+  return p.length < 2 ? '' : `M${p[0].join(' ')}l${p.slice(1).map(([x, y], i) => `${x - p[i][0]} ${y - p[i][1]}`).join(' ').replace(/ -/g, '-')}`
+}).join('')
+/** The stretches of a line that are where `keep` says. */
+export function runsOf(points: readonly XY[], keep: (p: XY) => boolean): XY[][] {
+  const out: XY[][] = []
+  let run: XY[] = []
+  for (const p of points) if (keep(p)) run.push(p); else { if (run.length > 1) out.push(run); run = [] }
+  return run.length > 1 ? [...out, run] : out
 }
 export const ringsOf = (path: string): XY[][] => path.split('z').filter(Boolean).map((part) => {
   const n = part.match(/-?\d+/g)!.map(Number), out: XY[] = [[n[0], n[1]]]

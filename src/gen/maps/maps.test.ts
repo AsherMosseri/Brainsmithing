@@ -3,14 +3,15 @@ import FLAG_FILE from '../../../data/maps/flags.json' with { type: 'json' }
 import LINKS from '../../../data/maps/links.json' with { type: 'json' }
 import SIZES from '../../../data/maps/sizes.json' with { type: 'json' }
 import { REGIONS, STATE_REGIONS, UNSETTLED } from '../../../scripts/map-lists.ts'
-import { within, ringsOf } from '../../../scripts/map-geometry.ts'
+import { ringsOf, within, type XY } from '../../../scripts/map-geometry.ts'
 import { checkBank, written } from '../plain/check/checks.ts'
 import { kindsOf, type Problem } from '../plain/problem.ts'
-import { told } from './ask.ts'
+import { askAbout, told } from './ask.ts'
 import { CHECK_MAPS, COUNTRY_CITIES, dry, FILES, huesOf, letters, namesOn, touch, US_CITIES } from './check.ts'
 import { FLAG, flagName } from './flags.ts'
 import { LEAD, MAPS, NOTE } from './index.ts'
-import { COUNTRY, STATE, STATES_LAND, WORLD } from './places.ts'
+import { COUNTRY, NUDGES, STATE, STATES_LAND, WORLD } from './places.ts'
+import { judge } from '../plain/judge.ts'
 
 checkBank(MAPS, 'map.', CHECK_MAPS, { choose: 72 })
 
@@ -44,6 +45,34 @@ describe('the shapes', () => {
       }
     }
   })
+  it('have numbers that can only be read one way', () => {
+    // No line crosses another, or runs over another's end or its number. A number that's off its country is never on another one with a number.
+    const side = (p: XY, q: XY, r: XY) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])), far = (p: XY, a: XY, b: XY) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) }, off: string[] = [], over: string[] = []
+    for (const { region, asked } of GROUPS) for (const a of asked) {
+      const s = FILES[region].shapes[a], line = Math.hypot(s.tag![0] - s.at![0], s.tag![1] - s.at![1]) > 23
+      if (!line) expect(within(s.tag!, ringsOf(s.d)), `${region} ${a}`).toBe(true)
+      for (const b of asked) if (a !== b) {
+        const t = FILES[region].shapes[b]
+        if (line && (far(t.at!, s.at!, s.tag!) < 8 || far(t.tag!, s.at!, s.tag!) < 25)) off.push(`${region}: the line of ${a} runs over ${b}`)
+        if (side(s.at!, s.tag!, t.at!) !== side(s.at!, s.tag!, t.tag!) && side(t.at!, t.tag!, s.at!) !== side(t.at!, t.tag!, s.tag!)) off.push(`${region}: ${a} crosses ${b}`)
+        if (within(s.tag!, ringsOf(t.d))) over.push(`${region}: ${a} on ${b}`)
+      }
+    }
+    expect(off).toEqual([]); expect(over).toEqual([])
+  })
+  it('have a ring only around the small ones, whole and inside the frame', () => {
+    for (const { region, asked } of GROUPS) for (const id of asked) {
+      const { wide, tall, shapes } = FILES[region], s = shapes[id], all = ringsOf(s.d).flat().filter(([x, y]) => x >= 0 && y >= 0 && x <= wide && y <= tall), wideOf = Math.max(...[0, 1].map((i) => Math.max(...all.map((p) => p[i])) - Math.min(...all.map((p) => p[i]))))
+      if (s.pin) { expect(s.ring, id).toBeUndefined(); continue }
+      if (!s.ring) { expect(wideOf, `${region} ${id}`).toBeGreaterThanOrEqual(58); continue }
+      const [x, y, r] = s.ring
+      expect(wideOf, `${region} ${id}`).toBeLessThanOrEqual(62); expect(x - r >= 0 && y - r >= 0 && x + r <= wide && y + r <= tall, `${region} ${id}`).toBe(true); for (const p of all) expect(Math.hypot(p[0] - x, p[1] - y), `${region} ${id}`).toBeLessThan(r)
+    }
+  })
+  it('have Texas, New Zealand and the rest whole, but for the ones too big for their map', () => {
+    const cut = GROUPS.flatMap(({ region, asked }) => asked.filter((id) => { const { wide, tall, shapes } = FILES[region], all = ringsOf(shapes[id].d).flat(), out = all.filter(([x, y]) => x < -1 || y < -1 || x > wide + 1 || y > tall + 1).length; return out > 1 && !shapes[id].pin }).map((id) => `${region} ${id}`))
+    expect(cut).toEqual(['central-america mx'])
+  })
   it('have their number’s line, or their pin, end inside them', () => {
     for (const { region, asked } of GROUPS) for (const id of asked) { const s = FILES[region].shapes[id], [x, y] = s.at!; if (s.pin) expect(y > 58 && x > 20 && x < 620 && y < FILES[region].tall, `${region} ${id}: ${x} ${y}`).toBe(true); if (s.deep! > 3) expect(within(s.at!, ringsOf(s.d)), `${region} ${id}`).toBe(true) }
   })
@@ -62,6 +91,22 @@ describe('the places', () => {
       expect(new Set(all).size, region).toBe(all.length)
       asked.forEach((id, i) => { for (const n of [land.place(id).name, ...land.place(id).also]) expect(new RegExp(`(?<!Equatorial |Democratic |New |Papua New |South |North |West |Gulf of |of the |of )\\b${n}\\b(?!-)`).test(all[i]), `${id}: ${all[i]}`).toBe(false) })
     }
+  })
+  it('are told in words that fit no other one on their map', () => {
+    // An island has a line of its own. For the rest: whatever is said of who it touches and its coast isn't true of another as well.
+    for (const { region, asked, land } of GROUPS) for (const a of asked) {
+      const said = told(land, a)
+      if (!/^It touches [^.]*\.$/.test(said)) continue
+      const twin = asked.filter((b) => b !== a && land.coast(a) === land.coast(b) && (land.others(a) ? land.neighbors(a).every((x) => land.neighbors(b).includes(x)) : land.neighbors(a).join() === land.neighbors(b).join()))
+      expect(twin, `${region} ${a}: ${said}`).toEqual([])
+    }
+  })
+  it('have their own capital in the table, and a state never another country’s', () => {
+    for (const s of MAPS.skills) { const { rows, atlas } = s.example.scene; if (atlas?.t === 'map' && atlas.region.startsWith('us-')) for (const [, name, capital] of rows!.slice(1)) expect(US_CITIES.find((c) => c.land === name && c.capital)!.city, name).toBe(capital) }
+  })
+  it('make no claim about a border that some lists count and some don’t', () => {
+    for (const [land, a, b] of [[WORLD, 'bw', 'zm'], [WORLD, 'fr', 'nl'], [WORLD, 'my', 'sg'], [STATES_LAND, 'nm', 'ut'], [STATES_LAND, 'az', 'co'], [STATES_LAND, 'il', 'mi'], [STATES_LAND, 'mi', 'mn'], [STATES_LAND, 'ny', 'ri']] as const) { expect(land.touches(a).includes(b) || land.apart(a, b) || land.apart(b, a), `${a} ${b}`).toBe(false); if (b !== 'sg' && !['nm', 'az'].includes(a)) expect(land.whole(a) || land.whole(b), `${a} ${b}`).toBe(false) }
+    for (const id of ['kz', 'tm', 'az']) { expect(told(WORLD, id)).toContain('its only coast is on the Caspian'); expect(some.flatMap((p) => p.options.map((o) => o.text)).filter((t) => new RegExp(`^${WORLD.place(id).name} has (?:a|no) coast`).test(t))).toEqual([]) }
   })
   it('are named by no question where they’re argued over', () => {
     const off = /\b(?:Crimea|Kosovo|Taiwan|Western Sahara|Palestin|West Bank|Gaza|Golan|Kashmir|Jerusalem|Northern Cyprus|Falkland|Malvinas|South China Sea|Gulf of (?:Mexico|America)|Persian Gulf|Arabian Gulf|Sea of Japan)/
@@ -83,7 +128,7 @@ describe('the flags', () => {
     expect(Object.keys(FLAG_FILE).sort()).toEqual([...FLAG.keys()].sort())
   })
   it('have the colors they’re said to, and the name that goes with their letters', () => {
-    for (const f of FLAG.values()) { expect([...f.colors].sort(), f.id).toEqual(huesOf(f.id)); expect(flagName(f.id)).toBe(letters(f.id)) }
+    for (const f of FLAG.values()) { expect([...f.colors, ...f.fine].sort(), f.id).toEqual(huesOf(f.id)); expect(flagName(f.id)).toBe(letters(f.id)) }
   })
   it('are described each in its own way, but for the three pairs that look the same', () => {
     const by = new Map<string, string[]>()
@@ -108,6 +153,31 @@ describe('the questions', () => {
   it('take every name a place goes by', () => {
     for (const [id, n] of [['ci', 'Ivory Coast'], ['ci', 'Cote d’Ivoire'], ['cz', 'Czech Republic'], ['tr', 'Turkey'], ['sz', 'Swaziland'], ['mm', 'Burma'], ['gb', 'UK'], ['cd', 'DRC'], ['tl', 'East Timor'], ['st', 'Sao Tome']] as const) expect(COUNTRY.get(id)!.also, n).toContain(n)
   })
+  it('take what someone would type, and say something to what’s nearly it', () => {
+    const say = (name: string, typed: string, capital = false) => { for (const { region, asked, land } of GROUPS) for (const id of asked) if (land.place(id).name === name) { const make = askAbout({ region, of: 'x', ids: asked, ...(region.startsWith('us-') ? { states: true } : {}) }).word![capital ? 1 : 0][1]; const skill = MAPS.skills.find((s) => s.example.scene.atlas?.t === 'map' && s.example.scene.atlas.region === region)!; expect(make).toBeTypeOf('function'); for (let i = 0; i < 900; i++) { const p = MAPS.problem(skill.id, 'word', i); if (p.maker === (capital ? 'capital' : 'name') && p.words[0] === (capital ? land.place(id).capital[0] : name)) return judge(p, { typed, picks: [] } as never) } } throw new Error(name) }
+    for (const [name, typed] of [['Republic of the Congo', 'Republic of Congo'], ['Democratic Republic of the Congo', 'DR of Congo'], ['Ireland', 'Éire'], ['Iran', 'Persia'], ['Kyrgyzstan', 'Kyrgyz Republic'], ['Slovakia', 'Slovak Republic'], ['Syria', 'Syrian Arab Republic'], ['Burkina Faso', 'Burkina'], ['Moldova', 'Moldavia'], ['Saudi Arabia', 'KSA'], ['Hawaii', 'Hawaiʻi'], ['North Carolina', 'NC'], ['São Tomé and Príncipe', 'Sao Tome & Principe']] as const) expect(say(name, typed).v, typed).toBe('right')
+    for (const [name, typed] of [['Kuwait', 'Kuwait'], ['Guatemala', 'guatemala'], ['Panama', 'Panama'], ['Kazakhstan', 'Nur-Sultan'], ['Singapore', 'Singapore City'], ['Madagascar', 'Tananarive']] as const) expect(say(name, typed, true).v, typed).toBe('right')
+    for (const [name, typed, capital, tells] of [['United Kingdom', 'England', false, 'one part of it'], ['South Korea', 'Korea', false, 'two of those'], ['India', 'Delhi', true, 'New Delhi'], ['Malaysia', 'Putrajaya', true, 'another city'], ['Oklahoma', 'Oklahoma', true, 'whole name']] as const) { const got = say(name, typed, capital); expect(got.v, typed).toBe('miss'); expect('say' in got && String(got.say), typed).toContain(tells) }
+    for (const key of Object.keys(NUDGES)) expect(COUNTRY.has(key.split(' ')[0]) || STATE.has(key.split(' ')[0]), key).toBe(true)
+  })
+  it('never say one place twice in four lines, so the wrong one could be any', () => {
+    for (const s of MAPS.skills) for (const [i, [n]] of (s.bank.wrong ?? []).entries()) if (n === 'lines' && !s.id.startsWith('map.flag')) for (let k = 0; k < 200; k++) {
+      const p = MAPS.problem(s.id, 'wrong', i + k * s.bank.wrong!.length), names = [...(s.id.startsWith('map.us-') ? STATE : COUNTRY).values()].map((x) => x.said), used = p.options.flatMap((o) => { const m = /^(.+) touches (.+)\.$/.exec(o.text), c = /^.+ is the capital of (.+)\.$/.exec(o.text), d = /^(.+) has (?:a|no) coast/.exec(o.text); return (m ? [m[1], m[2]] : c ? [c[1]] : [d![1]]).map((x) => x.replace(/^The /, 'the ')) })
+      for (const x of used) expect(names, x).toContain(x)
+      expect(new Set(used).size, `${s.id}: ${used.join()}`).toBe(used.length)
+    }
+  })
+  it('that ask for an order say what it goes by, and it’s the same by either edge', () => {
+    let n = 0
+    for (const p of some) if (p.maker === 'order' && p.scene.atlas?.t === 'map') {
+      expect(p.ask).toMatch(/^Put these in order from (?:west to east|north to south), by the middle of each one\.$/)
+      const axis = /north/.test(p.ask) ? 1 : 0, land = p.scene.atlas.region.startsWith('us-') ? STATE : COUNTRY, span = (SIZES as unknown as Record<string, { span: Record<string, number[]> }>)[p.scene.atlas.region].span, steps = p.places.map((_, i) => span[[...land.values()].find((x) => x.name === p.options[p.places.indexOf(i)].text)!.id])
+      for (const e of [axis, axis + 2]) expect(steps.map((s) => s[e]), p.skill).toEqual(steps.map((s) => s[e]).sort((a, b) => a - b))
+      n++
+    }
+    expect(n).toBeGreaterThan(300)
+  })
+  it('have a short idea and short notes', () => { for (const s of MAPS.skills) { expect(s.idea.split(/\s+/).length, s.id).toBeLessThanOrEqual(60); for (const n of s.example.notes) expect(n.split(/\s+/).length, `${s.id}: ${n}`).toBeLessThanOrEqual(30) } })
   it('that are written about a real order agree with the map', () => {
     const at = (n: string) => { const id = [...COUNTRY.values(), ...STATE.values()].find((p) => p.name === n.replace(/^The /, '') && (p.id in (LINKS.countries as object) || p.id in (LINKS.states as object)))!.id, us = STATE.has(id) && STATE.get(id)!.name === n; return ((us ? LINKS.states : LINKS.countries) as unknown as Record<string, { at: number[] }>)[id].at }
     const way: Readonly<Record<string, readonly [number, number]>> = { 'baltic-down': [1, -1], 'down-coast': [1, -1], 'top-row': [0, 1], 'bottom-row': [0, 1], 'round-corner': [0, 1], 'down-bridge': [0, 1], 'down-pacific': [1, -1], 'coast-south': [1, -1], 'gulf-coast': [0, 1], 'four-stack': [1, -1], 'out-east': [0, 1], 'gulf-side': [1, -1] }

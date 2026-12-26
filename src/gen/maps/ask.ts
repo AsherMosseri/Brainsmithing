@@ -7,9 +7,9 @@ import SIZES from '../../../data/maps/sizes.json' with { type: 'json' }
 import type { Rng } from '../../engine/rng.ts'
 import { good, opt, skill, type Atlas, type Draft, type Maker, type Skill, type Written } from '../plain/kit.ts'
 import { oneOff, plainWord } from '../plain/judge.ts'
-import { STATES_LAND, WORLD, type Land, type Way } from './places.ts'
+import { NUDGES, STATES_LAND, WORLD, type Land, type Way } from './places.ts'
 
-const SIZE = SIZES as unknown as Readonly<Record<string, { tall: number; middle: Readonly<Record<string, readonly [number, number]>> }>>
+const SIZE = SIZES as unknown as Readonly<Record<string, { tall: number; middle: Readonly<Record<string, readonly [number, number]>>; span: Readonly<Record<string, readonly [number, number, number, number]>> }>>
 export type MapShown = Extract<Atlas, { t: 'map' }>
 export const mapOf = (region: string, said: string, more: Partial<MapShown> = {}): MapShown => ({ t: 'map', region, tall: SIZE[region].tall, said, ...more })
 
@@ -34,11 +34,11 @@ const ISLANDS: Readonly<Record<string, string>> = {
   mg: 'It’s a big island in the Indian Ocean, east of Mozambique.',
   cu: 'It’s a long island south of Florida and north of Jamaica.',
   jm: 'It’s a small island south of Cuba and west of Haiti.',
-  ak: 'It’s drawn in the corner, away from the rest. It touches no other state, only Canada.',
-  hi: 'It’s a row of islands drawn in the corner, away from the rest.',
+  ak: 'It’s in a box in the corner, away from the rest. It touches no other state, only Canada.',
+  hi: 'It’s a row of islands in a box, away from the rest.',
 }
 /** Two neighbors the map can't tell from another pair by names alone. */
-const MORE: Readonly<Record<string, string>> = { ls: ' That one goes all the way around it.', gm: ' That one is on every side but the sea.', ae: ' Its coast is on the Gulf.', ye: ' It’s the southwest corner of the peninsula.', pg: ' It’s the eastern half of a very big island.', tl: ' It’s the eastern half of a small island.', np: ' It’s a long strip, and Bhutan is a short way to its east.', bt: ' It’s a small one, and Nepal is a short way to its west.' }
+const MORE: Readonly<Record<string, string>> = { sr: ' French Guiana is right to its east.', dj: ' It’s a tiny one, at the mouth of the Red Sea.', ma: ' It’s the northwest corner of Africa, across from Spain.', ls: ' That one goes all the way around it.', gm: ' That one is on every side but the sea.', ae: ' Its coast is on the Gulf.', ye: ' It’s the southwest corner of the peninsula.', pg: ' It’s the eastern half of a very big island.', tl: ' It’s the eastern half of a small island.', np: ' It’s a long strip, and Bhutan is a short way to its east.', bt: ' It’s a small one, and Nepal is a short way to its west.' }
 
 interface Group {
   region: string
@@ -54,8 +54,8 @@ interface Group {
 /** What someone hears of the marked place: what it touches and whether it has a coast, and never its name. */
 export function told(land: Land, id: string): string {
   if (ISLANDS[id]) return ISLANDS[id]
-  const touch = land.neighbors(id), more = !land.whole(id)
-  return `It touches ${more ? 'more than one country, among them ' : ''}${list(touch)}, and it has ${land.coast(id) ? 'a coast' : 'no coast'}.${MORE[id] ?? ''}`
+  const shore = land.coast(id) ? 'it has a coast' : land.caspian(id) ? 'its only coast is on the Caspian' : land === STATES_LAND ? 'it has no coast on the sea' : 'it has no coast'
+  return `It touches ${list(land.neighbors(id))}${land.others(id) ? ', among others' : ''}, and ${shore}.${MORE[id] ?? ''}`
 }
 
 const WAY_NAMES: readonly Way[] = ['north', 'east', 'south', 'west']
@@ -91,12 +91,12 @@ export function askAbout({ region, of, ids, states, way = ['across'] }: Group): 
   const word: Maker = ['name', (r) => {
     const id = r.pick(ids), words = typed(id), others = [...ids, ...(states ? [] : LOOKS)].filter((x, i, all) => x !== id && all.indexOf(x) === i)
     const alike = others.filter((x) => ids.includes(x) || typed(x).some((n) => words.some((m) => oneOff(plainWord(n), plainWord(m)))))
-    return { scene: { atlas: shows(id) }, ask: `Which ${noun} is marked? Type its name.`, words, slips: alike.flatMap((x) => typed(x).map((n) => [n, missed(x, id, true)] as const)).filter(([n], i, all) => !words.some((m) => plainWord(m) === plainWord(n)) && all.findIndex(([m]) => plainWord(m) === plainWord(n)) === i), why: `${cap(said(id))}. ${where(id)}` }
+    return { scene: { atlas: shows(id) }, ask: `Which ${noun} is marked? Type its name.`, words, slips: [...(NUDGES[id] ?? []), ...alike.flatMap((x) => typed(x).map((n) => [n, missed(x, id, true)] as const))].filter(([n], i, all) => !words.some((m) => plainWord(m) === plainWord(n)) && all.findIndex(([m]) => plainWord(m) === plainWord(n)) === i), why: `${cap(said(id))}. ${where(id)}` }
   }]
   const cities = ids.filter((id) => land.place(id).capital.length > 0)
   const capital: Maker = ['capital', (r) => {
     const id = r.pick(cities), words = ways(land.place(id).capital)
-    return { scene: { atlas: named(id) }, ask: `What’s the capital of ${said(id)}?`, words, slips: cities.filter((x) => x !== id).flatMap((x) => ways(land.place(x).capital).map((n) => [n, `That’s the capital of ${said(x)}.`] as const)).filter(([n], i, all) => all.findIndex(([m]) => plainWord(m) === plainWord(n)) === i), why: `${words[0]} is the capital of ${said(id)}.` }
+    return { scene: { atlas: named(id) }, ask: `What’s the capital of ${said(id)}?`, words, slips: [...(NUDGES[`${id} capital`] ?? []), ...cities.filter((x) => x !== id).flatMap((x) => ways(land.place(x).capital).map((n) => [n, `That’s the capital of ${said(x)}.`] as const))].filter(([n], i, all) => all.findIndex(([m]) => plainWord(m) === plainWord(n)) === i), why: `${words[0]} is the capital of ${said(id)}.` }
   }]
 
   /** The group, and whoever is right around it. Russia's neighbors and China's go halfway around the world, so theirs don't count. */
@@ -104,7 +104,7 @@ export function askAbout({ region, of, ids, states, way = ['across'] }: Group): 
   const many = ids.filter((id) => land.touches(id).length > 1)
   const touch: Maker = ['touch', (r) => {
     const id = r.pick(many), next = land.touches(id), right = r.shuffle(next).slice(0, r.int(2, Math.min(4, next.length))), from = near(r, id, around).filter((x) => land.apart(id, x)), wrong = from.slice(0, 5 - right.length)
-    return { scene: { atlas: named(id) }, ask: `Which of these touch ${said(id)}?`, options: [...right.map((x) => good(name(x), where(x))), ...wrong.map((x) => opt(name(x), where(x)))], why: land.whole(id) ? `${cap(said(id))} touches ${list(land.neighbors(id))}.` : `Of these, ${said(id)} touches ${list(right.map(said))}. It has other neighbors too.` }
+    return { scene: { atlas: named(id) }, ask: `Which of these touch ${said(id)}?`, options: [...right.map((x) => good(name(x), where(x))), ...wrong.map((x) => opt(name(x), where(x)))], why: land.whole(id) ? `${cap(said(id))} touches ${list(land.neighbors(id))}.` : `Of these, ${said(id)} touches ${list(right.map(said))}.${right.length < next.length ? ' It has other neighbors too.' : ''}` }
   }]
 
   const shared = (a: string, b: string) => land.touches(a).filter((x) => land.touches(b).includes(x))
@@ -116,44 +116,45 @@ export function askAbout({ region, of, ids, states, way = ['across'] }: Group): 
     return { scene: { atlas: mapOf(region, `A map of ${of}, with nothing marked.`) }, ask: `${cap(said(a))} and ${said(b)} share a border.`, truth, why: truth ? `They meet. ${cap(said(a))}: ${where(a)}` : `Not quite. Both touch ${between(a, b)}, but they don’t touch each other.` }
   }]
 
+  /** A line for each kind, and whose it is. No place or capital comes up in two lines of one question, or the wrong one would have to be among those. */
+  interface Line { text: string; why: string; of: readonly string[] }
+  const shores = ids.filter((x) => !land.caspian(x)), stop = (s: string) => `${s}${s.endsWith('.') ? '' : '.'}`
+  const line = (r: Rng, kind: number, truth: boolean): Line => {
+    if (kind === 0) { const [a, b] = r.shuffle(r.pick(truth ? meets : misses)); return { text: `${cap(said(a))} touches ${said(b)}.`, why: truth ? 'Right. They share a border.' : `Both touch ${between(a, b)}, but they don’t touch each other.`, of: [a, b] } }
+    if (kind === 1) { const id = r.pick(cities), other = r.pick(cities.filter((x) => x !== id)), of = truth ? id : other; return { text: `${land.place(id).capital[0].replace(/\.$/, '')} is the capital of ${said(of)}.`, why: truth ? 'Right. That’s its capital.' : stop(`The capital of ${said(of)} is ${land.place(of).capital[0]}`), of: truth ? [id] : [id, other] } }
+    const id = r.pick(shores), wet = land.coast(id)
+    return { text: `${cap(said(id))} ${wet === truth ? 'has a coast on the sea' : 'has no coast on the sea'}.`, why: `${truth ? 'Right.' : `${cap(said(id))} ${wet ? 'does have a coast' : 'has no coast'}.`} ${where(id)}`, of: [id] }
+  }
   const lines: Maker = ['lines', (r) => {
-    const facts = (true_: boolean): [string, string][] => {
-      const id = r.pick(cities), other = r.pick(cities.filter((x) => x !== id)), [a, b] = r.shuffle(r.pick(true_ ? meets : misses)), dry = r.pick(ids), wet = land.coast(dry)
-      return [
-        [`${cap(said(a))} touches ${said(b)}.`, true_ ? `Right. They share a border.` : ''],
-        [`${land.place(id).capital[0].replace(/\.$/, '')} is the capital of ${said(true_ ? id : other)}.`, true_ ? 'Right. That’s its capital.' : ''],
-        [`${cap(said(dry))} ${wet === true_ ? 'has a coast on the sea' : 'has no coast on the sea'}.`, true_ ? `Right. ${where(dry)}` : ''],
-      ]
+    for (let go = 0; go < 200; go++) {
+      const wrong = line(r, r.pick([0, 1, 2]), false), got = [wrong], kinds = r.shuffle([0, 1, 2, r.pick([0, 1])])
+      for (let i = 0; got.length < 4 && i < 40; i++) { const x = line(r, kinds[i % 4], true); if (!got.some((y) => y.of.some((id) => x.of.includes(id)))) got.push(x) }
+      if (got.length === 4) return { scene: { atlas: mapOf(region, `A map of ${of}, with nothing marked.`) }, ask: 'One of these is wrong. Which?', options: r.shuffle(got).map((x) => (x === wrong ? good(x.text) : opt(x.text, x.why))), why: wrong.why }
     }
-    const [falseLine] = [r.pick(facts(false))], kinds = r.shuffle([0, 1, 2, r.pick([0, 1])]), three: [string, string][] = []
-    for (let i = 0; three.length < 3; i++) { const x = facts(true)[kinds[i % 4]]; if (x[0] !== falseLine[0] && !three.some((y) => y[0] === x[0])) three.push(x) }
-    const all = r.shuffle([falseLine, ...three]), [f] = falseLine, why = /touches/.test(f) ? (() => { const [a, b] = misses.find(([x, y]) => (f === `${cap(said(x))} touches ${said(y)}.` || f === `${cap(said(y))} touches ${said(x)}.`))!; return `Both touch ${between(a, b)}, but they don’t touch each other.` })()
-      : /capital/.test(f) ? (() => { const of = cities.find((x) => f.endsWith(`the capital of ${said(x)}.`))!; return `The capital of ${said(of)} is ${land.place(of).capital[0]}` + (land.place(of).capital[0].endsWith('.') ? '' : '.') })()
-        : (() => { const id = ids.find((x) => f.startsWith(`${cap(said(x))} has `))!; return `${cap(said(id))} ${land.coast(id) ? 'does have a coast' : 'has no coast'}. ${where(id)}` })()
-    return { scene: { atlas: mapOf(region, `A map of ${of}, with nothing marked.`) }, ask: 'One of these is wrong. Which?', options: all.map(([text, w]) => (text === f ? good(text) : opt(text, w))), why }
+    throw new Error(`${region}: no four lines`)
   }]
 
-  /** Middles far enough apart that nobody has to measure, both on the map and on the ground. Russia's is off the map, and two states are drawn away from their place. */
+  /** Middles far enough apart that nobody has to measure, both on the map and on the ground. Russia's is off the map, and two states are drawn away from their place. And neither reaches past the other at either end, so it's the same order by their edges. */
   const order: Maker = ['order', (r) => {
     const how = r.pick(way), axis = how === 'across' ? 0 : 1, at = (x: string) => land.at(x)[axis] * (axis ? -1 : 1), from = ids.filter((x) => !['ak', 'hi', 'ru'].includes(x)), on = (x: string) => SIZE[region].middle[x][axis], span = (f: (x: string) => number) => Math.max(...from.map(f)) - Math.min(...from.map(f)), wide = span(at), far = span(on)
-    const clear = (x: string, y: string) => Math.abs(at(x) - at(y)) > wide * 0.1 && Math.abs(on(x) - on(y)) > far * 0.1 && at(x) > at(y) === on(x) > on(y)
+    const edge = (x: string, end: 0 | 2) => SIZE[region].span[x][axis + end], clear = (x: string, y: string) => Math.abs(at(x) - at(y)) > wide * 0.1 && Math.abs(on(x) - on(y)) > far * 0.1 && [on, (z: string) => edge(z, 0), (z: string) => edge(z, 2)].every((f) => at(x) > at(y) === f(x) > f(y) && f(x) !== f(y))
     let got: string[] = []
     for (let i = 0; got.length < 4; i++) { if (i > 400) throw new Error(`${region}: nothing to put in order`); got = []; for (const x of r.shuffle(from)) if (got.length < 4 && got.every((y) => clear(x, y))) got.push(x) }
     const steps = got.sort((a, b) => at(a) - at(b)).map(name)
-    return { scene: { atlas: mapOf(region, `A map of ${of}, with nothing marked.`) }, ask: axis ? 'Put these in order from north to south.' : 'Put these in order from west to east.', steps, why: `${cap(said(got[0]))} is farthest ${axis ? 'north' : 'west'}, and ${said(got[3])} farthest ${axis ? 'south' : 'east'}. It goes by the middle of each one.` }
+    return { scene: { atlas: mapOf(region, `A map of ${of}, with nothing marked.`) }, ask: `Put these in order from ${axis ? 'north to south' : 'west to east'}, by the middle of each one.`, steps, why: `${cap(said(got[0]))} is farthest ${axis ? 'north' : 'west'}, and ${said(got[3])} farthest ${axis ? 'south' : 'east'}.` }
   }]
   return { choose: [marked, number, ...(starts.length > 7 ? [first] : [])], wrong: [lines], sure: [pair], all: [touch], order: [order], word: [word, capital] }
 }
 /** Countries whose names are a letter away from others somewhere in the world. */
 const LOOKS = ['gm', 'zm', 'ne', 'ng', 'ir', 'iq', 'at', 'au', 'sk', 'si', 'ml', 'mw']
 
-/** What a table shows for a capital no question asks for. */
-const SHOWN: Readonly<Record<string, string>> = { nl: 'Amsterdam', ch: 'Bern', il: 'Jerusalem, disputed', cy: 'Nicosia', ye: 'Sana’a', lk: 'Colombo and Kotte', id: 'Jakarta, for now', ci: 'Yamoussoukro', bj: 'Porto-Novo', gq: 'Ciudad de la Paz', bi: 'Gitega', tz: 'Dodoma', za: 'Three of them', sz: 'Mbabane', bo: 'Sucre and La Paz' }
+/** What a table shows for a country's capital that no question asks for. Illinois and Idaho have the letters of two of them. */
+const SHOWN: Readonly<Record<string, string>> = { nl: 'Amsterdam', ch: 'Bern', il: 'Not asked here', cy: 'Nicosia', ye: 'Sana’a', lk: 'Colombo and Kotte', id: 'Jakarta', ci: 'Yamoussoukro', bj: 'Porto-Novo', gq: 'Ciudad de la Paz', bi: 'Gitega', tz: 'Dodoma', za: 'Three of them', sz: 'Mbabane', bo: 'Sucre and La Paz' }
 
 type Told = Omit<Written, 'example' | 'make'> & { /** What to see on the map, a line each. */ notes: readonly string[] } & Group
 /** A lesson on one group: the map with a number on each, the names beside, and questions from it. */
 export function regionSkill({ region, of, ids, states, way, notes, ...w }: Told): Skill {
   const land = states ? STATES_LAND : WORLD, tags = ids.map((id, i) => [id, String(i + 1)] as const), made = skill({ ...w, example: notes.map((n) => `> ${n}`).join('\n'), make: askAbout({ region, of, ids, ...(states ? { states } : {}), ...(way ? { way } : {}) }) })
-  return { ...made, example: { ...made.example, scene: { atlas: mapOf(region, `A map of ${of}, with a number on each ${states ? 'state' : 'country'} in the table.`, { tags }), rows: [['No.', states ? 'State' : 'Country', 'Capital'], ...ids.map((id, i) => [String(i + 1), land.place(id).name, (SHOWN[id] ?? land.place(id).capital[0]).replace(/D\.C\.$/, 'DC')])] } } }
+  return { ...made, example: { ...made.example, scene: { atlas: mapOf(region, `A map of ${of}, with a number on each ${states ? 'state' : 'country'} in the table.`, { tags }), rows: [['No.', states ? 'State' : 'Country', 'Capital'], ...ids.map((id, i) => [String(i + 1), land.place(id).name, ((states ? undefined : SHOWN[id]) ?? land.place(id).capital[0]).replace(/D\.C\.$/, 'DC')])] } } }
 }
 export type { Draft }

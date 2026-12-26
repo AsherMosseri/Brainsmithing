@@ -5,10 +5,10 @@ import { regionSkill } from '../ask.ts'
 
 export const AFRICA: Unit = { title: 'Africa', skills: [
   regionSkill({
-    id: 'map.sahara', title: 'The Sahara and its edges', region: 'sahara', of: 'the Sahara and its edges', ids: 'ma dz tn ly eg mr ml bf ne td'.split(' '), way: ['across'], facts: 'ne names sahara sahel own',
-    idea: 'There are two rows, one above the other. The top row has the Mediterranean, from west to east: Morocco, Algeria, Tunisia, Libya, Egypt. The bottom row is the far shore of the desert, and that’s what “Sahel” means: Mauritania on the Atlantic, then Mali, Niger and Chad. Burkina Faso is tucked in under Mali. In the empty desert, many borders are straight lines.',
+    id: 'map.sahara', title: 'The Sahara and its edges', region: 'sahara', of: 'the Sahara and its edges', ids: 'ma dz tn ly eg mr ml bf ne td'.split(' '), way: ['across'], facts: 'ne names sahara sahel westsahara own',
+    idea: 'There are two rows. The top one is on the Mediterranean, from west to east: Morocco, Algeria, Tunisia, Libya, Egypt. The bottom one is the far shore of the desert: Mauritania on the Atlantic, then Mali, Niger, Chad. Burkina Faso is tucked in under Mali. Out in the desert, many borders are straight lines.',
     hint: 'Two rows. The top one is on the Mediterranean, and the bottom one is under the desert.',
-    notes: ['Top row: Morocco, Algeria, Tunisia, Libya, Egypt.', 'Bottom row: Mauritania, Mali, Niger, Chad.', 'Morocco is marked by a pin, since how far south it goes is argued over.'],
+    notes: ['Tunisia is the small wedge in the top row.', 'In the bottom row, only Mauritania has a coast.', 'Morocco is marked by a pin. It runs most of Western Sahara, just south of it, and says that’s part of Morocco. The UN says it isn’t settled.'],
     items: `
 @order top-row ne
 ? Sail along Africa’s north coast from west to east. Put these in the order you pass them.
@@ -34,7 +34,7 @@ export const AFRICA: Unit = { title: 'Africa', skills: [
     id: 'map.west-africa', title: 'The coast of West Africa', region: 'west-africa', of: 'the coast of West Africa', ids: 'sn gm gw gn sl lr ci gh tg bj'.split(' '), way: ['across'], facts: 'ne names gambia liberia goldcoast own',
     idea: 'Follow the coast. It runs south first: Senegal, with the Gambia inside it, then Guinea-Bissau, Guinea and Sierra Leone. At Liberia it turns the corner and runs east: Côte d’Ivoire, Ghana, Togo, Benin. The last two are thin strips, side by side. The Gambia is the odd one. It’s a river and its two banks.',
     hint: 'Follow the coast: down to Liberia, then east.',
-    notes: ['Two with “Guinea” touch: Guinea-Bissau is the small one.', 'Liberia is the corner.', 'After the corner: Côte d’Ivoire, Ghana, Togo, Benin.'],
+    notes: ['Two with “Guinea” touch: Guinea-Bissau is the small one.', 'Liberia is the corner.', 'Togo is the thinner strip. Benin is wider at the top.'],
     items: `
 @order round-corner ne
 ? Sail along the south coast from the corner to the east. Put these in the order you pass them.
@@ -62,9 +62,9 @@ export const AFRICA: Unit = { title: 'Africa', skills: [
   }),
   regionSkill({
     id: 'map.central-africa', title: 'The middle of Africa', region: 'central-africa', of: 'the middle of Africa', ids: 'ng cm cf gq ga cg cd st rw bi'.split(' '), way: ['across'], facts: 'ne names congos nigeria own',
-    idea: 'One giant fills the middle: the Democratic Republic of the Congo. The smaller Republic of the Congo lies along its west side, with a river between them. On the coast, go down from the corner: Nigeria, Cameroon, tiny Equatorial Guinea, Gabon. The Central African Republic is on top of the two Congos. On the giant’s other side are two small ones, Rwanda above Burundi.',
+    idea: 'One giant fills the middle, the Democratic Republic of the Congo. The smaller Republic of the Congo is along its west side. Down the coast are Nigeria, Cameroon, tiny Equatorial Guinea and Gabon. The Central African Republic is on top of the two Congos. On the giant’s other side are two small ones, Rwanda above Burundi.',
     hint: 'Start with the giant, then go around it.',
-    notes: ['The big Congo is the Democratic Republic. The small one is next to Gabon.', 'Rwanda is above Burundi.', 'São Tomé and Príncipe is the pair of islands off Gabon.'],
+    notes: ['A river runs between the two Congos. The small one is next to Gabon.', 'Rwanda is above Burundi.', 'São Tomé and Príncipe is the pair of islands off Gabon.'],
     items: `
 @sure two-capitals congos
 ? The capitals of the two Congos face each other across a river.
@@ -84,10 +84,10 @@ export const AFRICA: Unit = { title: 'Africa', skills: [
 > Europeans once called much of this coast Guinea, and the name stuck in three places.`,
   }),
   regionSkill({
-    id: 'map.east-africa', title: 'The east of Africa', region: 'east-africa', of: 'the east of Africa', ids: 'sd ss er dj et so ke ug tz'.split(' '), way: ['down'], facts: 'ne names southsudan eritrea victoria own',
-    idea: 'Ethiopia is the big one in the middle, and the coast is all around it but never touches it. Go along that coast: Sudan, Eritrea, tiny Djibouti, then Somalia, bent around the Horn. Below Ethiopia is Kenya, and below Kenya is Tanzania. Uganda is behind Kenya, and South Sudan is between Uganda and Sudan. The equator runs through Uganda, Kenya and the south of Somalia.',
+    id: 'map.east-africa', title: 'The east of Africa', region: 'east-africa', of: 'the east of Africa', ids: 'sd ss er dj et so ke ug tz'.split(' '), way: ['down'], facts: 'ne names southsudan eritrea victoria somaliland own',
+    idea: 'Ethiopia is the big one in the middle. The coast bends around it, and none of it is Ethiopia’s. Go along that coast: Sudan, Eritrea, tiny Djibouti, then Somalia, bent around the Horn. Below Ethiopia is Kenya, and then Tanzania. Uganda is behind Kenya. South Sudan is between Uganda and Sudan.',
     hint: 'Ethiopia is in the middle. Go around it, then down.',
-    notes: ['Ethiopia, Uganda and South Sudan have no coast.', 'Djibouti is the small one where the Red Sea ends.', 'Somalia is marked by a pin, since the north runs itself and calls itself Somaliland.'],
+    notes: ['Ethiopia, Uganda and South Sudan have no coast.', 'Djibouti is the small one where the Red Sea ends.', 'Somalia is marked by a pin. Its north runs itself, as Somaliland, and nearly every country still counts it as Somalia’s.'],
     items: `
 @sure newest southsudan
 ? A map of the world made in 2010 has no South Sudan on it.
@@ -96,7 +96,7 @@ export const AFRICA: Unit = { title: 'Africa', skills: [
 @sure lost-coast eritrea ne
 ? Ethiopia had a coast until 1993.
 = true
-> Eritrea was part of it then. When Eritrea became a country, it took all of the coast with it.
+> It ruled Eritrea then. Eritrea became a country of its own that year, and the whole coast is Eritrea’s.
 @all lake victoria
 ? Which countries share Africa’s biggest lake, Lake Victoria?
 = Uganda
@@ -108,9 +108,9 @@ export const AFRICA: Unit = { title: 'Africa', skills: [
   }),
   regionSkill({
     id: 'map.southern-africa', title: 'The south of Africa', region: 'southern-africa', of: 'the south of Africa', ids: 'ao zm mw mz zw bw na za ls sz mg'.split(' '), way: ['across'], facts: 'ne names caprivi eswatini enclave threecaps own',
-    idea: 'South Africa is the whole tip, and it goes right around little Lesotho. On top of it are three in a row: Namibia on the Atlantic, Botswana in the middle, Zimbabwe. On top of those are Angola and Zambia. Mozambique is the tall Y down the east coast. Malawi is the thin one it wraps around, and Eswatini is the small one at its foot. Madagascar is out at sea.',
+    idea: 'South Africa is the whole tip, all the way around little Lesotho. On top are three in a row: Namibia, Botswana, Zimbabwe. On top of those are Angola and Zambia. Mozambique is the tall Y down the east coast, and Malawi is the thin one it wraps around.',
     hint: 'South Africa, then three on top: Namibia, Botswana, Zimbabwe.',
-    notes: ['Lesotho has one neighbor. Eswatini has two.', 'Zambia is above Zimbabwe, with the Zambezi River between them.', 'Namibia has a thin arm that reaches east, almost to Zimbabwe.'],
+    notes: ['Eswatini is the small one at the foot of Mozambique. It has two neighbors, and Lesotho has one.', 'Zambia is above Zimbabwe, with the Zambezi River between them.', 'Namibia has a thin arm that reaches east, almost to Zimbabwe.', 'Madagascar is out at sea.'],
     items: `
 @sure arm caprivi
 ? Namibia has its long thin arm because a colonial power wanted a way to a river.

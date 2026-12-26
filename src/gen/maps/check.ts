@@ -8,7 +8,7 @@ import { apart, areaOf, lay, middleOf, ringsOf, toEdge, within, type Flat, type 
 import FLAG_FILE from '../../../data/maps/flags.json' with { type: 'json' }
 import type { Checkers, Printed } from '../plain/check/read.ts'
 
-interface MapFile { wide: number; tall: number; flat: Flat; shapes: Record<string, { d: string; at?: XY; tag?: XY; deep?: number; pin?: boolean }> }
+interface MapFile { wide: number; tall: number; flat: Flat; shapes: Record<string, { d: string; at?: XY; tag?: XY; deep?: number; ring?: readonly [number, number, number]; pin?: boolean }>; under?: readonly (readonly [string, string])[]; over?: readonly (readonly [string, string])[] }
 export const FILES: Readonly<Record<string, MapFile>> = Object.fromEntries(Object.entries(import.meta.glob<{ default: MapFile }>(['../../../data/maps/*.json', '!**/links.json', '!**/flags.json', '!**/sizes.json'], { eager: true })).map(([k, m]) => [/([a-z-]+)\.json$/.exec(k)![1], m.default]))
 
 /** A city in each country, and where it is: north, east. A star is a capital. Written by hand, apart from the table the questions are made from. */

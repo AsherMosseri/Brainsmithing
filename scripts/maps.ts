@@ -2,24 +2,30 @@
 // the flags. Run once; what it makes is committed, and the app fetches nothing
 // from anywhere else.
 //
-//   node scripts/maps.ts <world-atlas folder> <us-atlas folder> <flag-icons folder>
+//   node scripts/maps.ts <world-atlas folder> <us-atlas folder> <flag-icons folder> <ne_50m_lakes.geojson>
 //
 // world-atlas 2.0.2 holds Natural Earth's borders (public domain), us-atlas
-// 3.0.1 the US Census Bureau's, and flag-icons 7.10.0 the flags.
+// 3.0.1 the US Census Bureau's, and flag-icons 7.10.0 the flags. The lakes are
+// Natural Earth's own file, version 5.1.2 (public domain).
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { apart, arcNumber, arcsOf, areaOf, cutTo, deepIn, lay, middleOf, pathOf, ringOf, ringsOf, shapesOf, thin, toEdge, within, type Flat, type Ring, type Shape, type Topology, type XY } from './map-geometry.ts'
-import { CONTINENT, FLAGS, ISO, OCEANS, PINS, REGIONS, STATE, STATE_REGIONS } from './map-lists.ts'
+import { alaska, apart, arcNumber, arcsOf, areaOf, cutTo, deepIn, dense, lay, linesOf, middleOf, pathOf, ringOf, ringsOf, runsOf, shapesOf, thin, toEdge, within, type Flat, type Ring, type Shape, type Topology, type XY } from './map-geometry.ts'
+import { CONTINENT, FLAGS, INSETS, ISO, LAKES, OCEANS, PINS, REGIONS, STATE, STATE_REGIONS } from './map-lists.ts'
 
-const [world, states, flags] = process.argv.slice(2)
-if (!world || !states || !flags) { console.error('Say where world-atlas, us-atlas and flag-icons are.'); process.exit(1) }
+const [world, states, flags, lakes] = process.argv.slice(2)
+if (!world || !states || !flags || !lakes) { console.error('Say where world-atlas, us-atlas, flag-icons and the lakes are.'); process.exit(1) }
 const out = (name: string, x: unknown) => { const s = `${JSON.stringify(x)}\n`; writeFileSync(new URL(`../data/maps/${name}.json`, import.meta.url), s); return s.length }
 const read = (dir: string, file: string) => JSON.parse(readFileSync(join(dir, file), 'utf8')) as Topology
 
 /** Every map is 640 across: whole numbers are then half a pixel on a narrow phone. */
 const WIDE = 640, EDGE = 6
-interface Drawn { d: string; at?: XY; tag?: XY; deep?: number; pin?: true }
+interface Drawn { d: string; at?: XY; tag?: XY; deep?: number; ring?: readonly [number, number, number]; pin?: true }
+/** What's drawn under the places or over them: land next door that isn't asked about, a lake with its shore or without, a line, a box around what's drawn away from its place. */
+type Layer = readonly ['around' | 'lake' | 'open' | 'line' | 'box', string]
+interface Lake { properties: { name: string | null }; geometry: { type: string; coordinates: unknown } }
+const LAKE_RINGS: readonly Ring[][] = (JSON.parse(readFileSync(lakes, 'utf8')) as { features: Lake[] }).features.filter((f) => LAKES.includes(f.properties.name ?? '')).map((f) => (f.geometry.type === 'Polygon' ? f.geometry.coordinates as Ring[] : (f.geometry.coordinates as Ring[][]).flat()))
+if (LAKE_RINGS.length < LAKES.length) throw new Error('a lake is missing')
 
 /** Two bare reefs carry Australia's number. They're left off. */
 const named = (t: Topology): Shape[] => shapesOf(t, 'countries').filter((s) => !/^Ashmore/.test(s.name)).map((s) => ({ ...s, id: ISO[s.id] ?? `x${s.name.toLowerCase().replace(/[^a-z]/g, '')}` }))
@@ -30,51 +36,114 @@ function countries(t: Topology, points: readonly (readonly XY[])[]): Shape[] {
   const ru = list.find((s) => s.id === 'ru')!, crimea = ru.polygons.filter((p) => { const r = ringOf(p[0], points), [x, y] = middleOf(r); return x > 32 && x < 37 && y > 44 && y < 46.3 && r.length > 20 })
   if (crimea.length !== 1) throw new Error('Crimea')
   ru.polygons = ru.polygons.filter((p) => p !== crimea[0])
+  sahara(list, points as (readonly XY[])[])
   return [...list, { id: 'xcrimea', name: 'Crimea', polygons: crimea }]
 }
 
-/** One region, laid flat (the states already are), cut to its window and thinned. `tags` are the ones that get a place for a number. */
-function draw(shapes: readonly Shape[], points: readonly (readonly XY[])[], flat: Flat | null, high: number, tags: readonly string[], by: number, near: (r: Ring) => boolean): Record<string, Drawn> {
-  const on = points.map((a) => (flat ? a.map((p) => lay(p, flat)) : a)), laid = on.map((a) => thin(a, by)), fine = on.map((a) => thin(a, by / 4)), box = [-EDGE, -EDGE, WIDE + EDGE, high + EDGE] as const, all: Record<string, Drawn> = {}
+/**
+ * Western Sahara comes as the strip east of the sand wall, with the rest in one
+ * piece with Morocco. It's drawn whole, as most maps have it: Morocco's coast is
+ * cut where the 27°40' line meets it, and the ground south of there goes over.
+ */
+function sahara(list: readonly Shape[], points: (readonly XY[])[]) {
+  const ma = list.find((s) => s.id === 'ma')!, eh = list.find((s) => s.id === 'eh')!, ring = ma.polygons[0][0], wall = ring.find((a) => eh.polygons[0][0].includes(~a))!, i = ring.indexOf(wall), coast = ring[(i + 1) % ring.length], [north] = points[arcNumber(wall)]
+  const shore = points[coast], at = shore.reduce((best, p, n) => (Math.abs(p[1] - 27.6666) < Math.abs(shore[best][1] - 27.6666) ? n : best), 0)
+  if (wall < 0 || coast < 0 || ma.polygons.length !== 1 || !(north[1] > 27.6 && north[1] < 27.7) || Math.abs(shore[at][1] - 27.6666) > 0.02) throw new Error('Western Sahara')
+  const south = points.push(shore.slice(0, at + 1)) - 1, line = points.push(dense([north, shore[at]], 0.5)) - 1
+  points[coast] = shore.slice(at)
+  ring[i] = line
+  eh.polygons[0][0] = eh.polygons[0][0].flatMap((a) => (a === ~wall ? [south, ~line] : [a]))
+}
+
+/** What's drawn away from its place, and the box its number stays in. */
+type Boxes = Readonly<Record<string, readonly [number, number, number, number]>>
+/** The lakes in a window, laid flat, cut and thinned: the ones big enough to see. */
+function lakesIn(flat: Flat, high: number): Ring[] {
+  return LAKE_RINGS.filter((l) => flat.kind !== 'equal-area' || apart(l[0][0], flat.at) < 80).flatMap((l) => l.map((r) => thin(cutTo(r.map((p) => lay(p, flat)), [-EDGE, -EDGE, WIDE + EDGE, high + EDGE]), 0.8)).filter((r, i) => r.length > 2 && areaOf(r) > (i ? 20 : 60)))
+}
+/** One region, laid flat (the states already are), cut to its window and thinned. `tags` are the ones that get a place for a number. `around` is other land, that isn't named. */
+function draw(shapes: readonly Shape[], points: readonly (readonly XY[])[], flat: Flat | null, high: number, tags: readonly string[], by: number, near: (r: Ring) => boolean, lakes: readonly Ring[], around: readonly Ring[] = [], boxes: Boxes = {}): { shapes: Record<string, Drawn>; over: Layer[] } {
+  const on = points.map((a) => (flat ? a.map((p) => lay(p, flat)) : a)), laid = on.map((a) => thin(a, by)), fine = on.map((a) => thin(a, by / 4)), box = [-EDGE, -EDGE, WIDE + EDGE, high + EDGE] as const, all: Record<string, Drawn> = {}, uses = new Map<number, number>()
   for (const s of shapes) {
     const polygons = s.polygons.filter((p) => near(ringOf(p[0], points))).map((p) => ({ p, rings: p.map((r) => cutTo(ringOf(r, laid), box)).filter((r) => r.length > 2) })).filter((x) => x.rings.length)
     if (!polygons.length) continue
+    for (const a of new Set(polygons.flatMap((x) => x.p.flat().map(arcNumber)))) uses.set(a, (uses.get(a) ?? 0) + 1)
     polygons.sort((a, b) => areaOf(b.rings[0]) - areaOf(a.rings[0]))
     const asked = tags.includes(s.id), big = polygons[0]
     // The smallest countries keep every bend, or they'd be a triangle.
     if (asked && areaOf(big.rings[0]) < 60 && s.polygons.length === 1 && s.polygons[0].flat().every((a) => points[arcNumber(a)].length < 99)) big.rings = big.p.map((r) => cutTo(ringOf(r, fine), box)).filter((r) => r.length > 2)
     const kept = polygons.filter((x, i) => areaOf(x.rings[0]) > (asked ? 2 : 14) || (i === 0 && asked)), d = pathOf(kept.flatMap((x) => x.rings.filter((r, i) => i === 0 || areaOf(r) > 8)))
-    if (!d) { if (asked) { const at = middleOf(big.rings[0]); all[s.id] = { d: dot(at), at: round(at), deep: 1 } } continue }
+    if (!d) { if (asked) { const at = middleOf(big.rings[0]); all[s.id] = { d: dot(at), at: round(at), deep: 1, ring: ringFor(ringsOf(dot(at)), high)! } } continue }
     const inWindow = kept.map((x) => x.rings.map((r) => cutTo(r, [0, 0, WIDE, high])).filter((r) => r.length > 2)).filter((x) => x.length), main = inWindow[0]
     if (!main && !asked) continue
     if (!main) throw new Error(`${s.id} is outside`)
-    all[s.id] = { d, ...(asked ? (() => { const { at, deep } = deepIn(main), pin = flat && PINS[s.id]; return { at: round(pin ? lay(pin, flat!) : at), deep: Math.round(deep), ...(pin ? { pin: true } : {}) } })() : {}) }
+    all[s.id] = { d, ...(asked ? (() => { const { at, deep } = deepIn(main, lakes), pin = flat && PINS[s.id], ring = pin ? null : ringFor(inWindow.flat(), high); return { at: round(pin ? lay(pin, flat!) : at), deep: Math.round(deep), ...(ring ? { ring } : {}), ...(pin ? { pin: true } : {}) } })() : {}) }
   }
   for (const t of tags) if (!all[t]) throw new Error(`no ${t}`)
-  place(all, tags, high)
-  return all
+  place(all, tags, high, lakes, around, boxes)
+  // A border that runs through a lake is drawn over it again.
+  const through = lakes.length ? [...uses].filter(([, n]) => n > 1).flatMap(([a]) => runsOf(dense(laid[a], 1.5), (p) => within(p, lakes))).map((r) => thin(r, 0.6)) : []
+  return { shapes: all, over: lakes.length ? [['lake', pathOf(lakes)], ...(through.length ? [['line', linesOf(through)] as const] : [])] : [] }
 }
 const round = ([x, y]: XY): XY => [Math.round(x), Math.round(y)]
 const dot = ([x, y]: XY): string => pathOf([[[x - 2, y - 2], [x + 2, y - 2], [x + 2, y + 2], [x - 2, y + 2]]])
-/** Where each number goes: on its country, or beside it with a line where countries are small and close. Numbers push each other apart until none touch. */
-const DISC = 23
-function place(all: Record<string, Drawn>, tags: readonly string[], high: number) {
-  const list = tags.map((t) => ({ t, home: all[t].at!, small: all[t].deep! < DISC * 0.75, x: all[t].at![0], y: all[t].at![1] })), gap = DISC * 2 + 4
-  // A small one starts beside its place, away from the middle of its neighbors.
-  for (const a of list) if (a.small) { const near = list.filter((b) => b !== a && Math.hypot(b.x - a.x, b.y - a.y) < 150), mx = near.length ? near.reduce((n, b) => n + b.home[0], 0) / near.length : a.x, my = near.length ? near.reduce((n, b) => n + b.home[1], 0) / near.length : a.y + 1, l = Math.hypot(a.home[0] - mx, a.home[1] - my) || 1; a.x += (a.home[0] - mx) / l * 40; a.y += (a.home[1] - my) / l * 40 }
-  for (let round = 0; round < 4000; round++) {
-    let moved = false
-    for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) {
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01
-      if (d < gap) { const push = (gap - d) / 2 + 0.2; a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push; moved = true }
+/** A circle around a place that's small from end to end, so it can be found. One that's only narrow is told by its stripes and its edge. */
+const SMALL = 60
+function ringFor(rings: readonly Ring[], high: number): readonly [number, number, number] | null {
+  const xs = rings.flat().map((p) => p[0]), ys = rings.flat().map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+  if (Math.max(x1 - x0, y1 - y0) >= SMALL) return null
+  const x = (x0 + x1) / 2, y = (y0 + y1) / 2, r = Math.max(26, Math.max(...rings.flat().map((p) => Math.hypot(p[0] - x, p[1] - y))) + 9), keep = (v: number, most: number) => Math.max(r + 4, Math.min(most - r - 4, v))
+  return [Math.round(keep(x, WIDE)), Math.round(keep(y, high)), Math.round(r)]
+}
+
+/**
+ * Where each number goes: on its country where it fits, or else beside it with
+ * a line. Beside means the sea before land nobody asks about, and that before
+ * another country with a number. No two numbers touch, no line crosses another
+ * or runs over another's end, and what's left is the shortest way. It tries
+ * many orders and keeps the best, the same one every time.
+ */
+const DISC = 23, APART = DISC * 2 + 4
+const between = (p: XY, a: XY, b: XY): number => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) }
+const crosses = (a: XY, b: XY, c: XY, d: XY): boolean => { const side = (p: XY, q: XY, r: XY) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])); return side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b) }
+interface Spot { tag: XY; line: boolean; cost: number }
+function place(all: Record<string, Drawn>, tags: readonly string[], high: number, lakes: readonly Ring[], around: readonly Ring[], boxes: Boxes) {
+  const lands = Object.entries(all).filter(([, s]) => s.d).map(([id, s]) => { const rings = ringsOf(s.d), xs = rings.flat().map((p) => p[0]), ys = rings.flat().map((p) => p[1]); return { id, rings, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] } })
+  const under = (p: XY): string => (within(p, lakes) ? 'lake' : lands.find(({ box: [x0, y0, x1, y1], rings }) => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && within(p, rings))?.id ?? (around.length && within(p, around) ? 'around' : 'sea'))
+  const disc = ([x, y]: XY): XY[] => [[x, y], ...Array.from({ length: 12 }, (_, i): XY => [x + 21 * Math.cos(i * Math.PI / 6), y + 21 * Math.sin(i * Math.PI / 6)])]
+  const spots = tags.map((t): Spot[] => {
+    const { at, deep } = all[t], home = at!, mine = lands.find((l) => l.id === t)!, [left, top, right, foot] = boxes[t] ?? [0, 0, WIDE, high], size = mine.rings.reduce((n, r) => n + areaOf(r), 0), out: Spot[] = []
+    const ground = (p: XY, own: number) => disc(p).reduce((n, q) => { const g = boxes[t] && !within(q, mine.rings) ? 'sea' : under(q); return n + (g === t ? own : g === 'sea' ? 0 : tags.includes(g) ? 9 : g === 'lake' ? 1 : 1.5) }, 0)
+    const fits = home[0] > DISC + 2 && home[1] > DISC + 2 && home[0] < WIDE - DISC - 2 && home[1] < high - DISC - 2
+    // How much of the line runs over other countries with a number.
+    const over = (p: XY) => dense([home, p], 6).filter((q) => { const g = under(q); return g !== t && tags.includes(g) }).length * 1.2
+    // On a very small one it would hide what it's there to name.
+    if (fits) out.push({ tag: home, line: false, cost: Math.max(0, DISC - deep!) * 2.2 + (size < 2600 ? 40 : 0) + ground(home, 0) * 0.3 })
+    for (let r = DISC + 16; r <= 132; r += 6) for (let i = 0; i < 48; i++) {
+      const p: XY = [Math.round(home[0] + r * Math.cos(i * Math.PI / 24)), Math.round(home[1] + r * Math.sin(i * Math.PI / 24))]
+      if (p[0] < left + DISC + 3 || p[1] < top + DISC + 3 || p[0] > right - DISC - 3 || p[1] > foot - DISC - 3) continue
+      out.push({ tag: p, line: true, cost: 14 + r * 0.32 + ground(p, 1.5) + over(p) })
     }
-    // Nor on the very spot another one's line points at.
-    for (const a of list) for (const b of list) if (a !== b && b.small) { const dx = a.x - b.home[0], dy = a.y - b.home[1], d = Math.hypot(dx, dy) || 0.01; if (d < DISC + 7) { a.x += dx / d * (DISC + 8 - d); a.y += dy / d * (DISC + 8 - d); moved = true } }
-    for (const a of list) { a.x = Math.max(DISC + 2, Math.min(WIDE - DISC - 2, a.x)); a.y = Math.max(DISC + 2, Math.min(high - DISC - 2, a.y)) }
-    if (!moved) break
-    if (round === 3999) throw new Error(`numbers still touch: ${tags.join()}`)
+    return out.sort((a, b) => a.cost - b.cost)
+  })
+  const homes = tags.map((t) => all[t].at!)
+  const clash = (i: number, a: Spot, j: number, b: Spot): boolean => Math.hypot(a.tag[0] - b.tag[0], a.tag[1] - b.tag[1]) < APART || (b.line && between(homes[j], homes[i], a.tag) < (a.line ? 11 : DISC + 8)) || (a.line && between(homes[i], homes[j], b.tag) < (b.line ? 11 : DISC + 8))
+    || (b.line && Math.hypot(a.tag[0] - homes[j][0], a.tag[1] - homes[j][1]) < DISC + 8) || (a.line && Math.hypot(b.tag[0] - homes[i][0], b.tag[1] - homes[i][1]) < DISC + 8)
+    || (a.line && between(b.tag, homes[i], a.tag) < DISC + 4) || (b.line && between(a.tag, homes[j], b.tag) < DISC + 4) || (a.line && b.line && crosses(homes[i], a.tag, homes[j], b.tag))
+  let seed = 7, best: Spot[] = [], least = Infinity
+  const next = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647 }
+  for (let go = 0; go < 60; go++) {
+    const order = tags.map((_, i) => i).sort((a, b) => spots[b][0].cost - spots[a][0].cost), got: (Spot | undefined)[] = tags.map(() => undefined)
+    if (go) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
+    const free = (i: number) => spots[i].find((s) => got.every((o, j) => !o || j === i || !clash(i, s, j, o)))
+    for (const i of order) got[i] = free(i)
+    for (let turn = 0; turn < 4; turn++) for (const i of order) got[i] = free(i) ?? got[i]
+    if (got.some((g) => !g)) continue
+    const cost = got.reduce((n, g) => n + g!.cost, 0)
+    if (cost < least) { least = cost; best = got as Spot[] }
   }
-  for (const a of list) all[a.t].tag = round([a.x, a.y])
+  if (!best.length) throw new Error(`no room for the numbers: ${tags.join()}`)
+  tags.forEach((t, i) => { all[t].tag = best[i].tag })
 }
 
 // ---------- the world, a region at a time ----------
@@ -89,8 +158,8 @@ function windowOf([lon0, lat0, lon1, lat1]: readonly [number, number, number, nu
 for (const [id, r] of Object.entries(REGIONS)) {
   const { flat, high } = windowOf(r.box)
   // What starts on the far side of the globe would be smeared around the edge.
-  const shapes = draw(all50, p50, flat, high, r.asked, 0.8, (ring) => apart(ring[0], flat.at) < 105 && ring[0][1] > -62)
-  bytes[id] = out(id, { wide: WIDE, tall: high, flat, shapes })
+  const { shapes, over } = draw(all50, p50, flat, high, r.asked, 0.8, (ring) => apart(ring[0], flat.at) < 105 && ring[0][1] > -62, lakesIn(flat, high))
+  bytes[id] = out(id, { wide: WIDE, tall: high, flat, shapes, ...(over.length ? { over } : {}) })
 }
 
 // ---------- the continents ----------
@@ -143,8 +212,9 @@ function countries110(): Shape[] {
   return [...list.filter((s) => s !== ru), { id: 'ru-west', name: '', polygons: [west, ...rest.filter((p) => !far(p))] }, { id: 'ru-east', name: '', polygons: [east, ...rest.filter(far)] }]
 }
 {
-  const flat: Flat = { kind: 'world', at: [0, 0], k: 1, x: 0, y: 0 }, right = lay([180, 0], flat)[0], top = lay([0, 84], flat)[1], foot = lay([0, -84], flat)[1], k = WIDE / 2 / right
-  const world: Flat = { ...flat, k: r3(k), x: r3(-WIDE / 2), y: r3(top * k) }, high = Math.round((foot - top) * k), shapes: Record<string, Drawn> = {}, split = (r: Ring) => halves(r).map((x) => x.map((p) => lay(p, world)))
+  const flat: Flat = { kind: 'world', at: [0, 0], k: 1, x: 0, y: 0 }, right = lay([180, 0], flat)[0], top = lay([0, 90], flat)[1], foot = lay([0, -90], flat)[1], k = WIDE / 2 / right, room = 24
+  // Some room above the pole, so that the Arctic's number is whole.
+  const world: Flat = { ...flat, k: r3(k), x: r3(-WIDE / 2), y: r3(top * k - room) }, high = Math.round((foot - top) * k + room), shapes: Record<string, Drawn> = {}, split = (r: Ring) => halves(r).map((x) => x.map((p) => lay(p, world)))
   const used = new Set<string>()
   for (const [id, codes] of Object.entries(CONTINENT)) {
     const own = [...codes, ...(id === 'europe' ? ['ru-west'] : id === 'asia' ? ['ru-east'] : [])], polygons = all110.filter((s) => own.includes(s.id)).flatMap((s) => { used.add(s.id); return s.polygons })
@@ -163,10 +233,23 @@ function countries110(): Shape[] {
 // ---------- the states ----------
 
 const us = read(states, 'states-albers-10m.json'), pUs = arcsOf(us), allUs = shapesOf(us, 'states').map((s) => ({ ...s, id: STATE[s.id] }))
+/** Canada and Mexico, finer than on the other maps, since here they're close up. */
+const w10 = read(world, 'countries-10m.json'), p10 = arcsOf(w10), nextDoor = shapesOf(w10, 'countries').filter((s) => ISO[s.id] === 'ca' || ISO[s.id] === 'mx').flatMap((s) => s.polygons.map((p) => dense(ringOf(p[0], p10), 0.5)))
 for (const [id, { box: [x0, y0, x1, y1], asked }] of Object.entries(STATE_REGIONS)) {
-  const z = WIDE / (x1 - x0), high = Math.round((y1 - y0) * z), zoomed = pUs.map((a) => a.map(([x, y]): XY => [(x - x0) * z, (y - y0) * z]))
+  const z = WIDE / (x1 - x0), high = Math.round((y1 - y0) * z), into = ([x, y]: XY): XY => [(x - x0) * z, (y - y0) * z], zoomed = pUs.map((a) => a.map(into))
   // The atlas lays the states flat with 1,300 units to the Earth's radius, and its middle at 487.5, 305.
-  bytes[id] = out(id, { wide: WIDE, tall: high, flat: { kind: 'states', at: [-96, 38.7], k: r3(1300 * z), x: r3((x0 - 487.5) * z), y: r3((y0 - 305) * z) }, shapes: draw(allUs, zoomed, null, high, asked, 0.8, () => true) })
+  const flat: Flat = { kind: 'states', at: [-96, 38.7], k: r3(1300 * z), x: r3((x0 - 487.5) * z), y: r3((y0 - 305) * z) }, frame = [-EDGE, -EDGE, WIDE + EDGE, high + EDGE] as const, seen = (r: Ring) => r.length > 2 && areaOf(r) > 14
+  const land = nextDoor.filter((r) => r[0][1] < 72).map((r) => cutTo(r.map((p) => lay(p, flat)), frame)).filter(seen), lakes = lakesIn(flat, high)
+  // The states stop at their shores already. Canada's outline runs down the middle of the lakes, so there its own shore is drawn.
+  const shores = lakes.flatMap((r) => runsOf(dense([...r, r[0]], 1.5), (p) => within(p, land))).map((r) => thin(r, 0.6)), boxes = Object.entries(INSETS).filter(([s]) => (asked as readonly string[]).includes(s)).map(([s, [a, b, c, d]]) => ({ s, box: [...into([a, b]), ...into([c, d])] as unknown as readonly [number, number, number, number] }))
+  const under: Layer[] = [['around', pathOf(land.map((r) => thin(r, 0.8)))], ...(lakes.length ? [['open', pathOf(lakes)] as const] : []), ...(shores.length ? [['line', linesOf(shores)] as const] : [])]
+  if (boxes.length) {
+    const beside = nextDoor.filter((r) => r[0][1] > 40).map((r) => thin(cutTo(r.map((p) => into(alaska(p))), boxes.find((x) => x.s === 'ak')!.box), 0.8)).filter(seen)
+    under.push(['box', pathOf(boxes.map(({ box: [a, b, c, d] }) => [[a, b], [c, b], [c, d], [a, d]]))], ['around', pathOf(beside)])
+  }
+  // Alaska and Hawaii are in the corner of the atlas, and on no other map.
+  const { shapes } = draw(allUs.filter((s) => !(s.id in INSETS) || (asked as readonly string[]).includes(s.id)), zoomed, null, high, asked, 0.8, () => true, [], land, Object.fromEntries(boxes.map((x) => [x.s, x.box])))
+  bytes[id] = out(id, { wide: WIDE, tall: high, flat, shapes, under })
 }
 
 // ---------- who touches whom ----------
@@ -211,6 +294,6 @@ const ASKED: Readonly<Record<string, readonly string[]>> = Object.fromEntries([.
 
 // As they come, on one line, with the name of the package's own id left off.
 bytes.flags = out('flags', Object.fromEntries(FLAGS.map((f) => [f, readFileSync(join(flags, `flags/4x3/${f}.svg`), 'utf8').replace(/\s*\n\s*/g, ' ').replace(/ id="flag-icons-[a-z]+"/, '').replace(/> </g, '><').trim()])))
-// How tall each is for its width, so a page can keep room for it before it comes, and where the middle of each place's biggest piece is on it.
-out('sizes', Object.fromEntries([...Object.keys(REGIONS), 'world', ...Object.keys(STATE_REGIONS)].map((id) => { const m = JSON.parse(readFileSync(new URL(`../data/maps/${id}.json`, import.meta.url), 'utf8')) as { wide: number; tall: number; shapes: Record<string, Drawn> }; return [id, { tall: r3(m.tall / m.wide), middle: Object.fromEntries((id === 'world' ? [] : ASKED[id]).map((c) => [c, round(middleOf(ringsOf(m.shapes[c].d).reduce((a, b) => (areaOf(b) > areaOf(a) ? b : a))))])) }] })))
+// How tall each is for its width, so a page can keep room for it before it comes, where the middle of each place's biggest piece is on it, and how far the place reaches: left, top, right, foot.
+out('sizes', Object.fromEntries([...Object.keys(REGIONS), 'world', ...Object.keys(STATE_REGIONS)].map((id) => { const m = JSON.parse(readFileSync(new URL(`../data/maps/${id}.json`, import.meta.url), 'utf8')) as { wide: number; tall: number; shapes: Record<string, Drawn> }, asked = id === 'world' ? [] : ASKED[id]; return [id, { tall: r3(m.tall / m.wide), span: Object.fromEntries(asked.map((c) => { const all = ringsOf(m.shapes[c].d).flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]); return [c, [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]] })), middle: Object.fromEntries(asked.map((c) => [c, round(middleOf(ringsOf(m.shapes[c].d).reduce((a, b) => (areaOf(b) > areaOf(a) ? b : a))))])) }] })))
 console.log(Object.entries(bytes).map(([k, n]) => `${k} ${(n / 1000).toFixed(1)}`).join(', '), 'KB')

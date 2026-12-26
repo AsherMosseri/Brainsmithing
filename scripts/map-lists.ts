@@ -14,32 +14,37 @@ type Box = readonly [west: number, south: number, east: number, north: number]
 const region = (box: Box, asked: string) => ({ box, asked: asked.split(' ') })
 /** Each window in degrees, and the countries that get a number in it. */
 export const REGIONS = {
-  'north-europe': region([-25, 53, 33, 71.5], 'is no se fi dk ee lv lt'),
+  'north-europe': region([-25, 53, 36.5, 72.6], 'is no se fi dk ee lv lt'),
   'west-europe': region([-13, 35.5, 19, 59.5], 'ie gb fr be nl lu de ch es pt'),
-  'middle-europe': region([6, 36, 50, 60], 'it at si cz sk hu pl by ua ru'),
+  'middle-europe': region([4.5, 36, 43.5, 60], 'it at si cz sk hu pl by ua ru'),
   'southeast-europe': region([12.5, 34.5, 31.5, 49], 'hr ba rs me al mk gr bg ro md'),
   'west-asia': region([25, 29, 51, 44], 'tr ge am az sy lb il jo cy'),
   arabia: region([33, 12, 64, 40], 'iq ir kw sa bh qa ae om ye'),
   'south-asia': region([44, 5, 99, 56], 'kz uz tm kg tj af pk in np bt bd lk'),
   'east-asia': region([73, 5, 146, 54], 'cn mn kp kr jp vn la kh th mm'),
-  pacific: region([94, -48.5, 181, 20], 'my sg bn id ph tl pg au nz fj sb vu'),
-  sahara: region([-18, 8, 37, 38], 'ma dz tn ly eg mr ml bf ne td'),
+  pacific: region([92, -52, 183, 20], 'my sg bn id ph tl pg au nz fj sb vu'),
+  sahara: region([-18, 7, 37, 38], 'ma dz tn ly eg mr ml bf ne td'),
   'west-africa': region([-18, 3.5, 4.5, 18], 'sn gm gw gn sl lr ci gh tg bj'),
   'central-africa': region([2, -14, 32, 15], 'ng cm cf gq ga cg cd st rw bi'),
   'east-africa': region([20, -12.5, 53, 23], 'sd ss er dj et so ke ug tz'),
   'southern-africa': region([10, -35.5, 52, -4], 'ao zm mw mz zw bw na za ls sz mg'),
   'central-america': region([-107, 6.5, -67.5, 27], 'mx gt bz sv hn ni cr pa cu jm ht do'),
-  'south-america': region([-90, -55.5, -26, 13], 'co ve gy sr ec pe br bo py uy ar cl'),
+  'south-america': region([-90, -56.6, -26, 13], 'co ve gy sr ec pe br bo py uy ar cl'),
 } as const satisfies Record<string, { box: Box; asked: readonly string[] }>
 export type RegionId = keyof typeof REGIONS
 
 /** Windows on the US atlas, in its own units (975 by 610), with Alaska and Hawaii in their corner. */
 export const STATE_REGIONS = {
-  'us-northeast': { box: [775, 40, 965, 300], asked: 'me nh vt ma ri ct ny nj pa de md'.split(' ') },
-  'us-south': { box: [370, 215, 900, 610], asked: 'va wv nc sc ga fl ky tn al ms ar la ok tx'.split(' ') },
+  'us-northeast': { box: [738, 40, 965, 300], asked: 'me nh vt ma ri ct ny nj pa de md'.split(' ') },
+  'us-south': { box: [288, 215, 900, 612], asked: 'va wv nc sc ga fl ky tn al ms ar la ok tx'.split(' ') },
   'us-midwest': { box: [340, 60, 800, 400], asked: 'oh mi in il wi mn ia mo nd sd ne ks'.split(' ') },
-  'us-west': { box: [0, 5, 470, 610], asked: 'wa or ca nv id mt wy ut co az nm ak hi'.split(' ') },
+  'us-west': { box: [-62, 5, 470, 612], asked: 'wa or ca nv id mt wy ut co az nm ak hi'.split(' ') },
 } as const
+
+/** Boxes around Alaska and Hawaii, on the same atlas: they're drawn away from their place, and Alaska at about a third of the size. */
+export const INSETS: Readonly<Record<string, readonly [number, number, number, number]>> = { ak: [-60, 459, 208, 610], hi: [211, 520, 338, 610] }
+/** The lakes big enough to be taken for a sea, or missed: by their names in Natural Earth's list. The Caspian isn't in it, since no country's shape there covers it. */
+export const LAKES = ['Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie', 'Lake Ontario', 'Lake Saint Clair', 'Lake Victoria', 'Lake Tanganyika', 'Lake Malawi', 'Lake Turkana', 'Lake Albert', 'Lake Ladoga', 'Lake Onega', 'Vänern', 'IJsselmeer', 'Lake Baikal', 'Lake Balkhash', 'North Aral Sea', 'South Aral Sea', 'Lago Titicaca', 'Lago de Nicaragua']
 
 /**
  * Countries marked by a pin in a place nobody disputes, and not by a color over
@@ -67,7 +72,7 @@ export const CONTINENT: Readonly<Record<string, readonly string[]>> = {
   antarctica: list('aq tf'),
 }
 /** A place well out in each ocean, on a map with Africa in the middle. */
-export const OCEANS: Readonly<Record<string, readonly [number, number]>> = { pacific: [-140, 0], atlantic: [-35, 28], indian: [78, -25], arctic: [-5, 80], southern: [20, -61] }
+export const OCEANS: Readonly<Record<string, readonly [number, number]>> = { pacific: [-140, 0], atlantic: [-35, 28], indian: [78, -25], arctic: [-5, 80], southern: [-150, -62] }
 /** Ground that one state runs and another claims, or whose standing is argued over. It's on the map, and no question names it. */
 export const UNSETTLED = list('xcrimea xkosovo xncyprus xsomaliland xsiachenglacier eh ps tw')
 

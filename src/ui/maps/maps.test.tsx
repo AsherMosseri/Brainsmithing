@@ -31,10 +31,17 @@ describe('a map', () => {
       expect(s, `${of} ${map.mark}`).toBeTruthy()
       if (s.pin) { pins++; expect(count(html, /mp-pin/g)).toBe(1); expect(html).not.toMatch(/mp-on|mp-edge|url\(/) } else { expect(count(html, /class="mp-on"/g)).toBe(1); expect(html).toMatch(/fill="url\(#[^)]+\)"/); expect(count(html, /class="mp-edge"/g)).toBe(1); expect(html).not.toContain('mp-pin') }
       const ring = html.includes('mp-ring'); if (ring) rings++
-      expect(ring, map.mark).toBe(!s.pin && s.deep! < 13)
+      expect(ring, map.mark).toBe(!s.pin && !!s.ring)
       expect(count(html, /class="mp-land"/g)).toBe(Object.keys(file.shapes).length - (s.pin ? 0 : 1))
     }
-    expect(seen.size).toBeGreaterThan(200); expect(pins).toBe(15); expect(rings).toBeGreaterThan(20)
+    expect(seen.size).toBeGreaterThan(200); expect(pins).toBe(15); expect(rings).toBe(31)
+  })
+  it('has the land next door under the states, and lakes over the countries, with nothing asked about either', () => {
+    const drawn = (region: string, mark?: string) => renderToStaticMarkup(<Drawing file={FILES[region]} mark={mark} />)
+    for (const region of ['us-northeast', 'us-south', 'us-midwest', 'us-west']) { const html = drawn(region); expect(count(html, /class="mp-around"/g), region).toBe(region === 'us-west' ? 2 : 1); expect(html.indexOf('mp-around'), region).toBeLessThan(html.indexOf('mp-land')); expect(html.includes('mp-box')).toBe(region === 'us-west') }
+    for (const region of ['us-northeast', 'us-midwest']) expect(drawn(region), region).toContain('class="mp-open"')
+    // The marked country's edge is over the lake it shares, so the border in the water is still there.
+    const html = drawn('east-africa', 'ug'); expect(html.indexOf('mp-lake')).toBeGreaterThan(html.lastIndexOf('mp-on')); expect(html.indexOf('mp-edge')).toBeGreaterThan(html.indexOf('mp-lake'))
   })
   it('has a number in a circle for each one in its table, and a line to the ones it’s beside', () => {
     for (const s of MAPS.skills) if (s.example.scene.atlas?.t === 'map') {

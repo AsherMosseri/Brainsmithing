@@ -6,9 +6,9 @@ import { flagSkill } from '../flags.ts'
 export const FLAGS: Unit = { title: 'Flags', skills: [
   flagSkill({
     id: 'map.flag-crosses', title: 'Crosses', ids: 'dk se no fi is gb au nz ch gr ge jm to'.split(' '), show: 'dk no is gb'.split(' '), facts: 'flagset dannebrog nordiccross unionflag southern swiss jamaica own',
-    idea: 'Denmark’s flag, about 800 years old, is where one family starts. Its cross leans toward the pole, and Sweden, Norway, Finland and Iceland all took the shape and changed the colors. The British flag is another family. It stacks three crosses in one, and Australia and New Zealand still have it in a corner. To tell those two apart, look at the stars: Australia’s are white, New Zealand’s are red.',
-    hint: 'A cross that leans toward the pole is Nordic.',
-    notes: ['Norway is Denmark with a blue cross laid on top. Iceland is Norway with its red and blue changed over.', 'The British flag has England’s cross upright, and Scotland’s and Ireland’s on the diagonal.'],
+    idea: 'Denmark’s flag, one of the oldest still in use, is where one family starts. Its cross sits nearer the pole. Sweden, Norway, Finland and Iceland all took the shape and changed the colors. The British flag is another family. It stacks three crosses in one, and Australia and New Zealand still have it in a corner.',
+    hint: 'A cross that sits nearer the pole is Nordic.',
+    notes: ['Norway is Denmark with a blue cross laid on top. Iceland is Norway with its red and blue changed over.', 'The British flag has England’s cross upright, and Scotland’s and Ireland’s on the diagonal.', 'Australia’s stars are white. New Zealand’s are red.'],
     items: `
 @all crosses-in unionflag
 ? The British flag is made of crosses. Whose are they?
@@ -26,16 +26,16 @@ export const FLAGS: Unit = { title: 'Flags', skills: [
 = false
 > Switzerland’s is a square, and so is Vatican City’s. Here they’re all drawn the same size, so you can’t see that. Nepal’s isn’t a rectangle at all.
 @predict yellow-cross nordiccross flagset
-A ship comes in with a blue flag. It has a yellow cross that leans toward the pole.
+A ship comes in with a blue flag. It has a yellow cross that sits nearer the pole.
 ? Which country is it from?
 - Finland ~ Its cross is blue, on white.
 = Sweden
 - Norway ~ That one is red, with a blue cross inside a white one.
 - Greece ~ It’s blue too, but with white, and stripes.
 < The name of its home port, Gothenburg, is painted on the back.
-> The lean says it’s Nordic, and the colors say which. Blue and yellow are Sweden’s.
+> Where the cross sits says it’s Nordic, and the colors say which. Blue and yellow are Sweden’s.
 @all three-colors jamaica
-? Jamaica’s flag has none of the three colors that nearly all the others have at least one of. What are they?
+? Jamaica’s is the only country’s flag with none of three common colors. Which three?
 = Red
 = White
 = Blue
@@ -49,7 +49,7 @@ A ship comes in with a blue flag. It has a yellow cross that leans toward the po
   }),
   flagSkill({
     id: 'map.flag-bands', title: 'Three bands, and flags that look alike', ids: 'fr it ie be de nl lu ru ro td id mc pl ci hu bg ml gn sn at lv ee lt gh cm et'.split(' '), show: 'ie ci ml gn'.split(' '), facts: 'flagset tricolore irish chad monaco luxblue panafrican ghana own',
-    idea: 'France made three bands famous in its revolution, and dozens of countries followed with colors of their own. So the order matters. Read upright bands from the pole, and the others from the top. Ireland is green, white, orange, and Côte d’Ivoire is the same thing backward. In Africa, many took green, yellow and red from Ethiopia, which had kept its independence.',
+    idea: 'France made three bands famous in its revolution. Dozens of countries followed with colors of their own, so the order matters. Read upright bands from the pole, and the others from the top. Ireland is green, white, orange. Côte d’Ivoire is the same thing backward. In Africa, many took green, yellow and red from Ethiopia.',
     hint: 'Start at the pole, or at the top, and say the colors in order.',
     notes: ['Ireland starts with green at the pole. Côte d’Ivoire starts with orange.', 'Mali starts with green. Guinea starts with red.', 'In these pictures the pole is always on the left.'],
     items: `
@@ -89,7 +89,7 @@ Ghana’s flag is red, gold and green, with a black star.
   }),
   flagSkill({
     id: 'map.flag-sky', title: 'Moons, stars and suns', ids: 'tr tn pk dz my sg az mr so vn cn cu cl pa jp bd ar uy kz na mk rw np ph'.split(' '), show: 'tr tn pk sg'.split(' '), facts: 'flagset ottoman singapore malaysia pakistan nepal philippines sunmay bangladeshflag chinaflag own',
-    idea: 'The Ottoman Empire flew a white crescent and star on red, and Türkiye still does. Many other countries with a mostly Muslim population have the two as well, but a crescent doesn’t always mean that: Singapore says its own is for a young nation. Suns are easier, since each has a place. It’s in the middle for Japan and Argentina, in a corner for Uruguay and Rwanda.',
+    idea: 'The Ottoman Empire flew a white crescent and star on red, and Türkiye still does. Many countries where most people are Muslim have them too. A crescent can mean other things: Singapore says its own is for a young nation. With suns, look at the place: the middle for Japan and Argentina, a corner for Uruguay and Rwanda.',
     hint: 'Look for what’s in the sky, then where on the flag it is.',
     notes: ['On Türkiye’s the crescent is white on red. On Tunisia’s it’s red, on a white disk.', 'Pakistan’s has a white band at the pole.', 'Singapore’s has five stars with its crescent.'],
     items: `

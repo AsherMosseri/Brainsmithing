@@ -6,9 +6,9 @@ import { regionSkill } from '../ask.ts'
 export const STATES: Unit = { title: 'The fifty states', skills: [
   regionSkill({
     id: 'map.us-northeast', title: 'The Northeast', region: 'us-northeast', of: 'the northeastern United States', ids: 'me nh vt ma ri ct ny nj pa de md'.split(' '), states: true, way: ['down'], facts: 'census own',
-    idea: 'Start at the top. Maine is the corner. Next to it are New Hampshire and Vermont, a pair like two puzzle pieces: Vermont is wide at the top, like a V, and New Hampshire is wide at the bottom. Massachusetts lies across under both, with its arm in the sea. Under that are Connecticut and little Rhode Island. Then come New York, Pennsylvania and New Jersey, and Delaware and Maryland share a peninsula.',
+    idea: 'Maine is the corner. Next come New Hampshire and Vermont, a pair like two puzzle pieces. Vermont is wide at the top, like a V. Massachusetts lies across under both, with its arm in the sea.',
     hint: 'Vermont is wide at the top, like a V. New Hampshire is the other way up.',
-    notes: ['Vermont is on New York’s side, and New Hampshire on Maine’s.', 'Connecticut is west of Rhode Island.', 'Delaware is the ocean side of its peninsula.'],
+    notes: ['Then go down: Connecticut and little Rhode Island, New York, New Jersey and Pennsylvania, Delaware and Maryland.', 'Vermont is on New York’s side, and New Hampshire on Maine’s.', 'Connecticut is west of Rhode Island.'],
     items: `
 @all with-maine census
 ? Which states touch New Hampshire?
@@ -34,7 +34,7 @@ export const STATES: Unit = { title: 'The fifty states', skills: [
   }),
   regionSkill({
     id: 'map.us-south', title: 'The South', region: 'us-south', of: 'the southern United States', ids: 'va wv nc sc ga fl ky tn al ms ar la ok tx'.split(' '), states: true, way: ['across'], facts: 'census westvirginia river own',
-    idea: 'Tennessee is the long flat one in the middle, and Kentucky lies on top of it. Under Tennessee are three in a row, tall and narrow: Mississippi, Alabama, Georgia. They go in reverse, with M first and G last. Down the Atlantic are Virginia, the two Carolinas and Georgia again, then Florida. West of the big river, Arkansas sits on Louisiana, and Oklahoma on Texas.',
+    idea: 'Tennessee is the long flat one in the middle, and Kentucky lies on top of it. Under Tennessee are Mississippi, Alabama and Georgia. Their first letters, from west to east, spell MAG. Down the Atlantic are Virginia, the two Carolinas, Georgia and Florida. West of the big river, Arkansas sits on Louisiana, and Oklahoma on Texas.',
     hint: 'Under Tennessee, from west to east: Mississippi, Alabama, Georgia.',
     notes: ['Mississippi has the river on its west side. Alabama has Georgia on its east.', 'West Virginia has two handles, one up and one to the east.', 'Arkansas is square. Louisiana below it is an L.'],
     items: `
@@ -70,9 +70,9 @@ The Mississippi River runs down the middle of the country.
   }),
   regionSkill({
     id: 'map.us-midwest', title: 'The Midwest', region: 'us-midwest', of: 'the midwestern United States', ids: 'oh mi in il wi mn ia mo nd sd ne ks'.split(' '), states: true, way: ['across'], facts: 'census lakes river own',
-    idea: 'There are two halves. In the west is a stack of four near-rectangles, from Canada down: North Dakota, South Dakota, Nebraska, Kansas. Beside it is a stack of three along the Mississippi River: Minnesota, Iowa, Missouri. In the east it’s all about the lakes. Michigan is the mitten between them, Wisconsin is across the water, and below are Illinois, Indiana and Ohio, in that order.',
+    idea: 'In the west is a stack of four, from Canada down: North Dakota, South Dakota, Nebraska, Kansas. Beside it is a stack of three along the Mississippi River: Minnesota, Iowa, Missouri. In the east are the lakes. Michigan is the mitten between them, and Wisconsin is across the water. Below are Illinois, Indiana and Ohio.',
     hint: 'A stack of four, a stack of three, then the ones around the lakes.',
-    notes: ['First stack: North Dakota, South Dakota, Nebraska, Kansas.', 'Second stack: Minnesota, Iowa, Missouri.', 'Below the lakes, from west to east: Illinois, Indiana, Ohio.'],
+    notes: ['Illinois, Indiana, Ohio: from west to east, that’s the order of the alphabet.', 'Michigan has a second piece, up on top of Wisconsin.', 'The Great Lakes aren’t the sea, so no state here has a coast on the sea.'],
     items: `
 @order four-stack census
 ? Put these in order from north to south.
@@ -96,9 +96,9 @@ The Mississippi River runs down the middle of the country.
   }),
   regionSkill({
     id: 'map.us-west', title: 'The West', region: 'us-west', of: 'the western United States', ids: 'wa or ca nv id mt wy ut co az nm ak hi'.split(' '), states: true, way: ['across', 'down'], facts: 'census fourcorners alaska hawaii own',
-    idea: 'Four states meet at one point, the Four Corners. Start there: Utah and Colorado on top, Arizona and New Mexico below. Wyoming sits on Colorado’s side, and Montana on Wyoming. Idaho has the chimney. Nevada is between Utah and California. Then go up the Pacific: California, Oregon, Washington. Alaska and Hawaii are drawn in the corner, and Alaska is drawn much too small.',
+    idea: 'Four states meet at one point, the Four Corners. Utah and Colorado are on top, Arizona and New Mexico below. Wyoming sits on top of Colorado, and Montana on top of Wyoming. Idaho has the chimney. Nevada is between Utah and California. Up the Pacific are California, Oregon and Washington. Alaska and Hawaii are in boxes.',
     hint: 'Start at the Four Corners and work outward.',
-    notes: ['Colorado and Wyoming look like plain rectangles. Utah has a notch.', 'Around the Four Corners, starting top left: Utah, Colorado, New Mexico, Arizona.', 'Montana is wide, and Idaho’s chimney runs up its west side.'],
+    notes: ['Colorado and Wyoming look like plain rectangles. Utah has a notch.', 'Montana is wide, and Idaho’s chimney runs up its west side.', 'Alaska and Hawaii are far from here. Alaska is really about three times as wide and as tall as it’s drawn.'],
     items: `
 @all corners fourcorners
 ? Which states meet at the Four Corners?
