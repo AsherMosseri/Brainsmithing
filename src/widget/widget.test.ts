@@ -102,7 +102,7 @@ describe('the subjects', () => {
   it('are all here: each folder of src/subjects has its own, and each lesson page', () => {
     const IS: Readonly<Record<string, readonly string[]>> = {
       mental: ['Mental math'], math: ['Math'], english: ['English'], words: ['Words'], reading: ['Reading'], writing: ['Writing'],
-      spelling: ['Spelling'], trivia: ['Trivia'], riddles: ['Riddles'], ftc: ['FTC drive coaching'], java: ['Java'], spanish: ['Spanish'],
+      spelling: ['Spelling'], trivia: ['Trivia'], riddles: ['Riddles'], ftc: ['FTC drive coaching'], java: ['Java'], spanish: ['Spanish'], listening: ['Spanish by ear', 'Italian by ear'],
       // What the lesson pages share, and what the plain ones do.
       lessons: [], plain: ['Money', 'Clear thinking', 'How computers work', 'Biology', 'Chemistry', 'Physics', 'Business', 'Everyday skills', 'Speaking and people', 'Geography', 'History', 'Engineering', 'SAT', 'Italian', 'Spanish reading', 'Maps and flags'],
     }

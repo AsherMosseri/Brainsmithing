@@ -1271,3 +1271,25 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 - **Quicker and smaller tests.** A simulated year folds into one state and not a copy a day, with the same results to the byte. Spelling's pace is two files, and so are English's beside math and the words', so that none takes over two minutes here.
 
 **398. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar questions haven't been solved blind yet: `scripts/english-blind.ts` writes them out for someone who hasn't seen them.
+
+## Spanish and Italian by ear
+
+**399. Listening is two pages of its own, Spanish by ear and Italian by ear,** 30 and 18 skills, under Languages. The Spanish and Italian pages have 56 and 24 lessons already, and theirs can be read without a sound. These can't, so a device with no voice is told before a lesson opens. How it works is in `docs/listening.md`.
+
+**400. Its skills are `hear.es.` and `hear.it.`.** `it.` is Italian's and takes everything that starts with it. Nothing in the engine changed: cards come back at 0.85, no plan reads them, and FOLD_VERSION doesn't change for it.
+
+**401. Slower counts the same.** The plan said one replay at 0.75 speed, marked as helped. A device's voice at full speed isn't ordinary speech, so the mark would say little, and it would keep someone from the button when they need it. The first time is always at full speed, and nothing can be answered before it.
+
+**402. Hearing is what's judged, not spelling.** Capitals, marks, accents, letters that sound the same and digits for words never cost anything, and the right spelling is shown. The plan had accent slips count as writing errors. There's no writing score here for them to count in.
+
+**403. A verb typed without the accent that's heard is asked about.** `Hablo` for `habló` may be a slip of the ear or of the keyboard, and the page can't tell. So it says that both are words, and it's heard again. The same goes for `nono` and `nonno`, since a device's voice may not make a double letter plain. Typing an accent that isn't there is a miss.
+
+**404. What's typed gets two tries, and the first says only what kind of slip it was.** Going back to listen for "a small word" is the exercise. The Spanish page has one try because a model is on the screen by then. Here nothing is.
+
+**405. The words of a talk stay hidden until the last question about it.** Shown after the first, the other two would be reading. In a review a question on a talk may come alone.
+
+**406. No voice, no question.** With none in the language there's no lesson to open, only how to add one and what to read instead. A voice that fails takes its question off the screen. Neither, nor "I can't listen now", leaves anything in the log.
+
+**407. Among a device's voices, a small robot one comes after a real one from the same place, and a bigger download before both.** Apple's devices list "Eddy" and seven more like it ahead of "Paulina". This changes the voice for spelling and the Spanish page as well, where a device has both.
+
+**408. What hasn't been seen or heard.** No real voice has said any of it to anyone yet. Nobody has looked at it on a phone, and its browser tests were written without being run. No second reader has gone over the Spanish or the Italian.

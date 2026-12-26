@@ -47,11 +47,13 @@ interface Parts<K extends string, S extends Skilled, P, A extends object> extend
   keys: { label: string; keys: readonly Key[] } | null
   /** The key that checks, where Enter has another use in the box. */
   checks?: string
-  /** A key the question itself has a use for. */
+  /** A key the question itself has a use for. Enter comes here first too, until the question is over. */
   onKey?: (key: string, f: Fill<A>) => boolean
+  /** Nothing to answer yet, as when nothing has been heard: no hints, no answer shown, no keys. */
+  shut?: boolean
 }
 
-export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, checks = 'Enter', onKey }: Parts<K, S, P, A>) {
+export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, checks = 'Enter', onKey, shut = false }: Parts<K, S, P, A>) {
   const p = sit.problemNow(s), { now } = s, over = now.done !== null, waiting = isWaiting(s), aside = now.done === 'aside', [place, of] = placeOf(s)
   const screen = useRef<HTMLDivElement>(null), scroll = useRef<HTMLElement>(null), head = useRef<HTMLHeadingElement>(null), go = useRef<HTMLButtonElement>(null), said = useRef<HTMLDivElement>(null), hinted = useRef<HTMLDivElement>(null), same = useRef<HTMLParagraphElement>(null)
   const room = useRoom(screen)
@@ -70,7 +72,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
     return () => { vv?.removeEventListener('resize', both); window.removeEventListener('resize', both) }
   }, [room])
   const took = (): Took => ({ ms: performance.now() - since.current, vis: !away.current, inp: likelyInput() })
-  const can = !over && !waiting && sit.ready(p, now.answer)
+  const can = !over && !waiting && !shut && sit.ready(p, now.answer)
 
   /** After a try: on to Next once it's over, or to the question whether it was right; else what was said about it is brought into view, and the cursor stays. */
   const settle = (to: Sitting<K, A>) => {
@@ -91,7 +93,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
   const fill: Fill<A> = { a: now.answer, over: over || waiting, type: (a) => onChange(sit.typing(s, { ...now.answer, ...a })), onEnter: tryIt }
   useKeys((key, { single }) => {
     if (key === 'Escape') { onStop(); return true }
-    if (key === 'Enter') { if (over) onNext(); else tryIt(); return true }
+    if (key === 'Enter') { if (over) onNext(); else if (!onKey?.('Enter', fill)) tryIt(); return true }
     if (!over && !waiting && (single || key.length > 1) && onKey?.(key, fill)) return true
     // The first letter or sign typed goes to the box, and focus with it: the rest it takes itself.
     if (!over && /^[!-~\u00a1-\u017f]$/.test(key)) return into(key)
@@ -133,7 +135,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
                 </div>
               ))}
             </div>
-            {!waiting && (
+            {!waiting && !shut && (
               <div className="hint-row">
                 {now.hints < hints.length && <button type="button" className="linkish" onClick={more}>{now.hints ? 'Another hint' : 'Show a hint'}</button>}
                 <button type="button" className="linkish" onClick={show}>Show me</button>
@@ -142,7 +144,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
           </>
         )}
       </section>
-      {!over && !waiting && keys && <KeyRow keys={keys.keys} label={keys.label} into={into} />}
+      {!over && !waiting && !shut && keys && <KeyRow keys={keys.keys} label={keys.label} into={into} />}
       {waiting ? (
         <div className="actionbar jv-bar jv-two" role="group" aria-labelledby="jv-same">
           <button type="button" className="secondary" onClick={() => settle(sit.own(s, true, took()))}>Yes, mine works</button>

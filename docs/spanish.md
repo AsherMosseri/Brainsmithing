@@ -116,4 +116,4 @@ Five readers have gone over the page: the sentences three times, the judge with 
 
 ## Left out for now
 
-`vosotros` and `vos`, the past subjunctive (`si tuviera`), `había hecho`, the passive, a vocabulary deck, reading, listening and speaking practice, and Italian. The plan for those is in `PLAN.md` under Languages.
+`vosotros` and `vos`, the past subjunctive (`si tuviera`), `había hecho`, the passive, a vocabulary deck, and speaking practice. The plan for those is in `PLAN.md` under Languages. Reading (`docs/lectura.md`), listening (`docs/listening.md`) and Italian (`docs/italian.md`) have pages of their own.

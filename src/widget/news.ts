@@ -10,6 +10,7 @@ export interface NewsLine { date: string; title: string; detail: string; screen:
 export const NEWS_LINES: readonly NewsLine[] = [
   { date: '2026-12-26', title: '94 more English skills', detail: 'Verbs, pronouns, word choice, tone and longer sentences', screen: 'home', about: ['English'] },
   { date: '2026-12-26', title: 'Whole methods in Java', detail: '30 more skills: methods, finding bugs, robots that steer', screen: 'java', about: ['Java'] },
+  { date: '2026-12-26', title: 'Listening practice', detail: 'Spanish and Italian by ear, said by your device', screen: 'spanish-by-ear', about: ['Spanish by ear', 'Italian by ear'] },
   { date: '2026-12-26', title: 'Functions to matrices', detail: '60 more math skills: logs, sequences, complex numbers', screen: 'home', about: ['Math'] },
   { date: '2026-12-26', title: 'Maps and flags', detail: 'Who’s next to whom, on 21 maps, and 63 flags', screen: 'maps', about: ['Maps and flags'] },
   { date: '2026-12-26', title: '34 more mental tricks', detail: 'Squares, roots, close guesses, and the weekday of any date', screen: 'home', about: ['Mental math'] },

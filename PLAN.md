@@ -755,7 +755,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 ### Languages (phase 3)
 From the Spanish and Italian research for this learner's profile.
 
-**In the app now (D271 to D285):** 56 skills of Spanish grammar and everyday talk in 12 units, on a page of their own, typed, judged on the device and reviewed with the same scheduler, with the app's own conjugator. How it works is in `docs/spanish.md`. Spanish reading and Italian have a page of 24 skills each (D354; `docs/lectura.md`, `docs/italian.md`). What follows is still the plan for the rest: placement, more vocabulary, longer reading, listening, speaking, AP and more Italian.
+**In the app now (D271 to D285):** 56 skills of Spanish grammar and everyday talk in 12 units, on a page of their own, typed, judged on the device and reviewed with the same scheduler, with the app's own conjugator. How it works is in `docs/spanish.md`. Spanish reading and Italian have a page of 24 skills each (D354; `docs/lectura.md`, `docs/italian.md`). Listening is in as two pages, Spanish by ear with 30 skills and Italian by ear with 18: word boundaries, small words, endings, numbers, dictation and short talks, said by the device's own voice (D399; `docs/listening.md`). What follows is still the plan for the rest: placement, more vocabulary, longer reading, recorded voices and a speed ladder, speaking, AP and more Italian.
 
 **AP Spanish changed.** AP Spanish Language and Culture was revised for 2026–27, with a new digital exam:
 - a presentation of a project the student researches (20%): 3 minutes to prepare and 3 to present. The topic comes out in January of the exam year, and a project reference is due at the end of April;
@@ -1243,7 +1243,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - English writing tasks, including real-life emails. They get the free code checks (word range, greeting and sign-off, the rubric as a self-check list) plus self-rating. Haiku feedback joins in phase 5, the same way as Spanish.
 - Trivia, riddles, the 8 brain games, puzzles and logic, math H/M items, spelling.
 
-**Phase 3:** Spanish rebuild and Italian through Spanish: conjugator, vocabulary generators, listening, speaking, audio. A first part, the conjugator and a page of grammar in sentences, is in the app already (D271). So are a page of short texts and everyday words in Spanish, and a page of Italian from zero (D354). Neither has sound yet.
+**Phase 3:** Spanish rebuild and Italian through Spanish: conjugator, vocabulary generators, listening, speaking, audio. A first part, the conjugator and a page of grammar in sentences, is in the app already (D271). So are a page of short texts and everyday words in Spanish, and a page of Italian from zero (D354), and a page of listening in each (D399), with the device's voice and not recordings.
 
 **Phase 4:**
 - School calendar sync.
@@ -1615,3 +1615,12 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D396: Someone partway through Java sees nothing move.
 - D397: Simulated limits that turned on luck take more learners, and stay what they were.
 - D398: Nobody has seen any of this on a real phone, its browser tests were written without being run, and the new grammar waits for a blind solver.
+- D399: Spanish by ear and Italian by ear have a page each, 30 and 18 skills, outside the daily session.
+- D400: Their skills are `hear.es.*` and `hear.it.*`, and FOLD_VERSION doesn't change for them.
+- D401: Slower counts the same as full speed, which always comes first.
+- D402: What's typed by ear is judged by its sound: accents, spelling and digits never cost anything.
+- D403: A word that an accent or a double letter turns into another is asked about, and not counted.
+- D404: A first miss says what kind of slip it was, and it's heard again.
+- D406: With no voice on the device there's no lesson to open, and a voice that fails counts for nothing.
+- D407: A device's better voices are picked first, for spelling and Spanish too.
+- D408: Nobody has heard these on a real device, and their browser tests were written without being run.

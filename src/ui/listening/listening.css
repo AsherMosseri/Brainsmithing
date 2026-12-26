@@ -1,0 +1,43 @@
+/* Spanish and Italian by ear (src/ui/listening), on top of what the lesson pages share. */
+
+.hr .jv-blank { font-family: var(--font-read); font-size: 1.15rem; }
+.hr > .jv-whole { margin-top: 16px; }
+.hr-in { font-style: italic; }
+.hr-line { max-width: 34em; font-family: var(--font-read); font-size: 1.25rem; line-height: 1.5; hyphens: auto; overflow-wrap: anywhere; }
+.hr-gap { margin-top: 14px; line-height: 2; }
+.hr-what { margin-top: 4px; color: var(--mute); }
+.hr-means, .hr-note { max-width: 34em; color: var(--mute); }
+.hr-means { margin-top: 4px; }
+.hr-note { margin-top: 10px; }
+.hr-silent { margin-top: 12px; font-weight: 600; }
+
+.hr-hear { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+.hr-hear :is(.primary, .secondary) { width: auto; min-height: 48px; padding: 8px 18px; }
+.hr-hear .linkish { min-height: 44px; }
+
+/* One of three or four. */
+.hr-options { display: grid; gap: 8px; max-width: 40em; margin-top: 16px; }
+.hr-options button { display: flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 10px 14px; text-align: left; line-height: 1.4; }
+.hr-options button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.hr-o { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hr-n { flex: none; min-width: 1.2em; color: var(--mute); font-variant-numeric: tabular-nums; }
+.hr-mark { flex: none; align-self: center; }
+.hr-right { color: var(--right); }
+.hr-wrong { color: var(--wrong); }
+
+/* What was written and what it said: a color, and a line through or under what differs. */
+.hr-off { color: var(--wrong); text-decoration: line-through; text-decoration-thickness: 1px; }
+.hr-fix { color: var(--right); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.hr-slips { max-width: 34em; margin: 10px 0 0; padding-left: 1.2em; line-height: 1.5; }
+.hr-talk { max-width: 34em; padding-left: 14px; border-left: 2px solid var(--line); font-family: var(--font-read); font-size: 1.15rem; line-height: 1.55; }
+.hr-talk p + p { margin-top: 6px; }
+
+.hr-examples { margin: 0; padding: 0; list-style: none; }
+.hr-examples li { padding: 10px 0 4px; border-bottom: 1px solid var(--line); }
+.hr-tools { display: flex; flex-wrap: wrap; gap: 0 20px; }
+
+/* How to add a voice. */
+.hr-voice { margin-top: 12px; }
+.hr-voice > p { max-width: 34em; }
+.hr-ways summary, .hr-voice > summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.hr-ways ol { max-width: 34em; margin: 0 0 8px; padding-left: 1.6em; line-height: 1.5; }
