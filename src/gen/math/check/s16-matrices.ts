@@ -12,28 +12,42 @@ type Env = Readonly<Record<string, M>>
 const ZERO = frac(0), ONE = frac(1)
 const sum = (xs: readonly Frac[]) => xs.reduce(fadd, ZERO)
 /** "[1, −2; 3/2, x]", with a value for x. */
-function box(s: string, x: Frac = ZERO): M {
-  const put = (t: string): Frac => { const y = /^x(?: \+ (\d+))?$/.exec(t); return y ? fadd(x, parse(y[1] ?? '0')) : parse(t) }
+const box = (s: string, x: Frac = ZERO): M => holes(s).map((r) => r.map((y) => (y.plus ? fadd(x, y.plus) : y.is)))
+type Hole = { is: Frac; plus?: undefined } | { plus: Frac }
+let kept: [string, readonly (readonly Hole[])[]] = ['', []]
+/** The same, still with its x, or x and a number. The last one read is kept, since hundreds of numbers are tried in it. */
+function holes(s: string): readonly (readonly Hole[])[] {
+  if (kept[0] === s) return kept[1]
+  const put = (t: string): Hole => { const y = /^x(?: \+ (\d+))?$/.exec(t); return y ? { plus: parse(y[1] ?? '0') } : { is: parse(t) } }
   if (!/^\[.*\]$/.test(s)) throw new Error(`"${s}" isn't a matrix`)
   const rows = s.slice(1, -1).split('; ').map((r) => r.split(', ').map(put))
   if (rows.some((r) => r.length !== rows[0].length)) throw new Error('rows of different lengths')
+  kept = [s, rows]
   return rows
 }
 const apply = (a: M, v: readonly Frac[]): Frac[] => a.map((r) => { if (r.length !== v.length) throw new Error('that doesn’t fit'); return sum(r.map((x, i) => fmul(x, v[i]))) })
-/** What an expression like "2A − 3B", "AB − BA", "A²" or "3[1, 2; 3, 4]" does to a column. */
-function act(expr: string, env: Env, v: readonly Frac[]): Frac[] {
-  const terms = (/^−/.test(expr) ? expr : `+ ${expr}`).replace(/^−/, '− ').split(/ (?=[+−] )/)
-  return terms.map((t) => {
+/** An expression's terms: the number in front of each, and its matrices, by letter or as printed. The last one is kept, since the same one is tried on hundreds of numbers. */
+interface Term { k: Frac; parts: readonly (string | M)[] }
+let last: [string, readonly Term[]] = ['', []]
+function termsOf(expr: string): readonly Term[] {
+  if (last[0] === expr) return last[1]
+  const terms = (/^−/.test(expr) ? expr : `+ ${expr}`).replace(/^−/, '− ').split(/ (?=[+−] )/).map((t): Term => {
     const x = /^([+−]) (\d*)((?:[A-Z]²?|\[[^\]]*\])+)$/.exec(t)
     if (!x) throw new Error(`can't read "${t}"`)
-    const parts = x[3].match(/[A-Z]²?|\[[^\]]*\]/g)!.flatMap((p) => (p.startsWith('[') ? [box(p)] : p.endsWith('²') ? [env[p[0]], env[p[0]]] : [env[p]]))
-    const out = parts.reduceRight<readonly Frac[]>((w, a) => apply(a, w), v), k = parse(x[2] || '1')
-    return out.map((y) => (x[1] === '−' ? fneg(fmul(k, y)) : fmul(k, y)))
-  }).reduce((a, b) => { if (a.length !== b.length) throw new Error('two shapes added'); return a.map((y, i) => fadd(y, b[i])) })
+    const k = parse(x[2] || '1')
+    return { k: x[1] === '−' ? fneg(k) : k, parts: x[3].match(/[A-Z]²?|\[[^\]]*\]/g)!.flatMap((p): (string | M)[] => (p.startsWith('[') ? [box(p)] : p.endsWith('²') ? [p[0], p[0]] : [p])) }
+  })
+  last = [expr, terms]
+  return terms
+}
+/** What an expression like "2A − 3B", "AB − BA", "A²" or "3[1, 2; 3, 4]" does to a column. */
+function act(expr: string, env: Env, v: readonly Frac[]): Frac[] {
+  return termsOf(expr).map(({ k, parts }) => parts.reduceRight<readonly Frac[]>((w, p) => apply(typeof p === 'string' ? env[p] : p, w), v).map((y) => fmul(k, y))).reduce((a, b) => { if (a.length !== b.length) throw new Error('two shapes added'); return a.map((y, i) => fadd(y, b[i])) })
 }
 const alike = (a: readonly Frac[], b: readonly Frac[]) => a.length === b.length && a.every((x, i) => feq(x, b[i]))
 /** Columns with a 1 in one place each, and one with awkward numbers. */
-const tries = (n: number): Frac[][] => [...Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? ONE : ZERO))), Array.from({ length: n }, (_, j) => frac(7 * j + 3, 2 * j + 5))]
+const tries = (n: number): readonly Frac[][] => (COLUMNS[n] ??= [...Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? ONE : ZERO))), Array.from({ length: n }, (_, j) => frac(7 * j + 3, 2 * j + 5))])
+const COLUMNS: Record<number, readonly Frac[][]> = {}
 /** Whether two expressions do the same to every column this long. */
 const matches = (l: string, r: string, env: Env, n: number) => tries(n).every((v) => alike(act(l, env, v), act(r, env, v)))
 /** Whether a typed matrix does what an expression does. */
@@ -56,7 +70,7 @@ const area = (ps: readonly (readonly Frac[])[]): Frac => { const twice = sum(ps.
 const S1606: Checker = (p) => read(p, [
   [new RegExp(`^A = ${BOX} and B = ${BOX}\\. What matrix is (.+)\\?$`), (a, b, e) => does(e, { A: box(a), B: box(b) }, box(a)[0].length)],
   [new RegExp(`^What matrix is (−?\\d+)${BOX}\\?$`), (k, a) => does(`${k}A`, { A: box(a) }, box(a)[0].length)],
-  [new RegExp(`^Say that A = ${BOX} and B = ${BOX}\\. In row (\\d), column (\\d), (.+) has ${N}\\. What is x\\?$`), (a, b, i, j, e, c) => only(find((x) => feq(placeOf(e, { A: box(a, x), B: box(b) }, i, j, 2), parse(c))))],
+  [new RegExp(`^Say that A = ${BOX} and B = ${BOX}\\. In row (\\d), column (\\d), (.+) has ${N}\\. What is x\\?$`), (a, b, i, j, e, c) => { const B = box(b), want = parse(c); return only(find((x) => feq(placeOf(e, { A: box(a, x), B }, i, j, 2), want))) }],
   [new RegExp(`^A = ${BOX} and B = ${BOX}\\. What matrix X makes (.+) = B true\\?$`), (a, b, e) => (answer) => matches(e, 'B', { A: box(a), B: box(b), X: box(answer) }, 2)],
   [new RegExp(`^Rows are two \\w+, and columns are (\\w+) and (\\w+)\\. S = ${BOX} is how many each has now\\. D = ${BOX} is how many each (uses|gets) in a week\\. How many (\\w+) will the (first|second) one have after (\\d) weeks\\?$`), (one, two, s, d, how, what, which, k) => {
     if (what !== one && what !== two) throw new Error('no such column')

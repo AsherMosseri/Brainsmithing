@@ -1,9 +1,9 @@
-// Sequences, complex numbers and matrices, before and after they're switched
-// on: every answer against a second way of working it out, the kinds, the
+// Sequences, complex numbers and matrices, polar form with them before it's
+// switched on: every answer against a second way of working it out, the kinds, the
 // lessons' words, the pictures' room, and what fits on a small phone.
 
 import katex from 'katex'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { askedAs, wordsOf } from '../../../../diagram/say.ts'
 import { rng } from '../../../../engine/rng.ts'
 import { drawn } from '../../../../ui/drawn.ts'
@@ -15,24 +15,20 @@ import { judge, sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
 import { falseNumbers } from '../../check/lines.ts'
 import { CHECK_S15 } from '../../check/s15.ts'
-import { CHECK_S16 } from '../../check/s16.ts'
-import { LINES_1508 } from '../../check/s15-stories.ts'
-import { reader } from '../../check/story.ts'
+import { CHECK_S16, CHECK_S16_WAITING } from '../../check/s16.ts'
+import { STORIES } from '../../check/story.ts'
 import { keysFor } from '../../check/typing.ts'
 import { S15 } from '../../s15.ts'
-import { S16 } from '../../s16.ts'
-import { loadStories, storyParts } from '../../story.ts'
+import { S16, S16_WAITING } from '../../s16.ts'
+import { framesOf, loadStories, storyParts } from '../../story.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
-import { SEQ_FRAMES } from './index.ts'
 
-vi.mock('../index.ts', async (old) => { const was = await old<typeof import('../index.ts')>(), { SEQ_MAKERS } = await import('./index.ts'); return { ...was, MAKERS: { ...was.MAKERS, ...SEQ_MAKERS } } })
-vi.mock('../../stories/index.ts', async (old) => { const was = await old<typeof import('../../stories/index.ts')>(), { SEQ_FRAMES } = await import('./index.ts'); return { ...was, FRAMES: { ...was.FRAMES, ...SEQ_FRAMES } } })
 await loadStories()
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 const TIERS: Tier[] = [1, 2, 3], ONLY = env.SEQ, SEEDS = Number(env.SEEDS ?? 500)
-const ALL = [...S15, ...S16].filter((g) => !ONLY || g.id.includes(ONLY)), CHECKS = { ...CHECK_S15, ...CHECK_S16 }
+const ALL = [...S15, ...S16, ...S16_WAITING].filter((g) => !ONLY || g.id.includes(ONLY)), CHECKS = { ...CHECK_S15, ...CHECK_S16, ...CHECK_S16_WAITING }
 const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
 const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
 
@@ -132,7 +128,7 @@ describe('sequences, complex numbers and matrices', () => {
   })
 
   it('has stories enough for each tier, each read by one line of its own, in plain words and with sensible numbers', () => {
-    const g = S15.find((x) => x.id === 'ma.s15.08')!, all = SEQ_FRAMES[g.id], lines = reader(LINES_1508), used = new Map<string, Set<string>>()
+    const g = S15.find((x) => x.id === 'ma.s15.08')!, all = framesOf(g.id), lines = STORIES['ma.s15.08'], used = new Map<string, Set<string>>()
     expect(all.length).toBeGreaterThanOrEqual(30)
     expect(new Set(all.map((f) => f.key)).size).toBe(all.length)
     expect(all.filter((f) => f.extra).length).toBeGreaterThanOrEqual(5)
@@ -163,7 +159,7 @@ describe('sequences, complex numbers and matrices', () => {
       expect([...left.keys()]).toEqual([])
     }
     for (const [line, keys] of used) expect([...keys], line).toHaveLength(1)
-    expect([...used.keys()].sort()).toEqual(LINES_1508.map(([w]) => w).sort())
+    expect(used.size).toBe(lines.lines)
     expect(two / many).toBeGreaterThan(0.85)
   })
 

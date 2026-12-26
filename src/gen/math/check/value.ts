@@ -9,6 +9,8 @@ export type Fn = (x: number) => number
 export type Env = Readonly<Record<string, number | Fn>>
 type Calc = (env: Env) => number
 const cache = new Map<string, Calc>()
+/** Made once: an equation is tried at thousands of places, and half of them can have no value. A new error each time takes longer than all the arithmetic. */
+const NO_ROOT = new RangeError('a root of a negative'), NO_LOG = new RangeError('no such log'), NO_SHARE = new RangeError('divide by zero')
 
 /** A line of algebra as a calculation. */
 export function calculation(src: string): Calc {
@@ -23,10 +25,10 @@ export function calculation(src: string): Calc {
     const t = toks[i++]
     if (t === '(') { i--; return group() }
     if (t === '|') { bars = true; const v = sum(); bars = false; eat('|'); return (e) => Math.abs(v(e)) }
-    if (t === '√') { const v = atom(); return (e) => { const x = v(e); if (x < 0) throw new RangeError('a root of a negative'); return Math.sqrt(x) } }
+    if (t === '√') { const v = atom(); return (e) => { const x = v(e); if (x < 0) throw NO_ROOT; return Math.sqrt(x) } }
     if (t === 'ln' || t === 'log') {
       const b: Calc = t === 'ln' ? () => Math.E : toks[i] === '_' ? (i++, atom()) : () => 10, v = group()
-      return (e) => { const x = v(e), base = b(e); if (x <= 0 || base <= 0 || base === 1) throw new RangeError('no such log'); return Math.log(x) / Math.log(base) }
+      return (e) => { const x = v(e), base = b(e); if (x <= 0 || base <= 0 || base === 1) throw NO_LOG; return Math.log(x) / Math.log(base) }
     }
     if (/^\d/.test(t ?? '')) return () => Number(t)
     if (t === 'π') return () => Math.PI
@@ -48,7 +50,7 @@ export function calculation(src: string): Calc {
       if (t === '²' || t === '³') { i++; const n = t === '²' ? 2 : 3; v = (e) => b(e) ** n } else if (t === '^') { i++; const p = toks[i] === '−' ? (i++, ((x: Calc): Calc => (e) => -x(e))(atom())) : atom(); v = (e) => b(e) ** p(e) } else return v
     }
   }
-  const over = (): Calc => { let v = raised(); while (toks[i] === '/') { i++; const a = v, b = raised(); v = (e) => { const d = b(e); if (Math.abs(d) < 1e-12) throw new RangeError('divide by zero'); return a(e) / d } } return v }
+  const over = (): Calc => { let v = raised(); while (toks[i] === '/') { i++; const a = v, b = raised(); v = (e) => { const d = b(e); if (Math.abs(d) < 1e-12) throw NO_SHARE; return a(e) / d } } return v }
   const product = (): Calc => {
     let v = over()
     for (;;) {

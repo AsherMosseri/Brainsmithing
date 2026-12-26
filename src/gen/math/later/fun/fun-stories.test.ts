@@ -1,26 +1,23 @@
 // The stories about functions, interest and half-lives, held to what every
-// story has to be (stories/stories.test.ts), before they're switched on.
+// story has to be (stories/stories.test.ts), and to a little more.
 
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { rng } from '../../../../engine/rng.ts'
 import { feq } from '../../../frac.ts'
 import { plainText } from '../../alg/expr.ts'
 import { sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
-import { reader } from '../../check/story.ts'
+import { STORIES } from '../../check/story.ts'
 import { S12 } from '../../s12.ts'
 import { S13 } from '../../s13.ts'
 import { framesOf, loadStories, STORY_MAX, storyParts } from '../../story.ts'
 import type { Problem, Tier } from '../../types.ts'
-import { FUN_FRAMES } from './index.ts'
-import * as LINES from '../../check/fun-stories.ts'
 
-vi.mock('../../stories/index.ts', async (old) => { const was = await old<typeof import('../../stories/index.ts')>(), { FUN_FRAMES } = await import('./index.ts'); return { ...was, FRAMES: { ...was.FRAMES, ...FUN_FRAMES } } })
 await loadStories()
 
 const { FUN: ONLY } = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env
-const TIERS: Tier[] = [1, 2, 3], IDS = Object.keys(FUN_FRAMES).filter((id) => !ONLY || id.includes(ONLY)), GEN = new Map([...S12, ...S13].map((g) => [g.id, g]))
-const READ = Object.fromEntries(Object.entries(LINES).map(([k, x]) => [`ma.s${k.slice(6, 8)}.${k.slice(8)}`, reader(x)]))
+const TIERS: Tier[] = [1, 2, 3], IDS = (['ma.s12.10', 'ma.s13.02', 'ma.s13.11'] as const).filter((id) => !ONLY || id.includes(ONLY)), GEN = new Map([...S12, ...S13].map((g) => [g.id, g]))
+const READ: Readonly<Record<string, (typeof STORIES)[keyof typeof STORIES]>> = STORIES
 
 /** `n` problems a frame, at each of its tiers. */
 function each(n: number, f: (p: Problem, at: string, tier: Tier) => void) {
@@ -39,7 +36,7 @@ const all = (p: Problem): string[] => { const g = GEN.get(p.tech)!; return [p.pr
 describe('stories about functions, interest and half-lives', () => {
   it('are at least 30 a skill, 15 at every tier, and 5 with a number that isn’t needed', () => {
     for (const id of IDS) {
-      const xs = FUN_FRAMES[id]
+      const xs = framesOf(id)
       expect(xs.length, id).toBeGreaterThanOrEqual(30)
       expect(new Set(xs.map((f) => f.key)).size, id).toBe(xs.length)
       for (const t of TIERS) expect(xs.filter((f) => f.tiers.includes(t)).length, `${id} T${t}`).toBeGreaterThanOrEqual(15)

@@ -1,11 +1,9 @@
-// Functions, exponentials and logs, before and after they're switched on: every
+// Functions, exponentials and logs: every
 // answer against a second way of working it out, the kinds, the lessons' words,
 // the pictures' room, and what fits on a small phone.
 
 import katex from 'katex'
-import { describe, expect, it, vi } from 'vitest'
-import { bringPlots } from '../../../../diagram/late.ts'
-import { PLOTS } from '../../../../diagram/plots.ts'
+import { describe, expect, it } from 'vitest'
 import { askedAs } from '../../../../diagram/say.ts'
 import { rng } from '../../../../engine/rng.ts'
 import { drawn } from '../../../../ui/drawn.ts'
@@ -19,23 +17,18 @@ import { falseNumbers } from '../../check/lines.ts'
 import { CHECK_S12 } from '../../check/s12.ts'
 import { CHECK_S13 } from '../../check/s13.ts'
 import { keysFor } from '../../check/typing.ts'
-import { reader } from '../../check/story.ts'
-import * as LINES from '../../check/fun-stories.ts'
 import { S12 } from '../../s12.ts'
 import { S13 } from '../../s13.ts'
 import { loadStories, storyParts } from '../../story.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
 
-vi.mock('../index.ts', async (old) => { const was = await old<typeof import('../index.ts')>(), { FUN_MAKERS } = await import('./index.ts'); return { ...was, MAKERS: { ...was.MAKERS, ...FUN_MAKERS } } })
-vi.mock('../../stories/index.ts', async (old) => { const was = await old<typeof import('../../stories/index.ts')>(), { FUN_FRAMES } = await import('./index.ts'); return { ...was, FRAMES: { ...was.FRAMES, ...FUN_FRAMES } } })
-bringPlots(PLOTS)
 await loadStories()
 
 // FUN=s12.03 looks at one skill, and SEEDS=10000 at more of each.
 const { FUN: ONLY, SEEDS: MOST = '500' } = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env
 const TIERS: Tier[] = [1, 2, 3], SEEDS = Number(MOST)
-const ALL = [...S12, ...S13].filter((g) => !ONLY || g.id.includes(ONLY)), CHECKS = { ...CHECK_S12, ...CHECK_S13, ...Object.fromEntries(Object.entries(LINES).map(([k, x]) => [`ma.s${k.slice(6, 8)}.${k.slice(8)}`, reader(x).check])) }
+const ALL = [...S12, ...S13].filter((g) => !ONLY || g.id.includes(ONLY)), CHECKS = { ...CHECK_S12, ...CHECK_S13 }
 const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
 const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
 

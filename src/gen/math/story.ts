@@ -6,7 +6,7 @@
 import type { Rng } from '../../engine/rng.ts'
 import { norm } from '../dec.ts'
 import { algebra, D, end, F, fraction, isWhole, mistake, mixed, num, say, slip, until } from './build.ts'
-import { bringChance, bringFigures } from '../../diagram/late.ts'
+import { bringChance, bringFigures, bringPlots } from '../../diagram/late.ts'
 import { bringMakers } from './late.ts'
 import type { Frame, Told } from './stories/kit.ts'
 import type { MathGenerator, Problem, Tier } from './types.ts'
@@ -16,10 +16,15 @@ export const STORY_MAX = 280
 
 let frames: Readonly<Record<string, readonly Frame[]>> | null = null
 let loading: Promise<void> | null = null
-/** Fetches the frames, and the problems about graphs, lines, triangles, circles, data and chance, once; a failed try can be made again. Needed before any of those skills makes anything. */
+/** Fetches the frames, and the makers of every later skill with their pictures, once; a failed try can be made again. Needed before any of those skills makes anything. */
 export function loadStories(): Promise<void> {
-  loading ??= Promise.all([import('./stories/index.ts'), import('./later/index.ts'), import('./later/geo/index.ts'), import('./later/chance/index.ts')])
-    .then(([s, m, g, c]) => { frames = s.FRAMES; bringFigures(g.FIGURES); bringChance(c.CHANCE_PICTURES); bringMakers({ ...m.MAKERS, ...g.GEO_MAKERS, ...c.CHANCE_MAKERS }) }, (e: unknown) => { loading = null; throw e })
+  loading ??= Promise.all([import('./stories/index.ts'), import('./later/index.ts'), import('./later/geo/index.ts'), import('./later/chance/index.ts'),
+    import('./later/poly/index.ts'), import('./later/fun/index.ts'), import('./later/seq/index.ts')])
+    .then(([s, m, g, c, p, f, q]) => {
+      frames = s.FRAMES
+      bringFigures(g.FIGURES); bringChance(c.CHANCE_PICTURES); bringPlots(p.PLOTS)
+      bringMakers({ ...m.MAKERS, ...g.GEO_MAKERS, ...c.CHANCE_MAKERS, ...p.POLY_MAKERS, ...f.FUN_MAKERS, ...q.SEQ_MAKERS })
+    }, (e: unknown) => { loading = null; throw e })
   return loading
 }
 export function framesOf(id: string): readonly Frame[] {

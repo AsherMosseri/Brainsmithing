@@ -14,21 +14,24 @@ const PLACES = 40, ONE = 10n ** BigInt(PLACES)
 const CLOSE = 10n ** 14n
 type Num = bigint
 const of = (p: bigint, q = 1n): Num => (p * ONE) / q
+/** Made once: a solution is looked for at hundreds of places, many with no value, and a new error each time takes longer than the arithmetic. */
+const BY_ZERO = new RangeError('divide by zero'), NO_ROOT = new RangeError('an even root of a negative')
 const abs = (x: bigint) => (x < 0n ? -x : x)
 export const times = (a: Num, b: Num): Num => (a * b) / ONE
 const mul = times
-const div = (a: Num, b: Num) => { if (abs(b) < CLOSE) throw new RangeError('divide by zero'); return (a * ONE) / b }
+const div = (a: Num, b: Num) => { if (abs(b) < CLOSE) throw BY_ZERO; return (a * ONE) / b }
 /** The whole-number n-th root, rounded down: Newton's steps down from a start that's too big. */
 function iroot(x: bigint, n: bigint): bigint {
   if (x === 0n) return 0n
-  let r = 1n << (BigInt(x.toString(16).length * 4) / n + 1n)
+  const about = Number(x) ** (1 / Number(n)) * (1 + 1e-9)
+  let r = Number.isFinite(about) ? BigInt(Math.ceil(about)) + 1n : 1n << (BigInt(x.toString(16).length * 4) / n + 1n)
   for (;;) { const next = ((n - 1n) * r + x / r ** (n - 1n)) / n; if (next >= r) return r; r = next }
 }
 function power(a: Num, e: Frac): Num {
   const p = abs(e.p)
   let base = a
   if (e.q !== 1n) {
-    if (a < 0n && e.q % 2n === 0n) throw new RangeError('an even root of a negative')
+    if (a < 0n && e.q % 2n === 0n) throw NO_ROOT
     base = iroot(abs(a) * ONE ** (e.q - 1n), e.q) * (a < 0n ? -1n : 1n)
   }
   let v = ONE

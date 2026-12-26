@@ -69,4 +69,6 @@ const S1605: Checker = (p) => read(p, [
   }],
   [/^Say that z = (.+)\. What is the smallest whole number n above 0 that makes z(?:\^n|ⁿ) (equal to 1|a real number)\?$/, (z, what) => { const u = worked(z); let v = u; for (let n = 1; n < 400; n++) { if (near(v[1], 0n) && (what !== 'equal to 1' || v[0] > 0n)) return whole(n); v = by(v, u) } throw new Error('never lands') }],
 ])
-export const CHECK_S16: Readonly<Record<string, Checker>> = { 'ma.s16.01': S1601, 'ma.s16.02': S1602, 'ma.s16.03': S1603, 'ma.s16.04': S1604, 'ma.s16.05': S1605, ...CHECK_MATRICES }
+export const CHECK_S16: Readonly<Record<string, Checker>> = { 'ma.s16.01': S1601, 'ma.s16.02': S1602, 'ma.s16.03': S1603, 'ma.s16.04': S1604, ...CHECK_MATRICES }
+/** Polar form, off until the unit circle is taught (../s16.ts). */
+export const CHECK_S16_WAITING: Readonly<Record<string, Checker>> = { 'ma.s16.05': S1605 }

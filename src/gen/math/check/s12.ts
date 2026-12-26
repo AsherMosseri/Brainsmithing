@@ -8,6 +8,7 @@ import { choices, crossings, fits, wave, where, type P } from './curves.ts'
 import { bowl, bowlAt, edges, heights, theOne, trails } from './plane.ts'
 import { find } from './see.ts'
 import { tidy, type Checker, type Truth } from './read.ts'
+import { STORIES } from './story.ts'
 import { close, exact, rule, valueAt, type Fn } from './value.ts'
 
 const num = (x: number): Frac => { const { p, q } = exact(x); return frac(p, q) }
@@ -84,6 +85,7 @@ function claim(o: string): { from: number; to: number; k: number; sure: boolean 
 
 const VALUE = /([fg])\((−?\d+)\) = (−?\d+)/g
 export const CHECK_S12: Readonly<Record<string, Checker>> = {
+  'ma.s12.10': STORIES['ma.s12.10'].check,
   'ma.s12.01': reader([
     [re('If f\\(#\\) = # and f\\(#\\) = #, what is the average rate of change of f from x = # to x = #\\?'), ([a, u, b, v, p, q]) => { const f: Fn = (x) => (x === n(a) ? n(u) : x === n(b) ? n(v) : NaN); return rate(f, n(p), n(q)) }],
     [re('This is the graph of f\\. What is its average rate of change from x = # to x = #\\?'), ([p, q], s) => { const c = bowl(s)!; return rate((x) => bowlAt(c, x), n(p), n(q)) }],

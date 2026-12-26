@@ -550,7 +550,7 @@ describe('a device already in use', () => {
     // Same version number, so an app that's rolled back opens it; nothing of what was said is in there.
     expect(after.db.version).toBe(2)
     expect(JSON.stringify(await allEvents(after))).not.toContain('first piece')
-    expect(FOLD_VERSION).toBe(15)
+    expect(FOLD_VERSION).toBe(16)
     expect((await idb.databases()).map((x) => x.name).sort()).toEqual(['brainsmithing', 'brainsmithing-writing'])
   })
 })

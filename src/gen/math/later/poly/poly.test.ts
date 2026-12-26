@@ -1,12 +1,11 @@
 // The skills of polynomials, parabolas, and rational and radical expressions:
 // what math.test.ts, kinds.test.ts and seeds/ ask of every skill, asked of
-// these on their own, so they can be tried before they're switched on. SEEDS
-// and ONLY in the environment run more of them, or some.
+// these on their own. SEEDS and ONLY in the environment run more of them, or
+// some.
 
 import katex from 'katex'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import map from '../../../../../data/math/skills.json'
-import { bringPlots } from '../../../../diagram/late.ts'
 import { askedAs } from '../../../../diagram/say.ts'
 import { complete, EMPTY, mathKey, PAD_EXTRAS, padKeys, press, textOf } from '../../../../app/mathpad.ts'
 import { drawn } from '../../../../ui/drawn.ts'
@@ -20,7 +19,6 @@ import { CHECK_S14 } from '../../check/s14.ts'
 import { falseNumbers } from '../../check/lines.ts'
 import { keysFor } from '../../check/typing.ts'
 import { makeMath } from '../../index.ts'
-import { bringMakers } from '../../late.ts'
 import { S10_LATER } from '../../s10-later.ts'
 import { S11_LATER } from '../../s11-later.ts'
 import { S14 } from '../../s14.ts'
@@ -28,16 +26,8 @@ import { STORIES } from '../../check/story.ts'
 import { framesOf, loadStories, STORY_MAX, storyParts } from '../../story.ts'
 import type { Problem, Tier } from '../../types.ts'
 import { verify, verifyPicture } from '../../verify.ts'
-import { PLOTS, POLY_MAKERS } from './index.ts'
 
-// Their stories go with the others once they're switched on.
-vi.mock('../../stories/index.ts', async (real) => {
-  const { FRAMES } = await real<typeof import('../../stories/index.ts')>()
-  return { FRAMES: { ...FRAMES, 'ma.s11.09': (await import('../../stories/s11-throws.ts')).S1109, 'ma.s11.12': (await import('../../stories/s11-models.ts')).S1112, 'ma.s14.10': (await import('../../stories/s14-work.ts')).S1410 } }
-})
 await loadStories()
-bringMakers(POLY_MAKERS)
-bringPlots(PLOTS)
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 const SEEDS = Number(env.SEEDS ?? 500), CLOSE = Math.min(SEEDS, 1500), ONLY = env.ONLY

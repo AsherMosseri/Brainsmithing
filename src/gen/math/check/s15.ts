@@ -4,8 +4,7 @@
 import { fadd, fcmp, fdiv, feq, fmul, frac, fsub, parse as f } from './terms.ts'
 import { fromTwo, sum, term, terms, type Kind } from './terms.ts'
 import { alike, number, of, real, worked } from './complex.ts'
-import { LINES_1508 } from './s15-stories.ts'
-import { reader } from './story.ts'
+import { STORIES } from './story.ts'
 import { read, whole, type Checker } from './read.ts'
 
 const k = Number
@@ -131,5 +130,5 @@ const S1507: Checker = (p, _, choices) => read(p, [
   [new RegExp(`^a\\(n\\) = (.+) and a\\((\\d+)\\) = ${N}\\. What is a\\(1\\)\\?$`), (rule, n, z) => { const fit = Array.from({ length: 61 }, (_, i) => frac(i - 30)).filter((a) => feq(run([a], rule, k(n)).at(-1)!, f(z))); if (fit.length !== 1) throw new Error(`${fit.length} starts fit`); return fit[0] }],
   [/^The sequence (.+) follows the rule a\(n\) = pa\(n − 1\) \+ q\. What is ([pq])\?$/, (s, which) => { const xs = all(s); for (let P = -9; P <= 9; P++) { const Q = fsub(xs[1], fmul(frac(P), xs[0])); if (xs.slice(1).every((x, i) => feq(x, fadd(fmul(frac(P), xs[i]), Q)))) return which === 'p' ? frac(P) : Q } throw new Error('no rule fits') }],
 ])
-export const CHECK_S15: Readonly<Record<string, Checker>> = { 'ma.s15.01': S1501, 'ma.s15.02': S1502, 'ma.s15.03': S1503, 'ma.s15.04': S1504, 'ma.s15.05': S1505, 'ma.s15.06': S1506, 'ma.s15.07': S1507, 'ma.s15.08': reader(LINES_1508).check }
+export const CHECK_S15: Readonly<Record<string, Checker>> = { 'ma.s15.01': S1501, 'ma.s15.02': S1502, 'ma.s15.03': S1503, 'ma.s15.04': S1504, 'ma.s15.05': S1505, 'ma.s15.06': S1506, 'ma.s15.07': S1507, 'ma.s15.08': STORIES['ma.s15.08'].check }
 

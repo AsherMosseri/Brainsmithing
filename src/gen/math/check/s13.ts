@@ -8,6 +8,7 @@ import { choices, fits } from './curves.ts'
 import { edges, theOne } from './plane.ts'
 import { find } from './see.ts'
 import { tidy, type Checker, type Truth } from './read.ts'
+import { STORIES } from './story.ts'
 import { agree, close, exact, rule, valueAt, worth, type Fn } from './value.ts'
 
 const num = (x: number): Frac => { const { p, q } = exact(x); return frac(p, q) }
@@ -69,6 +70,7 @@ const change = (word: string, p: string): number => 1 + (/grows/.test(word) ? 1 
 const level = (f: string): number => only([-200, 200].map((x) => rule(f)(x)).filter((y) => Math.abs(y) < 1000))
 
 export const CHECK_S13: Readonly<Record<string, Checker>> = {
+  'ma.s13.02': STORIES['ma.s13.02'].check, 'ma.s13.11': STORIES['ma.s13.11'].check,
   'ma.s13.01': reader([
     [/ (grows|falls) by (\d+)% every \w+\. What is it multiplied by each \w+, as a decimal\?$/, ([w, p]) => cents(change(w, p))],
     [/^In y = \d+\(([\d.]+)\)\^x, by what percent does y go (up|down) each time x goes up by 1\?$/, ([b, w]) => { if ((w === 'up') !== n(b) > 1) throw new Error('the wrong way'); return num(Math.round(100 * Math.abs(n(b) - 1))) }],
