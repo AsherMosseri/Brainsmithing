@@ -113,12 +113,32 @@ export const around = (eq: string): Truth => {
   for (let i = 0; i < n; i++) { const a = h(x(i)), b = h(x(i + 1)); if (!zero(i) && !zero(i + 1) && a * b < 0 && Math.abs(a - b) < 1) throw new Error('an angle between the steps') }
   return (a) => { const said = a === 'no solution' ? [] : a.split(', ').map((v) => valueAt(v)); return said.length === roots.length && roots.every((i) => said.some((s) => close(s, x(i), 1e-9))) }
 }
+const bare = (c: string) => c.replace(/`/g, '')
+const equal = (a: string, b: string) => agree(a, b, {}, [0.31, 0.74, 1.13, 2.2, 3.9, 5.3])
+const only = (given: readonly string[], ok: (c: string) => boolean): string => { const hits = given.filter(ok); if (hits.length !== 1) throw new Error(`${hits.length} fit`); return hits[0] }
+/** A formula without its spaces and marks, whichever way its powers are written. */
+const plain = (s: string) => s.replace(/[` ]/g, '').replace(/²/g, '^2').replace(/⁴/g, '^4')
+/** The fact behind each step, written down apart from the makers. */
+const FACT_BEHIND: Readonly<Record<string, string>> = Object.fromEntries(([
+  ['1 − sin^2 x', 'cos^2 x', 'sin^2 x + cos^2 x = 1'], ['sec^2 x − 1', 'tan^2 x', '1 + tan^2 x = sec^2 x'], ['1 + cot^2 x', 'csc^2 x', '1 + cot^2 x = csc^2 x'], ['2 sin x cos x', 'sin 2x', 'sin 2x = 2 sin x cos x'], ['cos^2 x − sin^2 x', 'cos 2x', 'cos 2x = cos^2 x − sin^2 x'],
+  ['1 − cos^2 x', '(1 + cos x)(1 − cos x)', 'a^2 − b^2 = (a + b)(a − b)'], ['sin x sec x', '(sin x)/(cos x)', 'sec x = 1/(cos x)'], ['tan x csc x', '(sin x)/(cos x) · csc x', 'tan x = (sin x)/(cos x)'], ['cot x sin x', '(cos x)/(sin x) · sin x', 'cot x = (cos x)/(sin x)'], ['sin^2 3x + cos^2 3x', '1', 'sin^2 x + cos^2 x = 1'],
+  ['sin x cos x', '(sin 2x)/2', 'sin 2x = 2 sin x cos x'], ['tan^4 x − 1', '(tan^2 x + 1)(tan^2 x − 1)', 'a^2 − b^2 = (a + b)(a − b)'], ['sin 6x', '2 sin 3x cos 3x', 'sin 2x = 2 sin x cos x'], ['sin x csc^2 x', '(csc^2 x)/(csc x)', 'csc x = 1/(sin x)'],
+] as const).map(([a, b, f]) => [`${plain(a)} to ${plain(b)}`, f]))
 const CHECK_S21_IDENTITIES: Readonly<Record<string, Checker>> = {
   'ma.s21.07': (p) => read(p, [
     [/^Simplify (.+)\.$/, same],
     [/^What is (.+)\?$/, (e) => whole(Math.round(valueAt(e) * 1e8) / 1e8)],
     [/^For some angle x, (\w+ x) = (\S+)\. What is the exact value of (\w+² x)\?$/, (f, v, g) => comesTo(valueAt(g, { x: someAngle(f, v) }))],
     [/^For some angle x, (sin x . cos x) = (\S+)\. What is the exact value of sin x cos x\?$/, (e, v) => comesTo(valueAt('sin x cos x', { x: someAngle(e, v) }))],
+  ]),
+  'ma.s21.08': (p, _d, given) => read(p, [
+    [/^Someone is proving that (.+) = (.+)\. They’re at (.+)\. Which one could be the next line\?$/, (l, r, now) => { if (!equal(l, r) || !equal(l, now)) throw new Error('a proof of something false'); return only(given!, (c) => equal(now, bare(c))) }],
+    [/^In a proof, (.+) turns into a single trig function A\. What is A, as short as you can write it\?$/, (e) => (a) => equal(e, a)],
+    [/^In a proof, (.+) turns into (.+)\. Which fact does that step use\?$/, (a, b) => { if (!equal(a, b)) throw new Error('a step that isn’t true'); return only(given!, (c) => plain(c) === plain(FACT_BEHIND[`${plain(a)} to ${plain(b)}`] ?? 'none')) }],
+    [/^In a proof, (.+) is written as (.+)\. What is A, as short as you can write it\?$/, (e, as) => (a) => equal(e, as.replace('A', `(${a})`))],
+    [/^Each line should equal the one before\. (.+)\. Which line is the first that doesn’t\?$/, (all) => { const lines = all.split(/ ?\(\d\) /).filter(Boolean), at = lines.findIndex((l, i) => i > 0 && !equal(l, lines[i - 1])); if (at < 0) throw new Error('nothing breaks'); return whole(at + 1) }],
+    [/^Is (.+) = (.+) for every x where both sides have a value\?$/, (a, b) => equal(a, b)],
+    [/^Someone says that (.+) = (.+) for every x\. Which x proves them wrong\?$/, (a, b) => only(given!, (c) => { const x = valueAt(bare(c).replace('x = ', '')); return !close(valueAt(a, { x }), valueAt(b, { x }), 1e-8) })],
   ]),
   'ma.s21.09': (p) => read(p, [
     [/^The expression (.+) is the (sine|cosine) of one acute angle\. How many degrees is it\?$/, (e, f) => { const v = valueAt(e), hit = Array.from({ length: 89 }, (_, i) => i + 1).filter((d) => close(FN[f](Math.cos(d * RAD), Math.sin(d * RAD), 1), v)); if (hit.length !== 1) throw new Error('not one angle'); return whole(hit[0]) }],

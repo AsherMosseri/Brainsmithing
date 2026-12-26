@@ -25,7 +25,9 @@ import { S21 } from '../../s21.ts'
 import { loadStories, storyParts } from '../../story.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
+import { valueAt } from '../../check/value.ts'
 import { TRIG_MORE, TURNS } from './index.ts'
+import { PROOF_VALUES } from './s21-proofs.ts'
 
 await loadStories()
 bringMakers(TRIG_MORE)
@@ -89,6 +91,10 @@ describe('trigonometry', () => {
       for (const s of g.idea.split(/(?<=[.?]) /)) expect(s.split(/\s+/).length, `${g.id}: ${s}`).toBeLessThanOrEqual(18)
       expect([...g.softTime]).toEqual([...g.softTime].sort((a, b) => a - b))
     }
+  })
+
+  it('says what each side of a false identity comes to', () => {
+    for (const { a, b, xs } of PROOF_VALUES) for (const [deg, l, r] of xs) { const x = (deg * Math.PI) / 180; for (const [e, v] of [[a, l], [b, r]]) expect(valueAt(e, { x }), `${e} at ${deg}°`).toBeCloseTo(valueAt(v), 9) }
   })
 
   it('takes every algebra answer as it’s typed, on a keyboard and on the pad', { timeout: 60_000 }, () => {

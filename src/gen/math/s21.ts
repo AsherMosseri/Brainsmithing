@@ -13,6 +13,7 @@ export const S21: readonly MathGenerator[] = [
   lateAll('ma.s21.05', 1, [18, 30, 45], [['one over', 'where it breaks'], ['around the circle', 'its period'], ['the gap', 'pick the graph', 'pick the rule']]),
   lateAll('ma.s21.06', 1, [15, 30, 40], [['in degrees', 'in terms of π', 'is there one'], ['below zero', 'then another function'], ['there and back', 'with x inside']]),
   lateAll('ma.s21.07', 1, [30, 60, 90], [['two of them', 'squares that add to 1'], ['use the squares', 'one square from another'], ['a longer one', 'the sum and the product']]),
+  lateAll('ma.s21.08', 1, [35, 60, 75], [['the next line', 'the fact behind it', 'always true'], ['the missing piece', 'where it breaks'], ['end the claim', 'where a longer one breaks', 'a harder missing piece']]),
   lateAll('ma.s21.09', 1, [30, 70, 80], [['one angle again', 'fold it up'], ['an angle made of two', 'from two triangles'], ['a quarter turn or more', 'two that meet', 'tangents added']]),
   lateAll('ma.s21.10', 1, [45, 70, 80], [['double it', 'spot the double'], ['double it, past the first quarter', 'half of it'], ['half of a bigger one', 'undo the doubling', 'a shorter way']]),
   lateAll('ma.s21.11', 1, [35, 75, 100], [['get it alone', 'how many'], ['a square', 'factor it'], ['use an identity first', 'twice the angle']]),
