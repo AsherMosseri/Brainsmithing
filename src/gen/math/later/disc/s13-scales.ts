@@ -19,8 +19,8 @@ function readings(r: R, most: number): { i: number; hi: number; lo: number; k: n
   const [[a, x], [b, y]] = until(() => { const p = r.shuffle(LOUD).slice(0, 2).sort((c, d) => d[1] - c[1]); return p[0][1] - p[1][1] >= 20 && p[0][1] - p[1][1] <= 10 * most ? p : null })
   return { i, k: (x - y) / 10, hi: x * 10, lo: y * 10, a, b }
 }
-/** A line whose equal spaces multiply: `each` for a tick, a number on every second one. */
-const axis = (from: number, each: number, at: number): NumberLine => ({ kind: 'line', from: 0, to: 6, tick: [1, 1], show: [0, 2, 4, 6], names: [0, 2, 4, 6].map((t) => S(from * each ** t)), points: [{ at }] })
+/** A line whose equal spaces multiply: `each` for a tick, a number on every second one. By tens it's a little shorter, so that its long numbers stay apart. */
+const axis = (from: number, each: number, at: number): NumberLine => { const show = each === 10 ? [0, 2, 4] : [0, 2, 4, 6]; return { kind: 'line', from: 0, to: show.at(-1)!, tick: [1, 1], show, names: show.map((t) => S(from * each ** t)), points: [{ at }] } }
 
 const CLAIMS: readonly Claim[] = [
   ['A magnitude 6 quake shakes a recorder twice as much as a magnitude 3.', false, 'Three steps is 10 × 10 × 10, so it’s 1,000 times as much.'],
@@ -56,7 +56,7 @@ const S1312 = skill('ma.s13.12',
     },
     {
       kind: 'read the axis', at: [6, 0, 0], same: (v) => ['axis', v.a, v.e, v.t],
-      make: (r) => { const e = r.pick([10, 10, 10, 2, 3, 5]), a = r.pick(e === 10 ? [1, 2, 3, 5, 10] : [1, 2, 3, 5, 10, 4]), t = r.pick([1, 3, 5]); return a * e ** 6 > 9e6 && t === 5 && a > 5 ? { q: 'Every equal space on this axis multiplies by the same number. What number is at the point?', v: { a: 1, e, t }, num: e ** t, fig: axis(1, e, t) } : { q: 'Every equal space on this axis multiplies by the same number. What number is at the point?', v: { a, e, t }, num: a * e ** t, fig: axis(a, e, t) } },
+      make: (r) => { const e = r.pick([10, 10, 10, 2, 3, 5]), a = r.pick([1, 2, 3, 4, 5, 7, 10]), t = r.pick(e === 10 ? [1, 3] : [1, 3, 5]); return { q: 'Every equal space on this axis multiplies by the same number. What number is at the point?', v: { a, e, t }, num: a * e ** t, fig: axis(a, e, t) } },
       steps: ({ a, e, t }) => { const lo = a * e ** (t - 1), hi = a * e ** (t + 1); return [`From ${S(lo)} to ${S(hi)} is 2 spaces, and that multiplies by ${S(hi)} ÷ ${S(lo)} = ${e * e}.`, `So one space multiplies by ${e}, since ${e} × ${e} = ${e * e}.`, `${S(lo)} × ${e} = ${S(lo * e)}`] },
       slips: ({ a, e, t }) => { const lo = a * e ** (t - 1), hi = a * e ** (t + 1); return [...((lo + hi) % 2 ? [] : [[(lo + hi) / 2, 'That’s the middle by adding. Here equal spaces multiply.'] as [number, string]]), [hi - lo, 'That’s the gap between the two numbers. Look for what each space multiplies by.']] },
     },

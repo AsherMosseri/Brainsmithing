@@ -23,7 +23,7 @@ export const CHECK_SCALES: Readonly<Record<string, Checker>> = {
   'ma.s13.12': (prompt, pic, choices) => {
     const s = tidy(prompt), n = (re: RegExp): number[] => find(s, re).map(num)
     if (s.startsWith('Every equal space')) {
-      const shown = find(pic, /The numbers on it are ([\d,]+), ([\d,]+), ([\d,]+) and ([\d,]+), with 2 equal spaces/).map(num), [off, of] = find(pic, /The point is (\d+) spaces? to the right of ([\d,]+)\./).map(num), step = (Math.log10(shown[3]) - Math.log10(shown[0])) / 6
+      const shown = find(pic, /The numbers on it are (.+), with 2 equal spaces/)[0].split(/, (?=\d)| and /).map(num), [off, of] = find(pic, /The point is (\d+) spaces? to the right of ([\d,]+)\./).map(num), step = (Math.log10(shown.at(-1)!) - Math.log10(shown[0])) / (2 * (shown.length - 1))
       return near(10 ** (Math.log10(of) + off * step))
     }
     if (/ axis/.test(s) && s.startsWith('On a')) { const [a, b] = n(/between (\d+) and (\d+)\?/); return near(10 ** ((Math.log10(a) + Math.log10(b)) / 2)) }
