@@ -21,9 +21,10 @@ describe('the keypad for a length of time', () => {
 })
 
 describe('a power in a line of text', () => {
-  it('is drawn raised and said in words, and a square stays as it is', () => {
-    const html = renderToStaticMarkup(<MathText>{'3 × 10⁴ is not 40², and 10⁻³ or 10ⁿ'}</MathText>)
-    expect(html).toBe('3 × 10<sup aria-hidden="true">4</sup><span class="visually-hidden"> to the 4</span> is not 40², and 10<sup aria-hidden="true">−3</sup><span class="visually-hidden"> to the minus 3</span> or 10<sup aria-hidden="true">n</sup><span class="visually-hidden"> to the n</span>')
+  it('is drawn raised and said in words, and a line of squares stays as it is', () => {
+    const html = renderToStaticMarkup(<MathText>{'3 × 10⁴, 10⁻³ or 10ⁿ'}</MathText>)
+    expect(html).toBe('3 × 10<sup aria-hidden="true">4</sup><span class="visually-hidden"> to the 4</span>, 10<sup aria-hidden="true">−3</sup><span class="visually-hidden"> to the minus 3</span> or 10<sup aria-hidden="true">n</sup><span class="visually-hidden"> to the n</span>')
+    expect(renderToStaticMarkup(<MathText>40² + 2³ = 1,608</MathText>)).toBe('40² + 2³ = 1,608')
     expect(renderToStaticMarkup(<MathText>9.8 m/s²</MathText>)).toBe('9.8 m/s²')
   })
 })

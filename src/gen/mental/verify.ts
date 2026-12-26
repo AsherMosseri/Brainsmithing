@@ -90,7 +90,8 @@ function guess(p: Problem, steps: readonly Step[]): string[] {
   const by = said[2] === '%' ? (truth * Number(said[1])) / 100 : Number(said[1])
   if (!(truth > 0)) errs.push(`the truth is ${truth}`)
   if (Math.abs(v - truth) > 0.5 / 10 ** a.places + slack) errs.push(`value ${v} but the truth is ${truth}`)
-  if (a.exact === true !== (Math.abs(v - truth) <= slack)) errs.push('says it’s exact when it isn’t, or the other way round')
+  const same = Math.abs(v - truth) <= slack
+  if ((a.exact ?? false) !== same) errs.push('says it’s exact when it isn’t, or the other way round')
   if (lo > truth - by + slack || hi < truth + by - slack) errs.push(`${lo} to ${hi} turns away an answer within ${said[1]}${said[2]}`)
   if (lo < truth - 1.5 * by || hi > truth + 1.5 * by) errs.push(`${lo} to ${hi} is wider than within ${said[1]}${said[2]}`)
   const end = steps.findLast((s) => s.value)?.value

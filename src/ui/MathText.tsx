@@ -27,14 +27,14 @@ function useRender(needed: boolean): Render | null {
 const SMALL = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 /**
  * A power on a number, "10⁴": the app's fonts have small digits only up to 3,
- * so it's drawn as a raised 4 and said as "to the 4". A square or a cube stays
- * as it is, since every font has those and every screen reader says them.
+ * so it's drawn as a raised 4 and said as "to the 4". A line with only squares
+ * and cubes stays as it is, since every font has those and every screen reader says them.
  */
 function Powers({ text }: { text: string }) {
   const parts = text.split(/(?<=[\d)])(⁻?[⁰¹²³⁴-⁹]+|ⁿ)/u)
-  if (parts.length === 1) return <>{text}</>
+  if (parts.every((x, i) => i % 2 === 0 || x === '²' || x === '³')) return <>{text}</>
   return <>{parts.map((x, i) => {
-    if (i % 2 === 0 || x === '²' || x === '³') return x
+    if (i % 2 === 0) return x
     const n = [...x].map((c) => (c === 'ⁿ' ? 'n' : c === '⁻' ? '−' : SMALL.indexOf(c))).join('')
     return <Fragment key={i}><sup aria-hidden="true">{n}</sup><span className="visually-hidden"> to the {n.replace('−', 'minus ')}</span></Fragment>
   })}</>

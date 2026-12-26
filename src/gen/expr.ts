@@ -21,8 +21,8 @@ const fromSmall = (s: string) => Number([...s].map((c) => (c === '⁻' ? '-' : S
 
 const ONE = frac(1), TEN = frac(10)
 function power(x: Frac, n: number): Frac {
-  let v = ONE
-  for (let i = 0; i < Math.abs(n); i++) v = fmul(v, x)
+  // Lowest terms stay lowest when both parts are raised, so there's nothing to simplify.
+  const k = BigInt(Math.abs(n)), v = { p: x.p ** k, q: x.q ** k }
   return n < 0 ? fdiv(ONE, v) : v
 }
 /** Which power of ten this is; throws when it isn't one. */

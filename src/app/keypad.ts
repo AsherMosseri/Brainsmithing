@@ -24,7 +24,7 @@ export function press(raw: string, key: Key): string {
     case '/': return /^(\d+ )?\d+$/.test(body) && body !== '0' ? raw + key : raw
     // The gap in a mixed number: after its whole number, once.
     case ' ': return /^\d+$/.test(body) && body !== '0' ? raw + key : raw
-    case '.': return /[./ ]/.test(body) ? raw : sign + (body === '' ? '0.' : body + '.')
+    case '.': return /[./ :]/.test(body) ? raw : sign + (body === '' ? '0.' : body + '.')
     // The colon in a length of time, after its hours.
     case ':': return /^\d{1,3}$/.test(body) && !neg ? raw + key : raw
     default: {

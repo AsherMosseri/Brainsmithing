@@ -123,4 +123,15 @@ describe('shortcuts', () => {
     expect(actionFor({ key: '2' }, ctx)).toEqual({ do: 'choose', n: 2 })
     expect(actionFor({ key: 'Enter' }, ctx)).toEqual({ do: 'check' })
   })
+  it('takes a length of time, and a day by its letter or number, even with single-key shortcuts off', () => {
+    for (const single of [true, false]) {
+      const at = (key: string, input: Context['input'], target: unknown = body) => actionFor({ key, target }, { single, input })
+      expect([at('4', 'span'), at(':', 'span'), at(';', 'span'), at('Backspace', 'span')]).toEqual([{ do: 'type', key: '4' }, { do: 'type', key: ':' }, { do: 'type', key: ':' }, { do: 'type', key: 'del' }])
+      expect([at('.', 'span'), at('-', 'span'), at('/', 'span'), at(':', 'keypad'), at(':', 'fraction'), at(':', 'mixed')]).toEqual([null, null, null, null, null, null])
+      // From the Check button too, where focus goes after a choice.
+      expect([at('s', 'day'), at('T', 'day', el('BUTTON')), at('6', 'day')]).toEqual([{ do: 'day', key: 's' }, { do: 'day', key: 'T' }, { do: 'day', key: '6' }])
+      expect([at('7', 'day'), at('x', 'day'), at('s', 'day', el('INPUT'))]).toEqual([null, null, null])
+      expect(at('Enter', 'day')).toEqual({ do: 'check' })
+    }
+  })
 })
