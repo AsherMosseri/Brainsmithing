@@ -59,4 +59,4 @@ spoon | Necesito una [cuchara] para la sopa. | I need a spoon for the soup. | an
 
 ## What it leaves out
 
-Listening and speaking, `vosotros` and `vos` even to recognize, the past subjunctive as a lesson, texts over 110 words, poems and real newspapers.
+Listening (`docs/listening.md` has that) and speaking, `vosotros` and `vos` even to recognize, the past subjunctive as a lesson, texts over 110 words, poems and real newspapers.

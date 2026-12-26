@@ -1214,3 +1214,27 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **385. All of it was solved fresh twice, by readers who hadn't seen it.** 490 problems, and no key was wrong. What changed was the wording: lines that did two things at once were split, a few reasons that weren't true were put right, and story numbers that couldn't happen were changed. Two more simulated limits were then too close to luck. English beside math at ten minutes is now tried on 20 made-up learners, with the same limit, and someone who knows it all gets 260 light days to show it, since there are 60 more skills to check.
 
 **386. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. No second reader has worked through the new problems yet.
+
+## Spanish and Italian by ear
+
+**420. Listening is two pages of its own, Spanish by ear and Italian by ear,** 30 and 18 skills, under Languages. The Spanish and Italian pages have 56 and 24 lessons already, and theirs can be read without a sound. These can't, so a device with no voice is told before a lesson opens. How it works is in `docs/listening.md`.
+
+**421. Its skills are `hear.es.` and `hear.it.`.** `it.` is Italian's and takes everything that starts with it. Nothing in the engine changed: cards come back at 0.85, no plan reads them, and FOLD_VERSION stays 16.
+
+**422. Slower counts the same.** The plan said one replay at 0.75 speed, marked as helped. A device's voice at full speed isn't ordinary speech, so the mark would say little, and it would keep someone from the button when they need it. The first time is always at full speed, and nothing can be answered before it.
+
+**423. Hearing is what's judged, not spelling.** Capitals, marks, accents, letters that sound the same and digits for words never cost anything, and the right spelling is shown. The plan had accent slips count as writing errors. There's no writing score here for them to count in.
+
+**424. A verb typed without the accent that's heard is asked about.** `Hablo` for `habló` may be a slip of the ear or of the keyboard, and the page can't tell. So it says that both are words, and it's heard again. The same goes for `nono` and `nonno`, since a device's voice may not make a double letter plain. Typing an accent that isn't there is a miss.
+
+**425. What's typed gets two tries, and the first says only what kind of slip it was.** Going back to listen for "a small word" is the exercise. The Spanish page has one try because a model is on the screen by then. Here nothing is.
+
+**426. The words of a talk stay hidden until the last question about it.** Shown after the first, the other two would be reading. In a review a question on a talk may come alone.
+
+**427. No voice, no question.** With none in the language there's no lesson to open, only how to add one and what to read instead. A voice that fails takes its question off the screen. Neither, nor "I can't listen now", leaves anything in the log.
+
+**428. Among a device's voices, a small robot one comes after a real one from the same place, and a bigger download before both.** Apple's devices list "Eddy" and seven more like it ahead of "Paulina". This changes the voice for spelling and the Spanish page as well, where a device has both.
+
+**429. The Java lesson on telling the IMU how it sits has its title on the Lessons page.** It was left out of the list when the lesson came in, and a test was failing.
+
+**430. What hasn't been seen or heard.** No real voice has said any of it to anyone yet. Nobody has looked at it on a phone, and its browser tests were written without being run. No second reader has gone over the Spanish or the Italian.

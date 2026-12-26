@@ -135,8 +135,8 @@ export const SOUNDS: Unit = {
         Mio «nonno» ha ottant’anni. = My grandfather is eighty. # Someone who’s eighty is a ‹nonno›, not a ninth.
         w Mia nonna ha ottant’anni. | Mio nonno ha settant’anni.
         m My grandmother is eighty. | My grandfather is seventy. | My grandfather is ninety.
-        Abito al «nono» piano. = I live on the ninth floor. # A floor has a number: ‹nono›, ninth, with one n.
-        w Abito al primo piano. | Abito all’ottavo piano.
+        Oggi è il «nono» giorno di scuola. = Today is the ninth day of school. # A day has a number: ‹nono›, ninth, with one n.
+        w Oggi è il primo giorno di scuola. | Oggi è l’ultimo giorno di scuola.
         Questo anello è troppo «caro». = This ring is too expensive. # ‹Caro› is expensive, or dear. A ‹carro› is a cart.
         w Questo anello è troppo grande. | Quest’anno è troppo caro.
         m This ring is too big. | This ring is very dear to me. | This year is too expensive.

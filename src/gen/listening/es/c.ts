@@ -7,8 +7,8 @@ export const ENDINGS: Unit = {
   skills: [
     skill({
       id: 'hear.es.weight', title: 'Hablo or habló',
-      idea: 'Here only the weight moves. ‹Hablo›, with the weight on HA, is I speak. ‹Habló›, with the weight on the end, is he or she spoke. There’s no new sound to listen for. Ask which part is stronger and a little longer: the middle, or the very end. Type the accent when the end is strong.',
-      hint: 'Which part of the verb is stronger, the middle or the end?',
+      idea: 'Here only the weight moves. ‹Hablo›, with the weight on HA, is I speak. ‹Habló›, with the weight on the end, is he or she spoke. There’s no new sound to listen for. Ask which beat is stronger and a little longer: the last one, or the one before it. When it’s the last, type its accent.',
+      hint: 'Which beat of the verb is strongest, the last one or the one before it?',
       examples: ['Viajo en tren. = I travel by train.', 'Viajó en tren. = He or she traveled by train.'],
       lines: `
         «Trabajo» en una panadería. = I work at a bakery. # tra-BA-jo: the weight is in the middle, so it’s I, and now.
@@ -69,8 +69,8 @@ export const ENDINGS: Unit = {
     }),
     skill({
       id: 'hear.es.hable', title: 'Hable or hablé',
-      idea: '‹Hablé›, strong at the end, is I spoke. ‹Hable›, strong in the middle, is a polite “speak,” said to ‹usted›. It’s also what follows ‹quiero que›: I want someone to speak. So listen for the weight, and then for what stands in front. A ‹que› just before it is a good clue.',
-      hint: 'Strong at the end is I did it. Strong in the middle asks for it.',
+      idea: '‹Hablé›, strong at the end, is I spoke. ‹Hable›, strong before the end, is a polite “speak,” said to ‹usted›. It’s also what follows ‹quiero que›: I want someone to speak. So listen for the weight, and then for what stands in front. A ‹que› just before it is a good clue.',
+      hint: 'Strong at the end is I did it. Strong before the end asks for it.',
       examples: ['Tome asiento, por favor. = Have a seat, please.', 'Tomé un taxi. = I took a taxi.'],
       lines: `
         «Hable» más despacio, por favor. = Speak more slowly, please. # HA-ble, to someone you call ‹usted›.
@@ -83,7 +83,7 @@ export const ENDINGS: Unit = {
         m I waited a moment in the waiting room. | They’re waiting in the waiting room. | I’ll be in the waiting room in a moment.
         «Esperé» casi una hora. = I waited almost an hour. # es-pe-RÉ. Nobody asks someone to wait almost an hour.
         w Espere casi una hora. | Esperó casi una hora.
-        Quiero que «entre» primero mi abuela. = I want my grandmother to go in first. # After ‹quiero que›, ‹entre›, strong in the middle.
+        Quiero que «entre» primero mi abuela. = I want my grandmother to go in first. # After ‹quiero que›, ‹entre›: EN-tre, strong at the start.
         m I went in before my grandmother. | My grandmother wants to go in first. | My grandmother went in first.
         «Firmé» los papeles esta mañana. = I signed the papers this morning. # fir-MÉ.
         w Firme los papeles esta mañana. | Firmó los papeles esta mañana.

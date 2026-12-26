@@ -63,4 +63,4 @@ Two limits of the plain judge to know when adding a question:
 
 ## What it leaves out
 
-Hearing and saying it: there's no sound, so doubles and the beat are told in letters. The past with «mangiavo», the future, «ci» and «ne», pronouns together, the subjunctive, and «Loro» as a polite you.
+Hearing it, which has a page of its own (`docs/listening.md`), and saying it. There's no sound here, so doubles and the beat are told in letters. The past with «mangiavo», the future, «ci» and «ne», pronouns together, the subjunctive, and «Loro» as a polite you.

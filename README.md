@@ -3,7 +3,7 @@
 A personal learning app: short daily sessions that mix quick brain games with
 short deep dives, and pick the work for you. Mental math and math came first, then
 English, reading, writing, a word of the day, spelling and a daily fact. Java, for a
-robotics team, Spanish, reading in Spanish, Italian, how computers work, money, business,
+robotics team, Spanish, reading in Spanish, Italian, both of them by ear, how computers work, money, business,
 everyday skills, speaking and people, clear thinking, geography, maps and flags, history,
 biology, chemistry, physics, engineering and the SAT each have a page of lessons, opened
 from Today and never part of the daily session.
