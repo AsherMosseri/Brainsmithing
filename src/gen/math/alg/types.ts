@@ -97,6 +97,12 @@ export type MathForm =
   | 'vector'
   /** A place by its distance and angle in radians: (2, π/3). Any pair for the same place is right. */
   | 'polar'
+  /** What a limit is: a number, ∞, −∞, or "does not exist". */
+  | 'limit'
+  /** A function of x however it's put together, its arithmetic done: a derivative. */
+  | 'rule'
+  /** The same, plus C: any function with the right derivative. */
+  | 'antiderivative'
 
 export interface MathAnswer {
   kind: 'math'
@@ -115,3 +121,4 @@ export type MathFix =
   | 'positive' | 'as-exponent' | 'as-power' | 'one-power' | 'radical' | 'rationalize' | 'as-root' | 'scientific' | 'vertex' | 'isolate' | 'inequality'
   | 'point' | 'triple' | 'one-line' | 'one-way' | 'equation' | 'slope-int' | 'point-slope' | 'standard-line' | 'region' | 'isolate-y' | 'circle' | 'curve' | 'one-fraction' | 'quotient' | 'exact' | 'complex'
   | 'trig' | 'vector' | 'polar' | 'one-log' | 'logs' | 'log-value' | 'log-base' | 'log-eq' | 'power-eq' | 'exact-log' | 'span' | 'open-end'
+  | 'which-way' | 'plus-c'

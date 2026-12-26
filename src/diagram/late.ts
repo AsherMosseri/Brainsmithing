@@ -39,6 +39,8 @@ export function netKit(): NetKit {
 
 /** Curves by their rules, and synthetic division's rows (plots.ts). */
 export interface PlotKit {
+  /** What's shaded under the curves. */
+  under(s: Sketch, d: Grid, to: (p: At) => XY): void
   draw(s: Sketch, d: Grid, to: (p: At) => XY, small: boolean): void
   words(d: Grid, place: (p: At) => string): string[]
   layout(s: Sketch, d: Synthetic): void

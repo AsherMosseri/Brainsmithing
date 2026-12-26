@@ -41,7 +41,7 @@ const kids = (x: Ex): Ex[] => {
     case 'prod': case 'rel': case 'list': case 'pair': case 'vec': return x.xs
     case 'frac': return [x.a, x.b]
     case 'pow': return [x.x, x.e]
-    case 'root': case 'par': case 'abs': case 'trig': case 'deg': case 'sigma': return [x.x]
+    case 'root': case 'par': case 'abs': case 'trig': case 'deg': case 'sigma': case 'lim': case 'int': case 'deriv': case 'prime': return [x.x]
     case 'log': return [x.b, x.x]
     case 'span': return x.xs
     case 'mat': return x.rows.flat()

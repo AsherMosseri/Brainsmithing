@@ -5,6 +5,7 @@
 // The notation is what a careful person would type: 3x^2 − 5x + 1, (x + 1)/(x − 2),
 // √(2x), 4th root of (x^3), |x − 3| = 7, x = 3 or x = −5. A slash joins only
 // what touches it, so (3/4)x and (3x)/4 say which is meant. "2 1/2" is a mixed number.
+// Calculus is written in words: limit as x goes to 3 of (x + 1), integral from 0 to 2 of (3x^2) dx.
 
 export type Rel = '=' | '<' | '>' | '≤' | '≥'
 export type Sign = '+' | '−' | '±'
@@ -33,6 +34,14 @@ export type Ex =
   | { k: 'mat'; rows: Ex[][] }
   /** sum from k = 1 to 5 of (3k + 2); its last number can be ∞, written "infinity". */
   | { k: 'sigma'; v: string; from: Ex; to: Ex; x: Ex }
+  /** limit as x goes to 3 of (x^2 − 9)/(x − 3), from one side or both. */
+  | { k: 'lim'; v: string; to: Ex; side?: 'left' | 'right'; x: Ex }
+  /** integral from 1 to 3 of (2x) dx, or with no ends. */
+  | { k: 'int'; v: string; ends?: [Ex, Ex]; x: Ex }
+  /** d/dx (x^3). */
+  | { k: 'deriv'; v: string; x: Ex }
+  /** f' in f'(x): the derivative of a function with a name. */
+  | { k: 'prime'; x: Ex }
   /** sin x, cos(2x), arctan(1): a trig function of an angle, in radians unless it has a degree sign. sin^2 x is a power of one. */
   | { k: 'trig'; f: Trig; x: Ex }
   /** A vector by its parts: ⟨3, −4⟩. */
@@ -54,15 +63,16 @@ export const TRIGS = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'arcsin', 'arcco
 export type Trig = (typeof TRIGS)[number]
 const isTrig = (t: string | undefined): t is Trig => (TRIGS as readonly (string | undefined)[]).includes(t)
 
-export const NO_SOLUTION = 'no solution', ALL_REALS = 'all real numbers', EVERY_POINT = 'every point on the line', UNDEFINED = 'undefined'
+export const NO_SOLUTION = 'no solution', ALL_REALS = 'all real numbers', EVERY_POINT = 'every point on the line', UNDEFINED = 'undefined', NO_LIMIT = 'does not exist'
 /** Answers with a button of their own, in place of anything typed. */
-export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS, EVERY_POINT, UNDEFINED])
+export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS, EVERY_POINT, UNDEFINED, NO_LIMIT])
 
 // ---------- reading ----------
 
 const ORDINAL = /^(square|cube|\d+(?:st|nd|rd|th)) root of(?= )/
 const SIGMA = /^sum from ([a-z]) = (\S+) to (\S+) of(?= )/
-const TOKEN = /^(?:and\b|not\b|mod\b|(?:(?:arc)?(?:sin|cos|tan)|csc|sec|cot)(?![a-zA-Z])|log(?![a-z])|ln(?![a-z])|infinity\b|∞|_|\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπθ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥≡,;°[\]{}⟨⟩])/
+const LIMIT = /^limit (?:from the (left|right) )?as ([a-z]) goes to (\S+) of(?= )/, INTEGRAL = /^integral (?:from (\S+) to (\S+) )?of(?= )/
+const TOKEN = /^(?:d\/d[a-z]\b|and\b|not\b(?= ?[A-Z(n])|mod\b|(?:(?:arc)?(?:sin|cos|tan)|csc|sec|cot)(?![a-zA-Z])|log(?![a-z])|ln(?![a-z])|infinity\b|∞|_|\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπθ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥≡,;°[\]{}⟨⟩'])/
 const SAME: Record<string, string> = { infinity: '∞', '-': '−', '*': '×', '<=': '≤', '>=': '≥' }
 const RELS = new Set(['=', '<', '>', '≤', '≥'])
 
@@ -83,7 +93,7 @@ function tokens(src: string): Tok[] {
       s = s.slice(root[0].length)
       continue
     }
-    const series = SIGMA.exec(s)
+    const series = SIGMA.exec(s) ?? LIMIT.exec(s) ?? INTEGRAL.exec(s)
     if (series) { out.push({ t: series[0], gap }); s = s.slice(series[0].length); continue }
     const m = TOKEN.exec(s)
     if (!m) throw new Error(`can't read "${src}" at "${s}"`)
@@ -136,8 +146,11 @@ export function parse(src: string): Ex {
       if (rows.some((r) => r.length !== rows[0].length)) throw new Error(`rows of different lengths in "${src}"`)
       return { k: 'mat', rows }
     }
-    const series = SIGMA.exec(`${t} `)
-    if (series) { const end = (x: string): Ex => (x === 'infinity' ? { k: 'sym', s: '∞' } : parse(x)); return { k: 'sigma', v: series[1], from: end(series[2]), to: end(series[3]), x: product() } }
+    const series = SIGMA.exec(`${t} `), end = (x: string): Ex => (x === 'infinity' ? { k: 'sym', s: '∞' } : parse(x)), limit = LIMIT.exec(`${t} `), integral = INTEGRAL.exec(`${t} `)
+    if (limit) return { k: 'lim', v: limit[2], to: end(limit[3]), ...(limit[1] ? { side: limit[1] as 'left' | 'right' } : {}), x: product() }
+    if (integral) { const x = bareOnce(atom()); need('d'); return { k: 'int', v: take() ?? '', ...(integral[1] ? { ends: [end(integral[1]), end(integral[2])] as [Ex, Ex] } : {}), x } }
+    if (t.startsWith('d/d')) return { k: 'deriv', v: t[3], x: bareOnce(atom()) }
+    if (series) { return { k: 'sigma', v: series[1], from: end(series[2]), to: end(series[3]), x: product() } }
     if (isTrig(t)) {
       // sin^2 x is (sin x)^2, and sin^(−1) x is arcsin x.
       const sup = peek(), e = sup === '²' || sup === '³' ? (take(), num(sup === '²' ? 2 : 3)) : sup === '^' ? (take(), bareOnce(peek() === '−' ? (take(), { k: 'sum', xs: [{ sign: '−', x: atom() }] }) : atom())) : null
@@ -162,6 +175,7 @@ export function parse(src: string): Ex {
     for (;;) {
       const t = peek()
       if (t === '°') { take(); x = { k: 'deg', x }; continue }
+      if (t === "'") { take(); x = { k: 'prime', x }; continue }
       if (t === '²' || t === '³') { take(); x = { k: 'pow', x, e: num(t === '²' ? 2 : 3) } } else if (t === '^') {
         take()
         if (peek() === '−') { take(); x = { k: 'pow', x, e: { k: 'sum', xs: [{ sign: '−', x: atom() }] } } } else x = { k: 'pow', x, e: bareOnce(atom()) }
@@ -173,7 +187,7 @@ export function parse(src: string): Ex {
     while (peek() === '/') { take(); x = { k: 'frac', a: bareOnce(x), b: bareOnce(power()) } }
     return x
   }
-  const starts = (t: string | undefined) => t !== undefined && (/^(\d|[a-zA-Zπθ?∞]$|√|\(|\[|⟨|root|log$|ln$|sum from)/.test(t) || isTrig(t) || (t === '|' && bars === 0))
+  const starts = (t: string | undefined) => t !== undefined && (/^(\d|[a-zA-Zπθ?∞]$|√|\(|\[|⟨|root|log$|ln$|sum from|limit |integral |d\/d)/.test(t) || isTrig(t) || (t === '|' && bars === 0))
   const product = (): Ex => {
     const xs = [factor()], ops: Times[] = []
     for (;;) {
@@ -235,6 +249,10 @@ export function write(x: Ex): string {
     case 'sym': return x.s === '∞' ? 'infinity' : x.s
     case 'mat': return `[${x.rows.map((r) => r.map(write).join(', ')).join('; ')}]`
     case 'sigma': return `sum from ${x.v} = ${write(x.from)} to ${write(x.to)} of ${wrap(x.x, x.x.k !== 'sum')}`
+    case 'lim': return `limit ${x.side ? `from the ${x.side} ` : ''}as ${x.v} goes to ${write(x.to)} of ${wrap(x.x, x.x.k !== 'sum')}`
+    case 'int': return `integral ${x.ends ? `from ${write(x.ends[0])} to ${write(x.ends[1])} ` : ''}of (${write(x.x)}) d${x.v}`
+    case 'deriv': return `d/d${x.v} (${write(x.x)})`
+    case 'prime': return `${wrap(x.x, simple(x.x))}'`
     case 'trig': return x.f + argument(x.x)
     case 'vec': return `⟨${x.xs.map(write).join(', ')}⟩`
     case 'deg': return `${wrap(x.x, simple(x.x))}°`
@@ -271,7 +289,7 @@ const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 =
 /** 12000 as 12,000; the digits after a point stay as they are. */
 const grouped = (s: string, comma: string) => { const [w, part] = s.split('.'); return w.replace(/\B(?=(\d{3})+(?!\d))/g, comma) + (part === undefined ? '' : `.${part}`) }
 /** For reading as text: small 2s and 3s raised, other powers left as x^5 (the fonts have no higher ones), commas in long numbers, and words where the fonts have no sign. */
-export const pretty = (s: string): string => s.replace(/[{}]/g, '').replace(/ ≡ /g, ' is the same as ').replace(/\^([23])(?![\d.])/g, (_, n: string) => (n === '2' ? '²' : '³')).replace(/\d+(\.\d+)?/g, (n) => grouped(n, ','))
+export const pretty = (s: string): string => s.replace(/[{}]/g, '').replace(/ ≡ /g, ' is the same as ').replace(/\b(?=limit (?:as|from the) |integral (?:from|of) )/g, 'the ').replace(/'/g, '’').replace(/\^([23])(?![\d.])/g, (_, n: string) => (n === '2' ? '²' : '³')).replace(/\d+(\.\d+)?/g, (n) => grouped(n, ','))
 
 const REL_TEX: Record<Rel, string> = { '=': '=', '<': '<', '>': '>', '≤': '\\le ', '≥': '\\ge ' }
 const TIMES_TEX: Record<Times, string> = { '': '', '×': '\\times ', '·': '\\cdot ', '÷': '\\div ' }
@@ -296,6 +314,10 @@ export function tex(x: Ex, small = false): string {
     case 'sym': return symTex(x.s)
     case 'mat': return `\\begin{bmatrix}${x.rows.map((r) => r.map((t) => tex(t, true)).join('&')).join('\\\\')}\\end{bmatrix}`
     case 'sigma': return `{\\displaystyle\\sum_{${x.v}=${tex(x.from, true)}}^{${tex(x.to, true)}}}${texWrap(x.x, x.x.k !== 'sum', small)}`
+    case 'lim': return `{\\displaystyle\\lim_{${x.v}\\to ${tex(x.to, true)}${x.side ? `^{${x.side === 'left' ? '-' : '+'}}` : ''}}}${texWrap(x.x, x.x.k !== 'sum', small)}`
+    case 'int': return `{\\displaystyle\\int${x.ends ? `_{${tex(x.ends[0], true)}}^{${tex(x.ends[1], true)}}` : ''}}${texWrap(x.x, x.x.k !== 'sum', small)}\\,d${x.v}`
+    case 'deriv': return `${f}{d}{d${x.v}}${fence(x.x, '(', ')', small)}`
+    case 'prime': return `${texWrap(x.x, simple(x.x), small)}'`
     case 'trig': return `\\${x.f} ${texWrap(x.x, lone(x.x), small)}`
     case 'vec': return `${x.xs.some(tall) ? '\\left' : ''}\\langle ${x.xs.map((t) => tex(t, small)).join(',\\,')}${x.xs.some(tall) ? '\\right' : ''}\\rangle `
     case 'log': return `\\${logName(x.b, (b) => `_{${tex(b, true)}}`)}${fence(x.x, '(', ')', small)}`

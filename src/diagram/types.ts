@@ -55,10 +55,16 @@ export interface Grid {
   /** The part of the grid on these sides of the lines (by place in the list), shaded: where all of them hold. */
   shade?: [number, 'above' | 'below' | 'left' | 'right'][]
   runs?: Run[]
+  /** Its straight pieces said in fewer words, for a graph with holes and jumps. */
+  brief?: true
   /** The curve y = a(x − h)² + k. */
   curve?: { a: number; h: number; k: number }
   /** Other curves, all in squares from the origin (plots.ts). */
   plots?: Plot[]
+  /** Shaded bars side by side, standing on the axis across: where the first starts, how wide each is and how tall, a negative one hanging down. */
+  bars?: { from: number; wide: number; tall: number[] }
+  /** The part between the first two plots, or between the only one and the axis across, shaded from one x to another. */
+  fill?: At
   /** Trig functions' graphs (turns.ts). */
   waves?: Wave[]
   /** Ovals and hyperbolas. */

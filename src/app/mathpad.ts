@@ -8,7 +8,7 @@
 // Typing straight through works as it reads: in x^2+5 the plus leaves the
 // power, and in (x+1)/(x+2)+3 the second plus leaves the fraction.
 
-import { ALL_REALS, EVERY_POINT, NO_SOLUTION, pretty, TRIGS, tryParse, UNDEFINED, write } from '../gen/math/alg/expr.ts'
+import { ALL_REALS, EVERY_POINT, NO_LIMIT, NO_SOLUTION, pretty, TRIGS, tryParse, UNDEFINED, write } from '../gen/math/alg/expr.ts'
 import type { MathAnswer, MathForm } from '../gen/math/alg/types.ts'
 
 /** A character, or a template: a fraction's top and bottom, what's under a root, a power's exponent, a log's base (none is 10), a matrix's boxes (row by row, so many across) or a vector's. A trig function is one string, "sin", and what's typed of its name so far is "~si". */
@@ -46,8 +46,8 @@ const isStart = (n: Node | undefined) => n === undefined || n === '(' || n === '
 
 // ---------- trig functions ----------
 
-/** Among an item's letters, these stand for the trig keys: all six, or only sine and cosine. */
-export const SIX = 'ƒ', TWO = '∿'
+/** Among an item's letters, these stand for the trig keys: all six, or only sine and cosine. The third is for ln alone. */
+export const SIX = 'ƒ', TWO = '∿', NATURAL = 'ℓ'
 const FNS = new Set<Node | undefined>(TRIGS)
 const isFn = (n: Node | undefined): n is string => FNS.has(n)
 const TYPED = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'sqrt'] as const
@@ -425,11 +425,11 @@ const keyOf = (key: MathKey): PadKey => ({ key, name: NAMES[key] ?? key })
 const SIGNS: readonly MathKey[] = ['<', '>', '≤', '≥'], LOGS: readonly MathKey[] = ['log', 'ln']
 export const PAD_EXTRAS: Partial<Record<MathForm, readonly MathKey[]>> = {
   inequality: SIGNS, solutions: [',', '±'], scientific: ['×'], set: [','], pair: [','], system: [','], points: [','], vector: [','], polar: [','], wave: ['='],
-  line: ['='], 'slope-int': ['='], 'point-slope': ['='], 'standard-line': ['='], circle: ['='], curve: ['='], 'one-log': LOGS, logs: LOGS, 'log-base': LOGS, 'log-solutions': [...LOGS, ','], 'log-eq': [...LOGS, '='], 'power-eq': ['='], span: ['∪', '[', ']', '∞', ','], between: [...SIGNS, 'or'], region: SIGNS, 'region-y': SIGNS, interval: [...SIGNS, 'or'], 'interval-any': [...SIGNS, 'or'],
+  line: ['='], 'slope-int': ['='], 'point-slope': ['='], 'standard-line': ['='], circle: ['='], curve: ['='], 'one-log': LOGS, logs: LOGS, 'log-base': LOGS, 'log-solutions': [...LOGS, ','], 'log-eq': [...LOGS, '='], 'power-eq': ['='], span: ['∪', '[', ']', '∞', ','], limit: ['∞'], between: [...SIGNS, 'or'], region: SIGNS, 'region-y': SIGNS, interval: [...SIGNS, 'or'], 'interval-any': [...SIGNS, 'or'],
 }
 /** Answers that aren't typed: always there for a kind of question that can have them, so they give nothing away. */
 const WORDS: Partial<Record<MathForm, readonly string[]>> = {
-  solutions: [NO_SOLUTION], points: [NO_SOLUTION], solution: [NO_SOLUTION, ALL_REALS], 'interval-any': [NO_SOLUTION, ALL_REALS], system: [NO_SOLUTION, EVERY_POINT], slope: [UNDEFINED], 'exact-value': [UNDEFINED],
+  solutions: [NO_SOLUTION], points: [NO_SOLUTION], solution: [NO_SOLUTION, ALL_REALS], 'interval-any': [NO_SOLUTION, ALL_REALS], system: [NO_SOLUTION, EVERY_POINT], slope: [UNDEFINED], 'exact-value': [UNDEFINED], limit: [NO_LIMIT],
 }
 export const wordsFor = (a: MathAnswer): readonly string[] => WORDS[a.form] ?? []
 
@@ -441,7 +441,7 @@ export const wordsFor = (a: MathAnswer): readonly string[] => WORDS[a.form] ?? [
  * the places of the parentheses, the power and the root.
  */
 export function padKeys(letters: string, extras: readonly MathKey[]): { more: PadKey[]; keys: PadKey[] } {
-  const named = (l: string): readonly MathKey[] => (l === SIX ? ['sin', 'cos', 'tan', 'csc', 'sec', 'cot'] : l === TWO ? ['sin', 'cos'] : [l])
+  const named = (l: string): readonly MathKey[] => (l === SIX ? ['sin', 'cos', 'tan', 'csc', 'sec', 'cot'] : l === TWO ? ['sin', 'cos'] : l === NATURAL ? ['ln'] : [l])
   const also = [...[...letters].slice(1).flatMap(named), ...extras].map(keyOf), few = also.length <= 2
   const [one, two] = few ? also : []
   const k = keyOf, minus = { key: '−', name: 'Minus' }

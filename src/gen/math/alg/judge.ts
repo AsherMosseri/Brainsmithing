@@ -11,6 +11,7 @@ import { complexFix, matrixFix, sameMatrix } from './matrix.ts'
 import { judgeSaid, LOG_FORMS, logFix, samelySaid, solutionFix } from './logs.ts'
 import { judgePlane, samePlane, PLANE_FORMS } from './plane.ts'
 import { judgeTurn, sameTurn, TURN_FORMS } from './turns.ts'
+import { CALCULUS_FORMS, judgeCalculus, sameCalculus } from './calculus.ts'
 import { quotientFix, rationalFix } from './rational.ts'
 import type { MathAnswer, MathFix, MathForm } from './types.ts'
 
@@ -64,6 +65,8 @@ export const FIX_NOTES: Readonly<Record<MathFix, string>> = {
   trig: 'Right value. Now simplify it until it’s as short as it goes.',
   vector: 'Right numbers. Now write them as a vector, one in each place.',
   polar: 'Right place. Now use a distance above 0, and an angle from 0 up to 2π.',
+  'which-way': 'Right, it never settles on a number. Now say which way it goes: ∞ or −∞.',
+  'plus-c': 'Right so far. Now add C, since any constant could be on the end.',
   exact: 'That’s about the right size. Now give it exactly, with the root or the π left in.',
 }
 
@@ -215,6 +218,7 @@ function nearSet(a: MathAnswer, resp: string): boolean {
 export function judge(a: MathAnswer, resp: string): Verdict {
   if (PLANE_FORMS.has(a.form)) return judgePlane(a, resp.trim())
   if (TURN_FORMS.has(a.form)) { const v = judgeTurn(a, resp.trim()), x = tryParse(resp), w = tryParse(a.text); return v === 'wrong' && a.exact && x && w && isClose(x, w) ? 'exact' : v }
+  if (CALCULUS_FORMS.has(a.form)) { const v = judgeCalculus(a, resp.trim()), x = tryParse(resp), w = tryParse(a.text); return v === 'wrong' && a.exact && x && w && isClose(x, w) ? 'exact' : v }
   if (a.form === 'solutions' || a.form === 'solution' || a.form === 'set' || a.form === 'log-solutions') return judgeSolutions(a, resp.trim())
   const typed = tryParse(resp)
   if (!typed) return 'wrong'
@@ -253,6 +257,7 @@ const withoutLead = (x: Ex): Ex => (x.k === 'rel' && x.ops.length === 1 && x.ops
 export function sameAnswer(a: MathAnswer, resp: string, other: string): boolean {
   if (PLANE_FORMS.has(a.form)) return samePlane(a, resp, other)
   if (TURN_FORMS.has(a.form)) return sameTurn(a, resp, other)
+  if (CALCULUS_FORMS.has(a.form)) return sameCalculus(a, resp, other)
   if (a.form === 'solutions' || a.form === 'solution' || a.form === 'set' || a.form === 'log-solutions') return matchSet({ ...a, text: other }, resp) === 'all'
   const x = tryParse(resp), y = tryParse(other)
   if (!x || !y) return false

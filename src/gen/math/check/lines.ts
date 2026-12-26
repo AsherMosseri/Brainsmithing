@@ -9,6 +9,7 @@ import { lineOf, sameCurve, sameLine, sameRegion, spansOf } from '../alg/plane.t
 import { fadd, fcmp, fdiv, feq, fneg, frac, plainFrac, type Frac } from '../../frac.ts'
 import { crossing, exactly, holds as trueAt, valueAt } from './algebra.ts'
 import { allowed } from './plane.ts'
+import { isCalculus, trueOfCalculus } from './calculus.ts'
 import { trueOfMatrices } from './matrix.ts'
 import type { Problem } from '../types.ts'
 import { valueOf } from '../build.ts'
@@ -20,6 +21,7 @@ export function falseAlgebra(line: string, p: Problem, all: readonly string[] = 
   for (const piece of pieces(line)) {
     if (!('math' in piece)) continue
     if (FORMULAS.has(piece.math) || (p.answer.kind === 'choice' && p.answer.text === `\`${piece.math}\``) || (/ = /.test(piece.math) && mathOf(p).includes(piece.math))) continue
+    if (p.tech.startsWith('ma.s25') && isCalculus(piece.math)) { if (!trueOfCalculus(piece.math, p)) out.push(`a false line: \`${piece.math}\``); continue }
     const ways = ruled(piece.math, p).map(tryParse)
     if (ways.some((x) => !x)) { out.push(`can't read \`${piece.math}\``); continue }
     if (!ways.some((x) => (x!.k === 'list' ? x!.xs : [x!]).every((y) => y.k !== 'rel' || trueOfMatrices(y, `${p.math ?? ''}${p.answer.kind === 'math' && p.answer.form === 'matrix' ? ` \`X = ${p.answer.text}\`` : ''}`) || holds(y, p) || fits(y, p, x!) || (found !== null && truthAt(y, found))))) out.push(`a false line: \`${piece.math}\``)

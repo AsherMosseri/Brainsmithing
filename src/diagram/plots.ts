@@ -62,6 +62,14 @@ export function crossingsOf(g: Pick<Grid, 'x' | 'y'>, p: Plot, from = g.x[0], to
 export const meetsAxis = (g: Pick<Grid, 'x' | 'y'>, p: Plot): { x: number; through: boolean }[] =>
   crossingsOf(g, p).filter(([, y]) => y === 0).map(([x]) => ({ x, through: heightAt(p, x - 1e-3) * heightAt(p, x + 1e-3) < 0 }))
 
+/** The bars, or the part between two curves, under the grid's lines. */
+function under(s: Sketch, d: Grid, to: (p: At) => XY) {
+  if (d.bars) { const { from, wide, tall } = d.bars; tall.forEach((h, i) => { const [a, b] = [from + i * wide, from + (i + 1) * wide]; if (h) s.path([[a, 0], [a, h], [b, h], [b, 0]].map((p) => to(p as At)), { ink: 'thin', fill: 'shade' }) }) }
+  if (!d.fill) return
+  const [p, q] = d.plots ?? [], [a, b] = d.fill, n = Math.round((b - a) * 12), xs = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
+  s.path([...xs.map((x): At => [x, heightAt(p, x)]), ...xs.toReversed().map((x): At => [x, q ? heightAt(q, x) : 0])].map(to), { ink: null, fill: 'shade' })
+}
+
 function draw(s: Sketch, d: Grid, to: (p: At) => XY, small: boolean) {
   for (const p of d.plots ?? []) {
     for (const piece of piecesOf(d, p)) {
@@ -83,8 +91,13 @@ function some(ps: readonly At[], most: number): At[] {
 function words(d: Grid, place: (p: At) => string): string[] {
   // “Goes through the origin”, where a point is “at the origin”.
   const through = (p: At) => place(p).replace(/^at /, '')
-  return (d.plots ?? []).flatMap((p, i, all) => {
-    const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `Curve ${i + 1}` : 'A curve', most = many ? 2 : 4
+  const side = (x: number) => (x ? `${Math.abs(x)} square${Math.abs(x) === 1 ? '' : 's'} ${x > 0 ? 'right' : 'left'} of the origin` : 'the origin'), b = d.bars
+  const shaded = [
+    ...(b ? [`${b.tall.length} shaded bars stand side by side on the horizontal axis, each ${b.wide} ${b.wide === 1 ? 'square' : 'squares'} wide. The first starts ${b.from ? side(b.from) : 'at the origin'}. In squares, they are, left to right: ${b.tall.map((h) => (h < 0 ? `${-h} down` : h ? `${h} up` : 'flat')).join('; ')}.`] : []),
+    ...(d.fill ? [`The part between ${(d.plots ?? []).length > 1 ? 'the two graphs' : 'the graph and the horizontal axis'} is shaded, from ${side(d.fill[0])} to ${side(d.fill[1])}.`] : []),
+  ]
+  return [...(d.plots ?? []).flatMap((p, i, all) => {
+    const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `${p.f === 'poly' && p.top.length < 3 ? 'Line' : 'Curve'} ${i + 1}` : p.f === 'poly' && p.top.length < 3 ? 'A straight line' : 'A curve', most = many ? 2 : 4
     const holes = p.f === 'ratio' ? p.holes ?? [] : [], hole = holes.map((h) => ` It has an open circle, a hole, ${place(h)}.`).join('')
     const said = pieces.map((x, j) => {
       const on = some(crossingsOf(d, p, x.path[0][0], x.path.at(-1)![0]).filter((q) => !holes.some((h) => h[0] === q[0])), j && d.lines ? 1 : most), ends = [x.path[0], x.path.at(-1)!].map(([a, b]): At => [Math.round(a) + 0, Math.round(b) + 0])
@@ -96,7 +109,7 @@ function words(d: Grid, place: (p: At) => string): string[] {
     const meets = p.f === 'poly' ? meetsAxis(d, p).filter((m) => !m.through) : []
     const bend = p.f === 'root' && p.n === 3 ? ` It is steepest as it goes through ${through([p.h, p.k])}.` : ''
     return [`${line}${hole}${bend}${meets.length ? ` It touches the horizontal axis without crossing it ${meets.map((m) => place([m.x, 0]).replace(', level with it', '')).join(' and ')}.` : ''}`]
-  })
+  }), ...shaded]
 }
 
 // ---------- synthetic division ----------
@@ -111,4 +124,4 @@ function layout(s: Sketch, d: Synthetic) {
 const cells = (xs: readonly string[]) => xs.filter((x) => x).join(', ')
 const layoutWords = (d: Synthetic): string => `A synthetic division. The number outside, on the left, is ${d.by}. The top row: ${cells(d.top)}. The row under it, starting below the second number: ${cells(d.mid)}. The bottom row, under the line: ${cells(d.low)}.`
 
-export const PLOTS: PlotKit = { draw, words, layout, layoutWords }
+export const PLOTS: PlotKit = { under, draw, words, layout, layoutWords }

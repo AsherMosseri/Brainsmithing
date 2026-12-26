@@ -41,6 +41,7 @@ function plane(s: Sketch, d: Grid) {
   const [x0, x1] = d.x, [y0, y1] = d.y, small = s.full < WIDTH, k = Math.min(s.w / (x1 - x0), s.h / (y1 - y0)), at = (x: number, y: number): XY => [(x - x0) * k, (y1 - y) * k]
   const to = (p: readonly [number, number]) => at(p[0], p[1]), [wx, wy] = d.worth ?? [1, 1], [ex, ey] = small ? [4, 4] : d.every ?? [2, 2]
   if (d.shade) s.path(shaded(d).map(to), { ink: null, fill: 'shade' })
+  if (d.bars || d.fill) plotKit().under(s, d, to)
   for (let x = x0; x <= x1; x++) s.line(at(x, y0), at(x, y1), 'soft')
   for (let y = y0; y <= y1; y++) s.line(at(x0, y), at(x1, y), 'soft')
   s.line(at(x0, 0), at(x1, 0), small ? 'thin' : 'main')

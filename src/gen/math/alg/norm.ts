@@ -395,7 +395,7 @@ function work(x: Ex): Value {
     case 'trig': return trig(x.f, x.x)
     // 180° is π.
     case 'deg': return vmul(work(x.x), ofPoly(poly([{ c: frac(1, 180), m: one('π') }])))
-    case 'mat': case 'rel': case 'list': case 'pair': case 'span': case 'vec': case 'sets': case 'not': case 'braces': case 'mod': throw new TooMuch()
+    case 'mat': case 'rel': case 'list': case 'pair': case 'span': case 'vec': case 'sets': case 'not': case 'braces': case 'mod': case 'lim': case 'int': case 'deriv': case 'prime': throw new TooMuch()
   }
 }
 
@@ -432,9 +432,12 @@ export function put(x: Ex, letter: string, by: Ex): Ex {
     case 'prod': case 'rel': case 'list': case 'pair': case 'span': case 'vec': case 'sets': case 'braces': case 'mod': return { ...x, xs: x.xs.map(go) } as Ex
     case 'frac': return { ...x, a: go(x.a), b: go(x.b) }
     case 'pow': return { ...x, x: go(x.x), e: go(x.e) }
-    case 'root': case 'par': case 'abs': case 'trig': case 'deg': case 'not': return { ...x, x: go(x.x) }
+    case 'root': case 'par': case 'abs': case 'trig': case 'deg': case 'not': case 'prime': return { ...x, x: go(x.x) }
     case 'log': return { ...x, b: go(x.b), x: go(x.x) }
     case 'mat': return { ...x, rows: x.rows.map((r) => r.map(go)) }
+    case 'lim': return { ...x, to: go(x.to), x: x.v === letter ? x.x : go(x.x) }
+    case 'int': return { ...x, ...(x.ends ? { ends: [go(x.ends[0]), go(x.ends[1])] as [Ex, Ex] } : {}), x: x.v === letter ? x.x : go(x.x) }
+    case 'deriv': return { ...x, x: x.v === letter ? x.x : go(x.x) }
     case 'sigma': return { ...x, from: go(x.from), to: go(x.to), x: x.v === letter ? x.x : go(x.x) }
   }
 }

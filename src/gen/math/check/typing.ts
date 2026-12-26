@@ -32,7 +32,7 @@ function keys(x: Ex): string[] {
     case 'trig': return [...x.f, '(', ...keys(x.x), ')']
     // From one part to the next.
     case 'vec': return x.xs.flatMap((t, i) => [...(i ? [' '] : []), ...keys(t)])
-    case 'sigma': case 'deg': case 'sets': case 'not': case 'braces': case 'mod': throw new Error(`no key for ${x.k}`)
+    case 'sigma': case 'deg': case 'sets': case 'not': case 'braces': case 'mod': case 'lim': case 'int': case 'deriv': case 'prime': throw new Error(`no key for ${x.k}`)
     case 'list': return x.xs.flatMap((t, i) => [...(i ? [x.sep !== 'or' ? ',' : t.k === 'span' || t.k === 'pair' ? 'u' : 'o'] : []), ...keys(t)])
   }
 }

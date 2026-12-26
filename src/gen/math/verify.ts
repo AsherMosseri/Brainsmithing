@@ -199,6 +199,7 @@ const ASKS: Record<MathForm, RegExp> = {
   formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]|What inequality/, solutions: /^Solve/, solution: /^Solve/,
   any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \((x, y(, z)?|h, k)\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
   line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, Ax \+ By = C, with no fractions/,
+  limit: /limit|∞/, rule: /derivative|What is [a-z](’)?\(x\)|what is [a-z](’)?\(x\)/, antiderivative: /\+ C\b/,
   'exact-value': /exact value/, trig: /^Simplify|as short|one trig function/, wave: /equation/, vector: /vector|⟨|What is [uvw \d+−()·]+\?$/, polar: /polar coordinates/,
   complex: /as `?a \+ bi|^(Simplify|Add|Subtract|Multiply) /, matrix: /matrix/,
   'one-log': /as one log\.$/, logs: /as a sum or difference of logs/, 'log-base': /using (natural|common) logs only/, 'log-solutions': /^Solve .*exact/, 'log-eq': /as an equation with a log\.$/, 'power-eq': /as an equation with an exponent\.$/, span: /interval notation/, between: /as an inequality/,

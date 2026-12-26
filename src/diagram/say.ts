@@ -70,6 +70,11 @@ function lineWords(l: PlaneLine, d: Grid, shared: readonly At[]): string {
   const more = shared.some((p) => two.some((q) => p[0] === q[0] && p[1] === q[1])) ? pointsOn(d, l).filter((p) => !shared.concat(two).some((q) => p[0] === q[0] && p[1] === q[1])).slice(0, 1) : []
   return `${l.name ? `Line ${l.name}${kind ? `, ${kind},` : ''}` : `A ${kind ? `${kind} ` : ''}straight line`} goes through these grid points: ${through([...two, ...shared, ...more])}.`
 }
+/** A straight piece in few words, its places in squares from the origin. */
+function briefRun(r: Run, name: string): string {
+  const at = ([x, y]: At) => `${x ? `${Math.abs(x)} ${x > 0 ? 'right' : 'left'}` : '0 across'} and ${Math.abs(y)} ${y < 0 ? 'down' : 'up'}`, [first, last] = r.ends, circle = (e: End) => (e === 'open' ? 'an open circle' : 'a filled circle')
+  return `${name} ${[first === 'on' ? `comes in past the edge through ${at(r.at[0])}` : `starts at ${circle(first)} at ${at(r.at[0])}`, ...r.at.slice(1, -1).map((p) => `turns at ${at(p)}`), last === 'on' ? `goes on past the edge through ${at(r.at.at(-1)!)}` : `ends at ${circle(last)} at ${at(r.at.at(-1)!)}`].join('; ')}.`
+}
 function runWords(r: Run, name: string): string {
   if (r.smooth) {
     const turns = (i: number) => (r.at[i][1] - r.at[i - 1][1]) * (r.at[i + 1][1] - r.at[i][1]) < 0, at = ([x, y]: At) => `${x ? `${Math.abs(x)} ${x > 0 ? 'right' : 'left'}` : '0 across'} and ${Math.abs(y)} ${y < 0 ? 'down' : 'up'}`
@@ -90,7 +95,8 @@ function graphs(d: Grid): string[] {
     const side = { above: 'above', below: 'below', left: 'to the left of', right: 'to the right of' } as const
     out.push(`The part ${shade.map(([i, s]) => `${side[s]} ${lines[i].name ? `line ${lines[i].name}` : 'the line'}`).join(' and ')} is shaded.`)
   }
-  out.push(...runs.map((r, i) => runWords(r, runs.length > 1 ? `Piece ${i + 1}` : 'The graph')))
+  if (d.brief) out.push(`Straight lines, their places in squares from the origin.`)
+  out.push(...runs.map((r, i) => (d.brief ? briefRun : runWords)(r, runs.length > 1 ? `Piece ${i + 1}` : 'The graph')))
   if (curve) {
     const up = curve.a > 0, turn: At = [curve.h, curve.k], more = curveCrossings(d, lines.length ? 1 : 2).concat(meet).filter((p) => p[0] !== turn[0])
     out.push(`A curve shaped like a U${up ? '' : ' turned upside down'} has its ${up ? 'lowest' : 'highest'} point ${place(turn)}. It also goes through these grid points: ${through(more)}. It goes on ${up ? 'up' : 'down'} past the edge on both sides, with arrows.`)
