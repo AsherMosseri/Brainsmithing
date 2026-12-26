@@ -49,8 +49,8 @@ function plane(s: Sketch, d: Grid) {
   // Where both edges would number the corner, the bottom one does.
   for (let y = Math.ceil(y0 / ey) * ey; y <= y1; y += ey) if (y > y0 || x0 % ex) s.label(whole(y * wy), at(x0, y), LEFT, { gap: 4, size: SMALL, fixed: true })
   if (!small) {
-    s.label('x', at(x1, 0), RIGHT, { gap: 6, italic: true, fixed: true })
-    s.label('y', at(0, y1), UP, { gap: 5, italic: true, fixed: true })
+    s.label(d.axes?.[0] ?? 'x', at(x1, 0), RIGHT, { gap: 6, italic: !d.axes, fixed: true })
+    s.label(d.axes?.[1] ?? 'y', at(0, y1), UP, { gap: 5, italic: !d.axes, fixed: true })
   }
   if (d.shapes) figures().shapes(s, d, to, small)
   for (const l of d.lines ?? []) {
@@ -104,8 +104,8 @@ function grid(s: Sketch, d: Grid) {
   }
   for (let x = Math.ceil(x0 / ex) * ex; x <= x1; x += ex) if (x) s.label(whole(x * wx), at(x, 0), [DOWN, UP], { gap: 4, size: SMALL, fixed: true })
   for (let y = Math.ceil(y0 / ey) * ey; y <= y1; y += ey) if (y) s.label(whole(y * wy), at(0, y), [LEFT, RIGHT], { gap: 4, size: SMALL, fixed: true })
-  s.label('x', at(x1, 0), RIGHT, { gap: 6, italic: true, fixed: true })
-  s.label('y', at(0, y1), UP, { gap: 5, italic: true, fixed: true })
+  s.label(d.axes?.[0] ?? 'x', at(x1, 0), RIGHT, { gap: 6, italic: !d.axes, fixed: true })
+  s.label(d.axes?.[1] ?? 'y', at(0, y1), UP, { gap: 5, italic: !d.axes, fixed: true })
   for (const p of d.points ?? []) {
     s.dot(at(p.x, p.y))
     if (p.name) s.label(p.name, at(p.x, p.y), [45, 135, -45, -135, 90, 0, 180, -90], { gap: 6, italic: true, reach: 18 })

@@ -41,6 +41,8 @@ export interface Grid {
   /** Squares between the numbers along an axis. */
   every?: [number, number]
   points?: { x: number; y: number; name?: string }[]
+  /** Names for its axes in place of x and y: the complex plane's are Re and Im. */
+  axes?: [string, string]
   /** Numbers along the grid's edges in place of its axes, as when there's a graph on it: points can sit anywhere. */
   frame?: true
   /** A straight line from the origin through this point, on to the edge. */

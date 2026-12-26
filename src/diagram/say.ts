@@ -52,8 +52,9 @@ function where(x: number, y: number): string {
 function grid(d: Grid): string {
   const [wx, wy] = d.worth ?? [1, 1], out = [`A coordinate grid. Each square is ${whole(wx)} across and ${whole(wy)} up.`]
   out.push(`It runs from ${whole(d.x[0] * wx)} to ${whole(d.x[1] * wx)} across and from ${whole(d.y[0] * wy)} to ${whole(d.y[1] * wy)} up.`)
+  if (d.axes) out.push(`The axis across is named ${d.axes[0]} and the axis up is named ${d.axes[1]}.`)
   if (d.through) out.push('A straight line starts at the origin.')
-  for (const p of d.points ?? []) out.push(`${named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
+  for (const p of d.points ?? []) out.push(`${!p.name && d.points!.length > 1 ? 'A point' : named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
   return [...out, ...(d.shapes ? figures().shapeWords(d) : []), ...graphs(d), ...(d.plots ? plotKit().words(d, place) : [])].join(' ')
 }
 
