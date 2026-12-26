@@ -20,9 +20,12 @@ import { valueOf } from '../../build.ts'
 import { falseNumbers } from '../../check/lines.ts'
 import { CHECK_S21 } from '../../check/s21.ts'
 import { keysFor, tapsFor } from '../../check/typing.ts'
+import { STORIES } from '../../check/story.ts'
 import { bringMakers } from '../../late.ts'
 import { S21 } from '../../s21.ts'
-import { loadStories, storyParts } from '../../story.ts'
+import { loadStories, STORY_MAX, storyParts } from '../../story.ts'
+import { FRAMES } from '../../stories/index.ts'
+import { S2114 } from '../../stories/s21-waves.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
 import { valueAt } from '../../check/value.ts'
@@ -31,6 +34,8 @@ import { PROOF_VALUES } from './s21-proofs.ts'
 
 await loadStories()
 bringMakers(TRIG_MORE)
+// Until it's switched on, its stories aren't in the list that a session loads.
+;(FRAMES as Record<string, typeof S2114>)['ma.s21.14'] ??= S2114
 bringTurns(TURNS)
 
 // TRIG=s21.03 looks at some skills, and SEEDS=10000 at more of each.
@@ -91,6 +96,29 @@ describe('trigonometry', () => {
       for (const s of g.idea.split(/(?<=[.?]) /)) expect(s.split(/\s+/).length, `${g.id}: ${s}`).toBeLessThanOrEqual(18)
       expect([...g.softTime]).toEqual([...g.softTime].sort((a, b) => a - b))
     }
+  })
+
+  it('tells its stories in enough ways, each read by one line, in plain words', () => {
+    expect(new Set(S2114.map((f) => f.key)).size).toBeGreaterThanOrEqual(30)
+    expect(S2114.filter((f) => f.extra).length).toBeGreaterThanOrEqual(5)
+    const g = S21.find((x) => x.id === 'ma.s21.14')!, read = new Map<string, Set<string>>()
+    for (const tier of TIERS) {
+      const keys = new Set<string>()
+      for (let seed = 0; seed < 900; seed++) {
+        const p = make(g, seed, tier), x = storyParts(p)!, key = String(p.params.frame), lines = STORIES['ma.s21.14'].matching(p.prompt)
+        keys.add(key)
+        expect(lines, `${key}: ${p.prompt}`).toHaveLength(1)
+        read.set(lines[0], (read.get(lines[0]) ?? new Set()).add(key))
+        expect(p.prompt.length, p.prompt).toBeLessThanOrEqual(STORY_MAX)
+        expect(x.ask, key).toMatch(/^[A-Z].*\?$/)
+        for (const t of [p.prompt, ...g.steps(p).map((s) => s.text), ...g.slips!(p).map((s) => s.note), ...g.mistakes!(p).map((s) => s.note)]) {
+          expect(t, key).not.toMatch(/\b(he|she|him|her|his|hers|just|simply|easy|easily|obviously)\b|!|—/i)
+          expect(t, key).not.toMatch(/(?<![\d/.,−] ?)\b1 (?!is|has|was|of|and|to|on|−|\+|×|÷|in|at|for|the)[a-z]{2,}s\b/)
+        }
+      }
+      expect(keys.size, `T${tier}`).toBeGreaterThanOrEqual(15)
+    }
+    for (const [line, keys] of read) expect([...keys], line).toHaveLength(1)
   })
 
   it('says what each side of a false identity comes to', () => {

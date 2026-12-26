@@ -7,21 +7,22 @@
 import { worth } from './algebra.ts'
 import { sameLineAs } from './plane.ts'
 import type { Frac } from '../../frac.ts'
-import { calc, tidy, whole, type Checker } from './read.ts'
+import { calc, tidy, whole, type Checker, type Truth } from './read.ts'
 import { LINES_1210, LINES_1302, LINES_1311 } from './fun-stories.ts'
 import { LINES_1508 } from './s15-stories.ts'
+import { LINES_2114 } from './s21-stories.ts'
 import { S1109_LINES, S1112_LINES, S1410_LINES } from './story-poly.ts'
 
-/** A sum with A for the first number read, B for the second and so on; the same with letters left in it, for an answer that's an expression or an equation; or a function of the numbers, which gives a whole number or a fraction. */
-type Solution = string | ((...n: number[]) => number | Frac)
+/** A sum with A for the first number read, B for the second and so on; the same with letters left in it, for an answer that's an expression or an equation; or a function of the numbers, which gives a whole number, a fraction or a test of the answer. */
+type Solution = string | ((...n: number[]) => number | Frac | Truth)
 type Line = readonly [words: string, solution: Solution]
 
 /** A small number that starts a sentence is a word. */
 const WORDS = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
 const NUM = String.raw`(?<![\d./])(\d+ \d+/\d+|\d+/\d+|\d+(?:\.\d+)?|(?<=^|\. )(?:${WORDS.join('|')})\b)(?![\d/]|\.\d)`
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-/** "#" reads a number, ".." skips anything. */
-const pattern = (words: string) => new RegExp(words.split('..').map((x) => x.split('#').map(escape).join(NUM)).join('.*?'))
+/** "#" reads a number, ".." skips anything. After ")/" the number is the bottom of a fraction with a letter on top. */
+const pattern = (words: string) => new RegExp(words.split('..').map((x) => x.split('#').map(escape).reduce((s, next) => `${s}${s.endsWith('\\)/') ? '(\\d+)' : NUM}${next}`)).join('.*?'))
 
 const reader = (lines: readonly Line[]) => {
   const rules = lines.map(([words, solution]) => ({ words, re: pattern(words), solution }))
@@ -827,5 +828,5 @@ export const STORIES = {
     ['#% of the faucets drip. A listening tool beeps at #% of the dripping faucets and at #% of the others. It stays quiet', QUIET],
   ]),
   'ma.s11.09': reader(S1109_LINES), 'ma.s11.12': reader(S1112_LINES), 'ma.s14.10': reader(S1410_LINES),
-  'ma.s12.10': reader(LINES_1210), 'ma.s13.02': reader(LINES_1302), 'ma.s13.11': reader(LINES_1311), 'ma.s15.08': reader(LINES_1508),
+  'ma.s12.10': reader(LINES_1210), 'ma.s13.02': reader(LINES_1302), 'ma.s13.11': reader(LINES_1311), 'ma.s15.08': reader(LINES_1508), 'ma.s21.14': reader(LINES_2114),
 } as const

@@ -3,6 +3,7 @@
 // later/trig, a file that loads with a session.
 
 import { lateAll } from './late.ts'
+import { storySkill } from './story.ts'
 import type { MathGenerator } from './types.ts'
 
 export const S21: readonly MathGenerator[] = [
@@ -19,4 +20,9 @@ export const S21: readonly MathGenerator[] = [
   lateAll('ma.s21.11', 1, [35, 75, 100], [['get it alone', 'how many'], ['a square', 'factor it'], ['use an identity first', 'twice the angle']]),
   lateAll('ma.s21.12', 1, [60, 80, 80], [['a side', 'set it up'], ['the third angle first', 'an angle'], ['how many triangles', 'the other triangle', 'how far away']]),
   lateAll('ma.s21.13', 1, [75, 90, 95], [['a special angle', 'a side'], ['an angle', 'a side past 90°'], ['its biggest angle', 'which law', 'a walk with a turn']]),
+  storySkill({
+    id: 'ma.s21.14', v: 1, softTime: [40, 70, 100], kinds: [['read the rule', 'at one time', 'from the high and the low'], ['write the rule'], ['when it gets there']],
+    when: 'Writing a rule for something that goes up and down, or around, in a steady time.',
+    idea: 'Three numbers make the rule. The middle is halfway between the highest and the lowest. The number in front is how far it goes from there. The number inside turns one full round into `2π`. Cosine starts at the top, and sine starts at the middle, going up. So look at where it is when the clock starts.',
+  }),
 ]

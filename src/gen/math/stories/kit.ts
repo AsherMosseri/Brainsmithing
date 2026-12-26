@@ -25,7 +25,7 @@ export interface Solved {
   steps: string[]
   slips: [Dec | Frac | number, string][]
   /** Answered with algebra in place of `value`: an expression, or an equation that starts with y =. */
-  algebra?: { text: string; form: 'any' | 'slope-int'; letters: string }
+  algebra?: { text: string; form: 'any' | 'slope-int' | 'wave'; letters: string }
   /** For those, what a slip gives, written out. */
   mistakes?: [string, string][]
   /** What it comes to before it's rounded, when the question asks for that. */
