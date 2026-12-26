@@ -12,7 +12,7 @@ import { MEANING, verdicts } from './rules.ts'
 export const SENTENCE_MAX = 170, OPTION_MAX = 120, REASON_MAX = 130, LESSON_WORDS = 80
 
 /** What the app's fonts can show, of what English uses. */
-const GLYPHS = /^[A-Za-z0-9 $%.,:;?()’‘“”…_-]*$/
+const GLYPHS = /^[A-Za-z0-9 $%.,:;?()’‘“”…—_-]*$/
 const BROKEN = /undefined|null|NaN|\|| {2}| [,.;:?]|,,|\.\.|^\s|\s$|[,;:]\./
 /** Kept out of sentences: the brief's list of touchy subjects, and words that talk down. */
 const LEFT_OUT = /\b(diet|calorie|weight loss|obes|fat|skinny|sick|ill|illness|disease|cancer|hospital|surgery|vomit|beer|wine|whisk|vodka|drunk|alcohol|casino|gambl|poker|betting|lottery|gun|guns|rifle|pistol|bomb|sword|weapon|knife|knives|bullet|church(es)?|mosques?|temples?|god|gods|bible|priest|pray|prayer|president|election|senator|democrat|republican|vote|voted|simply|obviously|of course)\b/i
@@ -21,7 +21,7 @@ const BRITISH = /\b(colou?rful|colour|favou?rite|centre|theatre|metre|litre|grey
 const british = (s: string) => { const m = BRITISH.exec(s); return m && !/^(colorful|favorite)$/i.test(m[0]) }
 
 /** Skills where capital letters are the choice. */
-const CASED = new Set(['en.g.c16', 'en.g.c20'])
+const CASED = new Set(['en.g.c16', 'en.g.c17', 'en.g.c20'])
 /** Words that open sentences and aren't part of any name here: a capital on one in the middle of a sentence is a slip in the code that joined the pieces. */
 const OPENERS = new Set('a an the this that these those my our your his her its their some any every each all both many most few several no nobody everyone somebody someone anyone one two three four five six seven eight nine ten twelve it they we you he she there here who which what whose when while where why how because although though if unless until since after before as and but or nor so yet in on at by for from with without under behind between inside during not only either neither'.split(' '))
 /** Capitals the code got wrong: one on an ordinary word in mid-sentence, or none where a sentence starts. */
