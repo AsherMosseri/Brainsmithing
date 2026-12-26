@@ -81,8 +81,8 @@ In class, a teacher gives a year that you think is wrong.
 = “I’d read 1912 somewhere. Can we check?”
 - “That’s wrong. It was 1912, not 1921.” ~ You may be right, and now it’s a contest in front of the class.
 - “Are you sure that you looked that up?” ~ It’s about the teacher’s homework, not about the year.
-- Nothing now, and then a lot of it at lunch ~ The teacher can’t fix it, and the class wrote it down wrong.
-> It says where you got it, and leaves room for you to be the one who’s off.
+- Nothing now, and then a joke about it at lunch ~ The teacher never hears it, and nobody finds out who’s right.
+> It says where you got it, and leaves room for you to be the one who’s off. After class is fine too.
 @sure end own
 ? A disagreement isn’t finished until one of you changes your mind.
 = false
@@ -136,14 +136,14 @@ Someone tells you that your song’s too long.
 - “Where did you start to drift?” ~ That gets you the exact spot.
 - “Thanks. I’ll listen to it again tonight.” ~ You’ve agreed to nothing, and they’d tell you things again.
 - “Huh. Which part would you cut?” ~ Now they have to think harder, and you get an idea out of it.
-> They may not get it, and that’s news too. It’s the last thing they’ll ever tell you, though.
+> They may not get it, and that’s news too. But they may not tell you next time.
 @all speech own
 Ingrid asks what you thought of a speech.
-? Which answers are some use?
+? Which answers could Ingrid do something with?
 = “The story about the boat was the best part.”
 = “I got lost after the second number.”
 - “It was good!” ~ It’s nice to hear, and there’s nothing to do with it.
-- “You could try being funnier.” ~ Where? How? Ingrid can’t do that by Friday.
+- “You could try being funnier.” ~ Where? How? There’s nothing to start on.
 > One says what to keep, and the other says where to look. Neither took more than ten words.
 @all first own
 ? What’s good to know before you tell someone what’s wrong with their work?
@@ -180,7 +180,7 @@ Someone says your app is “confusing”.
 ? What’s the best thing to say?
 = “Which screen were you on?”
 - “It isn’t, once you get used to it.” ~ They didn’t, and new people won’t either.
-- “I’m so bad at design.” ~ Now they have to cheer you up.
+- “I’m so bad at design.” ~ One confusing screen doesn’t mean that. And you still don’t know which screen.
 - “OK. I’ll start over.” ~ It may be one button.
 > It turns a feeling into a place. You can go and look at a place.
 @sure obey own
@@ -207,7 +207,7 @@ Researchers had people read apologies with different parts in them, and rate the
 = Saying that it was your fault
 - Asking to be forgiven ~ It counted least of the six parts they looked at.
 - Saying how bad you feel ~ It helped some. It was in the middle.
-- Explaining how it happened ~ That was in the middle as well.
+- Explaining how it happened ~ It counted for something, though less than owning it.
 < Owning it came first. Offering to fix it came second.
 > They were reading, so a real voice may change things. But it’s a good order to remember: my fault, and here’s what I’ll do.
 @word but own
@@ -231,14 +231,14 @@ You knocked your juice over Elif’s drawing. You say four things.
 - “I’m sorry. You spent days on it.” ~ It shows that you know what it was worth.
 - “Can I help you make it again?” ~ You can’t undo it, but you can offer to do something.
 = “It was kind of close to my cup, though.”
-> Now it’s partly the drawing’s fault. Three good lines, and that’s the one Elif will remember.
+> Now it’s partly the drawing’s fault. Leave it out, and you’ve got a good apology.
 @wrong owns own
 Four people forgot to meet a friend.
 ? Which one owns it?
 - “Mistakes were made.” ~ By whom? The sentence won’t say.
 - “I’m sorry that you feel that way about it.” ~ It’s about their feeling, not about the hour.
 = “I forgot, and you stood there for an hour.”
-- “I’m sorry. I’m just the worst.” ~ Now your friend has to say “no, you aren’t”.
+- “I’m sorry. I’m just the worst.” ~ Forgetting doesn’t make you the worst. And it doesn’t say what happened.
 > It says what you did and what it cost them. That’s why it’s hard to say, and good to hear.
 @all photo own
 You posted a photo of a friend, and they hate it.
@@ -276,8 +276,8 @@ You broke the headphones someone lent you. They don’t know yet.
 You’ve said sorry, and meant it. They said “OK”. They’re still a bit quiet.
 ? What now?
 = Give them some room, and keep your word
-- Say sorry again each time you see them ~ Now they have to look after you.
-- Ask them why they’re still mad at you ~ You’re hurrying them, and it was you who did it.
+- Say sorry again each time you see them ~ They heard you the first time. What you do next will say more.
+- Ask them why they’re still mad at you ~ They may not be mad. They may just need a bit longer.
 - Go on as if it had never come up at all ~ They may think that you’ve forgotten what you said you’d do.
 > “OK” can mean “I heard you”. The rest comes back slowly, and mostly by what you do.
 @sure owed own
@@ -287,11 +287,11 @@ You’ve said sorry, and meant it. They said “OK”. They’re still a bit qui
 @sure both own
 ? You can say sorry for your part even if the other person did something wrong too.
 = true
-> “I yelled, and I’m sorry.” Their part is theirs to bring up. Very often, they do.`,
+> “I yelled, and I’m sorry.” You can bring up their part too, in a talk of its own.`,
   }),
   skill({
-    id: 'life.say.upset', title: 'When someone’s upset', facts: 'own',
-    idea: 'There are two different jobs here. If they’re upset with you, hear all of it before you explain, and answer the part that’s true. If a friend’s upset about something else, don’t rush to fix it. “Do you want ideas, or do you want me to listen?” saves a lot of guessing. Small things help: a walk, some food, sitting there. And if it’s too big for the two of you, go with them to an adult.',
+    id: 'life.say.upset', title: 'When someone’s upset', facts: 'friend own',
+    idea: 'If they’re upset with you, hear all of it before you explain, and answer the part that’s true. If it’s about something else, ask: “Do you want ideas, or do you want me to listen?” A walk or some food can help. If it’s too big for the two of you, go with them to an adult. And if you think they could get hurt, tell an adult you trust right away, even if they asked you not to.',
     hint: 'Are they upset with you, or near you? Listen first, either way.',
     example: `| A friend | “I didn’t get the part.”
 | Too fast | “You’ll get the next one!”
@@ -305,7 +305,7 @@ Soo-ah’s upset with you: “You told everyone my news before I could.”
 - “I did. I’m sorry.” ~ It’s short, and it’s all true.
 = “Relax. They’d have found out anyway.”
 - “I didn’t think. It was yours to tell.” ~ It says what was wrong about it.
-- “Is there anyone who hasn’t heard yet?” ~ There may still be someone Soo-ah can tell first.
+- “I’m sorry. Is there anyone you’d still like to tell yourself?” ~ There may still be someone Soo-ah can tell first.
 > It says that it doesn’t matter. It did, and now you’re upsetting Soo-ah twice.
 @wrong cheer own
 Your friend’s team lost the final an hour ago.
@@ -314,21 +314,21 @@ Your friend’s team lost the final an hour ago.
 - “Do you feel like talking about it?” ~ It lets them choose.
 - “I got you a hot chocolate.” ~ You don’t need the right words when you’ve got that.
 = “Cheer up! It’s only a game.”
-> It wasn’t only a game to them, or they wouldn’t be sad. They can cheer up tomorrow.
+> Today it isn’t only a game to them. They can cheer up tomorrow.
 @wrong true-part own
 Someone’s angry: “You’re always late, and you don’t even care!” You were twenty minutes late today.
 ? Which reply answers the part that’s true?
 = “I was late today, and you were stuck here waiting.”
 - “I’m not always late.” ~ It may be so. Now they’ll start listing the days.
-- “I do care!” ~ It’s about you, and they’re the one who waited.
+- “I do care!” ~ You may well. It goes over better after a word about the wait.
 - “You were an hour late in May, and I didn’t say a thing.” ~ Then you’re both angry, and it’s May.
-> You haven’t agreed to “always”. You’ve agreed to today, and that’s usually enough for them to calm down a little.
+> You haven’t agreed to “always”. You’ve agreed to today, and that’s the part you can put right.
 @all hard-day own
 A friend’s had a rough day at school.
 ? What’s likely to help?
 = “Do you want ideas, or just company?”
 = Sending them a message the next morning
-- Telling them about your day, which was worse ~ Now they have to look after you.
+- Telling them about your day, which was worse ~ Yours counts too. Let theirs go first.
 - Telling the others all about it ~ They told you. They didn’t tell the others.
 = Bringing over some food
 > You don’t have to fix it. You just have to be there for a while.
@@ -341,13 +341,13 @@ Someone’s angry with you, and getting louder.
 - Answering each thing before they’ve finished it ~ They’ll say it again, louder.
 > If it doesn’t get any calmer, you can say “I’ll talk to you later”, and go.
 @all next-day own
-Your friend had bad news yesterday.
+Your friend was cut from the team yesterday, and was going to talk to the coach today.
 ? What’s good to send today?
 = “Thinking of you. No need to answer.”
 = “How did the talk with your coach go?”
 - “Are you over it yet?” ~ That sounds like there’s a deadline.
-- “Hey, did you do the math homework?” ~ Any other day, sure. Today it looks as if you forgot.
-> You won’t remind them of it. They haven’t stopped thinking about it. You’ll remind them that they’ve got you.
+- “It could’ve been worse!” ~ It may be true. It doesn’t help today.
+> It’s probably still on their mind, and now they know you remembered.
 @order with-you own
 Someone’s upset with you, and they’re partly right.
 ? Put these in order.
@@ -356,14 +356,14 @@ Someone’s upset with you, and they’re partly right.
 + Say sorry for that part
 + Ask what would help now
 > There’s a place for your side of it, too. It goes over better after these four.
-@order quiet own
+@order quiet friend own
 You think something’s up with a friend.
 ? Put these in order.
 + Notice that they’re quieter than usual
 + Ask them, when it’s just the two of you
 + Listen, without fixing it
 + Check in again the next day
-> “I’m fine” may be all you get the first time. Now they know that you noticed.
+> “I’m fine” may be all you get the first time. Now they know that you noticed. If you’re still worried about them, tell an adult you trust.
 @choose moving own
 A friend’s family is moving house, and it’s a lot.
 ? Which offer is the most use?
@@ -420,7 +420,7 @@ There are fourteen people in the team’s chat.
 ? Which message belongs somewhere else?
 = “Kwame, why weren’t you at practice?”
 - “The bus leaves at 7:15 tomorrow.” ~ Everybody needs that.
-- “Can someone bring tape?” ~ Anyone might have some.
+- “We’re in the small gym today.” ~ They’d all like to find it.
 - “Great game today, all of you.” ~ That’s a good one for everyone to hear.
 > Kwame has to answer in front of thirteen people. Ask Kwame alone, and you may get the real reason.
 @wrong screenshot own
@@ -445,12 +445,12 @@ A friend texts you something private.
 = You’ve got something big to say sorry for
 = It’s news that’ll upset them
 - They need your address ~ They’ll want that written down.
-> When the feeling matters more than the facts, they need to hear your voice.
+> When the feeling matters more than the facts, a voice often helps.
 @all pile own
 In the group chat, everyone’s joking about Dmitri, who’s gone quiet.
 ? What are good things to do?
 = Text Dmitri alone: “You OK?”
-= Write in the chat: “OK, enough about Dmitri”
+= Write in the chat: “OK, new topic. Who’s in on Saturday?”
 - Add one small joke, to fit in ~ Dmitri sees one more name on the pile.
 - Tell Dmitri to lighten up ~ It’s light for everyone but Dmitri.
 > It often takes one person to stop it. The others may have been waiting for someone to do it.
@@ -476,7 +476,7 @@ You sent a joke, and your friend wrote “wow ok”.
 - “It was a JOKE. Why are you like this?” ~ Now it’s their fault, in capitals.
 - “lol relax, it wasn’t even that mean” ~ It tells them how to feel. They’d told you how they do.
 - Nothing, and hope that it goes away by itself ~ They’re looking at your last message, and that’s the joke.
-> It takes ten seconds. The longer you wait, the more they fill in.
+> It takes ten seconds. If you only see it tomorrow, it still works tomorrow.
 @sure good-judge email
 ? If you wrote it, you’re the best judge of how it’ll sound to someone else.
 = false
@@ -488,7 +488,7 @@ You sent a joke, and your friend wrote “wow ok”.
 @sure gone own
 ? If you delete a message from a group chat, nobody will have seen it.
 = false
-> Somebody may have had it open, or had it pop up on their screen. If it was bad, say so. Don’t just make it vanish.`,
+> Somebody may have had it open, or had it pop up on their screen. If it hurt someone, a quick sorry does more than deleting it.`,
   }),
   skill({
     id: 'life.say.readers', title: 'One message, three readers', facts: 'emails own',
@@ -521,7 +521,7 @@ You can’t be at practice on Thursday, and you’re writing to the coach.
 ? Which line does the job?
 - “There’s just so much going on right now.” ~ The coach still doesn’t know if you’re coming.
 = “I’ll miss Thursday. I’ll be back on Saturday.”
-- “Sorry, sorry, sorry!” ~ For what?
+- “Sorry, sorry, sorry!” ~ You’ve done nothing wrong. The coach just needs to know the day.
 - “You know how it is.” ~ Not from that, no.
 > The coach has to plan the practice. Two dates do it.
 @word change own
@@ -545,7 +545,7 @@ You can’t play on Saturday, and you’re telling a friend, a coach and a grand
 = Which day it is
 - How you say hello ~ “Yo” and “Hi, Coach” are both fine, each in its place.
 - How much you explain ~ Your grandparent may want the whole story. The coach wants the dates.
-> If the facts change from one person to the next, that’s a different thing, and it’ll come out.
+> The facts stay put. How you say them, and how much of the story you tell, can change.
 @all running-late own
 “running 10 late, start without me!”
 ? Who is that fine for?
@@ -592,9 +592,9 @@ You’re writing to someone who runs a shop. You’d like to work there on weeke
   }),
   skill({
     id: 'life.say.kind', title: 'Kind, small and specific', facts: 'compliment own',
-    idea: '“You’re great” is nice, and it slides right off. “You stayed to stack the chairs when everyone else had gone” sticks, because it could only be about them. Say what they did, and what it changed. It takes ten seconds. It can feel awkward, and people who give a compliment tend to think it’ll mean less than it does. So say it while you still remember the chairs.',
+    idea: '“You’re great” is nice to hear. “You stayed to stack the chairs when everyone else had gone” stays with people, because it could only be about them. Say what they did, and what it changed. It takes ten seconds. It can feel awkward, and people who give a compliment tend to think it’ll mean less than it does. So say it while you still remember the chairs.',
     hint: 'What did they do, exactly, and what was better because of it?',
-    example: `| Slides off | “You’re the best!”
+    example: `| Nice | “You’re the best!”
 | Sticks | “You explained it three times, and you never made me feel slow. I passed.”
 > You could say the first to a dog, and people do.
 > The second could be about one person on one day.`,
@@ -614,7 +614,7 @@ Four thank-you notes to the same neighbor.
 = “Thanks for everything! You’re amazing!”
 - “The soup lasted us three days. Thank you.” ~ You can tell that it was eaten.
 - “You found my keys in the snow. I still can’t believe it.” ~ There’s one neighbor who did that.
-> It’s warm, and it’ll be forgotten by lunch. Add one true thing, and it won’t be.
+> It’s warm, and it’s good to get. One true detail would make it theirs.
 @wrong sting own
 ? Which of these has a sting in it?
 - “Your questions make the whole group think.” ~ It’s about what they do, and what it does.
@@ -669,12 +669,12 @@ Someone helped you out last week, and you want to thank them.
 > Each one has a bit more in it that could only be them.
 @choose librarian own
 A librarian found you just the right book.
-? What would you say?
+? Which one tells the librarian that the book was right?
 = “That book you found me? I finished it in two days.”
-- “Thank you for all of your hard work here at the library.” ~ It’s kind, and it’s what the poster in the hall says.
-- “You’re the best librarian in the whole wide world.” ~ How many have you tried?
-- “I really owe you one for that, big time.” ~ You don’t. That was the nice part.
-> It tells them that they got it right. That’s the thing a librarian wants to know.
+- “Thank you for all of your hard work here at the library.” ~ It’s kind, and good to hear. It’s about all the work, not this book.
+- “You’re the best librarian in the whole wide world.” ~ It’s sweet. It doesn’t say how the book was.
+- “I really owe you one for that, big time.” ~ It’s a thank-you. They still don’t know if you liked it.
+> They got it right, and now they know it.
 @sure bother compliment
 ? People who give a compliment tend to think that it’ll bother the other person more than it does.
 = true
@@ -741,7 +741,7 @@ Paulo burned the rice.
 ? What can Paulo use next time?
 = “The heat was still on high.”
 = “I didn’t set a timer.”
-- “I can’t cook.” ~ That’s about Paulo, and there’s nothing in it to change.
+- “I can’t cook.” ~ One burned pot doesn’t mean that. And there’s nothing in it to change.
 - “That’s a stupid pan.” ~ Someone else made rice in it on Sunday.
 > Turn it down, and set a timer. Both of them are about a step.
 @all kinder own
@@ -750,8 +750,8 @@ A friend made the same mistake that you just made.
 = “It’s one bad day.”
 = “What tripped you up?”
 - “Wow. Again?” ~ You’d hardly say that to a friend. You don’t have to take it from yourself.
-- “It doesn’t matter at all.” ~ It does a bit, or you wouldn’t still be thinking about it.
-> Being fair to yourself isn’t letting yourself off. “What tripped you up?” is still a real question.
+- “That’s what you get.” ~ It’s a punishment, and nobody needs one for a mistake.
+> Both are kind, and neither pretends that nothing happened. “What tripped you up?” also finds the step.
 @all others own
 Your mistake has made extra work for other people.
 ? What helps?
@@ -770,10 +770,10 @@ Your team’s robot lost, and you want to learn from it.
 + What’s one thing we’ll do differently?
 > It’s tempting to jump to the last one, and then you can end up fixing the wrong thing.
 @order wrong-file own
-You sent the wrong file to the whole club.
+You sent the wrong file to the whole club. The right one’s on the computer at home.
 ? Put these in order.
 + Tell everyone that it’s the wrong one
-+ Send the right one
++ Send the right one when you’re home
 + Look at how the two got mixed up
 + Name your files so that it can’t happen again
 > Help the people first, and then the problem.

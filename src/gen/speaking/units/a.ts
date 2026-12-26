@@ -247,7 +247,7 @@ You’re writing a recipe for someone who’s never cooked.
 ? Which lines need a few more words?
 = “Cook until done”
 = “Fold in the egg whites”
-- “Cut the carrot in half” ~ They can do that as it stands.
+- “Add one cup of water” ~ They can do that as it stands.
 = “Season to taste”
 - “Stir for two minutes” ~ It says what to do and for how long.
 > “Done” and “fold” are words you pick up by standing next to someone who cooks.
@@ -322,7 +322,7 @@ A driver looking at a phone nearly hits Marisol’s bike.
 @wrong promise own
 Four people have been let down by someone who fixes bikes.
 ? Which one says the least?
-- “You said Friday, and it’s Tuesday.” ~ Two days, and nobody can argue with them.
+- “You said Friday, and it’s Tuesday.” ~ It names both days, and nobody can argue with that.
 - “I walked to work all week because of it.” ~ That says what it cost.
 - “I can’t plan if I don’t know when.” ~ That says what’s needed.
 = “This is absolutely unbelievable.”
@@ -371,14 +371,14 @@ You’re angry at a friend.
 + Annoyed
 + Angry
 + Furious
-> Keep the big one for when it’s true. If everything makes you furious, people stop hearing it.
+> All three are fine to feel. Save the biggest word for the biggest feeling, and people will know.
 @order rain own
 ? From the least sure to the most sure, put these in order.
 + “It might rain.”
 + “It’ll probably rain.”
 + “It’s going to rain, no question.”
 + “It’s raining on my shoes.”
-> They sound alike, and each one gives a different answer about the umbrella.
+> They sound alike, and each one is surer than the one before. People plan by that word.
 @order big-word own
 You feel a big word coming.
 ? Put these in order.
@@ -388,9 +388,9 @@ You feel a big word coming.
 + Say what you’d like to happen next
 > You keep the anger. You just aim it.
 @sure curse own
-? A curse tells people that you’re upset, and leaves out what about.
+? A curse on its own tells people that you feel something, and leaves out what.
 = true
-> So they have to guess, and they may guess wrong. The “what about” is the useful half.
+> So they have to guess, and they may guess wrong. The “what” is the useful half.
 @sure long own
 ? A longer word is a more exact one.
 = false

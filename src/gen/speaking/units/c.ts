@@ -252,7 +252,7 @@ You’re at a robotics meet in another school’s gym.
 = They shift a bit to make a gap
 - They lower their voices as you come near ~ That sounds private. Try again in a while.
 - They’re in close, with their heads together ~ They’re in the middle of something.
-> If there’s no gap now, there may be one in ten minutes. It’s rarely about you.
+> If there’s no gap now, there may be one in ten minutes. Often it’s got nothing to do with you.
 @all name own
 You’re talking to someone whose name you’ve forgotten.
 ? What are good things to do?
@@ -282,7 +282,7 @@ Someone’s standing alone by the food, and you’d like to say hi.
 = “Is the green one spicy?”
 - “Why are you standing here alone?” ~ Now they have to explain themselves.
 - “You look really bored.” ~ They might be, and it isn’t a fun thing to hear.
-- “You’re so quiet!” ~ That makes quiet people quieter.
+- “You’re so quiet!” ~ They know, and it gives them nothing to answer.
 > It’s easy to answer, and it’s about the food, not about them. The rest can grow from there.
 @sure silence own
 ? A short silence means that the talk is over.
@@ -311,7 +311,7 @@ Students had to get strangers on campus to do them a favor, like filling in a fo
 = Too high: it took fewer people
 - Too low: it took more people ~ That’s what it feels like it would be. Strangers were nicer than that.
 - About right ~ They were off by a lot.
-< They thought they’d have to ask about half as many again as they did.
+< They thought they’d have to ask a lot more people than they did: for some favors, about twice as many.
 > It’s hard to say no to someone who asks you nicely, to your face. People who ask tend to forget that.
 @wrong vague own
 ? Which of these is the hardest to say yes to?
@@ -327,20 +327,20 @@ Zainab’s code won’t run, and Zainab writes to a mentor.
 - “I’ve checked the spelling and started it again.” ~ That saves the mentor from asking.
 - “Could you look at that line with me?” ~ That’s the ask.
 = “I’m so dumb, this is probably obvious.”
-> Now the mentor has to cheer Zainab up before looking at line 12. Everybody’s been stuck on something obvious.
+> It isn’t true, and it doesn’t help find the bug. Everybody’s been stuck on something obvious.
 @word somebody own
 “Could somebody look at this today, please?”
 ? You send that to nine people, and none of them answers. Which word let each of them wait for the others?
 = somebody
 - today ~ That’s a good word to have in there. It says when.
 - please ~ That one never hurt.
-> Put a name there instead. If that person can’t, ask the next.
+> Ask one person by name, in a message of their own. If they can’t, ask the next.
 @all include own
 ? What helps the person who’s helping you?
 = What you’re trying to make
 = What you’ve tried so far
 = When you need it by
-- How bad you’ve always been at this ~ They need to know about the problem, not about you.
+- How bad you’ve always been at this ~ One hard problem doesn’t mean that, and it says nothing about what’s stuck.
 - Everything else that’s gone wrong this week ~ Keep it to the thing they can help with.
 > It all fits in four lines. Then they can start helping and not asking.
 @all easy-no own
@@ -354,7 +354,7 @@ Zainab’s code won’t run, and Zainab writes to a mentor.
 Linh spent an hour helping you fix a bike.
 ? What’s worth doing afterward?
 = Telling Linh how it rides now
-= Saying what you can do by yourself next time
+= Thanking Linh, and saying which part helped
 - Asking for another hour that evening ~ An hour’s a lot. Give it some time.
 - Waiting for Linh to ask how it went ~ Linh may wonder about it and never ask.
 > People who hear how it turned out are glad they helped. It costs you one message.
@@ -375,17 +375,17 @@ You’re stuck on something hard.
 + Tell them later how it turned out
 > Sometimes writing it down fixes it, and you never have to ask.
 @choose ladder own
-You need someone to hold a ladder at four. There are six of you in the group chat.
-? Which message works best?
+You need someone to hold a ladder at four. There are six friends you could text.
+? Which text works best?
 = “Tomás, could you hold the ladder at four?”
-- “Could someone help me out with a thing?” ~ Six people each think that another will, and nobody knows what it is.
-- “I guess I’ll have to do it on my own.” ~ That’s a hint. They have to guess, and it stings a little.
-- “Who’s around later on today, at all?” ~ Around for what? They’ll want to know first.
+- “Could you help me out with a thing?” ~ A thing? They can’t tell what they’d be saying yes to.
+- “I guess I’ll have to do it on my own.” ~ That’s a hint. They have to guess that you’re asking.
+- “Are you around later on today, at all?” ~ Around for what? They’ll want to know first.
 > A name, a job and a time. If Tomás can’t, pick another name.
 @sure hint help
-? Dropping a hint works as well as asking straight out.
+? With people who don’t know you well, a hint works as well as asking straight out.
 = false
-> Askers in the study thought so. The people being asked said they’d be likelier to help if someone asked them directly.
+> Askers in the study thought so. The people being asked said they’d be likelier to help if someone asked them directly. At home, people may read your hints just fine.
 @sure notes own
 ? If you’ve written down where you’re stuck, you’ve done a good part of the asking.
 = true
@@ -475,11 +475,11 @@ You ask for two more days. The teacher says, “I’m sorry, I can’t move this
 - “But you gave Noor two more days.” ~ You don’t know why. And now it’s about Noor.
 - “Then I won’t bother doing it.” ~ Half a report is worth more than none.
 - “Can I ask you again tomorrow?” ~ They’ve told you. A day won’t change it.
-> You’ve still got what’s done. And next time you ask, they’ll remember how you took this one.
+> You’ve still got what’s done, and it was worth asking. It’s one no, about one paper.
 @sure early extension
 ? It’s better to ask for more time before something’s due than after.
 = true
-> Before, you’re planning. After, you’re explaining.
+> There’s more they can do for you before. If the day’s gone by, asking late still beats not asking.
 @sure up own
 ? If you ask for a second look at a grade, it can only go up.
 = false
@@ -538,15 +538,15 @@ You’re asked to work on Saturday, and you can’t.
 ? Which answer offers something real?
 = “Not Saturday. I could do Sunday morning.”
 - “No, but maybe I could some other time.” ~ It sounds nice, and nobody can use it.
-- “No, but I feel terrible, so ask me for anything.” ~ Be careful, or they will.
-- “I can’t. Sorry, sorry, sorry.” ~ One was enough.
+- “No, but I feel terrible, so ask me for anything.” ~ There’s nothing to feel terrible about, and “anything” is a lot to promise.
+- “I can’t. Sorry, sorry, sorry.” ~ You did nothing wrong. And there’s no offer in it.
 > You don’t have to offer anything. If you do, make it something you’d be fine with.
 @all short own
 ? When is a quick “no, thanks” all you need?
-= Someone offers you a second helping
+= A cashier asks if you want a bag
 = A store asks for your email address
 - You promised to help today, and now you can’t ~ They were counting on you. Say why, and what you can do.
-= A friend asks if you want to see a film you’d hate
+= Someone offers you a flyer on the street
 > For most things in a day, a short one is fine. The more someone was counting on you, the more you say.
 @order club own
 You’re asked to run the bake sale.
@@ -570,9 +570,9 @@ A friend wants to copy your homework, and you don’t want that.
 - “Fine, but don’t tell anyone.” ~ That’s a yes with a worry attached.
 > It’s a real no, and a real offer. They may even take you up on it.
 @sure reason own
-? When you say no, you owe the other person a reason.
+? Every time you turn down an invitation, you owe a reason.
 = false
-> You can give one if it helps. “I can’t” is a whole sentence.
+> You can give one if it helps. “I can’t” is a whole sentence. If you’d promised, that’s different: say why.
 @sure kinder own
 ? A quick, clear no can be kinder than a slow maybe.
 = true

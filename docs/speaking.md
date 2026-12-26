@@ -10,8 +10,11 @@ Nearly all of it is written: a line someone could say, a message, four replies t
 - **It never preaches.** No "should", no moral at the end. A test looks for such words. What goes wrong with a poor reply is said in a line, as a friend would.
 - **The wrong replies are ones good people give:** cheering someone up too soon, topping their story, a hint in place of an ask.
 - **The strong word is the exact one.** That's how the page deals with cursing: a curse says that you feel something, and leaves out what. There's no swear word in the files, not even with letters hidden, and a test holds them to it.
-- **Nothing here is about real danger.** Threats, abuse and someone talking of hurting themselves aren't a quiz, so they're left out, and so are diagnoses, romance and anyone's body. The lesson on someone upset says in its idea to go with them to an adult when it's too big for two friends.
+- **Nothing here is about real danger.** Threats, abuse and someone talking of hurting themselves aren't a quiz, so they're left out, and so are diagnoses, romance and anyone's body. The lesson on someone upset says in its idea to go with them to an adult when it's too big for two friends, and to tell an adult right away if the friend could get hurt, even if they asked for silence.
 - **Everyone is made up,** with names from many places and no pronoun for anyone who gave none. Real are Lincoln and Everett at Gettysburg, NASA's lost spacecraft, and the studies.
+
+- **It's kind to someone who's hard on themselves.** Where a wrong choice is "I'm so dumb" or "I always mess things up", its note says that it isn't so and goes back to the work. No note says that they're a chore to others, that worry proves it was bad, or that a slip will be remembered.
+- **Where families and places differ, it says so or doesn't ask.** Hints work between people who know each other well, so that question is about people who don't. A plain "I like your shirt" is a good thing to hear, and a detail makes it better.
 
 ## The studies
 

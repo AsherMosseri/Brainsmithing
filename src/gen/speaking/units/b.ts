@@ -158,7 +158,7 @@ You’re telling a parents’ group why the school bus needs to come later.
 You’re at the end of a talk.
 ? Put these in order.
 + Finish your last point
-+ Let them know you’re almost done
++ Say “Here’s what I hope you’ll remember”
 + Say your last line
 + Stop, and let it be quiet for a second
 > The quiet at the end is part of it. If you fill it with “so, yeah”, that’s your last line.
@@ -166,7 +166,7 @@ You’re at the end of a talk.
 ? Which could open a talk about noise in the lunchroom?
 = Ten seconds of a recording from Tuesday
 = “Who here has given up on a conversation at lunch?”
-- “I’m not very good at this, sorry.” ~ Now they’re watching for mistakes.
+- “I’m not very good at this, sorry.” ~ They wouldn’t have thought so. Start with the lunchroom.
 - “I was told to talk for five minutes.” ~ It says you’d rather not be up there.
 = “On Tuesday, forty people ate outside in the rain.”
 > A sound, a question, a picture. Each one puts them in that room.
@@ -278,7 +278,7 @@ You’d like fewer “um”s.
 > They tend to turn up in the same places, like the start of a sentence. Once you know yours, you can breathe there.`,
   }),
   skill({
-    id: 'life.say.slides', title: 'Slides that help', facts: 'slides mri own',
+    id: 'life.say.slides', title: 'Slides that help', facts: 'slides mri saying own',
     idea: 'It’s hard to read a slide and listen to someone at the same time, so don’t make people try. Put one idea on each. Let the headline say it in a full sentence: “Buses run late when it rains”, not “Bus data”. Under it, show the picture or chart that backs it up. The rest comes from you. If the slides could give the talk without you, they’re a handout.',
     hint: 'What’s the one thing this slide is for? Write that at the top, and show it below.',
     example: `| Slide 1 | “Bus data”, and six lines of text
@@ -327,7 +327,7 @@ You’re giving a talk about the school garden.
 = A photo of the same bed in March and in June
 = A chart of how many pounds you picked each month
 - The words you’re going to say about it ~ Say them. That’s what you’re there for.
-- A joke, so nobody notices the numbers ~ If the numbers are dull, pick other numbers.
+- A joke, so nobody notices the numbers ~ If the numbers are dull, show fewer of them.
 > Use a slide for what words are bad at: how something looks, and how it changed.
 @all died own
 The projector dies two minutes in.
@@ -341,7 +341,7 @@ The projector dies two minutes in.
 You’re about to show a chart nobody’s seen before.
 ? Put these in order.
 + Put it up, and give them a moment to look
-+ Say what the two sides measure
++ Say what each axis shows
 + Point to the part that matters
 + Say what it means for them
 > You’ve looked at it for a week. They’ve had it for three seconds.
@@ -353,18 +353,18 @@ A slide is full of text.
 + Find a picture or chart that shows it
 + Move whatever’s left into your notes
 > Nothing’s lost. It just moves from the wall to your mouth.
-@choose paragraph slides
+@choose paragraph slides saying
 There’s a long quote on your slide, and it has to stay.
 ? What’s the best way to handle it?
 = Be quiet while they read, then talk about it
 - Read every word of it out to them as it’s shown ~ They read faster than you talk, so they’re done and waiting.
 - Go on with your next point while it’s up ~ Now they have to pick between it and you.
 - Make the letters small, so it looks neater ~ The back rows get nothing.
-> Eyes or ears: give them one job at a time.
-@sure aloud slides
+> Eyes or ears: give them one job at a time. Then tell them what it says, for anyone who can’t see it.
+@sure aloud slides saying
 ? Reading your slides out word for word helps people take them in.
 = false
-> Carnegie Mellon’s advice says not to. The same words by eye and by ear get in each other’s way, so show a picture and talk.
+> Carnegie Mellon’s advice says not to. The same words by eye and by ear get in each other’s way. Do tell them what’s on it, in your own words, for anyone who can’t see it.
 @sure without own
 ? A good talk can have no slides at all.
 = true
@@ -372,7 +372,7 @@ There’s a long quote on your slide, and it has to stay.
   }),
   skill({
     id: 'life.say.questions', title: 'Questions, and “I don’t know”', facts: 'questions own',
-    idea: 'Hear the whole question before you answer. If the room’s big, say it again so everyone has it. Answer in a sentence or two, and stop. When you don’t know, say so, and say what you’ll do about it: “I don’t know. I’ll check, and tell you tomorrow.” Then do it. A guess can cost you more, because if it’s wrong, people wonder what else was.',
+    idea: 'Hear the whole question before you answer. If the room’s big, say it again so everyone has it. Answer in a sentence or two, and stop. When you don’t know, say so, and say what you’ll do about it: “I don’t know. I’ll check, and tell you tomorrow.” Then do it. A guess can cost more than a gap, since somebody may build on it.',
     hint: 'Short answer first. If you don’t have one, say what you’ll do to find out.',
     example: `| Asked | “How much would it weigh?”
 | Guess | “Probably around two tons.”
@@ -430,7 +430,7 @@ You ask if there are any questions. Nobody moves.
 A question catches you off guard.
 ? Put these in order.
 + Let them get to the end of it
-+ Take a breath
++ Take a breath before you say anything
 + Say it back in your own words
 + Answer it, or say that you don’t know
 > By the time you’ve said it back, you’ve had five seconds to think. Nobody noticed.
@@ -515,7 +515,7 @@ It’s the night before your talk.
 - “If I get lost, I can look at my notes.” ~ You can, and people do.
 - “They’d like this to go well.” ~ Most people in a room do.
 = “One forgotten word, and it’s ruined.”
-> They don’t have your script. If you skip a word, or a whole page, nobody knows but you.
+> They don’t have your script. If you skip a line, hardly anyone will know.
 @wrong friend own
 Freya’s about to go on, and looks pale.
 ? Which line helps least?
@@ -531,7 +531,7 @@ You’re on in ten minutes.
 = Breathing out slowly a few times
 - Rewriting the middle ~ Now the part you know has changed.
 - Asking everyone if you look nervous ~ They’ll start to look.
-> Slow breathing helped with stress in a dozen trials, a bit rather than a lot. Your first line helps because it’s the way in.
+> Your first line is the way in. As for breathing: across a dozen trials, people who practiced breathing exercises felt a little less stressed. A few slow breaths cost nothing.
 @all blank own
 Halfway through, your mind goes blank.
 ? What gets you going again?
@@ -542,14 +542,14 @@ Halfway through, your mind goes blank.
 > From the outside, a blank looks just like someone thinking.
 @order steps fear
 You’d like to get used to speaking in front of people.
-? From the easiest step to the hardest, put these in order.
+? From the smallest step to the biggest, put these in order.
 + Say it out loud, alone in your room
 + Say it to one friend
 + Say it to four or five people you know
 + Say it to a full room
 > Stay on a step until it’s a bit boring. Then take the next.
 @choose paper own
-Your hands are shaking, and so is the paper you’re holding.
+Your hands are shaking, and so is the paper with your notes. There’s a table in front of you.
 ? What helps?
 = Put the paper down on the table
 - Hold on to it as hard as you can ~ That makes it rattle more.
@@ -561,7 +561,7 @@ Your hands are shaking, and so is the paper you’re holding.
 
 /** So many words in so many seconds, at a whole number of words a minute. */
 function paceOf(secs: number, pace: number, words: number) {
-  return { scene: { text: [`You read out loud for ${secs} seconds and count ${words} words.`] }, ask: 'How many words a minute is that?', num: count(pace, 'words'), slips: [[words, `That’s in ${secs} seconds. A minute has 60.`]] as const, look: 'Work out how many words go into one second, or into 30. Then go up to 60.', why: `${words} ÷ ${secs} × 60 = ${pace}. ${pace > 150 ? 'That’s faster than most people talk. In front of a room, leave more air.' : pace < 125 ? 'That’s slow and easy to follow.' : 'That’s an ordinary, easy pace.'}` }
+  return { scene: { text: [`You read out loud for ${secs} seconds and count ${words} words.`] }, ask: 'How many words a minute is that?', num: count(pace, 'words a minute'), slips: [[words, `That’s in ${secs} seconds. A minute has 60.`]] as const, look: 'Work out how many words go into one second, or into 30. Then go up to 60.', why: `${words} ÷ ${secs} × 60 = ${pace}. ${pace > 150 ? 'That’s faster than most people talk. In front of a room, leave more air.' : pace < 125 ? 'That’s slow and easy to follow.' : 'That’s an ordinary, easy pace.'}` }
 }
 /** So many slides at so many seconds each, in whole minutes. */
 function each(slides: number, secs: number) {
