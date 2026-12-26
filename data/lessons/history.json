@@ -1,0 +1,627 @@
+{
+  "about": "What each fact in src/gen/history rests on, in our own words, with the page it was read on. Questions name facts by these ids. Not part of the app, and nothing is copied from these pages.",
+  "read": "2026-12-26",
+  "facts": {
+    "sources": {
+      "says": "A primary source was made at the time being studied; a secondary one retells or explains it later. Readers ask who made it, why, for whom, and whether other sources agree.",
+      "pages": [
+        "https://www.loc.gov/programs/teachers/getting-started-with-primary-sources"
+      ]
+    },
+    "kadesh": {
+      "says": "Ramesses II and the Hittite king both recorded the battle of Kadesh, about 1274 BC, as a victory. It’s now mostly called a draw. A treaty followed about fifteen years later, and copies survive from both sides.",
+      "pages": [
+        "https://www.worldhistory.org/article/78/the-battle-of-kadesh--the-first-peace-treaty/",
+        "https://en.wikipedia.org/wiki/Egyptian%E2%80%93Hittite_peace_treaty"
+      ]
+    },
+    "fire": {
+      "says": "The Great Fire of London began on 2 September 1666 in a Pudding Lane bakery, after a dry summer, with strong wind and packed timber houses. About 13,200 houses went in four days. Rebuilding used brick and stone and mostly the old streets. Robert Hubert was executed for it, and hadn’t been in London.",
+      "pages": [
+        "https://www.londonmuseum.org.uk/collections/london-stories/great-fire-of-london/",
+        "https://www.nationalarchives.gov.uk/education/resources/fire-of-london/"
+      ]
+    },
+    "zero": {
+      "says": "In the historical count AD 1 follows 1 BC, with no year 0. The first century is AD 1 to 100, and the 21st began on 1 January 2001.",
+      "pages": [
+        "https://aa.usno.navy.mil/faq/millennium"
+      ]
+    },
+    "farming": {
+      "says": "Farming began around 12,000 years ago and arose in several places: wheat and barley in the Near East, rice and millet in China, squash and corn in Mexico, potatoes in the Andes. It let populations grow.",
+      "pages": [
+        "https://www.nationalgeographic.org/article/development-agriculture"
+      ]
+    },
+    "height": {
+      "says": "A review of skeletons from around the world found that people got shorter and less healthy when they took up farming, from fewer foods and crowding. Height came back much later.",
+      "pages": [
+        "https://www.nbcnews.com/science/cosmic-log/growing-crops-made-us-smaller-flna6C10403007"
+      ]
+    },
+    "granary": {
+      "says": "Four mud-walled stores at Dhra’, near the Dead Sea in Jordan, go back as far as 11,300 years, before plants there were domesticated.",
+      "pages": [
+        "https://www.smithsonianmag.com/arts-culture/discovered-a-prehistoric-pantry-64248458/"
+      ]
+    },
+    "uruk": {
+      "says": "By about 3200 BC Uruk, in southern Mesopotamia, was the largest settlement in the region and a true city, with clay tablets that tracked goods and workers’ rations.",
+      "pages": [
+        "https://www.metmuseum.org/essays/uruk-the-first-city"
+      ]
+    },
+    "writing": {
+      "says": "Writing began at Uruk late in the fourth millennium BC, mostly as accounts of grain, fish, animals and rations. Clay models of things had been used for counting before. Signs for sounds came through puns on pictures, slowly.",
+      "pages": [
+        "https://www.metmuseum.org/essays/the-origins-of-writing",
+        "https://www.getty.edu/news/where-did-writing-come-from/"
+      ]
+    },
+    "invented": {
+      "says": "Writing was invented separately in Mesopotamia and Egypt, both about 3200 BC, in China about 1200 BC and in Mesoamerica about 400 BC.",
+      "pages": [
+        "https://www.discovermagazine.com/how-humans-invented-writing-four-different-times-135"
+      ]
+    },
+    "base60": {
+      "says": "Babylonian numbers were built from a mark for 1 and a mark for 10, and each place to the left was worth 60 times as much.",
+      "pages": [
+        "https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_numerals/"
+      ]
+    },
+    "code": {
+      "says": "Hammurabi’s laws, from about 1750 BC, were carved on a stone over seven feet tall. Nearly 300 of them. An eye for an eye held between equals; for a freed man it was gold, for a slave half the price. Older codes exist.",
+      "pages": [
+        "https://avalon.law.yale.edu/ancient/hamcode.asp",
+        "https://www.livescience.com/39393-code-of-hammurabi.html"
+      ]
+    },
+    "scribes": {
+      "says": "Most people in Mesopotamia couldn’t read. Scribes started school at about eight and finished in their early twenties.",
+      "pages": [
+        "https://worldhistory.org/article/249/scribes-in-ancient-mesopotamia"
+      ]
+    },
+    "silk": {
+      "says": "The Silk Road was a network of routes, not one road. Few people went the whole way; goods passed through middlemen. Religion and ideas spread along it, and perhaps plague. China bought horses.",
+      "pages": [
+        "https://education.nationalgeographic.org/resource/silk-road/"
+      ]
+    },
+    "paper": {
+      "says": "Papermaking was set down in China in 105. Samarkand was known for paper in the 8th century, Baghdad had a mill in 794, Xàtiva in Spain later, and Fabriano in Italy had many mills by 1264.",
+      "pages": [
+        "https://paper.gatech.edu/sites/default/files/2021-04/History%20of%20Papermaking%20Around%20the%20World.pdf"
+      ]
+    },
+    "sahara": {
+      "says": "Salt went south across the Sahara and gold came north. Mansa Musa brought about a ton of gold to Cairo in 1324 to 1325, and the gold market there crashed.",
+      "pages": [
+        "https://www.metmuseum.org/essays/the-trans-saharan-gold-trade-7th-14th-century"
+      ]
+    },
+    "monsoon": {
+      "says": "The Indian Ocean’s winds turn around with the seasons, so crews waited for months in foreign ports. Some worked, married or settled there.",
+      "pages": [
+        "https://indian-ocean.africa.si.edu/monsoon-dhows/"
+      ]
+    },
+    "plague": {
+      "says": "The Black Death probably began near Lake Issyk Kul in Central Asia in 1338 to 1339. It reached the Mediterranean in 1347 on ships from the Black Sea, and killed up to 60 percent of people in places.",
+      "pages": [
+        "https://www.mpg.de/18778852/origins-of-the-black-death-identified"
+      ]
+    },
+    "statute": {
+      "says": "England’s Statute of Labourers of 1351 told workers to take the pay of the years before the plague. It says many workers had died and the rest asked for far more.",
+      "pages": [
+        "https://avalon.law.yale.edu/medieval/statlab.asp"
+      ]
+    },
+    "quarantine": {
+      "says": "Ships that came to Venice from infected ports had to lie at anchor for 40 days. The word is from the Italian quaranta giorni.",
+      "pages": [
+        "https://www.cdc.gov/port-health/about/history-port-health.html"
+      ]
+    },
+    "blamed": {
+      "says": "In 1348 and 1349 Jews were accused of poisoning wells. Confessions came from torture, and thousands were murdered in some two hundred towns.",
+      "pages": [
+        "https://sourcebooks.web.fordham.edu/jewish/1348-jewsblackdeath.asp"
+      ]
+    },
+    "gutenberg": {
+      "says": "Gutenberg’s Bible was printed in Mainz by about 1455, in about 180 copies. It was the first book printed with movable metal type in western Europe, not the first anywhere.",
+      "pages": [
+        "https://www.loc.gov/exhibits/bibles/interactives/gutenberg/index.html"
+      ]
+    },
+    "jikji": {
+      "says": "The Jikji, printed in Korea in 1377, is the oldest book still around that was made with movable metal type. The Diamond Sutra was printed from carved wood in China in 868.",
+      "pages": [
+        "https://blogs.loc.gov/preservation/2023/05/jikji-gutenberg/"
+      ]
+    },
+    "luther": {
+      "says": "Luther’s 95 theses of October 1517 were in Latin. A German version came in 1518, with 24 reprints within two years. Printers spread them further than Luther expected.",
+      "pages": [
+        "https://www.nls.uk/exhibitions/the-reformation/95-theses",
+        "https://blogs.loc.gov/international-collections/2017/10/martin-luther-as-priest-heretic-and-outlaw-the-reformation-at-500/"
+      ]
+    },
+    "letter": {
+      "says": "Columbus’s letter was printed in Spanish in Barcelona in April 1493, and in Latin in Rome within about a month.",
+      "pages": [
+        "https://www.loc.gov/item/46031077"
+      ]
+    },
+    "hands": {
+      "says": "Copying by hand went on after printing began in the 1450s, and had dropped sharply by the end of the 1500s.",
+      "pages": [
+        "https://exhibits.library.cornell.edu/medievalbook/feature/manuscripts-in-the-age-of-print"
+      ]
+    },
+    "columbus": {
+      "says": "Educated people had known since ancient Greece that the Earth is round. Columbus’s mistake was to think it much smaller than it is.",
+      "pages": [
+        "https://www.history.com/articles/christopher-columbus-never-set-out-to-prove-the-earth-was-round"
+      ]
+    },
+    "exchange": {
+      "says": "From the Americas came potatoes, corn, tomatoes, chilies, cacao, peanuts, pineapples, pumpkins and avocados. Wheat, rice, sugar, olives, onions, citrus, horses, cattle and pigs went the other way, with smallpox and other new diseases. Native populations fell by up to 90 percent in about 150 years.",
+      "pages": [
+        "https://www.worldhistory.org/Columbian_Exchange/",
+        "https://billofrightsinstitute.org/essays/columbian-exchange/"
+      ]
+    },
+    "zheng": {
+      "says": "Zheng He led seven Ming voyages from 1405 to 1433, the first with 255 ships, as far as East Africa. The court ended them, mostly over politics.",
+      "pages": [
+        "https://www.nationalgeographic.com/history/history-magazine/article/china-zheng-he-naval-explorer-sailed-treasure-fleet-east-africa"
+      ]
+    },
+    "slavetrade": {
+      "says": "About 12.5 million Africans were shipped to the Americas from 1525 to 1866, and about 10.7 million survived. Some 388,000 were landed in North America. About 40 percent went to Brazil.",
+      "pages": [
+        "https://www.pbs.org/wnet/african-americans-many-rivers-to-cross/history/how-many-slaves-landed-in-",
+        "https://wilsoncenter.org/blog-post/slavery-brazil"
+      ]
+    },
+    "jupiter": {
+      "says": "On January 7, 1610, Galileo saw three lights by Jupiter, soon a fourth, and by January 15 took them for moons. It was in print in March. It showed that not everything circles the Earth.",
+      "pages": [
+        "https://www.nasa.gov/history/410-years-ago-galileo-discovers-jupiters-moons"
+      ]
+    },
+    "lens": {
+      "says": "Antony van Leeuwenhoek, a cloth seller in Delft who taught himself, made hundreds of single-lens microscopes, and saw bacteria from tooth plaque in 1683. The Royal Society printed the letters.",
+      "pages": [
+        "https://ucmp.berkeley.edu/history/leeuwenhoek.html"
+      ]
+    },
+    "royal": {
+      "says": "The Royal Society first met in 1660. Its motto, Nullius in verba, is taken to mean “take nobody’s word for it”. Its journal began in 1665.",
+      "pages": [
+        "https://royalsociety.org/about-us/who-we-are/history/"
+      ]
+    },
+    "clock": {
+      "says": "An act of 1714 offered money for finding longitude at sea. John Harrison, a self-taught carpenter, worked on sea clocks for decades, and H4 passed on voyages in 1761 and 1764.",
+      "pages": [
+        "https://www.rmg.co.uk/stories/time/harrisons-clocks-longitude-problem"
+      ]
+    },
+    "declaration": {
+      "says": "The Declaration of Independence says that all men are created equal. It was used later against slavery, and by the women who met at Seneca Falls in 1848.",
+      "pages": [
+        "https://loc.gov/exhibits/creating-the-united-states/declaration-legacy.html"
+      ]
+    },
+    "lafayette": {
+      "says": "Lafayette drafted a French declaration of rights with Jefferson’s help and gave it to the National Assembly in July 1789. The final one was adopted that August.",
+      "pages": [
+        "https://www.battlefields.org/learn/primary-sources/lafayettes-draft-declaration-rights-man-and-citizen",
+        "https://loc.gov/exhibits/creating-the-united-states/declaration-legacy.html"
+      ]
+    },
+    "estates": {
+      "says": "France’s Estates-General met in 1789 because the treasury was empty, partly from helping America. Each estate had had one vote; the Third wanted votes by person. It called itself the National Assembly on June 17.",
+      "pages": [
+        "https://www.worldhistory.org/Estates-General_of_1789/"
+      ]
+    },
+    "haiti": {
+      "says": "Enslaved people in Saint-Domingue rose in August 1791. Napoleon’s attempt to retake it and restore slavery failed, and Haiti was independent in 1804. The United States recognized it only in 1862.",
+      "pages": [
+        "https://history.state.gov/milestones/1784-1800/haitian-rev"
+      ]
+    },
+    "decree94": {
+      "says": "France declared slavery ended in its colonies on February 4, 1794, brought it back in 1802, and ended it for good in 1848.",
+      "pages": [
+        "https://blogs.loc.gov/law/2011/01/slavery-in-the-french-colonies/"
+      ]
+    },
+    "debt": {
+      "says": "In 1825 France asked Haiti for 150 million francs, at least ten times its yearly revenue, for the former colonists. It was cut to 90 million in 1838. The last loan tied to it was paid off in 1921 to 1922.",
+      "pages": [
+        "https://heritage.bnf.fr/france-ameriques/en/haiti-independence-debt-article"
+      ]
+    },
+    "checks": {
+      "says": "Congress makes laws, confirms or rejects judges in the Senate, and can remove presidents and judges. The president can veto bills and picks judges. Courts can strike down laws and presidential actions.",
+      "pages": [
+        "https://www.lb5.uscourts.gov/CivicsEducation/FederalJudiciary/Federal%20Judiciary_Three%20Branches%20of%20Government.pdf",
+        "https://www.usa.gov/branches-of-government"
+      ]
+    },
+    "override": {
+      "says": "To override a veto takes two-thirds of each house, counted from a quorum and not from all members.",
+      "pages": [
+        "https://www.archives.gov/legislative/resources/education/veto",
+        "https://www.law.cornell.edu/constitution-conan/article-1/section-7/clause-2/veto-power"
+      ]
+    },
+    "amend": {
+      "says": "An amendment needs three-fourths of the states, 38 of 50.",
+      "pages": [
+        "https://www.ncsl.org/research/about-state-legislatures/amending-the-u-s-constitution.aspx"
+      ]
+    },
+    "marbury": {
+      "says": "In Marbury v. Madison, 1803, the Supreme Court struck down an act of Congress for the first time, and claimed the power to do so.",
+      "pages": [
+        "https://www.archives.gov/milestone-documents/marbury-v-madison"
+      ]
+    },
+    "abolish33": {
+      "says": "Britain’s act of August 1833 ended slavery in most colonies, but those over six had to work unpaid as apprentices until 1838. Owners could claim money. The freed people got none.",
+      "pages": [
+        "https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/georgians/1833-abolition-of-slavery-act-and-compensation-claims/"
+      ]
+    },
+    "comp": {
+      "says": "The British government agreed to pay £20 million to the owners.",
+      "pages": [
+        "https://www.bankofengland.co.uk/working-paper/2022/the-collection-of-slavery-compensation-1835-43"
+      ]
+    },
+    "amend13": {
+      "says": "The 13th Amendment ended slavery in 1865, the 14th made people born in the country citizens in 1868, and the 15th barred refusing a vote over race in 1870, though many Black people were still kept from voting.",
+      "pages": [
+        "https://www.nps.gov/brvb/learn/historyculture/13thto19thamendment.htm"
+      ]
+    },
+    "brazil": {
+      "says": "Brazil ended slavery on May 13, 1888, the last country in the Americas to do so. There was no land, schooling or work plan for the people freed.",
+      "pages": [
+        "https://wilsoncenter.org/blog-post/slavery-brazil",
+        "https://www.cambridge.org/core/books/boundaries-of-freedom/slavery-and-freedom-in-nineteenthcentury-brazil/EC17B17AE1B57465E31691EEF5C6558A"
+      ]
+    },
+    "share": {
+      "says": "Sharecroppers farmed for part of the harvest and bought seed and food on credit. High interest left many in debt from year to year, and some laws kept those in debt from leaving.",
+      "pages": [
+        "https://www.pbs.org/tpt/slavery-by-another-name/themes/sharecropping"
+      ]
+    },
+    "vra": {
+      "says": "Poll taxes, literacy tests and violence kept Black people in the South from voting. The attack on marchers at Selma in March 1965 was widely seen. The Voting Rights Act of August 1965 banned the tests and sent examiners.",
+      "pages": [
+        "https://archives.gov/milestone-documents/voting-rights-act",
+        "https://unwritten-record.blogs.archives.gov/?p=6837"
+      ]
+    },
+    "suffrage": {
+      "says": "The Inter-Parliamentary Union’s list of when women won the vote in each country, with those that had conditions marked: New Zealand 1893, Finland 1906, the United States 1920, France 1944, Switzerland 1971.",
+      "pages": [
+        "https://archive.ipu.org/wmn-e/suffrage.htm"
+      ]
+    },
+    "nz": {
+      "says": "New Zealand is counted as the first self-governing country to give all grown women the vote, in 1893.",
+      "pages": [
+        "https://www.nzhistory.govt.nz/node/684"
+      ]
+    },
+    "us19": {
+      "says": "Tennessee became the 36th state to ratify the 19th Amendment on August 18, 1920, which made three-fourths. State laws still kept African American and other minority women from voting for decades.",
+      "pages": [
+        "https://www.archives.gov/milestone-documents/19th-amendment"
+      ]
+    },
+    "states12": {
+      "says": "By 1912 nine western states had adopted votes for women.",
+      "pages": [
+        "https://www.archives.gov/milestone-documents/19th-amendment"
+      ]
+    },
+    "uk18": {
+      "says": "In 1918 British men could vote at 21, and women only over 30 and with other conditions. In 1928 the terms became equal.",
+      "pages": [
+        "https://www.londonmuseum.org.uk/collections/london-stories/1918-election-when-women-first-voted/"
+      ]
+    },
+    "swiss": {
+      "says": "Swiss men voted down votes for women in 1959, and agreed in 1971, with about two-thirds in favor.",
+      "pages": [
+        "https://www.swissinfo.ch/eng/democracy/the-introduction-of-women-s-suffrage-worldwide/46325798"
+      ]
+    },
+    "seneca": {
+      "says": "The Declaration of Sentiments, read at Seneca Falls in 1848, was modeled on the Declaration of Independence and asked for the vote.",
+      "pages": [
+        "https://loc.gov/exhibits/creating-the-united-states/declaration-legacy.html"
+      ]
+    },
+    "coal": {
+      "says": "Among the reasons given for Britain’s early start with factories are cheap coal and high wages, which made machines that save work pay. Steam engines first pumped mines.",
+      "pages": [
+        "https://www.worldhistory.org/article/2221/why-the-industrial-revolution-started-in-britain/"
+      ]
+    },
+    "watt": {
+      "says": "Watt’s separate condenser, patented in January 1769, cut an engine’s coal by about two-thirds, and made engines practical away from mines.",
+      "pages": [
+        "https://blog.sciencemuseum.org.uk/james-watt-and-the-separate-condenser"
+      ]
+    },
+    "morecoal": {
+      "says": "Britain’s coal output was low in the 1700s, grew fast through the 1800s and peaked in 1913.",
+      "pages": [
+        "https://ourworldindata.org/death-uk-coal"
+      ]
+    },
+    "manchester": {
+      "says": "Manchester’s population more than tripled between 1800 and 1850. Working families lived in damp cellars, with sewage close by.",
+      "pages": [
+        "https://www.campop.geog.cam.ac.uk/blog/2024/10/17/industrial-manchester/"
+      ]
+    },
+    "factoryact": {
+      "says": "Britain’s Factory Act of 1833 barred children under nine, set nine hours a day for ages 9 to 13 and twelve for 13 to 18, banned night work for them, and sent four inspectors. Owners were caught breaking it.",
+      "pages": [
+        "https://www.nationalarchives.gov.uk/education/resources/1833-factory-act/"
+      ]
+    },
+    "time1883": {
+      "says": "About 80 railroad times were in use in the early 1880s. On November 18, 1883, railroads changed to zones, and some towns had two noons. The Standard Time Act followed in 1918.",
+      "pages": [
+        "https://blogs.loc.gov/law/2024/11/whose-time-is-it-anyway-a-brief-history-of-standardized-time-zones-in-the-united-states/"
+      ]
+    },
+    "gwr": {
+      "says": "Britain’s Great Western Railway told its stations to keep London time in November 1840. By 1855 nearly all public clocks followed railway time.",
+      "pages": [
+        "https://www.networkrail.co.uk/stories/180-years-of-railway-time/"
+      ]
+    },
+    "meridian": {
+      "says": "A conference in Washington in 1884 based the world’s time on Greenwich.",
+      "pages": [
+        "https://www.networkrail.co.uk/stories/180-years-of-railway-time/"
+      ]
+    },
+    "transcon": {
+      "says": "After 1869 New York to San Francisco took about a week, where it had taken months. Tea from Japan was in the first freight east. Hunters came by train and killed bison by the million, which hurt Native Americans.",
+      "pages": [
+        "https://www.history.com/articles/transcontinental-railroad-changed-america"
+      ]
+    },
+    "berlin": {
+      "says": "At the Berlin meeting of 1884 to 1885 European powers set rules for claiming Africa, with no African ruler there. Straight borders ignored peoples and languages. By 1914 only Liberia and Ethiopia were independent.",
+      "pages": [
+        "https://www.worldhistory.org/Berlin_Conference_1884-5/"
+      ]
+    },
+    "adwa": {
+      "says": "Ethiopia defeated an Italian army at Adwa in 1896 and stayed independent.",
+      "pages": [
+        "https://blogs.loc.gov/international-collections/2020/03/emperor-menelik-ii-of-ethiopia-and-the-battle-of-adwa-a-pictorial-history/"
+      ]
+    },
+    "decol": {
+      "says": "About three dozen new states in Asia and Africa became free between 1945 and 1960. Japan had driven Europeans out of much of Asia, movements refused to go back, and new members pushed in the UN. Some fought long wars, as in Indonesia and Vietnam.",
+      "pages": [
+        "https://history.state.gov/milestones/1945-1952/asia-and-africa"
+      ]
+    },
+    "unlist": {
+      "says": "The UN had 51 members in 1945, 76 in 1955, 99 in 1960, 117 in 1965, 144 in 1975, 159 in 1984 and 192 in 2006. Seventeen joined in 1960, sixteen of them African.",
+      "pages": [
+        "https://unric.org/de/entwicklung-mitgliedschaft/",
+        "https://www.un.org/en/node/122664"
+      ]
+    },
+    "india": {
+      "says": "A commission was set up in July 1947 to divide Punjab and Bengal, and the line was announced on August 17. Over 15 million people are thought to have moved, with much violence.",
+      "pages": [
+        "https://www.nationalarchives.gov.uk/education/teaching-resources/partition-of-british-india/"
+      ]
+    },
+    "war1914": {
+      "says": "Austria-Hungary declared war on Serbia on July 28, 1914; Germany on Russia on August 1 and on France on August 3; Britain on Germany on August 4, after it invaded Belgium. Alliances spread it.",
+      "pages": [
+        "https://www.iwm.org.uk/history/how-the-world-went-to-war-in-1914"
+      ]
+    },
+    "ww1after": {
+      "says": "Four empires fell in the First World War: the German, Austro-Hungarian, Russian and Ottoman. The treaty was harsh on Germany, and the United States never joined the League of Nations.",
+      "pages": [
+        "https://www.loc.gov/exhibitions/world-war-i-american-experiences/about-this-exhibition/world-overturned/"
+      ]
+    },
+    "ww2": {
+      "says": "Japan took Manchuria in 1931 and invaded much of China in 1937. The League needed every member to agree. German unemployment soared and the Nazi vote rose from 3 to 37 percent by 1932. Germany invaded Poland in 1939.",
+      "pages": [
+        "https://www.cfr.org/education/learn/reading/why-did-world-war-ii-happen"
+      ]
+    },
+    "holocaust": {
+      "says": "Nazi Germany, its allies and collaborators murdered six million Jews in the Holocaust, and also murdered millions of others.",
+      "pages": [
+        "https://encyclopedia.ushmm.org/content/en/article/introduction-to-the-holocaust"
+      ]
+    },
+    "fed": {
+      "says": "The Depression began in 1929. Banking panics from 1930 to 1933 shrank the money supply by nearly 30 percent, and the Federal Reserve did too little.",
+      "pages": [
+        "https://www.federalreservehistory.org/essays/great-depression"
+      ]
+    },
+    "crash": {
+      "says": "The Dow fell nearly 89 percent from September 1929 to July 1932, and got back to its old high in November 1954.",
+      "pages": [
+        "https://www.federalreservehistory.org/essays/stock-market-crash-of-1929"
+      ]
+    },
+    "banks": {
+      "says": "Banks keep a small part of deposits as cash and lend the rest, so they can’t pay everyone at once. Unemployment reached about 25 percent.",
+      "pages": [
+        "https://www.history.com/articles/bank-failures-great-depression-1929-crash"
+      ]
+    },
+    "fdic": {
+      "says": "About 9,000 American banks suspended from 1930 to 1933, 4,000 of them in 1933. In 1934, with insurance, nine insured banks did, and 52 others.",
+      "pages": [
+        "https://www.fdic.gov/resources/publications/brief-history-of-deposit-insurance/book/brief-history-deposit-insurance-3.pdf",
+        "https://www.fdic.gov/90years"
+      ]
+    },
+    "tariff": {
+      "says": "The tariff of 1930 raised American import taxes. World trade fell about 66 percent from 1929 to 1934, and American sales to Europe by two-thirds. Scholars disagree on how much the tariff did.",
+      "pages": [
+        "https://history.state.gov/milestones/1921-1936/protectionism"
+      ]
+    },
+    "proxy": {
+      "says": "The United States and the Soviet Union never fought each other directly, and backed opposite sides in Korea, Vietnam, Angola, Afghanistan and elsewhere.",
+      "pages": [
+        "https://www.cfr.org/education/learn/reading/cold-war-conflicts"
+      ]
+    },
+    "cuba": {
+      "says": "In October 1962 Soviet missile sites were found in Cuba. The Soviets agreed to remove them. In private the United States agreed to take its missiles out of Turkey, gone by April 1963. A direct line between the capitals followed.",
+      "pages": [
+        "https://history.state.gov/milestones/1961-1968/cuban-missile-crisis"
+      ]
+    },
+    "wall": {
+      "says": "East Germany shut the border in Berlin on August 13, 1961, after over 2.5 million people had left, nearly 200,000 in 1960. On November 9, 1989, an official said on television that people could cross at once.",
+      "pages": [
+        "https://blogs.loc.gov/international-collections/2019/11/the-rise-and-fall-of-the-berlin-wall/"
+      ]
+    },
+    "sputnik": {
+      "says": "Sputnik went up on October 4, 1957. The Pentagon’s research agency, ARPA, was set up in February 1958 in response.",
+      "pages": [
+        "https://www.darpa.mil/about/innovation-timeline/sputnik-surprise"
+      ]
+    },
+    "nasa": {
+      "says": "After Sputnik, Congress passed the space act in July 1958, and NASA opened on October 1.",
+      "pages": [
+        "https://www.nasa.gov/history/60-years-ago-the-u-s-response-to-sputnik"
+      ]
+    },
+    "brown": {
+      "says": "On May 17, 1954, all of the justices ruled in Brown v. Board of Education against separate public schools, ending “separate but equal” from 1896. In 1955 the Court said “with all deliberate speed”. Many resisted.",
+      "pages": [
+        "https://www.archives.gov/milestone-documents/brown-v-board-of-education"
+      ]
+    },
+    "bus": {
+      "says": "The Women’s Political Council pressed Montgomery’s mayor in 1954. Claudette Colvin, 15, was arrested in March 1955 and Rosa Parks on December 1. The boycott ran from December 5 to December 1956, with about 300 cars. More than 80 leaders were charged. Browder v. Gayle, with Colvin, ended bus segregation.",
+      "pages": [
+        "https://kinginstitute.stanford.edu/montgomery-bus-boycott",
+        "https://womenshistory.org/articles/girl-who-acted-rosa-parks"
+      ]
+    },
+    "reg": {
+      "says": "Registration of Black and white voters in seven southern states in March 1965 and November 1988, as the Department of Justice gave it: Mississippi 6.7 and 69.9 percent, then 74.2 and 80.5.",
+      "pages": [
+        "https://archive.epic.org/privacy/voting/register/intro_c.html"
+      ]
+    },
+    "census": {
+      "says": "After the census of 1880 there was more data than clerks could count. Hollerith’s machines read punched cards for the census of 1890.",
+      "pages": [
+        "https://www.census.gov/about/history/bureau-history/census-innovations/technology/hollerith-machine.html"
+      ]
+    },
+    "chips": {
+      "says": "The transistor worked in December 1947. Kilby in 1958 and Noyce in 1959 put circuits on one piece of material. Spacecraft and missiles were the first users in computers.",
+      "pages": [
+        "https://www.computerhistory.org/siliconengine/timeline"
+      ]
+    },
+    "apollo": {
+      "says": "Apollo’s computer used about 200,000 chips at $20 to $30 each, many times the price of single transistors, because they were small and light.",
+      "pages": [
+        "https://www.computerhistory.org/siliconengine/aerospace-systems-are-first-the-applications-for-ics-in-computers/"
+      ]
+    },
+    "intel": {
+      "says": "Intel’s 4004, from 1971, had 2,300 transistors.",
+      "pages": [
+        "https://www.intel.com/content/www/us/en/history/museum-story-of-intel-4004.html"
+      ]
+    },
+    "lo": {
+      "says": "On October 29, 1969, UCLA tried to send “login” to a computer at the Stanford Research Institute. L and O arrived, and it crashed at the G.",
+      "pages": [
+        "https://www.icann.org/news/blog/the-first-message-transmission"
+      ]
+    },
+    "web": {
+      "says": "Tim Berners-Lee proposed the web at CERN in 1989, released it in 1991, and on April 30, 1993, CERN made its code free.",
+      "pages": [
+        "https://home.cern/science/computing/birth-web/short-history-web"
+      ]
+    },
+    "moore": {
+      "says": "Gordon Moore said in 1965 that parts on a chip would double each year, and in 1975 changed it to every two years.",
+      "pages": [
+        "https://www.computerhistory.org/siliconengine/moores-law-predicts-the-future-of-integrated-circuits/"
+      ]
+    },
+    "childhood": {
+      "says": "In the past about half of all children died before growing up. Worldwide it’s now about 4 percent.",
+      "pages": [
+        "https://ourworldindata.org/child-mortality-in-the-past"
+      ]
+    },
+    "e0": {
+      "says": "In England and Wales in 1841 life expectancy was about 40 at birth, 55 for a child of 5 and about 71 for someone of 50. At birth it’s now over 81.",
+      "pages": [
+        "https://ourworldindata.org/its-not-just-about-child-mortality-life-expectancy-improved-at-all-ages"
+      ]
+    },
+    "variol": {
+      "says": "Giving a small dose of smallpox to protect people was common in Asia and parts of Africa before Jenner tried cowpox in 1796.",
+      "pages": [
+        "https://who.int/news-room/spotlight/history-of-vaccination/history-of-smallpox-vaccination"
+      ]
+    },
+    "onesimus": {
+      "says": "Onesimus, a West African man enslaved in Boston, told Cotton Mather about inoculation, and it was used there in the outbreak of 1721.",
+      "pages": [
+        "https://sites.harvard.edu/houghton-library/2020/06/04/three-bostonians-and-the-smallpox-epidemic-of-1721"
+      ]
+    },
+    "snow": {
+      "says": "John Snow mapped cholera around the Broad Street pump in 1854, and its handle was taken off. The theory wasn’t accepted at once. New sewers came after 1858, and an outbreak in 1866 hit streets not yet on them.",
+      "pages": [
+        "https://www.londonmuseum.org.uk/collections/london-stories/john-snow-cholera-broad-street-pump/"
+      ]
+    },
+    "smallpox": {
+      "says": "The World Health Organization’s big campaign began in 1967, with American and Soviet experts side by side and Soviet vaccine. Smallpox was declared gone in 1980, the only human disease ever ended.",
+      "pages": [
+        "https://who.int/news-room/spotlight/history-of-vaccination/history-of-smallpox-vaccination"
+      ]
+    }
+  }
+}
