@@ -43,10 +43,44 @@ describe('typing algebra on a keyboard', () => {
     ['x)', 'x'],
     ['+x', 'x'],
     ['q7w', '7'],
+    ['3*2^x', '3 × 2^x'],
+    ['2^(x+1)-5', '2^(x + 1) − 5'],
+    ['2^x+1', '2^x + 1'],
+    ['x^(1/2)y', 'x^(1/2)y'],
+    ['2^(x/3 )+1', '2^(x/3) + 1'],
+    ['log2 8)=3', 'log_2(8) = 3'],
+    ['log2(8)', 'log_2(8)'],
+    ['log(100)', 'log(100)'],
+    ['ln(5)/2', 'ln(5)/2'],
+    ['ln5)/2', 'ln(5)/2'],
+    ['3log2(x)-log2(y)', '3log_2(x) − log_2(y)'],
+    ['l1/2  8)', 'log_(1/2)(8)'],
+    ['[2,5)u(7,i)', '[2, 5) or (7, infinity)'],
+    ['(-i,3]', '(−infinity, 3]'],
   ])('%s is %s', (keys, want) => { expect(text(keys)).toBe(want) })
 
   it('reads a number in front of a fraction as a mixed number', () => {
     expect(textOf(tap(['fraction', '1', 'right', '2', 'left', 'left', 'left', 'left', '3']))).toBe('3 1/2')
+  })
+  it('leaves an interval open at the end nobody closed, since the bracket says something', () => {
+    expect(complete(type('[2,5'))).toBe(false)
+    expect(complete(type('[2,5)'))).toBe(true)
+  })
+  it('says a log’s base, and where the cursor is in it', () => {
+    expect(placeOf(type('l'))).toBe('in the base of the log')
+    expect(spoken(type('log2 8)'))).toBe('log base 2 of (8)')
+    for (const k of ['l', 'l2', 'l2 ', 'l2 8', 'ln', 'ln5)', '2^(', '2^(x', '[2,', '(-i,3]u(5,i)']) expect(() => render(type(k)), k).not.toThrow()
+  })
+  it('takes a log apart with the delete key, and never gets stuck', () => {
+    let e = type('5+log2 8)')
+    for (let i = 0; i < 12; i++) e = press(e, 'del', 'x')
+    expect(e.row).toEqual([])
+  })
+  it('types logs and exponents in the notation back to themselves', () => {
+    for (const s of ['log_2(32) = 5', '(ln(7))/2', 'ln(2), ln(3)', '3·2^x', '5e^(0.3t)', '2^(x + 1)', '√(x − 3) + 1', '[2, 5) or (7, ∞)', '(−∞, 3]', '3log_2(x) + log_2(y)', 'e^(−2x)', 'x^(−2)', 'e^(x/2)']) {
+      const got = textOf(type(keysFor(s)!, 'xyet'))
+      expect(equal(parse(got), parse(s)) ?? write(parse(got)) === write(parse(s)), `${s}: ${got}`).toBe(true)
+    }
   })
   it('takes the letters an item uses, whichever case they are typed in', () => {
     expect(text('p-2W', 'Pw')).toBe('P − 2w')

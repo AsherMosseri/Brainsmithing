@@ -200,6 +200,7 @@ h2.skill { font-weight: 400; }
 .keypad.span .zero { grid-column: span 4; }
 .keypad .gap { font-size: 1rem; }
 .keypad svg { width: 26px; height: 26px; }
+.keypad .log svg { width: 12px; height: 14px; vertical-align: sub; }
 .answered-pad .keypad { opacity: .45; pointer-events: none; transition: opacity 160ms; }
 .kbd-hint { color: var(--mute); font-size: .8rem; margin-left: 6px; }
 body:not(.kb) .kbd-hint { display: none; }

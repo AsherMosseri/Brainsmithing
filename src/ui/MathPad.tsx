@@ -5,7 +5,7 @@
 import { PAD_EXTRAS, padKeys, wordsFor, type MathKey } from '../app/mathpad.ts'
 import type { MathAnswer } from '../gen/math/alg/types.ts'
 import { capital } from './drawn.ts'
-import { Backspace, FractionBox, PowerBox, RootBox } from './icons.tsx'
+import { Backspace, FractionBox, LogBox, PowerBox, RootBox } from './icons.tsx'
 
 const face = (key: MathKey) => {
   switch (key) {
@@ -15,6 +15,8 @@ const face = (key: MathKey) => {
     case 'left': return '←'
     case 'right': return '→'
     case 'del': return <Backspace />
+    // An empty base is 10, so the box under it can be left alone.
+    case 'log': return <LogBox />
     default: return /^[a-zA-Z]$/.test(key) ? <i>{key}</i> : key
   }
 }

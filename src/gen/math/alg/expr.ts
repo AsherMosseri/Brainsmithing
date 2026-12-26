@@ -187,7 +187,7 @@ export const sym = (s: string): Ex => ({ k: 'sym', s })
 
 const simple = (x: Ex) => x.k === 'num' || x.k === 'sym'
 /** Holds together beside a slash without brackets: x^2/3, √5/2. */
-const tight = (x: Ex) => simple(x) || (x.k === 'pow' && (simple(x.x) || x.x.k === 'par')) || (x.k === 'root' && x.n === 2)
+const tight = (x: Ex) => simple(x) || x.k === 'log' || (x.k === 'pow' && (simple(x.x) || x.x.k === 'par')) || (x.k === 'root' && x.n === 2)
 const wrap = (x: Ex, ok: boolean) => (ok ? write(x) : `(${write(x)})`)
 
 /** The same notation back, with brackets wherever leaving them out would change the meaning. */
