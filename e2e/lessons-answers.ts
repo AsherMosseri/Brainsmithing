@@ -8,6 +8,7 @@ import { GEOGRAPHY } from '../src/gen/geography/index.ts'
 import { HISTORY } from '../src/gen/history/index.ts'
 import { ITALIAN } from '../src/gen/italian/index.ts'
 import { LECTURA } from '../src/gen/lectura/index.ts'
+import { MAPS } from '../src/gen/maps/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
 import { PHYSICS } from '../src/gen/physics/index.ts'
 import { keyAnswer, SURE, type Answer, type Bank, type Problem } from '../src/gen/plain/problem.ts'
@@ -34,9 +35,10 @@ export const PEOPLE = [
   { screen: 'skills', name: 'Everyday skills', bank: SKILLS, drawn: ['More of it, or less', 'A running toilet, and finding a leak', 'Your mail, files and passwords'] },
   { screen: 'speaking', name: 'Speaking and people', bank: SPEAKING, drawn: ['What they said, and what they meant', 'Disagreeing without a fight', 'One message, three readers'] },
 ] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]
-/** `drawn` has a map in letters, countries in three columns, long rows, dated events and a table with four columns. */
+/** `drawn` has a map in letters, countries in three columns, maps with a number on each place, flags, long rows, dated events and a table with four columns. */
 export const WORLD = [
   { screen: 'geography', name: 'Geography', bank: GEOGRAPHY, drawn: ['Drawing the districts', 'How big cities get', 'Religions on the map'] },
+  { screen: 'maps', name: 'Maps and flags', bank: MAPS, drawn: ['Seven continents, five oceans', 'South America', 'Mexico, Central America and the big islands', 'Crosses'] },
   { screen: 'history', name: 'History', bank: HISTORY, drawn: ['Three revolutions, one idea', 'Why factories, and why there', 'Courts, crowds and laws'] },
   { screen: 'engineering', name: 'Engineering', bank: ENGINEERING, drawn: ['A table for choosing', 'Fitting a motor to a job', 'When something isn’t right'] },
 ] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]

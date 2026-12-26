@@ -13,7 +13,7 @@ const check = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
 const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
 /** The list, in its order. */
-const NAMES = ['Spanish', 'Spanish reading', 'Italian', 'Java', 'How computers work', 'Money', 'Business', 'Everyday skills', 'Speaking and people', 'Clear thinking', 'Geography', 'History', 'Biology', 'Chemistry', 'Physics', 'Engineering', 'SAT']
+const NAMES = ['Spanish', 'Spanish reading', 'Italian', 'Java', 'How computers work', 'Money', 'Business', 'Everyday skills', 'Speaking and people', 'Clear thinking', 'Geography', 'Maps and flags', 'History', 'Biology', 'Chemistry', 'Physics', 'Engineering', 'SAT']
 const subject = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 async function open(page: Page, x: Subject) {
@@ -45,7 +45,7 @@ test('not there on the first day, by address either', async ({ page }) => {
 test.describe('at phone size', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
 
-  test('Lessons lists the seventeen under six headings, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
+  test('Lessons lists the eighteen under six headings, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
     test.setTimeout(120_000)
     await afterASession(page, MONDAY(17))
     await expect(subject(page, 'Java')).toHaveCount(0)
@@ -115,7 +115,7 @@ test.describe('at phone size', () => {
   }
 })
 
-test('all fifteen open with no network, judge an answer there, and carry on after a reload', async ({ page, context }) => {
+test('all sixteen open with no network, judge an answer there, and carry on after a reload', async ({ page, context }) => {
   test.setTimeout(600_000)
   await page.goto('/')
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state)).toBe('activated')
