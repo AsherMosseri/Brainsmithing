@@ -123,7 +123,7 @@ What follows from these:
 - The learner has finished the first four exercises of Unit 0, so the track starts at **Unit 0 #05**.
 - The team's robot code is a fork of FTC SDK v12.0, which still compiles at Java 8.
 
-**In the app now (D254 to D264):** 50 skills in 11 units on a page of their own, judged a line at a time by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. What follows is still the plan for whole programs.
+**In the app now (D254 to D270, D393 to D396):** 80 skills in 16 units on a page of their own, from one line to whole methods of up to ten and a match program read in parts, judged by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. What follows is still the plan for whole programs.
 
 **Running Java: CheerpJ 5.0 in the browser, $0.**
 - A real JDK 8 javac (tools.jar) plus the OpenJDK 8 class library, the same setup as JavaFiddle and BrowserCode.
@@ -681,7 +681,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 - **Contest problems:** originals only. Never MATHCOUNTS, AMC or AoPS text, which can be linked to but not copied. No OpenStax in any LLM prompt.
 
 ### English (phase 2)
-- **Grammar, usage and mechanics:** 150 skills in strands A–L.
+- **Grammar, usage and mechanics:** 150 skills in strands A–L. All of them are in the app (D387).
   - 60 are code-generated from hand-verified frames, 57 use hand-written frames with code variants, and 33 are fully hand-written.
   - Every SAT Conventions testing point is covered by at least 3 skills. Distractors are tagged with the skill they test, so a wrong pick debits that skill.
 - **Teaching style:**
@@ -690,7 +690,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - **Sentence combining** runs in 2 of every 5 English sessions.
   - Disputed usages (singular they, split infinitives) are explained choices and never auto-graded errors.
   - House style: US English, serial comma.
-- **Grammar placement:** 24 clusters × 2 items across the first 3 sessions.
+- **Grammar placement:** 24 clusters × 2 items at most, ten a session (D389).
 - **Vocabulary:**
   - 1,200 tier-2 words chosen from NGSL 1.2 and NAWL 1.2 (CC BY-SA, kept isolated in `data/third_party/` with their LICENSE files).
   - Glosses checked against Open English WordNet (CC BY), wordfreq Zipf values at build time, syllables from CMUdict. No AVL and no AWL.
@@ -1256,7 +1256,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key.
 
 **Phase 6:**
-- Java/FTC coding with CheerpJ. A first part, a line at a time and without CheerpJ, is in the app already (D254).
+- Java/FTC coding with CheerpJ. A first part, up to whole methods and without CheerpJ, is in the app already (D254, D393).
 - The optional contest and research tracks the learner picks.
 - Money and all taxes. A first part, a page of 24 lessons with federal income tax for one adult filing alone, is in the app already (D299).
 - Critical thinking has a page of 23 lessons in the app already (D299). Business and persuasion, everyday skills with first aid, and speaking and people, with respect and precise speech, have one of 24 each (D333). Still to come: the rest of critical thinking, and speaking out loud, with recordings and feedback on them.
@@ -1601,4 +1601,16 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D382: Simulated years take under half the memory, and those with reading half the time.
 - D383: What one subject costs the others is measured over more made-up learners, with the same limits.
 - D384: Rough guesses has no minus key, and the lesson on flags with crosses shows Australia's and New Zealand's.
-- D385: Nobody has seen any of this on a real phone, and its browser tests were written without being run.
+- D385: The new math was solved fresh twice, no key was wrong, and its wording was put right.
+- D386: Nobody has seen the new math on a real phone, and its browser tests were written without being run.
+- D387: The other 94 grammar skills are on, 150 in all. The parts of a sentence are asked about by what they do, in one lesson of ten at most, and nothing waits for them.
+- D388: FOLD_VERSION goes to 17, and an old log folds to the same state.
+- D389: The grammar check is 24 clusters, two questions each at most, and "I haven't learned this" ends a cluster.
+- D390: Someone checked before is asked only about the nine new clusters, once the lesson they're in is done.
+- D391: All of the grammar takes one to two years at these shares, and a day takes as long as it did.
+- D392: The new grammar is 1,957 sentences by hand. What good writers differ on is taught as a choice.
+- D393: Java from unit 12 on is written several lines at a time: Enter is a new line, and ⌘ or Ctrl with Enter checks.
+- D394: The made-up robot has encoders, an IMU, a distance sensor and bulk reads, and nothing that lifts runs unguarded.
+- D395: Left out of Java for now: lambdas, parsed text, two-dimensional arrays, recursion, `try` and `catch`, maps and cameras.
+- D396: Someone partway through Java sees nothing move.
+- D397: Nobody has seen any of this on a real phone, its browser tests were written without being run, and the new grammar waits for a blind solver.

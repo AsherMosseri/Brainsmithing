@@ -1214,3 +1214,49 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **385. All of it was solved fresh twice, by readers who hadn't seen it.** 490 problems, and no key was wrong. What changed was the wording: lines that did two things at once were split, a few reasons that weren't true were put right, and story numbers that couldn't happen were changed. Two more simulated limits were then too close to luck. English beside math at ten minutes is now tried on 20 made-up learners, with the same limit, and someone who knows it all gets 260 light days to show it, since there are 60 more skills to check.
 
 **386. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. No second reader has worked through the new problems yet.
+
+## All of the grammar, and whole methods in Java
+
+**387. The other 94 grammar skills are on, 150 in all, the parts of a sentence with them.** Decision 150 kept strand A off because naming a part of speech isn't an editing skill. As written now, it asks what a word or a clause does in its sentence ("It names something", "It leans on the rest"), and the label comes after that, in parentheses or not at all. Three things keep even that from crowding out the rest:
+- **One lesson in ten at most.** A lesson on the parts waits until nine others have been taught since the last one, even where the check found a gap. Once nothing else is left to teach, they no longer wait.
+- **Nothing waits for them.** 26 skills in other strands named one of strand A's as something they build on, which would have put run-ons behind three lessons on naming. Each of those lessons explains what it needs, so the map no longer says so, and a test holds it to that.
+- **The check asks about them last,** with two questions of its 48.
+
+**388. FOLD_VERSION is 17.** The edges among the 56 skills live in versions 11 to 16 stay as they were, kept in `data/english/live-edges.json`. A test folds three made-up months of answers on those skills with the old graph and the new one, and gets the same state. No question on them changed either: the seeds a test pins give what they gave. A wrong choice can now name one of the new skills as the one it belongs to.
+
+**389. The check is two questions a cluster at most, 48 over 24 clusters,** ten at a time, so five parts on different days.
+- **"I haven't learned this" to a cluster's first question ends it there,** as a gap. That's no guess, so it needs no second question. Made-up learners who say so now and then are asked 40 to 44.
+- **Two right answers speak for everything the two skills build on,** in other clusters too, once those have been asked and weren't missed. Before, it stopped at the cluster's edge.
+- **What it places.** With everything right, 99 of 150, and the other 51 open their lessons with two questions. For someone who knows 63% of the map and slips one time in twelve, it finds about four in ten of the skills they know, where it found half of 56. That's more for each question asked, since a cluster's two now speak for six skills and not four. It places 9% of the skills they don't know, and someone guessing at everything gets 5% placed. Pooling the answers across clusters, and picking other questions to ask, were tried and changed this by a point or two.
+
+**390. Someone who finished the check before is asked about the nine new clusters and nothing else,** 18 questions at most in two parts. A lesson they're part-way through is finished first. New skills in the clusters they've been asked about open with two questions, or are placed at the end of a part if their old answers show them known. Their counts by topic stay on the Stats screen in the meantime, and the check's first screen says it's about new topics.
+
+**391. More grammar takes longer, and a day doesn't.** English's share of a session is what it was (decision 159), gaps still come first, then earlier school years. Simulated until every skill is placed or taught, one made-up learner of each sort:
+
+| Learner | Half of the 150, by day | All of them, by day | Session, average minutes | 19 days in 20 under | Longest |
+|---|---|---|---|---|---|
+| 10 minutes, 15% missing, FTC | 250 | 646 | 8.2 | 11.6 | 15.9 |
+| 10 minutes, 50% missing | 262 | 591 | 9.2 | 12.2 | 15.3 |
+| 20 minutes, 20% missing, FTC | 218 | 449 | 15.1 | 21.9 | 26.0 |
+| 30 minutes, 30% missing, FTC | 186 | 381 | 17.4 | 26.0 | 37.3 |
+| 10, 20 or 30 minutes, knows it all | 15 to 19 | 116 to 129 | 8.0, 13.2, 12.1 | 11.7, 20.7, 21.9 | 30.2 |
+
+  "Missing" is the share of what they could learn next that they don't know, so with a map this deep the first of them has about 95 of the 150.
+
+**392. What the new skills are made of.** 1,957 sentences written by hand, 20 to 30 a skill, for 3,151 in all. 33 of the skills turn on judgment (tone, order, emphasis, which word is exact), and there the question names a purpose or a reader, one choice is plainly best for it, and the note says why the others are worse here.
+- **Where good writers differ, it's taught as a choice.** Nothing disputed is marked wrong, and one skill is about just that.
+- **The check that reads every question** covers all of them at 3,000 seeds a tier. Where the answer turns on meaning, a second key written apart from the sentences names it: for 28 skills, 24 of them new.
+- **They load as one file,** 578 KB (199 compressed), up from 159 (58), when a session opens. The main file carries only names, clusters and what builds on what. That's now one short line a skill, so it grew by 2.4 KB (2.0 compressed) with everything here.
+
+**393. From unit 12 on, Java is written several lines at a time.** There are 30 new skills in five units, 80 in 16: whole methods, finding what's wrong, moving by numbers, a program for a match, and reading a bigger program. A method's lines go in one box that grows, with its first line above and its last `}` below.
+- **Enter goes to a new line,** since that's what it means in code. So the button checks, and ⌘ or Ctrl with Enter.
+- **Tab leaves the box.** Typing two spaces with it would trap anyone who moves by keyboard. Enter keeps the indent, and a `}` steps back out by itself.
+- **It's judged by what it does,** like a single line. Being stuck is a line at a time: the way through first, then one run, then one more line for each hint, all but the last.
+
+**394. The made-up robot has encoders, an IMU, a distance sensor and bulk reads.** Its names, signatures and surprises are the FTC SDK's (`docs/java.md` lists the pages), and none of its code. What runs with nothing to stop it is still a wheel, an intake or a roller. The one lesson that moves a lift has limits, half power and a time limit, and a test takes each safeguard out of every answer and expects a no.
+
+**395. Left out of Java for now:** lambdas, more on interfaces, text that's parsed, two-dimensional arrays, recursion, `try` and `catch`, maps, cameras, and a season's own rules. Reading a bigger program means two of about fifty lines, a part at a time.
+
+**396. Someone partway through Java sees nothing move.** The first 50 skills are where they were, a test holds them there, and the next lesson is the one it was going to be. The list on the Lessons page was missing one of the new ones, "Telling the IMU how it sits", and has it now.
+
+**397. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar questions haven't been solved blind yet: `scripts/english-blind.ts` writes them out for someone who hasn't seen them.

@@ -90,7 +90,7 @@ write: [
 
 `npm run check:java` puts every worked example, every kind of problem over 24 seeds, small programs from Java's corners, thousands of answers typed by hand, every key with a sign turned, and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. So does a compiler's message or a trace that a question quotes, where the broken program gets another, or gets it on another line (`scripts/java-check/told.ts`). It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
 
-`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 3,491 of them at 402 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
+`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 3,527 of them at 408 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
 
 The last long runs are in decisions 256 and 265.
 

@@ -106,7 +106,7 @@ describe('the English check', () => {
     let lucky = 0, right = 0, known = 0, wrongly = 0, missing = 0
     for (let i = 0; i < RUNS; i++) {
       // Someone who knows nothing and always guesses, and someone who knows most of it and slips one time in twelve.
-      // 0.15 of what they could learn next is missing, 0.2 while the map was 56 skills and less deep. Either way they know 64% of it.
+      // 0.15 of what they could learn next is missing, 0.2 while the map was 56 skills and less deep. Either way they know about 64% of it.
       lucky += placed(run(() => r.next() < 0.25).d).length
       const has = knowingEnglish(`check${i}`, 0.15), p = new Set(placed(run((q) => r.next() < (has.has(q.skill) ? 0.92 : 0.25)).d))
       for (const id of ENGLISH_ORDER) if (has.has(id)) { known++; if (p.has(id)) right++ } else { missing++; if (p.has(id)) wrongly++ }
