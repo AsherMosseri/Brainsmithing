@@ -8,6 +8,7 @@ import { bowl, choices, dots, edges, heights, placeIn, theOne, type Ending, type
 import { placesOf, wave } from './curves.ts'
 import { all, find, has } from './see.ts'
 import { read, whole, type Checker, type Truth } from './read.ts'
+import { STORIES } from './story.ts'
 import { close, rule, valueAt, type Fn } from './value.ts'
 
 /** A graph's straight pieces, from the short way they're put: "ends at an open circle at 2 right and 1 down". */
@@ -230,4 +231,4 @@ const CHECK_S25_AREAS: Readonly<Record<string, Checker>> = {
     }],
   ]),
 }
-export const CHECK_S25: Readonly<Record<string, Checker>> = { ...CHECK_S25_LIMITS, ...CHECK_S25_SLOPES, ...CHECK_S25_RULES, ...CHECK_S25_AREAS }
+export const CHECK_S25: Readonly<Record<string, Checker>> = { ...CHECK_S25_LIMITS, ...CHECK_S25_SLOPES, ...CHECK_S25_RULES, ...CHECK_S25_AREAS, 'ma.s25.11': STORIES['ma.s25.11'].check, 'ma.s25.12': STORIES['ma.s25.12'].check }

@@ -68,6 +68,16 @@ export const as = (kind: string, frames: readonly Frame[]): Frame[] => frames.ma
 export const sol = (value: Solved['value'], steps: string[], slips: Solved['slips'] = []): Solved => ({ value, steps, slips })
 /** Marked for the math display, where a big number has no commas. */
 export const m = (s: string): string => mark(s.replace(/(\d),(?=\d{3})/g, '$1'))
+/** Big numbers get their commas in the words, not in the math. */
+const commas = (s: string): string => s.split('`').map((x, i) => (i % 2 ? x : x.replace(/(?<![\d.])\d{4,}/g, (n) => S(Number(n))))).join('`')
+/** A frame whose answers are whole: commas in its big numbers, and only the slips that are whole, more than 0 and different. */
+export const neat = (f: Frame): Frame => ({
+  ...f, story: (v) => commas(f.story(v)), ask: (v) => commas(f.ask(v)),
+  solve: (v) => {
+    const s = f.solve(v), met = new Set([s.value])
+    return { ...s, steps: s.steps.map(commas), slips: s.slips.filter(([x]) => Number.isInteger(x) && Number(x) > 0 && !met.has(x) && met.add(x)).map(([x, note]) => [x, commas(note)]) }
+  },
+})
 /** An answer that is an expression in the given letters. */
 export const expr = (text: string, letters: string, steps: string[], mistakes: [string, string][]): Solved => ({ value: 0, algebra: { text, form: 'any', letters }, steps, slips: [], mistakes })
 /** An answer that is an equation: y = 3x + 40. */

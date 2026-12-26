@@ -24,12 +24,15 @@ import { bringMakers } from '../../late.ts'
 import { S25 } from '../../s25.ts'
 import { loadStories, STORY_MAX, storyParts } from '../../story.ts'
 import { FRAMES } from '../../stories/index.ts'
+import { S2511 } from '../../stories/s25-best.ts'
+import { S2512 } from '../../stories/s25-rates.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
 import { CALC_MAKERS } from './index.ts'
 
 await loadStories()
 bringMakers(CALC_MAKERS)
+for (const [id, own] of [['ma.s25.11', S2511], ['ma.s25.12', S2512]] as const) (FRAMES as Record<string, typeof S2511>)[id] ??= own
 
 // CALC=s25.03 looks at some skills, and SEEDS=10000 at more of each.
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
@@ -89,6 +92,29 @@ describe('calculus', () => {
       for (const s of g.idea.split(/(?<=[.?]) /)) expect(s.split(/\s+/).length, `${g.id}: ${s}`).toBeLessThanOrEqual(18)
       expect([...g.softTime]).toEqual([...g.softTime].sort((a, b) => a - b))
     }
+  })
+
+  for (const [id, frames] of [['ma.s25.11', S2511], ['ma.s25.12', S2512]] as const) it(`${id} tells its stories in enough ways, each read by one line, in plain words`, () => {
+    expect(new Set(frames.map((f) => f.key)).size).toBeGreaterThanOrEqual(30)
+    expect(frames.filter((f) => f.extra).length).toBeGreaterThanOrEqual(5)
+    const g = S25.find((x) => x.id === id)!, read = new Map<string, Set<string>>()
+    for (const tier of TIERS) {
+      const keys = new Set<string>()
+      for (let seed = 0; seed < 900; seed++) {
+        const p = make(g, seed, tier), x = storyParts(p)!, key = String(p.params.frame), lines = STORIES[id].matching(p.prompt)
+        keys.add(key)
+        expect(lines, `${key}: ${p.prompt}`).toHaveLength(1)
+        read.set(lines[0], (read.get(lines[0]) ?? new Set()).add(key))
+        expect(p.prompt.length, p.prompt).toBeLessThanOrEqual(STORY_MAX)
+        expect(x.ask, key).toMatch(/^[A-Z].*\?$/)
+        for (const t of [p.prompt, ...g.steps(p).map((s) => s.text), ...g.slips!(p).map((s) => s.note), ...(g.mistakes?.(p) ?? []).map((s) => s.note)]) {
+          expect(t, key).not.toMatch(/\b(he|she|him|her|his|hers|just|simply|easy|easily|obviously)\b|!|—/i)
+          expect(t.replace(/`[^`]*`/g, 'x'), key).not.toMatch(/(?<![\d/.,−] ?)\b1 (?!is|has|was|of|and|to|on|as|−|\+|×|÷|in|at|for|the)[a-z]{2,}s\b/)
+        }
+      }
+      expect(keys.size, `T${tier}`).toBeGreaterThanOrEqual(15)
+    }
+    for (const [line, keys] of read) expect([...keys], line).toHaveLength(1)
   })
 
   it('takes every algebra answer as it’s typed, on a keyboard and on the pad', { timeout: 60_000 }, () => {

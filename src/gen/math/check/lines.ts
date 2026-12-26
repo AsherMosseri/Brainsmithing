@@ -17,7 +17,7 @@ import { valueOf } from '../build.ts'
 const solving = (p: Problem) => /^Solve|^For what|has no solution|^What number makes|^Complete the square|solutions? of|so that every term is the same/.test(p.prompt)
 
 export function falseAlgebra(line: string, p: Problem, all: readonly string[] = []): string[] {
-  const out: string[] = [], found = p.params.frame ? foundIn(all) : null
+  const out: string[] = [], found = p.params.frame ? foundIn(all, p.tech === 'ma.s25.12') : null
   for (const piece of pieces(line)) {
     if (!('math' in piece)) continue
     if (FORMULAS.has(piece.math) || (p.answer.kind === 'choice' && p.answer.text === `\`${piece.math}\``) || (/ = /.test(piece.math) && mathOf(p).includes(piece.math))) continue
@@ -30,9 +30,11 @@ export function falseAlgebra(line: string, p: Problem, all: readonly string[] = 
 }
 
 /** What a story's working finds for its letters: "h = 5", and any other letter from an equation that has it alone. Every equation in the working has to be true there. */
-function foundIn(lines: readonly string[]): Record<string, Ex> {
+function foundIn(lines: readonly string[], open = false): Record<string, Ex> {
   const all = lines.flatMap(pieces).flatMap((x) => ('math' in x ? [x.math] : [])), out: Record<string, Frac> = {}
   for (const x of all) { const y = /^([a-z]) = (?:.+ = )?(−?[\d.]+)$/.exec(x); if (y) out[y[1]] = exactly(valueAt(y[2])) }
+  // Letters that stay open, like a walker's distance and their shadow: any x will do, and the rest have to follow from it.
+  if (open && !Object.keys(out).length && all.some((x) => /^[^=]*[a-z][^=]* = [^=]+$/.test(x))) out.x = exactly(60n)
   for (const x of all) {
     const left = [...new Set(x.match(/[a-z]/g) ?? [])].filter((l) => !out[l])
     if (left.length !== 1 || x.split(' = ').length !== 2) continue

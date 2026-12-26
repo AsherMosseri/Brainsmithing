@@ -11,6 +11,7 @@ import { calc, tidy, whole, type Checker, type Truth } from './read.ts'
 import { LINES_1210, LINES_1302, LINES_1311 } from './fun-stories.ts'
 import { LINES_1508 } from './s15-stories.ts'
 import { LINES_2114 } from './s21-stories.ts'
+import { LINES_2511, LINES_2512 } from './s25-stories.ts'
 import { S1109_LINES, S1112_LINES, S1410_LINES } from './story-poly.ts'
 
 /** A sum with A for the first number read, B for the second and so on; the same with letters left in it, for an answer that's an expression or an equation; or a function of the numbers, which gives a whole number, a fraction or a test of the answer. */
@@ -828,5 +829,5 @@ export const STORIES = {
     ['#% of the faucets drip. A listening tool beeps at #% of the dripping faucets and at #% of the others. It stays quiet', QUIET],
   ]),
   'ma.s11.09': reader(S1109_LINES), 'ma.s11.12': reader(S1112_LINES), 'ma.s14.10': reader(S1410_LINES),
-  'ma.s12.10': reader(LINES_1210), 'ma.s13.02': reader(LINES_1302), 'ma.s13.11': reader(LINES_1311), 'ma.s15.08': reader(LINES_1508), 'ma.s21.14': reader(LINES_2114),
+  'ma.s12.10': reader(LINES_1210), 'ma.s13.02': reader(LINES_1302), 'ma.s13.11': reader(LINES_1311), 'ma.s15.08': reader(LINES_1508), 'ma.s21.14': reader(LINES_2114), 'ma.s25.11': reader(LINES_2511), 'ma.s25.12': reader(LINES_2512),
 } as const
