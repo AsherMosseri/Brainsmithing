@@ -56,13 +56,14 @@ A probe drops into Jupiter with no parachute.
 - Jupiter turns once in about 10 hours. ~ Right. The biggest planet has the shortest day.
 = The planets get steadily colder with distance, with no exceptions.
 > Venus is farther out than Mercury, and about 300 degrees hotter on average.
-@all venus-why venus own
-? What would you need to change to make Venus as mild as the Earth?
-= Take away most of its air
-- Move it twice as far from the Sun, and leave the air ~ It has 92 times our air, nearly all of it carbon dioxide. It would still be an oven.
-- Make it spin faster ~ That spreads the heat around. It doesn’t let it out.
-- Make it bigger ~ It’s nearly the Earth’s size already.
-> Mars has the same kind of gas, but hardly any of it. So what matters is how much there is.
+@all venus-why venus sheet mars
+? What makes Venus so hot?
+= It has about 92 times as much air pressing down as we do
+= That air is nearly all carbon dioxide
+- It’s the planet nearest to the Sun ~ That’s Mercury, and it’s cooler.
+- It’s much bigger than the Earth ~ It’s a little smaller.
+- Its day is short, so it never cools off ~ Its day is one of the longest there are.
+> Mars has the same kind of gas and is freezing, since it has hardly any. So how much there is matters as much as what it is.
 @sure mars-water mars
 ? You could pour a glass of water on a warm spot on Mars, and it would stay a puddle.
 = false
@@ -97,7 +98,7 @@ A probe drops into Jupiter with no parachute.
     make: {
       number: [
         sum('its-year', 1, 'years', (r) => by(r, 0.3, 32, r.pick([0.1, 0.5])), (a) => a ** 1.5, (a, v) => ({
-          scene: { text: [`A made-up planet goes around the Sun at ${num(a)} times the Earth’s distance. Its year times itself equals its distance times itself, three times over.`] }, ask: 'How long is its year, in Earth years?',
+          scene: { text: [`A made-up planet goes around the Sun at ${num(a)} times the Earth’s distance. Count its year in Earth years, and its distance in Earths. Then year × year = distance × distance × distance.`] }, ask: 'How long is its year, in Earth years?',
           slips: [[a ** 3, 'That’s its year times itself. Take the square root.'], [a, 'It also moves slower out there, so its year grows faster than its distance.'], [a * a, 'Three factors of the distance, then the square root.']],
           why: `${num(a)} × ${num(a)} × ${num(a)} is ${num(to(a ** 3, 3))}, and the square root of that is ${v}.` })),
         sum('its-distance', 1, 'times', (r) => by(r, 1.5, 90, 0.5), (t) => Math.cbrt(t * t), (t, v) => ({
@@ -208,7 +209,7 @@ A 1-ton satellite and a 100-ton station are on the same round orbit.
 - A star shines steadily while its heat and its gravity balance. ~ Right. That’s the longest part of its life.
 > They burn it off far faster than they have it to burn. A dim red dwarf can go on for trillions of years.
 @word fuse-iron ironend
-In the core of a dying giant star, elements join into heavier ones, and each step gives off heat. Then it gets to one that gives nothing back when it’s joined. Then the core caves in.
+In the core of a dying giant star, elements join into heavier ones, and each step gives off heat. At last it makes one that gives nothing back when it’s joined, and the core caves in.
 ? Which metal is it?
 = iron
 - gold ~ The core never builds anything that heavy before it gives way.
@@ -267,7 +268,7 @@ Nearly every far galaxy is moving away from us.
 ? What would people in one of those galaxies see?
 - All of them moving toward us ~ Nothing makes our place special.
 = Nearly every far galaxy moving away from them
-- Half moving away, and half toward them ~ That would happen if they flew through space from one spot. It’s the space between that grows.
+- Half moving away, and half toward them ~ The space between all of them grows alike, so no far one is coming closer.
 < The same as we see.
 > Raisins in rising bread all move apart, and each one sees the others leaving. There’s no center.
 @sure payne-true payne
@@ -317,7 +318,7 @@ In 1912 Henrietta Leavitt found that the slower a certain kind of star pulses, t
           scene: { text: [`A star is ${num(w)} thousand km across. When a planet crosses it, its light drops by ${num(to(p * p / 100, 2))}%.`] }, ask: 'How many thousand km across is the planet?', whole: true,
           slips: [[w * p * p / 10_000, 'It covers that share of the star’s face. Its width goes with the square root.'], [w * p * p / 100, `${num(to(p * p / 100, 2))}% is ${num(p * p / 10_000)}. And the width goes with its square root.`]],
           why: `${num(to(p * p / 100, 2))}% is ${num(p * p / 10_000)}, and the square root of that is ${num(p / 100)}. So it’s ${num(p / 100)} times as wide as its star: ${v} thousand km.`, look: 'A face has a width and a height.' })),
-        sum('next-dip', 0, 'days', (r) => { const gap = r.int(5, 60), first = r.int(1, 30), miss = r.int(1, 2); return { gap, first, miss } }, ({ gap }) => gap, ({ gap, first, miss }, v) => {
+        sum('next-dip', 0, 'days', (r) => { const gap = r.int(8, 60), first = r.int(1, 30), miss = r.int(1, 2); return { gap, first, miss } }, ({ gap }) => gap, ({ gap, first, miss }, v) => {
           const all = [0, 1, 2, 3, 4].map((i) => first + i * gap), seen = all.filter((_, i) => i !== miss)
           return { scene: { text: [`A star dims by the same amount on days ${seen.slice(0, -1).join(', ')} and ${seen.at(-1)}. Once, clouds hid the sky for a whole week, so one dip may have been missed.`] }, ask: 'How long is the planet’s year, in days?', whole: true,
             slips: [[2 * gap, 'That’s across the gap where one was missed.'], [seen.at(-1)! - seen[0], 'That’s from the first to the last. How many years is that?']],

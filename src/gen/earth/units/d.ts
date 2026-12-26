@@ -142,7 +142,7 @@ Satellites and balloons have measured the air above 15 km for decades.
 < It has cooled.
 > That was worked out before it was measured. It’s one of the clearest signs that the Sun isn’t behind this.
 @sure no-blanket blanket
-? If there were no greenhouse gases at all, the Earth would be a nicer place to live.
+? With no greenhouse gases at all, the Earth would average about what it does now.
 = false
 > It would average about −18°C, far below freezing. The effect itself is natural, and life here needs it. What’s new is how fast it’s growing.
 @order trapped blanket

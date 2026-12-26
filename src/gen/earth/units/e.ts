@@ -131,7 +131,7 @@ You’re standing on the Moon, looking back. On Earth it’s a full moon tonight
 < It’s a “new Earth”.
 > The two always add up to one whole. The night side that they see is the side that’s looking at them.
 @all solar-needs shadow
-? What has to be so for an eclipse of the Sun?
+? What has to be so for you to see a total eclipse of the Sun?
 = It’s a new moon
 = The Moon passes right across the line from us to the Sun
 = You stand on the strip that its shadow crosses
@@ -142,7 +142,7 @@ You’re standing on the Moon, looking back. On Earth it’s a full moon tonight
 = false
 > The Moon’s path is tipped by about 5 degrees. Most months, a full moon passes above or below the Earth’s shadow.
 @choose red-moon shadow
-? In a total eclipse, the Moon turns a dull red. Where does that light come from?
+? In a total eclipse of the Moon, it turns a dull red. Where does that light come from?
 = It’s sunlight that has bent through our air
 - It’s heat that the Moon gives off as it cools ~ The Moon is far too cool to glow.
 - It’s light from cities on the night side ~ That’s far too faint to see from here.
@@ -183,7 +183,7 @@ An eclipse of the Sun is coming, and most of the Sun will be covered.
         sum('leap-count', 0, 'leap years', (r) => { const from = r.int(1601, 2300), n = r.int(24, 260); return { from, end: from + n } }, ({ from, end }) => leaps(end) - leaps(from - 1), ({ from, end }, v) => {
           const fours = Math.floor(end / 4) - Math.floor((from - 1) / 4), skip = fours - (leaps(end) - leaps(from - 1))
           return { scene: { text: ['A year is a leap year if 4 divides it. But if 100 divides it, it isn’t, unless 400 does too.'] }, ask: `How many leap years are there from ${from} through ${end}?`, whole: true,
-            slips: [[fours, `Not all of those count. Look for years that end in 00.`], [Math.floor((end - from) / 4), 'Count the ones that are really in there. Find the first and the last.'], [Math.floor((end - from) / 4) + 1, 'Look for years that end in 00.']],
+            slips: [[fours, 'Not all of those count. Look for years that end in 00.'], [Math.floor((end - from) / 4), 'Count the ones that are really in there. Find the first and the last.'], [Math.floor((end - from) / 4) + 1, 'Count the ones that are really in there. Find the first and the last.']],
             why: `4 divides ${fours} of those years. ${skip ? `${skip === 1 ? '1 of them ends' : `${skip} of them end`} in 00 and can’t be divided by 400, so ${v} are left.` : `None of them has to be skipped, so it’s ${v}.`}` }
         }),
         sum('slide', 1, 'days', (r) => ({ n: r.int(4, 90) * 10, j: r.bool() }), ({ n, j }) => n * (j ? 0.0078 : 0.2422), ({ n, j }, v) => ({
@@ -194,7 +194,7 @@ An eclipse of the Sun is coming, and most of the Sun will be covered.
       predict: [['is-leap', (r): Draft => {
         const y = r.pick([1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 1600, 2024, 2026, 2028, 2030, 1996, 2018, 2034, 2044, 2050]), yes = leaps(y) > leaps(y - 1), h = y % 100 === 0
         const no = opt('No', h ? '400 divides it, so it stays a leap year.' : '4 divides it, and it doesn’t end in 00.'), wrong = opt('Yes', h ? '4 divides it, but it ends in 00, and 400 doesn’t divide it.' : '4 doesn’t divide it.')
-        return { ask: `Does the year ${y} have a February 29?`, options: yes ? [good('Yes'), no] : [wrong, good('No')], then: yes ? 'It has 366 days.' : 'It has 365 days.', why: `The rule: 4 divides it, but a year ending in 00 counts only if 400 divides it. That gives 97 leap years in 400, and a year of 365.2425 days on average.` }
+        return { scene: { text: ['Go by the rule we have today.'] }, ask: `Does the year ${y} have a February 29?`, options: yes ? [good('Yes'), no] : [wrong, good('No')], then: yes ? 'It has 366 days.' : 'It has 365 days.', why: `The rule: 4 divides it, but a year ending in 00 counts only if 400 divides it. That gives 97 leap years in 400, and a year of 365.2425 days on average.` }
       }]],
     },
     items: `
@@ -254,9 +254,9 @@ A made-up planet turns once in 10 hours, and takes only 5 of those turns to go a
     make: {
       number: [
         sum('signal', 0, 'minutes', (r) => { const [name, d] = r.pick(FROM_SUN.slice(2)), near = r.bool(), there = r.bool(); return { name, gap: to(near ? d - 149.6 : d + 149.6, 1), near, there } }, ({ gap, there }) => gap / 18 * (there ? 2 : 1), ({ name, gap, near, there }, v) => ({
-          scene: { text: [`${name} is ${num(gap)} million km from the Earth when it’s ${near ? 'closest to us' : 'on the far side of the Sun'}. Radio goes at the speed of light, 18 million km in a minute.`] }, ask: there ? 'You ask a spacecraft there a question. After how many minutes can the answer get back to you, at the soonest?' : 'How many minutes does a message take to get there?',
+          scene: { text: [`${name} is ${num(gap)} million km from the Earth when it’s ${near ? 'on our side of the Sun' : 'on the far side of the Sun'}. Radio goes at the speed of light, 18 million km in a minute.`] }, ask: there ? 'You ask a spacecraft there a question. After how many minutes can the answer get back to you, at the soonest?' : 'How many minutes does a message take to get there?',
           slips: [[there ? gap / 18 : gap / 9, there ? 'That’s one way. The answer has to come back.' : 'That’s there and back.'], [gap * 18, 'Divide: how many times does 18 go into it?']],
-          why: `${num(gap)} ÷ 18 is ${there ? `about ${num(to(gap / 18, 1))}, and the answer takes as long again: ${v}` : v}. So nobody can steer a rover from here with a joystick.` })),
+          why: `${num(gap)} ÷ 18 is ${there ? `about ${num(to(gap / 18, 1))}, and the answer takes as long again: ${v}` : v}. So a spacecraft out there has to look after itself.` })),
         sum('model', 1, 'meters', (r) => ({ ball: r.int(2, 60), k: r.pick([0, 1, 2, 3, 4]) }), ({ ball, k }) => ball / 100 * FAR[k][1] / FAR[k][2], ({ ball, k }, v) => ({
           scene: { rows: [[FAR[k][3], `${num(FAR[k][2])} km across`], [`From it to ${FAR[k][4]}`, `${num(FAR[k][1])} km`]], text: [`In a model, ${FAR[k][3][0].toLowerCase()}${FAR[k][3].slice(1)} is a ball ${ball} cm across.`] }, ask: `How many meters away does ${FAR[k][4]} go?`,
           slips: [[ball * FAR[k][1] / FAR[k][2], 'That’s in centimeters.'], [FAR[k][1] / FAR[k][2], 'That’s how many balls would fit side by side. How wide is each?']],

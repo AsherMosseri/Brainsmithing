@@ -2,7 +2,7 @@
 // clocks made of atoms, and how long four and a half billion years is.
 
 import { num, skill, type Draft, type Unit } from '../../plain/kit.ts'
-import { cliff, laid } from '../cliff.ts'
+import { cliff } from '../cliff.ts'
 import { sum, until } from '../help.ts'
 
 /** What's left after so many halvings, as it's printed. */
@@ -14,11 +14,11 @@ export const EVENTS = [
   ['The first dinosaurs', 'appeared', 230], ['Most dinosaurs', 'died out', 66], ['India', 'ran into Asia', 50],
 ] as const
 const MODELS = [
-  ['a football field, 100 yards from goal line to goal line', 100, 'yards'], ['a roll of toilet paper, 40 meters long', 4000, 'cm'], ['one day of 24 hours', 1440, 'minutes'],
-  ['your arms spread wide, 160 cm from fingertip to fingertip', 1600, 'mm'], ['a year of 365 days', 365, 'days'], ['a book of 600 pages', 600, 'pages'],
+  ['a football field of 100 yards', 100, 'yards'], ['a roll of toilet paper 40 meters long', 4000, 'cm'], ['one day of 24 hours', 1440, 'minutes'],
+  ['your two arms, spread to 160 cm,', 1600, 'mm'], ['a year of 365 days', 365, 'days'], ['a book of 600 pages', 600, 'pages'],
 ] as const
 /** A cliff's picture and what's said with it. */
-const seen = (c: ReturnType<typeof cliff>) => ({ text: [c.kind === 'crack' ? 'A cliff from the side. X is melted rock that filled a crack and set. Its top was worn flat later.' : c.kind === 'tilt' ? 'A cliff from the side. No layer was ever turned upside down.' : 'A cliff from the side. The bar is a break where one side slipped up.'], code: c.rows })
+const seen = (c: ReturnType<typeof cliff>) => ({ text: [c.kind === 'crack' ? 'A cliff from the side. X is melted rock that filled a crack and set. Its top was worn flat later.' : c.kind === 'tilt' ? 'A cliff from the side. No layer was ever turned upside down.' : 'A cliff from the side. The bar is a break, where one side moved up.'], code: c.rows })
 const DONE = { crack: 'X cuts', tilt: 'The tilt moved', fault: 'The break cuts' } as const
 
 export const ROCKS: Unit = { title: 'Rocks tell time', skills: [
@@ -116,7 +116,7 @@ Metamorphic rock is dragged deeper and hotter, until it melts. Then it cools slo
           slips: [[Math.max(...rows.map(([a]) => a)), 'One of the others wasn’t alive yet.'], [Math.max(...rows.map(([, b]) => b)), 'That’s the youngest the layer can be. They were all still alive before that.'], [rows.map(([a]) => a).sort((a, b) => a - b)[1], 'One of the three still hadn’t appeared.']],
           why: `All three have to be alive at once. The latest of them to appear came ${old} million years ago, so the layer can’t be older.`, look: 'When were all three alive?' })),
       ],
-      order: [['cliff', (r): Draft => { const c = cliff(r); return { scene: seen(c), ask: 'Put what happened here in order, first to last.', steps: c.steps, why: `Lower is older, so ${c.before.join(', then ')}. ${DONE[c.kind]} ${c.before.length === 2 ? 'both' : 'all of them'}, so it came next. ${c.after.map(laid).join(', then ')}, right across what was worn flat.` } }]],
+      order: [['cliff', (r): Draft => { const c = cliff(r); return { scene: seen(c), ask: 'Put what happened here in order, first to last.', steps: c.steps, why: `Lower is older, so ${c.before.join(', then ')}. ${DONE[c.kind]} ${c.before.length === 2 ? 'both' : 'all of them'}, so it came next. The top was worn flat, and ${c.after.join(', then ')} settled across it.` } }]],
     },
     items: `
 @wrong tilted superpose flatlaid cross own
@@ -152,7 +152,7 @@ Two cliffs, 800 km apart, hold the same three fossils in the same order from bot
 + Trilobites, crawling on the sea floor
 + Dinosaurs
 + People
-> Microbes had the Earth for billions of years. Trilobites come about 540 million years ago, dinosaurs 230 million, and people 0.3 million.
+> Microbes had the Earth for billions of years. Trilobites come over 500 million years ago, dinosaurs about 230 million, and people 0.3 million.
 @sure flipped superpose own
 ? In a mountain range, a lower layer can be younger than the one above it.
 = true
@@ -227,7 +227,7 @@ A fossil lies between two layers of volcanic ash. The one below is 76 million ye
 - It’s exactly 75 million years old ~ It could lie anywhere between the two. Mud doesn’t have to settle evenly.
 - It’s more than 76 million years old ~ Then it would be under the lower ash.
 - It can’t be dated without testing the bone itself ~ The ash does the work. Bone that old is mostly stone anyway.
-> Nearly all dinosaurs are dated this way: a clock above and a clock below.
+> Dinosaurs are dated this way: a clock above and a clock below.
 @sure recent decay own
 ? A clock with a half-life of a billion years is a poor choice for ash that’s 500 years old.
 = true
@@ -254,7 +254,7 @@ A fossil lies between two layers of volcanic ash. The one below is 76 million ye
     make: {
       number: [
         sum<{ e: number; m: number }>('in-model', 1, ({ m }) => MODELS[m][2], (r) => ({ e: r.int(0, EVENTS.length - 1), m: r.int(0, MODELS.length - 1) }), ({ e, m }) => EVENTS[e][2] / 4540 * MODELS[m][1], ({ e, m }, v) => ({
-          scene: { text: [`Let ${MODELS[m][0]}, stand for the Earth’s 4,540 million years. The end is today.`, `${EVENTS[e][0]} ${EVENTS[e][1]} about ${num(EVENTS[e][2])} million years ago.`] }, ask: `How far from the end is that, in ${MODELS[m][2]}?`,
+          scene: { text: [`Let ${MODELS[m][0]} stand for the Earth’s 4,540 million years. The end is today.`, `${EVENTS[e][0]} ${EVENTS[e][1]} about ${num(EVENTS[e][2])} million years ago.`] }, ask: `How far from the end is that, in ${MODELS[m][2]}?`,
           slips: [[MODELS[m][1] - EVENTS[e][2] / 4540 * MODELS[m][1], 'That’s from the start. Count back from today.'], [EVENTS[e][2] / 1000 / 4540 * MODELS[m][1], 'Both ages have to be in millions of years.']],
           why: `${num(EVENTS[e][2])} ÷ 4,540 × ${num(MODELS[m][1])} is ${v} ${MODELS[m][2]}.` })),
         sum('one-step', 1, 'million years', (r) => r.pick([['centimeter', 'a hallway', 'meters', 100, r.int(5, 60)], ['page', 'a book', 'pages', 1, r.int(20, 90) * 10], ['second', 'a movie', 'minutes', 60, r.int(80, 180)], ['step', 'a walk', 'steps', 1, r.int(5, 40) * 100]] as const), ([, , , k, n]) => 4540 / k / n, ([one, what, units, k, n], v) => ({

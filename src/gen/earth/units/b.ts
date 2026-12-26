@@ -14,7 +14,7 @@ const EDGE = {
 
 export const MOVES: Unit = { title: 'The ground moves', skills: [
   skill({
-    id: 'earth.inside', title: 'What’s down there, and who says', facts: 'hole layers swaves speeds average own',
+    id: 'earth.inside', title: 'What’s down there, and who says', facts: 'hole layers swaves speeds average age own',
     idea: 'The deepest hole ever drilled goes down 12 km. The center is over 6,000 km down. So how does anyone know what’s there? Big earthquakes send waves right through. One kind, S waves, can’t cross liquid, and they don’t come through the core. So its outer part must be melted. An inner ball, squeezed harder still, is solid.',
     hint: 'S waves can’t get through liquid. Where do they stop?',
     example: `| Going down | How thick | What it is
@@ -30,7 +30,7 @@ export const MOVES: Unit = { title: 'The ground moves', skills: [
           scene: { text: [`Shrink the Earth, 12,750 km across, to a ball ${d} cm across.`] }, ask: `On the ball, how many millimeters is ${what[0]}, ${what[1]} km?`,
           slips: [[what[1] / 12_750 * d, 'That’s in centimeters.'], [what[1] / 6375 * d * 10, `The ball is ${d} cm all the way across. That’s not its radius.`]],
           why: `${what[1]} ÷ 12,750 × ${d * 10} mm is ${v} mm.` })),
-        sum('heavy-core', 1, 'times', (r) => ({ rock: by(r, 2.5, 4, 0.1), all: by(r, 4, 7, 0.1), core: r.pick([10, 15, 20, 25, 30, 40]) }), ({ rock, all, core }) => (100 * all - (100 - core) * rock) / core, ({ rock, all, core }, v) => ({
+        sum('heavy-core', 1, 'times', (r) => until(r, (r) => ({ rock: by(r, 2.5, 4.5, 0.1), all: by(r, 3.5, 7, 0.1), core: r.pick([10, 15, 20, 25, 30, 40]) }), ({ rock, all, core }) => { const x = (100 * all - (100 - core) * rock) / core; return x > rock + 2 && x < 14 }), ({ rock, all, core }) => (100 * all - (100 - core) * rock) / core, ({ rock, all, core }, v) => ({
           scene: { text: ['A made-up planet. Its pull shows how heavy it is, and so how dense on average.'], rows: [['Average', `${num(all)} times as dense as water`], ['Its rock', `${num(rock)} times as dense as water, and ${100 - core}% of its volume`], ['Its core', `the other ${core}%`]] }, ask: 'How many times as dense as water is the core?',
           slips: [[all - rock, 'The core has to pull the average up for all of the rock, and it’s only a small part.'], [2 * all - rock, 'That would be right if the core were half of the planet.'], [(100 * all - (100 - core) * rock) / 100, `Now divide by the core’s share, ${core / 100}.`]],
           why: `Take a volume of 100: it weighs ${num(100 * all)}, and ${num(to((100 - core) * rock, 1))} of that is rock. The other ${num(to(100 * all - (100 - core) * rock, 1))}, over ${core}, is ${v}.`, look: 'Weigh 100 pieces of the planet, all the same size.' })),
@@ -44,7 +44,7 @@ A big quake shakes one side of the Earth. A station on exactly the other side is
 = P waves, with no S waves
 - Nothing, since the core blocks both ~ P waves are squeezes, and a squeeze can cross a liquid.
 < The P waves arrive. The S waves are missing.
-> That gap was the first clue that something down there is melted.
+> That gap is how anyone knows that something down there is melted.
 @wrong mantle speeds swaves layers
 ? Four lines about the inside of the Earth. Which one is wrong?
 - The crust is thinner under the sea than under mountains. ~ Right: about 5 km, against up to 100.
@@ -55,7 +55,7 @@ A big quake shakes one side of the Earth. A station on exactly the other side is
 @all heavy-inside average layers own
 ? The Earth as a whole is about twice as dense as the rock you can pick up. What follows from that?
 = Something down there is much denser than surface rock
-= The densest stuff lies deep, not up here
+- Most of the Earth is water ~ Water is lighter than rock, so that would pull the average down.
 - The middle of the Earth must be hollow ~ Then the whole would be lighter than its rock, not heavier.
 - The rock up here has been weighed wrong ~ Rock can be weighed in any lab.
 > Newton worked out something close to that average in the 1600s, long before anyone knew of a core.
@@ -65,13 +65,13 @@ A big quake shakes one side of the Earth. A station on exactly the other side is
 + Rock that creeps
 + Melted metal
 + Solid metal
-> It sorted itself by weight. While the Earth was young and hot, iron sank to the middle and lighter rock rose.
+> It’s sorted by weight, like oil on water: the lightest on top, and the densest in the middle.
 @sure drill hole layers
 ? The deepest hole ever drilled got into the Earth’s mantle.
 = false
 > It’s 12 km deep, in northern Russia. The crust there is thicker than that. On an Earth the size of a basketball, it’s a scratch a quarter of a millimeter deep.
-@word iron layers
-? Most of the Earth’s core is one metal. It’s also what many meteorites are made of, and nails. Which metal?
+@word iron layers age
+? Most of the Earth’s core is one metal. It’s also what some meteorites are made of, and nails. Which metal?
 = iron
 - nickel ~ There’s some of it down there, but much less.
 - lead ~ It’s heavy, but there’s far too little of it.
@@ -124,7 +124,7 @@ Waves from a quake speed up as they go deeper into the mantle.
 + It’s carried off to the side, and cools
 + It reaches a trench, and bends
 + It sinks into the mantle, with quakes along the way
-> It’s a slow conveyor belt. The Atlantic has hardly any trenches yet, so for now it only gets wider.
+> It’s a slow conveyor belt: a few centimeters a year, and hardly any of it lasts longer than 150 million years.
 @wrong himalaya collide zones
 ? Which line about the Himalaya is wrong?
 - India ran into Asia about 50 million years ago. ~ Right, and it’s still pushing.
@@ -169,10 +169,10 @@ An ocean plate starts to dive under a coast. Millions of years later there’s a
           scene: { rows: [['P waves', `${num(p)} km each second`], ['S waves', `${num(s)} km each second`], ['Time from the first P to the first S', `${wait} seconds`]] }, ask: 'How many kilometers from the station did the quake begin?', whole: true,
           slips: [[s * wait, 'That’s how far S goes in that time. But both have been on their way for longer.'], [p * wait, 'That’s how far P goes in that time. But both have been on their way for longer.'], [(p - s) * wait, 'That’s how far P pulls ahead in that time. Try a distance, and see what the wait comes to.']],
           why: `Try ${num(k * 2)} km: P takes ${num(to(k * 2 / p, 2))} seconds and S takes ${num(to(k * 2 / s, 2))}, so the wait is 2. A wait of ${wait} is ${wait / 2} times that: ${v} km.`, look: 'Pick a distance and work out the wait. Then scale it up.' })),
-        sum('energy', 0, 'times', (r) => { const up = r.int(1, 3); return { low: by(r, 3, 8.9 - up, 0.1), up, what: r.bool() } }, ({ up, what }) => (what ? 32 : 10) ** up, ({ low, up, what }, v) => ({
+        sum('energy', 0, 'times', (r) => { const up = r.int(2, 3); return { low: by(r, 3, 8.9 - up, 0.1), up, what: r.bool() } }, ({ up, what }) => (what ? 32 : 10) ** up, ({ low, up, what }, v) => ({
           scene: { text: [`One quake has magnitude ${low.toFixed(1)}, and another ${(low + up).toFixed(1)}. For each whole step, the ground swings 10 times as far on the same instrument, and about 32 times as much energy comes out.`] }, ask: what ? 'About how many times as much energy came out of the bigger one?' : 'How many times as far did the bigger one swing the instrument?', whole: true,
           slips: [[(what ? 10 : 32) ** up, what ? 'That’s the swing. Energy goes up faster.' : 'That’s the energy. The swing goes up more slowly.'], [(what ? 32 : 10) * up, 'Multiply again for each step. Don’t add.']],
-          why: `${up === 1 ? 'It’s one step' : `It’s ${up} steps, so multiply ${up} times`}: ${Array.from({ length: up }, () => (what ? 32 : 10)).join(' × ')} = ${v}.` })),
+          why: `It’s ${up} steps, so multiply ${up} times: ${Array.from({ length: up }, () => (what ? 32 : 10)).join(' × ')} = ${v}.` })),
         sum('head-start', 0, 'seconds', (r) => until(r, (x) => ({ km: x.int(10, 60) * 4, near: x.int(3, 12) }), ({ km, near }) => km / 4 - near >= 3), ({ km, near }) => km / 4 - near, ({ km, near }, v) => ({
           scene: { text: [`A quake starts. Sensors close by feel its P waves, and ${near} seconds after the quake began, phones get an alert. The strong S waves go 4 km each second. A town is ${km} km from where it began.`] }, ask: 'How many seconds of warning does the town get?', whole: true,
           slips: [[km / 4, 'That’s when the shaking comes. The alert took some of that time.'], [km / 4 + near, 'The alert came after the quake began, so take its time off.'], [km / 6 - near, 'That’s for P waves. The strong shaking comes with S.']],
@@ -204,7 +204,7 @@ Two towns are the same distance from the same quake. One shakes much harder.
 = The fault broke toward one town and away from the other
 - One has a higher magnitude than the other ~ A quake has one magnitude, for everyone.
 - One is in another country, with another scale ~ Borders change nothing in the ground.
-> In 1989 a quake near San Francisco shook the soft ground by the bay hardest. Rock nearby barely moved.
+> In 1989 a quake near San Francisco shook the soft ground by the bay hardest. Solid rock shook the least.
 @wrong foretell noforecast warning
 ? Which line about foretelling quakes is wrong?
 - Nobody has ever foretold a big one, with its day, place and size. ~ Right, says the U.S. Geological Survey.
@@ -218,8 +218,8 @@ Two towns are the same distance from the same quake. One shakes much harder.
 = Cover your head and neck, under a sturdy table if one’s near
 = Hold on until it stops
 - Run outside ~ Glass and brick come down by the walls, right where you’d be.
-- Stand in a doorway ~ In a modern house it’s no stronger than the rest, and it doesn’t cover you.
-> Drop, cover, hold on. It’s from Ready.gov, and it takes about two seconds.
+- Stand in a doorway ~ It covers nothing but your sides. Ready.gov says not to.
+> Drop, cover, hold on. That’s from Ready.gov.
 @order one-quake warning speeds
 ? You live 100 km from where a big quake begins. Put what happens in order.
 + The fault slips
@@ -229,7 +229,7 @@ Two towns are the same distance from the same quake. One shakes much harder.
 > The jolt is the P wave. If you feel one, you have some seconds before the S wave, so drop at once.`,
   }),
   skill({
-    id: 'earth.volcanoes', title: 'Why some volcanoes explode', facts: 'helens magma steam ash own',
+    id: 'earth.volcanoes', title: 'Why some volcanoes explode', facts: 'helens magma steam ash recipe own',
     idea: 'Magma has gas dissolved in it, as a closed bottle of soda does. On the way up the pressure drops, and bubbles form. From runny magma they slip out, and lava pours. In thick magma they’re stuck. They swell until the magma bursts into ash. What makes it thick is mostly silica, the stuff of sand and glass.',
     hint: 'How thick is it, and how much gas is in it?',
     example: `| | Kilauea | Mount St. Helens
@@ -280,7 +280,7 @@ A volcano is wide and low, like a shield lying on the ground. You’ve seen no e
 = Its magma had little silica
 - Its magma was thick and full of gas ~ Thick lava piles up close by, or blows to bits.
 - Its eruptions were mostly explosions ~ Then you’d find ash and broken rock, not sheets of lava.
-> A volcano is a heap of its own eruptions, so its shape is its diary. Mauna Loa is like this one.
+> A volcano is a heap of its own eruptions, so its shape is its diary.
 @predict plugged magma own
 Gas has been hissing from a volcano for months. Then a thick plug of rock sets in its throat. The hissing stops, and magma goes on rising.
 ? What should people nearby expect?
@@ -289,7 +289,7 @@ Gas has been hissing from a volcano for months. Then a thick plug of rock sets i
 - That nothing has changed ~ The gas had a way out, and now it hasn’t.
 < Pressure builds under the plug.
 > A quiet volcano isn’t always a calm one. That’s why scientists watch its gas and its small quakes, and whether the ground swells.
-@choose thickness magma helens
+@choose thickness magma helens recipe
 ? What makes one magma so much thicker than another?
 = Its silica links up into long, tangled chains
 - Its iron sinks and leaves the rest behind ~ Runny magma has more iron in it, not less.

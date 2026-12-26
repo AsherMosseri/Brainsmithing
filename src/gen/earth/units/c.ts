@@ -80,8 +80,8 @@ You’re looking down from space at a hurricane near Florida.
 ? Which way does it turn?
 - Clockwise ~ South of the equator they do.
 = Counterclockwise
-- Either way, by chance ~ Something that big and slow feels the Earth turning, so it’s never by chance.
-< Counterclockwise, like every big storm north of the equator.
+- Either way, by chance ~ Something that big and slow feels the Earth turning, so it isn’t left to chance.
+< Counterclockwise, as storms do north of the equator.
 > Air rushes in toward the low from all sides, and each stream is bent to its right. Together they make it spin to the left.`,
   }),
   skill({
@@ -234,7 +234,7 @@ At night a street is under fast-moving water, about a foot deep. A small car dri
   }),
   skill({
     id: 'earth.tides', title: 'Tides and currents', facts: 'bulges lunar-day springs fundy winds conveyor rip own',
-    idea: 'The Moon pulls harder on the near side of the Earth than on the far side. That gives the sea two bulges, and most coasts turn through both: two high tides a day. The Moon moves on meanwhile, so they come about 50 minutes later each day. Currents are different: wind drives the top ones, cold and salt deep ones.',
+    idea: 'The Moon pulls the Earth’s near side harder than its far side. That gives the sea two bulges, and most coasts turn through both: two high tides a day. The Moon moves on meanwhile, so they come about 50 minutes later each day. Currents are different: wind drives the top ones, and cold and salt the deep ones.',
     hint: 'Two highs in 24 hours and 50 minutes.',
     example: `| Tide | Time | Height
 | High | 6:10 AM | 5.8 feet
@@ -246,7 +246,7 @@ At night a street is under fast-moving water, about a foot deep. A small car dri
     make: {
       number: [
         sum('under-keel', 1, 'feet', (r) => until(r, (r) => ({ deep: by(r, 3, 9, 0.5), draft: by(r, 2, 5, 0.5), hi: by(r, 4, 9, 0.1), lo: by(r, 0.1, 1.2, 0.1), hi2: by(r, 4, 9, 0.1), start: r.int(300, 420), low: r.bool() }), ({ deep, draft, hi, lo, hi2 }) => deep + lo - draft >= 1 && hi !== hi2), ({ deep, draft, hi2, lo, low }) => deep + (low ? lo : hi2) - draft, ({ deep, draft, hi, lo, hi2, start, low }, v) => ({
-          scene: { text: [`On the chart a channel is marked ${num(deep)} feet deep. Tides are added to that. A boat reaches ${num(draft)} feet below the water.`], rows: [['Tide', 'Time', 'Height'], ['High', clock(start), `${num(hi)} feet`], ['Low', clock(start + 372), `${num(lo)} feet`], ['High', clock(start + 745), `${num(hi2)} feet`]] }, ask: `How much water is under the boat at ${clock(start + (low ? 372 : 745))}, in feet?`,
+          scene: { text: [`On the chart a channel is marked ${num(deep)} feet deep. Tides are added to that. A boat reaches ${num(draft)} feet below the water.`], rows: [['Tide', 'Time', 'Height'], ['High', clock(start), `${num(hi)} ft`], ['Low', clock(start + 372), `${num(lo)} ft`], ['High', clock(start + 745), `${num(hi2)} ft`]] }, ask: `How much water is under the boat at ${clock(start + (low ? 372 : 745))}, in feet?`,
           slips: [[deep + (low ? lo : hi2), 'That’s how deep the water is. Take off what the boat fills.'], [deep + hi - draft, 'Look at the time. That’s the morning’s high.'], [deep - draft, 'Add the tide to what’s on the chart.']],
           why: `The water is ${num(deep)} + ${num(low ? lo : hi2)} = ${num(to(deep + (low ? lo : hi2), 1))} feet deep. Less ${num(draft)}, that’s ${v}.` })),
         sum('later', 0, 'minutes', (r) => ({ d: r.int(2, 9), start: r.int(300, 660) }), ({ d }) => 50 * d, ({ d, start }, v) => ({
