@@ -32,9 +32,9 @@
       "id": "mm.e2",
       "v": 1,
       "steps": [
-        "See which way each number would round. If it’s the same way, the errors add up.",
-        "Move one number to the round one.",
-        "Move the other just as far the opposite way, then multiply."
+        "See how the sizes compare: about the same, or one is two or three times the other.",
+        "Move one to the nearest round number. If one is much smaller, move that one.",
+        "Move the other the opposite way: just as far, or two or three times as far. Then multiply."
       ],
       "examples": [
         {
@@ -49,8 +49,8 @@
         }
       ],
       "notes": [
-        "If one number is twice as big, move it twice as far.",
-        "If one rounds up and the other down, plain rounding is fine."
+        "Why it works: one goes up by about the same share as the other goes down.",
+        "If one rounds up and the other down by about the same share, plain rounding is fine."
       ],
       "origin": null
     },
@@ -86,7 +86,7 @@
       "steps": [
         "Write each number as a front number, from 1 up to 10, times a power of ten.",
         "To multiply, multiply the fronts and add the powers. To divide, divide the fronts and take the powers away.",
-        "Front past 10, or under 1? Move its point one place and change the power by one."
+        "Front past 10? Divide it by 10, and add 1 to the power. Under 1? Multiply by 10, and take 1 off the power."
       ],
       "examples": [
         {
@@ -110,8 +110,8 @@
       "v": 1,
       "steps": [
         "Know 2⁵ = 32 and 2¹⁰ = 1,024 by heart.",
-        "Split the power at 10: 2¹³ is 2¹⁰ × 2³.",
-        "Multiply 1,024 by what’s left."
+        "Up to 2¹⁰, double up or halve down from those: 2⁷ is 32 doubled twice, and 2⁹ is half of 1,024.",
+        "Past 10, split the power there, and multiply 1,024 by what’s left: 2¹³ is 2¹⁰ × 2³."
       ],
       "examples": [
         {
@@ -153,7 +153,7 @@
         }
       ],
       "notes": [
-        "The estimate is always a hair too high, never more than 0.05."
+        "From √7 up, the estimate is a hair too high, and never by more than 0.05."
       ],
       "origin": null
     },
@@ -178,7 +178,8 @@
         }
       ],
       "notes": [
-        "It only works for a percent. The same number of dollars added every year is a plain division."
+        "It only works for a percent. The same number of dollars added every year is a plain division.",
+        "Shrinking works the same way: 72 divided by the percent is about the years until it’s half the size."
       ],
       "origin": "Luca Pacioli gave this rule in a book printed in Venice in 1494."
     },
@@ -213,9 +214,9 @@
       "v": 1,
       "rules": true,
       "steps": [
-        "Miles to kilometers: add half, then a tenth. Back again: half plus a tenth.",
-        "Kilograms to pounds: double, then add a tenth. Back again: half, then take off a tenth.",
-        "Inches to centimeters: 2 and a half times. Back again: 4 inches for every 10 centimeters.",
+        "Miles to kilometers: add half the miles and a tenth of the miles. Back again: half plus a tenth of the kilometers.",
+        "Kilograms to pounds: double, then add a tenth of that. Back again: halve, then take a tenth off that.",
+        "Inches to centimeters: 2 and a half times. Back again: 4 inches for every 10.",
         "Celsius to Fahrenheit: double, take off a tenth, add 32. Back again: take off 32, halve, add a tenth."
       ],
       "examples": [
@@ -231,7 +232,7 @@
         }
       ],
       "notes": [
-        "Check the direction: there are more kilometers than miles, and more pounds than kilograms."
+        "Expect more kilometers than miles, and more pounds than kilograms."
       ],
       "origin": null
     },
@@ -284,7 +285,7 @@
       ],
       "notes": [
         "The first bit isn’t a full hour: 9:45 to 2:20 is 4 hours and some minutes, not 5.",
-        "On one side of noon, just take away."
+        "On one side of noon, with more minutes at the end than at the start, just take away."
       ],
       "origin": null
     },
@@ -293,11 +294,11 @@
       "v": 1,
       "rules": true,
       "steps": [
-        "Each month has an anchor date, and they all fall on one weekday: the year’s anchor day.",
+        "Each month has an anchor date, all on one weekday: the year’s anchor day.",
         "Even months: April 4, June 6, August 8, October 10, December 12.",
         "Odd months: May 9 and September 5, July 11 and November 7. Then March 7.",
         "January 3, and the last day of February. In a leap year, January 4.",
-        "Count from the anchor date, taking out 7s."
+        "Count from there, forward or back, taking out 7s."
       ],
       "examples": [
         {
@@ -312,7 +313,8 @@
         }
       ],
       "notes": [
-        "The anchor day is Saturday in 2026, Sunday in 2027 and Tuesday in 2028."
+        "The anchor day is Saturday in 2026, Sunday in 2027 and Tuesday in 2028.",
+        "4 goes into every leap year."
       ],
       "origin": "John Conway worked this out in 1973, and called the anchor day the Doomsday."
     },
@@ -369,7 +371,7 @@
       "v": 1,
       "steps": [
         "Multiply the last digits. The answer has to end the same way.",
-        "Add up the digits of each number until one is left, and multiply those. The answer’s digits have to come to the same.",
+        "Add up each number’s digits until one is left. Multiply those, and add up digits again. The answer’s digits must come to the same.",
         "Round and multiply. The answer has to be about that size."
       ],
       "examples": [

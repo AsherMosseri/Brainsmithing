@@ -574,7 +574,7 @@ describe('strand B after strand A', () => {
     for (const id of OPTIONAL) d.skills[id] = { v: 0, n: 2, attempts: 2, times: [], lastT: at(0), last3: [] }
     expect(offered()).toEqual([])
     d.marks['mm.d3'] = { placed: day(0) }; delete d.cards['mm.d3']
-    expect(offered()).toEqual(['mm.d12', 'mm.d18'])
+    expect(offered()).toEqual(['mm.d12', 'mm.d15', 'mm.d18'])
   })
 
   it('gives a strand B Good partial credit toward the strand A tricks it uses', () => {

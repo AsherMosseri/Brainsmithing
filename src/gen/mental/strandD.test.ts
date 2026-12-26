@@ -110,7 +110,22 @@ describe('strand D', () => {
     within(1, 1, 15, 125); within(1, 3, 255, 995); within(2, 2, 101, 199); within(2, 3, 211, 499)
     within(5, 1, 11, 39); within(5, 2, 41, 69); within(5, 3, 71, 99); within(8, 1, 13, 38); within(8, 2, 41, 58); within(8, 3, 61, 88)
     within(9, 1, 13, 49); within(9, 3, 51, 97); within(10, 1, 13, 49); within(10, 3, 51, 97); within(12, 1, 11, 44); within(12, 2, 21, 69); within(12, 3, 61, 99)
-    within(15, 2, 21, 49); within(15, 3, 51, 99); within(16, 1, 11, 59); within(16, 2, 51, 99); within(17, 1, 11, 59); within(17, 2, 51, 99)
+    within(15, 2, 21, 49); within(15, 3, 51, 99); within(3, 2, 34, 119); within(11, 3, 42, 97); within(16, 1, 11, 59); within(16, 2, 51, 99); within(17, 1, 11, 59); within(17, 2, 51, 99)
+  })
+
+  it('leaves out numbers another way is plainly quicker for', () => {
+    const of = (n: number, tier: Tier, f: (a: number, b: number, p: Problem) => void) => { for (let s = 0; s < 3000; s++) { const p = makeItem(t(n), s, tier); f(Number(p.params.n), Number(p.params.m), p) } }
+    for (const tier of TIERS) {
+      // By a number ending in 1, it's one more of the other: 57 × 81 is 57 × 80 + 57.
+      for (const n of [10, 11]) of(n, tier, (a, b, p) => { expect(a % 10, p.prompt).not.toBe(1); expect(b % 10, p.prompt).not.toBe(1) })
+      of(6, tier, (a, b, p) => { expect([a, b], p.prompt).not.toContain(101) })
+      // Next to an easy square, or a round number and one more.
+      of(13, tier, (a, _, p) => { expect([1, 49], p.prompt).not.toContain(a % 50) })
+      of(14, tier, (a, b, p) => { const big = Math.max(a, b); expect(big % 100, p.prompt).not.toBe(1); expect(big % 50, p.prompt).not.toBe(0) })
+    }
+    // Both in one ten (D8), or two or three from a ten and far from 100 (D5).
+    of(7, 2, (a, b, p) => { expect(Math.max(a, b), p.prompt).toBeGreaterThan(91) })
+    of(3, 2, (a, _, p) => { expect(a > 80 && a < 85, p.prompt).toBe(false) })
   })
 
   it('makes a pair for one way that no shortcut before it does better', () => {
@@ -143,7 +158,7 @@ describe('strand D’s slips', () => {
   })
   it('names a lost carry', () => {
     expect(blamed(find(3, '112²', 2), '12444')).toEqual(['144 has three digits, so its first one carries: 12,400 + 100 = 12,500', 'skipped'])
-    expect(blamed(find(7, '88 × 87', 2), '7556')?.[0]).toMatch(/^156 has three digits, so its first one carries/)
+    expect(blamed(find(7, '87 × 92', 2), '7904')?.[0]).toMatch(/^104 has three digits, so its first one carries/)
   })
   it('names a middle or last part gone the wrong way', () => {
     expect(blamed(find(7, '97 × 94', 1), '10318')).toEqual(['94 is 6 below 100, so take away 6 hundreds: 9,700 − 600 = 9,100', 'backwards'])

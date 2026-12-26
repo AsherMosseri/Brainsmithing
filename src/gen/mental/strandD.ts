@@ -200,15 +200,18 @@ const D2: Technique = {
 /** The round number a square is near: 50, 100, 500 or 1,000. */
 const nearRound = (n: number) => [50, 100, 500, 1000].find((c) => Math.abs(n - c) < 20)
 
+/** 11 to 19 away, and never 81 to 84: going to the nearest ten is quicker there (82² is 84 × 80 + 4). */
+const D3_FAR = [34, 36, 37, 38, 39, 61, 62, 63, 64, 66, 86, 87, 88, 89, 111, 112, 113, 114, 116, 117, 118, 119] as const
+
 const D3: Technique = {
-  id: 'mm.d3', v: 1, strand: 'D', title: 'Squares near 50 and 100', prereqs: ['mm.a7', 'mm.b15'],
+  id: 'mm.d3', v: 2, strand: 'D', title: 'Squares near 50 and 100', prereqs: ['mm.a7', 'mm.b15'],
   when: 'Squaring a number near 50 or 100: change the hundreds by how far away it is, then add that distance squared.',
   softTime: [7, 10, 13],
   ranges: ['Within 9 of 50 or 100', '11 to 19 away from 50 or 100', 'Within 19 of 500 or 1,000'],
   gen(r, tier) {
-    const c = r.pick(tier === 3 ? [500, 1000] : [50, 100])
-    const d = tier === 1 ? uneven(r, 1, 9) : tier === 2 ? uneven(r, 11, c === 50 ? 14 : 19) : uneven(r, 2, 19)
-    return square(this.id, r, tier, false, c + (r.bool() ? d : -d), [-0.3, 0.3, 0.6][tier - 1])
+    if (tier === 2) return square(this.id, r, tier, false, r.pick(D3_FAR), 0.3)
+    const c = r.pick(tier === 3 ? [500, 1000] : [50, 100]), d = tier === 1 ? uneven(r, 1, 9) : uneven(r, 2, 19)
+    return square(this.id, r, tier, false, c + (r.bool() ? d : -d), tier === 1 ? -0.3 : 0.6)
   },
   decoy(r, tier) {
     // Ends in 5, so its own trick is quicker still.
@@ -282,13 +285,17 @@ const D5: Technique = {
 // ---------- D6 The same distance from a round number ----------
 
 const D6: Technique = {
-  id: 'mm.d6', v: 1, strand: 'D', title: 'Same distance from a round number', prereqs: ['mm.a7', 'mm.d1'],
+  id: 'mm.d6', v: 2, strand: 'D', title: 'Same distance from a round number', prereqs: ['mm.a7', 'mm.d1'],
   when: 'Two numbers the same distance from an easy one, like 47 and 53: square the middle, then take the distance squared away.',
   softTime: [6, 9, 11],
   ranges: ['Around a ten, like 47 × 53', 'Around a number ending in 5, like 28 × 42', '3-digit pairs, like 193 × 207'],
   gen(r, tier) {
-    const c = tier === 1 ? r.int(2, 9) * 10 : tier === 2 ? r.int(2, 9) * 10 + 5 : r.pick([100, 110, 120, 130, 140, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000])
-    const d = tier === 2 ? r.int(6, 9) : tier === 1 ? uneven(r, 1, 9) : uneven(r, 2, 12)
+    const [c, d] = until(() => {
+      const c = tier === 1 ? r.int(2, 9) * 10 : tier === 2 ? r.int(2, 9) * 10 + 5 : r.pick([100, 110, 120, 130, 140, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000])
+      const d = tier === 2 ? r.int(6, 9) : tier === 1 ? uneven(r, 1, 9) : uneven(r, 2, 12)
+      // Times 101 is a hundred of the other number and one more.
+      return c - d === 101 || c + d === 101 ? null : [c, d]
+    })
     return pair(this.id, r, tier, false, c - d, c + d, [-0.3, 0.4, 0.6][tier - 1])
   },
   decoy(r, tier) {
@@ -322,7 +329,7 @@ const D6: Technique = {
 const base = (a: number, b: number) => [100, 1000].find((c) => Math.abs(a - c) <= 20 && Math.abs(b - c) <= 20)
 
 const D7: Technique = {
-  id: 'mm.d7', v: 1, strand: 'D', title: 'Numbers near 100 or 1,000', prereqs: ['mm.a7', 'mm.b15'],
+  id: 'mm.d7', v: 2, strand: 'D', title: 'Numbers near 100 or 1,000', prereqs: ['mm.a7', 'mm.b15'],
   when: 'Two numbers both close to 100 or 1,000: change one by the other’s distance, then deal with the two distances multiplied.',
   softTime: [8, 10, 12],
   ranges: ['Both a little under 100', 'Both over 100, or under it with a carry', 'One on each side of 100, or both near 1,000'],
@@ -332,7 +339,7 @@ const D7: Technique = {
       const s = r.pick([-1, 1])
       const [a, b] = kind === 'under' ? [100 - r.int(2, 11), 100 - r.int(2, 11)]
         : kind === 'over' ? [100 + r.int(2, 14), 100 + r.int(2, 14)]
-          : kind === 'carry' ? [100 - r.int(11, 14), 100 - r.int(8, 14)]
+          : kind === 'carry' ? [100 - r.int(13, 18), 100 - r.int(6, 8)] // never both in the 80s, where the same ten is quicker, nor by 91, which is times 90 and one more
             : kind === 'sides' ? [100 + r.int(2, 12), 100 - r.int(2, 12)]
               : [1000 + s * r.int(2, 12), 1000 + s * r.int(2, 12)]
       const rest = Math.abs((a % 100 > 50 ? 100 - (a % 100) : a % 100) * (b % 100 > 50 ? 100 - (b % 100) : b % 100))
@@ -409,7 +416,7 @@ const toSplit = (a: number, b: number): [n: number, m: number] => (ones(b) < one
 const twoSizes = (r: Rng, tier: Tier): [number, number, number, number] => (tier === 1 ? [13, 49, 13, 49] : tier === 3 ? [51, 97, 51, 97] : r.bool() ? [13, 49, 51, 97] : [51, 97, 13, 49])
 
 const D9: Technique = {
-  id: 'mm.d9', v: 1, strand: 'D', title: 'Split and add, any pair', prereqs: ['mm.b15'],
+  id: 'mm.d9', v: 1, strand: 'D', title: 'Which number to split', prereqs: ['mm.b15'],
   when: 'Two 2-digit numbers no shortcut fits: split the one with the smaller last digit, multiply by each part, then add.',
   softTime: [11, 13, 16],
   ranges: ['Both numbers under 50', 'One number under 50 and one over', 'Both numbers over 50'],
@@ -437,12 +444,13 @@ const D9: Technique = {
 // ---------- D10 Round up and take back ----------
 
 const D10: Technique = {
-  id: 'mm.d10', v: 1, strand: 'D', title: 'Round one up, then take back', prereqs: ['mm.b9', 'mm.b15'],
+  id: 'mm.d10', v: 2, strand: 'D', title: 'Round up, then take back (2-digit pairs)', prereqs: ['mm.b9', 'mm.b15'],
   when: 'Two 2-digit numbers when one ends in 7, 8 or 9: multiply by the next ten, then take the extra back.',
   softTime: [9, 12, 16],
   ranges: ['Both under 50, one ending in 9', 'One over 50, one ending in 8 or 9', 'Both over 50, one ending in 7, 8 or 9'],
   gen(r, tier) {
-    const [a, b] = until(() => { const [p, q, s, t] = twoSizes(r, tier), a = ending(r, p, q, 1, 6), b = ending(r, s, t, [9, 8, 7][tier - 1], 9); return plainPair(a, b) ? [a, b] : null })
+    // The other never ends in 1: 41 × 38 is just 40 × 38 and one more 38.
+    const [a, b] = until(() => { const [p, q, s, t] = twoSizes(r, tier), a = ending(r, p, q, 2, 6), b = ending(r, s, t, [9, 8, 7][tier - 1], 9); return plainPair(a, b) ? [a, b] : null })
     return pair(this.id, r, tier, false, a, b, [0.2, 0.7, 1.2][tier - 1])
   },
   decoy(r, tier) {
@@ -470,14 +478,14 @@ function factorOrder(n: number, m: number): readonly [number, number] {
 const toBreak = (a: number, b: number): [n: number, m: number] => (FACTORS.has(b) && (!FACTORS.has(a) || b > a) ? [a, b] : [b, a])
 
 const D11: Technique = {
-  id: 'mm.d11', v: 1, strand: 'D', title: 'Break one into factors', prereqs: ['mm.b13'],
+  id: 'mm.d11', v: 2, strand: 'D', title: 'Use factors (2-digit pairs)', prereqs: ['mm.b13'],
   when: 'Two 2-digit numbers when one is in the times tables (42 is 7 × 6): multiply by one factor, then the other.',
   softTime: [10, 12, 15],
-  ranges: ['Numbers under 50 times 28, 35, 36, 42 or 45', 'Numbers under 50 times 54, 56, 63 or 64', 'Numbers over 50 times 42 to 81'],
+  ranges: ['Numbers under 50 times 28, 35, 36, 42 or 45', 'Numbers under 50 times 54, 56, 63 or 64', 'Numbers over 50 times 42 to 72'],
   gen(r, tier) {
     const [n, m] = until(() => {
-      const m = r.pick(tier === 1 ? [28, 35, 36, 42, 45] : tier === 2 ? [54, 56, 63, 64] : [42, 45, 54, 56, 63, 64, 72, 81])
-      const n = ending(r, tier === 3 ? 51 : 13, tier === 3 ? 97 : 47, 1, 7)
+      const m = r.pick(tier === 1 ? [28, 35, 36, 42, 45] : tier === 2 ? [54, 56, 63, 64] : [42, 45, 54, 56, 63, 64, 72])
+      const n = ending(r, tier === 3 ? 51 : 13, tier === 3 ? 97 : 47, 2, 7) // by a number ending in 1, splitting is quicker: 57 × 81 is 57 × 80 + 57
       return plainPair(n, m) && !FACTORS.has(n) ? [n, m] : null
     })
     return pair(this.id, r, tier, false, n, m, [0.4, 0.8, 1.2][tier - 1])
@@ -542,13 +550,13 @@ const D12: Technique = {
 const toHundred = (n: number) => Math.round(n / 100) * 100
 
 const D13: Technique = {
-  id: 'mm.d13', v: 1, strand: 'D', title: '3-digit squares', prereqs: ['mm.b12', 'mm.d5'],
+  id: 'mm.d13', v: 2, strand: 'D', title: '3-digit squares', prereqs: ['mm.b12', 'mm.d5'],
   when: 'Squaring a 3-digit number: go up and down by the same amount to reach a hundred, multiply, then add that amount squared.',
   softTime: [12, 16, 24],
-  ranges: ['Within 12 of a hundred', '13 to 24 away from a hundred', '26 to 49 away from a hundred'],
+  ranges: ['Within 12 of a hundred', '13 to 24 away from a hundred', '26 to 48 away from a hundred'],
   gen(r, tier) {
     const n = until(() => {
-      const d = uneven(r, [2, 13, 26][tier - 1], [12, 24, 49][tier - 1]), n = r.int(1, 10) * 100 + (r.bool() ? d : -d)
+      const d = uneven(r, [2, 13, 26][tier - 1], [12, 24, 48][tier - 1]), n = r.int(1, 10) * 100 + (r.bool() ? d : -d)
       return n > 100 && n < 1000 && nearRound(n) === undefined ? n : null
     })
     return square(this.id, r, tier, false, n, [0.8, 1.2, 1.7][tier - 1])
@@ -569,14 +577,15 @@ const D13: Technique = {
 // ---------- D14 3-digit times 2-digit ----------
 
 const D14: Technique = {
-  id: 'mm.d14', v: 1, strand: 'D', title: '3-digit times 2-digit', prereqs: ['mm.b12', 'mm.d9'],
+  id: 'mm.d14', v: 2, strand: 'D', title: '3-digit times 2-digit', prereqs: ['mm.b12', 'mm.d9'],
   when: 'Multiplying a 3-digit number by a 2-digit one: split the 2-digit number, multiply by its tens, then its ones, and add.',
   softTime: [13, 18, 24],
   ranges: ['3-digit numbers with a zero, times 13 to 46', 'Numbers up to 489 times 21 to 46', 'Numbers over 500 times 51 to 96'],
   gen(r, tier) {
     const n = until(() => {
       const x = tier === 3 ? r.int(511, 989) : r.int(111, 489), k = parts(I(x)).length
-      return k === (tier === 1 ? 2 : 3) && x % 100 < 95 ? x : null
+      // 201 × 34 is 200 × 34 and one more 34, and with 150, 250 or 125, halving and doubling is quicker.
+      return k === (tier === 1 ? 2 : 3) && x % 100 < 95 && x % 100 !== 1 && x % 50 && x % 125 ? x : null
     })
     const m = until(() => { const m = ending(r, [13, 21, 51][tier - 1], [46, 46, 96][tier - 1], 1, 6); return EASY.includes(m) || m % 5 === 0 ? null : m })
     return pair(this.id, r, tier, false, n, m, [0.6, 1.1, 1.7][tier - 1])
@@ -602,12 +611,12 @@ function cube(id: string, r: Rng, tier: Tier, decoy: boolean, n: number, b: numb
 }
 
 const D15: Technique = {
-  id: 'mm.d15', v: 1, strand: 'D', title: 'Cubes', prereqs: ['mm.b12', 'mm.d5', 'mm.d8'],
-  when: 'Cubing a number: multiply it by the nearest ten and by the number as far the other way, then make up the difference.',
+  id: 'mm.d15', v: 2, strand: 'D', title: 'Cubes', prereqs: ['mm.b12', 'mm.d5', 'mm.d8'],
+  when: 'Optional. Cubing a number: multiply it by the nearest ten and by the number as far the other way, then make up the difference.',
   softTime: [12, 24, 32],
-  ranges: ['Cubes of 3 to 19', 'Cubes of 21 to 49', 'Cubes of 51 to 99'],
+  ranges: ['Cubes of 3 to 19', 'Cubes of 21 to 49', 'Cubes of 51 to 99, within 3 of a ten'],
   gen(r, tier) {
-    const n = until(() => { const n = r.int([3, 21, 51][tier - 1], [19, 49, 99][tier - 1]); return ones(n) ? n : null })
+    const n = until(() => { const n = r.int([3, 21, 51][tier - 1], [19, 49, 99][tier - 1]), u = ones(n); return u && (tier < 3 || u <= 3 || u >= 7) ? n : null })
     return cube(this.id, r, tier, false, n, [0.2, 1.3, 2.0][tier - 1])
   },
   decoy(r, tier) { return cube(this.id, r, tier, true, r.int([2, 5, 2][tier - 1], [5, 9, 5][tier - 1]) * (tier === 3 ? 100 : 10), [-0.7, -0.3, -0.1][tier - 1]) },
@@ -683,7 +692,7 @@ const D16: Technique = {
 // ---------- D17 Cube roots of perfect cubes ----------
 
 const D17: Technique = {
-  id: 'mm.d17', v: 1, strand: 'D', title: 'Cube roots of perfect cubes', prereqs: ['mm.d15'],
+  id: 'mm.d17', v: 1, strand: 'D', title: 'Cube roots of perfect cubes', prereqs: ['mm.d16'],
   when: 'The cube root of a number you know is a perfect cube: the thousands give the tens, and the last digit gives the ones.',
   softTime: [8, 10, 12],
   ranges: ['Roots from 11 to 59', 'Roots from 51 to 99', 'Decimals, like the root of 74.088'],
@@ -700,7 +709,8 @@ const D17: Technique = {
     const sum = `${10 * t} + ${u} = ${n}`
     return [
       ...(point ? [line(`Leave the point out for now: ${S(all)}.`)] : []),
-      line(`Look at the thousands: ${k}. ${t} × ${t} × ${t} = ${cubed(t)} and ${t + 1} × ${t + 1} × ${t + 1} = ${S(cubed(t + 1))}, so it’s between ${10 * t} and ${10 * t + 10}.`, I(10 * t)),
+      line(`Look at the thousands: ${k}.`),
+      line(`${t} × ${t} × ${t} = ${cubed(t)} and ${t + 1} × ${t + 1} × ${t + 1} = ${S(cubed(t + 1))}, so it’s between ${10 * t} and ${10 * t + 10}.`, I(10 * t)),
       last === u ? scaleLine(`It ends in ${last}, and so does its root: ${sum}`, I(n))
         : { ...scaleLine(`It ends in ${last}, and ${last} swaps with ${u}, so its root ends in ${u}: ${sum}`, I(n)), slip: point ? frac(10 * t + last, 10) : frac(10 * t + last) },
       ...(point ? [pointBack(n, 3)] : []),
@@ -711,7 +721,7 @@ const D17: Technique = {
 // ---------- D18 Bigger still (optional) ----------
 
 const D18: Technique = {
-  id: 'mm.d18', v: 1, strand: 'D', title: 'Bigger still', prereqs: ['mm.d13', 'mm.d14'],
+  id: 'mm.d18', v: 1, strand: 'D', title: '4-digit squares and 3-digit pairs', prereqs: ['mm.d13', 'mm.d14'],
   when: 'Optional. 4-digit squares go by the nearest thousand. For two 3-digit numbers, split one by its hundreds, tens and ones.',
   softTime: [20, 28, 45],
   ranges: ['4-digit squares within 12 of a thousand', '3-digit times 3-digit, one with a zero in it', 'Any 3-digit pair, and more 4-digit squares'],
@@ -753,6 +763,6 @@ const D18: Technique = {
 /** The tricks strand D's "pick your method" round (D19) draws from, once each is in use: the ways to work out a product or a square. */
 export const MIX_D = ['mm.d1', 'mm.d2', 'mm.d3', 'mm.d4', 'mm.d5', 'mm.d6', 'mm.d7', 'mm.d8', 'mm.d9', 'mm.d10', 'mm.d11'] as const
 /** Tricks nothing else builds on, worth offering but not needed. */
-export const OPTIONAL_D = ['mm.d12', 'mm.d18'] as const
+export const OPTIONAL_D = ['mm.d12', 'mm.d15', 'mm.d18'] as const
 
 export const STRAND_D: readonly Technique[] = [D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18]

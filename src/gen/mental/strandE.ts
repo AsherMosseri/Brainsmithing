@@ -69,7 +69,7 @@ const e1Make = (id: string, tier: Tier, decoy: boolean, a: number, b: number, ha
 const plainly = (a: number, b: number, unit: number) => Math.round(a / unit) * unit * Math.round(b / unit) * unit
 const E2: Technique = {
   id: 'mm.e2', v: 1, strand: 'E', title: 'One up, one down', prereqs: ['mm.e1'],
-  when: 'Both numbers would round the same way: move one up and the other down, so the errors cancel.',
+  when: 'Rounding both would leave you too far off: move one up and the other down, so the errors cancel.',
   softTime: [8, 9, 12],
   ranges: ['Two close 2-digit numbers', 'Two close 3-digit numbers', 'One number about 2 or 3 times the other'],
   gen(r, tier) {
@@ -401,7 +401,7 @@ const E8: Technique = {
     const out = [line(`To double: 72 ÷ ${rate} = ${each} years.`), line(`${y} ÷ ${each} = ${halves / 2}, so it doubles ${whole === 1 ? 'once' : whole === 2 ? 'twice' : `${whole} times`}${halves % 2 ? ', and half of another' : ''}.`)]
     let v = n
     for (let i = 0; i < whole; i++) { v *= 2; out.push((i ? scaleLine : line)(`Double ${S(v / 2)} = ${S(v)}`, I(v))) }
-    if (halves % 2) out.push(scaleLine(`Half a doubling is about 1.4 times, not 1.5: ${S(v)} × 1.4 = ${S((v * 14) / 10)}`, I((v * 14) / 10)))
+    if (halves % 2) out.push(scaleLine(`Half a doubling is about 1.4 times: ${S(v)} × 1.4 = ${S((v * 14) / 10)}`, I((v * 14) / 10)))
     return out
   },
 }
@@ -428,7 +428,7 @@ const SAME: readonly { ask: (n: number) => string; k: number; tier: Tier; why: s
   { ask: (n) => `How many grams is ${n} kilograms?`, k: 1000, tier: 3, why: 'A kilogram is exactly 1,000 grams' }, { ask: (n) => `How many minutes is ${n} hours?`, k: 60, tier: 3, why: 'An hour is exactly 60 minutes' },
 ]
 const E9: Technique = {
-  id: 'mm.e9', v: 1, strand: 'E', title: 'Miles, kilos and degrees', prereqs: ['mm.a3', 'mm.b2'],
+  id: 'mm.e9', v: 2, strand: 'E', title: 'Miles, kilos and degrees', prereqs: ['mm.a3', 'mm.b2'],
   when: 'Going between US and metric units in your head: halves, doubles and tenths get close.',
   softTime: [9, 9, 12],
   ranges: ['Inches, miles and kilograms into the other units', 'Centimeters, kilometers and pounds back again', 'Fahrenheit and Celsius'],
@@ -436,7 +436,7 @@ const E9: Technique = {
     const how = r.pick([['in-cm', 'kg-lb', 'mi-km'], ['cm-in', 'lb-kg', 'km-mi'], ['c-f', 'f-c']][tier - 1])
     const n = how === 'c-f' ? r.int(2, 42) : how === 'f-c' ? r.int(20, 52) * 2 : r.bool() ? r.int(3, 49) * 2 : r.int(5, 24) * 10
     const { ask, expr } = SWAPS[how], b = [0, 0.2, 0.5][tier - 1]
-    return makeNear(this.id, tier, false, { how, n }, ask(String(n)), expr(String(n)), evaluateFrac(expr(String(n))), tier === 3 ? { by: I(2), unit: 'degrees' } : { pct: 5 }, tier === 3 ? ', which is close enough to know what to wear.' : ', since halves and tenths are only near the true amounts.', b, tier === 3 ? 1 : undefined)
+    return makeNear(this.id, tier, false, { how, n }, ask(String(n)), expr(String(n)), evaluateFrac(expr(String(n))), tier === 3 ? { by: I(1), unit: 'degree' } : { pct: 5 }, tier === 3 ? ', which is close enough to know what to wear.' : ', since halves and tenths are only near the true amounts.', b, tier === 3 ? 1 : undefined)
   },
   decoy(r, tier) {
     const which = SAME.findIndex((x, i) => x.tier === tier && (r.bool() || SAME[i + 1]?.tier !== tier)), n = r.int(2, 9), { ask, k } = SAME[which]
@@ -674,7 +674,8 @@ const E16: Technique = {
     const last = ones(a) * ones(b), out = [line(`Last digit: ${ones(a)} × ${ones(b)} = ${last}, so it should end in ${ones(last)}. ${by === 'last' ? `It ends in ${ones(says)}, so no.` : 'It does.'}`)]
     if (by === 'last') return out
     const x = root9(a), y = root9(b)
-    out.push(line(`Digit sums, down to one digit: ${S(a)} gives ${x} and ${b} gives ${y}. ${x} × ${y} = ${x * y}, which gives ${root9(x * y)}. ${S(says)} gives ${root9(says)}${by === 'nines' ? ', so no.' : ' too.'}`))
+    out.push(line(`Digit sums, down to one digit: ${S(a)} gives ${x} and ${b} gives ${y}.`))
+    out.push(line(`${x} × ${y} = ${x * y}${x * y > 9 ? `, which gives ${root9(x * y)}` : ''}. ${S(says)} gives ${root9(says)}${by === 'nines' ? ', so no.' : ' too.'}`))
     if (by === 'nines') return out
     const A = digits(a, 1), B = digits(b, 1)
     out.push(line(`Size: about ${S(A)} × ${B} = ${S(A * B)}. ${by === 'size' ? `${S(says)} is nowhere near, so no.` : 'That’s close, so it passes all three: yes.'}`))

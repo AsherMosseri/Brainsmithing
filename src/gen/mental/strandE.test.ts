@@ -129,7 +129,7 @@ describe('strand E', () => {
       const at = (x: number) => check(p, x.toFixed(6))
       expect([at(truth), at(truth - slack * 0.9999), at(truth + slack * 0.9999)], p.prompt).toEqual([true, true, true])
       expect([at(truth - slack * 1.6), at(truth + slack * 1.6)], p.prompt).toEqual([false, false])
-      expect(a.close, t.id).toMatch(/^Within [\d.]+(%| degrees)? counts[,.] [^!—]+\.$/)
+      expect(a.close, t.id).toMatch(/^Within [\d.]+(%| degree)? counts[,.] [^!—]+\.$/)
     })
     expect(some).toBeGreaterThan(5000)
   })

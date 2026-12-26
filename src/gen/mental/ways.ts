@@ -38,7 +38,7 @@ export function waysToMultiply(x: number, y: number): Way[] {
     if (k === 5) way('mm.b3', eqn(`${o} × 10`, o * 10), eqn(`${S(o * 10)} ÷ 2`, n))
   }
   const both = b > 10, z = Math.floor(b / 10) * 10
-  if (both && a < 100 && a - z < 12 && a !== b) { const p = a - z, q = b - z; way('mm.d8', eqn(`${z} × ${z + p + q}`, z * (z + p + q)), eqn(`Add ${p} × ${q}: ${S(z * (z + p + q))} + ${p * q}`, n)) }
+  if (both && a < 100 && t === Math.floor(b / 10) && a !== b) { const p = a - z, q = b - z; way('mm.d8', eqn(`${z} × ${z + p + q}`, z * (z + p + q)), eqn(`Add ${p} × ${q}: ${S(z * (z + p + q))} + ${p * q}`, n)) }
   if (both) {
     const f = [9, 8, 7, 6, 5, 4, 3, 2].find((k) => b % k === 0 && b / k < 10)
     if (f && a < 100) way('mm.d11', eqn(`${b} is ${f} × ${b / f}. ${a} × ${f}`, a * f), eqn(`${S(a * f)} × ${b / f}`, n))

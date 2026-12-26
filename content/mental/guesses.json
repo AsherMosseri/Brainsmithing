@@ -54,10 +54,10 @@
       "value": "376",
       "steps": [
         "Say 240 million people drive.",
-        "Say each goes 40 miles a day, at 25 miles to a gallon.",
-        "240 × 40 ÷ 25 = 384 million gallons."
+        "Say each goes 38 miles a day, at 25 miles to a gallon.",
+        "240 × 38 ÷ 25 is about 365 million gallons."
       ],
-      "work": "240 × 40 ÷ 25",
+      "work": "240 × 38 ÷ 25",
       "source": {
         "name": "U.S. Energy Information Administration, gasoline use in 2023",
         "url": "https://www.eia.gov/tools/faqs/faq.php?id=23&t=10"
@@ -170,7 +170,7 @@
     },
     {
       "id": "eggs",
-      "ask": "How many billion eggs do American hens lay in a year?",
+      "ask": "How many billion eggs for eating do American hens lay in a year?",
       "value": "90.1",
       "steps": [
         "Say each person eats 5 eggs a week, counting the ones in cakes and noodles.",
@@ -245,7 +245,7 @@
     },
     {
       "id": "books",
-      "ask": "How many million cataloged books does the Library of Congress have?",
+      "ask": "How many million books does the Library of Congress have in its own cataloging system?",
       "value": "25.77",
       "steps": [
         "It’s been collecting since 1800, so about 225 years.",
@@ -291,7 +291,7 @@
     {
       "id": "station",
       "ask": "How many miles does the International Space Station travel in a day?",
-      "value": "432000",
+      "value": "420000",
       "steps": [
         "It goes around about every 90 minutes, so 16 times a day.",
         "Once around is about 25,000 miles.",
@@ -299,14 +299,14 @@
       ],
       "work": "16 × 25000",
       "source": {
-        "name": "NASA, space station facts: 5 miles a second",
-        "url": "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"
+        "name": "NASA, space station: 17,500 miles an hour",
+        "url": "https://www.nasa.gov/wp-content/uploads/2023/06/lg-2023-05-010-jsc-iss-litho-updates.pdf"
       }
     },
     {
       "id": "parks",
       "ask": "How many million visits did the U.S. national parks and their other sites get in 2025?",
-      "value": "323.014305",
+      "value": "323",
       "steps": [
         "There are about 400 places in the park system.",
         "Say 2,000 visits a day each: far more at the famous ones, far fewer at most.",
@@ -324,10 +324,10 @@
       "value": "3300",
       "steps": [
         "Say 240 million people drive.",
-        "Say each goes 35 miles a day. That’s about 13,000 a year.",
-        "240 million × 13,000 is about 3,100 billion."
+        "Say each goes 38 miles a day. That’s about 14,000 a year.",
+        "240 million × 14,000 is about 3,400 billion."
       ],
-      "work": "240 × 13000 ÷ 1000",
+      "work": "240 × 14000 ÷ 1000",
       "source": {
         "name": "Federal Highway Administration, 2024",
         "url": "https://www.fhwa.dot.gov/policyinformation/pubs/our_nations_highways_2026/driving_data.cfm"

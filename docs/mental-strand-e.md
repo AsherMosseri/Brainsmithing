@@ -24,7 +24,11 @@ E14 and E17 are optional: `when` begins "Optional.", and nothing needs them.
 
 ## This year
 
-No generator asks the clock. E12's question gives the year and its anchor day ("The anchor day for 2027 is Sunday"), which is just what the learner would know, so the same seed makes the same item for ever. Years run from 2025 to 2036. The page names the anchor days for 2026 to 2028.
+No generator asks the clock. E12's question gives the year and its anchor day ("The anchor day for 2027 is Sunday"), which is just what the learner would know, so the same seed makes the same item for ever. Years run from 2025 to 2036. The page names the anchor days for 2026 to 2028, and says that 4 goes into every leap year, since tier 3 asks about January and February.
+
+## What counts as close
+
+The trick as taught always lands inside its range, and the range is said before the answer. Fahrenheit to Celsius is never more than 0.4 out, so 1 degree is allowed. With 2 degrees, a third of the answers with the tenth left out would count.
 
 ## Powers
 
@@ -41,6 +45,7 @@ Opened on December 26, 2026:
 - "Odd + 11", Chamberlain Fong and Michael K. Walters, 2010: arXiv 1010.0765.
 - Russia's change of calendar, 1918: webexhibits.org.
 - The number code, and Aimé Paris: Wikipedia, "Mnemonic major system", and Art of Memory, "The History and Evolution of the Major System".
+- The space station’s 17,500 miles an hour: NASA’s station lithograph, May 2023. The rough guess is 24 hours of that.
 - Each rough guess has its page beside it in the bank and on the screen.
 
 ## Checks

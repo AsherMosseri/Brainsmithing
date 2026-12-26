@@ -25,7 +25,7 @@
       "notes": [
         "Use the next number up, not the front times itself. For 85 that’s 8 × 9.",
         "Why it works: a square 85 wide has the same area as 80 by 90, plus a 5 by 5 corner.",
-        "With a decimal, like 3.5, leave the point out and put it back at the end."
+        "With a decimal, like 3.5, leave the point out, then put it back two places in: 35² is 1,225, so 3.5² is 12.25."
       ],
       "origin": null
     },
@@ -73,13 +73,13 @@
         {
           "tier": 2,
           "prompt": "112²",
-          "seed": 152
+          "seed": 41
         }
       ],
       "notes": [
         "Add the distance squared even when you’re below.",
         "9 goes in as 09, and 144 carries its 1 into the hundreds.",
-        "Near 500 or 1,000, count in thousands, and the end is three digits."
+        "Near 500, start from 250,000. Near 1,000, start from your number times 1,000. Count in thousands, and the end is three digits."
       ],
       "origin": null
     },
@@ -261,7 +261,7 @@
       ],
       "notes": [
         "In 64 × 38 you took two extra 64s, so take back 128, not 2.",
-        "If both last digits are small, split and add instead."
+        "If one ends in 1, or both last digits are small, split and add instead."
       ],
       "origin": null
     },
@@ -288,7 +288,7 @@
       "notes": [
         "Start with the bigger one, unless the other gives you a round number.",
         "Don’t stop after the first. That’s the usual slip.",
-        "Numbers like 43 and 37 don’t break up, so split those."
+        "If one number ends in 1, or neither breaks up, split and add instead."
       ],
       "origin": null
     },
@@ -390,6 +390,7 @@
         }
       ],
       "notes": [
+        "This one is optional. Nothing later needs it.",
         "Up to 12, just multiply twice: 7 × 7 = 49, and 49 × 7 = 343.",
         "Get to know the cubes of 1 to 9 by heart. Cube roots use them."
       ],
@@ -399,9 +400,9 @@
       "id": "mm.d16",
       "v": 1,
       "steps": [
-        "Find the two round squares it’s between. That’s the tens digit.",
+        "Find the two tens whose squares it’s between. The smaller ten gives the tens digit.",
         "Its last digit leaves two choices for the root’s last digit, or only 5.",
-        "Between the two choices is a number ending in 5. Square it. If yours is more, take the bigger choice. If not, the smaller."
+        "Square the number ending in 5 between them. If yours is more, take the bigger choice. If not, the smaller."
       ],
       "examples": [
         {
@@ -416,8 +417,8 @@
         }
       ],
       "notes": [
-        "The pairs are 1 and 9, 2 and 8, 3 and 7, 4 and 6. Squares of a pair end the same way.",
-        "This is only for perfect squares. Most numbers don’t have a whole root."
+        "Squares end the same way for 1 and 9, 2 and 8, 3 and 7, 4 and 6.",
+        "For a decimal like 13.69, find the root of 1,369, then put back one decimal place: 3.7."
       ],
       "origin": null
     },
@@ -443,8 +444,8 @@
       ],
       "notes": [
         "The cubes you need are 1, 8, 27, 64, 125, 216, 343, 512 and 729.",
-        "The digits in the middle don’t matter.",
-        "This is only for perfect cubes."
+        "For a decimal like 74.088, find the root of 74,088, then put back one decimal place: 4.2.",
+        "The digits in the middle don’t matter."
       ],
       "origin": null
     },
@@ -480,14 +481,14 @@
       "v": 1,
       "steps": [
         "This round mixes all the squaring and 2-digit multiplying methods you know.",
-        "Look at both numbers before you start, and pick a method that fits, or none.",
+        "Look at both numbers first, and pick a method that fits, or none.",
         "When two methods fit, either is fine."
       ],
       "examples": [],
       "notes": [
-        "For the same number twice, check for a 5 at the end, or 50 or 100 nearby.",
+        "Same number twice: a 5 at the end, an easy square next door, or 50 or 100 nearby. If not, use the nearest ten.",
         "For two numbers, check for the same ten, 100 nearby, or something round halfway.",
-        "If nothing fits, split one, round one up, or break one into factors."
+        "If not, split one, round one up, or break one into factors."
       ],
       "origin": null
     }

@@ -25,6 +25,10 @@ describe('other ways to work out a product', () => {
     expect(counts.length).toBeGreaterThan(20_000)
     expect([...used].sort()).toEqual(['mm.b10', 'mm.b14', 'mm.b3', 'mm.b4', 'mm.b6', 'mm.b8', 'mm.b9', 'mm.d1', 'mm.d10', 'mm.d11', 'mm.d14', 'mm.d2', 'mm.d5', 'mm.d6', 'mm.d8', 'mm.d9'])
   })
+  it('says two numbers are in the same ten only when they are', () => {
+    const same = (a: number, b: number) => waysToMultiply(a, b).some((w) => w.tech === 'mm.d8')
+    expect([same(13, 21), same(48, 51), same(43, 48)]).toEqual([false, false, true])
+  })
   it('leaves out the trick just used and any the learner hasn’t met, and shows three at most', () => {
     const p = { tech: 'mm.d6', expr: '47 × 53', decoy: false }
     expect(otherWays(p, () => true).map((w) => w.tech)).not.toContain('mm.d6')
