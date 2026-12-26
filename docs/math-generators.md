@@ -136,7 +136,7 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 
 | Form | Takes | Asks for |
 |---|---|---|
-| `exact-value` | a number with any root in it, a root on the bottom too, or "undefined" (always a button) | "the exact value" |
+| `exact-value` | a number with any root or e in it, a root on the bottom or `5(e^2 − 1)` too, or "undefined" (always a button) | "the exact value" |
 | `trig` | anything always equal and as short as the kept answer | "Simplify", "as short as you can write it" |
 | `wave` | y = and any equal rule: sin(x + π/2) for cos x | "What equation, starting with y =," |
 | `vector` | ⟨3, −2⟩, typed into boxes. Round parentheses get another go | "What vector…" |

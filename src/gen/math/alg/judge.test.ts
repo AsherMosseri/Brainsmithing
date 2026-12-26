@@ -257,6 +257,8 @@ const CASES: Case[] = [
   ['exact-value', '√2/2', { right: ['√2/2', '1/√2', '(1/2)√2'], evaluate: ['cos 45°'], wrong: ['√2', '2/√2', '1/2'] }],
   ['exact-value', '√3/3', { right: ['√3/3', '1/√3', 'x = 1/√3'], wrong: ['√3', '3/√3', '1/3'] }],
   ['exact-value', '(√6 + √2)/4', { right: ['(√6 + √2)/4', '√6/4 + √2/4', '(√3 + 1)/(2√2)'], evaluate: ['sin 75°'], wrong: ['(√6 − √2)/4', '√8/4', '(√3 + √2)/2'] }],
+  ['exact-value', '5e^2 − 5', { right: ['5e^2 − 5', '−5 + 5e^2', '5(e^2 − 1)', '5(e − 1)(e + 1)'], wrong: ['5(e^2 − 5)', '5e^2 − 1', '5e^2'] }, 'xe'],
+  ['exact-value', '6', { right: ['6'], expand: ['2(1 + 2)'], wrong: ['2(1 + 1)'] }],
   ['exact-value', 'undefined', { right: ['undefined'], wrong: ['0', '1', 'tan 90°'] }],
   ['trig', 'sin x', { right: ['sin x', 'sin(x)', 'cos(π/2 − x)', '−sin(−x)'], trig: ['tan x cos x', '(1 − cos^2 x)/(sin x)', '1/(csc x)'], wrong: ['cos x', '−sin x', 'sin^2 x', '√(sin^2 x)', '1', 'sin 2x'] }],
   ['trig', 'sec^2 x', { right: ['sec^2 x', '(sec x)^2', 'sec(x)^2'], trig: ['1 + tan^2 x', '1/(cos^2 x)', 'sec x sec x', '1/(1 − sin^2 x)'], wrong: ['sec x', 'csc^2 x', 'tan^2 x'] }],

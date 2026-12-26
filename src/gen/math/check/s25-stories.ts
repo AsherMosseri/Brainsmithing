@@ -28,7 +28,7 @@ const most = (f: Go, lo: number, hi: number): number => whole(f(where(f, lo, hi)
 const least = (f: Go, lo: number, hi: number): number => whole(f(where((x) => -f(x), lo, hi)))
 const lowest = (f: Go, lo: number, hi: number): number => best((x) => -f(x), lo, hi)
 
-/** The rule a story prints, −ax² + bx + c or ax² − bx + c, with a left out when it's 1. Where a is never 1, only the first of the two lines is kept. */
+/** The rule a story prints, −ax² + bx + c or ax² − bx + c, with a left out when it's 1. Where a is never 1, only the first of the two lines is kept, and where it always is, only the second. */
 const hill = (before: string, after: string, find: (f: Go, hi: number) => number, c = true): Line[] => [
   [`${before}−#x² + #x${c ? ' + #' : ''}${after}`, (a, b, k = 0) => find((x) => k + b * x - a * x * x, b / a)],
   [`${before}−x² + #x${c ? ' + #' : ''}${after}`, (b, k = 0) => find((x) => k + b * x - x * x, b)],
@@ -52,9 +52,9 @@ export const LINES_2511: readonly Line[] = [
   ...hill('Water from a fountain.. the water is ', ' feet up. How many feet up is the top', high),
   ...hill('Water from a fountain.. the water is ', ' feet up. How many feet up is the top', high, false),
   ...hill('A band puts out a song. In week x it’s played about ', ' thousand times. In which week', top),
-  ...bowl('a greenhouse is at', ' degrees Fahrenheit x hours after dark. How many degrees is it at its coldest', low),
+  ...bowl('a greenhouse is at', ' degrees Fahrenheit x hours after midnight. How many degrees is it at its coldest', low).slice(1),
   ...bowl('Flying at x meters a second, a drone uses', ' watts of power. How many meters a second', dip),
-  ...bowl('A string of lights.. it’s', ' feet above the ground. How many feet up is its lowest', low),
+  ...bowl('A string of lights.. it’s', ' feet above the ground. How many feet up is its lowest', low).slice(1),
   ...bowl('When a shop prints x posters at a time, each one costs', ' cents to make. How many posters', dip),
   ...hill('At x hours after it opens, a pool has about ', ' people in it. How many people are there when it’s busiest', high),
   ...hill('A small ferry takes in ', ' dollars a day when a ride costs x dollars. How many dollars a day does it take in at the best price', high, false).slice(0, 1),
@@ -62,7 +62,7 @@ export const LINES_2511: readonly Line[] = [
   ...bowl('A bike rolls with the least drag.. gives a drag of', '. How many pounds per square inch', dip),
   ...hill('holding a button for x seconds scores ', ' points. .. What is the most points', high),
   ...bowl('A trail dips down into a valley.. it’s', ' feet above the sea. How many miles along', dip).slice(0, 1),
-  ...hill('A team tests its robot’s motor.. the wheel pushes with ', ' newtons. How many newtons is its strongest push', high),
+  ...hill('A team tests its robot’s motor.. it puts out ', ' watts of power. How many watts is the most', high, false),
 
   ['has # feet of fence for a chicken run. One side is a barn wall', (f) => most(wall(f), 0, f / 2)],
   ['A theater ropes off space.. It has # meters of rope for the three open sides', (f) => best(wall(f), 0, f / 2)],
@@ -76,12 +76,12 @@ export const LINES_2511: readonly Line[] = [
   ['makes a tray from a square of cardboard # centimeters wide', (s) => best((x) => x * (s - 2 * x) ** 2, 0, s / 2)],
   ['square baking pans from metal sheets # inches wide', (s) => most((x) => x * (s - 2 * x) ** 2, 0, s / 2)],
   ['A mail service takes a box if its length plus the distance around it is # inches or less', (L) => best((x) => x * x * (L - 4 * x), 0, L / 4)],
-  ['The end of a tunnel is a curve. At x feet from its middle, it’s # − x² feet high', (c) => most((x) => 2 * x * (c - x * x), 0, Math.sqrt(c))],
+  ['A window in a train station is an arch. At x feet from its middle, its top is # − x² feet above the sill', (c) => most((x) => 2 * x * (c - x * x), 0, Math.sqrt(c))],
   ['Under a sloping roof, the ceiling is # feet high at one wall. It drops # f.. for every foot away', (h, k) => most((x) => x * (h - k * x), 0, h / k)],
 
   ['A goat pen needs # square feet. One side is a stone wall', (A) => least((x) => 2 * x + A / x, 0.5, A)],
   ['A park wants a picnic spot.. with an area of # square meters', (A) => least((x) => 2 * (x + A / x), 0.5, A)],
-  ['A wooden crate has a square bottom, four sides and no lid. It has to hold # cubic feet', (W) => lowest((x) => x * x + 4 * x * (W / (x * x)), 0.5, 40)],
+  ['A wooden crate has a square bottom, four sides and no lid. It has to hold # cubic inches', (W) => lowest((x) => x * x + 4 * x * (W / (x * x)), 0.5, 40)],
   ['A glass fish tank with a square bottom and no top has to hold # cubic inches', (W) => least((x) => x * x + 4 * x * (W / (x * x)), 0.5, 60)],
   ['A poster has # square inches of print. .. # inch.. on the left and right, and # inch.. at the top and bottom', (A, a, b) => lowest((x) => (x + 2 * a) * (A / x + 2 * b), 0.5, A)],
   ['a delivery boat’s fuel costs #x dollars for each trip, and its crew costs # dollars divided by x', (a, b) => lowest((x) => a * x + b / x, 0.5, 100)],

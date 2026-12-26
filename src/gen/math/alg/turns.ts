@@ -32,9 +32,9 @@ export function judgeTurn(a: MathAnswer, resp: string): Verdict {
   if (!x) return 'wrong'
   if (a.form === 'exact-value') {
     if (!same(after(x), parse(a.text))) return 'wrong'
-    // 1/√2 is as exact as √2/2.
+    // 1/√2 is as exact as √2/2, and 5(e^2 − 1) as 5e^2 − 5.
     const f = radicalFix(after(x))
-    return f === null || f === 'rationalize' ? 'right' : f
+    return f === null || f === 'rationalize' || (f === 'expand' && !numberOf(parse(a.text))) ? 'right' : f
   }
   const got = partsOf(x), want = partsOf(parse(a.text))!
   if (!got) return a.form === 'polar' ? 'point' : 'wrong'

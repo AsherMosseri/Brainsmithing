@@ -3,7 +3,7 @@
 
 import type { At, Plot, Run } from '../../../../diagram/types.ts'
 import {
-  ANTI, anti, areaOf, at, choice, eq, fac, factored, fat, fpoly, frac, fromRoots, held, integral, keep, m, N, neg, nums, nz, plane, poly, put, RULE, signed, skill, slopeOf, sum, texts, txt, until, V, words, wrongs, xIs,
+  ANTI, anti, areaOf, at, atEnd, choice, eq, fac, factored, fat, fpoly, frac, fromRoots, held, integral, keep, m, N, neg, nums, nz, plane, poly, put, RULE, signed, skill, slopeOf, sum, texts, txt, until, V, words, wrongs, xIs,
   type Frac, type FullMaker, type Grid, type P, type R, type Wrong,
 } from './kit.ts'
 import { judged, JUDGED, mixOf, type Claim } from '../disc/kit.ts'
@@ -26,7 +26,7 @@ const SPECIAL: Readonly<Record<string, { of: (k: number) => string; back: (k: nu
   ln: { of: (k) => `${k < 0 ? '−' : ''}${Math.abs(k)}/x`, back: (k) => `${by(k)}${/\d$/.test(by(k)) ? ' ' : ''}ln(x)`, why: `The derivative of ${m('ln(x)')} is ${m('1/x')}.`, bad: (k) => `${k > 0 ? '−' : ''}${Math.abs(k)}/x^2`, note: `That’s its derivative. Going back, ${m('1/x')} comes from ${m('ln(x)')}.` },
 }
 const S2513 = skill('ma.s25.13', 'Going backward: finding a function from its derivative.',
-  'An antiderivative asks which function has this derivative. For a power, add 1 to the exponent, then divide by the new exponent. So `x^4` gives `x^5/5`. A plain number on the end has derivative 0, so one could be missing. That’s what the C is for. Check yourself by taking the derivative.', [
+  'An antiderivative asks which function has this derivative. For a power, add 1 to the exponent, then divide by the new exponent. So `x^4` gives `x^5/5`. A plain number on the end has derivative 0, so one could be missing. That’s what the C is for. Only `1/x` is different: it comes from `ln(x)`. Check yourself by taking the derivative.', [
     {
       kind: 'one power', at: [4, 0, 0], apart: true,
       make(r) { const n = r.int(1, 7), k = nz(r, 1, 6, 0.3), c = r.bool(0.7) ? k * (n + 1) : k; return { q: `What is ${m(anti(mono(c, n)))}? End with + C.`, v: { c, n }, ...ANTI(mono(frac(c, n + 1), n + 1)) } },
@@ -51,7 +51,7 @@ const S2513 = skill('ma.s25.13', 'Going backward: finding a function from its de
     {
       kind: 'from a known place', at: [0, 5, 0], apart: true,
       make: (r) => until(() => { const p = whole_(r, r.int(1, 2), () => nz(r, 1, 3, 0.25)), A = areaOf(p), c = r.int(0, 3), C = nz(r, 1, 9), y = fat(A, c); return p.filter((x) => x).length < 2 || y.q !== 1n ? null : { q: `${m(`f'(x) = ${poly(p)}`)}, and ${m(`f(${c}) = ${N(Number(y.p) + C)}`)}. What is ${m('f(x)')}?`, v: V({ p: keep(p), c, y: Number(y.p), C }), ...RULE(signedJoin(fpoly(A), N(C))) } }),
-      steps(v) { const p = nums(v, 'p'), { c, y, C } = v, A = fpoly(areaOf(p)); return [`Go backward first: f is ${m(`${A} + C`)}, for some C.`, `Put ${c} in for x: ${m(`${N(y)} + C`)}. That has to be ${N(y + C)}.`, `So C is ${N(C)}.`, `That gives ${m(signedJoin(A, N(C)))}`] },
+      steps(v) { const p = nums(v, 'p'), { c, y, C } = v, F = areaOf(p), A = fpoly(F), shown = sum(F.map((k, i) => [Number(k.p) * c ** (F.length - 1 - i) / Number(k.q), ''] as const)); return [`Go backward first: f is ${m(`${A} + C`)}, for some C.`, `Put ${c} in for x: ${m(shown === N(y) ? `${N(y)} + C` : `${shown} + C = ${N(y)} + C`)}. That has to be ${N(y + C)}.`, `So C is ${N(C)}.`, `That gives ${m(signedJoin(A, N(C)))}`] },
       slips(v) { const p = nums(v, 'p'), { y, C } = v, A = fpoly(areaOf(p)); return [[A, 'Now use the known value to find C.'], [signedJoin(A, N(y + C)), `${m(signedJoin(A, ''))} isn’t 0 there. Put the number in, and see what’s missing.`], [signedJoin(A, N(-C)), 'Check the sign when you find C.'], [poly(slopeOf(p)), 'That’s the derivative of the derivative. Go the other way.']] },
     },
     {
@@ -78,9 +78,10 @@ const S2513 = skill('ma.s25.13', 'Going backward: finding a function from its de
       steps({ what, a, b, n, k }) {
         const [f, F] = chained(what, a, b, n, k), inner = what === 0 ? poly([a, b]) : what === 4 ? poly([1, 0, b]) : `${a}x`, first = what === 0 ? `(${inner})^${n + 1}` : what === 4 ? `(${inner})^${n + 1}` : what === 1 ? `e^(${inner})` : what === 2 ? `sin(${inner})` : `cos(${inner})`
         const gives = what === 0 ? `${a * (n + 1)}(${inner})^${n}` : what === 4 ? `${2 * (n + 1)}x(${inner})^${n}` : what === 1 ? `${a}e^(${inner})` : what === 2 ? `${a} cos(${inner})` : `−${a} sin(${inner})`
-        return [`Guess, and then mend it. Try ${m(first)}.`, `Its derivative is ${m(gives)}, with the inside’s derivative multiplied in.`, what === 0 || what === 4 ? `We want ${m(f)}. So divide the guess by ${what === 0 ? `${a * (n + 1)}${k * a === 1 ? '' : `, and multiply by ${k * a}`}` : `${2 * (n + 1)}${k === 1 ? ', and multiply by 2' : `, and multiply by ${2 * k}`}`}.` : `We want ${m(f)}. So multiply the guess by ${N(what === 3 ? -k : k)}.`, `That gives ${m(`${F} + C`)}`]
+        const done = what === 0 ? k === n + 1 : what === 4 ? k === n + 1 : what !== 3 && k === 1
+        return [`Guess, and then mend it. Try ${m(first)}.`, `Its derivative is ${m(gives)}, with the inside’s derivative multiplied in.`, done ? `We want ${m(f)}, and that’s what the guess gives.` : what === 0 || what === 4 ? `We want ${m(f)}. So divide the guess by ${what === 0 ? `${a * (n + 1)}${k * a === 1 ? '' : `, and multiply by ${k * a}`}` : `${2 * (n + 1)}${k === 1 ? ', and multiply by 2' : `, and multiply by ${2 * k}`}`}.` : `We want ${m(f)}. So multiply the guess by ${N(what === 3 ? -k : k)}.`, `That gives ${m(`${F} + C`)}`]
       },
-      slips({ what, a, b, n, k }) { const [f, F] = chained(what, a, b, n, k); return what === 0 ? [[`${N(frac(k * a, n + 1)) === '1' ? '' : by_(frac(k * a, n + 1))}(${poly([a, b])})^${n + 1} + C`, `Take its derivative and see. The inside brings another ${a}, so divide by ${a} too.`], [`${N(k * a * a * n)}(${poly([a, b])})^${n - 1} + C`, 'That’s the derivative. This goes the other way.']] : what === 4 ? [[`${by_(frac(2 * k, n + 1))}x(${poly([1, 0, b])})^${n + 1} + C`, `Take its derivative and see. The ${m('2x')} comes from the inside, so it isn’t in the answer.`], [`${by_(k)}(${poly([1, 0, b])})^${n + 1} + C`, `Divide by the new exponent, ${n + 1}.`]] : [[`${f} + C`, `Going backward, divide by the inside’s derivative, ${a}.`], [`${what === 3 ? F.replace('−', '') : F.startsWith('−') ? F.slice(1) : `−${F}`} + C`, 'Check the sign.'], [`${F.replace(/^(−?)(\d*)/, (_, s: string, d: string) => `${s}${Number(d || 1) * a * a}`)} + C`, 'Going backward, divide by the inside’s derivative. Don’t multiply.']] },
+      slips({ what, a, b, n, k }) { const [f, F] = chained(what, a, b, n, k); return what === 0 ? [[`${N(frac(k * a, n + 1)) === '1' ? '' : by_(frac(k * a, n + 1))}(${poly([a, b])})^${n + 1} + C`, `Take its derivative and see. The inside brings another ${a}, so divide by ${a} too.`], [`${N(k * a * a * n)}(${poly([a, b])})^${n - 1} + C`, 'That’s the derivative. This goes the other way.']] : what === 4 ? [[`${by_(frac(2 * k, n + 1))}x(${poly([1, 0, b])})^${n + 1} + C`, `Take its derivative and see. The ${m('2x')} comes from the inside, so it isn’t in the answer.`], [`${by_(k)}(${poly([1, 0, b])})^${n + 1} + C`, `Divide by the new exponent, ${n + 1}.`]] : [...(what === 1 ? [[`${f} + C`, `Going backward, divide by the inside’s derivative, ${a}.`] as Wrong] : [[`${what === 2 ? f.replace('cos', 'sin') : `−${f.replace('sin', 'cos')}`} + C`, `Going backward, divide by the inside’s derivative, ${a}.`] as Wrong, [`${f} + C`, 'That’s the function itself. Go backward first.'] as Wrong]), [`${what === 3 ? F.replace('−', '') : F.startsWith('−') ? F.slice(1) : `−${F}`} + C`, 'Check the sign.'], [`${F.replace(/^(−?)(\d*)/, (_, s: string, d: string) => `${s}${Number(d || 1) * a * a}`)} + C`, 'Going backward, divide by the inside’s derivative. Don’t multiply.']] },
     },
   ])
 const by_ = (f: Frac | number): string => { const s = N(f); return s === '1' ? '' : s === '−1' ? '−' : s.includes('/') ? s.replace(/^(−?)(.+)$/, '$1($2)') : s }
@@ -94,7 +95,7 @@ function chained(what: number, a: number, b: number, n: number, k: number): [str
 
 // ---------- 25.14 Riemann sums ----------
 
-const TRIPS = ['A scooter’s', 'A kayak’s', 'A robot’s', 'A runner’s', 'A sailboat’s'] as const
+const TRIPS = ['A scooter’s', 'A skateboard’s', 'A robot’s', 'A runner’s', 'A sailboat’s'] as const
 /** A grid of its own for a curve above the axis with bars under it. */
 const HILL = { x: [-1, 7], y: [-1, 10] } as Pick<Grid, 'x' | 'y'>
 type Ends = 'left' | 'right'
@@ -133,13 +134,13 @@ const S2514 = skill('ma.s25.14', 'Estimating the area under a curve with bars.',
     {
       kind: 'from a rule', at: [0, 5, 0], apart: true,
       make: (r) => until(() => { const p = r.bool(0.7) ? [r.pick([1, 1, 2, -1]), signed(r, 0, 4), r.int(0, 12)] : [r.int(1, 5), r.int(0, 9)], a = r.int(0, 3), w = r.int(1, 3), n = r.int(3, 4), ends = r.pick(['left', 'right'] as const), xs = Array.from({ length: n }, (_, i) => a + w * (ends === 'left' ? i : i + 1)), hs = xs.map((x) => at(p, x)); return hs.some((y) => y < 0) || at(p, a) < 0 || Math.max(...hs) > 90 ? null : { q: `Estimate the area under ${m(`y = ${poly(p)}`)} from ${xIs(a)} to ${xIs(a + n * w)}, with ${n} bars and their ${ends} ends.`, v: V({ p: keep(p), a, w, n, ends }), num: w * hs.reduce((s, x) => s + x, 0) } }),
-      steps(v) { const p = nums(v, 'p'), { a, w, n } = v, left = txt(v, 'ends') === 'left', xs = Array.from({ length: n }, (_, i) => a + w * (left ? i : i + 1)), hs = xs.map((x) => at(p, x)), s = hs.reduce((x, y) => x + y, 0); return [`From ${a} to ${a + n * w} is ${n * w}. With ${n} bars, each is ${n * w} ÷ ${n} = ${w} wide.`, `Their ${left ? 'left' : 'right'} ends are at ${words(xs.map(String))}.`, `The heights there are ${words(hs.map((x) => N(x)))}. Added up, that’s ${s}.`, `Multiply by the width: ${s} × ${w} = ${s * w}`] },
+      steps(v) { const p = nums(v, 'p'), { a, w, n } = v, left = txt(v, 'ends') === 'left', xs = Array.from({ length: n }, (_, i) => a + w * (left ? i : i + 1)), hs = xs.map((x) => at(p, x)), s = hs.reduce((x, y) => x + y, 0); return [`From ${a} to ${a + n * w} is ${n * w}. With ${n} bars, each is ${n * w} ÷ ${n} = ${w} wide.`, `Their ${left ? 'left' : 'right'} ends are at ${words(xs.map(String))}.`, `The heights there are ${words(hs.map((x) => N(x)))}.`, `Add them: ${ADDED(hs)} = ${s}.`, `Multiply by the width: ${s} × ${w} = ${s * w}`] },
       slips(v): Wrong[] { const p = nums(v, 'p'), { a, w, n } = v, left = txt(v, 'ends') === 'left', H = (from: number) => Array.from({ length: n }, (_, i) => at(p, a + w * (i + from))).reduce((x, y) => x + y, 0); return [[w * H(left ? 1 : 0), `Those are the ${left ? 'right' : 'left'} ends.`], ...(w > 1 ? [[H(left ? 0 : 1), `Each bar is ${w} wide. Multiply by that.`] as Wrong] : []), [w * (H(0) + at(p, a + n * w)), `That’s ${n + 1} heights. There are only ${n} bars.`]] },
     },
     {
       kind: 'middles', at: [0, 3, 0], apart: true,
       make: (r) => until(() => { const p = [r.pick([1, 1, 2]), signed(r, 0, 4), r.int(0, 9)], a = r.int(0, 3), n = r.int(2, 4), xs = Array.from({ length: n }, (_, i) => a + 2 * i + 1), hs = xs.map((x) => at(p, x)); return Array.from({ length: 2 * n + 1 }, (_, i) => at(p, a + i)).some((y) => y < 0) ? null : { q: `Estimate the area under ${m(`y = ${poly(p)}`)} from ${xIs(a)} to ${xIs(a + 2 * n)}, with ${n} bars and their middles.`, v: V({ p: keep(p), a, n }), num: 2 * hs.reduce((s, x) => s + x, 0) } }),
-      steps(v) { const p = nums(v, 'p'), { a, n } = v, xs = Array.from({ length: n }, (_, i) => a + 2 * i + 1), hs = xs.map((x) => at(p, x)), s = hs.reduce((x, y) => x + y, 0); return [`From ${a} to ${a + 2 * n} is ${2 * n}. With ${n} bars, each is 2 wide.`, `The first goes from ${a} to ${a + 2}, so its middle is ${a + 1}. The middles are ${words(xs.map(String))}.`, `The heights there are ${words(hs.map((x) => N(x)))}. Added up, that’s ${s}.`, `Multiply by the width: ${s} × 2 = ${2 * s}`] },
+      steps(v) { const p = nums(v, 'p'), { a, n } = v, xs = Array.from({ length: n }, (_, i) => a + 2 * i + 1), hs = xs.map((x) => at(p, x)), s = hs.reduce((x, y) => x + y, 0); return [`From ${a} to ${a + 2 * n} is ${2 * n}. With ${n} bars, each is 2 wide.`, `The first goes from ${a} to ${a + 2}, so its middle is ${a + 1}. The middles are ${words(xs.map(String))}.`, `The heights there are ${words(hs.map((x) => N(x)))}.`, `Add them: ${ADDED(hs)} = ${s}.`, `Multiply by the width: ${s} × 2 = ${2 * s}`] },
       slips(v): Wrong[] { const p = nums(v, 'p'), { a, n } = v, H = (d: number) => Array.from({ length: n }, (_, i) => at(p, a + 2 * i + d)).reduce((x, y) => x + y, 0); return [[2 * H(0), 'Those are the left ends.'], [2 * H(2), 'Those are the right ends.'], [H(1), 'Each bar is 2 wide. Multiply by that.']] },
     },
     {
@@ -182,10 +183,10 @@ const zag = (at_: readonly At[]): Grid => ({ kind: 'grid', x: [...FIELD.x], y: [
 const pieceSteps = (v: Record<string, number>): string[] => { const xs = nums(v, 'xs'), ys = nums(v, 'ys'), S = nums(v, 'parts'); return S.map((s, i) => { const w = xs[i + 1] - xs[i], [u, t] = [ys[i], ys[i + 1]], hi = Math.max(Math.abs(u), Math.abs(t)), from = `From ${xs[i]} to ${xs[i + 1]}, `, minus_ = s < 0 ? ' It’s below the axis, so it counts as negative.' : ''; return `${from}${u === t ? (u === 0 ? 'the graph is on the axis, so there’s no area.' : `it’s a rectangle: ${w} × ${hi} = ${w * hi}.`) : !u || !t ? `it’s a triangle: half of ${w} × ${hi} is ${Math.abs(s)}.` : `the average height is ${(Math.abs(u) + Math.abs(t)) / 2}: ${w} × ${(Math.abs(u) + Math.abs(t)) / 2} = ${Math.abs(s)}.`}${minus_}` }) }
 const FLOWS: readonly { say: (f: string, a: number, b: number) => string; ask: string; unit: string }[] = [
   { say: (f, a, b) => `Water runs into a tank at ${m(`r(t) = ${f}`)} liters a minute, from ${a} to ${b} minutes.`, ask: 'How many liters run in?', unit: 'liters' },
-  { say: (f, a, b) => `A cyclist’s speed is ${m(`v(t) = ${f}`)} meters a second, from ${a} to ${b} seconds.`, ask: 'How many meters is that?', unit: 'meters' },
-  { say: (f, a, b) => `A 3D printer uses plastic at ${m(`p(t) = ${f}`)} grams an hour, from hour ${a} to hour ${b}.`, ask: 'How many grams does it use?', unit: 'grams' },
+  { say: (f, a, b) => `A rocket’s speed is ${m(`v(t) = ${f}`)} meters a second, from ${a} to ${b} seconds.`, ask: 'How many meters is that?', unit: 'meters' },
+  { say: (f, a, b) => `A big 3D printer uses plastic at ${m(`p(t) = ${f}`)} grams an hour, from hour ${a} to hour ${b}.`, ask: 'How many grams does it use?', unit: 'grams' },
   { say: (f, a, b) => `A new song is streamed ${m(`s(t) = ${f}`)} thousand times a day, from day ${a} to day ${b}.`, ask: 'How many thousand streams is that?', unit: 'thousand streams' },
-  { say: (f, a, b) => `A plant grows at ${m(`g(t) = ${f}`)} millimeters a week, from week ${a} to week ${b}.`, ask: 'How many millimeters does it grow?', unit: 'millimeters' },
+  { say: (f, a, b) => `A bamboo shoot grows at ${m(`g(t) = ${f}`)} millimeters a week, from week ${a} to week ${b}.`, ask: 'How many millimeters does it grow?', unit: 'millimeters' },
 ]
 /** Exact ones: what's integrated, its ends, what it comes from, and what it comes to. */
 const EXACT: readonly { f: (k: number) => string; a: string; b: string; F: string; top: string; low: string; is: (k: number) => string; k?: number }[] = [
@@ -240,7 +241,7 @@ const S2515 = skill('ma.s25.15', 'Finding an exact area, or a total, from a rule
     {
       kind: 'how much in all', at: [0, 0, 4], told: true, same: (v) => ['flow', v.i, v.S, v.a],
       make: (r) => until(() => { const i = r.int(0, FLOWS.length - 1), sq = r.bool(0.4), p = sq ? [3 * r.int(1, 2), 0, r.int(1, 9)] : [2 * r.int(1, 6), r.int(1, 12)], a = r.int(0, 3), b = a + r.int(2, 5), A = areaOf(p), t = Number(fat(A, b).p), u = Number(fat(A, a).p); return t - u > 600 ? null : { q: `${FLOWS[i].say(poly(p, 't'), a, b)} ${FLOWS[i].ask}`, v: V({ i, p: keep(p), a, b, t, u, S: t - u }), num: t - u } }),
-      steps(v) { const p = nums(v, 'p'), A = areaOf(p).map((f) => Number(f.p)), { a, b, t, u, S } = v; return ['The rule says how fast. To get how much, add it all up: that’s an integral.', `It’s ${m(integral(poly(p, 't'), a, b, 't'))}. Go backward: ${m(poly(A, 't'))}.`, `At ${b} that’s ${t}, and at ${a} it’s ${u}.`, `Subtract: ${t} − ${u} = ${S}`] },
+      steps(v) { const p = nums(v, 'p'), A = areaOf(p).map((f) => Number(f.p)), { a, b, t, u, S } = v; return ['The rule says how fast. To get how much, add it all up: that’s an integral.', `It’s ${m(integral(poly(p, 't'), a, b, 't'))}.`, `Go backward: ${m(poly(p, 't'))} comes from ${m(poly(A, 't'))}.`, atEnd(areaOf(p), b), atEnd(areaOf(p), a), `Subtract: ${t} − ${u} = ${S}`] },
       slips(v): Wrong[] { const p = nums(v, 'p'), { a, b, t } = v; return [[at(p, b), `That’s how fast it is at the end. Add up all of it.`], [at(p, b) - at(p, a), 'That’s how much the speed changes. Add up all of it.'], [at(p, b) * (b - a), 'It isn’t that fast the whole time.'], ...(a ? [[t, `That counts from 0. It starts at ${a}.`] as Wrong] : [])] },
     },
     {
@@ -265,7 +266,7 @@ const trim = (p: readonly number[]): number[] => { const i = p.findIndex((c) => 
 /** From one graph's rule less another's, the working to an area. */
 function areaSteps(d: readonly number[], a: number, b: number): string[] {
   const A = areaOf(d), t = fat(A, b), u = fat(A, a), S = frac(t.p * u.q - u.p * t.q, t.q * u.q)
-  return [`Go backward: ${m(poly(d))} comes from ${m(fpoly(A))}.`, `At ${N(b)} that’s ${m(N(t))}, and at ${N(a)} it’s ${m(N(u))}.`, `Subtract: ${m(`${N(t)} − ${neg(u)} = ${N(S)}`)}`]
+  return [`Go backward: ${m(poly(d))} comes from ${m(fpoly(A))}.`, atEnd(A, b), atEnd(A, a), `Subtract: ${m(`${N(t)} − ${neg(u)} = ${N(S)}`)}`]
 }
 const areaOf_ = (d: readonly number[], a: number, b: number): Frac => { const A = areaOf(d), t = fat(A, b), u = fat(A, a); return frac(t.p * u.q - u.p * t.q, t.q * u.q) }
 const plot = (p: P): Plot => ({ f: 'poly', top: [...p] })
@@ -315,7 +316,7 @@ const S2516 = skill('ma.s25.16', 'Finding the area of the space between two grap
         const s = 2 * r.int(1, 4), x = r.int(1, 3), hi = x + r.int(1, 4), l = [r.int(-3, 3), signed(r, 0, 6)], top = [l[0] + s, l[1] - s * x], one = (s * x * x) / 2, two = (s * (hi - x) ** 2) / 2
         return !top[0] || !l[0] ? null : { q: `What is the total area between ${m(`y = ${poly(top)}`)} and ${m(`y = ${poly(l)}`)}, from ${xIs(0)} to ${xIs(hi)}?`, v: V({ cube: 0, a: 0, c: x, b: hi, d: keep([s, -s * x]), one, two, k: s }), num: one + two }
       }),
-      steps(v) { const d = nums(v, 'd'), { cube, a, b, c, one, two, k } = v; return [`Take one minus the other: ${eq(poly(d), cube ? `${by(k)}x(x − ${b})(x + ${b})` : `${k}${fac(c)}`)}. It’s 0 at ${cube ? `${N(a)}, 0 and ${b}` : N(c)}.`, `So they cross at ${N(c)}, and there they trade places. Split the area there.`, `From ${N(a)} to ${N(c)}, the area is ${one}.`, `From ${N(c)} to ${N(b)}, it’s ${two}.${cube ? '' : ' Now the other one is on top.'}`, `Add the two: ${one} + ${two} = ${one + two}`] },
+      steps(v) { const d = nums(v, 'd'), A = areaOf(d), { cube, a, b, c, one, two, k } = v; return [`Take one minus the other: ${eq(poly(d), cube ? `${by(k)}x(x − ${b})(x + ${b})` : `${k}${fac(c)}`)}. It’s 0 at ${cube ? `${N(a)}, 0 and ${b}` : N(c)}.`, `So they cross at ${N(c)}, and there they trade places. Split the area there.`, `Go backward: ${m(poly(d))} comes from ${m(fpoly(A))}.`, ...(cube ? [atEnd(A, a), `At 0 it’s 0. Subtract: ${m(`0 − (−${one}) = ${one}`)}. That’s the area from ${N(a)} to 0.`, atEnd(A, b), `So from 0 to ${b} it comes to ${m(`−${two} − 0 = −${two}`)}. Now the other one is on top, and the area is ${two}.`] : [`At 0 it’s 0. ${atEnd(A, c)}`, `So from 0 to ${c} it comes to ${m(`−${one} − 0 = −${one}`)}. The area is ${one}.`, atEnd(A, b), `Subtract: ${m(`${N(two - one)} − (−${one}) = ${two}`)}. That’s the area from ${c} to ${b}, where the other one is on top.`]), `Add the two: ${one} + ${two} = ${one + two}`] },
       slips(v): Wrong[] { const { one, two, cube } = v; return [[two - one, 'Where they trade places, one part comes out negative, and the parts cancel. Split it there.'], [one, 'That’s only the first part.'], ...(cube ? [] : [[two, 'That’s only the second part.'] as Wrong]), [cube ? 4 * one : one * two, 'Add the two parts.']] },
     },
     {

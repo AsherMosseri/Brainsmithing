@@ -60,6 +60,10 @@ export const put = (p: P, x: number): string => sum(p.map((c, i) => { const n = 
 /** The same with each term worked out: "18 − 15 + 1". */
 export const worked = (p: P, x: number): string => sum(p.map((c, i) => [c * x ** (p.length - 1 - i), ''] as const))
 export const value = (p: P, x: number): string => { const a = put(p, x), b = worked(p, x), v = N(at(p, x)); return [a, ...(b === a || b === v ? [] : [b]), ...(a === v ? [] : [v])].join(' = ') }
+/** A number put in x − b: "3 + 5 = 8", or "3" when it's x alone. */
+export const lessAt = (x: number, b: number): string => (b ? `${N(x)}${and(-b)} = ${N(x - b)}` : N(x))
+/** What a rule with fractions in it comes to at a number, one term at a time: "At 1: −1/3 − 1 + 5 = 11/3." */
+export const atEnd = (p: readonly Frac[], x: number): string => { const terms = sum(p.map((c, i) => [frac(c.p * BigInt(x) ** BigInt(p.length - 1 - i), c.q), ''] as const)), v = N(fat(p, x)); return terms === v ? `At ${N(x)} it’s ${m(v)}.` : `At ${N(x)}: ${m(`${terms} = ${v}`)}.` }
 export const nz = (r: R, lo: number, hi: number, minus = 0.5): number => r.int(lo, hi) * (r.bool(minus) ? -1 : 1)
 export const keep = (p: readonly (number | string)[]): string[] => p.map(String)
 export const nums = (v: Vals, k: string): number[] => (v as unknown as Readonly<Record<string, readonly string[]>>)[k].map(Number)

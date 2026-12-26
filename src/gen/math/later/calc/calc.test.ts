@@ -112,6 +112,43 @@ describe('calculus', () => {
     for (const [line, keys] of read) expect([...keys], line).toHaveLength(1)
   })
 
+  it('tells stories that could happen, whatever the numbers', () => {
+    const draws = (key: string) => { const f = [...S2511, ...S2512].find((x) => x.key === key)!, r = rng(key), out: Record<string, number>[] = []; for (let i = 0; i < 4000; i++) { const v = f.pick(r, f.tiers[0]); if (v) out.push(v) } expect(out.length, key).toBeGreaterThan(100); return { all: out, lo: f.extra?.lo ?? 0 } }
+    const barn = draws('barn-wall'), show = draws('play-tickets')
+    for (const v of barn.all) expect(v.f / 2, 'feet of wall').toBeLessThanOrEqual(3 * barn.lo)
+    for (const v of show.all) expect(v.n, 'seats').toBeLessThanOrEqual(show.lo)
+    for (const v of draws('roof-shelf').all) expect(v.a * v.k, 'a ceiling').toBeLessThanOrEqual(20)
+    for (const v of draws('cold-frame').all) expect(v.c, 'a greenhouse at midnight').toBeLessThanOrEqual(70)
+    for (const v of draws('hanging-lights').all) expect(v.c, 'a pole').toBeLessThanOrEqual(30)
+    for (const v of draws('radar-plane').all) { expect(v.y, 'miles up').toBeLessThanOrEqual(6); expect(v.r, 'miles per hour').toBeGreaterThanOrEqual(300) }
+    // Something that levels off starts below where it’s going, and a drink starts cold, not frozen.
+    const g = S25.find((x) => x.id === 'ma.s25.04')!
+    for (let seed = 0; seed < 600; seed++) { const m = /T\(t\) = \((\d+)t \+ (\d+)\)\/\(t \+ (\d+)\)/.exec(make(g, seed, 2).prompt); if (m) { expect(Number(m[2]) / Number(m[3])).toBe(40); expect(Number(m[1])).toBeGreaterThan(40) } }
+  })
+
+  it('writes no 1x, −1k or “−2 = −2”, and no mended guess that needed no mending', () => {
+    for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 300; seed++) {
+      const p = make(g, seed, tier)
+      for (const t of [p.prompt, ...g.steps(p).map((s) => s.text), ...(g.slips?.(p) ?? []).map((s) => s.note), ...(g.mistakes?.(p) ?? []).map((s) => s.note)]) {
+        expect(t, `${g.id} ${tier} ${seed}`).not.toMatch(/(?<![\d.])1[xhk](?![a-z(])|`(−?\d+) = \1`|the guess by 1\./)
+      }
+    }
+  })
+
+  it('has someone’s wrong line be wrong, and the next one follow from it', () => {
+    const g = S25.find((x) => x.id === 'ma.s25.02')!
+    let met = 0
+    for (const tier of [2, 3] as Tier[]) for (let seed = 0; seed < 1500; seed++) {
+      const p = make(g, seed, tier), v = p.params as Record<string, unknown>
+      if (v.kind !== 'which line breaks' || v.bad !== 2) continue
+      met++
+      const c = Number(v.c), [, a, b, left] = /\(2\) Factor the top: .+? = (\(.+?\))(\(.+?\))\. \(3\) Cancel what’s on both, and (.+?) is left\./.exec(p.prompt)!
+      expect([a, b], p.prompt).toContain(`(x ${c < 0 ? '+' : '−'} ${Math.abs(c)})`)
+      expect([a, b], p.prompt).toContain(`(${left})`)
+    }
+    expect(met).toBeGreaterThan(20)
+  })
+
   it('takes every algebra answer as it’s typed, on a keyboard and on the pad', { timeout: 60_000 }, () => {
     const errs: string[] = [], seen = new Set<string>()
     for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 150; seed++) {

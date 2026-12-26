@@ -4,7 +4,7 @@
 import { exactly, rad, text as exactText, times, value as exactOf, whole } from '../trig/kit.ts'
 import {
   and, eq, frac, m, N, neg, numbered, nums, nz, poly, RULE, signed, skill, sum, until, V, wrongs, txt,
-  type FullMaker, type R, type Vals, type Wrong,
+  type FullMaker, type R, type Vals, type Way, type Wrong,
 } from './kit.ts'
 
 const pw = (base: string, n: number): string => (n === 1 ? base : `${base}^${n}`)
@@ -143,15 +143,15 @@ const S2508 = skill('ma.s25.08', 'Finding the derivatives of sine, cosine, e to 
     {
       kind: 'another base', at: [0, 0, 4], apart: true,
       make(r) { const b = r.pick([2, 3, 5, 6, 7, 10]), k = r.int(1, 9), log = r.bool(0.4), a = log ? 1 : r.pick([1, 1, 2, 3]); return log ? { q: `What is the derivative of ${m(times_(k, `log_${b}(x)`))}?`, v: { b, k, log: 1, a }, ...RULE(`${k}/(x ln(${b}))`, KEYS) } : { q: `What is the derivative of ${m(`${k === 1 ? '' : `${k}·`}${b}^${a === 1 ? 'x' : `(${a}x)`}`)}?`, v: { b, k, log: 0, a }, ...RULE(powered(k, a, b), KEYS) } },
-      steps: ({ b, k, log, a }) => (log ? [`Write it with a natural log: ${eq(`log_${b}(x)`, `ln(x)/ln(${b})`)}.`, `${m(`ln(${b})`)} is a plain number, and ${m('ln(x)')} turns into ${m('1/x')}.`, `So it’s ${m(`${k}/(x ln(${b}))`)}`] : [`Write ${b} as a power of e: ${eq(`${b}^${a === 1 ? 'x' : `(${a}x)`}`, `e^(${a === 1 ? '' : a}x ln(${b}))`)}.`, `A power of e gives itself, times the inside’s derivative. That’s ${m(`${a === 1 ? '' : `${a} `}ln(${b})`)}.`, `So it’s ${m(powered(k, a, b))}`]),
+      steps: ({ b, k, log, a }) => (log ? [`Start with a natural log: ${eq(`log_${b}(x)`, `ln(x)/ln(${b})`)}.`, `${m(`ln(${b})`)} is a plain number, and ${m('ln(x)')} turns into ${m('1/x')}.`, `${k === 1 ? 'So it’s' : `With the ${k} in front, it’s`} ${m(`${k}/(x ln(${b}))`)}`] : [`Write ${b} as a power of e: ${eq(`${b}^${a === 1 ? 'x' : `(${a}x)`}`, `e^(${a === 1 ? '' : a}x ln(${b}))`)}.`, `A power of e gives itself, times the inside’s derivative. That’s ${m(`${a === 1 ? '' : `${a} `}ln(${b})`)}.`, `${k === 1 ? 'So it’s' : `With the ${k} in front, it’s`} ${m(powered(k, a, b))}`]),
       slips: ({ b, k, log, a }): Wrong[] => (log ? [[`${k}/x`, `That’s for ${m('ln(x)')}. Another base brings its log with it.`], [`(${k} ln(${b}))/x`, `The log of ${b} goes on the bottom.`]] : wrongs([k === 1 && a === 1 ? `${b}^x` : `${k * a === 1 ? '' : `${k * a}·`}${b}^${a === 1 ? 'x' : `(${a}x)`}`, `Only ${m('e^x')} is its own derivative. Another base brings its log with it.`], [`${k === 1 ? '' : `${k}`}x·${b}^(x − 1)`, 'The power rule is for x with a number up there. Here the x is up there.'], a > 1 && [powered(k, 1, b).replace('^x', `^(${a}x)`), `Multiply by the derivative of the inside too, ${a}.`])),
     },
-    {
-      kind: 'the other four', at: [0, 0, 4], apart: true,
-      make(r) { const f = r.pick(['tan', 'tan', 'sec', 'cot', 'csc']), a = r.pick([1, 1, 2, 3, 4, 5]), k = r.int(1, 9), u = a === 1 ? 'x' : `${a}x`; return { q: `What is the derivative of ${m(times_(k, `${f}${arg(u)}`))}?`, v: V({ f, a, k }), ...RULE(scaled_(k * a, OTHERS[f](u).is), 'xƒ') } },
-      steps(v) { const f = txt(v, 'f'), { a, k } = v, u = a === 1 ? 'x' : `${a}x`; return [f === 'tan' || f === 'cot' ? `Write it as a quotient: ${m(f === 'tan' ? 'sin x/(cos x)' : 'cos x/(sin x)')}. The quotient rule gives ${m(f === 'tan' ? '(cos^2 x + sin^2 x)/(cos^2 x)' : '−(sin^2 x + cos^2 x)/(sin^2 x)')}.` : `Write it as ${m(f === 'sec' ? '1/(cos x)' : '1/(sin x)')}. The quotient rule gives ${m(f === 'sec' ? 'sin x/(cos^2 x)' : '−(cos x)/(sin^2 x)')}.`, f === 'tan' || f === 'cot' ? `The squares add up to 1. So it’s ${m(OTHERS[f]('x').is)}.` : `That’s ${m(OTHERS[f]('x').is)}.`, a === 1 ? `Times the ${k} in front: ${m(scaled_(k, OTHERS[f](u).is))}` : `Leave the inside as it is, and multiply by its derivative, ${a}${k === 1 ? '' : `, and by the ${k} in front`}: ${m(scaled_(k * a, OTHERS[f](u).is))}`] },
+    ...([['tan and cot', ['tan', 'tan', 'cot']], ['sec and csc', ['sec', 'csc']]] as const).map(([kind, names]): Way => ({
+      kind, at: [0, 0, 3], apart: true,
+      make(r) { const f = r.pick<string>(names), a = r.pick([1, 1, 2, 3, 4, 5]), k = r.int(1, 9), u = a === 1 ? 'x' : `${a}x`; return { q: `What is the derivative of ${m(times_(k, `${f}${arg(u)}`))}?`, v: V({ f, a, k }), ...RULE(scaled_(k * a, OTHERS[f](u).is), 'xƒ') } },
+      steps(v) { const f = txt(v, 'f'), { a, k } = v, u = a === 1 ? 'x' : `${a}x`; return [f === 'tan' || f === 'cot' ? `Start with ${m(f === 'tan' ? 'tan x = sin x/(cos x)' : 'cot x = cos x/(sin x)')}. The quotient rule gives ${m(f === 'tan' ? '(cos^2 x + sin^2 x)/(cos^2 x)' : '−(sin^2 x + cos^2 x)/(sin^2 x)')}.` : `Start with ${m(f === 'sec' ? 'sec x = 1/(cos x)' : 'csc x = 1/(sin x)')}. The quotient rule gives ${m(f === 'sec' ? 'sin x/(cos^2 x)' : '−(cos x)/(sin^2 x)')}.`, f === 'tan' || f === 'cot' ? `The squares add up to 1. So it’s ${m(OTHERS[f]('x').is)}.` : `That’s ${m(OTHERS[f]('x').is)}.`, a === 1 ? `Times the ${k} in front: ${m(scaled_(k, OTHERS[f](u).is))}` : `Leave the inside as it is, and multiply by its derivative, ${a}${k === 1 ? '' : `, and by the ${k} in front`}: ${m(scaled_(k * a, OTHERS[f](u).is))}`] },
       slips(v) { const f = txt(v, 'f'), { a, k } = v, u = a === 1 ? 'x' : `${a}x`, o = OTHERS[f](u); return wrongs([scaled_(k * a, o.bad), o.why], a > 1 && [scaled_(k, o.is), `Multiply by the derivative of the inside too, ${a}.`], [scaled_(-k * a, o.is), 'Check the sign.']) },
-    },
+    })),
     {
       kind: 'again and again', at: [0, 0, 4],
       make(r) { const s = r.int(0, 1), n = r.int(5, 99); return { q: `Take the derivative of ${m(ROUND[s])}, then the derivative of that, ${n} times in all. What is the ${ordinal(n)} derivative?`, v: { s, n }, ...RULE(ROUND[(s + n) % 4], 'x∿') } },

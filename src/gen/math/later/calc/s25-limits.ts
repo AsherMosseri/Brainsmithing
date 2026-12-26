@@ -4,7 +4,7 @@
 import type { Plot } from '../../../../diagram/types.ts'
 import { scaled } from '../../build.ts'
 import {
-  and, at, choice, DOWN, eq, fac, factored, frac, fromRoots, keep, leg, less1, lim, LIMIT, m, N, neg, NONE, numbered, nums, nz, over, plane, poly, roomy, signed, skill, texts, three, twoLegs, txt, until, UP, V, value, wrongs, xIs,
+  and, at, choice, DOWN, eq, fac, factored, frac, fromRoots, keep, leg, less1, lessAt, lim, LIMIT, m, N, neg, NONE, numbered, nums, nz, over, plane, poly, roomy, signed, skill, texts, three, twoLegs, txt, until, UP, V, value, wrongs, xIs,
   type FullMaker, type Grid, type R, type Side, type Wrong,
 } from './kit.ts'
 
@@ -87,7 +87,7 @@ const S2501 = skill('ma.s25.01', 'Finding what a function is heading for as x ge
       kind: 'without end', at: [0, 0, 4], tight: true,
       make(r) {
         const c = r.int(-2, 2), a = r.pick([1, -1, 2, -2]), twice = r.bool(0.4), side = r.pick(twice ? ['', 'left', 'right'] : ['', 'left', 'right', 'left', 'right']) as Side | '', l = twice ? a : -a, u = a, seenAs = side === 'left' ? l : side === 'right' ? u : l > 0 === u > 0 ? u : 0
-        return { q: `This is the graph of f. What is ${limF(c, side || undefined)}?`, v: V({ c, side, l: Math.sign(l), u: Math.sign(u) }), fig: walls(a, c, twice), ...LIMIT(seenAs === 0 ? NONE : seenAs > 0 ? UP : DOWN) }
+        return { q: `This is the graph of f. What is ${limF(c, side || undefined)}?${side ? '' : ' If there’s none, say it does not exist.'}`, v: V({ c, side, l: Math.sign(l), u: Math.sign(u) }), fig: walls(a, c, twice), ...LIMIT(seenAs === 0 ? NONE : seenAs > 0 ? UP : DOWN) }
       },
       steps(v) {
         const s = txt(v, 'side'), sign = (k: number) => m(k > 0 ? UP : DOWN)
@@ -128,19 +128,19 @@ const S2502 = skill('ma.s25.02', 'Finding a limit from a rule, with no graph or 
     {
       kind: 'cancel first', at: [5, 0, 0], apart: true,
       make: (r) => until(() => { const c = nz(r, 1, 8, 0.4), b = r.bool(0.4) ? -c : nz(r, 0, 9); return b === c || c - b === 0 ? null : { q: `What is ${m(lim(c, `(${poly(fromRoots([c, b]))})/(${less1(c)})`))}?`, v: { c, b }, ...LIMIT(c - b) } }),
-      steps: (v) => [both0(v.c), `Factor the top: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(less1(v.b))}.`, `Now put ${N(v.c)} in: ${m(`${N(v.c)}${and(-v.b)} = ${N(v.c - v.b)}`)}`],
+      steps: (v) => [both0(v.c), `Factor the top: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(less1(v.b))}.`, `Now put ${N(v.c)} in: ${m(lessAt(v.c, v.b))}`],
       slips: (v): Wrong[] => [[0, 'The top is 0 there, but so is the bottom. That settles nothing yet.'], [v.c, 'That’s where x is heading. The limit is where the fraction is heading.'], [v.b, `There the top is 0 too. Put in ${N(v.c)}, not ${N(v.b)}.`], [v.c + v.b, 'Check a sign in the factoring.'], [2 * v.c - v.b, `Cancel ${fac(v.c)} once, then put the number in once.`]],
     },
     {
       kind: 'factor both', at: [0, 5, 0], apart: true,
       make: (r) => until(() => { const c = nz(r, 1, 5), a = nz(r, 0, 6), b = nz(r, 0, 6), t = c - a, u = c - b; return new Set([a, b, c]).size < 3 || Math.abs(u) < 2 ? null : { q: `What is ${m(lim(c, `(${poly(fromRoots([c, a]))})/(${poly(fromRoots([c, b]))})`))}?`, v: { c, a, b }, ...LIMIT(frac(t, u)) } }),
-      steps: (v) => [both0(v.c), `Factor the top: ${eq(poly(fromRoots([v.c, v.a])), factored(1, [v.c, v.a]))}.`, `Factor the bottom: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(`(${less1(v.a)})/(${less1(v.b)})`)}.`, `Now put ${N(v.c)} in: ${m(over(v.c - v.a, v.c - v.b))}`],
+      steps: (v) => [both0(v.c), `Factor the top: ${eq(poly(fromRoots([v.c, v.a])), factored(1, [v.c, v.a]))}.`, `Factor the bottom: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(`${fac(v.a)}/${fac(v.b)}`)}.`, `Now put ${N(v.c)} in: ${m(over(v.c - v.a, v.c - v.b))}`],
       slips: (v) => [[NONE, 'The bottom is 0 there, but so is the top. Factor both and see what’s left.'], ['1', 'Both 0 doesn’t make it 1. Factor and cancel first.'], ['0', 'The bottom is 0 too, so the top being 0 settles nothing.'], [N(frac(v.c - v.b, v.c - v.a)), 'That’s upside down.'], [N(frac(v.c + v.a, v.c + v.b || 1)), 'Check the signs in the factoring.']],
     },
     {
       kind: 'with h in it', at: [0, 4, 0], apart: true,
       make(r) { const c = nz(r, 1, 9, 0.3), a = r.pick([1, 1, 2, 3, 4, 5]), sq = `${a === 1 ? '' : a}(${N(c)} + h)^2 − ${a * c * c}`; return { q: `What is ${m(lim(0, `(${sq})/h`, undefined, 'h'))}?`, v: { a, c }, ...LIMIT(2 * a * c) } },
-      steps(v) { const A = v.a * v.c * v.c, B = 2 * v.a * v.c, k = v.a === 1 ? '' : `${v.a}`, open = `${A} ${B < 0 ? '−' : '+'} ${Math.abs(B)}h + ${k}h^2`; return ['Put in 0 for h, and the top and bottom are both 0. So multiply out.', `The square is ${eq(`${k}(${N(v.c)} + h)^2`, open)}.`, `Take away ${A}, and the top is ${m(`${N(B)}h + ${k}h^2`)}.`, `Divide by h: ${m(`${N(B)} + ${k}h`)}.`, `Now h can go to 0: ${m(`${N(B)} + ${k ? `${k}(0)` : '0'} = ${N(B)}`)}`] },
+      steps(v) { const A = v.a * v.c * v.c, B = 2 * v.a * v.c, k = v.a === 1 ? '' : `${v.a}`, open = (n: number, j: string) => `${n * v.c * v.c} ${B < 0 ? '−' : '+'} ${2 * n * Math.abs(v.c)}h + ${j}h^2`; return ['Put in 0 for h, and the top and bottom are both 0. So multiply out.', `The square is ${eq(`(${N(v.c)} + h)^2`, open(1, ''))}.`, ...(k ? [`Times ${k}, that’s ${m(open(v.a, k))}.`] : []), `Take away ${A}, and the top is ${m(`${N(B)}h + ${k}h^2`)}.`, `Divide by h: ${m(`${N(B)} + ${k}h`)}.`, `Now h can go to 0: ${m(`${N(B)} + ${k ? `${k}(0)` : '0'} = ${N(B)}`)}`] },
       slips: (v): Wrong[] => [[0, 'The top does go to 0, but so does the bottom.'], [v.a * v.c, `Squaring gives the middle part twice: 2 × ${neg(v.c)} × h.`], [v.a * v.c * v.c, 'That part is taken away again.'], [2 * v.a * v.c + v.a, 'Let h go to 0 at the end. It isn’t 1.']],
     },
     {
@@ -154,18 +154,18 @@ const S2502 = skill('ma.s25.02', 'Finding a limit from a rule, with no graph or 
       make: (r) => until(() => {
         const c = nz(r, 2, 7, 0.3), b = nz(r, 1, 8), bad = r.pick([2, 3, 4]), sum = c - b
         if (b === c || b === -c || sum === 0) return null
-        const top = poly(fromRoots([c, b])), [u, w] = bad === 2 ? [-c, -b] : [c, b], left = bad === 3 ? less1(-b) : less1(bad === 2 ? -b : b), end = bad === 3 ? c + b : bad === 2 ? c + b : c - b, off = bad === 4 ? end + r.pick([1, -1, 2]) * Math.max(1, Math.abs(b) - 1) : end
+        const top = poly(fromRoots([c, b])), [u, w] = bad === 2 ? [c, -b] : [c, b], left = bad === 3 ? less1(-b) : less1(bad === 2 ? -b : b), end = bad === 3 ? c + b : bad === 2 ? c + b : c - b, off = bad === 4 ? end + r.pick([1, -1, 2]) * Math.max(1, Math.abs(b) - 1) : end
         const lines = [`Put in ${N(c)}: the top and the bottom are both 0.`, `Factor the top: ${m(`${top} = ${fac(u)}${fac(w)}`)}.`, `Cancel what’s on both, and ${m(left)} is left.`, `Put ${N(c)} in: ${m(bad === 4 ? `${left.replace('x', N(c))} = ${N(off)}` : `${left.replace('x', N(c))} = ${N(end)}`)}.`]
         return bad === 4 && off === end ? null : { q: numbered(`Someone finds ${m(lim(c, `(${top})/(${less1(c)})`))}.`, lines), v: { c, b, bad, off }, num: bad }
       }),
-      steps(v) { const { c, b, bad } = v; return ['Line 1 is right. Both are 0, so there’s something to cancel.', `The top factors like this: ${eq(poly(fromRoots([c, b])), factored(1, [c, b]))}. ${bad === 2 ? 'Line 2 has both signs the wrong way round.' : 'Line 2 says that.'}`, ...(bad > 2 ? [`Cancel ${m(fac(c))}, and ${m(less1(b))} is left. ${bad === 3 ? 'Line 3 has the wrong sign.' : 'Line 3 says that.'}`] : []), ...(bad > 3 ? [`With ${N(c)} put in, that’s ${m(`${N(c)}${and(-b)} = ${N(c - b)}`)}, not ${N(v.off)}.`] : []), `So the first mistake is in line ${bad}`] },
+      steps(v) { const { c, b, bad } = v; return ['Line 1 is right. Both are 0, so there’s something to cancel.', `The top factors like this: ${eq(poly(fromRoots([c, b])), factored(1, [c, b]))}. ${bad === 2 ? 'Line 2 has a sign the wrong way round.' : 'Line 2 says that.'}`, ...(bad > 2 ? [`Cancel ${m(fac(c))}, and ${m(less1(b))} is left. ${bad === 3 ? 'Line 3 has the wrong sign.' : 'Line 3 says that.'}`] : []), ...(bad > 3 ? [`With ${N(c)} put in, that’s ${m(`${N(c)}${and(-b)} = ${N(c - b)}`)}, not ${N(v.off)}.`] : []), `So the first mistake is in line ${bad}`] },
       slips: (v): Wrong[] => [[1, 'Line 1 is right: try it.'], [2, 'Multiply line 2 back out. It gives the top again.'], [3, v.bad === 2 ? 'Line 3 follows from line 2. The mistake is before it.' : 'Line 3 is right: that’s the factor that’s left.'], [4, 'Line 4 follows from the one before. The mistake is earlier.']],
     },
     {
       kind: 'a fraction in it', at: [0, 0, 4], apart: true,
       make(r) { const a = r.int(2, 9), k = r.pick([1, 1, 2, 3, 5]); return { q: `What is ${m(lim(a, `(${k}/x − ${N(frac(k, a))})/(x − ${a})`))}?`, v: { a, k }, ...LIMIT(frac(-k, a * a)) } },
-      steps: ({ a, k }) => [`Put in ${a}. The top and the bottom are both 0.`, `Put the top over one bottom: ${eq(`${k}/x − ${N(frac(k, a))}`, `(${k * a} − ${k}x)/(${a}x)`)}.`, `The top of that is ${m(`−${k === 1 ? '' : k}(x − ${a})`)}, so ${m(`x − ${a}`)} cancels.`, `That leaves ${m(`−${k}/(${a}x)`)}.`, `Put ${a} in: ${m(`−${k}/(${a}(${a})) = ${N(frac(-k, a * a))}`)}`],
-      slips: ({ a, k }) => [[N(frac(k, a * a)), `Check the sign. ${k * a} − ${k}x is −${k} times (x − ${a}).`], ['0', 'The top does go to 0, but so does the bottom.'], [NONE, 'Both parts are 0, so there’s something to cancel.'], [N(frac(-k, a)), `The bottom has an ${m('x')} left in it too. Put ${a} in for it.`]],
+      steps: ({ a, k }) => [`Put in ${a}. The top and the bottom are both 0.`, `Put the top over one bottom: ${eq(`${k}/x − ${N(frac(k, a))}`, `(${k * a} − ${k === 1 ? '' : k}x)/(${a}x)`)}.`, `The top of that is ${m(`−${k === 1 ? '' : k}(x − ${a})`)}, so ${m(`x − ${a}`)} cancels.`, `That leaves ${m(`−${k}/(${a}x)`)}.`, `Put ${a} in: ${m(`−${k}/(${a}(${a})) = ${N(frac(-k, a * a))}`)}`],
+      slips: ({ a, k }) => [[N(frac(k, a * a)), `Check the sign. ${m(`${k * a} − ${k === 1 ? '' : k}x`)} is ${m(`−${k === 1 ? '' : k}(x − ${a})`)}.`], ['0', 'The top does go to 0, but so does the bottom.'], [NONE, 'Both parts are 0, so there’s something to cancel.'], [N(frac(-k, a)), `The bottom has an ${m('x')} left in it too. Put ${a} in for it.`]],
     },
     {
       kind: 'what’s left on the bottom', at: [0, 0, 4],
@@ -177,7 +177,7 @@ const S2502 = skill('ma.s25.02', 'Finding a limit from a rule, with no graph or 
       }),
       steps(v) {
         const s = txt(v, 'side'), t = v.c - v.a, low = v.twice || s === 'right' ? 1 : -1, sign = Math.sign(t) * low
-        return [...(v.hid ? [`Factor the top: ${eq(poly(fromRoots([v.c, v.a])), factored(1, [v.c, v.a]))}. One ${m(fac(v.c))} cancels, and one stays on the bottom.`] : []), `Put in ${N(v.c)}. The top is ${m(`${N(v.c)}${and(-v.a)} = ${N(t)}`)} and the bottom is 0. So nothing more cancels, and it goes on without end.`, v.twice ? 'Which way? The bottom is a square, so it’s positive on both sides.' : `Which way? From the ${s}, x is a bit ${s === 'left' ? 'less' : 'more'} than ${N(v.c)}, so the bottom is a small ${s === 'left' ? 'negative' : 'positive'}.`, `The top is ${t > 0 ? 'positive' : 'negative'}, so the answer is ${m(sign > 0 ? UP : DOWN)}`]
+        return [...(v.hid ? [`Factor the top: ${eq(poly(fromRoots([v.c, v.a])), factored(1, [v.c, v.a]))}. One ${m(fac(v.c))} cancels, and one stays on the bottom.`] : []), `Put in ${N(v.c)}. The top is ${m(lessAt(v.c, v.a))} and the bottom is 0. So nothing ${v.hid ? 'more ' : ''}cancels, and it goes on without end.`, v.twice ? 'Which way? The bottom is a square, so it’s positive on both sides.' : `Which way? From the ${s}, x is a bit ${s === 'left' ? 'less' : 'more'} than ${N(v.c)}, so the bottom is a small ${s === 'left' ? 'negative' : 'positive'}.`, `The top is ${t > 0 ? 'positive' : 'negative'}, so the answer is ${m(sign > 0 ? UP : DOWN)}`]
       },
       slips(v) { const t = v.c - v.a, sign = Math.sign(t) * (v.twice || txt(v, 'side') === 'right' ? 1 : -1); return [[sign > 0 ? DOWN : UP, 'Check the signs of the top and the bottom close to that x.'], ['0', 'The top isn’t 0 there. It’s the bottom that is.'], [N(t), 'That’s only the top. It’s divided by something very close to 0.']] },
     },
@@ -185,6 +185,8 @@ const S2502 = skill('ma.s25.02', 'Finding a limit from a rule, with no graph or 
 
 // ---------- 25.03 Continuity ----------
 
+/** "3k", "−k". */
+const ks = (n: number): string => `${n === 1 ? '' : n === -1 ? '−' : N(n)}k`
 /** "3x + k", "kx − 4". */
 const pieces = (one: string, two: string, c: number, first: '<' | '≤'): string => `${m(`f(x) = ${one}`)} when ${m(`x ${first} ${N(c)}`)}, and ${m(`f(x) = ${two}`)} when ${m(`x ${first === '<' ? '≥' : '>'} ${N(c)}`)}`
 const WHY = {
@@ -210,7 +212,7 @@ const S2503 = skill('ma.s25.03', 'Telling where a graph breaks, and what would m
     {
       kind: 'fill the hole', at: [5, 0, 0], apart: true,
       make: (r) => until(() => { const c = nz(r, 1, 8, 0.4), b = r.bool(0.4) ? -c : nz(r, 0, 9); return b === c ? null : { q: `${m(`f(x) = (${poly(fromRoots([c, b]))})/(${less1(c)})`)} has a hole at ${xIs(c)}. What should ${m(`f(${N(c)})`)} be to fill it?`, v: { c, b }, num: c - b } }),
-      steps: (v) => ['To fill the hole, the value has to be the limit there.', `Factor the top: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(less1(v.b))}.`, `Put ${N(v.c)} in: ${m(`${N(v.c)}${and(-v.b)} = ${N(v.c - v.b)}`)}`],
+      steps: (v) => ['To fill the hole, the value has to be the limit there.', `Factor the top: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(less1(v.b))}.`, `Put ${N(v.c)} in: ${m(lessAt(v.c, v.b))}`],
       slips: (v): Wrong[] => [[0, `The top is 0 there, but so is the bottom. Find where the graph is heading.`], [v.c, 'That’s the x where the hole is. The question asks how high it is.'], [v.c + v.b, 'Check a sign in the factoring.'], [v.b, 'That’s the other place where the top is 0.']],
     },
     {
@@ -221,7 +223,7 @@ const S2503 = skill('ma.s25.03', 'Telling where a graph breaks, and what would m
         const line = times ? `kx${and(b)}` : `${poly([a, 0])} + k`, [one, two] = kFirst ? [line, poly(sq)] : [poly(sq), line]
         return { q: `${pieces(one, two, c, sign)}. For what k is f continuous?`, v: V({ c, sq: keep(sq), y, times: times ? 1 : 0, a, b, k }), num: k }
       }),
-      steps(v) { const sq = nums(v, 'sq'); return [`The two pieces have to meet at x = ${N(v.c)}. So they need the same height there.`, `The piece with no k has the height ${m(value(sq, v.c))}.`, v.times ? `The other one has the height ${m(`${v.c === 1 ? '' : N(v.c)}k${and(v.b)}`)}. Set that equal: ${m(`${v.c === 1 ? '' : N(v.c)}k${and(v.b)} = ${N(v.y)}`)}.` : `The other one has the height ${m(`${N(v.a * v.c)} + k`)}. Set that equal: ${m(`${N(v.a * v.c)} + k = ${N(v.y)}`)}.`, ...(v.times && v.c !== 1 ? [`${v.b < 0 ? `Add ${-v.b} to` : `Take ${v.b} from`} both sides: ${m(`${N(v.c)}k = ${N(v.y - v.b)}`)}.`, `Divide by ${N(v.c)}: ${m(`k = ${N(v.k)}`)}`] : [`${(v.times ? v.b : v.a * v.c) < 0 ? `Add ${-(v.times ? v.b : v.a * v.c)} to` : `Take ${v.times ? v.b : v.a * v.c} from`} both sides: ${m(`k = ${N(v.k)}`)}`])] },
+      steps(v) { const sq = nums(v, 'sq'); return [`The two pieces have to meet at x = ${N(v.c)}. So they need the same height there.`, `The piece with no k has the height ${m(value(sq, v.c))}.`, v.times ? `The other one has the height ${m(`${ks(v.c)}${and(v.b)}`)}. Set that equal: ${m(`${ks(v.c)}${and(v.b)} = ${N(v.y)}`)}.` : `The other one has the height ${m(`${N(v.a * v.c)} + k`)}. Set that equal: ${m(`${N(v.a * v.c)} + k = ${N(v.y)}`)}.`, ...(v.times && v.c !== 1 ? [`${v.b < 0 ? `Add ${-v.b} to` : `Take ${v.b} from`} both sides: ${m(`${ks(v.c)} = ${N(v.y - v.b)}`)}.`, `Divide by ${N(v.c)}: ${m(`k = ${N(v.k)}`)}`] : [`${(v.times ? v.b : v.a * v.c) < 0 ? `Add ${-(v.times ? v.b : v.a * v.c)} to` : `Take ${v.times ? v.b : v.a * v.c} from`} both sides: ${m(`k = ${N(v.k)}`)}`])] },
       slips: (v): Wrong[] => [[v.y, 'That’s the height where they meet. Now find the k that gives it.'], [-v.k, 'Check the sign when you get k alone.'], ...(v.times ? [[v.y - v.b, `Divide by ${N(v.c)}: k is multiplied by it.`] as Wrong] : [[v.y - v.a, `Put ${N(v.c)} in for x first.`] as Wrong])],
     },
     {
@@ -243,7 +245,7 @@ const S2503 = skill('ma.s25.03', 'Telling where a graph breaks, and what would m
         const c = nz(r, 2, 4, 0.35), sq = r.bool(), a = nz(r, 1, 6), b = nz(r, 1, 9), up = sq ? c * c - 1 : c - 1, right = sq ? a * c - b : c * c - b, k = right / up
         return !Number.isInteger(k) || !k || Math.abs(k) > 12 ? null : { q: `${sq ? pieces(`kx^2${and(b)}`, `${poly([a, 0])} + k`, c, '<') : pieces(`kx${and(b)}`, 'x^2 + k', c, '<')}. For what k is f continuous?`, v: { c, sq: sq ? 1 : 0, a, b, k, n: sq ? c * c : c, w: sq ? a * c : c * c }, num: k }
       }),
-      steps: (v) => [`At x = ${N(v.c)}, the left piece comes to ${m(`${N(v.n)}k${and(v.b)}`)}, and the right one to ${m(`${N(v.w)} + k`)}.`, `They have to meet: ${m(`${N(v.n)}k${and(v.b)} = ${N(v.w)} + k`)}.`, `Take k from both sides: ${m(`${N(v.n - 1)}k${and(v.b)} = ${N(v.w)}`)}.`, `${v.b < 0 ? `Add ${-v.b} to` : `Take ${v.b} from`} both sides: ${m(`${N(v.n - 1)}k = ${N(v.w - v.b)}`)}.`, `Divide by ${N(v.n - 1)}: ${m(`k = ${N(v.k)}`)}`],
+      steps: (v) => [`At x = ${N(v.c)}, the left piece comes to ${m(`${N(v.n)}k${and(v.b)}`)}, and the right one to ${m(`${N(v.w)} + k`)}.`, `They have to meet: ${m(`${N(v.n)}k${and(v.b)} = ${N(v.w)} + k`)}.`, `Take k from both sides: ${m(`${ks(v.n - 1)}${and(v.b)} = ${N(v.w)}`)}.`, `${v.b < 0 ? `Add ${-v.b} to` : `Take ${v.b} from`} both sides: ${m(`${ks(v.n - 1)} = ${N(v.w - v.b)}`)}${v.n === 2 ? '' : '.'}`, ...(v.n === 2 ? [] : [`Divide by ${N(v.n - 1)}: ${m(`k = ${N(v.k)}`)}`])],
       slips: (v): Wrong[] => [[frac(v.w - v.b, v.n), 'The right piece has a k too. Take it from both sides.'], [frac(v.w - v.b, v.n + 1), 'Take k from both sides. Don’t add it.'], [frac(v.w + v.b, v.n - 1), 'Check the sign of the plain number.'], [v.w - v.b, `Divide by ${N(v.n - 1)}.`]],
     },
     {
@@ -269,8 +271,8 @@ const S2503 = skill('ma.s25.03', 'Telling where a graph breaks, and what would m
 const far = (body: string, down = false): string => m(lim(down ? DOWN : UP, body))
 const LEVELS: readonly { say: (a: number, b: number) => string; unit: string }[] = [
   { say: (a, b) => `After t hours on its charger, an old laptop is at ${m(`P(t) = (${a}t)/(t + ${b})`)} percent.`, unit: 'percent' },
-  { say: (a, b) => `After t weeks of practice, someone types ${m(`w(t) = (${a}t)/(t + ${b})`)} words a minute.`, unit: 'words a minute' },
-  { say: (a, b) => `After t minutes in a warm room, a cold drink is at ${m(`T(t) = (${a}t + ${b})/(t + ${b})`)} degrees.`, unit: 'degrees' },
+  { say: (a, b) => `After t weeks of practice, someone types ${m(`w(t) = (${a}t + ${10 * b})/(t + ${b})`)} words a minute.`, unit: 'words a minute' },
+  { say: (a, b) => `After t minutes in a warm room, a cold drink is at ${m(`T(t) = (${a}t + ${40 * b})/(t + ${b})`)} degrees.`, unit: 'degrees' },
   { say: (a, b) => `A tree is ${m(`h(t) = (${a}t + ${b})/(t + ${2 * b})`)} feet tall after t years.`, unit: 'feet' },
   { say: (a, b) => `A shop sells ${m(`s(t) = (${a}t + ${b})/(t + 1)`)} posters a day, t days after it opens.`, unit: 'posters a day' },
 ]
@@ -302,7 +304,7 @@ const S2504 = skill('ma.s25.04', 'Finding where a function settles when x keeps 
     },
     {
       kind: 'where it levels off', at: [0, 4, 0], told: true, same: (v) => ['level', v.i, v.a, v.b],
-      make(r) { const i = r.int(0, LEVELS.length - 1), a = i === 0 ? r.pick([80, 90, 95, 100]) : i === 1 ? r.int(8, 18) * 5 : i === 2 ? r.int(66, 78) : i === 3 ? r.int(20, 90) : r.int(12, 60), b = i === 2 ? r.int(4, 12) * 3 : r.int(2, 9); return { q: `${LEVELS[i].say(a, b)} What number of ${LEVELS[i].unit === 'percent' ? 'percent' : LEVELS[i].unit} does that get closer and closer to?`.replace('What number of percent', 'What percent'), v: { i, a, b }, num: a } },
+      make(r) { const i = r.int(0, LEVELS.length - 1), a = i === 0 ? r.pick([80, 90, 95, 100]) : i === 1 ? r.int(8, 18) * 5 : i === 2 ? r.int(66, 78) : i === 3 ? r.int(20, 90) : r.int(12, 60), b = i === 2 ? r.int(4, 8) * 3 : r.int(2, 9); return { q: `${LEVELS[i].say(a, b)} What number of ${LEVELS[i].unit === 'percent' ? 'percent' : LEVELS[i].unit} does that get closer and closer to?`.replace('What number of percent', 'What percent'), v: { i, a, b }, num: a } },
       steps: (v) => ['The question is what happens as t grows without end.', `On top the highest power is ${m(`${v.a}t`)}, and below it’s ${m('t')}. The plain numbers stop mattering.`, `The powers are the same, so divide what’s in front: ${v.a} ÷ 1 = ${v.a}`],
       slips: (v): Wrong[] => [[0, 'The top grows as fast as the bottom, so it doesn’t fade to 0.'], [v.b, 'The plain numbers stop mattering when t is big.'], [frac(v.a, v.b), 'Compare the highest powers, not the first number with the last.']],
     },

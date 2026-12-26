@@ -14,7 +14,7 @@ export const S25: readonly MathGenerator[] = [
   lateAll('ma.s25.05', 1, [30, 55, 70], [['closing in', 'one slope between two'], ['simplify it', 'let h go to 0'], ['from scratch', 'which line breaks', 'what it tells you']]),
   lateAll('ma.s25.06', 1, [15, 30, 45], [['one power', 'a sum'], ['a power on the bottom', 'a root', 'how steep at one place'], ['multiply out first', 'where it’s that steep', 'work back']]),
   lateAll('ma.s25.07', 1, [25, 50, 75], [['a line inside', 'a product'], ['a quotient', 'more inside', 'from a table'], ['one inside the other, from a table', 'two rules at once', 'which line breaks']]),
-  lateAll('ma.s25.08', 1, [25, 40, 45], [['the four of them', 'how steep there'], ['more inside', 'a product with one', 'an exact slope'], ['another base', 'the other four', 'again and again']]),
+  lateAll('ma.s25.08', 1, [25, 40, 45], [['the four of them', 'how steep there'], ['more inside', 'a product with one', 'an exact slope'], ['another base', 'tan and cot', 'sec and csc', 'again and again']]),
   lateAll('ma.s25.09', 1, [30, 50, 70], [['from two numbers', 'read the slope'], ['the whole thing', 'estimate with it'], ['straight across it', 'side by side with a line', 'where it meets the axis']]),
   lateAll('ma.s25.10', 1, [35, 55, 65], [['where it’s flat', 'read the graph'], ['where it falls', 'a top or a bottom'], ['neither one', 'the most on a stretch', 'from the slope’s graph', 'pick the slope’s graph']]),
   storySkill({
@@ -23,7 +23,7 @@ export const S25: readonly MathGenerator[] = [
     idea: 'At its highest or lowest, a curve is flat for a moment, so its slope is 0. So write a rule for the thing you want the most or the least of. Use only one letter. Take the derivative and set it equal to 0. Then check what was asked for, the place or the amount.',
   }),
   storySkill({
-    id: 'ma.s25.12', v: 1, softTime: [60, 100, 120], kinds: [['one change makes another'], ['a right triangle'], ['link them first']],
+    id: 'ma.s25.12', v: 1, softTime: [60, 100, 120], kinds: [['one change makes another'], ['a right triangle'], ['link them first', 'a shadow']],
     when: 'Two things change together, and you know how fast one of them is going.',
     idea: 'First write a rule that ties the two things together. Then take the derivative of both sides, as time goes by. The chain rule brings in how fast each one changes. Put in the numbers for that moment only after that. Then solve for the rate you don’t know.',
   }),
