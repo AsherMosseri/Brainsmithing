@@ -16,7 +16,7 @@ import type { Input, NewEv } from '../../sync/events.ts'
 /** How many typed questions "I know this" asks. */
 export const CHECKS = 3
 
-export interface Skilled { id: string; title: string; hint: string }
+export interface Skilled { id: string; title: string; idea: string; hint: string }
 /** One page's subject: its skills, how a question is made and judged, and what each kind of question is worth. `P` is a question, `A` what's been typed or moved. */
 export interface Course<K extends string, S extends Skilled, P, A> {
   /** Its name in seeds and on the device: "java". */

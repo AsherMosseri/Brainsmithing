@@ -30,6 +30,7 @@ import { useFacts, useRiddles, useSpellings } from '../useWords.ts'
 import { useKeys } from './keys.ts'
 import { Ask, Ending, Head, Result } from './kit.tsx'
 import { Intro } from './Sitting.tsx'
+import { Paragraphs } from '../Paragraphs.tsx'
 
 const HOW: Record<WordyId, ReactNode> = {
   trivia: <p>Six questions about all sorts of things, and why each answer is so. Most people will guess at plenty of them, and that’s part of it.</p>,
@@ -236,7 +237,7 @@ function SpellingSet({ onStop, onEnd }: Play) {
         <Head title="Spelling" onStop={onStop} />
         <div className="item">
           <Ask on={family.id}>{family.title}</Ask>
-          <p className="explain-text">{family.idea}</p>
+          <Paragraphs text={family.idea} />
           <p className="lead">{FAMILY_NOTE}</p>
         </div>
         <div className="actionbar"><button type="button" className="primary" onClick={() => setIdea(false)}>Try a few<Hint k="Enter" /></button></div>

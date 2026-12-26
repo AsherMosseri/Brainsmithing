@@ -162,6 +162,7 @@ a { color: var(--accent); }
 .explain-text { font-family: var(--font-read); font-size: 1.1rem; line-height: 1.55; margin-top: 16px; max-width: 34em; text-wrap: pretty; }
 /* A skill's idea, one sentence to a line. */
 .explain-text.lines { display: grid; gap: 8px; line-height: 1.4; }
+.explain-text.paras { gap: 10px; line-height: 1.5; }
 /* A trick's page: short lines to follow, never one long paragraph. */
 .how-to { margin-top: 16px; padding-left: 1.35em; display: grid; gap: 8px; max-width: 34em; font-family: var(--font-read); font-size: 1.12rem; line-height: 1.4; text-wrap: pretty; }
 ol.how-to { list-style: decimal; }

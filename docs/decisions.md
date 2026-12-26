@@ -1121,3 +1121,5 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **351. About credits the World Bank.** Its figures on countries are CC BY 4.0, which asks for a credit. The rest were read to check facts, and none of their text is in the app.
 
 **352. What hasn't been seen.** Nobody has looked at the three on a real phone or heard them with a real screen reader, and their browser tests were written without being run. How they fit is worked out from the markup and from measured lengths (`src/ui/plain/scenes.test.tsx`).
+
+**353. No lesson opens with one long paragraph.** An idea of up to 80 words was ten lines on a phone. It's the same wall the trick pages had (decision 342). Every page's idea, in Lessons, English and spelling, is now set in short paragraphs of whole sentences, about 28 words each (`src/ui/format.ts`). The words stay as they were.

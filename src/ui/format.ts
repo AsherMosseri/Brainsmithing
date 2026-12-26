@@ -83,10 +83,25 @@ export const MISHEARD = 'That’s a different word from this one, so it isn’t 
 export function sentences(text: string): string[] {
   const out: string[] = []
   let from = 0
-  for (const m of text.matchAll(/(?<=[.?]) (?=[A-Z`$(\d])/g)) {
+  for (const m of text.matchAll(/(?<=[.?][”)]?)(?<!\b(?:[A-Z]\.[A-Z]|Mr|Mrs|Ms|Dr|St|Jr|No|vs)\.) (?=[A-Z`$(“¿¡\d])/g)) {
     if ((text.slice(0, m.index).split('`').length - 1) % 2) continue
     out.push(text.slice(from, m.index))
     from = m.index + 1
   }
   return [...out, text.slice(from)]
+}
+
+/** About this many words to a paragraph: four or five lines on a phone. */
+const PARAGRAPH = 28
+
+/** A longer explanation as short paragraphs, so that no lesson opens with a wall of text. Sentences stay whole. */
+export function paragraphs(text: string): string[] {
+  const words = (s: string) => s.split(' ').length
+  const out: string[] = []
+  for (const s of sentences(text)) {
+    const last = out.at(-1)
+    if (last !== undefined && words(last) + words(s) <= PARAGRAPH) out[out.length - 1] = `${last} ${s}`
+    else out.push(s)
+  }
+  return out
 }

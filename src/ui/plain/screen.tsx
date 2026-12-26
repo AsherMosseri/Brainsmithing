@@ -2,7 +2,7 @@
 // ui/lessons with a subject's skills, its worked examples and its questions.
 
 import type { ComponentType } from 'react'
-import type { Kind, Skill } from '../../gen/plain/kit.ts'
+import type { Kind } from '../../gen/plain/kit.ts'
 import type { Answer } from '../../gen/plain/problem.ts'
 import { PLAIN, type Plain } from '../../gen/plain/subjects.ts'
 import type { PlainPage } from '../../subjects/plain/course.ts'
@@ -18,7 +18,7 @@ export function plainScreen(screen: Plain['screen'], lead: string, page: PlainPa
   const { name } = PLAIN.find((s) => s.screen === screen)!
   const on = {
     screen, name, lead, units: page.bank.units, sitting: page.course.sitting, skillOf: page.bank.skillOf, cat: page.cat, sit: page.sit, Question: questionFor(page), Example,
-    idea: (s: Skill) => coded(s.idea), checks: 'Three questions. Get them right and the lesson is done.', ...(Extra ? { Extra } : {}),
+    idea: coded, checks: 'Three questions. Get them right and the lesson is done.', ...(Extra ? { Extra } : {}),
   }
   return function PlainLessons() { return <LessonsPage on={on} /> }
 }

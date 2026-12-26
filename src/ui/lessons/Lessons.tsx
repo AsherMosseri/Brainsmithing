@@ -14,6 +14,7 @@ import { Hint } from '../Session.tsx'
 import { Unkept, type QuestionProps } from './Question.tsx'
 import { steps } from './steps.ts'
 import './lessons.css'
+import { Paragraphs } from '../Paragraphs.tsx'
 
 /** Everything about a page that's its own. */
 export interface Lessons<K extends string, S extends Skilled, P, A> {
@@ -28,8 +29,8 @@ export interface Lessons<K extends string, S extends Skilled, P, A> {
   cat: Catalog<K, S, P>
   sit: Sittings<K, S, P, A>
   Question: ComponentType<QuestionProps<K, A>>
-  /** The idea with its code or its Spanish set apart. */
-  idea: (s: S) => ReactNode
+  /** A paragraph of the idea, with its code or its Spanish set apart. */
+  idea: (text: string) => ReactNode
   Example: ComponentType<{ skill: S }>
   /** What "I know this" asks, where its questions aren't all typed. */
   checks?: string
@@ -150,7 +151,7 @@ function SkillPage<K extends string, S extends Skilled, P, A>({ x, skill, onStar
       <Head title={x.name} onStop={onPage} />
       <div className="item">
         <Ask on={skill.id}>{skill.title}</Ask>
-        <p className="explain-text">{x.idea(skill)}</p>
+        <Paragraphs text={skill.idea} as={x.idea} />
         <Example skill={skill} />
         {st !== 'known' && <div className="hint-row"><button type="button" className="linkish" onClick={onKnown}>I know this</button></div>}
         {st !== 'known' && <p className="jv-under">{x.checks ?? `${CHECKS} questions to type. Get them right and the lesson is done.`}</p>}

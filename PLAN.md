@@ -1571,3 +1571,4 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D346: The Lessons page has four headings: Geography and History are under The world, and Engineering is with the sciences.
 - D347: A map of districts is read out a row at a time, and these three keep the words of a table whole.
 - D352: Nobody has seen these three on a real phone, and their browser tests were written without being run.
+- D353: A lesson's idea is set in short paragraphs, on every page.

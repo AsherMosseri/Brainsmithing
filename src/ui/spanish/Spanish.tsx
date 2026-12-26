@@ -15,7 +15,7 @@ import './spanish.css'
 const SPANISH_PAGE: Lessons<Kind, Skill, Problem, Answer> = {
   screen: 'spanish', name: 'Spanish', units: UNITS, sitting: SPANISH_COURSE.sitting, skillOf, cat: spanishCatalog, sit: spanishSittings, Question, Example,
   lead: 'Short lessons, then sentences you write yourself. What you’ve learned comes back in practice here, a little further apart each time.',
-  idea: (s) => mixed(s.idea),
+  idea: mixed,
 }
 export default function Spanish() { return <LessonsPage on={SPANISH_PAGE} /> }
 

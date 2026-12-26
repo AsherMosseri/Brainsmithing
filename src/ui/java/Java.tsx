@@ -19,7 +19,7 @@ import './java.css'
 const JAVA_PAGE: Lessons<Kind, Skill, Problem, Answer> = {
   screen: 'java', name: 'Java', units: UNITS, sitting: SITTING, skillOf, cat: catalogOf(JAVA_COURSE), sit: javaSittings, Question, Example,
   lead: 'Short lessons, then lines you type from memory. What you’ve learned comes back in practice here, a little further apart each time.',
-  idea: (s) => <Marked>{s.idea}</Marked>,
+  idea: (text) => <Marked>{text}</Marked>,
 }
 export default function Java() { return <LessonsPage on={JAVA_PAGE} /> }
 

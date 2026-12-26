@@ -67,6 +67,7 @@ import { openSession, resumable } from './session.ts'
 import { WritePiece } from './Write.tsx'
 import { baselineInput, countdownShown, mostUsed, watchAway } from './timing.ts'
 import { medianMs } from '../engine/timing.ts'
+import { Paragraphs } from './Paragraphs.tsx'
 
 type State =
   | { k: 'loading' }
@@ -735,7 +736,7 @@ function EnglishExplain({ view, onNext, onPause }: { view: Extract<View, { type:
       <SessHead label={blockLabel(view.block, tech, ENGLISH)} onPause={onPause} />
       <div className="item">
         <h1 ref={heading} tabIndex={-1} className="page-title">{englishSkill.get(tech)!.title}</h1>
-        <p className="explain-text">{idea}</p>
+        <Paragraphs text={idea} />
         <div className="worked">
           <p className="skill">Compare</p>
           <ul className="compare">
@@ -795,7 +796,7 @@ function FamilyExplain({ view, onNext, onPause }: { view: Extract<View, { type: 
       <SessHead label="Spelling" onPause={onPause} />
       <div className="item">
         <h1 ref={heading} tabIndex={-1} className="page-title">{family.title}</h1>
-        <p className="explain-text">{family.idea}</p>
+        <Paragraphs text={family.idea} />
         <p className="lead">{FAMILY_NOTE}</p>
       </div>
       <div className="actionbar">
