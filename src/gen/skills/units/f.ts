@@ -412,8 +412,8 @@ There are 900 emails in the inbox.
         ['last-time', (r) => {
           const guess = r.pick([20, 30, 40, 60]), k = r.pick([1.5, 2]), past = guess * k, next = r.pick([40, 60, 80, 100].filter((x) => x !== guess))
           return {
-            scene: { rows: [['Last essay, your guess', `${guess} minutes`], ['Last essay, really', `${past} minutes`], ['This essay, your guess', `${next} minutes`]] }, ask: 'If you’re off by as much again, how many minutes will this one take?', num: count(next * k, 'minutes'),
-            slips: [[next, 'That’s the guess. Last time the guess came out short.'], [next + past - guess, `That adds the same ${past - guess} minutes. A longer job goes over by more, so go by how many times as long.`]],
+            scene: { rows: [['Last essay, your guess', `${guess} minutes`], ['Last essay, really', `${past} minutes`], ['This essay, your guess', `${next} minutes`]] }, ask: 'Say this one takes as many times your guess as the last one did. How many minutes is that?', num: count(next * k, 'minutes'),
+            slips: [[next, 'That’s the guess. Last time the guess came out short.'], [next + past - guess, `That adds the same ${past - guess} minutes. Go by how many times as long it took, not by how many minutes more.`]],
             why: `It took ${num(k)} times the guess, and ${next} × ${num(k)} = ${next * k}.`, look: `How many times ${guess} is ${past}?`,
           }
         }],

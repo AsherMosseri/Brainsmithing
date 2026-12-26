@@ -1,7 +1,7 @@
 // Around the house: the wash, the breakers, a toilet that won't stop, and what's
 // for a professional.
 
-import { count, dollars, num, skill, type Unit } from '../../plain/kit.ts'
+import { count, dollars, num, skill, usd, type Unit } from '../../plain/kit.ts'
 import { placesOf } from '../help.ts'
 
 const NAMES = ['Amara', 'Diego', 'Mei', 'Tomasz', 'Leila', 'Kofi', 'Ingrid', 'Ravi'] as const
@@ -128,7 +128,7 @@ A label says: machine wash cold, only non-chlorine bleach, tumble dry low, cool 
           const used = r.int(30, 90) * 10, c = r.pick([12, 14, 15, 16, 18, 20, 25])
           return {
             scene: { rows: [['Used', `${used} kWh`], ['Price', `${c} cents per kWh`]] }, ask: 'What does the electricity itself cost, in dollars?', num: dollars(used * c / 100),
-            slips: [[used * c, 'That’s in cents. Divide by 100.']], why: `${used} × ${c} = ${num(used * c)} cents, which is $${num(used * c / 100)}.`,
+            slips: [[used * c, 'That’s in cents. Divide by 100.']], why: `${used} × ${c} = ${num(used * c)} cents, which is ${usd(used * c / 100)}.`,
           }
         }],
         ['energy', (r) => {
@@ -205,8 +205,8 @@ A space heater is running in a bedroom. Someone plugs in a hair dryer on the sam
   }),
   skill({
     id: 'life.do.water', title: 'A running toilet, and finding a leak', facts: 'toilet water-meter main-valve own',
-    idea: 'A toilet that won’t stop running usually has one of two problems. Either the rubber flap at the bottom of the tank doesn’t seal, or the water’s set too high and spills down the overflow tube. Put a few drops of food coloring in the tank and wait ten minutes. Color in the bowl means the flap is leaking. For any repair, close the valve by the toilet first. And know where the main one is, before you need it.',
-    hint: 'Color in the bowl: the flap leaks. Water over the tube: it’s set too high.',
+    idea: 'A toilet that won’t stop running usually has one of two problems. Lift the lid and look. If water’s spilling into the tube in the middle, it’s set too high. If it isn’t, put a few drops of food coloring in the tank and wait ten minutes. Color in the bowl means the rubber flap at the bottom is leaking. For any repair, close the valve by the toilet first. And know where the main one is.',
+    hint: 'Water going into the tube: it’s set too high. If not, and color reaches the bowl: the flap leaks.',
     example: `| 8:00, meter | 5,210.0 gallons
 | Nobody uses any water |
 | 10:00, meter | 5,214.0 gallons
@@ -225,7 +225,7 @@ A space heater is running in a bedroom. Someone plugs in a hair dryer on the sam
           const who = r.pick(NAMES), a = r.pick([20, 30, 40, 50, 60, 80]), c = r.pick([1, 2])
           return {
             scene: { text: [`${who}’s toilet leaks ${a} gallons a day. Water and sewer together cost ${c} cent${c > 1 ? 's' : ''} a gallon.`] }, ask: 'What does the leak cost in a 30-day month, in dollars?', num: dollars(a * 30 * c / 100),
-            slips: [[a * 30 * c, 'That’s in cents. Divide by 100.'], ...(a * 30 * c / 100 !== a * 30 && c > 1 ? [[a * 30, 'That’s the gallons. Now the price.'] as const] : [])], why: `${a} × 30 = ${num(a * 30)} gallons. At ${c} cent${c > 1 ? 's' : ''} each that’s $${num(a * 30 * c / 100)}.`,
+            slips: [[a * 30 * c, 'That’s in cents. Divide by 100.'], ...(a * 30 * c / 100 !== a * 30 && c > 1 ? [[a * 30, 'That’s the gallons. Now the price.'] as const] : [])], why: `${a} × 30 = ${num(a * 30)} gallons. At ${c} cent${c > 1 ? 's' : ''} each that’s ${usd(a * 30 * c / 100)}.`,
           }
         }],
       ],
@@ -239,18 +239,18 @@ A space heater is running in a bedroom. Someone plugs in a hair dryer on the sam
 + Look for color in the bowl
 > Then flush, so the color doesn’t stain the tank.
 @choose colored toilet
-You put blue in the tank. Ten minutes later, nobody has flushed, and the bowl is blue.
+The water in the tank stays well below the tube in the middle. You add blue, and ten minutes later, with no flush, the bowl is blue.
 ? What does that tell you?
 = The flap isn’t sealing
 - The handle has to be replaced ~ Nobody touched it, and water still got through.
 - The pipe to the street is blocked ~ Then the bowl would fill up and stay full.
 - The valve by the floor is closed ~ Then the tank wouldn’t have filled again.
-> The only way from tank to bowl without a flush is past the flap, or over the tube in the middle.
+> Without a flush, water gets to the bowl past the flap or over the top of the tube. It isn’t reaching the tube.
 @choose too-high toilet
-There’s no color in the bowl, but you can see water running into the tube in the middle of the tank.
+The toilet runs all day. You lift the lid, and water is spilling into the tube in the middle of the tank.
 ? What’s the fix?
 = Lower the float
-- Replace the flap at the bottom ~ The water isn’t going that way.
+- Replace the flap at the bottom ~ A leak there lowers the water. This is too high.
 - Open the valve by the floor more ~ It would fill faster, to the same height.
 - Shorten the chain ~ That’s for a handle that won’t flush, or one that holds the flap up.
 > The float decides how high it fills. The water wants to stop an inch or so under the top of the tube.

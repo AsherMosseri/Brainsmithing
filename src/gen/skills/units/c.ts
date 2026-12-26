@@ -131,14 +131,14 @@ You’re alone with someone who’s badly hurt, and you have your phone.
 @order collapse arrest cpr-push
 A grown-up drops to the floor in a shop, and two of you are there. Put these in order.
 ? What comes first?
-+ Tap their shoulder and shout
++ Tap and shout, and look for normal breathing
 + One calls 911 on speaker, and the other goes for the AED
 + Push hard and fast in the center of the chest
 + Use the AED as soon as it’s there
 > No answer and no normal breathing is enough to start. You don’t need to be sure.
 @choose gasps arrest
 Someone has collapsed and doesn’t answer. Every ten seconds or so, they gasp.
-? What does that mean?
+? What do you do?
 = Start CPR, and get 911 called
 - Wait, since they’re still breathing ~ A gasp now and then isn’t breathing.
 - Lay them on their side and watch ~ That’s for someone who’s breathing normally.

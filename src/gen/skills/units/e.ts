@@ -4,8 +4,8 @@
 import { count, good, num, opt, skill, type Unit } from '../../plain/kit.ts'
 import { clock, placesOf, spell } from '../help.ts'
 
-/** Hours from Eastern time, west to east. All four change their clocks on the same days. */
-const US = [['Los Angeles', -3], ['Denver', -2], ['Chicago', -1], ['New York', 0]] as const
+/** Hours from Eastern time, west to east, and minutes in the air to New York: a bit more the other way. All four change their clocks on the same days. */
+const US = [['Los Angeles', -3, [300, 330]], ['Denver', -2, [210, 240]], ['Chicago', -1, [120, 150]], ['New York', 0, [0]]] as const
 /** Hours ahead of UTC, the same all year. */
 const WORLD = [['Tokyo', 9], ['Manila', 8], ['Nairobi', 3], ['Lagos', 1], ['Accra', 0], ['Bogotá', -5]] as const
 const sign = (n: number): string => (n === 0 ? 'UTC' : `UTC${n > 0 ? '+' : '−'}${Math.abs(n)}`)
@@ -44,7 +44,7 @@ export const AROUND: Unit = { title: 'Getting around', skills: [
         const walk = r.pick([4, 5, 6, 8, 10]), every = r.pick([12, 15, 20]), rides = r.pick([14, 18, 23, 27]), due = r.pick([480, 510, 540, 600, 1020, 1080]), last = due - walk - r.int(0, 6), at = r.int(1, 3)
         const buses = Array.from({ length: 5 }, (_, i) => last + (i - at) * every), from = r.pick(STREETS)
         return {
-          scene: { text: [`You have to be there at ${clock(due)}. It’s a ${walk}-minute walk from the stop where you get off.`], rows: [[`Leaves ${from}`, 'Gets there'], ...buses.map((b) => [clock(b - rides), clock(b)])] },
+          scene: { text: [`You have to be there at ${clock(due)}. It’s ${walk === 8 ? 'an' : 'a'} ${walk}-minute walk from the stop where you get off.`], rows: [[`Leaves ${from}`, 'Gets there'], ...buses.map((b) => [clock(b - rides), clock(b)])] },
           ask: `What’s the latest bus you can take from ${from}?`,
           options: buses.map((b) => (b === last ? good(clock(b - rides)) : opt(clock(b - rides), b < last ? 'That one works. There’s a later one that does too.' : b <= due ? `It gets in by ${clock(due)}, and then you still have to walk.` : `It gets in at ${clock(b)}. That’s after ${clock(due)}.`))),
           why: `Take ${walk} minutes off ${clock(due)}, and you have to be off the bus by ${clock(due - walk)}.`,
@@ -134,7 +134,7 @@ You hold a compass in the same hand as a steel pocketknife, and read it.
           }
         }],
         ['flight', (r) => {
-          const west = r.pick(US.slice(0, 3)), air = r.pick([150, 180, 210, 270, 300, 330]), leave = r.pick([420, 480, 540, 600, 780]), east = r.pick([true, false]), gap = -west[1] * 60, land = leave + air + (east ? gap : -gap), [from, to] = east ? [west[0], 'New York'] : ['New York', west[0]]
+          const west = r.pick(US.slice(0, 3)), east = r.pick([true, false]), air = r.pick(west[2]) + (east ? 0 : 30), leave = r.pick([420, 480, 540, 600, 780]), gap = -west[1] * 60, land = leave + air + (east ? gap : -gap), [from, to] = east ? [west[0], 'New York'] : ['New York', west[0]]
           return {
             scene: { rows: [[`Leaves ${from}`, clock(leave)], [`Lands in ${to}`, clock(land)], ['New York', `${-west[1]} hour${west[1] < -1 ? 's' : ''} ahead of ${west[0]}`]] }, ask: 'Each time is by the local clock. How many hours is the flight?', num: count(air / 60, 'hours', placesOf(air / 60)),
             slips: land > leave ? [[(land - leave) / 60, 'That takes one clock from the other as if they agreed.']] : [],

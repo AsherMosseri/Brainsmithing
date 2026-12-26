@@ -60,7 +60,7 @@ A sleeve has melted onto someone’s burned arm.
 @sure electric burn-more
 ? A burn from electricity can be ignored if the mark on the skin is tiny.
 = false
-> Electricity can do harm inside that you can’t see. Even for a small mark, see a doctor.
+> Electricity can do harm inside that you can’t see. Even for a small mark, get medical help.
 @choose runner heat
 It’s a hot day. Someone stops running, staggers, and can’t tell you where they are.
 ? What do you do?
@@ -115,7 +115,7 @@ Someone’s hot, sweaty and a little dizzy, but thinking clearly. You’ve moved
 | 12:09 | Hives, and lips getting bigger
 | 12:10 | Auto-injector in the outer thigh, 911 on speaker
 | 12:12 | Breathing easier. Still waiting for the ambulance.
-> Hives alone might be mild. Hives and swelling lips are more than that.
+> Lips swelling minutes after a food: that’s enough to act on.
 > Better by 12:12 is good news. It isn’t the end of it.`,
     items: `
 @order reaction anaphylaxis pen
@@ -133,7 +133,7 @@ Your friend’s lips are swelling and breathing is getting hard. There’s an au
 = Feeling faint and looking pale
 - Itchy eyes every spring ~ That’s an allergy, but not this kind.
 - One sore red bump where a bee stung ~ That’s the sting itself, staying in one place.
-> More than one part of the body at once is the thing to look for.
+> Trouble breathing is reason enough all by itself. Don’t wait for the others.
 @choose thigh pen
 ? Where does an epinephrine auto-injector go?
 = The outer middle of the thigh
@@ -288,7 +288,7 @@ Someone’s having a seizure on the floor.
 = It happened in a pool
 = A second one starts before they’ve come around
 - They’ve had them before, it took a minute, and they’re fully themselves again ~ Stay a while. This one may not need an ambulance.
-> If you don’t know whether they’ve had one before, call.
+> Call too if they’re hurt or pregnant, or if you don’t know whether they’ve had one before.
 @choose after seizure
 The seizure has stopped. They’re breathing, but sleepy and mixed up.
 ? What do you do?

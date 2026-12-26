@@ -36,7 +36,7 @@ export const CHECK_SKILLS: Checkers = {
   'life.do.route/scale': ({ all }) => { const per = all.includes('half a mile') ? 0.5 : Number(/is (\d+) miles/.exec(all)![1]), inches = Number(/are ([\d.]+) inches/.exec(all)![1]); let d = 0; for (let i = 0; i < inches * 2; i++) d += per / 2; return d },
   'life.do.route/walk': ({ all }) => { const miles = Number(/it’s ([\d.]+) mile/.exec(all)![1]), per = Number(/in (\d+) minutes/.exec(all)![1]); let t = 0; for (let i = 0; i < miles * 2; i++) t += per / 2; return t },
   // Try every bus, and keep the last one that's in time.
-  'life.do.route/last-bus': (q) => { const due = times(q.all)[0], walk = Number(/a (\d+)-minute/.exec(q.all)![1]), ok = q.rows.slice(1).filter((r) => mins(r[1]) + walk <= due); return ok.at(-1)![0] },
+  'life.do.route/last-bus': (q) => { const due = times(q.all)[0], walk = Number(/an? (\d+)-minute/.exec(q.all)![1]), ok = q.rows.slice(1).filter((r) => mins(r[1]) + walk <= due); return ok.at(-1)![0] },
   'life.do.time-zone/gap': (q) => { const h = q.rows.map((r) => { const m = /UTC([+−])?(\d+)?/.exec(r[1])!; return (m[1] === '−' ? -1 : 1) * Number(m[2] ?? 0) }); let n = 0; for (let x = h[1]; x < h[0]; x++) n++; return n },
   // Put both ends on New York's clock.
   'life.do.time-zone/flight': (q) => { const ny = (row: readonly string[]) => mins(row[1]) + (row[0].endsWith('New York') ? 0 : (12 - CITY[row[0].replace(/^(Leaves|Lands in) /, '')]) * 60), [a, b] = q.rows; return ((ny(b) - ny(a) + 1440) % 1440) / 60 },

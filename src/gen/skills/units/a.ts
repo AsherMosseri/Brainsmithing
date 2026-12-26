@@ -7,7 +7,7 @@ import { clock, placesOf } from '../help.ts'
 /** Two things that cook together: the slow one and its minutes, the quick one and its minutes. */
 const PAIRS = [['the rice', 'takes', [35, 40, 45], 'the lentils', 'take', [15, 20, 25]], ['the potatoes', 'take', [45, 50, 55], 'the fish', 'takes', [12, 15, 18]], ['the bread', 'takes', [30, 35, 40], 'the soup', 'takes', [10, 20]], ['the squash', 'takes', [40, 50, 60], 'the green beans', 'take', [6, 8, 10]], ['the beans', 'take', [60, 75, 90], 'the corn', 'takes', [5, 10, 12]]] as const
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
-const DISH = ['A tray of lasagna', 'A pan of enchiladas', 'A vegetable pie', 'A dish of baked ziti', 'A loaf of cornbread'] as const
+const DISH = ['Lasagna', 'Enchiladas', 'Vegetable pie', 'Baked ziti', 'Cornbread'] as const
 const AMOUNT = [['rice', 'cups'], ['flour', 'cups'], ['broth', 'cups'], ['lentils', 'cups'], ['oats', 'cups']] as const
 
 export const COOKING: Unit = { title: 'Cooking', skills: [
@@ -28,7 +28,7 @@ export const COOKING: Unit = { title: 'Cooking', skills: [
           scene: { text: [`${slow.replace('t', 'T')} ${takes} ${long} minutes, and ${quick} ${take} ${short}. You want both ready at the same moment.`] },
           ask: `How many minutes after you start ${slow} do you start ${quick}?`, num: count(long - short, 'minutes'),
           slips: [[short, `That’s how long ${quick} ${take}. Count back from the end.`], [long, `By then ${slow} would be done and getting cold.`], [long + short, 'That’s one after the other. They cook side by side.']],
-          why: `${long} − ${short} = ${long - short}. That’s when there are ${short} minutes to go.`, look: `How many minutes before the end does it have to go on?`,
+          why: `${long} − ${short} = ${long - short}. That’s when there are ${short} minutes to go.`, look: 'How many minutes before the end does the quick one go on?',
         }
       }]],
       choose: [['oven-on', (r) => {
@@ -469,7 +469,7 @@ There are flames inside the oven.
         return {
           scene: { text: [`Leftover ${what} goes in the fridge on ${on}. Leftovers keep for 3 to 4 days, so the longest is 4 days after ${on}.`] }, ask: 'What’s the last day to eat it?', words: [day(4), day(4).slice(0, 3)],
           slips: [[day(3), 'That’s 3 days. It has one more.'], [day(5), 'That’s 5 days, one too many.'], [day(0), 'That’s the day it was made, or a whole week later.']],
-          why: `${on} and 4 days is ${day(4)}. After that, freeze it sooner next time, or let it go.`,
+          why: `${on} and 4 days is ${day(4)}. If you won’t get to it by then, freeze it.`,
         }
       }]],
     },
