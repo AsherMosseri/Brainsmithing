@@ -1,6 +1,6 @@
 # The lesson pages
 
-Fourteen subjects have a page of their own: Java (`docs/java.md`), Spanish (`docs/spanish.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Business (`docs/business.md`), Everyday skills (`docs/skills.md`), Speaking and people (`docs/speaking.md`), Clear thinking (`docs/thinking.md`), Geography (`docs/geography.md`), History (`docs/history.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`), Physics (`docs/physics.md`) and Engineering (`docs/engineering.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has four headings (Languages and computers, Everyday life with five, The world with Geography and History, Science and engineering), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did.
+Seventeen subjects have a page of their own: Spanish (`docs/spanish.md`), Spanish reading (`docs/lectura.md`), Italian (`docs/italian.md`), Java (`docs/java.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Business (`docs/business.md`), Everyday skills (`docs/skills.md`), Speaking and people (`docs/speaking.md`), Clear thinking (`docs/thinking.md`), Geography (`docs/geography.md`), History (`docs/history.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`), Physics (`docs/physics.md`), Engineering (`docs/engineering.md`) and SAT (`docs/sat.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has six headings (Languages with three, Computers with Java and How computers work, Everyday life with five, The world with Geography and History, Science and engineering with four, Tests with SAT), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did.
 
 None of them touches the day's session. No plan reads their cards, no setting turns them on, nothing is locked, and nothing counts days or points.
 
@@ -13,13 +13,14 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `src/ui/lessons/Lessons.tsx`, `Question.tsx` | The page and the screen around a question |
 | `src/ui/lessons/Door.tsx` | Fetches a page the first time it opens |
 | `src/ui/lessons/List.tsx`, `subjects.ts`, `titles.ts` | The Lessons page, its headings with a line for each subject, and every lesson's name |
-| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the twelve plain subjects, all but Java and Spanish, share: how a question is written, made, judged and drawn |
+| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the fifteen plain subjects, all but Java and Spanish, share: how a question is written, made, judged and drawn |
 | `src/ui/plain/lines.ts` | A tree, letters of DNA, equations and a map of districts, in words for a screen reader |
-| `src/gen/plain/subjects.ts` | The little the main file knows of those twelve: names, prefixes, versions |
+| `src/ui/plain/tongue.ts`, `src/ui/italian/tongue.ts`, `src/ui/lectura/tongue.ts` | Which words are Italian or Spanish, for a screen reader |
+| `src/gen/plain/subjects.ts` | The little the main file knows of those fifteen: names, prefixes, versions |
 | `data/lessons/*.json` | What each fact rests on, with the page it was read on. The app doesn't ship it |
 | `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
 
-The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects, 1.2 (0.5) for the sciences, 1.5 (0.5) for Business, Everyday skills, and Speaking and people, and 1.7 (0.6) for Geography, History and Engineering. Money is 103 KB (36 compressed), Clear thinking 136 (50), How computers work 98 (36), Biology 139 (50), Chemistry 122 (44), Physics 121 (41), Business 143 (53), Everyday skills 137 (51), Speaking and people 136 (48), Geography 126 (48), History 115 (45), and Engineering 133 (50), with 21 (8) they share, and the list is 15 (7). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
+The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects, 1.2 (0.5) for the sciences, 1.5 (0.5) for Business, Everyday skills, and Speaking and people, 1.7 (0.6) for Geography, History and Engineering, and 2.0 (0.7) for SAT, Italian and Spanish reading. Money is 103 KB (36 compressed), Clear thinking 136 (50), How computers work 98 (36), Biology 139 (50), Chemistry 122 (44), Physics 121 (41), Business 143 (53), Everyday skills 137 (51), Speaking and people 136 (48), Geography 126 (48), History 115 (45), Engineering 134 (50), SAT 146 (53), Italian 130 (47), and Spanish reading 141 (58), with 22 (9) they share, and the list is 18 (8). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
 
 ## The kinds of question in the plain subjects
 
@@ -80,6 +81,23 @@ Geography (`geo.`), History (`hist.`) and Engineering (`eng.`) are words and tab
 - **A table of two columns with nothing in its first cell** has heads, like a wider one.
 
 A map to look at, or a drawing with arrows for forces, isn't in the kit. The lesson says it in words.
+
+## What SAT, Italian and Spanish reading draw
+
+SAT (`sat.`), Italian (`it.`) and Spanish reading (`es.r.`) are words, tables and a few lines of math, and the words of a table stay whole as in the three before. SAT has bar charts in one lesson (`sat.numbers`), and a line in small print on whose trademark it is (`note` in `plainScreen`). Two things are new:
+
+- **A text to read** (`es.r.`, where every row has one cell) isn't a table. It's paragraphs in the reading font, with a line down the side. One lesson has a row right across a table (`es.r.food`).
+- **Words in another language.** On these two pages what's between backticks is a word, in italics, and not code. It's marked `lang="es"` or `lang="it"`, and so are whole cells, questions, choices and the box to type in, where that can be told.
+
+| Marked | By what |
+|---|---|
+| Spanish reading: its texts and tables, and what's between backticks | They're always Spanish |
+| Spanish reading: a question, its choices | `src/gen/lectura/tongue.ts` |
+| Italian: a word between backticks | Italian, unless something says Spanish: a letter like ñ or á, "Spanish" just before it, its column, or the list in `src/ui/italian/tongue.ts` |
+| Italian: a cell with no backticks | Only if it's sure: an article in front, a verb, a word off the menu |
+| What's typed | What the question asks for |
+
+A new Spanish word in an Italian lesson, with no letter or word near it that says so, goes on that list. What isn't marked: the names of the lessons and units, what's told as steps are put in order, a cell with two languages in it ("nono, ninth"), and syllables ("te-LE-fo-no").
 
 ## How a question is written
 

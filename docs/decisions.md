@@ -1123,3 +1123,25 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **352. What hasn't been seen.** Nobody has looked at the three on a real phone or heard them with a real screen reader, and their browser tests were written without being run. How they fit is worked out from the markup and from measured lengths (`src/ui/plain/scenes.test.tsx`).
 
 **353. No lesson opens with one long paragraph.** An idea of up to 80 words was ten lines on a phone. It's the same wall the trick pages had (decision 342). Every page's idea, in Lessons, English and spelling, is now set in short paragraphs of whole sentences, about 28 words each (`src/ui/format.ts`). The words stay as they were.
+
+## SAT, Italian, Spanish reading
+
+**354. The three are pages like Geography's, 24 skills each, on the same kit.** Nothing in the daily session reads them, and nothing in the engine changed. `sat.`, `it.` and `es.r.` aren't on the list of skills at 0.90, so their cards come back at 0.85, and FOLD_VERSION stays 14. The plan said no cards for the SAT, because a skill a day would bring too many reviews to a session. These are asked only on their own page, when it's opened.
+
+**355. The Lessons page has six headings.** "Languages and computers" would have held five, so it's two now: Spanish, Spanish reading and Italian, then Java and How computers work. SAT has "Tests" to itself, at the end of the page. It's neither a science nor everyday life, and first place would have made it look like the point of the rest. Nothing folds away, as before.
+
+**356. Spanish reading's skills are `es.r.`, and Spanish's are `es.g.`.** Each is told by those five letters everywhere, never by `es.` alone: the log, Stats, the planner, versions and half-done sittings. A test holds them apart. Its page is `/spanish-reading`, and its code is under `lectura`.
+
+**357. Italian and Spanish words are marked as such, where that can be told.** A screen reader read them as English. On these two pages what stands between backticks is a word in italics, and no longer looks like code. In Italian the two languages stand between the same marks, so a word is Italian unless its letters, its column, the words before it or a short list say Spanish. What can't be told is left alone. `docs/lessons.md` says what that is.
+
+**358. A text in Spanish reading looks like a text.** The kit keeps it in rows of one cell, and drew a box with lines across it. It's paragraphs in the reading font now, and a screen reader isn't told about a table. Menus and timetables are still tables.
+
+**359. The SAT page promises no score.** Its questions have never been tried on thousands of people, so a percent here says nothing about one. It has no clock, and no question is from a real test or made to look like one. How the test is built is told only from its makers' own pages, as read in December 2026. The line on the trademark is in small print under the page's first sentences.
+
+**360. A typed Italian answer is right with its accent, without it, or with the other one.** The reason always shows the word as it's written. The judge these pages share can't say "right, and watch the accent", as Spanish does, so an accent is never the point of a typed answer.
+
+**361. Nothing people really say is called wrong.** "Il mio fratello" is common in Tuscany, "a me mi piace" belongs to speech, and "voglio un caffè" is good grammar, only blunt. Each is told so, or isn't asked about. The Spanish is Latin American, Mexico first, with no "vosotros" and no "vos".
+
+**362. In Spanish reading the questions are in English for four units and mostly in Spanish for two.** Reasons and hints stay in English all the way. A text has 110 words at most. In all three subjects an idea has 60 at most, where the kit allows 80.
+
+**363. What hasn't been seen.** Nobody has looked at the three on a real phone or heard them with a real screen reader, and their browser tests were written without being run. How they fit is worked out from the markup and from measured lengths. Nobody who grew up with Italian or Spanish has read them yet.

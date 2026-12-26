@@ -13,20 +13,21 @@ import { ENTER_CHECKS } from '../play/keys.ts'
 import { coded } from './coded.tsx'
 import { SceneView } from './Scene.tsx'
 import { ORDINAL, toldOf } from './told.ts'
+import { useTongue, type Lang } from './tongue.ts'
 
 const HINTS = ['The idea', 'Where to look']
 const DO: Partial<Record<Kind, string>> = { wrong: 'Choose the line.', all: 'Choose every one that fits.', order: 'Press them in order. Press one again to take it back.', sure: 'True or false, and how sure are you?' }
 
 export function Question({ page, ...props }: QuestionProps<Kind, Answer> & { page: PlainPage }) {
-  const { s } = props, p = page.sit.problemNow(s)
+  const { s } = props, p = page.sit.problemNow(s), tongue = useTongue(), { ask, ...said } = tongue?.whole(p) ?? {}, words = (x: string) => coded(x, tongue)
   return (
-    <QuestionFrame {...props} sit={page.sit} ask={coded(p.ask)} strange="" text={coded} keys={null} hintName={(i) => HINTS[i]}
-      onKey={(key, f) => pressed(p, key, f)} end={<Over p={p} s={s} />}
+    <QuestionFrame {...props} sit={page.sit} ask={ask ? <span lang={ask}>{coded(p.ask, tongue, ask)}</span> : words(p.ask)} strange="" text={words} keys={null} hintName={(i) => HINTS[i]}
+      onKey={(key, f) => pressed(p, key, f)} end={<Over p={p} s={s} said={said} words={words} />}
       body={(f) => (
         <div className="pn">
           <SceneView scene={p.scene} label="What the question is about" of={p.skill} />
           {DO[p.kind] && <p className="pn-do">{DO[p.kind]}</p>}
-          <Answering p={p} {...f} />
+          <Answering p={p} said={said} words={words} {...f} />
         </div>
       )} />
   )
@@ -48,15 +49,17 @@ function pressed(p: Problem, key: string, f: Fill<Answer>): boolean {
   return false
 }
 
-type Fills = Fill<Answer> & { p: Problem }
-function Answering({ p, a, over, type, onEnter }: Fills) {
+/** What's all in another language, and how a line with some of it in is set. */
+interface Said { said: { options?: Lang; typed?: Lang }; words: (x: string) => ReactNode }
+type Fills = Fill<Answer> & Said & { p: Problem }
+function Answering({ p, a, over, type, onEnter, said, words }: Fills) {
   if (p.kind === 'number' || p.kind === 'word') {
-    const unit = p.num?.unit ?? '', before = unit === '$', box = <Blank label={p.num ? `Your answer${unit ? `, in ${before ? 'dollars' : unit === '%' ? 'percent' : unit}` : ''}` : 'Your answer'} value={a.typed} readOnly={over} onChange={(typed) => type({ typed })} onEnter={onEnter} most={60} />
+    const unit = p.num?.unit ?? '', before = unit === '$', box = <Blank label={p.num ? `Your answer${unit ? `, in ${before ? 'dollars' : unit === '%' ? 'percent' : unit}` : ''}` : 'Your answer'} value={a.typed} readOnly={over} onChange={(typed) => type({ typed })} onEnter={onEnter} lang={said.typed} most={60} />
     return <p className="pn-type">{before && <span aria-hidden="true">$</span>}{box}{unit && !before && <span aria-hidden="true">{unit}</span>}</p>
   }
   return (
     <>
-      <Options p={p} a={a} over={over} onPick={(i) => type(press(p, a, i))} />
+      <Options p={p} a={a} over={over} said={said} words={words} onPick={(i) => type(press(p, a, i))} />
       {p.kind === 'order' && <Told p={p} picks={a.picks} />}
       {p.kind === 'sure' && (
         <>
@@ -79,7 +82,7 @@ function Told({ p, picks }: { p: Problem; picks: readonly number[] }) {
   return <p className="visually-hidden" role="status">{told}</p>
 }
 /** The choices, the lines, or the steps with their numbers. Once it's over, what's right and what was picked say so with a sign and in words, not by color alone. */
-function Options({ p, a, over, onPick }: { p: Problem; a: Answer; over: boolean; onPick: (i: number) => void }) {
+function Options({ p, a, over, said, words, onPick }: Said & { p: Problem; a: Answer; over: boolean; onPick: (i: number) => void }) {
   const steps = p.kind === 'order', lines = p.kind === 'wrong'
   const mark = (i: number): ReactNode => {
     if (!over || steps) return null
@@ -93,7 +96,7 @@ function Options({ p, a, over, onPick }: { p: Problem; a: Answer; over: boolean;
         return (
           <button key={i} type="button" className="secondary" aria-pressed={at >= 0} aria-disabled={over || undefined} {...enter(p, a, over, at >= 0)} onClick={() => { if (!over) onPick(i) }}>
             {(steps || lines) && <span className="pn-n" aria-hidden="true">{steps ? (at < 0 ? '' : at + 1) : i + 1}</span>}
-            <span className="pn-o">{coded(o.text)}{steps && at >= 0 && <span className="visually-hidden">, {ORDINAL[at]}</span>}</span>{mark(i)}
+            <span className="pn-o">{said.options ? <span lang={said.options}>{words(o.text)}</span> : words(o.text)}{steps && at >= 0 && <span className="visually-hidden">, {ORDINAL[at]}</span>}</span>{mark(i)}
           </button>
         )
       })}
@@ -102,16 +105,16 @@ function Options({ p, a, over, onPick }: { p: Problem; a: Answer; over: boolean;
 }
 
 /** Right, or what is, and why. */
-function Over({ p, s }: { p: Problem; s: Sitting }) {
+function Over({ p, s, said, words }: Said & { p: Problem; s: Sitting }) {
   const right = s.now.done === 'right'
   return (
     <>
       <RightNow now={s.now} />
-      {!right && (p.kind === 'number' || p.kind === 'word') && <p className="pn-key"><span className="jv-label">Answer</span> <strong>{p.num ? numText(p.num) : keyText(p)}</strong></p>}
-      {!right && p.kind === 'order' && <><p className="jv-label">In order</p><ol className="pn-ordered">{rightPicks(p).map((i) => <li key={i}>{coded(p.options[i].text)}</li>)}</ol></>}
+      {!right && (p.kind === 'number' || p.kind === 'word') && <p className="pn-key"><span className="jv-label">Answer</span> <strong lang={said.typed}>{p.num ? numText(p.num) : keyText(p)}</strong></p>}
+      {!right && p.kind === 'order' && <><p className="jv-label">In order</p><ol className="pn-ordered">{rightPicks(p).map((i) => <li key={i} lang={said.options}>{words(p.options[i].text)}</li>)}</ol></>}
       {p.kind === 'sure' && <p className="slip">It’s {p.options[0].right ? 'true' : 'false'}.</p>}
-      {p.then && <><p className="jv-label">What happens</p><p className="pn-text">{coded(p.then)}</p></>}
-      <p className="slip">{coded(p.why)}</p>
+      {p.then && <><p className="jv-label">What happens</p><p className="pn-text">{words(p.then)}</p></>}
+      <p className="slip">{words(p.why)}</p>
     </>
   )
 }

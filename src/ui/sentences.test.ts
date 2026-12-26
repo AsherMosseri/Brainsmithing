@@ -3,8 +3,11 @@ import { mathById } from '../gen/math/index.ts'
 import { loadStories } from '../gen/math/story.ts'
 import { ENGINEERING } from '../gen/engineering/index.ts'
 import { HISTORY } from '../gen/history/index.ts'
+import { ITALIAN } from '../gen/italian/index.ts'
+import { LECTURA } from '../gen/lectura/index.ts'
 import { MONEY } from '../gen/money/index.ts'
 import { PHYSICS } from '../gen/physics/index.ts'
+import { SAT } from '../gen/sat/index.ts'
 import { paragraphs, sentences } from './format.ts'
 
 it('sets an explanation one sentence to a line, and leaves the math whole', () => {
@@ -25,7 +28,7 @@ it('splits every math idea into lines short enough to read at a glance', async (
 
 it('keeps a paragraph to a few lines, with every sentence whole and in order', () => {
   expect(sentences('Read the U.S. Constitution. Ask Dr. Lee. “It fell.” Why? (See 2.) Then go.')).toEqual(['Read the U.S. Constitution.', 'Ask Dr. Lee.', '“It fell.”', 'Why?', '(See 2.)', 'Then go.'])
-  for (const s of [MONEY, HISTORY, PHYSICS, ENGINEERING].flatMap((b) => b.units.flatMap((u) => u.skills))) {
+  for (const s of [MONEY, HISTORY, PHYSICS, ENGINEERING, SAT, ITALIAN, LECTURA].flatMap((b) => b.units.flatMap((u) => u.skills))) {
     const ps = paragraphs(s.idea)
     expect(ps.join(' '), s.id).toBe(s.idea)
     for (const p of ps) expect(p.split(' ').length, `${s.id}: ${p}`).toBeLessThanOrEqual(36)

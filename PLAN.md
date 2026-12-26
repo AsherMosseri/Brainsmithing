@@ -755,7 +755,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 ### Languages (phase 3)
 From the Spanish and Italian research for this learner's profile.
 
-**In the app now (D271 to D285):** 56 skills of Spanish grammar and everyday talk in 12 units, on a page of their own, typed, judged on the device and reviewed with the same scheduler, with the app's own conjugator. How it works is in `docs/spanish.md`. What follows is still the plan for the rest: placement, vocabulary, reading, listening, speaking, AP and Italian.
+**In the app now (D271 to D285):** 56 skills of Spanish grammar and everyday talk in 12 units, on a page of their own, typed, judged on the device and reviewed with the same scheduler, with the app's own conjugator. How it works is in `docs/spanish.md`. Spanish reading and Italian have a page of 24 skills each (D354; `docs/lectura.md`, `docs/italian.md`). What follows is still the plan for the rest: placement, more vocabulary, longer reading, listening, speaking, AP and more Italian.
 
 **AP Spanish changed.** AP Spanish Language and Culture was revised for 2026–27, with a new digital exam:
 - a presentation of a project the student researches (20%): 3 minutes to prepare and 3 to present. The topic comes out in January of the exam year, and a project reference is due at the end of April;
@@ -1242,7 +1242,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - English writing tasks, including real-life emails. They get the free code checks (word range, greeting and sign-off, the rubric as a self-check list) plus self-rating. Haiku feedback joins in phase 5, the same way as Spanish.
 - Trivia, riddles, the 8 brain games, puzzles and logic, math H/M items, spelling.
 
-**Phase 3:** Spanish rebuild and Italian through Spanish: conjugator, vocabulary generators, listening, speaking, audio. A first part, the conjugator and a page of grammar in sentences, is in the app already (D271).
+**Phase 3:** Spanish rebuild and Italian through Spanish: conjugator, vocabulary generators, listening, speaking, audio. A first part, the conjugator and a page of grammar in sentences, is in the app already (D271). So are a page of short texts and everyday words in Spanish, and a page of Italian from zero (D354). Neither has sound yet.
 
 **Phase 4:**
 - School calendar sync.
@@ -1250,7 +1250,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - AP social-science prep, geography and history. A first part, a page of 24 lessons each for geography and history, is in the app already (D345). Maps to look at, flags, and practice in the exam's own format aren't in it.
 - Engineering. A first part, a page of 24 lessons, is in the app already (D345). It isn't aligned to a course, and statics worked out bar by bar isn't in it.
 - How computers work. A first part, a page of 24 lessons, is in the app already (D299).
-- SAT/PSAT.
+- SAT/PSAT. A first part, a page of 24 lessons, is in the app already (D354). It has no practice test, no scores and no clock, and its deep dives aren't in it.
 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key.
 
@@ -1572,3 +1572,10 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D347: A map of districts is read out a row at a time, and these three keep the words of a table whole.
 - D352: Nobody has seen these three on a real phone, and their browser tests were written without being run.
 - D353: A lesson's idea is set in short paragraphs, on every page.
+- D354: SAT, Italian and Spanish reading have a page each, on the same kit and outside the daily session. FOLD_VERSION stays 14.
+- D355: The Lessons page has six headings: Languages, Computers, Everyday life, The world, Science and engineering, Tests.
+- D356: Spanish reading's skills are `es.r.*`, apart from Spanish's `es.g.*` everywhere.
+- D357: Italian and Spanish words are marked as such for a screen reader, where that can be told.
+- D358: A text in Spanish reading is set as a text, and not as a table.
+- D359: The SAT page promises no score, copies no question, and says whose trademark SAT is.
+- D363: Nobody has seen these three on a real phone, and their browser tests were written without being run.

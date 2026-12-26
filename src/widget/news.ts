@@ -8,6 +8,9 @@ import type { Screen } from '../app/router.ts'
 export interface NewsLine { date: string; title: string; detail: string; screen: Screen; about: readonly string[] }
 
 export const NEWS_LINES: readonly NewsLine[] = [
+  { date: '2026-12-26', title: 'Italian', detail: 'From hello to a menu, by way of Spanish', screen: 'italian', about: ['Italian'] },
+  { date: '2026-12-26', title: 'Spanish reading', detail: 'Short texts, and 300 everyday words to read them with', screen: 'spanish-reading', about: ['Spanish reading'] },
+  { date: '2026-12-26', title: 'SAT', detail: 'Reading, writing and math, a skill at a time', screen: 'sat', about: ['SAT'] },
   { date: '2026-12-26', title: 'Geography', detail: 'Maps, people, borders, cities, trade and climate', screen: 'geography', about: ['Geography'] },
   { date: '2026-12-26', title: 'History', detail: 'How one thing led to another, from farms to the web', screen: 'history', about: ['History'] },
   { date: '2026-12-26', title: 'Engineering', detail: 'Choosing, measuring and building, and why things break', screen: 'engineering', about: ['Engineering'] },

@@ -12,5 +12,5 @@ function Sure() {
   const lines = sureLines(useDerived())
   return lines.length > 0 && <div className="pn-tally">{lines.map((x) => <p key={x}>{x}</p>)}</div>
 }
-const Thinking = plainScreen('thinking', 'How to weigh what you’re told, and what you tell yourself. The people, studies and pages in it are made up, unless it says otherwise.', plainPage('thinking', THINKING), Sure)
+const Thinking = plainScreen('thinking', 'How to weigh what you’re told, and what you tell yourself. The people, studies and pages in it are made up, unless it says otherwise.', plainPage('thinking', THINKING), { Extra: Sure })
 export default Thinking

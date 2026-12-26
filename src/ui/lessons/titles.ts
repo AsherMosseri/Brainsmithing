@@ -397,4 +397,76 @@ reliable|Chains, spares and checklists
 weight|Weight and balance
 cost|Making one or a thousand
 honest|When something isn’t right`),
+  sat: read('sat.', `test|How the test is built
+work|Pace, skip, guess, check
+words|The word that fits
+purpose|What a text is for
+two-texts|Two texts side by side
+main|The whole of it, or one corner?
+evidence|The fact that backs the claim
+numbers|The number that backs the claim
+infer|Finish the argument
+ends|Where one sentence ends
+inside|Marks inside a sentence
+verbs|A verb and its owner
+pronouns|What does “it” point to?
+transitions|The word that links
+notes|Notes put to a goal
+linear|A start and a step
+systems|Two facts at once
+functions|What goes in, what comes out
+quadratics|One curve, written three ways
+growth|Growth that multiplies
+ratios|Let the units steer
+percents|A percent of what?
+data|Middles, spreads and chances
+shapes|Find the right length`),
+  italian: read('it.', `c-g|C, g and sc
+gn-gli|Gn and gli
+double|Double letters
+stress|Where the beat falls
+endings|Nación, nazione
+starts|Harina, farina
+insides|Puerta, porta
+false-friends|Words that trick you
+hello|Hello, please, thanks
+article|Il, lo, la
+plural|One and more
+family|Family, and what’s yours
+be-have|Essere and avere
+regular|Parlo, prendo, dormo
+going|Vado, faccio, vengo
+want|Voglio, posso, devo, so
+ask|Asking
+clock|Numbers, time and days
+cafe|At the table
+way|Asking the way
+like|Mi piace, mi piacciono
+past-have|Ho mangiato
+past-be|È arrivata
+read|Signs, messages, a menu`),
+  'spanish-reading': read('es.r.', `gist|Get the gist first
+cognates|Words you already half know
+false-friends|False friends
+signs|Signs that tell you what to do
+food|Food and the kitchen
+house|Around the house
+town|Getting around
+money|Money and shopping
+who|Who does it?
+pronouns|What does “lo” stand for?
+numbers|Numbers, times and prices
+little-words|Words that turn it around
+body|The body and the doctor
+weather|The weather
+work|School and work
+feelings|Feelings
+tech|Phones and computers
+pasts|The scene and what happened
+first|What came first?
+guess|A word you don’t know
+implied|What it doesn’t say
+opinion|Fact or opinion?
+tone|Tone
+whole|A longer text, start to end`),
 } as const

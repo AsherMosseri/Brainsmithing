@@ -9,9 +9,15 @@ export interface Subject { screen: Screen & keyof typeof TITLES; name: string; l
 /** The list under its headings. A new subject is one more line here, and its titles in titles.ts. */
 export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
   {
-    title: 'Languages and computers', of: [
-      { screen: 'java', name: 'Java', line: 'Writing Java from the first line, with robot code at the end.' },
+    title: 'Languages', of: [
       { screen: 'spanish', name: 'Spanish', line: 'Grammar you use: whole sentences to type.' },
+      { screen: 'spanish-reading', name: 'Spanish reading', line: 'Short texts in Spanish, and the words they’re made of.' },
+      { screen: 'italian', name: 'Italian', line: 'From hello to a menu, leaning on the Spanish you know.' },
+    ],
+  },
+  {
+    title: 'Computers', of: [
+      { screen: 'java', name: 'Java', line: 'Writing Java from the first line, with robot code at the end.' },
       { screen: 'computers', name: 'How computers work', line: 'From ones and zeros to web pages, passwords and AI.' },
     ],
   },
@@ -36,6 +42,11 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
       { screen: 'chemistry', name: 'Chemistry', line: 'What things are made of, why they react, and how soap works.' },
       { screen: 'physics', name: 'Physics', line: 'Why things move, float, heat up, ring and light up.' },
       { screen: 'engineering', name: 'Engineering', line: 'Pick, measure, build and test, and why things break.' },
+    ],
+  },
+  {
+    title: 'Tests', of: [
+      { screen: 'sat', name: 'SAT', line: 'Reading, writing and math for the test, a skill at a time.' },
     ],
   },
 ]

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { headingOf, scan } from './helpers'
-import { EARLIER, give, giveRight, PEOPLE, questionOf, SCIENCE, sittingOf, SUBJECTS, WORLD, wrongTo, type Subject } from './lessons-answers'
+import { EARLIER, give, giveRight, LANGS, PEOPLE, questionOf, SCIENCE, sittingOf, SUBJECTS, WORLD, wrongTo, type Subject } from './lessons-answers'
 
 // The Lessons page, and the plain subjects, Money and the rest, opened
 // from it: a lesson started at phone size with a wrong answer and right ones,
@@ -13,7 +13,7 @@ const check = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
 const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
 /** The list, in its order. */
-const NAMES = ['Java', 'Spanish', 'How computers work', 'Money', 'Business', 'Everyday skills', 'Speaking and people', 'Clear thinking', 'Geography', 'History', 'Biology', 'Chemistry', 'Physics', 'Engineering']
+const NAMES = ['Spanish', 'Spanish reading', 'Italian', 'Java', 'How computers work', 'Money', 'Business', 'Everyday skills', 'Speaking and people', 'Clear thinking', 'Geography', 'History', 'Biology', 'Chemistry', 'Physics', 'Engineering', 'SAT']
 const subject = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 async function open(page: Page, x: Subject) {
@@ -31,7 +31,7 @@ async function begin(page: Page, x: Subject) {
 }
 
 test('not there on the first day, by address either', async ({ page }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(120_000)
   await page.goto('/')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(lessons(page)).toHaveCount(0)
@@ -45,14 +45,14 @@ test('not there on the first day, by address either', async ({ page }) => {
 test.describe('at phone size', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
 
-  test('Lessons lists the fourteen under four headings, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
-    test.setTimeout(90_000)
+  test('Lessons lists the seventeen under six headings, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
+    test.setTimeout(120_000)
     await afterASession(page, MONDAY(17))
     await expect(subject(page, 'Java')).toHaveCount(0)
     await expect(subject(page, 'Spanish')).toHaveCount(0)
     await lessons(page).click()
     await expect(page.locator('.jv-subject')).toHaveText(NAMES)
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Languages and computers', 'Everyday life', 'The world', 'Science and engineering'])
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Languages', 'Computers', 'Everyday life', 'The world', 'Science and engineering', 'Tests'])
     for (const [screen, title] of [['java', 'Making a variable'], ['spanish', 'Hablo, comes, vive'], ...SUBJECTS.map((x) => [x.screen, x.bank.skills[0].title])]) await expect(page.locator(`#ls-${screen}-up`)).toHaveText(`Next: ${title}`)
     for (const name of NAMES) {
       await subject(page, name).click()
@@ -115,8 +115,8 @@ test.describe('at phone size', () => {
   }
 })
 
-test('all twelve open with no network, judge an answer there, and carry on after a reload', async ({ page, context }) => {
-  test.setTimeout(480_000)
+test('all fifteen open with no network, judge an answer there, and carry on after a reload', async ({ page, context }) => {
+  test.setTimeout(600_000)
   await page.goto('/')
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state)).toBe('activated')
   await page.reload()
@@ -200,11 +200,12 @@ for (const c of [
       }
       expect(seen.size).toBeGreaterThanOrEqual(6)
     })
-    for (const x of [...SCIENCE, ...PEOPLE, ...WORLD]) test(`${x.name}: a lesson starts, and what it draws fits and passes axe`, async ({ page }) => {
+    for (const x of [...SCIENCE, ...PEOPLE, ...WORLD, ...LANGS]) test(`${x.name}: a lesson starts, and what it draws fits and passes axe`, async ({ page }) => {
       test.setTimeout(180_000)
       const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }
       await afterASession(page, MONDAY(17))
       await open(page, x)
+      if (x.screen === 'sat') await expect(page.getByText('SAT is a trademark of the College Board, which isn’t connected with this page.')).toBeVisible()
       await look(x.name)
       for (const title of x.drawn) {
         await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
@@ -213,6 +214,7 @@ for (const c of [
         // Nothing in its box needs scrolling at this size.
         for (const box of await page.locator('.pn-pre').all()) expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth), title).toBeLessThanOrEqual(0)
         for (const table of await page.locator('.pn-rows').all()) expect(await table.evaluate((e) => e.getBoundingClientRect().width - e.parentElement!.getBoundingClientRect().width), title).toBeLessThanOrEqual(0.5)
+        for (const text of await page.locator('.pn-read').all()) { await expect(text.locator('p').first()).toHaveAttribute('lang', 'es'); expect(await text.evaluate((e) => e.scrollWidth - e.clientWidth), title).toBeLessThanOrEqual(0) }
         await page.goto(`/${x.screen}`)
         await expect(headingOf(page)).toHaveText(x.name)
       }

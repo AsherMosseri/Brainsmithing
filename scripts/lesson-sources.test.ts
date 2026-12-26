@@ -7,8 +7,11 @@ import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { ENGINEERING } from '../src/gen/engineering/index.ts'
 import { GEOGRAPHY } from '../src/gen/geography/index.ts'
 import { HISTORY } from '../src/gen/history/index.ts'
+import { ITALIAN } from '../src/gen/italian/index.ts'
+import { LECTURA } from '../src/gen/lectura/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
 import { PHYSICS } from '../src/gen/physics/index.ts'
+import { SAT } from '../src/gen/sat/index.ts'
 import { SKILLS } from '../src/gen/skills/index.ts'
 import { SPEAKING } from '../src/gen/speaking/index.ts'
 import { THINKING } from '../src/gen/thinking/index.ts'
@@ -16,7 +19,7 @@ import { THINKING } from '../src/gen/thinking/index.ts'
 interface Facts { read: string; facts: Record<string, { says: string; pages: string[] }> }
 const factsOf = (name: string) => JSON.parse(readFileSync(new URL(`../data/lessons/${name}.json`, import.meta.url), 'utf8')) as Facts
 
-describe.each([['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS], ['biology', BIOLOGY], ['chemistry', CHEMISTRY], ['physics', PHYSICS], ['business', BUSINESS], ['skills', SKILLS], ['speaking', SPEAKING], ['geography', GEOGRAPHY], ['history', HISTORY], ['engineering', ENGINEERING]] as const)('%s', (name, bank) => {
+describe.each([['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS], ['biology', BIOLOGY], ['chemistry', CHEMISTRY], ['physics', PHYSICS], ['business', BUSINESS], ['skills', SKILLS], ['speaking', SPEAKING], ['geography', GEOGRAPHY], ['history', HISTORY], ['engineering', ENGINEERING], ['sat', SAT], ['italian', ITALIAN], ['lectura', LECTURA]] as const)('%s', (name, bank) => {
   const { read, facts } = factsOf(name)
   it('has a source for every fact a lesson or a question names, and none that nothing names', () => {
     const named = new Set<string>()

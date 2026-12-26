@@ -40,6 +40,7 @@ const money = () => import('../money/Money.tsx'), thinking = () => import('../th
 const biology = () => import('../biology/Biology.tsx'), chemistry = () => import('../chemistry/Chemistry.tsx'), physics = () => import('../physics/Physics.tsx')
 const business = () => import('../business/Business.tsx'), skills = () => import('../skills/Skills.tsx'), speaking = () => import('../speaking/Speaking.tsx')
 const geography = () => import('../geography/Geography.tsx'), history = () => import('../history/History.tsx'), engineering = () => import('../engineering/Engineering.tsx')
+const sat = () => import('../sat/Sat.tsx'), italian = () => import('../italian/Italian.tsx'), lectura = () => import('../lectura/Lectura.tsx')
 export const JavaScreen = () => <Door name="Java" load={java} />
 export const SpanishScreen = () => <Door name="Spanish" load={spanish} />
 export const LessonsScreen = () => <Door name="Lessons" load={lessons} />
@@ -55,3 +56,6 @@ export const SpeakingScreen = () => <Door name="Speaking and people" load={speak
 export const GeographyScreen = () => <Door name="Geography" load={geography} />
 export const HistoryScreen = () => <Door name="History" load={history} />
 export const EngineeringScreen = () => <Door name="Engineering" load={engineering} />
+export const SatScreen = () => <Door name="SAT" load={sat} />
+export const ItalianScreen = () => <Door name="Italian" load={italian} />
+export const SpanishReadingScreen = () => <Door name="Spanish reading" load={lectura} />

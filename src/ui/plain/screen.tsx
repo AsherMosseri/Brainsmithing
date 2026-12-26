@@ -11,14 +11,17 @@ import type { QuestionProps } from '../lessons/Question.tsx'
 import { coded } from './coded.tsx'
 import { Example } from './Example.tsx'
 import { Question } from './Question.tsx'
+import { Tongues, type Tongue } from './tongue.ts'
 import './plain.css'
 
 export const questionFor = (page: PlainPage) => function PlainQuestion(props: QuestionProps<Kind, Answer>) { return <Question {...props} page={page} /> }
-export function plainScreen(screen: Plain['screen'], lead: string, page: PlainPage, Extra?: ComponentType): ComponentType {
+/** What a page may have besides: more under Practice, a line in small print, and which of its words are in another language. */
+interface More { Extra?: ComponentType; note?: string; tongue?: Tongue }
+export function plainScreen(screen: Plain['screen'], lead: string, page: PlainPage, { Extra, note, tongue }: More = {}): ComponentType {
   const { name } = PLAIN.find((s) => s.screen === screen)!
   const on = {
     screen, name, lead, units: page.bank.units, sitting: page.course.sitting, skillOf: page.bank.skillOf, cat: page.cat, sit: page.sit, Question: questionFor(page), Example,
-    idea: coded, checks: 'Three questions. Get them right and the lesson is done.', ...(Extra ? { Extra } : {}),
+    idea: (x: string) => coded(x, tongue), checks: 'Three questions. Get them right and the lesson is done.', ...(Extra ? { Extra } : {}), ...(note ? { note } : {}),
   }
-  return function PlainLessons() { return <LessonsPage on={on} /> }
+  return function PlainLessons() { return <Tongues.Provider value={tongue ?? null}><LessonsPage on={on} /></Tongues.Provider> }
 }

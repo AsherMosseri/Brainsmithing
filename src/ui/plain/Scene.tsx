@@ -5,14 +5,15 @@ import { DiagramView } from '../../diagram/Diagram.tsx'
 import type { Scene } from '../../gen/plain/kit.ts'
 import { coded } from './coded.tsx'
 import { held, linedUp, lineSaid, mapSaid, treeSaid } from './lines.ts'
+import { useTongue } from './tongue.ts'
 
-/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. The subjects about people, and Geography, History and Engineering, keep the words of a wide table whole, and Geography's lines are maps of districts. */
+/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. The subjects about people, Geography, History and Engineering, and SAT, Italian and Spanish reading keep the words of a wide table whole. Geography's lines are maps of districts, and a column of its own in Spanish reading is a text to read. */
 export function SceneView({ scene, label, of }: { scene: Scene; label: string; of: string }) {
-  const { text, rows, code, chart } = scene, science = of.startsWith('sci.'), whole = /^(biz|life|geo|hist|eng)\./.test(of)
+  const { text, rows, code, chart } = scene, science = of.startsWith('sci.'), whole = /^(biz|life|geo|hist|eng|sat|it|es\.r)\./.test(of), tongue = useTongue()
   return (
     <>
-      {text?.map((x) => <p key={x} className="pn-text">{coded(x)}</p>)}
-      {rows && <Rows rows={rows} label={label} as={science ? ' pn-snug' : whole ? ' pn-whole' : ''} />}
+      {text?.map((x) => <p key={x} className="pn-text">{coded(x, tongue)}</p>)}
+      {rows && (of.startsWith('es.r.') && rows.every((r) => r.length === 1) ? <Read rows={rows} label={label} /> : <Rows rows={rows} label={label} as={science ? ' pn-snug' : whole ? ' pn-whole' : ''} />)}
       {code && (science ? <Lines code={code} /> : of.startsWith('geo.') ? <Lines code={code} says={mapSaid(code)} /> : <pre className="pn-pre">{code.join('\n')}</pre>)}
       {chart && <div className="figure"><DiagramView diagram={chart} /></div>}
     </>
@@ -27,13 +28,19 @@ function Lines({ code, says = code.map(lineSaid) }: { code: readonly string[]; s
     </pre>
   )
 }
+/** A sign, a message or a story, a short paragraph to a row. */
+function Read({ rows, label }: { rows: readonly (readonly string[])[]; label: string }) {
+  const tongue = useTongue()
+  return <div className="pn-read" role="group" aria-label={label}>{rows.map(([x], i) => <p key={i} lang={tongue?.cell(rows, i, 0)}>{coded(x, tongue)}</p>)}</div>
+}
 /** Rows of two are a name and what goes with it. With more, or with nothing in its first cell, the first row is the heads of the columns. A row of one cell is a line of its own, right across. */
 function Rows({ rows, label, as }: { rows: readonly (readonly string[])[]; label: string; as: string }) {
-  const headed = rows[0].length > 2 || rows[0][0] === '', body = headed ? rows.slice(1) : rows, across = Math.max(...rows.map((r) => r.length))
+  const headed = rows[0].length > 2 || rows[0][0] === '', body = headed ? rows.slice(1) : rows, across = Math.max(...rows.map((r) => r.length)), tongue = useTongue()
+  const lang = (r: number, c: number) => tongue?.cell(rows, r, c), from = headed ? 1 : 0
   return (
     <table className={headed ? `pn-rows pn-headed${as}` : 'pn-rows'} aria-label={label}>
-      {headed && <thead><tr>{rows[0].map((c, i) => (c ? <th key={i} scope="col">{held(c)}</th> : <td key={i} />))}</tr></thead>}
-      <tbody>{body.map((r, i) => <tr key={i}>{r.length === 1 ? <td colSpan={across > 1 ? across : undefined}>{coded(r[0])}</td> : r.map((c, n) => (n ? <td key={n}>{coded(c)}</td> : <th key={n} scope="row">{held(c)}</th>))}</tr>)}</tbody>
+      {headed && <thead><tr>{rows[0].map((c, i) => (c ? <th key={i} scope="col" lang={lang(0, i)}>{held(c)}</th> : <td key={i} />))}</tr></thead>}
+      <tbody>{body.map((r, i) => <tr key={i}>{r.length === 1 ? <td colSpan={across > 1 ? across : undefined} lang={lang(i + from, 0)}>{coded(r[0], tongue, lang(i + from, 0))}</td> : r.map((c, n) => (n ? <td key={n} lang={lang(i + from, n)}>{coded(c, tongue, lang(i + from, n))}</td> : <th key={n} scope="row" lang={lang(i + from, 0)}>{held(c)}</th>))}</tr>)}</tbody>
     </table>
   )
 }

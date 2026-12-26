@@ -12,6 +12,12 @@
 .pn-line { display: block; position: relative; }
 .pn-pre:not(.pn-set) > .pn-line { padding-left: 1.5em; text-indent: -1.5em; }
 
+/* Italian or Spanish in a line of English. */
+.pn-in { font-style: italic; }
+/* A text to read, in Spanish reading. */
+.pn-read { max-width: 34em; padding-left: 14px; border-left: 2px solid var(--line); font-family: var(--font-read); font-size: 1.15rem; line-height: 1.6; overflow-wrap: break-word; }
+.pn-read p + p { margin-top: 8px; }
+
 /* A pay slip, a receipt, a source card. */
 .pn-rows { width: 100%; max-width: 30em; background: var(--surface); border: 1px solid var(--line); border-collapse: collapse; }
 .pn-rows :is(th, td) { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }

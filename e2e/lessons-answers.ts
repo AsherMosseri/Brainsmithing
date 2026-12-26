@@ -6,9 +6,12 @@ import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { ENGINEERING } from '../src/gen/engineering/index.ts'
 import { GEOGRAPHY } from '../src/gen/geography/index.ts'
 import { HISTORY } from '../src/gen/history/index.ts'
+import { ITALIAN } from '../src/gen/italian/index.ts'
+import { LECTURA } from '../src/gen/lectura/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
 import { PHYSICS } from '../src/gen/physics/index.ts'
 import { keyAnswer, SURE, type Answer, type Bank, type Problem } from '../src/gen/plain/problem.ts'
+import { SAT } from '../src/gen/sat/index.ts'
 import { SKILLS } from '../src/gen/skills/index.ts'
 import { SPEAKING } from '../src/gen/speaking/index.ts'
 import { THINKING } from '../src/gen/thinking/index.ts'
@@ -37,7 +40,13 @@ export const WORLD = [
   { screen: 'history', name: 'History', bank: HISTORY, drawn: ['Three revolutions, one idea', 'Why factories, and why there', 'Courts, crowds and laws'] },
   { screen: 'engineering', name: 'Engineering', bank: ENGINEERING, drawn: ['A table for choosing', 'Fitting a motor to a job', 'When something isn’t right'] },
 ] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]
-export const SUBJECTS = [...EARLIER, ...SCIENCE, ...PEOPLE, ...WORLD]
+/** `drawn` has a long word in two columns, lines of math, the widest tables of three, and texts to read. */
+export const LANGS = [
+  { screen: 'sat', name: 'SAT', bank: SAT, drawn: ['The word that fits', 'The number that backs the claim', 'Let the units steer'] },
+  { screen: 'italian', name: 'Italian', bank: ITALIAN, drawn: ['Il, lo, la', 'Gn and gli', 'Hello, please, thanks'] },
+  { screen: 'spanish-reading', name: 'Spanish reading', bank: LECTURA, drawn: ['Signs that tell you what to do', 'Numbers, times and prices', 'A longer text, start to end'] },
+] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]
+export const SUBJECTS = [...EARLIER, ...SCIENCE, ...PEOPLE, ...WORLD, ...LANGS]
 export type Subject = (typeof SUBJECTS)[number]
 
 /** The subject's sitting on screen, as the device keeps it. Only one is half done in these tests. */

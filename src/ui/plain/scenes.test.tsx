@@ -1,5 +1,5 @@
-// The scenes of the sciences, of the subjects about people, and of Geography,
-// History and Engineering, as a phone draws them. No browser: the markup, the lengths that have to
+// The scenes of the sciences, of the subjects about people, of Geography,
+// History and Engineering, and of SAT, Italian and Spanish reading, as a phone draws them. No browser: the markup, the lengths that have to
 // fit in 262 px (a 320 px phone less its margins and the box's own), and where a
 // chart puts its words.
 
@@ -15,15 +15,21 @@ import { COMPUTERS } from '../../gen/computers/index.ts'
 import { ENGINEERING } from '../../gen/engineering/index.ts'
 import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
+import { ITALIAN } from '../../gen/italian/index.ts'
+import { LECTURA } from '../../gen/lectura/index.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
 import type { Scene } from '../../gen/plain/kit.ts'
 import { kindsOf, type Bank } from '../../gen/plain/problem.ts'
+import { SAT } from '../../gen/sat/index.ts'
 import { SKILLS } from '../../gen/skills/index.ts'
 import { SPEAKING } from '../../gen/speaking/index.ts'
 import { THINKING } from '../../gen/thinking/index.ts'
 import { held, linedUp, lineSaid, mapSaid, treeSaid } from './lines.ts'
+import { ITALIAN_TONGUE } from '../italian/tongue.ts'
+import { LECTURA_TONGUE } from '../lectura/tongue.ts'
 import { SceneView } from './Scene.tsx'
+import { Tongues } from './tongue.ts'
 
 const TIMES = 40
 /** Every scene a bank shows: each example, each written question, and each made one 40 times. */
@@ -31,8 +37,8 @@ const scenes = (bank: Bank): { of: string; scene: Scene }[] => bank.skills.flatM
   { of: s.id, scene: s.example.scene },
   ...kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * TIMES }, (_, i) => ({ of: s.id, scene: bank.problem(s.id, k, i).scene }))),
 ])
-const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
-const draw = (x: { of: string; scene: Scene }) => renderToStaticMarkup(<SceneView {...x} label="It" />)
+const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), LANGS = [SAT, ITALIAN, LECTURA].flatMap(scenes), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
+const draw = (x: { of: string; scene: Scene }) => renderToStaticMarkup(<Tongues.Provider value={x.of.startsWith('it.') ? ITALIAN_TONGUE : x.of.startsWith('es.r.') ? LECTURA_TONGUE : null}><SceneView {...x} label="It" /></Tongues.Provider>)
 /** 15.2 px letters, 0.6 of that wide in a fixed-width face, a hair more in some. */
 const ACROSS = Math.floor(262 / (15.2 * 0.62))
 
@@ -115,7 +121,7 @@ describe('a map of districts', () => {
 })
 
 describe('a chart', () => {
-  it.each([['the sciences', SCIENCE, 20], ['Geography and Engineering', WORLD, 20]] as const)('in %s has every word inside it at a phone’s width, none on another, and says what it shows', (_, from, many) => {
+  it.each([['the sciences', SCIENCE, 20], ['Geography and Engineering', WORLD, 20], ['SAT', LANGS, 20]] as const)('in %s has every word inside it at a phone’s width, none on another, and says what it shows', (_, from, many) => {
     const charts = from.filter((x) => x.scene.chart)
     expect(charts.length).toBeGreaterThan(many)
     for (const x of charts) {
@@ -130,21 +136,23 @@ describe('a chart', () => {
   })
 })
 
-describe('the subjects about people, and Geography, History and Engineering', () => {
-  const tables = [...PEOPLE, ...WORLD].flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: draw({ of, scene }) }] : []))
-  const longest = (cells: readonly string[]) => Math.max(...cells.flatMap((c) => c.split(/[\s-]+/)).map((w) => w.length))
+describe('the subjects about people, Geography, History and Engineering, and SAT, Italian and Spanish reading', () => {
+  /** Spanish reading's texts aren't tables. */
+  const reads = ({ of, scene }: { of: string; scene: Scene }) => of.startsWith('es.r.') && scene.rows?.every((r) => r.length === 1) === true
+  const tables = [...PEOPLE, ...WORLD, ...LANGS].filter((x) => !reads(x)).flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: draw({ of, scene }) }] : []))
+  const longest = (cells: readonly string[]) => Math.max(...cells.flatMap((c) => c.replaceAll('`', '').split(/[\s-]+/)).map((w) => w.length))
   /** The markup's rows, each cell as its tag, what it says of itself, and its words. */
-  const read = (html: string) => html.split('<tr>').slice(1).map((r) => [...r.matchAll(/<(th|td)([^>]*)>(.*?)<\/\1>/g)].map((m) => ({ tag: m[1] + m[2], says: m[3].replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>') })))
+  const read = (html: string) => html.split('<tr>').slice(1).map((r) => [...r.matchAll(/<(th|td)([^>]*)>(.*?)<\/\1>/g)].map((m) => ({ tag: (m[1] + m[2]).replace(/ lang="\w+"/, ''), says: m[3].replace(/<span( lang="\w+")? class="pn-in">(.*?)<\/span>/g, '$2').replace(/<code class="pn-code">(.*?)<\/code>/g, '$1').replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>') })))
   it('have no word in what’s told that’s wider than a phone, and those about people nothing to draw', () => {
     expect(tables.length).toBeGreaterThan(3000)
     for (const { of, scene } of PEOPLE) expect(scene.code ?? scene.chart, of).toBeUndefined()
-    for (const { of, scene } of [...PEOPLE, ...WORLD]) { for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
+    for (const { of, scene } of [...PEOPLE, ...WORLD, ...LANGS]) { for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
   })
   it('show a receipt, a message or a timetable whole and in order, with a name on every row and a head on every column', () => {
     for (const { of, rows, html } of tables) {
       expect(html, of).toMatch(/^(<p.*<\/p>)?<table class="pn-rows( pn-headed pn-whole)?" aria-label="It">/s)
       const cells = read(html), headed = html.includes('<thead>'), wide = Math.max(...rows.map((r) => r.length))
-      expect(cells.map((r) => r.map((c) => c.says)), of).toEqual(rows)
+      expect(cells.map((r) => r.map((c) => c.says)), of).toEqual(rows.map((r) => r.map((c) => c.replaceAll('`', ''))))
       expect(headed, of).toBe(wide > 2 || rows[0][0] === '')
       cells.forEach((r, i) => {
         if (headed && i === 0) for (const c of r) expect(c.tag, of).toBe(c.says ? 'th scope="col"' : 'td')
@@ -153,15 +161,26 @@ describe('the subjects about people, and Geography, History and Engineering', ()
         else { expect(r, of).toHaveLength(wide); expect(r.map((c) => c.tag), of).toEqual(['th scope="row"', ...r.slice(1).map(() => 'td')]); expect(r[0].says, of).not.toBe('') }
       })
     }
-    expect(new Set(tables.filter((t) => t.html.includes('colSpan')).map((t) => t.of))).toEqual(new Set(['life.do.water']))
+    expect(new Set(tables.filter((t) => t.html.includes('colSpan')).map((t) => t.of))).toEqual(new Set(['life.do.water', 'es.r.food']))
+  })
+  it('set a text in Spanish as a text: a paragraph to a row, whole and in order, and said in Spanish', () => {
+    const texts = LANGS.filter(reads)
+    expect(texts.length).toBeGreaterThan(1000); expect(new Set(texts.map((x) => x.of)).size).toBeGreaterThan(20)
+    for (const x of texts) {
+      const html = draw(x)
+      expect(html, x.of).not.toContain('<table')
+      const [, inside] = /<div class="pn-read" role="group" aria-label="It">(.*)<\/div>$/s.exec(html)!, ps = [...inside.matchAll(/<p lang="es">(.*?)<\/p>/g)].map((m) => m[1].replace(/<span lang="es" class="pn-in">(.*?)<\/span>/g, '$1'))
+      expect(ps, x.of).toEqual(x.scene.rows!.map(([c]) => renderToStaticMarkup(<>{c.replaceAll('`', '')}</>)))
+      expect(20 + 9 * longest(x.scene.rows!.flat()), x.of).toBeLessThanOrEqual(286)
+    }
   })
   it('split no word to fit the narrowest phone, but for a file’s name', () => {
     // 286 px across, about 7.5 px a letter, and 20 px of padding a column. A table of two gives the first 42%.
     for (const { of, rows } of tables) {
       const wide = rows[0].length, where = `${of}: ${rows[0].join()}`
       expect(wide, where).toBeLessThanOrEqual(4)
-      if (wide > 2) expect(rows[0].reduce((n, _, c) => n + 20 + 7.5 * longest(rows.map((r) => r[c])), 0), where).toBeLessThanOrEqual(286)
-      if (wide === 2) { expect(20 + 7.5 * longest(rows.map((r) => r[0])), where).toBeLessThanOrEqual(286 * 0.42); expect(20 + 7.5 * longest(rows.map((r) => (r[1] ?? '').replace(/\S*_\S*/g, ''))), where).toBeLessThanOrEqual(286 * 0.58) }
+      if (wide > 2) expect(rows[0].reduce((n, _, c) => n + 20 + 7.5 * longest(rows.flatMap((r) => (r.length === 1 ? [] : [r[c]]))), 0), where).toBeLessThanOrEqual(286)
+      if (wide === 2) { expect(20 + 7.5 * longest(rows.flatMap((r) => (r.length === 1 ? [] : [r[0]]))), where).toBeLessThanOrEqual(286 * 0.42); expect(20 + 7.5 * longest(rows.map((r) => (r[1] ?? '').replace(/\S*_\S*/g, ''))), where).toBeLessThanOrEqual(286 * 0.58) }
     }
   })
 })

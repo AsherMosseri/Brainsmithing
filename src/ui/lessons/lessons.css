@@ -29,6 +29,7 @@
 .jv-two .secondary { min-height: 54px; padding: 4px 8px; }
 .jv.tight .jv-two .secondary { min-height: 44px; }
 .jv-under { max-width: 34em; color: var(--mute); font-size: .92rem; }
+.jv-note { margin-top: 10px; }
 
 /* ---------- the question: the visible part of the screen, whatever the keyboard takes ---------- */
 .jv-scroll { flex: 1 1 0; min-height: 0; margin: 0 -16px; padding: 4px 16px 16px; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 12px 0; }

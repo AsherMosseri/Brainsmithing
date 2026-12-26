@@ -1,10 +1,10 @@
-// The twelve pages' screens, drawn. No browser: what can be read off the markup,
+// The fifteen pages' screens, drawn. No browser: what can be read off the markup,
 // which is the words, the names of the controls and what's switched on. Typing
 // and pressing are in e2e/lessons.spec.ts.
 
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Booted } from '../../app/boot.ts'
@@ -17,10 +17,13 @@ import { COMPUTERS } from '../../gen/computers/index.ts'
 import { ENGINEERING } from '../../gen/engineering/index.ts'
 import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
+import { ITALIAN } from '../../gen/italian/index.ts'
+import { LECTURA } from '../../gen/lectura/index.ts'
 import type { Kind } from '../../gen/plain/kit.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
 import { keyAnswer, keyText, SURE } from '../../gen/plain/problem.ts'
+import { SAT } from '../../gen/sat/index.ts'
 import { SKILLS } from '../../gen/skills/index.ts'
 import { SPEAKING } from '../../gen/speaking/index.ts'
 import { THINKING } from '../../gen/thinking/index.ts'
@@ -37,14 +40,20 @@ import { Ctx } from '../ctx.tsx'
 import Engineering from '../engineering/Engineering.tsx'
 import Geography from '../geography/Geography.tsx'
 import History from '../history/History.tsx'
+import Italian from '../italian/Italian.tsx'
+import { ITALIAN_TONGUE } from '../italian/tongue.ts'
+import Lectura from '../lectura/Lectura.tsx'
+import { LECTURA_TONGUE } from '../lectura/tongue.ts'
 import Money from '../money/Money.tsx'
 import Physics from '../physics/Physics.tsx'
+import Sat from '../sat/Sat.tsx'
 import Skills from '../skills/Skills.tsx'
 import Speaking from '../speaking/Speaking.tsx'
 import Thinking from '../thinking/Thinking.tsx'
 import { ENTER_CHECKS } from '../play/keys.ts'
 import { questionFor } from './screen.tsx'
 import { toldOf } from './told.ts'
+import { Tongues, type Tongue } from './tongue.ts'
 
 vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
 
@@ -57,12 +66,15 @@ const nothing = () => undefined, TOOK: Took = { ms: 1, vis: true, inp: 'pad' }
 const draw = (what: ReactNode) => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'money', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}>{what}</Ctx.Provider>)
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ')
 const flat = (s: string) => s.replace(/[\s`]+/g, '')
-const PAGES = [
+const PAGES: { Page: ComponentType; x: PlainPage; tongue?: Tongue }[] = [
   { Page: Money, x: plainPage('money', MONEY) }, { Page: Thinking, x: plainPage('thinking', THINKING) }, { Page: Computers, x: plainPage('computers', COMPUTERS) },
   { Page: Biology, x: plainPage('biology', BIOLOGY) }, { Page: Chemistry, x: plainPage('chemistry', CHEMISTRY) }, { Page: Physics, x: plainPage('physics', PHYSICS) },
   { Page: Business, x: plainPage('business', BUSINESS) }, { Page: Skills, x: plainPage('skills', SKILLS) }, { Page: Speaking, x: plainPage('speaking', SPEAKING) },
   { Page: Geography, x: plainPage('geography', GEOGRAPHY) }, { Page: History, x: plainPage('history', HISTORY) }, { Page: Engineering, x: plainPage('engineering', ENGINEERING) },
+  { Page: Sat, x: plainPage('sat', SAT) }, { Page: Italian, x: plainPage('italian', ITALIAN), tongue: ITALIAN_TONGUE }, { Page: Lectura, x: plainPage('spanish-reading', LECTURA), tongue: LECTURA_TONGUE },
 ]
+/** A page's question, as its page draws it. */
+function asked(x: PlainPage, tongue: Tongue | null = null) { const Q = questionFor(x); return (props: ComponentProps<typeof Q>) => <Tongues.Provider value={tongue}><Q {...props} /></Tongues.Provider> }
 const LOUD = /streak|\blevel (up|\d)|great job|well done|awesome|—/i
 
 function on(x: PlainPage, id: string, kind: Kind, seed: number): Sitting {
@@ -93,12 +105,13 @@ describe('the pages', () => {
   })
   it('Money says which year its numbers are for', () => { expect(words(draw(<Money />))).toContain('for 2026') })
   it('Everyday skills says that its first aid is practice', () => { expect(words(draw(<Skills />))).toContain('The first aid is practice, not certification.') })
+  it('SAT says whose trademark it is, in small print', () => { expect(draw(<Sat />)).toContain('<p class="jv-under jv-note">SAT is a trademark of the College Board, which isn’t connected with this page.</p>'); expect(draw(<Money />)).not.toContain('jv-note') })
 })
 
 describe('a question', () => {
   it('of every kind in every skill: the ask, what it’s about, somewhere to answer, and Check off until there’s something', () => {
-    for (const { x } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) for (let seed = 0; seed < Math.min(4, s.bank[k]!.length); seed++) {
-      const Q = questionFor(x), st = on(x, s.id, k, seed), p = x.sit.problemNow(st), where = `${s.id} ${k} ${seed}`
+    for (const { x, tongue } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) for (let seed = 0; seed < Math.min(4, s.bank[k]!.length); seed++) {
+      const Q = asked(x, tongue), st = on(x, s.id, k, seed), p = x.sit.problemNow(st), where = `${s.id} ${k} ${seed}`
       const html = draw(<Q s={st} title="Practice" again={false} unkept={false} onChange={nothing} onStop={nothing} onNext={nothing} />), text = flat(words(html))
       sound(html, where)
       expect(text, where).toContain(flat(p.ask))
@@ -110,8 +123,8 @@ describe('a question', () => {
     }
   }, 60_000)
   it('hands Enter to Check on what’s picked, once there’s nothing left to pick, and on nothing else', () => {
-    for (const { x } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) {
-      const Q = questionFor(x), st = on(x, s.id, k, 0), p = x.sit.problemNow(st), key = keyAnswer(p), where = `${s.id} ${k}`
+    for (const { x, tongue } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) {
+      const Q = asked(x, tongue), st = on(x, s.id, k, 0), p = x.sit.problemNow(st), key = keyAnswer(p), where = `${s.id} ${k}`
       const buttons = (y: Sitting) => [...draw(<Q s={y} title="Practice" again={false} unkept={false} onChange={nothing} onStop={nothing} onNext={nothing} />).matchAll(/<button[^>]*>/g)].map(([b]) => b)
       const takes = (y: Sitting) => buttons(y).filter((b) => b.includes(ENTER_CHECKS))
       const full = x.sit.typing(st, key), picked = key.picks.length + (key.sure === undefined ? 0 : 1)
@@ -126,8 +139,8 @@ describe('a question', () => {
     expect(toldOf(steps, [2, 0, 1], [2, 1])).toBe('Taken back. The order now: first, Close it; second, Read it.'); expect(toldOf(steps, [1], [])).toBe('Taken back. No step is in order yet.'); expect(toldOf(steps, [1], [1])).toBe('')
   })
   it('once it’s over: the answer and why, whether it went right or was shown', () => {
-    for (const { x } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) {
-      const Q = questionFor(x), st = on(x, s.id, k, 1), p = x.sit.problemNow(st), where = `${s.id} ${k}`
+    for (const { x, tongue } of PAGES) for (const s of x.bank.skills) for (const k of x.course.kindsOf(s)) {
+      const Q = asked(x, tongue), st = on(x, s.id, k, 1), p = x.sit.problemNow(st), where = `${s.id} ${k}`
       const right = x.sit.check(x.sit.typing(st, keyAnswer(p)), TOOK), shown = x.sit.showMe(st, TOOK)
       expect(right.now.done, where).toBe('right')
       for (const y of [right, shown]) {

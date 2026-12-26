@@ -23,6 +23,8 @@ export interface Lessons<K extends string, S extends Skilled, P, A> {
   name: string
   /** What the page is, in two sentences. */
   lead: string
+  /** A line in small print under that. */
+  note?: string
   units: readonly { title: string; skills: readonly S[] }[]
   sitting: number
   skillOf: (id: string) => S | undefined
@@ -110,6 +112,7 @@ function Page<K extends string, S extends Skilled, P, A>({ x, unkept, onSkill, o
       <div className="sess-head"><button type="button" className="quiet" onClick={onHome}>Today<Hint k="Esc" /></button></div>
       <Ask on={x.name}>{x.name}</Ask>
       <p className="lead">{x.lead}</p>
+      {x.note && <p className="jv-under jv-note">{x.note}</p>}
       <Unkept on={unkept} />
       <section className="section" aria-labelledby="jv-next">
         <h2 id="jv-next">Next</h2>
