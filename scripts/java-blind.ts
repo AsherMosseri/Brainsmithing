@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path'
 import { answerText } from '../src/gen/java/judge.ts'
 import { kindsOf, problem, shows, UNITS } from '../src/gen/java/index.ts'
 import type { Kind } from '../src/gen/java/kit.ts'
-import { filled, keyAnswer, textOf, usedBy, type Problem } from '../src/gen/java/program.ts'
+import { filled, isLong, keyAnswer, textOf, usedBy, type Problem } from '../src/gen/java/program.ts'
 
 const [out, keys, seed = '1'] = process.argv.slice(2)
 if (!out || !keys || resolve(out) === resolve(keys)) { console.error('Say where the packets go, and another folder for the key.'); process.exit(1) }
@@ -19,7 +19,7 @@ const DO: Record<Kind, string> = { blank: 'Fill in the blank.', order: 'Put the 
 
 function asked(p: Problem): string {
   const { draft } = p, lines = (p.kind === 'order' ? p.start : p.lines.map((_, i) => i)).map((i) => textOf(p.lines[i], '______'))
-  return [`${DO[p.kind]} ${draft.ask}`, ...(draft.given && (draft.level ?? 'body') === 'body' ? [`Already there: ${draft.given}`] : []), fence(lines), ...(draft.beside ? ['Another class, already written:', fence(draft.beside.split('\n'))] : [])].join('\n\n')
+  return [`${isLong(p) ? 'Write the lines.' : DO[p.kind]} ${draft.ask}`, ...(draft.told ? [`${draft.toldBy ?? 'What Java said'}:`, fence(draft.told.split('\n'))] : []), ...(draft.given && (draft.level ?? 'body') === 'body' ? [`Already there: ${draft.given}`] : []), fence(lines), ...(draft.parts ?? []).flatMap((x) => [`${x.title}:`, fence(x.code.split('\n'))]), ...(draft.beside ? ['Another class, already written:', fence(draft.beside.split('\n'))] : [])].join('\n\n')
 }
 let problems = 0
 UNITS.forEach((u, n) => {

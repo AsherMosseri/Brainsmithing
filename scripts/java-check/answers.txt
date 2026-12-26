@@ -2,7 +2,7 @@
 # to each: right, slip, form, beyond or miss (docs/java.md). Read by answers.ts.
 #
 # "## skill kind seed" names the question. Each line under it is a verdict and what
-# was typed, with ⌫ for nothing at all. A lesson that's changed can give a seed
+# was typed, with ⌫ for nothing at all and ⏎ for a new line. A lesson that's changed can give a seed
 # other numbers: then change the answers under it too.
 
 ## variable blank 0
@@ -3179,3 +3179,691 @@ miss int total;
 miss total = 0;
 miss final int total = 0;
 slip integer total = 0;
+## whole-decide write 0
+right if (age < 8) {⏎  return 24;⏎}⏎if (age <= 17) {⏎  return 3;⏎}⏎return 9;
+right if (age < 8) return 24;⏎else if (age < 18) return 3;⏎else return 9;
+right if (age > 17) {⏎return 9;⏎}⏎if (age >= 8) {⏎return 3;⏎}⏎return 24;
+right int cost = 9;⏎if (age < 18) { cost = 3; }⏎if (age < 8) { cost = 24; }⏎return cost;
+right return age < 8 ? 24 : age <= 17 ? 3 : 9;
+right if (age < 8) {⏎  return 24;⏎} else if (age >= 8 && age <= 17) {⏎  return 3;⏎} else {⏎  return 9;⏎}
+miss if (age < 8) {⏎  return 24;⏎}⏎if (age < 17) {⏎  return 3;⏎}⏎return 9;
+miss if (age <= 8) {⏎  return 24;⏎}⏎if (age <= 17) {⏎  return 3;⏎}⏎return 9;
+miss if (age < 8) {⏎  return 24;⏎}⏎if (age >= 8 && age <= 17) {⏎  return 3;⏎}⏎if (age > 17) {⏎  return 9;⏎}
+miss if (age <= 17) {⏎  return 3;⏎}⏎if (age < 8) {⏎  return 24;⏎}⏎return 9;
+miss System.out.println(24);
+miss return 24;
+slip if (age < 8) {⏎  return 24⏎}⏎if (age <= 17) {⏎  return 3;⏎}⏎return 9;
+slip if (age < 8) {⏎  return 24;⏎if (age <= 17) {⏎  return 3;⏎}⏎return 9;
+slip if (age < 8) {⏎  return 24;⏎}⏎if (age <= 17) {⏎  return 3;⏎}⏎return 9;⏎}
+slip static int ticket(int age) {⏎  if (age < 8) {⏎    return 24;⏎  }⏎  if (age <= 17) {⏎    return 3;⏎  }⏎  return 9;⏎}
+slip if (Age < 8) {⏎  return 24;⏎}⏎if (age <= 17) {⏎  return 3;⏎}⏎return 9;
+## whole-decide write 1
+right int toA = Math.abs(goal - a);⏎int toB = Math.abs(goal - b);⏎if (toB < toA) {⏎  return b;⏎}⏎return a;
+right if (Math.abs(a - goal) <= Math.abs(b - goal)) {⏎  return a;⏎} else {⏎  return b;⏎}
+right int x = goal - a;⏎if (x < 0) { x = -x; }⏎int y = goal - b;⏎if (y < 0) { y = -y; }⏎return y < x ? b : a;
+miss if (goal - a <= goal - b) {⏎  return a;⏎}⏎return b;
+miss if (Math.abs(goal - a) < Math.abs(goal - b)) {⏎  return a;⏎}⏎return b;
+miss if (a < b) { return a; }⏎return b;
+miss int toA = Math.abs(goal - a);⏎int toB = Math.abs(goal - b);⏎if (toB < toA) {⏎  return toB;⏎}⏎return toA;
+slip int toA = math.abs(goal - a);⏎int toB = Math.abs(goal - b);⏎if (toB < toA) { return b; }⏎return a;
+## whole-decide fix 1
+right return 5;
+right else { return 5; }
+right   return 5;
+miss if (total < 37) return 5;
+miss return 0;
+slip return 5
+## whole-count write 0
+right int count = 0;⏎for (int x : xs) {⏎  if (x < 10) { count++; }⏎}⏎return count;
+right int count = 0;⏎for (int i = 0; i < xs.length; i++) {⏎  if (xs[i] < 10) {⏎    count = count + 1;⏎  }⏎}⏎return count;
+right int n = 0;⏎for (int x : xs) if (x < 10) n++;⏎return n;
+right int left = xs.length;⏎for (int x : xs) {⏎  if (x >= 10) { left--; }⏎}⏎return left;
+right int i = 0;⏎int count = 0;⏎while (i < xs.length) {⏎  if (xs[i] < 10) { count += 1; }⏎  i++;⏎}⏎return count;
+miss int count = 0;⏎for (int x : xs) {⏎  if (x <= 10) { count++; }⏎}⏎return count;
+miss int count = 0;⏎for (int x : xs) {⏎  if (x < 10) { count += x; }⏎}⏎return count;
+miss int count = 0;⏎for (int x : xs) {⏎  if (x < 10) { count++; }⏎  return count;⏎}
+miss int count = 0;⏎for (int i = 1; i < xs.length; i++) {⏎  if (xs[i] < 10) { count++; }⏎}⏎return count;
+miss int count = 0;⏎for (int i = 0; i <= xs.length; i++) {⏎  if (xs[i] < 10) { count++; }⏎}⏎return count;
+miss for (int x : xs) {⏎  int count = 0;⏎  if (x < 10) { count++; }⏎}⏎return count;
+miss int count = 0;⏎for (int i = 0; i < xs.length; i++) {⏎  if (i < 10) { count++; }⏎}⏎return count;
+miss int count = 0;⏎int i = 0;⏎while (i < xs.length) {⏎  if (xs[i] < 10) { count++; }⏎}⏎return count;
+miss int count = 0;⏎for (int x : xs) {⏎  if (x < 10) { count++; }⏎}⏎System.out.println(count);
+slip int count = 0;⏎for (int x : xs) {⏎  if (x < 10) { count++; }⏎return count;
+slip int count = 0;⏎for (int x : xs) {⏎  if (x < 10) { count++ }⏎}⏎return count;
+slip int count = 0⏎for (int x : xs) {⏎  if (x < 10) { count++; }⏎}⏎return count;
+beyond return (int) Arrays.stream(xs).filter(x -> x < 10).count();
+## whole-count write 2
+right if (scores.length == 0) {⏎  return 0;⏎}⏎double sum = 0;⏎for (int x : scores) {⏎  sum += x;⏎}⏎return sum / scores.length;
+right int sum = 0;⏎for (int s : scores) { sum += s; }⏎if (scores.length == 0) return 0;⏎return (double) sum / scores.length;
+right int sum = 0;⏎for (int s : scores) { sum += s; }⏎return scores.length == 0 ? 0 : sum * 1.0 / scores.length;
+miss int sum = 0;⏎for (int s : scores) { sum += s; }⏎return sum / scores.length;
+miss double sum = 0;⏎for (int s : scores) { sum += s; }⏎return sum / scores.length;
+miss if (scores.length == 0) { return 0; }⏎int sum = 0;⏎for (int s : scores) { sum += s; }⏎return (double) (sum / scores.length);
+miss double sum = 0;⏎for (int x : scores) { sum += x; }⏎return sum;
+## whole-count fix 0
+right if (x > 22) { count++; }
+right if (x > 22) count++;
+right if (x > 22) { count += 1; }
+miss if (x > 22) { return count; }
+miss if (x >= 22) { count++; }
+miss count++;
+slip if (x > 22) { count++ }
+## whole-best write 0
+right int best = xs[0];⏎for (int x : xs) {⏎  if (x > best) { best = x; }⏎}⏎return best;
+right int best = Integer.MIN_VALUE;⏎for (int x : xs) {⏎  best = Math.max(best, x);⏎}⏎return best;
+right int at = 0;⏎for (int i = 1; i < xs.length; i++) {⏎  if (xs[i] > xs[at]) at = i;⏎}⏎return xs[at];
+right Arrays.sort(xs);⏎return xs[xs.length - 1];
+miss int best = 0;⏎for (int x : xs) {⏎  if (x > best) { best = x; }⏎}⏎return best;
+miss int best = xs[0];⏎for (int x : xs) {⏎  if (x < best) { best = x; }⏎}⏎return best;
+miss int best = xs[0];⏎for (int i = 1; i < xs.length; i++) {⏎  if (xs[i] > best) { best = i; }⏎}⏎return best;
+miss int best = xs[0];⏎for (int i = 0; i < xs.length - 1; i++) {⏎  if (xs[i] > xs[i + 1]) { best = xs[i]; }⏎}⏎return best;
+beyond return Arrays.stream(xs).max().getAsInt();
+## whole-best write 1
+right int at = 0;⏎for (int i = 1; i < xs.length; i++) {⏎  if (xs[i] < xs[at]) { at = i; }⏎}⏎return at;
+right int low = xs[0];⏎int at = 0;⏎for (int i = 0; i < xs.length; i++) {⏎  if (xs[i] < low) {⏎    low = xs[i];⏎    at = i;⏎  }⏎}⏎return at;
+miss int at = 0;⏎for (int i = 1; i < xs.length; i++) {⏎  if (xs[i] <= xs[at]) { at = i; }⏎}⏎return at;
+miss int at = 0;⏎for (int i = 1; i < xs.length; i++) {⏎  if (xs[i] < at) { at = i; }⏎}⏎return at;
+miss int low = xs[0];⏎for (int x : xs) { if (x < low) { low = x; } }⏎return low;
+## whole-every write 0
+right for (int x : xs) {⏎  if (x <= 26) { return false; }⏎}⏎return true;
+right boolean all = true;⏎for (int x : xs) {⏎  if (x <= 26) { all = false; }⏎}⏎return all;
+right for (int x : xs) {⏎  if (!(x > 26)) {⏎    return false;⏎  }⏎}⏎return true;
+right int bad = 0;⏎for (int x : xs) { if (x <= 26) bad++; }⏎return bad == 0;
+miss for (int x : xs) {⏎  if (x > 26) { return true; }⏎}⏎return false;
+miss for (int x : xs) {⏎  if (x <= 26) { return false; } else { return true; }⏎}⏎return true;
+miss for (int x : xs) {⏎  if (x < 26) { return false; }⏎}⏎return true;
+miss boolean all = true;⏎for (int x : xs) {⏎  all = x > 26;⏎}⏎return all;
+miss for (int x : xs) {⏎  if (x <= 26) { return false; }⏎}
+## whole-every write 1
+right for (String s : words) {⏎  if (s.equals("spare")) { return true; }⏎}⏎return false;
+right for (int i = 0; i < words.size(); i++) {⏎  if ("spare".equals(words.get(i))) return true;⏎}⏎return false;
+right return words.contains("spare");
+miss for (String s : words) {⏎  if (s == "spare") { return true; }⏎}⏎return false;
+miss for (String s : words) {⏎  if (s.contains("spare")) { return true; }⏎}⏎return false;
+miss for (int i = 0; i < words.length; i++) {⏎  if (words.get(i).equals("spare")) { return true; }⏎}⏎return false;
+## whole-list write 0
+right ArrayList<Integer> out = new ArrayList<>();⏎for (int x : xs) {⏎  if (x >= 22) { out.add(x); }⏎}⏎return out;
+right ArrayList<Integer> kept = new ArrayList<Integer>();⏎for (int i = 0; i < xs.length; i++) {⏎  if (xs[i] > 21) {⏎    kept.add(xs[i]);⏎  }⏎}⏎return kept;
+miss ArrayList<Integer> out = new ArrayList<>();⏎for (int x : xs) {⏎  if (x > 22) { out.add(x); }⏎}⏎return out;
+miss ArrayList<Integer> out = new ArrayList<>();⏎for (int x : xs) {⏎  if (x >= 22) { out.add(0, x); }⏎}⏎return out;
+miss ArrayList<int> out = new ArrayList<>();⏎for (int x : xs) {⏎  if (x >= 22) { out.add(x); }⏎}⏎return out;
+miss ArrayList<Integer> out;⏎for (int x : xs) {⏎  if (x >= 22) { out.add(x); }⏎}⏎return out;
+miss for (int x : xs) {⏎  ArrayList<Integer> out = new ArrayList<>();⏎  if (x >= 22) { out.add(x); }⏎}⏎return out;
+slip Arraylist<Integer> out = new ArrayList<>();⏎for (int x : xs) {⏎  if (x >= 22) { out.add(x); }⏎}⏎return out;
+## whole-list write 1
+right int[] out = new int[moves.length];⏎int sum = 0;⏎for (int i = 0; i < moves.length; i++) {⏎  sum += moves[i];⏎  out[i] = sum;⏎}⏎return out;
+right int[] out = new int[moves.length];⏎for (int i = 0; i < moves.length; i++) {⏎  out[i] = moves[i];⏎  if (i > 0) { out[i] += out[i - 1]; }⏎}⏎return out;
+miss int sum = 0;⏎for (int i = 0; i < moves.length; i++) {⏎  sum += moves[i];⏎  moves[i] = sum;⏎}⏎return moves;
+miss int[] out = new int[moves.length];⏎int sum = 0;⏎for (int i = 0; i < moves.length; i++) {⏎  out[i] = sum;⏎  sum += moves[i];⏎}⏎return out;
+miss int[] out = new int[];⏎int sum = 0;⏎for (int i = 0; i < moves.length; i++) {⏎  sum += moves[i];⏎  out[i] = sum;⏎}⏎return out;
+## whole-text write 0
+right String out = "";⏎for (int i = 0; i < s.length(); i++) {⏎  out = s.charAt(i) + out;⏎}⏎return out;
+right String out = "";⏎for (int i = s.length() - 1; i >= 0; i--) {⏎  out += s.charAt(i);⏎}⏎return out;
+right String out = "";⏎for (char c : s.toCharArray()) { out = c + out; }⏎return out;
+right if (s.isEmpty()) { return s; }⏎return mirror(s.substring(1)) + s.charAt(0);
+miss String out = "";⏎for (int i = 0; i < s.length(); i++) {⏎  out += s.charAt(i);⏎}⏎return out;
+miss String out = "";⏎for (int i = s.length(); i >= 0; i--) {⏎  out += s.charAt(i);⏎}⏎return out;
+miss String out = "";⏎for (int i = s.length() - 1; i > 0; i--) {⏎  out += s.charAt(i);⏎}⏎return out;
+beyond return new StringBuilder(s).reverse().toString();
+## whole-text write 1
+right String out = "";⏎for (int i = 0; i < s.length(); i++) {⏎  if (s.charAt(i) != 'o') { out += s.charAt(i); }⏎}⏎return out;
+right String out = "";⏎for (int i = 0; i < s.length(); i++) {⏎  char c = s.charAt(i);⏎  if (c == 'o') { continue; }⏎  out = out + c;⏎}⏎return out;
+right return s.replace("o", "");
+miss String out = "";⏎for (int i = 0; i < s.length(); i++) {⏎  if (s.charAt(i) != "o") { out += s.charAt(i); }⏎}⏎return out;
+miss String out = "";⏎for (int i = 0; i < s.length(); i++) {⏎  if (s.charAt(i) == 'o') { out += s.charAt(i); }⏎}⏎return out;
+miss s.replace("o", "");⏎return s;
+## whole-text write 2
+right String out = "";⏎for (int i = 0; i < xs.length; i++) {⏎  if (i > 0) { out += " / "; }⏎  out += xs[i];⏎}⏎return out;
+right String out = "";⏎for (int i = 0; i < xs.length; i++) {⏎  out += xs[i];⏎  if (i < xs.length - 1) { out += " / "; }⏎}⏎return out;
+miss String out = "";⏎for (int x : xs) {⏎  out += x + " / ";⏎}⏎return out;
+miss String out = "";⏎for (int i = 0; i < xs.length; i++) {⏎  if (i > 0) { out += "/"; }⏎  out += xs[i];⏎}⏎return out;
+## compiler write 0
+right int points = 0;
+right int points; points = 0;
+right long points = 0;
+miss points = 0;
+miss int points;
+miss int points = 1;
+miss String points = "";
+slip int points = 0
+## compiler write 1
+right int ports = Integer.parseInt(text);
+right int ports = Integer.valueOf(text);
+miss int ports = (int) text;
+miss int ports = text;
+miss int ports = text.length();
+slip int ports = Integer.parseint(text);
+slip int ports = integer.parseInt(text);
+form Integer ports = Integer.parseInt(text);
+## compiler fix 2
+right int whole = (int) inches;
+right int whole = (int) (inches);
+miss int whole = inches;
+miss int whole = (int) feet;
+miss double whole = inches;
+slip int whole = (int) inches
+beyond int whole = Double.valueOf(inches).shortValue();
+## trace write 0
+right if (scores.length == 0) { return 0; }
+right if (scores.length < 1) return 0;
+right if (scores.length == 0) {⏎return 0;⏎}
+miss if (scores == null) { return 0; }
+miss if (scores.length() == 0) { return 0; }
+miss if (scores.length == 1) { return 0; }
+miss if (scores.length = 0) { return 0; }
+miss if (scores.length == 0) { return -1; }
+## trace write 1
+right int balls = Integer.parseInt(text.trim());
+right text = text.trim(); int balls = Integer.parseInt(text);
+right int balls = Integer.parseInt(text.replace(" ", ""));
+beyond int balls = Integer.parseInt(text.strip());
+miss int balls = Integer.parseInt(text).trim();
+miss int balls = Integer.parseInt(text);
+## trace fix 0
+right for (int i = 0; i < times.length; i++) {
+right for (int i = 0; i <= times.length - 1; i++) {
+miss for (int i = 1; i <= times.length; i++) {
+miss for (int i = 0; i < times.length - 1; i++) {
+miss for (int i = 1; i < times.length; i++) {
+slip for (int i = 0; i < times.length; i++)
+## edge-cases write 0
+right for (int i = times.length - 1; i >= 0; i--) {⏎  if (times[i] == k) { return i; }⏎}⏎return -1;
+right int at = -1;⏎for (int i = 0; i < times.length; i++) {⏎  if (times[i] == k) { at = i; }⏎}⏎return at;
+miss for (int i = 0; i < times.length; i++) {⏎  if (times[i] == k) { return i; }⏎}⏎return -1;
+miss for (int i = times.length; i >= 0; i--) {⏎  if (times[i] == k) { return i; }⏎}⏎return -1;
+miss for (int i = times.length - 1; i > 0; i--) {⏎  if (times[i] == k) { return i; }⏎}⏎return -1;
+miss int at = 0;⏎for (int i = 0; i < times.length; i++) {⏎  if (times[i] == k) { at = i; }⏎}⏎return at;
+## edge-cases write 1
+right int sum = 0;⏎for (int i = 1; i < times.length - 1; i++) {⏎  sum += times[i];⏎}⏎return sum;
+right if (times.length <= 2) { return 0; }⏎int sum = 0;⏎for (int x : times) { sum += x; }⏎return sum - times[0] - times[times.length - 1];
+miss int sum = 0;⏎for (int x : times) { sum += x; }⏎return sum - times[0] - times[times.length - 1];
+miss int sum = 0;⏎for (int i = 1; i <= times.length - 1; i++) {⏎  sum += times[i];⏎}⏎return sum;
+miss int sum = 0;⏎for (int i = 0; i < times.length - 1; i++) {⏎  sum += times[i];⏎}⏎return sum;
+## stuck-loop write 0
+right charge -= 7;
+right charge = charge - 7;
+right charge += -7;
+miss charge += 7;
+miss charge--;
+miss charge - 7;
+miss rounds -= 7;
+slip charge -= 7
+slip Charge -= 7;
+## stuck-loop write 1
+right int count = 0;⏎while (n > 1) {⏎  n /= 2;⏎  count++;⏎}⏎return count;
+right int count = 0;⏎for (int x = n; x > 1; x = x / 2) { count++; }⏎return count;
+right if (n <= 1) { return 0; }⏎return 1 + halvings(n / 2);
+miss int count = 0;⏎while (n > 1) {⏎  count++;⏎}⏎return count;
+miss int count = 0;⏎while (n > 0) {⏎  n /= 2;⏎  count++;⏎}⏎return count;
+miss int count = 0;⏎while (n != 1) {⏎  n /= 2;⏎  count++;⏎}⏎return count;
+miss int count = 0;⏎while (n > 1) {⏎  n / 2;⏎  count++;⏎}⏎return count;
+## stuck-loop fix 1
+right i++;
+right i += 1;
+right i = i + 1;
+miss i += 2;
+miss sum++;
+miss i--;
+slip i++
+## quiet-wrong write 0
+right double rate = (double) done / all;
+right double rate = done / (double) all;
+right double rate = 1.0 * done / all;
+right double rate = done * 1.0 / all;
+miss double rate = done / all;
+miss double rate = (double) (done / all);
+miss double rate = done / all * 1.0;
+miss int rate = done / all;
+form float rate = (float) done / all;
+## quiet-wrong write 1
+right boolean go = ready && (near || time < 14);
+right boolean go = (near || time < 14) && ready;
+right boolean go = ready && near || ready && time < 14;
+miss boolean go = ready && near || time < 14;
+miss boolean go = ready && (near || time <= 14);
+miss boolean go = ready || (near && time < 14);
+slip boolean go = ready && (near || time < 14;
+## quiet-wrong fix 2
+right if (s.equals("fast")) { n++; }
+right if ("fast".equals(s)) { n++; }
+miss if (s = "fast") { n++; }
+miss if (!s.equals("fast")) { n++; }
+miss if (s.equals(fast)) { n++; }
+## print-check write 0
+right System.out.println(i + " " + total);
+right System.out.println(i+" "+total);
+right System.out.printf("%d %d%n", i, total);
+miss System.out.print(i + " " + total + " ");
+miss System.out.println(i + total);
+miss System.out.println("i total");
+miss System.out.println(total + " " + i);
+slip System.out.printn(i + " " + total);
+slip system.out.println(i + " " + total);
+## print-check write 1
+right System.out.println("rows = " + rows);
+miss System.out.println("rows = rows");
+miss System.out.println(rows);
+miss System.out.println("rows=" + rows);
+miss System.out.println(rows = " " + rows);
+slip System.out.println("rows = " + rows)
+## print-check fix 0
+right int floor = side * b;
+right int floor = b * side;
+right int floor = a * b;
+miss int floor = side - b;
+miss int floor = side * side;
+## follow-null write 0
+right intake = hardwareMap.get(DcMotor.class, "intake");
+right this.intake = hardwareMap.get(DcMotor.class, "intake");
+miss DcMotor intake = hardwareMap.get(DcMotor.class, "intake");
+miss intake = hardwareMap.get("intake", DcMotor.class);
+miss intake = hardwareMap.get(Servo.class, "intake");
+miss intake = new DcMotor("intake");
+slip intake = hardwareMap.get(DcMotor.class, "intake")
+slip intake = hardwaremap.get(DcMotor.class, "intake");
+beyond intake = hardwareMap.dcMotor.get("intake");
+## follow-null write 2
+right int sum = 0;⏎for (String s : words) {⏎  if (s != null) { sum += s.length(); }⏎}⏎return sum;
+right int sum = 0;⏎for (String s : words) {⏎  if (s == null) { continue; }⏎  sum += s.length();⏎}⏎return sum;
+miss int sum = 0;⏎for (String s : words) {⏎  sum += s.length();⏎}⏎return sum;
+miss int sum = 0;⏎for (String s : words) {⏎  if (s.length() > 0 && s != null) { sum += s.length(); }⏎}⏎return sum;
+miss int sum = 0;⏎for (String s : words) {⏎  if (s != "null") { sum += s.length(); }⏎}⏎return sum;
+miss int sum = 0;⏎for (String s : words) {⏎  if (s == null) { return sum; }⏎  sum += s.length();⏎}⏎return sum;
+## encoder write 0
+right while (opModeIsActive() && right.getCurrentPosition() < 1300) {
+right while (right.getCurrentPosition() < 1300 && opModeIsActive()) {
+right while (opModeIsActive() && 1300 > right.getCurrentPosition()) {
+miss while (right.getCurrentPosition() < 1300) {
+miss while (opModeIsActive() || right.getCurrentPosition() < 1300) {
+miss while (opModeIsActive() && right.getCurrentPosition() > 1300) {
+miss while (opModeIsActive() && right.getCurrentPosition < 1300) {
+miss if (opModeIsActive() && right.getCurrentPosition() < 1300) {
+slip while (opModeIsActive() && right.getcurrentposition() < 1300) {
+slip while (opModeIsActive() && right.getCurrentPosition() < 1300)
+beyond while (opModeInInit() && right.getCurrentPosition() < 1300) {
+## encoder write 1
+right double turns = ticks / 560.0;⏎return turns * Math.PI * 4;
+right return ticks / 560.0 * 4 * Math.PI;
+right return Math.PI * 4 * ticks / 560;
+right double round = 4 * Math.PI;⏎double perInch = 560 / round;⏎return ticks / perInch;
+miss double turns = ticks / 560;⏎return turns * Math.PI * 4;
+miss double turns = ticks / 560.0;⏎return turns * Math.PI * 2;
+miss double turns = ticks * 560.0;⏎return turns * Math.PI * 4;
+miss double turns = ticks / 560.0;⏎return turns * Math.PI * 4 * 4;
+## encoder write 2
+right int start = left.getCurrentPosition();
+miss double start = left.getCurrentPosition;
+miss int start = 0;
+miss int start = left.getPower();
+miss start = left.getCurrentPosition();
+slip int start = left.getCurrentPosition()
+## encoder fix 1
+right while (opModeIsActive() && left.getCurrentPosition() > -600) {
+right while (opModeIsActive() && -left.getCurrentPosition() < 600) {
+right while (opModeIsActive() && Math.abs(left.getCurrentPosition()) < 600) {
+miss while (opModeIsActive() && left.getCurrentPosition() < 600) {
+miss while (opModeIsActive() && left.getCurrentPosition() < -600) {
+## run-to-position write 0
+right left.setTargetPosition(left.getCurrentPosition() + 800);
+right left.setTargetPosition(800 + left.getCurrentPosition());
+right int goal = left.getCurrentPosition() + 800; left.setTargetPosition(goal);
+miss left.setTargetPosition(800);
+miss left.setTargetPosition(left.getTargetPosition() + 800);
+miss left.setTargetPosition() = left.getCurrentPosition() + 800;
+miss left.setPower(left.getCurrentPosition() + 800);
+miss left.setTargetPosition(left.getCurrentPosition() + 800.0);
+slip left.setTargetposition(left.getCurrentPosition() + 800);
+## run-to-position write 2
+right roller.setTargetPosition(ticks);⏎roller.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎roller.setPower(0.5);⏎timer.reset();⏎while (opModeIsActive() && roller.isBusy() && timer.seconds() < 2) {⏎  idle();⏎}⏎roller.setPower(0);
+right timer.reset();⏎roller.setTargetPosition(ticks);⏎roller.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎roller.setPower(0.5);⏎while (opModeIsActive() && timer.milliseconds() < 2000 && roller.isBusy()) {⏎}⏎roller.setPower(0);
+right roller.setTargetPosition(ticks);⏎roller.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎roller.setPower(0.5);⏎ElapsedTime t = new ElapsedTime();⏎while (opModeIsActive()) {⏎  if (!roller.isBusy() || t.seconds() >= 2) { break; }⏎}⏎roller.setPower(0);
+miss roller.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎roller.setTargetPosition(ticks);⏎roller.setPower(0.5);⏎timer.reset();⏎while (opModeIsActive() && roller.isBusy() && timer.seconds() < 2) {⏎  idle();⏎}⏎roller.setPower(0);
+miss roller.setTargetPosition(ticks);⏎roller.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎roller.setPower(0.5);⏎while (opModeIsActive() && roller.isBusy()) {⏎  idle();⏎}⏎roller.setPower(0);
+miss roller.setTargetPosition(ticks);⏎roller.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎roller.setPower(0.5);⏎timer.reset();⏎while (roller.isBusy() && timer.seconds() < 2) {⏎  idle();⏎}⏎roller.setPower(0);
+miss roller.setTargetPosition(ticks);⏎roller.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎roller.setPower(0.5);⏎timer.reset();⏎while (opModeIsActive() && roller.isBusy() && timer.seconds() < 2) {⏎  idle();⏎}
+miss roller.setTargetPosition(ticks);⏎roller.setMode(RUN_TO_POSITION);⏎roller.setPower(0.5);⏎timer.reset();⏎while (opModeIsActive() && roller.isBusy() && timer.seconds() < 2) {⏎  idle();⏎}⏎roller.setPower(0);
+miss roller.setTargetPosition(ticks);⏎roller.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎roller.setPower(0.5);⏎sleep(2000);⏎roller.setPower(0);
+## run-to-position fix 1
+right while (opModeIsActive() && left.isBusy() && timer.seconds() < 3) {
+right while (opModeIsActive() && timer.milliseconds() < 3000 && left.isBusy()) {
+miss while (opModeIsActive() && left.isBusy() || timer.seconds() < 3) {
+miss while (opModeIsActive() && left.isBusy() && timer.seconds() > 3) {
+miss while (opModeIsActive() && left.isBusy() && timer < 3) {
+miss while (opModeIsActive() && timer.seconds() < 3) {
+## mecanum write 0
+right double bl = forward - side + turn;
+right double bl = forward + turn - side;
+right double bl = (forward + turn) - side;
+miss double bl = forward + side + turn;
+miss double bl = forward - side - turn;
+miss double bl = forward - (side + turn);
+miss int bl = forward - side + turn;
+slip double bl = forward - side + trun;
+## mecanum write 1
+right double[] p = new double[4];⏎p[0] = forward + side + turn;⏎p[1] = forward - side - turn;⏎p[2] = forward - side + turn;⏎p[3] = forward + side - turn;⏎return p;
+right return new double[] {forward + side + turn, forward - side - turn, forward - side + turn, forward + side - turn};
+right double[] p = {forward + side + turn, forward - side - turn,⏎  forward - side + turn, forward + side - turn};⏎return p;
+miss double[] p = new double[4];⏎p[0] = forward + side + turn;⏎p[1] = forward - side + turn;⏎p[2] = forward - side - turn;⏎p[3] = forward + side - turn;⏎return p;
+miss double[] p = new double[4];⏎p[1] = forward + side + turn;⏎p[2] = forward - side - turn;⏎p[3] = forward - side + turn;⏎p[4] = forward + side - turn;⏎return p;
+miss return {forward + side + turn, forward - side - turn, forward - side + turn, forward + side - turn};
+miss double[] p = new double[4];⏎p[0] = forward + side + turn;⏎p[1] = forward - side - turn;⏎p[2] = forward - side + turn;⏎p[3] = forward + side - turn;
+## scale-powers write 1
+right double max = 1;⏎for (double x : p) {⏎  max = Math.max(max, Math.abs(x));⏎}⏎for (int i = 0; i < p.length; i++) {⏎  p[i] = p[i] / max;⏎}
+right double max = 0;⏎for (int i = 0; i < p.length; i++) {⏎  if (Math.abs(p[i]) > max) { max = Math.abs(p[i]); }⏎}⏎if (max > 1) {⏎  for (int i = 0; i < p.length; i++) { p[i] /= max; }⏎}
+miss double max = 0;⏎for (double x : p) {⏎  max = Math.max(max, Math.abs(x));⏎}⏎for (int i = 0; i < p.length; i++) {⏎  p[i] = p[i] / max;⏎}
+miss double max = 1;⏎for (double x : p) {⏎  max = Math.max(max, x);⏎}⏎for (int i = 0; i < p.length; i++) {⏎  p[i] = p[i] / max;⏎}
+miss double max = 1;⏎for (double x : p) {⏎  max = Math.max(max, Math.abs(x));⏎}⏎for (double x : p) {⏎  x = x / max;⏎}
+miss for (int i = 0; i < p.length; i++) {⏎  p[i] = Math.max(-1, Math.min(1, p[i]));⏎}
+miss double max = 1;⏎for (int i = 0; i < p.length; i++) {⏎  max = Math.max(max, Math.abs(p[i]));⏎  p[i] = p[i] / max;⏎}
+## scale-powers fix 1
+right if (max > 1) {
+right if (max > 1.0) {
+right if (1 < max) {
+right if (max >= 1) {
+miss if (max < 1) {
+miss if (max > 2) {
+miss if (max > 0.5) {
+## servo-constants write 0
+right static final double OPEN = 0.56;
+right final static double OPEN = 0.56;
+right private static final double OPEN = 0.56;
+right public static final double OPEN = .56;
+form final double OPEN = 0.56;
+form double OPEN = 0.56;
+miss static final int OPEN = 0.56;
+miss static final OPEN = 0.56;
+miss static final double OPEN = 56;
+slip static final double OPEN = 0.56
+slip static final double Open = 0.56;
+## servo-constants write 1
+right claw.setPosition(gamepad1.y ? OPEN : SHUT);
+right claw.setPosition(!gamepad1.y ? SHUT : OPEN);
+right if (gamepad1.y) { claw.setPosition(OPEN); } else { claw.setPosition(SHUT); }
+miss claw.setPosition(gamepad1.y ? SHUT : OPEN);
+miss claw.setPosition(gamepad1.y, OPEN, SHUT);
+miss if (gamepad1.y) { claw.setPosition(OPEN); }
+## servo-constants write 2
+right if (open) {⏎  claw.setPosition(OPEN);⏎} else {⏎  claw.setPosition(SHUT);⏎}⏎sleep(300);
+right claw.setPosition(open ? OPEN : SHUT);⏎sleep(300);
+miss if (open) {⏎  claw.setPosition(OPEN);⏎}⏎claw.setPosition(SHUT);⏎sleep(300);
+miss if (open) {⏎  claw.setPosition(OPEN);⏎  sleep(300);⏎} else {⏎  claw.setPosition(SHUT);⏎}
+miss sleep(300);⏎if (open) {⏎  claw.setPosition(OPEN);⏎} else {⏎  claw.setPosition(SHUT);⏎}
+slip if (Open) {⏎  claw.setPosition(OPEN);⏎} else {⏎  claw.setPosition(SHUT);⏎}⏎sleep(300);
+## servo-constants blank 0
+right OPEN
+form 0.79
+miss SHUT
+miss "OPEN"
+slip Open
+## heading write 0
+right double yaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+right YawPitchRollAngles all = imu.getRobotYawPitchRollAngles(); double yaw = all.getYaw(AngleUnit.DEGREES);
+miss double yaw = imu.getYaw(AngleUnit.DEGREES);
+miss double yaw = imu.getRobotYawPitchRollAngles().getYaw(DEGREES);
+miss double yaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+miss double yaw = imu.getRobotYawPitchRollAngles();
+slip double yaw = imu.getRobotYawPitchRollAngles().getyaw(AngleUnit.DEGREES);
+miss double yaw = imu.getRobotYawPitchRollAngles().getPitch(AngleUnit.DEGREES);
+## heading write 1
+right if (angle > 180) {⏎  angle -= 360;⏎}⏎if (angle < -180) {⏎  angle += 360;⏎}⏎return angle;
+right if (angle > 180) { return angle - 360; }⏎if (angle < -180) { return angle + 360; }⏎return angle;
+right while (angle > 180) { angle -= 360; }⏎while (angle < -180) { angle += 360; }⏎return angle;
+miss if (angle > 180) {⏎  angle -= 180;⏎}⏎if (angle < -180) {⏎  angle += 180;⏎}⏎return angle;
+miss if (angle > 180) { angle - 360; }⏎if (angle < -180) { angle + 360; }⏎return angle;
+miss if (angle < 180) { angle += 360; }⏎if (angle > -180) { angle -= 360; }⏎return angle;
+miss return angle % 180;
+## heading write 2
+right double error = goal - yaw;⏎if (error > 180) { error -= 360; }⏎if (error < -180) { error += 360; }⏎return error;
+right double d = goal - yaw;⏎while (d >= 180) { d -= 360; }⏎while (d < -180) { d += 360; }⏎return d;
+miss double error = yaw - goal;⏎if (error > 180) { error -= 360; }⏎if (error < -180) { error += 360; }⏎return error;
+miss return goal - yaw;
+miss return Math.abs(goal - yaw);
+## proportional write 0
+right double power = Range.clip(error * 0.03, -0.5, 0.5);
+right double power = Math.max(-0.5, Math.min(0.5, 0.03 * error));
+miss double power = Range.clip(error, -0.5, 0.5) * 0.03;
+miss double power = Range.clip(error * 0.03, 0, 0.5);
+miss double power = Range.clip(error * 0.03, 0.5, -0.5);
+miss double power = error * 0.03;
+## proportional write 1
+right if (Math.abs(error) < 2) {⏎  return 0;⏎}⏎return Range.clip(error * 0.03, -0.5, 0.5);
+right double p = Range.clip(error * 0.03, -0.5, 0.5);⏎if (error > -2 && error < 2) { p = 0; }⏎return p;
+miss if (error < 2) {⏎  return 0;⏎}⏎return Range.clip(error * 0.03, -0.5, 0.5);
+miss if (Math.abs(error) < 2) {⏎  return 0;⏎}⏎return error * 0.03;
+miss if (Math.abs(error) <= 2) {⏎  return 0;⏎}⏎return Range.clip(error * 0.03, -0.5, 0.5);
+miss if (Math.abs(error) < 2) {⏎  return 0;⏎}⏎Range.clip(error * 0.03, -0.5, 0.5);
+## proportional write 2
+right timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+right timer.reset();⏎double error = front.getDistance(DistanceUnit.CM) - goal;⏎while (opModeIsActive() && timer.seconds() < 3 && Math.abs(error) >= 3) {⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎  error = front.getDistance(DistanceUnit.CM) - goal;⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = goal - front.getDistance(DistanceUnit.CM);⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}
+miss timer.reset();⏎double error = front.getDistance(DistanceUnit.CM) - goal;⏎while (opModeIsActive() && timer.seconds() < 3 && Math.abs(error) >= 3) {⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+## distance write 0
+right double away = front.getDistance(DistanceUnit.INCH);
+right double away = front.getDistance(DistanceUnit.CM) / 2.54;
+miss double away = front.getDistance(DistanceUnit.CM);
+miss double away = front.getDistance(INCH);
+miss double away = front.getDistance();
+miss int away = front.getDistance(DistanceUnit.INCH);
+beyond double away = front.getDistance(DistanceUnit.INCHES);
+slip double away = front.getDistance(DistanceUnit.Inch);
+## distance write 1
+right double best = -1;⏎for (double x : cm) {⏎  boolean good = x > 2 && x < 150;⏎  if (good && (best < 0 || x < best)) { best = x; }⏎}⏎return best;
+right double best = 9999;⏎for (double x : cm) {⏎  if (x > 2 && x < 150 && x < best) { best = x; }⏎}⏎if (best == 9999) { return -1; }⏎return best;
+miss double best = -1;⏎for (double x : cm) {⏎  if (x > 2 && x < 150 && x < best) { best = x; }⏎}⏎return best;
+miss double best = 9999;⏎for (double x : cm) {⏎  if (x > 2 && x < 150 && x < best) { best = x; }⏎}⏎return best;
+miss double best = -1;⏎for (double x : cm) {⏎  if (x > 2 && x < 150) { return x; }⏎}⏎return best;
+## distance fix 0
+right gap = front.getDistance(DistanceUnit.CM);
+right gap = front.getDistance(DistanceUnit.MM) / 10;
+miss gap = front.getDistance(DistanceUnit.INCH);
+miss double gap = front.getDistance(DistanceUnit.CM);
+## auto-states write 0
+right if (left.getCurrentPosition() > 1200 || timer.seconds() > 2.5) {
+right if (timer.seconds() > 2.5 || left.getCurrentPosition() > 1200) {
+right if (timer.milliseconds() > 2500 || left.getCurrentPosition() >= 1200) {
+miss if (left.getCurrentPosition() > 1200 && timer.seconds() > 2.5) {
+miss if (left.getCurrentPosition() > 1200) {
+miss while (left.getCurrentPosition() > 1200 || timer.seconds() > 2.5) {
+miss if (left.getCurrentPosition() < 1200 || timer.seconds() > 2.5) {
+## auto-states write 2
+right drive(0.5);⏎if (left.getCurrentPosition() > 1000 || timer.seconds() > 2) {⏎  drive(0);⏎  next(Step.PUSH);⏎}
+right if (left.getCurrentPosition() > 1000 || timer.seconds() > 2) {⏎  drive(0);⏎  next(Step.PUSH);⏎} else {⏎  drive(0.5);⏎}
+right left.setPower(0.5);⏎right.setPower(0.5);⏎if (left.getCurrentPosition() > 1000 || timer.seconds() > 2) {⏎  left.setPower(0);⏎  right.setPower(0);⏎  step = Step.PUSH;⏎  timer.reset();⏎}
+miss if (left.getCurrentPosition() > 1000 || timer.seconds() > 2) {⏎  drive(0);⏎  next(Step.PUSH);⏎}⏎drive(0.5);
+miss drive(0.5);⏎if (left.getCurrentPosition() > 1000 || timer.seconds() > 2) {⏎  next(Step.PUSH);⏎}
+miss drive(0.5);⏎if (left.getCurrentPosition() > 1000 || timer.seconds() > 2) {⏎  drive(0);⏎  next(PUSH);⏎}
+miss drive(0.5);⏎sleep(2000);⏎drive(0);⏎next(Step.PUSH);
+## auto-states blank 1
+right next(Step.PUSH);
+slip next(Step.PUSH)
+right step = Step.PUSH;
+miss next(PUSH);
+miss next(Step.DRIVE);
+miss next();
+slip Next(Step.PUSH);
+## subsystem write 0
+right public Intake(HardwareMap map) {
+form private Intake(HardwareMap map) {
+right Intake(HardwareMap map) {
+miss public void Intake(HardwareMap map) {
+slip public Intake(hardwareMap map) {
+miss public Intake() {
+miss public Intake(map) {
+slip public intake(HardwareMap map) {
+slip public Intake(HardwareMap map)
+## subsystem write 1
+right public void in() {⏎  motor.setPower(0.5);⏎}⏎public void out() {⏎  motor.setPower(-0.2);⏎}
+right public void out() { motor.setPower(-0.2); }⏎public void in() { motor.setPower(0.5); }
+right void in() {⏎  this.motor.setPower(0.5);⏎}⏎⏎void out() {⏎  this.motor.setPower(-0.2);⏎}
+miss public void in() {⏎  motor.setPower(0.5);⏎}⏎public void out() {⏎  motor.setPower(0.2);⏎}
+miss public in() {⏎  motor.setPower(0.5);⏎}⏎public out() {⏎  motor.setPower(-0.2);⏎}
+miss public static void in() {⏎  motor.setPower(0.5);⏎}⏎public static void out() {⏎  motor.setPower(-0.2);⏎}
+miss public void in() {⏎  motor.setPower(0.5);⏎}
+miss in() {⏎  motor.setPower(0.5);⏎}⏎out() {⏎  motor.setPower(-0.2);⏎}
+slip public void in() {⏎  motor.setPower(0.5);⏎public void out() {⏎  motor.setPower(-0.2);⏎}
+form private void in() {⏎  motor.setPower(0.5);⏎}⏎private void out() {⏎  motor.setPower(-0.2);⏎}
+## subsystem write 2
+right motor = map.get(DcMotor.class, "roller");⏎motor.setDirection(DcMotor.Direction.REVERSE);
+right this.motor = map.get(DcMotor.class, "roller");⏎this.motor.setDirection(DcMotorSimple.Direction.REVERSE);
+miss DcMotor motor = map.get(DcMotor.class, "roller");⏎motor.setDirection(DcMotor.Direction.REVERSE);
+miss motor.setDirection(DcMotor.Direction.REVERSE);⏎motor = map.get(DcMotor.class, "roller");
+slip motor = hardwareMap.get(DcMotor.class, "roller");⏎motor.setDirection(DcMotor.Direction.REVERSE);
+miss motor = map.get(DcMotor.class, "roller");⏎motor.setDirection(REVERSE);
+miss motor = map.get(DcMotor.class, "roller");⏎motor.setDirection(DcMotor.Direction.FORWARD);
+## safe-lift write 0
+right lift.setTargetPosition(Range.clip(ticks, 0, TOP));
+right lift.setTargetPosition(Math.max(0, Math.min(TOP, ticks)));
+right int safe = Range.clip(ticks, 0, TOP); lift.setTargetPosition(safe);
+miss lift.setTargetPosition(ticks);
+miss lift.setTargetPosition(Range.clip(0, ticks, TOP));
+miss lift.setTargetPosition(Math.min(TOP, ticks));
+miss Range.clip(ticks, 0, TOP); lift.setTargetPosition(ticks);
+slip lift.setTargetPosition(range.clip(ticks, 0, TOP));
+## safe-lift write 1
+right lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
+right ticks = Range.clip(ticks, 0, 1500);⏎lift.setTargetPosition(ticks);⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎timer.reset();⏎lift.setPower(0.4);⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) { }⏎lift.setPower(0);
+miss lift.setTargetPosition(ticks);⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
+miss lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎while (opModeIsActive() && lift.isBusy()) {⏎  idle();⏎}⏎lift.setPower(0);
+miss lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  lift.setPower(0);⏎}
+## safe-lift write 2
+right if (power > 0 && at >= 1400) {⏎  return 0;⏎}⏎if (power < 0 && at <= 0) {⏎  return 0;⏎}⏎return power;
+right if ((power > 0 && at >= 1400) || (power < 0 && at <= 0)) { return 0; }⏎return power;
+miss if (at >= 1400 || at <= 0) { return 0; }⏎return power;
+miss if (power > 0 && at > 1400) {⏎  return 0;⏎}⏎if (power < 0 && at < 0) {⏎  return 0;⏎}⏎return power;
+miss if (power > 0 && at >= 1400) {⏎  return 0;⏎}⏎return power;
+## bulk-read write 0
+right for (LynxModule module : hubs) { module.clearBulkCache(); }
+right for (LynxModule module : hubs) module.clearBulkCache();
+right for (int i = 0; i < hubs.size(); i++) { hubs.get(i).clearBulkCache(); }
+miss hubs.clearBulkCache();
+miss for (LynxModule module : hubs) { hubs.clearBulkCache(); }
+miss for (LynxModule module : hubs) { }
+slip for (LynxModule module : hubs) { module.clearBulkcache(); }
+beyond for (LynxModule module : hubs) { module.getBulkData(); }
+## bulk-read write 1
+right where = left.getCurrentPosition();
+miss int where = left.getCurrentPosition();
+miss where = right.getPower();
+miss left.getCurrentPosition();
+miss where == left.getCurrentPosition();
+## bulk-read write 2
+right List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);⏎for (LynxModule hub : hubs) {⏎  hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);⏎}
+miss ArrayList<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);⏎for (LynxModule hub : hubs) {⏎  hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);⏎}
+miss List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);⏎for (LynxModule hub : hubs) {⏎  hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);⏎}
+miss List<LynxModule> hubs = hardwareMap.getAll(LynxModule.class);⏎for (LynxModule hub : hubs) {⏎  hub.setBulkCachingMode(MANUAL);⏎}
+miss List<LynxModule> hubs = hardwareMap.getAll("LynxModule");⏎for (LynxModule hub : hubs) {⏎  hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);⏎}
+beyond List<DcMotor> hubs = hardwareMap.getAll(DcMotor.class);⏎for (DcMotor hub : hubs) {⏎  hub.setPower(0);⏎}
+## match-telemetry write 0
+right telemetry.addData("Drive", "%d of %d", at, goal);
+right telemetry.addData("Drive", at + " of " + goal);
+right telemetry.addData("Drive", String.format("%d of %d", at, goal));
+miss telemetry.addData("Drive", "%d of %d", goal, at);
+miss telemetry.addData("Drive", "%d of %d");
+miss telemetry.addData("Drive", "%f of %f", at, goal);
+miss telemetry.addData("Drive", "at of goal");
+miss telemetry.addData("%d of %d", at, goal);
+slip telemetry.addData("Drive, "%d of %d", at, goal);
+slip telemetry.adddata("Drive", "%d of %d", at, goal);
+## match-telemetry write 1
+right if (!found) { telemetry.addLine("NO CLAW"); }
+right if (found == false) { telemetry.addLine("NO CLAW"); }
+miss if (found) { telemetry.addLine("NO CLAW"); }
+miss if (!found) { telemetry.addData("NO CLAW"); }
+miss telemetry.addLine("NO CLAW");
+miss if (!found) { telemetry.addLine(NO CLAW); }
+## match-telemetry write 2
+right if (volts < 11.8) { telemetry.addLine("LOW BATTERY"); }⏎telemetry.addData("Step", step);⏎telemetry.addData("Turn", "%.1f", error);⏎telemetry.update();
+right if (volts < 11.8) telemetry.addLine("LOW BATTERY");⏎telemetry.addData("Step", "%s", step);⏎telemetry.addData("Turn", String.format("%.1f", error));⏎telemetry.update();
+miss if (volts < 11.8) { telemetry.addLine("LOW BATTERY"); }⏎telemetry.addData("Step", step);⏎telemetry.addData("Turn", "%.1f", error);
+miss if (volts < 11.8) { telemetry.addLine("LOW BATTERY"); }⏎telemetry.addData("Step", step);⏎telemetry.addData("Turn", error);⏎telemetry.update();
+miss telemetry.addData("Step", step);⏎telemetry.addData("Turn", "%.1f", error);⏎if (volts < 11.8) { telemetry.addLine("LOW BATTERY"); }⏎telemetry.update();
+miss if (volts <= 11.8) { telemetry.addLine("LOW BATTERY"); }⏎telemetry.addData("Step", step);⏎telemetry.addData("Turn", "%.1f", error);⏎telemetry.update();
+## who-calls write 0
+right drive.slow(gamepad1.left_bumper);
+right if (gamepad1.left_bumper) { drive.slow(true); } else { drive.slow(false); }
+miss if (gamepad1.left_bumper) { drive.slow(); }
+miss drive.slow(true);
+miss Drive.slow(gamepad1.left_bumper);
+miss slow(gamepad1.left_bumper);
+miss drive.slow(gamepad1.right_bumper);
+slip drive.slow(gamepad1.leftBumper);
+## who-calls write 1
+right race.add(32, 0);
+right race.add(32.0, 0);
+miss race.add(0, 32);
+miss race.add(new Lap(32, 0));
+miss add(32, 0);
+miss Race.add(32, 0);
+miss race.add(32, 0.0);
+miss race.add(32);
+slip race.add(32, 0)
+## who-calls write 2
+right return race.best() + " best, " + race.clean() + " clean";
+right return this.race.best() + " best, " + this.race.clean() + " clean";
+right String s = race.best() + " best, " + race.clean() + " clean"; return s;
+miss return race.best() + race.clean();
+miss return race.clean() + " best, " + race.best() + " clean";
+miss return "race.best() best, race.clean() clean";
+miss System.out.println(race.best() + " best, " + race.clean() + " clean");
+miss return best() + " best, " + clean() + " clean";
+## who-calls fix 0
+right drive.go(-gamepad1.left_stick_y, gamepad1.right_stick_x);
+miss drive.go(gamepad1.left_stick_y, gamepad1.right_stick_x);
+miss drive.go(-gamepad1.left_stick_y);
+miss drive.go(-gamepad1.right_stick_x, gamepad1.left_stick_y);
+## where-from write 0
+right return time + cones * Race.PENALTY;
+right return Race.PENALTY * cones + time;
+right return this.time + this.cones * Race.PENALTY;
+miss return time + cones * PENALTY;
+miss return (time + cones) * Race.PENALTY;
+miss return time + Race.PENALTY;
+miss return time;
+miss return time + cones;
+## where-from write 1
+right return Range.clip(power, -limit, limit);
+right return Math.max(-limit, Math.min(limit, power));
+miss return Range.clip(power, -1, 1);
+miss return Range.clip(power, 0, limit);
+miss return Math.min(power, limit) * 2;
+miss Range.clip(power, -limit, limit);
+miss return power * limit * 2;
+## where-from write 2
+right best = Math.min(best, lap.total());
+right if (lap.total() < best) { best = lap.total(); }
+right best = Math.min(lap.total(), best);
+miss Math.min(best, lap.total());
+miss best = Math.max(best, lap.total());
+miss best = lap.total();
+miss best = Math.min(best, lap);
+miss best = Math.min(best, lap.time);
+## where-from fix 0
+right laps.add(new Lap(time, cones));
+miss laps.add(new Lap(cones, time));
+miss laps.add(time, cones);
+miss laps.add(Lap(time, cones));
+miss laps.add(new Lap(time));
+## what-if write 0
+right before = now;
+right this.before = now;
+right if (now) { before = true; } else { before = false; }
+miss now = before;
+miss boolean before = now;
+miss before = true;
+miss before = !before;
+miss on = now;
+slip before = now
+## what-if write 1
+right laps.add(new Lap(time, cones));
+right Lap lap = new Lap(time, cones); laps.add(lap);
+miss new Lap(time, cones);
+miss laps.add(time, cones);
+miss laps = new Lap(time, cones);
+miss laps.add(new Lap());
+## what-if fix 0
+right drive.slow(gamepad1.left_bumper);
+right if (gamepad1.left_bumper) { drive.slow(true); } else { drive.slow(false); }
+miss drive.slow(gamepad1.a);
+miss drive.slow();
+slip drive.slow(gamepad1.left_bumper)

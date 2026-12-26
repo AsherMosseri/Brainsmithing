@@ -12,7 +12,8 @@ import { Arrow } from '../icons.tsx'
 import type { Key } from '../lessons/Keys.tsx'
 import { QuestionFrame, RightNow, type Fill, type QuestionProps } from '../lessons/Question.tsx'
 import { Blank, Colored, Line, LineBox, Lines, Marked } from './Code.tsx'
-import { CodeBox, CHECK_KEY } from './CodeBox.tsx'
+import { CodeBox } from './CodeBox.tsx'
+import { CHECK_KEY } from './typing.ts'
 import { indentOf } from '../lessons/field.ts'
 
 const HINTS = ['The idea', 'One run, a step at a time', 'Where to look']

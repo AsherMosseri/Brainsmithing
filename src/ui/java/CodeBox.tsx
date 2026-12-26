@@ -4,17 +4,8 @@
 // so nobody is shut in. The button checks, and so does Enter with ⌘ or Ctrl.
 
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
-import { closing, LONG, typeInto } from '../lessons/field.ts'
-
-const apple = (): boolean => { try { return /Mac|iP(hone|ad|od)/.test(navigator.platform) } catch { return false } }
-/** What the Check button says its key is. */
-export const CHECK_KEY = apple() ? '⌘ Enter' : 'Ctrl Enter'
-
-/** What Enter types with the cursor at `at`: a line break, and the spaces the next line starts with. */
-export function lineBreak(value: string, at: number): string {
-  const line = value.slice(value.lastIndexOf('\n', at - 1) + 1, at), into = /^ */.exec(line)![0]
-  return `\n${into}${/\{\s*$/.test(line) ? '  ' : ''}`
-}
+import { bringIn, closing, LONG, typeInto } from '../lessons/field.ts'
+import { lineBreak } from './typing.ts'
 
 interface Box { label: string; value: string; rows: number; readOnly: boolean; onChange: (v: string) => void; onCheck: () => void }
 export function CodeBox({ label, value, rows, readOnly, onChange, onCheck }: Box) {
@@ -32,7 +23,7 @@ export function CodeBox({ label, value, rows, readOnly, onChange, onCheck }: Box
     if (readOnly || e.nativeEvent.isComposing) return
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (!e.repeat) onCheck(); return }
     if (e.metaKey || e.ctrlKey || e.altKey) return
-    if (e.key === 'Enter') { e.preventDefault(); typeInto(el, lineBreak(el.value, at)) } else if (e.key === '}' && at === el.selectionEnd) {
+    if (e.key === 'Enter') { e.preventDefault(); typeInto(el, lineBreak(el.value, at)); bringIn(el) } else if (e.key === '}' && at === el.selectionEnd) {
       const back = closing(el.value, at)
       if (back) { e.preventDefault(); el.setSelectionRange(...back); typeInto(el, '}') }
     }

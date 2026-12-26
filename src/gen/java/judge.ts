@@ -97,7 +97,7 @@ function attempt(p: Problem, a: Answer): { v: Verdict; stopped?: true } {
   try {
     t = read(w.src, p.draft.robot)
     // The first run that goes another way says enough.
-    for (let i = 0; i < w.cases && off < 0; i++) { ran.push(run(t, 'Main', `case${i}`)); if (!alike(ran[i], want[i])) off = i }
+    for (let i = 0; i < w.cases && off < 0; i++) { ran.push(run(t, 'Main', `case${i}`)); if (!alike(ran[i], want[i]) && !(p.draft.robot && nearly(ran[i], want[i]) && sameNumbers(p, a))) off = i }
   } catch (e) {
     if (!(e instanceof JavaError)) return { v: { v: 'beyond', say: ['This page’s Java reader couldn’t make sense of that. It isn’t counted. Try it another way.'] }, stopped: true }
     const n = lineOf(e.pos), say = [at(e.pos, e.message)]
@@ -153,6 +153,17 @@ function alike(got: Ran, want: Ran): boolean {
   const x = got.out.match(NUMBER) ?? [], y = want.out.match(NUMBER) ?? []
   return got.out.replace(NUMBER, '#') === want.out.replace(NUMBER, '#') && x.length === y.length && x.every((n, i) => close(n, y[i]))
 }
+/** On a robot, the same but for a tenth of a second here or there: a loop that asks in another order goes round once more, or once less. */
+const LASTS = / for (?:a moment|(\d+\.\d) s)/g
+function nearly(got: Ran, want: Ran): boolean {
+  const lasts = (s: string) => [...s.matchAll(LASTS)].map((m) => Number(m[1] ?? 0)), x = lasts(got.out), y = lasts(want.out)
+  return x.length > 0 && x.length === y.length && x.every((n, i) => Math.abs(n - y[i]) < 0.15) && alike({ ...got, out: got.out.replace(LASTS, '') }, { ...want, out: want.out.replace(LASTS, '') })
+}
+/** Every number in the key is in what was typed, so a time that's a little off isn't a number that is. */
+function sameNumbers(p: Problem, a: Answer): boolean {
+  const numbers = (s: string) => { try { return lex(s).flatMap((t) => (t.k === 'num' ? [Number(t.v)] : [])) } catch { return [] } }, mine = new Set(numbers(learners(p, a)))
+  return numbers(p.bug?.right ?? p.key.join(' ')).every((n) => mine.has(n))
+}
 /** What was printed, without digits that make no difference: 1.2000000000000002 beside a wanted 1.2 is 1.2. */
 const tidied = (got: string, want: string): string => { const y = want.match(NUMBER) ?? []; let i = 0; return got.replace(NUMBER, (n) => { const w = y[i++]; return w !== undefined && close(n, w) ? w : n }) }
 const article = (t: string) => (/^[aeiou]/i.test(t) ? `an ${t}` : `a ${t}`)
@@ -171,6 +182,7 @@ function told(p: Problem, got: Ran, want: Ran, i: number, at: (pos: number, say:
     const shown = (l: string | undefined) => (l === undefined ? 'nothing more' : cut(l.trim()) || 'an empty line')
     say.push(...(given ? [`With ${given}:`] : []), ...(shown(x[k]) === shown(y[k]) ? [`The words are right on printed line ${k + 1}, and the spaces aren’t.`] : [`On printed line ${k + 1}, wanted: ${shown(x[k])}`, `Yours: ${shown(y[k])}`]))
   }
+  if (/\bNaN\b/.test(got.out) && !/\bNaN\b/.test(want.out)) say.push('NaN is Java’s “not a number”: 0.0 divided by 0.')
   return say
 }
 

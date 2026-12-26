@@ -45,8 +45,9 @@ export const ROBOT: readonly string[] = [
   double ticks;
   int target, kept;
   boolean aimed, counted, stuck, fresh = true;
+  double most;
   SimMotor(String name) { this.name = name; }
-  public void setPower(double p) { power = Range.clip(p, -1.0, 1.0); Sim.changed = true; }
+  public void setPower(double p) { power = Range.clip(p, -1.0, 1.0); most = Math.max(most, Math.abs(power)); Sim.changed = true; }
   public double getPower() { return power; }
   public void setDirection(DcMotorSimple.Direction d) { direction = d; Sim.changed = true; }
   public DcMotorSimple.Direction getDirection() { return direction; }
@@ -138,6 +139,8 @@ export const ROBOT: readonly string[] = [
   private final double yaw;
   YawPitchRollAngles(double yaw) { this.yaw = yaw; }
   public double getYaw(AngleUnit unit) { return unit == AngleUnit.DEGREES ? yaw : yaw * Math.PI / 180; }
+  public double getPitch(AngleUnit unit) { return 0; }
+  public double getRoll(AngleUnit unit) { return 0; }
 }`,
   `class SimImu implements IMU {
   public boolean initialize(IMU.Parameters parameters) { return true; }
@@ -278,7 +281,7 @@ export const ROBOT: readonly string[] = [
   static ArrayList<SimDistance> eyes = new ArrayList<>();
   static SimImu imu;
   static double yaw, gap;
-  static boolean manual;
+  static boolean manual, brief;
 
   /** Devices by the names in the robot's configuration, and what the driver does when: "left_stick_y=-0.5", or "2.a=1" on the second gamepad. */
   public static void motor(String name) { motors.add(new SimMotor(name)); }
@@ -288,6 +291,8 @@ export const ROBOT: readonly string[] = [
   /** An IMU named "imu" that starts at this heading, in degrees, and a distance sensor this many centimeters from a wall. */
   public static void imu(double heading) { imu = new SimImu(); yaw = heading; }
   public static void eye(String name, double cm) { eyes.add(new SimDistance(name)); gap = cm; }
+  /** For a robot that steers itself, where every trip round the loop has a power of its own: only the most each motor got, and where it ended. */
+  public static void brief() { brief = true; }
   public static void at(int time, String press) { times.add(time); presses.add(press); }
 
   public static void run(OpMode it, int howLong) throws InterruptedException {
@@ -310,8 +315,9 @@ export const ROBOT: readonly string[] = [
       op.stop();
     }
     note();
+    if (brief) for (SimMotor m : motors) say(m.name + " had up to " + shown(m.most));
     String end = state();
-    if (!end.equals(last)) say(end + " at the end");
+    if (brief || !end.equals(last)) say(end + " at the end");
     for (SimMotor m : motors) if (m.counted) say(m.name + " ended near " + near(m.ticks, 100));
     if (imu != null) say("Heading at the end: about " + near(yaw, 5));
     if (!eyes.isEmpty()) say("Distance at the end: about " + near(gap, 5));
@@ -393,7 +399,7 @@ export const ROBOT: readonly string[] = [
     }
   }
   static void note() {
-    if (ms == since) return;
+    if (ms == since || brief) return;
     double s = Math.round((ms - since) / 100.0) / 10.0;
     say(last + (s < 0.1 ? " for a moment" : " for " + s + " s"));
     since = ms;

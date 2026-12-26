@@ -77,6 +77,7 @@ export const ROBOT_MORE: ReadonlySet<string> = new Set(('setTargetPosition getTa
   + 'startWasPressed backWasPressed guideWasPressed startWasReleased backWasReleased guideWasReleased leftStickButtonWasPressed rightStickButtonWasPressed leftStickButtonWasReleased rightStickButtonWasReleased '
   + 'cross circle square triangle options share ps touchpad left_trigger_pressed right_trigger_pressed optionsWasPressed crossWasPressed circleWasPressed squareWasPressed triangleWasPressed inverted dcMotor analogInput voltageSensor crservo '
   + 'rumble rumbleBlips setLedColor atRest copy clear clearAll setAutoClear setMsTransmissionInterval getCaptionValueSeparator speak log '
+  + 'getBulkData getBulkCachingMode getInputVoltage getModuleAddress isParent setConstant getRobotOrientation getRobotOrientationAsQuaternion getRobotAngularVelocity normalize normalizeDegrees normalizeRadians fromDegrees fromRadians toDegrees toRadians fromCm fromInches fromMm fromMeters toCm toInches toMm toMeters infinity '
   + 'tryGet getAll dcMotor servo setTargetPositionTolerance isOverCurrent getDeviceName getConnectionInfo time now throwIfRangeIsInvalid').split(' '))
 
 export interface Sig { name: string; params: string[]; ret: string; key: string }

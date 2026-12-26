@@ -17,7 +17,7 @@ export function answers(text = readFileSync(join(import.meta.dirname, 'answers.t
     if (line.startsWith('## ')) { const [, skill, kind, seed] = line.split(' '); p = problem(`cs.java.${skill}`, kind as Kind, Number(seed)); name = `${skill} ${kind} ${seed}`; continue }
     const m = /^(right|slip|form|beyond|miss) (.*)$/.exec(line)
     if (!m || !p) { if (line && !line.startsWith('#')) throw new Error(`answers.txt can’t be read here: ${line}`); continue }
-    const typed = m[2] === '⌫' ? '' : m[2]
+    const typed = m[2] === '⌫' ? '' : m[2].replaceAll('⏎', '\n')
     out.push({ p, name, typed, v: m[1] as Verdict['v'], a: p.kind === 'fix' ? { typed: [], edit: { line: p.bug!.line, text: typed } } : { typed: [typed] } })
   }
   return out

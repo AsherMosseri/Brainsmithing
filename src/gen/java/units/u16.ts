@@ -30,8 +30,8 @@ function match(m: Match, part: MatchName, from: string, to: string): Pick<Code, 
   const all = matchParts(m), b = m.button
   return {
     level: 'class', robot: true, code: swap(all[part], from, to), parts: (Object.keys(all) as MatchName[]).filter((k) => k !== part).map((k) => ({ title: `${k}.java`, code: all[k] })),
-    given: 'int bumper', cases: ['0', '1'], says: [`the stick up all the way, a little turn, and ${b} pressed twice`, `the same, with the left bumper held`],
-    run: `Sim.at(0, "left_stick_y=-1"); Sim.at(400, "right_stick_x=0.5"); Sim.at(0, "left_bumper=" + bumper); Sim.at(200, "${b}=1"); Sim.at(320, "${b}=0"); Sim.at(700, "${b}=1"); Sim.motor("left_drive"); Sim.motor("right_drive"); Sim.motor("intake"); Sim.run(new Match(), 1000);`,
+    given: 'int bumper', cases: ['0', '1'], says: [`the stick up, a little turn, ${b} pressed twice, then the stick down`, `the same, with the left bumper held`],
+    run: `Sim.at(0, "left_stick_y=-1"); Sim.at(0, "left_bumper=" + bumper); Sim.at(200, "${b}=1"); Sim.at(320, "${b}=0"); Sim.at(440, "right_stick_x=0.5"); Sim.at(700, "${b}=1"); Sim.at(900, "left_stick_y=1"); Sim.motor("left_drive"); Sim.motor("right_drive"); Sim.motor("intake"); Sim.run(new Match(), 1200);`,
   }
 }
 function swap(code: string, from: string, to: string): string {
@@ -66,7 +66,7 @@ export const U16: Unit = {
         ],
         write: [
           (r) => { const m = tele(r); return { ask: 'The robot should go slowly while the left bumper is held on the first gamepad. Write the missing line. One of `drive`’s methods does the rest.', ...match(m, 'Match', 'drive.slow(gamepad1.left_bumper);', '«drive.slow(gamepad1.left_bumper);»') } },
-          (r) => { const d = day(r), [t, c] = d.laps[1]; return { ask: `Write the missing line: the race gets a lap of ${t} seconds with ${c === 1 ? '1 cone' : `${c || 'no'} cones`}.`, ...race(d, 'Day', `race.add(${t}, ${c});`, `«race.add(${t}, ${c});»`), look: 'Race has a method for it. Its first line says what it’s handed, and in which order.' } },
+          (r) => { const d = day(r), [t, c] = d.laps.reduce((x, y) => (y[0] + y[1] * d.pen < x[0] + x[1] * d.pen ? y : x)); return { ask: `Write the missing line: the race gets a lap of ${t} seconds with ${c === 1 ? '1 cone' : `${c || 'no'} cones`}.`, ...race(d, 'Day', `race.add(${t}, ${c});`, `«race.add(${t}, ${c});»`), look: 'Race has a method for it. Its first line says what it’s handed, and in which order.' } },
           (r) => { const d = day(r); return { ask: `For laps of ${told(d)}, the board should say ${best(d)} best and how many were clean. Write the line inside \`line\`, with the text as in ${best(d)} best, 1 clean.`, ...race(d, 'Board', 'return race.best() + " best, " + race.clean() + " clean";', '«return race.best() + " best, " + race.clean() + " clean";»'), look: 'Two calls on race, with text between them and after them.' } },
         ],
         fix: [
@@ -111,7 +111,7 @@ export const U16: Unit = {
       make: {
         blank: [
           (r) => { const m = tele(r); return { ask: `Holding \`${m.button}\` makes the intake stutter, because \`before\` never changes. Fill in the blank with what it should become.`, ...match(m, 'Intake', 'before = now;', 'before = «now»;'), look: 'On the next trip round, before should say what the button was on this one.' } },
-          (r) => { const d = day(r); return { ask: `With this line gone, the board shows ${best(d)} and 0 clean for ${told(d)}. Fill in the blank to bring the count back.`, ...race(d, 'Race', 'if (lap.clean()) { count++; }', 'if (lap.clean()) { «count++;» }'), look: 'What’s given back at the end is count, and it began at 0.' } },
+          (r) => { const d = day(r); return { ask: `With nothing in these braces, the board shows ${best(d)} and 0 clean for ${told(d)}. Fill in the blank to bring the count back.`, ...race(d, 'Race', 'if (lap.clean()) { count++; }', 'if (lap.clean()) { «count++;» }'), look: 'What’s given back at the end is count, and it began at 0.' } },
         ],
         order: [
           (r) => { const m = tele(r); return { ask: `Put the lines of \`button\` in order. In the wrong order, \`${m.button}\` never does anything. Fill in the blank.`, ...orderButton(m), look: 'before may only be written over after the if has asked about it. The motor comes last, once on is settled.' } },
