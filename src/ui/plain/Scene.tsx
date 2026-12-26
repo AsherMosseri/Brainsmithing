@@ -6,13 +6,13 @@ import type { Scene } from '../../gen/plain/kit.ts'
 import { coded } from './coded.tsx'
 import { held, linedUp, lineSaid, treeSaid } from './lines.ts'
 
-/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. */
+/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. Business, Everyday skills, and Speaking and people keep the words of a wide table whole. */
 export function SceneView({ scene, label, of }: { scene: Scene; label: string; of: string }) {
-  const { text, rows, code, chart } = scene, science = of.startsWith('sci.')
+  const { text, rows, code, chart } = scene, science = of.startsWith('sci.'), people = /^(biz|life)\./.test(of)
   return (
     <>
       {text?.map((x) => <p key={x} className="pn-text">{coded(x)}</p>)}
-      {rows && <Rows rows={rows} label={label} snug={science} />}
+      {rows && <Rows rows={rows} label={label} as={science ? ' pn-snug' : people ? ' pn-whole' : ''} />}
       {code && (science ? <Lines code={code} /> : <pre className="pn-pre">{code.join('\n')}</pre>)}
       {chart && <div className="figure"><DiagramView diagram={chart} /></div>}
     </>
@@ -27,13 +27,13 @@ function Lines({ code }: { code: readonly string[] }) {
     </pre>
   )
 }
-/** Rows of two are a name and what goes with it. With more, or with nothing in its first cell, the first row is the heads of the columns. */
-function Rows({ rows, label, snug }: { rows: readonly (readonly string[])[]; label: string; snug: boolean }) {
-  const headed = rows[0].length > 2 || rows[0][0] === '', body = headed ? rows.slice(1) : rows
+/** Rows of two are a name and what goes with it. With more, or with nothing in its first cell, the first row is the heads of the columns. A row of one cell is a line of its own, right across. */
+function Rows({ rows, label, as }: { rows: readonly (readonly string[])[]; label: string; as: string }) {
+  const headed = rows[0].length > 2 || rows[0][0] === '', body = headed ? rows.slice(1) : rows, across = Math.max(...rows.map((r) => r.length))
   return (
-    <table className={headed ? `pn-rows pn-headed${snug ? ' pn-snug' : ''}` : 'pn-rows'} aria-label={label}>
+    <table className={headed ? `pn-rows pn-headed${as}` : 'pn-rows'} aria-label={label}>
       {headed && <thead><tr>{rows[0].map((c, i) => (c ? <th key={i} scope="col">{held(c)}</th> : <td key={i} />))}</tr></thead>}
-      <tbody>{body.map((r, i) => <tr key={i}>{r.map((c, n) => (n ? <td key={n}>{coded(c)}</td> : <th key={n} scope="row">{held(c)}</th>))}</tr>)}</tbody>
+      <tbody>{body.map((r, i) => <tr key={i}>{r.length === 1 ? <td colSpan={across > 1 ? across : undefined}>{coded(r[0])}</td> : r.map((c, n) => (n ? <td key={n}>{coded(c)}</td> : <th key={n} scope="row">{held(c)}</th>))}</tr>)}</tbody>
     </table>
   )
 }

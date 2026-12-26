@@ -1,6 +1,6 @@
 # The lesson pages
 
-Eight subjects have a page of their own: Java (`docs/java.md`), Spanish (`docs/spanish.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Clear thinking (`docs/thinking.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`) and Physics (`docs/physics.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has three headings (Languages and computers, Everyday life, Science), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did.
+Eleven subjects have a page of their own: Java (`docs/java.md`), Spanish (`docs/spanish.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Business (`docs/business.md`), Everyday skills (`docs/skills.md`), Speaking and people (`docs/speaking.md`), Clear thinking (`docs/thinking.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`) and Physics (`docs/physics.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has three headings (Languages and computers, Everyday life with five, Science), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did.
 
 None of them touches the day's session. No plan reads their cards, no setting turns them on, nothing is locked, and nothing counts days or points.
 
@@ -13,13 +13,13 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `src/ui/lessons/Lessons.tsx`, `Question.tsx` | The page and the screen around a question |
 | `src/ui/lessons/Door.tsx` | Fetches a page the first time it opens |
 | `src/ui/lessons/List.tsx`, `subjects.ts`, `titles.ts` | The Lessons page, its headings with a line for each subject, and every lesson's name |
-| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the six plain subjects, Money to Physics, share: how a question is written, made, judged and drawn |
+| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the nine plain subjects, all but Java and Spanish, share: how a question is written, made, judged and drawn |
 | `src/ui/plain/lines.ts` | A tree, letters of DNA and equations, in words for a screen reader |
-| `src/gen/plain/subjects.ts` | The little the main file knows of those six: names, prefixes, versions |
+| `src/gen/plain/subjects.ts` | The little the main file knows of those nine: names, prefixes, versions |
 | `data/lessons/*.json` | What each fact rests on, with the page it was read on. The app doesn't ship it |
 | `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
 
-The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects, and 1.2 (0.5) for the sciences. Money is 103 KB (36 compressed), Clear thinking 136 (50), How computers work 98 (36), Biology 139 (50), Chemistry 120 (43) and Physics 121 (41), with 20 (8) they share, and the list is 10 (5). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
+The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects, 1.2 (0.5) for the sciences, and 1.5 (0.5) for Business, Everyday skills, and Speaking and people. Money is 103 KB (36 compressed), Clear thinking 136 (50), How computers work 98 (36), Biology 139 (50), Chemistry 122 (44), Physics 121 (41), Business 143 (53), Everyday skills 137 (51), and Speaking and people 135 (47), with 20 (8) they share, and the list is 13 (6). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
 
 ## The kinds of question in the plain subjects
 
@@ -59,6 +59,17 @@ Money, Clear thinking and How computers work show their lines of code as they ar
 - **A chart's title** goes on two lines where one would be wider than the picture (`src/diagram/draw.ts`).
 
 `src/ui/plain/scenes.test.tsx` looks at every scene for this. It's done from the markup and from measured lengths, not in a browser.
+
+## What the three subjects about people draw
+
+Business (`biz.`), Everyday skills (`life.do.`), and Speaking and people (`life.say.`) have words and tables only: a receipt, four lines of a contract, a timetable, what each person said. The same test looks at all of them:
+
+- **A row of two** is a name and what goes with it, so a message is read with who said it. Long ones wrap in their own half.
+- **A row of three or more** has a head on every column, and a column is never narrower than its longest word. Without that, a name like "Yuki" could be squeezed until it split.
+- **A row of one** goes right across: "Nobody uses any water", between two readings of a meter.
+- **Only a file's name** may break in the middle of a word, at 320 px.
+
+A table of two columns whose first row is really a heading ("Food | Inside, on the thermometer") is drawn and read as any other row, as in Money. The kit has no way to say it's a heading.
 
 ## How a question is written
 

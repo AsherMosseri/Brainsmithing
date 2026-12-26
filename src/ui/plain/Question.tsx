@@ -1,4 +1,4 @@
-// One question of a plain subject, Money to Physics: what it's about, a place
+// One question of a plain subject, Money and the rest: what it's about, a place
 // to answer, and what came of it. The screen around it is
 // ui/lessons/Question.tsx's.
 

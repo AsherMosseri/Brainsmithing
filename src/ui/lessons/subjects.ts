@@ -18,6 +18,9 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
   {
     title: 'Everyday life', of: [
       { screen: 'money', name: 'Money', line: 'Paychecks, taxes, prices, saving, borrowing and scams.' },
+      { screen: 'business', name: 'Business', line: 'Find a problem, price it, pitch it, and make a fair deal.' },
+      { screen: 'skills', name: 'Everyday skills', line: 'Cooking, fixing things, first aid, work and plans.' },
+      { screen: 'speaking', name: 'Speaking and people', line: 'Say it so it lands: talks, questions, asking, apologizing.' },
       { screen: 'thinking', name: 'Clear thinking', line: 'Weighing claims, numbers, sources and choices.' },
     ],
   },

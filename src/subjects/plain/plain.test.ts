@@ -1,4 +1,4 @@
-// The plain subjects, Money to Physics, without their pages: what a
+// The plain subjects, Money and the rest, without their pages: what a
 // lesson asks, what a try costs, what the log keeps, how sureness is tallied,
 // and that no plan or other subject notices. The rules shared with Java and
 // Spanish are tested there.
@@ -10,12 +10,15 @@ import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import { groupOf, isFluency, isGraphPlaced } from '../../engine/subjects.ts'
 import { BIOLOGY } from '../../gen/biology/index.ts'
+import { BUSINESS } from '../../gen/business/index.ts'
 import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
 import { keyAnswer, SURE, TYPED, type Answer } from '../../gen/plain/problem.ts'
 import { isPlain, titlePlain } from '../../gen/plain/subjects.ts'
+import { SKILLS } from '../../gen/skills/index.ts'
+import { SPEAKING } from '../../gen/speaking/index.ts'
 import { THINKING } from '../../gen/thinking/index.ts'
 import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
@@ -31,7 +34,7 @@ import { ENOUGH, sureLines, sureness } from './sure.ts'
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
 const DAY = 86_400_000, T0 = new Date(2027, 0, 11, 17).getTime(), TOOK: Took = { ms: 20_000, vis: true, inp: 'pad' }
-const PAGES = { money: plainPage('money', MONEY), thinking: plainPage('thinking', THINKING), computers: plainPage('computers', COMPUTERS), biology: plainPage('biology', BIOLOGY), chemistry: plainPage('chemistry', CHEMISTRY), physics: plainPage('physics', PHYSICS) }
+const PAGES = { money: plainPage('money', MONEY), thinking: plainPage('thinking', THINKING), computers: plainPage('computers', COMPUTERS), biology: plainPage('biology', BIOLOGY), chemistry: plainPage('chemistry', CHEMISTRY), physics: plainPage('physics', PHYSICS), business: plainPage('business', BUSINESS), skills: plainPage('skills', SKILLS), speaking: plainPage('speaking', SPEAKING) }
 const EVERY = Object.values(PAGES)
 
 /** Plainly wrong, in the shape of the question. */
@@ -74,13 +77,13 @@ function on(x: PlainPage, id: string, kind: string, seed: number): Sitting {
 }
 
 describe('the skills in the log', () => {
-  // Money comes back at the pace of words and facts, the others at a skill's (engine/subjects.ts, as it was).
+  // Money, Business, Everyday skills, and Speaking and people come back at the pace of words and facts, the others at a skill's (engine/subjects.ts, as it was).
   it('have names of their own, are nobody’s fluency drill, and change nothing about how a log is read', () => {
     const ids = EVERY.flatMap((x) => x.bank.skills.map((s) => s.id))
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ids) { expect(isPlain(id)).toBe(true); expect(isFluency(id)).toBe(false); expect(groupOf(id)).toBe(id.startsWith('mo.') ? 'vocab' : 'core') }
-    for (const root of ['mo', 'logic', 'cs', 'sci']) expect(isGraphPlaced(root)).toBe(false)
-    expect(FOLD_VERSION).toBe(14); expect(titleOf('mo.sales-tax')).toBe('Money: sales tax'); expect(titleOf('sci.phys.two-ways')).toBe('Physics: two ways'); expect(titleOf('sci.bio.dna')).toBe('Biology: DNA'); expect(titlePlain('cs.java.cast')).toBeUndefined()
+    for (const id of ids) { expect(isPlain(id)).toBe(true); expect(isFluency(id)).toBe(false); expect(groupOf(id)).toBe(/^(mo|biz|life)\./.test(id) ? 'vocab' : 'core') }
+    for (const root of ['mo', 'logic', 'cs', 'sci', 'biz', 'life']) expect(isGraphPlaced(root)).toBe(false)
+    expect(FOLD_VERSION).toBe(14); expect(titleOf('mo.sales-tax')).toBe('Money: sales tax'); expect(titleOf('sci.phys.two-ways')).toBe('Physics: two ways'); expect(titleOf('sci.bio.dna')).toBe('Biology: DNA'); expect(titleOf('biz.cold-email')).toBe('Business: cold email'); expect(titleOf('life.do.cpr')).toBe('Everyday skills: CPR'); expect(titleOf('life.say.no')).toBe('Speaking and people: saying no'); expect(titlePlain('cs.java.cast')).toBeUndefined()
   })
 })
 
@@ -193,7 +196,7 @@ describe('leaving and coming back', () => {
   const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } }
   it('picks up mid-question on each page apart from the others, and takes nothing that doesn’t fit', () => {
     const s0 = store()
-    expect(new Set(EVERY.map((x) => x.sit.KEY)).size).toBe(6)
+    expect(new Set(EVERY.map((x) => x.sit.KEY)).size).toBe(9)
     for (const x of EVERY) {
       const A = x.bank.skills[0].id, s = x.sit.next(solve(x, x.sit.startLesson(A, 'x')), empty(), 1).s
       x.sit.keep(s0, s); expect(x.sit.resume(s0, A)).toEqual(s); expect(x.sit.halfDone(s0)).toEqual([A])

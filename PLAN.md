@@ -1258,7 +1258,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - Java/FTC coding with CheerpJ. A first part, a line at a time and without CheerpJ, is in the app already (D254).
 - The optional contest and research tracks the learner picks.
 - Money and all taxes. A first part, a page of 24 lessons with federal income tax for one adult filing alone, is in the app already (D299).
-- Critical thinking has a page of 23 lessons in the app already (D299). Life lessons, the rest of critical thinking, business and persuasion, respect and clean speech, public speaking.
+- Critical thinking has a page of 23 lessons in the app already (D299). Business and persuasion, everyday skills with first aid, and speaking and people, with respect and precise speech, have one of 24 each (D333). Still to come: the rest of critical thinking, and speaking out loud, with recordings and feedback on them.
 
 ## Verification
 
@@ -1560,3 +1560,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D326: The Lessons page has three headings, so eight subjects aren't one long list.
 - D327: A science lesson's trees, equations and letters are read out in words, and nothing is wider than a phone.
 - D331: No second reader's notes on the sciences were in when they were joined.
+- D333: Business, Everyday skills, and Speaking and people have a page each, on the same kit and outside the daily session. FOLD_VERSION stays 14.
+- D334: The three go under Everyday life, with Money and Clear thinking: still three headings on the Lessons page.
+- D336: First aid rests only on the heart association, the Red Cross, 911.gov and poison control, the newer page wins, and it's read again each year.
+- D341: No second reader's notes on these three were in when they were joined.

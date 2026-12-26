@@ -38,6 +38,7 @@ export function Door({ name, load }: { name: string; load: () => Promise<{ defau
 const java = () => import('../java/Java.tsx'), spanish = () => import('../spanish/Spanish.tsx'), lessons = () => import('./List.tsx')
 const money = () => import('../money/Money.tsx'), thinking = () => import('../thinking/Thinking.tsx'), computers = () => import('../computers/Computers.tsx')
 const biology = () => import('../biology/Biology.tsx'), chemistry = () => import('../chemistry/Chemistry.tsx'), physics = () => import('../physics/Physics.tsx')
+const business = () => import('../business/Business.tsx'), skills = () => import('../skills/Skills.tsx'), speaking = () => import('../speaking/Speaking.tsx')
 export const JavaScreen = () => <Door name="Java" load={java} />
 export const SpanishScreen = () => <Door name="Spanish" load={spanish} />
 export const LessonsScreen = () => <Door name="Lessons" load={lessons} />
@@ -47,3 +48,6 @@ export const ComputersScreen = () => <Door name="How computers work" load={compu
 export const BiologyScreen = () => <Door name="Biology" load={biology} />
 export const ChemistryScreen = () => <Door name="Chemistry" load={chemistry} />
 export const PhysicsScreen = () => <Door name="Physics" load={physics} />
+export const BusinessScreen = () => <Door name="Business" load={business} />
+export const SkillsScreen = () => <Door name="Everyday skills" load={skills} />
+export const SpeakingScreen = () => <Door name="Speaking and people" load={speaking} />

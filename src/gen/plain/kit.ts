@@ -1,4 +1,4 @@
-// How a skill of a plain subject, Money to Physics, is written. The
+// How a skill of a plain subject, Money and the rest, is written. The
 // written questions are lines a person can read down a page and check; the ones
 // with numbers are made by code. problem.ts turns both into questions.
 

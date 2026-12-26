@@ -253,4 +253,76 @@ light|Light
 circuits|Volts, amps and ohms
 branches|One path or many
 motors|Motors and batteries`),
+  business: read('biz.', `problem|A problem worth solving
+past|Ask what they did, not what they’d do
+selling|What you’re really selling
+start-small|Start with what you have
+first-version|The first version
+test|A test you can fail
+worth|A price that goes by what it’s worth
+customer|What a customer costs, and brings
+cash|Cash runs out before profit does
+agree|Who does what, in writing
+contract|The few lines that matter
+meeting|A meeting that ends with something
+pitch|A pitch in five parts
+cold-email|Emails to people who don’t know you
+follow-up|When nobody answers
+objections|What a “no” is about
+needs|What they ask for, and what they need
+walk-away|Your next-best option
+trade|Trade what’s cheap for you
+reasons|A reason, and proof
+crowd|What others do, and real deadlines
+fair-check|Three questions before you persuade
+push|How ads and apps push you
+word|Credit, blame, and your word`),
+  skills: read('life.do.', `recipe|Reading a recipe
+scale|More of it, or less
+heat|Heat, salt, and what went wrong
+knife|Knives and hot oil
+food-safe|Keeping food safe
+laundry|Labels and stains
+power|Breakers and the electric meter
+water|A running toilet, and finding a leak
+tools|The right tool, and what’s never yours to open
+call|Calling 911, or Poison Control
+cpr|Hands-only CPR, and an AED
+choking|Choking
+bleeding|Bad bleeding, and a nosebleed
+burns|Burns, and too much heat
+allergy|A bad allergic reaction
+stroke-seizure|A stroke, and a seizure
+route|A map and a timetable
+time-zone|What time is it there?
+flat|A flat tire, understood
+resume|A one-page resume
+interview|An interview, and who’ll speak for you
+fine-print|What a lease, a warranty or a form is saying
+accounts|Your mail, files and passwords
+week|Planning a week, and starting a habit`),
+  speaking: read('life.say.', `point|The point first
+one-idea|One idea a sentence
+newcomer|Explaining to someone new
+exact|Saying exactly what you mean
+story|A story with a turn
+ends|Opening and ending a talk
+pace|Pace, and a pause for “um”
+slides|Slides that help
+questions|Questions, and “I don’t know”
+nerves|Nerves
+listen|What they said, and what they meant
+next-question|The next question
+small-talk|Small talk, and joining in
+ask-help|Asking for help
+more-time|More time, or another look
+no|Saying no
+disagree|Disagreeing without a fight
+criticism|Giving criticism, and taking it
+sorry|Apologizing
+upset|When someone’s upset
+tone|Tone in a text, and group chats
+readers|One message, three readers
+kind|Kind, small and specific
+mistakes|What a mistake can teach you`),
 } as const

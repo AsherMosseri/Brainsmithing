@@ -1,10 +1,13 @@
 import { expect, type Page } from '@playwright/test'
 import { BIOLOGY } from '../src/gen/biology/index.ts'
+import { BUSINESS } from '../src/gen/business/index.ts'
 import { CHEMISTRY } from '../src/gen/chemistry/index.ts'
 import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
 import { PHYSICS } from '../src/gen/physics/index.ts'
 import { keyAnswer, SURE, type Answer, type Bank, type Problem } from '../src/gen/plain/problem.ts'
+import { SKILLS } from '../src/gen/skills/index.ts'
+import { SPEAKING } from '../src/gen/speaking/index.ts'
 import { THINKING } from '../src/gen/thinking/index.ts'
 import type { Sitting } from '../src/subjects/plain/course.ts'
 
@@ -19,7 +22,13 @@ export const SCIENCE = [
   { screen: 'chemistry', name: 'Chemistry', bank: CHEMISTRY, drawn: ['Atoms and isotopes', 'How the periodic table works', 'Reactions as recipes'] },
   { screen: 'physics', name: 'Physics', bank: PHYSICS, drawn: ['Speed and place', 'Shaking in time'] },
 ] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]
-export const SUBJECTS = [...EARLIER, ...SCIENCE]
+/** `drawn` has lessons whose examples are the widest: sums, a contract, times and places, people's own words. */
+export const PEOPLE = [
+  { screen: 'business', name: 'Business', bank: BUSINESS, drawn: ['A test you can fail', 'What a customer costs, and brings', 'The few lines that matter'] },
+  { screen: 'skills', name: 'Everyday skills', bank: SKILLS, drawn: ['More of it, or less', 'A running toilet, and finding a leak', 'Your mail, files and passwords'] },
+  { screen: 'speaking', name: 'Speaking and people', bank: SPEAKING, drawn: ['What they said, and what they meant', 'Disagreeing without a fight', 'One message, three readers'] },
+] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]
+export const SUBJECTS = [...EARLIER, ...SCIENCE, ...PEOPLE]
 export type Subject = (typeof SUBJECTS)[number]
 
 /** The subject's sitting on screen, as the device keeps it. Only one is half done in these tests. */

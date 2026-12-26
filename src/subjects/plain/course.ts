@@ -1,4 +1,4 @@
-// The plain subjects, Money to Physics, as a lesson page sees them. One
+// The plain subjects, Money and the rest, as a lesson page sees them. One
 // recipe for them all: what differs is their questions. The rules they share
 // with Java and Spanish are in subjects/lessons.
 

@@ -1077,3 +1077,23 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **331. No second reader's notes were in when they were joined.** The made questions are worked out twice by code and each fact has the page it was read on. The packets for a reader are ready (`scripts/lessons-blind.ts`). Nor has anyone heard them with a real screen reader or seen them on a real phone.
 
 **332. What the second readers found in the sciences is fixed.** Every blind answer matched its key, and all 82 of their notes were taken, a few of them in other words. What code can see is now held in all six plain subjects: a wrong answer nobody would type, or listed twice; a unit that turns singular and gives a 1 away; a wrong choice that only gets everyone's reason; a note that leans on places.
+
+## Business, Everyday skills, Speaking and people
+
+**333. The three subjects about people are pages like Money's, 24 skills each, on the same kit.** Nothing in the daily session reads them, and nothing in the engine changed. Their cards come back at 0.85, as Money's do, since `biz.` and `life.` aren't on the list of skills at 0.90. So FOLD_VERSION stays 14. Speaking out loud, which the plan has for later, needs a microphone and isn't in this part.
+
+**334. They go under Everyday life, and the Lessons page keeps three headings.** Its five are Money, Business, Everyday skills, Speaking and people, and Clear thinking. A fourth heading, such as "People and ideas", would make the lists shorter, but it says less about where Business is than a place beside Money does.
+
+**335. Everyday skills says at the top that its first aid is practice, not certification.** It's on the page itself and in About, and a test holds the page to it.
+
+**336. First aid has rules of its own.** It rests only on the American Heart Association, the Red Cross, 911.gov, the Poison Help line and Poison Control, and a test refuses anything else. Where two pages differ, the newer wins or it isn't asked. What no page said is left out. It's to be read again by December 2027.
+
+**337. Persuasion is taught with three questions:** is it true, would it still work if they knew, and does it do something for them too. Tricks are there to be named, never to be used. The law in Business is US law in a line, and not advice.
+
+**338. The strong word is the exact one.** That's how Speaking and people deals with cursing: a curse says that you feel something and leaves out what. No swear word is in the files. Danger, diagnoses, romance and anyone's body aren't in a quiz.
+
+**339. An order asks for one good answer.** Criticism and apologies can be put together in more than one way, so where steps could change places they're joined, or the question names the order it wants. Popular claims that didn't hold up, like the 7, 38 and 55% of body language, are left out.
+
+**340. In these three, a table's columns are never narrower than their longest word, and a row of one cell goes right across.** By the rules a browser follows, a 320 px phone could split a short name to make room for a long heading, and a line between two meter readings sat in the left column with a hole beside it. The other subjects are drawn as they were. Theirs could take the first of these too, once someone has looked at each.
+
+**341. No second reader's notes were in when they were joined.** The packets are made (`scripts/lessons-blind.ts`). Nobody has seen the pages on a real phone or heard them with a real screen reader, and the browser tests were written without being run.

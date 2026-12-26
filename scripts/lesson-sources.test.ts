@@ -1,16 +1,19 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BIOLOGY } from '../src/gen/biology/index.ts'
+import { BUSINESS } from '../src/gen/business/index.ts'
 import { CHEMISTRY } from '../src/gen/chemistry/index.ts'
 import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
 import { PHYSICS } from '../src/gen/physics/index.ts'
+import { SKILLS } from '../src/gen/skills/index.ts'
+import { SPEAKING } from '../src/gen/speaking/index.ts'
 import { THINKING } from '../src/gen/thinking/index.ts'
 
 interface Facts { read: string; facts: Record<string, { says: string; pages: string[] }> }
 const factsOf = (name: string) => JSON.parse(readFileSync(new URL(`../data/lessons/${name}.json`, import.meta.url), 'utf8')) as Facts
 
-describe.each([['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS], ['biology', BIOLOGY], ['chemistry', CHEMISTRY], ['physics', PHYSICS]] as const)('%s', (name, bank) => {
+describe.each([['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS], ['biology', BIOLOGY], ['chemistry', CHEMISTRY], ['physics', PHYSICS], ['business', BUSINESS], ['skills', SKILLS], ['speaking', SPEAKING]] as const)('%s', (name, bank) => {
   const { read, facts } = factsOf(name)
   it('has a source for every fact a lesson or a question names, and none that nothing names', () => {
     const named = new Set<string>()

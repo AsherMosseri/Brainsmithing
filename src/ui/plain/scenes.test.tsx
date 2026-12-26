@@ -1,6 +1,7 @@
-// The science lessons' scenes as a phone draws them. No browser: the markup, the
-// lengths that have to fit in 262 px (a 320 px phone less its margins and the
-// box's own), and where a chart puts its words.
+// The scenes of the sciences, and of Business, Everyday skills, and Speaking and
+// people, as a phone draws them. No browser: the markup, the lengths that have to
+// fit in 262 px (a 320 px phone less its margins and the box's own), and where a
+// chart puts its words.
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -8,12 +9,15 @@ import { picture } from '../../diagram/draw.ts'
 import { overlap, SMALL, textBox, textWidth, WIDTH } from '../../diagram/sketch.ts'
 import { BIOLOGY } from '../../gen/biology/index.ts'
 import { drawn, LIFE, prune, tips, type Tree } from '../../gen/biology/kit.ts'
+import { BUSINESS } from '../../gen/business/index.ts'
 import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
 import type { Scene } from '../../gen/plain/kit.ts'
 import { kindsOf, type Bank } from '../../gen/plain/problem.ts'
+import { SKILLS } from '../../gen/skills/index.ts'
+import { SPEAKING } from '../../gen/speaking/index.ts'
 import { THINKING } from '../../gen/thinking/index.ts'
 import { held, linedUp, lineSaid, treeSaid } from './lines.ts'
 import { SceneView } from './Scene.tsx'
@@ -24,7 +28,7 @@ const scenes = (bank: Bank): { of: string; scene: Scene }[] => bank.skills.flatM
   { of: s.id, scene: s.example.scene },
   ...kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * TIMES }, (_, i) => ({ of: s.id, scene: bank.problem(s.id, k, i).scene }))),
 ])
-const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
+const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
 const draw = (x: { of: string; scene: Scene }) => renderToStaticMarkup(<SceneView {...x} label="It" />)
 /** 15.2 px letters, 0.6 of that wide in a fixed-width face, a hair more in some. */
 const ACROSS = Math.floor(262 / (15.2 * 0.62))
@@ -109,10 +113,45 @@ describe('a chart', () => {
   })
 })
 
+describe('Business, Everyday skills, and Speaking and people', () => {
+  const tables = PEOPLE.flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: draw({ of, scene }) }] : []))
+  const longest = (cells: readonly string[]) => Math.max(...cells.flatMap((c) => c.split(/[\s-]+/)).map((w) => w.length))
+  /** The markup's rows, each cell as its tag, what it says of itself, and its words. */
+  const read = (html: string) => html.split('<tr>').slice(1).map((r) => [...r.matchAll(/<(th|td)([^>]*)>(.*?)<\/\1>/g)].map((m) => ({ tag: m[1] + m[2], says: m[3].replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>') })))
+  it('are words and tables, with nothing else to draw', () => {
+    expect(tables.length).toBeGreaterThan(1000)
+    for (const { of, scene } of PEOPLE) { expect(scene.code ?? scene.chart, of).toBeUndefined(); for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
+  })
+  it('show a receipt, a message or a timetable whole and in order, with a name on every row and a head on every column', () => {
+    for (const { of, rows, html } of tables) {
+      expect(html, of).toMatch(/^(<p.*<\/p>)?<table class="pn-rows( pn-headed pn-whole)?" aria-label="It">/s)
+      const cells = read(html), headed = html.includes('<thead>'), wide = Math.max(...rows.map((r) => r.length))
+      expect(cells.map((r) => r.map((c) => c.says)), of).toEqual(rows)
+      expect(headed, of).toBe(wide > 2)
+      cells.forEach((r, i) => {
+        if (headed && i === 0) for (const c of r) expect(c.tag, of).toBe(c.says ? 'th scope="col"' : 'td')
+        // One line right across: "Nobody uses any water".
+        else if (r.length === 1) expect(r[0].tag, of).toBe(wide > 1 ? `td colSpan="${wide}"` : 'td')
+        else { expect(r, of).toHaveLength(wide); expect(r.map((c) => c.tag), of).toEqual(['th scope="row"', ...r.slice(1).map(() => 'td')]); expect(r[0].says, of).not.toBe('') }
+      })
+    }
+    expect(new Set(tables.filter((t) => t.html.includes('colSpan')).map((t) => t.of))).toEqual(new Set(['life.do.water']))
+  })
+  it('split no word to fit the narrowest phone, but for a file’s name', () => {
+    // 286 px across, about 7.5 px a letter, and 20 px of padding a column. A table of two gives the first 42%.
+    for (const { of, rows } of tables) {
+      const wide = rows[0].length, where = `${of}: ${rows[0].join()}`
+      expect(wide, where).toBeLessThanOrEqual(4)
+      if (wide > 2) expect(rows[0].reduce((n, _, c) => n + 20 + 7.5 * longest(rows.map((r) => r[c])), 0), where).toBeLessThanOrEqual(286)
+      if (wide === 2) { expect(20 + 7.5 * longest(rows.map((r) => r[0])), where).toBeLessThanOrEqual(286 * 0.42); expect(20 + 7.5 * longest(rows.map((r) => (r[1] ?? '').replace(/\S*_\S*/g, ''))), where).toBeLessThanOrEqual(286 * 0.58) }
+    }
+  })
+})
+
 it('Money, Clear thinking and How computers work are drawn as they were', () => {
   for (const x of OLDER) {
     const html = draw(x)
-    expect(html, x.of).not.toMatch(/pn-(set|tree|line|snug)|visually-hidden|\u00a0/)
+    expect(html, x.of).not.toMatch(/pn-(set|tree|line|snug|whole)|colspan|visually-hidden|\u00a0/)
     // A title that fits is on one line, as before.
     if (x.scene.chart?.kind === 'chart') expect(textWidth(x.scene.chart.title, SMALL), x.of).toBeLessThanOrEqual(WIDTH)
     if (x.scene.code) expect(html).toContain(renderToStaticMarkup(<pre className="pn-pre">{x.scene.code.join('\n')}</pre>))

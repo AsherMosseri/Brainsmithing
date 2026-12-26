@@ -1,4 +1,4 @@
-// The six pages' screens, drawn. No browser: what can be read off the markup,
+// The nine pages' screens, drawn. No browser: what can be read off the markup,
 // which is the words, the names of the controls and what's switched on. Typing
 // and pressing are in e2e/lessons.spec.ts.
 
@@ -11,12 +11,15 @@ import type { Booted } from '../../app/boot.ts'
 import { createSchedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import { BIOLOGY } from '../../gen/biology/index.ts'
+import { BUSINESS } from '../../gen/business/index.ts'
 import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
 import type { Kind } from '../../gen/plain/kit.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
 import { keyAnswer, keyText, SURE } from '../../gen/plain/problem.ts'
+import { SKILLS } from '../../gen/skills/index.ts'
+import { SPEAKING } from '../../gen/speaking/index.ts'
 import { THINKING } from '../../gen/thinking/index.ts'
 import { GRAPH } from '../../subjects/graph.ts'
 import type { Took } from '../../subjects/lessons/sitting.ts'
@@ -24,11 +27,14 @@ import { plainPage, SURE_TIER, type PlainPage, type Sitting } from '../../subjec
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
 import Biology from '../biology/Biology.tsx'
+import Business from '../business/Business.tsx'
 import Chemistry from '../chemistry/Chemistry.tsx'
 import Computers from '../computers/Computers.tsx'
 import { Ctx } from '../ctx.tsx'
 import Money from '../money/Money.tsx'
 import Physics from '../physics/Physics.tsx'
+import Skills from '../skills/Skills.tsx'
+import Speaking from '../speaking/Speaking.tsx'
 import Thinking from '../thinking/Thinking.tsx'
 import { ENTER_CHECKS } from '../play/keys.ts'
 import { questionFor } from './screen.tsx'
@@ -48,6 +54,7 @@ const flat = (s: string) => s.replace(/[\s`]+/g, '')
 const PAGES = [
   { Page: Money, x: plainPage('money', MONEY) }, { Page: Thinking, x: plainPage('thinking', THINKING) }, { Page: Computers, x: plainPage('computers', COMPUTERS) },
   { Page: Biology, x: plainPage('biology', BIOLOGY) }, { Page: Chemistry, x: plainPage('chemistry', CHEMISTRY) }, { Page: Physics, x: plainPage('physics', PHYSICS) },
+  { Page: Business, x: plainPage('business', BUSINESS) }, { Page: Skills, x: plainPage('skills', SKILLS) }, { Page: Speaking, x: plainPage('speaking', SPEAKING) },
 ]
 const LOUD = /streak|\blevel (up|\d)|great job|well done|awesome|—/i
 
@@ -78,6 +85,7 @@ describe('the pages', () => {
     }
   })
   it('Money says which year its numbers are for', () => { expect(words(draw(<Money />))).toContain('for 2026') })
+  it('Everyday skills says that its first aid is practice', () => { expect(words(draw(<Skills />))).toContain('The first aid is practice, not certification.') })
 })
 
 describe('a question', () => {
