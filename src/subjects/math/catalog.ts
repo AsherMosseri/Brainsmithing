@@ -23,6 +23,8 @@ export const mathSeconds = (id: string, tier: 1 | 2 | 3 = 2): number => (mathByI
 /** The learner's current math class: a setting, asked once at the start of the math check. */
 export const COURSES = ['pre-alg', 'alg1', 'geo', 'alg2', 'precalc'] as const
 export type Course = (typeof COURSES)[number]
+/** The usual sequence of classes, with calculus at its end. Statistics, discrete math and contest problems are outside it. */
+const LADDER: readonly string[] = [...COURSES, 'calc']
 export const COURSE_KEY = 'math.course'
 export function courseNow(d: Derived): Course | null {
   const v = d.settings[COURSE_KEY]?.val
@@ -34,6 +36,8 @@ export const beyond = (id: string, now: Course | null): boolean => (below(skillB
 
 /** How many classes a skill sits below the current one: 0 in it, negative above it; null with no class given, or for a skill outside the usual sequence. */
 export function below(course: string, now: Course | null): number | null {
-  const at = (COURSES as readonly string[]).indexOf(course)
-  return now === null || at === -1 ? null : COURSES.indexOf(now) - at
+  const at = LADDER.indexOf(course)
+  return now === null || at === -1 ? null : LADDER.indexOf(now) - at
 }
+/** Outside the usual sequence of classes: statistics, discrete math and contest problems, which go alongside. */
+export const alongside = (id: string): boolean => !LADDER.includes(skillById.get(id)!.course)

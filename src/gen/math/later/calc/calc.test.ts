@@ -1,4 +1,4 @@
-// The first taste of calculus, before it's switched on: every answer
+// The first taste of calculus: every answer
 // against a second way of working it out, the kinds, the lessons' words, the
 // pictures' room, and what fits on a small phone.
 
@@ -20,19 +20,14 @@ import { falseNumbers } from '../../check/lines.ts'
 import { CHECK_S25 } from '../../check/s25.ts'
 import { keysFor, tapsFor } from '../../check/typing.ts'
 import { STORIES } from '../../check/story.ts'
-import { bringMakers } from '../../late.ts'
 import { S25 } from '../../s25.ts'
 import { loadStories, STORY_MAX, storyParts } from '../../story.ts'
-import { FRAMES } from '../../stories/index.ts'
 import { S2511 } from '../../stories/s25-best.ts'
 import { S2512 } from '../../stories/s25-rates.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
-import { CALC_MAKERS } from './index.ts'
 
 await loadStories()
-bringMakers(CALC_MAKERS)
-for (const [id, own] of [['ma.s25.11', S2511], ['ma.s25.12', S2512]] as const) (FRAMES as Record<string, typeof S2511>)[id] ??= own
 
 // CALC=s25.03 looks at some skills, SEEDS=10000 at more of each, and FROM=5000 starts further on.
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}

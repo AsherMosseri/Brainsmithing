@@ -1,6 +1,6 @@
-// Sequences, complex numbers and matrices, polar form with them before it's
-// switched on: every answer against a second way of working it out, the kinds, the
-// lessons' words, the pictures' room, and what fits on a small phone.
+// Sequences, complex numbers and matrices: every answer against a second way
+// of working it out, the kinds, the lessons' words, the pictures' room, and
+// what fits on a small phone.
 
 import katex from 'katex'
 import { describe, expect, it } from 'vitest'
@@ -15,11 +15,11 @@ import { judge, sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
 import { falseNumbers } from '../../check/lines.ts'
 import { CHECK_S15 } from '../../check/s15.ts'
-import { CHECK_S16, CHECK_S16_WAITING } from '../../check/s16.ts'
+import { CHECK_S16 } from '../../check/s16.ts'
 import { STORIES } from '../../check/story.ts'
 import { keysFor } from '../../check/typing.ts'
 import { S15 } from '../../s15.ts'
-import { S16, S16_WAITING } from '../../s16.ts'
+import { S16 } from '../../s16.ts'
 import { framesOf, loadStories, storyParts } from '../../story.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
@@ -28,7 +28,7 @@ await loadStories()
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 const TIERS: Tier[] = [1, 2, 3], ONLY = env.SEQ, SEEDS = Number(env.SEEDS ?? 500)
-const ALL = [...S15, ...S16, ...S16_WAITING].filter((g) => !ONLY || g.id.includes(ONLY)), CHECKS = { ...CHECK_S15, ...CHECK_S16, ...CHECK_S16_WAITING }
+const ALL = [...S15, ...S16].filter((g) => !ONLY || g.id.includes(ONLY)), CHECKS = { ...CHECK_S15, ...CHECK_S16 }
 const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
 const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
 

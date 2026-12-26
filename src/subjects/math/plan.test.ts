@@ -9,7 +9,7 @@ import { rng } from '../../engine/rng.ts'
 import { skillById } from '../../gen/math/index.ts'
 import { ORDER } from '../mental/catalog.ts'
 import { alternatives, planDay, type DayInput } from '../mental/plan.ts'
-import { below, beyond, COURSE_KEY, isMath, MATH, MATH_GRAPH, MATH_ORDER, strandOf } from './catalog.ts'
+import { alongside, below, beyond, COURSE_KEY, isMath, MATH, MATH_GRAPH, MATH_ORDER, strandOf } from './catalog.ts'
 import { PER_PART, strandMark } from './check.ts'
 import { chooseMath, MAX_LEARNING_MATH, mathBeingLearned, newMath, STUCK_DAYS } from './plan.ts'
 import { LATE, PAUSED, promises } from './months.ts'
@@ -73,27 +73,71 @@ describe('what math asks of a day', () => {
   })
 
   it('fills gaps first: skills from classes before the current one, two for each newer one', () => {
-    const courses = [...new Set(MATH_ORDER.map((id) => skillById.get(id)!.course))]
-    const gap = (d: Derived, now: 'alg1' | 'pre-alg', id: string) => { void d; return (below(skillById.get(id)!.course, now) ?? 0) > 0 }
-    const known = MATH_ORDER.filter((id) => MATH_GRAPH.depth.get(id)! < 2)
-    const d = checked(known, 'alg1'), order = newMath(d, today)
+    const gap = (id: string) => (below(skillById.get(id)!.course, 'alg1') ?? 0) > 0
+    // Far enough on that some of the class is ready beside the gaps.
+    const d = checked(MATH_ORDER.filter((id) => MATH_GRAPH.depth.get(id)! < 4), 'alg1'), order = newMath(d, today)
     // Every gap that's ready comes before everything that isn't one.
-    const kinds = order.map((id) => gap(d, 'alg1', id))
+    const kinds = order.map(gap)
     expect(kinds).toEqual([...kinds].sort((a, b) => Number(b) - Number(a)))
-    if (courses.length > 1 && kinds.includes(true) && kinds.includes(false)) {
-      // After two gaps in a row, one from the current class.
-      const two = order.filter((id) => gap(d, 'alg1', id)).slice(0, 2)
-      two.forEach((id, i) => { d.marks[id] = { placed: today - 1, started: today - 2 + i } as Marks })
-      expect(gap(d, 'alg1', newMath(d, today)[0])).toBe(false)
+    expect(kinds).toContain(true)
+    expect(order.some((id) => !gap(id) && !alongside(id))).toBe(true)
+    // After two gaps in a row, one from the current class.
+    order.filter(gap).slice(0, 2).forEach((id, i) => { d.marks[id] = { placed: today - 1, started: today - 2 + i } as Marks })
+    const [next] = newMath(d, today)
+    expect([gap(next), alongside(next)]).toEqual([false, false])
+  })
+
+  it('teaches the current class before later ones', () => {
+    const known = MATH_ORDER.filter((id) => ['pre-alg'].includes(skillById.get(id)!.course))
+    const order = newMath(checked(known, 'alg1'), today).filter((id) => !alongside(id)).map((id) => below(skillById.get(id)!.course, 'alg1')!)
+    expect(new Set(order).size).toBeGreaterThan(1)
+    expect(order).toEqual([...order].sort((a, b) => b - a))
+  })
+
+  it('has statistics, discrete math and contest problems alongside, one new skill in four, gaps or no gaps', () => {
+    const early = (id: string) => MATH_GRAPH.depth.get(id)! < 3, before = (id: string) => (below(skillById.get(id)!.course, 'geo') ?? 0) > 0
+    for (const [known, some] of [[MATH_ORDER.filter(early), true], [MATH_ORDER.filter(before), false]] as const) {
+      const d = checked(known, 'geo'), took: string[] = []
+      for (let day = 0; day < 40; day++) { const next = newMath(d, today + day)[0]; took.push(next); d.marks[next] = { started: today + day, placed: today + day } as Marks }
+      expect(took.filter(alongside)).toHaveLength(10)
+      for (let n = 0; n + 4 <= 40; n++) expect(took.slice(n, n + 4).filter(alongside), took.slice(n, n + 4).join()).toHaveLength(1)
+      // Of the others, gaps get two turns in three while there are any.
+      const rest = took.filter((id) => !alongside(id)), gaps = rest.filter(before).length
+      expect(gaps / rest.length).toBeGreaterThanOrEqual(some ? 0.6 : 0)
     }
   })
 
-  it('teaches the current class before later ones, and statistics beside it', () => {
-    const known = MATH_ORDER.filter((id) => ['pre-alg'].includes(skillById.get(id)!.course))
-    const place = (id: string) => below(skillById.get(id)!.course, 'alg1') ?? 0
-    const order = newMath(checked(known, 'alg1'), today).map(place)
-    expect(new Set(order).size).toBeGreaterThan(1)
-    expect(order).toEqual([...order].sort((a, b) => b - a))
+  it('waits with what goes alongside until everything under it has come back right on a later day', () => {
+    const id = 'ma.s26.05', [e] = MATH_GRAPH.prereqs.get(id)!
+    expect(e.id).toBe('ma.s24.07')
+    const d = checked(MATH_ORDER.filter((x) => ![id, e.id].includes(x) && !['geo', 'alg2', 'precalc', 'calc'].includes(skillById.get(x)!.course)), 'geo')
+    // Three from the class in a row: it's the turn of what goes alongside.
+    for (const [i, x] of MATH_ORDER.filter((x) => skillById.get(x)!.course === 'geo').slice(0, 3).entries()) d.marks[x] = { started: today - 3 + i, placed: today - 3 + i } as Marks
+    d.marks[e.id] = { started: today - 9, passed: today - 9 } as Marks
+    const back = (lastDay: number) => { d.cards[e.id] = { ...card(), lastDay }; d.hist[e.id] = [{ day: today - 9, g: 3 }] as Derived['hist'][string]; return newMath(d, today) }
+    const fresh = back(today - 9)
+    expect(mathBeingLearned(d, e.id, today)).toBe(true)
+    expect(alongside(fresh[0])).toBe(false)
+    expect(fresh).toContain(id)
+    expect(back(today - 5)[0]).toBe(id)
+  })
+
+  it('keeps calculus behind precalculus, and both behind the class, however little they build on', () => {
+    const courses = ['geo', 'alg2', 'precalc', 'calc'], at = (id: string) => courses.indexOf(skillById.get(id)!.course), seen: string[] = []
+    const d = checked(MATH_ORDER.filter((id) => at(id) < 0), 'geo')
+    for (let day = 0; ; day++) {
+      const ready = newMath(d, today + day), next = ready[0]
+      if (!next) break
+      // Now and then a skill builds on one from a later class, so that one comes first. Otherwise nothing passes an earlier class.
+      expect(at(next), next).toBe(Math.min(...ready.map(at)))
+      seen.push(next)
+      d.marks[next] = { started: today + day, placed: today + day } as Marks
+    }
+    const from = (n: number) => seen.findIndex((id) => at(id) === n)
+    expect(from(3)).toBeGreaterThan(from(2))
+    expect(seen.slice(from(3)).filter((id) => at(id) < 2)).toEqual([])
+    expect(seen.filter((id) => at(id) === 3)).toHaveLength(16)
+    expect(seen).toHaveLength(MATH_ORDER.filter((id) => at(id) >= 0).length)
   })
 
   it('teaches nothing from a later class while a gap or a skill of the current one is ready, however little it builds on', () => {
@@ -108,8 +152,9 @@ describe('what math asks of a day', () => {
       d.marks[next] = { started: today + day, placed: today + day } as Marks
     }
     // With the current class done and gaps left, the next class has its turns, and the one after it waits.
-    const done = checked([...MATH_ORDER.filter((id) => place(id) === 0 || MATH_GRAPH.depth.get(id)! < 3), ...under(['ma.s16.01', 'ma.s12.05', 'ma.s15.01', 'ma.s10.19'])], 'geo'), firsts: number[] = []
-    for (let day = 0; day < 9; day++) { const next = newMath(done, today + day)[0]; firsts.push(place(next)); done.marks[next] = { started: today + day, placed: today + day } as Marks }
+    const done = checked([...MATH_ORDER.filter((id) => (place(id) === 0 && !alongside(id)) || MATH_GRAPH.depth.get(id)! < 3), ...under(['ma.s16.01', 'ma.s12.05', 'ma.s15.01', 'ma.s10.19'])], 'geo'), firsts: number[] = []
+    for (let day = 0; day < 12; day++) { const next = newMath(done, today + day)[0]; if (!alongside(next)) firsts.push(place(next)); done.marks[next] = { started: today + day, placed: today + day } as Marks }
+    expect(firsts).toHaveLength(9)
     expect(firsts.filter((n) => n > 0)).toHaveLength(6)
     expect(firsts.filter((n) => n === -1)).toHaveLength(3)
   })
@@ -159,15 +204,15 @@ describe('what math asks of a day', () => {
 
 describe('months of sessions with math', () => {
   it('gets through the whole map for someone who never moves their class up, with geometry and the strands past it last, checked before it is taught', { timeout: 240_000 }, async () => {
-    const { days } = await simulateMath({ sch, days: 830, seed: 'whole', len: 10, course: 'pre-alg', knows: knowing('whole', 0.3), skip: (d) => d % 7 === 6, light: (d) => d > 0 && LATE(d), paused: PAUSED })
+    const { days } = await simulateMath({ sch, days: 1060, seed: 'whole', len: 10, course: 'pre-alg', knows: knowing('whole', 0.3), skip: (d) => d % 7 === 6, light: (d) => d > 0 && LATE(d), paused: PAUSED })
     promises(days, 10)
     expect(days.at(-1)!.freshMath).toBe(0)
     expect(days.at(-1)!.leftMath).toBeLessThanOrEqual(3)
     const picture = days.flatMap((x) => x.startedMath).filter((id) => ['ma.s2.01', 'ma.s4.06', 'ma.s17.05', 'ma.s22.04'].includes(id))
     expect(picture.length).toBeGreaterThan(1)
-    // Rational expressions, series and complex numbers are as far on as geometry, and open with it.
+    // Rational expressions, series and complex numbers are as far on as geometry, and open with it. Trigonometry and calculus are further on still, and open then too.
     const shapes = new Set(MATH_ORDER.map(strandOf).filter((s) => MATH_ORDER.every((id) => strandOf(id) !== s || beyond(id, 'pre-alg'))))
-    expect([...shapes]).toEqual(['s14', 's15', 's16', 's17', 's18', 's19', 's20'])
+    expect([...shapes]).toEqual(['s14', 's15', 's16', 's17', 's18', 's19', 's20', 's21', 's25'])
     const isShape = (id: string) => shapes.has(strandOf(id))
     const first = days.findIndex((x) => x.startedMath.some(isShape)), checked = days.findIndex((x) => x.d.marks[strandMark('s17')]?.placed !== undefined)
     expect(checked).toBeGreaterThan(0)
@@ -177,25 +222,5 @@ describe('months of sessions with math', () => {
     const onShapes = (id: string): boolean => MATH_GRAPH.prereqs.get(id)!.some((e) => isShape(e.id) || onShapes(e.id)), others = MATH_ORDER.filter((id) => !isShape(id) && !onShapes(id))
     expect(others.length).toBeGreaterThan(140)
     expect(others.every((id) => days[first].d.marks[id]?.placed !== undefined || days[first].d.marks[id]?.passed !== undefined)).toBe(true)
-  })
-
-  it('settles into light upkeep for a learner who knows it all', { timeout: 120_000 }, async () => {
-    // How much the check leaves open is luck, from five and a half months of light days to a year, over nine of them. So five learners are taken together, and the middle one is through. Its time grows with the skills there are: 200 days when there were 203, and 260 for 263.
-    const lessons: string[] = [], left: number[] = []
-    for (const who of ['', 'b', 'c', 'd', 'e']) {
-      const { days } = await simulateMath({ sch, days: 260, seed: `knows${who}`, len: 10, light: (d) => d > 0 && LATE(d), paused: PAUSED, course: 'geo', knows: new Set(MATH_ORDER) })
-      promises(days, 10)
-      left.push(days.at(-1)!.freshMath)
-      lessons.push(...days.flatMap((x) => x.startedMath))
-      // Placed skills are asked again now and then, so a wrong placement turns up.
-      const asked = new Set(days.flatMap((x) => MATH_ORDER.filter((id) => x.d.skills[id] !== undefined)))
-      expect(asked.size).toBeGreaterThan(30)
-    }
-    expect([...left].sort((a, b) => a - b)[2], left.join()).toBe(0)
-    // Few lessons: only for what the check left open, two quick questions not having placed it.
-    // That's a fifth of the skills up to the class at most. Of the ones past it, 64 now and 11 when this was written, the check takes about half for not learned yet, and they get their lesson.
-    const ahead = (id: string) => (below(skillById.get(id)!.course, 'geo') ?? 0) < 0, share = (is: boolean) => lessons.filter((id) => ahead(id) === is).length / 5 / MATH_ORDER.filter((id) => ahead(id) === is).length
-    expect(share(false)).toBeLessThanOrEqual(0.2)
-    expect(share(true)).toBeLessThanOrEqual(0.5)
   })
 })

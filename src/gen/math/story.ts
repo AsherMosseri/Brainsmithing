@@ -6,7 +6,7 @@
 import type { Rng } from '../../engine/rng.ts'
 import { norm } from '../dec.ts'
 import { algebra, D, end, F, fraction, isWhole, mistake, mixed, num, say, slip, until } from './build.ts'
-import { bringChance, bringFigures, bringPlots } from '../../diagram/late.ts'
+import { bringChance, bringFigures, bringNets, bringPlots, bringTurns } from '../../diagram/late.ts'
 import { bringMakers } from './late.ts'
 import type { Frame, Told } from './stories/kit.ts'
 import type { MathGenerator, Problem, Tier } from './types.ts'
@@ -23,11 +23,11 @@ let loading: Promise<void> | null = null
 /** Fetches the frames, and the makers of every later skill with their pictures, once; a failed try can be made again. Needed before any of those skills makes anything. */
 export function loadStories(): Promise<void> {
   loading ??= Promise.all([import('./stories/index.ts'), import('./later/index.ts'), import('./later/geo/index.ts'), import('./later/chance/index.ts'),
-    import('./later/poly/index.ts'), import('./later/fun/index.ts'), import('./later/seq/index.ts')])
-    .then(([s, m, g, c, p, f, q]) => {
+    import('./later/poly/index.ts'), import('./later/fun/index.ts'), import('./later/seq/index.ts'), import('./later/trig/index.ts'), import('./later/disc/index.ts'), import('./later/calc/index.ts')])
+    .then(([s, m, g, c, p, f, q, t, d, i]) => {
       frames = s.FRAMES
-      bringFigures(g.FIGURES); bringChance(c.CHANCE_PICTURES); bringPlots(p.PLOTS)
-      bringMakers({ ...m.MAKERS, ...g.GEO_MAKERS, ...c.CHANCE_MAKERS, ...p.POLY_MAKERS, ...f.FUN_MAKERS, ...q.SEQ_MAKERS })
+      bringFigures(g.FIGURES); bringChance(c.CHANCE_PICTURES); bringPlots(p.PLOTS); bringTurns(t.TURNS); bringNets(d.NET_PICTURES)
+      bringMakers({ ...m.MAKERS, ...g.GEO_MAKERS, ...c.CHANCE_MAKERS, ...p.POLY_MAKERS, ...f.FUN_MAKERS, ...q.SEQ_MAKERS, ...t.TRIG_MORE, ...d.DISC_MAKERS, ...i.CALC_MAKERS })
     }, (e: unknown) => { loading = null; throw e })
   return loading
 }

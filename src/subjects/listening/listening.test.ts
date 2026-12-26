@@ -116,7 +116,7 @@ it('hearing it again, faster or slower, is the same answer, and is kept out of t
   expect(s.at).toBe(1); expect(JSON.stringify(w.answers()[0])).not.toMatch(/heard":|slow/); expect(w.answers()[0]).not.toHaveProperty('hint')
 })
 it('is apart from every other subject, and from the day’s plan', () => {
-  expect(FOLD_VERSION).toBe(16)
+  expect(FOLD_VERSION).toBe(18)
   for (const { screen, name, prefix } of EARS) for (const { id } of PAGES.find((x) => x.course.name === screen)!.bank.skills) {
     expect(id.startsWith(prefix)).toBe(true); expect(isEar(id)).toBe(true); expect(isPlain(id)).toBe(false); expect(isSpanish(id)).toBe(false); expect(isFluency(id)).toBe(false); expect(isGraphPlaced('hear')).toBe(false); expect(groupOf(id)).toBe('vocab'); expect(titleOf(id).startsWith(`${name}: `)).toBe(true)
   }

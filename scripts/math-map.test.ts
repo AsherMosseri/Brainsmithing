@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { FRAMES } from '../src/gen/math/stories/index.ts'
-import { asText, EDGES_119, EDGES_149, EDGES_182, enabledPrereqs, FIRST_EDGES, LIVE_EDGES, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
+import { asText, EDGES_119, EDGES_149, EDGES_182, EDGES_203, enabledPrereqs, FIRST_EDGES, LIVE_EDGES, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
 
 const map = readMap()
 const byId = new Map(map.skills.map((s) => [s.id, s]))
@@ -57,12 +57,10 @@ describe('the math skill map', () => {
     for (const s of map.skills) walk(s.id)
   })
 
-  it('keeps hand-written skills off until they have items, and a story skill until it has 30 frames', () => {
-    for (const s of map.skills) {
-      if (!s.enabled) continue
-      expect(['G', 'GD', 'M'], s.id).toContain(s.tag)
-      if (s.tag === 'M') expect(FRAMES[s.id]?.length ?? 0, s.id).toBeGreaterThanOrEqual(30)
-    }
+  it('keeps a story skill off until it has 30 frames, and the ones nobody has written yet', () => {
+    for (const s of map.skills) if (s.enabled && s.tag === 'M') expect(FRAMES[s.id]?.length ?? 0, s.id).toBeGreaterThanOrEqual(30)
+    // What's left of the map: eight on naming, nets and proofs in geometry, all to be written by hand.
+    expect(map.skills.filter((s) => !s.enabled).map((s) => s.id)).toEqual(['ma.s17.01', 'ma.s17.11', 'ma.s17.15', 'ma.s18.06', 'ma.s18.08', 'ma.s18.14', 'ma.s18.16', 'ma.s18.17'])
   })
 
   it('gives enabled skills names short enough for the session header on a phone', () => {
@@ -113,7 +111,7 @@ describe('a prerequisite that isn’t enabled', () => {
     expect(ship.get('ma.s17.14')!.prereqs.map((p) => p.id)).toEqual(['ma.s17.07', 'ma.s17.08', 'ma.s17.09'])
   })
 
-  it.each([['first 37', FIRST_EDGES, 37], ['119 live in fold version 11', EDGES_119, 119], ['149 live in fold version 12', EDGES_149, 149], ['182 live in fold version 13', EDGES_182, 182], ['203 live in fold versions 14 and 15', LIVE_EDGES, 203]] as const)('keeps every edge the %s skills shipped with, as strong as it was, and adds none that skips more', (_, was, count) => {
+  it.each([['first 37', FIRST_EDGES, 37], ['119 live in fold version 11', EDGES_119, 119], ['149 live in fold version 12', EDGES_149, 149], ['182 live in fold version 13', EDGES_182, 182], ['203 live in fold versions 14 and 15', EDGES_203, 203], ['263 live in fold versions 16 and 17', LIVE_EDGES, 263]] as const)('keeps every edge the %s skills shipped with, as strong as it was, and adds none that skips more', (_, was, count) => {
     const ship = new Map(shipped(map, LIVE_EDGES).skills.map((s) => [s.id, new Map(s.prereqs.map((p) => [p.id, p.w]))]))
     expect(Object.keys(was)).toHaveLength(count)
     for (const [id, edges] of Object.entries(was)) {

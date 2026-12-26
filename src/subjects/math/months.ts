@@ -46,12 +46,12 @@ export function promises(days: MathDay[], len: number) {
 
 /**
  * Minutes a day, the share of skills missing, FTC, the class, and how long the
- * whole map of 263 skills takes at one new skill a day at most, with lessons
+ * whole map of 334 skills takes at one new skill a day at most, with lessons
  * taking turns with mental math, two weeks and a week off, and every seventh
  * day: for someone who knows most of it, and for three who start with next to
  * none. Split over two files, since together they take minutes.
  */
-const LEARNERS = { ten: [[10, 0.03, false, 'alg1', 560], [10, 0.6, true, undefined, 1080]], more: [[20, 0.25, true, 'geo', 880], [30, 1, false, undefined, 840]] } as const
+const LEARNERS = { ten: [[10, 0.03, false, 'alg1', 710], [10, 0.6, true, undefined, 1370]], more: [[20, 0.25, true, 'geo', 1120], [30, 1, false, undefined, 1070]] } as const
 
 export function monthsOf(which: keyof typeof LEARNERS): void {
   let sch: Schedulers

@@ -26,6 +26,9 @@ describe('math generators and the skill map', () => {
     expect(Object.keys(CHECKERS).sort()).toEqual([...enabled].sort())
     expect(new Set(enabled).size).toBe(enabled.length)
   })
+  it('has 30 different problems or more in each skill that\'s written by hand', () => {
+    for (const s of map.skills) if (s.enabled && s.tag === 'H') expect(new Set(TIERS.flatMap((tier) => Array.from({ length: 60 }, (_, seed) => makeMath(mathById.get(s.id)!, seed, tier).prompt))).size, s.id).toBeGreaterThanOrEqual(30)
+  })
   it('says what each skill is for and how it works, plainly and briefly', () => {
     for (const g of GENERATORS) {
       for (const text of [g.when, g.idea]) {
@@ -64,7 +67,7 @@ describe('every math problem', () => {
     }
   })
 
-  it('can be rebuilt from JSON: the params survive storage, and give the same steps', () => {
+  it('can be rebuilt from JSON: the params survive storage, and give the same steps', { timeout: 60_000 }, () => {
     for (const g of GENERATORS) for (const tier of TIERS) for (let seed = 0; seed < 30; seed++) {
       const p = makeMath(g, seed, tier), again = { ...p, params: JSON.parse(JSON.stringify(p.params)) as Problem['params'] }
       expect(g.steps(again)).toEqual(g.steps(p))

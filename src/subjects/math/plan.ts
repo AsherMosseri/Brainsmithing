@@ -13,14 +13,16 @@ import type { Kinds } from '../../gen/math/types.ts'
 import { FTC } from '../ftc/catalog.ts'
 import { beingLearned, MASTER_PREF, ORDER, statusOf, type Status } from '../mental/catalog.ts'
 import { checkedOn, checkedStrand, checkBegun, checkOpen, CHECK_TIER, PER_PART, unsure } from './check.ts'
-import { below, courseNow, MATH, MATH_FEEDBACK_S, MATH_GRAPH, MATH_ORDER, mathSeconds, strandOf } from './catalog.ts'
+import { alongside, below, courseNow, MATH, MATH_FEEDBACK_S, MATH_GRAPH, MATH_ORDER, mathSeconds, strandOf } from './catalog.ts'
 
 /** Skills being learned at once (taught, and not yet back right on a later day). */
 export const MAX_LEARNING_MATH = 3
 /** A lesson not passed this many study days after it started stops going first. */
 export const STUCK_DAYS = 4
-/** Of every 3 new skills, 2 fill gaps while there are any. */
+/** Of every 3 new skills from the classes, 2 fill gaps while there are any. */
 export const GAPS_IN = 3
+/** Of every 4 new skills, 1 is from statistics, discrete math or contests, while there's one to teach. */
+export const ALONGSIDE_IN = 4
 /** A part of the check needs room for at least this many questions. */
 export const MIN_CHECK = 5
 /** Seconds a check question takes, the learner thinking included. */
@@ -61,22 +63,31 @@ export function readyMath(d: Derived, today: number): string[] {
  * current one) come first, two for every one from the current class. A later
  * class waits for both, whatever its skills build on: adding matrices needs
  * nothing past adding below 0, and comes in precalculus all the same. Once
- * nothing of the current class is left to begin, the next one takes its turns.
- * Statistics, outside the usual sequence of classes, goes with the current one. Within each, strands take turns: the
+ * nothing of the current class is left to begin, the next one takes its turns,
+ * up to calculus after all of precalculus. Statistics, discrete math and
+ * contest problems are outside the usual sequence of classes. They go alongside, one new skill in four,
+ * each once what it builds on has come back right on a later day; otherwise
+ * they wait behind the class. Within each, strands take turns: the
  * one whose last new skill is longest ago leads, in map order. With no class
  * given, everything takes turns.
  */
 export function newMath(d: Derived, today: number): string[] {
   const now = courseNow(d), started = (id: string) => d.marks[id]?.started ?? 0
   const lastIn = (strand: string) => Math.max(0, ...MATH_ORDER.filter((id) => strandOf(id) === strand).map(started))
-  const under = (id: string) => below(skillById.get(id)!.course, now) ?? (now === null ? 1 : 0), gap = (id: string) => under(id) > 0
   const ready = readyMath(d, today).sort((a, b) => lastIn(strandOf(a)) - lastIn(strandOf(b)))
-  const gaps = ready.filter(gap), here = ready.filter((id) => under(id) === 0), later = ready.filter((id) => under(id) < 0).sort((a, b) => under(b) - under(a))
-  const left = here.length > 0 || MATH_ORDER.some((id) => under(id) === 0 && mathStatus(d, id, today) === 'new')
+  if (now === null) return ready
+  const recent = MATH_ORDER.filter((id) => started(id) > 0).sort((a, b) => started(b) - started(a))
+  // Alongside the classes, on what's firm: known, or taught and right again since.
+  const firm = (id: string) => (MATH_GRAPH.prereqs.get(id) ?? []).every((e) => !mathBeingLearned(d, e.id, today))
+  const side = ready.filter(alongside), sure = side.filter(firm), unsteady = side.filter((id) => !firm(id))
+  const under = (id: string) => below(skillById.get(id)!.course, now)!, gap = (id: string) => under(id) > 0
+  const main = ready.filter((id) => !alongside(id)), gaps = main.filter(gap), here = main.filter((id) => under(id) === 0), later = main.filter((id) => under(id) < 0).sort((a, b) => under(b) - under(a))
+  const left = here.length > 0 || MATH_ORDER.some((id) => !alongside(id) && under(id) === 0 && mathStatus(d, id, today) === 'new')
   const turn = left ? here : later.filter((id) => under(id) === -1), rest = later.filter((id) => !turn.includes(id))
-  if (!gaps.length || !turn.length) return [...gaps, ...turn, ...rest]
-  const recent = MATH_ORDER.filter((id) => started(id) > 0).sort((a, b) => started(b) - started(a)).slice(0, GAPS_IN - 1)
-  return [...(recent.length === GAPS_IN - 1 && recent.every(gap) ? [...turn, ...gaps] : [...gaps, ...turn]), ...rest]
+  const last = recent.filter((id) => !alongside(id)).slice(0, GAPS_IN - 1)
+  const classes = last.length === GAPS_IN - 1 && last.every(gap) ? [...turn, ...gaps] : [...gaps, ...turn]
+  const lately = recent.slice(0, ALONGSIDE_IN - 1), due = lately.length === ALONGSIDE_IN - 1 && !lately.some(alongside)
+  return [...(due ? [...sure, ...classes] : [...classes, ...sure]), ...unsteady, ...rest]
 }
 
 export interface MathLesson { skill: string; continuing: boolean }

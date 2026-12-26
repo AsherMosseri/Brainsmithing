@@ -1,13 +1,12 @@
-// Trigonometry past the right triangle, before it's switched on: every answer
-// against a second way of working it out, the kinds, the lessons' words, the
-// pictures' room, and what fits on a small phone.
+// Trigonometry past the right triangle: every answer against a second way of
+// working it out, the kinds, the lessons' words, the pictures' room, and what
+// fits on a small phone.
 
 import katex from 'katex'
 import { describe, expect, it } from 'vitest'
 import { padTaps } from '../../../../../e2e/solve.ts'
 import { askedAs } from '../../../../diagram/say.ts'
 import { picture } from '../../../../diagram/draw.ts'
-import { bringTurns } from '../../../../diagram/late.ts'
 import { rng } from '../../../../engine/rng.ts'
 import { drawn } from '../../../../ui/drawn.ts'
 import { needsRoom } from '../../../../ui/dock.ts'
@@ -21,22 +20,15 @@ import { falseNumbers } from '../../check/lines.ts'
 import { CHECK_S21 } from '../../check/s21.ts'
 import { keysFor, tapsFor } from '../../check/typing.ts'
 import { STORIES } from '../../check/story.ts'
-import { bringMakers } from '../../late.ts'
 import { S21 } from '../../s21.ts'
 import { loadStories, STORY_MAX, storyParts } from '../../story.ts'
-import { FRAMES } from '../../stories/index.ts'
 import { S2114 } from '../../stories/s21-waves.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
 import { valueAt } from '../../check/value.ts'
-import { TRIG_MORE, TURNS } from './index.ts'
 import { PROOF_VALUES } from './s21-proofs.ts'
 
 await loadStories()
-bringMakers(TRIG_MORE)
-// Until it's switched on, its stories aren't in the list that a session loads.
-;(FRAMES as Record<string, typeof S2114>)['ma.s21.14'] ??= S2114
-bringTurns(TURNS)
 
 // TRIG=s21.03 looks at some skills, and SEEDS=10000 at more of each.
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}

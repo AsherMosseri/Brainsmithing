@@ -1,12 +1,10 @@
-// Discrete math, contest problems, log scales and the skills about judging data,
-// before they're switched on: every answer against a second way of working it
-// out, the kinds, the lessons' words, the pictures' room, and what fits on a
-// small phone.
+// Discrete math, contest problems, log scales and the skills about judging data:
+// every answer against a second way of working it out, the kinds, the lessons'
+// words, the pictures' room, and what fits on a small phone.
 
 import katex from 'katex'
 import { describe, expect, it } from 'vitest'
 import { askedAs, wordsOf } from '../../../../diagram/say.ts'
-import { bringNets } from '../../../../diagram/late.ts'
 import { rng } from '../../../../engine/rng.ts'
 import { drawn } from '../../../../ui/drawn.ts'
 import { check, formToFix } from '../../../../subjects/items.ts'
@@ -16,31 +14,25 @@ import { hasMath, WORD_ANSWERS } from '../../alg/expr.ts'
 import { judge, sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
 import { falseNumbers } from '../../check/lines.ts'
-import { CHECK_JUDGING, STORY_2215 } from '../../check/judging.ts'
+import { CHECK_JUDGING } from '../../check/judging.ts'
 import { CHECK_S24 } from '../../check/s24.ts'
 import { CHECK_S26 } from '../../check/s26.ts'
 import type { Checker } from '../../check/read.ts'
+import { STORIES } from '../../check/story.ts'
 import { keysFor } from '../../check/typing.ts'
 import { JUDGING, MARGIN } from '../../judging.ts'
-import { bringMakers } from '../../late.ts'
 import { S24 } from '../../s24.ts'
 import { S26 } from '../../s26.ts'
 import { loadStories, NUMBERED, storyParts } from '../../story.ts'
-import { FRAMES } from '../../stories/index.ts'
 import { S2215 } from '../../stories/s22-margin.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
-import { DISC_MAKERS, NET_PICTURES } from './index.ts'
 
 await loadStories()
-bringMakers(DISC_MAKERS)
-bringNets(NET_PICTURES)
-// The margin of error's stories stand apart from the rest until it's switched on.
-Object.assign(FRAMES, { 'ma.s22.15': S2215 })
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 const TIERS: Tier[] = [1, 2, 3], ONLY = env.DISC?.split(','), SEEDS = Number(env.SEEDS ?? 500)
-const ALL = [...S24, ...S26, ...JUDGING, MARGIN].filter((g) => !ONLY || ONLY.some((x) => g.id.includes(x))), CHECKS: Readonly<Record<string, Checker>> = { ...CHECK_S24, ...CHECK_S26, ...CHECK_JUDGING, 'ma.s22.15': STORY_2215.check }
+const ALL = [...S24, ...S26, ...JUDGING, MARGIN].filter((g) => !ONLY || ONLY.some((x) => g.id.includes(x))), CHECKS: Readonly<Record<string, Checker>> = { ...CHECK_S24, ...CHECK_S26, ...CHECK_JUDGING }
 const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
 const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
 
@@ -148,7 +140,7 @@ describe('discrete math, contest problems and judging data', () => {
     for (const f of S2215) if (f.extra) expect(f.tiers, f.key).toContain(3)
     const line = new Map<string, string>()
     for (const tier of TIERS) for (let seed = 0; seed < 1200; seed++) {
-      const p = make(MARGIN, seed, tier), hits = STORY_2215.matching(p.prompt), key = String(p.params.frame)
+      const p = make(MARGIN, seed, tier), hits = STORIES['ma.s22.15'].matching(p.prompt), key = String(p.params.frame)
       expect(hits, p.prompt).toHaveLength(1)
       expect(line.get(key) ?? hits[0], key).toBe(hits[0])
       line.set(key, hits[0])
@@ -158,7 +150,7 @@ describe('discrete math, contest problems and judging data', () => {
       expect(v.p > 0n && v.q === 1n && !(/percent of/.test(p.prompt.split('. ').at(-1)!) && v.p > 100n), p.prompt).toBe(true)
     }
     expect(new Set(line.values()).size).toBe(S2215.length)
-    expect(STORY_2215.lines).toBe(S2215.length)
+    expect(STORIES['ma.s22.15'].lines).toBe(S2215.length)
   })
 
   it('starts no sentence with a digit, and asks one question', () => {

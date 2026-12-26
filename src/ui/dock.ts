@@ -9,8 +9,8 @@ import type { ServedProblem } from '../subjects/items.ts'
 
 const GAP = 8
 
-/** Answers whose question or pad is taller than most: matrices, logs, fractions with x in them, intervals and complex numbers. */
-const TALL: ReadonlySet<MathForm> = new Set(['matrix', 'complex', 'one-log', 'logs', 'log-base', 'log-solutions', 'log-eq', 'power-eq', 'rational', 'quotient', 'span', 'between'])
+/** Answers whose question or pad is taller than most: matrices, logs, fractions with x in them, intervals and complex numbers, and the ones with a row of keys or a button of their own over the usual pad: trigonometry, vectors, limits, derivatives and antiderivatives. */
+const TALL: ReadonlySet<MathForm> = new Set(['matrix', 'complex', 'one-log', 'logs', 'log-base', 'log-solutions', 'log-eq', 'power-eq', 'rational', 'quotient', 'span', 'between', 'exact-value', 'trig', 'wave', 'vector', 'polar', 'limit', 'rule', 'antiderivative'])
 /** Drawn algebra has about 26 characters a line there, and a third line is one too many. */
 const LONG = 52
 /** A matrix in the question's algebra: two rows or more, with a semicolon between them. */
