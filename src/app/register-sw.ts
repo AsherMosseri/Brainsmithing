@@ -16,7 +16,8 @@ export function registerServiceWorker(onUpdateReady: (apply: () => void) => void
       wb.messageSkipWaiting()
     })
   })
-  void wb.register()
+  // Where a browser won't have one, the app still runs, just not offline.
+  wb.register().catch(() => undefined)
   checkWhenBack(() => wb.update())
 }
 
