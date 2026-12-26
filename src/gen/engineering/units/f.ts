@@ -212,7 +212,7 @@ Two walkways, one above the other, were to hang from the same long rods. To make
 < It carried twice the load. The first design had been too weak as well.
 > On the long rods, each walkway hung from its own nut. After the change, the lower one hung from the upper one.
 @choose phone hyatt
-The steel company said that the engineers had agreed to the change over the phone. The engineers said they never got that call.
+Two hotel walkways fell in 1981, after each long rod that held them was changed into two. The steel company said that the engineers had agreed to the change over the phone. The engineers said they never got that call.
 ? What went wrong there?
 = The math on it was never done, and nobody saw that
 - The change was never put on a drawing ~ It was. The engineers sent those drawings back with their stamp on them.
