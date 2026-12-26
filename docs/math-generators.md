@@ -18,6 +18,7 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 | `src/gen/math/later/fun/` | Strands 12 and 13: functions, exponentials and logs, in a file of their own that loads the same way (decision 375). They're written with the geometry kit's `skill()`; `kit.ts` there has polynomials as printed, smooth graphs through grid points, and logs and powers of e to thirty places for rounded answers |
 | `src/gen/math/later/poly/` | The later skills of strands 10 and 11, and strand 14: dividing polynomials, roots, graphs of parabolas and polynomials, rational and radical expressions. `kit.ts` there has polynomials as lists of numbers, with dividing and the working for it. The main file has only `s10-later.ts`, `s11-later.ts` and `s14.ts` |
 | `src/gen/math/later/seq/` | Strands 15 and 16: sequences, series, complex numbers and matrices. `s16.ts` holds polar form (16.05) apart in `S16_WAITING`: it's made and tested, and off until strand 21 teaches the unit circle |
+| `src/gen/math/later/trig/` | Strand 21: trigonometry past the right triangle, triangles without a right angle, vectors, polar coordinates and conics, in a file of their own that loads the same way. `kit.ts` there has the exact values around the circle, each a fraction times a root, and angles written either way. `s21-proofs.ts` is all written by hand |
 | `src/gen/math/pictures.ts` | The skills of strands 1 to 4 that need a picture, with `check/pictures.ts` |
 | `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one. `figure.ts` draws geometry’s figures and shapes on a grid, and `chance.ts` scatter plots, two-way tables, trees, bell curves, Venn diagrams, spinners, a shape in a shape and Pascal’s triangle. `plots.ts` draws curves by their rules (polynomials, roots, exponentials, one line over another) and the rows of a synthetic division. Each loads with its makers |
 | `data/math/first-edges.json`, `edges-119.json`, `edges-149.json`, `edges-182.json`, `live-edges.json` | The edges between the first 37 skills, between the 119 live in fold version 11, the 149 live in version 12, the 182 live in version 13 and the 203 live in versions 14 and 15, kept as they shipped (decisions 126, 221, 232, 245 and 374). When a new version goes live, rename the last one and write the next from its `skills.gen.json` |
@@ -109,7 +110,7 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 | `interval`, `interval-any` | −2 < x ≤ 5, or two rays with "or"; the second adds the word answers | |
 | `set` | numbers in any order, each once | "List the numbers." |
 | `circle` | (x − h)² + (y − k)² = r², its two squares in either order | "as `(x − h)^2 + (y − k)^2 = r^2`" |
-| `curve` | any equation of the same parabola | |
+| `curve` | any equation of the same line, parabola, circle, ellipse or hyperbola | "What equation…" |
 
 ### Fractions with x in them, logs, intervals, complex numbers and matrices
 
@@ -125,6 +126,18 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 | `between` | the stretch from one x to another, whether its ends count or not | "as an inequality in x" |
 | `complex` | a + bi, either part a fraction or a root | "as `a + bi`" |
 | `matrix` | numbers in rows, `[1, 2; 3, 4]`. The pad opens as its empty boxes (`startFor`) | "What matrix…" |
+
+### Trigonometry and vectors
+
+| Form | Takes | Asks for |
+|---|---|---|
+| `exact-value` | a number with any root in it, a root on the bottom too, or "undefined" (always a button) | "the exact value" |
+| `trig` | anything always equal and as short as the kept answer | "Simplify", "as short as you can write it" |
+| `wave` | y = and any equal rule: sin(x + π/2) for cos x | "What equation, starting with y =," |
+| `vector` | ⟨3, −2⟩, typed into boxes. Round parentheses get another go | "What vector…" |
+| `polar` | (r, θ). Another name for the same place gets another go when the kept one has r above 0 and an angle from 0 up to 2π | "polar coordinates" |
+
+`sin^2 x`, `sin 2x`, `sin(x + π)`, `arcsin(1/2)` and `sin 30°` are all read. An `ƒ` in an answer's `letters` puts the six functions on the pad, and `∿` only sine and cosine. θ, ⟨ and ⟩ are drawn only inside backticks: the reading font has none of them.
 
 In the notation, `log_2(8)` has its base after a low dash, `log(100)` is base 10, and `infinity` is ∞. The pad's log key opens a box for the base, and leaving it empty means 10.
 
@@ -185,6 +198,9 @@ Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], tex
 - **Equal angles side by side** have a gap between their arcs and a tick across each, so they don't look like one angle. A length that crosses the edge of its circle is measured off to the side.
 - **`letters: true`** on a figure has its words name every angle by three letters. The question should do the same.
 - **Not every figure has room for its labels** at every size. Put `tight: true` on that way of asking, and one that comes out crowded is made again with other numbers.
+
+- **Waves, ovals, hyperbolas and arrows** are `waves`, `conics` and `arrows` on a `grid` (`turns.ts`). `pi` on a grid counts its x-axis in parts of π, so many squares to one. A wave's `turn` is in squares too.
+- **An angle in a circle** is a `turn`, and **a polar grid** is a `polar`, with points by ring and spoke, or a curve r = a + b·f(nθ).
 
 A new kind of diagram is a type in `types.ts`, a function in `draw.ts` and a sentence in `say.ts`. In the sentence, count places rather than giving a number the learner is meant to read.
 
