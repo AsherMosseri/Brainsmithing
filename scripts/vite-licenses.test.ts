@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { notices, packageRoot, readPkg, storedText, type Pkg } from './vite-licenses.ts'
+import { dataPkg, notices, packageRoot, readPkg, storedText, type Pkg } from './vite-licenses.ts'
 
 const pkg = (name: string, license: string, text = ''): Pkg => ({ name, version: '1.0.0', license, text })
 const APACHE = 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION'
@@ -28,6 +28,15 @@ describe('licenses.txt', () => {
     expect(missing).toEqual([])
     expect(body).toContain('MIT notice for a')
     expect(body.split(APACHE)).toHaveLength(2)
+  })
+
+  it('has the notices the maps and flags were made under', () => {
+    const data = [['world-atlas', '2.0.2', 'ISC', '2013-2019 Michael Bostock'], ['us-atlas', '3.0.1', 'ISC', '2013-2019 Michael Bostock'], ['flag-icons', '7.10.0', 'MIT', '2013 Panayiotis Lipiridis']] as const
+    const { body, missing } = notices(data.map(([name, version, license]) => dataPkg({ name, version, license, notice: join(process.cwd(), `data/maps/licenses/${name}.txt`) })))
+    expect(missing).toEqual([])
+    for (const [name, version, license, who] of data) { expect(body).toContain(`${name} ${version} (${license})`); expect(body).toContain(who) }
+    // The two atlases' notice is the same, so it's there once.
+    expect(body.match(/Permission to use, copy, modify, and\/or distribute/g)).toHaveLength(1)
   })
 
   it('reports a package with no text anywhere, unless it is allowed', () => {

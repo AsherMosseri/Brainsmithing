@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadWords, wordsLoaded } from '../gen/words/words.ts'
+import { loadTricks, tricksLoaded } from '../gen/mental/tricks.ts'
 import { makersLoaded } from '../gen/math/late.ts'
 import { loadStories } from '../gen/math/story.ts'
 import { factsLoaded, loadFacts } from '../gen/trivia/trivia.ts'
@@ -24,6 +25,8 @@ const bank = (loaded: () => boolean, load: () => Promise<void>) => function useB
 
 /** The makers of graph, line and system problems, for a picture shown again. */
 export const useMakers = bank(makersLoaded, loadStories)
+/** Mental math's strands D and E: their pages, and what each trick's problems are like. */
+export const useTricks = bank(tricksLoaded, loadTricks)
 export const useWords = bank(wordsLoaded, loadWords)
 export const useFacts = bank(factsLoaded, loadFacts)
 export const useSpellings = bank(spellingsLoaded, loadSpellings)

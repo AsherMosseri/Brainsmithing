@@ -38,6 +38,7 @@ import { MentalSession, type View } from '../mental/runner.ts'
 import { isMath, MATH_GRAPH, MATH_ORDER } from './catalog.ts'
 import { mathBeingLearned } from './plan.ts'
 import { dueVocab, isPart, isVocab, isWord, metWords, taughtParts } from '../words/catalog.ts'
+import '../../gen/mental/load-now.ts'
 
 const DAY = 86_400_000
 

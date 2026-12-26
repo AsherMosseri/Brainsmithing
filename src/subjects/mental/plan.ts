@@ -27,6 +27,7 @@ import { isPlain } from '../../gen/plain/subjects.ts'
 import { isSpanish } from '../../gen/spanish/spanish.ts'
 import { EXPLANATIONS } from '../../gen/mental/content.ts'
 import { byId, MIXES, type Mix } from '../../gen/mental/index.ts'
+import { OPTIONAL } from '../../gen/mental/late.ts'
 import { CARD_S, cardById, DIVE_ITEM_S, diveSlots, diveToday, dueCards, liveGenerators, MIN_DIVE_MINUTES, newCards, TEACH_S, titleFtc, weakestSkill } from '../ftc/catalog.ts'
 import { ENGLISH, englishSeconds, englishTitle, isEnglish } from '../english/catalog.ts'
 import { checkOpen as englishCheckOpen } from '../english/check.ts'
@@ -140,15 +141,27 @@ export function chooseLesson(d: Derived, today: number, opts: { paused: boolean;
   return next ? { tech: next, continuing: false } : null
 }
 
+const strand = (id: string) => byId.get(id)!.strand
+/** Strands D and E build on the first three. */
+const isLater = (id: string) => strand(id) > 'C'
 /**
- * New tricks whose prerequisites are being learned or known. Strands
- * alternate: the strand whose last new trick started longest ago comes first,
- * each strand in curriculum order.
+ * Whether a new trick may be checked or taught: what it needs is being learned
+ * or known. Strands D and E wait until every trick of the first three has been
+ * placed or started, and an optional trick until the rest of its strand is known.
+ */
+function readyIn(st: ReadonlyMap<string, Status>): (id: string) => boolean {
+  const first = !ORDER.some((id) => !isLater(id) && st.get(id) === 'new')
+  return (id) => (first || !isLater(id))
+    && (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
+    && !(OPTIONAL.has(id) && ORDER.some((x) => strand(x) === strand(id) && !OPTIONAL.has(x) && st.get(x) !== 'known'))
+}
+
+/**
+ * New tricks that may be taught. Strands alternate: the strand whose last new
+ * trick started longest ago comes first, each strand in curriculum order.
  */
 export function readyNew(d: Derived, today: number): string[] {
-  const st = statuses(d, today)
-  const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
-  const strand = (id: string) => byId.get(id)!.strand
+  const st = statuses(d, today), ready = readyIn(st)
   const lastStart = (s: string) => Math.max(0, ...ORDER.filter((id) => strand(id) === s).map((id) => d.marks[id]?.started ?? 0))
   return ORDER.filter((id) => st.get(id) === 'new' && probed(d, id) && ready(id))
     .sort((a, b) => lastStart(strand(a)) - lastStart(strand(b)))
@@ -260,7 +273,7 @@ export function warmupSlots(d: Derived, today: number, r: Rng, opts: { probe?: b
     Number(due.has(b)) - Number(due.has(a)) || (d.skills[a]?.lastT ?? 0) - (d.skills[b]?.lastT ?? 0))
   const cycle = (ids: string[], n: number) => (ids.length ? Array.from({ length: n }, (_, i) => ids[i % ids.length]) : [])
   const learnPick = cycle(staleFirst(learning), ROUND.learning)
-  const ready = (id: string) => (GRAPH.prereqs.get(id) ?? []).every((e) => ['learning', 'known'].includes(st.get(e.id)!))
+  const ready = readyIn(st)
   const probe = opts.probe === false ? undefined : ORDER.find((id) => st.get(id) === 'new' && !probed(d, id) && ready(id))
   const reviewN = ROUND.review + (ROUND.learning - learnPick.length) - (probe ? 2 : 0)
   const reviewPool = staleFirst(known.length ? known : learning)
@@ -691,7 +704,7 @@ export interface Alternative {
   /** Shown on the swap button, e.g. "Focus on Make a ten". */
   label: string
   block: Block
-  /** What the round is, a line at a time, shown when it's picked (the pick-your-method round's introduction: A15, B16 or C22). */
+  /** What the round is, a line at a time, shown when it's picked (the pick-your-method round's introduction: A15, B16, C22 or D19). */
   intro?: readonly string[]
 }
 
@@ -724,7 +737,7 @@ export function pickMix(d: Derived, today: number, r: Rng): Mix {
 /**
  * A "pick your method" round: every trick in use from one strand's mix, about
  * 3 in 10 decoys or no-trick items. A mix holds only ways to work a problem
- * out, so A14's yes/no check stays out.
+ * out, so A14's yes/no check stays out, and strand E has none.
  */
 export function mixedSlots(d: Derived, today: number, r: Rng, n: number, mix: Mix = MIXES[0]): Slot[] {
   const pool = mixPool(d, today, mix)

@@ -80,7 +80,7 @@ export function mentalStats(d: Derived, sch: Schedulers, now: Date): MentalStats
       pref: k && theta !== undefined ? pref(theta, k.v) : null,
       band: card ? band(sch, card, now) : null,
       medianS: median(k?.times ?? []),
-      handles: tier ? byId.get(id)!.ranges[tier - 1] : null,
+      handles: (tier && byId.get(id)!.ranges[tier - 1]) || null,
     }
   })
   // The first try at each day's review of a due card (Derived.firsts), over

@@ -70,8 +70,9 @@ All are self-hosted woff2 subsets, shipped with their OFL.txt. Only the fonts of
 | Wiktionary, via kaikki.org | Spanish and Italian dictionary data | CC BY-SA and GFDL, per Wiktionary's terms | Planned |
 | Tatoeba sentences | Example sentences, kept with sentence ids and authors | CC BY 2.0 FR | Planned |
 | Wikidata | Countries, flags metadata and history dates | CC0 | Planned |
-| Natural Earth (countries-50m, plus Tuvalu added by hand) | Map items and map imagery | Public domain | Planned |
-| flag-icons | Flag images | MIT | Planned |
+| world-atlas 2.0.2 (countries-50m), which is Natural Earth's data | 17 maps of countries in Maps and flags, redrawn and simplified by `scripts/maps.ts` into `data/maps` | ISC, © 2013–2019 Michael Bostock. Natural Earth is in the public domain | In use now. Its notice is in `data/maps/licenses` and in the app's `licenses.txt` |
+| us-atlas 3.0.1 (states), which is the US Census Bureau's data | 4 maps of the states, made the same way | ISC, © 2013–2019 Michael Bostock. The Census Bureau's data is in the public domain | In use now, notice as above |
+| flag-icons 7.10.0 | 63 flags in Maps and flags (`data/maps/flags.json`) | MIT, © 2013 Panayiotis Lipiridis | In use now, notice as above |
 | LDNOOBW word list | Swear-word detection, stored base64 | *To confirm* | Planned |
 | Public-domain natural-history plates | Imagery for design direction C | Public domain, per image | Planned |
 
@@ -116,6 +117,9 @@ Runtime browser voices (Web Speech API) belong to the device and aren't redistri
 | The College Board's own pages on the SAT (satsuite.collegeboard.org) | Consulted for how the test is built, in SAT (`data/lessons/sat.json`) | Consulted only. No question or text is copied, and none is made to look like one. SAT is a trademark of the College Board, which isn't connected with this app | In use now |
 | Official pages for the short texts in SAT and Spanish reading (the National Park Service, NASA, NOAA, the Library of Congress, the Smithsonian, the FAO, the Panama Canal Authority and others), with universities, museums and a few magazines | Consulted to check the facts in the true ones, page by page (`data/lessons/`) | Consulted only. No text is copied | In use now |
 | Treccani, the Accademia della Crusca, the Real Academia Española and its dictionary, with university pages and Wiktionary | Consulted to check the rules and words in Italian and Spanish reading (`data/lessons/`) | Consulted only. No text or table is copied | In use now |
+| NIST, the U.S. Office of Personnel Management, MacTutor (University of St Andrews), Scientific American, the American Statistical Association, arXiv, webexhibits.org, Art of Memory and Wikipedia | Consulted to check units, hours in a year, and where the tricks for doubling, weekdays and number words come from, in strand E of mental math (`docs/mental-strand-e.md`) | Consulted only. No text is copied | In use now |
+| U.S. agencies (BLS, CDC, EIA, EPA, FAA, FHWA, NASA, NCES, NOAA, the National Park Service, the Postal Service), the Library of Congress, Cleveland Clinic, the American Lung Association, Harvard's BioNumbers, the Empire State Building, DTN and United Egg Producers | One figure each, or a few, in Rough guesses (`content/mental/guesses.json`), with a link to the page beside each | Consulted for the figure only. No text is copied | In use now |
+| Wikipedia, the State Department's historians, the National Archives, the UN, government or crown pages of Denmark, France, Ireland, New Zealand and Britain, and a few encyclopedias and news sites | Consulted to check names, capitals and what flags mean, in Maps and flags (`data/lessons/maps.json`, `docs/maps.md`) | Consulted only. No text is copied | In use now |
 | SIFT, by Mike Caulfield (hapgood.us) | The four moves for checking a source, in Clear thinking | CC BY 4.0. Credited in About, told in our own words | In use now |
 | NASA, NOAA, NIST, Wiktionary, Centro Virtual Cervantes | Consulted to verify facts in bank items | Consulted only. Nothing copyrighted is redistributed | Planned |
 | Arthur Benjamin's mental-math sequence; Vedic and Trachtenberg methods | The order and origin of mental-math techniques, written in the app's own words | Methods, credited | Planned |

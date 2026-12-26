@@ -5,7 +5,8 @@
 // separately, so its packages (Workbox) are listed by name in `extra`.
 // A package that ships no licence file (Firebase's) gets the standard text of
 // the licence it names, from scripts/licenses/<SPDX id>.txt. One with neither
-// fails the build, unless it's listed in `allowMissing`.
+// fails the build, unless it's listed in `allowMissing`. Data made from a package
+// that isn't installed here (the maps and flags) is named in `data`, with the file its notice is in.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -42,6 +43,10 @@ export function storedText(license: string, dir = STORED): string | null {
   return existsSync(f) ? readFileSync(f, 'utf8').trim() : null
 }
 
+/** What data in the repo was made from: a package read once by a script, so no bundle knows of it. */
+export interface DataSource { name: string; version: string; license: string; notice: string }
+export const dataPkg = ({ notice, ...x }: DataSource): Pkg => ({ ...x, text: readFileSync(notice, 'utf8').trim() })
+
 /** licenses.txt's body, and the packages left with no licence text at all. */
 export function notices(pkgs: readonly Pkg[], opts: { allowMissing?: readonly string[]; stored?: (license: string) => string | null } = {}) {
   const stored = opts.stored ?? storedText
@@ -64,14 +69,14 @@ export function notices(pkgs: readonly Pkg[], opts: { allowMissing?: readonly st
   }
   const rule = '='.repeat(72)
   const body = [
-    'Brainsmithing includes these open-source packages. Their notices follow.',
+    'Brainsmithing includes these open-source packages, or data made from them. Their notices follow.',
     '',
     ...[...groups].map(([text, ps]) => `${rule}\n${ps.map((p) => `${p.name} ${p.version} (${p.license})`).join('\n')}\n${rule}\n${text}\n`),
   ].join('\n')
   return { body, missing }
 }
 
-export function licenses(opts: { extra?: string[]; file?: string; allowMissing?: string[] } = {}): Plugin {
+export function licenses(opts: { extra?: string[]; data?: readonly DataSource[]; file?: string; allowMissing?: string[] } = {}): Plugin {
   return {
     name: 'brainsmithing-licenses',
     apply: 'build',
@@ -80,7 +85,7 @@ export function licenses(opts: { extra?: string[]; file?: string; allowMissing?:
       for (const id of this.getModuleIds()) { const r = packageRoot(id); if (r) roots.add(r) }
       for (const name of opts.extra ?? []) roots.add(join(process.cwd(), 'node_modules', name))
       const pkgs = [...roots].map(readPkg).filter((p): p is Pkg => p !== null)
-      const { body, missing } = notices(pkgs, opts)
+      const { body, missing } = notices([...pkgs, ...(opts.data ?? []).map(dataPkg)], opts)
       if (missing.length) {
         this.error(`No license text for ${missing.join(', ')}. Add the standard text as scripts/licenses/<SPDX id>.txt, `
           + 'or list the package in allowMissing (vite.config.ts) once its terms are checked.')

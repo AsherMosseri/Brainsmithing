@@ -16,6 +16,7 @@ import { openSession } from '../../ui/session.ts'
 import { answerText, check, formToFix, misstepOf, stepsOf, type ServedProblem } from '../items.ts'
 import { GRAPH, ORDER } from './catalog.ts'
 import type { View } from './runner.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

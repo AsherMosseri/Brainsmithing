@@ -4,6 +4,7 @@ import { add, dec, div, mul, parseTyped, plain, show, sub, eq } from './dec.ts'
 import { evaluate, evaluateFrac } from './expr.ts'
 import { cutOff, fadd, fcmp, fdiv, feq, fmul, frac, fromDec, fsub, parseFraction, plainFrac, showFrac, toDec, type Frac } from './frac.ts'
 import { TECHNIQUES, byId, makeItem } from './mental/index.ts'
+import './mental/load-now.ts'
 import { clean, equations } from './mental/explain-lint.ts'
 import { verify } from './mental/verify.ts'
 import type { Problem, Tier } from './mental/types.ts'
@@ -78,10 +79,11 @@ describe('exact fractions', () => {
 })
 
 describe('mental-math generators', () => {
-  it('has strand A’s 14 techniques, strand B’s 15 and strand C’s 21, with unique ids, each after its prerequisites', () => {
+  it('has strand A’s 14 techniques, strand B’s 15, strand C’s 21, strand D’s 18 and strand E’s 16, with unique ids, each after its prerequisites', () => {
     const ids = TECHNIQUES.map((t) => t.id)
     const strand = (s: string, n: number) => Array.from({ length: n }, (_, i) => `mm.${s}${i + 1}`)
-    expect(ids).toEqual([...strand('a', 14), ...strand('b', 15), ...strand('c', 21)])
+    // E15 is a bank with a page of its own, and E18 is what the session shows under a product (docs/mental-strand-e.md).
+    expect(ids).toEqual([...strand('a', 14), ...strand('b', 15), ...strand('c', 21), ...strand('d', 18), ...strand('e', 17).filter((id) => id !== 'mm.e15')])
     for (const t of TECHNIQUES) {
       expect(t.strand, t.id).toBe(t.id[3].toUpperCase())
       // Curriculum order is teaching order: a prerequisite always comes first, so there are no cycles.
@@ -117,6 +119,12 @@ describe('mental-math generators', () => {
     expect(snap).toMatchSnapshot()
   })
 
+  /** The root of an exact power, by trying every tenth to 100, then every whole number to 1,000; it throws when there's none. */
+  const rootIn = (x: Frac, power: 2 | 3): Frac => {
+    for (let n = 1; n <= 1900; n++) { const y = n <= 1000 ? frac(n, 10) : frac(n - 900); if (feq(power === 2 ? fmul(y, y) : fmul(fmul(y, y), y), x)) return y }
+    throw new Error(`no root for ${plainFrac(x)}`)
+  }
+
   it('asks about the numbers it grades: the prompt alone gives the answer', { timeout: 60_000 }, () => {
     // Read the prompt the way the learner does, never through expr.
     const fromPrompt = (prompt: string): Frac | boolean => {
@@ -128,7 +136,13 @@ describe('mental-math generators', () => {
       if (change) return calc(`${change[1]} − ${change[2]}`)
       if (p.startsWith('Double ')) return calc(`2 × ${p.slice(7)}`)
       if (p.startsWith('Half of ')) return calc(`${p.slice(8)} ÷ 2`)
-      let m = /^Is (\d+) divisible by (\d+)\?$/.exec(p)
+      let m = /^(\d+(?:\.\d+)?)([²³])$/.exec(p)
+      if (m) return calc(Array.from({ length: m[2] === '²' ? 2 : 3 }, () => m![1]).join(' × '))
+      m = /^(Square|Cube) root of (\S+)$/.exec(p)
+      if (m) return rootIn(fromDec(dec(m[2])), m[1] === 'Square' ? 2 : 3)
+      m = /^Is (\d+) × (\d+) equal to (\d+)\?$/.exec(p)
+      if (m) return BigInt(m[1]) * BigInt(m[2]) === BigInt(m[3])
+      m = /^Is (\d+) divisible by (\d+)\?$/.exec(p)
       if (m) return BigInt(m[1]) % BigInt(m[2]) === 0n
       m = /^Which is bigger, (\S+) or (\S+)\?$/.exec(p)
       if (m) return fcmp(calc(m[1]), calc(m[2])) > 0 ? calc(m[1]) : calc(m[2])
@@ -149,7 +163,8 @@ describe('mental-math generators', () => {
       return calc(p.replace(/ (as a decimal|as a fraction|in lowest terms)$/, ''))
     }
     const errs: string[] = []
-    for (const t of TECHNIQUES) for (const tier of TIERS) for (let seed = 0; seed < 1000 && errs.length < 5; seed++) {
+    // Strand E's answers are ranges, days and lengths of time: strandE.test.ts reads its prompts, all three ways.
+    for (const t of TECHNIQUES.filter((x) => x.strand !== 'E')) for (const tier of TIERS) for (let seed = 0; seed < 1000 && errs.length < 5; seed++) {
       for (const p of [makeItem(t, seed, tier), ...(t.decoy ? [makeItem(t, seed, tier, true)] : [])]) {
         const got = fromPrompt(p.prompt)
         const ok = p.answer.kind === 'yesno' ? got === p.answer.value : typeof got !== 'boolean' && (p.answer.kind === 'num' || p.answer.kind === 'frac') && feq(got, p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value)
@@ -163,7 +178,9 @@ describe('mental-math generators', () => {
     // A14 asks whether a sum passes the check, and the check applies to every sum.
     // B1 is recall: a times-table fact is always worth knowing, so there's nothing to spot.
     // C2 asks whether a number divides evenly, and its checks always answer that.
-    expect(TECHNIQUES.filter((t) => !t.decoy).map((t) => t.id)).toEqual(['mm.a14', 'mm.b1', 'mm.c2'])
+    // D12 and E16 ask whether a product is right, and their checks always answer that.
+    // E17 is a list to know, like B1: every word goes through it.
+    expect(TECHNIQUES.filter((t) => !t.decoy).map((t) => t.id)).toEqual(['mm.a14', 'mm.b1', 'mm.c2', 'mm.d12', 'mm.e16', 'mm.e17'])
   })
 
   it('writes only true lines in the worked steps, and each running value is the one its line shows', { timeout: 60_000 }, () => {
@@ -289,7 +306,7 @@ describe('mental-math generators', () => {
   it('varies items across seeds', () => {
     for (const t of TECHNIQUES) for (const tier of TIERS) {
       const prompts = new Set(Array.from({ length: 200 }, (_, s) => makeItem(t, s, tier).prompt))
-      expect(prompts.size, `${t.id} T${tier}`).toBeGreaterThan(tier === 1 && ['mm.a1', 'mm.a3', 'mm.c6'].includes(t.id) ? 20 : 40) // A1, A3 and C6 T1 have under 40 possible items
+      expect(prompts.size, `${t.id} T${tier}`).toBeGreaterThan(tier === 1 && ['mm.a1', 'mm.a3', 'mm.c6', 'mm.d1', 'mm.d15'].includes(t.id) ? 20 : 40) // A1, A3, C6, D1 (24) and D15 (32) T1 have under 40 possible items
     }
   })
 })

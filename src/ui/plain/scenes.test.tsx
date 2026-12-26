@@ -17,6 +17,7 @@ import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
 import { ITALIAN } from '../../gen/italian/index.ts'
 import { LECTURA } from '../../gen/lectura/index.ts'
+import { MAPS } from '../../gen/maps/index.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
 import type { Scene } from '../../gen/plain/kit.ts'
@@ -37,7 +38,7 @@ const scenes = (bank: Bank): { of: string; scene: Scene }[] => bank.skills.flatM
   { of: s.id, scene: s.example.scene },
   ...kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * TIMES }, (_, i) => ({ of: s.id, scene: bank.problem(s.id, k, i).scene }))),
 ])
-const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), LANGS = [SAT, ITALIAN, LECTURA].flatMap(scenes), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
+const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), LANGS = [SAT, ITALIAN, LECTURA].flatMap(scenes), ATLAS = scenes(MAPS), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
 const draw = (x: { of: string; scene: Scene }) => renderToStaticMarkup(<Tongues.Provider value={x.of.startsWith('it.') ? ITALIAN_TONGUE : x.of.startsWith('es.r.') ? LECTURA_TONGUE : null}><SceneView {...x} label="It" /></Tongues.Provider>)
 /** 15.2 px letters, 0.6 of that wide in a fixed-width face, a hair more in some. */
 const ACROSS = Math.floor(262 / (15.2 * 0.62))
@@ -136,17 +137,18 @@ describe('a chart', () => {
   })
 })
 
-describe('the subjects about people, Geography, History and Engineering, and SAT, Italian and Spanish reading', () => {
+describe('the subjects about people, Geography, History and Engineering, and SAT, Italian, Spanish reading, and Maps and flags', () => {
   /** Spanish reading's texts aren't tables. */
   const reads = ({ of, scene }: { of: string; scene: Scene }) => of.startsWith('es.r.') && scene.rows?.every((r) => r.length === 1) === true
-  const tables = [...PEOPLE, ...WORLD, ...LANGS].filter((x) => !reads(x)).flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: draw({ of, scene }) }] : []))
+  /** A map or a flag stands above its table, as one picture with its words; what's in it is ui/maps/maps.test.tsx's. */
+  const tables = [...PEOPLE, ...WORLD, ...LANGS, ...ATLAS].filter((x) => !reads(x)).flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: scene.atlas ? draw({ of, scene }).replace(/<div class="figure" role="img" aria-label="[^"]+"><\/div>/, '') : draw({ of, scene }) }] : []))
   const longest = (cells: readonly string[]) => Math.max(...cells.flatMap((c) => c.replaceAll('`', '').split(/[\s-]+/)).map((w) => w.length))
   /** The markup's rows, each cell as its tag, what it says of itself, and its words. */
   const read = (html: string) => html.split('<tr>').slice(1).map((r) => [...r.matchAll(/<(th|td)([^>]*)>(.*?)<\/\1>/g)].map((m) => ({ tag: (m[1] + m[2]).replace(/ lang="\w+"/, ''), says: m[3].replace(/<span( lang="\w+")? class="pn-in">(.*?)<\/span>/g, '$2').replace(/<code class="pn-code">(.*?)<\/code>/g, '$1').replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>') })))
   it('have no word in what’s told that’s wider than a phone, and those about people nothing to draw', () => {
     expect(tables.length).toBeGreaterThan(3000)
     for (const { of, scene } of PEOPLE) expect(scene.code ?? scene.chart, of).toBeUndefined()
-    for (const { of, scene } of [...PEOPLE, ...WORLD, ...LANGS]) { for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
+    for (const { of, scene } of [...PEOPLE, ...WORLD, ...LANGS, ...ATLAS]) { for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
   })
   it('show a receipt, a message or a timetable whole and in order, with a name on every row and a head on every column', () => {
     for (const { of, rows, html } of tables) {

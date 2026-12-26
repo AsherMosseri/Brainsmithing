@@ -18,6 +18,7 @@ import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
 import { ITALIAN } from '../../gen/italian/index.ts'
 import { LECTURA } from '../../gen/lectura/index.ts'
+import { MAPS } from '../../gen/maps/index.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
 import { keyAnswer, SURE, TYPED, type Answer } from '../../gen/plain/problem.ts'
@@ -42,7 +43,7 @@ import { ENOUGH, sureLines, sureness } from './sure.ts'
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
 const DAY = 86_400_000, T0 = new Date(2027, 0, 11, 17).getTime(), TOOK: Took = { ms: 20_000, vis: true, inp: 'pad' }
-const PAGES = { money: plainPage('money', MONEY), thinking: plainPage('thinking', THINKING), computers: plainPage('computers', COMPUTERS), biology: plainPage('biology', BIOLOGY), chemistry: plainPage('chemistry', CHEMISTRY), physics: plainPage('physics', PHYSICS), business: plainPage('business', BUSINESS), skills: plainPage('skills', SKILLS), speaking: plainPage('speaking', SPEAKING), geography: plainPage('geography', GEOGRAPHY), history: plainPage('history', HISTORY), engineering: plainPage('engineering', ENGINEERING), sat: plainPage('sat', SAT), italian: plainPage('italian', ITALIAN), 'spanish-reading': plainPage('spanish-reading', LECTURA) }
+const PAGES = { money: plainPage('money', MONEY), thinking: plainPage('thinking', THINKING), computers: plainPage('computers', COMPUTERS), biology: plainPage('biology', BIOLOGY), chemistry: plainPage('chemistry', CHEMISTRY), physics: plainPage('physics', PHYSICS), business: plainPage('business', BUSINESS), skills: plainPage('skills', SKILLS), speaking: plainPage('speaking', SPEAKING), geography: plainPage('geography', GEOGRAPHY), history: plainPage('history', HISTORY), engineering: plainPage('engineering', ENGINEERING), sat: plainPage('sat', SAT), italian: plainPage('italian', ITALIAN), 'spanish-reading': plainPage('spanish-reading', LECTURA), maps: plainPage('maps', MAPS) }
 const EVERY = Object.values(PAGES)
 
 /** Plainly wrong, in the shape of the question. */
@@ -89,9 +90,9 @@ describe('the skills in the log', () => {
   it('have names of their own, are nobody’s fluency drill, and change nothing about how a log is read', () => {
     const ids = EVERY.flatMap((x) => x.bank.skills.map((s) => s.id))
     expect(new Set(ids).size).toBe(ids.length)
-    for (const id of ids) { expect(isPlain(id)).toBe(true); expect(isFluency(id)).toBe(false); expect(groupOf(id)).toBe(/^(mo|biz|life|geo|hist|eng|sat|it|es)\./.test(id) ? 'vocab' : 'core') }
-    for (const root of ['mo', 'logic', 'cs', 'sci', 'biz', 'life', 'geo', 'hist', 'eng', 'sat', 'it', 'es']) expect(isGraphPlaced(root)).toBe(false)
-    expect(FOLD_VERSION).toBe(14); expect(titleOf('mo.sales-tax')).toBe('Money: sales tax'); expect(titleOf('sci.phys.two-ways')).toBe('Physics: two ways'); expect(titleOf('sci.bio.dna')).toBe('Biology: DNA'); expect(titleOf('biz.cold-email')).toBe('Business: cold email'); expect(titleOf('life.do.cpr')).toBe('Everyday skills: CPR'); expect(titleOf('life.say.no')).toBe('Speaking and people: saying no'); expect(titleOf('geo.rivers')).toBe('Geography: rivers'); expect(titleOf('hist.cold-war')).toBe('History: the Cold War'); expect(titleOf('eng.print')).toBe('Engineering: 3D prints'); expect(titleOf('sat.main')).toBe('SAT: the main idea'); expect(titleOf('it.false-friends')).toBe('Italian: false friends'); expect(titlePlain('cs.java.cast')).toBeUndefined()
+    for (const id of ids) { expect(isPlain(id)).toBe(true); expect(isFluency(id)).toBe(false); expect(groupOf(id)).toBe(/^(mo|biz|life|geo|hist|eng|sat|it|es|map)\./.test(id) ? 'vocab' : 'core') }
+    for (const root of ['mo', 'logic', 'cs', 'sci', 'biz', 'life', 'geo', 'hist', 'eng', 'sat', 'it', 'es', 'map']) expect(isGraphPlaced(root)).toBe(false)
+    expect(FOLD_VERSION).toBe(15); expect(titleOf('mo.sales-tax')).toBe('Money: sales tax'); expect(titleOf('sci.phys.two-ways')).toBe('Physics: two ways'); expect(titleOf('sci.bio.dna')).toBe('Biology: DNA'); expect(titleOf('biz.cold-email')).toBe('Business: cold email'); expect(titleOf('life.do.cpr')).toBe('Everyday skills: CPR'); expect(titleOf('life.say.no')).toBe('Speaking and people: saying no'); expect(titleOf('geo.rivers')).toBe('Geography: rivers'); expect(titleOf('hist.cold-war')).toBe('History: the Cold War'); expect(titleOf('eng.print')).toBe('Engineering: 3D prints'); expect(titleOf('sat.main')).toBe('SAT: the main idea'); expect(titleOf('it.false-friends')).toBe('Italian: false friends'); expect(titleOf('map.us-south')).toBe('Maps and flags: US South'); expect(titleOf('map.west-africa')).toBe('Maps and flags: West Africa'); expect(titleOf('map.flag-bands')).toBe('Maps and flags: flags in bands'); expect(titlePlain('cs.java.cast')).toBeUndefined()
   })
   it('keep Spanish reading and Spanish apart, whose names start alike', () => {
     for (const { id } of LECTURA.skills) { expect(isSpanish(id)).toBe(false); expect(titleOf(id)).toMatch(/^Spanish reading: /) }
@@ -209,7 +210,7 @@ describe('leaving and coming back', () => {
   const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } }
   it('picks up mid-question on each page apart from the others, and takes nothing that doesn’t fit', () => {
     const s0 = store()
-    expect(new Set(EVERY.map((x) => x.sit.KEY)).size).toBe(15)
+    expect(new Set(EVERY.map((x) => x.sit.KEY)).size).toBe(16)
     for (const x of EVERY) {
       const A = x.bank.skills[0].id, s = x.sit.next(solve(x, x.sit.startLesson(A, 'x')), empty(), 1).s
       x.sit.keep(s0, s); expect(x.sit.resume(s0, A)).toEqual(s); expect(x.sit.halfDone(s0)).toEqual([A])

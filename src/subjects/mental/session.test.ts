@@ -13,7 +13,9 @@ import { MentalSession, type View } from './runner.ts'
 import { alternatives, arrangeable, gapDays, mixedSlots, pickMix, planDay, practiceSlots, readyNew, spread, swapBlock, warmupSlots, type Length } from './plan.ts'
 import { answerText } from './items.ts'
 import { byId, MIXES, TECHNIQUES } from '../../gen/mental/index.ts'
+import { OPTIONAL } from '../../gen/mental/late.ts'
 import { BASELINE, beingLearned, EDGE_W, GRAPH, ORDER, practiceTargets, probed, SKILLS, statusOf } from './catalog.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -415,11 +417,13 @@ describe('strand B after strand A', () => {
     expect(marks(w.events, 'mm.b1')).toEqual(['started', 'passed'])
   })
 
-  it('moves through strands B and C by probes alone when every one is right, one a session, each after its prerequisites', async () => {
+  it('moves through strands B to E by probes alone when every one is right, one a session, each after its prerequisites', async () => {
     const w = newWorld(day0)
     for (let k = 0; k <= ORDER.length - BASELINE.length; k++) { w.clock = at(k); await session(w, (v) => [right(v), 2500]) }
     const placed = w.events.filter((e) => e.k === 'mk' && e.mark === 'placed').map((e) => (e as { skill: string }).skill)
-    expect(placed).toEqual(ORDER)
+    // In order, but for the optional ones: each comes once the rest of its strand is known.
+    const strands = [...new Set(ORDER.map((id) => byId.get(id)!.strand))]
+    expect(placed).toEqual(strands.flatMap((s) => [false, true].flatMap((extra) => ORDER.filter((id) => byId.get(id)!.strand === s && OPTIONAL.has(id) === extra))))
     expect(w.events.some((e) => e.k === 'mk' && e.mark === 'started')).toBe(false)
   })
 
@@ -450,7 +454,8 @@ describe('strand B after strand A', () => {
         d.skills[id] = { v: 0, n: 2, attempts: 2, times: [], lastT: at(0), last3: [] }
         if (r.bool(share)) d.marks[id] = { placed: day(0) }
       })
-      for (let step = 0; ORDER.some((id) => statusOf(d, id, today) === 'new'); step++) {
+      // Whatever isn't optional: an optional one waits for the rest of its strand to be known, so not being offered it isn't being stuck.
+      for (let step = 0; ORDER.some((id) => !OPTIONAL.has(id) && statusOf(d, id, today) === 'new'); step++) {
         expect(step, `world ${k}`).toBeLessThan(ORDER.length * 2 + 1)
         const probe = warmupSlots(d, today, r).find((s) => s.role === 'probe')
         const next = readyNew(d, today)[0]
@@ -461,6 +466,9 @@ describe('strand B after strand A', () => {
           if (r.bool(share)) d.marks[probe.tech] = { placed: today }
         } else card(next)
       }
+      // With the rest known, the optional ones come too, one after another.
+      for (const id of ORDER) if (!OPTIONAL.has(id)) { delete d.cards[id]; d.marks[id] = { placed: today } }
+      for (const id of OPTIONAL) if (statusOf(d, id, today) === 'new') { delete d.skills[id]; expect(warmupSlots(d, today, r).find((s) => s.role === 'probe')?.tech, `world ${k}`).toBe(id); d.marks[id] = { placed: today } }
     }
   })
 
@@ -506,7 +514,8 @@ describe('strand B after strand A', () => {
   })
 
   it('folds a log from before strand C to the same state, and strand C then begins', async () => {
-    const isC = (id: string) => byId.get(id)?.strand === 'C'
+    // Before strand C there was no D or E either, and what they need includes strand C.
+    const isC = (id: string) => byId.get(id)!.strand >= 'C'
     const w = await oldLog((v) => [right(v), 2500], ORDER.filter(isC), 20)
     expect(ORDER.filter((id) => !isC(id)).every((id) => statusOf(w.d, id, day(20)) === 'known')).toBe(true)
     expect(w.d).toEqual(fold(sch, w.events, undefined, buildGraph(SKILLS.filter((s) => !isC(s.id)))))
@@ -516,6 +525,56 @@ describe('strand B after strand A', () => {
     await session(w, (v) => [v.served.slot.role === 'probe' ? wrong(v) : right(v), 2500])
     w.clock = at(21)
     expect((await session(w, (v) => [right(v), 2500])).blocks.find((b) => b.kind === 'lesson')?.tech).toBe('mm.c1')
+  })
+
+  const isLater = (id: string) => byId.get(id)!.strand > 'C'
+
+  it('folds a log from before strands D and E to the same state, and they begin once the rest is placed or started', async () => {
+    const w = await oldLog((v) => [right(v), 2500], ORDER.filter(isLater), 40)
+    expect(ORDER.filter((id) => !isLater(id)).every((id) => statusOf(w.d, id, day(40)) === 'known')).toBe(true)
+    expect(w.d).toEqual(fold(sch, w.events, undefined, buildGraph(SKILLS.filter((s) => !isLater(s.id)))))
+    w.clock = at(40)
+    expect(plan(w.d, 40).blocks[0].slots.slice(0, 2)).toEqual([{ tech: 'mm.d1', role: 'probe', tier: 2 }, { tech: 'mm.d1', role: 'probe', tier: 2 }])
+    await session(w, (v) => [v.served.slot.role === 'probe' ? wrong(v) : right(v), 2500])
+    w.clock = at(41)
+    expect((await session(w, (v) => [right(v), 2500])).blocks.find((b) => b.kind === 'lesson')?.tech).toBe('mm.d1')
+  })
+
+  it('keeps strands D and E back while any trick of the first three is neither placed nor started, then alternates the two', () => {
+    const d = empty()
+    const seen = { v: 0, n: 2, attempts: 2, times: [], lastT: at(0), last3: [] }
+    for (const id of ORDER) { d.skills[id] = seen; if (!isLater(id) && id !== 'mm.c21') d.marks[id] = { placed: day(0) } }
+    expect(readyNew(d, day(1))).toEqual(['mm.c21'])
+    // Started is enough: the last of strand C needn't be known yet.
+    d.marks['mm.c21'] = { started: day(1), passed: day(1) }
+    d.cards['mm.c21'] = newCard(sch, 'mm.c21', groupOf('mm.c21'), new Date(at(1)))
+    expect(statusOf(d, 'mm.c21', day(2))).toBe('learning')
+    expect(readyNew(d, day(2))[0]).toBe('mm.d1')
+    d.marks['mm.d1'] = { started: day(2), passed: day(2) }
+    d.cards['mm.d1'] = newCard(sch, 'mm.d1', groupOf('mm.d1'), new Date(at(2)))
+    expect(readyNew(d, day(3))[0]).toBe('mm.e1')
+    d.marks['mm.e1'] = { started: day(3), passed: day(3) }
+    d.cards['mm.e1'] = newCard(sch, 'mm.e1', groupOf('mm.e1'), new Date(at(3)))
+    expect(readyNew(d, day(4))[0]).toBe('mm.d2')
+  })
+
+  it('never picks an optional trick while another of its strand isn’t known', () => {
+    const d = empty()
+    for (const id of ORDER) if (!OPTIONAL.has(id)) d.marks[id] = { placed: day(0) }
+    const offered = () => { const probe = warmupSlots(d, day(1), rng('x')).find((s) => s.role === 'probe')?.tech; return [...(probe ? [probe] : []), ...readyNew(d, day(1))] }
+    expect(offered()).toEqual(['mm.d12'])
+    // One of strand D slips into review: its optional ones wait, and strand E's come.
+    delete d.marks['mm.d3']
+    d.cards['mm.d3'] = newCard(sch, 'mm.d3', groupOf('mm.d3'), new Date(at(0)))
+    expect(offered()).toEqual(['mm.e14'])
+    delete d.marks['mm.e16']
+    d.cards['mm.e16'] = newCard(sch, 'mm.e16', groupOf('mm.e16'), new Date(at(0)))
+    expect(offered()).toEqual([])
+    // Checked and missed changes nothing: it's only taught once the rest is known.
+    for (const id of OPTIONAL) d.skills[id] = { v: 0, n: 2, attempts: 2, times: [], lastT: at(0), last3: [] }
+    expect(offered()).toEqual([])
+    d.marks['mm.d3'] = { placed: day(0) }; delete d.cards['mm.d3']
+    expect(offered()).toEqual(['mm.d12', 'mm.d18'])
   })
 
   it('gives a strand B Good partial credit toward the strand A tricks it uses', () => {
@@ -608,7 +667,7 @@ describe('rounds: never more than 2 of one trick in a row', () => {
 describe('pick-your-method rounds', () => {
   const today = studyDay(new Date(at(1)))
   const known = (ids: readonly string[]) => { const d = empty(); for (const id of ids) d.marks[id] = { placed: today - 1 }; return d }
-  const [A, B, C] = MIXES
+  const [A, B, C, D] = MIXES
 
   it('is one strand’s, with its own introduction, once that strand has 3 tricks in use', () => {
     const picks = (d: Derived) => new Set(Array.from({ length: 40 }, (_, k) => pickMix(d, today, rng(`mix:${k}`)).intro))
@@ -619,7 +678,10 @@ describe('pick-your-method rounds', () => {
     // C2, the divisibility check, isn't a way to work something out, so it doesn't count toward the three.
     expect(picks(known(['mm.a1', 'mm.b1', 'mm.c1', 'mm.c2', 'mm.c3', 'mm.c4']))).toEqual(new Set([C.intro]))
     expect(picks(known([...A.techs, ...B.techs, 'mm.c1', 'mm.c2', 'mm.c3']))).toEqual(new Set([A.intro, B.intro]))
-    expect(picks(known(ORDER))).toEqual(new Set([A.intro, B.intro, C.intro]))
+    // Checking a product, 3-digit work, cubes and roots don't count toward strand D's three, and strand E has no round.
+    expect(picks(known(['mm.d1', 'mm.d2', 'mm.d12', 'mm.d13', ...ORDER.filter((id) => id.startsWith('mm.e'))]))).toEqual(new Set([D.intro]))
+    expect(picks(known(['mm.a1', 'mm.b1', 'mm.c1', 'mm.c3', 'mm.d1', 'mm.d2', 'mm.d5']))).toEqual(new Set([D.intro]))
+    expect(picks(known(ORDER))).toEqual(new Set([A.intro, B.intro, C.intro, D.intro]))
   })
 
   it('serves only that strand’s tricks, and shows its introduction', () => {

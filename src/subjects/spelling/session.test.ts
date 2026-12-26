@@ -28,6 +28,7 @@ import { wordyRows } from '../wordy.ts'
 import { dueSpell, nextSpelling, sittingEvents, sittingWords, spellToday, TURN_WORDS } from './catalog.ts'
 import { spellingBlock } from './plan.ts'
 import { spellingStats } from './stats.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

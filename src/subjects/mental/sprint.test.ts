@@ -4,6 +4,8 @@ import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import { DEFAULTS, type Settings } from '../../engine/settings.ts'
 import { byId } from '../../gen/mental/index.ts'
+import { LATE } from '../../gen/mental/late.ts'
+import '../../gen/mental/load-now.ts'
 import type { Problem } from '../../gen/mental/types.ts'
 import type { Stored } from '../../sync/events.ts'
 import { eventId } from '../../sync/ids.ts'
@@ -95,6 +97,12 @@ describe('the problems', () => {
 
   it('are all facts when nothing else is mastered', () => {
     expect(deal([FACTS], 'solo', 60).every((p) => p.tech === FACTS)).toBe(true)
+  })
+
+  it('never come from strands D and E: the sprint opens without fetching them, and none of theirs is quick enough', () => {
+    const d = logOf(ORDER)
+    expect(LATE.every((t) => mastered(d, t.id))).toBe(true)
+    expect(sprintPool(d).filter((id) => LATE.some((t) => t.id === id))).toEqual([])
   })
 
   it('go round the three tiers evenly, so one sprint is about as hard as the next', () => {

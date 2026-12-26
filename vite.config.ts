@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { katexFonts } from './scripts/vite-katex-fonts.ts'
@@ -34,7 +35,11 @@ export default defineConfig({
     react(),
     katexFonts(),
     // The service worker is built on its own; Workbox goes in by name.
-    licenses({ extra: ['workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'workbox-expiration'] }),
+    licenses({
+      extra: ['workbox-core', 'workbox-precaching', 'workbox-routing', 'workbox-strategies', 'workbox-expiration'],
+      // What scripts/maps.ts made data/maps from.
+      data: [['world-atlas', '2.0.2', 'ISC'], ['us-atlas', '3.0.1', 'ISC'], ['flag-icons', '7.10.0', 'MIT']].map(([name, version, license]) => ({ name, version, license, notice: fileURLToPath(new URL(`./data/maps/licenses/${name}.txt`, import.meta.url)) })),
+    }),
     widget(),
     VitePWA({
       strategies: 'injectManifest',

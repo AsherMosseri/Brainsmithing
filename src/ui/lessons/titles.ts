@@ -469,4 +469,28 @@ implied|What it doesn’t say
 opinion|Fact or opinion?
 tone|Tone
 whole|A longer text, start to end`),
+  maps: read('map.', `continents|Seven continents, five oceans
+north-europe|The north of Europe
+west-europe|The west of Europe
+middle-europe|The middle and the east of Europe
+southeast-europe|The southeast of Europe
+west-asia|Around Türkiye
+arabia|Arabia and the Gulf
+south-asia|From Kazakhstan to Sri Lanka
+east-asia|East Asia
+pacific|From Malaysia to Fiji
+sahara|The Sahara and its edges
+west-africa|The coast of West Africa
+central-africa|The middle of Africa
+east-africa|The east of Africa
+southern-africa|The south of Africa
+central-america|Mexico, Central America and the big islands
+south-america|South America
+us-northeast|The Northeast
+us-south|The South
+us-midwest|The Midwest
+us-west|The West
+flag-crosses|Crosses
+flag-bands|Three bands, and flags that look alike
+flag-sky|Moons, stars and suns`),
 } as const

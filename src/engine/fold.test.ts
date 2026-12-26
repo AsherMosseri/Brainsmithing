@@ -279,10 +279,10 @@ describe('fold inputs', () => {
       return h.toString(16)
     }
     expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
-    // Mental math's part is what it was in version 8, before math joined the graph.
+    // The edges among mental math's first three strands are what they were in version 8, before math joined the graph. Version 15 added strands D and E.
     // The edges among the 37 math skills of version 9 are what they were then, and so are those among the 119 of version 11, the 149 of version 12 and the 182 of version 13.
-    expect({ FOLD_VERSION, mental: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), second: pin((id) => id in second), third: pin((id) => id in third), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
-      .toEqual({ FOLD_VERSION: 14, mental: '5a319e0e', first: '41b332a5', second: 'd8a07548', third: '156dddcc', live: '77883bda', math: '5636303', english: 'bfa7eda6' })
+    expect({ FOLD_VERSION, mental: pin((id) => /^mm\.[abc]/.test(id)), five: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), second: pin((id) => id in second), third: pin((id) => id in third), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
+      .toEqual({ FOLD_VERSION: 15, mental: '5a319e0e', five: 'e29f876e', first: '41b332a5', second: 'd8a07548', third: '156dddcc', live: '77883bda', math: '5636303', english: 'bfa7eda6' })
   })
 })
 

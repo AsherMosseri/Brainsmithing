@@ -62,7 +62,7 @@ const missed = (s: Sitting): Sitting => { let x = s; for (let i = 0; !x.now.done
 describe('the skills in the log', () => {
   it('are kept like the core of any subject, and change nothing about how a log is read', () => {
     for (const s of SKILLS) expect(groupOf(s.id)).toBe(groupOf('mm.a1'))
-    expect(FOLD_VERSION).toBe(14)
+    expect(FOLD_VERSION).toBe(15)
     expect(titleOf('cs.java.int-division')).toBe('Java: int division')
     expect(titleJava('mm.a1')).toBeUndefined()
     expect(SKILLS.every((s) => s.id.startsWith(JAVA))).toBe(true)

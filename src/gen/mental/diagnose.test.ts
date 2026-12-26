@@ -3,6 +3,7 @@ import { add, dec, div, eq, mul, neg, plain, show, type Dec } from '../dec.ts'
 import { feq, fmul, frac, parseFraction, type Frac } from '../frac.ts'
 import { firstWrongStep, wrongFractionStep } from './diagnose.ts'
 import { byId, makeItem, TECHNIQUES } from './index.ts'
+import './load-now.ts'
 import type { Problem, Tier } from './types.ts'
 
 const find = (id: string, want: (p: Problem) => boolean, tier: Tier = 2) => {

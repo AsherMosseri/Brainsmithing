@@ -10,6 +10,7 @@ import { byId, makeItem } from './index.ts'
 import { genParts } from './report.ts'
 import cases from './regressions.json'
 import type { Tier } from './types.ts'
+import './load-now.ts'
 
 interface Case { gen: string; tier: number; seed: number; prompt?: string; resp: string; expect: 'right' | 'wrong'; note: string }
 

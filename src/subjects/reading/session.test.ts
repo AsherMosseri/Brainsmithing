@@ -19,6 +19,7 @@ import { MentalSession, sessionKey, type Feedback, type SessionSnap, type View }
 import { factBlock } from '../trivia/plan.ts'
 import { answeredReading, nextPassage, passageSlots, readingEvents, sizeOf } from './catalog.ts'
 import { readingBlock } from './plan.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

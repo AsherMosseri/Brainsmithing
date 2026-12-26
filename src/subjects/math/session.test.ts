@@ -28,6 +28,7 @@ import { cueOf, stepsOf } from '../items.ts'
 import { alikeKey } from './items.ts'
 import { exampleFirst } from './lesson.ts'
 import { lessonSeconds, LESSON_MOST_S, mathLessonSlots } from './plan.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

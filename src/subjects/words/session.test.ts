@@ -17,6 +17,7 @@ import { MentalSession, type Feedback, type SessionSnap, type View } from '../me
 import { dueVocab, meetsToday, nextWord, PART_S, passedOver, taughtParts, WORD_COUNT } from './catalog.ts'
 import { closeBlock, partsBlock } from './plan.ts'
 import { wordList, wordStats, wordStatus } from './stats.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

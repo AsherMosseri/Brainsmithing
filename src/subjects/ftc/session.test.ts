@@ -17,6 +17,7 @@ import { MentalSession, sessionKey, type View } from '../mental/runner.ts'
 import { cardById, INTRO_ORDER } from './catalog.ts'
 import { ftcStats, hasFtc } from './stats.ts'
 import { CARDS } from './cards.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

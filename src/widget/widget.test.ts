@@ -104,7 +104,7 @@ describe('the subjects', () => {
       mental: ['Mental math'], math: ['Math'], english: ['English'], words: ['Words'], reading: ['Reading'], writing: ['Writing'],
       spelling: ['Spelling'], trivia: ['Trivia'], riddles: ['Riddles'], ftc: ['FTC drive coaching'], java: ['Java'], spanish: ['Spanish'],
       // What the lesson pages share, and what the plain ones do.
-      lessons: [], plain: ['Money', 'Clear thinking', 'How computers work', 'Biology', 'Chemistry', 'Physics', 'Business', 'Everyday skills', 'Speaking and people', 'Geography', 'History', 'Engineering', 'SAT', 'Italian', 'Spanish reading'],
+      lessons: [], plain: ['Money', 'Clear thinking', 'How computers work', 'Biology', 'Chemistry', 'Physics', 'Business', 'Everyday skills', 'Speaking and people', 'Geography', 'History', 'Engineering', 'SAT', 'Italian', 'Spanish reading', 'Maps and flags'],
     }
     const folders = new Set(Object.keys(import.meta.glob('../subjects/*/{catalog,course}.ts')).map((p) => p.split('/')[2]))
     expect([...folders].sort(), 'a new subject needs a line in src/widget/subjects.ts, and its folder here').toEqual(Object.keys(IS).sort())

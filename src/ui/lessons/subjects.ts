@@ -33,6 +33,7 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
   {
     title: 'The world', of: [
       { screen: 'geography', name: 'Geography', line: 'Why people, borders, cities and rain are where they are.' },
+      { screen: 'maps', name: 'Maps and flags', line: 'Countries and states by who’s next to whom, and flags.' },
       { screen: 'history', name: 'History', line: 'Chains of cause, from the first farms to the web.' },
     ],
   },

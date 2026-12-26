@@ -13,6 +13,8 @@ import { Sitting } from './Sitting.tsx'
 import { WordySitting } from './Wordy.tsx'
 import './play.css'
 
+/** The rough guesses have an address of their own (Guesses.tsx). */
+const GUESSES = { title: 'Rough guesses', open: 'guesses' } as const
 type Open = { game: GameId } | { puzzle: PuzzleId } | { wordy: WordyId } | null
 
 export default function Games() {
@@ -32,8 +34,8 @@ function List({ onOpen }: { onOpen: (o: Open) => void }) {
   const home = () => router.go('home')
   useKeys((k) => { if (k === 'Escape') { home(); return true } })
   const half = PUZZLES.flatMap((p) => { const g = loadPlay(storage(), p.id); return g ? [g] : [] })
-  const rows: { group: Group | 'Words and facts'; items: { title: string; open: Open }[] }[] = [
-    ...GROUPS.map((group) => ({ group, items: GAMES.filter((g) => g.group === group).map((g) => ({ title: g.title, open: { game: g.id } })) })),
+  const rows: { group: Group | 'Words and facts'; items: { title: string; open: Open | 'guesses' }[] }[] = [
+    ...GROUPS.map((group) => ({ group, items: [...GAMES.filter((g) => g.group === group).map((g) => ({ title: g.title, open: { game: g.id } })), ...(group === 'Focus and numbers' ? [GUESSES] : [])] })),
     { group: 'Logic puzzles', items: PUZZLES.map((p) => ({ title: p.title, open: { puzzle: p.id } })) },
     { group: 'Words and facts', items: WORDY.map((x) => ({ title: x.title, open: { wordy: x.id } })) },
   ]
@@ -51,7 +53,7 @@ function List({ onOpen }: { onOpen: (o: Open) => void }) {
       {rows.map(({ group, items }) => (
         <section key={group} className="section" aria-labelledby={`group-${group.split(' ')[0]}`}>
           <h2 id={`group-${group.split(' ')[0]}`}>{group}</h2>
-          <div className="pl-row">{items.map((x) => <button key={x.title} type="button" className="linkish" onClick={() => onOpen(x.open)}>{x.title}</button>)}</div>
+          <div className="pl-row">{items.map((x) => <button key={x.title} type="button" className="linkish" onClick={() => (x.open === 'guesses' ? router.go('guesses') : onOpen(x.open))}>{x.title}</button>)}</div>
         </section>
       ))}
       <div className="spacer" />

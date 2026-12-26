@@ -22,6 +22,7 @@ import { factBlock } from '../trivia/plan.ts'
 import { nextTask, sizeOf, wroteToday } from './catalog.ts'
 import { beganEvents, finishedEvent } from './finish.ts'
 import { writingBlock } from './plan.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

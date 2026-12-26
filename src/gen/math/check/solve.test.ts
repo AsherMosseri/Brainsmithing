@@ -29,6 +29,7 @@ import { WORD_ANSWERS } from '../alg/expr.ts'
 import { GENERATORS, makeMath } from '../index.ts'
 import { solveMath } from './solve.ts'
 import '../stories/load-now.ts'
+import '../../mental/load-now.ts'
 
 // A checker says it can't read a prompt by throwing, and each prompt is tried on many of them. Doing without their stack traces is much faster.
 const errors = Error as typeof Error & { stackTraceLimit: number }, deep = errors.stackTraceLimit

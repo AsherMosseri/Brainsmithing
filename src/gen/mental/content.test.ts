@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { EXPLANATIONS, equations, lintExplanation, type Explanation } from './content.ts'
+import { EXPLANATIONS } from './content.ts'
+import { equations, lintExplanation, type Explanation } from './explain-lint.ts'
 import { exampleOf } from './examples.ts'
 import { byId, MIXES, TECHNIQUES } from './index.ts'
+import './load-now.ts'
+import { MIX_D } from './strandD.ts'
 
 const page = (...notes: string[]): Explanation => ({ id: 'x', v: 1, steps: ['Do one thing.', 'Then the next.'], examples: [], notes })
 
@@ -73,8 +76,9 @@ describe('technique explanations', () => {
 
   it('mixes every trick of its strand in a pick-your-method round, as its introduction says', () => {
     const of = (strand: string) => TECHNIQUES.filter((t) => t.strand === strand).map((t) => t.id)
-    const [a, b, c] = MIXES
-    expect(MIXES).toHaveLength(3)
+    const [a, b, c, dd] = MIXES
+    // Strand E has no round: its tricks answer different questions, so there's no method to pick.
+    expect(MIXES).toHaveLength(4)
     // The digit-sum check (A14) checks a sum; it isn't a way to work one out.
     expect([...a.techs]).toEqual(of('A').filter((id) => id !== 'mm.a14'))
     expect(EXPLANATIONS.get(a.intro)?.steps[0]).toMatch(/^This round mixes all the addition and subtraction methods you know/)
@@ -83,6 +87,10 @@ describe('technique explanations', () => {
     // The divisibility check (C2) answers yes or no, like A14; it isn't a way to work something out.
     expect([...c.techs]).toEqual(of('C').filter((id) => id !== 'mm.c2'))
     expect(EXPLANATIONS.get(c.intro)?.steps[0]).toMatch(/^This round mixes all the division, fraction and percent methods you know/)
+    // Checking a product (D12), 3-digit work, cubes and roots (D13 to D18) aren't among the ways to work out one product or square.
+    expect([...dd.techs]).toEqual([...MIX_D])
+    expect(of('D').slice(0, 11)).toEqual([...MIX_D])
+    expect(EXPLANATIONS.get(dd.intro)?.steps[0]).toMatch(/^This round mixes all the .*squaring.* methods you know/)
     for (const m of MIXES) expect(TECHNIQUES.some((t) => t.id === m.intro)).toBe(false) // a round type, not a card (decision 38)
   })
 

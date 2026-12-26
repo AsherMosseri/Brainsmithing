@@ -14,9 +14,10 @@ import { DAYS, isLeap, showSpan } from '../answers.ts'
 import { add, dec, isInt, mul, norm, sub, type Dec } from '../dec.ts'
 import { evaluateFrac, small } from '../expr.ts'
 import { frac, fromDec, toDec, type Frac } from '../frac.ts'
-import { I, line, make, makeNear, ones, P, pdec, pnum, roundTo, S, scaleLine, until } from './build.ts'
+import { I, line, make, ones, P, pdec, pnum, S, scaleLine, until } from './build.ts'
 import { anchorDate, anchorDay, CENTURY, daysIn, MONTHS, weekday, yearWork } from './dates.ts'
 import { CODE, CODE_WORDS, type CodeWord } from './code-words.ts'
+import { makeNear, roundTo } from './near.ts'
 import type { Problem, Step, Technique, Tier } from './types.ts'
 
 // ---------- helpers ----------

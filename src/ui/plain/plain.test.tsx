@@ -1,4 +1,4 @@
-// The fifteen pages' screens, drawn. No browser: what can be read off the markup,
+// The sixteen pages' screens, drawn. No browser: what can be read off the markup,
 // which is the words, the names of the controls and what's switched on. Typing
 // and pressing are in e2e/lessons.spec.ts.
 
@@ -19,6 +19,7 @@ import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
 import { ITALIAN } from '../../gen/italian/index.ts'
 import { LECTURA } from '../../gen/lectura/index.ts'
+import { MAPS } from '../../gen/maps/index.ts'
 import type { Kind } from '../../gen/plain/kit.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
@@ -44,6 +45,7 @@ import Italian from '../italian/Italian.tsx'
 import { ITALIAN_TONGUE } from '../italian/tongue.ts'
 import Lectura from '../lectura/Lectura.tsx'
 import { LECTURA_TONGUE } from '../lectura/tongue.ts'
+import Maps from '../maps/Maps.tsx'
 import Money from '../money/Money.tsx'
 import Physics from '../physics/Physics.tsx'
 import Sat from '../sat/Sat.tsx'
@@ -72,6 +74,7 @@ const PAGES: { Page: ComponentType; x: PlainPage; tongue?: Tongue }[] = [
   { Page: Business, x: plainPage('business', BUSINESS) }, { Page: Skills, x: plainPage('skills', SKILLS) }, { Page: Speaking, x: plainPage('speaking', SPEAKING) },
   { Page: Geography, x: plainPage('geography', GEOGRAPHY) }, { Page: History, x: plainPage('history', HISTORY) }, { Page: Engineering, x: plainPage('engineering', ENGINEERING) },
   { Page: Sat, x: plainPage('sat', SAT) }, { Page: Italian, x: plainPage('italian', ITALIAN), tongue: ITALIAN_TONGUE }, { Page: Lectura, x: plainPage('spanish-reading', LECTURA), tongue: LECTURA_TONGUE },
+  { Page: Maps, x: plainPage('maps', MAPS) },
 ]
 /** A page's question, as its page draws it. */
 function asked(x: PlainPage, tongue: Tongue | null = null) { const Q = questionFor(x); return (props: ComponentProps<typeof Q>) => <Tongues.Provider value={tongue}><Q {...props} /></Tongues.Provider> }
@@ -106,6 +109,7 @@ describe('the pages', () => {
   it('Money says which year its numbers are for', () => { expect(words(draw(<Money />))).toContain('for 2026') })
   it('Everyday skills says that its first aid is practice', () => { expect(words(draw(<Skills />))).toContain('The first aid is practice, not certification.') })
   it('SAT says whose trademark it is, in small print', () => { expect(draw(<Sat />)).toContain('<p class="jv-under jv-note">SAT is a trademark of the College Board, which isn’t connected with this page.</p>'); expect(draw(<Money />)).not.toContain('jv-note') })
+  it('Maps and flags says who the borders go by, in small print', () => { expect(draw(<Maps />)).toContain('<p class="jv-under jv-note">The maps show who runs a place, which isn’t always who claims it.') })
 })
 
 describe('a question', () => {

@@ -115,8 +115,8 @@ a { color: var(--accent); }
 .choices.stacked button.wrong { border-color: var(--wrong); border-width: 2px; }
 .choices.stacked .right .glyph { color: var(--right); }
 .choices.stacked .wrong .glyph { color: var(--wrong); }
-/* The seven days: as many to a row as fit whole, so three on most phones and two at 320 px or with bigger text. */
-.choices.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4em, 1fr)); gap: 8px; max-width: 34em; }
+/* The seven days: as many to a row as fit whole, three from 375 px across and two under that. */
+.choices.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(6em, 1fr)); gap: 8px; max-width: 34em; }
 .choices.days button { min-width: 0; min-height: 48px; padding: 4px 6px; font-size: 1.05rem; }
 .choices.days button.right { border-color: var(--right); border-width: 2px; }
 .choices.days button.wrong { border-color: var(--wrong); border-width: 2px; }

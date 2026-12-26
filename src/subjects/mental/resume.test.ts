@@ -16,6 +16,7 @@ import { answerText } from './items.ts'
 import { planDay } from './plan.ts'
 import { MentalSession, type SessionSnap, type View } from './runner.ts'
 import { rng } from '../../engine/rng.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

@@ -81,7 +81,11 @@ export interface Step {
   scale?: true
   /** For a fraction answer: the value this line arrives at. The last one is the answer. */
   frac?: Frac
-  /** For a fraction answer: what working on without this line gives (dividing without the flip). */
+  /**
+   * What working on without this line gives: dividing without the flip, a carry
+   * lost, or an end written with a digit too few. For a number answer it's looked
+   * at only when the running values say nothing (diagnose.ts).
+   */
   slip?: Frac
 }
 

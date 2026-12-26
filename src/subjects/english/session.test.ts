@@ -25,6 +25,7 @@ import { ENGLISH, ENGLISH_ORDER } from './catalog.ts'
 import { serveEnglish } from './items.ts'
 import { CHECKED, checkOpen, clusterMark, PER_PART } from './check.ts'
 import { ENGLISH_STREAK, englishLessonSlots } from './plan.ts'
+import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })

@@ -6,9 +6,9 @@
 import strandA from '../../../content/mental/strandA.json'
 import strandB from '../../../content/mental/strandB.json'
 import strandC from '../../../content/mental/strandC.json'
-import { type Explanation } from './explain-lint.ts'
+import type { Explanation } from './explain-lint.ts'
 
-export { equations, lintExplanation, type Explanation } from './explain-lint.ts'
-
-/** By technique id, plus each strand's "pick your method" introduction (a round type, not a card: see MIXES). */
-export const EXPLANATIONS: ReadonlyMap<string, Explanation> = new Map(([...strandA.items, ...strandB.items, ...strandC.items] as Explanation[]).map((e) => [e.id, e]))
+const pages = new Map(([...strandA.items, ...strandB.items, ...strandC.items] as Explanation[]).map((e) => [e.id, e]))
+/** By technique id, plus each strand's "pick your method" introduction (a round type, not a card: see MIXES). Strands D and E join when they're loaded (tricks.ts). */
+export const EXPLANATIONS: ReadonlyMap<string, Explanation> = pages
+export const bringPages = (xs: readonly Explanation[]): void => { for (const e of xs) pages.set(e.id, e) }

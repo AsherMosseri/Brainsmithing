@@ -22,6 +22,7 @@ import { hasSpelling, spellingStats } from '../subjects/spelling/stats.ts'
 import { wordyRows } from '../subjects/wordy.ts'
 import { settingsOf } from '../engine/settings.ts'
 import { likelyInput, useApp, useDerived, useNow, usePieces } from './ctx.tsx'
+import { useTricks } from './useWords.ts'
 import { pct, titleOf } from './format.ts'
 import { Header } from './Header.tsx'
 import { EnglishSection, MathSection } from './MathStats.tsx'
@@ -32,14 +33,17 @@ import { WritingSection } from './WritingStats.tsx'
 import { baselineInput } from './timing.ts'
 
 const STATUS: Record<Status, string> = { new: 'Not started', setback: 'Back tomorrow', lesson: 'In a lesson', learning: 'Learning', known: 'Known' }
-const STRANDS: Record<string, string> = { A: 'Adding and subtracting', B: 'Multiplying', C: 'Dividing, fractions, percents', D: 'Products, squares, roots', E: 'Estimating and checking' }
+const STRANDS: Record<string, string> = { A: 'Adding and subtracting', B: 'Multiplying', C: 'Dividing, fractions, percents', D: 'Products, squares, roots', E: 'Estimates, dates and checks' }
 
 export function Stats() {
   const { booted } = useApp()
   const d = useDerived(), pieces = usePieces()
   const now = useNow()
   const at = now.getTime()
-  const st = useMemo(() => mentalStats(d, booted.sch, new Date(at)), [d, booted.sch, at])
+  // Worked out again once strands D and E are here: what each of their tricks handles is in their file.
+  const tricks = useTricks()
+  // oxlint-disable-next-line react/exhaustive-deps
+  const st = useMemo(() => mentalStats(d, booted.sch, new Date(at)), [d, booted.sch, at, tricks])
   const ft = useMemo(() => ftcStats(d, booted.sch, new Date(at)), [d, booted.sch, at])
   const ma = useMemo(() => mathStats(d, booted.sch, new Date(at)), [d, booted.sch, at])
   const today = studyDay(new Date(at))

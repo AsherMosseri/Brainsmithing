@@ -20,7 +20,7 @@ import { isLight, isWindDown } from '../engine/settings.ts'
 import { EXPLANATIONS } from '../gen/mental/content.ts'
 import { exampleOf } from '../gen/mental/examples.ts'
 import { byId } from '../gen/mental/index.ts'
-import { otherWays } from '../gen/mental/ways.ts'
+import { loadTricks, otherWays } from '../gen/mental/tricks.ts'
 import type { ItemAnswer, Step } from '../gen/mental/types.ts'
 import { plain } from '../gen/dec.ts'
 import { DAYS, dayFrom, nearText, rangeText, showSpan, storedAs } from '../gen/answers.ts'
@@ -74,7 +74,7 @@ import { Paragraphs } from './Paragraphs.tsx'
 type State =
   | { k: 'loading' }
   | { k: 'copy' }
-  /** The story problems, the English sentences, the words, the spelling words, the passages or the facts, files of their own, didn't load. */
+  /** The later tricks, the story problems, the English sentences, the words, the spelling words, the passages or the facts, files of their own, didn't load. */
   | { k: 'unloaded' }
   | { k: 'run'; run: MentalSession; view: View }
 
@@ -95,7 +95,7 @@ export function SessionScreen() {
     started.current = true
     void (async () => {
       // Before anything is planned or resumed: any math in the session may be a story, and a swap can bring either subject in. The words are picked as it goes.
-      try { await Promise.all([loadStories(), loadEnglish(), loadWords(), loadSpellings(), loadFacts(), loadReading(), loadWriting()]) } catch { setSt({ k: 'unloaded' }); return }
+      try { await Promise.all([loadTricks(), loadStories(), loadEnglish(), loadWords(), loadSpellings(), loadFacts(), loadReading(), loadWriting()]) } catch { setSt({ k: 'unloaded' }); return }
       // Time against the input this device has a baseline for, if either has one.
       const usable = baselineInput(store.derived, store.writer, inp.current)
       if (usable) inp.current = usable

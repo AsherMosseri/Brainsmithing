@@ -15,7 +15,7 @@ import { isVocab } from '../subjects/words/catalog.ts'
 import { isSpelling } from '../subjects/spelling/catalog.ts'
 import { isTrivia } from '../subjects/trivia/catalog.ts'
 import { isReading } from '../subjects/reading/catalog.ts'
-import { useFacts, useLonger, useMakers, useSpellings, useWords } from './useWords.ts'
+import { useFacts, useLonger, useMakers, useSpellings, useTricks, useWords } from './useWords.ts'
 
 export function Checks() {
   const { booted } = useApp()
@@ -25,7 +25,7 @@ export function Checks() {
   useEffect(() => { void booted.store.events(d.anomalies).then(setEvs) }, [booted.store, d.anomalies])
   // A word's question, a spelling word's, a fact's or a passage's is asked again from its bank, which is fetched only when there's one to show.
   const holds = (is: (id: string) => boolean) => evs.some((e) => e.k === 'rv' && is(e.card)) || checkList(d).some(is)
-  useWords(holds(isVocab)); useSpellings(holds(isSpelling)); useFacts(holds(isTrivia)); useLonger(holds(isReading)); useMakers(evs.some(wantsMaker))
+  useWords(holds(isVocab)); useSpellings(holds(isSpelling)); useFacts(holds(isTrivia)); useLonger(holds(isReading)); useMakers(evs.some(wantsMaker)); useTricks(holds((id) => /^mm\.[de]/.test(id)))
   const shown = (id: string) => d.settings[hideKey(id)]?.val !== true
   const marked = evs.filter((e) => shown(e.id)).flatMap((e) => { const row = markedRow(e); return row ? [{ id: e.id, row }] : [] })
   const flagged = checkList(d).filter(shown).flatMap((key) => { const row = flaggedRow(key, d.items[key]); return row ? [{ key, row }] : [] })

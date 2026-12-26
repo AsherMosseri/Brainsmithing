@@ -4,6 +4,7 @@ import { rng } from '../../engine/rng.ts'
 import { byId, makeItem } from '../../gen/mental/index.ts'
 import { DECOY_SKILL, SUBJECT } from './catalog.ts'
 import { serveMental as serve } from './items.ts'
+import '../../gen/mental/load-now.ts'
 
 /** The tiers served for a slot over 60 draws, at a subject ability. */
 function tiers(theta: number, decoy: boolean): Set<number> {

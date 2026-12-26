@@ -41,6 +41,7 @@ const biology = () => import('../biology/Biology.tsx'), chemistry = () => import
 const business = () => import('../business/Business.tsx'), skills = () => import('../skills/Skills.tsx'), speaking = () => import('../speaking/Speaking.tsx')
 const geography = () => import('../geography/Geography.tsx'), history = () => import('../history/History.tsx'), engineering = () => import('../engineering/Engineering.tsx')
 const sat = () => import('../sat/Sat.tsx'), italian = () => import('../italian/Italian.tsx'), lectura = () => import('../lectura/Lectura.tsx')
+const maps = () => import('../maps/Maps.tsx'), guesses = () => import('../Guesses.tsx')
 export const JavaScreen = () => <Door name="Java" load={java} />
 export const SpanishScreen = () => <Door name="Spanish" load={spanish} />
 export const LessonsScreen = () => <Door name="Lessons" load={lessons} />
@@ -59,3 +60,6 @@ export const EngineeringScreen = () => <Door name="Engineering" load={engineerin
 export const SatScreen = () => <Door name="SAT" load={sat} />
 export const ItalianScreen = () => <Door name="Italian" load={italian} />
 export const SpanishReadingScreen = () => <Door name="Spanish reading" load={lectura} />
+export const MapsScreen = () => <Door name="Maps and flags" load={maps} />
+/** Not a lesson: a page of its own under Games and puzzles, open when they are. */
+export const GuessesScreen = () => <Door name="Rough guesses" load={guesses} />
