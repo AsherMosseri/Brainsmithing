@@ -40,6 +40,12 @@ export type Ex =
   | { k: 'span'; xs: [Ex, Ex]; shut: [boolean, boolean] }
   /** Degrees: 60°. */
   | { k: 'deg'; x: Ex }
+  /** Sets, named by capital letters: `A and B` is drawn A ∩ B, `A or B` as A ∪ B, `not A` as A′, and {2, 4} by what's in it. */
+  | { k: 'sets'; op: 'and' | 'or'; xs: Ex[] }
+  | { k: 'not'; x: Ex }
+  | { k: 'braces'; xs: Ex[] }
+  /** 47 ≡ 5 mod 6: two numbers with the same remainder. */
+  | { k: 'mod'; xs: [Ex, Ex]; m: Ex }
 
 export const NO_SOLUTION = 'no solution', ALL_REALS = 'all real numbers', EVERY_POINT = 'every point on the line', UNDEFINED = 'undefined'
 /** Answers with a button of their own, in place of anything typed. */
@@ -49,7 +55,7 @@ export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS
 
 const ORDINAL = /^(square|cube|\d+(?:st|nd|rd|th)) root of(?= )/
 const SIGMA = /^sum from ([a-z]) = (\S+) to (\S+) of(?= )/
-const TOKEN = /^(?:sin\b|cos\b|log(?![a-z])|ln(?![a-z])|infinity\b|∞|_|\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥,;°[\]])/
+const TOKEN = /^(?:and\b|not\b|mod\b|sin\b|cos\b|log(?![a-z])|ln(?![a-z])|infinity\b|∞|_|\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥≡,;°[\]{}])/
 const SAME: Record<string, string> = { infinity: '∞', '-': '−', '*': '×', '<=': '≤', '>=': '≥' }
 const RELS = new Set(['=', '<', '>', '≤', '≥'])
 
@@ -102,8 +108,10 @@ export function parse(src: string): Ex {
       return { k: 'num', s: t.replace(/,/g, '') }
     }
     if (/^[a-zA-Zπ?∞]$/.test(t)) return { k: 'sym', s: t }
+    if (t === 'not') return { k: 'not', x: atom() }
+    if (t === '{') { const xs = [sum()]; while (peek() === ',') { take(); xs.push(sum()) } need('}'); return { k: 'braces', xs } }
     if (t === '(') {
-      const saved = bars, xs = [(bars = 0, sum())]
+      const saved = bars, xs = [(bars = 0, joined())]
       while (peek() === ',') { take(); xs.push(sum()) }
       bars = saved
       if (peek() === ']' && xs.length === 2) { take(); return { k: 'span', xs: [xs[0], xs[1]], shut: [false, true] } }
@@ -163,8 +171,15 @@ export function parse(src: string): Ex {
     for (let t = peek(); isSign(t); t = peek()) { take(); xs.push({ sign: t, x: product() }) }
     return xs.length === 1 && xs[0].sign === '+' ? xs[0].x : { k: 'sum', xs }
   }
+  /** Sets with "and" or "or" between them. Between anything else, "or" parts one answer from the next. */
+  const joined = (): Ex => {
+    let x = sum()
+    for (let op = peek(); setLike(x) && (op === 'and' || op === 'or'); op = peek()) { take(); const y = sum(); x = { k: 'sets', op, xs: x.k === 'sets' && x.op === op ? [...x.xs, y] : [x, y] } }
+    return x
+  }
   const relation = (): Ex => {
-    const xs = [sum()], ops: Rel[] = []
+    const xs = [joined()], ops: Rel[] = []
+    if (peek() === '≡') { take(); const y = sum(); need('mod'); return { k: 'mod', xs: [xs[0], y], m: sum() } }
     while (RELS.has(peek() ?? '')) { ops.push(take() as Rel); xs.push(sum()) }
     return ops.length ? { k: 'rel', xs, ops } : xs[0]
   }
@@ -177,6 +192,7 @@ export function parse(src: string): Ex {
 
 export const tryParse = (src: string): Ex | null => { try { return parse(src) } catch { return null } }
 
+const setLike = (x: Ex): boolean => (x.k === 'sym' && /^[A-Z]$/.test(x.s)) || x.k === 'sets' || x.k === 'not' || (x.k === 'par' && setLike(x.x))
 const bareOnce = (x: Ex): Ex => (x.k === 'par' ? x.x : x)
 /** Without the brackets around the whole of it. */
 export const bare = (x: Ex): Ex => (x.k === 'par' ? bare(x.x) : x)
@@ -201,6 +217,10 @@ export function write(x: Ex): string {
     case 'deg': return `${wrap(x.x, simple(x.x))}°`
     case 'log': return `${logName(x.b, (b) => `_${wrap(b, simple(b))}`)}(${write(x.x)})`
     case 'span': return `${x.shut[0] ? '[' : '('}${x.xs.map(write).join(', ')}${x.shut[1] ? ']' : ')'}`
+    case 'sets': return x.xs.map((y) => wrap(y, y.k !== 'sets')).join(` ${x.op} `)
+    case 'not': return `not ${wrap(x.x, simple(x.x) || x.x.k === 'par')}`
+    case 'braces': return `{${x.xs.map(write).join(', ')}}`
+    case 'mod': return `${write(x.xs[0])} ≡ ${write(x.xs[1])} mod ${write(x.m)}`
     case 'mixed': return `${x.w} ${x.a}/${x.b}`
     case 'par': return `(${write(x.x)})`
     case 'pair': return `(${x.xs.map(write).join(', ')})`
@@ -224,8 +244,8 @@ const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 =
 
 /** 12000 as 12,000; the digits after a point stay as they are. */
 const grouped = (s: string, comma: string) => { const [w, part] = s.split('.'); return w.replace(/\B(?=(\d{3})+(?!\d))/g, comma) + (part === undefined ? '' : `.${part}`) }
-/** For reading as text: small 2s and 3s raised, other powers left as x^5 (the fonts have no higher ones), commas in long numbers. */
-export const pretty = (s: string): string => s.replace(/\^([23])(?![\d.])/g, (_, n: string) => (n === '2' ? '²' : '³')).replace(/\d+(\.\d+)?/g, (n) => grouped(n, ','))
+/** For reading as text: small 2s and 3s raised, other powers left as x^5 (the fonts have no higher ones), commas in long numbers, and words where the fonts have no sign. */
+export const pretty = (s: string): string => s.replace(/[{}]/g, '').replace(/ ≡ /g, ' is the same as ').replace(/\^([23])(?![\d.])/g, (_, n: string) => (n === '2' ? '²' : '³')).replace(/\d+(\.\d+)?/g, (n) => grouped(n, ','))
 
 const REL_TEX: Record<Rel, string> = { '=': '=', '<': '<', '>': '>', '≤': '\\le ', '≥': '\\ge ' }
 const TIMES_TEX: Record<Times, string> = { '': '', '×': '\\times ', '·': '\\cdot ', '÷': '\\div ' }
@@ -254,6 +274,10 @@ export function tex(x: Ex, small = false): string {
     case 'log': return `\\${logName(x.b, (b) => `_{${tex(b, true)}}`)}${fence(x.x, '(', ')', small)}`
     case 'span': return `${x.shut[0] ? '[' : '('}${x.xs.map((t) => tex(t, small)).join(',\\,')}${x.shut[1] ? ']' : ')'}`
     case 'deg': return `${texWrap(x.x, simple(x.x), small)}^{\\circ}`
+    case 'sets': return x.xs.map((y) => texWrap(y, y.k !== 'sets', small)).join(x.op === 'and' ? '\\cap ' : '\\cup ')
+    case 'not': return `${texWrap(x.x, simple(x.x) || x.x.k === 'par', small)}'`
+    case 'braces': return `\\{${x.xs.map((y) => tex(y, small)).join(',\\,')}\\}`
+    case 'mod': return `${tex(x.xs[0], small)}\\equiv ${tex(x.xs[1], small)}\\pmod{${tex(x.m, small)}}`
     case 'mixed': return `${x.w}${f}{${x.a}}{${x.b}}`
     case 'par': return fence(x.x, '(', ')', small)
     case 'pair': return `${x.xs.some(tall) ? '\\left(' : '('}${x.xs.map((t) => tex(t, small)).join(',\\,')}${x.xs.some(tall) ? '\\right)' : ')'}`

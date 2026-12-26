@@ -28,7 +28,7 @@ function keys(x: Ex): string[] {
     // l opens a log with a place for its base, and l and n make ln.
     case 'log': return x.b.k === 'sym' && x.b.s === 'e' ? ['l', 'n', ...keys(x.x), ')'] : ['l', ...(x.b.k === 'num' && x.b.s === '10' ? [] : keys(x.b)), ' ', ...keys(x.x), ')']
     case 'span': return [x.shut[0] ? '[' : '(', ...keys(x.xs[0]), ',', ...keys(x.xs[1]), x.shut[1] ? ']' : ')']
-    case 'sigma': case 'trig': case 'deg': throw new Error(`no key for ${x.k}`)
+    case 'sigma': case 'trig': case 'deg': case 'sets': case 'not': case 'braces': case 'mod': throw new Error(`no key for ${x.k}`)
     case 'list': return x.xs.flatMap((t, i) => [...(i ? [x.sep !== 'or' ? ',' : t.k === 'span' || t.k === 'pair' ? 'u' : 'o'] : []), ...keys(t)])
   }
 }

@@ -277,7 +277,7 @@ function work(x: Ex): Value {
       if (!at || !isWhole(at)) throw new TooMuch()
       return sine(x.f === 'cos' ? at.p + 90n : at.p)
     }
-    case 'deg': case 'mat': case 'rel': case 'list': case 'pair': case 'span': throw new TooMuch()
+    case 'deg': case 'mat': case 'rel': case 'list': case 'pair': case 'span': case 'sets': case 'not': case 'braces': case 'mod': throw new TooMuch()
   }
 }
 
@@ -313,10 +313,10 @@ export function put(x: Ex, letter: string, by: Ex): Ex {
     case 'num': case 'mixed': return x
     case 'sym': return x.s === letter ? { k: 'par', x: bare(by) } : x
     case 'sum': return { ...x, xs: x.xs.map((t) => ({ ...t, x: go(t.x) })) }
-    case 'prod': case 'rel': case 'list': case 'pair': case 'span': return { ...x, xs: x.xs.map(go) } as Ex
+    case 'prod': case 'rel': case 'list': case 'pair': case 'span': case 'sets': case 'braces': case 'mod': return { ...x, xs: x.xs.map(go) } as Ex
     case 'frac': return { ...x, a: go(x.a), b: go(x.b) }
     case 'pow': return { ...x, x: go(x.x), e: go(x.e) }
-    case 'root': case 'par': case 'abs': case 'trig': case 'deg': return { ...x, x: go(x.x) }
+    case 'root': case 'par': case 'abs': case 'trig': case 'deg': case 'not': return { ...x, x: go(x.x) }
     case 'log': return { ...x, b: go(x.b), x: go(x.x) }
     case 'mat': return { ...x, rows: x.rows.map((r) => r.map(go)) }
     case 'sigma': return { ...x, from: go(x.from), to: go(x.to), x: x.v === letter ? x.x : go(x.x) }
