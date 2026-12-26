@@ -4,11 +4,21 @@
 import { evaluateFrac } from '../expr.ts'
 import { feq, showFrac } from '../frac.ts'
 
+/** A problem one of the trick's own generators makes (examples.ts): `seed` finds it, and `prompt` says which it is. */
+export interface TrickExample { tier: 1 | 2 | 3; seed: number; prompt: string }
+
+/** A trick's page: short steps, one idea at a time, then examples, then what to watch for. Never one long paragraph. */
 export interface Explanation {
   id: string
   v: number
-  /** At most 120 words, original wording. */
-  explanation: string
+  /** What to do, one short step at a time, original wording. */
+  steps: string[]
+  /** The steps are separate rules ("for 4, look at the last two digits"), not an order to follow. */
+  rules?: boolean
+  /** One or two worked examples that need the trick. A mixed round has none. */
+  examples: TrickExample[]
+  /** Up to three short lines: a slip to watch for, or when to leave the trick alone. */
+  notes: string[]
   /** Optional one line on where the method comes from. */
   origin?: string | null
 }
@@ -37,19 +47,35 @@ export function equations(text: string): [string, string][] {
 /** One side of an equation, ready to evaluate: no $ or thousands commas, nor the sentence's own punctuation around it. */
 export const clean = (s: string) => s.replace(/\$/g, '').replace(/(?<=\d),(?=\d{3}\b)/g, '').replace(/^[\s.,;:]+|[\s.,;:]+$/g, '')
 
+const wordsIn = (s: string) => s.split(/\s+/).filter(Boolean).length
+/** Longest step or note, and longest page before its examples, in words: past these a phone shows a wall of text. */
+export const LINE_WORDS = 24, PAGE_WORDS = 85
+
 export function lintExplanation(e: Explanation): string[] {
   const errs: string[] = []
-  const words = e.explanation.split(/\s+/).filter(Boolean).length
-  if (words > 120) errs.push(`${words} words (max 120)`)
-  if (words < 30) errs.push(`${words} words (min 30)`)
-  if (e.explanation.includes('!')) errs.push('exclamation mark')
-  if (HYPE.test(e.explanation)) errs.push(`hype word: ${HYPE.exec(e.explanation)![0]}`)
-  if (/\b(he|his|him|himself)\b/i.test(e.explanation)) errs.push('he/his/him')
-  if (e.explanation.includes('—')) errs.push('em dash (keep sentences plain)')
-  if (/\d\s?-\s?\d/.test(e.explanation)) errs.push('hyphen used as a minus sign; use −')
-  if (/\d\s?[x*]\s?\d/.test(e.explanation)) errs.push('x or * used for times; use ×')
-  if (e.origin && e.origin.split(/\s+/).length > 25) errs.push('origin line over 25 words')
-  for (const [l, r] of equations(e.explanation)) {
+  const lines = [...e.steps, ...e.notes]
+  if (e.steps.length < 2 || e.steps.length > (e.rules ? 5 : 4)) errs.push(`${e.steps.length} steps (2 to 4, or 5 rules)`)
+  if (e.notes.length > 3) errs.push(`${e.notes.length} notes (max 3)`)
+  if (e.examples.length > 2) errs.push(`${e.examples.length} examples (max 2)`)
+  if (e.examples.length && e.examples.every((x) => x.tier === 1)) errs.push('every example is from the easiest tier')
+  const total = lines.reduce((n, l) => n + wordsIn(l), 0)
+  if (total > PAGE_WORDS) errs.push(`${total} words (max ${PAGE_WORDS})`)
+  if (e.origin && wordsIn(e.origin) > 25) errs.push('origin line over 25 words')
+  for (const line of lines) errs.push(...lintLine(line))
+  return errs
+}
+
+function lintLine(text: string): string[] {
+  const errs: string[] = []
+  if (wordsIn(text) > LINE_WORDS) errs.push(`${wordsIn(text)} words in one line (max ${LINE_WORDS}): "${text}"`)
+  if (!/^[A-Z0-9$].*\.$/.test(text)) errs.push(`not a sentence: "${text}"`)
+  if (text.includes('!')) errs.push('exclamation mark')
+  if (HYPE.test(text)) errs.push(`hype word: ${HYPE.exec(text)![0]}`)
+  if (/\b(he|his|him|himself)\b/i.test(text)) errs.push('he/his/him')
+  if (text.includes('—')) errs.push('em dash (keep sentences plain)')
+  if (/\d\s?-\s?\d/.test(text)) errs.push('hyphen used as a minus sign; use −')
+  if (/\d\s?[x*]\s?\d/.test(text)) errs.push('x or * used for times; use ×')
+  for (const [l, r] of equations(text)) {
     const a = clean(l), b = clean(r)
     if (!new RegExp(NUM).test(a) || !new RegExp(NUM).test(b)) { errs.push(`equation without numbers: "${l.trim()} = ${r.trim()}"`); continue }
     try {

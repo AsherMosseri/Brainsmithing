@@ -632,7 +632,7 @@ describe('pick-your-method rounds', () => {
       expect(strands.size).toBe(1)
       const [s] = strands
       seen.add(s)
-      expect(alt.intro).toMatch(s === 'A' ? /addition and subtraction methods/ : /multiplication methods/)
+      expect(alt.intro?.[0]).toMatch(s === 'A' ? /addition and subtraction methods/ : /multiplication methods/)
     }
     expect(seen).toEqual(new Set(['A', 'B']))
   })
@@ -651,7 +651,7 @@ describe('swapping blocks', () => {
     expect(new Set(alts[0].block.slots.map((x) => x.tech)).size).toBe(1)
     expect(alts[1].block.slots.filter((x) => x.decoy).length).toBe(3)
     // Picking the mixed round shows the A15 introduction; the focused round needs none.
-    expect(alts[1].intro).toMatch(/some items need no method/)
+    expect(alts[1].intro?.join(' ')).toMatch(/pick a method that fits, or none/)
     expect(alts[0].intro).toBeUndefined()
     const review = { kind: 'review' as const, slots: [{ tech: 'mm.a1', role: 'review' as const }], budgetS: 240 }
     expect(alternatives(review, w.d, new Date(w.clock), rng(7))).toEqual([])

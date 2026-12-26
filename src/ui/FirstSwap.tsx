@@ -26,7 +26,7 @@ export function FirstSwap({ d, plan, writer, at }: { d: Derived; plan: Plan; wri
       {alts.map((a) => (
         <button key={a.label} type="button" role="radio" aria-checked={picked === a} onClick={() => pick(a)}>{a.label}</button>
       ))}
-      {picked?.intro && <p className="prose">{picked.intro}</p>}
+      {picked?.intro && <div className="prose">{picked.intro.map((x) => <p key={x}>{x}</p>)}</div>}
     </div>
   )
 }

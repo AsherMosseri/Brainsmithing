@@ -620,7 +620,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - D: 2-digit products, squares, roots (19).
   - E: estimation, money, calendar, checks (18).
 - **Honest pace:** at a 10% review share, about 0.6–1 new technique a week, so 30–50 a year. On a day a new technique starts, its lesson replaces that day's warm-up round. Strands A–C (53 techniques) are built in phase 1, which is more than a year's worth. Strands D–E are built in a later phase, before the learner's frontier gets within about 2 months of them (D26).
-- **Each technique** has: when-to-use; a ≤120-word explanation plus one fully worked example; prerequisites; tiers T1–T3, each with a generator, an "applies here" test and a soft time; a `steps(numbers)` printer; and a **decoy** generator.
+- **Each technique** has: when-to-use; 2 to 4 short steps, one or two fully worked examples that need the trick, and up to 3 short notes (D342); prerequisites; tiers T1–T3, each with a generator, an "applies here" test and a soft time; a `steps(numbers)` printer; and a **decoy** generator.
 - **Names and sources:** Vedic techniques appear under plain names, with one optional "where this comes from" line. From Trachtenberg, only ×11 and ×12.
 - **Arithmetic:** strands A–D use exact BigInt or rational arithmetic. Strand E uses floats with explicit tolerances.
 - **Known fixes:**
@@ -1564,3 +1564,6 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D334: The three go under Everyday life, with Money and Clear thinking: still three headings on the Lessons page.
 - D336: First aid rests only on the heart association, the Red Cross, 911.gov and poison control, the newer page wins, and it's read again each year.
 - D341: No second reader's notes on these three were in when they were joined.
+- D342: A mental-math trick's page is short steps, one or two examples, then short notes. A lint keeps it that way.
+- D343: A trick's examples are chosen, need the trick, and are still made by its generator.
+- D344: A math skill's idea is set one sentence to a line.

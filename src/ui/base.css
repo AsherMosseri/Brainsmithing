@@ -160,8 +160,18 @@ a { color: var(--accent); }
 .new-kind { margin-top: 12px; }
 .fb-actions { display: flex; gap: 20px; margin-top: 8px; }
 .explain-text { font-family: var(--font-read); font-size: 1.1rem; line-height: 1.55; margin-top: 16px; max-width: 34em; text-wrap: pretty; }
+/* A skill's idea, one sentence to a line. */
+.explain-text.lines { display: grid; gap: 8px; line-height: 1.4; }
+/* A trick's page: short lines to follow, never one long paragraph. */
+.how-to { margin-top: 16px; padding-left: 1.35em; display: grid; gap: 8px; max-width: 34em; font-family: var(--font-read); font-size: 1.12rem; line-height: 1.4; text-wrap: pretty; }
+ol.how-to { list-style: decimal; }
+ul.how-to { list-style: disc; }
+.how-to li { padding-left: 4px; }
+.how-to li::marker { color: var(--mute); font-variant-numeric: tabular-nums; }
+.how-to.notes { margin-top: 8px; font-size: 1rem; }
 .origin { margin-top: 12px; color: var(--mute); font-size: .9rem; max-width: 34em; }
-.worked { margin-top: 20px; }
+.worked { margin-top: 24px; }
+h2.skill { font-weight: 400; }
 .worked .prompt { font-size: 1.6rem; }
 .rate { display: flex; gap: 8px; margin-top: 16px; }
 .rate button { flex: 1; min-height: 48px; background: none; border: 1px solid var(--line); border-radius: 6px; }

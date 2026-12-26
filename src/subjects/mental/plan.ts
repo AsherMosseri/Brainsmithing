@@ -691,8 +691,8 @@ export interface Alternative {
   /** Shown on the swap button, e.g. "Focus on Make a ten". */
   label: string
   block: Block
-  /** What the round is, shown when it's picked (the pick-your-method round's introduction: A15, B16 or C22). */
-  intro?: string
+  /** What the round is, a line at a time, shown when it's picked (the pick-your-method round's introduction: A15, B16 or C22). */
+  intro?: readonly string[]
 }
 
 /** The weakest trick in use: lowest skill estimate, then the longest unseen. */
@@ -737,6 +737,8 @@ export function mixedSlots(d: Derived, today: number, r: Rng, n: number, mix: Mi
   ]
   return spread(r.shuffle(slots))
 }
+
+const mixIntro = (mix: Mix): readonly string[] => { const e = EXPLANATIONS.get(mix.intro); return e ? [...e.steps, ...e.notes] : [] }
 
 /**
  * Up to 2 alternatives for a block that hasn't started. Review and placement
@@ -787,7 +789,7 @@ export function alternatives(b: Block, d: Derived, now: Date, r: Rng): Alternati
   if (weak) out.push({ label: `Focus on ${byId.get(weak)!.title}`, block: { kind: b.kind, slots: Array.from({ length: size }, (): Slot => ({ tech: weak, role: 'practice', blocked: true })), budgetS: b.budgetS } })
   const mix = pickMix(d, today, r)
   const mixed = mixedSlots(d, today, r, size, mix)
-  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS }, intro: EXPLANATIONS.get(mix.intro)?.explanation })
+  if (mixed.length) out.push({ label: 'Pick-your-method round', block: { kind: b.kind, slots: mixed, budgetS: b.budgetS }, intro: mixIntro(mix) })
   return out
 }
 

@@ -116,7 +116,7 @@ test('first launch: baseline, first lesson, pause and resume, stats', async ({ p
   await expect(page.getByRole('heading', { name: /baseline done/ })).toHaveCount(0)
 
   // The first lesson (if the baseline left any trick to teach): explanation, then items.
-  if (await page.getByText('Worked example').count()) {
+  if (await page.locator('.worked').count()) {
     await shot(page, '07-explain')
     await page.keyboard.press('Enter')
     await expect(page.locator('.worked')).toHaveCount(0)
@@ -221,7 +221,9 @@ test('Enter after clicking a block-end choice goes on with that choice', async (
     await expect(page.locator('.verdict')).toHaveCount(0)
   }
   await page.keyboard.press('Enter')
-  await expect(page.getByText('Worked example')).toBeVisible()
+  // A trick's page: short steps, then examples.
+  await expect(page.locator('.how-to').first()).toBeVisible()
+  await expect(page.locator('.worked').first()).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(page.locator('.worked')).toHaveCount(0)
   for (let n = 0; !(await page.getByRole('heading', { name: /done\.$/ }).count()); n++) {
