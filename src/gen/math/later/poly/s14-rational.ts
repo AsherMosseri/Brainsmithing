@@ -165,7 +165,7 @@ function addSteps(v: Vals): string[] {
     ...(multi ? [`Factor the bottoms: ${m(facs(p.A))} and ${m(facs(p.B))}.`] : []),
     ...(c.ua.length || c.ub.length ? [`The bottom they can share is ${m(c.low.length === 1 ? lowText(c.low) : facs(c.low))}.`, ...(c.ua.length ? [`Multiply the first top by what’s missing: ${m(`${onto(p.a, c.ua)} = ${poly(c.x)}`)}.`] : []), ...(c.ub.length ? [`${c.ua.length ? 'And the second' : 'Multiply the second top by what’s missing'}: ${m(`${onto(p.b, c.ub)} = ${poly(c.y)}`)}.`] : [])] : ['The bottoms match, so put the tops together over the same bottom.']),
     `${p.s > 0 ? 'Add the tops' : `Subtract the tops${c.y.filter((x) => x).length > 1 ? ', every term of the second one' : ''}`}: ${m(poly(c.top))}.`,
-    ...(done.gone.length ? [`Factor that, and ${named(done.gone)} cancels: ${m(over(done.top, done.low))}`] : [`Nothing cancels, so it’s ${m(over(done.top, done.low))}`]),
+    ...(done.gone.length ? [`Factor that, and ${named(done.gone) === m(over(done.top, done.low)) ? 'what’s under it' : named(done.gone)} cancels: ${m(over(done.top, done.low))}`] : [`Nothing cancels, so it’s ${m(over(done.top, done.low))}`]),
   ]
 }
 function addSlips(v: Vals): Wrong[] {
