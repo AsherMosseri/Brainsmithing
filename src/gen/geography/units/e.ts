@@ -7,7 +7,7 @@ import { sum, to } from '../help.ts'
 export const TRADE: Unit = { title: 'Work and trade', skills: [
   skill({
     id: 'geo.supply-chain', title: 'How a thing gets to you', facts: 'box sea-share suez weber phone own',
-    idea: 'A factory goes where the total bill is lowest: for materials, for people, and for moving things. If a job makes things lighter, like getting copper out of ore, do it by the mine. If it makes them heavier, like adding water to syrup, do it near the buyers. Then came the steel shipping box, in 1956. Loading a ship went from about $6 a ton to 16 cents, and it stopped mattering much how far away a factory was.',
+    idea: 'A factory goes where the total bill is lowest: for materials, for people, and for moving things. If a job makes things lighter, like getting copper out of ore, do it by the mine. If it makes them heavier, like adding water to syrup, do it near the buyers. Then came the steel shipping box, in 1956. Loading a ship went from about $6 a ton to 16 cents, and a factory’s distance came to matter much less.',
     hint: 'Which weighs more to move, what goes in or what comes out?',
     example: `| To load a ton on a ship, 1956 | Cost
 | Sacks and crates, by hand | $5.83
@@ -85,14 +85,14 @@ Many firms that make the same kind of thing set up in one small region, though l
         sum('tariff', 0, '$', (r) => ({ p: r.int(3, 40) * 10, t: r.pick([5, 10, 15, 20, 25]), n: r.pick([100, 200, 500]) }), ({ p, t, n }) => p * t / 100 * n, ({ p, t, n }, v) => ({
           scene: { text: [`A shop owner orders ${n} bikes from abroad, at $${p} each. Their own country charges a ${t}% tariff on bikes brought in.`] }, ask: 'How many dollars does the owner’s firm owe in tariff when the bikes land?',
           slips: [[p * t / 100, 'That’s for one bike.'], [p * n * (1 + t / 100), 'That’s bikes and tariff together.'], [p * n, 'That’s for the bikes. The tariff is on top.']],
-          why: `${t}% of $${num(p * n)} is $${v.replace('about ', '')}. The one who brings the goods in pays it. Then the shop, the maker abroad and the customer each end up bearing some.` })),
+          why: `${t}% of $${num(p * n)} is $${v.replace('about ', '')}. The one who brings the goods in pays it. After that, the shop, the maker abroad and the customer can each end up bearing some.` })),
       ],
       predict: [['who-makes', (r) => {
         // One is better at both, and the other still has something it gives up less for.
         const a1 = r.int(6, 12) * 2, b1 = r.int(2, 5) * 2, f = r.int(2, 4), a2 = a1 * f, b2 = b1, swap = r.bool(), [x, y] = r.pick([['Wool', 'Honey'], ['Tiles', 'Rope'], ['Cheese', 'Lamps']] as const)
         // In a day the first makes a1 of x or a2 of y, the second b1 of x or b2 of y. So x costs the first f of y, and the second only 1.
         const asksX = r.bool(), rows = [['Crates a day', x, y], ['Northland', String(swap ? b1 : a1), String(swap ? b2 : a2)], ['Southland', String(swap ? a1 : b1), String(swap ? a2 : b2)]], weak = swap ? 'Northland' : 'Southland', strong = swap ? 'Southland' : 'Northland'
-        return { scene: { rows }, ask: `If both want to end up with more, which should make the ${(asksX ? x : y).toLowerCase()} and trade for the rest?`, options: [asksX ? good(weak) : opt(weak, `Each crate of it costs ${weak} a whole crate of ${x.toLowerCase()}. It costs ${strong} far less.`), asksX ? opt(strong, `It’s faster at it. But each crate costs it ${f} crates of ${y.toLowerCase()}, and costs ${weak} only 1.`) : good(strong), opt('Neither: they shouldn’t trade', 'Each gives up something different, so there’s a gain to share.')], then: `A crate of ${x.toLowerCase()} costs ${strong} ${f} crates of ${y.toLowerCase()}. It costs ${weak} 1.`, why: `${strong} is better at both and still gains, by making ${y.toLowerCase()} and trading for ${x.toLowerCase()}.` }
+        return { scene: { rows }, ask: `If both want to end up with more, which should make the ${(asksX ? x : y).toLowerCase()} and trade for the rest?`, options: [asksX ? good(weak) : opt(weak, `Each crate of it costs ${weak} a whole crate of ${x.toLowerCase()}. It costs ${strong} less.`), asksX ? opt(strong, `It’s faster at it. But each crate costs it ${f} crates of ${y.toLowerCase()}, and costs ${weak} only 1.`) : good(strong), opt('Neither: they shouldn’t trade', 'Each gives up something different, so there’s a gain to share.')], then: `A crate of ${x.toLowerCase()} costs ${strong} ${f} crates of ${y.toLowerCase()}. It costs ${weak} 1.`, why: `${strong} is better at both and still gains, by making ${y.toLowerCase()} and trading for ${x.toLowerCase()}.` }
       }]],
     },
     items: `
@@ -110,7 +110,7 @@ A country puts a tax on steel from abroad.
 - “My town lost its shoe factory when shoes came from abroad.” ~ That happens, and it’s a real loss.
 = “In any trade, what one country wins, the other must lose.”
 - “Cheaper imports leave people money for other things.” ~ It holds. That’s part of the gain.
-> Both sides can come out ahead, or they wouldn’t keep doing it. That doesn’t mean every person in both does.
+> Both sides can come out ahead, when both are free to say no. That doesn’t mean every person in both does.
 @sure best-at-all gives-up
 ? A country that’s the best in the world at making everything has no reason to trade.
 = false
@@ -126,7 +126,7 @@ A country puts a tax on steel from abroad.
 ? A factory town’s buyers turn to cheaper goods from abroad. Put what often follows in order.
 + Orders drop, and the factory lays people off
 + Shops nearby lose their customers
-+ Young people move away for work
++ With shops closing too, young people move away for work
 + The school closes a wing for lack of children
 > The gain is spread thin over the whole country. The loss lands on one place, and it can last.`,
   }),
@@ -141,7 +141,7 @@ A country puts a tax on steel from abroad.
 > The UN’s Human Development Index mixes three things: health, schooling and income.`,
     make: {
       number: [
-        sum('per-person', 0, '$', (r) => ({ g: r.int(12, 900), p: r.int(3, 90) }), ({ g, p }) => g * 1000 / p, ({ g, p }, v) => ({
+        sum('per-person', 0, '$', (r) => { const p = r.int(3, 90); return { g: r.int(Math.max(12, p), Math.min(900, p * 90)), p } }, ({ g, p }) => g * 1000 / p, ({ g, p }, v) => ({
           scene: { text: [`A country makes $${g} billion worth of goods and services in a year. It has ${p} million people. A billion is 1,000 million.`] }, ask: 'What’s its GDP per person, in dollars?',
           slips: [[g / p, 'A billion is 1,000 million. That’s in thousands.'], [p * 1000 / g, 'That’s upside down. Share the money among the people.']],
           why: `$${num(g * 1000)} million ÷ ${p} million people is ${v.replace(/^(about )?/, '$1$')} each. Nobody has to be earning that. It’s only the average.` })),
@@ -161,9 +161,9 @@ A country puts a tax on steel from abroad.
 - Selling a ten-year-old car to a neighbor ~ It was counted when it was new.
 > It counts what’s made and paid for, good or sad. A flood can push it up.
 @wrong says gdp own
-Country X’s GDP per person doubled in ten years.
+Country X’s GDP per person doubled in ten years, with prices held steady.
 ? Which line can’t be read from that?
-- Twice as much was made for each person. ~ That’s what it says, if prices are held steady.
+- Twice as much was made for each person. ~ That’s just what it says.
 = Most people there became twice as rich.
 - It grew by about 7% a year. ~ It works out: 70 ÷ 7 is 10 years to double.
 - Its GDP grew faster than its population. ~ It had to, or each person’s share wouldn’t rise.
@@ -186,7 +186,8 @@ You want to know if life for ordinary people in a country is getting better.
 > A baby’s chances depend on clean water, food, roads, nurses and the mother’s schooling. That one number carries many others.
 @predict hdi-low hdi
 The Human Development Index multiplies three scores together, for health, school and income, and takes a cube root.
-? Two countries have the same total of the three. One has a very low score for school. Which has the lower index?
+Two countries have the same total. One has three even scores. The other has a very low one for school.
+? Which has the lower index?
 = The one with the very low score
 - They’re the same, since the totals are ~ They would be if the scores were only added up.
 - The one with even scores ~ Even scores multiply to the most.

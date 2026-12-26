@@ -42,7 +42,7 @@ export const PEOPLE: Unit = { title: 'People', skills: [
 = Its total still grows, since people move in
 = Its people live long, healthy lives
 - Each woman there has five children, and has for decades ~ Then births would far outnumber deaths.
-> Japan had twice as many deaths as births in 2022, and some of the longest lives anywhere. Deaths depend on how many old people there are, as well as on how healthy they are.
+> Japan had about twice as many deaths as births in 2022, and some of the longest lives anywhere. Deaths depend on how many old people there are, as well as on how healthy they are.
 @wrong momentum wpp
 On average, a population holds steady in the long run when each woman has about 2.1 children.
 ? A country with many young people drops to 2.1 children this year. Which line is wrong?
@@ -58,7 +58,7 @@ On average, a population holds steady in the long run when each woman has about 
 @predict one-percent seventy own
 Town A grows 1% a year. Town B grows 3% a year. Both have 10,000 people.
 ? After 70 years, about how many times as big as Town A is Town B?
-- 3 times ~ That would fit if the yearly gain never grew. It does.
+- 3 times ~ That’s how the two rates compare. The gap between the towns grows every year.
 = 4 times
 - 9 times ~ Count doublings: A doubles once, B about three times.
 < A doubles once, to about 20,000. B doubles about three times, to about 80,000.
@@ -73,8 +73,8 @@ In 2022, the U.S. had about 11 births and 10 deaths for each 1,000 people.
 > 11 − 10 = 1 per 1,000. Whatever else it grew by came from people moving in.`,
   }),
   skill({
-    id: 'geo.pyramid', title: 'Reading a country by its ages', facts: 'agegroups depend momentum own',
-    idea: 'Stack a country’s people by age, youngest at the bottom, and you can read its past and its future. A wide bottom means many births, and more schools needed soon. A narrow bottom with a bulge above it means births fell, and in 30 years the bulge will be old. A dent is a war, a famine or people who left. The children of 2026 are the workers of 2046, so much of the future is already counted.',
+    id: 'geo.pyramid', title: 'Reading a country by its ages', facts: 'agegroups depend momentum vital own',
+    idea: 'Stack a country’s people by age, youngest at the bottom, and you can read its past and future. A wide bottom means many births, and more schools needed soon. A narrow bottom with a bulge above it means births fell, and in 30 years the bulge will be old. A dent can be a war, a famine, a sickness or people who left. The children of 2026 are the workers of 2046, so much of the future is already counted.',
     hint: 'Find the widest part, then slide it up by 20 years.',
     example: `| 2022 | Niger | Japan
 | Under 15 | 47% | 12%
@@ -103,7 +103,7 @@ A town’s biggest age group is 50 to 64.
 = More doctors who treat old people
 = Homes without stairs
 = Buses for people who’ve stopped driving
-- A second elementary school ~ That takes many people having children, and most here are past it.
+- A second elementary school ~ That takes many people having children, and the biggest group here is past it.
 > The bulge moves up a step at a time, and what it needs moves with it.
 @wrong dent own
 ? A country’s ages show a dent: few people who are now 76 to 80. Which explanation doesn’t work?
@@ -114,7 +114,7 @@ A town’s biggest age group is 50 to 64.
 > This year’s births are at the very bottom. A dent stays with the people it happened to.
 @predict workers own
 A country’s births fell by half about ten years ago, and have stayed low since.
-? What happens to the share of its people who are of working age, over the next decade?
+? What happens to the share of its people who are of working age, over the years to come?
 = It goes up for a while, then down later
 - It drops right away ~ The children who weren’t born wouldn’t be working yet.
 - Nothing, since only children are affected ~ Shares are parts of one whole. Fewer children makes the rest a bigger share.
@@ -124,7 +124,7 @@ A country’s births fell by half about ten years ago, and have stayed low since
 ? Two countries that both have 70 people too young or too old to work for each 100 who can must spend on the same things.
 = false
 > In one they may be mostly children, who need schools. In the other they may be mostly old, who need pensions and care.
-@order oldest agegroups
+@order oldest agegroups vital
 ? In 2022, Canada, Egypt and Niger were very unlike in age. Put them in order by their share of children, highest first.
 + Niger, with 42 births a year per 1,000 people
 + Egypt, with a third of its people under 15
@@ -146,13 +146,15 @@ A country’s births fell by half about ten years ago, and have stayed low since
       number: [
         sum('widest', 0, 'per 1,000', (r) => { const d0 = r.int(32, 38), b0 = d0 + r.int(1, 4), b1 = b0 - r.int(0, 3), d1 = r.int(13, 16), b2 = r.int(16, 21), d2 = r.int(8, 11), b3 = r.int(10, 13), d3 = r.int(8, 10); return { rows: [[b0, d0], [b1, d1], [b2, d2], [b3, d3]] as const, from: r.pick([1800, 1820, 1850]) } }, ({ rows }) => Math.max(...rows.map(([b, d]) => b - d)), ({ rows, from }, v) => { const gaps = rows.map(([b, d]) => b - d), at = gaps.indexOf(Math.max(...gaps)); return {
           scene: { rows: [['Per 1,000 people', 'Births', 'Deaths'], ...rows.map(([b, d], i) => [String(from + i * 50), String(b), String(d)])] }, ask: 'In the year when it grew the fastest, by how many people per 1,000 did births beat deaths?',
-          slips: [[rows[0][0], 'That’s births alone, and nearly as many people died that year.'], [gaps[2], 'Check the other years too. One of them has a wider gap.']],
+          slips: [[rows[0][0], 'That’s births alone. Take the deaths away.'], [gaps[2], 'Check the other years too. One of them has a wider gap.']],
           why: `The gaps are ${gaps.join(', ')}. The widest is in ${from + at * 50}, once deaths had fallen and births hadn’t: ${v}.` } }),
       ],
       choose: [['where', (r) => {
-        const kind = r.int(0, 3), pair = ([[[41, 43], [40, 42], [36, 39], [34, 38]], [[40, 43], [39, 42], [34, 39], [12, 17]], [[38, 43], [17, 23], [13, 17], [7, 9]], [[11, 14], [9, 12], [9, 11], [9, 11]]] as const)[kind].map(([a, b]) => r.int(a, b))
-        const text = ['Deaths are still high, and so are births', 'Deaths have dropped, and births haven’t yet', 'Births are dropping, after deaths did', 'Both were low already, and still are'], why = ['Look at the deaths, then and now.', 'Look at whether births stayed up while deaths came down.', 'Look at how far births have come down.', 'Look at the first column. Were both low 50 years ago?']
-        return { scene: { rows: [['Per 1,000', '50 years ago', 'Now'], ['Births', String(pair[0]), String(pair[1])], ['Deaths', String(pair[2]), String(pair[3])]] }, ask: 'What’s going on in this country?', options: text.map((t, i) => (i === kind ? good(t) : opt(t, why[i]))), why: `Births went from ${pair[0]} to ${pair[1]}, and deaths from ${pair[2]} to ${pair[3]}. It ${['hardly grows', 'is growing very fast', 'still grows, but more slowly than it did', 'has almost stopped growing'][kind]}.` }
+        // Where births hold steady they come down by 2 at most, so “births are dropping” fits only a real fall.
+        const kind = r.int(0, 3), steady = r.int(0, 2), from = (all: readonly (readonly [number, number])[]) => r.int(...all[kind])
+        const now = from([[39, 41], [38, 41], [17, 23], [11, 12]]), pair = [kind === 2 ? r.int(38, 43) : now + steady, now, from([[36, 39], [34, 39], [13, 17], [9, 11]]), from([[36, 38], [12, 17], [7, 9], [9, 11]])]
+        const text = ['Deaths are still high, and so are births', 'Deaths have dropped, and births haven’t yet', 'Births are dropping, after deaths did', 'Both were low already, and still are'], why = ['Look at the deaths, then and now.', 'Look at whether births stayed up while deaths came down.', 'Look at births, then and now. Did they fall by a lot?', 'Look at the first column. Were both low 50 years ago?']
+        return { scene: { rows: [['Per 1,000', '50 years ago', 'Now'], ['Births', String(pair[0]), String(pair[1])], ['Deaths', String(pair[2]), String(pair[3])]] }, ask: 'What’s going on in this country?', options: text.map((t, i) => (i === kind ? good(t) : opt(t, why[i]))), why: `Births went from ${pair[0]} to ${pair[1]}, and deaths from ${pair[2]} to ${pair[3]}. It ${['grows only slowly', 'is growing very fast', 'still grows, but more slowly than it did', 'has almost stopped growing'][kind]}.` }
       }]],
     },
     items: `
@@ -171,12 +173,12 @@ A country’s births fell by half about ten years ago, and have stayed low since
 - People run out of room ~ Crowded countries have had high births, and roomy ones low.
 > None of them works alone. In most places they came together.
 @wrong boom dtm
-? Someone explains a population boom. Which line is wrong?
+? Someone explains the boom that comes when deaths fall. Which line is wrong?
 - More people than before live to be adults. ~ Right. That’s the heart of it.
 = Families suddenly started having more children than their grandparents did.
 - For a time, births stay about where they were. ~ Right. Habits change more slowly than health.
 - The faster births follow, the smaller the boom. ~ Right. It’s the gap that makes it.
-> In most booms, births hardly rise. What changes is that children stop dying.
+> In a boom like this, births hardly rise. What changes is that far fewer children die.
 @sure model-law dtm
 ? Every country goes through these stages at the same speed.
 = false
@@ -205,7 +207,7 @@ A country cuts the deaths of small children by half in ten years. Someone worrie
         sum('after-year', 0, 'thousand', (r) => { const p = r.int(20, 90) * 10, n = p / 100; return { p, b: Math.round(n * r.int(9, 25) / 10), d: Math.round(n * r.int(6, 12) / 10), i: Math.round(n * r.int(3, 40) / 10) + 1, o: Math.round(n * r.int(3, 40) / 10) + 1 } }, ({ p, b, d, i, o }) => p + b - d + i - o, ({ p, b, d, i, o }, v) => ({
           scene: { rows: [['People in January', `${p},000`], ['Births', `${num(b * 1000)}`], ['Deaths', `${num(d * 1000)}`], ['Moved in', `${num(i * 1000)}`], ['Moved out', `${num(o * 1000)}`]] }, ask: 'How many thousand people live in this city at the end of the year?',
           slips: [[p + b - d, 'That leaves out the people who moved.'], [p + i - o, 'That leaves out births and deaths.'], [p + b - d - i + o, 'The ones who moved in add, and the ones who moved out take away.']],
-          why: `${p} + ${b} − ${d} + ${i} − ${o} = ${v} thousand. There are only four ways a city’s count can change.` })),
+          why: `${p} + ${b} − ${d} + ${i} − ${o} = ${v} thousand. As long as the city’s edge stays put, those are the only four ways its count can change.` })),
         sum('sent-home', 0, '$', (r) => ({ s: r.int(4, 20) * 25, f: r.int(3, 11), m: 12 }), ({ s, f, m }) => s * (100 - f) / 100 * m, ({ s, f }, v) => ({
           scene: { text: [`Someone working abroad sends $${s} home each month. The company that moves the money keeps ${f}%.`] }, ask: 'How many dollars reach the family in a year?',
           slips: [[s * 12, 'The company keeps its part first.'], [s * f / 100 * 12, 'That’s what the company keeps.'], [s * (100 - f) / 100, 'That’s one month.']],

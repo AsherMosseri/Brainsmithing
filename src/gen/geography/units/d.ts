@@ -24,7 +24,7 @@ export const LAND: Unit = { title: 'Land and cities', skills: [
     },
     items: `
 @predict falls fall own
-Richmond, Philadelphia and Trenton are far apart, and each stands on a river at the first falls or rapids above the sea.
+Richmond, Philadelphia and Trenton each grew up where a river has its first falls or rapids above the sea.
 ? Why there?
 = Ships had to stop and unload, so a town grew
 - The falls gave the best drinking water ~ Any of that river’s water, up or down, was much the same.
@@ -102,7 +102,7 @@ Good coffee grows best at about 64 to 70°F, without frost, all year.
 > Near the equator it never freezes, and up in the hills it isn’t too hot. That’s why the map of coffee is a map of tropical mountains.
 @predict paddy rice own
 Rice will grow in a field that’s only damp. All over Asia, farmers go to great trouble to keep the fields under water.
-? What does the water do?
+? What’s the main thing the water does?
 = It drowns the weeds
 - It keeps the rice cool at night ~ It does little for that. The gain is in what doesn’t grow.
 - It’s there for the fish ~ Some farmers do keep fish in it. That’s a bonus.
@@ -144,7 +144,7 @@ On some farms, the family eats most of what it grows. On others, nearly everythi
 | Grain harvested | tripled
 | Land under grain | up 30%
 > Most of the extra food came from more on each field, not from more fields.
-> Without it, a great deal of forest and grassland would have gone under the plow.`,
+> Without it, by one estimate, another 20 to 25 million hectares would have been farmed, about the size of the United Kingdom.`,
     make: {
       number: [
         sum('less-land', 1, 'million hectares', (r) => ({ need: r.int(20, 90), y0: by(r, 0.8, 1.4, 0.1), y1: by(r, 2, 4, 0.1) }), ({ need, y0, y1 }) => need / y0 - need / y1, ({ need, y0, y1 }, v) => ({
@@ -183,7 +183,7 @@ A farmer doubles the fertilizer on tall, old-style wheat.
 @sure forests pingali india own
 ? Because fields came to give more, a good deal of land was never plowed.
 = true
-> In 2009 India grew about 80 million tons of wheat on 26 million hectares. With the old harvests, it would have taken about three times the land.
+> In 2009 India grew about 80 million tons of wheat on 26 million hectares. With the old harvests, that much wheat would have taken about three times the land. In real life there would have been less wheat, too.
 @order borlaug-story borlaug
 ? Put the story of short wheat in order.
 + Tall wheat with fertilizer falls over
@@ -240,7 +240,7 @@ A region wants better harvests with fewer of the old costs.
 - People will drive farther for a hospital than for bread. ~ Right. You buy bread every week.
 = A shop with rare things to sell does best in the smallest towns.
 - A town of 2,000 can keep a gas station going. ~ Right. A few hundred drivers will do.
-- A big league team needs about a million people around it. ~ Right, or it can’t fill the seats.
+- A big league team usually needs about a million people around it. ~ Right, or it’s hard to fill the seats. Green Bay, Wisconsin, a city of about 100,000, is the famous exception.
 > The rarer the need, the more people it takes to live on it. So rare things gather in big places.
 @sure mostcity urban
 ? In 2025, more people lived in the countryside than in cities.
@@ -269,7 +269,7 @@ Two lists of the world’s biggest cities don’t agree.
     example: `| Drawing | What it says
 | Rings | Shops in the middle, then factories, then homes, richer as you go out
 | Wedges | Homes and factories stretch out along roads and rails
-| Many centers | A downtown, an airport, a university, each with its own ring
+| Many centers | A downtown, an airport, a university, each with its own neighborhoods around it
 > They were drawn from American cities about 80 to 100 years ago.
 > Use them as questions, not answers: does this city do that, and if not, why?`,
     make: {
@@ -305,7 +305,7 @@ Rents in a city have jumped, and wages haven’t.
 ? Which of these could be behind it?
 = 20,000 new jobs, and 2,000 new homes
 = A rule that only houses for one family may be built on most of the land
-- A new train line that puts far-off, cheap areas within half an hour ~ That adds homes people can choose from, so it eases rents.
+- Thousands of new apartments, opening all over the city ~ That gives people more homes to choose from, so it eases rents.
 - Many people moving away ~ Then there’d be homes to spare.
 > Rent is people after homes. It climbs when the people outrun the homes, whatever the reason.
 @sure lane-people lanes

@@ -19,7 +19,8 @@ Much of it is a small table, a chart or a described map, and then why. The quest
 
 - **Africa's borders** weren't drawn at one meeting in Berlin with a ruler. Most were settled between about 1891 and 1908, most follow water somewhere, and many followed older African states. They still split peoples.
 - **Most of the world's Muslims don't live in the Middle East.** The figures are Pew's for 2020, and its "Asia and the Pacific" takes in Turkey and Iran.
-- **Religions** are told as where people live, how a faith got there and what it does to a place. No ranking, and nothing on who's right or how one began.
+- **Uyghurs' own clock.** China has one official time. Many Uyghurs have long kept a local one two hours behind, so a question says "by that clock" and doesn't say "China uses one time".
+- **Religions** are told as where people live, how a faith got there and what it does to a place. No ranking, and nothing on who's right or how one began. The table goes by Pew's groups, Buddhists included, and says nothing of size.
 - **A nation isn't a state.** The example is the Sámi. No border that's being fought over is in here.
 - **Jakarta** is the biggest city on the UN's 2025 list. Older lists say Tokyo, since the UN has changed how it counts. The question asks why lists differ, not which is right.
 - **Deaths fall before births.** Families don't start having more children in a boom.

@@ -151,7 +151,7 @@ A state’s population grew last year.
 | Cairo | about 30° east | 2 hours earlier
 | New Orleans | about 90° west | 6 hours later
 > The sun gets to the east first. When it’s noon in Accra, Cairo’s noon was 2 hours ago.
-> Clocks follow borders, not the sun. China is wide enough for about four zones, and uses one.`,
+> Clocks follow borders, not the sun. China is wide enough for about four zones, and has one official time.`,
     make: {
       number: [
         sum('km-north', 0, 'km', (r) => { const same = r.bool(), a = r.int(4, 60), b = same ? a + r.int(5, 15) : r.int(5, 40); return { a, b, same } }, ({ a, b, same }) => (same ? b - a : a + b) * 111, ({ a, b, same }, v) => ({
@@ -164,9 +164,9 @@ A state’s population grew last year.
           why: `They’re ${east ? b - a : a + b}° apart, and ${east ? b - a : a + b} ÷ 15 = ${v}. The sun reaches the one farther east first.` })),
       ],
       choose: [['call', (r) => {
-        const zone = Object.keys(WORDS).map(Number), a = r.pick(zone.filter((z) => z < 1)), b = r.pick(zone.filter((z) => z > 0 && z - a !== 12)), h = r.int(9, 22), d = r.int(0, 6), gap = b - a, there = h + gap, at = (x: number, shift = 0) => `${clock(x)} ${DAYS[(d + Math.floor(x / 24) + shift + 14) % 7]}`, utc = (z: number) => `${z === 0 ? 'UTC' : `UTC${z > 0 ? '+' : '−'}${Math.abs(z)}`}`
+        const zone = Object.keys(WORDS).map(Number), a = r.pick(zone.filter((z) => z < 1)), b = r.pick(zone.filter((z) => z > 0 && z - a !== 12)), h = r.int(9, 22), d = r.int(0, 6), gap = b - a, there = h + gap, hours = gap === 1 ? '1 hour' : `${gap} hours`, at = (x: number, shift = 0) => `${clock(x)} ${DAYS[(d + Math.floor(x / 24) + shift + 14) % 7]}`, utc = (z: number) => `${z === 0 ? 'UTC' : `UTC${z > 0 ? '+' : '−'}${Math.abs(z)}`}`
         const back = at(h - gap), off = there >= 24 ? at(there, -1) : at(there, 1), one = at(there + (r.bool() ? 1 : -1))
-        return { scene: { rows: [[WORDS[a], utc(a)], [WORDS[b], utc(b)]] }, ask: `It’s ${at(h)} in ${WORDS[a]}. What does the clock say in ${WORDS[b]}?`, options: [good(at(there)), opt(back, `That goes the wrong way. ${WORDS[b]} is farther east, so its clocks are ahead.`), opt(off, there >= 24 ? 'The hour is right, but midnight has gone by there.' : 'The hour is right, but it’s still the same day there.'), opt(one, `Count again. From ${utc(a)} to ${utc(b)} is ${gap} hours.`)], why: `${WORDS[b]} is ${gap} hours ahead${there >= 24 ? ', and that crosses midnight' : ''}.` }
+        return { scene: { rows: [[WORDS[a], utc(a)], [WORDS[b], utc(b)]] }, ask: `It’s ${at(h)} in ${WORDS[a]}. What does the clock say in ${WORDS[b]}?`, options: [good(at(there)), opt(back, `That goes the wrong way. ${WORDS[b]} is farther east, so its clocks are ahead.`), opt(off, there >= 24 ? 'The hour is right, but midnight has gone by there.' : 'The hour is right, but it’s still the same day there.'), opt(one, `Count again. From ${utc(a)} to ${utc(b)} is ${hours}.`)], why: `${WORDS[b]} is ${hours} ahead${there >= 24 ? ', and that crosses midnight' : ''}.` }
       }]],
     },
     items: `
@@ -185,13 +185,13 @@ A state’s population grew last year.
 - The equator is 0° of latitude. ~ Right. It’s the line that latitude is counted from.
 > On the equator a degree of longitude is about 111 km too. At 60° north, in Norway, it’s about half that.
 @predict west-china zones own
-All of China is on one clock, set to suit Beijing in the east.
-? What’s a winter morning like in the far west, at 8 AM by the clock?
+All of China is on one official clock, set to suit Beijing in the east.
+? What’s a winter morning like in the far west, at 8 AM by that clock?
 = Still dark
 - Just like in Beijing ~ The clock is the same. The sun isn’t.
 - The sun is already high ~ The sun gets to the west later, not sooner.
 < The far west is about 40 degrees from Beijing, so its sun runs more than two hours behind.
-> One time for all makes trains and phone calls easy. People in the west pay for it with dark winter mornings.
+> One time for all makes trains and phone calls easy. People in the west pay for it with dark winter mornings. Many Uyghurs there have long kept a local time as well, two hours behind.
 @all from-latitude own
 You know only a town’s latitude: 60° north.
 ? What can you work out from that?
@@ -206,7 +206,7 @@ You know only a town’s latitude: 60° north.
 + Delhi
 + Cairo
 + New York
-> The Earth turns toward the east, so places farther east meet the sun sooner. New York sees it about half a day after Tokyo.
+> The Earth turns toward the east, so places farther east meet the sun sooner. New York sees it about 14 hours after Tokyo.
 @sure poles degree own
 ? If you walk around the North Pole, a few steps can take you through every line of longitude.
 = true
@@ -233,7 +233,7 @@ You know only a town’s latitude: 60° north.
           why: `${which === 2 ? farmers : people} million ÷ ${num(which === 0 ? land : farm)} is ${v}.` })),
       ],
       predict: [['harder', (r) => {
-        const farmA = r.pick([2, 4, 5]) * 1000, farmB = r.pick([20, 25, 40, 50]) * 1000, pressA = r.int(6, 20) * 100, pressB = r.int(2, 5) * 100, people = (f: number, p: number) => to(f * p / 1e6, 1), land = r.int(2, 5) * 100_000, flat = r.int(6, 9) * 10_000, a = { people: people(farmA, pressA), land, farm: farmA }, b = { people: people(farmB, pressB), land: flat, farm: farmB }, swap = r.bool(), [x, y] = swap ? [b, a] : [a, b]
+        const farmA = r.pick([2, 4, 5]) * 1000, farmB = r.pick([20, 25, 40, 50]) * 1000, pressA = r.int(6, 20) * 100, pressB = r.int(2, 5) * 100, people = (f: number, p: number) => to(f * p / 1e6, 1), land = r.int(3, 5) * 100_000, flat = r.int(6, 9) * 10_000, a = { people: people(farmA, pressA), land, farm: farmA }, b = { people: people(farmB, pressB), land: flat, farm: farmB }, swap = r.bool(), [x, y] = swap ? [b, a] : [a, b]
         const row = (n: string, c: typeof a) => [n, `${c.people} million`, num(c.land), num(c.farm)], name = swap ? 'Orland' : 'Teval', other = swap ? 'Teval' : 'Orland', each = (c: typeof a) => num(Math.round(c.people * 1e6 / c.farm))
         return { scene: { rows: [['', 'People', 'Land, km²', 'Farms, km²'], row('Teval', x), row('Orland', y)] }, ask: 'In which country does each piece of farmland have more people to feed?', options: [good(name), opt(other, 'It has more people on each km² of land in all. Divide by the farmland instead.')], then: `${name} has about ${each(a)} people for each km² of farmland, and ${other} about ${each(b)}.`, why: 'A country that’s mostly desert or mountain can look empty and still have very crowded farmland.' }
       }]],
@@ -262,7 +262,7 @@ In 2022, Egypt had about 113 people for each km² of land. The Netherlands had a
 ? Which had more people for each km² of farmland?
 = Egypt
 - Bangladesh ~ It has far more for each km² of land in all. But most of its land can be farmed.
-< Egypt had about 3,600 people for each km² it could farm. Bangladesh had about 2,100.
+< Egypt had about 3,700 people for each km² it could farm. Bangladesh had about 2,100.
 > Bangladesh is the more crowded country. Egypt is the one that leans harder on each of its fields.
 @sure farmers-leave dens own
 ? Half of a country’s farmers move to its cities and drive buses. The country now has fewer people for each square kilometer of farmland.

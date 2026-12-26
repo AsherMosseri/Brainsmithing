@@ -45,11 +45,11 @@ export const EARTH: Unit = { title: 'Weather, water and rock', skills: [
 = It’s behind a mountain range that takes the rain
 = It’s deep inside a continent, far from any sea
 - It’s hot ~ Rain forests are hot. Parts of Antarctica are icy cold and count as desert.
-> A desert is a place with little rain. Heat has nothing to do with it.
+> A desert is a place with little rain. Heat alone doesn’t make one.
 @sure seasons tilt
-? It’s summer when the Earth is closest to the sun.
+? The seasons come from how close the Earth is to the sun.
 = false
-> It’s closest in early January, in the middle of the northern winter. Seasons come from the tilt. When it’s summer in Chile, it’s winter in Canada.
+> It’s closest in early January, in the middle of the northern winter. The seasons come from the Earth’s tilt. When it’s summer in Chile, it’s winter in Canada.
 @all coast-inland coast
 Two towns are at the same latitude and height. One is on the ocean, the other far inland.
 ? What would you expect of the one on the ocean?
@@ -64,7 +64,7 @@ Two towns are at the same latitude and height. One is on the ocean, the other fa
 + The air is pushed up a mountain, and cools
 + Its water falls as rain or snow on that side
 + The air comes down the far side, warm and dry
-> The desert behind the range is made by the wet forest in front of it.
+> The same wind waters the forest in front of the range and leaves the land behind it dry.
 @predict quito quito lapse
 Quito, in Ecuador, is about 25 km from the equator and about 2,800 meters up.
 ? What do people wear on an ordinary evening?
@@ -72,7 +72,7 @@ Quito, in Ecuador, is about 25 km from the equator and about 2,800 meters up.
 = A jacket
 - Heavy winter coats ~ It’s cool, not frozen. It hardly ever freezes there.
 < Evenings are cool all year, and nights go down to about 7°C.
-> 2.8 km × 6.5 is about 18 degrees colder than the coast. Many cities in the tropics are up high for just that reason.`,
+> 2.8 km × 6.5 is about 18 degrees colder than the coast. That’s one reason many cities in the tropics are up high.`,
   }),
   skill({
     id: 'geo.rivers', title: 'Rivers and water', facts: 'basin supply use ogallala paved hundred delta own',
@@ -83,7 +83,7 @@ Quito, in Ecuador, is about 25 km from the equator and about 2,800 meters up.
 | Fresh | about 2.5%
 | Of the fresh: ice | about 69%
 | Of the fresh: underground | about 30%
-> What’s left, in lakes, rivers and soil, is the sliver that most towns drink from.
+> What’s left, in lakes, rivers and soil, is the sliver that most big cities drink from.
 > Water underground can be thousands of years old. Pump it faster than rain refills it, and it’s like mining.`,
     make: {
       number: [
@@ -139,7 +139,7 @@ A river rises in Country A and runs through Country B to the sea.
 + Water underground
 + Lakes
 + Rivers
-> Ice has about 69% and the ground about 30%. Rivers hold far less than lakes, and most cities still live on them, since they keep refilling.`,
+> Ice has about 69% and the ground about 30%. Rivers hold far less than lakes, and many big cities still live on them, since they keep refilling.`,
   }),
   skill({
     id: 'geo.plates', title: 'Plates, quakes and volcanoes', facts: 'plates speed hotspot belts soils own',
@@ -177,7 +177,7 @@ Many people live close to volcanoes.
 ? Which of these are good reasons to?
 = Old ash and lava turn into some of the best soil there is
 = Heat under the ground can warm houses and make electricity
-= Most live there for lifetimes with no big eruption
+= Many volcanoes stay quiet for longer than a lifetime
 - Eruptions always give months of warning ~ Some do, and some give hardly any.
 > It’s a trade: a good harvest each year against a disaster that may never come in your time.
 @wrong edges plates belts

@@ -37,7 +37,7 @@ export const CULTURE: Unit = { title: 'Culture and countries', skills: [
         // Not both at once: the biggest place mustn't also be the nearest one.
         if (order[0] === [0, 1, 2, 3].sort((a, b) => (jump ? far[a] - far[b] : size[b] - size[a]))[0]) { const [i, j] = [order[0], order[3]]; if (jump) [far[i], far[j]] = [far[j], far[i]]; else [size[i], size[j]] = [size[j], size[i]] }
         const when = [0, 0, 0, 0]; let w = r.int(1, 3); for (const i of order) { when[i] = w; w += r.int(2, 5) }
-        return { scene: { text: ['A new snack starts in one big city. This is when shops in four other places first sold it.'], rows: [['Place', 'People', 'Miles', 'Week'], ...names.map((n, i) => [n, `${num(size[i] * 1000)}`, String(far[i]), String(when[i])])] }, ask: 'How did it spread?', options: [jump ? good('Big places first, then small ones') : opt('Big places first, then small ones', 'The biggest place wasn’t the first to get it. Look at the miles.'), jump ? opt('To the nearest places first, then farther out', 'The nearest place wasn’t the first to get it. Look at the sizes.') : good('To the nearest places first, then farther out'), opt('Everywhere in the same week', 'The weeks are all different.')], then: jump ? 'In the order of the weeks, the places go from most people to fewest.' : 'In the order of the weeks, the places go from nearest to farthest.', why: jump ? 'It jumped over nearby small towns to reach far-off cities. That’s hierarchical spread.' : 'It crept outward from where it began. That’s contagious spread, and size made no difference.' }
+        return { scene: { text: ['A new snack starts in one big city. This is when shops in four other places first sold it.'], rows: [['Place', 'People', 'Miles', 'Week'], ...names.map((n, i) => [n, `${num(size[i] * 1000)}`, String(far[i]), String(when[i])])] }, ask: 'How did it spread?', options: [jump ? good('Big places first, then small ones') : opt('Big places first, then small ones', 'The biggest place wasn’t the first to get it. Look at the miles.'), jump ? opt('To the nearest places first, then farther out', 'The nearest place wasn’t the first to get it. Look at the sizes.') : good('To the nearest places first, then farther out'), opt('Everywhere in the same week', 'The weeks are all different.')], then: jump ? 'In the order of the weeks, the places go from most people to fewest.' : 'In the order of the weeks, the places go from nearest to farthest.', why: jump ? 'It got to bigger places first, even with a smaller one closer by. That’s hierarchical spread.' : 'It crept outward from where it began. That’s contagious spread, and size made no difference.' }
       }]],
     },
     items: `
@@ -84,14 +84,14 @@ A burger chain opens in a country where few people eat beef.
 > It matters less. But language still walls things off, and most people still share the most with others near them.
 @all moved diffuse
 ? In which of these did the thing spread because people moved and took it along?
-= Spanish in Mexico
+= Spanish in Mexico, first brought by conquerors and settlers
 = Pizza in New York, brought by families from Italy
 - A phone game that a whole class picks up in a week ~ Nobody moved. It went from friend to friend.
 - A haircut from a film ~ The picture traveled. The people stayed home.
 > The word for it is relocation. The test is whether people packed.`,
   }),
   skill({
-    id: 'geo.language', title: 'Families of languages', facts: 'family three uralic english swahili count png own',
+    id: 'geo.language', title: 'Families of languages', facts: 'family three uralic english swahili count schooled png own',
     idea: 'Languages have relatives. Spanish, Italian and French all grew out of Latin, as people in different places slowly changed it. Go back further and Latin itself has cousins: English, Russian, Greek, Hindi and Persian all come from one lost language, spoken thousands of years ago. You can still hear it in small words, like three, tres, drei and tri. Borrowed words don’t make a relative. The oldest and plainest words tell you more.',
     hint: 'Look at small, old words: numbers, mother, water. Fancy ones get borrowed.',
     example: `| Language | Three | Branch
@@ -136,24 +136,24 @@ After 1066, French-speaking nobles ruled England, and English-speaking farmers k
 > New things travel with their names. Half the world says something like “pizza”, and it proves nothing but a good dinner.
 @all lingua swahili own
 Swahili is a first language for some people on Africa’s east coast. More than 200 million speak it in all.
-? Why would so many learn it who grew up with another?
+? Why have so many learned it who grew up with another?
 = Traders needed one language in common
-= It belongs to no single big group, so few feel pushed by it
-- Their own languages are dying out ~ Most people who speak it as a second language use their first at home.
+= Leaders of the drive for independence used it to join many peoples
+- They had no language of their own ~ They grew up with one. Swahili came on top of it.
 - It has no words from elsewhere, so it’s easy ~ It has many from Arabic, and some from English.
 > A language that people share across groups is called a lingua franca. English does that job at airports.
-@sure half-lost count
+@sure half-lost count schooled
 ? About 40% of the world’s languages are at risk of dying out.
 = true
-> There are about 7,000, and many have fewer than 1,000 speakers. Children switch to a bigger one for school and work, and a language can go in three generations.
+> There are about 7,000, many with fewer than 1,000 speakers. Children switch to a bigger one for school and work. In several countries, schools once punished them for speaking their own. A language can go in a few generations.
 @all why-so-many png own
 Papua New Guinea has several hundred languages, more than any other country.
 ? Which facts about it help explain that?
 = Steep mountains and thick forest between valleys
-= Villages that long grew their own food and needed few others
+= Food that grows all year, so even a small group can feed itself
 - A single strong kingdom ruled it for centuries ~ One ruler would push toward one language.
 - It has more people than any other country ~ India and China each have more than a hundred times as many.
-> When people hardly meet, their speech drifts apart. Roads, schools and television do the opposite.
+> Small groups that can get by on their own have less need to share one language. Roads, schools and television pull the other way.
 @order drift own family
 ? One language becomes two. Put the steps in order.
 + A group of speakers splits, and one half moves over the mountains
@@ -170,8 +170,9 @@ Papua New Guinea has several hundred languages, more than any other country.
 | Christians | Spread out: the biggest share, 31%, in Africa south of the Sahara
 | Muslims | 59% in Asia and the Pacific
 | Hindus | 99% in Asia and the Pacific
+| Buddhists | 98% in Asia and the Pacific
 | Jews | 46% in the Middle East and North Africa, 41% in North America
-> Here “Asia and the Pacific” runs from Turkey and Iran to New Zealand. The Arab countries and Israel are in the other group.
+> Here “Asia and the Pacific” runs from Turkey and Iran to New Zealand. Most Arab countries, and Israel, are counted in the Middle East and North Africa.
 > Another 1.9 billion people said they had no religion.`,
     make: {
       number: [
@@ -190,17 +191,17 @@ Papua New Guinea has several hundred languages, more than any other country.
 Months in the Hebrew calendar follow the moon, but Passover always comes in the northern spring. Months in the Islamic calendar follow the moon too, and Ramadan moves through the year.
 ? What makes the difference?
 = The Hebrew calendar adds a whole month in some years
-= The Islamic calendar never adds one
+= The Islamic calendar never adds a month
 - Hebrew months are longer ~ Both have months of 29 or 30 days, like the moon’s.
 - One of the two was counted wrongly ~ Both do just what they’re made to do.
 > Seven extra months in every 19 years keep the Hebrew one with the seasons. An Islamic year is always 12 moons, by design.
 @predict carried carried
 In the 1200s to 1500s, Islam spread through the islands of today’s Indonesia, thousands of miles from Arabia.
-? What mostly carried it there?
-= Merchants on the sea trade
-- An army from Arabia ~ No such army came. The ships came for spices.
-- People reading about it in printed books ~ Printed books weren’t there yet, and few could have read them.
-< Traders settled in the ports, and the faith spread out from the ports over generations.
+? How did it first get there?
+= With merchants on the sea trade
+- With an army from Arabia ~ No such army came. The ships came for spices.
+- In printed books from Arabia ~ Printed books weren’t there yet. People learned it from other people.
+< Traders and traveling teachers settled in the ports, local rulers took up the faith, and it spread from there over generations.
 > Look at the map: the faith followed the shipping lanes. Buddhism had gone to China much the same way, with merchants and monks on the Silk Road.
 @wrong map-lines faiths
 ? Someone reads the map of religions in 2020. Which line is wrong?
@@ -212,7 +213,7 @@ In the 1200s to 1500s, Islam spread through the islands of today’s Indonesia, 
 @all two-kinds kinds
 Geographers call some religions universalizing: they’re open to anyone, and seek people to join. Others they call ethnic: tied to a people or a place.
 ? Which of these would you expect of the ethnic kind?
-= It’s found mostly near where it began
+= A large share of its people still live near where it began
 = Far away, it’s found mostly where families have moved
 - It sends teachers abroad to win new members ~ That’s what the other kind does.
 - It’s newer than the others ~ Some of the oldest living faiths are of this kind.
@@ -226,11 +227,11 @@ You’re in a town you’ve never seen. What could tell you which religions have
 - How high it is above the sea ~ The land was there before anyone.
 > Geographers read a place by signs like these. Many are still there long after people’s beliefs have changed.
 @predict plantations indenture own
-Hindus are a large part of the people of Mauritius, Fiji and Trinidad, three islands in three oceans, far from India.
+Hindus are a large part of the people of Mauritius, Fiji and Trinidad, islands in three different oceans, far from India.
 ? How did that come about?
 = Workers were brought from India to farm sugar
 - Teachers sailed out to win new members there ~ Hinduism has mostly spread with families, not by seeking converts.
-- The three islands were once part of India ~ They’re thousands of miles from it, and from each other.
+- All three were once part of India ~ They’re thousands of miles from it, and from each other.
 < In the 1800s and early 1900s, British ships took more than a million Indians abroad on work contracts, often under hard terms. Many stayed.
 > When a faith turns up far away in a few places, ask who moved there, and whether they had much choice.
 @sure shared own
@@ -240,7 +241,7 @@ Hindus are a large part of the people of Mauritius, Fiji and Trinidad, three isl
   }),
   skill({
     id: 'geo.borders', title: 'Countries, nations and lines', facts: 'state sami parallel africa-lines river sea landlocked own',
-    idea: 'A state is a place with people, borders and a government that runs it. A nation is a people who feel they belong together. The two often don’t line up. The Sámi live across the north of four countries. Some borders follow rivers or mountains, and some are straight lines drawn on a map by people who had never been there. A border is a choice someone made, and you can usually find out who, and when.',
+    idea: 'A state is a place with people, borders and a government that answers to no other. A nation is a people who feel they belong together. The two often don’t line up. The Sámi live across the north of four countries. Some borders follow rivers or mountains, and some are straight lines drawn on a map by people who had never been there. A border is a choice someone made, and you can usually find out who, and when.',
     hint: 'Who drew this line, when, and who was living there?',
     example: `| Border | Drawn by
 | Canada and the U.S., in the west | a line of latitude, 49° north
@@ -261,9 +262,9 @@ Hindus are a large part of the people of Mauritius, Fiji and Trinidad, three isl
 Most of Africa’s borders were drawn by European governments between about 1885 and 1910.
 ? Which of these are true of them?
 = Most follow rivers or lakes for some of the way
-= Some cut a people in two, such as the Somalis
+= Some split a people, such as the Somalis
 - They were all settled at one meeting in Berlin ~ That meeting drew few of them. Most were settled over the next 25 years.
-- African rulers had no part in any of it ~ Many borders followed the edges of older African states, set in treaties with their rulers.
+- African rulers had no part in any of it ~ Many borders followed the edges of older African states, and some came from treaties with their rulers, some of them signed only under pressure.
 > “A few men with a ruler in Berlin” is a good story, and half true. The power was in Europe. The lines have a longer history.
 @predict river river
 In 1848 the Rio Grande became the border between Texas and Mexico. In the 1860s, floods moved the river south.
@@ -325,8 +326,8 @@ A country owns one tiny island, far out in the ocean, where a few people live.
       predict: [['which-cut', (r) => {
         let g = town(r, r.int(10, 15)); const want = r.int(0, 2)
         for (let i = 0; i < 400 && Math.sign(across(g) - down(g)) !== want - 1; i++) g = town(r, r.int(10, 15))
-        const a = across(g), b = down(g), won = (n: number) => `${n} district${n === 1 ? '' : 's'}`
-        return { scene: { text: ['25 voters, each for party P or party Q:'], code: g.map((x) => x.join(' ')) }, ask: 'Which way of cutting the town into five districts wins more of them for P?', options: [a > b ? good('Each row is a district') : opt('Each row is a district', `By rows, P wins only ${won(a)}${a === b ? ', the same as by columns' : ''}.`), a < b ? good('Each column is a district') : opt('Each column is a district', `By columns, P wins only ${won(b)}${a === b ? ', the same as by rows' : ''}.`), a === b ? good('Both give P the same number') : opt('Both give P the same number', 'Count each way. Three votes win a district.')], then: `By rows P wins ${won(a)}, and by columns ${b}.`, why: `Nobody moved and nobody changed their vote. ${a === b ? 'This time the cut makes no difference. With other lines it could.' : 'Only the lines changed.'}` }
+        const a = across(g), b = down(g), won = (n: number) => `${n || 'no'} district${n === 1 ? '' : 's'}`, only = (n: number) => (n ? `only ${won(n)}` : won(n))
+        return { scene: { text: ['25 voters, each for party P or party Q:'], code: g.map((x) => x.join(' ')) }, ask: 'Which way of cutting the town into five districts wins more of them for P?', options: [a > b ? good('Each row is a district') : opt('Each row is a district', `By rows, P wins ${only(a)}${a === b ? ', the same as by columns' : ''}.`), a < b ? good('Each column is a district') : opt('Each column is a district', `By columns, P wins ${only(b)}${a === b ? ', the same as by rows' : ''}.`), a === b ? good('Both give P the same number') : opt('Both give P the same number', 'Count each way. Three votes win a district.')], then: `By rows P wins ${won(a)}, and by columns ${b || 'none'}.`, why: `Nobody moved and nobody changed their vote. ${a === b ? 'This time the cut makes no difference. With other lines it could.' : 'Only the lines changed.'}` }
       }]],
     },
     items: `
@@ -359,6 +360,6 @@ Party Q draws the map. Party P has 45% of the voters.
 = Compare the map with thousands that a computer draws at random
 - Let the party that won last time draw them ~ That’s the usual way to get a map that suits it.
 - Draw them in secret, so nobody argues ~ Nobody can catch a trick they don’t see.
-> If one map wins more for a party than nearly all of the random ones, someone wasn’t being random.`,
+> If one map wins more for a party than nearly all of the random ones, that’s a strong sign it wasn’t chance.`,
   }),
 ] }

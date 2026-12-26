@@ -3,7 +3,7 @@ import sources from '../../../data/lessons/geography.json'
 import { picture } from '../../diagram/draw.ts'
 import { overlap, textBox, WIDTH } from '../../diagram/sketch.ts'
 import { checkBank, spoken, written } from '../plain/check/checks.ts'
-import type { Kind } from '../plain/kit.ts'
+import type { Draft, Kind } from '../plain/kit.ts'
 import { kindsOf, rightPicks } from '../plain/problem.ts'
 import { CHECK_GEOGRAPHY } from './check.ts'
 import { ROUND, WHOLE } from './help.ts'
@@ -14,6 +14,19 @@ checkBank(GEOGRAPHY, 'geo.', CHECK_GEOGRAPHY, { choose: 12 })
 /** A few dozen of every question. */
 const some = GEOGRAPHY.skills.flatMap((s) => kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * 60 }, (_, i) => GEOGRAPHY.problem(s.id, k, i))))
 const made = (id: string, kind: Kind, maker: string) => { const list = GEOGRAPHY.skillOf(id)!.bank[kind]!, i = list.findIndex(([n]) => n === maker); return Array.from({ length: 300 }, (_, k) => GEOGRAPHY.problem(id, kind, i + k * list.length)) }
+
+/** Every draw of a maker, by counting through the choices it's given, the last one fastest. The order a shuffle leaves isn't counted. */
+function* every(id: string, kind: Kind, maker: string): Generator<Draft> {
+  const make = GEOGRAPHY.skillOf(id)!.bank[kind]!.find(([n]) => n === maker)![1], at: number[] = [], of: number[] = []
+  do {
+    let i = 0
+    const next = (n: number) => { of[i] = n; at[i] ??= 0; return at[i++] }
+    yield make({ next: () => 0, int: (lo, hi) => lo + next(hi - lo + 1), pick: (xs) => xs[next(xs.length)], bool: () => next(2) === 1, shuffle: (xs) => [...xs], state: () => [] })
+    at.length = of.length = i
+    while (at.length && at[at.length - 1] + 1 >= of[at.length - 1]) at.pop()
+    if (at.length) at[at.length - 1]++
+  } while (at.length)
+}
 
 describe('a number to work out', () => {
   it('says how to round it, and what it’s in', () => {
@@ -67,6 +80,19 @@ describe('its made questions', () => {
       if (ways) expect(by.size, `${id}/${maker}`).toBe(ways); else expect(by.size, `${id}/${maker}`).toBeGreaterThan(1)
       expect(Math.max(...by.values()) / 300, `${id}/${maker}`).toBeLessThan(0.7)
     }
+  })
+  it('are fair for every draw there is, not only the ones a seed happens to make', () => {
+    const cells = (d: Draft) => d.scene!.rows!.slice(1).map((r) => r.slice(1).map((c) => Number(c.replace(/,| million/g, '')))), right = (d: Draft) => d.options!.find((o) => o.right)!.text
+    // The other country really does have more people for its size, as the note on it says.
+    let n = 0
+    for (const d of every('geo.density', 'predict', 'harder')) { const [t, o] = cells(d), size = [t[0] / t[1], o[0] / o[1]], farms = [t[0] / t[2], o[0] / o[2]]; n++; expect(size[0] > size[1], JSON.stringify(d.scene)).toBe(farms[0] < farms[1]); expect(right(d)).toBe(farms[0] > farms[1] ? 'Teval' : 'Orland') }
+    expect(n).toBeGreaterThan(10_000)
+    // Births that are said to hold steady fall by 2 at most, the ones said to drop by 15 or more, and no country shrinks.
+    for (const d of every('geo.transition', 'choose', 'where')) { const [[b0, b1], [d0, d1]] = cells(d), fell = b0 - b1; expect(b1).toBeGreaterThanOrEqual(d1); if (/^Births are/.test(right(d))) expect(fell).toBeGreaterThanOrEqual(15); else { expect(fell).toBeGreaterThanOrEqual(0); expect(fell).toBeLessThanOrEqual(2) } if (/still high/.test(right(d))) expect(d0 - d1).toBeLessThan(4) }
+    for (const d of every('geo.longitude', 'choose', 'call')) for (const t of [d.why, ...d.options!.map((o) => o.why ?? '')]) expect(t).not.toMatch(/\b1 hours\b/)
+  })
+  it('make a country as rich as countries are', () => {
+    for (const p of made('geo.development', 'number', 'per-person')) { expect(p.num!.value).toBeGreaterThanOrEqual(1000); expect(p.num!.value).toBeLessThanOrEqual(90_000) }
   })
   it('say the year and the source’s count for a real place, or name a made-up one', () => {
     // A count that changes goes with its year, in the same question.
