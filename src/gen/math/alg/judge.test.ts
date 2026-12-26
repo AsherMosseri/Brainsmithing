@@ -252,6 +252,21 @@ const CASES: Case[] = [
   ['matrix', '[1, −2; 3/2, 0]', {
     right: ['[1, −2; 3/2, 0]', 'A = [1, -2; 1.5, 0]'], 'reduce-math': ['[1, −2; 6/4, 0]'], combine: ['[1, −3 + 1; 3/2, 0]'], wrong: ['[1, 3/2; −2, 0]', '[1, −2, 3/2, 0]', '[1, −2]', '[1, 2; 3/2, 0]', '1', '[1, −2; 3/2, ]'],
   }],
+  // ---------- trigonometry ----------
+  ['exact-value', '−√3/2', { right: ['−√3/2', '-√3/2', '(−√3)/2', '−(1/2)√3', '−3/(2√3)'], evaluate: ['sin(4π/3)', '−sin 60°'], 'reduce-math': ['−(2√3)/4'], wrong: ['√3/2', '−1/2', '−√(3/2)', '−√2/2', 'undefined', '−0.87'] }],
+  ['exact-value', '√2/2', { right: ['√2/2', '1/√2', '(1/2)√2'], evaluate: ['cos 45°'], wrong: ['√2', '2/√2', '1/2'] }],
+  ['exact-value', '√3/3', { right: ['√3/3', '1/√3', 'x = 1/√3'], wrong: ['√3', '3/√3', '1/3'] }],
+  ['exact-value', '(√6 + √2)/4', { right: ['(√6 + √2)/4', '√6/4 + √2/4', '(√3 + 1)/(2√2)'], evaluate: ['sin 75°'], wrong: ['(√6 − √2)/4', '√8/4', '(√3 + √2)/2'] }],
+  ['exact-value', 'undefined', { right: ['undefined'], wrong: ['0', '1', 'tan 90°'] }],
+  ['trig', 'sin x', { right: ['sin x', 'sin(x)', 'cos(π/2 − x)', '−sin(−x)'], trig: ['tan x cos x', '(1 − cos^2 x)/(sin x)', '1/(csc x)'], wrong: ['cos x', '−sin x', 'sin^2 x', '√(sin^2 x)', '1', 'sin 2x'] }],
+  ['trig', 'sec^2 x', { right: ['sec^2 x', '(sec x)^2', 'sec(x)^2'], trig: ['1 + tan^2 x', '1/(cos^2 x)', 'sec x sec x', '1/(1 − sin^2 x)'], wrong: ['sec x', 'csc^2 x', 'tan^2 x'] }],
+  ['trig', '1', { right: ['1'], trig: ['sin^2 x + cos^2 x', '(sin x)/(sin x)'], wrong: ['0', '−1', 'sin x'] }],
+  ['trig', 'sin(2x)', { right: ['sin(2x)', 'sin 2x', 'cos(2x − π/2)'], trig: ['2 sin x cos x'], wrong: ['2 sin x', 'sin x', 'sin^2 x'] }],
+  ['wave', 'y = 3 sin(2x) + 1', { right: ['y = 3 sin(2x) + 1', '3 sin 2x + 1', 'y = 1 + 3 sin(2x)', 'y = 3 cos(2x − π/2) + 1', 'y = 3 sin(2(x − π)) + 1', 'y = −3 sin(−2x) + 1', 'y = 3 sin(2x + 2π) + 1'], wrong: ['y = 3 sin(x) + 1', 'y = 3 cos(2x) + 1', 'y = 3 sin(2x + 1)', 'y = 3 sin(x/2) + 1', 'y = 2 sin(3x) + 1'] }, 'xy'],
+  ['wave', 'y = 4 cos((π/6)x)', { right: ['y = 4 cos((π/6)x)', 'y = 4 cos((πx)/6)', '4 cos(πx/6)', 'y = 4 sin((π/6)(x + 3))'], wrong: ['y = 4 cos(6x)', 'y = 4 sin((π/6)x)', 'y = 4 cos((π/12)x)'] }, 'xy'],
+  ['vector', '⟨3, −4⟩', { right: ['⟨3, −4⟩', '⟨3,-4⟩', 'v = ⟨3, −4⟩'], 'reduce-math': ['⟨6/2, −4⟩'], vector: ['(3, −4)'], wrong: ['⟨−4, 3⟩', '⟨3, 4⟩', '3', '⟨3, −4, 0⟩', '5'] }],
+  ['polar', '(2, π/3)', { right: ['(2, π/3)', '(2, (1/3)π)'], polar: ['(2, −(5π)/3)', '(−2, (4π)/3)', '(2, (7π)/3)'], point: ['2'], 'reduce-math': ['(2, (2π)/6)'], wrong: ['(2, π/6)', '(−2, π/3)', '(2, 60)', '(π/3, 2)', '(1, √3)'] }],
+  ['polar', '(3√2, (7π)/4)', { right: ['(3√2, (7π)/4)', '(3√2, 7π/4)'], polar: ['(3√2, −π/4)', '(−3√2, (3π)/4)'], radical: ['(√18, (7π)/4)'], wrong: ['(3√2, π/4)', '(3, (7π)/4)'] }],
 ]
 
 describe('judging typed algebra', () => {
@@ -280,6 +295,23 @@ describe('judging typed algebra', () => {
     const same = (a: string, b: string) => equal(parse(a), parse(b))
     for (const [a, b] of [['sum from k = 1 to 5 of (3k + 2)', '55'], ['sum from k = 0 to 3 of 2^k', '15'], ['|3 − 4i|', '5'], ['|1 + i|', '√2'], ['4(cos 60° + i sin 60°)', '2 + 2i√3'], ['cos 225°', '−√2/2'], ['sin 270°', '−1'], ['√(−9)', '3i'], ['i^23', '−i'], ['(1 + i)^8', '16'], ['1/(1 + i)', '(1 − i)/2'], ['(−1)^n(−1)^n', '1'], ['(−1)^(n + 2)', '(−1)^n']]) expect(same(a, b), a).toBe(true)
     for (const [a, b] of [['i^2', '1'], ['(−2)^n', '2^n'], ['(−1)^n', '1'], ['cos 30°', 'sin 30°']]) expect(same(a, b), a).toBe(false)
+  })
+  it('knows trig functions by what they’re worth, whatever the angle’s letters', () => {
+    const same = (a: string, b: string) => equal(parse(a), parse(b))
+    for (const [a, b] of [
+      ['sin^2 x + cos^2 x', '1'], ['sin 2x', '2 sin x cos x'], ['cos 2x', '1 − 2 sin^2 x'], ['tan x', '(sin x)/(cos x)'], ['sin(x + y)', 'sin x cos y + cos x sin y'], ['sin^2(x/2)', '(1 − cos x)/2'], ['cos 3x', '4 cos^3 x − 3 cos x'],
+      ['sin(x + π/2)', 'cos x'], ['3 sin(2x − π/3)', '3 sin(2(x − π/6))'], ['sin((π/6)t)', 'cos((π/6)(t − 3))'], ['1/(1 − sin x) + 1/(1 + sin x)', '2 sec^2 x'], ['sin 15°', '(√6 − √2)/4'], ['tan(π/12)', '2 − √3'], ['sin 40°', 'cos 50°'], ['cos 200°', '−cos 20°'],
+      ['arcsin(1/2)', 'π/6'], ['arccos(−√2/2)', '(3π)/4'], ['arctan(−1)', '−π/4'], ['sin(arccos(3/5))', '4/5'], ['tan(arcsin(5/13))', '5/12'], ['sin(arctan 2)', '2/√5'], ['cos(2arcsin(1/3))', '7/9'], ['arcsin(3/5) + arccos(3/5)', 'π/2'], ['tan θ cos θ', 'sin θ'],
+    ]) expect(same(a, b), `${a} = ${b}`).toBe(true)
+    for (const [a, b] of [['sin x', 'cos x'], ['sin 2x', '2 sin x'], ['sin(x + y)', 'sin x + sin y'], ['sin(−x)', 'sin x'], ['sec x', '1/(sin x)'], ['sin x^2', 'sin^2 x'], ['cos(π/7)', 'cos(π/5)'], ['sin(x/2)', '(sin x)/2']]) expect(same(a, b), `${a} = ${b}`).toBe(false)
+    // Nothing is the same as something without a value, and √(sin² x) is only sometimes sin x.
+    for (const [a, b] of [['tan 90°', '0'], ['csc 0', '1'], ['arcsin 2', '0'], ['√(sin^2 x)', 'sin x']]) expect(same(a, b), a).toBeNull()
+  })
+  it('reads trig functions the ways they’re written, and writes them one way', () => {
+    for (const [a, b] of [['sin 2x', 'sin(2x)'], ['sin 2πx', 'sin(2πx)'], ['sin(x)^2', 'sin^2 x'], ['(sin x)^(−1)', '(sin x)^(−1)'], ['sin^(−1)(1/2)', 'arcsin(1/2)'], ['2sin x cos x', '2 sin x cos x'], ['sin x cos y', 'sin x cos y'], ['sin(x)/cos(x)', '(sin x)/(cos x)'], ['sin 30° + 1', 'sin 30° + 1'], ['2⟨3, −4⟩', '2⟨3, −4⟩'], ['sin(2)x', 'sin(2) x']]) { expect(write(parse(a)), a).toBe(b); expect(write(parse(b)), b).toBe(b) }
+    expect(tex(parse('sin^2 x + cos(2x)'))).toBe('\\sin^{2} x+\\cos (2x)')
+    expect(tex(parse('⟨3, −4⟩'))).toContain('\\langle')
+    for (const s of ['sin', 'sin ^2', '⟨3', 'sin(', '⟨3, 4)']) expect(tryParse(s), s).toBeNull()
   })
   it('writes sums, sines and matrices back as they were', () => {
     for (const s of ['sum from k = 1 to infinity of 3(1/2)^k', 'sum from j = 1 to n of (2j − 1)', 'r(cos t + i sin t)', 'cos 60° + i sin 60°', '[1, −2; 3/2, x]', 'A = [1, 2; 3, 4]', '2[1; 2]']) expect(write(parse(s)), s).toBe(s)

@@ -33,7 +33,10 @@ export type Ex =
   | { k: 'mat'; rows: Ex[][] }
   /** sum from k = 1 to 5 of (3k + 2); its last number can be ∞, written "infinity". */
   | { k: 'sigma'; v: string; from: Ex; to: Ex; x: Ex }
-  | { k: 'trig'; f: 'sin' | 'cos'; x: Ex }
+  /** sin x, cos(2x), arctan(1): a trig function of an angle, in radians unless it has a degree sign. sin^2 x is a power of one. */
+  | { k: 'trig'; f: Trig; x: Ex }
+  /** A vector by its parts: ⟨3, −4⟩. */
+  | { k: 'vec'; xs: Ex[] }
   /** A logarithm, with its base: log_2(8). With no base written it's 10, and ln has base e. */
   | { k: 'log'; b: Ex; x: Ex }
   /** Numbers from one end to the other, with one end in it or both: [2, 5). With neither it reads as a point, and with both as a row. */
@@ -47,6 +50,10 @@ export type Ex =
   /** 47 ≡ 5 mod 6: two numbers with the same remainder. */
   | { k: 'mod'; xs: [Ex, Ex]; m: Ex }
 
+export const TRIGS = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'arcsin', 'arccos', 'arctan'] as const
+export type Trig = (typeof TRIGS)[number]
+const isTrig = (t: string | undefined): t is Trig => (TRIGS as readonly (string | undefined)[]).includes(t)
+
 export const NO_SOLUTION = 'no solution', ALL_REALS = 'all real numbers', EVERY_POINT = 'every point on the line', UNDEFINED = 'undefined'
 /** Answers with a button of their own, in place of anything typed. */
 export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS, EVERY_POINT, UNDEFINED])
@@ -55,7 +62,7 @@ export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS
 
 const ORDINAL = /^(square|cube|\d+(?:st|nd|rd|th)) root of(?= )/
 const SIGMA = /^sum from ([a-z]) = (\S+) to (\S+) of(?= )/
-const TOKEN = /^(?:and\b|not\b|mod\b|sin\b|cos\b|log(?![a-z])|ln(?![a-z])|infinity\b|∞|_|\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥≡,;°[\]{}])/
+const TOKEN = /^(?:and\b|not\b|mod\b|(?:(?:arc)?(?:sin|cos|tan)|csc|sec|cot)(?![a-zA-Z])|log(?![a-z])|ln(?![a-z])|infinity\b|∞|_|\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπθ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥≡,;°[\]{}⟨⟩])/
 const SAME: Record<string, string> = { infinity: '∞', '-': '−', '*': '×', '<=': '≤', '>=': '≥' }
 const RELS = new Set(['=', '<', '>', '≤', '≥'])
 
@@ -107,7 +114,7 @@ export function parse(src: string): Ex {
       }
       return { k: 'num', s: t.replace(/,/g, '') }
     }
-    if (/^[a-zA-Zπ?∞]$/.test(t)) return { k: 'sym', s: t }
+    if (/^[a-zA-Zπθ?∞]$/.test(t)) return { k: 'sym', s: t }
     if (t === 'not') return { k: 'not', x: atom() }
     if (t === '{') { const xs = [sum()]; while (peek() === ',') { take(); xs.push(sum()) } need('}'); return { k: 'braces', xs } }
     if (t === '(') {
@@ -118,6 +125,7 @@ export function parse(src: string): Ex {
       need(')')
       return xs.length > 1 ? { k: 'pair', xs } : { k: 'par', x: xs[0] }
     }
+    if (t === '⟨') { const xs = [sum()]; while (peek() === ',') { take(); xs.push(sum()) } need('⟩'); return { k: 'vec', xs } }
     if (t === '|') { bars++; const x = sum(); bars--; need('|'); return { k: 'abs', x } }
     if (t === '[') {
       const saved = bars, rows: Ex[][] = [[(bars = 0, sum())]]
@@ -130,13 +138,24 @@ export function parse(src: string): Ex {
     }
     const series = SIGMA.exec(`${t} `)
     if (series) { const end = (x: string): Ex => (x === 'infinity' ? { k: 'sym', s: '∞' } : parse(x)); return { k: 'sigma', v: series[1], from: end(series[2]), to: end(series[3]), x: product() } }
-    if (t === 'sin' || t === 'cos') return { k: 'trig', f: t, x: bareOnce(power()) }
+    if (isTrig(t)) {
+      // sin^2 x is (sin x)^2, and sin^(−1) x is arcsin x.
+      const sup = peek(), e = sup === '²' || sup === '³' ? (take(), num(sup === '²' ? 2 : 3)) : sup === '^' ? (take(), bareOnce(peek() === '−' ? (take(), { k: 'sum', xs: [{ sign: '−', x: atom() }] }) : atom())) : null
+      const back = e !== null && write(e) === '−1', x = peek() === '(' ? atom() : angle(), f: Ex = { k: 'trig', f: (back && !/^(arc|csc|sec|cot)/.test(t) ? `arc${t}` : t) as Trig, x: bareOnce(x) }
+      return e && !back ? { k: 'pow', x: f, e } : f
+    }
     if (t === 'log' || t === 'ln') {
       const b: Ex = t === 'ln' ? sym('e') : peek() === '_' ? (take(), bareOnce(atom())) : num(10)
       return { k: 'log', b, x: bareOnce(peek() === '(' ? atom() : power()) }
     }
     if (t === '√' || t.startsWith('root')) { const x = atom(); return { k: 'root', n: t === '√' ? 2 : Number(t.slice(4)), x: bareOnce(x) } }
     throw new Error(`unexpected ${t} in "${src}"`)
+  }
+  /** What a trig function with no parentheses takes: one letter or number, and what a number or π is right in front of. sin 2πx is sin(2πx). */
+  const angle = (): Ex => {
+    const xs = [power()]
+    for (let y = xs[0]; (y.k === 'num' || (y.k === 'sym' && y.s === 'π')) && /^[a-zA-Zπθ]$/.test(peek() ?? ''); y = xs.at(-1)!) xs.push(power())
+    return xs.length === 1 ? xs[0] : { k: 'prod', xs, ops: xs.slice(1).map((): Times => '') }
   }
   const power = (): Ex => {
     let x = atom()
@@ -154,7 +173,7 @@ export function parse(src: string): Ex {
     while (peek() === '/') { take(); x = { k: 'frac', a: bareOnce(x), b: bareOnce(power()) } }
     return x
   }
-  const starts = (t: string | undefined) => t !== undefined && (/^(\d|[a-zA-Zπ?∞]$|√|\(|\[|root|sin$|cos$|log$|ln$|sum from)/.test(t) && t !== 'or' || (t === '|' && bars === 0))
+  const starts = (t: string | undefined) => t !== undefined && (/^(\d|[a-zA-Zπθ?∞]$|√|\(|\[|⟨|root|log$|ln$|sum from)/.test(t) || isTrig(t) || (t === '|' && bars === 0))
   const product = (): Ex => {
     const xs = [factor()], ops: Times[] = []
     for (;;) {
@@ -204,6 +223,9 @@ export const sym = (s: string): Ex => ({ k: 'sym', s })
 const simple = (x: Ex) => x.k === 'num' || x.k === 'sym'
 /** Holds together beside a slash without brackets: x^2/3, √5/2. */
 const tight = (x: Ex) => simple(x) || x.k === 'log' || (x.k === 'pow' && (simple(x.x) || x.x.k === 'par')) || (x.k === 'root' && x.n === 2)
+/** sin^2 x: a trig function to a whole power. */
+const trigPower = (x: Ex): x is Ex & { k: 'pow'; x: Ex & { k: 'trig' } } => x.k === 'pow' && x.x.k === 'trig' && x.e.k === 'num'
+const trigged = (x: Ex) => x.k === 'trig' || trigPower(x)
 const wrap = (x: Ex, ok: boolean) => (ok ? write(x) : `(${write(x)})`)
 
 /** The same notation back, with brackets wherever leaving them out would change the meaning. */
@@ -213,7 +235,8 @@ export function write(x: Ex): string {
     case 'sym': return x.s === '∞' ? 'infinity' : x.s
     case 'mat': return `[${x.rows.map((r) => r.map(write).join(', ')).join('; ')}]`
     case 'sigma': return `sum from ${x.v} = ${write(x.from)} to ${write(x.to)} of ${wrap(x.x, x.x.k !== 'sum')}`
-    case 'trig': return x.x.k === 'deg' || simple(x.x) ? `${x.f} ${write(x.x)}` : `${x.f}(${write(x.x)})`
+    case 'trig': return x.f + argument(x.x)
+    case 'vec': return `⟨${x.xs.map(write).join(', ')}⟩`
     case 'deg': return `${wrap(x.x, simple(x.x))}°`
     case 'log': return `${logName(x.b, (b) => `_${wrap(b, simple(b))}`)}(${write(x.x)})`
     case 'span': return `${x.shut[0] ? '[' : '('}${x.xs.map(write).join(', ')}${x.shut[1] ? ']' : ')'}`
@@ -226,18 +249,21 @@ export function write(x: Ex): string {
     case 'pair': return `(${x.xs.map(write).join(', ')})`
     case 'abs': return `|${write(x.x)}|`
     case 'frac': return `${wrap(x.a, tight(x.a))}/${wrap(x.b, tight(x.b))}`
-    case 'pow': return `${wrap(x.x, simple(x.x) || x.x.k === 'par' || x.x.k === 'abs')}^${wrap(x.e, simple(x.e))}`
+    case 'pow': return trigPower(x) ? `${x.x.f}^${write(x.e)}${argument(x.x.x)}` : `${wrap(x.x, simple(x.x) || x.x.k === 'par' || x.x.k === 'abs')}^${wrap(x.e, simple(x.e))}`
     case 'root': return x.n === 2 ? `√${wrap(x.x, simple(x.x))}` : `${x.n === 3 ? 'cube' : ordinal(x.n)} root of (${write(x.x)})`
     case 'sum': return x.xs.map(({ sign, x: t }, i) => `${i ? ` ${sign} ` : sign === '+' ? '' : sign}${wrap(t, t.k !== 'sum' && t.k !== 'rel')}`).join('')
     case 'prod': return x.xs.map((f, i) => {
       const touching = x.ops[i] === '' || x.ops[i - 1] === ''
       const text = wrap(f, f.k !== 'sum' && f.k !== 'prod' && f.k !== 'mixed' && !(f.k === 'frac' && touching))
-      return `${i ? (x.ops[i - 1] === '' ? (f.k === 'trig' || x.xs[i - 1].k === 'trig' ? ' ' : '') : ` ${x.ops[i - 1]} `) : ''}${text}`
+      return `${i ? (x.ops[i - 1] === '' ? (trigged(f) || trigged(x.xs[i - 1]) ? ' ' : '') : ` ${x.ops[i - 1]} `) : ''}${text}`
     }).join('')
     case 'rel': return x.xs.map((s, i) => `${i ? ` ${x.ops[i - 1]} ` : ''}${write(s)}`).join('')
     case 'list': return x.xs.map(write).join(x.sep === 'or' ? ' or ' : ', ')
   }
 }
+/** What a trig function is of: " x", " 30°", "(2x)". A number or π alone keeps its parentheses, so that it doesn't take in what comes after. */
+const lone = (x: Ex) => x.k === 'deg' || (x.k === 'sym' && x.s !== 'π')
+const argument = (x: Ex): string => (lone(x) ? ` ${write(x)}` : `(${write(x)})`)
 /** ln, log, or log with its base. */
 const logName = (b: Ex, base: (b: Ex) => string): string => (b.k === 'sym' && b.s === 'e' ? 'ln' : b.k === 'num' && b.s === '10' ? 'log' : `log${base(b)}`)
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : 'th'}`
@@ -258,7 +284,7 @@ const texWrap = (x: Ex, ok: boolean, small: boolean) => (ok ? tex(x, small) : fe
 const numTex = (s: string) => grouped(s, '{,}')
 /** Brackets the notation needs around a fraction and the page doesn't: (1/2)x is shown as ½x. Kept after a number, where 2(1/2) would look like a mixed one. */
 const shown = (xs: readonly Ex[], i: number): Ex => { const x = xs[i]; return x.k === 'par' && x.x.k === 'frac' && (i === 0 || !/[\d]$/.test(write(xs[i - 1]))) ? x.x : x }
-const symTex = (s: string) => (s === 'π' ? '\\pi ' : s === '∞' ? '\\infty ' : s)
+const symTex = (s: string) => (s === 'π' ? '\\pi ' : s === 'θ' ? '\\theta ' : s === '∞' ? '\\infty ' : s)
 
 /** Written as an interval: "or" between two of these is drawn as ∪. */
 const stretched = (x: Ex): boolean => x.k === 'span' || (x.k === 'pair' && x.xs.length === 2) || (x.k === 'mat' && x.rows.length === 1 && x.rows[0].length === 2)
@@ -270,7 +296,8 @@ export function tex(x: Ex, small = false): string {
     case 'sym': return symTex(x.s)
     case 'mat': return `\\begin{bmatrix}${x.rows.map((r) => r.map((t) => tex(t, true)).join('&')).join('\\\\')}\\end{bmatrix}`
     case 'sigma': return `{\\displaystyle\\sum_{${x.v}=${tex(x.from, true)}}^{${tex(x.to, true)}}}${texWrap(x.x, x.x.k !== 'sum', small)}`
-    case 'trig': return `\\${x.f} ${texWrap(x.x, x.x.k === 'deg' || simple(x.x), small)}`
+    case 'trig': return `\\${x.f} ${texWrap(x.x, lone(x.x), small)}`
+    case 'vec': return `${x.xs.some(tall) ? '\\left' : ''}\\langle ${x.xs.map((t) => tex(t, small)).join(',\\,')}${x.xs.some(tall) ? '\\right' : ''}\\rangle `
     case 'log': return `\\${logName(x.b, (b) => `_{${tex(b, true)}}`)}${fence(x.x, '(', ')', small)}`
     case 'span': return `${x.shut[0] ? '[' : '('}${x.xs.map((t) => tex(t, small)).join(',\\,')}${x.shut[1] ? ']' : ')'}`
     case 'deg': return `${texWrap(x.x, simple(x.x), small)}^{\\circ}`
@@ -283,7 +310,7 @@ export function tex(x: Ex, small = false): string {
     case 'pair': return `${x.xs.some(tall) ? '\\left(' : '('}${x.xs.map((t) => tex(t, small)).join(',\\,')}${x.xs.some(tall) ? '\\right)' : ')'}`
     case 'abs': return fence(x.x, '|', '|', small)
     case 'frac': return `${f}{${tex(x.a, true)}}{${tex(x.b, true)}}`
-    case 'pow': return `${texWrap(x.x, simple(x.x) || x.x.k === 'par' || x.x.k === 'abs', small)}^{${tex(x.e, true)}}`
+    case 'pow': return trigPower(x) ? `\\${x.x.f}^{${tex(x.e, true)}} ${texWrap(x.x.x, lone(x.x.x), small)}` : `${texWrap(x.x, simple(x.x) || x.x.k === 'par' || x.x.k === 'abs', small)}^{${tex(x.e, true)}}`
     case 'root': return `\\sqrt${x.n === 2 ? '' : `[${x.n}]`}{${tex(x.x, small)}}`
     case 'sum': return x.xs.map(({ sign, x: t }, i) => `${i || sign !== '+' ? SIGN_TEX[sign] : ''}${texWrap(t, t.k !== 'sum' && t.k !== 'rel', small)}`).join('')
     case 'prod': return x.xs.map((_, i) => shown(x.xs, i)).map((t, i) => `${i ? TIMES_TEX[x.ops[i - 1]] : ''}${texWrap(t, t.k !== 'sum' && t.k !== 'prod' && t.k !== 'mixed', small)}`).join('')

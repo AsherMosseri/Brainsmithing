@@ -13,6 +13,46 @@ const tap = (keys: readonly MathKey[], letters = 'xy') => keys.reduce((e, k) => 
 const text = (keys: string | readonly string[], letters?: string) => textOf(type(keys, letters))
 const render = (e: Entry) => katex.renderToString(texOf(e), { throwOnError: true, trust: true, strict: false })
 
+/** The same with an item that has trig functions among its keys. */
+describe('typing trig functions', () => {
+  it.each([
+    ['sin(x)', 'sin x'], ['sinx', 'sin x'], ['sin2x', 'sin(2x)'], ['3cos(2x)-1', '3 cos(2x) − 1'], ['sin^2(x)+cos^2(x)', 'sin^2 x + cos^2 x'],
+    ['sin^2 x)', 'sin^2 x'], ['sin(x)^2', 'sin^2 x'], ['tan(x)/2', '(tan x)/2'], ['1/cos(x)', '1/(cos x)'], ['csc(x)', 'csc x'], ['sec(x)cot(x)', 'sec x cot x'],
+    ['s3 /2', '√3/2'], ['ssin(x) ', '√(sin x)'], ['sqrt3 ', '√3'], ['sin(p/6 )', 'sin(π/6)'], ['x^2sin(x)', 'x^2 sin x'], ['(1+cos(x))/2', '(1 + cos x)/2'], ['cx', 'x'],
+  ])('%s is %s', (keys, want) => { expect(text(keys, 'xƒ')).toBe(want) })
+
+  it('keeps a letter of the item’s own that starts a name too', () => {
+    expect(text('tan(t)+t', 'tƒ')).toBe('tan t + t')
+    expect(text('ta+c', 'tacƒ')).toBe('ta + c')
+    expect(text('4sin(t)', 'rθƒ')).toBe('4 sin θ')
+  })
+
+  it('has one key for each on the pad, with its parenthesis', () => {
+    expect(textOf(tap(['2', 'sin', 'x', ')', 'cos', '(', 'x'], 'xƒ'))).toBe('2 sin x cos x')
+    expect(textOf(tap(['sin', 'power', '2', 'right', 'x', ')', '+', '1'], 'xƒ'))).toBe('sin^2 x + 1')
+    // Deleting takes the name and its parenthesis together.
+    expect(textOf(tap(['3', 'sin', 'del'], 'xƒ'))).toBe('3')
+    expect(textOf(tap(['3', 'sin', '(', 'del'], 'xƒ'))).toBe('3')
+    expect(textOf(tap(['3', 'sin', 'x', 'del', 'del'], 'xƒ'))).toBe('3')
+    for (const keys of [['sin'], ['sin', 'power'], ['sin', 'power', '2', 'right', 'x', ')']]) expect(render(tap(keys, 'xƒ'))).toContain('katex')
+    expect(render(type('si', 'xƒ'))).toContain('si')
+    expect(spoken(tap(['sin', 'x', ')'], 'xƒ'))).toBe('sin x')
+  })
+})
+
+describe('typing a vector', () => {
+  const start = startFor({ kind: 'math', text: '⟨3, −4⟩', form: 'vector', letters: 'x' })
+  it('fills its places in turn', () => {
+    expect(textOf(type('3,-4', 'x', start))).toBe('⟨3, −4⟩')
+    expect(textOf(type('1/2  s3', 'x', start))).toBe('⟨1/2, √3⟩')
+    expect(spoken(start)).toBe('vector blank, blank')
+    expect(spoken(type('3', 'x', start))).toBe('vector 3, blank')
+    expect(placeOf(start)).toBe('part 1 of the vector')
+    expect(textOf(type(['3', 'Delete'], 'x', start))).toBe(textOf(start))
+    expect(render(type('3', 'x', start))).toContain('katex')
+  })
+})
+
 describe('typing algebra on a keyboard', () => {
   it.each([
     ['3x^2-5x+1', '3x^2 − 5x + 1'],

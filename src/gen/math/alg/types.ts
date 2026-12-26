@@ -87,6 +87,16 @@ export type MathForm =
   | 'span'
   /** From one x to another, whether the ends count or not. */
   | 'between'
+  /** A sine, cosine or tangent's exact value, a root on the bottom or not, or "undefined". */
+  | 'exact-value'
+  /** An expression in trig functions, as short as the answer kept with it: sec x, not 1/(cos x). */
+  | 'trig'
+  /** An equation of a wave, y = 3 sin(2x) + 1, however it's written. */
+  | 'wave'
+  /** A vector by its parts: ⟨3, −4⟩. */
+  | 'vector'
+  /** A place by its distance and angle in radians: (2, π/3). Any pair for the same place is right. */
+  | 'polar'
 
 export interface MathAnswer {
   kind: 'math'
@@ -104,4 +114,4 @@ export type MathFix =
   | 'expand' | 'combine' | 'reduce-math' | 'evaluate' | 'improper' | 'order' | 'factor' | 'factor-more' | 'whole-factors'
   | 'positive' | 'as-exponent' | 'as-power' | 'one-power' | 'radical' | 'rationalize' | 'as-root' | 'scientific' | 'vertex' | 'isolate' | 'inequality'
   | 'point' | 'triple' | 'one-line' | 'one-way' | 'equation' | 'slope-int' | 'point-slope' | 'standard-line' | 'region' | 'isolate-y' | 'circle' | 'curve' | 'one-fraction' | 'quotient' | 'exact' | 'complex'
-  | 'one-log' | 'logs' | 'log-value' | 'log-base' | 'log-eq' | 'power-eq' | 'exact-log' | 'span' | 'open-end'
+  | 'trig' | 'vector' | 'polar' | 'one-log' | 'logs' | 'log-value' | 'log-base' | 'log-eq' | 'power-eq' | 'exact-log' | 'span' | 'open-end'

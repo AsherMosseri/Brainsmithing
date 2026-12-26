@@ -1,6 +1,6 @@
 // A small calculator for the checkers of functions, exponentials and logs: it
 // reads a line of algebra as printed and works it out in ordinary decimals,
-// with e, ln, logs of any base, and functions called by name. It shares nothing
+// with e, ln, logs of any base, trig functions, and functions called by name. It shares nothing
 // with the app's own reader. Test code only.
 
 import { tidy } from './read.ts'
@@ -17,7 +17,7 @@ export function calculation(src: string): Calc {
   const had = cache.get(src)
   if (had) return had
   if (cache.size > 5000) cache.clear()
-  const toks = tidy(src).match(/log|ln|\d+(?:\.\d+)?|[A-Za-zπ√²³^_()|+\-−×·÷/]/g) ?? []
+  const toks = tidy(src).match(/(?:arc)?(?:sin|cos|tan)|csc|sec|cot|log|ln|\d+(?:\.\d+)?|[A-Za-zπθ√²³^_()|+\-−×·÷/°]/g) ?? []
   // Anything else in it, like the ! of 6!, isn't for this calculator.
   if (toks.join('') !== tidy(src).replace(/\s/g, '')) throw new Error(`can't read all of "${src}"`)
   let i = 0, bars = false
@@ -32,9 +32,19 @@ export function calculation(src: string): Calc {
       const b: Calc = t === 'ln' ? () => Math.E : toks[i] === '_' ? (i++, atom()) : () => 10, v = group()
       return (e) => { const x = v(e), base = b(e); if (x <= 0 || base <= 0 || base === 1) throw NO_LOG; return Math.log(x) / Math.log(base) }
     }
+    if (t && t in TRIG) {
+      // A power on the name is on what it comes to: sin² x. A name with nothing in parentheses takes a letter or a number, and the letters right after a number.
+      const up = toks[i] === '²' ? (i++, 2) : toks[i] === '³' ? (i++, 3) : toks[i] === '^' ? (i++, Number(toks[i++])) : 1
+      let v: Calc
+      if (toks[i] === '(') v = group()
+      else { v = atom(); if (/^(\d|π)/.test(toks[i - 1])) while (/^[a-zπθ]$/.test(toks[i] ?? '')) { const a = v, b = atom(); v = (e) => a(e) * b(e) } }
+      if (toks[i] === '°') { i++; const a = v; v = (e) => (a(e) * Math.PI) / 180 }
+      const f = TRIG[t]
+      return (e) => { const y = f(v(e)); if (!(Math.abs(y) < 1e12)) throw NO_SHARE; return y ** up }
+    }
     if (/^\d/.test(t ?? '')) return () => Number(t)
     if (t === 'π') return () => Math.PI
-    if (/^[A-Za-z]$/.test(t ?? '')) {
+    if (/^[A-Za-zθ]$/.test(t ?? '')) {
       // f(3) calls f when the env has a function by that name.
       const at = i, arg = toks[i] === '(' ? group() : null, after = i
       i = at
@@ -57,7 +67,7 @@ export function calculation(src: string): Calc {
     let v = over()
     for (;;) {
       const t = toks[i], a = v
-      if (t === '×' || t === '·') { i++; const b = over(); v = (e) => a(e) * b(e) } else if (t === '÷') { i++; const b = over(); v = (e) => a(e) / b(e) } else if (t !== undefined && (/^(?:[A-Za-zπ√(\d]|ln|log)/.test(t) || (t === '|' && !bars))) { const b = over(); v = (e) => a(e) * b(e) } else return v
+      if (t === '×' || t === '·') { i++; const b = over(); v = (e) => a(e) * b(e) } else if (t === '÷') { i++; const b = over(); v = (e) => a(e) / b(e) } else if (t !== undefined && (/^(?:[A-Za-zπθ√(\d]|ln|log)/.test(t) || (t === '|' && !bars))) { const b = over(); v = (e) => a(e) * b(e) } else return v
     }
   }
   const sum = (): Calc => {
@@ -73,6 +83,7 @@ export function calculation(src: string): Calc {
   cache.set(src, v)
   return v
 }
+const TRIG: Readonly<Record<string, Fn>> = { sin: Math.sin, cos: Math.cos, tan: Math.tan, csc: (x) => 1 / Math.sin(x), sec: (x) => 1 / Math.cos(x), cot: (x) => 1 / Math.tan(x), arcsin: Math.asin, arccos: Math.acos, arctan: Math.atan }
 /** The names that call something when parentheses follow. */
 const FUNCTIONS = new Set(['f', 'g', 'h', 'P', 'V', 'C', 'R', 'T', 'A', 'N', 'c', 'd'])
 export const valueAt = (src: string, env: Env = {}): number => calculation(src)(env)
@@ -82,7 +93,7 @@ export const rule = (src: string, letter = 'x'): Fn => (x) => valueAt(src, { [le
 export const close = (a: number, b: number, by = 1e-9): boolean => Math.abs(a - b) <= by * (1 + Math.abs(a) + Math.abs(b))
 /** Awkward positive numbers, so nothing is equal by accident. */
 const SPOTS = [1.7, 2.23, 3.91, 0.71, 6.78, 1.21, 4.63, 3.12]
-const lettersIn = (s: string) => [...new Set(s.replace(/log|ln/g, '').match(/[A-Za-z]/g) ?? [])].filter((x) => x !== 'e')
+const lettersIn = (s: string) => [...new Set(s.replace(/(?:arc)?(?:sin|cos|tan)|csc|sec|cot|log|ln/g, '').match(/[A-Za-zθ]/g) ?? [])].filter((x) => x !== 'e')
 /** Whether two expressions come out the same wherever both can be worked out, at three spots at least. */
 export function agree(a: string, b: string, env: Env = {}, spots: readonly number[] = SPOTS): boolean {
   const names = lettersIn(a + b).filter((x) => env[x] === undefined)

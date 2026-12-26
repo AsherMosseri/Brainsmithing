@@ -8,11 +8,11 @@
 // Typing straight through works as it reads: in x^2+5 the plus leaves the
 // power, and in (x+1)/(x+2)+3 the second plus leaves the fraction.
 
-import { ALL_REALS, EVERY_POINT, NO_SOLUTION, pretty, tryParse, UNDEFINED, write } from '../gen/math/alg/expr.ts'
+import { ALL_REALS, EVERY_POINT, NO_SOLUTION, pretty, TRIGS, tryParse, UNDEFINED, write } from '../gen/math/alg/expr.ts'
 import type { MathAnswer, MathForm } from '../gen/math/alg/types.ts'
 
-/** A character, or a template: a fraction's top and bottom, what's under a root, a power's exponent, a log's base (none is 10), a matrix's boxes (row by row, so many across). */
-export type Node = string | { f: readonly [Row, Row] } | { r: Row } | { p: Row } | { l: Row } | { m: readonly Row[]; across: number }
+/** A character, or a template: a fraction's top and bottom, what's under a root, a power's exponent, a log's base (none is 10), a matrix's boxes (row by row, so many across) or a vector's. A trig function is one string, "sin", and what's typed of its name so far is "~si". */
+export type Node = string | { f: readonly [Row, Row] } | { r: Row } | { p: Row } | { l: Row } | { m: readonly Row[]; across: number; vector?: true }
 export type Row = readonly Node[]
 /** One template on the way to the cursor: its place in the row, and which of its rows (0, or 1 for a bottom, or a matrix's box). */
 export interface Hop { at: number; slot: number }
@@ -24,10 +24,11 @@ export type MathKey =
 
 export const EMPTY: Entry = { row: [], path: [], at: 0 }
 /** A matrix with nothing in it yet, and the cursor in its first box. */
-const boxes = (down: number, across: number): Entry => ({ row: [{ m: Array.from({ length: down * across }, () => []), across }], path: [{ at: 0, slot: 0 }], at: 0 })
+const boxes = (down: number, across: number, vector = false): Entry => ({ row: [{ m: Array.from({ length: down * across }, () => []), across, ...(vector ? { vector: true as const } : {}) }], path: [{ at: 0, slot: 0 }], at: 0 })
 /** What an answer starts as: nothing, or for a matrix its empty boxes. */
 export function startFor(a: MathAnswer | null): Entry {
-  const x = a?.form === 'matrix' ? tryParse(a.text) : null
+  const x = a?.form === 'matrix' || a?.form === 'vector' ? tryParse(a.text) : null
+  if (a?.form === 'vector') return boxes(1, x?.k === 'vec' ? x.xs.length : 2, true)
   return x?.k === 'mat' ? boxes(x.rows.length, x.rows[0].length) : EMPTY
 }
 type Boxes = Extract<Node, { m: unknown }>
@@ -42,6 +43,38 @@ const isOp = (n: Node | undefined) => typeof n === 'string' && OPS.has(n)
 const isRel = (n: Node | undefined) => typeof n === 'string' && RELS.has(n)
 /** Nothing before it to carry on from: the start of a row, after an open bracket, a relation, a comma or “or”. */
 const isStart = (n: Node | undefined) => n === undefined || n === '(' || n === '[' || n === ',' || n === 'or' || n === '∪' || isRel(n)
+
+// ---------- trig functions ----------
+
+/** Among an item's letters, these stand for the trig keys: all six, or only sine and cosine. */
+export const SIX = 'ƒ', TWO = '∿'
+const FNS = new Set<Node | undefined>(TRIGS)
+const isFn = (n: Node | undefined): n is string => FNS.has(n)
+const TYPED = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'sqrt'] as const
+const spells = (letters: string) => letters.includes(SIX) || letters.includes(TWO)
+/** How far into a function's name, "sin" or "sin^2" next to its parenthesis, the cursor is: how many nodes come before it, or 0. */
+const nameBefore = (row: Row, at: number): number => (isFn(row[at - 1]) ? 1 : kindOf(row[at - 1]) === 'p' && isFn(row[at - 2]) ? 2 : 0)
+/** The name of a function, as it's typed letter by letter. Null when the letter isn't part of one. */
+function spelled(e: Entry, ch: string, letters: string): Entry | null {
+  const row = rowAt(e.row, e.path), before = row[e.at - 1]
+  const had = typeof before !== 'string' ? '' : before.startsWith('~') ? before.slice(1) : letters.includes(before) && /^[a-zθ]$/.test(before) ? (before === 'θ' ? 't' : before) : ''
+  const word = had + ch, on = (w: string) => TYPED.some((f) => f.startsWith(w))
+  if (had && on(word)) {
+    const bare = replaceBefore(e, 1, [])
+    if (word === 'sqrt') return press(bare, 'root', letters)
+    return isFn(word) ? press(bare, word, letters) : insert(bare, [`~${word}`])
+  }
+  const clear = typeof before === 'string' && before.startsWith('~') ? given(e, letters) : e
+  if (letters.includes(ch)) return clear === e ? null : press(clear, ch, letters)
+  return on(ch) ? insert(clear, [`~${ch}`]) : clear === e ? null : press(clear, MEANS[ch] ?? ch, letters)
+}
+/** What a letter on its own does where there are no function names to type. */
+const MEANS: Record<string, MathKey> = { o: 'or', i: '∞', n: 'ln-end' }
+/** The start of a name that didn't turn into one: an s makes a root, as it does everywhere else, letters of the item's own stay, and anything else goes. */
+function given(e: Entry, letters: string): Entry {
+  const word = (rowAt(e.row, e.path)[e.at - 1] as string).slice(1), bare = replaceBefore(e, 1, [])
+  return word === 's' ? press(bare, 'root', letters) : insert(bare, [...word].filter((l) => letters.includes(l)))
+}
 
 const slotOf = (n: Node, slot: number): Row => (typeof n === 'string' ? [] : 'm' in n ? n.m[slot] : 'f' in n ? n.f[slot] : 'r' in n ? n.r : 'l' in n ? n.l : n.p)
 const withSlot = (n: Node, slot: number, row: Row): Node =>
@@ -79,7 +112,7 @@ const inBox = (e: Entry, slot: number, side: 'start' | 'end'): Entry => { const 
 const exit = (e: Entry): Entry => {
   const h = e.path.at(-1)
   if (!h) return e
-  const path = e.path.slice(0, -1), next = kindOf(holder(e)) === 'l' && rowAt(e.row, path)[h.at + 1] === '('
+  const path = e.path.slice(0, -1), kind = kindOf(holder(e)), row = rowAt(e.row, path), next = (kind === 'l' || (kind === 'p' && isFn(row[h.at - 1]))) && row[h.at + 1] === '('
   return { ...e, path, at: h.at + (next ? 2 : 1) }
 }
 
@@ -112,19 +145,31 @@ const MOVES = new Set(['left', 'right', 'up', 'down', 'out', 'del', 'clear', 'ho
 /** The state after a key. `letters` are the ones this item uses; anything else is left alone. */
 export function press(e: Entry, key: MathKey, letters: string): Entry {
   const matrix = boxesOf(e)
-  if (key === 'clear') return matrix ? boxes(matrix.m.length / matrix.across, matrix.across) : EMPTY
+  if (key === 'clear') return matrix ? boxes(matrix.m.length / matrix.across, matrix.across, matrix.vector) : EMPTY
   if (MOVES.has(key)) return move(e, key)
   const kind = kindOf(holder(e)), here = rowAt(e.row, e.path)
+  if (key.startsWith(':')) return spelled(e, key.slice(1), letters) ?? (MEANS[key.slice(1)] ? press(e, MEANS[key.slice(1)], letters) : e)
+  if (spells(letters) && /^[a-z]$/.test(key)) { const f = spelled(e, key, letters); if (f) return f }
+  const last = here[e.at - 1]
+  if (typeof last === 'string' && last.startsWith('~')) return press(given(e, letters), key, letters)
+  // Right after a function's name: a power goes on the name, and anything else into its parentheses.
+  if (here[e.at] === '(' && nameBefore(here, e.at)) {
+    if (key === 'power' && isFn(last)) { const g = insert(e, [{ p: [] }]); return { ...g, path: [...g.path, { at: g.at - 1, slot: 0 }], at: 0 } }
+    return key === '(' ? { ...e, at: e.at + 1 } : press({ ...e, at: e.at + 1 }, key, letters)
+  }
   if (here[e.at] === '(' && here[e.at - 1] === 'ln') return key === '(' ? { ...e, at: e.at + 1 } : press({ ...e, at: e.at + 1 }, key, letters)
   if (kind === 'p' && !inPower(here, key)) {
     // e^(2x) typed with its brackets: whatever is between them belongs up there. They go when they close, since the exponent has its own place.
     if (key === '(' && here.length === 0) return insert(e, ['('])
     if (openBefore(here, e.at)) {
       if (key !== ')') return inside(e, key, letters)
+      if (here[0] !== '(') return inside(e, key, letters)
       return here.length === 1 ? e : exit(here[0] === '(' && e.at === here.length ? { ...e, row: setRow(e.row, e.path, here.slice(1)) } : e)
     }
     // 2^x: a letter that comes first is up there too.
-    if (here.length === 0 && key.length === 1 && letters.includes(key)) return insert(e, [key])
+    if (here.length === 0 && ((key.length === 1 && letters.includes(key)) || isFn(key))) return isFn(key) ? inside(e, key, letters) : insert(e, [key])
+    // sin^2(x): its parenthesis is there already.
+    if (key === '(' && here.length && nameBefore(rowAt(e.row, e.path.slice(0, -1)), e.path.at(-1)!.at)) return exit(e)
     if (key === '(') return press(exit(e), key, letters)
     if (key === ')') return here.length === 0 ? e : exit(e)
     if (here.length === 0 || (here.length === 1 && here[0] === '−')) return e
@@ -178,6 +223,7 @@ function inside(e: Entry, key: MathKey, letters: string): Entry {
   if (key === '∪') return kind || openBefore(here, e.at) || isStart(before) || isOp(before) ? e : insert(e, ['∪'])
   if (key === '(' || (key === '[' && !kind)) return insert(e, [key])
   if (key === '∞') return isStart(before) || before === '−' ? insert(e, [key]) : e
+  if (isFn(key)) { const g = insert(e, [key, '(']); return { ...g, at: g.at - 1 } }
   if (key === 'log' || key === 'ln') {
     const g = insert(e, [key === 'ln' ? 'ln' : { l: [] }, '('])
     return key === 'ln' ? g : { ...g, path: [...g.path, { at: g.at - 2, slot: 0 }], at: 0 }
@@ -243,6 +289,9 @@ function move(e: Entry, key: MathKey): Entry {
     case 'del': {
       if (e.at > 0) {
         const n = here[e.at - 1]
+        // A function goes with its parenthesis.
+        if (n === '(' && nameBefore(here, e.at - 1)) return replaceBefore(e, 1 + nameBefore(here, e.at - 1), [])
+        if (isFn(n) && here[e.at] === '(') return replaceBefore({ ...e, at: e.at + 1 }, 2, [])
         // A template is stepped into first, so one press never clears a whole fraction.
         return typeof n === 'string' ? replaceBefore(e, 1, []) : move(e, 'left')
       }
@@ -271,6 +320,7 @@ function rowText(row: Row): string {
       if (n === ')') open--
       out += OPS.has(n) || RELS.has(n) ? (isStart(row[i - 1]) ? n : ` ${n} `) : n === ',' ? ', ' : n === 'or' || n === '∪' ? ' or ' : n
     } else if ('l' in n) out += n.l.length ? `log_${grouped(n.l)}` : 'log'
+    else if ('m' in n && n.vector) out += `⟨${n.m.map(rowText).join(', ')}⟩`
     else if ('m' in n) out += `[${n.m.map((r, j) => `${j ? (j % n.across ? ', ' : '; ') : ''}${rowText(r)}`).join('')}]`
     else if ('p' in n) out += `^${grouped(n.p)}`
     else if ('r' in n) out += `√${grouped(n.r)}`
@@ -292,7 +342,7 @@ export const complete = (e: Entry): boolean => tryParse(rowText(e.row)) !== null
 
 // ---------- on the page ----------
 
-const TEX: Record<string, string> = { '−': '-', '±': '\\pm ', '×': '\\times ', '≤': '\\le ', '≥': '\\ge ', '<': '<', '>': '>', 'π': '\\pi ', ',': ',\\;\\allowbreak ', or: '\\text{ or }\\allowbreak ', '∪': '\\cup\\allowbreak ', '∞': '\\infty ', ln: '\\ln' }
+const TEX: Record<string, string> = { '−': '-', '±': '\\pm ', '×': '\\times ', '≤': '\\le ', '≥': '\\ge ', '<': '<', '>': '>', 'π': '\\pi ', ',': ',\\;\\allowbreak ', or: '\\text{ or }\\allowbreak ', '∪': '\\cup\\allowbreak ', '∞': '\\infty ', ln: '\\ln', 'θ': '\\theta ', ...Object.fromEntries(TRIGS.map((f) => [f, `\\${f}`])) }
 export const CARET = '\\htmlClass{mx-caret}{\\rule{0pt}{0.7em}}'
 const BOX = '\\htmlClass{mx-box}{\\phantom{0}}'
 
@@ -305,7 +355,8 @@ export function texOf(e: Entry, caret = true): string {
     const inner = (i: number, slot: number) => (path && path.length && path[0].at === i && path[0].slot === slot ? path.slice(1) : null)
     row.forEach((n, i) => {
       if (here && e.at === i) out += CARET
-      if (typeof n === 'string') out += TEX[n] ?? n
+      if (typeof n === 'string') out += n.startsWith('~') ? `\\text{${n.slice(1)}}` : TEX[n] ?? n
+      else if ('m' in n && n.vector) out += `\\left\\langle ${n.m.map((r, j) => `${j ? ',\\,' : ''}${go(r, inner(i, j), true)}`).join('')}\\right\\rangle `
       else if ('m' in n) out += `\\begin{bmatrix}${n.m.map((r, j) => `${j ? (j % n.across ? '&' : '\\\\') : ''}${go(r, inner(i, j), true)}`).join('')}\\end{bmatrix}`
       else if ('l' in n) out += !n.l.length && !inner(i, 0) ? '\\log' : `\\log_{${go(n.l, inner(i, 0), true)}}`
       else if ('p' in n) out += `^{${go(n.p, inner(i, 0), true)}}`
@@ -322,18 +373,20 @@ export function texOf(e: Entry, caret = true): string {
 /** Where the cursor is, in words, for a screen reader when it moves between parts. */
 export function placeOf(e: Entry): string {
   const k = kindOf(holder(e)), slot = e.path.at(-1)?.slot ?? 0
-  if (k === 'm') { const { across } = holder(e) as Boxes; return `row ${Math.floor(slot / across) + 1}, column ${(slot % across) + 1}` }
+  if (k === 'm') { const { across, vector } = holder(e) as Boxes; return vector ? `part ${slot + 1} of the vector` : `row ${Math.floor(slot / across) + 1}, column ${(slot % across) + 1}` }
   return k === null ? 'main line' : k === 'p' ? 'in the power' : k === 'r' ? 'under the root' : k === 'l' ? 'in the base of the log' : e.path.at(-1)!.slot ? 'bottom of the fraction' : 'top of the fraction'
 }
 /** What's been typed, as words and signs, with "blank" for an empty part. */
-export const spoken = (e: Entry): string => (e.row.length ? pretty(textOf(e).replace(/\(\)/g, '(blank)').replace(/(?<=[[,;] ?)(?=[,;\]])/g, 'blank').replace(/log_(\w+|\([^()]*\))/g, 'log base $1 of ')) : '')
+export const spoken = (e: Entry): string => (e.row.length ? pretty(textOf(e).replace(/\(\)/g, '(blank)').replace(/(?<=[[⟨,;] ?)(?=[,;\]⟩])/g, 'blank').replace(/⟨([^⟩]*)⟩/g, 'vector $1').replace(/log_(\w+|\([^()]*\))/g, 'log base $1 of ')) : '')
 
 // ---------- keys ----------
 
 /** A hardware key as a pad key, or null. `letters` decides which letters count; capitals and small ones both work when only one is used. */
 export function mathKey(key: string, letters: string): MathKey | null {
   if (/^\d$/.test(key) || ['.', '+', '=', '<', '>', '(', ')', '[', ']', ',', '≤', '≥', '±', '×', 'π', '∞', '∪'].includes(key)) return key
-  if (letters.includes(key) && /^[a-zA-Z]$/.test(key)) return key
+  if (letters.includes(key) && /^[a-zA-Zθ]$/.test(key)) return key
+  if (spells(letters) && /^[sincotaeqr]$/.test(key) && !(key === 't' && letters.includes('θ'))) return `:${key}`
+  if (key === 't' && letters.includes('θ')) return 'θ'
   const other = key.length === 1 ? (key === key.toLowerCase() ? key.toUpperCase() : key.toLowerCase()) : ''
   if (/^[a-zA-Z]$/.test(other) && letters.includes(other)) return other
   switch (key) {
@@ -366,17 +419,17 @@ export const inFraction = (e: Entry): boolean => boxesOf(e) !== null || e.path.s
 
 /** One key as the pad shows it: what it types, its name, and how many columns it takes. */
 export interface PadKey { key: MathKey; name: string; wide?: true }
-const NAMES: Record<string, string> = { ',': 'Comma', '±': 'Plus or minus', '×': 'Times', '<': 'Less than', '>': 'Greater than', '≤': 'Less than or equal to', '≥': 'Greater than or equal to', 'π': 'Pi', '[': 'Open square bracket', ']': 'Close square bracket', '∞': 'Infinity', '∪': 'Union', log: 'Log', ln: 'ln, the natural log' }
+const NAMES: Record<string, string> = { ',': 'Comma', '±': 'Plus or minus', '×': 'Times', '<': 'Less than', '>': 'Greater than', '≤': 'Less than or equal to', '≥': 'Greater than or equal to', 'π': 'Pi', '[': 'Open square bracket', ']': 'Close square bracket', '∞': 'Infinity', '∪': 'Union', log: 'Log', ln: 'ln, the natural log', 'θ': 'Theta', sin: 'sin, sine', cos: 'cos, cosine', tan: 'tan, tangent', csc: 'csc, cosecant', sec: 'sec, secant', cot: 'cot, cotangent' }
 const keyOf = (key: MathKey): PadKey => ({ key, name: NAMES[key] ?? key })
 /** Keys an answer's form needs beyond its letters. */
 const SIGNS: readonly MathKey[] = ['<', '>', '≤', '≥'], LOGS: readonly MathKey[] = ['log', 'ln']
 export const PAD_EXTRAS: Partial<Record<MathForm, readonly MathKey[]>> = {
-  inequality: SIGNS, solutions: [',', '±'], scientific: ['×'], set: [','], pair: [','], system: [','], points: [','],
+  inequality: SIGNS, solutions: [',', '±'], scientific: ['×'], set: [','], pair: [','], system: [','], points: [','], vector: [','], polar: [','], wave: ['='],
   line: ['='], 'slope-int': ['='], 'point-slope': ['='], 'standard-line': ['='], circle: ['='], curve: ['='], 'one-log': LOGS, logs: LOGS, 'log-base': LOGS, 'log-solutions': [...LOGS, ','], 'log-eq': [...LOGS, '='], 'power-eq': ['='], span: ['∪', '[', ']', '∞', ','], between: [...SIGNS, 'or'], region: SIGNS, 'region-y': SIGNS, interval: [...SIGNS, 'or'], 'interval-any': [...SIGNS, 'or'],
 }
 /** Answers that aren't typed: always there for a kind of question that can have them, so they give nothing away. */
 const WORDS: Partial<Record<MathForm, readonly string[]>> = {
-  solutions: [NO_SOLUTION], points: [NO_SOLUTION], solution: [NO_SOLUTION, ALL_REALS], 'interval-any': [NO_SOLUTION, ALL_REALS], system: [NO_SOLUTION, EVERY_POINT], slope: [UNDEFINED],
+  solutions: [NO_SOLUTION], points: [NO_SOLUTION], solution: [NO_SOLUTION, ALL_REALS], 'interval-any': [NO_SOLUTION, ALL_REALS], system: [NO_SOLUTION, EVERY_POINT], slope: [UNDEFINED], 'exact-value': [UNDEFINED],
 }
 export const wordsFor = (a: MathAnswer): readonly string[] => WORDS[a.form] ?? []
 
@@ -388,7 +441,8 @@ export const wordsFor = (a: MathAnswer): readonly string[] => WORDS[a.form] ?? [
  * the places of the parentheses, the power and the root.
  */
 export function padKeys(letters: string, extras: readonly MathKey[]): { more: PadKey[]; keys: PadKey[] } {
-  const also = [...[...letters].slice(1), ...extras].map(keyOf), few = also.length <= 2
+  const named = (l: string): readonly MathKey[] => (l === SIX ? ['sin', 'cos', 'tan', 'csc', 'sec', 'cot'] : l === TWO ? ['sin', 'cos'] : [l])
+  const also = [...[...letters].slice(1).flatMap(named), ...extras].map(keyOf), few = also.length <= 2
   const [one, two] = few ? also : []
   const k = keyOf, minus = { key: '−', name: 'Minus' }
   const moves = [{ key: 'left', name: 'Move left' }, { key: 'right', name: 'Move right' }, { key: 'del', name: 'Delete' }]

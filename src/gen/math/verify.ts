@@ -5,7 +5,7 @@
 // doesn't ship it.
 
 import { MAX_DIGITS, MAX_PLACES } from '../../app/keypad.ts'
-import { wordsFor } from '../../app/mathpad.ts'
+import { SIX, TWO, wordsFor } from '../../app/mathpad.ts'
 import { plain } from '../dec.ts'
 import { evaluateFrac } from '../expr.ts'
 import { picture, smallWidth, TALL, TALLEST } from '../../diagram/draw.ts'
@@ -29,6 +29,8 @@ import type { MathGenerator, Problem } from './types.ts'
 
 /** What the app's fonts can show, beyond letters and digits. */
 const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()[\]+−±×÷·=<>≤≥^|/%$√²³π°…_’“”-]*$/
+/** θ and ⟨ ⟩ are only ever inside algebra, which is drawn in a font of its own that has them. */
+const drawnOnly = (s: string, raw: string): string => (pieces(raw).some((x) => 'text' in x && /[θ⟨⟩]/.test(x.text)) ? s : s.replace(/[θ⟨⟩]/g, ''))
 const BROKEN = /NaN|undefined|Infinity|null|\+ −|− −|−−|\+ \+|(?<![\d,._])0\d|\(\)| {2}|\d\.(?=\d*[a-wyz])/
 
 export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined, opts: { steps?: boolean } = {}): string[] {
@@ -41,7 +43,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
     // A factorial, the one use for "!" here.
     const s = plainText(raw).replace(/(?<=\d)!/g, '')
     if (BROKEN.test(p.answer.kind === 'math' && p.answer.form === 'slope' ? s.replace(/\b(is|say) undefined\b/g, '$1') : s)) err(`${what} is malformed: ${s}`)
-    if (!GLYPHS.test(s)) err(`${what} has a character the fonts lack: ${s}`)
+    if (!GLYPHS.test(drawnOnly(s, raw))) err(`${what} has a character the fonts lack: ${s}`)
     if (/bracket/i.test(s)) err(`${what} says bracket, not parentheses: ${s}`)
   }
   text(p.prompt, 'the prompt')
@@ -197,6 +199,7 @@ const ASKS: Record<MathForm, RegExp> = {
   formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]|What inequality/, solutions: /^Solve/, solution: /^Solve/,
   any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \((x, y(, z)?|h, k)\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
   line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, Ax \+ By = C, with no fractions/,
+  'exact-value': /exact value/, trig: /^Simplify|as short|one trig function/, wave: /equation/, vector: /vector|⟨|What is [uvw \d+−()·]+\?$/, polar: /polar coordinates/,
   complex: /as `?a \+ bi|^(Simplify|Add|Subtract|Multiply) /, matrix: /matrix/,
   'one-log': /as one log\.$/, logs: /as a sum or difference of logs/, 'log-base': /using (natural|common) logs only/, 'log-solutions': /^Solve .*exact/, 'log-eq': /as an equation with a log\.$/, 'power-eq': /as an equation with an exponent\.$/, span: /interval notation/, between: /as an inequality/,
   circle: /as \(x − h\)² \+ \(y − k\)² = r²/, curve: /equation/, rational: /[Ss]implify|as one fraction|[Ww]hat expression/, quotient: /^Divide|[Ww]hat is .* divided by/, region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
@@ -208,8 +211,9 @@ function algebraForm(prompt: string, a: MathAnswer): string[] {
   const v = judge(a, a.text)
   if (v !== 'right') out.push(`its own answer ${a.text} is ${v}`)
   if (WORD_ANSWERS.has(a.text)) { if (!wordsFor(a).includes(a.text)) out.push(`no button says ${a.text}`); return out }
-  const letters = new Set(a.text.replace(/ or |infinity|log|ln/g, ' ').match(/[A-Za-z]/g) ?? [])
+  const letters = new Set(a.text.replace(/ or |infinity|log|ln|(?:arc)?(?:sin|cos|tan)|csc|sec|cot/g, ' ').match(/[A-Za-zθ]/g) ?? [])
   for (const x of letters) if (!a.letters.includes(x)) out.push(`no key for ${x}`)
+  for (const [f] of a.text.matchAll(/(?:arc)?(?:sin|cos|tan)|csc|sec|cot/g)) if (!a.letters.includes(SIX) && !(a.letters.includes(TWO) && /^(sin|cos)$/.test(f))) out.push(`no key for ${f}`)
   if ((keysFor(a.text)?.length ?? 0) > 60) out.push('too long to type')
   if (a.form === 'factored') for (const f of a.text.match(/\([^()]+\)/g) ?? []) if (splits(f)) out.push(`${f} still factors`)
   if (a.form === 'solutions' && solutions(parse(a.text), 'x') === null) out.push('not a set of solutions')

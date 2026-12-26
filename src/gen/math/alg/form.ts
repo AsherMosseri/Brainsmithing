@@ -27,13 +27,18 @@ export function parts(x: Ex): { top: Ex[]; bottom: Ex[] } {
   }
   return { top: [y], bottom: [] }
 }
+/** Trig functions in an expression, and the fractions and extra terms round them: what's left to simplify. */
+export function trigSize(x: Ex): number {
+  const y = bare(x)
+  return (y.k === 'trig' ? 1 : y.k === 'sum' ? y.xs.length - 1 : y.k === 'frac' && has(y.b, (z) => z.k === 'trig') ? 1 : 0) + (y.k === 'trig' ? 0 : kids(y).reduce((n, z) => n + trigSize(z), 0))
+}
 export const numberOf = (x: Ex): Frac | null => { const v = norm(x); return v && asNumber(v) }
 export const gcd = (a: bigint, b: bigint): bigint => (b ? gcd(b, a % b) : a < 0n ? -a : a)
 export const has = (x: Ex, f: (y: Ex) => boolean): boolean => f(x) || kids(x).some((y) => has(y, f))
 const kids = (x: Ex): Ex[] => {
   switch (x.k) {
     case 'sum': return x.xs.map((t) => t.x)
-    case 'prod': case 'rel': case 'list': case 'pair': return x.xs
+    case 'prod': case 'rel': case 'list': case 'pair': case 'vec': return x.xs
     case 'frac': return [x.a, x.b]
     case 'pow': return [x.x, x.e]
     case 'root': case 'par': case 'abs': case 'trig': case 'deg': case 'sigma': return [x.x]
@@ -68,6 +73,7 @@ export function termFix(x: Ex, o: TermRules = {}): MathFix | null {
       continue
     }
     const base = f.k === 'pow' ? bare(f.x) : f
+    if (base.k === 'trig' && !has(base, (y) => y.k === 'sym' && y.s !== 'π')) return 'evaluate'
     if (base.k !== 'sym') return base.k === 'num' || base.k === 'mixed' || base.k === 'root' ? 'evaluate' : base.k === 'frac' && numberOf(base) ? 'evaluate' : 'expand'
     if (seen.has(base.s)) return 'combine'
     seen.add(base.s)

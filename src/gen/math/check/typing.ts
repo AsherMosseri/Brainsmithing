@@ -18,7 +18,7 @@ function keys(x: Ex): string[] {
     // With nothing in front of the cursor to take, / opens an empty fraction: top, Space, bottom, Space.
     case 'frac': return ['/', ...keys(x.a), ' ', ...keys(x.b), ' ']
     // With letters in the exponent it's typed with its parentheses, and closing them leaves it.
-    case 'pow': return [...(x.x.k === 'num' || x.x.k === 'sym' || x.x.k === 'par' ? keys(x.x) : group(x.x)), '^', ...(/[a-z]/.test(write(x.e)) && x.e.k !== 'sym' ? group(x.e) : [...keys(x.e), ' '])]
+    case 'pow': return x.x.k === 'trig' && x.e.k === 'num' ? [...x.x.f, '^', ...x.e.s, '(', ...keys(x.x.x), ')'] : [...(x.x.k === 'num' || x.x.k === 'sym' || x.x.k === 'par' ? keys(x.x) : group(x.x)), '^', ...(/[a-z]/.test(write(x.e)) && x.e.k !== 'sym' ? group(x.e) : [...keys(x.e), ' '])]
     case 'root': return ['s', ...keys(x.x), ' ']
     case 'abs': throw new Error('no key for |')
     case 'pair': return ['(', ...x.xs.flatMap((t, i) => [...(i ? [','] : []), ...keys(t)]), ')']
@@ -28,12 +28,24 @@ function keys(x: Ex): string[] {
     // l opens a log with a place for its base, and l and n make ln.
     case 'log': return x.b.k === 'sym' && x.b.s === 'e' ? ['l', 'n', ...keys(x.x), ')'] : ['l', ...(x.b.k === 'num' && x.b.s === '10' ? [] : keys(x.b)), ' ', ...keys(x.x), ')']
     case 'span': return [x.shut[0] ? '[' : '(', ...keys(x.xs[0]), ',', ...keys(x.xs[1]), x.shut[1] ? ']' : ')']
-    case 'sigma': case 'trig': case 'deg': case 'sets': case 'not': case 'braces': case 'mod': throw new Error(`no key for ${x.k}`)
+    // Its name brings its parenthesis, and closing that leaves it.
+    case 'trig': return [...x.f, '(', ...keys(x.x), ')']
+    // From one part to the next.
+    case 'vec': return x.xs.flatMap((t, i) => [...(i ? [' '] : []), ...keys(t)])
+    case 'sigma': case 'deg': case 'sets': case 'not': case 'braces': case 'mod': throw new Error(`no key for ${x.k}`)
     case 'list': return x.xs.flatMap((t, i) => [...(i ? [x.sep !== 'or' ? ',' : t.k === 'span' || t.k === 'pair' ? 'u' : 'o'] : []), ...keys(t)])
   }
 }
 /** The keys on the app's own pad for an answer, or null for one of the word buttons. The pad has a key for ≤ and one for ≥, where a keyboard takes two, and one for ln. */
 export const tapsFor = (answer: string): string[] | null =>
-  keysFor(answer)?.reduce<string[]>((all, k) => (k === 'n' && all.at(-1) === 'l' && answer.includes('ln(') ? [...all.slice(0, -1), 'ln'] : k === '=' && (all.at(-1) === '<' || all.at(-1) === '>') ? [...all.slice(0, -1), all.at(-1) === '<' ? '≤' : '≥'] : [...all, k]), []) ?? null
+  named(keysFor(answer))?.reduce<string[]>((all, k) => (k === 'n' && all.at(-1) === 'l' && answer.includes('ln(') ? [...all.slice(0, -1), 'ln'] : k === '=' && (all.at(-1) === '<' || all.at(-1) === '>') ? [...all.slice(0, -1), all.at(-1) === '<' ? '≤' : '≥'] : [...all, k]), []) ?? null
+const FNS = ['sin', 'cos', 'tan', 'csc', 'sec', 'cot']
+/** The pad has one key for a function, where a keyboard spells it, and its s could only be a root's. */
+const named = (keys: string[] | null): string[] | null => {
+  if (!keys || !FNS.some((f) => keys.join('').includes(f))) return keys
+  const out: string[] = []
+  for (let i = 0; i < keys.length; i++) { const f = keys.slice(i, i + 3).join(''); if (FNS.includes(f)) { out.push(f); i += 2 } else out.push(keys[i] === 's' ? '√' : keys[i]) }
+  return out
+}
 /** Keyboard keys for an answer in the notation, or null for one of the word buttons. */
 export const keysFor = (answer: string): string[] | null => (WORD_ANSWERS.has(answer) ? null : keys(parse(answer)))

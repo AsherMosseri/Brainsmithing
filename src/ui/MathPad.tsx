@@ -17,7 +17,7 @@ const face = (key: MathKey) => {
     case 'del': return <Backspace />
     // An empty base is 10, so the box under it can be left alone.
     case 'log': return <LogBox />
-    default: return /^[a-zA-Z]$/.test(key) ? <i>{key}</i> : key
+    default: return /^[a-zA-Zθ]$/.test(key) ? <i>{key}</i> : key
   }
 }
 

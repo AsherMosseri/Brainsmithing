@@ -4,12 +4,13 @@
 // isn't scored until it's in the form the prompt asked for.
 
 import { fcmp, feq, frac } from '../../frac.ts'
-import { gcd, has, numberOf, ONE, parts, radicalFix, rayOf, sumFix, termFix, terms, type TermRules } from './form.ts'
+import { gcd, has, numberOf, ONE, parts, radicalFix, rayOf, sumFix, termFix, terms, trigSize, type TermRules } from './form.ts'
 import { bare, parse, tryParse, WORD_ANSWERS, type Ex } from './expr.ts'
 import { asSum, equal, norm, same, type Poly, type Term, type Value } from './norm.ts'
 import { complexFix, matrixFix, sameMatrix } from './matrix.ts'
 import { judgeSaid, LOG_FORMS, logFix, samelySaid, solutionFix } from './logs.ts'
 import { judgePlane, samePlane, PLANE_FORMS } from './plane.ts'
+import { judgeTurn, sameTurn, TURN_FORMS } from './turns.ts'
 import { quotientFix, rationalFix } from './rational.ts'
 import type { MathAnswer, MathFix, MathForm } from './types.ts'
 
@@ -60,6 +61,9 @@ export const FIX_NOTES: Readonly<Record<MathFix, string>> = {
   'exact-log': 'That’s about the right size. Now give it exactly, with the log or the e left in.',
   span: 'Right numbers. Now write them as an interval, like [2, 5).',
   'open-end': 'Right numbers. Infinity isn’t a number to stop on, so it gets a parenthesis.',
+  trig: 'Right value. Now simplify it until it’s as short as it goes.',
+  vector: 'Right numbers. Now write them as a vector, one in each place.',
+  polar: 'Right place. Now use a distance above 0, and an angle from 0 up to 2π.',
   exact: 'That’s about the right size. Now give it exactly, with the root or the π left in.',
 }
 
@@ -140,6 +144,7 @@ function formFix(x: Ex, a: MathAnswer): MathFix | null {
     case 'rational': return rationalFix(x, parse(a.text))
     case 'quotient': return quotientFix(x)
     case 'complex': return complexFix(x)
+    case 'trig': return trigSize(x) > trigSize(parse(a.text)) ? 'trig' : null
     default: return LOG_FORMS.has(a.form) ? logFix(x, a.form, parse(a.text)) : null
   }
 }
@@ -209,6 +214,7 @@ function nearSet(a: MathAnswer, resp: string): boolean {
 
 export function judge(a: MathAnswer, resp: string): Verdict {
   if (PLANE_FORMS.has(a.form)) return judgePlane(a, resp.trim())
+  if (TURN_FORMS.has(a.form)) { const v = judgeTurn(a, resp.trim()), x = tryParse(resp), w = tryParse(a.text); return v === 'wrong' && a.exact && x && w && isClose(x, w) ? 'exact' : v }
   if (a.form === 'solutions' || a.form === 'solution' || a.form === 'set' || a.form === 'log-solutions') return judgeSolutions(a, resp.trim())
   const typed = tryParse(resp)
   if (!typed) return 'wrong'
@@ -216,7 +222,7 @@ export function judge(a: MathAnswer, resp: string): Verdict {
   if (a.form === 'log-eq' || a.form === 'power-eq') return judgeSaid(a.form, typed, parse(a.text))
   const x = withoutLead(typed)
   if (a.form === 'matrix') return sameMatrix(x, parse(a.text)) ? matrixFix(x) ?? 'right' : 'wrong'
-  return equal(x, parse(a.text)) === true ? formFix(x, a) ?? 'right' : a.exact && isClose(x, parse(a.text)) ? 'exact' : 'wrong'
+  return equal(x, withoutLead(parse(a.text))) === true ? formFix(x, a) ?? 'right' : a.exact && isClose(x, parse(a.text)) ? 'exact' : 'wrong'
 }
 /** What an expression comes to, near enough to compare with a decimal someone typed. */
 function size(x: Ex): number {
@@ -230,6 +236,8 @@ function size(x: Ex): number {
     case 'root': return size(y.x) ** (1 / y.n)
     case 'pow': return size(y.x) ** size(y.e)
     case 'log': return Math.log(size(y.x)) / Math.log(size(y.b))
+    case 'trig': { const v = size(y.x), of = { sin: Math.sin(v), cos: Math.cos(v), tan: Math.tan(v), sec: 1 / Math.cos(v), csc: 1 / Math.sin(v), cot: 1 / Math.tan(v), arcsin: Math.asin(v), arccos: Math.acos(v), arctan: Math.atan(v) }; return of[y.f] }
+    case 'deg': return (size(y.x) * Math.PI) / 180
     default: return NaN
   }
 }
@@ -244,6 +252,7 @@ const withoutLead = (x: Ex): Ex => (x.k === 'rel' && x.ops.length === 1 && x.ops
 /** Whether two typed answers are worth the same, whatever form they're in: how a common mistake is recognized. */
 export function sameAnswer(a: MathAnswer, resp: string, other: string): boolean {
   if (PLANE_FORMS.has(a.form)) return samePlane(a, resp, other)
+  if (TURN_FORMS.has(a.form)) return sameTurn(a, resp, other)
   if (a.form === 'solutions' || a.form === 'solution' || a.form === 'set' || a.form === 'log-solutions') return matchSet({ ...a, text: other }, resp) === 'all'
   const x = tryParse(resp), y = tryParse(other)
   if (!x || !y) return false
