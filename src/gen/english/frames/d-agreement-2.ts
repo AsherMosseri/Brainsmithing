@@ -84,7 +84,7 @@ export const D2: readonly EnglishSkill[] = [
       's|“Nine Small Doors”| take| about an hour to perform.|title',
       's|Fifty pounds| is| the limit for one suitcase.|amount',
       's|The committee| plan| to paint the bridge green.|group|committee',
-      's|A flock of starlings| turn| in the air like a single sheet.|group|flock',
+      's|The flock| turn| in the air like a single sheet.|group|flock',
       's|Half a million dollars| is| more than the whole street cost to build.|amount',
       'p|The instruments in the orchestra| need| tuning in this heat.|each',
       'p|The pages of “Nine Small Doors”| are| stuck together.|each',
@@ -94,7 +94,7 @@ export const D2: readonly EnglishSkill[] = [
     make: ([n, subject, verb, rest, kind, word]) => ({
       text: gap(`${subject} `, rest), ask: FITS, ...verbs(n, verb),
       why: kind === 'amount' ? 'The amount is taken as one lump, so its verb is singular.' : kind === 'title' ? 'It’s one title, whatever words are in it.' : kind === 'name' ? 'It’s the name of one country or organization, in spite of its s.'
-        : kind === 'group' ? `“${cap(word)}” names one group acting as a unit, so American English gives it a singular verb.` : 'The subject is several separate things, so the verb is plural.',
+        : kind === 'group' ? `“${cap(word)}” names one group acting as a unit, so American English gives it a singular verb.` : 'The subject is several people or things, taken one by one, so the verb is plural.',
     }),
   },
   {

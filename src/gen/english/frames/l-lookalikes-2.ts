@@ -8,7 +8,7 @@ const hints = (x: string) => /^impl/.test(x)
 /** The forms of a verb in -sure: "ensures" from "ensure" and "assures". */
 const like = (x: string, form: string) => x + form.replace(/^(en|as|in)sure/, '')
 const SURE: Record<string, { why: string; wrong: readonly (readonly [string, Fault])[] }> = {
-  E: { why: 'It means “make certain that it happens”.', wrong: [['assure', 'sure-who'], ['reassure', 'sure-who'], ['sure', 'sure-verb']] },
+  E: { why: 'It means “make certain that it happens”.', wrong: [['reassure', 'sure-who'], ['assurance', 'sure-noun'], ['sure', 'sure-verb']] },
   A: { why: 'Somebody is being told something so that they won’t worry.', wrong: [['ensure', 'sure-tell'], ['insure', 'sure-money'], ['sure', 'sure-verb']] },
   I: { why: 'It’s about a policy that pays if something goes wrong.', wrong: [['ensure', 'sure-policy'], ['assure', 'sure-who'], ['sure', 'sure-verb']] },
 }
@@ -101,7 +101,7 @@ export const L2: readonly EnglishSkill[] = [
   {
     id: 'en.g.l08',
     lesson: {
-      idea: 'All three have “sure” inside. You ensure that something happens. You assure a person, so there’s someone right after the verb. You insure a house or a cello, with a company that pays if it’s lost. Some writers use “insure” for “ensure” too, but keeping them apart is clearer.',
+      idea: 'All three have “sure” inside. You ensure that something happens. You assure a person, so there’s someone right after the verb. You insure a house or a cello, with a company that pays if it’s lost. Some writers also use “insure” or “assure” for “ensure”. Keeping all three apart is clearer.',
       pair: [
         ['Good brakes ensure a safe stop.', 'They make it certain.'],
         ['I assure you that the brakes are good.', 'I tell you, so you won’t worry.'],
@@ -133,7 +133,7 @@ export const L2: readonly EnglishSkill[] = [
       'I|Farmers in the valley |insure| their crops against hail.',
     ],
     make: ([kind, before, key, after]) => ({
-      text: gap(before, after), ask: FITS, key, why: SURE[kind].why, wrong: SURE[kind].wrong.map(([x, fault]) => w(x === 'sure' ? x : like(x, key), fault)),
+      text: gap(before, after), ask: FITS, key, why: SURE[kind].why, wrong: SURE[kind].wrong.map(([x, fault]) => w(/^(sure|assurance)$/.test(x) ? x : like(x, key), fault)),
     }),
   },
   {

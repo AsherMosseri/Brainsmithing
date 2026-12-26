@@ -50,7 +50,7 @@ const MIRROR: Record<string, string> = { I: 'myself', we: 'ourselves', robot: 'i
 const PLURALS = set('leaves loaves monkeys stories deer potatoes lenses boxes pianos roofs windows passersby runners-up sisters-in-law quizzes species journeys echoes aircraft beliefs halves attorneys')
 /** What really happened, by the start of each story: the one sentence that says it. Written from the printed stories. */
 const TRUE: readonly (readonly [string, string])[] = [
-  ['The gate broke', 'broke the latch'], ['Dana won', 'You won'], ['The soup was', 'the soup was too salty'], ['The glass cracked', 'The glass cracked under'], ['Wen was late', 'Tara had to wait'], ['The robot fell', 'The robot fell'],
+  ['The gate broke', 'and the gate broke'], ['Dana won', 'You won'], ['The soup was', 'the soup was too salty'], ['The glass cracked', 'The glass cracked under'], ['Wen was late', 'Tara had to wait'], ['The robot fell', 'The robot fell'],
   ['The map was', 'the map was wrong'], ['The lamp is', 'The lamp on the table is'], ['The drum is', 'a new drum'], ['The boat sank', 'the dock and sank'], ['The reviewers were', 'The nervous reviewers'], ['The engine was', 'rebuilt the engine'],
   ['The letter is', 'A French letter'], ['The students had', 'The students had'], ['Marta owns', 'Marta’s telescope'], ['The bridge needs', 'which needs paint'], ['The foxes were', 'frightened foxes'], ['The violin is', 'The violin costs'],
   ['The old stove', 'the old stove still'], ['Nadia speaks', 'Nadia speaks'],
@@ -76,7 +76,7 @@ const asked = (text: string) => /What (?:does|is|kind of phrase is) “(.*?)”/
 const PREPOSITION = set('after to under until with at from since between along on behind by beyond except during for before as')
 const CENTER: readonly (readonly [string, string])[] = [
   ['The drawer', 'drawer sticks'], ['The cat that', 'cat lives'], ['Behind the', 'actors stood'], ['The smell', 'smell fills'], ['My favorite', 'part is'], ['The keys', 'keys open'], ['A clown', 'clown waved'], ['When the', 'dancers freeze'], ['There are', 'boats are'], ['The child', 'child leads'],
-  ['The scientist', 'scientist visits'], ['The tiles', 'tiles crack'], ['Near the', 'crow sits'], ['The letters', 'letters fill'], ['Painting', 'painting took'], ['The bridge', 'bridge crosses'], ['Because', 'twins stayed'], ['Not one', 'one shows'], ['The river', 'river reached'], ['Only a', 'few heard'],
+  ['The scientist', 'scientist visits'], ['The tiles', 'tiles crack'], ['Near the', 'crow sits'], ['The letters', 'letters fill'], ['Painting', 'painting took'], ['The bridge', 'bridge crosses'], ['Because', 'twins stayed'], ['Not one', 'one matches'], ['The river', 'river reached'], ['Only a', 'few heard'],
 ]
 const MAIN: readonly (readonly [string, string])[] = [
   ['The cracked bell', 'rings'], ['Running water', 'cuts'], ['The boat', 'leaks'], ['To win', 'needs'], ['Dancing', 'woke'], ['The frozen', 'cracked'], ['A singing', 'danced'], ['The broken', 'stopped'], ['The plan', 'failed'], ['Fallen', 'covered'],
@@ -262,9 +262,9 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     return c === want ? [] : [/est$/.test(c) ? 'far-most' : most ? 'far-two' : more ? 'far-more' : '?']
   },
   'en.g.l08': (_b, c, a) => {
-    const root = /^(ensure|assure|reassure|insure|sure)/.exec(c)![1]
+    const root = /^(ensure|assure|assurance|reassure|insure|sure)$/.exec(c.replace(/(?<=sure)[sd]$/, ''))![1]
     const want = /^ (us|you|the (twins|group|passengers)) that /.test(a) ? 'assure' : / (against|for two million) |^ a (house|hotel) /.test(a) ? 'insure' : 'ensure'
-    return root === want ? [] : root === 'sure' ? ['sure-verb'] : root === 'insure' ? ['sure-money'] : root === 'ensure' ? [want === 'assure' ? 'sure-tell' : 'sure-policy'] : ['sure-who']
+    return root === want ? [] : root === 'sure' ? ['sure-verb'] : root === 'assurance' ? ['sure-noun'] : root === 'insure' ? ['sure-money'] : root === 'ensure' ? [want === 'assure' ? 'sure-tell' : 'sure-policy'] : ['sure-who']
   },
   'en.g.l09': (_b, c, _a, _all, text) => {
     if (SHIFTING.has(c) || SHIFTS.includes(c)) return ['shifting']

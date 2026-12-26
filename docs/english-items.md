@@ -9,13 +9,15 @@ English has 150 skills of grammar, usage and mechanics in 12 strands. `data/engl
 | `data/english/skills.json` | The whole map: title, strand, kind, school level, cluster, direct prerequisites, what each skill also practices, Common Core codes where sure |
 | `src/gen/english/skills.gen.json` | The enabled skills as the app loads them. Written by `node scripts/english-map.ts`, never by hand |
 | `src/gen/english/frames/` | The sentences, lessons and choices, one file a strand, in a chunk of their own that loads when a session opens. `kit.ts` has the shared pieces and the table of mistakes |
+| `src/gen/english/frames/written.ts` | Every skill that has frames, enabled or not. `index.ts` gives the app only the enabled ones |
+| `src/gen/english/ahead-*` | Holds skills written ahead of the map to the live checks: 3,000 seeds a tier, 20 frames, an idea of 60 words at most |
 | `src/gen/english/english.ts` | Turns a frame into a question from a seed |
 | `src/gen/english/map.ts` | The enabled skills alone, and each one's version and usual time, for code that needs no sentences |
 | `src/gen/english/check/` | The independent check. Test code: the app never imports it |
 | `src/gen/english/seeds/` | The runs over 3,000 seeds a tier, split so they run side by side. A new strand goes in the list in `run.ts` |
 | `scripts/english-blind.ts` | Writes a packet of questions with no answers, for a blind solver, and scores what comes back |
 
-Kinds: **G** is made by code from written frames, **GH** is written frames with coded variants, **H** is written by hand. H skills stay off in this version. A prerequisite that isn't enabled is skipped over to the skills under it, as in math.
+Kinds: **G** is made by code from written frames, **GH** is written frames with coded variants, **H** is written by hand. An H skill asks for the choice that's clearly best for a purpose or a reader the question names. A prerequisite that isn't enabled is skipped over to the skills under it, as in math.
 
 ## A question
 
@@ -32,12 +34,13 @@ A frame is one line of text with bars between its parts, and the skill's `make` 
 ## Rules the tests hold you to
 
 - **At least 20 frames a skill, and 10 at every tier.** A sentence isn't asked twice in a session, whatever its choices.
-- **One right choice.** The check reads the printed words, shares no code or data with the frames, and works out which choices follow the rule. It has to find exactly the right one, and find each wrong one wrong for the reason it's marked with. Three skills (`g07`, `k01`, `k02`) turn on meaning, so a second, separately written key in `second-key.ts` names the right choice, and a reader has to confirm the reasons.
+- **One right choice.** The check reads the printed words, shares no code or data with the frames, and works out which choices follow the rule. It has to find exactly the right one, and find each wrong one wrong for the reason it's marked with. Some skills (`g07`, `k01`, `k02` and most H skills) turn on meaning, so a second, separately written key in `second-key.ts` names the right choice, and a reader has to confirm the reasons.
 - **Nothing disputed decides a question.** "None is" or "none are", split infinitives, a preposition at the end, a sentence that opens with "and", "but" or "because", "they" for one person, and "who" where some would want "whom" are never marked wrong and never the difference between two choices.
 - **No clue in the choices.** The right one isn't always the longest or the shortest, and it's in each of the four places about as often.
 - **It fits.** A sentence is at most 170 characters, a choice 120, a reason 130, and all of them use characters the fonts have. No exclamation marks.
 - **American style:** the serial comma, American spelling, and periods and commas inside closing quotation marks.
 - **Bump the version** in `map.ts` when a fixed seed's question changes after the skill has shipped. A test pins them.
+- **Where good writers differ, the question doesn't.** `l07` never offers "further" for a distance, `l08` never offers "insure" or "assure" for "ensure", and `e02` never offers both "I" and "me" after "it's". `l09` asks for the words every reader takes the same way, so the disputed word isn't called wrong, only risky.
 
 ## Rules only you can hold to
 

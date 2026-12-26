@@ -163,7 +163,7 @@ export const E2: readonly EnglishSkill[] = [
     },
     // what happened | clear and true | two meanings | clear and wrong | two meanings
     low: [
-      'The gate broke. The truck was fine.|The truck hit the gate and broke the latch.|When the truck hit the gate, it broke.|The truck hit the gate and broke down.|The truck hit the gate, and it broke.',
+      'The gate broke. The truck was fine.|The truck hit the gate, and the gate broke.|When the truck hit the gate, it broke.|The truck hit the gate and broke down.|The truck hit the gate, and it broke.',
       'Dana won the raffle. Priya had the news first.|Priya told Dana, “You won the raffle.”|Priya told Dana that they had won the raffle.|Priya told Dana, “I won the raffle.”|Dana heard from Priya that they had won.',
       'The soup was too salty. The bread was perfect.|We ate all the bread, but the soup was too salty.|We ate the bread with the soup, but it was too salty.|We ate all the soup, but the bread was too salty.|The bread went well with the soup, though it was too salty.',
       'The glass cracked. The plate did not.|The glass cracked under the falling plate.|The plate fell on the glass, and it cracked.|The plate fell on the glass and cracked.|When the plate fell on the glass, it cracked.',

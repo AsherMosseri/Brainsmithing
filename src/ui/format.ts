@@ -22,14 +22,14 @@ export const yoursText = (resp: string, marked = false) => (yesNo(resp) ? `You c
 
 /** Marks a screen reader may skip, said as words, for choices that differ in nothing else: "lights comma and the". Null when the letters alone tell the choices apart. */
 export function marksAloud(options: readonly string[]): string[] | null {
-  const bare = options.map((o) => o.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim())
+  const bare = options.map((o) => o.toLowerCase().replace(/’/g, '').replace(/[^a-z0-9]+/g, ' ').trim())
   if (new Set(bare).size === options.length) return null
   // A capital is said only where it's the difference.
   const cased = new Set(options.map((o) => o.toLowerCase())).size < options.length
   return options.map((o) => o.replace(/[A-Z](?=[a-z])/g, (c) => (cased ? ` capital ${c}` : c))
-    .replace(/[,;:.?“”’]/g, (m) => ` ${SPOKEN[m]} `).replace(/ +/g, ' ').trim())
+    .replace(/[,;:.?“”’—()…]|(?<=[a-z])-(?=[a-z])/gi, (m) => ` ${SPOKEN[m]} `).replace(/ +/g, ' ').trim())
 }
-const SPOKEN: Record<string, string> = { ',': 'comma', ';': 'semicolon', ':': 'colon', '.': 'period', '?': 'question mark', '“': 'open quote', '”': 'close quote', '’': 'apostrophe' }
+const SPOKEN: Record<string, string> = { ',': 'comma', ';': 'semicolon', ':': 'colon', '.': 'period', '?': 'question mark', '“': 'open quote', '”': 'close quote', '’': 'apostrophe', '—': 'dash', '(': 'open parenthesis', ')': 'close parenthesis', '…': 'dot dot dot', '-': 'hyphen' }
 
 const WEEK = 7 * 86_400_000
 /** The backup nudge: since this device's last backup, or that it has never saved one. */

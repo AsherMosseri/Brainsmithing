@@ -196,7 +196,7 @@ export const A: readonly EnglishSkill[] = [
       'Painting the ceiling of the theater took nine months.|Painting … took|ceiling … took~n|theater … took~n|months … took~n',
       'The bridge built by the two brothers crosses the gorge.|bridge … crosses|bridge … built~f|brothers … crosses~n|gorge … crosses~n',
       'Because the road was flooded, the twins who sell honey stayed home.|twins … stayed|road … was~i|twins … sell~i|road … stayed~n',
-      'Not one of the clocks in the window shows the right time.|one … shows|clocks … shows~n|window … shows~n|time … shows~n',
+      'Not one of the chairs on the porch matches the table.|one … matches|chairs … matches~n|porch … matches~n|table … matches~n',
       'The river, swollen by weeks of rain, reached the lowest step.|river … reached|river … swollen~f|rain … reached~n|weeks … reached~n',
       'Only a few of the people waiting outside heard the announcement.|few … heard|people … heard~n|people … waiting~f|few … waiting~f',
     ],
@@ -243,7 +243,7 @@ export const A: readonly EnglishSkill[] = [
       'Covered in mud, the team smiled for the photo.|covered in mud|F', 'If you whistle, the parrot answers.|the parrot answers|M', 'The sun rose, but the fog stayed.|the sun rose, but the fog stayed|T', 'The bridge that we crossed is gone.|that we crossed|L',
     ],
     high: [
-      'Long before the invention of the clock, cooks timed their eggs with songs.|long before the invention of the clock|F', 'The inventor, who never finished school, held forty patents.|who never finished school|L',
+      'Long before the invention of the clock, people told time by the sun.|long before the invention of the clock|F', 'The inventor, who never finished school, held forty patents.|who never finished school|L',
       'Although the path was steep, nobody rested, and we all reached the top.|nobody rested, and we all reached the top|T', 'Walking home under a sky full of stars, we forgot the time.|walking home under a sky full of stars|F',
       'We forgot the time as we walked home under the stars.|as we walked home under the stars|L', 'Before the curtain went up, a baby in the front row laughed.|a baby in the front row laughed|M',
       'The cook, an expert with a very old oven, has never burned a loaf.|an expert with a very old oven|F', 'Once the ice melts, the boats can leave.|the boats can leave|M', 'The clock struck twelve; the crowd went silent.|the clock struck twelve; the crowd went silent|T',
