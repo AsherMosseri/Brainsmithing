@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { afterASession, fits, MONDAY, targets } from './after-session'
-import { blockOf, enterRight, headingOf, keptFor, scan } from './helpers'
+import { blockOf, enterRight, headingOf, keptFor, scan, unfold } from './helpers'
 import { giveRight, questionOf, WORLD } from './lessons-answers'
 import type { Kept } from './solve'
 
@@ -123,6 +123,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       test.setTimeout(120_000)
       await afterASession(page, MONDAY(17))
       await page.goto('/maps')
+      await expect(page.locator('details.jv-unit').first()).toBeVisible()
+      await unfold(page)
       await page.getByRole('button', { name: new RegExp(`^${x.title}`) }).click()
       await expect(headingOf(page)).toHaveText(x.title)
       await expect(page.locator(x.of).first()).toBeVisible()
