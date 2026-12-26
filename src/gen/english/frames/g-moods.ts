@@ -323,7 +323,7 @@ export const G3: readonly EnglishSkill[] = [
       'Halfway through the first act, two critics whispered|We cannot hear the singer.|they could not hear the singer|we could not hear the singer|they cannot hear the singer|could they not hear the singer',
       'Before the match in 1970, the players admitted|We slept badly last night.|they had slept badly the night before|we had slept badly the night before|they slept badly last night|had they slept badly the night before',
       'The architects announced in 1950|Our tower will be finished next year.|their tower would be finished the next year|our tower would be finished the next year|their tower will be finished next year|would their tower be finished the next year',
-      'In a recording from 1930 the farmers said|We were the last ones here.|they were the last ones there|we were the last ones there|they are the last ones here|were they the last ones there',
+      'In a recording from 1930 the farmers said|We were the last ones here.|they had been the last ones there|we had been the last ones there|they are the last ones here|had they been the last ones there',
       'During the storm of 1938, the keepers reported|We are keeping the lamp lit by hand.|they were keeping the lamp lit by hand|we were keeping the lamp lit by hand|they are keeping the lamp lit by hand|were they keeping the lamp lit by hand',
       'Late one night in 1958 the stargazers wrote|We have found something new.|they had found something new|we had found something new|they have found something new|had they found something new',
       'A week before the flood, the owners insisted|Nobody has complained to us yet.|nobody had complained to them yet|nobody had complained to us yet|nobody has complained to them yet|had anybody complained to them yet',
@@ -331,7 +331,7 @@ export const G3: readonly EnglishSkill[] = [
       'When the judges chose the pie in 1988, they explained|We have tasted all nine.|they had tasted all nine|we had tasted all nine|they have tasted all nine|had they tasted all nine',
     ],
     make: ([who, said, key, person, time, order]) => ({
-      text: `${who}, “${said}” They said that ____.`, ask: 'Which report fits?', key, why: said.startsWith('We were ') ? 'It’s told from where you stand: “they” and “there”. “Were” can stay, since it’s already past.' : 'It’s told from where you stand: the people and the verb have shifted, and so has any word for when or where.',
+      text: `${who}, “${said}” They said that ____.`, ask: 'Which report fits?', key, why: 'It’s told from where you stand: the people and the verb have shifted, and so has any word for when or where.',
       wrong: [w(person, 'report-person'), w(time, /\b(tomorrow|today|yesterday|now|here|next year|last night)\b/.test(time) ? 'report-time' : 'report-tense'), w(order, 'asked-order', 'That’s the word order of a question, and this reports a statement.')],
     }),
   },

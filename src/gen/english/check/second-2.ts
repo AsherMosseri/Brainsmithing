@@ -15,7 +15,7 @@ export const SECOND_2: Readonly<Record<string, readonly [string, string][]>> = {
     The label says => =shouldn’t
     My phone is => =Could
     The bakery opens => =should
-    The safe was => must have
+    the safe was => must have
     The letter was => can’t have
     We got lost => should have
     The path is => =may
@@ -51,7 +51,7 @@ export const SECOND_2: Readonly<Record<string, readonly [string, string][]>> = {
     The bike has => The bike with
     You were on => From the roof,
     The kitten was => a kitten asleep
-    The poster has => a poster with
+    The whale is => a poster with
     The birthday cake => a cake shaped
     The tuba was => tuba in its
     The letters were => old letters tied
@@ -260,7 +260,7 @@ export const SECOND_2: Readonly<Record<string, readonly [string, string][]>> = {
     You admire your => determined
     You liked how => curious
     The old chair => antique
-    want to say => slender
+    kindly that the => slender
     think the plan => bold
     You loved the => aroma
     You’re proud of => cozy
@@ -274,7 +274,7 @@ export const SECOND_2: Readonly<Record<string, readonly [string, string][]>> = {
     You want readers => traditional
     A review praises => brisk
     You’re arguing that => harsh
-    want to describe => spoke up in
+    say who got => started
     A history book => withdrew
     You’re describing a => witty`),
   'en.g.k06': lines(`
@@ -457,7 +457,7 @@ export const SECOND_2: Readonly<Record<string, readonly [string, string][]>> = {
     All the letters => M turned out
     The baker’s son => Diving, though, takes
     In 1911 a => The floor turned
-    Whales sing, and => Each change begins
+    Whales sing, and => A new song
     The town’s first => Twice a week,
     To make a => The softer one
     The letter ends => That question has

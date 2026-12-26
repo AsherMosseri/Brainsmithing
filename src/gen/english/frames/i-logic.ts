@@ -8,7 +8,7 @@ export const I2: readonly EnglishSkill[] = [
   {
     id: 'en.g.i03',
     lesson: {
-      idea: 'A comparison has two sides, and they read best in the same form. “To build a wall is harder than to knock one down.” If the first side is “building”, the second is “knocking”. The words between, like “than” and “as”, are the pivot. Look at what’s just before it, and match that.',
+      idea: 'A comparison has two sides, and they read best in the same form. “To build a wall is harder than to knock one down.” If the first side is “building”, the second is “knocking”. Words like “than” and “as” are the pivot. Ask what’s being compared on the first side, and give the second side the same form.',
       pair: [
         ['Reading it beats hearing about it.', 'Two -ing words.'],
         ['Reading it beats if you hear about it.', 'The second side changed.'],
@@ -208,13 +208,14 @@ export const I2: readonly EnglishSkill[] = [
       ],
     },
     // one fact | another | the first again, as it reads after the second | the second again, as it reads after the first
+    // Read each pair both ways round: “it” or “they” may have only one thing to stand for.
     all: [
-      'the boat leaks|the boat is fast|it leaks|it’s fast', 'the pie looks burned|the pie tastes wonderful|it looks burned|it tastes wonderful', 'the shop is hard to find|the shop has every part you need|it’s hard to find|it has every part you need',
+      'the boat leaks|the boat is fast|it leaks|it’s fast', 'the pie looks burned|the pie tastes wonderful|it looks burned|it tastes wonderful', 'the shop is hard to find|the shop is never closed|it’s hard to find|it’s never closed',
       'the robot is clumsy|the robot is cheap|it’s clumsy|it’s cheap', 'the seats are hard|the music is free', 'the trail is steep|the view is worth it', 'our team lost the final|our team set a new record|we lost the final|we set a new record',
       'the car is thirty years old|the car starts every morning|it’s thirty years old|it starts every morning', 'the singer is often late|the singer never misses a note|they’re often late|they never miss a note', 'the bridge is narrow|the bridge saves an hour|it’s narrow|it saves an hour',
-      'the experiment failed|the experiment taught us a lot|it failed|it taught us a lot', 'the house has no heat|the house has a wonderful porch|it has no heat|it has a wonderful porch', 'the first chapter is slow|the ending will surprise you', 'the tomatoes are tiny|the tomatoes are full of flavor|they’re tiny|they’re full of flavor',
-      'the map is beautiful|the map is half wrong|it’s beautiful|it’s half wrong', 'the phone is thin|the phone is dead by noon|it’s thin|it’s dead by noon', 'the guide is hard to hear|the guide knows every cave|they’re hard to hear|they know every cave', 'the island is tiny|the island has two airports|it’s tiny|it has two airports',
-      'the actor forgets lines|the actor is very funny|they forget lines|they’re very funny', 'the old mill is closed|the old mill still turns its wheel|it’s closed|it still turns its wheel',
+      'the experiment failed|the experiment taught us a lot|it failed|it taught us a lot', 'the house is cold|the house is beautiful|it’s cold|it’s beautiful', 'the first chapter is slow|the ending will surprise you', 'the tomatoes are tiny|the tomatoes are full of flavor|they’re tiny|they’re full of flavor',
+      'the map is beautiful|the map is half wrong|it’s beautiful|it’s half wrong', 'the phone is thin|the phone is dead by noon|it’s thin|it’s dead by noon', 'the guide is hard to hear|the guide knows the whole cave|they’re hard to hear|they know the whole cave', 'the island is tiny|the island has two airports|it’s tiny|it has two airports',
+      'the actor is always nervous|the actor is very funny|they’re always nervous|they’re very funny', 'the old mill is closed|the old mill still turns its wheel|it’s closed|it still turns its wheel',
     ],
     make: ([a, b, a2 = a, b2 = b], tier, r) => {
       const [back, back2, point, point2] = r.pick([0, 1]) ? [a, a2, b, b2] : [b, b2, a, a2], opens = r.pick([true, false]), link = tier === 1 ? 'Although' : r.pick(['Although', 'Even though', 'Though'])

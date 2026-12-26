@@ -219,7 +219,7 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
   'en.g.e05': (b, c, a) => {
     const last = b.split(', ').at(-1)!, w = last.split(' '), beside = /\b(and|or|for|between the two of) $/.test(b)
     const from = w.find((x) => x in MIRROR) ?? '', want = beside ? null : MIRROR[from] ?? MIRROR[w[0].toLowerCase()]
-    if (want) return c === want ? [] : /^(my self|theirselves|\S+selfs|youself)$/.test(c) ? ['no-word'] : /sel(f|ves)$/.test(c) ? ['self-number'] : /^(mine|ours|its|yours)$/.test(c) ? ['case-owner'] : ['self-needed']
+    if (want) return c === want ? [] : /^(my self|theirself|theirselves|\S+selfs|youself)$/.test(c) ? ['no-word'] : /sel(f|ves)$/.test(c) ? ['self-number'] : /^(my|mine|ours|its|yours)$/.test(c) ? ['case-owner'] : ['self-needed']
     return pronoun(/ and $/.test(b) && /^ (found|will|argued|wrote)\b/.test(a) ? 'does' : 'gets', c)
   },
   'en.g.e06': (b, c, a) => {

@@ -56,8 +56,9 @@ export const E2: readonly EnglishSkill[] = [
       return {
         text: gap(before, after), ask: kind === 'o' ? 'Which choice matches the story?' : FITS, key,
         why: kind === 'v' ? `The verb “${verb}” follows, and “${key}” is its subject.` : kind === 'o' ? 'The pronoun receives the action, just as the other name does.' : key === object ? 'In everyday speech, this is what people say after “it’s”.' : `“${cap(key)}” goes with “who” and does the action.`,
+        // “Theirs” could be their guide before “did”, so what stands before a verb is the form that needs a noun.
         wrong: kind === 'b' ? [w(self, 'case-self', selfWhy(self)), w(alone, 'case-owner'), w(own, 'case-owner')]
-          : [kind === 'v' ? w(object, 'case-object', `“${cap(object)}” can’t be the subject of “${verb}”.`) : w(subject, 'case-subject', `That would mean “than ${subject} ${/picked/.test(before) ? 'did' : 'do'}”, and the story says something else.`), w(self, 'case-self', selfWhy(self)), w(alone, 'case-owner')],
+          : [kind === 'v' ? w(object, 'case-object', `“${cap(object)}” can’t be the subject of “${verb}”.`) : w(subject, 'case-subject', `That would mean “than ${subject} ${/picked/.test(before) ? 'did' : 'do'}”, and the story says something else.`), w(self, 'case-self', selfWhy(self)), w(kind === 'v' ? own : alone, 'case-owner')],
       }
     },
   },
@@ -75,19 +76,19 @@ export const E2: readonly EnglishSkill[] = [
       'r|I taught |myself|me/self-needed|mine/case-owner|my self/no-word| to whistle with two fingers.',
       'r|We painted the whole boat by |ourselves|us/self-needed|ours/case-owner|ourselfs/no-word|.',
       'r|The robot switches |itself|themselves/self-number|its/case-owner|itselfs/no-word| off at midnight.',
-      'r|The twins built the raft |themselves|them/self-needed|itself/self-number|theirselves/no-word| last summer.',
+      'r|The twins built the raft |themselves|them/self-needed|theirself/no-word|theirselves/no-word| last summer.',
       'r|Did you cut your hair |yourself|you/self-needed|yours/case-owner|yourselfs/no-word|?',
       'n|Send the photos to Omar or |me|I/case-subject|myself/case-self|mine/case-owner|.',
       'n|My cousin and |I|me/case-object|myself/case-self|mine/case-owner| found a nest in the mailbox.',
       'n|The prize went to Lena and |me|I/case-subject|myself/case-self|mine/case-owner|.',
       'n|Tara and |I|me/case-object|myself/case-self|mine/case-owner| will carry the tent.',
-      'n|Save a slice for |us|we/case-subject|ourselves/case-self|ours/case-owner|, please.',
+      'n|Save a slice for |us|we/case-subject|ourselves/case-self|our/case-owner|, please.',
     ],
     high: [
-      'r|I told |myself|me/self-needed|mine/case-owner|my self/no-word| that the last mile would be flat.',
+      'r|I told |myself|me/self-needed|my/case-owner|my self/no-word| that the last mile would be flat.',
       'r|A glacier grinds down rock but also wears |itself|itselfs/no-word|its/case-owner|themselves/self-number| away.',
       'r|Nobody else was there, so the actors had to applaud |themselves|them/self-needed|itself/self-number|theirselves/no-word|.',
-      'r|If you and the crew finish early, help |yourselves|you/self-needed|yourself/self-number|yourselfs/no-word| to the soup.',
+      'r|If you and the crew finish early, help |yourselves|you/self-needed|yours/case-owner|yourselfs/no-word| to the soup.',
       'r|Although the signs were clear, we got |ourselves|us/self-needed|ours/case-owner|ourself/self-number| lost in ten minutes.',
       'n|If you have questions, ask the stage manager or |me|I/case-subject|myself/case-self|my/case-owner| before Friday.',
       'n|After the show, the director and |I|me/case-object|myself/case-self|mine/case-owner| argued about the ending.',

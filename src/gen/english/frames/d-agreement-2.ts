@@ -60,7 +60,7 @@ export const D2: readonly EnglishSkill[] = [
       idea: 'Some subjects look like many and act as one. Ten dollars can be one price. Three miles can be one walk. A team moves as a unit, and in American English it takes a singular verb. A title is one title, whatever is in it. Ask whether you mean the lump or its parts.',
       pair: [
         ['Ten dollars is a lot for soup.', 'One price.'],
-        ['Ten dollar bills are in the jar.', 'Ten separate bills.'],
+        ['Ten silver dollars are missing.', 'Ten separate coins.'],
       ],
     },
     // number | subject | verb | rest | why: amount, group, title, name, each | the word
@@ -162,7 +162,7 @@ export const D2: readonly EnglishSkill[] = [
       'their|The bakers changed | recipe for the winter.|bakers',
       'their|The students painted | lockers orange.|students',
       'their|The members of the band carry | own speakers.|members',
-      'their|The owners of the company sold | house to pay for it.|owners',
+      'their|The owners of the company sold | own house to pay for it.|owners',
     ],
     high: [
       'its|The airline that lost our bags mailed us | apology.|airline',
@@ -172,9 +172,9 @@ export const D2: readonly EnglishSkill[] = [
       'its|The space agency shares | photographs with anyone who asks.|agency',
       'its|The village council holds | meetings in a barn.|council',
       'its|The newspaper corrected | own headline the next day.|newspaper',
-      'their|The pilots who started the airline sold | cars to buy the first plane.|pilots',
-      'their|The violinists in the orchestra tune | instruments before the doors open.|violinists',
-      'their|The companies on this street share | parking spaces.|companies',
+      'their|The pilots who started the airline sold | own cars to buy the first plane.|pilots',
+      'their|The violinists in the orchestra tune | own instruments before the doors open.|violinists',
+      'their|The companies upstairs share | parking spaces.|companies',
       'their|Both teams wore | old shirts to the final.|teams',
     ],
     make: ([key, before, after, noun]) => ({
