@@ -201,7 +201,7 @@ function algebraForm(prompt: string, a: MathAnswer): string[] {
   const v = judge(a, a.text)
   if (v !== 'right') out.push(`its own answer ${a.text} is ${v}`)
   if (WORD_ANSWERS.has(a.text)) { if (!wordsFor(a).includes(a.text)) out.push(`no button says ${a.text}`); return out }
-  const letters = new Set(a.text.replaceAll(' or ', ' ').match(/[A-Za-z]/g) ?? [])
+  const letters = new Set(a.text.replace(/ or |infinity|log|ln/g, ' ').match(/[A-Za-z]/g) ?? [])
   for (const x of letters) if (!a.letters.includes(x)) out.push(`no key for ${x}`)
   if ((keysFor(a.text)?.length ?? 0) > 60) out.push('too long to type')
   if (a.form === 'factored') for (const f of a.text.match(/\([^()]+\)/g) ?? []) if (splits(f)) out.push(`${f} still factors`)

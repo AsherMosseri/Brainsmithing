@@ -70,9 +70,9 @@ function lineWords(l: PlaneLine, d: Grid, shared: readonly At[]): string {
 }
 function runWords(r: Run, name: string): string {
   if (r.smooth) {
-    const turns = (i: number) => (r.at[i][1] - r.at[i - 1][1]) * (r.at[i + 1][1] - r.at[i][1]) < 0, at = (p: At) => `the grid point ${place(p)}`
-    const end = (e: End, p: At, first: boolean) => (e === 'on' ? (first ? `comes in from past the edge, with an arrow, at ${at(p)}` : `goes on past the edge, with an arrow, at ${at(p)}`) : `${first ? 'starts' : 'ends'} at ${e === 'open' ? 'an open' : 'a filled'} circle ${place(p)}`)
-    return `A smooth curve ${[end(r.ends[0], r.at[0], true), ...r.at.slice(1, -1).map((p, i) => `${turns(i + 1) ? 'turns at' : 'goes through'} ${at(p)}`), end(r.ends[1], r.at.at(-1)!, false)].join('; ')}.`
+    const turns = (i: number) => (r.at[i][1] - r.at[i - 1][1]) * (r.at[i + 1][1] - r.at[i][1]) < 0, at = ([x, y]: At) => `${x ? `${Math.abs(x)} ${x > 0 ? 'right' : 'left'}` : '0 across'} and ${Math.abs(y)} ${y < 0 ? 'down' : 'up'}`
+    const end = (e: End, p: At, first: boolean) => (e === 'on' ? (first ? `comes in from past the edge, with an arrow, at ${at(p)}` : `goes on past the edge, with an arrow, at ${at(p)}`) : `${first ? 'starts' : 'ends'} at ${e === 'open' ? 'an open' : 'a filled'} circle, ${at(p)}`)
+    return `A smooth curve, its places counted in squares from the origin: ${[end(r.ends[0], r.at[0], true), ...r.at.slice(1, -1).map((p, i) => `${turns(i + 1) ? 'turns at' : 'goes through'} ${at(p)}`), end(r.ends[1], r.at.at(-1)!, false)].join('; ')}.`
   }
   const circle = (e: 'dot' | 'open') => (e === 'open' ? 'an open circle' : 'a filled circle'), [first, last] = r.ends
   return `${name} ${[

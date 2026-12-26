@@ -19,7 +19,7 @@ export function falseAlgebra(line: string, p: Problem, all: readonly string[] = 
   const out: string[] = [], found = p.params.frame ? foundIn(all) : null
   for (const piece of pieces(line)) {
     if (!('math' in piece)) continue
-    if (FORMULAS.has(piece.math)) continue
+    if (FORMULAS.has(piece.math) || (/ = /.test(piece.math) && mathOf(p).includes(piece.math))) continue
     const ways = ruled(piece.math, p).map(tryParse)
     if (ways.some((x) => !x)) { out.push(`can't read \`${piece.math}\``); continue }
     if (!ways.some((x) => (x!.k === 'list' ? x!.xs : [x!]).every((y) => y.k !== 'rel' || trueOfMatrices(y, p.math ?? '') || holds(y, p) || fits(y, p, x!) || (found !== null && truthAt(y, found))))) out.push(`a false line: \`${piece.math}\``)
@@ -98,10 +98,10 @@ const mathOf = (p: Problem) => pieces(p.math ?? '').flatMap((x) => ('math' in x 
 function ruled(text: string, p: Problem): string[] {
   const rules = new Map<string, { of: string; is: string }[]>()
   const add = (name: string, of: string, is: string) => rules.set(name, [...(rules.get(name) ?? []), { of, is }])
-  for (const m of mathOf(p)) { const d = /^([a-z])\(([a-z])\) = (.+)$/.exec(m); if (d && d[3].includes(d[2])) add(d[1], d[2], d[3]) }
+  for (const m of mathOf(p)) { const d = /^([a-z])\(([a-z])\) = (.+)$/.exec(m); if (d && d[3].includes(d[2]) && !d[3].includes(`${d[1]}(`)) add(d[1], d[2], d[3]) }
   // A sequence shown by its first terms has a rule too.
-  const seq = /(−?\d+), (−?\d+)(?:, −?\d+)+, …/.exec(p.prompt)?.slice(1).map((t) => Number(t.replace('−', '-')))
-  if (seq) add('a', 'n', `${seq[1] - seq[0]}n + ${2 * seq[0] - seq[1]}`.replace('+ -', '− ').replace('-', '−'))
+  const seq = /(−?\d+), (−?\d+), (−?\d+)(?:, −?\d+)*, …/.exec(p.prompt)?.slice(1).map((t) => Number(t.replace('−', '-')))
+  if (seq && seq[2] - seq[1] === seq[1] - seq[0]) add('a', 'n', `${seq[1] - seq[0]}n + ${2 * seq[0] - seq[1]}`.replace('+ -', '− ').replace('-', '−'))
   if (p.answer.kind === 'math' && !WORD_ANSWERS.has(p.answer.text) && p.prompt.includes('a(n)') && !rules.has('a')) add('a', 'n', p.answer.text.replace(/^.* = /, ''))
   const most = Math.max(1, ...[...rules.values()].map((v) => v.length))
   return Array.from({ length: most }, (_, i) => [...rules].reduce((s, [name, all]) => {
@@ -152,7 +152,7 @@ function fits(x: Ex & { k: 'rel' }, p: Problem, whole: Ex): boolean {
   }
   if (x.xs.every(isNumber)) return x.ops.every((o, i) => trueAt(`${write(x.xs[i])} ${o} ${write(x.xs[i + 1])}`, 0n))
   if (known.some((y) => sameRegion(x, y))) return true
-  if (a.kind === 'math' && (a.form === 'interval' || a.form === 'interval-any')) return allows(x, whole, a.text, a.letters[0])
+  if (a.kind === 'math' && ['interval', 'interval-any', 'between', 'span'].includes(a.form)) return allows(x, whole, a.text, a.letters[0])
   // Working toward a number line to pick: true at the same numbers as the inequality in the question.
   if (a.kind === 'choice') return given.some((y) => ACROSS.every((v) => trueOf(x, v) === trueOf(y, v)))
   return false
