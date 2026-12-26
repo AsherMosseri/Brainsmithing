@@ -6,7 +6,7 @@
 import type { At, Grid, Plot, Run } from '../../../../diagram/types.ts'
 import { frac, fromDec, scaled, type Dec, type Frac } from '../../build.ts'
 import { poly } from '../../alg/write.ts'
-import { rounded, settled, type R } from '../geo/kit.ts'
+import { rounded, settled, solveLine as lineSolved, type R } from '../geo/kit.ts'
 import { m, N, neg } from '../parts.ts'
 
 export type P = readonly number[]
@@ -24,6 +24,10 @@ export const less = (a: number | string, b: number): string => `${typeof a === '
 export const and = (c: number): string => (c ? ` ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : '')
 /** "x − 3", "x + 2", "x". */
 export const shift = (h: number, v = 'x'): string => `${v}${and(-h)}`
+/** Solving ax + b = cx + d, one move a line, with an x that can be a fraction. */
+export const solveLine = (a: number, b: number, c: number, d: number, x: number | Frac): string[] => lineSolved(a, b, c, d, x as number)
+/** "7 − 5": a number with adding c undone. */
+export const undone = (x: number, c: number): string => `${N(x)} ${c < 0 ? '+' : '−'} ${Math.abs(c)}`
 export const some = <T,>(r: R, k: number, xs: readonly T[]): T[] => r.shuffle(xs).slice(0, k)
 export const range = (lo: number, hi: number): number[] => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)
 /** A whole number to a whole power. */

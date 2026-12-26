@@ -6,11 +6,12 @@
 import type { At, Diagram, Figure, FigureAngle, FigureSide, Grid } from '../../../../diagram/types.ts'
 import { picture } from '../../../../diagram/draw.ts'
 import { askedAs } from '../../../../diagram/say.ts'
-import { cutOff, fcmp } from '../../../frac.ts'
+import { cutOff, fcmp, feq } from '../../../frac.ts'
 import { add, cmp, mul, sub } from '../../../dec.ts'
+import { sameAnswer } from '../../alg/judge.ts'
 import type { MathForm } from '../../alg/types.ts'
 import { neg, sum } from '../../alg/write.ts'
-import { D, scaled, type Dec, type Option } from '../../build.ts'
+import { D, scaled, valueOf, type Dec, type Option } from '../../build.ts'
 import type { FullMaker } from '../../late.ts'
 import type { Rng } from '../../../../engine/rng.ts'
 import { algebra, drawn, end, frac, fraction, m, mistake, N, num, pick, say, slip, spot, until, yesNo, type Frac, type Problem, type Slip, type Tier } from '../parts.ts'
@@ -47,6 +48,8 @@ export interface Way {
   tells?: true
   /** A situation and then a question, laid out as a story is. It can be longer than other prompts. */
   told?: true
+  /** Made again when one of its slips would give the right answer, so that no wrong way of working passes for the right one. A pattern names the notes that may: the ones for a move this problem doesn't have. */
+  apart?: true | RegExp
   steps(v: Vals, p: Problem): string[]
   slips?(v: Vals, p: Problem): Wrong[]
 }
@@ -63,6 +66,13 @@ const toRound = (p: Problem, raw: Dec, places: number): Problem => (p.answer.kin
 /** Numbers in digits and, where a question tells a story, in words: "flipped three times". */
 const COUNTS = /\d+(?:\.\d+)?|\b(?:twice|two|three|four|five|six|seven|eight|nine|ten|at (?:least|most) \w+|exactly \w+)\b/gi
 
+/** Whether one of a problem's slips gives its right answer. */
+function fooled(w: Way, p: Problem): boolean {
+  const a = p.answer, v = valueOf(p), fine = (note: string) => w.apart instanceof RegExp && w.apart.test(note)
+  const right = (x: Wrong[0]): boolean => (a.kind === 'math' ? sameAnswer(a, a.text, typeof x === 'string' ? x : N(x as number | Frac)) : v !== null && typeof x !== 'string' && !Array.isArray(x) && !(typeof x === 'number' && !Number.isInteger(x)) && feq(slip(x as number | Dec | Frac, '').value, v))
+  return (w.slips?.(p.params as unknown as Vals, p) ?? []).some(([x, note]) => !fine(note) && right(x))
+}
+
 export function skill(id: string, when: string, idea: string, ways: readonly Way[]): FullMaker {
   const wayOf = (p: Problem) => ways.find((w) => w.kind === p.params.kind)!, vals = (p: Problem) => p.params as unknown as Vals
   const wrong = (p: Problem) => wayOf(p).slips?.(vals(p), p) ?? []
@@ -75,7 +85,7 @@ export function skill(id: string, when: string, idea: string, ways: readonly Way
       const here = ways.filter((w) => w.at[tier - 1]), total = here.reduce((s, w) => s + w.at[tier - 1], 0)
       let k = r.int(1, total)
       const w = here.find((x) => (k -= x.at[tier - 1]) <= 0)!
-      return build(id, tier, w, until(() => { const a = w.make(r, tier); return w.tight && a.fig && picture(a.fig).crowded.length ? null : a }), r)
+      return until(() => { const a = w.make(r, tier); if (w.tight && a.fig && picture(a.fig).crowded.length) return null; const p = build(id, tier, w, a, r); return w.apart && fooled(w, p) ? null : p })
     },
     steps(p) { const lines = wayOf(p).steps(vals(p), p); return lines.map((t, i) => (i === lines.length - 1 ? end(t, p) : say(t))) },
     slips: (p): Slip[] => (p.answer.kind === 'math' ? [] : wrong(p).flatMap(([v, note]) => (typeof v === 'string' ? [] : Array.isArray(v) ? [{ ...slip(v[0], note), up: frac(v[1]) }] : typeof v === 'number' && !Number.isInteger(v) ? [] : [slip(v, note)]))),

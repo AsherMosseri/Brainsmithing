@@ -2,7 +2,7 @@
 // another, one that undoes another, and what may go into one.
 
 import {
-  and, at, choice, fn, frac, gcd, grid, m, N, neg, poly, pt, putIn, plus, S, shift, signed, skill, str, times, until,
+  and, at, choice, fn, frac, gcd, grid, m, N, neg, poly, pt, putIn, plus, S, shift, signed, skill, str, times, undone, until,
   type FullMaker, type P, type R, type Vals, type Wrong,
 } from './kit.ts'
 
@@ -24,15 +24,15 @@ const opSlips = (o: Op, a: number, b: number): Wrong[] => [
   ...(o === '−' ? [[b - a, 'That’s the second less the first. Keep them in the order they’re written.'] as Wrong] : []), ...(o === '·' ? [[a + b, 'The dot means multiply.'] as Wrong] : [[a * b, `The sign between them says ${o === '+' ? 'add' : 'subtract'}, not multiply.`] as Wrong]),
   [a, `That’s only f. ${o === '·' ? 'Multiply it by' : o === '+' ? 'Add' : 'Take away'} what g gives.`], [b, 'That’s only g. f’s value is needed too.'],
 ]
+/** Money in and money out. A fourth is told another way: a hose, and a leak that started before it. */
 const MADE: readonly (readonly [string, string, string, string])[] = [
-  ['A bake sale takes in', 'dollars from x cookies and spends', 'dollars making them', 'the profit'], ['A car wash takes in', 'dollars from x cars and spends', 'dollars on supplies', 'the profit'],
-  ['A band takes in', 'dollars from x shirts and spends', 'dollars having them printed', 'the profit'], ['After x minutes, a hose has put in', 'gallons and a leak has let out', 'gallons', 'the water gained'],
-]
+  ['A bake sale takes in', 'dollars from x pies and spends', 'dollars making them', 'the profit'], ['A car wash takes in', 'dollars from x cars and spends', 'dollars on supplies', 'the profit'],
+  ['A band takes in', 'dollars from x shirts and spends', 'dollars having them printed', 'the profit'],]
 
 const S1205 = skill('ma.s12.05', 'Making one function out of two, by adding, subtracting or multiplying what they give.',
   '`(f + g)(x)` means f’s value plus g’s value, at the same x. It’s the same with − and ·. To get one rule for both, put each rule in parentheses first. A minus sign then reaches every term of the second one. A product takes every term of one times every term of the other.', [
     {
-      kind: 'one x', at: [6, 0, 0],
+      kind: 'one x', at: [6, 0, 0], apart: true,
       make(r) {
         const o = r.pick(OPS), f = line(r), g = r.bool() ? [1, 0, signed(r, 0, 9)] : line(r), x = signed(r, 1, 4, 0.35), a = at(f, x), b = at(g, x)
         return { q: `If ${fn('f', f)} and ${fn('g', g)}, what is ${m(`(f ${o} g)(${N(x)})`)}?`, v: { o, f: keep(f), g: keep(g), x, a, b } as unknown as Vals, num: work(o, a, b) }
@@ -41,7 +41,7 @@ const S1205 = skill('ma.s12.05', 'Making one function out of two, by adding, sub
       slips: (v, p) => opSlips(str(p, 'o') as Op, v.a, v.b),
     },
     {
-      kind: 'table', at: [4, 0, 0],
+      kind: 'table', at: [4, 0, 0], apart: true,
       make(r) {
         const o = r.pick(OPS), xs = [0, 1, 2, 3, 4], [f, g] = [0, 1].map(() => r.shuffle([-6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]).slice(0, 5)), i = r.int(0, 4), a = f[i], b = g[i]
         return { q: `Use the table. What is ${m(`(f ${o} g)(${i})`)}?`, v: { o, i, a, b } as unknown as Vals, num: work(o, a, b), fig: { kind: 'table', rows: [{ name: 'x', cells: xs.map(N) }, { name: 'f', cells: f.map(N) }, { name: 'g', cells: g.map(N) }] } }
@@ -55,13 +55,13 @@ const S1205 = skill('ma.s12.05', 'Making one function out of two, by adding, sub
       slips(_, p) { const f = got(p, 'f'), g = got(p, 'g'), first = g.map((c, i) => (i ? -c + 0 : c)); return [[poly(plus(f, first, -1)), 'The minus sign goes with every term of g, not only its first.'], [poly(plus(g, f, -1)), 'That’s g minus f. The order matters.'], [poly(plus(f, g)), 'That adds them. The question takes g away.']] },
     },
     {
-      kind: 'multiply', at: [0, 4, 0],
+      kind: 'multiply', at: [0, 4, 0], apart: true,
       make(r) { const f = line(r), g = line(r); return { q: `If ${fn('f', f)} and ${fn('g', g)}, what is ${m('(f·g)(x)')} in simplest form?`, v: { f: keep(f), g: keep(g) } as unknown as Vals, text: poly(times(f, g)), form: 'simplest', letters: 'x' } },
       steps(_, p) { const f = got(p, 'f'), g = got(p, 'g'), t = times(f, g), mid = [f[0] * g[1], f[1] * g[0]]; return [`Multiply the two rules: ${m(`(${poly(f)})(${poly(g)})`)}.`, `Every term of f times every term of g: ${m(`${poly([t[0], mid[0], 0])}${signsOn([mid[1], t[2]])}`)}.`, `Put the two middle terms together: ${m(poly(t))}`] },
       slips(_, p) { const f = got(p, 'f'), g = got(p, 'g'), t = times(f, g); return [[poly([t[0], 0, t[2]]), 'That leaves out the two middle products: each first term times the other’s last.'], [poly(plus(f, g)), 'That adds them. The dot means multiply.'], [poly(composed(f, g)), 'That puts g inside f. Here the two rules are multiplied.']] },
     },
     {
-      kind: 'graph', at: [0, 4, 0],
+      kind: 'graph', at: [0, 4, 0], apart: true,
       make(r) {
         const o = r.pick(OPS), [p, q, x] = until(() => {
           const one = (): [number, number] => [r.pick([-2, -1, 1, 2]), r.int(-2, 2)], p = one(), q = one(), x = signed(r, 1, 3), a = at(p, x), b = at(q, x)
@@ -75,7 +75,7 @@ const S1205 = skill('ma.s12.05', 'Making one function out of two, by adding, sub
       steps: (v, p) => [`Find each line’s height where x is ${N(v.x)}: f is at ${N(v.a)}, and g is at ${N(v.b)}.`, `Then f ${DO[str(p, 'o') as Op]} g: ${opLine(str(p, 'o') as Op, v.a, v.b)}`], slips: (v, p) => opSlips(str(p, 'o') as Op, v.a, v.b),
     },
     {
-      kind: 'divide', at: [0, 0, 4],
+      kind: 'divide', at: [0, 0, 4], apart: true,
       make(r) {
         const g = r.bool() ? [r.int(2, 4), 0] : [1, 0], z = signed(r, 1, 8), f = line(r), two = r.bool(0.6), z2 = until(() => { const w = signed(r, 1, 8); return w !== z ? w : null }), rule = two ? times([1, -z], [1, -z2]) : [g[0], -g[0] * z]
         return two ? { q: `If ${fn('f', f)} and ${fn('g', rule)}, what x-values aren’t in the domain of ${m('(f/g)(x)')}? List every one.`, v: { z, z2, two: 1, f0: -f[1] / f[0], g: keep(rule) } as unknown as Vals, text: [z, z2].sort((a, b) => a - b).map(N).join(', '), form: 'set', letters: 'x' }
@@ -87,7 +87,8 @@ const S1205 = skill('ma.s12.05', 'Making one function out of two, by adding, sub
     {
       kind: 'make one', at: [0, 0, 5], told: true,
       make(r) {
-        const i = r.int(0, MADE.length - 1), [a, b, c, what] = MADE[i], hose = i === 3, k = r.int(4, 15), j = r.int(1, k - 2), s = hose ? r.int(2, 9) : r.int(10, 80), f = [k, 0], g = [j, s]
+        const i = r.int(0, MADE.length), hose = i === MADE.length, [a, b, c, what] = MADE[i] ?? [], k = r.int(4, 15), j = r.int(1, k - 2), s = hose ? r.int(2, 9) : r.int(10, 80), f = [k, 0], g = [j, s]
+        if (hose) return { q: `A tank had leaked ${s} gallons before a hose went on. After x more minutes, the hose has put in ${m(`f(x) = ${poly(f)}`)} gallons, and in all the leak has let out ${m(`g(x) = ${poly(g)}`)} gallons. What expression in x, as simple as you can make it, gives the water gained since the leak began?`, v: { i, k, j, s }, text: poly([k - j, -s]), form: 'any', letters: 'x' }
         return { q: `${a} ${m(`f(x) = ${poly(f)}`)} ${b} ${m(`g(x) = ${poly(g)}`)} ${c}. What expression in x, as simple as you can make it, gives ${what}?`, v: { i, k, j, s }, text: poly([k - j, -s]), form: 'any', letters: 'x' }
       },
       steps: (v) => [`${v.i === 3 ? 'What’s gained is what goes in less what leaks out' : 'Profit is what comes in less what’s spent'}: ${m('f(x) − g(x)')}.`, `g is taken away whole, so it goes in parentheses: ${m(`${v.k}x − (${poly([v.j, v.s])})`)}.`, `The minus sign reaches both of its terms: ${m(`${v.k}x − ${v.j === 1 ? '' : v.j}x − ${v.s} = ${poly([v.k - v.j, -v.s])}`)}`],
@@ -110,7 +111,7 @@ const OFFS = [[10, 20], [5, 10], [15, 20], [20, 25], [10, 25], [5, 40], [20, 10]
 const S1206 = skill('ma.s12.06', 'Doing one function and then another, as one step.',
   'In `f(g(x))`, start inside. g works first, and what it gives goes into f. That’s one after the other, not multiplying. The order usually matters, as it does with socks and shoes. For one rule, put g’s whole rule wherever f has an x.', [
     {
-      kind: 'inside first', at: [6, 0, 0],
+      kind: 'inside first', at: [6, 0, 0], apart: true,
       make(r) {
         const f = line(r), g = r.bool() ? [1, 0, signed(r, 1, 6)] : line(r), swap = r.bool(), x = signed(r, 1, 4, 0.4), [a, b] = swap ? [g, f] : [f, g], mid = at(b, x), out = at(a, mid)
         return Math.abs(out) > 200 ? this.make!(r, 1) : { q: `If ${fn('f', f)} and ${fn('g', g)}, what is ${m(swap ? `g(f(${N(x)}))` : `f(g(${N(x)}))`)}?`, v: { f: keep(f), g: keep(g), swap: Number(swap), x, mid, out, other: at(b, at(a, x)), by: at(a, x) * mid } as unknown as Vals, num: out }
@@ -119,7 +120,7 @@ const S1206 = skill('ma.s12.06', 'Doing one function and then another, as one st
       slips(v) { const [a, b] = v.swap ? ['g', 'f'] : ['f', 'g']; return [[v.other, `That does ${a} first. Start with the one inside, ${b}.`], [v.by, 'One function goes inside the other. They aren’t multiplied.'], [v.mid, `That’s what ${b} gives. It still has to go into ${a}.`]] },
     },
     {
-      kind: 'table', at: [4, 3, 0],
+      kind: 'table', at: [4, 3, 0], apart: true,
       make(r, tier) {
         const xs = [0, 1, 2, 3, 4], [f, g, i, swap] = until(() => { const f = r.shuffle(xs), g = r.shuffle(xs), i = r.int(0, 4), swap = r.bool(), [a, b] = swap ? [g, f] : [f, g]; return a[b[i]] !== b[a[i]] && a[b[i]] !== b[i] && b[i] !== i ? [f, g, i, swap] : null })
         const [a, b, n1, n2] = swap ? [g, f, 'g', 'f'] : [f, g, 'f', 'g'], twice = tier === 2 && r.bool()
@@ -130,7 +131,7 @@ const S1206 = skill('ma.s12.06', 'Doing one function and then another, as one st
       slips(v, p) { const [a, b] = [str(p, 'a'), str(p, 'b')]; return [[v.mid, `That’s only the inside, what ${b} gives. Look that number up again.`], [v.other, `That starts with ${a}. The one inside goes first.`], [v.direct, `That’s ${a} at ${v.i}. What goes into ${a} is what ${b} gives.`], ...(v.end < 0 ? [] : [[v.out, 'There’s one more step: the outermost function.'] as Wrong])] },
     },
     {
-      kind: 'one rule', at: [0, 6, 0],
+      kind: 'one rule', at: [0, 6, 0], apart: true,
       make(r) {
         const square = r.bool(0.4), f = square ? [1, r.pick([0, signed(r, 1, 5)]), signed(r, 1, 9)] : line(r), g = square ? [1, signed(r, 1, 6)] : r.bool() ? [signed(r, 1, 3), 0, signed(r, 1, 7)] : line(r), t = composed(f, g)
         return { q: `If ${fn('f', f)} and ${fn('g', g)}, what is ${m('f(g(x))')} in simplest form?`, v: { f: keep(f), g: keep(g) } as unknown as Vals, text: poly(t), form: 'simplest', letters: 'x' }
@@ -152,12 +153,12 @@ const S1206 = skill('ma.s12.06', 'Doing one function and then another, as one st
       steps: (v, p) => [`Think of putting in a number for x. What’s worked out first is ${m(PIECES[v.i][0])}, so that’s g.`, `What’s done to it after that is ${m(PIECES[v.i][1])}, so that’s f.`, `That’s ${choice(p)}`],
     },
     {
-      kind: 'work back', at: [0, 0, 4],
+      kind: 'work back', at: [0, 0, 4], apart: true,
       make(r) {
         const [f, g, x] = until(() => { const f = [r.int(2, 6), signed(r, 1, 9)], g = [r.int(2, 6), signed(r, 1, 9)], x = signed(r, 1, 9, 0.35); return at(f, at(g, x)) !== 0 && Math.abs(at(f, at(g, x))) < 200 ? [f, g, x] : null }), mid = at(g, x), out = at(f, mid)
         return { q: `If ${fn('f', f)} and ${fn('g', g)}, for what x is ${m(`f(g(x)) = ${N(out)}`)}?`, v: { f: keep(f), g: keep(g), x, mid, out, other: (out - g[1]) / g[0] } as unknown as Vals, num: x }
       },
-      steps(v, p) { const f = got(p, 'f'), g = got(p, 'g'), undo = (c: P, x: number) => `${c[1] < 0 ? `add ${-c[1]}` : `take away ${c[1]}`}, then divide by ${c[0]}, and it’s ${N(x)}` ; return [`Work back from the outside. f gave ${N(v.out)}, so what went into f comes from undoing it: ${undo(f, v.mid)}.`, `So g gave ${N(v.mid)}.`, `Undo g the same way: ${undo(g, v.x)}`] },
+      steps(v, p) { const f = got(p, 'f'), g = got(p, 'g'); return [`Work back from the outside. f gave ${N(v.out)}. Undo f: ${undone(v.out, f[1])} = ${N(v.out - f[1])}.`, `${N(v.out - f[1])} ÷ ${f[0]} = ${N(v.mid)}, so g gave ${N(v.mid)}.`, `Undo g: ${undone(v.mid, g[1])} = ${N(v.mid - g[1])}.`, `${N(v.mid - g[1])} ÷ ${g[0]} = ${N(v.x)}`] },
       slips: (v) => [[v.mid, 'That’s what g gives. Undo g as well, to get back to x.'], [v.other, 'Undo the outside one first. f was the last to work.'], [v.out, 'That’s what comes out. The question asks what went in.']],
     },
     {
@@ -177,6 +178,11 @@ function frac100(c: number) { return { n: BigInt(c), s: 2 } }
 /** (x − b)/a, as it's usually written: "(x + 7)/3", "x/3", "x − 4", "(1/2)x"... */
 const back = (a: number, b: number): string => { const top = `x${and(-b)}`; return a === 1 ? top : a === -1 ? `−x${and(b)}` : a < 0 ? `${b ? `(${b < 0 ? `−${-b} − x` : `${b} − x`})` : '−x'}/${-a}` : `${b ? `(${top})` : 'x'}/${a}` }
 
+/** Whether three places in a row on a graph are on one line, so that it doesn't turn at the middle one. */
+const straight = (ps: readonly (readonly [number, number])[]): boolean => ps.slice(2).some(([x, y], i) => { const [[a, b], [c, d]] = [ps[i], ps[i + 1]]; return (c - a) * (y - b) === (d - b) * (x - a) })
+/** The height of a graph in straight pieces, or nothing past its ends. */
+const fAt = (ps: readonly (readonly [number, number])[], x: number): number | null => { const i = ps.findIndex(([u], k) => k > 0 && x >= ps[k - 1][0] && x <= u); if (i < 0) return null; const [[a, b], [c, d]] = [ps[i - 1], ps[i]]; return b + ((d - b) * (x - a)) / (c - a) }
+
 const S1207 = skill('ma.s12.07', 'Working a function backward: from what came out to what went in.',
   '`f^(−1)` undoes f. If f takes 3 to 8, `f^(−1)` takes 8 back to 3. So its graph has every point with the two numbers swapped. To find its rule, undo f’s steps from the end. The last thing done is the first undone. The −1 here isn’t an exponent.', [
     {
@@ -192,7 +198,7 @@ const S1207 = skill('ma.s12.07', 'Working a function backward: from what came ou
     {
       kind: 'graph', at: [3, 3, 0],
       make(r) {
-        const [ps, i] = until(() => { const ys = r.shuffle([-4, -3, -2, -1, 0, 1, 2, 3, 4]).slice(0, 4).sort((a, b) => a - b), xs = r.shuffle([-4, -3, -2, -1, 0, 1, 2, 3, 4]).slice(0, 4).sort((a, b) => a - b), down = r.bool(), ps = xs.map((x, k): [number, number] => [x, down ? ys[3 - k] : ys[k]]), i = r.int(0, 3); return ps[i][0] !== ps[i][1] && ps.every(([x], k) => !k || x > ps[k - 1][0]) ? [ps, i] : null })
+        const [ps, i] = until(() => { const ys = r.shuffle([-4, -3, -2, -1, 0, 1, 2, 3, 4]).slice(0, 4).sort((a, b) => a - b), xs = r.shuffle([-4, -3, -2, -1, 0, 1, 2, 3, 4]).slice(0, 4).sort((a, b) => a - b), down = r.bool(), ps = xs.map((x, k): [number, number] => [x, down ? ys[3 - k] : ys[k]]), i = r.int(0, 3); return ps[i][0] !== ps[i][1] && ps.every(([x], k) => !k || x > ps[k - 1][0]) && !straight(ps) && fAt(ps, ps[i][1]) !== ps[i][0] ? [ps, i] : null })
         const h = ps.find(([x]) => x === ps[i][1])?.[1]
         return { q: `This is the graph of f. What is ${m(`f^(−1)(${N(ps[i][1])})`)}?`, v: { x: ps[i][0], y: ps[i][1], wrong: h ?? 99 }, num: ps[i][0], fig: grid({ runs: [{ at: ps, ends: ['dot', 'dot'] }] }, { kind: 'grid', x: [-5, 5], y: [-5, 5] }) }
       },
@@ -225,9 +231,11 @@ const S1207 = skill('ma.s12.07', 'Working a function backward: from what came ou
       slips: (v) => (v.up ? [[`√x${and(-v.b)}`, `The ${Math.abs(v.b)} was put on last, so it comes off first, before the root.`], [`√(x${and(v.b)})`, `Undo ${v.b < 0 ? 'taking away by adding' : 'adding by taking away'}.`], [`−√(x${and(-v.b)})`, 'What went into f was 0 or more, so the root is the positive one.']] : [[`(x${and(-v.b)})^2`, 'The root was taken last, so square first. Then deal with the number.'], [`x^2${and(v.b)}`, `Undo ${v.b < 0 ? 'taking away by adding' : 'adding by taking away'}.`]]),
     },
     {
-      kind: 'no rule needed', at: [0, 0, 4],
+      kind: 'no rule needed', at: [0, 0, 4], apart: true,
       make(r) {
         const x = r.int(-2, 3), a = r.int(1, 3), b = r.int(1, 6), three = r.bool(0.6), y = three ? a * x ** 3 + b * x : 0, k = signed(r, 0, 9), base = r.int(2, 3), e = r.int(1, 4)
+        // An input that is also the answer would be right for someone who does nothing.
+        if (three ? y + k === x : base ** e + k === e) return this.make!(r, 3)
         return three ? { q: `If ${m(`f(x) = ${poly([a, 0, b, k])}`)}, what is ${m(`f^(−1)(${N(y + k)})`)}?`, v: { x, y: y + k, a, b, k, three: 1 }, num: x } : { q: `If ${m(`f(x) = ${base}^x${and(k)}`)}, what is ${m(`f^(−1)(${N(base ** e + k)})`)}?`, v: { x: e, y: base ** e + k, a: base, k, b: 0, three: 0 }, num: e }
       },
       steps: (v) => ['There’s no need for the inverse’s rule. It asks which x gives that value.', `So look for an x where f comes to ${N(v.y)}. Try small whole numbers.`, `${v.three ? m(`${putIn([v.a, 0, v.b, v.k], v.x)} = ${N(v.y)}`) : m(`${v.a}^${v.x}${and(v.k)} = ${N(v.y)}`)}, so the answer is ${N(v.x)}`],
@@ -240,7 +248,9 @@ const S1207 = skill('ma.s12.07', 'Working a function backward: from what came ou
         const g = yes ? right : wrong, out = yes ? frac(x) : off === 0 ? frac(y - a * b, a) : off === 1 ? frac(y + b, a) : frac(a * y - b)
         return !yes && out.p === BigInt(x) * out.q ? this.make!(r, 3) : { q: `Are ${fn('f', [a, b])} and ${m(`g(x) = ${g}`)} inverses of each other?`, v: { a, b, x, y, yesno: Number(yes), out: N(out) } as unknown as Vals, yes }
       },
-      steps: (v, p) => ['Try a number. If they’re inverses, g takes what f gives back to where it started.', `f takes ${v.x} to ${m(`${v.a}(${v.x})${and(v.b)} = ${N(v.y)}`)}.`, `g takes ${N(v.y)} to ${m(str(p, 'out'))}.`, v.yesno ? `It’s back at ${v.x}, and undoing f’s steps in order gives g’s rule. So yes, they are.` : `That isn’t ${v.x}, so no, they aren’t.`],
+      steps: (v, p) => (v.yesno
+        ? [`Undo f’s steps from the end. f multiplies by ${v.a}, then ${v.b < 0 ? `takes away ${-v.b}` : `adds ${v.b}`}.`, `So ${v.b < 0 ? `add ${-v.b}` : `take away ${v.b}`}, then divide by ${v.a}: ${m(`(x${and(-v.b)})/${v.a}`)}.`, ...(v.b % v.a === 0 ? [`Dividing each part by ${v.a}, that’s ${m(`x/${v.a}${and(-v.b / v.a)}`)}.`] : []), 'That’s g’s rule. So yes, they are.']
+        : ['Try a number. If they’re inverses, g takes what f gives back to where it started.', `f takes ${v.x} to ${m(`${v.a}(${v.x})${and(v.b)} = ${N(v.y)}`)}.`, `g takes ${N(v.y)} to ${m(str(p, 'out'))}, not back to ${v.x}.`, 'One number that doesn’t come back is enough to say no.']),
     },
   ])
 
@@ -259,13 +269,13 @@ const S1208 = skill('ma.s12.08', 'Finding which numbers a function can’t take.
       slips: (v) => [[-v.z, 'Check the sign: put it in, and see whether the bottom comes to 0.'], ...(v.t !== 99 ? [[v.t, 'That makes the top 0, and 0 on top is fine. It’s the bottom that can’t be 0.'] as Wrong] : []), [0, 'It’s fine for x to be 0. It’s the whole bottom that can’t be.'], [v.a * v.z, `That’s what ${m(`${v.a}x`)} has to be. Divide by ${v.a}.`]],
     },
     {
-      kind: 'root', at: [5, 4, 0],
+      kind: 'root', at: [5, 4, 0], apart: true,
       make(r, tier) { const a = tier === 1 ? r.pick([1, 1, 2, 3]) : r.pick([-1, -2, -3, -4, 2, 5]), z = signed(r, 0, 9); return { q: `What is the domain of ${m(`f(x) = √${a === 1 && !z ? 'x' : `(${a < 0 ? `${z ? `${N(-a * z)} − ` : '−'}${a === -1 ? '' : -a}x` : poly([a, -a * z])})`}`)}? Answer as an inequality, or say all real numbers.`, v: { a, z }, text: ray(a, z), form: 'interval-any', letters: 'x' } },
       steps(v) { const inside = v.a < 0 ? `${v.z ? `${N(-v.a * v.z)} − ` : '−'}${v.a === -1 ? '' : -v.a}x` : poly([v.a, -v.a * v.z]), k = -v.a * v.z; return ['A square root needs 0 or more under it.', ...(inside === 'x' ? [] : [`So solve ${m(`${inside} ≥ 0`)}.`]), ...(k && v.a !== 1 ? [`${k > 0 ? `Take ${k} from` : `Add ${-k} to`} both sides: ${m(`${term1(v.a)} ≥ ${N(-k)}`)}.`] : []), v.a === 1 ? `${k ? `${k > 0 ? `Take ${k} from` : `Add ${-k} to`} both sides: ` : 'So '}${m(ray(v.a, v.z))}` : `Divide by ${N(v.a)}${v.a < 0 ? '. That’s a negative, so ≥ turns into ≤' : ''}: ${m(ray(v.a, v.z))}`] },
       slips: (v) => [[ray(-v.a, v.z), v.a < 0 ? 'Dividing by a negative turns the sign around.' : 'Check a number on each side, to see which one has a square root.'], [`x ${v.a > 0 ? '>' : '<'} ${N(v.z)}`, `At ${N(v.z)} it’s the root of 0, and that’s fine: it’s 0.`], [ray(v.a, -v.z), 'Check the sign: put your end number in, and see whether it’s 0 under the root.'], ['x ≥ 0', 'It’s everything under the root that has to be 0 or more, not x alone.'], ['all real numbers', 'Try a number that makes what’s under the root negative.']],
     },
     {
-      kind: 'two numbers', at: [0, 5, 0],
+      kind: 'two numbers', at: [0, 5, 0], apart: true,
       make(r) { const [p, q] = until(() => { const p = signed(r, 1, 8), q = signed(r, 1, 8); return p < q ? [p, q] : null }), t = until(() => { const t = signed(r, 1, 9); return t !== p && t !== q ? t : null }), top = r.bool() ? `(${shift(t)})` : N(r.int(1, 9)); return { q: `What values of x are not in the domain of ${m(`f(x) = ${top}/(${poly(times([1, -p], [1, -q]))})`)}? List every one.`, v: { p, q, t: top.startsWith('(') ? t : 99 }, text: `${N(p)}, ${N(q)}`, form: 'set', letters: 'x' } },
       steps: (v) => ['The bottom can’t be 0, so find where it is. Factor it first.', `Two numbers that multiply to ${N(v.p * v.q)} and add to ${N(-(v.p + v.q))} are ${N(-v.p)} and ${N(-v.q)}: ${m(`(${shift(v.p)})(${shift(v.q)})`)}.`, `Each factor is 0 at one x: ${m(`${N(v.p)}, ${N(v.q)}`)}`],
       slips: (v) => [[`${N(-v.q)}, ${N(-v.p)}`, 'Check the signs: a factor is 0 where x cancels its number.'], [N(v.p), 'There are two factors, and each is 0 somewhere.'], [N(v.q), 'There are two factors, and each is 0 somewhere.'], ...(v.t !== 99 ? [[[v.p, v.q, v.t].sort((a, b) => a - b).map(N).join(', '), `Leave out ${N(v.t)}. It makes only the top 0, and that’s fine.`] as Wrong] : [])],

@@ -42,7 +42,7 @@ const per = (time: string): string => `${time === 'hour' ? 'an' : 'a'} ${time}`
 const S1201 = skill('ma.s12.01', 'How fast something changes, on average, between two points.',
   'Find how much the function’s value changes. Divide by how much x changes. That’s the slope of the straight line between the two points. The function can speed up, slow down or turn around in between. The average doesn’t show that.', [
     {
-      kind: 'values', at: [5, 0, 0],
+      kind: 'values', at: [5, 0, 0], apart: true,
       make(r) {
         const p = r.int(-3, 6), q = p + r.int(2, 6), k = signed(r, 2, 9, 0.4), u = signed(r, 1, 20, 0.3)
         return { q: `If ${m(`f(${N(p)}) = ${N(u)}`)} and ${m(`f(${N(q)}) = ${N(u + k * (q - p))}`)}, what is the average rate of change of f from ${m(`x = ${N(p)}`)} to ${m(`x = ${N(q)}`)}?`, v: { p, q, u, v: u + k * (q - p) }, num: k }
@@ -50,7 +50,7 @@ const S1201 = skill('ma.s12.01', 'How fast something changes, on average, betwee
       steps: (v) => rateSteps(v.p, v.q, v.u, v.v), slips: (v) => rateSlips(v.p, v.q, v.u, v.v),
     },
     {
-      kind: 'graph', at: [4, 2, 0],
+      kind: 'graph', at: [4, 2, 0], apart: /upside down/,
       make(r) {
         const [a, h, k, p, q] = until(() => {
           const a = r.pick([1, -1]), h = r.int(-2, 2), k = r.int(-4, 4), xs = [-2, -1, 0, 1, 2].filter((d) => seen([h + d, a * d * d + k])).map((d) => h + d)
@@ -63,7 +63,7 @@ const S1201 = skill('ma.s12.01', 'How fast something changes, on average, betwee
       steps: (v) => [`Read the height at each end: ${N(v.u)} at ${m(`x = ${N(v.p)}`)}, and ${N(v.v)} at ${m(`x = ${N(v.q)}`)}.`, ...rateSteps(v.p, v.q, v.u, v.v)], slips: (v) => rateSlips(v.p, v.q, v.u, v.v),
     },
     {
-      kind: 'rule', at: [0, 6, 0],
+      kind: 'rule', at: [0, 6, 0], apart: true,
       make(r) {
         const a = signed(r, 1, 3, 0.35), b = signed(r, 0, 6), c = signed(r, 0, 9), p = r.int(-3, 3), q = p + r.int(2, 4), cs = [a, b, c]
         return { q: `What is the average rate of change of ${fn('f', cs)} from ${m(`x = ${N(p)}`)} to ${m(`x = ${N(q)}`)}?`, v: { a, b, c, p, q, u: at(cs, p), v: at(cs, q) }, num: a * (p + q) + b }
@@ -72,7 +72,7 @@ const S1201 = skill('ma.s12.01', 'How fast something changes, on average, betwee
       slips: (v) => rateSlips(v.p, v.q, v.u, v.v),
     },
     {
-      kind: 'power', at: [0, 2, 4],
+      kind: 'power', at: [0, 2, 4], apart: true,
       make(r, tier) {
         const [a, b, p, q] = until(() => { const b = r.int(2, 4), a = r.int(1, 5), p = r.int(0, 2), q = p + r.int(2, 3); return a * b ** q <= 400 && (a * (b ** q - b ** p)) % (q - p) === 0 ? [a, b, p, q] : null })
         void tier
@@ -98,7 +98,7 @@ const S1201 = skill('ma.s12.01', 'How fast something changes, on average, betwee
           ]),
         }
       },
-      steps: (v, p) => [`The value goes from ${v.u} to ${v.v}, a change of ${Math.abs(v.v - v.u)}.`, `That took ${v.q} − ${v.p} = ${v.q - v.p} ${FASTER[v.i][2]}s, and ${Math.abs(v.v - v.u)} ÷ ${v.q - v.p} = ${v.n}.`, `It’s an average, and only for that stretch of time. So: ${choice(p)}`],
+      steps: (v, p) => [`The value goes from ${v.u} to ${v.v}: ${v.v} − ${v.u} = ${N(v.v - v.u)}. So it went ${v.v < v.u ? 'down' : 'up'} by ${Math.abs(v.v - v.u)}.`, `That took ${v.q} − ${v.p} = ${v.q - v.p} ${FASTER[v.i][2]}s.`, `${Math.abs(v.v - v.u)} ÷ ${v.q - v.p} = ${v.n} ${per(FASTER[v.i][2])}.`, `It’s an average, and only for that stretch of time. So: ${choice(p)}`],
     },
     {
       kind: 'steepest', at: [0, 0, 4],
@@ -163,7 +163,7 @@ const wavePts = (p: { params: object }): At[] => { const s = (p.params as { at: 
 const S1202 = skill('ma.s12.02', 'Reading a graph: where it’s high or low, where it crosses, and which way it’s going.',
   'Read from left to right. The graph is increasing where it climbs and decreasing where it falls. A maximum is the greatest height, and a minimum is the least. Those are values of y. The x-intercepts are where the height is 0. A stretch of the graph is named by its x-values.', [
     {
-      kind: 'most', at: [6, 0, 0],
+      kind: 'most', at: [6, 0, 0], apart: true,
       make(r) {
         const w = wave(r, 2), low = r.bool(), where = r.bool(), ends = [...w.at].sort((a, b) => a[1] - b[1]), best = low ? ends[0] : ends.at(-1)!, word = low ? 'minimum' : 'maximum'
         return { q: where ? `At what x-value does this function have its ${word}?` : `What is the ${word} value of this function?`, v: { ...flat(w), x: best[0], y: best[1], low: Number(low), where: Number(where), ox: ends.at(low ? -1 : 0)![0], oy: ends.at(low ? -1 : 0)![1] } as unknown as Vals, num: best[where ? 0 : 1], fig: shown(w) }
@@ -172,7 +172,7 @@ const S1202 = skill('ma.s12.02', 'Reading a graph: where it’s high or low, whe
       slips: (v) => [[v.where ? v.y : v.x, v.where ? 'That’s how high the point is. The question asks for its x-value.' : 'That’s where the point is, its x-value. The value of the function is its height.'], [v.where ? v.ox : v.oy, `That’s the ${v.low ? 'highest' : 'lowest'} point, not the ${v.low ? 'lowest' : 'highest'}.`]],
     },
     {
-      kind: 'start', at: [3, 0, 0],
+      kind: 'start', at: [3, 0, 0], apart: true,
       make(r) {
         const [w, k] = until(() => { const w = wave(r, 2), k = w.at.find(([x]) => x === 0); return k && k[1] ? [w, k[1]] : null })
         return { q: r.bool() ? 'What is the y-intercept of this graph? Give its y-value.' : `This is the graph of f. What is ${m('f(0)')}?`, v: { ...flat(w), k, z: w.zeros[0] ?? 0 } as unknown as Vals, num: k, fig: shown(w) }
@@ -193,7 +193,7 @@ const S1202 = skill('ma.s12.02', 'Reading a graph: where it’s high or low, whe
       },
     },
     {
-      kind: 'rising', at: [0, 5, 2],
+      kind: 'rising', at: [0, 5, 2], apart: true,
       make(r) {
         const up = r.bool(), w = wave(r, 2, !up), [a, b] = w.turns.map(([x]) => x), [u, v] = w.turns.map(([, y]) => y)
         return { q: `On what stretch of x is this function ${up ? 'increasing' : 'decreasing'}? Write it as an inequality in x.`, v: { ...flat(w), up: Number(up), a, b, u, v } as unknown as Vals, text: `${N(a)} < x < ${N(b)}`, form: 'between', letters: 'x', fig: shown(w) }
@@ -202,7 +202,7 @@ const S1202 = skill('ma.s12.02', 'Reading a graph: where it’s high or low, whe
       slips: (v) => [[`${N(Math.min(v.u, v.v))} < x < ${N(Math.max(v.u, v.v))}`, 'Those are heights. Name the stretch by the x-values it covers.'], [`x < ${N(v.a)} or x > ${N(v.b)}`, `That’s where it’s ${v.up ? 'decreasing' : 'increasing'}.`], [`x > ${N(v.a)}`, 'It turns again further on. Say where the stretch ends too.']],
     },
     {
-      kind: 'level', at: [0, 4, 2],
+      kind: 'level', at: [0, 4, 2], apart: /more than once/,
       make(r) {
         const [w, c, k] = until(() => { const w = wave(r, r.int(1, 3)), c = signed(r, 1, 4), k = hits(w.at, c); return !w.at.some(([, y]) => y === c) && k ? [w, c, k] : null })
         return { q: `This is the graph of f. How many solutions does ${m(`f(x) = ${N(c)}`)} have?`, v: { ...flat(w), c, k, z: w.zeros.length } as unknown as Vals, num: k, fig: shown(w) }
@@ -291,7 +291,7 @@ const S1203 = skill('ma.s12.03', 'Getting a new graph from one you know, from a 
       slips: (v) => [[pt(v.x - v.h, v.a * v.y + v.k), 'Inside the parentheses it goes the other way: x has to make up for the change.'], [pt(v.x + v.h, v.a * (v.y + v.k)), 'Multiply the height first, then add. That’s the order of operations.'], [pt(v.x + v.h, v.y + v.k), 'Don’t leave out the number in front of f. It multiplies the height.'], [pt(v.a * v.x + v.h, v.y + v.k), 'The number in front of f multiplies the height, not x.']],
     },
     {
-      kind: 'rule', at: [0, 5, 0],
+      kind: 'rule', at: [0, 5, 0], apart: true,
       make(r) {
         const i = r.int(0, 2), h = signed(r, 1, 7), k = signed(r, 1, 9)
         return { q: `The graph of ${m(`y = ${PARENTS[i][0]}`)} is moved ${side(h)} and ${lift(k)}. What expression in x gives y now?`, v: { i, h, k }, text: `${parentAt(i, h)}${and(k)}`, form: 'any', letters: 'x' }
@@ -354,7 +354,7 @@ const S1204 = skill('ma.s12.04', 'Spotting graphs that match when you fold them 
   'Put −x in place of x, and compare. If nothing changes, `f(−x) = f(x)`, and the function is even. Its graph is a mirror image across the y-axis. If every sign changes, `f(−x) = −f(x)`, and it’s odd. Its graph looks the same after a half turn. Many functions are neither.', [
     {
       kind: 'minus x', at: [5, 4, 0],
-      make(r) { const cs = inPowers(r, r.pick([[2, 1], [2, 1, 0], [3, 1], [3, 2], [3, 1, 0], [4, 2, 1], [3, 2, 1]])); return { q: `If ${fn('f', cs)}, what is ${m('f(−x)')} in simplest form?`, v: { cs: cs.map(String) } as unknown as Vals, text: poly(mirror(cs)), form: 'simplest', letters: 'x' } },
+      make(r) { const cs = inPowers(r, r.pick([[2, 1], [2, 1, 0], [3, 2], [3, 1, 0], [4, 2, 1], [3, 2, 1]])); return { q: `If ${fn('f', cs)}, what is ${m('f(−x)')} in simplest form?`, v: { cs: cs.map(String) } as unknown as Vals, text: poly(mirror(cs)), form: 'simplest', letters: 'x' } },
       steps(_, p) { const cs = (p.params.cs as string[]).map(Number); return [...minusSteps(cs), `That gives ${m(poly(mirror(cs)))}`] },
       slips(_, p) { const cs = (p.params.cs as string[]).map(Number); return [[poly(cs.map((c) => -c + 0)), `That’s ${m('−f(x)')}, with every sign changed. Here only x becomes −x.`], [poly(cs), 'Something has to change here: an odd power of −x is negative.'], [poly(cs.map((c, i) => ((cs.length - 1 - i) % 2 ? c : i === cs.length - 1 ? c : -c + 0))), 'It’s the other way round: even powers lose the minus sign, and odd powers keep it.']] },
     },
@@ -368,7 +368,7 @@ const S1204 = skill('ma.s12.04', 'Spotting graphs that match when you fold them 
       steps(v, p) { const cs = (p.params.cs as string[]).map(Number); return ['Put −x in place of x.', ...minusSteps(cs), `${v.type === 0 ? 'Nothing changed' : v.type === 1 ? 'Every term changed its sign' : 'Only part of it changed'}, so the answer is ${choice(p)}`] },
     },
     {
-      kind: 'other side', at: [3, 4, 0],
+      kind: 'other side', at: [3, 4, 0], apart: true,
       make(r) {
         const odd = r.bool(), x = signed(r, 1, 9), y = signed(r, 1, 12)
         return r.bool() ? { q: `f is an ${odd ? 'odd' : 'even'} function, and ${m(`f(${N(x)}) = ${N(y)}`)}. What is ${m(`f(${N(-x)})`)}?`, v: { odd: Number(odd), x, y, point: 0 }, num: odd ? -y : y }
@@ -379,7 +379,7 @@ const S1204 = skill('ma.s12.04', 'Spotting graphs that match when you fold them 
         : [[v.odd ? v.y : -v.y, v.odd ? 'That’s what an even function does. An odd one gives the opposite value.' : 'That’s what an odd function does. An even one gives the same value.'], [-v.x, 'That’s what goes in. The question asks what comes out.']]),
     },
     {
-      kind: 'two of them', at: [0, 4, 4],
+      kind: 'two of them', at: [0, 4, 4], apart: true,
       make(r, tier) {
         const x = r.int(1, 9), u = signed(r, 1, 9), w = signed(r, 1, 9), a = tier === 2 ? 1 : r.int(2, 4), swap = r.bool(), [E, O] = swap ? ['g', 'f'] : ['f', 'g']
         const first = swap ? w : u, second = swap ? u : w, total = a * (swap ? -w : u) + (swap ? u : -w)
@@ -451,7 +451,7 @@ const CLUES: readonly (readonly [string, number])[] = [
 ]
 
 const S1209 = skill('ma.s12.09', 'Knowing a few basic graphs by sight, so that others are only those graphs moved.',
-  'Seven rules give the graphs most others come from: `x`, `x^2`, `x^3`, `|x|`, `√x`, `1/x` and `2^x`. Know each by one thing. Does it have a corner? Does it start somewhere? Is there a gap? To name a graph that’s been moved, find where that one thing went.', [
+  'Many graphs come from seven: `x`, `x^2`, `x^3`, `|x|`, `√x`, `1/x` and `2^x`. `x` is straight. The next five have a lowest point, a flat spot, a corner, a start and a gap. `2^x` goes through (0, 1). To name a graph that’s been moved, see where that place went. A minus sign in front flips it over.', [
     {
       kind: 'name', at: [6, 0, 0],
       make(r) { const i = r.int(0, 6), rest = r.shuffle(range(0, 6).filter((j) => j !== i)).slice(0, 3); return { q: 'This is the graph of a basic function. What is y?', v: { i, o: rest.join('') } as unknown as Vals, fig: graphOf(FAMILY[i]), right: { text: m(FAMILY[i].rule), why: FAMILY[i].sign }, wrong: texts(rest.map((j) => [m(FAMILY[j].rule), `That one is different. ${FAMILY[j].sign}`])) } },
@@ -467,7 +467,7 @@ const S1209 = skill('ma.s12.09', 'Knowing a few basic graphs by sight, so that o
     {
       kind: 'moved', at: [0, 10, 0],
       make(r) {
-        const [i, h, k] = until(() => { const i = r.pick([1, 2, 4, 6]), h = i === 6 ? 0 : r.int(-3, 3), k = r.int(-4, 3); return (h || k) && (i !== 4 || h <= 1) && (i !== 2 || Math.abs(k) < 4) ? [i, h, k] : null })
+        const [i, h, k] = until(() => { const i = r.pick([1, 2, 4, 6]), h = i === 6 ? 0 : r.int(-3, 3), k = r.int(-4, 3); return h !== k && (i !== 4 || h <= 1) && (i !== 2 || Math.abs(k) < 4) ? [i, h, k] : null })
         return { q: `This is the graph of ${m(`y = ${FAMILY[i].rule}`)}, moved but not stretched. What expression in x gives y?`, v: { i, h, k }, fig: familyAt(i, 1, h, k), text: familyRule(i, 1, h, k), form: 'any', letters: 'x' }
       },
       steps: (v) => [`${LANDMARK[v.i]}.`, v.i === 6 ? `Here the graph crosses the y-axis at ${N(1 + v.k)}, so it has gone ${lift(v.k)}.` : `Here that place is ${m(pt(v.h, v.k))}, so the graph has gone ${[v.h ? side(v.h) : '', v.k ? lift(v.k) : ''].filter((x) => x).join(' and ')}.`, ...(v.h ? [`Sideways goes inside, with x: ${m(shift(v.h))} is 0 when x is ${N(v.h)}.`] : []), `The rule is ${m(familyRule(v.i, 1, v.h, v.k))}`],

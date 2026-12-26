@@ -43,7 +43,7 @@ const S1301 = skill('ma.s13.01', 'Amounts that are multiplied by the same number
       slips: (v) => [[100 + v.up * v.p, v.up > 0 ? 'That’s how much there is afterward. Take away the 100% that was there before.' : 'That’s how much is left. The question asks how much goes away.'], [scaled(v.p, 2), 'That’s right as a decimal. As a percent it’s 100 times as big.'], [v.a, 'That’s where y starts, at x = 0.']],
     },
     {
-      kind: 'work it out', at: [3, 4, 0],
+      kind: 'work it out', at: [3, 4, 0], apart: true,
       make(r, tier) {
         const [a, b, x] = until(() => { const b = r.pick(tier === 1 ? [2, 3, 5, 10] : [2, 3, 4]), x = tier === 1 ? r.int(2, 4) : r.int(3, 6), a = r.int(2, tier === 1 ? 9 : 12); return a * b ** x <= 5000 && a !== b ? [a, b, x] : null }), half = tier === 2 && r.bool()
         return half ? { q: `What is y when ${m(`x = ${x}`)}, if ${m(`y = ${grow(a * b ** x, `1/${b}`)}`)}?`, v: { a: a * b ** x, b, x, half: 1 }, num: a } : { q: `What is y when ${m(`x = ${x}`)}, if ${m(`y = ${grow(a, `${b}`)}`)}?`, v: { a, b, x, half: 0 }, num: a * b ** x }
@@ -52,7 +52,7 @@ const S1301 = skill('ma.s13.01', 'Amounts that are multiplied by the same number
       slips: (v) => (v.half ? [[frac(v.a, v.b * v.x), `The exponent says to divide by ${v.b} again and again, ${v.x} times. It doesn’t multiply the ${v.b}.`], [v.a * v.b ** v.x, `Each step takes ${m(`1/${v.b}`)} of it, so it gets smaller.`]] : [[(v.a * v.b) ** v.x, 'The exponent belongs to the base alone. Do the power first, then multiply.'], [v.a * v.b * v.x, `${m(`${v.b}^${v.x}`)} is ${v.b} multiplied by itself, not ${v.b} times ${v.x}.`], [v.b ** v.x, `That’s only the power. Multiply by the start, ${v.a}.`]]),
     },
     {
-      kind: 'write it', at: [0, 6, 0], told: true,
+      kind: 'write it', at: [0, 6, 0], told: true, apart: true,
       make(r) {
         if (r.bool()) { const i = r.int(0, RISES.length - 1), [start, step, times, how, lo, hi, by] = RISES[i], a = r.int(lo / by, hi / by) * by; return { q: `${start.replace('#', S(a))}. The number of them ${how} every ${step}. What expression in x gives the number after x ${step}s?`, v: { i, a, b: times * 100, pct: 0, up: 1 }, text: grow(a, `${times}`), form: 'any', letters: 'x' } }
         const i = r.int(0, MEANS.length - 1), [, , step, , up, ps] = MEANS[i], a = i === 2 ? r.int(8, 30) * 1000 : r.int(3, 60) * 10, p = r.pick(ps)
@@ -62,12 +62,12 @@ const S1301 = skill('ma.s13.01', 'Amounts that are multiplied by the same number
       slips: (v) => [[`${v.a} + ${h(v.b)}x`, 'That adds the same amount each time. Here it’s multiplied each time.'], [`${v.a * v.b / 100}x`, 'The x counts how many times it’s multiplied, so it goes in the exponent.'], ...(v.pct ? [[grow(v.a, h(v.pct)), v.up > 0 ? 'That keeps only the part that’s added. All of the 100% is still there.' : 'That’s the part that’s lost. Multiply by what’s left.'] as Wrong, [grow(v.a, h(100 - v.up * v.pct)), v.up > 0 ? 'That makes it fall. It’s growing.' : 'That makes it grow. It’s falling.'] as Wrong] : [[grow(v.b / 100, `${v.a}`), 'Those are swapped. The start is multiplied, and what repeats has the exponent.'] as Wrong])],
     },
     {
-      kind: 'two points', at: [0, 0, 6],
+      kind: 'two points', at: [0, 0, 6], apart: true,
       make(r) {
         const [a, b, p, q] = until(() => { const b = r.pick([2, 3, 4, 5, 10]), a = r.int(2, 9), p = r.pick([0, 0, 0, 1]), q = p + r.int(2, 3); return a * b ** q <= 2500 && a !== b ? [a, b, p, q] : null }), at = (x: number) => a * b ** x
         return { q: `${m('y = a·b^x')} is ${at(p)} when ${m(`x = ${p}`)}, and ${at(q)} when ${m(`x = ${q}`)}. For a positive b, what expression in x gives y?`, v: { a, b, p, q }, text: grow(a, `${b}`), form: 'any', letters: 'x' }
       },
-      steps: (v) => [`From x = ${v.p} to x = ${v.q} there are ${v.q - v.p} steps, and each one multiplies by b.`, `y was multiplied by ${v.a * v.b ** v.q} ÷ ${v.a * v.b ** v.p} = ${v.b ** (v.q - v.p)} in all, and ${m(`${v.b}^${v.q - v.p} = ${v.b ** (v.q - v.p)}`)}, so b is ${v.b}.`, v.p ? `One step back from ${v.a * v.b} is the start: ${v.a * v.b} ÷ ${v.b} = ${v.a}. So y is ${m(grow(v.a, `${v.b}`))}` : `At x = 0 nothing has been multiplied yet, so the start is ${v.a}: ${m(grow(v.a, `${v.b}`))}`],
+      steps: (v) => [`From x = ${v.p} to x = ${v.q} there are ${v.q - v.p} steps, and each one multiplies by b.`, `y was multiplied by ${v.a * v.b ** v.q} ÷ ${v.a * v.b ** v.p} = ${v.b ** (v.q - v.p)} in all.`, `${m(`${v.b}^${v.q - v.p} = ${v.b ** (v.q - v.p)}`)}, so b is ${v.b}.`, v.p ? `One step back from ${v.a * v.b} is the start: ${v.a * v.b} ÷ ${v.b} = ${v.a}.` : `At x = 0 nothing has been multiplied yet, so the start is ${v.a}.`, `Put the start and b into the rule: ${m(grow(v.a, `${v.b}`))}`],
       slips: (v) => { const all = v.b ** (v.q - v.p), n = v.q - v.p, first = v.a * v.b ** v.p, add = (v.a * v.b ** v.q - first) / n; return [[grow(first, `${all}`), `It took ${n} steps to multiply by ${all}. Find what each one does.`], ...(all % n === 0 ? [[grow(v.a, `${all / n}`), `Dividing by ${n} is for steps that add. These multiply, so take a root.`] as Wrong] : []), ...(v.p ? [[grow(first, `${v.b}`), `${first} is y at x = 1, one step after the start.`] as Wrong] : []), ...(Number.isInteger(add) ? [[`${first} + ${add}x`, 'That’s a line, with the same amount added each step. Here each step multiplies.'] as Wrong] : [])] },
     },
     {
@@ -105,7 +105,7 @@ const S1303 = skill('ma.s13.03', 'Reading and picturing a graph that levels off 
       slips: (v) => [[`x = ${N(v.k)}`, 'That’s an upright line. It’s y that levels off.'], ['y = 0', `That’s without the ${v.k < 0 ? `− ${-v.k}` : `+ ${v.k}`}. It moves the whole graph, the asymptote too.`], [yIs(v.a + v.k), 'That’s where it crosses the y-axis. The asymptote is where it levels off.'], [yIs(-v.k), 'Check the sign: the number at the end moves the graph up or down as it says.']],
     },
     {
-      kind: 'crosses', at: [4, 3, 0],
+      kind: 'crosses', at: [4, 3, 0], apart: true,
       make(r, tier) { const a = signed(r, 2, 9, tier === 1 ? 0 : 0.3), b = r.pick(BASES), k = tier === 1 && r.bool(0.6) ? 0 : until(() => { const k = signed(r, 1, 9); return a + k ? k : null }); return { q: `Where does the graph of ${m(`y = ${whole(a, b, k)}`)} cross the y-axis? Give the y-value.`, v: { a, b, k } as unknown as Vals, num: a + k } },
       steps: (v) => ['On the y-axis x is 0, and any base to the power 0 is 1.', `So y is ${m(`${N(v.a)}(1)${and(v.k)} = ${N(v.a + v.k)}`)}`],
       slips: (v, p) => [...(v.k ? [[v.a, `Don’t leave out the ${v.k < 0 ? `− ${-v.k}` : `+ ${v.k}`} at the end.`] as Wrong, [v.k, 'That’s the asymptote, where it levels off. At x = 0 the power is 1, not 0.'] as Wrong] : [[0, 'The power is 1 when x is 0, not 0.'] as Wrong]), [str(p, 'b').includes('/') ? frac(v.a, Number(str(p, 'b').slice(2))) : v.a * Number(str(p, 'b')) + v.k, 'That’s y when x is 1.'], [1 + v.k, 'The power is 1 there, but there’s a number in front of it.']],
@@ -169,12 +169,12 @@ const tell = (v: Vals): string[] => (v.line
 const CASES: readonly (readonly [text: (a: number, b: number) => string, line: 0 | 1, a: [number, number, number], b: readonly number[]])[] = [
   [(a, b) => `A gym charges $${a} to join and $${b} a month. x is the number of months.`, 1, [2, 9, 10], [15, 20, 25, 30]], [(a, b) => `A plant is ${a} centimeters tall and grows ${b} centimeters a week. x is the number of weeks.`, 1, [4, 12, 1], [2, 3]],
   [(a, b) => `A rumor starts with ${a} people. Every hour, ${b} times as many people have heard it. x is the number of hours.`, 0, [4, 9, 1], [2, 3]], [(a, b) => `A sheet of ice has ${a} cracks, and the number is multiplied by ${b} every hour. x is the number of hours.`, 0, [4, 9, 1], [2, 3]],
-  [(a, b) => `A tank holds ${a} liters, and a pump adds ${b} liters a minute. x is the number of minutes.`, 1, [3, 9, 10], [4, 6, 8, 12]], [(a, b) => `A coin is worth $${a}, and its value is multiplied by ${b} every 10 years. x is how many times 10 years have gone by.`, 0, [5, 9, 1], [2, 3, 4]],
+  [(a, b) => `A tank has ${a} liters in it, and a pump adds ${b} liters a minute. x is the number of minutes.`, 1, [3, 9, 10], [4, 6, 8, 12]], [(a, b) => `A coin is worth $${a}, and its value is multiplied by ${b} every 10 years. x is how many times 10 years have gone by.`, 0, [5, 9, 1], [2, 3, 4]],
   [(a, b) => `A stack of ${a} chairs gets ${b} more each time a class ends. x is the number of classes.`, 1, [10, 19, 1], [4, 5, 6]], [(a, b) => `A tournament prize starts at ${a} points and is multiplied by ${b} each round. x is the number of rounds.`, 0, [5, 9, 10], [2, 3, 4]],
 ]
 
 const S1304 = skill('ma.s13.04', 'Telling whether something grows by adding or by multiplying.',
-  'Take equal steps in x. If y goes up by the same amount each time, it’s linear. If y is multiplied by the same number each time, it’s exponential. Subtract neighbors to test for the first. Divide neighbors to test for the second. Whatever multiplies gets ahead in the end, however far behind it starts.', [
+  'Take equal steps in x. If y goes up by the same amount each time, it’s linear. If y is multiplied by the same number each time, it’s exponential. Subtract neighbors to test for the first. Divide neighbors to test for the second. In the end, an amount that’s multiplied by more than 1 each step passes any line.', [
     {
       kind: 'next number', at: [6, 3, 0],
       make(r, tier) { const v = pattern(r, tier), at = tier === 1 ? 4 : r.pick([2, 3]), ys = [0, 1, 2, 3, 4].map((x) => value(v.line, v.a, v.b, x)); return { q: 'This table is linear or exponential. What number belongs in place of the ?', v: { ...v, at }, num: ys[at], fig: table([0, 1, 2, 3, 4], ys.map((y, i) => (i === at ? '?' : y))) } },
@@ -195,13 +195,13 @@ const S1304 = skill('ma.s13.04', 'Telling whether something grows by adding or b
       steps(_, p) { const ys = (p.params.ys as string[]).map(Number), d = [1, 2, 3].map((i) => ys[i] - ys[i - 1]), q = [1, 2, 3].map((i) => frac(ys[i], ys[i - 1])); return [`Subtract neighbors: ${words(d.map((x) => S(x)))}.`, `Divide neighbors: ${words(q.map((x) => N(x)))}.`, `${d.every((x) => x === d[0]) ? 'The differences are all the same' : q.every((x) => N(x) === N(q[0])) ? 'The quotients are all the same' : 'Neither list is all the same'}, so the answer is ${choice(p)}`] },
     },
     {
-      kind: 'its rule', at: [0, 6, 0],
+      kind: 'its rule', at: [0, 6, 0], apart: /is there once/,
       make(r) { const v = pattern(r, 2); return { q: 'This table is linear or exponential. What expression in x gives y?', v, text: law(v.line, v.a, v.b), form: 'any', letters: 'x', fig: table([0, 1, 2, 3], [0, 1, 2, 3].map((x) => value(v.line, v.a, v.b, x))) } },
       steps: (v) => [...tell(v), v.line ? `It starts at ${N(v.a)} and ${v.b > 0 ? 'adds' : 'takes away'} ${Math.abs(v.b)} x times: ${m(law(1, v.a, v.b))}` : `It starts at ${v.a} and is multiplied by ${v.b} x times: ${m(law(0, v.a, v.b))}`],
       slips: (v) => (v.line ? [[law(1, v.b, v.a), 'Those are swapped. The start stands alone, and what repeats goes with x.'], [law(1, -v.a, v.b), 'Check the start: it’s y where x is 0.'], [law(1, v.a, -v.b), 'Check whether y goes up or down.']] : [[law(1, v.a, v.a * v.b - v.a), 'That adds the first difference every time. The table fits it for one step only.'], [law(0, v.b, v.a), 'Those are swapped. The start is in front, and what repeats has the exponent.'], [`${v.a * v.b}^x`, `The ${v.a} is there once. Only the ${v.b} repeats.`]]),
     },
     {
-      kind: 'wider steps', at: [0, 0, 4],
+      kind: 'wider steps', at: [0, 0, 4], apart: true,
       make(r) { const [a, b, gap] = until(() => { const b = r.pick([2, 3, 4, 5]), gap = r.int(2, 3), a = r.int(1, 6); return a !== b && a * b ** (2 * gap) <= 5000 ? [a, b, gap] : null }), xs = [0, gap, 2 * gap]; return { q: 'This table comes from an exponential function. What expression in x gives y?', v: { a, b, gap }, text: grow(a, `${b}`), form: 'any', letters: 'x', fig: table(xs, xs.map((x) => a * b ** x)) } },
       steps: (v) => [`x goes up by ${v.gap} at a time, and y is multiplied by ${v.b ** v.gap} each time.`, `So ${v.gap} steps of 1 multiply by ${v.b ** v.gap}. ${m(`${v.b}^${v.gap} = ${v.b ** v.gap}`)}, so each step of 1 multiplies by ${v.b}.`, `It starts at ${v.a}: ${m(grow(v.a, `${v.b}`))}`],
       slips: (v) => [[grow(v.a, `${v.b ** v.gap}`), `That’s what a step of ${v.gap} does. Find what a step of 1 does.`], ...(v.b ** v.gap % v.gap === 0 ? [[grow(v.a, `${v.b ** v.gap / v.gap}`), 'Dividing is for steps that add. These multiply, so take a root.'] as Wrong] : [])],

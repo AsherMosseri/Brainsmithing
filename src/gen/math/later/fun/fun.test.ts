@@ -113,6 +113,22 @@ describe('functions, exponentials and logs', () => {
     expect([...new Set(errs)].slice(0, 20)).toEqual([])
   })
 
+  it('asks for an inverse on a graph nobody can read the wrong way and be right', () => {
+    const g = S12.find((x) => x.id === 'ma.s12.07')!
+    let seen = 0
+    for (let seed = 0; seed < 5000; seed++) {
+      const p = make(g, seed, 1), d = p.diagram
+      if (d?.kind !== 'grid') continue
+      seen++
+      const at = d.runs![0].at as readonly (readonly [number, number])[], { x, y } = p.params as unknown as { x: number; y: number }
+      expect(at.find(([, b]) => b === y)![0], p.prompt).toBe(x)
+      // f(y) isn't the answer too, and no corner of the graph lies on a straight run.
+      expect(at.find(([a]) => a === y)?.[1], p.prompt).not.toBe(x)
+      for (let i = 2; i < at.length; i++) { const [[a, b], [c, e], [h, k]] = at.slice(i - 2, i + 1); expect((e - b) * (h - c), p.prompt).not.toBe((k - e) * (c - a)) }
+    }
+    expect(seen).toBeGreaterThan(500)
+  })
+
   it('tells stories that start no sentence with a digit', () => {
     for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 200; seed++) { const s = storyParts(make(g, seed, tier)); if (s) expect(s.story + s.ask).not.toMatch(/(^|[.?] )\d/) }
   })

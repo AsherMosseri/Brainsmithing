@@ -72,7 +72,7 @@ const S1606: Checker = (p) => read(p, [
   [new RegExp(`^What matrix is (−?\\d+)${BOX}\\?$`), (k, a) => does(`${k}A`, { A: box(a) }, box(a)[0].length)],
   [new RegExp(`^Say that A = ${BOX} and B = ${BOX}\\. In row (\\d), column (\\d), (.+) has ${N}\\. What is x\\?$`), (a, b, i, j, e, c) => { const B = box(b), want = parse(c); return only(find((x) => feq(placeOf(e, { A: box(a, x), B }, i, j, 2), want))) }],
   [new RegExp(`^A = ${BOX} and B = ${BOX}\\. What matrix X makes (.+) = B true\\?$`), (a, b, e) => (answer) => matches(e, 'B', { A: box(a), B: box(b), X: box(answer) }, 2)],
-  [new RegExp(`^Rows are two \\w+, and columns are (\\w+) and (\\w+)\\. S = ${BOX} is how many each has now\\. D = ${BOX} is how many each (uses|gets) in a week\\. How many (\\w+) will the (first|second) one have after (\\d) weeks\\?$`), (one, two, s, d, how, what, which, k) => {
+  [new RegExp(`^Rows are two \\w+, and columns are (\\w+) and (\\w+)\\. S = ${BOX} is how many each has now\\. D = ${BOX} is how many each (gives away|gets) in a week\\. How many (\\w+) will the (first|second) one have after (\\d) weeks\\?$`), (one, two, s, d, how, what, which, k) => {
     if (what !== one && what !== two) throw new Error('no such column')
     let v = box(s)[which === 'first' ? 0 : 1][what === one ? 0 : 1]
     for (let w = 0; w < Number(k); w++) { const x = box(d)[which === 'first' ? 0 : 1][what === one ? 0 : 1]; v = fadd(v, how === 'gets' ? x : fneg(x)) }
@@ -83,7 +83,7 @@ const S1607: Checker = (p) => read(p, [
   [new RegExp(`^A = ${BOX} and B = ${BOX}\\. What number is in row (\\d), column (\\d) of (AB)\\?$`), (a, b, i, j, e) => placeOf(e, { A: box(a), B: box(b) }, i, j, 2)],
   [new RegExp(`^${BOX}${BOX} has one number in it\\. What is it\\?$`), (a, b) => act('AB', { A: box(a), B: box(b) }, [ONE])[0]],
   [new RegExp(`^A = ${BOX} and B = ${BOX}\\. What matrix is (.+)\\?$`), (a, b, e) => does(e, { A: box(a), B: box(b) }, box(b)[0].length)],
-  [new RegExp(`^A = ${BOX}\\. What matrix is (.+)\\?$`), (a, e) => does(e, { A: box(a) }, 2)],
+  [new RegExp(`^A = ${BOX}\\. What matrix is (A²), which is A times A\\?$`), (a, e) => does(e, { A: box(a) }, 2)],
   [/^The matrix A has (\d) rows? and (\d) columns, and B has (\d) rows and (\d) columns?\. How many numbers are in AB\?$/, (r, c, r2, c2) => {
     // Two matrices of ones, and count what comes out for each column.
     const ones = (n: string, m: string): M => Array.from({ length: Number(n) }, () => Array.from({ length: Number(m) }, () => ONE)), all = tries(Number(c2)).slice(0, Number(c2)).map((v) => act('AB', { A: ones(r, c), B: ones(r2, c2) }, v).length)

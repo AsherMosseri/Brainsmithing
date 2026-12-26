@@ -163,6 +163,28 @@ describe('sequences, complex numbers and matrices', () => {
     expect(two / many).toBeGreaterThan(0.85)
   })
 
+  it('tells stories whose numbers could be true, whatever is drawn', { timeout: 100_000 }, () => {
+    const most: Record<string, number> = { candle: 40, pages: 240, laps: 200, jar: 700, calls: 1000, paper: 1000, snow: 80 }, met = new Set<string>()
+    const g = S15.find((x) => x.id === 'ma.s15.08')!, h = S16.find((x) => x.id === 'ma.s16.06')!
+    for (const tier of TIERS) for (let seed = 0; seed < 6000; seed++) {
+      const p = make(g, seed, tier), key = String(p.params.frame)
+      if (!(key in most)) continue
+      met.add(key)
+      expect(Math.max(key === 'candle' ? Number(p.params.a) : 0, Number(valueOf(p)!.p)), p.prompt).toBeLessThanOrEqual(most[key])
+    }
+    expect([...met].sort()).toEqual(Object.keys(most).sort())
+    // Nobody gives away more than they have, in any of the four places.
+    let gives = 0
+    for (let seed = 0; seed < 10_000; seed++) {
+      const p = make(h, seed, 3)
+      if (!p.prompt.includes('gives away')) continue
+      gives++
+      const [s, d] = [...p.prompt.matchAll(/\[([^\]]+)\]/g)].map((x) => x[1].split(/[,;] /).map(Number)), k = Number(/after (\d+) weeks/.exec(p.prompt)![1])
+      expect(s.every((x, i) => x - k * d[i] > 0), p.prompt).toBe(true)
+    }
+    expect(gives).toBeGreaterThan(200)
+  })
+
   it('tells stories that start no sentence with a digit', () => {
     for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 200; seed++) { const s = storyParts(make(g, seed, tier)); if (s) expect(s.story + s.ask).not.toMatch(/(^|[.?] )\d/) }
   })

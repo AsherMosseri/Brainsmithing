@@ -76,6 +76,26 @@ describe('stories about functions, interest and half-lives', () => {
     })
   })
 
+  it('have numbers that could be true, whatever is drawn', { timeout: 100_000 }, () => {
+    const fits: Record<string, (p: Record<string, number>) => boolean> = {
+      // The rock is still falling at the later time.
+      drop: (v) => v.q >= v.p + 2 && 16 * v.q ** 2 < 600,
+      lake: (v) => v.v > 0 && v.u > v.v,
+      drain: (v) => v.b - v.a * v.n > 0,
+      bus: (v) => v.b - v.a * v.n > 0,
+      burn: (v) => v.b <= 40 && v.b === v.a * v.n,
+      // A pool somebody would swim in.
+      warm: (v) => v.n >= 15 && v.n <= 35,
+      beam: (v) => v.n / 2 <= 12,
+      tray: (v) => v.a > 0,
+      train: (v) => v.rate <= 120,
+      bounce: (v) => v.a <= 1000,
+    }
+    const met = new Set<string>()
+    each(400, (p, at) => { const key = String(p.params.frame), ok = fits[key]; if (!ok) return; met.add(key); if (!ok(p.params as unknown as Record<string, number>)) throw new Error(at) })
+    if (!ONLY) expect([...met].sort()).toEqual(Object.keys(fits).sort())
+  })
+
   it('come out with sensible numbers, a reason beside the sums, and mistakes to name', { timeout: 60_000 }, () => {
     let two = 0, n = 0
     each(40, (p, at) => {

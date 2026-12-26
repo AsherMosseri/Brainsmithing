@@ -37,6 +37,8 @@ export const grows = (a: number, p: number, q: number, n: number): Frac[] => ran
 export const whole = (f: Frac): boolean => f.q === 1n
 /** A ratio p/q in lowest terms, not 1. */
 export const lowest = (p: number, q: number): boolean => gcd(p, q) === 1 && p !== q
+/** "6(2)^6", or "3^6" when it starts at 1: a start multiplied so many times. */
+export const times = (a: number, b: number, e: number | string): string => (a === 1 ? `${b < 0 ? `(${N(b)})` : b}^${e}` : `${N(a)}(${N(b)})^${e}`)
 export const power = (b: number, e: number): string => (b < 0 ? `(${N(b)})^${e}` : `${b}^${e}`)
 /** "Take 5" or "Add 5": what undoes adding c. */
 export const undo = (c: number): string => (c > 0 ? `Take ${c} from` : `Add ${-c} to`)
