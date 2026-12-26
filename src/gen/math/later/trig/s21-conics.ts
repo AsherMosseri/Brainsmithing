@@ -59,7 +59,7 @@ const S2119 = skill('ma.s21.19',
     {
       kind: 'around a circle or an oval', at: [0, 0, 5], told: true, apart: true,
       make: (r) => until(() => { const a = r.int(2, 7), b = r.bool(0.45) ? a : r.int(2, 7), h = a === b ? signed(r, 0, 5, 0.5) : 0, k = a === b ? signed(r, 0, 5, 0.5) : 0, swap = r.bool(0.4), f = (c: number, n: number, g: string) => `${c ? `${N(c)} + ` : ''}${n} ${g} t`; return { q: `A dot moves so that ${m(`x = ${f(h, a, swap ? 'sin' : 'cos')}`)} and ${m(`y = ${f(k, b, swap ? 'cos' : 'sin')}`)}. What equation in x and y does its path have?`, v: { a, b, h, k, swap: Number(swap) }, text: a === b ? `${sq('x', h)} + ${sq('y', k)} = ${a * a}` : `${over('x', 0, a * a)} + ${over('y', 0, b * b)} = 1`, ...CURVE } }),
-      steps: ({ a, b, h, k, swap }) => { const [f, g] = swap ? ['sin', 'cos'] : ['cos', 'sin']; return [`Get the two alone. ${m(`${f} t`)} is ${m(`(${off('x', h)})/${a}`)}, and ${m(`${g} t`)} is ${m(`(${off('y', k)})/${b}`)}.`, 'Their squares add to 1.', a === b ? `Multiply by ${a * a} to clear the bottoms: ${m(`${sq('x', h)} + ${sq('y', k)} = ${a * a}`)}` : `So it’s ${m(`${over('x', 0, a * a)} + ${over('y', 0, b * b)} = 1`)}`] },
+      steps: ({ a, b, h, k, swap }) => { const [f, g] = swap ? ['sin', 'cos'] : ['cos', 'sin']; return [`Get the two alone. ${m(`${f} t`)} is ${m(`${h ? `(${off('x', h)})` : 'x'}/${a}`)}, and ${m(`${g} t`)} is ${m(`${k ? `(${off('y', k)})` : 'y'}/${b}`)}.`, 'Their squares add to 1.', a === b ? `Multiply by ${a * a} to clear the bottoms: ${m(`${sq('x', h)} + ${sq('y', k)} = ${a * a}`)}` : `So it’s ${m(`${over('x', 0, a * a)} + ${over('y', 0, b * b)} = 1`)}`] },
       slips: ({ a, b, h, k }): Wrong[] => (a === b ? [[`${sq('x', h)} + ${sq('y', k)} = ${a}`, `Square the ${a} too.`], ...(h || k ? [[`${sq('x', -h)} + ${sq('y', -k)} = ${a * a}`, 'Check the signs: the plain numbers move to the other side.'] as Wrong, [`x^2 + y^2 = ${a * a}`, 'The plain numbers move the center.'] as Wrong] : [])] : [[`x^2 + y^2 = ${a * b}`, 'The two numbers are different, so it isn’t a circle.'], [`${over('x', 0, b * b)} + ${over('y', 0, a * a)} = 1`, `The ${a} goes with x.`], [`${over('x', 0, a)} + ${over('y', 0, b)} = 1`, 'Square the numbers too.']]),
     },
     {
@@ -81,8 +81,8 @@ const path = (h: number, a: number, b: number, two: boolean): string => (two ? `
 // ---------- 21.20 Ellipses and hyperbolas ----------
 
 /** An ellipse's or a hyperbola's equation, from its box: a across and b up from the middle. */
-function eq({ h, k, a, b, open }: Conic): string {
-  const x = over('x', h, a * a), y = over('y', k, b * b)
+function eq({ h, k, a, b, open }: Conic, power = 2): string {
+  const x = over('x', h, a ** power), y = over('y', k, b ** power)
   return open === 'up' ? `${y} − ${x} = 1` : `${x} ${open ? '−' : '+'} ${y} = 1`
 }
 const field = (c: Conic): Grid => ({ kind: 'grid', x: [-6, 6], y: [-5, 5], conics: [c] })
@@ -95,7 +95,7 @@ const STRINGS: readonly ((c: number, s: number) => string)[] = [
 ]
 const S2120 = skill('ma.s21.20',
   'Reading and writing the equations of ovals, and of the curves that open two ways.',
-  '`(x^2)/25 + (y^2)/9 = 1` is an oval. From its center, it goes 5 across and 3 up. Its foci are two points inside, c from the center, where `c^2 = 25 − 9`. With a minus in the middle, it’s a hyperbola: two pieces that open apart. There, `c^2` is the two numbers added.', [
+  '`(x^2)/25 + (y^2)/9 = 1` is an ellipse, or oval. From its center, it goes 5 across and 3 up. Its foci are two points inside, c from the center, where `c^2 = 25 − 9`. With a minus in the middle, it’s a hyperbola: two pieces that open apart. There, `c^2` is the two numbers added.', [
     {
       kind: 'how wide', at: [5, 0, 0],
       make: (r) => until(() => { const a = r.int(2, 12), b = r.int(2, 12), wide = r.bool(); return a === b ? null : { q: `How ${wide ? 'wide' : 'tall'} is the oval ${m(eq({ h: 0, k: 0, a, b }))}, all the way ${wide ? 'across' : 'up'}?`, v: { a, b, wide: Number(wide) }, num: 2 * (wide ? a : b) } }),
@@ -118,7 +118,7 @@ const S2120 = skill('ma.s21.20',
       kind: 'its equation from the graph', at: [0, 6, 0], apart: true,
       make: (r) => until(() => { const open = r.pick([undefined, undefined, 'across', 'up'] as const), a = r.int(1, 5), b = r.int(1, 4), one = r.bool(0.5), h = open || !one ? 0 : signed(r, 0, 3, 0.5), k = open || one ? 0 : signed(r, 0, 2, 0.5); return (a === b && !open) || Math.abs(h) + a > 6 || Math.abs(k) + b > 5 || (open === 'across' && a > 3) || (open === 'up' && b > 3) || (open && (a > 4 || a * b < 2)) ? null : { q: 'What equation has this graph?', v: { a, b, h, k, open: open === undefined ? 0 : open === 'across' ? 1 : 2 }, fig: field({ h, k, a, b, ...(open ? { open } : {}) }), text: eq({ h, k, a, b, open }), ...CURVE } }),
       steps: ({ a, b, h, k, open }) => { const c = conicOf(a, b, h, k, open); return open ? [`It’s in two pieces, so there’s a minus. They open ${open === 1 ? 'left and right, so x comes first' : 'up and down, so y comes first'}.`, `The turning points are ${open === 1 ? a : b} from the center. So ${m(`${open === 1 ? 'x' : 'y'}^2`)} is over ${(open === 1 ? a : b) ** 2}.`, `From there, the dashed lines are ${open === 1 ? `${b} up` : `${a} across`}. So the other square is over ${(open === 1 ? b : a) ** 2}.`, `So it’s ${m(eq(c))}`] : [`Its center is ${m(pt(h, k))}, halfway between its ends.`, `It goes ${a} to each side and ${b} up and down. Squared, those are ${a * a} and ${b * b}.`, `So it’s ${m(eq(c))}`] },
-      slips: ({ a, b, h, k, open }): Wrong[] => { const c = conicOf(a, b, h, k, open); return [...(a === b ? [] : [[eq({ ...c, a: b, b: a }), 'The number across goes with x, and the number up goes with y.'] as Wrong]), ...(open ? [[eq({ ...c, open: undefined }), 'It’s in two pieces, so there’s a minus.'] as Wrong, [eq({ ...c, open: open === 1 ? 'up' : 'across' }), 'The square that comes first is the way it opens.'] as Wrong] : [[eq({ ...c, open: 'across' }), 'An oval has a plus.'] as Wrong, ...(h || k ? [[eq({ ...c, h: -h, k: -k }), 'Check the sign of the center.'] as Wrong] : [])]), ...(a * b > 1 ? [[eq({ ...c, a: Math.sqrt(a), b: Math.sqrt(b) }), 'Square those distances.'] as Wrong] : [])] },
+      slips: ({ a, b, h, k, open }): Wrong[] => { const c = conicOf(a, b, h, k, open); return [...(a === b ? [] : [[eq({ ...c, a: b, b: a }), 'The number across goes with x, and the number up goes with y.'] as Wrong]), ...(open ? [[eq({ ...c, open: undefined }), 'It’s in two pieces, so there’s a minus.'] as Wrong, [eq({ ...c, open: open === 1 ? 'up' : 'across' }), 'The square that comes first is the way it opens.'] as Wrong] : [[eq({ ...c, open: 'across' }), 'An oval has a plus.'] as Wrong, ...(h || k ? [[eq({ ...c, h: -h, k: -k }), 'Check the sign of the center.'] as Wrong] : [])]), ...(a * b > 1 ? [[eq(c, 1), 'Square those distances.'] as Wrong] : [])] },
     },
     {
       kind: 'its foci', at: [0, 5, 0], told: true, apart: true,
