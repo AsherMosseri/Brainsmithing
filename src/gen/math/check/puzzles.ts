@@ -38,7 +38,7 @@ const back: Checker = (prompt) => {
     [/^From a roll of stamps, (\d+) are used\. Then half of the rest are used, and (\d+) are left\./, (a, c) => only((x) => (x - Number(a)) / 2 === Number(c))],
     [/^A third of the runners .+ with (\d+) volunteers .+ That makes (\d+) people/, (a, c) => only((x) => x / 3 + Number(a) === Number(c))],
     [/^A \w+ (?:crosses|visits|stops at) (\w+) \w+\. .+ half of the \w+ (?:they have|it has), and 1 more\. After the last one, (no|\d+) /, (k, e) => only((x) => { let z = x; for (let i = 0; i < num(k); i++) z = z / 2 - 1; return z === (e === 'no' ? 0 : Number(e)) })],
-    [/(half|a third|a quarter|a fifth) .+?(half|a third|a quarter|a fifth) .+?(\d+)/, (a, b, c) => only((x) => { const rest = x - x / PART[a]; return Math.abs(rest - rest / PART[b] - Number(c)) < 1e-9 }, 2000, 1)],
+    [/^(?!Given: ).*?(half|a third|a quarter|a fifth) .+?(half|a third|a quarter|a fifth) .+?(\d+)/, (a, b, c) => only((x) => { const rest = x - x / PART[a]; return Math.abs(rest - rest / PART[b] - Number(c)) < 1e-9 }, 2000, 1)],
     [/^(\w+) gives (\w+) as many \w+ as \2 has, and then \2 gives \1 as many as \1 has now\.( Then \1 does it once more\.)? They end with (\d+) and (\d+), in that order\. How many did \1 have at first\?$/, (_a, _b, more, e, f) => {
       const all = Number(e) + Number(f)
       return only((x) => { let a = x, b = all - x; if (a < b || b < 1) return false; [a, b] = [a - b, 2 * b]; if (b < a) return false; [a, b] = [2 * a, b - a]; if (more) { if (a < b) return false; [a, b] = [a - b, 2 * b] } return a === Number(e) && b === Number(f) }, all)

@@ -1635,3 +1635,10 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D417: The last 71 math skills were solved fresh, 355 problems, and no key was wrong.
 - D418: Nobody has seen the new math on a real phone, and its browser tests were written without being run.
 - D419: A lesson page shows the unit you're on and folds the rest, and nothing says what hasn't been started.
+- D420: Earth and space has a page of 24 lessons, on the same kit and outside the daily session, and comes back at a science's pace.
+- D421: The math map is whole, 342 of 342. The last eight are geometry written by hand, and a proof is asked about, never recited.
+- D422: FOLD_VERSION goes to 19, and an old log folds to the same state.
+- D423: The last eight skills leave the day as it was. A later check gets its third part above 37 skills, not 36.
+- D424: Pictures to pick from can be called "Picture A" where they aren't graphs.
+- D425: A proof's lines are a size smaller on a phone, so its figure shows with them or nearly.
+- D426: Nobody has seen any of this on a real phone, and its browser tests were written without being run.

@@ -90,7 +90,7 @@ describe('the math check', () => {
       if (gaps > 0 && course !== 'alg2') short.push(asked.length)
     }
     // Two parts at most. One is enough for nearly everyone in geometry or before who has something missing: 138 of 144 when it was tried on more, and 141 before the hand-written skills came.
-    // This was "half of everyone", which it met with nothing to spare: over 288 it was 49% before and 48% now, since whoever knows it all, or is past geometry, takes two.
+    // This was "half of everyone", which passed by luck: over 288 it was 49% before and 48% now, since whoever knows it all, or is past geometry, takes two.
     expect(Math.min(...counts)).toBeGreaterThan(0)
     expect(Math.max(...counts)).toBeLessThanOrEqual(2 * PER_PART - 2)
     expect(short.filter((n) => n < PER_PART).length).toBeGreaterThanOrEqual(short.length * 0.8)

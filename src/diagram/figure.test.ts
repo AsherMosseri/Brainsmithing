@@ -78,7 +78,7 @@ describe('a geometry figure', () => {
 
   it('says in words what it shows, enough to answer from, and never the answer', () => {
     for (const [p, d] of FIGURED) {
-      const words = say(d), truth = CHECKERS[p.tech](p.prompt, words)
+      const words = say(d), truth = CHECKERS[p.tech](p.prompt, words, p.answer.kind === 'choice' ? p.answer.options.map((o) => o.text) : undefined)
       expect(truth, words).toBeDefined()
       for (const [on, t, m] of d.sides) if (t) expect(words).toContain(`${on} is ${m?.includes('n') ? 'numbered ' : /\d/.test(t) ? '' : 'marked '}${t}`)
       // Every place with a name is spoken of.

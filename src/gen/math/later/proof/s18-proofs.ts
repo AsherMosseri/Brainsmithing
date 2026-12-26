@@ -40,7 +40,7 @@ const BACK: Proof = {
   lines: [['Angle ABD = angle ACD', 'given'], ['AD is perpendicular to BC', 'given'], ['Angle ADB = angle ADC', RIGHT, 2], ['AD = AD', SHARED], ['Triangles ABD and ACD are congruent', 'AAS', 1, 3, 4], ['AB = AC', 'CPCTC', 5]],
 }
 const LONG: Proof = {
-  id: 'long', fig: fig('kite', 'AB |', 'AD |', 'ABC #', 'ADC #'), given: 'angles ABC and ADC are right angles, and AB = AD', prove: 'CA bisects angle BCD',
+  id: 'long', fig: fig('squareKite', 'AB |', 'AD |', 'ABC #', 'ADC #'), given: 'angles ABC and ADC are right angles, and AB = AD', prove: 'CA bisects angle BCD',
   lines: [['Angles ABC and ADC are right angles', 'given'], ['AB = AD', 'given'], ['AC = AC', SHARED], ['Triangles ABC and ADC are congruent', 'HL', 1, 2, 3], ['Angle BCA = angle DCA', 'CPCTC', 4], ['CA bisects angle BCD', BIS, 5]],
 }
 const SLIDE: Proof = {

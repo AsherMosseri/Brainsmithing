@@ -77,7 +77,8 @@ describe('what a geometry question says', () => {
     for (const p of all) {
       if (p.diagram?.kind !== 'figure') continue
       const side = /^(?:.*\. )?How long is ([A-Z]{2})\b/.exec(p.prompt)?.[1], on = side && p.diagram.sides.find(([s]) => [...s].sort().join() === [...side].sort().join())
-      if (on) expect(on[1] || '?', p.prompt).toBe('?')
+      // "3x − 4" on the side asked for isn't its length: x has to be found first.
+      if (on && !/\dx/.test(on[1] ?? '')) expect(on[1] || '?', p.prompt).toBe('?')
       const at = /How many degrees is angle ([A-Z]{1,3})\?/.exec(p.prompt)?.[1], mark = at && p.diagram.angles?.find(([s]) => (at.length === 3 ? [s, [...s].reverse().join('')].includes(at) : s[1] === at && !p.diagram!.kind.includes('x')))
       if (mark && at.length === 3) expect(mark[1] || '?', p.prompt).toBe('?')
     }

@@ -1381,3 +1381,18 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 - **A net's picture is part of its problem,** so the count of 30 different problems for a hand-written skill goes by the question with its picture.
 
 **422. FOLD_VERSION is 19.** The edges among the 334 skills live in version 18 stay as they were, kept in `data/math/live-edges.json`, with the older sets beside it. Tests fold the same logs with the graphs of 37, 119, 149, 182, 203, 263 and 334 skills and get the same state as before. A saved session keeps its shape, so its version stays 8.
+
+**423. What the last eight cost: next to nothing.** The spans in the simulated months grow with the map, as before: 727, 1,403, 1,147 and 1,096 days for four sorts of learner, and 338 for the middle one of twelve who know it all.
+- **Reviews left over on the fullest ten-minute days** are 6.5 at the end of the map, over twenty made-up learners, as before the eight. The limit is still 8. The test takes five learners, not three, since three could pass it by luck.
+- **A later check gets a second part above 19 skills and a third above 37,** where it was 18 and 36. Geometry's three later strands have 37 now, and one skill more shouldn't add nine questions.
+- **"One part is enough for half" passed by luck** with 48 made-up learners. Over 288 it's 49% before the eight and 48% after, because whoever knows it all, or is past geometry, takes two. The test now asks it of those it's true for, in geometry or before with something missing, and asks for four in five.
+- **Reading at ten minutes** takes the days of five learners together for how long they are, as spelling and writing do. One learner alone went over the limit by a third of a minute.
+
+**What it weighs.** The main file grew by 2.8 KB (1.1 compressed) for both parts. Earth and space is a file of 145 KB (55), and geometry by hand one of 241 (66) that loads with a session. Both are kept for offline use.
+
+**424. Pictures to pick from can have another name than "Graph".** Patterns to fold and shapes to spin are "Picture A" to "Picture D", in the question, on the button, in the verdict and in the log. "Net A" would have said that a pattern that doesn't close up is a net.
+
+**425. A proof's lines are a size smaller on a phone,** 16 px on the smallest and 18 on others, so that at 320 × 568 a proof and its figure show together or nearly. A figure isn't made smaller for it: its labels stay at 14 px or more. A test works it out from measured lengths.
+- **The proofs' figures are drawn to scale too,** by the tests every other figure had. A kite with two right angles was drawn with 116° there, and now isn't.
+
+**426. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. On the smallest phone a proof answered with keys is read by scrolling: the keys stay, and above them there's room for the figure or for the lines, not both.

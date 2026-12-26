@@ -57,6 +57,7 @@ for (const { name, viewport } of SIZES) for (const colorScheme of ['light', 'dar
       expect(await enterRight(page), prompt).toBe(true)
       await checkRight(page, prompt)
     })
+    // Four to pick from come in under half of these lessons, so they're looked at when they do. Their names are held by checks.test.ts.
     expect(drawn).toBeGreaterThan(0)
   })
 

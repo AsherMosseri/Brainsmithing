@@ -212,7 +212,9 @@ describe('months with reading', () => {
 
   it('keep to the session’s length, finish what they open, and repeat nothing until its length has all been read', { timeout: 240_000 }, async () => {
     for (const len of [10, 20, 30] as const) {
-      const { days } = await run(len, true), at = `${len} minutes`, minutes = days.map((x) => x.ms / 60_000), asked = days.flatMap((x) => x.read.map((y) => `${y.id}#${y.q}`))
+      const { days } = await run(len, true), at = `${len} minutes`, asked = days.flatMap((x) => x.read.map((y) => `${y.id}#${y.q}`))
+      // One day in twenty is a few days of these, and a long problem or two moves them, so at ten minutes it's the days of five learners together, as for spelling and writing.
+      const minutes = (await Promise.all((len === 10 ? ['year', 'a', 'b', 'c', 'd'] : ['year']).map((seed) => run(len, true, seed)))).flatMap((x) => x.days.map((y) => y.ms / 60_000))
       expect(median(minutes), at).toBeLessThan(len)
       expect(p95(minutes), at).toBeLessThan(len * 1.25)
       expect(asked.length, at).toBeGreaterThan(20)

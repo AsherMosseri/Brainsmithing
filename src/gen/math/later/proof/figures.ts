@@ -10,6 +10,8 @@ type Places = Record<string, [number, number]>
 export interface Base { of: string; at: Places; sides: readonly string[] }
 export const BASES = {
   kite: { of: 'Shape ABCD, with AC drawn.', at: { A: [0, 0], B: [3, 2.6], C: [9, 0], D: [3, -2.6] }, sides: ['AB', 'BC', 'CD', 'DA', 'AC'] },
+  /** A kite whose corners at B and D are square. */
+  squareKite: { of: 'Shape ABCD, with AC drawn.', at: { A: [0, 0], B: [1.8, 3.6], C: [9, 0], D: [1.8, -3.6] }, sides: ['AB', 'BC', 'CD', 'DA', 'AC'] },
   kiteCross: { of: 'Shape ABCD. AC and BD cross at E.', at: { A: [0, 0], B: [3, 2.8], C: [9, 0], D: [3, -2.8], E: [3, 0] }, sides: ['AB', 'BC', 'CD', 'DA', 'AC', 'BD'] },
   bow: { of: 'AC and BD cross at E. AB and DC are drawn.', at: { A: [-4, 2.4], B: [2.4, 2.4], C: [4, -2.4], D: [-2.4, -2.4], E: [0, 0] }, sides: ['AC', 'BD', 'AB', 'DC'] },
   tent: { of: 'Triangle ABC, with D on BC. AD is drawn.', at: { A: [0, 5.4], B: [-3.6, 0], C: [3.6, 0], D: [0, 0] }, sides: ['AB', 'AC', 'BC', 'AD'] },
