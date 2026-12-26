@@ -5,7 +5,8 @@ import type { FullMaker } from './kit.ts'
 import { CIRCLE_TRIG } from './s21-circle.ts'
 import { GRAPH_TRIG } from './s21-graphs.ts'
 import { PROOF_TRIG } from './s21-proofs.ts'
+import { TRIANGLE_TRIG } from './s21-triangles.ts'
 import { IDENTITY_TRIG } from './s21-identities.ts'
 
 export { TURNS } from '../../../../diagram/turns.ts'
-export const TRIG_MORE: Readonly<Record<string, FullMaker>> = { ...CIRCLE_TRIG, ...GRAPH_TRIG, ...IDENTITY_TRIG, ...PROOF_TRIG }
+export const TRIG_MORE: Readonly<Record<string, FullMaker>> = { ...CIRCLE_TRIG, ...GRAPH_TRIG, ...IDENTITY_TRIG, ...PROOF_TRIG, ...TRIANGLE_TRIG }

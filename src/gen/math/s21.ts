@@ -17,4 +17,6 @@ export const S21: readonly MathGenerator[] = [
   lateAll('ma.s21.09', 1, [30, 70, 80], [['one angle again', 'fold it up'], ['an angle made of two', 'from two triangles'], ['a quarter turn or more', 'two that meet', 'tangents added']]),
   lateAll('ma.s21.10', 1, [45, 70, 80], [['double it', 'spot the double'], ['double it, past the first quarter', 'half of it'], ['half of a bigger one', 'undo the doubling', 'a shorter way']]),
   lateAll('ma.s21.11', 1, [35, 75, 100], [['get it alone', 'how many'], ['a square', 'factor it'], ['use an identity first', 'twice the angle']]),
+  lateAll('ma.s21.12', 1, [60, 80, 80], [['a side', 'set it up'], ['the third angle first', 'an angle'], ['how many triangles', 'the other triangle', 'how far away']]),
+  lateAll('ma.s21.13', 1, [75, 90, 95], [['a special angle', 'a side'], ['an angle', 'a side past 90°'], ['its biggest angle', 'which law', 'a walk with a turn']]),
 ]
