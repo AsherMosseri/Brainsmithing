@@ -5,7 +5,7 @@
 // those problems are here.
 
 import type { Sketch, XY } from './sketch.ts'
-import type { At, ChanceDiagram, Figure, Grid } from './types.ts'
+import type { At, ChanceDiagram, Figure, Grid, Synthetic } from './types.ts'
 
 export interface Kit {
   figure(s: Sketch, d: Figure): void
@@ -26,4 +26,18 @@ export const bringChance = (k: ChanceKit): void => { chance = k }
 export function chanceKit(): ChanceKit {
   if (!chance) throw new Error('the pictures of chance and data aren’t loaded yet')
   return chance
+}
+
+/** Curves by their rules, and synthetic division's rows (plots.ts). */
+export interface PlotKit {
+  draw(s: Sketch, d: Grid, to: (p: At) => XY, small: boolean): void
+  words(d: Grid, place: (p: At) => string): string[]
+  layout(s: Sketch, d: Synthetic): void
+  layoutWords(d: Synthetic): string
+}
+let plots: PlotKit | null = null
+export const bringPlots = (k: PlotKit): void => { plots = k }
+export function plotKit(): PlotKit {
+  if (!plots) throw new Error('the curves aren’t loaded yet')
+  return plots
 }

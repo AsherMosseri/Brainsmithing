@@ -100,6 +100,7 @@ export interface MathDay {
   writeMs: number
   /** The subject of every question asked in the review, in order. */
   reviewed: string[]
+  /** The state at its end: all of it for the last two days, and marks, checks and which skills and cards there were for any before. */
   d: Derived
 }
 
@@ -165,6 +166,20 @@ function wrongMath(p: Parameters<typeof formToFix>[0]): string {
   return at
 }
 
+/** A past day's state without its bulk. Marks, checks and which skills and cards there were are kept, and not how each card stood: a few years of those are gigabytes. */
+const slim = (d: Derived): Derived => ({ ...d, items: {}, trend: empty().trend, firsts: {}, hist: {}, cards: Object.fromEntries(Object.keys(d.cards).map((id) => [id, CARD])) })
+const CARD = {} as Derived['cards'][string]
+
+/** A deep copy of a state, which is all plain objects, lists and values: several times quicker than structuredClone, once a simulated day. */
+const copy = <T>(x: T): T => {
+  if (x === null || typeof x !== 'object') return x
+  if (Array.isArray(x)) return x.map(copy) as T
+  if (Object.getPrototypeOf(x) !== Object.prototype) return structuredClone(x)
+  const out: Record<string, unknown> = {}
+  for (const k of Object.keys(x)) out[k] = copy((x as Record<string, unknown>)[k])
+  return out as T
+}
+
 export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; events: Stored[] }> {
   const learner = rng(`learner:${o.seed}`), speller = rng(`speller:${o.seed}`), reader = rng(`reader:${o.seed}`), writer = rng(`writer:${o.seed}`), start = o.start ?? new Date(2027, 0, 4, 17).getTime(), pace = o.pace ?? 1
   const knows = new Set([...(o.knows ?? []), ...(o.knowsEnglish ?? [])])
@@ -182,7 +197,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
       return s
     }
     // The day's own copy, folded in place as it goes; yesterday's stays as it was.
-    const live = structuredClone(d)
+    const live = copy(d)
     const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: o.math ?? true, english: o.english ?? false, words: o.words ?? false, spelling: o.spelling ?? false, trivia: o.trivia ?? false, reading: o.reading ?? false, writing: o.writing ?? false }, rng(`${o.seed}:${day}`))
     const shown = structuredClone(plan)
     const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)
@@ -267,6 +282,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     d = run.derived
     const opened = started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined)
     const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
+    if (days.length > 1) days[days.length - 2].d = slim(days[days.length - 2].d)
     days.push({
       day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, typed, wordMs, spelled, spellMs, fact, read, readMs, wrote, writeMs, readTurn: !read.length ? undefined : d.marks[READING_TURN]?.dives?.includes(today) ? 'turn' : 'spare', leftSpelling: dueSpell(d, today).length, checks, checksEnglish, placements, d,
       met: metWords(d).length, newWord: Object.keys(d.marks).find((id) => isWord(id) && d.marks[id].started === today), leftWords: dueVocab(d, today).length, parts: taughtParts(d).filter(isPart).length,

@@ -25,6 +25,10 @@ export const FractionBox = () => (
 export const RootBox = () => (
   <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 14.5l3-1.5 3.5 7.5L13 5h10M15 9.5h7v9h-7z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" /></svg>
 )
+/** A log with a box for its base. */
+export const LogBox = () => (
+  <span className="log">log<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M2 5h7v8H2z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg></span>
+)
 
 /** The four ways a mark on a picture moves. */
 export const Arrow = ({ turn }: { turn: number }) => (

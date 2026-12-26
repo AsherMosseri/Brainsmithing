@@ -12,7 +12,7 @@ import { complete, display, press, type Key } from '../app/keypad.ts'
 import { DiagramView, MarkView, SmallView } from '../diagram/Diagram.tsx'
 import { say } from '../diagram/say.ts'
 import { markable, moved, spotAt, spotText, spotWords, type Spot } from '../diagram/mark.ts'
-import { complete as entryComplete, EMPTY, inFraction, placeOf, press as pressMath, textOf, type Entry, type MathKey } from '../app/mathpad.ts'
+import { complete as entryComplete, EMPTY, inFraction, placeOf, press as pressMath, startFor, textOf, type Entry, type MathKey } from '../app/mathpad.ts'
 import { isTextEntry } from '../app/shortcuts.ts'
 import { copyTexts } from '../engine/copy.ts'
 import { rng } from '../engine/rng.ts'
@@ -51,7 +51,7 @@ import { checkIsLater } from '../subjects/math/check.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
 import { likelyInput, useApp, useDerived, useNow, useSettings } from './ctx.tsx'
-import { clearOfPad } from './dock.ts'
+import { clearOfPad, needsRoom } from './dock.ts'
 import { arrive, focusIsFree } from './focus.ts'
 import { blockLabel, FAMILY_NOTE, marksAloud, MISHEARD, missText, RATING_LABEL, sentences, shown, titleOf, yoursText } from './format.ts'
 import { HearWord } from './Hear.tsx'
@@ -253,17 +253,17 @@ function Sentence({ text, filled }: { text: string; filled?: string }) {
   ))
 }
 
-type PadKind = 'keypad' | 'fraction' | 'mixed' | 'span'
-/** 'fraction' adds the fraction bar, for an item answered with one; 'mixed' has a space in place of the point too, for 2 3/4; 'span' has a colon, for 4:35, and no point or minus. */
+type PadKind = 'keypad' | 'fraction' | 'mixed' | 'span' | 'count'
+/** 'fraction' adds the fraction bar, for an item answered with one; 'mixed' has a space in place of the point too, for 2 3/4; 'span' has a colon, for 4:35, and no point or minus; 'count' has no minus, where nothing is below 0. */
 function Keypad({ onKey, disabled, kind = 'keypad' }: { onKey: (k: Key) => void; disabled: boolean; kind?: PadKind }) {
   const keys: [Key, string, string?][] = [
     ['1', '1'], ['2', '2'], ['3', '3'], ['del', 'Delete', 'del'], ['4', '4'], ['5', '5'], ['6', '6'],
-    ['7', '7'], ['8', '8'], ['9', '9'], kind === 'span' ? [':', 'Colon, between hours and minutes'] : ['−', 'Minus', 'minus'], ['0', '0', 'zero'],
+    ['7', '7'], ['8', '8'], ['9', '9'], kind === 'span' ? [':', 'Colon, between hours and minutes'] : kind === 'count' ? ['.', 'Point', 'point'] : ['−', 'Minus', 'minus'], ['0', '0', 'zero'],
     ...(kind === 'fraction' || kind === 'mixed' ? [['/', 'Fraction bar', 'bar'] as [Key, string, string]] : []),
-    ...(kind === 'span' ? [] : [kind === 'mixed' ? [' ', 'Space, between the whole number and the fraction', 'gap'] : ['.', 'Point', 'point']] as [Key, string, string][]),
+    ...(kind === 'span' || kind === 'count' ? [] : [kind === 'mixed' ? [' ', 'Space, between the whole number and the fraction', 'gap'] : ['.', 'Point', 'point']] as [Key, string, string][]),
   ]
   return (
-    <div className={kind === 'keypad' ? 'keypad' : kind === 'span' ? 'keypad span' : 'keypad fraction'} role="group" aria-label="Number keypad">
+    <div className={kind === 'keypad' ? 'keypad' : kind === 'span' || kind === 'count' ? `keypad ${kind}` : 'keypad fraction'} role="group" aria-label="Number keypad">
       {keys.map(([k, label, cls]) => (
         <button key={k} type="button" className={cls} disabled={disabled} tabIndex={-1} aria-label={label.length > 1 ? label : undefined}
           onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(k)}>
@@ -320,7 +320,7 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   const self = problem.answer.kind === 'self'
   // Algebra has a pad and an answer line of its own (mathpad.ts). `raw` holds a word answer ("no solution"), and what's typed is in `entry`.
   const algebra = problem.answer.kind === 'math' ? problem.answer : null
-  const [entry, setEntry] = useState<Entry>(EMPTY)
+  const [entry, setEntry] = useState<Entry>(() => startFor(algebra))
   // Answered on the picture: the mark is a place on it, and the answer is what that place stands for.
   const board = problem.answer.kind === 'spot' && markable(problem.diagram) ? problem.diagram : null
   // A word, typed in a box of its own with the device's keyboard: the one answer the app's own keys can't give. A spelling word can be heard too.
@@ -363,7 +363,8 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // Show steps removes its button; the steps take its place for focus.
   useEffect(() => { if (hint) { arrive(hintSteps.current); clearOfPad(hintSteps.current) } }, [hint])
   // The answer line, with the picture over it, and a note on its form, stay in view above a keypad that's docked over the page.
-  useEffect(() => { if (raw !== '' || entry !== EMPTY) clearOfPad(screen.current?.querySelector('.answer'), screen.current?.querySelector('#picture')) }, [raw, entry])
+  const blank = useRef(entry)
+  useEffect(() => { if (raw !== '' || entry !== blank.current) clearOfPad(screen.current?.querySelector('.answer'), screen.current?.querySelector('#picture')) }, [raw, entry])
   useEffect(() => { if (form) clearOfPad(screen.current?.querySelector('.feedback')) }, [form])
 
   // The optional timer counts down from twice this trick's median time; it never grades.
@@ -455,9 +456,8 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // The trick's name shows only in blocks about one trick (lessons, refreshers, blocked practice). Mixed rounds are for picking the method, and a name would also give the decoys away.
   // A card's topic always shows: cards have no decoys to give away.
   const showSkill = (served.card !== undefined && !isPart(served.card) && !fact && view.subject !== SPELLING) || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
-  // A picture and a keypad together don't fit on a phone: the keypad stays in reach at the bottom until there's an answer.
-  // A length of time has a longer question and a line on how to type it, and an estimate a line on what's close enough: at 320 px the last row of keys would fall below the bar.
-  const docked = !fb && (problem.diagram !== undefined || problem.answer.kind === 'span' || problem.answer.kind === 'near') && !board && !yesno && !options && !self && !word && !day
+  // A picture or a long question and a keypad together don’t fit on a phone: the keypad stays in reach at the bottom until there's an answer.
+  const docked = !fb && needsRoom(problem)
   return (
     <div ref={screen} className={`screen session${fb ? ' answered-pad' : docked ? ' docked' : ''}`}>
       <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />

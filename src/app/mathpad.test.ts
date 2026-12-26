@@ -4,7 +4,7 @@ import { rng } from '../engine/rng.ts'
 import { parse, write } from '../gen/math/alg/expr.ts'
 import { equal } from '../gen/math/alg/norm.ts'
 import { keysFor } from '../gen/math/check/typing.ts'
-import { complete, EMPTY, mathKey, MAX_NODES, placeOf, press, spoken, texOf, textOf, type Entry, type MathKey } from './mathpad.ts'
+import { complete, EMPTY, mathKey, MAX_NODES, placeOf, press, spoken, startFor, texOf, textOf, type Entry, type MathKey } from './mathpad.ts'
 
 /** Hardware keys, one per character; names like ArrowLeft go in as a list. */
 const type = (keys: string | readonly string[], letters = 'xy', from: Entry = EMPTY): Entry =>
@@ -43,10 +43,44 @@ describe('typing algebra on a keyboard', () => {
     ['x)', 'x'],
     ['+x', 'x'],
     ['q7w', '7'],
+    ['3*2^x', '3 × 2^x'],
+    ['2^(x+1)-5', '2^(x + 1) − 5'],
+    ['2^x+1', '2^x + 1'],
+    ['x^(1/2)y', 'x^(1/2)y'],
+    ['2^(x/3 )+1', '2^(x/3) + 1'],
+    ['log2 8)=3', 'log_2(8) = 3'],
+    ['log2(8)', 'log_2(8)'],
+    ['log(100)', 'log(100)'],
+    ['ln(5)/2', 'ln(5)/2'],
+    ['ln5)/2', 'ln(5)/2'],
+    ['3log2(x)-log2(y)', '3log_2(x) − log_2(y)'],
+    ['l1/2  8)', 'log_(1/2)(8)'],
+    ['[2,5)u(7,i)', '[2, 5) or (7, infinity)'],
+    ['(-i,3]', '(−infinity, 3]'],
   ])('%s is %s', (keys, want) => { expect(text(keys)).toBe(want) })
 
   it('reads a number in front of a fraction as a mixed number', () => {
     expect(textOf(tap(['fraction', '1', 'right', '2', 'left', 'left', 'left', 'left', '3']))).toBe('3 1/2')
+  })
+  it('leaves an interval open at the end nobody closed, since the bracket says something', () => {
+    expect(complete(type('[2,5'))).toBe(false)
+    expect(complete(type('[2,5)'))).toBe(true)
+  })
+  it('says a log’s base, and where the cursor is in it', () => {
+    expect(placeOf(type('l'))).toBe('in the base of the log')
+    expect(spoken(type('log2 8)'))).toBe('log base 2 of (8)')
+    for (const k of ['l', 'l2', 'l2 ', 'l2 8', 'ln', 'ln5)', '2^(', '2^(x', '[2,', '(-i,3]u(5,i)']) expect(() => render(type(k)), k).not.toThrow()
+  })
+  it('takes a log apart with the delete key, and never gets stuck', () => {
+    let e = type('5+log2 8)')
+    for (let i = 0; i < 12; i++) e = press(e, 'del', 'x')
+    expect(e.row).toEqual([])
+  })
+  it('types logs and exponents in the notation back to themselves', () => {
+    for (const s of ['log_2(32) = 5', '(ln(7))/2', 'ln(2), ln(3)', '3·2^x', '5e^(0.3t)', '2^(x + 1)', '√(x − 3) + 1', '[2, 5) or (7, ∞)', '(−∞, 3]', '3log_2(x) + log_2(y)', 'e^(−2x)', 'x^(−2)', 'e^(x/2)']) {
+      const got = textOf(type(keysFor(s)!, 'xyet'))
+      expect(equal(parse(got), parse(s)) ?? write(parse(got)) === write(parse(s)), `${s}: ${got}`).toBe(true)
+    }
   })
   it('takes the letters an item uses, whichever case they are typed in', () => {
     expect(text('p-2W', 'Pw')).toBe('P − 2w')
@@ -117,6 +151,25 @@ describe('typing on the pad', () => {
     expect(spoken(tap(['3', 'fraction']))).toBe('(3)/(blank)')
     expect(spoken(EMPTY)).toBe('')
   })
+})
+
+describe('a matrix, which starts as its empty boxes', () => {
+  const start = startFor({ kind: 'math', form: 'matrix', text: '[1, 2, 3; 4, 5, 6]', letters: 'x' }), go = (keys: readonly MathKey[], from = start) => keys.reduce((e, k) => press(e, k, 'x'), from)
+  it('goes from box to box, and stays in the last', () => {
+    expect([placeOf(start), complete(start), spoken(start)]).toEqual(['row 1, column 1', false, '[blank, blank, blank; blank, blank, blank]'])
+    const full = go(['1', 'right', '−', '2', 'right', '3', 'fraction', '4', 'right', 'right', '5', 'right', '6', 'right', '7', 'right', 'right', 'right'])
+    expect([textOf(full), complete(full), placeOf(full)]).toEqual(['[1, −2, 3/4; 5, 6, 7]', true, 'row 2, column 3'])
+    expect(render(full)).toContain('mtable')
+    expect(placeOf(go(['up'], full))).toBe('row 1, column 3')
+    expect(placeOf(go(['home', 'left', 'del'], full))).toBe('row 1, column 1')
+    expect(textOf(go([',', '1'], full))).toBe('[1, −2, 3/4; 5, 6, 71]')
+  })
+  it('keeps its boxes when it’s cleared, and deletes back through them', () => {
+    const e = go(['1', 'right', '2', 'right', '3'])
+    expect(go(['clear'], e)).toEqual(start)
+    expect(go(Array.from({ length: 9 }, () => 'del'), e)).toEqual(start)
+  })
+  it('is what only a matrix starts as', () => { expect(startFor({ kind: 'math', form: 'complex', text: '3 + i', letters: 'i' })).toBe(EMPTY); expect(startFor(null)).toBe(EMPTY) })
 })
 
 describe('any keys at all', () => {

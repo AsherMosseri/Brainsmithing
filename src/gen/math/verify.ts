@@ -28,7 +28,7 @@ import { STORY_MAX, storyParts } from './story.ts'
 import type { MathGenerator, Problem } from './types.ts'
 
 /** What the app's fonts can show, beyond letters and digits. */
-const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()+−±×÷·=<>≤≥^|/%$√²³π°…_’“”-]*$/
+const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()[\]+−±×÷·=<>≤≥^|/%$√²³π°…_’“”-]*$/
 const BROKEN = /NaN|undefined|Infinity|null|\+ −|− −|−−|\+ \+|(?<![\d,._])0\d|\(\)| {2}|\d\.(?=\d*[a-wyz])/
 
 export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined, opts: { steps?: boolean } = {}): string[] {
@@ -156,7 +156,7 @@ function verifyOne(p: Problem, d: Diagram, wide = WIDTH): string[] {
   if (pic.w !== wide || pic.h > high || pic.h < 40) err(`${pic.w} by ${pic.h}`)
   if (JSON.stringify(d).length > 400) err('too much data')
   if (BROKEN.test(words) || !GLYPHS.test(words)) err(`its words are malformed: ${words}`)
-  if (words.length > (d.kind === 'grid' && d.curve && d.lines ? 760 : 540)) err(`its words are ${words.length} characters`)
+  if (words.length > (d.kind === 'grid' && (d.curve || d.plots) && d.lines ? 760 : 540)) err(`its words are ${words.length} characters`)
   // The scale's own numbers are counted in the words, not listed.
   const scaled = d.kind === 'grid' || d.kind === 'protractor' || d.kind === 'chart' || d.kind === 'scatter'
   for (const m of pic.marks) {
@@ -188,9 +188,11 @@ const ASKS: Record<MathForm, RegExp> = {
   simplest: /^(Simplify|Expand|Add|Subtract|Write|Multiply)|simplify|in simplest form|in terms of π/, standard: /standard form/, factored: /^Factor|factored form/, gcf: /^Factor out/,
   power: /positive exponents|^Simplify|as one power/, exponent: /power of/, base: /as one power/, radical: /simplest (radical )?form|[Ss]implify/, scientific: /scientific notation/, vertex: /in the form/,
   formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]|What inequality/, solutions: /^Solve/, solution: /^Solve/,
-  any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \(x, y(, z)?\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
+  any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \((x, y(, z)?|h, k)\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
   line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, Ax \+ By = C, with no fractions/,
-  circle: /as \(x − h\)² \+ \(y − k\)² = r²/, curve: /equation/, region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
+  complex: /as `?a \+ bi|^(Simplify|Add|Subtract|Multiply) /, matrix: /matrix/,
+  'one-log': /as one log\.$/, logs: /as a sum or difference of logs/, 'log-base': /using (natural|common) logs only/, 'log-solutions': /^Solve .*exact/, 'log-eq': /as an equation with a log\.$/, 'power-eq': /as an equation with an exponent\.$/, span: /interval notation/, between: /as an inequality/,
+  circle: /as \(x − h\)² \+ \(y − k\)² = r²/, curve: /equation/, rational: /[Ss]implify|as one fraction|[Ww]hat expression/, quotient: /^Divide|[Ww]hat is .* divided by/, region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
 }
 /** An algebra answer that isn't in its own form, that the prompt doesn't ask for, or that the pad can't type. */
 function algebraForm(prompt: string, a: MathAnswer): string[] {
@@ -199,7 +201,7 @@ function algebraForm(prompt: string, a: MathAnswer): string[] {
   const v = judge(a, a.text)
   if (v !== 'right') out.push(`its own answer ${a.text} is ${v}`)
   if (WORD_ANSWERS.has(a.text)) { if (!wordsFor(a).includes(a.text)) out.push(`no button says ${a.text}`); return out }
-  const letters = new Set(a.text.replaceAll(' or ', ' ').match(/[A-Za-z]/g) ?? [])
+  const letters = new Set(a.text.replace(/ or |infinity|log|ln/g, ' ').match(/[A-Za-z]/g) ?? [])
   for (const x of letters) if (!a.letters.includes(x)) out.push(`no key for ${x}`)
   if ((keysFor(a.text)?.length ?? 0) > 60) out.push('too long to type')
   if (a.form === 'factored') for (const f of a.text.match(/\([^()]+\)/g) ?? []) if (splits(f)) out.push(`${f} still factors`)

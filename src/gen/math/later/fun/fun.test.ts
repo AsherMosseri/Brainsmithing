@@ -1,0 +1,133 @@
+// Functions, exponentials and logs: every
+// answer against a second way of working it out, the kinds, the lessons' words,
+// the pictures' room, and what fits on a small phone.
+
+import katex from 'katex'
+import { describe, expect, it } from 'vitest'
+import { askedAs } from '../../../../diagram/say.ts'
+import { rng } from '../../../../engine/rng.ts'
+import { drawn } from '../../../../ui/drawn.ts'
+import { check, formToFix } from '../../../../subjects/items.ts'
+import { complete, EMPTY, mathKey, PAD_EXTRAS, padKeys, press, textOf, type Entry } from '../../../../app/mathpad.ts'
+import { feq } from '../../../frac.ts'
+import { hasMath, WORD_ANSWERS } from '../../alg/expr.ts'
+import { judge, sameAnswer } from '../../alg/judge.ts'
+import { valueOf } from '../../build.ts'
+import { falseNumbers } from '../../check/lines.ts'
+import { CHECK_S12 } from '../../check/s12.ts'
+import { CHECK_S13 } from '../../check/s13.ts'
+import { keysFor } from '../../check/typing.ts'
+import { S12 } from '../../s12.ts'
+import { S13 } from '../../s13.ts'
+import { loadStories, storyParts } from '../../story.ts'
+import type { MathGenerator, Problem, Tier } from '../../types.ts'
+import { falseEquations, verify, verifyPicture } from '../../verify.ts'
+
+await loadStories()
+
+// FUN=s12.03 looks at one skill, and SEEDS=10000 at more of each.
+const { FUN: ONLY, SEEDS: MOST = '500' } = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env
+const TIERS: Tier[] = [1, 2, 3], SEEDS = Number(MOST)
+const ALL = [...S12, ...S13].filter((g) => !ONLY || g.id.includes(ONLY)), CHECKS = { ...CHECK_S12, ...CHECK_S13 }
+const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
+const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
+
+describe('functions, exponentials and logs', () => {
+  for (const g of ALL) {
+    it(`${g.id}: ${SEEDS} seeds a tier match an independent answer`, { timeout: 110_000 }, () => {
+      const errs: string[] = [], met = new Set<string>()
+      let named = 0, all = 0
+      for (const tier of TIERS) {
+        const seen = new Set<string>(), asks = new Map<string, Set<string>>()
+        for (let seed = 0; seed < SEEDS && errs.length < 8; seed++) {
+          const p = make(g, seed, tier), same = JSON.stringify([p.prompt, p.answer, p.params, p.diagram], keyed), kind = g.kindOf!(p)
+          asks.set(kind, (asks.get(kind) ?? new Set()).add(askedAs(p)))
+          if (seen.has(same)) continue
+          seen.add(same)
+          errs.push(...verify(g, p, CHECKS[g.id], { steps: seed < 1500 }))
+          if ((p.diagram || p.answer.kind === 'choice') && seed < 1500) errs.push(...verifyPicture(p))
+          if (tier === 2 && ['yesno', 'spot', 'choice'].includes(p.answer.kind)) errs.push(`${g.id}: a guess at tier 2`)
+          const v = valueOf(p), a = p.answer
+          if (v || a.kind === 'math') {
+            all++
+            const notes = a.kind === 'math' ? (g.mistakes?.(p) ?? []).filter((x) => !sameAnswer(a, a.text, x.text)) : (g.slips?.(p) ?? []).filter((x) => !feq(x.value, v!))
+            if (notes.length) named++
+            for (const x of notes) if (!/^[A-Z0-9√`].*[.0-9]$/.test(x.note)) errs.push(`${g.id}: note "${x.note}"`)
+          }
+          if (g.steps({ ...p, params: JSON.parse(JSON.stringify(p.params)) as Problem['params'] }).length !== g.steps(p).length) errs.push(`${g.id}: steps change in storage`)
+        }
+        const fresh = [...asks.keys()].filter((k) => !met.has(k)).sort()
+        fresh.forEach((k) => met.add(k))
+        if (SEEDS >= 400 && errs.length < 8) {
+          if (fresh.join() !== [...g.kinds![tier - 1]].sort().join()) errs.push(`${g.id} T${tier} has kinds ${fresh.join()}, not ${g.kinds![tier - 1].join()}`)
+          for (const [k, x] of asks) if (x.size < 6) errs.push(`${g.id} T${tier} ${k}: ${x.size} problems`)
+          if (new Set([...asks.values()].flatMap((x) => [...x])).size < 20) errs.push(`${g.id} T${tier}: too few problems`)
+        }
+      }
+      if (all && named / all < 0.3) errs.push(`${g.id}: mistakes named for ${named} of ${all}`)
+      expect(errs).toEqual([])
+    })
+  }
+
+  it('says what each skill is for and how it works, in short sentences', () => {
+    for (const g of ALL) {
+      for (const text of [g.when, g.idea]) {
+        expect(text, g.id).not.toMatch(/!|—|\b(simply|obviously|of course|brackets?|easy|easily|he|his|him)\b/i)
+        expect(text, g.id).toMatch(/^[A-Z√0-9`].*[.?]$/)
+        expect(hasMath(text) ? falseNumbers(text) : falseEquations(text), g.id).toEqual([])
+      }
+      const words = g.idea.split(/\s+/).length
+      expect(words, g.id).toBeLessThanOrEqual(60)
+      expect(words, g.id).toBeGreaterThan(15)
+      expect(g.when.split(/\s+/).length, g.id).toBeLessThanOrEqual(20)
+      for (const s of g.idea.split(/(?<=[.?]) /)) expect(s.split(/\s+/).length, `${g.id}: ${s}`).toBeLessThanOrEqual(18)
+      expect([...g.softTime]).toEqual([...g.softTime].sort((a, b) => a - b))
+    }
+  })
+
+  it('has answers the pad can type, and algebra that fits a 320 px phone', { timeout: 110_000 }, () => {
+    const errs: string[] = []
+    const look = (s: string, most: number, what: string) => {
+      if (!hasMath(s)) return
+      for (const r of drawn(s)) if (r.tex !== undefined) { try { const w = widest(r.tex); if (w > most) errs.push(`${what} ${w.toFixed(1)}: ${r.text}`) } catch (e) { errs.push(`${what}: ${String(e)}`) } }
+    }
+    for (const g of ALL) {
+      look(g.when, 13, g.id); look(g.idea, 13, g.id)
+      for (const tier of TIERS) for (let seed = 0; seed < Math.min(SEEDS, 150); seed++) {
+        const p = make(g, seed, tier), a = p.answer
+        look(p.math ?? p.prompt, 8.9, `${g.id} prompt`)
+        for (const x of g.steps(p)) look(x.text, 13, `${g.id} step`)
+        for (const x of g.mistakes?.(p) ?? []) { look(x.note, 13, `${g.id} note`); if (!WORD_ANSWERS.has(x.text)) look(`\`${x.text}\``, 13, `${g.id} mistake`) }
+        for (const x of g.slips?.(p) ?? []) look(x.note, 13, `${g.id} note`)
+        if (a.kind === 'choice') for (const o of a.options) { look(o.text, 11, `${g.id} choice`); look(o.why, 13, `${g.id} why`) }
+        if (a.kind === 'num' && a.raw && !(check(p, String(Number(a.value.n) / 10 ** a.value.s)) === true)) errs.push(`${g.id}: ${p.prompt} isn't right when rounded`)
+        if (a.kind !== 'math' || WORD_ANSWERS.has(a.text)) continue
+        look(`\`${a.text}\``, 8.5, `${g.id} answer`)
+        const pad = padKeys(a.letters, PAD_EXTRAS[a.form] ?? []), there = new Set([...pad.more, ...pad.keys].map((k) => k.key)), keys = keysFor(a.text)!
+        let e: Entry = EMPTY
+        for (const k of keys) { const m = mathKey(k, a.letters); if (m === null) { errs.push(`${g.id}: ${k} in ${a.text} isn't typing`); break } e = press(e, m, a.letters); const tap = m === 'out' ? 'right' : m === 'ln-end' ? 'ln' : m; if (!there.has(tap) && !(k === '=' && there.has('≤'))) errs.push(`${g.id}: no ${tap} key for ${a.text}`) }
+        if (!complete(e) || judge(a, textOf(e)) !== 'right') errs.push(`${g.id}: typed ${textOf(e)} for ${a.text}`)
+        if (formToFix(p, a.text)) errs.push(`${g.id}: ${a.text} isn't in its own form`)
+      }
+    }
+    expect([...new Set(errs)].slice(0, 20)).toEqual([])
+  })
+
+  it('tells stories that start no sentence with a digit', () => {
+    for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 200; seed++) { const s = storyParts(make(g, seed, tier)); if (s) expect(s.story + s.ask).not.toMatch(/(^|[.?] )\d/) }
+  })
+})
+
+interface Node { classes?: string[]; children?: Node[]; style?: Record<string, string>; text?: string; width?: number; italic?: number }
+const tree = (t: string) => (katex as unknown as { __renderToHTMLTree: (t: string, o: object) => Node }).__renderToHTMLTree(t, { throwOnError: true, strict: 'error' })
+const SIZES = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2, 1.44, 1.728, 2.074, 2.488], ems = (s?: string) => (s?.endsWith('em') ? Number(s.slice(0, -2)) : 0)
+function wide(n: Node): number {
+  const c = n.classes ?? [], kids = n.children ?? []
+  if (n.text !== undefined && n.width !== undefined && n.text !== '') return n.width + (n.italic ?? 0)
+  const size = c.map((x) => /^size(\d+)$/.exec(x)?.[1]).find(Boolean), from = c.map((x) => /^reset-size(\d+)$/.exec(x)?.[1]).find(Boolean)
+  const inner = c.includes('vlist') || c.includes('vlist-t') ? Math.max(0, ...kids.map(wide)) : kids.reduce((s, x) => s + wide(x), 0)
+  return (inner + (c.includes('mspace') || kids.length === 0 ? ems(n.style?.marginRight) : 0) + ems(n.style?.paddingLeft)) * (size && from ? SIZES[Number(size) - 1] / SIZES[Number(from) - 1] : 1)
+}
+const find = (n: Node, name: string): Node[] => [...(n.classes?.includes(name) ? [n] : []), ...(n.children ?? []).flatMap((x) => find(x, name))]
+const WIDTHS = new Map<string, number>()
+const widest = (t: string): number => { const had = WIDTHS.get(t); if (had !== undefined) return had; const w = Math.max(0, ...find(tree(t), 'katex-base').map(wide)); WIDTHS.set(t, w); return w }

@@ -107,7 +107,8 @@ describe('story frames', () => {
       if (/in dollars/.test(ask)) expect(100n % v.q, `${at}: ${p.prompt}`).toBe(0n)
       // A car, bus or truck keeps under 80 miles an hour.
       for (const m of /\b(car|bus|buses|van|truck|motorcycle)\b/i.test(p.prompt) ? p.prompt.matchAll(/(\d+) miles per hour/g) : []) expect(Number(m[1]), p.prompt).toBeLessThanOrEqual(80)
-      if (/miles per hour/.test(ask) && /\b(car|bus|van|truck|motorcycle|driv\w+)\b/i.test(p.prompt)) expect(n, p.prompt).toBeLessThanOrEqual(80)
+      // Asked for, that is: a speed the question gives (“at 50 miles per hour?”) has been held to it already.
+      if (/(?<!\d )miles per hour/.test(ask) && /\b(car|bus|van|truck|motorcycle|driv\w+)\b/i.test(p.prompt)) expect(n, p.prompt).toBeLessThanOrEqual(80)
     })
     expect(algebra).toBeGreaterThan(500)
   })

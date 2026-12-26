@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { empty, type CheckAnswer, type Derived } from '../../engine/fold.ts'
 import { rng } from '../../engine/rng.ts'
 import { mathById, skillById } from '../../gen/math/index.ts'
-import { below, COURSE_KEY, COURSES, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
+import { below, beyond, COURSE_KEY, COURSES, MATH, MATH_GRAPH, MATH_ORDER, strandOf, type Course } from './catalog.ts'
 import { beliefs, beliefsOf, checkBegun, checkIsLater, checkOpen, extraProblem, KNOWN, MOST, mostOf, nextQuestion, outcome, PER_PART, prior, SLOW, strandMark, toCheck, UNKNOWN, unsure, weigh } from './check.ts'
 import { knowing } from './sim-learner.ts'
 
@@ -94,6 +94,35 @@ describe('the math check', () => {
     expect(counts.filter((n) => n < PER_PART).length).toBeGreaterThanOrEqual(counts.length / 2)
   })
 
+  it('asks someone who was checked before functions, logs and matrices came about those strands alone, as far as a class ahead', () => {
+    const fresh = new Set(['s12', 's13', 's14', 's15', 's16']), usual: Partial<Record<Course, number>> = {}
+    for (const course of ['pre-alg', 'alg1', 'geo', 'alg2'] as const) {
+      const counts: number[] = []
+      for (const gaps of [0, 0.3, 1]) for (let s = 0; s < 4; s++) {
+        const r = rng(`beyond${course}:${gaps}:${s}`), knows = knowing(`b${gaps}:${s}`, gaps), d = learner(course)
+        for (const strand of new Set(MATH_ORDER.map(strandOf))) if (!fresh.has(strand)) d.marks[strandMark(strand)] = { placed: 90 }
+        for (const id of MATH_ORDER) if (!fresh.has(strandOf(id)) && knows.has(id)) d.marks[id] = { placed: 90 }
+        expect(checkIsLater(d)).toBe(true)
+        const asked = run(d, (id) => (knows.has(id) ? r.bool(0.92) : r.bool(0.04)))
+        expect(asked.every((id) => fresh.has(strandOf(id)) && !beyond(id, course))).toBe(true)
+        expect(asked.length).toBeGreaterThan(0)
+        counts.push(asked.length)
+      }
+      usual[course] = counts.reduce((a, b) => a + b) / counts.length
+      expect(Math.max(...counts), course).toBeLessThanOrEqual(course === 'pre-alg' || course === 'alg1' ? PER_PART - 1 : MOST)
+    }
+    // A question or few for what's near an early class, and two parts or so where most of it is near.
+    expect(usual['alg1']!).toBeLessThan(PER_PART)
+    expect(usual['geo']!).toBeLessThanOrEqual(2 * PER_PART)
+  })
+
+  it('counts what’s ahead of the class for less, so the questions go to what comes first', () => {
+    for (const course of ['alg1', 'geo'] as const) {
+      const asked = run(learner(course), () => true)
+      expect(asked.filter((id) => below(skillById.get(id)!.course, course)! < 0).length, course).toBeLessThan(asked.length / 2)
+    }
+  })
+
   it('is as long as what it covers: a part for a strand or so, three for the whole map', () => {
     expect([1, 14, 18, 19, 33, 36, 37, 54, 149, MATH_ORDER.length].map((n) => mostOf(n) / (PER_PART - 1))).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 3])
   })
@@ -142,9 +171,11 @@ describe('the math check', () => {
   })
 
   it('covers strands added later on their own, for a learner who finished the check before', { timeout: 60_000 }, () => {
-    const before = ['s1', 's2', 's4'], later = [...new Set(MATH_ORDER.map(strandOf))].filter((s) => !before.includes(s))
+    const before = ['s1', 's2', 's4'], all = [...new Set(MATH_ORDER.map(strandOf))].filter((s) => !before.includes(s))
     for (const right of [true, false]) for (const course of [undefined, 'alg1', 'geo'] as const) {
-      const d = learner(course)
+      // Rational expressions, series and complex numbers are two classes past Algebra 1, so there those strands wait.
+      const d = learner(course), later = all.filter((s) => MATH_ORDER.some((id) => strandOf(id) === s && !beyond(id, course ?? null)))
+      expect(all.filter((s) => !later.includes(s))).toEqual(course === 'alg1' ? ['s14', 's15', 's16'] : [])
       for (const s of before) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
       d.checks[MATH].push(answer('ma.s1.03', true), answer('ma.s2.03', true))
       expect(checkOpen(d)).toBe(true)

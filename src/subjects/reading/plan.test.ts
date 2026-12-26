@@ -1,6 +1,6 @@
 // Reading in the day's plan, how long and how hard a passage comes next, and
-// months of made-up days: what reading costs, its share of English, and every
-// other subject's pace beside it.
+// months of made-up days: what reading costs and its share of English. Every
+// other subject's pace beside it is in pace.test.ts and pace-thirty.test.ts.
 
 import { beforeAll, describe, expect, it } from 'vitest'
 import { studyDay } from '../../engine/day.ts'
@@ -12,13 +12,14 @@ import type { Stored } from '../../sync/events.ts'
 import { ENGLISH_ORDER } from '../english/catalog.ts'
 import { GRAPH } from '../graph.ts'
 import { MATH_ORDER } from '../math/catalog.ts'
-import { knowing, knowingEnglish, simulateMath, type MathDay } from '../math/sim-learner.ts'
+import type { MathDay } from '../math/sim-learner.ts'
 import { ORDER } from '../mental/catalog.ts'
 import { alternatives, planDay, type DayInput, type Length } from '../mental/plan.ts'
 import { ENGLISH_SKILLS } from '../../gen/english/map.ts'
 import { MATH_SKILLS } from '../../gen/math/map.ts'
 import { allPassages } from '../../gen/reading/reading.ts'
 import { AGAIN_DAYS, anyLeft, bandOf, FIRST_LEVEL, finished, isReading, levelNow, longerShelf, nextPassage, PASSAGE_COUNT, passageSlots, READ_S, readingSlots, resultOf, sizeOf, slowRead, stepped } from './catalog.ts'
+import { withReading } from './pace.ts'
 import { readingBehind, readingBlock, readingFits, READ_EVERY } from './plan.ts'
 import { longerOffered, readingStats } from './stats.ts'
 
@@ -199,17 +200,15 @@ describe('reading in Stats', () => {
 })
 
 describe('months with reading', () => {
-  const DAYS = 120
   const runs = new Map<string, Promise<{ days: MathDay[]; events: Stored[] }>>()
   const run = (len: Length, on: boolean, seed = 'year') => {
     const key = `${len} ${on} ${seed}`
-    if (!runs.has(key)) runs.set(key, simulateMath({ sch, days: DAYS, seed, len, words: true, spelling: true, trivia: true, reading: on, ftc: true, english: true, knows: knowing(`k${seed}`, 0.35), knowsEnglish: knowingEnglish(`e${seed}`, 0.35) }))
+    if (!runs.has(key)) runs.set(key, withReading(sch, len, on, seed))
     return runs.get(key)!
   }
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
   const p95 = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length * 0.95)]
   const end = (days: MathDay[]) => days.at(-1)!
-  const sum = (days: MathDay[], f: (x: MathDay) => number) => days.reduce((a, x) => a + f(x), 0)
 
   it('keep to the session’s length, finish what they open, and repeat nothing until its length has all been read', { timeout: 240_000 }, async () => {
     for (const len of [10, 20, 30] as const) {
@@ -246,26 +245,6 @@ describe('months with reading', () => {
       expect(share, `${len}`).toBeLessThan(len === 10 ? 0.68 : 0.8)
       const sizes = new Set(since.flatMap((x) => x.read.map((y) => sizeOf(y.id))))
       expect(sizes.has(len === 10 ? 's' : 'm'), `${len}`).toBe(true)
-    }
-  })
-  it('leave the other subjects their pace', { timeout: 240_000 }, async () => {
-    for (const len of [10, 20, 30] as const) {
-      // One made-up learner's luck moves these by more than reading does, so several are taken together: most at thirty minutes, where days differ most.
-      const seeds = ['year', 'a', 'b', 'c', 'd', 'e'].slice(0, { 10: 3, 20: 3, 30: 6 }[len]), at = `${len} minutes`
-      const all = async (on: boolean) => Promise.all(seeds.map(async (seed) => (await run(len, on, seed)).days))
-      const off = await all(false), on = await all(true), each = (runs: MathDay[][], f: (days: MathDay[]) => number) => runs.reduce((a, days) => a + f(days), 0) / runs.length
-      const compare = (f: (days: MathDay[]) => number) => [each(on, f), each(off, f)]
-      const [math, math0] = compare((x) => end(x).freshMath), [mental, mental0] = compare((x) => sum(x, (y) => y.startedMental.length)), [met, met0] = compare((x) => end(x).met), [parts, parts0] = compare((x) => end(x).parts)
-      const [ftc, ftc0] = compare((x) => sum(x, (y) => Number(y.ran.some((b) => b.kind === 'dive' && !b.subject)))), [left, left0] = compare((x) => sum(x, (y) => y.left)), [grammar, grammar0] = compare((x) => sum(x, (y) => y.startedEnglish.length)), [ms, ms0] = compare((x) => median(x.map((y) => y.ms)))
-      expect(math, `${at}, math not started`).toBeLessThanOrEqual(math0 + 6)
-      expect(mental, `${at}, tricks started`).toBeGreaterThan(mental0 * 0.85)
-      expect(met, `${at}, words met`).toBeGreaterThanOrEqual(met0 - 10)
-      expect(parts, `${at}, word parts`).toBeGreaterThanOrEqual(parts0 - 4)
-      expect(ftc, `${at}, FTC turns`).toBeGreaterThanOrEqual(ftc0 - 3)
-      expect(left, `${at}, cards left over`).toBeLessThanOrEqual(left0 * 1.25 + 30)
-      expect(ms, `${at}, a day's time`).toBeLessThan(ms0 + 60_000)
-      // Grammar gives up the turns reading takes; it goes on all the same.
-      expect(grammar, `${at}, grammar lessons`).toBeGreaterThan(grammar0 * 0.4)
     }
   })
   it('fold to the same state for every other subject as a log without reading', { timeout: 60_000 }, async () => {

@@ -56,7 +56,7 @@ export function OneGuess({ guess, single, onNext, onStop, answered = null }: { g
         </div>
       </div>
       <div className="pad">
-        <Keypad disabled={near !== null} onKey={type} />
+        <Keypad kind="count" disabled={near !== null} onKey={type} />
         <div className="actionbar"><button ref={next} type="button" className="primary" disabled={near === null && !ready} onClick={check}>{near ? 'Another one' : 'Check'}<Hint k="Enter" /></button></div>
       </div>
     </div>

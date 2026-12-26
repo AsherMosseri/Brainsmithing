@@ -29,8 +29,8 @@ export type At = [number, number]
 export interface PlaneLine { a: At; b: At; dash?: true; name?: string }
 /** How a graph's end is drawn: a filled circle, an open one, or an arrow that carries on past the grid. */
 export type End = 'dot' | 'open' | 'on'
-/** A graph in straight pieces, through crossings from left to right. */
-export interface Run { at: At[]; ends: [End, End] }
+/** A graph in straight pieces, through crossings from left to right. A smooth one bends instead, and turns only at the crossings where its points do; its first and last are where it ends, or meets the edge. */
+export interface Run { at: At[]; ends: [End, End]; smooth?: true }
 
 /** A coordinate grid, in squares. A square is worth `worth` on each axis (1 when left out). */
 export interface Grid {
@@ -41,6 +41,8 @@ export interface Grid {
   /** Squares between the numbers along an axis. */
   every?: [number, number]
   points?: { x: number; y: number; name?: string }[]
+  /** Names for its axes in place of x and y: the complex plane's are Re and Im. */
+  axes?: [string, string]
   /** Numbers along the grid's edges in place of its axes, as when there's a graph on it: points can sit anywhere. */
   frame?: true
   /** A straight line from the origin through this point, on to the edge. */
@@ -51,9 +53,25 @@ export interface Grid {
   runs?: Run[]
   /** The curve y = a(x − h)² + k. */
   curve?: { a: number; h: number; k: number }
+  /** Other curves, all in squares from the origin (plots.ts). */
+  plots?: Plot[]
   /** Shapes by their corners, in order around each. A name for each corner, or none. A dashed one isn't filled. */
   shapes?: { at: At[]; names?: string; dash?: true }[]
 }
+
+/**
+ * A curve by its rule, in squares: a polynomial from its coefficients (highest power first, all over one number);
+ * one polynomial over another in lowest terms, with any holes; a·√(x − h) + k, or with a cube root
+ * (`left`: √(h − x)); a·b^(x − h) + k; a·log base b of (x − h), + k. Its asymptotes are dashed `lines`.
+ */
+export type Plot =
+  | { f: 'poly'; top: number[]; over?: number }
+  | { f: 'ratio'; top: number[]; bottom: number[]; holes?: At[] }
+  | { f: 'root'; n: 2 | 3; a: number; h: number; k: number; left?: true }
+  | { f: 'exp' | 'log'; a: number; b: number; h: number; k: number }
+
+/** A synthetic division's three rows, the number outside, and "" for an empty place. */
+export interface Synthetic { kind: 'synthetic'; by: string; top: string[]; mid: string[]; low: string[] }
 
 /** A line between two named places, "AB"; its label ('' for none); and its marks: | for each tick, > for each arrow, - for dashed, n when the label is a number to call the part by, not its size. */
 export type FigureSide = [on: string, text?: string, marks?: string]
@@ -231,6 +249,6 @@ export interface Pascal { kind: 'pascal'; from: number; rows: string[][] }
 /** The pictures of chance and data that load with their problems (chance.ts). */
 export type ChanceDiagram = Scatter | Counts | Tree | Bell | Venn | Spinner | Target | Pascal
 
-export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | ChanceDiagram
+export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | Synthetic | ChanceDiagram
 /** The ones an answer can be marked on. */
 export type Markable = NumberLine | Grid

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { FRAMES } from '../src/gen/math/stories/index.ts'
-import { asText, EDGES_119, EDGES_149, enabledPrereqs, FIRST_EDGES, LIVE_EDGES, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
+import { asText, EDGES_119, EDGES_149, EDGES_182, enabledPrereqs, FIRST_EDGES, LIVE_EDGES, NEEDED_W, readMap, SHIPPED_FILE, shipped, type MapSkill, type SkillMap } from './math-map.ts'
 
 const map = readMap()
 const byId = new Map(map.skills.map((s) => [s.id, s]))
@@ -113,7 +113,7 @@ describe('a prerequisite that isn’t enabled', () => {
     expect(ship.get('ma.s17.14')!.prereqs.map((p) => p.id)).toEqual(['ma.s17.07', 'ma.s17.08', 'ma.s17.09'])
   })
 
-  it.each([['first 37', FIRST_EDGES, 37], ['119 live in fold version 11', EDGES_119, 119], ['149 live in fold version 12', EDGES_149, 149], ['182 live in fold version 13', LIVE_EDGES, 182]] as const)('keeps every edge the %s skills shipped with, as strong as it was, and adds none that skips more', (_, was, count) => {
+  it.each([['first 37', FIRST_EDGES, 37], ['119 live in fold version 11', EDGES_119, 119], ['149 live in fold version 12', EDGES_149, 149], ['182 live in fold version 13', EDGES_182, 182], ['203 live in fold versions 14 and 15', LIVE_EDGES, 203]] as const)('keeps every edge the %s skills shipped with, as strong as it was, and adds none that skips more', (_, was, count) => {
     const ship = new Map(shipped(map, LIVE_EDGES).skills.map((s) => [s.id, new Map(s.prereqs.map((p) => [p.id, p.w]))]))
     expect(Object.keys(was)).toHaveLength(count)
     for (const [id, edges] of Object.entries(was)) {

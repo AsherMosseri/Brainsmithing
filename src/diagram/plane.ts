@@ -81,8 +81,23 @@ export function curveCrossings(g: Grid, most: number): At[] {
   for (let d = 1; out.length < 2 * most && d <= g.x[1] - g.x[0]; d++) for (const x of [h - d, h + d]) { const at: At = [x, a * d * d + k]; if (whole(at[1]) && inside(g, at)) out.push(at) }
   return out.sort((p, q) => p[0] - q[0])
 }
+/** A smooth curve through places from left to right that never goes past one: flat where they turn, and rising or falling all the way between two (Fritsch and Carlson's slopes). */
+function bent(at: readonly At[]): At[] {
+  const rise = at.slice(1).map((q, i) => (q[1] - at[i][1]) / (q[0] - at[i][0])), wide = at.slice(1).map((q, i) => q[0] - at[i][0])
+  const slope = at.map((_, i) => {
+    const a = rise[i - 1], b = rise[i]
+    if (a === undefined || b === undefined) return a ?? b
+    const [u, v] = [2 * wide[i] + wide[i - 1], wide[i] + 2 * wide[i - 1]]
+    return a * b <= 0 ? 0 : (u + v) / (u / a + v / b)
+  })
+  return at.flatMap((p, i): At[] => (i === at.length - 1 ? [p] : Array.from({ length: 12 }, (_, k): At => {
+    const t = k / 12, h = wide[i], q = at[i + 1]
+    return [p[0] + t * h, (1 + 2 * t) * (1 - t) ** 2 * p[1] + t * (1 - t) ** 2 * h * slope[i] + t * t * (3 - 2 * t) * q[1] + t * t * (t - 1) * h * slope[i + 1]]
+  })))
+}
 /** Every corner of a run's drawn path: carried on to the edge where it has an arrow. */
 export function runPath(g: Grid, r: Run): At[] {
+  if (r.smooth) return bent(r.at)
   const at = r.at, first = r.ends[0] === 'on' ? [onward(g, at[0], at[1])] : [], last = r.ends[1] === 'on' ? [onward(g, at.at(-1)!, at.at(-2)!)] : []
   return [...first, ...at, ...last]
 }
@@ -94,6 +109,6 @@ export function lookOf(g: Grid): string {
   return JSON.stringify([
     sorted((g.lines ?? []).map((l) => `${across(g, l.a, l.b).map(at).join(' ')}${l.dash ? ' dashed' : ''}`)), g.shade ? sorted(shaded(g).map(at)) : [],
     sorted((g.runs ?? []).map((r) => { const path = runPath(g, r).map(at), ends = [...r.ends]; return [`${path.join(' ')} ${ends.join()}`, `${path.reverse().join(' ')} ${ends.reverse().join()}`].sort()[0] })),
-    g.curve ?? null, ...(g.shapes ? [sorted(g.shapes.map((x) => `${sorted(x.at.map(at)).join(' ')}${x.dash ? ' dashed' : ''}`))] : []), sorted((g.points ?? []).map((p) => at([p.x, p.y]))), g.x, g.y,
+    g.curve ?? null, ...(g.plots ? [g.plots] : []), ...(g.shapes ? [sorted(g.shapes.map((x) => `${sorted(x.at.map(at)).join(' ')}${x.dash ? ' dashed' : ''}`))] : []), sorted((g.points ?? []).map((p) => at([p.x, p.y]))), g.x, g.y,
   ])
 }

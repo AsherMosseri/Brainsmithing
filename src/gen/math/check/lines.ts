@@ -9,6 +9,7 @@ import { lineOf, sameCurve, sameLine, sameRegion, spansOf } from '../alg/plane.t
 import { fadd, fcmp, fdiv, feq, fneg, frac, plainFrac, type Frac } from '../../frac.ts'
 import { crossing, exactly, holds as trueAt, valueAt } from './algebra.ts'
 import { allowed } from './plane.ts'
+import { trueOfMatrices } from './matrix.ts'
 import type { Problem } from '../types.ts'
 import { valueOf } from '../build.ts'
 
@@ -18,10 +19,10 @@ export function falseAlgebra(line: string, p: Problem, all: readonly string[] = 
   const out: string[] = [], found = p.params.frame ? foundIn(all) : null
   for (const piece of pieces(line)) {
     if (!('math' in piece)) continue
-    if (FORMULAS.has(piece.math)) continue
+    if (FORMULAS.has(piece.math) || (/ = /.test(piece.math) && mathOf(p).includes(piece.math))) continue
     const ways = ruled(piece.math, p).map(tryParse)
     if (ways.some((x) => !x)) { out.push(`can't read \`${piece.math}\``); continue }
-    if (!ways.some((x) => (x!.k === 'list' ? x!.xs : [x!]).every((y) => y.k !== 'rel' || holds(y, p) || fits(y, p, x!) || (found !== null && truthAt(y, found))))) out.push(`a false line: \`${piece.math}\``)
+    if (!ways.some((x) => (x!.k === 'list' ? x!.xs : [x!]).every((y) => y.k !== 'rel' || trueOfMatrices(y, `${p.math ?? ''}${p.answer.kind === 'math' && p.answer.form === 'matrix' ? ` \`X = ${p.answer.text}\`` : ''}`) || holds(y, p) || fits(y, p, x!) || (found !== null && truthAt(y, found))))) out.push(`a false line: \`${piece.math}\``)
   }
   return out
 }
@@ -33,7 +34,9 @@ function foundIn(lines: readonly string[]): Record<string, Ex> {
   for (const x of all) {
     const left = [...new Set(x.match(/[a-z]/g) ?? [])].filter((l) => !out[l])
     if (left.length !== 1 || x.split(' = ').length !== 2) continue
-    const v = crossing(x, left[0], out)
+    // A quadratic has no one value to give; the working says which of the two it is.
+    let v: ReturnType<typeof crossing>
+    try { v = crossing(x, left[0], out) } catch { continue }
     if (typeof v === 'bigint') out[left[0]] = exactly(v)
   }
   return Object.fromEntries(Object.entries(out).map(([l, v]) => [l, parse(plainFrac(v).replace('-', '−'))]))
@@ -58,7 +61,7 @@ function holds(x: Ex & { k: 'rel' }, p: Problem): boolean {
   const eq = x.ops.every((o) => o === '=')
   if (eq && x.xs.slice(1).every((s, i) => equal(x.xs[i], s) === true)) return true
   // The numbers the prompt gives its letters: "x = 4".
-  const given = p.prompt.match(/\b[a-z] = −?[\d./]+/g) ?? []
+  const given = p.prompt.match(/(?<![/√^])\b[a-z] = −?\d+(?:[./]\d+)?(?![\d/(^])/g) ?? []
   if (x.ops.length === 1 && eq && given.some((g) => { const y = parse(g.replace(/[.]$/, '')) as Ex & { k: 'rel' }; return equal(y.xs[1], x.xs[1]) && JSON.stringify(y.xs[0]) === JSON.stringify(x.xs[0]) })) return true
   // With those numbers put in.
   if (eq && given.length) {
@@ -66,6 +69,8 @@ function holds(x: Ex & { k: 'rel' }, p: Problem): boolean {
     if (filled.slice(1).every((s, i) => equal(filled[i], s) === true)) return true
   }
   const a = p.answer
+  // Saying one fact two ways: the answer is an equation itself, and its judge has checked it.
+  if (a.kind === 'math' && /^(log|power)-eq$/.test(a.form) && write(x) === write(parse(a.text))) return true
   if (a.kind === 'math' && a.form === 'inequality') { const u = rayOf(x), v = rayOf(parse(a.text)); return !!u && !!v && u.letter === v.letter && u.op === v.op && feq(u.at, v.at) }
   if (a.kind === 'math' && a.form === 'formula') {
     const letter = /for (\w)[.,]/.exec(p.prompt)?.[1]
@@ -97,10 +102,10 @@ const mathOf = (p: Problem) => pieces(p.math ?? '').flatMap((x) => ('math' in x 
 function ruled(text: string, p: Problem): string[] {
   const rules = new Map<string, { of: string; is: string }[]>()
   const add = (name: string, of: string, is: string) => rules.set(name, [...(rules.get(name) ?? []), { of, is }])
-  for (const m of mathOf(p)) { const d = /^([a-z])\(([a-z])\) = (.+)$/.exec(m); if (d && d[3].includes(d[2])) add(d[1], d[2], d[3]) }
+  for (const m of mathOf(p)) { const d = /^([a-z])\(([a-z])\) = (.+)$/.exec(m); if (d && d[3].includes(d[2]) && !d[3].includes(`${d[1]}(`)) add(d[1], d[2], d[3]) }
   // A sequence shown by its first terms has a rule too.
-  const seq = /(−?\d+), (−?\d+)(?:, −?\d+)+, …/.exec(p.prompt)?.slice(1).map((t) => Number(t.replace('−', '-')))
-  if (seq) add('a', 'n', `${seq[1] - seq[0]}n + ${2 * seq[0] - seq[1]}`.replace('+ -', '− ').replace('-', '−'))
+  const seq = /(−?\d+), (−?\d+), (−?\d+)(?:, −?\d+)*, …/.exec(p.prompt)?.slice(1).map((t) => Number(t.replace('−', '-')))
+  if (seq && seq[2] - seq[1] === seq[1] - seq[0]) add('a', 'n', `${seq[1] - seq[0]}n + ${2 * seq[0] - seq[1]}`.replace('+ -', '− ').replace('-', '−'))
   if (p.answer.kind === 'math' && !WORD_ANSWERS.has(p.answer.text) && p.prompt.includes('a(n)') && !rules.has('a')) add('a', 'n', p.answer.text.replace(/^.* = /, ''))
   const most = Math.max(1, ...[...rules.values()].map((v) => v.length))
   return Array.from({ length: most }, (_, i) => [...rules].reduce((s, [name, all]) => {
@@ -123,7 +128,7 @@ function letters(p: Problem): Record<string, Ex>[] {
   return asked && v ? [{ [asked]: of(v) }] : []
 }
 /** Forms a line of working may quote as they are. */
-const FORMULAS = new Set(['y = mx + b', 'y − k = m(x − h)', 'Ax + By = C', '(x − h)^2 + (y − k)^2 = r^2'])
+const FORMULAS = new Set(['y = mx + b', 'y − k = m(x − h)', 'Ax + By = C', '(x − h)^2 + (y − k)^2 = r^2', 'y = kx', 'y = k/x', 'y = kx^2', 'y = k/x^2', 'z = kxy', 'z = (kx)/y', 'z = (kx)/y^2', 'z = (kx^2)/y'])
 /** What r stands for in a circle's equation, and p in a parabola's: the distance from its vertex up to its focus. */
 function curveLetters(eqs: readonly string[]): Record<string, Ex>[] {
   return eqs.flatMap((t): Record<string, Ex>[] => {
@@ -151,7 +156,7 @@ function fits(x: Ex & { k: 'rel' }, p: Problem, whole: Ex): boolean {
   }
   if (x.xs.every(isNumber)) return x.ops.every((o, i) => trueAt(`${write(x.xs[i])} ${o} ${write(x.xs[i + 1])}`, 0n))
   if (known.some((y) => sameRegion(x, y))) return true
-  if (a.kind === 'math' && (a.form === 'interval' || a.form === 'interval-any')) return allows(x, whole, a.text, a.letters[0])
+  if (a.kind === 'math' && ['interval', 'interval-any', 'between', 'span'].includes(a.form)) return allows(x, whole, a.text, a.letters[0])
   // Working toward a number line to pick: true at the same numbers as the inequality in the question.
   if (a.kind === 'choice') return given.some((y) => ACROSS.every((v) => trueOf(x, v) === trueOf(y, v)))
   return false

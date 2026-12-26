@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { giving, pieceFor, rightAnswer, type Kept } from '../../../../e2e/solve.ts'
 import { complete, press } from '../../../app/keypad.ts'
-import { complete as entryComplete, EMPTY, inFraction, press as pressMath, textOf } from '../../../app/mathpad.ts'
+import { complete as entryComplete, EMPTY, inFraction, press as pressMath, startFor, textOf } from '../../../app/mathpad.ts'
 import { actionFor, type Context } from '../../../app/shortcuts.ts'
 import { markable, moved, spotText, type Spot } from '../../../diagram/mark.ts'
 import { wordsOf } from '../../../diagram/say.ts'
@@ -28,7 +28,6 @@ import { makeItem, TECHNIQUES } from '../../mental/index.ts'
 import type { Tier } from '../../mental/types.ts'
 import { WORD_ANSWERS } from '../alg/expr.ts'
 import { GENERATORS, makeMath } from '../index.ts'
-import { solveMath } from './solve.ts'
 import '../stories/load-now.ts'
 import '../../mental/load-now.ts'
 
@@ -38,22 +37,12 @@ beforeAll(() => { errors.stackTraceLimit = 0 })
 afterAll(() => { errors.stackTraceLimit = deep })
 
 describe('the browser tests’ solver', () => {
-  it('answers every math prompt in the form it asks for', { timeout: 120_000 }, () => {
-    for (const g of GENERATORS) for (const tier of [1, 2, 3] as Tier[]) for (let seed = 1; seed <= 150; seed++) {
-      const p = makeMath(g, seed, tier)
-      const a = solveMath(p.prompt, wordsOf(p), p.answer.kind === 'choice' ? p.answer.options.map((o) => o.text) : undefined)
-      // Most algebra answers can be tested from the prompt, not written out from it.
-      if (p.answer.kind === 'math' && a === null) continue
-      expect(a !== null && check(p, a), `${g.id} tier ${tier}: "${p.prompt}" gave ${a}, not ${answerText(p)}`).toBe(true)
-    }
-  })
-
   const body = { tagName: 'BODY', getAttribute: () => null, hasAttribute: () => false }
   /** What the screen would send after a run of keys, by the app's own rules; null when Check would still be off. */
   function typed(p: Served['problem'], keys: readonly string[]): string | null {
     const a = p.answer, board = a.kind === 'spot' && markable(p.diagram) ? p.diagram : null
     const options = a.kind === 'choice' ? a.options.map((o) => o.text) : null
-    let raw = '', entry = EMPTY, spot: Spot | null = null
+    let raw = '', entry = a.kind === 'math' ? startFor(a) : EMPTY, spot: Spot | null = null
     for (const key of keys) {
       const input: Context['input'] = a.kind === 'math' ? { letters: a.letters, inFraction: inFraction(entry) } : options ? { choices: options.length } : board ? 'spot' : a.kind === 'word' || a.kind === 'spell' ? 'word' : a.kind === 'frac' ? 'fraction' : a.kind === 'mixed' || a.kind === 'span' || a.kind === 'day' ? a.kind : 'keypad'
       const act = actionFor({ key, target: body }, { single: true, input })

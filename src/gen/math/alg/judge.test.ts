@@ -3,7 +3,9 @@
 // the pad writes, along with the ASCII a keyboard gives.
 
 import { describe, expect, it } from 'vitest'
+import { parse, tex, tryParse, write } from './expr.ts'
 import { FIX_NOTES, judge, type Verdict } from './judge.ts'
+import { equal } from './norm.ts'
 import type { MathForm } from './types.ts'
 
 type Case = [form: MathForm, expected: string, typed: Partial<Record<Verdict, string[]>>, letters?: string]
@@ -48,6 +50,31 @@ const CASES: Case[] = [
   ['factored', '(2x − 3y)^2', { right: ['(2x − 3y)^2', '(3y − 2x)^2', '(2x − 3y)(2x − 3y)'], factor: ['4x^2 − 12xy + 9y^2'], wrong: ['(2x + 3y)^2', '(4x − 9y)^2', '(2x − 3y)(2x + 3y)'] }, 'xy'],
   ['gcf', '4x^2(2x + 3)', { right: ['4x^2(2x + 3)', '4x·x(2x + 3)', '4(2x + 3)x^2'], 'factor-more': ['4x(2x^2 + 3x)', '2x^2(4x + 6)', 'x^2(8x + 12)'], factor: ['8x^3 + 12x^2'], wrong: ['4x^2(2x + 12)', '4x^3(2x + 3)'] }],
   ['gcf', '2(x^2 − 9)', { right: ['2(x^2 − 9)', '2(x − 3)(x + 3)'], factor: ['2x^2 − 18'], wrong: ['2(x^2 − 18)', '2(x − 9)'] }],
+
+  // ---------- one polynomial over another ----------
+  ['rational', '(x + 2)/(x − 5)', {
+    right: ['(x + 2)/(x − 5)', '(x+2)/(x-5)', '(−x − 2)/(5 − x)', '−(x + 2)/(5 − x)', '(2 + x)/(−5 + x)', '(x + 2)(1/(x − 5))', 'y = (x + 2)/(x − 5)', '(x + 2) ÷ (x − 5)'],
+    'reduce-math': ['(x^2 + 5x + 6)/(x^2 − 2x − 15)', '((x + 2)(x + 3))/((x − 5)(x + 3))', '(2x + 4)/(2x − 10)', '(2(x + 2))/(2(x − 5))'],
+    'one-fraction': ['1 + 7/(x − 5)', 'x/(x − 5) + 2/(x − 5)', '(0.5x + 1)/(0.5x − 2.5)', '(1/2)((2x + 4)/(x − 5))'], combine: ['(x + 1 + 1)/(x − 5)', '(x + 2)/(x − 2 − 3)'],
+    wrong: ['(x − 5)/(x + 2)', '(x + 2)/(x + 5)', '−2/5', 'x + 2/(x − 5)', '(x + 2)(x − 5)', '(2x + 2)/(x − 5)'],
+  }],
+  ['rational', '3/((x + 1)(x − 2))', {
+    right: ['3/((x + 1)(x − 2))', '3/(x^2 − x − 2)', '3/((x − 2)(x + 1))', '−3/((x + 1)(2 − x))', '3(1/(x^2 − x − 2))'],
+    'reduce-math': ['(3x)/(x(x + 1)(x − 2))', '6/(2(x + 1)(x − 2))', '(3x + 3)/((x + 1)^2(x − 2))'], 'one-fraction': ['1/(x − 2) − 1/(x + 1)', '(3/(x + 1))/(x − 2)'], combine: ['3/(x^2 + x − 2x − 2)', '(4 − 1)/(x^2 − x − 2)'], evaluate: ['3^1/(x^2 − x − 2)'],
+    wrong: ['1/((x + 1)(x − 2))', '3/(x^2 + x − 2)', '3(x + 1)(x − 2)'],
+  }],
+  ['rational', '(2x)/(3y^2)', { right: ['(2x)/(3y^2)', '2x/(3y^2)'], 'reduce-math': ['(4x)/(6y^2)', '(2x^2)/(3xy^2)', '(2xy)/(3y^3)'], 'one-fraction': ['(2/3)(x/y^2)'], combine: ['(2x)/(3y·y)'], positive: ['(2xy^(−2))/3'], wrong: ['(2x)/(3y)', '(3y^2)/(2x)', '(2y^2)/(3x)'] }, 'xy'],
+  ['rational', 'x − 3', { right: ['x − 3', '−3 + x', '(x − 3)'], 'reduce-math': ['(x^2 − 9)/(x + 3)', '(x − 3)/1', '(2x − 6)/2'], combine: ['x − 1 − 2'], wrong: ['x + 3', '3 − x', '1/(x − 3)'] }],
+  ['rational', '(x + 4)/2', { right: ['(x + 4)/2', '(4 + x)/2'], 'reduce-math': ['(2x + 8)/4', '(x^2 + 4x)/(2x)'], 'one-fraction': ['x/2 + 2', '(1/2)x + 2'], wrong: ['x + 2', '(x + 2)/2', '2/(x + 4)'] }],
+
+  // ---------- a quotient, and what's left over the divisor ----------
+  ['quotient', 'x^2 + 3x − 1 + 5/(x − 2)', {
+    right: ['x^2 + 3x − 1 + 5/(x − 2)', 'x^2+3x-1+5/(x-2)', '5/(x − 2) + x^2 + 3x − 1', 'x^2 + 3x − 1 − 5/(2 − x)', '(x^2 + 3x − 1) + 5/(x − 2)', 'x^2 + 3x − 1 + (−5)/(2 − x)'],
+    quotient: ['(x^3 + x^2 − 7x + 7)/(x − 2)', 'x^2 + (3x^2 − 7x + 7)/(x − 2)', 'x^2 + 3x − 1 + 2/(x − 2) + 3/(x − 2)'], combine: ['x^2 + 2x + x − 1 + 5/(x − 2)', 'x^2 + 3x − 1 + (4 + 1)/(x − 2)'], expand: ['x(x + 3) − 1 + 5/(x − 2)'],
+    wrong: ['x^2 + 3x − 1', 'x^2 + 3x − 1 + 5', 'x^2 + 3x − 1 − 5/(x − 2)', 'x^2 + 3x − 1 + 5/(x + 2)', 'x^2 + 3x + 4/(x − 2)'],
+  }],
+  ['quotient', '2x − 5', { right: ['2x − 5', '−5 + 2x'], quotient: ['(2x^2 + x − 15)/(x + 3)'], combine: ['x + x − 5'], wrong: ['2x + 5', '2x − 5 + 1/(x + 3)'] }],
+  ['quotient', 'x + 2 + (3x − 1)/(x^2 + 1)', { right: ['x + 2 + (3x − 1)/(x^2 + 1)', 'x + 2 − (1 − 3x)/(x^2 + 1)'], quotient: ['x + 2 + (3x)/(x^2 + 1) − 1/(x^2 + 1)'], wrong: ['x + 2 + (3x + 1)/(x^2 + 1)', 'x + 2'] }],
 
   // ---------- one term, positive exponents ----------
   ['power', 'x^8', { right: ['x^8', '(x^8)', '1x^8'], combine: ['x^3·x^5', 'x^3x^5', 'x^10/x^2'], expand: ['(x^4)^2'], positive: ['1/x^(−8)'], wrong: ['x^15', '8x', '2x^8', 'x8'] }],
@@ -183,6 +210,48 @@ const CASES: Case[] = [
     curve: ['(1/8)(x − 2)^2 + 3'],
     wrong: ['y = −(1/8)(x − 2)^2 + 3', 'y = (1/2)(x − 2)^2 + 3', 'y = (1/8)(x + 2)^2 + 3', 'y = 8(x − 2)^2 + 3', '3', '(2, 5)', 'y = (1/8)(x − 2) + 3'],
   }, 'xy'],
+
+  // ---------- complex numbers and matrices ----------
+  ['complex', '3 + 4i', {
+    right: ['3 + 4i', '4i+3', '3 − (−4i)', '(3 + 4i)', 'z = 3 + 4i', '3 + i·4'], combine: ['3 + 2i + 2i', '1 + 2 + 4i'], complex: ['3 + √(−16)', '2 − i^2 + 4i', 'i(4 − 3i)', '(6 + 8i)/2', '3 − 4i^3'],
+    wrong: ['3 − 4i', '4 + 3i', '7i', '7', '3 + 4', '(3, 4)', '3 + 4x', '−1'],
+  }, 'i'],
+  ['complex', '−i', { right: ['−i', '-1i', '0 − i'], complex: ['i^3', '1/i', 'i^27'], wrong: ['i', '−1', '1', '3i'] }, 'i'],
+  ['complex', '3/5 − (4/5)i', { right: ['3/5 − (4/5)i', '3/5 − (4i)/5', '0.6 − 0.8i'], complex: ['(3 − 4i)/5'], 'reduce-math': ['6/10 − (4/5)i', '3/5 − (8/10)i'], wrong: ['3 − 4i', '3/5 + (4/5)i', '3/5 − 4/(5i)'] }, 'i'],
+  ['complex', '−8 + 8√3i', { right: ['−8 + 8√3i', '−8 + 8i√3'], radical: ['−8 + 4√12i'], wrong: ['−8 + 8√(3i)', '8 + 8√3i'] }, 'i'],
+  ['complex', '−4', { right: ['−4', '−4 + 0i'], complex: ['4i^2', '(2i)^2'], wrong: ['4', '−4i'] }, 'i'],
+  ['solutions', '−1 − 2i, −1 + 2i', { right: ['−1 ± 2i', '−1 + 2i, −1 − 2i', 'x = −1 ± 2i'], radical: ['−1 ± √(−4)'], 'reduce-math': ['(−2 ± 4i)/2'], wrong: ['−1 + 2i', '1 ± 2i', '−1 ± 2', 'no solution'] }, 'xi'],
+  ['one-log', 'log_5(21)', { right: ['log_5(21)', '(log_5(21))'], 'one-log': ['log_5(3) + log_5(7)', 'ln(21)/ln(5)', '2log_5(√21)'], evaluate: ['log_5(3·7)'], wrong: ['log_5(10)', 'log_3(21)', '21', 'ln(21)', 'log(21)'] }],
+  ['one-log', 'log_2(x^3/y)', { right: ['log_2(x^3/y)', 'log_2((x^3)/y)', 'log_2(x·x·x/y)'], 'one-log': ['3log_2(x) − log_2(y)', 'log_2(x^3) − log_2(y)', '−log_2(y/x^3)'], wrong: ['log_2(3x/y)', 'log_2(x^3)/log_2(y)', 'log_2(x^3 − y)', 'x^3/y', 'log(x^3/y)'] }, 'xy'],
+  ['logs', '3log_2(x) + log_2(y) − log_2(z)', {
+    right: ['3log_2(x) + log_2(y) − log_2(z)', 'log_2(y) − log_2(z) + 3log_2(x)', '3(log_2(x)) + log_2(y) − log_2(z)', 'log_2(x) + log_2(x) + log_2(x) + log_2(y) − log_2(z)'], logs: ['log_2(x^3) + log_2(y) − log_2(z)', '3log_2(x) + log_2(y/z)', 'log_2(x^3y/z)'],
+    wrong: ['3log_2(x) + log_2(y) + log_2(z)', 'log_2(x)^3 + log_2(y) − log_2(z)', '3log_2(x) + log_2(y)/log_2(z)', '3x + y − z'],
+  }, 'xyz'],
+  ['logs', '2 + log_3(x)', { right: ['2 + log_3(x)', 'log_3(x) + 2'], 'log-value': ['log_3(9) + log_3(x)', '2log_3(3) + log_3(x)'], logs: ['log_3(9x)'], wrong: ['9 + log_3(x)', '2log_3(x)'] }],
+  ['log-base', 'ln(12)/ln(5)', { right: ['ln(12)/ln(5)', '(ln(12))/(ln(5))', '(ln(3) + 2ln(2))/ln(5)'], 'log-base': ['log(12)/log(5)', 'log_5(12)'], wrong: ['ln(5)/ln(12)', 'ln(12) − ln(5)', 'ln(12/5)', '12/5', 'ln(12)'] }],
+  ['log-solutions', 'ln(7)/2', {
+    right: ['ln(7)/2', 'x = ln(7)/2', '(1/2)ln(7)', '0.5ln(7)', 'ln(√7)', 'log_e(7)/2'], 'exact-log': ['0.97', '0.973', '1.0', '0.9'], wrong: ['ln(7)', 'ln(7/2)', '7/2', '1', '0.8', 'ln(2)/7', 'e^7/2'],
+  }, 'xe'],
+  ['log-solutions', 'log_5(12)', { right: ['log_5(12)', 'ln(12)/ln(5)', 'log(12)/log(5)', 'log_5(3) + 2log_5(2)'], wrong: ['log_12(5)', '12/5', 'log(12)'] }],
+  ['log-solutions', 'ln(2), ln(3)', { right: ['ln(2), ln(3)', 'ln(3), ln(2)', 'x = ln(2), x = ln(3)'], wrong: ['ln(2)', '2, 3', 'ln(6)'] }],
+  ['log-solutions', 'e^3', { right: ['e^3', 'x = e^3', 'e·e^2'], 'exact-log': ['20.1', '20.09'], wrong: ['3e', 'ln(3)', '3^e', '20'] }, 'xe'],
+  ['log-solutions', '3', { right: ['3', 'x = 3'], 'log-value': ['log_2(8)', 'ln(8)/ln(2) + 0·log_2(8)'] }],
+  ['log-eq', 'log_2(32) = 5', { right: ['log_2(32) = 5', '5 = log_2(32)'], 'log-eq': ['2^5 = 32', '32 = 2^5'], wrong: ['log_5(32) = 2', 'log_2(5) = 32', 'log_32(2) = 5', 'log(32) = 5', '5', 'log_2(32)', 'log_2(16) = 4', 'log_4(1024) = 5'] }],
+  ['log-eq', 'log_b(M) = p', { right: ['log_b(M) = p'], 'log-eq': ['b^p = M'], wrong: ['log_b(p) = M', 'log_p(M) = b'] }, 'bMp'],
+  ['power-eq', '3^4 = 81', { right: ['3^4 = 81', '81 = 3^4', '3^(4) = 81'], 'power-eq': ['log_3(81) = 4'], wrong: ['4^3 = 81', '9^2 = 81', '3^4', '3·4 = 12', '3^3 = 27'] }],
+  ['power-eq', 'e^y = 5', { right: ['e^y = 5'], 'power-eq': ['ln(5) = y'], wrong: ['e^5 = y', '10^y = 5'] }, 'ye'],
+  ['span', '[2, 5) or (7, ∞)', {
+    right: ['[2, 5) or (7, ∞)', '(7, ∞) or [2, 5)', '[2,5) or (7, infinity)'], span: ['2 ≤ x < 5 or x > 7'], 'open-end': ['[2, 5) or (7, ∞]'], wrong: ['(2, 5) or (7, ∞)', '[2, 5] or (7, ∞)', '[2, 5)', '[2, ∞)', '(5, 2] or (7, ∞)', '2, 5, 7', '[2, 5) or [7, ∞)'],
+  }],
+  ['span', '(−∞, 3]', { right: ['(−∞, 3]', '(-∞, 3]', '(−∞, 6/2]'], 'open-end': ['[−∞, 3]'], span: ['x ≤ 3'], wrong: ['(3, −∞]', '(−∞, 3)', '[3, ∞)', '(∞, 3]', '3'] }],
+  ['span', '[−2, 4)', { right: ['[−2, 4)'], wrong: ['[−2, 4]', '(−2, 4]', '[4, −2)'] }],
+  ['between', '−2 < x < 3', { right: ['−2 < x < 3', '−2 ≤ x ≤ 3', '3 > x > −2', '(−2, 3)', '[−2, 3]'], 'one-line': ['3', '−2, 3'], wrong: ['−3 < x < 2', 'x > −2', 'x < 3', '−2 < x < 4'] }],
+  ['any', '3·2^x', { right: ['3·2^x', '3×2^x', '3(2)^x', '2^x·3', '3(2^x)', 'y = 3(2)^x', '6·2^(x − 1)'], wrong: ['6^x', '2·3^x', '3·2x', '3x^2', '3 + 2^x', '(3·2)^x'] }],
+  ['any', '√(x − 3) + 1', { right: ['√(x − 3) + 1', '1 + √(x − 3)', '(x − 3)^(1/2) + 1'], wrong: ['√(x − 2)', '√(x + 3) + 1', '√x − 3 + 1', '√(x − 3 + 1)'] }],
+  ['any', '5(−2)^(n − 1)', { right: ['5(−2)^(n − 1)', '5·(−2)^(n-1)', '(−5/2)(−2)^n', 'a = 5(−2)^(n − 1)'], wrong: ['5(2)^(n − 1)', '−5(2)^(n − 1)', '(−10)^(n − 1)', '5(−2)^n', '−10n + 15'] }, 'n'],
+  ['matrix', '[1, −2; 3/2, 0]', {
+    right: ['[1, −2; 3/2, 0]', 'A = [1, -2; 1.5, 0]'], 'reduce-math': ['[1, −2; 6/4, 0]'], combine: ['[1, −3 + 1; 3/2, 0]'], wrong: ['[1, 3/2; −2, 0]', '[1, −2, 3/2, 0]', '[1, −2]', '[1, 2; 3/2, 0]', '1', '[1, −2; 3/2, ]'],
+  }],
 ]
 
 describe('judging typed algebra', () => {
@@ -206,6 +275,16 @@ describe('judging typed algebra', () => {
     for (const x of ['12', '6π', '144π', '40']) expect(at('12π', 'simplest', x), x).toBe('wrong')
     expect(at('(5π)/6', 'simplest', '(150π)/180')).toBe('reduce-math')
     for (const x of ['5π/6', '(5/6)π', '(5π)/6']) expect(at('(5π)/6', 'simplest', x), x).toBe('right')
+  })
+  it('knows what sums, sizes, sines and powers of i come to', () => {
+    const same = (a: string, b: string) => equal(parse(a), parse(b))
+    for (const [a, b] of [['sum from k = 1 to 5 of (3k + 2)', '55'], ['sum from k = 0 to 3 of 2^k', '15'], ['|3 − 4i|', '5'], ['|1 + i|', '√2'], ['4(cos 60° + i sin 60°)', '2 + 2i√3'], ['cos 225°', '−√2/2'], ['sin 270°', '−1'], ['√(−9)', '3i'], ['i^23', '−i'], ['(1 + i)^8', '16'], ['1/(1 + i)', '(1 − i)/2'], ['(−1)^n(−1)^n', '1'], ['(−1)^(n + 2)', '(−1)^n']]) expect(same(a, b), a).toBe(true)
+    for (const [a, b] of [['i^2', '1'], ['(−2)^n', '2^n'], ['(−1)^n', '1'], ['cos 30°', 'sin 30°']]) expect(same(a, b), a).toBe(false)
+  })
+  it('writes sums, sines and matrices back as they were', () => {
+    for (const s of ['sum from k = 1 to infinity of 3(1/2)^k', 'sum from j = 1 to n of (2j − 1)', 'r(cos t + i sin t)', 'cos 60° + i sin 60°', '[1, −2; 3/2, x]', 'A = [1, 2; 3, 4]', '2[1; 2]']) expect(write(parse(s)), s).toBe(s)
+    expect(tex(parse('[1, 2; 3, 4]'))).toBe('\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}')
+    for (const s of ['[1, 2; 3]', '[1, 2', '[; 1]']) expect(tryParse(s), s).toBeNull()
   })
   it('has a plain sentence for everything it asks to be fixed', () => {
     for (const note of Object.values(FIX_NOTES)) { expect(note).toMatch(/^[A-Z].*\.$/); expect(note).not.toMatch(/!|—|\byou|bracket/i) }

@@ -31,6 +31,10 @@ export const ENOUGH = 0.85
 export const PER_PART = 10, MOST = 3 * (PER_PART - 1)
 /** A check of a few strands added later is shorter: one part for every 18 of its skills or so. The whole map takes the three. */
 export const mostOf = (skills: number) => Math.min(MOST, (PER_PART - 1) * Math.ceil(skills / (2 * (PER_PART - 1))))
+/** What clearing up a skill from a class past the current one counts for, against 1 for any other. */
+export const AHEAD = 0.4
+/** The class a check goes by when none was given: past it, skills count as ahead. */
+const MIDDLE: Course = 'geo'
 /** The standard problem. */
 export const CHECK_TIER = 2
 
@@ -136,13 +140,17 @@ function standing(d: Derived): Map<string, Belief> {
 }
 
 const entropy = (p: number) => (p <= 0 || p >= 1 ? 0 : -p * Math.log2(p) - (1 - p) * Math.log2(1 - p))
-/** How much a question should clear up: the uncertainty it's expected to take away, over every skill either answer reaches. */
-function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlySet<string>): number {
+/**
+ * How much a question should clear up: the uncertainty it's expected to take
+ * away, over every skill either answer reaches. What's ahead of the class
+ * counts for less. It's a wide part of the map now, and questions on it say
+ * little about what's under it, which is taught first.
+ */
+function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlyMap<string, number>): number {
   const p = b.get(id)!.p, right = p * (1 - CARELESS) + (1 - p) * LUCKY
   const cleared = (ok: boolean) => reached(id, ok).reduce((sum, [k, share]) => {
-    if (!among.has(k)) return sum
-    const now = b.get(k)!.p
-    return sum + entropy(now) - entropy(squash(logit(now) + share * (ok ? RIGHT : WRONG)))
+    const now = b.get(k)!.p, counts = among.get(k) ?? 0
+    return sum + counts * (entropy(now) - entropy(squash(logit(now) + share * (ok ? RIGHT : WRONG))))
   }, 0)
   return right * cleared(true) + (1 - right) * cleared(false)
 }
@@ -155,7 +163,8 @@ function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlySet<st
 export function nextQuestion(d: Derived): string | null {
   const skills = toCheck(d)
   if (!skills.length) return null
-  const asked = current(d), done = new Set(asked.map((a) => a.skill)), b = standing(d), among = new Set(skills)
+  const asked = current(d), done = new Set(asked.map((a) => a.skill)), b = standing(d), course = courseNow(d) ?? MIDDLE
+  const among = new Map(skills.map((id) => [id, (below(skillById.get(id)!.course, course) ?? 0) < 0 ? AHEAD : 1]))
   if (asked.length >= mostOf(skills.length)) return null
   if (skills.filter((id) => settled(b.get(id)!)).length >= ENOUGH * skills.length) return null
   let best: string | null = null, most = -Infinity

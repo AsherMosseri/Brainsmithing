@@ -7,9 +7,9 @@
 
 import { dec, show } from '../gen/dec.ts'
 import { frac, showFrac, toDec } from '../gen/frac.ts'
-import { chanceKit, figures } from './late.ts'
+import { chanceKit, figures, plotKit } from './late.ts'
 import { curveCrossings, meetings, pointsOn } from './plane.ts'
-import type { At, Chart, Circle, Combined, Diagram, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
+import type { At, Chart, Circle, Combined, Diagram, End, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
 
 export const tickValue = (d: NumberLine, at: number) => frac(at * d.tick[0], d.tick[1])
 /** The number written under a tick. */
@@ -52,9 +52,10 @@ function where(x: number, y: number): string {
 function grid(d: Grid): string {
   const [wx, wy] = d.worth ?? [1, 1], out = [`A coordinate grid. Each square is ${whole(wx)} across and ${whole(wy)} up.`]
   out.push(`It runs from ${whole(d.x[0] * wx)} to ${whole(d.x[1] * wx)} across and from ${whole(d.y[0] * wy)} to ${whole(d.y[1] * wy)} up.`)
+  if (d.axes) out.push(`The axis across is named ${d.axes[0]} and the axis up is named ${d.axes[1]}.`)
   if (d.through) out.push('A straight line starts at the origin.')
-  for (const p of d.points ?? []) out.push(`${named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
-  return [...out, ...(d.shapes ? figures().shapeWords(d) : []), ...graphs(d)].join(' ')
+  for (const p of d.points ?? []) out.push(`${!p.name && d.axes && d.points!.length > 1 ? 'A point' : named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
+  return [...out, ...(d.shapes ? figures().shapeWords(d) : []), ...graphs(d), ...(d.plots ? plotKit().words(d, place) : [])].join(' ')
 }
 
 const place = ([x, y]: At) => where(x, y)
@@ -68,6 +69,11 @@ function lineWords(l: PlaneLine, d: Grid, shared: readonly At[]): string {
   return `${l.name ? `Line ${l.name}${kind ? `, ${kind},` : ''}` : `A ${kind ? `${kind} ` : ''}straight line`} goes through these grid points: ${through([...two, ...shared, ...more])}.`
 }
 function runWords(r: Run, name: string): string {
+  if (r.smooth) {
+    const turns = (i: number) => (r.at[i][1] - r.at[i - 1][1]) * (r.at[i + 1][1] - r.at[i][1]) < 0, at = ([x, y]: At) => `${x ? `${Math.abs(x)} ${x > 0 ? 'right' : 'left'}` : '0 across'} and ${Math.abs(y)} ${y < 0 ? 'down' : 'up'}`
+    const end = (e: End, p: At, first: boolean) => (e === 'on' ? (first ? `comes in from past the edge, with an arrow, at ${at(p)}` : `goes on past the edge, with an arrow, at ${at(p)}`) : `${first ? 'starts' : 'ends'} at ${e === 'open' ? 'an open' : 'a filled'} circle, ${at(p)}`)
+    return `A smooth curve, its places counted in squares from the origin: ${[end(r.ends[0], r.at[0], true), ...r.at.slice(1, -1).map((p, i) => `${turns(i + 1) ? 'turns at' : 'goes through'} ${at(p)}`), end(r.ends[1], r.at.at(-1)!, false)].join('; ')}.`
+  }
   const circle = (e: 'dot' | 'open') => (e === 'open' ? 'an open circle' : 'a filled circle'), [first, last] = r.ends
   return `${name} ${[
     first === 'on' ? `comes in from past the edge, with an arrow, in a straight line through the grid point ${place(r.at[0])}` : `starts at ${circle(first)} ${place(r.at[0])}`,
@@ -77,7 +83,7 @@ function runWords(r: Run, name: string): string {
 }
 /** What's graphed on a grid. Where two graphs meet isn't said, since that's what a question asks: each one's list has the point in it, to be found. */
 function graphs(d: Grid): string[] {
-  const { lines = [], shade = [], runs = [], curve } = d, meet = shade.length ? [] : meetings(d), out = lines.map((l) => lineWords(l, d, meet))
+  const { lines = [], shade = [], runs = [], curve } = d, meet = shade.length || d.plots ? [] : meetings(d), out = lines.map((l) => lineWords(l, d, meet))
   if (shade.length) {
     const side = { above: 'above', below: 'below', left: 'to the left of', right: 'to the right of' } as const
     out.push(`The part ${shade.map(([i, s]) => `${side[s]} ${lines[i].name ? `line ${lines[i].name}` : 'the line'}`).join(' and ')} is shaded.`)
@@ -187,6 +193,7 @@ export function say(d: Diagram): string {
     case 'chart': return chart(d)
     case 'table': return `A table. ${d.rows.map((r) => `The ${r.name} row: ${r.cells.join(', ')}.`).join(' ')}`
     case 'figure': return figures().figureWords(d)
+    case 'synthetic': return plotKit().layoutWords(d)
     default: return chanceKit().words(d)
   }
 }

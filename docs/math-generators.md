@@ -13,16 +13,19 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 | `src/gen/math/stories/` | The story frames, by strand and skill, in a chunk of their own. `story.ts` beside it turns a skill's frames into a generator |
 | `src/gen/math/check/story.ts` | One line a frame: what the printed story says, and how to work it out. Test code |
 | `src/gen/math/later/` | Makers that load with the stories (decision 226): lines, functions, systems and inequalities. `late.ts` beside it holds their place in the main file until then, and `kit.ts` has what they share |
-| `src/gen/math/later/geo/` | Strands 18 to 20 (decision 240), in a file of their own that loads with the stories too. `kit.ts` there has the way a skill is written, roots, the table of sines, rounding, and places for a figure |
+| `src/gen/math/later/geo/` | Strands 17 to 20 (decisions 240 and 375), in a file of their own that loads with the stories too. `kit.ts` there has the way a skill is written, roots, the table of sines, rounding, and places for a figure |
 | `src/gen/math/later/chance/` | The later skills of strand 22 and all of 23 but its two stories (decision 246), in a file of their own that loads the same way. They're written with the geometry kit's `skill()`; `kit.ts` there has counting, choosing and wording ("a, b and c", "three") |
+| `src/gen/math/later/fun/` | Strands 12 and 13: functions, exponentials and logs, in a file of their own that loads the same way (decision 375). They're written with the geometry kit's `skill()`; `kit.ts` there has polynomials as printed, smooth graphs through grid points, and logs and powers of e to thirty places for rounded answers |
+| `src/gen/math/later/poly/` | The later skills of strands 10 and 11, and strand 14: dividing polynomials, roots, graphs of parabolas and polynomials, rational and radical expressions. `kit.ts` there has polynomials as lists of numbers, with dividing and the working for it. The main file has only `s10-later.ts`, `s11-later.ts` and `s14.ts` |
+| `src/gen/math/later/seq/` | Strands 15 and 16: sequences, series, complex numbers and matrices. `s16.ts` holds polar form (16.05) apart in `S16_WAITING`: it's made and tested, and off until strand 21 teaches the unit circle |
 | `src/gen/math/pictures.ts` | The skills of strands 1 to 4 that need a picture, with `check/pictures.ts` |
-| `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one. `figure.ts` draws geometry’s figures and shapes on a grid, and `chance.ts` scatter plots, two-way tables, trees, bell curves, Venn diagrams, spinners, a shape in a shape and Pascal’s triangle. Each loads with its makers |
-| `data/math/first-edges.json`, `edges-119.json`, `edges-149.json`, `live-edges.json` | The edges between the first 37 skills, between the 119 live in fold version 11, the 149 live in version 12 and the 182 live in version 13, kept as they shipped (decisions 126, 221, 232 and 245). When a new version goes live, rename the last one and write the next from its `skills.gen.json` |
+| `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one. `figure.ts` draws geometry’s figures and shapes on a grid, and `chance.ts` scatter plots, two-way tables, trees, bell curves, Venn diagrams, spinners, a shape in a shape and Pascal’s triangle. `plots.ts` draws curves by their rules (polynomials, roots, exponentials, one line over another) and the rows of a synthetic division. Each loads with its makers |
+| `data/math/first-edges.json`, `edges-119.json`, `edges-149.json`, `edges-182.json`, `live-edges.json` | The edges between the first 37 skills, between the 119 live in fold version 11, the 149 live in version 12, the 182 live in version 13 and the 203 live in versions 14 and 15, kept as they shipped (decisions 126, 221, 232, 245 and 374). When a new version goes live, rename the last one and write the next from its `skills.gen.json` |
 | `src/gen/math/index.ts`, `check/index.ts` | The registries: one line a strand in each |
 | `src/gen/math/map.ts` | The enabled skills alone, for code that needs the map but no generators (the fold's worker) |
 | `src/gen/math/alg/` | Algebra: the notation and its reader (`expr.ts`), exact comparing (`norm.ts`), judging an answer and its form (`judge.ts`; points, lines and inequalities in `plane.ts`), text helpers for generators (`write.ts`) |
 | `src/gen/math/check/algebra.ts` | Algebra for checkers, sharing nothing with `alg/`. `check/plane.ts` and `check/lines.ts` do the same for graphs, lines and systems |
-| `src/gen/math/seeds/` | The 10,000-seed runs, split so they run side by side. A new strand goes in the list in `run.ts`. Geometry's strands run fewer there, since making one of those problems means drawing it: 3,000 a tier, and 1,500 for circles and trigonometry. Run 10,000 once before a change to one of them ships |
+| `src/gen/math/seeds/` | The 10,000-seed runs, split so they run side by side. A new strand goes in the list in `run.ts`. Geometry's strands run fewer there, since making one of those problems means drawing it: 3,000 a tier, and 1,500 for circles and trigonometry. So do five skills of strands 10, 12 and 14, named one by one in `FEWER`. A checker that tries hundreds of numbers shouldn’t make a new error for each one that has no value: that takes longer than the arithmetic. Run 10,000 once before a change to one of them ships |
 
 Tags: **G** is made by code. **GD** also needs a diagram, **M** a story, **H** hand-written items. G, GD and M skills can be on now, and an M skill needs at least 30 frames before it's switched on. A prerequisite that isn't enabled is skipped over to the skills under it, so the order still holds (`scripts/math-map.ts`).
 
@@ -107,6 +110,25 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 | `circle` | (x − h)² + (y − k)² = r², its two squares in either order | "as `(x − h)^2 + (y − k)^2 = r^2`" |
 | `curve` | any equation of the same parabola | |
 
+### Fractions with x in them, logs, intervals, complex numbers and matrices
+
+| Form | Takes | Asks for |
+|---|---|---|
+| `rational` | one polynomial over another in lowest terms, factored or not | "Simplify", "as one fraction" |
+| `quotient` | a polynomial, plus any remainder over the divisor | "Write any remainder over the divisor." |
+| `one-log`, `logs` | one log with nothing in front, or logs of single letters and numbers | "as one log", "as a sum or difference of logs" |
+| `log-base` | logs of the base the question names, and no others | "using natural logs only" |
+| `log-solutions` | every solution, exactly, with a log or a power of e left in | "Give every exact answer, with logs." |
+| `log-eq`, `power-eq` | log_2(8) = 3, and 2^3 = 8 | "as an equation with a log", "with an exponent" |
+| `span` | [2, 5) or (7, ∞), typed with ∪ | "in interval notation" |
+| `between` | the stretch from one x to another, whether its ends count or not | "as an inequality in x" |
+| `complex` | a + bi, either part a fraction or a root | "as `a + bi`" |
+| `matrix` | numbers in rows, `[1, 2; 3, 4]`. The pad opens as its empty boxes (`startFor`) | "What matrix…" |
+
+In the notation, `log_2(8)` has its base after a low dash, `log(100)` is base 10, and `infinity` is ∞. The pad's log key opens a box for the base, and leaving it empty means 10.
+
+**Room at 320 px.** `needsRoom` in `src/ui/dock.ts` says which questions keep the keypad docked at the bottom of a phone: ones with a picture, a story, a matrix, one of the forms above, or drawn algebra longer than two lines. A new form with a tall question or a tall answer goes in its list.
+
 An answer in words that a kind of question can have is named in every question of that kind ("Answer as (x, y), or say no solution."), or has its button on the pad every time. Then neither gives anything away.
 
 **Exact answers.** Set `exact: true` on an answer with a root or π in it. A decimal close to it then gets "Now give it exactly…" and another go, not a wrong. The prompt says "in simplest radical form" or "in terms of π". π over a number is written `(5π)/6`, the whole top over the bottom, so that it's drawn as one fraction.
@@ -143,7 +165,7 @@ interface Frame {
 
 An algebra story gives `algebra: { text, form, letters }` and `mistakes` in place of `value` and `slips`, and its question names the letter: "What expression gives…", "What equation, starting with y =, gives…". Its line in `check/story.ts` compares what's typed with an expression or an equation on the printed numbers. A frame can use `x` for its own number; the extra one is `more` then.
 
-Frames and the makers in `later/` are loaded by `loadStories()`, which the session screen waits for. In a test, `import '…/stories/load-now.ts'` first. Bump the skill's `v` when a frame changes what a seed gives: a paused session showing a story from the old version then starts fresh.
+A skill's frames go in the list in `stories/index.ts`, and its lines in `STORIES`. Frames and the makers in `later/` are loaded by `loadStories()`, which the session screen waits for. In a test, `import '…/stories/load-now.ts'` first. Bump the skill's `v` when a frame changes what a seed gives: a paused session showing a story from the old version then starts fresh.
 
 ## Pictures
 

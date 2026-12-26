@@ -58,9 +58,11 @@ export function readyMath(d: Derived, today: number): string[] {
 
 /**
  * New skills in the order to teach them. Gaps (skills from classes before the
- * current one) come first, two for every one from the current class on. After
- * the gaps, the current class goes ahead of later ones; statistics, outside the
- * usual sequence of classes, goes with it. Within each, strands take turns: the
+ * current one) come first, two for every one from the current class. A later
+ * class waits for both, whatever its skills build on: adding matrices needs
+ * nothing past adding below 0, and comes in precalculus all the same. Once
+ * nothing of the current class is left to begin, the next one takes its turns.
+ * Statistics, outside the usual sequence of classes, goes with the current one. Within each, strands take turns: the
  * one whose last new skill is longest ago leads, in map order. With no class
  * given, everything takes turns.
  */
@@ -69,10 +71,12 @@ export function newMath(d: Derived, today: number): string[] {
   const lastIn = (strand: string) => Math.max(0, ...MATH_ORDER.filter((id) => strandOf(id) === strand).map(started))
   const under = (id: string) => below(skillById.get(id)!.course, now) ?? (now === null ? 1 : 0), gap = (id: string) => under(id) > 0
   const ready = readyMath(d, today).sort((a, b) => lastIn(strandOf(a)) - lastIn(strandOf(b)))
-  const gaps = ready.filter(gap), ahead = ready.filter((id) => !gap(id)).sort((a, b) => under(b) - under(a))
-  if (!gaps.length || !ahead.length) return [...gaps, ...ahead]
+  const gaps = ready.filter(gap), here = ready.filter((id) => under(id) === 0), later = ready.filter((id) => under(id) < 0).sort((a, b) => under(b) - under(a))
+  const left = here.length > 0 || MATH_ORDER.some((id) => under(id) === 0 && mathStatus(d, id, today) === 'new')
+  const turn = left ? here : later.filter((id) => under(id) === -1), rest = later.filter((id) => !turn.includes(id))
+  if (!gaps.length || !turn.length) return [...gaps, ...turn, ...rest]
   const recent = MATH_ORDER.filter((id) => started(id) > 0).sort((a, b) => started(b) - started(a)).slice(0, GAPS_IN - 1)
-  return recent.length === GAPS_IN - 1 && recent.every(gap) ? [...ahead, ...gaps] : [...gaps, ...ahead]
+  return [...(recent.length === GAPS_IN - 1 && recent.every(gap) ? [...turn, ...gaps] : [...gaps, ...turn]), ...rest]
 }
 
 export interface MathLesson { skill: string; continuing: boolean }

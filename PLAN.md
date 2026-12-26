@@ -1225,6 +1225,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - Strands D and E came later, and are in the app: 34 tricks, and a page of rough guesses (D364, D369).
 
 **Slice 1c: math** (about 2–3 weeks)
+- 263 of the 342 skills are in the app (D373).
 - `skills.json` (342 skills), then generators in prerequisite order, so the strands needed first ship first. Each strand deploys once its generators pass 10,000 seeds per tier.
 - The SVG diagram module, KaTeX, keypad and MathLive input, the checker and its 300-case corpus.
 - The diagnostic.
@@ -1588,3 +1589,16 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D370: Maps and flags carries its sources' license texts with it.
 - D371: The words simulation takes eleven learners, with its limits as they were.
 - D372: Nobody has seen any of this on a real phone, and its browser tests were written without being run.
+- D373: Functions to matrices are on: 60 more skills in strands 10 to 16, 263 in all. Polar form waits for the unit circle, and log scales for hand-written items.
+- D374: FOLD_VERSION goes to 16, and an old log folds to the same state.
+- D375: What they need loads with a session, strand 17's problems do too, and the main file is 7 KB smaller.
+- D376: Gaps and the current class come before anything later.
+- D377: The check spends its questions on what comes first: a skill past the current class counts 0.4.
+- D378: The whole map takes about a third longer to finish, and a day takes as long as it did.
+- D379: The keypad stays at the bottom of the screen under matrices, logs, intervals and long questions too.
+- D380: Logs, intervals, complex numbers, remainders and matrices are typed as they're written.
+- D381: The start of an example's last line never shows its answer.
+- D382: Simulated years take under half the memory, and those with reading half the time.
+- D383: What one subject costs the others is measured over more made-up learners, with the same limits.
+- D384: Rough guesses has no minus key, and the lesson on flags with crosses shows Australia's and New Zealand's.
+- D385: Nobody has seen any of this on a real phone, and its browser tests were written without being run.

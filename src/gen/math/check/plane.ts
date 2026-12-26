@@ -11,7 +11,7 @@ import { calc, tidy } from './read.ts'
 export interface P { x: number; y: number }
 /** "3 squares left of the origin and 2 squares up" as a place. */
 export function placeIn(words: string): P {
-  if (/at the origin/.test(words)) return { x: 0, y: 0 }
+  if (/(?<!of |from )the origin/.test(words)) return { x: 0, y: 0 }
   const x = /(\d+) squares? (right|left)/.exec(words), y = /(\d+) squares? (up|down)/.exec(words)
   if (!x && !y) throw new Error(`no place in "${words}"`)
   return { x: x ? Number(x[1]) * (x[2] === 'right' ? 1 : -1) : 0, y: y ? Number(y[1]) * (y[2] === 'up' ? 1 : -1) : 0 }
