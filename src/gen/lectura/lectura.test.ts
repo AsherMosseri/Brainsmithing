@@ -84,6 +84,40 @@ describe('its everyday words', () => {
   })
 })
 
+describe('a right answer', () => {
+  const ask = (id: string, kind: 'word', maker: string, holds: string): Problem => { const l = LECTURA.skillOf(id)!.bank[kind]!, i = l.findIndex(([n]) => n === maker); for (let k = 0; k < 2000; k++) { const p = LECTURA.problem(id, kind, i + k * l.length); if (`${p.scene.text?.[0] ?? ''} ${(p.scene.rows ?? []).flat().join(' ')} ${p.ask}`.includes(holds)) return p } throw new Error(holds) }
+  const said = (p: Problem, typed: string) => judge(p, { typed, picks: [] }).v
+  it('is taken in every way a teacher would take it', () => {
+    for (const [id, maker, holds, ...ways] of [
+      ['es.r.town', 'gap', 'to the island', 'barco', 'bote', 'barca'], ['es.r.town', 'gap', 'until you get to the river', 'derecho', 'directo'], ['es.r.money', 'gap', 'very expensive', 'caro', 'costoso'],
+      ['es.r.weather', 'gap', 'the sunrise', 'amanecer', 'alba'], ['es.r.body', 'gap', 'old, but healthy', 'sano', 'saludable'], ['es.r.tech', 'gap', 'me an email', 'correo', 'correo electrónico'], ['es.r.work', 'gap', 'My boss', 'jefa', 'jefe'],
+      ['es.r.food', 'gap', 'strawberries', 'fresas', 'frutillas'], ['es.r.feelings', 'gap', 'going to miss you', 'extrañar', 'echar de menos'], ['es.r.false-friends', 'real-one', 'for “fabric”', 'tela', 'la tela', 'tejido'],
+      ['es.r.guess', 'shop', 'zapatería', 'zapatos', 'los zapatos', 'zapato'], ['es.r.guess', 'shop', 'florería', 'flores', 'las flores', 'la flor'], ['es.r.pasts', 'asleep', '___', 'dormían', 'dormian', 'estaban dormidos'],
+    ] as const) { const p = ask(id, 'word', maker, holds); for (const w of ways) expect(said(p, w), `${holds}: ${w}`).toBe('right') }
+  })
+  it('is a time off either kind of clock, and never the wrong hour', () => {
+    const p = ask('es.r.numbers', 'word', 'clock', 'Es un cuarto para las seis.')
+    for (const w of ['5:45', '05:45', '5:45 pm', '5:45pm', '5:45 p.m.', '5:45 a. m.', '17:45', '5 45']) expect(said(p, w), w).toBe('right')
+    for (const w of ['6:15', '6:45', '6:15 pm', '18:15', '16:45', '4:45']) expect(said(p, w), w).toBe('miss')
+    const noon = ask('es.r.numbers', 'word', 'clock', 'Son diez para la una.')
+    for (const w of ['12:50', '0:50', '00:50', '12:50 pm']) expect(said(noon, w), w).toBe('right')
+    expect(said(noon, '1:10')).toBe('miss')
+  })
+  it('is never one of two: a word that’s too near isn’t offered as a wrong one', () => {
+    const near: Readonly<Record<string, string>> = { vaso: 'cup', taza: 'glass', olla: 'pan', sartén: 'pot', cerca: 'next', próxima: 'near', carretera: 'street', calle: 'highway block', cuadra: 'street', parada: 'station', estación: 'stop', viaje: 'flight', vuelo: 'trip', cuenta: 'bill user', billete: 'check receipt', recibo: 'bill', cartera: 'bag', bolsa: 'wallet', tienda: 'market', mercado: 'store', descuento: 'savings', ahorros: 'discount', mareado: 'sick', enferma: 'dizzy', reunión: 'interview', entrevista: 'meeting', asustado: 'surprised nervous', nervioso: 'scared', sorprendido: 'scared', mensaje: 'email', correo: 'message', archivo: 'folder', carpeta: 'file', usuario: 'account', cargar: 'upload', subir: 'charge' }
+    const met = new Set<string>()
+    for (const s of TOPICS) for (const [kind, maker] of [['choose', 'meaning'], ['sure', 'is-it']] as const) {
+      const l = s.bank[kind]!, i = l.findIndex(([n]) => n === maker)
+      for (let k = 0; k < 1500; k++) {
+        const p = LECTURA.problem(s.id, kind, i + k * l.length), es = /`([^`]+)`/.exec(p.ask)![1], bad = near[es]?.split(' ') ?? [], wrong = kind === 'choose' ? p.options.filter((o) => !o.right).map((o) => o.text) : p.options[0].right ? [] : [/“(.+)\.”$/.exec(p.ask)![1]]
+        if (bad.length) met.add(es)
+        for (const w of wrong) expect(bad, `${es}: ${w}`).not.toContain(w)
+      }
+    }
+    expect([...met].sort()).toEqual(Object.keys(near).sort())
+  })
+})
+
 describe('what’s said about an answer', () => {
   const PLACE = /\b(?:first|second|third|fourth|last|top|bottom|other|next|previous) (?:choices?|options?|answers?)\b|\bthe (?:former|latter)\b/i, LEANS = /^(?:same\b|so (?:is|are|do|does|did)\b|ditto\b|also\b)|\b(?:is|are|that’s) (?:right|good|true|fair) too\b/i
   it('never leans on where a choice is, or on another note', () => {

@@ -2,7 +2,7 @@
 // and hours, and the little words that turn a sentence around.
 
 import { opt, good, skill, type Unit } from '../../plain/kit.ts'
-import { clock, inWords, oneOf, whole } from '../help.ts'
+import { clock, inWords, oneOf, timed, whole } from '../help.ts'
 
 // ---------- who ----------
 
@@ -57,7 +57,8 @@ const LIBRO = `| Marcos le compró un libro a su hermana. Ella se lo prestó a u
 // ---------- numbers, times, prices ----------
 
 const HOURS = ['', 'la una', 'las dos', 'las tres', 'las cuatro', 'las cinco', 'las seis', 'las siete', 'las ocho', 'las nueve', 'las diez', 'las once', 'las doce'] as const
-const CITIES = ['Toluca', 'Puebla', 'Oaxaca', 'Taxco', 'Celaya', 'Tepic', 'Colima'] as const
+/** Made up, so that no ride can be checked against a map. */
+const TOWNS = ['San Telmo', 'Río Verde', 'Las Palmas', 'El Mirador', 'Santa Rita', 'Los Pinos', 'La Loma'] as const
 const at = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 const PANADERIA = `| PANADERÍA LA ESPIGA
 | Lunes a viernes: de 7:00 a 20:00
@@ -85,12 +86,12 @@ const PLANTA = `| Mi planta casi no tenía hojas. La regaba, le ponía música y
 export const SMALL: Unit = { title: 'Small words, big jobs', skills: [
   skill({
     id: 'es.r.who', title: 'Who does it?', facts: 'tacito sujeto own',
-    idea: 'Spanish often leaves out `yo` and `ella`. The end of the verb says who. `Compré` is me, and `compró` is someone else. `-mos` is us, and `-n` is more than one. If the doer is named, look after the verb too. `Llamó tu tía` is your aunt calling. So find the verb first, and then who fits it.',
+    idea: 'Spanish often leaves out `yo` and `ella`. The end of the verb says who. `Compré` is me. `Compraste` is you, one friend. `Compró` is someone else. `-mos` is us, and `-n` is more than one. If the doer is named, look after the verb too. `Llamó tu tía` is your aunt calling.',
     hint: 'Look at the end of the verb. Then look on both sides of it for someone who fits.',
     example: `| A Lucía la invitó Daniel.
 | Fueron al cine. Llegaron tarde porque perdió las llaves.
 | “Fui yo”, dijo Daniel.
-> \`La invitó Daniel\`: the verb is \`invitó\`, and Daniel comes after it. Lucía is the guest.
+> \`La invitó Daniel\`: Daniel comes after the verb, and did the inviting. The \`a\` in \`a Lucía\` marks the one it’s done to.
 > \`Fueron\` and \`llegaron\` end in \`-n\`, so both of them went.
 > \`Perdió\` is one person. Which one? Only the last line tells you.`,
     make: {
@@ -144,7 +145,7 @@ ${NOCHE}
 = The principal
 - The teacher ~ \`A la maestra\` has an \`a\` in front. The call came to the teacher.
 < The teacher’s phone rang, and it was the principal.
-> The first person in a Spanish sentence isn’t always the one doing it.
+> Whoever is named first in a Spanish sentence isn’t always the one doing it.
 @sure two-friends tacito
 | Mis amigos llegaron tarde porque no oí el timbre.
 ? The friends didn’t hear the bell.
@@ -153,8 +154,8 @@ ${NOCHE}
   }),
   skill({
     id: 'es.r.pronouns', title: 'What does “lo” stand for?', facts: 'atonos lo own',
-    idea: '`Lo`, `la`, `los` and `las` stand for something already named. They match it. `La` needs one thing that takes `la`. So go back and look for what fits, even if another word is nearer. `Le` is usually the one who gets something. And `lo` can stand for a whole idea: `ya lo sé`.',
-    hint: 'Is it one or more? Does it go with `el` or `la`? Go back and find what fits.',
+    idea: '`Lo`, `la`, `los` and `las` stand for something already named. They match it: `la` needs one thing that takes `la`. So go back for what fits, even if another word is nearer. `Le` is usually the one who gets something. Before `lo` or `la`, `le` turns into `se`. And `lo` can stand for a whole idea: `ya lo sé`.',
+    hint: 'Is it one or more? Does it go with `el` or `la`? Go back and find what fits. It can also hang on a verb: `cómelo`.',
     example: `| Compré una lámpara y unos libros en el mercado.
 | La puse junto a la cama y los guardé en una caja.
 | Mi hermano dice que pagué demasiado. Yo no lo creo.
@@ -229,7 +230,7 @@ ${LIBRO}
   }),
   skill({
     id: 'es.r.numbers', title: 'Numbers, times and prices', facts: 'hora fecha decimal own',
-    idea: 'Say it in Spanish in your head before you trust it. `Las tres y media` is 3:30. For 2:45 there’s `las tres menos cuarto`. Much of Latin America says `un cuarto para las tres`. Timetables often run to 24, so 16:40 is 4:40 in the afternoon. And a date usually has the day first: 3/4 is April 3.',
+    idea: '`Las tres y media` is 3:30. For 2:45, some say `las tres menos cuarto`. Much of Latin America says `un cuarto para las tres`. Timetables often run to 24, so 16:40 is 4:40 in the afternoon. A date usually has the day first: 3/4 is April 3. Much of South America writes prices with a comma: 2,50.',
     hint: 'Say the hour first. Then ask if the minutes are added, or taken away.',
     example: `| El autobús sale a las 18:15.
 | Son las cinco y media.
@@ -244,7 +245,7 @@ ${LIBRO}
         const line = way === 'y' ? `${be} ${HOURS[h]} y ${mins}.` : way === 'menos' ? `${be} ${HOURS[h]} menos ${mins}.` : m === 15 ? `Es un cuarto para ${HOURS[h]}.` : `Son ${mins} para ${HOURS[h]}.`
         const on = clock(h * 60 + m), before = clock((h === 1 ? 12 : h - 1) * 60 + 60 - m), t = way === 'y' ? on : before, all = (x: string) => [x, `${x} pm`, `${x} am`]
         return {
-          scene: { rows: [[line]] }, ask: 'What time is it? Type it with numbers, like 4:20.', words: all(t),
+          scene: { rows: [[line]] }, ask: 'What time is it? Type it with numbers, like 4:20.', words: timed(t),
           slips: way === 'y' ? [] : [...all(on).map((x) => [x, `It isn’t ${h} yet. There are ${m} minutes to go.`] as const), ...all(clock(h * 60 + 60 - m)).map((x) => [x, `It isn’t ${h} yet, so the hour is the one before.`] as const)],
           why: way === 'y' ? `\`y\` adds the minutes: ${t}.` : `It’s ${m} minutes before ${h}, so it’s ${t}.`,
         }
@@ -259,7 +260,7 @@ ${LIBRO}
           }
         }],
         ['ride', (r) => {
-          const towns = r.shuffle(CITIES).slice(0, 4), start = r.int(12, 15) * 60 + r.int(0, 11) * 5, rows = towns.map((c, i) => { const from = start + i * 60 + r.int(0, 6) * 5; return [c, at(from), at(from + r.int(14, 30) * 5)] as const }), k = r.int(0, 3), mins = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3)), [town, out, back] = rows[k], long = mins(back) - mins(out)
+          const towns = r.shuffle(TOWNS).slice(0, 4), start = r.int(12, 15) * 60 + r.int(0, 11) * 5, rows = towns.map((c, i) => { const from = start + i * 60 + r.int(0, 6) * 5; return [c, at(from), at(from + r.int(14, 30) * 5)] as const }), k = r.int(0, 3), mins = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3)), [town, out, back] = rows[k], long = mins(back) - mins(out)
           return {
             scene: { rows: [['Destino', 'Sale', 'Llega'], ...rows] }, ask: `How many minutes is the ride to ${town}?`,
             ...whole(long, 'minutes', [[Number(back.replace(':', '')) - Number(out.replace(':', '')), 'That takes one from the other as if they were plain numbers. An hour has 60 minutes.']]),
@@ -297,16 +298,16 @@ ${PANADERIA}
 - \`Las seis menos diez\`: 5:50. ~ That’s right: ten minutes before six.
 > \`Un cuarto para las ocho\` is a quarter to eight: 7:45. 8:15 is \`las ocho y cuarto\`.
 @predict comma decimal
-| Manzanas: 2,50 el kilo
+| Manzanas: 89,50 el kilo
 ? This is a sign at a market in Uruguay. What does a kilo of apples cost?
-= Two and a half
-- Two hundred and fifty ~ In Uruguay the comma goes where the United States puts the point.
-< You hand over 3, and get half of one back.
+= Eighty-nine and a half pesos
+- Eight thousand nine hundred and fifty pesos ~ In Uruguay the comma goes where the United States puts the point.
+< Two kilos come to 179 pesos.
 > Argentina, Chile, Colombia, Peru and Uruguay write decimals with a comma. Mexico writes them with a point.`,
   }),
   skill({
     id: 'es.r.little-words', title: 'Words that turn it around', facts: 'fase aunque embargo sino casi own',
-    idea: 'Some small words turn a sentence around. `Ya no` is “not anymore,” and `todavía no` is “not yet.” `Aunque` names a problem that didn’t stop anything. After `sin embargo` the writer turns the other way. `Casi` means that it didn’t quite happen. Miss one of these, and you can read the opposite.',
+    idea: 'Some small words turn a sentence around. `Ya no` is “not anymore,” and `todavía no` is “not yet.” `Aunque` names something that should have made a difference, and didn’t. After `sin embargo` the writer turns the other way. `Casi` is “almost.” With `no`, it’s “hardly.” `Sino` is the “but” that swaps one thing for another.',
     hint: 'Is it so now? Was it so before? Then ask what `aunque`, `sin embargo` or `casi` does to it.',
     example: `| Mi tía ya no maneja. Sin embargo, todavía tiene su carro.
 | Aunque está viejo, casi lo vende dos veces.
@@ -354,9 +355,10 @@ ${HOTEL}
 > \`Casi\` stops things just before they happen.
 @word instead sino
 | No es mi hermano, ___ mi primo.
-? It’s a cousin, not a brother. Type the missing word.
+? “Not my brother, but my cousin.” Type the missing word, the one for “but.”
 = sino
 - pero ~ \`Pero\` adds something. When the second thing takes the place of the first, it’s \`sino\`.
+- es ~ That makes a good sentence. It just isn’t the word for “but.”
 - si no ~ In two words that’s “if not.”
 - sin ~ That’s “without.”
 > After a \`no\`, when one thing takes the place of another, it’s \`sino\`.

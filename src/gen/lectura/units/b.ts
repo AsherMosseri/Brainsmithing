@@ -28,9 +28,9 @@ corn | Las tortillas son de [maíz]. | The tortillas are made of corn.
 -
 chicken | El [pollo] ya está listo. | The chicken is ready.
 fish | En la costa comen mucho [pescado]. | On the coast they eat a lot of fish.
-beans | Me sirvió arroz con [frijoles]. | I was served rice with beans.
+beans | Me sirvió arroz con [frijoles]. | I was served rice with beans. | frijol, fréjoles
 rice | Queda un poco de [arroz]. | There’s a little rice left.
-strawberries | Compré [fresas] en el mercado. | I bought strawberries at the market.
+strawberries | Compré [fresas] en el mercado. | I bought strawberries at the market. | frutillas
 breakfast | El [desayuno] es a las ocho. | Breakfast is at eight.
 dessert | De [postre] hay helado. | There’s ice cream for dessert.
 -
@@ -65,7 +65,7 @@ rent | La [renta] subió este año. | The rent went up this year.
 -
 bed | El perro duerme en mi [cama]. | The dog sleeps in my bed.
 pillow | Necesito otra [almohada]. | I need another pillow.
-blanket | Tápate con la [cobija], hace frío. | Cover up with the blanket, it’s cold.
+blanket | Tápate con la [cobija], hace frío. | Cover up with the blanket, it’s cold. | colcha
 sheets | Hay [sábanas] limpias en el clóset. | There are clean sheets in the closet.
 chair | Trae otra [silla], por favor. | Bring another chair, please.
 -
@@ -76,18 +76,18 @@ trash | Hoy te toca sacar la [basura]. | It’s your turn to take out the trash.
 broom | ¿Dónde está la [escoba]? Se rompió un plato. | Where’s the broom? A plate broke.
 key | No encuentro mi [llave]. | I can’t find my key.
 -
-wash | Tengo que [lavar] las ventanas. | I have to wash the windows.
+wash | Tengo que [lavar] la ropa. | I have to wash the clothes.
 sweep | ¿Puedes [barrer] la cocina? | Can you sweep the kitchen?
 turn off | No olvides [apagar] la luz. | Don’t forget to turn off the light.
 close | Vamos a [cerrar] las ventanas, va a llover. | Let’s close the windows, it’s going to rain.
 fix | Mi tía sabe [arreglar] la lavadora. | My aunt knows how to fix the washing machine.
 -
 dirty | El baño está [sucio]. | The bathroom is dirty.
-clean | Los platos ya están [limpios]. | The dishes are clean.
-empty | La casa de al lado está [vacía]. | The house next door is empty.
+clean | Busco unos calcetines [limpios=limpio]. | I’m looking for some clean socks.
+empty | La casa de al lado está [vacía=vacío]. | The house next door is empty.
 comfortable | Este sofá es muy [cómodo]. | This couch is very comfortable. | confortable
 dark | El pasillo está muy [oscuro]. | The hallway is very dark. | obscuro
-noisy | Es una calle muy [ruidosa]. | It’s a very noisy street.
+noisy | Es una calle muy [ruidosa=ruidoso]. | It’s a very noisy street.
 `)
 
 const TOWN = words(`
@@ -105,8 +105,8 @@ church | La [iglesia] está frente a la plaza. | The church is across from the s
 downtown | Mi prima trabaja en el [centro]. | My cousin works downtown.
 -
 train | El [tren] sale del andén dos. | The train leaves from platform two.
-plane | El [avión] aterrizó a tiempo. | The plane landed on time.
-boat | Se llega a la isla en [barco]. | You get to the island by boat.
+plane | El [avión] aterrizó a tiempo. | The plane landed on time. | aeroplano
+boat | Se llega a la isla en [barco]. | You get to the island by boat. | bote, barca
 bicycle | Voy a la escuela en [bicicleta]. | I go to school by bicycle. | bici
 -
 ticket | Compré un [boleto] de ida y vuelta. | I bought a round-trip ticket. | billete
@@ -129,9 +129,9 @@ arrive | Vamos a [llegar] tarde. | We’re going to arrive late.
 -
 far | El hotel está [lejos] de la playa. | The hotel is far from the beach.
 near | Vivo [cerca] del parque. | I live near the park.
-straight | Sigue [derecho] hasta el río. | Go straight until you get to the river.
+straight | Sigue [derecho] hasta el río. | Go straight until you get to the river. | directo
 full | El autobús está [lleno]. | The bus is full.
-next | La [próxima] calle es la nuestra. | The next street is ours.
+next | La [próxima=próximo] calle es la nuestra. | The next street is ours.
 `)
 
 const MONEY = words(`
@@ -143,9 +143,9 @@ discount | Con el [descuento] cuesta la mitad. | With the discount it costs half
 savings | Compraron la guitarra con sus [ahorros]. | They bought the guitar with their savings.
 -
 check | Mesero, la [cuenta], por favor. | Waiter, the check, please.
-receipt | Guarda el [recibo] por si lo devuelves. | Keep the receipt in case you return it.
+receipt | Guarda el [recibo] por si devuelves los zapatos. | Keep the receipt in case you return the shoes.
 coin | Encontré una [moneda] en la calle. | I found a coin in the street.
-bill | Pagué con un [billete] de veinte. | I paid with a twenty-dollar bill.
+bill | Pagué con un [billete] de veinte pesos. | I paid with a twenty-peso bill.
 wallet | Dejé mi [cartera] en el taxi. | I left my wallet in the taxi.
 pocket | Tengo las llaves en el [bolsillo]. | I have the keys in my pocket.
 bag | ¿Necesita una [bolsa]? | Do you need a bag?
@@ -170,9 +170,9 @@ lend | ¿Me puedes [prestar] cinco pesos? | Can you lend me five pesos?
 try on | ¿Me puedo [probar] este suéter? | Can I try on this sweater?
 -
 cheap | Es un hotel [barato] y limpio. | It’s a cheap, clean hotel.
-expensive | El boleto está muy [caro]. | The ticket is very expensive.
+expensive | El boleto está muy [caro]. | The ticket is very expensive. | costoso
 free | La entrada es [gratis] los martes. | Admission is free on Tuesdays. | gratuita
-new | Necesito unos tenis [nuevos]. | I need new sneakers.
+new | Necesito unos tenis [nuevos=nuevo]. | I need new sneakers.
 used | Compré un libro [usado]. | I bought a used book.
 broken | El reloj que vendían estaba [roto]. | The watch they were selling was broken.
 `)
@@ -275,7 +275,7 @@ ${MENU}
 > In the first line, \`la llave del baño\` drips. It’s the faucet.
 > In the second, \`la llave de la puerta\` is the key.
 > The word is the same. What’s next to it tells you which.`,
-    make: drill(HOUSE, { ask: ['Which of these are part of the building?', 'Which of these would you take with you to a new house?'], in: pairs('puerta, door; ventana, window; techo, roof; pared, wall; escaleras, stairs; piso, floor; pasillo, hallway'), out: pairs('almohada, pillow; cobija, blanket; toalla, towel; silla, chair; escoba, broom; espejo, mirror; cama, bed; sábanas, sheets') }),
+    make: drill(HOUSE, { ask: ['Which of these are part of the building?', 'Which of these would you take with you to a new house?'], in: pairs('puerta, door; ventana, window; techo, roof; pared, wall; elevador, elevator; piso, floor; pasillo, hallway'), out: pairs('almohada, pillow; cobija, blanket; toalla, towel; silla, chair; escoba, broom; mesa, table; cama, bed; sábanas, sheets') }),
     items: `
 @all room own
 ${RENTA}
@@ -360,7 +360,7 @@ ${VUELO}
 = Your boarding pass
 - Ten dollars or more ~ \`Sin costo\` is for free.
 - A ticket to a different city ~ It’s for people on this flight.
-- Getting to gate 4 early ~ Nobody leaves from gate 4 now.
+- Getting to gate 4 early ~ The gate is 9 now, and being early isn’t what counts.
 > \`Muestre su pase de abordar\`: show it at the cafeteria.
 @predict time own
 ${VUELO}

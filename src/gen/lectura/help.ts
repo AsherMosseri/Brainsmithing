@@ -15,23 +15,23 @@ export const typed = (...words: readonly string[]): string[] => [...new Set(word
 /** "It’s written `sartén`.", for a word that has an accent. */
 export const written = (w: string): string => (plainly(w) === w ? '' : ` It’s written \`${w}\`.`)
 
-/** `group` is the words it's told apart from: the wrong meanings beside it come from there. */
-export interface Word { group: number; es: string; en: string; line: string; said: string; also: readonly string[] }
+/** `group` is the words it's told apart from: the wrong meanings beside it come from there. `base` is the word on its own, as a dictionary has it. */
+export interface Word { group: number; es: string; base: string; en: string; line: string; said: string; also: readonly string[] }
 
 /**
  * One word a line, in groups of things that could stand in for each other. A line with a dash starts a group:
  *
  *   spoon | Necesito una [cuchara] para la sopa. | I need a spoon for the soup. | another way to say it
  *
- * What's in brackets is the word as it stands in its sentence.
+ * What's in brackets is the word as it stands in its sentence. Where a dictionary has it another way, that goes after a "=": [nuevos=nuevo].
  */
 export function words(list: string): Word[] {
   let group = 0
   return list.split('\n').map((l) => l.trim()).filter(Boolean).flatMap((l): Word[] => {
     if (l === '-') { group++; return [] }
-    const [en, line, said, also = ''] = l.split('|').map((x) => x.trim()), es = /\[(.+?)\]/.exec(line)?.[1]
+    const [en, line, said, also = ''] = l.split('|').map((x) => x.trim()), [es, base = es] = /\[(.+?)\]/.exec(line)?.[1].split('=') ?? []
     if (!es || !said) throw new Error(`can’t read: ${l}`)
-    return [{ group, es, en, line, said, also: also.split(',').map((x) => x.trim()).filter(Boolean) }]
+    return [{ group, es, base, en, line, said, also: also.split(',').map((x) => x.trim()).filter(Boolean) }]
   })
 }
 
@@ -40,21 +40,30 @@ export interface Split { ask: readonly [string, string]; in: readonly (readonly 
 /** "cama, bed; silla, chair" */
 export const pairs = (s: string): (readonly [string, string])[] => s.split(';').map((x) => { const [es, en] = x.split(',').map((y) => y.trim()); return [es, en] as const })
 
+/** Words of one group whose meanings are too near each other: a `vaso` of paper is a cup, and `la cuenta` is the check or the bill. Neither is ever offered as a wrong meaning of the other. */
+const CLOSE: readonly string[] = [
+  'glass/cup', 'pot/pan', 'near/next', 'highway/street', 'block/street', 'station/stop', 'trip/flight', 'check/bill', 'bill/receipt', 'wallet/bag', 'store/market', 'discount/savings', 'sick/dizzy',
+  'meeting/interview', 'scared/surprised', 'scared/nervous', 'message/email', 'file/folder', 'user/account', 'upload/charge',
+]
+const near = (a: string, b: string): boolean => CLOSE.includes(`${a}/${b}`) || CLOSE.includes(`${b}/${a}`)
+/** A line that names the Spanish for a meaning. The word stands on its own, so it never has to agree with anything in the text. */
+export const inSpanish = (en: string, es: string): string => `In Spanish, “${en}” is \`${es}\`.`
+
 const shown = (w: Word, as: string): string => w.line.replace(/\[.+?\]/, as)
 /** The four questions a list of words makes. */
 export function drill(list: readonly Word[], split: Split): Partial<Record<Kind, readonly Maker[]>> {
-  const others = (r: Rng, w: Word, n: number) => r.shuffle(list.filter((x) => x.group === w.group && x.en !== w.en && x.es !== w.es)).slice(0, n)
+  const others = (r: Rng, w: Word, n: number) => r.shuffle(list.filter((x) => x.group === w.group && x.en !== w.en && x.es !== w.es && !near(x.en, w.en))).slice(0, n)
   return {
     choose: [['meaning', (r): Draft => {
       const w = r.pick(list)
       return {
         scene: { rows: [[shown(w, `\`${w.es}\``)]] }, ask: `What does \`${w.es}\` mean here?`,
-        options: [good(w.en), ...others(r, w, 3).map((x) => opt(x.en, `That would be \`${x.es}\`.`))], why: `“${w.said}”`,
+        options: [good(w.en), ...others(r, w, 3).map((x) => opt(x.en, inSpanish(x.en, x.base)))], why: `“${w.said}”`,
       }
     }]],
     sure: [['is-it', (r): Draft => {
       const w = r.pick(list), truth = r.bool(), say = truth ? w : others(r, w, 1)[0]
-      return { scene: { rows: [[shown(w, `\`${w.es}\``)]] }, ask: `Here, \`${w.es}\` means “${say.en}.”`, truth, why: `“${w.said}”${truth ? '' : ` “${say.en[0].toUpperCase()}${say.en.slice(1)}” would be \`${say.es}\`.`}` }
+      return { scene: { rows: [[shown(w, `\`${w.es}\``)]] }, ask: `Here, \`${w.es}\` means “${say.en}.”`, truth, why: `“${w.said}”${truth ? '' : ` ${inSpanish(say.en, say.base)}`}` }
     }]],
     all: [['sort-them', (r): Draft => {
       const flip = r.bool(), [yes, no] = flip ? [split.out, split.in] : [split.in, split.out], n = r.int(1, 4)
@@ -83,6 +92,12 @@ export function inWords(n: number): string {
 }
 /** "9:05" from minutes. */
 export const clock = (m: number): string => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`
+/** Every way to type a time off a clock with hands: "5:45", "05:45", "5:45 pm", "5:45pm", "5:45 p. m.", "17:45". */
+export function timed(t: string): string[] {
+  const [h, m] = t.split(':'), twelve = Number(h) % 12
+  const faces = [t, `${h} ${m}`, `${h.padStart(2, '0')}:${m}`], day = twelve === 0 ? [`0:${m}`, `00:${m}`] : [`${twelve + 12}:${m}`]
+  return [...new Set([...faces.flatMap((x) => [x, ...['pm', 'am', 'p m', 'a m'].map((half) => `${x} ${half}`), `${x}pm`, `${x}am`]), ...day])]
+}
 /** Whole numbers to type, with the wrong ones that aren't the right one. */
 export const whole = (value: number, unit: string, slips: readonly (readonly [number, string])[]): Pick<Draft, 'num' | 'slips'> => ({ num: count(value, unit), slips: slips.filter(([x], i) => x !== value && x > 0 && slips.findIndex(([y]) => y === x) === i) })
 /** Choices, the right one said first. */

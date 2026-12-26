@@ -2,7 +2,7 @@
 // fool you, and signs.
 
 import { opt, good, skill, type Unit } from '../../plain/kit.ts'
-import { oneOf, typed } from '../help.ts'
+import { inSpanish, oneOf, typed } from '../help.ts'
 
 /** Small texts, by what they are. No two kinds share what gives them away. */
 const SNIPPETS: readonly (readonly [kind: string, tell: string, ...lines: string[]])[] = [
@@ -23,6 +23,8 @@ const SNIPPETS: readonly (readonly [kind: string, tell: string, ...lines: string
   ['A news story', 'It tells everybody what happened, and when.', 'Un perro viajó solo en tren hasta la playa.', 'Su familia lo recuperó ayer.'],
   ['A news story', 'It tells everybody what happened, and when.', 'La biblioteca municipal abrió ayer una sala nueva.', 'Más de cien personas fueron a verla.'],
 ]
+/** A forecast can stand in the news, so neither is offered beside the other. */
+const REPORTS: readonly string[] = ['A weather report', 'A news story']
 const WAS: Readonly<Record<string, string>> = { 'A recipe': 'Nobody is cooking here.', 'An ad for a store': 'Nothing here is for sale.', 'A weather report': 'There’s no sky in it.', 'A review': 'Nobody says how good something was.', 'A text to a friend': 'It isn’t one friend talking to another.', 'A job opening': 'Nobody is looking for a worker.', 'Directions to a place': 'You wouldn’t get anywhere with it.', 'A news story': 'It doesn’t report something that happened.' }
 
 const RUBEN = `| Hola, soy Rubén, el vecino del 4B.
@@ -70,15 +72,15 @@ const FRIENDS: readonly (readonly [es: string, line: string, means: string, look
   ['ropa', 'Pon la ropa en la maleta.', 'clothes', 'rope', 'cuerda', 'shoes', 'zapatos', 'books', 'libros'],
   ['sopa', 'Cuidado, la sopa está caliente.', 'soup', 'soap', 'jabón', 'stove', 'estufa', 'coffee', 'café'],
   ['colegio', 'Mi hermanita sale del colegio a las tres.', 'school', 'college', 'universidad', 'pool', 'alberca', 'movies', 'cine'],
-  ['grosería', 'Decirle eso a la cocinera fue una grosería.', 'a rude thing', 'groceries', 'comestibles', 'a joke', 'chiste', 'a secret', 'secreto'],
+  ['grosería', 'Decirle eso a la cocinera fue una grosería.', 'a rude thing', 'groceries', 'comestibles', 'a joke', 'un chiste', 'a secret', 'un secreto'],
   ['Introduzca', 'Introduzca la moneda en la máquina.', 'put in', 'introduce', 'presentar', 'throw away', 'tirar', 'save', 'guardar'],
   ['Últimamente', 'Últimamente duermo muy bien.', 'lately', 'ultimately', 'al final', 'seldom', 'rara vez', 'next week', 'la próxima semana'],
   ['sano', 'El perro está sano y come bien.', 'healthy', 'sane', 'cuerdo', 'hungry', 'hambriento', 'sleepy', 'soñoliento'],
 ]
 /** The false friend, what it is, what it's taken for, and the word for that. */
 const REAL: readonly (readonly [string, string, string, string, ...string[]])[] = [
-  ['Librería', 'bookstore', 'library', 'biblioteca'], ['Éxito', 'success', 'exit', 'salida'], ['Sopa', 'soup', 'soap', 'jabón'], ['Ropa', 'clothing', 'rope', 'cuerda'], ['Vaso', 'drinking glass', 'vase', 'florero'], ['Fábrica', 'factory', 'fabric', 'tela'],
-  ['Largo', 'long', 'large', 'grande'], ['Colegio', 'school', 'college', 'universidad'], ['Parientes', 'relatives', 'parents', 'padres', 'papás'], ['Carpeta', 'folder', 'carpet', 'alfombra'], ['Campo', 'countryside', 'camp', 'campamento'], ['Asistir', 'to attend', 'to assist', 'ayudar'],
+  ['Librería', 'bookstore', 'library', 'biblioteca', 'la biblioteca'], ['Éxito', 'success', 'exit', 'salida', 'la salida'], ['Sopa', 'soup', 'soap', 'jabón', 'el jabón'], ['Ropa', 'clothing', 'rope', 'cuerda', 'la cuerda'], ['Vaso', 'drinking glass', 'vase', 'florero', 'el florero'], ['Fábrica', 'factory', 'fabric', 'tela', 'la tela', 'tejido', 'el tejido'],
+  ['Largo', 'long', 'large', 'grande'], ['Colegio', 'school', 'college', 'universidad', 'la universidad'], ['Parientes', 'relatives', 'parents', 'padres', 'los padres', 'papás', 'los papás', 'progenitores'], ['Carpeta', 'folder', 'carpet', 'alfombra', 'la alfombra', 'alfombrado'], ['Campo', 'countryside', 'camp', 'campamento', 'el campamento'], ['Asistir', 'to attend', 'to assist', 'ayudar', 'auxiliar', 'apoyar'],
 ]
 const OLGA = `| Mi prima Olga dejó la fábrica y abrió una librería en el campo. Todos sus parientes dijeron que era una locura.
 | Al principio no entraba nadie. Ahora viene gente de lejos, y los sábados hay lecturas para niños.
@@ -117,7 +119,7 @@ export const START: Unit = { title: 'Where to start', skills: [
 > You can skip \`tubería\` (a pipe) and still know what to do. Fill some buckets on Wednesday.`,
     make: {
       choose: [['what-is-it', (r) => {
-        const [kind, tell, ...lines] = r.pick(SNIPPETS), rest = r.shuffle([...new Set(SNIPPETS.map((x) => x[0]))].filter((k) => k !== kind)).slice(0, 3)
+        const [kind, tell, ...lines] = r.pick(SNIPPETS), rest = r.shuffle([...new Set(SNIPPETS.map((x) => x[0]))].filter((k) => k !== kind && !(REPORTS.includes(k) && REPORTS.includes(kind)))).slice(0, 3)
         return { scene: { rows: lines.map((l) => [l]) }, ask: 'What is this?', options: [good(kind), ...rest.map((k) => opt(k, WAS[k]))], why: tell }
       }]],
     },
@@ -216,7 +218,7 @@ ${LUZ}
 - Gravity is a problem for planes ~ \`Grave\` is “serious” here.
 > Read with the twin. Then say it the way people do.
 @wrong pairs exito
-? Which of these pairs don’t belong together?
+? Which pair doesn’t belong together?
 - \`Libertad\` and “liberty” ~ They belong together. “Freedom” works too.
 - \`Seguridad\` and “security” ~ They belong together. It can also be “safety.”
 = \`Éxito\` and “exit”
@@ -241,7 +243,7 @@ ${LUZ}
 = \`curiosidad\`
 = \`exactamente\`
 - \`ventana\` ~ It looks like “vent.” It’s a window.
-- \`mayor\` ~ It looks like “mayor.” It’s “older” or “bigger.”
+- \`once\` ~ It looks like “once.” It’s eleven.
 = \`numeroso\`
 = \`invitación\`
 > \`-dad\`, \`-mente\`, \`-oso\` and \`-ción\` are a good sign. Without an ending like that, take care.`,
@@ -259,7 +261,7 @@ ${LUZ}
     make: {
       choose: [['friend', (r) => {
         const [es, line, means, looks, isReally, x, xs, y, ys] = r.pick(FRIENDS)
-        return { scene: { rows: [[line.replace(es, `\`${es}\``)]] }, ask: `What does \`${es.toLowerCase()}\` mean here?`, options: oneOf(means, [[looks, `That’s what it looks like. Spanish has \`${isReally}\` for that.`], [x, `That would be \`${xs}\`.`], [y, `That would be \`${ys}\`.`]]), why: `\`${es}\` is “${means}” here. For “${looks},” there’s \`${isReally}\`.` }
+        return { scene: { rows: [[line.replace(es, `\`${es}\``)]] }, ask: `What does \`${es.toLowerCase()}\` mean here?`, options: oneOf(means, [[looks, `That’s what it looks like. Spanish has \`${isReally}\` for that.`], [x, inSpanish(x, xs)], [y, inSpanish(y, ys)]]), why: `\`${es}\` is “${means}” here. For “${looks},” there’s \`${isReally}\`.` }
       }]],
       sure: [['friend-or-not', (r) => {
         const [es, line, means, looks, isReally] = r.pick(FRIENDS), truth = r.bool()
@@ -290,12 +292,12 @@ ${OLGA}
 > \`Parientes\` are relatives: aunts, cousins, everybody. Parents are \`padres\`.
 @predict be-there asistir
 | La reunión es el lunes a las seis. Es importante asistir.
-? What does the school want you to do on Monday?
+? What are you asked to do on Monday?
 = Come to the meeting
 - Help set up the chairs ~ Helping is \`ayudar\`.
 - Send in a note ~ There’s no word about writing.
-< At six they count who’s there. With \`a\` and an event, \`asistir\` is to go to it.
-> \`Asistir a la reunión\` is to go to it.`,
+< At six the room fills up, and they start.
+> \`Asistir a la reunión\` is to go to it. For helping, there’s \`ayudar\`.`,
   }),
   skill({
     id: 'es.r.signs', title: 'Signs that tell you what to do', facts: 'infinitivo usted jalar own',

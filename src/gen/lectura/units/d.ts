@@ -30,17 +30,17 @@ cold | No es grave, es un [resfriado]. | It’s nothing serious, it’s a cold. 
 pill | Tome una [pastilla] con agua. | Take one pill with water. | píldora
 prescription | La doctora me dio una [receta]. | The doctor gave me a prescription.
 bandage | Me pusieron una [venda] en la mano. | They put a bandage on my hand.
-appointment | Tengo [cita] con el dentista. | I have an appointment with the dentist. | consulta
+appointment | Tengo [cita] con el dentista. | I have an appointment with the dentist. | consulta, una cita
 nurse | La [enfermera] me tomó la temperatura. | The nurse took my temperature.
 -
 breathe | Me cuesta [respirar] por la nariz. | It’s hard for me to breathe through my nose.
 rest | Tienes que [descansar] dos días. | You have to rest for two days.
 sneeze | El polvo me hace [estornudar]. | Dust makes me sneeze.
 swallow | Me duele al [tragar]. | It hurts when I swallow.
-hurt | La vacuna no te va a [doler]. | The shot isn’t going to hurt.
+hurt | Caminé mucho. Mañana me van a [doler] las piernas. | I walked a lot. My legs are going to hurt tomorrow.
 -
-sick | Hoy mi maestra está [enferma]. | My teacher is sick today.
-healthy | El perro está viejo, pero [sano]. | The dog is old, but healthy.
+sick | Hoy mi maestra está [enferma=enfermo]. | My teacher is sick today.
+healthy | El perro está viejo, pero [sano]. | The dog is old, but healthy. | saludable
 swollen | Tengo el dedo [hinchado]. | My finger is swollen.
 tired | Estoy muy [cansado] de caminar. | I’m very tired from walking. | cansada
 dizzy | Me siento un poco [mareado]. | I feel a little dizzy. | mareada
@@ -61,25 +61,25 @@ sky | El [cielo] está muy azul. | The sky is very blue.
 heat | No me gusta el [calor] de agosto. | I don’t like the heat in August.
 cold | Ponte algo, que hace [frío]. | Put something on, it’s cold out.
 shade | Hay que sentarse a la [sombra]. | We should sit in the shade.
-sunrise | Vimos el [amanecer] desde la playa. | We watched the sunrise from the beach.
+sunrise | Vimos el [amanecer] desde la playa. | We watched the sunrise from the beach. | alba
 -
-spring | En [primavera] hay más flores. | There are more flowers in spring.
-summer | En [verano] abren la alberca. | They open the pool in summer.
-fall | En [otoño] cambian las hojas. | The leaves change in the fall.
+spring | En [primavera] hay más flores. | There are more flowers in spring. | la primavera
+summer | En [verano] abren la alberca. | They open the pool in summer. | el verano
+fall | En [otoño] cambian las hojas. | The leaves change in the fall. | el otoño
 winter | El [invierno] pasado nevó dos veces. | Last winter it snowed twice.
 -
 umbrella | Lleva el [paraguas], por si acaso. | Take the umbrella, just in case.
 coat | Mi [abrigo] tiene un botón suelto. | My coat has a loose button.
-degrees | Estamos a treinta [grados]. | It’s thirty degrees.
+degrees | Estamos a treinta [grados]. | It’s thirty degrees Celsius.
 forecast | Según el [pronóstico], va a llover. | According to the forecast, it’s going to rain.
 -
 rain | Parece que va a [llover]. | It looks like it’s going to rain.
 snow | Dicen que mañana va a [nevar]. | They say it’s going to snow tomorrow.
-melt | El hielo se va a [derretir]. | The ice is going to melt.
+melt | El hielo se va a [derretir]. | The ice is going to melt. | deshacer, descongelar
 blow | El viento empezó a [soplar]. | The wind started to blow.
 clear up | Se va a [despejar] por la tarde. | It’s going to clear up in the afternoon.
 -
-cloudy | El día amaneció [nublado]. | The day started out cloudy. | nuboso
+cloudy | El día amaneció [nublado]. | The day started out cloudy. | nuboso, nubloso
 dry | El río está casi [seco]. | The river is almost dry.
 wet | El pasto está [mojado]. | The grass is wet.
 sunny | Fue un domingo [soleado]. | It was a sunny Sunday.
@@ -92,7 +92,7 @@ homework | No terminé la [tarea] de mate. | I didn’t finish my math homework.
 test | El [examen] tiene dos partes. | The test has two parts.
 grade | Saqué una buena [calificación]. | I got a good grade.
 notebook | Escribe la fecha en tu [cuaderno]. | Write the date in your notebook.
-pencil | ¿Me prestas un [lápiz]? | Can I borrow a pencil?
+pencil | ¿Me prestas un [lápiz]? | Can I borrow a pencil? | lapicero
 schedule | Me cambiaron el [horario]. | They changed my schedule.
 subject | Mi [materia] favorita es historia. | My favorite subject is history.
 summary | Hagan un [resumen] del capítulo. | Write a summary of the chapter.
@@ -103,7 +103,7 @@ answer | La [respuesta] está en el texto. | The answer is in the text.
 mistake | Hay un [error] en la segunda línea. | There’s a mistake in the second line.
 -
 teacher | La [maestra] llegó con un robot. | The teacher showed up with a robot.
-boss | Mi [jefa] me dio el día libre. | My boss gave me the day off.
+boss | Mi [jefa] me dio el día libre. | My boss gave me the day off. | jefe
 team | Mi [equipo] perdió por un punto. | My team lost by one point.
 company | Es una [empresa] pequeña. | It’s a small company.
 -
@@ -120,7 +120,7 @@ hand in | Hay que [entregar] el proyecto el viernes. | We have to hand in the pr
 explain | ¿Me lo puedes [explicar] otra vez? | Can you explain it to me again?
 hire | Van a [contratar] a dos personas. | They’re going to hire two people.
 earn | Mi prima quiere [ganar] más dinero. | My cousin wants to earn more money.
-forget | No vayas a [olvidar] tu uniforme. | Don’t forget your uniform.
+forget | No vayas a [olvidar] tu uniforme. | Don’t forget your uniform. | olvidarte
 -
 easy | La primera parte es [fácil]. | The first part is easy.
 hard | El examen estuvo [difícil]. | The test was hard. | duro
@@ -146,13 +146,13 @@ hug | Mi abuelo me dio un [abrazo]. | My grandfather gave me a hug.
 joke | Nadie entendió el [chiste]. | Nobody got the joke.
 secret | ¿Puedes guardar un [secreto]? | Can you keep a secret?
 dream | Anoche tuve un [sueño] rarísimo. | Last night I had a very strange dream.
-help | Gracias por tu [ayuda]. | Thank you for your help.
+help | Gracias por tu [ayuda]. | Thank you for your help. | apoyo, asistencia
 luck | ¡Buena [suerte] mañana! | Good luck tomorrow!
 -
 cry | La película me hizo [llorar]. | The movie made me cry.
 laugh | Fue tan malo que me hizo [reír]. | It was so bad that it made me laugh.
 smile | Mi hermano no sabe [sonreír] en las fotos. | My brother can’t smile in photos.
-miss | Te vamos a [extrañar]. | We’re going to miss you.
+miss | Te vamos a [extrañar]. | We’re going to miss you. | echar de menos
 thank | Te quiero [agradecer] el regalo. | I want to thank you for the gift.
 worry | No te tienes que [preocupar]. | You don’t have to worry.
 hug | ¿Te puedo [abrazar]? | Can I hug you?
@@ -163,7 +163,7 @@ angry | El vecino está [enojado] por el ruido. | The neighbor is angry about th
 nervous | Siempre me pongo [nervioso] antes de hablar. | I always get nervous before I speak. | nerviosa
 proud | Estoy [orgulloso] de ti. | I’m proud of you. | orgullosa
 bored | El niño está [aburrido]. | The boy is bored.
-scared | El gato está [asustado] por los truenos. | The cat is scared by the thunder.
+scared | El gato está [asustado] por los truenos. | The cat is scared by the thunder. | atemorizado
 jealous | Mi perro se pone [celoso] del gato. | My dog gets jealous of the cat.
 calm | Ya estoy [tranquilo]. | I’m calm now. | tranquila
 shy | Mi primo es muy [tímido] con la gente nueva. | My cousin is very shy with new people.
@@ -179,18 +179,18 @@ headphones | Usa [audífonos], por favor. | Use headphones, please. | auriculare
 camera | Tapé la [cámara] con un papel. | I covered the camera with a piece of paper.
 button | Aprieta el [botón] verde. | Press the green button.
 printer | La [impresora] no tiene papel. | The printer is out of paper.
-cell phone | Mi [celular] está en silencio. | My cell phone is on silent. | cel
+cell phone | Mi [celular] está en silencio. | My cell phone is on silent. | cel, celu
 computer | La [computadora] se apagó sola. | The computer turned itself off. | compu
 -
 password | Olvidé mi [contraseña]. | I forgot my password. | clave
 message | Te mandé un [mensaje]. | I sent you a message.
-email | Escríbeme un [correo]. | Write me an email.
+email | Escríbeme un [correo]. | Write me an email. | correo electrónico
 file | El [archivo] pesa demasiado. | The file is too big.
 folder | Guárdalo en la [carpeta] de fotos. | Save it in the photos folder.
 link | El [enlace] no abre. | The link doesn’t open.
 app | Esta [aplicación] no necesita internet. | This app doesn’t need the internet. | app
 network | ¿Cómo se llama la [red] de la biblioteca? | What’s the name of the library’s network?
-user | Escribe tu nombre de [usuario]. | Type your user name.
+user | Escribe tu nombre de [usuario]. | Type your user name. | usuaria
 account | Abrí una [cuenta] nueva. | I opened a new account.
 call | Perdí la [llamada] de mi tía. | I missed my aunt’s call.
 search | La [búsqueda] no dio resultados. | The search gave no results.
@@ -206,9 +206,9 @@ turn off | Voy a [apagar] el televisor. | I’m going to turn off the TV.
 connect | No me puedo [conectar] a la red. | I can’t connect to the network.
 -
 slow | El internet está muy [lento]. | The internet is very slow.
-fast | Mi computadora nueva es muy [rápida]. | My new computer is very fast.
-on | La cámara está [prendida]. | The camera is on.
-off | La pantalla está [apagada]. | The screen is off.
+fast | Mi computadora nueva es muy [rápida=rápido]. | My new computer is very fast.
+on | La cámara está [prendida=prendido]. | The camera is on.
+off | La pantalla está [apagada=apagado]. | The screen is off.
 available | Esa película no está [disponible] aquí. | That movie isn’t available here.
 `)
 
@@ -243,7 +243,7 @@ const DISCULPA = `| Oye, Emi. Perdón por lo de ayer. Estaba de mal humor y me r
 | No fue justo. El dibujo me gustó, y me dio un poco de envidia.
 | ¿Comemos juntos mañana? Yo llevo las papas.`
 const WIFI = `| Bienvenidos a la biblioteca. Para usar internet:
-| 1. Busca la red BiblioLibre.
+| 1. En tu teléfono o en una de nuestras computadoras, busca la red BiblioLibre.
 | 2. Escribe el número de tu tarjeta. No necesitas contraseña.
 | 3. La conexión dura una hora. Después puedes entrar otra vez, si no hay nadie esperando.
 | Usa audífonos. No descargues programas en nuestras computadoras.`
@@ -276,7 +276,7 @@ ${RECETA}
 @all come-back own
 ${RECETA}
 ? When should Leo go back to the clinic without waiting for an appointment?
-= The fever goes up to 39 degrees
+= The fever goes up to 39 °C (about 102 °F)
 - It’s Monday, and Leo feels fine ~ On Monday Leo can play sports again.
 = It’s day five, and the fever is still there
 - The bottle is empty after five days ~ That’s how long the syrup lasts.
@@ -318,7 +318,7 @@ ${TOBILLO}
 ${CLIMA}
 ? Put tomorrow in order.
 + Fog along the coast
-+ Sun, and 27 degrees
++ Sun, and 27 °C (about 81 °F)
 + Strong wind and rain
 > \`Amanecerá\`, \`al mediodía\`, \`por la noche\`: at dawn, at noon, at night.
 @predict balcony own
@@ -348,7 +348,7 @@ ${UYUNI}
 ? Why do people seem to walk on clouds in the pictures?
 = The sky shows in the water
 - The place is so high up ~ That may be, but the text gives another reason.
-- There’s fog close to the ground ~ The text has rain, wind and no fog.
+- There’s fog close to the ground ~ Rain and wind come up in the text, and fog doesn’t.
 - Somebody changed the photos ~ Nothing like that is in the text.
 > \`Refleja el cielo como un espejo\`: it gives back the sky like a mirror.`,
   }),
@@ -361,7 +361,7 @@ ${UYUNI}
 | El director dice que la próxima vez mandará un mensaje.
 > \`Entrenadora\` has \`entrenar\` in it, to train or coach. With \`-dora\` it’s the coach.
 > \`Jugadores\` has \`jugar\`: the players.
-> \`Faltó\` is “wasn’t there.” It has nothing to do with a fault.`,
+> \`Faltó\` is “wasn’t there.” It doesn’t say that anyone did wrong.`,
     make: drill(WORK, { ask: ['Which of these are people?', 'Which of these would go in a backpack?'], in: pairs('maestra, teacher; jefa, boss; cliente, customer; alumno, student; entrenador, coach; directora, principal; vendedor, seller'), out: pairs('cuaderno, notebook; lápiz, pencil; libro, book; regla, ruler; calculadora, calculator; borrador, eraser') }),
     items: `
 @all ask-for own
@@ -370,7 +370,7 @@ ${EMPLEO}
 = Coming on time
 - Having done it before ~ \`No hace falta experiencia\`: you don’t need any.
 = Being cheerful
-= A strong arm
+= Some strength in your arm
 - Working on Mondays ~ It’s only on weekends.
 > Hard ice cream takes some muscle. \`Puntualidad\` is being on time.
 @predict apply own
@@ -408,7 +408,7 @@ ${PROYECTO}
 ${PROYECTO}
 ? Nora writes as if the team had thrown the bridge on the floor on purpose.
 = false
-> \`Se nos cayó\` is “it fell on us.” That’s how Spanish says that nobody meant to.`,
+> \`Se nos cayó\` is “we dropped it,” by accident. That’s how Spanish says that nobody meant to.`,
   }),
   skill({
     id: 'es.r.feelings', title: 'Feelings', facts: 'own',
@@ -420,7 +420,7 @@ ${PROYECTO}
 > \`Tiene miedo\` is “has fear,” or “is afraid.”
 > \`Se quedó quieta\` names no feeling, and shows one.
 > \`Se puso a reír\` is “started laughing.” It’s over.`,
-    make: drill(HEART, { ask: ['Which of these do most people like to be?', 'Which of these would most people rather not be?'], in: pairs('feliz, happy; contento, glad; tranquilo, calm; orgulloso, proud; agradecido, grateful'), out: pairs('triste, sad; enojado, angry; asustado, scared; celoso, jealous; aburrido, bored; preocupado, worried') }),
+    make: drill(HEART, { ask: ['Which of these do most people like to be?', 'Which of these would most people rather not be?'], in: pairs('feliz, happy; contento, glad; tranquilo, calm; animado, cheerful; agradecido, grateful'), out: pairs('triste, sad; enojado, angry; asustado, scared; celoso, jealous; aburrido, bored; preocupado, worried') }),
     items: `
 @order stage own
 ${AUDICION}
@@ -443,7 +443,7 @@ ${AUDICION}
 - Yelling out the first line ~ There’s no sound: \`movía los labios\`.
 = Telling people about that day, even now
 - Giving the writer the part ~ Somebody else decides that, and it didn’t happen.
-> You learn the words of a song like that by hearing it at home, over and over.
+> You learn the words of a song like that by hearing it over and over.
 @wrong sorry own
 ${DISCULPA}
 ? Which thought about this message goes wrong?
@@ -477,7 +477,7 @@ ${WIFI}
 ? What do you need to get online here?
 = A library card
 - A password ~ \`No necesitas contraseña\`.
-- A computer from the library ~ They have some. The steps work with any device.
+- A computer from the library ~ They have some, and your own phone works too.
 - An hour to spare before you start ~ An hour is how long it lasts.
 > You type the number on your card, and that’s it.
 @predict hour own
@@ -490,16 +490,16 @@ ${WIFI}
 > Look for the \`si\`. It holds the one thing that has to be true.
 @sure music own
 ${WIFI}
-? You can listen to music there.
+? You can listen to something there, if you use headphones.
 = true
-> \`Usa audífonos\`: use headphones. It’s fine if nobody else hears it.
+> \`Usa audífonos\`: “use headphones.” Then nobody else hears it.
 @wrong trap own
 ${ESTAFA}
-? This came by email. Which line should you trust the least?
-- It says someone strange got in. ~ It’s there to worry you. There’s a worse one.
+? This came by email. Which line asks for something that a real bank never asks for by email?
+- It says someone strange got in. ~ It’s there to worry you. It tells you something, and asks for nothing.
 = It wants you to type in your password.
-- It says you could lose your photos. ~ That’s to hurry you. A bank doesn’t even have your photos.
-- It’s signed by “the Bank.” ~ That’s odd too, since a real one gives its name. It still asks for nothing.
+- It says you could lose your photos. ~ That’s a threat, and it asks for nothing. A bank doesn’t even have your photos.
+- It’s signed by “the Bank.” ~ That’s odd, since a real one gives its name. But it asks for nothing.
 > No bank needs you to send it your password. Don’t press the link. Go to the bank’s own site.
 @choose hurry own
 ${ESTAFA}

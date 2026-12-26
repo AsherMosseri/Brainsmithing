@@ -30,7 +30,7 @@ const TASKS: readonly (readonly [inf: string, did: string])[] = [
 ]
 const up = (s: string): string => `${s[0].toUpperCase()}${s.slice(1)}`
 
-const TREN = `| Cuando volvimos a la estación, el tren ya había salido. Mi hermana había olvidado los boletos y habíamos regresado a casa por ellos.
+const TREN = `| Cuando volvimos a la estación, el tren ya había salido. Mi hermana había olvidado los boletos en casa, y el tren salió mientras los buscábamos en la cocina.
 | Nos sentamos a esperar el siguiente. Una señora nos regaló dos mandarinas.
 | Al final llegamos a la playa antes que el primer tren: se había descompuesto a la mitad del camino.`
 const CANAL = `| Un barco que cruza el canal de Panamá primero sube, y después baja.
@@ -43,6 +43,9 @@ const CANAL = `| Un barco que cruza el canal de Panamá primero sube, y después
 const SHOPS: readonly (readonly [shop: string, sells: string, en: string, ...also: string[]])[] = [
   ['zapatería', 'zapatos', 'shoes', 'zapato'], ['librería', 'libros', 'books', 'libro'], ['frutería', 'fruta', 'fruit', 'frutas'], ['heladería', 'helado', 'ice cream', 'helados'], ['papelería', 'papel', 'paper', 'papeles'], ['juguetería', 'juguetes', 'toys', 'juguete'], ['florería', 'flores', 'flowers', 'flor'], ['tortillería', 'tortillas', 'tortillas', 'tortilla'], ['relojería', 'relojes', 'watches and clocks', 'reloj'], ['panadería', 'pan', 'bread', 'panes'], ['joyería', 'joyas', 'jewelry', 'joya'], ['pastelería', 'pasteles', 'cakes', 'pastel'],
 ]
+/** "los zapatos" is as good as "zapatos". */
+const the = (w: string): string => { const many = w.endsWith('s'); return /^(?:frut|flor|tortill|joy)/.test(w) ? (many ? 'las' : 'la') : many ? 'los' : 'el' }
+
 const MONARCA = `| Cada otoño, las mariposas monarca dejan el norte y vuelan hasta 4,800 kilómetros para pasar el invierno en México.
 | Llegan a principios de noviembre y se posan en los oyameles, unos árboles altos de montaña. Son tantas que las ramas se doblan con su peso.
 | Ninguna conocía el camino: es su primer viaje.`
@@ -68,7 +71,7 @@ const MUDANZA = `| Las cajas llegaban hasta el techo. En la pared quedaba un cua
 export const STORY: Unit = { title: 'Following a story', skills: [
   skill({
     id: 'es.r.pasts', title: 'The scene and what happened', facts: 'imperfecto own',
-    idea: 'A story in Spanish uses two pasts. One paints the scene: `llovía`, `todos dormían`. The other moves things along: `sonó`, `bajó`, `vi`. If you get lost, read only the second kind. That’s the list of what happened. When both meet, the scene was there already: `dormía cuando sonó` means asleep first, then the noise.',
+    idea: 'A story in Spanish uses two pasts. One paints the scene: `llovía`, `todos dormían`. It tells habits too: `cada tarde íbamos` is “every afternoon we went.” The other moves things along: `sonó`, `bajó`, `vi`. If you’re lost, read only that kind. When both meet, the scene was there already. `Dormía cuando sonó` is asleep first, then the noise.',
     hint: 'Does the verb paint the scene, as in `llovía`? Or does something happen, as in `sonó`?',
     example: `| Hacía sol y la plaza estaba llena.
 | Un hombre vendía globos. De pronto soltó uno, y todos los niños miraron hacia arriba.
@@ -134,10 +137,13 @@ ${COLUMPIO}
 > \`Contaba\` with \`cada tarde\` is a habit: again and again.
 @word asleep imperfecto
 | Mis vecinos no oyeron nada porque ___.
-? They were asleep. Type the right past of \`dormir\`.
+? They were asleep. Type the right past of \`dormir\`, in one word.
 = dormían
 & dormian
+& ellos dormían
+& ellos dormian
 & estaban durmiendo
+& estaban dormidos
 - durmieron ~ That tells what they did, start to end. Here it’s what was going on already.
 - dormía ~ It’s more than one neighbor.
 > It was going on when the noise came, so it’s \`dormían\`.
@@ -152,7 +158,7 @@ ${COLUMPIO}
   }),
   skill({
     id: 'es.r.first', title: 'What came first?', facts: 'pluscuamperfecto acabar canal own',
-    idea: 'What you read first isn’t always what happened first. `Ya había salido` steps back: it had left before the rest. `Acababa de llegar` is “had just arrived.” `Antes de` and `después de` can put the later thing at the front of the sentence. So keep a line in your head, and put each thing in its place on it.',
+    idea: 'What you read first isn’t always what happened first. `Ya había salido` steps back: it had left before the rest. `Acababa de llegar` is “had just arrived.” `Antes de` can turn the order around. In `antes de cenar, llamó`, dinner is named first and comes later. So keep a line in your head, and put each thing on it.',
     hint: 'Look for `antes de`, `después de`, `ya había` and `acababa de`. Then put things on a line.',
     example: `| Antes de cenar, Rita llamó a su papá.
 | Él ya había comido. Acababa de lavar su plato.
@@ -184,7 +190,7 @@ ${TREN}
 + El primer tren sale
 + Una señora les da mandarinas
 + La familia llega a la playa
-> \`Había olvidado\` and \`habíamos regresado\` step back, before the train left.
+> \`Había olvidado\` steps back the furthest. \`Mientras los buscábamos\` puts them at home when the train leaves.
 @sure train-ok pluscuamperfecto
 ${TREN}
 ? Según el texto, el primer tren tuvo un problema en el camino.
@@ -194,7 +200,7 @@ ${TREN}
 ${TREN}
 ? ¿Por qué no alcanzaron el primer tren?
 = Tuvieron que volver a casa por algo
-- El tren salió antes de su hora ~ It left on time, as far as we know. They weren’t there.
+- El tren salió antes de su hora ~ Nothing says that it left early. They weren’t there.
 - Una señora les hizo muchas preguntas ~ The lady gave them fruit, and that was later.
 - No encontraron la estación ~ They had been there once already.
 > \`Volvimos a la estación\`: it was their second time there. The tickets were at home.
@@ -227,7 +233,7 @@ ${CANAL}
   }),
   skill({
     id: 'es.r.guess', title: 'A word you don’t know', facts: 'eria libreria monarca own',
-    idea: 'You don’t need the dictionary yet. First ask what kind of word it is: a thing, an action, a quality? Then read around it. There may be a cause, an opposite or an example. Look inside it too: `lluvioso` has `lluvia` in it. Make a guess, try it out, and read on. If the text stops making sense, come back.',
+    idea: 'You don’t need the dictionary yet. First ask what kind of word it is: a thing, an action, a quality? Then read around it. There may be a cause, an opposite or an example. Look inside it too: `lluvioso` has `lluvia` in it. Make a guess, and read on. If the text stops making sense, come back.',
     hint: 'A thing, an action or a quality? What’s around it, and what’s inside it?',
     example: `| Mi abuelo es muy madrugador. A las cinco ya está en la calle.
 | Yo, en cambio, soy dormilona.
@@ -237,7 +243,7 @@ ${CANAL}
     make: {
       word: [['shop', (r) => {
         const [shop, sells, en, ...also] = r.pick(SHOPS)
-        return { scene: { rows: [[`Hay una ${shop} en la esquina.`]] }, ask: `What does a \`${shop}\` sell, going by its name? Type it in Spanish.`, words: typed(sells, ...also), why: `\`${up(sells)}\` is “${en}.” The ending \`-ería\` is often the shop.` }
+        return { scene: { rows: [[`Hay una ${shop} en la esquina.`]] }, ask: `What does a \`${shop}\` sell, going by its name? Type it in Spanish.`, words: typed(sells, ...also, ...[sells, ...also].map((w) => `${the(w)} ${w}`)), why: `\`${up(sells)}\` is “${en}.” The ending \`-ería\` is often the shop.` }
       }]],
     },
     items: `
@@ -274,8 +280,8 @@ ${CANAL}
 = \`pescador\` (\`pescado\`)
 > Rainy, birthday, someone who fishes. Always try the small word in the sentence before you trust it.
 @choose made-up own
-| Mi abuela guarda las galletas en un zúmbalo de metal, con tapa.
-? \`Zúmbalo\` isn’t a real word. What would it have to be here?
+| Mi abuela guarda las galletas en un plímbaro de metal, con tapa.
+? \`Plímbaro\` isn’t a real word. What would it have to be here?
 = Something like a box
 - A kind of cookie ~ The cookies are kept in it.
 - Somebody in the family ~ \`Un\` thing made of metal, with a lid.
@@ -331,9 +337,9 @@ ${JULIO}
 > Running is one sign. Shoes that don’t match are the other.
 @sure customers own
 ${JULIO}
-? Según el texto, un cliente se cansó de esperar.
+? Según el texto, un cliente se fue antes de que llegara don Julio.
 = true
-> \`Uno ya se fue\`. It doesn’t say why, but they were all looking at the clock.
+> \`Uno ya se fue\`, and don Julio came ten minutes later. The text never says why the customer left.
 @predict seeds own
 ${SEMILLA}
 ? ¿Qué quiere el hermano en abril?
@@ -384,18 +390,18 @@ ${MUDANZA}
 ? ¿Qué muestra que le cuesta irse?
 = Toca una mesa que ya no está
 - Las cajas llegan al techo ~ That shows how much there is to move. It says nothing of a feeling.
-= No quiere separarse de sus plantas
+- Las plantas van en el carro ~ That’s how they travel. It names no feeling.
 - Había un calendario en la pared ~ That’s a thing in the room.
 = Dice “bueno”, y habla de otra cosa
 > The hand on a table that’s gone says the most. \`Bueno\` is what people say when they’d rather not say it.
 @predict calendar own
 ${MUDANZA}
 ? ¿Por qué hay un cuadrado más claro en la pared?
-= Algo estuvo colgado ahí muchos años
+= Algo estuvo colgado ahí mucho tiempo
 - Alguien empezó a pintar el cuarto ~ Nobody is painting. They’re packing.
 - Entra el sol por una ventana ~ That would move with the hours. This one is where the calendar was.
 < Somebody puts a hand on it, as if to straighten a calendar.
-> Light fades a wall, but not behind a calendar. So the square says how long they lived there.
+> Light fades a wall, but not behind a calendar. So it hung there for a long time.
 @order diary-order own
 ${SEMILLA}
 ? Pon en orden lo que hace el hermano.

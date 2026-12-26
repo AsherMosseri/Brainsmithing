@@ -27,13 +27,13 @@ const BOOKS: Readonly<Record<string, string>> = {
 /** The words to sort, typed again: the first group, then the second. A few words of each question, to tell which is asked for. */
 const SORTS: Readonly<Record<string, readonly [first: string, firstAsks: RegExp, second: string]>> = {
   food: ['arroz, cebolla, ajo, frijoles, fresa, huevo, lechuga, maíz, pollo, queso', /can you eat/, 'cuchara, cuchillo, horno, olla, plato, sartén, servilleta, taza, tenedor, vaso'],
-  house: ['escaleras, pared, pasillo, piso, puerta, techo, ventana', /part of the building/, 'almohada, cama, cobija, escoba, espejo, sábanas, silla, toalla'],
+  house: ['elevador, pared, pasillo, piso, puerta, techo, ventana', /part of the building/, 'almohada, cama, cobija, escoba, mesa, sábanas, silla, toalla'],
   town: ['autobús, avión, barco, bicicleta, carro, tren', /take you/, 'aeropuerto, esquina, estación, iglesia, parada, puente, semáforo'],
   money: ['bufanda, camisa, chamarra, gorra, pantalón, vestido, zapatos', /wear/, 'billete, cuenta, descuento, efectivo, moneda, precio, recibo'],
   body: ['boca, diente, frente, nariz, ojo, oreja', /are part/, 'brazo, dedo, espalda, hombro, mano, pie, rodilla, tobillo'],
   weather: ['abrigo, botas, bufanda, gorro, guantes, paraguas', /wear or carry/, 'granizo, lluvia, niebla, nieve, tormenta, viento'],
   work: ['alumno, cliente, directora, entrenador, jefa, maestra, vendedor', /people/, 'borrador, calculadora, cuaderno, lápiz, libro, regla'],
-  feelings: ['agradecido, contento, feliz, orgulloso, tranquilo', /like to be/, 'aburrido, asustado, celoso, enojado, preocupado, triste'],
+  feelings: ['agradecido, animado, contento, feliz, tranquilo', /like to be/, 'aburrido, asustado, celoso, enojado, preocupado, triste'],
   tech: ['audífonos, cámara, cargador, celular, pila, teclado', /hold in your hand/, 'actualización, aplicación, búsqueda, contraseña, correo electrónico, enlace'],
 }
 function topic(name: string): Checkers {

@@ -23,10 +23,10 @@ const RESENA = `| CAFÉ EL FARO. Dos estrellas.
 
 // ---------- tone ----------
 
-/** A line, its tone, what gives it away, and a tone that could be argued for too, which is never offered beside it. */
-const TONES: readonly (readonly [line: string, tone: string, clue: string, near?: string])[] = [
-  ['No sé qué habríamos hecho sin ustedes. De verdad, gracias por todo.', 'Agradecido', '`Gracias por todo`, and nothing between the lines.'],
-  ['Me ayudaste cuando nadie más podía. No lo voy a olvidar.', 'Agradecido', 'Someone helped, and it won’t be forgotten.', 'Nostálgico'],
+/** A line, its tone, what gives it away, and tones that could be argued for too, which are never offered beside it. */
+const TONES: readonly (readonly [line: string, tone: string, clue: string, ...near: string[]])[] = [
+  ['No sé qué habríamos hecho sin ustedes. De verdad, gracias por todo.', 'Agradecido', '`Gracias por todo`, and nothing between the lines.', 'Emocionado', 'Nostálgico'],
+  ['Me ayudaste cuando nadie más podía. No lo voy a olvidar.', 'Agradecido', 'Someone helped, and it won’t be forgotten.', 'Emocionado', 'Nostálgico'],
   ['Es la tercera vez que se lo pido. ¿Cuántas más hacen falta?', 'Molesto', '`La tercera vez`, and a question that isn’t looking for a number.', 'Burlón'],
   ['Otra vez dejaron la puerta abierta. Ya basta.', 'Molesto', '`Otra vez` and `ya basta`: again, and enough of it.'],
   ['Son las once y no contesta. ¿Tú sabes algo?', 'Preocupado', 'It’s late, there’s no answer, and someone else gets asked.', 'Molesto'],
@@ -35,10 +35,10 @@ const TONES: readonly (readonly [line: string, tone: string, clue: string, near?
   ['Claro, deja tus zapatos en la mesa. Combinan con el pan.', 'Burlón', 'Shoes don’t go with bread. It says yes and means no.', 'Molesto'],
   ['¡Nos vamos mañana! Ya hice la maleta dos veces.', 'Emocionado', 'The suitcase has been packed twice already.', 'Preocupado'],
   ['¡Me aceptaron! Se lo conté hasta al cartero.', 'Emocionado', 'Even the mail carrier has heard.'],
-  ['Ya nadie toca ese piano. Antes se oía todos los domingos.', 'Nostálgico', '`Ya nadie` and `antes`: how it was, and isn’t anymore.', 'Preocupado'],
-  ['Paso por la vieja casa y todavía busco la luz de la cocina.', 'Nostálgico', '`La vieja casa`, and a light that’s still looked for.'],
+  ['Ya nadie toca ese piano. Antes se oía todos los domingos.', 'Nostálgico', '`Ya nadie` and `antes`: how it was, and isn’t anymore.', 'Preocupado', 'Emocionado'],
+  ['Paso por la vieja casa y todavía busco la luz de la cocina.', 'Nostálgico', '`La vieja casa`, and a light that’s still looked for.', 'Preocupado', 'Emocionado'],
 ]
-const TONE_IS: Readonly<Record<string, string>> = { Agradecido: '`Agradecido` is grateful. Nobody is being thanked.', Molesto: '`Molesto` is annoyed. There’s nothing here to be annoyed at.', Preocupado: '`Preocupado` is worried. Nothing here is about to go wrong.', Burlón: '`Burlón` is making fun. The words mean what they say.', Emocionado: '`Emocionado` is excited. There’s nothing here to look forward to.', Nostálgico: '`Nostálgico` is missing how things were. This is about now.' }
+const TONE_IS: Readonly<Record<string, string>> = { Agradecido: '`Agradecido` is grateful. Nobody is being thanked.', Molesto: '`Molesto` is annoyed. There’s nothing here to be annoyed at.', Preocupado: '`Preocupado` is worried. Nothing here is about to go wrong.', Burlón: '`Burlón` is making fun. The words mean what they say.', Emocionado: '`Emocionado` is excited. There’s nothing here to look forward to.', Nostálgico: '`Nostálgico` is missing how things were. Nobody here wishes for an earlier time.' }
 
 const ELEVADOR = `| Queridos vecinos:
 | Qué bonito es subir seis pisos a pie. Uno conoce gente. Uno descubre músculos.
@@ -74,10 +74,10 @@ const BIBLIOTECA = `| Señor director:
 export const VOICE: Unit = { title: 'What the writer thinks', skills: [
   skill({
     id: 'es.r.opinion', title: 'Fact or opinion?', facts: 'papa own',
-    idea: 'You can check a fact: a time, a price, a number. An opinion depends on who’s talking. Some words give it away: `creo que`, `debería`, `demasiado`, `el mejor`. `Sin duda` often comes before one, and doesn’t prove it. In a review the two are mixed. The fact is what you can use, and the opinion is what you weigh.',
+    idea: 'You can check a fact: a time, a price, a number. An opinion depends on who’s talking. Some words give it away: `creo que`, `debería`, `demasiado`, `el mejor`. `Sin duda` often comes before one, and doesn’t prove it. A review mixes the two. Use the facts, and weigh the opinions.',
     hint: 'Could you go and check it? Or does it depend on who’s talking?',
     example: `| El parque cierra a las nueve y tiene dos canchas.
-| Es demasiado oscuro por la noche.
+| Está demasiado oscuro por la noche.
 | Hay cuatro lámparas, y tres no funcionan.
 > The first line you can check with a visit.
 > \`Demasiado\` is an opinion. Too dark for whom?
@@ -117,10 +117,10 @@ ${RESENA}
 @predict stars own
 ${RESENA}
 ? ¿Quién va a estar contento en este café?
-= Alguien que quiere un café rápido para llevar
+= Alguien que quiere un buen café para llevar
 - Alguien que quiere desayunar con calma ~ The toast was slow, and it came cold.
 - Alguien que quiere leer dos horas ~ The music is loud.
-< The coffee’s excellent, and they’re back on the street in three minutes.
+< The coffee’s excellent, and they drink it somewhere quieter.
 > Two stars from this writer. It could be four from you, depending on what you came for.
 @choose slow own
 ${RESENA}
@@ -134,7 +134,6 @@ ${RESENA}
 ? You’re reading a review to decide where to go. Put these in a good order.
 + Underline what you could check
 + Look at what’s left: the opinions
-+ Ask what this person came for
 + Ask if you want the same thing
 > A review tells you about the place, and about the one who wrote it.`,
   }),
@@ -149,7 +148,7 @@ ${RESENA}
 > And nobody takes a bed to a meeting. It’s a complaint with a smile on it.`,
     make: {
       choose: [['tone', (r) => {
-        const [line, tone, clue, near] = r.pick(TONES), rest = r.shuffle(Object.keys(TONE_IS).filter((t) => t !== tone && t !== near)).slice(0, 3)
+        const [line, tone, clue, ...near] = r.pick(TONES), rest = r.shuffle(Object.keys(TONE_IS).filter((t) => t !== tone && !near.includes(t))).slice(0, 3)
         return { scene: { rows: [[line]] }, ask: '¿Qué tono tiene?', options: [good(tone), ...rest.map((t) => opt(t, TONE_IS[t]))], why: clue }
       }]],
     },
@@ -216,7 +215,7 @@ ${CARTA}
   }),
   skill({
     id: 'es.r.whole', title: 'A longer text, start to end', facts: 'conejo ajolote embargo own',
-    idea: 'Now use all of it at once. Read it through one time without stopping. Say in one sentence what it’s about. Then look for the turn: `sin embargo`, `pero`, `además`. The writer’s point is often right after it. Last, go back for what you missed. If you can tell it to someone in your own words, you’ve read it.',
+    idea: 'Now use all of it at once. Read it through one time without stopping. Say in one sentence what it’s about. Then look for the turn: `sin embargo`, `pero`, `en cambio`. The writer’s point is often right after it. Last, go back for what you missed. If you can tell it to someone in your own words, you’ve read it.',
     hint: 'Say it in one sentence. Then find where it turns.',
     example: `| Mi barrio tiene un huerto donde antes había basura. Lo cuidan tres vecinos jubilados y una clase de sexto grado.
 | Los tomates no siempre salen bien. Sin embargo, nadie habla de los tomates.
@@ -276,7 +275,7 @@ ${AJOLOTE}
 ? ¿Qué ayudaría al ajolote, según el texto?
 = Limpiar los canales
 - Llevar más peces al lago ~ Some of the fish that were brought in eat its young.
-- Enseñarle a vivir fuera del agua ~ It isn’t made for that.
+- Secar los lagos que quedan ~ Lakes that dried up are part of the trouble.
 < Cleaner water is good for the axolotl, and for everyone along the canal.
 > \`El agua sucia\` is one of its problems, and the easiest to picture yourself fixing.
 @choose carmen embargo
@@ -306,7 +305,7 @@ ${BIBLIOTECA}
 = La ciudad tiene poco dinero
 = La luz cuesta mucho
 - A nadie le importa la biblioteca ~ “Those who need it most” care a lot.
-= Hay mañanas con muy poca gente
+- La biblioteca ya abre por la noche ~ That’s what Carmen is asking for.
 > Admitting what’s true costs nothing, and it makes the rest easier to believe.
 @number mornings own
 ${BIBLIOTECA}

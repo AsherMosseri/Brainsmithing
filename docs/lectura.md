@@ -37,7 +37,9 @@ spoon | Necesito una [cuchara] para la sopa. | I need a spoon for the soup. | an
 ```
 
 - **A dash starts a new group.** Wrong meanings come from the same group, so a fork stands beside a spoon and not beside a bridge.
-- **A gap gives the first letter**, which settles most cases where two words would do. The rest are listed as other ways: `rayo` for `relámpago`, `salario` for `sueldo`.
+- **A gap gives the first letter**, which settles most cases where two words would do. The rest are listed as other ways: `rayo` for `relámpago`, `bote` for `barco`, `jefe` for `jefa`. When you add a word, go through the others that start the same way.
+- **Two words that are too near never stand against each other.** A `vaso` can be a cup, and `la cuenta` is the check or the bill. Those pairs are in `CLOSE` in `help.ts`.
+- **A line that names another word gives it on its own**: "In Spanish, “new” is `nuevo`." So it never has to agree with the sentence. Where a dictionary has another form than the sentence, write both: `[nuevos=nuevo]`.
 - **An accent or a ñ is never needed** to be right. The reason shows how the word is written.
 - `sort-them` needs two groups that nobody could argue about: what you can eat, and what you cook with.
 
@@ -48,8 +50,11 @@ spoon | Necesito una [cuchara] para la sopa. | I need a spoon for the soup. | an
 | `Asistir a` is "go to" | It can also be "to help," with a person. So the sentences all have an event |
 | `Eventualmente` isn't in here | Dictionaries say "by chance." Many people in Latin America use it for "in the end" |
 | `Un cuarto para las tres` beside `las tres menos cuarto` | Both are right. The first is usual in much of Latin America |
-| `2,50` is two and a half in Uruguay | Mexico writes 2.50. The Real Academia lists which country does what |
+| `89,50` is eighty-nine and a half in Uruguay | Mexico writes 89.50. The Real Academia lists which country does what. A price in a text has to be one that could be paid there |
 | `Todavía no decidimos` isn't a no | It means "not yet" |
+| `No es mi hermano, ___ mi primo` | `Es` fits too, so the question asks for the word for "but" |
+| A time can be typed as 5:45, 05:45, 5:45 pm or 17:45 | A clock with hands doesn't say which half of the day it is |
+| Bus towns are made up | A real one has a real distance |
 | `Vaso` and `florero` | A vase is also a `jarrón`, so the question gives the first letter |
 
 ## What it leaves out
