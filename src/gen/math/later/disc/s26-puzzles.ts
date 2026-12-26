@@ -263,7 +263,7 @@ const S2604 = skill('ma.s26.04',
     {
       kind: 'how often a digit comes', at: [0, 0, 5], told: true, same: (v) => ['often', v.n, v.d],
       make: (r) => { const n = r.pick([99, 199, 299, 500, 1000, 150, 250]), d = r.int(n === 1000 ? 2 : 1, 9), i = r.int(0, 1), t = range(n, 1).reduce((s, x) => s + [...String(x)].filter((c) => c === String(d)).length, 0); return { q: [`The pages of a book are numbered from 1 to ${n}. How many times is the digit ${d} printed?`, `Someone paints house numbers from 1 to ${n}, one digit at a time. How many times do they paint ${d === 8 ? 'an' : 'a'} ${d}?`][i], v: { n, d, t, by: 0 }, num: t } },
-      steps(v) { const at = (p: number) => range(v.n, 1).filter((x) => Math.floor(x / p) % 10 === v.d).length, [a, b, c] = [at(1), at(10), at(100)]; return [`Count each place on its own.`, `In the ones place it comes ${a} times, once in every 10 numbers.`, `In the tens place it comes ${b} times, 10 in a row in every 100.`, ...(c ? [`In the hundreds place it comes ${c} times.`] : []), `${[a, b, ...(c ? [c] : [])].join(' + ')} = ${v.t}`] },
+      steps(v) { const at = (p: number) => range(v.n, 1).filter((x) => Math.floor(x / p) % 10 === v.d).length, [a, b, c] = [at(1), at(10), at(100)]; return [`Count each place on its own.`, `In the ones place it comes ${a} times, once in every 10 numbers.`, `In the tens place it comes ${b} times, 10 in a row in every 100.`, ...(c ? [`In the hundreds place it comes ${c === 1 ? 'once' : `${c} times`}.`] : []), `${[a, b, ...(c ? [c] : [])].join(' + ')} = ${v.t}`] },
       slips(v): Wrong[] { const has = range(v.n, 1).filter((x) => String(x).includes(String(v.d))).length, ones = range(v.n, 1).filter((x) => x % 10 === v.d).length; return [[has, 'That’s how many numbers have it. A number like that can have it twice.'], [ones, 'That’s only the ones place.']] },
     },
   ])
@@ -348,7 +348,7 @@ const lastOf = (a: number, k: number): number => { let x = 1; for (let i = 0; i 
 const loop = (a: number): number[] => { const out = [a % 10]; for (;;) { const y = (out.at(-1)! * a) % 10; if (y === out[0]) return out; out.push(y) } }
 const S2606 = skill('ma.s26.06',
   'Knowing how a huge number ends without working it out.',
-  'The last digit of a product depends only on the last digits you multiply. So the last digits of `7`, `7^2`, `7^3` and on repeat: 7, 9, 3, 1, then 7 again. See how long the pattern is, divide the power by that, and use the remainder.',
+  'The last digit of a product depends only on the last digits you multiply. So the last digits of `7`, `7^2`, `7^3` and on repeat: 7, 9, 3, 1, then 7 again. See how long the pattern is, divide the power by that, and use the remainder. If nothing is left, it’s the last one in the pattern.',
   [
     {
       kind: 'how a product ends', at: [6, 0, 0], told: true, same: (v) => ['ends', v.a, v.b, v.c, v.i],

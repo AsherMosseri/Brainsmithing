@@ -4,7 +4,7 @@
 // isn't scored until it's in the form the prompt asked for.
 
 import { fcmp, feq, frac } from '../../frac.ts'
-import { gcd, has, numberOf, ONE, parts, radicalFix, rayOf, sumFix, termFix, terms, trigSize, type TermRules } from './form.ts'
+import { gcd, has, numberOf, ONE, parts, radicalFix, rayOf, size, sumFix, termFix, terms, trigSize, type TermRules } from './form.ts'
 import { bare, parse, tryParse, WORD_ANSWERS, type Ex } from './expr.ts'
 import { asSum, equal, norm, same, type Poly, type Term, type Value } from './norm.ts'
 import { complexFix, matrixFix, sameMatrix } from './matrix.ts'
@@ -227,23 +227,6 @@ export function judge(a: MathAnswer, resp: string): Verdict {
   const x = withoutLead(typed)
   if (a.form === 'matrix') return sameMatrix(x, parse(a.text)) ? matrixFix(x) ?? 'right' : 'wrong'
   return equal(x, withoutLead(parse(a.text))) === true ? formFix(x, a) ?? 'right' : a.exact && isClose(x, parse(a.text)) ? 'exact' : 'wrong'
-}
-/** What an expression comes to, near enough to compare with a decimal someone typed. */
-function size(x: Ex): number {
-  const y = bare(x)
-  switch (y.k) {
-    case 'num': return Number(y.s)
-    case 'sym': return y.s === 'π' ? Math.PI : y.s === 'e' ? Math.E : NaN
-    case 'sum': return y.xs.reduce((s, t) => s + (t.sign === '−' ? -1 : 1) * size(t.x), 0)
-    case 'prod': return y.xs.slice(1).reduce((v, t, i) => (y.ops[i] === '÷' ? v / size(t) : v * size(t)), size(y.xs[0]))
-    case 'frac': return size(y.a) / size(y.b)
-    case 'root': return size(y.x) ** (1 / y.n)
-    case 'pow': return size(y.x) ** size(y.e)
-    case 'log': return Math.log(size(y.x)) / Math.log(size(y.b))
-    case 'trig': { const v = size(y.x), of = { sin: Math.sin(v), cos: Math.cos(v), tan: Math.tan(v), sec: 1 / Math.cos(v), csc: 1 / Math.sin(v), cot: 1 / Math.tan(v), arcsin: Math.asin(v), arccos: Math.acos(v), arctan: Math.atan(v) }; return of[y.f] }
-    case 'deg': return (size(y.x) * Math.PI) / 180
-    default: return NaN
-  }
 }
 /** A decimal that's the exact answer cut off or rounded: 8.66 for 5√3. One place at least, so a whole number that's near by chance is still wrong. */
 function isClose(typed: Ex, exact: Ex): boolean {

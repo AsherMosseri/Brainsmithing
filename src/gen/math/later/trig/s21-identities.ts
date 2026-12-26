@@ -3,7 +3,7 @@
 // equations with sine, cosine and tangent in them.
 
 import {
-  angle, at, exactly, FIRST, flag, fOf, frac, gcd, lap, m, N, NAME, near, neat, PART, quadrant, rad, said, signed, skill, SLANTED, STRAIGHT, text, THREE, times, until, value, whole,
+  angle, at, exactly, FIRST, flag, fOf, frac, gcd, lap, m, N, NAME, near, neat, PART, quadrant, rad, said, Say, signed, skill, SLANTED, STRAIGHT, text, THREE, times, until, value, whole,
   type Fn, type FullMaker, type R, type Vals, type Way, type Wrong,
 } from './kit.ts'
 
@@ -162,7 +162,7 @@ const S2109 = skill('ma.s21.09', 'Finding the sine or cosine of two angles added
     {
       kind: 'two that meet', at: [0, 0, 5],
       make(r) { const t = r.pick(FIRST), way = r.int(0, 3), k = r.pick([1, 1, 2, 3, 4]), swap = r.bool(); return { q: `Simplify ${m(meet(way, t, k, swap)[0])}.`, v: { t, way, k, swap: flag(swap) }, text: meet(way, t, k, swap)[1], ...TRIG_FORM } },
-      steps({ t, way, k, swap }) { const f = way < 2 ? 'sin' : 'cos', T = `(${rad(t)})`, [, ans, inner] = meet(way, t, k, !!swap), plus = way === 0 || way === 2; return [`Open up both: ${m(FORMULA(f, 'x', T, 1))}, and the same with ${f === 'sin' ? 'a minus' : 'a plus'} in the middle.`, `${plus ? 'Added' : 'Taken apart'}, one part cancels and the other comes twice: ${m(inner)}.`, `${m(`${way === 0 || way === 2 ? at('cos', t, 1) : at('sin', t, 1)} = ${said(way === 0 || way === 2 ? 'cos' : 'sin', t)}`)}, so twice that is ${m(text(times(whole(2), value(way === 0 || way === 2 ? 'cos' : 'sin', t)!)))}${k > 1 ? `, and there are ${k}` : ''}: ${m(ans)}`] },
+      steps({ t, way, k, swap }) { const f = way < 2 ? 'sin' : 'cos', T = `(${rad(t)})`, [, , inner] = meet(way, t, k, !!swap), plus = way === 0 || way === 2; return [`Open up both: ${m(FORMULA(f, 'x', T, 1))}, and the same with ${f === 'sin' ? 'a minus' : 'a plus'} in the middle.`, `${plus ? 'Added' : 'Taken apart'}, one part cancels and the other comes twice: ${m(inner)}.`, ...meetEnd(way, t, k, !!swap)] },
       slips({ t, way, k, swap }) { const [, ans] = meet(way, t, k, !!swap), g = ans.includes('sin') ? 'cos' : 'sin'; return [[ans.replace(/sin|cos/, g), 'The other part is the one that cancels.'], [ans.startsWith('−') ? ans.slice(1) : `−${ans}`, 'Check which one is taken from which.'], ['0', 'Only one of the two parts cancels.']] },
     },
     {
@@ -179,6 +179,12 @@ function meet(way: number, t: number, k: number, swap: boolean): [string, string
   const g = way === 0 || way === 3 ? 'sin' : 'cos', v = value(plus ? 'cos' : 'sin', t)!, sign = way === 3 ? -1 : 1, turn = !plus && swap ? -1 : 1, all = times(whole(2 * k * sign * turn), v), c = text(all)
   const [x, y] = swap ? [q, p] : [p, q]
   return [`${K}${x} ${plus ? '+' : '−'} ${K}${y}`, `${c === '1' ? '' : c === '−1' ? '−' : c.includes('√') && !/\d√/.test(c) ? `${c} ` : `${c} `}${g} x`, `${sign * turn < 0 ? '−' : ''}2 ${g} x ${at(plus ? 'cos' : 'sin', t, 1)}`]
+}
+
+/** The end of that: the number put in, and then the ones in front counted. */
+function meetEnd(way: number, t: number, k: number, swap: boolean): string[] {
+  const plus = way === 0 || way === 2, f = plus ? 'cos' : 'sin', [, one, inner] = meet(way, t, 1, swap), [, ans] = meet(way, t, k, swap)
+  return [`${m(`${at(f, t, 1)} = ${said(f, t)}`)}, so ${m(inner)} is ${m(one)}${k > 1 ? '.' : ''}`, ...(k > 1 ? [`There are ${k} of those: ${m(ans)}`] : [])]
 }
 
 // ---------- 21.10 Double and half angles ----------
@@ -278,6 +284,11 @@ const LINEAR: readonly (readonly [f: Fn, v: string, eq: string, first: string])[
   ['sin', '1', '3 sin x − 3 = 0', 'Add 3, then divide by 3'], ['sin', '−1', '2 sin x + 5 = 3', 'Take away 5, then divide by 2'], ['cos', '−1', 'cos x + 4 = 3', 'Take away 4'], ['cos', '0', '5 cos x + 2 = 2', 'Take away 2, then divide by 5'], ['sin', '0', '4 sin x = 0', 'Divide by 4'], ['tan', '0', '7 tan x + 1 = 1', 'Take away 1, then divide by 7'],
   ['sin', '3/2', '2 sin x − 3 = 0', 'Add 3, then divide by 2'], ['cos', '−2', 'cos x + 5 = 3', 'Take away 5'], ['cos', '5/4', '4 cos x = 5', 'Divide by 4'],
 ]
+/** One move a line: the plain number goes first, and then the one in front. */
+function alone([f, v, eq, first]: (typeof LINEAR)[number]): string[] {
+  const [one, two] = first.split(', then '), [, left, sign, c, right] = /^(.+ x) (?:([+−]) (\S+) )?= (\S+)$/.exec(eq)!, end = m(`${f} x = ${v}`)
+  return two ? [`${one}: ${m(`${left} = ${right === '0' ? `${sign === '+' ? '−' : ''}${c}` : N(Number(right) - (sign === '+' ? 1 : -1) * Number(c))}`)}.`, `${Say(two)}: ${end}.`] : [`${one}: ${end}.`]
+}
 /** A quadratic in one function: its two factors, and where each one is 0. */
 const QUADRATICS: readonly (readonly [eq: string, factors: string, f: Fn, roots: readonly string[]])[] = [
   ['2 sin^2 x − sin x = 0', 'sin x (2 sin x − 1)', 'sin', ['0', '1/2']], ['2 cos^2 x + cos x = 0', 'cos x (2 cos x + 1)', 'cos', ['0', '−1/2']], ['2 sin^2 x + sin x − 1 = 0', '(2 sin x − 1)(sin x + 1)', 'sin', ['1/2', '−1']], ['2 cos^2 x − cos x − 1 = 0', '(2 cos x + 1)(cos x − 1)', 'cos', ['−1/2', '1']],
@@ -306,7 +317,7 @@ const S2111 = skill('ma.s21.11', 'Finding every angle that makes an equation wit
     {
       kind: 'get it alone', at: [6, 0, 0],
       make(r) { const i = r.int(0, LINEAR.length - 1), [f, v, eq] = LINEAR[i]; return { q: `Solve ${m(eq)}. ${SOLVE}`, v: { i }, text: listed(where(f, v)), ...ALL } },
-      steps({ i }) { const [f, v, , first] = LINEAR[i], ds = where(f, v); return ds.length ? [`${first}: ${m(`${f} x = ${v}`)}.`, `${placing(f, v, ds)}.`, `So ${xs(ds)}`.replace(/`x = [^`]+`(?: and |, |$)/g, (t) => t)].slice(0, 2).concat(`That gives ${m(listed(ds))}`) : [`${first}: ${m(`${f} x = ${v}`)}.`, `A ${NAME[f]} is never ${v.startsWith('−') ? 'less than −1' : 'more than 1'}. So there is no solution`] },
+      steps({ i }) { const [f, v] = LINEAR[i], ds = where(f, v); return ds.length ? [...alone(LINEAR[i]), `${placing(f, v, ds)}.`, `That gives ${m(listed(ds))}`] : [...alone(LINEAR[i]), `A ${NAME[f]} is never ${v.startsWith('−') ? 'less than −1' : 'more than 1'}. So there is no solution`] },
       slips: ({ i }) => solveSlips(LINEAR[i][0], LINEAR[i][1]),
     },
     {

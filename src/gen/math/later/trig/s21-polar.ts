@@ -74,7 +74,7 @@ const S2117 = skill('ma.s21.17',
   ])
 const square = (p: number, q: number, gap: number): number => p * p + q * q + (gap === 60 ? -1 : gap === 120 ? 1 : gap === 180 ? 2 : 0) * p * q
 function toSteps(n: number, deg: number): string[] {
-  return ['How far across is r times the cosine, and how far up is r times the sine.', `Across: ${n} times ${m(`cos(${rad(deg)}) = ${said('cos', deg)}`)}, which is ${m(across(n, deg))}.`, `Up: ${n} times ${m(`sin(${rad(deg)}) = ${said('sin', deg)}`)}, which is ${m(up(n, deg))}.`, `So it’s ${m(`(${across(n, deg)}, ${up(n, deg)})`)}`]
+  return ['How far across is r times the cosine, and how far up is r times the sine.', `Across: ${m(`cos(${rad(deg)}) = ${said('cos', deg)}`)}, and ${n} times that is ${m(across(n, deg))}.`, `Up: ${m(`sin(${rad(deg)}) = ${said('sin', deg)}`)}, and ${n} times that is ${m(up(n, deg))}.`, `So it’s ${m(`(${across(n, deg)}, ${up(n, deg)})`)}`]
 }
 function toSlips(n: number, deg: number): Wrong[] {
   const x = across(n, deg), y = up(n, deg)
@@ -113,9 +113,9 @@ const S2118 = skill('ma.s21.18',
   'At each angle, r says how far out. `r = 4 cos θ` is a circle. `r = 4 cos 3θ` is a flower with 3 petals, and an even number gives double. `r = a + b cos θ` is a heart when a and b are the same size. When b is bigger, there’s a loop inside.', [
     {
       kind: 'how far out', at: [5, 0, 0], told: true, apart: true,
-      make: (r) => until(() => { const f = r.pick(['sin', 'cos'] as const), b = signed(r, 1, 4, 0.4) * 2, a = Math.abs(b) + r.int(0, 6), deg = r.pick(f === 'cos' ? [0, 60, 90, 120, 180, 240, 270, 300] : [0, 30, 90, 150, 180, 210, 270, 330]); return { q: `A curve has the equation ${m(rule(a, b, f))}. How far from the origin is it at the angle ${m(rad(deg))}?`, v: { f, a, b, deg }, num: frac(2 * a + b * half(f, deg), 2) } }),
-      steps: ({ a, b, deg, f }) => { const g = String(f) as F, h = half(g, deg), part = frac(b * h, 2); return [`Put ${m(rad(deg))} in for the angle. Its ${NAME[g]} is ${m(said(g, deg))}.`, `Multiply: ${m(`${N(b)} · ${said(g, deg).startsWith('−') || said(g, deg).includes('/') ? `(${said(g, deg)})` : said(g, deg)} = ${N(part)}`)}.`, `Add: ${m(`${a} + ${N(part).startsWith('−') ? `(${N(part)})` : N(part)} = ${N(frac(2 * a + b * h, 2))}`)}`] },
-      slips: ({ a, b, deg, f }): Wrong[] => { const g = String(f) as F, h = half(g, deg), o = half(g === 'sin' ? 'cos' : 'sin', deg); return [[frac(2 * a - b * h, 2), 'Check the signs.'], ...(o === null ? [] : [[frac(2 * a + b * o, 2), `That uses the ${NAME[g === 'sin' ? 'cos' : 'sin']}.`] as Wrong]), [a + b, `The ${NAME[g]} isn’t always 1. Work it out for this angle.`], [a, 'Look at the second part too.']] },
+      make: (r) => until(() => { const f = r.pick(['sin', 'cos'] as const), b = signed(r, 1, 4, 0.4) * 2, a = Math.abs(b) + r.int(0, 6), deg = r.pick(f === 'cos' ? [0, 60, 90, 120, 180, 240, 270, 300] : [0, 30, 90, 150, 180, 210, 270, 330]); return { q: `A curve has the equation ${m(rule(a, b, f))}. How far from the origin is it at the angle ${m(rad(deg))}?`, v: { f, a, b, deg }, num: frac(2 * a + b * half(f, deg)!, 2) } }),
+      steps: ({ a, b, deg, f }) => { const g = String(f) as F, h = half(g, deg)!, part = frac(b * h, 2); return [`Put ${m(rad(deg))} in for the angle. Its ${NAME[g]} is ${m(said(g, deg))}.`, `Multiply: ${m(`${N(b)} · ${said(g, deg).startsWith('−') || said(g, deg).includes('/') ? `(${said(g, deg)})` : said(g, deg)} = ${N(part)}`)}.`, `Add: ${m(`${a} + ${N(part).startsWith('−') ? `(${N(part)})` : N(part)} = ${N(frac(2 * a + b * h, 2))}`)}`] },
+      slips: ({ a, b, deg, f }): Wrong[] => { const g = String(f) as F, h = half(g, deg)!, o = half(g === 'sin' ? 'cos' : 'sin', deg); return [[frac(2 * a - b * h, 2), 'Check the signs.'], ...(o === null ? [] : [[frac(2 * a + b * o, 2), `That uses the ${NAME[g === 'sin' ? 'cos' : 'sin']}.`] as Wrong]), [a + b, `The ${NAME[g]} isn’t always 1. Work it out for this angle.`], [a, 'Look at the second part too.']] },
     },
     {
       kind: 'how far at most', at: [5, 0, 0], told: true, apart: true,
@@ -158,7 +158,7 @@ const S2118 = skill('ma.s21.18',
     },
   ])
 /** Twice a sine or cosine, where that's a whole number. */
-const half = (f: F, deg: number): number => Math.round(2 * (f === 'sin' ? Math.sin : Math.cos)((deg * Math.PI) / 180))
+const half = (f: F, deg: number): number | null => { const [x, root] = value(f, deg)!; return root === 1 ? Number(x.p * 2n / x.q) : null }
 /** The first angle from 0 where a + b·f is 0. */
 const zero = (f: F, a: number, b: number): number => [0, ...ALL].sort((x, y) => x - y).find((d) => said(f, d) === text(minus(whole(frac(a, b)))))!
 /** What a wrong rule would draw instead. */

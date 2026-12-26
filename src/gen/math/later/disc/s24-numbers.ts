@@ -82,7 +82,7 @@ const worth = (d: string): number => parseInt(d, 36)
 const places = (n: number, b: number): number[] => range(n).map((i) => b ** (n - 1 - i))
 /** What each column comes to in base 2, its carry counted in, from the right. */
 const columns = (a: number, b: number): string[] => { const out: string[] = []; for (let x = a, y = b, up = 0; x || y; x >>= 1, y >>= 1) { const s = (x & 1) + (y & 1) + up; out.push(inBase(s, 2)); up = s >> 1 } return out }
-const readIt = (d: string, b: number): string[] => { const ps = places(d.length, b), parts = [...d].map((c, i) => [worth(c), ps[i]]).filter(([c]) => c); return [`From the right, the places are worth ${places(d.length, b).reverse().map((x) => S(x)).join(', ')}.`, `${b === 2 ? 'Add the ones with a 1' : 'Multiply each digit by its place, and add'}: ${parts.map(([c, q]) => (b === 2 ? S(q) : `${c} × ${S(q)}`)).join(' + ')} = ${S(total(parts.map(([c, q]) => c * q)))}`] }
+const readIt = (d: string, b: number): string[] => { const ps = places(d.length, b), parts = [...d].map((c, i) => [worth(c), ps[i]]).filter(([c]) => c); return [`From the right, the places are worth ${places(d.length, b).reverse().map((x) => S(x)).join(', ')}.`, parts.length === 1 && b === 2 ? `Only one place has a 1, and it’s worth ${S(parts[0][1])}.` : `${b === 2 ? 'Add the ones with a 1' : parts.length === 1 ? 'Only one digit isn’t 0. Multiply it by its place' : 'Multiply each digit by its place, and add'}: ${parts.map(([c, q]) => (b === 2 ? S(q) : `${c} × ${S(q)}`)).join(' + ')} = ${S(total(parts.map(([c, q]) => c * q)))}`] }
 const S2409 = skill('ma.s24.09',
   'Reading and writing numbers the way computers do.',
   'In base 10, each place is worth ten times the one to its right. In base 2 it’s worth twice as much: 1, 2, 4, 8, 16. The only digits are 0 and 1, so each place is in or out. To write a number in base 2, take out the biggest place that fits, again and again.',
@@ -132,7 +132,7 @@ const S2409 = skill('ma.s24.09',
     {
       kind: 'which base', at: [0, 0, 5], same: (v) => ['which', txt(v, 'd'), v.x],
       make: (r) => until(() => { const b = r.int(4, 12), a = r.int(2, 6), c = r.int(0, 9); return a >= b || c >= b || b === 10 ? null : { q: `In some base, the number ${a}${c} is worth ${a * b + c}. What base is it?`, v: text({ b, a, c, x: a * b + c, d: `${a}${c}` }), num: b } }),
-      steps: (v) => [`Call the base b. Then ${v.a}${v.c} means ${v.a} of b, and ${v.c} more.`, `Take off the ${v.c}: ${v.x} − ${v.c} = ${v.x - v.c}.`, `That’s ${v.a} of the base: ${v.x - v.c} ÷ ${v.a} = ${v.b}`],
+      steps: (v) => [`Call the base b. Then ${v.a}${v.c} means ${v.a} of b, and ${v.c || 'nothing'} more.`, ...(v.c ? [`Take off the ${v.c}: ${v.x} − ${v.c} = ${v.x - v.c}.`] : []), `That’s ${v.a} of the base: ${v.x - v.c} ÷ ${v.a} = ${v.b}`],
       slips: (v): Wrong[] => [[frac(v.x, v.a), `Take off the ${v.c} on the end first.`], [v.x - v.c, `That’s ${v.a} times the base. Divide by ${v.a}.`], [10, `In base 10 it would be worth ${v.a}${v.c}.`]],
     },
   ])

@@ -15,6 +15,6 @@ export const S26: readonly MathGenerator[] = [
   lateAll('ma.s26.07', 1, [50, 75, 90], [['take some away', 'lengths that move', 'a hidden right triangle'], ['compare areas', 'lines to draw'], ['something cancels', 'fold it over', 'one area, two ways']]),
   lateAll('ma.s26.08', 1, [40, 75, 90], [['two of them'], ['three of them'], ['four of them', 'how many, not who']]),
   lateAll('ma.s26.09', 1, [50, 80, 100], [['two things at once', 'line them up', 'say it with a letter'], ['how fast together', 'inside a number', 'count it another way'], ['find what stays', 'count from the other side', 'pair them up']]),
-  lateAll('ma.s26.10', 1, [60, 90, 110], [['don’t solve for x', 'chances', 'a made-up rule'], ['add something first', 'the most and the least', 'make things cancel', 'count in parts'], ['count without listing', 'chances, drawn or counted', 'multiply first', 'as little as possible', 'how often each one counts']]),
+  lateAll('ma.s26.10', 1, [60, 90, 110], [['don’t solve for x', 'chances', 'a made-up rule'], ['add something first', 'the most and the least', 'average over every roll', 'make things cancel', 'count in parts'], ['count without listing', 'chances, drawn or counted', 'multiply first', 'as little as possible', 'how often each one counts']]),
   lateAll('ma.s26.11', 1, [45, 60, 60], [['round, then multiply', 'round, then divide'], ['a chain of steps', 'how many fit'], ['few numbers given', 'which guess is off', 'could it be so']]),
 ]

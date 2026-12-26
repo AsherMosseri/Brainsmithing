@@ -133,6 +133,24 @@ export function radicalFix(x: Ex): MathFix | null {
   return d.p === 1n || all.reduce((g, c) => gcd(g, c.p), d.p) !== 1n ? 'reduce-math' : null
 }
 
+/** What an expression comes to, near enough to compare with a decimal someone typed. */
+export function size(x: Ex): number {
+  const y = bare(x)
+  switch (y.k) {
+    case 'num': return Number(y.s)
+    case 'sym': return y.s === 'π' ? Math.PI : y.s === 'e' ? Math.E : NaN
+    case 'sum': return y.xs.reduce((s, t) => s + (t.sign === '−' ? -1 : 1) * size(t.x), 0)
+    case 'prod': return y.xs.slice(1).reduce((v, t, i) => (y.ops[i] === '÷' ? v / size(t) : v * size(t)), size(y.xs[0]))
+    case 'frac': return size(y.a) / size(y.b)
+    case 'root': return size(y.x) ** (1 / y.n)
+    case 'pow': return size(y.x) ** size(y.e)
+    case 'log': return Math.log(size(y.x)) / Math.log(size(y.b))
+    case 'trig': { const v = size(y.x), of = { sin: Math.sin(v), cos: Math.cos(v), tan: Math.tan(v), sec: 1 / Math.cos(v), csc: 1 / Math.sin(v), cot: 1 / Math.tan(v), arcsin: Math.asin(v), arccos: Math.acos(v), arctan: Math.atan(v) }; return of[y.f] }
+    case 'deg': return (size(y.x) * Math.PI) / 180
+    default: return NaN
+  }
+}
+
 // ---------- inequalities in one letter ----------
 
 export const FLIP: Record<Rel, Rel> = { '=': '=', '<': '>', '>': '<', '≤': '≥', '≥': '≤' }

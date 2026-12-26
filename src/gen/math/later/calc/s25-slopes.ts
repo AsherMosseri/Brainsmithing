@@ -212,7 +212,7 @@ const S2509 = skill('ma.s25.09', 'Finding the straight line that a graph follows
     {
       kind: 'side by side with a line', at: [0, 0, 3], apart: true,
       make: (r) => until(() => { const a = nz(r, 1, 4, 0.3), b = nz(r, 1, 9), c = signed(r, 0, 9), x = nz(r, 1, 6, 0.4), k = 2 * a * x + b, q = nz(r, 1, 9); return !k || k === x ? null : { q: `For what x is the line tangent to ${m(`y = ${poly([a, b, c])}`)} parallel to ${m(line(k, q))}?`, v: { a, b, c, x, k, q }, num: x } }),
-      steps: ({ a, b, k, x }) => [`Parallel lines have the same slope, so the tangent’s slope has to be ${N(k)}.`, `Its slope is the derivative: ${m(poly([2 * a, b]))}.`, `Set them equal: ${m(`${poly([2 * a, b])} = ${N(k)}`)}.`, `${b < 0 ? `Add ${-b} to` : `Take ${b} from`} both sides, and divide by ${N(2 * a)}: ${m(`x = ${N(x)}`)}`],
+      steps: ({ a, b, k, x }) => [`Parallel lines have the same slope, so the tangent’s slope has to be ${N(k)}.`, `Its slope is the derivative: ${m(poly([2 * a, b]))}.`, `Set them equal: ${m(`${poly([2 * a, b])} = ${N(k)}`)}.`, `${b < 0 ? `Add ${-b} to` : `Take ${b} from`} both sides: ${m(`${power(2 * a, 1)} = ${N(k - b)}`)}.`, `Divide by ${N(2 * a)}: ${m(`x = ${N(x)}`)}`],
       slips: ({ a, b, k, q }): Wrong[] => [[frac(q - b, 2 * a), `That uses ${N(q)}, where the other line crosses the y-axis. Its slope is ${N(k)}.`], [frac(k + b, 2 * a), 'Check the sign when you move the plain number.'], [frac(k, 2 * a), `The ${m(power(b, 1))} has a slope too.`], [k, 'That’s the slope. The question asks for the x.']],
     },
     {

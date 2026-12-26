@@ -54,7 +54,7 @@ const shapes = by([
   rule(/^A triangle’s area is (\d+) square feet\. A point splits one of its sides into parts of (\d+)(?: foot)? and (\d+) feet/, (A, m, n) => { const top: P = [3, (2 * A) / (m + n)]; return measured(Math.max(area([[0, 0], [m, 0], top]), area([[m, 0], [m + n, 0], top]))) }),
   rule(/^Two poles stand (\d+) feet apart .+ One is (\d+) feet tall and the other (\d+)/, (d, a, b) => measured(far([0, a], [d, b]))),
   rule(/^A triangle has two sides of (\d+) inches and one of (\d+) inches/, (c, b) => { const h = solve((y) => far([0, 0], [b / 2, y]) - c, 0, c); return measured(area([[0, 0], [b, 0], [b / 2, h]])) }),
-  rule(/^A box is (\d+) inches by (\d+) inches by (\d+) inches inside/, (x, y, z) => measured(Math.hypot(x, y, z))),
+  rule(/^A box is (\d+) by (\d+) by (\d+) inches inside/, (x, y, z) => measured(Math.hypot(x, y, z))),
   rule(/inside is (\d+) inches long, and the circle’s radius is (\d+)/, (L, c) => measured(solve((d) => L / 2 - Math.sqrt(c * c - d * d), 0, c))),
   rule(/^Poles (\d+) feet and (\d+) feet tall stand (\d+) feet apart/, (a, b, d) => measured(meet([0, a], [d, 0], [0, 0], [d, b])[1])),
   rule(/They’re (\d+) and (\d+) miles? from it, and .+ river (\d+) miles apart/, (a, b, d) => measured(lowest((x) => far([0, a], [x, 0]) + far([x, 0], [d, b]), 0, d))),
@@ -143,7 +143,8 @@ const secondSet = by([
   rule(/^A list of numbers starts with (\d+) and (\d+)\. .+ What is number (\d+) on/, (a, b, n) => { let [x, y] = [a, b]; for (let i = 1; i < n; i++) [x, y] = [y, y - x]; return whole(x) }),
   [/^Whole numbers from 1 to (\d+) are written down\. How many are (neither|a square)/, (n, w) => { const hit = new Set([...upTo(80).map((x) => x * x), ...upTo(20).map((x) => x * x * x)].filter((x) => x <= Number(n))); return whole(upTo(Number(n)).filter((x) => hit.has(x) === (w !== 'neither')).length) }],
   rule(/puts (\d+) grains? of rice .+ first (\d+) squares/, (a, n) => { let t = 0, x = a; for (let i = 0; i < n; i++) { t += x; x += x } return whole(t) }),
-  rule(/^In a board game you roll (\w+) fair dice, each numbered 1 to (\d+)/, (k, n) => once(`d${k},${n}`, () => { const all = rolls(n, k); return frac(add(all.map((x) => Math.max(...x))), all.length) })),
+  rule(/^In a board game you roll (\w+) fair dice, each numbered 1 to (\d+), .+ highest one shows/, (k, n) => once(`d${k},${n}`, () => { const all = rolls(n, k); return frac(add(all.map((x) => Math.max(...x))), all.length) })),
+  rule(/^In a board game you roll (\w+) fair dice, each numbered 1 to (\d+), .+ lowest one shows/, (k, n) => once(`l${k},${n}`, () => { const all = rolls(n, k); return frac(add(all.map((x) => Math.min(...x))), all.length) })),
   rule(/^The average of (\w+) scores is (\d+), and no score is over (\d+)/, (n, a, top) => { let left = n * a; for (let i = 1; i < n; i++) left -= top; return whole(left) }),
   [/^In how many ways can (\d+) identical stickers be shared among (\w+) children, if (some may get none|everyone gets)/, (n, k, w) => { const go = (left: number, c: number): number => (c === 1 ? (left >= (w.startsWith('some') ? 0 : 1) ? 1 : 0) : add(upTo(left, w.startsWith('some') ? 0 : 1).map((x) => go(left - x, c - 1)))); return whole(go(Number(n), num(k))) }],
   // Counted on a fine grid of midpoints, where the slanted line cuts exactly half of the squares it crosses.
