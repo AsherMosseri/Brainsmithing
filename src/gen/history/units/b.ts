@@ -74,7 +74,7 @@ A village now keeps a whole year’s grain in one place.
   }),
   skill({
     id: 'hist.writing', title: 'Writing began with counting', facts: 'writing invented base60 code scribes own',
-    idea: 'Writing didn’t begin with stories. The oldest we have is bookkeeping, from Uruk before 3000 BC: so much grain, so many workers fed. At first a picture stood for the thing. Then it stood for the sound of the word, and after that you could write anything. Laws came too. Hammurabi, king of Babylon, had nearly 300 carved in stone. Written law is hard to change quietly. That doesn’t make it equal: the penalty depended on your rank.',
+    idea: 'Writing didn’t begin with stories. Much of the oldest we have is bookkeeping, from Uruk before 3000 BC: so much grain, so many workers fed. At first a picture stood for the thing. Then it stood for the sound of the word, and after that you could write anything. Laws came too. Hammurabi, king of Babylon, had nearly 300 carved in stone. Written law is hard to change quietly. That doesn’t make it equal: the penalty depended on rank.',
     hint: 'First it counted things. Then a picture came to stand for a sound.',
     example: `| A drawn bee | Means a bee
 | A drawn leaf | Means a leaf
@@ -117,13 +117,13 @@ You have only small drawings, and no letters.
 @all rank code
 From Hammurabi’s laws, on hurting someone’s eye.
 | Hurt an equal | You lose your own eye
-| Hurt a freed man | You pay some gold
-| Hurt a slave | You pay half the price of a slave
+| Hurt someone of lower rank | You pay some silver
+| Hurt someone enslaved | You pay half of their price
 ? What do these lines show?
 = A person’s rank set the penalty
 = Harm to someone lower down could be paid off
 - The law treated people as equals ~ Look at who you hurt in each line.
-- Harm to a slave cost nothing ~ It cost something. It was counted like damage to property.
+- Harm to someone enslaved cost nothing ~ It cost something. It was counted like damage to property.
 > “An eye for an eye” is the famous line. It only held between equals.
 @wrong stone code scribes
 ? Why have laws carved on a tall stone? Which reason is wrong?
@@ -193,10 +193,10 @@ Papermaking was written up in China in the year 105. It moved west with people w
 @predict musa sahara
 In 1324 Mansa Musa, ruler of Mali in West Africa, comes to Cairo with about a ton of gold, and it gets into the markets.
 ? What happens to the price of gold in Cairo?
-= It falls hard
+= It falls, since there’s suddenly more
 - It rises, since more people now want some ~ They wanted it before too. What’s new is how much of it there is.
 - It stays put, since gold is gold ~ Its price depends on how much there is, like anything’s.
-< The gold market crashed.
+< A writer in Cairo said that it dropped by about an eighth, and stayed low for years. Historians argue over how long.
 > More gold, and the same amount of everything else. So each piece bought less.
 @choose salt sahara
 Traders took salt south across the Sahara, and came back north with gold.
@@ -224,7 +224,7 @@ On the Indian Ocean the wind blows one way for part of the year, and back the ot
 | After | Few workers for each field. Pay goes up
 | 1351 | A law orders everyone back to the old pay
 > You don’t need a law against something that isn’t happening.
-> In many towns people blamed the Jews, and murdered them. It wasn’t true. The “proof” came from torture.`,
+> In many towns people said that Jews had poisoned the wells, and murdered them. It was a lie. The “proof” came from torture.`,
     make: {
       number: [
         whole('forty', '', (r) => {
@@ -271,7 +271,7 @@ In 1351 a law ordered English workers to take the same pay as before the plague.
 @sure trade plague
 ? The plague and trade had little to do with each other.
 = false
-> A lake in Central Asia had an outbreak in 1338. Nine years later it reached the Mediterranean on ships full of goods.
+> People by a lake in Central Asia fell ill in 1338. Most likely the same plague reached the Mediterranean nine years later, on ships full of goods.
 @order chain plague statute
 ? Put this chain in order.
 + People fall sick near a lake in Central Asia
@@ -279,7 +279,7 @@ In 1351 a law ordered English workers to take the same pay as before the plague.
 + Landlords can’t find enough workers
 + Workers ask for higher pay
 + A law tries to put pay back where it was
-> From a lake to a law in thirteen years.`,
+> If it began by that lake, as seems likely, it went from there to a law in thirteen years.`,
   }),
 ] }
 function gcd(a: number, b: number): number { return b ? gcd(b, a % b) : a }

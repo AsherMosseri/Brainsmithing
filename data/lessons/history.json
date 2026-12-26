@@ -16,7 +16,7 @@
       ]
     },
     "fire": {
-      "says": "The Great Fire of London began on 2 September 1666 in a Pudding Lane bakery, after a dry summer, with strong wind and packed timber houses. About 13,200 houses went in four days. Rebuilding used brick and stone and mostly the old streets. Robert Hubert was executed for it, and hadn’t been in London.",
+      "says": "The Great Fire of London began on 2 September 1666 in a Pudding Lane bakery, no one knows for sure how, after a dry summer, with strong wind and packed timber houses. About 13,200 houses went in four days. Rebuilding used brick and stone and mostly the old streets. Robert Hubert was executed for it, and hadn’t been in London.",
       "pages": [
         "https://www.londonmuseum.org.uk/collections/london-stories/great-fire-of-london/",
         "https://www.nationalarchives.gov.uk/education/resources/fire-of-london/"
@@ -72,10 +72,11 @@
       ]
     },
     "code": {
-      "says": "Hammurabi’s laws, from about 1750 BC, were carved on a stone over seven feet tall. Nearly 300 of them. An eye for an eye held between equals; for a freed man it was gold, for a slave half the price. Older codes exist.",
+      "says": "Hammurabi’s laws, from about 1750 BC, were carved on a stone over seven feet tall. Nearly 300 of them. An eye for an eye held between equals; for someone of lower rank it was a mina of silver (gold, in an old translation), for someone enslaved half their price. Older codes exist.",
       "pages": [
         "https://avalon.law.yale.edu/ancient/hamcode.asp",
-        "https://www.livescience.com/39393-code-of-hammurabi.html"
+        "https://www.livescience.com/39393-code-of-hammurabi.html",
+        "https://thetorah.com/how-exodus-revises-the-laws-of-hammurabi"
       ]
     },
     "scribes": {
@@ -97,9 +98,11 @@
       ]
     },
     "sahara": {
-      "says": "Salt went south across the Sahara and gold came north. Mansa Musa brought about a ton of gold to Cairo in 1324 to 1325, and the gold market there crashed.",
+      "says": "Salt went south across the Sahara and gold came north. Mansa Musa brought about a ton of gold to Cairo in 1324 to 1325, and the gold price fell. Al-Umari, writing in Cairo about twelve years later, gives 25 dirhams or more before and 22 or less since. Schultz finds the drop short.",
       "pages": [
-        "https://www.metmuseum.org/essays/the-trans-saharan-gold-trade-7th-14th-century"
+        "https://www.metmuseum.org/essays/the-trans-saharan-gold-trade-7th-14th-century",
+        "https://worldhistorycommons.org/al-umaris-account-mansa-musas-visit-cairo",
+        "https://www.academia.edu/81562385"
       ]
     },
     "monsoon": {
@@ -145,9 +148,9 @@
       ]
     },
     "luther": {
-      "says": "Luther’s 95 theses of October 1517 were in Latin. A German version came in 1518, with 24 reprints within two years. Printers spread them further than Luther expected.",
+      "says": "Luther’s 95 theses of October 1517, against the sale of indulgences, were in Latin, and were reprinted in Nuremberg and Basel by the end of the year. No printed German version is known from the time. The Sermon on Indulgences and Grace, in German, was printed about twenty times from 1518 to 1520.",
       "pages": [
-        "https://www.nls.uk/exhibitions/the-reformation/95-theses",
+        "https://publikationen.uni-tuebingen.de/xmlui/bitstream/10900/112615/1/Leppin_306.pdf",
         "https://blogs.loc.gov/international-collections/2017/10/martin-luther-as-priest-heretic-and-outlaw-the-reformation-at-500/"
       ]
     },
@@ -170,14 +173,14 @@
       ]
     },
     "exchange": {
-      "says": "From the Americas came potatoes, corn, tomatoes, chilies, cacao, peanuts, pineapples, pumpkins and avocados. Wheat, rice, sugar, olives, onions, citrus, horses, cattle and pigs went the other way, with smallpox and other new diseases. Native populations fell by up to 90 percent in about 150 years.",
+      "says": "From the Americas came potatoes, corn, tomatoes, chilies, cacao, peanuts, pineapples, pumpkins and avocados. Wheat, rice, sugar, olives, citrus, horses, cattle, sheep, goats and pigs went the other way, with smallpox and other new diseases. Native populations fell by up to 90 percent in about 150 years.",
       "pages": [
         "https://www.worldhistory.org/Columbian_Exchange/",
         "https://billofrightsinstitute.org/essays/columbian-exchange/"
       ]
     },
     "zheng": {
-      "says": "Zheng He led seven Ming voyages from 1405 to 1433, the first with 255 ships, as far as East Africa. The court ended them, mostly over politics.",
+      "says": "Zheng He, from a Muslim family, led seven Ming voyages from 1405 to 1433, the first with 255 ships, as far as East Africa. The court ended them, mostly over politics.",
       "pages": [
         "https://www.nationalgeographic.com/history/history-magazine/article/china-zheng-he-naval-explorer-sailed-treasure-fleet-east-africa"
       ]
@@ -315,9 +318,19 @@
       ]
     },
     "suffrage": {
-      "says": "The Inter-Parliamentary Union’s list of when women won the vote in each country, with those that had conditions marked: New Zealand 1893, Finland 1906, the United States 1920, France 1944, Switzerland 1971.",
+      "says": "The Inter-Parliamentary Union’s list of when women won the vote in each country, with some that had conditions marked: New Zealand 1893, Finland 1906, the United States 1920, France 1944, Switzerland 1971. In Egypt and Brazil women’s voting was optional at first and men’s wasn’t.",
       "pages": [
-        "https://archive.ipu.org/wmn-e/suffrage.htm"
+        "https://archive.ipu.org/wmn-e/suffrage.htm",
+        "https://www.un.org/womenwatch/daw/cedaw/cedaw24/cedawcegy45.pdf",
+        "https://www.scielo.br/j/rsocp/a/FYkrhym6TpRzRf78q7F7Mmq"
+      ]
+    },
+    "ruled": {
+      "says": "Under British rule most men had no vote either. In India about a fifth of adults had one under the act of 1935. In the Gold Coast, now Ghana, it was town people with property, and chiefs, until 1951. Africans in Kenya first voted in 1957.",
+      "pages": [
+        "https://www.cambridge.org/core/books/how-india-became-democratic/introduction/A77781B9A1EA6D8222E070317A4E0AEB",
+        "https://en.wikipedia.org/wiki/1951_Gold_Coast_general_election",
+        "https://en.wikipedia.org/wiki/Elections_in_Kenya"
       ]
     },
     "nz": {
@@ -357,9 +370,10 @@
       ]
     },
     "coal": {
-      "says": "Among the reasons given for Britain’s early start with factories are cheap coal and high wages, which made machines that save work pay. Steam engines first pumped mines.",
+      "says": "Among the reasons given for Britain’s early start with factories are cheap coal and high wages, which made machines that save work pay. Others find spinners’ pay too low to explain the spinning machines. Steam engines first pumped mines.",
       "pages": [
-        "https://www.worldhistory.org/article/2221/why-the-industrial-revolution-started-in-britain/"
+        "https://www.worldhistory.org/article/2221/why-the-industrial-revolution-started-in-britain/",
+        "https://researchonline.lse.ac.uk/id/eprint/102559"
       ]
     },
     "watt": {
@@ -381,9 +395,11 @@
       ]
     },
     "factoryact": {
-      "says": "Britain’s Factory Act of 1833 barred children under nine, set nine hours a day for ages 9 to 13 and twelve for 13 to 18, banned night work for them, and sent four inspectors. Owners were caught breaking it.",
+      "says": "Britain’s Factory Act of 1833 barred children under nine, except in silk mills, set nine hours a day for ages 9 to 13 and twelve for 13 to 18, banned night work for them, and sent four inspectors. Owners were caught breaking it. A few owners, like John Fielden, backed limits.",
       "pages": [
-        "https://www.nationalarchives.gov.uk/education/resources/1833-factory-act/"
+        "https://www.nationalarchives.gov.uk/education/resources/1833-factory-act/",
+        "https://education-uk.org/documents/acts/1833-factories-act.html",
+        "https://www.calderdale.gov.uk/wtw/sources/themes/fielden.html"
       ]
     },
     "time1883": {
@@ -429,20 +445,20 @@
       ]
     },
     "unlist": {
-      "says": "The UN had 51 members in 1945, 76 in 1955, 99 in 1960, 117 in 1965, 144 in 1975, 159 in 1984 and 192 in 2006. Seventeen joined in 1960, sixteen of them African.",
+      "says": "The UN had 51 members in 1945, 76 in 1955, 99 in 1960, 159 in 1984 and 192 in 2006. Sweden and Siam, now Thailand, joined in 1946, Italy and Spain in 1955, and 17 in 1960, 16 of them African. States from the former Soviet Union and Yugoslavia took 16 new seats from 1991 to 1994.",
       "pages": [
         "https://unric.org/de/entwicklung-mitgliedschaft/",
         "https://www.un.org/en/node/122664"
       ]
     },
     "india": {
-      "says": "A commission was set up in July 1947 to divide Punjab and Bengal, and the line was announced on August 17. Over 15 million people are thought to have moved, with much violence.",
+      "says": "A commission was set up in July 1947 to divide Punjab, home to many Sikhs, and Bengal, and the line was announced on August 17. Over 15 million people are thought to have moved, with much violence.",
       "pages": [
         "https://www.nationalarchives.gov.uk/education/teaching-resources/partition-of-british-india/"
       ]
     },
     "war1914": {
-      "says": "Austria-Hungary declared war on Serbia on July 28, 1914; Germany on Russia on August 1 and on France on August 3; Britain on Germany on August 4, after it invaded Belgium. Alliances spread it.",
+      "says": "Austria-Hungary declared war on Serbia on July 28, 1914; Germany on Russia on August 1 and on France on August 3; Britain on Germany on August 4, after it invaded Belgium to get around France’s defenses. Alliances spread it.",
       "pages": [
         "https://www.iwm.org.uk/history/how-the-world-went-to-war-in-1914"
       ]
@@ -509,9 +525,10 @@
       ]
     },
     "wall": {
-      "says": "East Germany shut the border in Berlin on August 13, 1961, after over 2.5 million people had left, nearly 200,000 in 1960. On November 9, 1989, an official said on television that people could cross at once.",
+      "says": "East Germany shut the border in Berlin on August 13, 1961, after over 2.5 million people had left, nearly 200,000 in 1960. On November 9, 1989, an official said on television that people could cross at once. Crowds came, and a barrier was raised at 11:30 that night.",
       "pages": [
-        "https://blogs.loc.gov/international-collections/2019/11/the-rise-and-fall-of-the-berlin-wall/"
+        "https://blogs.loc.gov/international-collections/2019/11/the-rise-and-fall-of-the-berlin-wall/",
+        "https://www.berlin.de/en/history/8482274-8619314-opening-and-fall-of-the-berlin-wall.en.html"
       ]
     },
     "sputnik": {

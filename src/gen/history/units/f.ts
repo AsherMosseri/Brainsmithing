@@ -116,7 +116,7 @@ In October 1962 the Soviets are building missile sites in Cuba. After two tense 
 - The first atomic bomb ~ That was 1945, twelve years before.
 = A Pentagon research agency that later linked up computers
 - The first long-distance phone call ~ People had been making those for decades.
-> A beep from a metal ball got a country to pay for science. The internet is a grandchild of it.
+> One beep from a metal ball, and a country set up two new agencies. The internet is a grandchild of it.
 @wrong cold proxy
 ? Which line about the Cold War is wrong?
 - The two big powers never fought each other head-on. ~ Right. They came close.
@@ -130,7 +130,7 @@ In October 1962 the Soviets are building missile sites in Cuba. After two tense 
 + Over two million people leave the East
 + The East shuts the border in Berlin overnight
 + An official says on live TV that people may cross at once
-+ Crowds climb through that same night
++ Crowds pour through the gates that same night
 > The official had only just been handed the note. The wall had stood for 28 years.
 @choose hotline cuba
 After Cuba, the two governments set up a direct line between their capitals.
@@ -147,7 +147,7 @@ After Cuba, the two governments set up a direct line between their capitals.
   }),
   skill({
     id: 'hist.civil-rights', title: 'Courts, crowds and laws', facts: 'brown bus vra reg own',
-    idea: 'In 1896 the U.S. Supreme Court allowed “separate but equal”. Separate was enforced, and equal wasn’t. Changing that took three things that leaned on each other. Lawyers brought case after case, until in 1954 the Court ruled that separate schools can’t be equal. People refused to go along: in Montgomery they stayed off the buses for a year. And the pressure brought laws, in 1964 and 1965. The famous days were planned, often by people nobody has heard of.',
+    idea: 'In 1896 the U.S. Supreme Court allowed “separate but equal”. Separate was enforced, and equal wasn’t. Changing that took three things that leaned on each other. Lawyers brought case after case, until in 1954 the Court ruled that separate schools can’t be equal. People refused to go along: in Montgomery they stayed off the buses for a year. And the pressure brought laws, in 1964 and 1965. The famous days were planned, often by people whose names are seldom taught.',
     hint: 'Look for the three: a case in court, people in the street, a law.',
     example: `| 1954 | Jo Ann Robinson’s group warns the mayor about the buses
 | 1955, March | Claudette Colvin, 15, is arrested on one
@@ -222,7 +222,7 @@ The boycott has gone on for months. The bus company is losing money.
 | 1962 | A Moon computer has to be small: chips
 | 1969 | Scientists share a few big computers: a network
 | 1991 | Physicists share papers: the web
-> Each one was built for a dull job. The fun came afterward, from other people.`,
+> Each one was built for a practical job. The fun came afterward, from other people.`,
     make: {
       number: [
         whole('doubling', 'transistors', (r) => {

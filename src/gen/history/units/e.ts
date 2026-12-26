@@ -11,10 +11,16 @@ const TOWNS = ['Millbrook', 'Eastport', 'Harlow', 'Westfield', 'Cedar Falls', 'U
 const clock = (mins: number): string => `${(Math.floor(mins / 60) + 11) % 12 + 1}:${String(mins % 60).padStart(2, '0')}`
 const pence = (n: number): string => `${n} ${n === 1 ? 'penny' : 'pence'}`
 
+/** Who most of the new members were. Few were colonies before 1956. From 1970 on, the seats of 1991 to 1994 weigh as much as the colonies do. */
+const joinedWhy = (from: number, to: number): string =>
+  to <= 1955 ? `Many who joined in these years were older countries, like ${from === 1950 ? 'Italy and Spain' : to === 1950 ? 'Sweden and Thailand' : 'Sweden and Italy'}.`
+    : from >= 1970 && to >= 1994 ? 'Around 1991 the Soviet Union and Yugoslavia broke up. That alone added 16 members by 1994.'
+      : 'Most of the new members had been colonies.'
+
 export const MACHINES: Unit = { title: 'Machines, empires and war', skills: [
   skill({
     id: 'hist.factories', title: 'Why factories, and why there', facts: 'coal watt morecoal manchester factoryact own',
-    idea: 'Why did factories start in Britain, and not somewhere else? Partly because workers there were paid well and coal was cheap. So a machine that burned coal and saved work was worth buying. Where work was cheap, it wasn’t. Watt’s engine of 1769 burned about two-thirds less coal, so it paid in more places. People followed the work. Manchester more than tripled in fifty years. Cloth got cheap, the days were long, and the drains came later.',
+    idea: 'Why did factories start in Britain, and not somewhere else? Historians still argue. One answer: pay was high and coal was cheap, so a machine that burned coal and saved work was worth buying. Others doubt that pay was so high. Watt’s engine, patented in 1769, burned about two-thirds less coal, so it paid in more places. People followed the work. Manchester more than tripled in fifty years. Cloth got cheap, the days were long, and the drains came later.',
     hint: 'Would the machine save more than it costs, with that town’s pay and that town’s coal?',
     example: `| | Costly work, cheap coal | Cheap work, costly coal
 | Work it saves | 40 pence a day | 15 pence a day
@@ -41,17 +47,17 @@ export const MACHINES: Unit = { title: 'Machines, empires and war', skills: [
     items: `
 @predict less-coal watt morecoal
 Watt’s engine does the same work with about a third of the coal.
-? Over the next hundred years, what happens to all the coal Britain burns?
+? Over the next hundred years, what happens to the coal dug in Britain?
 = It goes up and up
 - It falls by about two-thirds ~ It would, if nobody had bought more engines.
 - It stays about where it was ~ Look at who can afford an engine now.
 < Coal dug in Britain grew fast all through the 1800s, and peaked in 1913.
 > When an engine is cheap to run, it’s worth using for a hundred new jobs. Saving on each one can mean more in all.
 @all backward factoryact
-Britain’s Factory Act of 1833: nobody under nine may work in a textile mill. No one under eighteen may work there at night.
+Britain’s Factory Act of 1833: nobody under nine may work in most textile mills. No one under eighteen may work there at night.
 ? What does the law tell you about the years before?
 = Children under nine had been working in mills
-- Mill owners had wanted this law ~ If they had, they wouldn’t have needed inspectors.
+- Most mill owners had asked for this law ~ The law doesn’t say that. A few did back limits, and many fought them.
 = Children had been working through the night
 - From then on, every mill obeyed ~ A law tells you what was wanted. The fines tell you what went on.
 > People seldom ban what isn’t being done. Laws are good evidence for what they forbid.
@@ -72,12 +78,12 @@ Early factory towns were unhealthy places to live.
 + Towns grow up around the mills
 > It began as a way to get more coal out of the ground, right where coal was cheapest.
 @choose elsewhere coal own
-A spinning machine that sold well in Britain hardly sold in countries where pay was low.
+In this story, a spinning machine costs the same everywhere. It sells well where pay is high, and hardly at all where pay is low.
 ? What’s the likeliest reason?
-= It cost more than the work it saved
-- Nobody there was able to learn to run it ~ They did learn, once it was worth buying.
-- People there had no use for cloth ~ Everyone needs cloth. They made it another way.
-- Britain had more inventors than anyone ~ That may help to make one. It doesn’t explain who buys.
+= It costs more than the work it saves there
+- Nobody there is able to learn to run it ~ People learn to run a machine that’s worth buying.
+- People there have no use for more cloth ~ Everyone needs cloth. They make it another way.
+- The other places have more inventors ~ That may help to make one. It doesn’t explain who buys.
 > “Why didn’t they use it?” often has a good answer, and it’s often a price.`,
   }),
   skill({
@@ -161,7 +167,7 @@ One track, with trains running both ways. The clocks in the stations at each end
       number: [
         whole('joined', 'countries', (r) => {
           const i = r.int(0, 7), j = r.int(i + 1, 12), [y1, a] = MEMBERS[i], [y2, b] = MEMBERS[j]
-          return { scene: { text: ['Members of the United Nations, at the end of each year.'], rows: [[String(y1), String(a)], [String(y2), String(b)]] }, ask: 'By how many did it grow?', value: b - a, slips: [], why: `${b} − ${a} = ${b - a}. ${y1 < 1975 ? 'Most of the growth in these years came from colonies that had become countries.' : 'Around 1991 the Soviet Union and Yugoslavia broke up, and one seat became many.'}` }
+          return { scene: { text: ['Members of the United Nations, at the end of each year.'], rows: [[String(y1), String(a)], [String(y2), String(b)]] }, ask: 'By how many did it grow?', value: b - a, slips: [], why: `${b} − ${a} = ${b - a}. ${joinedWhy(y1, y2)}` }
         }),
       ],
       choose: [
@@ -176,7 +182,7 @@ One track, with trains running both ways. The clocks in the stations at each end
     },
     items: `
 @predict line india
-In 1947 Britain leaves India in a hurry. A commission gets a few weeks to draw a border through two regions where Hindus and Muslims have long lived side by side.
+In 1947 Britain leaves India in a hurry. A commission gets a few weeks to draw a border through two regions where people of different faiths, Hindus, Muslims and Sikhs among them, have long lived side by side.
 ? What happens when it’s announced?
 = Millions leave home to cross it
 - Hardly anyone moves ~ Overnight, millions were on the side where they no longer felt safe.
@@ -213,13 +219,13 @@ Many borders in Africa run in straight lines.
   }),
   skill({
     id: 'hist.wars', title: 'How one war led to another', facts: 'war1914 ww1after ww2 holocaust own',
-    idea: 'In June 1914 the heir to Austria-Hungary was shot. By August most of Europe was at war, as each promise to help pulled in another country. Four empires fell. Germany lost, took the blame and was made to pay. When the Depression came, millions voted for the Nazis. Japan attacked China in 1937, and Germany attacked Poland in 1939. During that war Nazi Germany and its helpers murdered six million Jews. That was the Holocaust.',
+    idea: 'In June 1914 the heir to Austria-Hungary was shot. By August most of Europe was at war, as each promise to help pulled in another country. Four empires fell. Germany lost, was given the blame and was made to pay. When the Depression came, millions voted for the Nazis. Japan attacked China in 1937, and Germany attacked Poland in 1939. During that war Nazi Germany and its helpers murdered six million Jews. That was the Holocaust.',
     hint: 'Follow the promises first. Then follow what the peace left behind.',
     example: `| July 28, 1914 | Austria-Hungary declares war on Serbia
 | August 1 | Germany, on Russia, which is backing Serbia
 | August 3 | Germany, on France, Russia’s ally
 | August 4 | Britain, on Germany, for marching into Belgium
-> Eight days, and each step followed from a promise or a plan made years before.
+> Eight days. Old promises and plans pushed each step along, but people still chose it.
 > The second war took longer to come. In 1945, 51 countries started the United Nations to keep there from being a third.`,
     make: {
       number: [
@@ -239,7 +245,7 @@ It’s August 1914. To get at France, Germany marches through Belgium, which Bri
 - Stays out of it ~ Many there wanted to. The promise to Belgium tipped it.
 - Joins in on Germany’s side ~ It had been drawing closer to France and Russia for ten years.
 < Britain declared war on August 4. Its empire came in with it, from Canada to India.
-> German planners took the short way to France. It cost them another enemy.
+> German planners wanted to get around France’s defenses, by way of Belgium. It cost them another enemy.
 @all gone ww1after
 ? Which empires were gone soon after the First World War?
 = The Ottoman Empire

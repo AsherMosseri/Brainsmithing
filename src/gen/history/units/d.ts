@@ -4,13 +4,15 @@
 import { good, opt, skill, usd, type Unit } from '../../plain/kit.ts'
 import { whole } from '../help.ts'
 
-/** The first year women could vote for the national parliament on the same terms as men, from the Inter-Parliamentary Union's list. */
+/** The year the law opened the vote for the national parliament to women in general, from the Inter-Parliamentary Union's list. */
 const VOTED = [['New Zealand', 1893], ['Finland', 1906], ['Norway', 1913], ['Denmark', 1915], ['Germany', 1918], ['United States', 1920], ['Brazil', 1932], ['Philippines', 1937], ['France', 1944], ['Italy', 1945], ['Argentina', 1947], ['India', 1950], ['Ghana', 1954], ['Egypt', 1956], ['Kenya', 1963], ['Switzerland', 1971]] as const
+/** Still under British rule until shortly before women won the vote, when most men had none either. */
+const RULED: readonly string[] = ['India', 'Ghana', 'Kenya']
 
 export const FREEDOM: Unit = { title: 'Freedom, on paper and in fact', skills: [
   skill({
     id: 'hist.revolutions', title: 'Three revolutions, one idea', facts: 'declaration lafayette estates haiti decree94 debt own',
-    idea: 'Three revolutions in under thirty years ran on one idea: power comes from the people, not from who your parents were. America said it in 1776. Helping America deepened France’s debts, and in 1789 France had a revolution of its own, with a declaration of rights that borrowed from America’s. In Haiti, then a French colony, enslaved people took those words at their meaning. They rose in 1791. By 1804 they had beaten Napoleon’s army and made a country.',
+    idea: 'Three revolutions in under thirty years ran on one idea: nobody is born with the right to rule over others. America said it in 1776. Helping America deepened France’s debts, and in 1789 France had a revolution of its own, with a declaration of rights that borrowed from America’s. In Haiti, then a French colony, enslaved people took those words at their meaning. They rose in 1791. By 1804 they had beaten Napoleon’s army and made a country.',
     hint: 'Ask what each one promised, and who was left out of it.',
     example: `| America, 1776 | “All men are created equal.” Slavery goes on
 | France, 1789 | “Free and equal in rights.” Slavery goes on in its colonies
@@ -66,16 +68,16 @@ In 1825 France said it would accept Haiti’s independence, for 150 million fran
 - The money was meant for people who had lost their plantations. ~ Yes, for French colonists and their families.
 - It was at least ten times what Haiti took in in a year. ~ Yes. Haiti had to borrow to pay.
 = Haiti owed it for help that France had given.
-- Loans for it were still being paid off almost a hundred years later. ~ Yes, into the 1920s.
+- Loans for it were still being paid off almost a hundred years later. ~ Yes, into the 1920s at least.
 > Winning the war wasn’t the end of it. A new country with a huge debt starts far behind.
 @sure welcome haiti
 ? The United States was quick to welcome Haiti as another free country.
 = false
-> It took until 1862. Slaveholders in the American South didn’t want their own workers to hear about it.
+> It took until 1862. Slaveholders in the American South didn’t want the people they held to hear about it.
 @choose shared declaration lafayette own
 ? What did all three revolutions share?
-= The claim that rulers need the people’s consent
-- An end to slavery within a year or two ~ Only Haiti’s was about that from the start.
+= The claim that no one is born to rule over others
+- An end to slavery within a year or two ~ In the United States it went on until 1865.
 - A king who stayed on with fewer powers ~ America dropped its king, and France put one to death.
 - Help from the French army and navy ~ America had it. Haiti had to fight it.
 > The idea traveled fast, in print and on ships. Each place read it in its own way.`,
@@ -156,7 +158,7 @@ Congress passes a law and the president signs it. Someone it hurts says that it 
     example: `| Britain, 1833 | £20 million, for the owners
 | The U.S., 1865 | The 13th Amendment ends slavery
 | 1868 | The 14th: citizens, with equal protection
-| 1870 | The 15th: no one refused a vote over race
+| 1870 | The 15th: no vote refused over race. Women still have none in most places
 | Then | Taxes and tests at the polls, for most of a century
 > In Britain’s colonies the freed people got no money, and most had to go on working unpaid until 1838.
 > A law can end slavery in a day. What slavery had taken stays taken.`,
@@ -207,7 +209,7 @@ The 15th Amendment says that no one can be refused a vote because of race. Soon 
 > None of those rules said “race”. They didn’t need to.`,
   }),
   skill({
-    id: 'hist.votes', title: 'Votes for women', facts: 'suffrage nz us19 states12 uk18 swiss seneca own',
+    id: 'hist.votes', title: 'Votes for women', facts: 'suffrage ruled nz us19 states12 uk18 swiss seneca own',
     idea: 'In 1893 New Zealand became the first self-governing country where all women could vote. Switzerland took until 1971. Why so far apart? The people who had the vote had to agree to share it. So campaigners spent decades on petitions, marches and one state at a time. And “women got the vote” can hide a catch. Britain’s first law, in 1918, left out women under 30. In the American South, most Black women were kept from voting until 1965.',
     hint: 'Ask who had to say yes, and which women were left out.',
     example: `| 1848 | A meeting at Seneca Falls asks for the vote
@@ -222,14 +224,14 @@ The 15th Amendment says that no one can be refused a vote because of race. Soon 
           for (;;) {
             const five = r.shuffle(VOTED).slice(0, 5).sort((a, b) => a[0].localeCompare(b[0])), at = r.pick([1910, 1919, 1930, 1940, 1946, 1955]), n = five.filter(([, y]) => y <= at).length
             if (n < 1 || n > 4) continue
-            return { scene: { text: ['The year women won the right to vote for the national parliament, on the same terms as men.'], rows: five.map(([c, y]) => [c, String(y)]) }, ask: `It’s the end of ${at}. In which of these do women have the vote?`, options: five.map(([c, y]) => (y <= at ? good(c) : opt(c, `Not until ${y}.`))), why: 'Rich countries and old democracies weren’t always early. Look at who’s at the far end of the list.' }
+            return { scene: { text: ['The year the law opened voting for the national parliament to women in general. Some were still kept away.'], rows: five.map(([c, y]) => [c, String(y)]) }, ask: `It’s the end of ${at}. In which of these do women have the vote?`, options: five.map(([c, y]) => (y <= at ? good(c) : opt(c, `Not until ${y}.`))), why: 'Rich countries and old democracies weren’t always early. Switzerland took until 1971.' }
           }
         }],
       ],
       number: [
         whole('wait', 'years', (r) => {
           const [a, b] = r.shuffle(VOTED).slice(0, 2).sort((x, y) => x[1] - y[1]), the = (c: string) => (/^(United|Philip)/.test(c) ? `the ${c}` : c)
-          return { scene: { text: ['The year women won the right to vote for the national parliament, on the same terms as men.'], rows: [[a[0], String(a[1])], [b[0], String(b[1])]] }, ask: `A girl is born in ${the(b[0])} the year women win the vote in ${the(a[0])}. How old does the girl turn the year they win it in ${the(b[0])}?`, value: b[1] - a[1], slips: [], why: `${b[1]} − ${a[1]} = ${b[1] - a[1]}. ${b[1] - a[1] > 40 ? 'That’s most of a working life.' : 'A border can decide what you’re allowed to do.'}` }
+          return { scene: { text: ['The year the law opened voting for the national parliament to women in general. Some were still kept away.'], rows: [[a[0], String(a[1])], [b[0], String(b[1])]] }, ask: `A girl is born in ${the(b[0])} the year women win the vote in ${the(a[0])}. How old does the girl turn the year they win it in ${the(b[0])}?`, value: b[1] - a[1], slips: [], why: `${b[1]} − ${a[1]} = ${b[1] - a[1]}. ${RULED.includes(b[0]) ? 'When and where you’re born decides a lot. Under foreign rule, most men were waiting too.' : b[1] - a[1] > 40 ? 'That’s most of a working life.' : 'A border can decide what you’re allowed to do.'}` }
         }),
       ],
     },
@@ -244,7 +246,7 @@ It’s 1959. In Switzerland only men can vote, and big changes go to a vote of a
 > Swiss men got to vote on almost everything. So they, and only they, had the power to say no.
 @wrong catch uk18 us19
 ? Which line is wrong?
-- In 1918 British women had to be over 30 to vote. ~ Yes, and meet other rules as well.
+- In 1918 British women had to be at least 30 to vote. ~ Yes, and meet other rules as well.
 - In 1918 British men could vote at 21. ~ They could.
 - Britain gave women the same terms as men in 1928. ~ Yes, ten years later.
 = From 1920 on, every grown woman in the United States could vote.
@@ -265,7 +267,7 @@ It’s 1959. In Switzerland only men can vote, and big changes go to a vote of a
 + A few western states let women vote
 + Congress sends an amendment to the states
 + Tennessee is the last one needed
-+ Millions of women vote for a president
++ Women all over the country vote for a president
 + A law stops states from keeping Black women away
 > Each win made the next one easier to ask for.
 @choose west states12 own

@@ -16,7 +16,7 @@ const stamps = (s: string): number[] => [...s.matchAll(/(\d+) BC|AD (\d+)/g)].ma
 const next = (y: number): number => (y === -1 ? 1 : y + 1)
 const minutes = (s: string): number => { const [h, m] = /(\d+):(\d+)/.exec(s)!.slice(1).map(Number); return h * 60 + m }
 /** What was eaten in Mexico and what in Spain before 1492, typed here a second time. */
-const SPAIN = /^(Wheat|Beef|Olives|Rice|Onions|Pork|Barley|Oranges)/, MEXICO = /^(Potato|Tomato|Corn|Chili|Peanut|Chocolate|Pineapple|Pumpkin|Avocado)/
+const SPAIN = /^(Wheat|Beef|Olives|Rice|Cheese|Pork|Barley|Oranges)/, MEXICO = /^(Potato|Tomato|Corn|Chili|Peanut|Chocolate|Pineapple|Pumpkin|Avocado)/
 const CLEAR = { yes: /^Yes$/, no: /^No$/ }
 
 export const CHECK_HISTORY: Checkers = {

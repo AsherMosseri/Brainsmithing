@@ -169,11 +169,11 @@ Did the river freeze in the winter of 1709?
     example: `The Great Fire of London, 1666
 | Possible | Wooden houses, packed close together
 | Likely | A dry summer, and then a strong wind
-| Set it off | A bakery on Pudding Lane
+| Set it off | A fire in a bakery on Pudding Lane
 | Changed | New houses had to be brick or stone
 | Stayed | Most of the old streets
 > About 13,200 houses burned in some four days.
-> “A baker did it” is true, and it explains very little.`,
+> “It began in a bakery” is true, and it explains very little.`,
     make: {
       choose: [
         ['every-time', (r) => {
@@ -191,7 +191,7 @@ Did the river freeze in the winter of 1709?
 London, 1666.
 ? Which causes were there before the night it began?
 = Wooden houses, built close together
-- An oven in a bakery on Pudding Lane ~ That’s what set it off.
+- A fire starting in a bakery on Pudding Lane ~ That’s what set it off.
 = A long dry summer
 - Houses pulled down to stop it ~ That came after it began. It was the cure.
 > The slow causes had been waiting. Any spark could have found them.
@@ -223,14 +223,14 @@ A town builds a bridge where there was only a ferry.
 ? Put this chain in order.
 + For centuries London builds in wood
 + One dry summer leaves the wood like kindling
-+ An oven throws a spark at night
++ A fire starts in a bakery at night
 + The wind carries it from street to street
 + New rules ask for brick and stone
 > Slow cause, then likely cause, then spark, then spread, then effect.
 @sure blame fire
 ? After the Great Fire, a man was put to death for starting it, so we know who did it.
 = false
-> Robert Hubert confessed, and wasn’t even in London when it began. People were looking for someone to blame, and foreigners and Catholics were first in line.`,
+> Robert Hubert confessed, and wasn’t even in London when it began. How it did begin was never settled. People were looking for someone to blame, and foreigners and Catholics were first in line.`,
   }),
   skill({
     id: 'hist.time', title: 'Centuries, and no year 0', facts: 'zero own',

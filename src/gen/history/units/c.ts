@@ -5,7 +5,7 @@ import { good, num, opt, skill, type Option, type Unit } from '../../plain/kit.t
 import { whole } from '../help.ts'
 
 /** Foods by the side of the Atlantic they came from, as they stood in 1491. */
-const OLD = ['Wheat bread', 'Beef', 'Olives', 'Rice', 'Onions', 'Pork', 'Barley', 'Oranges'] as const
+const OLD = ['Wheat bread', 'Beef', 'Olives', 'Rice', 'Cheese', 'Pork', 'Barley', 'Oranges'] as const
 const NEW = ['Potatoes', 'Tomatoes', 'Corn', 'Chili peppers', 'Peanuts', 'Chocolate', 'Pineapples', 'Pumpkins', 'Avocados'] as const
 /** The ones that were surely eaten in Mexico by then. */
 const MEXICO = ['Tomatoes', 'Corn', 'Chili peppers', 'Chocolate', 'Pumpkins', 'Avocados'] as const
@@ -15,7 +15,7 @@ const IS_NEW: Record<string, string> = {
 }
 const IS_OLD: Record<string, string> = {
   'Wheat bread': 'Wheat came over with the Spanish.', Beef: 'There were no cattle in the Americas until ships brought them.', Olives: 'Olives grew around the Mediterranean.', Rice: 'Asian rice came across later.',
-  Onions: 'Garden onions came with the Europeans.', Pork: 'Pigs came on Spanish ships.', Barley: 'Barley was first farmed in the Near East.', Oranges: 'Oranges started out in Asia.',
+  Cheese: 'There were no cows, sheep or goats there to milk.', Pork: 'Pigs came on Spanish ships.', Barley: 'Barley was first farmed in the Near East.', Oranges: 'Oranges started out in Asia.',
 }
 
 export const CROSSING: Unit = { title: 'Books, ships and tools', skills: [
@@ -46,12 +46,12 @@ export const CROSSING: Unit = { title: 'Books, ships and tools', skills: [
     },
     items: `
 @predict luther luther
-In 1517 Martin Luther writes 95 points against the way the Church sells pardons. They’re in Latin, for scholars to argue about. Printers get hold of them.
+In 1517 Martin Luther writes 95 points against the selling of indulgences, a kind of pardon from the Church. They’re in Latin, for scholars to argue about. Printers get hold of them.
 ? What happens next?
-= They come out in German, many times
-- They stay in one town, as was planned ~ That’s how it would have gone a hundred years sooner.
+= They’re reprinted in other cities within weeks
+- They stay in one town, among a few scholars ~ That might well have happened a hundred years sooner.
 - The Church buys up every copy ~ With presses in so many cities, there’s no “every copy”.
-< A German version came out in 1518. Within two years there were about two dozen printings.
+< By the end of 1517 they were out in Nuremberg and Basel too. In 1518 Luther wrote a short sermon on the same subject in German, and that was printed about twenty times in three years.
 > The writer meant to start a debate among a few. The presses made it everyone’s.
 @all easier own
 ? What gets easier when books are cheap?
@@ -90,7 +90,7 @@ A letter from Columbus was printed in Barcelona in April 1493. About a month lat
   }),
   skill({
     id: 'hist.oceans', title: 'What crossed the oceans', facts: 'columbus exchange zheng letter slavetrade own',
-    idea: 'In 1492 Columbus sailed west for Asia, sure that the Earth was much smaller than it is, and met two continents. Then the two sides of the ocean began to swap. Potatoes and corn went one way and fed millions. Wheat, horses and sugar went the other. So did smallpox. New diseases, war and forced work killed most of the people of the Americas. To grow the sugar, Europeans shipped over 12 million enslaved Africans across.',
+    idea: 'In 1492 Columbus sailed west for Asia, sure that the Earth was much smaller than it is, and came to lands Europe had no map of. Then the two sides began to swap. Potatoes and corn went one way and fed millions. Wheat, horses and sugar went the other. So did smallpox. New diseases, war and forced work killed most of the people of the Americas. And over 12 million enslaved Africans were shipped across, to grow sugar and more.',
     hint: 'For each thing, ask which side of the ocean it started on.',
     example: `| Went east | Potatoes, corn, tomatoes, chilies, cacao
 | Went west | Wheat, rice, sugar, horses, cattle, smallpox
@@ -112,13 +112,13 @@ A letter from Columbus was printed in Barcelona in April 1493. About a month lat
 = false
 > Educated people had known for well over a thousand years that it’s round. They argued about how big it is, and Columbus was the one who had that wrong.
 @predict fleets zheng
-From 1405, a Chinese admiral named Zheng leads huge fleets as far as East Africa. The first has 255 ships. Columbus would have three.
+From 1405, a Chinese admiral, born to a Muslim family, leads huge fleets as far as East Africa. The first has 255 ships. Columbus would have three.
 ? What does China do with this lead?
 = It stops the voyages in 1433
 - It settles the coast of Africa ~ The fleets traded and showed China’s power. Then they went home.
 - It goes on around Africa to Europe ~ It could well have. It didn’t.
 < After seven voyages the court ended them, and the fleet was mostly broken up.
-> People at court turned against it. Being able to do a thing and wanting to pay for it are two different matters.
+> People at court turned against it. Being able to do a thing and wanting to go on with it are two different matters.
 @wrong disease exchange
 ? Why did new diseases do so much harm in the Americas? Which reason is wrong?
 - Nobody there had met smallpox before. ~ Right. So nobody was immune to it.
@@ -151,7 +151,7 @@ From 1405, a Chinese admiral named Zheng leads huge fleets as far as East Africa
   }),
   skill({
     id: 'hist.tools', title: 'New tools, new facts', facts: 'jupiter lens royal clock own',
-    idea: 'A new tool shows people what nobody could see before, and old arguments end. In January 1610 Galileo pointed a homemade telescope at Jupiter, and found moons going around it. So not everything goes around the Earth. A cloth seller named Leeuwenhoek ground tiny lenses, and saw living things in scrapings from teeth. But one person’s word isn’t enough. The Royal Society chose the motto “take nobody’s word for it”. Show how you did it, so others can try.',
+    idea: 'A new tool shows people what nobody could see before, and old arguments change. In January 1610 Galileo pointed a homemade telescope at Jupiter, and found moons going around it. So not everything goes around the Earth. A cloth seller named Leeuwenhoek ground tiny lenses, and saw living things in scrapings from teeth. But one person’s word isn’t enough. The Royal Society chose the motto “take nobody’s word for it”. Show how you did it, so others can try.',
     hint: 'Ask what the tool lets you see, and how someone else could see it too.',
     example: `| January 7 | Three small lights beside Jupiter
 | Nights after | They’ve moved, and they’re still beside it
