@@ -21,4 +21,10 @@ export const S13: readonly MathGenerator[] = [
   lateAll('ma.s13.08', 1, [22, 30, 32], [['write it', 'from given logs'], ['by calculator', 'a smaller base'], ['a chain', 'turned around']]),
   lateAll('ma.s13.09', 1, [25, 35, 55], [['same base', 'power alone'], ['two bases', 'with a log', 'with e'], ['rounded', 'hidden quadratic']]),
   lateAll('ma.s13.10', 1, [28, 45, 65], [['one log', 'log equals log'], ['undo first', 'an exact answer', 'two logs'], ['any left?']]),
+  storySkill({
+    id: 'ma.s13.11', v: 1, softTime: [35, 60, 80],
+    when: 'Amounts that halve, or double, in the same time again and again.',
+    idea: 'A half-life is the time it takes for half to go. After 2 of them, a quarter is left, not nothing. So divide the time by the half-life, and multiply by `1/2` that many times: `a(1/2)^(t/h)`. For doubling, use 2 in place of `1/2`. To find a time, a log gives the exponent.',
+    kinds: [['halve again and again', 'double again and again'], ['how many times', 'part of the way'], ['how long, with a log', 'find the half-life']],
+  }),
 ]

@@ -90,8 +90,8 @@ describe('stories about functions, interest and half-lives', () => {
       if (!v) { expect(a.kind === 'math' && /^(?!.*\b0\b)[^.]+$/.test(a.text), at).toBe(true); return }
       const x = Number(v.p) / Number(v.q), { ask } = storyParts(p)!
       expect(x, at).toBeGreaterThan(0)
-      if (/^How many (?!(more )?(miles|cups|pounds|hours|liters|inches|centimeters|kilometers|feet|acres|millimeters|meters|grams|years|days|minutes|milligrams))/.test(ask)) expect(v.q, at).toBe(1n)
-      if (/percent/.test(ask)) expect(x, at).toBeLessThanOrEqual(100)
+      if (/^How many (?!(more )?(miles|cups|pounds|hours|liters|inches|centimeters|kilometers|feet|acres|millimeters|meters))/.test(ask)) expect(v.q, at).toBe(1n)
+      if (/percent/.test(ask)) expect(v.q === 1n && x <= 100, at).toBe(true)
       if (/in dollars/.test(ask)) expect(100n % v.q, at).toBe(0n)
     })
     expect(two / n).toBeGreaterThan(0.85)

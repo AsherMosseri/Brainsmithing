@@ -114,3 +114,58 @@ export const LINES_1302: readonly Line[] = [
   ['In two years it grew from # to #', rateOf],
   ['A loan of # came to # after two years without a payment', rateOf],
 ]
+
+// ---------- 13.11 ----------
+
+const halved = (a: number, h: number, t: number) => { let x = a; for (let i = 0; i < t; i += h) x /= 2; return x }
+const doubled = (a: number, h: number, t: number) => { let x = a; for (let i = 0; i < t; i += h) x += x; return x }
+/** How long until it gets there, one half-life or doubling after another. */
+const down = (a: number, h: number, z: number) => { let t = 0, x = a; while (x > z) { x /= 2; t += h } return x === z ? t : NaN }
+const up = (a: number, h: number, z: number) => { let t = 0, x = a; while (x < z) { x += x; t += h } return x === z ? t : NaN }
+/** 2 to any power, from square roots: each binary place of the exponent is one more root. */
+const two = (p: number): number => { const n = Math.floor(p); let rest = p - n, out = 1, root = 2; for (let i = 0; i < n; i++) out += out; for (let i = 0; i < 50; i++) { root = Math.sqrt(root); rest *= 2; if (rest >= 1) { out *= root; rest -= 1 } } return out }
+const clear = (x: number, places: number): Frac => { const k = 10 ** places, c = x * k; if (Math.abs(c - Math.floor(c) - 0.5) < 0.01) throw new Error('too close to halfway'); return frac(Math.round(c), k) }
+const leftOf = (a: number, h: number, t: number) => clear(a / two(t / h), 1)
+/** When something that only grows or only falls gets to a value, by halving the gap. */
+const when = (f: (t: number) => number, z: number, most: number): Frac => { let lo = 0, hi = most; const rises = f(hi) > f(lo); for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (f(mid) < z === rises) lo = mid; else hi = mid } return clear(lo, 0) }
+const fades = (h: number, p: number) => when((t) => 100 / two(t / h), p, 12 * h)
+/** So many times 1 plus or less p percent, for part of a year too, by the power button. */
+const steady = (p: number) => (t: number) => (1 + p / 100) ** t
+
+export const LINES_1311: readonly Line[] = [
+  ['Iodine-131 has a half-life of about # days. A lab stores # milligrams of it. How many milligrams are left after # days', (h, a, t) => halved(a, h, t)],
+  ['Cesium-137 has a half-life of about # years. A sealed box holds # grams of it. .. in the box # years later', (h, a, t) => halved(a, h, t)],
+  ['Its half-life is about # hours, and a hospital makes a batch with # units of it. How many units are left after # hours', (h, a, t) => halved(a, h, t)],
+  ['Radium-226 has a half-life of about # years. Suppose a rock has # milligrams of it now. .. after # years', (h, a, t) => halved(a, h, t)],
+  ['The half-life of strontium-90 is about # years. A storage site takes in # grams. .. after # years', (h, a, t) => halved(a, h, t)],
+  ['light loses half its brightness every # meters down. A light meter reads # at the surface. .. read # meters down', (h, a, t) => halved(a, h, t)],
+  ['A ball is dropped from # centimeters. .. after bounce number #', (a, n) => halved(a, 1, n)],
+  ['Polonium-210 has a half-life of # days. .. after # days', (h, t) => frac(1, doubled(1, h, t))],
+  ['In a warm dish, some bacteria double in number every # minutes. There are # of them at first. .. after # minutes', (h, a, t) => doubled(a, h, t)],
+  ['In good weather it can double every # days, and .. pond has # square feet of it. .. after # days', (h, a, t) => doubled(a, h, t)],
+  ['Yeast cells in a bowl of dough double every # minutes. .. counts # cells .. after # minutes', (h, a, t) => doubled(a, h, t)],
+  ['The number of people who have seen a clip doubles every # days. Today it’s #. .. seen it # days from now', (h, a, t) => doubled(a, h, t)],
+  ['Their number doubles every # months, and # came ashore. .. after # months', (h, a, t) => doubled(a, h, t)],
+  ['money in a fund doubles every # years. .. puts in #. What does it grow to in # years', (h, a, t) => doubled(a, h, t)],
+  ['Divers count # on one dock, and expect the number to double every # weeks. .. after # weeks', (a, h, t) => doubled(a, h, t)],
+  ['Cobalt-60 has a half-life of about # years. A machine that checks metal pipes starts out with # units of it. .. get down to # units', (h, a, z) => clear(down(a, h, z), 1)],
+  ['has a half-life of about # years. A museum of the future keeps a piece with # units. .. does it have # units', (h, a, z) => down(a, h, z)],
+  ['with a half-life of about # years. A new sign has # units of it. .. drop to # units', (h, a, z) => down(a, h, z)],
+  ['A dish of bacteria starts with # of them, and the number doubles every # minutes.. After how many minutes are there #', (a, h, z) => up(a, h, z)],
+  ['A pond is # times as big as the patch of lilies on it. The patch doubles in size every # weeks', (k, h) => up(1, h, k)],
+  ['A chess website has # members, and the number doubles every # months. .. does it have # members', (a, h, z) => up(a, h, z)],
+  ['Radon-222 has a half-life of about # days. The air in a closed basement has # units of it.. after # days', (h, a, t) => leftOf(a, h, t)],
+  ['the carbon-14 in its wood has a half-life of about # years. A tree was cut # years ago', (h, t) => clear(100 / two(t / h), 0)],
+  ['Some watch hands glow with tritium, which has a half-life of about # years. New hands give off # units of light.. after # years', (h, a, t) => leftOf(a, h, t)],
+  ['A space probe runs on heat from plutonium-238, with a half-life of about # years. The heat is # watts at launch.. after # years', (h, a, t) => leftOf(a, h, t)],
+  ['Bacteria in a warm dish double every # minutes. At first there are #.. after # minutes', (h, a, t) => clear(a * two(t / h), 0)],
+  ['The number of people who have heard some news doubles every # hours. So far it’s #.. heard it # hours from now', (h, a, t) => clear(a * two(t / h), 0)],
+  ['Carbon-14 has a half-life of about # years, .. A scrap of old linen has #% of that share left', fades],
+  ['The half-life of iodine-131 is about # days. A lab may throw a sample out once #% of it is left', fades],
+  ['A patch of soil has cesium-137 in it, with a half-life of about # years. It can be farmed once only #% of the cesium is left', fades],
+  ['A band has # followers, and the number doubles every # weeks. .. to reach # followers', (a, h, z) => when((t) => a * two(t / h), z, 12 * h)],
+  ['A lab makes a new substance and measures # milligrams of it. After # hours, only # milligrams are left', (a, t, z) => seek((h) => h > 0 && t % h === 0 && halved(a, h, t) === z, 200)],
+  ['Algae in a fish tank grew from # spots to # in # days', (a, z, t) => seek((h) => h > 0 && t % h === 0 && doubled(a, h, t) === z, 200)],
+  ['A charged robot battery sits on a shelf and loses #% of what’s in it every week', (p) => when(steady(-p), 0.5, 100)],
+  ['A town of # people grows by #% every year', (_, p) => when(steady(p), 2, 100)],
+]
