@@ -40,10 +40,10 @@ export function piecesOf(g: Pick<Grid, 'x' | 'y'>, p: Plot): Piece[] {
   for (let i = 0; i <= n; i++) {
     const x = x0 + i / FINE, y = f(x), last = x - 1 / FINE
     if (!on(y)) {
-      if (now) { const e = edge(last, x); if (e) { now.path.push(e[0]); now.to = e[1] } else now.to = 'dot'; out.push(now); now = null }
+      if (now) { const e = edge(last, x); if (e) { if (e[0][0] > last + 1e-6) now.path.push(e[0]); now.to = e[1] } else now.to = 'dot'; out.push(now); now = null }
       continue
     }
-    if (!now) { const e = i ? edge(x, last) : null; now = { path: e ? [e[0]] : [], from: e ? e[1] : i ? 'dot' : 'left', to: 'right' } }
+    if (!now) { const e = i ? edge(x, last) : null; now = { path: e && e[0][0] < x - 1e-6 ? [e[0]] : [], from: e ? e[1] : i ? 'dot' : 'left', to: 'right' } }
     now.path.push([x, y])
   }
   if (now) { if (p.f === 'root' && p.n === 2 && p.left && p.h === x1) now.to = 'dot'; out.push(now) }
@@ -73,7 +73,7 @@ function draw(s: Sketch, d: Grid, to: (p: At) => XY, small: boolean) {
   }
 }
 
-/** At most five of the points, spread out, with the ones on an axis kept. */
+/** At most so many of the points, spread out, with the ones on an axis kept. */
 function some(ps: readonly At[], most: number): At[] {
   if (ps.length <= most) return [...ps]
   const kept = new Set(ps.filter(([x, y]) => !x || !y).slice(0, most)), rest = ps.filter((p) => !kept.has(p))
@@ -82,7 +82,7 @@ function some(ps: readonly At[], most: number): At[] {
 }
 function words(d: Grid, place: (p: At) => string): string[] {
   return (d.plots ?? []).flatMap((p, i, all) => {
-    const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `Curve ${i + 1}` : 'A curve', most = pieces.length > 2 ? 2 : many ? 3 : 6
+    const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `Curve ${i + 1}` : 'A curve', most = pieces.length > 2 ? 2 : many ? 3 : 5
     const holes = p.f === 'ratio' ? p.holes ?? [] : [], hole = holes.map((h) => ` It has an open circle, a hole, ${place(h)}.`).join('')
     const said = pieces.map((x) => {
       const on = some(crossingsOf(d, p, x.path[0][0], x.path.at(-1)![0]).filter((q) => !holes.some((h) => h[0] === q[0])), most), ends = [x.path[0], x.path.at(-1)!].map(([a, b]): At => [Math.round(a) + 0, Math.round(b) + 0])
