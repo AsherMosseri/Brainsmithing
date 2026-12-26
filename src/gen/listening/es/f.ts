@@ -16,7 +16,7 @@ export const TALKS: Unit = {
         «Devuélveme la llamada» cuando puedas. = Call me back when you can. # ‹Devolver› is to give back. Here it’s the call.
         m I’ll call you back when I can. | Give me back my phone when you can. | Thanks for calling me back.
         Deje su mensaje «después del tono». = Leave your message after the tone. # ‹Después del›, after the. ‹Antes del› would be before the.
-        w Deje su mensaje antes del tono. | Dejé mi mensaje después del tono.`,
+        w Deje su mensaje antes del tono. | Dejé mi mensaje antes del tono.`,
       talks: `
         @ A voicemail
         Buenos días. Este mensaje es para la familia Molina.
@@ -48,7 +48,7 @@ export const TALKS: Unit = {
         Una cadena nueva cuesta doscientos ochenta pesos.
         Si quiere que la cambiemos, la bici estaría lista mañana.
         Si no, puede pasar por ella hoy mismo. Cerramos a las siete.
-        ? Why did the shop call? | It’s ready, but there’s a question about the chain | It will take another week | They can’t fix it | It was ready days ago, and nobody came # ‹Ya está lista›, and then ‹un problema con la cadena›.
+        ? What does the shop want? | A decision about the chain | Payment before seven | More time for the brakes | The bike picked up by noon # They didn’t want to change the chain ‹sin preguntarle›.
         ? What have they already done? | Changed the tires and adjusted the brakes | Changed the chain and the tires | Changed the brakes and the chain | Only looked it over # ‹Cambiamos las dos llantas y ajustamos los frenos.›
         ? If the answer is yes, when will it be ready? | Tomorrow | Today at seven | In two days | Next week # ‹Si quiere que la cambiemos, la bici estaría lista mañana.›`,
     }),
@@ -96,7 +96,7 @@ export const TALKS: Unit = {
         La primera puerta es la sala de maestros. No es ahí.
         La oficina es la puerta roja, a mano izquierda.
         Toque antes de entrar, porque la directora tiene visitas.
-        ? Where is the person going? | To the principal’s office | To the teachers’ room | To visit a class | To fix the elevator # ‹La oficina de la directora›, from the first line on.
+        ? Where is the person going? | To the principal’s office | To the teachers’ room | To a classroom | To the front door # ‹La oficina de la directora›, from the first line on.
         ? Why the stairs? | The elevator isn’t working | They’re closer | The elevator is for teachers | It’s only one floor # ‹Porque el elevador no funciona.›
         ? What should the person do at the red door? | Knock | Go right in | Go on to the next one | Ring and wait outside # ‹Toque antes de entrar.› ‹Tocar› is to knock.`,
     }),
@@ -107,10 +107,10 @@ export const TALKS: Unit = {
       examples: ['Iba a ir, pero ya no. = I was going to go, but not anymore.', 'Mejor nos vemos el lunes. = Let’s meet on Monday instead.'],
       lines: `
         Al final «no vamos a poder». = We won’t be able to after all. # ‹No vamos a poder›, we aren’t going to be able. ‹Al final›, in the end.
-        w Al final no van a poder. | Al final sí vamos a poder.
+        w Al final sí vamos a poder. | Al final sí van a poder.
         m We’ll be able to in the end. | We can’t find the end. | They won’t be able to after all.
         «En vez de» salir, vemos una película aquí. = Instead of going out, we’ll watch a movie here. # ‹En vez de›, in place of: that’s the plan that’s gone.
-        w Antes de salir, vemos una película aquí. | En vez de salir, vemos una película ahí.
+        w Antes de salir, vemos una película aquí. | Antes de salir, vemos una película ahí.
         m Before we go out, we’ll watch a movie here. | After the movie, we’ll go out. | We’ll go out to see a movie.
         «Quedamos en» vernos a las cinco. = We agreed to meet at five. # ‹Quedar en›, to settle on something together.
         w Quedamos en vernos a las quince. | Quieren vernos a las cinco.`,
@@ -121,7 +121,7 @@ export const TALKS: Unit = {
         Entonces vamos a jugar en la escuela de mi primo, a las cuatro.
         Lleva agua, porque ahí no venden nada.
         Ah, y avísale a Teo, que no tiene mi número nuevo.
-        ? What’s changed about the game? | The place and the time | The day | Only the time | There won’t be one # From the park at ten to a school at four. It’s still Saturday.
+        ? What’s changed about the game? | The place and the time | The day and the time | Only the time | Only the place # From the park at ten to a school at four. It’s still Saturday.
         ? Why did it change? | The court is taken all morning | The park is closed on Saturday | It’s going to rain | Nobody wants to get up early # ‹La cancha está ocupada toda la mañana.›
         ? What does the listener have to do? | Bring water and tell Teo | Bring a ball and tell Teo | Buy water at the school | Give Teo a new phone number # ‹Lleva agua›, and ‹avísale a Teo›.
 
@@ -138,11 +138,11 @@ export const TALKS: Unit = {
         @ A teacher to the class
         Buenas tardes a todos.
         La excursión al volcán era este viernes, pero el camino está cerrado por la lluvia.
-        No la cancelamos: la pasamos al viernes que viene.
+        No la cancelamos: la pasamos al viernes de la próxima semana.
         El permiso que ya firmaron sirve igual. No hay que firmar otro.
         Este viernes hay clases normales, así que traigan sus libros.
         La salida sigue siendo a las seis y media de la mañana.
-        ? What’s happened to the trip? | It’s a week later | It’s off | It’s going somewhere else | It’s leaving later in the day # ‹No la cancelamos: la pasamos al viernes que viene.›
+        ? What’s happened to the trip? | It’s a week later | It’s off | It’s going somewhere else | It’s leaving later in the day # ‹La pasamos al viernes de la próxima semana.›
         ? What about the permission slips? | The signed ones still work | Everyone needs a new one | They’re due this Friday | Only some were signed # ‹El permiso que ya firmaron sirve igual.›
         ? What happens this Friday? | Regular classes | The trip | No school | A meeting about the trip # ‹Este viernes hay clases normales.›`,
     }),
@@ -153,7 +153,7 @@ export const TALKS: Unit = {
       examples: ['Estimados clientes, buenas tardes. = Dear customers, good afternoon.', 'Favor de esperar aquí. = Please wait here.'],
       lines: `
         «Se les informa que» el elevador no funciona. = Please note that the elevator isn’t working. # ‹Se les informa que›, you’re informed that. The news comes after it.
-        w Se les informa que el elevador ya funciona. | Se le informa que el elevador no funciona.
+        w Se les informa que el elevador ya funciona. | Se le informa que el elevador ya funciona.
         m The elevator is working again. | Please tell us if the elevator isn’t working. | Only some people may use the elevator.
         «Favor de no tocar» las piezas. = Please don’t touch the pieces. # ‹Favor de no›, and the plain verb: that’s how signs and speakers say don’t.
         w Favor de no sacar las piezas. | Favor de tocar las piezas.
@@ -167,7 +167,7 @@ export const TALKS: Unit = {
         También cambió de andén: ahora sale del andén seis, y no del dos.
         Los pasajeros que prefieran no esperar pueden cambiar su boleto sin costo en la taquilla.
         Les pedimos una disculpa por las molestias.
-        ? What’s the news? | A train is late and leaves from another platform | A train isn’t running today | A train is leaving early | A train is about to leave # ‹Con cuarenta minutos de retraso›, and ‹cambió de andén›.
+        ? What’s the news? | A train is late and leaves from another platform | A train is early and leaves from platform two | A train isn’t running, and tickets are refunded | A train is full, and another one is coming # ‹Con cuarenta minutos de retraso›, and ‹cambió de andén›.
         ? Which platform is it now? | Six | Two | Three | Seven # ‹Ahora sale del andén seis, y no del dos.›
         ? What can people do if they don’t want to wait? | Change their ticket for free | Get their money back | Pay a little and change their ticket | Take the bus # ‹Pueden cambiar su boleto sin costo.›
 
@@ -203,7 +203,7 @@ export const TALKS: Unit = {
         w De repente se calló todo. | De repente apagué todo.
         m Everything went dark little by little. | Someone turned everything back on. | Suddenly everything fell down.
         «Resulta que» era mi propia mochila. = It turns out it was my own backpack. # ‹Resulta que› opens the surprise.
-        w Resulta que era tu propia mochila. | Resulta que no era mi mochila.
+        w Resulta que era tu propia mochila. | Resulta que no era tu mochila.
         «Al final» nadie se enojó. = In the end, nobody got angry. # ‹Al final›, in the end: here’s how it came out.
         w Al final nadie se quedó. | Al final alguien se enojó.
         m In the end, everybody left. | In the end, someone got angry. | Nobody was angry until the end.`,
@@ -215,7 +215,7 @@ export const TALKS: Unit = {
         Una noche, mi papá oyó un ruido en el garaje.
         Abrió la puerta, y ahí estaba la gata, dormida en una caja de herramientas.
         Mi vecina se rio tanto que lloró.
-        ? How did it end? | The cat turned up in the garage next door | Someone called about the signs | The cat came home by herself | The neighbor got another cat # ‹Ahí estaba la gata›, in the speaker’s own garage.
+        ? How did it end? | The cat turned up in the speaker’s garage | Someone called about the signs | The cat came home by herself | The neighbor got another cat # The noise was ‹en el garaje›, and ‹ahí estaba la gata›.
         ? Who found the cat? | The speaker’s dad | The neighbor | The speaker | Someone from a store # ‹Mi papá oyó un ruido›, and ‹abrió la puerta›.
         ? What did the neighbor do? | Laughed so hard that the tears came | Got angry at everyone | Said nothing at all | Cried, because it was too late # ‹Se rio tanto que lloró.›
 
@@ -228,11 +228,11 @@ export const TALKS: Unit = {
         Las vendimos todas. Ahora las hacemos así cada viernes.
         ? What’s the story about? | A mistake that turned out well | Losing a job on the first day | An old family recipe | Why the bakery closed # The salt was a mistake, and now they make them that way.
         ? Why was the speaker late? | It was the wrong bus | The bus broke down | The alarm didn’t ring | The bakery had moved # ‹Tomé el autobús equivocado.›
-        ? What happens to those cookies now? | They make them every Friday | They give them away | They put sugar in them again | They threw them all out # ‹Ahora las hacemos así cada viernes.›
+        ? What happens to those cookies now? | They make them every Friday | They give them away | They put sugar in them again | They throw them all out # ‹Ahora las hacemos así cada viernes.›
 
         @ A story
         Un verano fuimos a acampar cerca de un lago.
-        La primera noche oímos pasos afuera de la tienda.
+        La primera noche oímos pasos afuera de la casa de campaña.
         Nadie quería salir. Mi hermano decía que era un oso.
         Por fin, mi mamá prendió la linterna y se asomó.
         Era una vaca, y se estaba comiendo nuestro pan.

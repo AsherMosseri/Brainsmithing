@@ -62,15 +62,21 @@ The steps were read on the makers' own pages on December 26, 2026: Apple's iPad 
 | Typed | What happens |
 |---|---|
 | No capitals, marks or spaces that matter | Right |
+| `q` or `k` alone for `que`, `1` for `un` | Right, and how it's written |
 | An accent or a ñ left off: `manana`, `que` for `qué` | Right, and how it's written |
 | Another spelling of the same sound: b and v, ll and y, s, z and a soft c, no h, g and j before e and i | Right, and how it's written |
+| `mezza ora` for `mezz'ora` | Right |
 | In Italian also: k for ch, ñ for gn, one letter for a double one, `lacqua` for `l'acqua` | Right, and how it's written |
 | A number as digits or in words; 8:30 or `las ocho y media`; 5:45 or `un cuarto para las seis`; 22.50 or `veintidós con cincuenta`; `$85`, `4 pm`; a phone number in any groups | Right |
+| A number in pieces, or in one word that's mostly written as three: `tres cientos cincuenta`, `diez y seis`, `ochentainueve`, `venti otto`, `nove mila` | Right, and how it's written |
+| `999` for `nueve con noventa y nueve`: the coins have to stand apart | A miss |
+| `sei e quarantacinque` for `sette meno un quarto`, `el uno` for `el primero`: only digits may say it another way | A miss |
 | A gap with the words around it, up to the whole line | Right |
 | `hablo` where it said `habló`: another word, and the accent is what's heard | Asked about, never counted |
-| `nono` where it said `nonno` | Asked about, never counted: the sentence settles it, not the ear |
-| All the sounds, with a word cut elsewhere or a small one swallowed: `lo sotros`, `va ir` | Let go once |
-| One letter off in a word that isn't one | Let go once |
+| `nono` where it said `nonno`, `sette` where it said `sete` | Asked about, never counted: the sentence settles it, not the ear |
+| All the sounds, with a word cut elsewhere or a small one swallowed: `lo sotros`, `va ir`, `alla una`, `meno quarto` | Let go once |
+| `ahí` for `hay`, or the other way | Let go once |
+| One letter off in a word that isn't one | Let go once, unless it makes a hard c or g soft in Italian, or a soft one hard: `giaccio` for `ghiaccio` is a miss |
 | Anything else | A miss |
 
 The list of words that are asked about is by hand (`pairs` in `tongues.ts`). A test finds every Spanish verb here that needs to be on it.
@@ -86,7 +92,10 @@ m We've already gone home. | The other one has gone home.
 
 `«…»` is the gap. `w` is what it could have said, `m` what it could have meant, and a line needs at least one of them. In reasons and ideas a word of the language stands between ‹ and ›. A talk is `@ what it is`, a sentence a line, and three questions: `? asked | right | wrong | wrong | wrong # why`.
 
-- **Two choices have to sound different.** `No sabe nada` and `no saben nada` can't be told apart, since the two n's meet. The test catches those.
+- **Two choices have to sound different.** `No sabe nada` and `no saben nada` can't be told apart, since the two n's meet. Nor can `somos tres en` and `somos trece en`. The test catches those, and an n before an m: `hable más` and `hablen más`.
+- **The right one mustn't be the one most like the other two.** Two wrong choices made by changing one thing each in the right one point straight at it. So in about half the lines that can, the second wrong choice keeps the first one's change and adds its own (`Lo hizo en cinco minutos`, `Los hizo en cinco minutos`), and in others all three differ in the same place. Taking the choice most like the others, or least like them, has to be right 25% to 45% of the time in each language, and never more than half the time in one lesson.
+- **A Spanish verb that ends in n is also all of you,** so "You…" is never a wrong meaning for it.
+- **A hint holds for every sentence of its lesson,** and not only for the first few.
 - **Numbers are written as words,** so every voice reads them alike.
 - Phone numbers are 555-01 and two more digits, which belong to nobody.
 - An idea has 60 words at most, and a talk 40 to 90 (Italian 30 to 70).

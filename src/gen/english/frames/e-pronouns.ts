@@ -73,9 +73,10 @@ export const E: readonly EnglishSkill[] = [
         ['The singer for whom it was written is here.', '“Written for them.”'],
       ],
     },
+    // who: the verb's past is never what follows “has”, or “who’s painted it” would be right too.
     low: [
-      'who|The engineer | designed the dam grew up beside the river.',
-      'who|Do you know | painted this wall?',
+      'who|The engineer | drew the plans for the dam grew up beside the river.',
+      'who|Do you know | drew this map?',
       'who|Anyone | finds the brass key can open the box.',
       'whose|The author | desk stands in this room wrote only at night.',
       'whose|Find out | bike is blocking the door.',
@@ -86,9 +87,9 @@ export const E: readonly EnglishSkill[] = [
       'whom|To | should this letter go?',
     ],
     high: [
-      'who|The scientist | first noticed the signal thought it was a mistake.',
+      'who|The scientist | first saw the signal thought it was a mistake.',
       'who|Nobody could say | had rung the bell at midnight.',
-      'who|The juggler | kept nine plates spinning had learned the trick on a train.',
+      'who|The juggler | threw nine plates at once had learned the trick on a train.',
       'whose|The architect | first building fell down became famous for bridges.',
       'whose|The museum honors people | inventions changed the way we cook.',
       'who’s|The guide wants to know | never been in a cave before.',

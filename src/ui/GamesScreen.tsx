@@ -5,6 +5,9 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { gamesOffered } from '../games/catalog.ts'
 import { useApp, useDerived, useNow, useSettings } from './ctx.tsx'
 
+/** Not written with its .then: the build would leave the styles' failing out of it (loading.test.ts). */
+const games = () => import('./play/Games.tsx')
+
 export function GamesScreen() {
   const { router } = useApp()
   const d = useDerived()
@@ -17,7 +20,7 @@ export function GamesScreen() {
   useEffect(() => {
     if (!open) { router.go('home', { replace: true }); return }
     let live = true
-    import('./play/Games.tsx').then((m) => { if (live) setGames(() => m.default) }, () => { if (live) setFailed(true) })
+    games().then((m) => { if (live) setGames(() => m.default) }, () => { if (live) setFailed(true) })
     return () => { live = false }
   }, [open, router])
   if (Games) return <Games />

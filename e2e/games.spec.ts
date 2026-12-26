@@ -174,3 +174,21 @@ for (const { name: look, ...use } of LOOKS) {
     })
   })
 }
+
+test.describe('without the games’ styles', () => {
+  // The page's own requests, with no service worker to answer them from its cache.
+  test.use({ viewport: { width: 320, height: 568 }, serviceWorkers: 'block' })
+
+  test('the page says so, and can be tried again', async ({ page }) => {
+    const errors: string[] = [], file = /\/assets\/Games-[^/]*\.css$/
+    page.on('pageerror', (e) => errors.push(e.message))
+    await afterASession(page, MONDAY(17))
+    await page.route(file, (r) => r.abort())
+    await more(page).click()
+    await expect(headingOf(page)).toHaveText('The games didn’t load')
+    await page.unroute(file)
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(headingOf(page)).toHaveText('Games and puzzles')
+    expect(errors).toEqual([])
+  })
+})

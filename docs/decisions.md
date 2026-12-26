@@ -1270,7 +1270,7 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 - **What the check places** is now also held to a number for every question asked. As a share of what's known, its limit went from 0.45 to 0.4, since each question speaks for more skills.
 - **Quicker and smaller tests.** A simulated year folds into one state and not a copy a day, with the same results to the byte. Spelling's pace is two files, and so are English's beside math and the words', so that none takes over two minutes here.
 
-**398. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar questions haven't been solved blind yet: `scripts/english-blind.ts` writes them out for someone who hasn't seen them.
+**398. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar and the listening questions were answered fresh, 710 of them, by five readers who hadn't seen them. No key was wrong. About a hundred lines were changed after, mostly wrong choices that could be defended, right ones that stood out, and reasons that weren't true. A second fresh reading, 343 of grammar and 240 by ear, found no wrong key either, and about 30 lines of grammar were changed after it. Most had a choice that worked if something was left unsaid ("better than theirs did") or if "who's" was read as "who has".
 
 ## Spanish and Italian by ear
 
@@ -1280,7 +1280,7 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 
 **401. Slower counts the same.** The plan said one replay at 0.75 speed, marked as helped. A device's voice at full speed isn't ordinary speech, so the mark would say little, and it would keep someone from the button when they need it. The first time is always at full speed, and nothing can be answered before it.
 
-**402. Hearing is what's judged, not spelling.** Capitals, marks, accents, letters that sound the same and digits for words never cost anything, and the right spelling is shown. The plan had accent slips count as writing errors. There's no writing score here for them to count in.
+**402. Hearing is what's judged, not spelling.** Capitals, marks, accents, letters that sound the same and digits for words never cost anything, and the right spelling is shown. The plan had accent slips count as writing errors. There's no writing score here for them to count in. `Ochentainueve` and `mezza ora` are right too, but a letter that makes a hard c or g soft in Italian is a miss, since it's another sound. And the right one of three sentences can't be told on paper: taking the one most like the other two was right 67% of the time in Spanish and 72% in Italian, so about 140 sets of wrong choices were rewritten and a test holds that trick, and its opposite, to between 25% and 45%.
 
 **403. A verb typed without the accent that's heard is asked about.** `Hablo` for `habló` may be a slip of the ear or of the keyboard, and the page can't tell. So it says that both are words, and it's heard again. The same goes for `nono` and `nonno`, since a device's voice may not make a double letter plain. Typing an accent that isn't there is a miss.
 
@@ -1292,7 +1292,7 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 
 **407. Among a device's voices, a small robot one comes after a real one from the same place, and a bigger download before both.** Apple's devices list "Eddy" and seven more like it ahead of "Paulina". This changes the voice for spelling and the Spanish page as well, where a device has both.
 
-**408. What hasn't been seen or heard.** No real voice has said any of it to anyone yet. Nobody has looked at it on a phone, and its browser tests were written without being run. No second reader has gone over the Spanish or the Italian.
+**408. What hasn't been seen or heard.** No real voice has said any of it to anyone yet. Nobody has looked at it on a phone, and its browser tests were written without being run. Fresh readers have gone over the Spanish and the Italian twice, on paper only. Someone who grew up with each language still should.
 
 ## Math: trigonometry to calculus, logic and contest problems
 
@@ -1359,4 +1359,6 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 - **Quicker files.** The browser tests' solver is tried on every skill in four files, and the seeds in 22.
 - **An independent checker reads only its own skills' questions.** A few of the new ones took others' for theirs.
 
-**417. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new problems haven't been solved by a second reader yet: `node scripts/math-packet.ts` writes them out.
+**417. All 71 were solved fresh before they went live.** Three readers who hadn't seen them answered 355 problems, and no key was wrong. About 120 lines were changed after: steps that did two things at once, a formula the lesson used and never gave, reasons that weren't true, and story numbers that couldn't happen, like a spring that would hang 80 feet. Proving identities now waits for the double-angle formulas it uses.
+
+**418. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths.

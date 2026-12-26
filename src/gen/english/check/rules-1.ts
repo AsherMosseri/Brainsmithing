@@ -12,7 +12,7 @@ const MONTH = /^(January|February|March|April|May|June|July|August|September|Oct
 const KIND = set('flour brown school delivery wool french iron grandfather green railroad'), NUMBER = set('two three')
 /** Where a run of words like "ten miles long" ends when no noun follows. */
 const TAIL = set('long old hand high day date')
-const SMALL = set('a an the as in to with of for since at after even or not whatever until however your its i when despite you my'), NEG = set('not never hardly rarely seldom nobody no')
+const SMALL = set('a an the as in to with of for since at after even if forty or not whatever until however your its i when despite you my'), NEG = set('not never hardly rarely seldom nobody no')
 const FORMS: readonly [RegExp, string][] = [
   [/\b(chapter|poem|song|story|article|episode called|essay|called) (The Locked Gate|Nine Crows|Paper Boats|The Last Bus|Why Bridges Hum|The Wrong Key|On Losing Umbrellas|Kites)\b/, 'Quotation marks'],
   [/^The last chapter, /, 'Quotation marks'],
@@ -37,7 +37,7 @@ function mainVerb(w: string[]): boolean {
 const ONE_THING = set('bus lens moss circus compass canvas glass'), MANY_NOW = set('geese children teeth mice people oxen women deer scissors')
 const GROUP = set('team audience jury committee flock')
 const sings = (v: string): 1 | 2 => { const a = words(v)[0]; return /^(is|was|has|does)$/.test(a) ? 1 : /^(are|were|have|do)$/.test(a) ? 2 : /[^s]s$/.test(a) ? 1 : 2 }
-const agrees = (n: 1 | 2, c: string) => (sings(c) === n ? [] : [n === 1 ? 'verb-plural' : 'verb-singular'])
+const agrees = (n: 1 | 2, c: string) => [...(sings(c) === n ? [] : [n === 1 ? 'verb-plural' : 'verb-singular']), ...(/^ha(s|ve) \S+ing\b/.test(c) ? ['verb-helper'] : [])]
 /** The first noun of a phrase, before anything that hangs off it. */
 const noun = (s: string): string => { const w = words(s), i = w.findIndex((x, k) => k > 0 && /^(of|in|on|with|that|who|next|without|nor|or)$/.test(x)); return (i < 0 ? w : w.slice(0, i)).at(-1)! }
 const plural = (s: string) => (/s$/.test(s) && !/ss$/.test(s)) || MANY_NOW.has(s)
@@ -47,17 +47,17 @@ const owns = (n: 1 | 2, c: string) => (c === (n === 1 ? 'its' : 'their') ? [] : 
 const DOES = set('I we they'), GETS = set('me us them'), SELF = set('myself ourselves themselves')
 const pronoun = (want: 'does' | 'gets', c: string) => ((want === 'does' ? DOES : GETS).has(c) ? [] : SELF.has(c) ? ['case-self'] : DOES.has(c) ? ['case-subject'] : GETS.has(c) ? ['case-object'] : ['case-owner'])
 const MIRROR: Record<string, string> = { I: 'myself', we: 'ourselves', robot: 'itself', glacier: 'itself', twins: 'themselves', actors: 'themselves', you: 'yourself', help: 'yourselves' }
-const PLURALS = set('leaves loaves monkeys stories deer potatoes lenses boxes pianos roofs windows passersby runners-up sisters-in-law quizzes species journeys echoes aircraft beliefs halves attorneys')
+const PLURALS = set('leaves loaves monkeys stories deer potatoes lenses boxes pianos roofs windows passersby hangers-on sisters-in-law quizzes species journeys echoes aircraft beliefs halves attorneys')
 /** What really happened, by the start of each story: the one sentence that says it. Written from the printed stories. */
 const TRUE: readonly (readonly [string, string])[] = [
   ['The gate broke', 'and the gate broke'], ['Dana won', 'You won'], ['The soup was', 'the soup was too salty'], ['The glass cracked', 'The glass cracked under'], ['Wen was late', 'Tara had to wait'], ['The robot fell', 'The robot fell'],
   ['The map was', 'the map was wrong'], ['The lamp is', 'The lamp on the table is'], ['The drum is', 'a new drum'], ['The boat sank', 'the dock and sank'], ['The reviewers were', 'The nervous reviewers'], ['The engine was', 'rebuilt the engine'],
-  ['The letter is', 'A French letter'], ['The students had', 'The students had'], ['Marta owns', 'Marta’s telescope'], ['The bridge needs', 'which needs paint'], ['The foxes were', 'frightened foxes'], ['The violin is', 'The violin costs'],
+  ['The letter is', 'was written in French'], ['The students had', 'The students had'], ['Marta owns', 'Marta’s telescope'], ['The bridge needs', 'which needs paint'], ['The foxes were', 'frightened foxes'], ['The violin is', 'The violin costs'],
   ['The old stove', 'the old stove still'], ['Nadia speaks', 'Nadia speaks'],
 ]
 
 /** Things that give hints, and people who catch them, by the word before the blank. */
-const HINTERS = set('footprints note it beak grin title pause scraps sign map only this can careful wobble ad smile contract may speaker'), CATCHERS = set('we reader guest readers room detectives you geologists listeners family astronomers buyers builders critics i')
+const HINTERS = set('footprints note silence it beak grin title pause scraps sign map only this can careful wobble ad smile contract may speaker'), CATCHERS = set('we reader guest readers room detectives you geologists listeners family astronomers buyers builders critics i')
 const SHIFTING = set('biweekly disinterested nonplussed momentarily decimated perused “inflammable” literally sanctioned ironic enormity fulsome presently bemused penultimate moot scan'), SHIFTS = ['next Friday', 'begs the question', 'is comprised of', 'data was']
 const PLAIN_WORDS: readonly (readonly [string, string])[] = [
   ['26 times a year', 'every two weeks'], ['no stake', 'impartial'], ['riddle', 'puzzled'], ['plane', 'in a few minutes'], ['hail', 'destroyed most of'], ['contract', 'read every line of'], ['truck', '“flammable”'], ['goalie', 'almost'], ['the 4th', 'Friday the 8th'], ['night market', 'approved'],
@@ -114,7 +114,7 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
   'en.g.b11': (b, c, a) => {
     const [, last, mark, next] = /^(\S+?)(—and, |, |; |: |\. | |—)(\S+)$/.exec(c)!, left = b + last, right = next + a, two = clause(right)
     if (LEADS.has(last)) return { ' ': [], '—': ['dash-early'], ': ': ['bad-colon'], '; ': ['half-semi'] }[mark] ?? ['?']
-    if (!complete(left) && !/^(Look|Mind) /.test(left)) return ['the first part isn’t complete']
+    if (!complete(left) && !/^(Look|Keep) /.test(left)) return ['the first part isn’t complete']
     if (mark === '—') return []
     if (mark === '—and, ') return ['late-comma']
     return two ? { ', ': ['splice'], ' ': ['fused'] }[mark] ?? [] : { '; ': ['half-semi'], '. ': ['cut-after'], ' ': ['dash-run'] }[mark] ?? []
@@ -141,7 +141,8 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
   },
   'en.g.c11': (_b, c) => {
     const dashes = (c.match(/—/g) ?? []).length, inner = c.replace(/^[^,—]+(, |—)/, '').replace(/(, |—)\S+$/, '')
-    if (dashes === 2) return []
+    // The second dash comes right before the verb, the last word of each choice.
+    if (dashes === 2) return /—\S+$/.test(c) ? [] : ['dash-place']
     if (dashes === 1) return / /.test(c.slice(c.indexOf('—'))) && /, \S+$/.test(c) ? ['mark-mismatch'] : ['mark-open']
     return inner.includes(',') ? ['dash-blur'] : clause(inner) ? ['dash-whole'] : ['commas would do']
   },
@@ -158,8 +159,9 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     return m === ',,' ? [] : m === ',' ? ['one-comma'] : ['add-on']
   },
   'en.g.c15': (b, c) => {
-    // Only one of them: a name, "only", "left" or "largest".
-    const single = b === '' || /\b(only|left|largest) $/.test(b), m = marks(c)
+    // Only one of them: a name, or a person's chin. "Any", "no" and "the one" can't do without what follows. After anything else, commas could go either way.
+    const single = b === '' || (b === 'My ' && c.startsWith('chin')), m = marks(c)
+    if (!single && !/^(Any|No) $/.test(b) && !(/^Of [^,]+, the $/.test(b) && /^ones?\b/.test(c))) return ['either could be meant']
     if (single) return m === ',,' ? [] : m === ',' ? ['one-comma'] : ['extra-open']
     return m === '' ? [] : /^\S+,/.test(c) ? ['extra-fenced'] : ['subject-comma']
   },
@@ -217,7 +219,7 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
   'en.g.e05': (b, c, a) => {
     const last = b.split(', ').at(-1)!, w = last.split(' '), beside = /\b(and|or|for|between the two of) $/.test(b)
     const from = w.find((x) => x in MIRROR) ?? '', want = beside ? null : MIRROR[from] ?? MIRROR[w[0].toLowerCase()]
-    if (want) return c === want ? [] : /^(my self|theirselves|\S+selfs|youself)$/.test(c) ? ['no-word'] : /sel(f|ves)$/.test(c) ? ['self-number'] : /^(mine|ours|its|yours)$/.test(c) ? ['case-owner'] : ['self-needed']
+    if (want) return c === want ? [] : /^(my self|theirself|theirselves|\S+selfs|youself)$/.test(c) ? ['no-word'] : /sel(f|ves)$/.test(c) ? ['self-number'] : /^(my|mine|ours|its|yours)$/.test(c) ? ['case-owner'] : ['self-needed']
     return pronoun(/ and $/.test(b) && /^ (found|will|argued|wrote)\b/.test(a) ? 'does' : 'gets', c)
   },
   'en.g.e06': (b, c, a) => {
@@ -232,7 +234,8 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     const hit = TRUE.filter(([x]) => text.startsWith(x))
     return hit.length !== 1 ? ['no single story'] : c.includes(hit[0][1]) ? [] : ['ref-wrong']
   },
-  'en.g.e08': (_b, c) => (/^(this|that|it|which|all of|what|do\S*|a thing)\b/i.test(c) ? ['ref-vague'] : []),
+  // “This” and “that”, alone or with a noun, and nouns that could cover everything in the sentence before.
+  'en.g.e08': (_b, c) => (/^(this|that|it)\b|^(the|their) (new )?(addition|method|policy|difference|surprise|edit|improvement|reaction|plan|effect|change|effort|revision)$/i.test(c) ? ['ref-vague'] : []),
   'en.g.e09': (b, c) => {
     const l = c.toLowerCase(), people = /\b(watched|caught|heard|found|spotted|filmed|saw|shows|drew) $/.test(b), owner = /^(their|our|my|your)$|’s$/.test(l), plain = /^(them|us|me|you)$|^the (crew|river)$/.test(l)
     if (people ? plain : owner) return []
@@ -243,7 +246,7 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     const [x, y] = c.split(' and ')
     if (/^(my|your|mine|yours|I’s|you’s)$/.test(y)) return /’s$/.test(y) ? ['own-no-word'] : /^(mine|yours)$/.test(y) ? ['own-alone'] : /’s$/.test(x) ? [] : ['own-name']
     if (!/’s$/.test(y)) return [/’s$/.test(x) ? 'own-half' : 'no-owner']
-    const things = words(a).slice(0, 2), apart = things.some((t) => /^(handwritings|shoes|soups|dogs|portraits|reports|fences|styles)$/.test(t))
+    const things = words(a).slice(0, 2), apart = things.some((t) => /^(signatures|shoes|soups|dogs|portraits|reports|fences|styles)$/.test(t))
     return /’s$/.test(x) === apart ? [] : [apart ? 'own-together' : 'own-apart']
   },
   'en.g.l06': (_b, c, _a, _all, text) => {
@@ -262,9 +265,15 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     return c === want ? [] : [/est$/.test(c) ? 'far-most' : most ? 'far-two' : more ? 'far-more' : '?']
   },
   'en.g.l08': (_b, c, a) => {
-    const root = /^(ensure|assure|assurance|reassure|insure|sure)$/.exec(c.replace(/(?<=sure)[sd]$/, ''))![1]
-    const want = /^ (us|you|the (twins|group|passengers)) that /.test(a) ? 'assure' : / (against|for two million) |^ a (house|hotel) /.test(a) ? 'insure' : 'ensure'
-    return root === want ? [] : root === 'sure' ? ['sure-verb'] : root === 'assurance' ? ['sure-noun'] : root === 'insure' ? ['sure-money'] : root === 'ensure' ? [want === 'assure' ? 'sure-tell' : 'sure-policy'] : ['sure-who']
+    const said = c.split(' … ').map((x) => /^(ensure|assure|reassure|insure|secure)(?=[sd]?$)/.exec(x)?.[1] ?? '?')
+    const want = a.split('____').map((x) => (/^ (us|me|you|both teams|the (twins|group|passengers|judges)) that /.test(x) ? 'assure' : /^[^,]* (against|for two million) |^ a (house|hotel) /.test(x) ? 'insure' : 'ensure'))
+    if (said.length !== want.length) return ['not one word a blank']
+    const off = want.map((x, i) => said[i] !== x), k = want.findIndex((x, i) => off[i] && x !== 'ensure')
+    if (!off.includes(true)) return []
+    // Some writers use the other two for “ensure”, so no wrong choice may rest on that alone.
+    if (k < 0) return ['only “ensure” is replaced']
+    if (off.length > 1 && !off.includes(false)) return ['mixup']
+    return [said[k] === 'secure' ? 'sure-safe' : said[k] === 'insure' ? 'sure-money' : said[k] === 'ensure' ? (want[k] === 'assure' ? 'sure-tell' : 'sure-policy') : 'sure-who']
   },
   'en.g.l09': (_b, c, _a, _all, text) => {
     if (SHIFTING.has(c) || SHIFTS.includes(c)) return ['shifting']

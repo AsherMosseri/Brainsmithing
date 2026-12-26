@@ -8,16 +8,15 @@ const hints = (x: string) => /^impl/.test(x)
 /** The forms of a verb in -sure: "ensures" from "ensure" and "assures". */
 const like = (x: string, form: string) => x + form.replace(/^(en|as|in)sure/, '')
 const SURE: Record<string, { why: string; wrong: readonly (readonly [string, Fault])[] }> = {
-  E: { why: 'It means “make certain that it happens”.', wrong: [['reassure', 'sure-who'], ['assurance', 'sure-noun'], ['sure', 'sure-verb']] },
-  A: { why: 'Somebody is being told something so that they won’t worry.', wrong: [['ensure', 'sure-tell'], ['insure', 'sure-money'], ['sure', 'sure-verb']] },
-  I: { why: 'It’s about a policy that pays if something goes wrong.', wrong: [['ensure', 'sure-policy'], ['assure', 'sure-who'], ['sure', 'sure-verb']] },
+  A: { why: 'Somebody is being told something so that they won’t worry.', wrong: [['ensure', 'sure-tell'], ['insure', 'sure-money'], ['secure', 'sure-safe']] },
+  I: { why: 'It’s about a policy that pays if something goes wrong.', wrong: [['ensure', 'sure-policy'], ['assure', 'sure-who'], ['reassure', 'sure-who']] },
 }
 
 export const L2: readonly EnglishSkill[] = [
   {
     id: 'en.g.l06',
     lesson: {
-      idea: 'A hint has two ends. Whoever or whatever gives it implies. Whoever catches it infers. So a smile, a title, or a footprint can imply, but it can’t infer, since it doesn’t think. If you can say “worked out”, you want “inferred”. If you can say “hinted”, you want “implied”.',
+      idea: 'A hint has two ends. Whoever or whatever gives it implies. Whoever catches it infers. So a shrug, a knock, or a broken twig can imply, but it can’t infer, since it doesn’t think. If you can say “worked out”, you want “inferred”. If you can say “hinted”, you want “implied”.',
       pair: [
         ['The host’s yawn implied that it was late.', 'The yawn hints.'],
         ['The guests inferred that it was late.', 'The guests work it out.'],
@@ -27,11 +26,11 @@ export const L2: readonly EnglishSkill[] = [
     low: [
       'The footprints |imply| that someone ran, and from their depth we |infer| that the runner had a heavy load.',
       'The note |implies| that the key is near, and the reader |infers| where to look.',
-      'When the music stopped, it |implied| that the party was over, and every guest |inferred| as much.',
+      'When the music stopped, the silence |implied| that the party was over, and every guest |inferred| it from that.',
       'You can |infer| a bird’s dinner from its beak, and a hooked beak |implies| meat.',
       'From the empty shelves, I |inferred| that the sale went well, and the owner’s grin |implied| the same.',
       'The title |implies| a happy ending, but careful readers |infer| trouble from page one.',
-      'The long pause |implied| doubt, and the whole room |inferred| it.',
+      'The long pause |implied| doubt, and from it the whole room |inferred| a no.',
       'Detectives |infer| a story from scraps, and the scraps |imply| more than one.',
       'Did the sign |imply| that dogs are welcome, or did you |infer| that from the water bowl?',
       'The old map |implies| a bridge here, and we |inferred| from the stones that it had washed away.',
@@ -60,7 +59,7 @@ export const L2: readonly EnglishSkill[] = [
   {
     id: 'en.g.l07',
     lesson: {
-      idea: '“Farther” has “far” in it, and it’s for distance you could measure. “Further” means “more” or “additional”: further questions, further notice. Good writers also use “further” for distance, so there the choice is yours. It doesn’t work the other way. Nobody has farther questions.',
+      idea: '“Farther” has “far” in it, and it’s for distance you could measure. “Further” means “more” or “additional”: further delay, further thought. Good writers also use “further” for distance, so there the choice is yours. It doesn’t work the other way. Nobody has a farther thought.',
       pair: [
         ['The inn is a mile farther.', 'Distance. “Further” would do too.'],
         ['The inn needs further repairs.', 'More of them. Only “further” works.'],
@@ -101,18 +100,18 @@ export const L2: readonly EnglishSkill[] = [
   {
     id: 'en.g.l08',
     lesson: {
-      idea: 'All three have “sure” inside. You ensure that something happens. You assure a person, so there’s someone right after the verb. You insure a house or a cello, with a company that pays if it’s lost. Some writers also use “insure” or “assure” for “ensure”. Keeping all three apart is clearer.',
+      idea: 'All three have “sure” inside. You ensure that something happens. You assure a person, so there’s someone right after the verb. You insure a boat or a ring, with a company that pays if it’s lost. Some writers also use “insure” or “assure” for “ensure”. Keeping all three apart is clearer.',
       pair: [
         ['Good brakes ensure a safe stop.', 'They make it certain.'],
         ['I assure you that the brakes are good.', 'I tell you, so you won’t worry.'],
       ],
     },
-    // E: ensure. A: assure. I: insure.
+    // A: assure. I: insure. P: two blanks, one of them “ensure”. The other one settles every wrong pair, since some writers use “assure” or “insure” for “ensure”.
     low: [
-      'E|Double knots |ensure| that the boat stays put.',
-      'E|Please |ensure| that the gate is shut.',
-      'E|A second alarm |ensures| that the bakers get up on time.',
-      'E|This oven |ensures| a crisp crust every time.',
+      'P|I can |assure| you that these knots will |ensure| a safe trip.',
+      'P|The farmer |assured| us that the new latch would |ensure| that the gate stayed shut.',
+      'P|To |ensure| an early start, the baker set two alarms and |assured| us that there would be bread.',
+      'P|The cook |insured| the old oven against fire, and tested it daily to |ensure| a crisp crust.',
       'A|The pilot |assured| us that the bumps were normal.',
       'A|I can |assure| you that the parrot is friendly.',
       'A|The vet |assured| the twins that the goat would be fine.',
@@ -121,10 +120,10 @@ export const L2: readonly EnglishSkill[] = [
       'I|The cellist |insured| the cello against damage before the tour.',
     ],
     high: [
-      'E|The rules |ensure| that each side speaks for the same amount of time.',
-      'E|To |ensure| a fair test, the team changed only one thing at a time.',
-      'E|Sealing the jars while they’re hot |ensures| that they will keep for a year.',
-      'E|Nothing can |ensure| good weather, but June is a safe guess.',
+      'P|The judge |assured| both teams that the clock would |ensure| equal time.',
+      'P|To |ensure| a fair test, the team changed one thing at a time, and |assured| the judges that nothing else had moved.',
+      'P|My aunt |assured| me that sealing the jars hot would |ensure| a year of good jam.',
+      'P|The fair |insured| its tents against wind, since nothing can |ensure| good weather.',
       'A|The guide |assured| the group that the bridge had held for a century.',
       'A|Let me |assure| you that the soup is supposed to be green.',
       'A|The mechanic |assured| the passengers that the smoke was only steam.',
@@ -132,17 +131,29 @@ export const L2: readonly EnglishSkill[] = [
       'I|The museum |insured| the borrowed statue against theft.',
       'I|Farmers in the valley |insure| their crops against hail.',
     ],
-    make: ([kind, before, key, after]) => ({
-      text: gap(before, after), ask: FITS, key, why: SURE[kind].why, wrong: SURE[kind].wrong.map(([x, fault]) => w(/^(sure|assurance)$/.test(x) ? x : like(x, key), fault)),
-    }),
+    make: ([kind, before, key, ...rest]) => {
+      if (kind !== 'P') return { text: gap(before, rest[0]), ask: FITS, key, why: SURE[kind].why, wrong: SURE[kind].wrong.map(([x, fault]) => w(like(x, key), fault)) }
+      const [mid, second, after] = rest, first = !key.startsWith('en'), told = first ? key : second, sure = first ? second : key, tells = told.startsWith('as')
+      const pair = (x: string, y: string) => (first ? `${like(x, told)} … ${like(y, sure)}` : `${like(y, sure)} … ${like(x, told)}`)
+      const blank = `The ${first ? 'first' : 'second'} blank ${tells ? 'tells a person something' : 'is about a policy'}`
+      return {
+        text: `${before}${BLANK}${mid}${BLANK}${after}`, ask: 'Which pair fits the two blanks?', key: `${key} … ${second}`,
+        why: `One blank ${tells ? 'tells a person not to worry' : 'is about a policy that pays for a loss'}, and the other makes something certain.`,
+        wrong: [
+          w(pair('ensure', 'ensure'), tells ? 'sure-tell' : 'sure-policy', `${blank}, and “ensure” means “make certain”.`),
+          tells ? w(pair('insure', 'ensure'), 'sure-money', `${blank}, and “insure” is about a policy.`) : w(pair('assure', 'ensure'), 'sure-who', `${blank}, and “assure” is for telling a person something.`),
+          w(pair('ensure', tells ? 'assure' : 'insure'), 'mixup', `They’ve traded places. ${blank}.`),
+        ],
+      }
+    },
   },
   {
     id: 'en.g.l09',
     lesson: {
-      idea: 'Some words are on the move. “Biweekly” means every two weeks to one reader and twice a week to the next. Dictionaries list both, so neither reader is wrong. You can still use such words with people who take them your way. When it matters, pick words that nobody can take two ways.',
+      idea: 'Some words are on the move. “Bimonthly” means every two months to one reader and twice a month to the next. Dictionaries list both, so neither reader is wrong. You can still use such words with people who take them your way. When it matters, pick words that nobody can take two ways.',
       pair: [
-        ['We meet biweekly.', 'How often? It depends who’s reading.'],
-        ['We meet every two weeks.', 'One meaning for everyone.'],
+        ['We meet bimonthly.', 'How often? It depends who’s reading.'],
+        ['We meet every two months.', 'One meaning for everyone.'],
       ],
     },
     // before | right | the word that's shifting, and how | wrong here, and why | the same | after
@@ -179,10 +190,10 @@ export const L2: readonly EnglishSkill[] = [
   {
     id: 'en.g.l10',
     lesson: {
-      idea: 'You’ve probably heard some phrases far more often than you’ve read them. The ear fills in words that almost make sense. The real phrase usually has a picture behind it: a bud pinched off, a horse with loose reins. Find the picture, and the spelling stays put.',
+      idea: 'You’ve probably heard some phrases far more often than you’ve read them. The ear fills in words that almost make sense. The real phrase usually has a picture behind it. Find the picture, and the spelling stays put.',
       pair: [
-        ['Give the chef free rein.', 'Loose reins, as on a horse.'],
-        ['Give the chef free reign.', 'A reign is what a king has. It only sounds right.'],
+        ['It missed by a hair’s breadth.', 'As close as one hair is wide.'],
+        ['It missed by a hare’s breath.', 'A rabbit, breathing. It only sounds right.'],
       ],
     },
     // before | right | wrong | wrong | wrong | after | the picture
@@ -190,7 +201,7 @@ export const L2: readonly EnglishSkill[] = [
       'For all |intents and purposes|intensive purposes|intents and purpose|intended purposes|, the old mill is a museum now.|It means “whatever you intend or want it for”.',
       'If the rumor is false, let’s |nip it in the bud|nip it in the butt|nip it in the mud|nick it in the bud|.|A bud that’s pinched off doesn’t bloom.',
       'The masked singer and the janitor were |one and the same|one in the same|one of the same|one at the same|.|They were one person, and the same person.',
-      'The new gardener has |free rein|free reign|free rain|free range| over the whole park.|With loose reins, the horse picks the way.',
+      'The new gardener has |free rein|free reign|free rain|free reins| over the whole park.|With loose reins, the horse picks the way.',
       'The smell from the kitchen will |whet your appetite|wet your appetite|wait your appetite|what your appetite|.|To whet a blade is to sharpen it.',
       'We got to the gate in the |nick of time|neck of time|nip of time|knack of time|.|A nick is a small, exact mark.',
       'The trailer gives fans a |sneak peek|sneak peak|sneak pique|sneaky peak| at the finale.|A peek is a quick look. A peak is the top of a mountain.',
@@ -210,7 +221,7 @@ export const L2: readonly EnglishSkill[] = [
       'It’s a |dog-eat-dog world|doggy-dog world|dog-and-dog world|dog-each-dog world| at the pie contest.|The picture is of dogs that would even eat each other.',
       'Cats like a routine, and ours is a |case in point|case and point|case at a point|cased in point|: breakfast at six, every day.|The cat is a case that shows the point.',
       'Seats are given out on a |first-come, first-served|first-come, first-serve|first-came, first-serve|first-come, first-serves| basis.|Whoever comes first is served first.',
-      'The price is a |moot point|mute point|moo point|mood point| now that the painting is gone.|A moot question no longer needs an answer.',
+      'The price is a |moot point|mute point|moo point|mood point| now that the painting is gone.|Here, a moot point is one that no longer matters.',
       'The cast was |on tenterhooks|on tender hooks|on tenter hoops|in tenderhooks| until the reviews came out.|Tenterhooks held cloth stretched tight while it dried.',
     ],
     make: ([before, key, x, y, z, after, why]) => ({ text: gap(before, after), ask: FITS, key, why, wrong: [x, y, z].map((o) => w(o, 'misheard')) }),

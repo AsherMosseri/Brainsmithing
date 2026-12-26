@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { algebraAnswer, enterRight, pictureOf } from './helpers'
-import { checkRight, docked, legible, lesson, look, readable, tapAnswer } from './one-lesson'
+import { checkRight, docked, legible, lesson, look, readable, sameDraws, tapAnswer } from './one-lesson'
 
 // Strands 10 to 16, a lesson from each of their three files and more: a
 // parabola's vertex marked and its graph picked, a layout for synthetic
@@ -11,9 +11,10 @@ import { checkRight, docked, legible, lesson, look, readable, tapAnswer } from '
 const PHONE = { name: 'phone, dark', viewport: { width: 390, height: 844 }, colorScheme: 'dark' } as const
 const SMALL = { name: 'small phone', viewport: { width: 320, height: 568 }, colorScheme: 'light' } as const
 
-// A lesson draws its own questions, so now and then one never asks the kind a test
-// has to see, and says so. A fresh lesson draws others.
+// The questions are the same on every run. A retry has others, for the day a change to
+// the problems takes a kind out of these (one-lesson.ts).
 test.describe.configure({ retries: 3 })
+test.beforeEach(({ page }) => sameDraws(page))
 
 /** The answer to give, tapped on the pad when it's algebra and entered however it's asked for when it isn't. */
 async function give(page: Page, prompt: string): Promise<string | null> {

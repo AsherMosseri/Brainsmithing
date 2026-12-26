@@ -38,8 +38,8 @@ export const ENDINGS: Unit = {
     }),
     skill({
       id: 'hear.es.aba-ara', title: 'Hablaba or hablará',
-      idea: '‹-aba› is used to, or was doing. The b is soft, and the end is weak: ha-BLA-ba. ‹-ará› is will. The end is the strongest part: ha-bla-RÁ. With other verbs it’s ‹comía› and ‹comerá›. The rule holds: a strong last beat means it hasn’t happened yet.',
-      hint: 'If the last beat is the strong one, it hasn’t happened yet.',
+      idea: '‹-aba› is used to, or was doing. The b is soft and the end is weak: ha-BLA-ba. It can be I, he or she. ‹-ará› is will, strong at the end: ha-bla-RÁ. With other verbs it’s ‹comía› and ‹comerá›. A strong ‹-rá› hasn’t happened yet. ‹Habló› ends strong too, but with no ‹-rá›, and it’s done.',
+      hint: 'Do you hear a strong ‹-rá› or ‹-rán› at the end? Then it hasn’t happened yet.',
       examples: ['Antes tomaba el autobús. = I used to take the bus.', 'Mañana tomará el autobús. = Tomorrow he or she will take the bus.'],
       lines: `
         Mi abuela nos «contaba» historias. = My grandmother used to tell us stories. # con-TA-ba, over and over, back then.
@@ -74,14 +74,14 @@ export const ENDINGS: Unit = {
       examples: ['Tome asiento, por favor. = Have a seat, please.', 'Tomé un taxi. = I took a taxi.'],
       lines: `
         «Hable» más despacio, por favor. = Speak more slowly, please. # HA-ble, to someone you call ‹usted›.
-        w Habla más despacio, por favor. | Hablen más despacio, por favor.
+        w Habla más despacio, por favor. | Hable más fuerte, por favor.
         «Hablé» con la doctora por teléfono. = I talked with the doctor on the phone. # ha-BLÉ: I did.
         w Hable con la doctora por teléfono. | Habló con la doctora por teléfono.
         m Talk with the doctor on the phone. | The doctor talked with me in person. | He or she talked with the doctor on the phone.
-        «Espere» un momento en la sala. = Wait a moment in the waiting room. # es-PE-re. It’s a request.
-        w Esperé un momento en la sala. | Esperen un momento en la sala.
-        m I waited a moment in the waiting room. | They’re waiting in the waiting room. | I’ll be in the waiting room in a moment.
-        «Esperé» casi una hora. = I waited almost an hour. # es-pe-RÉ. Nobody asks someone to wait almost an hour.
+        «Espere» un momento en la entrada. = Wait a moment at the entrance. # es-PE-re. It’s a request.
+        w Esperé un momento en la entrada. | Esperen un momento en la entrada.
+        m I waited a moment at the entrance. | They’re waiting at the entrance. | I’ll be at the entrance in a moment.
+        «Esperé» casi una hora. = I waited almost an hour. # es-pe-RÉ: I did, and it’s over.
         w Espere casi una hora. | Esperó casi una hora.
         Quiero que «entre» primero mi abuela. = I want my grandmother to go in first. # After ‹quiero que›, ‹entre›: EN-tre, strong at the start.
         m I went in before my grandmother. | My grandmother wants to go in first. | My grandmother went in first.
@@ -100,12 +100,12 @@ export const ENDINGS: Unit = {
     skill({
       id: 'hear.es.who', title: 'Come, comes, comen',
       idea: 'Spanish leaves out who, because the end of the verb says it. Nothing: he or she. An s: you. An n: they, or all of you. ‹-mos›: we. Those last letters are quiet, and before a vowel they slide away: ‹comen arroz› is “come-narroz.” So listen to the seam between the verb and the next word.',
-      hint: 'Listen to the seam after the verb: nothing, an s or an n?',
+      hint: 'Listen to the seam after the verb: nothing, an s, an n or ‹-mos›?',
       examples: ['Bebe agua. = He or she drinks water.', 'Beben agua. = They drink water.'],
       lines: `
         «Comen» arroz casi a diario. = They eat rice almost every day. # “Come-narroz.” The n is there, on the front of ‹arroz›.
         w Come arroz casi a diario. | Comes arroz casi a diario.
-        m He or she eats rice almost every day. | You eat rice almost every day. | They ate rice almost every day.
+        m He or she eats rice almost every day. | We eat rice almost every day. | They ate rice almost every day.
         ¿«Tienes» una pluma azul? = Do you have a blue pen? # “Tiene-suna.” The s says it’s you.
         w ¿Tiene una pluma azul? | ¿Tienen una pluma azul?
         «Viven» arriba de la farmacia. = They live above the pharmacy. # “Vive-narriba.”
@@ -113,7 +113,7 @@ export const ENDINGS: Unit = {
         m He or she lives above the pharmacy. | I live above the pharmacy. | They work above the pharmacy.
         «Abren» a las siete. = They open at seven. # “Abre-na-las-siete.”
         w Abre a las siete. | Abrimos a las siete.
-        m We open at seven. | It opens at seven. | They opened at seven.
+        m We open at seven. | They close at seven. | They opened at seven.
         «Necesitamos» otra silla. = We need another chair. # ‹-mos› is always we.
         w Necesitan otra silla. | Necesita otra silla.
         m They need another chair. | He or she needs another chair. | You need another chair.
@@ -126,12 +126,12 @@ export const ENDINGS: Unit = {
         w Estudia inglés por la noche. | Estudias inglés por la noche.
         No «saben» a quién llamar. = They don’t know who to call. # “Sabe-na-quién.” The n lands on the ‹a›.
         w No sabe a quién llamar. | No sabes a quién llamar.
-        m He or she doesn’t know who to call. | You don’t know who to call. | They know who to call.`,
+        m He or she doesn’t know who to call. | I don’t know who to call. | They know who to call.`,
     }),
     skill({
       id: 'hear.es.two-pasts', title: 'Comía or comió',
       idea: '‹-ía› is two beats, ee-a, and the first is strong. It sets a scene, or tells what used to be. ‹-ió› is one beat, with a strong o. It’s done, and the story moves on. ‹Dormía› was sleeping. ‹Durmió› slept. Count the beats after the last consonant: two, or one.',
-      hint: 'Count the beats at the end: two for ‹-ía›, one for ‹-ió›.',
+      hint: 'Which vowel is strong at the end: the i of ‹-ía›, or the o of ‹-ió›?',
       examples: ['Leía en la cama. = I was reading in bed.', 'Leyó la carta en voz alta. = He or she read the letter out loud.'],
       lines: `
         El bebé «dormía» tranquilo. = The baby was sleeping peacefully. # dor-MÍ-a: three beats, and the scene goes on.
@@ -161,13 +161,13 @@ export const ENDINGS: Unit = {
     }),
     skill({
       id: 'hear.es.will-would', title: 'Comeré or comería',
-      idea: '‹-ré› is one strong beat at the end: I will. ‹-ría› is two: I would. Both are stuck on the whole verb, so you hear an r before them: ‹come-r-ía›. ‹Comía›, with no r, is I used to eat. An if or a but nearby often goes with would: ‹iría, pero no puedo›.',
-      hint: 'After the r, count: one strong beat is will, and two are would.',
+      idea: '‹-ré› is one strong beat at the end: I will. ‹-ría› is two: I would. Both mostly go on the whole verb: ‹comer-ía›. In ‹quería› the r is the verb’s own, so it’s past, and would is ‹querría›. An if or a but nearby often goes with would: ‹iría, pero no puedo›.',
+      hint: 'What comes after the r? A strong i, as in ‹-ría›, is would. An e or an a is will.',
       examples: ['Te ayudaré mañana. = I’ll help you tomorrow.', 'Te ayudaría, pero no puedo. = I’d help you, but I can’t.'],
       lines: `
-        «Iría» contigo, pero tengo tarea. = I’d go with you, but I have homework. # i-RÍ-a, and the ‹pero› goes with it.
-        w Iré contigo, pero tengo tarea. | Iba contigo, pero tengo tarea.
-        m I’ll go with you, but I have homework. | I went with you, but I had homework. | I’ll go with you after my homework.
+        «Iría» contigo al partido. = I’d go with you to the game. # i-RÍ-a: two beats after the r.
+        w Iré contigo al partido. | Iba contigo al partido.
+        m I’ll go with you to the game. | I was going to the game with you. | I went to the game without you.
         «Traeré» algo para comer. = I’ll bring something to eat. # tra-e-RÉ.
         w Traería algo para comer. | Traerá algo para comer.
         m I’d bring something to eat. | I brought something to eat. | He or she will bring something to eat.
@@ -186,9 +186,9 @@ export const ENDINGS: Unit = {
         ¿Qué «harías» con mil dólares? = What would you do with a thousand dollars? # ‹Harías›, would do. ‹Hacías›, with an s sound in the middle, is were doing.
         w ¿Qué harás con mil dólares? | ¿Qué hacías con mil dólares?
         m What will you do with a thousand dollars? | What did you do with a thousand dollars? | What were you doing with a thousand dollars?
-        Nos «llamará» al llegar. = He or she will call us on arriving. # lla-ma-RÁ.
-        w Nos llamaría al llegar. | Nos llamaba al llegar.
-        m He or she would call us on arriving. | He or she used to call us on arriving. | We’ll call when we arrive.`,
+        Nos «llamará» desde Lima. = He or she will call us from Lima. # lla-ma-RÁ.
+        w Nos llamaría desde Lima. | Nos llamaba desde Lima.
+        m He or she would call us from Lima. | He or she used to call us from Lima. | We’ll call from Lima.`,
     }),
   ],
 }

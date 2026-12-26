@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { algebraAnswer, enterRight, keptFor, pictureOf, pressAll } from './helpers'
-import { checkButton, checkRight, docked, legible, lesson, look, readable, tapAnswer } from './one-lesson'
+import { checkButton, checkRight, docked, legible, lesson, look, readable, sameDraws, tapAnswer, toLesson } from './one-lesson'
 
 // Geometry: a triangle to scale with its marks and an exact answer tapped on
 // the pad; shapes moved on a grid, by mark, by coordinates or picked from four
@@ -58,9 +58,10 @@ for (const c of [SMALL, DARK]) test.describe(c.name, () => {
   })
 })
 
-// A lesson draws its own questions, so now and then one never asks the kind a test
-// has to see, and says so. A fresh lesson draws others.
+// The questions are the same on every run. A retry has others, for the day a change to
+// the problems takes a kind out of these (one-lesson.ts).
 test.describe.configure({ retries: 3 })
+test.beforeEach(({ page }) => sameDraws(page))
 
 test.describe('small phone', () => {
   test.use({ viewport: SMALL.viewport, hasTouch: true })
@@ -95,5 +96,25 @@ test.describe('small phone', () => {
       await checkRight(page, prompt)
     })
     expect(circles).toBeGreaterThan(0)
+  })
+})
+
+test.describe('without the math display’s styles', () => {
+  // The page's own requests, with no service worker to answer them from its cache.
+  test.use({ viewport: SMALL.viewport, hasTouch: true, serviceWorkers: 'block' })
+
+  test('algebra is plain text until they come, with no error, and the next question tries again', async ({ page }) => {
+    const errors: string[] = [], file = /\/assets\/katex-[^/]*\.css$/
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.route(file, (r) => r.abort())
+    const failed = page.waitForEvent('requestfailed', (r) => file.test(r.url()))
+    await toLesson(page, 'ma.s19.08')
+    await failed
+    await expect(page.locator('main')).toContainText('(x − h)²')
+    await expect(page.locator('.mx')).toHaveCount(0)
+    await page.unroute(file)
+    await page.getByRole('button', { name: /^Try one/ }).click()
+    await expect(page.locator('h1.prompt .mx').first()).toBeVisible()
+    expect(errors).toEqual([])
   })
 })

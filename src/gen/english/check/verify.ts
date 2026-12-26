@@ -32,7 +32,7 @@ export function capitals(s: string): string[] {
   all.forEach((x, i) => {
     const word = /^“?([A-Za-z’]+)/.exec(x)?.[1], prev = all[i - 1] ?? ''
     if (!word) return
-    const starts = i === 0 || (/[.?]”?$/.test(prev) && !/^([ap]\.m|\(qtd)\.$/.test(prev))
+    const starts = i === 0 || (/[.?]”?$/.test(prev) && !/^([ap]\.m|[(“]qtd)\.$/.test(prev))
     if (starts && !prev.endsWith('”') && /^[a-z]/.test(word)) errs.push(`a sentence starts with a small letter: ${s}`)
     if (!starts && !x.startsWith('“') && /^[A-Z]/.test(word) && OPENERS.has(word.toLowerCase())) errs.push(`“${word}” has a capital in the middle of a sentence: ${s}`)
   })

@@ -129,7 +129,7 @@ export const RULES_2: Readonly<Record<string, Rule>> = {
     return ing && !to ? (DOING.has(verb) ? [] : ['verb-pattern']) : to && !ing ? (TO_DO.has(verb) ? [] : ['verb-pattern']) : ['verb-pattern']
   },
   'en.g.g21': (_b, c) => {
-    const w = low(c)
+    const w = low(c.replace(/(they|we) didn’t \w+/, '$1 didn’t'))
     if (/^(had|would|were|was|did|didn’t|could|saw|needed)$/.test(w[0])) return ['asked-order']
     if (w.some((x) => /^(we|us|our|ours)$/.test(x))) return ['report-person']
     if (/\b(tomorrow|today|yesterday|last night|now|here|next year)\b/.test(c) && !/\bthe next\b/.test(c)) return ['report-time']
@@ -203,14 +203,14 @@ export const RULES_2: Readonly<Record<string, Rule>> = {
   'en.g.j14': (_b, c, _a, _all, text) => {
     const want = /skip/.test(text) ? 'quiet' : /sit up/.test(text) ? 'loud' : 'promise', dashes = c.split('—').length - 1
     if (/; /.test(c)) return ['half-semi']
-    if (/: .*: /.test(c) || /\b(needs|said|are|is|to|asked|by): /.test(c)) return ['bad-colon']
+    if (/: .*: /.test(c) || /\b(needs|are|is|was|with|by): /.test(c)) return ['bad-colon']
     if (dashes === 1) return ['mark-odd']
     const is = dashes === 2 ? 'loud' : c.includes('(') ? 'quiet' : 'promise'
     return is === want ? [] : [is === 'loud' ? 'mark-loud' : 'mark-quiet']
   },
   'en.g.k15': (_b, c) => {
     // Here the choices to pass over are the ones good writers use. Each has to hold one of those usages, and the answer has to hold a slip that nobody defends.
-    const SLIP = /^Me and|lost it’s|drums was|\bof won\b|^Theres|robot don’t|down there fence|play have|^We seen|more easier|you and I,|^Running for the train, my|grew good|results was|have went|miss you’re|Sam and I\b|went out, we|panda laid|had ran/
+    const SLIP = /^Me and|lost it’s|drums was|\bof won\b|^Theres|robot don’t|down there fence|play have|^We seen|more easier|you and I,|^Running for the train, my|grew good|results was|have went|miss you’re|Sam and I\b|over the street, my|panda laid|had ran/
     const FINE = /\bto (finally|quickly|always|really|safely|carefully|just|nearly|never|slowly) [a-z]+|\b(with|in|about|for|of|against|from|to|under)[.?]$|^(And|But|So|Because|Hopefully|None)\b|\btheir\b|\bthey\b|\bover (a|\$|ninety|an)\b|different than|^(Since|While)\b|\bdata is\b|^Who\b/i
     if (SLIP.test(c)) return []
     return FINE.test(c) ? ['fine-usage'] : ['neither a slip nor a usage people argue about']

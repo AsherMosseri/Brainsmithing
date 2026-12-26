@@ -8,10 +8,10 @@ export const K3: readonly EnglishSkill[] = [
   {
     id: 'en.g.k07',
     lesson: {
-      idea: 'Formal English isn’t better English. It’s for readers who don’t know you, or for something that has to last. Slang and short cuts are for people who do. The question is who’s reading and what they’d expect. Too stiff can sound as odd to a friend as too loose does to a judge.',
+      idea: 'Formal English isn’t better English. It’s for readers who don’t know you, or for something that has to last. Slang and shortcuts are for people who do. The question is who’s reading and what they’d expect. Too stiff can sound as odd to a friend as too loose does to a judge.',
       pair: [
-        ['I am writing to request a crosswalk.', 'For the city council.'],
-        ['can we PLEASE get a crosswalk', 'For the group chat.'],
+        ['I am writing to ask for a longer library day.', 'For the city council.'],
+        ['can we PLEASE keep the library open', 'For the group chat.'],
       ],
     },
     low: [
@@ -33,7 +33,7 @@ export const K3: readonly EnglishSkill[] = [
       'An email to a librarian you don’t know: “____ tell me whether the map room is open?”|Could you~It’s polite and simple.|Would you be so very kind as to perhaps~It’s so polite that the question gets lost.|You gotta~It’s an order, and a stranger is getting it.|Just wondering if you can like~It’s fine for a friend, and it rambles.',
       'The label under a painting in a gallery: “The artist ____ this in 1912.”|painted~One plain verb is all that a label needs.|knocked out~It makes it sound careless.|was responsible for the creation of~It takes six words to say “painted”.|did~It’s vague, and a little too casual.',
       'You’re telling a story to friends around a fire: “And then the door ____.”|creaked open~You can hear it, and it’s easy to say.|was observed to open~By whom? It sounds like a witness in court.|underwent a change of position~Nobody would lean in to hear that.|commenced opening~“Commenced” is a word for a ceremony.',
-      'A speech at your grandparents’ fiftieth anniversary: “They ____ in a laundromat.”|met~It’s simple, and the room will smile at the laundromat.|first became acquainted with each other~It’s stiff for a family party.|hooked up~It’s slang, and your grandparents may leave the room.|initiated contact~It sounds like a spaceship.',
+      'A speech at your grandparents’ fiftieth anniversary: “They ____ in a laundromat.”|met~It’s simple, and the room will smile at the laundromat.|first became acquainted with each other~It’s stiff for a family party.|became a thing~It’s slang, and half the room will have to ask.|initiated contact~It sounds like a spaceship.',
       'Instructions that a stranger will follow at midnight: “____ the red switch.”|Press~It’s one short verb, and nobody can get it wrong.|Go ahead and hit up~It’s chatty, and “hit up” means something else.|One may wish to depress~It’s too polite to be sure of.|Smash~They might.',
       'Your essay is about a poem: “The last line ____ everything that came before.”|changes~It’s exact, and it’s the word that people would use.|messes with~It fits a chat after class.|effectuates an alteration in~It’s “changes” in a heavy coat.|is like whoa, wait,~That’s a reaction, not a sentence about the poem.',
       'A note under a neighbor’s door, the first one ever: “Your car lights ____.”|are on~It’s friendly, quick, and clear.|are illuminated, be advised~It’s a note from a robot.|are on, genius~You’ve just met.|have been left in an activated condition~The battery will be dead before they finish reading.',
@@ -45,8 +45,8 @@ export const K3: readonly EnglishSkill[] = [
     lesson: {
       idea: 'A piece of writing has a voice, and readers get used to it in a line or two. Then one word in the wrong clothes makes them look up. It works both ways: slang in a report, or “henceforth” in a text. If you break the tone, do it on purpose, and make it funny.',
       pair: [
-        ['The panel read the plan and rejected it.', 'One voice all through.'],
-        ['The panel read the plan and trashed it.', 'Who said that?'],
+        ['The jury heard the witness and took notes.', 'One voice all through.'],
+        ['The jury heard the witness and high-fived everybody.', 'Who said that?'],
       ],
     },
     low: [
@@ -89,7 +89,7 @@ export const K3: readonly EnglishSkill[] = [
       '?greeting works best|You’re writing to Ms. Adair, who runs a museum. You’ve never met.|Hello Ms. Adair,~It’s polite, and it has the right name.|Hey girl,~It’s for a close friend.|To the museum lady:~That isn’t a name, and you know the right one.|Sup,~It’s what you’d say to a teammate.',
       '?line should come first|You’re emailing a teacher with 150 students. You need the reading for Monday.|I’m in your period 2 class, and I missed the reading for Monday.~It says who you are and what’s wrong, in one line.|You probably don’t know who I am, but whatever.~It’s true, so tell them.|I have a question, and I’ll ask it at the end of this email.~It makes a busy reader wait.|Mondays are always so hard, don’t you think?~It’s chat, and the question is still hiding.',
       '?line asks for one clear thing|A bakery made the wrong cake, and you’d like the right one by Saturday.|Could you make a new one by Saturday?~It’s one request with a date in it.|I’m sure you can guess what I want.~They have to write back to find out.|Do something about this.~It doesn’t say what would make it right.|I’d like a cake, an apology, a refund, and a tour.~It asks for four things, so none of them stands out.',
-      '?ending works best|It’s an email to a coach you’ve met once.|Thank you, Amara Cole~It’s polite, and the coach knows who wrote it.|Later, coach~It’s how you’d wave to a friend, and there’s no name.|Yours until the end of time,~That’s a lot of feeling for a coach.|Sent from my phone~It says what you typed on, not who you are.',
+      '?ending works best|You’re Amara Cole, and it’s an email to a coach you’ve met once.|Thank you for your time. Amara Cole~It’s polite, and the coach knows who wrote it.|Later, coach~It’s how you’d wave to a friend, and there’s no name.|Yours until the end of time,~That’s a lot of feeling for a coach.|Sent from my phone~It says what you typed on, not who you are.',
       '?subject line works best|You’ll miss practice on Tuesday, and the coach plans the drills by who’s there.|Can’t be at practice Tuesday: Jun Park~The whole message is in the subject, so nothing gets missed.|Bad news~It makes the coach worry before finding out.|Practice~Every email the coach gets is about practice.|Read this when you have a lot of time~It’s a one-line message.',
       '?line belongs in the email|You’re asking the library to buy a book on kites.|It’s the only book I’ve found that shows how to build a box kite.~It gives them a reason that they can use.|If you don’t buy it, I’ll never come back.~A threat makes it harder to say yes.|I like kites, planes, birds, wind, and most clouds.~It’s nice, and it doesn’t help the book.|You guys never have anything good.~It insults the person you’re asking.',
       '?reply works best|A teacher writes, “You can turn it in on Monday.”|Thank you. I’ll bring it on Monday.~It thanks them and shows that you got the day right.|K~It looks as if you barely read it.|Are you sure? What if I’m late? Is that bad?~The answer was yes, and now they have three more emails to write.|Finally.~It sounds as if they owed you.',
@@ -105,7 +105,7 @@ export const K3: readonly EnglishSkill[] = [
       '?subject line works best|You’re asking an engineer you’ve never met for ten minutes on the phone.|Ten-minute call about bridge design?~It says how long, about what, and that it’s a question.|Urgent business matter~It isn’t urgent, and the engineer will feel tricked.|Me again~You’ve never written before.|A few thoughts, questions, and other things~It sounds long, so it’ll wait.',
       '?sentence sounds like a person and not a form|You’re thanking a stranger who mailed back your lost notebook.|You saved a year of drawings, and I’m so glad you found it.~It says what the notebook meant, so the thanks is real.|Receipt of the item is hereby acknowledged.~It’s a stamp, not a thank-you.|Thank you for your cooperation in this matter.~It’s what a company says when you wait in line.|Your assistance has been noted.~Noted by whom? It’s cold.',
       '?line should go last|You’ve explained the problem and asked for a new ticket.|Thank you for your help. Rosa Lind, seat 14C~It thanks them, and it gives the name and seat they need.|Anyway, that’s all I’ve got.~It drops off without a name.|I’ll be waiting.~It could sound like a threat.|By the way, there are three more problems.~It opens a new email at the end of this one.',
-      '?change helps most|“Hi, I need the thing by tmrw thx” is going to a printer you’ve never met.|Say what the thing is.~They can’t start until they know what to print.|Add three smiley faces.~It’s friendly, and they still can’t print it.|Make it one page long.~Longer isn’t clearer.|Put it all in capital letters.~That’s shouting, and it’s just as unclear.',
+      '?change helps most|“Hi, I need the thing by tmrw thx” is going to a print shop you’ve never used.|Say what the thing is.~They can’t start until they know what to print.|Add three smiley faces.~It’s friendly, and they still can’t print it.|Make it one page long.~Longer isn’t clearer.|Put it all in capital letters.~That’s shouting, and it’s just as unclear.',
       '?line leaves room for a no|You’re asking an author to visit your class.|If the date doesn’t work, I understand, and thank you either way.~They can say no and still like you.|I’ve already told everyone that you’re coming.~It makes a no cost them something.|It would be sad for the class if you said no.~It uses guilt.|Please confirm the visit by noon.~It treats a favor as if it were settled.',
     ],
     make: hand('Which line works best?', 'email-off'),

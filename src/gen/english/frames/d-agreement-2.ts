@@ -41,7 +41,7 @@ export const D2: readonly EnglishSkill[] = [
       's|The compass| point| north only if there’s no iron close by.|one|compass',
       'p|The oxen| pull| the plow in the museum’s summer show.|many|oxen',
       's|Asking good questions| save| the team hours of work.|doing|asking good questions',
-      's|Glass| melt| at a much higher heat than lead does.|one|glass',
+      's|Glass| melt| at a much higher temperature than lead does.|one|glass',
       's|This species of frog| need| no pond at all.|one|species',
       'p|Both species of frog| need| clean water.|many|species',
       's|Building the stage sets| give| everyone a reason to arrive early.|doing|building the sets',
@@ -60,7 +60,7 @@ export const D2: readonly EnglishSkill[] = [
       idea: 'Some subjects look like many and act as one. Ten dollars can be one price. Three miles can be one walk. A team moves as a unit, and in American English it takes a singular verb. A title is one title, whatever is in it. Ask whether you mean the lump or its parts.',
       pair: [
         ['Ten dollars is a lot for soup.', 'One price.'],
-        ['Ten dollar bills are in the jar.', 'Ten separate bills.'],
+        ['Ten silver dollars are missing.', 'Ten separate coins.'],
       ],
     },
     // number | subject | verb | rest | why: amount, group, title, name, each | the word
@@ -92,7 +92,7 @@ export const D2: readonly EnglishSkill[] = [
       'p|Loose pennies| cover| the floor of the fountain.|each',
     ],
     make: ([n, subject, verb, rest, kind, word]) => ({
-      text: gap(`${subject} `, rest), ask: FITS, ...verbs(n, verb),
+      text: gap(`${subject} `, rest), ask: 'Which choice fits American English?', ...verbs(n, verb),
       why: kind === 'amount' ? 'The amount is taken as one lump, so its verb is singular.' : kind === 'title' ? 'It’s one title, whatever words are in it.' : kind === 'name' ? 'It’s the name of one country or organization, in spite of its s.'
         : kind === 'group' ? `“${cap(word)}” names one group acting as a unit, so American English gives it a singular verb.` : 'The subject is several people or things, taken one by one, so the verb is plural.',
     }),
@@ -136,7 +136,7 @@ export const D2: readonly EnglishSkill[] = [
       const many = kind === 'a' || kind === 'those', v = verbs(many ? 'p' : 's', verb)
       return {
         text: gap(`${before} `, rest), ask: kind === 'those' ? 'Which choice fits formal, edited writing?' : FITS, key: v.key,
-        wrong: kind === 'those' ? v.wrong.map((x) => w(x.text, x.fault, `You’ll hear the singular in speech. Edited writing matches “${word}”, since all of them share the trait.`)) : v.wrong,
+        wrong: kind === 'those' ? v.wrong.map((x, i) => (i ? x : w(x.text, x.fault, `You’ll hear the singular in speech. Edited writing matches “${word}”, since all of them share the trait.`))) : v.wrong,
         why: kind === 'a' ? `“A number of” means “many”, so the verb goes with “${word}”.` : kind === 'the' ? 'The subject is “the number”, a single figure.'
           : kind === 'more' ? `“More than one” sounds like many, but the verb follows “${word}”, which is singular.` : kind === 'only' ? '“The only one” is exactly one, however many are in the group.' : `The trait belongs to the whole group, so the verb goes with “${word}”.`,
       }
@@ -162,7 +162,7 @@ export const D2: readonly EnglishSkill[] = [
       'their|The bakers changed | recipe for the winter.|bakers',
       'their|The students painted | lockers orange.|students',
       'their|The members of the band carry | own speakers.|members',
-      'their|The owners of the company sold | house to pay for it.|owners',
+      'their|The owners of the company sold | own house to pay for it.|owners',
     ],
     high: [
       'its|The airline that lost our bags mailed us | apology.|airline',
@@ -172,9 +172,9 @@ export const D2: readonly EnglishSkill[] = [
       'its|The space agency shares | photographs with anyone who asks.|agency',
       'its|The village council holds | meetings in a barn.|council',
       'its|The newspaper corrected | own headline the next day.|newspaper',
-      'their|The pilots who started the airline sold | cars to buy the first plane.|pilots',
-      'their|The violinists in the orchestra tune | instruments before the doors open.|violinists',
-      'their|The companies on this street share | parking spaces.|companies',
+      'their|The pilots who started the airline sold | own cars to buy the first plane.|pilots',
+      'their|The violinists in the orchestra tune | own instruments before the doors open.|violinists',
+      'their|The companies upstairs share | parking spaces.|companies',
       'their|Both teams wore | old shirts to the final.|teams',
     ],
     make: ([key, before, after, noun]) => ({
@@ -213,7 +213,7 @@ export const D2: readonly EnglishSkill[] = [
       'its|Each of the old houses on these streets has | own ghost story.|each|each',
       'its|Not one of the clocks in the shop has lost | key.|each|one',
       'their|Few of the paintings in the hall have kept | first frames.|both|few',
-      'their|Anyone who finds the silver key may keep | prize.|person|anyone',
+      'their|Anyone who arrives early may choose | own seat.|person|anyone',
       'their|Nobody in the front two rows could believe | eyes.|person|nobody',
       'their|The moth and the butterfly unroll | tongues to drink.|and',
       'its|Every one of the bridges on the river has | own toll.|each|every one',

@@ -4,7 +4,7 @@
 
 import { beforeAll, describe, expect, it } from 'vitest'
 import { studyDay } from '../../engine/day.ts'
-import { empty, FOLD_VERSION, fold, type Derived } from '../../engine/fold.ts'
+import { empty, fold, type Derived } from '../../engine/fold.ts'
 import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { groupOf, isFluency, isGraphPlaced } from '../../engine/subjects.ts'
 import { OIDO } from '../../gen/listening/es/index.ts'
@@ -116,7 +116,8 @@ it('hearing it again, faster or slower, is the same answer, and is kept out of t
   expect(s.at).toBe(1); expect(JSON.stringify(w.answers()[0])).not.toMatch(/heard":|slow/); expect(w.answers()[0]).not.toHaveProperty('hint')
 })
 it('is apart from every other subject, and from the day’s plan', () => {
-  expect(FOLD_VERSION).toBe(18)
+  // In no plan: the graph that plans are made from has none of them.
+  expect([...GRAPH.prereqs.keys()].filter(isEar)).toEqual([])
   for (const { screen, name, prefix } of EARS) for (const { id } of PAGES.find((x) => x.course.name === screen)!.bank.skills) {
     expect(id.startsWith(prefix)).toBe(true); expect(isEar(id)).toBe(true); expect(isPlain(id)).toBe(false); expect(isSpanish(id)).toBe(false); expect(isFluency(id)).toBe(false); expect(isGraphPlaced('hear')).toBe(false); expect(groupOf(id)).toBe('vocab'); expect(titleOf(id).startsWith(`${name}: `)).toBe(true)
   }

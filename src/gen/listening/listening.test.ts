@@ -14,6 +14,7 @@ import { OIDO } from './es/index.ts'
 import { ORECCHIO } from './it/index.ts'
 import { kindsOf, shapes, TALK, type Skill } from './kit.ts'
 import { EARS } from './listening.ts'
+import { apart } from './judge.ts'
 import { bare, TONGUES, toks } from './tongues.ts'
 
 const PAGES = [earPage('spanish-by-ear', OIDO, 'es'), earPage('italian-by-ear', ORECCHIO, 'it')] as const
@@ -86,6 +87,32 @@ describe.each(PAGES.map((p) => [p.course.name, p] as const))('%s', (_, page) => 
     })
     expect(near).toEqual([])
   })
+  it('has no two choices that run together into the same sounds: somos tres en, somos trece en', () => {
+    const { sound } = TONGUES[lang], by = (s: string) => sound(s.toLowerCase().replace(/[^\p{L}]/gu, '')).replace(/n+(?=m)/g, '').replace(/(.)\1+/g, '$1'), near: string[] = []
+    for (const s of bank.skills) for (const l of s.lines) for (const w of l.which) if (by(w) === by(l.say) && bare(w) === w && bare(l.say) === l.say) near.push(`${l.say} | ${w}`)
+    expect(by('Somos tres en el salón')).toBe(by(lang === 'es' ? 'Somos trece en el salón' : 'Somos tres enel salón')); expect(near).toEqual([])
+    // An n before m can’t be told from the m: hablen más.
+    expect(by('Hablen más')).toBe(by('Hable más'))
+  })
+  it('can’t be answered without listening, by taking the sentence most like the other two, or the one least like them', () => {
+    const words = (s: string) => s.toLowerCase().match(/\p{L}+/gu) ?? []
+    /** How far each sentence is from the others, counted in words or in letters, and how often taking the nearest or the farthest is right. */
+    const guess = (lines: readonly Skill['lines'][number][], by: 'words' | 'letters') => {
+      let near = 0, far = 0
+      for (const l of lines) {
+        const all = [l.say, ...l.which], known = [...new Set(all.flatMap(words))], short = all.map((s) => (by === 'words' ? words(s).map((w) => String.fromCharCode(97 + known.indexOf(w))).join('') : s.toLowerCase()))
+        const off = short.map((x) => short.reduce((n, y) => n + apart(x, y), 0)), least = Math.min(...off), most = Math.max(...off)
+        if (off[0] === least) near += 1 / off.filter((x) => x === least).length
+        if (off[0] === most) far += 1 / off.filter((x) => x === most).length
+      }
+      return { near: near / lines.length, far: far / lines.length }
+    }
+    const asked = (s: Skill) => s.lines.filter((l) => l.which.length), { near, far } = guess(bank.skills.flatMap(asked), 'words')
+    for (const x of [near, far]) { expect(x, `${near} and ${far}`).toBeGreaterThan(0.25); expect(x, `${near} and ${far}`).toBeLessThan(0.45) }
+    expect(guess(bank.skills.flatMap(asked), 'letters').near).toBeLessThan(0.45)
+    // Nor more than half the time in any one lesson.
+    for (const s of bank.skills) if (asked(s).length >= 7) { const g = guess(asked(s), 'words'); expect(Math.max(g.near, g.far), s.id).toBeLessThanOrEqual(0.5) }
+  })
   it('takes a talk of a fair length, a sentence at a time, with the point asked first', () => {
     const [least, most] = lang === 'es' ? [40, 90] : [30, 70]
     for (const s of bank.skills) for (const t of s.talks) {
@@ -113,7 +140,7 @@ describe.each(PAGES.map((p) => [p.course.name, p] as const))('%s', (_, page) => 
 const VERBS = `acampar=acampar inf; ajustamos=ajustar pret nosotros; alcanza=alcanzar pres él; anota=anotar do; aparece=aparecer pres él; asomó=asomar pret él; caben=caber pres ellos; calló=callar pret él; cancelamos=cancelar pret nosotros
 canceló=cancelar pret él; cansó=cansar pret él; cargar=cargar inf; cobraron=cobrar pret ellos; despedir=despedir inf; dura=durar pres él; empacado=empacar part; entregado=entregar part; equivocado=equivocar part; evitó=evitar pret él; firmar=firmar inf; firmaron=firmar pret ellos
 firme=firmar subj él; firmé=firmar pret yo; firmó=firmar pret él; funciona=funcionar pres él; imagina=imaginar pres él; imagino=imaginar pres yo; informa=informar pres él; jala=jalar do; lloró=llorar pret él; mover=mover inf; programado=programar part; resulta=resultar pres él; saludó=saludar pret él`
-const OTHERS = `abrigo abril adentro aeropuerto agosto ah ajedrez andén apenas asiento asientos atención avenida bar barrio bebé boda bolsas botón cadena calculadora campo cancha capucha centavos ciento cita clave clientes club clínica consulta costo cuaderno cuarenta cuatrocientos curso
+const OTHERS = `abrigo abril adentro aeropuerto agosto ah ajedrez andén apenas asiento asientos atención avenida bar barrio bebé boda bolsas botón cadena calculadora campaña campo cancha capucha centavos ciento cita clave clientes club clínica consulta costo cuarenta cuatrocientos curso
 dental departamento desastre destino diario diecinueve diecisiete directora doscientas doscientos dueña edificio elevador encárgate enfrente escaleras estaciones estación estimados excursión experiencia extensión exámenes familia febrero fecha festivo firma frenos fuerte
 garaje gasolinera gris herramientas hola horarios horno hospital hotel humo iglesia italiano jefe letrero letreros linterna llantas mayo metro mitad molestias nevaba nevar normales noventa nueces número ochenta oferta oficina oso osos panadería papeles paraguas pasajeros pasos patio
 pesos piezas pluma portugués precio principal propia puente puntos queso quinientas quinientos renta retraso reúnen rodilla seiscientas seiscientos selección sesenta setecientos setenta siguiente sillón siquiera sombrero taller taquilla tardo teatro tobillo tono torcí trescientos
@@ -142,6 +169,10 @@ it('asks about every verb that an accent alone tells from another word', () => {
   const off = new Set<string>()
   for (const s of OIDO.skills) for (const x of spoken(s)) for (const t of toks(x, TONGUES.es)) if (/[óé]$/.test(t.k) && t.k.length > 2 && isWord(bare(t.k)) && !TONGUES.es.pairs.has(bare(t.k)) && !/^(qué|sólo)$/.test(t.k)) off.add(t.k)
   expect([...off]).toEqual([])
+})
+it('never offers “you” for a verb that ends in n: that’s all of you, as well as they', () => {
+  const off = OIDO.skills.flatMap((s) => s.lines.flatMap((l) => (/^They\b/.test(l.en) ? l.means.filter((m) => /^You\b/.test(m)).map((m) => `${l.say} | ${m}`) : [])))
+  expect(off).toEqual([])
 })
 it('counts what’s there', () => {
   const of = (p: typeof ES) => [p.bank.units.length, p.bank.skills.length, p.bank.skills.reduce((n, s) => n + s.lines.length, 0), p.bank.skills.reduce((n, s) => n + s.talks.length, 0), p.bank.skills.reduce((n, s) => n + kindsOf(s).reduce((m, k) => m + shapes(s, k), 0), 0)]

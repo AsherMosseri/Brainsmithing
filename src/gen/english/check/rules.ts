@@ -23,7 +23,9 @@ const head = (np: string): string => {
   return (from < 0 ? w : w.slice(0, from)).at(-1) ?? ''
 }
 const verbNumber = (v: string): 1 | 2 => { const a = v.split(' ')[0]; return BE[a] ?? (/[^s]s$/.test(a) ? 1 : 2) }
-const agree = (n: 1 | 2, choice: string) => (verbNumber(choice) === n ? [] : [n === 1 ? 'verb-plural' : 'verb-singular'])
+/** "Has" and "have" lead to "grown" or "been", never to "growing" or "being". */
+const helped = (choice: string) => (/^ha(s|ve) \S+ing\b/.test(choice) ? ['verb-helper'] : [])
+const agree = (n: 1 | 2, choice: string) => [...(verbNumber(choice) === n ? [] : [n === 1 ? 'verb-plural' : 'verb-singular']), ...helped(choice)]
 const marks = (s: string) => s.replace(/[^,;:]/g, '')
 
 const joined: Rule = (b, c, a) => [...joinFaults(b, c, a)]
@@ -174,7 +176,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
     const [noun, ...v] = c.toLowerCase().split(' '), n = LATIN[noun]
     if (n === undefined) return ['false-plural']
     const want = /(three|these|both|several|two|many|those) $/i.test(b) ? 2 : 1
-    return [...(n !== want ? ['noun-number'] : []), ...(verbNumber(v.join(' ')) !== n ? [n === 1 ? 'verb-plural' : 'verb-singular'] : [])]
+    return [...(n !== want ? ['noun-number'] : []), ...agree(n, v.join(' '))]
   },
   'en.g.d10': (b, c, a) => {
     const w = words(b), object = /\b(fold|soak) $/.test(b), noun = object ? w.find((x) => /^(blankets|bulbs)$/.test(x))! : head(w.slice(0, w.findIndex((x, i) => i > 1 && /^(lost|repaired|dropped|folds|grows|have|open|guard|is|will|gets|has|cleans|begins|still|complete|can|nearest)$/.test(x))).join(' '))

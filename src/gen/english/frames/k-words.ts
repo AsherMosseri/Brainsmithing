@@ -13,36 +13,36 @@ export const K2: readonly EnglishSkill[] = [
         ['The guide gave a description of the cave.', 'The noun has to be carried.'],
       ],
     },
-    // before | the verb | the action as a noun, twice | too short or off: = changes the sense, # breaks the sentence, ~ why | after
+    // before | the verb | the action as a noun, for the question to quote | as a noun again | two more: = changes the sense, # breaks the sentence, ~ why | after
     low: [
-      'The neighbors |discussed|had a discussion about|held a discussion of|#discuss about~“Discuss” never takes “about”.| the noisy rooster.',
-      'A letter from the mayor |arrived|made its arrival|had an arrival|=left~That sends the letter the wrong way.| at noon.',
-      'The mechanic |inspected|performed an inspection of|did an inspection on|=saw~Seeing a brake isn’t the same as checking it.| all four brakes.',
-      'My sister |chose|made a choice of|made a selection of|#chosen~“Chosen” needs a helper like “has”.| the purple door.',
-      'The crew |repaired|carried out repairs to|did the repair of|=found~They found it last week. Today they fixed it.| the leak in an hour.',
-      'The tenants |complained|made a complaint|lodged a complaint|#complaints~That’s the noun, and the sentence needs a verb.| about the frozen pipes.',
-      'The report |explains|provides an explanation of|gives an explanation of|#explain~“Explain” doesn’t match one report.| why the bell rang by itself.',
-      'The new roof |reduced|led to a reduction in|caused a reduction in|=ended~The noise got smaller. It didn’t stop.| the noise from the rain.',
-      'The two maps |differ|have a difference|show a difference|#different~“Different” would need “are” before it.| in only one place.',
-      'We |measured|took measurements of|did a measurement of|=guessed~Nobody guesses a gap to the hundredth of an inch.| the gap to the hundredth of an inch.',
+      'The neighbors |discussed|had a discussion about|held a discussion of|#discuss about~“Discuss” never takes “about”.|=argued about~A discussion can be friendly.| the noisy rooster.',
+      'A letter from the mayor |arrived|made its arrival|had an arrival|=left~That sends the letter the wrong way.|#arrival~That’s the noun, and the sentence needs a verb.| at noon.',
+      'The mechanic |inspected|performed an inspection of|did an inspection on|=saw~Seeing a brake isn’t the same as checking it.|=repaired~An inspection finds what’s wrong. It doesn’t fix it.| all four brakes.',
+      'My sister |chose|made a choice of|made a selection of|#chosen~“Chosen” needs a helper like “has”.|=opened~You can open a door that somebody else chose.| the purple door.',
+      'The crew |repaired|carried out repairs to|did the repair of|=found~Finding a leak doesn’t fix it.|=worked on~You can work on a leak and never fix it.| the leak in an hour.',
+      'The tenants |complained|made a complaint|lodged a complaint|#complaints~That’s the noun, and the sentence needs a verb.|=asked~A question isn’t a complaint.| about the frozen pipes.',
+      'The report |explains|provides an explanation of|gives an explanation of|#explain~“Explain” doesn’t match one report.|=asks~A question isn’t an explanation.| why the bell rang by itself.',
+      'The new roof |reduced|led to a reduction in|caused a reduction in|=ended~The noise got smaller. It didn’t stop.|=increased~That’s the opposite.| the noise from the rain.',
+      'The two maps |differ|have a difference|show a difference|#different~“Different” would need “are” before it.|=agree~That’s the opposite.| in only one place.',
+      'We |measured|took measurements of|did a measurement of|=guessed~Nobody guesses a gap to the hundredth of an inch.|=closed~Closing a gap isn’t measuring it.| the gap to the hundredth of an inch.',
     ],
     high: [
-      'The committee |considered|gave consideration to|took into its consideration|#consideration~That’s the noun with no verb to carry it.| every name on the list, including the dog’s.',
-      'Weather balloons |failed|experienced failure|met with failure|=landed~A balloon can land without failing.| twice before the third one reached the clouds.',
-      'The biologists |investigated|conducted an investigation into|undertook an investigation of|=knew~If they knew, they wouldn’t have had to look into it.| how the frogs survive the winter.',
-      'By 1900 the railroad had |expanded|undergone expansion|achieved an expansion|#expand~After “had”, the verb needs its participle.| to the coast.',
-      'The judges |disagreed|were in disagreement|had a disagreement|#disagreement~That’s the noun, and the sentence needs a verb.| about whether a sandwich can be art.',
-      'The museum |removed|carried out the removal of|effected the removal of|=moved~“Moved” would leave it somewhere else in the museum.| the fake from its collection.',
-      'The coach |emphasized|placed emphasis on|put an emphasis upon|=mentioned~Saying it nine times is more than a mention.| one thing nine times: pass the ball.',
-      'The captain |assumed|made the assumption|was under the assumption|#assume~“Assume” doesn’t match one captain.| that the fog would lift by ten.',
-      'The sculptor |refused|issued a refusal|expressed a refusal|#refusal~That’s the noun, and the sentence needs a verb.| to explain what the statue is holding.',
-      'New evidence |suggests|offers a suggestion|gives the suggestion|=proves~One old receipt can’t prove it.| that the painter had a partner.',
+      'The committee |considered|gave consideration to|took into its consideration|#consideration~That’s the noun with no verb to carry it.|=approved~You can consider a name and still say no.| every name on the list, including the dog’s.',
+      'Weather balloons |failed|experienced failure|met with failure|=landed~A balloon can land without failing.|#failure~That’s the noun, and the sentence needs a verb.| twice before the third one reached the clouds.',
+      'The biologists |investigated|conducted an investigation into|undertook an investigation of|=knew~If they knew, they wouldn’t have had to look into it.|=explained~You can investigate something and never explain it.| how the frogs survive the winter.',
+      'By 1900 the railroad had |expanded|undergone expansion|achieved an expansion|#expand~After “had”, the verb needs its participle.|=moved~A railroad that moved would leave its old place behind.| to the coast.',
+      'The judges |disagreed|were in disagreement|had a disagreement|#disagreement~That’s the noun, and the sentence needs a verb.|=wondered~People can wonder together and still agree.| about whether a sandwich can be art.',
+      'The museum |removed|carried out the removal of|effected the removal of|=moved~“Moved” could leave it somewhere else in the museum.|=sold~A removal doesn’t mean that anyone paid for it.| the fake from its collection.',
+      'The coach |emphasized|placed emphasis on|put an emphasis upon|=mentioned~Saying it nine times is more than a mention.|#emphasis~That’s the noun, and the sentence needs a verb.| one thing nine times: pass the ball.',
+      'The captain |assumed|made the assumption|was under the assumption|#assume~“Assume” doesn’t match one captain.|=proved~What you assume hasn’t been proved.| that the fog would lift by ten.',
+      'The sculptor |refused|issued a refusal|expressed a refusal|#refusal~That’s the noun, and the sentence needs a verb.|=forgot~You can forget without saying no.| to explain what the statue is holding.',
+      'New evidence |suggests|offers a suggestion|gives the suggestion|=proves~A suggestion leaves room for doubt, and proof doesn’t.|=denies~That’s the opposite.| that the painter had a partner.',
     ],
-    make: ([before, key, a, b, short, after]) => {
-      const [text, note] = short.slice(1).split('~')
+    make: ([before, key, wordy, again, x, y, after]) => {
+      const off = (o: string) => { const [text, note] = o.slice(1).split('~'); return w(text, o.startsWith('=') ? 'lost-sense' : 'lost-grammar', note) }
       return {
-        text: gap(before, after), ask: 'Which choice puts the action in a verb?', key, why: `“${key.charAt(0).toUpperCase()}${key.slice(1)}” is the action itself, with nothing needed to carry it.`,
-        wrong: [w(a, 'noun-verb'), w(b, 'noun-verb'), short.startsWith('=') ? w(text, 'lost-sense', note) : w(text, 'lost-grammar', note)],
+        text: gap(before, after), ask: `Which choice says “${wordy}” with a single verb?`, key, why: `“${key.charAt(0).toUpperCase()}${key.slice(1)}” is the action itself, with nothing needed to carry it.`,
+        wrong: [w(again, 'noun-verb'), off(x), off(y)],
       }
     },
   },
@@ -100,7 +100,7 @@ export const K2: readonly EnglishSkill[] = [
       'You’re proud of your quiet little house. “It’s ____.”|cozy~Small, warm, and just right.|cramped~Small, and you keep hitting your elbow.|tiny~It’s only the size, with no feeling in it.|crowded~It’s about too many people.',
       'Your team planned carefully, and you’re glad. “We were ____.”|careful~It’s plain praise for taking care.|fussy~It says that the care was too much.|picky~It’s about being hard to please.|sloppy~It’s the opposite of careful.',
       'A reporter shouldn’t take sides. “The group ____ that the park is unsafe.”|says~It passes on what they said and adds nothing.|admits~It hints that they were hiding it.|whines~It makes fun of them.|proves~It says that they’re right.',
-      'You think the crowd was happy and loud. “The crowd was ____.”|lively~Loud, in a way that you enjoyed.|rowdy~It hints that someone should call for help.|wild~It could mean out of control.|silent~That’s not loud at all.',
+      'You enjoyed the crowd’s noise and energy. “The crowd was ____.”|lively~Loud, in a way that you enjoyed.|rowdy~It hints that someone should call for help.|unruly~It says that nobody could control them.|silent~That’s not loud at all.',
     ],
     high: [
       'You respect the mayor’s quick changes of plan. “The mayor is ____.”|flexible~It says that changing was wise.|wishy-washy~It says that the mayor has no spine.|inconsistent~It hints that the mayor can’t be trusted.|slippery~It hints at tricks.',
@@ -110,7 +110,7 @@ export const K2: readonly EnglishSkill[] = [
       'You want readers to trust the old way of making boats. “They use ____ tools.”|traditional~It’s an old way that has been worth keeping.|outdated~It says that they should have changed.|primitive~It hints that the people don’t know better.|modern~The tools are old.',
       'A review praises a film for being short. “It’s wonderfully ____.”|brisk~Short, with energy.|abrupt~It ends too soon.|skimpy~It hasn’t got enough in it.|endless~That’s the opposite.',
       'You’re arguing that the new rule is too strong. “The rule is ____.”|harsh~It’s strict in a way that hurts.|firm~That’s strict, and good.|clear~That’s praise.|gentle~That’s the opposite of too strong.',
-      'You want to describe someone who spoke first, without judging. “Kai ____ the group.”|spoke up in~It says what happened and no more.|took over~It says that nobody else got a chance.|bossed around~It’s a complaint.|rescued~It’s praise, and it says that the group was in trouble.',
+      'You want to say who got the meeting going, without judging. “Kai ____ the meeting.”|started~It says what happened and no more.|hijacked~It says that Kai took it away from the others.|dominated~It says that nobody else got a chance.|rescued~It’s praise, and it says that the meeting was in trouble.',
       'A history book should be fair to both armies. “The soldiers ____ at dawn.”|withdrew~It says that they left, in order.|fled~It says that they ran in fear.|slunk away~It says that they should be ashamed.|charged~They were leaving.',
       'You’re describing a clever trick that you enjoyed. “It was a ____ answer.”|witty~Clever and funny, with no harm in it.|smart-aleck~It’s clever in a way that annoys people.|sly~It hints that somebody was fooled.|dull~It’s the opposite.',
     ],
@@ -119,19 +119,19 @@ export const K2: readonly EnglishSkill[] = [
   {
     id: 'en.g.k06',
     lesson: {
-      idea: 'A thesaurus lists neighbors, not twins. “Damp” and “soaked” are both wet, by very different amounts. A glance and a stare are both looks, and one is much longer. Before you swap one in, ask how the two differ, and which side of the line you’re on.',
+      idea: 'A thesaurus lists neighbors, not twins. “Chilly” and “freezing” are both cold, by very different amounts. A glance and a stare are both looks, and one is much longer. Before you swap one in, ask how the two differ, and which side of the line you’re on.',
       pair: [
-        ['The towel is still damp.', 'Give it ten minutes.'],
-        ['The towel is soaked.', 'Give it a day.'],
+        ['The water is chilly.', 'You’ll get used to it.'],
+        ['The water is freezing.', 'You won’t go in.'],
       ],
     },
     low: [
       'One drop fell on my sleeve. My sleeve is a little ____.|damp~It’s only slightly wet.|soaked~That’s wet all the way through.|flooded~That’s for a street or a basement.|humid~That’s for air.',
-      'It wasn’t broken, only out of tune, so the technician ____ the piano.|adjusted~Small changes set it right.|rebuilt~That means taking it apart and making it again.|replaced~That gets you another piano.|cured~That’s for people and animals, or for ham.',
+      'The clock wasn’t broken, only two minutes slow, so the repairer ____ it.|adjusted~A small change set it right.|rebuilt~That means taking it apart and making it again.|replaced~That gets you another clock.|cured~That’s for people and animals, or for ham.',
       'Everybody in the country knows the bandit’s name, for bad reasons. The bandit is ____.|notorious~It’s well known for something bad.|famous~It leaves out the bad reasons.|popular~That means that people like you.|unknown~Everybody knows the name.',
       'The clerk gave back ten extra dollars that nobody had missed. The clerk is ____.|honest~Giving it back is about being fair and true.|polite~That’s about manners.|frank~That’s about saying what you think.|wealthy~That’s about having money, not giving it back.',
       'The snow fell for only a minute. It was a ____ storm.|brief~It’s about how little time it took.|tiny~That’s about size.|narrow~That’s about width.|shallow~That’s about depth.',
-      'I didn’t mean to break the cup. It was an ____.|accident~Nobody planned it.|experiment~You plan those.|attack~That’s on purpose.|emergency~That needs help right away, and it’s a cup.',
+      'The bikes bumped. Nobody was hurt, and nobody meant to do it. It was ____.|an accident~Nobody planned it.|a disaster~That’s far bigger than a bump.|a crime~That means breaking a law, and nobody meant any harm.|an injury~Nobody was hurt.',
       'We could see the whole town from the hill. It was quite a ____.|view~It’s what you see from a place.|vision~That’s your eyesight, or a dream of the future.|glimpse~That’s a quick, partial look, and you saw the whole town.|look~You take a look, and what you see is a view.',
       'The twins never fight, but on Saturday they race. They’re ____.|rivals~They try to beat each other, and may be good friends.|enemies~Enemies wish each other harm.|strangers~They’re twins.|victims~Nobody is hurt.',
       'The bus is always late, so I expected to wait. I wasn’t ____.|surprised~It’s what you feel when something isn’t expected.|amazed~That’s much stronger, and it’s for wonders.|confused~That’s when you don’t understand.|lost~That’s when you don’t know where you are.',
@@ -154,7 +154,7 @@ export const K2: readonly EnglishSkill[] = [
   {
     id: 'en.g.k10',
     lesson: {
-      idea: 'Some phrases arrive already made: “at the end of the day”, “think outside the box”. They come so easily that nobody sees them any more. Others fill space, or belong to an office. Cross one out and ask what’s missing. If nothing is, say what you saw or what you mean.',
+      idea: 'Some phrases arrive already made: “when all is said and done”, “think outside the box”. They come so easily that nobody sees them anymore. Others fill space, or belong to an office. Cross one out and ask what’s missing. If nothing is, say what you saw or what you mean.',
       pair: [
         ['Fog hid the goalposts.', 'You can see it.'],
         ['It was foggy as pea soup out there.', 'You’ve heard it.'],
@@ -193,7 +193,7 @@ export const K2: readonly EnglishSkill[] = [
       idea: 'A claim should be as strong as what’s behind it. “Proves” is a big word, and one test seldom earns it. “Suggests” and “may” leave room for what you haven’t checked. But don’t hide, either. If all forty bulbs failed, say that they failed, and leave out “somewhat”.',
       pair: [
         ['Three plants in the sun did better, so light may help.', 'Three is a start.'],
-        ['Three plants did better, which proves light is all.', 'Too much from three.'],
+        ['Three plants did better, which proves that light is all a plant needs.', 'Too much from three.'],
       ],
     },
     low: [
@@ -225,10 +225,10 @@ export const K2: readonly EnglishSkill[] = [
   {
     id: 'en.g.k12',
     lesson: {
-      idea: 'The exact word is usually the respectful one. “Two women in their forties” says more than “two girls”, and it’s true. Name the country and not just the continent. Say what someone does, not what you’d call them. When you don’t know what a person wants to be called, ask.',
+      idea: 'The exact word is usually the respectful one. “Two men in their sixties” says more than “two old guys”, and it’s true. Name the country and not just the continent. Say what someone does, not what you’d call them. When you don’t know what a person wants to be called, ask.',
       pair: [
-        ['The mask was carved in Mali.', 'A place you can find.'],
-        ['The mask is from Africa somewhere.', 'Fifty-four countries.'],
+        ['The mask was carved in Peru.', 'A place you can find.'],
+        ['The mask is from South America somewhere.', 'Twelve countries.'],
       ],
     },
     low: [
@@ -248,10 +248,10 @@ export const K2: readonly EnglishSkill[] = [
       'Sailors crossed the Pacific by reading ____.|stars, swells, and the flight of birds~It says what they knew how to do.|primitive signs~It took years to learn, and “primitive” hides that.|nature, somehow~“Somehow” gives up on finding out.|lucky guesses~Nobody finds Hawaii again and again by luck.',
       'The baskets were made by ____ in the 1890s.|Cherokee weavers~It names the nation and the skill.|Indians~It doesn’t say which nation, and many people don’t want to be called that.|a tribe~There are hundreds of nations, and this names none.|the old weavers of the forest~It sounds like a fairy tale.',
       'My chemistry teacher speaks English with a ____.|Scottish accent~It says which one.|foreign accent~Foreign to whom? Everybody has an accent.|weird accent~It only says that you aren’t used to it.|bad accent~An accent can’t be bad.',
-      'The committee hasn’t been elected yet. Send questions to its ____.|chair~It’s short, and it fits whoever is chosen.|chairman~Nobody has been chosen, so you can’t know.|chairlady~You can’t know that either.|head guy~That’s fine in a hallway, not in a letter.',
+      'The committee will elect its ____ on Monday.|chair~It’s short, and it fits whoever is chosen.|chairman~Nobody has been chosen, so you can’t know.|chairlady~You can’t know that either.|head guy~That’s fine in a hallway, not in a letter.',
       '____ spoke against the new parking plan.|Eleven shop owners~It says who, and how many.|Troublemakers~It’s your opinion of them, told as a fact.|The usual people~It hints that they always complain.|Anti-parking types~It turns eleven people into a type.',
-      'This setting makes the screen easier to read for ____.|people with low vision~It’s the plain name for it.|those who suffer~They’re reading a phone, not suffering.|the not-normal~It’s insulting, and it says nothing useful.|people who can’t see~Some can see a little, and that’s who the setting is for.',
-      'The shelter gave beds last night to forty ____.|people with nowhere to sleep~They’re people first, and it says what they needed.|bums~It’s an insult.|vagrants~It’s an old legal word that makes being poor a crime.|unfortunates~It pities them, and it says nothing exact.',
+      'This setting makes the screen easier to read for ____.|people with low vision~It’s the plain name for it.|those who suffer~They’re reading a phone, not suffering.|those with bad eyes~It’s blunt, and it makes a person’s eyes sound like a fault.|people who can’t see~Some can see a little, and that’s who the setting is for.',
+      'The shelter gave beds last night to forty ____.|people with nowhere to sleep~They’re people first, and it says what they needed.|drifters~It guesses at how they live.|vagrants~It’s an old legal word that makes being poor a crime.|unfortunates~It pities them, and it says nothing exact.',
       'The restaurant on the corner serves ____.|food from Sichuan, in China~A reader knows what kind of heat to expect.|exotic food~A billion people call it lunch.|Oriental food~It’s an old word that lumps half the world together.|strange food~It’s only strange if you’ve never had it.',
       '____ built the pyramids at Giza.|Thousands of Egyptian workers~It gives the credit to the people who earned it.|Aliens~There’s no evidence, and it takes the credit away from Egyptians.|The ancients~Egypt had three thousand years of them.|A pharaoh~One person gave the order. Thousands did the building.',
     ],

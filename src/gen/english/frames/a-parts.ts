@@ -220,7 +220,7 @@ export const A: readonly EnglishSkill[] = [
     ],
     high: [
       'The song written to calm the baby woke the whole house.|woke|written~v|calm~v|song~n', 'The ship, battered and leaking, reached the harbor to wild cheering.|reached|battered~v|leaking~v|cheering~v',
-      'Anyone hoping to see the comet needs a clear sky.|needs|hoping~v|see~v|clear~d', 'The clerk we met selling maps drew this one.|drew|met~i|selling~v|maps~n',
+      'Anyone hoping to see the comet needs a clear sky.|needs|hoping~v|see~v|clear~d', 'The clerk we met selling maps drew the big one by the door.|drew|met~i|selling~v|maps~n',
       'Climbing the tower built in 1890 takes an hour.|takes|Climbing~v|built~v|tower~n', 'The recipe that calls for dried figs fills a whole page.|fills|calls~i|dried~v|page~n',
       'Left alone, the puppy chewed the chair belonging to the mayor.|chewed|Left~v|belonging~v|chair~n', 'The statue found buried in the garden smiles at visitors.|smiles|found~v|buried~v|visitors~n',
       'The rule that nobody remembers making still stands.|stands|remembers~i|making~v|rule~n', 'A door painted to look like a bookcase hides the stairs.|hides|painted~v|look~v|stairs~n',
