@@ -87,7 +87,7 @@ export const SMALL: Unit = {
         m Did your mom let you know? | Did you visit your mom? | Is your mom coming?
         «Ayúdame a» cargar esto. = Help me carry this. # ‹Ayudar a› and then what to do.
         w Ayúdale a cargar esto. | Ayúdanos a cargar esto.
-        «Vamos a casa de» Teo. = We’re going to Teo’s house. # ‹Vamos a casa›: again three words with one a between them.
+        «Vamos a casa de» Teo. = We’re going to Teo’s house. # “Vamo-sa-casa”: the s of ‹vamos› slides onto the ‹a›. ‹A casa de› is to someone’s house.
         w Estamos en casa de Teo. | Vamos a casa con Teo.
         m We’re going home with Teo. | We’re at Teo’s house. | Teo is coming to our house.
         «Volvió a» llover anoche. = It rained again last night. # ‹Volver a› and a verb is to do it again.
@@ -120,9 +120,9 @@ export const SMALL: Unit = {
         m I finished this today. | I had to finish this today. | I want to finish this today.
         «Lo que» quiero es dormir. = What I want is to sleep. # ‹Lo que›, the thing that.
         m I want to, but I can’t sleep. | I want it before I go to sleep. | They want me to sleep.
-        «Dile que» la llamo mañana. = Tell her I’ll call tomorrow. # ‹Dile que›, tell her that, and then the message as you’d say it.
+        «Dile que» la llamo mañana. = Tell her I’ll call her tomorrow. # ‹Dile que›, tell her that. To her face it’s ‹te llamo›. Through someone else it’s ‹la llamo›.
         w Dice que la llama mañana. | Dile que te llamo mañana.
-        m Tell her to call me tomorrow. | She says she’ll call tomorrow. | I told her about tomorrow’s call.`,
+        m Tell her to call me tomorrow. | She says she’ll call her tomorrow. | I told her about tomorrow’s call.`,
     }),
     skill({
       id: 'hear.es.de-en', title: 'De, en, con',

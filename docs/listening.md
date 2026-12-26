@@ -62,14 +62,19 @@ The steps were read on the makers' own pages on December 26, 2026: Apple's iPad 
 | Typed | What happens |
 |---|---|
 | No capitals, marks or spaces that matter | Right |
+| `q` or `k` alone for `que`, `1` for `un` | Right, and how it's written |
 | An accent or a ñ left off: `manana`, `que` for `qué` | Right, and how it's written |
 | Another spelling of the same sound: b and v, ll and y, s, z and a soft c, no h, g and j before e and i | Right, and how it's written |
 | In Italian also: k for ch, ñ for gn, one letter for a double one, `lacqua` for `l'acqua` | Right, and how it's written |
 | A number as digits or in words; 8:30 or `las ocho y media`; 5:45 or `un cuarto para las seis`; 22.50 or `veintidós con cincuenta`; `$85`, `4 pm`; a phone number in any groups | Right |
+| A number in pieces: `tres cientos cincuenta`, `diez y seis`, `venti otto`, `nove mila` | Right, and how it's written |
+| `999` for `nueve con noventa y nueve`: the coins have to stand apart | A miss |
+| `sei e quarantacinque` for `sette meno un quarto`, `el uno` for `el primero`: only digits may say it another way | A miss |
 | A gap with the words around it, up to the whole line | Right |
 | `hablo` where it said `habló`: another word, and the accent is what's heard | Asked about, never counted |
-| `nono` where it said `nonno` | Asked about, never counted: the sentence settles it, not the ear |
-| All the sounds, with a word cut elsewhere or a small one swallowed: `lo sotros`, `va ir` | Let go once |
+| `nono` where it said `nonno`, `sette` where it said `sete` | Asked about, never counted: the sentence settles it, not the ear |
+| All the sounds, with a word cut elsewhere or a small one swallowed: `lo sotros`, `va ir`, `mezza ora`, `meno quarto` | Let go once |
+| `ahí` for `hay`, or the other way | Let go once |
 | One letter off in a word that isn't one | Let go once |
 | Anything else | A miss |
 
@@ -86,7 +91,9 @@ m We've already gone home. | The other one has gone home.
 
 `«…»` is the gap. `w` is what it could have said, `m` what it could have meant, and a line needs at least one of them. In reasons and ideas a word of the language stands between ‹ and ›. A talk is `@ what it is`, a sentence a line, and three questions: `? asked | right | wrong | wrong | wrong # why`.
 
-- **Two choices have to sound different.** `No sabe nada` and `no saben nada` can't be told apart, since the two n's meet. The test catches those.
+- **Two choices have to sound different.** `No sabe nada` and `no saben nada` can't be told apart, since the two n's meet. Nor can `somos tres en` and `somos trece en`. The test catches those.
+- **A Spanish verb that ends in n is also all of you,** so "You…" is never a wrong meaning for it.
+- **A hint holds for every sentence of its lesson,** and not only for the first few.
 - **Numbers are written as words,** so every voice reads them alike.
 - Phone numbers are 555-01 and two more digits, which belong to nobody.
 - An idea has 60 words at most, and a talk 40 to 90 (Italian 30 to 70).

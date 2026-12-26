@@ -9,7 +9,8 @@ import { bare, plain, TONGUES, toks, waysToRead, wordsOn, type Lang, type Tok, t
 
 /** What kind of slip it was. */
 export type Slip = 'joined' | 'small' | 'ending' | 'number' | 'word'
-type Fit = 'same' | 'accent' | 'spelling' | 'ask'
+/** `cut`: the same, with a vowel more or a small word less where two words meet. `close`: another word that sounds nearly the same. */
+type Fit = 'same' | 'accent' | 'spelling' | 'ask' | 'cut' | 'close'
 /** What was typed beside what was said. */
 export interface Heard {
   diff: Diff
@@ -19,24 +20,44 @@ export interface Heard {
   written: string[]
   /** A word that's another one without its accent, or its double letter: as typed. */
   ask: string | null
+  /** Another word that sounds nearly the same, its weight on another beat: as typed. */
+  close: string | null
   /** All the sounds are there, and the words end somewhere else. */
   split: boolean
   /** The only thing off is a letter of a word that isn't one: as typed. */
   typo: string | null
 }
 
+const marked = (s: string): boolean => /[áéíóú]/.test(s)
+/** Two numbers: the same digits, and the same said. Bills and coins stand apart, and only digits may count up to what was said as minutes to. */
+function numbers(typed: Tok, said: Tok): Fit | null {
+  if (typed.k !== said.k || (said.coins && !typed.apart) || (typed.coins && !said.apart)) return null
+  // The lessons are written in words, so what's in digits there is a way that's only taken in digits.
+  if (said.digits ? !typed.digits : typed.way !== said.way && !typed.digits) return null
+  return typed.loose ? 'cut' : typed.odd ? 'spelling' : 'same'
+}
 /** Whether two words were heard the same, and how they differ on paper. */
 function fit(typed: Tok, said: Tok, T: Tongue): Fit | null {
-  if (typed.k === said.k) return 'same'
-  if (typed.num || said.num) return null
+  if (typed.num && said.num) return numbers(typed, said)
+  if (typed.num || said.num) {
+    // 1 for a or an, and sette for sete.
+    if (typed.digits) return typed.k === '1' && /^un[oa]?$/.test(said.k) ? 'spelling' : null
+    const a = typed.as ?? typed.k, b = said.as ?? said.k
+    return T.pairs.has(bare(a)) && T.pairs.has(bare(b)) && T.sound(a) === T.sound(b) ? 'ask' : null
+  }
+  if (typed.k === said.k) return typed.odd ? 'spelling' : 'same'
   const t = bare(typed.k), s = bare(said.k)
   if (t === s) {
     if (!T.pairs.has(t) || T.lang === 'it') return 'accent'
     // Without its accent it's asked about. With one that isn't there, another word was heard.
     return typed.k === t ? 'ask' : null
   }
+  if (said.cut && /^[aeiou]$/.test(t.slice(s.length)) && t.startsWith(s)) return 'cut'
   if (T.sound(typed.k) !== T.sound(said.k)) return null
-  return T.lang === 'it' && T.pairs.has(t) ? 'ask' : 'spelling'
+  if (T.lang === 'it') return T.pairs.has(t) ? 'ask' : 'spelling'
+  if (T.close.has(typed.k) && T.close.has(said.k) && marked(typed.k) !== marked(said.k)) return 'close'
+  // Spelled some other way, the accent matters as much: yego for llegó.
+  return !T.pairs.has(s) || marked(typed.k) === marked(said.k) ? 'spelling' : marked(said.k) ? 'ask' : null
 }
 /** Letters to change, put in or take out; two side by side the wrong way round count once. */
 export function apart(a: string, b: string): number {
@@ -68,6 +89,8 @@ function align(typed: readonly Tok[], said: readonly Tok[], T: Tongue): { steps:
 }
 
 const run = (ts: readonly (Tok | null)[], T: Tongue): string => T.sound(ts.map((t) => t?.k ?? '').join(''))
+/** Where one word ends in l and the next starts with one it's one l, and not the ll of llave. */
+const runL = (ts: readonly (Tok | null)[], T: Tongue): string => T.sound(ts.map((t) => t?.k ?? '').join(' ').replace(/l l(?!l)/g, 'l').replace(/ /g, ''))
 /** The same with a letter that's said once where two words meet written once: va a ir and va ir. */
 const once = (s: string): string => s.replace(/(.)\1+/g, '$1')
 /** The same word with another end: hablaba and hablará, amico and amici. */
@@ -85,9 +108,14 @@ function compare(line: string, said: string, T: Tongue, known: ReadonlySet<strin
   const typedOff = typedWords.map(() => false), saidOff = saidWords.map(() => false), slips: Heard['slips'] = [], written: string[] = []
   const at = (t: Tok) => saidWords.slice(t.from, t.to + 1).join(' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
   const mark = (flags: boolean[], t: Tok | null) => { if (t) for (let i = t.from; i <= t.to; i++) flags[i] = true }
-  let ask: string | null = null, split = true, typo: string | null = null, typos = 0
+  let ask: string | null = null, close: string | null = null, split = true, typo: string | null = null, typos = 0
   for (let i = 0; i < steps.length;) {
     const [a, b] = steps[i], f = a && b ? fit(a, b, T) : null
+    if (f === 'cut' || f === 'close') {
+      mark(typedOff, a); mark(saidOff, b); slips.push({ kind: f === 'cut' ? 'joined' : 'word', at: at(b!) }); i++
+      if (f === 'close') { close ??= a!.k; split = false }
+      continue
+    }
     if (f) { if (f === 'ask') ask ??= a!.k; else if (f !== 'same') written.push(at(b!)); i++; continue }
     let end = i
     while (end < steps.length && !(steps[end][0] && steps[end][1] && fit(steps[end][0]!, steps[end][1]!, T))) end++
@@ -95,13 +123,14 @@ function compare(line: string, said: string, T: Tongue, known: ReadonlySet<strin
     // A word that's all there can stand beside the ones that ran together: its neighbors are looked at too.
     const wide = steps.slice(Math.max(0, i - 1), Math.min(steps.length, end + 1)), ts = block.map((x) => x[0]), ss = block.map((x) => x[1])
     i = end
+    const same = (x: readonly (Tok | null)[], y: readonly (Tok | null)[]) => once(run(x, T)) === once(run(y, T)) || (T.lang === 'es' && once(runL(x, T)) === once(runL(y, T)))
     const heard = ts.some(Boolean) && ss.some(Boolean) && run(ts, T) === run(ss, T)
     // l'acqua typed as one word is only spelling.
     if (heard && T.lang === 'it' && ss.some((x) => x && /['’]/.test(saidWords[x.from]))) { written.push(...new Set(ss.filter((x) => x !== null).map(at))); continue }
     for (const x of ts) mark(typedOff, x)
     for (const x of ss) mark(saidOff, x)
     // Only the letters matter here: a number, or the same word with its weight moved, is another matter.
-    const runs = !block.some(([t, s]) => t?.num || s?.num || (t && s && bare(t.k) === bare(s.k))) && once(run(wide.map((x) => x[0]), T)) === once(run(wide.map((x) => x[1]), T))
+    const runs = !block.some(([t, s]) => t?.num || s?.num || (t && s && (bare(t.k) === bare(s.k) || T.sound(t.k) === T.sound(s.k)))) && same(wide.map((x) => x[0]), wide.map((x) => x[1]))
     if (runs) { slips.push({ kind: 'joined', at: [...new Set((heard ? ss : wide.map((x) => x[1])).filter((x) => x !== null).map(at))].join(' ') }); continue }
     split = false
     for (const [t, s] of block) {
@@ -112,7 +141,7 @@ function compare(line: string, said: string, T: Tongue, known: ReadonlySet<strin
     }
   }
   return {
-    off, slips, written: [...new Set(written)], ask, split: slips.length > 0 && split, typo: typos === 1 && slips.length === 1 ? typo : null,
+    off, slips, written: [...new Set(written)], ask, close: slips.length === 1 ? close : null, split: slips.length > 0 && split, typo: typos === 1 && slips.length === 1 ? typo : null,
     diff: { typed: typedWords.map((w, i) => [w, typedOff[i]]), right: saidWords.map((w, i) => [w, saidOff[i]]) },
   }
 }
@@ -134,8 +163,8 @@ export function listen(p: Problem, typed: string, lang: Lang, known: ReadonlySet
   return more.off === 0 || (more.slips.length > 0 && more.off < plainly.off - 0.9) ? more : plainly
 }
 
-const ASKED: Readonly<Record<Lang, (w: string) => string>> = {
-  es: (w) => `\`${w}\` is a word of its own, and so is one spelled like it with a mark on it. Hear it again: which part is strong? If the mark belongs there, write it.`,
+const ASKED: Readonly<Record<Lang, (w: string, own: boolean) => string>> = {
+  es: (w, own) => !own ? `Hear \`${w}\` again: which part is strong? If the mark belongs there, write it.` : `\`${w}\` is a word of its own, and so is one spelled like it with a mark on it. Hear it again: which part is strong? If the mark belongs there, write it.`,
   it: (w) => `\`${w}\` is a word of its own, and so is the one with one letter doubled, or not. The sentence settles which.`,
 }
 /** Said after a first miss, so nothing in it gives a word away. */
@@ -145,9 +174,10 @@ export function judge(p: Problem, a: { typed: string; pick?: number }, lang: Lan
   if (p.options.length) return p.options[a.pick ?? -1]?.right ? { v: 'right', printed: [] } : { v: 'miss', say: [] }
   const h = listen(p, a.typed, lang, known)
   if (h.slips.length === 0) {
-    if (h.ask) return { v: 'form', say: [ASKED[lang](h.ask)] }
+    if (h.ask) return { v: 'form', say: [ASKED[lang](h.ask, TONGUES[lang].pairs.has(bare(h.ask)))] }
     return { v: 'right', printed: h.written.length ? [`Heard right. It’s written ${h.written.map((w) => `\`${w}\``).join(', ')}.`] : [] }
   }
+  if (h.close) return { v: 'slip', say: [`\`${h.close}\` sounds close, and it’s another word. Hear it again: which part is strong?`], diff: h.diff }
   if (h.split) return { v: 'slip', say: ['All the sounds are there. A word ends somewhere else, or a small one is hiding where two others meet.'], diff: h.diff }
   if (h.typo) return { v: 'slip', say: [`Check the spelling of \`${h.typo}\`.`], diff: h.diff }
   return { v: 'miss', say: [...new Set(h.slips.map((x) => SAYS[x.kind]))], diff: h.diff }

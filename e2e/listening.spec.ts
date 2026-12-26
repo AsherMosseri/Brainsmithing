@@ -14,7 +14,7 @@ import { headingOf, scan } from './helpers'
 
 const verdict = (page: Page) => page.locator('.verdict')
 const check = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)?$/ })
-const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
+const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)(\s*Enter)?$/ })
 const hear = (page: Page) => page.getByRole('button', { name: /^Hear it(\s*Enter)?$/ })
 const again = (page: Page) => page.getByRole('button', { name: /^Hear it again/ })
 const EARS = [{ screen: 'spanish-by-ear', name: 'Spanish by ear', bank: OIDO, lang: 'es' }, { screen: 'italian-by-ear', name: 'Italian by ear', bank: ORECCHIO, lang: 'it' }] as const

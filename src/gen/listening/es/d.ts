@@ -7,18 +7,18 @@ export const NUMBERS: Unit = {
   skills: [
     skill({
       id: 'hear.es.numbers', title: 'Sesenta or setenta',
-      idea: 'A few numbers are easy to mix up. ‹Sesenta›, with two s sounds, is 60. ‹Setenta›, with a t, is 70. ‹Dos› and ‹doce›, ‹tres› and ‹trece› differ at the end. In ‹sesenta y dos› the ten comes first, and the one after the ‹y›. Write the ten down as you hear it, then add the rest. Digits are fine.',
-      hint: 'Get the ten first. Then listen for what comes after the ‹y›.',
+      idea: 'A few numbers are easy to mix up. ‹Sesenta›, se-SEN-ta, is 60. ‹Setenta›, se-TEN-ta, is 70. The strong beat tells you. ‹Dos› and ‹doce›, ‹tres› and ‹trece› differ at the end. In ‹sesenta y dos› the ten comes first, and the one after the ‹y›. Write the ten down as you hear it, then add the rest. Digits are fine.',
+      hint: 'Take it from the big end: thousands, hundreds, tens, and then the rest.',
       examples: ['Tengo cuarenta y seis fotos. = I have 46 photos.', 'Hay catorce sillas. = There are 14 chairs.'],
       lines: `
-        Mi tío tiene «sesenta y dos» años. = My uncle is 62. # ‹Sesenta› has two s sounds. ‹Setenta› has a t.
+        Mi tío tiene «sesenta y dos» años. = My uncle is 62. # se-SEN-ta. ‹Setenta› is se-TEN-ta.
         w Mi tío tiene setenta y dos años. | Mi tío tiene sesenta y tres años.
         m My uncle is 72. | My uncle is 63. | My uncle is 52.
-        Faltan «setenta» kilómetros para llegar. = There are 70 kilometers to go. # ‹Setenta›, like ‹siete›, has a t.
+        Faltan «setenta» kilómetros para llegar. = There are 70 kilometers to go. # se-TEN-ta, like ‹siete›. ‹Sesenta› is se-SEN-ta.
         w Faltan sesenta kilómetros para llegar. | Faltan setecientos kilómetros para llegar.
-        Somos «trece» en el salón. = There are 13 of us in the classroom. # ‹Trece› has two beats, tre-ce. ‹Tres› has one.
-        w Somos tres en el salón. | Somos treinta en el salón.
-        m There are 3 of us in the classroom. | There are 30 of us in the classroom. | There are 12 of us in the classroom.
+        Somos «trece» primos. = There are 13 of us cousins. # ‹Trece› has two beats, tre-ce. ‹Tres› has one.
+        w Somos tres primos. | Somos treinta primos.
+        m There are 3 of us cousins. | There are 30 of us cousins. | There are 12 of us cousins.
         La casa es el número «ciento cuarenta». = The house is number 140. # ‹Ciento cuarenta›, a hundred and forty. ‹Cuatrocientos› is 400.
         w La casa es el número cuatrocientos. | La casa es el número ciento catorce.
         Caben «quinientas» personas. = It holds 500 people. # 500 is the odd one: ‹quinientos›, and ‹quinientas› with ‹personas›.
@@ -26,9 +26,9 @@ export const NUMBERS: Unit = {
         m It holds 50 people. | It holds 15 people. | It holds 550 people.
         Leí «ochenta y nueve» páginas. = I read 89 pages. # The ten is ‹ochenta›, and ‹nueve› comes after the ‹y›.
         w Leí noventa y ocho páginas. | Leí ochenta y ocho páginas.
-        El cuaderno tiene «doscientas doce» páginas. = The notebook has 212 pages. # ‹Doce› is 12 and has two beats. ‹Dos› has one.
-        w El cuaderno tiene doscientas dos páginas. | El cuaderno tiene seiscientas doce páginas.
-        m The notebook has 202 pages. | The notebook has 612 pages. | The notebook has 220 pages.
+        El libro tiene «doscientas doce» páginas. = The book has 212 pages. # ‹Doce› is 12 and has two beats. ‹Dos› has one.
+        w El libro tiene doscientas dos páginas. | El libro tiene seiscientas doce páginas.
+        m The book has 202 pages. | The book has 612 pages. | The book has 220 pages.
         Hay «dos mil» asientos en el teatro. = There are 2,000 seats in the theater. # ‹Mil› never takes an s: ‹dos mil›.
         w Hay doce mil asientos en el teatro. | Hay dos mil cien asientos en el teatro.
         Ganamos por «dieciséis» puntos. = We won by 16 points. # ‹Dieci-séis›: ten and six in one word.
@@ -75,13 +75,13 @@ export const NUMBERS: Unit = {
         w Nos vemos a las seis y cuarto. | Nos vemos a las siete y cuatro.
         m See you at 6:45. | See you at 7:04. | See you at 6:15.
         La película empieza «a las ocho y media». = The movie starts at 8:30. # ‹Y media›: and a half.
-        w La película empieza a las ocho y diez. | La película empieza a las ocho menos diez.
-        El último tren sale «a la una». = The last train leaves at one. # ‹La una› has ‹la›, and the a’s run together: “alauna.”
+        w La película empieza a las ocho y diez. | La película empieza a las ocho y veinte.
+        El último tren sale «a la una». = The last train leaves at one. # ‹La una› has ‹la›, and the words run together: “alauna.”
         w El último tren sale a las once. | El último tren sale a las nueve.
         m The last train leaves at eleven. | The last train leaves at nine. | The last train is an hour late.
         Son «las doce y veinte». = It’s 12:20. # ‹Doce› has two beats: do-ce.
-        w Son las dos y veinte. | Son las doce y treinta.
-        m It’s 2:20. | It’s 12:30. | It’s 11:40.
+        w Son las diez y veinte. | Son las doce y treinta.
+        m It’s 10:20. | It’s 12:30. | It’s 11:40.
         Falta «un cuarto para las seis». = It’s 5:45. # A quarter is missing until six, so it isn’t six yet.
         & 5:45
         w Falta un cuarto para las siete. | Falta un cuarto para las dos.
@@ -93,9 +93,10 @@ export const NUMBERS: Unit = {
         Te llamo «como a las tres». = I’ll call you around three. # ‹Como a las›, about at, makes it loose.
         w Te llamo como a las seis. | Te llamo antes de las tres.
         m I’ll call you at exactly three. | I’ll call you three times. | I’ll call you before three.
-        Hoy cenamos «a las nueve menos diez». = We ate dinner at 8:50 today. # ‹Menos diez› takes ten minutes away from nine.
-        w Hoy cenamos a las nueve y diez. | Hoy cenamos a las once menos diez.
-        m We ate dinner at 9:10 today. | We ate dinner at 10:50 today. | We ate dinner at 9:00 today.`,
+        Son «diez para las nueve». = It’s 8:50. # Ten minutes to go until nine.
+        & 8:50
+        w Son las nueve y diez. | Son diez para las once.
+        m It’s 9:10. | It’s 10:50. | It’s 9:00.`,
     }),
     skill({
       id: 'hear.es.dates', title: 'What day?',

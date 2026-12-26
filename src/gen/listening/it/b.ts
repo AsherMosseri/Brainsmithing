@@ -7,9 +7,9 @@ export const WORDS: Unit = {
   skills: [
     skill({
       id: 'hear.it.articles', title: 'Il, lo, la, l’',
-      idea: 'Spanish has ‹el› and ‹la›. Italian has ‹il›, and ‹lo› before z or s with a consonant: ‹lo studente›. It has ‹la› too. Before a vowel, both turn into ‹l’› and stick: ‹l’amico› is one word to the ear. For more than one: ‹i›, ‹gli›, ‹le›. They’re short and come first, so be ready before the sentence starts.',
+      idea: 'Spanish has ‹el› and ‹la›. Italian has ‹il›, and ‹lo› before z or s with a consonant: ‹lo studente›. It has ‹la› too. Before a vowel, ‹lo› and ‹la› turn into ‹l’› and stick: ‹l’amico› is one word to the ear. For more than one: ‹i›, ‹gli›, ‹le›. They’re short and come first, so be ready before the sentence starts.',
       hint: 'If a word seems to start with l, that l may be a “the.”',
-      examples: ['L’albero è verde. = The tree is green.', 'Lo sport mi piace. = I like sports.'],
+      examples: ['L’albero è verde. = The tree is green.', 'Mi piace lo sport. = I like sports.'],
       lines: `
         «L’amico» di Paolo è simpatico. = Paolo’s friend is nice. # ‹L’amico›, “lamico”: ‹lo› and ‹amico›, run together.
         w Gli amici di Paolo sono simpatici. | L’amica di Paolo è simpatica.
@@ -38,7 +38,7 @@ export const WORDS: Unit = {
     skill({
       id: 'hear.it.joined', title: 'Nel, al, del, dal',
       idea: 'Spanish joins ‹al› and ‹del›. Italian joins nearly all of them: ‹in› and ‹il› make ‹nel›, ‹su› and ‹la› make ‹sulla›. The rest of the word is “the.” ‹Al› is to or at. ‹Dal› is from. ‹Del› is of, or some. ‹Nel› is in, and ‹sul› is on. One letter sends you the other way.',
-      hint: 'Listen to the first letter: n is in, s is on, d is of or from.',
+      hint: 'Listen to the first letter: n is in, s is on, a is to, d is of or from.',
       examples: ['Vado al mare. = I’m going to the sea.', 'Vengo dal mare. = I’m coming from the sea.'],
       lines: `
         Il gatto dorme «sul» divano. = The cat sleeps on the couch. # ‹Su› and ‹il›: ‹sul›, on the.
@@ -67,8 +67,8 @@ export const WORDS: Unit = {
     }),
     skill({
       id: 'hear.it.be-have', title: 'È, ho, hai, ha',
-      idea: 'The two verbs you hear most are one beat long. ‹Ho›, I have. ‹Hai›, you have. ‹Ha›, he or she has. The h is never heard. ‹È› is is, and ‹sei› is you are. ‹È›, is, and ‹e›, and, sound nearly alike. What comes next settles it: after ‹è› there’s something being said about someone.',
-      hint: 'A thing after it means having. A description means being.',
+      idea: 'The two verbs you hear most are mostly one beat long. ‹Ho›, I have. ‹Hai›, you have. ‹Ha›, he or she has. The h is never heard. ‹È› is is, and ‹sei› is you are. ‹È›, is, and ‹e›, and, sound nearly alike. ‹E› joins two things. ‹È› tells you about one.',
+      hint: 'Listen to the vowel: ‹o› is I have, ‹a› is he or she has, and ‹è› is is.',
       examples: ['Ha un cane. = He or she has a dog.', 'È un cane. = It’s a dog.'],
       lines: `
         «Ho» una sorella a Milano. = I have a sister in Milan. # ‹Ho›, just “o”: I have.
@@ -76,7 +76,7 @@ export const WORDS: Unit = {
         m He or she has a sister in Milan. | They have a sister in Milan. | I had a sister in Milan.
         «Hai» una penna rossa? = Do you have a red pen? # ‹Hai›, “eye”: you have.
         w Ha una penna rossa? | Hai una penna nera?
-        «È» stanca e ha fame. = She’s tired and hungry. # First ‹è›, is, then ‹e›, and, and then ‹ha›. Italian has hunger, as Spanish does.
+        «È stanca» e ha fame. = She’s tired and hungry. # First ‹è›, is, then ‹e›, and, and then ‹ha›. Italian has hunger, as Spanish does.
         w È stanco e ha fame. | È stanca, ma non ha fame.
         m She’s tired, but she isn’t hungry. | I’m tired and hungry. | They’re tired and hungry.
         «Sei» in cucina? = Are you in the kitchen? # ‹Sei› is you are. It’s also six, which wouldn’t fit.
@@ -87,7 +87,7 @@ export const WORDS: Unit = {
         «Siamo» in ritardo. = We’re late. # ‹Siamo›, we are.
         w Sono in ritardo. | Siete in ritardo.
         m I’m late. | You’re all late. | We’re early.
-        Quanti anni «ha» tuo nonno? = How old is your grandfather? # Italian counts the years someone has, like ‹tener› in Spanish.
+        «Quanti anni ha» tuo nonno? = How old is your grandfather? # Italian counts the years someone has, like ‹tener› in Spanish.
         w Quanti anni hanno i tuoi nonni? | Quanti nipoti ha tuo nonno?
         «C’è» un problema con la luce. = There’s a problem with the light. # ‹C’è›, “cheh,” is there is. ‹Ci sono› is there are.
         w Ci sono problemi con la luce. | C’era un problema con la luce.
@@ -114,7 +114,7 @@ export const WORDS: Unit = {
         Ho «le mani» fredde. = My hands are cold. # ‹Mano› is odd: ‹la mano›, ‹le mani›.
         w Ho la mano fredda. | Ho i piedi freddi.
         m My hand is cold. | My feet are cold. | My hands hurt.
-        «I ristoranti» sono pieni stasera. = The restaurants are full tonight. # ‹Ristorante› ends in e, so more than one end in i.
+        «I ristoranti» sono pieni stasera. = The restaurants are full tonight. # ‹Ristorante› ends in e, so its plural ends in i.
         w Il ristorante è pieno stasera. | I ristoranti sono chiusi stasera.
         «Le lezioni» cominciano lunedì. = Classes start Monday. # ‹Lezione›, ‹lezioni›, but still ‹le›.
         w La lezione comincia lunedì. | Le lezioni finiscono lunedì.
@@ -128,7 +128,7 @@ export const WORDS: Unit = {
     skill({
       id: 'hear.it.who', title: 'Parlo, parli, parla',
       idea: 'As in Spanish, the ending says who, and nobody says it twice. ‹-o› is I. ‹-i› is you, where Spanish has an s. ‹-a› or ‹-e› is he or she. ‹-iamo› is we, and ‹-ano› or ‹-ono› is they. In ‹parlano› the weight stays at the front: PAR-la-no. So its ending is the quietest of all.',
-      hint: 'Listen for the last vowel: o is I, and i is you.',
+      hint: 'Listen to the whole end: ‹-o› alone is I, ‹-i› you, ‹-iamo› we, ‹-te› all of you, and ‹-no› they.',
       examples: ['Canti bene. = You sing well.', 'Cantano bene. = They sing well.'],
       lines: `
         «Abito» vicino al mare. = I live near the sea. # A-bi-to, with the weight on the A. The o is I.

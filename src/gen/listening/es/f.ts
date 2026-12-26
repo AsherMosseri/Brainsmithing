@@ -48,7 +48,7 @@ export const TALKS: Unit = {
         Una cadena nueva cuesta doscientos ochenta pesos.
         Si quiere que la cambiemos, la bici estaría lista mañana.
         Si no, puede pasar por ella hoy mismo. Cerramos a las siete.
-        ? Why did the shop call? | It’s ready, but there’s a question about the chain | It will take another week | They can’t fix it | It was ready days ago, and nobody came # ‹Ya está lista›, and then ‹un problema con la cadena›.
+        ? What does the shop want? | A decision about the chain | Payment before seven | More time for the brakes | The bike picked up by noon # They didn’t want to change the chain ‹sin preguntarle›.
         ? What have they already done? | Changed the tires and adjusted the brakes | Changed the chain and the tires | Changed the brakes and the chain | Only looked it over # ‹Cambiamos las dos llantas y ajustamos los frenos.›
         ? If the answer is yes, when will it be ready? | Tomorrow | Today at seven | In two days | Next week # ‹Si quiere que la cambiemos, la bici estaría lista mañana.›`,
     }),
@@ -96,7 +96,7 @@ export const TALKS: Unit = {
         La primera puerta es la sala de maestros. No es ahí.
         La oficina es la puerta roja, a mano izquierda.
         Toque antes de entrar, porque la directora tiene visitas.
-        ? Where is the person going? | To the principal’s office | To the teachers’ room | To visit a class | To fix the elevator # ‹La oficina de la directora›, from the first line on.
+        ? Where is the person going? | To the principal’s office | To the teachers’ room | To a classroom | To the front door # ‹La oficina de la directora›, from the first line on.
         ? Why the stairs? | The elevator isn’t working | They’re closer | The elevator is for teachers | It’s only one floor # ‹Porque el elevador no funciona.›
         ? What should the person do at the red door? | Knock | Go right in | Go on to the next one | Ring and wait outside # ‹Toque antes de entrar.› ‹Tocar› is to knock.`,
     }),
@@ -121,7 +121,7 @@ export const TALKS: Unit = {
         Entonces vamos a jugar en la escuela de mi primo, a las cuatro.
         Lleva agua, porque ahí no venden nada.
         Ah, y avísale a Teo, que no tiene mi número nuevo.
-        ? What’s changed about the game? | The place and the time | The day | Only the time | There won’t be one # From the park at ten to a school at four. It’s still Saturday.
+        ? What’s changed about the game? | The place and the time | The day and the time | Only the time | Only the place # From the park at ten to a school at four. It’s still Saturday.
         ? Why did it change? | The court is taken all morning | The park is closed on Saturday | It’s going to rain | Nobody wants to get up early # ‹La cancha está ocupada toda la mañana.›
         ? What does the listener have to do? | Bring water and tell Teo | Bring a ball and tell Teo | Buy water at the school | Give Teo a new phone number # ‹Lleva agua›, and ‹avísale a Teo›.
 
@@ -138,11 +138,11 @@ export const TALKS: Unit = {
         @ A teacher to the class
         Buenas tardes a todos.
         La excursión al volcán era este viernes, pero el camino está cerrado por la lluvia.
-        No la cancelamos: la pasamos al viernes que viene.
+        No la cancelamos: la pasamos al viernes de la próxima semana.
         El permiso que ya firmaron sirve igual. No hay que firmar otro.
         Este viernes hay clases normales, así que traigan sus libros.
         La salida sigue siendo a las seis y media de la mañana.
-        ? What’s happened to the trip? | It’s a week later | It’s off | It’s going somewhere else | It’s leaving later in the day # ‹No la cancelamos: la pasamos al viernes que viene.›
+        ? What’s happened to the trip? | It’s a week later | It’s off | It’s going somewhere else | It’s leaving later in the day # ‹La pasamos al viernes de la próxima semana.›
         ? What about the permission slips? | The signed ones still work | Everyone needs a new one | They’re due this Friday | Only some were signed # ‹El permiso que ya firmaron sirve igual.›
         ? What happens this Friday? | Regular classes | The trip | No school | A meeting about the trip # ‹Este viernes hay clases normales.›`,
     }),
@@ -167,7 +167,7 @@ export const TALKS: Unit = {
         También cambió de andén: ahora sale del andén seis, y no del dos.
         Los pasajeros que prefieran no esperar pueden cambiar su boleto sin costo en la taquilla.
         Les pedimos una disculpa por las molestias.
-        ? What’s the news? | A train is late and leaves from another platform | A train isn’t running today | A train is leaving early | A train is about to leave # ‹Con cuarenta minutos de retraso›, and ‹cambió de andén›.
+        ? What’s the news? | A train is late and leaves from another platform | A train is early and leaves from platform two | A train isn’t running, and tickets are refunded | A train is full, and another one is coming # ‹Con cuarenta minutos de retraso›, and ‹cambió de andén›.
         ? Which platform is it now? | Six | Two | Three | Seven # ‹Ahora sale del andén seis, y no del dos.›
         ? What can people do if they don’t want to wait? | Change their ticket for free | Get their money back | Pay a little and change their ticket | Take the bus # ‹Pueden cambiar su boleto sin costo.›
 
@@ -215,7 +215,7 @@ export const TALKS: Unit = {
         Una noche, mi papá oyó un ruido en el garaje.
         Abrió la puerta, y ahí estaba la gata, dormida en una caja de herramientas.
         Mi vecina se rio tanto que lloró.
-        ? How did it end? | The cat turned up in the garage next door | Someone called about the signs | The cat came home by herself | The neighbor got another cat # ‹Ahí estaba la gata›, in the speaker’s own garage.
+        ? How did it end? | The cat turned up in the speaker’s garage | Someone called about the signs | The cat came home by herself | The neighbor got another cat # The noise was ‹en el garaje›, and ‹ahí estaba la gata›.
         ? Who found the cat? | The speaker’s dad | The neighbor | The speaker | Someone from a store # ‹Mi papá oyó un ruido›, and ‹abrió la puerta›.
         ? What did the neighbor do? | Laughed so hard that the tears came | Got angry at everyone | Said nothing at all | Cried, because it was too late # ‹Se rio tanto que lloró.›
 
@@ -232,7 +232,7 @@ export const TALKS: Unit = {
 
         @ A story
         Un verano fuimos a acampar cerca de un lago.
-        La primera noche oímos pasos afuera de la tienda.
+        La primera noche oímos pasos afuera de la casa de campaña.
         Nadie quería salir. Mi hermano decía que era un oso.
         Por fin, mi mamá prendió la linterna y se asomó.
         Era una vaca, y se estaba comiendo nuestro pan.

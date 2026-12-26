@@ -8,7 +8,7 @@ export const SENTENCES: Unit = {
     skill({
       id: 'hear.es.questions', title: 'Which question was it?',
       idea: 'The first word tells you what kind of answer to have ready. ‹¿Quién?› wants a person, and ‹¿cuándo?› a time. ‹¿Cuándo?› and ‹¿cuánto?› differ by one sound: when, and how much. A small word can stand first and change it: ‹¿de quién?› is whose, and ‹¿con quién?› is who with. With no such word, it’s a yes or a no.',
-      hint: 'Hold on to the very first word. It says what’s wanted.',
+      hint: 'Find the question word. A small one may stand in front: ‹de quién› is whose.',
       examples: ['¿Adónde vas? = Where are you going?', '¿De dónde vienes? = Where are you coming from?'],
       lines: `
         ¿«Cuándo» vas a pagar? = When are you going to pay? # ‹Cuándo›, with n and d, is when. ‹Cuánto›, with n and t, is how much.
@@ -22,18 +22,18 @@ export const SENTENCES: Unit = {
         ¿«Por dónde» se sale? = Which way is out? # ‹Por dónde› asks for the way, not just the place.
         w ¿Por dónde se sube? | ¿A dónde se sale?
         m What time do we leave? | Who’s leaving? | Which way is up?
-        ¿«Cuál» te quedó mejor? = Which one fit you better? # ‹Quedar›, with ‹me› or ‹te›, is to fit.
-        w ¿Cuándo te quedó mejor? | ¿Cuál te gustó más?
-        m When did it fit you better? | Which one did you leave there? | Which one did you like best?
+        ¿«Cuál» te queda mejor? = Which one fits you better? # ‹Quedar›, with ‹me› or ‹te›, is to fit, or to suit.
+        w ¿Cuándo te queda mejor? | ¿Cuál te gusta más?
+        m When is better for you? | Which one did you leave there? | Which one do you like best?
         ¿«Desde cuándo» estudias italiano? = How long have you been studying Italian? # Since when? And then the verb, in the present.
-        w ¿Dónde estudias italiano? | ¿Cuánto estudias italiano?
+        w ¿Dónde estudias italiano? | ¿Cuándo estudias italiano?
         m Where do you study Italian? | When do you start Italian? | How much Italian do you study?
         ¿«A qué hora» cierra la biblioteca? = What time does the library close? # ‹A qué hora› and ‹ahora› start the same way. One goes on.
         w ¿Ahora cierra la biblioteca? | ¿A qué hora abre la biblioteca?
         ¿«Cuántos» van a venir? = How many are coming? # The s of ‹cuántos› says it’s people, not an amount.
         w ¿Quiénes van a venir? | ¿Cuándo van a venir?
         ¿«Para qué» sirve este botón? = What’s this button for? # ‹Para qué›, what for. ‹Por qué› asks for the reason.
-        w ¿Por qué sirve este botón? | ¿Para quién es este botón?
+        w ¿Para qué sirve ese botón? | ¿Para quién es este botón?
         m Why doesn’t this button work? | Who pressed this button? | Who’s this button for?`,
     }),
     skill({
@@ -70,17 +70,17 @@ export const SENTENCES: Unit = {
     }),
     skill({
       id: 'hear.es.halves', title: 'Two halves and a hinge',
-      idea: 'A long sentence is mostly two short ones with a hinge between them: ‹porque›, ‹pero›, ‹así que›, ‹aunque›, ‹si›, ‹cuando›. The hinge says how the halves fit. After ‹pero› comes a surprise, and after ‹así que› what came of it. Let the first half go by, catch the hinge, and the second half is easier to guess.',
-      hint: 'Find the word in the middle that joins the two halves.',
+      idea: 'A long sentence is mostly two short ones with a hinge: ‹porque›, ‹pero›, ‹así que›, ‹aunque›, ‹si›, ‹cuando›. The hinge says how the halves fit. After ‹pero› comes a surprise, and after ‹así que› what came of it. Let the first half go by, catch the hinge, and the second half is easier to guess.',
+      hint: 'Find the word that joins the two halves. It may come first.',
       examples: ['Es caro, pero dura mucho. = It’s expensive, but it lasts a long time.', 'Si llueve, nos quedamos. = If it rains, we’ll stay.'],
       lines: `
         No fui a la práctica «porque me dolía» el tobillo. = I didn’t go to practice because my ankle hurt. # ‹Porque› gives the reason.
-        w No fui a la práctica, pero me dolía el tobillo. | No fui a la práctica porque me torcí el tobillo.
+        w No fui a la práctica porque me dolía el estómago. | No fui a la práctica porque me torcí el tobillo.
         m I went to practice, but my ankle hurt. | I hurt my ankle at practice. | I’m not going to practice, because my ankle hurts.
         Quería salir, «pero llovía» mucho. = I wanted to go out, but it was raining hard. # ‹Pero› turns against the first half.
         w Quería salir porque llovía mucho. | Quería salir, pero llueve mucho.
         Se fue la luz, «así que cenamos» con velas. = The power went out, so we ate dinner by candlelight. # ‹Se fue la luz›, the light left, is how a power cut is said.
-        w Se fue la luz, así que cenamos sin velas. | Se fue la luz cuando cenamos con velas.
+        w Se fue la luz, así que cenamos con los vecinos. | Se fue la luz cuando cenamos con velas.
         m We put out the light because we like candles. | The power went out after dinner. | We had no candles, so we went out to eat.
         «Aunque es» pequeño, es muy fuerte. = Even though it’s small, it’s very strong. # ‹Aunque›: the first half doesn’t stop the second.
         w Como es pequeño, no es muy fuerte. | Aunque es pequeña, es muy fuerte.

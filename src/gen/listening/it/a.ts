@@ -12,13 +12,13 @@ export const SOUNDS: Unit = {
       examples: ['Chi è? = Who is it?', 'La cena è pronta. = Dinner is ready.'],
       lines: `
         «Chi» viene a cena? = Who’s coming to dinner? # A k sound before i: ‹chi›. Then ‹cena› starts with the soft one.
-        w Chi viene a scuola? | Che cosa c’è a cena?
+        w Chi viene a scuola? | Che cosa c’è per cena?
         m What’s for dinner? | When are you coming to dinner? | Are you coming to dinner?
         La «chiave» è sul tavolo. = The key is on the table. # “KYA-ve,” like Spanish ‹llave› with a k in front.
         w Le chiavi sono sul tavolo. | La chitarra è sul tavolo.
         m The keys are on the table. | The guitar is on the table. | The key is under the table.
-        C’è una luce in «cucina». = There’s a light on in the kitchen. # ‹Cu› is hard, and ‹ci› is soft: ku-CHEE-na.
-        w C’è una luce in cantina. | C’è una donna in cucina.
+        C’è una luce accesa in «cucina». = There’s a light on in the kitchen. # ‹Cu› is hard, and ‹ci› is soft: ku-CHEE-na.
+        w C’è una luce accesa in cantina. | C’è una donna in cucina.
         «Che» cosa mangi? = What are you eating? # ‹Che› has a k, as ‹que› does in Spanish.
         w Che cosa mangia? | Con chi mangi?
         Vorrei un «gelato» al pistacchio. = I’d like a pistachio ice cream. # ‹Ge› is soft, as in “gem.” ‹-cchio› is hard, with an h.
@@ -58,7 +58,7 @@ export const SOUNDS: Unit = {
         Compro i «biglietti» alla stazione. = I’m buying the tickets at the station. # ‹Bi-glie-tti›.
         w Compro il biglietto alla stazione. | Compro i biscotti alla stazione.
         «Voglio» dormire ancora un po’. = I want to sleep a little longer. # ‹Voglio›, I want.
-        w Vuole dormire ancora un po’. | Voglio dormire ancora con te.
+        w Vuole dormire ancora un po’. | Voglio dormire ancora un’ora.
         A «giugno» finisce la scuola. = School ends in June. # ‹Giugno›, June, has ‹gn›. ‹Luglio›, July, has ‹gli›.
         w A luglio finisce la scuola. | A giugno comincia la scuola.
         m School ends in July. | School starts in June. | School ends at one.
@@ -69,7 +69,7 @@ export const SOUNDS: Unit = {
       id: 'hear.it.sc', title: 'Pesce, pesche',
       idea: 'Before i or e, ‹sc› is “sh”: ‹pesce›, ‹uscita›. With an h it’s “sk”: ‹pesche›, ‹schiena›. Before a, o and u it’s “sk” too: ‹scuola›. One letter changes lunch: ‹pesce› is fish, and ‹pesche› are peaches. To write “sh” before a, o or u, put in an i that isn’t heard: ‹sciarpa›.',
       hint: '“Sh” is ‹sc› before i or e. “Sk” there needs an h.',
-      examples: ['Lo sci mi piace. = I like skiing.', 'La scuola è aperta. = The school is open.'],
+      examples: ['Mi piace lo sci. = I like skiing.', 'La scuola è aperta. = The school is open.'],
       lines: `
         Oggi c’è «pesce» per cena. = There’s fish for dinner today. # “PEH-sheh.”
         w Oggi ci sono pesche per cena. | Oggi c’è pasta per cena.
@@ -115,7 +115,7 @@ export const SOUNDS: Unit = {
         Una «ragazza» chiede aiuto. = A girl is asking for help. # “ra-GAT-tsa.” The a’s say it’s a girl.
         w Un ragazzo chiede aiuto. | Una ragazza chiede scusa.
         m A boy is asking for help. | A girl is saying sorry. | A girl is helping.
-        Abbiamo «mezz’ora» di pausa. = We have a half-hour break. # ‹Mezza ora›, run together: “med-ZO-ra.”
+        Abbiamo «mezz’ora» di pausa. = We have a half-hour break. # ‹Mezza ora›, run together: “med-DZO-ra.”
         w Abbiamo un’ora di pausa. | Avete mezz’ora di pausa.
         m We have an hour’s break. | We have a break at half past. | You have a half-hour break.
         Lo «zaino» è pesante. = The backpack is heavy. # ‹Zaino› often starts with “dz.”
@@ -140,12 +140,12 @@ export const SOUNDS: Unit = {
         Questo anello è troppo «caro». = This ring is too expensive. # ‹Caro› is expensive, or dear. A ‹carro› is a cart.
         w Questo anello è troppo grande. | Quest’anno è troppo caro.
         m This ring is too big. | This ring is very dear to me. | This year is too expensive.
-        Il contadino tira un «carro». = The farmer is pulling a cart. # It can be pulled, so it’s a ‹carro›.
-        m The farmer buys an expensive thing. | The farmer drives a tractor. | The farmer pushes a car.
+        Il cavallo tira un «carro». = The horse is pulling a cart. # It can be pulled, so it’s a ‹carro›.
+        m The horse is very expensive. | The horse is behind the cart. | The horse is pushing a car.
         Ho «sete», vorrei dell’acqua. = I’m thirsty. I’d like some water. # Water goes with ‹sete›, thirst. ‹Sette› is seven.
         w Ho fame, vorrei del pane. | Ha sete, vorrebbe dell’acqua.
-        In una settimana ci sono «sette» giorni. = There are seven days in a week. # Days are counted: ‹sette›.
-        w In una settimana ci sono cinque giorni di scuola. | In due settimane ci sono quattordici giorni.
+        Torno tra «sette» giorni. = I’ll be back in seven days. # Days are counted: ‹sette›.
+        w Torno tra sei giorni. | Torno tra diciassette giorni.
         Ho i «capelli» corti. = I have short hair. # Short goes with hair, ‹capelli›. ‹Cappelli› are hats.
         w Ho i capelli lunghi. | Ha i capelli corti.
         m I have long hair. | I have small hats. | He or she has short hair.

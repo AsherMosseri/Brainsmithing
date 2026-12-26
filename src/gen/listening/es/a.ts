@@ -19,7 +19,7 @@ export const TOGETHER: Unit = {
         «Mis hermanas» estudian en Bogotá. = My sisters study in Bogotá. # The h is silent, so the s of ‹mis› slides right past it.
         w Mi hermana estudia en Bogotá. | Mis hermanos estudian en Bogotá.
         m My sister studies in Bogotá. | My brothers study in Bogotá. | My sisters used to study in Bogotá.
-        Pon «los huevos» en el refrigerador. = Put the eggs in the refrigerator. # ‹Los huevos› can sound like ‹los nuevos›. The h is silent, and the n would be yours to hear.
+        Pon «los huevos» en el refrigerador. = Put the eggs in the refrigerator. # “Lo-suevos.” The h is silent, so the s slides over. For ‹los nuevos› you’d hear an n.
         w Pon los nuevos en el refrigerador. | Pon el huevo en el refrigerador.
         ¿«Quieres agua» o jugo? = Do you want water or juice? # “Quiere-sagua”: the s belongs to ‹quieres›.
         w ¿Quieren agua o jugo? | ¿Quiere agua o jugo?
@@ -73,16 +73,16 @@ export const TOGETHER: Unit = {
         «Lo hice» en cinco minutos. = I did it in five minutes. # “Loice.” The end of the verb says who: ‹hice›, I did.
         w Lo hizo en cinco minutos. | Los hice en cinco minutos.
         m He or she did it in five minutes. | I’ll do it in five minutes. | I did them in five minutes.
-        «Te espero» aquí afuera. = I’ll wait for you out here. # “Tespero.” The e’s join up.
+        «Te espero» aquí afuera. = I’ll wait for you out here. # “Tespero.” Here the two e’s are one.
         w Te esperó aquí afuera. | Lo espero aquí afuera.
         ¿«Qué hora es» en Lima? = What time is it in Lima? # “Keoraes.” Three words, and nothing between them.
         w ¿Qué hora era en Lima? | ¿A qué hora es en Lima?
         «No ha empezado» la película. = The movie hasn’t started. # ‹No ha em-›: o, a and e, in one glide.
         w Ya ha empezado la película. | No empezó la película.
         m The movie has already started. | The movie isn’t over yet. | They didn’t like the movie.
-        «Se me olvidó» el paraguas en el taxi. = I forgot my umbrella in the taxi. # “Semeolvidó.” Two small words, then the verb.
+        «Se me olvidó» el paraguas en el taxi. = I left my umbrella in the taxi. # “Semeolvidó.” Two small words, then the verb.
         w Se te olvidó el paraguas en el taxi. | Se le olvidó el paraguas en el taxi.
-        m I found an umbrella in the taxi. | You forgot your umbrella in the taxi. | I don’t need an umbrella in the taxi.
+        m I found an umbrella in the taxi. | You left your umbrella in the taxi. | I don’t need an umbrella in the taxi.
         Mi vecina «toca el» piano muy bien. = My neighbor plays the piano very well. # “Tocael.” The a of the verb runs into ‹el›.
         w Mi vecino toca el piano muy bien. | Mi vecina tocaba el piano muy bien.
         «Todo el mundo» lo sabe. = Everyone knows it. # “Todoelmundo” is said as one word, and it means everyone.
@@ -133,7 +133,7 @@ export const TOGETHER: Unit = {
         m I had plenty of time. | They wouldn’t tell me the time. | This isn’t the right time.
         ¿«Cómo que no» hay clases? = What do you mean, there’s no school? # ‹¿Cómo que…?› takes what was just said and doubts it.
         m How many classes are there? | When do classes start? | What are the classes like?
-        «Lo que pasa es que» no traje dinero. = The thing is, I didn’t bring any money. # ‹Lo que pasa es que›, what’s happening is that: six words to get ready to explain.
+        «Lo que pasa es que» no traje dinero. = The thing is, I didn’t bring any money. # ‹Lo que pasa es que›, what’s happening is that: five words to get ready to explain.
         m What happened to my money? | I brought money, just in case. | That’s what happens without money.
         «A lo mejor» llegan tarde. = They might get here late. # ‹A lo mejor› has the word for “better” in it, and only means maybe.
         m They’d better not be late. | The best ones get here late. | They always get here late.
