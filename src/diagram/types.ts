@@ -116,6 +116,11 @@ export interface Figure {
   arcs?: [from: string, to: string, text: string][]
   /** The words call every angle by three letters, where one could be taken for a shape's corner. */
   letters?: true
+  /** A compass's marks: the place its point stood, how wide it was, and where the arc starts and ends, in degrees counterclockwise from the right. `of` says what they are. */
+  swings?: [center: string, r: number, from: number, to: number][]
+  /** Places drawn as a dot, such as points along a line; and ends drawn as an arrow, 'AB' at B, where a line or a ray goes on. `of` says both. */
+  dots?: string
+  tips?: string[]
 }
 
 /** Numbers in rows, one under another. */
@@ -277,6 +282,44 @@ export type ChanceDiagram = Scatter | Counts | Tree | Bell | Venn | Spinner | Ta
 /** A network: named places, wherever they're drawn, and the lines between them. Each line is its two ends, "AB", then its number ('' for none), then whether it's drawn thick. */
 export interface Net { kind: 'net'; at: Record<string, At>; lines: [on: string, text?: string, bold?: true][] }
 
-export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | Synthetic | Turn | Polar | Net | ChanceDiagram
+/**
+ * A flat pattern to fold up. Equal squares are given by column and row, counted from the top left. Other
+ * pieces are given by their corners, and circles by their middle and radius; then `of` says what's there.
+ */
+export interface Unfold {
+  kind: 'unfold'
+  of?: string
+  squares?: At[]
+  /** What's written on each square, '' for nothing. */
+  names?: string[]
+  /** Places where a square could go, by number from 1, drawn dashed. */
+  spare?: At[]
+  /** Marked edges: which square, which side of it, and the mark. A number is a name for the edge, not its size. */
+  edges?: [square: number, side: 'top' | 'right' | 'bottom' | 'left', text: string][]
+  /** Rectangles side by side from the origin: how tall they are, then how wide each one is. */
+  row?: number[]
+  pieces?: At[][]
+  rounds?: [x: number, y: number, r: number][]
+  /** A slice of a circle: its point, its radius, and where it starts and ends in degrees. */
+  fan?: [x: number, y: number, r: number, from: number, to: number]
+  /** Lengths beside a line from one place to another, on its left going that way. */
+  sizes?: [from: At, to: At, text: string][]
+}
+/** Ways a flat cut can go through a solid. */
+export type CutWay = 'level' | 'middle' | 'side' | 'slant' | 'corners' | 'tip' | 'six'
+/** A solid with a flat cut through it, the cut shaded. Nothing in it is measured. */
+export interface Cut { kind: 'cut'; solid: 'cube' | 'box' | 'prism' | 'pyramid' | 'cylinder' | 'cone' | 'sphere'; way: CutWay }
+/** A flat shape beside an upright dashed line it turns around: its corners, how far right of the line and how far up, or a half circle on the line by its radius. */
+export interface Spin {
+  kind: 'spin'
+  of: string
+  at?: At[]
+  half?: number
+  sizes?: [from: At, to: At, text: string][]
+}
+/** Solids unfolded, cut and spun (solids.ts). */
+export type SolidDiagram = Unfold | Cut | Spin
+
+export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | Synthetic | Turn | Polar | Net | SolidDiagram | ChanceDiagram
 /** The ones an answer can be marked on. */
 export type Markable = NumberLine | Grid

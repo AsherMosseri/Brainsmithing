@@ -7,7 +7,7 @@
 
 import { dec, show } from '../gen/dec.ts'
 import { frac, showFrac, toDec } from '../gen/frac.ts'
-import { chanceKit, figures, netKit, plotKit, turnKit } from './late.ts'
+import { chanceKit, figures, netKit, plotKit, solidKit, turnKit } from './late.ts'
 import { curveCrossings, meetings, pointsOn } from './plane.ts'
 import type { At, Chart, Circle, Combined, Diagram, End, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
 
@@ -204,6 +204,7 @@ export function say(d: Diagram): string {
     case 'synthetic': return plotKit().layoutWords(d)
     case 'turn': case 'polar': return turnKit().turnWords(d)
     case 'net': return netKit().words(d)
+    case 'unfold': case 'cut': case 'spin': return solidKit().words(d)
     default: return chanceKit().words(d)
   }
 }

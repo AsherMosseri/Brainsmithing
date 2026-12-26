@@ -5,7 +5,7 @@
 // This file loads with the geometry problems (late.ts).
 
 import type { Kit } from './late.ts'
-import { between, fit, heading, plus, toward, type Sketch, type XY } from './sketch.ts'
+import { arcPoints, between, fit, heading, plus, toward, type Sketch, type XY } from './sketch.ts'
 import type { At, Figure, Grid } from './types.ts'
 
 /** Places with a small letter for a name only hold a line's end: they aren't named in the picture or its words. */
@@ -21,8 +21,10 @@ const onWay = (a: At, b: At, p: At): boolean => {
 function figure(s: Sketch, d: Figure) {
   const names = Object.keys(d.at), [o, r] = d.circle ?? ['', 0], c = d.at[o]
   const box: At[] = c ? [[c[0] - r, c[1] - r], [c[0] + r, c[1] + r]] : []
-  const f = fit([...Object.values(d.at), ...box], s.w, s.h), to = (n: string) => f.at(...d.at[n])
+  const swept = (d.swings ?? []).flatMap(([n, w, a, b]) => arcPoints(d.at[n], w, w, a, b, 20).map(([x, y]): At => [x, 2 * d.at[n][1] - y]))
+  const f = fit([...Object.values(d.at), ...box, ...swept], s.w, s.h), to = (n: string) => f.at(...d.at[n])
   if (c) { s.arc(to(o), r * f.k, 0, 360); if (named(o)) s.dot(to(o), 2.5) }
+  for (const [n, w, a, b] of d.swings ?? []) s.arc(to(n), w * f.k, a, b, { ink: 'mark' })
   // What lines inside the circle make keeps its label in there, so it can't be taken for an arc's.
   const within = (on: string) => (c && [...on].every((n) => Math.hypot(d.at[n][0] - c[0], d.at[n][1] - c[1]) < r * 1.01) ? { within: [to(o), r * f.k] as const } : {})
   // Which way every line leaves each place, for putting its name where there's room.
@@ -39,6 +41,8 @@ function figure(s: Sketch, d: Figure) {
     const [a, b] = [...on].map(to)
     s.line(a, b, count(marks, '-') ? 'dash' : 'main')
   }
+  for (const [a, b] of (d.tips ?? []).map((on) => [...on].map(to))) s.arrow(b, heading(a, b), 'main', 9)
+  for (const n of d.dots ?? '') s.dot(to(n), 3.5)
   /** Whether a line runs from inside the circle to outside it: its radius is only part of it. */
   const through = (on: string) => { const [x, y] = [...on].map((n) => (c ? Math.hypot(d.at[n][0] - c[0], d.at[n][1] - c[1]) / r : 0)); return Math.min(x, y) < 0.98 && Math.max(x, y) > 1.02 }
   // The middle of whatever a line belongs to: one triangle of two, when they're apart.

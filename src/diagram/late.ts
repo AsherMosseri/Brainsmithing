@@ -5,7 +5,7 @@
 // those problems are here.
 
 import type { Sketch, XY } from './sketch.ts'
-import type { At, ChanceDiagram, Figure, Grid, Net, Polar, Synthetic, Turn } from './types.ts'
+import type { At, ChanceDiagram, Figure, Grid, Net, Polar, SolidDiagram, Synthetic, Turn } from './types.ts'
 
 export interface Kit {
   figure(s: Sketch, d: Figure): void
@@ -65,4 +65,13 @@ export const bringTurns = (k: TurnKit): void => { turns = k }
 export function turnKit(): TurnKit {
   if (!turns) throw new Error('the pictures of trigonometry aren’t loaded yet')
   return turns
+}
+
+/** Solids unfolded, cut and spun (solids.ts). */
+export interface SolidKit { draw(s: Sketch, d: SolidDiagram): void; words(d: SolidDiagram): string }
+let solids: SolidKit | null = null
+export const bringSolids = (k: SolidKit): void => { solids = k }
+export function solidKit(): SolidKit {
+  if (!solids) throw new Error('the pictures of folding and cutting aren’t loaded yet')
+  return solids
 }
