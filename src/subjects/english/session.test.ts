@@ -77,11 +77,12 @@ const ID = 'en.g.b05', NEXT = 'en.g.b06'
 const missed = (w: World, id: string) => w.record({ k: 'at', skill: id, gen: `${id}@1`, seed: 1, tier: 2, prompt: 'x', ans: 'a', resp: 'b', ok: false, ms: 9000, b: 0, c: 0.25, g: null, blk: 'placement' })
 
 describe('a part of the English check', () => {
-  it('says what it is first, asks ten questions, and is done in three parts', async () => {
+  it('says what it is first, asks twelve questions, and is done in four parts', async () => {
     const w = new World()
+    // Three parts of ten while there were 15 clusters. Now 24 of them take 48 questions.
     let parts = 0
     for (; checkOpen(w.d); parts++, w.clock += DAY) {
-      expect(parts).toBeLessThan(3)
+      expect(parts).toBeLessThan(4)
       const { views, items, fbs } = await play(w, w.run([part()], `p${parts}`), right)
       expect(views[0]).toEqual({ type: 'intro', block: 'check', subject: ENGLISH, questions: PER_PART, first: parts === 0 })
       expect(items).toHaveLength(PER_PART)
@@ -92,9 +93,9 @@ describe('a part of the English check', () => {
       // It only finds out: no reasons yet.
       expect(fbs.every((f) => f.steps.length === 0 && !f.slip && !f.twin)).toBe(true)
     }
-    expect(parts).toBe(3)
+    expect(parts).toBe(4)
     const d = w.d
-    expect(ENGLISH_ORDER.filter((id) => d.marks[id]?.placed !== undefined).length).toBeGreaterThan(35)
+    expect(ENGLISH_ORDER.filter((id) => d.marks[id]?.placed !== undefined).length).toBeGreaterThan(90)
     expect(ENGLISH_ORDER.some((id) => d.cards[id])).toBe(false)
     expect(w.attempts().every((e) => e.g === null && e.c === 0.25)).toBe(true)
     expect(d.checks.ma).toBeUndefined()
@@ -258,7 +259,7 @@ describe('resuming with English in the session', () => {
     await w.checked()
     await w.run([lesson(w.d, ID)]).start()
     const snap = structuredClone(w.saved!)
-    snap.plan.blocks[0].slots.push({ tech: 'en.g.a01', role: 'review' })
+    snap.plan.blocks[0].slots.push({ tech: 'en.g.z01', role: 'review' })
     expect(MentalSession.restore(w.deps(), snap)).toBeNull()
   })
 })

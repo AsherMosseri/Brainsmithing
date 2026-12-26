@@ -29,6 +29,22 @@ describe('the voice for Spanish', () => {
   })
 })
 
+describe('the voice for Italian', () => {
+  const it_ = voice('Alice', 'it-IT'), ch = voice('x', 'it-CH', { default: true }), es = voice('Paulina', 'es-MX')
+  it('is Italy’s, then any Italian one, and never another language’s', () => {
+    expect(pickVoice([es, ch, it_], 'it')).toBe(it_); expect(pickVoice([es, ch], 'it')).toBe(ch); expect(pickVoice([es], 'it')).toBeNull(); expect(pickVoice([voice('Google italiano', 'it-IT', { localService: false })], 'it')).toBeNull()
+  })
+})
+
+describe('a clearer voice', () => {
+  it('comes before the small robot ones from the same place, and the bigger download before both', () => {
+    const eddy = voice('Eddy (Spanish (Mexico))', 'es-MX'), plain = voice('Paulina', 'es-MX'), fine = voice('Paulina (Enhanced)', 'es-MX'), spain = voice('Mónica', 'es-ES')
+    expect(pickVoice([eddy, plain], 'es')).toBe(plain); expect(pickVoice([eddy, plain, fine], 'es')).toBe(fine)
+    // Where it's from still counts for more, and a robot is better than nothing.
+    expect(pickVoice([spain, eddy], 'es')).toBe(eddy); expect(pickVoice([eddy], 'es')).toBe(eddy); expect(pickVoice([voice('Rocko (Italian (Italy))', 'it-IT'), voice('Bubbles', 'it-IT')], 'it')?.name).toMatch(/^Rocko/)
+  })
+})
+
 class Utter { voice: unknown; lang = ''; rate = 1; onstart?: () => void; onend?: () => void; onerror?: (e: { error: string }) => void; text: string; constructor(text: string) { this.text = text } }
 describe('saying something', () => {
   let queue: Utter[] = [], voices: Voice[] = [], cancels = 0
@@ -79,6 +95,13 @@ describe('saying something', () => {
     vi.advanceTimersByTime(START_MS * 2)
     expect(b.mock.calls).toEqual([['stopped']])
     expect(cancels).toBe(2)
+  })
+  it('takes its speed and several sentences from whoever asks, and its own speed otherwise', () => {
+    voices = [voice('Alice', 'it-IT')]
+    speaker('it').hear(['Uno.', 'Due.'], () => undefined, 0.7)
+    expect(queue.map((u) => [u.text, u.rate, u.lang])).toEqual([['Uno.', 0.7, 'it-IT'], ['Due.', 0.7, 'it-IT']])
+    speaker('it').hear('Tre.', () => undefined)
+    expect(queue.map((u) => u.rate)).toEqual([0.9])
   })
   it('one button asked twice is still talking the second time, so leaving stops it', () => {
     voices = [voice('Paulina', 'es-MX')]

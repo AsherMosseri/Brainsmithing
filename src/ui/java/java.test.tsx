@@ -87,6 +87,28 @@ describe('a question', () => {
       if (k === 'write' && s.id !== 'cs.java.override') expect(flat(text), where).not.toContain(flat(p.key[0]))
     }
   }, 60_000)
+  it('with several lines to write has one box for them, says what Enter does, and hands them over one hint at a time', () => {
+    let st = on('cs.java.whole-count', 'write', 0)
+    const p = problemNow(st), lines = p.key[0].split('\n'), html = ask(st)
+    expect(html).toMatch(/<textarea[^>]*rows="5"[^>]*class="jv-blank jv-whole jv-long"[^>]*aria-label="Your lines, from line 2 on"/); expect(words(html)).toContain('Enter starts a new line.')
+    for (let i = 0; i < 3; i++) st = hint(st)
+    const text = words(ask(st))
+    expect(text).toContain('One way to go about it'); expect(text).toContain('One run, a step at a time'); expect(text).toContain('The first line'); expect(flat(text)).toContain(flat(lines[0])); expect(flat(text)).not.toContain(flat(lines.at(-1)!))
+    // What works is shown as lines like any others, each with its number.
+    const shown = ask(showMe(st, TOOK))
+    for (const l of lines) expect(flat(words(shown))).toContain(flat(l))
+    expect([...shown.matchAll(/jv-marked/g)]).toHaveLength(lines.length)
+    sound(shown, 'shown')
+  })
+  it('that quotes Java, or is about a bigger program, shows all of it', () => {
+    const quoted = on('cs.java.trace', 'fix', 0), text = words(ask(quoted))
+    expect(text).toContain('What Java said'); expect(text).toContain('Index 3 out of bounds for length 3')
+    expect(words(ask(on('cs.java.print-check', 'fix', 0)))).toContain('What it printed for 5 and 4')
+    const big = on('cs.java.who-calls', 'write', 1), html = ask(big)
+    sound(html, 'big')
+    for (const x of problemNow(big).draft.parts!) { expect(words(html)).toContain(x.title); for (const l of x.code.split('\n')) expect(flat(words(html))).toContain(flat(l)) }
+    expect(problemNow(big).draft.parts).toHaveLength(3)
+  })
   it('says what came of a try, and shows an answer that works after the second miss', () => {
     for (const k of KINDS) {
       const s = SKILLS.find((x) => kindsOf(x).includes(k))!, st = on(s.id, k, 1), p = problemNow(st)

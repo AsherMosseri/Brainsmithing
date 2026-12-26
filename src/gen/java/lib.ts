@@ -51,7 +51,7 @@ export const LIB: Readonly<Record<string, Sigs>> = table<Sigs>({
       lastIndexOf(Object)int toString()String equals(Object)boolean`,
     more: 'addAll removeAll retainAll forEach iterator sort subList toArray stream hashCode removeIf listIterator containsAll ensureCapacity trimToSize replaceAll clone parallelStream spliterator addFirst addLast getFirst getLast removeFirst removeLast reversed',
   },
-  Arrays: { static: 'toString(?[])String sort(?[])void fill(?[],?)void equals(?[],?[])boolean', more: 'copyOf copyOfRange stream deepToString deepEquals hashCode deepHashCode binarySearch setAll parallelSort parallelSetAll parallelPrefix compare mismatch spliterator' },
+  Arrays: { static: 'toString(?[])String sort(?[])void fill(?[],?)void equals(?[],?[])boolean copyOf(?[],int)int[]', more: 'copyOfRange stream deepToString deepEquals hashCode deepHashCode binarySearch setAll parallelSort parallelSetAll parallelPrefix compare mismatch spliterator' },
   Object: { own: 'equals(Object)boolean toString()String', more: 'hashCode getClass notify wait notifyAll' },
   RuntimeException: { own: 'getMessage()String toString()String', more: 'printStackTrace getCause getStackTrace getLocalizedMessage initCause addSuppressed getSuppressed fillInStackTrace setStackTrace' },
 })
@@ -77,6 +77,7 @@ export const ROBOT_MORE: ReadonlySet<string> = new Set(('setTargetPosition getTa
   + 'startWasPressed backWasPressed guideWasPressed startWasReleased backWasReleased guideWasReleased leftStickButtonWasPressed rightStickButtonWasPressed leftStickButtonWasReleased rightStickButtonWasReleased '
   + 'cross circle square triangle options share ps touchpad left_trigger_pressed right_trigger_pressed optionsWasPressed crossWasPressed circleWasPressed squareWasPressed triangleWasPressed inverted dcMotor analogInput voltageSensor crservo '
   + 'rumble rumbleBlips setLedColor atRest copy clear clearAll setAutoClear setMsTransmissionInterval getCaptionValueSeparator speak log '
+  + 'getBulkData getBulkCachingMode getInputVoltage getModuleAddress isParent setConstant getRobotOrientation getRobotOrientationAsQuaternion getRobotAngularVelocity normalize normalizeDegrees normalizeRadians fromDegrees fromRadians toDegrees toRadians fromCm fromInches fromMm fromMeters toCm toInches toMm toMeters infinity '
   + 'tryGet getAll dcMotor servo setTargetPositionTolerance isOverCurrent getDeviceName getConnectionInfo time now throwIfRangeIsInvalid').split(' '))
 
 export interface Sig { name: string; params: string[]; ret: string; key: string }

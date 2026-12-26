@@ -1214,3 +1214,82 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **385. All of it was solved fresh twice, by readers who hadn't seen it.** 490 problems, and no key was wrong. What changed was the wording: lines that did two things at once were split, a few reasons that weren't true were put right, and story numbers that couldn't happen were changed. Two more simulated limits were then too close to luck. English beside math at ten minutes is now tried on 20 made-up learners, with the same limit, and someone who knows it all gets 260 light days to show it, since there are 60 more skills to check.
 
 **386. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. No second reader has worked through the new problems yet.
+
+## All of the grammar, and whole methods in Java
+
+**387. The other 94 grammar skills are on, 150 in all, the parts of a sentence with them.** Decision 150 kept strand A off because naming a part of speech isn't an editing skill. As written now, it asks what a word or a clause does in its sentence ("It names something", "It leans on the rest"), and the label comes after that, in parentheses or not at all. Three things keep even that from crowding out the rest:
+- **One lesson in ten at most.** A lesson on the parts waits until nine others have been taught since the last one, even where the check found a gap. Once nothing else is left to teach, they no longer wait.
+- **Nothing waits for them.** 26 skills in other strands named one of strand A's as something they build on, which would have put run-ons behind three lessons on naming. Each of those lessons explains what it needs, so the map no longer says so, and a test holds it to that.
+- **The check asks about them last,** with two questions of its 48.
+
+**388. FOLD_VERSION is 17.** The edges among the 56 skills live in versions 11 to 16 stay as they were, kept in `data/english/live-edges.json`. A test folds three made-up months of answers on those skills with the old graph and the new one, and gets the same state. No question on them changed either: the seeds a test pins give what they gave. A wrong choice can now name one of the new skills as the one it belongs to.
+
+**389. The check is two questions a cluster at most, 48 over 24 clusters,** twelve at a time, so four parts on different days. Three parts of ten was the check of 56 skills.
+- **"I haven't learned this" to a cluster's first question ends it there,** as a gap. That's no guess, so it needs no second question. Made-up learners who say so now and then are asked 40 to 44.
+- **Two right answers speak for everything the two skills build on,** in other clusters too, once those have been asked and weren't missed. Before, it stopped at the cluster's edge.
+- **What it places.** With everything right, 99 of 150, and the other 51 open their lessons with two questions. For someone who knows 63% of the map and slips one time in twelve, it finds about four in ten of the skills they know, where it found half of 56. That's more for each question asked, since a cluster's two now speak for six skills and not four. It places 9% of the skills they don't know, and someone guessing at everything gets 5% placed. Pooling the answers across clusters, and picking other questions to ask, were tried and changed this by a point or two.
+
+**390. Someone who finished the check before is asked about the nine new clusters and nothing else,** 18 questions at most in two parts. A lesson they're part-way through is finished first. New skills in the clusters they've been asked about open with two questions, or are placed at the end of a part if their old answers show them known. Their counts by topic stay on the Stats screen in the meantime, and the check's first screen says it's about new topics.
+
+**391. More grammar takes longer, and a day doesn't.** English's share of a session is what it was (decision 159), gaps still come first, then earlier school years. Simulated until every skill is placed or taught, one made-up learner of each sort:
+
+| Learner | Half of the 150, by day | All of them, by day | Session, average minutes | 19 days in 20 are under | Longest |
+|---|---|---|---|---|---|
+| 10 minutes, 15% missing, FTC | 236 | 634 | 8.3 | 11.9 | 15.1 |
+| 10 minutes, 50% missing | 284 | 605 | 9.1 | 12.0 | 14.9 |
+| 20 minutes, 20% missing, FTC | 218 | 449 | 15.1 | 21.9 | 26.0 |
+| 30 minutes, 30% missing, FTC | 126 | 333 | 17.3 | 25.7 | 36.1 |
+| 10 minutes, knows it all | 15 | 186 | 8.4 | 11.6 | 14.6 |
+| 20 minutes, knows it all | 15 | 120 | 12.8 | 20.5 | 25.3 |
+| 30 minutes, knows it all | 23 | 161 | 12.6 | 23.8 | 32.4 |
+
+  "Missing" is the share of what they could learn next that they don't know, so with a map this deep the first of them has about 95 of the 150. Two shares had to be put right at ten minutes, where a turn more or less counts:
+- **The check comes every third day that has a deep part,** where it was every other day. A longer check at the old pace left math 0.746 of what it has alone, under the three quarters it's promised. Now it's 0.77 over 24 made-up learners of each of two sorts, and it was 0.76 with 56 skills.
+- **Word parts come every four weeks, four at a time,** where it was three every twenty days, and grammar's next turn after them is a day sooner. While there were few skills to teach, a year with words in it got to nearly all of them anyway. Now every turn given to word parts is a lesson less, and they were taking a quarter of the lessons. They leave 0.83 of them now, over 23 learners, and 43 parts are still met in a year.
+
+**392. What the new skills are made of.** 1,957 sentences written by hand, 20 to 30 a skill, for 3,151 in all. 33 of the skills turn on judgment (tone, order, emphasis, which word is exact), and there the question names a purpose or a reader, one choice is plainly best for it, and the note says why the others are worse here.
+- **Where good writers differ, it's taught as a choice.** Nothing disputed is marked wrong, and one skill is about just that.
+- **The check that reads every question** covers all of them at 3,000 seeds a tier. Where the answer turns on meaning, a second key written apart from the sentences names it: for 28 skills, 24 of them new.
+- **They load as one file,** 578 KB (199 compressed), up from 159 (58), when a session opens. The main file carries only names, clusters and what builds on what. That's now one short line a skill, so it grew by 2.6 KB (2.1 compressed) with everything here.
+
+**393. From unit 12 on, Java is written several lines at a time.** There are 30 new skills in five units, 80 in 16: whole methods, finding what's wrong, moving by numbers, a program for a match, and reading a bigger program. A method's lines go in one box that grows, with its first line above and its last `}` below.
+- **Enter goes to a new line,** since that's what it means in code. So the button checks, and ⌘ or Ctrl with Enter.
+- **Tab leaves the box.** Typing two spaces with it would trap anyone who moves by keyboard. Enter keeps the indent, and a `}` steps back out by itself.
+- **It's judged by what it does,** like a single line. Being stuck is a line at a time: the way through first, then one run, then one more line for each hint, all but the last.
+
+**394. The made-up robot has encoders, an IMU, a distance sensor and bulk reads.** Its names, signatures and surprises are the FTC SDK's (`docs/java.md` lists the pages), and none of its code. What runs with nothing to stop it is still a wheel, an intake or a roller. The one lesson that moves a lift has limits, half power and a time limit, and a test takes each safeguard out of every answer and expects a no.
+
+**395. Left out of Java for now:** lambdas, more on interfaces, text that's parsed, two-dimensional arrays, recursion, `try` and `catch`, maps, cameras, and a season's own rules. Reading a bigger program means two of about fifty lines, a part at a time.
+
+**396. Someone partway through Java sees nothing move.** The first 50 skills are where they were, a test holds them there, and the next lesson is the one it was going to be. The list on the Lessons page was missing one of the new ones, "Telling the IMU how it sits", and has it now.
+
+**397. Simulated limits that were luck are measured over more learners, and stay what they were.**
+- **Words, on the worst day of a year:** 13 other reviews at most. The eleven learners it was tried on come to 13.3 now, and 35 of them to 12.8. That day is mostly the FTC cards' doing, in the seventh week, so one learner has 9 and another 20. It's tried on 24 others, at 12.6.
+- **Reading at ten minutes** takes eight learners, not three. It leaves 0.44 of the grammar lessons, and the limit is 0.4.
+- **Someone who knows all the grammar** gets 160 light days to show it, not 120, since there are 94 more skills to check.
+- **What the check places** is now also held to a number for every question asked. As a share of what's known, its limit went from 0.45 to 0.4, since each question speaks for more skills.
+- **Quicker and smaller tests.** A simulated year folds into one state and not a copy a day, with the same results to the byte. Spelling's pace is two files, and so are English's beside math and the words', so that none takes over two minutes here.
+
+**398. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar questions haven't been solved blind yet: `scripts/english-blind.ts` writes them out for someone who hasn't seen them.
+
+## Spanish and Italian by ear
+
+**399. Listening is two pages of its own, Spanish by ear and Italian by ear,** 30 and 18 skills, under Languages. The Spanish and Italian pages have 56 and 24 lessons already, and theirs can be read without a sound. These can't, so a device with no voice is told before a lesson opens. How it works is in `docs/listening.md`.
+
+**400. Its skills are `hear.es.` and `hear.it.`.** `it.` is Italian's and takes everything that starts with it. Nothing in the engine changed: cards come back at 0.85, no plan reads them, and FOLD_VERSION doesn't change for it.
+
+**401. Slower counts the same.** The plan said one replay at 0.75 speed, marked as helped. A device's voice at full speed isn't ordinary speech, so the mark would say little, and it would keep someone from the button when they need it. The first time is always at full speed, and nothing can be answered before it.
+
+**402. Hearing is what's judged, not spelling.** Capitals, marks, accents, letters that sound the same and digits for words never cost anything, and the right spelling is shown. The plan had accent slips count as writing errors. There's no writing score here for them to count in.
+
+**403. A verb typed without the accent that's heard is asked about.** `Hablo` for `habló` may be a slip of the ear or of the keyboard, and the page can't tell. So it says that both are words, and it's heard again. The same goes for `nono` and `nonno`, since a device's voice may not make a double letter plain. Typing an accent that isn't there is a miss.
+
+**404. What's typed gets two tries, and the first says only what kind of slip it was.** Going back to listen for "a small word" is the exercise. The Spanish page has one try because a model is on the screen by then. Here nothing is.
+
+**405. The words of a talk stay hidden until the last question about it.** Shown after the first, the other two would be reading. In a review a question on a talk may come alone.
+
+**406. No voice, no question.** With none in the language there's no lesson to open, only how to add one and what to read instead. A voice that fails takes its question off the screen. Neither, nor "I can't listen now", leaves anything in the log.
+
+**407. Among a device's voices, a small robot one comes after a real one from the same place, and a bigger download before both.** Apple's devices list "Eddy" and seven more like it ahead of "Paulina". This changes the voice for spelling and the Spanish page as well, where a device has both.
+
+**408. What hasn't been seen or heard.** No real voice has said any of it to anyone yet. Nobody has looked at it on a phone, and its browser tests were written without being run. No second reader has gone over the Spanish or the Italian.

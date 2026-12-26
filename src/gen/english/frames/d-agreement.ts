@@ -27,7 +27,7 @@ function tenses(verb: string): [one: string, many: string][] {
 }
 
 /** The verb that fits the subject, and three that would fit the other number. */
-function verbs(number: string, verb: string): { key: string; wrong: Wrong[] } {
+export function verbs(number: string, verb: string): { key: string; wrong: Wrong[] } {
   const right = number === 's' ? 0 : 1, forms = tenses(verb)
   return { key: forms[0][right], wrong: forms.map((f) => w(f[1 - right], right ? 'verb-singular' : 'verb-plural')) }
 }

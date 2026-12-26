@@ -53,7 +53,37 @@ telemetry|Telemetry
 timer|Timing with ElapsedTime
 clamp|Keeping a value in range
 toggle|A toggle button
-states|A small state machine`),
+states|A small state machine
+whole-decide|A method that decides
+whole-count|Counting and adding up
+whole-best|The best one, and where it is
+whole-every|Is every one? Is any one?
+whole-list|Making a new list
+whole-text|Building text a piece at a time
+compiler|What the compiler says
+trace|What an error leaves behind
+edge-cases|Try the ends first
+stuck-loop|A loop that never ends
+quiet-wrong|It runs, and the answer is wrong
+print-check|Picking the next thing to check
+follow-null|Where the null came from
+encoder|Counting turns with an encoder
+run-to-position|Running to a place
+mecanum|Four powers from three numbers
+scale-powers|Scaling powers together
+servo-constants|Servo positions with names
+imu-setup|Telling the IMU how it sits
+heading|Which way it’s facing
+proportional|Slower as it gets close
+distance|A distance you can trust
+auto-states|Steps that can’t get stuck
+subsystem|A class for each part of the robot
+safe-lift|A lift with limits
+bulk-read|Read once a loop
+match-telemetry|Telemetry for a match
+who-calls|What calls what
+where-from|Where a value comes from
+what-if|If this line went`),
   spanish: read('es.g.', `present|Hablo, comes, vive
 stems|Quiero, puedo, pido
 yo|Hago, salgo, conozco
@@ -469,6 +499,54 @@ implied|What it doesn’t say
 opinion|Fact or opinion?
 tone|Tone
 whole|A longer text, start to end`),
+  'spanish-by-ear': read('hear.es.', `slide|Los otros, un amigo
+same-vowel|Va a ir, la abuela
+glide|Lo he hablado, me imagino
+al-del|El, al, del
+chunks|¿Qué vas a hacer?
+lo-le|Lo vi, le di
+se|Se fue, se rompió
+a|Voy a ver, veo a Ana
+que|Creo que sí, el que quiero
+de-en|De, en, con
+weight|Hablo or habló
+aba-ara|Hablaba or hablará
+hable|Hable or hablé
+who|Come, comes, comen
+two-pasts|Comía or comió
+will-would|Comeré or comería
+numbers|Sesenta or setenta
+prices|How much is it?
+times|What time?
+dates|What day?
+phone|A phone number
+questions|Which question was it?
+not-yet|Ya no, todavía no
+halves|Two halves and a hinge
+requests|Someone asks you to
+voicemail|A voicemail
+directions|Getting there
+change|A change of plans
+announcement|An announcement
+story|A story`),
+  'italian-by-ear': read('hear.it.', `ci-chi|Chi, ci, che, ce
+gn-gli|Bagno, figlio
+sc|Pesce, pesche
+z-s|Piazza, casa
+double|Nono or nonno
+articles|Il, lo, la, l’
+joined|Nel, al, del, dal
+be-have|È, ho, hai, ha
+plural|Libro, libri
+who|Parlo, parli, parla
+numbers|Sessanta or settanta
+times|At what time?
+prices|What price, what day?
+sentences|A whole sentence
+questions|Which question was it?
+message|A message
+out|Out and about
+story|A little story`),
   maps: read('map.', `continents|Seven continents, five oceans
 north-europe|The north of Europe
 west-europe|The west of Europe

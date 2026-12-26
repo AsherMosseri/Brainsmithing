@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { hasJava, truth } from './java-check/truth.ts'
+import { untrue } from './java-check/told.ts'
 import { programs, summary, tell } from './java-truth.ts'
 
 const java = hasJava()
@@ -15,6 +16,10 @@ describe.skipIf(!java)('the Java reader beside real Java (needs a JDK, 19 or lat
     expect(t.differences.length, `${summary(t, asked)}\n${tell(t, 5)}`).toBe(0)
     expect(t.programs).toBeGreaterThan(700); expect(t.accepted).toBeGreaterThan(300); expect(t.rejected).toBeGreaterThan(150); expect(t.runs).toBeGreaterThan(500)
   }, 120_000)
+  it('says what a question quotes: the compiler’s messages, word for word and on their lines, and the traces', () => {
+    const { checked, wrong } = untrue(6, true)
+    expect(wrong).toEqual([]); expect(checked).toBeGreaterThan(25)
+  }, 60_000)
   it('would notice a difference', () => {
     const prog = (from: string, body: string) => ({ src: `class Main {\nstatic void case0() { ${body} }\n}`, cases: 1, robot: false, from })
     const ok = prog('adds', 'System.out.println(1 + 1);')

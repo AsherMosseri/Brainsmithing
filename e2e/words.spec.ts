@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { fits, targets } from './after-session'
+import { ENGLISH } from './grammar'
 import { blockOf, enterRight, headingOf, keptFor, pressAll as type, promptOf, scan } from './helpers'
 
 // Words, on a controlled clock: a review typed with the device's keyboard (a
@@ -12,7 +13,7 @@ import { blockOf, enterRight, headingOf, keptFor, pressAll as type, promptOf, sc
 // has everything else known and one word met yesterday.
 
 const skills = (file: string) => (JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { skills: { id: string; strand: string; cluster?: string }[] }).skills
-const MATH = skills('../src/gen/math/skills.gen.json'), ENGLISH = skills('../src/gen/english/skills.gen.json')
+const MATH = skills('../src/gen/math/skills.gen.json')
 /** The bank's first four words, in the order they're met. */
 const MET = 'mitigate', SECOND = 'corroborate', THIRD = 'tenuous', FOURTH = 'ambivalent'
 

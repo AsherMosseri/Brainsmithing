@@ -166,11 +166,14 @@ function wrongMath(p: Parameters<typeof formToFix>[0]): string {
   return at
 }
 
-/** A past day's state without its bulk. Marks, checks and which skills and cards there were are kept, and not how each card stood: a few years of those are gigabytes. */
-const slim = (d: Derived): Derived => ({ ...d, items: {}, trend: empty().trend, firsts: {}, hist: {}, cards: Object.fromEntries(Object.keys(d.cards).map((id) => [id, CARD])) })
+const each = <T extends object>(x: T): T => Object.fromEntries(Object.entries(x).map(([k, v]: [string, unknown]) => [k, v !== null && typeof v === 'object' && !Array.isArray(v) ? { ...v } : v])) as T
+/** A past day's state without its bulk. Marks, checks and which skills and cards there were are kept, and not how each card stood: a few years of those are gigabytes. The days after fold into the state it was made from, so it shares nothing they change. */
+const slim = (d: Derived): Derived => ({ ...each(d), items: {}, trend: empty().trend, firsts: {}, hist: {}, copy: {}, credit: {}, marks: each(d.marks), cards: Object.fromEntries(Object.keys(d.cards).map((id) => [id, CARD])) })
+/** So many of the last days keep the whole state: more than two, since days off are passed over. */
+const WHOLE = 10
 const CARD = {} as Derived['cards'][string]
 
-/** A deep copy of a state, which is all plain objects, lists and values: several times quicker than structuredClone, once a simulated day. */
+/** A deep copy of a state, which is all plain objects, lists and values: several times quicker than structuredClone. */
 const copy = <T>(x: T): T => {
   if (x === null || typeof x !== 'object') return x
   if (Array.isArray(x)) return x.map(copy) as T
@@ -196,12 +199,12 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
       foldInto(live, o.sch, [s], GRAPH)
       return s
     }
-    // The day's own copy, folded in place as it goes; yesterday's stays as it was.
-    const live = copy(d)
+    // One state, folded in place as the days go by. Each day keeps what it needs of it.
+    const live = d
     const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: o.math ?? true, english: o.english ?? false, words: o.words ?? false, spelling: o.spelling ?? false, trivia: o.trivia ?? false, reading: o.reading ?? false, writing: o.writing ?? false }, rng(`${o.seed}:${day}`))
     const shown = structuredClone(plan)
     const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)
-    const before = d, t0 = clock, prompts: string[] = [], frames: string[] = [], sentences: string[] = [], reviewed: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
+    const had = new Set(Object.keys(d.marks).filter((id) => d.marks[id].started !== undefined)), t0 = clock, prompts: string[] = [], frames: string[] = [], sentences: string[] = [], reviewed: string[] = [], placements = new Set<string>(), ran = new Set<Block>()
     const run = new MentalSession({ sch: o.sch, derived: live, record, current: () => live, now: () => clock, seed: `${o.seed}:${day}`, copyMs: 2000, drafted: () => [...drafted] }, plan)
     let v: View = await run.start(), checks = 0, checksEnglish = 0, wordMs = 0
     const typed: MathDay['typed'] = [], spelled: MathDay['spelled'] = []
@@ -280,21 +283,20 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     }
     if (v.type !== 'done') throw new Error(`day ${day} never ended`)
     d = run.derived
-    const opened = started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined)
+    const opened = started(MATH_ORDER, d).filter((id) => !had.has(id))
     const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
-    if (days.length > 1) days[days.length - 2].d = slim(days[days.length - 2].d)
     days.push({
-      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, typed, wordMs, spelled, spellMs, fact, read, readMs, wrote, writeMs, readTurn: !read.length ? undefined : d.marks[READING_TURN]?.dives?.includes(today) ? 'turn' : 'spare', leftSpelling: dueSpell(d, today).length, checks, checksEnglish, placements, d,
+      day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, typed, wordMs, spelled, spellMs, fact, read, readMs, wrote, writeMs, readTurn: !read.length ? undefined : d.marks[READING_TURN]?.dives?.includes(today) ? 'turn' : 'spare', leftSpelling: dueSpell(d, today).length, checks, checksEnglish, placements, d: day < o.days - WHOLE ? slim(d) : copy(d),
       met: metWords(d).length, newWord: Object.keys(d.marks).find((id) => isWord(id) && d.marks[id].started === today), leftWords: dueVocab(d, today).length, parts: taughtParts(d).filter(isPart).length,
       partsTurn: [...ran].some((b) => b.kind === 'dive' && b.subject === 'vo'),
       left: due(Object.keys(d.cards)), leftMath: due(Object.keys(d.cards).filter(isMath)),
       startedMath: opened.filter((id) => d.marks[id].placed !== today),
       placedMath: opened.filter((id) => d.marks[id].placed === today),
-      startedMental: started(ORDER, d).filter((id) => before.marks[id]?.started === undefined),
+      startedMental: started(ORDER, d).filter((id) => !had.has(id)),
       learningMath: MATH_ORDER.filter((id) => mathBeingLearned(d, id, today)).length,
       leftEnglish: due(Object.keys(d.cards).filter(isEnglish)),
-      startedEnglish: started(ENGLISH_ORDER, d).filter((id) => before.marks[id]?.started === undefined && d.marks[id].placed !== today),
-      placedEnglish: started(ENGLISH_ORDER, d).filter((id) => before.marks[id]?.started === undefined && d.marks[id].placed === today),
+      startedEnglish: started(ENGLISH_ORDER, d).filter((id) => !had.has(id) && d.marks[id].placed !== today),
+      placedEnglish: started(ENGLISH_ORDER, d).filter((id) => !had.has(id) && d.marks[id].placed === today),
       learningEnglish: ENGLISH_ORDER.filter((id) => mathBeingLearned(d, id, today)).length,
       freshEnglish: ENGLISH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
       freshMath: MATH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,

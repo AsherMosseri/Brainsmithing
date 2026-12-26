@@ -32,6 +32,9 @@ describe('choices that differ only in their marks', () => {
     expect(marksAloud(['lights, and the', 'lights and the', 'lights and, the', 'lights. And the'])).toEqual(['lights comma and the', 'lights and the', 'lights and comma the', 'lights period And the'])
     expect(marksAloud(['north Of', 'North of'])).toEqual(['north capital Of', 'capital North of'])
     expect(marksAloud(['teacher’s', 'teachers’', 'teachers'])).toEqual(['teacher apostrophe s', 'teachers apostrophe', 'teachers'])
+    expect(marksAloud(['couldn’t', 'could’nt', 'couldnt'])).toEqual(['couldn apostrophe t', 'could apostrophe nt', 'couldnt'])
+    expect(marksAloud(['cat—a pug—ran', 'cat, a pug, ran', 'cat (a pug) ran'])).toEqual(['cat dash a pug dash ran', 'cat comma a pug comma ran', 'cat open parenthesis a pug close parenthesis ran'])
+    expect(marksAloud(['ten-mile trail', 'ten mile trail'])).toEqual(['ten hyphen mile trail', 'ten mile trail'])
   })
   it('need no help when the words differ', () => { expect(marksAloud(['are', 'is', 'was being', 'be'])).toBeNull() })
   it('come out different for every English question where they’re needed', () => {

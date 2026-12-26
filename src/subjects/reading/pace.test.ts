@@ -7,6 +7,8 @@ import { keepsPace } from './pace.ts'
 describe('months with reading', () => {
   it('leave the other subjects their pace, at ten and twenty minutes a day', { timeout: 240_000 }, async () => {
     const sch = await createSchedulers()
-    for (const len of [10, 20] as const) await keepsPace(sch, len, ['year', 'a', 'b'])
+    // At ten minutes there are some 14 grammar lessons in these months without reading, and one more or fewer is luck, so there it's eight learners together, as for writing. Reading leaves 0.44 of them, and its share of the turns says 0.42.
+    await keepsPace(sch, 10, ['year', 'a', 'b', 'c', 'd', 'e', 'f', 'g'])
+    await keepsPace(sch, 20, ['year', 'a', 'b'])
   })
 })

@@ -26,7 +26,7 @@ describe('answers typed by hand', () => {
   it('and nothing said is useless or a machine’s own words', () => {
     for (const x of all) {
       const got = judge(x.p, x.a), say = got.v === 'right' ? '' : got.say.join(' ')
-      expect(say, `${x.name}: ${x.typed}`).not.toMatch(/undefined|NaN|\[object|never ends/)
+      expect(say, `${x.name}: ${x.typed}`).not.toMatch(/undefined|NaN(?! is Java’s|.*NaN is Java’s)|\[object|never ends/)
       if (got.v !== 'right') expect(say.length, `${x.name}: ${x.typed}`).toBeGreaterThan(10)
     }
   }, 60_000)

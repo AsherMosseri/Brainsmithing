@@ -4,7 +4,6 @@
 
 import type { Class, Expr, Field, Method, Stmt } from './ast.ts'
 import { JavaError } from './lex.ts'
-import { cap, elementOf } from './typed.ts'
 
 /** The variables sure to have a value here, and the ones that may have; null where the program never gets to, so anything holds. */
 type Set1 = { sure: ReadonlySet<number>; may: ReadonlySet<number> } | null
@@ -194,4 +193,4 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
   if (blanks.length) full(end.s, m.p)
   void c
 }
-const article = (t: string): string => (elementOf(t) !== null ? cap(t) : /^[aeiou]/i.test(t) ? `an ${t}` : `a ${t}`)
+const article = (t: string): string => (/^[aeiou]/i.test(t) ? `an ${t}` : `a ${t}`)

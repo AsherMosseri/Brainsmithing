@@ -8,7 +8,8 @@
 // - small programs from Java's corners (scripts/java-check/corpus.ts);
 // - thousands of answers typed by hand (scripts/java-check/answers.txt), and
 //   every key with one of its signs turned (scripts/java-check/flips.ts);
-// - thousands of slips made in all of those, the kind a hand makes.
+// - thousands of slips made in all of those, the kind a hand makes;
+// - every compiler's message and trace that a question quotes (scripts/java-check/told.ts).
 //
 // Real Java compiles each by Java 8's rules and runs what compiles. The two have
 // to agree on what's accepted, on every line printed, and on the error that
@@ -21,6 +22,7 @@ import { answers, made } from './java-check/answers.ts'
 import { corpus } from './java-check/corpus.ts'
 import { flips } from './java-check/flips.ts'
 import { mutate } from './java-check/mutants.ts'
+import { untrue } from './java-check/told.ts'
 import { hasJava, truth, type Prog, type Truth } from './java-check/truth.ts'
 
 export interface Asked { examples: number; keys: number; bugs: number; corners: number; answers: number; signs: number; slips: number }
@@ -66,6 +68,8 @@ if (process.argv[1]?.endsWith('java-truth.ts')) {
   if (!hasJava()) { console.error('There’s no JDK here, 19 or later, so there’s nothing to check against.'); process.exit(1) }
   const { progs, asked } = programs(Number(slips), seed, Number(seeds)), t = truth(progs)
   if (t.differences.length) console.error(tell(t))
-  console.log(summary(t, asked))
-  if (t.differences.length) process.exit(1)
+  const quoted = untrue(Math.min(12, Number(seeds)), true)
+  if (quoted.wrong.length) console.error(quoted.wrong.join('\n'))
+  console.log(`${summary(t, asked)}\n${quoted.checked} messages and traces that a question quotes, ${quoted.wrong.length} not as Java has them`)
+  if (t.differences.length || quoted.wrong.length) process.exit(1)
 }

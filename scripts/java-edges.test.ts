@@ -29,10 +29,11 @@ describe('a sign turned the wrong way', () => {
     const all = flips(24), taken = all.filter((f) => judge(f.p, f.a).v === 'right')
     expect(all.length).toBeGreaterThan(1200)
     // A clock is never read at the very moment, so < and <= are one question to it.
-    const wrong = taken.filter((f) => !/\.(milli)?seconds\(\)/.test(f.text) && !same(f))
+    // Nor are there fewer people, or shots, than none: <= 0 is as good a guard as == 0. And half a turn is as far one way as the other.
+    const wrong = taken.filter((f) => !/\.(milli)?seconds\(\)|\((people|shots) <= 0\)|if \(error (>=|<=) -?180\)/.test(f.text) && !same(f))
     expect(wrong.map((f) => `${f.name}: ${f.text}`)).toEqual([])
-    // And the ones let through are few, and known: a loop halving down to 1, a counter that reaches its number one at a time, a power set to what it is.
-    expect([...new Set(taken.map((f) => `${f.name.replace(/ \d+$/, '')}`))].sort()).toEqual(['cs.java.array-loop write', 'cs.java.break write', 'cs.java.if write', 'cs.java.logic fix', 'cs.java.timer blank', 'cs.java.timer fix', 'cs.java.timer write', 'cs.java.while write'])
+    // And the ones let through are few, and known: a loop halving down to 1, a counter that reaches its number one at a time, a power set to what it is, a clock or a count of ticks read once a loop.
+    expect([...new Set(taken.map((f) => `${f.name.replace(/ \d+$/, '')}`))].sort()).toEqual(['cs.java.array-loop write', 'cs.java.auto-states fix', 'cs.java.auto-states write', 'cs.java.break write', 'cs.java.distance fix', 'cs.java.distance write', 'cs.java.encoder fix', 'cs.java.encoder write', 'cs.java.heading fix', 'cs.java.heading write', 'cs.java.if write', 'cs.java.logic fix', 'cs.java.proportional write', 'cs.java.quiet-wrong write', 'cs.java.run-to-position fix', 'cs.java.run-to-position write', 'cs.java.safe-lift blank', 'cs.java.safe-lift fix', 'cs.java.safe-lift write', 'cs.java.scale-powers blank', 'cs.java.scale-powers fix', 'cs.java.scale-powers write', 'cs.java.timer blank', 'cs.java.timer fix', 'cs.java.timer write', 'cs.java.trace blank', 'cs.java.trace fix', 'cs.java.trace write', 'cs.java.while write', 'cs.java.whole-best write', 'cs.java.whole-count write', 'cs.java.whole-decide write', 'cs.java.whole-text write'])
   }, 120_000)
   it('and == in place of equals is never right either', () => {
     let tried = 0

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { FRAMES } from '../src/gen/english/frames/index.ts'
-import { ENGLISH_SHIPPED, englishText, readEnglish, shippedEnglish } from './english-map.ts'
+import { ENGLISH_SHIPPED, englishText, LIVE_ENGLISH, readEnglish, shippedEnglish } from './english-map.ts'
 
 const map = readEnglish()
 const byId = new Map(map.skills.map((s) => [s.id, s]))
@@ -50,16 +50,30 @@ describe('the English skill map', () => {
     }
   })
 
-  it('turns on exactly the skills with frames, never a hand-written one, with titles that fit the session header', () => {
+  it('turns on exactly the skills with frames, with titles that fit the session header', () => {
+    // The hand-written ones (H) were left out here while nobody had written them.
     expect(map.skills.filter((s) => s.enabled).map((s) => s.id).sort()).toEqual([...FRAMES.keys()].sort())
-    for (const s of map.skills) if (s.enabled) { expect(s.kind, s.id).not.toBe('H'); expect(s.title.length, s.title).toBeLessThanOrEqual(38) }
+    for (const s of map.skills) if (s.enabled) expect(s.title.length, s.title).toBeLessThanOrEqual(38)
+    expect(map.skills.filter((s) => s.enabled && s.kind === 'H')).toHaveLength(33)
   })
 
   it('gives the check at least two enabled skills in every cluster that has any', () => {
     const n = new Map<string, number>()
     for (const s of map.skills) if (s.enabled) n.set(s.cluster, (n.get(s.cluster) ?? 0) + 1)
     for (const [c, k] of n) expect(k, c).toBeGreaterThanOrEqual(2)
-    expect(n.size).toBe(15)
+    // 15 while 56 skills were on.
+    expect(n.size).toBe(24)
+  })
+
+  it('keeps every edge the first 56 skills shipped with, as strong as it was, and adds none among them', () => {
+    const ship = new Map(shippedEnglish(map).skills.map((s) => [s.id, new Map(s.prereqs.map((p) => [p.id, p.w]))]))
+    expect(Object.keys(LIVE_ENGLISH)).toHaveLength(56)
+    for (const [id, edges] of Object.entries(LIVE_ENGLISH)) expect(Object.fromEntries([...ship.get(id)!].filter(([p]) => p in LIVE_ENGLISH)), id).toEqual(edges)
+  })
+
+  it('lets nothing outside strand a wait for the parts of a sentence, and asks about them last', () => {
+    for (const s of map.skills) if (s.strand !== 'a') expect(s.prereqs.filter((p) => byId.get(p)!.strand === 'a'), s.id).toEqual([])
+    expect(Object.keys(map.clusters).at(-1)).toBe('anatomy')
   })
 
   it('ships exactly the enabled skills (run: node scripts/english-map.ts)', () => {

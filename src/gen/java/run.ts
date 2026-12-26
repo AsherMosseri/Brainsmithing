@@ -489,6 +489,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch): Ra
         if (name === 'toString') return new Str(arr === null ? 'null' : `[${arr.a.map((x) => show(x, arr.t.slice(0, -2), p)).join(', ')}]`)
         if (arr === null) return oops('NullPointerException', null, p)
         if (name === 'fill') { arr.a.fill(a[1]); return undefined }
+        if (name === 'copyOf') { const n = a[1] as number; if (n < 0) oops('NegativeArraySizeException', String(n), p); weigh(p, n); tick(p, n); return new Arr(arr.t, Array.from({ length: n }, (_, i) => (i < arr.a.length ? arr.a[i] : zero(arr.t.slice(0, -2))))) }
         if (name === 'equals') { const b = a[1] as Arr | null; return b !== null && arr.a.length === b.a.length && arr.a.every((x, i) => (typeof x === 'object' ? same(x, b.a[i], p) : Object.is(x, b.a[i]))) }
         arr.a.sort((x, y) => (x instanceof Str ? order(x.s, (y as Str).s) : (x as number) < (y as number) ? -1 : (x as number) > (y as number) ? 1 : 0))
         return undefined

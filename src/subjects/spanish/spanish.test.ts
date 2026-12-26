@@ -61,7 +61,7 @@ const type = (s: Sitting, typed: string) => sit.check(sit.typing(s, { typed }), 
 describe('the skills in the log', () => {
   it('sit where languages always had a place, and change nothing about how a log is read', () => {
     for (const s of SKILLS) { expect(s.id.startsWith(SPANISH)).toBe(true); expect(groupOf(s.id)).toBe('core'); expect(isFluency(s.id)).toBe(false) }
-    expect(isGraphPlaced('es')).toBe(false); expect(FOLD_VERSION).toBe(16)
+    expect(isGraphPlaced('es')).toBe(false); expect(FOLD_VERSION).toBe(17)
     expect(titleOf('es.g.two-pasts')).toBe('Spanish: two pasts'); expect(titleSpanish('mm.a1')).toBeUndefined()
   })
 })

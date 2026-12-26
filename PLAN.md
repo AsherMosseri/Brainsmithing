@@ -123,7 +123,7 @@ What follows from these:
 - The learner has finished the first four exercises of Unit 0, so the track starts at **Unit 0 #05**.
 - The team's robot code is a fork of FTC SDK v12.0, which still compiles at Java 8.
 
-**In the app now (D254 to D264):** 50 skills in 11 units on a page of their own, judged a line at a time by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. What follows is still the plan for whole programs.
+**In the app now (D254 to D270, D393 to D396):** 80 skills in 16 units on a page of their own, from one line to whole methods of up to ten and a match program read in parts, judged by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. What follows is still the plan for whole programs.
 
 **Running Java: CheerpJ 5.0 in the browser, $0.**
 - A real JDK 8 javac (tools.jar) plus the OpenJDK 8 class library, the same setup as JavaFiddle and BrowserCode.
@@ -681,7 +681,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 - **Contest problems:** originals only. Never MATHCOUNTS, AMC or AoPS text, which can be linked to but not copied. No OpenStax in any LLM prompt.
 
 ### English (phase 2)
-- **Grammar, usage and mechanics:** 150 skills in strands A–L.
+- **Grammar, usage and mechanics:** 150 skills in strands A–L. All of them are in the app (D387).
   - 60 are code-generated from hand-verified frames, 57 use hand-written frames with code variants, and 33 are fully hand-written.
   - Every SAT Conventions testing point is covered by at least 3 skills. Distractors are tagged with the skill they test, so a wrong pick debits that skill.
 - **Teaching style:**
@@ -690,7 +690,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - **Sentence combining** runs in 2 of every 5 English sessions.
   - Disputed usages (singular they, split infinitives) are explained choices and never auto-graded errors.
   - House style: US English, serial comma.
-- **Grammar placement:** 24 clusters × 2 items across the first 3 sessions.
+- **Grammar placement:** 24 clusters × 2 items at most, twelve a session (D389).
 - **Vocabulary:**
   - 1,200 tier-2 words chosen from NGSL 1.2 and NAWL 1.2 (CC BY-SA, kept isolated in `data/third_party/` with their LICENSE files).
   - Glosses checked against Open English WordNet (CC BY), wordfreq Zipf values at build time, syllables from CMUdict. No AVL and no AWL.
@@ -755,7 +755,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
 ### Languages (phase 3)
 From the Spanish and Italian research for this learner's profile.
 
-**In the app now (D271 to D285):** 56 skills of Spanish grammar and everyday talk in 12 units, on a page of their own, typed, judged on the device and reviewed with the same scheduler, with the app's own conjugator. How it works is in `docs/spanish.md`. Spanish reading and Italian have a page of 24 skills each (D354; `docs/lectura.md`, `docs/italian.md`). What follows is still the plan for the rest: placement, more vocabulary, longer reading, listening, speaking, AP and more Italian.
+**In the app now (D271 to D285):** 56 skills of Spanish grammar and everyday talk in 12 units, on a page of their own, typed, judged on the device and reviewed with the same scheduler, with the app's own conjugator. How it works is in `docs/spanish.md`. Spanish reading and Italian have a page of 24 skills each (D354; `docs/lectura.md`, `docs/italian.md`). Listening is in as two pages, Spanish by ear with 30 skills and Italian by ear with 18: word boundaries, small words, endings, numbers, dictation and short talks, said by the device's own voice (D399; `docs/listening.md`). What follows is still the plan for the rest: placement, more vocabulary, longer reading, recorded voices and a speed ladder, speaking, AP and more Italian.
 
 **AP Spanish changed.** AP Spanish Language and Culture was revised for 2026–27, with a new digital exam:
 - a presentation of a project the student researches (20%): 3 minutes to prepare and 3 to present. The topic comes out in January of the exam year, and a project reference is due at the end of April;
@@ -1243,7 +1243,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - English writing tasks, including real-life emails. They get the free code checks (word range, greeting and sign-off, the rubric as a self-check list) plus self-rating. Haiku feedback joins in phase 5, the same way as Spanish.
 - Trivia, riddles, the 8 brain games, puzzles and logic, math H/M items, spelling.
 
-**Phase 3:** Spanish rebuild and Italian through Spanish: conjugator, vocabulary generators, listening, speaking, audio. A first part, the conjugator and a page of grammar in sentences, is in the app already (D271). So are a page of short texts and everyday words in Spanish, and a page of Italian from zero (D354). Neither has sound yet.
+**Phase 3:** Spanish rebuild and Italian through Spanish: conjugator, vocabulary generators, listening, speaking, audio. A first part, the conjugator and a page of grammar in sentences, is in the app already (D271). So are a page of short texts and everyday words in Spanish, and a page of Italian from zero (D354), and a page of listening in each (D399), with the device's voice and not recordings.
 
 **Phase 4:**
 - School calendar sync.
@@ -1256,7 +1256,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key.
 
 **Phase 6:**
-- Java/FTC coding with CheerpJ. A first part, a line at a time and without CheerpJ, is in the app already (D254).
+- Java/FTC coding with CheerpJ. A first part, up to whole methods and without CheerpJ, is in the app already (D254, D393).
 - The optional contest and research tracks the learner picks.
 - Money and all taxes. A first part, a page of 24 lessons with federal income tax for one adult filing alone, is in the app already (D299).
 - Critical thinking has a page of 23 lessons in the app already (D299). Business and persuasion, everyday skills with first aid, and speaking and people, with respect and precise speech, have one of 24 each (D333). Still to come: the rest of critical thinking, and speaking out loud, with recordings and feedback on them.
@@ -1601,4 +1601,26 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D382: Simulated years take under half the memory, and those with reading half the time.
 - D383: What one subject costs the others is measured over more made-up learners, with the same limits.
 - D384: Rough guesses has no minus key, and the lesson on flags with crosses shows Australia's and New Zealand's.
-- D385: Nobody has seen any of this on a real phone, and its browser tests were written without being run.
+- D385: The new math was solved fresh twice, no key was wrong, and its wording was put right.
+- D386: Nobody has seen the new math on a real phone, and its browser tests were written without being run.
+- D387: The other 94 grammar skills are on, 150 in all. The parts of a sentence are asked about by what they do, in one lesson of ten at most, and nothing waits for them.
+- D388: FOLD_VERSION goes to 17, and an old log folds to the same state.
+- D389: The grammar check is 24 clusters, two questions each at most, and "I haven't learned this" ends a cluster.
+- D390: Someone checked before is asked only about the nine new clusters, once the lesson they're in is done.
+- D391: All of the grammar takes one to two years at these shares, and a day takes as long as it did. At ten minutes the check comes every third day, and word parts every four weeks.
+- D392: The new grammar is 1,957 sentences by hand. What good writers differ on is taught as a choice.
+- D393: Java from unit 12 on is written several lines at a time: Enter is a new line, and ⌘ or Ctrl with Enter checks.
+- D394: The made-up robot has encoders, an IMU, a distance sensor and bulk reads, and nothing that lifts runs unguarded.
+- D395: Left out of Java for now: lambdas, parsed text, two-dimensional arrays, recursion, `try` and `catch`, maps and cameras.
+- D396: Someone partway through Java sees nothing move.
+- D397: Simulated limits that turned on luck take more learners, and stay what they were.
+- D398: Nobody has seen any of this on a real phone, its browser tests were written without being run, and the new grammar waits for a blind solver.
+- D399: Spanish by ear and Italian by ear have a page each, 30 and 18 skills, outside the daily session.
+- D400: Their skills are `hear.es.*` and `hear.it.*`, and FOLD_VERSION doesn't change for them.
+- D401: Slower counts the same as full speed, which always comes first.
+- D402: What's typed by ear is judged by its sound: accents, spelling and digits never cost anything.
+- D403: A word that an accent or a double letter turns into another is asked about, and not counted.
+- D404: A first miss says what kind of slip it was, and it's heard again.
+- D406: With no voice on the device there's no lesson to open, and a voice that fails counts for nothing.
+- D407: A device's better voices are picked first, for spelling and Spanish too.
+- D408: Nobody has heard these on a real device, and their browser tests were written without being run.

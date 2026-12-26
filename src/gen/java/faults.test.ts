@@ -24,6 +24,24 @@ function find(skill: string, kind: Kind, like: RegExp): Problem {
 }
 
 describe('right answers', () => {
+  it('on a robot, what makes no difference to it: brakes, the mode it’s left in, the power given in the waiting loop, a line on the screen before start', () => {
+    const p = problem('cs.java.run-to-position', 'write', 2), key = p.key[0], power = /roller\.setPower\(0\.\d\);/.exec(key)![0]
+    for (const x of [`roller.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);\n${key}`, `${key}\nroller.setMode(DcMotor.RunMode.RUN_USING_ENCODER);`, key.replace(`${power}\n`, '').replace('idle();', power)]) expect(say(p, x), x).toBe('right')
+    // Sent somewhere else at the end, or a power that isn't 0, is another matter.
+    expect(say(p, `${key}\nroller.setTargetPosition(0);`)).toMatch(/^miss/); expect(say(p, key.replace(/roller\.setPower\(0\);$/, 'roller.setPower(0.1);'))).toMatch(/^miss/)
+    const s = problem('cs.java.follow-null', 'fix', 0)
+    expect(say(s, 'telemetry.addData("Status", "ready"); setUp();')).toBe('right')
+  })
+  it('Arrays.copyOf, and the SDK’s way of wrapping an angle', () => {
+    const p = find('whole-list', 'write', /int sum/), n = /int\[\] out = new int\[(\w+)\.length\]/.exec(p.key[0])![1]
+    expect(say(p, `int[] out = Arrays.copyOf(${n}, ${n}.length);\nfor (int i = 1; i < out.length; i++) {\n  out[i] += out[i - 1];\n}\nreturn out;`)).toBe('right')
+    expect(say(find('heading', 'write', /return error/), 'return AngleUnit.normalizeDegrees(goal - yaw);')).toBe('right')
+    expect(say(shows('int[] a = Arrays.copyOf(new int[] {4, 5}, 3);', 'Arrays.toString(a)'), 'int[] a = {4, 5, 0};')).toBe('right')
+  })
+  it('a final field of a class inside another, filled in its constructor', () => {
+    const p = line({ level: 'class', code: 'interface Arm {\n  static class Limits {\n    final int top;\n    Limits(int top) {\n      «this.top = top;»\n    }\n  }\n}', run: 'System.out.println(new Arm.Limits(7).top);' })
+    expect(say(p, 'this.top = top;')).toBe('right'); expect(say(p, 'this.top = 5;')).toMatch(/^miss/)
+  })
   it('Range is there wherever robot code is', () => {
     let tried = 0
     for (let i = 0; i < 12; i++) {
@@ -93,6 +111,17 @@ describe('right answers', () => {
 })
 
 describe('wrong answers', () => {
+  it('the last lap for the best one, a power from the last trip’s number, and a cutoff a little too low', () => {
+    for (let i = 2; i < 24; i += 3) expect(say(problem('cs.java.where-from', 'write', i), 'best = lap.total();'), String(i)).toMatch(/^miss/)
+    for (let i = 0; i < 24; i++) {
+      const p = problem('cs.java.bulk-read', 'order', i), at = p.lines.map((_, n) => n), late = [at[0], at[3], at[4], at[1], at[2], at[5]]
+      expect(judge(p, { typed: p.key, order: late }).v, String(i)).toBe('miss')
+    }
+    for (const n of [1, 3, 5, 7]) { const p = problem('cs.java.match-telemetry', 'blank', n), k = Number(/[\d.]+/.exec(p.key[0])![0]); expect(say(p, `volts < ${(k - 0.1).toFixed(1)}`)).toMatch(/^miss/) }
+  })
+  it('a loop that waits for opModeIsActive in place of waitForStart, which a stop before start would never end', () => {
+    expect(say(problem('cs.java.linear-opmode', 'blank', 0), 'while (!opModeIsActive()) {}')).toMatch(/^miss/)
+  })
   it('== on text, with text that’s equal and not one object', () => {
     for (const [s, k, like] of [['equals', 'fix', /\.equals\(/], ['else-if', 'write', /\.equals\(/], ['null', 'fix', /\.equals\(/]] as const) {
       const p = find(s, k, like), key = p.bug?.right ?? p.key[0], to = key.replace(/(!?)(\w+)\.equals\(("[^"]*"|\w+)\)/, (_, not: string, a: string, b: string) => `${a} ${not ? '!=' : '=='} ${b}`)

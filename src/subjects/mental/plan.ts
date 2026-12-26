@@ -23,6 +23,7 @@ import type { Rng } from '../../engine/rng.ts'
 import { isPlay, subjectOf } from '../../engine/subjects.ts'
 import type { Block, Mode, Plan, Slot } from '../../engine/session.ts'
 import { isJava } from '../../gen/java/java.ts'
+import { isEar } from '../../gen/listening/listening.ts'
 import { isPlain } from '../../gen/plain/subjects.ts'
 import { isSpanish } from '../../gen/spanish/spanish.ts'
 import { EXPLANATIONS } from '../../gen/mental/content.ts'
@@ -318,7 +319,7 @@ export function practiceSlots(d: Derived, today: number, r: Rng, n = 40): Slot[]
  */
 export function gapDays(d: Derived, today: number): number {
   let lastT = 0
-  for (const [id, s] of Object.entries(d.skills)) if (!isPlay(id) && !isSpelling(id) && !isReading(id) && !isJava(id) && !isSpanish(id) && !isPlain(id)) lastT = Math.max(lastT, s.lastT)
+  for (const [id, s] of Object.entries(d.skills)) if (!isPlay(id) && !isSpelling(id) && !isReading(id) && !isJava(id) && !isSpanish(id) && !isPlain(id) && !isEar(id)) lastT = Math.max(lastT, s.lastT)
   const last = lastT > 0 ? studyDay(new Date(lastT)) : d.lastEnd?.day
   return last === undefined ? 0 : Math.max(0, today - last)
 }
@@ -477,7 +478,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
   // A session has one placement: beside a part of math's check, English neither checks nor opens with questions.
   const enPlaces = wantEn !== null && (wantEn.kind === 'check' || (wantEn.kind === 'lesson' && wantEn.opening))
   const enMay = wantEn !== null && !(checking && enPlaces) && (!dive || len === 30)
-  const enTurn = enMay && (englishTurn(d, today, !one || !input.math || englishCheckOpen(d) ? 2 : 4) || (one && !wantMath && !trick && !practiceWorthIt))
+  const enTurn = enMay && (englishTurn(d, today, !one || !input.math ? 2 : englishCheckOpen(d) ? 3 : 4) || (one && !wantMath && !trick && !practiceWorthIt))
   const opens = (w: MathWant | null) => w?.kind === 'lesson' && mathLessonSlots(d, w.lesson.skill)[0].role === 'probe'
   // On the few days with a part of English's check, math starts nothing that opens with questions.
   const want: MathWant | null = enTurn && wantEn?.kind === 'check' && opens(wantMath) ? (mathTargets(d, today).length ? { kind: 'practice' } : null) : wantMath

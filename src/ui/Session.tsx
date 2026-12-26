@@ -47,6 +47,7 @@ import { isReading, READING } from '../subjects/reading/catalog.ts'
 import { findTask, loadWriting } from '../gen/writing/writing.ts'
 import { WRITING } from '../subjects/writing/catalog.ts'
 import { courseNow, isMath, MATH } from '../subjects/math/catalog.ts'
+import { checkIsLater as englishIsLater } from '../subjects/english/check.ts'
 import { checkIsLater } from '../subjects/math/check.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
@@ -893,7 +894,7 @@ function CheckIntro({ run, view, onNext, onPause }: { run: MentalSession; view: 
   // Asked once: it stays off a later part when it's been answered.
   const english = view.subject === ENGLISH
   const [ask] = useState(() => !english && courseNow(d) === null)
-  const later = !english && checkIsLater(d), name = english ? 'English' : 'math'
+  const later = english ? englishIsLater(d) : checkIsLater(d), name = english ? 'English' : 'math'
   useEffect(() => { arrive(heading.current) }, [])
   useKeys({ single: s.shortcuts, input: null }, (a) => {
     if (a.do === 'check' || a.do === 'reveal') onNext()
@@ -903,7 +904,7 @@ function CheckIntro({ run, view, onNext, onPause }: { run: MentalSession; view: 
     <div className="screen session">
       <SessHead label={blockLabel('check', undefined, view.subject)} onPause={onPause} />
       <div className="item">
-        <h1 ref={heading} tabIndex={-1} className="page-title">{!view.first ? `More of the ${name} check` : later ? 'A check of the new math topics' : `A short ${name} check`}</h1>
+        <h1 ref={heading} tabIndex={-1} className="page-title">{!view.first ? `More of the ${name} check` : later ? `A check of the new ${name} topics` : `A short ${name} check`}</h1>
         <div className="prose">
           <p>Up to {view.questions} questions, {later ? 'to find which of the new topics you already know' : `to find where ${name} lessons should start`}. It isn’t a test: nothing here is scored, and there’s no rush.</p>
           <p>If a question is about something you haven’t met, tap “I haven’t learned this” and go on. That’s as useful as an answer.</p>
