@@ -49,4 +49,4 @@ A frame is one line of text with bars between its parts, and the skill's `make` 
 - **The lesson is a choice a writer makes,** not a rule: 80 words at most with its two examples, 60 of them for the idea. The examples differ in that one choice.
 - **People are "they"** or a name, unless they're real people from history.
 - **Leave out** health, dieting, alcohol, gambling, weapons, religion and politics.
-- **Then have it solved blind.** `node scripts/english-blind.ts packet.txt key.txt 6 1` writes six questions a skill. Someone who hasn't seen the frames answers from the packet alone, naming both choices when two could be defended, and `--score` lists every question to fix.
+- **Then have it solved blind.** `node scripts/english-blind.ts packet.txt key.txt 6 1` writes six questions a skill, and `--only`, `--files` and `--lessons` narrow it, split it and add the lessons. Someone who hasn't seen the frames answers from the packet alone, naming both choices when two could be defended, and `--score` lists every question to fix.

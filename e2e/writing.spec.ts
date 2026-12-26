@@ -3,6 +3,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { allTasks, loadAllWriting } from '../src/gen/writing/writing.ts'
 import { fits, logOf, targets } from './after-session'
+import { ENGLISH } from './grammar'
 import { blockOf, enterRight, headingOf, keptWriting as kept, pieceFor, pressAll as type, scan, writePiece } from './helpers'
 import { day, writingSeed } from './writing-seed'
 
@@ -24,7 +25,7 @@ async function start(page: Page, settings?: Record<string, unknown>) {
   await page.clock.install({ time: day(1) })
   await page.goto('/settings')
   await expect(headingOf(page)).toHaveText('Settings')
-  const buffer = gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events: writingSeed(skills('../src/gen/math/skills.gen.json'), skills('../src/gen/english/skills.gen.json'), settings) }))
+  const buffer = gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events: writingSeed(skills('../src/gen/math/skills.gen.json'), ENGLISH, settings) }))
   await page.locator('input[type="file"]').setInputFiles({ name: 'backup.json.gz', mimeType: 'application/gzip', buffer })
   await expect(page.getByRole('status').filter({ hasText: /Restored \d+ answers/ })).toBeVisible()
   await page.getByRole('link', { name: 'Today' }).click()

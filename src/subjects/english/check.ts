@@ -31,7 +31,7 @@ const BELOW = new Map(ENGLISH_ORDER.map((id) => [id, under(id, false)]))
 const UNDER = new Map(ENGLISH_ORDER.map((id) => [id, under(id, true)]))
 
 export interface Cluster { id: string; skills: string[]; /** Asked first; asked after a right answer; asked after a miss. */ first: string; hard: string; easy: string }
-export const CHECKED: readonly Cluster[] = Object.keys(CLUSTERS).map((id) => {
+export const CHECKED: readonly Cluster[] = CLUSTERS.map((id) => {
   const skills = ENGLISH_ORDER.filter((x) => clusterOf(x) === id)
   const byReach = [...skills].sort((a, b) => UNDER.get(b)!.length - UNDER.get(a)!.length || levelOf(b) - levelOf(a))
   const hard = byReach[0], easy = [...skills].sort((a, b) => UNDER.get(a)!.length - UNDER.get(b)!.length || levelOf(a) - levelOf(b))[0]

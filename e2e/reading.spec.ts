@@ -5,6 +5,7 @@ import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import type { Passage } from '../src/gen/reading/kit.ts'
 import { allPassages, loadLonger } from '../src/gen/reading/reading.ts'
 import { fits, logOf, targets } from './after-session'
+import { ENGLISH } from './grammar'
 import { blockOf, enterRight, headingOf, pressAll as type, promptOf, scan, toQuestion } from './helpers'
 
 // Reading: a passage in a session, on a phone (the passage and its question are
@@ -12,7 +13,7 @@ import { blockOf, enterRight, headingOf, pressAll as type, promptOf, scan, toQue
 // to; and "A longer read", from Today. On a controlled clock.
 
 const skills = (file: string) => (JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { skills: { id: string; strand: string; cluster?: string }[] }).skills
-const MATH = skills('../src/gen/math/skills.gen.json'), ENGLISH = skills('../src/gen/english/skills.gen.json')
+const MATH = skills('../src/gen/math/skills.gen.json')
 
 const CELLS = [
   { name: 'phone', viewport: { width: 390, height: 844 }, colorScheme: 'light' },

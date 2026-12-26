@@ -7,10 +7,15 @@ import map from './skills.gen.json'
 
 export interface EnglishMapped { id: string; title: string; strand: string; level: number; cluster: string; prereqs: { id: string; w: number }[] }
 
-/** The enabled skills in map order, with prerequisites among themselves. */
-export const ENGLISH_SKILLS: readonly EnglishMapped[] = map.skills
+const full = (short: string) => `en.g.${short}`
+/** The enabled skills in map order, with prerequisites among themselves. Each is a line of the map: "b11|A dash between clauses|3|colons|b10:0.35". */
+export const ENGLISH_SKILLS: readonly EnglishMapped[] = map.skills.map((line) => {
+  const [id, title, level, cluster, needs] = line.split('|')
+  return { id: full(id), title, strand: id[0], level: Number(level), cluster, prereqs: needs ? needs.split(',').map((x) => { const [p, w] = x.split(':'); return { id: full(p), w: Number(w) } }) : [] }
+})
 export const ENGLISH_STRANDS: Readonly<Record<string, string>> = map.strands
-export const CLUSTERS: Readonly<Record<string, string>> = map.clusters
+/** What the check asks about together, in the order it asks. */
+export const CLUSTERS: readonly string[] = map.clusters
 export const englishSkill: ReadonlyMap<string, EnglishMapped> = new Map(ENGLISH_SKILLS.map((s) => [s.id, s]))
 
 /** Bump a skill's version whenever its question for a fixed seed changes. Anything not listed is at 1. */
