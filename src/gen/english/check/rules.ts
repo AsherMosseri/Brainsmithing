@@ -4,11 +4,12 @@
 // frames (frames/), so a slip in a frame, its key or a stated reason shows up.
 
 import { RULES_1 } from './rules-1.ts'
+import { RULES_2 } from './rules-2.ts'
 import { clause, complete, joinFaults, words } from './joins.ts'
 import { DOERS, REASON, RESULT, SECOND, SURPRISE, TRIGGER, TURN } from './second-key.ts'
 import { BE, FINITE, LEADS, MANY, ONE_S } from './words.ts'
 
-export type Rule = (before: string, choice: string, after: string, all: readonly string[], text: string) => string[]
+export type Rule = (before: string, choice: string, after: string, all: readonly string[], text: string, ask: string) => string[]
 /** Stands for "wrong, for a reason of meaning that only a reader can name". */
 export const MEANING = '*'
 
@@ -299,6 +300,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
     return /ed$/.test(part) || /^(known|flown|seen|written|taken|left|begun|been)$/.test(part) ? [] : ['have-form']
   },
   ...RULES_1,
+  ...RULES_2,
 }
 
 /** What's wrong with each choice; an empty list is a choice that follows the rule. */
@@ -307,5 +309,5 @@ export function verdicts(id: string, prompt: string, options: readonly string[])
   if (!rule) return options.map(() => ['no rule for this skill'])
   const text = prompt.replace(/ ?Which [^?]*\?$/, ''), at = text.indexOf('____')
   const [before, after] = at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + 4)]
-  return options.map((o) => rule(before, o, after, options, text))
+  return options.map((o) => rule(before, o, after, options, text, prompt.slice(text.length).trim()))
 }

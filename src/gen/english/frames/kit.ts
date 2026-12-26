@@ -10,6 +10,7 @@ import type { Tier } from '../../mental/types.ts'
 
 import { BLANK } from '../blank.ts'
 import { FAULTS_1 } from './faults-1.ts'
+import { FAULTS_2 } from './faults-2.ts'
 
 export { BLANK }
 
@@ -142,6 +143,7 @@ export const FAULTS = {
   'usual-d': ["The word is “supposed” or “used”, with a d that’s easy to miss in speech.", 'l04'],
   'one-word': ["That’s two words, not one.", 'l04'],
   ...FAULTS_1,
+  ...FAULTS_2,
 } as const satisfies Record<string, readonly [why: string, skill: string | null]>
 
 export type Fault = keyof typeof FAULTS
