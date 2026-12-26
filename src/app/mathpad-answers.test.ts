@@ -32,14 +32,12 @@ describe('every algebra answer', () => {
       // On the pad: → leaves a box as Space does, and ≤ is one key.
       const pad = padKeys(a.letters, PAD_EXTRAS[a.form] ?? []), there = new Set([...pad.more, ...pad.keys].map((k) => k.key))
       let p: Entry = startFor(a)
-      keys.map((k) => mathKey(k, a.letters)!).forEach((k, i, all) => {
-        if (k === '=' && (all[i - 1] === '<' || all[i - 1] === '>')) return
-        const tap: MathKey = k === 'out' ? 'right' : (k === '<' || k === '>') && all[i + 1] === '=' ? (k === '<' ? '≤' : '≥') : k
+      // The browser tests tap these. There's one key for ≤ and one for ln.
+      for (const k of tapsFor(a.text)!) {
+        const typed = mathKey(k, a.letters) ?? k, tap: MathKey = typed === 'out' ? 'right' : typed
         if (!there.has(tap)) errs.push(`${g.id}: no ${tap} key for ${a.text}`)
         p = press(p, tap, a.letters)
-      })
-      // The browser tests tap these.
-      for (const k of tapsFor(a.text)!) { const tap = mathKey(k, a.letters) ?? k; if (!there.has(tap === 'out' ? 'right' : tap)) errs.push(`${g.id}: a tap on ${tap} for ${a.text}`) }
+      }
       const named = new Set([...pad.more, ...pad.keys].map((k) => k.name))
       for (const name of padTaps(a.text)!) if (!named.has(name)) errs.push(`${g.id}: a key called ${name} for ${a.text}`)
       if (textOf(p) !== textOf(e)) errs.push(`${g.id}: the pad gave ${textOf(p)} for ${a.text}`)

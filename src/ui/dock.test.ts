@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { PAD_EXTRAS, padKeys, wordsFor } from '../app/mathpad.ts'
 import { picture } from '../diagram/draw.ts'
-import { GENERATORS, makeMath } from '../gen/math/index.ts'
+import { GENERATORS, makeMath, mathById } from '../gen/math/index.ts'
 import '../gen/math/stories/load-now.ts'
-import { scrollFor } from './dock.ts'
+import { needsRoom, scrollFor } from './dock.ts'
 
 describe('the keypad at the bottom of a phone', () => {
   it('leaves what is written in view above it', () => {
@@ -51,5 +51,24 @@ describe('the keypad at the bottom of a phone', () => {
     }
     expect(least.size).toBeGreaterThan(15)
     expect([...least].filter(([, spare]) => spare < 0)).toEqual([])
+  })
+
+  it('stays there for a matrix, a log, an interval, a complex number, a fraction with x in it and a story, each with room for its answer', { timeout: 60_000 }, () => {
+    const of = (id: string) => [1, 2, 3].flatMap((tier) => Array.from({ length: 60 }, (_, seed) => makeMath(mathById.get(id)!, seed, tier as 1 | 2 | 3))).filter((p) => ['math', 'num', 'frac', 'mixed'].includes(p.answer.kind))
+    for (const id of ['ma.s11.09', 'ma.s13.02', 'ma.s14.02', 'ma.s15.08', 'ma.s16.02', 'ma.s16.06', 'ma.s16.07', 'ma.s16.08']) for (const p of of(id)) expect(needsRoom(p), `${id}: ${p.prompt}`).toBe(true)
+    // “What is log_5(75) − log_5(3)?” is short, and has the number keypad.
+    for (const p of of('ma.s13.07')) expect(needsRoom(p), p.prompt).toBe(p.answer.kind === 'math' || p.prompt.length > 52)
+    // A short question on a pad leaves it the room it always had.
+    for (const id of ['ma.s6.05', 'ma.s7.02', 'ma.s10.02']) for (const p of of(id)) expect(needsRoom(p), `${id}: ${p.prompt}`).toBe(p.math !== undefined && p.prompt.length > 52)
+    // An answer's tallest: a matrix of three rows, some 34 px each, above the tallest of these pads.
+    let rows = 0
+    for (const g of GENERATORS) for (const p of of(g.id).slice(0, 90)) {
+      const a = p.answer
+      if (a.kind !== 'math' || p.diagram || !needsRoom(p)) continue
+      const { more, keys } = padKeys(a.letters, PAD_EXTRAS[a.form] ?? [])
+      rows = Math.max(rows, Math.ceil(wordsFor(a).length / 2) + (more.length ? 1 : 0) + Math.ceil(keys.reduce((n, k) => n + (k.wide ? 2 : 1), 0) / 6))
+      if (a.form === 'matrix') expect(a.text.split('; ').length, p.prompt).toBeLessThanOrEqual(3)
+    }
+    expect(568 - 64 - (6 + rows * 44 + (rows - 1) * 4)).toBeGreaterThan(3 * 34 + 8 + 8)
   })
 })

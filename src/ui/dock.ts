@@ -1,9 +1,32 @@
-// On a phone, a question with a picture is taller than the room its keypad
-// leaves, so there the keypad stays at the bottom of the screen, over the page
+// On a phone, a question with a picture, and a few others, is taller than the
+// room its keypad leaves, so there the keypad stays at the bottom of the screen, over the page
 // (.docked in base.css). What's being written then has to stay clear of it,
 // and the picture it's about has to show with it.
 
+import type { MathForm } from '../gen/math/alg/types.ts'
+import { storyParts } from '../gen/math/story.ts'
+import type { ServedProblem } from '../subjects/items.ts'
+
 const GAP = 8
+
+/** Answers whose question or pad is taller than most: matrices, logs, fractions with x in them, intervals and complex numbers. */
+const TALL: ReadonlySet<MathForm> = new Set(['matrix', 'complex', 'one-log', 'logs', 'log-base', 'log-solutions', 'log-eq', 'power-eq', 'rational', 'quotient', 'span', 'between'])
+/** Drawn algebra has about 26 characters a line there, and a third line is one too many. */
+const LONG = 52
+/** A matrix in the question's algebra: two rows or more, with a semicolon between them. */
+const MATRIX = /`[^`]*\[[^`\]]*;[^`]*`/
+
+/**
+ * Whether a question asked on a keypad leaves it too little room at 320 px,
+ * where the last row of keys would fall below the bar. A picture does, and a
+ * story, a matrix, and algebra in three lines or more. A length of time has a longer question and a line on
+ * how to type it, and an estimate a line on what's close enough.
+ */
+export function needsRoom(p: Pick<ServedProblem, 'answer' | 'diagram' | 'params' | 'prompt' | 'math'>): boolean {
+  const a = p.answer
+  if (!['num', 'frac', 'mixed', 'math', 'span', 'near'].includes(a.kind)) return false
+  return p.diagram !== undefined || a.kind === 'span' || a.kind === 'near' || (a.kind === 'math' && TALL.has(a.form)) || (p.math !== undefined && (p.prompt.length > LONG || MATRIX.test(p.math))) || storyParts(p) !== null
+}
 
 /**
  * How far to scroll so that a box from `top` to `bottom` shows between the

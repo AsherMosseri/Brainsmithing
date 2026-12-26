@@ -18,6 +18,8 @@ export function calculation(src: string): Calc {
   if (had) return had
   if (cache.size > 5000) cache.clear()
   const toks = tidy(src).match(/log|ln|\d+(?:\.\d+)?|[A-Za-zπ√²³^_()|+\-−×·÷/]/g) ?? []
+  // Anything else in it, like the ! of 6!, isn't for this calculator.
+  if (toks.join('') !== tidy(src).replace(/\s/g, '')) throw new Error(`can't read all of "${src}"`)
   let i = 0, bars = false
   const eat = (t: string) => { if (toks[i++] !== t) throw new Error(`expected ${t} in "${src}"`) }
   const group = (): Calc => { eat('('); const was = bars; bars = false; const v = sum(); bars = was; eat(')'); return v }

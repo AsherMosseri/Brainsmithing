@@ -32,8 +32,8 @@ function keys(x: Ex): string[] {
     case 'list': return x.xs.flatMap((t, i) => [...(i ? [x.sep !== 'or' ? ',' : t.k === 'span' || t.k === 'pair' ? 'u' : 'o'] : []), ...keys(t)])
   }
 }
-/** The keys on the app's own pad for an answer, or null for one of the word buttons. The pad has a key for ≤ and one for ≥, where a keyboard takes two. */
+/** The keys on the app's own pad for an answer, or null for one of the word buttons. The pad has a key for ≤ and one for ≥, where a keyboard takes two, and one for ln. */
 export const tapsFor = (answer: string): string[] | null =>
-  keysFor(answer)?.reduce<string[]>((all, k) => (k === '=' && (all.at(-1) === '<' || all.at(-1) === '>') ? [...all.slice(0, -1), all.at(-1) === '<' ? '≤' : '≥'] : [...all, k]), []) ?? null
+  keysFor(answer)?.reduce<string[]>((all, k) => (k === 'n' && all.at(-1) === 'l' && answer.includes('ln(') ? [...all.slice(0, -1), 'ln'] : k === '=' && (all.at(-1) === '<' || all.at(-1) === '>') ? [...all.slice(0, -1), all.at(-1) === '<' ? '≤' : '≥'] : [...all, k]), []) ?? null
 /** Keyboard keys for an answer in the notation, or null for one of the word buttons. */
 export const keysFor = (answer: string): string[] | null => (WORD_ANSWERS.has(answer) ? null : keys(parse(answer)))

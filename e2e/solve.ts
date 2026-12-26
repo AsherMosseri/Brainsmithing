@@ -131,7 +131,7 @@ export function giving(answer: string, kept: Kept | null = null): Giving {
 const NAMES = new Map([[], ...Object.values(PAD_EXTRAS)].map((extras) => padKeys('xy', extras)).flatMap((p) => [...p.keys, ...p.more]).map((k) => [k.key, k.name]))
 /** The names of the pad's own keys that give an algebra answer, in order; null for one of the word buttons. */
 export function padTaps(answer: string): string[] | null {
-  const letters = answer.replace(/ or |[^a-z]/g, '')
+  const letters = answer.replace(/ or |infinity|log|ln|[^a-z]/g, '')
   return tapsFor(answer)?.map((k) => { const key = mathKey(k, letters) ?? k; return key === 'out' ? 'Move right' : key === 'π' ? 'Pi' : NAMES.get(key) ?? key }) ?? null
 }
 
