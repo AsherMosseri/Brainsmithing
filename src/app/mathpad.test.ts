@@ -4,7 +4,7 @@ import { rng } from '../engine/rng.ts'
 import { parse, write } from '../gen/math/alg/expr.ts'
 import { equal } from '../gen/math/alg/norm.ts'
 import { keysFor } from '../gen/math/check/typing.ts'
-import { complete, EMPTY, mathKey, MAX_NODES, placeOf, press, spoken, startFor, texOf, textOf, type Entry, type MathKey } from './mathpad.ts'
+import { complete, EMPTY, mathKey, MAX_NODES, PAD_EXTRAS, padKeys, placeOf, press, spoken, startFor, texOf, textOf, wordsFor, type Entry, type MathKey } from './mathpad.ts'
 
 /** Hardware keys, one per character; names like ArrowLeft go in as a list. */
 const type = (keys: string | readonly string[], letters = 'xy', from: Entry = EMPTY): Entry =>
@@ -37,6 +37,20 @@ describe('typing trig functions', () => {
     for (const keys of [['sin'], ['sin', 'power'], ['sin', 'power', '2', 'right', 'x', ')']]) expect(render(tap(keys, 'xƒ'))).toContain('katex')
     expect(render(type('si', 'xƒ'))).toContain('si')
     expect(spoken(tap(['sin', 'x', ')'], 'xƒ'))).toBe('sin x')
+  })
+})
+
+describe('typing calculus', () => {
+  it('has a key for ∞, C and ln where the answer’s form or letters ask for them', () => {
+    expect(textOf(tap(['−', '∞'], 'x'))).toBe('−infinity')
+    expect(textOf(tap(['ln', 'x', ')', '+', 'C'], 'xCℓ'))).toBe('ln(x) + C')
+    expect(text('2x^3+C', 'xC')).toBe('2x^3 + C')
+    expect(render(tap(['3', 'ln', 'x', ')', '+', 'C'], 'xCℓ'))).toContain('katex')
+    expect(wordsFor({ kind: 'math', text: '3', form: 'limit', letters: 'x' })).toEqual(['does not exist'])
+    const on = (letters: string, extras: readonly MathKey[]) => { const { more, keys } = padKeys(letters, extras); return [...more, ...keys].map((k) => k.key) }
+    expect(on('x', PAD_EXTRAS.limit!)).toContain('∞')
+    expect(on('xCℓ', [])).toEqual(expect.arrayContaining(['x', 'C', 'ln']))
+    expect(on('xCℓ', [])).not.toContain('ℓ')
   })
 })
 

@@ -72,7 +72,7 @@ export const WORD_ANSWERS: ReadonlySet<string> = new Set([NO_SOLUTION, ALL_REALS
 const ORDINAL = /^(square|cube|\d+(?:st|nd|rd|th)) root of(?= )/
 const SIGMA = /^sum from ([a-z]) = (\S+) to (\S+) of(?= )/
 const LIMIT = /^limit (?:from the (left|right) )?as ([a-z]) goes to (\S+) of(?= )/, INTEGRAL = /^integral (?:from (\S+) to (\S+) )?of(?= )/
-const TOKEN = /^(?:d\/d[a-z]\b|and\b|not\b(?= ?[A-Z(n])|mod\b|(?:(?:arc)?(?:sin|cos|tan)|csc|sec|cot)(?![a-zA-Z])|log(?![a-z])|ln(?![a-z])|infinity\b|∞|_|\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπθ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥≡,;°[\]{}⟨⟩'])/
+const TOKEN = /^(?:d\/d[a-z]\b|and\b|not\b(?= ?[A-Z(n]|$)|mod\b|(?:(?:arc)?(?:sin|cos|tan)|csc|sec|cot)(?![a-zA-Z])|log(?![a-z])|ln(?![a-z])|infinity\b|∞|_|\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)?|\d+(?:\.\d+)?|or\b|[a-zA-Zπθ?]|<=|>=|[-−+±×*·÷/^²³√()|=<>≤≥≡,;°[\]{}⟨⟩'])/
 const SAME: Record<string, string> = { infinity: '∞', '-': '−', '*': '×', '<=': '≤', '>=': '≥' }
 const RELS = new Set(['=', '<', '>', '≤', '≥'])
 

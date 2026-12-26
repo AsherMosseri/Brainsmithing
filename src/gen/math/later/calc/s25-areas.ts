@@ -100,13 +100,13 @@ const HILL = { x: [-1, 7], y: [-1, 10] } as Pick<Grid, 'x' | 'y'>
 type Ends = 'left' | 'right'
 interface Bars { plot: Plot; wide: number; n: number; left: number[]; right: number[]; rising: boolean }
 let hills: Bars[] | null = null
-/** Every bent curve from 0 to 6 that only rises or only falls there, is on the grid, and is at a whole height at each edge of its bars. */
+/** Every bent curve from 0 to 6 that only rises or only falls there, is on the grid, and is at a whole height, 1 or more, at each edge of its bars. */
 function barsOf(): Bars[] {
   if (hills) return hills
   hills = []
   for (const over of [1, 2, 3, 4, 6]) for (const a of [1, -1]) for (let b = -13; b <= 13; b++) for (let k = 0; k <= 9; k++) {
     const f = (x: number) => (a * x * x + b * x) / over + k, turn = -b / (2 * a)
-    if ((turn > 0 && turn < 6) || Math.min(f(0), f(6)) < 0 || Math.max(f(0), f(6)) > 9 || Math.abs(f(6) - f(0)) < 3 || b * b === 4 * a * k * over) continue
+    if ((turn > 0 && turn < 6) || Math.min(f(0), f(6)) < 1 || Math.max(f(0), f(6)) > 9 || Math.abs(f(6) - f(0)) < 3 || b * b === 4 * a * k * over) continue
     for (const wide of [1, 2, 3]) {
       const hs = Array.from({ length: 6 / wide + 1 }, (_, i) => f(i * wide))
       if (hs.every(Number.isInteger)) hills.push({ plot: { f: 'poly', top: [a, b, k * over], ...(over > 1 ? { over } : {}) }, wide, n: 6 / wide, left: hs.slice(0, -1), right: hs.slice(1), rising: f(6) > f(0) })

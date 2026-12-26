@@ -267,6 +267,26 @@ const CASES: Case[] = [
   ['vector', '⟨3, −4⟩', { right: ['⟨3, −4⟩', '⟨3,-4⟩', 'v = ⟨3, −4⟩'], 'reduce-math': ['⟨6/2, −4⟩'], vector: ['(3, −4)'], wrong: ['⟨−4, 3⟩', '⟨3, 4⟩', '3', '⟨3, −4, 0⟩', '5'] }],
   ['polar', '(2, π/3)', { right: ['(2, π/3)', '(2, (1/3)π)'], polar: ['(2, −(5π)/3)', '(−2, (4π)/3)', '(2, (7π)/3)'], point: ['2'], 'reduce-math': ['(2, (2π)/6)'], wrong: ['(2, π/6)', '(−2, π/3)', '(2, 60)', '(π/3, 2)', '(1, √3)'] }],
   ['polar', '(3√2, (7π)/4)', { right: ['(3√2, (7π)/4)', '(3√2, 7π/4)'], polar: ['(3√2, −π/4)', '(−3√2, (3π)/4)'], radical: ['(√18, (7π)/4)'], wrong: ['(3√2, π/4)', '(3, (7π)/4)'] }],
+  // ---------- calculus ----------
+  ['limit', '3/4', { right: ['3/4', '0.75', '(3)/4', '3(1/4)'], 'reduce-math': ['6/8'], wrong: ['4/3', '∞', '−3/4', 'does not exist', ''] }],
+  ['limit', '√3/6', { right: ['√3/6'], rationalize: ['1/(2√3)'], wrong: ['√3', '√3/3', '0.29'] }],
+  ['limit', '∞', { right: ['∞', 'infinity', '+∞'], wrong: ['−∞', '0', '1000000'], 'which-way': ['does not exist'] }],
+  ['limit', '−∞', { right: ['−∞', '-∞'], wrong: ['∞', '0'], 'which-way': ['does not exist'] }],
+  ['limit', 'does not exist', { right: ['does not exist'], wrong: ['∞', '−∞', '0', 'x'] }],
+  ['rule', '6x^2 − 4', {
+    right: ['6x^2 − 4', '6x^2-4', '−4 + 6x^2', '2(3x^2 − 2)', "f'(x) = 6x^2 − 4", 'y = 6x^2 − 4'], evaluate: ['3·2x^2 − 4', '6x^(3 − 1) − 4'], combine: ['6x^2 − 3 − 1', '5x^2 + x^2 − 4'], wrong: ['6x^2', '6x − 4', '2x^3 − 4x', '6x^2 + 4', '6x^2 − 4 + C', 'f'],
+  }],
+  ['rule', '−3/x^2', { right: ['−3/x^2', '−3x^(−2)', '(−3)/x^2'], wrong: ['3/x^2', '−3/x', '−3x^2', '−6/x^3'] }],
+  ['rule', '6(2x + 1)^2', { right: ['6(2x + 1)^2', '24x^2 + 24x + 6', '(2x + 1)(12x + 6)'], evaluate: ['3·2(2x + 1)^2', '3(2x + 1)^2·2'], wrong: ['3(2x + 1)^2', '6(2x + 1)', '6(2x)^2 + 1'] }],
+  ['rule', 'e^x(x + 1)', { right: ['e^x(x + 1)', 'xe^x + e^x', 'e^x + x·e^x'], wrong: ['e^x', 'xe^x', 'e^x(x − 1)', 'xe^(x − 1)'] }, 'xe'],
+  ['rule', '2 cos(2x)', { right: ['2 cos(2x)', '2 cos 2x', '2 sin(2x + π/2)', '2 − 4 sin^2 x'], wrong: ['cos(2x)', '−2 cos(2x)', '2 cos x', '2 sin(2x)'] }],
+  ['antiderivative', 'x^3 − 2x^2 + 5x + C', {
+    right: ['x^3 − 2x^2 + 5x + C', 'C + 5x − 2x^2 + x^3', 'x^3 − 2x^2 + 5x + 7 + C', 'x^3 − 2x^2 + 5x − C', 'x(x^2 − 2x + 5) + C', 'y = x^3 − 2x^2 + 5x + C'],
+    'plus-c': ['x^3 − 2x^2 + 5x', 'x^3 − 2x^2 + 5x + 7'], combine: ['x^3 − 2x^2 + 4x + x + C'], evaluate: ['(1/3)3x^3 − 2x^2 + 5x + C'],
+    wrong: ['3x^2 − 4x + 5 + C', '3x^2 − 4x + 5', 'x^3 − 2x^2 + C', 'x^3 − 2x^2 + 5x + Cx', 'x^3 − 2x^2 + 5 + C', 'C', ''],
+  }, 'xC'],
+  ['antiderivative', '5ln(x) + C', { right: ['5ln(x) + C', '5 ln|x| + C', 'ln(x^5) + C', '5ln(2x) + C'], 'plus-c': ['5ln(x)'], wrong: ['ln(x) + C', '−5/x^2 + C', '5/x + C', '5log(x) + C', 'ln(5x) + C'] }, 'xC'],
+  ['antiderivative', 'sin^2 x + C', { right: ['sin^2 x + C', '−cos^2 x + C', '−(1/2)cos(2x) + C'], 'plus-c': ['−cos^2 x'], wrong: ['cos^2 x + C', '2 sin x + C'] }, 'xC'],
 ]
 
 describe('judging typed algebra', () => {
@@ -326,6 +346,13 @@ describe('judging typed algebra', () => {
     for (const s of ['A and', 'not', '{2, 4', '47 ≡ 5', 'mod 6']) expect(tryParse(s), s).toBeNull()
     // Between answers, "or" still parts one from the next.
     expect(judge({ kind: 'math', text: 'x = 2 or x = 3', form: 'solutions', letters: 'x' } as Parameters<typeof judge>[0], 'x = 3 or x = 2')).toBe('right')
+  })
+  it('writes limits, derivatives and integrals back as they were, and draws them with their signs', () => {
+    for (const s of ['limit as x goes to 3 of (x^2 − 1)', 'limit from the left as x goes to −2 of (1/(x + 2))', 'limit as x goes to infinity of (3/x)', 'integral from 0 to 3 of (x^2) dx', 'integral of (2x + 1) dx', 'integral from −1 to t of (2u) du', 'd/dx (x^3 − x)', "f'(x) = 2x", "g'(3)"]) expect(write(parse(s)), s).toBe(s)
+    expect(tex(parse('limit as x goes to 3 of (x^2)'))).toContain('\\lim')
+    expect(tex(parse('limit from the left as x goes to 3 of (x^2)'))).toContain('3^{-}')
+    expect(tex(parse('integral from 0 to 3 of (x^2) dx'))).toContain('\\int')
+    for (const s of ['integral from 0 to 3 of (x)', 'integral of (x)', 'd/dx', "'"]) expect(tryParse(s), s).toBeNull()
   })
   it('has a plain sentence for everything it asks to be fixed', () => {
     for (const note of Object.values(FIX_NOTES)) { expect(note).toMatch(/^[A-Z].*\.$/); expect(note).not.toMatch(/!|—|\byou|bracket/i) }
