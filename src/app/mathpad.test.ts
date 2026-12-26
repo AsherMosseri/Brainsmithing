@@ -4,7 +4,7 @@ import { rng } from '../engine/rng.ts'
 import { parse, write } from '../gen/math/alg/expr.ts'
 import { equal } from '../gen/math/alg/norm.ts'
 import { keysFor } from '../gen/math/check/typing.ts'
-import { complete, EMPTY, mathKey, MAX_NODES, placeOf, press, spoken, texOf, textOf, type Entry, type MathKey } from './mathpad.ts'
+import { complete, EMPTY, mathKey, MAX_NODES, placeOf, press, spoken, startFor, texOf, textOf, type Entry, type MathKey } from './mathpad.ts'
 
 /** Hardware keys, one per character; names like ArrowLeft go in as a list. */
 const type = (keys: string | readonly string[], letters = 'xy', from: Entry = EMPTY): Entry =>
@@ -117,6 +117,25 @@ describe('typing on the pad', () => {
     expect(spoken(tap(['3', 'fraction']))).toBe('(3)/(blank)')
     expect(spoken(EMPTY)).toBe('')
   })
+})
+
+describe('a matrix, which starts as its empty boxes', () => {
+  const start = startFor({ kind: 'math', form: 'matrix', text: '[1, 2, 3; 4, 5, 6]', letters: 'x' }), go = (keys: readonly MathKey[], from = start) => keys.reduce((e, k) => press(e, k, 'x'), from)
+  it('goes from box to box, and stays in the last', () => {
+    expect([placeOf(start), complete(start), spoken(start)]).toEqual(['row 1, column 1', false, '[blank, blank, blank; blank, blank, blank]'])
+    const full = go(['1', 'right', '−', '2', 'right', '3', 'fraction', '4', 'right', 'right', '5', 'right', '6', 'right', '7', 'right', 'right', 'right'])
+    expect([textOf(full), complete(full), placeOf(full)]).toEqual(['[1, −2, 3/4; 5, 6, 7]', true, 'row 2, column 3'])
+    expect(render(full)).toContain('mtable')
+    expect(placeOf(go(['up'], full))).toBe('row 1, column 3')
+    expect(placeOf(go(['home', 'left', 'del'], full))).toBe('row 1, column 1')
+    expect(textOf(go([',', '1'], full))).toBe('[1, −2, 3/4; 5, 6, 71]')
+  })
+  it('keeps its boxes when it’s cleared, and deletes back through them', () => {
+    const e = go(['1', 'right', '2', 'right', '3'])
+    expect(go(['clear'], e)).toEqual(start)
+    expect(go(Array.from({ length: 9 }, () => 'del'), e)).toEqual(start)
+  })
+  it('is what only a matrix starts as', () => { expect(startFor({ kind: 'math', form: 'complex', text: '3 + i', letters: 'i' })).toBe(EMPTY); expect(startFor(null)).toBe(EMPTY) })
 })
 
 describe('any keys at all', () => {

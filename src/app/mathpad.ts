@@ -11,11 +11,11 @@
 import { ALL_REALS, EVERY_POINT, NO_SOLUTION, pretty, tryParse, UNDEFINED, write } from '../gen/math/alg/expr.ts'
 import type { MathAnswer, MathForm } from '../gen/math/alg/types.ts'
 
-/** A character, or a template: a fraction's top and bottom, what's under a root, a power's exponent. */
-export type Node = string | { f: readonly [Row, Row] } | { r: Row } | { p: Row }
+/** A character, or a template: a fraction's top and bottom, what's under a root, a power's exponent, a matrix's boxes (row by row, so many across). */
+export type Node = string | { f: readonly [Row, Row] } | { r: Row } | { p: Row } | { m: readonly Row[]; across: number }
 export type Row = readonly Node[]
-/** One template on the way to the cursor: its place in the row, and which of its rows (0, or 1 for a bottom). */
-export interface Hop { at: number; slot: 0 | 1 }
+/** One template on the way to the cursor: its place in the row, and which of its rows (0, or 1 for a bottom, or a matrix's box). */
+export interface Hop { at: number; slot: number }
 export interface Entry { row: Row; path: readonly Hop[]; at: number }
 
 export type MathKey =
@@ -23,6 +23,15 @@ export type MathKey =
   | 'power' | 'fraction' | 'root' | 'left' | 'right' | 'up' | 'down' | 'out' | 'del' | 'clear' | (string & {})
 
 export const EMPTY: Entry = { row: [], path: [], at: 0 }
+/** A matrix with nothing in it yet, and the cursor in its first box. */
+const boxes = (down: number, across: number): Entry => ({ row: [{ m: Array.from({ length: down * across }, () => []), across }], path: [{ at: 0, slot: 0 }], at: 0 })
+/** What an answer starts as: nothing, or for a matrix its empty boxes. */
+export function startFor(a: MathAnswer | null): Entry {
+  const x = a?.form === 'matrix' ? tryParse(a.text) : null
+  return x?.k === 'mat' ? boxes(x.rows.length, x.rows[0].length) : EMPTY
+}
+type Boxes = Extract<Node, { m: unknown }>
+const boxesOf = (e: Entry): Boxes | null => { const n = e.row[0]; return n !== undefined && typeof n !== 'string' && 'm' in n ? n : null }
 /** Longer than any answer; a held key stops here. */
 export const MAX_NODES = 60
 const MAX_DIGITS = 9
@@ -34,18 +43,18 @@ const isRel = (n: Node | undefined) => typeof n === 'string' && RELS.has(n)
 /** Nothing before it to carry on from: the start of a row, after an open bracket, a relation, a comma or “or”. */
 const isStart = (n: Node | undefined) => n === undefined || n === '(' || n === ',' || n === 'or' || isRel(n)
 
-const slotOf = (n: Node, slot: 0 | 1): Row => (typeof n === 'string' ? [] : 'f' in n ? n.f[slot] : 'r' in n ? n.r : n.p)
-const withSlot = (n: Node, slot: 0 | 1, row: Row): Node =>
-  typeof n === 'string' ? n : 'f' in n ? { f: slot ? [n.f[0], row] : [row, n.f[1]] } : 'r' in n ? { r: row } : { p: row }
+const slotOf = (n: Node, slot: number): Row => (typeof n === 'string' ? [] : 'm' in n ? n.m[slot] : 'f' in n ? n.f[slot] : 'r' in n ? n.r : n.p)
+const withSlot = (n: Node, slot: number, row: Row): Node =>
+  typeof n === 'string' ? n : 'm' in n ? { ...n, m: n.m.map((r, i) => (i === slot ? row : r)) } : 'f' in n ? { f: slot ? [n.f[0], row] : [row, n.f[1]] } : 'r' in n ? { r: row } : { p: row }
 
 const rowAt = (row: Row, path: readonly Hop[]): Row => path.reduce<Row>((r, h) => slotOf(r[h.at], h.slot), row)
 const setRow = (row: Row, path: readonly Hop[], to: Row): Row =>
   path.length === 0 ? to : row.map((n, i) => (i === path[0].at ? withSlot(n, path[0].slot, setRow(slotOf(n, path[0].slot), path.slice(1), to)) : n))
-const size = (row: Row): number => row.reduce((s, n) => s + 1 + (typeof n === 'string' ? 0 : 'f' in n ? size(n.f[0]) + size(n.f[1]) : size('r' in n ? n.r : n.p)), 0)
+const size = (row: Row): number => row.reduce((s, n) => s + 1 + (typeof n === 'string' ? 0 : 'm' in n ? n.m.reduce((t, r) => t + size(r), 0) : 'f' in n ? size(n.f[0]) + size(n.f[1]) : size('r' in n ? n.r : n.p)), 0)
 
 /** The template the cursor is in, if any. */
 const holder = (e: Entry): Node | undefined => { const h = e.path.at(-1); return h && rowAt(e.row, e.path.slice(0, -1))[h.at] }
-const kindOf = (n: Node | undefined): 'f' | 'r' | 'p' | null => (n === undefined || typeof n === 'string' ? null : 'f' in n ? 'f' : 'r' in n ? 'r' : 'p')
+const kindOf = (n: Node | undefined): 'f' | 'r' | 'p' | 'm' | null => (n === undefined || typeof n === 'string' ? null : 'm' in n ? 'm' : 'f' in n ? 'f' : 'r' in n ? 'r' : 'p')
 
 const insert = (e: Entry, nodes: readonly Node[]): Entry => {
   const row = rowAt(e.row, e.path)
@@ -57,11 +66,15 @@ const replaceBefore = (e: Entry, n: number, nodes: readonly Node[]): Entry => {
 }
 /** Out of a template, to just after it; from a fraction's top, to its bottom. */
 function leave(e: Entry): Entry {
-  const h = e.path.at(-1)
+  const h = e.path.at(-1), n = holder(e)
   if (!h) return e
+  // From a matrix's box to the next, and no further than the last.
+  if (kindOf(n) === 'm') return h.slot + 1 < (n as Boxes).m.length ? inBox(e, h.slot + 1, 'end') : e
   if (h.slot === 0 && kindOf(holder(e)) === 'f') { const path = [...e.path.slice(0, -1), { at: h.at, slot: 1 as const }]; return { ...e, path, at: rowAt(e.row, path).length } }
   return { ...e, path: e.path.slice(0, -1), at: h.at + 1 }
 }
+/** In one of a matrix's boxes, at its start or its end. */
+const inBox = (e: Entry, slot: number, side: 'start' | 'end'): Entry => { const path = [{ at: 0, slot }]; return { ...e, path, at: side === 'end' ? rowAt(e.row, path).length : 0 } }
 /** All the way out of the template the cursor is in, fraction or not. */
 const exit = (e: Entry): Entry => { const h = e.path.at(-1); return h ? { ...e, path: e.path.slice(0, -1), at: h.at + 1 } : e }
 
@@ -93,7 +106,8 @@ const MOVES = new Set(['left', 'right', 'up', 'down', 'out', 'del', 'clear', 'ho
 
 /** The state after a key. `letters` are the ones this item uses; anything else is left alone. */
 export function press(e: Entry, key: MathKey, letters: string): Entry {
-  if (key === 'clear') return EMPTY
+  const matrix = boxesOf(e)
+  if (key === 'clear') return matrix ? boxes(matrix.m.length / matrix.across, matrix.across) : EMPTY
   if (MOVES.has(key)) return move(e, key)
   const kind = kindOf(holder(e)), here = rowAt(e.row, e.path)
   if (kind === 'p' && !inPower(here, key)) {
@@ -132,12 +146,13 @@ export function press(e: Entry, key: MathKey, letters: string): Entry {
     if (isRel(before)) return replaceBefore(e, 1, [key])
     return isStart(before) || isOp(before) ? e : insert(e, [key])
   }
+  if (key === ',' && kind === 'm') return leave(e)
   if (key === ',') return kind || isStart(before) || isOp(before) ? e : insert(e, [','])
   if (key === 'or') return kind || openBefore(here, e.at) || isStart(before) || isOp(before) ? e : insert(e, ['or'])
   if (key === '(') return insert(e, ['('])
   if (key === ')') {
     if (openBefore(here, e.at)) return isStart(before) || isOp(before) ? e : insert(e, [')'])
-    return kind && here.length ? exit(e) : e
+    return kind && kind !== 'm' && here.length ? exit(e) : e
   }
   if (key === 'power') {
     const next = here[e.at - 1]
@@ -162,17 +177,18 @@ export function press(e: Entry, key: MathKey, letters: string): Entry {
 function move(e: Entry, key: MathKey): Entry {
   const here = rowAt(e.row, e.path), h = e.path.at(-1), kind = kindOf(holder(e))
   switch (key) {
-    case 'home': return { ...e, path: [], at: 0 }
-    case 'end': return { ...e, path: [], at: e.row.length }
+    case 'home': case 'end': if (boxesOf(e)) return key === 'home' ? inBox(e, 0, 'start') : inBox(e, boxesOf(e)!.m.length - 1, 'end')
+      return key === 'home' ? { ...e, path: [], at: 0 } : { ...e, path: [], at: e.row.length }
     case 'out': return leave(e)
     case 'right': {
       const n = here[e.at]
-      if (n === undefined) { const x = leave(e); return h && kind === 'f' && h.slot === 0 ? { ...x, at: 0 } : x }
+      if (n === undefined) { const x = leave(e); return h && x !== e && ((kind === 'f' && h.slot === 0) || kind === 'm') ? { ...x, at: 0 } : x }
       return typeof n === 'string' ? { ...e, at: e.at + 1 } : { ...e, path: [...e.path, { at: e.at, slot: 0 }], at: 0 }
     }
     case 'left': {
       if (e.at === 0) {
         if (!h) return e
+        if (kind === 'm') return h.slot ? inBox(e, h.slot - 1, 'end') : e
         if (h.slot === 1) { const path = [...e.path.slice(0, -1), { at: h.at, slot: 0 as const }]; return { ...e, path, at: rowAt(e.row, path).length } }
         return { ...e, path: e.path.slice(0, -1), at: h.at }
       }
@@ -183,7 +199,8 @@ function move(e: Entry, key: MathKey): Entry {
     }
     case 'up': case 'down': {
       const to = key === 'down' ? 1 : 0
-      const i = e.path.findLastIndex((x, j) => x.slot !== to && kindOf(rowAt(e.row, e.path.slice(0, j))[x.at]) === 'f')
+      const i = e.path.findLastIndex((x, j) => x.slot !== to && kindOf(rowAt(e.row, e.path.slice(0, j))[x.at]) === 'f'), matrix = boxesOf(e)
+      if (i === -1 && matrix) { const next = e.path[0].slot + (to ? matrix.across : -matrix.across); return matrix.m[next] ? inBox(e, next, 'end') : e }
       if (i === -1) return e
       const path = [...e.path.slice(0, i), { at: e.path[i].at, slot: to as 0 | 1 }]
       return { ...e, path, at: rowAt(e.row, path).length }
@@ -195,6 +212,7 @@ function move(e: Entry, key: MathKey): Entry {
         return typeof n === 'string' ? replaceBefore(e, 1, []) : move(e, 'left')
       }
       if (!h) return e
+      if (kind === 'm') return h.slot ? inBox(e, h.slot - 1, 'end') : e
       // At the start of a template: it goes, and what was in it stays.
       const outer = e.path.slice(0, -1), parent = rowAt(e.row, outer), n = parent[h.at]
       const kept = typeof n === 'string' ? [] : 'f' in n ? [...n.f[0], ...n.f[1]] : slotOf(n, 0)
@@ -215,7 +233,8 @@ function rowText(row: Row): string {
       if (n === '(') open++
       if (n === ')') open--
       out += OPS.has(n) || RELS.has(n) ? (isStart(row[i - 1]) ? n : ` ${n} `) : n === ',' ? ', ' : n === 'or' ? ' or ' : n
-    } else if ('p' in n) out += `^${grouped(n.p)}`
+    } else if ('m' in n) out += `[${n.m.map((r, j) => `${j ? (j % n.across ? ', ' : '; ') : ''}${rowText(r)}`).join('')}]`
+    else if ('p' in n) out += `^${grouped(n.p)}`
     else if ('r' in n) out += `√${grouped(n.r)}`
     // A number right in front of a plain fraction is a mixed number, as it looks.
     else if (isDigit(row[i - 1]) && digitsOnly(n.f[0]) && digitsOnly(n.f[1])) out += ` ${rowText(n.f[0])}/${rowText(n.f[1])}`
@@ -245,10 +264,11 @@ export function texOf(e: Entry, caret = true): string {
     const here = caret && path !== null && path.length === 0
     if (!row.length && deep) return here ? `${CARET}${BOX}` : BOX
     let out = ''
-    const inner = (i: number, slot: 0 | 1) => (path && path.length && path[0].at === i && path[0].slot === slot ? path.slice(1) : null)
+    const inner = (i: number, slot: number) => (path && path.length && path[0].at === i && path[0].slot === slot ? path.slice(1) : null)
     row.forEach((n, i) => {
       if (here && e.at === i) out += CARET
       if (typeof n === 'string') out += TEX[n] ?? n
+      else if ('m' in n) out += `\\begin{bmatrix}${n.m.map((r, j) => `${j ? (j % n.across ? '&' : '\\\\') : ''}${go(r, inner(i, j), true)}`).join('')}\\end{bmatrix}`
       else if ('p' in n) out += `^{${go(n.p, inner(i, 0), true)}}`
       else if ('r' in n) out += `\\sqrt{${go(n.r, inner(i, 0), true)}}`
       else out += `${deep ? '\\frac' : '\\dfrac'}{${go(n.f[0], inner(i, 0), true)}}{${go(n.f[1], inner(i, 1), true)}}`
@@ -262,11 +282,12 @@ export function texOf(e: Entry, caret = true): string {
 
 /** Where the cursor is, in words, for a screen reader when it moves between parts. */
 export function placeOf(e: Entry): string {
-  const k = kindOf(holder(e))
+  const k = kindOf(holder(e)), slot = e.path.at(-1)?.slot ?? 0
+  if (k === 'm') { const { across } = holder(e) as Boxes; return `row ${Math.floor(slot / across) + 1}, column ${(slot % across) + 1}` }
   return k === null ? 'main line' : k === 'p' ? 'in the power' : k === 'r' ? 'under the root' : e.path.at(-1)!.slot ? 'bottom of the fraction' : 'top of the fraction'
 }
 /** What's been typed, as words and signs, with "blank" for an empty part. */
-export const spoken = (e: Entry): string => (e.row.length ? pretty(textOf(e).replace(/\(\)/g, '(blank)')) : '')
+export const spoken = (e: Entry): string => (e.row.length ? pretty(textOf(e).replace(/\(\)/g, '(blank)').replace(/(?<=[[,;] ?)(?=[,;\]])/g, 'blank')) : '')
 
 // ---------- keys ----------
 
@@ -297,8 +318,8 @@ export function mathKey(key: string, letters: string): MathKey | null {
   }
 }
 
-/** Whether up and down have somewhere to go: the cursor is somewhere inside a fraction. */
-export const inFraction = (e: Entry): boolean => e.path.some((_, i) => kindOf(rowAt(e.row, e.path.slice(0, i))[e.path[i].at]) === 'f')
+/** Whether up and down have somewhere to go: the cursor is somewhere inside a fraction or a matrix. */
+export const inFraction = (e: Entry): boolean => boxesOf(e) !== null || e.path.some((_, i) => kindOf(rowAt(e.row, e.path.slice(0, i))[e.path[i].at]) === 'f')
 
 /** One key as the pad shows it: what it types, its name, and how many columns it takes. */
 export interface PadKey { key: MathKey; name: string; wide?: true }

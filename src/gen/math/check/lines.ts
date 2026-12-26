@@ -9,6 +9,7 @@ import { lineOf, sameCurve, sameLine, sameRegion, spansOf } from '../alg/plane.t
 import { fadd, fcmp, fdiv, feq, fneg, frac, plainFrac, type Frac } from '../../frac.ts'
 import { crossing, exactly, holds as trueAt, valueAt } from './algebra.ts'
 import { allowed } from './plane.ts'
+import { trueOfMatrices } from './matrix.ts'
 import type { Problem } from '../types.ts'
 import { valueOf } from '../build.ts'
 
@@ -21,7 +22,7 @@ export function falseAlgebra(line: string, p: Problem, all: readonly string[] = 
     if (FORMULAS.has(piece.math)) continue
     const ways = ruled(piece.math, p).map(tryParse)
     if (ways.some((x) => !x)) { out.push(`can't read \`${piece.math}\``); continue }
-    if (!ways.some((x) => (x!.k === 'list' ? x!.xs : [x!]).every((y) => y.k !== 'rel' || holds(y, p) || fits(y, p, x!) || (found !== null && truthAt(y, found))))) out.push(`a false line: \`${piece.math}\``)
+    if (!ways.some((x) => (x!.k === 'list' ? x!.xs : [x!]).every((y) => y.k !== 'rel' || trueOfMatrices(y, p.math ?? '') || holds(y, p) || fits(y, p, x!) || (found !== null && truthAt(y, found))))) out.push(`a false line: \`${piece.math}\``)
   }
   return out
 }

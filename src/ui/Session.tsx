@@ -12,7 +12,7 @@ import { complete, display, press, type Key } from '../app/keypad.ts'
 import { DiagramView, MarkView, SmallView } from '../diagram/Diagram.tsx'
 import { say } from '../diagram/say.ts'
 import { markable, moved, spotAt, spotText, spotWords, type Spot } from '../diagram/mark.ts'
-import { complete as entryComplete, EMPTY, inFraction, placeOf, press as pressMath, textOf, type Entry, type MathKey } from '../app/mathpad.ts'
+import { complete as entryComplete, EMPTY, inFraction, placeOf, press as pressMath, startFor, textOf, type Entry, type MathKey } from '../app/mathpad.ts'
 import { isTextEntry } from '../app/shortcuts.ts'
 import { copyTexts } from '../engine/copy.ts'
 import { rng } from '../engine/rng.ts'
@@ -320,7 +320,7 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   const self = problem.answer.kind === 'self'
   // Algebra has a pad and an answer line of its own (mathpad.ts). `raw` holds a word answer ("no solution"), and what's typed is in `entry`.
   const algebra = problem.answer.kind === 'math' ? problem.answer : null
-  const [entry, setEntry] = useState<Entry>(EMPTY)
+  const [entry, setEntry] = useState<Entry>(() => startFor(algebra))
   // Answered on the picture: the mark is a place on it, and the answer is what that place stands for.
   const board = problem.answer.kind === 'spot' && markable(problem.diagram) ? problem.diagram : null
   // A word, typed in a box of its own with the device's keyboard: the one answer the app's own keys can't give. A spelling word can be heard too.
@@ -363,7 +363,8 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // Show steps removes its button; the steps take its place for focus.
   useEffect(() => { if (hint) { arrive(hintSteps.current); clearOfPad(hintSteps.current) } }, [hint])
   // The answer line, with the picture over it, and a note on its form, stay in view above a keypad that's docked over the page.
-  useEffect(() => { if (raw !== '' || entry !== EMPTY) clearOfPad(screen.current?.querySelector('.answer'), screen.current?.querySelector('#picture')) }, [raw, entry])
+  const blank = useRef(entry)
+  useEffect(() => { if (raw !== '' || entry !== blank.current) clearOfPad(screen.current?.querySelector('.answer'), screen.current?.querySelector('#picture')) }, [raw, entry])
   useEffect(() => { if (form) clearOfPad(screen.current?.querySelector('.feedback')) }, [form])
 
   // The optional timer counts down from twice this trick's median time; it never grades.

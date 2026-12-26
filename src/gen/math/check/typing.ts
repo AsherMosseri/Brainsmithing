@@ -3,7 +3,7 @@
 
 import { parse, WORD_ANSWERS, type Ex } from '../alg/expr.ts'
 
-const KEY: Record<string, string> = { '−': '-', '×': '*', '·': '*', '≤': '<=', '≥': '>=', 'π': 'p' }
+const KEY: Record<string, string> = { '∞': 'i', '−': '-', '×': '*', '·': '*', '≤': '<=', '≥': '>=', 'π': 'p' }
 const all = (s: string) => [...(KEY[s] ?? s)]
 const group = (x: Ex) => ['(', ...keys(x), ')']
 
@@ -22,6 +22,12 @@ function keys(x: Ex): string[] {
     case 'abs': throw new Error('no key for |')
     case 'pair': return ['(', ...x.xs.flatMap((t, i) => [...(i ? [','] : []), ...keys(t)]), ')']
     case 'rel': return x.xs.flatMap((t, i) => [...(i ? all(x.ops[i - 1]) : []), ...keys(t)])
+    // From one box to the next.
+    case 'mat': return x.rows.flat().flatMap((t, i) => [...(i ? [' '] : []), ...keys(t)])
+    // l opens a log with a place for its base, and l and n make ln.
+    case 'log': return x.b.k === 'sym' && x.b.s === 'e' ? ['l', 'n', ...keys(x.x), ')'] : ['l', ...(x.b.k === 'num' && x.b.s === '10' ? [] : keys(x.b)), ' ', ...keys(x.x), ')']
+    case 'span': return [x.shut[0] ? '[' : '(', ...keys(x.xs[0]), ',', ...keys(x.xs[1]), x.shut[1] ? ']' : ')']
+    case 'sigma': case 'trig': case 'deg': throw new Error(`no key for ${x.k}`)
     case 'list': return x.xs.flatMap((t, i) => [...(i ? [x.sep === 'or' ? 'o' : ','] : []), ...keys(t)])
   }
 }

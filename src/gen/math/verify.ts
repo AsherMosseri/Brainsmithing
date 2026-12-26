@@ -28,7 +28,7 @@ import { STORY_MAX, storyParts } from './story.ts'
 import type { MathGenerator, Problem } from './types.ts'
 
 /** What the app's fonts can show, beyond letters and digits. */
-const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()+−±×÷·=<>≤≥^|/%$√²³π°…_’“”-]*$/
+const GLYPHS = /^[A-Za-z0-9 \u00a0.,:;?()[\]+−±×÷·=<>≤≥^|/%$√²³π°…_’“”-]*$/
 const BROKEN = /NaN|undefined|Infinity|null|\+ −|− −|−−|\+ \+|(?<![\d,._])0\d|\(\)| {2}|\d\.(?=\d*[a-wyz])/
 
 export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined, opts: { steps?: boolean } = {}): string[] {
@@ -190,7 +190,8 @@ const ASKS: Record<MathForm, RegExp> = {
   formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]|What inequality/, solutions: /^Solve/, solution: /^Solve/,
   any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \(x, y(, z)?\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
   line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, Ax \+ By = C, with no fractions/,
-  circle: /as \(x − h\)² \+ \(y − k\)² = r²/, curve: /equation/, region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
+  complex: /as `?a \+ bi|^(Simplify|Add|Subtract|Multiply) /, matrix: /matrix/,
+  circle: /as \(x − h\)² \+ \(y − k\)² = r²/, curve: /equation/, rational: /[Ss]implify|as one fraction|[Ww]hat expression/, quotient: /^Divide|[Ww]hat is .* divided by/, region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
 }
 /** An algebra answer that isn't in its own form, that the prompt doesn't ask for, or that the pad can't type. */
 function algebraForm(prompt: string, a: MathAnswer): string[] {

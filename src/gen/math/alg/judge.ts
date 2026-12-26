@@ -7,7 +7,9 @@ import { fcmp, feq, frac } from '../../frac.ts'
 import { gcd, has, numberOf, ONE, parts, radicalFix, rayOf, sumFix, termFix, terms, type TermRules } from './form.ts'
 import { bare, parse, tryParse, WORD_ANSWERS, type Ex } from './expr.ts'
 import { asSum, equal, norm, same, type Poly, type Term, type Value } from './norm.ts'
+import { complexFix, matrixFix, sameMatrix } from './matrix.ts'
 import { judgePlane, samePlane, PLANE_FORMS } from './plane.ts'
+import { quotientFix, rationalFix } from './rational.ts'
 import type { MathAnswer, MathFix, MathForm } from './types.ts'
 
 export type Verdict = 'right' | 'wrong' | MathFix
@@ -45,6 +47,9 @@ export const FIX_NOTES: Readonly<Record<MathFix, string>> = {
   'isolate-y': 'Right so far. Now get y alone on one side.',
   circle: 'Right circle. Now write it as (x − h)^2 + (y − k)^2 = r^2.',
   curve: 'Write it as an equation with x and y.',
+  complex: 'Right value. Now write it as a + bi: a real part, and a part with one i.',
+  'one-fraction': 'Right value. Now write it as one fraction, in whole numbers.',
+  quotient: 'Right value. Now write it as a quotient, plus what’s left over the divisor.',
   exact: 'That’s about the right size. Now give it exactly, with the root or the π left in.',
 }
 
@@ -122,6 +127,9 @@ function formFix(x: Ex, a: MathAnswer): MathFix | null {
     case 'radical': return radicalFix(x)
     case 'scientific': return scientificFix(x)
     case 'vertex': return vertexFix(x)
+    case 'rational': return rationalFix(x, parse(a.text))
+    case 'quotient': return quotientFix(x)
+    case 'complex': return complexFix(x)
     default: return null
   }
 }
@@ -191,6 +199,7 @@ export function judge(a: MathAnswer, resp: string): Verdict {
   if (!typed) return 'wrong'
   if (a.form === 'inequality') return judgeInequality(a, typed)
   const x = withoutLead(typed)
+  if (a.form === 'matrix') return sameMatrix(x, parse(a.text)) ? matrixFix(x) ?? 'right' : 'wrong'
   return equal(x, parse(a.text)) === true ? formFix(x, a) ?? 'right' : a.exact && isClose(x, parse(a.text)) ? 'exact' : 'wrong'
 }
 /** What an expression comes to, near enough to compare with a decimal someone typed. */
@@ -222,6 +231,7 @@ export function sameAnswer(a: MathAnswer, resp: string, other: string): boolean 
   const x = tryParse(resp), y = tryParse(other)
   if (!x || !y) return false
   if (a.form === 'inequality') { const p = rayOf(x), q = rayOf(y); return !!p && !!q && p.letter === q.letter && p.op === q.op && feq(p.at, q.at) }
+  if (a.form === 'matrix') return sameMatrix(withoutLead(x), withoutLead(y))
   return equal(withoutLead(x), withoutLead(y)) === true
 }
 

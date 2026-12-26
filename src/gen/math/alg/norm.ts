@@ -1,9 +1,9 @@
 // What an expression is worth, exactly. Every value here is a fraction of two
 // sums, each a sum of terms like (3/4)·√2·x^2·y^(1/2), with letters standing
-// for positive numbers. Two such sums are equal only when they match term by
-// term (square roots of different square-free numbers never cancel), so two
-// expressions are equal exactly when cross-multiplying gives the same sum. No
-// floating point, no sampling.
+// for positive numbers (all but i, whose square is −1). Two such sums are
+// equal only when they match term by term (square roots of different
+// square-free numbers never cancel), so two expressions are equal exactly when
+// cross-multiplying gives the same sum. No floating point, no sampling.
 
 import { dec } from '../../dec.ts'
 import { fadd, feq, fmul, fneg, frac, fromDec, type Frac } from '../../frac.ts'
@@ -48,6 +48,8 @@ function mulTerm(a: Term, b: Term): Term {
   let c = fmul(a.c, b.c)
   for (const [k, e] of b.m) {
     let s = fadd(m.get(k) ?? ZERO, e)
+    // i times i is −1, so its power is 0 or 1.
+    if (k === 'i') { if (!isWhole(s)) throw new TooMuch(); const n = ((s.p % 4n) + 4n) % 4n; if (n > 1n) c = fneg(c); s = frac(n % 2n) }
     // A prime's power stays between 0 and 1; whole ones join the number in front.
     if (isPrimeKey(k) && s.p >= s.q) { c = fmul(c, frac(BigInt(k.slice(1)))); s = fadd(s, frac(-1)) }
     if (isZero(s)) m.delete(k)
@@ -92,13 +94,15 @@ function termPow(t: Term, e: Frac): Term {
   }
   if (isWhole(e)) c = fpow(t.c, e.p)
   else {
-    if (t.c.p < 0n) { if (e.q % 2n === 0n) throw new RangeError('an even root of a negative'); if (e.p % 2n !== 0n) c = frac(-1) }
+    // √(−9) is 3i.
+    if (t.c.p < 0n && e.q === 2n) m.set('i', frac(e.p))
+    else if (t.c.p < 0n) { if (e.q % 2n === 0n) throw new RangeError('an even root of a negative'); if (e.p % 2n !== 0n) c = frac(-1) }
     const all = new Map<bigint, bigint>()
     for (const [p, n] of factors(t.c.p < 0n ? -t.c.p : t.c.p)) all.set(p, BigInt(n))
     for (const [p, n] of factors(t.c.q)) all.set(p, (all.get(p) ?? 0n) - BigInt(n))
     for (const [p, n] of all) times(p, fmul(frac(n), e))
   }
-  let out: Term = { c, m }
+  let out: Term = m.has('i') ? mulTerm({ c, m: new Map() }, { c: ONE, m }) : { c, m }
   for (const [k, x] of t.m) {
     const y = fmul(x, e)
     if (isPrimeKey(k)) {
@@ -130,6 +134,14 @@ export function asNumber(v: Value): Frac | null {
   return a && b && keyOf(a.m) === keyOf(b.m) ? fmul(a.c, frac(b.c.q, b.c.p)) : null
 }
 
+/** The sine of a number of degrees that has an exact one: every multiple of 30 and of 45. */
+function sine(deg: bigint): Value {
+  const at = ((deg % 360n) + 360n) % 360n, turn = at > 180n ? at - 180n : at, near = turn > 90n ? 180n - turn : turn
+  const under = ({ 0: 0, 30: 1, 45: 2, 60: 3, 90: 4 } as Record<string, number>)[`${near}`]
+  if (under === undefined) throw new TooMuch()
+  return vmul(vpow({ num: constant(frac(under)), den: UNIT }, frac(1, 2)), { num: constant(frac(at > 180n ? -1 : 1, 2)), den: UNIT })
+}
+
 function work(x: Ex): Value {
   const of = (f: Frac): Value => ({ num: constant(f), den: UNIT })
   switch (x.k) {
@@ -143,7 +155,19 @@ function work(x: Ex): Value {
     case 'root': return vpow(work(x.x), frac(1, x.n))
     case 'pow': { const e = asNumber(work(x.e)); if (!e) throw new TooMuch(); return vpow(work(x.x), e) }
     case 'abs': { const v = work(x.x), n = asNumber(v); if (!n) throw new TooMuch(); return n.p < 0n ? vneg(v) : v }
-    case 'rel': case 'list': case 'pair': throw new TooMuch()
+    case 'sigma': {
+      const [a, b] = [x.from, x.to].map((e) => asNumber(work(e))?.p)
+      if (a === undefined || b === undefined || b - a > 200n) throw new TooMuch()
+      let v = of(ZERO)
+      for (let n = a; n <= b; n++) v = vadd(v, work(put(x.x, x.v, { k: 'num', s: `${n}` })))
+      return v
+    }
+    case 'trig': {
+      const at = x.x.k === 'deg' ? asNumber(work(x.x.x)) : null
+      if (!at || !isWhole(at)) throw new TooMuch()
+      return sine(x.f === 'cos' ? at.p + 90n : at.p)
+    }
+    case 'deg': case 'mat': case 'rel': case 'list': case 'pair': throw new TooMuch()
   }
 }
 
@@ -182,7 +206,9 @@ export function put(x: Ex, letter: string, by: Ex): Ex {
     case 'prod': case 'rel': case 'list': case 'pair': return { ...x, xs: x.xs.map(go) } as Ex
     case 'frac': return { ...x, a: go(x.a), b: go(x.b) }
     case 'pow': return { ...x, x: go(x.x), e: go(x.e) }
-    case 'root': case 'par': case 'abs': return { ...x, x: go(x.x) }
+    case 'root': case 'par': case 'abs': case 'trig': case 'deg': return { ...x, x: go(x.x) }
+    case 'mat': return { ...x, rows: x.rows.map((r) => r.map(go)) }
+    case 'sigma': return { ...x, from: go(x.from), to: go(x.to), x: x.v === letter ? x.x : go(x.x) }
   }
 }
 export { feq, ZERO, ONE, isZero }

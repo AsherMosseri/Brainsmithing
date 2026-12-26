@@ -63,6 +63,14 @@ export type MathForm =
   | 'circle'
   /** An equation of a parabola, however it's written. */
   | 'curve'
+  /** One polynomial over another, in lowest terms, factored or not. */
+  | 'rational'
+  /** A polynomial, plus any remainder over the divisor. */
+  | 'quotient'
+  /** a + bi. */
+  | 'complex'
+  /** Numbers in rows and columns: [1, 2; 3, 4]. */
+  | 'matrix'
 
 export interface MathAnswer {
   kind: 'math'
@@ -79,4 +87,4 @@ export interface MathAnswer {
 export type MathFix =
   | 'expand' | 'combine' | 'reduce-math' | 'evaluate' | 'improper' | 'order' | 'factor' | 'factor-more' | 'whole-factors'
   | 'positive' | 'as-exponent' | 'as-power' | 'one-power' | 'radical' | 'rationalize' | 'as-root' | 'scientific' | 'vertex' | 'isolate' | 'inequality'
-  | 'point' | 'triple' | 'one-line' | 'one-way' | 'equation' | 'slope-int' | 'point-slope' | 'standard-line' | 'region' | 'isolate-y' | 'circle' | 'curve' | 'exact'
+  | 'point' | 'triple' | 'one-line' | 'one-way' | 'equation' | 'slope-int' | 'point-slope' | 'standard-line' | 'region' | 'isolate-y' | 'circle' | 'curve' | 'one-fraction' | 'quotient' | 'exact' | 'complex'
