@@ -1250,7 +1250,7 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **392. What the new skills are made of.** 1,957 sentences written by hand, 20 to 30 a skill, for 3,151 in all. 33 of the skills turn on judgment (tone, order, emphasis, which word is exact), and there the question names a purpose or a reader, one choice is plainly best for it, and the note says why the others are worse here.
 - **Where good writers differ, it's taught as a choice.** Nothing disputed is marked wrong, and one skill is about just that.
 - **The check that reads every question** covers all of them at 3,000 seeds a tier. Where the answer turns on meaning, a second key written apart from the sentences names it: for 28 skills, 24 of them new.
-- **They load as one file,** 578 KB (199 compressed), up from 159 (58), when a session opens. The main file carries only names, clusters and what builds on what. That's now one short line a skill, so it grew by 2.4 KB (2.0 compressed) with everything here.
+- **They load as one file,** 578 KB (199 compressed), up from 159 (58), when a session opens. The main file carries only names, clusters and what builds on what. That's now one short line a skill, so it grew by 2.6 KB (2.1 compressed) with everything here.
 
 **393. From unit 12 on, Java is written several lines at a time.** There are 30 new skills in five units, 80 in 16: whole methods, finding what's wrong, moving by numbers, a program for a match, and reading a bigger program. A method's lines go in one box that grows, with its first line above and its last `}` below.
 - **Enter goes to a new line,** since that's what it means in code. So the button checks, and ⌘ or Ctrl with Enter.
