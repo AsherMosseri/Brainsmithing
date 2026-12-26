@@ -3,7 +3,9 @@
 // tries, a step at a time, and money grows one period after another, so that no
 // line repeats its frame's own way. Test code only.
 
-type Line = readonly [words: string, solution: string | ((...n: number[]) => number)]
+import { frac, type Frac } from '../../frac.ts'
+
+type Line = readonly [words: string, solution: string | ((...n: number[]) => number | Frac)]
 
 /** The one whole number that makes it so. */
 const seek = (ok: (k: number) => boolean, most = 2000) => { const fit = Array.from({ length: most + 1 }, (_, i) => i).filter(ok); if (fit.length !== 1) throw new Error(`${fit.length} numbers fit`); return fit[0] }
@@ -60,4 +62,55 @@ export const LINES_1210: readonly Line[] = [
   ['Making x candles costs C(x) = #x + # dollars. Selling them all brings in R(x) = #x dollars', (c, k, p) => { let n = 0; while (p * n < c * n + k) n++; return n }],
   ['One tank is draining, and after t minutes it holds f(t) = # − #t gallons. Another is filling, and holds g(t) = #t + #', (h, a, b, l) => { let t = 0; while (less(a, h, t) > plus(b, l, t)) t++; return t }],
   ['Renting a bus and buying tickets for n students costs C(n) = #n + # dollars.. If # students go', (a, b, n) => a + b / n],
+]
+
+// ---------- 13.02 ----------
+
+/** An amount after so many steps of p percent, one step at a time, in ordinary decimals. */
+const grow = (a: number, p: number, n: number) => { let x = a; for (let i = 0; i < n; i++) x += (x * p) / 100; return x }
+/** The same after a year at a time split into very many steps, brought closer by comparing two such splits: what continuous interest comes to. */
+const nonstop = (a: number, p: number, n: number) => { const go = (k: number) => { let x = 1 + p / 100 / k; for (let i = 1; i < k; i *= 2) x *= x; return a * x ** n }, [u, v, w] = [2 ** 11, 2 ** 12, 2 ** 13].map(go), one = 2 * v - u, two = 2 * w - v; return (4 * two - one) / 3 }
+/** Dollars to the nearest cent, when it's clear which that is. */
+const cents = (x: number): Frac => { const c = x * 100; if (Math.abs(c - Math.floor(c) - 0.5) < 0.01) throw new Error('too close to halfway'); return frac(Math.round(c), 100) }
+const exact = (f: (...n: number[]) => number) => (...n: number[]) => { const x = f(...n) * 100; if (Math.abs(x - Math.round(x)) > 1e-5) throw new Error(`${x} isn’t whole cents`); return frac(Math.round(x), 100) }
+const owed = (a: number, p: number, n: number) => cents(grow(a, p / 12, 12 * n))
+/** How many steps until it's more than so much. */
+const until = (a: number, p: number, z: number) => { let n = 0, x = a; while (x <= z) { x += (x * p) / 100; n++ } return n }
+const start = (z: number, p: number) => { const a = seek((k) => Math.abs(grow(100 * k, p, 2) - z) < 1e-6, 200); return 100 * a }
+const rateOf = (a: number, z: number) => seek((p) => Math.abs(grow(a, p, 2) - z) < 1e-6, 100)
+
+export const LINES_1302: readonly Line[] = [
+  ['puts # in a savings account that pays #% interest, compounded once a year. How much is in the account after # years', exact(grow)],
+  ['A bakery borrows # for an oven, at #% interest .. after # years', exact(grow)],
+  ['A school club wins # and invests it. In a very good stretch it grows by #% every year, .. after # years', exact(grow)],
+  ['A bond costs #, and #% interest is added to its value .. after # years', exact(grow)],
+  ['A repair shop adds #% to whatever is still owed at the end of each month. .. a bill of # unpaid. How much is owed after # months', exact((p, a, n) => grow(a, p, n))],
+  ['A library is given # and spends none of it. The money earns #% a year, .. after # years', exact(grow)],
+  ['borrows # from an aunt to buy a used drum set. They agree on #% interest .. after # years', exact(grow)],
+  ['a bank adds #% to every player’s coins at the end of each round. .. has # coins there .. after # rounds', exact((p, a, n) => grow(a, p, n))],
+  ['An account opens with # and pays #% interest', exact((a, p) => grow(a, p, 2) - grow(a, p, 1))],
+  ['has # to save for 2 years. One bank pays #% simple interest', exact((a, p) => grow(a, p, 2) - (a + (2 * a * p) / 100))],
+  ['saves # for a trip that’s two years away. The account pays #% interest', exact((a, p) => grow(a, p, 2) - a)],
+  ['A farm borrows # for a used truck at #% interest', exact((a, p) => grow(a, p, 2) - a)],
+  ['each put # in an account that pays #% a year', exact((a, p) => { const left = grow(a, p, 1); return grow(left, p, 1) - left - (grow(a, p, 1) - a) })],
+  ['An investment of # grows by #% every year', exact((a, p) => grow(a, p, 3) - grow(a, p, 2))],
+  ['A credit card charges #% a month on everything that’s owed. .. owes #, buys nothing more', exact((p, a) => (grow(a, p, 1) * p) / 100)],
+  ['puts # in an account. It pays #% interest a year, compounded monthly.. after # years', (a, p, n) => owed(a, p, n)],
+  ['A credit union pays #% interest a year, compounded every quarter of a year. .. deposits # there.. after # years', (p, a, n) => cents(grow(a, p / 4, 4 * n))],
+  ['A city needs # for a park and borrows it at #% interest a year, compounded twice a year.. after # years', (a, p, n) => cents(grow(a, p / 2, 2 * n))],
+  ['An online bank pays #% interest a year, compounded # times a year. .. saves # there and adds no more.. after # years', (p, k, a, n) => cents(grow(a, p / k, k * n))],
+  ['A credit card charges #% interest a year, compounded monthly. .. owes #, and lets it sit without paying.. after one year', (p, a) => owed(a, p, 1)],
+  ['A credit card charges #% interest a year, compounded monthly. .. owes #, and lets it sit without paying.. after # years', (p, a, n) => owed(a, p, n)],
+  ['An account pays #% interest a year, compounded continuously. .. opens it with #.. after # years', (p, a, n) => cents(nonstop(a, p, n))],
+  ['A museum invests a gift of #. It earns #% a year, compounded continuously, .. after # years', (a, p, n) => cents(nonstop(a, p, n))],
+  ['borrows # at #% interest a year, compounded continuously.. after # years', (a, p, n) => cents(nonstop(a, p, n))],
+  ['Two banks each pay #% interest a year, .. A family has # to save.. after # years', (p, a, n) => cents(nonstop(a, p, n) - grow(a, p, n))],
+  ['invests # at #% interest, compounded once a year. Use a calculator. After how many whole years is it first worth more than twice', (a, p) => until(a, p, 2 * a)],
+  ['has # saved at #% interest, compounded once a year, and wants # for a trip', (a, p, z) => until(a, p, z)],
+  ['A loan of # charges #% interest, compounded once a year, and nobody pays', (a, p) => until(a, p, 3 * a)],
+  ['A store card adds #% interest every month to whatever is owed. .. owes # and pays nothing.. After how many whole months is more than # owed', (p, a, z) => until(a, p, z)],
+  ['wants to have # in two years. An account pays #% interest', start],
+  ['A small business paid off a loan with one payment of #. It had run for two years at #% interest', start],
+  ['In two years it grew from # to #', rateOf],
+  ['A loan of # came to # after two years without a payment', rateOf],
 ]
