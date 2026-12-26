@@ -109,10 +109,12 @@ A subject whose questions need a judge of their own, as Java's and Spanish's do,
 - An idea of 80 words at most. Short sentences, American spelling, and no pronoun for someone who gave none.
 - One of four has exactly four, a reason for each wrong one, and never "all of the above".
 - The right one isn't given away: it isn't much longer than the others, it isn't the only careful one, it doesn't repeat a word of the question that the others lack, and "always" and "never" aren't only in wrong ones.
+- A listed wrong answer is a number someone could type, and it's listed once. Its unit is the same for 1 as for 20, so it never tells.
+- What's said about a wrong choice is its own, not the reason everyone gets, and no note leans on where a choice stands.
 - The line that's off can be anywhere. "Every one that holds" can be one, two, three or more.
 - Every made question comes out the same when it's worked out again from what's printed, 400 times over.
 - Every fact a question names has a source, and no source is left over.
 
 They can't tell whether a wrong answer is one someone would really give, or whether a second one is right too. That takes a reader: `node scripts/lessons-blind.ts <packets> <keys> [everything] [seed] [one subject]`.
 
-Notes never lean on where a choice stands ("the first three"), since the choices are shuffled. Each subject's own test looks for such words.
+Notes never lean on where a choice stands ("the first three"), since the choices are shuffled. The shared test looks for such words, and each subject's own for more of them.

@@ -41,7 +41,7 @@ export const FORCES: Unit = { title: 'Forces', skills: [
 ? Someone explains why people standing on a bus lurch forward when it brakes. Which line is wrong?
 - Before that, they’re going as fast as the bus. ~ Right.
 - The brakes slow the bus down. ~ Right.
-- The floor slows their feet through their shoes. ~ Right, and the rest of them lags behind their feet.
+- The floor slows their feet through their shoes. ~ Right, and the rest of them goes on ahead of their feet.
 = A force throws their bodies forward.
 > Nothing pushes them forward. They keep the speed they had, while the bus drops back under them.
 @sure drift newton
@@ -67,7 +67,7 @@ You whip a smooth tablecloth out from under the dishes, and they stay on the tab
 | Left over | 40 N
 | Acceleration | 40 ÷ 20 = 2 m/s²
 > Use the force that’s left over, not only your push.
-> The cart’s weight is 20 × 9.8 = 196 N. It didn’t matter here, since you pushed sideways.`,
+> The cart’s weight is 20 × 9.8 = 196 N. It pulls straight down, so it isn’t in this sum. What it adds to the rubbing is already in the 10 N.`,
     make: {
       number: [
         sum('robot', 1, 'm/s²', (r) => { const m = r.int(5, 18), f = r.int(5, 20); return { m, f, F: f + m * r.int(1, 3) + r.int(0, 6) } }, ({ m, f, F }) => (F - f) / m, ({ m, f, F }, v) => ({ scene: { rows: [['Robot’s mass', `${m} kg`], ['Wheels push it forward', `${F} newtons`], ['Rubbing holds it back', `${f} newtons`]] }, ask: 'What’s its acceleration, in m/s²?', slips: [[F / m, 'Take away what holds it back first.'], [(F - f) * m, 'More mass makes it harder to speed up, so divide.']], why: `${F} − ${f} leaves ${F - f} newtons. ${F - f} ÷ ${m} = ${v}.` })),
@@ -109,7 +109,7 @@ You push an empty cart. Then you push a loaded one with four times the mass, jus
 @sure steady-lift newton own
 ? In an elevator going up at a steady speed, a box on a scale shows more than its ordinary weight.
 = false
-> At a steady speed the pushes cancel, so the scale pushes up with exactly its weight. It shows more only while the elevator speeds up.
+> At a steady speed the pushes cancel, so the scale pushes up with exactly its weight. On the way up, it shows more only while the elevator is speeding up.
 @choose alike newton weight own
 Gravity pulls a bowling ball much harder than a marble.
 ? Why do they fall side by side, leaving the air aside?
@@ -165,7 +165,7 @@ A car on the highway hits a bug.
 - The bug, by a long way ~ It gets the bigger change, not the bigger push.
 - The car, since it’s so much heavier ~ It’s bigger and faster, but the push goes both ways equally.
 = They get equal pushes
-< The same push stops the bug at once, and slows the car by far too little to feel.
+< The same push has the bug going as fast as the car in an instant, and slows the car by far too little to feel.
 > It’s one push between the two of them. What it does depends on the mass.
 @choose partner newton
 A book lies on a table. The Earth pulls down on the book.
@@ -186,7 +186,7 @@ A book lies on a table. The Earth pulls down on the book.
   }),
   skill({
     id: 'sci.phys.friction', title: 'Grip and slip', facts: 'friction brake own',
-    idea: 'Friction holds back things that slide, or are about to. It grows with how hard two surfaces are pressed together, and the size of the patch usually hardly matters. Things grip a little better before they slip than while they do. So a crate is harder to start than to keep going. Friction also drives you: tires push the road backward. And from twice the speed, a car needs about four times the distance to stop.',
+    idea: 'Friction holds back things that slide, or are about to. It grows with how hard two surfaces are pressed together, and the size of the patch usually hardly matters. Things grip a little better before they slip than while they do. So a crate is harder to start than to keep going. Friction also drives you: tires push the road backward. And once it’s braking, a car going twice as fast needs about four times the distance to stop.',
     hint: 'Friction = how hard they’re pressed together × how grippy they are.',
     example: `| Crate’s weight | 200 N
 | Grip before it slips | 0.5
@@ -259,7 +259,7 @@ A brick lies on a board, flat or on its narrow side. The board and the brick are
       number: [
         sum('string', 1, 'newtons', (r) => ({ m: by(r, 0.1, 0.6, 0.05), v: r.int(2, 8), l: by(r, 0.5, 1.5, 0.1) }), ({ m, v, l }) => m * v * v / l, ({ m, v, l }, a) => ({ scene: { text: [`A ${m} kg puck slides in a circle on smooth ice, on a string ${l} meters long, at ${v} m/s.`] }, ask: 'How hard does the string pull on it, in newtons?', slips: [[m * v / l, 'The speed counts twice: multiply by it again.'], [m * v * v, 'Divide by the radius. A wider circle takes less pull.'], [m * v * v * l, 'A longer string makes a gentler curve, so divide by it.']], why: `${m} × ${v} × ${v} ÷ ${l} = ${a}.` })),
         sum('bend', 2, 'times', (r) => r.pick([[20, 30], [20, 50], [30, 40], [30, 45], [40, 50], [40, 60], [40, 70], [30, 60], [50, 60], [50, 80], [60, 90]] as const), ([a, b]) => (b / a) ** 2, ([a, b], v) => ({ scene: { text: [`A car takes a bend at ${a} km/h. Another day it takes the same bend at ${b} km/h.`] }, ask: 'How many times as much grip from the road does it need?', slips: [[b / a, 'That’s how much faster it goes. The speed counts twice.'], [b - a, 'Compare them by dividing.']], why: `${b} ÷ ${a} is ${num(to(b / a, 3))}, and that times itself is ${v}.` })),
-        sum('far', 1, 'newtons', (r) => ({ w: r.int(10, 90) * 10, n: r.int(2, 6) }), ({ w, n }) => w / (n * n), ({ w, n }, v) => ({ scene: { text: [`A satellite weighs ${w} newtons on the ground. Gravity fades with the square of the distance from the Earth’s center.`] }, ask: `How hard does the Earth pull on it at ${n} times that distance from the center, in newtons?`, slips: [[w / n, `It fades with the square: divide by ${n}, and then by ${n} again.`], [0, 'Gravity never quite runs out. It gets weaker.']], why: `${n} × ${n} = ${n * n}, and ${w} ÷ ${n * n} = ${v}.` })),
+        sum('far', 1, 'newtons', (r) => ({ w: r.int(10, 90) * 10, n: r.int(2, 6) }), ({ w, n }) => w / (n * n), ({ w, n }, v) => ({ scene: { text: [`A satellite weighs ${w} newtons on the ground. Gravity fades with the square of the distance from the Earth’s center.`] }, ask: `How hard does the Earth pull on it ${n} times as far from the center as the ground is, in newtons?`, slips: [[w / n, `It fades with the square: divide by ${n}, and then by ${n} again.`], [0, 'Gravity never quite runs out. It gets weaker.']], why: `${n} × ${n} = ${n * n}, and ${w} ÷ ${n * n} = ${v}.` })),
       ],
     },
     items: `

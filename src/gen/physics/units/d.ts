@@ -157,7 +157,7 @@ A vacuum bottle has a double wall with almost no air in between.
 = Being carried by moving air
 - Shining across as infrared light ~ That needs nothing to travel through. The walls are shiny for this reason.
 - Leaving with the steam when the cap is off ~ That goes out through the top, not across the gap.
-> The first two need something in the gap to carry the heat. Sunlight shows that the third doesn’t.
+> Moving air and touching particles need something in the gap to carry the heat. Infrared doesn’t: sunlight crosses empty space.
 @sure hard-boil boiling
 ? Water at a wild boil is hotter than water at a gentle boil in the same open pot.
 = false

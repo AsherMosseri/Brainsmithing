@@ -57,7 +57,7 @@ One team works out a spacecraft’s small pushes in pounds of force. The other t
 | Walking the length of a football field | 1 minute
 ? One rough size is far off. Which?
 - The height of a door ~ Most people walk through with some room, so about 2 meters fits.
-- The mass of a car ~ One and a half tons is an ordinary car.
+- The mass of a car ~ One and a half metric tons is an ordinary car.
 = The thickness of a sheet of paper
 - Walking the length of a football field ~ It’s about 90 meters, at about 1.5 meters a second.
 > A pack of 500 sheets is about 5 centimeters thick. So one sheet is about a tenth of a millimeter.
@@ -75,7 +75,7 @@ One team works out a spacecraft’s small pushes in pounds of force. The other t
   }),
   skill({
     id: 'sci.phys.speed', title: 'Speed and place', facts: 'kin own',
-    idea: 'Speed is how far you go for each second or hour. Average speed is all of the distance over all of the time, stops included. That’s why a short jam costs so much: the slow stretch lasts the longest, so it counts the most. On a graph of place against time, the steepness is the speed. Steep is fast, flat is standing still, and a line going back down is coming back.',
+    idea: 'Speed is how far you go for each second or hour. Average speed is all of the distance over all of the time, stops included. That’s why a short jam costs so much: it’s a small part of the way and a big part of the time. On a graph of place against time, the steepness is the speed. Steep is fast, flat is standing still, and a line going back down is coming back.',
     hint: 'Average speed is the whole distance over the whole time.',
     example: `| Part of the trip | Distance | Time
 | Highway | 90 km | 1 hour
@@ -201,7 +201,7 @@ Four cars speed up from standing still.
 | 2 s | 19.6 m/s | 19.6 m
 | 3 s | 29.4 m/s | 44.1 m
 > Three times as long is nine times as far.
-> 9.8 m/s² is called g. It’s the pull near the ground, and it changes a little from place to place.`,
+> 9.8 m/s² is called g. It’s how quickly falling things speed up near the ground, and it changes a little from place to place.`,
     make: {
       number: [
         sum('well', 1, 'meters', (r) => by(r, 1.1, 3.2, 0.1), (t) => 4.9 * t * t, (t, a) => ({ scene: { text: [`You drop a stone down a dry well and it hits the bottom ${t} seconds later. Leave the air and the sound’s trip aside. ${G}`] }, ask: 'How deep is the well, in meters?', slips: [[9.8 * t * t, 'The ½ is missing. Its average speed is only half of its final one.'], [9.8 * t, 'That’s how fast it lands, in m/s.'], [4.9 * t, 'Multiply by the time twice: it falls for longer, and faster.']], why: `½ × 9.8 × ${t} × ${t} = ${a}.` })),

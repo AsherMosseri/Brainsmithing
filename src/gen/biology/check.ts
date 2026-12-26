@@ -42,7 +42,7 @@ const swap = (s: string, from: string, to: string): string => [...s.replace(/ /g
 function pairs(a: string, b: string, ok: (two: string) => boolean): number { let n = 0, all = 0; for (const x of a) for (const y of b) { all++; if (ok(x + y)) n++ } return n * 100 / all }
 /** "In cats, D gives a dark coat and hides d": which letter shows, and what it looks like. */
 function trait(q: Printed) { const [, strong, shows, hidden, hides] = has(q, /, (\w) gives (.+?) and hides (\w), which gives (.+?)\./); return { strong, shows, hidden, hides } }
-const wants = (q: Printed, t: ReturnType<typeof trait>) => { const asks = q.all.split('\n').at(-1)!; return asks.includes(t.shows) ? (two: string) => two.includes(t.strong) : (two: string) => !two.includes(t.strong) }
+const wants = (q: Printed, t: ReturnType<typeof trait>) => { const asks = q.all.split('\n').at(-1)!, plain = (s: string) => s.replace(/ peas$/, ''); if (asks.includes(plain(t.shows)) === asks.includes(plain(t.hides))) throw new Error(asks); return asks.includes(plain(t.shows)) ? (two: string) => two.includes(t.strong) : (two: string) => !two.includes(t.strong) }
 const blood = (q: Printed): [string, string] => { const m = [...q.all.matchAll(/has (?:two (\w) copies|one (\w) copy and one (\w) copy)/g)].map((x) => (x[1] ? x[1] + x[1] : x[2] + x[3])); if (m.length !== 2) throw new Error(q.all); return [m[0], m[1]] }
 const type = (two: string): string => { const s = [...new Set(two.replace(/O/g, ''))].sort().join(''); return s || 'O' }
 const GENOTYPES: Readonly<Record<string, readonly string[]>> = { A: ['AA', 'AO'], B: ['BB', 'BO'], AB: ['AB'], O: ['OO'] }
@@ -136,7 +136,7 @@ export const CHECK_BIOLOGY: Checkers = {
     for (const a of r1) for (const b of r2) for (const c of y1) for (const d of y2) if ((/R/.test(a + b) === /smooth/.test(ask)) && (/Y/.test(c + d) === /yellow/.test(ask))) n++
     return n
   },
-  'sci.bio.punnett/parents': (q) => { const s = q.row('With')[0], h = q.rows[1][1].replace(',', ''), part = Number(h) / (s + Number(h)); return one(q, part === 0 ? /has two \w, and the other/ : part < 0.36 && part > 0.17 ? /Both have one/ : part > 0.4 && part < 0.6 ? /^One has one of each/ : /none/) },
+  'sci.bio.punnett/parents': (q) => { const [s, h] = q.rows.map((r) => Number(r[1].replace(',', ''))), part = h / (s + h); return one(q, part === 0 ? /has two \w, and the other/ : part < 0.36 && part > 0.17 ? /Both have one/ : part > 0.4 && part < 0.6 ? /^One has one of each/ : /none/) },
   'sci.bio.blends/horses': (q) => { const C: Record<string, string> = { chestnut: 'nn', palomino: 'Cn', cremello: 'CC' }, [, a, b] = has(q, /A (\w+) mare and a (\w+) stallion/), want = C[has(q, /the foal is (\w+)/)[1]]; return pairs(C[a], C[b], (x) => [...x].sort().join('') === want) },
   'sci.bio.blends/blood-odds': (q) => { const [a, b] = blood(q), t = has(q, /has type (\w+)\?/)[1]; return pairs(a, b, (x) => type(x) === t) },
   'sci.bio.blends/blood': (q) => { const [a, b] = blood(q); return q.options.filter((o) => pairs(a, b, (x) => `Type ${type(x)}` === o) > 0) },

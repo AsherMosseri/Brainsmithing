@@ -40,12 +40,15 @@ export function makeProblem(s: Skill, kind: Kind, seed: number): Problem {
       // Lines to read stay as they are, and so do choices that are all numbers: those go up.
       : kind === 'wrong' ? d.options! : inOrder(d.options ?? []) ?? r.shuffle(d.options ?? [])
   return {
-    skill: s.id, kind, seed, maker, scene: d.scene ?? {}, ask: d.ask, options, places: kind === 'order' ? lie : [], words: d.words ?? [], num: d.num ?? null, slips: (d.slips ?? []).filter(([x]) => !lucky(d, x)), why: d.why,
+    skill: s.id, kind, seed, maker, scene: d.scene ?? {}, ask: d.ask, options, places: kind === 'order' ? lie : [], words: d.words ?? [], num: d.num ?? null, slips: slipsOf(d), why: d.why,
     ...(d.then ? { then: d.then } : {}), ...(d.look ? { look: d.look } : {}),
   }
 }
-/** With some numbers a wrong way comes out right. */
-const lucky = (d: Draft, x: number | string): boolean => d.num !== undefined && Math.abs(Number(x) - d.num.value) < 10 ** -d.num.places / 2
+/** As someone would type them. With some numbers a wrong way comes out right, or two come out alike, and then only the first can be answered. */
+function slipsOf({ num: n, slips = [] }: Draft): readonly (readonly [number | string, string])[] {
+  const had: (number | string)[] = n ? [n.value] : [], same = (x: number | string, y: number | string) => (n ? Math.abs(Number(x) - Number(y)) < 10 ** -n.places / 2 : x === y)
+  return slips.map(([x, why]) => [typeof x === 'number' ? Number(x.toFixed(Math.max(2, n?.places ?? 0))) : x, why] as const).filter(([x]) => !had.some((y) => same(x, y)) && had.push(x))
+}
 /** Never already in order. */
 function mixed(n: number, shuffle: (xs: number[]) => number[]): number[] {
   const all = Array.from({ length: n }, (_, i) => i)
@@ -68,7 +71,7 @@ export function numText(n: Num, value = n.value, places = n.places): string {
   const v = Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: places, maximumFractionDigits: places }), sign = value < 0 ? '−' : ''
   return n.unit === '$' ? `${sign}$${v}` : n.unit === '%' ? `${sign}${v}%` : `${sign}${v}${n.unit ? ` ${value === 1 ? one(n.unit) : n.unit}` : ''}`
 }
-const one = (unit: string): string => unit.replace(/(?<=[a-z]{2})s$/, '')
+const one = (unit: string): string => unit.replace(/(?<=x|ch|sh|ss)es$|(?<=[a-z]{2})s$/, '')
 /** Everything a question goes by, for the log and a report: its situation, its rows, its code, what its chart says, and what's asked. Where it's long, what's asked stays whole. */
 export function promptText(p: Problem, most = 400): string {
   const { text = [], rows = [], code = [], chart } = p.scene

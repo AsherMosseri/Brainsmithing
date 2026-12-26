@@ -9,10 +9,10 @@ const PH: readonly (readonly [string, number])[] = [['Lemon juice', 2.3], ['Appl
 /** Bonds: what it takes to break a mole of each, in kilojoules. */
 const BOND: Readonly<Record<string, number>> = { 'H–H': 436, 'Cl–Cl': 242, 'F–F': 155, 'Br–Br': 193, 'O=O': 498, 'N≡N': 945, 'H–Cl': 432, 'H–F': 565, 'H–Br': 366, 'O–H': 463, 'N–H': 391, 'C–H': 413, 'C=O': 799, 'C–Cl': 339 }
 type Bonds = readonly (readonly [number, string])[]
-/** An equation, the bonds that break and the ones that form. */
-const SUMS: readonly (readonly [string, Bonds, Bonds])[] = [
-  ['H₂ + Cl₂ → 2 HCl', [[1, 'H–H'], [1, 'Cl–Cl']], [[2, 'H–Cl']]], ['H₂ + F₂ → 2 HF', [[1, 'H–H'], [1, 'F–F']], [[2, 'H–F']]], ['H₂ + Br₂ → 2 HBr', [[1, 'H–H'], [1, 'Br–Br']], [[2, 'H–Br']]], ['2 H₂ + O₂ → 2 H₂O', [[2, 'H–H'], [1, 'O=O']], [[4, 'O–H']]],
-  ['N₂ + 3 H₂ → 2 NH₃', [[1, 'N≡N'], [3, 'H–H']], [[6, 'N–H']]], ['CH₄ + 2 O₂ → CO₂ + 2 H₂O', [[4, 'C–H'], [2, 'O=O']], [[2, 'C=O'], [4, 'O–H']]], ['CH₄ + Cl₂ → CH₃Cl + HCl', [[1, 'C–H'], [1, 'Cl–Cl']], [[1, 'C–Cl'], [1, 'H–Cl']]],
+/** An equation, the bonds that break and the ones that form, and what there’s one mole of. */
+const SUMS: readonly (readonly [string, Bonds, Bonds, string])[] = [
+  ['H₂ + Cl₂ → 2 HCl', [[1, 'H–H'], [1, 'Cl–Cl']], [[2, 'H–Cl']], 'H₂'], ['H₂ + F₂ → 2 HF', [[1, 'H–H'], [1, 'F–F']], [[2, 'H–F']], 'H₂'], ['H₂ + Br₂ → 2 HBr', [[1, 'H–H'], [1, 'Br–Br']], [[2, 'H–Br']], 'H₂'], ['2 H₂ + O₂ → 2 H₂O', [[2, 'H–H'], [1, 'O=O']], [[4, 'O–H']], 'O₂'],
+  ['N₂ + 3 H₂ → 2 NH₃', [[1, 'N≡N'], [3, 'H–H']], [[6, 'N–H']], 'N₂'], ['CH₄ + 2 O₂ → CO₂ + 2 H₂O', [[4, 'C–H'], [2, 'O=O']], [[2, 'C=O'], [4, 'O–H']], 'CH₄'], ['CH₄ + Cl₂ → CH₃Cl + HCl', [[1, 'C–H'], [1, 'Cl–Cl']], [[1, 'C–Cl'], [1, 'H–Cl']], 'CH₄'],
 ]
 const adds = (b: Bonds) => b.reduce((s, [n, k]) => s + n * BOND[k], 0)
 const listed = (b: Bonds) => b.map(([n, k]) => `${n} ${k}`).join(' and ')
@@ -36,7 +36,7 @@ export const GOING: Unit = { title: 'What makes reactions go', skills: [
         ['thin', (r) => { const a = r.int(1, 3), d = r.int(1, 5 - a); return { scene: { text: [`A strong acid has a pH of ${a}. You add water until it takes up ${num(10 ** d)} times the room.`] }, ask: 'About what is its pH now?', num: count(a + d), slips: [[a - d, 'Water makes it less acidic, so the pH goes up.'], [a * 10 ** d, 'The H⁺ is spread ten times thinner for each step, and each step is 1 on the scale.']], why: `Ten times thinner is one step up. ${num(10 ** d)} is ${d} ${d === 1 ? 'ten' : 'tens multiplied'}, so ${a} + ${d} = ${a + d}.` } }],
         ['cancel', (r) => { const n = r.int(2, 20), two = r.bool(); return { scene: { text: [two ? 'Each sulfuric acid, H₂SO₄, gives up two H⁺. Each sodium hydroxide, NaOH, takes one.' : 'Each hydrochloric acid, HCl, gives up one H⁺. Each magnesium hydroxide, Mg(OH)₂, takes two.'] }, ask: two ? `How many moles of NaOH does it take to neutralize ${n} moles of H₂SO₄?` : `How many moles of HCl do ${n} moles of Mg(OH)₂ neutralize?`, num: count(2 * n, 'moles'), slips: [[n, 'One gives or takes two H⁺, and the other only one.'], [n / 2, 'Turn it around: which one is needed twice?']], why: `${n} × 2 = ${2 * n} moles of H⁺, one for each ${two ? 'NaOH' : 'HCl'}.` } }],
       ],
-      order: [['sour', (r) => { const four = r.shuffle(PH).slice(0, 4).sort((a, b) => a[1] - b[1]); return { ask: 'Put these in order, from the most acidic to the most basic.', steps: four.map(([n]) => n), why: `Their pH is about ${four.map(([, p]) => p).join(', ')}. Sour things are low, and cleaners are often high.` } }]],
+      order: [['sour', (r) => { const mixed = r.shuffle(PH), pair = mixed.filter(([n]) => n === 'Apple juice' || n === 'Tomatoes'), four = mixed.filter((x) => x !== pair[1]).slice(0, 4).sort((a, b) => a[1] - b[1]); /* Nobody can tell which of apple juice and tomatoes is lower, so it’s one or the other. */ return { ask: 'Put these in order, from the most acidic to the most basic.', steps: four.map(([n]) => n), why: `Their pH is about ${four.map(([, p]) => p).join(', ')}. Sour things are low, and cleaners are often high.` } }]],
     },
     items: `
 @all bleach bleach
@@ -50,14 +50,14 @@ A bottle of bleach says never to mix it with other cleaners.
 @sure strong strong
 ? A strong acid is one with a lot of acid in it.
 = false
-> That’s concentrated. Strong means nearly every molecule gives up its H⁺ in water. In vinegar only about 1 in 100 does, so its acid is weak even when there’s a lot of it.
+> That’s concentrated. Strong means nearly every molecule gives up its H⁺ in water. In vinegar fewer than 1 in 100 do, so its acid is weak even when there’s a lot of it.
 @wrong fizz leaven neutral
 Baking soda goes into vinegar.
 ? Which line is wrong?
 - The vinegar is an acid and the baking soda is a base. ~ Right on both counts.
 - They react, and the mix ends up nearer to 7. ~ That’s neutralizing.
 = The bubbles are air that was trapped in the powder.
-- Once the vinegar is used up, more baking soda does nothing. ~ There’s no acid left to react with.
+- Once the vinegar is used up, more baking soda makes no more bubbles. ~ There’s no acid left to react with.
 > The bubbles are carbon dioxide, made on the spot. It’s the same gas that puffs up a pancake.
 @wrong rows ph sour basic
 | Liquid | pH | It’s
@@ -81,10 +81,10 @@ Baking soda goes into vinegar.
 | Make two H–Cl | 2 × 432 = 864 out
 | Left over | 186 out, as heat
 > More comes out than went in, so it warms up.
-> Turn it around, and splitting HCl would cost 186.`,
+> Turn it around, and splitting the 2 HCl would cost 186.`,
     make: {
       number: [
-        ['net', (r) => { const [eq, broke, made] = r.pick(SUMS), a = adds(broke), b = adds(made), kinds = [...new Set([...broke, ...made].map(([, k]) => k))]; return { scene: { text: [eq, `It breaks ${listed(broke)}, and makes ${listed(made)}. To break a mole of each, in kilojoules:`], rows: kinds.map((k) => [k, String(BOND[k])]) }, ask: 'How many kilojoules of heat come out?', num: count(b - a, 'kJ'), slips: [[a, 'That’s what it costs to break the old bonds.'], [b, 'Take away what it cost to break the old ones.'], [a + b, 'One is paid in and the other comes out, so subtract.']], why: `Out: ${summed(made)} = ${num(b)}. In: ${summed(broke)} = ${num(a)}. The difference is ${num(b - a)}.`, look: 'Add up the broken ones, then the new ones.' } }],
+        ['net', (r) => { const [eq, broke, made, of] = r.pick(SUMS), a = adds(broke), b = adds(made), kinds = [...new Set([...broke, ...made].map(([, k]) => k))]; return { scene: { text: [eq, `It breaks ${listed(broke)}, and makes ${listed(made)}. To break a mole of each, in kilojoules:`], rows: kinds.map((k) => [k, String(BOND[k])]) }, ask: `How many kilojoules of heat come out for each mole of ${of}?`, num: count(b - a, 'kJ'), slips: [[a, 'That’s what it costs to break the old bonds.'], [b, 'Take away what it cost to break the old ones.'], [a + b, 'One is paid in and the other comes out, so subtract.']], why: `Out: ${summed(made)} = ${num(b)}. In: ${summed(broke)} = ${num(a)}. The difference is ${num(b - a)}.`, look: 'Add up the broken ones, then the new ones.' } }],
         ['gap', (r) => { const a = r.int(20, 120) * 10, d = r.int(3, 60) * 10, out = r.bool(); return { scene: { text: [`In a reaction, breaking the old bonds takes ${num(out ? a : a + d)} kilojoules, and making the new ones gives out ${num(out ? a + d : a)}.`] }, ask: out ? 'How many kilojoules are left over as heat?' : 'How many kilojoules does it take from its surroundings?', num: count(d, 'kJ'), slips: [[2 * a + d, 'One goes in and the other comes out, so subtract.']], why: `${num(a + d)} − ${num(a)} = ${num(d)}. ${out ? 'More came out than went in.' : 'More went in than came out, so things around it get colder.'}` } }],
       ],
       predict: [['feel', (r) => { const a = r.int(20, 120), d = r.int(5, 30), warm = r.bool(); return { scene: { rows: [['Breaking the old bonds takes', `${num(warm ? a : a + d)} kJ`], ['Making the new ones gives out', `${num(warm ? a + d : a)} kJ`]] }, ask: 'The reaction runs in a beaker you’re holding. What do you feel?', options: ['It gets warmer', 'It gets colder', 'It stays as it was'].map((t, i) => (i === (warm ? 0 : 1) ? good(t) : opt(t, i === 2 ? 'The two numbers differ, so heat has to move.' : warm ? 'More energy comes out than goes in.' : 'More energy goes in than comes out, and it’s taken from what’s nearby.'))), then: warm ? `${num(d)} kJ comes out as heat.` : `${num(d)} kJ is taken from the water, the glass and your hand.`, why: warm ? 'New bonds paid back more than the old ones cost.' : 'New bonds didn’t pay back what the old ones cost.' } }]],
@@ -131,7 +131,7 @@ Paper sits in air for years and doesn’t catch fire. Someone explains it.
 > That’s why powder dissolves so much sooner.`,
     make: {
       number: [
-        ['cut', (r) => { const n = r.int(2, 10); return { scene: { text: [`A cube ${n} cm on a side is cut into cubes 1 cm on a side.`] }, ask: 'How many square centimeters of surface do the small cubes have together?', num: count(6 * n ** 3, 'square centimeters'), slips: [[6 * n * n, 'That’s the big cube, before it was cut.'], [n ** 3, 'That’s how many small cubes there are. Each has 6 sides.']], why: `${n} × ${n} × ${n} = ${num(n ** 3)} small cubes with 6 sides each. It was ${num(6 * n * n)} before, so there’s ${n} times as much to react.` } }],
+        ['cut', (r) => { const n = r.int(2, 10); return { scene: { text: [`A cube ${n} cm on a side is cut into cubes 1 cm on a side.`] }, ask: 'How many square centimeters of surface do the small cubes have together?', num: count(6 * n ** 3, 'square centimeters'), slips: n === 6 ? [[216, 'That’s the big cube before it was cut, and it’s also how many small cubes there are. Each of those has 6 sides.']] : [[6 * n * n, 'That’s the big cube, before it was cut.'], [n ** 3, 'That’s how many small cubes there are. Each has 6 sides.']], why: `${n} × ${n} × ${n} = ${num(n ** 3)} small cubes with 6 sides each. It was ${num(6 * n * n)} before, so there’s ${n} times as much to react.` } }],
         ['tens', (r) => { const k = r.int(1, 4), last = r.int(1, 6), a = r.int(1, 5) * 5; return { scene: { text: [`Say a reaction goes twice as fast for every 10 °C warmer it gets. At ${a} °C it takes ${hms(last * 2 ** k)}.`] }, ask: `How many minutes does it take at ${a + 10 * k} °C?`, num: count(last, 'minutes'), slips: [[last * 2 ** (2 * k), 'Twice as fast means half the time.'], [last * 2 ** k / (2 * k), 'It doubles again with each step, and doubles multiply.']].filter(([v]) => Number.isInteger(v)) as [number, string][], why: `${k} ${k === 1 ? 'step' : 'steps'} of 10 °C, so ${2 ** k} times as fast: ${last * 2 ** k} ÷ ${2 ** k} = ${last}.` } }],
         ['rate', (r) => { const v = r.int(3, 14), t = r.int(3, 7) * 5; return { scene: { text: [`An antacid tablet in water gives off ${v * t} mL of gas in ${t} seconds, and then it’s done.`] }, ask: 'How many mL is that each second, on average?', num: count(v, 'mL'), why: `${v * t} ÷ ${t} = ${v}. It’s faster than that at first and slower near the end, as the tablet runs out.` } }],
       ],

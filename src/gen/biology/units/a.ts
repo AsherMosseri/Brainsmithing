@@ -41,9 +41,9 @@ const CLAIMS: readonly Item[] = [
   ['The days get shorter in the fall', 'what', 'It says what happens. Earth’s tilt would be the reason.'],
   ['Many sicknesses come from germs that pass between people', 'why', 'It gives a reason why sickness spreads.'],
   ['A gas is made of tiny bits that never stop moving, and their knocks are its pressure', 'why', 'It gives a reason why a balloon pushes back.'],
-  ['The continents ride on plates that slowly move', 'why', 'It gives a reason why mountains and quakes are where they are.'],
+  ['The continents ride on moving plates, and mountains rise where plates push together', 'why', 'It gives a reason why mountains are where they are.'],
   ['Living things share ancestors, so they share bones and genes', 'why', 'It gives a reason why they’re alike.'],
-  ['Traits travel in genes, one copy from each parent', 'why', 'It gives a reason why a hidden trait can come back.'],
+  ['Traits travel in genes, one copy from each parent, so a hidden one can come back', 'why', 'It gives a reason why a trait can skip a generation.'],
 ]
 const WHAT_WHY: Asks = {
   what: ['Which of these only say what happens?', 'A law is this kind of thing: what happens, often as a formula. It leaves the reason open.'],
@@ -100,7 +100,7 @@ export const START: Unit = { title: 'Finding out, and what life is made of', ski
       all: [['same', (r) => { const [cause, effect, changed, measured, same] = r.pick(TESTS), keep = r.shuffle(same).slice(0, r.int(2, 3)); return { scene: { text: [`You want to find out whether ${cause} changes ${effect}.`] }, ask: 'Which of these should be the same for every group?', options: [...keep.map((x) => good(x, 'If it differed, you couldn’t tell which thing made the difference.')), opt(changed, 'That’s the one thing you change on purpose.'), opt(measured, 'That’s what you measure. It has to be free to come out as it will.')], why: 'One thing changes on purpose, one gets measured, and all the rest stays put.' } }]],
       number: [
         ['extra', (r) => { const n = 4, plain = r.int(9, 16), more = r.int(2, 8), spread = (mid: number) => { const a = r.int(1, 3), b = r.int(0, 2); return r.shuffle([mid - a, mid + a, mid - b, mid + b]) }, fed = spread(plain + more), un = spread(plain); return { scene: { text: ['How much each plant grew in four weeks:'], rows: [['With plant food', `${fed.join(', ')} cm`], ['Without it', `${un.join(', ')} cm`]] }, ask: 'On average, how many more centimeters did the plants with food grow?', num: count(more, 'cm'), slips: [[plain + more, 'That’s how much they grew. Take off what plants grow without the food.'], [more * n, 'That’s the difference between the totals. Go by the average plant.']], why: `With food the average is ${plain + more} cm, and without it ${plain} cm. The food gets credit for ${more} cm, not for all of it.`, look: 'Add each row up and divide by 4. Then compare the two.' } }],
-        ['points', (r) => { const n = r.pick([20, 25, 40, 50]), step = 100 / n, a = r.int(6, 9) * n / 10, b = r.int(2, 5) * n / 10, x = Math.round(a), y = Math.round(b); return { scene: { text: [`Does a day of soaking help seeds sprout? Each group had ${n} seeds.`], rows: [['Soaked', `${x} sprouted`], ['Dry', `${y} sprouted`]] }, ask: 'How many percentage points higher is the share of soaked seeds that sprouted?', num: count((x - y) * step, '%'), slips: [[x * step, 'That’s the share of soaked seeds that sprouted. Take off the share that sprouted dry.'], [x - y, `That’s how many more seeds. Turn it into a share of ${n}.`]], why: `${x} of ${n} is ${num(x * step)}%, and ${y} of ${n} is ${num(y * step)}%. The gap is ${num((x - y) * step)} points.` } }],
+        ['points', (r) => { const n = r.pick([20, 25, 40, 50]), step = 100 / n, a = r.int(6, 9) * n / 10, b = r.int(2, 5) * n / 10, x = Math.round(a), y = Math.round(b); return { scene: { text: [`Does a day of soaking help seeds sprout? Each group had ${n} seeds.`], rows: [['Soaked', `${x} sprouted`], ['Dry', `${y} sprouted`]] }, ask: 'How many percentage points higher is the share of soaked seeds that sprouted?', num: count((x - y) * step, 'points'), slips: [[x * step, 'That’s the share of soaked seeds that sprouted. Take off the share that sprouted dry.'], [x - y, `That’s how many more seeds. Turn it into a share of ${n}.`]], why: `${x} of ${n} is ${num(x * step)}%, and ${y} of ${n} is ${num(y * step)}%. The gap is ${num((x - y) * step)} points.` } }],
       ],
     },
     items: `
@@ -153,7 +153,7 @@ The person measuring the plants knows which ones got the food, and hopes it work
     make: {
       all: [['what-why', sorted(CLAIMS, WHAT_WHY)]],
       word: [['name', (r) => { const [scene, word, why] = r.pick(NAMED); return { scene: { text: [scene] }, ask: 'What would a scientist call this: a law, a theory or a hypothesis?', words: [word], slips: ['law', 'theory', 'hypothesis'].filter((w) => w !== word).map((w) => [w, NOT[w]] as const), why } }]],
-      number: [['foretell', (r) => { const n = r.int(3, 40) * 20; return { scene: { text: ['A pattern from the 1860s: cross smooth peas with wrinkled ones, then cross their offspring with each other, and about 1 pea in 4 is wrinkled.'] }, ask: `Out of ${num(n)} such peas, about how many would you expect to be wrinkled?`, num: count(n / 4, 'peas'), slips: [[n * 3 / 4, 'That’s how many you’d expect to be smooth.'], [n / 3, 'It’s 1 in 4 of them all: 3 smooth for each wrinkled one.']], why: `${num(n)} ÷ 4 = ${num(n / 4)}. You got there with no idea why it’s 1 in 4. That’s what a law can do, and why people wanted more.` } }]],
+      number: [['foretell', (r) => { const n = r.int(3, 40) * 20; return { scene: { text: ['A pattern from the 1860s: cross purebred smooth peas with wrinkled ones, then cross their offspring with each other, and about 1 pea in 4 is wrinkled.'] }, ask: `Out of ${num(n)} such peas, about how many would you expect to be wrinkled?`, num: count(n / 4, 'peas'), slips: [[n * 3 / 4, 'That’s how many you’d expect to be smooth.'], [Math.round(n / 3), 'It’s 1 in 4 of them all: 3 smooth for each wrinkled one.']], why: `${num(n)} ÷ 4 = ${num(n / 4)}. You got there with no idea why it’s 1 in 4. That’s what a law can do, and why people wanted more.` } }]],
     },
     items: `
 @wrong ladder theory
@@ -192,8 +192,8 @@ One careful result, seen three times, doesn’t fit a theory that has passed tho
 > Saying what you expect before you look is what keeps you honest.`,
   }),
   skill({
-    id: 'sci.bio.molecules', title: 'What you’re made of', facts: 'molecules fat-water cellulose sizes',
-    idea: 'Take away the water, and most of what’s left of you is four kinds of molecule. Carbohydrates, like sugar and starch, are quick fuel. Lipids, like fats and oils, store energy, and since they don’t mix with water they make good walls for cells. Proteins do most of the work. Nucleic acids, DNA and RNA, hold the instructions. Many of these are long chains of small units, so a few units can spell out a huge number of things.',
+    id: 'sci.bio.molecules', title: 'What you’re made of', facts: 'molecules fat-water cellulose sizes hemoglobin',
+    idea: 'Take away the water, and most of what’s left of you is four kinds of molecule. Carbohydrates, like sugar and starch, are quick fuel. Lipids, like fats and oils, store energy, and since they don’t mix with water they make good membranes for cells. Proteins do most of the work. Nucleic acids, DNA and RNA, hold the instructions. Many of these are long chains of small units, so a few units can spell out a huge number of things.',
     hint: 'Sugars make carbohydrates, amino acids make proteins, nucleotides make DNA. Lipids don’t mix with water.',
     example: `| Kind | Built from | Found in
 | Carbohydrate | sugars | bread, wood
@@ -205,9 +205,9 @@ One careful result, seen three times, doesn’t fit a theory that has passed tho
     make: {
       all: [['which', sorted(STUFF, KIND)]],
       number: [
-        ['atoms', (r) => { const [name, formula, has] = r.pick(FORMULAS), k = r.int(1, 5), of = r.pick(Object.keys(has)); return { scene: { text: [`One molecule of ${name} is ${formula}.`] }, ask: `How many ${of} atoms are in ${k === 1 ? 'one molecule' : `${k} molecules`} of it?`, num: count(has[of] * k, has[of] * k === 1 ? 'atom' : 'atoms'), slips: [[Object.values(has).reduce((a, b) => a + b) * k, `That’s every atom. Count only the ${of}.`], ...(k > 1 ? [[has[of], `That’s for one molecule, and there are ${k}.`] as const] : [])], why: `The small number after a letter counts that atom, and no number means 1.${k > 1 ? ` ${has[of]} × ${k} = ${has[of] * k}.` : ` Here it’s ${has[of]}.`}`, look: 'C is carbon, H is hydrogen, O is oxygen, N is nitrogen.' } }],
+        ['atoms', (r) => { const [name, formula, has] = r.pick(FORMULAS), k = r.int(1, 5), of = r.pick(Object.keys(has)); return { scene: { text: [`One molecule of ${name} is ${formula}.`] }, ask: `How many ${of} atoms are in ${k === 1 ? 'one molecule' : `${k} molecules`} of it?`, num: count(has[of] * k, 'atoms'), slips: [[Object.values(has).reduce((a, b) => a + b) * k, `That’s every atom. Count only the ${of}.`], ...(k > 1 ? [[has[of], `That’s for one molecule, and there are ${k}.`] as const] : [])], why: `The small number after a letter counts that atom, and no number means 1.${k > 1 ? ` ${has[of]} × ${k} = ${has[of] * k}.` : ` Here it’s ${has[of]}.`}`, look: 'C is carbon, H is hydrogen, O is oxygen, N is nitrogen.' } }],
         ['chains', (r) => { const dna = r.bool(), kinds = dna ? 4 : 20, n = dna ? r.int(2, 6) : r.int(2, 3), unit = dna ? 'letters of DNA' : 'amino acids'; return { scene: { text: [`There are ${kinds} kinds of ${dna ? 'letter in DNA' : 'amino acid'}. In a chain, each place can hold any of them.`] }, ask: `How many different chains of ${n} ${unit} are there?`, num: count(kinds ** n), slips: [[kinds * n, `Every choice for one place goes with every choice for the next, so multiply ${kinds} by itself.`]], why: `${Array.from({ length: n }, () => kinds).join(' × ')} = ${num(kinds ** n)}. ${dna ? 'A gene is often thousands of letters long.' : 'Many proteins are hundreds long.'}` } }],
-        ['links', (r) => { const n = r.int(3, 60) * 5, [what, chain] = r.pick([['amino acids', 'protein'], ['sugars', 'starch']] as const); return { scene: { text: [`Each time two ${what} are joined in a cell, one water molecule comes off.`] }, ask: `How many water molecules come off when ${n} ${what} are joined into one straight chain of ${chain}?`, num: count(n - 1), slips: [[n, 'Count the joins, not the pieces. Two pieces have one join.']], why: `${n} pieces in a row have ${n - 1} joins. Digesting it runs the other way: one water goes in for each link that’s cut.` } }],
+        ['links', (r) => { const n = r.int(3, 60) * 5, [what, chain] = r.pick([['amino acids', 'protein'], ['sugars', 'starch']] as const); return { scene: { text: [`Each time two ${what} are joined, one water molecule comes off.`] }, ask: `How many water molecules come off when ${n} ${what} are joined into one straight chain of ${chain}?`, num: count(n - 1), slips: [[n, 'Count the joins, not the pieces. Two pieces have one join.']], why: `${n} pieces in a row have ${n - 1} joins. Digesting it runs the other way: one water goes in for each link that’s cut.` } }],
       ],
     },
     items: `
@@ -230,14 +230,14 @@ You shake oil and vinegar, which is mostly water, and leave it on the table.
 - Two layers, with the oil below ~ Oil is lighter than water for its size.
 < The drops of oil find each other again, and rise.
 > Oil and water keep apart. A cell’s membrane uses exactly that: it’s made of lipids, with water on both sides.
-@order small-big sizes molecules
+@order small-big sizes molecules hemoglobin
 ? Put these in order, from smallest to biggest.
 + A water molecule
 + A glucose molecule
 + A hemoglobin molecule
 + A bacterium
 + A red blood cell
-> Hemoglobin is a chain of hundreds of amino acids, and a red blood cell is packed with it.`,
+> Hemoglobin is four long chains of amino acids, folded up together, and a red blood cell is packed with it.`,
   }),
   skill({
     id: 'sci.bio.enzymes', title: 'Enzymes', facts: 'enzyme catalase pineapple lactase denature',
@@ -260,7 +260,7 @@ An enzyme called lactase cuts the sugar in milk, so your gut can take it in. In 
 ? Which of these fit with that?
 = Babies can live on milk
 = Many adults feel sick after a big glass of milk
-- Adults who drink milk easily have trained for it ~ It’s in their DNA: a change near the gene keeps it switched on.
+- Adults who drink milk easily taught their bodies to make the enzyme ~ It’s in their DNA: a change near the gene keeps it switched on.
 - Milk sugar gets into the blood whole ~ It’s too big. It has to be cut first.
 > With too little lactase the sugar stays in the gut, and that’s where the trouble starts.
 @sure used-up enzyme

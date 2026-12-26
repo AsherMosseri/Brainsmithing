@@ -87,7 +87,7 @@ export const CHECK_CHEMISTRY: Checkers = {
   'sci.chem.phases/altitude': ({ nums }) => { let f = 212; for (let h = 0; h < last({ nums } as Printed); h += 500) f--; return f },
   'sci.chem.atoms/neutrons': ({ nums: [z, a] }) => { let n = 0; while (z + n < a) n++; return n },
   'sci.chem.atoms/average': ({ nums: [p, a, b] }) => b - (b - a) * p / 100,
-  'sci.chem.atoms/model': ({ nums: [mm] }) => mm / 1000 * 100_000,
+  'sci.chem.atoms/model': ({ nums: [mm] }) => mm / 1000 * 50_000,
   'sci.chem.atoms/name': (q) => { const [, z, n] = /has (\d+) protons and (\d+)/.exec(q.all)!, r = q.rows.find((x) => x[1] === z)!; return `${r[0].toLowerCase()}-${Number(z) + Number(n)}` },
   'sci.chem.table/outer': (q) => spot(GRID(q), /does (\w+) have/.exec(q.all)![1])[1] + 1,
   'sci.chem.table/between': (q) => { const [, x, y] = /weighs ([\d.]+) units, and one of \w+ weighs ([\d.]+)\./.exec(q.all)!; return near((Number(x) * 10 + Number(y) * 10) / 20, 1) },
@@ -128,7 +128,7 @@ export const CHECK_CHEMISTRY: Checkers = {
     if (found.length !== 1) throw new Error(left.join(' ')); return small(found[0])
   },
   'sci.chem.types/gas': ({ nums: [m, g] }) => near((m * 10 - g * 10) / 10, 1),
-  'sci.chem.types/gain': ({ nums: [m, all] }) => all - m,
+  'sci.chem.types/gain': ({ nums: [m, all] }) => near(all - m, 1),
   'sci.chem.mole/weigh': (q) => { const f = /mole of (\S+) \(/.exec(q.all)![1], w = new Map(q.rows.map(([n, x]) => [EL[n.toLowerCase()], Number(x)])); return atoms(f).reduce((s, el) => s + w.get(el)!, 0) },
   'sci.chem.mole/to-moles': ({ nums: [m, g] }) => { let n = 0; while (n * m < g) n += 0.5; return n },
   'sci.chem.mole/to-grams': ({ nums: [m, n] }) => m * n,

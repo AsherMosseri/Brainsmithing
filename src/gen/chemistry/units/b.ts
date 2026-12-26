@@ -9,7 +9,7 @@ const SHORT: readonly (readonly [string, number])[] = [['carbon', 4], ['silicon'
 /** Two elements, what they make, and whether electrons are handed over. */
 const PAIRS: readonly (readonly [string, string, string, boolean])[] = [
   ['sodium', 'chlorine', 'NaCl', true], ['potassium', 'bromine', 'KBr', true], ['magnesium', 'oxygen', 'MgO', true], ['calcium', 'fluorine', 'CaF2', true], ['lithium', 'oxygen', 'Li2O', true], ['calcium', 'chlorine', 'CaCl2', true], ['sodium', 'oxygen', 'Na2O', true],
-  ['carbon', 'oxygen', 'CO2', false], ['nitrogen', 'hydrogen', 'NH3', false], ['carbon', 'chlorine', 'CCl4', false], ['sulfur', 'oxygen', 'SO2', false], ['phosphorus', 'chlorine', 'PCl3', false], ['hydrogen', 'sulfur', 'H2S', false], ['nitrogen', 'oxygen', 'NO', false],
+  ['carbon', 'oxygen', 'CO2', false], ['nitrogen', 'hydrogen', 'NH3', false], ['carbon', 'chlorine', 'CCl4', false], ['sulfur', 'oxygen', 'SO2', false], ['phosphorus', 'chlorine', 'PCl3', false], ['hydrogen', 'sulfur', 'H2S', false], ['carbon', 'hydrogen', 'CH4', false],
 ]
 /** What two probes go into, whether the bulb lights, and why. */
 const PROBES: readonly (readonly [string, boolean, string])[] = [
@@ -73,7 +73,7 @@ You stir salt into one glass of pure water and sugar into another.
     hint: 'Ask what’s free to move: electrons, ions, whole layers, or nothing.',
     example: `| | What holds it | So it
 | Copper | loose electrons all around | bends, and carries current
-| Salt | opposite charges side by side | is hard, then cracks
+| Salt | opposite charges side by side | holds firm, then cracks
 | Diamond | shared pairs in every direction | is very hard
 | Graphite | shared pairs in flat sheets | rubs off, and carries current
 > Diamond and graphite are the same atoms, joined in two ways.`,
@@ -93,7 +93,7 @@ You hit a big crystal of salt with a hammer, then a lump of copper.
 - They both break ~ Copper’s loose electrons hold it together as its layers slide.
 - They both flatten ~ Slide salt’s layers a little and plus sits next to plus.
 < The salt snaps along flat faces, and the copper gets a dent.
-> Salt is hard until its layers shift. Then like charges push it apart.
+> Salt holds firm until its layers shift. Then like charges push it apart.
 @all alloy metal
 ? Brass is copper with zinc mixed in, and it’s harder than copper. Why?
 = Its atoms aren’t all one size

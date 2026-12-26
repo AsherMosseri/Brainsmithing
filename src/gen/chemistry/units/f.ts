@@ -19,7 +19,7 @@ const alkane = (n: number) => low(`C${n > 1 ? n : ''}H${2 * n + 2}`)
 export const HOUSE: Unit = { title: 'Around the house', skills: [
   skill({
     id: 'sci.chem.rust', title: 'Rust and moving electrons', facts: 'rust electrons zinc oxide-skin order patina own',
-    idea: 'Iron rusts when it gives electrons up to oxygen, with water there to help. Giving up electrons is called oxidizing, and what takes them is reduced. One never happens without the other. Rust flakes off, so fresh iron keeps getting exposed. Aluminum does the same, but its oxide is a tight skin that seals it. Zinc gives up electrons more easily than iron does. So a coat of zinc goes first, even where it’s scratched.',
+    idea: 'Iron rusts when it gives electrons up to oxygen, with water there to help. Giving up electrons is called oxidizing, and what takes them is reduced. One never happens without the other. Rust flakes off, so fresh iron keeps getting exposed. Aluminum gives up electrons to oxygen too, but its oxide is a tight skin that seals it. Zinc gives up electrons more easily than iron does. So a coat of zinc goes first, even where it’s scratched.',
     hint: 'Something gives electrons and something takes them. The one that gives most easily goes first.',
     example: `| 4 Fe + 3 O₂ → 2 Fe₂O₃ | Electrons
 | Each iron | gives 3
@@ -109,7 +109,7 @@ You switch on a flashlight.
 = The reactions run backward
 = Ions move back to the side they came from
 - New electrons are poured in to fill it up ~ They’re pushed from one side to the other. The count stays the same.
-- New chemicals get made from the electricity ~ The ones that were there are turned back into what they were.
+- Fresh chemicals flow in through the cable ~ Nothing is added. The ones already in there are turned back into what they were.
 > The charger pushes harder than the battery does, so everything goes the other way.
 @all statue liberty
 Inside the Statue of Liberty, an iron frame held up a copper skin. The layer that kept them apart broke down.
@@ -120,7 +120,7 @@ Inside the Statue of Liberty, an iron frame held up a copper skin. The layer tha
 - The iron was too heavy for the copper ~ The trouble was electrons, not weight.
 > Two metals and salt water make a battery. Nobody wanted one there, and the iron was the end that got used up.
 @wrong fuel fuel-cell
-Someone explains a hydrogen car.
+Someone explains a car that runs on a hydrogen fuel cell.
 ? Which line is wrong?
 = It burns hydrogen to spin a generator.
 - Hydrogen gives up its electrons at one end. ~ A thin coat of catalyst helps with that.
@@ -193,7 +193,7 @@ Someone explains soap bubbles.
   }),
   skill({
     id: 'sci.chem.cooking', title: 'Chemistry in the kitchen', facts: 'brown egg leaven yeast apple altitude own',
-    idea: 'Cooking changes molecules. Above about 250 °F, sugars and proteins on the surface react and turn brown, with new smells and tastes. Boiling water stays near 212 °F, so boiled meat never browns and roasted meat does. Heat also uncurls the proteins in an egg, and they tangle into a solid. You can’t undo that. And baking soda meets something sour and gives off carbon dioxide, which puffs up a pancake.',
+    idea: 'Cooking changes molecules. Above about 250 °F, sugars and proteins on the surface react and turn brown, with new smells and tastes. Boiling water stays near 212 °F, so boiled meat never gets a brown crust and roasted meat does. Heat also uncurls the proteins in an egg, and they tangle into a solid. Cooling it won’t undo that. And baking soda meets something sour and gives off carbon dioxide, which puffs up a pancake.',
     hint: 'Ask how hot the surface gets, whether water is in the way, and where a gas could come from.',
     example: `| | How hot its surface gets | What you see
 | Boiled potato | 212 °F | soft and pale
@@ -203,8 +203,8 @@ Someone explains soap bubbles.
     make: {
       number: [
         ['celsius', (r) => { const k = r.int(7, 27); return { scene: { text: ['To turn °F into °C, take away 32, then multiply by 5 and divide by 9.'] }, ask: `A recipe says ${32 + 18 * k} °F. What’s that in °C?`, num: count(10 * k, '°C'), slips: [[Math.round((32 + 18 * k) * 5 / 9), 'Take away 32 first.'], [Math.round(18 * k * 9 / 5), 'Multiply by 5 and divide by 9, not the other way.']], why: `${32 + 18 * k} − 32 = ${18 * k}, and ${18 * k} × 5 ÷ 9 = ${10 * k}.${10 * k > 121 ? ' That’s hot enough to brown things, once they’re dry.' : ''}` } }],
-        ['puff', (r) => { const k = r.int(1, 12), g = k * 2.1; return { scene: { text: ['With enough of something sour, every 84 grams of baking soda give off 44 grams of carbon dioxide.'] }, ask: `A batter has ${g.toFixed(1)} grams of baking soda. How many grams of gas can it give? Go to one decimal place.`, num: count(Math.round(k * 11) / 10, 'grams', 1), slips: [[Math.round(g * 84 / 44 * 10) / 10, 'It gives off less than it weighs. Multiply by 44 and divide by 84.']], why: `${g.toFixed(1)} × 44 ÷ 84 = ${(k * 1.1).toFixed(1)}. It’s only a pinch, but as a gas it takes up a lot of room.` } }],
-        ['lose', (r) => { const p = r.pick([70, 75, 80, 90]), g = r.int(2, 20) * 100, left = g * (100 - p) / 100; return { scene: { text: [`A tray of vegetables weighs ${num(g)} grams, and ${p}% of that is water. You dry them in a low oven until all the water is gone.`] }, ask: 'How many grams are left?', num: count(left, 'grams'), slips: [[g * p / 100, 'That’s the water, and it went.']], why: `The other ${100 - p}% stays: ${num(left)}. Until that water’s gone, nothing browns.` } }],
+        ['puff', (r) => { const k = r.int(1, 12), g = k * 2.1; return { scene: { text: ['With enough of something sour, every 84 grams of baking soda give off 44 grams of carbon dioxide.'] }, ask: `A batter has ${g.toFixed(1)} grams of baking soda. How many grams of gas can it give? Go to one decimal place.`, num: count(Math.round(k * 11) / 10, 'grams', 1), slips: [[Math.round(g * 84 / 44 * 10) / 10, 'It gives off less than it weighs. Multiply by 44 and divide by 84.']], why: `${g.toFixed(1)} × 44 ÷ 84 = ${(k * 1.1).toFixed(1)}. It doesn’t weigh much, but as a gas it takes up a lot of room.` } }],
+        ['lose', (r) => { const p = r.pick([70, 75, 80, 90]), g = r.int(2, 20) * 100, left = g * (100 - p) / 100; return { scene: { text: [`A tray of vegetables weighs ${num(g)} grams, and ${p}% of that is water. You dry them in a low oven until all the water is gone.`] }, ask: 'How many grams are left?', num: count(left, 'grams'), slips: [[g * p / 100, 'That’s the water, and it went.']], why: `The other ${100 - p}% stays: ${num(left)}. Until the outside is dry, nothing browns.` } }],
       ],
     },
     items: `
@@ -223,7 +223,7 @@ You mix pancake batter with buttermilk and baking soda. Then you let half of it 
 - Fluffier ~ The gas was made in the bowl at once, and most of it got away.
 - The same ~ The reaction starts as soon as wet and sour meet the soda.
 < They’re flat and dense.
-> Baking powder is made for this: one of its acids waits for the heat of the pan.
+> The soda met the sour buttermilk in the bowl, and most of the gas got away. Baking powder saves some for the hot pan.
 @order bread yeast
 ? A loaf of yeast bread, from flour to crust. What’s the order?
 + Water wakes the yeast and joins the flour’s proteins into stretchy gluten
@@ -279,7 +279,7 @@ Oil in a pan catches fire on the stove.
 = Turning the burner off and leaving the lid on until it’s cool
 - Pouring water on it ~ Water sinks under the oil and turns to steam at once, which throws burning oil around.
 - Carrying the pan outside ~ It can spill, and moving air feeds the fire.
-> A fire needs fuel, heat and oxygen. The lid takes the oxygen away.
+> A fire needs fuel, heat and oxygen. The lid takes the oxygen away. If it spreads or you’re in doubt, get out and call 911 from outside.
 @all monoxide co
 ? Why do people put a carbon monoxide alarm near the bedrooms?
 = You can’t see or smell it

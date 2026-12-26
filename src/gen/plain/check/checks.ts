@@ -18,6 +18,8 @@ const BANNED = /\ball of the above|none of the above|both a and b|\bneither of\b
 /** The voice of a brochure, a textbook or a machine; and pronouns nobody gave. */
 const VOICE = /—|\b(delve|leverage|utilize|crucial|pivotal|robust|seamless|empower|unlock|navigate the|landscape|journey|it is important to note|in today’s (?:world|age|fast)|game.changer|dive in|furthermore|moreover|whilst|colour|favour|organise|realise|behaviour|centre|cheque)\b|great job|well done/i
 const HE = /\b(he|she|him|her|his|hers|himself|herself)\b/i
+/** "The first two need air. The third doesn’t." */
+const LEANS = /\b(?:the|these|those) (?:first|last|other) (?:two|three|four)\b|\bthe (?:second|third|fourth|fifth|last) (?:one )?(?:is|isn’t|does|doesn’t|needs|can|can’t)\b|\bthe (?:former|latter)\b|\b(?:first|second|third|fourth|last) (?:choice|option|answer)s?\b/i
 const STRAIGHT = /['"]/
 
 interface Spot { where: string; text: string }
@@ -75,6 +77,32 @@ export function checkBank(bank: Bank, prefix: string, checkers: Checkers, few: {
         if (kind === 'order') expect(judge(p, { typed: '', picks: p.options.map((_, n) => n) }).v, where).toBe('miss')
         for (const [x] of p.slips) if (p.num && judge(p, { typed: String(x), picks: [] }).v === 'right') expect(Number(x), where).toBeCloseTo(p.num!.value, 1)
       }
+    })
+    it('have wrong answers someone could type, each listed once, and a unit that says nothing of the number', () => {
+      const off = new Set<string>()
+      for (const s of bank.skills) for (const kind of ['number', 'word'] as const) s.bank[kind]?.forEach(([maker], i, makers) => {
+        const units = new Set<string>()
+        for (let n = 0; n < 200; n++) {
+          const p = bank.problem(s.id, kind, i + n * makers.length), where = `${s.id}/${maker}`, step = 10 ** -(p.num?.places ?? 0)
+          p.slips.forEach(([x], at) => {
+            if (typeof x === 'number' && String(x).replace(/^[^.]*\.?/, '').length > Math.max(2, p.num!.places)) off.add(`${where}: nobody types ${x}`)
+            if (p.slips.slice(0, at).some(([y]) => (p.num ? Math.abs(Number(x) - Number(y)) < step / 2 : x === y))) off.add(`${where}: ${x} is listed twice`)
+          })
+          if (p.num) units.add(p.num.unit)
+        }
+        for (const u of units) if (units.has(`${u}s`) || units.has(`${u}es`)) off.add(`${s.id}/${maker}: “${u}” beside the box gives the 1 away`)
+      })
+      expect([...off]).toEqual([])
+    })
+    it('never lean on the places of choices that are shuffled', () => {
+      const off = new Set<string>()
+      for (const p of all(bank)) if (p.kind === 'choose' || p.kind === 'predict' || p.kind === 'all') for (const t of [p.why, p.then ?? '', p.look ?? '', ...p.options.map((o) => o.why ?? '')]) if (LEANS.test(t)) off.add(`${p.skill}/${p.maker}: ${t}`)
+      expect([...off]).toEqual([])
+    })
+    it('say something of its own about each wrong choice, not the reason that’s shown to everyone', () => {
+      const off = new Set<string>()
+      for (const p of all(bank)) for (const o of p.options) if (!o.right && o.why === p.why) off.add(`${p.skill}/${p.maker}: ${o.why}`)
+      expect([...off]).toEqual([])
     })
     it('have choices of the right shape, with a reason for each wrong one', () => {
       for (const p of all(bank)) {

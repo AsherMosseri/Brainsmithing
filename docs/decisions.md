@@ -1075,3 +1075,5 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **330. What's dangerous is explained and never made into steps.** Chemistry says why bleach isn't mixed with other cleaners and stops there. Biology has plain facts about health and no advice, and nothing about weight or diets. Physics has a bird on a wire and an overloaded cord to understand, not to try.
 
 **331. No second reader's notes were in when they were joined.** The made questions are worked out twice by code and each fact has the page it was read on. The packets for a reader are ready (`scripts/lessons-blind.ts`). Nor has anyone heard them with a real screen reader or seen them on a real phone.
+
+**332. What the second readers found in the sciences is fixed.** Every blind answer matched its key, and all 82 of their notes were taken, a few of them in other words. What code can see is now held in all six plain subjects: a wrong answer nobody would type, or listed twice; a unit that turns singular and gives a 1 away; a wrong choice that only gets everyone's reason; a note that leans on places.

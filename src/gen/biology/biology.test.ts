@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import DATA from '../../../data/lessons/biology.json'
 import { checkBank, spoken } from '../plain/check/checks.ts'
-import { kindsOf, type Problem } from '../plain/problem.ts'
+import { kindsOf, numText, type Problem } from '../plain/problem.ts'
 import { CHECK_BIOLOGY } from './check.ts'
 import { BIOLOGY } from './index.ts'
 import { acid, CODONS, drawn, LIFE, partner, prune, STOPS, tips, toDna, toRna } from './kit.ts'
@@ -28,7 +28,7 @@ describe('what’s said about an answer', () => {
   it('never says “1 minutes”', () => {
     const wrong = new Set<string>()
     for (const { where, text } of spoken(BIOLOGY)) { const m = /(?<![\d.,₀-₉] ?|[×+−÷=–-] )\b1 (?!is\b|as\b|goes\b|gives\b|has\b|less\b)[a-z]+s\b/.exec(text); if (m) wrong.add(`${where}: ${text}`) }
-    for (const p of some) if (p.num?.value === 1 && /[^s]s$/.test(p.num.unit)) wrong.add(`${p.skill}/${p.maker}: 1 ${p.num.unit}`)
+    for (const p of some) if (p.num?.value === 1 && /[^s]s$/.test(numText(p.num))) wrong.add(`${p.skill}/${p.maker}: ${numText(p.num)}`)
     expect([...wrong]).toEqual([])
   })
   it('has a number no one would laugh at', () => {

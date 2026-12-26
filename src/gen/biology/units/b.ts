@@ -44,7 +44,7 @@ export const CELLS: Unit = { title: 'Cells', skills: [
       all: [['who-has', sorted(PARTS, WHO)]],
       number: [
         ['ratio', (r) => { const s = r.pick([1, 2, 3, 4, 5, 6, 10, 12]), v = 6 / s; return { scene: { text: [`Think of a cell as a cube, ${s} units on each side.`] }, ask: 'How many units of surface does it have for each unit of inside? Divide the surface by the inside.', num: count(v, '', v.toString().split('.')[1]?.length ?? 0), slips: [[6 * s * s, 'That’s all of its surface. Divide it by the inside.'], [s / 6, 'That’s the other way up.']], why: `The surface is 6 × ${s} × ${s} = ${num(6 * s * s)}. The inside is ${s} × ${s} × ${s} = ${num(s ** 3)}. So it’s ${num(v)} for each one.`, look: 'A cube has 6 faces. Its inside is side × side × side.' } }],
-        ['cut', (r) => { const s = r.int(2, 6); return { scene: { text: [`A cube has ${s} units on each side. You cut it into little cubes with a side of 1 unit.`] }, ask: 'How much surface do all the little cubes have together?', num: count(6 * s ** 3, 'square units'), slips: [[6 * s * s, 'That’s the big cube before it was cut.'], [s ** 3, 'That’s how many little cubes there are. Each one has 6 faces.']], why: `There are ${num(s ** 3)} little cubes with 6 faces each: ${num(6 * s ** 3)}. The big cube had ${num(6 * s * s)}, so cutting it gave ${s} times the surface for the same stuff.` } }],
+        ['cut', (r) => { const s = r.int(2, 6); return { scene: { text: [`A cube has ${s} units on each side. You cut it into little cubes with a side of 1 unit.`] }, ask: 'How much surface do all the little cubes have together?', num: count(6 * s ** 3, 'square units'), slips: s === 6 ? [[216, 'That’s the big cube before it was cut, and it’s also how many little cubes there are. Each of those has 6 faces.']] : [[6 * s * s, 'That’s the big cube before it was cut.'], [s ** 3, 'That’s how many little cubes there are. Each one has 6 faces.']], why: `There are ${num(s ** 3)} little cubes with 6 faces each: ${num(6 * s ** 3)}. The big cube had ${num(6 * s * s)}, so cutting it gave ${s} times the surface for the same stuff.` } }],
         ['across', (r) => { const small = r.pick([1, 2, 3, 4]), k = r.int(4, Math.floor(50 / small)); return { scene: { rows: [['A bacterium', `${small} µm long`], ['An animal cell', `${small * k} µm across`]], text: ['1,000 µm make a millimeter.'] }, ask: 'How many of those bacteria fit end to end across the animal cell?', num: count(k, 'bacteria'), slips: [[small * k * small, 'Divide, to see how many times the small one fits.']], why: `${small * k} ÷ ${small} = ${k}. A cell that’s ${k} times as wide has room for far more than ${k} of them inside, since it’s bigger in every direction.` } }],
       ],
     },
@@ -143,19 +143,19 @@ An animal cell and a plant cell are put in pure water. The animal cell bursts. T
 > Water comes into both. In the plant cell, the wall holds until the push out matches the pull in.`,
   }),
   skill({
-    id: 'sci.bio.loop', title: 'Where a tree comes from', facts: 'photo respire plant-mass plant-night atp ocean carbon',
-    idea: 'A tree can weigh tons, and hardly any of that came out of the soil. It came from air and water. In a leaf, light drives carbon dioxide and water together into sugar, and oxygen is left over. That’s photosynthesis. Then cells take sugar apart again with oxygen, to get the energy back, and carbon dioxide and water are left. That’s respiration, and the tree does it too. Each one’s leftovers are what the other needs.',
+    id: 'sci.bio.loop', title: 'Where a tree comes from', facts: 'photo respire plant-mass plant-night atp lactate ocean carbon',
+    idea: 'A tree can weigh tons, and hardly any of that is soil. It was built from air and water. In a leaf, light drives carbon dioxide and water together into sugar, and oxygen is left over. That’s photosynthesis. Then cells take sugar apart again with oxygen, to get the energy back, and carbon dioxide and water are left. That’s respiration, and the tree does it too. Each one’s leftovers are what the other needs.',
     hint: 'Leaves build sugar from carbon dioxide and water. Cells take it apart again, day and night.',
     example: `\` 6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂
 \` C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energy
-> The second line is the first one run backward.
+> Overall, the second line is the first one run backward. Inside a cell, the steps are different.
 > Count the atoms on each side: the same. Only the energy comes in as light and leaves as work and heat.`,
     make: {
       all: [['which', sorted(LOOP, WAYS)]],
       number: [
         ['count', (r) => { const n = r.int(2, 40), what = r.pick(['carbon dioxide molecules go in', 'oxygen molecules come out', 'water molecules go in', 'carbon atoms end up in the sugar']); return { scene: { code: ['6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂'], text: [`A leaf builds ${n} molecules of the sugar.`] }, ask: `How many ${what}?`, num: count(6 * n), slips: [[n, 'That’s how many sugars. Each one takes 6.'], [6, 'That’s for one sugar.']], why: `It’s 6 for each sugar, and 6 × ${n} = ${6 * n}.${what.startsWith('carbon atoms') ? ' Every one of those carbons was in the air.' : ''}` } }],
         ['day', (r) => { const make = r.int(6, 15), use = r.int(1, 3), light = r.int(8, 15); return { scene: { rows: [['Oxygen the plant makes in light', `${make} mL an hour`], ['Oxygen it uses, day and night', `${use} mL an hour`], ['Light each day', `${light} hours`]] }, ask: 'Over 24 hours, how many mL of oxygen does it give off beyond what it uses?', num: count(make * light - use * 24, 'mL'), slips: [[make * light, 'That’s what it makes. It uses some itself.'], [(make - use) * light, 'It uses oxygen in the dark as well.'], [make * light - use * (24 - light), 'It uses oxygen in the light as well.']], why: `It makes ${make} × ${light} = ${make * light} and uses ${use} × 24 = ${use * 24}. That leaves ${make * light - use * 24} mL.`, look: 'Making goes on only in the light. Using goes on for all 24 hours.' } }],
-        ['atp', (r) => { const n = r.int(2, 12); return { scene: { text: ['ATP is what a cell spends on its work. With oxygen, one glucose pays for about 32 of them. Without oxygen, it pays for 2.'] }, ask: `A yeast cell gets the ATP from ${n} glucoses with oxygen. How many glucoses would it need without oxygen, for the same ATP?`, num: count(16 * n, 'glucoses'), slips: [[32 * n, 'That’s how much ATP it needs. Each glucose gives 2 of them.'], [64 * n, 'Divide by the 2, don’t multiply.']], why: `${n} × 32 = ${32 * n} ATP, and at 2 each that takes ${16 * n}. Most of the energy is still in the alcohol that yeast leaves behind.` } }],
+        ['atp', (r) => { const n = r.int(2, 12); return { scene: { text: ['ATP is what a cell spends on its work. With oxygen, one glucose pays for about 32 of them. Without oxygen, it pays for 2.'] }, ask: `A muscle cell gets the ATP from ${n} glucoses with oxygen. How many glucoses would it need without oxygen, for the same ATP?`, num: count(16 * n, 'glucoses'), slips: [[32 * n, 'That’s how much ATP it needs. Each glucose gives 2 of them.'], [64 * n, 'Divide by the 2, don’t multiply.']], why: `${n} × 32 = ${32 * n} ATP, and at 2 each that takes ${16 * n}. Most of the energy is still in what’s left over, called lactate.` } }],
       ],
     },
     items: `
@@ -198,7 +198,7 @@ A carbon atom is in the air, in carbon dioxide.
   }),
   skill({
     id: 'sci.bio.division', title: 'One cell into two', facts: 'mitosis meiosis cancer ecoli',
-    idea: 'You started as one cell. It copied its DNA and split, and so did the next ones, over and over, each new cell getting a full set of 46 chromosomes. That’s mitosis. Eggs and sperm are made another way, and get half: 23, so that two of them make 46. Certain genes decide when a cell may split. If enough of those get damaged, a cell can go on splitting when it shouldn’t. That’s what cancer is.',
+    idea: 'You started as one cell. It copied its DNA and split, and so did the next ones, over and over, each new cell getting a full set: 46 chromosomes, in most people. That’s mitosis. Eggs and sperm are made another way, and get half: 23, so that two of them make 46. Certain genes decide when a cell may split. If enough of those get damaged, a cell can go on splitting when it shouldn’t. That’s how cancer can start.',
     hint: 'Copy, line up, pull apart, split. Eggs and sperm get half.',
     example: `| | Body cells | Eggs and sperm
 | Made by | mitosis | meiosis
@@ -231,7 +231,7 @@ A carbon atom is in the air, in carbon dioxide.
 @choose sun cancer
 ? How can too much sun lead to skin cancer?
 = It damages the DNA in skin cells
-- It opens the skin to germs ~ Cancer doesn’t come from the germs on your skin.
+- It opens the skin to germs ~ Sunlight does its harm to the DNA, not by letting germs in.
 - It feeds cells and makes them grow ~ Skin can’t feed on sunlight. Leaves can.
 - It dries the cells out until they split ~ Dry skin peels. That isn’t cancer.
 > Cells mend most of the damage. Some gets through, and it can add up.

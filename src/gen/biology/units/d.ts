@@ -8,7 +8,7 @@ import { branch, drawn, LIFE, prune, sorted, tips, turned, type Asks, type Item,
 // ---------- will the next generation differ? ----------
 
 const PASSED: readonly (readonly [scene: string, passes: boolean, why: string])[] = [
-  ['For 20 years a gardener saves seed only from the shortest sunflowers.', true, 'Short plants hand on whatever made them short. Tall ones left no seed.'],
+  ['For 20 years a gardener saves seed only from the shortest sunflowers. Height is partly inherited.', true, 'Short plants hand on whatever made them short. Tall ones left no seed.'],
   ['For 20 years a gardener cuts every sunflower down to knee height, then saves seed from all of them.', false, 'Scissors don’t change a plant’s genes. Every plant left seed, tall kinds and short.'],
   ['On dark rocks, owls catch more of the pale mice. Coat color runs in families. This goes on for many generations.', true, 'Dark mice live to have more young, and the young are dark too.'],
   ['Someone dyes every white mouse in a barn brown, each year for 20 years.', false, 'Dye isn’t in the genes. The young are born white.'],
@@ -62,13 +62,13 @@ export const CHANGE: Unit = { title: 'How life changes', skills: [
 | 1977 | A drought. Small seeds run out, and big hard ones are left
 | Who lived | Mostly the bigger birds, with deep, strong beaks
 | Their young | Bigger beaks, on average, than before
-> No bird’s beak grew. The birds that were there changed places in the count.`,
+> No bird’s beak grew. More of the small-beaked birds died, so the mix changed.`,
     make: {
       number: [
         ['beetles', (r) => { for (;;) { const g = r.int(1, 9) * 100, b = r.int(1, 5) * 100, x = r.int(1, 4) * 10, y = r.int(5, 9) * 10; if (Number.isInteger(b * y * 100 / (g * x + b * y))) return beetle(g, b, x, y) } }],
         ['survivors', (r) => { const n = r.int(2, 9), per = r.pick([10_000, 100_000]), all = n * 1_000_000, left = all / per, d = r.int(3, 6); return { scene: { text: [`There are ${num(all)} bacteria in a flask, and 1 in ${num(per)} happens to resist a drug. You add the drug, and all the others die. The ones left double every half hour.`] }, ask: `How many bacteria are in the flask after ${d} doublings?`, num: count(left * 2 ** d, 'bacteria'), slips: [[left, 'That’s how many were left at the start.'], [left * 2 * d, 'Each doubling multiplies by 2 again.']], why: `${num(all)} ÷ ${num(per)} = ${num(left)} were left. Doubled ${d} times, that’s ${num(left * 2 ** d)}, and nearly every one of them resists the drug.` } }],
       ],
-      predict: [['next', (r) => { const [scene, passes, why] = r.pick(PASSED); return { scene: { text: [scene] }, ask: 'Would you expect the ones born after all that to be different from the first ones?', options: [['Yes', why], ['No', why]].map(([t, w], i) => (i === (passes ? 0 : 1) ? good(t) : opt(t, w))), then: passes ? 'Yes. The mix has shifted.' : 'No. They’re born just as the first ones were.', why } }]],
+      predict: [['next', (r) => { const [scene, passes, why] = r.pick(PASSED); return { scene: { text: [scene] }, ask: 'Would you expect the ones born after all that to be different from the first ones?', options: [['Yes', 'Nothing here changed which genes get handed on.'], ['No', 'Something here decided whose genes get handed on.']].map(([t, w], i) => (i === (passes ? 0 : 1) ? good(t) : opt(t, w))), then: passes ? 'Yes. The mix has shifted.' : 'No. They’re born just as the first ones were.', why } }]],
     },
     items: `
 @wrong drug resistance
@@ -110,7 +110,7 @@ After the drought, a very wet year covers the island in small, soft seeds.
   }),
   skill({
     id: 'sci.bio.evidence', title: 'How do we know?', facts: 'layers limbs whales tiktaalik dna-apes clock evo-myths',
-    idea: 'Nobody watched whales leave the land. So how can anyone say they did? By many clues that didn’t have to agree, and do. In layers of rock, older fossils lie deeper. A whale’s flipper has the same bones as your arm. Early whales had tiny back legs, too small to walk on. And DNA puts whales next to hippos. Any one clue could mislead. It’s hard to see why they’d all mislead the same way.',
+    idea: 'Nobody watched whales leave the land. So how can anyone say they did? By many clues that didn’t have to agree, and do. In layers of rock, older fossils lie deeper. A whale’s flipper has the same bones as your arm. Whales 40 million years ago had tiny back legs, too small to walk on. And DNA puts whales next to hippos. Any one clue could mislead. It’s hard to see why they’d all mislead the same way.',
     hint: 'Look for clues of different kinds that point the same way.',
     example: `| Clue | What it says about whales
 | Old fossils | legs that shrink as time goes on
@@ -156,7 +156,7 @@ A whale’s flipper, a bat’s wing and your arm all have one upper bone, then t
 > A missing page doesn’t spoil the story. What would spoil it is a page in the wrong place, like a rabbit from before there were fish.`,
   }),
   skill({
-    id: 'sci.bio.tree', title: 'The tree of life', facts: 'tree-read birds whales domains fungi dna-apes wings chickens evo-myths',
+    id: 'sci.bio.tree', title: 'The tree of life', facts: 'tree-read birds whales domains two-domains fungi dna-apes wings chickens evo-myths',
     idea: 'All living things are on one family tree. Each fork is an ancestor that two lines share. To see who’s closest to whom, don’t look at whose names are side by side. Go back to the fork where their lines meet. The later it is, the closer the cousins. Life is sorted by descent now, not by looks. So a crocodile is closer to a bird than to a lizard, and a mushroom to you than to a tree.',
     hint: 'Go back from both names until the lines meet. The later the fork, the closer they are.',
     example: `The oldest fork is on the left. Names on the right are alive today.
@@ -187,15 +187,15 @@ A whale’s flipper, a bat’s wing and your arm all have one upper bone, then t
 + Rhesus monkey
 + Chicken
 > In the letters that can be lined up, about 1.2% differ between you and a chimpanzee, 1.6% for a gorilla and 3.1% for an orangutan.
-@all nucleus domains
-Life is sorted into three big branches. Ours is the one whose cells keep their DNA in a nucleus.
-? Which of these are on our branch?
+@all nucleus domains two-domains
+Life is often sorted into three big groups. Ours is the one whose cells keep their DNA in a nucleus.
+? Which of these are in our group?
 = An oak
 = A mushroom
 = A jellyfish
 - The bacteria in yogurt ~ A bacterium has no nucleus.
-- Archaea, one-celled things often found in hot springs ~ They have no nucleus. They’re their own branch, and closer to us than bacteria are.
-> Nearly everything you can see without a microscope is on our branch. Most of the tree is too small to see.
+- Archaea, one-celled things often found in hot springs ~ They have no nucleus. They’re closer to us than bacteria are, and our group may have grown out of theirs.
+> Nearly everything you can see without a microscope is in our group. Most of the tree is too small to see.
 @wrong reading tree-read evo-myths
 ? Which line about these trees is wrong?
 = The name at the top is the most advanced.
@@ -228,7 +228,7 @@ function beetle(g: number, b: number, x: number, y: number) {
 export const TOGETHER: Unit = { title: 'Living together', skills: [
   skill({
     id: 'sci.bio.energy', title: 'Energy runs through, matter goes round', facts: 'tenth matter nitrogen',
-    idea: 'A field can feed hundreds of mice and only a few owls. Why so few? An animal burns most of what it eats just to live, and that energy leaves as heat. As a rough rule, a tenth gets built into its body, for the next eater to have. So each step up has far less to live on. Energy passes through once. Matter isn’t used up: things rot, and the same atoms are built in again.',
+    idea: 'A field can feed hundreds of mice and only a few owls. Why so few? Much of what an animal eats goes out in droppings, or is burned just to live and leaves as heat. As a rough rule, a tenth gets built into its body, for the next eater to have. So each step up has far less to live on. Energy passes through once. Matter isn’t used up: things rot, and the same atoms are built in again.',
     hint: 'Take a tenth at each step up. Energy leaves as heat, and atoms stay.',
     example: `| Grass | 100,000 units of energy
 | Mice that eat it | about 10,000
@@ -257,7 +257,7 @@ Air is about 78% nitrogen, and nearly nothing alive can use it in that form.
 @sure most-gets tenth
 ? Most of the energy in what a rabbit eats ends up in the fox that eats the rabbit.
 = false
-> The rabbit burned most of it, keeping warm and running from foxes. The fox gets a small part of what’s left.
+> Most of it goes out in droppings, or is burned keeping warm and running from foxes. The fox gets a small part of what’s left.
 @wrong top tenth
 Grass, grasshopper, frog, hawk.
 ? Which line is wrong?
@@ -341,7 +341,7 @@ You mark 50 frogs in a pond, and catch 50 again a week later.
 > Nobody sprayed the eagles. It reached them through their food.`,
     make: {
       number: [
-        ['build-up', (r) => { const a = r.int(1, 9), by = r.pick([4, 5, 10]), n = r.int(2, 4), who = ['the tiny plants', 'the tiny animals that eat them', 'the small fish', 'the big fish', 'the bird that eats those']; return { scene: { text: [`Mercury stays in a body once it’s eaten. In one lake it’s ${by} times as strong at each step up the food chain. The steps are tiny plants, tiny animals, small fish, big fish, fish-eating birds.`] }, ask: `If the tiny plants have ${a} ${a === 1 ? 'unit' : 'units'} per kilogram, how much is in ${who[n]}?`, num: count(a * by ** n, 'units'), slips: [[a * by * n, `Multiply by ${by} again at each step.`], [a * by ** (n - 1), 'That’s one step short.'], [a * by ** (n + 1), 'That’s one step too far. The plants are where you start.']], why: `It’s ${n} steps up: ${a} × ${Array.from({ length: n }, () => by).join(' × ')} = ${num(a * by ** n)}. So a lake can look clean and its biggest fish still hold a lot.` } }],
+        ['build-up', (r) => { const a = r.int(1, 9), by = r.pick([4, 5, 10]), n = r.int(2, 4), who = ['the tiny plants', 'the tiny animals', 'the small fish', 'the big fish', 'the fish-eating birds']; return { scene: { text: [`Mercury leaves a body very slowly. In one lake it’s ${by} times as strong at each step up the food chain. The steps are tiny plants, tiny animals, small fish, big fish, fish-eating birds.`] }, ask: `If the tiny plants have ${a} ${a === 1 ? 'unit' : 'units'} per kilogram, how much is in ${who[n]}?`, num: count(a * by ** n, 'units per kilogram'), slips: [[a * by * n, `Multiply by ${by} again at each step.`], [a * by ** (n - 1), 'That’s one step short.'], [a * by ** (n + 1), 'That’s one step too far. The plants are where you start.']], why: `It’s ${n} steps up: ${a} × ${Array.from({ length: n }, () => by).join(' × ')} = ${num(a * by ** n)}. So a lake can look clean and its biggest fish still hold a lot.` } }],
         ['co2', (r) => { const [year, ppm] = r.pick([[2016, 403], [2017, 405], [2018, 408], [2019, 410], [2020, 412], [2021, 415], [2022, 417], [2023, 419]] as const), p = Math.round((ppm - 280) / 280 * 100); return { scene: { rows: [['Carbon dioxide in the air before 1750', 'about 280 parts per million'], [`In ${year}`, `${ppm} parts per million`]] }, ask: 'By what percent had it gone up? Round to the nearest whole percent.', num: count(p, '%'), slips: [[ppm - 280, 'That’s the rise in parts per million. Divide it by where it started.'], [Math.round((ppm - 280) / ppm * 100), 'Divide by where it started, not by where it ended.'], [Math.round(ppm / 280 * 100), 'That’s the new amount as a share of the old. Take off the 100% that was there.']], why: `It rose by ${ppm - 280}, and ${ppm - 280} ÷ 280 is about ${p}%. Most of that came from burning coal, oil and gas.` } }],
       ],
       all: [['whose', sorted(CARBON, AGES)]],
@@ -360,7 +360,7 @@ Lionfish come from the Pacific and Indian oceans. People probably let some go fr
 ? Why have they spread so far there?
 = Few animals there hunt them
 = There’s plenty for them to eat, such as young reef fish
-- They were let go on purpose, to help the reefs ~ Nobody meant it. They were pets.
+- They were let go on purpose, to help the reefs ~ As far as anyone knows, nobody meant to help the reefs. They were probably pets.
 - The water there is too cold for their enemies ~ Sharks and groupers live there. They just don’t hunt lionfish much.
 > At home, a lionfish has things that eat it and things that dodge it. In a new sea, neither has had time to come about.
 @wrong sour acid
@@ -381,6 +381,6 @@ In 1972 the U.S. bans DDT, which had made eagles’ eggshells thin.
 @sure big-fish mercury
 ? In a lake with a little mercury, a big old pike will have more of it in each bite than a minnow.
 = true
-> The pike keeps the mercury from every fish it ever ate, and each of those had kept its own.`,
+> The pike holds on to most of the mercury from the fish it eats, and each of those had held on to its own.`,
   }),
 ] }

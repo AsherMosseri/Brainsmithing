@@ -19,7 +19,7 @@ Each lesson has one idea that explains something they've seen: where a tree's we
 
 ## Where the facts are from
 
-`data/lessons/biology.json`: 98 facts, each read on its page on December 25, 2026. NIH, CDC, NOAA, NASA, USGS and the Fish and Wildlife Service where they had it, then universities and museums. NCBI's bookshelf wouldn't open here, so its books aren't used. OpenStax and CK-12 aren't used, nor anything made from them.
+`data/lessons/biology.json`: 104 facts, each read on its page on December 25, 2026. NIH, CDC, NOAA, NASA, USGS and the Fish and Wildlife Service where they had it, then universities and museums. NCBI's bookshelf wouldn't open here, so its books aren't used. OpenStax and CK-12 aren't used, nor anything made from them.
 
 Its test also looks after its own sources, as `scripts/lesson-sources.test.ts` does for the three older subjects.
 
@@ -28,11 +28,12 @@ Its test also looks after its own sources, as `scripts/lesson-sources.test.ts` d
 - A tenth of the energy passes up a food chain. The lesson says it's a rough rule, and runs from 1% to 15%.
 - One gene, two versions, for pea seeds and cats' coats. Tongue rolling is there as one that was taught that way and isn't so.
 - The share that has to be immune is 1 − 1/R₀. The note says the model treats everyone as equally likely to meet.
+- Life in three groups, bacteria, archaea and those with a nucleus. The note says that ours may have grown out of the archaea.
 - "Most females have two Xs, and most males an X and a Y."
 
 ## Health
 
-Plain facts and no advice. Nothing about weight or diets, or about anyone's own body or family. Cancer is cells that split when they shouldn't, and sickle cell is what one letter can do. The family trees are made-up people with a trait that has no name.
+Plain facts and no advice. Nothing about weight or diets, or about anyone's own body or family. Cancer starts with cells that go on splitting when they shouldn't, and sickle cell is what one letter can do. The family trees are made-up people with a trait that has no name.
 
 ## What will date
 
@@ -40,4 +41,4 @@ Carbon dioxide (`co2`) has world averages through 2023. `eagles` counts through 
 
 ## What it leaves out
 
-Lab tools for DNA (cutting it, sorting it by size, editing it), the names of the steps inside photosynthesis and respiration, plant hormones, how embryos grow, and most of the body: digestion, kidneys, bones. The tree is drawn in lines of text, so a screen reader reads the lines and not the tree.
+Lab tools for DNA (cutting it, sorting it by size, editing it), the names of the steps inside photosynthesis and respiration, plant hormones, how embryos grow, and most of the body: digestion, kidneys, bones.
