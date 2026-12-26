@@ -228,7 +228,7 @@ export const E2: readonly EnglishSkill[] = [
       'The editor fixed the spelling and moved the last paragraph to the top. |The new opening|This|That|What was done| made the letter work.',
     ],
     make: ([before, key, x, y, z, after]) => ({
-      text: gap(before, after), ask: 'Which choice leaves no doubt about what is meant?', key, why: 'It names one thing from the sentence before, so readers don’t have to guess which.',
+      text: gap(before, after), ask: 'Which choice names the one thing that is meant?', key, why: 'It names one thing from the sentence before, so readers don’t have to guess which.',
       wrong: [x, y, z].map((o) => w(o, 'ref-vague', /^(which|a thing)/.test(o) ? 'It could point to a nearby noun or to the whole idea, and readers can’t tell.' : undefined)),
     }),
   },
