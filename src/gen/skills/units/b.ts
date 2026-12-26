@@ -72,7 +72,7 @@ There’s a spot on a jacket, and nobody knows what it is.
 = “I’ll start with very hot water.”
 - “I’ll blot it now, and not rub hard.” ~ Good. Hard rubbing can spread it and wear the cloth.
 - “I’ll try the cleaner on a hidden seam first.” ~ Good. Some cleaners take the color out too.
-- “I’ll let it hang until I’m sure it’s gone.” ~ Good. No heat until then.
+- “I’ll dry it on a line, not in the dryer, until I’m sure it’s gone.” ~ Good. No heat until then.
 > If it’s milk, egg or blood, hot water sets it. Cool is safe for all of them.
 @sure mix bleach
 ? Bleach and another cleaner are fine to mix, as long as a window’s open.
@@ -106,15 +106,16 @@ A label says: machine wash cold, only non-chlorine bleach, tumble dry low, cool 
 > Sorting by what each thing can take is most of the work. The machine does the rest.`,
   }),
   skill({
-    id: 'life.do.power', title: 'Breakers and the electric meter', facts: 'breaker overload circuit kwh own',
-    idea: 'A breaker is a switch that turns itself off when a circuit is carrying too much. So if half the kitchen goes dark, unplug things there, push that switch all the way to off, then to on. If it trips again, leave it. Something’s wrong, and that’s an electrician’s job. Electricity is sold by the kilowatt-hour, or kWh: watts times hours, divided by 1,000. The meter only counts up, so take the old reading from the new one.',
+    id: 'life.do.power', title: 'Breakers and the electric meter', facts: 'breaker panel overload circuit kwh own',
+    idea: 'A breaker is a switch that turns itself off when a circuit carries too much. If the panel’s dry, cool and quiet, unplug what was on that circuit, then push the switch all the way off, and on. If it trips again, or the panel’s wet, hot, buzzing or smells burnt, leave it for an electrician. Electricity is sold by the kilowatt-hour, or kWh: watts times hours, divided by 1,000. The meter only counts up, so subtract the old reading.',
     hint: 'All the way off, then on, once. kWh = watts × hours ÷ 1,000.',
     example: `| Space heater | 1,500 watts
 | On for | 4 hours
 | Energy | 1,500 × 4 ÷ 1,000 = 6 kWh
 | At 20 cents each | $1.20
 > Things that make heat use far more than things that make light or sound.
-> 1,500 watts is most of what an ordinary bedroom circuit can carry.`,
+> 1,500 watts is most of what an ordinary bedroom circuit can carry.
+> If anything electric smells burnt or smokes, that isn’t a reset. Get out and call 911.`,
     make: {
       number: [
         ['reading', (r) => {
@@ -132,8 +133,8 @@ A label says: machine wash cold, only non-chlorine bleach, tumble dry low, cool 
           }
         }],
         ['energy', (r) => {
-          const [what, w] = r.pick([['A space heater', 1500], ['A hair dryer', 1500], ['A window fan', 50], ['A game console', 200], ['An air conditioner', 1000], ['A bright lamp', 100], ['A toaster oven', 1200]] as const)
-          const h = r.pick([2, 3, 4, 5, 10, 20].filter((x) => placesOf(w * x / 1000) < 2 && (w < 1200 || x < 6))), right = w * h / 1000
+          const [what, w] = r.pick([['A space heater', 1500], ['A hair dryer', 1600], ['A window fan', 50], ['A game console', 200], ['An air conditioner', 1000], ['A bright lamp', 100], ['A toaster oven', 1200]] as const)
+          const h = r.pick([2, 3, 4, 5, 6, 8, 10, 20].filter((x) => placesOf(w * x / 1000) < 2 && (w < 1200 || x < 6))), right = w * h / 1000
           return {
             scene: { text: [`${what} uses ${num(w)} watts and runs for ${h} hours in all.`] }, ask: 'How many kWh is that?', num: count(right, 'kWh', placesOf(right)),
             slips: [[w * h, 'That’s watt-hours. A kilowatt-hour is 1,000 of them.'], ...(placesOf(w / 1000) <= placesOf(right) ? [[w / 1000, 'That’s one hour of it. Multiply by the hours.'] as const] : [])], why: `${num(w)} × ${h} = ${num(w * h)}, and ÷ 1,000 is ${num(right)}.`,
@@ -142,14 +143,14 @@ A label says: machine wash cold, only non-chlorine bleach, tumble dry low, cool 
       ],
     },
     items: `
-@order reset breaker
-Half the kitchen just went dark. Put the fix in order.
+@order reset breaker panel
+Half the outlets in the kitchen just went dead. The panel’s dry, and nothing smells burnt. Put the fix in order.
 ? What comes first?
 + Turn off and unplug what was running there
 + Find the switch in the panel that’s out of line with the others
 + Push it all the way to off
 + Push it to on
-> A tripped switch often sits in the middle. It has to go fully off before it’ll stay on.
+> A tripped switch often sits in the middle. It has to go fully off before it’ll stay on. If the panel’s wet, hot, buzzing or smells burnt, don’t touch it. Get an adult and an electrician.
 @choose again breaker
 You reset a breaker with nothing plugged in, and it trips again right away.
 ? What now?
@@ -162,10 +163,10 @@ You reset a breaker with nothing plugged in, and it trips again right away.
 ? Which of these are signs that a circuit or outlet is in trouble?
 = A warm outlet cover
 = A burning smell with nothing cooking
-= Lights that dim when the hair dryer starts
+= Lights that keep flickering or dimming
 = Buzzing from an outlet
 - A bulb that burned out after two years ~ Bulbs wear out. That’s not the wiring.
-> Heat, smell, flicker and buzz. If you notice one, stop using it and tell someone.
+> Heat, smell, flicker and buzz. Stop using it and tell someone. If you smell burning or see smoke, get out and call 911.
 @sure strip overload
 ? Plugging a power strip into an outlet lets that outlet give more power.
 = false
@@ -176,7 +177,7 @@ You reset a breaker with nothing plugged in, and it trips again right away.
 > That’s how you spot it. Look for the one that’s out of line.
 @wrong breakfast overload own
 Four plans for one kitchen outlet.
-? Which is most likely to turn the lights off?
+? Which is most likely to trip the breaker?
 - “Charge two phones there.” ~ Phones use very little.
 - “Run the radio while I cook.” ~ That’s a few watts.
 - “Unplug the toaster, then plug in the kettle.” ~ One thing that makes heat at a time. That’s the way.
@@ -191,20 +192,24 @@ A space heater is running in a bedroom. Someone plugs in a hair dryer on the sam
 < The breaker trips, and the lights in there go with it.
 > About 1,500 watts each is 3,000 in all. An ordinary bedroom circuit carries about 1,800.
 @wrong sums kwh own
-| Thing | Someone’s sum
+| Thing | Someone’s math
 | 1,000 watts for 3 hours | 3 kWh
 | 1,500 watts for 2 hours | 3 kWh
 | 100 watts for 24 hours | 24 kWh
 | 50 watts for 10 hours | 0.5 kWh
-? Which sum is off?
+? Which line is off?
 - 1,000 watts for 3 hours ~ 3,000 ÷ 1,000 is 3.
 - 1,500 watts for 2 hours ~ 3,000 ÷ 1,000 is 3.
 = 100 watts for 24 hours
 - 50 watts for 10 hours ~ 500 ÷ 1,000 is 0.5.
-> 100 × 24 = 2,400, and ÷ 1,000 is 2.4 kWh.`,
+> 100 × 24 = 2,400, and ÷ 1,000 is 2.4 kWh.
+@sure wet-panel panel
+? The basement has flooded and the power’s still on. It’s fine to wade over and switch it off, since the panel’s up on the wall.
+= false
+> The water could be carrying electricity, so nobody steps into it. Stay upstairs, and have an electrician turn it off.`,
   }),
   skill({
-    id: 'life.do.water', title: 'A running toilet, and finding a leak', facts: 'toilet water-meter main-valve own',
+    id: 'life.do.water', title: 'A running toilet, and finding a leak', facts: 'toilet water-meter main-valve panel own',
     idea: 'A toilet that won’t stop running usually has one of two problems. Lift the lid and look. If water’s spilling into the tube in the middle, it’s set too high. If it isn’t, put a few drops of food coloring in the tank and wait ten minutes. Color in the bowl means the rubber flap at the bottom is leaking. For any repair, close the valve by the toilet first. And know where the main one is.',
     hint: 'Water going into the tube: it’s set too high. If not, and color reaches the bowl: the flap leaks.',
     example: `| 8:00, meter | 5,210.0 gallons
@@ -255,7 +260,7 @@ The toilet runs all day. You lift the lid, and water is spilling into the tube i
 - Shorten the chain ~ That’s for a handle that won’t flush, or one that holds the flap up.
 > The float decides how high it fills. The water wants to stop an inch or so under the top of the tube.
 @all before toilet
-? You’re about to change a worn-out flap. What do you do first?
+? You’re about to change a worn-out flap. Which of these are part of doing it right?
 = Close the valve by the toilet
 = Flush, so the tank empties
 = Take the old one along to the store, to match it
@@ -286,13 +291,13 @@ A toilet keeps running until somebody jiggles the handle.
 ? A round valve handle closes when you turn it clockwise.
 = true
 > Righty-tighty works for water too. A lever closes with a quarter turn instead.
-@order burst main-valve own
+@order burst main-valve panel own
 ? Water is spraying from under the kitchen sink. Put these in order.
 + Close the small valve under the sink
 + If it’s still coming, close the main valve for the home
 + Open a faucet to check that the water has stopped
 + Call a plumber
-> Stop it close by if you can. If not, stop all of it. Then there’s time to make a phone call.
+> Stop it close by if you can. If the water’s near an outlet or anything plugged in, stay out of it and go straight to the main valve.
 @all main main-valve
 ? You’re looking for the main water valve in a new home. Which are good places to try?
 = Where the pipe comes into the basement
@@ -303,7 +308,7 @@ A toilet keeps running until somebody jiggles the handle.
 > It takes five minutes on a dry day. On a wet one, it’s the only thing you want to know.`,
   }),
   skill({
-    id: 'life.do.tools', title: 'The right tool, and what’s never yours to open', facts: 'tools gas co microwave dig breaker own',
+    id: 'life.do.tools', title: 'The right tool, and what’s never yours to open', facts: 'tools gas co microwave dig breaker wires own',
     idea: 'A tool that nearly fits does damage. A screwdriver has to fill the slot, and a nut wants a wrench, since pliers slip and round off its corners. Right tightens, left loosens, almost always. And some things aren’t yours to open, whatever the video says: a gas pipe, the inside of the electric panel, the case of a microwave. If you smell gas, touch no switches. Go outside, get well away, then call.',
     hint: 'Use what fits. Gas, the electric panel and the inside of a microwave are for a professional.',
     example: `| Loose cabinet handle | A screwdriver that fits
@@ -318,7 +323,7 @@ A toilet keeps running until somebody jiggles the handle.
 | Tighten a six-sided nut | A wrench
 | Hold two glued boards | A clamp
 | Tap a wooden joint shut | A steel hammer
-? Which tool will leave a mark?
+? Which tool is wrong for its job?
 - Pull out a bent nail ~ That’s what the claw is for. A scrap of wood under it saves the wall.
 - Tighten a six-sided nut ~ A wrench holds the flat sides.
 - Hold two glued boards ~ A clamp can wait all night. Your hands can’t.
@@ -386,13 +391,13 @@ A nut won’t come loose.
 - “A few drops of penetrating oil, and wait.” ~ That’s made for rusty ones.
 - “Check that I’m turning it left.” ~ Worth a look. From underneath, it’s easy to get backward.
 > Pliers slip and round off the corners. After that a wrench can’t hold it either.
-@order hook own
+@order hook wires own
 ? You’re putting up a shelf with two brackets. Put these in order.
 + Hold it up and mark one hole
 + Use a level to mark where the other goes
 + Make the holes
 + Put in the screws
-> Measuring is free, and holes aren’t. A level now saves a crooked shelf forever.
+> Measuring is free, and holes aren’t. Don’t drill straight above or below an outlet or a switch, since wires often run there.
 @sure relight gas
 ? After the gas has been shut off for a safety problem, it’s fine to turn it back on once the smell’s gone.
 = false

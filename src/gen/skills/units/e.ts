@@ -33,7 +33,7 @@ export const AROUND: Unit = { title: 'Getting around', skills: [
           }
         }],
         ['walk', (r) => {
-          const per = r.pick([15, 20]), half = r.pick([1, 2, 3, 4, 5, 6]), miles = half / 2, right = miles * per
+          const per = r.pick([15, 16, 18, 20, 24]), half = r.pick([1, 2, 3, 4, 5, 6]), miles = half / 2, right = miles * per
           return {
             scene: { text: [`The map says it’s ${num(miles)} mile${miles > 1 ? 's' : ''} to the station. You walk a mile in ${per} minutes.`] }, ask: 'How many minutes is the walk?', num: count(right, 'minutes', placesOf(right)),
             slips: [[per, 'That’s for one whole mile.'], ...(Number.isInteger(per / miles) ? [[per / miles, 'That’s divided. Each mile takes that long, so multiply.'] as const] : [])], why: `${num(miles)} × ${per} = ${num(right)}.`,
@@ -106,7 +106,7 @@ You hold a compass in the same hand as a steel pocketknife, and read it.
 = It points a bit off
 - Nothing, since it knows where north is ~ It only knows which way it’s being pulled.
 - It stops moving ~ It still swings. It just settles in the wrong place.
-< The steel pulls on it, and north moves.
+< The steel pulls on it, so it points a little away from north.
 > The same goes for cars, belt buckles and power lines. Step away, then read it.
 @sure more-ground map
 ? A map of a whole state shows more detail than a map of one town on the same size of paper.
@@ -145,7 +145,7 @@ You hold a compass in the same hand as a steel pocketknife, and read it.
       choose: [['us', (r) => {
         const i = r.int(0, 3), j = r.pick([0, 1, 2, 3].filter((x) => x !== i)), a = US[i], b = US[j], t = r.pick([600, 630, 660, 780, 825, 900, 960, 1035]), d = b[1] - a[1], at = t + d * 60, others = [t - d * 60, t, at + (d > 0 ? 60 : -60)]
         return {
-          scene: { rows: [['Los Angeles', '9:00 AM'], ['Denver', '10:00 AM'], ['Chicago', '11:00 AM'], ['New York', '12:00 PM']], text: ['Those clocks all show the same moment.'] }, ask: `Later on, it’s ${clock(t)} in ${a[0]}. What time is it in ${b[0]}?`,
+          scene: { rows: [['Los Angeles', '9:00 AM'], ['Denver', '10:00 AM'], ['Chicago', '11:00 AM'], ['New York', '12:00 PM']], text: ['These clocks all show the same moment.'] }, ask: `Later on, it’s ${clock(t)} in ${a[0]}. What time is it in ${b[0]}?`,
           options: [good(clock(at)), opt(clock(others[0]), `That’s the wrong way. ${b[0]} is ${d > 0 ? 'east, so later' : 'west, so earlier'}.`), opt(clock(others[1]), `That’s the time in ${a[0]}.`), opt(clock(others[2]), `One hour too many. They’re ${Math.abs(d)} apart.`)],
           why: `${b[0]} is ${Math.abs(d)} hour${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? 'ahead' : 'behind'}: ${clock(t)} and ${clock(at)}.`,
         }
@@ -210,16 +210,16 @@ It’s 8:00 PM on Monday in Bogotá, which is UTC−5.
   }),
   skill({
     id: 'life.do.flat', title: 'A flat tire, understood', facts: 'car-tire bike-tire pressure own',
-    idea: 'A flat has a cause, so find it before you fix it. On a bike, feel around the inside of the tire and take out what did it, or the new tube goes flat too. On a car, use its weight. Loosen the nuts while the tire’s still on the ground and can’t spin, then lift. No part of you ever goes under a car on a jack. The small spare is only for getting to a shop.',
-    hint: 'Find the cause. On a car, loosen on the ground, and never go under.',
+    idea: 'A flat has a cause, so find it before you fix it. On a bike, feel around the inside of the tire and take out what did it, or the new tube goes flat too. On a car, set the parking brake and block a wheel first. Loosen the nuts while the tire’s on the ground, then lift. No part of you ever goes under a car on a jack. The small spare is only for getting to a shop.',
+    hint: 'Find the cause. On a car: brake on, a wheel blocked, loosen on the ground, and never go under.',
     example: `| Bike | Look, take out the glass, new tube, pump
-| Car | Loosen, lift, swap, lower, tighten
+| Car | Brake, block a wheel, loosen, lift, swap, lower, tighten
 | Either | Get well off the road first
 > On a car, the tight turning happens on the ground, at both ends of the job.
 > In the air the wheel would just turn with you.`,
     items: `
 @order car car-tire
-The car’s parked on firm, level ground, away from traffic. Put these in order.
+The car’s parked on firm, level ground, away from traffic, with the parking brake on and a wheel at the other end blocked. Put these in order.
 ? What comes first?
 + Loosen the nuts a little, with the tire on the ground
 + Lift the car with the jack
@@ -297,6 +297,10 @@ The spare’s on, and there are five nuts to tighten.
 = A steady thumping sound
 = The steering wheel shakes
 - The engine light comes on ~ That’s about the engine.
-> Ease off, lights blinking, and brake gently. Then find somewhere level and well off the road.`,
+> Ease off, lights blinking, and brake gently. Then find somewhere level and well off the road.
+@sure brake car-tire
+? On level ground a car won’t roll, so the parking brake and the wheel blocks can be skipped.
+= false
+> With one wheel up in the air, a small push can move it off the jack. Brake on, and a wedge or a big rock against a tire that’s staying down.`,
   }),
 ] }

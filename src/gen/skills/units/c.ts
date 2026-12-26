@@ -7,13 +7,14 @@ import { count, good, opt, skill, type Unit } from '../../plain/kit.ts'
 
 export const RIGHT_NOW: Unit = { title: 'First aid: right now', skills: [
   skill({
-    id: 'life.do.call', title: 'Calling 911, or Poison Control', facts: 'call911 speaker poison poison-first own',
+    id: 'life.do.call', title: 'Calling 911, or Poison Control', facts: 'call911 speaker poison poison-first poison-air own',
     idea: 'Call 911 when someone needs an ambulance, the police or firefighters right away. Say where you are first, so help can find you even if the call drops. Then say what’s happening. Put the phone on speaker, so your hands are free. Do what the call-taker says, and don’t hang up until they tell you to. If it might be poison, but they’re awake and all right, call Poison Control instead: 1-800-222-1222. It’s free, day and night.',
     hint: 'Where first, then what. Speaker on, and stay on the line.',
     example: `“We’re at 214 Alder Street, apartment 3B. My neighbor fell and won’t wake up. I’m calling from 555-0142.”
 > Where came first. The apartment number saves them knocking on ten doors.
 > Then what happened, in one plain line.
-> Then the number, in case they need to call back.`,
+> Then the number, in case they need to call back.
+> If it’s poison on the skin or in an eye, rinse first, for 15 minutes at least. If it’s fumes, get to fresh air first. Then call Poison Control.`,
     items: `
 @order say call911 own
 You’ve called 911 about a kitchen fire. Put what you say and do in order.
@@ -50,8 +51,8 @@ Someone took a sip from a bottle of cleaner by mistake. They’re awake, talking
 = “I’m near the big park. Please just come fast.”
 - “Mile marker 88, northbound side.” ~ On a highway, that’s an address.
 - “The gym at Lakeside High, the door by the track.” ~ A place and a door. Perfect.
-- “9 Harbor Road, the blue house behind the shop.” ~ Address first, then how to spot it.
-> “The big park” could have four sides and ten gates. Read them a street sign or a shop’s name.
+- “9 Harbor Road, the blue house behind the store.” ~ Address first, then how to spot it.
+> “The big park” could have four sides and ten gates. Read them a street sign or a store’s name.
 @sure accident call911
 ? If you call 911 by accident, the best thing is to hang up quickly so you don’t tie up the line.
 = false
@@ -97,11 +98,23 @@ You’re alone with someone who’s badly hurt, and you have your phone.
 @sure cost poison
 ? Calling Poison Control is free, and someone answers in the middle of the night.
 = true
-> Any hour, any day: 1-800-222-1222. You can call just to ask whether something’s dangerous.`,
+> Any hour, any day: 1-800-222-1222. You can call just to ask whether something’s dangerous.
+@choose eye poison-first
+Bathroom cleaner has splashed into someone’s eye.
+? What comes first?
+= Rinsing the eye with lots of water
+- Calling, then waiting to hear what to do ~ Call while they rinse, if there are two of you. The water can’t wait.
+- Rubbing it until the tears wash it out ~ Tears aren’t nearly enough. It takes a lot of water.
+- Covering it, and driving to a doctor ~ Then the cleaner sits in the eye the whole way.
+> Contacts out, tap water on, and blink, for 15 to 20 minutes. Then Poison Control. If it burns badly or they can’t see well, call 911 and keep rinsing.
+@sure fumes poison-air poison
+? Someone mixed two cleaners, and the fumes are making them cough. The first thing they need is fresh air.
+= true
+> Get outside, and stay out of the fumes yourself. Then call Poison Control. If breathing is hard, or they collapse, it’s 911.`,
   }),
   skill({
     id: 'life.do.cpr', title: 'Hands-only CPR, and an AED', facts: 'arrest cpr-push aed attack own',
-    idea: 'Someone collapses. You tap and shout, and they don’t answer. They aren’t breathing, or only gasp now and then. Treat it as cardiac arrest: the heart has stopped pumping. Get 911 called and an AED fetched. Then push hard and fast in the center of the chest, at least 2 inches deep for an adult, 100 to 120 times a minute, and let it come back up each time. The AED tells you what to do.',
+    idea: 'Someone collapses, doesn’t answer, and isn’t breathing, or only gasps. Treat it as cardiac arrest: the heart has stopped pumping. Get 911 called and an AED fetched, and do what its voice says. Push hard and fast in the center of the chest, at least 2 inches deep for an adult, 100 to 120 times a minute, letting it come back up. Babies, children, and anyone who’s drowned or overdosed need breaths too. If you can’t give them, push anyway.',
     hint: 'No answer and no normal breathing: 911, an AED, and push hard and fast, 100 to 120 a minute.',
     example: `| You see | They fell, and don’t answer
 | You hear | One gasp, then nothing
@@ -129,7 +142,7 @@ You’re alone with someone who’s badly hurt, and you have your phone.
     },
     items: `
 @order collapse arrest cpr-push
-A grown-up drops to the floor in a shop, and two of you are there. Put these in order.
+A grown-up drops to the floor in a store, and two of you are there. Put these in order.
 ? What comes first?
 + Tap and shout, and look for normal breathing
 + One calls 911 on speaker, and the other goes for the AED
@@ -167,7 +180,7 @@ The AED is here, and someone’s doing CPR. Put these in order.
 + Stick the pads where its pictures show
 + Keep everyone off while it checks, and for the shock
 + Go straight back to pushing
-> The voice says when to stand clear. It also says when to start again.
+> If the chest is wet, wipe it dry before the pads go on. The voice says when to stand clear, and when to start again.
 @wrong couch cpr-push own
 Someone has collapsed, and you’re about to start CPR.
 ? Which idea loses time that matters?
@@ -186,8 +199,9 @@ Hands-only CPR is for a teen or adult who suddenly collapses. For some people, b
 = A baby
 = A child
 = Someone pulled from the water
+= Someone who’s taken too much of a drug
 - An adult who drops in the middle of a game ~ That’s just who hands-only CPR is for.
-> Their trouble often starts with breathing. A class teaches the breaths, and the call-taker can guide you.
+> Their trouble often starts with breathing. A class teaches the breaths, and the call-taker can guide you. If you can’t give them, keep pushing.
 @choose tired cpr-push
 Two of you are doing CPR, and it’s hard work.
 ? How often do you trade places?
@@ -195,17 +209,22 @@ Two of you are doing CPR, and it’s hard work.
 - Only when one can’t go on ~ Swap before that, while the pushes are still deep.
 - After every ten pushes ~ Every swap is a pause, and that’s a lot of pauses.
 - Never, so there’s no pause ~ A quick swap costs less than weak pushes.
-> Be ready on your side before they stop, so the gap is as short as it can be.`,
+> Be ready on your side before they stop, so the gap is as short as it can be.
+@sure no-breaths cpr-push
+? Someone’s been pulled from a pool and isn’t breathing. You never learned to give breaths, so there’s no point in pushing on the chest.
+= false
+> Breaths help more here, but pushing alone is far better than nothing. Get 911 on speaker, start, and don’t stop until help takes over.`,
   }),
   skill({
     id: 'life.do.choking', title: 'Choking', facts: 'choke choke-baby choke-how choke-alone own',
-    idea: 'If someone can cough or talk, some air is getting through. Tell them to keep coughing, and stay. If they can’t cough, speak or breathe, get 911 called and act. Give 5 firm blows between the shoulder blades, then 5 thrusts to the belly, and keep switching until it’s out. Those are the 2025 guidelines. A baby gets 5 back blows and 5 pushes on the chest, never the belly. If they pass out, start CPR.',
-    hint: 'Coughing: let them. No sound: 5 on the back, 5 on the belly, over and over.',
+    idea: 'If someone can cough or talk, tell them to keep coughing, and stay. If an adult or child can’t cough, speak or breathe, get 911 called. Give 5 firm blows between the shoulder blades, then 5 thrusts to the belly, and keep switching until it’s out. Late in a pregnancy, or if you can’t reach around, thrust on the chest instead. A baby gets 5 back blows and 5 chest pushes, never the belly. If they pass out, start CPR.',
+    hint: 'Coughing: let them. No sound: 5 on the back, 5 on the belly, over and over. Chest, not belly, for a baby or late in a pregnancy.',
     example: `| Loud coughing, red face | “Keep coughing, I’m right here.”
 | No sound, hand at the throat | 911, then 5 and 5
 | Goes limp | Down to the floor, and CPR
 > The quiet one is the bad one.
-> For a baby, the second 5 are on the chest.`,
+> For a small child, kneel behind them. It’s the same 5 and 5.
+> For a baby, and late in a pregnancy, the second 5 are on the chest. These are the 2025 guidelines.`,
     items: `
 @order adult choke
 At lunch, someone can’t cough, speak or breathe. Put these in order.
@@ -254,15 +273,15 @@ You’ve been giving blows and thrusts, and the person goes limp.
 - Hold them up and keep on with the thrusts ~ Once they’ve passed out, it’s CPR.
 - Feel in the mouth with a finger ~ You could push it deeper.
 - Give them a minute to come around ~ They have no air. Every minute counts.
-> Start with pushes on the chest. Before any breaths, look in the mouth, and take out what you can see.
+> Get 911 called if nobody has. Start with pushes on the chest. Before any breaths, look in the mouth, and take out what you can see.
 @sure baby choke-baby
-? For a choking baby, you push on the belly, only more gently.
+? For a choking baby, you push on the belly, only more gently than for an adult.
 = false
 > Never the belly. It’s 5 back blows, face down and head low, then 5 pushes on the chest with the heel of one hand.
 @sure by-yourself choke-alone
 ? If you’re choking and alone, you can give yourself belly thrusts by leaning hard over the back of a chair.
 = true
-> Or use your own fists. Call 911 first and leave the line open, even if you can’t talk.
+> Or use your own fists. Pick a chair with no sharp edge. Call 911 first and leave the line open, even if you can’t talk.
 @order blow choke-how
 ? Put one set of back blows in order.
 + Stand to the side of them and a little behind
@@ -288,25 +307,29 @@ A person who was choking has passed out, and you’re doing CPR.
 @sure out choke own
 ? Once whatever it was has come out, someone still needs to keep an eye on them until help arrives.
 = true
-> Stay with them, and let the ambulance crew have a look.`,
+> Stay with them, and let the ambulance crew take a look.
+@sure child-same choke choke-how
+? A six-year-old who can’t cough or breathe gets the same 5 back blows and 5 belly thrusts as an adult.
+= true
+> Kneel behind them, so you’re at the right height. A baby’s different: the second 5 go on the chest.`,
   }),
   skill({
-    id: 'life.do.bleeding', title: 'Bad bleeding, and a nosebleed', facts: 'bleeding tourniquet nosebleed own',
-    idea: 'Blood that spurts, won’t stop, or would fill half a soda can is an emergency. Get 911 called. Press hard, right on the wound, with a clean cloth, and don’t let up. On an arm or leg, if pressing isn’t enough, a tourniquet goes 2 to 3 inches above the wound, not on a joint, and stays on. A nosebleed is different. Sit up, lean a little forward, and pinch the nostrils shut for 10 to 15 minutes without checking.',
-    hint: 'Press hard and don’t let up. For a nose: lean forward, pinch, 10 to 15 minutes.',
+    id: 'life.do.bleeding', title: 'Bad bleeding, and a nosebleed', facts: 'bleeding bleeding-more tourniquet nosebleed own',
+    idea: 'Blood that spurts, won’t stop, or would fill half a soda can is an emergency, from a nose too. Get 911 called. Press hard, right on the wound, with a clean cloth, and don’t let up. On an arm or leg, if pressing isn’t enough, a tourniquet goes 2 to 3 inches above the wound, not on a joint, and stays on. For an ordinary nosebleed, lean slightly forward and pinch for 10 to 15 minutes. Still bleeding? Call 911.',
+    hint: 'Press hard and don’t let up. For a nose: lean forward, pinch, and call 911 if it’s pouring or lasts past 15 minutes.',
     example: `| A deep cut on the calf, spurting | 911, press hard, then a tourniquet if it won’t stop
 | A cut that slows when you press | Keep pressing until it stops
 | A nosebleed in class | Sit, lean forward, pinch
-> What decides is how much blood and how fast, not how it looks.`,
+> What decides is how much blood and how fast, not how it looks.
+> If something’s stuck in the cut, leave it in and press around it.`,
     items: `
-@order leg bleeding tourniquet
-A glass door broke, and blood is pouring from someone’s shin. Put these in order.
+@order leg bleeding bleeding-more tourniquet
+A glass door broke, and blood is pouring from someone’s shin. No glass is stuck in the cut. Put these in order.
 ? What comes first?
-+ Get 911 called
-+ Press hard on the wound with a clean cloth
++ Press hard on the wound with a clean cloth, while someone calls 911
 + If that isn’t stopping it, put a tourniquet above the wound
 + Leave it tight until medics take over
-> Pressing comes first. The tourniquet is for an arm or a leg when pressing isn’t enough.
+> Alone? Put 911 on speaker and press while you talk. If glass is stuck in a cut, leave it in and press around it.
 @choose nose nosebleed
 Your nose starts to bleed.
 ? What’s the best way to stop it?
@@ -351,12 +374,12 @@ Someone presses on a cut, and lifts the cloth every few seconds to see if it’s
 < It starts again with every look.
 > Press and hold. Count to a few hundred if it helps you not to peek.
 @all nose-help nosebleed
-? When does a nosebleed need medical help?
+? Which nosebleeds mean calling 911?
 = It’s still going after 15 minutes of pinching
-= They feel lightheaded
-= It came from a hard hit, and the nose looks bent
+= It’s pouring out, or spurting
+= It came from a hard fall, and their neck hurts
 - It stopped after ten minutes ~ That’s just how it’s meant to go.
-> Someone who takes medicine that thins the blood asks for help sooner.
+> Feeling lightheaded, or a nose that’s bent after a hit, needs medical help too. Someone who takes medicine that thins the blood asks sooner.
 @wrong gloves bleeding tourniquet own
 Someone’s leg is bleeding badly.
 ? Which plan costs time they don’t have?
@@ -370,8 +393,8 @@ Someone’s leg is bleeding badly.
 + Sit down and lean your head a little forward
 + Pinch both nostrils shut
 + Hold for 10 to 15 minutes without checking
-+ If it’s still going after that, get medical help
-> Set a timer. It feels a lot longer than it is.
++ If it’s still going after 15 minutes, call 911
+> Set a timer. It feels a lot longer than it is. If it’s pouring or spurting, don’t wait for the timer: call 911 now.
 @sure ice nosebleed
 ? Doctors know for sure that ice on the nose stops a nosebleed.
 = false
@@ -379,6 +402,14 @@ Someone’s leg is bleeding badly.
 @sure limb tourniquet bleeding
 ? A tourniquet is for an arm or a leg, and nowhere else.
 = true
-> There’s no way to put one on a shoulder or a neck. There you press, and keep pressing, until help comes.`,
+> There’s no way to put one on a shoulder or a neck. There you press, and keep pressing, until help comes.
+@sure stuck-in bleeding-more
+? A piece of glass is stuck deep in someone’s arm, and it’s bleeding. You pull it out, then press on the cut.
+= false
+> Leave it in. Pulling it out can make the bleeding much worse. Press around it, pack cloth around it, and get help.
+@sure soaked bleeding-more bleeding
+? Blood has soaked through the cloth you’re pressing with. The best thing is to take it off and start with a clean one.
+= false
+> Leave it where it is and keep pressing. You can put one more cloth on top, and change only that one if it soaks through too.`,
   }),
 ] }

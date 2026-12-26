@@ -9,7 +9,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export const PAPERS: Unit = { title: 'Work, papers and plans', skills: [
   skill({
     id: 'life.do.resume', title: 'A one-page resume', facts: 'resume own',
-    idea: 'One page, made for one job. Each line starts with what you did, then says how much, how many, or what came of it. “Helped at the food stand” could be anyone. “Ran the till at a food stand, about 60 customers a night” could only be you. No job yet? Clubs, projects, babysitting and volunteering all count. Leave off your photo and street address. And put in nothing you couldn’t talk about for two minutes.',
+    idea: 'One page, made for one job. Each line starts with what you did, then says how much, how many, or what came of it. “Helped at the food stand” could be anyone. “Ran the register at a food stand, about 60 customers a night” could only be you. No job yet? Clubs, projects, babysitting and volunteering all count. Leave off your photo and street address. And put in nothing you couldn’t talk about for two minutes.',
     hint: 'Start with a verb, then say how much or what came of it.',
     example: `| Before | Responsible for social media
 | After | Posted for the chess club twice a week; 40 to 210 followers
@@ -43,9 +43,9 @@ You’ve never had a paid job. What can go on your resume?
 @choose number resume own
 You walked dogs all summer. You want a number in the line, and nobody kept count.
 ? What do you do?
-= Work it out from 5 a week, for 10 weeks
-- Leave it out, since it isn’t exact ~ “About” is honest, and it says far more than nothing.
-- Write “100+ dogs”, since it sounds better ~ If they ask how you got that, you’re stuck.
+= Write “about 50 walks”: 5 a week, 10 weeks
+- Leave the number out, since it isn’t exact ~ “About” is honest, and it says far more than nothing.
+- Write “about 200 dogs”, since it sounds better ~ If they ask how you got that, you’re stuck.
 - Write “many dogs” ~ Three? Ninety? The reader can’t tell.
 > A fair guess you could explain is a good number.
 @sure two-pages resume
@@ -101,7 +101,7 @@ Someone sends one resume, unchanged, to a pool, a bakery and a computer shop.
 | Made an app | Passionate app visionary
 | Coached kids | Coached 9 kids at Saturday soccer
 ? Which line got worse?
-- Did the lights for a play ~ Better: now there’s a verb and a size.
+- Did the lights for a play ~ Better: a stronger verb, and a size.
 - Helped my aunt’s shop online ~ Better: you can picture the work.
 = Made an app
 - Coached kids ~ Better: how many, and when.
@@ -161,7 +161,7 @@ It held for all three matches.”
 = The teacher who runs your club
 - Your older cousin ~ Family is on your side. They know that, so it doesn’t count for much.
 - Your best friend ~ They like you too much to be believed.
-> Someone who’s seen you turn up and do the work, and isn’t family.
+> Someone who’s seen you show up and do the work, and isn’t family.
 @choose send-them reference
 Your teacher has said yes to being a reference.
 ? What’s most helpful to send?
@@ -171,7 +171,7 @@ Your teacher has said yes to being a reference.
 - Nothing, so it sounds natural ~ They could end up praising your chess for a job in a kitchen.
 > Now they can talk about the parts of you that fit this job.
 @wrong prepare interview own
-? Who’s gotten ready the wrong way round?
+? Who’s gotten ready the wrong way?
 = “I learned my answers word for word.”
 - “I practiced out loud with my brother.” ~ Good. It’s different from practicing in your head.
 - “I read about the shop first.” ~ Good. It shows, and it gives you questions.
@@ -183,7 +183,7 @@ Your teacher has said yes to being a reference.
 > Two or three lines. Thank them, name one thing you talked about, and say you’d like the job.
 @order day interview own
 ? It’s the day of the interview. Put these in order.
-+ Leave early enough to miss one bus
++ Leave early enough that missing one bus wouldn’t matter
 + Get there about ten minutes ahead
 + Turn off your phone before you go in
 + Send a thank-you that evening
@@ -193,7 +193,7 @@ Someone tells a good story about a science fair. Every sentence starts with “W
 ? What does the interviewer still not know?
 = What this person did
 - Whether the project was any good ~ A good story says so, whoever’s in it.
-- Whether they like working in a team ~ Three “we”s in a row make that clear.
+- Whether they like working in a team ~ Maybe not for sure. But the bigger blank is what this person did.
 < The next question is, “And what was your part?”
 > Give the team its credit, then say “My part was…”
 @wrong length own
@@ -258,15 +258,15 @@ You’re about to sign. The agent says, “Don’t worry, we’re putting in a n
 - How proud they are to serve you ~ That isn’t a promise about anything.
 > Four lines out of two pages. If a part isn’t on the list, take it that it’s not covered.
 @sure read-first warranty
-? In the U.S., a store has to let you read a product’s written warranty before you buy it.
+? In the U.S., a store has to let you read the written warranty on anything over $15 before you buy it.
 = true
 > Online too. So you can check what it covers while you still have the money.
 @choose extended warranty
-At the till: “Would you like two years’ extra protection for $40?”
+At the register: “Would you like two years’ extra protection for $40?”
 ? What’s worth finding out first?
 = What the free warranty already covers
 - Whether most people say yes ~ That’s about them. It isn’t what you’d get.
-- How long the shop has sold it ~ An old plan can still cover very little.
+- How long the store has sold it ~ An old plan can still cover very little.
 - Whether today’s the last day for it ~ A deadline doesn’t make it worth more.
 > The two can cover the same things for the same time. Then you’re paying twice.
 @sure deposit-photos lease-share lease
@@ -279,8 +279,8 @@ At the till: “Would you like two years’ extra protection for $40?”
 | Emergency contact | Their own name
 | Allergies | None that I know of
 | Name, as on your ID | Their full name
-? Which box needs another go?
-- Date ~ The day you fill it in is what’s wanted.
+? Which box needs to be fixed?
+- Date ~ The day you fill it out is what’s wanted.
 = Emergency contact
 - Allergies ~ Better than a blank, which could mean you missed it.
 - Name, as on your ID ~ The full one, not a nickname.
@@ -297,7 +297,7 @@ Someone hands you a four-page agreement. Put these in order.
 A gym’s form says: “Renews monthly until canceled in writing.”
 ? You stop going in May. What happens in June?
 = They charge you again
-- It ends, since you’ve stopped going ~ They don’t go by whether you turn up.
+- It ends, since you’ve stopped going ~ They don’t go by whether you show up.
 - They call to ask if you’re coming back ~ It says what they need: something in writing from you.
 - It ends when your card runs out ~ It might, with a fee on top. That isn’t canceling.
 > “Until canceled” means it never ends by itself.
@@ -444,7 +444,7 @@ You have to write a report. The last two took you 5 hours and 6 hours.
 ? What’s your best guess for this one?
 = Between 5 and 6 hours
 - 3 hours, since you know how now ~ You probably thought that last time too.
-- 2 hours, if nothing goes wrong ~ Something small usually does. It did both other times.
+- 2 hours, if nothing goes wrong ~ Something small usually does. Both other times took more than twice that.
 - 10 hours, to be really safe ~ Neither of those came anywhere near 10.
 > What it took is better evidence than how it feels from here.
 @order week own
@@ -485,15 +485,15 @@ You keep forgetting to take your library books back.
 - A promise to yourself at breakfast ~ By lunch it’s one of twenty things you’re holding.
 - Writing it in a notebook you rarely open ~ It has to find you. You won’t go and look for it.
 - Asking yourself each evening ~ That means remembering to remember.
-> It turns up at the moment you need it, in the place you need it.
+> It shows up at the moment you need it, in the place you need it.
 @order tiny ifthen own
-You’d like to keep your room tidier. Put these in order.
+You’d like to keep your room neater. Put these in order.
 ? What comes first?
-+ Pick a thing you already do every day, like brushing your teeth
-+ Pick something that takes a minute, like clearing the chair
++ Pick a small thing, like clearing the chair, and a daily moment, like brushing your teeth
 + Say it as one line: “When I’ve brushed my teeth, I’ll clear the chair”
 + Do it tonight, and see if the moment was a good one
-> If the moment was wrong, change the moment, not the habit.
++ If the moment was a bad one, change it
+> It’s the moment that gets changed, not the habit. Clearing the chair may fit better right after school.
 @predict packed own
 Every hour of Saturday has something in it. At ten, a friend’s ride falls through and you go to get them.
 ? How does the rest of the day go?

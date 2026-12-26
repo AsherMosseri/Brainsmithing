@@ -7,29 +7,30 @@ import { clock } from '../help.ts'
 
 export const SIGNS: Unit = { title: 'First aid: knowing the signs', skills: [
   skill({
-    id: 'life.do.burns', title: 'Burns, and too much heat', facts: 'burn burn-more heat own',
-    idea: 'Both need cooling, right away. Hold a burn under cool running water for 5 to 20 minutes, and slip off rings and anything tight. No ice on the skin, and no butter. Then cover it loosely with something clean that won’t stick. Someone who’s hot, sweaty and dizzy needs shade, wet cloths and small sips. If they’re confused or pass out in the heat, that’s heat stroke. Call 911, and cool them with whatever water you have.',
-    hint: 'Cool water, 5 to 20 minutes. Confused in the heat: 911, and start cooling now.',
+    id: 'life.do.burns', title: 'Burns, and too much heat', facts: 'burn burn-more power-off heat own',
+    idea: 'Cool a burn under cool running water for 5 to 20 minutes. No ice, no butter. Call 911 if it’s deep, from electricity or chemicals, or a bad one on the face, hands or feet. Someone hot, sweaty and dizzy needs shade, wet cloths and small sips. If they throw up, faint, can’t drink or don’t improve, call 911. Confused or passed out in the heat is heat stroke: call 911, and cool them with whatever water you have.',
+    hint: 'Cool water, 5 to 20 minutes. Confused, fainting or throwing up in the heat: 911, and start cooling now.',
     example: `| Hand on a hot pan | Cool running water, rings off
 | Dizzy and sweaty after a race | Shade, wet cloths, sips
 | Confused after a race | 911, and cold water all over
+> Rings and anything tight come off. Once a burn is cool, cover it loosely with something clean that won’t stick.
 > The second and third can look alike. Ask a simple question, like what day it is.
 > Being confused is what turns a bad afternoon into an emergency.`,
     items: `
 @order pan burn
-You’ve burned your hand on a pan. Put these in order.
+You’ve touched a hot pan, and there’s a small pink burn. Put these in order.
 ? What comes first?
 + Turn on the cool tap, and slip off any rings
 + Hold the burn under it for at least five minutes
 + Cover it loosely with something clean that won’t stick
-> Five minutes at least, and up to twenty. It feels long, and that’s the part that helps.
-@order electric-steps burn-more
+> Five minutes at least, and up to twenty. It feels long, and that’s the part that helps. If it blisters or goes white, have a doctor look at it right away.
+@order electric-steps burn-more power-off
 Someone got a shock from a broken lamp, and has a small burn. Put these in order.
 ? What comes first?
-+ Turn off the power before you touch them
++ Turn off the power at the breaker, before you touch them
 + Call 911, and check that they answer you and are breathing
 + Cool the burn under running water for 15 minutes
-> Touch them while the power’s on and it can reach you too. And a shock can upset the heart, so check that first.
+> The lamp’s own switch may not be enough. Touch them while the power’s on and it can reach you too. A shock can upset the heart, so if they aren’t breathing, start CPR.
 @all worse burn burn-more
 ? Which of these can make a burn worse?
 = Ice straight onto the skin
@@ -43,12 +44,12 @@ Someone got a shock from a broken lamp, and has a small burn. Put these in order
 = false
 > The advice is 5 to 20 minutes, starting right away.
 @all see-someone burn burn-more
-? Which burns need a doctor or nurse to look at them soon?
-= One with blisters, bigger than the person’s palm
-= One on the face
+? Which burns mean calling 911?
+= One from boiling water across the face
 = One on the hand that’s gone white and doesn’t hurt
+= One from a strong drain cleaner
 - A small pink patch on the arm that’s fading ~ Cool water, then keep an eye on it.
-> Big, deep, or on the face, hands or feet. A deep burn may hardly hurt, and that’s not a good sign.
+> A deep burn may hardly hurt, and that’s not a good sign. Rinse off a chemical for at least 15 minutes. One with blisters that’s bigger than their palm needs an emergency room too.
 @choose stuck burn-more
 A sleeve has melted onto someone’s burned arm.
 ? What do you do with the cloth?
@@ -60,7 +61,7 @@ A sleeve has melted onto someone’s burned arm.
 @sure electric burn-more
 ? A burn from electricity can be ignored if the mark on the skin is tiny.
 = false
-> Electricity can do harm inside that you can’t see. Even for a small mark, get medical help.
+> Electricity can do harm inside that you can’t see. Even for a small mark, get medical help right away.
 @choose runner heat
 It’s a hot day. Someone stops running, staggers, and can’t tell you where they are.
 ? What do you do?
@@ -68,7 +69,7 @@ It’s a hot day. Someone stops running, staggers, and can’t tell you where th
 - Sit them in the shade and wait ~ Confused in the heat means waiting is dangerous.
 - Get them to finish a sports drink ~ Someone that confused may not swallow safely.
 - Walk them slowly until they feel better ~ Moving makes more heat.
-> Cold water up to the neck is best. If there’s no tub, use a hose, wet towels, ice packs and a fan.
+> Cold water up to the neck is best, no higher, and don’t take your eyes off them. If there’s no tub, use a hose, wet towels, ice packs and a fan.
 @all no-tub heat
 There’s no tub, and someone has heat stroke. 911’s been called.
 ? How can you cool them until help comes?
@@ -89,7 +90,7 @@ There’s no tub, and someone has heat stroke. 911’s been called.
 | Passed out | 911, and cool them
 | Weak and tired, thinking clearly | Stop, shade, cool down
 ? Which row is a dangerous plan?
-- Sweaty, with a headache ~ Right. Call 911 if it isn’t getting better.
+- Sweaty, with a headache ~ Right. Call 911 if they throw up, faint or don’t get better.
 = Can’t remember the day
 - Passed out ~ Right, both at once.
 - Weak and tired, thinking clearly ~ Right. That’s how to keep it from getting worse.
@@ -101,28 +102,36 @@ Someone’s hot, sweaty and a little dizzy, but thinking clearly. You’ve moved
 - A sweatshirt, so they don’t cool too fast ~ Cooling is what they need.
 - A big bottle of water, all at once ~ Small sips are the advice, and not too quickly.
 - Getting back to it after a few minutes ~ Give it several hours after they feel fine.
-> A sports drink is a good choice if there is one. Water’s fine if there isn’t.
+> A sports drink is good, and water’s fine. If they throw up, faint, can’t drink or don’t get better, call 911.
 @sure ring burn
 ? With a burned hand, rings come off right away, before anything else gets bandaged.
 = true
-> Belts and watches too, if they’re near the burn. Leave only what’s stuck to it.`,
+> Belts and watches too, if they’re near the burn. Leave only what’s stuck to it.
+@all heat-911 heat
+Someone’s hot, sweaty and weak on a hot day, but thinking clearly.
+? Which of these would mean calling 911?
+= They throw up
+= They faint
+= They’re no better after resting in the shade
+- They’re thirsty and want to sit down ~ That’s what the shade and small sips are for.
+> You don’t have to wait for them to be confused. Until help comes, keep cooling them, and stop the drinks if they aren’t fully awake.`,
   }),
   skill({
-    id: 'life.do.allergy', title: 'A bad allergic reaction', facts: 'anaphylaxis pen sting own',
-    idea: 'Some allergic reactions take over the whole body. Watch for a swollen face or lips, trouble breathing, a rash or hives, throwing up, or feeling faint, often after a food, a sting or a medicine. The treatment is epinephrine. People who’ve had one before often carry it in an auto-injector. It goes into the outer thigh at the first sign. Help them use it if they need help, and call 911 even if they start to feel better.',
+    id: 'life.do.allergy', title: 'A bad allergic reaction', facts: 'anaphylaxis allergy-lie pen speaker sting own',
+    idea: 'Some allergic reactions take over the whole body. Watch for a swollen face or lips, trouble breathing, hives, throwing up, or feeling faint. At the first sign, help them use their epinephrine: an auto-injector held on the outer thigh for 3 seconds, or a spray up one nostril. Get 911 called, even if they feel better. Alone? The medicine first, then the call. Faint? Lying down. Hard to breathe? Sitting up. Throwing up? On their side.',
     hint: 'Epinephrine in the outer thigh at the first sign, and 911 either way.',
     example: `| 12:05 | A cookie with nuts in it
 | 12:09 | Hives, and lips getting bigger
 | 12:10 | Auto-injector in the outer thigh, 911 on speaker
 | 12:12 | Breathing easier. Still waiting for the ambulance.
-> Lips swelling minutes after a food: that’s enough to act on.
+> Lips swelling minutes after a food: that’s enough to act on. A sting or a medicine can do it too.
 > Better by 12:12 is good news. It isn’t the end of it.`,
     items: `
 @order reaction anaphylaxis pen
 Your friend’s lips are swelling and breathing is getting hard. There’s an auto-injector in the bag. Put these in order.
 ? What comes first?
 + Hand it over, while someone calls 911
-+ Help press it into the outer thigh, if they need help
++ Help press it into the outer thigh, and hold it for 3 seconds after the click
 + Note the time
 + Stay and watch until the ambulance comes
 > The ambulance crew will want to know when it was given. Hand them the used one too.
@@ -140,7 +149,7 @@ Your friend’s lips are swelling and breathing is getting hard. There’s an au
 - The upper arm, like a vaccine ~ This one’s made for the thigh.
 - The belly, to one side ~ It goes into the big muscle on the outside of the thigh.
 - Right next to the sting ~ It has to reach the whole body, not one spot.
-> The device has pictures on its side. If a friend carries one, ask to see it on a calm day.
+> Hold it there for 3 seconds after the click. Some people carry a nose spray instead: that goes in one nostril.
 @choose better anaphylaxis pen
 The auto-injector worked. Your friend’s breathing well again, and says, “No need for 911.”
 ? What do you do?
@@ -155,7 +164,7 @@ Someone at the table has hives, a tight throat and swelling lips.
 = “Let’s see if it passes before we use it.”
 - “Where’s your auto-injector?” ~ Just the right question.
 - “I’m calling 911.” ~ Yes, right now.
-- “Sit however it’s easiest to breathe.” ~ Good. Let them choose.
+- “Sit however it’s easiest to breathe.” ~ Good. If they feel faint, lying down is better.
 > The earlier it goes in, the better. It’s meant for the first sign, not the last resort.
 @sure second pen
 ? Some people need a second dose of epinephrine.
@@ -199,17 +208,34 @@ The auto-injector is packed at the very bottom of the big backpack, under the te
 @sure help-use pen
 ? If someone’s too weak to use their own auto-injector, it’s all right to help them.
 = true
-> They may be too short of breath or too faint. Helping with it is just what first aid advice says to do.`,
+> They may be too short of breath or too faint. Helping with it is just what first aid advice says to do.
+@order solo pen anaphylaxis speaker
+You’re alone with a friend whose throat is closing up. You have their auto-injector, and your phone. Put these in order.
+? What comes first?
++ Help them press the auto-injector into the outer thigh
++ Hold it there for 3 seconds after the click
++ Call 911, with the phone on speaker
++ Look at the clock, and stay with them
+> With nobody else there, the medicine goes in before the call. The clock tells you when 5 to 10 minutes are up, in case they need another.
+@wrong lie-down allergy-lie
+Someone’s having a bad allergic reaction. The epinephrine’s in, and 911 is coming.
+? Which plan could make things worse?
+- They feel faint, so they lie down with their legs up. ~ Right. It helps the blood get around.
+= They feel faint, so you stand them up and walk them.
+- They can hardly breathe, so they sit up. ~ Right. Whatever makes breathing easier.
+- They’re throwing up, so they lie on their side. ~ Right. That keeps them from choking on it.
+> Which way they sit or lie depends on what’s wrong. Faint means down, and stay down.`,
   }),
   skill({
-    id: 'life.do.stroke-seizure', title: 'A stroke, and a seizure', facts: 'stroke seizure own',
-    idea: 'For a stroke, check Face, Arms, Speech. If one side of the face droops, one arm drifts down, or the words come out wrong, it’s Time: call 911, and note when it began. Call even if it passes. In a seizure, move hard things away, turn them on their side, and time it. Don’t hold them down, and put nothing in their mouth. Call 911 for a first one, one over 5 minutes or in water, or if another follows.',
-    hint: 'Face, arms, speech, time. For a seizure: clear the space, on their side, and time it.',
+    id: 'life.do.stroke-seizure', title: 'A stroke, and a seizure', facts: 'stroke stroke-aspirin seizure seizure-water own',
+    idea: 'Sudden signs of a stroke spell BE FAST: Balance lost, Eyes not seeing right, Face drooping, Arm weak, Speech mixed up, Time to call 911. Call even if it passes, and note when it began. In a seizure, clear the space, turn them on their side and time it. Don’t hold them down, and put nothing in their mouth. Call 911 for a first one, one over 5 minutes or in water, or another right after. Not breathing afterward? CPR.',
+    hint: 'Balance, eyes, face, arms, speech, time. For a seizure: clear the space, on their side, time it, then check they’re breathing.',
     example: `“Smile for me.” One side stays flat.
 “Lift both arms.” The left one sinks.
 “Say: the sky is blue.” It comes out as mush.
 “It’s 2:10. I’m calling 911.”
-> Any one of the first three is enough.
+> Any one of those is enough. So is losing their balance or their sight all of a sudden.
+> No aspirin while you wait. Some strokes are a bleed, and it can make those worse.
 > The time goes to the hospital with them.`,
     make: {
       choose: [['five', (r) => {
@@ -223,20 +249,23 @@ The auto-injector is packed at the very bottom of the big backpack, under the te
     },
     items: `
 @order fast stroke
-? You think it might be a stroke. Put these in the order of the letters F, A, S, T.
+? You think it might be a stroke. Put these in the order of the letters B, E, F, A, S, T.
++ Ask if they’re dizzy or can’t keep their balance
++ Ask if their eyes are seeing as usual
 + Ask them to smile
 + Ask them to lift both arms
 + Ask them to say a simple sentence
 + Call 911, and note the time
-> Face, Arms, Speech, Time. If the smile’s already lopsided, skip straight to the call.
+> Balance, Eyes, Face, Arms, Speech, Time. If the smile’s already lopsided, skip straight to the call.
 @all stroke-signs stroke
 ? Which of these, coming on suddenly, could be a stroke?
 = One side of the face droops
 = One arm goes weak
 = Words come out slurred or mixed up
 = Trouble seeing
+= Losing their balance
 - Both legs ache after a long hike ~ That’s both sides, and there’s a reason for it.
-> Sudden, and often on one side. A sudden bad headache or loss of balance can be one too.
+> Sudden, and often on one side. A sudden, very bad headache can be one too.
 @choose passes stroke
 Someone’s speech goes slurred. Ten minutes later they sound fine and say to forget it.
 ? What do you do?
@@ -281,14 +310,14 @@ Someone’s having a seizure on the floor.
 ? Someone having a seizure can swallow their tongue, so you put something soft between their teeth.
 = false
 > Nobody can swallow their tongue. Things in the mouth break teeth, and fingers get bitten.
-@all seizure-911 seizure
+@all seizure-911 seizure seizure-water
 ? Which seizures mean calling 911?
 = It’s their first one ever
 = It’s been going for seven minutes
 = It happened in a pool
 = A second one starts before they’ve come around
 - They’ve had them before, it took a minute, and they’re fully themselves again ~ Stay a while. This one may not need an ambulance.
-> Call too if they’re hurt or pregnant, or if you don’t know whether they’ve had one before.
+> Call too if they’re hurt or pregnant, or nobody knows if they’ve had one before. In water, hold their head up until it stops, then get them out and check they’re breathing.
 @choose after seizure
 The seizure has stopped. They’re breathing, but sleepy and mixed up.
 ? What do you do?
@@ -302,8 +331,20 @@ A classmate starts to have a seizure while standing. Put these in order.
 ? What comes first?
 + Help them down to the floor
 + Move hard things out of the way, and turn them on their side
-+ Stay beside them until it stops
++ Stay beside them until it stops, then check they’re breathing
 + Tell them calmly what happened, once they’re awake
-> Look at a clock as soon as you can, so you know when five minutes is up.`,
+> Look at a clock as soon as you can, so you know when five minutes is up.
+@choose not-breathing seizure
+A seizure has stopped. The person doesn’t answer, and they aren’t breathing.
+? What do you do?
+= Get 911 called, and start CPR
+- Turn them on their side and wait ~ That’s for someone who’s breathing.
+- Give them 5 to 10 minutes to come around ~ That’s how long to give someone who’s breathing and sleepy.
+- Hold their legs up and talk to them ~ It’s the heart and the breathing they need help with.
+> That’s why you look as soon as a seizure stops. Send someone for an AED too.
+@sure aspirin stroke-aspirin
+? Someone’s mouth is drooping and their words are slurred. While you wait for the ambulance, an aspirin will help.
+= false
+> Some strokes are a bleed, not a clot, and aspirin can make a bleed worse. So don’t give any.`,
   }),
 ] }

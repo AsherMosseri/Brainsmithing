@@ -78,7 +78,7 @@ The list says “4 tablespoons butter, divided”.
 - Use half of it and leave out the rest. ~ All four go in, just not all together.
 = Some goes in now, and the rest in a later step.
 - Each person gets a piece at the table. ~ It’s in the list, so it’s for the cooking.
-> “Divided” is a warning: don’t tip it all in the first time you see it.
+> “Divided” is a warning: don’t put it all in the first time you see it.
 @choose heavy flour own
 A cake came out dry and heavy. The baker had pushed the cup down into the bag of flour and scooped.
 ? What’s the likely reason?
@@ -140,7 +140,7 @@ Soup takes 45 minutes, bread takes 20, and a salad takes 5. You want them all at
     make: {
       number: [
         ['amount', (r) => {
-          const [what, unit] = r.pick(AMOUNT), serves = r.pick([4, 8]), have = r.pick([2, 3, 5, 6, 10, 12].filter((x) => x !== serves)), a = r.pick([1, 2, 3, 4]), right = a * have / serves
+          const [what, unit] = r.pick(AMOUNT), serves = r.pick([4, 8]), have = r.pick([2, 3, 5, 6, 10, 12].filter((x) => x !== serves)), a = r.pick([1, 2, 3, 4].filter((x) => x * have % (serves / 4) === 0)), right = a * have / serves
           return {
             scene: { text: [`A recipe for ${serves} people uses ${num(a)} ${a === 1 ? unit.slice(0, -1) : unit} of ${what}. You’re cooking for ${have}.`] }, ask: `How many cups of ${what} is that?`, num: count(right, unit, placesOf(right)),
             slips: ([[a + have - serves, 'That adds the extra people as cups. Multiply instead.'], [a * serves / have, 'That’s upside down. Divide the people you have by the people it serves.'], [a * have, `That’s ${num(a)} for each person. It’s ${num(a)} for all ${serves}.`]] as const).filter(([x]) => x > 0 && Number.isInteger(Math.round(x * 1e6) / 1e4)),
@@ -323,7 +323,7 @@ A recipe has store-bought broth, a lot of cheese and a teaspoon of salt.
 - Black outside, raw inside ~ Good plan. The middle needs time.
 - Pale and soggy ~ Good plan. Steam needs somewhere to go.
 = Burnt bits of garlic
-- Mushy pasta ~ Good plan. The packet’s time is only a guess for your pot.
+- Mushy pasta ~ Good plan. The time on the box is only a guess for your pot.
 > Small thin things burn first. Garlic goes in later, or on a gentler heat.
 @choose dial own
 At a friend’s house, “medium” is burning everything.
@@ -489,10 +489,10 @@ There are flames inside the oven.
 @all thaw thaw
 ? You need to thaw frozen meat. Which ways are safe?
 = In the fridge overnight
-= In a sealed bag in cold water, changed every half hour
-= In the microwave, if you cook it right after
+= In a sealed bag in cold water, changed every half hour, then cooked right away
+= In the microwave, then cooked right away
 - On the counter while you’re out ~ The outside warms up for hours while the middle’s still ice.
-> The fridge takes a day and some planning. Water and the microwave are for when you forgot.
+> The fridge takes a day and some planning. Water and the microwave are for when you forgot, and then it goes straight into the pan.
 @sure brown-burger thermometer
 ? If a burger is brown all the way through, it’s hot enough inside.
 = false
@@ -543,7 +543,7 @@ Half a big pot of chili goes in the fridge as it is. The other half goes in, spr
 It’s 95°F at the park. The food was put out at noon, and now it’s 1:30.
 ? Which one goes in the trash?
 - A bag of pretzels ~ Dry, so nothing much grows on them.
-- Whole apples ~ They were sitting out at the shop too.
+- Whole apples ~ They were sitting out at the store too.
 = Egg salad in a bowl
 - A jar of peanut butter ~ It lives in the cupboard at home.
 > Food that lives in the fridge gets one hour at that heat. It’s had an hour and a half.
