@@ -65,6 +65,8 @@ export interface MathDay {
   /** Math skills never placed or started, and mental-math tricks the same. */
   freshMath: number
   freshMental: number
+  /** Those in mental math's strands A to C, which come before D and E. */
+  freshFirst: number
   /** The same for English, with it on. */
   leftEnglish: number
   startedEnglish: string[]
@@ -281,6 +283,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
       freshEnglish: ENGLISH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
       freshMath: MATH_ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
       freshMental: ORDER.filter((id) => statusOf(d, id, today) === 'new').length,
+      freshFirst: ORDER.filter((id) => id[3] <= 'c' && statusOf(d, id, today) === 'new').length,
     })
   }
   return { days, events }

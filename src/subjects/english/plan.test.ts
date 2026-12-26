@@ -205,7 +205,8 @@ describe('months of sessions with English beside math, mental math and FTC', () 
       const with_ = (subject: string) => days.filter((x) => x.ran.some((b) => b.subject === subject && DEEP.has(b.kind) && b.kind !== 'rebuild')).length
       expect(with_(ENGLISH)).toBeLessThan(with_(MATH))
       expect(days.at(-1)!.freshEnglish).toBeLessThan(ENGLISH_ORDER.length * 0.35)
-      expect(days.at(-1)!.freshMental).toBeLessThan(days[0].freshMental * 0.6)
+      // Of the three strands there were when this was written: D and E wait for them, so counting all five would ask for more tricks in the same months.
+      expect(days.at(-1)!.freshFirst).toBeLessThan(days[0].freshFirst * 0.6)
     })
   }
 
