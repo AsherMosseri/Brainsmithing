@@ -144,12 +144,12 @@ A label says: machine wash cold, only non-chlorine bleach, tumble dry low, cool 
     },
     items: `
 @order reset breaker panel
-Half the outlets in the kitchen just went dead. The panel’s dry, and nothing smells burnt. Put the fix in order.
+Half the outlets in the kitchen just went dead. The panel’s dry and cool, nothing smells burnt, and you’ve found the switch that’s out of line with the others. Put the fix in order.
 ? What comes first?
 + Turn off and unplug what was running there
-+ Find the switch in the panel that’s out of line with the others
-+ Push it all the way to off
++ Push the switch all the way to off
 + Push it to on
++ If it trips again, leave it off and call an electrician
 > A tripped switch often sits in the middle. It has to go fully off before it’ll stay on. If the panel’s wet, hot, buzzing or smells burnt, don’t touch it. Get an adult and an electrician.
 @choose again breaker
 You reset a breaker with nothing plugged in, and it trips again right away.

@@ -143,7 +143,7 @@ You hold a compass in the same hand as a steel pocketknife, and read it.
         }],
       ],
       choose: [['us', (r) => {
-        const i = r.int(0, 3), j = r.pick([0, 1, 2, 3].filter((x) => x !== i)), a = US[i], b = US[j], t = r.pick([600, 630, 660, 780, 825, 900, 960, 1035]), d = b[1] - a[1], at = t + d * 60, others = [t - d * 60, t, at + (d > 0 ? 60 : -60)]
+        const i = r.int(0, 3), j = r.pick([0, 1, 2, 3].filter((x) => x !== i)), a = US[i], b = US[j], now = 720 + a[1] * 60, t = r.pick([600, 630, 660, 780, 825, 900, 960, 1035].filter((x) => x > now)), d = b[1] - a[1], at = t + d * 60, others = [t - d * 60, t, at + (d > 0 ? 60 : -60)]
         return {
           scene: { rows: [['Los Angeles', '9:00 AM'], ['Denver', '10:00 AM'], ['Chicago', '11:00 AM'], ['New York', '12:00 PM']], text: ['These clocks all show the same moment.'] }, ask: `Later on, it’s ${clock(t)} in ${a[0]}. What time is it in ${b[0]}?`,
           options: [good(clock(at)), opt(clock(others[0]), `That’s the wrong way. ${b[0]} is ${d > 0 ? 'east, so later' : 'west, so earlier'}.`), opt(clock(others[1]), `That’s the time in ${a[0]}.`), opt(clock(others[2]), `One hour too many. They’re ${Math.abs(d)} apart.`)],

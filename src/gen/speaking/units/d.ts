@@ -138,7 +138,7 @@ Someone tells you that your song’s too long.
 - “Huh. Which part would you cut?” ~ Now they have to think harder, and you get an idea out of it.
 > They may not get it, and that’s news too. But they may not tell you next time.
 @all speech own
-Ingrid asks what you thought of a speech.
+Ingrid gave a speech, and asks what you thought of it.
 ? Which answers could Ingrid do something with?
 = “The story about the boat was the best part.”
 = “I got lost after the second number.”

@@ -347,8 +347,8 @@ At a friend’s house, “medium” is burning everything.
   }),
   skill({
     id: 'life.do.knife', title: 'Knives and hot oil', facts: 'knife pan-fire own',
-    idea: 'A sharp knife is the safer one. It goes where you point it, while a dull one slips and has to be pushed. Put a damp towel under the board so it can’t slide. Make one flat side first, so the food can’t roll. Curl the fingertips of the hand that’s holding, so your knuckles face the blade. If a knife falls, step back and let it. If oil in a pan catches fire: lid on, heat off, never water.',
-    hint: 'Stop things from sliding, and keep fingertips curled. For burning oil: lid, heat off, no water.',
+    idea: 'A sharp knife is the safer one: it goes where you point it, while a dull one slips and has to be pushed. Put a damp towel under the board. Make one flat side first, so the food can’t roll. Curl the fingertips of the hand that’s holding. If a knife falls, step back and let it. If oil in a pan catches fire: lid on, heat off, never water. If it’s past the pan, get out, then call 911.',
+    hint: 'Stop things from sliding, and keep fingertips curled. Burning oil: lid, heat off, no water. Past the pan: out, then 911.',
     example: `| Slides | The board. A damp towel holds it.
 | Rolls | The carrot. A flat side holds it.
 | Slips | A dull blade. A sharp one bites.

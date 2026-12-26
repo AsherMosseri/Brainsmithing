@@ -19,9 +19,16 @@ describe('what it rests on', () => {
     named.delete('own'); expect(Object.keys(FACTS).sort()).toEqual([...named].sort())
     for (const [id, f] of Object.entries(FACTS)) { expect(f.says.split(' ').length, id).toBeLessThanOrEqual(60); expect(f.pages.length, id).toBeGreaterThan(0); for (const url of f.pages) expect(url, id).toMatch(/^https:\/\/[a-z0-9.-]+\/[^ ]*$/) }
   })
-  it('rests first aid on the Heart Association, the Red Cross, 911 and Poison Control, and nothing else', () => {
+  // DailyMed (a drug's own label) and MedlinePlus are the National Library of
+  // Medicine's. Each backs one detail, beside a page of the first list, never alone.
+  it('rests first aid on the Heart Association, the Red Cross, 911 and Poison Control, with two details from the National Library of Medicine', () => {
+    const FIRST = /^https:\/\/([a-z0-9-]+\.)*(heart\.org|stroke\.org|redcross\.org|911\.gov|poison\.org|hrsa\.gov)\//, BESIDE = /^https:\/\/(dailymed\.nlm\.nih\.gov|medlineplus\.gov)\//, beside = new Set<string>()
     expect(AID).toHaveLength(7)
-    for (const s of AID) for (const f of s.facts) if (f !== 'own') for (const url of FACTS[f].pages) expect(url, `${s.id} ${f}`).toMatch(/^https:\/\/([a-z0-9-]+\.)*(heart\.org|stroke\.org|redcross\.org|911\.gov|poison\.org|hrsa\.gov)\//)
+    for (const s of AID) for (const f of s.facts) if (f !== 'own') {
+      expect(FACTS[f].pages.some((url) => FIRST.test(url)), `${s.id} ${f}`).toBe(true)
+      for (const url of FACTS[f].pages) if (!FIRST.test(url)) { expect(url, `${s.id} ${f}`).toMatch(BESIDE); beside.add(f) }
+    }
+    expect([...beside].sort()).toEqual(['choke-chest', 'pen-hold'])
   })
   it('names a source for every first aid question but the ones about sense alone', () => {
     for (const s of AID) for (const [q, cites] of Object.entries(s.cites)) expect(cites.some((c) => c !== 'own'), `${s.id}/${q}`).toBe(true)
@@ -32,7 +39,7 @@ describe('the numbers that matter most', () => {
   const said = (ids: readonly string[]): string => spoken(SKILLS).filter((x) => ids.some((id) => x.where.startsWith(id))).map((x) => x.text).join('\n')
   it('are the same wherever they’re said', () => {
     const cpr = said(['life.do.cpr']), choke = said(['life.do.choking']), all = said(AID.map((s) => s.id))
-    expect(cpr).toMatch(/100 to 120/); expect(cpr).toMatch(/at least 2 inches/i); expect(cpr).not.toMatch(/\b(?:80|90|130|140) to\b/)
+    expect(cpr).toMatch(/100 to 120/); expect(cpr).toMatch(/at least 2 inches/i); expect(cpr).toMatch(/about 2 for a child, 1½ for a baby/); expect(cpr).not.toMatch(/\b(?:80|90|130|140) to\b/)
     expect(choke).toMatch(/5 firm blows between the shoulder blades, then 5 thrusts/)
     expect([...all.matchAll(/1-800-\d{3}-\d{4}/g)].map((m) => m[0]).every((x) => x === '1-800-222-1222')).toBe(true)
     const food = said(['life.do.food-safe'])

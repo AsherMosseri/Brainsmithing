@@ -91,7 +91,7 @@ Your pitch is too long. You want to cut it and keep what works.
 + Ask them to tell it back to you
 > Whatever they can’t tell back didn’t land. That’s the line to fix.
 @sure ask-once pitch
-? A pitch for money and a pitch for a meeting room can end with the very same words.
+? One closing line fits every pitch, whoever’s listening.
 = false
 > Each one ends with an ask. What you ask for changes with who’s listening and what they can give.`,
   }),

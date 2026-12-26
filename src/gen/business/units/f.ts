@@ -321,7 +321,7 @@ A tutor tells a family, “For this test, the free videos would do. If you get s
 ? Which of these are tricks?
 = A “cancel” link that goes to a page of offers, then another one
 = “Not now” as the only way to say no
-- A free sample with the price on the next page ~ The sample really is free, and you see the price before you choose to buy.
+- A free sample, with the price of a full box on the next page ~ The sample really is free, and you see the price before you choose to buy.
 - “Save 10% if you pay for the year”, with both prices shown ~ It’s a push, and an open one. You can do the math.
 > A push you can see and work out is fair. A trick needs you to be tired, or in a hurry.
 @all your-moves own

@@ -8,7 +8,7 @@ import { count, good, opt, skill, type Unit } from '../../plain/kit.ts'
 export const RIGHT_NOW: Unit = { title: 'First aid: right now', skills: [
   skill({
     id: 'life.do.call', title: 'Calling 911, or Poison Control', facts: 'call911 speaker poison poison-first poison-air own',
-    idea: 'Call 911 when someone needs an ambulance, the police or firefighters right away. Say where you are first, so help can find you even if the call drops. Then say what’s happening. Put the phone on speaker, so your hands are free. Do what the call-taker says, and don’t hang up until they tell you to. If it might be poison, but they’re awake and all right, call Poison Control instead: 1-800-222-1222. It’s free, day and night.',
+    idea: 'Call 911 when someone needs an ambulance, the police or firefighters right away. Say where you are first, so help can find you even if the call drops. Then say what’s happening. Put the phone on speaker, do what the call-taker says, and don’t hang up until they tell you to. If it might be poison, but they’re awake and all right, call Poison Control: 1-800-222-1222, free, day and night. Never make someone throw up.',
     hint: 'Where first, then what. Speaker on, and stay on the line.',
     example: `“We’re at 214 Alder Street, apartment 3B. My neighbor fell and won’t wake up. I’m calling from 555-0142.”
 > Where came first. The apartment number saves them knocking on ten doors.
@@ -35,7 +35,7 @@ You’ve called 911 about a kitchen fire. Put what you say and do in order.
 Someone took a sip from a bottle of cleaner by mistake. They’re awake, talking and breathing normally.
 ? What’s the best thing to do?
 = Call Poison Control right away
-- Make them throw up ~ That often does more harm. Only do it if an expert says to.
+- Make them throw up ~ Never do that. It often does more harm.
 - Give them something to eat ~ Nothing to eat or drink unless you’re told to.
 - Wait an hour and see how they feel ~ Ask someone who knows, while there’s still time to do something.
 > The number’s 1-800-222-1222. Have the bottle in your hand, since they’ll ask what it was.
@@ -113,15 +113,17 @@ Bathroom cleaner has splashed into someone’s eye.
 > Get outside, and stay out of the fumes yourself. Then call Poison Control. If breathing is hard, or they collapse, it’s 911.`,
   }),
   skill({
-    id: 'life.do.cpr', title: 'Hands-only CPR, and an AED', facts: 'arrest cpr-push aed attack own',
-    idea: 'Someone collapses, doesn’t answer, and isn’t breathing, or only gasps. Treat it as cardiac arrest: the heart has stopped pumping. Get 911 called and an AED fetched, and do what its voice says. Push hard and fast in the center of the chest, at least 2 inches deep for an adult, 100 to 120 times a minute, letting it come back up. Babies, children, and anyone who’s drowned or overdosed need breaths too. If you can’t give them, push anyway.',
+    id: 'life.do.cpr', title: 'Hands-only CPR, and an AED', facts: 'arrest cpr-push cpr-small naloxone aed attack own',
+    idea: 'Someone collapses, doesn’t answer, and isn’t breathing, or only gasps: treat it as cardiac arrest. Get 911 called and an AED fetched; do what its voice says. Push hard and fast in the center of the chest, 100 to 120 a minute, letting it come back up. Depth: at least 2 inches for an adult, about 2 for a child, 1½ for a baby. Babies, children, drownings and overdoses need breaths too. Can’t? Push anyway. Overdose: naloxone, if there’s some.',
     hint: 'No answer and no normal breathing: 911, an AED, and push hard and fast, 100 to 120 a minute.',
     example: `| You see | They fell, and don’t answer
 | You hear | One gasp, then nothing
 | You do | 911 on speaker, then push
 | Someone else does | Runs for the AED
 > A gasp now and then isn’t breathing.
-> The call-taker can count out loud with you until the AED or the ambulance comes.`,
+> The call-taker can count out loud with you until the AED or the ambulance comes.
+> For a baby, push with the heel of one hand.
+> For an overdose, give naloxone too, if there is some.`,
     make: {
       number: [['rate', (r) => {
         const s = r.pick([10, 15, 20, 30]), per = 60 / s, n = r.int(Math.ceil(70 / per), Math.floor(140 / per)), rate = n * per
@@ -193,7 +195,7 @@ Someone has collapsed, and you’re about to start CPR.
 ? “Cardiac arrest” is another name for a heart attack.
 = false
 > In a heart attack, blood can’t get to part of the heart. In cardiac arrest, the heart stops beating.
-@all breaths cpr-push
+@all breaths cpr-push naloxone
 Hands-only CPR is for a teen or adult who suddenly collapses. For some people, breaths matter too.
 ? Who?
 = A baby
@@ -201,7 +203,7 @@ Hands-only CPR is for a teen or adult who suddenly collapses. For some people, b
 = Someone pulled from the water
 = Someone who’s taken too much of a drug
 - An adult who drops in the middle of a game ~ That’s just who hands-only CPR is for.
-> Their trouble often starts with breathing. A class teaches the breaths, and the call-taker can guide you. If you can’t give them, keep pushing.
+> Their trouble often starts with breathing. A class teaches the breaths, and the call-taker can guide you. If you can’t give them, keep pushing. For an overdose, give naloxone too, if there is some.
 @choose tired cpr-push
 Two of you are doing CPR, and it’s hard work.
 ? How often do you trade places?
@@ -213,12 +215,20 @@ Two of you are doing CPR, and it’s hard work.
 @sure no-breaths cpr-push
 ? Someone’s been pulled from a pool and isn’t breathing. You never learned to give breaths, so there’s no point in pushing on the chest.
 = false
-> Breaths help more here, but pushing alone is far better than nothing. Get 911 on speaker, start, and don’t stop until help takes over.`,
+> Breaths help more here, but pushing alone is far better than nothing. Get 911 on speaker, start, and don’t stop until help takes over.
+@sure small-push cpr-small
+? A baby’s chest gets pushed as deep as a grown-up’s.
+= false
+> About 1½ inches for a baby, with the heel of one hand. About 2 for a child, and at least 2 for an adult. The speed is the same for all of them.
+@sure naloxone naloxone cpr-push
+? Someone’s taken too much of a drug, and isn’t breathing. There’s naloxone in the room, so CPR can wait until that works.
+= false
+> Start CPR, with breaths if you can give them, and get the naloxone into them as well. One doesn’t wait for the other. Get 911 called too.`,
   }),
   skill({
-    id: 'life.do.choking', title: 'Choking', facts: 'choke choke-baby choke-how choke-alone own',
+    id: 'life.do.choking', title: 'Choking', facts: 'choke choke-baby choke-how choke-chest choke-alone own',
     idea: 'If someone can cough or talk, tell them to keep coughing, and stay. If an adult or child can’t cough, speak or breathe, get 911 called. Give 5 firm blows between the shoulder blades, then 5 thrusts to the belly, and keep switching until it’s out. Late in a pregnancy, or if you can’t reach around, thrust on the chest instead. A baby gets 5 back blows and 5 chest pushes, never the belly. If they pass out, start CPR.',
-    hint: 'Coughing: let them. No sound: 5 on the back, 5 on the belly, over and over. Chest, not belly, for a baby or late in a pregnancy.',
+    hint: 'Coughing: let them. No sound: 911, then 5 on the back, 5 on the belly, over and over. A baby, or late in a pregnancy: chest, not belly.',
     example: `| Loud coughing, red face | “Keep coughing, I’m right here.”
 | No sound, hand at the throat | 911, then 5 and 5
 | Goes limp | Down to the floor, and CPR
@@ -258,14 +268,14 @@ Someone wrote notes from a first aid class years ago.
 = Sweep a finger around inside to find it.
 - If they pass out, start CPR. ~ Still right, pushes first.
 > A blind sweep can push it deeper. Only take out something you can see.
-@choose arms choke choke-how
+@choose arms choke choke-chest
 You can’t get your arms around the person who’s choking.
 ? What comes after the 5 back blows?
 = 5 thrusts on the chest
 - 5 more back blows ~ It’s still two kinds, 5 and 5. What changes is where the second kind goes.
 - 5 pushes on the belly, from the front ~ That isn’t how it’s done. Belly thrusts come from behind.
 - A wait for someone bigger ~ Without air, there isn’t time to wait.
-> The same goes for someone late in a pregnancy.
+> From behind, arms around the chest, fist on the middle of the breastbone, and pull straight back. It’s the same for someone late in a pregnancy.
 @choose limp choke
 You’ve been giving blows and thrusts, and the person goes limp.
 ? What now?
@@ -289,9 +299,9 @@ You’ve been giving blows and thrusts, and the person goes limp.
 + Bend them forward at the waist
 + Hit firmly between the shoulder blades with the heel of your hand
 > Five separate blows, each one meant to do the job.
-@wrong fist choke-how
+@wrong fist choke-how choke-chest
 ? Where does your fist go for a belly thrust? One of these has it right.
-- On the breastbone ~ Too high. That’s bone, and this goes on the stomach.
+- On the breastbone ~ That’s the spot for a chest thrust. A belly thrust goes lower, on the stomach.
 = Just above the belly button
 - On the lowest ribs ~ Too high. It goes under them, on the stomach.
 - As low down as you can reach ~ Too low. It goes just over the belly button.
@@ -314,14 +324,15 @@ A person who was choking has passed out, and you’re doing CPR.
 > Kneel behind them, so you’re at the right height. A baby’s different: the second 5 go on the chest.`,
   }),
   skill({
-    id: 'life.do.bleeding', title: 'Bad bleeding, and a nosebleed', facts: 'bleeding bleeding-more tourniquet nosebleed own',
+    id: 'life.do.bleeding', title: 'Bad bleeding, and a nosebleed', facts: 'bleeding bleeding-more tourniquet tourniquet-wide nosebleed own',
     idea: 'Blood that spurts, won’t stop, or would fill half a soda can is an emergency, from a nose too. Get 911 called. Press hard, right on the wound, with a clean cloth, and don’t let up. On an arm or leg, if pressing isn’t enough, a tourniquet goes 2 to 3 inches above the wound, not on a joint, and stays on. For an ordinary nosebleed, lean slightly forward and pinch for 10 to 15 minutes. Still bleeding? Call 911.',
-    hint: 'Press hard and don’t let up. For a nose: lean forward, pinch, and call 911 if it’s pouring or lasts past 15 minutes.',
+    hint: 'Bad bleeding: 911, press hard, and don’t let up. A nose: lean forward, pinch, and 911 if it’s pouring or lasts past 15 minutes.',
     example: `| A deep cut on the calf, spurting | 911, press hard, then a tourniquet if it won’t stop
 | A cut that slows when you press | Keep pressing until it stops
 | A nosebleed in class | Sit, lean forward, pinch
 > What decides is how much blood and how fast, not how it looks.
-> If something’s stuck in the cut, leave it in and press around it.`,
+> If something’s stuck in the cut, leave it in and press around it.
+> A tourniquet made for the job works best. One made from cloth has to be at least 2 inches wide.`,
     items: `
 @order leg bleeding bleeding-more tourniquet
 A glass door broke, and blood is pouring from someone’s shin. No glass is stuck in the cut. Put these in order.
@@ -404,12 +415,20 @@ Someone’s leg is bleeding badly.
 = true
 > There’s no way to put one on a shoulder or a neck. There you press, and keep pressing, until help comes.
 @sure stuck-in bleeding-more
-? A piece of glass is stuck deep in someone’s arm, and it’s bleeding. You pull it out, then press on the cut.
+? A piece of glass is stuck deep in someone’s arm, and it’s bleeding. The best thing is to pull it out, then press on the cut.
 = false
 > Leave it in. Pulling it out can make the bleeding much worse. Press around it, pack cloth around it, and get help.
 @sure soaked bleeding-more bleeding
 ? Blood has soaked through the cloth you’re pressing with. The best thing is to take it off and start with a clean one.
 = false
-> Leave it where it is and keep pressing. You can put one more cloth on top, and change only that one if it soaks through too.`,
+> Leave it where it is and keep pressing. You can put one more cloth on top, and change only that one if it soaks through too.
+@choose makeshift tourniquet-wide tourniquet
+Pressing isn’t stopping the blood from someone’s leg, and nobody has a real tourniquet.
+? What would make the best one?
+= A scarf folded 3 inches wide
+- A long shoelace, tied tight ~ Much too thin. It wants at least 2 inches.
+- A phone cord, wound around twice ~ Still a cord. It wants at least 2 inches in one band.
+- A strip of tape, an inch wide ~ That’s half as wide as it has to be.
+> One made for the job works better, so take that if there is one. Someone keeps pressing while it’s being found.`,
   }),
 ] }
