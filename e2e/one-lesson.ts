@@ -53,7 +53,7 @@ export async function look(page: Page, where: string) {
   await scan(page, where)
 }
 
-export const checkButton = (page: Page) => page.getByRole('button', { name: /^Check/ })
+export const checkButton = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)?$/ })
 
 /** Gives an algebra answer with the pad's own keys, or with its button when it's in words. */
 export async function tapAnswer(page: Page, answer: string) {
@@ -62,7 +62,7 @@ export async function tapAnswer(page: Page, answer: string) {
   else for (const name of taps) await page.getByRole('group', { name: 'Algebra keypad' }).getByRole('button', { name, exact: true }).click()
 }
 
-/** On a phone the whole pad and Check are on screen, one above the other, and once a key is pressed the answer and the whole picture are above them, wherever the page was scrolled to. */
+/** On a phone the whole pad and Check are on screen, one above the other, and once a key is pressed the answer, and the whole picture if there is one, are above them, wherever the page was scrolled to. */
 export async function docked(page: Page, phone: boolean) {
   const pad = page.locator('.keypad')
   await expect(pad).toBeInViewport({ ratio: 1 })
@@ -73,9 +73,9 @@ export async function docked(page: Page, phone: boolean) {
   await pad.getByRole('button', { name: '1', exact: true }).click()
   const answer = page.locator('.answer')
   await expect(answer).toBeInViewport({ ratio: 1 })
-  const line = (await answer.boundingBox())!, drawn = (await page.locator('svg#picture').boundingBox())!, top = (await pad.boundingBox())!.y
+  const picture = page.locator('svg#picture'), line = (await answer.boundingBox())!, drawn = (await picture.count()) ? (await picture.boundingBox())! : null, top = (await pad.boundingBox())!.y
   if (phone) expect(line.y + line.height, 'the answer is above the pad').toBeLessThanOrEqual(top)
-  expect(drawn.y, 'the whole picture shows with it').toBeGreaterThanOrEqual(0)
+  if (drawn) expect(drawn.y, 'the whole picture shows with it').toBeGreaterThanOrEqual(0)
   await pad.getByRole('button', { name: 'Delete', exact: true }).click()
 }
 

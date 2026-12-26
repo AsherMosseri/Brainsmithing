@@ -37,7 +37,7 @@ import {
 } from '../english/plan.ts'
 import { isMath, MATH, mathSeconds } from '../math/catalog.ts'
 import {
-  CHECK_S, checkBlock, dueMath, EXPLAIN_S, fadedMath, lessonSeconds, mathLessonSlots, mathPractice, mathTargets, mathTitle, mathTurn, mathWants, newMath, recheckMath, type MathWant,
+  CHECK_S, checkBlock, dueMath, EXPLAIN_S, LESSON_MOST_S, fadedMath, lessonSeconds, mathLessonSlots, mathPractice, mathTargets, mathTitle, mathTurn, mathWants, newMath, recheckMath, type MathWant,
 } from '../math/plan.ts'
 import { CHOICE_S, CLOSE_S, dueVocab, isVocab, meetsToday, PART_S, WORD_S } from '../words/catalog.ts'
 import { closeBlock, partsBlock, partsToday, REVIEW_SHARE } from '../words/plan.ts'
@@ -183,9 +183,11 @@ export function fadedTechs(d: Derived, now: Date, opts: { sch?: Schedulers; catc
   })
 }
 
+/** The chances its problems are picked for: five, or as many of the last ones as a lesson's most has time for. Three equations in three unknowns take a minute and a half each. */
+const rebuildChances = (tech: string): readonly number[] => (isMath(tech) ? REBUILD_P.slice(-Math.max(3, Math.floor((LESSON_MOST_S - EXPLAIN_S) / mathSeconds(tech)))) : REBUILD_P)
 /** Re-teach, then 3 items at 0.90 and 2 at 0.80. Elo-only practice: never an FSRS review. */
 export function rebuildSlots(tech: string): Slot[] {
-  return [{ tech, role: 'explain', tier: 1 }, ...REBUILD_P.map((pt): Slot => ({ tech, role: 'practice', pt }))]
+  return [{ tech, role: 'explain', tier: 1 }, ...rebuildChances(tech).map((pt): Slot => ({ tech, role: 'practice', pt }))]
 }
 
 export function lessonSlots(tech: string): Slot[] {
@@ -367,8 +369,8 @@ function dueWords(ids: readonly string[]): string {
   return parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
 }
 
-/** Seconds a refresher takes: the explanation, then five problems. */
-const rebuildSeconds = (id: string) => (isEnglish(id) ? ENGLISH_EXPLAIN_S + REBUILD_P.length * englishSeconds(id) : isMath(id) ? EXPLAIN_S + REBUILD_P.length * mathSeconds(id) : REBUILD_MINUTES * 60)
+/** Seconds a refresher takes: the explanation, then its problems. */
+const rebuildSeconds = (id: string) => (isEnglish(id) ? ENGLISH_EXPLAIN_S + REBUILD_P.length * englishSeconds(id) : isMath(id) ? EXPLAIN_S + rebuildChances(id).length * mathSeconds(id) : REBUILD_MINUTES * 60)
 /** The least room a math lesson is started in. A long one may run a minute or two over, as a trick's lesson may. */
 const MATH_ROOM_S = 330
 /** In a longer session, English's share of the deep part, and the least it's worth starting in. */

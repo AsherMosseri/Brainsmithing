@@ -100,6 +100,7 @@ export interface MathDay {
   writeMs: number
   /** The subject of every question asked in the review, in order. */
   reviewed: string[]
+  /** The state at its end: all of it for the last two days, and marks, checks and which skills and cards there were for any before. */
   d: Derived
 }
 
@@ -164,6 +165,10 @@ function wrongMath(p: Parameters<typeof formToFix>[0]): string {
   if (at === undefined) throw new Error(`no wrong answer for ${p.prompt}`)
   return at
 }
+
+/** A past day's state without its bulk. Marks, checks and which skills and cards there were are kept, and not how each card stood: a few years of those are gigabytes. */
+const slim = (d: Derived): Derived => ({ ...d, items: {}, trend: empty().trend, firsts: {}, hist: {}, cards: Object.fromEntries(Object.keys(d.cards).map((id) => [id, CARD])) })
+const CARD = {} as Derived['cards'][string]
 
 export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; events: Stored[] }> {
   const learner = rng(`learner:${o.seed}`), speller = rng(`speller:${o.seed}`), reader = rng(`reader:${o.seed}`), writer = rng(`writer:${o.seed}`), start = o.start ?? new Date(2027, 0, 4, 17).getTime(), pace = o.pace ?? 1
@@ -267,6 +272,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
     d = run.derived
     const opened = started(MATH_ORDER, d).filter((id) => before.marks[id]?.started === undefined)
     const due = (ids: string[]) => ids.filter((id) => { const c = d.cards[id]; return c && isDue(c, today) && !reviewedToday(c, today) }).length
+    if (days.length > 1) days[days.length - 2].d = slim(days[days.length - 2].d)
     days.push({
       day, plan: shown, ran: [...ran], ms: clock - t0, prompts, frames, sentences, reviewed, typed, wordMs, spelled, spellMs, fact, read, readMs, wrote, writeMs, readTurn: !read.length ? undefined : d.marks[READING_TURN]?.dives?.includes(today) ? 'turn' : 'spare', leftSpelling: dueSpell(d, today).length, checks, checksEnglish, placements, d,
       met: metWords(d).length, newWord: Object.keys(d.marks).find((id) => isWord(id) && d.marks[id].started === today), leftWords: dueVocab(d, today).length, parts: taughtParts(d).filter(isPart).length,
