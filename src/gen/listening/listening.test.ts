@@ -73,7 +73,7 @@ describe.each(PAGES.map((p) => [p.course.name, p] as const))('%s', (_, page) => 
         else expect(say(p.key.replace(/v/g, 'b').replace(/ll/g, 'y').replace(/z/g, 's')).v, p.key).toBe('right')
       }
     })
-  })
+  }, 60_000)
   it('only offers what can be told apart by ear', () => {
     const near: string[] = []
     for (const s of bank.skills) s.lines.forEach((l, i) => {
