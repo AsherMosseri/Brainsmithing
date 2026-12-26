@@ -51,7 +51,7 @@ export function quotient(q: P, r: P, d: P): string {
   const lead = trim(r), minus = lead[0] < 0, top = lead.map((c) => (minus ? -c : c)), over = `${top.length > 1 ? br(poly(top)) : top[0]}/${br(poly(d))}`
   return isZero(q) ? `${minus ? '−' : ''}${over}` : `${poly(q)} ${minus ? '−' : '+'} ${over}`
 }
-/** The working of a long division, two lines a round. */
+/** The working of a long division, three lines a round. */
 export function divideSteps(a: P, d: P): string[] {
   const { q, r, rounds } = divide(a, d), D = br(poly(d))
   return [
@@ -59,7 +59,8 @@ export function divideSteps(a: P, d: P): string[] {
       const from = i ? rounds[i - 1].left : trim(a)
       return [
         `${i ? 'Again, divide' : 'Divide'} the first terms: ${m(`${poly([from[0], ...from.slice(1).map(() => 0)])} ÷ ${d[0] === 1 ? poly([1, ...d.slice(1).map(() => 0)]) : br(poly([d[0], ...d.slice(1).map(() => 0)]))} = ${poly(term)}`)}.`,
-        `Multiply back: ${m(`${poly(term)}${D} = ${poly(back)}`)}. Take that away, and ${isZero(left) ? 'nothing' : m(poly(left))} is left.`,
+        `Multiply back: ${m(`${poly(term)}${D} = ${poly(back)}`)}.`,
+        `Take that away, and ${isZero(left) ? 'nothing' : m(poly(left))} is left.`,
       ]
     }),
     ...(isZero(r) ? [] : [`${m(poly(r))} has a lower power than ${m(poly(d))}, so stop. It’s the remainder, and it goes over ${m(poly(d))}.`]),

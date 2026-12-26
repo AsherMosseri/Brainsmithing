@@ -4,7 +4,7 @@
 import { N, pt, skill, type FullMaker } from '../geo/kit.ts'
 import { picture, smallWidth, TALL } from '../../../../diagram/draw.ts'
 import { NO_SOLUTION } from '../../alg/expr.ts'
-import { bin, br, distinct, divide, either, facs, flat, frac, fromRoots, gcd, keep, listed, m, neg, numbersOf, nz, oneOf, plane, plus, poly, sum, textOf, times, until, upright, valueOf, words, type Fault, type Grid, type P, type R, type Vals, type Wrong } from './kit.ts'
+import { bin, br, distinct, divide, either, facs, flat, frac, fromRoots, gcd, keep, listed, m, numbersOf, nz, oneOf, plane, plus, poly, sum, textOf, times, until, upright, valueOf, words, type Fault, type Grid, type P, type R, type Vals, type Wrong } from './kit.ts'
 
 /** One thing over another, in parentheses where it needs them. */
 const bar = (a: string, b: string): string => { const w = (s: string) => (/^(\d+|[a-z](\^\d)?|\([^()]*\))$/.test(s) ? s : br(s)); return b === '1' ? a : `${w(a)}/${w(b)}` }
@@ -113,9 +113,9 @@ function multiplySlips(xs: readonly Side[], over: boolean): Wrong[] {
   const right = joined(over ? [xs[0], flipped(xs[1]), ...xs.slice(2)] : xs), other = joined(over ? xs : [xs[0], flipped(xs[1]), ...xs.slice(2)])
   return [[text(other), over ? 'The second fraction has to be turned upside down.' : 'This is multiplying, so neither one is turned upside down.'], ...(over ? [[text(joined([flipped(xs[0]), xs[1]])), 'It’s the second fraction that gets turned upside down, not the first.'] as Wrong] : [[text(flipped(right)), 'That’s upside down.'] as Wrong]), [text({ ...right, top: right.top.map((x) => -x), low: right.low.map((x) => -x) }), 'The signs in the factors are the wrong way round.'], ...(right.k * right.d > 1 ? [[text({ ...right, k: 1, d: 1 }), 'Keep the numbers in front too.'] as Wrong] : [])]
 }
-const way2 = (kind: string, at: [number, number, number], make: (r: R) => { xs: Side[]; over: boolean } | null) => ({
+const way2 = (kind: string, at: [number, number, number], make: (r: R) => { xs: Side[]; over: boolean } | null, most = 26) => ({
   kind, at,
-  make: (r: R) => until(() => { const got = make(r); if (!got || !got.xs.every(tidy)) return null; const { xs, over } = got, all = joined(over ? [xs[0], flipped(xs[1])] : xs), q = `Simplify ${m(xs.map(shown).join(over ? ' ÷ ' : ' · '))}.`; return cancel(all.top, all.low).gone.length && text(all).length < 26 ? { q, v: { ...pack(xs), over: Number(over) }, text: text(all), form: 'rational' as const } : null }),
+  make: (r: R) => until(() => { const got = make(r); if (!got || !got.xs.every(tidy)) return null; const { xs, over } = got, all = joined(over ? [xs[0], flipped(xs[1])] : xs), q = `Simplify ${m(xs.map(shown).join(over ? ' ÷ ' : ' · '))}.`; return cancel(all.top, all.low).gone.length && text(all).length < most ? { q, v: { ...pack(xs), over: Number(over) }, text: text(all), form: 'rational' as const } : null }),
   steps: (v: Vals) => multiplySteps(unpack(v), !!v.over),
   slips: (v: Vals) => multiplySlips(unpack(v), !!v.over),
 })
@@ -126,7 +126,7 @@ const S1402 = skill('ma.s14.02',
   [
     way2('multiply', [5, 0, 0], (r) => easy(r, false)),
     way2('divide', [5, 0, 0], (r) => easy(r, true)),
-    way2('factor all four', [0, 1, 0], (r) => { const [a, b, c, d, e] = distinct(r, 5, () => nz(r, 1, 7)), over = r.bool(), one: Side = { k: 1, top: [a, b], d: 1, low: [c, d] }, two: Side = { k: 1, top: [c, e], d: 1, low: r.bool() ? [a, e + 0] : [a, b] }; if (two.low.includes(e)) two.top = [c, d]; return { xs: [one, over ? flipped(two) : two], over } }),
+    way2('factor all four', [0, 1, 0], (r) => { const [a, b, c, d, e, f] = distinct(r, 6, () => nz(r, 1, 7)), over = r.bool(), one: Side = { k: 1, top: [a, b], d: 1, low: [c, d] }, two: Side = { k: 1, top: [c, e], d: 1, low: [a, f] }; return { xs: [one, over ? flipped(two) : two], over } }, 34),
     way2('three of them', [0, 0, 4], (r) => { const [a, b, c, d] = distinct(r, 4, () => nz(r, 1, 6)); return { xs: r.shuffle([{ k: 1, top: [a, b], d: 1, low: [c] }, { k: r.int(1, 3), top: [c], d: 1, low: [a, d] }, { k: 1, top: [d], d: r.pick([1, 2, 5]), low: r.bool() ? [0] : [b, 0] }]), over: false } }),
     {
       kind: 'what x can’t be', at: [0, 0, 4],
@@ -146,7 +146,8 @@ function reduce(top: P, low: readonly number[]): { top: number[]; low: number[];
   for (const x of low) if (t.length > 1 && valueOf(t, x) === 0) { t = divide(t, [1, -x]).q; gone.push(x) } else left.push(x)
   return { top: t, low: left, gone }
 }
-const over = (top: P, low: readonly number[]): string => { const s = top[0] < 0 ? '−' : '', t = top.map((c) => (s ? -c : c)); return !low.length ? poly(top) : `${s}${bar(poly(t), low.length === 1 ? poly([1, -low[0]]) : facs(low))}` }
+/** One number keeps its minus in front of the fraction; a longer top keeps it inside. */
+const over = (top: P, low: readonly number[]): string => { const s = top[0] < 0 && top.length === 1 ? '−' : '', t = top.map((c) => (s ? -c : c)); return !low.length ? poly(top) : `${s}${bar(poly(t), low.length === 1 ? poly([1, -low[0]]) : facs(low))}` }
 const answerOf = (top: P, low: readonly number[]): string => { const c = reduce(top, low); return over(c.top, c.low) }
 /** a/(…) and b/(…) put together: what each top is multiplied by, and the sum. */
 interface Pair { a: number[]; A: number[]; b: number[]; B: number[]; s: 1 | -1 }
@@ -157,7 +158,7 @@ const pairIn = (v: Vals): Pair => ({ a: numbersOf(v, 'a'), A: numbersOf(v, 'A'),
 const lowText = (xs: readonly number[]) => poly(fromRoots(xs))
 const pairText = (p: Pair): string => `${p.A.length ? bar(poly(p.a), lowText(p.A)) : poly(p.a)} ${p.s > 0 ? '+' : '−'} ${bar(poly(p.b), lowText(p.B))}`
 /** A top times the factors it was missing, with a dot where they'd run together. */
-const onto = (top: P, by: readonly number[]): string => `${top.length > 1 ? br(poly(top)) : poly(top)}${top.length === 1 && (top[0] === 1 || by.every((x) => !x)) ? ' · ' : ''}${facs(by)}`
+const onto = (top: P, by: readonly number[]): string => { const t = poly(top), one = top.length === 1 || t === 'x'; return `${one ? t : br(t)}${one && (t === '1' || by.every((x) => !x)) ? ' · ' : ''}${facs(by)}` }
 const FLIP = 'The minus goes with everything on the second top, so every sign in it changes.'
 function addSteps(v: Vals): string[] {
   const p = pairIn(v), c = combine(p), done = reduce(c.top, c.low), multi = p.A.length > 1 || p.B.length > 1
@@ -165,7 +166,7 @@ function addSteps(v: Vals): string[] {
     ...(multi ? [`Factor the bottoms: ${m(facs(p.A))} and ${m(facs(p.B))}.`] : []),
     ...(c.ua.length || c.ub.length ? [`The bottom they can share is ${m(c.low.length === 1 ? lowText(c.low) : facs(c.low))}.`, ...(c.ua.length ? [`Multiply the first top by what’s missing: ${m(`${onto(p.a, c.ua)} = ${poly(c.x)}`)}.`] : []), ...(c.ub.length ? [`${c.ua.length ? 'And the second' : 'Multiply the second top by what’s missing'}: ${m(`${onto(p.b, c.ub)} = ${poly(c.y)}`)}.`] : [])] : ['The bottoms match, so put the tops together over the same bottom.']),
     `${p.s > 0 ? 'Add the tops' : `Subtract the tops${c.y.filter((x) => x).length > 1 ? ', every term of the second one' : ''}`}: ${m(poly(c.top))}.`,
-    ...(done.gone.length ? [`Factor that, and ${named(done.gone) === m(over(done.top, done.low)) ? 'what’s under it' : named(done.gone)} cancels: ${m(over(done.top, done.low))}`] : [`Nothing cancels, so it’s ${m(over(done.top, done.low))}`]),
+    ...(done.gone.length ? [...(poly(c.top) === poly(fromRoots(done.gone)) ? [] : [`Factor that: ${m(`${poly(c.top)} = ${done.top.length > 1 ? br(poly(done.top)) : Math.abs(done.top[0]) === 1 ? N(done.top[0]).replace('1', '') : N(done.top[0])}${facs(done.gone)}`)}.`]), `${named(done.gone)} ${done.gone.length > 1 ? 'are in the top and the bottom, so they cancel' : 'is in the top and the bottom, so it cancels'}: ${m(over(done.top, done.low))}`] : [`Nothing cancels, so it’s ${m(over(done.top, done.low))}`]),
   ]
 }
 function addSlips(v: Vals): Wrong[] {
@@ -183,7 +184,7 @@ const adding = (kind: string, at: [number, number, number], make: (r: R) => Pair
 })
 const WENT: readonly Fault[] = [
   { text: 'The minus only reached the first term of the second top', why: 'They did change every sign in the second top.' },
-  { text: 'The bottoms were put together too', why: 'They did keep the same bottom.' },
+  { text: 'The bottom was left off', why: 'That would leave the top by itself. Work the top out and compare.' },
   { text: 'Something was canceled that isn’t a factor', why: 'Nothing was canceled here.' },
   { text: 'Nothing went wrong', why: 'Work it out and compare: one of the parts is off.' },
 ]
@@ -191,6 +192,7 @@ const S1403 = skill('ma.s14.03',
   'Adding and subtracting fractions that have x on the bottom.',
   'Fractions can only be added when they have the same bottom. So factor the bottoms, and build the smallest one that has every factor. Multiply each top by what its own bottom was missing. Then put the tops together. When you subtract, the minus goes with the whole second top.',
   [
+    adding('two bottoms', [5, 6, 0], (r) => { const [x, y] = distinct(r, 2, () => r.int(-7, 7)); return { a: r.bool(0.3) ? [1, 0] : [r.int(1, 8)], A: [x], b: [r.int(1, 8)], B: [y], s: r.bool() ? 1 : -1 } }),
     adding('the same bottom', [5, 0, 0], (r) => { const x = nz(r, 1, 8), s = r.bool(0.35) ? 1 : -1; if (r.bool(0.45)) { const y = nz(r, 1, 8), q = fromRoots([x, y]), b = [r.int(-3, 3), nz(r, 1, 9)], a = plus(q, b, -s); return y !== -x || b[0] ? { a, A: [x], b, B: [x], s } : null } return { a: [r.int(2, 6), nz(r, 1, 9)], A: [x], b: [r.int(1, 5), nz(r, 1, 9)], B: [x], s } }),
     {
       kind: 'the shared bottom', at: [4, 0, 0],
@@ -198,7 +200,6 @@ const S1403 = skill('ma.s14.03',
       steps(v) { const A = numbersOf(v, 'A'), B = numbersOf(v, 'B'); return [`Factor them: ${m(facs(A))} and ${m(facs(B))}.`, `${named(cancel(B, A).gone)} is in both, so it’s only needed once.`, `Every other factor goes in too: ${m(facs(common(A, B)))}`] },
       slips(v) { const A = numbersOf(v, 'A'), B = numbersOf(v, 'B'); return [[facs([...A, ...B]), 'That works, but it isn’t the smallest: a factor they share is only needed once.'], [facs(cancel(B, A).gone), 'That’s what they share. The bottom needs every factor either one has.'], [facs(cancel(B, A).top), 'It needs the factors of the first one too.']] },
     },
-    adding('two bottoms', [0, 6, 0], (r) => { const [x, y] = distinct(r, 2, () => r.int(-7, 7)); return { a: r.bool(0.3) ? [1, 0] : [r.int(1, 8)], A: [x], b: [r.int(1, 8)], B: [y], s: r.bool() ? 1 : -1 } }),
     adding('a whole part', [0, 4, 0], (r) => { const x = nz(r, 1, 7); return { a: r.bool(0.4) ? [1, nz(r, 1, 6)] : [r.int(1, 6)], A: [], b: [r.int(1, 9)], B: [x], s: r.bool() ? 1 : -1 } }),
     adding('factor the bottoms', [0, 0, 6], (r) => { const [s, x, y] = r.shuffle(distinct(r, 3, () => r.int(-6, 6)).map((z, i) => (i ? z : r.bool(0.5) ? 0 : z))), three = r.bool(0.4); return { a: r.bool(0.4) ? [1, 0] : [r.int(1, 7)], A: [s, x], b: [r.int(1, 7)], B: three ? [s] : [s, y], s: r.bool(0.35) ? 1 : -1 } }),
     {
@@ -207,7 +208,7 @@ const S1403 = skill('ma.s14.03',
         const e = r.int(0, 3), x = until(() => { const y = nz(r, 1, 6); return y === 1 ? null : y }), a = [r.int(0, 5), nz(r, 1, 9)], b = [r.int(1, 4), nz(r, 1, 9)], right = plus(a, b, -1), d = poly([1, -x]), t = a[0] ? a : [a[1]]
         if (!right[0] || !right[1] || right[0] < 0 || valueOf(right, x) === 0 || a[1] === b[1] || right[1] % x === 0 || right[0] + right[1] === 0) return null
         const half = [a[0] - b[0], a[1] + b[1]], got = bar(poly(e === 0 ? half : right), d), crossed = N(frac(right[0] + right[1], 1 - x))
-        return { q: `Someone works out ${m(`${bar(poly(t), d)} − ${bar(poly(b), d)}`)}. They get ${m(e === 1 ? poly(right) : e === 2 ? crossed : got)}. What went wrong, if anything?`, v: { a: keep(t), b: keep(b), x, e }, ...oneOf(WENT, e, ['Every sign in the second top changes, and theirs didn’t.', 'The bottoms match, so they stay. Subtracting them loses the bottom.', 'They crossed out the x’s. Those are added to something, so they don’t cancel.', 'The tops were subtracted, sign by sign, and the bottom stayed.'][e]) }
+        return { q: `Someone works out ${m(`${bar(poly(t), d)} − ${bar(poly(b), d)}`)}. They get ${m(e === 1 ? poly(right) : e === 2 ? crossed : got)}. What went wrong, if anything?`, v: { a: keep(t), b: keep(b), x, e }, ...oneOf(WENT, e, ['Every sign in the second top changes, and theirs didn’t.', 'The bottoms match, so the answer keeps that bottom. Theirs has none.', 'They crossed out the x’s. Those are added to something, so they don’t cancel.', 'The tops were subtracted, sign by sign, and the bottom stayed.'][e]) }
       }),
       steps(v) { const a = numbersOf(v, 'a'), b = numbersOf(v, 'b'), top = plus(a, b, -1); return ['The bottoms match, so they stay as they are.', `Subtract the whole second top: ${m(`${a.length > 1 ? br(poly(a)) : poly(a)} − ${br(poly(b))} = ${poly(top)}`)}.`, `So it should be ${m(bar(poly(top), poly([1, -v.x])))}. The top has no factor like the bottom, so nothing cancels.`, `Compare that with theirs: ${WENT[v.e].text}.`] },
     },
@@ -241,7 +242,7 @@ const S1404 = skill('ma.s14.04',
     {
       kind: 'there and back', at: [0, 4, 0], told: true,
       make: (r) => until(() => { const a = r.int(4, 60), b = r.int(4, 60), v = (2 * a * b) / (a + b); return a !== b && Number.isInteger(v) && Math.max(a, b) <= 4 * Math.min(a, b) ? { q: `A trip out goes ${a} miles per hour, and the same way back goes ${b}. The average speed for both is ${m(`2/(1/${a} + 1/${b})`)}. What is that, in miles per hour?`, v: { a, b }, num: v } : null }),
-      steps: (v) => [`Both small bottoms go into ${v.a} × ${v.b} = ${v.a * v.b}, so multiply the top and the bottom by that.`, `The top: 2 × ${v.a * v.b} = ${2 * v.a * v.b}. The bottom: ${v.b} + ${v.a} = ${v.a + v.b}.`, `Divide: ${2 * v.a * v.b} ÷ ${v.a + v.b} = ${(2 * v.a * v.b) / (v.a + v.b)}`],
+      steps: (v) => [`Both small bottoms go into ${v.a} × ${v.b} = ${v.a * v.b}, so multiply the top and the bottom by that.`, `The top: 2 × ${v.a * v.b} = ${2 * v.a * v.b}.`, `The bottom: ${v.b} + ${v.a} = ${v.a + v.b}.`, `Divide: ${2 * v.a * v.b} ÷ ${v.a + v.b} = ${(2 * v.a * v.b) / (v.a + v.b)}`],
       slips: (v): Wrong[] => [[frac(v.a + v.b, 2), 'That’s halfway between the speeds. More time goes on the slow way, so the average is nearer to that.'], [frac(v.a * v.b, v.a + v.b), 'There’s a 2 on the top.'], [2 * (v.a + v.b), 'Fractions don’t flip one at a time when they’re added.']],
     },
     {
@@ -253,17 +254,17 @@ const S1404 = skill('ma.s14.04',
     {
       kind: 'one inside another', at: [0, 0, 4],
       make: (r) => until(() => { const a = r.int(1, 9), b = nz(r, 1, 9), c = r.int(1, 5); return c * b + a && gcd(gcd(c, a + 0), 1) ? { q: `Simplify ${m(`${c}/(1 + ${small(a, `(x ${b < 0 ? '−' : '+'} ${Math.abs(b)})`)})`)}.`, v: { a, b, c }, text: a + b ? bar(c === 1 ? poly([1, b]) : `${c}${bin(1, b)}`, poly([1, a + b])) : bar(c === 1 ? poly([1, b]) : `${c}${bin(1, b)}`, 'x'), form: 'rational' } : null }),
-      steps: (v) => { const D = poly([1, v.b]); return [`The small bottom is ${m(D)}, so multiply the whole top and the whole bottom by it.`, `The bottom: ${m(`${br(D)}(1 + ${small(v.a, br(D))}) = ${D} + ${v.a}`)}, which is ${m(poly([1, v.a + v.b]))}.`, `The top: ${m(v.c === 1 ? D : `${v.c}${br(D)}`)}.`, `So it’s ${m(bar(v.c === 1 ? D : `${v.c}${br(D)}`, v.a + v.b ? poly([1, v.a + v.b]) : 'x'))}`] },
+      steps: (v) => { const D = poly([1, v.b]); return [`The small bottom is ${m(D)}, so multiply the whole top and the whole bottom by it.`, `The bottom: ${m(`${br(D)}(1 + ${small(v.a, br(D))}) = ${D} + ${v.a}`)}.`, `That comes to ${m(v.a + v.b ? poly([1, v.a + v.b]) : 'x')}.`, `The top: ${m(v.c === 1 ? D : `${v.c}${br(D)}`)}.`, `So it’s ${m(bar(v.c === 1 ? D : `${v.c}${br(D)}`, v.a + v.b ? poly([1, v.a + v.b]) : 'x'))}`] },
       slips: (v): Wrong[] => { const low = v.a + v.b ? poly([1, v.a + v.b]) : 'x'; return [[bar(String(v.c), low), 'The top is multiplied by it too.'], [bar(`${v.c === 1 ? '' : v.c}${bin(1, v.b)}`, String(v.a + 1)), `The 1 is multiplied by ${m(poly([1, v.b]))} too.`], [bar(low, `${v.c === 1 ? '' : v.c}${bin(1, v.b)}`), 'That’s upside down.']] },
     },
   ])
 /** Fractions in two letters: the question, the answer, its working and its slips. */
 const TWO: readonly ((a: number) => [q: string, answer: string, steps: string[], slips: Wrong[]])[] = [
-  (a) => [`(${a}/x + ${a}/y)/(x + y)`, `${a}/(xy)`, ['Every small bottom goes into `xy`, so multiply the top and the bottom by it.', `The top: ${m(`xy(${a}/x + ${a}/y) = ${a}y + ${a}x`)}, which is ${m(`${a}(x + y)`)}.`, 'The bottom: `xy(x + y)`.', `Cancel ${m('x + y')}: ${m(`${a}/(xy)`)}`], [[`${a}xy`, 'The `xy` stays on the bottom.'.replace(/`/g, '')], [`${2 * a}/(x + y)^2`, 'Those bottoms are different, so they can’t be added like that.']]],
-  (a) => [`(${a}/x − ${a}/y)/(x − y)`, `−${a}/(xy)`, ['Every small bottom goes into `xy`, so multiply the top and the bottom by it.', `The top: ${m(`xy(${a}/x − ${a}/y) = ${a}y − ${a}x`)}, which is ${m(`−${a}(x − y)`)}.`, 'The bottom: `xy(x − y)`.', `Cancel ${m('x − y')}, and the minus stays: ${m(`−${a}/(xy)`)}`], [[`${a}/(xy)`, 'The top is y minus x, the opposite of the bottom’s factor. So a minus is left.'], ['0', 'The two fractions on top aren’t equal unless x and y are.']]],
-  (a) => [`(x/${a} − ${a}/x)/(x + ${a})`, `(x − ${a})/(${a}x)`, [`Every small bottom goes into ${m(`${a}x`)}, so multiply the top and the bottom by it.`, `The top: ${m(`${a}x(x/${a} − ${a}/x) = x^2 − ${a * a}`)}, which is ${m(`(x + ${a})(x − ${a})`)}.`, `The bottom: ${m(`${a}x(x + ${a})`)}.`, `Cancel ${m(`x + ${a}`)}: ${m(`(x − ${a})/(${a}x)`)}`], [[`(x + ${a})/(${a}x)`, 'It’s the other factor that’s left on top.'], [`x − ${a}`, 'What you multiplied by is still on the bottom.']]],
+  (a) => [`(${a}/x + ${a}/y)/(x + y)`, `${a}/(xy)`, ['Every small bottom goes into `xy`, so multiply the top and the bottom by it.', `The top: ${m(`xy(${a}/x + ${a}/y) = ${a}y + ${a}x`)}.`, `Factor that: ${m(`${a}(x + y)`)}.`, 'The bottom: `xy(x + y)`.', `Cancel ${m('x + y')}: ${m(`${a}/(xy)`)}`], [[`${a}xy`, 'The `xy` stays on the bottom.'.replace(/`/g, '')], [`${2 * a}/(x + y)^2`, 'Those bottoms are different, so they can’t be added like that.']]],
+  (a) => [`(${a}/x − ${a}/y)/(x − y)`, `−${a}/(xy)`, ['Every small bottom goes into `xy`, so multiply the top and the bottom by it.', `The top: ${m(`xy(${a}/x − ${a}/y) = ${a}y − ${a}x`)}.`, `Factor that: ${m(`−${a}(x − y)`)}.`, 'The bottom: `xy(x − y)`.', `Cancel ${m('x − y')}, and the minus stays: ${m(`−${a}/(xy)`)}`], [[`${a}/(xy)`, 'The top is y minus x, the opposite of the bottom’s factor. So a minus is left.'], ['0', 'The two fractions on top aren’t equal unless x and y are.']]],
+  (a) => [`(x/${a} − ${a}/x)/(x + ${a})`, `(x − ${a})/(${a}x)`, [`Every small bottom goes into ${m(`${a}x`)}, so multiply the top and the bottom by it.`, `The top: ${m(`${a}x(x/${a} − ${a}/x) = x^2 − ${a * a}`)}.`, `Factor that: ${m(`(x + ${a})(x − ${a})`)}.`, `The bottom: ${m(`${a}x(x + ${a})`)}.`, `Cancel ${m(`x + ${a}`)}: ${m(`(x − ${a})/(${a}x)`)}`], [[`(x + ${a})/(${a}x)`, 'It’s the other factor that’s left on top.'], [`x − ${a}`, 'What you multiplied by is still on the bottom.']]],
   (a) => [`(${a}/(x + h) − ${a}/x)/h`, `−${a}/(x(x + h))`, ['Every small bottom goes into `x(x + h)`, so multiply the top and the bottom by it.', `The top: ${m(`${a}x − ${a}(x + h) = −${a}h`)}.`, 'The bottom: `hx(x + h)`.', `Cancel h: ${m(`−${a}/(x(x + h))`)}`], [[`${a}/(x(x + h))`, 'The minus goes with all of the second top, and the x’s cancel. A minus is left.'], [`−${a}/h^2`, 'Those bottoms are different, so they can’t be subtracted like that.']]],
-  (a) => [`((x + h)^2/${a} − x^2/${a})/h`, `(2x + h)/${a}`, [`Multiply the top and the bottom by ${a}.`, 'The top: `(x + h)^2 − x^2 = 2xh + h^2`, which is `h(2x + h)`.', `The bottom: ${m(`${a}h`)}.`, `Cancel h: ${m(`(2x + h)/${a}`)}`], [[`h/${a}`, 'The square of a sum has a middle term too: 2xh.'], [`(2x)/${a}`, 'There’s an h left in the top.'], [`2x + h`, `The ${a} is still on the bottom.`]]],
+  (a) => [`((x + h)^2/${a} − x^2/${a})/h`, `(2x + h)/${a}`, [`Multiply the top and the bottom by ${a}.`, 'The top: `(x + h)^2 − x^2 = 2xh + h^2`.', 'Factor that: `h(2x + h)`.', `The bottom: ${m(`${a}h`)}.`, `Cancel h: ${m(`(2x + h)/${a}`)}`], [[`h/${a}`, 'The square of a sum has a middle term too: 2xh.'], [`(2x)/${a}`, 'There’s an h left in the top.'], [`2x + h`, `The ${a} is still on the bottom.`]]],
 ]
 
 // ---------- 14.05 Rational equations ----------
@@ -277,7 +278,7 @@ const S1405 = skill('ma.s14.05',
     {
       kind: 'one over another', at: [6, 0, 0],
       make: (r) => until(() => { const a = r.int(1, 9), c = r.int(1, 9), b = r.int(-9, 9), x = r.int(-9, 9), n = a * (x + 0), d = (c * (x + b) - n) / a; return a !== c && Number.isInteger(d) && b !== d && x + b && x + d && gcd(a, c) === 1 && Math.abs(d) < 20 && (a - c) ? { q: `Solve ${m(`${bar(String(a), poly([1, b]))} = ${bar(String(c), poly([1, d]))}`)}.${ALL}`, v: { a, b, c, d, x }, text: N(x), form: 'solutions' } : null }),
-      steps: (v) => { const k = v.a - v.c, n = v.c * v.b - v.a * v.d; return [`Multiply both sides by both bottoms: ${m(`${v.a === 1 ? '' : v.a}${v.d ? bin(1, v.d) : 'x'} = ${v.c === 1 ? '' : v.c}${v.b ? bin(1, v.b) : 'x'}`)}.`, `Multiply out: ${m(`${poly([v.a, v.a * v.d])} = ${poly([v.c, v.c * v.b])}`)}.`, `Get x on one side: ${m(`${sum([[k, 'x']])} = ${N(n)}`)}.`, `Neither bottom is 0 when x is ${N(v.x)}, so ${m(`x = ${N(v.x)}`)}`] },
+      steps: (v) => { const k = v.a - v.c, n = v.c * v.b - v.a * v.d; return [`Multiply both sides by both bottoms: ${m(`${v.a === 1 ? '' : v.a}${v.d ? bin(1, v.d) : 'x'} = ${v.c === 1 ? '' : v.c}${v.b ? bin(1, v.b) : 'x'}`)}.`, `Multiply out: ${m(`${poly([v.a, v.a * v.d])} = ${poly([v.c, v.c * v.b])}`)}.`, ...(k === 1 ? [] : [`Get x on one side: ${m(`${sum([[k, 'x']])} = ${N(n)}`)}.`]), `Remember, x can’t be ${N(-v.b)} or ${N(-v.d)}, where a bottom is 0.`, `${k === 1 ? 'Get x on one side' : `Divide by ${N(k)}`}, and it’s neither of those: ${m(`x = ${N(v.x)}`)}`] },
       slips: (v): Wrong[] => [[N(frac(v.c * v.d - v.a * v.b, v.a - v.c)), 'Each top is multiplied by the other fraction’s bottom, not its own.'], [N(-v.x), 'Check the signs.'], [NO_SOLUTION, 'There is one: put your number in and see that no bottom is 0.']],
     },
     {
@@ -296,10 +297,17 @@ const S1405 = skill('ma.s14.05',
       kind: 'check them both', at: [0, 6, 0],
       make: (r) => until(() => {
         const a = nz(r, 1, 8)
-        if (r.bool(0.3)) { const k = r.pick([2, 3, 4, 5, -1, -2, -3]); return { q: `Solve ${m(`${bar('x', poly([1, -a]))} = ${a < 0 ? `${bar(N(a).replace('−', ''), poly([1, -a]))}`.replace(/^/, '−') : bar(String(a), poly([1, -a]))} ${k < 0 ? '−' : '+'} ${Math.abs(k)}`)}.${ALL}`, v: { a, k, x: 0 }, text: NO_SOLUTION, form: 'solutions' } }
+        // 7 and −5 are what the test of a line with no solution tries.
+        if (r.bool(0.3) && a !== 7 && a !== -5) { const k = r.pick([2, 3, 4, 5, -1, -2, -3]); return { q: `Solve ${m(`${bar('x', poly([1, -a]))} = ${a < 0 ? `${bar(N(a).replace('−', ''), poly([1, -a]))}`.replace(/^/, '−') : bar(String(a), poly([1, -a]))} ${k < 0 ? '−' : '+'} ${Math.abs(k)}`)}.${ALL}`, v: { a, k, x: 0 }, text: NO_SOLUTION, form: 'solutions' } }
         const x = nz(r, 1, 9), s = a + x; return a !== x && s ? { q: `Solve ${m(`${bar('x^2', poly([1, -a]))} = ${bar(poly([s, -a * x]), poly([1, -a]))}`)}.${ALL}`, v: { a, x, k: 0 }, text: N(x), form: 'solutions' } : null
       }),
-      steps: (v) => (v.k ? [`Multiply every term by ${m(poly([1, -v.a]))}. The left side is x, and the right side is ${m(`${N(v.a)} ${v.k < 0 ? '−' : '+'} ${Math.abs(v.k) === 1 ? '' : Math.abs(v.k)}${bin(1, -v.a)}`)}.`, `The only number that makes those equal is ${N(v.a)}.`, BUT(v.a), `Nothing else is left: ${NO_SOLUTION}`] : [`Multiply both sides by ${m(poly([1, -v.a]))}, and get 0 on one side. The left side is then ${m(poly(fromRoots([v.a, v.x])))}.`, `Factor it: ${m(facs([v.a, v.x]))}. So x could be ${N(v.a)} or ${N(v.x)}.`, BUT(v.a), `Only one is left: ${m(`x = ${N(v.x)}`)}`]),
+      steps: (v) => (v.k ? [
+        `Multiply every term by ${m(poly([1, -v.a]))}: ${m(`x = ${N(v.a)} ${v.k < 0 ? '−' : '+'} ${Math.abs(v.k) === 1 ? '' : Math.abs(v.k)}${bin(1, -v.a)}`)}.`, `Multiply out: ${m(`x = ${poly([v.k, v.a - v.k * v.a])}`)}.`,
+        `Get x on one side: ${m(`${sum([[1 - v.k, 'x']])} = ${N(v.a - v.k * v.a)}`)}.`, `Divide by ${N(1 - v.k)}: ${m(`x = ${N(v.a)}`)}.`, BUT(v.a), `Nothing else is left: ${NO_SOLUTION}`,
+      ] : [
+        `Multiply both sides by ${m(poly([1, -v.a]))}: ${m(`x^2 = ${poly([v.a + v.x, -v.a * v.x])}`)}.`, `Get 0 on one side: ${m(`${poly(fromRoots([v.a, v.x]))} = 0`)}.`, `Factor: ${m(`${facs([v.a, v.x])} = 0`)}.`,
+        `So x could be ${N(v.a)} or ${N(v.x)}.`, BUT(v.a), `Only one is left: ${m(`x = ${N(v.x)}`)}`,
+      ]),
       slips: (v): Wrong[] => (v.k ? [[N(v.a), 'Put that back in. It makes the bottoms 0.']] : [[listed([v.a, v.x]), `Put them back in: ${N(v.a)} makes the bottoms 0.`], [N(v.a), 'That’s the one that makes the bottoms 0. Keep the other.'], [N(-v.x), 'Check the sign.'], [NO_SOLUTION, 'One of the two does work. Put it in and see.']]),
     },
     {
@@ -309,7 +317,9 @@ const S1405 = skill('ma.s14.05',
         // x/(x − a) + b/(x − c) = K/((x − a)(x − c)) comes to (x − x1)(x − x2) = 0.
         return x !== y && x !== a && x !== c && y !== c && b && K && Math.abs(b) < 13 && Math.abs(K) < 60 && a + c ? { q: `Solve ${m(`${bar('x', poly([1, -a]))} ${b < 0 ? '−' : '+'} ${bar(String(Math.abs(b)), poly([1, -c]))} = ${K < 0 ? '−' : ''}${bar(String(Math.abs(K)), poly(fromRoots([a, c])))}`)}.${ALL}`, v: { a, c, b, K, x, y }, text: y === a ? N(x) : listed([x, y]), form: 'solutions' } : null
       }),
-      steps: (v) => { const cs = fromRoots([v.x, v.y]); return [`Factor the last bottom: ${m(`${poly(fromRoots([v.a, v.c]))} = ${facs([v.a, v.c])}`)}. It has the other two in it.`, `Multiply every term by it. The left side is ${m(`x${bin(1, -v.c)} ${v.b < 0 ? '−' : '+'} ${Math.abs(v.b) === 1 ? '' : Math.abs(v.b)}${bin(1, -v.a)}`)}, and the right side is ${N(v.K)}.`, `Get 0 on one side: the other is ${m(poly(cs))}, which is ${m(facs([v.x, v.y]))}.`, ...(v.y === v.a ? [`So x could be ${N(v.x)} or ${N(v.y)}. ${BUT(v.a)}`, `Only one is left: ${m(`x = ${N(v.x)}`)}`] : [`Neither one makes a bottom 0, so ${either(listed([v.x, v.y]))}`])] },
+      steps: (v) => { const cs = fromRoots([v.x, v.y]); return [
+        `Factor the last bottom: ${m(`${poly(fromRoots([v.a, v.c]))} = ${facs([v.a, v.c])}`)}. It has the other two in it.`, `Multiply every term by it: ${m(`x${bin(1, -v.c)} ${v.b < 0 ? '−' : '+'} ${Math.abs(v.b) === 1 ? '' : Math.abs(v.b)}${bin(1, -v.a)} = ${N(v.K)}`)}.`,
+        `Multiply out: ${m(`${sum([[1, 'x^2'], [-v.c, 'x'], [v.b, 'x'], [-v.b * v.a, '']])} = ${N(v.K)}`)}.`, `Get 0 on one side: ${m(`${poly(cs)} = 0`)}.`, `Factor: ${m(`${facs([v.x, v.y])} = 0`)}.`, ...(v.y === v.a ? [`So x could be ${N(v.x)} or ${N(v.y)}.`, BUT(v.a), `Only one is left: ${m(`x = ${N(v.x)}`)}`] : [`Neither one makes a bottom 0, so ${either(listed([v.x, v.y]))}`])] },
       slips: (v): Wrong[] => [...(v.y === v.a ? [[listed([v.x, v.y]), `Put them back in: ${N(v.a)} makes a bottom 0.`] as Wrong] : [[N(v.x), 'There’s another one, and it doesn’t make a bottom 0 either.'] as Wrong, [N(v.y), 'There’s another one, and it doesn’t make a bottom 0 either.'] as Wrong]), [listed([-v.x, -v.y]), 'Those have the opposite signs.'], [NO_SOLUTION, 'At least one works. Put it in and see.']],
     },
     {
@@ -330,7 +340,7 @@ const fits = (g: Grid): boolean => !picture(g, TALL, smallWidth(g)).crowded.leng
 const Y = (s: string) => m(`y = ${s}`)
 const S1406 = skill('ma.s14.06',
   'Finding the lines a graph gets close to, and the points it skips.',
-  'Factor first. Where a factor of the bottom is 0, the graph breaks. If the factor cancels, only one point is missing: a hole. If it doesn’t, the graph shoots up or down beside a vertical asymptote. Far out, only the highest powers matter, and they give the horizontal asymptote.',
+  'Where a factor of the bottom is 0, the graph breaks. If canceling leaves none of it below, that’s a hole: one point missing. If some is left, it’s a vertical asymptote. Far out, only the highest powers matter. If they match, the numbers in front say where it levels off. If the bottom’s is higher, that’s at 0.',
   [
     {
       kind: 'the upright ones', at: [5, 0, 0],
@@ -353,7 +363,7 @@ const S1406 = skill('ma.s14.06',
     {
       kind: 'where the hole is', at: [0, 5, 0],
       make: (r) => until(() => { const h = nz(r, 1, 6), a = r.int(-6, 6), t = r.int(-6, 6), flat_ = r.bool(0.35); if (a === h) return null; const y = flat_ ? frac(h - t) : frac(h - t, h - a); return a !== h && t !== h && (flat_ || t !== a) && y.q <= 9n && h + t && h + a ? { q: `The graph of ${Y(bar(poly(fromRoots([h, t])), flat_ ? poly([1, -h]) : poly(fromRoots([h, a]))))} has one point missing. What point is it, as (x, y)?`, v: { h, a, t, flat: Number(flat_) }, text: pt(h, y), form: 'pair', letters: 'xy' } : null }),
-      steps: (v) => { const left = v.flat ? poly([1, -v.t]) : bar(poly([1, -v.t]), poly([1, -v.a])), y = v.flat ? frac(v.h - v.t) : frac(v.h - v.t, v.h - v.a); return [`${m(poly([1, -v.h]))} is a factor of the top and the bottom, so it cancels. The hole is where it’s 0, when x is ${N(v.h)}.`, `What’s left is ${m(left)}. The graph follows that everywhere else.`, `Put ${N(v.h)} in to see how high the hole is: ${v.flat ? `${N(v.h)} − ${neg(v.t)} = ${N(y)}` : m(`${v.h - v.a < 0 ? `(${N(v.h - v.t)})/(${N(v.h - v.a)})` : `${v.h - v.t < 0 ? `(${N(v.h - v.t)})` : v.h - v.t}/${v.h - v.a}`} = ${N(y)}`)}.`, `So it’s ${m(pt(v.h, y))}`] },
+      steps: (v) => { const left = v.flat ? poly([1, -v.t]) : bar(poly([1, -v.t]), poly([1, -v.a])), y = v.flat ? frac(v.h - v.t) : frac(v.h - v.t, v.h - v.a); return [`${m(poly([1, -v.h]))} is a factor of the top and the bottom, so it cancels. The hole is where it’s 0, when x is ${N(v.h)}.`, `What’s left is ${m(left)}. The graph follows that everywhere else.`, `Put ${N(v.h)} in to see how high the hole is: ${!v.flat && v.h - v.a > 0 && v.h > v.t && `${v.h - v.t}/${v.h - v.a}` === N(y) ? m(N(y)) : v.flat ? `${N(v.h)} ${v.t < 0 ? '+' : '−'} ${Math.abs(v.t)} = ${N(y)}` : m(`${v.h - v.a < 0 ? `(${N(v.h - v.t)})/(${N(v.h - v.a)})` : `${v.h - v.t < 0 ? `(${N(v.h - v.t)})` : v.h - v.t}/${v.h - v.a}`} = ${N(y)}`)}.`, `So it’s ${m(pt(v.h, y))}`] },
       slips: (v): Wrong[] => { const y = v.flat ? frac(v.h - v.t) : frac(v.h - v.t, v.h - v.a); return [[pt(v.h, 0), 'Cancel first, and then put the number in to get its height.'], [pt(-v.h, y), 'Check the sign: the factor that cancels has to be 0.'], ...(v.flat ? [] : [[pt(v.a, 0), 'That’s where the vertical asymptote is. The hole is where a factor cancels.'] as Wrong]), [pt(v.h, frac(-y.p, y.q)), 'Check the sign of the height.']] },
     },
     {
@@ -364,9 +374,14 @@ const S1406 = skill('ma.s14.06',
     },
     {
       kind: 'its equation', at: [0, 0, 5], tight: true,
-      make: (r) => until(() => { const h = r.int(-3, 3), k = r.int(-3, 3), a = r.pick([1, 2, 3, 4, -1, -2, -3, -4]); return (h || k) && a - k * h ? { q: `This is the graph of ${m('y = a/(x − h) + k')}. What expression is y, as one fraction?`, v: { a, h, k }, fig: hyper(a, h, k), text: asOne(a, h, k), form: 'rational' } : null }),
-      steps: (v) => [`The dashed lines are where x is ${N(v.h)} and where y is ${N(v.k)}. Those are h and k.`, `Go 1 right of the upright line: the graph is ${Math.abs(v.a)} ${v.a > 0 ? 'above' : 'below'} the flat one. So a is ${N(v.a)}.`, ...(v.k ? [`That’s ${m(`${v.a < 0 ? '−' : ''}${bar(String(Math.abs(v.a)), poly([1, -v.h]))} ${v.k < 0 ? '−' : '+'} ${Math.abs(v.k)}`)}. Put it over one bottom, with ${m(`${N(v.k)}${v.h ? bin(1, -v.h) : 'x'}`)} on top too.`] : []), `So it’s ${m(asOne(v.a, v.h, v.k))}`],
-      slips: (v): Wrong[] => [...(v.h && v.a + v.k * v.h ? [[asOne(v.a, -v.h, v.k), `The bottom has to be 0 when x is ${N(v.h)}, so it’s ${m(poly([1, -v.h]))}.`] as Wrong] : []), ...(v.k ? [[asOne(v.a, v.h, 0), `That levels off at 0. This one levels off at ${N(v.k)}.`] as Wrong] : []), ...(-v.a - v.k * v.h || !v.k ? [[asOne(-v.a, v.h, v.k), 'The two pieces are in the other corners for that.'] as Wrong] : [])],
+      make: (r) => until(() => { const h = r.int(-3, 3), k = nz(r, 1, 3), a = r.pick([1, 2, 3, 4, -1, -2, -3, -4]); return a - k * h ? { q: `This is the graph of ${m('y = a/(x − h) + k')}. What expression is y, as one fraction?`, v: { a, h, k }, fig: hyper(a, h, k), text: asOne(a, h, k), form: 'rational' } : null }),
+      // Beside the upright line the graph is a away from the flat one, on the side where that's still on the grid.
+      steps: (v) => { const low = poly([1, -v.h]), off = Math.abs(v.k + v.a) > 5; return [
+        `The dashed lines are where x is ${N(v.h)} and where y is ${N(v.k)}. Those are h and k.`,
+        ...(off ? [`Go 1 left of the upright line: the graph is ${Math.abs(v.a)} ${v.a > 0 ? 'below' : 'above'} the flat one.`, `On the right it’s the opposite, so a is ${N(v.a)}.`] : [`Go 1 right of the upright line: the graph is ${Math.abs(v.a)} ${v.a > 0 ? 'above' : 'below'} the flat one. So a is ${N(v.a)}.`]),
+        `That’s ${m(`${v.a < 0 ? '−' : ''}${bar(String(Math.abs(v.a)), low)} ${v.k < 0 ? '−' : '+'} ${Math.abs(v.k)}`)}.`, `Put ${N(v.k)} over the same bottom: ${m(bar(poly([v.k, -v.k * v.h]), low))}.`, `Add the tops: ${m(asOne(v.a, v.h, v.k))}`,
+      ] },
+      slips: (v): Wrong[] => [...(v.h && v.a + v.k * v.h ? [[asOne(v.a, -v.h, v.k), `The bottom has to be 0 when x is ${N(v.h)}, so it’s ${m(poly([1, -v.h]))}.`] as Wrong] : []), [asOne(v.a, v.h, 0), `That levels off at 0. This one levels off at ${N(v.k)}.`], ...(-v.a - v.k * v.h ? [[asOne(-v.a, v.h, v.k), 'The two pieces are in the other corners for that.'] as Wrong] : [])],
     },
     {
       kind: 'which graph', at: [0, 0, 5],

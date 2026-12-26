@@ -28,7 +28,7 @@ const dividing = (v: Vals) => divideSteps(numbersOf(v, 'a'), numbersOf(v, 'd'))
 const FIRST: readonly Fault[] = [
   { text: 'A sign didn’t change in the subtraction', why: 'Both signs did change in what they took away. Do that line again and compare.' },
   { text: 'The divisor’s number wasn’t multiplied by x²', why: 'What they take away is right: x² times both parts of the divisor.' },
-  { text: 'The first term, x², is wrong', why: 'The first term is right: x² times x is x³.' },
+  { text: 'The first term is wrong', why: 'The first term is right: x² times x is x³.' },
   { text: 'Nothing is wrong so far', why: 'Multiply x² by the divisor and take it away yourself. One of their two lines is off.' },
 ]
 const S1013 = skill('ma.s10.13',
@@ -79,7 +79,7 @@ const S1013 = skill('ma.s10.13',
         const shown = e === 0 ? [a[1] + b, a[2], a[3]] : left
         if (e !== 2 && (!shown[0] || shown.length < 3 || a[1] === b || a[1] === -b)) return null
         return {
-          q: `Someone is dividing ${m(poly(a))} by ${m(`x ${b < 0 ? '−' : '+'} ${Math.abs(b)}`)}. They write ${m(first)}, and take away ${m(poly(back))}. ${e === 2 ? '' : `They get ${m(poly(shown))}. `}What went wrong?`,
+          q: `Someone is dividing ${m(poly(a))} by ${m(`x ${b < 0 ? '−' : '+'} ${Math.abs(b)}`)}. They write ${m(first)}, and take away ${m(poly(back))}. ${e === 2 ? '' : `They get ${m(poly(shown))}. `}What went wrong, if anything?`,
           v: { a: keep(a), b, e }, ...oneOf(FIRST, e, ['The subtraction has a sign that should have changed.', 'The x² has to multiply both parts of the divisor.', 'It should be x²: x² times x is x³.', 'All of it checks: the first term, the multiplying and the subtraction.'][e]),
         }
       }),
@@ -164,8 +164,10 @@ const S1014 = skill('ma.s10.14',
         const a = numbersOf(v, 'a'), q = numbersOf(v, 'q'), c = frac(-v.b, v.k), low = [...q.map((x) => x * v.k), v.e]
         return [
           `${m(poly([v.k, v.b]))} is 0 when x is ${m(N(c))}, so that goes outside.`,
-          `The numbers are ${a.map(N).join(', ')}. Bring down ${N(a[0])}, then multiply by ${m(N(c))} and add, each time: ${low.map(N).join(', ')}.`,
-          `That divides by ${m(`x ${v.b < 0 ? '−' : '+'} ${N(frac(Math.abs(v.b), v.k))}`)}, but the divisor is ${v.k} times as big. So divide the answer’s numbers by ${v.k}, and leave the remainder.`,
+          `Bring down the first number, ${N(a[0])}.`,
+          ...a.slice(1).map((x, i) => { const mid = low[i + 1] - x; return `${m(`${N(low[i])} · ${v.b > 0 ? br(N(c)) : N(c)} = ${N(mid)}`)}, and ${N(x)} + ${neg(mid)} = ${N(low[i + 1])}.` }),
+          `The last number, ${N(v.e)}, is the remainder.`,
+          `This divided by ${m(`x ${v.b < 0 ? '−' : '+'} ${N(frac(Math.abs(v.b), v.k))}`)}, but the divisor is ${v.k} times as big. So divide the other numbers by ${v.k}: ${q.map(N).join(', ')}.`,
           `So it’s ${m(quotient(q, [v.e], [v.k, v.b]))}`,
         ]
       },
@@ -243,7 +245,7 @@ const S1015 = skill('ma.s10.15',
         const c = nz(r, 1, 3), i = r.int(1, 2), k = nz(r, 1, 9), a = [r.int(1, 3), i === 1 ? 0 : nz(r, 1, 6), i === 1 ? nz(r, 1, 9) : 0, nz(r, 1, 12)], e = valueOf(a, c) + k * c ** (3 - i)
         return e && Math.abs(e) <= 60 && valueOf(a, c) ? { q: `For what k does ${m(sum([[a[0], 'x^3'], ...(i === 1 ? [[1, 'kx^2'], [a[2], 'x']] as const : [[a[1], 'x^2'], [1, 'kx']] as const), [a[3], '']]))} leave a remainder of ${m(N(e))} when divided by ${m(poly([1, -c]))}?`, v: { c, i, a: keep(a), k, e }, num: k } : null
       }),
-      steps(v) { const a = numbersOf(v, 'a'), up = v.c ** (3 - v.i), others = valueOf(a, v.c); return [`The remainder is what the polynomial comes to when x is ${N(v.c)}.`, `Put that in, and add up the plain numbers: ${m(`${sum([[up, 'k'], [others, '']])} = ${N(v.e)}`)}.`, ...(others ? [`${others < 0 ? 'Add' : 'Take away'} ${Math.abs(others)}: ${m(`${sum([[up, 'k']])} = ${N(v.e - others)}`)}${up === 1 ? '' : '.'}`] : []), ...(up === 1 ? [] : [`So ${m(`k = ${N(v.k)}`)}`])] },
+      steps(v) { const a = numbersOf(v, 'a'), up = v.c ** (3 - v.i), others = valueOf(a, v.c); return [`The remainder is what the polynomial comes to when x is ${N(v.c)}.`, `Put that in: ${m(`${sum([[a[0] * v.c ** 3, ''], ...(v.i === 1 ? [[up, 'k'], [a[2] * v.c, '']] as const : [[a[1] * v.c ** 2, ''], [up, 'k']] as const), [a[3], '']])} = ${N(v.e)}`)}.`, `Add up the plain numbers: ${m(`${sum([[up, 'k'], [others, '']])} = ${N(v.e)}`)}.`, ...(others ? [`${others < 0 ? 'Add' : 'Take away'} ${Math.abs(others)}: ${m(`${sum([[up, 'k']])} = ${N(v.e - others)}`)}${up === 1 ? '' : '.'}`] : []), ...(up === 1 ? [] : [`So ${m(`k = ${N(v.k)}`)}`])] },
       slips(v) { const a = numbersOf(v, 'a'), up = v.c ** (3 - v.i); return [[frac(-valueOf(a, v.c), up), `That makes it come to 0. It should come to ${N(v.e)}.`], [frac(v.e - valueOf(a, -v.c), (-v.c) ** (3 - v.i)), `For ${m(poly([1, -v.c]))}, put in ${N(v.c)}, not ${N(-v.c)}.`], [frac(v.e + valueOf(a, v.c), up), 'Do the opposite to undo the plain number.']] },
     },
     {
@@ -259,9 +261,21 @@ const S1015 = skill('ma.s10.15',
 /** Candidates as they're written: "±1, ±2 and ±1/2". */
 const candidates = (a: P): { p: number; q: number }[] => divisors(a.at(-1)!).flatMap((p) => divisors(a[0]).map((q) => ({ p, q }))).filter(({ p, q }) => gcd(p, q) === 1)
 const plusMinus = (a: P): string => words(candidates(a).sort((x, y) => x.p / x.q - y.p / y.q).map(({ p, q }) => `±${q === 1 ? p : `${p}/${q}`}`))
+/** The fractions that are another one written with bigger numbers: 3/3 and 6/3. */
+const again = (a: P): { p: number; q: number }[] => divisors(a[0]).flatMap((q) => divisors(a.at(-1)!).map((p) => ({ p, q }))).filter(({ p, q }) => gcd(p, q) > 1)
+const countThem = (a: P) => { const n = 2 * candidates(a).length; return n <= 16 ? { q: `By the rational root theorem, how many numbers could be roots of ${m(poly(a))}? Count both signs.`, v: { a: keep(a) }, num: n } : null }
+const countSteps = (v: Vals): string[] => {
+  const a = numbersOf(v, 'a'), n = candidates(a).length, twice = again(a)
+  return [
+    FINDS, `The top goes into ${Math.abs(a[3])}: ${words(divisors(a[3]).map(String))}.`, `The bottom goes into ${a[0]}: ${words(divisors(a[0]).map(String))}.`,
+    ...(twice.length ? [`${words(twice.map(({ p, q }) => `${m(`${p}/${q}`)} is ${m(N(frac(p, q)))}`))}, so count ${twice.length > 1 ? 'those' : 'that'} once.`] : []),
+    `That gives ${plusMinus(a)}.`, `That’s ${n} with each sign: 2 × ${n} = ${2 * n}`,
+  ]
+}
+const countSlips = (v: Vals): Wrong[] => { const a = numbersOf(v, 'a'), n = candidates(a).length, all = divisors(a[3]).length * divisors(a[0]).length; return [[n, 'Each one can be negative too.'], [2 * all, 'Some of those fractions are equal, so they only count once.'], [2 * divisors(a[3]).length, `The bottom can be any number that goes into ${a[0]}, not only 1.`], [3, 'That’s the most it can have. This asks how many are worth trying.']] }
 /** The order someone tries whole numbers in: 1, −1, 2, −2 and on. */
 const inTurn = (a: P): number[] => divisors(a.at(-1)!).flatMap((x) => [x, -x])
-const FINDS = 'The top of a rational root goes into the last number, and its bottom into the first.'
+const FINDS = 'In lowest terms, a rational root’s top goes into the last number, and its bottom into the first.'
 /** Finding the first root by trying, and what's left after dividing it out. */
 function firstRoot(a: P): { root: number; rest: number[]; lines: string[] } {
   const all = inTurn(a), root = all.find((x) => valueOf(a, x) === 0)!, tried = all.slice(0, all.indexOf(root)), rest = divide(a, [1, -root]).q
@@ -270,7 +284,7 @@ function firstRoot(a: P): { root: number; rest: number[]; lines: string[] } {
 const zeroes = (a: P) => `Solve ${m(`${poly(a)} = 0`)}. Give every solution.`
 const S1016 = skill('ma.s10.16',
   'Solving when a cubic doesn’t come apart by looking at it.',
-  'A fraction can only be a root if its top goes into the last number and its bottom goes into the first. That makes a short list to try. Put each one in until something comes to 0. Then divide by its factor, and what’s left is one power lower. Keep going until it’s a quadratic.',
+  'In lowest terms, a fraction can only be a root if its top goes into the last number and its bottom goes into the first. That makes a short list to try. Put each one in until something comes to 0. Then divide by its factor, and what’s left is one power lower. Keep going until it’s a quadratic.',
   [
     {
       kind: 'which could be', at: [5, 0, 0],
@@ -288,9 +302,13 @@ const S1016 = skill('ma.s10.16',
     },
     {
       kind: 'how many to try', at: [4, 0, 0],
-      make: (r) => until(() => { const a = [r.pick([1, 1, 2, 3, 5]), nz(r, 1, 9), nz(r, 1, 9), nz(r, 2, 15)], n = 2 * candidates(a).length; return n <= 16 ? { q: `By the rational root theorem, how many numbers could be roots of ${m(poly(a))}? Count both signs.`, v: { a: keep(a) }, num: n } : null }),
-      steps(v) { const a = numbersOf(v, 'a'), n = candidates(a).length; return [FINDS, `The top goes into ${Math.abs(a[3])}: ${words(divisors(a[3]).map(String))}. The bottom goes into ${a[0]}: ${words(divisors(a[0]).map(String))}.`, `That gives ${plusMinus(a)}.`, `That’s ${n} with each sign: 2 × ${n} = ${2 * n}`] },
-      slips(v) { const a = numbersOf(v, 'a'), n = candidates(a).length, all = divisors(a[3]).length * divisors(a[0]).length; return [[n, 'Each one can be negative too.'], [2 * all, 'Some of those fractions are equal, so they only count once.'], [2 * divisors(a[3]).length, `The bottom can be any number that goes into ${a[0]}, not only 1.`], [3, 'That’s the most it can have. This asks how many are worth trying.']] },
+      make: (r) => until(() => { const a = [r.pick([2, 3, 5]), nz(r, 1, 9), nz(r, 1, 9), nz(r, 2, 15)]; return again(a).length ? null : countThem(a) }),
+      steps: countSteps, slips: countSlips,
+    },
+    {
+      kind: 'some come out equal', at: [3, 0, 0],
+      make: (r) => until(() => { const a = [r.pick([2, 3, 4, 5, 6]), nz(r, 1, 9), nz(r, 1, 9), nz(r, 2, 15)]; return again(a).length ? countThem(a) : null }),
+      steps: countSteps, slips: countSlips,
     },
     {
       kind: 'a cubic', at: [0, 6, 0],
@@ -319,7 +337,7 @@ const S1016 = skill('ma.s10.16',
     {
       kind: 'a fourth power', at: [0, 0, 5],
       make: (r) => until(() => { const xs = [nz(r, 1, 3), nz(r, 1, 3), nz(r, 1, 4), nz(r, 1, 5)], a = fromRoots(xs); return new Set(xs).size > 2 && most(a) <= 60 ? { q: zeroes(a), v: { a: keep(a), xs: keep(xs) }, text: listed(xs), form: 'solutions' } : null }),
-      steps(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), one = firstRoot(a), two = firstRoot(one.rest), left = [...xs]; for (const x of [one.root, two.root]) left.splice(left.indexOf(x), 1); return [`Only numbers that go into ${Math.abs(a[4])} can work.`, ...one.lines, `Try again with that one. Put in ${N(two.root)}: ${m(`${terms(one.rest, two.root)} = 0`)}. Divide again, and ${m(poly(two.rest))} is left.`, `Factor that: ${m(`${poly(two.rest)} = ${facs(left)}`)}.`, `Every factor gives a solution: ${either(listed(xs))}`] },
+      steps(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), one = firstRoot(a), two = firstRoot(one.rest), left = [...xs]; for (const x of [one.root, two.root]) left.splice(left.indexOf(x), 1); return [`Only numbers that go into ${Math.abs(a[4])} can work.`, ...one.lines, `Try again with that one. Put in ${N(two.root)}: ${m(`${terms(one.rest, two.root)} = 0`)}.`, `Divide by ${m(poly([1, -two.root]))}, and ${m(poly(two.rest))} is left.`, `Factor that: ${m(`${poly(two.rest)} = ${facs(left)}`)}.`, `Every factor gives a solution: ${either(listed(xs))}`] },
       slips(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), { root } = firstRoot(a), rest = [...xs]; rest.splice(rest.indexOf(root), 1); return [[listed(xs.map((x) => -x)), 'Those have the opposite signs. Each one has to make its factor 0.'], [listed(rest), 'The root you tried first counts too.'], [N(root), 'That’s one of them. Divide it out, and keep going.'], ...[...new Set(xs)].map((x): Wrong => [listed(xs.filter((y) => y !== x)), `One is missing. Put in ${N(x)} and see.`])] },
     },
   ])
@@ -336,7 +354,7 @@ const both = (h: number, b: number): string => `${cx(h, -b)}, ${cx(h, b)}`
 const pairOf = (h: number, b: number): number[] => [1, -2 * h, h * h + b * b]
 const S1017 = skill('ma.s10.17',
   'Finding all of a polynomial’s roots, the ones with i in them too.',
-  'A polynomial of degree 4 has exactly 4 roots, if repeats are counted and i is allowed. A graph only shows the real ones. With real numbers in the polynomial, roots with i come in pairs: if `2 + 3i` is one, so is `2 − 3i`. So find the real ones, divide them out, and use the formula on what’s left.',
+  'A polynomial of degree 4 has exactly 4 roots, if repeats are counted and i is allowed. A graph only shows the real ones. If its numbers are real, roots with i come in pairs: if `2 + 3i` is one, so is `2 − 3i`. So find the real ones, divide them out, and use the formula on what’s left.',
   [
     {
       kind: 'how many', at: [4, 0, 0],

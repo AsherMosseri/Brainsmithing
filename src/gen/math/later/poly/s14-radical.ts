@@ -18,10 +18,10 @@ type How = keyof typeof HOW
 /** A number to a power that can be below 0, times a top. */
 const by = (k: Frac | number, x: number, n: number): Frac => { const f = typeof k === 'number' ? frac(k) : k, p = BigInt(x) ** BigInt(Math.abs(n)); return n > 0 ? frac(f.p * p, f.q) : frac(f.p, f.q * p) }
 const how = (v: Vals): How => textOf(v, 'h') as How
-/** y at one x and at another, both whole, for a rule. */
+/** y at one x and at another, both whole, for a rule. Neither x is 1: y is k itself there, so nothing would be left to find. */
 function values(r: R, h: How, most = 20): { k: Frac; x: number; y: number; X: number; Y: number } {
   return until(() => {
-    const [x, X] = distinct(r, 2, () => r.int(1, most)), n = HOW[h][2], k = n > 0 ? frac(r.int(1, 12), r.pick([1, 1, 2, 3])) : frac(r.int(2, 40) * r.int(1, 6)), y = by(k, x, n), Y = by(k, X, n)
+    const [x, X] = distinct(r, 2, () => r.int(2, most)), n = HOW[h][2], k = n > 0 ? frac(r.int(1, 12), r.pick([1, 1, 2, 3])) : frac(r.int(2, 40) * r.int(1, 6)), y = by(k, x, n), Y = by(k, X, n)
     return y.q === 1n && Y.q === 1n && y.p < 400n && Y.p < 400n && y.p !== BigInt(x) && !(n === 1 && k.q === 1n && k.p === 1n) ? { k, x, y: Number(y.p), X, Y: Number(Y.p) } : null
   })
 }
@@ -32,7 +32,7 @@ const varySteps = (v: Vals, named = ['y', 'x']): string[] => {
   return [`${n === 1 ? `${named[0]} is always the same number times ${named[1]}` : n === -1 ? `${named[0]} times ${named[1]} always comes to the same number` : n === 2 ? `${named[0]} is always the same number times the square of ${named[1]}` : `${named[0]} times the square of ${named[1]} always comes to the same number`}. Call it k${named[0] === 'y' ? '' : `. With y for ${named[0]} and x for ${named[1]}, that’s`}${named[0] === 'y' ? ':' : ''} ${m(HOW[how(v)][1])}.`.replace(/^y/, 'Here y').replace(/^t/, 'T'), K(v), ...(Math.abs(n) === 2 ? [`Now the square of ${v.X} is ${X}.`] : []), top ? `Multiply by k: ${m(`${k.q === 1n ? N(k) : `(${N(k)})`} · ${X} = ${v.Y}`)}` : `Divide k by it: ${N(k)} ÷ ${X} = ${v.Y}`]
 }
 const varySlips = (v: Vals): Wrong[] => {
-  const n = HOW[how(v)][2], at = (e: number) => by(by(frac(v.y), v.x, -e), v.X, e), out: Wrong[] = [[at(-n), n > 0 ? 'That’s for varying inversely. Directly means they go up together.' : 'That’s for varying directly. Inversely means one goes down as the other goes up.']]
+  const n = HOW[how(v)][2], at = (e: number) => by(by(frac(v.y), v.x, -e), v.X, e), out: Wrong[] = [[at(-n), n > 0 ? 'That’s for varying inversely. Directly means that k is multiplied, not divided.' : 'That’s for varying directly. Inversely means that k is divided, not multiplied.']]
   if (Math.abs(n) === 2) out.push([at(n / 2), 'It goes with the square of x, not with x itself.'])
   out.push([v.y + v.X - v.x, 'It isn’t adding: multiply or divide by the same number.'])
   return out
@@ -43,7 +43,7 @@ const LIFE: readonly (readonly [How, q: (x: number, y: number, X: number) => str
   ['inverse square', (x, y, X) => `How bright a lamp looks varies inversely as the square of how far away it is. At ${x} meters, a meter reads ${y}. What does it read at ${X} meters?`, ['the reading', 'the distance'], 12],
   ['square', (x, y, X) => `How far a dropped ball falls varies directly as the square of the time. In ${x} seconds, it falls ${y} feet. How many feet does it fall in ${X} seconds?`, ['the fall', 'the time'], 6],
   ['inverse', (x, y, X) => `How many days a wall takes varies inversely as the number of painters. With ${x}, it takes ${y} days. How many days does it take with ${X}?`, ['the time', 'the number of painters'], 12],
-  ['square', (x, y, X) => `How much paint a circle takes varies directly as the square of its width. One ${x} feet wide takes ${y} ounces. How many ounces does one ${X} feet wide take?`, ['the paint', 'the width'], 12],
+  ['square', (x, y, X) => `How much dough a pizza takes varies directly as the square of its width. One ${x} inches wide takes ${y} grams. How many grams does one ${X} inches wide take?`, ['the dough', 'the width'], 18],
   ['inverse', (x, y, X) => `How often a string vibrates varies inversely as its length. At ${x} inches long, it vibrates ${y} times a second. How many times a second is that at ${X} inches?`, ['the count', 'the length'], 36],
 ]
 const KINDS: readonly Fault[] = [
@@ -63,11 +63,13 @@ const twoSteps = (v: Vals): string[] => {
   return [`Write it with one k: ${m(ZR[v.i])}.`, `Put the first numbers in. The part beside k comes to ${m(N(one))}, so k is ${m(`${v.z} ÷ ${one.q === 1n ? N(one) : `(${N(one)})`} = ${N(found)}`)}.`, `Now the new numbers: that part comes to ${m(N(two))}.`, `Multiply by k: ${m(`${found.q === 1n ? N(found) : `(${N(found)})`} · ${two.q === 1n ? N(two) : `(${N(two)})`} = ${v.Z}`)}`]
 }
 const twoSlips = (v: Vals): Wrong[] => { const as = (j: number) => { const k = PUT(j, v.x, v.y); return zAt(frac(BigInt(v.z) * k.q, k.p), j, v.X, v.Y) }; return [...[0, 1, 2, 3].filter((j) => j !== v.i).map((j): Wrong => [as(j), v.i === 0 ? 'Jointly means z goes up with both of them.' : j === 0 ? 'Inversely means that letter goes on the bottom.' : 'Check which letter is squared, and whether it’s on the top or the bottom.'])] }
-const twoVals = (r: R, i: number) => until(() => { const x = r.int(1, 10), y = r.int(1, 10), X = r.int(1, 12), Y = r.int(1, 10), k = frac(r.int(1, 12), r.pick([1, 1, 2, 4])), z = zAt(k, i, x, y), Q = zAt(k, i, X, Y); return x !== X && y !== Y && x !== y && z.q === 1n && Q.q === 1n && z.p < 200n && Q.p < 600n && z.p !== Q.p ? { x, y, X, Y, z: Number(z.p), Z: Number(Q.p), i } : null })
+const isOne = (f: Frac) => f.p === f.q
+/** Two pairs of numbers and what z is at each. Beside k they never come to 1, or z would be k itself. */
+const twoVals = (r: R, i: number) => until(() => { const x = r.int(1, 10), y = r.int(1, 10), X = r.int(1, 12), Y = r.int(1, 10), k = frac(r.int(1, 12), r.pick([1, 1, 2, 4])), z = zAt(k, i, x, y), Q = zAt(k, i, X, Y); return x !== X && y !== Y && x !== y && !isOne(PUT(i, x, y)) && !isOne(PUT(i, X, Y)) && z.q === 1n && Q.q === 1n && z.p < 200n && Q.p < 600n && z.p !== Q.p ? { x, y, X, Y, z: Number(z.p), Z: Number(Q.p), i } : null })
 const TIMES = ['', '', 'doubled', 'tripled', 'made 4 times as big', 'made 5 times as big']
 const S1407 = skill('ma.s14.07',
   'Working out how one amount changes with another.',
-  'Directly means they go up together: `y = kx`, so y over x stays the same. Inversely means one goes down as the other goes up: `y = k/x`, so x times y stays the same. Jointly means with both at once: `z = kxy`. Find k from the numbers you’re given. Then use it for the new ones.',
+  'Directly means that doubling one doubles the other: `y = kx`, so y over x stays the same. Inversely means that doubling one halves the other: `y = k/x`, so x times y stays the same. Jointly means with both at once: `z = kxy`. Find k from the numbers you’re given. Then use it for the new ones.',
   [
     {
       kind: 'directly', at: [4, 0, 0], told: true,
@@ -106,7 +108,7 @@ const S1407 = skill('ma.s14.07',
       kind: 'out in the world', at: [0, 5, 0], told: true, same: (v) => ['life', v.i, v.x, v.y, v.X],
       make(r) {
         const i = r.int(0, LIFE.length - 1), [h, q, , most] = LIFE[i]
-        const v = i === 0 ? speeds(r) : i === 3 ? falls(r) : i === 6 ? strings(r) : until(() => { const w = values(r, h, most); return Math.min(w.x, w.X, w.y, w.Y) > 1 && (i !== 4 || Math.max(w.y, w.Y) < 40) ? w : null })
+        const v = i === 0 ? speeds(r) : i === 1 ? springs(r) : i === 3 ? falls(r) : i === 5 ? pizzas(r) : i === 6 ? strings(r) : until(() => { const w = values(r, h, most); return Math.min(w.x, w.X, w.y, w.Y) > 1 && (i !== 4 || Math.max(w.y, w.Y) < 40) ? w : null })
         return { q: q(v.x, v.y, v.X), v: { h, i, x: v.x, y: v.y, X: v.X, Y: v.Y }, num: v.Y }
       },
       steps: (v) => varySteps(v, [...LIFE[v.i][2]]), slips: varySlips,
@@ -130,8 +132,12 @@ function nums(v: Vals, k: string): number[] { return (v as unknown as Record<str
 function speeds(r: R): { k: Frac; x: number; y: number; X: number; Y: number } { return until(() => { const [x, X] = distinct(r, 2, () => 5 * r.int(3, 12)), y = r.int(2, 12), Y = (x * y) / X; return Number.isInteger(Y) && Y > 1 && Y < 15 ? { k: frac(x * y), x, y, X, Y } : null }) }
 /** A string from 10 to 36 inches, and how many times a second it goes. */
 function strings(r: R): { k: Frac; x: number; y: number; X: number; Y: number } { return until(() => { const [x, X] = distinct(r, 2, () => 2 * r.int(5, 18)), y = 10 * r.int(8, 40), Y = (x * y) / X; return Number.isInteger(Y) && Y > 60 && Y < 500 ? { k: frac(x * y), x, y, X, Y } : null }) }
+/** A spring: from a quarter of a centimeter to 2 centimeters a pound. */
+function springs(r: R): { k: Frac; x: number; y: number; X: number; Y: number } { return until(() => { const [x, X] = distinct(r, 2, () => r.int(2, 20)), k = frac(r.pick([1, 2, 3, 6, 8]), 4), y = by(k, x, 1), Y = by(k, X, 1); return y.q === 1n && Y.q === 1n && y.p > 1n && Y.p > 1n ? { k, x, y: Number(y.p), X, Y: Number(Y.p) } : null }) }
+/** A pizza 8 to 18 inches wide, with 180 to 288 grams of dough at 12 inches. */
+function pizzas(r: R): { k: Frac; x: number; y: number; X: number; Y: number } { const [x, X] = distinct(r, 2, () => 2 * r.int(4, 9)), t = r.int(5, 8), at = (w: number) => (t * w * w) / 4; return { k: frac(t, 4), x, y: at(x), X, Y: at(X) } }
 /** A dropped ball: 16 feet in the first second. */
-function falls(r: R): { k: Frac; x: number; y: number; X: number; Y: number } { const [x, X] = distinct(r, 2, () => r.int(1, 6)); return { k: frac(16), x, y: 16 * x * x, X, Y: 16 * X * X } }
+function falls(r: R): { k: Frac; x: number; y: number; X: number; Y: number } { const [x, X] = distinct(r, 2, () => r.int(2, 6)); return { k: frac(16), x, y: 16 * x * x, X, Y: 16 * X * X } }
 
 // ---------- 14.08 Radical equations ----------
 
@@ -163,13 +169,14 @@ const S1408 = skill('ma.s14.08',
       make: (r) => until(() => {
         // √(ax + b) = x + c comes to (x − p)(x − q) = 0; a root works when x + c isn't negative.
         const c = nz(r, 1, 9), [p, q] = distinct(r, 2, () => r.int(-9, 12)), a = p + q + 2 * c, b = c * c - p * q, ok = [p, q].filter((x) => x + c >= 0)
-        return a > 0 && a < 13 && b && Math.abs(b) < 90 && (ok.length === 1 || (ok.length === 2 && r.bool(0.4)) || (ok.length === 0 && r.bool(0.3))) ? { q: `Solve ${m(`${rt(poly([a, b]))} = ${poly([1, c])}`)}.${ALL}`, v: { a, b, c, p, q }, text: ok.length ? listed(ok) : NO_SOLUTION, form: 'solutions' } : null
+        // With a above 0, at least one of them works.
+        return a > 0 && a < 13 && b && Math.abs(b) < 90 && (ok.length === 1 || r.bool(0.4)) ? { q: `Solve ${m(`${rt(poly([a, b]))} = ${poly([1, c])}`)}.${ALL}`, v: { a, b, c, p, q }, text: listed(ok), form: 'solutions' } : null
       }),
       steps(v) {
         const ok = [v.p, v.q].filter((x) => x + v.c >= 0), test = (x: number) => `${N(x)} makes the root ${Math.abs(x + v.c)} and the right side ${N(x + v.c)}`
-        return [`Square both sides. The right side is ${m(`${bin(1, v.c)}^2 = ${poly([1, 2 * v.c, v.c * v.c])}`)}.`, `Get 0 on one side. The other is ${m(poly(fromRoots([v.p, v.q])))}, which is ${m(facs([v.p, v.q]))}.`, `So x could be ${N(v.p)} or ${N(v.q)}. Put both back in.`, `${test(v.p)}. ${test(v.q)}.`, ok.length ? `${ok.length === 1 ? 'Only one fits' : 'Both fit'}: ${either(listed(ok))}` : `Neither one fits: ${NO_SOLUTION}`]
+        return [`Square both sides: ${m(`${poly([v.a, v.b])} = ${bin(1, v.c)}^2`)}.`, `Multiply out: ${m(`${poly([v.a, v.b])} = ${poly([1, 2 * v.c, v.c * v.c])}`)}.`, `Get 0 on one side: ${m(`${poly(fromRoots([v.p, v.q]))} = 0`)}.`, `Factor: ${m(`${facs([v.p, v.q])} = 0`)}.`, `So x could be ${N(v.p)} or ${N(v.q)}. Put both back in.`, `${test(v.p)}. ${test(v.q)}.`, `${ok.length === 1 ? 'Only one fits' : 'Both fit'}: ${either(listed(ok))}`]
       },
-      slips(v): Wrong[] { const ok = [v.p, v.q].filter((x) => x + v.c >= 0); return [...(ok.length === 1 ? [[listed([v.p, v.q]), `Put them both back in. With ${N([v.p, v.q].find((x) => x + v.c < 0)!)}, the root would have to be negative.`] as Wrong, [N([v.p, v.q].find((x) => x + v.c < 0)!), 'That’s the one that doesn’t work. Put it back in and see.'] as Wrong, [NO_SOLUTION, 'One of them does work.'] as Wrong] : ok.length === 2 ? [[N(v.p), 'The other one works too.'] as Wrong, [N(v.q), 'The other one works too.'] as Wrong] : [[listed([v.p, v.q]), 'Put them back in. The right side comes out negative both times.'] as Wrong]), [N(frac(v.c * v.c - v.b, v.a)), 'Squaring the right side gives an x² and a middle term too.']] },
+      slips(v): Wrong[] { const ok = [v.p, v.q].filter((x) => x + v.c >= 0); return [...(ok.length === 1 ? [[listed([v.p, v.q]), `Put them both back in. With ${N([v.p, v.q].find((x) => x + v.c < 0)!)}, the root would have to be negative.`] as Wrong, [N([v.p, v.q].find((x) => x + v.c < 0)!), 'That’s the one that doesn’t work. Put it back in and see.'] as Wrong, [NO_SOLUTION, 'One of them does work.'] as Wrong] : [[N(v.p), 'The other one works too.'] as Wrong, [N(v.q), 'The other one works too.'] as Wrong]), [N(frac(v.c * v.c - v.b, v.a)), 'Squaring the right side gives an x² and a middle term too.']] },
     },
     {
       kind: 'a cube root', at: [0, 4, 0],
@@ -180,14 +187,20 @@ const S1408 = skill('ma.s14.08',
     {
       kind: 'two roots', at: [0, 0, 6],
       make: (r) => until(() => { const v = r.int(0, 7), c = r.int(1, 5), u = v + c, b = r.bool(0.5) ? 0 : nz(r, 1, 12), x = v * v - b, a = u * u - x; return a && a !== b && Math.abs(a) < 60 && Math.abs(x) < 60 ? { q: `Solve ${m(`${rt(poly([1, a]))} = ${rt(poly([1, b]))} + ${c}`)}.${ALL}`, v: { a, b, c, v, x }, text: N(x), form: 'solutions' } : null }),
-      steps: (v) => { const s = rt(poly([1, v.b])); return [`Square both sides. The right side has a middle term: ${m(`${poly([1, v.a])} = ${poly([1, v.b])} + ${2 * v.c}${s} + ${v.c * v.c}`)}.`, `The x’s cancel. Get the root alone: ${m(`${2 * v.c}${s} = ${v.a - v.b - v.c * v.c}`)}.`, `Divide by ${2 * v.c}: ${m(`${s} = ${v.v}`)}.`, `Square again: ${m(`${poly([1, v.b])} = ${v.v * v.v}`)}. So ${m(`x = ${N(v.x)}`)}`] },
+      steps: (v) => { const s = rt(poly([1, v.b])); return [`Square both sides. The right side has a middle term: ${m(`${poly([1, v.a])} = ${poly([1, v.b])} + ${2 * v.c}${s} + ${v.c * v.c}`)}.`, `The x’s cancel. Get the root alone: ${m(`${2 * v.c}${s} = ${v.a - v.b - v.c * v.c}`)}.`, `Divide by ${2 * v.c}: ${m(`${s} = ${v.v}`)}.`, `Square again: ${m(`${poly([1, v.b])} = ${v.v * v.v}`)}.`, ...(v.b ? [`${undo(v.b)}: ${m(`x = ${N(v.x)}`)}.`] : []), `Put it back in: ${m(`√${(v.v + v.c) ** 2} = ${v.v + v.c}`)}, and ${m(`√${v.v * v.v} + ${v.c} = ${v.v + v.c}`)}. So ${m(`x = ${N(v.x)}`)}`] },
       slips: (v): Wrong[] => [[NO_SOLUTION, 'The square of a sum has a middle term, and that one still has a root in it.'], [N(v.v - v.b), 'Square once more to undo the last root.'], [N(v.v * v.v + v.b), 'Check the last step.'], [N(v.v * v.v), v.b ? 'Undo the number inside the root too.' : 'Check the sums.']],
     },
     {
-      kind: 'a fraction for a power', at: [0, 0, 5],
-      make: (r) => until(() => { const two = r.bool(0.6), h = r.bool(0.5) ? 0 : nz(r, 1, 9), c = r.int(two ? 1 : 1, two ? 4 : 5), base = h ? bin(1, -h) : 'x', xs = two ? [h - c ** 3, h + c ** 3] : [h + c * c]; return c > 1 ? { q: `Solve ${m(`${base}^(${two ? '2/3' : '3/2'}) = ${two ? c * c : c ** 3}`)}.${ALL}`, v: { two: Number(two), h, c }, text: listed(xs), form: 'solutions' } : null }),
-      steps: (v) => { const u = poly([1, -v.h]), last = (ys: number[]) => (v.h ? `${undo(-v.h)}: ` : 'So ') + either(listed(ys.map((y) => y + v.h))); return v.two ? [`The power ${m('2/3')} means the cube root, squared.`, `Something squared is ${v.c * v.c}, so the cube root is ${v.c} or ${N(-v.c)}.`, `Cube each: ${m(u)} is ${v.c ** 3} or ${N(-(v.c ** 3))}.`, last([-(v.c ** 3), v.c ** 3])] : [`The power ${m('3/2')} means the square root, cubed.`, `Something cubed is ${v.c ** 3}, so the square root is ${v.c}.`, `Square it: ${m(u)} is ${v.c * v.c}.`, last([v.c * v.c])] },
-      slips: (v): Wrong[] => (v.two ? [[N(v.c ** 3 + v.h), 'A negative number squared is positive too, so there’s another.'], [listed([v.c + v.h, v.h - v.c]), 'That’s the cube root. Cube it.'], [listed([v.c ** 3 - v.h, -(v.c ** 3) - v.h]), 'Do the opposite to undo the number in the parentheses.']] : [[N(v.c + v.h), 'That’s the square root. Square it.'], [listed([v.c * v.c + v.h, -v.c * v.c + v.h]), 'A cube is only positive when what’s cubed is positive, so there’s one.'], [N(v.c * v.c - v.h), 'Do the opposite to undo the number in the parentheses.']]),
+      kind: 'the power 3/2', at: [0, 0, 3],
+      make(r) { const h = r.bool(0.5) ? 0 : nz(r, 1, 9), c = r.int(2, 5); return { q: `Solve ${m(`${h ? bin(1, -h) : 'x'}^(3/2) = ${c ** 3}`)}.${ALL}`, v: { h, c }, text: N(h + c * c), form: 'solutions' } },
+      steps: (v) => { const u = poly([1, -v.h]); return [`The power ${m('3/2')} means the square root, cubed.`, `Something cubed is ${v.c ** 3}, so the square root is ${v.c}.`, `Square it: ${m(`${u} = ${v.c * v.c}`)}${v.h ? '.' : ''}`, ...(v.h ? [`${undo(-v.h)}: ${m(`x = ${N(v.h + v.c * v.c)}`)}`] : [])] },
+      slips: (v): Wrong[] => [[N(v.c + v.h), 'That’s the square root. Square it.'], [listed([v.c * v.c + v.h, -v.c * v.c + v.h]), 'A cube is only positive when what’s cubed is positive, so there’s one.'], ...(v.h ? [[N(v.c * v.c - v.h), 'Do the opposite to undo the number in the parentheses.'] as Wrong] : [])],
+    },
+    {
+      kind: 'the power 2/3', at: [0, 0, 4],
+      make(r) { const h = r.bool(0.5) ? 0 : nz(r, 1, 9), c = r.int(2, 4); return { q: `Solve ${m(`${h ? bin(1, -h) : 'x'}^(2/3) = ${c * c}`)}.${ALL}`, v: { h, c }, text: listed([h - c ** 3, h + c ** 3]), form: 'solutions' } },
+      steps: (v) => { const u = poly([1, -v.h]), n = v.c ** 3; return [`The power ${m('2/3')} means the cube root, squared.`, `Something squared is ${v.c * v.c}, so the cube root is ${v.c} or ${N(-v.c)}.`, `Cube each: ${m(`${u} = ${N(-n)} or ${u} = ${n}`)}${v.h ? '.' : ''}`, ...(v.h ? [`${undo(-v.h)}: ${either(listed([v.h - n, v.h + n]))}`] : [])] },
+      slips: (v): Wrong[] => [[N(v.c ** 3 + v.h), 'A negative number squared is positive too, so there’s another.'], [listed([v.c + v.h, v.h - v.c]), 'That’s the cube root. Cube it.'], ...(v.h ? [[listed([v.c ** 3 - v.h, -(v.c ** 3) - v.h]), 'Do the opposite to undo the number in the parentheses.'] as Wrong] : [])],
     },
   ])
 
@@ -201,7 +214,7 @@ const rootGraph = (a: number, h: number, k: number, n: 2 | 3): Grid => plane([cu
 const clear = (a: number, h: number, k: number, n: 2 | 3, small = false): boolean => { const p = curve(a, h, k, n), g = rootGraph(a, h, k, n); return Math.abs(k) < 5 && Math.abs(h) < 5 && crossingsOf(g, p).length > 1 && piecesOf(g, p).length === 1 && !picture(g, TALL, ...(small ? [smallWidth(g)] : [])).crowded.length }
 const S1409 = skill('ma.s14.09',
   'Reading and moving the graphs of square roots and cube roots.',
-  'The graph of `√x` starts at (0, 0) and bends to the right. In `√(x − 3) + 2`, the x − 3 moves it 3 right, and the + 2 moves it 2 up, so it starts at (3, 2). What’s under a square root can’t be below 0. A cube root has no start: it goes on both ways.',
+  'The graph of `√x` starts at (0, 0) and bends to the right. In `√(x − 3) + 2`, the x − 3 moves it 3 right and the + 2 moves it 2 up, to (3, 2). What’s under a square root can’t be below 0. A cube root goes on both ways, with no start.',
   [
     {
       kind: 'where it starts', at: [5, 0, 0],
@@ -238,13 +251,14 @@ const S1409 = skill('ma.s14.09',
     {
       kind: 'how it’s stretched', at: [0, 0, 5], tight: true,
       make: (r) => until(() => { const n = r.bool(0.7) ? 2 : 3, a = r.pick([2, 3, 4, -1, -2, -3]), h = r.int(-4, 3), k = r.int(-4, 4); return clear(a, h, k, n) ? { q: `This is the graph of ${m(`y = a${n === 2 ? rt('x − h') : ` · ${cb('x − h')}`} + k`)}. What is a?`, v: { a, h, k, n }, fig: rootGraph(a, h, k, n), num: a } : null }),
-      steps: (v) => [`It ${v.n === 2 ? 'starts' : 'bends'} at ${pt(v.h, v.k)}. Go 1 to the right from there.`, `The root of 1 is 1, so the graph has moved by a. It’s at ${N(v.k + v.a)}, ${Math.abs(v.a)} ${v.a > 0 ? 'up' : 'down'} from ${N(v.k)}.`, `${N(v.k + v.a)} − ${neg(v.k)} = ${N(v.a)}`],
+      // One across to the right, or to the left where a cube root is off the grid on the right.
+      steps: (v) => { const off = Math.abs(v.k + v.a) > 5; return [`It ${v.n === 2 ? 'starts' : 'bends'} at ${pt(v.h, v.k)}. Go 1 to the ${off ? 'left' : 'right'} from there.`, ...(off ? ['The cube root of −1 is −1, so the graph has moved by a the other way.', `It’s at ${N(v.k - v.a)}, and a takes that to ${N(v.k)}: ${N(v.k)} − ${neg(v.k - v.a)} = ${N(v.a)}`] : [`The root of 1 is 1, so the graph has moved by a. It’s at ${N(v.k + v.a)}, ${Math.abs(v.a)} ${v.a > 0 ? 'up' : 'down'} from ${N(v.k)}.`, `${N(v.k + v.a)} − ${neg(v.k)} = ${N(v.a)}`])] },
       slips: (v): Wrong[] => [[-v.a, 'Check which way it goes from there, up or down.'], [v.k + v.a, 'That’s the height. Take away the height it started from.'], [v.k, 'That’s how far up it has moved.'], [1, 'With nothing in front, it would be 1 up after 1 across.']],
     },
     {
       kind: 'find x for a height', at: [0, 0, 4],
       make: (r) => until(() => { const a = r.pick([1, 2, 3, -1, -2]), h = nz(r, 1, 9), k = nz(r, 1, 9), c = r.int(1, 6); return { q: `The graph of ${m(`y = ${rootText(a, h, k)}`)} goes through a point with a height of ${N(a * c + k)}. What is x there?`, v: { a, h, k, c }, num: c * c + h } }),
-      steps: (v) => [`Put ${N(v.a * v.c + v.k)} in for y, and undo what’s outside the root first. ${undo(v.k)}, and it’s ${N(v.a * v.c)}.`, ...(v.a === 1 ? [] : [`Divide by ${N(v.a)}: the root is ${v.c}.`]), `Square it: ${m(poly([1, -v.h]))} is ${v.c * v.c}.`, `${undo(-v.h)}: ${v.c * v.c} ${v.h > 0 ? '+' : '−'} ${Math.abs(v.h)} = ${N(v.c * v.c + v.h)}`],
+      steps: (v) => { const root = rootText(1, v.h, 0); return [`Put ${N(v.a * v.c + v.k)} in for y: ${m(`${rootText(v.a, v.h, v.k)} = ${N(v.a * v.c + v.k)}`)}.`, `Undo what’s outside the root first. ${undo(v.k)}: ${m(`${rootText(v.a, v.h, 0)} = ${N(v.a * v.c)}`)}.`, ...(v.a === 1 ? [] : [`Divide by ${N(v.a)}: ${m(`${root} = ${v.c}`)}.`]), `Square it: ${m(`${poly([1, -v.h])} = ${v.c * v.c}`)}.`, `${undo(-v.h)}: ${v.c * v.c} ${v.h > 0 ? '+' : '−'} ${Math.abs(v.h)} = ${N(v.c * v.c + v.h)}`] },
       slips: (v): Wrong[] => [[v.c * v.c - v.h, 'Do the opposite to undo the number under the root.'], [v.c + v.h, 'Square both sides to undo the root.'], [v.c * v.c, 'There’s a number under the root to undo as well.']],
     },
   ])
