@@ -31,7 +31,7 @@ const S1501 = skill('ma.s15.01',
       kind: 'from two terms', at: [0, 6, 0],
       make: (r) => until(() => { const i = r.int(2, 6), j = i + r.int(3, 7), d = signed(r, 2, 9, 0.35), a = r.int(-20, 30), k = r.pick([1, 1, 20, 30, 50]), at = (x: number) => a + d * (x - 1); return at(i) === 0 || at(j) === 0 ? null : { q: `In an arithmetic sequence, ${m(`a(${i}) = ${N(at(i))}`)} and ${m(`a(${j}) = ${N(at(j))}`)}. What is ${m(`a(${k})`)}?`, v: { i, j, d, a, k }, num: at(k) } }),
       steps({ i, j, d, a, k }) { const at = (x: number) => a + d * (x - 1); return [`From term ${i} to term ${j} is ${j - i} steps.`, `The change is ${N(at(j))} − ${neg(at(i))} = ${N(at(j) - at(i))}, so each step is ${N(at(j) - at(i))} ÷ ${j - i} = ${N(d)}.`, k === 1 ? `Go back ${i - 1} step${i > 2 ? 's' : ''} from term ${i}: ${N(at(i))} − ${i > 2 ? `${i - 1} × ` : ''}${neg(d)} = ${N(a)}` : `Term ${k} is ${k - j} steps past term ${j}: ${N(at(j))} + ${k - j} × ${neg(d)} = ${N(at(k))}`] },
-      slips({ i, j, d, a, k }): Wrong[] { const at = (x: number) => a + d * (x - 1); return [k === 1 ? [at(i) - d * i, `From term ${i} back to term 1 is ${i - 1} steps, not ${i}.`] : [at(j) + d * k, `Start from term ${j}, and it’s only ${k - j} steps on.`], k === 1 ? [at(i) + d * (i - 1), 'Going back undoes the steps, so turn the sign of each one around.'] : [a + d * k, `Term 1 takes no steps, so term ${k} takes ${k - 1}.`], [d, 'That’s the common difference.']] },
+      slips({ i, j, d, a, k }): Wrong[] { const at = (x: number) => a + d * (x - 1); return [k === 1 ? [at(i) - d * i, `From term ${i} back to term 1 is ${i - 1} ${i === 2 ? 'step' : 'steps'}, not ${i}.`] : [at(j) + d * k, `Start from term ${j}, and it’s only ${k - j} ${k - j === 1 ? 'step' : 'steps'} on.`], k === 1 ? [at(i) + d * (i - 1), 'Going back undoes the steps, so turn the sign of each one around.'] : [a + d * k, `Term 1 takes no steps, so term ${k} takes ${k - 1}.`], [d, 'That’s the common difference.']] },
     },
     {
       kind: 'which term', at: [0, 5, 0],
@@ -193,7 +193,7 @@ const S1504 = skill('ma.s15.04',
     {
       kind: 'count the terms first', at: [0, 6, 0],
       make: (r) => until(() => { const a = r.int(-12, 25), d = r.int(2, 9), k = r.int(9, 40), z = a + d * (k - 1); return a === d || a === 0 ? null : { q: `What is ${plus(steps(a, d, 3))} + … + ${z}, where every step is the same?`, v: { a, d, k, z }, num: (k * (a + z)) / 2 } }),
-      steps: ({ a, d, k, z }) => [`Count the terms first. From ${N(a)} to ${z} is ${z - a}, which is ${z - a} ÷ ${d} = ${k - 1} steps.`, `So there are ${k - 1} + 1 = ${k} terms.`, `The first and last add to ${N(a)} + ${z} = ${a + z}.`, `${k} × ${a + z} ÷ 2 = ${S((k * (a + z)) / 2)}`],
+      steps: ({ a, d, k, z }) => [`Count the terms first. From ${N(a)} to ${z} is ${z - a}, which is ${z - a} ÷ ${d} = ${k - 1} steps.`, `So there are ${k - 1} + 1 = ${k} terms.`, `The first and last add to ${N(a)} + ${z} = ${N(a + z)}.`, `${k} × ${neg(a + z)} ÷ 2 = ${S((k * (a + z)) / 2)}`],
       slips: ({ a, k, z }): Wrong[] => [[frac((k - 1) * (a + z), 2), `${k - 1} is the steps. There’s one more term than that.`], [k * (a + z), 'That counts every term twice. Halve it.'], [frac(z * (a + z), 2), `The last number is ${z}, but that isn’t how many there are.`]],
     },
     {
