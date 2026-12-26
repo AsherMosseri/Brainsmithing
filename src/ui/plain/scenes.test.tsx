@@ -1,5 +1,5 @@
 // The scenes of the sciences, of the subjects about people, of Geography,
-// History and Engineering, and of SAT, Italian and Spanish reading, as a phone draws them. No browser: the markup, the lengths that have to
+// History, Engineering, and Earth and space, and of SAT, Italian and Spanish reading, as a phone draws them. No browser: the markup, the lengths that have to
 // fit in 262 px (a 320 px phone less its margins and the box's own), and where a
 // chart puts its words.
 
@@ -12,6 +12,8 @@ import { drawn, LIFE, prune, tips, type Tree } from '../../gen/biology/kit.ts'
 import { BUSINESS } from '../../gen/business/index.ts'
 import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
+import { EARTH_SPACE } from '../../gen/earth/index.ts'
+import { earthSaid } from '../../gen/earth/said.ts'
 import { ENGINEERING } from '../../gen/engineering/index.ts'
 import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
@@ -38,7 +40,7 @@ const scenes = (bank: Bank): { of: string; scene: Scene }[] => bank.skills.flatM
   { of: s.id, scene: s.example.scene },
   ...kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * TIMES }, (_, i) => ({ of: s.id, scene: bank.problem(s.id, k, i).scene }))),
 ])
-const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), LANGS = [SAT, ITALIAN, LECTURA].flatMap(scenes), ATLAS = scenes(MAPS), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
+const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), LANGS = [SAT, ITALIAN, LECTURA].flatMap(scenes), ATLAS = scenes(MAPS), EARTH = scenes(EARTH_SPACE), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
 const draw = (x: { of: string; scene: Scene }) => renderToStaticMarkup(<Tongues.Provider value={x.of.startsWith('it.') ? ITALIAN_TONGUE : x.of.startsWith('es.r.') ? LECTURA_TONGUE : null}><SceneView {...x} label="It" /></Tongues.Provider>)
 /** 15.2 px letters, 0.6 of that wide in a fixed-width face, a hair more in some. */
 const ACROSS = Math.floor(262 / (15.2 * 0.62))
@@ -121,8 +123,21 @@ describe('a map of districts', () => {
   })
 })
 
+describe('a cliff in layers, and a map of air pressure', () => {
+  it('are the only lines in Earth and space, each said a row at a time, shown as they stand and never wrapped', () => {
+    const drawn = EARTH.filter((x) => x.scene.code)
+    expect(drawn.length).toBeGreaterThan(100); expect(new Set(drawn.map((x) => x.of))).toEqual(new Set(['earth.layers', 'earth.wind']))
+    for (const x of drawn) {
+      const code = x.scene.code!, says = earthSaid(code)
+      for (const l of code) { expect(l, x.of).toMatch(x.of === 'earth.wind' ? /^ ?\d{3,4}(  +\d{3,4}){2}$/ : /^[A-FX|]( [A-FX|]){8}$/); expect([...l].length).toBeLessThanOrEqual(ACROSS) }
+      expect(new Set(code.map((l) => l.length)).size, x.of).toBe(1)
+      expect(draw(x)).toContain(`<pre class="pn-pre pn-set">${code.map((l, i) => `<span class="pn-line"><span aria-hidden="true">${l}</span><span class="visually-hidden">${says[i]}</span></span>`).join('')}</pre>`)
+    }
+  })
+})
+
 describe('a chart', () => {
-  it.each([['the sciences', SCIENCE, 20], ['Geography and Engineering', WORLD, 20], ['SAT', LANGS, 20]] as const)('in %s has every word inside it at a phone’s width, none on another, and says what it shows', (_, from, many) => {
+  it.each([['the sciences', SCIENCE, 20], ['Geography and Engineering', WORLD, 20], ['SAT', LANGS, 20], ['Earth and space', EARTH, 20]] as const)('in %s has every word inside it at a phone’s width, none on another, and says what it shows', (_, from, many) => {
     const charts = from.filter((x) => x.scene.chart)
     expect(charts.length).toBeGreaterThan(many)
     for (const x of charts) {
@@ -132,23 +147,23 @@ describe('a chart', () => {
         expect(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= p.w && b.y1 <= p.h, `“${b.text}” is outside`).toBe(true)
         for (const a of boxes.slice(0, i)) expect(overlap(a, b), `“${a.text}” and “${b.text}” touch`).toBe(false)
       }
-      expect(draw(x)).toMatch(/<div class="figure"><svg class="diagram"[^>]*role="img" aria-label="A (line graph|bar chart): /)
+      expect(draw(x)).toMatch(/<div class="figure"><svg class="diagram"[^>]*role="img" aria-label="A (line graph: |bar chart: |coordinate grid\. )/)
     }
   })
 })
 
-describe('the subjects about people, Geography, History and Engineering, and SAT, Italian, Spanish reading, and Maps and flags', () => {
+describe('the subjects about people, Geography, History, Engineering, and Earth and space, and SAT, Italian, Spanish reading, and Maps and flags', () => {
   /** Spanish reading's texts aren't tables. */
   const reads = ({ of, scene }: { of: string; scene: Scene }) => of.startsWith('es.r.') && scene.rows?.every((r) => r.length === 1) === true
   /** A map or a flag stands above its table, as one picture with its words; what's in it is ui/maps/maps.test.tsx's. */
-  const tables = [...PEOPLE, ...WORLD, ...LANGS, ...ATLAS].filter((x) => !reads(x)).flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: scene.atlas ? draw({ of, scene }).replace(/<div class="figure" role="img" aria-label="[^"]+"><\/div>/, '') : draw({ of, scene }) }] : []))
+  const tables = [...PEOPLE, ...WORLD, ...EARTH, ...LANGS, ...ATLAS].filter((x) => !reads(x)).flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: scene.atlas ? draw({ of, scene }).replace(/<div class="figure" role="img" aria-label="[^"]+"><\/div>/, '') : draw({ of, scene }) }] : []))
   const longest = (cells: readonly string[]) => Math.max(...cells.flatMap((c) => c.replaceAll('`', '').split(/[\s-]+/)).map((w) => w.length))
   /** The markup's rows, each cell as its tag, what it says of itself, and its words. */
   const read = (html: string) => html.split('<tr>').slice(1).map((r) => [...r.matchAll(/<(th|td)([^>]*)>(.*?)<\/\1>/g)].map((m) => ({ tag: (m[1] + m[2]).replace(/ lang="\w+"/, ''), says: m[3].replace(/<span( lang="\w+")? class="pn-in">(.*?)<\/span>/g, '$2').replace(/<code class="pn-code">(.*?)<\/code>/g, '$1').replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>') })))
   it('have no word in what’s told that’s wider than a phone, and those about people nothing to draw', () => {
     expect(tables.length).toBeGreaterThan(3000)
     for (const { of, scene } of PEOPLE) expect(scene.code ?? scene.chart, of).toBeUndefined()
-    for (const { of, scene } of [...PEOPLE, ...WORLD, ...LANGS, ...ATLAS]) { for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
+    for (const { of, scene } of [...PEOPLE, ...WORLD, ...EARTH, ...LANGS, ...ATLAS]) { for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
   })
   it('show a receipt, a message or a timetable whole and in order, with a name on every row and a head on every column', () => {
     for (const { of, rows, html } of tables) {

@@ -26,7 +26,7 @@ export interface Item {
   how: readonly string[]
   /** One of these: four choices with the right one first, claims to judge (so many shown), a number, or every number that fits. */
   four?: readonly [Said, Said, Said, Said]
-  /** Pictures to pick from in place of words, in the same order. */
+  /** Pictures to pick from in place of words, in the same order. They're called Picture A to D. */
   graphs?: readonly Diagram[]
   judge?: readonly Claim[]
   show?: number
@@ -83,7 +83,7 @@ export function handmade(id: string, when: string, idea: string, all: readonly I
           return { ...j, q: j.q.trim(), form: 'set', ...fig }
         }
         const q = lined(tell, (x.lines ?? []).map(f), ask)
-        if (x.four) { const [right, ...wrong] = x.four.map(([text, why], i): Option => (x.graphs ? { graph: x.graphs[i], why } : { text: f(text), why: f(why) })); return { q, v, right, wrong, ...fig } }
+        if (x.four) { const [right, ...wrong] = x.four.map(([text, why], i): Option => (x.graphs ? { graph: x.graphs[i], why } : { text: f(text), why: f(why) })); return { q, v, right, wrong, ...(x.graphs ? { called: 'Picture' } : {}), ...fig } }
         if (x.set) return { q: `${q} List every one.`, v, text: x.set.join(', '), form: 'set', ...fig }
         return x.yes === undefined ? { q, v, num: x.num!, ...fig } : { q, v, yes: x.yes, ...fig }
       },

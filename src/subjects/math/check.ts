@@ -37,8 +37,8 @@ export const ENOUGH = 0.85
 export const BIG = { enough: 0.9, found: 1.5 } as const
 /** Questions in one part, the uncounted one included; and counted ones in the whole check, so it's three parts at most. */
 export const PER_PART = 10, MOST = 3 * (PER_PART - 1)
-/** A check of a few strands added later is shorter: one part for every 18 of its skills or so. The whole map takes the three. */
-export const mostOf = (skills: number) => Math.min(MOST, (PER_PART - 1) * Math.ceil(skills / (2 * (PER_PART - 1))))
+/** A check of a few strands added later is shorter: one part for every 18 of its skills or so, and one skill over doesn't add a part. The whole map takes the three. */
+export const mostOf = (skills: number) => Math.min(MOST, (PER_PART - 1) * Math.max(1, Math.ceil((skills - 1) / (2 * (PER_PART - 1)))))
 /** What clearing up a skill from a class past the current one counts for, against 1 for any other. */
 export const AHEAD = 0.4
 /** The class a check goes by when none was given: past it, skills count as ahead. */

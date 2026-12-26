@@ -1,5 +1,5 @@
 // Months of made-up days with math in them, and what must hold on every one.
-// Test code only: months-ten.test.ts, months-more.test.ts and plan.test.ts run
+// Test code only: months-ten.test.ts, months-ftc.test.ts, months-more.test.ts and plan.test.ts run
 // it, a learner at a time, so that no more than one's days are in memory.
 
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -46,12 +46,12 @@ export function promises(days: MathDay[], len: number) {
 
 /**
  * Minutes a day, the share of skills missing, FTC, the class, and how long the
- * whole map of 334 skills takes at one new skill a day at most, with lessons
+ * whole map of 342 skills takes at one new skill a day at most, with lessons
  * taking turns with mental math, two weeks and a week off, and every seventh
  * day: for someone who knows most of it, and for three who start with next to
- * none. Split over two files, since together they take minutes.
+ * none. The spans grow with the map. Split over three files, since together they take minutes.
  */
-const LEARNERS = { ten: [[10, 0.03, false, 'alg1', 710], [10, 0.6, true, undefined, 1370]], more: [[20, 0.25, true, 'geo', 1120], [30, 1, false, undefined, 1070]] } as const
+const LEARNERS = { ten: [[10, 0.03, false, 'alg1', 727]], ftc: [[10, 0.6, true, undefined, 1403]], more: [[20, 0.25, true, 'geo', 1147], [30, 1, false, undefined, 1096]] } as const
 
 export function monthsOf(which: keyof typeof LEARNERS): void {
   let sch: Schedulers
@@ -59,8 +59,8 @@ export function monthsOf(which: keyof typeof LEARNERS): void {
   for (const [len, gaps, ftc, course, span] of LEARNERS[which]) describe('months of sessions with math', () => {
     it(`${len} minutes a day, ${gaps * 100}% of skills missing${ftc ? ', with FTC' : ''}: within time, no growing backlog, and both subjects move`, { timeout: 240_000 }, async () => {
       const piles: { early: number; late: number }[] = []
-      // The fullest day of a few months turns on one unlucky review or two, so where the days are fullest three made-up learners are taken together for it. Each keeps every other promise.
-      for (const who of len === 10 && ftc ? ['', 'b', 'c'] : ['']) piles.push(await months(who))
+      // The fullest day of a few months turns on one unlucky review or two, so where the days are fullest five made-up learners are taken together for it. Over twenty it's 6.5 late and 5.9 early, and three of them could pass 8 by luck. Each keeps every other promise.
+      for (const who of len === 10 && ftc ? ['', 'b', 'c', 'd', 'e'] : ['']) piles.push(await months(who))
       // The pile is no bigger late than early.
       const usual = (when: 'early' | 'late') => piles.reduce((s, x) => s + x[when], 0) / piles.length
       expect(usual('late'), JSON.stringify(piles)).toBeLessThanOrEqual(Math.max(8, usual('early')))

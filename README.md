@@ -7,7 +7,7 @@ grammar from commas to tone, reading, writing, a word of the day, spelling and a
 fact. Java, from a first line to whole methods and robot code, Spanish, reading in
 Spanish, Italian, both languages by ear, how computers work, money, business, everyday skills, speaking and
 people, clear thinking, geography, maps and flags, history, biology, chemistry,
-physics, engineering and the SAT each have a page of lessons, opened from Today and
+physics, earth and space, engineering and the SAT each have a page of lessons, opened from Today and
 never part of the daily session.
 
 - Vite + React + TypeScript, installable as a web app

@@ -1225,7 +1225,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - Strands D and E came later, and are in the app: 34 tricks, and a page of rough guesses (D364, D369).
 
 **Slice 1c: math** (about 2–3 weeks)
-- 334 of the 342 skills are in the app, so the map is whole but for eight geometry skills on naming, nets, cross-sections, constructions and proofs (17.01, 17.11, 17.15, 18.06, 18.08, 18.14, 18.16 and 18.17). They need problems written by hand, and nobody has written them (D409).
+- All 342 skills are in the app, so the map is whole (D421). The last eight were geometry written by hand: naming, nets, cross-sections, matching parts, proofs, constructions, and claims and their converses.
 - `skills.json` (342 skills), then generators in prerequisite order, so the strands needed first ship first. Each strand deploys once its generators pass 10,000 seeds per tier.
 - The SVG diagram module, KaTeX, keypad and MathLive input, the checker and its 300-case corpus.
 - The diagnostic.
@@ -1247,7 +1247,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 
 **Phase 4:**
 - School calendar sync.
-- School-aligned science, with the other sciences ahead. A first part, a page of 24 lessons each for biology, chemistry and physics, is in the app already (D325). It isn't aligned to a textbook, and earth science isn't in it.
+- School-aligned science, with the other sciences ahead. A first part, a page of 24 lessons each for biology, chemistry and physics, is in the app already (D325). It isn't aligned to a textbook. Earth and space has a page of 24 lessons too (D420).
 - AP social-science prep, geography and history. A first part, a page of 24 lessons each for geography and history, is in the app already (D345), and so are maps and flags, 24 more (D364). Practice in the exam's own format isn't in it.
 - Engineering. A first part, a page of 24 lessons, is in the app already (D345). It isn't aligned to a course, and statics worked out bar by bar isn't in it.
 - How computers work. A first part, a page of 24 lessons, is in the app already (D299).

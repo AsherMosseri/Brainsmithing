@@ -3,6 +3,7 @@
 
 import { lazy, Suspense } from 'react'
 import { DiagramView } from '../../diagram/Diagram.tsx'
+import { earthSaid } from '../../gen/earth/said.ts'
 import type { Scene } from '../../gen/plain/kit.ts'
 import { coded } from './coded.tsx'
 import { held, linedUp, lineSaid, mapSaid, treeSaid } from './lines.ts'
@@ -11,24 +12,24 @@ import { useTongue } from './tongue.ts'
 /** Only Maps and flags draws these, so what draws them is fetched with the first one. */
 const AtlasView = lazy(() => import('../maps/Atlas.tsx'))
 
-/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. The subjects about people, Geography, History and Engineering, and SAT, Italian and Spanish reading keep the words of a wide table whole. Geography's lines are maps of districts, and a column of its own in Spanish reading is a text to read. */
+/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. The subjects about people, Geography, History, Engineering, and Earth and space, and SAT, Italian and Spanish reading keep the words of a wide table whole. Geography's lines are maps of districts, Earth's a cliff in layers or a map of air pressure, whose places matter, and a column of its own in Spanish reading is a text to read. */
 export function SceneView({ scene, label, of }: { scene: Scene; label: string; of: string }) {
-  const { text, rows, code, chart, atlas } = scene, science = of.startsWith('sci.'), whole = /^(biz|life|geo|hist|eng|sat|it|es\.r|map)\./.test(of), tongue = useTongue()
+  const { text, rows, code, chart, atlas } = scene, science = of.startsWith('sci.'), whole = /^(biz|life|geo|hist|eng|earth|sat|it|es\.r|map)\./.test(of), tongue = useTongue()
   return (
     <>
       {text?.map((x) => <p key={x} className="pn-text">{coded(x, tongue)}</p>)}
       {atlas && <Suspense fallback={<div className="figure" role="img" aria-label={atlas.said} />}><AtlasView atlas={atlas} /></Suspense>}
       {rows && (of.startsWith('es.r.') && rows.every((r) => r.length === 1) ? <Read rows={rows} label={label} /> : <Rows rows={rows} label={label} as={science ? ' pn-snug' : whole ? ' pn-whole' : ''} />)}
-      {code && (science ? <Lines code={code} /> : of.startsWith('geo.') ? <Lines code={code} says={mapSaid(code)} /> : <pre className="pn-pre">{code.join('\n')}</pre>)}
+      {code && (science ? <Lines code={code} /> : of.startsWith('geo.') ? <Lines code={code} says={mapSaid(code)} /> : of.startsWith('earth.') ? <Lines code={code} says={earthSaid(code)} set /> : <pre className="pn-pre">{code.join('\n')}</pre>)}
       {chart && <div className="figure"><DiagramView diagram={chart} /></div>}
     </>
   )
 }
 /** A tree is one picture. Letters and equations are read out in words, and an equation too long for a line goes on under itself. */
-function Lines({ code, says = code.map(lineSaid) }: { code: readonly string[]; says?: readonly string[] }) {
+function Lines({ code, says = code.map(lineSaid), set = linedUp(code) }: { code: readonly string[]; says?: readonly string[]; set?: boolean }) {
   if (code.some((l) => l.includes('┤'))) return <pre className="pn-pre pn-set pn-tree" role="img" aria-label={treeSaid(code)}>{code.join('\n')}</pre>
   return (
-    <pre className={linedUp(code) ? 'pn-pre pn-set' : 'pn-pre'}>
+    <pre className={set ? 'pn-pre pn-set' : 'pn-pre'}>
       {code.map((l, i) => { const said = says[i]; return <span key={i} className="pn-line">{said === l ? l : <><span aria-hidden="true">{held(l)}</span><span className="visually-hidden">{said}</span></>}</span> })}
     </pre>
   )

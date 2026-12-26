@@ -60,6 +60,16 @@ describe('questions to check', () => {
     expect(row).not.toHaveProperty('picture')
     expect(markedRow({ ...e, prompt: 'Something else' } as Stored)).not.toHaveProperty('graphs')
   })
+  it('calls four patterns to fold Picture A to D wherever they’re named', () => {
+    const g = mathById.get('ma.s17.11')!, seed = Array.from({ length: 200 }, (_, i) => i).find((i) => g.kindOf!(makeMath(g, i, 3)) === 'which one closes up')!, p = makeMath(g, seed, 3)
+    if (p.answer.kind !== 'choice') throw new Error('not four pictures')
+    const { text, options } = p.answer, other = options.find((o) => o.text !== text)!
+    expect(options.map((o) => o.text)).toEqual(['Picture A', 'Picture B', 'Picture C', 'Picture D'])
+    expect(p.prompt).toMatch(/Which picture folds into a closed cube\?$/)
+    expect(answerText(p)).toBe(text); expect(g.steps(p).at(-1)!.text).toBe(`So: ${text}`)
+    const e = { k: 'at', id: 'waaaaa_000007', t: 3, skill: g.id, gen: `${g.id}@${g.v}`, seed, tier: 3, prompt: p.prompt, ans: text, resp: other.text, b: 0, g: null, ok: false, ms: 900 } as Stored
+    expect(markedRow(e)!.graphs!.map((x) => x.name)).toEqual([text, other.text])
+  })
   it('asks a word’s question again from the bank, by its item id', () => {
     const e = { k: 'rv', id: 'waaaaa_000004', t: 4, card: 'vo.mitigate', item: 'vo.mitigate#t2', skill: 'vo.words', b: 0, cv: 1, g: 1, ok: false, ms: 900, resp: 'fix' } as Stored
     expect(markedRow(e)).toMatchObject({ ans: 'mitigated', resp: 'fix', from: 'vo.mitigate#t2, version 1', prompt: expect.stringMatching(/^Nothing could undo the spill/) })

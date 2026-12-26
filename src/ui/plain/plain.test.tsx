@@ -1,4 +1,4 @@
-// The sixteen pages' screens, drawn. No browser: what can be read off the markup,
+// The seventeen pages' screens, drawn. No browser: what can be read off the markup,
 // which is the words, the names of the controls and what's switched on. Typing
 // and pressing are in e2e/lessons.spec.ts.
 
@@ -14,6 +14,7 @@ import { BIOLOGY } from '../../gen/biology/index.ts'
 import { BUSINESS } from '../../gen/business/index.ts'
 import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
+import { EARTH_SPACE } from '../../gen/earth/index.ts'
 import { ENGINEERING } from '../../gen/engineering/index.ts'
 import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
@@ -38,6 +39,7 @@ import Business from '../business/Business.tsx'
 import Chemistry from '../chemistry/Chemistry.tsx'
 import Computers from '../computers/Computers.tsx'
 import { Ctx } from '../ctx.tsx'
+import Earth from '../earth/Earth.tsx'
 import Engineering from '../engineering/Engineering.tsx'
 import Geography from '../geography/Geography.tsx'
 import History from '../history/History.tsx'
@@ -74,7 +76,7 @@ const PAGES: { Page: ComponentType; x: PlainPage; tongue?: Tongue }[] = [
   { Page: Business, x: plainPage('business', BUSINESS) }, { Page: Skills, x: plainPage('skills', SKILLS) }, { Page: Speaking, x: plainPage('speaking', SPEAKING) },
   { Page: Geography, x: plainPage('geography', GEOGRAPHY) }, { Page: History, x: plainPage('history', HISTORY) }, { Page: Engineering, x: plainPage('engineering', ENGINEERING) },
   { Page: Sat, x: plainPage('sat', SAT) }, { Page: Italian, x: plainPage('italian', ITALIAN), tongue: ITALIAN_TONGUE }, { Page: Lectura, x: plainPage('spanish-reading', LECTURA), tongue: LECTURA_TONGUE },
-  { Page: Maps, x: plainPage('maps', MAPS) },
+  { Page: Maps, x: plainPage('maps', MAPS) }, { Page: Earth, x: plainPage('earth', EARTH_SPACE) },
 ]
 /** A page's question, as its page draws it. */
 function asked(x: PlainPage, tongue: Tongue | null = null) { const Q = questionFor(x); return (props: ComponentProps<typeof Q>) => <Tongues.Provider value={tongue}><Q {...props} /></Tongues.Provider> }

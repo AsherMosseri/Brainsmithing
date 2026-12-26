@@ -84,3 +84,6 @@ body { font-size: 18px; }
   .prompt.algebra, .answer.algebra { font-size: 1.6rem; }
   .feedback.shown { padding: 8px 10px; }
 }
+/* The lines of a proof, or claims to judge, are read beside their picture: a size smaller on a phone, so that both show at once or nearly. */
+@media (max-width: 599px) { .prompt.story:has(.numbered) { font-size: 1.12rem; line-height: 1.35; } }
+@media (max-width: 599px) and (max-height: 640px) { .prompt.story:has(.numbered) { font-size: 1rem; } }

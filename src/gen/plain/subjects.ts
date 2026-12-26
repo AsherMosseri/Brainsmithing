@@ -1,7 +1,7 @@
 // What the rest of the app knows of the plain subjects, Money and the rest, without
 // fetching their lessons: small data only, since it's in the main file.
 
-export interface Plain { screen: 'money' | 'thinking' | 'computers' | 'biology' | 'chemistry' | 'physics' | 'business' | 'skills' | 'speaking' | 'geography' | 'history' | 'engineering' | 'sat' | 'italian' | 'spanish-reading' | 'maps'; name: string; prefix: string }
+export interface Plain { screen: 'money' | 'thinking' | 'computers' | 'biology' | 'chemistry' | 'physics' | 'business' | 'skills' | 'speaking' | 'geography' | 'history' | 'earth' | 'engineering' | 'sat' | 'italian' | 'spanish-reading' | 'maps'; name: string; prefix: string }
 export const PLAIN: readonly Plain[] = [
   { screen: 'money', name: 'Money', prefix: 'mo.' },
   { screen: 'thinking', name: 'Clear thinking', prefix: 'logic.' },
@@ -14,6 +14,7 @@ export const PLAIN: readonly Plain[] = [
   { screen: 'speaking', name: 'Speaking and people', prefix: 'life.say.' },
   { screen: 'geography', name: 'Geography', prefix: 'geo.' },
   { screen: 'history', name: 'History', prefix: 'hist.' },
+  { screen: 'earth', name: 'Earth and space', prefix: 'earth.' },
   { screen: 'engineering', name: 'Engineering', prefix: 'eng.' },
   { screen: 'sat', name: 'SAT', prefix: 'sat.' },
   { screen: 'italian', name: 'Italian', prefix: 'it.' },
@@ -26,6 +27,7 @@ export const isPlain = (id: string): boolean => of(id) !== undefined
 /** Names that don't read right from their ids alone. */
 const READ: Readonly<Record<string, string>> = { 'sci.bio.dna': 'DNA', 'sci.bio.x-linked': 'genes on the X', 'biz.past': 'asking what they did', 'biz.word': 'keeping your word', 'life.do.call': 'calling 911', 'life.do.cpr': 'CPR', 'life.do.food-safe': 'food safety', 'life.do.stroke-seizure': 'stroke and seizure', 'life.say.ends': 'opening and ending', 'life.say.no': 'saying no',
   'geo.green-revolution': 'the Green Revolution', 'geo.move': 'why people move', 'geo.pyramid': 'a country’s ages', 'geo.transition': 'from many births to few', 'hist.check': 'checking sources', 'hist.cold-war': 'the Cold War', 'hist.constitution': 'the Constitution', 'hist.depression': 'the Depression', 'hist.time': 'centuries', 'hist.wars': 'the world wars', 'eng.choose': 'choosing', 'eng.honest': 'speaking up', 'eng.print': '3D prints', 'eng.reliable': 'spares and checklists',
+  'earth.clock': 'dating rock', 'earth.inside': 'what’s inside', 'earth.edges': 'plate edges', 'earth.wind': 'why wind blows', 'earth.dew': 'the dew point', 'earth.trend': 'reading a trend', 'earth.warming': 'what warms the planet', 'earth.sure': 'feedbacks and ranges', 'earth.moon': 'the Moon', 'earth.far': 'how far things are', 'earth.worlds': 'other worlds',
   'sat.test': 'how it’s built', 'sat.work': 'how to work', 'sat.main': 'the main idea', 'sat.numbers': 'evidence in numbers', 'sat.ends': 'where a sentence ends', 'sat.inside': 'marks in a sentence',
   'it.c-g': 'C, G and SC', 'it.gn-gli': 'GN and GLI', 'it.double': 'double letters', 'it.endings': 'how words end', 'it.starts': 'how words start', 'it.insides': 'the middle of a word', 'it.be-have': 'being and having', 'it.regular': 'regular verbs', 'it.going': 'going, doing, coming', 'it.want': 'want, can, must, know', 'it.way': 'asking the way', 'it.past-have': 'the past with having', 'it.past-be': 'the past with being',
   'es.r.who': 'who does it', 'es.r.first': 'what came first', 'es.r.implied': 'what it doesn’t say', 'es.r.whole': 'a longer text',

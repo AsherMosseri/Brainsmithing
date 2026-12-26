@@ -54,10 +54,10 @@ export interface Option { graph?: Diagram; text?: string; why: string }
 /**
  * Picked from four: the right one first, then the wrong ones, each with what's
  * wrong with it. They're shuffled here, and graphs are named A to D in the
- * order shown. Only for the first and last tiers: a check needs answers a guess won't get.
+ * order shown, or Picture A to D where `called` says so: a pattern to fold isn't a graph. Only for the first and last tiers: a check needs answers a guess won't get.
  */
-export function pick(r: Rng, id: string, tier: Tier, params: Params, prompt: Markup, right: Option, wrong: readonly Option[]): Problem {
-  const options = r.shuffle([right, ...wrong]).map((o, i) => ({ ...o, text: o.text ?? `Graph ${'ABCD'[i]}`, right: o === right }))
+export function pick(r: Rng, id: string, tier: Tier, params: Params, prompt: Markup, right: Option, wrong: readonly Option[], called = 'Graph'): Problem {
+  const options = r.shuffle([right, ...wrong]).map((o, i) => ({ ...o, text: o.text ?? `${called} ${'ABCD'[i]}`, right: o === right }))
   return problem(id, tier, params, prompt, { kind: 'choice', text: options.find((o) => o.right)!.text, options: options.map(({ text, why, graph }) => ({ text, why, ...(graph ? { graph } : {}) })) })
 }
 /** Two figures of a number, down or up: 10,512,000 is from 10,000,000 to 11,000,000. */

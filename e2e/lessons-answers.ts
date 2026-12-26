@@ -3,6 +3,7 @@ import { BIOLOGY } from '../src/gen/biology/index.ts'
 import { BUSINESS } from '../src/gen/business/index.ts'
 import { CHEMISTRY } from '../src/gen/chemistry/index.ts'
 import { COMPUTERS } from '../src/gen/computers/index.ts'
+import { EARTH_SPACE } from '../src/gen/earth/index.ts'
 import { ENGINEERING } from '../src/gen/engineering/index.ts'
 import { GEOGRAPHY } from '../src/gen/geography/index.ts'
 import { HISTORY } from '../src/gen/history/index.ts'
@@ -23,11 +24,12 @@ export const EARLIER = [
   { screen: 'thinking', name: 'Clear thinking', bank: THINKING },
   { screen: 'computers', name: 'How computers work', bank: COMPUTERS },
 ] as const satisfies readonly { screen: string; name: string; bank: Bank }[]
-/** `drawn` has lessons whose examples hold a tree, an equation, a piece of the periodic table, or four columns. */
+/** `drawn` has lessons whose examples hold a tree, an equation, a piece of the periodic table, a cliff in layers, a map of air pressure, or four columns. */
 export const SCIENCE = [
   { screen: 'biology', name: 'Biology', bank: BIOLOGY, drawn: ['The tree of life', 'Where a tree comes from', 'When a letter changes'] },
   { screen: 'chemistry', name: 'Chemistry', bank: CHEMISTRY, drawn: ['Atoms and isotopes', 'How the periodic table works', 'Reactions as recipes'] },
   { screen: 'physics', name: 'Physics', bank: PHYSICS, drawn: ['Speed and place', 'Shaking in time'] },
+  { screen: 'earth', name: 'Earth and space', bank: EARTH_SPACE, drawn: ['Which layer came first', 'Why wind blows, and which way', 'What makes a planet what it is'] },
 ] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]
 /** `drawn` has lessons whose examples are the widest: sums, a contract, times and places, people's own words. */
 export const PEOPLE = [

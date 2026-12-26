@@ -98,7 +98,7 @@ const SIXTH: Item[] = FIVE.map(([five, spare], k) => {
 })
 const PICKS: readonly (readonly [net: number, a: number, b: number, c: number])[] = [[9, 2, 4, 7], [10, 1, 5, 6], [6, 2, 3, 8], [4, 6, 9, 3], [3, 7, 5, 1], [8, 2, 6, 4]]
 const WHICH: Item[] = PICKS.map(([n, ...bad], k) => ({
-  id: `which-${k}`, at: 3, kind: 'which one closes up', fixed: true, tell: 'Each picture is six squares in one piece.', ask: 'Which graph folds into a closed cube?', graphs: [squares(NETS[n]), ...bad.map((b) => squares(DUDS[b]))] as Diagram[],
+  id: `which-${k}`, at: 3, kind: 'which one closes up', fixed: true, tell: 'Each picture is six squares in one piece.', ask: 'Which picture folds into a closed cube?', graphs: [squares(NETS[n]), ...bad.map((b) => squares(DUDS[b]))] as Diagram[],
   four: [['', `Every square lands on a side of its own. ${LAST}`], ...bad.map((b): Said => ['', trouble(DUDS[b])])] as unknown as [Said, Said, Said, Said], how: ['Throw out any with five in a row or with four around one corner. Neither can fold up.', 'Then keep one square still and fold the rest around it. No side may be covered twice.'],
 }))
 

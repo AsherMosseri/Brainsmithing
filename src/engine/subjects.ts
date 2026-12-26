@@ -3,7 +3,7 @@
 
 import type { Group } from './fsrs.ts'
 
-const CORE = ['mm.', 'ma.', 'en.g.', 'es.g.', 'it.g.', 'sci.', 'cs.', 'logic.']
+const CORE = ['mm.', 'ma.', 'en.g.', 'es.g.', 'it.g.', 'sci.', 'earth.', 'cs.', 'logic.']
 const FLUENCY = ['mm.', 'ma.facts.', 'sp.']
 
 /** Skills and procedures go on the 0.90 scheduler; vocabulary and everything else on 0.85. */

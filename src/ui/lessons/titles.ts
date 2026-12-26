@@ -571,4 +571,28 @@ us-west|The West
 flag-crosses|Crosses
 flag-bands|Three bands, and flags that look alike
 flag-sky|Moons, stars and suns`),
+  earth: read('earth.', `rocks|How rock turns into other rock
+layers|Which layer came first
+clock|Clocks in the rock
+deep-time|Four and a half billion years
+inside|What’s down there, and who says
+edges|Reading the edge of a plate
+quakes|Finding an earthquake, and sizing it up
+volcanoes|Why some volcanoes explode
+wind|Why wind blows, and which way
+dew|Humidity and the dew point
+storms|Storms, and what to do
+tides|Tides and currents
+trend|Reading a line that jumps
+warming|What warms the planet, and who says
+sure|What feeds on itself, and what’s a range
+seasons|Seasons are a lean, not a distance
+moon|Phases and eclipses
+days|Days, years and the stars’ clock
+far|How far is far
+planets|What makes a planet what it is
+orbits|How to change an orbit
+stars|How stars live and end
+starlight|Reading starlight
+worlds|Looking for other worlds`),
 } as const

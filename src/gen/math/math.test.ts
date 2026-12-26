@@ -26,8 +26,9 @@ describe('math generators and the skill map', () => {
     expect(Object.keys(CHECKERS).sort()).toEqual([...enabled].sort())
     expect(new Set(enabled).size).toBe(enabled.length)
   })
+  // A pattern to fold is asked about in the same words each time, and its picture is the problem.
   it('has 30 different problems or more in each skill that\'s written by hand', () => {
-    for (const s of map.skills) if (s.enabled && s.tag === 'H') expect(new Set(TIERS.flatMap((tier) => Array.from({ length: 60 }, (_, seed) => makeMath(mathById.get(s.id)!, seed, tier).prompt))).size, s.id).toBeGreaterThanOrEqual(30)
+    for (const s of map.skills) if (s.enabled && s.tag === 'H') expect(new Set(TIERS.flatMap((tier) => Array.from({ length: 60 }, (_, seed) => askedAs(makeMath(mathById.get(s.id)!, seed, tier))))).size, s.id).toBeGreaterThanOrEqual(30)
   })
   it('says what each skill is for and how it works, plainly and briefly', () => {
     for (const g of GENERATORS) {

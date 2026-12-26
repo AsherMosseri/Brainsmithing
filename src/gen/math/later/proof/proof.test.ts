@@ -3,23 +3,20 @@
 // room, and what fits on a small phone.
 
 import { describe, expect, it } from 'vitest'
-import { bringSolids } from '../../../../diagram/late.ts'
+import { picture } from '../../../../diagram/draw.ts'
 import { askedAs, wordsOf } from '../../../../diagram/say.ts'
+import { textWidth, WIDTH } from '../../../../diagram/sketch.ts'
 import { rng } from '../../../../engine/rng.ts'
 import { feq } from '../../../frac.ts'
 import { sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
 import { CHECK_HAND } from '../../check/handmade.ts'
 import { HAND } from '../../hand.ts'
-import { bringMakers } from '../../late.ts'
 import { loadStories, NUMBERED, storyParts } from '../../story.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { verify, verifyPicture } from '../../verify.ts'
-import { HAND_MAKERS, SOLIDS } from './index.ts'
 
 await loadStories()
-bringSolids(SOLIDS)
-bringMakers(HAND_MAKERS)
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 const TIERS: Tier[] = [1, 2, 3], ONLY = env.HAND?.split(','), SEEDS = Number(env.SEEDS ?? 400)
@@ -106,6 +103,25 @@ describe('geometry written by hand', () => {
       }
     }
     expect([...errs]).toEqual([])
+  })
+
+  it('fits the narrowest phone: a proof with its figure all but shows at once, no word is too wide, and every label is 14 px or more', { timeout: 60_000 }, () => {
+    // 288 px across, 16 px letters on 21.6 px lines (field-notes.css), and 24 px in for a numbered line. Of 568 px, the bar with Check takes 64.
+    const wide = (s: string, w: number): number => {
+      let n = 1, x = 0
+      for (const word of s.replaceAll('`', '').split(' ')) { const a = textWidth(word, 16); expect(a, word).toBeLessThanOrEqual(w); if (x > 0 && x + textWidth(' ', 16) + a > w) { n++; x = a } else x += (x > 0 ? textWidth(' ', 16) : 0) + a }
+      return n
+    }
+    let most = 0
+    for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 120; seed++) {
+      const p = make(g, seed, tier), s = storyParts(p), at = `${g.id} ${String(p.params.it)}`, d = p.diagram ? picture(p.diagram) : null
+      if (d) { expect(d.w, at).toBeLessThanOrEqual(WIDTH); for (const m of d.marks) if (m.t === 'text') expect(m.size * WIDTH / d.w, at).toBeGreaterThanOrEqual(14) }
+      if (p.answer.kind === 'choice') for (const o of p.answer.options) if (!o.graph) wide(o.text, 234)
+      if (!s) continue
+      const [first, ...lines] = s.story.split(NUMBERED), rows = wide(first, 288) + lines.reduce((n, l) => n + wide(l, 264), 0) + wide(s.ask, 288)
+      if (lines.length) most = Math.max(most, rows * 21.6 + (d ? d.h * WIDTH / d.w : 0))
+    }
+    expect(most).toBeGreaterThan(400); expect(most).toBeLessThanOrEqual(568 - 64 + 21.6)
   })
 
   it('doesn’t give the right choice away by its length or its place', () => {

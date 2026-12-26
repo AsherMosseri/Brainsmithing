@@ -1,5 +1,6 @@
 // Every strand's independent checkers, by skill id. Test code only.
 
+import { CHECK_HAND } from './handmade.ts'
 import { CHECK_JUDGING } from './judging.ts'
 import { CHECK_PICTURES } from './pictures.ts'
 import { CHECK_S1 } from './s1.ts'
@@ -36,5 +37,5 @@ import type { Checker } from './read.ts'
 export const CHECKERS: Readonly<Record<string, Checker>> = {
   ...CHECK_S1, ...CHECK_S2, ...CHECK_S3, ...CHECK_S4, ...CHECK_S5, ...CHECK_S6, ...CHECK_S7, ...CHECK_S8, ...CHECK_S9, ...CHECK_S10, ...CHECK_S10_LATER, ...CHECK_S11, ...CHECK_S11_LATER,
   ...CHECK_S12, ...CHECK_S13, ...CHECK_S14, ...CHECK_S15, ...CHECK_S16, ...CHECK_S17, ...CHECK_S18, ...CHECK_S19, ...CHECK_S20, ...CHECK_S21, ...CHECK_S22, ...CHECK_S22_DATA, ...CHECK_JUDGING, ...CHECK_S23, ...CHECK_S24, ...CHECK_S25, ...CHECK_S26,
-  ...CHECK_PICTURES,
+  ...CHECK_PICTURES, ...CHECK_HAND,
 }

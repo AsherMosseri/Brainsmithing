@@ -28,7 +28,7 @@ const many = (id: string, tier: Tier, n = 400): Problem[] => {
 
 describe('kinds of problem', () => {
   it('are named at the tier each one starts, with none missing and none that never comes', { timeout: 60_000 }, () => {
-    expect(KINDS.length).toBe(215)
+    expect(KINDS.length).toBe(223)
     for (const g of KINDS) {
       const met = new Set<string>()
       for (const tier of TIERS) {

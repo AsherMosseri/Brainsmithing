@@ -778,6 +778,14 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "The matrix [2, 1; −3, −4] takes a point to (−1, 14). Where was the point before, as (x, y)? = (2, −5)",
     "What does [1, 0; 0, −1] do to every point? = A reflection over the x-axis",
   ],
+  "ma.s17.01@1": [
+    "A line has no ends. Which is another name for line RS? R, S, T and U are on a line, in that order. The line goes on past both ends. = Line UT",
+    "One dot is marked on a sheet of paper. How many straight lines go through it? = As many as you like",
+    "Here is a box. (1) EF. (2) DH. (3) BF. (4) CD. Which edges are skew to AB? List every one. A box. ABCD is its bottom and EFGH is its top. E is over A, F over B, G over C and H over D. = 2",
+    "A pyramid has a triangle for a base, so it has 6 edges. How many pairs of its edges never meet? = 3",
+    "Someone writes: “An isosceles triangle has two equal sides, and its third side is different.” Most math books don’t say the last part. What does it leave out? = A triangle with sides of 5, 5 and 5",
+    "Someone writes: “An angle is made of two rays.” What fits that and isn’t an angle? = Two rays that start at different points",
+  ],
   "ma.s17.02@1": [
     "Is this angle acute? Two rays from one point. The angle between them is 158°. = no",
     "Is this angle acute? Two rays from one point. The angle between them is 49°. = yes",
@@ -850,6 +858,14 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "The curved edge of the slice is 24 × π inches long. How many degrees is its angle? A circle. Its radius is 16 in. A slice of it is shaded. The slice’s angle is marked ?. = 270",
     "The area of the slice is 1 × π square meters. How many degrees is its angle? A circle. Its radius is 3 m. A slice of it is shaded. The slice’s angle is marked ?. = 40",
   ],
+  "ma.s17.11@1": [
+    "These squares are one flat piece. Fold along every line. Does it make a closed cube? Six equal squares joined edge to edge. Rows are counted from the top, and columns from the left. They’re in row 1, column 2; row 1, column 3; row 2, column 1; row 2, column 2; row 2, column 3; row 2, column 4. = no",
+    "These squares are one flat piece. Fold along every line. Does it make a closed cube? Six equal squares joined edge to edge. Rows are counted from the top, and columns from the left. They’re in row 1, column 1; row 1, column 2; row 1, column 3; row 2, column 1; row 3, column 1; row 3, column 2. = no",
+    "A sheet 10π inches wide and 4 inches tall rolls up into a tube 4 inches tall, with no overlap. What is the radius of the tube, in inches? = 5",
+    "This folds up into a prism. What number belongs where the question mark is? Three rectangles side by side, all 10 tall. They’re 5, 6 and ? wide. On the middle one’s top edge is a triangle with sides 5, 6 and 7, the 5 on the left, with one like it below. Lengths shown: 5, 7, ? and 5. = 7",
+    "This folds into a cube. Which numbered edge meets the edge marked x? Six equal squares joined edge to edge. Rows are counted from the top, and columns from the left. They’re in row 1, column 2; row 2, column 1; row 2, column 2; row 2, column 3; row 2, column 4; row 3, column 2. Marked edges, each by its square: x is the right edge at row 1, column 2; 1 is the top edge at row 2, column 3; 2 is the top edge at row 2, column 4; 3 is the right edge at row 2, column 4; 4 is the top edge at row 2, column 1; 5 is the right edge at row 3, column 2. = 1",
+    "This folds into a cube. Which numbered edge meets the edge marked x? Six equal squares joined edge to edge. Rows are counted from the top, and columns from the left. They’re in row 1, column 1; row 1, column 2; row 2, column 2; row 2, column 3; row 2, column 4; row 3, column 3. Marked edges, each by its square: x is the bottom edge at row 3, column 3; 1 is the left edge at row 1, column 1; 2 is the top edge at row 1, column 1; 3 is the right edge at row 2, column 4; 4 is the bottom edge at row 2, column 2; 5 is the top edge at row 1, column 2. = 1",
+  ],
   "ma.s17.12@1": [
     "What is the volume, in cubic meters? A box. Its width is 12 m, its height is 9 m and its depth is 14 m. = 1512",
     "What is the volume, in cubic meters? A box. Its width is 6 m, its height is 5 m and its depth is 12 m. = 360",
@@ -873,6 +889,14 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "Its whole surface is ? × π square inches. What number is missing? A cylinder. Its radius is 6 in and its height is 17 in. = 276",
     "The base is a square. What is the area of its whole surface, in square meters? A pyramid with a rectangle for its base and its point over the middle. The base’s width is 12 m, its depth is 12 m and the slant height, up the middle of the front face, is 10 m. = 384",
     "The base is a square. What is the area of its whole surface, in square feet? A pyramid with a rectangle for its base and its point over the middle. The base’s width is 6 ft, its depth is 6 ft and the slant height, up the middle of the front face, is 5 ft. = 96",
+  ],
+  "ma.s17.15@1": [
+    "The cut is shaded. Picture it lying flat in front of you. What shape is it? A cone standing on its circle. A flat cut goes through it straight down through its middle. = A triangle",
+    "The cut is shaded. Picture it lying flat in front of you. What shape is it? A cone standing on its circle. A flat cut goes through it at a slant, without touching its top or its bottom. = An oval",
+    "A cone is 12 inches tall, and its base has a radius of 8 inches. A level cut goes through it halfway up. What is the radius of the cut, in inches? = 4",
+    "A cone is 12 inches tall, and its base has a radius of 8 inches. A level cut goes through it halfway up. What is the radius of the cut, in inches? = 4",
+    "A rectangle has one side on a line, and a diagonal cuts it into two right triangles. Everything spins around the line. How many times as much does the outer triangle make as the one touching the line along its side? = 2",
+    "This solid came from turning a flat shape around a line. A tube, open all the way through. Which picture shows the shape and its line? Picture A: A dashed upright line. A rectangle stands off to one side of it, with a gap between them. Picture B: A dashed upright line. A half circle has its straight side on it. Picture C: A dashed upright line. A rectangle has one side on it. Picture D: A dashed upright line. A right triangle has one of its two short sides on it, with its right angle at the bottom. = Picture A",
   ],
   "ma.s17.16@1": [
     "Every side of a square gets 11 times as long. Its area gets how many times as big? = 121",
@@ -930,6 +954,14 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "Which rule shows that triangles JLN and KMN are congruent, if one does? The lines JK and LM cross at N, making triangles JLN and KMN. JN and KN are marked equal. = Not enough is marked",
     "Which rule shows that triangles JKL and JML are congruent, if one does? Triangles JKL and JML share the side JL, with K and M on opposite sides of it. Angles KJL and MJL are marked equal. Angles K and M are marked equal. = AAS",
   ],
+  "ma.s18.06@1": [
+    "Triangles RST and UTS are congruent, with their letters in matching order. Which angle is equal to angle RTS? = Angle UST",
+    "The marks show which parts are equal. Which one has the letters in matching order? Triangles KMN and PQR. KM and RP are marked equal. Angles K and R are marked equal. Angles M and P are marked equal. = Triangles KMN and RPQ are congruent.",
+    "Triangles JKM and JNM are congruent, with their letters in matching order. How many degrees is angle KMN? Shape JKMN, with JM drawn. Angle KJM is 42°. Angle N is 110°. = 56",
+    "Here triangles RST and UTS are congruent, with their letters in matching order. The angle at S is a right angle. How long is SU? Shape RSTU, with RT and SU drawn. RS is 12. RT is 13. = 13",
+    "Triangles PTQ and RTS are congruent by SAS. Someone writes: angle TPQ = angle TSR, by CPCTC. What’s wrong? PR and QS cross at T. PQ and SR are drawn. PT and TR are marked equal. QT and TS are marked equal. = The angle at P goes with the one at R",
+    "RS = RU and TS = TU. Someone wants to show that angle RST = angle RUT. Which two triangles, in matching order, would do it? Shape RSTU. RT and SU cross at V. RS and UR are marked equal. ST and TU are marked equal. = RST and RUT",
+  ],
   "ma.s18.07@1": [
     "How many degrees is angle E? Triangle DEF. Angle D is 100°. Angle E is marked ?. DE and DF are marked equal. = 40",
     "How many degrees is angle A? Triangle ABC. Angle A is marked ?. Angle C is 69°. AB and AC are marked equal. = 42",
@@ -937,6 +969,14 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "Two sides have a label. What is x? Triangle ABC. AB is 3x − 1. AC is 32. Angles B and C are marked equal. = 11",
     "How many degrees is angle P? Triangle PQR, with QR carried on past R to M. Angle PRM is 115°. Angle P is marked ?. PQ and PR are marked equal. = 50",
     "How many degrees is angle P? Triangle PQR, with QR carried on past R to M. Angle PRM is 131°. Angle P is marked ?. PQ and PR are marked equal. = 82",
+  ],
+  "ma.s18.08@1": [
+    "Given: AB = AC, and DB = EC. Prove: AD = AE. (1) Angle ABC = angle ACB (angles across from equal sides). (2) Angle ABD + angle ABC = 180° (they make a straight line). (3) Angle ACE + angle ACB = 180° (they make a straight line). Which of these follows in one step? D, B, C and E are on one line, in that order. ABC is a triangle. AD and AE are drawn. AB and AC are marked equal. DB and CE are marked equal. = Angle ABD = angle ACE.",
+    "Given: DE = DF, and GE = KF. Prove: DG = DK. (1) Angle DEF = angle DFE (angles across from equal sides). (2) Angle DEG + angle DEF = 180° (they make a straight line). (3) Angle DFK + angle DFE = 180° (they make a straight line). Which of these follows in one step? G, E, F and K are on one line, in that order. DEF is a triangle. DG and DK are drawn. DE and DF are marked equal. GE and FK are marked equal. = Angle DEG = angle DFK.",
+    "Given: DE is parallel to BC. Prove: the angles of ABC add to 180°. (1) Angle DAB = angle ABC (alternate angles between parallels). (2) Angle EAC = angle ACB (alternate angles between parallels). (3) Angle DAB + angle BAC + angle EAC = 180° (they make a straight line). (4) Angle ABC + angle BAC + angle ACB = 180° (substitution). Which lines does line 4 rest on? List every one. D, A and E are on one line, in that order. ABC is a triangle. C and D are on opposite sides of AB, and B and E are on opposite sides of AC. DE and BC are marked parallel. = 1, 2, 3",
+    "Given: AB = AD and CB = CD. Prove: AC bisects angle BAD. (1) AB = AD (given). (2) CB = CD (given). (3) AC = AC (shared side). (4) Triangles ABC and ADC are congruent (SSS). (5) Angle BAC = angle DAC (CPCTC). (6) AC bisects angle BAD (definition of a bisector). Which lines does line 6 rest on? List every one. Shape ABCD, with AC drawn. AB and DA are marked equal. BC and CD are marked equal. = 5",
+    "Given: N is the midpoint of KM, and NP is perpendicular to KM. Prove: KP = MP. (1) KN = MN (definition of a midpoint). (2) Angle KNP = angle MNP (shown earlier). (3) NP = NP (shared side). (4) Triangles KNP and MNP are congruent (SAS). (5) KP = MP (CPCTC). Without line 1, which later line is the first to lose its support? Triangle KMP, with N on KM. NP is drawn. Angle KNP is a right angle. KN and NM are marked equal. = 4",
+    "Given: AB = AC, and AD bisects angle BAC. Prove: AD is perpendicular to BC. (1) AB = AC (given). (2) Angle BAD = angle CAD (definition of a bisector). (3) AD = AD (shared side). (4) Triangles BAD and CAD are congruent (SAS). (5) Angle ADB = angle ADC (CPCTC). Without line 1, which later line is the first to lose its support? Triangle ABC, with D on BC. AD is drawn. AB and AC are marked equal. Angles BAD and CAD are marked equal. = 4",
   ],
   "ma.s18.09@1": [
     "Are these two triangles similar? Two triangles, DEF and XYZ. Angle D is 64°. Angle F is 42°. Angle Y is 68°. Angle X is 64°. = no",
@@ -978,6 +1018,14 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "ABCD is a kite. How many degrees is angle B? Kite ABCD. Angle A is 106°. Angle C is 50°. Angle B is marked ?. AB and AD are marked equal. CB and CD are marked equal. = 102",
     "How long is PQ? Trapezoid PQRS. M is on PS and N is on QR, and a line joins M to N. PQ is marked ?. SR is 9. MN is 15. QN and NR are marked equal. SM and MP are marked equal. PQ and SR are marked parallel. = 21",
   ],
+  "ma.s18.14@1": [
+    "Given: KM = NP and MN = PK. Prove: KMNP is a parallelogram. (1) Triangles KMN and NPK are congruent (shown earlier). (2) Angle MKN = angle PNK (CPCTC). (3) KM is parallel to PN. What’s the reason for line 3? Shape KMNP, with KN drawn. KM and NP are marked equal. MN and PK are marked equal. = Equal alternate angles",
+    "Given: ABCD is a rhombus. Prove: AC is perpendicular to BD. (1) AB = AD. What’s the reason for line 1? Shape ABCD. AC and BD cross at E. AB, BC, CD and DA are marked equal. = Definition of a rhombus",
+    "DEFG is a parallelogram, and nothing else is known about it. (1) Angle DEF + angle EFG = 180°. (2) DF bisects angle GDE. (3) Triangles DEF and FGD are congruent. (4) Triangles DKE and DKG are congruent. Which have to be true? List every one. Shape DEFG. DF and EG cross at K. DE and FG are marked parallel. EF and GD are marked parallel. = 1, 3",
+    "Given: DEFG is a rhombus. Prove: DF is perpendicular to EG. (1) Triangles DKE and DKG are congruent (shown earlier). (2) Angle DKE = angle DKG (CPCTC). (3) Angle DKE + angle DKG = 180° (they make a straight line). (4) Angle DKE = 90° (substitution). Which lines does line 4 rest on? List every one. Shape DEFG. DF and EG cross at K. DE, EF, FG and GD are marked equal. = 2, 3",
+    "Given: DEFG is a parallelogram. Prove: DK = FK. (1) Angle KDE = angle KFG (shown earlier). (2) Angle KED = angle KGF (shown earlier). (3) DE = FG (opposite sides of a parallelogram). (4) Triangles DKE and FKG are congruent (ASA). Without line 1, which later line is the first to lose its support? Shape DEFG. DF and EG cross at K. DE and FG are marked parallel. = 4",
+    "Given: AB = CD, and AB is parallel to DC. Prove: ABCD is a parallelogram. (1) Angle BAC = angle DCA (alternate angles between parallels). (2) AB = CD (given). (3) AC = CA (shared side). (4) Triangles ABC and CDA are congruent (SAS). (5) Angle BCA = angle DAC (CPCTC). Without line 2, which later line is the first to lose its support? Shape ABCD, with AC drawn. AB and CD are marked parallel. = 4",
+  ],
   "ma.s18.15@1": [
     "A (−3, −2), B (0, −6), C (−7, −5), D (−4, −2). Is AB perpendicular to CD? = no",
     "A (6, 2), B (1, 6), C (5, 6), D (0, 9). Is AB parallel to CD? = no",
@@ -985,6 +1033,22 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "A (3, −6), B (4, −4) and C (6, k). What k makes BC perpendicular to AB? = -5",
     "ABCD is a parallelogram with A (1, 1), B (1, −1) and C (−7, −7). At what point do its diagonals cross? = (−3, −3)",
     "ABCD is a parallelogram: A (−4, −6), B (−1, −5), C (−2, −8), D (−5, −9). What’s its most exact name? = Rhombus",
+  ],
+  "ma.s18.16@1": [
+    "These marks were made with a compass and a straightedge. What have they made? A circle with center Q and a diameter KM. Arcs of one width from K and M cross above it, and the line from there through Q meets it at N and P. KN, NM, MP and PK are drawn. = A square with its corners on the circle",
+    "These marks were made with a compass and a straightedge. What is V? Segment RS. Arcs of one width, centered at R and at S, cross at T and at U. RS and TU cross at V. = The midpoint of RS",
+    "D is on a line, and F is off it. This draws a parallel to the line through F. The steps are out of order. (1) Call the place where it crosses the line E. (2) With the same width, swing arcs from E and from F. (3) Draw line FG. (4) Swing an arc from D, as wide as DF, across the line. (5) They cross at D and at one more place. Call that G. Which line comes third? = 2",
+    "Someone builds a triangle with three equal sides. They cut one angle in half, and then cut one of the halves in half again. How many degrees is the smallest angle they made? = 15",
+    "Draw EF. The parallel comes from two triangles that match. Which is true, and can be said from the widths alone? A line through D, and F off the line. An arc centered at D, as wide as DF, crosses the line at E. Arcs of that same width, centered at E and at F, cross at G. DF and FG are drawn. = Triangles DEF and GFE are congruent (SSS).",
+    "Someone draws the perpendicular bisectors of a triangle’s sides. They cross outside the triangle. What does that mean? = The triangle has an angle over 90°",
+  ],
+  "ma.s18.17@1": [
+    "Here is a claim. If N is the midpoint of KM, then KN = NM. Which is its converse? = If KN = NM, then N is the midpoint of KM.",
+    "Here is a claim. If a triangle has two equal sides, then it has two equal angles. Which is its contrapositive? = If a triangle has no two equal angles, then it has no two equal sides.",
+    "Someone claims this. If a quadrilateral has equal diagonals, it’s a rectangle. Here are some to try. (1) A square. (2) A rhombus with angles of 60° and 120°. (3) A trapezoid with equal slanted sides, 8 and 4 across. (4) A rectangle, 3 by 7. Which ones break the claim? List every one. = 3",
+    "Someone claims this. If a quadrilateral has equal diagonals, it’s a rectangle. Here are some to try. (1) A square. (2) A rhombus with angles of 60° and 120°. (3) A trapezoid with equal slanted sides, 8 and 4 across. (4) A rectangle, 3 by 7. Which ones break the claim? List every one. = 3",
+    "Claim: if two triangles have equal angles, they’re congruent. What would settle that it’s false? = One triangle with sides of 3 and one with sides of 5, all equal",
+    "Claim: if a triangle’s angles are all different, its sides are all different. Someone wants to prove its contrapositive instead. What do they start from? = A triangle with two equal sides",
   ],
   "ma.s19.01@1": [
     "The point (7, 2) slides 7 left and 6 up. What point does it land on? = (0, 8)",

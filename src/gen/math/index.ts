@@ -3,6 +3,7 @@
 // strand is one more file and one more line here (docs/math-generators.md).
 
 import { rng } from '../../engine/rng.ts'
+import { HAND } from './hand.ts'
 import { JUDGING, MARGIN } from './judging.ts'
 import { MATH_SKILLS } from './map.ts'
 import { PICTURES } from './pictures.ts'
@@ -38,11 +39,12 @@ import type { MathGenerator, Problem, Tier } from './types.ts'
 
 /** Every generator, in map order whichever file it's in. */
 const PLACE = new Map(MATH_SKILLS.map((s, i) => [s.id, i]))
-export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S3, ...S4, ...S5, ...S6, ...S7, ...S8, ...S9, ...S10, ...S10_LATER, ...S11, ...S11_LATER, ...S12, ...S13, ...S14, ...S15, ...S16, ...S17, ...S18, ...S19, ...S20, ...S21, ...S22, ...JUDGING, MARGIN, ...S23, ...S24, ...S25, ...S26, ...PICTURES]
+export const GENERATORS: readonly MathGenerator[] = [...S1, ...S2, ...S3, ...S4, ...S5, ...S6, ...S7, ...S8, ...S9, ...S10, ...S10_LATER, ...S11, ...S11_LATER, ...S12, ...S13, ...S14, ...S15, ...S16, ...S17, ...S18, ...S19, ...S20, ...S21, ...S22, ...JUDGING, MARGIN, ...S23, ...S24, ...S25, ...S26, ...PICTURES, ...HAND]
   .sort((a, b) => (PLACE.get(a.id) ?? 0) - (PLACE.get(b.id) ?? 0))
 /** The skills whose problems can have a picture. */
 export const PICTURED: ReadonlySet<string> = new Set([
   ...[...S17, ...S18, ...S19, ...S20, ...S22, ...PICTURES].map((g) => g.id),
+  'ma.s17.01', 'ma.s17.11', 'ma.s17.15', 'ma.s18.06', 'ma.s18.08', 'ma.s18.14', 'ma.s18.16',
   'ma.s10.14', 'ma.s10.17', 'ma.s10.18', 'ma.s11.07', 'ma.s11.10',
   'ma.s12.01', 'ma.s12.02', 'ma.s12.03', 'ma.s12.04', 'ma.s12.05', 'ma.s12.06', 'ma.s12.07', 'ma.s12.09', 'ma.s13.03', 'ma.s13.04', 'ma.s13.12',
   'ma.s14.06', 'ma.s14.07', 'ma.s14.09', 'ma.s15.01', 'ma.s16.04', 'ma.s16.10',

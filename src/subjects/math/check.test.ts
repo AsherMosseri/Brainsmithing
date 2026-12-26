@@ -77,7 +77,7 @@ describe('the math check', () => {
   })
 
   it('asks someone who was checked before geometry came about its three strands alone, in fewer questions than a first check', () => {
-    const fresh = new Set(['s18', 's19', 's20']), counts: number[] = []
+    const fresh = new Set(['s18', 's19', 's20']), counts: number[] = [], short: number[] = []
     for (const course of [undefined, 'alg1', 'geo', 'alg2'] as const) for (const gaps of [0, 0.3, 1]) for (let s = 0; s < 4; s++) {
       const r = rng(`shapes${course}:${gaps}:${s}`), knows = knowing(`g${gaps}:${s}`, gaps), d = learner(course)
       for (const strand of new Set(MATH_ORDER.map(strandOf))) if (!fresh.has(strand)) d.marks[strandMark(strand)] = { placed: 90 }
@@ -87,11 +87,13 @@ describe('the math check', () => {
       expect(asked.every((id) => fresh.has(strandOf(id)))).toBe(true)
       expect(outcome(d)!.known.every((id) => fresh.has(strandOf(id)))).toBe(true)
       counts.push(asked.length)
+      if (gaps > 0 && course !== 'alg2') short.push(asked.length)
     }
-    // Two parts at most, and one is enough for half.
+    // Two parts at most. One is enough for nearly everyone in geometry or before who has something missing: 138 of 144 when it was tried on more, and 141 before the hand-written skills came.
+    // This was "half of everyone", which it met with nothing to spare: over 288 it was 49% before and 48% now, since whoever knows it all, or is past geometry, takes two.
     expect(Math.min(...counts)).toBeGreaterThan(0)
     expect(Math.max(...counts)).toBeLessThanOrEqual(2 * PER_PART - 2)
-    expect(counts.filter((n) => n < PER_PART).length).toBeGreaterThanOrEqual(counts.length / 2)
+    expect(short.filter((n) => n < PER_PART).length).toBeGreaterThanOrEqual(short.length * 0.8)
   })
 
   it('asks someone who was checked before functions, logs and matrices came about those strands alone, as far as a class ahead', () => {
@@ -131,7 +133,8 @@ describe('the math check', () => {
   })
 
   it('is as long as what it covers: a part for a strand or so, three for the whole map', () => {
-    expect([1, 14, 18, 19, 33, 36, 37, 54, 149, MATH_ORDER.length].map((n) => mostOf(n) / (PER_PART - 1))).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 3])
+    // Geometry's three later strands have 37 skills since the hand-written ones came: still two parts.
+    expect([1, 14, 18, 19, 20, 33, 36, 37, 38, 54, 149, MATH_ORDER.length].map((n) => mostOf(n) / (PER_PART - 1))).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3])
   })
 
   it('places much of a big map for a learner who knows it all, leaves the rest open, and places nothing for one who knows none of it', () => {

@@ -1366,3 +1366,18 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 ## Calmer lists
 
 **419. A lesson page shows the part you're on, and the rest is folded.** Java has 80 lessons in 16 units, and each one said "not started" down the side, which read as 80 things left undone. Now only the unit with the next lesson is open, and any with a lesson left half done. The others are one line each, and one press opens them. What's opened by hand stays open until the app is closed. A lesson that hasn't been started says nothing, and a unit says "started" or "done", never how many. On the Lessons page, "Next" shows only for subjects that have been started, so a new subject is its name and a line.
+
+## Earth and space, and geometry by hand
+
+**420. Earth and space has a page at `/earth`, and it's the twenty-first in Lessons.** 24 skills in six units, on the same kit as the other plain subjects, outside the daily session, with the sciences.
+- **It comes back at a science's pace,** 0.90 and not 0.85, as Biology, Chemistry and Physics do. Its skills start with `earth.`, so the engine's list needed the name.
+- **A cliff and a map of air pressure keep their places,** as a piece of the periodic table does: they scroll in their box if the text is made bigger, and a screen reader is told each row in words.
+- **`earth.far/back-then` says 2026** in its story, and its answer doesn't move with the calendar.
+
+**421. The math map is whole: 342 of 342.** The last eight are geometry written by hand: points, lines and planes (17.01), nets (17.11), cross-sections and spins (17.15), matching parts (18.06), proofs (18.08 and 18.14), constructions (18.16), and claims and their converses (18.17). They had waited since decision 232, because code that asks for the next line of a few proofs teaches the proofs and not how to prove.
+- **A proof is asked about, never recited:** why a line holds, what follows, which lines it rests on, what doesn't hold up, what's missing.
+- **Learning 24.04 (converse, inverse and contrapositive) now comes after 18.17,** and counts as most of a review of it.
+- **One title was shortened** to fit a phone's list: "Conditionals and their converses".
+- **A net's picture is part of its problem,** so the count of 30 different problems for a hand-written skill goes by the question with its picture.
+
+**422. FOLD_VERSION is 19.** The edges among the 334 skills live in version 18 stay as they were, kept in `data/math/live-edges.json`, with the older sets beside it. Tests fold the same logs with the graphs of 37, 119, 149, 182, 203, 263 and 334 skills and get the same state as before. A saved session keeps its shape, so its version stays 8.

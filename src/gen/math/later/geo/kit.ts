@@ -32,7 +32,8 @@ export type Ask = { q: string; v: Params; fig?: Diagram } & (
   | { spot: At }
   /** An estimate: anything within 3 times this is right. */
   | { near: number }
-  | { right: Option; wrong: readonly Option[] }
+  /** Picked from four. Graphs are called Graph A to D, unless `called` gives another word. */
+  | { right: Option; wrong: readonly Option[]; called?: string }
 )
 /** A wrong answer and what to say about it: a number, algebra as text, or a place on a grid. */
 export type Wrong = [value: number | Dec | Frac | string | At, note: string]
@@ -58,7 +59,7 @@ export interface Way {
 
 function build(id: string, tier: Tier, { kind, told }: Way, a: Ask, r: R): Problem {
   const v = { kind, ...(told ? { told: 1 } : {}), ...a.v }, p = 'num' in a ? num(id, tier, v, a.q, a.num) : 'raw' in a ? toRound(num(id, tier, v, a.q, rounded(a.raw, a.places)), a.raw, a.places) : 'frac' in a ? fraction(id, tier, v, a.q, a.frac)
-    : 'yes' in a ? yesNo(id, tier, v, a.q, a.yes) : 'near' in a ? nearly(id, tier, v, a.q, a.near) : 'spot' in a ? spot(id, tier, v, a.q, ...a.spot) : 'right' in a ? pick(r, id, tier, v, a.q, a.right, a.wrong)
+    : 'yes' in a ? yesNo(id, tier, v, a.q, a.yes) : 'near' in a ? nearly(id, tier, v, a.q, a.near) : 'spot' in a ? spot(id, tier, v, a.q, ...a.spot) : 'right' in a ? pick(r, id, tier, v, a.q, a.right, a.wrong, a.called)
       : algebra(id, tier, v, a.q, a.text, a.form, a.letters)
   if ('exact' in a && a.exact && p.answer.kind === 'math') p.answer.exact = true
   return a.fig ? drawn(p, a.fig) : p

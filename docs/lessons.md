@@ -1,6 +1,6 @@
 # The lesson pages
 
-Twenty subjects have a page of their own: Spanish (`docs/spanish.md`), Spanish reading (`docs/lectura.md`), Italian (`docs/italian.md`), Spanish by ear and Italian by ear (`docs/listening.md`), Java (`docs/java.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Business (`docs/business.md`), Everyday skills (`docs/skills.md`), Speaking and people (`docs/speaking.md`), Clear thinking (`docs/thinking.md`), Geography (`docs/geography.md`), Maps and flags (`docs/maps.md`), History (`docs/history.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`), Physics (`docs/physics.md`), Engineering (`docs/engineering.md`) and SAT (`docs/sat.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has six headings (Languages with five, Computers with Java and How computers work, Everyday life with five, The world with Geography, Maps and flags and History, Science and engineering with four, Tests with SAT), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did. On each page, only the unit with the next lesson is unfolded (decision 419).
+Twenty-one subjects have a page of their own: Spanish (`docs/spanish.md`), Spanish reading (`docs/lectura.md`), Italian (`docs/italian.md`), Spanish by ear and Italian by ear (`docs/listening.md`), Java (`docs/java.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Business (`docs/business.md`), Everyday skills (`docs/skills.md`), Speaking and people (`docs/speaking.md`), Clear thinking (`docs/thinking.md`), Geography (`docs/geography.md`), Maps and flags (`docs/maps.md`), History (`docs/history.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`), Physics (`docs/physics.md`), Earth and space (`docs/earth.md`), Engineering (`docs/engineering.md`) and SAT (`docs/sat.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has six headings (Languages with five, Computers with Java and How computers work, Everyday life with five, The world with Geography, Maps and flags and History, Science and engineering with five, Tests with SAT), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did. On each page, only the unit with the next lesson is unfolded (decision 419).
 
 None of them touches the day's session. No plan reads their cards, no setting turns them on, nothing is locked, and nothing counts days or points.
 
@@ -13,10 +13,10 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `src/ui/lessons/Lessons.tsx`, `Question.tsx` | The page and the screen around a question |
 | `src/ui/lessons/Door.tsx` | Fetches a page the first time it opens |
 | `src/ui/lessons/List.tsx`, `subjects.ts`, `titles.ts` | The Lessons page, its headings with a line for each subject, and every lesson's name |
-| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the sixteen plain subjects, all but Java, Spanish and the two by ear, share: how a question is written, made, judged and drawn |
-| `src/ui/plain/lines.ts` | A tree, letters of DNA, equations and a map of districts, in words for a screen reader |
+| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the seventeen plain subjects, all but Java, Spanish and the two by ear, share: how a question is written, made, judged and drawn |
+| `src/ui/plain/lines.ts` | A tree, letters of DNA, equations and a map of districts, in words for a screen reader. A cliff's layers and a map of air pressure are in `src/gen/earth/said.ts` |
 | `src/ui/plain/tongue.ts`, `src/ui/italian/tongue.ts`, `src/ui/lectura/tongue.ts` | Which words are Italian or Spanish, for a screen reader |
-| `src/gen/plain/subjects.ts` | The little the main file knows of those sixteen: names, prefixes, versions |
+| `src/gen/plain/subjects.ts` | The little the main file knows of those seventeen: names, prefixes, versions |
 | `src/gen/listening/`, `src/subjects/listening/`, `src/ui/listening/` | The two pages by ear: their own kinds of question, judge and screen |
 | `data/lessons/*.json` | What each fact rests on, with the page it was read on. The app doesn't ship it |
 | `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
@@ -80,6 +80,8 @@ Geography (`geo.`), History (`hist.`) and Engineering (`eng.`) are words and tab
 - **A map of districts** (`geo.districts`) is lines of letters, a P or a Q for each voter. A screen reader is told each row by its number, "Row 1: P, P, Q", so a column can be found by counting. It says nothing about who wins.
 - **A bar chart** of a country's ages (`geo.pyramid`), and **a line graph** of a year's temperatures (`geo.climate`) or of an arm that's told to turn (`eng.feedback`).
 - **A table of two columns with nothing in its first cell** has heads, like a wider one.
+
+Earth and space (`earth.`) is drawn as these are, with two kinds of lines of its own: a cliff in rows of letters (`earth.layers`), and a map of air pressure in rows of numbers (`earth.wind`). Their places matter, so they're never wrapped, and a screen reader is told each row in words (`src/gen/earth/said.ts`). It has a grid with stations on it too (`earth.quakes`), and line graphs.
 
 A drawing with arrows for forces isn't in the kit. The lesson says it in words. A map to look at is: `docs/maps.md` says how.
 
