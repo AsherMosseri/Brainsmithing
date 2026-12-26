@@ -23,7 +23,7 @@ export function piOf(f: Frac): string {
   const k = f.p < 0n ? -f.p : f.p, top = k === 1n ? 'π' : `${k}π`
   return k === 0n ? '0' : `${f.p < 0n ? '−' : ''}${f.q === 1n ? top : `${k === 1n ? top : `(${top})`}/${f.q}`}`
 }
-export const rad = (deg: number): string => piOf(frac(deg, 180))
+export const rad = (deg: number): string => piOf(frac(2 * deg, 360))
 export const angle = (deg: number, radians: boolean | number): string => (radians ? rad(deg) : `${N(deg)}°`)
 /** "sin 150°", "cos((5π)/6)", "tan(−45°)". */
 export const at = (f: string, deg: number, radians: boolean | number): string => (radians || deg < 0 ? `${f}(${angle(deg, radians)})` : `${f} ${deg}°`)

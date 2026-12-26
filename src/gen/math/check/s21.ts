@@ -94,4 +94,49 @@ const CHECK_S21_GRAPHS: Readonly<Record<string, Checker>> = {
   ]),
 }
 const valueOr = (f: (x: number) => number, x: number): number => { try { return f(x) } catch (e) { if (e instanceof RangeError) return Infinity; throw e } }
-export const CHECK_S21: Readonly<Record<string, Checker>> = { ...CHECK_S21_CIRCLE, ...CHECK_S21_GRAPHS }
+/** Some angle where a function has this value. */
+const someAngle = (f: string, v: string, ok: (t: number) => boolean = () => true): number => {
+  const goal = valueAt(v), at = (t: number) => valueOr(theRule(f), t) - goal
+  for (let i = 0, d = Math.PI / 720; i < 1440; i++) {
+    let lo = i * d + 1e-7, hi = lo + d
+    if (!ok((lo + hi) / 2) || at(lo) * at(hi) > 0 || Math.abs(at(lo) - at(hi)) > 5) continue
+    for (let j = 0; j < 100; j++) { const mid = (lo + hi) / 2; if (at(lo) * at(mid) <= 0) hi = mid; else lo = mid }
+    return lo
+  }
+  throw new Error('no such angle')
+}
+const same = (e: string): Truth => (a) => agree(e, a, {}, [0.31, 0.74, 1.13, 2.2, 3.9, 5.3])
+/** Every x from 0 up to 2π that makes an equation true, found by walking the circle in small steps. */
+export const around = (eq: string): Truth => {
+  const [l, r] = eq.split(' = '), h = (x: number) => valueOr(theRule(l), x) - valueOr(theRule(r), x), n = 4800, x = (i: number) => (i * 2 * Math.PI) / n, zero = (i: number) => Math.abs(h(x(i))) < 1e-9
+  const roots = Array.from({ length: n }, (_, i) => i).filter(zero)
+  for (let i = 0; i < n; i++) { const a = h(x(i)), b = h(x(i + 1)); if (!zero(i) && !zero(i + 1) && a * b < 0 && Math.abs(a - b) < 1) throw new Error('an angle between the steps') }
+  return (a) => { const said = a === 'no solution' ? [] : a.split(', ').map((v) => valueAt(v)); return said.length === roots.length && roots.every((i) => said.some((s) => close(s, x(i), 1e-9))) }
+}
+const CHECK_S21_IDENTITIES: Readonly<Record<string, Checker>> = {
+  'ma.s21.07': (p) => read(p, [
+    [/^Simplify (.+)\.$/, same],
+    [/^What is (.+)\?$/, (e) => whole(Math.round(valueAt(e) * 1e8) / 1e8)],
+    [/^For some angle x, (\w+ x) = (\S+)\. What is the exact value of (\w+² x)\?$/, (f, v, g) => comesTo(valueAt(g, { x: someAngle(f, v) }))],
+    [/^For some angle x, (sin x . cos x) = (\S+)\. What is the exact value of sin x cos x\?$/, (e, v) => comesTo(valueAt('sin x cos x', { x: someAngle(e, v) }))],
+  ]),
+  'ma.s21.09': (p) => read(p, [
+    [/^The expression (.+) is the (sine|cosine) of one acute angle\. How many degrees is it\?$/, (e, f) => { const v = valueAt(e), hit = Array.from({ length: 89 }, (_, i) => i + 1).filter((d) => close(FN[f](Math.cos(d * RAD), Math.sin(d * RAD), 1), v)); if (hit.length !== 1) throw new Error('not one angle'); return whole(hit[0]) }],
+    [/^What is the exact value of (.+)\?$/, (e) => comesTo(worthOf(e))],
+    [/^Angles A and B are both acute, with (\w+) A = (\S+) and (\w+) B = (\S+)\. What is the exact value of (sin|cos)\(A ([+−]) B\)\?$/, (f, v, g, w, h, s) => { const small = (t: number) => t < Math.PI / 2, a = someAngle(`${f} x`, v, small), b = someAngle(`${g} x`, w, small); return comesTo(Math[h as 'sin' | 'cos'](s === '+' ? a + b : a - b)) }],
+    [/^Say that tan A = (\S+) and tan B = (\S+)\. What is the exact value of tan\(A ([+−]) B\)\?$/, (a, b, s) => comesTo(Math.tan(Math.atan(valueAt(a)) + (s === '+' ? 1 : -1) * Math.atan(valueAt(b))))],
+    [/^Simplify (.+)\.$/, same],
+  ]),
+  'ma.s21.10': (p) => read(p, [
+    [/^Angle x is acute, and (\w+ (?:2x|x)) = (\S+)\. What is the exact value of (.+)\?$/, (f, v, g) => comesTo(valueAt(g, { x: someAngle(f, v, (t) => t < Math.PI / 2) }))],
+    [/^Angle x ends in the (\w+) quadrant, and (\w+ x) = (\S+)\. What is the exact value of (.+)\?$/, (q, f, v, g) => comesTo(valueAt(g, { x: someAngle(f, v, inQuadrant(q)) }))],
+    [/^Angle x is between (\d+)° and (\d+)°, and (cos x) = (\S+)\. What is the exact value of (.+)\?$/, (a, b, f, v, g) => comesTo(valueAt(g, { x: someAngle(f, v, (t) => t > +a * RAD && t < +b * RAD) }))],
+    [/^What is the exact value of (.+)\?$/, (e) => comesTo(worthOf(e))],
+    [/^Simplify (.+)\.$/, same],
+  ]),
+  'ma.s21.11': (p) => read(p, [
+    [/^Solve (.+)\. Give every x with 0 ≤ x < 2π\.$/, around],
+    [/^Think of the graph, or the circle\. How many solutions does (\w+ x) = (\S+) have, for x from 0 up to (\d+)π\?$/, (f, v, k) => { const goal = valueAt(v), at = (x: number) => valueOr(theRule(f), x) - goal, d = Math.PI / 5000; let n = 0; for (let x = d / 3; x < +k * Math.PI; x += d) { const [a, b] = [at(x), at(x + d)]; if (a * b < 0 && Math.abs(a - b) < 5) n++ } return whole(n) }],
+  ]),
+}
+export const CHECK_S21: Readonly<Record<string, Checker>> = { ...CHECK_S21_CIRCLE, ...CHECK_S21_GRAPHS, ...CHECK_S21_IDENTITIES }
