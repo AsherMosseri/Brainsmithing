@@ -8,9 +8,10 @@ import { LOGIC_MAKERS } from './s24-logic.ts'
 import { NUMBER_MAKERS } from './s24-numbers.ts'
 import { PROOF_MAKERS } from './s24-proof.ts'
 import { SET_MAKERS } from './s24-sets.ts'
+import { FERMI_MAKERS } from './s26-fermi.ts'
 import { MIXED_MAKERS } from './s26-mixed.ts'
 import { PUZZLE_MAKERS } from './s26-puzzles.ts'
 import { SHAPE_MAKERS } from './s26-shapes.ts'
 
 export { NET_PICTURES } from '../../../../diagram/nets.ts'
-export const DISC_MAKERS: Readonly<Record<string, FullMaker>> = { ...SET_MAKERS, ...NUMBER_MAKERS, ...GRAPH_MAKERS, ...LOGIC_MAKERS, ...PROOF_MAKERS, ...PUZZLE_MAKERS, ...SHAPE_MAKERS, ...MIXED_MAKERS }
+export const DISC_MAKERS: Readonly<Record<string, FullMaker>> = { ...SET_MAKERS, ...NUMBER_MAKERS, ...GRAPH_MAKERS, ...LOGIC_MAKERS, ...PROOF_MAKERS, ...PUZZLE_MAKERS, ...SHAPE_MAKERS, ...MIXED_MAKERS, ...FERMI_MAKERS }

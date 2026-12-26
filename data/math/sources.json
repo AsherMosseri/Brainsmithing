@@ -1,0 +1,18 @@
+{
+  "about": "Where the figures from the world in the math problems were checked, by skill. Not part of the app. Nothing in the problems is copied from these pages, and every other number in them is made up.",
+  "read": "2026-12-26",
+  "pages": [
+    {"site": "U.S. Geological Survey", "page": "Earthquake Magnitude, Energy Release, and Shaking Intensity", "url": "https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity", "skills": ["ma.s13.12"], "for": "One step of magnitude: 10 times the measured shaking and about 32 times the energy."},
+    {"site": "U.S. Geological Survey", "page": "pH and Water", "url": "https://www.usgs.gov/water-science-school/science/ph-and-water", "skills": ["ma.s13.12"], "for": "One step of pH is 10 times as acidic; 7 is neutral; rain is about 5.6, and water from old mines can be about 2."},
+    {"site": "National Institute on Deafness and Other Communication Disorders", "page": "How Loud is Too Loud?", "url": "https://www.nidcd.nih.gov/health/how-loud-too-loud", "skills": ["ma.s13.12"], "for": "10 decibels more is 10 times the intensity."},
+    {"site": "Occupational Safety and Health Administration", "page": "Technical Manual, Section III, Chapter 5", "url": "https://www.osha.gov/otm/section-3-health-hazards/chapter-5", "skills": ["ma.s13.12"], "for": "Usual levels: a soft whisper 40, conversation 60, classroom chatter 70, a boiler room 90, a construction site 100. Doubling the power adds about 3 decibels."},
+    {"site": "U.S. Geological Survey", "page": "Water Q&A: How much water falls during a storm?", "url": "https://www.usgs.gov/special-topics/water-science-school/science/water-qa-how-much-water-falls-during-storm", "skills": ["ma.s26.11"], "for": "An inch of rain on an acre is 27,154 gallons."},
+    {"site": "NASA", "page": "Sun: Facts", "url": "https://science.nasa.gov/sun/facts/", "skills": ["ma.s26.11"], "for": "The Sun is about 93 million miles away."},
+    {"site": "NASA", "page": "Facts About Earth", "url": "https://science.nasa.gov/earth/facts/", "skills": ["ma.s26.11"], "for": "Earth is 7,926 miles across at the equator."},
+    {"site": "U.S. Currency Education Program", "page": "Currency Facts", "url": "https://www.uscurrency.gov/about-us/currency-facts", "skills": ["ma.s26.11"], "for": "A banknote weighs about 1 gram, whatever it's worth."},
+    {"site": "U.S. Mint", "page": "Coin Specifications", "url": "https://www.usmint.gov/learn/coins-and-medals/circulating-coins/coin-specifications", "skills": ["ma.s26.11"], "for": "How wide a penny, a nickel, a dime and a quarter are."},
+    {"site": "U.S. Geological Survey", "page": "Understanding plate motions", "url": "https://pubs.usgs.gov/gip/dynamic/understanding.html", "skills": ["ma.s26.11"], "for": "The Mid-Atlantic Ridge spreads about 2.5 centimeters, or 1 inch, a year."},
+    {"site": "Pew Research Center", "page": "Understanding the margin of error in election polls", "url": "https://www.pewresearch.org/short-reads/2016/09/08/understanding-the-margin-of-error-in-election-polls/", "skills": ["ma.s22.15"], "for": "What a margin of error covers, about 95 times in 100, and that a lead has about twice the margin of one share. A sample of 1,067 gives 3 points."},
+    {"site": "American Association for Public Opinion Research", "page": "Margin of Sampling Error", "url": "https://aapor.org/wp-content/uploads/2023/01/Margin-of-Sampling-Error-508.pdf", "skills": ["ma.s22.15", "ma.s22.12"], "for": "A smaller group inside a poll has a bigger margin, and the margin covers only who happened to be picked."}
+  ]
+}
