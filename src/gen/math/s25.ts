@@ -10,4 +10,8 @@ export const S25: readonly MathGenerator[] = [
   lateAll('ma.s25.02', 1, [25, 55, 60], [['put it in', 'cancel first'], ['factor both', 'with h in it', 'a root in it', 'which line breaks'], ['a fraction in it', 'what’s left on the bottom']]),
   lateAll('ma.s25.03', 1, [25, 45, 50], [['where it breaks', 'fill the hole'], ['make them meet', 'every break', 'it has to cross'], ['k on both sides', 'a hole or a wall', 'what goes wrong']]),
   lateAll('ma.s25.04', 1, [18, 25, 35], [['the same power', 'a part that fades'], ['which power wins', 'where it levels off'], ['going left', 'a root in it', 'powers of e']]),
+  lateAll('ma.s25.05', 1, [30, 55, 70], [['closing in', 'one slope between two'], ['simplify it', 'let h go to 0'], ['from scratch', 'which line breaks', 'what it tells you']]),
+  lateAll('ma.s25.06', 1, [15, 30, 45], [['one power', 'a sum'], ['a power on the bottom', 'a root', 'how steep at one place'], ['multiply out first', 'where it’s that steep', 'work back']]),
+  lateAll('ma.s25.09', 1, [30, 50, 70], [['from two numbers', 'read the slope'], ['the whole thing', 'estimate with it'], ['straight across it', 'side by side with a line', 'where it meets the axis']]),
+  lateAll('ma.s25.10', 1, [35, 55, 65], [['where it’s flat', 'read the graph'], ['where it falls', 'a top or a bottom'], ['neither one', 'the most on a stretch', 'from the slope’s graph', 'pick the slope’s graph']]),
 ]

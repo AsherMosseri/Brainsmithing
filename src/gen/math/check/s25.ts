@@ -3,8 +3,9 @@
 // close together, areas by adding thin strips. Graphs are read from their words.
 // Test code only.
 
-import { limit, limitIs, number, sameRule, zeros } from './calculus.ts'
-import { choices, dots, heights, placeIn, theOne, type Ending, type Trail } from './plane.ts'
+import { limit, limitIs, number, sameRule, slope, zeros } from './calculus.ts'
+import { bowl, choices, dots, edges, heights, placeIn, theOne, type Ending, type Trail } from './plane.ts'
+import { placesOf, wave } from './curves.ts'
 import { all, find, has } from './see.ts'
 import { read, whole, type Checker, type Truth } from './read.ts'
 import { close, rule, valueAt, type Fn } from './value.ts'
@@ -63,6 +64,27 @@ export const firstWrong = (ok: readonly boolean[]) => { const i = ok.indexOf(fal
 /** Whether two rules agree wherever both have a value. */
 export const alike = (a: Fn, b: string): boolean => sameRule(a)(b)
 
+/** A rule that may have a cube root in it, printed in words. */
+const cubed = (f: string): Fn => rule(f.replace(/cube root of \((.+?)\)/g, '($1)^(1/3)'))
+const D = (f: Fn): Fn => (x) => slope(f, x)
+const near = (a: number, b: number) => close(a, b, 1e-6)
+/** The equation of a line through a place, this steep: tried at three places on it, and one beside it. */
+const lineIs = (x: number, y: number, k: number): Truth => (a) => { const m = /^(.+) = (.+)$/.exec(a); if (!m) return false; const gap = (u: number, v: number) => valueAt(m[1], { x: u, y: v }) - valueAt(m[2], { x: u, y: v }); return [0, 1, -3].every((d) => near(gap(x + d, y + k * d), 0)) && !near(gap(x, y + 1), 0) }
+/** An inequality in x that's true at just the places a test says, tried all along the axis. */
+const whereIs = (test: (x: number) => boolean): Truth => (a) => { const m = /^(\S+) < x < (\S+)$/.exec(a); if (!m) return false; const [l, h] = [num(m[1]), num(m[2])]; return Array.from({ length: 481 }, (_, i) => (i - 240) / 12 + 0.01).every((x) => (x > l && x < h) === test(x)) }
+/** Where a function turns, from its slope on each side: tops or bottoms. */
+const turns = (d: Fn, top: boolean, lo = -20, hi = 20): number[] => zeros(d, lo, hi).filter((x) => (top ? d(x - 1e-3) > 0 && d(x + 1e-3) < 0 : d(x - 1e-3) < 0 && d(x + 1e-3) > 0))
+const single = (xs: readonly number[]): number => { if (xs.length !== 1) throw new Error(`${xs.length} places fit`); return Math.round(xs[0] * 1e6) / 1e6 }
+/** A cubic or parabola through grid points, as a function, from a picture's words: the only one of its kind that goes through them. */
+function curveThrough(d: string): Fn {
+  const cup = bowl(d)
+  if (cup) { const [p] = cup.on, a = (p.y - cup.turn.y) / (p.x - cup.turn.x) ** 2; return (x) => a * (x - cup.turn.x) ** 2 + cup.turn.y }
+  const ps = placesOf(d)
+  if (ps.length < 3) throw new Error('too few places')
+  const [a, b, c] = ps, f: Fn = (x) => (a.y * (x - b.x) * (x - c.x)) / ((a.x - b.x) * (a.x - c.x)) + (b.y * (x - a.x) * (x - c.x)) / ((b.x - a.x) * (b.x - c.x)) + (c.y * (x - a.x) * (x - b.x)) / ((c.x - a.x) * (c.x - b.x))
+  if (!ps.every((p) => near(f(p.x), p.y))) throw new Error('not a parabola')
+  return f
+}
 const CHECK_S25_LIMITS: Readonly<Record<string, Checker>> = {
   'ma.s25.01': (p, d) => read(p, [
     [new RegExp(`^This is the graph of f\\. What is ${LIM}\\?(?: If .+)?$`), (side, _v, to) => { const x = num(to), y = side ? toward(d, x, side as 'left') : meet(d, x); return /If /.test(p) || has(d, /A dashed/) ? limitIs(y) : number(mustBe(y)) }],
@@ -93,4 +115,45 @@ const CHECK_S25_LIMITS: Readonly<Record<string, Checker>> = {
     [/^.*\b\w\(t\) = (\(.+\)\/\(.+?\)).*\. What .+ does that get closer and closer to\?$/, (f) => number(mustBe(limit(rule(f, 't'), Infinity)))],
   ]),
 }
-export const CHECK_S25: Readonly<Record<string, Checker>> = { ...CHECK_S25_LIMITS }
+
+const CHECK_S25_SLOPES: Readonly<Record<string, Checker>> = {
+  'ma.s25.05': (p, d, given) => read(p, [
+    [/^s is the slope from x = (\S+) to x = \1 \+ h\. What whole number does f’\(\1\) look like\?$/, () => { const [h, s] = [row(d, 'h'), row(d, 's')], y = s[2] - ((s[1] - s[2]) / (h[1] - h[2])) * h[2]; return whole(Math.round(y * 1e6) / 1e6) }],
+    [/^Work out \(f\(x \+ h\) − f\(x\)\)\/h for f\(x\) = (.+), when x = (\S+) and h = (\S+)\. What do you get\?$/, (f, x, h) => number((rule(f)(num(x) + num(h)) - rule(f)(num(x))) / num(h))],
+    [/^Simplify \(f\(x \+ h\) − f\(x\)\)\/h, where f\(x\) = (.+)\.$/, (f) => (a) => [[1.3, 0.7], [2.9, -1.1], [-0.6, 2.3], [4.1, 0.2]].every(([x, h]) => near(valueAt(a, { x, h }), (rule(f)(x + h) - rule(f)(x)) / h))],
+    [/^f\(x\) = (.+)\. What is the limit as h goes to 0 of \(f\((\S+) \+ h\) − f\(\2\)\)\/h\?$/, (f, c) => number(limit((h) => (rule(f)(num(c) + h) - rule(f)(num(c))) / h, 0)!)],
+    [/^f\(x\) = (.+)\. What is f’\(x\), the limit of \(f\(x \+ h\) − f\(x\)\)\/h as h goes to 0\?$/, (f) => sameRule(D(cubed(f)))],
+    [/^Someone finds f’\(x\) from .+, for f\(x\) = (.+?)\. (\(1\).+)$/, (r, work) => {
+      const f = rule(r), at = [[1.3, 0.7], [2.9, 1.1], [0.6, 2.3], [4.1, 0.2]], says = (n: number) => /(?:comes to|, and|: )\s?(.+?)(?: is left)?\.$/.exec(LINE(work, n))![1], ok = (n: number, want: (x: number, h: number) => number) => at.every(([x, h]) => near(valueAt(says(n), { x, h }), want(x, h)))
+      return firstWrong([ok(1, (x, h) => f(x + h)), ok(2, (x, h) => f(x + h) - f(x)), ok(3, (x, h) => (f(x + h) - f(x)) / h), ok(4, (x) => slope(f, x))])
+    }],
+    [/^.+ In numbers, (\w)’\((\d+)\) = (\S+)\. What does that tell you\?$/, (_, t, k) => { const down = /losing|dropping|cooling/, fit = given!.filter((o) => new RegExp(`^Right at \\w+ ${t}, .+ ${k.replace('−', '')} .+ an? \\w+\\.$`).test(o) && down.test(o) === k.startsWith('−')); if (fit.length !== 1) throw new Error('not one'); return fit[0] }],
+  ]),
+  'ma.s25.06': (p) => read(p, [
+    [/^What is the derivative of (.+)\?$/, (f) => sameRule(D(cubed(f)))],
+    [/^f\(x\) = (.+)\. What is f’\(x\)\?$/, (f) => sameRule(D(rule(f)))],
+    [/^f\(x\) = (.+)\. What is f’\((\S+)\)\?$/, (f, c) => number(slope(rule(f), num(c)))],
+    [/^For what x is the slope of y = (.+) equal to (\S+)\?$/, (f, s) => number(single(zeros((x) => slope(rule(f), x) - num(s))))],
+    [/^f\(x\) = (.+), and f’\((\S+)\) = (\S+)\. What is a\?$/, (f, x, s) => closes((a) => slope((t) => valueAt(f, { x: t, a }), num(x)) - num(s))],
+  ]),
+  'ma.s25.09': (p, d) => read(p, [
+    [/^f\((\S+)\) = (\S+) and f’\(\1\) = (\S+)\. What is the equation of the tangent line at x = \1\?$/, (c, y, k) => lineIs(num(c), num(y), num(k))],
+    [/^The straight line touches the graph of f at x = (\S+)\. What is f’\(\1\)\?$/, (c) => { const [e] = edges(d), k = (e.b.y - e.a.y) / (e.b.x - e.a.x), f = curveThrough(d.replace(/A straight line goes[^.]+\./, '')), x = num(c); if (!near(f(x), e.a.y + k * (x - e.a.x)) || !near(slope(f, x), k)) throw new Error('it doesn’t touch there'); return number(k) }],
+    [/^What is the equation of the line tangent to y = (.+) at x = (\S+)\?$/, (f, c) => lineIs(num(c), rule(f)(num(c)), slope(rule(f), num(c)))],
+    [/^f\((\S+)\) = (\S+) and f’\(\1\) = (\S+)\. Use the tangent line to estimate f\((\S+)\), as a decimal\.$/, (c, y, k, x) => number(num(y) + num(k) * (num(x) - num(c)), 1000)],
+    [/^What is the equation of the line at a right angle to y = (.+) at x = (\S+)\?$/, (f, c) => lineIs(num(c), rule(f)(num(c)), -1 / slope(rule(f), num(c)))],
+    [/^For what x is the line tangent to y = (.+) parallel to y = (.+)\?$/, (f, l) => number(single(zeros((x) => slope(rule(f), x) - slope(rule(l), 0))))],
+    [/^The line tangent to y = (.+) at x = (\S+) crosses the x-axis\. For what x\?$/, (f, c) => { const x = num(c), y = rule(f)(x), k = slope(rule(f), x); return number(single(zeros((t) => y + k * (t - x), -60, 60))) }],
+  ]),
+  'ma.s25.10': (p, d) => read(p, [
+    [/^At which x is the graph of f\(x\) = (.+) flat\? List every one\.$/, (f) => listIs(zeros(D(rule(f)), -20, 20))],
+    [/^This is the graph of f\. Between which x is f’\(x\) (positive|negative), as an inequality\?$/, (s) => { const w = wave(d), at = w.slice(1).map((q, i) => [w[i], q] as const).filter(([a, b]) => b.y > a.y === (s === 'positive')); if (w.length !== 4 || at.length !== 1) throw new Error('not one stretch'); return whereIs((x) => x > at[0][0].x && x < at[0][1].x) }],
+    [/^f\(x\) = (.+)\. Between which x is it (falling|rising), as an inequality in x\?$/, (f, w) => whereIs((x) => slope(rule(f), x) > 0 === (w === 'rising'))],
+    [/^At what x does f\(x\) = (.+) have a local (maximum|minimum)\?$/, (f, w) => number(single(turns(D(rule(f)), w === 'maximum')))],
+    [/^f’\(x\) = (.+)\. At what x is f flat, with no top or bottom there\?$/, (f) => { const s = rule(f), all_ = zeros(s, -20, 20); return number(single(all_.filter((x) => s(x - 1e-2) * s(x + 1e-2) > 0))) }],
+    [/^What is the (greatest|least) value of f\(x\) = (.+) from x = (\S+) to x = (\S+)\?$/, (w, f, a, b) => { const lo = num(a), hi = num(b), n = 240 * (hi - lo), ys = Array.from({ length: n + 1 }, (_, i) => rule(f)(lo + ((hi - lo) * i) / n)); return number(w === 'greatest' ? Math.max(...ys) : Math.min(...ys)) }],
+    [/^This is the graph of f’, not of f\. At what x does f have a local (maximum|minimum)\?$/, (w) => number(single(turns(curveThrough(d), w === 'maximum', -5, 5)))],
+    [/^This is the graph of f\. Which is the graph of f’\?$/, () => { const [mine] = d.split(' Graph A: '), f = curveThrough(mine); return theOne(choices(d), (w) => { if (bowl(w)) return [-2, 0.5, 3].every((x) => near(curveThrough(w)(x), slope(f, x))); const [e] = edges(w); return [e.a, e.b].every((q) => near(slope(f, q.x), q.y)) }) }],
+  ]),
+}
+export const CHECK_S25: Readonly<Record<string, Checker>> = { ...CHECK_S25_LIMITS, ...CHECK_S25_SLOPES }
