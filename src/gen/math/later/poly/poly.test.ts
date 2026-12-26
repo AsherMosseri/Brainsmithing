@@ -135,7 +135,7 @@ describe('what they say', () => {
 
 // What stories.test.ts asks of every story skill.
 const TOLD = (['ma.s11.09', 'ma.s11.12', 'ma.s14.10'] as const).filter((id) => MINE.some((g) => g.id === id))
-describe('their stories', () => {
+if (TOLD.length) describe('their stories', () => {
   const each = (id: string, n: number, f: (p: Problem, at: string) => void) => {
     const g = MINE.find((x) => x.id === id)!
     for (const tier of TIERS) {

@@ -1,6 +1,7 @@
 // Strand 11, the ones that need a graph: drawing a parabola from its equation
 // and reading one back, and inequalities with a square in them.
 
+import { picture, smallWidth, TALL } from '../../../../diagram/draw.ts'
 import type { NumberLine } from '../../../../diagram/types.ts'
 import { ALL_REALS, NO_SOLUTION } from '../../alg/expr.ts'
 import { pt, skill, SMALL_FIELD, grid, type FullMaker } from '../geo/kit.ts'
@@ -58,6 +59,7 @@ const S1107 = skill('ma.s11.07',
         const a = r.pick([1, 1, -1]), h = nz(r, 1, 3), k = nz(r, 1, 4), c = a * h * h + k
         if (!shows(a, 1, h, k) || !shows(a, 1, -h, k) || !shows(-a, 1, h, k) || !shows(a, 1, h, -k)) return null
         const wrong = [across(-h, a, k, `Its turn is on the wrong side. For this one, x is ${N(h)} there.`), across(h, -a, k, `It opens the wrong way. The number in front of ${m('x^2')} decides that.`.replace(/`/g, '').replace('x^2', 'x²')), across(h, a, -k, 'Its turn is at the wrong height. Put the x of the turn in to get y.'), ...(h !== k && shows(a, 1, k, h) ? [across(k, a, h, 'That swaps the vertex’s x and y.')] : [])]
+        if ([[a, h, k], [a, -h, k], [-a, h, k], [a, h, -k], [a, k, h]].some(([b, u, v]) => shows(b, 1, u, v) && picture(bowl(b, 1, u, v), TALL, smallWidth(bowl(b, 1, u, v))).crowded.length)) return null
         return { q: `Which is the graph of ${m(`y = ${poly([a, -2 * a * h, c])}`)}?`, v: { a, h, k, c }, right: { graph: bowl(a, 1, h, k), why: 'It opens the right way, and its turn is in the right place.' }, wrong: r.shuffle(wrong).slice(0, 3) }
       }),
       steps: (v, p) => [`The number in front of ${m('x^2')} is ${v.a > 0 ? 'positive, so it opens up' : 'negative, so it opens down'}.`, `It turns where x is −b over 2a: ${N(2 * v.a * v.h)} ÷ ${neg(2 * v.a)} = ${N(v.h)}.`, `There, y is ${N(v.a * v.h * v.h)} + ${neg(-2 * v.a * v.h * v.h)} + ${neg(v.c)} = ${N(v.k)}.`, `Only ${p.answer.kind === 'choice' ? p.answer.text : ''} opens that way and turns at ${pt(v.h, v.k)}.`],
@@ -70,7 +72,7 @@ const S1107 = skill('ma.s11.07',
     },
     {
       kind: 'the same height', at: [0, 0, 4], told: true,
-      make: (r) => until(() => { const h = nz(r, 1, 5), k = r.int(-6, 6), d = r.int(2, 6), a = r.pick([1, -1, 2]), x = h + (r.bool() ? d : -d), y = k + a * d * d; return Math.abs(y) < 60 && x !== 2 * h - x ? { q: `A parabola has its vertex at ${pt(h, k)} and goes through ${pt(x, y)}. What other point on it is at the same height? Answer as (x, y).`, v: { h, k, x, y }, text: pt(2 * h - x, y), form: 'pair', letters: 'xy' } : null }),
+      make: (r) => until(() => { const h = nz(r, 1, 5), k = r.int(-6, 6), d = r.int(2, 6), a = r.pick([1, -1, 2]), x = h + (r.bool() ? d : -d), y = k + a * d * d; return Math.abs(y) < 60 && x !== 2 * h - x ? { q: `A parabola has its vertex at ${pt(h, k)} and goes through ${pt(x, y)}. What other point (x, y) on it is at the same height?`, v: { h, k, x, y }, text: pt(2 * h - x, y), form: 'pair', letters: 'xy' } : null }),
       steps: (v) => [AXIS, `The axis is where x is ${N(v.h)}. The point is ${Math.abs(v.x - v.h)} to the ${v.x > v.h ? 'right' : 'left'} of it.`, `So the other is ${Math.abs(v.x - v.h)} to the ${v.x > v.h ? 'left' : 'right'}, as high up: ${m(pt(2 * v.h - v.x, v.y))}`],
       slips: (v): Wrong[] => [[pt(-v.x, v.y), 'That mirrors it in the y-axis. The mirror goes through the vertex.'], [pt(2 * v.h - v.x, 2 * v.k - v.y), 'The same height means the same y.'], [pt(v.x, -v.y), 'The same height means the same y.'], [pt(2 * v.x - v.h, v.y), 'That’s on the same side of the axis.']],
     },

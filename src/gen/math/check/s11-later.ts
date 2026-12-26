@@ -26,7 +26,7 @@ export const CHECK_S11_LATER: Readonly<Record<string, Checker>> = {
     [/^Which is the graph of y = (.+)\?$/, (e) => theOne(choices(picture), (w) => { const c = bowl(w)!; return [c.turn, ...c.on].every((q) => Number(exactly(valueAt(e, { x: frac(q.x) })).p) === q.y) })],
     // Its height at the turn, wherever the answer puts it, and 0 at the crossings.
     [/^A parabola crosses the x-axis at (.+) and (.+)\. Its (?:lowest|highest) point is at a height of (.+)\. What is its equation\?$/, (a, b, k) => through([[num(a), 0], [num(b), 0], [(num(a) + num(b)) / 2, num(k)]])],
-    [new RegExp(`^A parabola has its vertex at ${PT} and goes through ${PT}\\. What other point on it is at the same height\\? Answer as \\(x, y\\)\\.$`), (h, _, x, y) => (answer) => { const [u, v] = pairIn(answer).map((f) => Number(f.p) / Number(f.q)); return v === num(y) && u !== num(x) && Math.abs(u - num(h)) === Math.abs(num(x) - num(h)) }],
+    [new RegExp(`^A parabola has its vertex at ${PT} and goes through ${PT}\\. What other point \\(x, y\\) on it is at the same height\\?$`), (h, _, x, y) => (answer) => { const [u, v] = pairIn(answer).map((f) => Number(f.p) / Number(f.q)); return v === num(y) && u !== num(x) && Math.abs(u - num(h)) === Math.abs(num(x) - num(h)) }],
   ]),
   'ma.s11.09': STORIES['ma.s11.09'].check,
   'ma.s11.10': (p, picture) => read(p, [
