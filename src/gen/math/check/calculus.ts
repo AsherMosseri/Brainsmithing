@@ -35,8 +35,12 @@ export function limit(f_: Fn, a: number, side?: 'left' | 'right'): number | null
   if (l === null || r === null) return (l ?? r)!
   return l === r || close(l, r, 1e-6) ? (Math.abs(l) === Infinity ? l : (l + r) / 2) : null
 }
-/** The slope of a graph at a place, from places on both sides of it. */
-export const slope = (f: Fn, x: number): number => { const d = (h: number) => (f(x + h) - f(x - h)) / (2 * h); const [a, b, c] = [d(4e-3), d(2e-3), d(1e-3)], [p, q] = [(4 * b - a) / 3, (4 * c - b) / 3]; return (16 * q - p) / 15 }
+/** The slope of a graph at a place, from places on both sides of it. Beside a wall they have to be closer, so it's done three times, and the two that agree best count. */
+export function slope(f: Fn, x: number): number {
+  const d = (h: number) => (f(x + h) - f(x - h)) / (2 * h)
+  const at = [1e-3, 1e-4, 1e-5].map((h) => { const [a, b, c] = [d(4 * h), d(2 * h), d(h)], [p, q] = [(4 * b - a) / 3, (4 * c - b) / 3]; return (16 * q - p) / 15 })
+  return Math.abs(at[0] - at[1]) <= Math.abs(at[1] - at[2]) ? at[0] : at[1]
+}
 /** The area between a graph and the axis, counted as negative below it: thin strips, each weighed at two places. */
 export function area(f: Fn, a: number, b: number, n = 400): number {
   const w = (b - a) / n, k = Math.sqrt(3 / 5) / 2

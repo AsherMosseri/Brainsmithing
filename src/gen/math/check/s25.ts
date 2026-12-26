@@ -156,4 +156,24 @@ const CHECK_S25_SLOPES: Readonly<Record<string, Checker>> = {
     [/^This is the graph of f\. Which is the graph of f’\?$/, () => { const [mine] = d.split(' Graph A: '), f = curveThrough(mine); return theOne(choices(d), (w) => { if (bowl(w)) return [-2, 0.5, 3].every((x) => near(curveThrough(w)(x), slope(f, x))); const [e] = edges(w); return [e.a, e.b].every((q) => near(slope(f, q.x), q.y)) }) }],
   ]),
 }
-export const CHECK_S25: Readonly<Record<string, Checker>> = { ...CHECK_S25_LIMITS, ...CHECK_S25_SLOPES }
+
+/** Two functions as smooth as can be through one place each, as high and as steep there as a table says. */
+const bend = (x: number, y: number, k: number, more: number): Fn => (t) => y + k * (t - x) + more * (t - x) ** 2
+const BASE: Readonly<Record<string, Fn>> = { 'sin x': Math.sin, 'cos x': Math.cos }
+const CHECK_S25_RULES: Readonly<Record<string, Checker>> = {
+  'ma.s25.07': (p, d) => read(p, [
+    [/^What is the derivative of (.+)\?$/, (f) => sameRule(D(rule(f)))],
+    [/^h\(x\) = (.+)\. From the table, what is h’\((\S+)\)\?$/, (h, at) => {
+      const x = num(at), [f, F, g, G] = ['f', 'f’', 'g', 'g’'].map((k) => row(d, k)), i = (n: number) => row(d, 'x').indexOf(n), inner = bend(x, g[i(x)], G[i(x)], 0.7), to = h === 'f(g(x))' ? g[i(x)] : x, outer = bend(to, f[i(to)], F[i(to)], -0.4)
+      return number(slope(h === 'f(g(x))' ? (t) => outer(inner(t)) : h === 'f(x)g(x)' ? (t) => outer(t) * inner(t) : (t) => outer(t) / inner(t), x))
+    }],
+    [/^Someone takes the derivative of (.+?)\. (\(1\).+)$/, (f, work) => { const [a, b] = [1, 2].map((n) => /part, (.+), gives (.+)\.$/.exec(LINE(work, n))!.slice(1)), [, end] = /that’s (.+)\.$/.exec(LINE(work, 3))!; return firstWrong([alike(D(rule(a[0])), a[1]), alike(D(rule(b[0])), b[1]), alike(D(rule(f)), end)]) }],
+  ]),
+  'ma.s25.08': (p) => read(p, [
+    [/^What is the derivative of (.+)\?$/, (f) => { const far = /tan|sec|cot|csc/.test(f), a = Number(/\((\d)x\)/.exec(f)?.[1] ?? 1); return sameRule(D(rule(f)), far ? [0.4, 0.55, 0.7, 0.85, 1].map((x) => x / a) : undefined) }],
+    [/^f\(x\) = (.+)\. What is f’\((\S+)\)\?$/, (f, c) => number(slope(rule(f), c === '0' && /ln/.test(f) ? NaN : num(c)))],
+    [/^f\(x\) = (.+)\. What is the exact value of f’\((.+)\)\?$/, (f, c) => (a) => close(num(a), slope(rule(f), num(c)), 1e-8)],
+    [/^Take the derivative of (.+), then the derivative of that, (\d+) times in all\. What is the \2(?:st|nd|rd|th) derivative\?$/, (f, n) => { let s = rule(f), steps = Number(n) % 40; const all_: Fn[] = [Math.sin, Math.cos, (x) => -Math.sin(x), (x) => -Math.cos(x)]; if (!BASE[f]) throw new Error('another start'); while (steps--) { const k = D(s), hit = all_.filter((g) => [0.4, 1.3, 2.9].every((x) => near(g(x), k(x)))); if (hit.length !== 1) throw new Error('lost'); s = hit[0] } return sameRule(s) }],
+  ]),
+}
+export const CHECK_S25: Readonly<Record<string, Checker>> = { ...CHECK_S25_LIMITS, ...CHECK_S25_SLOPES, ...CHECK_S25_RULES }
