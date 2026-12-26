@@ -81,6 +81,18 @@ describe('an English question', () => {
     expect(linked.size).toBeGreaterThan(20)
   })
 
+  it('doesn’t show the answer by the look of the choices: a verb that agrees is one of two in its number, and of two that are whole, and two dashes aren’t only in the right one', () => {
+    const many = (t: string) => { const v = t.split(' ').at(/^\S+ ha(s|ve) |^ha(s|ve) /i.test(t) ? (/^ha/i.test(t) ? 0 : 1) : -1)!; return /^(are|were|have)$/.test(v) || !/[^s]s$/.test(v) }
+    for (const id of ['en.g.d01', 'en.g.d02', 'en.g.d03', 'en.g.d04', 'en.g.d05', 'en.g.d06', 'en.g.d07', 'en.g.d08', 'en.g.d09']) for (const p of sample(id)) {
+      const texts = p.answer.options.map((o) => o.text), whole = texts.filter((t) => !/\bha(s|ve) \S+ing\b/.test(t))
+      // The nouns with a Latin or Greek plural (d08) change the noun as well as the verb.
+      if (id === 'en.g.d08' && whole.length === 4) continue
+      expect(texts.filter(many), `${id} ${texts}`).toHaveLength(2)
+      expect(whole.map(many).sort(), `${id} ${texts}`).toEqual([false, true])
+    }
+    for (const p of sample('en.g.c11')) expect(p.answer.options.filter((o) => o.text.split('—').length === 3), p.prompt).toHaveLength(2)
+  })
+
   it('gets harder by tier', () => {
     expect(ENGLISH_B[0]).toBeLessThan(ENGLISH_B[1])
     expect(ENGLISH_B[1]).toBeLessThan(ENGLISH_B[2])

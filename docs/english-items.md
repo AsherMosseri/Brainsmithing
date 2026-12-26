@@ -36,7 +36,7 @@ A frame is one line of text with bars between its parts, and the skill's `make` 
 - **At least 20 frames a skill, and 10 at every tier.** A sentence isn't asked twice in a session, whatever its choices.
 - **One right choice.** The check reads the printed words, shares no code or data with the frames, and works out which choices follow the rule. It has to find exactly the right one, and find each wrong one wrong for the reason it's marked with. Some skills (`g07`, `k01`, `k02` and most H skills) turn on meaning, so a second, separately written key in `second-key.ts` and `second-2.ts` names the right choice, and a reader has to confirm the reasons.
 - **Nothing disputed decides a question.** "None is" or "none are", split infinitives, a preposition at the end, a sentence that opens with "and", "but" or "because", "they" for one person, and "who" where some would want "whom" are never marked wrong and never the difference between two choices.
-- **No clue in the choices.** The right one isn't always the longest or the shortest, and it's in each of the four places about as often.
+- **No clue in the choices.** The right one isn't always the longest or the shortest, and it's in each of the four places about as often. It isn't the odd one out either: a verb that has to agree comes with one other in its number.
 - **It fits.** A sentence is at most 170 characters, a choice 120, a reason 130, and all of them use characters the fonts have. No exclamation marks.
 - **American style:** the serial comma, American spelling, and periods and commas inside closing quotation marks.
 - **Bump the version** in `map.ts` when a fixed seed's question changes after the skill has shipped. A test pins them.

@@ -12,7 +12,7 @@ const MONTH = /^(January|February|March|April|May|June|July|August|September|Oct
 const KIND = set('flour brown school delivery wool french iron grandfather green railroad'), NUMBER = set('two three')
 /** Where a run of words like "ten miles long" ends when no noun follows. */
 const TAIL = set('long old hand high day date')
-const SMALL = set('a an the as in to with of for since at after even or not whatever until however your its i when despite you my'), NEG = set('not never hardly rarely seldom nobody no')
+const SMALL = set('a an the as in to with of for since at after even if forty or not whatever until however your its i when despite you my'), NEG = set('not never hardly rarely seldom nobody no')
 const FORMS: readonly [RegExp, string][] = [
   [/\b(chapter|poem|song|story|article|episode called|essay|called) (The Locked Gate|Nine Crows|Paper Boats|The Last Bus|Why Bridges Hum|The Wrong Key|On Losing Umbrellas|Kites)\b/, 'Quotation marks'],
   [/^The last chapter, /, 'Quotation marks'],
@@ -37,7 +37,7 @@ function mainVerb(w: string[]): boolean {
 const ONE_THING = set('bus lens moss circus compass canvas glass'), MANY_NOW = set('geese children teeth mice people oxen women deer scissors')
 const GROUP = set('team audience jury committee flock')
 const sings = (v: string): 1 | 2 => { const a = words(v)[0]; return /^(is|was|has|does)$/.test(a) ? 1 : /^(are|were|have|do)$/.test(a) ? 2 : /[^s]s$/.test(a) ? 1 : 2 }
-const agrees = (n: 1 | 2, c: string) => (sings(c) === n ? [] : [n === 1 ? 'verb-plural' : 'verb-singular'])
+const agrees = (n: 1 | 2, c: string) => [...(sings(c) === n ? [] : [n === 1 ? 'verb-plural' : 'verb-singular']), ...(/^ha(s|ve) \S+ing\b/.test(c) ? ['verb-helper'] : [])]
 /** The first noun of a phrase, before anything that hangs off it. */
 const noun = (s: string): string => { const w = words(s), i = w.findIndex((x, k) => k > 0 && /^(of|in|on|with|that|who|next|without|nor|or)$/.test(x)); return (i < 0 ? w : w.slice(0, i)).at(-1)! }
 const plural = (s: string) => (/s$/.test(s) && !/ss$/.test(s)) || MANY_NOW.has(s)
@@ -52,7 +52,7 @@ const PLURALS = set('leaves loaves monkeys stories deer potatoes lenses boxes pi
 const TRUE: readonly (readonly [string, string])[] = [
   ['The gate broke', 'and the gate broke'], ['Dana won', 'You won'], ['The soup was', 'the soup was too salty'], ['The glass cracked', 'The glass cracked under'], ['Wen was late', 'Tara had to wait'], ['The robot fell', 'The robot fell'],
   ['The map was', 'the map was wrong'], ['The lamp is', 'The lamp on the table is'], ['The drum is', 'a new drum'], ['The boat sank', 'the dock and sank'], ['The reviewers were', 'The nervous reviewers'], ['The engine was', 'rebuilt the engine'],
-  ['The letter is', 'A French letter'], ['The students had', 'The students had'], ['Marta owns', 'Marta’s telescope'], ['The bridge needs', 'which needs paint'], ['The foxes were', 'frightened foxes'], ['The violin is', 'The violin costs'],
+  ['The letter is', 'was written in French'], ['The students had', 'The students had'], ['Marta owns', 'Marta’s telescope'], ['The bridge needs', 'which needs paint'], ['The foxes were', 'frightened foxes'], ['The violin is', 'The violin costs'],
   ['The old stove', 'the old stove still'], ['Nadia speaks', 'Nadia speaks'],
 ]
 
@@ -114,7 +114,7 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
   'en.g.b11': (b, c, a) => {
     const [, last, mark, next] = /^(\S+?)(—and, |, |; |: |\. | |—)(\S+)$/.exec(c)!, left = b + last, right = next + a, two = clause(right)
     if (LEADS.has(last)) return { ' ': [], '—': ['dash-early'], ': ': ['bad-colon'], '; ': ['half-semi'] }[mark] ?? ['?']
-    if (!complete(left) && !/^(Look|Mind) /.test(left)) return ['the first part isn’t complete']
+    if (!complete(left) && !/^(Look|Keep) /.test(left)) return ['the first part isn’t complete']
     if (mark === '—') return []
     if (mark === '—and, ') return ['late-comma']
     return two ? { ', ': ['splice'], ' ': ['fused'] }[mark] ?? [] : { '; ': ['half-semi'], '. ': ['cut-after'], ' ': ['dash-run'] }[mark] ?? []
@@ -141,7 +141,8 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
   },
   'en.g.c11': (_b, c) => {
     const dashes = (c.match(/—/g) ?? []).length, inner = c.replace(/^[^,—]+(, |—)/, '').replace(/(, |—)\S+$/, '')
-    if (dashes === 2) return []
+    // The second dash comes right before the verb, the last word of each choice.
+    if (dashes === 2) return /—\S+$/.test(c) ? [] : ['dash-place']
     if (dashes === 1) return / /.test(c.slice(c.indexOf('—'))) && /, \S+$/.test(c) ? ['mark-mismatch'] : ['mark-open']
     return inner.includes(',') ? ['dash-blur'] : clause(inner) ? ['dash-whole'] : ['commas would do']
   },
@@ -158,8 +159,9 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     return m === ',,' ? [] : m === ',' ? ['one-comma'] : ['add-on']
   },
   'en.g.c15': (b, c) => {
-    // Only one of them: a name, "only", "left" or "largest".
-    const single = b === '' || /\b(only|left|largest) $/.test(b), m = marks(c)
+    // Only one of them: a name, or a person's chin. "Any", "no" and "the one" can't do without what follows. After anything else, commas could go either way.
+    const single = b === '' || (b === 'My ' && c.startsWith('chin')), m = marks(c)
+    if (!single && !/^(Any|No) $/.test(b) && !(/^Of [^,]+, the $/.test(b) && /^ones?\b/.test(c))) return ['either could be meant']
     if (single) return m === ',,' ? [] : m === ',' ? ['one-comma'] : ['extra-open']
     return m === '' ? [] : /^\S+,/.test(c) ? ['extra-fenced'] : ['subject-comma']
   },

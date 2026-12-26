@@ -169,7 +169,7 @@ export const C2: readonly EnglishSkill[] = [
       'q|The |trunk|we had to pry it open|held| one button.',
       'q|Our |boat|it leaks a little|has| a new name.',
       'q|The |password|you should write it down|changes| every Friday.',
-      'q|The |finale|you have to hear it|lasts| nine minutes.',
+      'q|The |finale|you have to hear it twice|lasts| nine minutes.',
     ],
     high: [
       'i|The explorers’ last |camp|two tents, a stove, and a flag|was| found under four feet of snow.',
@@ -185,10 +185,11 @@ export const C2: readonly EnglishSkill[] = [
       'q|The desert |flowers|they open only after rain|last| for about a week.',
       'q|The night |train|it has not been late since May|stops| here for exactly one minute.',
     ],
+    // One wrong choice has two dashes as well, with the second a word too soon.
     make: ([kind, pre, noun, x, verb, post]) => ({
       text: gap(pre, post), ask: 'Which choice sets off the interruption clearly?', key: `${noun}—${x}—${verb}`,
       why: kind === 'i' ? 'The interruption has commas of its own, and the two dashes show where it starts and ends.' : 'The interruption could be a sentence by itself, and two dashes can hold one inside another.',
-      wrong: [w(`${noun}, ${x}, ${verb}`, kind === 'i' ? 'dash-blur' : 'dash-whole'), w(`${noun}—${x}, ${verb}`, 'mark-mismatch'), w(`${noun}—${x} ${verb}`, 'mark-open')],
+      wrong: [w(`${noun}, ${x}, ${verb}`, kind === 'i' ? 'dash-blur' : 'dash-whole'), w(`${noun}—${x}, ${verb}`, 'mark-mismatch'), w(`${noun}—${x.replace(/ (?=\S+$)/, '—')} ${verb}`, 'dash-place')],
     }),
   },
   {
@@ -300,31 +301,31 @@ export const C2: readonly EnglishSkill[] = [
         ['My only mug, left in the sink, is dirty.', 'It adds a detail.'],
       ],
     },
-    // x: an added detail. r: says which one.
+    // x: an added detail, after a name or something there's only one of. r: says which one, after "any", "no" or "the one", which can't do without it.
     low: [
       'x||Old Faithful|known for its timing|erupts| many times a day.',
       'x||Greenland|covered mostly by ice|has| very few roads.',
-      'x|The town’s only |taxi|painted bright purple|is| easy to find.',
+      'x||Main Street|painted bright purple for the fair|is| easy to find.',
       'x||Saturn|circled by rings of ice|spins| once in under eleven hours.',
-      'x|My left |boot|chewed by the dog|still| fits.',
-      'r|The |jars|marked with a star|are| for the fair.',
-      'r|The |boat|tied to the post|is| ours.',
-      'r|The |tiles|nearest the stove|crack| every winter.',
+      'x|My |chin|sticky with jam|gave| me away.',
+      'r|Any |jar|marked with a star|is| for the fair.',
+      'r|Of the six boats, the |one|tied to the post|is| ours.',
+      'r|No |tile|touching the stove|lasts| the winter.',
       'r|Any |package|left in the rain|goes| back.',
-      'r|The |singer|standing on the left|wrote| the words.',
+      'r|Of the four singers, the |one|standing on the left|wrote| the words.',
     ],
     high: [
       'x||Venice|built on more than a hundred small islands|has| canals where other cities have streets.',
-      'x|The orchestra’s only |harpist|delayed by snow|walked| the last two miles.',
+      'x||Mr. Bell|delayed by snow|walked| the last two miles.',
       'x||The Moon|locked in step with Earth|shows| us just one side.',
       'x||Hawaii|formed by volcanoes|grows| whenever lava reaches the sea.',
-      'x|The world’s largest |desert|buried under ice|is| Antarctica.',
-      'r|The |letters|written in green ink|were| the only ones the museum wanted.',
-      'r|A |roof|covered in living plants|keeps| a house cool in summer.',
-      'r|The |students|waiting by the stage door|had| lost their script.',
-      'r|The |statue|missing both arms|draws| a bigger crowd than the whole ones.',
-      'r|Only |players|chosen by the coach|travel| to the final.',
-      'r|The |bridge|built in a single summer|outlasted| the one that took ten years.',
+      'x||Antarctica|buried under ice|is| the world’s largest desert.',
+      'r|Of all the letters, the |ones|written in green ink|were| worth the most.',
+      'r|Any |roof|covered in living plants|has| to hold up wet soil.',
+      'r|No |student|waiting by the stage door|saw| the lights go out.',
+      'r|Of the ten statues, the |one|missing both arms|draws| the biggest crowd.',
+      'r|Of the twenty players, the |ones|chosen by the coach|travel| to the final.',
+      'r|Of the two bridges, the |one|built in a single summer|is| still standing.',
     ],
     make: ([kind, pre, noun, phrase, verb, post]) => {
       const flat = `${noun} ${phrase} ${verb}`, both = `${noun}, ${phrase}, ${verb}`, first = `${noun}, ${phrase} ${verb}`, second = `${noun} ${phrase}, ${verb}`
@@ -386,7 +387,7 @@ export const C2: readonly EnglishSkill[] = [
     lesson: {
       idea: 'An ellipsis is a small promise: I left words out here, and I didn’t change what they said. Cut a side remark and mark the spot. Keep any word the meaning hangs on, like “not” or “hardly”. Then read what’s left. It should still be a sentence.',
       pair: [
-        ['“It is not … a toy.”', 'Shorter, and still true to the writer.'],
+        ['“It is not … a toy.”', 'The writer’s words: “It is not, I admit, a toy.”'],
         ['“It is … a toy.”', 'The “not” went missing.'],
       ],
     },
@@ -405,7 +406,7 @@ export const C2: readonly EnglishSkill[] = [
     ],
     high: [
       'A newspaper|The town did not, in spite of the rumors, sell the old theater.|The town did not … sell the old theater.|The town did … sell the old theater.|The town did not, in spite of … sell the old theater.',
-      'The biographer|The painter never, in forty years of letters, mentioned the fire.|The painter never … mentioned the fire.|The painter … mentioned the fire.|The painter never, in … letters, mentioned the fire.',
+      'The biographer|The painter never, in forty years of letters, mentioned the fire.|The painter never … mentioned the fire.|The painter … mentioned the fire.|The painter never, in forty … mentioned the fire.',
       'An engineer|The tower will not, according to every test we ran, lean more each year.|The tower will not … lean more each year.|The tower will … lean more each year.|The tower will not, according to … lean more each year.',
       'A reviewer|The game is seldom, once you learn the controls, difficult.|The game is seldom … difficult.|The game is … difficult.|The game is seldom, once you … difficult.',
       'A court record|The witness could not, when asked a second time, name the street.|The witness could not … name the street.|The witness could … name the street.|The witness could not, when … name the street.',
@@ -413,7 +414,7 @@ export const C2: readonly EnglishSkill[] = [
       'The guidebook|The castle is hardly, despite its name, a castle.|The castle is hardly … a castle.|The castle is … a castle.|The castle is hardly, despite its … a castle.',
       'A memo|The spare keys are not, as some of you seem to think, free to borrow.|The spare keys are not … free to borrow.|The spare keys are … free to borrow.|The spare keys are not, as … free to borrow.',
       'A historian|The two poets never, so far as anyone can prove, met in person.|The two poets never … met in person.|The two poets … met in person.|The two poets never, so far as … met in person.',
-      'A chef|This sauce should not, however late you are, be rushed.|This sauce should not … be rushed.|This sauce should … be rushed.|This sauce should not, however … be rushed.',
+      'A chef|This sauce should not, even if you are late, be rushed.|This sauce should not … be rushed.|This sauce should … be rushed.|This sauce should not, even if … be rushed.',
       'An explorer|The map was not, I soon found out, drawn by someone who had been there.|The map was not … drawn by someone who had been there.|The map was … drawn by someone who had been there.|The map was not, I … drawn by someone who had been there.',
     ],
     make: ([who, said, honest, sense, broken]) => ({
@@ -424,7 +425,7 @@ export const C2: readonly EnglishSkill[] = [
   {
     id: 'en.g.c19',
     lesson: {
-      idea: 'In front of a noun, a hyphen says “read these words as one idea”. A “slow-cooking class” teaches slow cooking. A “slow cooking class” just drags. After the noun, most such words stand apart. An -ly word needs no hyphen, since it already points ahead.',
+      idea: 'In front of a noun, a hyphen says “read these words as one idea”. A “slow-cooking class” teaches slow cooking. A “slow cooking class” just drags. After the noun, most such words stand apart. An adverb in -ly, like “newly”, needs no hyphen, since it already points ahead.',
       pair: [
         ['a five-mile walk', 'One idea in front of “walk”.'],
         ['We walked five miles.', 'No noun follows, so no hyphen.'],
@@ -482,7 +483,7 @@ export const C2: readonly EnglishSkill[] = [
   {
     id: 'en.g.c21',
     lesson: {
-      idea: 'An apostrophe in a contraction marks a hole. It goes exactly where letters dropped out: “did not” loses its second o, so “didn’t”. It doesn’t mark the place where two words met. If no letters are missing, there’s no hole and no apostrophe.',
+      idea: 'An apostrophe in a contraction marks a hole. It goes exactly where letters dropped out: “do not” loses its second o, so “don’t”. It doesn’t mark the place where two words met. If no letters are missing, there’s no hole and no apostrophe.',
       pair: [
         ['Let’s go.', '“Let us”, with the u gone.'],
         ['The gate lets us in.', 'Just a verb. Nothing is missing.'],
@@ -503,8 +504,8 @@ export const C2: readonly EnglishSkill[] = [
       'The seats |weren’t|werent|were’nt|wer’ent| numbered.|were not',
     ],
     high: [
-      'This ticket |lets|let’s|lets’|let| you ride all day.|',
-      'A wide brim |lets|let’s|lets’|let| the gardener work at noon.|',
+      'Starting tomorrow, this ticket |lets|let’s|lets’|let| you ride all day.|',
+      'These days, a wide brim |lets|let’s|lets’|let| the gardener work at noon.|',
       'Nobody told us that |they’d|theyd|the’yd|theyd’| moved the meeting to the roof.|they had',
       'The bridge |hasn’t|hasnt|has’nt|hasn’ot| been painted since it opened.|has not',
       '|Who’d|Whod|Wh’od|Whod’| have guessed that the statue was hollow?|who would',
@@ -517,7 +518,7 @@ export const C2: readonly EnglishSkill[] = [
       'The twins |aren’t|arent|are’nt|ar’ent| speaking until the game is over.|are not',
     ],
     make: ([pre, key, x, y, z, post, long]) => ({
-      text: gap(pre, post), ask: 'Which choice is spelled correctly?', key,
+      text: gap(pre, post), ask: 'Which choice is written correctly here?', key,
       why: long ? `It’s short for “${long}”, and the apostrophe stands where the letters dropped out.` : 'Here “lets” means “allows”. No letters are missing, so there’s no apostrophe.',
       wrong: long ? [x, y, z].map((o) => w(o, o.includes('’') ? 'apos-place' : 'apos-none')) : [w(x, 'apos-false', '“Let’s” is short for “let us”, and that doesn’t fit here.'), w(y, 'apos-false'), w(z, 'verb-plural')],
     }),

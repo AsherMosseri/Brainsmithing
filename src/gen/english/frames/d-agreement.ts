@@ -12,24 +12,28 @@ const one = (v: string) => (v === 'have' ? 'has' : /(s|x|z|ch|sh|o)$/.test(v) ? 
 const participle = (v: string) => PARTICIPLE[v] ?? (v.endsWith('e') ? `${v}d` : /[^aeiou]y$/.test(v) ? `${v.slice(0, -1)}ied` : short(v) ? `${v}${v.at(-1)}ed` : `${v}ed`)
 const ing = (v: string) => (v === 'lie' ? 'lying' : /[^e]e$/.test(v) ? `${v.slice(0, -1)}ing` : short(v) ? `${v}${v.at(-1)}ing` : `${v}ing`)
 
-/** Verbs that sound odd in the -ing form whatever the subject ("is needing"), so they take "does" instead. */
-const STEADY = new Set(['need', 'know', 'like', 'have', 'see'])
-
-/** Three tenses of a verb, each for one and for many: the first is the frame's own. A "+" asks for "has seen" before "sees". */
-function tenses(verb: string): [one: string, many: string][] {
-  const be: [string, string][] = [['is', 'are'], ['was', 'were'], ['has been', 'have been']]
+/** A verb for one and for many, from either form. A "+" asks for "has seen" instead of "sees". */
+function pair(verb: string): [one: string, many: string] {
   const v = verb.trim().replace(/^are\b/, 'is').replace(/^were\b/, 'was').replace(/^have (?=\w)/, 'has ')
-  if (v.endsWith('+')) { const [now, done, going] = tenses(v.slice(0, -1)); return [done, now, going] }
-  const at = be.findIndex(([x]) => x === v)
-  if (at >= 0) return [be[at], ...be.filter((_, i) => i !== at)]
-  if (v.startsWith('has ')) { const rest = v.slice(4).replace(/^been /, ''); return [[v, `have ${v.slice(4)}`], [`is ${rest}`, `are ${rest}`], [`was ${rest}`, `were ${rest}`]] }
-  return [[one(v), v], [`has ${participle(v)}`, `have ${participle(v)}`], STEADY.has(v) ? [`does ${v}`, `do ${v}`] : [`is ${ing(v)}`, `are ${ing(v)}`]]
+  if (v.endsWith('+')) { const done = participle(v.slice(0, -1)); return [`has ${done}`, `have ${done}`] }
+  if (v === 'is' || v === 'was') return [v, v === 'is' ? 'are' : 'were']
+  return v.startsWith('has ') ? [v, `have ${v.slice(4)}`] : [one(v), v]
 }
 
-/** The verb that fits the subject, and three that would fit the other number. */
+/**
+ * The verb that fits the subject, and three that don't: the other number, and a
+ * broken form in each number ("has growing"). Two and two, whole and broken, so
+ * no choice is the odd one out and only the subject tells which it is.
+ */
 export function verbs(number: string, verb: string): { key: string; wrong: Wrong[] } {
-  const right = number === 's' ? 0 : 1, forms = tenses(verb)
-  return { key: forms[0][right], wrong: forms.map((f) => w(f[1 - right], right ? 'verb-singular' : 'verb-plural')) }
+  const right = number === 's' ? 0 : 1, forms = pair(verb), fault = right ? 'verb-singular' : 'verb-plural', has = ['has', 'have']
+  // What follows "has": "been painted" breaks into "being painted", and "is" into "being".
+  const base = verb.trim().replace(/\+$/, ''), be = /^(is|are|was|were)$/.test(base) || /^ha(s|ve) been\b/.test(base), rest = be ? base.replace(/^\S+( been)?/, '') : ''
+  const good = be ? 'been' : participle(base), odd = be ? 'being' : ing(base)
+  return {
+    key: forms[right],
+    wrong: [w(forms[1 - right], fault), w(`${has[right]} ${odd}${rest}`, 'verb-helper', `The number fits, but “${has[right]}” goes with “${good}”, not “${odd}”.`), w(`${has[1 - right]} ${odd}${rest}`, fault)],
+  }
 }
 
 export const D: readonly EnglishSkill[] = [
@@ -257,22 +261,22 @@ export const D: readonly EnglishSkill[] = [
       's|This |oasis|oases|oasises| feed| three villages.',
       's|One |axis|axes|axises| point| north.',
       's|Each |analysis|analyses|analysises| take| about a week.',
-      'l||physics|is|are|were|have been| the study of matter and motion.',
-      'l|The |news|was|were|are|have been| better than we expected.',
-      'l||mathematics|has|have|do have|have had| no Nobel Prize of its own.',
-      'l|Today’s |news|is|are|were|have been| about the weather.',
-      'l||gymnastics|takes|take|are taking|have taken| balance and nerve.',
-      'l||economics|looks|look|are looking|have looked| at the choices people make.',
+      'l||physics|is| the study of matter and motion.',
+      'l|The |news|was| better than we expected.',
+      'l||mathematics|have| no Nobel Prize of its own.',
+      'l|Today’s |news|is| about the weather.',
+      'l||gymnastics|take| balance and nerve.',
+      'l||economics|look| at the choices people make.',
     ],
     make: ([n, before, single, ...more]) => {
       if (n === 'l') {
-        const [v, x, y, z, rest] = more, noun = before ? single : cap(single)
+        const [verb, rest] = more, noun = before ? single : cap(single), v = verbs('s', verb)
         return {
-          text: gap(before, rest), ask: FITS, key: `${noun} ${v}`, why: `“${cap(single)}” ends in s but names one thing, so its verb is singular.`,
-          wrong: [x, y, z].map((o) => w(`${noun} ${o}`, 'verb-plural')),
+          text: gap(before, rest), ask: FITS, key: `${noun} ${v.key}`, why: `“${cap(single)}” ends in s but names one thing, so its verb is singular.`,
+          wrong: v.wrong.map((x) => ({ ...x, text: `${noun} ${x.text}` })),
         }
       }
-      const [many, odd, verb, rest] = more, [s, p] = tenses(verb)[0]
+      const [many, odd, verb, rest] = more, [s, p] = pair(verb)
       return {
         text: gap(before, rest), ask: FITS,
         ...(n === 'p' ? {

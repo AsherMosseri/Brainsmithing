@@ -28,6 +28,7 @@ export const FAULTS_1 = {
   'paren-run': ["The first sentence is over before the aside begins, so it needs its own period.", 'c10'],
   'dash-blur': ["The interruption has commas of its own, so commas around it don’t show where it ends.", 'c11'],
   'dash-whole': ["The interruption is a complete sentence, and commas alone can’t hold one inside another.", 'c11'],
+  'dash-place': ["The second dash comes too soon, and the last word of the interruption is left outside.", 'c11'],
   'dash-early': ["The words before it aren’t a complete thought yet, so a dash cuts in too soon.", 'b11'],
   'dash-run': ["With no mark, the last words run into the sentence they’re supposed to finish.", 'b11'],
   'adj-open': ["Each word describes the noun on its own, so a comma goes between them.", 'c13'],
@@ -48,12 +49,13 @@ export const FAULTS_1 = {
   'hyphen-missing': ["The words act as one idea in front of the noun, and nothing ties them together.", 'c19'],
   'hyphen-noun': ["The noun stays outside. A hyphen ties together only the words that describe it.", 'c19'],
   'hyphen-part': ["Only some of the words are tied together, and they work as one idea.", 'c19'],
-  'hyphen-ly': ["An -ly word already points to the next one, so it takes no hyphen.", 'c19'],
+  'hyphen-ly': ["An -ly adverb already points to the next word, so it takes no hyphen.", 'c19'],
   'hyphen-loose': ["No noun follows, so there’s nothing for these words to describe as one idea.", 'c19'],
   'apos-none': ["Letters were left out, and nothing marks the place.", 'c21'],
   'apos-place': ["The apostrophe isn’t where the letters dropped out.", 'c21'],
   'apos-false': ["No letters are missing here, and nothing is owned, so there’s no apostrophe.", 'c21'],
-  // Pronouns, plurals and possessives
+  // Agreement, pronouns, plurals and possessives
+  'verb-helper': ["After “has” or “have”, the verb takes a form like “been” or “grown”, not one in -ing.", 'g01'],
   'self-needed': ["Only the -self form works when a pronoun points back to the subject.", 'e05'],
   'self-number': ["The -self form has to match in number, and this one doesn’t.", 'e05'],
   'who-for-thing': ["“Who” goes back to people, and that’s a thing or a place.", 'e06'],
