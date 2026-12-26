@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan } from './helpers'
+import { headingOf, scan, unfold } from './helpers'
 import { EARLIER, give, giveRight, LANGS, PEOPLE, questionOf, SCIENCE, sittingOf, SUBJECTS, WORLD, wrongTo, type Subject } from './lessons-answers'
 
 // The Lessons page, and the plain subjects, Money and the rest, opened
@@ -45,7 +45,7 @@ test('not there on the first day, by address either', async ({ page }) => {
 test.describe('at phone size', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
 
-  test('Lessons lists the twenty under six headings, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
+  test('Lessons lists the twenty under six headings, and opens each; Today has one way in', async ({ page }) => {
     test.setTimeout(120_000)
     await afterASession(page, MONDAY(17))
     await expect(subject(page, 'Java')).toHaveCount(0)
@@ -53,7 +53,7 @@ test.describe('at phone size', () => {
     await lessons(page).click()
     await expect(page.locator('.jv-subject')).toHaveText(NAMES)
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Languages', 'Computers', 'Everyday life', 'The world', 'Science and engineering', 'Tests'])
-    for (const [screen, title] of [['java', 'Making a variable'], ['spanish', 'Hablo, comes, vive'], ...SUBJECTS.map((x) => [x.screen, x.bank.skills[0].title])]) await expect(page.locator(`#ls-${screen}-up`)).toHaveText(`Next: ${title}`)
+    for (const [screen, title] of [['java', 'Making a variable'], ['spanish', 'Hablo, comes, vive'], ...SUBJECTS.map((x) => [x.screen, x.bank.skills[0].title])]) { await expect(page.locator(`#ls-${screen}-is`)).toBeVisible(); await expect(page.locator(`#ls-${screen}-up`), title).toHaveCount(0) }
     for (const name of NAMES) {
       await subject(page, name).click()
       await expect(headingOf(page)).toHaveText(name)
@@ -137,10 +137,29 @@ test('all sixteen open with no network, judge an answer there, and carry on afte
   await context.setOffline(false)
 })
 
+test('a subject shows the part you’re on, and the rest unfolds and stays unfolded', async ({ page }) => {
+  await afterASession(page, MONDAY(17))
+  const x = SUBJECTS[0], [first, second] = x.bank.units, unit = (title: string) => page.locator('details.jv-unit', { has: page.getByRole('heading', { name: title, exact: true }) })
+  await open(page, x)
+  await expect(page.locator('details.jv-unit[open]')).toHaveCount(1)
+  await expect(unit(first.title)).toHaveAttribute('open')
+  await expect(page.getByText('not started')).toHaveCount(0)
+  await unit(second.title).locator('summary').focus()
+  await page.keyboard.press('Enter')
+  await expect(unit(second.title)).toHaveAttribute('open')
+  await scan(page, 'two units unfolded')
+  await unit(second.title).getByRole('button').first().click()
+  await expect(headingOf(page)).toHaveText(second.skills[0].title)
+  await page.getByRole('button', { name: /^Stop/ }).click()
+  await expect(headingOf(page)).toHaveText(x.name)
+  await expect(unit(second.title)).toHaveAttribute('open')
+})
+
 test('true or false needs how sure as well, and keys do what buttons do', async ({ page }) => {
   await afterASession(page, MONDAY(17))
   const x = SUBJECTS[1]
   await open(page, x)
+  await unfold(page)
   await page.getByRole('button', { name: /^As sure as you should be/ }).click()
   await page.getByRole('button', { name: /^Start the problems/ }).click()
   for (let i = 0; i < 6; i++) {
@@ -208,6 +227,7 @@ for (const c of [
       if (x.screen === 'sat') await expect(page.getByText('SAT is a trademark of the College Board, which isn’t connected with this page.')).toBeVisible()
       await look(x.name)
       for (const title of x.drawn) {
+        await unfold(page)
         await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
         await expect(headingOf(page)).toHaveText(title)
         await look(`${x.name}: ${title}`)

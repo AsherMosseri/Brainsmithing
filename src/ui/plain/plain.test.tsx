@@ -103,7 +103,7 @@ describe('the pages', () => {
       const html = draw(<Page />), text = words(html)
       sound(html, x.course.name)
       for (const u of x.bank.units) { expect(text).toContain(u.title); for (const s of u.skills) expect(text).toContain(s.title) }
-      expect(text.match(/not started/g)).toHaveLength(x.bank.skills.length)
+      expect(html.match(/<details/g)).toHaveLength(x.bank.units.length); expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1)
     }
   })
   it('Money says which year its numbers are for', () => { expect(words(draw(<Money />))).toContain('for 2026') })

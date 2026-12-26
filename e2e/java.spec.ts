@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan } from './helpers'
+import { headingOf, scan, unfold } from './helpers'
 import { isLong, keyAnswer } from '../src/gen/java/program.ts'
 import { answerRight, enterKey, questionOf, sittingOf } from './java-answers'
 
@@ -255,6 +255,7 @@ test.describe('on a phone', () => {
 /** A lesson by its title in the list, and on to its problems. */
 async function beginAt(page: Page, title: string) {
   await openJava(page)
+  await unfold(page)
   await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
   await expect(headingOf(page)).toHaveText(title)
   await page.getByRole('button', { name: /^Start the problems/ }).click()

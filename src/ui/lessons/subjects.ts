@@ -55,7 +55,8 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
 ]
 export const SUBJECTS: readonly Subject[] = GROUPS.flatMap((g) => g.of)
 
-export function saysNext(d: Derived, screen: keyof typeof TITLES): string {
+export function saysNext(d: Derived, screen: keyof typeof TITLES): string | null {
+  if (!TITLES[screen].some(({ id }) => d.marks[id] || d.cards[id])) return null
   const up = nextOf(TITLES[screen], d)
   if (!up) return 'You’ve been through every lesson.'
   return `${d.marks[up.id]?.started !== undefined ? 'Started' : 'Next'}: ${up.title}`

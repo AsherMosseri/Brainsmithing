@@ -78,7 +78,7 @@ describe('the page', () => {
     const html = draw(<Spanish />), text = words(html)
     sound(html, 'page')
     expect(text).toContain(`Next ${SKILLS[0].title} Open the lesson`); expect(text).toContain('This starts once a lesson is done.')
-    for (const u of UNITS) { expect(text).toContain(u.title); for (const s of u.skills) expect(text).toContain(`${s.title} not started`) }
+    for (const u of UNITS) { expect(text).toContain(u.title); for (const s of u.skills) expect(text).toContain(s.title) }
     expect(text).not.toMatch(LOUD)
   })
 })

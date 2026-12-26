@@ -63,7 +63,9 @@ describe('the page', () => {
     const html = draw(<Java />), text = words(html)
     sound(html, 'page')
     expect(text).toContain('Next Making a variable Open the lesson'); expect(text).toContain('This starts once a lesson is done.')
-    for (const u of UNITS) { expect(text).toContain(u.title); for (const s of u.skills) expect(text).toContain(`${s.title} not started`) }
+    for (const u of UNITS) { expect(text).toContain(u.title); for (const s of u.skills) expect(text).toContain(s.title) }
+    // Only the next lesson's unit is unfolded, and nothing says what hasn't been done.
+    expect(html.match(/<details[^>]* open=""/g)).toHaveLength(1); expect(text).not.toContain('not started')
     expect(text).not.toMatch(LOUD)
   })
 })
