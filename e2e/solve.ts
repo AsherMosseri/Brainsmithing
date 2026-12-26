@@ -38,6 +38,41 @@ function solveDividing(p: string): string | number | null {
   return null
 }
 
+/** The number code's digit for each consonant sound, by how a short word spells it. */
+const SOUNDS: [RegExp, string][] = [[/^(?:sh|ch|j|g(?=e$))/, '6'], [/^(?:ck|k|c|g)/, '7'], [/^(?:t|d)/, '1'], [/^n/, '2'], [/^m/, '3'], [/^r/, '4'], [/^l/, '5'], [/^(?:f|v|ph)/, '8'], [/^(?:p|b)/, '9'], [/^(?:s|z)/, '0']]
+function codeOf(word: string): string {
+  let left = word.replace(/(.)\1/g, '$1').replace(/c(?=[ei])/g, 's'), out = ''
+  while (left) {
+    const hit = SOUNDS.find(([re]) => re.test(left))
+    if (hit) out += hit[1]
+    left = left.slice(hit ? hit[0].exec(left)![0].length : 1)
+  }
+  return out
+}
+
+const EXACT = new Map([['inches feet', 12], ['centimeters meters', 100], ['ounces pounds', 16], ['meters kilometers', 1000], ['grams kilograms', 1000], ['minutes hours', 60]])
+/** Strand D's prompts, and those of strand E that ask for an exact number. A close answer, a weekday and a length of time come from what the app keeps. */
+function solveLate(p: string): string | number | null {
+  const at = (re: RegExp) => re.exec(p)?.slice(1)
+  // Powers of ten can be big, but every one asked for here is a whole number a double holds exactly.
+  const sum = (s: string) => Function(`return (${s.replace(/×/g, '*').replace(/÷/g, '/')})`)() as number
+  let m: string[] | undefined
+  if ((m = at(/^Is (\d+) × (\d+) equal to (\d+)\?$/)) || (m = at(/^Can (\d+) × (\d+) = (\d+) be right\?$/))) return Number(m[0]) * Number(m[1]) === Number(m[2]) ? 'yes' : 'no'
+  if ((m = at(/^Square root of ([\d.]+)$/))) return Math.sqrt(Number(m[0]))
+  if ((m = at(/^Cube root of ([\d.]+)$/))) return Math.cbrt(Number(m[0]))
+  if ((m = at(/^In the number code what number is (.+)\?$/))) return String(Number([...m[0].matchAll(/“([a-z]+)”/g)].map((w) => codeOf(w[1])).join('')))
+  if ((m = at(/^You have (\d+) and add (\d+) every year\./))) return Number(m[0]) / Number(m[1])
+  if ((m = at(/^(\d+) goes up by (\d+) every year for (\d+) years\./))) return Number(m[0]) + Number(m[1]) * Number(m[2])
+  if ((m = at(/^([\d.]+) a month\. How many dollars is that in (a year|\d+ months)\?$/))) return Number(m[0]) * (m[1] === 'a year' ? 12 : parseInt(m[1]))
+  if ((m = at(/^How many (\w+) is (\d+) (\w+)\?$/))) return EXACT.has(`${m[0]} ${m[2]}`) ? Number(m[1]) * EXACT.get(`${m[0]} ${m[2]}`)! : null
+  const q = p.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (s) => `**${[...s].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)).map((i) => (i === 10 ? '-' : i)).join('')}`)
+  const maths = /^[\d\s\-×÷*/().]+$/
+  if ((m = at(/^(.+) = [\d.]+ × 10ⁿ\. What is n\?$/))) { const left = /^(.+) = [\d.]+ × 10ⁿ/.exec(q)![1]; return maths.test(left) ? Math.floor(Math.log10(sum(left)) + 1e-9) : null }
+  if ((m = /^(.+) = \? × (10\*\*-?\d+)\. What number is the question mark\?$/.exec(q)?.slice(1))) return sum(`(${m[0]}) / (${m[1]})`)
+  if ((m = /^(?:Write (.+) as a plain number\.|How much is (.+)\?|(\d+\*\*[23]))$/.exec(q)?.slice(1))) { const s = m[0] ?? m[1] ?? m[2]; return maths.test(s) ? sum(s) : null }
+  return null
+}
+
 /** A math or mental-math question's answer as keys, from its prompt and its picture's words; null for anything else (FTC items). */
 export function solve(prompt: string, picture = ''): string | null {
   const math = solveMath(prompt, picture)
@@ -50,7 +85,7 @@ export function solve(prompt: string, picture = ''): string | null {
     return digitRoot(sum) === digitRoot(Number(check[2])) ? 'yes' : 'no'
   }
   const change = /^Change from (\d+) for ([\d.]+)$/.exec(p)
-  const dividing = solveDividing(p)
+  const dividing = solveDividing(p) ?? solveLate(p)
   let v: number
   if (typeof dividing === 'string') return dividing
   if (dividing !== null) v = dividing
@@ -59,10 +94,10 @@ export function solve(prompt: string, picture = ''): string | null {
   else if (/^Half of \d/.test(p)) v = Number(p.slice(8)) / 2
   else if (/^[\d\s+\-×*/().]+$/.test(p)) v = Function(`return (${p.replace(/×/g, '*')})`)() as number
   else return null
-  return String(Math.round(v * 10_000) / 10_000)
+  return (Math.round(v * 10_000) / 10_000).toFixed(4).replace(/\.?0+$/, '')
 }
 
-/** What the app keeps for a reload about the question on screen: its kind of answer, algebra's answer, the word a review or a spelling question asks for, a question's choices as they stand and the right one, a picture to mark, and what an answer to round comes to before it's rounded. */
+/** What the app keeps for a reload about the question on screen: its kind of answer, algebra's answer, a close answer's true value, a weekday's number from Sunday, a length of time as 4:35, the word a review or a spelling question asks for, a question's choices as they stand and the right one, a picture to mark, and what an answer to round comes to before it's rounded. */
 export interface Kept { kind: string; text?: string; options?: string[]; board?: Markable; raw?: string }
 /** Keys pressed one by one, or the button to click. */
 export type Giving = { keys: string[] } | { button: RegExp }
@@ -100,9 +135,9 @@ export function padTaps(answer: string): string[] | null {
   return tapsFor(answer)?.map((k) => { const key = mathKey(k, letters) ?? k; return key === 'out' ? 'Move right' : key === 'π' ? 'Pi' : NAMES.get(key) ?? key }) ?? null
 }
 
-/** The right answer. An algebra prompt can test an answer but not give one, and a question about a word, a sentence, a spelling, a fact or a passage is a matter of reading or knowing, so those come from what the app keeps. Null for FTC items. */
+/** The right answer. An algebra prompt can test an answer but not give one, a close answer has a range that only the app knows, the weekday and time tricks are longer to write again than they're worth, and a question about a word, a sentence, a spelling, a fact or a passage is a matter of reading or knowing, so those come from what the app keeps. Null for FTC items. */
 export const rightAnswer = (prompt: string, picture: string, kept: Kept | null): string | null =>
-  kept?.kind === 'math' || kept?.kind === 'choice' || kept?.kind === 'word' || kept?.kind === 'spell' ? kept.text! : solve(prompt, picture)
+  kept?.text !== undefined ? kept.text : solve(prompt, picture)
 
 /** Something to write for the task with this title: one of its own examples, as it would be typed. */
 export async function pieceFor(title: string): Promise<string> {

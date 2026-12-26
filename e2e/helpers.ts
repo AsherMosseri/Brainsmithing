@@ -40,11 +40,13 @@ export const keptFor = async (page: Page): Promise<Kept | null> => {
       const q = open.result.transaction('meta').objectStore('meta').get('session')
       q.onerror = () => reject(q.error)
       q.onsuccess = () => {
-        const p = (q.result as { view?: { served?: { problem: { prompt: string; answer: { kind: string; text?: string; options?: { text: string }[]; raw?: { n: bigint; s: number } }; diagram?: Kept['board'] } } } } | null)?.view?.served?.problem
+        const p = (q.result as { view?: { served?: { problem: { prompt: string; answer: { kind: string; text?: string; options?: { text: string }[]; raw?: { n: bigint; s: number }; value?: { n: bigint; s: number } | number }; diagram?: Kept['board'] } } } } | null)?.view?.served?.problem
         open.result.close()
         if (p?.prompt !== prompt) { resolve(null); return }
-        const { kind, text, options, raw } = p.answer
-        resolve({ kind, ...(kind === 'math' || kind === 'word' || kind === 'spell' ? { text } : {}), ...(kind === 'choice' ? { text, options: options!.map((o) => o.text) } : {}), ...(kind === 'spot' ? { board: p.diagram } : {}), ...(raw ? { raw: (Number(raw.n) / 10 ** raw.s).toFixed(raw.s) } : {}) })
+        const { kind, text, options, raw, value } = p.answer
+        // A weekday is its number, a length of time is 4:35, and any number close enough to the true one will do.
+        const late = kind === 'day' ? String(value) : kind === 'span' ? `${Math.floor(Number(value) / 60)}:${String(Number(value) % 60).padStart(2, '0')}` : kind === 'near' && typeof value === 'object' ? (Number(value.n) / 10 ** value.s).toFixed(value.s) : null
+        resolve({ kind, ...(kind === 'math' || kind === 'word' || kind === 'spell' ? { text } : late !== null ? { text: late } : {}), ...(kind === 'choice' ? { text, options: options!.map((o) => o.text) } : {}), ...(kind === 'spot' ? { board: p.diagram } : {}), ...(raw ? { raw: (Number(raw.n) / 10 ** raw.s).toFixed(raw.s) } : {}) })
       }
     }
   }), prompt)

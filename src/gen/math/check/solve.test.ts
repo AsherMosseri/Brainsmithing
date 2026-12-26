@@ -23,6 +23,7 @@ import '../../writing/load-now.ts'
 import { canGoOn } from '../../../subjects/writing/finish.ts'
 import { allFacts, makeFact } from '../../trivia/trivia.ts'
 import '../../trivia/load-now.ts'
+import { dayFrom, storedAs } from '../../answers.ts'
 import { makeItem, TECHNIQUES } from '../../mental/index.ts'
 import type { Tier } from '../../mental/types.ts'
 import { WORD_ANSWERS } from '../alg/expr.ts'
@@ -54,12 +55,13 @@ describe('the browser tests’ solver', () => {
     const options = a.kind === 'choice' ? a.options.map((o) => o.text) : null
     let raw = '', entry = EMPTY, spot: Spot | null = null
     for (const key of keys) {
-      const input: Context['input'] = a.kind === 'math' ? { letters: a.letters, inFraction: inFraction(entry) } : options ? { choices: options.length } : board ? 'spot' : a.kind === 'word' || a.kind === 'spell' ? 'word' : a.kind === 'frac' ? 'fraction' : a.kind === 'mixed' ? 'mixed' : 'keypad'
+      const input: Context['input'] = a.kind === 'math' ? { letters: a.letters, inFraction: inFraction(entry) } : options ? { choices: options.length } : board ? 'spot' : a.kind === 'word' || a.kind === 'spell' ? 'word' : a.kind === 'frac' ? 'fraction' : a.kind === 'mixed' || a.kind === 'span' || a.kind === 'day' ? a.kind : 'keypad'
       const act = actionFor({ key, target: body }, { single: true, input })
       if (act?.do === 'type') raw = press(raw, act.key)
       else if (act?.do === 'letter' && (a.kind === 'word' || a.kind === 'spell')) raw += act.key
       else if (act?.do === 'math' && a.kind === 'math') entry = pressMath(entry, act.key, a.letters)
       else if (act?.do === 'choose' && options) raw = options[act.n - 1]
+      else if (act?.do === 'day') raw = dayFrom(raw, act.key) ?? raw
       else if (act?.do === 'move' && board) spot = moved(board, spot, act.dx, act.dy)
       else throw new Error(`${key} does nothing on "${p.prompt}"`)
     }
@@ -67,13 +69,13 @@ describe('the browser tests’ solver', () => {
     if (a.kind === 'word' || a.kind === 'spell') return raw.trim() ? raw : null
     if (options) return options.includes(raw) ? raw : null
     if (board) return spot && spotText(board, spot)
-    return complete(raw) ? raw : null
+    return complete(raw) && (a.kind !== 'span' || raw.includes(':')) ? raw : null
   }
 
   it('gives a right answer from the keyboard to every kind of question a day can ask: a word, a spelling, a fact, a passage, English, math or mental math', { timeout: 60_000 }, () => {
     const kinds = new Set<string>(), words = new Set<string>()
     const tried = (p: Served['problem'], where: string) => {
-      const a = p.answer, kept: Kept = { kind: a.kind, ...(a.kind === 'math' || a.kind === 'word' || a.kind === 'spell' ? { text: a.text } : {}), ...(a.kind === 'choice' ? { text: a.text, options: a.options.map((o) => o.text) } : {}), ...(a.kind === 'spot' && markable(p.diagram) ? { board: p.diagram } : {}) }
+      const a = p.answer, kept: Kept = { kind: a.kind, ...(a.kind === 'math' || a.kind === 'word' || a.kind === 'spell' ? { text: a.text } : a.kind === 'near' || a.kind === 'span' ? { text: storedAs(a) } : a.kind === 'day' ? { text: String(a.value) } : {}), ...(a.kind === 'choice' ? { text: a.text, options: a.options.map((o) => o.text) } : {}), ...(a.kind === 'spot' && markable(p.diagram) ? { board: p.diagram } : {}) }
       const right = rightAnswer(p.prompt, wordsOf(p), kept)
       expect(right, `${where}: ${p.prompt}`).not.toBeNull()
       const how = giving(right!, kept)
@@ -95,7 +97,7 @@ describe('the browser tests’ solver', () => {
     for (const w of allFamilies().flatMap((f) => f.words)) tried(makeSpelling(w.id), w.id)
     for (const f of allFacts()) tried(makeFact(f.id, 3), f.id)
     for (const p of allPassages()) p.questions.forEach((_, q) => tried(makeReading(p.id, q, 3), `${p.id}#${q}`))
-    expect([...kinds].sort()).toEqual(['choice', 'frac', 'math', 'mixed', 'num', 'spell', 'spot', 'word', 'yesno'])
+    expect([...kinds].sort()).toEqual(['choice', 'day', 'frac', 'math', 'mixed', 'near', 'num', 'span', 'spell', 'spot', 'word', 'yesno'])
     expect([...words].sort()).toEqual(['all real numbers', 'every point on the line', 'no', 'no solution', 'undefined', 'yes'])
   })
 
