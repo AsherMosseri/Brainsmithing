@@ -25,4 +25,6 @@ export const S21: readonly MathGenerator[] = [
     when: 'Writing a rule for something that goes up and down, or around, in a steady time.',
     idea: 'Three numbers make the rule. The middle is halfway between the highest and the lowest. The number in front is how far it goes from there. The number inside turns one full round into `2π`. Cosine starts at the top, and sine starts at the middle, going up. So look at where it is when the clock starts.',
   }),
+  lateAll('ma.s21.15', 1, [25, 45, 65], [['read the arrow', 'from one point to another', 'how long'], ['combine two', 'its length, with a root', 'add from a picture'], ['from a length and a direction', 'which way it points', 'one long', 'two at once']]),
+  lateAll('ma.s21.16', 1, [25, 60, 60], [['multiply and add', 'a right angle or not'], ['make it a right angle', 'the angle between them'], ['from the lengths', 'sharp or wide', 'open it up', 'work done']]),
 ]

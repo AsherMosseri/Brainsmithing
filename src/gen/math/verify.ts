@@ -46,7 +46,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
     if (!GLYPHS.test(drawnOnly(s, raw))) err(`${what} has a character the fonts lack: ${s}`)
     if (/bracket/i.test(s)) err(`${what} says bracket, not parentheses: ${s}`)
   }
-  text(p.prompt, 'the prompt')
+  text(p.math ?? p.prompt, 'the prompt')
   if (p.math !== undefined && plainText(p.math) !== p.prompt) err('the prompt and its display don’t match')
   const story = storyParts(p), lines = story ? story.story.split(NUMBERED) : [], max = lines.length > 1 ? LINES_MAX : story ? STORY_MAX : 110
   if (p.prompt.length > max) err(`prompt is ${p.prompt.length} characters`)
