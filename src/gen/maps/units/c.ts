@@ -34,7 +34,7 @@ export const AFRICA: Unit = { title: 'Africa', skills: [
     id: 'map.west-africa', title: 'The coast of West Africa', region: 'west-africa', of: 'the coast of West Africa', ids: 'sn gm gw gn sl lr ci gh tg bj'.split(' '), way: ['across'], facts: 'ne names gambia liberia goldcoast own',
     idea: 'Follow the coast. It runs south first: Senegal, with the Gambia inside it, then Guinea-Bissau, Guinea and Sierra Leone. At Liberia it turns the corner and runs east: Côte d’Ivoire, Ghana, Togo, Benin. The last two are thin strips, side by side. The Gambia is the odd one. It’s a river and its two banks.',
     hint: 'Follow the coast: down to Liberia, then east.',
-    notes: ['Two with “Guinea” touch: Guinea-Bissau is the small one.', 'Liberia is the corner.', 'Togo is the thinner strip. Benin is wider at the top.'],
+    notes: ['Two with “Guinea” touch: Guinea-Bissau is the small one.', 'Togo is the thinner strip. Benin is wider at the top.'],
     items: `
 @order round-corner ne
 ? Sail along the south coast from the corner to the east. Put these in the order you pass them.
@@ -64,7 +64,7 @@ export const AFRICA: Unit = { title: 'Africa', skills: [
     id: 'map.central-africa', title: 'The middle of Africa', region: 'central-africa', of: 'the middle of Africa', ids: 'ng cm cf gq ga cg cd st rw bi'.split(' '), way: ['across'], facts: 'ne names congos nigeria own',
     idea: 'One giant fills the middle, the Democratic Republic of the Congo. The smaller Republic of the Congo is along its west side. Down the coast are Nigeria, Cameroon, tiny Equatorial Guinea and Gabon. The Central African Republic is on top of the two Congos. On the giant’s other side are two small ones, Rwanda above Burundi.',
     hint: 'Start with the giant, then go around it.',
-    notes: ['A river runs between the two Congos. The small one is next to Gabon.', 'Rwanda is above Burundi.', 'São Tomé and Príncipe is the pair of islands off Gabon.'],
+    notes: ['A river runs between the two Congos. The small one is next to Gabon.', 'São Tomé and Príncipe is the pair of islands off Gabon.'],
     items: `
 @sure two-capitals congos
 ? The capitals of the two Congos face each other across a river.

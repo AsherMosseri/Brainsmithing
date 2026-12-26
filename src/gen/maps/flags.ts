@@ -36,7 +36,7 @@ to|red, white|Red, with a white box in the top corner that has a short red cross
 fr|blue, white, red|Three upright bands. From the pole: blue, white, red.|Blue and red are the colors of Paris, and white was the king’s.
 it|green, white, red|Three upright bands. From the pole: green, white, red.|It’s France’s flag with green in place of blue.
 ie|green, white, orange|Three upright bands. From the pole: green, white, orange.|Green is at the pole. White stands for peace between green and orange.
-be|black, yellow, red|Three upright bands. From the pole: black, yellow, red.|It has Germany’s colors, standing up.
+be|black, yellow, red|Three upright bands. From the pole: black, yellow, red.|It has Germany’s colors, but standing up, with yellow in the middle.
 de|black, red, yellow|Three bands across. From the top: black, red, gold.|It’s black on top, then red, then gold.
 nl|red, white, blue|Three bands across. From the top: red, white, dark blue.|The blue is dark. It’s light on Luxembourg’s.
 lu|red, white, blue|Three bands across. From the top: red, white, light blue.|The blue is light. It’s dark on the Netherlands’.

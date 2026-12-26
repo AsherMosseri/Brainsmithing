@@ -74,7 +74,7 @@ export const ASIA: Unit = { title: 'Asia and the Pacific', skills: [
 = Uzbekistan
 = Kyrgyzstan
 - Tajikistan ~ Kyrgyzstan and Uzbekistan are in between.
-- Afghanistan ~ It’s farther south, past three of the others.
+- Afghanistan ~ Uzbekistan and Turkmenistan are in between.
 - Mongolia ~ They come very close, but Russia and China meet in between.
 > It’s the biggest country in the world with no coast on an ocean, and it touches five others.`,
   }),

@@ -109,7 +109,7 @@ describe('the places', () => {
     for (const id of ['kz', 'tm', 'az']) { expect(told(WORLD, id)).toContain('its only coast is on the Caspian'); expect(some.flatMap((p) => p.options.map((o) => o.text)).filter((t) => new RegExp(`^${WORLD.place(id).name} has (?:a|no) coast`).test(t))).toEqual([]) }
   })
   it('are named by no question where they’re argued over', () => {
-    const off = /\b(?:Crimea|Kosovo|Taiwan|Western Sahara|Palestin|West Bank|Gaza|Golan|Kashmir|Jerusalem|Northern Cyprus|Falkland|Malvinas|South China Sea|Gulf of (?:Mexico|America)|Persian Gulf|Arabian Gulf|Sea of Japan)/
+    const off = /\b(?:Crimea|Kosovo|Taiwan|Western Sahara|Palestin|West Bank|Gaza|Golan|Kashmir|Jerusalem|Northern Cyprus|Falkland|Malvinas|Essequibo|South China Sea|Gulf of (?:Mexico|America)|Persian Gulf|Arabian Gulf|Sea of Japan)/
     for (const p of some) expect(words(p), `${p.skill}/${p.maker}`).not.toMatch(off)
     // They’re on the maps all the same, with no number, no mark and no name.
     const drawn = new Set(Object.values(FILES).flatMap((f) => Object.keys(f.shapes)))
@@ -156,9 +156,36 @@ describe('the questions', () => {
   it('take what someone would type, and say something to what’s nearly it', () => {
     const say = (name: string, typed: string, capital = false) => { for (const { region, asked, land } of GROUPS) for (const id of asked) if (land.place(id).name === name) { const make = askAbout({ region, of: 'x', ids: asked, ...(region.startsWith('us-') ? { states: true } : {}) }).word![capital ? 1 : 0][1]; const skill = MAPS.skills.find((s) => s.example.scene.atlas?.t === 'map' && s.example.scene.atlas.region === region)!; expect(make).toBeTypeOf('function'); for (let i = 0; i < 900; i++) { const p = MAPS.problem(skill.id, 'word', i); if (p.maker === (capital ? 'capital' : 'name') && p.words[0] === (capital ? land.place(id).capital[0] : name)) return judge(p, { typed, picks: [] } as never) } } throw new Error(name) }
     for (const [name, typed] of [['Republic of the Congo', 'Republic of Congo'], ['Democratic Republic of the Congo', 'DR of Congo'], ['Ireland', 'Éire'], ['Iran', 'Persia'], ['Kyrgyzstan', 'Kyrgyz Republic'], ['Slovakia', 'Slovak Republic'], ['Syria', 'Syrian Arab Republic'], ['Burkina Faso', 'Burkina'], ['Moldova', 'Moldavia'], ['Saudi Arabia', 'KSA'], ['Hawaii', 'Hawaiʻi'], ['North Carolina', 'NC'], ['São Tomé and Príncipe', 'Sao Tome & Principe']] as const) expect(say(name, typed).v, typed).toBe('right')
-    for (const [name, typed] of [['Kuwait', 'Kuwait'], ['Guatemala', 'guatemala'], ['Panama', 'Panama'], ['Kazakhstan', 'Nur-Sultan'], ['Singapore', 'Singapore City'], ['Madagascar', 'Tananarive']] as const) expect(say(name, typed, true).v, typed).toBe('right')
-    for (const [name, typed, capital, tells] of [['United Kingdom', 'England', false, 'one part of it'], ['South Korea', 'Korea', false, 'two of those'], ['India', 'Delhi', true, 'New Delhi'], ['Malaysia', 'Putrajaya', true, 'another city'], ['Oklahoma', 'Oklahoma', true, 'whole name']] as const) { const got = say(name, typed, capital); expect(got.v, typed).toBe('miss'); expect('say' in got && String(got.say), typed).toContain(tells) }
-    for (const key of Object.keys(NUDGES)) expect(COUNTRY.has(key.split(' ')[0]) || STATE.has(key.split(' ')[0]), key).toBe(true)
+    for (const [name, typed] of [['Kazakhstan', 'Nur-Sultan'], ['Madagascar', 'Tananarive'], ['Ethiopia', 'Addis Abeba'], ['Costa Rica', 'san jose'], ['Colombia', 'Bogota'], ['Ukraine', 'Kiev']] as const) expect(say(name, typed, true).v, typed).toBe('right')
+    for (const [name, typed, capital, tells] of [['United Kingdom', 'England', false, 'one part of it'], ['South Korea', 'Korea', false, 'two of those'], ['India', 'Delhi', true, 'New Delhi'], ['Malaysia', 'Putrajaya', true, 'another city']] as const) { const got = say(name, typed, capital); expect(got.v, typed).toBe('miss'); expect('say' in got && String(got.say), typed).toContain(tells) }
+    for (const key of Object.keys(NUDGES)) expect(COUNTRY.has(key.split(' ')[0]), key).toBe(true)
+    expect(say('Indiana', 'Delhi', true)).not.toHaveProperty('say', expect.stringContaining('New Delhi'))
+  })
+  it('say of a state nothing that’s written about the country with its letters', () => {
+    expect(told(STATES_LAND, 'ma')).toBe('It touches Connecticut, New Hampshire, New York, Rhode Island and Vermont, and it has a coast.')
+    expect(told(WORLD, 'ma')).toContain('across from Spain')
+    const states = some.filter((p) => p.skill.startsWith('map.us-')).map(words)
+    expect(states.length).toBeGreaterThan(1000)
+    for (const w of states) expect(w).not.toMatch(/Africa|Spain|India\b|New Delhi|Red Sea|the Gulf\. It|peninsula, below Saudi/)
+  })
+  it('ask for no capital that’s in its country’s name, or has it', () => {
+    let n = 0
+    const list = (x: string) => ` ${x.normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}]+/gu, ' ').toLowerCase()} `
+    for (const p of some) for (const [, city, land] of p.maker === 'capital' ? [['', p.words[0], /capital of (?:the )?(.+)\?$/.exec(p.ask)![1]]] : p.maker === 'lines' ? p.options.flatMap((o) => { const m = /^(.+) is the capital of (?:the )?(.+)\.$/.exec(o.text); return m ? [m] : [] }) : []) {
+      n++; expect(list(land).includes(list(city)) || list(city).includes(list(land)), `${city}, ${land}`).toBe(false)
+    }
+    expect(n).toBeGreaterThan(1000)
+  })
+  it('don’t say twice whether a place has a coast', () => {
+    let n = 0
+    for (const p of some) if (p.maker === 'lines' && p.scene.atlas?.t === 'map') for (const o of p.options) if (/coast on the sea\.$/.test(o.text)) { n++; expect(((o.right ? p.why : o.why) ?? '').match(/\bcoast\b/g)?.length ?? 0, `${o.text} ${o.right ? p.why : o.why}`).toBeLessThan(2) }
+    expect(n).toBeGreaterThan(1000)
+  })
+  it('say where a place is in words that hold on every map', () => {
+    // A line comes up on the maps next door too, as the word on a wrong answer.
+    for (const s of MAPS.skills) { const a = s.example.scene.atlas; if (a?.t !== 'map' || a.region === 'world') continue
+      const asked = new Set((a.tags ?? []).map(([x]) => x)), land = a.region.startsWith('us-') ? STATE : COUNTRY, off = [...land.values()].filter((p) => !asked.has(p.id) && /\b(?:the map|one here|only one here)\b|(?<!pinched )in the middle,/.test(p.where))
+      for (const p of some) if (p.skill === s.id) for (const x of off) expect(words(p), `${s.id}: ${x.name}`).not.toContain(x.where) }
   })
   it('never say one place twice in four lines, so the wrong one could be any', () => {
     for (const s of MAPS.skills) for (const [i, [n]] of (s.bank.wrong ?? []).entries()) if (n === 'lines' && !s.id.startsWith('map.flag')) for (let k = 0; k < 200; k++) {

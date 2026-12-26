@@ -36,10 +36,10 @@ export const AMERICAS: Unit = { title: 'The Americas', skills: [
 > They share one, Hispaniola. In Haiti people speak Haitian Creole and French, and on the other side Spanish.`,
   }),
   regionSkill({
-    id: 'map.south-america', title: 'South America', region: 'south-america', of: 'South America', ids: 'co ve gy sr ec pe br bo py uy ar cl'.split(' '), way: ['across', 'down'], facts: 'ne names brazil bolivia ecuador suriname own',
+    id: 'map.south-america', title: 'South America', region: 'south-america', of: 'South America', ids: 'co ve gy sr ec pe br bo py uy ar cl'.split(' '), way: ['across', 'down'], facts: 'ne names brazil bolivia ecuador suriname guyana own',
     idea: 'Brazil fills the east, and nearly every other one touches it. Go around it from the top. Along the north coast are Colombia, Venezuela, Guyana and Suriname. Down the Pacific are Ecuador, Peru and Chile. Argentina is beside Chile, with small Uruguay in its corner by Brazil. Bolivia, and Paraguay below it, have no coast.',
     hint: 'Brazil first. Then go around it, from Colombia.',
-    notes: ['Only Chile and Ecuador don’t touch Brazil.', 'Bolivia is above Paraguay, and B comes before P.', 'The strip east of Suriname is French Guiana. It’s part of France, not a country.'],
+    notes: ['Only Chile and Ecuador don’t touch Brazil.', 'Bolivia is above Paraguay, and B comes before P.', 'The strip east of Suriname is French Guiana. It’s part of France, not a country.', 'Venezuela and Guyana are marked by a pin. Guyana runs the land west of the Essequibo River. Venezuela claims it, and the World Court has the case.'],
     items: `
 @all skip-brazil ne
 ? Which of these don’t touch Brazil?
@@ -48,7 +48,7 @@ export const AMERICAS: Unit = { title: 'The Americas', skills: [
 - Uruguay ~ It’s in the corner right below it.
 - Peru ~ They share a long border in the rain forest.
 - Suriname ~ It’s right above it.
-> Twelve countries, and nine of them touch Brazil. These two are cut off by Peru, Bolivia and Argentina.
+> Twelve countries, and nine of them touch Brazil. Colombia and Peru are between Ecuador and Brazil. Peru, Bolivia and Argentina are between Chile and Brazil.
 @sure bolivia-coast bolivia
 ? Bolivia once had a coast on the Pacific.
 = true

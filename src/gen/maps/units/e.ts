@@ -87,7 +87,7 @@ The Mississippi River runs down the middle of the country.
 = Ohio
 = Minnesota
 - Iowa ~ Its big water is two rivers, one on each side.
-- Missouri ~ It’s two states south of the nearest one.
+- Missouri ~ Illinois is between it and Lake Michigan.
 > Indiana’s is short, at the foot of Lake Michigan. Minnesota has Lake Superior.
 @sure two-pieces census lakes
 ? Michigan is in two pieces, and the upper one touches Wisconsin.
@@ -98,7 +98,7 @@ The Mississippi River runs down the middle of the country.
     id: 'map.us-west', title: 'The West', region: 'us-west', of: 'the western United States', ids: 'wa or ca nv id mt wy ut co az nm ak hi'.split(' '), states: true, way: ['across', 'down'], facts: 'census fourcorners alaska hawaii own',
     idea: 'Four states meet at one point, the Four Corners. Utah and Colorado are on top, Arizona and New Mexico below. Wyoming sits on top of Colorado, and Montana on top of Wyoming. Idaho has the chimney. Nevada is between Utah and California. Up the Pacific are California, Oregon and Washington. Alaska and Hawaii are in boxes.',
     hint: 'Start at the Four Corners and work outward.',
-    notes: ['Colorado and Wyoming look like plain rectangles. Utah has a notch.', 'Montana is wide, and Idaho’s chimney runs up its west side.', 'Alaska and Hawaii are far from here. Alaska is really about three times as wide and as tall as it’s drawn.'],
+    notes: ['Colorado and Wyoming look like plain rectangles. Utah has a notch.', 'Montana is wide, and Idaho’s chimney runs up its west side.', 'Alaska and Hawaii are far from the rest. Alaska is really about three times as wide and as tall as it’s drawn.'],
     items: `
 @all corners fourcorners
 ? Which states meet at the Four Corners?

@@ -49,12 +49,13 @@ Natural Earth draws who runs a place, which isn't always who claims it. The page
 - **Not asked:** Crimea, Kosovo, Northern Cyprus, Somaliland, Western Sahara, Palestine and Taiwan. They're on the maps in the same color as everything else.
 - **Named once, in a note, where someone looking at the map would wonder.** Each note says who runs the place and who claims it, or how many call it a country, in as few words as will do, and each rests on a page in `data/lessons/maps.json`. No question names them.
 - **Two places aren't drawn as the atlas has them.** It has Crimea as a piece of Russia, and the script gives it to nobody. It has Western Sahara cut at the sand wall, with the coast joined to Morocco. The script draws it whole, up to the 27°40' line, as most maps do, and the note says that Morocco runs most of it.
-- **A pin and not stripes** for 15 countries whose drawn outline isn't all they claim or all the world agrees on: Ukraine, Russia, Serbia, Moldova, Cyprus, Georgia, Armenia, Azerbaijan, Israel, Syria, India, Pakistan, China, Morocco and Somalia. The pin is in a place nobody disputes.
+- **A pin and not stripes** for 17 countries whose drawn outline isn't all they claim or all the world agrees on: Ukraine, Russia, Serbia, Moldova, Cyprus, Georgia, Armenia, Azerbaijan, Israel, Syria, India, Pakistan, China, Morocco, Somalia, Venezuela and Guyana. The pin is in a place nobody disputes.
 - **No border that hangs on a dispute.** Pakistan and China touch only through Kashmir, so no question says whether they do. India and China touch whoever is right, so that's fair to ask. The list is `UNSURE` in `src/gen/maps/places.ts`, with a few that are too short or too far from home: Botswana and Zambia meet for 135 meters, and France meets the Netherlands on Saint Martin. Two with only a bridge between them, like Malaysia and Singapore, are in it too. For the states it's `UNSURE_STATES`: two pairs that meet at a corner, and three whose border is all on the water, like New York and Rhode Island. A country or a state with a border like that is never said to touch "these and no more".
 - **No capital where there's more than one, a move under way, or a dispute:** Benin, Bolivia, Burundi, Côte d'Ivoire, Cyprus, Equatorial Guinea, Eswatini, Indonesia, Israel, the Netherlands, South Africa, Sri Lanka, Switzerland, Tanzania and Yemen. The table in the lesson still says something for each.
+- **No capital that has its country's name in it, or is in it:** "What's the capital of Djibouti?" answers itself. Neither Kuwait City, Panama City, Bissau nor Oklahoma City is asked, or used in "which line is wrong".
 - **Names** are the ones countries ask for in English, by the UN's list, in their short form. Older and other ones count when they're typed: Burma, Ivory Coast, Turkey, Swaziland, DR Congo.
 - **No names of waters that are fought over** in a question. The water between Iran and Arabia is "the Gulf", and a note says what else it's called.
-- **Typed names and capitals** count by any usual name, by a state's two letters, and in the form the UN lists. `NUDGES` in `places.ts` has a line for what's close: "England", "Korea", "Delhi".
+- **Typed names and capitals** count by any usual name, by a state's two letters, and in the form the UN lists. `NUDGES` in `places.ts` has a line for what's close: "England", "Korea", "Delhi". It's for countries only.
 
 ## Easy to get wrong
 
@@ -63,7 +64,8 @@ Natural Earth draws who runs a place, which isn't always who claims it. The page
 - **`country.json` in the flags package** isn't used. Capitals were written by hand and held against two lists.
 - **The line between Europe and Asia** is a custom. The world map cuts Russia at the Urals and puts Türkiye, Georgia, Armenia, Azerbaijan, Cyprus and Kazakhstan with Asia. No question asks which continent any of those is on.
 - **The Caspian and the Great Lakes** aren't the sea. Michigan has "no coast on the sea", and its lesson says why. Of Kazakhstan, Turkmenistan and Azerbaijan nothing asks about a coast, and what's said of them is that their only coast is on the Caspian.
-- **Illinois and Idaho** have the two letters of Israel and Indonesia. Anything looked up by letters has to know which it is.
+- **States share their two letters with countries:** Massachusetts has Morocco's, Indiana India's, Illinois Israel's. Anything looked up by letters has to know which it is, and a test reads what's said of the states for it.
+- **A place's line** (`places.ts`) is also said on the maps next door, of a wrong answer. So it can't say "here", "the middle of the map" or which edge something runs off, unless it's only ever said on its own map.
 - **Hairlines on a flag.** The sun on Argentina's has a face drawn in brown, and on Uruguay's in black. They're in brackets in `flags.ts`, and no question turns on them.
 - **Mexico's northwest** is off its map. A window that held it would make the eleven others a fifth smaller.
 - **An idea is 60 words at most,** and a note 30. What doesn't fit goes in a note, or isn't needed.

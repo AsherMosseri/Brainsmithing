@@ -37,7 +37,7 @@ fr|France||Paris|It has six sides, more or less, with the Atlantic on one and th
 be|Belgium||Brussels|It’s between France and the Netherlands, with a short coast on the North Sea.
 nl|*Netherlands|Holland, Kingdom of the Netherlands||It’s the low corner where Belgium, Germany and the North Sea meet.
 lu|Luxembourg||Luxembourg, Luxembourg City|It’s the tiny one wedged in where Belgium, France and Germany meet.
-de|Germany||Berlin|It’s in the middle, and touches nine countries, from Denmark down to Switzerland.
+de|Germany||Berlin|It’s in the middle of Europe, and touches nine countries, from Denmark down to Switzerland.
 ch|Switzerland|||It’s the small one with no coast between France, Germany, Italy and Austria.
 es|Spain||Madrid|It fills most of the square corner of Europe south of France.
 pt|Portugal||Lisbon|It’s the strip along the Atlantic side of Spain, the only country it touches.
@@ -50,14 +50,14 @@ hu|Hungary||Budapest|It’s in the middle of seven countries, below Slovakia and
 pl|Poland||Warsaw|It’s the big square one between Germany and Belarus, on the Baltic Sea.
 by|Belarus|Byelorussia|Minsk|It’s the one with no coast between Poland and Russia, north of Ukraine.
 ua|Ukraine||Kyiv, Kiev|It’s the big one north of the Black Sea, between Poland and Russia.
-ru|Russia|Russian Federation|Moscow|It runs from the Baltic Sea off the east side of the map, all the way to the Pacific.
+ru|Russia|Russian Federation|Moscow|It’s the biggest country in the world, from the Baltic Sea all the way to the Pacific.
 hr|Croatia||Zagreb|It’s bent like a boomerang around Bosnia and Herzegovina, with a long coast.
 ba|Bosnia and Herzegovina|Bosnia, Bosnia & Herzegovina, Bosnia Herzegovina, Bosnia-Hercegovina, Bosnia and Hercegovina|Sarajevo|It’s the one shaped like a heart in the bend of Croatia.
 rs|Serbia||Belgrade|It has no coast, and lies between Romania and Bosnia and Herzegovina, south of Hungary.
 me|Montenegro||Podgorica|It’s the small one on the coast between Bosnia and Herzegovina and Albania.
 al|Albania||Tirana|It’s on the coast north of Greece, across from the heel of Italy’s boot.
 mk|North Macedonia|Macedonia, Republic of North Macedonia|Skopje|It’s the small one with no coast right above Greece, between Albania and Bulgaria.
-gr|Greece||Athens|It’s the southern end, broken into hundreds of islands.
+gr|Greece||Athens|It’s the ragged southeast end of Europe, with hundreds of islands.
 bg|Bulgaria||Sofia|It’s on the Black Sea, below Romania and above Greece.
 ro|Romania||Bucharest|It’s the big round one on the Black Sea, above Bulgaria.
 md|Moldova|Republic of Moldova, Moldavia|Chișinău, Chisinau, Kishinev|It’s the slim one squeezed between Romania and Ukraine.
@@ -91,7 +91,7 @@ np|Nepal||Kathmandu, Katmandu|It’s the slanted strip along the Himalaya, betwe
 bt|Bhutan||Thimphu, Thimbu|It’s the small one in the Himalaya east of Nepal, between India and China.
 bd|Bangladesh||Dhaka, Dacca|It’s at the top of the Bay of Bengal, with India around nearly all of it.
 lk|Sri Lanka|Ceylon||It’s the island like a teardrop off the southern tip of India.
-cn|China|People’s Republic of China, PRC|Beijing, Peking|It fills the middle of the map, with Mongolia above it and Vietnam below.
+cn|China|People’s Republic of China, PRC|Beijing, Peking|It’s the giant with Mongolia above it and Vietnam below.
 mn|Mongolia||Ulaanbaatar, Ulan Bator|It’s the big one with no coast between Russia and China.
 kp|North Korea|DPRK, Democratic People’s Republic of Korea|Pyongyang|It’s the top half of the peninsula that hangs down from China toward Japan.
 kr|South Korea|Republic of Korea, ROK|Seoul|It’s the bottom half of the peninsula between China and Japan.
@@ -99,8 +99,8 @@ jp|Japan||Tokyo|It’s the curve of islands off the east side of Asia.
 vn|Vietnam|Viet Nam|Hanoi|It’s the long S down the coast, from China to the southern tip.
 la|Laos|Lao PDR, Lao People’s Democratic Republic|Vientiane|It’s the one with no coast between Vietnam and Thailand.
 kh|Cambodia|Kampuchea|Phnom Penh|It’s the round one tucked between Thailand and the south of Vietnam.
-th|Thailand|Siam|Bangkok|It’s in the middle, with a long tail that runs down toward Malaysia.
-mm|Myanmar|Burma|Naypyidaw, Nay Pyi Taw, Naypyitaw|It’s the most western one here, between Bangladesh and Thailand.
+th|Thailand|Siam|Bangkok|It’s between Myanmar and Cambodia, with a long tail that runs down toward Malaysia.
+mm|Myanmar|Burma|Naypyidaw, Nay Pyi Taw, Naypyitaw|It’s between Bangladesh and Thailand, with a long coast on the Bay of Bengal.
 my|Malaysia||Kuala Lumpur|It’s in two pieces: the end of the mainland’s long tail, and the north side of Borneo.
 sg|Singapore||Singapore, Singapore City|It’s the dot at the very tip of the mainland, right below Malaysia.
 bn|Brunei|Brunei Darussalam|Bandar Seri Begawan|It’s the small one on the north coast of Borneo, with Malaysia around it.
@@ -123,15 +123,15 @@ ml|Mali||Bamako|It’s shaped a bit like a butterfly, with no coast, just below 
 bf|Burkina Faso|Upper Volta, Burkina|Ouagadougou|It’s tucked in under the bend of Mali, above Ghana.
 ne|Niger||Niamey|It’s the one with no coast below Algeria and Libya, and above Nigeria.
 td|Chad||N’Djamena, NDjamena|It’s right below Libya, between Niger and Sudan.
-sn|Senegal||Dakar|It’s the most western bit of the mainland, and it wraps around the Gambia.
+sn|Senegal||Dakar|It’s the most western bit of Africa’s mainland, and it wraps around the Gambia.
 gm|*Gambia||Banjul|It’s the finger along a river, with Senegal on every side but the sea.
 gw|Guinea-Bissau||Bissau|It’s the small one on the coast between Senegal and Guinea.
 gn|Guinea||Conakry|It curves like a hook around the top of Sierra Leone.
 sl|Sierra Leone||Freetown|It’s the round one on the coast between Guinea and Liberia.
 lr|Liberia||Monrovia|It’s on the corner where the coast turns east, between Sierra Leone and Côte d’Ivoire.
-ci|Côte d’Ivoire|Cote d’Ivoire, Ivory Coast, Cote d Ivoire||It’s the big square one on the south coast, between Liberia and Ghana.
-gh|Ghana||Accra|It’s on the south coast, between Côte d’Ivoire and Togo.
-tg|Togo||Lomé, Lome|It’s the thinnest strip on the south coast, between Ghana and Benin.
+ci|Côte d’Ivoire|Cote d’Ivoire, Ivory Coast, Cote d Ivoire||It’s the big square one on the south coast of West Africa, between Liberia and Ghana.
+gh|Ghana||Accra|It’s on the south coast of West Africa, between Côte d’Ivoire and Togo.
+tg|Togo||Lomé, Lome|It’s the thinnest strip on the south coast of West Africa, between Ghana and Benin.
 bj|Benin|Dahomey||It’s the strip next to Nigeria, wider at the top, east of Togo.
 ng|Nigeria||Abuja|It’s in the corner of the Gulf of Guinea, west of Cameroon.
 cm|Cameroon||Yaoundé, Yaounde|It’s the triangle in the bend of the coast, east of Nigeria.
@@ -139,7 +139,7 @@ cf|*Central African Republic|CAR|Bangui|It’s just what its name says, with no 
 gq|Equatorial Guinea|||It’s the tiny square between Cameroon and Gabon, and an island besides.
 ga|Gabon||Libreville|It’s on the equator and the coast, west of the Republic of the Congo.
 cg|*Republic of the Congo|Congo, Congo-Brazzaville, Congo Republic, Republic of Congo|Brazzaville|It’s the smaller of the two Congos, the one next to Gabon.
-cd|*Democratic Republic of the Congo|DRC, DR Congo, Congo-Kinshasa, Zaire, Democratic Republic of Congo, DR of Congo, DR of the Congo|Kinshasa|It’s the giant in the middle, with one thin arm out to the Atlantic.
+cd|*Democratic Republic of the Congo|DRC, DR Congo, Congo-Kinshasa, Zaire, Democratic Republic of Congo, DR of Congo, DR of the Congo|Kinshasa|It’s the giant in the middle of Africa, with one thin arm out to the Atlantic.
 st|São Tomé and Príncipe|Sao Tome and Principe, São Tomé, Sao Tome, Sao Tome & Principe, São Tomé & Príncipe|São Tomé, Sao Tome|It’s the pair of tiny islands in the Gulf of Guinea, west of Gabon.
 rw|Rwanda||Kigali|It’s the upper one of the two small ones on the east side of the big Congo.
 bi|Burundi|||It’s the lower one of the two small ones on the east side of the big Congo.
@@ -175,7 +175,7 @@ cu|Cuba||Havana|It’s the longest island, south of Florida.
 jm|Jamaica||Kingston|It’s the small island right below the east end of Cuba.
 ht|Haiti||Port-au-Prince|It’s the western third of the island east of Cuba.
 do|*Dominican Republic||Santo Domingo|It’s the eastern two thirds of the island it shares with Haiti.
-co|Colombia||Bogotá, Bogota|It’s the corner by Panama, and the only one here on both the Pacific and the Caribbean.
+co|Colombia||Bogotá, Bogota|It’s the corner of South America by Panama, with a coast on both the Pacific and the Caribbean.
 ve|Venezuela||Caracas|It’s in the middle of the north coast, between Colombia and Guyana.
 gy|Guyana||Georgetown|It’s on the north coast between Venezuela and Suriname.
 sr|Suriname|Surinam|Paramaribo|It’s the small one on the north coast just east of Guyana.
@@ -234,13 +234,13 @@ or|Oregon|Salem|It’s on the Pacific between Washington and California.
 ca|California|Sacramento|It’s the long bent one down the Pacific, as far as Mexico.
 nv|Nevada|Carson City|It’s the one with a point at the bottom, right beside California.
 id|Idaho|Boise|It has a tall thin chimney that reaches up to Canada, east of Washington and Oregon.
-mt|Montana|Helena|It’s the wide one along the Canadian border, east of the chimney.
+mt|Montana|Helena|It’s the wide one along the Canadian border, east of Idaho’s chimney.
 wy|Wyoming|Cheyenne|It’s a plain rectangle, right below Montana.
 ut|Utah|Salt Lake City|It’s a rectangle with a notch out of its top right corner, east of Nevada.
 co|Colorado|Denver|It’s a plain rectangle, right below Wyoming, with Utah on its west side.
 az|Arizona|Phoenix|It’s right below Utah, between California and New Mexico.
 nm|New Mexico|Santa Fe|It’s right below Colorado, between Arizona and Texas.
-ak|Alaska|Juneau|It’s far up past Canada. Here it’s in a box, at about a third of its size.
+ak|Alaska|Juneau|It’s far up past Canada. Here it’s in a box, about a third as wide and as tall as it should be.
 hi|Hawaii|Honolulu|It’s the row of islands far out in the Pacific. Here it’s in a box.`
 
 const split = (s: string) => s.split(', ').filter(Boolean)
@@ -249,7 +249,7 @@ const byId = (list: readonly Place[]): ReadonlyMap<string, Place> => new Map(lis
 export const COUNTRY = byId(rows(COUNTRIES).map(([id, name, also, capital, where]) => { const plain = name.replace('*', ''); return { id, name: plain, said: name.replace('*', 'the '), also: split(also), capital: id === 'us' ? ['Washington, D.C.', 'Washington DC', 'Washington'] : split(capital), where } }))
 export const STATE = byId(rows(STATES).map(([id, name, capital, where]) => ({ id, name, said: name, also: [id.toUpperCase(), ...(id === 'hi' ? ['Hawaiʻi'] : [])], capital: split(capital), where })))
 
-/** What someone may well type that's close, or only a part, and what's said to it: under a place's letters for its name, and with "capital" after them for that. */
+/** What someone may well type that's close, or only a part, and what's said to it: under a country's letters for its name, and with "capital" after them for that. Never looked up for a state: Indiana has India's letters. */
 export const NUDGES: Readonly<Record<string, readonly (readonly [typed: string, say: string])[]>> = {
   gb: ['England', 'Scotland', 'Wales', 'Northern Ireland'].map((x) => [x, `${x} is one part of it. Type the name of the whole country.`]),
   kp: [['Korea', 'There are two of those. Say which.']], kr: [['Korea', 'There are two of those. Say which.']],
@@ -258,7 +258,6 @@ export const NUDGES: Readonly<Record<string, readonly (readonly [typed: string, 
   do: [['Hispaniola', 'That’s the whole island. Two countries share it.']], ht: [['Hispaniola', 'That’s the whole island. Two countries share it.']],
   'in capital': [['Delhi', 'Close. The capital is the part of it called New Delhi.']],
   'my capital': [['Putrajaya', 'Many government offices are there, but the capital is another city.']],
-  'mx capital': [['Mexico', 'Nearly. Type the whole name of the city.']], 'ok capital': [['Oklahoma', 'Nearly. Type the whole name of the city.']],
   'mm capital': ['Yangon', 'Rangoon'].map((x) => [x, 'It used to be the capital, and it’s still the biggest city.']),
 }
 

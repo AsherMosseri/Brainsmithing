@@ -41,7 +41,7 @@ export const STATE_REGIONS = {
   'us-west': { box: [-62, 5, 470, 612], asked: 'wa or ca nv id mt wy ut co az nm ak hi'.split(' ') },
 } as const
 
-/** Boxes around Alaska and Hawaii, on the same atlas: they're drawn away from their place, and Alaska at about a third of the size. */
+/** Boxes around Alaska and Hawaii, on the same atlas: they're drawn away from their place, and Alaska about a third as wide and as tall as it should be. */
 export const INSETS: Readonly<Record<string, readonly [number, number, number, number]>> = { ak: [-60, 459, 208, 610], hi: [211, 520, 338, 610] }
 /** The lakes big enough to be taken for a sea, or missed: by their names in Natural Earth's list. The Caspian isn't in it, since no country's shape there covers it. */
 export const LAKES = ['Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie', 'Lake Ontario', 'Lake Saint Clair', 'Lake Victoria', 'Lake Tanganyika', 'Lake Malawi', 'Lake Turkana', 'Lake Albert', 'Lake Ladoga', 'Lake Onega', 'Vänern', 'IJsselmeer', 'Lake Baikal', 'Lake Balkhash', 'North Aral Sea', 'South Aral Sea', 'Lago Titicaca', 'Lago de Nicaragua']
@@ -53,7 +53,7 @@ export const LAKES = ['Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie
  */
 export const PINS: Readonly<Record<string, readonly [number, number]>> = {
   ua: [30.5, 50.4], ru: [37.6, 55.7], rs: [20.5, 44.4], md: [28.6, 47.2], cy: [33, 34.8], ge: [44.8, 41.7], am: [44.5, 40.3], az: [49, 40.4], il: [34.9, 32], sy: [37.2, 35.3],
-  in: [77, 23], pk: [68.5, 28], cn: [110, 32], ma: [-6.3, 32.3], so: [45, 3],
+  in: [77, 23], pk: [68.5, 28], cn: [110, 32], ma: [-6.3, 32.3], so: [45, 3], ve: [-65.5, 7], gy: [-58.25, 5.5],
 }
 
 const list = (s: string) => s.split(' ')
