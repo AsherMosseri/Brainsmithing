@@ -7,13 +7,15 @@
 
 import { dec, show } from '../gen/dec.ts'
 import { frac, showFrac, toDec } from '../gen/frac.ts'
-import { chanceKit, figures, netKit, plotKit } from './late.ts'
+import { chanceKit, figures, netKit, plotKit, turnKit } from './late.ts'
 import { curveCrossings, meetings, pointsOn } from './plane.ts'
 import type { At, Chart, Circle, Combined, Diagram, End, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
 
 export const tickValue = (d: NumberLine, at: number) => frac(at * d.tick[0], d.tick[1])
 /** The number written under a tick. */
 export const tickText = (d: NumberLine, at: number): string => (d.decimal ? show(toDec(tickValue(d, at))) : showFrac(tickValue(d, at)))
+/** So many parts of π, `per` of them to one: "3π/2", "−π", "0". */
+export const piText = (n: number, per: number): string => { const { p, q } = frac(n, per), k = p < 0n ? -p : p; return p === 0n ? '0' : `${p < 0n ? '−' : ''}${k === 1n ? '' : k}π${q === 1n ? '' : `/${q}`}` }
 export const whole = (n: number): string => show(dec(n))
 
 const list = (xs: readonly string[]): string => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`)
@@ -50,12 +52,12 @@ function where(x: number, y: number): string {
   return !across && !up ? 'at the origin' : !up ? `${across}, level with it` : !across ? `${up} from the origin, straight ${y > 0 ? 'above' : 'below'} it` : `${across} and ${up}`
 }
 function grid(d: Grid): string {
-  const [wx, wy] = d.worth ?? [1, 1], out = [`A coordinate grid. Each square is ${whole(wx)} across and ${whole(wy)} up.`]
-  out.push(`It runs from ${whole(d.x[0] * wx)} to ${whole(d.x[1] * wx)} across and from ${whole(d.y[0] * wy)} to ${whole(d.y[1] * wy)} up.`)
+  const [wx, wy] = d.worth ?? [1, 1], out = [`A coordinate grid. Each square is ${d.pi ? piText(1, d.pi) : whole(wx)} across and ${whole(wy)} up.`], along = (x: number) => (d.pi ? piText(x, d.pi) : whole(x * wx))
+  out.push(`It runs from ${along(d.x[0])} to ${along(d.x[1])} across and from ${whole(d.y[0] * wy)} to ${whole(d.y[1] * wy)} up.`)
   if (d.axes) out.push(`The axis across is named ${d.axes[0]} and the axis up is named ${d.axes[1]}.`)
   if (d.through) out.push('A straight line starts at the origin.')
   for (const p of d.points ?? []) out.push(`${!p.name && d.axes && d.points!.length > 1 ? 'A point' : named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
-  return [...out, ...(d.shapes ? figures().shapeWords(d) : []), ...graphs(d), ...(d.plots ? plotKit().words(d, place) : [])].join(' ')
+  return [...out, ...(d.shapes ? figures().shapeWords(d) : []), ...graphs(d), ...(d.plots ? plotKit().words(d, place) : []), ...(d.waves || d.conics || d.arrows ? turnKit().words(d, place) : [])].join(' ')
 }
 
 const place = ([x, y]: At) => where(x, y)
@@ -194,6 +196,7 @@ export function say(d: Diagram): string {
     case 'table': return `A table. ${d.rows.map((r) => `The ${r.name} row: ${r.cells.join(', ')}.`).join(' ')}`
     case 'figure': return figures().figureWords(d)
     case 'synthetic': return plotKit().layoutWords(d)
+    case 'turn': case 'polar': return turnKit().turnWords(d)
     case 'net': return netKit().words(d)
     default: return chanceKit().words(d)
   }

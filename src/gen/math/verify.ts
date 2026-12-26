@@ -167,12 +167,12 @@ function verifyOne(p: Problem, d: Diagram, wide = WIDTH): string[] {
   if (BROKEN.test(words) || !GLYPHS.test(words)) err(`its words are malformed: ${words}`)
   if (words.length > (d.kind === 'grid' && (d.curve || d.plots) && d.lines ? 760 : 540)) err(`its words are ${words.length} characters`)
   // The scale's own numbers are counted in the words, not listed.
-  const scaled = d.kind === 'grid' || d.kind === 'protractor' || d.kind === 'chart' || d.kind === 'scatter'
+  const scaled = d.kind === 'grid' || d.kind === 'polar' || d.kind === 'protractor' || d.kind === 'chart' || d.kind === 'scatter'
   for (const m of pic.marks) {
     if (m.t !== 'text') continue
     if (m.size < SMALL) err(`"${m.text}" is too small`)
     if (!GLYPHS.test(m.text)) err(`"${m.text}" has a character the fonts lack`)
-    if (!(scaled && /^−?[\d,.]+$/.test(m.text)) && m.text !== 'x' && m.text !== 'y' && !m.text.split(': ').every((x) => words.includes(x))) err(`"${m.text}" isn't in its words`)
+    if (!(scaled && /^−?[\d,.]*(?:π(?:\/\d+)?)?$/.test(m.text)) && m.text !== 'x' && m.text !== 'y' && !m.text.split(': ').every((x) => words.includes(x))) err(`"${m.text}" isn't in its words`)
   }
   return errs
 }

@@ -41,6 +41,8 @@ export interface Grid {
   /** Squares between the numbers along an axis. */
   every?: [number, number]
   points?: { x: number; y: number; name?: string }[]
+  /** The axis across is counted in π: so many squares to one π, in place of `worth`. */
+  pi?: number
   /** Names for its axes in place of x and y: the complex plane's are Re and Im. */
   axes?: [string, string]
   /** Numbers along the grid's edges in place of its axes, as when there's a graph on it: points can sit anywhere. */
@@ -55,6 +57,12 @@ export interface Grid {
   curve?: { a: number; h: number; k: number }
   /** Other curves, all in squares from the origin (plots.ts). */
   plots?: Plot[]
+  /** Trig functions' graphs (turns.ts). */
+  waves?: Wave[]
+  /** Ovals and hyperbolas. */
+  conics?: Conic[]
+  /** Arrows for vectors, from one crossing to another, with a name or none. */
+  arrows?: [from: At, to: At, name?: string][]
   /** Shapes by their corners, in order around each. A name for each corner, or none. A dashed one isn't filled. */
   shapes?: { at: At[]; names?: string; dash?: true }[]
 }
@@ -69,6 +77,15 @@ export type Plot =
   | { f: 'ratio'; top: number[]; bottom: number[]; holes?: At[] }
   | { f: 'root'; n: 2 | 3; a: number; h: number; k: number; left?: true }
   | { f: 'exp' | 'log'; a: number; b: number; h: number; k: number }
+
+/** y = a·f(x − h) + k in squares, where `turn` squares take the function once around its circle: a sine's period, and twice a tangent's. */
+export interface Wave { f: 'sin' | 'cos' | 'tan' | 'csc' | 'sec' | 'cot'; a: number; turn: number; h: number; k: number }
+/** An oval about (h, k), a across and b up from its middle; or, with `open`, the hyperbola in the same box that opens that way. */
+export interface Conic { h: number; k: number; a: number; b: number; open?: 'across' | 'up' }
+/** An angle in a circle of radius 1, from the right side of the x-axis: its label, its point's, a dashed line from there to the x-axis, and the label of the angle left to that axis. */
+export interface Turn { kind: 'turn'; deg: number; text?: string; point?: string; drop?: true; near?: string }
+/** Rings around a middle, with a spoke every 15°. A point is by its ring and its spoke; a curve is r = a + b·f(nθ), in rings. */
+export interface Polar { kind: 'polar'; rings: number; points?: [r: number, spoke: number, name?: string][]; curve?: { a: number; b: number; f: 'sin' | 'cos'; n: number } }
 
 /** A synthetic division's three rows, the number outside, and "" for an empty place. */
 export interface Synthetic { kind: 'synthetic'; by: string; top: string[]; mid: string[]; low: string[] }
@@ -252,6 +269,6 @@ export type ChanceDiagram = Scatter | Counts | Tree | Bell | Venn | Spinner | Ta
 /** A network: named places, wherever they're drawn, and the lines between them. Each line is its two ends, "AB", then its number ('' for none), then whether it's drawn thick. */
 export interface Net { kind: 'net'; at: Record<string, At>; lines: [on: string, text?: string, bold?: true][] }
 
-export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | Synthetic | Net | ChanceDiagram
+export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | Synthetic | Turn | Polar | Net | ChanceDiagram
 /** The ones an answer can be marked on. */
 export type Markable = NumberLine | Grid

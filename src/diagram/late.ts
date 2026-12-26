@@ -5,7 +5,7 @@
 // those problems are here.
 
 import type { Sketch, XY } from './sketch.ts'
-import type { At, ChanceDiagram, Figure, Grid, Net, Synthetic } from './types.ts'
+import type { At, ChanceDiagram, Figure, Grid, Net, Polar, Synthetic, Turn } from './types.ts'
 
 export interface Kit {
   figure(s: Sketch, d: Figure): void
@@ -49,4 +49,18 @@ export const bringPlots = (k: PlotKit): void => { plots = k }
 export function plotKit(): PlotKit {
   if (!plots) throw new Error('the curves aren’t loaded yet')
   return plots
+}
+
+/** Trig functions' graphs, vectors, conics, an angle in a circle and polar grids (turns.ts). */
+export interface TurnKit {
+  draw(s: Sketch, d: Grid, to: (p: At) => XY, small: boolean): void
+  words(d: Grid, place: (p: At) => string): string[]
+  turn(s: Sketch, d: Turn | Polar): void
+  turnWords(d: Turn | Polar): string
+}
+let turns: TurnKit | null = null
+export const bringTurns = (k: TurnKit): void => { turns = k }
+export function turnKit(): TurnKit {
+  if (!turns) throw new Error('the pictures of trigonometry aren’t loaded yet')
+  return turns
 }
