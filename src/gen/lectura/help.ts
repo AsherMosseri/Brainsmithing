@@ -15,24 +15,23 @@ export const typed = (...words: readonly string[]): string[] => [...new Set(word
 /** "It’s written `sartén`.", for a word that has an accent. */
 export const written = (w: string): string => (plainly(w) === w ? '' : ` It’s written \`${w}\`.`)
 
-/** A noun, a verb, or a word that describes. Wrong meanings come from the same group. */
-type Sort = 'n' | 'v' | 'a'
-export interface Word { sort: Sort; es: string; en: string; line: string; said: string; also: readonly string[] }
+/** `group` is the words it's told apart from: the wrong meanings beside it come from there. */
+export interface Word { group: number; es: string; en: string; line: string; said: string; also: readonly string[] }
 
 /**
- * One word a line, under n:, v: or a: for its group:
+ * One word a line, in groups of things that could stand in for each other. A line with a dash starts a group:
  *
  *   spoon | Necesito una [cuchara] para la sopa. | I need a spoon for the soup. | another way to say it
  *
  * What's in brackets is the word as it stands in its sentence.
  */
 export function words(list: string): Word[] {
-  let sort: Sort = 'n'
+  let group = 0
   return list.split('\n').map((l) => l.trim()).filter(Boolean).flatMap((l): Word[] => {
-    if (/^[nva]:$/.test(l)) { sort = l[0] as Sort; return [] }
+    if (l === '-') { group++; return [] }
     const [en, line, said, also = ''] = l.split('|').map((x) => x.trim()), es = /\[(.+?)\]/.exec(line)?.[1]
     if (!es || !said) throw new Error(`can’t read: ${l}`)
-    return [{ sort, es, en, line, said, also: also.split(',').map((x) => x.trim()).filter(Boolean) }]
+    return [{ group, es, en, line, said, also: also.split(',').map((x) => x.trim()).filter(Boolean) }]
   })
 }
 
@@ -44,7 +43,7 @@ export const pairs = (s: string): (readonly [string, string])[] => s.split(';').
 const shown = (w: Word, as: string): string => w.line.replace(/\[.+?\]/, as)
 /** The four questions a list of words makes. */
 export function drill(list: readonly Word[], split: Split): Partial<Record<Kind, readonly Maker[]>> {
-  const others = (r: Rng, w: Word, n: number) => r.shuffle(list.filter((x) => x.sort === w.sort && x.en !== w.en && x.es !== w.es)).slice(0, n)
+  const others = (r: Rng, w: Word, n: number) => r.shuffle(list.filter((x) => x.group === w.group && x.en !== w.en && x.es !== w.es)).slice(0, n)
   return {
     choose: [['meaning', (r): Draft => {
       const w = r.pick(list)
@@ -61,7 +60,7 @@ export function drill(list: readonly Word[], split: Split): Partial<Record<Kind,
       const flip = r.bool(), [yes, no] = flip ? [split.out, split.in] : [split.in, split.out], n = r.int(1, 4)
       const say = ([es, en]: readonly [string, string], right: boolean): Option => ({ text: es, right, why: `It’s “${en}.”` })
       const picked = r.shuffle(yes).slice(0, n), rest = r.shuffle(no).slice(0, 5 - n)
-      return { ask: split.ask[flip ? 1 : 0], options: [...picked.map((x) => say(x, true)), ...rest.map((x) => say(x, false))], why: `${picked.map(([es, en]) => `\`${es}\` is “${en}”`).join(', ')}.` }
+      return { ask: split.ask[flip ? 1 : 0], options: [...picked.map((x) => say(x, true)), ...rest.map((x) => say(x, false))], why: `${picked.map(([es, en]) => `\`${es}\` is “${en}`).join(',” ')}.”` }
     }]],
     word: [['gap', (r): Draft => {
       const w = r.pick(list)

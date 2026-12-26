@@ -4,7 +4,6 @@ import { skill, type Unit } from '../../plain/kit.ts'
 import { drill, pairs, words } from '../help.ts'
 
 const FOOD = words(`
-n:
 spoon | Necesito una [cuchara] para la sopa. | I need a spoon for the soup.
 fork | Se me cayó el [tenedor]. | I dropped my fork.
 knife | Corta el pan con este [cuchillo]. | Cut the bread with this knife.
@@ -12,72 +11,77 @@ glass | Sirve la leche en un [vaso]. | Pour the milk into a glass.
 cup | Quiero una [taza] de té. | I’d like a cup of tea.
 plate | Deja tu [plato] en la mesa. | Leave your plate on the table.
 napkin | Pásame una [servilleta], por favor. | Pass me a napkin, please.
+-
 pot | Hierve el arroz en la [olla] grande. | Boil the rice in the big pot.
 pan | Calienta un poco de aceite en la [sartén]. | Heat a little oil in the pan.
 stove | No toques la [estufa]. | Don’t touch the stove.
 oven | El pan sigue en el [horno]. | The bread is still in the oven.
 fridge | La leche está en el [refrigerador]. | The milk is in the fridge. | refri
+-
 garlic | La salsa lleva mucho [ajo]. | The sauce has a lot of garlic in it.
 onion | Pica la [cebolla] en trozos pequeños. | Chop the onion into small pieces.
 egg | Desayuné un [huevo] con pan. | I had an egg with bread for breakfast.
 cheese | ¿Le pones [queso] a la sopa? | Do you put cheese in the soup?
+salt | A esta sopa le falta [sal]. | This soup needs salt.
+sugar | Tomo el café sin [azúcar]. | I drink my coffee without sugar.
+corn | Las tortillas son de [maíz]. | The tortillas are made of corn.
+-
 chicken | El [pollo] ya está listo. | The chicken is ready.
 fish | En la costa comen mucho [pescado]. | On the coast they eat a lot of fish.
 beans | Me sirvió arroz con [frijoles]. | I was served rice with beans.
 rice | Queda un poco de [arroz]. | There’s a little rice left.
-salt | A esta sopa le falta [sal]. | This soup needs salt.
-sugar | Tomo el café sin [azúcar]. | I drink my coffee without sugar.
 strawberries | Compré [fresas] en el mercado. | I bought strawberries at the market.
-corn | Las tortillas son de [maíz]. | The tortillas are made of corn.
 breakfast | El [desayuno] es a las ocho. | Breakfast is at eight.
 dessert | De [postre] hay helado. | There’s ice cream for dessert.
-v:
+-
 taste | ¿Quieres [probar] la salsa? | Do you want to taste the sauce?
 peel | Hay que [pelar] las papas. | We have to peel the potatoes.
 mix | Tienes que [mezclar] la harina con el agua. | You have to mix the flour with the water.
 fry | Vamos a [freír] el pescado. | We’re going to fry the fish.
 order | ¿Ya van a [pedir]? | Are you ready to order?
-a:
+-
 sweet | Este jugo está muy [dulce]. | This juice is very sweet.
-spicy | Cuidado, la salsa es [picante]. | Careful, the sauce is spicy.
+spicy | Cuidado, la salsa es [picante]. | Careful, the sauce is spicy. | picosa
 ripe | El plátano todavía no está [maduro]. | The banana isn’t ripe yet.
 raw | El pollo está [crudo] por dentro. | The chicken is raw inside.
 fresh | Este pan está [fresco]. | This bread is fresh.
 `)
 
 const HOUSE = words(`
-n:
 door | Alguien toca la [puerta]. | Someone is knocking at the door.
 window | Abre la [ventana], que hace calor. | Open the window, it’s hot.
-key | No encuentro mi [llave]. | I can’t find my key.
 roof | Hay un gato en el [techo]. | There’s a cat on the roof. | tejado
 floor | El vaso se cayó al [piso]. | The glass fell on the floor.
 wall | Pintamos la [pared] de verde. | We painted the wall green.
 stairs | Los cuartos están arriba. Sube por las [escaleras]. | The bedrooms are up there. Take the stairs.
+elevator | El [elevador] no funciona. | The elevator doesn’t work.
+-
 kitchen | Todos están en la [cocina]. | Everyone is in the kitchen.
 bathroom | El [baño] está al fondo, a la derecha. | The bathroom is at the back, on the right.
+yard | Los niños juegan en el [patio]. | The children play in the yard.
+building | En mi [edificio] viven treinta personas. | Thirty people live in my building.
+neighbor | El [vecino] de arriba toca el piano. | The upstairs neighbor plays the piano.
+rent | La [renta] subió este año. | The rent went up this year.
+-
 bed | El perro duerme en mi [cama]. | The dog sleeps in my bed.
 pillow | Necesito otra [almohada]. | I need another pillow.
 blanket | Tápate con la [cobija], hace frío. | Cover up with the blanket, it’s cold.
 sheets | Hay [sábanas] limpias en el clóset. | There are clean sheets in the closet.
+chair | Trae otra [silla], por favor. | Bring another chair, please.
+-
 mirror | Me vi en el [espejo]. | I saw myself in the mirror.
 towel | Olvidé mi [toalla] en la playa. | I left my towel at the beach.
 soap | Lávate las manos con [jabón]. | Wash your hands with soap.
 trash | Hoy te toca sacar la [basura]. | It’s your turn to take out the trash.
 broom | ¿Dónde está la [escoba]? Se rompió un plato. | Where’s the broom? A plate broke.
-chair | Trae otra [silla], por favor. | Bring another chair, please.
-building | En mi [edificio] viven treinta personas. | Thirty people live in my building.
-neighbor | El [vecino] de arriba toca el piano. | The upstairs neighbor plays the piano.
-rent | La [renta] subió este año. | The rent went up this year.
-yard | Los niños juegan en el [patio]. | The children play in the yard.
-elevator | El [elevador] no funciona. | The elevator doesn’t work.
-v:
+key | No encuentro mi [llave]. | I can’t find my key.
+-
 wash | Tengo que [lavar] las ventanas. | I have to wash the windows.
 sweep | ¿Puedes [barrer] la cocina? | Can you sweep the kitchen?
 turn off | No olvides [apagar] la luz. | Don’t forget to turn off the light.
 close | Vamos a [cerrar] las ventanas, va a llover. | Let’s close the windows, it’s going to rain.
 fix | Mi tía sabe [arreglar] la lavadora. | My aunt knows how to fix the washing machine.
-a:
+-
 dirty | El baño está [sucio]. | The bathroom is dirty.
 clean | Los platos ya están [limpios]. | The dishes are clean.
 empty | La casa de al lado está [vacía]. | The house next door is empty.
@@ -87,39 +91,42 @@ noisy | Es una calle muy [ruidosa]. | It’s a very noisy street.
 `)
 
 const TOWN = words(`
-n:
 street | Mi escuela está en esta [calle]. | My school is on this street.
 corner | Nos vemos en la [esquina]. | I’ll see you at the corner.
 block | La panadería está a una [cuadra]. | The bakery is a block away.
 bridge | Cruza el [puente] y sigue derecho. | Cross the bridge and keep going straight.
 traffic light | Dobla en el [semáforo]. | Turn at the traffic light.
+highway | Hay mucho tráfico en la [carretera]. | There’s a lot of traffic on the highway.
+-
 station | La [estación] cierra a medianoche. | The station closes at midnight.
 stop | Bájate en la próxima [parada]. | Get off at the next stop.
-ticket | Compré un [boleto] de ida y vuelta. | I bought a round-trip ticket. | billete
-seat | ¿Está ocupado este [asiento]? | Is this seat taken?
+airport | Llegamos al [aeropuerto] a las cinco. | We got to the airport at five.
+church | La [iglesia] está frente a la plaza. | The church is across from the square.
+downtown | Mi prima trabaja en el [centro]. | My cousin works downtown.
+-
 train | El [tren] sale del andén dos. | The train leaves from platform two.
 plane | El [avión] aterrizó a tiempo. | The plane landed on time.
 boat | Se llega a la isla en [barco]. | You get to the island by boat.
 bicycle | Voy a la escuela en [bicicleta]. | I go to school by bicycle. | bici
+-
+ticket | Compré un [boleto] de ida y vuelta. | I bought a round-trip ticket. | billete
 suitcase | Mi [maleta] pesa demasiado. | My suitcase is too heavy.
-airport | Llegamos al [aeropuerto] a las cinco. | We got to the airport at five.
+map | Según el [mapa], estamos cerca. | According to the map, we’re close.
+trip | Fue un [viaje] muy largo. | It was a very long trip.
 flight | Nuestro [vuelo] sale a las nueve. | Our flight leaves at nine.
-passenger | Un [pasajero] perdió su teléfono. | A passenger lost their phone.
-highway | Hay mucho tráfico en la [carretera]. | There’s a lot of traffic on the highway.
+-
 exit | La [salida] está detrás de la escalera. | The exit is behind the stairs.
 entrance | Te espero en la [entrada] del museo. | I’ll wait for you at the entrance to the museum.
-trip | Fue un [viaje] muy largo. | It was a very long trip.
-map | Según el [mapa], estamos cerca. | According to the map, we’re close.
-church | La [iglesia] está frente a la plaza. | The church is across from the square.
-downtown | Mi prima trabaja en el [centro]. | My cousin works downtown.
-v:
+passenger | Un [pasajero] perdió su teléfono. | A passenger lost their phone.
+seat | ¿Está ocupado este [asiento]? | Is this seat taken?
+-
 cross | Mira a los dos lados antes de [cruzar]. | Look both ways before you cross.
-turn | Hay que [doblar] a la izquierda. | You have to turn left.
+turn | Hay que [doblar] a la izquierda. | You have to turn left. | dar vuelta
 get off | ¿Dónde tengo que [bajar]? | Where do I have to get off? | bajarme
 miss | Corre, o vamos a [perder] el tren. | Run, or we’re going to miss the train.
 travel | Me gusta [viajar] de noche. | I like to travel at night.
 arrive | Vamos a [llegar] tarde. | We’re going to arrive late.
-a:
+-
 far | El hotel está [lejos] de la playa. | The hotel is far from the beach.
 near | Vivo [cerca] del parque. | I live near the park.
 straight | Sigue [derecho] hasta el río. | Go straight until you get to the river.
@@ -128,30 +135,32 @@ next | La [próxima] calle es la nuestra. | The next street is ours.
 `)
 
 const MONEY = words(`
-n:
 price | ¿Qué [precio] tiene esta lámpara? | What’s the price of this lamp?
 change | Me dio mal el [cambio]. | The cashier gave me the wrong change.
 cash | Solo aceptan [efectivo]. | They only take cash.
 card | ¿Puedo pagar con [tarjeta]? | Can I pay with a card?
+discount | Con el [descuento] cuesta la mitad. | With the discount it costs half as much.
+savings | Compraron la guitarra con sus [ahorros]. | They bought the guitar with their savings.
+-
 check | Mesero, la [cuenta], por favor. | Waiter, the check, please.
 receipt | Guarda el [recibo] por si lo devuelves. | Keep the receipt in case you return it.
-discount | Con el [descuento] cuesta la mitad. | With the discount it costs half as much.
 coin | Encontré una [moneda] en la calle. | I found a coin in the street.
 bill | Pagué con un [billete] de veinte. | I paid with a twenty-dollar bill.
 wallet | Dejé mi [cartera] en el taxi. | I left my wallet in the taxi.
 pocket | Tengo las llaves en el [bolsillo]. | I have the keys in my pocket.
+bag | ¿Necesita una [bolsa]? | Do you need a bag?
+-
 size | ¿Tiene esta camisa en otra [talla]? | Do you have this shirt in another size?
+shirt | Esa [camisa] te queda bien. | That shirt looks good on you. | camiseta
+shoes | Estos [zapatos] me aprietan. | These shoes are tight on me.
+gift | Es un [regalo] para mi abuela. | It’s a gift for my grandmother.
+-
 store | Esa [tienda] abre los domingos. | That store opens on Sundays.
 market | En el [mercado] todo es más barato. | At the market everything is cheaper.
 customer | Un [cliente] pidió hablar con la dueña. | A customer asked to talk to the owner.
 owner | La [dueña] atiende la caja. | The owner works the register.
 line | Hay mucha gente en la [fila]. | There are a lot of people in the line.
-bag | ¿Necesita una [bolsa]? | Do you need a bag?
-gift | Es un [regalo] para mi abuela. | It’s a gift for my grandmother.
-savings | Compraron la guitarra con sus [ahorros]. | They bought the guitar with their savings.
-shirt | Esa [camisa] te queda bien. | That shirt looks good on you.
-shoes | Estos [zapatos] me aprietan. | These shoes are tight on me.
-v:
+-
 spend | No quiero [gastar] tanto. | I don’t want to spend so much.
 save | Empecé a [ahorrar] para un viaje. | I started to save for a trip.
 sell | Van a [vender] su carro viejo. | They’re going to sell their old car.
@@ -159,7 +168,7 @@ buy | Tengo que [comprar] un cuaderno. | I have to buy a notebook.
 return | Quiero [devolver] estos pantalones. | I want to return these pants.
 lend | ¿Me puedes [prestar] cinco pesos? | Can you lend me five pesos?
 try on | ¿Me puedo [probar] este suéter? | Can I try on this sweater?
-a:
+-
 cheap | Es un hotel [barato] y limpio. | It’s a cheap, clean hotel.
 expensive | El boleto está muy [caro]. | The ticket is very expensive.
 free | La entrada es [gratis] los martes. | Admission is free on Tuesdays. | gratuita
@@ -212,7 +221,7 @@ export const DAILY: Unit = { title: 'Words for every day', skills: [
     hint: 'What would you do with it, or what would you make? The words around it say.',
     example: `| Pica la cebolla y el ajo, y fríelos en una olla con aceite.
 | Agrega el arroz y muévelo hasta que se dore.
-| Tapa la olla. En veinte minutos está listo.
+| Echa el agua y tapa la olla. En veinte minutos está listo.
 > \`Pica\` goes with \`cebolla\`, so it’s cutting: “chop.”
 > \`Muévelo\` has \`mover\` in it. In a pot, you move things by stirring.
 > You may not know \`tapa\`. What do you do to a pot of rice before you leave it alone? You cover it.`,

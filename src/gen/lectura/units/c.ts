@@ -220,7 +220,7 @@ ${LIBRO}
 > \`Lo\` stands for all of what Vera said. For the shop alone it would be \`la\`.
 @all sister atonos
 ${LIBRO}
-? In the first two lines, which small words stand for a person?
+? In the first line, which small words stand for a person?
 = \`le\`
 = \`se\`
 - \`lo\` ~ It’s the book, each time.
@@ -229,7 +229,7 @@ ${LIBRO}
   }),
   skill({
     id: 'es.r.numbers', title: 'Numbers, times and prices', facts: 'hora fecha decimal own',
-    idea: 'Say it in Spanish in your head before you trust it. `Las tres y media` is 3:30. For 2:45 there’s `las tres menos cuarto`. Much of Latin America says `un cuarto para las tres`. Timetables run to 24, so 16:40 is 4:40 in the afternoon. And a date has the day first: 3/4 is April 3.',
+    idea: 'Say it in Spanish in your head before you trust it. `Las tres y media` is 3:30. For 2:45 there’s `las tres menos cuarto`. Much of Latin America says `un cuarto para las tres`. Timetables often run to 24, so 16:40 is 4:40 in the afternoon. And a date usually has the day first: 3/4 is April 3.',
     hint: 'Say the hour first. Then ask if the minutes are added, or taken away.',
     example: `| El autobús sale a las 18:15.
 | Son las cinco y media.
@@ -245,7 +245,7 @@ ${LIBRO}
         const on = clock(h * 60 + m), before = clock((h === 1 ? 12 : h - 1) * 60 + 60 - m), t = way === 'y' ? on : before, all = (x: string) => [x, `${x} pm`, `${x} am`]
         return {
           scene: { rows: [[line]] }, ask: 'What time is it? Type it with numbers, like 4:20.', words: all(t),
-          slips: way === 'y' ? [] : [...all(on).map((x) => [x, `The minutes are missing until ${h}. It isn’t ${h} yet.`] as const), ...all(clock(h * 60 + 60 - m)).map((x) => [x, `It isn’t ${h} yet, so the hour is the one before.`] as const)],
+          slips: way === 'y' ? [] : [...all(on).map((x) => [x, `It isn’t ${h} yet. There are ${m} minutes to go.`] as const), ...all(clock(h * 60 + 60 - m)).map((x) => [x, `It isn’t ${h} yet, so the hour is the one before.`] as const)],
           why: way === 'y' ? `\`y\` adds the minutes: ${t}.` : `It’s ${m} minutes before ${h}, so it’s ${t}.`,
         }
       }]],
@@ -317,7 +317,7 @@ ${PANADERIA}
     make: {
       choose: [['phase', (r) => {
         const [line, en] = r.pick(LIVES), n = r.int(0, 3), [say, means, why] = PHASE[n], verb = / (?=(vive|trabaja|toca|estudia|maneja|juega|vende))/, said = line.replace(verb, ` \`${say}\` `)
-        return { scene: { rows: [[said]] }, ask: `What does this tell you about ${en}?`, options: oneOf(means, PHASE.filter((_, i) => i !== n).map(([x, m]) => [m, `That would be \`${x}\`.`])), why }
+        return { scene: { rows: [[said]] }, ask: `${en[0].toUpperCase()}${en.slice(1)}: what does this tell you?`, options: oneOf(means, PHASE.filter((_, i) => i !== n).map(([x, m]) => [m, `That would be \`${x}\`.`])), why }
       }]],
     },
     items: `

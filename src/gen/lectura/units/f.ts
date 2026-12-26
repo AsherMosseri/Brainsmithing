@@ -87,8 +87,8 @@ export const VOICE: Unit = { title: 'What the writer thinks', skills: [
         const flip = r.bool(), n = r.int(1, 4), op = r.shuffle(OPINIONS).slice(0, flip ? 5 - n : n), fa = r.shuffle(FACTS).slice(0, flip ? n : 5 - n)
         return {
           ask: flip ? '¿Cuáles se pueden comprobar?' : '¿Cuáles son opiniones?',
-          options: [...op.map(([text, w]) => ({ text, right: !flip, why: `\`${w[0].toUpperCase()}${w.slice(1)}\` depends on who’s talking.` })), ...fa.map((text) => ({ text, right: flip, why: 'You could go and check it.' }))],
-          why: flip ? 'A time, a price, a score or a count can be checked. It can turn out wrong, and it’s still not an opinion.' : `${op.map(([, w]) => `\`${w}\``).join(', ')}: ${op.length === 1 ? 'that word gives it away' : 'those words give them away'}.`,
+          options: [...op.map(([text, w]) => ({ text, right: !flip, why: `\`${w[0].toUpperCase()}${w.slice(1)}\` is how someone sees it.` })), ...fa.map((text) => ({ text, right: flip, why: 'You could go and check it.' }))],
+          why: flip ? 'A time, a price, a score or a count can be checked. It can turn out wrong, and it’s still not an opinion.' : `${op.map(([, w]) => `\`${w}\``).join(', ')}: it depends on who’s talking.`,
         }
       }]],
     },
@@ -140,7 +140,7 @@ ${RESENA}
   }),
   skill({
     id: 'es.r.tone', title: 'Tone', facts: 'own',
-    idea: 'The same words can thank you or tease you. `Qué puntual` is praise at eight o’clock. An hour late, it isn’t. So hold the words up against what’s going on. If they don’t match, it’s probably a joke or a complaint. Look too at `usted` or `tú`, at how it ends, and at what the writer repeats.',
+    idea: 'The same words can thank you or tease you. `Qué puntual` is praise, if someone’s on time. An hour late, it isn’t. So hold the words up against what’s going on. If they don’t match, it’s probably a joke or a complaint. Look too at `usted` or `tú`, at how it ends, and at what the writer repeats.',
     hint: 'Do the words match what’s going on? If they don’t, why not?',
     example: `| Qué bien, otra reunión un viernes a las cinco.
 | Llevo mi cama, por si acaso.

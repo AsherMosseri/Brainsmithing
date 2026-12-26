@@ -137,6 +137,7 @@ ${COLUMPIO}
 ? They were asleep. Type the right past of \`dormir\`.
 = dormían
 & dormian
+& estaban durmiendo
 - durmieron ~ That tells what they did, start to end. Here it’s what was going on already.
 - dormía ~ It’s more than one neighbor.
 > It was going on when the noise came, so it’s \`dormían\`.
@@ -170,7 +171,7 @@ ${COLUMPIO}
       }]],
       order: [['three', (r) => {
         const [a, b, c] = r.shuffle(TASKS), way = r.int(0, 2)
-        const [line, steps] = way === 0 ? [`Antes de ${a[0]}, ${b[1]}. Después de ${a[0]}, ${c[1]}.`, [b, a, c]] : way === 1 ? [`${up(a[1])} después de ${b[0]}. Pero antes de todo eso, ${c[1]}.`, [c, b, a]] : [`${up(a[1])}, pero ya había terminado de ${b[0]}. Luego ${c[1]}.`, [b, a, c]]
+        const [line, steps] = way === 0 ? [`Antes de ${a[0]}, ${b[1]}. Después de ${a[0]}, ${c[1]}.`, [b, a, c]] : way === 1 ? [`${up(a[1])} después de ${b[0]}. Pero antes de todo eso, ${c[1]}.`, [c, b, a]] : [`${up(a[1])}. Ya había terminado de ${b[0]}. Luego ${c[1]}.`, [b, a, c]]
         return { scene: { rows: [[line as string]] }, ask: 'Pon en orden lo que pasó.', steps: (steps as (typeof TASKS)[number][]).map((x) => up(x[1])), why: ['`Antes de` and `después de` go around the thing in the middle.', '`Antes de todo eso` comes last on paper and first in time.', '`Ya había terminado` steps back in time.'][way] }
       }]],
     },
@@ -236,7 +237,7 @@ ${CANAL}
     make: {
       word: [['shop', (r) => {
         const [shop, sells, en, ...also] = r.pick(SHOPS)
-        return { scene: { rows: [[`Hay una ${shop} en la esquina.`]] }, ask: `What does a \`${shop}\` sell, going by its name? Type it in Spanish.`, words: typed(sells, ...also), why: `\`${up(sells)}\` is “${en}.” With \`-ería\`, it’s often the shop.` }
+        return { scene: { rows: [[`Hay una ${shop} en la esquina.`]] }, ask: `What does a \`${shop}\` sell, going by its name? Type it in Spanish.`, words: typed(sells, ...also), why: `\`${up(sells)}\` is “${en}.” The ending \`-ería\` is often the shop.` }
       }]],
     },
     items: `

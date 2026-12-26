@@ -122,7 +122,7 @@ export const CHECK_LECTURA: Checkers = {
     const did = (s: string): string => find(DID(s.replace(/[.,]$/, '')))
     const m0 = /^Antes de (.+?), (.+?)\. Después de \1, (.+?)\.$/.exec(line); if (m0) return [find(m0[2]), did(m0[1]), find(m0[3])].join(' → ')
     const m1 = /^(.+?) después de (.+?)\. Pero antes de todo eso, (.+?)\.$/.exec(line); if (m1) return [find(m1[3]), did(m1[2]), find(m1[1])].join(' → ')
-    const m2 = /^(.+?), pero ya había terminado de (.+?)\. Luego (.+?)\.$/.exec(line)!; return [did(m2[2]), find(m2[1]), find(m2[3])].join(' → ')
+    const m2 = /^(.+?)\. Ya había terminado de (.+?)\. Luego (.+?)\.$/.exec(line)!; return [did(m2[2]), find(m2[1]), find(m2[3])].join(' → ')
   },
   'es.r.guess/shop': (q) => SELLS.find(([shop]) => q.all.includes(shop))![1],
   'es.r.opinion/sort': (q) => q.options.filter((o) => JUDGED.test(o) === /opiniones/.test(q.all)),

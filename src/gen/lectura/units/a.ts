@@ -18,8 +18,8 @@ const SNIPPETS: readonly (readonly [kind: string, tell: string, ...lines: string
   ['A text to a friend', 'It talks to one person, in a few quick words.', 'Oye, ¿me prestas tu cargador?', 'Te lo devuelvo mañana.'],
   ['A job opening', 'It says who they need, and for what.', 'Se busca mesero con experiencia.', 'Interesados, llamar al restaurante.'],
   ['A job opening', 'It says who they need, and for what.', 'Necesitamos a alguien que hable inglés.', 'Horario de tarde. Buen sueldo.'],
-  ['Directions to a place', 'It tells you where to turn.', 'Sigue derecho dos cuadras.', 'Dobla a la izquierda en la farmacia.'],
-  ['Directions to a place', 'It tells you where to turn.', 'Baja en la tercera parada.', 'Cruza el puente y busca una puerta roja.'],
+  ['Directions to a place', 'It tells you where to turn.', 'Siga derecho dos cuadras.', 'Doble a la izquierda en la farmacia.'],
+  ['Directions to a place', 'It tells you where to turn.', 'Baje en la tercera parada.', 'Cruce el puente y busque una puerta roja.'],
   ['A news story', 'It tells everybody what happened, and when.', 'Un perro viajó solo en tren hasta la playa.', 'Su familia lo recuperó ayer.'],
   ['A news story', 'It tells everybody what happened, and when.', 'La biblioteca municipal abrió ayer una sala nueva.', 'Más de cien personas fueron a verla.'],
 ]
@@ -106,7 +106,7 @@ const ALBERCA = `| REGLAS DE LA ALBERCA
 export const START: Unit = { title: 'Where to start', skills: [
   skill({
     id: 'es.r.gist', title: 'Get the gist first', facts: 'own',
-    idea: 'You don’t need every word. Look at the whole thing first. Is it a message, an ad, a recipe? Who’s talking, and to whom? Read the start and the end, and guess what it’s for. Then read it all once, without stopping. Half of the words can already tell you if your guess was right.',
+    idea: 'You don’t need every word. Look at the whole thing first. Is it a message, an ad, a recipe? Who’s talking, and to whom? Read the start and the end, and guess what it’s for. Then read it all once, without stopping. Even with gaps, you’ll see if your guess was right.',
     hint: 'What is it, who’s talking, and what do they want? Then read for the rest.',
     example: `| AVISO A LOS VECINOS
 | Este jueves, de 9 a 13 horas, no habrá agua en el edificio. Vamos a cambiar una tubería del segundo piso.
@@ -178,7 +178,7 @@ ${LIBRO}
   }),
   skill({
     id: 'es.r.cognates', title: 'Words you already half know', facts: 'cion dad exito own',
-    idea: 'A great many Spanish words have a twin in English, since both came from Latin. So learn the endings. `-ción` is usually “-tion.” `-dad` is usually “-ty.” `-mente` is usually “-ly,” and `-oso` is often “-ous.” One ending opens up a long list of words.',
+    idea: 'A great many Spanish words have a twin in English, since both languages took them from Latin. So learn the endings. `-ción` is usually “-tion.” `-dad` is usually “-ty.” `-mente` is usually “-ly,” and `-oso` is often “-ous.” One ending opens up a long list of words.',
     hint: 'Swap the ending: `-ción` for “-tion,” `-dad` for “-ty,” `-mente` for “-ly,” `-oso` for “-ous.”',
     example: `| La comunidad organizó una exposición sobre la contaminación del río.
 | Fue famosa por su creatividad y su generosidad.

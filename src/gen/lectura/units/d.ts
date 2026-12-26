@@ -5,13 +5,14 @@ import { skill, type Unit } from '../../plain/kit.ts'
 import { drill, pairs, words } from '../help.ts'
 
 const BODY = words(`
-n:
 head | Me duele la [cabeza]. | My head hurts.
 eye | Me entró arena en el [ojo]. | I got sand in my eye.
 ear | El médico me revisó el [oído]. | The doctor checked my ear.
 tooth | Se le cayó un [diente]. | One tooth fell out.
 mouth | Abra la [boca], por favor. | Open your mouth, please.
 neck | Dormí mal y me duele el [cuello]. | I slept badly and my neck hurts.
+throat | Tengo la [garganta] irritada. | My throat is sore.
+-
 shoulder | Llevaba la mochila en un [hombro]. | I was carrying the backpack on one shoulder.
 arm | Levanta el [brazo] derecho. | Raise your right arm.
 hand | Dame la [mano] para cruzar. | Give me your hand to cross.
@@ -21,23 +22,23 @@ knee | Mi prima se cayó y se raspó la [rodilla]. | My cousin fell and scraped 
 foot | El zapato me aprieta en el [pie] izquierdo. | The shoe is tight on my left foot.
 ankle | Me torcí el [tobillo] en la escalera. | I twisted my ankle on the stairs.
 stomach | Comí muy rápido y me duele el [estómago]. | I ate too fast and my stomach hurts.
-throat | Tengo la [garganta] irritada. | My throat is sore.
 bone | Es un golpe. No hay ningún [hueso] roto. | It’s a bruise. There’s no broken bone.
+-
 fever | Ya no tengo [fiebre]. | I don’t have a fever anymore.
 cough | Tiene una [tos] muy seca. | It’s a very dry cough.
 cold | No es grave, es un [resfriado]. | It’s nothing serious, it’s a cold. | resfrío
 pill | Tome una [pastilla] con agua. | Take one pill with water. | píldora
 prescription | La doctora me dio una [receta]. | The doctor gave me a prescription.
 bandage | Me pusieron una [venda] en la mano. | They put a bandage on my hand.
-appointment | Tengo [cita] con el dentista. | I have an appointment with the dentist.
+appointment | Tengo [cita] con el dentista. | I have an appointment with the dentist. | consulta
 nurse | La [enfermera] me tomó la temperatura. | The nurse took my temperature.
-v:
+-
 breathe | Me cuesta [respirar] por la nariz. | It’s hard for me to breathe through my nose.
 rest | Tienes que [descansar] dos días. | You have to rest for two days.
 sneeze | El polvo me hace [estornudar]. | Dust makes me sneeze.
 swallow | Me duele al [tragar]. | It hurts when I swallow.
 hurt | La vacuna no te va a [doler]. | The shot isn’t going to hurt.
-a:
+-
 sick | Hoy mi maestra está [enferma]. | My teacher is sick today.
 healthy | El perro está viejo, pero [sano]. | The dog is old, but healthy.
 swollen | Tengo el dedo [hinchado]. | My finger is swollen.
@@ -46,36 +47,38 @@ dizzy | Me siento un poco [mareado]. | I feel a little dizzy. | mareada
 `)
 
 const WEATHER = words(`
-n:
 rain | Cancelaron el partido por la [lluvia]. | They canceled the game because of the rain.
 snow | Había [nieve] en las montañas. | There was snow in the mountains.
 wind | El [viento] tiró una rama. | The wind knocked down a branch.
 cloud | No hay ni una [nube] en el cielo. | There isn’t a single cloud in the sky.
-storm | Viene una [tormenta] del norte. | A storm is coming from the north.
-fog | Con esta [niebla] no se ve nada. | You can’t see anything in this fog.
+storm | Viene una [tormenta] del norte. | A storm is coming from the north. | tempestad
+fog | Con esta [niebla] no se ve nada. | You can’t see anything in this fog. | neblina
 lightning | Un [relámpago] iluminó la casa. | Lightning lit up the house. | rayo
 thunder | El [trueno] asustó al gato. | The thunder scared the cat.
 ice | Cuidado, hay [hielo] en la calle. | Careful, there’s ice on the street.
+-
 sky | El [cielo] está muy azul. | The sky is very blue.
 heat | No me gusta el [calor] de agosto. | I don’t like the heat in August.
 cold | Ponte algo, que hace [frío]. | Put something on, it’s cold out.
 shade | Hay que sentarse a la [sombra]. | We should sit in the shade.
 sunrise | Vimos el [amanecer] desde la playa. | We watched the sunrise from the beach.
+-
 spring | En [primavera] hay más flores. | There are more flowers in spring.
 summer | En [verano] abren la alberca. | They open the pool in summer.
 fall | En [otoño] cambian las hojas. | The leaves change in the fall.
 winter | El [invierno] pasado nevó dos veces. | Last winter it snowed twice.
+-
 umbrella | Lleva el [paraguas], por si acaso. | Take the umbrella, just in case.
 coat | Mi [abrigo] tiene un botón suelto. | My coat has a loose button.
 degrees | Estamos a treinta [grados]. | It’s thirty degrees.
 forecast | Según el [pronóstico], va a llover. | According to the forecast, it’s going to rain.
-v:
+-
 rain | Parece que va a [llover]. | It looks like it’s going to rain.
 snow | Dicen que mañana va a [nevar]. | They say it’s going to snow tomorrow.
 melt | El hielo se va a [derretir]. | The ice is going to melt.
 blow | El viento empezó a [soplar]. | The wind started to blow.
 clear up | Se va a [despejar] por la tarde. | It’s going to clear up in the afternoon.
-a:
+-
 cloudy | El día amaneció [nublado]. | The day started out cloudy. | nuboso
 dry | El río está casi [seco]. | The river is almost dry.
 wet | El pasto está [mojado]. | The grass is wet.
@@ -85,30 +88,32 @@ strong | Hay un viento muy [fuerte]. | There’s a very strong wind.
 `)
 
 const WORK = words(`
-n:
 homework | No terminé la [tarea] de mate. | I didn’t finish my math homework.
 test | El [examen] tiene dos partes. | The test has two parts.
 grade | Saqué una buena [calificación]. | I got a good grade.
 notebook | Escribe la fecha en tu [cuaderno]. | Write the date in your notebook.
 pencil | ¿Me prestas un [lápiz]? | Can I borrow a pencil?
+schedule | Me cambiaron el [horario]. | They changed my schedule.
+subject | Mi [materia] favorita es historia. | My favorite subject is history.
+summary | Hagan un [resumen] del capítulo. | Write a summary of the chapter.
+-
 page | Abran el libro en la [página] nueve. | Open your books to page nine.
 question | Tengo una [pregunta]. | I have a question.
 answer | La [respuesta] está en el texto. | The answer is in the text.
 mistake | Hay un [error] en la segunda línea. | There’s a mistake in the second line.
-subject | Mi [materia] favorita es historia. | My favorite subject is history.
-summary | Hagan un [resumen] del capítulo. | Write a summary of the chapter.
-schedule | Me cambiaron el [horario]. | They changed my schedule.
-team | Mi [equipo] perdió por un punto. | My team lost by one point.
+-
 teacher | La [maestra] llegó con un robot. | The teacher showed up with a robot.
 boss | Mi [jefa] me dio el día libre. | My boss gave me the day off.
+team | Mi [equipo] perdió por un punto. | My team lost by one point.
+company | Es una [empresa] pequeña. | It’s a small company.
+-
 job | Busco [trabajo] para el verano. | I’m looking for a job for the summer.
 meeting | La [reunión] duró una hora. | The meeting lasted an hour.
 salary | El [sueldo] no es muy alto. | The salary isn’t very high. | salario
-company | Es una [empresa] pequeña. | It’s a small company.
 interview | Mañana tengo una [entrevista]. | I have an interview tomorrow.
 break | A las diez tenemos un [descanso]. | At ten we have a break.
 tool | Pásame esa [herramienta]. | Pass me that tool.
-v:
+-
 learn | Quiero [aprender] a cocinar. | I want to learn to cook.
 teach | Mi tío me va a [enseñar] a nadar. | My uncle is going to teach me to swim.
 hand in | Hay que [entregar] el proyecto el viernes. | We have to hand in the project on Friday.
@@ -116,34 +121,34 @@ explain | ¿Me lo puedes [explicar] otra vez? | Can you explain it to me again?
 hire | Van a [contratar] a dos personas. | They’re going to hire two people.
 earn | Mi prima quiere [ganar] más dinero. | My cousin wants to earn more money.
 forget | No vayas a [olvidar] tu uniforme. | Don’t forget your uniform.
-a:
+-
 easy | La primera parte es [fácil]. | The first part is easy.
-hard | El examen estuvo [difícil]. | The test was hard.
+hard | El examen estuvo [difícil]. | The test was hard. | duro
 ready | El informe ya está [listo]. | The report is ready.
 busy | Ahora estoy [ocupado]. | I’m busy right now. | ocupada
 late | Llegaste [tarde] otra vez. | You got here late again.
 `)
 
 const HEART = words(`
-n:
 fear | Le tengo [miedo] a la oscuridad. | I have a fear of the dark.
 joy | Lloramos de [alegría]. | We cried with joy.
 embarrassment | Me puse rojo de [vergüenza]. | I turned red with embarrassment.
 surprise | ¡Qué [sorpresa]! | What a surprise!
 hope | No pierdas la [esperanza]. | Don’t lose hope.
 pride | Lo dijo con mucho [orgullo]. | It was said with a lot of pride.
+trust | La [confianza] se gana poco a poco. | Trust is earned little by little.
+friendship | Es una [amistad] de muchos años. | It’s a friendship of many years.
+-
 tear | Se le escapó una [lágrima]. | A tear got away.
 laughter | Se oía la [risa] de los niños. | You could hear the children’s laughter.
 smile | El chofer me saludó con una [sonrisa]. | The driver greeted me with a smile.
 hug | Mi abuelo me dio un [abrazo]. | My grandfather gave me a hug.
-friendship | Es una [amistad] de muchos años. | It’s a friendship of many years.
-trust | La [confianza] se gana poco a poco. | Trust is earned little by little.
-luck | ¡Buena [suerte] mañana! | Good luck tomorrow!
-dream | Anoche tuve un [sueño] rarísimo. | Last night I had a very strange dream.
-secret | ¿Puedes guardar un [secreto]? | Can you keep a secret?
 joke | Nadie entendió el [chiste]. | Nobody got the joke.
+secret | ¿Puedes guardar un [secreto]? | Can you keep a secret?
+dream | Anoche tuve un [sueño] rarísimo. | Last night I had a very strange dream.
 help | Gracias por tu [ayuda]. | Thank you for your help.
-v:
+luck | ¡Buena [suerte] mañana! | Good luck tomorrow!
+-
 cry | La película me hizo [llorar]. | The movie made me cry.
 laugh | Fue tan malo que me hizo [reír]. | It was so bad that it made me laugh.
 smile | Mi hermano no sabe [sonreír] en las fotos. | My brother can’t smile in photos.
@@ -151,7 +156,7 @@ miss | Te vamos a [extrañar]. | We’re going to miss you.
 thank | Te quiero [agradecer] el regalo. | I want to thank you for the gift.
 worry | No te tienes que [preocupar]. | You don’t have to worry.
 hug | ¿Te puedo [abrazar]? | Can I hug you?
-a:
+-
 sad | Me quedé un poco [triste]. | I was left a little sad.
 happy | Estoy muy [feliz] con mi perro nuevo. | I’m very happy with my new dog.
 angry | El vecino está [enojado] por el ruido. | The neighbor is angry about the noise. | enfadado
@@ -166,31 +171,31 @@ surprised | Mi papá se quedó [sorprendido] con la noticia. | My dad was surpri
 `)
 
 const TECH = words(`
-n:
 screen | Se rompió la [pantalla] del celular. | The phone’s screen broke.
 keyboard | Al [teclado] le falta la letra eñe. | The keyboard is missing the letter ñ.
-password | Olvidé mi [contraseña]. | I forgot my password. | clave
 charger | ¿Alguien trajo un [cargador]? | Did anyone bring a charger?
 battery | Me queda poca [batería]. | I don’t have much battery left.
+headphones | Usa [audífonos], por favor. | Use headphones, please. | auriculares
+camera | Tapé la [cámara] con un papel. | I covered the camera with a piece of paper.
+button | Aprieta el [botón] verde. | Press the green button.
+printer | La [impresora] no tiene papel. | The printer is out of paper.
+cell phone | Mi [celular] está en silencio. | My cell phone is on silent. | cel
+computer | La [computadora] se apagó sola. | The computer turned itself off. | compu
+-
+password | Olvidé mi [contraseña]. | I forgot my password. | clave
 message | Te mandé un [mensaje]. | I sent you a message.
 email | Escríbeme un [correo]. | Write me an email.
 file | El [archivo] pesa demasiado. | The file is too big.
 folder | Guárdalo en la [carpeta] de fotos. | Save it in the photos folder.
 link | El [enlace] no abre. | The link doesn’t open.
-app | Esta [aplicación] no necesita internet. | This app doesn’t need the internet.
+app | Esta [aplicación] no necesita internet. | This app doesn’t need the internet. | app
 network | ¿Cómo se llama la [red] de la biblioteca? | What’s the name of the library’s network?
 user | Escribe tu nombre de [usuario]. | Type your user name.
 account | Abrí una [cuenta] nueva. | I opened a new account.
-headphones | Usa [audífonos], por favor. | Use headphones, please. | auriculares
-camera | Tapé la [cámara] con un papel. | I covered the camera with a piece of paper.
-button | Aprieta el [botón] verde. | Press the green button.
-printer | La [impresora] no tiene papel. | The printer is out of paper.
-cell phone | Mi [celular] está en silencio. | My cell phone is on silent.
-computer | La [computadora] se apagó sola. | The computer turned itself off.
 call | Perdí la [llamada] de mi tía. | I missed my aunt’s call.
 search | La [búsqueda] no dio resultados. | The search gave no results.
 update | Hay una [actualización] pendiente. | There’s an update waiting.
-v:
+-
 upload | Voy a [subir] las fotos esta noche. | I’m going to upload the photos tonight.
 download | Es gratis [descargar] el mapa. | It’s free to download the map.
 charge | Tengo que [cargar] el teléfono. | I have to charge my phone.
@@ -199,7 +204,7 @@ save | No olvides [guardar] los cambios. | Don’t forget to save the changes.
 share | ¿Me puedes [compartir] el documento? | Can you share the document with me?
 turn off | Voy a [apagar] el televisor. | I’m going to turn off the TV.
 connect | No me puedo [conectar] a la red. | I can’t connect to the network.
-a:
+-
 slow | El internet está muy [lento]. | The internet is very slow.
 fast | Mi computadora nueva es muy [rápida]. | My new computer is very fast.
 on | La cámara está [prendida]. | The camera is on.
