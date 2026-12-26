@@ -96,7 +96,7 @@ You’ve been offered a big order. Can you get to the day it pays?
         ['keep-in', (r) => {
           const n = r.int(2, 4), each = r.int(3, 15) * 10, keep = r.pick([10, 20, 25, 50]), pot = each * n * 100 / (100 - keep)
           const ok = Number.isInteger(pot), p = ok ? pot : each * n * 2, k = ok ? keep : 50
-          return { scene: { text: [`${n === 2 ? 'Two' : n === 3 ? 'Three' : 'Four'} partners wrote down: “${k}% of the profit stays in the business. We split the rest evenly.” The profit is ${usd(p)}.`] }, ask: 'How much does each partner take home?', num: count(each, '$'), slips: [[Math.round(p / n * 100) / 100, `${k}% stays in first.`], [p * (100 - k) / 100, `That’s for all ${n} of them.`]], why: `${100 - k}% of ${usd(p)} is ${usd(p * (100 - k) / 100)}. Split ${n} ways, that’s ${usd(each)}.` }
+          return { scene: { text: [`${n === 2 ? 'Two' : n === 3 ? 'Three' : 'Four'} partners wrote down: “${k}% of the profit stays in the business. We split the rest evenly.” The profit is ${usd(p)}.`] }, ask: 'How much does each partner take home?', num: count(each, '$'), slips: [[Math.round(p / n * 100) / 100, `${k}% stays in first.`], [p * (100 - k) / 100, 'That’s for all of them together.']], why: `${100 - k}% of ${usd(p)} is ${usd(p * (100 - k) / 100)}. Split ${n} ways, that’s ${usd(each)}.` }
         }],
       ],
     },
@@ -109,7 +109,7 @@ Three friends are starting a car wash.
 = What happens if one of them quits
 = Who decides when they can’t agree
 - Why it’s going to be a success ~ That’s for the poster. It settles nothing between them.
-> Each line answers something they’d argue about later. Is there one you’d ask them that isn’t here?
+> Each line answers something they’d argue about later. Settle it on a day when nobody’s mad.
 @all clear own
 ? Which of these are clear enough to save an argument?
 = “Lena posts the photos by Friday noon.”
@@ -122,7 +122,7 @@ Three friends are starting a car wash.
 | Tess | Finds customers
 | Split | 50% each
 | Decide | Together
-? Which line will cause trouble first?
+? Which line sounds settled, and settles nothing?
 - Omar ~ A name and a job. You’d know whom to ask about the site.
 - Tess ~ It says whose job it is. If no customers come, you know where to start.
 - Split ~ It’s plain, and it leaves nothing to guess. Fair or not is theirs to say.
@@ -271,7 +271,7 @@ A contract says: half up front, half within 14 days of the finished work, and th
           return { scene: { text: [`${n} people meet for ${m} minutes to hear news that would fit in a text.`] }, ask: 'How many hours of people’s time did that take, all together?', num: { value: k, unit: 'hours', places: String(k).split('.')[1]?.length ?? 0 }, slips: [[m / 60, `That’s one person’s time. There were ${n}.`], [n * m, 'That’s in minutes. Divide by 60.']], why: `${n} × ${m} = ${n * m} minutes, or ${k} hours. A text would have taken each of them ten seconds.` }
         }],
         ['time-left', (r) => {
-          const all = r.pick([30, 40, 45, 60]), a = r.int(1, 2) * 5, b = r.int(1, 3) * 5, end = 5, left = all - a - b - end
+          const all = r.pick([40, 45, 60]), a = r.int(1, 2) * 5, b = r.int(1, 3) * 5, end = 5, left = all - a - b - end
           return { scene: { rows: [['Meeting', `${all} minutes`], ['News', `${a} minutes`], ['Budget', `${b} minutes`], ['Pick the route', '?'], ['Who does what', `${end} minutes, at the end`]] }, ask: 'How many minutes are there for picking the route?', num: count(left, 'minutes'), slips: [[left + end, 'You’d have none left to say who does what.'], [all - a - b + end, 'The end comes out of the time too.']], why: `${all} − ${a} − ${b} − ${end} = ${left}. If ${left} minutes won’t do, move the news to a message.` }
         }],
       ],
@@ -301,14 +301,14 @@ A contract says: half up front, half within 14 days of the finished work, and th
 > With no end in sight, whoever likes talking most decides when it’s over.
 @wrong agenda meeting
 | 4:00 | Pick a T-shirt color
-| 4:05 | News
+| 4:05 | What it costs to enter the contest
 | 4:10 | Decide if we enter the contest
 | 4:25 | Who does what
-? The contest entry closes tonight. Which line is in the wrong place?
+? The contest entry closes tonight. Which line would you move to the end, or drop?
 = Pick a T-shirt color
-- News ~ Five minutes, and it may matter for the contest.
-- Decide if we enter the contest ~ It has the most time. It could come even earlier.
-- Who does what ~ That belongs at the end.
+- What it costs to enter the contest ~ They need that to decide.
+- Decide if we enter the contest ~ It has to be settled tonight. If anything, move it up.
+- Who does what ~ Without it, nobody sends the entry.
 > Everyone has a view on colors. It’ll run over, and the contest will get what’s left.
 @choose quiet own
 Two people do nearly all the talking. You run the meeting.

@@ -57,7 +57,7 @@ export const CHECK_BUSINESS: Checkers = {
   'biz.crowd/seats': (q) => least((x) => x + q.row('Signed')[0] + q.row('Saved')[0] === q.row('Seats')[0]),
   'biz.push/drip': (q) => { let sum = c(q.row('Page 4')[0]); for (let i = 0; i < q.nums.at(-2)!; i++) sum += c(q.row('Page 3')[0]); return sum / 100 },
   'biz.push/steps': (q) => { const each = q.row('Each')[0]; return times(each, q.row('To leave')[0]) - times(each, q.row('To join')[0]) },
-  'biz.push/name-it': (q) => (/are looking/.test(q.all) ? 'crowd' : /ends in/.test(q.all) ? 'clock' : /is ticked/.test(q.all) ? 'box' : 'shame'),
+  'biz.push/name-it': (q) => (/are looking/.test(q.all) ? 'crowd' : /ends in/.test(q.all) ? 'clock' : /is checked/.test(q.all) ? 'box' : 'shame'),
   'biz.word/over-hundred': (q) => ['Nia', 'Sven', 'Paolo'].reduce((s, who) => s + end(q, who), -100),
   'biz.word/slack': ({ nums }) => { const guess = nums[0], over = nums.find((x) => x === 50 || x === 100)!; return guess + mulDiv(guess, over, 100) },
 }

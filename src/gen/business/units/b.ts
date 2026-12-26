@@ -69,12 +69,13 @@ Your first version is a website where people order one kind of cookie.
 @choose what-taught own
 You spend five months building in secret, launch, and get three users.
 ? What did building in secret cost you most?
-= Time spent not knowing
+= Five months of learning
 - The hosting bill ~ It was real, and small next to the time.
 - Your secret ~ Few people steal ideas. Most are busy with their own.
 - A bigger launch party ~ More people hearing about it wouldn’t make them need it.
 > Three users in the first week would have told you the same, with five months left to do something about it.
 @order make own
+You’ve got an idea for a service.
 ? Put these in order.
 + Write down what has to be true for this to work
 + Circle the guess you’re least sure of
@@ -84,7 +85,7 @@ You spend five months building in secret, launch, and get three users.
 > Building comes third. That’s earlier than it feels, and smaller.
 @order rough own
 You’d like to run a class on fixing bikes.
-? From the cheapest test to the dearest, put these in order.
+? From the cheapest test to the most expensive, put these in order.
 + Tell six friends about it and see who asks for a date
 + Put up a page where people can sign up
 + Teach one class in a garage, with borrowed tools
@@ -112,7 +113,7 @@ You’d like to run a class on fixing bikes.
       number: [
         ['bar', (r) => {
           const pct = r.pick([5, 10, 15, 20, 30]), n = r.int(2, 9) * 20, need = n * pct / 100, got = Math.max(1, need - r.int(1, Math.max(1, Math.min(6, need - 1))))
-          return { scene: { text: [`Before the test you wrote: “At least ${pct}% of visitors sign up, or I change the page.” ${n} people visited, and ${got} signed up.`] }, ask: 'How many more would you have needed?', num: count(need - got, 'people'), slips: [[need, `That’s how many in all. ${got} did sign up.`], [n - got, `Your bar was ${pct}%, not everybody.`]], why: `${pct}% of ${n} is ${need}, and ${got} signed up. You said you’d change the page, so change it.` }
+          return { scene: { text: [`Before the test you wrote: “At least ${pct}% of visitors sign up, or I change the page.” ${n} people visited, and ${got} signed up.`] }, ask: 'How many more would you have needed?', num: count(need - got, 'sign-ups'), slips: [[need, `That’s how many in all. ${got} did sign up.`], [n - got, `Your bar was ${pct}%, not everybody.`]], why: `${pct}% of ${n} is ${need}, and ${got} signed up. You said you’d change the page, so change it.` }
         }],
         ['rate', (r) => {
           const n = r.pick([20, 25, 40, 50, 80, 200]), pct = r.pick([5, 10, 15, 20, 25, 35, 45].filter((x) => x * n % 100 === 0)), hit = n * pct / 100
@@ -169,6 +170,7 @@ Three people try your game. Two love it.
 - It’s ready to launch ~ Ask what the one who didn’t love it would change. That may be the best thing you hear.
 > With three people, say it in people. A percent makes a tiny count sound big.
 @order run plan-first
+You want to find out if a lower price would sell more.
 ? Put these in order.
 + Say what you think will happen
 + Write down the number that would prove you right
@@ -183,7 +185,7 @@ Three people try your game. Two love it.
 @sure failed plan-first
 ? A test that comes out “no” can be worth the money.
 = true
-> It’s the cheapest “no” you’ll get. The dear one comes a year later.`,
+> It’s the cheapest “no” you’ll get. The expensive one comes a year later.`,
   }),
   skill({
     id: 'biz.worth', title: 'A price that goes by what it’s worth', facts: 'value-price own',
@@ -258,6 +260,7 @@ You got so good that a logo takes you two hours, not eight. You charge by the ho
 - It drops by half ~ Eight hours to two is more than that.
 > That’s the trouble with selling hours. A price for the job pays you for being good at it.
 @order set own
+A client asks what you’d charge.
 ? Put these in order.
 + Find the floor and the top: what it costs you, and what it’s worth to them
 + Check that there’s room between the two

@@ -121,7 +121,7 @@ A neighbor asks you to stop practicing the trumpet at eight. You ask what’s go
           return { scene: { text: [`A shop will give you ${usd(lo)} for your ${item}. Kai wants to buy it, and could get one just like it elsewhere for ${usd(lo + gap)}. You settle on ${usd(lo + mine)}.`] }, ask: 'How much better off are you than with the shop?', num: count(mine, '$'), slips: [[lo + mine, 'That’s the price. You’d have had the shop’s money anyway.'], [gap - mine, 'That’s what Kai saves.'], [gap, 'That’s all there is to share between you and Kai.']], why: `${usd(lo + mine)} − ${usd(lo)} = ${usd(mine)}. And Kai saves ${usd(gap - mine)}, so you’re both glad.` }
         }],
         ['least', (r) => {
-          const other = r.int(12, 25), h = r.int(4, 12), bus = r.int(3, 9)
+          const other = r.int(12, 25), h = r.int(3, 8), bus = r.int(3, 9)
           return { scene: { text: [`A neighbor has promised you ${h} hours of yard work on Saturday at ${usd(other)} an hour. A shop wants you that day instead, for a fixed sum. Getting to the shop costs you ${usd(bus)}.`] }, ask: 'You like both jobs the same. What sum from the shop would leave you just as well off?', num: count(other * h + bus, '$'), slips: [[other * h, `You’d be ${usd(bus)} behind. The trip costs you something.`], [other * h - bus, 'The trip makes the shop job worth less to you, so the sum has to be higher.']], why: `${h} × ${usd(other)} = ${usd(other * h)} at the neighbor’s, plus ${usd(bus)} for the trip. Anything over ${usd(other * h + bus)} is worth a talk.` }
         }],
       ],
@@ -173,6 +173,7 @@ Your only other option is a poor one. The buyer hasn’t asked about it.
 - Tell them you’ve got a great one ~ It’s not so, and they can ask about it.
 > Keeping quiet isn’t lying. If they ask, you don’t have to answer, and you can’t make one up.
 @order ready batna
+You’re about to sell your old drum set.
 ? Put these in order.
 + List what you could do if there’s no deal
 + Pick the best of those
@@ -187,7 +188,7 @@ Your only other option is a poor one. The buyer hasn’t asked about it.
   }),
   skill({
     id: 'biz.trade', title: 'Trade what’s cheap for you', facts: 'logroll own',
-    idea: 'If you only talk about price, each dollar you win is one they lose. So put more on the table: when, how long, who carries it, what’s included, what they can say about you. Two people rarely care about these in the same way. A shop with an empty Tuesday can give you Tuesday for nearly nothing, and it may be all you wanted. Give what’s cheap for you and dear to them, and ask for the same back.',
+    idea: 'If you only talk about price, each dollar you win is one they lose. So put more on the table: when, how long, who carries it, what’s included. Two people rarely care about these in the same way. A shop with an empty Tuesday can give you Tuesday for nearly nothing, and it may be all you wanted. Give what’s cheap for you and worth a lot to them, and ask for the same back.',
     hint: 'What costs you little and helps them a lot? Offer that, for something back.',
     example: `| You want | $20 more for the job
 | They want | It done by Friday
@@ -245,7 +246,7 @@ Two friends are planning a shared table at a market.
 - Gil wakes up at five anyway. ~ Then the early set-up is cheap for Gil.
 - Asha hates talking to customers. ~ Then not having to is worth a lot to Asha.
 = They both want half the money.
-- Gil’s aunt has a van. ~ The ride’s cheap for one and dear for the other.
+- Gil’s aunt has a van. ~ The ride’s cheap for Gil and worth a lot to Asha.
 > Where you want the same thing equally, you can only split it. Trades come from where you differ.
 @choose one-by-one logroll
 You have to settle the price, the date and the photos with a client.
@@ -264,6 +265,7 @@ Your client thinks the new page will bring 10 orders a week. You think 30. You c
 - “Then find someone who thinks 10.” ~ You’d lose a deal you could both have liked.
 > By their guess they’ll pay less, and by yours you’ll earn more. Both of you like it, and in a month you’ll know.
 @order find-trade logroll
+You and a client are working out a deal.
 ? Put these in order.
 + List what you care about, and how much
 + Ask what matters most to them

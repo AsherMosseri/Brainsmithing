@@ -65,7 +65,7 @@ A student wants to sell to the drama club.
 @choose best-first own
 You could spend a week on one of these.
 ? Which problem gives you the best chance of someone paying?
-= The bike shop retypes each order twice a day
+= The bike shop types each order in twice, all day
 - The mayor’s website looks old ~ It may bother you. Who’d pay to have it changed, and what does it cost them now?
 - People could be a bit more organized ~ That’s everyone and no one. You couldn’t go and watch it happen.
 - Your cousin once lost a library card ~ Once is a story. It may not happen again for years.
@@ -120,7 +120,7 @@ You’d like to help local restaurants, and don’t know how yet.
     items: `
 @all good-questions interviews
 You want to help people who bake bread at home.
-? Which questions would teach you something?
+? Which questions are worth asking?
 = “Tell me about the last loaf that went wrong.”
 = “What have you tried so far to fix it?”
 = “Who else do you know who bakes?”
@@ -349,6 +349,7 @@ You make bookmarks to sell. Hardly anyone buys one, but five people ask if you�
 - Order 500 bags right away ~ Five asked. That’s worth a few bags, not five hundred.
 > A surprise is information you didn’t pay for. Take it, with a bet that fits.
 @order bet effectuation
+You’d like to start something this month, with very little money.
 ? Put these in order.
 + List what you can do, what you know and who you know
 + Pick an idea that needs mostly things on that list

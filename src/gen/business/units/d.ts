@@ -157,12 +157,13 @@ You’re writing to a photographer you’d like to help on weekends.
 > It names one picture. Nobody could have sent it to someone else.
 @choose attach own
 ? You want a café to see your work. What do you put in the first email?
-= One link, to the piece closest to theirs
+= One link, to the piece most like theirs
 - A folder with all 45 pieces ~ They won’t dig. They’ll look at the first, and it may not be the right one.
 - “Let me know if you’d like to see some of my work” ~ Now it takes them an email to find out if you’re any good.
 - Three attached files ~ Files from a stranger look risky, and many people won’t open them.
 > Do the choosing for them. It shows you thought about what they need, too.
 @order shape own
+Rui paints murals, and writes to a restaurant.
 ? Put this email in order.
 + “Hi Ms. Okafor,”
 + “The wall by your back door faces the park, and it’s blank.”
@@ -171,6 +172,7 @@ You’re writing to a photographer you’d like to help on weekends.
 + “Thanks, Rui”
 > Why them, what’s in it for them, one easy question.
 @order send own
+You’d like to find a few shops to work for.
 ? Put these in order.
 + Pick ten shops you could really help
 + Find one true thing to say about each
@@ -253,6 +255,7 @@ Someone answers: “Looks good, but we’re swamped until June.”
 - “When exactly in June?” ~ They don’t know yet. Pick a week, and spare them the work.
 > Then do write in the second week of June. Few people do, so you’ll stand out.
 @order chase own
+You’re writing to someone about a summer job.
 ? Put these in order.
 + Send the first email, and note the date
 + A week later, send a shorter one with something new
@@ -274,7 +277,7 @@ Someone answers: “Looks good, but we’re swamped until June.”
     hint: 'Ask what’s behind it before you answer it.',
     example: `| They say | “We don’t need a new sign.”
 | You ask | “What’s the one you have doing well?”
-| They say | “It’s fine. It’s just that the last guy left us with holes in the wall.”
+| They say | “It’s fine. It’s just that the last installer left us with holes in the wall.”
 | You say | “So it’s the wall. Mine hangs from the rail. No holes.”
 > It was never about the sign.
 > An answer about how good yours looks would have missed.`,
@@ -327,6 +330,7 @@ A customer describes what they need, and you see that a rival’s cheaper tool d
 - Talk about something else yours does ~ They’ll notice that you changed the subject.
 > You lose one sale you’d have had to refund. They’ll believe you the next time you say, “Mine’s right for this.”
 @order handle objections
+Someone says, “I’m not sure this is for us.”
 ? Put these in order.
 + Hear them out, without cutting in
 + Ask what’s behind it

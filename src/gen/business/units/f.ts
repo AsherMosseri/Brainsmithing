@@ -3,7 +3,7 @@
 // blame and keeping your word. The shops and people are made up. What the FTC
 // said about Epic Games, and the studies, have their sources.
 
-import { cent, count, good, num, opt, skill, usd, type Unit } from '../../plain/kit.ts'
+import { cent, count, num, skill, usd, type Unit } from '../../plain/kit.ts'
 
 export const FAIR: Unit = { title: 'Moving people, fairly', skills: [
   skill({
@@ -34,7 +34,7 @@ You want the principal to let your club use the gym on Mondays.
 - “The gym floor’s good for our robots.” ~ That’s your reason. A principal hears “wheels on the floor”.
 > Same ask, two ears. Pick the reasons that would work on you if you had their job.
 @wrong weakest own
-You want your aunt to sell your homemade granola at the café down the street.
+Your aunt runs a café. You’d like it to sell your homemade granola.
 ? Which reason would you drop?
 - “Your customers ask for something to go.” ~ It comes from the café’s own day.
 - “I’d bring it fresh on Mondays and Thursdays.” ~ It answers how it would work.
@@ -45,7 +45,7 @@ You want your aunt to sell your homemade granola at the café down the street.
 A flyer makes four claims.
 ? Which one has a reason and no proof behind it?
 - “Open till nine. Come and see.” ~ Easy to check.
-- “4 of our last 5 students passed. Ask them: names on the back.” ~ A count, and people you can ask.
+- “4 of our last 5 students passed. Two are here today.” ~ A count, and people you can ask.
 = “Best tutors in town, so your grades will jump!”
 - “First hour free. See if it helps.” ~ That’s proof you can sit in on.
 > In the US, a business has to be able to back up what an ad claims before it runs. “Best” with nothing behind it is only noise.
@@ -72,11 +72,11 @@ You’re selling one used guitar to three people. One is a parent buying for a k
 + “Are you a lefty? Try it on this card.”
 > A nice word, then a claim you could test, then why it matters, then the test itself.
 @order lead own
-You have two minutes to win over a busy person.
+You have two minutes with a busy person, and four good reasons.
 ? Put these in order.
-+ Say what you’d like them to do
-+ Give your strongest reason
-+ Show the proof for it
++ Ask what matters most to them
++ Give the one reason that fits it
++ Show the proof for that reason
 + Stop, and let them talk
 > If they need another reason, they’ll ask. If they don’t, you’d have talked them out of it.
 @sure more-reasons own
@@ -120,8 +120,8 @@ Two sellers at a market have the same jam. One says, “Everyone loves it!” Th
           return { scene: { text: [`A power company mails ${num(homes)} homes a letter that shows how their use compares with their neighbors’. Before it, each used about ${num(use)} units a month. Then use falls by 2%.`] }, ask: 'How many units a month is that, for all the homes together?', num: count(saved, 'units'), slips: [[use * 0.02, `That’s one home. There are ${num(homes)}.`], [homes * use, 'That’s all they used before.'], [homes * use * 0.98, 'That’s what they still use.']], why: `2% of ${num(use)} is ${use * 0.02}, times ${num(homes)} homes is ${num(saved)}. In a real study of about 600,000 homes, letters like that cut use by 2% on average.` }
         }],
         ['seats', (r) => {
-          const room = r.pick([20, 24, 30, 40, 50]), gone = r.int(Math.ceil(room * 0.5), room - 2), hold = r.int(0, Math.min(3, room - gone - 1))
-          return { scene: { rows: [['Seats in the room', String(room)], ['Signed up', String(gone)], ['Saved for helpers', String(hold)]] }, ask: 'Your poster says “Only __ seats left”. What number is honest?', num: count(room - gone - hold), slips: [[room - gone, `${hold} of those are saved for helpers.`], [2, 'It would hurry people up. It isn’t the number.'], [gone, 'That’s how many are taken.']], why: `${room} − ${gone}${hold ? ` − ${hold}` : ''} = ${room - gone - hold}. Then change it when it changes.` }
+          const room = r.pick([20, 24, 30, 40, 50]), gone = r.int(Math.ceil(room * 0.5), room - 3), hold = r.int(1, Math.min(3, room - gone - 2))
+          return { scene: { rows: [['Seats in the room', String(room)], ['Signed up', String(gone)], ['Saved for helpers', String(hold)]] }, ask: 'Your poster says “Only __ seats left”. What number is honest?', num: count(room - gone - hold), slips: [[room - gone, 'Some of those are saved for helpers. Take them off.'], [2, 'It would hurry people up. It isn’t the number.'], [gone, 'That’s how many are taken.']], why: `${room} − ${gone} − ${hold} = ${room - gone - hold}. Then change it when it changes.` }
         }],
       ],
     },
@@ -237,11 +237,11 @@ Your friend’s poster says “LAST CHANCE!” for a class that runs every month
 @choose good-cause own
 You’re raising money for a pool. You could say the pool will close without it. It won’t. But more people would give.
 ? What’s the trouble with saying it?
-= It takes away their choice
+= They’d decide on a false story
 - It might not raise as much ~ It may well raise more. That isn’t the trouble.
 - It’s too short to explain ~ A longer one wouldn’t make it so.
 - Pools aren’t a good cause ~ They may be. That’s for the giver to say, with the facts in hand.
-> They’d be giving to save a pool that isn’t in danger. You decided for them, and didn’t tell them.
+> They’d be giving to save a pool that isn’t in danger. That takes the choice away from them, and they wouldn’t know it.
 @order check own
 You’ve written an ad and it feels a bit pushy.
 ? Put these in order.
@@ -266,11 +266,11 @@ You’ve written an ad and it feels a bit pushy.
 = true
 > Most good deals are like that. Just say so: “I earn a bit if you sign up. I’d still tell you to.”
 @predict told own
-A shop puts its dearest coffee machine at the top of its page, to make the next one look cheap. A buyer reads about that trick, comes back, and sees it.
+A shop puts its most expensive coffee machine at the top of its page, to make the next one look cheap. A buyer reads about that trick, comes back, and sees it.
 ? What most likely happens to the trick?
 = It works less well
 - It works better ~ Knowing helps them compare it with other shops instead.
-- It gets the shop a fine ~ Showing a dear thing first is allowed. It’s a nudge, not a lie.
+- It gets the shop a fine ~ Showing an expensive one first is allowed. It’s a nudge, not a lie.
 < It works less well. The buyer looks up what the second machine costs elsewhere.
 > That’s the second question at work. If knowing spoils it, it was leaning on them not knowing.
 @predict open-hand own
@@ -284,14 +284,14 @@ A tutor tells a family, “For this test, the free videos would do. If you get s
   }),
   skill({
     id: 'biz.push', title: 'How ads and apps push you', facts: 'dark epic own',
-    idea: 'Some screens are built so that the easy tap is the one that pays them. The big bright button and the small gray one. The price that grows at checkout. The box that’s already ticked. Joining takes a tap, and leaving takes six pages. These have a name, dark patterns, and US regulators go after some of them. Once you can name the trick, it loses most of its pull: you see the button, not the feeling.',
+    idea: 'Some screens are built so that the easy tap is the one that pays them. The big bright button and the small gray one. The price that grows at checkout. The box that’s already checked. Joining takes a tap, and leaving takes six pages. These have a name, dark patterns, and US regulators go after some of them. Once you can name the trick, it loses most of its pull: you see the button, not the feeling.',
     hint: 'Which tap is made easy, and who does it pay?',
     example: `| On the screen | YES, KEEP MY PERKS
 | Under it, small and gray | No, I don’t like saving money
-| Already ticked | Send me offers from partners
+| Already checked | Send me offers from partners
 | Page 1 said | $19
 | Page 4 says | $31.50, with fees
-> The size, the words, the tick and the price each push the same way.
+> The size, the words, the check mark and the price all push the same way.
 > Ask what you’d pick if both buttons looked alike.`,
     make: {
       number: [
@@ -301,7 +301,7 @@ A tutor tells a family, “For this test, the free videos would do. If you get s
         }],
         ['steps', (r) => {
           const inn = r.int(1, 2), out = r.int(6, 12), each = r.pick([20, 30, 40])
-          return { scene: { rows: [['To join', `${inn} ${inn === 1 ? 'screen' : 'screens'}`], ['To leave', `${out} screens`], ['Each screen takes', `${each} seconds`]] }, ask: 'How many seconds longer does it take to leave than to join?', num: count((out - inn) * each, 'seconds'), slips: [[out * each, 'That’s leaving. Take away the time to join.'], [out - inn, 'That’s how many more screens. Turn them into seconds.']], why: `${out} − ${inn} = ${out - inn} more screens, at ${each} seconds: ${(out - inn) * each}. Nobody designs that by accident.` }
+          return { scene: { rows: [['To join', `${inn} ${inn === 1 ? 'screen' : 'screens'}`], ['To leave', `${out} screens`], ['Each screen takes', `${each} seconds`]] }, ask: 'How many seconds longer does it take to leave than to join?', num: count((out - inn) * each, 'seconds'), slips: [[out * each, 'That’s leaving. Take away the time to join.'], [out - inn, 'That’s how many more screens. Turn them into seconds.']], why: `${out} − ${inn} = ${out - inn} more screens, at ${each} seconds: ${(out - inn) * each}. That isn’t how you’d build it for the person leaving.` }
         }],
       ],
       word: [
@@ -309,7 +309,7 @@ A tutor tells a family, “For this test, the free videos would do. If you get s
           const [line, key, also] = r.pick([
             ['“24 people are looking at this right now!” The number is made up.', 'crowd', ['the crowd']],
             ['“Offer ends in 04:59.” It’s back at 05:00 when you load the page again.', 'clock', ['the clock']],
-            ['A box that says “Yes, send me offers” is ticked before you get there.', 'box', ['the box']],
+            ['A box that says “Yes, send me offers” is checked before you get there.', 'box', ['the box']],
             ['The button for “no” reads: “No, I’d rather pay more.”', 'shame', ['shaming']],
           ] as const)
           return { scene: { text: [line], rows: [['clock', 'a deadline that isn’t one'], ['crowd', 'other buyers who aren’t there'], ['box', 'a choice made for you'], ['shame', 'words that make “no” feel silly']] }, ask: 'Which of the four is it? Type its one word.', words: [key, ...also], slips: [], why: { crowd: 'It leans on what others do, and there aren’t any others.', clock: 'It hurries you toward a time that never comes.', box: 'Most people leave a box the way they find it, and the maker knows.', shame: 'It’s written so you’d rather not press it. Press it. It’s only a button.' }[key] }
@@ -322,7 +322,7 @@ A tutor tells a family, “For this test, the free videos would do. If you get s
 = A “cancel” link that goes to a page of offers, then another one
 = “Not now” as the only way to say no
 - A free sample with the price on the next page ~ They showed you the price before you paid.
-- “Save 10% if you pay for the year”, with both prices shown ~ It’s a push, and an open one. You can do the sum.
+- “Save 10% if you pay for the year”, with both prices shown ~ It’s a push, and an open one. You can do the math.
 > A push you can see and work out is fair. A trick needs you to be tired, or in a hurry.
 @all your-moves own
 A site’s pushing you to buy tonight.
@@ -350,10 +350,10 @@ You want to stay on the free plan.
 - “Skip” ~ It goes past the offer.
 > Continue with what? The word says nothing, and the green says “press me”. Read the line over it.
 @choose why-works own
-? Why does a box that’s ticked in advance work so well?
+? Why does a box that’s checked in advance work so well?
 = Most people leave things as they are
-- People like getting offers ~ Then they’d tick an empty one. Far fewer do.
-- The site stops working if you untick it ~ It hardly ever does. Go ahead and untick it.
+- People like getting offers ~ Then they’d check an empty one. Far fewer do.
+- The site stops working if you clear it ~ It hardly ever does. Go ahead and clear it.
 - They can’t see it at all on that page ~ It’s often in plain sight. It just doesn’t ask to be read.
 > So whoever sets the start decides for a lot of people. It works for good things, too, like automatic backups.
 @sure epic epic
@@ -432,7 +432,7 @@ A client asks, “When can I have it?” You think Wednesday, if all goes well.
 ? What’s the best answer?
 = “Friday.” Then aim for Wednesday.
 - “Wednesday!” ~ It’s what you hope. One bad evening, and you’ve broken your word.
-- “As soon as I can.” ~ It sounds keen. They can’t plan a thing around it.
+- “As soon as I can.” ~ It sounds eager. They can’t plan a thing around it.
 - “Wednesday, or maybe Friday, or next week.” ~ That’s honest, and they still don’t have a day.
 > Early on a Friday promise is a gift. Late on a Wednesday one is a broken promise, with the same work done.
 @choose got-credit own
