@@ -71,6 +71,22 @@ export type MathForm =
   | 'complex'
   /** Numbers in rows and columns: [1, 2; 3, 4]. */
   | 'matrix'
+  /** One logarithm, with nothing in front of it. */
+  | 'one-log'
+  /** Logs of single letters and numbers, added and subtracted. */
+  | 'logs'
+  /** An expression with logs of one base, the one the question names. */
+  | 'log-base'
+  /** Every solution, exactly, with a log or a power of e left in it. */
+  | 'log-solutions'
+  /** log_2(8) = 3. */
+  | 'log-eq'
+  /** 2^3 = 8. */
+  | 'power-eq'
+  /** An interval, or a few: [2, 5) or (7, ∞). */
+  | 'span'
+  /** From one x to another, whether the ends count or not. */
+  | 'between'
 
 export interface MathAnswer {
   kind: 'math'
@@ -88,3 +104,4 @@ export type MathFix =
   | 'expand' | 'combine' | 'reduce-math' | 'evaluate' | 'improper' | 'order' | 'factor' | 'factor-more' | 'whole-factors'
   | 'positive' | 'as-exponent' | 'as-power' | 'one-power' | 'radical' | 'rationalize' | 'as-root' | 'scientific' | 'vertex' | 'isolate' | 'inequality'
   | 'point' | 'triple' | 'one-line' | 'one-way' | 'equation' | 'slope-int' | 'point-slope' | 'standard-line' | 'region' | 'isolate-y' | 'circle' | 'curve' | 'one-fraction' | 'quotient' | 'exact' | 'complex'
+  | 'one-log' | 'logs' | 'log-value' | 'log-base' | 'log-eq' | 'power-eq' | 'exact-log' | 'span' | 'open-end'

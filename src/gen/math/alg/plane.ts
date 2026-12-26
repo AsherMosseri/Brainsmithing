@@ -4,13 +4,13 @@
 // the other), then the form the prompt asked for.
 
 import { fcmp, fdiv, feq, fmul, fneg, frac, type Frac } from '../../frac.ts'
-import { bare, parse, tryParse, WORD_ANSWERS, ALL_REALS, NO_SOLUTION, UNDEFINED, type Ex, type Rel } from './expr.ts'
-import { FLIP, gcd, has, ONE, parts, radicalFix, rayOf, sumFix, terms } from './form.ts'
+import { bare, parse, tryParse, WORD_ANSWERS, ALL_REALS, NO_SOLUTION, UNDEFINED, write, type Ex, type Rel } from './expr.ts'
+import { FLIP, gcd, has, numberOf, ONE, parts, radicalFix, rayOf, sumFix, terms } from './form.ts'
 import { asSum, equal, norm, same } from './norm.ts'
 import type { MathAnswer, MathFix, MathForm } from './types.ts'
 
 type Verdict = 'right' | 'wrong' | MathFix
-export const PLANE_FORMS: ReadonlySet<MathForm> = new Set<MathForm>(['any', 'pair', 'system', 'points', 'slope', 'line', 'slope-int', 'point-slope', 'standard-line', 'region', 'region-y', 'interval', 'interval-any', 'circle', 'curve'])
+export const PLANE_FORMS: ReadonlySet<MathForm> = new Set<MathForm>(['any', 'pair', 'system', 'points', 'slope', 'line', 'slope-int', 'point-slope', 'standard-line', 'region', 'region-y', 'interval', 'interval-any', 'circle', 'curve', 'span', 'between'])
 
 const ZERO = frac(0)
 const isLetter = (x: Ex, s: string) => { const y = bare(x); return y.k === 'sym' && y.s === s }
@@ -192,15 +192,32 @@ function stretch(x: Ex, letter: string): Span | null {
   if (spans.some((r) => r === null || r.letter !== letter) || (x.ops.length === 2 && x.ops.includes('='))) return null
   return spans.map((r) => spanOf(r!.op, r!.at)).reduce(both)
 }
+/** An interval as it's written: (2, 5), [2, 5), (−∞, 3]. */
+function written(x: Ex): Span | null {
+  const [ends, lo, hi] = x.k === 'span' ? [x.xs, ...x.shut] : x.k === 'pair' ? [x.xs, false, false] : x.k === 'mat' && x.rows.length === 1 ? [x.rows[0], true, true] : []
+  if (ends?.length !== 2) return null
+  const end = (y: Ex, sign: '' | '−'): Frac | null | undefined => (write(bare(y)) === `${sign}infinity` ? null : numberOf(y) ?? undefined), a = end(ends[0], '−'), b = end(ends[1], '')
+  return a === undefined || b === undefined || (a && b && fcmp(a, b) >= 0) ? null : { lo: a, loIn: a !== null && !!lo, hi: b, hiIn: b !== null && !!hi }
+}
+/** Infinity with a square bracket. */
+const shutOnInfinity = (text: string): boolean => /\[−infinity|infinity\]/.test(text)
 /** The numbers an answer allows: stretches in order. None for "no solution", the whole line for "all real numbers". */
 export function spansOf(text: string, letter: string): Span[] | null {
   if (text === NO_SOLUTION) return []
   if (text === ALL_REALS) return [{ lo: null, loIn: false, hi: null, hiIn: false }]
   const x = tryParse(text)
   if (!x || (x.k === 'list' && x.sep !== 'or')) return null
-  const each = (x.k === 'list' ? x.xs : [x]).map((y) => stretch(y, letter))
+  const each = (x.k === 'list' ? x.xs : [x]).map((y) => written(y) ?? stretch(y, letter))
   return each.every((s) => s !== null) ? joined(each) : null
 }
+/** Interval notation: the same numbers written with < and > are right so far. */
+function judgeSpan(a: MathAnswer, resp: string, x: Ex): Verdict {
+  const got = spansOf(resp, a.letters[0])
+  if (!got?.length || !sameSpans(got, spansOf(a.text, a.letters[0])!)) return 'wrong'
+  return (x.k === 'list' ? x.xs : [x]).some((y) => y.k === 'rel') ? 'span' : shutOnInfinity(write(x)) ? 'open-end' : 'right'
+}
+const without = (all: readonly Span[]): Span[] => all.map((s) => ({ ...s, loIn: false, hiIn: false }))
+const between = (a: MathAnswer, x: string, y: string): boolean => { const p = spansOf(x, a.letters[0]), q = spansOf(y, a.letters[0]); return !!p?.length && !!q && sameSpans(without(p), without(q)) }
 function judgeInterval(a: MathAnswer, resp: string, x: Ex): Verdict {
   const each = x.k === 'list' ? x.xs : [x]
   if (each.every((y) => y.k !== 'rel')) return 'inequality'
@@ -231,6 +248,8 @@ export function judgePlane(a: MathAnswer, resp: string): Verdict {
     case 'pair': case 'system': case 'points': return judgePoints(a, x)
     case 'region': case 'region-y': return judgeRegion(a, x)
     case 'circle': case 'curve': return judgeCurve(a, x)
+    case 'span': return judgeSpan(a, resp, x)
+    case 'between': return x.k !== 'rel' && !spansOf(resp, a.letters[0]) ? 'one-line' : between(a, resp, a.text) ? 'right' : 'wrong'
     case 'interval': case 'interval-any': return judgeInterval(a, resp, x)
     default: return judgeLine(a, x)
   }
@@ -249,7 +268,8 @@ export function samePlane(a: MathAnswer, resp: string, other: string): boolean {
     }
     case 'region': case 'region-y': return sameRegion(x, y)
     case 'circle': case 'curve': return sameCurve(x, y)
-    case 'interval': case 'interval-any': { const p = spansOf(resp, a.letters[0]), q = spansOf(other, a.letters[0]); return !!p && !!q && sameSpans(p, q) }
+    case 'between': return between(a, resp, other)
+    case 'span': case 'interval': case 'interval-any': { const p = spansOf(resp, a.letters[0]), q = spansOf(other, a.letters[0]); return !!p && !!q && sameSpans(p, q) }
     // A mistake that's only the right-hand side is matched with or without its "y =".
     default: return sameLine(x, y) || (x.k !== 'rel' && y.k === 'rel' && besides(y, 'y') !== null && equal(x, besides(y, 'y')!) === true)
   }

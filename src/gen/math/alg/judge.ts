@@ -8,6 +8,7 @@ import { gcd, has, numberOf, ONE, parts, radicalFix, rayOf, sumFix, termFix, ter
 import { bare, parse, tryParse, WORD_ANSWERS, type Ex } from './expr.ts'
 import { asSum, equal, norm, same, type Poly, type Term, type Value } from './norm.ts'
 import { complexFix, matrixFix, sameMatrix } from './matrix.ts'
+import { judgeSaid, LOG_FORMS, logFix, samelySaid, solutionFix } from './logs.ts'
 import { judgePlane, samePlane, PLANE_FORMS } from './plane.ts'
 import { quotientFix, rationalFix } from './rational.ts'
 import type { MathAnswer, MathFix, MathForm } from './types.ts'
@@ -50,6 +51,15 @@ export const FIX_NOTES: Readonly<Record<MathFix, string>> = {
   complex: 'Right value. Now write it as a + bi: a real part, and a part with one i.',
   'one-fraction': 'Right value. Now write it as one fraction, in whole numbers.',
   quotient: 'Right value. Now write it as a quotient, plus what’s left over the divisor.',
+  'one-log': 'Right value. Now write it as one log, with no number in front.',
+  logs: 'Right value. Now split it further, until each log has one letter or one number in it.',
+  'log-value': 'Right value. One of those logs comes to a plain number. Work it out.',
+  'log-base': 'Right value. Now use only logs of the base the question asks for.',
+  'log-eq': 'That says the same thing. Now write it with a log.',
+  'power-eq': 'That says the same thing. Now write it with an exponent.',
+  'exact-log': 'That’s about the right size. Now give it exactly, with the log or the e left in.',
+  span: 'Right numbers. Now write them as an interval, like [2, 5).',
+  'open-end': 'Right numbers. Infinity isn’t a number to stop on, so it gets a parenthesis.',
   exact: 'That’s about the right size. Now give it exactly, with the root or the π left in.',
 }
 
@@ -130,7 +140,7 @@ function formFix(x: Ex, a: MathAnswer): MathFix | null {
     case 'rational': return rationalFix(x, parse(a.text))
     case 'quotient': return quotientFix(x)
     case 'complex': return complexFix(x)
-    default: return null
+    default: return LOG_FORMS.has(a.form) ? logFix(x, a.form, parse(a.text)) : null
   }
 }
 
@@ -184,20 +194,26 @@ export function matchSet(a: MathAnswer, resp: string): 'all' | 'some' | 'no' {
   return mine.length === want.length ? 'all' : 'some'
 }
 function judgeSolutions(a: MathAnswer, resp: string): Verdict {
-  if (matchSet(a, resp) !== 'all') return 'wrong'
+  if (matchSet(a, resp) !== 'all') return a.form === 'log-solutions' && nearSet(a, resp) ? 'exact-log' : 'wrong'
   if (WORD_ANSWERS.has(resp)) return 'right'
-  for (const x of solutions(parse(resp), a.letters[0])!) { const f = radicalFix(x); if (f) return f }
+  for (const x of solutions(parse(resp), a.letters[0])!) { const f = a.form === 'log-solutions' ? solutionFix(x) : radicalFix(x); if (f) return f }
   return 'right'
+}
+/** Every solution as a decimal, each one about right. */
+function nearSet(a: MathAnswer, resp: string): boolean {
+  const typed = tryParse(resp), got = typed && solutions(typed, a.letters[0]), want = solutions(parse(a.text), a.letters[0])
+  return !!got && !!want && got.length === want.length && got.every((x) => want.some((w) => isClose(x, w)))
 }
 
 // ---------- the whole answer ----------
 
 export function judge(a: MathAnswer, resp: string): Verdict {
   if (PLANE_FORMS.has(a.form)) return judgePlane(a, resp.trim())
-  if (a.form === 'solutions' || a.form === 'solution' || a.form === 'set') return judgeSolutions(a, resp.trim())
+  if (a.form === 'solutions' || a.form === 'solution' || a.form === 'set' || a.form === 'log-solutions') return judgeSolutions(a, resp.trim())
   const typed = tryParse(resp)
   if (!typed) return 'wrong'
   if (a.form === 'inequality') return judgeInequality(a, typed)
+  if (a.form === 'log-eq' || a.form === 'power-eq') return judgeSaid(a.form, typed, parse(a.text))
   const x = withoutLead(typed)
   if (a.form === 'matrix') return sameMatrix(x, parse(a.text)) ? matrixFix(x) ?? 'right' : 'wrong'
   return equal(x, parse(a.text)) === true ? formFix(x, a) ?? 'right' : a.exact && isClose(x, parse(a.text)) ? 'exact' : 'wrong'
@@ -207,12 +223,13 @@ function size(x: Ex): number {
   const y = bare(x)
   switch (y.k) {
     case 'num': return Number(y.s)
-    case 'sym': return y.s === 'π' ? Math.PI : NaN
+    case 'sym': return y.s === 'π' ? Math.PI : y.s === 'e' ? Math.E : NaN
     case 'sum': return y.xs.reduce((s, t) => s + (t.sign === '−' ? -1 : 1) * size(t.x), 0)
     case 'prod': return y.xs.slice(1).reduce((v, t, i) => (y.ops[i] === '÷' ? v / size(t) : v * size(t)), size(y.xs[0]))
     case 'frac': return size(y.a) / size(y.b)
     case 'root': return size(y.x) ** (1 / y.n)
     case 'pow': return size(y.x) ** size(y.e)
+    case 'log': return Math.log(size(y.x)) / Math.log(size(y.b))
     default: return NaN
   }
 }
@@ -227,10 +244,11 @@ const withoutLead = (x: Ex): Ex => (x.k === 'rel' && x.ops.length === 1 && x.ops
 /** Whether two typed answers are worth the same, whatever form they're in: how a common mistake is recognized. */
 export function sameAnswer(a: MathAnswer, resp: string, other: string): boolean {
   if (PLANE_FORMS.has(a.form)) return samePlane(a, resp, other)
-  if (a.form === 'solutions' || a.form === 'solution' || a.form === 'set') return matchSet({ ...a, text: other }, resp) === 'all'
+  if (a.form === 'solutions' || a.form === 'solution' || a.form === 'set' || a.form === 'log-solutions') return matchSet({ ...a, text: other }, resp) === 'all'
   const x = tryParse(resp), y = tryParse(other)
   if (!x || !y) return false
   if (a.form === 'inequality') { const p = rayOf(x), q = rayOf(y); return !!p && !!q && p.letter === q.letter && p.op === q.op && feq(p.at, q.at) }
+  if (a.form === 'log-eq' || a.form === 'power-eq') return samelySaid(a.form, x, y)
   if (a.form === 'matrix') return sameMatrix(withoutLead(x), withoutLead(y))
   return equal(withoutLead(x), withoutLead(y)) === true
 }
