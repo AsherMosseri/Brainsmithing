@@ -19,6 +19,8 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 | `src/gen/math/later/poly/` | The later skills of strands 10 and 11, and strand 14: dividing polynomials, roots, graphs of parabolas and polynomials, rational and radical expressions. `kit.ts` there has polynomials as lists of numbers, with dividing and the working for it. The main file has only `s10-later.ts`, `s11-later.ts` and `s14.ts` |
 | `src/gen/math/later/seq/` | Strands 15 and 16: sequences, series, complex numbers and matrices. `s16.ts` holds polar form (16.05) apart in `S16_WAITING`: it's made and tested, and off until strand 21 teaches the unit circle |
 | `src/gen/math/later/trig/` | Strand 21: trigonometry past the right triangle, triangles without a right angle, vectors, polar coordinates and conics, in a file of their own that loads the same way. `kit.ts` there has the exact values around the circle, each a fraction times a root, and angles written either way. `s21-proofs.ts` is all written by hand |
+| `src/gen/math/later/disc/` | Strands 24 and 26, log scales (13.12) and the statistics about judging (22.11, 22.12, 22.13, 22.16), in a file of their own that loads the same way. `kit.ts` there has numbered claims to judge (`judged`, `mixOf`), words to pick from (`four`) and small networks; `ideas.ts` makes a skill from a bank of contest ideas (`bank`). The map's side of them is `s24.ts`, `s26.ts` and `judging.ts` |
+| `data/math/sources.json` | The page behind each figure from the world in the problems |
 | `src/gen/math/pictures.ts` | The skills of strands 1 to 4 that need a picture, with `check/pictures.ts` |
 | `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one. `figure.ts` draws geometry’s figures and shapes on a grid, and `chance.ts` scatter plots, two-way tables, trees, bell curves, Venn diagrams, spinners, a shape in a shape and Pascal’s triangle. `plots.ts` draws curves by their rules (polynomials, roots, exponentials, one line over another) and the rows of a synthetic division. Each loads with its makers |
 | `data/math/first-edges.json`, `edges-119.json`, `edges-149.json`, `edges-182.json`, `live-edges.json` | The edges between the first 37 skills, between the 119 live in fold version 11, the 149 live in version 12, the 182 live in version 13 and the 203 live in versions 14 and 15, kept as they shipped (decisions 126, 221, 232, 245 and 374). When a new version goes live, rename the last one and write the next from its `skills.gen.json` |
@@ -93,6 +95,8 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 - **`mistakes`** takes the place of `slips` for these answers: the text the mistake gives, and the note.
 - **Working** for an equation is checked against its solution, and every other "=" has to hold for all values. Keep each piece in backticks short: a long one is tested against a 320 px phone (`src/ui/katex.test.ts`).
 - The answer has to be one the pad can type, and a test types them all (`src/app/mathpad-answers.test.ts`).
+
+- **Sets and remainders.** `A and B`, `A or B`, `not A`, `{2, 4}` and `47 ≡ 5 mod 6`, in backticks, are drawn with ∩, ∪, ′ and ≡. In plain text they read as words. A list of every number that fits is the form `set`: ask "… List every one." and it's typed as `1, 3`, in any order.
 
 ### Points, lines and inequalities
 
@@ -181,6 +185,13 @@ An algebra story gives `algebra: { text, form, letters }` and `mistakes` in plac
 
 A skill's frames go in the list in `stories/index.ts`, and its lines in `STORIES`. Frames and the makers in `later/` are loaded by `loadStories()`, which the session screen waits for. In a test, `import '…/stories/load-now.ts'` first. Bump the skill's `v` when a frame changes what a seed gives: a paused session showing a story from the old version then starts fresh.
 
+## Claims, and estimates
+
+- **Numbered lines.** A told prompt can hold claims or the lines of a proof: `(1) … (2) …`, then one question. Each gets a line of its own on the page, and the whole may run to 380 characters. Answers are typed as numbers ("1, 3"), so tier 2 can ask for a judgment without a guess at yes or no.
+- **A judged claim** is `[says, holds, why]`. The checker holds its own key: a rule or a sum where there is one, and otherwise a list by phrase that has to know every claim, so that one it doesn't know fails.
+- **`near`** is an estimate: `{ q: 'About how many …', near: 1482800 }`. Anything within 3 times either way is right. The working rounds as someone would in their head, and its last number has to be right by the same rule. No answer may need more than 9 digits.
+- **Contest problems** are the app's own. Never use one from a contest, a book or a site, or one with its numbers changed.
+
 ## Pictures
 
 Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], texts: ['50°', '60°', '?'] })`. The data says what is there, with "?" on the part being asked for ("marked ?" in the words). Everything else follows from it: the drawing, its words for a screen reader, and what the checker reads. Keep the prompt short and leave the numbers in the picture.
@@ -201,6 +212,9 @@ Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], tex
 
 - **Waves, ovals, hyperbolas and arrows** are `waves`, `conics` and `arrows` on a `grid` (`turns.ts`). `pi` on a grid counts its x-axis in parts of π, so many squares to one. A wave's `turn` is in squares too.
 - **An angle in a circle** is a `turn`, and **a polar grid** is a `polar`, with points by ring and spoke, or a curve r = a + b·f(nθ).
+
+- **A network** is a `net` (`nets.ts`): places by letter, and lines as `['AB', '7']`, with `true` after it for one drawn thick. Keep lines from crossing and from passing close to a place (`net()` in the disc kit).
+- **An axis whose spaces multiply** is a `line` with `names`: what's written under each tick in `show`.
 
 A new kind of diagram is a type in `types.ts`, a function in `draw.ts` and a sentence in `say.ts`. In the sentence, count places rather than giving a number the learner is meant to read.
 

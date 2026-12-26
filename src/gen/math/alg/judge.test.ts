@@ -318,6 +318,15 @@ describe('judging typed algebra', () => {
     expect(tex(parse('[1, 2; 3, 4]'))).toBe('\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}')
     for (const s of ['[1, 2; 3]', '[1, 2', '[; 1]']) expect(tryParse(s), s).toBeNull()
   })
+  it('writes sets and equal remainders back as they were, and draws them with their signs', () => {
+    for (const s of ['A and B', 'A or (not B)', 'not (A or B)', '(A and B) or C', 'A = {2, 4, 6}', '47 ≡ 5 mod 6', 'x ≡ 3 mod 7']) expect(write(parse(s)), s).toBe(s)
+    expect(tex(parse('A and (not B)'))).toContain('\\cap')
+    expect(tex(parse('A or B'))).toContain('\\cup')
+    expect(tex(parse('47 ≡ 5 mod 6'))).toBe('47\\equiv 5\\pmod{6}')
+    for (const s of ['A and', 'not', '{2, 4', '47 ≡ 5', 'mod 6']) expect(tryParse(s), s).toBeNull()
+    // Between answers, "or" still parts one from the next.
+    expect(judge({ kind: 'math', text: 'x = 2 or x = 3', form: 'solutions', letters: 'x' } as Parameters<typeof judge>[0], 'x = 3 or x = 2')).toBe('right')
+  })
   it('has a plain sentence for everything it asks to be fixed', () => {
     for (const note of Object.values(FIX_NOTES)) { expect(note).toMatch(/^[A-Z].*\.$/); expect(note).not.toMatch(/!|—|\byou|bracket/i) }
   })
