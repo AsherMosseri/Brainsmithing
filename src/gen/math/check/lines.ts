@@ -67,6 +67,8 @@ function holds(x: Ex & { k: 'rel' }, p: Problem): boolean {
     if (filled.slice(1).every((s, i) => equal(filled[i], s) === true)) return true
   }
   const a = p.answer
+  // Saying one fact two ways: the answer is an equation itself, and its judge has checked it.
+  if (a.kind === 'math' && /^(log|power)-eq$/.test(a.form) && write(x) === write(parse(a.text))) return true
   if (a.kind === 'math' && a.form === 'inequality') { const u = rayOf(x), v = rayOf(parse(a.text)); return !!u && !!v && u.letter === v.letter && u.op === v.op && feq(u.at, v.at) }
   if (a.kind === 'math' && a.form === 'formula') {
     const letter = /for (\w)[.,]/.exec(p.prompt)?.[1]

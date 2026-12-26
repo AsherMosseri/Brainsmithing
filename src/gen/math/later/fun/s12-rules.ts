@@ -247,8 +247,6 @@ const S1207 = skill('ma.s12.07', 'Working a function backward: from what came ou
 // ---------- 12.08 Domain restrictions ----------
 
 const ray = (a: number, z: number): string => `x ${a > 0 ? '≥' : '≤'} ${N(z)}`
-const ALL_FINE: readonly (readonly [string, string])[] = [['√(x^2 + 4)', 'A square is never negative, so what’s under this root is 4 or more.'], ['1/(x^2 + 1)', 'A square is never negative, so this bottom is 1 or more, and never 0.'], ['x^3 − 5x', 'Any number can be cubed and multiplied, so nothing is ruled out.'], ['(x − 3)/(x^2 + 9)', 'The bottom is 9 or more, so it’s never 0.'], ['√(x^2)', 'A square is never negative, so its root always exists.'], ['(x + 2)/5', 'The bottom is always 5, so nothing is ruled out.']]
-const NOT_ALL: readonly (readonly [string, string])[] = [['1/(x^2 − 9)', 'The bottom is 0 at 3 and at −3.'], ['√(x − 4)', 'Below 4, what’s under the root is negative.'], ['5/(x + 2)', 'The bottom is 0 at −2.'], ['√(6 − x)', 'Above 6, what’s under the root is negative.'], ['(x − 1)/x', 'The bottom is 0 at 0.'], ['√(x^2 − 4)', 'At 0, for one, what’s under the root is −4.'], ['1/√x', 'A negative has no square root, and at 0 the bottom is 0.'], ['x/(x − 7)', 'The bottom is 0 at 7. 0 on top would be fine.']]
 /** An interval in the notation answers use. */
 const iv = (lo: number | null, loIn: boolean, hi: number | null, hiIn: boolean): string => `${loIn ? '[' : '('}${lo === null ? '−infinity' : N(lo)}, ${hi === null ? 'infinity' : N(hi)}${hiIn ? ']' : ')'}`
 
@@ -293,10 +291,18 @@ const S1208 = skill('ma.s12.08', 'Finding which numbers a function can’t take.
       slips: (v) => (v.low ? [[iv(v.a, true, null, false), `At ${N(v.a)} the bottom is 0.`], [iv(null, false, v.a, false), 'Check a number on each side, to see which gives something positive under the root.']] : [[iv(v.a, true, null, false), `At ${N(v.z)} the bottom is 0.`], [v.z > v.a ? `${iv(v.a, false, v.z, false)} or ${iv(v.z, false, null, false)}` : iv(v.a, false, null, false), `At ${N(v.a)} it’s the root of 0, which is 0, and that’s fine on top.`], [`${iv(null, false, v.z, false)} or ${iv(v.z, false, null, false)}`, 'That deals with the bottom. The root rules numbers out too.'], ...(v.z > v.a ? [[iv(v.a, true, v.z, false), `The domain goes on past ${N(v.z)}, too.`] as Wrong] : [])]),
     },
     {
-      kind: 'nothing out', at: [0, 0, 4],
-      make(r) { const i = r.int(0, ALL_FINE.length - 1), rest = r.shuffle(NOT_ALL).slice(0, 3); return { q: 'Which function has a domain of all real numbers?', v: { i, o: rest.map((x) => x[0]).join(' ') } as unknown as Vals, right: { text: m(ALL_FINE[i][0]), why: ALL_FINE[i][1] }, wrong: texts(rest.map(([t, why]) => [m(t), why])) } },
-      same: (v, p) => ['fine', v.i, str(p, 'o')],
-      steps: (v, p) => ['Look at each for a bottom that can be 0, or something negative under a root.', `Only one has neither. ${ALL_FINE[v.i][1]}`, `That’s ${choice(p)}`],
+      kind: 'whose domain', at: [0, 0, 5],
+      make(r) {
+        const z = signed(r, 1, 9), w = r.int(0, 3), rules = [`1/(${shift(z)})`, `√(${shift(z)})`, `1/√(${shift(z)})`, `√(${z < 0 ? `−${-z}` : z} − x)`, `(${shift(z)})/(x^2 + 1)`]
+        const sets = [`${iv(null, false, z, false)} or ${iv(z, false, null, false)}`, iv(z, true, null, false), iv(z, false, null, false), iv(null, false, z, true)]
+        const why = [`Its bottom is 0 at ${N(z)} and nowhere else.`, `Under its root there’s 0 or more from ${N(z)} on.`, `Below ${N(z)} there’s a negative under the root, and at ${N(z)} the bottom is 0.`, `Under its root there’s 0 or more up to ${N(z)}.`, `Its bottom is never 0, so it takes every number. 0 on top is fine.`]
+        const rest = r.shuffle([0, 1, 2, 3, 4].filter((k) => k !== w)).slice(0, 3)
+        return { q: `Which function has the domain ${m(sets[w])}?`, v: { z, w, o: rest.join('') } as unknown as Vals, right: { text: m(rules[w]), why: why[w] }, wrong: texts(rest.map((k) => [m(rules[k]), why[k]])) }
+      },
+      steps: (v, p) => [
+        v.w === 0 ? `The domain leaves out ${N(v.z)} and nothing else. A bottom that’s 0 there does that.` : `The domain ${v.w === 3 ? `stops at ${N(v.z)}` : `starts at ${N(v.z)}`}, so there’s a root with 0 under it there.`,
+        ...(v.w === 0 ? [] : [v.w === 2 ? `${N(v.z)} itself is left out, so the root is on the bottom, where 0 isn’t allowed.` : `${N(v.z)} itself is in, so the root isn’t on the bottom.`]), `That’s ${choice(p)}`,
+      ],
     },
   ])
 const term1 = (a: number): string => (a === 1 ? 'x' : a === -1 ? '−x' : `${N(a)}x`)

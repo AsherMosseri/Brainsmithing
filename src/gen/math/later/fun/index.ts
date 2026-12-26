@@ -5,6 +5,8 @@ import type { Frame } from '../../stories/kit.ts'
 import type { FullMaker } from './kit.ts'
 import { GRAPH_MAKERS } from './s12-graphs.ts'
 import { RULE_MAKERS } from './s12-rules.ts'
+import { GROWTH_MAKERS } from './s13-growth.ts'
+import { LOG_MAKERS } from './s13-logs.ts'
 
-export const FUN_MAKERS: Readonly<Record<string, FullMaker>> = { ...GRAPH_MAKERS, ...RULE_MAKERS }
+export const FUN_MAKERS: Readonly<Record<string, FullMaker>> = { ...GRAPH_MAKERS, ...RULE_MAKERS, ...GROWTH_MAKERS, ...LOG_MAKERS }
 export const FUN_FRAMES: Readonly<Record<string, readonly Frame[]>> = {}

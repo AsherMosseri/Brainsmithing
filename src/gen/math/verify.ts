@@ -191,7 +191,7 @@ const ASKS: Record<MathForm, RegExp> = {
   any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \((x, y(, z)?|h, k)\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
   line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, Ax \+ By = C, with no fractions/,
   complex: /as `?a \+ bi|^(Simplify|Add|Subtract|Multiply) /, matrix: /matrix/,
-  'one-log': /as one (logarithm|log)/, logs: /as a sum or difference of logs/, 'log-base': /natural logs|common logs/, 'log-solutions': /^Solve .*exact/, 'log-eq': /as a logarithm/, 'power-eq': /with an exponent/, span: /interval notation/, between: /as an inequality/,
+  'one-log': /as one log\.$/, logs: /as a sum or difference of logs/, 'log-base': /using (natural|common) logs only/, 'log-solutions': /^Solve .*exact/, 'log-eq': /as an equation with a log\.$/, 'power-eq': /as an equation with an exponent\.$/, span: /interval notation/, between: /as an inequality/,
   circle: /as \(x − h\)² \+ \(y − k\)² = r²/, curve: /equation/, rational: /[Ss]implify|as one fraction|[Ww]hat expression/, quotient: /^Divide|[Ww]hat is .* divided by/, region: /inequality/, 'region-y': /^Solve .* for y\.$/, interval: /^Solve|as an inequality/, 'interval-any': /^Solve|as an inequality/,
 }
 /** An algebra answer that isn't in its own form, that the prompt doesn't ask for, or that the pad can't type. */

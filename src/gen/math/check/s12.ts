@@ -162,7 +162,7 @@ export const CHECK_S12: Readonly<Record<string, Checker>> = {
     [/^What values of x are not in the domain of f\(x\) = .+\/\((.+)\)\? List every one\.$/, ([g]) => listOf(zerosOf(rule(g)))],
     [/^What is the domain of f\(x\) = (.+)\? (?:Answer as an inequality, or say all real numbers|Write it in interval notation)\.$/, ([f]) => (answer) => SPREAD.every((x) => { try { rule(f)(x); return inSet(answer, x) } catch { return !inSet(answer, x) } })],
     [/^Write (.+) in interval notation\.$/, ([said]) => (answer) => { const but = /^all real numbers but (.+)$/.exec(said); return SPREAD.every((x) => inSet(answer, x) === (but ? !close(x, n(but[1])) : inSet(said, x))) }],
-    [/^Which function has a domain of all real numbers\?$/, (_, _s, options) => one(options, (o) => SPREAD.every((x) => { try { return Number.isFinite(rule(plainText(o))(x)) } catch { return false } }))],
+    [/^Which function has the domain (.+)\?$/, ([set], _s, options) => one(options, (o) => SPREAD.every((x) => { try { return Number.isFinite(rule(plainText(o))(x)) === inSet(set, x) } catch { return !inSet(set, x) } }))],
   ]),
   'ma.s12.09': reader([
     [/^This is the graph of a basic function\. What is y\?$/, (_, s, options) => one(options.map(bare), (o) => fits(rule(o.replace('y = ', '')), s)).replace(/.+/, (o) => options.find((x) => bare(x) === o)!)],
