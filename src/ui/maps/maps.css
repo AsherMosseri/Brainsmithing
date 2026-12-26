@@ -1,0 +1,27 @@
+/* Maps and flags (src/ui/maps). A map is 640 units across, drawn at 286 px on
+   the narrowest phone and 460 at most. Land is lighter than the sea by day and
+   darker by night, and every coast and border has its line, so neither leans on
+   the color. What's marked has stripes and a thick edge as well. */
+
+.mp-map { width: 100%; background: var(--line); border: 1px solid var(--grid); border-radius: 8px; overflow: hidden; }
+.mp-map svg { display: block; width: 100%; height: 100%; }
+.mp-map path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mp-land { fill: var(--surface); fill-rule: evenodd; stroke: var(--mute); stroke-width: 1; }
+.mp-on { fill: var(--surface); fill-rule: evenodd; }
+.mp-hatch { stroke: var(--accent); stroke-width: 3; }
+.mp-edge { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.mp-ring { fill: none; stroke: var(--ink); stroke-width: 6; }
+.mp-pin { fill: var(--accent); fill-rule: evenodd; stroke: var(--surface); stroke-width: 1.5; }
+.mp-to { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.mp-dot { fill: var(--ink); }
+.mp-disc { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.mp-label { fill: var(--ink); font-family: var(--font-ui); font-size: 30px; font-weight: 700; text-anchor: middle; font-variant-numeric: lining-nums tabular-nums; }
+
+.mp-flags { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px; }
+.mp-one { grid-template-columns: 1fr; max-width: 240px; }
+.mp-flag { display: block; min-width: 0; }
+/* A flag can be white at its edge. */
+.mp-flag img, .mp-soon { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--surface); outline: 1px solid var(--mute); }
+.mp-name { display: block; margin-top: 4px; text-align: center; }
+/* Where the system picks the colors, the stripes and the edge still tell. */
+@media (forced-colors: active) { .mp-land, .mp-on { fill: Canvas; stroke: CanvasText; } .mp-hatch, .mp-edge, .mp-ring, .mp-to { stroke: CanvasText; } .mp-disc { fill: Canvas; stroke: CanvasText; } .mp-label, .mp-dot { fill: CanvasText; } .mp-pin { fill: CanvasText; stroke: Canvas; } }

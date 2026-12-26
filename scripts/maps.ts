@@ -9,8 +9,8 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { apart, arcNumber, arcsOf, areaOf, cutTo, deepIn, lay, middleOf, pathOf, ringOf, shapesOf, thin, type Flat, type Ring, type Shape, type Topology, type XY } from './map-geometry.ts'
-import { CONTINENT, FLAGS, ISO, PINS, REGIONS, STATE, STATE_REGIONS } from './map-lists.ts'
+import { apart, arcNumber, arcsOf, areaOf, cutTo, deepIn, lay, middleOf, pathOf, ringOf, ringsOf, shapesOf, thin, toEdge, within, type Flat, type Ring, type Shape, type Topology, type XY } from './map-geometry.ts'
+import { CONTINENT, FLAGS, ISO, OCEANS, PINS, REGIONS, STATE, STATE_REGIONS } from './map-lists.ts'
 
 const [world, states, flags] = process.argv.slice(2)
 if (!world || !states || !flags) { console.error('Say where world-atlas, us-atlas and flag-icons are.'); process.exit(1) }
@@ -43,7 +43,7 @@ function draw(shapes: readonly Shape[], points: readonly (readonly XY[])[], flat
     const asked = tags.includes(s.id), big = polygons[0]
     // The smallest countries keep every bend, or they'd be a triangle.
     if (asked && areaOf(big.rings[0]) < 60 && s.polygons.length === 1 && s.polygons[0].flat().every((a) => points[arcNumber(a)].length < 99)) big.rings = big.p.map((r) => cutTo(ringOf(r, fine), box)).filter((r) => r.length > 2)
-    const kept = polygons.filter((x, i) => areaOf(x.rings[0]) > (asked ? 5 : 14) || (i === 0 && asked)), d = pathOf(kept.flatMap((x) => x.rings.filter((r, i) => i === 0 || areaOf(r) > 8)))
+    const kept = polygons.filter((x, i) => areaOf(x.rings[0]) > (asked ? 2 : 14) || (i === 0 && asked)), d = pathOf(kept.flatMap((x) => x.rings.filter((r, i) => i === 0 || areaOf(r) > 8)))
     if (!d) { if (asked) { const at = middleOf(big.rings[0]); all[s.id] = { d: dot(at), at: round(at), deep: 1 } } continue }
     const inWindow = kept.map((x) => x.rings.map((r) => cutTo(r, [0, 0, WIDE, high])).filter((r) => r.length > 2)).filter((x) => x.length), main = inWindow[0]
     if (!main && !asked) continue
@@ -151,8 +151,10 @@ function countries110(): Shape[] {
     // French Guiana is part of France, and of South America.
     const guiana = all110.find((s) => s.id === 'fr')!.polygons.filter((p) => ringOf(p[0], p110)[0][0] < -40)
     const rings = joined(id === 'europe' ? polygons.filter((p) => !guiana.includes(p)) : id === 'south-america' ? [...polygons, ...guiana] : polygons, p110).flatMap(split).map((r) => thin(r, 0.7)).filter((r) => areaOf(r) > 4).sort((a, b) => areaOf(b) - areaOf(a)), { at, deep } = deepIn([rings[0]])
-    shapes[id] = { d: pathOf(rings), at: round(at), tag: round(at), deep: Math.round(deep) }
+    shapes[id] = { d: pathOf(rings), at: round(at), deep: Math.round(deep) }
   }
+  // The oceans have a place for a number and no line around them, since they have none.
+  for (const [id, p] of Object.entries(OCEANS)) { const at = round(lay(p, world)); shapes[id] = { d: '', at, tag: at, deep: 0, pin: true } }
   const lost = all110.filter((s) => !used.has(s.id))
   if (lost.length) throw new Error(`on no continent: ${lost.map((s) => `${s.id} ${s.name}`).join()}`)
   bytes.world = out('world', { wide: WIDE, tall: high, flat: world, shapes })
@@ -169,20 +171,46 @@ for (const [id, { box: [x0, y0, x1, y1], asked }] of Object.entries(STATE_REGION
 
 // ---------- who touches whom ----------
 
+const STEP = 0.04, WAYS = { north: [0, 1], east: [1, 0], south: [0, -1], west: [-1, 0] } as const
+/** What's entered first going straight north, east, south or west from the middle: only where every start that could be called the middle says the same, so it doesn't hang on a hair. */
+function nexts(s: Shape, rings: ReadonlyMap<string, Ring[]>, near: readonly string[]) {
+  const own = rings.get(s.id)!, { at, deep } = deepIn(own.slice(0, 1)), xs = own[0].map((p) => p[0]), ys = own[0].map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, center = middleOf(own[0]), starts: XY[] = [at, ...(within(center, own.slice(0, 1)) ? [center] : [])], out: Partial<Record<keyof typeof WAYS, string>> = {}
+  for (let i = 1; i < 16; i++) for (let j = 1; j < 16; j++) { const p: XY = [x0 + w * i / 16, y0 + h * j / 16]; if (within(p, own.slice(0, 1)) && toEdge(p, own.slice(0, 1)) > deep * 0.7) starts.push(p) }
+  for (const [way, [dx, dy]] of Object.entries(WAYS) as [keyof typeof WAYS, readonly [number, number]][]) {
+    const got = new Set<string>()
+    for (const from of starts) for (const a of [-0.25, 0, 0.25]) {
+      let x = from[0] + (dy ? a * deep : 0), y = from[1] + (dx ? a * deep : 0), found = ''
+      // Out of the middle one, and into something that touches it, or into water.
+      while (!found) { x += dx * STEP; y += dy * STEP; if (Math.abs(y) > 89 || Math.abs(x) > 200) break; if (!within([x, y], own)) found = near.find((n) => within([x, y], rings.get(n)!)) ?? 'water' }
+      got.add(found)
+    }
+    if (got.size === 1 && !got.has('water') && !got.has('')) out[way] = [...got][0]
+  }
+  return out
+}
+/** One that crosses the line where 180° east is 180° west, in one piece. */
+const whole = (r: Ring): Ring => (Math.max(...r.map((p) => p[0])) - Math.min(...r.map((p) => p[0])) > 180 ? r.map(([x, y]): XY => [x < 0 ? x + 360 : x, y]) : r)
 /** Two shapes touch where they share a stretch of line, not where only their corners meet. Where a stretch is nobody else's, there's water: the sea, or for a few a lake as big as one. */
-function links(shapes: readonly Shape[], points: readonly (readonly XY[])[]) {
+function links(shapes: readonly Shape[], points: readonly (readonly XY[])[], walk: readonly string[]) {
   const by = new Map<number, Set<string>>()
   for (const s of shapes) for (const a of s.polygons.flat(2)) by.set(arcNumber(a), (by.get(arcNumber(a)) ?? new Set()).add(s.id))
+  const rings = new Map(shapes.map((s) => [s.id, [...s.polygons].map((p) => p.map((r) => ringOf(r, points))).sort((a, b) => areaOf(b[0]) - areaOf(a[0])).flat()]))
   return Object.fromEntries(shapes.map((s) => {
-    const arcs = s.polygons.flat(2).map(arcNumber), touch = new Set(arcs.flatMap((a) => [...by.get(a)!])), big = s.polygons.map((p) => ringOf(p[0], points)).reduce((a, b) => (areaOf(b) > areaOf(a) ? b : a)), [x, y] = middleOf(big)
+    const arcs = s.polygons.flat(2).map(arcNumber), touch = new Set(arcs.flatMap((a) => [...by.get(a)!])), [x, y] = middleOf(whole(rings.get(s.id)![0]))
     touch.delete(s.id)
-    return [s.id, { touch: [...touch].sort(), water: arcs.some((a) => by.get(a)!.size === 1), at: [Math.round(x * 10) / 10, Math.round(y * 10) / 10] }]
+    const next = walk.includes(s.id) && touch.size ? nexts(s, rings, [...touch]) : {}
+    return [s.id, { touch: [...touch].sort(), water: arcs.some((a) => by.get(a)!.size === 1), at: [Math.round(x * 10) / 10, Math.round(y * 10) / 10], ...(Object.keys(next).length ? { next } : {}) }]
   }))
 }
-bytes.links = out('links', { countries: links(all50, p50), states: links(allUs, pUs) })
+const flatUs = read(states, 'states-10m.json'), pFlat = arcsOf(flatUs)
+bytes.links = out('links', { countries: links(all50, p50, Object.values(REGIONS).flatMap((r) => r.asked).filter((c) => !PINS[c] && c !== 'id' && c !== 'my')), states: links(shapesOf(flatUs, 'states').map((s) => ({ ...s, id: STATE[s.id] ?? `x${s.id}` })), pFlat, Object.values(STATE_REGIONS).flatMap((r) => r.asked)) })
+
+const ASKED: Readonly<Record<string, readonly string[]>> = Object.fromEntries([...Object.entries(REGIONS), ...Object.entries(STATE_REGIONS)].map(([id, r]) => [id, r.asked]))
 
 // ---------- the flags ----------
 
 // As they come, on one line, with the name of the package's own id left off.
 bytes.flags = out('flags', Object.fromEntries(FLAGS.map((f) => [f, readFileSync(join(flags, `flags/4x3/${f}.svg`), 'utf8').replace(/\s*\n\s*/g, ' ').replace(/ id="flag-icons-[a-z]+"/, '').replace(/> </g, '><').trim()])))
+// How tall each is for its width, so a page can keep room for it before it comes, and where the middle of each place's biggest piece is on it.
+out('sizes', Object.fromEntries([...Object.keys(REGIONS), 'world', ...Object.keys(STATE_REGIONS)].map((id) => { const m = JSON.parse(readFileSync(new URL(`../data/maps/${id}.json`, import.meta.url), 'utf8')) as { wide: number; tall: number; shapes: Record<string, Drawn> }; return [id, { tall: r3(m.tall / m.wide), middle: Object.fromEntries((id === 'world' ? [] : ASKED[id]).map((c) => [c, round(middleOf(ringsOf(m.shapes[c].d).reduce((a, b) => (areaOf(b) > areaOf(a) ? b : a))))])) }] })))
 console.log(Object.entries(bytes).map(([k, n]) => `${k} ${(n / 1000).toFixed(1)}`).join(', '), 'KB')

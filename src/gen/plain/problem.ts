@@ -72,10 +72,10 @@ export function numText(n: Num, value = n.value, places = n.places): string {
   return n.unit === '$' ? `${sign}$${v}` : n.unit === '%' ? `${sign}${v}%` : `${sign}${v}${n.unit ? ` ${value === 1 ? one(n.unit) : n.unit}` : ''}`
 }
 const one = (unit: string): string => unit.replace(/(?<=x|ch|sh|ss)es$|(?<=[a-z]{2})s$/, '')
-/** Everything a question goes by, for the log and a report: its situation, its rows, its code, what its chart says, and what's asked. Where it's long, what's asked stays whole. */
+/** Everything a question goes by, for the log and a report: its situation, its rows, its code, what its chart or its map says, and what's asked. Where it's long, what's asked stays whole. */
 export function promptText(p: Problem, most = 400): string {
-  const { text = [], rows = [], code = [], chart } = p.scene
-  const about = [...text, ...rows.map((r) => r.filter(Boolean).join(': ')), ...code, ...(chart ? [wordsOf({ diagram: chart })] : [])].join(' / '), room = most - p.ask.length - 3
+  const { text = [], rows = [], code = [], chart, atlas } = p.scene
+  const about = [...text, ...(atlas ? [atlas.said] : []), ...rows.map((r) => r.filter(Boolean).join(': ')), ...code, ...(chart ? [wordsOf({ diagram: chart })] : [])].join(' / '), room = most - p.ask.length - 3
   if (!about) return p.ask.slice(0, most)
   return `${about.length > room ? `${about.slice(0, room - 1).trimEnd()}…` : about} / ${p.ask}`.slice(0, most)
 }

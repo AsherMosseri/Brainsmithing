@@ -66,6 +66,8 @@ export const CONTINENT: Readonly<Record<string, readonly string[]>> = {
   oceania: list('au fj nc nz pg sb vu'),
   antarctica: list('aq tf'),
 }
+/** A place well out in each ocean, on a map with Africa in the middle. */
+export const OCEANS: Readonly<Record<string, readonly [number, number]>> = { pacific: [-140, 0], atlantic: [-35, 28], indian: [78, -25], arctic: [-5, 80], southern: [20, -61] }
 /** Ground that one state runs and another claims, or whose standing is argued over. It's on the map, and no question names it. */
 export const UNSETTLED = list('xcrimea xkosovo xncyprus xsomaliland xsiachenglacier eh ps tw')
 

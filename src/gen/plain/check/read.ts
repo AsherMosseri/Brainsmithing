@@ -3,6 +3,7 @@
 // works the answer out another way.
 
 import { wordsOf } from '../../../diagram/say.ts'
+import type { Atlas } from '../kit.ts'
 import type { Problem } from '../problem.ts'
 
 export interface Printed {
@@ -10,6 +11,8 @@ export interface Printed {
   all: string
   rows: readonly (readonly string[])[]
   code: readonly string[]
+  /** The map or the flags, by their codes, which is all that's drawn. */
+  atlas?: Atlas
   options: readonly string[]
   /** Every number in the situation, the question, or both. */
   nums: number[]
@@ -19,9 +22,9 @@ export interface Printed {
 /** "$1,234.50", "7%", "22¢": the numbers in a text, minus signs kept. */
 export const numbersIn = (s: string): number[] => [...s.matchAll(/(−)?\$?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)/g)].map((m) => Number(m[2].replace(/,/g, '')) * (m[1] ? -1 : 1))
 export function printed(p: Problem): Printed {
-  const text = [...(p.scene.text ?? []), ...(p.scene.rows ?? []).map((r) => r.join(' ')), ...(p.scene.code ?? []), ...(p.scene.chart ? [wordsOf({ diagram: p.scene.chart })] : []), p.ask].join('\n')
+  const text = [...(p.scene.text ?? []), ...(p.scene.atlas ? [p.scene.atlas.said] : []), ...(p.scene.rows ?? []).map((r) => r.join(' ')), ...(p.scene.code ?? []), ...(p.scene.chart ? [wordsOf({ diagram: p.scene.chart })] : []), p.ask].join('\n')
   const rows = p.scene.rows ?? []
-  return { all: text, rows, code: p.scene.code ?? [], options: p.options.map((o) => o.text), nums: numbersIn(text), row: (starts) => { const r = rows.find((x) => x[0].startsWith(starts)); if (!r) throw new Error(`no row ${starts}`); return numbersIn(r.slice(1).join(' ')) } }
+  return { all: text, rows, code: p.scene.code ?? [], ...(p.scene.atlas ? { atlas: p.scene.atlas } : {}), options: p.options.map((o) => o.text), nums: numbersIn(text), row: (starts) => { const r = rows.find((x) => x[0].startsWith(starts)); if (!r) throw new Error(`no row ${starts}`); return numbersIn(r.slice(1).join(' ')) } }
 }
 /** By "mo.pay/shift": the number, the word, or the text of what's right (several for "all"). */
 export type Checkers = Readonly<Record<string, (q: Printed) => number | string | readonly string[]>>

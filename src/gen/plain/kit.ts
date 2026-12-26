@@ -14,13 +14,23 @@ import type { Rng } from '../../engine/rng.ts'
 export type Kind = 'choose' | 'predict' | 'wrong' | 'sure' | 'all' | 'order' | 'word' | 'number'
 export const KINDS: readonly Kind[] = ['choose', 'predict', 'wrong', 'sure', 'all', 'order', 'word', 'number']
 
-/** What's on screen above the question: a situation in words, rows of a slip or a card, lines of code, a chart. */
+/**
+ * A map with a place marked on it, or with letters or numbers on a few, or
+ * flags to look at (ui/maps). `said` is what it shows in words, for a screen
+ * reader, the log and a reader on paper: enough to answer by, without the
+ * answer. `tall` is the map's height for a width of 1.
+ */
+export type Atlas =
+  | { t: 'map'; region: string; tall: number; mark?: string; tags?: readonly (readonly [place: string, label: string])[]; said: string }
+  | { t: 'flags'; show: readonly (readonly [flag: string, label: string])[]; said: string }
+/** What's on screen above the question: a situation in words, a map or flags, rows of a slip or a card, lines of code, a chart. */
 export interface Scene {
   text?: readonly string[]
   /** Rows of two or more cells. */
   rows?: readonly (readonly string[])[]
   code?: readonly string[]
   chart?: Diagram
+  atlas?: Atlas
 }
 /** A choice, and what's said to someone who takes it by mistake, or leaves it out. */
 export interface Option { text: string; right: boolean; why?: string }
