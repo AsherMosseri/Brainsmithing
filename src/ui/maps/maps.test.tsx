@@ -34,7 +34,7 @@ describe('a map', () => {
       expect(ring, map.mark).toBe(!s.pin && !!s.ring)
       expect(count(html, /class="mp-land"/g)).toBe(Object.keys(file.shapes).length - (s.pin ? 0 : 1))
     }
-    expect(seen.size).toBeGreaterThan(200); expect(pins).toBe(17); expect(rings).toBe(31)
+    expect(seen.size).toBeGreaterThan(200); expect(pins).toBe(19); expect(rings).toBe(30)
   })
   it('has the land next door under the states, and lakes over the countries, with nothing asked about either', () => {
     const drawn = (region: string, mark?: string) => renderToStaticMarkup(<Drawing file={FILES[region]} mark={mark} />)

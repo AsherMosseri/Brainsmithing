@@ -109,7 +109,7 @@ describe('the places', () => {
     for (const id of ['kz', 'tm', 'az']) { expect(told(WORLD, id)).toContain('its only coast is on the Caspian'); expect(some.flatMap((p) => p.options.map((o) => o.text)).filter((t) => new RegExp(`^${WORLD.place(id).name} has (?:a|no) coast`).test(t))).toEqual([]) }
   })
   it('are named by no question where they’re argued over', () => {
-    const off = /\b(?:Crimea|Kosovo|Taiwan|Western Sahara|Palestin|West Bank|Gaza|Golan|Kashmir|Jerusalem|Northern Cyprus|Falkland|Malvinas|Essequibo|South China Sea|Gulf of (?:Mexico|America)|Persian Gulf|Arabian Gulf|Sea of Japan)/
+    const off = /\b(?:Crimea|Kosovo|Taiwan|Western Sahara|Palestin|West Bank|Gaza|Golan|Kashmir|Jerusalem|Northern Cyprus|Falkland|Malvinas|Essequibo|Sibun|South China Sea|Gulf of (?:Mexico|America)|Persian Gulf|Arabian Gulf|Sea of Japan)/
     for (const p of some) expect(words(p), `${p.skill}/${p.maker}`).not.toMatch(off)
     // They’re on the maps all the same, with no number, no mark and no name.
     const drawn = new Set(Object.values(FILES).flatMap((f) => Object.keys(f.shapes)))

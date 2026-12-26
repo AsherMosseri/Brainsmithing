@@ -53,7 +53,7 @@ export const LAKES = ['Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie
  */
 export const PINS: Readonly<Record<string, readonly [number, number]>> = {
   ua: [30.5, 50.4], ru: [37.6, 55.7], rs: [20.5, 44.4], md: [28.6, 47.2], cy: [33, 34.8], ge: [44.8, 41.7], am: [44.5, 40.3], az: [49, 40.4], il: [34.9, 32], sy: [37.2, 35.3],
-  in: [77, 23], pk: [68.5, 28], cn: [110, 32], ma: [-6.3, 32.3], so: [45, 3], ve: [-65.5, 7], gy: [-58.25, 5.5],
+  in: [77, 23], pk: [68.5, 28], cn: [110, 32], ma: [-6.3, 32.3], so: [45, 3], ve: [-65.5, 7], gy: [-58.25, 5.5], bz: [-88.6, 17.8], gt: [-90.4, 15],
 }
 
 const list = (s: string) => s.split(' ')

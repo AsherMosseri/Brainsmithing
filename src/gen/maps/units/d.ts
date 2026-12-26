@@ -5,10 +5,10 @@ import { regionSkill } from '../ask.ts'
 
 export const AMERICAS: Unit = { title: 'The Americas', skills: [
   regionSkill({
-    id: 'map.central-america', title: 'Mexico, Central America and the big islands', region: 'central-america', of: 'Mexico, Central America and the big Caribbean islands', ids: 'mx gt bz sv hn ni cr pa cu jm ht do'.split(' '), way: ['across'], facts: 'ne names panama belize hispaniola own',
+    id: 'map.central-america', title: 'Mexico, Central America and the big islands', region: 'central-america', of: 'Mexico, Central America and the big Caribbean islands', ids: 'mx gt bz sv hn ni cr pa cu jm ht do'.split(' '), way: ['across'], facts: 'ne names panama belize belizeclaim hispaniola own',
     idea: 'A bridge of land gets thinner from Mexico down to Panama. Three small ones share Mexico’s end: Guatemala, Belize on the Caribbean side, El Salvador on the Pacific side. Then come Honduras, Nicaragua, Costa Rica and Panama. Out at sea, Cuba is the long island. Jamaica is under it. Haiti and the Dominican Republic share the next one.',
     hint: 'Down the bridge: Honduras, Nicaragua, Costa Rica, Panama.',
-    notes: ['Belize has no Pacific coast, and El Salvador has no Caribbean one.', 'The Panama Canal cuts through a thin part of the bridge.', 'Haiti is the west side of its island, and the Dominican Republic the east.'],
+    notes: ['Belize has no Pacific coast, and El Salvador has no Caribbean one.', 'The Panama Canal cuts through a thin part of the bridge.', 'Haiti is the west side of its island, and the Dominican Republic the east.', 'Belize and Guatemala are marked by a pin. Belize runs the land south of the Sibun River. Guatemala claims it, and the World Court has the case.'],
     items: `
 @order down-bridge ne
 ? Go down the bridge of land from Mexico toward South America. Put these in the order you come to them.
