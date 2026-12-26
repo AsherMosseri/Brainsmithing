@@ -1,7 +1,7 @@
 // Strand 14, one polynomial over another: simplifying, multiplying, adding,
 // fractions inside fractions, equations, and what their graphs do.
 
-import { N, pt, skill, type FullMaker } from '../geo/kit.ts'
+import { N, pt, skill, solveLine, type FullMaker } from '../geo/kit.ts'
 import { picture, smallWidth, TALL } from '../../../../diagram/draw.ts'
 import { NO_SOLUTION } from '../../alg/expr.ts'
 import { bin, br, distinct, divide, either, facs, flat, frac, fromRoots, gcd, keep, listed, m, numbersOf, nz, oneOf, plane, plus, poly, sum, textOf, times, until, upright, valueOf, words, type Fault, type Grid, type P, type R, type Vals, type Wrong } from './kit.ts'
@@ -64,7 +64,7 @@ const S1401 = skill('ma.s14.01',
     {
       kind: 'the other way round', at: [0, 4, 0],
       make: (r) => until(() => { const s = nz(r, 1, 9), b = nz(r, 1, 9), k = r.int(1, 4); return s !== b && s > 0 ? { q: `Simplify ${m(bar(`${k * s} − ${k === 1 ? '' : k}x`, poly(fromRoots([s, b]))))}.`, v: { s, b, k }, text: lowest(-k, [], 1, [b]), form: 'rational' } : null }),
-      steps: (v) => [`Factor the bottom: ${m(`${poly(fromRoots([v.s, v.b]))} = ${facs([v.s, v.b])}`)}.`, `The top is the same as ${m(poly([1, -v.s]))}, the other way round. Take out ${N(-v.k)}: ${m(`${v.k * v.s} − ${v.k === 1 ? '' : v.k}x = −${v.k === 1 ? '' : v.k}${bin(1, -v.s)}`)}.`, `Cancel ${m(poly([1, -v.s]))}, and the minus stays: ${m(lowest(-v.k, [], 1, [v.b]))}`],
+      steps: (v) => [`Factor the bottom: ${m(`${poly(fromRoots([v.s, v.b]))} = ${facs([v.s, v.b])}`)}.`, `${v.k === 1 ? `The top is the same as ${m(poly([1, -v.s]))}` : `The top has ${m(poly([1, -v.s]))} in it`}, the other way round. Take out ${N(-v.k)}: ${m(`${v.k * v.s} − ${v.k === 1 ? '' : v.k}x = −${v.k === 1 ? '' : v.k}${bin(1, -v.s)}`)}.`, `Cancel ${m(poly([1, -v.s]))}, and the minus stays: ${m(lowest(-v.k, [], 1, [v.b]))}`],
       slips: (v): Wrong[] => [[lowest(v.k, [], 1, [v.b]), `${m(`${v.s} − x`)} and ${m(`x − ${v.s}`)} are opposites, so they cancel to −1.`], [lowest(-v.k, [], 1, [-v.b]), 'Check the sign in the factor that’s left.'], [lowest(-v.k, [v.b], 1, []), 'What’s left of the bottom stays on the bottom.']],
     },
     {
@@ -278,7 +278,7 @@ const S1405 = skill('ma.s14.05',
     {
       kind: 'one over another', at: [6, 0, 0],
       make: (r) => until(() => { const a = r.int(1, 9), c = r.int(1, 9), b = r.int(-9, 9), x = r.int(-9, 9), n = a * (x + 0), d = (c * (x + b) - n) / a; return a !== c && Number.isInteger(d) && b !== d && x + b && x + d && gcd(a, c) === 1 && Math.abs(d) < 20 && (a - c) ? { q: `Solve ${m(`${bar(String(a), poly([1, b]))} = ${bar(String(c), poly([1, d]))}`)}.${ALL}`, v: { a, b, c, d, x }, text: N(x), form: 'solutions' } : null }),
-      steps: (v) => { const k = v.a - v.c, n = v.c * v.b - v.a * v.d; return [`Multiply both sides by both bottoms: ${m(`${v.a === 1 ? '' : v.a}${v.d ? bin(1, v.d) : 'x'} = ${v.c === 1 ? '' : v.c}${v.b ? bin(1, v.b) : 'x'}`)}.`, `Multiply out: ${m(`${poly([v.a, v.a * v.d])} = ${poly([v.c, v.c * v.b])}`)}.`, ...(k === 1 ? [] : [`Get x on one side: ${m(`${sum([[k, 'x']])} = ${N(n)}`)}.`]), `Remember, x can’t be ${N(-v.b)} or ${N(-v.d)}, where a bottom is 0.`, `${k === 1 ? 'Get x on one side' : `Divide by ${N(k)}`}, and it’s neither of those: ${m(`x = ${N(v.x)}`)}`] },
+      steps: (v) => { const side = (k: number, c: number) => (k === 1 ? poly([1, c]) : `${k}${c ? bin(1, c) : 'x'}`), first = `${side(v.a, v.d)} = ${side(v.c, v.b)}`, out = `${poly([v.a, v.a * v.d])} = ${poly([v.c, v.c * v.b])}`; return [`Multiply both sides by both bottoms: ${m(first)}.`, ...(out === first ? [] : [`Multiply out: ${m(out)}.`]), ...solveLine(v.a, v.a * v.d, v.c, v.c * v.b, v.x).map((s) => s.replace(/\.?$/, '.')), `The bottoms are 0 when x is ${N(-v.b)} or ${N(-v.d)}. It’s neither of those, so ${m(`x = ${N(v.x)}`)}`] },
       slips: (v): Wrong[] => [[N(frac(v.c * v.d - v.a * v.b, v.a - v.c)), 'Each top is multiplied by the other fraction’s bottom, not its own.'], [N(-v.x), 'Check the signs.'], [NO_SOLUTION, 'There is one: put your number in and see that no bottom is 0.']],
     },
     {
@@ -302,7 +302,7 @@ const S1405 = skill('ma.s14.05',
         const x = nz(r, 1, 9), s = a + x; return a !== x && s ? { q: `Solve ${m(`${bar('x^2', poly([1, -a]))} = ${bar(poly([s, -a * x]), poly([1, -a]))}`)}.${ALL}`, v: { a, x, k: 0 }, text: N(x), form: 'solutions' } : null
       }),
       steps: (v) => (v.k ? [
-        `Multiply every term by ${m(poly([1, -v.a]))}: ${m(`x = ${N(v.a)} ${v.k < 0 ? '−' : '+'} ${Math.abs(v.k) === 1 ? '' : Math.abs(v.k)}${bin(1, -v.a)}`)}.`, `Multiply out: ${m(`x = ${poly([v.k, v.a - v.k * v.a])}`)}.`,
+        `Multiply every term by ${m(poly([1, -v.a]))}: ${m(`x = ${N(v.a)} ${v.k < 0 ? '−' : '+'} ${Math.abs(v.k) === 1 ? '' : Math.abs(v.k)}${bin(1, -v.a)}`)}.`, `Multiply out: ${m(`x = ${sum([[v.a, ''], [v.k, 'x'], [-v.k * v.a, '']])}`)}.`, `Add up the plain numbers: ${m(`x = ${poly([v.k, v.a - v.k * v.a])}`)}.`,
         `Get x on one side: ${m(`${sum([[1 - v.k, 'x']])} = ${N(v.a - v.k * v.a)}`)}.`, `Divide by ${N(1 - v.k)}: ${m(`x = ${N(v.a)}`)}.`, BUT(v.a), `Nothing else is left: ${NO_SOLUTION}`,
       ] : [
         `Multiply both sides by ${m(poly([1, -v.a]))}: ${m(`x^2 = ${poly([v.a + v.x, -v.a * v.x])}`)}.`, `Get 0 on one side: ${m(`${poly(fromRoots([v.a, v.x]))} = 0`)}.`, `Factor: ${m(`${facs([v.a, v.x])} = 0`)}.`,
@@ -325,7 +325,7 @@ const S1405 = skill('ma.s14.05',
     {
       kind: 'two over x', at: [0, 0, 4],
       make: (r) => until(() => { const x = nz(r, 1, 9), a = nz(r, 1, 9), c = r.pick([1, 1, 2]), p = r.int(1, 12), q = r.int(1, 12), y = -(p * a) / (c * x); return c * (x * x + a * x) === (p + q) * x + p * a && Number.isInteger(y) && y !== x && y + a && x + a ? { q: `Solve ${m(`${small(p, 'x')} + ${bar(String(q), poly([1, a]))} = ${c}`)}.${ALL}`, v: { x, y, a, c, p, q }, text: listed([x, y]), form: 'solutions' } : null }),
-      steps: (v) => [`Multiply every term by ${m(`x${bin(1, v.a)}`)}: ${m(`${v.p}${bin(1, v.a)} + ${v.q}x = ${v.c === 1 ? '' : v.c}x${bin(1, v.a)}`)}.`, `Multiply out: ${m(`${poly([v.p + v.q, v.p * v.a])} = ${poly([v.c, v.c * v.a, 0])}`)}.`, `Get 0 on one side: ${m(`${poly([v.c, v.c * v.a - v.p - v.q, -v.p * v.a])} = 0`)}.`, `Factor: ${m(`${v.c === 1 ? '' : v.c}${facs([v.x, v.y])} = 0`)}.`, `Neither one makes a bottom 0, so both work: ${either(listed([v.x, v.y]))}`],
+      steps: (v) => [`Multiply every term by ${m(`x${bin(1, v.a)}`)}: ${m(`${v.p === 1 ? '' : v.p}${bin(1, v.a)} + ${sum([[v.q, 'x']])} = ${v.c === 1 ? '' : v.c}x${bin(1, v.a)}`)}.`, `Multiply out: ${m(`${sum([[v.p, 'x'], [v.p * v.a, ''], [v.q, 'x']])} = ${poly([v.c, v.c * v.a, 0])}`)}.`, `Add up the x terms: ${m(`${poly([v.p + v.q, v.p * v.a])} = ${poly([v.c, v.c * v.a, 0])}`)}.`, `Get 0 on one side: ${m(`${poly([v.c, v.c * v.a - v.p - v.q, -v.p * v.a])} = 0`)}.`, `Factor: ${m(`${v.c === 1 ? '' : v.c}${facs([v.x, v.y])} = 0`)}.`, `Neither one makes a bottom 0, so both work: ${either(listed([v.x, v.y]))}`],
       slips: (v): Wrong[] => [[listed([-v.x, -v.y]), 'Those have the opposite signs. Each one has to make a factor 0.'], [N(v.x), 'That’s one of them. The other factor gives another.'], [N(v.y), 'That’s one of them. The other factor gives another.']],
     },
   ])

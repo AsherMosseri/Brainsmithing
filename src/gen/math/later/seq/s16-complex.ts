@@ -15,6 +15,9 @@ const conj = ([a, b]: C): C => [a, -b]
 const len2 = ([a, b]: C): number => a * a + b * b
 /** A number with both parts, neither 0, up to so much in size. */
 const two = (r: R, most = 7): C => [signed(r, 1, most), signed(r, 1, most)]
+/** Two numbers multiplied part by part, before i² is put in, and what's done in lines: "The top: …". */
+const parts = (a: C, b: C): string => sum(([[a[0] * b[0], ''], [a[0] * b[1], 'i'], [a[1] * b[0], 'i'], [a[1] * b[1], 'i^2']] as const).filter(([k]) => k))
+const product = (what: string, a: C, b: C): string[] => [`${what}: ${m(`${top(a)}${br(b)} = ${parts(a, b)}`)}.`, ...(a[1] && b[1] ? [`${m('i^2')} is −1, so that’s ${m(cx(by(a, b)))}.`] : [])]
 const pows = (z: C, n: number): C => range(n).reduce<C>((w) => by(w, z), [1, 0])
 
 // ---------- 16.01 The number i and its powers ----------
@@ -55,7 +58,7 @@ const S1601 = skill('ma.s16.01',
     {
       kind: 'solve a square', at: [0, 5, 0],
       make: (r) => until(() => { const k = r.int(1, 12), a = r.pick([1, 1, 2, 3, 4]), c = r.pick([0, 0, 1]) * r.int(1, 20); return { q: `Solve ${m(`${a === 1 ? '' : a}x^2 + ${a * k * k + c} = ${c}`)}. Use ${m('i')} if you need it.`, v: { a, k, c }, text: `${cx([0, -k])}, ${cx([0, k])}`, form: 'solutions', letters: 'xi' } }),
-      steps: ({ a, k }) => [`Get the square alone: ${m(`${a === 1 ? '' : a}x^2 = ${N(-a * k * k)}`)}${a > 1 ? `, so ${m(`x^2 = ${N(-k * k)}`)}` : ''}.`, `No real number has that square, but ${m(`(${k === 1 ? '' : k}i)^2 = ${N(-k * k)}`)} does it.`, `Its opposite works too, as with any square: ${m(`x = ${cx([0, -k])}, x = ${cx([0, k])}`)}`],
+      steps: ({ a, k, c }) => [`Take ${a * k * k + c} from both sides: ${m(`${a === 1 ? '' : a}x^2 = ${N(-a * k * k)}`)}.`, ...(a > 1 ? [`Divide by ${a}: ${m(`x^2 = ${N(-k * k)}`)}.`] : []), `No real number has that square, but ${m(k === 1 ? 'i^2 = −1' : `(${k}i)^2 = ${N(-k * k)}`)} does it.`, `Its opposite works too, as with any square: ${m(`x = ${cx([0, -k])}, x = ${cx([0, k])}`)}`],
       slips: ({ k }): Wrong[] => [[cx([0, k]), `${m(cx([0, -k]))} works too.`], [`${N(-k)}, ${k}`, `Those square to ${k * k}, not ${N(-k * k)}. They need an ${m('i')}.`], ['no solution', `No real number works, but numbers with ${m('i')} do.`]],
     },
     {
@@ -79,6 +82,9 @@ const S1601 = skill('ma.s16.01',
   ])
 
 // ---------- 16.02 Complex arithmetic ----------
+
+/** "1 − 4i + 4i^2": a square multiplied out, before i² is put in. */
+const squared = ([a, b]: C): string => sum([[a * a, ''], [2 * a * b, 'i'], [b * b, 'i^2']])
 
 const S1602 = skill('ma.s16.02',
   'Adding and multiplying numbers that have a part with `i`.',
@@ -111,7 +117,7 @@ const S1602 = skill('ma.s16.02',
     {
       kind: 'put it in', at: [0, 0, 5], told: true, apart: true,
       make: (r) => until(() => { const a = signed(r, 1, 5), b = r.int(1, 5), hit = r.bool(0.4), p = hit ? -2 * a : signed(r, 1, 6), q = hit ? a * a + b * b : r.int(1, 15), z: C = [a, b], w = by(z, z); return a === b && !hit ? null : { q: `Say that ${m(`z = ${cx(z)}`)}. What is ${m(`${sum([[1, 'z^2'], [p, 'z'], [q, '']])}`)}, as ${m('a + bi')}?`, v: { a, b, p, q }, text: cx([w[0] + p * a + q, w[1] + p * b]), ...FORM } }),
-      steps({ a, b, p, q }) { const w = by([a, b], [a, b]); return [`Square it first: ${m(`${br([a, b])}^2 = ${cx(w)}`)}.`, `Then ${m(`${N(p)}${br([a, b])} = ${cx([p * a, p * b])}`)}.`, `Real parts: ${N(w[0])} + ${p * a < 0 ? `(${N(p * a)})` : p * a} + ${q} = ${N(w[0] + p * a + q)}. With ${m('i')}: ${N(w[1])} + ${p * b < 0 ? `(${N(p * b)})` : p * b} = ${N(w[1] + p * b)}.`, `So it’s ${m(cx([w[0] + p * a + q, w[1] + p * b]))}`] },
+      steps({ a, b, p, q }) { const w = by([a, b], [a, b]); return [`Square it first: ${m(`${br([a, b])}^2 = ${squared([a, b])}`)}.`, `${m('i^2')} is −1, so that’s ${m(cx(w))}.`, `Then ${m(`${N(p)}${br([a, b])} = ${cx([p * a, p * b])}`)}.`, `Real parts: ${N(w[0])} + ${p * a < 0 ? `(${N(p * a)})` : p * a} + ${q} = ${N(w[0] + p * a + q)}.`, `With ${m('i')}: ${N(w[1])} + ${p * b < 0 ? `(${N(p * b)})` : p * b} = ${N(w[1] + p * b)}.`, `So it’s ${m(cx([w[0] + p * a + q, w[1] + p * b]))}`] },
       slips({ a, b, p, q }): Wrong[] { const w = by([a, b], [a, b]); return [[cx([a * a + b * b + p * a + q, w[1] + p * b]), `${m('i^2')} is −1, not 1.`], [cx([a * a - b * b + p * a + q, p * b]), 'The middle part of the square is missing.'], [cx([w[0] + p * a + q, w[1] + b]), `The ${N(p)} multiplies both parts of ${m('z')}.`]] },
     },
     {
@@ -123,7 +129,7 @@ const S1602 = skill('ma.s16.02',
     {
       kind: 'three in a row', at: [0, 0, 4],
       make: (r) => until(() => { const z: C = [r.pick([1, 1, 2, -1, 3]), signed(r, 1, 3)], w = pows(z, 3); return !w[0] || !w[1] || (z[0] === 1 && z[1] === 1) ? null : { q: `Multiply ${m(`${br(z)}^3`)} out. Answer as ${m('a + bi')}.`, v: { a: z[0], b: z[1] }, text: cx(w), ...FORM } }),
-      steps({ a, b }) { const z: C = [a, b], w = by(z, z), u = by(w, z); return [`Square first: ${m(`${br(z)}^2 = ${cx(w)}`)}.`, `Then once more: ${m(`${br(w)}${br(z)} = ${sum([[w[0] * a, ''], [w[0] * b, 'i'], [w[1] * a, 'i'], [w[1] * b, 'i^2']])}`)}.`, `Put −1 for ${m('i^2')}, and add: ${m(cx(u))}`] },
+      steps({ a, b }) { const z: C = [a, b], w = by(z, z), u = by(w, z); return [`Square first: ${m(`${br(z)}^2 = ${squared(z)}`)}.`, `${m('i^2')} is −1, so that’s ${m(cx(w))}.`, `Then once more: ${m(`${br(w)}${br(z)} = ${sum([[w[0] * a, ''], [w[0] * b, 'i'], [w[1] * a, 'i'], [w[1] * b, 'i^2']])}`)}.`, `Put −1 for ${m('i^2')}, and add: ${m(cx(u))}`] },
       slips({ a, b }): Wrong[] { const w = by([a, b], [a, b]); return [[cx([a ** 3, -(b ** 3)]), 'Each part can’t be raised on its own. Multiply it out.'], [cx(w), 'That’s the square. Multiply once more.'], [cx([w[0] * a + w[1] * b, w[0] * b + w[1] * a]), `${m('i^2')} is −1, not 1.`], [cx([3 * a, 3 * b]), 'That’s three of them added.']] },
     },
   ])
@@ -144,25 +150,25 @@ const S1603 = skill('ma.s16.03',
     {
       kind: 'over i', at: [5, 0, 0],
       make: (r) => until(() => { const k = r.pick([1, 1, -1, 2, 3, -2, 4, 5]), w = two(r, 8), z = by(w, [0, k]); return { q: `Simplify ${m(`${br(z)}/${k === 1 ? 'i' : `(${cx([0, k])})`}`)}. Answer as ${m('a + bi')}.`, v: { k, a: z[0], b: z[1] }, text: cx(w), ...FORM } }),
-      steps({ k, a, b }) { const w: C = [b / k, -a / k]; return [`Multiply the top and the bottom by ${m('i')}, to be rid of the one below.`, `The bottom: ${m(`${cx([0, k])} · i = ${N(-k)}`)}. The top: ${m(`${br([a, b])}i = ${cx([-b, a])}`)}.`, `Divide both parts by ${N(-k)}: ${m(cx(w))}`] },
+      steps({ k, a, b }) { const w: C = [b / k, -a / k]; return [`Multiply the top and the bottom by ${m('i')}, to be rid of the one below.`, `The bottom: ${m(`${cx([0, k])} · i = ${sum([[k, 'i^2']])}`)}, which is ${N(-k)}.`, `The top: ${m(`${br([a, b])}i = ${sum([[a, 'i'], [b, 'i^2']])}`)}, which is ${m(cx([-b, a]))}.`, `Divide both parts by ${N(-k)}: ${m(cx(w))}`] },
       slips({ k, a, b }): Wrong[] { const w: C = [b / k, -a / k]; return [[cx([-w[0], -w[1]]), `The bottom turns into ${N(-k)}. Watch its sign.`], [cx([w[0], -w[1]]), `${m('1/i')} is ${m('−i')}, not ${m('i')}.`], [cx([a / k, b / k].every(Number.isInteger) ? [a / k, b / k] : [frac(a, k), frac(b, k)]), `That divides by ${N(k)} and leaves out the ${m('i')}.`]] },
     },
     {
       kind: 'comes out whole', at: [0, 5, 0],
       make: (r) => until(() => { const d = two(r, 4), w = two(r, 5), z = by(w, d); return !z[0] || !z[1] || gcd(d[0], d[1]) > 1 || Math.max(...z.map(Math.abs)) > 30 ? null : { q: `Simplify ${m(`${br(z)}/${br(d)}`)}. Answer as ${m('a + bi')}.`, v: { a: z[0], b: z[1], c: d[0], d: d[1] }, text: cx(w), ...FORM } }),
-      steps({ a, b, c, d }) { const t = by([a, b], [c, -d]), q = c * c + d * d; return [`The bottom’s conjugate is ${m(cx([c, -d]))}. Multiply the top and the bottom by it.`, `The bottom: ${c * c} + ${d * d} = ${q}.`, `The top: ${m(`${br([a, b])}${br([c, -d])} = ${cx(t)}`)}.`, `Divide both parts by ${q}: ${m(cx([t[0] / q, t[1] / q]))}`] },
+      steps({ a, b, c, d }) { const t = by([a, b], [c, -d]), q = c * c + d * d; return [`The bottom’s conjugate is ${m(cx([c, -d]))}. Multiply the top and the bottom by it.`, `The bottom: ${c * c} + ${d * d} = ${q}.`, ...product('The top', [a, b], [c, -d]), `Divide both parts by ${q}: ${m(cx([t[0] / q, t[1] / q]))}`] },
       slips({ a, b, c, d }): Wrong[] { const t = by([a, b], [c, -d]), u = by([a, b], [c, d]), q = c * c + d * d; return [[cx(t), `Divide both parts by the bottom, ${q}.`], [cx(over(u, q)), `Multiply by the conjugate, ${m(cx([c, -d]))}, not by the bottom itself.`], [cx([frac(a, c), frac(b, d)]), 'The parts don’t divide one by one.'], ...(c * c === d * d ? [] : [[cx(over(t, c * c - d * d)), `The bottom is ${c * c} + ${d * d}, since ${m('i^2')} is −1.`] as Wrong])] },
     },
     {
       kind: 'with fractions', at: [0, 5, 0],
       make: (r) => until(() => { const d = two(r, 4), z: C = r.bool(0.3) ? [r.int(1, 9), 0] : two(r, 6), q = len2(d), t = by(z, conj(d)), w = over(t, q); return !t[0] || !t[1] || (w[0].q === 1n && w[1].q === 1n) || gcd(d[0], d[1]) > 1 || (z[1] !== 0 && gcd(z[0], z[1]) > 1) ? null : { q: `Simplify ${m(z[1] ? `${br(z)}/${br(d)}` : `${z[0]}/${br(d)}`)}. Answer as ${m('a + bi')}, with fractions.`, v: { a: z[0], b: z[1], c: d[0], d: d[1] }, text: cx(w), ...FORM } }),
-      steps({ a, b, c, d }) { const t = by([a, b], [c, -d]), q = c * c + d * d; return [`Multiply the top and the bottom by the bottom’s conjugate, ${m(cx([c, -d]))}.`, `The bottom: ${c * c} + ${d * d} = ${q}.`, `The top: ${m(`${b ? br([a, b]) : a}${br([c, -d])} = ${cx(t)}`)}.`, `Put each part over ${q}: ${m(cx(over(t, q)))}`] },
+      steps({ a, b, c, d }) { const t = by([a, b], [c, -d]), q = c * c + d * d; return [`Multiply the top and the bottom by the bottom’s conjugate, ${m(cx([c, -d]))}.`, `The bottom: ${c * c} + ${d * d} = ${q}.`, ...product('The top', [a, b], [c, -d]), `Put each part over ${q}: ${m(cx(over(t, q)))}`] },
       slips({ a, b, c, d }): Wrong[] { const t = by([a, b], [c, -d]), q = c * c + d * d; return [[cx(t), `Both parts still go over ${q}.`], [cx(over(by([a, b], [c, d]), q)), `Multiply by the conjugate, ${m(cx([c, -d]))}, not by the bottom itself.`], [cx([frac(t[0], q), t[1]]), `Both parts go over ${q}.`], ...(c * c === d * d ? [] : [[cx(over(t, c * c - d * d)), `The bottom is ${c * c} + ${d * d}, since ${m('i^2')} is −1.`] as Wrong])] },
     },
     {
       kind: 'solve for z', at: [0, 0, 5], told: true,
       make: (r) => until(() => { const d = two(r, 4), z = two(r, 5), k: C = r.bool(0.5) ? [0, 0] : two(r, 6), t = by(d, z), all: C = [t[0] + k[0], t[1] + k[1]]; return gcd(d[0], d[1]) > 1 || !all[0] || !all[1] ? null : { q: `The number ${m('z')} makes ${m(`${br(d)}z${k[0] ? ` ${k[0] < 0 ? '−' : '+'} ${sum([[Math.abs(k[0]), '']])} ${k[1] < 0 ? '−' : '+'} ${sum([[Math.abs(k[1]), 'i']])}` : ''} = ${cx(all)}`)} true. What is ${m('z')}, as ${m('a + bi')}?`, v: { c: d[0], d: d[1], a: z[0], b: z[1], j: k[0], k: k[1] }, text: cx(z), ...FORM } }),
-      steps({ a, b, c, d, j, k }) { const t = by([c, d], [a, b]), q = c * c + d * d, u = by(t, [c, -d]); return [...(j ? [`Take ${m(cx([j, k]))} from both sides: ${m(br([c, d]))} times ${m('z')} is ${m(cx(t))}.`] : []), `So ${m('z')} is ${m(`${top(t)}/${br([c, d])}`)}. Multiply the top and the bottom by ${m(cx([c, -d]))}.`, `The bottom is ${c * c} + ${d * d} = ${q}, and the top is ${m(cx(u))}.`, `Divide both parts by ${q}: ${m(cx([a, b]))}`] },
+      steps({ a, b, c, d, j, k }) { const t = by([c, d], [a, b]), q = c * c + d * d; return [...(j ? [`Take ${m(cx([j, k]))} from both sides: ${m(br([c, d]))} times ${m('z')} is ${m(cx(t))}.`] : []), `So ${m('z')} is ${m(`${top(t)}/${br([c, d])}`)}. Multiply the top and the bottom by ${m(cx([c, -d]))}.`, `The bottom: ${c * c} + ${d * d} = ${q}.`, ...product('The top', t, [c, -d]), `Divide both parts by ${q}: ${m(cx([a, b]))}`] },
       slips({ a, b, c, d, j, k }): Wrong[] { const t = by([c, d], [a, b]), q = c * c + d * d; return [[cx(by(t, [c, -d])), `Divide both parts by ${q}.`], [cx(over(by(t, [c, d]), q)), `Multiply by the conjugate, ${m(cx([c, -d]))}, not by ${m(cx([c, d]))} itself.`], ...(j ? [[cx(over(by([t[0] + j, t[1] + k], [c, -d]), q)), `Take ${m(cx([j, k]))} away before dividing.`] as Wrong] : []), [cx([t[0] - c, t[1] - d]), `${m(cx([c, d]))} multiplies ${m('z')}, so divide. Don’t take it away.`]] },
     },
     {

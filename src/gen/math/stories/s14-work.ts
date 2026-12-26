@@ -106,7 +106,7 @@ function times(v: V, unit: string, slow: string, fast: string, old: boolean): So
 const slower = (lo: number, hi: number): Frame['pick'] => (r) => { const x = r.int(lo, hi), d = r.int(1, hi), t = (x * (x + d)) / (2 * x + d); return Number.isInteger(t) && d < 4 * x ? { x, d, t } : null }
 const quad = (v: V, unit: string, fast: string, slow: string, big: boolean): Solved => { const { x, d, t } = v, b = d - 2 * t, c = t * d, q = c / x; return sol(big ? x + d : x, [
   `Call ${fast}’s time x. Then ${slow} takes ${m(`x + ${d}`)}.`, `Add what each does in one ${unit}: ${m(`1/x + 1/(x + ${d}) = 1/${t}`)}.`,
-  `Multiply every term by ${m(`${t}x(x + ${d})`)}: ${m(`${t}(x + ${d}) + ${t}x = x(x + ${d})`)}.`, `Multiply out: ${m(`${2 * t}x + ${c} = x^2 + ${d === 1 ? '' : d}x`)}.`,
+  `Multiply every term by ${m(`${t}x(x + ${d})`)}: ${m(`${t}(x + ${d}) + ${t}x = x(x + ${d})`)}.`, `Multiply out: ${m(`${t}x + ${c} + ${t}x = x^2 + ${d === 1 ? '' : d}x`)}.`, `Add up the x terms: ${m(`${2 * t}x + ${c} = x^2 + ${d === 1 ? '' : d}x`)}.`,
   `Get 0 on one side: ${m(`x^2${b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}x` : ''} − ${c} = 0`)}.`, `Factor: ${m(`(x − ${x})(x + ${q}) = 0`)}.`,
   ...(big ? [`A time can’t be negative, so ${m(`x = ${x}`)}.`, `The slower one takes longer: ${x} + ${d} = ${x + d}`] : [`A time can’t be negative, so ${m(`x = ${x}`)}`]),
 ], [[big ? x : x + d, `That’s ${big ? fast : slow}.`], [2 * t, 'That would be right if both were as fast as each other.'], [Q(2 * t + d, 2), 'The times don’t split like that. Add up what each does in one ' + unit + '.']]) }

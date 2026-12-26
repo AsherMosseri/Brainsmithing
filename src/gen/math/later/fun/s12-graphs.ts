@@ -444,10 +444,11 @@ const familyRule = (i: number, a: number, h: number, k: number): string => {
 }
 /** What a graph's own place is: a turn, a start, the middle of a bend. */
 const LANDMARK = ['', 'The parent’s lowest point is at the origin', 'The parent flattens out at the origin', '', 'The parent starts at the origin', 'The parent’s two pieces go around the origin', 'The parent goes through (0, 1), one above the line it flattens to']
-const CLUES: readonly (readonly [string, number])[] = [
+/** What's true of a graph, whose it is, and what shows it where its shape alone doesn't. */
+const CLUES: readonly (readonly [string, number, string?])[] = [
   ['Its domain is all real numbers, and its range is y ≥ 0. It has a sharp corner', 3], ['Its domain is all real numbers, and its range is y ≥ 0. It has no corner', 1], ['Its domain and its range are both all numbers but 0', 5], ['Its domain is x ≥ 0', 4],
   ['Its domain is all real numbers, and its range is y > 0', 6], ['It has the same steepness everywhere, and goes through the origin', 0], ['Its domain and range are all real numbers, and it isn’t a straight line', 2],
-  ['It never has the value 0, but it’s negative for some x', 5], ['It multiplies by 2 each time x goes up by 1', 6], ['When x is 3 times as big, y is 9 times as big', 1], ['When x is twice as big, y is 8 times as big', 2], ['When x is 4 times as big, y is twice as big', 4], ['When x is twice as big, y is half as big', 5], ['It gives every number’s distance from 0', 3],
+  ['It never has the value 0, but it’s negative for some x', 5, '`1/x` fits: 1 over a number is never 0, and `1/(−2)` is negative.'], ['It multiplies by 2 each time x goes up by 1', 6, '`2^x` fits: at 1, 2 and 3 it’s 2, 4 and 8.'], ['When x is 3 times as big, y is 9 times as big', 1, '`x^2` fits: from x = 1 to x = 3, it goes from 1 to 9.'], ['When x is twice as big, y is 8 times as big', 2, '`x^3` fits: from x = 1 to x = 2, it goes from 1 to 8.'], ['When x is 4 times as big, y is twice as big', 4, '`√x` fits: from x = 1 to x = 4, it goes from 1 to 2.'], ['When x is twice as big, y is half as big', 5, '`1/x` fits: from x = 1 to x = 2, it goes from 1 to `1/2`.'], ['It gives every number’s distance from 0', 3, '`|x|` fits: 3 and −3 are both 3 away from 0, and it gives 3 for both.'],
 ]
 
 const S1209 = skill('ma.s12.09', 'Knowing a few basic graphs by sight, so that others are only those graphs moved.',
@@ -460,9 +461,9 @@ const S1209 = skill('ma.s12.09', 'Knowing a few basic graphs by sight, so that o
     },
     {
       kind: 'clue', at: [4, 0, 4],
-      make(r) { const c = r.int(0, CLUES.length - 1), i = CLUES[c][1], rest = r.shuffle(range(0, 6).filter((j) => j !== i && !(c < 2 && (j === 1 || j === 3) && r.bool()))).slice(0, 3); return { q: `${CLUES[c][0]}. Which rule gives y?`, v: { c, i, told: 1, o: rest.join('') } as unknown as Vals, right: { text: m(FAMILY[i].rule), why: FAMILY[i].sign }, wrong: texts(rest.map((j) => [m(FAMILY[j].rule), `That one doesn’t fit. ${FAMILY[j].sign}`])) } },
+      make(r) { const c = r.int(0, CLUES.length - 1), i = CLUES[c][1], rest = r.shuffle(range(0, 6).filter((j) => j !== i && !(c < 2 && (j === 1 || j === 3) && r.bool()))).slice(0, 3); return { q: `${CLUES[c][0]}. Which rule gives y?`, v: { c, i, told: 1, o: rest.join('') } as unknown as Vals, right: { text: m(FAMILY[i].rule), why: CLUES[c][2] ?? FAMILY[i].sign }, wrong: texts(rest.map((j) => [m(FAMILY[j].rule), `That one doesn’t fit. ${FAMILY[j].sign}`])) } },
       same: (v, p) => ['clue', v.c, str(p, 'o')], told: true,
-      steps: (v, p) => ['Try each rule against the clue, with a few numbers for x.', `The one that fits: ${FAMILY[v.i].sign}`, `That’s ${choice(p)}`],
+      steps: (v, p) => ['Try each rule against the clue, with a few numbers for x.', CLUES[v.c][2] ?? `The one that fits: ${FAMILY[v.i].sign}`, `That’s ${choice(p)}`],
     },
     {
       kind: 'moved', at: [0, 10, 0],

@@ -8,7 +8,7 @@ import type { MathGenerator } from './types.ts'
 export const S11_LATER: readonly MathGenerator[] = [
   lateAll('ma.s11.07', 2, [15, 35, 45], [['mark the vertex', 'the axis'], ['its vertex', 'its equation', 'where it crosses'], ['which graph', 'from where it crosses', 'the same height']]),
   storySkill({
-    id: 'ma.s11.09', v: 2, softTime: [45, 60, 80],
+    id: 'ma.s11.09', v: 3, softTime: [45, 60, 80],
     when: 'Throws, jumps and areas: anything a squared letter describes.',
     idea: 'Say what the letter is, then write the equation. On the ground, the height is 0, so set it to 0 and solve. The highest point is halfway between two times at the same height. You often get two answers. Check each one against the story: a time before the start or a width below 0 can’t be right.',
     kinds: [['in the air', 'when it’s highest', 'a side from an area'], ['how high', 'as big as it can be'], ['above a height', 'a border']],

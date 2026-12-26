@@ -129,6 +129,20 @@ describe('functions, exponentials and logs', () => {
     expect(seen).toBeGreaterThan(500)
   })
 
+  it.runIf(ALL.some((g) => g.id === 'ma.s13.07'))('gives two logs that one base has', () => {
+    const g = ALL.find((x) => x.id === 'ma.s13.07')!
+    let seen = 0
+    for (const tier of [2, 3] as Tier[]) for (let seed = 0; seed < 3000; seed++) {
+      const p = make(g, seed, tier), got = /^If `?log_b\((\d+)\) = ([\d.]+)`? and `?log_b\((\d+)\) = ([\d.]+)/.exec(p.prompt)?.slice(1).map(Number)
+      if (!got) continue
+      seen++
+      // What ln b can be, going by each log before it was rounded.
+      const [[lo, hi], [low, high]] = [got.slice(0, 2), got.slice(2)].map(([x, y]) => [Math.log(x) / (y + 0.005), Math.log(x) / (y - 0.005)])
+      expect(Math.max(lo, low), p.prompt).toBeLessThan(Math.min(hi, high))
+    }
+    expect(seen).toBeGreaterThan(500)
+  })
+
   it('tells stories that start no sentence with a digit', () => {
     for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 200; seed++) { const s = storyParts(make(g, seed, tier)); if (s) expect(s.story + s.ask).not.toMatch(/(^|[.?] )\d/) }
   })

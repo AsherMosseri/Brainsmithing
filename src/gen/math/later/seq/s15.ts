@@ -155,7 +155,7 @@ const S1503 = skill('ma.s15.03',
     {
       kind: 'start from 1 instead', at: [0, 0, 5],
       make: (r) => until(() => { const a = r.int(2, 6), b = signed(r, 1, 9), lo = r.int(3, 8), k = r.int(5, 12); return a * lo + b <= 0 || a * (lo - 1) + b === 0 ? null : { q: `${m(sigma('k', lo, lo + k - 1, `(${sum([[a, 'k'], [b, '']])})`))} is also ${m(sigma('j', 1, k, '?'))}. What expression in ${m('j')} is missing?`, v: { a, b, lo, k }, text: sum([[a, 'j'], [a * (lo - 1) + b, '']]), form: 'any', letters: 'j' } }),
-      steps: ({ a, b, lo }) => [`The first number has ${m(`k = ${lo}`)} in one and ${m('j = 1')} in the other.`, `So ${m('k')} is always ${lo - 1} more than ${m('j')}. Put ${m(`j + ${lo - 1}`)} in for ${m('k')}.`, `${m(`${a}(j + ${lo - 1}) ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${sum([[a, 'j'], [a * (lo - 1) + b, '']])}`)}`],
+      steps: ({ a, b, lo }) => [`The first number has ${m(`k = ${lo}`)} in one and ${m('j = 1')} in the other.`, `So ${m('k')} is always ${lo - 1} more than ${m('j')}. Put ${m(`j + ${lo - 1}`)} in for ${m('k')}.`, `${m(`${a}(j + ${lo - 1}) ${b < 0 ? '−' : '+'} ${Math.abs(b)} = ${sum([[a, 'j'], [a * (lo - 1), ''], [b, '']])}`)}.`, `That’s ${line(a, a * (lo - 1) + b, 'j')}`],
       slips: ({ a, b, lo }): Wrong[] => [[sum([[a, 'j'], [b, '']]), 'Only the letter has changed there. The first number has to stay the same too.'], [sum([[a, 'j'], [lo - 1 + b, '']]), `The ${lo - 1} is added to ${m('j')} before multiplying, so it’s multiplied by ${a} too.`], [sum([[a, 'j'], [a * lo + b, '']]), `At ${m('j = 1')} that’s one step too far.`]],
     },
     {
@@ -256,8 +256,8 @@ const S1505 = skill('ma.s15.05',
     },
     {
       kind: 'ratio under 1', at: [0, 0, 5],
-      make: (r) => until(() => { const [p, q] = r.pick([[1, 2], [1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5]]), c = r.int(4, 6), a = r.int(1, 6) * q ** r.int(0, 2), s = geo(a, p, q, c); return whole(s) || String(s.p).length + String(s.q).length > 8 ? null : { q: `What do the first ${c} terms of ${goes(grows(a, p, q, 3))} add to, as a fraction in lowest terms?`, v: { p, q, a, c }, frac: s } }),
-      steps({ p, q, a, c }) { const s = geo(a, p, q, c), next = grows(a, p, q, c + 1)[c], left = fsub(frac(a), next), r = `${p}/${q}`; return [`The ratio is ${r}, so ${m('S')} is bigger than ${m(`(${r})S`)}. Take the small one from the big one.`, `What’s left is the first term, less the one after the last: ${a} − ${N(next)} = ${N(left)}.`, `${m(`S − (${r})S`)} is ${q - p}/${q} of ${m('S')}.`, `So divide by ${q - p}/${q}: ${N(left)} × ${q}/${q - p} = ${N(s)}`] },
+      make: (r) => until(() => { const [p, q] = r.pick([[1, 2], [1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5]]), c = r.int(4, 6), a = r.int(1, 6) * q ** r.int(0, 2), s = geo(a, p, q, c); const left = fsub(frac(a), grows(a, p, q, c + 1)[c]); return whole(s) || String(s.p).length + String(s.q).length > 6 || String(left.p).length + String(left.q).length > 6 ? null : { q: `What do the first ${c} terms of ${goes(grows(a, p, q, 3))} add to, as a fraction in lowest terms?`, v: { p, q, a, c }, frac: s } }),
+      steps({ p, q, a, c }) { const s = geo(a, p, q, c), next = grows(a, p, q, c + 1)[c], left = fsub(frac(a), next), r = `${p}/${q}`; return [`The ratio is ${r}, so ${m('S')} is bigger than ${m(`(${r})S`)}. Take the small one from the big one.`, `The term after the last is ${m(`${a === 1 ? '' : a}(${r})^${c} = ${N(next)}`)}.`, `What’s left is the first term, less the one after the last: ${a} − ${N(next)} = ${N(left)}.`, `${m(`S − (${r})S`)} is ${q - p}/${q} of ${m('S')}.`, `So divide by ${q - p}/${q}: ${N(left)} × ${q}/${q - p} = ${N(s)}`] },
       slips({ p, q, a, c }): Wrong[] { const next = grows(a, p, q, c + 1)[c]; return [[fsub(frac(a), next), `That’s only ${q - p}/${q} of the sum. Divide by ${q - p}/${q}.`], [frac(a * q, q - p), 'That’s for a sum that never ends. This one stops, so take the rest off.'], [geo(a, p, q, c - 1), 'That’s one term short.'], [geo(a, p, q, c + 1), 'That’s one term too many.']] },
     },
     {
@@ -291,7 +291,7 @@ const S1506 = skill('ma.s15.06',
     {
       kind: 'does it settle', at: [5, 0, 0],
       make: (r) => until(() => { const yes = r.bool(), [p, q] = yes ? r.pick(RATIOS) : r.pick([[3, 2], [4, 3], [2, 1], [-2, 1], [-3, 2], [1, 1], [-1, 1], [5, 4], [3, 1], [6, 5]] as const), a = r.int(1, 9) * q * q; return a > 150 ? null : { q: `A geometric series goes ${plus(grows(a, p, q, 3))} ${p < 0 ? '−' : '+'} … forever. Does it settle on one number?`, v: { a, p, q }, yes } }),
-      steps: ({ a, p, q }) => [`Find the ratio: ${N(frac(a * p, q))} ÷ ${a} = ${N(frac(p, q))}.`, Math.abs(p) < q ? 'That’s between −1 and 1, so the terms shrink toward 0. What’s added gets too small to matter, so yes' : p === q ? 'Every term is the same, so the sum keeps growing by that much. So no' : p === -q ? 'The terms never shrink, and the sum jumps between two numbers. So no' : 'The terms get bigger, so each one moves the sum further than the last. So no'],
+      steps: ({ a, p, q }) => [`Find the ratio: ${N(frac(a * p, q))} ÷ ${a} = ${N(frac(p, q))}.`, Math.abs(p) < q ? 'That’s between −1 and 1, so the sum closes in on one number: yes' : p === q ? 'Every term is the same, so the sum keeps growing by that much. So no' : p === -q ? 'The terms never shrink, and the sum jumps between two numbers. So no' : 'The terms get bigger, so each one moves the sum further than the last. So no'],
     },
     {
       kind: 'as a fraction', at: [0, 5, 0],
@@ -363,7 +363,7 @@ const S1507 = skill('ma.s15.07',
     {
       kind: 'straight there, adding', at: [0, 5, 0],
       make: (r) => until(() => { const a = r.int(-15, 20), c = signed(r, 2, 9); return a === c || a === 0 ? null : { q: `${m(`a(1) = ${N(a)}`)} and ${m(`a(n) = ${next(1, c)}`)}. What expression in ${m('n')} gives ${m('a(n)')} directly?`, v: { a, c }, text: sum([[c, 'n'], [a - c, '']]), form: 'any', letters: 'n' } }),
-      steps: ({ a, c }) => [`Every step ${c > 0 ? `adds ${c}` : `takes away ${-c}`}, so it’s arithmetic.`, `Term ${m('n')} is ${m('n − 1')} steps from ${N(a)}: ${m(`${N(a)} ${c < 0 ? '−' : '+'} ${Math.abs(c)}(n − 1)`)}.`, `Tidy it up: ${line(c, a - c)}`],
+      steps: ({ a, c }) => [`Every step ${c > 0 ? `adds ${c}` : `takes away ${-c}`}, so it’s arithmetic.`, `Term ${m('n')} is ${m('n − 1')} steps from ${N(a)}: ${m(`${N(a)} ${c < 0 ? '−' : '+'} ${Math.abs(c)}(n − 1)`)}.`, `Multiply out: ${m(`${N(a)} ${c < 0 ? '−' : '+'} ${Math.abs(c)}n ${c < 0 ? '+' : '−'} ${Math.abs(c)}`)}.`, `Add up the plain numbers: ${line(c, a - c)}`],
       slips: ({ a, c }): Wrong[] => [[sum([[c, 'n'], [a, '']]), `Try ${m('n = 1')}. It should give ${N(a)}, and this is a step too far.`], [sum([[a, 'n'], [c, '']]), 'The start and the step have changed places.'], [`${N(a)}(${N(c)})^(n − 1)`, 'The rule adds each time. It doesn’t multiply.']],
     },
     {
@@ -388,7 +388,7 @@ const S1507 = skill('ma.s15.07',
       kind: 'back to the start', at: [0, 0, 5], apart: true,
       make: (r) => until(() => { const a = signed(r, 1, 9, 0.3), k = r.pick([2, 3, 4, 5, -2]), c = signed(r, 1, 9), i = r.int(3, 4), xs = follow(a, k, c, i); return Math.abs(xs[i - 1]) > 900 || new Set(xs).size < i ? null : { q: `${m(`a(n) = ${next(k, c)}`)} and ${m(`a(${i}) = ${N(xs[i - 1])}`)}. What is ${m('a(1)')}?`, v: keep({ a, k, c, i }, { xs }), num: a } }),
       steps(v) { const xs = list(v, 'xs'), back = [...xs].reverse(); return [`Going forward multiplies by ${N(v.k)}, then ${v.c > 0 ? `adds ${v.c}` : `takes away ${-v.c}`}. Going back undoes the last thing first.`, ...back.slice(1).map((x, j) => `Term ${v.i - 1 - j}: (${N(back[j])} ${v.c > 0 ? '−' : '+'} ${Math.abs(v.c)}) ÷ ${neg(v.k)} = ${N(x)}${j === back.length - 2 ? '' : '.'}`)] },
-      slips(v): Wrong[] { const xs = list(v, 'xs'); return [[xs[1], 'That’s the second term. Go back once more.'], [frac(xs[v.i - 1] - v.c * v.k * (v.i === 3 ? 1 : v.k) - v.c, v.k ** (v.i - 2)), 'That’s one step short of the start.'], [follow(xs[v.i - 1], v.k, v.c, 2)[1], 'That goes forward. Undo the steps to go back.']] },
+      slips(v): Wrong[] { const xs = list(v, 'xs'); return [[xs[1], 'That’s the second term. Go back once more.'], [follow(xs[v.i - 1], v.k, v.c, 2)[1], 'That goes forward. Undo the steps to go back.']] },
     },
     {
       kind: 'find the rule', at: [0, 0, 4], told: true, apart: true,

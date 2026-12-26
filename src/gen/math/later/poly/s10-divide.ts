@@ -313,7 +313,7 @@ const S1016 = skill('ma.s10.16',
     {
       kind: 'a cubic', at: [0, 6, 0],
       make: (r) => until(() => { const xs = [nz(r, 1, 3), nz(r, 1, 5), nz(r, 1, 6)], a = fromRoots(xs); return new Set(xs).size > 1 && Math.abs(a[3]) <= 40 && a.filter((x) => x).length > 2 ? { q: zeroes(a), v: { a: keep(a), xs: keep(xs) }, text: listed(xs), form: 'solutions' } : null }),
-      steps(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), { rest, lines } = firstRoot(a), two = [...xs]; two.splice(two.indexOf(firstRoot(a).root), 1); return [`The first number is 1, so only numbers that go into ${Math.abs(a[3])} can work: ${plusMinus(a)}.`, ...lines, `Factor that: ${m(`${poly(rest)} = ${facs(two)}`)}.`, `Every factor gives a solution: ${either(listed(xs))}`] },
+      steps(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), { rest, lines } = firstRoot(a), two = [...xs]; two.splice(two.indexOf(firstRoot(a).root), 1); return [`The first number is 1, so only whole numbers that go into ${Math.abs(a[3])} can be rational roots: ${plusMinus(a)}.`, ...lines, `Factor that: ${m(`${poly(rest)} = ${facs(two)}`)}.`, `Every factor gives a solution: ${either(listed(xs))}`] },
       slips(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), { root } = firstRoot(a), two = [...xs]; two.splice(two.indexOf(root), 1); return [[listed(xs.map((x) => -x)), 'Those have the opposite signs. Each one has to make its factor 0.'], [N(root), 'That’s one of them. Divide it out, and solve what’s left.'], [listed(two), 'The root you tried first counts too.']] },
     },
     {
@@ -331,13 +331,13 @@ const S1016 = skill('ma.s10.16',
         const x = nz(r, 1, 4), h = r.int(-3, 3), n = r.int(2, 30), [o, k] = outOf(n), q = [1, -2 * h, h * h - n], a = times([1, -x], q)
         return k > 1 && n <= 20 && a[3] && most(a) <= 40 ? { q: zeroes(a), v: { a: keep(a), x, h, n, o, k }, text: `${N(x)}, ${surds(h, o, k)}`, form: 'solutions' } : null
       }),
-      steps(v) { const a = numbersOf(v, 'a'), { lines } = firstRoot(a); return [`Only numbers that go into ${Math.abs(a[3])} can be rational roots: ${plusMinus(a)}.`, ...lines, v.h ? `That doesn’t factor, so complete the square or use the formula: ${m(`${bin(1, -v.h)}^2 = ${v.n}`)}.` : `Set it to 0: ${m(`x^2 = ${v.n}`)}.`, `So ${either(`${N(v.x)}, ${surds(v.h, v.o, v.k)}`)}`] },
+      steps(v) { const a = numbersOf(v, 'a'), { lines } = firstRoot(a); return [`The first number is 1, so only whole numbers that go into ${Math.abs(a[3])} can be rational roots: ${plusMinus(a)}.`, ...lines, v.h ? `That doesn’t factor, so complete the square or use the formula: ${m(`${bin(1, -v.h)}^2 = ${v.n}`)}.` : `Set it to 0: ${m(`x^2 = ${v.n}`)}.`, `So ${either(`${N(v.x)}, ${surds(v.h, v.o, v.k)}`)}`] },
       slips: (v): Wrong[] => [[N(v.x), 'That’s the only rational one. What’s left after dividing has two more.'], [surds(v.h, v.o, v.k), 'The root you tried first counts too.'], ...(v.h ? [[`${N(v.x)}, ${surds(-v.h, v.o, v.k)}`, 'Check the sign of the plain number in front of the root.'] as Wrong] : []), [`${N(-v.x)}, ${surds(v.h, v.o, v.k)}`, `Check the first one: ${m(poly([1, -v.x]))} is 0 when x is ${N(v.x)}.`]],
     },
     {
       kind: 'a fourth power', at: [0, 0, 5],
       make: (r) => until(() => { const xs = [nz(r, 1, 3), nz(r, 1, 3), nz(r, 1, 4), nz(r, 1, 5)], a = fromRoots(xs); return new Set(xs).size > 2 && most(a) <= 60 ? { q: zeroes(a), v: { a: keep(a), xs: keep(xs) }, text: listed(xs), form: 'solutions' } : null }),
-      steps(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), one = firstRoot(a), two = firstRoot(one.rest), left = [...xs]; for (const x of [one.root, two.root]) left.splice(left.indexOf(x), 1); return [`Only numbers that go into ${Math.abs(a[4])} can work.`, ...one.lines, `Try again with that one. Put in ${N(two.root)}: ${m(`${terms(one.rest, two.root)} = 0`)}.`, `Divide by ${m(poly([1, -two.root]))}, and ${m(poly(two.rest))} is left.`, `Factor that: ${m(`${poly(two.rest)} = ${facs(left)}`)}.`, `Every factor gives a solution: ${either(listed(xs))}`] },
+      steps(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), one = firstRoot(a), two = firstRoot(one.rest), left = [...xs]; for (const x of [one.root, two.root]) left.splice(left.indexOf(x), 1); return [`The first number is 1, so only whole numbers that go into ${Math.abs(a[4])} can be rational roots.`, ...one.lines, `Try again with that one. Put in ${N(two.root)}: ${m(`${terms(one.rest, two.root)} = 0`)}.`, `Divide by ${m(poly([1, -two.root]))}, and ${m(poly(two.rest))} is left.`, `Factor that: ${m(`${poly(two.rest)} = ${facs(left)}`)}.`, `Every factor gives a solution: ${either(listed(xs))}`] },
       slips(v) { const a = numbersOf(v, 'a'), xs = numbersOf(v, 'xs'), { root } = firstRoot(a), rest = [...xs]; rest.splice(rest.indexOf(root), 1); return [[listed(xs.map((x) => -x)), 'Those have the opposite signs. Each one has to make its factor 0.'], [listed(rest), 'The root you tried first counts too.'], [N(root), 'That’s one of them. Divide it out, and keep going.'], ...[...new Set(xs)].map((x): Wrong => [listed(xs.filter((y) => y !== x)), `One is missing. Put in ${N(x)} and see.`])] },
     },
   ])
@@ -352,6 +352,11 @@ const cx = (a: number, b: number): string => (a ? sum([[a, ''], [b, 'i']]) : im(
 const both = (h: number, b: number): string => `${cx(h, -b)}, ${cx(h, b)}`
 /** The quadratic with roots h ± bi. */
 const pairOf = (h: number, b: number): number[] => [1, -2 * h, h * h + b * b]
+/** The two factors with i in them, multiplied. */
+const joinPair = (h: number, b: number): string[] => {
+  const x = h ? bin(1, -h) : 'x', real = poly([1, -h]), sq = `${x}^2`, q = poly(pairOf(h, b))
+  return [`The two factors with i are ${m(`${real} − ${im(b)}`)} and ${m(`${real} + ${im(b)}`)}. They multiply to ${m(`${sq} − ${b === 1 ? 'i' : `(${im(b)})`}^2`)}.`, `${m('i^2')} is −1, so that’s ${m(h ? `${sq} + ${b * b} = ${q}` : q)}.`]
+}
 const S1017 = skill('ma.s10.17',
   'Finding all of a polynomial’s roots, the ones with i in them too.',
   'A polynomial of degree 4 has exactly 4 roots, if repeats are counted and i is allowed. A graph only shows the real ones. If its numbers are real, roots with i come in pairs: if `2 + 3i` is one, so is `2 − 3i`. So find the real ones, divide them out, and use the formula on what’s left.',
@@ -391,13 +396,13 @@ const S1017 = skill('ma.s10.17',
     {
       kind: 'one with i is given', at: [0, 0, 4],
       make: (r) => until(() => { const h = r.int(-3, 3), b = r.int(1, 3), xs = [nz(r, 1, 3), nz(r, 1, 4)], a = times(fromRoots(xs), pairOf(h, b)); return xs[0] !== xs[1] && most(a) <= 60 ? { q: `Solve ${m(`${poly(a)} = 0`)}. One solution is ${m(cx(h, b))}. Give every solution.`, v: { a: keep(a), xs: keep(xs), h, b }, text: `${listed(xs)}, ${both(h, b)}`, form: 'solutions', letters: 'xi' } : null }),
-      steps(v) { const xs = numbersOf(v, 'xs'); return [`Its partner, ${m(cx(v.h, -v.b))}, is a solution too.`, `Multiply their two factors: ${v.h ? `${m(`${bin(1, -v.h)}^2 + ${v.b * v.b} = ${poly(pairOf(v.h, v.b))}`)}` : m(poly(pairOf(0, v.b)))}.`, `Divide by that, and ${m(poly(fromRoots(xs)))} is left.`, `Factor it: ${m(`${poly(fromRoots(xs))} = ${facs(xs)}`)}.`, `So ${either(`${listed(xs)}, ${both(v.h, v.b)}`)}`] },
+      steps(v) { const xs = numbersOf(v, 'xs'); return [`Its partner, ${m(cx(v.h, -v.b))}, is a solution too.`, ...joinPair(v.h, v.b), `Divide by that, and ${m(poly(fromRoots(xs)))} is left.`, `Factor it: ${m(`${poly(fromRoots(xs))} = ${facs(xs)}`)}.`, `So ${either(`${listed(xs)}, ${both(v.h, v.b)}`)}`] },
       slips(v) { const xs = numbersOf(v, 'xs'); return [[listed(xs), 'Those are the real ones. The two with i count too.'], [`${listed(xs)}, ${cx(v.h, v.b)}`, 'The one you were given has a partner.'], [`${listed(xs.map((x) => -x))}, ${both(v.h, v.b)}`, 'Check the signs of the real ones.'], [both(v.h, v.b), 'There are two more: divide by the quadratic these make.']] },
     },
     {
       kind: 'build it', at: [0, 0, 5],
       make: (r) => until(() => { const x = nz(r, 1, 5), h = r.bool(0.35) ? 0 : nz(r, 1, 4), b = r.int(1, 4), a = times([1, -x], pairOf(h, b)); return most(a) <= 90 ? { q: `A cubic with real coefficients starts with ${m('x^3')}, and has roots ${m(N(x))} and ${m(cx(h, b))}. What is it in standard form?`, v: { x, h, b }, text: poly(a), form: 'standard' } : null }),
-      steps(v) { const q = pairOf(v.h, v.b); return [`${m(cx(v.h, v.b))} brings its partner, ${m(cx(v.h, -v.b))}. With ${N(v.x)}, that’s all three.`, `Multiply the two factors with i in them: ${v.h ? m(`${bin(1, -v.h)}^2 + ${v.b * v.b} = ${poly(q)}`) : `the i goes away, and it’s ${m(poly(q))}`}.`, `Now multiply by ${m(poly([1, -v.x]))}: ${m(`${bin(1, -v.x)}${br(poly(q))} = ${poly(times([1, -v.x], q))}`)}`] },
+      steps(v) { const q = pairOf(v.h, v.b); return [`${m(cx(v.h, v.b))} brings its partner, ${m(cx(v.h, -v.b))}. With ${N(v.x)}, that’s all three.`, ...joinPair(v.h, v.b), `Now multiply by ${m(poly([1, -v.x]))}: ${m(`${bin(1, -v.x)}${br(poly(q))} = ${poly(times([1, -v.x], q))}`)}`] },
       slips(v) { const q = pairOf(v.h, v.b); return [[poly(q), `That leaves out the root ${N(v.x)}.`], [poly(times([1, v.x], q)), `The root ${N(v.x)} gives the factor ${m(poly([1, -v.x]))}.`], [poly(times([1, -v.x], [1, -2 * v.h, v.h * v.h - v.b * v.b])), 'The square of i is −1, so the two squares in the last number of the quadratic add.'], ...(v.h ? [[poly(times([1, -v.x], [1, 2 * v.h, v.h * v.h + v.b * v.b])), 'Check the sign of the middle term of the quadratic.'] as Wrong] : [])] },
     },
   ])
