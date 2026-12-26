@@ -174,18 +174,18 @@ export const RULES_2: Readonly<Record<string, Rule>> = {
     return n === 1 ? [] : n > 1 ? ['double-no'] : ['no negative at all']
   },
   'en.g.i08': (_b, c, _a, _all, text) => {
-    const tail = low(text.split('. ')[0]).at(-1)!
+    const tail = low(text).at(-1)!
     if (/, and /.test(c)) return ['point-level']
     const main = /^(Although|Even though|Though) /.test(c) ? c.slice(c.indexOf(', ') + 2) : c.split(', even though')[0]
     return low(main).join(' ').endsWith(tail) ? [] : ['point-buried']
   },
   'en.g.j02': (_b, c, _a, _all, text) => {
     // "The key was old. It was under the mat. It opens nothing.": the detail has to come right before its noun, and the phrase right after.
-    const m = /^The ([a-z]+) (?:was|is|are) ([a-z]+)\. \S+ (?:was|is|are) (.+?)\. (?:It|They) (.+)\.$/.exec(text)
+    const m = /^(\S+) ([a-z]+) (?:was|is|are) ([a-z]+)\. \S+ (?:was|is|are) (.+?)\. (?:It|They) (.+)\.$/.exec(text)
     if (!m) return ['can’t read the sentences']
     if (/, (it|they) /.test(c)) return ['double-subject']
-    if (c === `The ${m[2]} ${m[1]} ${m[3]} ${m[4]}.`) return []
-    return c.startsWith(`The ${m[1]} ${m[3]} ${m[2]} `) ? ['detail-late'] : ['detail-moved']
+    if (c === `${m[1]} ${m[3]} ${m[2]} ${m[4]} ${m[5]}.`) return []
+    return c.startsWith(`${m[1]} ${m[2]} ${m[4]} ${m[3]} `) ? ['detail-late'] : ['detail-moved']
   },
   'en.g.j07': (_b, c) => (/\. /.test(c) ? ['cut-after'] : /, and /.test(c) ? ['and-half'] : / (was|were) /.test(c.slice(c.indexOf(', '))) ? ['splice'] : []),
   'en.g.j08': (_b, c) => {

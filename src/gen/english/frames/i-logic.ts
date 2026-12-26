@@ -220,7 +220,7 @@ export const I2: readonly EnglishSkill[] = [
       const [back, back2, point, point2] = r.pick([0, 1]) ? [a, a2, b, b2] : [b, b2, a, a2], opens = r.pick([true, false]), link = tier === 1 ? 'Although' : r.pick(['Although', 'Even though', 'Though'])
       const leans = (x: string, y: string) => `${link} ${x}, ${y}.`, trails = (x: string, y: string) => `${cap(x)}, even though ${y}.`
       return {
-        text: `${cap(point)}. That’s the point.`, ask: 'Which sentence says so?', key: opens ? leans(back, point2) : trails(point, back2), why: 'The point is in the main clause, and the other fact leans on it.',
+        text: `${['What counts', 'The point', 'Remember this'][a.length % 3]}: ${point}.`, ask: 'Which sentence says so?', key: opens ? leans(back, point2) : trails(point, back2), why: 'The point is in the main clause, and the other fact leans on it.',
         wrong: [
           w(opens ? leans(point, back2) : trails(back, point2), 'point-buried'),
           w(opens ? trails(back, point2) : leans(point, back2), 'point-buried'),
