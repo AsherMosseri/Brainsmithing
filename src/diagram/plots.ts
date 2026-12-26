@@ -82,17 +82,18 @@ function some(ps: readonly At[], most: number): At[] {
 }
 function words(d: Grid, place: (p: At) => string): string[] {
   return (d.plots ?? []).flatMap((p, i, all) => {
-    const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `Curve ${i + 1}` : 'A curve', most = pieces.length > 2 ? 2 : many ? 3 : 4
+    const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `Curve ${i + 1}` : 'A curve', most = many ? 2 : 4
     const holes = p.f === 'ratio' ? p.holes ?? [] : [], hole = holes.map((h) => ` It has an open circle, a hole, ${place(h)}.`).join('')
-    const said = pieces.map((x) => {
-      const on = some(crossingsOf(d, p, x.path[0][0], x.path.at(-1)![0]).filter((q) => !holes.some((h) => h[0] === q[0])), most), ends = [x.path[0], x.path.at(-1)!].map(([a, b]): At => [Math.round(a) + 0, Math.round(b) + 0])
+    const said = pieces.map((x, j) => {
+      const on = some(crossingsOf(d, p, x.path[0][0], x.path.at(-1)![0]).filter((q) => !holes.some((h) => h[0] === q[0])), j && d.lines ? 1 : most), ends = [x.path[0], x.path.at(-1)!].map(([a, b]): At => [Math.round(a) + 0, Math.round(b) + 0])
       const start = x.from === 'dot' ? `starts at a filled circle ${place(ends[0])}` : `comes in past the ${x.from} edge`, stop = x.to === 'dot' ? `ends at a filled circle ${place(ends[1])}` : `leaves past the ${x.to} edge`
       const inner = on.filter((q) => !(x.from === 'dot' && q[0] === ends[0][0]) && !(x.to === 'dot' && q[0] === ends[1][0]))
       return `${start}${inner.length ? `, goes through ${inner.map(place).join('; ')}` : ''}, and ${stop}`
     })
     const line = many ? `${name} in ${pieces.length} pieces, left to right.${said.map((t, j) => ` Piece ${j + 1} ${t}.`).join('')}` : `${name} ${said[0]}.`
     const meets = p.f === 'poly' ? meetsAxis(d, p).filter((m) => !m.through) : []
-    return [`${line}${hole}${meets.length ? ` It touches the horizontal axis without crossing it ${meets.map((m) => place([m.x, 0]).replace(', level with it', '')).join(' and ')}.` : ''}`]
+    const bend = p.f === 'root' && p.n === 3 ? ` It is steepest as it goes through ${place([p.h, p.k])}.` : ''
+    return [`${line}${hole}${bend}${meets.length ? ` It touches the horizontal axis without crossing it ${meets.map((m) => place([m.x, 0]).replace(', level with it', '')).join(' and ')}.` : ''}`]
   })
 }
 

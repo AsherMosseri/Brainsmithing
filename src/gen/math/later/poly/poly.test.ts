@@ -16,12 +16,14 @@ import { judge, sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
 import { CHECK_S10_LATER } from '../../check/s10-later.ts'
 import { CHECK_S11_LATER } from '../../check/s11-later.ts'
+import { CHECK_S14 } from '../../check/s14.ts'
 import { falseNumbers } from '../../check/lines.ts'
 import { keysFor } from '../../check/typing.ts'
 import { makeMath } from '../../index.ts'
 import { bringMakers } from '../../late.ts'
 import { S10_LATER } from '../../s10-later.ts'
 import { S11_LATER } from '../../s11-later.ts'
+import { S14 } from '../../s14.ts'
 import { loadStories } from '../../story.ts'
 import type { Problem, Tier } from '../../types.ts'
 import { verify, verifyPicture } from '../../verify.ts'
@@ -33,8 +35,8 @@ bringPlots(PLOTS)
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 const SEEDS = Number(env.SEEDS ?? 500), CLOSE = Math.min(SEEDS, 1500), ONLY = env.ONLY
-const CHECKERS = { ...CHECK_S10_LATER, ...CHECK_S11_LATER }
-const ALL = [...S10_LATER, ...S11_LATER], MINE = ALL.filter((g) => !ONLY || ONLY.split(',').some((x) => g.id.includes(x)))
+const CHECKERS = { ...CHECK_S10_LATER, ...CHECK_S11_LATER, ...CHECK_S14 }
+const ALL = [...S10_LATER, ...S11_LATER, ...S14], MINE = ALL.filter((g) => !ONLY || ONLY.split(',').some((x) => g.id.includes(x)))
 const TIERS: Tier[] = [1, 2, 3]
 const key = (p: Problem) => JSON.stringify([p.prompt, p.answer, p.params, p.diagram], (_, v: unknown) => (typeof v === 'bigint' ? `${v}` : v))
 const TITLES = new Map(map.skills.map((s) => [s.id, s]))

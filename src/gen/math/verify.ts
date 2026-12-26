@@ -156,7 +156,7 @@ function verifyOne(p: Problem, d: Diagram, wide = WIDTH): string[] {
   if (pic.w !== wide || pic.h > high || pic.h < 40) err(`${pic.w} by ${pic.h}`)
   if (JSON.stringify(d).length > 400) err('too much data')
   if (BROKEN.test(words) || !GLYPHS.test(words)) err(`its words are malformed: ${words}`)
-  if (words.length > (d.kind === 'grid' && d.curve && d.lines ? 760 : 540)) err(`its words are ${words.length} characters`)
+  if (words.length > (d.kind === 'grid' && (d.curve || d.plots) && d.lines ? 760 : 540)) err(`its words are ${words.length} characters`)
   // The scale's own numbers are counted in the words, not listed.
   const scaled = d.kind === 'grid' || d.kind === 'protractor' || d.kind === 'chart' || d.kind === 'scatter'
   for (const m of pic.marks) {
@@ -188,7 +188,7 @@ const ASKS: Record<MathForm, RegExp> = {
   simplest: /^(Simplify|Expand|Add|Subtract|Write|Multiply)|simplify|in simplest form|in terms of π/, standard: /standard form/, factored: /^Factor|factored form/, gcf: /^Factor out/,
   power: /positive exponents|^Simplify|as one power/, exponent: /power of/, base: /as one power/, radical: /simplest (radical )?form|[Ss]implify/, scientific: /scientific notation/, vertex: /in the form/,
   formula: /^Solve .* for \w\.$/, inequality: /^Solve .*[<>≤≥]|What inequality/, solutions: /^Solve/, solution: /^Solve/,
-  any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \(x, y(, z)?\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
+  any: /[Ww]hat expression/, set: /domain|range|List every one\.$/, pair: /point|as \((x, y(, z)?|h, k)\)/, system: /as \(x, y\)/, points: /every solution as \(x, y\)/, slope: /slope/,
   line: /equation/, 'slope-int': /slope-intercept form|starting with y =/, 'point-slope': /point-slope form/, 'standard-line': /standard form, Ax \+ By = C, with no fractions/,
   complex: /as `?a \+ bi|^(Simplify|Add|Subtract|Multiply) /, matrix: /matrix/,
   'one-log': /as one (logarithm|log)/, logs: /as a sum or difference of logs/, 'log-base': /natural logs|common logs/, 'log-solutions': /^Solve .*exact/, 'log-eq': /as a logarithm/, 'power-eq': /with an exponent/, span: /interval notation/, between: /as an inequality/,

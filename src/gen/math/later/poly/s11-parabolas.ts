@@ -38,7 +38,7 @@ const S1107 = skill('ma.s11.07',
       slips: (v): Wrong[] => [[pt(-v.h, v.a * v.h * v.h + 2 * v.a * v.h * v.h + v.c), 'It’s the opposite of b on top.'], [pt(-v.h, v.k), 'Check the sign of x: it’s the opposite of b, over 2a.'], [pt(2 * v.h, v.c), 'Divide by twice a, not by a.'], [pt(v.h, v.c), 'That y is where the graph crosses the y-axis. Put the x of the vertex in.'], [pt(v.k, v.h), 'The x comes first, then y.']],
     },
     {
-      kind: 'its equation', at: [0, 6, 0],
+      kind: 'its equation', at: [0, 6, 0], tight: true,
       make: (r) => until(() => { const [a, b] = r.pick(WIDTHS), h = r.int(-3, 3), k = r.int(-4, 4); return shows(a, b, h, k) && (h || k) ? { q: 'What is the equation of this parabola?', v: { a, b, h, k }, fig: bowl(a, b, h, k), text: `y = ${vertexForm(a, b, h, k)}`, form: 'curve', letters: 'xy' } : null }),
       steps(v) {
         const d = v.b === 1 ? 1 : 2, up = (v.a * d * d) / v.b, base = vertexForm(1, 1, v.h, v.k)

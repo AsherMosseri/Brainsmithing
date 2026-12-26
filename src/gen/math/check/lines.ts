@@ -124,7 +124,7 @@ function letters(p: Problem): Record<string, Ex>[] {
   return asked && v ? [{ [asked]: of(v) }] : []
 }
 /** Forms a line of working may quote as they are. */
-const FORMULAS = new Set(['y = mx + b', 'y − k = m(x − h)', 'Ax + By = C', '(x − h)^2 + (y − k)^2 = r^2'])
+const FORMULAS = new Set(['y = mx + b', 'y − k = m(x − h)', 'Ax + By = C', '(x − h)^2 + (y − k)^2 = r^2', 'y = kx', 'y = k/x', 'y = kx^2', 'y = k/x^2', 'z = kxy', 'z = (kx)/y', 'z = (kx)/y^2', 'z = (kx^2)/y'])
 /** What r stands for in a circle's equation, and p in a parabola's: the distance from its vertex up to its focus. */
 function curveLetters(eqs: readonly string[]): Record<string, Ex>[] {
   return eqs.flatMap((t): Record<string, Ex>[] => {
