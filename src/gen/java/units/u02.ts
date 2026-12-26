@@ -1,6 +1,6 @@
 import { cases, ONE_LINE, out, some, type Unit } from '../kit.ts'
 
-const SHARE = [['cookies', 'people'], ['balls', 'baskets'], ['minutes', 'games'], ['parts', 'boxes'], ['students', 'vans'], ['meters', 'laps']] as const
+const SHARE = [['cookies', 'jars'], ['balls', 'baskets'], ['pencils', 'cups'], ['parts', 'boxes'], ['students', 'vans'], ['tiles', 'crates']] as const
 const PAIRS = [['first', 'second'], ['left', 'right'], ['front', 'back'], ['monday', 'tuesday'], ['low', 'high']] as const
 
 export const U02: Unit = {
@@ -65,7 +65,7 @@ export const U02: Unit = {
       example: { code: 'int left = 23 % 6;\nboolean even = 23 % 2 == 0;\nint next = (3 + 1) % 4;', notes: ['Three sixes make 18, so 5 are left.', 'One is left after taking twos, so it isn’t even: false.', 'One past the last of 4 places, numbered 0 to 3, goes back to 0.'], run: out('left', 'even', 'next') },
       make: {
         blank: [
-          (r) => { const n = r.int(3, 9), [a, b] = r.pick(SHARE); return { ask: `The ${a} are packed in ${b}, ${n} to each. Fill in the blank so \`left\` is how many don’t fit in a full one.`, given: `int ${a}`, cases: [`${n * 4 + 2}`, `${n * 2}`, `${n - 1}`], code: `int left = «${a} % ${n}»;`, run: out('left'), look: 'It’s the sign that gives what’s left, not how many times it goes.' } },
+          (r) => { const n = r.int(3, 9), [a, b] = r.pick(SHARE); return { ask: `The ${a} are packed in ${b}, ${n} to each. Fill in the blank so \`left\` is how many don’t fit in a full one.`, given: `int ${a}`, cases: [`${n * 4 + 2}`, `${n * 2}`, `${n - 1}`, `${n * 3}`], code: `int left = «${a} % ${n}»;`, run: out('left'), look: 'It’s the sign that gives what’s left, not how many times it goes.' } },
           (r) => { const n = r.pick([2, 3, 5, 10]); return { ask: `Fill in the blank so \`fits\` is true only when \`number\`, which can be negative, divides evenly by ${n}.`, given: 'int number', cases: [`${n * 7}`, `${n * 7 + 1}`, `${n}`, `-${n + 1}`], code: `boolean fits = number % ${n} «== 0»;`, run: out('fits'), look: 'What’s left has to be compared with nothing at all.' } },
         ],
         order: [

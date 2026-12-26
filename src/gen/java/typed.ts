@@ -435,7 +435,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if ((x.k === 'name' || x.k === 'field') && x.ref) {
       if (x.ref.k === 'local' && x.ref.v.final && !x.ref.v.blank) fail(x.p, `${x.ref.v.name} is final, so it can’t be given another value.`)
       if (x.ref.k === 'field' && x.ref.f.final) {
-        const f = x.ref.f, building = method !== null && method.name === cls.name && f.owner === cls.name && !f.static && !f.init && (x.k === 'name' || x.on.k === 'this')
+        const f = x.ref.f, building = method !== null && method.name === lastName(cls.name) && f.owner === cls.name && !f.static && !f.init && (x.k === 'name' || x.on.k === 'this')
         if (!building) fail(x.p, `${f.name} is final, so it can’t be given another value.`)
       }
       if (x.ref.k === 'lib') fail(x.p, 'This can’t be given another value.')
@@ -624,6 +624,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
     if (!t.endsWith('[]')) return fail(e.args[0].p, `Arrays.${e.id} needs an array, and this is ${A(t)}.`)
     if (e.id === 'sort' && !isPrim(t.slice(0, -2)) && t !== 'String[]') return beyond(e.p, 'sorting these')
     if (e.id === 'equals' && e.args[1].t !== t) return beyond(e.p, 'comparing these')
+    if (e.id === 'copyOf') { if (!passes(e.args[1].t, 'int', false)) fail(e.args[1].p, `A size is a whole number, and this is ${A(e.args[1].t)}.`); e.to = { k: 'lib', key: 'Arrays.copyOf', params: [t, 'int'] }; return t }
     if (e.id === 'fill') { if (!passes(e.args[1].t, t.slice(0, -2), true)) fail(e.args[1].p, `The array holds ${say(t.slice(0, -2))}, and this is ${A(e.args[1].t)}.`) }
     e.to = { k: 'lib', key: `Arrays.${e.id}`, params: e.id === 'fill' ? [t, t.slice(0, -2)] : e.args.map(() => t) }
     return s.ret

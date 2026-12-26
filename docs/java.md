@@ -19,13 +19,13 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/ui/java/CodeBox.tsx` | The box for several lines |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
-The content, reader and page are one file of 523 KB (147 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
+The content, reader and page are one file of 527 KB (148 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
 
 ## A lesson
 
 One idea in 80 words or fewer (60 from unit 12 on), one worked example with a note for each line that needs one, then five or six problems that climb: fill in a blank, put lines in order (one has a blank), write a line, find the line that's wrong and fix it, say what it prints (only where there's a trap), and write another. What's missed is asked again at the end, the same shape with other numbers. Where a shape has no other numbers, another shape or kind takes its place, so no question comes twice.
 
-Nothing is used before the lesson that teaches it, or it's explained on the spot; every `if`, `else` and loop has its braces; and what a robot runs with nothing to stop it is a wheel, an intake or a roller, never a lift or an arm. One lesson moves a lift (`safe-lift`): its target is held between two limits, its power is half at most, and the move has a time limit. `src/gen/java/units.test.ts` holds the lessons to this.
+Nothing is used before the lesson that teaches it, or it's explained on the spot; every `if`, `else` and loop has its braces; and what a robot runs with nothing to stop it is a wheel, an intake or a roller, never a lift or an arm. One lesson moves a lift (`safe-lift`): its target is held between two limits, its power is half at most, and the move has a time limit. `src/gen/java/units.test.ts` holds the lessons to this. An answer that leaves a safeguard out (the question about stop, the time limit, the power of 0 at the end, a limit) never passes: `scripts/java-check/safety.test.ts` takes each one out of every key on the robot.
 
 - **"I know this"** asks three typed questions of three shapes, without hints. All three right marks the skill known, on the day its lesson went badly too. A miss ends it there, with nothing held against the skill, and offers the lesson.
 - **Known** means passed that way, or right in practice on a later day than its lesson. A shown answer puts it back to learning until it's right again.
@@ -40,7 +40,7 @@ From unit 12 on, "write" can mean everything inside a method: two to ten lines i
 - **What's said names the line by its number and its own words** ("Line 4, “n++”"), since lines in a box have no numbers beside them. A `{` or `}` without its partner, or the method's first line typed again, is said for what it is and let go the first time: Java's own complaint lands somewhere else.
 - **Stuck?** The first hint is the way through, a step to a line (`plan`). The second is one run. Each one after that hands over one more line, all but the last.
 
-It's judged by what it does, like everything else. On a robot, two runs that differ only by a tenth of a second here or there are the same, as long as every number in the key was typed: a loop that asks in another order goes round once more.
+It's judged by what it does, like everything else. On a robot, two runs that differ only by a tenth of a second here or there are the same, as long as every number in the key was typed: a loop that asks in another order goes round once more. Nor do brakes nobody asked for count against an answer, or the mode a motor is left in once it's at 0, or a line on the screen before start.
 
 ## How an answer is judged
 
@@ -66,11 +66,12 @@ In reviews: right the first time is Good, right on the second try or with a hint
 1. Pick an id, `cs.java.` and a short name. It goes in the log, so it's never renamed.
 2. In its unit's file, write the `idea` (80 words), the `hint` (one sentence), the `example` with one note a line ("" for none), and makers under `make`.
 3. Give `write` and `fix` at least one maker each, and at least three kinds in all. Two or more makers a kind keep a lesson from asking the same thing twice.
-4. Put code words in `idea` and `ask` between backticks (`\`` inside a template). They show in the code font; the judge, the log and the word count never see the marks. Mark the answer in the code: `«score * 2»` is a place to fill in, and `«right¦wrong»` is a line to fix. `given` names what's already there, `cases` gives its values, and `run` is code out of sight that prints what came of it.
-5. Choose cases that tell the likely wrong answers apart: a comparison needs its own cutoff and the numbers on both sides of it (`around(18)` makes them), a list needs several lengths, and a loop needs zero rounds or one. `scripts/java-edges.test.ts` turns every sign in every key, `<` for `<=` and so on, and fails where the judge takes one that isn't the same.
-6. Run `npx vitest run src/gen/java` and `npm run check:java`.
-7. When a skill's problems change after it has shipped, raise its version in `src/gen/java/java.ts`.
-8. If the answers in `scripts/java-check/answers.txt` no longer fit its questions, `scripts/java-answers.test.ts` names each one. Change them to suit.
+4. Say every number, name and unit the answer needs in the question, not only in a hint, and where a fix could go two ways, say which is wanted.
+5. Put code words in `idea` and `ask` between backticks (`\`` inside a template). They show in the code font; the judge, the log and the word count never see the marks. Mark the answer in the code: `«score * 2»` is a place to fill in, and `«right¦wrong»` is a line to fix. `given` names what's already there, `cases` gives its values, and `run` is code out of sight that prints what came of it.
+6. Choose cases that tell the likely wrong answers apart: a comparison needs its own cutoff and the numbers on both sides of it (`around(18)` makes them), a list needs several lengths, and a loop needs zero rounds or one. On a robot, a loop to write needs a run where stop comes in the middle, one where it's jammed or nothing's in sight, and a second or so gone by before a timer that has to be started over. `scripts/java-edges.test.ts` turns every sign in every key, `<` for `<=` and so on, and fails where the judge takes one that isn't the same.
+7. Run `npx vitest run src/gen/java` and `npm run check:java`.
+8. When a skill's problems change after it has shipped, raise its version in `src/gen/java/java.ts`.
+9. If the answers in `scripts/java-check/answers.txt` no longer fit its questions, `scripts/java-answers.test.ts` names each one. Change them to suit.
 
 Where taking the line out is a fair fix, say "or delete it" in the question and set `drop: true`, so an empty line can be checked. A mark over several lines makes one box for them, and needs a `plan`; `method()` in `units/long.ts` writes that kind. `told` is what Java said about the code, or with `toldBy` what a program printed, and `parts` is the rest of a bigger program, each part under its name. `form` asks for signs that have to be there, and `types` for a variable's type; neither ever counts as a miss when the line works.
 
@@ -89,7 +90,7 @@ write: [
 
 `npm run check:java` puts every worked example, every kind of problem over 24 seeds, small programs from Java's corners, thousands of answers typed by hand, every key with a sign turned, and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. So does a compiler's message or a trace that a question quotes, where the broken program gets another, or gets it on another line (`scripts/java-check/told.ts`). It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
 
-`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 3,463 of them at 399 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
+`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 3,491 of them at 402 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
 
 The last long runs are in decisions 256 and 265.
 
@@ -113,4 +114,4 @@ The FTC lessons run on a made-up robot that prints what each motor and servo did
 - The Javadoc of `DcMotor.RunMode` and `DistanceSensor`, and the samples `RobotAutoDriveByEncoder_Linear`, `RobotAutoDriveByGyro_Linear`, `BasicOmniOpMode_Linear`, `ConceptMotorBulkRead`, `SensorREV2mDistance`, `SensorIMUOrthogonal` and `RobotHardware`, for units 14 and 15.
 - The FTC docs, `ftc-docs.firstinspires.org`, on OpModes and configuration, motor modes, and the IMU.
 
-What the lessons rely on: a stick pushed up reads -1; a button is true for as long as it's held; motor power runs from -1 to 1 and holds until it's changed; a servo's position runs from 0 to 1; `init()` runs once and `loop()` over and over; an unknown device name stops the OpMode; and a `LinearOpMode` has to call `telemetry.update()` itself. From unit 14 on: a target has to be set before `RUN_TO_POSITION`, or the OpMode stops; `isBusy()` is true while the motor is on its way; after `STOP_AND_RESET_ENCODER` a motor stays off until it's given a mode that runs; yaw runs from -180 to 180 and goes up to the left; a distance sensor that sees nothing gives `distanceOutOfRange`; and on `MANUAL` a hub gives the same numbers until its cache is cleared.
+What the lessons rely on: a stick pushed up reads -1; a button is true for as long as it's held; motor power runs from -1 to 1 and holds until it's changed; a servo's position runs from 0 to 1; `init()` runs once and `loop()` over and over; an unknown device name stops the OpMode; and a `LinearOpMode` has to call `telemetry.update()` itself. From unit 14 on: a target has to be set before `RUN_TO_POSITION`, or the OpMode stops; `isBusy()` is true while the motor is on its way; after `STOP_AND_RESET_ENCODER` a motor stays off until it's given a mode that runs; yaw runs from -180 to 180 and goes up to the left; a REV 2m distance sensor with nothing in reach reads about 819 cm, and never `distanceOutOfRange`, as the SDK's own source has it; the yaw is kept from one OpMode to the next until `resetYaw()`; and on `MANUAL` a hub gives the same numbers until its cache is cleared.

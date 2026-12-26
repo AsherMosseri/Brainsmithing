@@ -3638,6 +3638,12 @@ right timer.reset();⏎double error = front.getDistance(DistanceUnit.CM) - goal;
 miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = goal - front.getDistance(DistanceUnit.CM);⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
 miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}
 miss timer.reset();⏎double error = front.getDistance(DistanceUnit.CM) - goal;⏎while (opModeIsActive() && timer.seconds() < 3 && Math.abs(error) >= 3) {⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss timer.reset();⏎while (opModeIsActive()) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss timer.reset();⏎while (timer.seconds() < 3) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  if (Math.abs(error) < 3) { break; }⏎  double power = Math.min(error * 0.02, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double error = front.getDistance(DistanceUnit.CM) - goal;⏎  if (Math.abs(error) < 3) { return; }⏎  double power = Range.clip(error * 0.02, -0.4, 0.4);⏎  left.setPower(power);⏎  right.setPower(power);⏎}⏎left.setPower(0);⏎right.setPower(0);
 ## distance write 0
 right double away = front.getDistance(DistanceUnit.INCH);
 right double away = front.getDistance(DistanceUnit.CM) / 2.54;
@@ -3726,6 +3732,16 @@ right ticks = Range.clip(ticks, 0, 1500);⏎lift.setTargetPosition(ticks);⏎lif
 miss lift.setTargetPosition(ticks);⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
 miss lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎while (opModeIsActive() && lift.isBusy()) {⏎  idle();⏎}⏎lift.setPower(0);
 miss lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  lift.setPower(0);⏎}
+right lift.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);⏎lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
+right lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);⏎lift.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+right lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  lift.setPower(0.4);⏎}⏎lift.setPower(0);
+miss lift.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);⏎lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
+miss lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
+miss lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
+miss lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}
+miss lift.setTargetPosition(Range.clip(ticks, 0, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎sleep(3000);⏎lift.setPower(0);
+miss lift.setTargetPosition(Range.clip(ticks, -100, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
+miss lift.setTargetPosition(Range.clip(ticks, 1, 1500));⏎lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);⏎lift.setPower(0.4);⏎timer.reset();⏎while (opModeIsActive() && lift.isBusy() && timer.seconds() < 3) {⏎  idle();⏎}⏎lift.setPower(0);
 ## safe-lift write 2
 right if (power > 0 && at >= 1400) {⏎  return 0;⏎}⏎if (power < 0 && at <= 0) {⏎  return 0;⏎}⏎return power;
 right if ((power > 0 && at >= 1400) || (power < 0 && at <= 0)) { return 0; }⏎return power;
@@ -3867,3 +3883,18 @@ right if (gamepad1.left_bumper) { drive.slow(true); } else { drive.slow(false); 
 miss drive.slow(gamepad1.a);
 miss drive.slow();
 slip drive.slow(gamepad1.left_bumper)
+## distance fix 2
+right while (opModeIsActive() && timer.milliseconds() < 2000 && front.getDistance(DistanceUnit.CM) > 20) {
+miss while (timer.seconds() < 2 && front.getDistance(DistanceUnit.CM) > 20) {
+miss while (opModeIsActive() && front.getDistance(DistanceUnit.CM) > 20) {
+## safe-lift fix 1
+right while (opModeIsActive() && timer.seconds() < 2 && lift.isBusy()) {
+miss while (lift.isBusy() && timer.seconds() < 2) {
+miss while (opModeIsActive() && timer.seconds() < 2) {
+miss while (opModeIsActive() && lift.isBusy()) {
+## follow-null fix 0
+right setUp();
+right setUp(); telemetry.addData("Status", "ready");
+right telemetry.addData("Status", "ready"); setUp();
+miss telemetry.addData("Status", "on");
+miss setUp;

@@ -97,7 +97,7 @@ function attempt(p: Problem, a: Answer): { v: Verdict; stopped?: true } {
   try {
     t = read(w.src, p.draft.robot)
     // The first run that goes another way says enough.
-    for (let i = 0; i < w.cases && off < 0; i++) { ran.push(run(t, 'Main', `case${i}`)); if (!alike(ran[i], want[i]) && !(p.draft.robot && nearly(ran[i], want[i]) && sameNumbers(p, a))) off = i }
+    for (let i = 0; i < w.cases && off < 0; i++) { ran.push(run(t, 'Main', `case${i}`)); const [x, y] = p.draft.robot ? settled(ran[i], want[i]) : [ran[i], want[i]]; if (!alike(x, y) && !(p.draft.robot && nearly(x, y) && sameNumbers(p, a))) off = i }
   } catch (e) {
     if (!(e instanceof JavaError)) return { v: { v: 'beyond', say: ['This page’s Java reader couldn’t make sense of that. It isn’t counted. Try it another way.'] }, stopped: true }
     const n = lineOf(e.pos), say = [at(e.pos, e.message)]
@@ -152,6 +152,21 @@ function alike(got: Ran, want: Ran): boolean {
   if (got.out === want.out) return true
   const x = got.out.match(NUMBER) ?? [], y = want.out.match(NUMBER) ?? []
   return got.out.replace(NUMBER, '#') === want.out.replace(NUMBER, '#') && x.length === y.length && x.every((n, i) => close(n, y[i]))
+}
+/** A moment with every motor at 0: between two moves, or before the first where one's been sent to a place and the power came a trip round the loop later. Not one at the start with nothing set, which is a wait. */
+const REST = /^(?:\w+ 0\.0(?: to -?\d+)?(?: \(reversed\))?(?: \(brakes\))?(?:, (?=\w+ 0\.0\b)|(?= for a moment$)))+ for a moment\n/gm
+/** Two runs of a robot without what makes no difference to it: those moments; the mode a motor is left in once it's at 0; and, where only the learner's has them, brakes, and a line on the screen before start. */
+function settled(got: Ran, want: Ran): [Ran, Ran] {
+  const moving = (s: string) => s.replace(REST, (m, at: number) => (at > 0 || m.includes(' to ') ? '' : m))
+  let mine = moving(got.out), key = moving(want.out)
+  if (!key.includes(' (brakes)')) mine = mine.replaceAll(' (brakes)', '')
+  if (!/^Before start/m.test(key)) mine = mine.replace(/^Before start, the screen says .*\n/m, '')
+  // Sent on to another place, it's another matter, even at 0.
+  const sent = (s: string): readonly string[] => s.match(/\b\w+ 0\.0 to -?\d+/g) ?? []
+  if (sent(mine).every((x) => sent(key).includes(x))) [mine, key] = [mine, key].map((s) => s.replace(/\b(\w+ 0\.0) to -?\d+/g, '$1'))
+  // How it ended is worth a line only where it isn't how it was.
+  const [x, y] = [mine, key].map((s) => s.replace(/^(.*)( for \d+\.\d+ s\n)\1 at the end\n/gm, '$1$2'))
+  return [{ ...got, out: x }, { ...want, out: y }]
 }
 /** On a robot, the same but for a tenth of a second here or there: a loop that asks in another order goes round once more, or once less. */
 const LASTS = / for (?:a moment|(\d+\.\d) s)/g

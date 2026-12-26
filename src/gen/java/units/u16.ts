@@ -9,7 +9,7 @@ interface Day { pen: number; laps: [number, number][] }
 const raceParts = ({ pen, laps }: Day) => ({
   Day: `class Day {\n  static void run() {\n    Race race = new Race();\n${laps.map(([t, c]) => `    race.add(${t}, ${c});`).join('\n')}\n    Board board = new Board(race);\n    System.out.println(board.line());\n  }\n}`,
   Board: 'class Board {\n  private final Race race;\n  Board(Race race) {\n    this.race = race;\n  }\n  String line() {\n    return race.best() + " best, " + race.clean() + " clean";\n  }\n}',
-  Race: `class Race {\n  static final double PENALTY = ${pen};\n  private final ArrayList<Lap> laps = new ArrayList<>();\n  void add(double time, int cones) {\n    laps.add(new Lap(time, cones));\n  }\n  double best() {\n    double best = 999;\n    for (Lap lap : laps) {\n      best = Math.min(best, lap.total());\n    }\n    return best;\n  }\n  int clean() {\n    int count = 0;\n    for (Lap lap : laps) {\n      if (lap.clean()) { count++; }\n    }\n    return count;\n  }\n}`,
+  Race: `class Race {\n  static final double PENALTY = ${pen};\n  private final ArrayList<Lap> laps = new ArrayList<>();\n  void add(double time, int cones) {\n    laps.add(new Lap(time, cones));\n  }\n  double best() {\n    double best = laps.get(0).total();\n    for (Lap lap : laps) {\n      best = Math.min(best, lap.total());\n    }\n    return best;\n  }\n  int clean() {\n    int count = 0;\n    for (Lap lap : laps) {\n      if (lap.clean()) { count++; }\n    }\n    return count;\n  }\n}`,
   Lap: 'class Lap {\n  private final double time;\n  private final int cones;\n  Lap(double time, int cones) {\n    this.time = time;\n    this.cones = cones;\n  }\n  double total() {\n    return time + cones * Race.PENALTY;\n  }\n  boolean clean() {\n    return cones == 0;\n  }\n}',
 })
 type RaceName = keyof ReturnType<typeof raceParts>
@@ -43,6 +43,13 @@ function day(r: Rng): Day {
   const pen = r.pick([2, 3, 5]), a = r.int(30, 34), b = a - r.int(1, 7), c = r.int(1, 2)
   return { pen, laps: r.shuffle([[a, 0], [b, c], ...(r.bool() ? [[a + r.int(1, 5), r.int(0, 1)] as [number, number]] : [])] as [number, number][]) }
 }
+/** Three laps with the best in the middle, so neither the first nor the last passes for it. The last is the fastest by the clock. */
+function between(r: Rng): Day {
+  const pen = r.pick([2, 3, 5]), t = r.int(27, 31), c = r.int(0, 1)
+  return { pen, laps: [[t + c * pen + r.int(1, 3), 0], [t, c], [t - 1, 2]] }
+}
+/** A lap's time with its cones counted, as Java prints it. */
+const total = (d: Day, i: number): string => `${d.laps[i][0] + d.laps[i][1] * d.pen}.0`
 const tele = (r: Rng): Match => ({ slow: r.pick([0.2, 0.25, 0.3, 0.4]), power: r.pick([0.6, 0.7, 0.8, 0.9]), button: r.pick(['a', 'b', 'x', 'y']) })
 /** What the day prints, for a question's words. */
 const best = (d: Day): string => `${Math.min(...d.laps.map(([t, c]) => t + c * d.pen))}.0`
@@ -91,7 +98,7 @@ export const U16: Unit = {
         write: [
           (r) => { const d = day(r); return { ask: `For laps of ${told(d)}, the best comes to ${best(d)}. Write the line in \`total\`: the time, and \`Race.PENALTY\` for each cone.`, ...race(d, 'Lap', 'return time + cones * Race.PENALTY;', '«return time + cones * Race.PENALTY;»') } },
           (r) => { const m = tele(r); return { ask: `Write the line in \`hold\`: it gives back \`power\`, held between minus \`limit\` and \`limit\`. In slow mode that’s ${m.slow}.`, ...match(m, 'Drive', 'return Range.clip(power, -limit, limit);', '«return Range.clip(power, -limit, limit);»') } },
-          (r) => { const d = day(r); return { ask: `The best for ${told(d)} should be ${best(d)}. Write the line in \`best\`’s loop that keeps the smaller of \`best\` and this lap’s total.`, ...race(d, 'Race', 'best = Math.min(best, lap.total());', '«best = Math.min(best, lap.total());»'), look: 'Math has a method for the smaller of two. What it gives back has to be stored.' } },
+          (r) => { const d = between(r); return { ask: `The best for ${told(d)} should be ${best(d)}. Write the line in \`best\`’s loop that keeps the smaller of \`best\` and this lap’s total.`, ...race(d, 'Race', 'best = Math.min(best, lap.total());', '«best = Math.min(best, lap.total());»'), look: 'Math has a method for the smaller of two. What it gives back has to be stored.' } },
         ],
         fix: [
           (r) => { const d = day(r), t = Math.min(...d.laps.map((x) => x[0])), all = d.laps.length; return { ask: `For ${told(d)}, it says ${t}.0 best, ${all} clean. The cones got lost on the way. Fix the line that’s wrong.`, ...race(d, 'Race', 'laps.add(new Lap(time, cones));', '«laps.add(new Lap(time, cones));¦laps.add(new Lap(time, 0));»'), why: 'Lap.total was right about what it had: 0 cones. Going back, Lap got the 0 from its constructor, and that got it from here.' } },
@@ -107,24 +114,24 @@ export const U16: Unit = {
       id: 'cs.java.what-if', title: 'If this line went',
       idea: 'To see what a line is for, take it out in your head. What does it change: a variable, a field, a motor, the screen? Then find who reads that afterward, and follow it to something you’d notice. If nobody reads it, it does nothing. It works the other way too: from what you notice to the line that’s missing.',
       hint: 'What does it change, who reads that later, and what would you see?',
-      example: { ...match({ slow: 0.3, power: 0.8, button: 'a' }, 'Intake', 'class Intake', 'class Intake'), notes: ['', '', '', '', '', 'Without this the field stays null, and the first press or not, the last line stops the program.', '', '', 'Without this on never changes, so the intake never starts.', 'Without this before stays false. Every trip looks like a fresh press while the button is down, and the intake stutters.', 'Without this on changes and nobody hears of it: the motor stays still.', '', ''] },
+      example: { ...match({ slow: 0.3, power: 0.8, button: 'a' }, 'Intake', 'class Intake', 'class Intake'), notes: ['', '', '', '', '', 'Without this Java won’t compile it: a final field has to be filled in the constructor.', '', '', 'Without this on never changes, so the intake never starts.', 'Without this before stays false. Every trip looks like a fresh press while the button is down, and the intake stutters.', 'Without this on changes and nobody hears of it: the motor stays still.', '', ''] },
       make: {
         blank: [
           (r) => { const m = tele(r); return { ask: `Holding \`${m.button}\` makes the intake stutter, because \`before\` never changes. Fill in the blank with what it should become.`, ...match(m, 'Intake', 'before = now;', 'before = «now»;'), look: 'On the next trip round, before should say what the button was on this one.' } },
           (r) => { const d = day(r); return { ask: `With nothing in these braces, the board shows ${best(d)} and 0 clean for ${told(d)}. Fill in the blank to bring the count back.`, ...race(d, 'Race', 'if (lap.clean()) { count++; }', 'if (lap.clean()) { «count++;» }'), look: 'What’s given back at the end is count, and it began at 0.' } },
         ],
         order: [
-          (r) => { const m = tele(r); return { ask: `Put the lines of \`button\` in order. In the wrong order, \`${m.button}\` never does anything. Fill in the blank.`, ...orderButton(m), look: 'before may only be written over after the if has asked about it. The motor comes last, once on is settled.' } },
+          (r) => { const m = tele(r); return { ask: `Put the lines of \`button\` in order. In the wrong order, \`${m.button}\` never does anything. The intake runs at ${m.power}. Fill in the blank.`, ...orderButton(m), look: 'before may only be written over after the if has asked about it. The motor comes last, once on is settled.' } },
         ],
         write: [
           (r) => { const m = tele(r); return { ask: `A line is missing. While \`${m.button}\` is held, the intake stutters on and off. Write the line.`, ...match(m, 'Intake', 'before = now;', '«before = now;»'), look: 'Which field is asked about, and never given a value?' } },
-          (r) => { const d = day(r); return { ask: `A line is missing. For laps of ${told(d)}, the board says 999.0 best, 0 clean. Write the line.`, ...race(d, 'Race', 'laps.add(new Lap(time, cones));', '«laps.add(new Lap(time, cones));»'), look: '999.0 is what best starts with, so the loop had nothing to go through. Who should have put something in the list?' } },
+          (r) => { const d = day(r); return { ask: `A line is missing. With laps of ${told(d)}, it stops with an IndexOutOfBoundsException. Write the line.`, ...race(d, 'Race', 'laps.add(new Lap(time, cones));', '«laps.add(new Lap(time, cones));»'), look: 'best starts with the first lap in the list, and there isn’t one. Who should have put it there?' } },
           (r) => { const m = tele(r); return { ask: `A line is missing. The robot drives, slows down and turns as it should, and \`${m.button}\` does nothing. Write the line.`, ...match(m, 'Match', `intake.button(gamepad1.${m.button});`, `«intake.button(gamepad1.${m.button});»`), look: 'The intake is made and never used.' } },
         ],
         fix: [
           (r) => { const m = tele(r); return { ask: `Someone turned a line into a comment, and now the left bumper does nothing. It should hold the wheels to ${m.slow}. Fix the line.`, ...match(m, 'Match', 'drive.slow(gamepad1.left_bumper);', '«drive.slow(gamepad1.left_bumper);¦// drive.slow(gamepad1.left_bumper);»'), why: 'It was the only line that told the drive about the bumper, so limit stayed at 1.' } },
           (r) => { const m = tele(r); return { ask: `\`${m.button}\` turns the intake on, and the motor never hears of it. It should get ${m.power}. Fix the line that’s wrong.`, ...match(m, 'Intake', `motor.setPower(on ? ${m.power} : 0);`, `«motor.setPower(on ? ${m.power} : 0);¦double power = on ? ${m.power} : 0;»`), why: 'It worked out the number and put it in a variable that nobody reads.' } },
-          (r) => { const d = day(r); return { ask: `The best comes out as 999.0 for ${told(d)}. Fix the line that’s wrong.`, ...race(d, 'Race', 'best = Math.min(best, lap.total());', '«best = Math.min(best, lap.total());¦Math.min(best, lap.total());»'), why: 'It worked out the smaller one, and nothing stored it. The line might as well not have been there.' } },
+          (r) => { const d = between(r); return { ask: `For ${told(d)}, the best should be ${best(d)}, and it comes out as ${total(d, 0)}. Fix the line that’s wrong.`, ...race(d, 'Race', 'best = Math.min(best, lap.total());', '«best = Math.min(best, lap.total());¦Math.min(best, lap.total());»'), why: 'It worked out the smaller one, and nothing stored it. The line might as well not have been there.' } },
         ],
         says: [
           (r) => { const d = day(r), out = r.int(0, d.laps.length - 1), [t, c] = d.laps[out]; return { ask: 'One line has been turned into a comment, so Java skips it. What does this print when `Day.run` is called?', ...race(d, 'Day', `race.add(${t}, ${c});`, `// race.add(${t}, ${c});`), why: `The lap of ${t} seconds never got into the list, so neither number knows of it.` } },

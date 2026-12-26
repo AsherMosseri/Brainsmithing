@@ -84,6 +84,7 @@ export const ROBOT: readonly string[] = [
     if (toPlace()) s = s + " to " + target;
     if (direction == DcMotorSimple.Direction.REVERSE) s = s + " (reversed)";
     if (behavior == DcMotor.ZeroPowerBehavior.BRAKE) s = s + " (brakes)";
+    if (behavior == DcMotor.ZeroPowerBehavior.FLOAT) s = s + " (coasts)";
     return s;
   }
 }`,
@@ -107,18 +108,23 @@ export const ROBOT: readonly string[] = [
   double getDistance(DistanceUnit unit);
 }`,
   'public enum DistanceUnit { METER, CM, MM, INCH }',
-  'public enum AngleUnit { DEGREES, RADIANS }',
+  `public enum AngleUnit {
+  DEGREES, RADIANS;
+  /** Between -180 and 180. Exactly half a turn comes out as -180. */
+  public static double normalizeDegrees(double degrees) { return degrees - 360 * Math.floor((degrees + 180) / 360); }
+}`,
   `class SimDistance implements DistanceSensor {
   final String name;
   SimDistance(String name) { this.name = name; }
   public double getDistance(DistanceUnit unit) {
     Sim.look();
-    if (Sim.gap > 200) return DistanceSensor.distanceOutOfRange;
+    // Nothing within 2 m reads as 819 cm, as on a REV 2m sensor. It never gives distanceOutOfRange.
+    double cm = Sim.gap > 200 ? 819 : Sim.gap;
     switch (unit) {
-      case METER: return Sim.gap / 100;
-      case MM: return Sim.gap * 10;
-      case INCH: return Sim.gap / 2.54;
-      default: return Sim.gap;
+      case METER: return cm / 100;
+      case MM: return cm * 10;
+      case INCH: return cm / 2.54;
+      default: return cm;
     }
   }
 }`,
@@ -281,7 +287,7 @@ export const ROBOT: readonly string[] = [
   static ArrayList<SimDistance> eyes = new ArrayList<>();
   static SimImu imu;
   static double yaw, gap;
-  static boolean manual, brief;
+  static boolean manual, brief, fine;
 
   /** Devices by the names in the robot's configuration, and what the driver does when: "left_stick_y=-0.5", or "2.a=1" on the second gamepad. */
   public static void motor(String name) { motors.add(new SimMotor(name)); }
@@ -293,6 +299,8 @@ export const ROBOT: readonly string[] = [
   public static void eye(String name, double cm) { eyes.add(new SimDistance(name)); gap = cm; }
   /** For a robot that steers itself, where every trip round the loop has a power of its own: only the most each motor got, and where it ended. */
   public static void brief() { brief = true; }
+  /** Times to a hundredth of a second, where one trip round the loop is the point. */
+  public static void fine() { fine = true; }
   public static void at(int time, String press) { times.add(time); presses.add(press); }
 
   public static void run(OpMode it, int howLong) throws InterruptedException {
@@ -400,7 +408,7 @@ export const ROBOT: readonly string[] = [
   }
   static void note() {
     if (ms == since || brief) return;
-    double s = Math.round((ms - since) / 100.0) / 10.0;
+    double s = fine ? (ms - since) / 1000.0 : Math.round((ms - since) / 100.0) / 10.0;
     say(last + (s < 0.1 ? " for a moment" : " for " + s + " s"));
     since = ms;
   }

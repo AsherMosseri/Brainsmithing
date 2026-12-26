@@ -51,7 +51,7 @@ export const LIB: Readonly<Record<string, Sigs>> = table<Sigs>({
       lastIndexOf(Object)int toString()String equals(Object)boolean`,
     more: 'addAll removeAll retainAll forEach iterator sort subList toArray stream hashCode removeIf listIterator containsAll ensureCapacity trimToSize replaceAll clone parallelStream spliterator addFirst addLast getFirst getLast removeFirst removeLast reversed',
   },
-  Arrays: { static: 'toString(?[])String sort(?[])void fill(?[],?)void equals(?[],?[])boolean', more: 'copyOf copyOfRange stream deepToString deepEquals hashCode deepHashCode binarySearch setAll parallelSort parallelSetAll parallelPrefix compare mismatch spliterator' },
+  Arrays: { static: 'toString(?[])String sort(?[])void fill(?[],?)void equals(?[],?[])boolean copyOf(?[],int)int[]', more: 'copyOfRange stream deepToString deepEquals hashCode deepHashCode binarySearch setAll parallelSort parallelSetAll parallelPrefix compare mismatch spliterator' },
   Object: { own: 'equals(Object)boolean toString()String', more: 'hashCode getClass notify wait notifyAll' },
   RuntimeException: { own: 'getMessage()String toString()String', more: 'printStackTrace getCause getStackTrace getLocalizedMessage initCause addSuppressed getSuppressed fillInStackTrace setStackTrace' },
 })

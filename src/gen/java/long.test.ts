@@ -94,9 +94,9 @@ describe('the robot’s sensors', () => {
     const p = made({ level: 'class', robot: true, inside: ['@Autonomous class Go extends LinearOpMode {\npublic void runOpMode() {\nDcMotor left = hardwareMap.get(DcMotor.class, "left_drive");\nwaitForStart();', '}\n}'], code: '«left.setTargetPosition(400);\nleft.setMode(DcMotor.RunMode.RUN_TO_POSITION);\nleft.setPower(0.5);\nsleep(1000);»', run: 'Sim.motor("left_drive"); Sim.run(new Go(), 3000);' })
     expect(say(p, 'left.setMode(DcMotor.RunMode.RUN_TO_POSITION);', 'left.setTargetPosition(400);', 'left.setPower(0.5);', 'sleep(1000);')).toMatch(/stops with TargetPositionNotSetException.*setTargetPosition goes before the mode/)
   })
-  it('turning left raises the yaw, driving forward brings the wall nearer, and nothing in reach is out of range', () => {
+  it('turning left raises the yaw, driving forward brings the wall nearer, and nothing in reach is about 819 cm, as on a REV 2m sensor, and never distanceOutOfRange', () => {
     expect(go(`${MOTORS}waitForStart();\nleft.setPower(-0.5);\nright.setPower(0.5);\nsleep(500);`, 'Sim.motor("left_drive"); Sim.motor("right_drive"); Sim.imu(0);')).toContain('Heading at the end: about 45')
     expect(go(`${MOTORS}waitForStart();\nleft.setPower(0.5);\nright.setPower(0.5);\nsleep(1000);`, 'Sim.motor("left_drive"); Sim.motor("right_drive"); Sim.eye("front", 90);')).toContain('Distance at the end: about 40')
-    expect(go('DistanceSensor front = hardwareMap.get(DistanceSensor.class, "front");\nwaitForStart();\nSystem.out.println(front.getDistance(DistanceUnit.CM) == DistanceSensor.distanceOutOfRange);', 'Sim.eye("front", 250);')).toContain('true')
+    expect(go('DistanceSensor front = hardwareMap.get(DistanceSensor.class, "front");\nwaitForStart();\nSystem.out.println(front.getDistance(DistanceUnit.CM) + " " + (front.getDistance(DistanceUnit.CM) == DistanceSensor.distanceOutOfRange));', 'Sim.eye("front", 250);')).toContain('819.0 false')
   })
 })
