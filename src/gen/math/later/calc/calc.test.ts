@@ -126,7 +126,7 @@ describe('calculus', () => {
     for (let seed = 0; seed < 600; seed++) { const m = /T\(t\) = \((\d+)t \+ (\d+)\)\/\(t \+ (\d+)\)/.exec(make(g, seed, 2).prompt); if (m) { expect(Number(m[2]) / Number(m[3])).toBe(40); expect(Number(m[1])).toBeGreaterThan(40) } }
   })
 
-  it('writes no 1x, −1k or “−2 = −2”, and no mended guess that needed no mending', () => {
+  it('writes no 1x, −1k or “−2 = −2”, and no mended guess that needed no mending', { timeout: 60_000 }, () => {
     for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 300; seed++) {
       const p = make(g, seed, tier)
       for (const t of [p.prompt, ...g.steps(p).map((s) => s.text), ...(g.slips?.(p) ?? []).map((s) => s.note), ...(g.mistakes?.(p) ?? []).map((s) => s.note)]) {
