@@ -71,6 +71,7 @@ All are self-hosted woff2 subsets, shipped with their OFL.txt. Only the fonts of
 | Tatoeba sentences | Example sentences, kept with sentence ids and authors | CC BY 2.0 FR | Planned |
 | Wikidata | Countries, flags metadata and history dates | CC0 | Planned |
 | world-atlas 2.0.2 (countries-50m), which is Natural Earth's data | 17 maps of countries in Maps and flags, redrawn and simplified by `scripts/maps.ts` into `data/maps` | ISC, © 2013–2019 Michael Bostock. Natural Earth is in the public domain | In use now. Its notice is in `data/maps/licenses` and in the app's `licenses.txt` |
+| Natural Earth 5.1.2 (50 m lakes) | The 21 biggest lakes on those maps | Public domain | In use now |
 | us-atlas 3.0.1 (states), which is the US Census Bureau's data | 4 maps of the states, made the same way | ISC, © 2013–2019 Michael Bostock. The Census Bureau's data is in the public domain | In use now, notice as above |
 | flag-icons 7.10.0 | 63 flags in Maps and flags (`data/maps/flags.json`) | MIT, © 2013 Panayiotis Lipiridis | In use now, notice as above |
 | LDNOOBW word list | Swear-word detection, stored base64 | *To confirm* | Planned |

@@ -456,7 +456,8 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // A card's topic always shows: cards have no decoys to give away.
   const showSkill = (served.card !== undefined && !isPart(served.card) && !fact && view.subject !== SPELLING) || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
   // A picture and a keypad together don't fit on a phone: the keypad stays in reach at the bottom until there's an answer.
-  const docked = !fb && problem.diagram !== undefined && !board && !yesno && !options && !self && !word && !day
+  // A length of time has a longer question and a line on how to type it, and an estimate a line on what's close enough: at 320 px the last row of keys would fall below the bar.
+  const docked = !fb && (problem.diagram !== undefined || problem.answer.kind === 'span' || problem.answer.kind === 'near') && !board && !yesno && !options && !self && !word && !day
   return (
     <div ref={screen} className={`screen session${fb ? ' answered-pad' : docked ? ' docked' : ''}`}>
       <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />

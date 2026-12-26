@@ -1581,7 +1581,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D363: Nobody has seen these three on a real phone, and their browser tests were written without being run.
 - D364: Strands D and E are in the day's sessions, 84 tricks in all, and Maps and flags has a page of 24 lessons.
 - D365: Strands D and E wait until every trick in A to C has been started or placed.
-- D366: The four optional tricks come after everything else in their strand is known.
+- D366: The five optional tricks come after everything else in their strand is known.
 - D367: FOLD_VERSION goes to 15, and an old log folds to the same state.
 - D368: What strands D and E need is a file of its own, fetched when a session, Stats or a check opens.
 - D369: Rough guesses are on the Games page, at `/guesses`, with nothing kept.

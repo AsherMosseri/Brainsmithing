@@ -1152,7 +1152,7 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 
 **365. Strands D and E wait until every trick in A to C has been started or placed.** So a learner part-way through meets the ones they have first. Without the wait, a warm-up asked about lengths of time in the middle of strand B. In simulated years, A to C are done on the same days as before. After that, strands take turns as they always have.
 
-**366. The four optional tricks come after everything else in their strand is known.** They're D12, D18, E14 and E17. A learner whose strand is never all known doesn't meet them, and that's fine, since nothing needs them. The baseline stays strand A only.
+**366. The five optional tricks come after everything else in their strand is known.** They're D12, D15, D18, E14 and E17. A learner whose strand is never all known doesn't meet them, and that's fine, since nothing needs them. The baseline stays strand A only.
 
 **367. FOLD_VERSION is 15.** The new tricks add edges to the graph. A test holds that the graph of A to C hasn't moved, so an old log folds to the same state.
 

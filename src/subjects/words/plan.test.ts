@@ -67,8 +67,12 @@ describe('a year with words in it', () => {
   const years = new Map<string, { days: MathDay[]; events: Stored[] }>()
   const year = async (len: Length, words: boolean, seed = '') => {
     const key = `${len} ${words} ${seed}`
-    if (!years.has(key)) years.set(key, await simulateMath({ sch, days: 365, seed: seed || 'year', len, words, ftc: true, english: true, knows: knowing(`k${seed}`, 0.35), knowsEnglish: knowingEnglish(`e${seed}`, 0.35) }))
-    return years.get(key)!
+    const kept = years.get(key)
+    if (kept) return kept
+    const made = await simulateMath({ sch, days: 365, seed: seed || 'year', len, words, ftc: true, english: true, knows: knowing(`k${seed}`, 0.35), knowsEnglish: knowingEnglish(`e${seed}`, 0.35) })
+    // Only the usual learner's years are kept for the next test: each is big.
+    if (!seed) years.set(key, made)
+    return made
   }
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
   const minutes = (days: MathDay[]) => days.map((x) => x.ms / 60_000)
@@ -102,7 +106,10 @@ describe('a year with words in it', () => {
       dives: days.filter((x) => x.ran.some((k) => k.kind === 'dive' && !k.subject)).length, others: Math.max(...days.map((x) => x.left - x.leftWords)), usual: days.reduce((s, x) => s + x.left - x.leftWords, 0) / days.length, words: Math.max(...days.map((x) => x.leftWords)), mental: days.at(-1)!.freshMental,
     })
     const together = async (words: boolean) => {
-      const each = (await Promise.all(['', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map((seed) => year(10, words, seed)))).map(measure), mean = (k: keyof (typeof each)[number]) => each.reduce((s, x) => s + x[k], 0) / each.length
+      // One learner at a time, keeping only what's counted: eleven whole years at once don't fit in memory.
+      const each: ReturnType<typeof measure>[] = []
+      for (const seed of ['', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']) each.push(measure(await year(10, words, seed)))
+      const mean = (k: keyof (typeof each)[number]) => each.reduce((s, x) => s + x[k], 0) / each.length
       return { math: mean('math'), english: mean('english'), dives: mean('dives'), others: mean('others'), usual: mean('usual'), words: mean('words'), mental: mean('mental') }
     }
     const a = await together(false), b = await together(true)
