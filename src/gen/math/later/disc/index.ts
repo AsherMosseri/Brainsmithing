@@ -3,6 +3,7 @@
 // session (story.ts).
 
 import type { FullMaker } from './kit.ts'
+import { SCALE_MAKERS } from './s13-scales.ts'
 import { GRAPH_MAKERS } from './s24-graphs.ts'
 import { LOGIC_MAKERS } from './s24-logic.ts'
 import { NUMBER_MAKERS } from './s24-numbers.ts'
@@ -14,4 +15,4 @@ import { PUZZLE_MAKERS } from './s26-puzzles.ts'
 import { SHAPE_MAKERS } from './s26-shapes.ts'
 
 export { NET_PICTURES } from '../../../../diagram/nets.ts'
-export const DISC_MAKERS: Readonly<Record<string, FullMaker>> = { ...SET_MAKERS, ...NUMBER_MAKERS, ...GRAPH_MAKERS, ...LOGIC_MAKERS, ...PROOF_MAKERS, ...PUZZLE_MAKERS, ...SHAPE_MAKERS, ...MIXED_MAKERS, ...FERMI_MAKERS }
+export const DISC_MAKERS: Readonly<Record<string, FullMaker>> = { ...SET_MAKERS, ...NUMBER_MAKERS, ...GRAPH_MAKERS, ...LOGIC_MAKERS, ...PROOF_MAKERS, ...PUZZLE_MAKERS, ...SHAPE_MAKERS, ...MIXED_MAKERS, ...FERMI_MAKERS, ...SCALE_MAKERS }

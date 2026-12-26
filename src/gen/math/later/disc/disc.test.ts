@@ -16,9 +16,11 @@ import { hasMath, WORD_ANSWERS } from '../../alg/expr.ts'
 import { judge, sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
 import { falseNumbers } from '../../check/lines.ts'
+import { CHECK_JUDGING } from '../../check/judging.ts'
 import { CHECK_S24 } from '../../check/s24.ts'
 import { CHECK_S26 } from '../../check/s26.ts'
 import { keysFor } from '../../check/typing.ts'
+import { JUDGING } from '../../judging.ts'
 import { bringMakers } from '../../late.ts'
 import { S24 } from '../../s24.ts'
 import { S26 } from '../../s26.ts'
@@ -33,7 +35,7 @@ bringNets(NET_PICTURES)
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 const TIERS: Tier[] = [1, 2, 3], ONLY = env.DISC?.split(','), SEEDS = Number(env.SEEDS ?? 500)
-const ALL = [...S24, ...S26].filter((g) => !ONLY || ONLY.some((x) => g.id.includes(x))), CHECKS = { ...CHECK_S24, ...CHECK_S26 }
+const ALL = [...S24, ...S26, ...JUDGING].filter((g) => !ONLY || ONLY.some((x) => g.id.includes(x))), CHECKS = { ...CHECK_S24, ...CHECK_S26, ...CHECK_JUDGING }
 const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
 const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
 

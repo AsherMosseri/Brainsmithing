@@ -13,7 +13,7 @@ import type { At, Chart, Circle, Combined, Diagram, End, Grid, NumberLine, Plane
 
 export const tickValue = (d: NumberLine, at: number) => frac(at * d.tick[0], d.tick[1])
 /** The number written under a tick. */
-export const tickText = (d: NumberLine, at: number): string => (d.decimal ? show(toDec(tickValue(d, at))) : showFrac(tickValue(d, at)))
+export const tickText = (d: NumberLine, at: number): string => d.names?.[d.show.indexOf(at)] ?? (d.decimal ? show(toDec(tickValue(d, at))) : showFrac(tickValue(d, at)))
 /** So many parts of π, `per` of them to one: "3π/2", "−π", "0". */
 export const piText = (n: number, per: number): string => { const { p, q } = frac(n, per), k = p < 0n ? -p : p; return p === 0n ? '0' : `${p < 0n ? '−' : ''}${k === 1n ? '' : k}π${q === 1n ? '' : `/${q}`}` }
 export const whole = (n: number): string => show(dec(n))

@@ -16,6 +16,8 @@ export interface NumberLine {
   decimal?: true
   /** Ticks with their number written under them. */
   show: number[]
+  /** What's written under those ticks instead, where equal spaces multiply: "1", "100", "10,000". */
+  names?: string[]
   points?: { at: number; name?: string }[]
   /** A point at the square root of this whole number, wherever that falls. */
   root?: number
