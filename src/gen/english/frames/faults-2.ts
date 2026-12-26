@@ -34,4 +34,14 @@ export const FAULTS_2 = {
   'report-person': ["In a report, “I” and “we” would mean the one who’s reporting.", 'g21'],
   'report-time': ["Words like “tomorrow” and “here” point from the speaker’s day and place, not from yours.", 'g21'],
   'report-tense': ["It was said long ago, so the verb steps back too.", 'g21'],
+  // Modifiers
+  'degree-many': ["That form picks one out of three or more, and only two are being compared.", 'h02'],
+  'degree-two': ["That form compares two, and here one is picked out of three or more.", 'h02'],
+  'degree-twice': ["That says it twice: an ending like -er and “more” do the same job.", 'h02'],
+  'degree-none': ["Something is being compared, and the plain form doesn’t show it.", 'h02'],
+  'degree-form': ["That isn’t a form anyone uses.", 'h02'],
+  'word-order': ["The words are in an order that no one uses.", 'h04'],
+  'phrase-far': ["The phrase is beside the wrong word.", 'h05'],
+  'only-place': ["“Only” limits the word right after it.", 'h06'],
+  'two-ways': ["The phrase could belong to the words on either side of it.", 'h09'],
 } as const satisfies Record<string, readonly [why: string, skill: string | null]>

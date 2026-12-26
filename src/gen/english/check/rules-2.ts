@@ -136,5 +136,29 @@ export const RULES_2: Readonly<Record<string, Rule>> = {
     if (/\byour\b/.test(c) || w.some((x) => /^(are|is|have|has|will|can|cannot|see|need|expect|don’t)$/.test(x))) return ['report-tense']
     return []
   },
+  'en.g.h02': (b, c, a) => {
+    const w = c.split(' '), last = w.at(-1)!, two = /\bthan\b|two brothers|of the two|between the|pumpkin and the dog|twins/i.test(`${b} ${a}`)
+    const er = /er$|^worse$/.test(last), est = /est$|^worst$/.test(last), helped = /^(more|most)$/.test(w[0])
+    if (helped && (er || est)) return ['degree-twice']
+    if (/^(gooder|badder|carefuller|famouser|usefuller|dangerouser|comfortabler|patienter)$/.test(c)) return ['degree-form']
+    if (!helped && !er && !est) return ['degree-none']
+    const says = er || w[0] === 'more' ? 2 : 3
+    return says === (two ? 2 : 3) ? [] : [two ? 'degree-many' : 'degree-two']
+  },
+  'en.g.h04': (_b, c) => {
+    const RANK = ['lovely strange ugly beautiful awful silly', 'big tiny small huge little long', 'old new ancient', 'green yellow orange red white black blue pink', 'Italian Japanese French Mexican', 'wooden silver glass leather stone plastic wool bronze']
+    const at = c.split(' ').map((x) => RANK.findIndex((r) => r.split(' ').includes(x)))
+    return at.includes(-1) || at.some((x, i) => i > 0 && x <= at[i - 1]) ? ['word-order'] : []
+  },
+  'en.g.h06': (_b, c, _a, _all, text) => {
+    const want = /^Nobody but/.test(text) ? /^Only / : /nothing else\.$/.test(text) ? /^\S.* only the / : /just one/.test(text) ? / the only / : /at no other time|nowhere else/.test(text) ? / only (?!the )/ : /^$/
+    return want.test(c) ? [] : ['only-place']
+  },
+  'en.g.h08': (_b, c, _a, _all, text) => {
+    const WHO: [RegExp, RegExp][] = [[/age of six/, /^Noor/], [/beginner/, /^you/], [/Slow but/, /^the turtle/], [/asleep/, /^the dog/], [/one shoe/, /^the runner/], [/As the captain/, /^Lena/], [/puppy/, /^Biscuit/], [/tired to talk/, /^the hikers/], [/top shelf/, /^the clerk/], [/my sister/, /^I /],
+      [/eclipse/, /^the twins/], [/former sailor/, /^the judge /], [/small boat/, /^the scientists/], [/castle/, /^the oak/], [/cool place/, /^the cheese/], [/years at sea/, /^the explorer /], [/Once painted/, /^the boat/], [/exact/, /^the baker /], [/Full of holes/, /^the boat/], [/losing the mural/, /^the students/]]
+    const hit = WHO.filter(([o]) => o.test(text))
+    return hit.length !== 1 ? ['no line for this opener'] : hit[0][1].test(c) ? [] : ['dangler']
+  },
   ...Object.fromEntries(Object.keys(SECOND_2).map((id) => [id, second(id)])),
 }

@@ -46,5 +46,47 @@ export const SECOND_2: Readonly<Record<string, readonly [string, string][]>> = {
     It’s a complaint, => Your driver left
     A history page => Thousands of workers
     The science article => Sea otters have`),
+  'en.g.h05': lines(`
+    The soup was => served soup in
+    The bike has => The bike with
+    You were on => From the roof,
+    The kitten was => a kitten asleep
+    The poster has => a poster with
+    The birthday cake => a cake shaped
+    The tuba was => tuba in its
+    The letters were => old letters tied
+    Only the statue => the fair we
+    You wore the => In my yellow
+    The piano had => For the students,
+    The meteor was => While eating, the
+    The scientist gave => In the library,
+    The sign was => A handwritten sign
+    The astronaut had => Since childhood, the
+    The thief hid => the coins in
+    The bakery almost => bakery closes about
+    Nearly all of => I spent almost
+    The guide told => a story that
+    The judge had => The judge with`),
+  'en.g.h09': lines(`
+    The practicing happens => every day get
+    The phone call => Last night Omar
+    You want them => Ask them to
+    The dog has => The dog with
+    The boss agreed => Today the boss
+    You heard about => At lunch I
+    You used the => Through the telescope,
+    The sign should => Make a big
+    The students were => older students carried
+    want the answer => By Friday, please
+    The mayor spoke => In June the
+    The reading has => If you read
+    All the visitors => The visitors from
+    The chickens will => ready to be
+    You decided it => On the train,
+    It was a => was a funny
+    The report was => The owners of
+    The boxes are => brought some lamps
+    One person has => The painter, who
+    You’d like the => singer to come,`),
 }
 export { lines }

@@ -86,7 +86,7 @@ export const G3: readonly EnglishSkill[] = [
       const says = { states: 'This one states how things are, so it’s indicative.', tells: 'This one tells someone what to do, so it’s imperative.', asks: 'This one asks, so it’s interrogative.', pictures: 'This one pictures something that isn’t so, so it’s subjunctive.' }
       const job = { states: 'states that something is so', tells: 'tells someone to act', asks: 'asks for something', pictures: 'pictures what isn’t so' }
       return {
-        text: `Four lines about ${topic}.`, ask: tier > 1 ? `Which one is ${name[pick]}?` : `Which one ${job[pick]}?`, key: all[pick], why: says[pick],
+        text: `${topic.charAt(0).toUpperCase()}${topic.slice(1)}, in four sentences.`, ask: tier > 1 ? `Which one is ${name[pick]}?` : `Which one ${job[pick]}?`, key: all[pick], why: says[pick],
         wrong: (Object.keys(all) as (keyof typeof all)[]).filter((k) => k !== pick).map((k) => w(all[k], 'mood-other', says[k])),
       }
     },
