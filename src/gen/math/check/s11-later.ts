@@ -6,6 +6,7 @@ import { exactly, valueAt } from './algebra.ts'
 import { bowl, bowlAt, choices, isPair, lineShowing, solvesInequality, theOne, trueAt, pairIn } from './plane.ts'
 import { numbersIn } from './poly.ts'
 import { read, type Checker } from './read.ts'
+import { STORIES } from './story.ts'
 
 const num = (s: string) => Number(s.replace('−', '-'))
 /** Whether an equation is true at some points, and not a bit above them. */
@@ -27,8 +28,10 @@ export const CHECK_S11_LATER: Readonly<Record<string, Checker>> = {
     [/^A parabola crosses the x-axis at (.+) and (.+)\. Its (?:lowest|highest) point is at a height of (.+)\. What is its equation\?$/, (a, b, k) => through([[num(a), 0], [num(b), 0], [(num(a) + num(b)) / 2, num(k)]])],
     [new RegExp(`^A parabola has its vertex at ${PT} and goes through ${PT}\\. What other point on it is at the same height\\? Answer as \\(x, y\\)\\.$`), (h, _, x, y) => (answer) => { const [u, v] = pairIn(answer).map((f) => Number(f.p) / Number(f.q)); return v === num(y) && u !== num(x) && Math.abs(u - num(h)) === Math.abs(num(x) - num(h)) }],
   ]),
+  'ma.s11.09': STORIES['ma.s11.09'].check,
   'ma.s11.10': (p, picture) => read(p, [
     solve,
     [/^Which number line shows the solution of (.+)\?$/, (e) => lineShowing(e, picture)],
   ]),
+  'ma.s11.12': STORIES['ma.s11.12'].check,
 }

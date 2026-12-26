@@ -34,7 +34,9 @@ function foundIn(lines: readonly string[]): Record<string, Ex> {
   for (const x of all) {
     const left = [...new Set(x.match(/[a-z]/g) ?? [])].filter((l) => !out[l])
     if (left.length !== 1 || x.split(' = ').length !== 2) continue
-    const v = crossing(x, left[0], out)
+    // A quadratic has no one value to give; the working says which of the two it is.
+    let v: ReturnType<typeof crossing>
+    try { v = crossing(x, left[0], out) } catch { continue }
     if (typeof v === 'bigint') out[left[0]] = exactly(v)
   }
   return Object.fromEntries(Object.entries(out).map(([l, v]) => [l, parse(plainFrac(v).replace('-', '−'))]))

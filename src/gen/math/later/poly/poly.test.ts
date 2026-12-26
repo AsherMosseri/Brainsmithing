@@ -4,7 +4,7 @@
 // and ONLY in the environment run more of them, or some.
 
 import katex from 'katex'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import map from '../../../../../data/math/skills.json'
 import { bringPlots } from '../../../../diagram/late.ts'
 import { askedAs } from '../../../../diagram/say.ts'
@@ -24,11 +24,17 @@ import { bringMakers } from '../../late.ts'
 import { S10_LATER } from '../../s10-later.ts'
 import { S11_LATER } from '../../s11-later.ts'
 import { S14 } from '../../s14.ts'
-import { loadStories } from '../../story.ts'
+import { STORIES } from '../../check/story.ts'
+import { framesOf, loadStories, STORY_MAX, storyParts } from '../../story.ts'
 import type { Problem, Tier } from '../../types.ts'
 import { verify, verifyPicture } from '../../verify.ts'
 import { PLOTS, POLY_MAKERS } from './index.ts'
 
+// Their stories go with the others once they're switched on.
+vi.mock('../../stories/index.ts', async (real) => {
+  const { FRAMES } = await real<typeof import('../../stories/index.ts')>()
+  return { FRAMES: { ...FRAMES, 'ma.s11.09': (await import('../../stories/s11-throws.ts')).S1109, 'ma.s11.12': (await import('../../stories/s11-models.ts')).S1112, 'ma.s14.10': (await import('../../stories/s14-work.ts')).S1410 } }
+})
 await loadStories()
 bringMakers(POLY_MAKERS)
 bringPlots(PLOTS)
@@ -124,6 +130,47 @@ describe('what they say', () => {
       if (!complete(e) || judge(a, textOf(e)) !== 'right') errs.push(`${g.id}: typed ${textOf(e)} for ${a.text}`)
     }
     expect(errs).toEqual([])
+  })
+})
+
+// What stories.test.ts asks of every story skill.
+const TOLD = (['ma.s11.09', 'ma.s11.12', 'ma.s14.10'] as const).filter((id) => MINE.some((g) => g.id === id))
+describe('their stories', () => {
+  const each = (id: string, n: number, f: (p: Problem, at: string) => void) => {
+    const g = MINE.find((x) => x.id === id)!
+    for (const tier of TIERS) {
+      const left = new Map(framesOf(id).filter((x) => x.tiers.includes(tier)).map((x) => [x.key, n]))
+      for (let seed = 50_000; left.size; seed++) { const p = makeMath(g, seed, tier), k = String(p.params.frame), more = left.get(k); if (!more) continue; if (more === 1) left.delete(k); else left.set(k, more - 1); f(p, `${id} ${k} T${tier}: ${p.prompt}`) }
+    }
+  }
+  for (const id of TOLD) it(`${id} has enough of them, each read by a line of its own, in plain words and sensible numbers`, { timeout: 90_000 }, () => {
+    const all = framesOf(id), g = MINE.find((x) => x.id === id)!, used = new Map<string, Set<string>>(), errs: string[] = []
+    expect(all.length).toBeGreaterThanOrEqual(30)
+    expect(new Set(all.map((f) => f.key)).size).toBe(all.length)
+    for (const t of TIERS) expect(all.filter((f) => f.tiers.includes(t)).length, `T${t}`).toBeGreaterThanOrEqual(15)
+    expect(all.filter((f) => f.extra).length).toBeGreaterThanOrEqual(5)
+    for (const f of all) if (f.extra) expect(f.tiers, f.key).toContain(3)
+    let two = 0, asked = 0
+    each(id, 60, (p, at) => {
+      const lines = STORIES[id].matching(p.prompt), { story, ask } = storyParts(p)!, v = valueOf(p)!, n = Number(v.p) / Number(v.q), slips = g.slips!(p)
+      if (lines.length !== 1) errs.push(`${lines.length} lines read ${at}`)
+      else used.set(String(lines[0]), (used.get(String(lines[0])) ?? new Set()).add(String(p.params.frame)))
+      if (!/^[A-Z].*\?$/.test(ask) || ask.length > 130 || p.prompt.length > STORY_MAX || !story) errs.push(`its length: ${at}`)
+      if (/\b(beer|wine|alcohol|bet|bets|gambl\w*|casino|lottery|poker|gun|guns|bullet|weapon|knife|knives|war|kill\w*|die|died|dead|death|sick|ill|illness|disease|medicine|drug|drugs|calorie\w*|diet\w*|weigh\w*|weight|christmas|easter|church|smok\w*)\b/i.test(p.prompt)) errs.push(`a word: ${at}`)
+      if (!(n > 0) || (/^How many (?!(more )?(miles|cups|pounds|hours|liters|inches|centimeters|kilometers|feet|acres|millimeters|meters))/.test(ask) && v.q !== 1n)) errs.push(`its answer, ${n}: ${at}`)
+      if (/in dollars/.test(ask) && 100n % v.q !== 0n) errs.push(`its answer, ${n}: ${at}`)
+      for (const m of p.prompt.matchAll(/(\d+) miles per hour/g)) if (Number(m[1]) > 80) errs.push(`too fast: ${at}`)
+      for (const text of [p.prompt, ...g.steps(p).map((s) => s.text), ...slips.map((s) => s.note)]) {
+        if (/\b(he|she|him|her|his|hers|himself|herself)\b/i.test(text) || /!|—|\b(simply|obviously|of course|easy|easily|just)\b(?! \d)/i.test(text) || /\ba \$?(8|11|18|8\d|8\d\d|8,\d+|11,\d+|18,\d+)\b/.test(text) || /(?<![\d/.,\u00a0−] ?)(?<!\d[.,])\b1 (?!is|means|has|was|of|and|to|on|−|\+|×|÷|=|in|at|for|the)[a-z]{2,}s\b/.test(text)) errs.push(`its words: "${text}" in ${at}`)
+        if (/NaN|undefined|Infinity/.test(text)) errs.push(`"${text}" in ${at}`)
+      }
+      asked++
+      if (new Set(slips.filter((s) => !feq(s.value, v)).map((s) => `${s.value.p}/${s.value.q}`)).size >= 2) two++
+    })
+    expect([...new Set(errs)].slice(0, 12)).toEqual([])
+    for (const [line, keys] of used) expect([...keys], line).toHaveLength(1)
+    expect(used.size).toBe(STORIES[id].lines)
+    expect(two / asked).toBeGreaterThan(0.85)
   })
 })
 

@@ -3,6 +3,7 @@
 // loads with a session.
 
 import { lateAll } from './late.ts'
+import { storySkill } from './story.ts'
 import type { MathGenerator } from './types.ts'
 
 export const S14: readonly MathGenerator[] = [
@@ -15,4 +16,10 @@ export const S14: readonly MathGenerator[] = [
   lateAll('ma.s14.07', 1, [25, 35, 45], [['directly', 'inversely', 'which kind'], ['with a square', 'with two things', 'out in the world'], ['both ways at once', 'what it does']]),
   lateAll('ma.s14.08', 1, [20, 50, 55], [['square both sides', 'get it alone first'], ['check them both', 'a cube root'], ['two roots', 'a fraction for a power']]),
   lateAll('ma.s14.09', 1, [20, 20, 25], [['where it starts', 'what x can be'], ['read it back', 'what y can be'], ['which graph', 'how it’s stretched', 'find x for a height']]),
+  storySkill({
+    id: 'ma.s14.10', v: 1, softTime: [45, 60, 80],
+    when: 'Two people, pipes or machines on the same job.',
+    idea: 'Turn each time into a rate: a job that takes 6 hours is 1/6 done after one hour. Rates add, and times don’t. With 6 hours and 3 hours, `1/6 + 1/3 = 1/2`, so half is done each hour and it takes 2 hours. The parts that are done have to add up to 1 whole job.',
+    kinds: [['together', 'how much is done', 'one of them alone'], ['one against the other', 'one is so much faster'], ['not the whole time', 'a difference between them']],
+  }),
 ]

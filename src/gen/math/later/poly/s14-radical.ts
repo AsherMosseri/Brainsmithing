@@ -29,7 +29,7 @@ const known = (v: Vals): Frac => by(frac(v.y), v.x, -HOW[how(v)][2])
 const K = (v: Vals): string => { const n = HOW[how(v)][2], k = N(known(v)); return n === 1 ? `Divide to find k: ${m(`${v.y}/${v.x}${`${v.y}/${v.x}` === k ? '' : ` = ${k}`}`)}.` : n === -1 ? `Multiply to find k: ${v.y} × ${v.x} = ${k}.` : n === 2 ? `The square of ${v.x} is ${v.x * v.x}, so k is ${m(`${v.y}/${v.x * v.x}${`${v.y}/${v.x * v.x}` === k ? '' : ` = ${k}`}`)}.` : `The square of ${v.x} is ${v.x * v.x}, so k is ${v.y} × ${v.x * v.x} = ${k}.` }
 const varySteps = (v: Vals, named = ['y', 'x']): string[] => {
   const n = HOW[how(v)][2], k = known(v), top = n === 1 || n === 2, X = Math.abs(n) === 2 ? v.X * v.X : v.X
-  return [`${n === 1 ? `${named[0]} is always the same number times ${named[1]}` : n === -1 ? `${named[0]} times ${named[1]} always comes to the same number` : n === 2 ? `${named[0]} is always the same number times the square of ${named[1]}` : `${named[0]} times the square of ${named[1]} always comes to the same number`}. Call it k: ${m(HOW[how(v)][1])}.`.replace(/^y/, 'Here y').replace(/^t/, 'T'), K(v), ...(Math.abs(n) === 2 ? [`Now the square of ${v.X} is ${X}.`] : []), top ? `Multiply by k: ${m(`${k.q === 1n ? N(k) : `(${N(k)})`} · ${X} = ${v.Y}`)}` : `Divide k by it: ${N(k)} ÷ ${X} = ${v.Y}`]
+  return [`${n === 1 ? `${named[0]} is always the same number times ${named[1]}` : n === -1 ? `${named[0]} times ${named[1]} always comes to the same number` : n === 2 ? `${named[0]} is always the same number times the square of ${named[1]}` : `${named[0]} times the square of ${named[1]} always comes to the same number`}. Call it k${named[0] === 'y' ? '' : `. With y for ${named[0]} and x for ${named[1]}, that’s`}${named[0] === 'y' ? ':' : ''} ${m(HOW[how(v)][1])}.`.replace(/^y/, 'Here y').replace(/^t/, 'T'), K(v), ...(Math.abs(n) === 2 ? [`Now the square of ${v.X} is ${X}.`] : []), top ? `Multiply by k: ${m(`${k.q === 1n ? N(k) : `(${N(k)})`} · ${X} = ${v.Y}`)}` : `Divide k by it: ${N(k)} ÷ ${X} = ${v.Y}`]
 }
 const varySlips = (v: Vals): Wrong[] => {
   const n = HOW[how(v)][2], at = (e: number) => by(by(frac(v.y), v.x, -e), v.X, e), out: Wrong[] = [[at(-n), n > 0 ? 'That’s for varying inversely. Directly means they go up together.' : 'That’s for varying directly. Inversely means one goes down as the other goes up.']]
@@ -194,7 +194,7 @@ const S1408 = skill('ma.s14.08',
 // ---------- 14.09 Square-root and cube-root graphs ----------
 
 /** "2√(x − 3) + 1", or with a cube root. */
-const rootText = (a: number, h: number, k: number, n: 2 | 3 = 2, left = false): string => { const u = left ? `${h} − x` : poly([1, -h]), s = n === 2 ? rt(u) : cb(u); return `${a === 1 ? '' : a === -1 ? '−' : N(a)}${s}${k ? ` ${k < 0 ? '−' : '+'} ${Math.abs(k)}` : ''}` }
+const rootText = (a: number, h: number, k: number, n: 2 | 3 = 2, left = false): string => { const u = left ? `${h} − x` : poly([1, -h]), s = n === 2 ? rt(u) : cb(u); return `${a === 1 ? '' : a === -1 ? '−' : N(a)}${n === 3 && Math.abs(a) > 1 ? ' · ' : ''}${s}${k ? ` ${k < 0 ? '−' : '+'} ${Math.abs(k)}` : ''}` }
 const curve = (a: number, h: number, k: number, n: 2 | 3): Plot => ({ f: 'root', n, a, h, k })
 const rootGraph = (a: number, h: number, k: number, n: 2 | 3): Grid => plane([curve(a, h, k, n)])
 /** Shows its start or middle and two more grid points, and has room for its labels. */

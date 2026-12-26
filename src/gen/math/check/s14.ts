@@ -8,6 +8,7 @@ import { choices as graphs, isPair, sameLineAs, sameStretch, theOne } from './pl
 import { at, curvePoints } from './poly.ts'
 import { edges, placeIn } from './plane.ts'
 import { read, whole, type Checker } from './read.ts'
+import { STORIES } from './story.ts'
 
 const num = (s: string) => Number(s.replace('−', '-'))
 const say = (n: number) => String(n).replace('-', '−')
@@ -97,6 +98,7 @@ export const CHECK_S14: Readonly<Record<string, Checker>> = {
     [/^Which is the graph of y = (.+)\?$/, (e) => theOne(graphs(picture), (w) => curvePoints(w).every((q) => { const y = got(e, frac(q.x)); return y !== null && near(y, valueAt(say(q.y))) }) && (e.includes('cube') || /starts at a filled circle/.test(w)))],
     [/^The graph of y = (.+) goes through a point with a height of (.+)\. What is x there\?$/, (e, y) => { const hits = Array.from({ length: 121 }, (_, i) => frac(i - 40)).filter((x) => { const v = got(e, x); return v !== null && near(v, valueAt(y)) }); if (hits.length !== 1) throw new Error(`${hits.length} places`); return hits[0] }],
   ]),
+  'ma.s14.10': STORIES['ma.s14.10'].check,
 }
 /** What z is a number times, from the words of how it varies. */
 function goes(words: string, x: number, y: number): number {
