@@ -27,6 +27,14 @@ export const SLOW = 3
 export const KNOWN = 0.8, UNKNOWN = 0.2
 /** The check stops once this share of its skills is settled. */
 export const ENOUGH = 0.85
+/**
+ * A check that's allowed all three parts covers a map much bigger than its
+ * questions can settle, so it's after what's known: it goes on a little
+ * further, and what a right answer clears up counts half as much again. A
+ * skill found known is a lesson saved, and one found unknown saves the two
+ * questions its lesson would open with.
+ */
+export const BIG = { enough: 0.9, found: 1.5 } as const
 /** Questions in one part, the uncounted one included; and counted ones in the whole check, so it's three parts at most. */
 export const PER_PART = 10, MOST = 3 * (PER_PART - 1)
 /** A check of a few strands added later is shorter: one part for every 18 of its skills or so. The whole map takes the three. */
@@ -146,13 +154,13 @@ const entropy = (p: number) => (p <= 0 || p >= 1 ? 0 : -p * Math.log2(p) - (1 - 
  * counts for less. It's a wide part of the map now, and questions on it say
  * little about what's under it, which is taught first.
  */
-function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlyMap<string, number>): number {
+function worth(id: string, b: ReadonlyMap<string, Belief>, among: ReadonlyMap<string, number>, found: number): number {
   const p = b.get(id)!.p, right = p * (1 - CARELESS) + (1 - p) * LUCKY
   const cleared = (ok: boolean) => reached(id, ok).reduce((sum, [k, share]) => {
     const now = b.get(k)!.p, counts = among.get(k) ?? 0
     return sum + counts * (entropy(now) - entropy(squash(logit(now) + share * (ok ? RIGHT : WRONG))))
   }, 0)
-  return right * cleared(true) + (1 - right) * cleared(false)
+  return found * right * cleared(true) + (1 - right) * cleared(false)
 }
 
 /**
@@ -165,12 +173,13 @@ export function nextQuestion(d: Derived): string | null {
   if (!skills.length) return null
   const asked = current(d), done = new Set(asked.map((a) => a.skill)), b = standing(d), course = courseNow(d) ?? MIDDLE
   const among = new Map(skills.map((id) => [id, (below(skillById.get(id)!.course, course) ?? 0) < 0 ? AHEAD : 1]))
+  const big = mostOf(skills.length) === MOST
   if (asked.length >= mostOf(skills.length)) return null
-  if (skills.filter((id) => settled(b.get(id)!)).length >= ENOUGH * skills.length) return null
+  if (skills.filter((id) => settled(b.get(id)!)).length >= (big ? BIG.enough : ENOUGH) * skills.length) return null
   let best: string | null = null, most = -Infinity
   for (const id of skills) {
     if (done.has(id)) continue
-    const w = worth(id, b, among)
+    const w = worth(id, b, among, big ? BIG.found : 1)
     if (w > most) { most = w; best = id }
   }
   return best

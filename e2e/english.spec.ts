@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { ENGLISH } from './grammar'
 import { blockOf, enter, enterRight, headingOf, keptFor, pressAll as type, promptOf, scan } from './helpers'
+import { MATH } from './math-map.ts'
 
 // English, on a controlled clock: its check (first screen, "I haven't learned
 // this", a reload part-way, its end), then a lesson, with choices picked by tap
@@ -11,8 +11,6 @@ import { blockOf, enter, enterRight, headingOf, keptFor, pressAll as type, promp
 // sentences' own file doesn't load. A made-up backup has everything else known,
 // so apart from a warm-up and a few reviews, English is all there is to do.
 
-const skills = (file: string) => (JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { skills: { id: string; title: string; strand: string; cluster?: string }[] }).skills
-const MATH = skills('../src/gen/math/skills.gen.json')
 /** Comma splices: some of the wrong choices belong to other skills. */
 const LESSON = ENGLISH.find((s) => s.id === 'en.g.b06')!
 /** One each from the parts of a sentence, building sentences (its choices are the longest) and tone, none of them in the app at first. */

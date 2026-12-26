@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { fits, targets } from './after-session'
 import { ENGLISH } from './grammar'
 import { blockOf, enterRight, headingOf, keptFor, pressAll as type, promptOf, scan } from './helpers'
+import { MATH } from './math-map.ts'
 
 // Words, on a controlled clock: a review typed with the device's keyboard (a
 // near synonym, a typo, a word not remembered), the word of the day at the
@@ -12,8 +12,6 @@ import { blockOf, enterRight, headingOf, keptFor, pressAll as type, promptOf, sc
 // met, and what shows when the bank's own file doesn't load. A made-up backup
 // has everything else known and one word met yesterday.
 
-const skills = (file: string) => (JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { skills: { id: string; strand: string; cluster?: string }[] }).skills
-const MATH = skills('../src/gen/math/skills.gen.json')
 /** The bank's first four words, in the order they're met. */
 const MET = 'mitigate', SECOND = 'corroborate', THIRD = 'tenuous', FOURTH = 'ambivalent'
 

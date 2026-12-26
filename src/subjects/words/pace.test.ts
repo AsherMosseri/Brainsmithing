@@ -1,5 +1,5 @@
 // Words leave the other subjects their pace, over a year of ten minutes a day.
-// How much waits on the worst day of one is in pace-left.test.ts.
+// How much waits on the worst day of one is in pace-left.test.ts, and tricks are in pace-tricks.test.ts.
 
 import { expect, it } from 'vitest'
 import { createSchedulers } from '../../engine/fsrs.ts'
@@ -14,20 +14,19 @@ it('a year with words in it leaves the other subjects their pace', { timeout: 60
   // Of the grammar lessons they leave 0.83 over 23 learners, and only just 0.8 over these eleven.
   const measure = ({ days }: { days: MathDay[] }) => ({
     math: days.reduce((s, x) => s + x.startedMath.length, 0), english: days.reduce((s, x) => s + x.startedEnglish.length, 0),
-    dives: days.filter((x) => x.ran.some((k) => k.kind === 'dive' && !k.subject)).length, usual: days.reduce((s, x) => s + x.left - x.leftWords, 0) / days.length, words: Math.max(...days.map((x) => x.leftWords)), mental: days.at(-1)!.freshMental,
+    dives: days.filter((x) => x.ran.some((k) => k.kind === 'dive' && !k.subject)).length, usual: days.reduce((s, x) => s + x.left - x.leftWords, 0) / days.length, words: Math.max(...days.map((x) => x.leftWords)),
   })
   const together = async (words: boolean) => {
     // One learner at a time, keeping only what's counted: eleven whole years at once don't fit in memory.
     const each: ReturnType<typeof measure>[] = []
     for (const seed of ['', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']) each.push(measure(await yearWith(sch, 10, words, seed)))
     const mean = (k: keyof (typeof each)[number]) => each.reduce((s, x) => s + x[k], 0) / each.length
-    return { math: mean('math'), english: mean('english'), dives: mean('dives'), usual: mean('usual'), words: mean('words'), mental: mean('mental') }
+    return { math: mean('math'), english: mean('english'), dives: mean('dives'), usual: mean('usual'), words: mean('words') }
   }
   const a = await together(false), b = await together(true)
   expect(b.math).toBeGreaterThan(a.math * 0.9)
   expect(b.english).toBeGreaterThan(a.english * 0.8)
   expect(b.dives).toBeGreaterThan(a.dives * 0.95)
-  expect(b.mental).toBeLessThanOrEqual(a.mental + 1)
   // Other reviews left for another day: one or two more on a usual day.
   expect(b.usual).toBeLessThanOrEqual(a.usual + 1.5)
   // Ten minutes is where words pile up on a missed week, and even there no further than two weeks' worth.

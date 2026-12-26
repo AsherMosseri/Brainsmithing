@@ -44,7 +44,7 @@ for (const g of GENERATORS) {
     for (const k of keys(p)) seen.add(k)
     asked++
     const a = p.answer, no = `${strand.slice(1)}-${file.key.length + 1}`
-    const kind = a.kind === 'choice' ? a.options.map((o) => `   ${plainText(o.text)}${o.graph ? `: ${say(o.graph)}` : ''}`).join('\n') : a.kind === 'yesno' ? '   (yes or no)' : a.kind === 'spot' ? '   (mark a place on the picture)' : a.kind === 'math' && wordsFor(a).length ? `   (or a button: ${wordsFor(a).join(', ')})` : ''
+    const kind = a.kind === 'choice' ? a.options.map((o) => `   ${plainText(o.text)}${o.graph ? `: ${say(o.graph)}` : ''}`).join('\n') : a.kind === 'yesno' ? '   (yes or no)' : a.kind === 'spot' ? '   (mark a place on the picture)' : a.kind === 'near' ? '   (an estimate: anything within 3 times either way counts)' : a.kind === 'math' && wordsFor(a).length ? `   (or a button: ${wordsFor(a).join(', ')})` : ''
     file.packet.push(`${no}. ${plainText(p.prompt)}${p.diagram ? `\n   Picture: ${say(p.diagram)}` : ''}${kind ? `\n${kind}` : ''}`)
     file.key.push(`${no}\t${plainText(answerText(p))}\t${g.id} tier ${tier} seed ${seed}`)
   }
@@ -61,7 +61,7 @@ for (const [strand, { packet, key, lessons }] of out) {
     ...(/\[[^\]]*;/.test(text) ? ['The app draws a matrix as a box of numbers. Here it’s row by row: [1, 2; 3, 4] has 1 and 2 on top. Answer the same way.'] : []),
     ...(/\)\/\([^()]*\) ÷ \(/.test(text) ? ['A ÷ between two fractions divides the first by the whole of the second, as the app draws them.'] : []),
     ...(/log_/.test(text) ? ['The app draws a log’s base below the line. Here it comes after a low dash: log_2(8) is log base 2 of 8.'] : []),
-    ...(/interval notation/.test(text) ? ['Type ∞ as “infinity”, and join two intervals with “or”.'] : []),
+    ...(/interval notation/.test(text) ? ['Type ∞ as “infinity”, and join two intervals with “or”.'] : /limit as x goes to/.test(text) ? ['Type ∞ as “infinity”.'] : []),
   ].map((x) => ` ${x}`).join('')
   writeFileSync(join(folder, `packet-${strand}.txt`), `Answer each question from its words alone. A picture is given in words. Where a line's equation is asked for, any correct form the question allows is fine.${notation}\n\n${text}\n`)
   writeFileSync(join(folder, `key-${strand}.txt`), `${key.join('\n')}\n`)

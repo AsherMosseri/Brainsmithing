@@ -70,7 +70,7 @@ function trees(at: readonly string[], es: readonly Edge[]): Edge[][] {
 const cost = (es: readonly Edge[]): number => es.reduce((s, e) => s + e[2], 0)
 export const routing: Checker = (prompt, pic, choices) => {
   const s = tidy(prompt), n = ints(s)
-  if (s.includes('as few')) { let k = 1, lines = 0; while (k < n[0]) { k++; lines++ } return whole(lines) }
+  if (s.includes(', joined by as few ')) { let k = 1, lines = 0; while (k < n[0]) { k++; lines++ } return whole(lines) }
   if (s.startsWith('A network has')) return whole(n[1] - (n[0] - 1))
   const at = names(pic), es = edges(pic), least = (xs: readonly Edge[], a: string, b: string) => Math.min(...walks(xs, a, b))
   if (/How many miles is it from/.test(s)) { const by = find(s, /is it from (.+)\?$/)[0].split(' to '); return whole(by.slice(1).reduce((t, b, i) => t + es.find((e) => e.includes(by[i]) && e.includes(b))![2], 0)) }

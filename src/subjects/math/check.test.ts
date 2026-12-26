@@ -123,6 +123,13 @@ describe('the math check', () => {
     }
   })
 
+  it('leaves calculus until precalculus, and asks about little of it then', () => {
+    const calc = (id: string) => skillById.get(id)!.course === 'calc'
+    for (const course of ['alg1', 'geo', 'alg2'] as const) expect(toCheck(learner(course)).some(calc), course).toBe(false)
+    expect(toCheck(learner('precalc')).some(calc)).toBe(true)
+    for (const gaps of [0, 0.1, 0.3]) for (let s = 0; s < 4; s++) { const knows = knowing(`calc${gaps}${s}`, gaps); expect(run(learner('precalc'), (id) => knows.has(id)).filter(calc).length).toBeLessThanOrEqual(3) }
+  })
+
   it('is as long as what it covers: a part for a strand or so, three for the whole map', () => {
     expect([1, 14, 18, 19, 33, 36, 37, 54, 149, MATH_ORDER.length].map((n) => mostOf(n) / (PER_PART - 1))).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 3])
   })
@@ -157,7 +164,7 @@ describe('the math check', () => {
       }
     }
     expect(wrongly / runs).toBeLessThan(2)
-    // These learners know about 46 skills. 27 questions place 25 of them, as they did when the map had 149; few are taken for unknown.
+    // These learners know about 66 skills. 27 questions place 25 of them, as they did when the map had 149 and they knew 46; few are taken for unknown.
     expect((knew - missed) / runs).toBeGreaterThan(24)
     expect(ruledOut / knew).toBeLessThan(0.15)
   })
@@ -173,9 +180,9 @@ describe('the math check', () => {
   it('covers strands added later on their own, for a learner who finished the check before', { timeout: 60_000 }, () => {
     const before = ['s1', 's2', 's4'], all = [...new Set(MATH_ORDER.map(strandOf))].filter((s) => !before.includes(s))
     for (const right of [true, false]) for (const course of [undefined, 'alg1', 'geo'] as const) {
-      // Rational expressions, series and complex numbers are two classes past Algebra 1, so there those strands wait.
+      // Rational expressions, series, complex numbers, trigonometry and calculus are two classes past Algebra 1 or more, so there those strands wait. The last two wait for geometry too.
       const d = learner(course), later = all.filter((s) => MATH_ORDER.some((id) => strandOf(id) === s && !beyond(id, course ?? null)))
-      expect(all.filter((s) => !later.includes(s))).toEqual(course === 'alg1' ? ['s14', 's15', 's16'] : [])
+      expect(all.filter((s) => !later.includes(s))).toEqual(course === 'alg1' ? ['s14', 's15', 's16', 's21', 's25'] : course === 'geo' ? ['s21', 's25'] : [])
       for (const s of before) d.marks[strandMark(s)] = { placed: 100 } as Derived['marks'][string]
       d.checks[MATH].push(answer('ma.s1.03', true), answer('ma.s2.03', true))
       expect(checkOpen(d)).toBe(true)
@@ -206,7 +213,8 @@ describe('the math check', () => {
   it('checks the strands added after a finished check in three parts at most, and leaves the finished ones alone', () => {
     const lengths: number[] = []
     for (const [course, gaps] of [['alg1', 0.2], ['geo', 0], [undefined, 0.5]] as const) for (let s = 0; s < 6; s++) {
-      const d = learner(course), knows = knowing(`later${s}`, gaps), first = ['s1', 's2', 's4']
+      const d = learner(course), knows = knowing(`later${s}`, gaps), later = ['s3', 's5', 's6', 's7', 's8', 's9', 's10', 's11'], first = [...new Set(MATH_ORDER.map(strandOf))].filter((x) => !later.includes(x))
+      // Eight strands, up to quadratics. (It was every strand but the first three, while there were few more than these. Now that would be nearly the whole map, which takes all three parts.)
       for (const x of first) d.marks[strandMark(x)] = { placed: 100 } as Derived['marks'][string]
       const asked = run(d, (id) => knows.has(id))
       expect(asked.length).toBeGreaterThan(0)

@@ -71,9 +71,11 @@ export function shipped(map: SkillMap, kept: Edges = {}): ShippedMap {
   return { strands: Object.fromEntries(Object.entries(map.strands).filter(([k]) => used.has(k))), skills }
 }
 
-/** One skill a line, so two branches that enable different strands merge cleanly. */
+/** One skill a line, so two branches that enable different strands merge cleanly, and short, since the app's main file carries it: "2.04|Adding fractions|pre-alg|2.02:0.5,2.03:0.35" (src/gen/math/map.ts reads it). */
+const short = (id: string) => id.replace('ma.s', '')
+const asLine = (s: ShippedMap['skills'][number]) => [short(s.id), s.title, s.course, s.prereqs.map((p) => `${short(p.id)}:${p.w}`).join()].join('|')
 export const asText = (m: ShippedMap): string =>
-  `{\n"strands": ${JSON.stringify(m.strands)},\n"skills": [\n${m.skills.map((s) => `  ${JSON.stringify(s)}`).join(',\n')}\n]\n}\n`
+  `{\n"strands": ${JSON.stringify(m.strands)},\n"skills": [\n${m.skills.map((s) => `  ${JSON.stringify(asLine(s))}`).join(',\n')}\n]\n}\n`
 
 export const MAP_FILE = fileURLToPath(new URL('../data/math/skills.json', import.meta.url))
 /** The edges between the first 37 skills, as they were when math first shipped (fold version 9). */

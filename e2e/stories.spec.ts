@@ -1,17 +1,16 @@
-import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { blockOf, headingOf, scan, solve } from './helpers'
+import { MATH } from './math-map.ts'
 
 // A lesson on a story skill, on a controlled clock: how a few sentences sit on
 // a small phone, what a screen reader is given, answers typed from the
 // keyboard, a reload part-way, and what shows when the stories' own file
 // doesn't load. A made-up backup leaves that lesson as all there is to do.
 
-const SKILLS = (JSON.parse(readFileSync(new URL('../src/gen/math/skills.gen.json', import.meta.url), 'utf8')) as { skills: { id: string; title: string; strand: string }[] }).skills
 /** What a remainder means: every answer is a whole number. */
-const LESSON = SKILLS.find((s) => s.id === 'ma.s1.07')!
+const LESSON = MATH.find((s) => s.id === 'ma.s1.07')!
 
 const CELLS = [
   { name: 'small phone', viewport: { width: 320, height: 568 }, colorScheme: 'light' },
@@ -29,7 +28,7 @@ function backup(): Buffer {
     ...TECHNIQUES.map((t) => ({ k: 'mk', skill: t.id, mark: 'placed' })),
     ...[1, 2, 3, 4].map((seed) => ({ k: 'at', skill: TECHNIQUES[0].id, gen: `${TECHNIQUES[0].id}@1`, seed, tier: 3, prompt: '9 + 8', ans: '17', resp: '17', ok: true, ms: 2000, b: 2, g: null, blk: 'placement' })),
     { k: 'at', skill: LESSON.id, gen: `${LESSON.id}@1`, seed: 1, tier: 2, prompt: 'x', ans: '8', resp: '7', ok: false, ms: 9000, b: 0, g: null, blk: 'placement' },
-    ...[...new Set(SKILLS.map((s) => `ma.${s.strand}`)), ...SKILLS.map((s) => s.id).filter((id) => id !== LESSON.id)].map((skill) => ({ k: 'mk', skill, mark: 'placed' })),
+    ...[...new Set(MATH.map((s) => `ma.${s.strand}`)), ...MATH.map((s) => s.id).filter((id) => id !== LESSON.id)].map((skill) => ({ k: 'mk', skill, mark: 'placed' })),
   ].map((e, i) => ({ ...e, t: day(0).getTime() + i * 1000, id: `wseeds_${i.toString(36).padStart(6, '0')}` }))
   return gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events }))
 }

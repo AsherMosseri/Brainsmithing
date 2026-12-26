@@ -1293,3 +1293,70 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **407. Among a device's voices, a small robot one comes after a real one from the same place, and a bigger download before both.** Apple's devices list "Eddy" and seven more like it ahead of "Paulina". This changes the voice for spelling and the Spanish page as well, where a device has both.
 
 **408. What hasn't been seen or heard.** No real voice has said any of it to anyone yet. Nobody has looked at it on a phone, and its browser tests were written without being run. No second reader has gone over the Spanish or the Italian.
+
+## Math: trigonometry to calculus, logic and contest problems
+
+**409. The math map is whole, all but eight skills.** 71 more are on, 334 of 342: trigonometry, vectors, polar coordinates and conics (strand 21), logic, whole numbers and networks (24), a first look at calculus (25), contest problems (26), and ones left off earlier: log scales (13.12), polar form (16.05), and cause, sampling, studies, margins of error and misleading graphs (22.11, 22.12, 22.13, 22.15 and 22.16).
+- **What's left off is geometry:** points, lines and planes (17.01), nets (17.11), cross-sections (17.15), corresponding parts (18.06), two-column proofs (18.08), quadrilateral proofs (18.14), constructions (18.16) and conditionals (18.17). They stay off for the reason in decision 232's list: code could ask for the next line of a few proofs, and someone would soon know the proofs and not how to prove. They need problems written by hand, and nobody has written them. What 18.17 would teach is taught by 24.04, and proving by 21.08 and 24.06.
+- **A hand-written skill is on once it has 30 different problems,** which a test counts. Skills like it had been kept off by their tag.
+- **One title was shortened** to fit a phone's list: "Derivatives: exponentials, logs, trig".
+
+**410. FOLD_VERSION is 18.** The edges among the 263 skills live in versions 16 and 17 stay as they were, kept in `data/math/live-edges.json`, with the older sets beside it. Tests fold the same logs with the graphs of 37, 119, 149, 182, 203 and 263 skills and get the same state as before. A saved session keeps its shape, so its version stays 8.
+
+**411. What they need loads with a session, in three files,** 705 KB (226 compressed). The main file still grew by 42 KB (13 compressed), from skill names, new answer forms and keys. Two things took most of that back, and it's now 1 KB smaller than before the 71 skills, or 5 KB bigger compressed.
+- **The skills of strands 1 to 4 with a picture** load with a session too, as strand 17 does.
+- **The map is one short line a skill,** as grammar's is. A test holds it to the big map, and it reads back the same.
+- **The biggest of the three isn't split.** It's logic to contests, 359 KB (119 compressed). A session fetches every math file at once, because which skills it will ask about is settled as it goes, and all of them are kept for offline use from the first visit. Splitting it would only make more files.
+
+**412. Calculus comes after precalculus, and what's outside the classes goes alongside, one new skill in four.** As the map stood, calculus belonged to no class, so a geometry student would have met limits as soon as piecewise functions were known.
+- **Calculus is the class after precalculus** in the order, though not one of the choices in Settings. With no class given it comes last.
+- **Statistics, discrete math and contest problems** get every fourth new skill, as the plan has it, gaps or no gaps. Statistics used to take its turns with the current class.
+- **Each of them waits until what it builds on has come back right on a later day.** One that doesn't yet comes only when there's nothing else to teach.
+- **With no class given,** the same one in four holds. Taking turns by strand, near half of the first lessons would have been from these.
+
+**413. The check still goes after what comes first, and finds more of it.** A geometry student is asked nothing about calculus or trigonometry past the right triangle, and one in precalculus three questions at most.
+- **With 71 more skills it placed fewer:** 22.8 of what someone missing a tenth of the map knows, over 360 made-up learners, against 23.5 before. So a check that's allowed all three parts now stops at nine tenths settled, not 85%, and leans toward questions likely to be answered right. A skill found known saves a lesson, and one found unknown saves two questions. It places 25.5, and 0.6 wrongly, as before. It asks 26.1 questions, from 22.8. The most is still 27.
+- **A check of a few new strands** works as it did.
+
+**414. More to learn takes longer, and a day still fits its time.** Harder skills have longer problems, a minute and a half for some. Left alone, that made one ten-minute day in twenty last over 12.7 minutes, and left more reviews for the next day. Four things hold it:
+- **In ten minutes a lesson has six minutes beside a full review, not eight,** and goes on another day if it isn't passed. That costs one or two skills in eight months.
+- **One clean answer at the top passes a skill, not two, where two wouldn't fit in the longest lesson there is.** That's 37 skills, 18 of them live before. Three clean answers in a row are still needed.
+- **A refresher asks as many problems as the day has room for,** three at least.
+- **On a ten-minute day with only practice after it, the review may take half of the practice's time.** On an FTC day it may take what the FTC work can spare.
+
+With everything else in a day too, one ten-minute day in twenty now lasts over 12.1 minutes. Before the 71 skills it was 12.3.
+
+Days until the whole map is done, in the middle of three made-up learners of each sort, and how long the days are:
+
+| Who | Whole map | A usual day | One day in twenty is over |
+|---|---|---|---|
+| 10 minutes, algebra 1, missing few of the earlier skills | 477 → 782 days | 10.0 → 10.3 minutes | 12.4 → 12.5 |
+| 10 minutes with FTC, no class, missing over half | 987 → 1,218 | 9.4 → 9.3 | 12.3 → 12.2 |
+| 20 minutes with FTC, geometry, missing a quarter | 767 → 953 | 12.9 → 16.2 | 21.4 → 22.2 |
+| 30 minutes, from nothing | 709 → 904 | 14.4 → 15.9 | 23.4 → 25.9 |
+| 10 minutes, geometry, knowing all of it | 260 → 261 | 9.3 → 9.3 | 11.6 → 11.7 |
+
+Three learners are few, and in the first row they range from 637 to 921 days.
+
+- **An example is always followed by a problem like it.** A lesson could run out of time right after showing one.
+- **The other subjects keep their pace,** by the same tests as before (decision 416).
+
+**415. New answers are typed as they're written, and near misses in form get another go.**
+- **Trigonometry:** a row of keys for the six functions, exact values with roots, vectors in boxes with ⟨ ⟩, and polar places. Another name for the same place is right too, where it isn't what was asked for it gets another go.
+- **Calculus:** anything equal to the derivative is right once its arithmetic is done. An antiderivative is right if it differs by a constant, and without its + C it gets another go. "Does not exist" is a button on every limit, and pressing it where the limit is ∞ gets another go.
+- **A list to judge is numbered lines, answered by number,** so it can be asked at the standard tier without a guess at yes or no.
+- **An estimate counts within 3 times either way.**
+- **The keys stay at the bottom of a phone's screen** for all of these.
+- **Contest problems are the app's own.** None is from a contest, a book or a site.
+
+**416. Tests that counted skills, and tests that turned on luck.**
+- **Mental math tricks a year of words leaves unstarted:** one more at most, as before. Sets of eleven or twelve learners go from 1.5 fewer to 1.7 more, so it's tried on twenty-four, in a file of its own, where it's 0.4. Over 71 it's 0.25.
+- **Reading at twenty minutes** takes eight learners, not three, as at ten minutes.
+- **Someone who knows it all** is twelve learners, not five, and the middle one is through in 330 days, from 260. There are more skills to show, and only so many in a light day. The limits on lessons are what they were.
+- **The spans for the whole map** went up with the map: 710, 1,370, 1,120 and 1,070 days for four sorts of learner.
+- **Two clean answers at the top** is one for the skills in decision 414.
+- **Strands added after a check** are eight in the test, not every strand but three, since that would now be nearly the whole map.
+- **Quicker files.** The browser tests' solver is tried on every skill in four files, and the seeds in 22.
+- **An independent checker reads only its own skills' questions.** A few of the new ones took others' for theirs.
+
+**417. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new problems haven't been solved by a second reader yet: `node scripts/math-packet.ts` writes them out.

@@ -110,7 +110,7 @@ export const CHECK_S21_PLANES: Readonly<Record<string, Checker>> = {
     [/^A vector is (\d+) long\. It points (\d+)° counterclockwise from straight right\. What vector is it, with exact numbers\?$/, (n, t) => vector([+n * Math.cos(+t * RAD), +n * Math.sin(+t * RAD)])],
     [/^A vector is (⟨.+⟩)\. Use a calculator\. How many degrees counterclockwise from straight right does it point, from 0 to 360, to the nearest degree\?$/, (v) => { const [x, y] = partsOf(v), n = size([x, y]); let best = 0; for (let k = 0; k < 36_000; k++) if (x * Math.cos((k / 100) * RAD) + y * Math.sin((k / 100) * RAD) > x * Math.cos(best * RAD) + y * Math.sin(best * RAD)) best = k / 100; if (n === 0) throw new Error('no direction'); return whole(Math.round(best)) }],
     [/^A vector points the same way as (⟨.+⟩), but it’s only 1 long\. What vector is it\?$/, (v) => (a) => { const [x, y] = partsOf(v), [s, t] = partsOf(a); return close(size([s, t]), 1) && close(x * t, y * s) && x * s + y * t > 0 }],
-    [/^.* (⟨.+?⟩) .*?(⟨.+?⟩)[^⟨]*\. How many [^.]+\?$/, (u, v) => whole(Math.round(size(mixed('u + v', partsOf(u), partsOf(v))) * 1e8) / 1e8)],
+    [/^.* (⟨.+?⟩) .*?(⟨.+?⟩)[^⟨]*\. How many (?!degrees)[^.]+\?$/, (u, v) => whole(Math.round(size(mixed('u + v', partsOf(u), partsOf(v))) * 1e8) / 1e8)],
   ]),
   'ma.s21.16': (p) => read(p, [
     [/^What is the dot product of (⟨.+?⟩) and (⟨.+?⟩)\?$/, (u, v) => whole(Math.round(onto(partsOf(u), partsOf(v)) * 1e6) / 1e6)],

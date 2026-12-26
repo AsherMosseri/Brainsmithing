@@ -1,17 +1,16 @@
-import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { allTasks, loadAllWriting } from '../src/gen/writing/writing.ts'
 import { fits, logOf, targets } from './after-session'
 import { ENGLISH } from './grammar'
 import { blockOf, enterRight, headingOf, keptWriting as kept, pieceFor, pressAll as type, scan, writePiece } from './helpers'
+import { MATH } from './math-map.ts'
 import { day, writingSeed } from './writing-seed'
 
 // Writing: a piece from "Write something", left part-way and come back to, looked
 // over, revised, kept, reread and deleted; a piece in a session, left for later;
 // and the page to write on with a phone's keyboard up. On a controlled clock.
 
-const skills = (file: string) => (JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { skills: { id: string; strand: string; cluster?: string }[] }).skills
 
 const CELLS = [
   { name: 'phone', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
@@ -25,7 +24,7 @@ async function start(page: Page, settings?: Record<string, unknown>) {
   await page.clock.install({ time: day(1) })
   await page.goto('/settings')
   await expect(headingOf(page)).toHaveText('Settings')
-  const buffer = gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events: writingSeed(skills('../src/gen/math/skills.gen.json'), ENGLISH, settings) }))
+  const buffer = gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events: writingSeed(MATH, ENGLISH, settings) }))
   await page.locator('input[type="file"]').setInputFiles({ name: 'backup.json.gz', mimeType: 'application/gzip', buffer })
   await expect(page.getByRole('status').filter({ hasText: /Restored \d+ answers/ })).toBeVisible()
   await page.getByRole('link', { name: 'Today' }).click()

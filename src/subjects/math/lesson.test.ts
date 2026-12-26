@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { rng } from '../../engine/rng.ts'
+import { mathById } from '../../gen/math/index.ts'
 import { climb, CLIMB, type Rung } from './lesson.ts'
+import { topNeeded } from './plan.ts'
 
 /** Answer a lesson with `right` deciding each problem, until it ends. */
 function play(right: (n: number, tier: number) => boolean | 'hint') {
@@ -16,6 +18,18 @@ function play(right: (n: number, tier: number) => boolean | 'hint') {
 describe('the climb of a math lesson', () => {
   it('goes up a tier with each clean answer and passes with two at the top', () => {
     expect(play(() => true)).toMatchObject({ end: 'passed', tiers: [1, 2, 3, 3] })
+  })
+
+  it('passes with one at the top where two wouldn’t fit in the longest lesson, still after three clean ones in a row', () => {
+    const at = (tier: 1 | 2 | 3, ok = true): Rung => ({ ok, hint: false, tier })
+    expect(topNeeded('ma.s2.07')).toBe(2)
+    expect(topNeeded('ma.s25.11')).toBe(1)
+    // Few skills have problems that long.
+    expect([...mathById.keys()].filter((id) => topNeeded(id) === 1).length).toBeLessThan(mathById.size / 8)
+    expect(climb([at(1), at(2)], CLIMB.streak, 1)).toEqual({ tier: 3 })
+    expect(climb([at(1), at(2), at(3)], CLIMB.streak, 1)).toBe('passed')
+    expect(climb([at(1), at(2), at(3)])).toEqual({ tier: 3 })
+    expect(climb([at(1), at(2), at(3, false), at(3)], CLIMB.streak, 1)).toEqual({ tier: 3 })
   })
 
   it('stays put after a miss, and drops a tier after two in a row', () => {

@@ -87,7 +87,7 @@ describe('the browser tests’ solver', () => {
     for (const f of allFacts()) tried(makeFact(f.id, 3), f.id)
     for (const p of allPassages()) p.questions.forEach((_, q) => tried(makeReading(p.id, q, 3), `${p.id}#${q}`))
     expect([...kinds].sort()).toEqual(['choice', 'day', 'frac', 'math', 'mixed', 'near', 'num', 'span', 'spell', 'spot', 'word', 'yesno'])
-    expect([...words].sort()).toEqual(['all real numbers', 'every point on the line', 'no', 'no solution', 'undefined', 'yes'])
+    expect([...words].sort()).toEqual(['all real numbers', 'does not exist', 'every point on the line', 'no', 'no solution', 'undefined', 'yes'])
   })
 
   it('has something to write for every writing task, found by the title on screen, that the page would take', async () => {

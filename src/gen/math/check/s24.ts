@@ -56,8 +56,8 @@ const overlap: Checker = (prompt) => {
     if (parts.some(([, k]) => k < 0)) throw new Error(`can't be: ${s}`)
     return whole(count(parts, () => true))
   }
-  if (/What is the (greatest|smallest) number/.test(s)) { const [all, a, b] = n, can = upTo(all, 0).filter((c) => c <= a && c <= b && a + b - c <= all); return whole(s.includes('greatest') ? can.at(-1)! : can[0]) }
-  if (s.includes('neither')) { const [all, a, b, z] = n, hit = upTo(all, 0).filter((c) => c <= a && c <= b && (a - c) + (b - c) + c + z === all); if (hit.length !== 1) throw new Error('not one'); return whole(hit[0]) }
+  if (/What is the (greatest|smallest) number that could/.test(s)) { const [all, a, b] = n, can = upTo(all, 0).filter((c) => c <= a && c <= b && a + b - c <= all); return whole(s.includes('greatest') ? can.at(-1)! : can[0]) }
+  if (/ Another \d+ .*neither/.test(s)) { const [all, a, b, z] = n, hit = upTo(all, 0).filter((c) => c <= a && c <= b && (a - c) + (b - c) + c + z === all); if (hit.length !== 1) throw new Error('not one'); return whole(hit[0]) }
   const [a, b, c] = n, [, x, y] = /^Of some \w+, \d+ (.+?), \d+ (.+?), and \d+ \w+ both\. /.exec(s)!, parts: [string, number][] = [['a', a - c], ['ab', c], ['b', b - c]]
   if (/at least one\?$/.test(s)) return whole(count(parts, () => true))
   const [, yes, no] = /How many (.+?) but don’t (.+?)\?$/.exec(s)!
@@ -125,6 +125,7 @@ const euclid: Checker = (prompt) => {
   if (s.startsWith('On a number line')) { for (let x = 1; ; x++) for (let k = 0; k <= b; k++) if ((k * a - x) % b === 0) return whole(x) }
   if (s.includes('least common multiple')) { if (Number(find(s, / is (\d+)\. What/)[0]) !== shares(a, b)) throw new Error('not their factor'); let k = a; while (k % b) k += a; return whole(k) }
   if (/^What is \d+\/\d+ as a fraction/.test(s)) return frac(a, b)
+  if (!/^Use remainders\. |^A floor is .+ square tiles/.test(s)) throw new Error(`nothing to share: ${s}`)
   return whole(shares(a, b))
 }
 
@@ -147,11 +148,11 @@ const again: Checker = (prompt) => {
   if (/stays the same from one time to the next/.test(s)) { const [kept, more] = ints(s); for (let x = 1; ; x++) if ((x * kept) / 100 + more === x) return whole(x) }
   const seq = /^A sequence goes ([\d, ]+) and so on\. .+ What expression in n/.exec(s)
   if (seq) { const xs = ints(seq[1]); return (answer) => xs.every((x, i) => near(valueAt(answer.replace(/n/g, `(${i + 1})`)), valueAt(String(x)))) }
-  const n = ints(s).at(-1)!, lines_ = /^(?:Straight lines|A sheet)/.test(s)
+  const n = ints(s).at(-1)!, lines_ = /^(?:Straight lines|A sheet of paper that goes on forever)/.test(s)
   // Lines y = kx + k² have no two crossings alike: count them, or count the pieces from them (one more than the lines and the crossings).
   if (lines_) { const seen = new Set<string>(); for (let i = 1; i <= n; i++) for (let j = i + 1; j <= n; j++) seen.add(`${-(i + j)} ${-i * j}`); if (seen.size !== (n * (n - 1)) / 2) throw new Error('three meet'); return whole(s.startsWith('A sheet') ? 1 + n + seen.size : seen.size) }
   let c = 0
-  if (s.startsWith('Friends')) { for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) c++; return whole(c) }
+  if (s.startsWith('Friends come to a meeting')) { for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) c++; return whole(c) }
   if (!s.startsWith('A pattern of dots')) throw new Error(`no recurrence: ${s}`)
   for (let i = 0, odd = 1; i < n; i++, odd += 2) c += odd
   return whole(c)

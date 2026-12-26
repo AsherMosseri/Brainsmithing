@@ -184,11 +184,11 @@ export function fadedTechs(d: Derived, now: Date, opts: { sch?: Schedulers; catc
   })
 }
 
-/** The chances its problems are picked for: five, or as many of the last ones as a lesson's most has time for. Three equations in three unknowns take a minute and a half each. */
-const rebuildChances = (tech: string): readonly number[] => (isMath(tech) ? REBUILD_P.slice(-Math.max(3, Math.floor((LESSON_MOST_S - EXPLAIN_S) / mathSeconds(tech)))) : REBUILD_P)
-/** Re-teach, then 3 items at 0.90 and 2 at 0.80. Elo-only practice: never an FSRS review. */
-export function rebuildSlots(tech: string): Slot[] {
-  return [{ tech, role: 'explain', tier: 1 }, ...rebuildChances(tech).map((pt): Slot => ({ tech, role: 'practice', pt }))]
+/** The chances its problems are picked for: five, or as many of the last ones as there's room for, and never under three. Three equations in three unknowns take a minute and a half each. */
+const rebuildChances = (tech: string, roomS: number): readonly number[] => (isMath(tech) ? REBUILD_P.slice(-Math.max(3, Math.floor((Math.min(roomS, LESSON_MOST_S) - EXPLAIN_S) / mathSeconds(tech)))) : REBUILD_P)
+/** Re-teach, then 3 items at 0.90 and 2 at 0.80. Elo-only practice: never an FSRS review. `roomS`: the seconds the day has for it. */
+export function rebuildSlots(tech: string, roomS = LESSON_MOST_S): Slot[] {
+  return [{ tech, role: 'explain', tier: 1 }, ...rebuildChances(tech, roomS).map((pt): Slot => ({ tech, role: 'practice', pt }))]
 }
 
 export function lessonSlots(tech: string): Slot[] {
@@ -371,7 +371,9 @@ function dueWords(ids: readonly string[]): string {
 }
 
 /** Seconds a refresher takes: the explanation, then its problems. */
-const rebuildSeconds = (id: string) => (isEnglish(id) ? ENGLISH_EXPLAIN_S + REBUILD_P.length * englishSeconds(id) : isMath(id) ? EXPLAIN_S + rebuildChances(id).length * mathSeconds(id) : REBUILD_MINUTES * 60)
+const rebuildSeconds = ({ tech, slots }: Block) => (isEnglish(tech!) ? ENGLISH_EXPLAIN_S + (slots.length - 1) * englishSeconds(tech!) : isMath(tech!) ? EXPLAIN_S + (slots.length - 1) * mathSeconds(tech!) : REBUILD_MINUTES * 60)
+/** In a ten-minute session, a math lesson's time beside a full review. It can run a problem over, and goes on another day if it isn't passed by then. */
+const TEN_LESSON_S = 360
 /** The least room a math lesson is started in. A long one may run a minute or two over, as a trick's lesson may. */
 const MATH_ROOM_S = 330
 /** In a longer session, English's share of the deep part, and the least it's worth starting in. */
@@ -502,12 +504,13 @@ export function planDay(input: DayInput, r: Rng): Plan {
   const dueInWarm = due.filter((id) => warm.some((s) => s.tech === id && !s.decoy && s.role !== 'probe'))
   const warmDue = dueInWarm.slice(0, reviewCap)
   if (warm.length) blocks.push({ kind: 'warmup', slots: warm, budgetS: Math.max(m.warmup * 60, warm.length * secs) })
-  // The rest of the review, oldest due first, within the cap's count and the review minutes.
+  // The rest of the review, oldest due first, within the cap's count and the review minutes. In ten minutes, on a day with only practice after it, what's due can have half of the practice's time too, or what an FTC dive can do without: a hard math problem or two can fill the usual four minutes.
+  const spareDay = one && !mathGoes && !lesson && !enTurn && !rebuild, reviewS = (m.review + (!spareDay ? 0 : dive ? m.deep - MIN_DIVE_MINUTES : m.deep / 2)) * 60
   const reviewList: string[] = []
   let reviewUsed = warmDue.length * secs
   const addDue = (ids: readonly string[]) => {
     for (const id of ids) {
-      if (warmDue.length + reviewList.length >= reviewCap || reviewUsed + cost(id) > m.review * 60) break
+      if (warmDue.length + reviewList.length >= reviewCap || reviewUsed + cost(id) > reviewS) break
       reviewList.push(id)
       reviewUsed += cost(id)
     }
@@ -529,8 +532,8 @@ export function planDay(input: DayInput, r: Rng): Plan {
   // Next to each other, two questions from one subject only where there's nothing to put between them.
   // Words and spelling stay together at the start, so the phone's keyboard comes up once.
   const words = [...reviewList.filter(isVocab), ...reviewList.filter(isSpelling)], listed = [...reviewList.filter((id) => !words.includes(id)), ...again], asked = input.english ? alternate(listed, subjectOf, warm.length && !words.length ? 'mm' : undefined) : listed
-  if (words.length + listed.length) blocks.push({ kind: 'review', slots: [...words, ...asked].map((tech): Slot => ({ tech, role: 'review' })), budgetS: m.review * 60 })
-  const unusedReview = Math.max(0, m.review * 60 - reviewUsed)
+  if (words.length + listed.length) blocks.push({ kind: 'review', slots: [...words, ...asked].map((tech): Slot => ({ tech, role: 'review' })), budgetS: Math.max(m.review * 60, reviewUsed) })
+  const unusedReview = m.review * 60 - Math.min(reviewUsed, reviewS)
   // The session ends with a new word, out of the deep part's time. A lesson or a check that would have fit still goes ahead: it may run a little over, as they can.
   // With two days' worth of words already waiting, no new one is added to the pile.
   const closing = input.words === true && !paused && !catchup && meetsToday(d, today) && dueWord.length <= 2 * Math.floor((m.review * 60 * REVIEW_SHARE) / WORD_S), slack = closing ? CLOSE_S : 0
@@ -542,8 +545,9 @@ export function planDay(input: DayInput, r: Rng): Plan {
     deepS -= fresh.length * (TEACH_S + CARD_S)
   }
   if (rebuild) {
-    blocks.push({ kind: 'rebuild', tech: rebuild, ...(isMath(rebuild) ? { subject: MATH } : isEnglish(rebuild) ? { subject: ENGLISH } : {}), slots: rebuildSlots(rebuild), budgetS: null })
-    deepS -= rebuildSeconds(rebuild)
+    const b: Block = { kind: 'rebuild', tech: rebuild, ...(isMath(rebuild) ? { subject: MATH } : isEnglish(rebuild) ? { subject: ENGLISH } : {}), slots: rebuildSlots(rebuild, deepS), budgetS: null }
+    blocks.push(b)
+    deepS -= rebuildSeconds(b)
   }
   const deep: string[] = [], deepFrom = blocks.length
   // Beside math, English's share is set aside first, so math's lesson is held to the time that's really left.
@@ -571,7 +575,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
     } else if (want.kind === 'lesson' && deepS + slack >= Math.min(MATH_ROOM_S, lessonSeconds(want.lesson.skill)) && !(rebuild && !want.lesson.continuing)) {
       const { skill } = want.lesson
       took = lessonSeconds(skill)
-      b = { kind: 'lesson', subject: MATH, tech: skill, slots: mathLessonSlots(d, skill), budgetS: Math.max(deepS, took) }
+      b = { kind: 'lesson', subject: MATH, tech: skill, slots: mathLessonSlots(d, skill), budgetS: Math.max(deepS, one ? Math.min(took, TEN_LESSON_S) : took) }
     } else if (deepS >= 120) {
       const slots = mathPractice(d, today, r)
       did = { kind: 'practice' }
@@ -661,7 +665,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
 /** About how long a block takes: it ends when its items run out or its budget does, whichever comes first. */
 function blockSeconds(b: Block, secs: number): number {
   if (b.kind === 'lesson') return b.subject === MATH ? lessonSeconds(b.tech!) : b.subject === ENGLISH ? englishLessonSeconds(b.tech!) : LESSON_MINUTES * 60
-  if (b.kind === 'rebuild') return rebuildSeconds(b.tech!)
+  if (b.kind === 'rebuild') return rebuildSeconds(b)
   if (b.kind === 'close') return b.subject === TRIVIA ? FACT_S : CLOSE_S
   if (b.defer === 'parts' || b.defer === 'spelling' || b.defer === 'reading' || b.defer === 'writing') return b.budgetS!
   return Math.min(b.budgetS ?? Infinity, b.slots.reduce((t, sl) => t + slotSeconds(sl, secs), 0))

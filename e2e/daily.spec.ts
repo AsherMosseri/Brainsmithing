@@ -1,18 +1,16 @@
-import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { ENGLISH } from './grammar'
 import { blockOf, enter, enterRight, headingOf, keptFor, pressAll as type, promptOf, scan } from './helpers'
+import { MATH } from './math-map.ts'
 
 // Spelling and trivia in a session, and trivia, riddles and spelling from the
 // games list, on a controlled clock. Speech is a stand-in that remembers what
 // it was asked to say, so nothing here depends on the machine having a voice;
 // one test has none at all.
 
-const skills = (file: string) => (JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { skills: { id: string; strand: string; cluster?: string }[] }).skills
-const MATH = skills('../src/gen/math/skills.gen.json')
 /** The first family's idea and its first two words. */
 const FAMILY = 'Doubling before an ending', FIRST = 'beginning', SECOND = 'occurred'
 

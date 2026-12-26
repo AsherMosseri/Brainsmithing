@@ -28,7 +28,7 @@ const most = (f: Go, lo: number, hi: number): number => whole(f(where(f, lo, hi)
 const least = (f: Go, lo: number, hi: number): number => whole(f(where((x) => -f(x), lo, hi)))
 const lowest = (f: Go, lo: number, hi: number): number => best((x) => -f(x), lo, hi)
 
-/** The rule a story prints, −ax² + bx + c or ax² − bx + c, with a left out when it's 1. */
+/** The rule a story prints, −ax² + bx + c or ax² − bx + c, with a left out when it's 1. Where a is never 1, only the first of the two lines is kept. */
 const hill = (before: string, after: string, find: (f: Go, hi: number) => number, c = true): Line[] => [
   [`${before}−#x² + #x${c ? ' + #' : ''}${after}`, (a, b, k = 0) => find((x) => k + b * x - a * x * x, b / a)],
   [`${before}−x² + #x${c ? ' + #' : ''}${after}`, (b, k = 0) => find((x) => k + b * x - x * x, b)],
@@ -47,8 +47,8 @@ const price = (p: number, n: number, d: number, k: number): number => { let at =
 
 export const LINES_2511: readonly Line[] = [
   ...hill('key rings that cost x dollars each bring in ', ' dollars in all. What price', top, false),
-  ...hill('A model rocket goes straight up. After x seconds it’s about ', ' meters high', top, false),
-  ...hill('hits a tennis ball straight up. It’s about ', ' meters high after x seconds. How many meters up', high),
+  ...hill('A model rocket goes straight up. After x seconds it’s about ', ' meters high', top, false).slice(0, 1),
+  ...hill('hits a tennis ball straight up. It’s about ', ' meters high after x seconds. How many meters up', high).slice(0, 1),
   ...hill('Water from a fountain.. the water is ', ' feet up. How many feet up is the top', high),
   ...hill('Water from a fountain.. the water is ', ' feet up. How many feet up is the top', high, false),
   ...hill('A band puts out a song. In week x it’s played about ', ' thousand times. In which week', top),
@@ -57,11 +57,11 @@ export const LINES_2511: readonly Line[] = [
   ...bowl('A string of lights.. it’s', ' feet above the ground. How many feet up is its lowest', low),
   ...bowl('When a shop prints x posters at a time, each one costs', ' cents to make. How many posters', dip),
   ...hill('At x hours after it opens, a pool has about ', ' people in it. How many people are there when it’s busiest', high),
-  ...hill('A small ferry takes in ', ' dollars a day when a ride costs x dollars. How many dollars a day does it take in at the best price', high, false),
+  ...hill('A small ferry takes in ', ' dollars a day when a ride costs x dollars. How many dollars a day does it take in at the best price', high, false).slice(0, 1),
   ...hill('With x plants in a row, the row gives ', ' beans. How many plants', top, false),
   ...bowl('A bike rolls with the least drag.. gives a drag of', '. How many pounds per square inch', dip),
   ...hill('holding a button for x seconds scores ', ' points. .. What is the most points', high),
-  ...bowl('A trail dips down into a valley.. it’s', ' feet above the sea. How many miles along', dip),
+  ...bowl('A trail dips down into a valley.. it’s', ' feet above the sea. How many miles along', dip).slice(0, 1),
   ...hill('A team tests its robot’s motor.. the wheel pushes with ', ' newtons. How many newtons is its strongest push', high),
 
   ['has # feet of fence for a chicken run. One side is a barn wall', (f) => most(wall(f), 0, f / 2)],

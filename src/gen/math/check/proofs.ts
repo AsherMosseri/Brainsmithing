@@ -88,7 +88,7 @@ const work: Checker = (prompt, _, choices) => {
   const race = /^One program takes (\d+)n steps .+ Another takes (\d*)n²\./.exec(s)
   if (race) { let k = 1; while (Number(race[2] || 1) * (k + 1) ** 2 < Number(race[1]) * (k + 1)) k++; return whole(k) }
   if (s.includes('tries every order') || s.includes('put') && s.includes('songs in order')) { let t = 1; for (let i = n[0]; i > 0; i--) t *= i; return whole(t) }
-  if (s.includes('every group')) { let t = 1; for (let i = 0; i < n[0]; i++) t += t; return whole(t) }
+  if (s.startsWith('A program tries every group')) { let t = 1; for (let i = 0; i < n[0]; i++) t += t; return whole(t) }
   const [each, start, more] = find(s, /takes (twice|three times) as long for each thing added.+? it takes (\d+) minutes?\. .+ with (\w+) more\?$/)
   let t = Number(start)
   for (let i = 0; i < SAID.indexOf(more); i++) t = each === 'twice' ? t + t : t + t + t

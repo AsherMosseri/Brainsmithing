@@ -140,6 +140,7 @@ const counting: Checker = (prompt) => {
   const label = new RegExp(`^A label is (${N}) or (${N}) letters from A to ([A-Z]), and a letter can repeat\\.`).exec(s)
   if (label) { const abc = LETTERS.slice(0, LETTERS.indexOf(label[3]) + 1); return whole([label[1], label[2]].reduce((t, k) => t + codes(Array.from({ length: count(k) }, () => abc), true), 0)) }
   const pool = (kind: string, from: string, to: string): string[] => { const xs = kind.startsWith('letter') ? LETTERS : DIGITS; return xs.slice(xs.indexOf(from), xs.indexOf(to) + 1) }
+  if (/ codes have at least one /.test(s)) no(s)
   const code = /^A code is (.+?)\. /.exec(s) ?? no(s), parts = all(code[1], new RegExp(`(${N}) (?:different )?(letters?|digits?) from (\\w) to (\\w)`)), places = parts.flatMap(([k, kind, a, b]) => Array.from({ length: count(k) }, () => pool(kind, a, b)))
   const rule = /The (first|last) digit (can’t be 0 or 1|can’t be 0|has to be even|has to be 0 or 5|has to be 7), and digits (can|can’t) repeat\.( The first digit can be 0\.)?/.exec(s)
   // What isn't ruled out is said: a code can start with 0 unless its first digit has the rule.

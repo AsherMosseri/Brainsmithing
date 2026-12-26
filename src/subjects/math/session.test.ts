@@ -27,7 +27,7 @@ import { askedAs } from '../../diagram/say.ts'
 import { cueOf, stepsOf } from '../items.ts'
 import { alikeKey } from './items.ts'
 import { exampleFirst } from './lesson.ts'
-import { lessonSeconds, LESSON_MOST_S, mathLessonSlots } from './plan.ts'
+import { lessonSeconds, LESSON_MOST_S, mathLessonSlots, topNeeded } from './plan.ts'
 import '../../gen/mental/load-now.ts'
 
 let sch: Schedulers
@@ -296,10 +296,10 @@ describe('a lesson with more than one kind of problem', () => {
     }
   })
 
-  it('counts an example as neither a problem nor a clean answer, and still passes on two at the top', async () => {
+  it('counts an example as neither a problem nor a clean answer, and still passes on two at the top, or on one where two wouldn’t fit in the longest lesson', async () => {
     for (const id of KINDS) {
       const { w, items, fbs } = await teach(id, 'clean', () => true), gates = items.filter((v) => v.served.slot.role === 'gate')
-      expect(gates.map((v) => v.served.tier), id).toEqual([1, 2, 3, 3])
+      expect(gates.map((v) => v.served.tier), id).toEqual(topNeeded(id) === 1 ? [1, 2, 3] : [1, 2, 3, 3])
       expect(fbs.at(-1), id).toMatchObject({ gate: 'passed' })
       expect(items.length - gates.length, id).toBeLessThanOrEqual(5)
       expect(new Set(items.map((v) => askedAs(v.served.problem as MathProblem))).size, id).toBe(items.length)
@@ -360,7 +360,7 @@ describe('a lesson with more than one kind of problem', () => {
     const w = new World()
     await w.checked()
     // Slow enough that the last question comes after the budget: it’s of a kind already shown.
-    const { items, fbs } = await play(w, w.run([alone(w, 'ma.s9.08', 130)], 'late'), (v) => answerText(v.served.problem), 26_000)
+    const { items, fbs } = await play(w, w.run([alone(w, 'ma.s9.03', 130)], 'late'), (v) => answerText(v.served.problem), 26_000)
     const late = items.slice(5)
     expect(late.length).toBeGreaterThan(0)
     expect(late.every((v) => !v.served.slot.fresh)).toBe(true)
@@ -384,7 +384,7 @@ describe('a lesson with more than one kind of problem', () => {
     expect(new Set(shown)).toEqual(new Set(mathById.get('ma.s9.03')!.kinds!.flat()))
   })
 
-  it('leaves the start of the last line to finish from, when it has one', () => {
+  it('leaves the start of the last line to finish from, when it has one', { timeout: 60_000 }, () => {
     expect(cueOf({ text: 'Divide both sides by −2. That’s a negative, so < turns into >: `x > 3`' })).toBe('Divide both sides by −2. That’s a negative, so < turns into >:')
     // The same answer written two ways is all left to finish.
     expect(cueOf({ text: 'Start plus rate times x: `y = 30 − 2x`, which is the same as `y = −2x + 30`' })).toBe('Start plus rate times x:')

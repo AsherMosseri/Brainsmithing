@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
@@ -7,13 +6,12 @@ import { allPassages, loadLonger } from '../src/gen/reading/reading.ts'
 import { fits, logOf, targets } from './after-session'
 import { ENGLISH } from './grammar'
 import { blockOf, enterRight, headingOf, pressAll as type, promptOf, scan, toQuestion } from './helpers'
+import { MATH } from './math-map.ts'
 
 // Reading: a passage in a session, on a phone (the passage and its question are
 // two pages) and on a wide screen (side by side), closed part-way and come back
 // to; and "A longer read", from Today. On a controlled clock.
 
-const skills = (file: string) => (JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { skills: { id: string; strand: string; cluster?: string }[] }).skills
-const MATH = skills('../src/gen/math/skills.gen.json')
 
 const CELLS = [
   { name: 'phone', viewport: { width: 390, height: 844 }, colorScheme: 'light' },

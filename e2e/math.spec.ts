@@ -1,17 +1,16 @@
-import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { blockOf, enterRight, headingOf, pressAll as type, promptOf, scan, solve } from './helpers'
+import { MATH } from './math-map.ts'
 
 // Math, on a controlled clock: the check (its first screen, "I haven't learned
 // this", a reload part-way, its end, and the next part on another day), then a
 // first lesson, with mixed numbers typed on the on-screen keypad. A made-up
 // backup stands in for the mental-math baseline, so math is all there is to do.
 
-const SKILLS = (JSON.parse(readFileSync(new URL('../src/gen/math/skills.gen.json', import.meta.url), 'utf8')) as { skills: { id: string; title: string; strand: string }[] }).skills
 /** Adding and subtracting mixed numbers: every answer is a mixed number. */
-const LESSON = SKILLS.find((s) => s.id === 'ma.s2.08')!
+const LESSON = MATH.find((s) => s.id === 'ma.s2.08')!
 
 const CELLS = [
   { name: 'phone', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
@@ -37,7 +36,7 @@ function backup(more: Record<string, unknown>[] = []): Buffer {
 /** The check done, every math skill known but one, and that one missed in it. */
 const onlyLesson = [
   { k: 'at', skill: LESSON.id, gen: `${LESSON.id}@1`, seed: 1, tier: 2, prompt: '1 1/2 + 1 1/4, as a mixed number in lowest terms', ans: '2 3/4', resp: '2 1/3', ok: false, ms: 9000, b: 0, g: null, blk: 'placement' },
-  ...[...new Set(SKILLS.map((s) => `ma.${s.strand}`)), ...SKILLS.map((s) => s.id).filter((id) => id !== LESSON.id)].map((skill) => ({ k: 'mk', skill, mark: 'placed' })),
+  ...[...new Set(MATH.map((s) => `ma.${s.strand}`)), ...MATH.map((s) => s.id).filter((id) => id !== LESSON.id)].map((skill) => ({ k: 'mk', skill, mark: 'placed' })),
 ]
 
 /** A fresh device on day 1 with the backup restored, on Today. */

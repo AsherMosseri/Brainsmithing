@@ -108,6 +108,7 @@ const graphs: Checker = (prompt, pic, choices) => {
     if (up) { const [a, p, q] = up.slice(1).map(Number); return frac(a * (100 + p) * (100 - q), 10000) }
     const [p, a, q] = down!.slice(1).map(Number); return frac(a * (100 - p) * (100 + q), 10000)
   }
+  if (!s.includes('How far above the median is it')) throw new Error(`nothing misleading: ${s}`)
   return mid(s)
 }
 const mid = (s: string) => { const xs = find(s, /: ([\d, ]+)\./)[0].split(', ').map(Number), at = xs.filter((x) => xs.filter((y) => y < x).length === xs.filter((y) => y > x).length); return frac(add(xs) - at[0] * xs.length, xs.length) }

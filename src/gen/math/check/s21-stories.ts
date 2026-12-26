@@ -40,7 +40,7 @@ export const LINES_2114: readonly Line[] = [
   ['A long rope swing hangs over a lake. After x seconds, it’s y = # cos((πx)/#) feet.. after # second', (a, h, t) => round(Math.abs(go('cos', 0, a, h)(t)))],
   ['One spring day, the temperature x hours after # in the morning is about y = # − # cos((πx)/#) degrees Fahrenheit. How many degrees is it # hours', (_, k, a, h, t) => round(go('cos', k, -a, h)(t))],
   ['Part of an old pump slides up and down. After x seconds, its top is y = # + # cos((πx)/#) inches.. after # second', (k, a, h, t) => round(go('cos', k, a, h)(t))],
-  ['A bucket on a water wheel goes around and around. After x seconds, it’s y = # + # sin((πx)/#) feet.. after # seconds', (k, a, h, t) => round(go('sin', k, a, h)(t))],
+  ['A bucket on a water wheel goes around and around. After x seconds, it’s y = # + # sin((πx)/#) feet.. after # second', (k, a, h, t) => round(go('sin', k, a, h)(t))],
   ['A carousel horse goes up and down as the ride turns. Its saddle is y = # − # cos((πx)/#) inches.. after # second', (k, a, h, t) => round(go('cos', k, -a, h)(t))],
   ['An ice rink is busiest in January.. it sells about y = # + # cos((πx)/#) tickets a day. How many tickets a day does it sell # months', (k, a, h, t) => round(go('cos', k, a, h)(t))],
   ['A robot arm waves a flag up and down. After x seconds, the flag is y = # + # sin((πx)/#) centimeters.. after # second', (k, a, h, t) => round(go('sin', k, a, h)(t))],

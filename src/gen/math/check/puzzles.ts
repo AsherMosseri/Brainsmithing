@@ -156,7 +156,7 @@ const clocks: Checker = (prompt, _pic, choices) => {
     }],
     // Half a degree is 1 here, so that everything is whole.
     [/clock show (\d+):(\d\d),/, (h, mm) => { const hour = ((Number(h) * 60 + Number(mm)) % 720), min = Number(mm) * 12, gap = (hour - min + 720) % 720; return frac(Math.min(gap, 720 - gap), 2) }],
-    [/every (\d+) .+ every (\d+) |takes (\d+) minutes for a lap, and another takes (\d+)/, (a, b, c, d) => { const [p, q] = [Number(a ?? c), Number(b ?? d)]; let x = p, y = q; while (x !== y) { if (x < y) x += p; else y += q } return whole(x) }],
+    [/^(?:One|A bus) .*?every (\d+) .+ every (\d+) |takes (\d+) minutes for a lap, and another takes (\d+)/, (a, b, c, d) => { const [p, q] = [Number(a ?? c), Number(b ?? d)]; let x = p, y = q; while (x !== y) { if (x < y) x += p; else y += q } return whole(x) }],
     [/^A clock (gains|loses) (\d+) minutes every hour\. .+ shows (\d+):(\d\d)\. How many hours/, (w, k, h, mm) => only((x) => x * (60 + (w === 'gains' ? 1 : -1) * Number(k)) === Number(h) * 60 + Number(mm), 12)],
     [/birthday is on a (\w+)\. From now to that birthday (\w+) years on, (no February 29 comes|February 29 comes (?:once|(\w+) times))\. What day/, (d, y, l, k) => pickOne(choices, (c) => c === step(d, 365 * num(y) + (l.startsWith('no') ? 0 : l.endsWith('once') ? 1 : num(k)), 1))],
     // The hands cross zero, or half a turn, as the minutes go by.

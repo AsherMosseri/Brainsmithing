@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { picture, TALLEST } from '../src/diagram/draw.ts'
@@ -6,13 +5,13 @@ import { spotWords } from '../src/diagram/mark.ts'
 import type { Grid } from '../src/diagram/types.ts'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { blockOf, headingOf, pictureOf, scan, solve } from './helpers'
+import { MATH } from './math-map.ts'
 
 // Pictures in a math lesson: points marked on a grid by touch, by mouse, with
 // the arrow keys and with the arrow buttons, and a figure answered on the
 // keypad. A made-up backup leaves one skill to learn, so its lesson is all
 // there is to do.
 
-const SKILLS = (JSON.parse(readFileSync(new URL('../src/gen/math/skills.gen.json', import.meta.url), 'utf8')) as { skills: { id: string; title: string; strand: string }[] }).skills
 
 const CELLS = [
   { name: 'phone', viewport: { width: 390, height: 844 }, colorScheme: 'light', hasTouch: true },
@@ -32,7 +31,7 @@ function backup(skill: string): Buffer {
     ...TECHNIQUES.map((t) => ({ k: 'mk', skill: t.id, mark: 'placed' })),
     ...[1, 2, 3, 4].map((seed) => ({ k: 'at', skill: TECHNIQUES[0].id, gen: `${TECHNIQUES[0].id}@1`, seed, tier: 3, prompt: '9 + 8', ans: '17', resp: '17', ok: true, ms: 2000, b: 2, g: null, blk: 'placement' })),
     { k: 'at', skill, gen: `${skill}@1`, seed: 1, tier: 2, prompt: 'x', ans: '1', resp: '2', ok: false, ms: 9000, b: 0, g: null, blk: 'placement' },
-    ...[...new Set(SKILLS.map((s) => `ma.${s.strand}`)), ...SKILLS.map((s) => s.id).filter((id) => id !== skill)].map((id) => ({ k: 'mk', skill: id, mark: 'placed' })),
+    ...[...new Set(MATH.map((s) => `ma.${s.strand}`)), ...MATH.map((s) => s.id).filter((id) => id !== skill)].map((id) => ({ k: 'mk', skill: id, mark: 'placed' })),
   ].map((e, i) => ({ ...e, t: day(0).getTime() + i * 1000, id: `wseeds_${i.toString(36).padStart(6, '0')}` }))
   return gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events }))
 }
@@ -54,7 +53,7 @@ async function toLesson(page: Page, skill: string) {
     await page.keyboard.press('Enter')
   }
   await expect(blockOf(page)).toHaveText('Math lesson')
-  await expect(headingOf(page)).toHaveText(SKILLS.find((s) => s.id === skill)!.title)
+  await expect(headingOf(page)).toHaveText(MATH.find((s) => s.id === skill)!.title)
 }
 
 const type = async (page: Page, keys: string) => { for (const ch of keys) await page.keyboard.press(ch) }

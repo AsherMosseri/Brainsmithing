@@ -660,7 +660,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - Gaps first: new-learning slots go 2:1 to gaps versus current-course skills that don't depend on them.
   - Then the current math course, scoped to the school's course description.
   - Then precalc and calculus.
-  - Statistics, discrete and contest strands mix in at about 1 slot in 4.
+  - Statistics, discrete and contest strands mix in at about 1 slot in 4, each skill once what it builds on is known (D412).
   - Inside a school prep window, tagged sections of the current course jump the queue.
 - **Placement:** a 30-question free-response diagnostic in 3 blocks of 10 across the first sessions, with an "I haven't learned this" button.
   - The pool only goes one course above the learner's current class.
@@ -1225,7 +1225,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - Strands D and E came later, and are in the app: 34 tricks, and a page of rough guesses (D364, D369).
 
 **Slice 1c: math** (about 2–3 weeks)
-- 263 of the 342 skills are in the app (D373).
+- 334 of the 342 skills are in the app, so the map is whole but for eight geometry skills on naming, nets, cross-sections, constructions and proofs (17.01, 17.11, 17.15, 18.06, 18.08, 18.14, 18.16 and 18.17). They need problems written by hand, and nobody has written them (D409).
 - `skills.json` (342 skills), then generators in prerequisite order, so the strands needed first ship first. Each strand deploys once its generators pass 10,000 seeds per tier.
 - The SVG diagram module, KaTeX, keypad and MathLive input, the checker and its 300-case corpus.
 - The diagnostic.
@@ -1624,3 +1624,12 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D406: With no voice on the device there's no lesson to open, and a voice that fails counts for nothing.
 - D407: A device's better voices are picked first, for spelling and Spanish too.
 - D408: Nobody has heard these on a real device, and their browser tests were written without being run.
+- D409: The math map is whole, all but eight geometry skills on naming, nets and proofs that need problems written by hand: 334 of 342 are on.
+- D410: FOLD_VERSION goes to 18, and an old log folds to the same state.
+- D411: What the new math needs loads with a session, in three files. The skills with a picture in strands 1 to 4 do too, and the main file is 1 KB smaller, or 5 KB bigger compressed.
+- D412: Calculus comes after precalculus. Statistics, discrete math and contest problems come alongside, one new skill in four, once what they build on has come back right on a later day.
+- D413: The check places more of the bigger map, asks 27 questions at most, and asks next to nothing past the class.
+- D414: The whole map takes longer, and a day still fits its time. A lesson with very long problems passes on one clean answer at the top.
+- D415: Trigonometry, vectors, limits, derivatives and antiderivatives are typed as they're written, and a missing + C gets another go.
+- D416: Tests that counted skills count the new ones, and simulated limits that turned on luck take more learners and stay what they were.
+- D417: Nobody has seen the new math on a real phone, its browser tests were written without being run, and no second reader has solved it yet.

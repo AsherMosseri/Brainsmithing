@@ -14,6 +14,7 @@ import { FTC } from '../ftc/catalog.ts'
 import { beingLearned, MASTER_PREF, ORDER, statusOf, type Status } from '../mental/catalog.ts'
 import { checkedOn, checkedStrand, checkBegun, checkOpen, CHECK_TIER, PER_PART, unsure } from './check.ts'
 import { alongside, below, courseNow, MATH, MATH_FEEDBACK_S, MATH_GRAPH, MATH_ORDER, mathSeconds, strandOf } from './catalog.ts'
+import { CLIMB } from './lesson.ts'
 
 /** Skills being learned at once (taught, and not yet back right on a later day). */
 export const MAX_LEARNING_MATH = 3
@@ -69,18 +70,18 @@ export function readyMath(d: Derived, today: number): string[] {
  * each once what it builds on has come back right on a later day; otherwise
  * they wait behind the class. Within each, strands take turns: the
  * one whose last new skill is longest ago leads, in map order. With no class
- * given, everything takes turns.
+ * given, everything from the classes takes turns, and calculus comes last.
  */
 export function newMath(d: Derived, today: number): string[] {
   const now = courseNow(d), started = (id: string) => d.marks[id]?.started ?? 0
   const lastIn = (strand: string) => Math.max(0, ...MATH_ORDER.filter((id) => strandOf(id) === strand).map(started))
   const ready = readyMath(d, today).sort((a, b) => lastIn(strandOf(a)) - lastIn(strandOf(b)))
-  if (now === null) return ready
   const recent = MATH_ORDER.filter((id) => started(id) > 0).sort((a, b) => started(b) - started(a))
   // Alongside the classes, on what's firm: known, or taught and right again since.
   const firm = (id: string) => (MATH_GRAPH.prereqs.get(id) ?? []).every((e) => !mathBeingLearned(d, e.id, today))
   const side = ready.filter(alongside), sure = side.filter(firm), unsteady = side.filter((id) => !firm(id))
-  const under = (id: string) => below(skillById.get(id)!.course, now)!, gap = (id: string) => under(id) > 0
+  // With no class given, all of the classes' skills are one list, but calculus, which waits for the rest.
+  const under = (id: string) => below(skillById.get(id)!.course, now) ?? (skillById.get(id)!.course === 'calc' ? -1 : 0), gap = (id: string) => under(id) > 0
   const main = ready.filter((id) => !alongside(id)), gaps = main.filter(gap), here = main.filter((id) => under(id) === 0), later = main.filter((id) => under(id) < 0).sort((a, b) => under(b) - under(a))
   const left = here.length > 0 || MATH_ORDER.some((id) => !alongside(id) && under(id) === 0 && mathStatus(d, id, today) === 'new')
   const turn = left ? here : later.filter((id) => under(id) === -1), rest = later.filter((id) => !turn.includes(id))
@@ -132,11 +133,20 @@ const openers = ([[lead, ...others]]: Kinds): Pick<Slot, 'kinds' | 'fresh'>[] =>
 export const LESSON_MOST_S = 480
 /** Examples right after an explanation, at most. */
 const OPENERS = 2
-/** About how long a lesson takes: reading, its examples (one of each kind a clean climb is likely to meet), and six problems on the way up. */
-export const lessonSeconds = (id: string): number => {
+/** How many examples a lesson is likely to have at each tier: one of each kind a clean climb meets. */
+const examples = (id: string, atTop: number): [number, number, number] => {
   const kinds = mathById.get(id)?.kinds
-  const [one, two, three] = kinds ? [openers(kinds).length, Math.min(1, kinds[1].length), Math.min(2, kinds[2].length)] : [2, 0, 0]
+  return kinds ? [openers(kinds).length, Math.min(1, kinds[1].length), Math.min(atTop, kinds[2].length)] : [2, 0, 0]
+}
+/** About how long a lesson takes: reading, its examples, and six problems on the way up. */
+export const lessonSeconds = (id: string): number => {
+  const [one, two, three] = examples(id, 2)
   return Math.min(LESSON_MOST_S, EXPLAIN_S + (one + 1) * mathSeconds(id, 1) + (two + 2) * mathSeconds(id, 2) + (three + 3) * mathSeconds(id, 3))
+}
+/** How many clean answers at the top pass a skill: two, or one where even a clean climb to two would run past the longest lesson there is. The first review comes the next day either way. */
+export const topNeeded = (id: string): number => {
+  const [one, two, three] = examples(id, 1)
+  return EXPLAIN_S + (one + 1) * mathSeconds(id, 1) + (two + 1) * mathSeconds(id, 2) + (three + CLIMB.atTop) * mathSeconds(id, 3) > LESSON_MOST_S ? 1 : CLIMB.atTop
 }
 
 /** Learned skills under the mastery bar: worth practising. */

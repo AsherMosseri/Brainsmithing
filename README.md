@@ -1,7 +1,8 @@
 # Brainsmithing
 
 A personal learning app: short daily sessions that mix quick brain games with short
-deep dives, and pick the work for you. Mental math and math came first, then English
+deep dives, and pick the work for you. Mental math came first, and math, from place value
+to a first look at calculus. Then came English
 grammar from commas to tone, reading, writing, a word of the day, spelling and a daily
 fact. Java, from a first line to whole methods and robot code, Spanish, reading in
 Spanish, Italian, both languages by ear, how computers work, money, business, everyday skills, speaking and

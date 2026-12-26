@@ -59,7 +59,7 @@ import { COURSE_KEY, isMath, MATH, mathSeconds, type Course } from '../math/cata
 import { checkBegun, extraProblem, nextQuestion, outcome, SLOW } from '../math/check.ts'
 import { climb, exampleFirst, type Rung, type Shown } from '../math/lesson.ts'
 import { alikeKey, askedKeys } from '../math/items.ts'
-import { chooseMath, dueMath, lessonSeconds, mathLessonSlots } from '../math/plan.ts'
+import { chooseMath, dueMath, lessonSeconds, mathLessonSlots, topNeeded } from '../math/plan.ts'
 import { mathById } from '../../gen/math/index.ts'
 import type { Problem as MathProblem } from '../../gen/math/types.ts'
 import { canPass, dueVocab, isPart, isVocab, known, nextWord, VOCAB } from '../words/catalog.ts'
@@ -485,7 +485,7 @@ export class MentalSession {
 
   /** Where a lesson's climb stands. */
   private climbed(L: Lesson, more: readonly Rung[] = []) {
-    return climb([...L.gate.map((x) => ({ ok: x.ok, hint: x.hint, tier: x.tier ?? 1 })), ...more], isEnglish(L.tech) ? ENGLISH_STREAK : undefined)
+    return climb([...L.gate.map((x) => ({ ok: x.ok, hint: x.hint, tier: x.tier ?? 1 })), ...more], isEnglish(L.tech) ? ENGLISH_STREAK : undefined, isMath(L.tech) ? topNeeded(L.tech) : undefined)
   }
 
   /** In a math or English lesson, the next problem on the way up, once its fixed start is done. */
@@ -494,10 +494,10 @@ export class MentalSession {
     if (!L || L.over || !mapped(L.tech) || this.block?.kind !== 'lesson') return undefined
     const next = this.climbed(L)
     if (typeof next === 'string') return undefined
-    // Out of time: it stops here and starts again another day, unless one more right answer would pass it.
+    // Out of time: it stops here and starts again another day, unless one more right answer would pass it, or an example has just been shown. The problem like that one comes first, or its working was read for nothing.
     const b = this.block
     const over = b.budgetS !== null && this.blockMs >= b.budgetS * 1000
-    if (over && this.climbed(L, [{ ok: true, hint: false, tier: next.tier }]) !== 'passed') return undefined
+    if (over && !L.then && this.climbed(L, [{ ok: true, hint: false, tier: next.tier }]) !== 'passed') return undefined
     // With no time left for an example and a problem like it, it keeps to the kinds it has shown.
     const late = b.budgetS !== null && isMath(L.tech) && this.blockMs / 1000 + mathSeconds(L.tech, next.tier) >= b.budgetS
     const kinds = late ? L.seen : L.then
