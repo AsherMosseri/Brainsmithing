@@ -1,0 +1,347 @@
+{
+  "about": "What each fact in src/gen/lectura rests on, in our own words, with the page it was read on. Questions name facts by these ids. Not part of the app, and nothing is copied from these pages.",
+  "read": "2026-12-26",
+  "facts": {
+    "cion": {
+      "says": "Spanish -ción makes nouns from verbs, and its English equivalent is -tion. Both come from Latin.",
+      "pages": [
+        "https://en.wiktionary.org/wiki/-ci%C3%B3n"
+      ]
+    },
+    "dad": {
+      "says": "Spanish -dad makes nouns from adjectives, and its English equivalent is -ity. It comes from Latin -tas, -tatem.",
+      "pages": [
+        "https://en.wiktionary.org/wiki/-dad"
+      ]
+    },
+    "actualmente": {
+      "says": "Actualmente: at the present time, nowadays.",
+      "pages": [
+        "https://dle.rae.es/actualmente"
+      ]
+    },
+    "asistir": {
+      "says": "Asistir a: to go to an event or a class, or to be present. With a person as its object it can also be to help.",
+      "pages": [
+        "https://dle.rae.es/asistir"
+      ]
+    },
+    "realizar": {
+      "says": "Realizar: to carry out a task or an action. “To realize” that something is so isn’t one of its senses.",
+      "pages": [
+        "https://dle.rae.es/realizar"
+      ]
+    },
+    "sensible": {
+      "says": "Sensible: able to feel, easily moved, or needing care. “Having good sense” isn’t one of its senses.",
+      "pages": [
+        "https://dle.rae.es/sensible"
+      ]
+    },
+    "libreria": {
+      "says": "Librería: a shop that sells books. In several countries, also a stationer’s.",
+      "pages": [
+        "https://dle.rae.es/librer%C3%ADa"
+      ]
+    },
+    "carpeta": {
+      "says": "Carpeta: a folder for papers, or on a computer. In a few countries it’s also a small mat or a cloth for a table.",
+      "pages": [
+        "https://dle.rae.es/carpeta"
+      ]
+    },
+    "exito": {
+      "says": "Éxito: a good result, or being well received.",
+      "pages": [
+        "https://dle.rae.es/%C3%A9xito"
+      ]
+    },
+    "largo": {
+      "says": "Largo: having a lot of length.",
+      "pages": [
+        "https://dle.rae.es/largo"
+      ]
+    },
+    "pariente": {
+      "says": "Pariente: someone of the same family. Meaning “parents” is out of use.",
+      "pages": [
+        "https://dle.rae.es/pariente"
+      ]
+    },
+    "lectura": {
+      "says": "Lectura: reading, or something read. A talk on a set subject is one of its narrower senses.",
+      "pages": [
+        "https://dle.rae.es/lectura"
+      ]
+    },
+    "contestar": {
+      "says": "Contestar: to answer a question, a message or a call.",
+      "pages": [
+        "https://dle.rae.es/contestar"
+      ]
+    },
+    "fabrica": {
+      "says": "Fábrica: a place where things are made with machines. Cloth isn’t one of its senses.",
+      "pages": [
+        "https://dle.rae.es/f%C3%A1brica"
+      ]
+    },
+    "soportar": {
+      "says": "Soportar: to hold up a weight, or to put up with something. Backing a person isn’t one of its senses.",
+      "pages": [
+        "https://dle.rae.es/soportar"
+      ]
+    },
+    "pretender": {
+      "says": "Pretender: to want to do or be something, or to take steps toward it. Making believe isn’t one of its senses.",
+      "pages": [
+        "https://dle.rae.es/pretender"
+      ]
+    },
+    "vaso": {
+      "says": "Vaso: a container for drinking, usually shaped like a cylinder.",
+      "pages": [
+        "https://dle.rae.es/vaso"
+      ]
+    },
+    "recordar": {
+      "says": "Recordar: to have something past in mind, to keep in mind, or to remind.",
+      "pages": [
+        "https://dle.rae.es/recordar"
+      ]
+    },
+    "campo": {
+      "says": "Campo: open land outside a town, or land for farming. A summer camp isn’t one of its senses.",
+      "pages": [
+        "https://dle.rae.es/campo"
+      ]
+    },
+    "noticia": {
+      "says": "Noticia: a piece of information, or an event made public.",
+      "pages": [
+        "https://dle.rae.es/noticia"
+      ]
+    },
+    "ropa": {
+      "says": "Ropa: clothes, and cloth things for the house.",
+      "pages": [
+        "https://dle.rae.es/ropa"
+      ]
+    },
+    "sopa": {
+      "says": "Sopa: a dish of broth with other things cooked in it.",
+      "pages": [
+        "https://dle.rae.es/sopa"
+      ]
+    },
+    "colegio": {
+      "says": "Colegio: a school for children and young people. A colegio universitario is something else.",
+      "pages": [
+        "https://dle.rae.es/colegio"
+      ]
+    },
+    "groseria": {
+      "says": "Grosería: rudeness, a lack of respect.",
+      "pages": [
+        "https://dle.rae.es/groser%C3%ADa"
+      ]
+    },
+    "introducir": {
+      "says": "Introducir: to put something into something else.",
+      "pages": [
+        "https://dle.rae.es/introducir"
+      ]
+    },
+    "ultimamente": {
+      "says": "Últimamente: recently. Also “finally,” at the end of a list.",
+      "pages": [
+        "https://dle.rae.es/%C3%BAltimamente"
+      ]
+    },
+    "sano": {
+      "says": "Sano: in good health, or good for one’s health.",
+      "pages": [
+        "https://dle.rae.es/sano"
+      ]
+    },
+    "infinitivo": {
+      "says": "In signs and instructions, an infinitive like No fumar isn’t a mistake. It gives a general rule to whoever reads it.",
+      "pages": [
+        "https://www.rae.es/espanol-al-dia/infinitivo-por-imperativo"
+      ]
+    },
+    "usted": {
+      "says": "Usted speaks to someone, and takes the verb of the third person.",
+      "pages": [
+        "https://www.rae.es/dpd/usted"
+      ]
+    },
+    "jalar": {
+      "says": "Jalar: to pull something, in everyday speech.",
+      "pages": [
+        "https://dle.rae.es/jalar"
+      ]
+    },
+    "poroto": {
+      "says": "Poroto is the word for a bean in Argentina, Bolivia, Chile, Ecuador, Paraguay, Peru and Uruguay.",
+      "pages": [
+        "https://dle.rae.es/poroto"
+      ]
+    },
+    "llave": {
+      "says": "Llave: a key, and also a thing in a pipe that opens or closes it, with grifo and canilla as other words for it.",
+      "pages": [
+        "https://dle.rae.es/llave"
+      ]
+    },
+    "camion": {
+      "says": "Camión: a truck, and in Mexico also a bus.",
+      "pages": [
+        "https://dle.rae.es/cami%C3%B3n"
+      ]
+    },
+    "receta": {
+      "says": "Receta: a doctor’s prescription, and also a note that says how to make a dish.",
+      "pages": [
+        "https://dle.rae.es/receta"
+      ]
+    },
+    "uyuni": {
+      "says": "Uyuni in Bolivia is the largest salt flat in the world, about 10,000 square kilometers. Part of it fills with water in the rainy season, and then it can look like a mirror.",
+      "pages": [
+        "https://science.nasa.gov/earth/earth-observatory/a-salt-bath-in-bolivia-149502/"
+      ]
+    },
+    "tacito": {
+      "says": "A subject can go unsaid in Spanish. The ending of the verb shows its person and number.",
+      "pages": [
+        "https://www.rae.es/gtg/sujeto-t%C3%A1cito"
+      ]
+    },
+    "sujeto": {
+      "says": "The subject agrees with the verb, and can come before or after it: Ayer no vino el cartero.",
+      "pages": [
+        "https://www.rae.es/gtg/sujeto"
+      ]
+    },
+    "atonos": {
+      "says": "Lo, la, los and las are for the direct object, and match it in gender and number. Le and les are for the indirect object, and turn into se before another of these.",
+      "pages": [
+        "https://www.rae.es/dpd/pronombres%20personales%20%C3%A1tonos"
+      ]
+    },
+    "lo": {
+      "says": "Lo can also be neuter, for a whole idea or sentence. For a man as direct object the general rule asks for lo, and le is accepted too.",
+      "pages": [
+        "https://www.rae.es/dpd/pronombres%20personales%20%C3%A1tonos",
+        "https://www.rae.es/espanol-al-dia/uso-de-los-pronombres-los-las-les-leismo-laismo-loismo"
+      ]
+    },
+    "hora": {
+      "says": "Up to the half hour the minutes are added with y. After it they’re taken from the next hour with menos, and much of Spanish America says un cuarto para las tres.",
+      "pages": [
+        "https://www.rae.es/dpd/hora"
+      ]
+    },
+    "fecha": {
+      "says": "Dates in Spanish go day, month, year. Month first is put down to English.",
+      "pages": [
+        "https://www.rae.es/dpd/fecha"
+      ]
+    },
+    "decimal": {
+      "says": "Argentina, Chile, Colombia, Ecuador, Paraguay, Peru, Spain and Uruguay write decimals with a comma. Mexico and most of Central America use a point.",
+      "pages": [
+        "https://www.rae.es/ortograf%C3%ADa/los-n%C3%BAmeros-decimales-y-el-separador-decimal"
+      ]
+    },
+    "fase": {
+      "says": "Todavía says that something goes on. Todavía no: it hasn’t happened, and is expected to. Ya: it’s so now, and a little before it wasn’t. Ya with no: it was so, and has stopped.",
+      "pages": [
+        "https://www.rae.es/gram%C3%A1tica/sintaxis/adverbios-de-aspecto-sus-relaciones-con-otras-clases-de-adverbios",
+        "https://dle.rae.es/todav%C3%ADa",
+        "https://dle.rae.es/ya"
+      ]
+    },
+    "aunque": {
+      "says": "Aunque brings in something that stands in the way and doesn’t stop what the main part says.",
+      "pages": [
+        "https://dle.rae.es/aunque"
+      ]
+    },
+    "embargo": {
+      "says": "Sin embargo: however, without that being in the way.",
+      "pages": [
+        "https://dle.rae.es/embargo"
+      ]
+    },
+    "sino": {
+      "says": "After a negative, sino puts one thing in the place of another: No lo hizo Juan, sino Pedro.",
+      "pages": [
+        "https://dle.rae.es/sino"
+      ]
+    },
+    "casi": {
+      "says": "Casi: a little less than, nearly.",
+      "pages": [
+        "https://dle.rae.es/casi"
+      ]
+    },
+    "imperfecto": {
+      "says": "The imperfect shows something as going on, without its start or its end, and also habits. The simple past shows it as complete.",
+      "pages": [
+        "https://www.rae.es/gtg/pret%C3%A9rito-imperfecto-de-indicativo"
+      ]
+    },
+    "pluscuamperfecto": {
+      "says": "Había with a participle puts something before another point in the past.",
+      "pages": [
+        "https://www.rae.es/gtg/pret%C3%A9rito-pluscuamperfecto-de-indicativo"
+      ]
+    },
+    "acabar": {
+      "says": "Acabar de with a verb: it happened a very short time ago.",
+      "pages": [
+        "https://dle.rae.es/acabar"
+      ]
+    },
+    "canal": {
+      "says": "The Panama Canal is about 80 kilometers long. Its locks lift ships 26 meters to Gatún Lake. Crossing takes 8 to 10 hours on average.",
+      "pages": [
+        "https://pancanal.com/preguntas-frecuentes/"
+      ]
+    },
+    "eria": {
+      "says": "The ending -ería names a trade, or the place where it’s done.",
+      "pages": [
+        "https://dle.rae.es/-er%C3%ADa"
+      ]
+    },
+    "monarca": {
+      "says": "Monarchs from east of the Rockies fly up to about 3,000 miles to central Mexico, and begin to arrive in early November. They rest in oyamel fir forests, in a place they have never been, and their weight can bend a branch.",
+      "pages": [
+        "https://monarchjointventure.org/Monarch-biology/Monarch-migration",
+        "https://www.fws.gov/story/monarchs-arrive-day-dead",
+        "https://www.nationalgeographic.com/travel/article/latin-america-butterfly-monarch-migration"
+      ]
+    },
+    "papa": {
+      "says": "People around Lake Titicaca began to grow potatoes about 8,000 years ago. Spanish explorers took them to Europe in the 16th century. The Andes have more than 4,000 kinds.",
+      "pages": [
+        "https://www.fao.org/newsroom/story/the-potatos-travel-through-ages-and-continents/es"
+      ]
+    },
+    "conejo": {
+      "says": "In a legend told in Mexico, Quetzalcóatl walks the earth as a man. A rabbit offers to share its grass, and then itself. The god lifts it up to the moon, where its shape stays. Told here in our own words.",
+      "pages": [
+        "https://www.mexicodesconocido.com.mx/leyenda-del-conejo-en-la-luna-quetzalcoatl.html"
+      ]
+    },
+    "ajolote": {
+      "says": "Axolotls keep their gills and young body for life, stay in water, and regrow limbs. About 50 to 1,000 adults are left in the wild, mostly in canals of Xochimilco. Drained lakes, dirty water and brought-in fish threaten them.",
+      "pages": [
+        "https://www.nhm.ac.uk/discover/axolotls-amphibians-that-never-grow-up.html"
+      ]
+    }
+  }
+}
