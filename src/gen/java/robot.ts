@@ -19,7 +19,14 @@ export const ROBOT: readonly string[] = [
 }`,
   `public interface DcMotor extends DcMotorSimple {
   enum ZeroPowerBehavior { UNKNOWN, BRAKE, FLOAT }
+  enum RunMode { RUN_WITHOUT_ENCODER, RUN_USING_ENCODER, RUN_TO_POSITION, STOP_AND_RESET_ENCODER }
   void setZeroPowerBehavior(ZeroPowerBehavior behavior);
+  void setMode(RunMode mode);
+  RunMode getMode();
+  int getCurrentPosition();
+  void setTargetPosition(int position);
+  int getTargetPosition();
+  boolean isBusy();
 }`,
   'public interface DcMotorEx extends DcMotor {\n}',
   `public interface Servo {
@@ -34,14 +41,46 @@ export const ROBOT: readonly string[] = [
   double power;
   DcMotorSimple.Direction direction = DcMotorSimple.Direction.FORWARD;
   DcMotor.ZeroPowerBehavior behavior = DcMotor.ZeroPowerBehavior.UNKNOWN;
+  DcMotor.RunMode mode = DcMotor.RunMode.RUN_WITHOUT_ENCODER;
+  double ticks;
+  int target, kept;
+  boolean aimed, counted, stuck, fresh = true;
   SimMotor(String name) { this.name = name; }
   public void setPower(double p) { power = Range.clip(p, -1.0, 1.0); Sim.changed = true; }
   public double getPower() { return power; }
   public void setDirection(DcMotorSimple.Direction d) { direction = d; Sim.changed = true; }
   public DcMotorSimple.Direction getDirection() { return direction; }
   public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior b) { behavior = b; Sim.changed = true; }
+  public void setMode(DcMotor.RunMode m) {
+    if (m == DcMotor.RunMode.RUN_TO_POSITION && !aimed) throw new IllegalStateException("TargetPositionNotSetException: set a target before RUN_TO_POSITION");
+    if (m == DcMotor.RunMode.STOP_AND_RESET_ENCODER) { ticks = 0; power = 0; }
+    mode = m;
+    counted = true;
+    Sim.changed = true;
+  }
+  public DcMotor.RunMode getMode() { return mode; }
+  public int getCurrentPosition() {
+    Sim.look();
+    counted = true;
+    // Read in bulk, it's the same number until the cache is cleared.
+    if (!Sim.manual || fresh) { kept = (int) Math.round(ticks); fresh = false; }
+    return kept;
+  }
+  public void setTargetPosition(int position) { target = position; aimed = true; counted = true; Sim.changed = true; }
+  public int getTargetPosition() { return target; }
+  public boolean isBusy() { Sim.look(); return mode == DcMotor.RunMode.RUN_TO_POSITION && Math.abs(target - ticks) > 5; }
+  boolean toPlace() { return mode == DcMotor.RunMode.RUN_TO_POSITION; }
+  /** 2000 ticks a second at full power. */
+  void turn(int time) {
+    if (power == 0 || stuck || mode == DcMotor.RunMode.STOP_AND_RESET_ENCODER) return;
+    double by = power * 2 * time;
+    if (!toPlace()) { ticks += by; return; }
+    by = Math.abs(by);
+    ticks = Math.abs(target - ticks) <= by ? target : target > ticks ? ticks + by : ticks - by;
+  }
   public String toString() {
     String s = name + " " + Sim.shown(power);
+    if (toPlace()) s = s + " to " + target;
     if (direction == DcMotorSimple.Direction.REVERSE) s = s + " (reversed)";
     if (behavior == DcMotor.ZeroPowerBehavior.BRAKE) s = s + " (brakes)";
     return s;
@@ -61,6 +100,55 @@ export const ROBOT: readonly string[] = [
     if (!set) return name + " not set";
     return name + " at " + Sim.shown(position) + (direction == Servo.Direction.REVERSE ? " (reversed)" : "");
   }
+}`,
+  `public interface DistanceSensor {
+  double distanceOutOfRange = Double.MAX_VALUE;
+  double getDistance(DistanceUnit unit);
+}`,
+  'public enum DistanceUnit { METER, CM, MM, INCH }',
+  'public enum AngleUnit { DEGREES, RADIANS }',
+  `class SimDistance implements DistanceSensor {
+  final String name;
+  SimDistance(String name) { this.name = name; }
+  public double getDistance(DistanceUnit unit) {
+    Sim.look();
+    if (Sim.gap > 200) return DistanceSensor.distanceOutOfRange;
+    switch (unit) {
+      case METER: return Sim.gap / 100;
+      case MM: return Sim.gap * 10;
+      case INCH: return Sim.gap / 2.54;
+      default: return Sim.gap;
+    }
+  }
+}`,
+  `public class RevHubOrientationOnRobot {
+  public enum LogoFacingDirection { UP, DOWN, FORWARD, BACKWARD, LEFT, RIGHT }
+  public enum UsbFacingDirection { UP, DOWN, FORWARD, BACKWARD, LEFT, RIGHT }
+  public RevHubOrientationOnRobot(LogoFacingDirection logo, UsbFacingDirection usb) { }
+}`,
+  `public interface IMU {
+  static class Parameters {
+    public Parameters(RevHubOrientationOnRobot orientation) { }
+  }
+  boolean initialize(Parameters parameters);
+  void resetYaw();
+  YawPitchRollAngles getRobotYawPitchRollAngles();
+}`,
+  `public class YawPitchRollAngles {
+  private final double yaw;
+  YawPitchRollAngles(double yaw) { this.yaw = yaw; }
+  public double getYaw(AngleUnit unit) { return unit == AngleUnit.DEGREES ? yaw : yaw * Math.PI / 180; }
+}`,
+  `class SimImu implements IMU {
+  public boolean initialize(IMU.Parameters parameters) { return true; }
+  public void resetYaw() { Sim.yaw = 0; }
+  public YawPitchRollAngles getRobotYawPitchRollAngles() { Sim.look(); return new YawPitchRollAngles(Sim.yaw); }
+}`,
+  `public class LynxModule {
+  public enum BulkCachingMode { OFF, AUTO, MANUAL }
+  LynxModule() { }
+  public void setBulkCachingMode(BulkCachingMode mode) { Sim.manual = mode == BulkCachingMode.MANUAL; }
+  public void clearBulkCache() { for (SimMotor m : Sim.motors) m.fresh = true; }
 }`,
   `public class Gamepad {
   public float left_stick_x, left_stick_y, right_stick_x, right_stick_y, left_trigger, right_trigger;
@@ -126,7 +214,14 @@ export const ROBOT: readonly string[] = [
     if (Sim.started && !Sim.late) { Sim.late = true; Sim.say("Set up after start: " + name); }
     for (SimMotor m : Sim.motors) if (m.name.equals(name) && kind.startsWith("DcMotor")) return m;
     for (SimServo s : Sim.servos) if (s.name.equals(name) && kind.equals("Servo")) return s;
+    if (kind.equals("IMU") && name.equals("imu") && Sim.imu != null) return Sim.imu;
+    for (SimDistance d : Sim.eyes) if (d.name.equals(name) && kind.equals("DistanceSensor")) return d;
     throw new IllegalArgumentException("Unable to find a hardware device with name \\"" + name + "\\" and type " + kind);
+  }
+  List<LynxModule> all(String kind) {
+    ArrayList<LynxModule> hubs = new ArrayList<>();
+    hubs.add(new LynxModule());
+    return hubs;
   }
 }`,
   `public abstract class OpMode {
@@ -180,10 +275,19 @@ export const ROBOT: readonly string[] = [
   static boolean started, fresh, changed, said, late;
   static String screen = "", last = "";
   static OpMode op;
+  static ArrayList<SimDistance> eyes = new ArrayList<>();
+  static SimImu imu;
+  static double yaw, gap;
+  static boolean manual;
 
   /** Devices by the names in the robot's configuration, and what the driver does when: "left_stick_y=-0.5", or "2.a=1" on the second gamepad. */
   public static void motor(String name) { motors.add(new SimMotor(name)); }
   public static void servo(String name) { servos.add(new SimServo(name)); }
+  /** A motor that can't turn, whatever it's told. */
+  public static void stuck(String name) { SimMotor m = new SimMotor(name); m.stuck = true; motors.add(m); }
+  /** An IMU named "imu" that starts at this heading, in degrees, and a distance sensor this many centimeters from a wall. */
+  public static void imu(double heading) { imu = new SimImu(); yaw = heading; }
+  public static void eye(String name, double cm) { eyes.add(new SimDistance(name)); gap = cm; }
   public static void at(int time, String press) { times.add(time); presses.add(press); }
 
   public static void run(OpMode it, int howLong) throws InterruptedException {
@@ -208,8 +312,13 @@ export const ROBOT: readonly string[] = [
     note();
     String end = state();
     if (!end.equals(last)) say(end + " at the end");
+    for (SimMotor m : motors) if (m.counted) say(m.name + " ended near " + near(m.ticks, 100));
+    if (imu != null) say("Heading at the end: about " + near(yaw, 5));
+    if (!eyes.isEmpty()) say("Distance at the end: about " + near(gap, 5));
     if (!said) System.out.println("Nothing moved.");
   }
+  /** Where it ended, to the nearest so much: one trip more round a loop is no mistake. */
+  static int near(double v, int by) { return (int) Math.round(v / by) * by; }
   static void say(String s) { System.out.println(s); said = true; }
   static void begin() {
     if (started) return;
@@ -252,9 +361,26 @@ export const ROBOT: readonly string[] = [
       String now = state();
       if (!now.equals(last)) { note(); last = now; since = ms; }
     }
+    move(time);
     ms += time;
     looks = 0;
     press();
+  }
+  /** What the motors did in that time: each turned, and the two drive motors moved the robot. */
+  static void move(int time) {
+    double left = 0, right = 0;
+    for (SimMotor m : motors) {
+      double was = m.ticks;
+      m.turn(time);
+      if (m.name.equals("left_drive")) left = m.ticks - was;
+      if (m.name.equals("right_drive")) right = m.ticks - was;
+    }
+    if (left == 0 && right == 0) return;
+    // At full power, 180 degrees or 100 cm in a second.
+    yaw += (right - left) * 0.045;
+    if (yaw > 180) yaw -= 360;
+    if (yaw < -180) yaw += 360;
+    gap = Math.max(0, gap - (left + right) * 0.025);
   }
   static void press() {
     while (at < times.size() && times.get(at) <= ms - zero) {
@@ -290,4 +416,4 @@ export const ROBOT_JAVA: readonly string[] = [
   'public @interface Autonomous { String name() default ""; String group() default ""; String preselectTeleOp() default ""; }',
   'public @interface Disabled { }',
 ]
-export const GET_JAVA = '@SuppressWarnings("unchecked") public <T> T get(Class<? extends T> kind, String name) { return (T) find(kind.getSimpleName(), name); }'
+export const GET_JAVA = '@SuppressWarnings("unchecked") public <T> T get(Class<? extends T> kind, String name) { return (T) find(kind.getSimpleName(), name); } @SuppressWarnings({"unchecked", "rawtypes"}) public <T> List<T> getAll(Class<? extends T> kind) { return (List<T>) (List) all(kind.getSimpleName()); }'

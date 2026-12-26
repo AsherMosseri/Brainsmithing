@@ -26,6 +26,8 @@ export interface Truth {
   /** Never ends, or grows without end, so real Java isn't asked to run it. */
   endless: number
   differences: Difference[]
+  /** What the compiler said first about each one turned down: "3 incompatible types: …". */
+  why: Map<Prog, string>
 }
 
 /**
@@ -65,7 +67,7 @@ export function truth(progs: readonly Prog[], app: typeof appSays = appSays): Tr
     const text = [...[...ROBOT.map((s) => s.replace('  Object find(', `  ${GET_JAVA}\n  Object find(`)), ...ROBOT_JAVA].map((s, i) => `@@ robot${i} 0 0 0\n${s}`), ...asked.map(({ p, app, id }) => `@@ ${id} ${p.robot ? 1 : 0} ${p.cases} ${app.ok ? 1 : 0}\n${p.src}`)].join('\n')
     writeFileSync(join(dir, 'in.txt'), text)
     const java = execFileSync(`${JAVA}java`, ['-Xshare:auto', join(import.meta.dirname, 'Truth.java'), join(dir, 'in.txt'), join(dir, 'out.txt')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).trim()
-    const lines = readFileSync(join(dir, 'out.txt'), 'utf8').split('\n'), differences: Difference[] = []
+    const lines = readFileSync(join(dir, 'out.txt'), 'utf8').split('\n'), differences: Difference[] = [], turnedDown = new Map<Prog, string>()
     let at = 0, accepted = 0, rejected = 0, runs = 0
     for (const { p, app, id } of asked) {
       const [got, verdict, ...why] = lines[at++].split(' ')
@@ -74,12 +76,13 @@ export function truth(progs: readonly Prog[], app: typeof appSays = appSays): Tr
       if (ok) accepted++; else rejected++
       const ran = ok ? Array.from({ length: p.cases }, () => { const [b, ...err] = lines[at++].split(' '); return { out: settle(Buffer.from(b, 'base64').toString('utf8')), err: err.join(' ') } }) : []
       if (ok !== app.ok) { differences.push({ prog: p, app: app.ok ? 'accepts it' : `turns it down: ${app.why}`, java: ok ? 'accepts it' : `turns it down: ${why.join(' ')}` }); continue }
+      if (!ok) turnedDown.set(p, why.join(' '))
       if (!app.ok) continue
       runs += ran.length
       const i = ran.findIndex((r, k) => r.out !== app.ran[k].out || r.err !== app.ran[k].err)
       if (i >= 0) differences.push({ prog: p, app: `case ${i}: ${JSON.stringify(app.ran[i])}`, java: `case ${i}: ${JSON.stringify(ran[i])}` })
     }
-    return { java, programs: progs.length, accepted, rejected, runs, beyond: said.filter((s) => s === null).length, endless: said.filter((s) => s === 'endless').length, differences }
+    return { java, programs: progs.length, accepted, rejected, runs, beyond: said.filter((s) => s === null).length, endless: said.filter((s) => s === 'endless').length, differences, why: turnedDown }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

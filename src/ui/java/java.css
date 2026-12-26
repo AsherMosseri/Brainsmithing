@@ -44,3 +44,7 @@
 /* What it did. */
 .jv-out { padding-left: 12px; border-left: 2px solid var(--line); font-family: var(--mono); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (forced-colors: active) { .jv-marked { border-left: 3px solid; } }
+/* Several lines to write: the box takes the whole width, since a phone's is short enough. */
+.jv-code li.jv-body { display: block; padding: 4px 8px; }
+.jv-body .jv-long { white-space: pre-wrap; }
+.jv-lines { display: block; font-family: var(--mono); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }

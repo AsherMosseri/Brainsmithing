@@ -9,6 +9,22 @@ export const indentOf = (line: string): number => /^ */.exec(line)![0].length
 export type Field = HTMLInputElement | HTMLTextAreaElement
 const isField = (x: Element | null): x is Field => x instanceof HTMLInputElement || x instanceof HTMLTextAreaElement
 
+/** The class of a box for several lines of code (ui/java/CodeBox.tsx). */
+export const LONG = 'jv-long'
+/** Two steps in, taken back when a } is typed at the start of a line: from where to where it goes. Null where there's nothing to take back. */
+export function closing(value: string, at: number): [number, number] | null {
+  const from = value.lastIndexOf('\n', at - 1) + 1, before = value.slice(from, at)
+  return /^ {2,}$/.test(before) ? [at - 2, at] : null
+}
+/** Brings the box into view, or where the cursor is in one that's taller than the room there is. */
+export function bringIn(el: Element): void {
+  const room = el.closest('.jv-scroll')
+  if (!room || !(el instanceof HTMLTextAreaElement) || el.offsetHeight <= room.clientHeight - 24) { el.scrollIntoView({ block: 'nearest' }); return }
+  const upTo = el.value.slice(0, el.selectionEnd).split('\n').length / el.value.split('\n').length
+  const line = el.getBoundingClientRect().top + upTo * el.offsetHeight, { top, bottom } = room.getBoundingClientRect()
+  if (line > bottom - 12) room.scrollTop += line - bottom + 12
+  else if (line - 48 < top) room.scrollTop -= top - line + 48
+}
 /** Types into the box with focus as the keyboard would, so React hears of it, and undo takes it back. */
 export function typeInto(el: Field, text: string): void {
   const was = el.value
@@ -39,8 +55,10 @@ export function useField(within: RefObject<HTMLElement | null>) {
         el.focus({ preventScroll: true })
         if (!used) el.setSelectionRange(el.value.length, el.value.length)
       }
+      const back = text === '}' && el.classList.contains(LONG) && el.selectionStart === el.selectionEnd ? closing(el.value, el.selectionStart ?? 0) : null
+      if (back) el.setSelectionRange(...back)
       typeInto(el, text)
-      el.scrollIntoView({ block: 'nearest' })
+      bringIn(el)
       return true
     },
   }

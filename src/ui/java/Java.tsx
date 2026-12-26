@@ -31,6 +31,7 @@ function Example({ skill }: { skill: Skill }) {
       {x.given && (x.level ?? 'body') === 'body' && <p className="jv-given">Already there: <code>{x.given}</code></p>}
       <Lines label="An example" code={x.code.split('\n')} notes={x.notes} />
       {x.beside && <><p className="skill">Another class it uses</p><Lines label="Another class it uses" code={x.beside.split('\n')} /></>}
+      {x.parts?.map((c) => <div key={c.title}><p className="skill">{c.title}</p><Lines label={c.title} code={c.code.split('\n')} /></div>)}
       {usedBy(x).length > 0 && <><p className="skill">Some code that uses it</p><Lines label="Some code that uses it" code={usedBy(x)} /></>}
       <div className="jv-runs">
         {runs.filter((r) => r.lines.length).map((r, i) => <div key={i}><p className="jv-label">{r.given ? `With ${r.given}` : usedBy(x).length ? 'It prints' : 'When it runs'}</p><p className="jv-out">{r.lines.join('\n')}</p></div>)}

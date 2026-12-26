@@ -16,7 +16,7 @@ import { Head } from '../play/kit.tsx'
 import { Hint } from '../Session.tsx'
 import { watchAway } from '../timing.ts'
 import { useRoom } from '../useRoom.ts'
-import { useField } from './field.ts'
+import { bringIn, useField } from './field.ts'
 import { KeyRow, type Key } from './Keys.tsx'
 
 export interface QuestionProps<K extends string, A> {
@@ -45,11 +45,13 @@ interface Parts<K extends string, S extends Skilled, P, A extends object> extend
   /** What the hint at `i` of `n` is called. */
   hintName: (i: number, n: number) => string
   keys: { label: string; keys: readonly Key[] } | null
+  /** The key that checks, where Enter has another use in the box. */
+  checks?: string
   /** A key the question itself has a use for. */
   onKey?: (key: string, f: Fill<A>) => boolean
 }
 
-export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, onKey }: Parts<K, S, P, A>) {
+export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, checks = 'Enter', onKey }: Parts<K, S, P, A>) {
   const p = sit.problemNow(s), { now } = s, over = now.done !== null, waiting = isWaiting(s), aside = now.done === 'aside', [place, of] = placeOf(s)
   const screen = useRef<HTMLDivElement>(null), scroll = useRef<HTMLElement>(null), head = useRef<HTMLHeadingElement>(null), go = useRef<HTMLButtonElement>(null), said = useRef<HTMLDivElement>(null), hinted = useRef<HTMLDivElement>(null), same = useRef<HTMLParagraphElement>(null)
   const room = useRoom(screen)
@@ -59,7 +61,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
   useEffect(() => watchAway(window, document, () => { away.current = true }), [])
   // The keyboard coming up, or growing a row of words, can cover the box it came up for: whenever what's visible changes, the box is brought back into it. After useRoom, which fits the screen to it first.
   useLayoutEffect(() => {
-    const see = () => { const el = document.activeElement; if (el?.classList.contains('jv-blank')) el.scrollIntoView({ block: 'nearest' }) }
+    const see = () => { const el = document.activeElement; if (el?.classList.contains('jv-blank')) bringIn(el) }
     const both = () => { see(); requestAnimationFrame(see) }
     see()
     const vv = window.visualViewport
@@ -147,7 +149,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
           <button type="button" className="secondary" onClick={() => settle(sit.own(s, false, took()))}>No, I missed it</button>
         </div>
       ) : <div className="actionbar jv-bar">
-        <button ref={go} type="button" className="primary" disabled={!over && !can} onMouseDown={(e) => { if (!over) e.preventDefault() }} onClick={(e) => { if (!over) tryIt(); else if (e.detail < 2) onNext() }}>{over ? (sit.lastOne(s) ? 'Finish' : 'Next') : 'Check'}<Hint k="Enter" /></button>
+        <button ref={go} type="button" className="primary" disabled={!over && !can} onMouseDown={(e) => { if (!over) e.preventDefault() }} onClick={(e) => { if (!over) tryIt(); else if (e.detail < 2) onNext() }}>{over ? (sit.lastOne(s) ? 'Finish' : 'Next') : 'Check'}<Hint k={over ? 'Enter' : checks} /></button>
       </div>}
     </div>
   )

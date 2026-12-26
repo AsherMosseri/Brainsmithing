@@ -2,23 +2,24 @@
 // key works, the bug doesn't, and no two problems are the same one.
 
 import { describe, expect, it } from 'vitest'
-import { hints, judge, wanted } from './judge.ts'
+import { CODE, hints, judge, wanted } from './judge.ts'
 import { kindsOf, problem, shows, SKILLS, UNITS } from './index.ts'
 import type { Skill } from './kit.ts'
-import { filled, keyAnswer, textOf, type Problem } from './program.ts'
+import { filled, isLong, keyAnswer, textOf, type Problem } from './program.ts'
 
 const SEEDS = 24
-const all = (s: Skill): Problem[] => kindsOf(s).flatMap((k) => Array.from({ length: SEEDS }, (_, i) => problem(s.id, k, i)))
+const made = new Map<string, Problem[]>()
+const all = (s: Skill): Problem[] => { let ps = made.get(s.id); if (!ps) made.set(s.id, ps = kindsOf(s).flatMap((k) => Array.from({ length: SEEDS }, (_, i) => problem(s.id, k, i)))); return ps }
 const wordsIn = (s: Skill): string[] => [s.title, s.idea, s.hint, ...s.example.notes]
 /** The marks of a machine, a cheer, or a slip of the keyboard. */
 const OFF = /—|(?<=\w)!(?=\s|$)|\bgreat (job|work)|\bawesome|\bwell done|\bdelve|\bsimply\b|\bjust remember\b| {2}|\p{Extended_Pictographic}/iu
 
 describe('the units', () => {
-  it('has 11 units and 50 skills, each under its own name', () => {
-    expect(UNITS).toHaveLength(11)
-    expect(SKILLS).toHaveLength(50)
-    expect(new Set(SKILLS.map((s) => s.id)).size).toBe(50)
-    expect(new Set(SKILLS.map((s) => s.title)).size).toBe(50)
+  it('has 16 units and 79 skills, each under its own name', () => {
+    expect(UNITS).toHaveLength(16)
+    expect(SKILLS).toHaveLength(79)
+    expect(new Set(SKILLS.map((s) => s.id)).size).toBe(79)
+    expect(new Set(SKILLS.map((s) => s.title)).size).toBe(79)
     for (const s of SKILLS) expect(s.id).toMatch(/^cs\.java\.[a-z-]+$/)
   })
 })
@@ -32,12 +33,12 @@ describe('code words in a sentence', () => {
     }
     expect(marked).toBeGreaterThan(3000)
     expect(problem('cs.java.variable', 'write', 0).asks).toMatch(/^Write one line that makes an `int` named `\w+`, for /)
-  })
+  }, 60_000)
 })
 
 describe('nothing is used before it’s taught', () => {
   /** All the code a skill shows, its answers filled in. */
-  const code = new Map(SKILLS.map((s) => [s.id.slice(8), [`${s.example.code}\n${s.example.beside ?? ''}`, ...all(s).map((p) => `${filled(p, keyAnswer(p)).join('\n')}\n${p.draft.beside ?? ''}`)]]))
+  const code = new Map(SKILLS.map((s) => [s.id.slice(8), [`${s.example.code}\n${s.example.beside ?? ''}`, ...all(s).map((p) => `${filled(p, keyAnswer(p)).join('\n')}\n${p.draft.beside ?? ''}\n${(p.draft.parts ?? []).map((x) => x.code).join('\n')}`)]]))
   const order = SKILLS.map((s) => s.id.slice(8))
   // Each thing, the lesson that brings it in, and any earlier one that explains it on the spot.
   const FIRST: [string, RegExp, string, string[]?][] = [
@@ -54,8 +55,18 @@ describe('nothing is used before it’s taught', () => {
     for (const [id, all] of code) for (const c of all) for (const l of c.split('\n')) if (/^\s*(\} )?(if|else|for|while)\b/.test(l)) expect(l, id).toMatch(/\{|^\s*\} while/)
   })
   it('no robot lift or arm is run with nothing to stop it: the motors turn wheels, an intake or a roller', () => {
-    for (const s of UNITS.at(-1)!.skills) for (const c of code.get(s.id.slice(8))!) expect(c, s.id).not.toMatch(/\b(lift|arm)\w*\.setPower/)
-  })
+    let lifts = 0
+    for (const u of UNITS.slice(10)) for (const s of u.skills) for (const c of [s.example, ...all(s).map((p) => ({ ...p.draft, code: filled(p, keyAnswer(p)).join('\n') }))]) {
+      const seen = `${c.code}\n${c.beside ?? ''}`, whole = [...(c.inside ?? []), seen, c.run].join('\n')
+      if (!/\b(lift|arm)\w*\.(setPower|setTarget)/.test(whole)) continue
+      // The one lesson with a lift: it goes to a place inside its limits, and has a time limit.
+      lifts++
+      expect(s.id).toBe('cs.java.safe-lift')
+      expect(whole).toMatch(/Range\.clip\(ticks, 0, /); expect(whole).toMatch(/RUN_TO_POSITION/); expect(whole).toMatch(/lift\.isBusy\(\) && timer\.seconds\(\) < \d/); expect(whole).toMatch(/lift\.setPower\(0\)/)
+      for (const [, p] of whole.matchAll(/lift\.setPower\(([\d.]+)\)/g)) expect(Number(p)).toBeLessThanOrEqual(0.5)
+    }
+    expect(lifts).toBeGreaterThan(80)
+  }, 60_000)
   it('says what the first printing line does, where it first shows', () => {
     expect(wordsIn(SKILLS[0]).join(' ')).toMatch(/println/)
   })
@@ -65,7 +76,8 @@ for (const u of UNITS) {
   describe(u.title, () => {
     for (const s of u.skills) {
       it(`${s.id}: a short idea, and an example with a note for each line, that runs`, () => {
-        expect(s.idea.split(/\s+/).length).toBeLessThanOrEqual(80)
+        // Sixty words is as much as one look takes in. The first eleven units came before that was settled.
+        expect(s.idea.split(/\s+/).length).toBeLessThanOrEqual(UNITS.indexOf(u) < 11 ? 80 : 60)
         expect(s.hint.split(/\s+/).length).toBeLessThanOrEqual(30)
         expect(s.example.notes).toHaveLength(s.example.code.split('\n').length)
         expect(s.example.notes.filter(Boolean).length).toBeGreaterThan(0)
@@ -97,7 +109,17 @@ for (const u of UNITS) {
           if (p.kind === 'blank' || p.kind === 'write') expect(p.key.length, where).toBeGreaterThan(0)
           // Three hints at most, and none is the answer itself.
           const hs = hints(p, s.hint)
-          expect(hs.length, where).toBeGreaterThanOrEqual(2); expect(hs.length, where).toBeLessThanOrEqual(3)
+          if (isLong(p)) {
+            // Several lines: the way through, one run, and then the lines one by one, all but the last that says something.
+            const lines = p.key[0].split('\n').filter((l) => l.trim() !== '}')
+            expect(p.key, where).toHaveLength(1); expect(lines.length, where).toBeGreaterThanOrEqual(2); expect(p.key[0].split('\n').length, where).toBeLessThanOrEqual(10)
+            expect(p.draft.plan?.length ?? 0, where).toBeGreaterThanOrEqual(2)
+            for (const x of p.draft.plan!) { expect(x, where).not.toMatch(OFF); expect(x, where).not.toContain('`') }
+            expect(hs.filter((h) => h[0].startsWith(CODE)), where).toHaveLength(lines.length - 1)
+            expect(hs.slice(-lines.length + 1).join('\n'), where).not.toContain(p.key[0])
+            // The last line may be one that's there twice, as a return of 0 can be.
+            expect(hs.at(-1)!.join('\n').trim(), where).not.toBe(lines.at(-1)!.trim())
+          } else { expect(hs.length, where).toBeGreaterThanOrEqual(2); expect(hs.length, where).toBeLessThanOrEqual(3) }
           if (p.kind === 'write') for (const h of [hs[0], hs.at(-1)!]) expect(h.join('\n'), where).not.toContain(p.key[0])
           if (p.kind === 'fix') expect(hs.at(-1)!.join('\n'), where).not.toContain(p.bug!.right.trim())
           for (const row of p.lines) expect(textOf(row).length, where).toBeLessThanOrEqual(90)

@@ -4,16 +4,22 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { answerText } from '../../gen/java/index.ts'
+import { CODE } from '../../gen/java/judge.ts'
 import type { Kind } from '../../gen/java/kit.ts'
-import { filled, inputs, keyAnswer, textOf, usedBy, type Answer, type Piece, type Problem } from '../../gen/java/program.ts'
+import { filled, inputs, isLong, keyAnswer, textOf, usedBy, type Answer, type Piece, type Problem } from '../../gen/java/program.ts'
 import { javaSittings, problemNow, type Sitting } from '../../subjects/java/sitting.ts'
 import { Arrow } from '../icons.tsx'
 import type { Key } from '../lessons/Keys.tsx'
 import { QuestionFrame, RightNow, type Fill, type QuestionProps } from '../lessons/Question.tsx'
 import { Blank, Colored, Line, LineBox, Lines, Marked } from './Code.tsx'
+import { CodeBox, CHECK_KEY } from './CodeBox.tsx'
 import { indentOf } from '../lessons/field.ts'
 
 const HINTS = ['The idea', 'One run, a step at a time', 'Where to look']
+/** For several lines: the way through, one run, then the lines one by one. */
+const longHint = (i: number, runs: boolean) => (i === 0 ? 'One way to go about it' : i === 1 && runs ? HINTS[1] : i === (runs ? 2 : 1) ? 'The first line' : 'And then')
+/** A hint's own words, or a line of code in it. */
+const hinted = (x: string) => (x.startsWith(CODE) ? <code className="jv-lines"><Colored>{x.slice(1)}</Colored></code> : x)
 /** The signs Java needs, which a phone's keyboard keeps two taps away. */
 const KEYS: readonly Key[] = [
   [';', 'semicolon'], ['(', 'open parenthesis'], [')', 'close parenthesis'], ['{', 'open brace'], ['}', 'close brace'], ['"', 'quotation mark'], ['.', 'period'], ['=', 'equals'],
@@ -23,15 +29,19 @@ const KEYS: readonly Key[] = [
 
 export function Question(props: QuestionProps<Kind, Answer>) {
   const { s } = props, p = problemNow(s), { given } = p.draft
+  const long = isLong(p)
   const used = s.now.said?.say.some((x) => x.startsWith('Wanted: ')) ? usedBy(p.draft) : []
   return (
     <QuestionFrame {...props} sit={javaSittings} ask={<Marked>{p.asks}</Marked>} strange="This page can’t read that."
-      keys={{ label: 'Signs to type', keys: KEYS }} hintName={(i, n) => (n === 3 ? HINTS[i] : i ? HINTS[2] : HINTS[0])}
+      keys={{ label: 'Signs to type', keys: KEYS }} text={hinted} checks={long ? CHECK_KEY : undefined}
+      hintName={(i, n) => (long ? longHint(i, !javaSittings.hintsNow(s)[1]?.[0].startsWith(CODE)) : n === 3 ? HINTS[i] : i ? HINTS[2] : HINTS[0])}
       before={used.length > 0 && <Used code={used} />} end={<Over p={p} s={s} />}
       body={(f) => (
         <>
+          {p.draft.told && <div className="jv-beside"><p className="skill">{p.draft.toldBy ?? 'What Java said'}</p><p className="jv-out">{p.draft.told}</p></div>}
           {given && (p.draft.level ?? 'body') === 'body' && <p className="jv-given">Already there: <code><Colored>{given}</Colored></code></p>}
           <CodeToFill key={`${p.skill}${p.kind}${p.seed}`} p={p} {...f} />
+          {p.draft.parts?.map((x) => <div key={x.title} className="jv-beside"><p className="skill">{x.title}</p><Lines label={x.title} code={x.code.split('\n')} /></div>)}
           {p.draft.beside && <div className="jv-beside"><p className="skill">Another class, already written</p><Lines label="Another class" code={p.draft.beside.split('\n')} /></div>}
         </>
       )} />
@@ -41,12 +51,12 @@ export function Question(props: QuestionProps<Kind, Answer>) {
 /** Right, or one answer that works, and why. */
 function Over({ p, s }: { p: Problem; s: Sitting }) {
   const { now } = s, right = now.done === 'right', key = keyAnswer(p)
-  const marked = new Set(p.kind === 'fix' ? [p.bug!.line] : p.lines.flatMap((row, i) => (row.some((x) => typeof x !== 'string') ? [i] : [])))
+  const all = filled(p, key), marked = new Set(p.kind === 'fix' ? [p.bug!.line] : p.lines.flatMap((row, i) => (row.some((x) => typeof x !== 'string') ? all[i].split('\n').map((_, n) => i + n) : [])))
   return (
     <>
       <RightNow now={now} />
       {right && p.kind !== 'says' && <Checked p={p} printed={now.printed} />}
-      {!right && (p.kind === 'says' ? <><p className="jv-label">It prints</p><p className="jv-out">{answerText(p)}</p></> : <><p className="jv-label">One that works</p><Lines label="One that works" code={filled(p, key)} marked={marked} /></>)}
+      {!right && (p.kind === 'says' ? <><p className="jv-label">It prints</p><p className="jv-out">{answerText(p)}</p></> : <><p className="jv-label">One that works</p><Lines label="One that works" code={all.flatMap((x) => x.split('\n'))} marked={marked} /></>)}
       {p.draft.why && <p className="slip">{p.draft.why}</p>}
     </>
   )
@@ -79,6 +89,20 @@ function CodeToFill({ p, a, over, type, onEnter }: Fills) {
   }
   if (p.kind === 'fix') return <Fix p={p} a={a} over={over} type={type} onEnter={onEnter} />
   if (p.kind === 'order') return <Order p={p} a={a} over={over} type={type} onEnter={onEnter} />
+  // Below a box of several lines, the numbers go on from however many there are.
+  const more = a.typed[0]?.split('\n').length ?? 1, at = isLong(p) ? p.lines.findIndex((row) => row.some((x) => typeof x !== 'string')) : p.lines.length
+  if (isLong(p)) {
+    return (
+      <>
+        <ol className="jv-code" aria-label="The code">
+          {p.lines.map((row, i) => (i === at
+            ? <li key={i} className="jv-body"><CodeBox label={`Your lines, from line ${at + 1} on`} value={a.typed[0]} rows={Math.max(3, p.key[0].split('\n').length)} readOnly={over} onChange={(v) => type({ typed: [v] })} onCheck={onEnter} /></li>
+            : <Row key={i} n={i < at ? i + 1 : i + more} row={row} a={a} over={over} type={type} onEnter={onEnter} />))}
+        </ol>
+        {!over && <p className="jv-given">Enter starts a new line. How far in a line starts makes no difference to Java.</p>}
+      </>
+    )
+  }
   return <ol className="jv-code" aria-label="The code">{p.lines.map((row, i) => <Row key={i} n={i + 1} row={row} a={a} over={over} type={type} onEnter={onEnter} />)}</ol>
 }
 

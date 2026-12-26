@@ -6,7 +6,7 @@ import type { Typed } from './typed.ts'
 import { say as sayType } from './typed.ts'
 import { JavaError, KEYWORDS, lex, straighten, type Tok } from './lex.ts'
 import { LIB } from './lib.ts'
-import { inputs, keyAnswer, programOf, type Answer, type Problem } from './program.ts'
+import { inputs, isLong, keyAnswer, programOf, type Answer, type Problem } from './program.ts'
 import { read } from './read.ts'
 import { run, type Ran } from './run.ts'
 
@@ -49,6 +49,7 @@ export function judge(p: Problem, raw: Answer): Verdict {
   const { v, stopped } = attempt(p, a)
   if (!stopped) return v
   const small = capital(p, a)
+  if (isLong(p)) { const off = unpaired(p, a.typed.join('\n')); if (off) return off }
   if (small) return { v: 'slip', say: [`Java writes ${small} in small letters.`] }
   // The { at the end of a line, left out: said for what it is, not as whatever the lines below make of it.
   const open = opened(p, a)
@@ -59,13 +60,38 @@ export function judge(p: Problem, raw: Answer): Verdict {
   return v
 }
 
+/** Several lines, where a { or a } has no partner, or the line above the box was typed again: said for what it is, since Java's own complaint lands somewhere else. */
+function unpaired(p: Problem, typed: string): Verdict | null {
+  let toks: Tok[]
+  try { toks = lex(typed) } catch { return null }
+  const lineAt = (pos: number) => typed.slice(0, pos).split('\n').length, quoted = (pos: number) => `“${cut(typed.split('\n')[lineAt(pos) - 1].trim(), 40)}”`
+  const head = /(\w+)\([^()]*\) \{$/.exec(String(p.lines[p.lines.findIndex((row) => row.some((x) => typeof x !== 'string')) - 1]?.[0] ?? ''))
+  if (head && /^(public|private|static)$/.test(toks[0]?.v ?? '') && toks.slice(0, 8).some((t) => t.v === head[1])) return { v: 'slip', say: [`The first line of ${head[1]} is there already, and so is its last }. Type only what goes between them.`] }
+  const open: number[] = []
+  for (const t of toks) {
+    if (t.k !== 'op') continue
+    if (t.v === '{') open.push(t.pos)
+    else if (t.v === '}' && open.pop() === undefined) return { v: 'slip', say: ['There’s one } too many. The } that ends the method is there already, under the box.'] }
+  }
+  return open.length ? { v: 'slip', say: [`The { on ${quoted(open.at(-1)!)} never closes. ${open.length > 1 ? `${open.length} are` : 'One } is'} missing.`] } : null
+}
+
 /** One go at it. `stopped`: Java wouldn't have it, so it never ran. */
 function attempt(p: Problem, a: Answer): { v: Verdict; stopped?: true } {
   const w = programOf(p, a)
   /** The visible line a place is on, from 1, or null when it's out of sight. */
   const lineOf = (pos: number): number | null => (pos < w.from || pos > w.to ? null : w.src.slice(w.from, pos).split('\n').length)
-  const at = (pos: number, say: string) => { const n = lineOf(pos); return n === null ? `The rest of the program, which isn’t shown, needs what this makes, and Java stops there. ${say}` : `Line ${n}: ${say}` }
-  const mine = (n: number): boolean => (p.kind === 'fix' ? n - 1 === a.edit?.line || n - 1 === p.bug!.line : (p.lines[p.kind === 'order' ? (a.order ?? p.start)[n - 1] : n - 1] ?? []).some((x) => typeof x !== 'string'))
+  const long = isLong(p)
+  /** A line by its number, and by its own words where several were typed and none has its number beside it. */
+  const named = (n: number): string => { const text = long ? w.src.slice(w.from, w.to).split('\n')[n - 1].trim() : ''; return text && text !== '}' ? `Line ${n}, “${cut(text, 40)}”` : `Line ${n}` }
+  const at = (pos: number, say: string) => { const n = lineOf(pos); return n === null ? `The rest of the program, which isn’t shown, needs what this makes, and Java stops there. ${say}` : `${named(n)}: ${say}` }
+  const mine = (n: number): boolean => {
+    if (p.kind === 'fix') return n - 1 === a.edit?.line || n - 1 === p.bug!.line
+    // An answer of several lines moves the ones below it down.
+    let row = n - 1
+    if (long) { const at = p.lines.findIndex((r) => r.some((x) => typeof x !== 'string')), more = a.typed[0].split('\n').length - 1; row = row < at ? row : Math.max(at, row - more) }
+    return (p.lines[p.kind === 'order' ? (a.order ?? p.start)[row] : row] ?? []).some((x) => typeof x !== 'string')
+  }
   let t: Typed, ran: Ran[] = [], off = -1
   const want = wanted(p)
   try {
@@ -116,6 +142,8 @@ function opened(p: Problem, a: Answer): Answer | null {
   return p.key.some((k, i) => needs(k, a.typed[i] ?? '')) ? { ...a, typed: a.typed.map((x, i) => (needs(p.key[i], x) ? `${x.replace(/;?\s*$/, '')} {` : x)) } : null
 }
 
+/** An error by its name. The SDK's own errors are said by theirs, which stands before the made-up robot's message. */
+const errName = (e: NonNullable<Ran['err']>): string => { const own = /^(\w+Exception): (.*)$/.exec(e.msg ?? ''); return own ? `${own[1]} (${own[2]})` : `${e.name}${e.msg ? ` (${e.msg})` : ''}` }
 const NUMBER = /-?\d+(?:\.\d+)?(?:E-?\d+)?/g
 /** Two numbers with a point that are the same but for the last digits, which depend on how a sum was put. */
 const close = (x: string, y: string): boolean => x === y || (x.includes('.') && y.includes('.') && Math.abs(Number(x) - Number(y)) <= 1e-6 * Math.max(1, Math.abs(Number(x))))
@@ -133,7 +161,7 @@ const article = (t: string) => (/^[aeiou]/i.test(t) ? `an ${t}` : `a ${t}`)
 function told(p: Problem, got: Ran, want: Ran, i: number, at: (pos: number, say: string) => string): string[] {
   const given = inputs(p.draft, i), withs = given ? `With ${given}: ` : '', say: string[] = []
   if (got.endless !== undefined) say.push(`${withs || ''}${given ? 'it' : 'It'} goes on and on, so it was stopped.`)
-  else if (got.err && got.err.name !== want.err?.name) say.push(got.err.name === 'missing' ? 'A { or a } is off, and the program came apart.' : `${withs}${given ? 'it' : 'It'} stops with ${got.err.name}${got.err.msg ? ` (${got.err.msg})` : ''}.`, ...(got.err.name === 'missing' ? [] : [at(got.err.p, /^Unable to find/.test(got.err.msg ?? '') ? 'The robot’s configuration has no such device by that name.' : MEANS[got.err.name] ?? 'That’s where it stopped.')]))
+  else if (got.err && got.err.name !== want.err?.name) say.push(got.err.name === 'missing' ? 'A { or a } is off, and the program came apart.' : `${withs}${given ? 'it' : 'It'} stops with ${errName(got.err)}.`, ...(got.err.name === 'missing' ? [] : [at(got.err.p, /^Unable to find/.test(got.err.msg ?? '') ? 'The robot’s configuration has no such device by that name.' : /^TargetPosition/.test(got.err.msg ?? '') ? 'setTargetPosition goes before the mode.' : MEANS[got.err.name] ?? 'That’s where it stopped.')]))
   else if (want.err && !got.err) say.push(`${withs}${given ? 'it' : 'It'} should have stopped with ${want.err.name}, and it went on.`)
   const out = tidied(got.out, want.out), a = outText(want.out), b = got.endless === undefined ? outText(out) : cut(outText(out), 40)
   if (a !== b) say.push(...(given && !say.length ? [`With ${given}:`] : []), `Wanted: ${a || 'nothing printed'}`, ...(b || got.endless === undefined ? [`Yours: ${b || 'nothing printed'}`] : []))
@@ -172,14 +200,27 @@ export function trace(p: Problem, most = 6): string[] {
   const r = run(read(w.src, p.draft.robot), 'Main', 'case0', (name, value, pos) => {
     if (pos < w.from || pos > w.to || steps.length > most || p.draft.robot) return
     const line = w.src.slice(w.from, pos).split('\n').length
-    steps.push(`${p.kind === 'order' ? '' : `Line ${line}: `}${name} becomes ${value === '' ? 'empty text' : value}`)
+    steps.push(`${p.kind === 'order' || isLong(p) ? '' : `Line ${line}: `}${name} becomes ${value === '' ? 'empty text' : value}`)
   })
   const shown = steps.slice(0, most), more = steps.length > most
   const last = p.kind === 'says' ? [] : [r.err ? `It stops with ${r.err.name}.` : `At the end it prints: ${outText(r.out) || 'nothing'}`]
   return [...(given ? [`Say ${given}.`] : []), ...shown.map((s) => `${s}.`), ...(more ? ['And so on.'] : []), ...last]
 }
+/** Before a hint that's code. */
+export const CODE = '\u0001'
+/** Lines of code one at a time, each with the } that come straight after it. */
+function byLine(code: string): string[] {
+  const out: string[] = []
+  for (const l of code.split('\n')) if (/^\s*\}\s*$/.test(l) && out.length) out[out.length - 1] += `\n${l}`; else out.push(l)
+  return out
+}
 /** The three hints, each a step nearer. */
 export function hints(p: Problem, idea: string): string[][] {
+  if (isLong(p)) {
+    // The way through, then one run, then the lines one at a time. The last that says anything is left to whoever's typing.
+    const steps = trace(p), lines = byLine(p.key.find((k) => k.includes('\n'))!)
+    return [[...(p.draft.plan ?? [idea])], ...(steps.length ? [steps] : []), ...lines.slice(0, -1).map((l) => [`${CODE}${l}`])]
+  }
   const line = p.bug ? p.bug.line + 1 : p.lines.findIndex((row) => row.some((x) => typeof x !== 'string')) + 1
   const first = p.key[0]?.trim().split(/[\s(;.]/)[0]
   const look = p.draft.look ?? (p.kind === 'fix' ? `Line ${line} is the one to change.` : p.kind === 'write' && first ? `The line starts with ${first}.`

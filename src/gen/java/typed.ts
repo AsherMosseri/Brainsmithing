@@ -543,6 +543,14 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
         e.to = target(methodsIn(t, 'find')[0], false)
         return of
       }
+      if (t === 'HardwareMap' && e.id === 'getAll' && !cls.lib) {
+        if (args.length !== 1 || args[0].k !== 'class') return fail(e.p, 'getAll takes only the kind of device, like LynxModule.class.')
+        const of = `List<${args[0].of}>`
+        if (want && !sub(of, want)) fail(e.p, `This gets ${A(of)}, and it goes into ${A(want)}.`)
+        if (args[0].of !== 'LynxModule') beyond(e.idp, 'getAll with this kind of device')
+        e.to = target(methodsIn(t, 'all')[0], false)
+        return of
+      }
       const ms = methodsIn(t, e.id)
       if (!ms.length) {
         const c = classes.get(t)!
@@ -839,7 +847,7 @@ export function typed(prog: Program, robot: readonly Class[] = []): Typed {
 }
 
 export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
-const ROBOT_TYPES: ReadonlySet<string> = new Set(['MotorNeutralMode', 'RunMode', 'Item', 'Line', 'Resolution', 'LedEffect', 'RumbleEffect', 'DisplayFormat', 'Log', 'DeviceMapping', 'ZeroPowerBehavior'])
+const ROBOT_TYPES: ReadonlySet<string> = new Set(['MotorNeutralMode', 'Item', 'Line', 'Resolution', 'LedEffect', 'RumbleEffect', 'DisplayFormat', 'Log', 'DeviceMapping', 'ZeroPowerBehavior'])
 
 // ---------- what's known in advance ----------
 

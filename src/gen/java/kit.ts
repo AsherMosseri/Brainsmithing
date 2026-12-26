@@ -5,6 +5,8 @@
 // rest of the program, which hands the code its inputs and prints what came of
 // it, stays out of sight. So a problem's answer is never a string to match:
 // it's right when the whole program does what the key's program does.
+// «several
+//  lines» is one place to fill in, with a box that takes line breaks.
 
 import type { Rng } from '../../engine/rng.ts'
 
@@ -30,6 +32,8 @@ export interface Code {
   run?: string
   /** Another class the code uses. It's shown beside it, and isn't part of the answer. */
   beside?: string
+  /** The rest of a bigger program, part by part, each under its name. Shown below the code, and not part of the answer. */
+  parts?: readonly { title: string; code: string }[]
   /** Uses the made-up robot. */
   robot?: boolean
 }
@@ -39,6 +43,12 @@ export interface Draft extends Code {
   drop?: boolean
   /** Where to look: the last hint. */
   look?: string
+  /** What Java said about the code: a compiler's message, or what an error printed. Shown above it. */
+  told?: string
+  /** Whose words those are, where they aren't Java's own: "What it printed". */
+  toldBy?: string
+  /** For several lines to write: the way through, a step to a line. It's the first hint, and the lines themselves come after it one at a time. */
+  plan?: readonly string[]
   /** Why the answer is so, once it's known. */
   why?: string
   /** The type each of these variables has to have. */

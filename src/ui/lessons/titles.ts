@@ -53,7 +53,36 @@ telemetry|Telemetry
 timer|Timing with ElapsedTime
 clamp|Keeping a value in range
 toggle|A toggle button
-states|A small state machine`),
+states|A small state machine
+whole-decide|A method that decides
+whole-count|Counting and adding up
+whole-best|The best one, and where it is
+whole-every|Is every one? Is any one?
+whole-list|Making a new list
+whole-text|Building text a piece at a time
+compiler|What the compiler says
+trace|What an error leaves behind
+edge-cases|Try the ends first
+stuck-loop|A loop that never ends
+quiet-wrong|It runs, and the answer is wrong
+print-check|Picking the next thing to check
+follow-null|Where the null came from
+encoder|Counting turns with an encoder
+run-to-position|Running to a place
+mecanum|Four powers from three numbers
+scale-powers|Scaling powers together
+servo-constants|Servo positions with names
+heading|Which way it’s facing
+proportional|Slower as it gets close
+distance|A distance you can trust
+auto-states|Steps that can’t get stuck
+subsystem|A class for each part of the robot
+safe-lift|A lift with limits
+bulk-read|Read once a loop
+match-telemetry|Telemetry for a match
+who-calls|What calls what
+where-from|Where a value comes from
+what-if|If this line went`),
   spanish: read('es.g.', `present|Hablo, comes, vive
 stems|Quiero, puedo, pido
 yo|Hago, salgo, conozco

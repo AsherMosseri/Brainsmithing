@@ -33,6 +33,8 @@ export interface Answer {
 }
 
 const MARK = /«([^»]*)»/g
+/** Stands for a line break inside a mark, while the lines are taken apart. */
+const BREAK = '\v'
 
 export function makeProblem(skill: Skill, kind: Kind, seed: number): Problem {
   const makers = skill.make[kind]
@@ -42,7 +44,7 @@ export function makeProblem(skill: Skill, kind: Kind, seed: number): Problem {
   const made = makers[seed % makers.length](r), draft = { ...made, ask: made.ask.replace(/`/g, '') }
   const lines: Piece[][] = [], key: string[] = []
   let bug: Problem['bug'] = null
-  draft.code.replace(/^\n|\s+$/g, '').split('\n').forEach((line, n) => {
+  draft.code.replace(/^\n|\s+$/g, '').replace(MARK, (m) => m.replace(/\n/g, BREAK)).split('\n').forEach((line, n) => {
     if (kind === 'fix') {
       const m = /«([^»¦]*)¦([^»]*)»/.exec(line)
       if (m) bug = { line: n, right: line.replace(m[0], () => m[1]) }
@@ -54,7 +56,8 @@ export function makeProblem(skill: Skill, kind: Kind, seed: number): Problem {
     for (const m of line.matchAll(MARK)) {
       if (m.index > at) row.push(line.slice(at, m.index))
       row.push({ hole: key.length })
-      key.push(m[1])
+      // Several lines start where the first one does, so what's typed needs no more than its own steps in.
+      key.push(m[1].split(BREAK).map((l, i) => (i ? l.replace(new RegExp(`^ {0,${m.index}}`), '') : l)).join('\n'))
       at = m.index + m[0].length
     }
     if (at < line.length || !row.length) row.push(line.slice(at))
@@ -64,6 +67,8 @@ export function makeProblem(skill: Skill, kind: Kind, seed: number): Problem {
   if (kind === 'order') while (start.every((x, i) => textOf(lines[x]) === textOf(lines[i]))) start = r.shuffle(start)
   return { skill: skill.id, kind, seed, draft, asks: made.ask, lines, key, bug, start }
 }
+/** Several lines to write, in one box. */
+export const isLong = (p: Problem): boolean => p.key.some((k) => k.includes('\n'))
 /** A line's text with its blanks as a sign. */
 export const textOf = (row: readonly Piece[], blank = '□'): string => row.map((x) => (typeof x === 'string' ? x : blank)).join('')
 
@@ -77,7 +82,10 @@ export function filled(p: Problem, a: Answer): string[] {
     if (typeof x === 'string') return x
     const typed = a.typed[x.hole] ?? '', next = row[i + 1]
     // A semicolon typed where the line already has one isn't a second one.
-    return typeof next === 'string' && /^\s*;/.test(next) ? typed.replace(/[;\s]+$/, '') : typed
+    if (typeof next === 'string' && /^\s*;/.test(next)) return typed.replace(/[;\s]+$/, '')
+    // Several lines go in as far as the first one.
+    const by = row[i - 1]
+    return typeof by === 'string' && !by.trim() ? typed.replace(/\n(?=[^\n])/g, `\n${by}`) : typed
   }).join('')
   if (p.kind === 'order') return (a.order ?? p.start).map((i) => put(p.lines[i]))
   return p.lines.map((row, i) => (a.edit?.line === i ? a.edit.text : put(row)))
@@ -89,14 +97,14 @@ export function whole(c: Code, code: string): Whole {
   const given = c.given ?? '', cases = c.cases ?? [''], throws = c.robot ? ' throws InterruptedException' : ''
   const go = (body: string) => `static void go(${given})${throws} {\n${body}\n}`
   // Text is handed over as an object of its own, so == never passes for equals by luck.
-  const fresh = (x: string) => splitArgs(x).map((v) => v.replace(/^"(?:[^"\\]|\\.)*"$/, 'new String($&)')).join(', ')
+  const fresh = (x: string) => splitArgs(x).map((v) => (/^("|new )/.test(v) ? v.replace(/"(?:[^"\\]|\\.)*"/g, 'new String($&)') : v)).join(', ')
   const calls = cases.map((x, i) => `static void case${i}()${throws} { go(${fresh(x)}); }`).join('\n')
   const [open, close] = c.inside ? [`${c.inside[0]}\n`, `\n${c.inside[1]}`] : ['', '']
   const [top, end] = !c.level || c.level === 'body' ? [`class Main {\n${calls}\nstatic void go(${given})${throws} {\n`, `\n${c.run ?? ''}\n}\n}`]
     : c.level === 'method' ? ['class Main {\n', `\n${calls}\n${go(c.run ?? '')}\n}`]
       : ['', `\nclass Main {\n${calls}\n${go(c.run ?? '')}\n}`]
   const before = top + open
-  return { src: before + code + close + end + (c.beside ? `\n${c.beside}` : ''), cases: cases.length, from: before.length, to: before.length + code.length }
+  return { src: before + code + close + end + [c.beside, ...(c.parts ?? []).map((x) => x.code)].filter(Boolean).map((x) => `\n${x}`).join(''), cases: cases.length, from: before.length, to: before.length + code.length }
 }
 export const programOf = (p: Problem, a: Answer): Whole => whole(p.draft, filled(p, a).join('\n'))
 
@@ -104,7 +112,7 @@ export const programOf = (p: Problem, a: Answer): Whole => whole(p.draft, filled
 export function inputs(c: Code, i: number): string {
   if (c.says) return c.says[i] ?? ''
   const names = (c.given ?? '').split(',').map((s) => s.trim().split(/\s+/).at(-1)!).filter(Boolean), values = splitArgs(c.cases?.[i] ?? '')
-  return names.map((n, k) => `${n} = ${(values[k] ?? '').replace(/^new \w+\[\] /, '')}`).join(', ')
+  return names.map((n, k) => `${n} = ${(values[k] ?? '').replace(/^new \w+\[\] /, '').replace(/^new ArrayList<>\((?:Arrays\.asList\((.*)\))?\)$/, (_, xs?: string) => `[${xs ?? ''}]`)}`).join(', ')
 }
 /** The code out of sight that uses a method or a class and prints what came of it, for a screen to show once there's something to say. Not the made-up robot's. */
 export const usedBy = (c: Code): string[] => (c.run && (c.level ?? 'body') !== 'body' && !c.robot ? c.run.split('\n') : [])
