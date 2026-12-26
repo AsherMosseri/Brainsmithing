@@ -74,7 +74,9 @@ interface Read { kind: Kind; name: string; facts: string[]; draft: Draft }
 const cut = (s: string, at: string): [string, string | undefined] => { const i = s.indexOf(at); return i < 0 ? [s.trim(), undefined] : [s.slice(0, i).trim(), s.slice(i + at.length).trim()] }
 
 function sceneOf(lines: readonly string[]): Scene {
-  const text = lines.filter((l) => !/^[|`]/.test(l)), rows = lines.filter((l) => l.startsWith('|')), code = lines.filter((l) => l.startsWith('` '))
+  // Every line is one of the three. A sentence may open with a word in backticks: only a backtick alone, or with a space after it, is code.
+  const isRow = (l: string) => l.startsWith('|'), isCode = (l: string) => l === '`' || l.startsWith('` ')
+  const rows = lines.filter(isRow), code = lines.filter(isCode), text = lines.filter((l) => !isRow(l) && !isCode(l))
   return {
     ...(text.length ? { text } : {}), ...(code.length ? { code: code.map((l) => l.slice(2)) } : {}),
     ...(rows.length ? { rows: rows.map((l) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim())) } : {}),
