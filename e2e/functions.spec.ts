@@ -77,7 +77,8 @@ test.describe(SMALL.name, () => {
     let drawn = 0
     await lesson(page, 'ma.s10.14', async (prompt) => {
       if ((await page.locator('svg#picture').count()) && drawn++ === 0) {
-        await expect(page.locator('h1.prompt')).toHaveAccessibleDescription(await pictureOf(page))
+        // The first of its kind says so after the picture's words.
+        await expect(page.locator('h1.prompt')).toHaveAccessibleDescription(new RegExp(`^${(await pictureOf(page)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`))
         await look(page, 'the rows and a pad')
       }
       await give(page, prompt)
