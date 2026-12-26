@@ -17,7 +17,7 @@ export function placesOf(s: string): P[] {
   if (/A smooth curve/.test(s)) return wave(s)
   const cup = bowl(s)
   if (cup) return [cup.turn, ...cup.on]
-  const bits = [...all(s, /(?:A curve|Curve \d) ((?:comes|starts|in \d)[^.]+)\./), ...all(s, /Piece \d ((?:comes in past|starts at)[^.]+)\./)].flatMap(([w]) => w.split(/; |, and (?=leaves|ends)|, goes through /)).filter((x) => /square|at the origin/.test(x))
+  const bits = [...all(s, /(?:A curve|Curve \d) ((?:comes|starts|in \d)[^.]+)\./), ...all(s, /Piece \d ((?:comes in past|starts at)[^.]+)\./)].flatMap(([w]) => w.split(/; |, and (?=leaves|ends)|, goes through /)).filter((x) => /square|the origin/.test(x))
   if (bits.length) return bits.map(placeIn)
   return trails(s).flatMap((t) => t.at)
 }

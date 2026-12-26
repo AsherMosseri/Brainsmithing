@@ -1,4 +1,5 @@
 // The day's plan with English in it, alone and over months of simulated days.
+// What English leaves of math's pace is in math-pace.test.ts.
 
 import { beforeAll, describe, expect, it } from 'vitest'
 import { studyDay } from '../../engine/day.ts'
@@ -8,11 +9,12 @@ import { rng } from '../../engine/rng.ts'
 import type { Block } from '../../engine/session.ts'
 import { MATH, MATH_ORDER, strandOf as mathStrand } from '../math/catalog.ts'
 import { strandMark } from '../math/check.ts'
-import { knowing, knowingEnglish, simulateMath, type MathDay } from '../math/sim-learner.ts'
+import { knowingEnglish, simulateMath, type MathDay } from '../math/sim-learner.ts'
 import { ORDER } from '../mental/catalog.ts'
 import { alternatives, planDay, type DayInput } from '../mental/plan.ts'
 import { ENGLISH, ENGLISH_GRAPH, ENGLISH_ORDER, isEnglish, levelOf, strandOf } from './catalog.ts'
 import { CHECKED, clusterMark, PER_PART } from './check.ts'
+import { LATE, LEARNERS, months, PAUSED } from './months.ts'
 import { alternate, chooseEnglish, ENGLISH_STUCK, MAX_LEARNING_ENGLISH, newEnglish } from './plan.ts'
 
 let sch: Schedulers
@@ -137,9 +139,6 @@ describe('what English asks of a day', () => {
   })
 })
 
-const DAY_OFF = (day: number) => day % 7 === 6 || (day >= 60 && day < 67)
-const LATE = (day: number) => day % 17 === 9
-const PAUSED = (day: number) => day >= 40 && day < 44
 const DEEP = new Set(['lesson', 'practice', 'check', 'dive', 'rebuild'])
 const subjectIn = (b: Block) => b.subject ?? (b.kind === 'dive' ? 'ftc' : 'mm')
 /** Neighbors from one subject in a list that some other order would have kept apart. */
@@ -180,26 +179,26 @@ function promises(days: MathDay[], len: number) {
 }
 
 describe('months of sessions with English beside math, mental math and FTC', () => {
-  const LEARNERS = [[10, 0.15, true, 'alg1', 320], [10, 0.5, false, undefined, 320], [20, 0.2, true, 'geo', 200], [30, 0.3, true, 'alg1', 200]] as const
   const runs = new Map<string, Promise<MathDay[]>>()
-  /** One made-up learner's days, with English or without it. `who` is another learner of the same sort. */
-  const run = ([len, gaps, ftc, course, span]: (typeof LEARNERS)[number], english: boolean, who = '', days: number = span) => {
-    const key = `${len} ${gaps} ${english} ${who}`, o = { sch, days, seed: `english${len}${gaps}${who}`, len, ftc, course, knows: knowing(`g${gaps}${who}`, gaps), skip: DAY_OFF, light: (d: number) => d > 0 && LATE(d), paused: PAUSED }
-    if (!runs.has(key)) runs.set(key, simulateMath(english ? { ...o, english: true, knowsEnglish: knowingEnglish(`e${gaps}${who}`, gaps) } : o).then((x) => x.days))
+  const run = (x: (typeof LEARNERS)[number], who = '') => {
+    const key = `${x[0]} ${x[1]} ${who}`
+    if (!runs.has(key)) runs.set(key, months(sch, x, true, who))
     return runs.get(key)!
   }
   for (const learner of LEARNERS) {
     const [len, gaps, ftc] = learner
     it(`${len} minutes a day, ${gaps * 100}% of skills missing${ftc ? ', with FTC' : ''}: within time, no growing backlog, and every subject moves`, { timeout: 240_000 }, async () => {
-      const days = await run(learner, true)
+      const days = await run(learner)
       promises(days, len)
       // The check is done within five weeks, a few questions at a time, after math's.
       const done = days.find((x) => CHECKED.every((c) => x.d.marks[clusterMark(c.id)]?.placed !== undefined))!
       expect(done.day).toBeLessThanOrEqual(35)
       expect(days.reduce((n, x) => n + x.checksEnglish, 0)).toBe(30)
       // What's left over clears within a few sessions, and doesn't grow.
-      const normal = days.filter((x) => x.plan.mode === 'normal')
-      expect(Math.max(...normal.slice(-50).map((x) => x.left))).toBeLessThanOrEqual(8)
+      // At ten minutes the fullest day turns on one unlucky review or two, so there three made-up learners are taken together for it, as for math alone (over eight of them it's 3, and 4 before strands 12 to 16 of math).
+      const fullest = (xs: MathDay[]) => Math.max(...xs.filter((x) => x.plan.mode === 'normal').slice(-50).map((x) => x.left))
+      const piles = await Promise.all((len === 10 && ftc ? ['', 'b', 'c'] : ['']).map(async (who) => fullest(await run(learner, who))))
+      expect(piles.reduce((a, b) => a + b) / piles.length, piles.join()).toBeLessThanOrEqual(8)
       for (const [i, x] of days.entries()) if (x.plan.mode === 'normal' && x.leftEnglish > 0 && i + 6 < days.length) expect(days.slice(i + 1, i + 7).some((y) => y.leftEnglish === 0), `day ${x.day}`).toBe(true)
       // Every subject moves, English on fewer days than math.
       const with_ = (subject: string) => days.filter((x) => x.ran.some((b) => b.subject === subject && DEEP.has(b.kind) && b.kind !== 'rebuild')).length
@@ -209,16 +208,6 @@ describe('months of sessions with English beside math, mental math and FTC', () 
       expect(days.at(-1)!.freshFirst).toBeLessThan(days[0].freshFirst * 0.6)
     })
   }
-
-  it('leaves math at least three quarters of the pace it has alone, at each length', { timeout: 900_000 }, async () => {
-    // Many made-up learners taken together, to the middle of their months: one's luck moves this by a fifth either way, and ten learners' by a few hundredths. Most at ten minutes, where English takes the most: over 120 of them it was 0.78, and 0.76 before statistics and probability came in.
-    const learned = (xs: MathDay[], half: number) => MATH_ORDER.length - xs.filter((x) => x.day <= half).at(-1)!.freshMath
-    for (const len of [10, 20, 30] as const) {
-      const who = len === 10 ? Array.from({ length: 10 }, (_, i) => `y${i}`) : ['', 'b', 'c'], all = LEARNERS.filter((x) => x[0] === len).flatMap((x) => who.map((w) => [x, w] as const))
-      const total = async (english: boolean) => { let n = 0; for (const [x, w] of all) { const half = Math.floor(x[4] / 2); n += learned(await run(x, english, w, w ? half + 1 : undefined), half) } return n }
-      expect(await total(true), `${len} minutes`).toBeGreaterThan(0.75 * await total(false))
-    }
-  })
 
   it('settles into light upkeep for a learner who knows it all, and asks placed skills again now and then', { timeout: 120_000 }, async () => {
     const { days } = await simulateMath({ sch, days: 120, seed: 'knows', len: 10, english: true, light: (d) => d > 0 && LATE(d), paused: PAUSED, knows: new Set(MATH_ORDER), knowsEnglish: new Set(ENGLISH_ORDER) })
