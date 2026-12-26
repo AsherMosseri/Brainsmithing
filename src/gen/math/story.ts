@@ -16,7 +16,7 @@ export const STORY_MAX = 280
 /** The same for one with numbered lines in it: claims to judge, or the lines of a proof. */
 export const LINES_MAX = 380
 /** Where a numbered line starts: "(1) " and so on. Each gets a line of its own on the page. */
-export const NUMBERED = / ?(?=\(\d\) [A-Z√`])/
+export const NUMBERED = / (?=\(\d\) [A-Z√`(“])/
 
 let frames: Readonly<Record<string, readonly Frame[]>> | null = null
 let loading: Promise<void> | null = null
