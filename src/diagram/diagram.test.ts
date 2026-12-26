@@ -100,6 +100,13 @@ describe('a picture’s words', () => {
       expect(told / all, id).toBeLessThan(0.05)
     }
   })
+  it('name the axes when they aren’t x and y', () => {
+    const d: Diagram = { kind: 'grid', x: [-5, 5], y: [-5, 5], frame: true, axes: ['Re', 'Im'], points: [{ x: 3, y: -2 }, { x: 0, y: 4 }] }
+    expect(say(d)).toContain('The axis across is named Re and the axis up is named Im.')
+    expect(say(d).match(/A point is/g)).toHaveLength(2)
+    expect(picture(d).marks.flatMap((m) => (m.t === 'text' && /[A-Za-z]/.test(m.text) ? [m.text] : [])).sort()).toEqual(['Im', 'Re'])
+    expect(picture(d).crowded).toEqual([])
+  })
   it('go with the drawing as its label', () => {
     const html = renderToStaticMarkup(createElement(DiagramView, { diagram: LINE, id: 'picture' }))
     expect(html).toMatch(/^<svg id="picture"[^>]*role="img"/)

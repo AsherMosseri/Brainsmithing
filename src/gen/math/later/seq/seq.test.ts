@@ -4,7 +4,7 @@
 
 import katex from 'katex'
 import { describe, expect, it, vi } from 'vitest'
-import { askedAs } from '../../../../diagram/say.ts'
+import { askedAs, wordsOf } from '../../../../diagram/say.ts'
 import { rng } from '../../../../engine/rng.ts'
 import { drawn } from '../../../../ui/drawn.ts'
 import { check, formToFix } from '../../../../subjects/items.ts'
@@ -89,11 +89,25 @@ describe('sequences, complex numbers and matrices', () => {
     }
   })
 
+  it('has checkers that turn down the usual mistakes', () => {
+    const errs: string[] = []
+    let tried = 0
+    for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 80; seed++) {
+      const p = make(g, seed, tier), a = p.answer
+      if (a.kind !== 'math') continue
+      const right = CHECKS[g.id](p.prompt, wordsOf(p))
+      if (typeof right !== 'function') { errs.push(`${g.id}: no test of ${a.text}`); continue }
+      for (const x of g.mistakes!(p)) if (!WORD_ANSWERS.has(x.text) && !sameAnswer(a, a.text, x.text)) { tried++; try { if (right(x.text)) errs.push(`${g.id}: "${p.prompt}" takes ${x.text} for ${a.text}`) } catch { /* it can't even be read as an answer */ } }
+    }
+    expect(errs.slice(0, 10)).toEqual([])
+    if (!ONLY) expect(tried).toBeGreaterThan(3000)
+  })
+
   it('has answers the pad can type, and algebra that fits a 320 px phone', { timeout: 110_000 }, () => {
     const errs: string[] = []
     const look = (s: string, most: number, what: string) => {
       if (!hasMath(s)) return
-      for (const r of drawn(s)) if (r.tex !== undefined) { try { const w = widest(r.tex); if (w > most) errs.push(`${what} ${w.toFixed(1)}: ${r.text}`) } catch (e) { errs.push(`${what}: ${String(e)}`) } }
+      for (const r of drawn(s)) if (r.tex !== undefined) { try { const w = widest(r.tex), f = lettering(tree(r.tex)); if (f.length) errs.push(`${what}: ${f.join()} in ${r.text}`); if (w > most) errs.push(`${what} ${w.toFixed(1)}: ${r.text}`) } catch (e) { errs.push(`${what}: ${String(e)}`) } }
     }
     for (const g of ALL) {
       look(g.when, 13, g.id); look(g.idea, 13, g.id)
@@ -169,5 +183,7 @@ function wide(n: Node): number {
   return (inner + (c.includes('mspace') || kids.length === 0 ? ems(n.style?.marginRight) : 0) + ems(n.style?.paddingLeft)) * (size && from ? SIZES[Number(size) - 1] / SIZES[Number(from) - 1] : 1)
 }
 const find = (n: Node, name: string): Node[] => [...(n.classes?.includes(name) ? [n] : []), ...(n.children ?? []).flatMap((x) => find(x, name))]
+/** Lettering whose fonts the build leaves out (scripts/vite-katex-fonts.ts). */
+const lettering = (n: Node): string[] => [...(n.classes ?? []).filter((x) => /amsrm|mathbf|textbf|textit|mathit|mathcal|mathtt|mathsf|mathscr|mathfrak|boldsymbol|mathbb/.test(x)), ...(n.children ?? []).flatMap(lettering)]
 const WIDTHS = new Map<string, number>()
 const widest = (t: string): number => { const had = WIDTHS.get(t); if (had !== undefined) return had; const w = Math.max(0, ...find(tree(t), 'katex-base').map(wide)); WIDTHS.set(t, w); return w }

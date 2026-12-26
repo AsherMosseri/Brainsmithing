@@ -9,8 +9,8 @@ const times = (a: number, r: number, n: number) => { let x = a, all = a; for (le
 const seek = (ok: (k: number) => boolean) => { const fit = Array.from({ length: 400 }, (_, i) => i + 1).filter(ok); if (fit.length !== 1) throw new Error(`${fit.length} numbers fit`); return fit[0] }
 
 type Line = readonly [words: string, solution: (...n: number[]) => number]
-/** The same story told with "twice", "three times" and so on. */
-const fold = (words: string, solution: (r: number) => (...n: number[]) => number): Line[] => ([['twice', 2], ['three times', 3], ['four times', 4]] as const).map(([t, r]) => [words.replace('TIMES', t), solution(r)] as const)
+/** The same story told with "twice" and "three times", and with "four times" where that comes up. */
+const fold = (words: string, solution: (r: number) => (...n: number[]) => number, most: 3 | 4 = 3): Line[] => ([['twice', 2], ['three times', 3], ['four times', 4]] as const).slice(0, most - 1).map(([t, r]) => [words.replace('TIMES', t), solution(r)] as const)
 
 export const LINES_1508: readonly Line[] = [
   ['A theater has # rows of seats. The front row has # seats, and every row after it has # more', (n, a, d) => adds(a, d, n).all],
@@ -32,7 +32,7 @@ export const LINES_1508: readonly Line[] = [
   ...fold('A video gets # views on its first day. Every day after that, it gets TIMES as many views as the day before... How many views does it have after # days', (r) => (a, n) => times(a, r, n).all),
   ...fold('drops a single coin into an empty jar on the first day of the month. Each day after that, .. drops in TIMES as many coins as the day before. How many coins are in the jar after # days', (r) => (n) => times(1, r, n).all),
   ...fold('drops # coins into an empty jar on the first day of the month. Each day after that, .. drops in TIMES as many coins as the day before. How many coins are in the jar after # days', (r) => (a, n) => times(a, r, n).all),
-  ...fold('The first step draws # dots, and every step after it adds TIMES as many dots as the step before added. How many dots does the pattern have after # steps', (r) => (a, n) => times(a, r, n).all),
+  ...fold('The first step draws # dots, and every step after it adds TIMES as many dots as the step before added. How many dots does the pattern have after # steps', (r) => (a, n) => times(a, r, n).all, 4),
   ...fold('In the first second # bulbs come on, and in every second after that, TIMES as many come on as in the second before. None go off... How many bulbs are on after # seconds', (r) => (a, n) => times(a, r, n).all),
   ['A factory in a game builds # robots on the first day. Each new robot builds # more the next day, and then stops building... How many robots are there after # days', (a, r, n) => times(a, r, n).all],
   ...fold('Water lilies cover # square feet of a pond in the first week. In each week after that, they spread over TIMES as many new square feet as in the week before. How many square feet do they cover after # weeks', (r) => (a, n) => times(a, r, n).all),
@@ -49,5 +49,5 @@ export const LINES_1508: readonly Line[] = [
   ...fold('A song is played # times on the day it comes out. Every day after that, it’s played TIMES as many times as the day before. Now it has been played # times in all', (r) => (a, t) => seek((n) => n < 20 && times(a, r, n).all === t)),
   ['A concert hall has # seats in # rows. Every row has # more seats than the row in front', (t, n, d) => seek((a) => adds(a, d, n).all === t)],
   ['An art contest shares # among # winners. Each winner gets # less than the one above', (t, n, d) => seek((a) => a > (n - 1) * d && adds(a, -d, n).all === t)],
-  ...fold('In a game, each level gives TIMES as many coins as the level before. After # levels, .. has # coins from them in all', (r) => (n, t) => seek((a) => times(a, r, n).all === t)),
+  ...fold('In a game, each level gives TIMES as many coins as the level before. After # levels, .. has # coins from them in all', (r) => (n, t) => seek((a) => times(a, r, n).all === t), 4),
 ]

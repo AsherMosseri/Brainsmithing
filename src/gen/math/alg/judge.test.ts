@@ -3,7 +3,9 @@
 // the pad writes, along with the ASCII a keyboard gives.
 
 import { describe, expect, it } from 'vitest'
+import { parse, tex, tryParse, write } from './expr.ts'
 import { FIX_NOTES, judge, type Verdict } from './judge.ts'
+import { equal } from './norm.ts'
 import type { MathForm } from './types.ts'
 
 type Case = [form: MathForm, expected: string, typed: Partial<Record<Verdict, string[]>>, letters?: string]
@@ -246,6 +248,7 @@ const CASES: Case[] = [
   ['between', '−2 < x < 3', { right: ['−2 < x < 3', '−2 ≤ x ≤ 3', '3 > x > −2', '(−2, 3)', '[−2, 3]'], 'one-line': ['3', '−2, 3'], wrong: ['−3 < x < 2', 'x > −2', 'x < 3', '−2 < x < 4'] }],
   ['any', '3·2^x', { right: ['3·2^x', '3×2^x', '3(2)^x', '2^x·3', '3(2^x)', 'y = 3(2)^x', '6·2^(x − 1)'], wrong: ['6^x', '2·3^x', '3·2x', '3x^2', '3 + 2^x', '(3·2)^x'] }],
   ['any', '√(x − 3) + 1', { right: ['√(x − 3) + 1', '1 + √(x − 3)', '(x − 3)^(1/2) + 1'], wrong: ['√(x − 2)', '√(x + 3) + 1', '√x − 3 + 1', '√(x − 3 + 1)'] }],
+  ['any', '5(−2)^(n − 1)', { right: ['5(−2)^(n − 1)', '5·(−2)^(n-1)', '(−5/2)(−2)^n', 'a = 5(−2)^(n − 1)'], wrong: ['5(2)^(n − 1)', '−5(2)^(n − 1)', '(−10)^(n − 1)', '5(−2)^n', '−10n + 15'] }, 'n'],
   ['matrix', '[1, −2; 3/2, 0]', {
     right: ['[1, −2; 3/2, 0]', 'A = [1, -2; 1.5, 0]'], 'reduce-math': ['[1, −2; 6/4, 0]'], combine: ['[1, −3 + 1; 3/2, 0]'], wrong: ['[1, 3/2; −2, 0]', '[1, −2, 3/2, 0]', '[1, −2]', '[1, 2; 3/2, 0]', '1', '[1, −2; 3/2, ]'],
   }],
@@ -272,6 +275,16 @@ describe('judging typed algebra', () => {
     for (const x of ['12', '6π', '144π', '40']) expect(at('12π', 'simplest', x), x).toBe('wrong')
     expect(at('(5π)/6', 'simplest', '(150π)/180')).toBe('reduce-math')
     for (const x of ['5π/6', '(5/6)π', '(5π)/6']) expect(at('(5π)/6', 'simplest', x), x).toBe('right')
+  })
+  it('knows what sums, sizes, sines and powers of i come to', () => {
+    const same = (a: string, b: string) => equal(parse(a), parse(b))
+    for (const [a, b] of [['sum from k = 1 to 5 of (3k + 2)', '55'], ['sum from k = 0 to 3 of 2^k', '15'], ['|3 − 4i|', '5'], ['|1 + i|', '√2'], ['4(cos 60° + i sin 60°)', '2 + 2i√3'], ['cos 225°', '−√2/2'], ['sin 270°', '−1'], ['√(−9)', '3i'], ['i^23', '−i'], ['(1 + i)^8', '16'], ['1/(1 + i)', '(1 − i)/2'], ['(−1)^n(−1)^n', '1'], ['(−1)^(n + 2)', '(−1)^n']]) expect(same(a, b), a).toBe(true)
+    for (const [a, b] of [['i^2', '1'], ['(−2)^n', '2^n'], ['(−1)^n', '1'], ['cos 30°', 'sin 30°']]) expect(same(a, b), a).toBe(false)
+  })
+  it('writes sums, sines and matrices back as they were', () => {
+    for (const s of ['sum from k = 1 to infinity of 3(1/2)^k', 'sum from j = 1 to n of (2j − 1)', 'r(cos t + i sin t)', 'cos 60° + i sin 60°', '[1, −2; 3/2, x]', 'A = [1, 2; 3, 4]', '2[1; 2]']) expect(write(parse(s)), s).toBe(s)
+    expect(tex(parse('[1, 2; 3, 4]'))).toBe('\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}')
+    for (const s of ['[1, 2; 3]', '[1, 2', '[; 1]']) expect(tryParse(s), s).toBeNull()
   })
   it('has a plain sentence for everything it asks to be fixed', () => {
     for (const note of Object.values(FIX_NOTES)) { expect(note).toMatch(/^[A-Z].*\.$/); expect(note).not.toMatch(/!|—|\byou|bracket/i) }
