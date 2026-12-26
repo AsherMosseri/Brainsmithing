@@ -10,7 +10,9 @@ import { drawn } from './drawn.ts'
 type Render = (tex: string, silent?: boolean) => string
 let render: Render | null = null
 let loading: Promise<void> | null = null
-const load = () => (loading ??= import('./katex.ts').then((m) => { render = m.render }, () => { loading = null }))
+/** Not written with its .then: the build would leave the styles' failing out of it (loading.test.ts). */
+const file = () => import('./katex.ts')
+const load = () => (loading ??= file().then((m) => { render = m.render }, () => { loading = null }))
 
 /** The renderer once it's here, or null. Asks for it only when there's math to show. */
 function useRender(needed: boolean): Render | null {

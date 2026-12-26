@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { enterRight, pictureOf } from './helpers'
-import { checkRight, legible, lesson, look, readable } from './one-lesson'
+import { checkRight, legible, lesson, look, readable, sameDraws } from './one-lesson'
 
 // Statistics and probability: a tree diagram with a probability on each
 // branch, a two-way table, and a scatter plot with a choice of words. Each is a
@@ -40,9 +40,10 @@ for (const [skill, what, says, on] of [
   })
 })
 
-// A lesson draws its own questions, so now and then one never asks the kind a test
-// has to see, and says so. A fresh lesson draws others.
+// The questions are the same on every run. A retry has others, for the day a change to
+// the problems takes a kind out of these (one-lesson.ts).
 test.describe.configure({ retries: 3 })
+test.beforeEach(({ page }) => sameDraws(page))
 
 test.describe('small phone', () => {
   test.use({ viewport: SMALL.viewport, hasTouch: true })

@@ -24,6 +24,25 @@ function backup(id: string): Buffer {
   return gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events }))
 }
 
+/**
+ * The same questions on every run. What a lesson draws goes by the device's own name, picked
+ * at random the first time it opens, so by luck a lesson may never ask the kind of question a
+ * test is there to see: one circle lesson in five asks for no equation. Here the name is
+ * w22222, one whose lessons ask for all of them. When a change to the problems takes one
+ * away, a retry is another device, and shows as flaky every time: put a name that has it first.
+ */
+export async function sameDraws(page: Page) {
+  const names = [2, 3, 8, 10], digit = names[test.info().retry % names.length]
+  await page.addInitScript((n) => {
+    const real = Crypto.prototype.getRandomValues
+    // Only the name is asked for one number at a time (app/boot.ts).
+    Crypto.prototype.getRandomValues = function <T extends ArrayBufferView | null>(this: Crypto, a: T): T {
+      if (a instanceof Uint32Array && a.length === 1) { a[0] = n; return a }
+      return real.call(this, a as never) as T
+    } as Crypto['getRandomValues']
+  }, Math.floor(((digit + 0.5) / 36) * 2 ** 32))
+}
+
 /** From a fresh device to the lesson's explanation. */
 export async function toLesson(page: Page, id: string) {
   await page.clock.install({ time: day(1) })
