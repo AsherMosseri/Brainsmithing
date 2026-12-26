@@ -226,7 +226,7 @@ describe('strand D’s pages', () => {
   })
   it('says when to use each in one plain line, and what its tiers ask', () => {
     for (const x of STRAND_D) {
-      expect(x.when.split(/\s+/).length, x.id).toBeLessThanOrEqual(26)
+      expect(x.when.split(/\s+/).length, x.id).toBeLessThanOrEqual(24)
       for (const s of [x.when, ...x.ranges]) { expect(s, x.id).not.toMatch(/\d\s?-\s?\d|[—!]/); expect(s, x.id).toMatch(/^[A-Z0-9]/) }
       for (const s of x.ranges) expect(s, x.id).not.toMatch(/\.$/)
       expect(new Set(x.ranges).size, x.id).toBe(3)

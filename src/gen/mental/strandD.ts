@@ -168,7 +168,7 @@ const D1: Technique = {
 
 const D2: Technique = {
   id: 'mm.d2', v: 1, strand: 'D', title: 'Same front, last digits adding to 10', prereqs: ['mm.d1'],
-  when: 'Two numbers with the same front whose last digits add to 10: the front times the next number up, then the last digits multiplied.',
+  when: 'The same front, and last digits that add to 10: multiply the front by the next number up, then multiply the last digits.',
   softTime: [6, 8, 15],
   ranges: ['2-digit pairs like 43 × 47', '3-digit pairs from 101 to 199', '3-digit pairs from 211 to 499'],
   gen(r, tier) {
@@ -177,7 +177,7 @@ const D2: Technique = {
   },
   decoy(r, tier) {
     // The same front, but the last digits add to 9 or 11.
-    const f = tier === 1 ? r.int(2, 5) : tier === 2 ? r.int(6, 9) : r.int(10, 14)
+    const f = tier * 3 - r.int(0, 2)
     const [a, b] = until(() => { const a = r.int(1, 7), b = r.int(1, 7); return a !== b && Math.abs(a + b - 10) === 1 && !oneFive(a, b) ? [a, b] : null })
     return pair(this.id, r, tier, true, f * 10 + a, f * 10 + b, [0.3, 0.6, 0.9][tier - 1])
   },
@@ -283,7 +283,7 @@ const D5: Technique = {
 
 const D6: Technique = {
   id: 'mm.d6', v: 1, strand: 'D', title: 'Same distance from a round number', prereqs: ['mm.a7', 'mm.d1'],
-  when: 'Two numbers the same distance above and below an easy one, like 47 and 53: square the middle, then take the distance squared away.',
+  when: 'Two numbers the same distance from an easy one, like 47 and 53: square the middle, then take the distance squared away.',
   softTime: [6, 9, 11],
   ranges: ['Around a ten, like 47 × 53', 'Around a number ending in 5, like 28 × 42', '3-digit pairs, like 193 × 207'],
   gen(r, tier) {
@@ -366,7 +366,7 @@ const D7: Technique = {
 
 const D8: Technique = {
   id: 'mm.d8', v: 1, strand: 'D', title: 'Two numbers in the same ten', prereqs: ['mm.b8'],
-  when: 'Two numbers in the same ten, like 43 and 48: move one’s last digit to the other, multiply by the ten, then add the last digits multiplied.',
+  when: 'Two numbers in the same ten, like 43 and 48: work out 51 × 40, then add 3 × 8.',
   softTime: [8, 10, 12],
   ranges: ['Pairs in the teens, 20s or 30s', 'Pairs in the 40s or 50s', 'Pairs in the 60s, 70s or 80s'],
   gen(r, tier) {
@@ -410,7 +410,7 @@ const twoSizes = (r: Rng, tier: Tier): [number, number, number, number] => (tier
 
 const D9: Technique = {
   id: 'mm.d9', v: 1, strand: 'D', title: 'Split and add, any pair', prereqs: ['mm.b15'],
-  when: 'Two 2-digit numbers that no shortcut fits: split the one with the smaller last digit, multiply by its tens, then its ones, and add.',
+  when: 'Two 2-digit numbers no shortcut fits: split the one with the smaller last digit, multiply by each part, then add.',
   softTime: [11, 13, 16],
   ranges: ['Both numbers under 50', 'One number under 50 and one over', 'Both numbers over 50'],
   gen(r, tier) {
@@ -603,7 +603,7 @@ function cube(id: string, r: Rng, tier: Tier, decoy: boolean, n: number, b: numb
 
 const D15: Technique = {
   id: 'mm.d15', v: 1, strand: 'D', title: 'Cubes', prereqs: ['mm.b12', 'mm.d5', 'mm.d8'],
-  when: 'Cubing a number: go up and down by the same amount to reach a ten, multiply all three, then fix it with the amount squared.',
+  when: 'Cubing a number: multiply it by the nearest ten and by the number as far the other way, then make up the difference.',
   softTime: [12, 24, 32],
   ranges: ['Cubes of 3 to 19', 'Cubes of 21 to 49', 'Cubes of 51 to 99'],
   gen(r, tier) {
@@ -625,7 +625,7 @@ const D15: Technique = {
       line(`${n} ${up ? '+' : '−'} ${d} = ${round}, so the other number is ${n} ${up ? '−' : '+'} ${d} = ${far}.`),
       line(`${n} × ${far} = ${S(two)}`, I(two)),
       scaleLine(`${S(two)} × ${round} = ${S(three)}`, I(three)),
-      line(`The fix: ${d} × ${d} × ${n} = ${S(d * d * n)}`),
+      line(`The distance squared, times your number: ${d} × ${d} × ${n} = ${S(d * d * n)}`),
       line(`${S(three)} + ${S(d * d * n)} = ${S(cubed(n))}`, all),
     ]
   },
