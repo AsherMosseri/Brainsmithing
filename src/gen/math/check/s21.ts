@@ -4,6 +4,7 @@
 
 import { angleAt, type P } from './figure.ts'
 import { choices, theOne } from './plane.ts'
+import { CHECK_S21_CURVES } from './s21-curves.ts'
 import { CHECK_S21_PLANES } from './s21-planes.ts'
 import { draws, drawnRule, extreme, repeats, SHARES } from './turns.ts'
 import { frac, read, whole, type Checker, type Truth } from './read.ts'
@@ -161,4 +162,4 @@ const CHECK_S21_IDENTITIES: Readonly<Record<string, Checker>> = {
     [/^Think of the graph, or the circle\. How many solutions does (\w+ x) = (\S+) have, for x from 0 up to (\d+)π\?$/, (f, v, k) => { const goal = valueAt(v), at = (x: number) => valueOr(theRule(f), x) - goal, d = Math.PI / 5000; let n = 0; for (let x = d / 3; x < +k * Math.PI; x += d) { const [a, b] = [at(x), at(x + d)]; if (a * b < 0 && Math.abs(a - b) < 5) n++ } return whole(n) }],
   ]),
 }
-export const CHECK_S21: Readonly<Record<string, Checker>> = { ...CHECK_S21_CIRCLE, ...CHECK_S21_GRAPHS, ...CHECK_S21_IDENTITIES, ...CHECK_S21_PLANES, 'ma.s21.14': STORIES['ma.s21.14'].check }
+export const CHECK_S21: Readonly<Record<string, Checker>> = { ...CHECK_S21_CIRCLE, ...CHECK_S21_GRAPHS, ...CHECK_S21_IDENTITIES, ...CHECK_S21_PLANES, ...CHECK_S21_CURVES, 'ma.s21.14': STORIES['ma.s21.14'].check }

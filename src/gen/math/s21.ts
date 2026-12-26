@@ -29,4 +29,7 @@ export const S21: readonly MathGenerator[] = [
   lateAll('ma.s21.16', 1, [25, 60, 60], [['multiply and add', 'a right angle or not'], ['make it a right angle', 'the angle between them'], ['from the lengths', 'sharp or wide', 'open it up', 'work done']]),
   lateAll('ma.s21.17', 1, [25, 50, 60], [['read the point', 'to x and y'], ['to x and y, all around', 'to polar'], ['another name', 'an equation in x and y', 'how far apart']]),
   lateAll('ma.s21.18', 1, [25, 30, 40], [['how far out', 'how far at most'], ['how many petals', 'the circle’s radius', 'where it gets to the origin'], ['pick the graph', 'pick the rule', 'what shape']]),
+  lateAll('ma.s21.19', 1, [30, 50, 65], [['where it is', 'when it gets there'], ['without t', 'crossing an axis'], ['around a circle or an oval', 'which way it goes', 'when they meet']]),
+  lateAll('ma.s21.20', 1, [25, 60, 65], [['how wide', 'where its center is', 'how far apart its pieces are'], ['its equation from the graph', 'its foci'], ['the lines it closes in on', 'pick the graph', 'an oval from its foci', 'drawn with a string']]),
+  lateAll('ma.s21.21', 1, [18, 60, 70], [['name it', 'make it a circle'], ['find the center', 'its radius'], ['in disguise', 'how wide it is']]),
 ]
