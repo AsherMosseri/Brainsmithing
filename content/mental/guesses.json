@@ -1,0 +1,337 @@
+{
+  "licence": "CC-BY-SA-4.0",
+  "attribution": "Written for Brainsmithing. Each reference figure is from the page named beside it.",
+  "checked": "2026-12-26",
+  "items": [
+    {
+      "id": "heartbeats",
+      "ask": "How many times does a heart beat in a day?",
+      "value": "100000",
+      "steps": [
+        "Say 70 beats a minute.",
+        "70 × 60 = 4,200 an hour.",
+        "Times 24 hours, that’s about 100,000."
+      ],
+      "work": "70 × 60 × 24",
+      "source": {
+        "name": "Cleveland Clinic, facts about the heart",
+        "url": "https://health.clevelandclinic.org/facts-about-the-heart"
+      }
+    },
+    {
+      "id": "schools",
+      "ask": "How many public schools are there in the United States?",
+      "value": "99409",
+      "steps": [
+        "About 340 million people live here.",
+        "Say 1 in 7 is in a public school. That’s about 50 million.",
+        "Say 500 to a school. 50,000,000 ÷ 500 = 100,000."
+      ],
+      "work": "340000000 ÷ 7 ÷ 500",
+      "source": {
+        "name": "NCES, public schools by type, 2022–23",
+        "url": "https://nces.ed.gov/ccd/tables/202223_summary_2.asp"
+      }
+    },
+    {
+      "id": "flights",
+      "ask": "How many flights do U.S. air traffic controllers handle in a day? Count private and cargo flights too.",
+      "value": "44360",
+      "steps": [
+        "Say 1 person in 100 flies on any one day. That’s 3.4 million people.",
+        "Say 100 to a plane, so 34,000 flights.",
+        "Add about a third for private and cargo planes: 45,000."
+      ],
+      "work": "340000000 ÷ 100 ÷ 100 × 4 ÷ 3",
+      "source": {
+        "name": "FAA, Air Traffic by the Numbers, fiscal year 2024",
+        "url": "https://www.faa.gov/air_traffic/by_the_numbers"
+      }
+    },
+    {
+      "id": "gasoline",
+      "ask": "How many million gallons of gasoline does the United States use in a day?",
+      "value": "376",
+      "steps": [
+        "Say 240 million people drive.",
+        "Say each goes 40 miles a day, at 25 miles to a gallon.",
+        "240 × 40 ÷ 25 = 384 million gallons."
+      ],
+      "work": "240 × 40 ÷ 25",
+      "source": {
+        "name": "U.S. Energy Information Administration, gasoline use in 2023",
+        "url": "https://www.eia.gov/tools/faqs/faq.php?id=23&t=10"
+      }
+    },
+    {
+      "id": "mail",
+      "ask": "How many million pieces of mail does the Postal Service handle in a day?",
+      "value": "361.1",
+      "steps": [
+        "There are about 130 million households.",
+        "Say 3 pieces each a day, junk mail and all.",
+        "130 × 3 = 390 million."
+      ],
+      "work": "130 × 3",
+      "source": {
+        "name": "U.S. Postal Service, One Day, 2025",
+        "url": "https://facts.usps.com/one-day/"
+      }
+    },
+    {
+      "id": "breaths",
+      "ask": "How many breaths does a person take in a day?",
+      "value": "17000",
+      "steps": [
+        "Say one breath every 5 seconds. That’s 12 a minute.",
+        "12 × 60 = 720 an hour.",
+        "Times 24 hours, that’s about 17,000."
+      ],
+      "work": "12 × 60 × 24",
+      "source": {
+        "name": "American Lung Association, How Your Lungs Work",
+        "url": "https://www.lung.org/blog/how-your-lungs-work"
+      }
+    },
+    {
+      "id": "windows",
+      "ask": "How many windows does the Empire State Building have?",
+      "value": "6514",
+      "steps": [
+        "It has 102 floors. Call it 100.",
+        "Say 15 windows on each of 4 sides, so 60 to a floor.",
+        "100 × 60 = 6,000."
+      ],
+      "work": "100 × 60",
+      "source": {
+        "name": "Empire State Building, facts and figures",
+        "url": "https://www.esbnyc.com/about/facts-figures"
+      }
+    },
+    {
+      "id": "tuners",
+      "ask": "How many people in the United States have a job tuning or repairing musical instruments? Leave out people who work for themselves.",
+      "value": "6170",
+      "steps": [
+        "Say 1 home in 20 pays for one repair or tuning a year. 130 million homes make 6.5 million jobs.",
+        "Say a worker does 4 a day for 250 days. That’s 1,000 a year.",
+        "6,500,000 ÷ 1,000 = 6,500 people."
+      ],
+      "work": "130000000 ÷ 20 ÷ 1000",
+      "source": {
+        "name": "Bureau of Labor Statistics, May 2023",
+        "url": "https://www.bls.gov/oes/2023/may/oes499063.htm"
+      }
+    },
+    {
+      "id": "roads",
+      "ask": "How many million miles of public road are there in the United States?",
+      "value": "4.2",
+      "steps": [
+        "Leave out Alaska, and the country is about 3 million square miles.",
+        "Say a mile and a half of road in each square mile: streets in towns, almost none in deserts.",
+        "3 × 1.5 = 4.5 million miles."
+      ],
+      "work": "3 × 1.5",
+      "source": {
+        "name": "Federal Highway Administration, 2024",
+        "url": "https://www.fhwa.dot.gov/policyinformation/pubs/our_nations_highways_2026/roads.cfm"
+      }
+    },
+    {
+      "id": "drivers",
+      "ask": "How many million people in the United States have a driver’s license?",
+      "value": "240",
+      "steps": [
+        "About 340 million people live here.",
+        "Take away children, and adults who don’t drive. Say 7 in 10 are left.",
+        "340 × 0.7 = 238 million."
+      ],
+      "work": "340 × 0.7",
+      "source": {
+        "name": "Federal Highway Administration, 2024",
+        "url": "https://www.fhwa.dot.gov/policyinformation/pubs/our_nations_highways_2026/driving_data.cfm"
+      }
+    },
+    {
+      "id": "cattle",
+      "ask": "How many million cattle are there in the United States?",
+      "value": "86.2",
+      "steps": [
+        "Say each person eats 60 pounds of beef a year. 340 million people eat 20,400 million pounds.",
+        "Say one animal gives 500 pounds. That’s about 41 million animals a year.",
+        "Say they live 2 years first, so about 82 million at a time."
+      ],
+      "work": "340 × 60 ÷ 500 × 2",
+      "source": {
+        "name": "DTN, reporting the USDA count of January 1, 2026",
+        "url": "https://www.dtnpf.com/agriculture/web/ag/news/article/2026/01/30/jan-1-cattle-inventory-slightly-year"
+      }
+    },
+    {
+      "id": "eggs",
+      "ask": "How many billion eggs do American hens lay in a year?",
+      "value": "90.1",
+      "steps": [
+        "Say each person eats 5 eggs a week, counting the ones in cakes and noodles.",
+        "5 × 52 = 260 a year.",
+        "260 × 340 million people is about 88 billion."
+      ],
+      "work": "5 × 52 × 340 ÷ 1000",
+      "source": {
+        "name": "United Egg Producers, 2025",
+        "url": "https://unitedegg.com/facts-stats/"
+      }
+    },
+    {
+      "id": "moon",
+      "ask": "How many miles away is the Moon?",
+      "value": "238855",
+      "steps": [
+        "Earth is about 8,000 miles across.",
+        "About 30 Earths would fit in a row between here and the Moon.",
+        "8,000 × 30 = 240,000 miles."
+      ],
+      "work": "8000 × 30",
+      "source": {
+        "name": "NASA, Moon facts",
+        "url": "https://science.nasa.gov/moon/facts/"
+      }
+    },
+    {
+      "id": "whale",
+      "ask": "How many pounds can the biggest blue whales weigh?",
+      "value": "330000",
+      "steps": [
+        "An elephant weighs about 12,000 pounds.",
+        "A big blue whale is something like 25 elephants.",
+        "12,000 × 25 = 300,000 pounds."
+      ],
+      "work": "12000 × 25",
+      "source": {
+        "name": "NOAA Fisheries, blue whale",
+        "url": "https://www.fisheries.noaa.gov/species/blue-whale"
+      }
+    },
+    {
+      "id": "water",
+      "ask": "How many gallons of water does an American use at home in a day, on average?",
+      "value": "82",
+      "steps": [
+        "Say 20 gallons for a shower and 15 for flushing.",
+        "Say 15 for washing clothes, and 15 from the taps.",
+        "Say 15 for leaks and the yard. That’s about 80."
+      ],
+      "work": "20 + 15 + 15 + 15 + 15",
+      "source": {
+        "name": "EPA WaterSense",
+        "url": "https://www.epa.gov/watersense/statistics-and-facts"
+      }
+    },
+    {
+      "id": "hairs",
+      "ask": "How many hairs are there on a person’s scalp?",
+      "value": "150000",
+      "steps": [
+        "A scalp is about 100 square inches.",
+        "Say 35 hairs across an inch. A square inch has 35 × 35, about 1,200.",
+        "1,200 × 100 = 120,000."
+      ],
+      "work": "1200 × 100",
+      "source": {
+        "name": "BioNumbers, Harvard Medical School",
+        "url": "https://bionumbers.hms.harvard.edu/bionumber.aspx?id=114257"
+      }
+    },
+    {
+      "id": "books",
+      "ask": "How many million cataloged books does the Library of Congress have?",
+      "value": "25.77",
+      "steps": [
+        "It’s been collecting since 1800, so about 225 years.",
+        "Say 100,000 books a year on average: few at first, and many more now.",
+        "225 × 0.1 = 22.5 million."
+      ],
+      "work": "225 × 0.1",
+      "source": {
+        "name": "Library of Congress, fiscal year 2023",
+        "url": "https://www.loc.gov/about/generalinfo.html"
+      }
+    },
+    {
+      "id": "dentists",
+      "ask": "How many dentists have jobs in the United States?",
+      "value": "161400",
+      "steps": [
+        "Say people average 1.5 visits a year. 340 million people make 510 million visits.",
+        "Say a dentist sees 12 people a day for 250 days. That’s 3,000 a year.",
+        "510,000,000 ÷ 3,000 = 170,000 dentists."
+      ],
+      "work": "340000000 × 1.5 ÷ 3000",
+      "source": {
+        "name": "Bureau of Labor Statistics, 2025",
+        "url": "https://www.bls.gov/ooh/healthcare/dentists.htm"
+      }
+    },
+    {
+      "id": "births",
+      "ask": "How many babies are born in the United States in a day?",
+      "value": "9915",
+      "steps": [
+        "If people live about 80 years, about 1 person in 80 is new each year.",
+        "340 million ÷ 80 is a little over 4 million births a year.",
+        "Split over 365 days, that’s about 11,600 a day."
+      ],
+      "work": "340000000 ÷ 80 ÷ 365",
+      "source": {
+        "name": "CDC, Births in the United States, 2024",
+        "url": "https://cdc.gov/nchs/products/databriefs/db535.htm"
+      }
+    },
+    {
+      "id": "station",
+      "ask": "How many miles does the International Space Station travel in a day?",
+      "value": "432000",
+      "steps": [
+        "It goes around about every 90 minutes, so 16 times a day.",
+        "Once around is about 25,000 miles.",
+        "16 × 25,000 = 400,000 miles."
+      ],
+      "work": "16 × 25000",
+      "source": {
+        "name": "NASA, space station facts: 5 miles a second",
+        "url": "https://www.nasa.gov/international-space-station/space-station-facts-and-figures/"
+      }
+    },
+    {
+      "id": "parks",
+      "ask": "How many million visits did the U.S. national parks and their other sites get in 2025?",
+      "value": "323.014305",
+      "steps": [
+        "There are about 400 places in the park system.",
+        "Say 2,000 visits a day each: far more at the famous ones, far fewer at most.",
+        "400 × 2,000 × 365 is about 290 million."
+      ],
+      "work": "400 × 2000 × 365 ÷ 1000000",
+      "source": {
+        "name": "National Park Service, 2025",
+        "url": "https://www.nps.gov/orgs/1207/03-13-26-2025-visitation-statsitics.htm"
+      }
+    },
+    {
+      "id": "miles",
+      "ask": "How many billion miles do people in the United States drive in a year?",
+      "value": "3300",
+      "steps": [
+        "Say 240 million people drive.",
+        "Say each goes 35 miles a day. That’s about 13,000 a year.",
+        "240 million × 13,000 is about 3,100 billion."
+      ],
+      "work": "240 × 13000 ÷ 1000",
+      "source": {
+        "name": "Federal Highway Administration, 2024",
+        "url": "https://www.fhwa.dot.gov/policyinformation/pubs/our_nations_highways_2026/driving_data.cfm"
+      }
+    }
+  ]
+}

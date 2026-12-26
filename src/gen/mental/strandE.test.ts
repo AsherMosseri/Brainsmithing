@@ -8,9 +8,11 @@ import { DAYS, plainSpan, storedAs } from '../answers.ts'
 import { plain, show } from '../dec.ts'
 import { evaluateFrac } from '../expr.ts'
 import { feq } from '../frac.ts'
+import pages from '../../../content/mental/strandE.json'
+import { exampleOf } from './examples.ts'
 import { rng } from '../../engine/rng.ts'
 import { CODE, CODE_WORDS } from './code-words.ts'
-import { clean, equations } from './explain-lint.ts'
+import { clean, equations, lintExplanation, type Explanation } from './explain-lint.ts'
 import { STRAND_E } from './strandE.ts'
 import type { NearAnswer, Problem, Technique, Tier } from './types.ts'
 import { verify } from './verify.ts'
@@ -222,5 +224,28 @@ describe('strand E', () => {
       for (const r of [...t.ranges, t.when]) expect(r, t.id).not.toMatch(/\d\s?-\s?\d|[—!]/)
       for (const r of t.ranges) { expect(r.length).toBeLessThanOrEqual(60); expect(r).toMatch(/^[A-Z0-9$].*[^.]$/) }
     }
+  })
+
+  it('has a page for every trick, with short steps and examples that need it', () => {
+    const items = pages.items as Explanation[]
+    expect(items.map((e) => e.id)).toEqual(STRAND_E.map((t) => t.id))
+    for (const e of items) {
+      const t = by(e.id)
+      expect(lintExplanation(e), e.id).toEqual([])
+      for (const x of e.examples) {
+        const p = exampleOf(t, x)
+        expect(p.prompt, e.id).toBe(x.prompt)
+        expect(t.applies(p), x.prompt).toBe(true)
+        expect(verify(t, p)).toEqual([])
+        expect(t.steps(p).length, x.prompt).toBeGreaterThan(1)
+      }
+    }
+  })
+  it('says which are optional, and needs neither for anything else', () => {
+    const optional = STRAND_E.filter((t) => t.when.startsWith('Optional.')).map((t) => t.id)
+    expect(optional).toEqual(['mm.e14', 'mm.e17'])
+    for (const t of STRAND_E) for (const id of optional) expect(t.prereqs, t.id).not.toContain(id)
+    // Within the strand, a trick comes after what it needs.
+    STRAND_E.forEach((t, i) => { for (const q of t.prereqs) if (q.startsWith('mm.e')) expect(STRAND_E.slice(0, i).map((x) => x.id), t.id).toContain(q) })
   })
 })

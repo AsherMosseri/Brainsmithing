@@ -120,6 +120,10 @@ a { color: var(--accent); }
 .choices.days button { min-width: 0; min-height: 48px; padding: 4px 6px; font-size: 1.05rem; }
 .choices.days button.right { border-color: var(--right); border-width: 2px; }
 .choices.days button.wrong { border-color: var(--wrong); border-width: 2px; }
+/* Other ways to work out a product, closed until they're wanted. */
+.ways { margin-top: 12px; }
+.ways summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.ways h2 { margin-top: 8px; font-weight: 400; }
 /* How close a guess has to be. */
 .close-by { margin-top: 10px; }
 .prompt sup, .steps sup, .how-to sup, .lead sup { font-size: .62em; line-height: 0; }

@@ -1,0 +1,423 @@
+{
+  "licence": "CC-BY-SA-4.0",
+  "attribution": "Written for Brainsmithing; checked by code.",
+  "items": [
+    {
+      "id": "mm.e1",
+      "v": 1,
+      "steps": [
+        "Round each number to one digit and zeros: 387 becomes 400.",
+        "Multiply the front digits, then put the zeros back.",
+        "Need it closer? Keep two digits instead: 387 becomes 390."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "About how much is 387 × 62?",
+          "seed": 2916
+        },
+        {
+          "tier": 3,
+          "prompt": "About how much is 384 × 296?",
+          "seed": 22295
+        }
+      ],
+      "notes": [
+        "If both went up, the real answer is a little lower. If both went down, it’s a little higher.",
+        "Each question says how close counts. The exact answer always does."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e2",
+      "v": 1,
+      "steps": [
+        "See which way each number would round. If it’s the same way, the errors add up.",
+        "Move one number to the round one.",
+        "Move the other just as far the opposite way, then multiply."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "About how much is 37 × 48?",
+          "seed": 134
+        },
+        {
+          "tier": 3,
+          "prompt": "About how much is 36 × 73?",
+          "seed": 27
+        }
+      ],
+      "notes": [
+        "If one number is twice as big, move it twice as far.",
+        "If one rounds up and the other down, plain rounding is fine."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e3",
+      "v": 1,
+      "steps": [
+        "Round the second number, and notice how much it changed: a tenth more, or a tenth less.",
+        "Change the first number by the same share, the same way.",
+        "Divide."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "About how much is 673 ÷ 27?",
+          "seed": 11582
+        },
+        {
+          "tier": 3,
+          "prompt": "171 miles in 2 h 45 min. About how many miles an hour is that?",
+          "seed": 79
+        }
+      ],
+      "notes": [
+        "In a division both numbers move the same way. In a multiplication they move opposite ways.",
+        "For a speed, the second number is the time in hours."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e4",
+      "v": 1,
+      "steps": [
+        "Write each number as a front number, from 1 up to 10, times a power of ten.",
+        "To multiply, multiply the fronts and add the powers. To divide, divide the fronts and take the powers away.",
+        "Front past 10, or under 1? Move its point one place and change the power by one."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "(3 × 10⁴) × (6 × 10⁵) = 1.8 × 10ⁿ. What is n?",
+          "seed": 232
+        },
+        {
+          "tier": 3,
+          "prompt": "(4.2 × 10⁹) ÷ (6 × 10³) = ? × 10⁵. What number is the question mark?",
+          "seed": 2095
+        }
+      ],
+      "notes": [
+        "The power is how many places the point moves. A negative power means a number less than 1."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e5",
+      "v": 1,
+      "steps": [
+        "Know 2⁵ = 32 and 2¹⁰ = 1,024 by heart.",
+        "Split the power at 10: 2¹³ is 2¹⁰ × 2³.",
+        "Multiply 1,024 by what’s left."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "How much is 2¹³?",
+          "seed": 87
+        },
+        {
+          "tier": 3,
+          "prompt": "About how many million is 2²³?",
+          "seed": 125
+        }
+      ],
+      "notes": [
+        "Multiplying powers of 2 adds the powers. Dividing takes them away.",
+        "2¹⁰ is close to a thousand, so 2²⁰ is about a million and 2³⁰ about a billion."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e6",
+      "v": 1,
+      "steps": [
+        "Find the nearest perfect square, and start from its root.",
+        "See how far your number is from that square.",
+        "Divide that by twice the root.",
+        "Add it if your number was bigger. Take it away if it was smaller."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "About how much is √55?",
+          "seed": 64
+        },
+        {
+          "tier": 2,
+          "prompt": "About how much is √140?",
+          "seed": 135
+        }
+      ],
+      "notes": [
+        "The estimate is always a hair too high, never more than 0.05."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e7",
+      "v": 1,
+      "steps": [
+        "Divide 72 by the percent, as a plain number. That’s about how many years it takes to double.",
+        "Know the years instead? Divide 72 by them to get the percent.",
+        "4 times as big is two doublings, and 8 times is three."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "A city’s population doubled in 9 years. About what percent a year is that?",
+          "seed": 160
+        },
+        {
+          "tier": 3,
+          "prompt": "An investment grows 8% a year. About how many years until it is 4 times as big?",
+          "seed": 47
+        }
+      ],
+      "notes": [
+        "It only works for a percent. The same number of dollars added every year is a plain division."
+      ],
+      "origin": "Luca Pacioli gave this rule in a book printed in Venice in 1494."
+    },
+    {
+      "id": "mm.e8",
+      "v": 1,
+      "steps": [
+        "Divide 72 by the percent to get the years for one doubling.",
+        "Divide the time by that to count the doublings.",
+        "Double the money that many times."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "$500 grows 6% a year for 36 years. About how many dollars is it then?",
+          "seed": 175
+        },
+        {
+          "tier": 3,
+          "prompt": "$1,200 grows 4% a year for 27 years. About how many dollars is it then?",
+          "seed": 259
+        }
+      ],
+      "notes": [
+        "Half a doubling is about 1.4 times, because 1.4 × 1.4 is nearly 2.",
+        "Count doublings, not years times percent: growth builds on itself."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e9",
+      "v": 1,
+      "rules": true,
+      "steps": [
+        "Miles to kilometers: add half, then a tenth. Back again: half plus a tenth.",
+        "Kilograms to pounds: double, then add a tenth. Back again: half, then take off a tenth.",
+        "Inches to centimeters: 2 and a half times. Back again: 4 inches for every 10 centimeters.",
+        "Celsius to Fahrenheit: double, take off a tenth, add 32. Back again: take off 32, halve, add a tenth."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "About how many kilometers is 26 miles?",
+          "seed": 107
+        },
+        {
+          "tier": 3,
+          "prompt": "About what is 25 °C in Fahrenheit?",
+          "seed": 95
+        }
+      ],
+      "notes": [
+        "Check the direction: there are more kilometers than miles, and more pounds than kilograms."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e10",
+      "v": 1,
+      "rules": true,
+      "steps": [
+        "A month to a year: ten months, plus two more.",
+        "A price ending in 99 cents: round up a cent, then take back 12 cents.",
+        "An hour’s pay to a year: double it and add three zeros.",
+        "A year’s pay to an hour: drop three zeros and halve."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "$18.50 an hour, 40 hours a week. About how many dollars a year is that?",
+          "seed": 58
+        },
+        {
+          "tier": 3,
+          "prompt": "$14.99 a month. How many dollars is that in a year?",
+          "seed": 502
+        }
+      ],
+      "notes": [
+        "Doubling uses 2,000 hours, or 50 weeks. All 52 weeks is 2,080, a little more."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e11",
+      "v": 1,
+      "steps": [
+        "Go from the start to the next full hour. Those are minutes.",
+        "Count whole hours from there, stopping at noon or midnight on the way.",
+        "Add the minutes left at the end. 60 of them make another hour."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "How long is it from 9:45 am to 2:20 pm?",
+          "seed": 511
+        },
+        {
+          "tier": 2,
+          "prompt": "How long is it from 10:40 pm to 6:55 am?",
+          "seed": 843
+        }
+      ],
+      "notes": [
+        "The first bit isn’t a full hour: 9:45 to 2:20 is 4 hours and some minutes, not 5.",
+        "On one side of noon, just take away."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e12",
+      "v": 1,
+      "rules": true,
+      "steps": [
+        "Each month has an anchor date, and they all fall on one weekday: the year’s anchor day.",
+        "Even months: April 4, June 6, August 8, October 10, December 12.",
+        "Odd months: May 9 and September 5, July 11 and November 7. Then March 7.",
+        "January 3, and the last day of February. In a leap year, January 4.",
+        "Count from the anchor date, taking out 7s."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "The anchor day for 2027 is Sunday. What weekday does November 26, 2027 fall on?",
+          "seed": 1741
+        },
+        {
+          "tier": 3,
+          "prompt": "The anchor day for 2028 is Tuesday. What weekday does January 15, 2028 fall on?",
+          "seed": 51
+        }
+      ],
+      "notes": [
+        "The anchor day is Saturday in 2026, Sunday in 2027 and Tuesday in 2028."
+      ],
+      "origin": "From John Conway, 1973. He called the anchor day the Doomsday."
+    },
+    {
+      "id": "mm.e13",
+      "v": 1,
+      "steps": [
+        "Take the last two digits of the year. If they’re odd, add 11.",
+        "Halve. If that’s odd, add 11.",
+        "Take out the 7s, then take what’s left from 7.",
+        "Count on that many days from Tuesday. That’s the year’s anchor day."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "What weekday does July 20, 2043 fall on?",
+          "seed": 8704
+        }
+      ],
+      "notes": [
+        "Nothing left after the 7s? It’s Tuesday itself.",
+        "From there it’s the anchor dates you know. Leap years are the ones 4 goes into."
+      ],
+      "origin": "The “odd + 11” steps are from Chamberlain Fong and Michael Walters, 2010."
+    },
+    {
+      "id": "mm.e14",
+      "v": 1,
+      "steps": [
+        "Work on the last two digits as before.",
+        "Count on from another day: Friday for the 1800s, Wednesday for the 1900s, Sunday for the 2100s.",
+        "Go to the anchor date in the month, and count."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "What weekday does January 1, 1863 fall on?",
+          "seed": 111106
+        },
+        {
+          "tier": 1,
+          "prompt": "What weekday does July 20, 1969 fall on?",
+          "seed": 37662
+        }
+      ],
+      "notes": [
+        "1800, 1900 and 2100 aren’t leap years, though 4 goes into them.",
+        "These are dates on today’s calendar. Some countries still used an older one: Russia until 1918."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e16",
+      "v": 1,
+      "steps": [
+        "Multiply the last digits. The answer has to end the same way.",
+        "Add up the digits of each number until one is left, and multiply those. The answer’s digits have to come to the same.",
+        "Round and multiply. The answer has to be about that size."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "Can 47 × 63 = 2,951 be right?",
+          "seed": 39498
+        },
+        {
+          "tier": 3,
+          "prompt": "Can 412 × 38 = 15,656 be right?",
+          "seed": 2416
+        }
+      ],
+      "notes": [
+        "One no settles it. Three yeses make it very likely, not certain.",
+        "Digit sums miss two digits swapped, so look at the size too."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.e17",
+      "v": 1,
+      "rules": true,
+      "steps": [
+        "1 is t or d, 2 is n, and 3 is m.",
+        "4 is r, 5 is l, and 6 is j, sh or ch.",
+        "7 is k or a hard g, and 8 is f or v.",
+        "9 is p or b, and 0 is s or z.",
+        "Vowels, w, h and y have no digit. Use them to build a word."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "In the number code, what number is “tomato”?",
+          "seed": 16
+        },
+        {
+          "tier": 3,
+          "prompt": "In the number code, what number is “rain”, then “boat”?",
+          "seed": 16848
+        }
+      ],
+      "notes": [
+        "Go by sound: ck is one k, and a double letter counts once.",
+        "A tomato is easier to picture than 131."
+      ],
+      "origin": "Usually called the major system. Aimé Paris published it in this form in 1825."
+    }
+  ]
+}

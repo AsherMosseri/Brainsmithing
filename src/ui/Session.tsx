@@ -20,6 +20,7 @@ import { isLight, isWindDown } from '../engine/settings.ts'
 import { EXPLANATIONS } from '../gen/mental/content.ts'
 import { exampleOf } from '../gen/mental/examples.ts'
 import { byId } from '../gen/mental/index.ts'
+import { otherWays } from '../gen/mental/ways.ts'
 import type { ItemAnswer, Step } from '../gen/mental/types.ts'
 import { plain } from '../gen/dec.ts'
 import { DAYS, dayFrom, nearText, rangeText, showSpan, storedAs } from '../gen/answers.ts'
@@ -382,6 +383,9 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   const seen = fb?.never ? null : fb
   const steps = stepsOf(served)
   const example = slot.role === 'example' && slot.fade ? slot.fade : 0
+  // After a product in a mixed round: how else it could be done, with tricks they have. Not where one trick is being learned or checked.
+  const ways = seen && !slot.blocked && ['practice', 'review', 'decoy'].includes(slot.role) && problem.answer.kind === 'num' && byId.has(slot.tech)
+    ? otherWays(problem, (id) => byId.has(id) && (d.cards[id] !== undefined || d.marks[id]?.placed !== undefined)) : []
   const ready = self ? false : word ? raw.trim() !== '' : algebra ? raw !== '' || entryComplete(entry) : board ? spot !== null : yesno ? raw === 'yes' || raw === 'no' : options ? options.includes(raw) : day ? raw !== '' : complete(raw) && (pad !== 'span' || raw.includes(':'))
 
   const place = (s: Spot, by: Input) => { if (!board || fb || inflight.current) return; typedBy.current = by; setSpot(s); setRaw(spotText(board, s)) }
@@ -581,6 +585,12 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
               </>
             )}
           </div>
+          {ways.length > 0 && (
+            <details className="ways">
+              <summary>{ways.length === 1 ? 'Another way' : `${ways.length === 2 ? 'Two' : 'Three'} other ways`}</summary>
+              {ways.map((w) => <div key={w.tech}><h2 className="skill">{titleOf(w.tech)}</h2><StepList steps={w.steps} /></div>)}
+            </details>
+          )}
           {fb && !fb.never && (
             <div className="fb-actions">
               {!fb.ok && !self && !fact && sent && <button type="button" className="quiet" disabled={!!fixed} onClick={() => void fix('right')}>{fixed === 'right' ? 'Counted as right' : 'I was right'}</button>}
