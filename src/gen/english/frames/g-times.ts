@@ -31,7 +31,7 @@ export const G2: readonly EnglishSkill[] = [
       'next|towered/towers/tower|In fifty years this tiny oak | over the house.',
       'next|rained/rains/rain|Judging by those clouds, it | before dinner.',
       'next|found/finds/find|Whoever opens this box a century from now | our letters inside.',
-      'next|swelled/swells/swell|Billions of years from now, astronomers expect that the Sun | to many times its size.',
+      'next|swelled/swells/swell|Astronomers expect that billions of years from now, the Sun | to many times its size.',
     ],
     high: [
       'clause|rang/rings/ring|The runners will start when the bell |.',
@@ -60,10 +60,10 @@ export const G2: readonly EnglishSkill[] = [
   {
     id: 'en.g.g03',
     lesson: {
-      idea: 'An -ing verb with “was” or “is” catches an action halfway. It makes good background: one thing was going on when another cut in. Some verbs can’t be caught halfway. You own a bike or you don’t, so “own”, “know” and “contain” stay plain.',
+      idea: 'An -ing verb with “was” or “is” catches an action halfway. It makes good background: one thing was going on when another cut in. Some verbs can’t be caught halfway. You need a bike or you don’t, so “need”, “cost” and “believe” stay plain.',
       pair: [
         ['We were eating when the lights died.', 'Halfway through.'],
-        ['We owned one lamp.', 'A state, so no -ing.'],
+        ['We needed one lamp.', 'A state, so no -ing.'],
       ],
     },
     // past or now | one or many | the -ing word | before | after. state: the right form, then three wrong ones | before | after
@@ -109,15 +109,15 @@ export const G2: readonly EnglishSkill[] = [
   {
     id: 'en.g.g04',
     lesson: {
-      idea: '“Has” with a participle ties the past to now: something started or happened, and it still counts. “Had” ties it to an earlier moment, and “will have” to a later one. The helper tells which. The participle stays the same: “has gone”, “had gone”, “will have gone”.',
+      idea: '“Has” with a participle ties the past to now: something started or happened, and it still counts. “Had” ties it to an earlier moment, and “will have” to a later one. The helper tells which. The participle stays the same: “has fallen”, “had fallen”, “will have fallen”.',
       pair: [
-        ['Our bus has gone.', 'So we’re stuck now.'],
-        ['Our bus had gone.', 'So we were stuck then.'],
+        ['Our sign has fallen.', 'So nobody can find us now.'],
+        ['Our sign had fallen.', 'So nobody could find us then.'],
       ],
     },
     // one or many, or fixed (no number to get wrong) | right / simple past after the helper / other number, or another tense / wrong tense | before | after
     low: [
-      'one|has grown/has grew/have grown/is growing|The coral in this bay | an inch since 1990.',
+      'one|has grown/has grew/have grown/is growing|The coral in this bay | a foot since 1990.',
       'many|have flown/have flew/has flown/are flying|Those geese | over our roof every fall since I was four.',
       'one|has written/has wrote/have written/is writing|My grandmother | me a postcard every week since June.',
       'many|have known/have knew/has known/are knowing|The two cooks | each other for thirty years.',
@@ -151,8 +151,8 @@ export const G2: readonly EnglishSkill[] = [
     lesson: {
       idea: 'Two things happened, and one was already over. “Had” marks the earlier one, so you can tell them in any order. Where the order is plain, as in “the bell rang and we ran”, you don’t need it. Save “had” for a step back in time.',
       pair: [
-        ['When we came, the band had left.', 'They were already gone.'],
-        ['When we came, the band left.', 'They left because we came?'],
+        ['When we came, the band had finished.', 'They were already done.'],
+        ['When we came, the band finished.', 'They stopped because we came?'],
       ],
     },
     // back: a step back in time. then: the next thing to happen | right / simple past or "had" / two other tenses | before | after
@@ -162,9 +162,9 @@ export const G2: readonly EnglishSkill[] = [
       'back|had set/set/has set/sets|We came back at noon to move the tiles, but by then the glue |.',
       'back|had brought/brought/has brought/brings|By the time the fire truck came, the twins | the kitten down by themselves.',
       'back|had emptied/emptied/has emptied/empties|When the treasure hunters opened the chest, somebody else | it years before.',
-      'then|ran/had run/has run/runs|The gate swung open, and a second later the goats | straight into the bakery.',
+      'then|ran/had run/has run/runs|The gate swung open, and then the goats | straight into the bakery.',
       'then|fell/had fallen/has fallen/falls|The wind picked up, and then the scarecrow | over.',
-      'then|answered/had answered/has answered/answers|I knocked twice, and after a long wait a parrot |.',
+      'then|answered/had answered/has answered/answers|I knocked twice, waited, and knocked again, and then a parrot |.',
       'then|froze/had frozen/has frozen/freezes|The driver opened the bus door, saw the size of the tuba, and |.',
       'then|laughed/had laughed/has laughed/laughs|The magician pulled out a sock, and the whole room | at once.',
     ],
@@ -172,13 +172,13 @@ export const G2: readonly EnglishSkill[] = [
       'back|had flown/flew/has flown/flies|When the keeper opened the cage on Monday, the owl | out two nights before.',
       'back|had built/built/has built/builds|By the time the explorers thought of building a wall, somebody else | one.',
       'back|had learned/learned/has learned/learns|When the voyage began, the cook | to tie every knot from a retired sailor the year before.',
-      'back|had paid/paid/has paid/pays|When the bill finally came, a stranger at another table | it an hour earlier.',
+      'back|had paid/paid/has paid/pays|When we finally asked for the bill, a stranger at another table | it an hour earlier.',
       'back|had promised/promised/has promised/promises|By the time the bridge opened, three mayors in a row | it and lost the job.',
       'back|had rehearsed/rehearsed/has rehearsed/rehearses|When the lights came up that night, the comedian | every pause for weeks.',
       'then|turned/had turned/has turned/turns|The guide checked the map, sighed, and without a word | the whole group around.',
-      'then|sold/had sold/has sold/sells|The painter gave up in 1889 and a month later | every brush in the studio.',
-      'then|sent/had sent/has sent/sends|The first message got no reply, so the next morning the captain | another.',
-      'then|became/had become/has become/becomes|The mill shut down in the 1970s, and the building later | a school for clowns.',
+      'then|sold/had sold/has sold/sells|The painter gave up in 1889, walked home, and | every brush to a sign maker.',
+      'then|sent/had sent/has sent/sends|The first message got no reply, so the captain sat down and | another.',
+      'then|became/had become/has become/becomes|The mill shut down, stood empty for ten years, and then | a school for clowns.',
     ],
     make: ([kind, forms, before, after]) => four(before, forms, after, [kind === 'back' ? 'order-lost' : 'had-extra', 'tense-clue', 'tense-clue'],
       kind === 'back' ? 'It was over before the other event, and “had” says so.' : 'It’s the next thing that happened, so the simple past is enough.', 'Which choice puts the two events in the right order?'),
@@ -186,10 +186,10 @@ export const G2: readonly EnglishSkill[] = [
   {
     id: 'en.g.g08',
     lesson: {
-      idea: 'A story happens again each time someone opens the book, so writers tell its events in the present: “Romeo climbs the wall.” Facts that are still true get the present too. What a real person did once stays in the past, and that includes the author.',
+      idea: 'A story happens again each time someone opens the book, so writers tell its events in the present: “Peter Pan fights Captain Hook.” Facts that are still true get the present too. What a real person did once stays in the past, and that includes the author.',
       pair: [
-        ['In the play, Romeo climbs the wall.', 'It happens on the page.'],
-        ['Shakespeare wrote it in the 1590s.', 'It happened in a life.'],
+        ['In the story, Peter Pan fights Captain Hook.', 'It happens on the page.'],
+        ['Barrie wrote it over a hundred years ago.', 'It happened in a life.'],
       ],
     },
     // book, fact or life | right / the other tense / two more | before | after
@@ -227,35 +227,35 @@ export const G2: readonly EnglishSkill[] = [
     lesson: {
       idea: 'Small helpers change what you’re claiming. “Might” leaves room. “Can” is about being able to. “Should” advises, or says what you’d expect. “Can’t be” rules it out. So look at what the sentence knows for sure, and claim that much and no more.',
       pair: [
-        ['It must be raining.', 'The evidence leaves no doubt.'],
-        ['It might be raining.', 'A guess.'],
+        ['The cat must be inside.', 'The evidence leaves no doubt.'],
+        ['The cat might be inside.', 'A guess.'],
       ],
     },
     low: [
-      'All the boots by the door are dripping and the thunder is loud. It ____ be raining.|must~Everything points to it, so it’s a sure conclusion.|might~“Might” would be a guess, and there’s no doubt left.|must to~~modal-form|can~“Can be raining” isn’t how English says that something is likely.',
-      'I haven’t looked in the shed yet, so the ladder ____ be there.|might~You haven’t checked, so it’s only possible.|must~“Must” claims that you’re sure, and you haven’t looked.|might to~~modal-form|can’t~“Can’t” rules out the shed before you’ve looked.',
+      '?choice claims just what the clues show|All the boots by the door are dripping and the thunder is loud. It ____ be raining.|must~Everything points to it, so it’s a sure conclusion.|might~“Might” would be a guess, and there’s no doubt left.|must to~~modal-form|can~“Can be raining” isn’t how English says that something is likely.',
+      '?choice claims just what the clues show|I haven’t looked in the shed yet, so the ladder ____ be there.|might~You haven’t checked, so it’s only possible.|must~“Must” claims that you’re sure, and you haven’t looked.|might to~~modal-form|can’t~“Can’t” rules out the shed before you’ve looked.',
       'A gentoo penguin ____ swim faster than most people can sprint, but it will never fly.|can~It’s about what a penguin is able to do.|must~“Must” would mean that it has no choice.|can to~~modal-form|should~“Should” would be advice to a penguin.',
       'The sign says no exceptions: every rider ____ wear a helmet.|must~There’s no way around it.|might~“Might” makes it a maybe, and the sign allows none.|musts~~modal-form|can~“Can” only gives permission. The sign gives an order.',
-      'You don’t have to, but you ____ try the plum cake. It’s the best thing on the menu.|should~It’s advice, and the person is free to say no.|must to~~modal-form|might~“Might” isn’t a recommendation. It only says that it could happen.|can’t~“Can’t” says that it’s impossible.',
+      'You don’t have to, but you ____ try the plum cake. It’s the best thing on the menu.|should~It’s advice, and the person is free to say no.|must to~~modal-form|would~“Would” says what you’d do if something else happened.|can’t~“Can’t” says that it’s impossible.',
       'The key turned and the door still ____ open, so we climbed through the window.|wouldn’t~“Wouldn’t” says that it refused, in the past.|shouldn’t~That would be about what’s right for a door.|mightn’t to~~modal-form|mustn’t~That would forbid the door to open.',
       'There’s only one seat left, so just one of us ____ go.|can~One seat makes only one trip possible.|cans~~modal-form|could have~That’s about a chance that’s already gone, and the seat is still there.|can to~~modal-form',
       'The label says to keep the plant dry. You ____ water it more than once a month.|shouldn’t~It’s advice against doing it.|couldn’t~That says it was impossible, and it’s only a bad idea.|shouldn’t to~~modal-form|might not~That’s a guess about what happens, not advice.',
       'My phone is dead. ____ I use yours for a minute?|Could~It asks politely for permission.|Must~That asks whether you’re being forced to.|Could to~~modal-form|Will~“Will I” asks the other person to predict what you’ll do.',
-      'The bakery opens at six, and it’s seven now, so the bread ____ be ready.|should~It’s what you’d expect, though nobody has looked.|can~“Can” is about being able, not about what you’d expect.|should to~~modal-form|shouldn’t~By seven you’d expect bread, not the lack of it.',
+      '?choice claims just what the clues show|The bakery opens at six, and it’s seven now, so the bread ____ be ready.|should~It’s what you’d expect, though nobody has looked.|can~“Can” is about being able, not about what you’d expect.|should to~~modal-form|shouldn’t~By seven you’d expect bread, not the lack of it.',
     ],
     high: [
-      'The safe was locked, the alarm was on, and only the owner knew the code. The owner ____ opened it.|must have~Nobody else could, so it’s a sure conclusion about the past.|must of~It’s “have”. “Of” only sounds like it.~have-of|might~“Might opened” is missing “have”.~modal-form|should have~“Should have” would say that it was right to, not that it happened.',
-      'The letter was mailed on Friday and the post office was closed all weekend, so it ____ arrived on Sunday.|can’t have~The facts rule it out.|might have~The post was closed all weekend, so there’s no “maybe” left.|can’t of~It’s “have”. “Of” only sounds like it.~have-of|should have~A closed post office delivers nothing, so you wouldn’t expect it.',
+      '?choice claims just what the clues show|The safe was locked, the alarm was on, and only the owner knew the code. The owner ____ opened it.|must have~Nobody else could, so it’s a sure conclusion about the past.|must of~It’s “have”. “Of” only sounds like it.~have-of|might~“Might opened” is missing “have”.~modal-form|should have~“Should have” would say that it was right to, not that it happened.',
+      '?choice claims just what the clues show|The letter was mailed on Friday and the post office was closed all weekend, so it ____ arrived on Sunday.|can’t have~The facts rule it out.|might have~The post was closed all weekend, so there’s no “maybe” left.|can’t of~It’s “have”. “Of” only sounds like it.~have-of|should have~A closed post office delivers nothing, so you wouldn’t expect it.',
       'We got lost in the first five minutes. We ____ brought the map.|should have~It would have been right, and it didn’t happen.|must have~That says it surely happened, and it didn’t.|should~“Should brought” is missing “have”.~modal-form|can have~English doesn’t use “can have” for a regret.',
       'The path is steep but safe, and children ____ walk it if they hold the rope.|may~The rope makes it allowed.|must~Nobody is making them walk it.|may to~~modal-form|might have~That moves it into the past, and it’s about any child, any day.',
       'When I was ten, I ____ walk on my hands across the whole gym.|could~It’s something you were able to do in the past.|can~“Can” is about now, and you were ten then.|should~That would make it good advice at the age of ten.|could to~~modal-form',
-      'Two of the five witnesses saw a green car. The thief ____ left in it, but nobody is sure.|may have~The evidence is thin, so it’s only possible.|must have~“Must have” is a sure conclusion, and nobody is sure.|may of~It’s “have”. “Of” only sounds like it.~have-of|may had~After a helper like “may”, the word is “have”.~modal-form',
+      '?choice claims just what the clues show|Two of the five witnesses saw a green car. The thief ____ left in it, but nobody is sure.|may have~The evidence is thin, so it’s only possible.|must have~“Must have” is a sure conclusion, and nobody is sure.|may of~It’s “have”. “Of” only sounds like it.~have-of|may had~After a helper like “may”, the word is “have”.~modal-form',
       'Every evening that summer, my uncle ____ sit on the roof and play the clarinet.|would~“Would” can tell about a habit in the past.|will~“Will” looks ahead, and that summer is over.|must~“Must” would say that there was no choice.|woulds~~modal-form',
       'You ____ feed the seals. The zoo has three keepers who do nothing else.|don’t have to~There’s no need, because the job is done.|must to~~modal-form|might~The second sentence says why there’s no need, not that you’ll maybe do it.|couldn’t~Nothing says that it was impossible.',
       'The recipe is only a suggestion. You ____ use pears if you’ve run out of apples.|could~It’s one of several things that would work.|must~A suggestion doesn’t force you.|could to~~modal-form|can’t~The recipe leaves room, and “can’t” takes it away.',
-      'That ____ be the captain. The captain is in Norway until Tuesday.|can’t~One person can’t be in two places, so it’s ruled out.|must~Norway rules it out, and “must” says that it’s certain.|can’t to~~modal-form|may~If the captain is in Norway, there’s no “maybe”.',
+      '?choice claims just what the clues show|That ____ be the captain. The captain is in Norway until Tuesday.|can’t~One person can’t be in two places, so it’s ruled out.|must~Norway rules it out, and “must” says that it’s certain.|can’t to~~modal-form|may~If the captain is in Norway, there’s no “maybe”.',
     ],
-    make: hand(FITS, 'modal-sense'),
+    make: hand('Which choice fits what the rest says?', 'modal-sense'),
   },
   {
     id: 'en.g.g10',

@@ -8,7 +8,7 @@ export const I2: readonly EnglishSkill[] = [
   {
     id: 'en.g.i03',
     lesson: {
-      idea: 'A comparison has two sides, and they read best in the same form. “To start a fire is easier than to put one out.” If the first side is “starting”, the second is “putting”. The words between, like “than” and “as”, are the pivot. Look at what’s just before it, and match that.',
+      idea: 'A comparison has two sides, and they read best in the same form. “To build a wall is harder than to knock one down.” If the first side is “building”, the second is “knocking”. The words between, like “than” and “as”, are the pivot. Look at what’s just before it, and match that.',
       pair: [
         ['Reading it beats hearing about it.', 'Two -ing words.'],
         ['Reading it beats if you hear about it.', 'The second side changed.'],
@@ -16,7 +16,7 @@ export const I2: readonly EnglishSkill[] = [
     },
     // right / three that change form | before | after
     low: [
-      'to put one out/putting one out/that you put one out/put one out|It’s easier to start a fire than |.',
+      'to put one out/putting one out/that you put one out/when you put one out|It’s easier to start a fire than |.',
       'fixing it/to fix it/it is fixed/when you fix it|Breaking the vase took less time than |.',
       'climbing them/to climb them/when they climb them/that they climb them|My aunts like painting mountains more than |.',
       'to ask twice/asking twice/you ask twice/that you ask twice|It’s better to ask once than |.',
@@ -28,15 +28,15 @@ export const I2: readonly EnglishSkill[] = [
       'watching it/to watch it/if you watch it/when it’s watched|Playing chess teaches you more than |.',
     ],
     high: [
-      'by what it leaves out/what it leaves out/leaving things out/to leave things out|A map can mislead you as much by what it shows as |.',
+      'by what it leaves out/that it leaves things out/leaving things out/to leave things out|A map can mislead you as much by what it shows as |.',
       'to admit it afterward/admitting it afterward/that you admit it afterward/if you admit it afterward|It took more courage to stay silent than |.',
-      'because of its cook/its cook/that its cook is good/having a good cook|The inn is famous less because of its view than |.',
+      'because of its cook/its cook is good/that its cook is good/having a good cook|The inn is famous less because of its view than |.',
       'how it was found/finding it/that they found it/to find it|What the divers found is no stranger than |.',
-      'from working/to work/work/when you work|You can learn as much from resting as |.',
+      'from working/to work/that you work/when you work|You can learn as much from resting as |.',
       'who listened/listening/that they listened/to listen to it|The speech mattered less for who gave it than for |.',
       'to repairing old ones/to repair old ones/repairing old ones/to have repaired old ones|The clockmaker prefers building new clocks |.',
       'to be quick/being quick/that you are quick/if you are quick|For a beekeeper, it’s more important to be calm than |.',
-      'on the soil/the soil/that the soil is good/having good soil|The taste of the tomatoes depends more on the sun than |.',
+      'on the soil/if the soil is good/that the soil is good/having good soil|The taste of the tomatoes depends more on the sun than |.',
       'that nobody noticed/nobody noticing/to be unnoticed/when nobody noticed|It wasn’t so much that the painting was gone as |.',
     ],
     make: ([forms, before, after]) => {
@@ -47,10 +47,10 @@ export const I2: readonly EnglishSkill[] = [
   {
     id: 'en.g.i04',
     lesson: {
-      idea: 'Strip a sentence to its subject and verb and read just those. “The purpose of the meeting discussed a route” becomes “the purpose discussed”. Purposes don’t talk. A long subject hides that kind of slip, so check that the thing you named could really do it, or be it.',
+      idea: 'Strip a sentence to its subject and verb and read just those. “The goal of the meeting discussed a route” becomes “the goal discussed”. Goals don’t talk. A long subject hides that kind of slip, so check that the thing you named could really do it, or be it.',
       pair: [
-        ['The purpose was to pick a route.', 'A purpose can be that.'],
-        ['The purpose picked a route.', 'It can’t do that.'],
+        ['The goal was to pick a route.', 'A goal can be that.'],
+        ['The goal picked a route.', 'It can’t do that.'],
       ],
     },
     low: [
@@ -82,10 +82,10 @@ export const I2: readonly EnglishSkill[] = [
   {
     id: 'en.g.i05',
     lesson: {
-      idea: 'Sometimes a sentence starts on one plan and finishes on another: “By mixing blue and yellow makes green.” Each half is fine, but “by mixing” can’t be a subject. Pick a plan and keep it. Either name the thing that does it, or let the opener lead to a full sentence.',
+      idea: 'Sometimes a sentence starts on one plan and finishes on another: “By heating sand makes glass.” Each half is fine, but “by heating” can’t be a subject. Pick a plan and keep it. Either name the thing that does it, or let the opener lead to a full sentence.',
       pair: [
-        ['Mixing them makes green.', '“Mixing” is the subject.'],
-        ['By mixing them, you get green.', '“You” is the subject.'],
+        ['Heating sand makes glass.', '“Heating” is the subject.'],
+        ['By heating sand, you get glass.', '“You” is the subject.'],
       ],
     },
     // subject: the gap has to be a subject. opener: it leads into a full sentence | right | three wrong | after
@@ -122,10 +122,10 @@ export const I2: readonly EnglishSkill[] = [
   {
     id: 'en.g.i06',
     lesson: {
-      idea: 'Some words come with a partner: capable of, responsible for, familiar with. There’s no rule that would tell you which one. You learn the pair as if it were a single word. When you meet a new word like that in your reading, take its little partner home too.',
+      idea: 'Some words come with a partner: aware of, loyal to, good at. There’s no rule that would tell you which one. You learn the pair as if it were a single word. When you meet a new word like that in your reading, take its little partner home too.',
       pair: [
-        ['Kai is capable of winning.', '“Capable” goes with “of”.'],
-        ['Kai is able to win.', 'Close in meaning, but another partner.'],
+        ['Kai is good at chess.', '“Good” goes with “at”.'],
+        ['Kai is skilled in chess.', 'Close in meaning, but another partner.'],
       ],
     },
     // the word that decides | right / three wrong | before | after
@@ -164,8 +164,8 @@ export const I2: readonly EnglishSkill[] = [
     lesson: {
       idea: 'In edited English, one “no” does the job. “We didn’t see nothing” makes readers count. Many songs and dialects double it for force, and that’s a choice of voice. On paper, count the negatives. Watch for the quiet ones: “hardly”, “barely” and “without” are already a “no”.',
       pair: [
-        ['We could hardly hear anything.', 'One negative: “hardly”.'],
-        ['We couldn’t hardly hear nothing.', 'Three.'],
+        ['We hardly heard anything.', 'One negative: “hardly”.'],
+        ['We didn’t hardly hear nothing.', 'Three.'],
       ],
     },
     // before | right | three with one too many | after
@@ -209,18 +209,18 @@ export const I2: readonly EnglishSkill[] = [
     },
     // one fact | another | the first again, as it reads after the second | the second again, as it reads after the first
     all: [
-      'the storm broke the mast|the crew got home', 'the pie looks burned|the pie tastes wonderful|it looks burned|it tastes wonderful', 'the shop is hard to find|the shop has every part you need|it’s hard to find|it has every part you need',
-      'the robot fell twice|the robot finished the course|it fell twice|it finished the course', 'the seats are hard|the music is free', 'the trail is steep|the view is worth it', 'our team lost the final|our team set a new record|we lost the final|we set a new record',
-      'the car is thirty years old|the car starts every morning|it’s thirty years old|it starts every morning', 'the lead singer had a cold|the crowd stayed to the end', 'the bridge is narrow|the bridge saves an hour|it’s narrow|it saves an hour',
-      'the experiment failed|the experiment taught us a lot|it failed|it taught us a lot', 'the house has no heat|the house has a wonderful porch|it has no heat|it has a wonderful porch', 'the first chapter is slow|the ending will surprise you', 'the tomatoes came late|the tomatoes filled ten baskets|they came late|they filled ten baskets',
-      'the map is beautiful|the map is half wrong|it’s beautiful|it’s half wrong', 'the phone is thin|the phone is dead by noon|it’s thin|it’s dead by noon', 'the guide spoke very quietly|everyone understood', 'the island is tiny|the island has two airports|it’s tiny|it has two airports',
-      'the actor forgot a line|the scene got the biggest laugh', 'the old mill is closed|the old mill still turns its wheel|it’s closed|it still turns its wheel',
+      'the boat leaks|the boat is fast|it leaks|it’s fast', 'the pie looks burned|the pie tastes wonderful|it looks burned|it tastes wonderful', 'the shop is hard to find|the shop has every part you need|it’s hard to find|it has every part you need',
+      'the robot is clumsy|the robot is cheap|it’s clumsy|it’s cheap', 'the seats are hard|the music is free', 'the trail is steep|the view is worth it', 'our team lost the final|our team set a new record|we lost the final|we set a new record',
+      'the car is thirty years old|the car starts every morning|it’s thirty years old|it starts every morning', 'the singer is often late|the singer never misses a note|they’re often late|they never miss a note', 'the bridge is narrow|the bridge saves an hour|it’s narrow|it saves an hour',
+      'the experiment failed|the experiment taught us a lot|it failed|it taught us a lot', 'the house has no heat|the house has a wonderful porch|it has no heat|it has a wonderful porch', 'the first chapter is slow|the ending will surprise you', 'the tomatoes are tiny|the tomatoes are full of flavor|they’re tiny|they’re full of flavor',
+      'the map is beautiful|the map is half wrong|it’s beautiful|it’s half wrong', 'the phone is thin|the phone is dead by noon|it’s thin|it’s dead by noon', 'the guide is hard to hear|the guide knows every cave|they’re hard to hear|they know every cave', 'the island is tiny|the island has two airports|it’s tiny|it has two airports',
+      'the actor forgets lines|the actor is very funny|they forget lines|they’re very funny', 'the old mill is closed|the old mill still turns its wheel|it’s closed|it still turns its wheel',
     ],
     make: ([a, b, a2 = a, b2 = b], tier, r) => {
       const [back, back2, point, point2] = r.pick([0, 1]) ? [a, a2, b, b2] : [b, b2, a, a2], opens = r.pick([true, false]), link = tier === 1 ? 'Although' : r.pick(['Although', 'Even though', 'Though'])
       const leans = (x: string, y: string) => `${link} ${x}, ${y}.`, trails = (x: string, y: string) => `${cap(x)}, even though ${y}.`
       return {
-        text: `${['What counts', 'The point', 'Remember this'][a.length % 3]}: ${point}.`, ask: 'Which sentence says so?', key: opens ? leans(back, point2) : trails(point, back2), why: 'The point is in the main clause, and the other fact leans on it.',
+        text: `${['What counts', 'The point', 'Remember this'][a.length % 3]}: ${point}.`, ask: 'Which sentence makes that the main point?', key: opens ? leans(back, point2) : trails(point, back2), why: 'The point is in the main clause, and the other fact leans on it.',
         wrong: [
           w(opens ? leans(point, back2) : trails(back, point2), 'point-buried'),
           w(opens ? trails(back, point2) : leans(point, back2), 'point-buried'),

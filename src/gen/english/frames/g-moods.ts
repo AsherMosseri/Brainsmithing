@@ -21,27 +21,27 @@ export const G3: readonly EnglishSkill[] = [
       ],
     },
     low: [
-      'You’re writing a page about one old bridge, and nobody knows who built it.|The bridge was finished in 1741.~The bridge stays in the spotlight, and there’s no one to name.|Some people finished the bridge in 1741.~“Some people” opens with a blank, when the page is about the bridge.|In 1741, somebody or other finished it.~It puts an unknown person in the spotlight.|Finishing of the bridge was done in 1741.~“Finishing was done” takes three words for one verb.',
+      'You’re writing a page about one old bridge, and nobody knows who built it.|The bridge was finished in 1741.~The bridge stays in the spotlight, and there’s no one to name.|Some people finished the bridge in 1741.~“Some people” opens with a blank, when the page is about the bridge.|In 1741, somebody or other finished it.~It puts an unknown person in the spotlight.|People had been building the bridge until 1741.~It opens with “people”, and the page is about the bridge.',
       'You want the reader to know exactly who saved the dog.|Two mail carriers pulled the dog from the ice.~The ones who acted come first, with a strong verb.|The dog was pulled from the ice.~It leaves out the one thing the reader needs.|There was a pulling of the dog from the ice.~The action is buried in a noun, and nobody does it.|The dog got pulled out by some people.~“Some people” isn’t who.',
       'It’s a sign on a wet bench, and only the bench matters.|This bench was just painted.~A person about to sit down needs to know about the bench, not the painter.|Our crew just painted this bench.~It opens with the crew, and the reader is looking at the bench.|Painting has been happening here.~It doesn’t say what’s wet.|A person has painted this bench.~The person is no use to someone about to sit down.',
-      'You broke the window, and you want to own up to it.|I broke the window.~It says who did it, in four words.|The window was broken.~It leaves out who, and that’s the part you owe them.|The window got broken by accident.~It says how, and hides who.|There’s been some breaking of a window.~It sounds as if the window did it alone.',
+      'You broke the window, and you want to own up to it.|I broke the window.~It says who did it, in four words.|The window was broken.~It leaves out who, and that’s the part you owe them.|The window got broken by accident.~It says how, and hides who.|I’m sorry about the window.~It’s sorry, and it never says who broke it.',
       'You’re telling a friend about the best moment of the game.|Kai stole the ball and scored.~Kai does two things, fast, and so do the verbs.|The ball was stolen by Kai, and a goal was scored.~The ball and the goal take the spotlight from Kai.|A goal was scored after the ball was stolen.~Your friend will ask who did it.|There was a steal by Kai and then a goal.~The two best verbs have turned into nouns.',
-      'The page is about a comet, and the last sentence ended with its name.|It was first seen by a farmer in 1858.~“It” picks up the comet, which is what the page is about.|A farmer was the first to see it in 1858.~The farmer steps in front of the comet.|A farmer’s sighting of it was in 1858.~“Sighting was” is weak, and the farmer comes first.|There was a farmer who saw it in 1858.~It starts over with a farmer.',
-      'You’re writing directions for a tent, and one person will do each step.|Push the short pole through the red loop.~It tells the reader what to do, in the order they’ll do it.|The short pole is pushed through the red loop.~The reader has to work out that it means them.|The red loop is where the pole gets pushed.~It describes the tent and doesn’t give a step.|Pushing of the short pole is then done.~It hides the step in a noun.',
-      'A museum label is about a vase, and the thief was never found.|The vase was stolen twice and returned twice.~The vase is the story, and nobody can name the rest.|Someone stole the vase twice and returned it twice.~It opens with a stranger the label can’t name.|Twice, people stole and returned the vase.~“People” take the first place in a story about a vase.|There were two thefts and two returns of it.~The verbs are gone, and so is the vase.',
-      'You’re reporting which of the five teams built the winning boat.|The blue team built the winning boat.~The team is the answer, and it comes first.|The winning boat was built.~It was, but the report has to say by whom.|The winning boat had building done on it.~It hides the building, and the team too.|The building of the boat was a win.~It says that building won, and not who built.',
-      'The story is about a cat, and you want the reader to feel for it.|The cat was chased up a tree by six geese.~The cat stays in the center, with everything happening to it.|Six geese chased something up a tree.~It turns the cat into “something”.|There was a chase, and six geese were in it.~It loses the cat.|Six geese did a chase of the cat.~The geese take over, and the verb is gone.',
+      'The page is about a comet, and the last sentence ended with its name.|It was first seen by a farmer in 1858.~“It” picks up the comet, which is what the page is about.|A farmer was the first to see it in 1858.~The farmer steps in front of the comet.|In 1858, a farmer first saw it.~The farmer gets the light, and the comet waits at the end.|There was a farmer who saw it in 1858.~It starts over with a farmer.',
+      'You’re writing directions for a tent, and one person will do each step.|Push the short pole through the red loop.~It tells the reader what to do, in the order they’ll do it.|The short pole is pushed through the red loop.~The reader has to work out that it means them.|The red loop is where the pole gets pushed.~It describes the tent and doesn’t give a step.|We push the short pole through the red loop.~Who’s “we”? One person is reading this.',
+      'A museum label is about a vase, and the thief was never found.|The vase was stolen twice and returned twice.~The vase is the story, and nobody can name the rest.|Someone stole the vase twice and returned it twice.~It opens with a stranger the label can’t name.|Twice, people stole and returned the vase.~“People” take the first place in a story about a vase.|It was a thief who took the vase twice.~It puts the thief in the light, and leaves out the returns.',
+      'You’re reporting which of the five teams built the winning boat.|The blue team built the winning boat.~The team is the answer, and it comes first.|One of the five teams built the winning boat.~Which one? That’s the whole report.|The winning boat was built by a team of five.~It counts five people, and still gives no name.|The winning boat was built in nine days.~It says how long it took, and not who did it.',
+      'The story is about a cat, and you want the reader to feel for it.|The cat was chased up a tree by six geese.~The cat stays in the center, with everything happening to it.|Six geese chased something up a tree.~It turns the cat into “something”.|There was a chase, and six geese were in it.~It loses the cat.|Six geese chased the cat up a tree.~It’s clear and strong, but the geese take over the story.',
     ],
     high: [
       'The mistake was yours, and the email is an apology.|I sent you the wrong file, and I’m sorry.~It says who did it, so the apology means something.|The wrong file was sent, and I’m sorry.~Sorry for what? It sounds as if the file sent itself.|You were sent the wrong file, for which I’m sorry.~The reader has to ask who sent it.|Mistakes were made with the file. Sorry.~That’s the famous way not to say who.',
-      'A lab report describes a step that anyone could repeat.|The water was heated to 60 degrees.~What was done matters here, and not whose hands did it.|My friend Jo and I heated up the water to 60 degrees.~The names don’t help anyone repeat the step.|We decided the water should get heated to 60.~The deciding isn’t part of the step.|Heating of the water to 60 degrees occurred.~“Occurred” hides the action in a noun.',
-      'The sentence before ended with “a small brass key.” You want the next one to flow from it.|The key had been hidden in a clock by the first owner.~It starts with the key, where the reader’s eyes already are.|The first owner had hidden the key in a clock.~It’s fine alone, but it jumps from the key to a new person.|In a clock, the first owner had hidden the key.~It makes the reader wait through a clock and an owner.|The first owner’s hiding of the key was in a clock.~It’s stiff, and the key comes late.',
-      'A news story is about a law, and the reader wants to know who can be held to it.|The city must repair any broken sidewalk within a month.~It names who has to act.|Broken sidewalks must be repaired within a month.~By whom? The one with the duty has slipped away.|Repairs to sidewalks are to be made monthly.~That changes the deadline, and still names nobody.|Within a month, sidewalk repair must occur.~Nobody is told to do anything.',
-      'You’re praising a coworker in a note to the boss.|Priya found the leak and fixed it before lunch.~Priya gets the credit, with two strong verbs.|The leak was found and fixed before lunch.~The boss won’t know whom to thank.|The leak was found by Priya, and fixing was done.~It gives the credit for half and then drops it.|Before lunch, the leak had a fix made to it.~The note is about a leak now.',
-      'The chapter follows one letter as it crosses the ocean.|The letter was soaked, lost, found, and finally delivered.~It keeps the letter as the hero through four events.|Waves soaked the letter, and a clerk lost it, and a child found it.~Every part has a new subject, so the letter fades.|Someone soaked and lost and found the letter.~One person didn’t do all of that.|There were a soaking, a loss, and a finding.~The verbs have all turned to stone.',
+      'A lab report describes a step that anyone could repeat.|The water was heated to 60 degrees.~What was done matters here, and not whose hands did it.|My friend Jo and I heated up the water to 60 degrees.~The names don’t help anyone repeat the step.|We decided the water should get heated to 60.~The deciding isn’t part of the step.|Somebody heated the water to 60 degrees.~“Somebody” takes first place, and it doesn’t matter who.',
+      'The sentence before ended with “a small brass key.” You want the next one to flow from it.|The key had been hidden in a clock by the first owner.~It starts with the key, where the reader’s eyes already are.|The first owner had hidden the key in a clock.~It’s fine alone, but it jumps from the key to a new person.|In a clock, the first owner had hidden the key.~It makes the reader wait through a clock and an owner.|It was the first owner who had hidden the key in a clock.~It points hard at the owner, and the key comes late.',
+      'A news story is about a law, and the reader wants to know who can be held to it.|The city must repair any broken sidewalk within a month.~It names who has to act.|Broken sidewalks must be repaired within a month.~By whom? The one with the duty has slipped away.|Repairs to sidewalks are to be made monthly.~That changes the deadline, and still names nobody.|Someone must repair any broken sidewalk within a month.~“Someone” could be anyone, so nobody has to.',
+      'You’re praising a coworker in a note to the boss.|Priya found the leak and fixed it before lunch.~Priya gets the credit, with two strong verbs.|The leak was found and fixed before lunch.~The boss won’t know whom to thank.|The leak was found by Priya, and fixing was done.~It gives the credit for half and then drops it.|Somebody found the leak and fixed it before lunch.~It hides the one person the note is about.',
+      'The chapter follows one letter as it crosses the ocean.|The letter was soaked, lost, found, and finally delivered.~It keeps the letter as the hero through four events.|Waves soaked the letter, and a clerk lost it, and a child found it.~Every part has a new subject, so the letter fades.|Someone soaked and lost and found the letter.~One person didn’t do all of that.|Waves, a clerk, a child, and a mail carrier all met the letter.~The others line up in front, and the letter comes last.',
       'You want the last word of the sentence to be the surprise: a goose.|The town’s only police car was stopped by a goose.~The passive saves the goose for the end.|A goose stopped the town’s only police car.~It’s clear and strong, but it gives the goose away first.|The goose was what stopped the town’s police car.~The surprise comes second in the sentence, not last.|Stopped by a goose was the town’s police car.~The goose is hidden in the middle.',
-      'It’s a complaint, and you want the company to act.|Your driver left the package in the rain.~It says what happened and who did it, so there’s someone to answer.|The package was left in the rain.~It sounds like weather. Nobody has to answer for it.|Rain was experienced by the package.~It’s stiff, and it blames the rain.|There was some leaving of packages in the rain.~It hides both the driver and your package.',
-      'A history page is about the people who laid the railroad’s tracks.|Thousands of workers laid ten miles of track in one day.~It puts the workers where the page wants them: first, and acting.|Ten miles of track were laid in one day.~The people the page is about have gone missing.|One day saw the laying of ten miles of track.~A day can’t lay track. The workers did.|Track-laying by workers was at ten miles in one day.~The workers are there, but they don’t do anything.',
+      'It’s a complaint, and you want the company to act.|Your driver left the package in the rain.~It says what happened and who did it, so there’s someone to answer.|The package was left in the rain.~It sounds like weather. Nobody has to answer for it.|Rain was experienced by the package.~It’s stiff, and it blames the rain.|Packages get left in the rain sometimes.~It sounds like a complaint about life, and not about your package.',
+      'A history page is about the people who laid the railroad’s tracks.|Thousands of workers laid ten miles of track in one day.~It puts the workers where the page wants them: first, and acting.|Ten miles of track were laid in one day.~The people the page is about have gone missing.|One day saw the laying of ten miles of track.~A day can’t lay track. The workers did.|Ten miles of track went down in one day.~The track seems to lay itself.',
       'The science article is about sea otters, not about the people who study them.|Sea otters have been seen cracking shells with stones.~The otters stay in front, and who saw them can wait.|Researchers have seen sea otters cracking shells.~It’s clear, but it opens with the researchers.|People watching have seen shells cracked by otters.~The watchers and the shells both come before the otters.|It has been noticed by some that otters crack shells.~It takes seven words to reach the otters.',
     ],
     make: hand('Which sentence does that best?', S),
@@ -49,7 +49,7 @@ export const G3: readonly EnglishSkill[] = [
   {
     id: 'en.g.g12',
     lesson: {
-      idea: 'A verb’s mood shows what a sentence is for. The indicative states: “the door is shut.” The imperative tells someone to act, with no subject: “shut the door.” The interrogative asks. The subjunctive pictures what isn’t so, with “were” or “would”.',
+      idea: 'A verb’s mood shows what a sentence is for. The indicative states: “the door is shut.” The imperative tells someone to act, with no subject: “shut the door.” The interrogative asks. The subjunctive pictures what isn’t so: “if the door were shut”.',
       pair: [
         ['Shut the door.', 'Someone has to get up.'],
         ['If the door were shut, we’d be warm.', 'It’s open.'],
@@ -108,7 +108,7 @@ export const G3: readonly EnglishSkill[] = [
       'were|were/is/will be/be|I wish this turtle | even a little faster.',
       'be|wear/wears/wore/wearing|The rules require that every beekeeper | a veil.',
       'be|be/is/was/being|We ask that each guest | on time.',
-      'be|sign/signs/signed/signing|The museum insists that each visitor | the big green book.',
+      'be|sign/signs/signed/signing|The museum requires that each visitor | the big green book.',
       'was|was/were/would be/be|If the package | here this morning, somebody has already opened it.',
       'was|was/were/would be/be|If my watch | right, we left at 6:04.',
       'be|arrive/arrives/arrived/arriving|It’s essential that the cake | in one piece.',
@@ -174,10 +174,10 @@ export const G3: readonly EnglishSkill[] = [
   {
     id: 'en.g.g17',
     lesson: {
-      idea: 'A long interruption can make you forget that the subject is still waiting for its verb. Lift out everything between them and read what’s left: “The map hangs.” If nothing’s left to say what the subject does, the sentence isn’t finished.',
+      idea: 'A long interruption can make you forget that the subject is still waiting for its verb. Lift out everything between them and read what’s left: “The bell rings.” If nothing’s left to say what the subject does, the sentence isn’t finished.',
       pair: [
-        ['The map that the sailors drew hangs here.', 'The map hangs.'],
-        ['The map that the sailors drew hanging here.', 'The map … what?'],
+        ['The bell that the sailors found rings at noon.', 'The bell rings.'],
+        ['The bell that the sailors found ringing at noon.', 'The bell … what?'],
       ],
     },
     // one or many | right / -ing / the other number | before | after
@@ -216,10 +216,10 @@ export const G3: readonly EnglishSkill[] = [
   {
     id: 'en.g.g18',
     lesson: {
-      idea: 'Words like “mailed” and “barking” can do two jobs. They can be the main verb, or they can only describe: “the letter mailed in 1912”. A simple sentence has room for one main verb. So find it first. If there already is one, the other has to describe.',
+      idea: 'Words like “baked” and “shouting” can do two jobs. They can be the main verb, or they can only describe: “the bread baked on Friday”. A simple sentence has room for one main verb. So find it first. If there already is one, the other has to describe.',
       pair: [
-        ['The dog barking at us is mine.', '“Is” is the main verb.'],
-        ['The dog is barking at us.', 'Now “is barking” is.'],
+        ['The child shouting at us is mine.', '“Is” is the main verb.'],
+        ['The child is shouting at us.', 'Now “is shouting” is.'],
       ],
     },
     // done: it was done to it. doing: it does it. main: the main verb is still missing | four forms | before | after
@@ -256,10 +256,10 @@ export const G3: readonly EnglishSkill[] = [
   {
     id: 'en.g.g19',
     lesson: {
-      idea: 'Some verbs lead to “doing” and others to “to do”. You avoid doing it, but you decide to do it. There’s a loose pattern: verbs that look ahead, like “hope” and “plan”, tend to take “to”. The rest you learn one at a time, mostly by ear.',
+      idea: 'Some verbs lead to “doing” and others to “to do”. You quit doing it, but you agree to do it. There’s a loose pattern: verbs that look ahead, like “want” and “expect”, tend to take “to”. The rest you learn one at a time, mostly by ear.',
       pair: [
-        ['We finished painting.', 'It’s behind you.'],
-        ['We decided to paint.', 'It’s ahead of you.'],
+        ['We quit painting.', 'It’s behind you.'],
+        ['We agreed to paint.', 'It’s ahead of you.'],
       ],
     },
     // ing or to | plain, -ing | before | after
@@ -314,24 +314,24 @@ export const G3: readonly EnglishSkill[] = [
       'In 1911 the climbers wrote|We have run out of soup.|they had run out of soup|we had run out of soup|they have run out of soup|had they run out of soup',
       'A century ago the owners said|We are selling the farm tomorrow.|they were selling the farm the next day|we were selling the farm the next day|they are selling the farm tomorrow|were they selling the farm the next day',
       'That night the sailors shouted|We see land.|they saw land|we saw land|they see land|saw they land',
-      'Ten years ago the owls’ keepers said|We don’t sleep much.|they didn’t sleep much|we didn’t sleep much|they don’t sleep much|didn’t they sleep much',
+      'On their first night the owls’ keepers said|We don’t have a key yet.|they didn’t have a key yet|we didn’t have a key yet|they don’t have a key yet|didn’t they have a key yet',
       'On opening night the actors said|We have never been so nervous.|they had never been so nervous|we had never been so nervous|they have never been so nervous|had they never been so nervous',
       'In third grade the triplets said|We will trade places today.|they would trade places that day|we would trade places that day|they will trade places today|would they trade places that day',
     ],
     high: [
       'In 1845 the explorers wrote home|We expect to be here until spring.|they expected to be there until spring|we expected to be there until spring|they expect to be here until spring|did they expect to be there until spring',
-      'In their first review, two critics said|We cannot forget this song.|they could not forget that song|we could not forget that song|they cannot forget this song|could they not forget that song',
+      'Halfway through the first act, two critics whispered|We cannot hear the singer.|they could not hear the singer|we could not hear the singer|they cannot hear the singer|could they not hear the singer',
       'Before the match in 1970, the players admitted|We slept badly last night.|they had slept badly the night before|we had slept badly the night before|they slept badly last night|had they slept badly the night before',
       'The architects announced in 1950|Our tower will be finished next year.|their tower would be finished the next year|our tower would be finished the next year|their tower will be finished next year|would their tower be finished the next year',
-      'In a recording from 1930 the farmers said|We were the last ones here.|they were the last ones there|we were the last ones there|they were the last ones here|were they the last ones there',
+      'In a recording from 1930 the farmers said|We were the last ones here.|they were the last ones there|we were the last ones there|they are the last ones here|were they the last ones there',
       'During the storm of 1938, the keepers reported|We are keeping the lamp lit by hand.|they were keeping the lamp lit by hand|we were keeping the lamp lit by hand|they are keeping the lamp lit by hand|were they keeping the lamp lit by hand',
       'Late one night in 1958 the stargazers wrote|We have found something new.|they had found something new|we had found something new|they have found something new|had they found something new',
-      'At the time, the owners insisted|Nobody has ever complained to us.|nobody had ever complained to them|nobody had ever complained to us|nobody has ever complained to them|had anybody ever complained to them',
+      'A week before the flood, the owners insisted|Nobody has complained to us yet.|nobody had complained to them yet|nobody had complained to us yet|nobody has complained to them yet|had anybody complained to them yet',
       'In a letter from 1799, the sisters asked their brother for ink and said|Ours froze yesterday.|theirs had frozen the day before|ours had frozen the day before|theirs froze yesterday|had theirs frozen the day before',
-      'When the judges chose the pie in 1988, they explained|We have never tasted better.|they had never tasted better|we had never tasted better|they have never tasted better|had they never tasted better',
+      'When the judges chose the pie in 1988, they explained|We have tasted all nine.|they had tasted all nine|we had tasted all nine|they have tasted all nine|had they tasted all nine',
     ],
     make: ([who, said, key, person, time, order]) => ({
-      text: `${who}, “${said}” They said that ____.`, ask: 'Which report fits?', key, why: 'It’s told from where you stand: the people, the time words, and the verb have all stepped back.',
+      text: `${who}, “${said}” They said that ____.`, ask: 'Which report fits?', key, why: said.startsWith('We were ') ? 'It’s told from where you stand: “they” and “there”. “Were” can stay, since it’s already past.' : 'It’s told from where you stand: the people and the verb have shifted, and so has any word for when or where.',
       wrong: [w(person, 'report-person'), w(time, /\b(tomorrow|today|yesterday|now|here|next year|last night)\b/.test(time) ? 'report-time' : 'report-tense'), w(order, 'asked-order', 'That’s the word order of a question, and this reports a statement.')],
     }),
   },

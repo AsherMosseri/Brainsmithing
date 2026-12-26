@@ -6,10 +6,10 @@ export const F2: readonly EnglishSkill[] = [
   {
     id: 'en.g.f01',
     lesson: {
-      idea: 'Most nouns just add s. The rest have reasons. A hissing end needs a vowel: “lenses”. A y after a consonant turns to ie: “stories”. After a vowel it stays: “monkeys”. Some f’s soften: “shelves”. In a phrase, the main noun takes the s: “runners-up”. The oldest words change inside, or not at all.',
+      idea: 'Most nouns just add s. The rest have reasons. A hissing end needs a vowel: “dishes”. A y after a consonant turns to ie: “berries”. After a vowel it stays: “turkeys”. Some f’s soften: “shelves”. In a phrase, the main noun takes the s: “mothers-in-law”. The oldest words change inside, or not at all.',
       pair: [
         ['one shelf, two shelves', 'The f softens.'],
-        ['one roof, two roofs', 'This one doesn’t. Some you just learn.'],
+        ['one chef, two chefs', 'This one doesn’t. Some you just learn.'],
       ],
     },
     // before | right | wrong | wrong | wrong | after | why
@@ -28,7 +28,7 @@ export const F2: readonly EnglishSkill[] = [
     ],
     high: [
       'Two |passersby|passerbys|passerby’s|passersbys| stopped to watch the chess game.|The main noun is “passer”, so that’s the part that takes the s.',
-      'The judges shook hands with both |runners-up|runner-ups|runner-up’s|runners-ups|.|The main noun is “runner”, so that’s the part that takes the s.',
+      'The band’s |hangers-on|hanger-ons|hanger-on’s|hangers-ons| ate all the sandwiches.|The main noun is “hanger”, so that’s the part that takes the s.',
       'All three of my |sisters-in-law|sister-in-laws|sister-in-law’s|sisters-in-laws| play the banjo.|The main noun is “sister”, so that’s the part that takes the s.',
       'The host wrote ten |quizzes|quizes|quiz’s|quizzies| about rivers.|The z doubles, and then the plural adds es.',
       'Four |species|specieses|specie|species’s| of owl live in this forest.|“Species” is the same for one and for many.',
@@ -47,10 +47,10 @@ export const F2: readonly EnglishSkill[] = [
   {
     id: 'en.g.f05',
     lesson: {
-      idea: 'When two people own one thing together, one apostrophe does it, on the last name. When each has their own, each name gets one. “My” and “your” show owning by themselves, so the name beside them has to show it too: “Omar’s and my tent”.',
+      idea: 'When two people own one thing together, one apostrophe does it, on the last name. When each has their own, each name gets one. “My” and “your” show owning by themselves, so the name beside them has to show it too: “Theo’s and my tent”.',
       pair: [
-        ['Ana and Bo’s dog', 'One dog, shared.'],
-        ['Ana’s and Bo’s dogs', 'Each has a dog.'],
+        ['Ivy and Sam’s dog', 'One dog, shared.'],
+        ['Ivy’s and Sam’s dogs', 'Each has a dog.'],
       ],
     },
     // t: owned together. s: owned apart. m: with my or your. | before | first | second | after
@@ -59,7 +59,7 @@ export const F2: readonly EnglishSkill[] = [
       't|The twins share a room, and |Mina|Arlo| door is always open.',
       't|Come to |Hana|Dev| party. They planned it together.',
       't|Two bakers run one shop, and |Rosa|Kofi| bread sells out by noon.',
-      's|You can tell |Ana|Bo| handwritings apart from across the room.',
+      's|You can tell |Ana|Bo| signatures apart from across the room.',
       's|The coach mixed up |Mina|Arlo| shoes, and both walked home limping.',
       's|Both cooks were proud, so we tasted |Rosa|Kofi| soups side by side.',
       's|The vet weighed |Hana|Dev| dogs one after the other.',

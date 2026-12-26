@@ -40,7 +40,7 @@ A frame is one line of text with bars between its parts, and the skill's `make` 
 - **It fits.** A sentence is at most 170 characters, a choice 120, a reason 130, and all of them use characters the fonts have. No exclamation marks.
 - **American style:** the serial comma, American spelling, and periods and commas inside closing quotation marks.
 - **Bump the version** in `map.ts` when a fixed seed's question changes after the skill has shipped. A test pins them.
-- **Where good writers differ, the question doesn't.** `l07` never offers "further" for a distance, `l08` never offers "insure" or "assure" for "ensure", and `e02` never offers both "I" and "me" after "it's". `l09` asks for the words every reader takes the same way, so the disputed word isn't called wrong, only risky. `k15` turns the question around: one of four sentences has a slip nobody defends, and the other three hold usages good writers differ on, each with a reason that says it's fine.
+- **Where good writers differ, the question doesn't.** `l07` never offers "further" for a distance, `l08` never rests a wrong choice on "insure" or "assure" for "ensure" alone (its other blank settles it), and `e02` never offers both "I" and "me" after "it's". `l09` asks for the words every reader takes the same way, so the disputed word isn't called wrong, only risky. `k15` turns the question around: one of four sentences has a slip nobody defends, and the other three hold usages good writers differ on, each with a reason that says it's fine.
 
 ## Rules only you can hold to
 

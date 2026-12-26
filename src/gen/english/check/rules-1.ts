@@ -47,7 +47,7 @@ const owns = (n: 1 | 2, c: string) => (c === (n === 1 ? 'its' : 'their') ? [] : 
 const DOES = set('I we they'), GETS = set('me us them'), SELF = set('myself ourselves themselves')
 const pronoun = (want: 'does' | 'gets', c: string) => ((want === 'does' ? DOES : GETS).has(c) ? [] : SELF.has(c) ? ['case-self'] : DOES.has(c) ? ['case-subject'] : GETS.has(c) ? ['case-object'] : ['case-owner'])
 const MIRROR: Record<string, string> = { I: 'myself', we: 'ourselves', robot: 'itself', glacier: 'itself', twins: 'themselves', actors: 'themselves', you: 'yourself', help: 'yourselves' }
-const PLURALS = set('leaves loaves monkeys stories deer potatoes lenses boxes pianos roofs windows passersby runners-up sisters-in-law quizzes species journeys echoes aircraft beliefs halves attorneys')
+const PLURALS = set('leaves loaves monkeys stories deer potatoes lenses boxes pianos roofs windows passersby hangers-on sisters-in-law quizzes species journeys echoes aircraft beliefs halves attorneys')
 /** What really happened, by the start of each story: the one sentence that says it. Written from the printed stories. */
 const TRUE: readonly (readonly [string, string])[] = [
   ['The gate broke', 'and the gate broke'], ['Dana won', 'You won'], ['The soup was', 'the soup was too salty'], ['The glass cracked', 'The glass cracked under'], ['Wen was late', 'Tara had to wait'], ['The robot fell', 'The robot fell'],
@@ -57,7 +57,7 @@ const TRUE: readonly (readonly [string, string])[] = [
 ]
 
 /** Things that give hints, and people who catch them, by the word before the blank. */
-const HINTERS = set('footprints note it beak grin title pause scraps sign map only this can careful wobble ad smile contract may speaker'), CATCHERS = set('we reader guest readers room detectives you geologists listeners family astronomers buyers builders critics i')
+const HINTERS = set('footprints note silence it beak grin title pause scraps sign map only this can careful wobble ad smile contract may speaker'), CATCHERS = set('we reader guest readers room detectives you geologists listeners family astronomers buyers builders critics i')
 const SHIFTING = set('biweekly disinterested nonplussed momentarily decimated perused “inflammable” literally sanctioned ironic enormity fulsome presently bemused penultimate moot scan'), SHIFTS = ['next Friday', 'begs the question', 'is comprised of', 'data was']
 const PLAIN_WORDS: readonly (readonly [string, string])[] = [
   ['26 times a year', 'every two weeks'], ['no stake', 'impartial'], ['riddle', 'puzzled'], ['plane', 'in a few minutes'], ['hail', 'destroyed most of'], ['contract', 'read every line of'], ['truck', '“flammable”'], ['goalie', 'almost'], ['the 4th', 'Friday the 8th'], ['night market', 'approved'],
@@ -234,7 +234,8 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     const hit = TRUE.filter(([x]) => text.startsWith(x))
     return hit.length !== 1 ? ['no single story'] : c.includes(hit[0][1]) ? [] : ['ref-wrong']
   },
-  'en.g.e08': (_b, c) => (/^(this|that|it|which|all of|what|do\S*|a thing)\b/i.test(c) ? ['ref-vague'] : []),
+  // “This” and “that”, alone or with a noun, and nouns that could cover everything in the sentence before.
+  'en.g.e08': (_b, c) => (/^(this|that|it)\b|^(the|their) (new )?(addition|method|policy|difference|surprise|edit|improvement|reaction|plan|effect|change|effort|revision)$/i.test(c) ? ['ref-vague'] : []),
   'en.g.e09': (b, c) => {
     const l = c.toLowerCase(), people = /\b(watched|caught|heard|found|spotted|filmed|saw|shows|drew) $/.test(b), owner = /^(their|our|my|your)$|’s$/.test(l), plain = /^(them|us|me|you)$|^the (crew|river)$/.test(l)
     if (people ? plain : owner) return []
@@ -245,7 +246,7 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     const [x, y] = c.split(' and ')
     if (/^(my|your|mine|yours|I’s|you’s)$/.test(y)) return /’s$/.test(y) ? ['own-no-word'] : /^(mine|yours)$/.test(y) ? ['own-alone'] : /’s$/.test(x) ? [] : ['own-name']
     if (!/’s$/.test(y)) return [/’s$/.test(x) ? 'own-half' : 'no-owner']
-    const things = words(a).slice(0, 2), apart = things.some((t) => /^(handwritings|shoes|soups|dogs|portraits|reports|fences|styles)$/.test(t))
+    const things = words(a).slice(0, 2), apart = things.some((t) => /^(signatures|shoes|soups|dogs|portraits|reports|fences|styles)$/.test(t))
     return /’s$/.test(x) === apart ? [] : [apart ? 'own-together' : 'own-apart']
   },
   'en.g.l06': (_b, c, _a, _all, text) => {
@@ -264,9 +265,15 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     return c === want ? [] : [/est$/.test(c) ? 'far-most' : most ? 'far-two' : more ? 'far-more' : '?']
   },
   'en.g.l08': (_b, c, a) => {
-    const root = /^(ensure|assure|assurance|reassure|insure|sure)$/.exec(c.replace(/(?<=sure)[sd]$/, ''))![1]
-    const want = /^ (us|you|the (twins|group|passengers)) that /.test(a) ? 'assure' : / (against|for two million) |^ a (house|hotel) /.test(a) ? 'insure' : 'ensure'
-    return root === want ? [] : root === 'sure' ? ['sure-verb'] : root === 'assurance' ? ['sure-noun'] : root === 'insure' ? ['sure-money'] : root === 'ensure' ? [want === 'assure' ? 'sure-tell' : 'sure-policy'] : ['sure-who']
+    const said = c.split(' … ').map((x) => /^(ensure|assure|reassure|insure|secure)(?=[sd]?$)/.exec(x)?.[1] ?? '?')
+    const want = a.split('____').map((x) => (/^ (us|me|you|both teams|the (twins|group|passengers|judges)) that /.test(x) ? 'assure' : /^[^,]* (against|for two million) |^ a (house|hotel) /.test(x) ? 'insure' : 'ensure'))
+    if (said.length !== want.length) return ['not one word a blank']
+    const off = want.map((x, i) => said[i] !== x), k = want.findIndex((x, i) => off[i] && x !== 'ensure')
+    if (!off.includes(true)) return []
+    // Some writers use the other two for “ensure”, so no wrong choice may rest on that alone.
+    if (k < 0) return ['only “ensure” is replaced']
+    if (off.length > 1 && !off.includes(false)) return ['mixup']
+    return [said[k] === 'secure' ? 'sure-safe' : said[k] === 'insure' ? 'sure-money' : said[k] === 'ensure' ? (want[k] === 'assure' ? 'sure-tell' : 'sure-policy') : 'sure-who']
   },
   'en.g.l09': (_b, c, _a, _all, text) => {
     if (SHIFTING.has(c) || SHIFTS.includes(c)) return ['shifting']
