@@ -49,7 +49,6 @@ Two limits of the plain judge to know when adding a question:
 | In Italian you come toward the person you talk to: «vengo», where Spanish has «voy» | It's one of the few places where English is the better bridge |
 | The weather isn't asked with a past helper | «È piovuto» and «ha piovuto» are both right |
 | «Voglio un caffè» is good grammar, and blunt | Nobody should think that «volere» is wrong |
-
 | «Il gatto mio» is taken for “my cat” | It's said for stress, and any time in the center and South (Treccani). With one relative, «fratello mio» is mostly for speaking to them, so it's a miss that says so |
 | «Educazione» isn't in the list of «-ción» words | It's more often manners and upbringing than school |
 | «Conosco questa canzone» isn't asked | «So questa canzone» is fine too, for knowing it by heart |
