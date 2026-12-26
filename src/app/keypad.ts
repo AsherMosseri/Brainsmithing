@@ -1,10 +1,11 @@
 // The number keypad's input rules, apart from how it looks. The typed answer
 // is kept as raw text (an optional leading "−", digits, at most one "." or, for
-// a fraction, one "/"; a mixed number has one space before its fraction) and
+// a fraction, one "/"; a mixed number has one space before its fraction; a
+// length of time is hours, a ":" and two digits of minutes) and
 // shown with thousands commas. Answers go to the checker as typed; parseTyped,
 // parseFraction and parseMixed read the real minus sign.
 
-export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | '/' | ' ' | '−' | 'del' | 'clear'
+export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '.' | '/' | ' ' | ':' | '−' | 'del' | 'clear'
 
 export const MAX_DIGITS = 9
 /** Four, for repeating decimals (4/11 is 0.3636...). */
@@ -24,7 +25,10 @@ export function press(raw: string, key: Key): string {
     // The gap in a mixed number: after its whole number, once.
     case ' ': return /^\d+$/.test(body) && body !== '0' ? raw + key : raw
     case '.': return /[./ ]/.test(body) ? raw : sign + (body === '' ? '0.' : body + '.')
+    // The colon in a length of time, after its hours.
+    case ':': return /^\d{1,3}$/.test(body) && !neg ? raw + key : raw
     default: {
+      if (body.includes(':')) return /:\d\d$/.test(body) ? raw : raw + key
       const digits = body.replace(/[./ ]/g, '').length
       const places = body.includes('.') ? body.length - body.indexOf('.') - 1 : 0
       if (digits >= MAX_DIGITS || places >= MAX_PLACES) return raw
@@ -36,7 +40,7 @@ export function press(raw: string, key: Key): string {
 }
 
 /** Whether what's typed is a whole answer: not just a sign, nor cut off before the end ("3/", "2 3" on a mixed number). */
-export const complete = (raw: string): boolean => raw !== '' && raw !== MINUS && !/[./ ]$/.test(raw) && !(raw.includes(' ') && !raw.includes('/'))
+export const complete = (raw: string): boolean => raw !== '' && raw !== MINUS && !/[./ ]$/.test(raw) && !(raw.includes(' ') && !raw.includes('/')) && !/:\d?$/.test(raw)
 
 /** "−1234.5" -> "−1,234.5", "1234/5" -> "1,234/5", "2 3/4" with a space that never breaks; a trailing "." stays while typing. */
 export function display(raw: string): string {
@@ -62,6 +66,7 @@ export function fromKeyboard(key: string, code?: string): Key | null {
   if (key === '.' || (key === ',' && code === 'NumpadDecimal')) return '.'
   if (key === '/' || key === '÷') return '/'
   if (key === ' ') return ' '
+  if (key === ':' || key === ';') return ':'
   if (key === '-' || key === MINUS || key === '–') return MINUS
   if (key === 'Backspace') return 'del'
   if (key === 'Delete') return 'clear'

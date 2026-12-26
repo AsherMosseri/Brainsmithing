@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { storedAs } from './answers.ts'
 import { add, dec, div, mul, parseTyped, plain, show, sub, eq } from './dec.ts'
 import { evaluate, evaluateFrac } from './expr.ts'
 import { cutOff, fadd, fcmp, fdiv, feq, fmul, frac, fromDec, fsub, parseFraction, plainFrac, showFrac, toDec, type Frac } from './frac.ts'
@@ -108,7 +109,7 @@ describe('mental-math generators', () => {
 
   it('keeps fixed-seed output stable unless the version is bumped, decoys included', () => {
     const snap: Record<string, string[]> = {}
-    const shown = (p: Problem) => `${p.prompt} = ${p.answer.kind === 'num' ? plain(p.answer.value, p.answer.places) : p.answer.kind === 'frac' ? plainFrac(p.answer.value) : p.answer.value ? 'yes' : 'no'}`
+    const shown = (p: Problem) => `${p.prompt} = ${p.answer.kind === 'num' ? plain(p.answer.value, p.answer.places) : p.answer.kind === 'frac' ? plainFrac(p.answer.value) : p.answer.kind === 'near' || p.answer.kind === 'day' || p.answer.kind === 'span' ? storedAs(p.answer) : p.answer.value ? 'yes' : 'no'}`
     for (const t of TECHNIQUES) {
       snap[`${t.id}@${t.v}`] = TIERS.flatMap((tier) => [0, 1].map((seed) => shown(makeItem(t, seed, tier))))
       if (t.decoy) snap[`${t.id}@${t.v}/d`] = TIERS.flatMap((tier) => [0, 1].map((seed) => shown(makeItem(t, seed, tier, true))))
@@ -151,7 +152,7 @@ describe('mental-math generators', () => {
     for (const t of TECHNIQUES) for (const tier of TIERS) for (let seed = 0; seed < 1000 && errs.length < 5; seed++) {
       for (const p of [makeItem(t, seed, tier), ...(t.decoy ? [makeItem(t, seed, tier, true)] : [])]) {
         const got = fromPrompt(p.prompt)
-        const ok = p.answer.kind === 'yesno' ? got === p.answer.value : typeof got !== 'boolean' && feq(got, p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value)
+        const ok = p.answer.kind === 'yesno' ? got === p.answer.value : typeof got !== 'boolean' && (p.answer.kind === 'num' || p.answer.kind === 'frac') && feq(got, p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value)
         if (!ok) errs.push(`${t.id} T${tier}: "${p.prompt}"`)
       }
     }

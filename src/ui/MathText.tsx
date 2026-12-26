@@ -2,7 +2,7 @@
 // its fonts load the first time a screen needs them; until then, or if they
 // can't be fetched, the same thing shows as plain text.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { spoken, texOf, type Entry } from '../app/mathpad.ts'
 import { hasMath, plainText } from '../gen/math/alg/expr.ts'
 import { drawn } from './drawn.ts'
@@ -24,11 +24,27 @@ function useRender(needed: boolean): Render | null {
   return render
 }
 
+const SMALL = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+/**
+ * A power on a number, "10⁴": the app's fonts have small digits only up to 3,
+ * so it's drawn as a raised 4 and said as "to the 4". A square or a cube stays
+ * as it is, since every font has those and every screen reader says them.
+ */
+function Powers({ text }: { text: string }) {
+  const parts = text.split(/(?<=[\d)])(⁻?[⁰¹²³⁴-⁹]+|ⁿ)/u)
+  if (parts.length === 1) return <>{text}</>
+  return <>{parts.map((x, i) => {
+    if (i % 2 === 0 || x === '²' || x === '³') return x
+    const n = [...x].map((c) => (c === 'ⁿ' ? 'n' : c === '⁻' ? '−' : SMALL.indexOf(c))).join('')
+    return <Fragment key={i}><sup aria-hidden="true">{n}</sup><span className="visually-hidden"> to the {n.replace('−', 'minus ')}</span></Fragment>
+  })}</>
+}
+
 export function MathText({ children: s }: { children: string }) {
   const math = hasMath(s), show = useRender(math)
   const runs = useMemo(() => (math && show ? drawn(s).map((r) => (r.tex === undefined ? r.text : { html: show(r.tex) })) : null), [s, math, show])
-  if (!runs) return <>{plainText(s)}</>
-  return <>{runs.map((r, i) => (typeof r === 'string' ? r : <span key={i} className="mx" dangerouslySetInnerHTML={{ __html: r.html }} />))}</>
+  if (!runs) return <Powers text={plainText(s)} />
+  return <>{runs.map((r, i) => (typeof r === 'string' ? <Powers key={i} text={r} /> : <span key={i} className="mx" dangerouslySetInnerHTML={{ __html: r.html }} />))}</>
 }
 
 /** The answer line for algebra: drawn for the eye, and in words for a screen reader. */

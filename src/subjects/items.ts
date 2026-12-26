@@ -9,6 +9,7 @@ import type { Rng } from '../engine/rng.ts'
 import type { Slot } from '../engine/session.ts'
 import { subjectOf } from '../engine/subjects.ts'
 import { abs, cmp, eq, parseTyped, plain, sub, type Dec } from '../gen/dec.ts'
+import { closeEnough, isLeap, nearText, parseDay, parseSpan, spanSlip, storedAs, zerosOut } from '../gen/answers.ts'
 import { feq, fromDec, parseFraction, parseMixed, plainFrac, plainMixed } from '../gen/frac.ts'
 import { firstWrongStep, wrongFractionStep, type Misstep } from '../gen/mental/diagnose.ts'
 import { byId } from '../gen/mental/index.ts'
@@ -82,7 +83,7 @@ export function stepsOf(s: Served): Step[] {
 export const titleOf = (id: string): string => byId.get(id)?.title ?? titleMath(id) ?? titleEnglish(id) ?? titleFtc(id) ?? titleVocab(id) ?? titleSpelling(id) ?? titleReading(id) ?? titleWriting(id) ?? titleJava(id) ?? titleSpanish(id) ?? titlePlain(id) ?? (id === FACTS_SKILL ? 'Trivia' : id)
 
 export const answerOf = (a: ItemAnswer): string =>
-  a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.kind === 'spot' ? (a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value)) : a.text
+  a.kind === 'num' ? plain(a.value, a.places) : a.kind === 'near' || a.kind === 'day' || a.kind === 'span' ? storedAs(a) : a.kind === 'frac' ? plainFrac(a.value) : a.kind === 'mixed' ? plainMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'yes' : 'no') : a.kind === 'spot' ? (a.up ? `(${plainFrac(a.value)}, ${plainFrac(a.up)})` : plainFrac(a.value)) : a.text
 export const answerText = (p: ServedProblem): string => answerOf(p.answer)
 
 /** Self-ratings: what a self-rated card's answer is, and which count as right. */
@@ -112,7 +113,14 @@ export function check(p: ServedProblem, resp: string): boolean {
     const at = parseSpot(resp)
     return at !== null && sameSpot(at, p.answer)
   }
+  if (p.answer.kind === 'day') return parseDay(resp) === p.answer.value
+  if (p.answer.kind === 'span') {
+    const x = parseSpan(resp)
+    return x !== null && x.carried && x.min === p.answer.value
+  }
   const x = parseTyped(resp)
+  // A guess in range is right, as far off as the question said it could be.
+  if (p.answer.kind === 'near') return x !== null && closeEnough(p.answer, x)
   return x !== null && eq(x, p.answer.value)
 }
 
@@ -125,7 +133,7 @@ export function check(p: ServedProblem, resp: string): boolean {
  * same as the one asked for isn't scored either, nor is one built from it, nor a
  * spelling nothing like the word said, which was misheard. Null for anything else.
  */
-export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | 'other-word' | 'other-form' | 'misheard' | 'round' | 'round-last' | MathFix
+export type FormFix = 'simplify' | 'fraction' | 'mixed' | 'simplify-mixed' | 'other-word' | 'other-form' | 'misheard' | 'round' | 'round-last' | 'carry-hour' | MathFix
 export function formToFix(p: ServedProblem, resp: string): FormFix | null {
   // "I haven't learned this" is an answer in any form.
   if (resp === NOT_LEARNED) return null
@@ -137,6 +145,8 @@ export function formToFix(p: ServedProblem, resp: string): FormFix | null {
     if (typed === null || !feq(typed, p.answer.value)) return null
     return !m || !m.proper ? 'mixed' : m.lowest ? null : 'simplify-mixed'
   }
+  // 3:95 is as long as 4:35, but a clock's minutes stop at 59.
+  if (p.answer.kind === 'span') { const x = parseSpan(resp); return x && !x.carried && x.min === p.answer.value ? 'carry-hour' : null }
   if (p.answer.kind === 'num' && p.answer.raw) return roundingLeft(p.answer.value, p.answer.places, p.answer.raw, parseTyped(resp))
   if (p.answer.kind !== 'frac') return null
   const f = parseFraction(resp)
@@ -162,6 +172,11 @@ export function misstepOf(p: ServedProblem, steps: readonly Step[], resp: string
     const x = parseTyped(resp)
     return x && firstWrongStep(steps, p.answer.value, x, p.answer.places)
   }
+  if (p.answer.kind === 'near') {
+    // The steps lead to the trick's estimate, so it's that which a step left out would change.
+    const x = parseTyped(resp), end = steps.findLast((s) => s.value)?.value
+    return x && end && !closeEnough(p.answer, x) ? firstWrongStep(steps, end, x, end.s) : null
+  }
   if (p.answer.kind === 'frac') {
     const f = parseFraction(resp)
     return f && wrongFractionStep(steps, f.value)
@@ -169,15 +184,29 @@ export function misstepOf(p: ServedProblem, steps: readonly Step[], resp: string
   return null
 }
 
+/** One day out is nearly always a leap year's January or February, or counting the day you start from. */
+function daySlip(p: ServedProblem, resp: string): string | null {
+  const day = parseDay(resp)
+  if (day === null || p.answer.kind !== 'day') return null
+  const off = (day - p.answer.value + 7) % 7, y = Number(p.params.y), early = Number(p.params.m) <= 2 && p.params.from === undefined
+  if (off !== 1 && off !== 6) return null
+  if (early && isLeap(y) && off === 1) return `One day out. ${y} is a leap year, so January’s anchor is the 4th and February’s is the 29th.`
+  if (early && y % 4 === 0 && !isLeap(y) && off === 6) return `One day out. ${y} isn’t a leap year: a year ending in 00 is one only if 400 goes into it.`
+  return 'One day out. Count the next day as 1, not the day you start from.'
+}
+
 /** A sentence about a common mistake a wrong math answer matches, what's wrong with a choice, or what the word typed means; or null. */
 export function slipIn(p: ServedProblem, resp: string): string | null {
   if (p.answer.kind === 'choice') return whyWrong(p.answer, resp) || null
   if (p.answer.kind === 'word') return wordNote(p.answer, resp)
+  if (p.answer.kind === 'near') return zerosOut(p.answer, resp)
+  if (p.answer.kind === 'span') return spanSlip(p.answer, resp)
+  if (p.answer.kind === 'day') return daySlip(p, resp)
   return isMath(p.tech) && p.answer.kind !== 'self' ? slipOf(p as MathProblem, resp) : null
 }
 /** What to say about an answer that counts as right but isn't quite what's asked for: how the word is spelled, or the form it takes. */
 export const noteOn = (p: ServedProblem, resp: string): string | null =>
-  p.answer.kind === 'word' && check(p, resp) ? wordNote(p.answer, resp) : p.answer.kind === 'spell' && judgeSpelling(p.answer, resp) === 'also' ? `That spelling is right too. “${p.answer.text}” is the usual one in American English.` : null
+  p.answer.kind === 'near' ? (check(p, resp) ? nearText(p.answer) : null) : p.answer.kind === 'word' && check(p, resp) ? wordNote(p.answer, resp) : p.answer.kind === 'spell' && judgeSpelling(p.answer, resp) === 'also' ? `That spelling is right too. “${p.answer.text}” is the usual one in American English.` : null
 
 /** The start of a worked step that ends in its result, up to the colon before it ("Divide both sides by 5:"), for an example whose last line is left to finish; or null when it has no such start. */
 export const cueOf = (s: Step): string | null => /^(.*:) `[^`]+`(?:, which is the same as `[^`]+`)?\.?$/.exec(s.text)?.[1] ?? null

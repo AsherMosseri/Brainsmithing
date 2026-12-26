@@ -19,6 +19,20 @@ export type Answer =
   /** Marked on the problem's picture: a number on a line, or a point on a grid, `value` across and `up`. */
   | { kind: 'spot'; value: Frac; up?: Frac }
 
+/**
+ * A number close enough: anything from `lo` to `hi` is right. `close` says so
+ * before they answer, and why that much. `value` is what it really comes to,
+ * exactly, or rounded to its places. The steps end at the trick's own estimate,
+ * which is always inside.
+ */
+export interface NearAnswer { kind: 'near'; value: Dec; places: number; lo: Dec; hi: Dec; close: string; exact?: true }
+/** A day of the week, from seven buttons: Sunday is 0. */
+export interface DayAnswer { kind: 'day'; value: number }
+/** A length of time in minutes, typed as hours and minutes: "4:35". */
+export interface SpanAnswer { kind: 'span'; value: number }
+/** What a mental-math trick can ask for. Math has only the first of these, and its own. */
+export type MentalAnswer = Answer | NearAnswer | DayAnswer | SpanAnswer
+
 /** Say or recall it, reveal the answer, then rate yourself (routines and lists on cards; no generator makes these). */
 export interface SelfAnswer { kind: 'self'; text: string }
 
@@ -47,7 +61,7 @@ export interface WordAnswer { kind: 'word'; text: string; forms: string[]; near:
 export interface SpellAnswer { kind: 'spell'; text: string; also: string[]; say: string }
 
 /** What a served item can ask for: a generator's answer (math's can be algebra), a choice, a typed word, a spelling, or a card's self-rated one. */
-export type ItemAnswer = Answer | MathAnswer | ChoiceAnswer | WordAnswer | SpellAnswer | SelfAnswer
+export type ItemAnswer = MentalAnswer | MathAnswer | ChoiceAnswer | WordAnswer | SpellAnswer | SelfAnswer
 
 /** One worked line, shown after a miss with the learner's own numbers. Algebra in it sits between backticks (math/alg/expr.ts). */
 export interface Step {
@@ -85,7 +99,7 @@ export interface Problem {
   diagram?: Diagram
   /** Canonical arithmetic for the independent check, e.g. "50 − 43.27". */
   expr: string
-  answer: Answer
+  answer: MentalAnswer
   /** Item difficulty for the ability model (hand-set, re-fitted offline). */
   b: number
 }

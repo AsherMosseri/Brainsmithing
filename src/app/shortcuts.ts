@@ -16,6 +16,8 @@ export type Action =
   /** A letter typed anywhere on a screen whose answer is a word: it goes to the answer's box. */
   | { do: 'letter'; key: string }
   | { do: 'choose'; n: number }
+  /** A day of the week: its number from Sunday, 0, or its first letter. */
+  | { do: 'day'; key: string }
   /** Move the mark on a picture one place: right and up are 1, left and down -1. */
   | { do: 'move'; dx: number; dy: number }
   | { do: 'check' }
@@ -28,8 +30,8 @@ export type Action =
 export interface Context {
   /** Single-character shortcuts (letters, ?, and 1-4 for choices). Off in Settings turns them off. */
   single: boolean
-  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers; "spot" is a place marked on a picture; "word" is a word typed in a box. */
-  input: 'keypad' | 'fraction' | 'mixed' | 'spot' | 'word' | { choices: number } | AlgebraInput | null
+  /** What the screen takes as an answer; "fraction" is the keypad with its fraction bar, "mixed" also has a space for mixed numbers; "span" has a colon in place of the point and the minus; "day" is one of the seven days; "spot" is a place marked on a picture; "word" is a word typed in a box. */
+  input: 'keypad' | 'fraction' | 'mixed' | 'span' | 'day' | 'spot' | 'word' | { choices: number } | AlgebraInput | null
   /** There's a passage to read, so Space scrolls it, as on any page. */
   scrolls?: boolean
 }
@@ -100,9 +102,11 @@ export function actionFor(e: KeyLike, ctx: Context): Action | null {
   } else if (e.key === ' ' && ctx.input !== 'mixed') return isControl(e.target) ? null : { do: 'reveal' }
   // On a mixed number, Space goes between the whole number and its fraction (a focused button still gets it).
   if (e.key === ' ' && isControl(e.target)) return null
-  if (ctx.input === 'keypad' || ctx.input === 'fraction' || ctx.input === 'mixed') {
+  if (ctx.input === 'day' && /^[0-6mtwfs]$/i.test(e.key)) return { do: 'day', key: e.key }
+  if (ctx.input === 'keypad' || ctx.input === 'fraction' || ctx.input === 'mixed' || ctx.input === 'span') {
     const k = fromKeyboard(e.key, e.code)
-    if (k && (k !== '/' || ctx.input !== 'keypad')) return { do: 'type', key: k }
+    // The bar, the colon, and a span's missing point and minus: each only where the keypad has them.
+    if (k && (ctx.input === 'span' ? !['/', '.', '−'].includes(k) : k !== ':' && (k !== '/' || ctx.input !== 'keypad'))) return { do: 'type', key: k }
   } else if (typeof ctx.input === 'object' && ctx.input && 'choices' in ctx.input && ctx.single && /^[1-9]$/.test(e.key) && Number(e.key) <= Math.min(4, ctx.input.choices)) {
     return { do: 'choose', n: Number(e.key) }
   }

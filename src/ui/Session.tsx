@@ -22,6 +22,7 @@ import { exampleOf } from '../gen/mental/examples.ts'
 import { byId } from '../gen/mental/index.ts'
 import type { ItemAnswer, Step } from '../gen/mental/types.ts'
 import { plain } from '../gen/dec.ts'
+import { DAYS, dayFrom, nearText, rangeText, showSpan, storedAs } from '../gen/answers.ts'
 import { WORD_ANSWERS } from '../gen/math/alg/expr.ts'
 import { FIX_NOTES } from '../gen/math/alg/judge.ts'
 import type { MathAnswer as AlgebraAnswer } from '../gen/math/alg/types.ts'
@@ -219,7 +220,7 @@ function ShortcutSheet() {
   const rows: [string, string][] = [
     ['0 to 9, minus, point', 'Type the answer'], ['/', 'The bar in a fraction, like 3/4'], ['Space', 'The gap in a mixed number, like 2 3/4; or hear a spelling word'], ['Backspace', 'Delete a digit'], ['Enter', 'Check, then go on'], ['1 to 4', 'Pick a choice: 1 is Yes and 2 is No'],
     ['^ and S', 'A power, or a square root, in algebra'], ['Arrows, Space', 'Move in algebra; Space leaves a box'], ['Arrow keys', 'Move the mark on a picture'],
-    ['A to Z', 'Type a word'], ['H', 'Show steps (first lesson items)'], ['Esc', 'Pause'], ['?', 'This list'],
+    ['A to Z', 'Type a word; for a day, its first letter, or 0 to 6 from Sunday'], [':', 'Between hours and minutes'], ['H', 'Show steps (first lesson items)'], ['Esc', 'Pause'], ['?', 'This list'],
   ]
   return (
     <div ref={sheet} className="sheet" role="dialog" aria-label="Keyboard shortcuts" tabIndex={-1}>
@@ -251,17 +252,17 @@ function Sentence({ text, filled }: { text: string; filled?: string }) {
   ))
 }
 
-type PadKind = 'keypad' | 'fraction' | 'mixed'
-/** 'fraction' adds the fraction bar, for an item answered with one; 'mixed' has a space in place of the point too, for 2 3/4. */
+type PadKind = 'keypad' | 'fraction' | 'mixed' | 'span'
+/** 'fraction' adds the fraction bar, for an item answered with one; 'mixed' has a space in place of the point too, for 2 3/4; 'span' has a colon, for 4:35, and no point or minus. */
 function Keypad({ onKey, disabled, kind = 'keypad' }: { onKey: (k: Key) => void; disabled: boolean; kind?: PadKind }) {
   const keys: [Key, string, string?][] = [
     ['1', '1'], ['2', '2'], ['3', '3'], ['del', 'Delete', 'del'], ['4', '4'], ['5', '5'], ['6', '6'],
-    ['7', '7'], ['8', '8'], ['9', '9'], ['−', 'Minus', 'minus'], ['0', '0', 'zero'],
-    ...(kind !== 'keypad' ? [['/', 'Fraction bar', 'bar'] as [Key, string, string]] : []),
-    kind === 'mixed' ? [' ', 'Space, between the whole number and the fraction', 'gap'] : ['.', 'Point', 'point'],
+    ['7', '7'], ['8', '8'], ['9', '9'], kind === 'span' ? [':', 'Colon, between hours and minutes'] : ['−', 'Minus', 'minus'], ['0', '0', 'zero'],
+    ...(kind === 'fraction' || kind === 'mixed' ? [['/', 'Fraction bar', 'bar'] as [Key, string, string]] : []),
+    ...(kind === 'span' ? [] : [kind === 'mixed' ? [' ', 'Space, between the whole number and the fraction', 'gap'] : ['.', 'Point', 'point']] as [Key, string, string][]),
   ]
   return (
-    <div className={kind === 'keypad' ? 'keypad' : 'keypad fraction'} role="group" aria-label="Number keypad">
+    <div className={kind === 'keypad' ? 'keypad' : kind === 'span' ? 'keypad span' : 'keypad fraction'} role="group" aria-label="Number keypad">
       {keys.map(([k, label, cls]) => (
         <button key={k} type="button" className={cls} disabled={disabled} tabIndex={-1} aria-label={label.length > 1 ? label : undefined}
           onMouseDown={(e) => e.preventDefault()} onClick={() => onKey(k)}>
@@ -326,7 +327,11 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   const spelling = problem.answer.kind === 'spell' ? problem.answer : null
   const fact = isTrivia(slot.tech)
   const box = useRef<HTMLInputElement>(null)
-  const pad: PadKind = problem.answer.kind === 'frac' ? 'fraction' : problem.answer.kind === 'mixed' ? 'mixed' : 'keypad'
+  const pad: PadKind = problem.answer.kind === 'frac' ? 'fraction' : problem.answer.kind === 'mixed' || problem.answer.kind === 'span' ? problem.answer.kind : 'keypad'
+  // A guess, right anywhere in a range: how close it has to be is said before the answer.
+  const near = problem.answer.kind === 'near' ? problem.answer : null
+  // One of the seven days.
+  const day = problem.answer.kind === 'day'
   const [revealed, setRevealed] = useState(false)
   const revealMs = useRef(0)
   const revealBox = useRef<HTMLDivElement>(null)
@@ -377,11 +382,11 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   const seen = fb?.never ? null : fb
   const steps = stepsOf(served)
   const example = slot.role === 'example' && slot.fade ? slot.fade : 0
-  const ready = self ? false : word ? raw.trim() !== '' : algebra ? raw !== '' || entryComplete(entry) : board ? spot !== null : yesno ? raw === 'yes' || raw === 'no' : options ? options.includes(raw) : complete(raw)
+  const ready = self ? false : word ? raw.trim() !== '' : algebra ? raw !== '' || entryComplete(entry) : board ? spot !== null : yesno ? raw === 'yes' || raw === 'no' : options ? options.includes(raw) : day ? raw !== '' : complete(raw) && (pad !== 'span' || raw.includes(':'))
 
   const place = (s: Spot, by: Input) => { if (!board || fb || inflight.current) return; typedBy.current = by; setSpot(s); setRaw(spotText(board, s)) }
   const move = (dx: number, dy: number, by: Input) => { if (board) place(moved(board, spot, dx, dy), by) }
-  const type = (k: Key, by: Input) => { if (fb || yesno || options || self || word || board || inflight.current) return; typedBy.current = by; setForm(null); setRaw((r) => press(r, k)) }
+  const type = (k: Key, by: Input) => { if (fb || yesno || options || self || word || board || day || inflight.current) return; typedBy.current = by; setForm(null); setRaw((r) => press(r, k)) }
   const typeMath = (k: MathKey, by: Input) => { if (fb || !algebra || inflight.current) return; typedBy.current = by; setForm(null); setRaw(''); setEntry((e) => pressMath(e, k, algebra.letters)) }
   const spell = (text: string, by: Input) => { if (fb || !word || inflight.current) return; typedBy.current = by; setForm(null); setRaw(text) }
   // After a choice, focus moves to Check, so Enter checks rather than choosing again. At once, not a frame later: a quick Enter would land on the choice.
@@ -419,9 +424,10 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   useEffect(() => { if (fb && word) checkBtn.current?.focus({ preventScroll: true }) }, [fb, word])
   const showHint = () => { if (slot.stepsHelp && !fb) setHint(true) }
 
-  useKeys({ single: s.shortcuts, input: fb ? null : self ? (revealed ? { choices: 3 } : null) : yesno ? { choices: 2 } : options ? { choices: options.length } : algebra ? { letters: algebra.letters, inFraction: inFraction(entry) } : board ? 'spot' : word ? 'word' : pad }, (a) => {
+  useKeys({ single: s.shortcuts, input: fb ? null : self ? (revealed ? { choices: 3 } : null) : yesno ? { choices: 2 } : options ? { choices: options.length } : algebra ? { letters: algebra.letters, inFraction: inFraction(entry) } : board ? 'spot' : word ? 'word' : day ? 'day' : pad }, (a) => {
     if (a.do === 'letter') { if (!fb && !inflight.current) { flushSync(() => spell(raw + a.key, 'kbd')); box.current?.focus({ preventScroll: true }) } return }
-    if (a.do === 'type') type(a.key, 'kbd')
+    if (a.do === 'day') { const to = dayFrom(raw, a.key); if (to) choose(to, 'kbd') }
+    else if (a.do === 'type') type(a.key, 'kbd')
     else if (a.do === 'math') typeMath(a.key, 'kbd')
     else if (a.do === 'move') move(a.dx, a.dy, 'kbd')
     else if (a.do === 'choose' && self) void check(SELF_RATINGS[a.n - 1])
@@ -446,19 +452,20 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // A card's topic always shows: cards have no decoys to give away.
   const showSkill = (served.card !== undefined && !isPart(served.card) && !fact && view.subject !== SPELLING) || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
   // A picture and a keypad together don't fit on a phone: the keypad stays in reach at the bottom until there's an answer.
-  const docked = !fb && problem.diagram !== undefined && !board && !yesno && !options && !self && !word
+  const docked = !fb && problem.diagram !== undefined && !board && !yesno && !options && !self && !word && !day
   return (
     <div ref={screen} className={`screen session${fb ? ' answered-pad' : docked ? ' docked' : ''}`}>
       <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
       <div className={`item${fb ? ' answered' : ''}${problem.diagram ? ' pictured' : ''}`}>
         {showSkill && !slot.decoy && <p className="skill">{titleOf(served.card !== undefined ? served.skill : slot.tech)}</p>}
-        <h1 ref={prompt} tabIndex={-1} className={promptClass(problem)} data-prompt={problem.prompt} aria-describedby={[...(problem.diagram ? ['picture'] : []), ...(slot.fresh ? ['new-kind'] : [])].join(' ') || undefined}><PromptText problem={problem} filled={(options || word) && seen ? seen.answer : undefined} /></h1>
+        <h1 ref={prompt} tabIndex={-1} className={promptClass(problem)} data-prompt={problem.prompt} aria-describedby={[...(problem.diagram ? ['picture'] : []), ...(slot.fresh ? ['new-kind'] : []), ...(near ? ['close'] : [])].join(' ') || undefined}><PromptText problem={problem} filled={(options || word) && seen ? seen.answer : undefined} /></h1>
         {problem.diagram && (
           <div className="figure">
             {board ? <MarkView diagram={board} id="picture" mark={spot} right={fb ? spotAt(board, fb.answer) : null} onMark={fb || busy ? undefined : (s) => place(s, 'pad')} />
               : <DiagramView diagram={problem.diagram} id="picture" />}
           </div>
         )}
+        {near && <p id="close" className="lead close-by">{near.close}</p>}
         {slot.fresh && <p id="new-kind" className="lead new-kind">A new kind of problem. Its steps are shown, and the last one is yours.</p>}
         {example > 0 && <StepList steps={steps} hideLast={example} cue={slot.kinds ? cueOf(steps.at(-1)!) : null} />}
         {self ? (
@@ -483,6 +490,15 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
               <button key={a} type="button" aria-pressed={raw === a} disabled={!!fb} onClick={() => choose(a, likelyInput())}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (e.repeat || inflight.current) return; typedBy.current = 'kbd'; setRaw(a); void check(a) } }}>
                 {a === 'yes' ? 'Yes' : 'No'}{s.shortcuts && <Hint k={String(i + 1)} />}
+              </button>
+            ))}
+          </div>
+        ) : day ? (
+          <div className="choices days" role="group" aria-label="Your answer">
+            {DAYS.map((d) => (
+              <button key={d} type="button" aria-pressed={raw === d} disabled={!!fb} className={d === seen?.answer ? 'right' : seen && d === sent ? 'wrong' : undefined} onClick={() => choose(d, likelyInput())}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (e.repeat || inflight.current) return; typedBy.current = 'kbd'; setRaw(d); void check(d) } }}>
+                {d}
               </button>
             ))}
           </div>
@@ -516,9 +532,12 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
         ) : board ? (
           <p className="mark-note" aria-live="polite">{spot ? spotWords(board, spot) : 'Tap the picture, or use the arrows.'}</p>
         ) : (
-          <output className={`answer${raw ? '' : ' empty'}`} aria-label="Your answer" aria-live="off">
-            <span>{display(raw)}</span><span className="caret" aria-hidden="true" />
-          </output>
+          <>
+            <output className={`answer${raw ? '' : ' empty'}`} aria-label="Your answer" aria-live="off">
+              <span>{display(raw)}</span><span className="caret" aria-hidden="true" />
+            </output>
+            {pad === 'span' && !fb && <p className="lead">Hours, a colon, then minutes, like 2:05.</p>}
+          </>
         )}
         {slot.stepsHelp && !fb && !hint && (
           <div className="hint-row"><button type="button" className="linkish" onClick={showHint}>Show steps{s.shortcuts && <Hint k="H" />}</button></div>
@@ -542,12 +561,13 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
               <>
                 <p className={`verdict ${fb.ok ? 'right' : 'wrong'}`}>
                   {fb.ok ? <Right /> : <Miss />}
-                  <span>{self ? `${RATING_LABEL[sent as SelfRating]}.` : fb.ok ? 'Right.' : graphs ? `Not quite. It’s ${fb.answer}.` : options ? 'Not quite. The answer is:' : word ? `${sent ? 'Not quite. It’s' : 'The word is'} “${fb.answer}”.` : algebra ? <MathText>{algebraMiss(algebra)}</MathText> : missText(fb.answer)}</span>
+                  <span>{self ? `${RATING_LABEL[sent as SelfRating]}.` : fb.ok ? 'Right.' : graphs ? `Not quite. It’s ${fb.answer}.` : options ? 'Not quite. The answer is:' : word ? `${sent ? 'Not quite. It’s' : 'The word is'} “${fb.answer}”.` : algebra ? <MathText>{algebraMiss(algebra)}</MathText> : near ? `Not quite. Anything ${rangeText(near)} counts.` : problem.answer.kind === 'span' ? `Not quite. It’s ${showSpan(problem.answer.value)}.` : missText(fb.answer)}</span>
                 </p>
                 {!fb.ok && options && !graphs && <p className="chosen">{aloud ? <><span aria-hidden="true">{fb.answer}</span><span className="visually-hidden">{aloud[options.indexOf(fb.answer)]}</span></> : <MathText>{fb.answer}</MathText>}</p>}
-                {!fb.ok && !self && !options && sent && <p className="yours">{word ? `You wrote “${sent.trim()}”.` : algebra ? <MathText>{algebraYours(sent)}</MathText> : yoursText(sent, board !== null)}</p>}
+                {!fb.ok && !self && !options && sent && <p className="yours">{word ? `You wrote “${sent.trim()}”.` : algebra ? <MathText>{algebraYours(sent)}</MathText> : day ? `You chose ${sent}.` : yoursText(sent, board !== null)}</p>}
                 {fb.slip && <p className="slip"><MathText>{fb.slip}</MathText></p>}
                 {fb.note && <p className="slip">{fb.note}</p>}
+                {near && !fb.ok && <p className="slip">{nearText(near)}</p>}
                 {((options && !math) || (spelling && !fb.ok)) && fb.steps.map((x) => <p key={x.text} className="slip">{x.text}</p>)}
                 {(!options || math) && !word && (!fb.ok || served.card !== undefined) && fb.steps.length > 0 && <StepList steps={fb.steps} off={fb.misstep} />}
                 {fb.retry && <p className="gate-note">It comes back later in this session.</p>}
@@ -571,7 +591,7 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
       </div>
       <div className="pad">
         {board && <Arrows line={board.kind === 'line'} disabled={!!fb || busy} onMove={(dx, dy) => move(dx, dy, 'pad')} />}
-        {algebra ? <MathPad answer={algebra} word={raw} disabled={!!fb || busy} onKey={(k) => typeMath(k, 'pad')} onWord={chooseWord} /> : !yesno && !options && !self && !word && !board && <Keypad disabled={!!fb || busy} kind={pad} onKey={(k) => type(k, 'pad')} />}
+        {algebra ? <MathPad answer={algebra} word={raw} disabled={!!fb || busy} onKey={(k) => typeMath(k, 'pad')} onWord={chooseWord} /> : !yesno && !options && !self && !word && !board && !day && <Keypad disabled={!!fb || busy} kind={pad} onKey={(k) => type(k, 'pad')} />}
         {!(self && revealed && !fb) && (
           <div className="actionbar">
             <button ref={checkBtn} type="button" className="primary" disabled={busy || (!fb && !ready && !(self && !revealed))} onClick={() => void check()}>
@@ -585,6 +605,7 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
 }
 
 const FORM_NOTE = {
+  'carry-hour': 'Right length. Now carry: 60 minutes make another hour.',
   ...FIX_NOTES,
   simplify: 'Right value. Now simplify it: the top and bottom still share a factor.',
   fraction: 'Right value. Now write it as a fraction.',
@@ -604,7 +625,7 @@ const algebraMiss = (a: AlgebraAnswer) => (WORD_ANSWERS.has(a.text) ? `Not quite
 const algebraYours = (typed: string) => (WORD_ANSWERS.has(typed) ? `You chose “${typed}”.` : `You wrote \`${typed}\`.`)
 
 /** An answer as the screen shows it. */
-const answerShown = (a: ItemAnswer): ReactNode => a.kind === 'math' ? (WORD_ANSWERS.has(a.text) ? a.text : <MathText>{`\`${inFull(a)}\``}</MathText>) : a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'frac' ? showFrac(a.value) : a.kind === 'mixed' ? showMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.kind === 'spot' ? shown(answerOf(a)) : <MathText>{a.text}</MathText>
+const answerShown = (a: ItemAnswer): ReactNode => a.kind === 'math' ? (WORD_ANSWERS.has(a.text) ? a.text : <MathText>{`\`${inFull(a)}\``}</MathText>) : a.kind === 'num' ? display(plain(a.value, a.places).replace('-', '−')) : a.kind === 'frac' ? showFrac(a.value) : a.kind === 'mixed' ? showMixed(a.value) : a.kind === 'yesno' ? (a.value ? 'Yes' : 'No') : a.kind === 'spot' ? shown(answerOf(a)) : a.kind === 'near' ? `anything ${rangeText(a)}. ${nearText(a)}` : a.kind === 'day' ? storedAs(a) : a.kind === 'span' ? showSpan(a.value) : <MathText>{a.text}</MathText>
 
 function ExplainScreen({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   if (isPart(view.served.slot.tech)) return <PartExplain view={view} onNext={onNext} onPause={onPause} />
