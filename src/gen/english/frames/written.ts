@@ -5,8 +5,11 @@ import { B2 } from './b-sentences-2.ts'
 import { C } from './c-punctuation.ts'
 import { C2 } from './c-punctuation-2.ts'
 import { D } from './d-agreement.ts'
+import { D2 } from './d-agreement-2.ts'
 import { E } from './e-pronouns.ts'
+import { E2 } from './e-pronouns-2.ts'
 import { F } from './f-possessives.ts'
+import { F2 } from './f-possessives-2.ts'
 import { G } from './g-verbs.ts'
 import { G3 } from './g-moods.ts'
 import { G2 } from './g-times.ts'
@@ -19,4 +22,4 @@ import { K } from './k-concise.ts'
 import type { EnglishSkill } from './kit.ts'
 import { L } from './l-lookalikes.ts'
 
-export const WRITTEN: readonly EnglishSkill[] = [...B, ...B2, ...C, ...C2, ...D, ...E, ...F, ...G, ...G2, ...G3, ...H, ...H2, ...I, ...I2, ...J, ...K, ...L]
+export const WRITTEN: readonly EnglishSkill[] = [...B, ...B2, ...C, ...C2, ...D, ...D2, ...E, ...E2, ...F, ...F2, ...G, ...G2, ...G3, ...H, ...H2, ...I, ...I2, ...J, ...K, ...L]

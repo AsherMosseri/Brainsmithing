@@ -1,6 +1,11 @@
 // More mistakes a wrong choice can make, for the rest of strands a to f and l.
 
 export const FAULTS_1 = {
+  // Sentences
+  'frag-leans': ["Its first word makes it lean on a main sentence that isn’t there.", 'b02'],
+  'frag-phrase': ["It has no subject of its own, so nobody and nothing is doing it.", 'b03'],
+  'frag-verb': ["It names something and stops. The main verb never comes.", 'b04'],
+  'still-inside': ["“And” adds this verb to the clause inside the subject, so the subject itself still has none.", 'b04'],
   // Punctuation
   'object-mark': ["That mark cuts the verb off from what it acts on.", 'c06'],
   'mark-mismatch': ["An interruption closes with the same mark that opened it.", 'c09'],
@@ -37,4 +42,24 @@ export const FAULTS_1 = {
   'apos-none': ["Letters were left out, and nothing marks the place.", 'c21'],
   'apos-place': ["The apostrophe isn’t where the letters dropped out.", 'c21'],
   'apos-false': ["No letters are missing here, and nothing is owned, so there’s no apostrophe.", 'c21'],
+  // Pronouns, plurals and possessives
+  'self-needed': ["Only the -self form works when a pronoun points back to the subject.", 'e05'],
+  'self-number': ["The -self form has to match in number, and this one doesn’t.", 'e05'],
+  'who-for-thing': ["“Who” goes back to people, and that’s a thing or a place.", 'e06'],
+  'what-rel': ["“What” can’t go back to a noun.", 'e06'],
+  'where-rel': ["“Where” goes back to a place, and that isn’t one.", 'e06'],
+  'which-bare': ["It needs a job inside the clause, and the words after it are already complete.", 'e06'],
+  'ref-two': ["The pronoun could stand for either one, so readers have to guess.", 'e07'],
+  'ref-wrong': ["It’s clear, but it says something else.", 'e07'],
+  'ref-vague': ["It could point to more than one thing in the sentence before.", 'e08'],
+  'ing-object': ["In speech this is common. Formal writing makes the owner of an action possessive.", 'e09'],
+  'ing-owner': ["The sentence is about noticing people, and the -ing word says what they’re doing.", 'e09'],
+  'ing-verb': ["That brings in a second main verb, and the sentence already has one.", 'e09'],
+  'plural-form': ["That isn’t how this word makes its plural.", 'f01'],
+  'own-apart': ["Two apostrophes mean that each owns one. Here it’s shared.", 'f05'],
+  'own-together': ["One apostrophe on the last name means that they share. Here each has their own.", 'f05'],
+  'own-half': ["The apostrophe is on the first name only, so nothing shows that the second one owns anything.", 'f05'],
+  'own-name': ["The name beside “my” or “your” has to show owning too.", 'f05'],
+  'own-no-word': ["“I’s” and “you’s” aren’t words. “My” and “your” already show owning.", 'f05'],
+  'own-alone': ["Words like “mine”, “ours”, and “theirs” stand alone. They can’t come before the thing owned.", 'f05'],
 } as const satisfies Record<string, readonly [why: string, skill: string | null]>
