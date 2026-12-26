@@ -66,7 +66,7 @@ export const meetsAxis = (g: Pick<Grid, 'x' | 'y'>, p: Plot): { x: number; throu
 function under(s: Sketch, d: Grid, to: (p: At) => XY) {
   if (d.bars) { const { from, wide, tall } = d.bars; tall.forEach((h, i) => { const [a, b] = [from + i * wide, from + (i + 1) * wide]; if (h) s.path([[a, 0], [a, h], [b, h], [b, 0]].map((p) => to(p as At)), { ink: 'thin', fill: 'shade' }) }) }
   if (!d.fill) return
-  const [p, q] = d.plots ?? [], [a, b] = d.fill, n = Math.round((b - a) * 12), xs = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
+  const [p, r] = d.plots ?? [], [l] = d.lines ?? [], q: Plot | undefined = r ?? (l && { f: 'poly', top: [l.b[1] - l.a[1], l.a[1] * (l.b[0] - l.a[0]) - l.a[0] * (l.b[1] - l.a[1])], over: l.b[0] - l.a[0] }), [a, b] = d.fill, n = Math.round((b - a) * 12), xs = Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
   s.path([...xs.map((x): At => [x, heightAt(p, x)]), ...xs.toReversed().map((x): At => [x, q ? heightAt(q, x) : 0])].map(to), { ink: null, fill: 'shade' })
 }
 
@@ -93,8 +93,8 @@ function words(d: Grid, place: (p: At) => string): string[] {
   const through = (p: At) => place(p).replace(/^at /, '')
   const side = (x: number) => (x ? `${Math.abs(x)} square${Math.abs(x) === 1 ? '' : 's'} ${x > 0 ? 'right' : 'left'} of the origin` : 'the origin'), b = d.bars
   const shaded = [
-    ...(b ? [`${b.tall.length} shaded bars stand side by side on the horizontal axis, each ${b.wide} ${b.wide === 1 ? 'square' : 'squares'} wide. The first starts ${b.from ? side(b.from) : 'at the origin'}. In squares, they are, left to right: ${b.tall.map((h) => (h < 0 ? `${-h} down` : h ? `${h} up` : 'flat')).join('; ')}.`] : []),
-    ...(d.fill ? [`The part between ${(d.plots ?? []).length > 1 ? 'the two graphs' : 'the graph and the horizontal axis'} is shaded, from ${side(d.fill[0])} to ${side(d.fill[1])}.`] : []),
+    ...(b ? [`${b.tall.length} shaded bars stand on the horizontal axis, side by side from ${side(b.from)}. Each is ${b.wide} wide. How tall they are, in squares: ${b.tall.map((h) => (h < 0 ? `${-h} down` : `${h}`)).join(', ')}.`] : []),
+    ...(d.fill ? [`The part between ${(d.plots ?? []).length + (d.lines ?? []).length > 1 ? 'the two graphs' : 'the graph and the horizontal axis'} is shaded, from ${side(d.fill[0])} to ${side(d.fill[1])}.`] : []),
   ]
   return [...(d.plots ?? []).flatMap((p, i, all) => {
     const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `${p.f === 'poly' && p.top.length < 3 ? 'Line' : 'Curve'} ${i + 1}` : p.f === 'poly' && p.top.length < 3 ? 'A straight line' : 'A curve', most = many ? 2 : 4

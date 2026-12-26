@@ -63,7 +63,7 @@ export interface Grid {
   plots?: Plot[]
   /** Shaded bars side by side, standing on the axis across: where the first starts, how wide each is and how tall, a negative one hanging down. */
   bars?: { from: number; wide: number; tall: number[] }
-  /** The part between the first two plots, or between the only one and the axis across, shaded from one x to another. */
+  /** The part between the first plot and the next, or a line, or with neither the axis across, shaded from one x to another. */
   fill?: At
   /** Trig functions' graphs (turns.ts). */
   waves?: Wave[]

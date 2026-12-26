@@ -3,7 +3,7 @@
 // close together, areas by adding thin strips. Graphs are read from their words.
 // Test code only.
 
-import { limit, limitIs, number, sameRule, slope, zeros } from './calculus.ts'
+import { area, hasSlope, limit, limitIs, number, sameRule, slope, zeros } from './calculus.ts'
 import { bowl, choices, dots, edges, heights, placeIn, theOne, type Ending, type Trail } from './plane.ts'
 import { placesOf, wave } from './curves.ts'
 import { all, find, has } from './see.ts'
@@ -176,4 +176,58 @@ const CHECK_S25_RULES: Readonly<Record<string, Checker>> = {
     [/^Take the derivative of (.+), then the derivative of that, (\d+) times in all\. What is the \2(?:st|nd|rd|th) derivative\?$/, (f, n) => { let s = rule(f), steps = Number(n) % 40; const all_: Fn[] = [Math.sin, Math.cos, (x) => -Math.sin(x), (x) => -Math.cos(x)]; if (!BASE[f]) throw new Error('another start'); while (steps--) { const k = D(s), hit = all_.filter((g) => [0.4, 1.3, 2.9].every((x) => near(g(x), k(x)))); if (hit.length !== 1) throw new Error('lost'); s = hit[0] } return sameRule(s) }],
   ]),
 }
-export const CHECK_S25: Readonly<Record<string, Checker>> = { ...CHECK_S25_LIMITS, ...CHECK_S25_SLOPES, ...CHECK_S25_RULES }
+
+const INT = String.raw`the integral from (\S+) to (\S+) of \((.+)\) d(\w)`
+/** The area under a graph that's drawn in straight pieces, one piece at a time. */
+const under = (d: string, a: number, b: number): number => { const [t] = trails(d), xs = [...new Set([a, b, ...t.at.map((q) => q.x).filter((x) => x > a && x < b)])].sort((p, q) => p - q), y = (x: number) => heights([t], x)[0]; return xs.slice(1).reduce((s, x, i) => s + ((y(xs[i]) + y(x)) / 2) * (x - xs[i]), 0) }
+/** Bars as they're told: how wide, and how tall each one is. */
+const barsIn = (d: string): { wide: number; tall: number[] } => { const [w, list] = find(d, /Each is (\d+) wide\. How tall they are, in squares: ([^.]+)\./); return { wide: Number(w), tall: list.split(', ').map((t) => Number(t.split(' ')[0]) * (/down/.test(t) ? -1 : 1)) } }
+const total = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0)
+/** The space between two functions, split wherever they cross. */
+function apart(f: Fn, g: Fn, a: number, b: number): number { const gap_: Fn = (x) => f(x) - g(x), at = [a, ...zeros(gap_, a - 0.013, b + 0.013).filter((x) => x > a + 1e-6 && x < b - 1e-6), b]; return total(at.slice(1).map((x, i) => Math.abs(area(gap_, at[i], x)))) }
+/** Between the first place and the last where they cross. */
+const enclosed = (f: string, g: string): number => { const at = zeros((x) => rule(f)(x) - rule(g)(x), -12.013, 12.013); if (at.length < 2) throw new Error('they don’t close off a space'); return apart(rule(f), rule(g), at[0], at.at(-1)!) }
+const shadedFrom = (d: string): [number, number] => { const [a, b] = find(d, /between the two graphs is shaded, from (.+?) to ([^.]+)\./).map((w) => (w === 'the origin' ? 0 : placeIn(w).x)); return [a, b] }
+const CHECK_S25_AREAS: Readonly<Record<string, Checker>> = {
+  'ma.s25.13': (p) => read(p, [
+    [/^What is the integral of \((.+)\) dx(?:, for x above 0)?\? End with \+ C\.$/, (f) => hasSlope(rule(f))],
+    [/^f’\(x\) = (.+), and f\((\S+)\) = (\S+)\. What is f\(x\)\?$/, (s, c, y) => (a) => near(valueAt(a, { x: num(c) }), num(y)) && [0.4, 1.3, 2.2, 3.1].every((x) => near(slope((t) => valueAt(a, { x: t }), x), rule(s)(x)))],
+    [/^Here are four functions\. (\(1\).+) Which have the derivative (.+)\? List every one\.$/, (cs, s) => listIs(cs.split(/ ?\(\d\) /).slice(1).flatMap((f, i) => ([0.4, 1.3, 2.2, 3.1].every((x) => near(slope(rule(f.replace(/\.$/, '')), x), rule(s)(x))) ? [i + 1] : [])))],
+  ]),
+  'ma.s25.14': (p, d, given) => read(p, [
+    [/^What is the total area of the shaded bars\?$/, () => { const { wide, tall } = barsIn(d); return number(wide * total(tall)) }],
+    [/^.+ speed is v meters a second after t seconds, as in the table\. Use the (left|right) end of each step\. How many meters does that give\?$/, (e) => { const [t, v] = [row(d, 't'), row(d, 'v')]; return number(total(t.slice(1).map((x, i) => (x - t[i]) * v[e === 'left' ? i : i + 1]))) }],
+    [/^Estimate the area under y = (.+) from x = (\S+) to x = (\S+), with (\d+) bars and their (left ends|right ends|middles)\.$/, (f, a, b, n, e) => { const w = (num(b) - num(a)) / Number(n), at = e === 'left ends' ? 0 : e === 'middles' ? 0.5 : 1; let s = 0; for (let i = 0; i < Number(n); i++) s += rule(f)(num(a) + (i + at) * w) * w; return number(s) }],
+    [/^The bars use (left|right) ends\. How does their total compare with the area under the curve\?$/, () => { const { wide, tall } = barsIn(d), f = curveThrough(d), diff = wide * total(tall) - area(f, 0, wide * tall.length), fit = given!.filter((o) => (diff > 0.05 ? /more/ : diff < -0.05 ? /less/ : /same/).test(o)); if (fit.length !== 1) throw new Error('not one'); return fit[0] }],
+    [/^With n bars, the right ends under y = (.+) from 0 to (\d+) give (.+)\. What is the exact area\?$/, (f, b, s) => { const by = (n: number) => valueAt(s, { n }), sum = (n: number) => { let t = 0; for (let i = 1; i <= n; i++) t += (rule(f)((i * Number(b)) / n) * Number(b)) / n; return t }; if (![1, 3, 10].every((n) => near(by(n), sum(n)))) throw new Error('not what the bars give'); return number(limit(by, Infinity)!) }],
+    [/^y = (.+) from x = (\S+) to x = (\S+) is cut into (\d+) bars\. How much more do right ends give than left ends\?$/, (f, a, b, n) => { const w = (num(b) - num(a)) / Number(n); let s = 0; for (let i = 0; i < Number(n); i++) s += (rule(f)(num(a) + (i + 1) * w) - rule(f)(num(a) + i * w)) * w; return number(s) }],
+  ]),
+  'ma.s25.15': (p, d) => read(p, [
+    [new RegExp(`^This is the graph of f\\. What is ${INT}\\?$`), (a, b) => number(under(d, num(a), num(b)))],
+    [/^Say that the integral from (\S+) to (\S+) of \(f\(x\)\) dx is (\S+), and the integral from (\S+) to (\S+) of \(f\(x\)\) dx is (\S+)\. What is the integral from (\S+) to (\S+) of \(f\(x\)\) dx\?$/, (a, b, s, c, e, t, g, h) => {
+      // A function that's flat on each stretch: the numbers say how high.
+      const [A, B, C, E, G, H] = [a, b, c, e, g, h].map(num), ends = [...new Set([A, B, C, E])].sort((x, y) => x - y), one = (x: number, y: number) => (x === A && y === B ? num(s) : x === C && y === E ? num(t) : null), all_ = one(ends[0], ends[2]), l = one(ends[0], ends[1]) ?? all_! - one(ends[1], ends[2])!, r = one(ends[1], ends[2]) ?? all_! - l
+      const f: Fn = (x) => (x < ends[1] ? l / (ends[1] - ends[0]) : r / (ends[2] - ends[1]))
+      return number(area(f, G, Math.min(Math.max(ends[1], G), H)) + area(f, Math.min(Math.max(ends[1], G), H), H))
+    }],
+    [/^Say that the integral from (\S+) to (\S+) of \(f\(x\)\) dx is (\S+)\. What is the integral from \1 to \2 of \(f\(x\) \+ (\d+)\) dx\?$/, (a, b, s, k) => { const h = num(s) / (num(b) - num(a)); return number(area(() => h + Number(k), num(a), num(b))) }],
+    [new RegExp(`^What is ${INT}\\?$`), (a, b, f, v) => number(area(rule(f, v), num(a), num(b)))],
+    [/^.+ \w\(t\) = (.+?) (?:liters|meters|grams|thousand|millimeters) .+?, from (?:hour |day |week )?(\d+) to (?:hour |day |week )?(\d+)(?: minutes| seconds)?\. How many .+\?$/, (f, a, b) => number(area(rule(f, 't'), Number(a), Number(b)))],
+    [new RegExp(`^What is the derivative, d/dx \\(${INT}\\)\\?$`), (a, b, f, v) => sameRule((x) => slope((t) => area(rule(f, v), num(a), valueAt(b, { x: t })), x))],
+    [new RegExp(`^What is the exact value of ${INT}\\?$`), (a, b, f, v) => (x) => close(num(x), area(rule(f, v), num(a), num(b)), 1e-9)],
+  ]),
+  'ma.s25.16': (p, d, given) => read(p, [
+    [/^The curve is y = (.+) and the line is y = (.+)\. What is the shaded area\?(?: Answer as a fraction\.)?$/, (f, g) => { const [a, b] = shadedFrom(d); return number(apart(rule(f), rule(g), a, b)) }],
+    [/^From x = (\S+) to x = (\S+), y = (.+) is above y = (.+)\. What is the area between them\?$/, (a, b, f, g) => { if (![0, 0.3, 0.7, 1].every((t) => { const x = num(a) + t * (num(b) - num(a)); return rule(f)(x) > rule(g)(x) })) throw new Error('it isn’t above'); return number(apart(rule(f), rule(g), num(a), num(b))) }],
+    [/^What is the area between y = (.+) and y = (.+)\?(?: Answer as a fraction\.)?$/, (f, g) => number(enclosed(f, g))],
+    [/^What is the total area between y = (.+) and y = (.+), from x = (\S+) to x = (\S+)\?$/, (f, g, a, b) => number(apart(rule(f), rule(g), num(a), num(b)))],
+    [/^What is the total area between y = (.+) and y = (.+)\?$/, (f, g) => number(enclosed(f, g))],
+    [/^Which integral gives the shaded area\?$/, () => {
+      const [e] = edges(d), [a, b] = shadedFrom(d), g: Fn = (x) => e.a.y + ((e.b.y - e.a.y) / (e.b.x - e.a.x)) * (x - e.a.x), want = apart(curveThrough(d.replace(/A straight line goes[^.]+\./, '')), g, a, b)
+      const fit = given!.filter((o) => { const m = /^`integral from (\S+) to (\S+) of \((.+)\) dx`$/.exec(o)!; return near(area(rule(m[3]), num(m[1]), num(m[2])), want) })
+      if (fit.length !== 1) throw new Error(`${fit.length} fit`)
+      return fit[0]
+    }],
+  ]),
+}
+export const CHECK_S25: Readonly<Record<string, Checker>> = { ...CHECK_S25_LIMITS, ...CHECK_S25_SLOPES, ...CHECK_S25_RULES, ...CHECK_S25_AREAS }

@@ -5,7 +5,7 @@ import type { Plot } from '../../../../diagram/types.ts'
 import { picture, TALL } from '../../../../diagram/draw.ts'
 import { scaled } from '../../build.ts'
 import {
-  and, at, choice, eq, fac, fn, frac, fromRoots, keep, lim, m, N, neg, numbered, nums, nz, plane, poly, roomy, RULE, signed, skill, slopeOf, smooth, sum, texts, three, until, V, value, words, wrongs, xIs,
+  and, at, choice, eq, fac, factored, fn, frac, fromRoots, keep, lim, m, N, neg, numbered, nums, nz, plane, poly, roomy, RULE, signed, skill, slopeOf, smooth, sum, texts, three, until, V, value, words, wrongs, xIs,
   type At, type Frac, type FullMaker, type Grid, type P, type R, type Wrong,
 } from './kit.ts'
 
@@ -229,8 +229,6 @@ function cubic(r: R, reach = 5): { p: number[]; a: number; b: number; k: number 
 }
 const between = (a: number, b: number): string => `${N(a)} < x < ${N(b)}`
 const outside = (a: number, b: number): string => `x < ${N(a)} or x > ${N(b)}`
-/** The derivative, factored: "3(x + 1)(x − 4)". */
-const factored = (k: number, roots: readonly number[]): string => { const u = [...new Set(roots)].sort((x, y) => Number(!!x) - Number(!!y) || x - y); return `${k === 1 ? '' : k === -1 ? '−' : N(k)}${u.map((x) => { const n = roots.filter((y) => y === x).length; return `${fac(x)}${n > 1 ? `^${n}` : ''}` }).join('')}` }
 /** Whether a function with that derivative rises just after an x. */
 const rises = (k: number, roots: readonly number[], x: number): boolean => roots.reduce((s, t) => s * Math.sign(x - t || 0), k) > 0
 const S2510 = skill('ma.s25.10', 'Finding where a graph rises, falls and turns, without drawing it.',
@@ -276,7 +274,7 @@ const S2510 = skill('ma.s25.10', 'Finding where a graph rises, falls and turns, 
         const { p, a, b } = cubic(r, 4), lo = r.int(-4, 3), hi = lo + r.int(2, 5), most = r.bool(), xs = [lo, hi, ...[a, b].filter((x) => x > lo && x < hi)], ys = xs.map((x) => at(p, x)), best = most ? Math.max(...ys) : Math.min(...ys)
         return xs.length < 3 || ys.filter((y) => y === best).length > 1 || Math.max(...ys.map(Math.abs)) > 150 ? null : { q: `What is the ${most ? 'greatest' : 'least'} value of ${fn('f', p)} from ${xIs(lo)} to ${xIs(hi)}?`, v: V({ p: keep(p), a, b, lo, hi, most: most ? 1 : 0, best }), num: best }
       }),
-      steps(v) { const p = nums(v, 'p'), xs = [v.lo, ...[v.a, v.b].filter((x) => x > v.lo && x < v.hi), v.hi], outs = [v.a, v.b].filter((x) => x <= v.lo || x >= v.hi); return [`It can only be at an end, or where the slope is 0.`, `The slope is ${eq(poly(slopeOf(p)), factored(slopeOf(p)[0], [v.a, v.b]))}, so it’s 0 at ${N(v.a)} and ${N(v.b)}.${outs.length && !outs.includes(v.lo) && !outs.includes(v.hi) ? ` ${N(outs[0])} is outside the stretch.` : ''}`, `Work out f at each: ${words(xs.map((x) => m(`f(${N(x)}) = ${N(at(p, x))}`)))}.`, `The ${v.most ? 'greatest' : 'least'} is ${N(v.best)}`] },
+      steps(v) { const p = nums(v, 'p'), xs = [v.lo, ...[v.a, v.b].filter((x) => x > v.lo && x < v.hi), v.hi], outs = [v.a, v.b].filter((x) => x <= v.lo || x >= v.hi); return [`It can only be at an end, or where the slope is 0.`, `The slope is ${eq(poly(slopeOf(p)), factored(slopeOf(p)[0], [v.a, v.b].sort((x, y) => x - y)))}, so it’s 0 at ${N(v.a)} and ${N(v.b)}.${outs.length && !outs.includes(v.lo) && !outs.includes(v.hi) ? ` ${N(outs[0])} is outside the stretch.` : ''}`, `Work out f at each: ${words(xs.map((x) => m(`f(${N(x)}) = ${N(at(p, x))}`)))}.`, `The ${v.most ? 'greatest' : 'least'} is ${N(v.best)}`] },
       slips(v): Wrong[] { const p = nums(v, 'p'), xs = [v.lo, v.a, v.b, v.hi], ys = xs.map((x) => at(p, x)); return [...xs.flatMap((x, i): Wrong[] => (ys[i] === v.best ? [[x, 'That’s where it is. The question asks for the value there.']] : [[ys[i], x < v.lo || x > v.hi ? `That’s at x = ${N(x)}, outside the stretch.` : `That’s f at x = ${N(x)}. Check the other places too.`]]))] },
     },
     {

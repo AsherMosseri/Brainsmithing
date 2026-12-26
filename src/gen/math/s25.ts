@@ -16,4 +16,8 @@ export const S25: readonly MathGenerator[] = [
   lateAll('ma.s25.08', 1, [25, 40, 45], [['the four of them', 'how steep there'], ['more inside', 'a product with one', 'an exact slope'], ['another base', 'the other four', 'again and again']]),
   lateAll('ma.s25.09', 1, [30, 50, 70], [['from two numbers', 'read the slope'], ['the whole thing', 'estimate with it'], ['straight across it', 'side by side with a line', 'where it meets the axis']]),
   lateAll('ma.s25.10', 1, [35, 55, 65], [['where it’s flat', 'read the graph'], ['where it falls', 'a top or a bottom'], ['neither one', 'the most on a stretch', 'from the slope’s graph', 'pick the slope’s graph']]),
+  lateAll('ma.s25.13', 1, [25, 45, 60], [['one power', 'a sum'], ['a root or a bottom', 'from a known place', 'which ones work'], ['the special ones', 'undo the chain rule']]),
+  lateAll('ma.s25.14', 1, [35, 50, 55], [['add up the bars', 'how far it went'], ['from a rule', 'middles'], ['too much or too little', 'more and more bars', 'left and right together']]),
+  lateAll('ma.s25.15', 1, [40, 50, 60], [['from a graph', 'one power'], ['a sum between two ends', 'some of it below', 'put pieces together'], ['how much in all', 'the slope of an area', 'with e, a log or a wave']]),
+  lateAll('ma.s25.16', 1, [60, 90, 90], [['from a picture', 'between two ends'], ['find the ends first', 'two curves'], ['they trade places', 'set it up']]),
 ]

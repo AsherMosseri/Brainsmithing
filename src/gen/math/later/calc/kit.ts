@@ -53,6 +53,8 @@ export const fromRoots = (roots: readonly number[], a = 1): number[] => roots.re
 export const less1 = (r: number, v = 'x'): string => `${v}${and(-r)}`
 /** "(x − 3)", or "x" for 0. */
 export const fac = (r: number): string => (r ? `(${less1(r)})` : 'x')
+/** The factors that roots give, times a number, x alone first: "−4x(x + 2)", "3(x + 1)^2". */
+export const factored = (k: number, roots: readonly number[]): string => { const u = [...new Set(roots)].sort((x, y) => Number(!!x) - Number(!!y)); return `${k === 1 ? '' : k === -1 ? '−' : N(k)}${u.map((x) => { const n = roots.filter((y) => y === x).length; return `${fac(x)}${n > 1 ? `^${n}` : ''}` }).join('')}` }
 /** A polynomial with a number put in, everything multiplied shown: "2(3)^2 − 5(3) + 1", "3^2 + 1". */
 export const put = (p: P, x: number): string => sum(p.map((c, i) => { const n = p.length - 1 - i, X = x > 0 && Math.abs(c) === 1 ? String(x) : `(${N(x)})`; return [c, n === 0 ? '' : n === 1 ? X : `${X}^${n}`] as const }))
 /** The same with each term worked out: "18 − 15 + 1". */

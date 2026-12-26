@@ -4,7 +4,7 @@
 import type { Plot } from '../../../../diagram/types.ts'
 import { scaled } from '../../build.ts'
 import {
-  and, at, choice, DOWN, eq, fac, frac, fromRoots, keep, leg, less1, lim, LIMIT, m, N, neg, NONE, numbered, nums, nz, over, plane, poly, roomy, signed, skill, texts, three, twoLegs, txt, until, UP, V, value, wrongs, xIs,
+  and, at, choice, DOWN, eq, fac, factored, frac, fromRoots, keep, leg, less1, lim, LIMIT, m, N, neg, NONE, numbered, nums, nz, over, plane, poly, roomy, signed, skill, texts, three, twoLegs, txt, until, UP, V, value, wrongs, xIs,
   type FullMaker, type Grid, type R, type Side, type Wrong,
 } from './kit.ts'
 
@@ -128,13 +128,13 @@ const S2502 = skill('ma.s25.02', 'Finding a limit from a rule, with no graph or 
     {
       kind: 'cancel first', at: [5, 0, 0], apart: true,
       make: (r) => until(() => { const c = nz(r, 1, 8, 0.4), b = r.bool(0.4) ? -c : nz(r, 0, 9); return b === c || c - b === 0 ? null : { q: `What is ${m(lim(c, `(${poly(fromRoots([c, b]))})/(${less1(c)})`))}?`, v: { c, b }, ...LIMIT(c - b) } }),
-      steps: (v) => [both0(v.c), `Factor the top: ${eq(poly(fromRoots([v.c, v.b])), `${fac(v.c)}${fac(v.b)}`)}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(less1(v.b))}.`, `Now put ${N(v.c)} in: ${m(`${N(v.c)}${and(-v.b)} = ${N(v.c - v.b)}`)}`],
+      steps: (v) => [both0(v.c), `Factor the top: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(less1(v.b))}.`, `Now put ${N(v.c)} in: ${m(`${N(v.c)}${and(-v.b)} = ${N(v.c - v.b)}`)}`],
       slips: (v): Wrong[] => [[0, 'The top is 0 there, but so is the bottom. That settles nothing yet.'], [v.c, 'That’s where x is heading. The limit is where the fraction is heading.'], [v.b, `There the top is 0 too. Put in ${N(v.c)}, not ${N(v.b)}.`], [v.c + v.b, 'Check a sign in the factoring.'], [2 * v.c - v.b, `Cancel ${fac(v.c)} once, then put the number in once.`]],
     },
     {
       kind: 'factor both', at: [0, 5, 0], apart: true,
       make: (r) => until(() => { const c = nz(r, 1, 5), a = nz(r, 0, 6), b = nz(r, 0, 6), t = c - a, u = c - b; return new Set([a, b, c]).size < 3 || Math.abs(u) < 2 ? null : { q: `What is ${m(lim(c, `(${poly(fromRoots([c, a]))})/(${poly(fromRoots([c, b]))})`))}?`, v: { c, a, b }, ...LIMIT(frac(t, u)) } }),
-      steps: (v) => [both0(v.c), `Factor the top: ${eq(poly(fromRoots([v.c, v.a])), `${fac(v.c)}${fac(v.a)}`)}.`, `Factor the bottom: ${eq(poly(fromRoots([v.c, v.b])), `${fac(v.c)}${fac(v.b)}`)}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(`(${less1(v.a)})/(${less1(v.b)})`)}.`, `Now put ${N(v.c)} in: ${m(over(v.c - v.a, v.c - v.b))}`],
+      steps: (v) => [both0(v.c), `Factor the top: ${eq(poly(fromRoots([v.c, v.a])), factored(1, [v.c, v.a]))}.`, `Factor the bottom: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(`(${less1(v.a)})/(${less1(v.b)})`)}.`, `Now put ${N(v.c)} in: ${m(over(v.c - v.a, v.c - v.b))}`],
       slips: (v) => [[NONE, 'The bottom is 0 there, but so is the top. Factor both and see what’s left.'], ['1', 'Both 0 doesn’t make it 1. Factor and cancel first.'], ['0', 'The bottom is 0 too, so the top being 0 settles nothing.'], [N(frac(v.c - v.b, v.c - v.a)), 'That’s upside down.'], [N(frac(v.c + v.a, v.c + v.b || 1)), 'Check the signs in the factoring.']],
     },
     {
@@ -158,7 +158,7 @@ const S2502 = skill('ma.s25.02', 'Finding a limit from a rule, with no graph or 
         const lines = [`Put in ${N(c)}: the top and the bottom are both 0.`, `Factor the top: ${m(`${top} = ${fac(u)}${fac(w)}`)}.`, `Cancel what’s on both, and ${m(left)} is left.`, `Put ${N(c)} in: ${m(bad === 4 ? `${left.replace('x', N(c))} = ${N(off)}` : `${left.replace('x', N(c))} = ${N(end)}`)}.`]
         return bad === 4 && off === end ? null : { q: numbered(`Someone finds ${m(lim(c, `(${top})/(${less1(c)})`))}.`, lines), v: { c, b, bad, off }, num: bad }
       }),
-      steps(v) { const { c, b, bad } = v; return ['Line 1 is right. Both are 0, so there’s something to cancel.', `The top factors like this: ${eq(poly(fromRoots([c, b])), `${fac(c)}${fac(b)}`)}. ${bad === 2 ? 'Line 2 has both signs the wrong way round.' : 'Line 2 says that.'}`, ...(bad > 2 ? [`Cancel ${m(fac(c))}, and ${m(less1(b))} is left. ${bad === 3 ? 'Line 3 has the wrong sign.' : 'Line 3 says that.'}`] : []), ...(bad > 3 ? [`With ${N(c)} put in, that’s ${m(`${N(c)}${and(-b)} = ${N(c - b)}`)}, not ${N(v.off)}.`] : []), `So the first mistake is in line ${bad}`] },
+      steps(v) { const { c, b, bad } = v; return ['Line 1 is right. Both are 0, so there’s something to cancel.', `The top factors like this: ${eq(poly(fromRoots([c, b])), factored(1, [c, b]))}. ${bad === 2 ? 'Line 2 has both signs the wrong way round.' : 'Line 2 says that.'}`, ...(bad > 2 ? [`Cancel ${m(fac(c))}, and ${m(less1(b))} is left. ${bad === 3 ? 'Line 3 has the wrong sign.' : 'Line 3 says that.'}`] : []), ...(bad > 3 ? [`With ${N(c)} put in, that’s ${m(`${N(c)}${and(-b)} = ${N(c - b)}`)}, not ${N(v.off)}.`] : []), `So the first mistake is in line ${bad}`] },
       slips: (v): Wrong[] => [[1, 'Line 1 is right: try it.'], [2, 'Multiply line 2 back out. It gives the top again.'], [3, v.bad === 2 ? 'Line 3 follows from line 2. The mistake is before it.' : 'Line 3 is right: that’s the factor that’s left.'], [4, 'Line 4 follows from the one before. The mistake is earlier.']],
     },
     {
@@ -177,7 +177,7 @@ const S2502 = skill('ma.s25.02', 'Finding a limit from a rule, with no graph or 
       }),
       steps(v) {
         const s = txt(v, 'side'), t = v.c - v.a, low = v.twice || s === 'right' ? 1 : -1, sign = Math.sign(t) * low
-        return [...(v.hid ? [`Factor the top: ${eq(poly(fromRoots([v.c, v.a])), `${fac(v.c)}${fac(v.a)}`)}. One ${m(fac(v.c))} cancels, and one stays on the bottom.`] : []), `Put in ${N(v.c)}. The top is ${m(`${N(v.c)}${and(-v.a)} = ${N(t)}`)} and the bottom is 0. So nothing more cancels, and it goes on without end.`, v.twice ? 'Which way? The bottom is a square, so it’s positive on both sides.' : `Which way? From the ${s}, x is a bit ${s === 'left' ? 'less' : 'more'} than ${N(v.c)}, so the bottom is a small ${s === 'left' ? 'negative' : 'positive'}.`, `The top is ${t > 0 ? 'positive' : 'negative'}, so the answer is ${m(sign > 0 ? UP : DOWN)}`]
+        return [...(v.hid ? [`Factor the top: ${eq(poly(fromRoots([v.c, v.a])), factored(1, [v.c, v.a]))}. One ${m(fac(v.c))} cancels, and one stays on the bottom.`] : []), `Put in ${N(v.c)}. The top is ${m(`${N(v.c)}${and(-v.a)} = ${N(t)}`)} and the bottom is 0. So nothing more cancels, and it goes on without end.`, v.twice ? 'Which way? The bottom is a square, so it’s positive on both sides.' : `Which way? From the ${s}, x is a bit ${s === 'left' ? 'less' : 'more'} than ${N(v.c)}, so the bottom is a small ${s === 'left' ? 'negative' : 'positive'}.`, `The top is ${t > 0 ? 'positive' : 'negative'}, so the answer is ${m(sign > 0 ? UP : DOWN)}`]
       },
       slips(v) { const t = v.c - v.a, sign = Math.sign(t) * (v.twice || txt(v, 'side') === 'right' ? 1 : -1); return [[sign > 0 ? DOWN : UP, 'Check the signs of the top and the bottom close to that x.'], ['0', 'The top isn’t 0 there. It’s the bottom that is.'], [N(t), 'That’s only the top. It’s divided by something very close to 0.']] },
     },
@@ -210,7 +210,7 @@ const S2503 = skill('ma.s25.03', 'Telling where a graph breaks, and what would m
     {
       kind: 'fill the hole', at: [5, 0, 0], apart: true,
       make: (r) => until(() => { const c = nz(r, 1, 8, 0.4), b = r.bool(0.4) ? -c : nz(r, 0, 9); return b === c ? null : { q: `${m(`f(x) = (${poly(fromRoots([c, b]))})/(${less1(c)})`)} has a hole at ${xIs(c)}. What should ${m(`f(${N(c)})`)} be to fill it?`, v: { c, b }, num: c - b } }),
-      steps: (v) => ['To fill the hole, the value has to be the limit there.', `Factor the top: ${eq(poly(fromRoots([v.c, v.b])), `${fac(v.c)}${fac(v.b)}`)}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(less1(v.b))}.`, `Put ${N(v.c)} in: ${m(`${N(v.c)}${and(-v.b)} = ${N(v.c - v.b)}`)}`],
+      steps: (v) => ['To fill the hole, the value has to be the limit there.', `Factor the top: ${eq(poly(fromRoots([v.c, v.b])), factored(1, [v.c, v.b]))}.`, `Cancel ${m(fac(v.c))}. That leaves ${m(less1(v.b))}.`, `Put ${N(v.c)} in: ${m(`${N(v.c)}${and(-v.b)} = ${N(v.c - v.b)}`)}`],
       slips: (v): Wrong[] => [[0, `The top is 0 there, but so is the bottom. Find where the graph is heading.`], [v.c, 'That’s the x where the hole is. The question asks how high it is.'], [v.c + v.b, 'Check a sign in the factoring.'], [v.b, 'That’s the other place where the top is 0.']],
     },
     {
@@ -227,7 +227,7 @@ const S2503 = skill('ma.s25.03', 'Telling where a graph breaks, and what would m
     {
       kind: 'every break', at: [0, 4, 0], apart: true,
       make: (r) => until(() => { const a = nz(r, 1, 7), b = nz(r, 0, 7), t = nz(r, 1, 9), k = r.int(1, 6); return new Set([a, b, t]).size < 3 ? null : { q: `At which x is ${m(`f(x) = (${k === 1 ? less1(t) : poly([k, -k * t])})/(${poly(fromRoots([a, b]))})`)} not continuous? List every one.`, v: { a, b, t }, text: list([a, b]), form: 'set' } }),
-      steps: (v) => ['One polynomial over another breaks only where the bottom is 0.', `Factor the bottom: ${eq(poly(fromRoots([v.a, v.b])), `${fac(v.a)}${fac(v.b)}`)}.`, `Each factor is 0 at one x: ${m(list([v.a, v.b]))}`],
+      steps: (v) => ['One polynomial over another breaks only where the bottom is 0.', `Factor the bottom: ${eq(poly(fromRoots([v.a, v.b])), factored(1, [v.a, v.b]))}.`, `Each factor is 0 at one x: ${m(list([v.a, v.b]))}`],
       slips: (v) => [[list([-v.a, -v.b]), `Check the signs. ${m(fac(v.a))} is 0 when x is ${N(v.a)}.`], [N(v.t), 'There the top is 0. f has the value 0 there, and nothing breaks.'], [list([v.a, v.b, v.t]), `At ${N(v.t)} the top is 0, and that’s fine: f is 0 there.`], [N(v.a), 'There’s one more.'], [N(v.b), 'There’s one more.']],
     },
     {
@@ -249,7 +249,7 @@ const S2503 = skill('ma.s25.03', 'Telling where a graph breaks, and what would m
     {
       kind: 'a hole or a wall', at: [0, 0, 4], apart: true,
       make: (r) => until(() => { const c = nz(r, 1, 7), w = nz(r, 0, 7), t = r.bool(0.6) ? nz(r, 0, 7) : null, k = r.int(2, 6); return c === w || t === c || t === w ? null : { q: `${m(`f(x) = (${t === null ? poly([k, -k * c]) : poly(fromRoots([c, t]))})/(${poly(fromRoots([c, w]))})`)} breaks at two x. At which one is there only a hole?`, v: { c, w, k, t: t ?? 0, two: t === null ? 0 : 1 }, num: c } }),
-      steps: (v) => [`Factor the bottom: ${eq(poly(fromRoots([v.c, v.w])), `${fac(v.c)}${fac(v.w)}`)}. So it breaks at ${N(v.c)} and ${N(v.w)}.`, `Factor the top: ${v.two ? eq(poly(fromRoots([v.c, v.t])), `${fac(v.c)}${fac(v.t)}`) : eq(poly([v.k, -v.k * v.c]), `${v.k}${fac(v.c)}`)}.`, `${m(fac(v.c))} cancels, so there the graph heads for one height. That’s a hole.`, `${m(fac(v.w))} doesn’t cancel, so there it goes on without end. The hole is at x = ${N(v.c)}`],
+      steps: (v) => [`Factor the bottom: ${eq(poly(fromRoots([v.c, v.w])), factored(1, [v.c, v.w]))}. So it breaks at ${N(v.c)} and ${N(v.w)}.`, `Factor the top: ${v.two ? eq(poly(fromRoots([v.c, v.t])), factored(1, [v.c, v.t])) : eq(poly([v.k, -v.k * v.c]), `${v.k}${fac(v.c)}`)}.`, `${m(fac(v.c))} cancels, so there the graph heads for one height. That’s a hole.`, `${m(fac(v.w))} doesn’t cancel, so there it goes on without end. The hole is at x = ${N(v.c)}`],
       slips: (v): Wrong[] => [[v.w, 'That factor doesn’t cancel, so the graph goes up or down without end there.'], [-v.c, 'Check the sign. The factor has to be 0 there.'], ...(v.two ? [[v.t, 'There the top is 0 and the bottom isn’t. So f is 0 there, with no break.'] as Wrong] : [])],
     },
     {
