@@ -32,7 +32,7 @@ export function capitals(s: string): string[] {
   all.forEach((x, i) => {
     const word = /^“?([A-Za-z’]+)/.exec(x)?.[1], prev = all[i - 1] ?? ''
     if (!word) return
-    const starts = i === 0 || (/[.?]”?$/.test(prev) && !/^[ap]\.m\.$/.test(prev))
+    const starts = i === 0 || (/[.?]”?$/.test(prev) && !/^([ap]\.m|\(qtd)\.$/.test(prev))
     if (starts && !prev.endsWith('”') && /^[a-z]/.test(word)) errs.push(`a sentence starts with a small letter: ${s}`)
     if (!starts && !x.startsWith('“') && /^[A-Z]/.test(word) && OPENERS.has(word.toLowerCase())) errs.push(`“${word}” has a capital in the middle of a sentence: ${s}`)
   })
@@ -99,6 +99,8 @@ export function verifyEnglish(p: EnglishProblem, loose?: Set<string>): string[] 
  */
 export function disputed(p: EnglishProblem): string[] {
   const errs: string[] = [], { options, text: key } = p.answer, texts = options.map((o) => o.text)
+  // k15 asks which of four is a real slip, and says why the other three aren't: rules-2.ts holds each of those to a usage on this list.
+  if (p.tech === 'en.g.k15') return errs
   const only = (re: RegExp) => new Set(texts.map((t) => re.test(t))).size > 1
   if (/\bnone (of|is|are|was|were|has|have)\b/i.test(p.prompt) || /\bnone\b[^.]*____/i.test(p.prompt)) errs.push('“none” with a verb')
   if (only(/\bto [a-z]+ly [a-z]+/)) errs.push('a split infinitive')

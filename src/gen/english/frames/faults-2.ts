@@ -77,4 +77,13 @@ export const FAULTS_2 = {
   jargon: ["It’s office talk that hides a plain idea.", 'k10'],
   'claim-off': ["That’s stronger or weaker than what you know.", 'k11'],
   'word-respect': ["It’s less exact, and it says something about people that you may not mean.", 'k12'],
+  // Readers and links
+  'register-off': ["It doesn’t suit the person who’s going to read it.", 'k07'],
+  'tone-break': ["It’s in a different voice from the rest.", 'k08'],
+  'email-off': ["It makes the reader work harder than they need to.", 'k09'],
+  'link-wrong': ["That sign points the wrong way.", 'k13'],
+  'link-gap': ["The reader has to jump to get there.", 'k14'],
+  'fine-usage': ["Some readers mind it, and careful writers use it.", 'k15'],
+  'credit-off': ["The reader couldn’t tell whose it is, or where to find it.", 'k16'],
+  'false-fix': ["That was right already.", 'k17'],
 } as const satisfies Record<string, readonly [why: string, skill: string | null]>
