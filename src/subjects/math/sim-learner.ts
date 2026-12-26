@@ -170,6 +170,16 @@ function wrongMath(p: Parameters<typeof formToFix>[0]): string {
 const slim = (d: Derived): Derived => ({ ...d, items: {}, trend: empty().trend, firsts: {}, hist: {}, cards: Object.fromEntries(Object.keys(d.cards).map((id) => [id, CARD])) })
 const CARD = {} as Derived['cards'][string]
 
+/** A deep copy of a state, which is all plain objects, lists and values: several times quicker than structuredClone, once a simulated day. */
+const copy = <T>(x: T): T => {
+  if (x === null || typeof x !== 'object') return x
+  if (Array.isArray(x)) return x.map(copy) as T
+  if (Object.getPrototypeOf(x) !== Object.prototype) return structuredClone(x)
+  const out: Record<string, unknown> = {}
+  for (const k of Object.keys(x)) out[k] = copy((x as Record<string, unknown>)[k])
+  return out as T
+}
+
 export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; events: Stored[] }> {
   const learner = rng(`learner:${o.seed}`), speller = rng(`speller:${o.seed}`), reader = rng(`reader:${o.seed}`), writer = rng(`writer:${o.seed}`), start = o.start ?? new Date(2027, 0, 4, 17).getTime(), pace = o.pace ?? 1
   const knows = new Set([...(o.knows ?? []), ...(o.knowsEnglish ?? [])])
@@ -187,7 +197,7 @@ export async function simulateMath(o: MathSim): Promise<{ days: MathDay[]; event
       return s
     }
     // The day's own copy, folded in place as it goes; yesterday's stays as it was.
-    const live = structuredClone(d)
+    const live = copy(d)
     const plan = planDay({ d, now: new Date(clock), len, light: o.light?.(day) ?? false, paused: o.paused?.(day) ?? false, sch: o.sch, ftc: o.ftc ?? false, math: o.math ?? true, english: o.english ?? false, words: o.words ?? false, spelling: o.spelling ?? false, trivia: o.trivia ?? false, reading: o.reading ?? false, writing: o.writing ?? false }, rng(`${o.seed}:${day}`))
     const shown = structuredClone(plan)
     const started = (ids: readonly string[], x: Derived) => ids.filter((id) => x.marks[id]?.started === today)

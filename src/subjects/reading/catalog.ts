@@ -49,17 +49,19 @@ export const finished = (d: Derived): string[] => opened(d).filter((id) => d.mar
 /** Begun, and neither finished nor put aside. */
 const partWay = (d: Derived, id: string) => { const m = marks(d, id); return m.started !== undefined && m.placed === undefined && m.stops === undefined }
 
-/** What the first reading of a passage's questions came to. */
-export function resultOf(d: Derived, id: string): { asked: number; right: number } {
-  let asked = 0, right = 0
+/** What the first reading of each passage's questions came to, in one walk through the log's items: there can be thousands, and a session asks after every answer. */
+function resultsOf(d: Derived, ids: readonly string[]): Map<string, { asked: number; right: number }> {
+  const out = new Map(ids.map((id) => [id, { asked: 0, right: 0 }])), seen = new Set<string>()
   // A second reading adds to the same counts, so only questions asked once are told apart; there's none until everything has been read.
-  for (let q = 0; ; q++) {
-    const it = Object.entries(d.items).find(([k]) => k.startsWith(`${id}#${q}@`))?.[1]
-    if (!it) { if (q > 9) break; continue }
-    if (it.n === 1) { asked++; right += it.wrong ? 0 : 1 }
+  for (const key of Object.keys(d.items)) {
+    const r = out.get(key.slice(0, key.indexOf('#'))), q = key.slice(0, key.indexOf('@'))
+    if (!r || seen.has(q)) continue
+    seen.add(q)
+    if (d.items[key].n === 1) { r.asked++; r.right += d.items[key].wrong ? 0 : 1 }
   }
-  return { asked, right }
+  return out
 }
+export const resultOf = (d: Derived, id: string): { asked: number; right: number } => resultsOf(d, [id]).get(id)!
 
 /** How long and how hard the next passage should be. "l" means the longer reads are worth suggesting; a session's are never longer than "m". */
 export interface Level { size: 's' | 'm' | 'l'; band: Band }
@@ -74,8 +76,9 @@ export function stepped({ size, band }: Level, way: 'up' | 'down', slow = false)
 /** The level now: every passage finished so far, walked through in order. */
 export function levelNow(d: Derived): Level {
   let at = FIRST_LEVEL, asked = 0, right = 0, slow = false
-  for (const id of finished(d)) {
-    const r = resultOf(d, id)
+  const done = finished(d), results = resultsOf(d, done)
+  for (const id of done) {
+    const r = results.get(id)!
     asked += r.asked; right += r.right
     slow ||= d.marks[id].setback !== undefined
     const way = asked >= STEP_UP.asked && right / asked >= STEP_UP.rate ? 'up' : asked >= STEP_DOWN.asked && right / asked < STEP_DOWN.rate ? 'down' : null

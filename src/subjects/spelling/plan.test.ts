@@ -1,5 +1,5 @@
 // Spelling and the fact in the day's plan, and months of made-up days: what
-// they cost, and every other subject's pace beside them.
+// they cost. Every other subject's pace beside them is in pace.test.ts.
 
 import { beforeAll, describe, expect, it } from 'vitest'
 import { studyDay } from '../../engine/day.ts'
@@ -8,11 +8,12 @@ import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import type { Stored } from '../../sync/events.ts'
 import { GRAPH } from '../graph.ts'
-import { knowing, knowingEnglish, simulateMath, type MathDay } from '../math/sim-learner.ts'
+import type { MathDay } from '../math/sim-learner.ts'
 import { ORDER } from '../mental/catalog.ts'
 import { planDay, type DayInput, type Length } from '../mental/plan.ts'
 import { FACT_COUNT, FACT_S, isTrivia } from '../trivia/catalog.ts'
 import { isSpelling, SPELLING_COUNT, TURN_EVERY } from './catalog.ts'
+import { DAYS, withSpelling } from './pace.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -100,11 +101,10 @@ describe('spelling and a fact in a day’s plan', () => {
 })
 
 describe('months with spelling and facts', () => {
-  const DAYS = 240
   const years = new Map<string, Promise<{ days: MathDay[]; events: Stored[] }>>()
   const run = (len: Length, on: boolean, seed = '') => {
     const key = `${len} ${on} ${seed}`
-    if (!years.has(key)) years.set(key, simulateMath({ sch, days: DAYS, seed: seed || 'year', len, words: true, spelling: on, trivia: on, ftc: true, english: true, knows: knowing(`k${seed}`, 0.35), knowsEnglish: knowingEnglish(`e${seed}`, 0.35) }))
+    if (!years.has(key)) years.set(key, withSpelling(sch, len, on, seed))
     return years.get(key)!
   }
   const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
@@ -113,7 +113,9 @@ describe('months with spelling and facts', () => {
 
   it('keep to the session’s length, clear the missed words, and give a fact a day', { timeout: 180_000 }, async () => {
     for (const len of [10, 20, 30] as const) {
-      const { days } = await run(len, true), at = `${len} minutes`, minutes = days.map((x) => x.ms / 60_000), tries = days.flatMap((x) => x.spelled.filter((y) => y.role === 'try'))
+      const { days } = await run(len, true), at = `${len} minutes`, tries = days.flatMap((x) => x.spelled.filter((y) => y.role === 'try'))
+      // One day in twenty is twelve days of these, and a long problem or two moves them, so at ten minutes it's the days of five learners together, as for writing.
+      const minutes = (await Promise.all((len === 10 ? ['', 'a', 'b', 'c', 'd'] : ['']).map((seed) => run(len, true, seed)))).flatMap((x) => x.days.map((y) => y.ms / 60_000))
       expect(median(minutes), at).toBeLessThan(len)
       expect(p95(minutes), at).toBeLessThan(len * 1.25)
       // Most words tried in eight months where there's room for it; a few dozen in ten minutes. None is tried twice.
@@ -132,23 +134,6 @@ describe('months with spelling and facts', () => {
         if (times[1]) expect(times[1].day - times[0].day, id).toBeGreaterThanOrEqual(3)
       }
     }
-  })
-  it('leave the other subjects their pace, even in ten minutes', { timeout: 120_000 }, async () => {
-    // Three made-up learners taken together: one's luck moves these by more than spelling does.
-    const seeds = ['', 'a', 'b'], all = async (on: boolean) => Promise.all(seeds.map(async (seed) => (await run(10, on, seed)).days)), off = await all(false), on = await all(true)
-    const each = (runs: MathDay[][], f: (days: MathDay[]) => number) => runs.reduce((a, days) => a + f(days), 0) / runs.length, compare = (f: (days: MathDay[]) => number) => [each(on, f), each(off, f)]
-    const [math, math0] = compare((x) => x.at(-1)!.freshMath), [english, english0] = compare((x) => x.at(-1)!.freshEnglish), [mental, mental0] = compare((x) => x.at(-1)!.freshMental), [met, met0] = compare((x) => x.at(-1)!.met)
-    const others = (y: MathDay) => y.left - y.leftSpelling, [left, left0] = compare((x) => sum(x, others) / DAYS), [ms, ms0] = compare((x) => median(x.map((y) => y.ms)))
-    expect(math).toBeLessThanOrEqual(math0 + 6)
-    expect(english).toBeLessThanOrEqual(english0 + 2)
-    expect(mental).toBeLessThanOrEqual(mental0 + 2)
-    // With every subject on, ten minutes leaves the others a few more reviews for the next day, and a few words of a year's fewer met. Over 24 learners that's 1.7 a day and 9 words in 197; three of them can be some way off that.
-    expect(met).toBeGreaterThanOrEqual(met0 * 0.85)
-    expect(left).toBeLessThanOrEqual(left0 + 4)
-    // But they don't pile up: the last two months leave about as many as the second and third did.
-    const per = (a: number, b: number) => each(on, (days) => sum(days.slice(a, b), others) / (b - a))
-    expect(per(DAYS - 60, DAYS)).toBeLessThanOrEqual(per(30, 90) + 3)
-    expect(ms).toBeLessThan(ms0 + 60_000)
   })
   it('fold to the same state for every other subject as a log without them', { timeout: 60_000 }, async () => {
     const { events } = await run(20, true), mine = (id: string) => isSpelling(id) || isTrivia(id) || id === 'sp' || id === 'tr'
