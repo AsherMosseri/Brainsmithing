@@ -15,6 +15,7 @@ import { CHEMISTRY } from '../src/gen/chemistry/index.ts'
 import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { ITALIAN } from '../src/gen/italian/index.ts'
 import { LECTURA } from '../src/gen/lectura/index.ts'
+import { MAPS } from '../src/gen/maps/index.ts'
 import { MONEY } from '../src/gen/money/index.ts'
 import { ENGINEERING } from '../src/gen/engineering/index.ts'
 import { GEOGRAPHY } from '../src/gen/geography/index.ts'
@@ -29,13 +30,15 @@ import { THINKING } from '../src/gen/thinking/index.ts'
 
 const [out, keys, all, seed = '1', only] = process.argv.slice(2)
 if (!out || !keys || new Set([out, keys, ...(all ? [all] : [])].map((x) => resolve(x))).size < (all ? 3 : 2)) { console.error('Say where the packets go, another folder for the key, and maybe a third for all of it.'); process.exit(1) }
-const BANKS = { money: MONEY, thinking: THINKING, computers: COMPUTERS, biology: BIOLOGY, chemistry: CHEMISTRY, physics: PHYSICS, business: BUSINESS, skills: SKILLS, speaking: SPEAKING, geography: GEOGRAPHY, history: HISTORY, engineering: ENGINEERING, sat: SAT, italian: ITALIAN, lectura: LECTURA } as const satisfies Record<string, Bank>
+const BANKS = { money: MONEY, thinking: THINKING, computers: COMPUTERS, biology: BIOLOGY, chemistry: CHEMISTRY, physics: PHYSICS, business: BUSINESS, skills: SKILLS, speaking: SPEAKING, geography: GEOGRAPHY, history: HISTORY, engineering: ENGINEERING, sat: SAT, italian: ITALIAN, lectura: LECTURA, maps: MAPS } as const satisfies Record<string, Bank>
 if (only && !Object.hasOwn(BANKS, only)) { console.error(`Say one of ${Object.keys(BANKS).join(', ')}, or nothing for all of them.`); process.exit(1) }
 for (const dir of [out, keys, all]) if (dir) mkdirSync(dir, { recursive: true })
 
 const row = (cells: readonly string[]) => `| ${cells.join(' | ')} |`
 const scene = (s: Scene): string[] => [
   ...(s.text ?? []),
+  // A map or a flag, in the words a screen reader has for it: enough to answer by.
+  ...(s.atlas ? [`[${s.atlas.t === 'map' ? 'A map' : 'Flags'}] ${s.atlas.said}`] : []),
   ...(s.rows ? [[row(s.rows[0]), row(s.rows[0].map(() => '---')), ...s.rows.slice(1).map(row)].join('\n')] : []),
   ...(s.code ? [`\`\`\`\n${s.code.join('\n')}\n\`\`\``] : []),
   ...(s.chart ? [`[A chart] ${wordsOf({ diagram: s.chart })}`] : []),

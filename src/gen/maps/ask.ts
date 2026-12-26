@@ -108,10 +108,12 @@ export function askAbout({ region, of, ids, states, way = ['across'] }: Group): 
   }]
 
   const shared = (a: string, b: string) => land.touches(a).filter((x) => land.touches(b).includes(x))
-  const meets = ids.flatMap((a) => ids.filter((b) => a < b && touching(a, b)).map((b) => [a, b] as const)), misses = ids.flatMap((a) => ids.filter((b) => a < b && land.apart(a, b) && shared(a, b).length > 0).map((b) => [a, b] as const))
+  const meets = ids.flatMap((a) => ids.filter((b) => a < b && touching(a, b)).map((b) => [a, b] as const)), apartIn = ids.flatMap((a) => ids.filter((b) => a < b && land.apart(a, b) && shared(a, b).length > 0).map((b) => [a, b] as const))
+  /** Two that only have Russia or China between them are nowhere near each other. */
+  const close = apartIn.filter(([a, b]) => shared(a, b).some((x) => x !== 'ru' && x !== 'cn')), misses = close.length > 3 ? close : apartIn, between = (a: string, b: string) => said([...shared(a, b)].sort((x, y) => Number(x === 'ru' || x === 'cn') - Number(y === 'ru' || y === 'cn'))[0])
   const pair: Maker = ['pair', (r) => {
     const truth = r.bool(), [a, b] = r.shuffle(r.pick(truth ? meets : misses))
-    return { scene: { atlas: mapOf(region, `A map of ${of}, with nothing marked.`) }, ask: `${cap(said(a))} and ${said(b)} share a border.`, truth, why: truth ? `They meet. ${cap(said(a))}: ${where(a)}` : `Not quite. Both touch ${said(shared(a, b)[0])}, but they don’t touch each other.` }
+    return { scene: { atlas: mapOf(region, `A map of ${of}, with nothing marked.`) }, ask: `${cap(said(a))} and ${said(b)} share a border.`, truth, why: truth ? `They meet. ${cap(said(a))}: ${where(a)}` : `Not quite. Both touch ${between(a, b)}, but they don’t touch each other.` }
   }]
 
   const lines: Maker = ['lines', (r) => {
@@ -125,7 +127,7 @@ export function askAbout({ region, of, ids, states, way = ['across'] }: Group): 
     }
     const [falseLine] = [r.pick(facts(false))], kinds = r.shuffle([0, 1, 2, r.pick([0, 1])]), three: [string, string][] = []
     for (let i = 0; three.length < 3; i++) { const x = facts(true)[kinds[i % 4]]; if (x[0] !== falseLine[0] && !three.some((y) => y[0] === x[0])) three.push(x) }
-    const all = r.shuffle([falseLine, ...three]), [f] = falseLine, why = /touches/.test(f) ? (() => { const [a, b] = misses.find(([x, y]) => (f === `${cap(said(x))} touches ${said(y)}.` || f === `${cap(said(y))} touches ${said(x)}.`))!; return `Both touch ${said(shared(a, b)[0])}, but they don’t touch each other.` })()
+    const all = r.shuffle([falseLine, ...three]), [f] = falseLine, why = /touches/.test(f) ? (() => { const [a, b] = misses.find(([x, y]) => (f === `${cap(said(x))} touches ${said(y)}.` || f === `${cap(said(y))} touches ${said(x)}.`))!; return `Both touch ${between(a, b)}, but they don’t touch each other.` })()
       : /capital/.test(f) ? (() => { const of = cities.find((x) => f.endsWith(`the capital of ${said(x)}.`))!; return `The capital of ${said(of)} is ${land.place(of).capital[0]}` + (land.place(of).capital[0].endsWith('.') ? '' : '.') })()
         : (() => { const id = ids.find((x) => f.startsWith(`${cap(said(x))} has `))!; return `${cap(said(id))} ${land.coast(id) ? 'does have a coast' : 'has no coast'}. ${where(id)}` })()
     return { scene: { atlas: mapOf(region, `A map of ${of}, with nothing marked.`) }, ask: 'One of these is wrong. Which?', options: all.map(([text, w]) => (text === f ? good(text) : opt(text, w))), why }

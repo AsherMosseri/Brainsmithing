@@ -16,7 +16,7 @@ const region = (box: Box, asked: string) => ({ box, asked: asked.split(' ') })
 export const REGIONS = {
   'north-europe': region([-25, 53, 33, 71.5], 'is no se fi dk ee lv lt'),
   'west-europe': region([-13, 35.5, 19, 59.5], 'ie gb fr be nl lu de ch es pt'),
-  'middle-europe': region([6, 36, 50, 58.5], 'it at si cz sk hu pl by ua ru'),
+  'middle-europe': region([6, 36, 50, 60], 'it at si cz sk hu pl by ua ru'),
   'southeast-europe': region([12.5, 34.5, 31.5, 49], 'hr ba rs me al mk gr bg ro md'),
   'west-asia': region([25, 29, 51, 44], 'tr ge am az sy lb il jo cy'),
   arabia: region([33, 12, 64, 40], 'iq ir kw sa bh qa ae om ye'),
@@ -48,7 +48,7 @@ export const STATE_REGIONS = {
  */
 export const PINS: Readonly<Record<string, readonly [number, number]>> = {
   ua: [30.5, 50.4], ru: [37.6, 55.7], rs: [20.5, 44.4], md: [28.6, 47.2], cy: [33, 34.8], ge: [44.8, 41.7], am: [44.5, 40.3], az: [49, 40.4], il: [34.9, 32], sy: [37.2, 35.3],
-  in: [77, 23], pk: [68.5, 28], cn: [110, 32], ma: [-6.5, 33], so: [45, 3],
+  in: [77, 23], pk: [68.5, 28], cn: [110, 32], ma: [-6.3, 32.3], so: [45, 3],
 }
 
 const list = (s: string) => s.split(' ')

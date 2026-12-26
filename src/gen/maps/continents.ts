@@ -44,7 +44,7 @@ const ocean: Maker = ['ocean', (r) => {
 }]
 const name: Maker = ['name', (r) => {
   const c = r.pick(CONTINENTS)
-  return { scene: { atlas: mapOf('world', `A map of the world. One continent is marked. ${c.tell}`, { mark: c.id }) }, ask: 'Which continent is marked? Type its name.', words: [c.name, ...c.also], slips: [...CONTINENTS.filter((x) => x !== c).flatMap((x) => [x.name, ...x.also].map((n) => [n, `${x.name} is somewhere else. ${x.where}`] as const)), ['America', 'There are two of those. Say which.'] as const], why: `${c.name}. ${c.where}` }
+  return { scene: { atlas: mapOf('world', `A map of the world. One continent is marked. ${c.tell}`, { mark: c.id }) }, ask: 'Which continent is marked? Type its name.', words: [c.name, ...c.also], slips: [...CONTINENTS.filter((x) => x !== c).flatMap((x) => [x.name, ...x.also].map((n) => [n, `${n} is somewhere else. ${x.where}`] as const)), ['America', 'There are two of those. Say which.'] as const], why: `${c.name}. ${c.where}` }
 }]
 const which: Maker = ['on-it', (r) => {
   const id = r.pick(Object.keys(ON)), right = r.shuffle(ON[id]).slice(0, r.int(2, 3)), rest = r.shuffle(Object.keys(ON).filter((x) => x !== id)).slice(0, 5 - right.length).map((x) => [x, r.pick(ON[x])] as const)

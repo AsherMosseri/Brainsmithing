@@ -45,7 +45,7 @@ describe('the shapes', () => {
     }
   })
   it('have their number’s line, or their pin, end inside them', () => {
-    for (const { region, asked } of GROUPS) for (const id of asked) { const s = FILES[region].shapes[id]; if (s.deep! > 3) expect(within(s.at!, ringsOf(s.d)), `${region} ${id}`).toBe(true) }
+    for (const { region, asked } of GROUPS) for (const id of asked) { const s = FILES[region].shapes[id], [x, y] = s.at!; if (s.pin) expect(y > 58 && x > 20 && x < 620 && y < FILES[region].tall, `${region} ${id}: ${x} ${y}`).toBe(true); if (s.deep! > 3) expect(within(s.at!, ringsOf(s.d)), `${region} ${id}`).toBe(true) }
   })
 })
 
