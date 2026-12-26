@@ -1,6 +1,6 @@
 # Maps and flags
 
-24 skills in six units: the world and Europe, Asia and the Pacific, Africa, the Americas, the fifty states, and flags. What the lesson pages share is in `docs/lessons.md`.
+24 skills in six units: the world and Europe, Asia and the Pacific, Africa, the Americas, the fifty states, and flags. It's at `/maps`, on the Lessons page under "The world". What the lesson pages share is in `docs/lessons.md`.
 
 Each lesson on places takes one group of neighbors, 8 to 14 of them, and gives a way to hold it together: a stack, a row along a coast, one big one with the rest around it. Then come questions about the map. Nothing is a list to learn by heart, and nothing ranks countries or people.
 
@@ -72,7 +72,7 @@ Natural Earth draws who runs a place, which isn't always who claims it. The page
 - Rivers, mountains and seas: the data has none. The Mekong, the Mississippi and a few others come up in words.
 - Districts, territories, and any flag that isn't a country's.
 
-## What ATTRIBUTION.md has to credit
+## What ATTRIBUTION.md credits
 
 | What | License | Notice |
 |---|---|---|

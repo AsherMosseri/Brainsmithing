@@ -619,7 +619,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - C: division, fractions, percents (22).
   - D: 2-digit products, squares, roots (19).
   - E: estimation, money, calendar, checks (18).
-- **Honest pace:** at a 10% review share, about 0.6–1 new technique a week, so 30–50 a year. On a day a new technique starts, its lesson replaces that day's warm-up round. Strands A–C (53 techniques) are built in phase 1, which is more than a year's worth. Strands D–E are built in a later phase, before the learner's frontier gets within about 2 months of them (D26).
+- **Honest pace:** at a 10% review share, about 0.6–1 new technique a week, so 30–50 a year. On a day a new technique starts, its lesson replaces that day's warm-up round. Strands A–C (53 techniques) are built in phase 1, which is more than a year's worth. Strands D–E are built too (D364). They wait until A–C have all been met (D365).
 - **Each technique** has: when-to-use; 2 to 4 short steps, one or two fully worked examples that need the trick, and up to 3 short notes (D342); prerequisites; tiers T1–T3, each with a generator, an "applies here" test and a soft time; a `steps(numbers)` printer; and a **decoy** generator.
 - **Names and sources:** Vedic techniques appear under plain names, with one optional "where this comes from" line. From Trachtenberg, only ×11 and ×12.
 - **Arithmetic:** strands A–D use exact BigInt or rational arithmetic. Strand E uses floats with explicit tolerances.
@@ -1222,7 +1222,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Slice 1b: more mental math** (about 2–4 days)
 - Strands B and C (38 techniques): generators, verify, steps, decoys and explanations.
 - Sprint.
-- Strands D and E come later, before the learner's pace reaches them.
+- Strands D and E came later, and are in the app: 34 tricks, and a page of rough guesses (D364, D369).
 
 **Slice 1c: math** (about 2–3 weeks)
 - `skills.json` (342 skills), then generators in prerequisite order, so the strands needed first ship first. Each strand deploys once its generators pass 10,000 seeds per tier.
@@ -1247,7 +1247,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Phase 4:**
 - School calendar sync.
 - School-aligned science, with the other sciences ahead. A first part, a page of 24 lessons each for biology, chemistry and physics, is in the app already (D325). It isn't aligned to a textbook, and earth science isn't in it.
-- AP social-science prep, geography and history. A first part, a page of 24 lessons each for geography and history, is in the app already (D345). Maps to look at, flags, and practice in the exam's own format aren't in it.
+- AP social-science prep, geography and history. A first part, a page of 24 lessons each for geography and history, is in the app already (D345), and so are maps and flags, 24 more (D364). Practice in the exam's own format isn't in it.
 - Engineering. A first part, a page of 24 lessons, is in the app already (D345). It isn't aligned to a course, and statics worked out bar by bar isn't in it.
 - How computers work. A first part, a page of 24 lessons, is in the app already (D299).
 - SAT/PSAT. A first part, a page of 24 lessons, is in the app already (D354). It has no practice test, no scores and no clock, and its deep dives aren't in it.
@@ -1579,3 +1579,12 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D358: A text in Spanish reading is set as a text, and not as a table.
 - D359: The SAT page promises no score, copies no question, and says whose trademark SAT is.
 - D363: Nobody has seen these three on a real phone, and their browser tests were written without being run.
+- D364: Strands D and E are in the day's sessions, 84 tricks in all, and Maps and flags has a page of 24 lessons.
+- D365: Strands D and E wait until every trick in A to C has been started or placed.
+- D366: The four optional tricks come after everything else in their strand is known.
+- D367: FOLD_VERSION goes to 15, and an old log folds to the same state.
+- D368: What strands D and E need is a file of its own, fetched when a session, Stats or a check opens.
+- D369: Rough guesses are on the Games page, at `/guesses`, with nothing kept.
+- D370: Maps and flags carries its sources' license texts with it.
+- D371: The words simulation takes eleven learners, with its limits as they were.
+- D372: Nobody has seen any of this on a real phone, and its browser tests were written without being run.

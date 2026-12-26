@@ -2,7 +2,7 @@
 
 Eighteen were planned. Sixteen are tricks with cards (`src/gen/mental/strandE.ts`, ids E1 to E14, E16 and E17). The other two aren't skills a card could honestly bring back:
 
-- **E15, rough guesses,** is a written bank (`content/mental/guesses.json`, read through `guesses.ts`) with a screen of its own (`src/ui/Guess.tsx`). Once a question has been answered its figure is remembered, so a review would test memory. A sensible guess can also be 4 times out, so a miss says little, and a lesson that needs five right out of six would stop people for bad luck. Nothing is scheduled or kept.
+- **E15, rough guesses,** is a written bank (`content/mental/guesses.json`, read through `guesses.ts`) with a screen of its own (`src/ui/Guess.tsx`), at `/guesses`, opened from Games and puzzles. Once a question has been answered its figure is remembered, so a review would test memory. A sensible guess can also be 4 times out, so a miss says little, and a lesson that needs five right out of six would stop people for bad luck. Nothing is scheduled or kept.
 - **E18, two ways,** is what the session shows under an answered product in a mixed round: "Two other ways", closed until it's opened, from tricks the learner has already (`ways.ts`). It covers whole-number products, up to three digits by two.
 
 E14 and E17 are optional: `when` begins "Optional.", and nothing needs them.

@@ -1145,3 +1145,23 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **362. In Spanish reading the questions are in English for four units and mostly in Spanish for two.** Reasons and hints stay in English all the way. A text has 110 words at most. In all three subjects an idea has 60 at most, where the kit allows 80.
 
 **363. What hasn't been seen.** Nobody has looked at the three on a real phone or heard them with a real screen reader, and their browser tests were written without being run. How they fit is worked out from the markup and from measured lengths. Nobody who grew up with Italian or Spanish has read them yet.
+
+## Strands D and E, rough guesses, Maps and flags
+
+**364. Strand D's 18 tricks and strand E's 16 are part of the day's sessions, and Maps and flags has a page.** That makes 84 tricks. D19, "pick your method", joins the mixed rounds with D1 to D11. The page has 24 skills on the same kit as the other plain subjects, outside the daily session, under "The world".
+
+**365. Strands D and E wait until every trick in A to C has been started or placed.** So a learner part-way through meets the ones they have first. Without the wait, a warm-up asked about lengths of time in the middle of strand B. In simulated years, A to C are done on the same days as before. After that, strands take turns as they always have.
+
+**366. The four optional tricks come after everything else in their strand is known.** They're D12, D18, E14 and E17. A learner whose strand is never all known doesn't meet them, and that's fine, since nothing needs them. The baseline stays strand A only.
+
+**367. FOLD_VERSION is 15.** The new tricks add edges to the graph. A test holds that the graph of A to C hasn't moved, so an old log folds to the same state.
+
+**368. What the two strands need is a file of its own.** The main file knows their names, prerequisites and times, and a session, Stats and the checks fetch the rest. The main file grew by 1.9 KB (1.0 compressed) for all of this.
+
+**369. Rough guesses are on the Games page, at `/guesses`.** They're a number to feel out, with nothing kept, like the games. On Today they'd have been one more line to read. They come in a new order each time.
+
+**370. Maps and flags carries its sources' license texts with it.** The maps are Natural Earth's and the Census Bureau's, through two ISC packages, and the flags are MIT. About credits them, and the notices file every build writes has the texts.
+
+**371. The words simulation takes eleven learners, not five.** With five, its limit on reviews left over fails for one set of learners in three by luck, with three strands or with five, and these five were among them. The limits stay. Three are met with little to spare.
+
+**372. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths.
