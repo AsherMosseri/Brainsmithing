@@ -19,7 +19,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/ui/java/CodeBox.tsx` | The box for several lines |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
-The content, reader and page are one file of 345 KB (100 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
+The content, reader and page are one file of 523 KB (147 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
 
 ## A lesson
 

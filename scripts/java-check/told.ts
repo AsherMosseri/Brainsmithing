@@ -32,7 +32,8 @@ export function untrue(seeds: number, java: boolean): { checked: number; wrong: 
     for (const x of asked) {
       checked++
       const [, n, text] = /^(\d+) (.*)$/.exec(t.why.get(x.prog) ?? '0 nothing: it compiles') ?? []
-      if (!text.replace(/\s+/g, ' ').startsWith(x.says) || (x.line && Number(n) - x.above !== x.line)) wrong.push(`${x.prog.from}: told “${x.says}” on line ${x.line}, and Java says “${text}” on line ${Number(n) - x.above}`)
+      // Java 21 and later say "static final variable" where the ones before said "final variable".
+      if (!text.replace(/\s+/g, ' ').replace('static final variable', 'final variable').startsWith(x.says) || (x.line && Number(n) - x.above !== x.line)) wrong.push(`${x.prog.from}: told “${x.says}” on line ${x.line}, and Java says “${text}” on line ${Number(n) - x.above}`)
     }
   }
   return { checked, wrong }
