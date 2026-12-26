@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { studyDay } from '../../engine/day.ts'
+import first from '../../../data/english/live-edges.json'
 import { empty, type Derived } from '../../engine/fold.ts'
 import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
 import { ENGLISH_STRANDS } from '../../gen/english/map.ts'
@@ -26,6 +27,17 @@ describe('English on the Stats screen', () => {
       d.marks[clusterMark(c)] = { placed: 1 } as Derived['marks'][string]
     })
     expect(englishStats(d, sch, now).strands.map((s) => s.title)).toContain(ENGLISH_STRANDS.b)
+  })
+
+  it('keeps the counts of someone checked before in sight while it asks about what’s new', () => {
+    const now = new Date(2027, 0, 11, 17), d = empty()
+    for (const c of new Set(Object.keys(first).map(clusterOf))) d.marks[clusterMark(c)] = { placed: 1 } as Derived['marks'][string]
+    d.marks['en.g.g01'] = { started: 3, passed: 3, placed: 3 } as Derived['marks'][string]
+    const s = englishStats(d, sch, now)
+    expect(s.check).toBe('new topics')
+    // Eleven strands had some of the first 56 skills in them, and the parts of a sentence wait for their questions.
+    expect(s.strands.map((x) => x.strand).join('')).toBe('bcdefghijkl')
+    expect(s.strands.find((x) => x.strand === 'g')).toMatchObject({ known: 1, learning: 0, toLearn: 20 })
   })
 
   it('counts every skill once, and adds its reviews to the time ahead, apart from math’s', { timeout: 60_000 }, async () => {

@@ -13,9 +13,9 @@ import { knowingEnglish, simulateMath, type MathDay } from '../math/sim-learner.
 import { ORDER } from '../mental/catalog.ts'
 import { alternatives, planDay, type DayInput } from '../mental/plan.ts'
 import { ENGLISH, ENGLISH_GRAPH, ENGLISH_ORDER, isEnglish, levelOf, strandOf } from './catalog.ts'
-import { CHECKED, clusterMark, PER_PART } from './check.ts'
+import { CHECKED, checkBegun, checkIsLater, clusterMark, PER_PART } from './check.ts'
 import { LATE, LEARNERS, months, PAUSED } from './months.ts'
-import { alternate, chooseEnglish, ENGLISH_STUCK, MAX_LEARNING_ENGLISH, newEnglish } from './plan.ts'
+import { alternate, chooseEnglish, ENGLISH_STUCK, MAX_LEARNING_ENGLISH, newEnglish, PARTS, PARTS_IN } from './plan.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -102,6 +102,44 @@ describe('what English asks of a day', () => {
     e.marks[a] = { started: today - 1, passed: today - 1, placed: today - 1 } as Marks
     const next = newEnglish(e, today)
     expect(strandOf(next[0])).not.toBe(strandOf(a))
+  })
+
+  it('gives the parts of a sentence one lesson in ten at most, even where they’re a gap', () => {
+    const parts = CHECKED.find((c) => c.id === 'anatomy')!, d = checked()
+    d.checks.en = [parts.first, parts.easy].map((skill) => ({ skill, ok: false, ms: 1, tier: 1, day: today - 5 }))
+    const taught: string[] = []
+    // A lesson a day, each one passed that day. A card makes it one that's being learned.
+    for (let i = 0; newEnglish(d, today + i).length; i++) { const id = newEnglish(d, today + i)[0]; taught.push(id); d.marks[id] = { started: today + i, passed: today + i } as Marks; d.cards[id] = newCard(sch, 'x', 'core', now) }
+    expect(taught).toHaveLength(ENGLISH_ORDER.length)
+    const at = taught.flatMap((id, i) => (strandOf(id) === PARTS ? [i] : []))
+    expect(at).toHaveLength(10)
+    expect(at[0]).toBe(0)
+    for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1], `${at}`).toBeGreaterThanOrEqual(PARTS_IN)
+    // Nor do skills placed by two questions on the way make room for more of them.
+    const e = checked()
+    e.marks[parts.easy] = { started: today - 9, passed: today - 9 } as Marks
+    e.cards[parts.easy] = newCard(sch, 'x', 'core', now)
+    for (const id of ENGLISH_ORDER.filter((x) => strandOf(x) === 'c')) e.marks[id] = { started: today - 5, placed: today - 5 } as Marks
+    expect(strandOf(newEnglish(e, today)[0])).not.toBe(PARTS)
+    expect(newEnglish(e, today).some((id) => strandOf(id) === PARTS)).toBe(true)
+  })
+
+  it('goes on with a lesson part-way, then asks someone checked before about what’s new, in two parts', () => {
+    const added = ['reference', 'voice', 'placement', 'logic', 'build', 'diction', 'register', 'words2', 'anatomy'], d = checked(), going = 'en.g.b05'
+    for (const c of added) delete d.marks[clusterMark(c)]
+    d.marks[going] = { started: today - 2 } as Marks
+    expect(checkIsLater(d)).toBe(true)
+    expect(checkBegun(d)).toBe(false)
+    expect(plan(d, { len: 20 }).blocks.find((b) => b.subject === ENGLISH)).toMatchObject({ kind: 'lesson', tech: going })
+    // A lesson that's stuck doesn't hold the check up, and one that's passed doesn't either.
+    for (const m of [{ started: today - ENGLISH_STUCK }, { started: today - 2, passed: today - 1, placed: today - 1 }]) {
+      const e = { ...d, marks: { ...d.marks, [going]: m as Marks } }, p = plan(e, { len: 20 })
+      expect(p.blocks.find((b) => b.subject === ENGLISH)).toMatchObject({ kind: 'check' })
+      expect(p.line).toContain('an English check to see what you already know')
+      e.checks = { en: added.slice(0, 5).flatMap((c) => { const x = CHECKED.find((y) => y.id === c)!; return [x.first, x.hard].map((skill) => ({ skill, ok: true, ms: 1, tier: 2, day: today - 2 })) }) }
+      expect(checkBegun(e)).toBe(true)
+      expect(plan(e, { len: 20 }).blocks.find((b) => b.subject === ENGLISH)!.slots).toHaveLength(8)
+    }
   })
 
   it('takes one new skill a day, three being learned at most, and lets a stuck lesson wait its turn', () => {
@@ -193,7 +231,9 @@ describe('months of sessions with English beside math, mental math and FTC', () 
       // The check is done within five weeks, a few questions at a time, after math's.
       const done = days.find((x) => CHECKED.every((c) => x.d.marks[clusterMark(c.id)]?.placed !== undefined))!
       expect(done.day).toBeLessThanOrEqual(35)
-      expect(days.reduce((n, x) => n + x.checksEnglish, 0)).toBe(30)
+      // Two questions a cluster, or one where the first is "I haven't learned this".
+      const answers = done.d.checks.en, one = CHECKED.filter((c) => answers.find((a) => c.skills.includes(a.skill))!.never)
+      expect(days.reduce((n, x) => n + x.checksEnglish, 0)).toBe(2 * CHECKED.length - one.length)
       // What's left over clears within a few sessions, and doesn't grow.
       // At ten minutes the fullest day turns on one unlucky review or two, so there three made-up learners are taken together for it, as for math alone (over eight of them it's 3, and 4 before strands 12 to 16 of math).
       const fullest = (xs: MathDay[]) => Math.max(...xs.filter((x) => x.plan.mode === 'normal').slice(-50).map((x) => x.left))
@@ -203,7 +243,8 @@ describe('months of sessions with English beside math, mental math and FTC', () 
       // Every subject moves, English on fewer days than math.
       const with_ = (subject: string) => days.filter((x) => x.ran.some((b) => b.subject === subject && DEEP.has(b.kind) && b.kind !== 'rebuild')).length
       expect(with_(ENGLISH)).toBeLessThan(with_(MATH))
-      expect(days.at(-1)!.freshEnglish).toBeLessThan(ENGLISH_ORDER.length * 0.35)
+      // 36 of 56 skills placed or taught in these months while that was the map. Of 150, at least 60.
+      expect(ENGLISH_ORDER.length - days.at(-1)!.freshEnglish).toBeGreaterThan(60)
       // Of the three strands there were when this was written: D and E wait for them, so counting all five would ask for more tricks in the same months.
       expect(days.at(-1)!.freshFirst).toBeLessThan(days[0].freshFirst * 0.6)
     })
@@ -213,7 +254,8 @@ describe('months of sessions with English beside math, mental math and FTC', () 
     const { days } = await simulateMath({ sch, days: 120, seed: 'knows', len: 10, english: true, light: (d) => d > 0 && LATE(d), paused: PAUSED, knows: new Set(MATH_ORDER), knowsEnglish: new Set(ENGLISH_ORDER) })
     promises(days, 10)
     expect(days.at(-1)!.freshEnglish).toBeLessThanOrEqual(2)
-    expect(days.flatMap((x) => x.startedEnglish).length).toBeLessThanOrEqual(12)
+    // Lessons a slip in the opening questions brought on: 12 at most while there were 56 skills, and there are 150.
+    expect(days.flatMap((x) => x.startedEnglish).length).toBeLessThanOrEqual(32)
     expect(ENGLISH_ORDER.filter((id) => days.at(-1)!.d.skills[id] !== undefined).length).toBeGreaterThan(30)
   })
 

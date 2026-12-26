@@ -270,7 +270,7 @@ describe('fold inputs', () => {
   it('pins the skill graph to FOLD_VERSION (change an edge or weight: bump FOLD_VERSION and update this pin)', async () => {
     const { GRAPH } = await import('../subjects/graph.ts')
     const { HOP_DECAY, MIN_CREDIT } = await import('./graph.ts')
-    const first = (await import('../../data/math/first-edges.json')).default, second = (await import('../../data/math/edges-119.json')).default, third = (await import('../../data/math/edges-149.json')).default, fourth = (await import('../../data/math/edges-182.json')).default, live = (await import('../../data/math/live-edges.json')).default
+    const first = (await import('../../data/math/first-edges.json')).default, second = (await import('../../data/math/edges-119.json')).default, third = (await import('../../data/math/edges-149.json')).default, fourth = (await import('../../data/math/edges-182.json')).default, live = (await import('../../data/math/live-edges.json')).default, english = (await import('../../data/english/live-edges.json')).default
     const pin = (of: (id: string) => boolean) => {
       const edges = [...GRAPH.prereqs].filter(([id]) => of(id)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, es]) => `${id}<${es.filter((e) => of(e.id)).map((e) => `${e.id}:${e.w}`).join(',')}`)
       const text = JSON.stringify({ edges, HOP_DECAY, MIN_CREDIT })
@@ -281,8 +281,9 @@ describe('fold inputs', () => {
     expect([...GRAPH.prereqs].every(([id, es]) => es.every((e) => e.id.slice(0, 3) === id.slice(0, 3))), 'an edge between subjects').toBe(true)
     // The edges among mental math's first three strands are what they were in version 8, before math joined the graph. Version 15 added strands D and E.
     // The edges among the 37 math skills of version 9 are what they were then, and so are those among the 119 of version 11, the 149 of version 12, the 182 of version 13 and the 203 of versions 14 and 15.
-    expect({ FOLD_VERSION, mental: pin((id) => /^mm\.[abc]/.test(id)), five: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), second: pin((id) => id in second), third: pin((id) => id in third), fourth: pin((id) => id in fourth), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), english: pin((id) => id.startsWith('en.')) })
-      .toEqual({ FOLD_VERSION: 16, mental: '5a319e0e', five: '584c6a63', first: '41b332a5', second: 'd8a07548', third: '156dddcc', fourth: '77883bda', live: '5636303', math: 'bfa5f79a', english: 'bfa7eda6' })
+    // The edges among the 56 English skills of versions 11 to 16 are what they were, too.
+    expect({ FOLD_VERSION, mental: pin((id) => /^mm\.[abc]/.test(id)), five: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), second: pin((id) => id in second), third: pin((id) => id in third), fourth: pin((id) => id in fourth), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), grammar: pin((id) => id in english), english: pin((id) => id.startsWith('en.')) })
+      .toEqual({ FOLD_VERSION: 17, mental: '5a319e0e', five: '584c6a63', first: '41b332a5', second: 'd8a07548', third: '156dddcc', fourth: '77883bda', live: '5636303', math: 'bfa5f79a', grammar: 'bfa7eda6', english: 'b9434b9a' })
   })
 })
 
@@ -424,6 +425,41 @@ describe('English joining the log', () => {
     expect(both.subjects.en.n).toBe(mixed.length)
     const others = <T,>(x: Record<string, T>) => Object.fromEntries(Object.entries(x).filter(([id]) => !id.startsWith('en')))
     for (const part of ['subjects', 'skills', 'cards', 'marks', 'credit', 'lastAgain', 'hist', 'firsts', 'checks', 'items'] as const) expect(others(both[part] as Record<string, unknown>), part).toEqual(alone[part])
+  })
+
+  type Edges = Record<string, Record<string, number>>
+  /** The 56 English skills of fold versions 11 to 16, with the edges they had among them. */
+  const first = async () => (await import('../../data/english/live-edges.json')).default as unknown as Edges
+  const graphOf = async (es: Edges) => (await import('./graph.ts')).buildGraph(Object.entries(es).map(([id, ps]) => ({ id, prereqs: Object.entries(ps).map(([p, w]) => ({ id: p, w })) })))
+
+  it('folds a log from the first 56 English skills to the same state, whatever has joined the graph since', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const edges = await first(), ids = Object.keys(edges), old = await graphOf(edges), r = rng('before the rest of grammar'), evs: Stored[] = []
+    expect(ids).toHaveLength(56)
+    // Three made-up months with every kind of answer and mark in them.
+    for (const c of ['commas', 'sva', 'verbs']) evs.push({ id: eventId('wbbbbb', evs.length), k: 'mk', t: T0 + evs.length, skill: `en.${c}`, mark: 'placed' })
+    for (let day = 0; day < 90; day++) for (let i = 0; i < 8; i++) {
+      const n = evs.length, t = T0 + day * 86_400_000 + i * 60_000 + 1000, skill = r.pick(ids), ok = r.bool(0.8), blk = day < 3 ? 'placement' as const : r.pick(['review', 'review', 'practice', 'retry'] as const)
+      if (day > 2 && i === 0) evs.push({ id: eventId('wbbbbb', n), k: 'mk', t, skill, mark: r.pick(['started', 'passed', 'placed'] as const) })
+      else evs.push(en(n, t, { skill, gen: `${skill}@1`, blk, ok, resp: ok ? '1' : '2', b: r.int(-15, 5) / 10, g: blk === 'review' || blk === 'retry' ? (ok ? Grade.Good : Grade.Again) : null }))
+    }
+    const now = fold(sch, evs, undefined, GRAPH), then = fold(sch, evs, undefined, old)
+    expect(Object.keys(now.cards).length).toBeGreaterThan(30)
+    expect(Object.keys(now.checks.en).length).toBeGreaterThan(20)
+    expect(Object.values(then.credit).some((x) => x > 0)).toBe(true)
+    // A skill that's new to the app can hold credit from the ones above it already; nothing else may differ.
+    expect({ ...now, credit: Object.fromEntries(Object.entries(now.credit).filter(([id]) => id in edges)) }).toEqual(then)
+  })
+
+  it('passes the same credit and the same pull between those 56, whatever sits between them now', async () => {
+    const { GRAPH } = await import('../subjects/graph.ts')
+    const { creditTargets } = await import('./graph.ts')
+    const edges = await first(), old = await graphOf(edges)
+    const among = (es: readonly { id: string; w: number }[]) => es.filter((e) => e.id in edges).map((e) => `${e.id} ${e.w}`).sort()
+    for (const id of Object.keys(edges)) {
+      expect(among(creditTargets(GRAPH, id)), id).toEqual(among(creditTargets(old, id)))
+      expect(among(GRAPH.dependents.get(id) ?? []), id).toEqual(among(old.dependents.get(id) ?? []))
+    }
   })
 
   it('counts a lucky choice for less than a typed answer, and a miss for more', () => {

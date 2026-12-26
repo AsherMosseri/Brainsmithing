@@ -1,6 +1,6 @@
 # Writing English items
 
-English has 150 skills of grammar, usage and mechanics in 12 strands. `data/english/skills.json` lists them all, and the app ships the ones marked `enabled`. This page is what you need to turn on another skill.
+English has 150 skills of grammar, usage and mechanics in 12 strands, and all of them are on. `data/english/skills.json` lists them, and the app ships the ones marked `enabled`. This page is what you need to change a skill or add one.
 
 ## The files
 
@@ -10,14 +10,14 @@ English has 150 skills of grammar, usage and mechanics in 12 strands. `data/engl
 | `src/gen/english/skills.gen.json` | The enabled skills as the app loads them. Written by `node scripts/english-map.ts`, never by hand |
 | `src/gen/english/frames/` | The sentences, lessons and choices, one file a strand, in a chunk of their own that loads when a session opens. `kit.ts` has the shared pieces and the table of mistakes, and `hand.ts` reads the frames whose every choice and reason is written by hand |
 | `src/gen/english/frames/written.ts` | Every skill that has frames, enabled or not. `index.ts` gives the app only the enabled ones |
-| `src/gen/english/ahead-*` | Holds skills written ahead of the map to the live checks: 3,000 seeds a tier, 20 frames, an idea of 60 words at most |
+| `data/english/live-edges.json` | The edges among the first 56 skills, which stay as they shipped so old answers count for what they did |
 | `src/gen/english/english.ts` | Turns a frame into a question from a seed |
 | `src/gen/english/map.ts` | The enabled skills alone, and each one's version and usual time, for code that needs no sentences |
 | `src/gen/english/check/` | The independent check. Test code: the app never imports it |
-| `src/gen/english/seeds/` | The runs over 3,000 seeds a tier, split so they run side by side. A new strand goes in the list in `run.ts` |
+| `src/gen/english/seeds/` | The runs over 3,000 seeds a tier, split by strand so they run side by side |
 | `scripts/english-blind.ts` | Writes a packet of questions with no answers, for a blind solver, and scores what comes back |
 
-Kinds: **G** is made by code from written frames, **GH** is written frames with coded variants, **H** is written by hand. An H skill asks for the choice that's clearly best for a purpose or a reader the question names. A prerequisite that isn't enabled is skipped over to the skills under it, as in math.
+Kinds: **G** is made by code from written frames, **GH** is written frames with coded variants, **H** is written by hand. An H skill asks for the choice that's clearly best for a purpose or a reader the question names. A prerequisite that isn't enabled is skipped over to the skills under it, as in math. No skill has a prerequisite in strand a, the parts of a sentence, but another of strand a's: a lesson that needs to know what a clause is says so itself.
 
 ## A question
 
@@ -46,7 +46,7 @@ A frame is one line of text with bars between its parts, and the skill's `make` 
 
 - **Real content.** A claim about the world has to be true and easy to check, or plainly made up ("the potter has one rule").
 - **Read it aloud with every choice in the gap.** If a second one could be defended by a careful editor, change the sentence, not the reason. "But" and "although" are the usual trap: most pairs of facts can be read as a surprise by someone.
-- **The lesson is a choice a writer makes,** not a rule: 80 words at most with its two examples, which differ in that one choice.
+- **The lesson is a choice a writer makes,** not a rule: 80 words at most with its two examples, 60 of them for the idea. The examples differ in that one choice.
 - **People are "they"** or a name, unless they're real people from history.
 - **Leave out** health, dieting, alcohol, gambling, weapons, religion and politics.
 - **Then have it solved blind.** `node scripts/english-blind.ts packet.txt key.txt 6 1` writes six questions a skill. Someone who hasn't seen the frames answers from the packet alone, naming both choices when two could be defended, and `--score` lists every question to fix.

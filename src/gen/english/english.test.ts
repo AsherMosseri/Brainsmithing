@@ -23,6 +23,8 @@ describe('English frames', () => {
 
   it('have a lesson of 80 words at most, with two contrasting examples, about a choice and not a rule', () => {
     for (const [id, s] of FRAMES) expect(verifyLesson(id, s.lesson), id).toEqual([])
+    // And of those, 60 for the idea.
+    for (const [id, s] of FRAMES) expect(s.lesson.idea.split(/\s+/).length, `words in the idea of ${id}`).toBeLessThanOrEqual(60)
   })
 
   it('open in different ways: fewer than nine in ten of a skill’s sentences start with the same word', () => {
