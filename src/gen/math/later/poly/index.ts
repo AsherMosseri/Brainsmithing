@@ -4,6 +4,7 @@
 
 import type { FullMaker } from '../../late.ts'
 import { DIVIDE_MAKERS } from './s10-divide.ts'
+import { GRAPH_MAKERS } from './s10-graphs.ts'
 
 export { PLOTS } from '../../../../diagram/plots.ts'
-export const POLY_MAKERS: Readonly<Record<string, FullMaker>> = { ...DIVIDE_MAKERS }
+export const POLY_MAKERS: Readonly<Record<string, FullMaker>> = { ...DIVIDE_MAKERS, ...GRAPH_MAKERS }

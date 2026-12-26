@@ -2,6 +2,7 @@
 // polynomials as lists of whole numbers, highest power first, with dividing,
 // putting a number in, and the working for both; and planes with curves on them.
 
+import { crossingsOf, piecesOf } from '../../../../diagram/plots.ts'
 import type { Grid, Plot } from '../../../../diagram/types.ts'
 import { br, plus, poly, sum, times } from '../../alg/write.ts'
 import { frac, gcd, type Frac } from '../../build.ts'
@@ -95,6 +96,8 @@ export const nz = (r: R, lo: number, hi: number): number => r.int(lo, hi) * (r.b
 export const distinct = (_: R, n: number, one: () => number): number[] => until(() => { const xs = Array.from({ length: n }, one); return new Set(xs).size === n ? xs : null })
 export const numbersOf = (v: Vals, k: string): number[] => (v as unknown as Readonly<Record<string, readonly string[]>>)[k].map(Number)
 export const textOf = (v: Vals, k: string): string => String((v as unknown as Readonly<Record<string, unknown>>)[k])
+/** Ways to choose k of n, from the row of Pascal’s triangle. */
+export const choose = (n: number, k: number): number => { let c = 1; if (k < 0 || k > n) return 0; for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i; return c }
 /** Coefficients as a param. */
 export const keep = (p: P): string[] => p.map(String)
 
@@ -109,6 +112,16 @@ export const oneOf = (all: readonly Fault[], right: number, how: string): { righ
 
 /** A plane for curves, 5 squares each way, its squares worth `up` upward. */
 export const plane = (plots: readonly Plot[], more: Partial<Grid> = {}, up = 1): Grid => ({ kind: 'grid', x: [-5, 5], y: [-5, 5], ...(up === 1 ? {} : { worth: [1, up] as [number, number] }), plots: [...plots], ...more })
+/** A polynomial's graph, every turn of it on the grid, its squares worth as little as that takes. Null when it's too tall, or shows fewer than two grid points. */
+export function fitted(p: P): Grid | null {
+  for (const up of [1, 2, 5, 10, 20, 50]) {
+    const plot: Plot = { f: 'poly', top: [...p], ...(up > 1 ? { over: up } : {}) }, g = plane([plot], {}, up)
+    // All in one piece, leaving by the top and the bottom.
+    const [one, ...more] = piecesOf(g, plot)
+    if (one && !more.length && one.from !== 'left' && one.to !== 'right') return crossingsOf(g, plot).length > 1 ? g : null
+  }
+  return null
+}
 export const upright = (x: number): { a: [number, number]; b: [number, number]; dash: true } => ({ a: [x, 0], b: [x, 1], dash: true })
 export const flat = (y: number): { a: [number, number]; b: [number, number]; dash: true } => ({ a: [0, y], b: [1, y], dash: true })
 /** For a parabola: a square root's worth of width is never asked for, so a is one of these. */

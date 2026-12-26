@@ -3,9 +3,10 @@
 // their words.
 
 import { frac } from '../../frac.ts'
-import { agree, crossing, exactly, valueAt, worth } from './algebra.ts'
-import { curvePoints, degreeOf, everyRoot, numbersIn, parts } from './poly.ts'
-import { read, whole, type Checker } from './read.ts'
+import { agree, crossing, exactly, linear, valueAt, worth } from './algebra.ts'
+import { choices as graphs, theOne } from './plane.ts'
+import { at, curveEnds, curvePoints, degreeOf, everyRoot, numbersIn, parts, touches, up } from './poly.ts'
+import { calc, read, whole, type Checker } from './read.ts'
 
 const num = (s: string) => Number(s.replace('−', '-'))
 /** What makes "x − 3" zero. */
@@ -69,4 +70,57 @@ export const CHECK_S10_LATER: Readonly<Record<string, Checker>> = {
     [/^The graph shows every real root of a degree (\d) polynomial, and none repeats\. How many of its roots aren’t real\?$/, (n) => whole(Number(n) - new Set(curvePoints(picture).filter((q) => q.y === 0).map((q) => q.x)).size)],
     [/^A cubic with real coefficients starts with x³, and has roots (.+) and (.+)\. What is it in standard form\?$/, (x, z) => { const [h, b] = parts(z); return worth(`(x − (${x}))((x − (${text(h)}))^2 + ${b * b})`) }],
   ]),
+  'ma.s10.18': (p, picture, choices) => read(p, [
+    [/^What does the graph of (.+) do at its two ends\?$/, (a) => pick(choices, SIDES[`${side(a, -1e5)} ${side(a, 1e5)}`])],
+    [/^Does the graph of (.+) cross the x-axis at x = (.+)\?$/, (a, x) => side(a, num(x) - 0.01) !== side(a, num(x) + 0.01)],
+    [/^All the zeros of a polynomial show in this graph\. What is the lowest degree it could have\?$/, () => whole(zerosIn(picture).length)],
+    [/^Going by its degree alone, what is the most times the graph of (.+) could turn\?$/, (a) => whole(degreeOf(a) - 1)],
+    [/^This is the graph of a polynomial (?:that starts with (.+)|of degree \d)\. What is it in factored form\?$/, () => worth(fromGraph(picture))],
+    [/^Which is the graph of (.+)\?$/, (a) => theOne(graphs(picture), (w) => curvePoints(w).every((q) => Math.abs(at(a, q.x) - q.y * up(w)) < 1e-6) && curveEnds(w)[0][0] === (side(a, -1e5) === 'up' ? 'top' : 'bottom') && touches(w).every((x) => side(a, x - 0.01) === side(a, x + 0.01)))],
+  ]),
+  'ma.s10.19': (p) => read(p, [
+    [/^Is (.+) = (.+) true for every x\?$/, (a, b) => agree(a, b)],
+    [/^What number in place of \? makes (.+) true for every x\?$/, (e) => { const [a, b] = [frac(3), frac(-7, 2)].map((x) => exactly(crossing(e, '?', { x }) as bigint)); if (a.p !== b.p || a.q !== b.q) throw new Error('not the same for every x'); return a }],
+    [/^Use .+\. What is (\d+² − \d+²|\d+ × \d+)\?$/, (e) => calc(e)],
+    [/^.+ makes right triangles\. With m = (\d+) and n = (\d+), what is the longest side\?$/, (a, b) => { const m = Number(a), n = Number(b), long = Math.sqrt((m * m - n * n) ** 2 + (2 * m * n) ** 2); return whole(long) }],
+    [/^(.+) = a\((.+)\) \+ b\((.+)\) is true for every x\. What is ([ab])\?$/, (l, p1, p2, which) => {
+      // Two values of x make two equations in a and b.
+      const [[A, B, C], [D, E, F]] = [2, 7].map((x) => [at(p1, x), at(p2, x), at(l, x)]), det = A * E - B * D
+      return nearest(which === 'a' ? (C * E - B * F) / det : (A * F - C * D) / det)
+    }],
+    [/^If x ([+−]) y = (.+) and xy = (.+), what is (.+)\?$/, (s, a, b, want) => {
+      // The two numbers themselves, in decimals.
+      const t = num(a), k = s === '+' ? num(b) : -num(b), root = Math.sqrt(t * t - 4 * k), x = (t + root) / 2, y = s === '+' ? (t - root) / 2 : (root - t) / 2
+      const got = want === 'x² + y²' ? x * x + y * y : want === '(x − y)²' ? (x - y) ** 2 : want === 'x³ + y³' ? x ** 3 + y ** 3 : NaN
+      return nearest(got)
+    }],
+    [/^(.+) isn’t true for every x, only for one\. For what x is it true\?$/, (e) => linear(e)],
+  ]),
+  'ma.s10.20': (p) => read(p, [
+    [/^Expand (.+)\. Answer in standard form\.$/, (e) => worth(e)],
+    [/^What is the coefficient of (x(?:[²³]|\^\d+)?) in \((.+)\)([²³]|\^\d+)\?$/, (x, inside, n) => { const [a, b] = numbersIn(inside), all = again(new Map([[1, a], [0, b]]), powerOf(n)); return whole(all.get(powerOf(x.slice(1) || '^1')) ?? 0) }],
+    [/^Expand \((x²?) ([+−]) (\d)\/x\)([²³]|\^\d+)\. Which number is on its own, with no x\?$/, (x, s, b, n) => whole(again(new Map([[x === 'x' ? 1 : 2, 1], [-1, Number(b) * (s === '+' ? 1 : -1)]]), powerOf(n)).get(0) ?? 0)],
+    [/^When \((.+)\)([²³]|\^\d+) is multiplied out, what do all its coefficients add up to\?$/, (inside, n) => { const [a, b] = numbersIn(inside); return whole([...again(new Map([[1, a], [0, b]]), powerOf(n)).values()].reduce((s, c) => s + c, 0)) }],
+  ]),
+}
+
+const side = (a: string, x: number) => (at(a, x) > 0 ? 'up' : 'down')
+const SIDES: Record<string, RegExp> = { 'up up': /^Up on both/, 'down down': /^Down on both/, 'down up': /^Down on the left/, 'up down': /^Up on the left/ }
+/** Where a graph meets the horizontal axis, a place it only touches listed twice. */
+const zerosIn = (picture: string): number[] => [...new Set(curvePoints(picture).filter((q) => q.y === 0).map((q) => q.x)), ...touches(picture)]
+/** The polynomial with a graph's zeros, stretched to go through another of its points. */
+function fromGraph(picture: string): string {
+  const xs = zerosIn(picture), other = curvePoints(picture).find((q) => q.y !== 0), one = (x: number) => xs.reduce((s, c) => s * (x - c), 1)
+  const way = curveEnds(picture)[0][1] === 'top' ? 1 : -1, a = other ? (other.y * up(picture)) / one(other.x) : way
+  if (Math.sign(a) !== way || !Number.isInteger(a)) throw new Error(`${a} in front`)
+  return `(${text(a)})${xs.map((x) => `(x − (${text(x)}))`).join('')}`
+}
+/** A whole number, found in decimals. */
+const nearest = (x: number) => { if (Math.abs(x - Math.round(x)) > 1e-6) throw new Error(`${x} isn’t whole`); return whole(Math.round(x) + 0) }
+const powerOf = (s: string): number => (s === '²' ? 2 : s === '³' ? 3 : Number(s.slice(1)))
+/** A sum of powers times itself, one factor at a time. */
+function again(one: ReadonlyMap<number, number>, n: number): Map<number, number> {
+  let all = new Map([[0, 1]])
+  for (let i = 0; i < n; i++) { const next = new Map<number, number>(); for (const [p, c] of all) for (const [q, d] of one) next.set(p + q, (next.get(p + q) ?? 0) + c * d); all = next }
+  return all
 }

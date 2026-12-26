@@ -4,7 +4,7 @@
 import type { Synthetic } from '../../../../diagram/types.ts'
 import { outOf, skill, surd, type FullMaker } from '../geo/kit.ts'
 import {
-  bin, br, deg, distinct, divide, divideSteps, divisors, either, fac, facs, frac, fromRoots, gcd, isZero, keep, listed, m, most, N, neg, numbersOf, nz, oneOf, plane, plus, poly, putIn, quotient, sum, synthetic, syntheticSteps, terms, textOf, times, trim, until, valueOf, words,
+  bin, br, deg, distinct, divide, divideSteps, divisors, either, fac, facs, fitted, frac, fromRoots, gcd, isZero, keep, listed, m, most, N, neg, numbersOf, nz, oneOf, plus, poly, putIn, quotient, sum, synthetic, syntheticSteps, terms, textOf, times, trim, until, valueOf, words,
   type Fault, type P, type R, type Vals, type Wrong,
 } from './kit.ts'
 
@@ -360,12 +360,12 @@ const S1017 = skill('ma.s10.17',
       slips: (v): Wrong[] => [[N(v.x), 'That’s the only real one. What’s left has two more, with i in them.'], [`${N(v.x)}, ${listed([v.h - v.b, v.h + v.b])}`, 'The square is negative, so its root has i in it.'], ...(v.h ? [[`${N(v.x)}, ${both(-v.h, v.b)}`, 'Check the sign of the real part.'] as Wrong] : []), ...(v.b > 1 ? [[`${N(v.x)}, ${both(v.h, v.b * v.b)}`, 'Take the square root of the number too.'] as Wrong] : []), [both(v.h, v.b), 'The real root counts too.']],
     },
     {
-      kind: 'read the graph', at: [0, 5, 0],
+      kind: 'read the graph', at: [0, 5, 0], tight: true,
       make: (r) => until(() => {
         const n = r.int(1, 3), xs = distinct(r, n, () => r.int(-4, 4)).sort((a, b) => a - b), h = r.int(-2, 2), b = r.int(1, 2), a = times(fromRoots(xs, r.pick([1, -1])), pairOf(h, b)), extra = r.bool(0.4) ? 2 : 0
-        const top = Math.max(...Array.from({ length: 81 }, (_, i) => -4 + i / 10).filter((x) => x >= xs[0] - 0.6 && x <= xs.at(-1)! + 0.6).map((x) => Math.abs(valueOf(a, x)))), up = [1, 2, 5, 10, 20, 50].find((u) => top / u < 4.7)
+        const fig = fitted(a)
         // How far up it goes tells nothing, so a higher degree fits the same picture.
-        return up && n + 2 + extra <= 6 && Math.abs(valueOf(a, 0)) / up >= 0.4 ? { q: `The graph shows every real root of a degree ${n + 2 + extra} polynomial, and none repeats. How many of its roots aren’t real?`, v: { n, d: n + 2 + extra }, fig: plane([{ f: 'poly', top: a, ...(up > 1 ? { over: up } : {}) }], {}, up), num: 2 + extra } : null
+        return fig && n + 2 + extra <= 6 ? { q: `The graph shows every real root of a degree ${n + 2 + extra} polynomial, and none repeats. How many of its roots aren’t real?`, v: { n, d: n + 2 + extra }, fig, num: 2 + extra } : null
       }),
       steps: (v) => ['A real root is where the graph meets the x-axis.', `It goes straight through ${v.n === 1 ? 'once' : v.n === 2 ? 'twice' : `${v.n} times`}, so ${v.n === 1 ? 'there’s 1 real root' : `there are ${v.n} real roots`}.`, `A polynomial of degree ${v.d} has ${v.d} roots in all, so the rest have i in them: ${v.d} − ${v.n} = ${v.d - v.n}`],
       slips: (v): Wrong[] => [[v.n, 'That’s how many are real.'], [v.d, 'That’s all of them. Take away the real ones.'], [0, 'It has as many roots as its degree. The graph doesn’t show enough of them.']],
@@ -380,7 +380,7 @@ const S1017 = skill('ma.s10.17',
       kind: 'build it', at: [0, 0, 5],
       make: (r) => until(() => { const x = nz(r, 1, 5), h = r.bool(0.35) ? 0 : nz(r, 1, 4), b = r.int(1, 4), a = times([1, -x], pairOf(h, b)); return most(a) <= 90 ? { q: `A cubic with real coefficients starts with ${m('x^3')}, and has roots ${m(N(x))} and ${m(cx(h, b))}. What is it in standard form?`, v: { x, h, b }, text: poly(a), form: 'standard' } : null }),
       steps(v) { const q = pairOf(v.h, v.b); return [`${m(cx(v.h, v.b))} brings its partner, ${m(cx(v.h, -v.b))}. With ${N(v.x)}, that’s all three.`, `Multiply the two factors with i in them: ${v.h ? m(`${bin(1, -v.h)}^2 + ${v.b * v.b} = ${poly(q)}`) : `the i goes away, and it’s ${m(poly(q))}`}.`, `Now multiply by ${m(poly([1, -v.x]))}: ${m(`${bin(1, -v.x)}${br(poly(q))} = ${poly(times([1, -v.x], q))}`)}`] },
-      slips(v) { const q = pairOf(v.h, v.b); return [[poly(q), `That leaves out the root ${N(v.x)}.`], [poly(times([1, v.x], q)), `The root ${N(v.x)} gives the factor ${m(poly([1, -v.x]))}.`], [poly(times([1, -v.x], [1, -2 * v.h, v.h * v.h - v.b * v.b])), 'i times i is −1, so the last number of the quadratic adds: the squares don’t subtract.'], ...(v.h ? [[poly(times([1, -v.x], [1, 2 * v.h, v.h * v.h + v.b * v.b])), 'Check the sign of the middle term of the quadratic.'] as Wrong] : [])] },
+      slips(v) { const q = pairOf(v.h, v.b); return [[poly(q), `That leaves out the root ${N(v.x)}.`], [poly(times([1, v.x], q)), `The root ${N(v.x)} gives the factor ${m(poly([1, -v.x]))}.`], [poly(times([1, -v.x], [1, -2 * v.h, v.h * v.h - v.b * v.b])), 'The square of i is −1, so the two squares in the last number of the quadratic add.'], ...(v.h ? [[poly(times([1, -v.x], [1, 2 * v.h, v.h * v.h + v.b * v.b])), 'Check the sign of the middle term of the quadratic.'] as Wrong] : [])] },
     },
   ])
 

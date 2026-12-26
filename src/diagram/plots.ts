@@ -82,7 +82,7 @@ function some(ps: readonly At[], most: number): At[] {
 }
 function words(d: Grid, place: (p: At) => string): string[] {
   return (d.plots ?? []).flatMap((p, i, all) => {
-    const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `Curve ${i + 1}` : 'A curve', most = pieces.length > 2 ? 2 : many ? 3 : 5
+    const pieces = piecesOf(d, p), many = pieces.length > 1, name = all.length > 1 ? `Curve ${i + 1}` : 'A curve', most = pieces.length > 2 ? 2 : many ? 3 : 4
     const holes = p.f === 'ratio' ? p.holes ?? [] : [], hole = holes.map((h) => ` It has an open circle, a hole, ${place(h)}.`).join('')
     const said = pieces.map((x) => {
       const on = some(crossingsOf(d, p, x.path[0][0], x.path.at(-1)![0]).filter((q) => !holes.some((h) => h[0] === q[0])), most), ends = [x.path[0], x.path.at(-1)!].map(([a, b]): At => [Math.round(a) + 0, Math.round(b) + 0])
