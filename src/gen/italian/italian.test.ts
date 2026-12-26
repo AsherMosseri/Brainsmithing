@@ -51,6 +51,9 @@ describe('a typed answer', () => {
   })
   it('isn’t taken when it’s another word: chi for che, sono for ho, the wrong ending', () => {
     for (const p of all('it.past-be', 'word', 'ending')) for (const e of 'aoie') expect(type(p, p.words[0].slice(0, -1) + e).v === 'right').toBe(p.words[0].endsWith(e))
+    // The page takes an English “a” off the front, so «a me» can't be told from «me».
+    for (const p of all('it.like', 'word', 'who')) for (const t of ['me', 'a me', 'te', 'noi', 'nos', 'io']) expect(type(p, t).v, t).toBe('miss')
+    for (const p of some) for (const w of p.words) expect(/^(a|an|the) [a-z]{1,3}$/i.test(w), `${p.skill}/${p.maker} ${w}`).toBe(false)
     for (const p of all('it.be-have', 'word', 'which')) for (const w of ['sono', 'ho', 'sto', 'hanno', 'siamo']) expect(type(p, w).v === 'right', `${p.words[0]} ${w}`).toBe(p.words[0] === w)
   })
 })

@@ -51,21 +51,21 @@ export const BRIDGE: Unit = { title: 'From Spanish to Italian', skills: [
 > The front of a word can change a little too. «Atención» is «attenzione», with a double t.`,
     make: {
       word: [
-        say('zione', (r) => { const [es, it, en] = r.pick(ZIONE); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, NOT_ES], [it.replace('zione', 'cione'), 'Nearly. The c turns into a z.'], [it.replace('zione', 'zion'), 'Nearly. Italian likes to end on a vowel.'], [it.replace('zione', 'zioni'), 'That’s more than one of them.'], [en, 'That’s the English.']], why: `«${it}». It’s feminine: «la ${it}».` } }),
+        say('zione', (r) => { const [es, it, en] = r.pick(ZIONE); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, NOT_ES], [it.replace('zione', 'cione'), 'Nearly. The c turns into a z.'], [it.replace('zione', 'zion'), 'Nearly. Italian likes to end on a vowel.'], [it.replace('zione', 'zioni'), 'That’s more than one of them.'], [en, 'That’s the English.']], why: `«${it}». It’s feminine: «${/^[aeiou]/.test(it) ? 'l’' : 'la '}${it}».` } }),
         say('ta', (r) => { const [es, it, en] = r.pick(TA); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, NOT_ES], [it.replace('tà', 'tad'), 'Nearly. The last letter goes too.'], [it.replace('tà', 'dà'), 'Nearly. It’s a t in Italian.'], [it.replace('tà', 'tate'), 'Long ago it ended like that. It’s shorter now.']], why: `«${it}», with an accent, since the beat is on the end.` } }),
         say('more', (r) => { const [es, it, en] = r.pick(MORE), nza = it.endsWith('nza'); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en], nza ? ['Like this', '«distancia» gives «distanza»'] : ['Like this', '«posible» gives «possibile»']].filter((x) => !(x[0] === 'Like this' && es === 'distancia')) }, ask: 'What is it in Italian?', words: [it], near: [[es, NOT_ES], [it.replace('nza', 'nzia'), 'The i goes.'], [it.replace('bile', 'ble'), 'Nearly. An i goes between the b and the l.'], [it.replace('bile', 'bil'), 'Nearly. Italian likes to end on a vowel.']], why: nza ? `«${it}»: «-ancia» turns into «-anza».` : `«${it}»: «-ble» turns into «-bile».` } }),
       ],
     },
     items: `
 @all la own
-? Which of these go with «la» in Italian?
+? Which of these are feminine in Italian?
 = «stazione»
 - «viaggio» ~ It’s «il viaggio», as in «el viaje».
 = «libertà»
-= «ambulanza» ~ With its vowel in front it’s «l’ambulanza», and it’s still feminine.
+= «ambulanza»
 - «momento» ~ It’s «il momento».
 = «città»
-> «-zione» and «-tà» are always feminine, like «-ción» and «-dad». The Spanish article is a good guide.
+> Words in «-zione», «-tà» and «-anza» are feminine, like «-ción», «-dad» and «-ancia». Spanish «la» is a good guide here.
 @wrong heart own
 ? Which pair is off?
 - «verdad» and «verità» ~ That’s right: truth.
@@ -100,7 +100,7 @@ A headline in an Italian paper: «Manifestazione per la libertà».
 > Meanings drift. The Latin behind “claim” was to call out.`,
     make: {
       word: [
-        say('old-start', (r) => { const [cousin, es, key, rest, en] = r.pick(OLD); return { scene: { rows: [['English cousin', cousin], ['Spanish', `«${es}»`], ['Italian', `«__${rest}», ${en}`]] }, ask: 'Which letters are missing? Type two or three.', words: [key], near: [['chi', 'Look at how the English cousin starts. That would come from cl.'], ['pi', 'Look at how the English cousin starts. That would come from pl.'], ['fi', 'Look at how the English cousin starts. That would come from fl.'], ['ll', 'That’s Spanish. Look at the English cousin.'], ['cl', 'The l turned into an i, and then the c needs an h to stay hard.'], ['pl', 'The l turned into an i.'], ['fl', 'The l turned into an i.'], ['ci', 'That would be the sound of “church”. It’s still a k, so it needs an h.']], why: `«${key}${rest}». The English word has ${cousin.slice(0, 2)}, and that gives ${key}.` } }),
+        say('old-start', (r) => { const [cousin, es, key, rest, en] = r.pick(OLD); return { scene: { rows: [['English cousin', cousin], ['Spanish', `«${es}»`], ['Italian', `«__${rest}», ${en}`]] }, ask: 'Which letters are missing? Type two or three.', words: [key], near: [['chi', 'Look at how the English cousin starts. That would come from cl.'], ['pi', 'Look at how the English cousin starts. That would come from pl.'], ['fi', 'Look at how the English cousin starts. That would come from fl.'], ['ll', 'That’s Spanish. Look at the English cousin.'], ...(key === 'chi' ? [['cl', 'The l turned into an i, and then the c needs an h to stay hard.'], ['ci', 'That would be the sound of “church”. It’s still a k, so it needs an h.']] as [string, string][] : [[cousin.slice(0, 2), 'That’s the English. The l turned into an i.'] as [string, string]])], why: `«${key}${rest}». The English word has ${cousin.slice(0, 2)}, and that gives ${key}.` } }),
         say('front', (r) => { const [es, it, en] = r.pick(FRONT), h = es.startsWith('h'); return { scene: { rows: [['Spanish', `«${es}»`], ['It means', en]] }, ask: 'What is it in Italian? Only the front changes.', words: [it], near: [[es, NOT_ES], ...(h ? [[es.slice(1), 'Something stands in place of the h.'], [`f${es}`, 'The f takes the place of the h.']] as [string, string][] : [])], why: h ? `«${it}». Where Spanish has a silent h, Italian still has the f.` : `«${it}». Italian has no trouble starting with s and a consonant.` } }),
       ],
     },
@@ -156,8 +156,8 @@ You walk up to a store. The sign on the door says «chiuso».
 > A few words don’t play along: «nueve» is «nove».`,
     make: {
       word: [
-        say('ue-ie', (r) => { const [es, it, en] = r.pick(VOWELS), one = /[^aeiou]?(ue|ie)[^aeiou][aeiou]/.test(es), ue = es.includes('ue'); return { scene: { rows: [['Spanish', `«${es}»`], ['It means', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, NOT_ES], [es.replace(/ue/, 'uo').replace(/^h/, ''), 'Count the consonants that follow. There are two, so one vowel is enough.'], [es.replace(/ue/, 'o').replace(/^h/, ''), 'Count the consonants that follow. There’s only one, so it’s two vowels.'], [`h${it}`, 'Italian doesn’t write that h.']], why: `«${it}». After the ${ue ? 'ue' : 'ie'} ${one ? 'there’s one consonant, so it’s uo.' : `there are two consonants, so it’s a plain ${ue ? 'o' : 'e'}.`}` } }),
-        say('ch', (r) => { const [es, it, en] = r.pick(NIGHT); return { scene: { rows: [['Spanish', `«${es}»`], ['It means', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, NOT_ES], [it.replace('tt', 't'), 'Nearly. Hold the t: it’s double.'], [`e${it}`, 'The ch is right. Italian drops the e in front too.'], [it.replace('tt', 'cc'), 'The ch turns into another letter.']], why: `«${it}». ${es === 'estrecho' ? 'The e in front goes, and the ch is tt.' : 'Spanish ch, Italian tt.'}` } }),
+        say('ue-ie', (r) => { const [es, it, en] = r.pick(VOWELS), one = /[^aeiou]?(ue|ie)[^aeiou][aeiou]/.test(es), ue = es.includes('ue'); return { scene: { rows: [['Spanish', `«${es}»`], ['It means', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, NOT_ES], [es.replace(/ue/, 'uo').replace(/^h/, ''), 'Count the consonants that follow. There are two, so one vowel is enough.'], [es.replace(/ue/, 'o').replace(/^h/, ''), 'Count the consonants that follow. There’s only one, so it’s two vowels.'], ...(es.startsWith('h') ? [[`h${it}`, 'Italian doesn’t write that h.'] as [string, string]] : [])], why: `«${it}». After the ${ue ? 'ue' : 'ie'} ${one ? 'there’s one consonant, so it’s uo.' : `there are two consonants, so it’s a plain ${ue ? 'o' : 'e'}.`}` } }),
+        say('ch', (r) => { const [es, it, en] = r.pick(NIGHT); return { scene: { rows: [['Spanish', `«${es}»`], ['It means', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, NOT_ES], [it.replace('tt', 't'), 'Nearly. Hold the t: it’s double.'], ...(es.startsWith('es') ? [[`e${it}`, 'The ch is right. Italian drops the e in front too.'] as [string, string]] : []), [it.replace('tt', 'cc'), 'The ch turns into another letter.']], why: `«${it}». ${es === 'estrecho' ? 'The e in front goes, and the ch is tt.' : 'Spanish ch, Italian tt.'}` } }),
       ],
     },
     items: `
@@ -215,7 +215,7 @@ A sign at a farm stand says «Uova fresche».
       word: [say('means', (r) => { const w = r.pick(FALSE); return { scene: { text: [`«${w.line}»`] }, ask: `What does «${w.it}» mean here? Answer in English.`, words: [w.en, ...w.also], near: w.not.map((x) => [x, `That’s not it. ${w.has}`] as const), why: `Here it’s “${w.en}”. ${w.has}` } })],
       all: [['same', (r) => {
         const n = r.int(1, 3), yes = r.shuffle(ALIKE).slice(0, n), no = r.shuffle(FALSE.filter((w) => w.it !== 'tenda' && w.it !== 'aceto')).slice(0, 5 - n)
-        return { ask: 'Which of these mean the same as the Spanish word they look like?', options: [...yes.map((x) => good(`«${x}»`)), ...no.map((w) => opt(`«${w.it}»`, `It’s ${w.en}. ${w.has}`))], why: `You can trust ${listed(yes)}. Most words that look alike do mean the same. The others are the few to watch for.` }
+        return { ask: 'Which of these mean the same as the Spanish word they look like?', options: [...yes.map((x) => good(`«${x}»`)), ...no.map((w) => opt(`«${w.it}»`, `It means “${w.en}”. ${w.has}`))], why: `You can trust ${listed(yes)}. Most words that look alike do mean the same. The others are the few to watch for.` }
       }]],
     },
     items: `

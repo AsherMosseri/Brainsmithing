@@ -13,7 +13,7 @@ const ASK: readonly (readonly [string, string, string, string, readonly string[]
   ['___ ridi?', 'Perché è buffo!', 'Why are you laughing?', 'perché', ['come mai']], ['___ non vieni?', 'Perché devo studiare.', 'Why aren’t you coming?', 'perché', ['come mai']],
   ['___ costa?', 'Tre euro.', 'How much is it?', 'quanto', []], ['___ sorelle hai?', 'Due.', 'How many sisters do you have?', 'quante', []], ['___ fratelli hai?', 'Uno.', 'How many brothers do you have?', 'quanti', []],
   ['___ stai?', 'Bene, grazie.', 'How are you?', 'come', []], ['___ ti chiami?', 'Sara.', 'What’s your name?', 'come', []],
-  ['___ autobus va in centro?', 'Il 64.', 'Which bus goes downtown?', 'quale', ['che', 'quali']],
+  ['___ autobus va in centro?', 'Il 64.', 'Which bus goes downtown?', 'quale', ['che']],
 ]
 const SPANISH: Readonly<Record<string, string>> = { dove: 'donde', quando: 'cuando', chi: 'quien', 'che cosa': 'que', perché: 'por que', quanto: 'cuanto', quanti: 'cuantos', quante: 'cuantas', come: 'como', quale: 'cual' }
 
@@ -72,7 +72,7 @@ export const OUT: Unit = { title: 'Out and about', skills: [
     make: {
       word: [say('word', (r) => {
         const [q, a, en, key, also] = r.pick(ASK), fits = new Set([key, ...also])
-        const near = ([['chi', '«Chi» is who.'], ['che', '«Che» is what.'], ['dove', '«Dove» is where.'], ['quando', '«Quando» is when.'], ['come', '«Come» is how.'], ['quanto', key.startsWith('quant') ? `It has to match: ${key === 'quante' ? '«sorelle» is feminine' : '«fratelli» is masculine'}, and more than one.` : '«Quanto» is how much.'], ['quanti', key === 'quante' ? '«Sorelle» is feminine.' : key === 'quanto' ? 'That’s how many. Here it’s how much.' : '«Quanti» is how many.'], ['quante', key === 'quanti' ? '«Fratelli» is masculine.' : key === 'quanto' ? 'That’s how many. Here it’s how much.' : '«Quante» is how many.'], [SPANISH[key], 'That’s the Spanish.']] as [string, string][]).filter(([x]) => !fits.has(x))
+        const near = ([['chi', '«Chi» is who.'], ['che', '«Che» is what.'], ['dove', '«Dove» is where.'], ['quando', '«Quando» is when.'], ['come', '«Come» is how.'], ['quanto', key.startsWith('quant') ? `It has to match: ${key === 'quante' ? '«sorelle» is feminine' : '«fratelli» is masculine'}, and more than one.` : '«Quanto» is how much.'], ['quanti', key === 'quante' ? '«Sorelle» is feminine.' : key === 'quanto' ? 'That’s how many. Here it’s how much.' : '«Quanti» is how many.'], ['quante', key === 'quanti' ? '«Fratelli» is masculine.' : key === 'quanto' ? 'That’s how many. Here it’s how much.' : '«Quante» is how many.'], ['quali', 'That’s for more than one.'], [SPANISH[key], 'That’s the Spanish.']] as [string, string][]).filter(([x]) => !fits.has(x))
         return { scene: { rows: [['English', en], ['Question', `«${q}»`], ['Answer', `«${a}»`]] }, ask: 'Which question word goes in the gap?', words: [key, ...also], near, why: `«${q.replace('___', key[0].toUpperCase() + key.slice(1))}» ${key === 'chi' ? '«Chi» asks for a person.' : key === 'che cosa' ? '«Cosa» or «che» would do as well.' : key === 'perché' ? 'The answer starts with the same word. There it means “because”.' : /^quant[ie]$/.test(key) ? 'It matches the thing you’re counting.' : `It’s Spanish «${{ dove: 'dónde', quando: 'cuándo', come: 'cómo', quanto: 'cuánto', quale: 'cuál' }[key]}».`}` }
       })],
     },

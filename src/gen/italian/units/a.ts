@@ -174,7 +174,7 @@ You know Spanish, and no Italian yet. In a café you see a door with «bagno» o
 > English does it between words. Say “hot tea”, and listen to the t.
 > If you don’t hold it, people often still understand you from the rest of the sentence.`,
     make: {
-      word: [say('ct', (r) => { const [es, it, en] = r.pick(CT); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, 'That’s the Spanish. Italian doesn’t put a c before a t.'], [it.replace('tt', 't'), 'The c is gone, but the t is held to make up for it.'], [es.replace('ct', 'cht'), 'It’s simpler than that. The c turns into another letter.']], why: `«${it}». The c gave way to the t, so there are two of them.` } })],
+      word: [say('ct', (r) => { const [es, it, en] = r.pick(CT); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, 'That’s the Spanish. Italian doesn’t put a c before a t.'], [it.replace('tt', 't'), 'The c is gone, but the t is held to make up for it.']], why: `«${it}». The c gave way to the t, so there are two of them.` } })],
     },
     items: `
 @predict seven own

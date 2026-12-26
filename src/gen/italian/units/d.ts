@@ -23,7 +23,7 @@ const WHO: readonly (readonly [string, string, number])[] = [['io', 'I', 0], ['t
 const PERSON = ['io', 'tu', 'one person or thing', 'noi', 'voi', 'they, or more than one']
 const people = (r: Rng) => r.pick(WHO.filter(([w]) => w !== 'il treno'))
 /** The other forms of the verb, each with whom it's for. */
-const others = (v: Verb, i: number): [string, string][] => V[v].flatMap((f, n): [string, string][] => (f === V[v][i] ? [] : [[f, `The verb is right. «${f[0].toUpperCase()}${f.slice(1)}» is for ${n === 2 || n === 5 ? PERSON[n] : `«${PERSON[n]}»`}.`]]))
+const others = (v: Verb, i: number): [string, string][] => V[v].flatMap((f, n): [string, string][] => (f === V[v][i] ? [] : [[f, f === 'sono' ? 'The verb is right. «Sono» is for «io», and for they.' : `The verb is right. «${f[0].toUpperCase()}${f.slice(1)}» is for ${n === 2 || n === 5 ? PERSON[n] : `«${PERSON[n]}»`}.`]]))
 const said = (who: string, form: string): string => `${who[0].toUpperCase()}${who.slice(1)} ${form}`
 
 /** What follows, what it means, and which verb it asks for. */
