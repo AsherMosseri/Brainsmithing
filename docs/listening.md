@@ -32,8 +32,8 @@ Each page is a file of its own, fetched when it first opens: Spanish 95 KB (32 c
 | Kind | What it asks | Tries |
 |---|---|---|
 | `which` | Which of three sentences it said | 1 |
-| `means` | What it meant, in English, from four | 1 |
-| `gap` | The missing words of a sentence, one to five of them | 2 |
+| `means` | What it meant, in English, from three or four | 1 |
+| `gap` | The missing words of a sentence, one or more of them | 2 |
 | `type` | All of it, written down | 2 |
 | `point` | What a talk is about, or why someone called | 1 |
 | `first`, `second` | Two details of the same talk | 1 |
