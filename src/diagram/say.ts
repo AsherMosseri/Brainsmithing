@@ -9,7 +9,7 @@ import { dec, show } from '../gen/dec.ts'
 import { frac, showFrac, toDec } from '../gen/frac.ts'
 import { chanceKit, figures, plotKit } from './late.ts'
 import { curveCrossings, meetings, pointsOn } from './plane.ts'
-import type { At, Chart, Circle, Combined, Diagram, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
+import type { At, Chart, Circle, Combined, Diagram, End, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
 
 export const tickValue = (d: NumberLine, at: number) => frac(at * d.tick[0], d.tick[1])
 /** The number written under a tick. */
@@ -69,6 +69,11 @@ function lineWords(l: PlaneLine, d: Grid, shared: readonly At[]): string {
   return `${l.name ? `Line ${l.name}${kind ? `, ${kind},` : ''}` : `A ${kind ? `${kind} ` : ''}straight line`} goes through these grid points: ${through([...two, ...shared, ...more])}.`
 }
 function runWords(r: Run, name: string): string {
+  if (r.smooth) {
+    const turns = (i: number) => (r.at[i][1] - r.at[i - 1][1]) * (r.at[i + 1][1] - r.at[i][1]) < 0, at = (p: At) => `the grid point ${place(p)}`
+    const end = (e: End, p: At, first: boolean) => (e === 'on' ? (first ? `comes in from past the edge, with an arrow, at ${at(p)}` : `goes on past the edge, with an arrow, at ${at(p)}`) : `${first ? 'starts' : 'ends'} at ${e === 'open' ? 'an open' : 'a filled'} circle ${place(p)}`)
+    return `A smooth curve ${[end(r.ends[0], r.at[0], true), ...r.at.slice(1, -1).map((p, i) => `${turns(i + 1) ? 'turns at' : 'goes through'} ${at(p)}`), end(r.ends[1], r.at.at(-1)!, false)].join('; ')}.`
+  }
   const circle = (e: 'dot' | 'open') => (e === 'open' ? 'an open circle' : 'a filled circle'), [first, last] = r.ends
   return `${name} ${[
     first === 'on' ? `comes in from past the edge, with an arrow, in a straight line through the grid point ${place(r.at[0])}` : `starts at ${circle(first)} ${place(r.at[0])}`,

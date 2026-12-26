@@ -29,8 +29,8 @@ export type At = [number, number]
 export interface PlaneLine { a: At; b: At; dash?: true; name?: string }
 /** How a graph's end is drawn: a filled circle, an open one, or an arrow that carries on past the grid. */
 export type End = 'dot' | 'open' | 'on'
-/** A graph in straight pieces, through crossings from left to right. */
-export interface Run { at: At[]; ends: [End, End] }
+/** A graph in straight pieces, through crossings from left to right. A smooth one bends instead, and turns only at the crossings where its points do; its first and last are where it ends, or meets the edge. */
+export interface Run { at: At[]; ends: [End, End]; smooth?: true }
 
 /** A coordinate grid, in squares. A square is worth `worth` on each axis (1 when left out). */
 export interface Grid {
