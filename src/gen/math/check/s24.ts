@@ -2,7 +2,9 @@
 // counted, statements tried in every row. Test code only.
 
 import { near, valueAt } from './algebra.ts'
+import { CHECK_LOGIC } from './logic.ts'
 import { coloring, routing, tracing } from './nets.ts'
+import { CHECK_PROOFS } from './proofs.ts'
 import { calc, frac, tidy, whole, type Checker } from './read.ts'
 import { find } from './see.ts'
 import { cases, every, lines, pickOne, truth, which, type On } from './words.ts'
@@ -155,4 +157,4 @@ const again: Checker = (prompt) => {
   return whole(c)
 }
 
-export const CHECK_S24: Readonly<Record<string, Checker>> = { 'ma.s24.01': sets, 'ma.s24.02': overlap, 'ma.s24.03': tables, 'ma.s24.07': mods, 'ma.s24.09': bases, 'ma.s24.10': euclid, 'ma.s24.12': again, 'ma.s24.13': tracing, 'ma.s24.14': routing, 'ma.s24.15': coloring }
+export const CHECK_S24: Readonly<Record<string, Checker>> = { ...CHECK_LOGIC, ...CHECK_PROOFS, 'ma.s24.01': sets, 'ma.s24.02': overlap, 'ma.s24.03': tables, 'ma.s24.07': mods, 'ma.s24.09': bases, 'ma.s24.10': euclid, 'ma.s24.12': again, 'ma.s24.13': tracing, 'ma.s24.14': routing, 'ma.s24.15': coloring }

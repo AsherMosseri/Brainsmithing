@@ -145,7 +145,7 @@ describe('discrete math, contest problems and judging data', () => {
       for (const t of [p.prompt, ...g.steps(p).map((s) => s.text), ...(a.kind === 'choice' ? a.options.flatMap((o) => [o.text, o.why]) : []), ...(g.slips?.(p) ?? []).map((s) => s.note), ...(g.mistakes?.(p) ?? []).map((s) => s.note)]) {
         if (/\b(he|she|him|her|his|hers)\b|(?<!\d)!|—|\b(simply|obviously|of course|easy|easily)\b/i.test(t)) errs.add(`${g.id}: ${t}`)
         if (/\ba \$?(8|11|18|8\d|8\d\d|8,\d+)\b(?!-)/.test(t)) errs.add(`${g.id}: a or an: ${t}`)
-        if (/(?<![\d/.,\u00a0−×÷+=^] ?)(?<!\d[.,])\b1 (?!is|means|has|was|of|and|to|on|does|follows|follow|fits|from|times|comes|goes|less|plus|starts|stands|makes|−|\+|×|÷|=|in|at|for|the)[a-z]{2,}s\b/.test(t)) errs.add(`${g.id}: one of them: ${t}`)
+        if (/(?<![\d/.,\u00a0−×÷+=^] ?)(?<!\d[.,])\b1 (?!is|means|has|was|of|and|to|on|does|works|follows|follow|fits|from|times|comes|goes|less|plus|starts|stands|makes|−|\+|×|÷|=|in|at|for|the)[a-z]{2,}s\b/.test(t)) errs.add(`${g.id}: one of them: ${t}`)
       }
     }
     expect([...errs].slice(0, 30)).toEqual([])
