@@ -1247,8 +1247,8 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Phase 4:**
 - School calendar sync.
 - School-aligned science, with the other sciences ahead. A first part, a page of 24 lessons each for biology, chemistry and physics, is in the app already (D325). It isn't aligned to a textbook, and earth science isn't in it.
-- AP social-science prep, geography and history.
-- Engineering.
+- AP social-science prep, geography and history. A first part, a page of 24 lessons each for geography and history, is in the app already (D345). Maps to look at, flags, and practice in the exam's own format aren't in it.
+- Engineering. A first part, a page of 24 lessons, is in the app already (D345). It isn't aligned to a course, and statics worked out bar by bar isn't in it.
 - How computers work. A first part, a page of 24 lessons, is in the app already (D299).
 - SAT/PSAT.
 
@@ -1567,3 +1567,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D342: A mental-math trick's page is short steps, one or two examples, then short notes. A lint keeps it that way.
 - D343: A trick's examples are chosen, need the trick, and are still made by its generator.
 - D344: A math skill's idea is set one sentence to a line.
+- D345: Geography, History and Engineering have a page each, on the same kit and outside the daily session. FOLD_VERSION stays 14.
+- D346: The Lessons page has four headings: Geography and History are under The world, and Engineering is with the sciences.
+- D347: A map of districts is read out a row at a time, and these three keep the words of a table whole.
+- D352: Nobody has seen these three on a real phone, and their browser tests were written without being run.

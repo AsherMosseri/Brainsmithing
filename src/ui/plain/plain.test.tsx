@@ -1,4 +1,4 @@
-// The nine pages' screens, drawn. No browser: what can be read off the markup,
+// The twelve pages' screens, drawn. No browser: what can be read off the markup,
 // which is the words, the names of the controls and what's switched on. Typing
 // and pressing are in e2e/lessons.spec.ts.
 
@@ -14,6 +14,9 @@ import { BIOLOGY } from '../../gen/biology/index.ts'
 import { BUSINESS } from '../../gen/business/index.ts'
 import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
+import { ENGINEERING } from '../../gen/engineering/index.ts'
+import { GEOGRAPHY } from '../../gen/geography/index.ts'
+import { HISTORY } from '../../gen/history/index.ts'
 import type { Kind } from '../../gen/plain/kit.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
@@ -31,6 +34,9 @@ import Business from '../business/Business.tsx'
 import Chemistry from '../chemistry/Chemistry.tsx'
 import Computers from '../computers/Computers.tsx'
 import { Ctx } from '../ctx.tsx'
+import Engineering from '../engineering/Engineering.tsx'
+import Geography from '../geography/Geography.tsx'
+import History from '../history/History.tsx'
 import Money from '../money/Money.tsx'
 import Physics from '../physics/Physics.tsx'
 import Skills from '../skills/Skills.tsx'
@@ -55,6 +61,7 @@ const PAGES = [
   { Page: Money, x: plainPage('money', MONEY) }, { Page: Thinking, x: plainPage('thinking', THINKING) }, { Page: Computers, x: plainPage('computers', COMPUTERS) },
   { Page: Biology, x: plainPage('biology', BIOLOGY) }, { Page: Chemistry, x: plainPage('chemistry', CHEMISTRY) }, { Page: Physics, x: plainPage('physics', PHYSICS) },
   { Page: Business, x: plainPage('business', BUSINESS) }, { Page: Skills, x: plainPage('skills', SKILLS) }, { Page: Speaking, x: plainPage('speaking', SPEAKING) },
+  { Page: Geography, x: plainPage('geography', GEOGRAPHY) }, { Page: History, x: plainPage('history', HISTORY) }, { Page: Engineering, x: plainPage('engineering', ENGINEERING) },
 ]
 const LOUD = /streak|\blevel (up|\d)|great job|well done|awesome|—/i
 

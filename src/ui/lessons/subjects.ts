@@ -25,10 +25,17 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
     ],
   },
   {
-    title: 'Science', of: [
+    title: 'The world', of: [
+      { screen: 'geography', name: 'Geography', line: 'Why people, borders, cities and rain are where they are.' },
+      { screen: 'history', name: 'History', line: 'Chains of cause, from the first farms to the web.' },
+    ],
+  },
+  {
+    title: 'Science and engineering', of: [
       { screen: 'biology', name: 'Biology', line: 'Why living things are as they are: cells, genes and you.' },
       { screen: 'chemistry', name: 'Chemistry', line: 'What things are made of, why they react, and how soap works.' },
       { screen: 'physics', name: 'Physics', line: 'Why things move, float, heat up, ring and light up.' },
+      { screen: 'engineering', name: 'Engineering', line: 'Pick, measure, build and test, and why things break.' },
     ],
   },
 ]

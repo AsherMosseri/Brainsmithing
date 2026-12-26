@@ -1,6 +1,6 @@
 # The lesson pages
 
-Eleven subjects have a page of their own: Java (`docs/java.md`), Spanish (`docs/spanish.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Business (`docs/business.md`), Everyday skills (`docs/skills.md`), Speaking and people (`docs/speaking.md`), Clear thinking (`docs/thinking.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`) and Physics (`docs/physics.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has three headings (Languages and computers, Everyday life with five, Science), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did.
+Fourteen subjects have a page of their own: Java (`docs/java.md`), Spanish (`docs/spanish.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Business (`docs/business.md`), Everyday skills (`docs/skills.md`), Speaking and people (`docs/speaking.md`), Clear thinking (`docs/thinking.md`), Geography (`docs/geography.md`), History (`docs/history.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`), Physics (`docs/physics.md`) and Engineering (`docs/engineering.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is on Today under "If you'd like more". The list has four headings (Languages and computers, Everyday life with five, The world with Geography and History, Science and engineering), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did.
 
 None of them touches the day's session. No plan reads their cards, no setting turns them on, nothing is locked, and nothing counts days or points.
 
@@ -13,13 +13,13 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `src/ui/lessons/Lessons.tsx`, `Question.tsx` | The page and the screen around a question |
 | `src/ui/lessons/Door.tsx` | Fetches a page the first time it opens |
 | `src/ui/lessons/List.tsx`, `subjects.ts`, `titles.ts` | The Lessons page, its headings with a line for each subject, and every lesson's name |
-| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the nine plain subjects, all but Java and Spanish, share: how a question is written, made, judged and drawn |
-| `src/ui/plain/lines.ts` | A tree, letters of DNA and equations, in words for a screen reader |
-| `src/gen/plain/subjects.ts` | The little the main file knows of those nine: names, prefixes, versions |
+| `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the twelve plain subjects, all but Java and Spanish, share: how a question is written, made, judged and drawn |
+| `src/ui/plain/lines.ts` | A tree, letters of DNA, equations and a map of districts, in words for a screen reader |
+| `src/gen/plain/subjects.ts` | The little the main file knows of those twelve: names, prefixes, versions |
 | `data/lessons/*.json` | What each fact rests on, with the page it was read on. The app doesn't ship it |
 | `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
 
-The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects, 1.2 (0.5) for the sciences, and 1.5 (0.5) for Business, Everyday skills, and Speaking and people. Money is 103 KB (36 compressed), Clear thinking 136 (50), How computers work 98 (36), Biology 139 (50), Chemistry 122 (44), Physics 121 (41), Business 143 (53), Everyday skills 137 (51), and Speaking and people 135 (47), with 20 (8) they share, and the list is 13 (6). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
+The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects, 1.2 (0.5) for the sciences, 1.5 (0.5) for Business, Everyday skills, and Speaking and people, and 1.7 (0.6) for Geography, History and Engineering. Money is 103 KB (36 compressed), Clear thinking 136 (50), How computers work 98 (36), Biology 139 (50), Chemistry 122 (44), Physics 121 (41), Business 143 (53), Everyday skills 137 (51), Speaking and people 136 (48), Geography 126 (48), History 115 (45), and Engineering 133 (50), with 21 (8) they share, and the list is 15 (7). Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
 
 ## The kinds of question in the plain subjects
 
@@ -70,6 +70,16 @@ Business (`biz.`), Everyday skills (`life.do.`), and Speaking and people (`life.
 - **Only a file's name** may break in the middle of a word, at 320 px.
 
 A table of two columns whose first row is really a heading ("Food | Inside, on the thermometer") is drawn and read as any other row, as in Money. The kit has no way to say it's a heading.
+
+## What Geography, History and Engineering draw
+
+Geography (`geo.`), History (`hist.`) and Engineering (`eng.`) are words and tables too, drawn as in the three subjects about people: a table of countries, dated events with the year first, the parts of a frame in words. Three things are more than that:
+
+- **A map of districts** (`geo.districts`) is lines of letters, a P or a Q for each voter. A screen reader is told each row by its number, "Row 1: P, P, Q", so a column can be found by counting. It says nothing about who wins.
+- **A bar chart** of a country's ages (`geo.pyramid`), and **a line graph** of a year's temperatures (`geo.climate`) or of an arm that's told to turn (`eng.feedback`).
+- **A table of two columns with nothing in its first cell** has heads, like a wider one.
+
+A map to look at, or a drawing with arrows for forces, isn't in the kit. The lesson says it in words.
 
 ## How a question is written
 

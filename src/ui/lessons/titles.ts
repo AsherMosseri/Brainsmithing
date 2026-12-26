@@ -325,4 +325,76 @@ tone|Tone in a text, and group chats
 readers|One message, three readers
 kind|Kind, small and specific
 mistakes|What a mistake can teach you`),
+  geography: read('geo.', `projection|What a flat map gets wrong
+scale|Scale
+longitude|Latitude, longitude and the time
+density|Three ways to be crowded
+growth|Growing and doubling
+pyramid|Reading a country by its ages
+transition|From many births to few
+move|Why people move
+spread|How things spread
+language|Families of languages
+religion|Religions on the map
+borders|Countries, nations and lines
+districts|Drawing the districts
+places|Why a town is where it is
+farm|What’s farmed where
+green-revolution|The Green Revolution
+city-size|How big cities get
+city-shape|How a city is laid out
+supply-chain|How a thing gets to you
+trade|Why places trade
+development|Measuring how a country is doing
+climate|Why it rains where it does
+rivers|Rivers and water
+plates|Plates, quakes and volcanoes`),
+  history: read('hist.', `source|Who made it, and why?
+check|One source against another
+causes|More than one cause
+time|Centuries, and no year 0
+farming|Why people stayed put
+writing|Writing began with counting
+roads|Goods went farther than people
+plague|After the plague
+printing|When copies got cheap
+oceans|What crossed the oceans
+tools|New tools, new facts
+revolutions|Three revolutions, one idea
+constitution|Who can stop whom?
+abolition|Ending slavery, and after
+votes|Votes for women
+factories|Why factories, and why there
+railways|How trains changed noon
+empires|Empires, and how they end
+wars|How one war led to another
+depression|How a slump feeds itself
+cold-war|A war both sides avoided
+civil-rights|Courts, crowds and laws
+computers|From punched cards to the web
+long-life|Why people live longer`),
+  engineering: read('eng.', `problem|Say the problem first
+choose|A table for choosing
+prototype|A prototype is a question
+test|Tests that could fail
+measure|Precise isn’t the same as right
+caliper|Reading calipers
+fit|Tolerance and fit
+drawing|Drawings nobody can misread
+material|Strong, stiff, tough, light
+beam|Deep beams bend less
+frame|Triangles and the way down
+load|How much more than enough
+crack|Tired metal
+wear|Buckling, rust and wear
+join|Bolts and glue
+print|3D prints that don’t snap
+drive|Fitting a motor to a job
+motion|From turning to straight
+feedback|Look, compare, correct
+wire|Wires, plugs and fuses
+reliable|Chains, spares and checklists
+weight|Weight and balance
+cost|Making one or a thousand
+honest|When something isn’t right`),
 } as const

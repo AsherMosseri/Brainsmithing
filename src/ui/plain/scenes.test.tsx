@@ -1,5 +1,5 @@
-// The scenes of the sciences, and of Business, Everyday skills, and Speaking and
-// people, as a phone draws them. No browser: the markup, the lengths that have to
+// The scenes of the sciences, of the subjects about people, and of Geography,
+// History and Engineering, as a phone draws them. No browser: the markup, the lengths that have to
 // fit in 262 px (a 320 px phone less its margins and the box's own), and where a
 // chart puts its words.
 
@@ -12,6 +12,9 @@ import { drawn, LIFE, prune, tips, type Tree } from '../../gen/biology/kit.ts'
 import { BUSINESS } from '../../gen/business/index.ts'
 import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
+import { ENGINEERING } from '../../gen/engineering/index.ts'
+import { GEOGRAPHY } from '../../gen/geography/index.ts'
+import { HISTORY } from '../../gen/history/index.ts'
 import { MONEY } from '../../gen/money/index.ts'
 import { PHYSICS } from '../../gen/physics/index.ts'
 import type { Scene } from '../../gen/plain/kit.ts'
@@ -19,7 +22,7 @@ import { kindsOf, type Bank } from '../../gen/plain/problem.ts'
 import { SKILLS } from '../../gen/skills/index.ts'
 import { SPEAKING } from '../../gen/speaking/index.ts'
 import { THINKING } from '../../gen/thinking/index.ts'
-import { held, linedUp, lineSaid, treeSaid } from './lines.ts'
+import { held, linedUp, lineSaid, mapSaid, treeSaid } from './lines.ts'
 import { SceneView } from './Scene.tsx'
 
 const TIMES = 40
@@ -28,7 +31,7 @@ const scenes = (bank: Bank): { of: string; scene: Scene }[] => bank.skills.flatM
   { of: s.id, scene: s.example.scene },
   ...kindsOf(s).flatMap((k) => Array.from({ length: s.bank[k]!.length * TIMES }, (_, i) => ({ of: s.id, scene: bank.problem(s.id, k, i).scene }))),
 ])
-const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
+const SCIENCE = [BIOLOGY, CHEMISTRY, PHYSICS].flatMap(scenes), PEOPLE = [BUSINESS, SKILLS, SPEAKING].flatMap(scenes), WORLD = [GEOGRAPHY, HISTORY, ENGINEERING].flatMap(scenes), OLDER = [MONEY, THINKING, COMPUTERS].flatMap(scenes)
 const draw = (x: { of: string; scene: Scene }) => renderToStaticMarkup(<SceneView {...x} label="It" />)
 /** 15.2 px letters, 0.6 of that wide in a fixed-width face, a hair more in some. */
 const ACROSS = Math.floor(262 / (15.2 * 0.62))
@@ -97,10 +100,24 @@ describe('a table', () => {
   })
 })
 
+describe('a map of districts', () => {
+  it('is said a row at a time, by its number, and shown as it stands', () => {
+    expect(mapSaid(['P P Q', 'Q P Q'])).toEqual(['Row 1: P, P, Q.', 'Row 2: Q, P, Q.'])
+    const maps = WORLD.filter((x) => x.scene.code)
+    expect(maps.length).toBeGreaterThan(50); expect(new Set(maps.map((x) => x.of))).toEqual(new Set(['geo.districts']))
+    for (const x of maps) {
+      const code = x.scene.code!, wide = code[0].length
+      for (const l of code) { expect(l).toMatch(/^[PQ]( [PQ])+$/); expect(l).toHaveLength(wide) }
+      expect(wide).toBeLessThanOrEqual(ACROSS)
+      expect(draw(x)).toContain(`<pre class="pn-pre">${code.map((l, i) => `<span class="pn-line"><span aria-hidden="true">${l}</span><span class="visually-hidden">${mapSaid(code)[i]}</span></span>`).join('')}</pre>`)
+    }
+  })
+})
+
 describe('a chart', () => {
-  it('has every word inside it at a phone’s width, none on another, and says what it shows', () => {
-    const charts = SCIENCE.filter((x) => x.scene.chart)
-    expect(charts.length).toBeGreaterThan(20)
+  it.each([['the sciences', SCIENCE, 20], ['Geography and Engineering', WORLD, 20]] as const)('in %s has every word inside it at a phone’s width, none on another, and says what it shows', (_, from, many) => {
+    const charts = from.filter((x) => x.scene.chart)
+    expect(charts.length).toBeGreaterThan(many)
     for (const x of charts) {
       const p = picture(x.scene.chart!), boxes = p.marks.flatMap((m) => (m.t === 'text' ? [{ ...textBox(m), text: m.text }] : []))
       expect(p.w).toBeLessThanOrEqual(WIDTH); expect(p.h).toBeGreaterThan(140); expect(boxes.length).toBeGreaterThan(4)
@@ -108,26 +125,27 @@ describe('a chart', () => {
         expect(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= p.w && b.y1 <= p.h, `“${b.text}” is outside`).toBe(true)
         for (const a of boxes.slice(0, i)) expect(overlap(a, b), `“${a.text}” and “${b.text}” touch`).toBe(false)
       }
-      expect(draw(x)).toMatch(/<div class="figure"><svg class="diagram"[^>]*role="img" aria-label="A line graph: /)
+      expect(draw(x)).toMatch(/<div class="figure"><svg class="diagram"[^>]*role="img" aria-label="A (line graph|bar chart): /)
     }
   })
 })
 
-describe('Business, Everyday skills, and Speaking and people', () => {
-  const tables = PEOPLE.flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: draw({ of, scene }) }] : []))
+describe('the subjects about people, and Geography, History and Engineering', () => {
+  const tables = [...PEOPLE, ...WORLD].flatMap(({ of, scene }) => (scene.rows ? [{ of, rows: scene.rows, html: draw({ of, scene }) }] : []))
   const longest = (cells: readonly string[]) => Math.max(...cells.flatMap((c) => c.split(/[\s-]+/)).map((w) => w.length))
   /** The markup's rows, each cell as its tag, what it says of itself, and its words. */
   const read = (html: string) => html.split('<tr>').slice(1).map((r) => [...r.matchAll(/<(th|td)([^>]*)>(.*?)<\/\1>/g)].map((m) => ({ tag: m[1] + m[2], says: m[3].replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>') })))
-  it('are words and tables, with nothing else to draw', () => {
-    expect(tables.length).toBeGreaterThan(1000)
-    for (const { of, scene } of PEOPLE) { expect(scene.code ?? scene.chart, of).toBeUndefined(); for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
+  it('have no word in what’s told that’s wider than a phone, and those about people nothing to draw', () => {
+    expect(tables.length).toBeGreaterThan(3000)
+    for (const { of, scene } of PEOPLE) expect(scene.code ?? scene.chart, of).toBeUndefined()
+    for (const { of, scene } of [...PEOPLE, ...WORLD]) { for (const t of scene.text ?? []) expect(longest([t]), `${of}: ${t}`).toBeLessThanOrEqual(24) }
   })
   it('show a receipt, a message or a timetable whole and in order, with a name on every row and a head on every column', () => {
     for (const { of, rows, html } of tables) {
       expect(html, of).toMatch(/^(<p.*<\/p>)?<table class="pn-rows( pn-headed pn-whole)?" aria-label="It">/s)
       const cells = read(html), headed = html.includes('<thead>'), wide = Math.max(...rows.map((r) => r.length))
       expect(cells.map((r) => r.map((c) => c.says)), of).toEqual(rows)
-      expect(headed, of).toBe(wide > 2)
+      expect(headed, of).toBe(wide > 2 || rows[0][0] === '')
       cells.forEach((r, i) => {
         if (headed && i === 0) for (const c of r) expect(c.tag, of).toBe(c.says ? 'th scope="col"' : 'td')
         // One line right across: "Nobody uses any water".

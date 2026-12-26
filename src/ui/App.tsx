@@ -14,7 +14,7 @@ import { arrive } from './focus.ts'
 import { Game24Screen } from './Game24.tsx'
 import { GamesScreen } from './GamesScreen.tsx'
 import { Home } from './Home.tsx'
-import { BiologyScreen, BusinessScreen, ChemistryScreen, ComputersScreen, JavaScreen, LessonsScreen, MoneyScreen, PhysicsScreen, SkillsScreen, SpanishScreen, SpeakingScreen, ThinkingScreen } from './lessons/Door.tsx'
+import { BiologyScreen, BusinessScreen, ChemistryScreen, ComputersScreen, EngineeringScreen, GeographyScreen, HistoryScreen, JavaScreen, LessonsScreen, MoneyScreen, PhysicsScreen, SkillsScreen, SpanishScreen, SpeakingScreen, ThinkingScreen } from './lessons/Door.tsx'
 import { SessionScreen } from './Session.tsx'
 import { SettingsScreen } from './Settings.tsx'
 import { SprintScreen } from './Sprint.tsx'
@@ -56,7 +56,7 @@ export default function App() {
   )
 }
 
-const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', lessons: 'Lessons – Brainsmithing', java: 'Java – Brainsmithing', spanish: 'Spanish – Brainsmithing', money: 'Money – Brainsmithing', thinking: 'Clear thinking – Brainsmithing', computers: 'How computers work – Brainsmithing', biology: 'Biology – Brainsmithing', chemistry: 'Chemistry – Brainsmithing', physics: 'Physics – Brainsmithing', business: 'Business – Brainsmithing', skills: 'Everyday skills – Brainsmithing', speaking: 'Speaking and people – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing', write: 'Write something – Brainsmithing', mine: 'My writing – Brainsmithing' }
+const TITLES: Record<Screen, string> = { home: 'Brainsmithing', session: 'Session – Brainsmithing', stats: 'Stats – Brainsmithing', settings: 'Settings – Brainsmithing', about: 'About – Brainsmithing', coach: 'Coach – Brainsmithing', sprint: 'Sprint – Brainsmithing', game24: '24 game – Brainsmithing', games: 'Games and puzzles – Brainsmithing', lessons: 'Lessons – Brainsmithing', java: 'Java – Brainsmithing', spanish: 'Spanish – Brainsmithing', money: 'Money – Brainsmithing', thinking: 'Clear thinking – Brainsmithing', computers: 'How computers work – Brainsmithing', biology: 'Biology – Brainsmithing', chemistry: 'Chemistry – Brainsmithing', physics: 'Physics – Brainsmithing', business: 'Business – Brainsmithing', skills: 'Everyday skills – Brainsmithing', speaking: 'Speaking and people – Brainsmithing', geography: 'Geography – Brainsmithing', history: 'History – Brainsmithing', engineering: 'Engineering – Brainsmithing', words: 'Your words – Brainsmithing', read: 'A longer read – Brainsmithing', write: 'Write something – Brainsmithing', mine: 'My writing – Brainsmithing' }
 
 function Screens() {
   const screen = useScreen(router)
@@ -87,6 +87,9 @@ function Screens() {
     case 'business': return <BusinessScreen />
     case 'skills': return <SkillsScreen />
     case 'speaking': return <SpeakingScreen />
+    case 'geography': return <GeographyScreen />
+    case 'history': return <HistoryScreen />
+    case 'engineering': return <EngineeringScreen />
     case 'words': return <WordsScreen />
     case 'read': return <LongerScreen />
     case 'write': return <WriteScreen />

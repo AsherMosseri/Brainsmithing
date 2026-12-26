@@ -1103,3 +1103,21 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **343. A trick's examples need the trick.** They used to be a random problem from the easiest tier. Now each is named in `content/mental/*.json` with its tier, and at least one comes from a harder tier. The trick's own generator still makes it, from a seed kept beside it, so the working is the app's. `scripts/trick-examples.ts` finds the seeds, and a test fails if a generator change moves one. The problem served with the page is still drawn and logged as before; it just isn't shown.
 
 **344. A math skill's idea is set one sentence to a line.** Those were already 65 words or fewer, so the words stay and only the setting changes.
+
+## Geography, History, Engineering
+
+**345. The three are pages like Money's, 24 skills each, on the same kit.** Nothing in the daily session reads them, and nothing in the engine changed. Their cards come back at 0.85, as Money's do, since `geo.`, `hist.` and `eng.` aren't on the list of skills at 0.90. So FOLD_VERSION stays 14. Engineering would suit 0.90 as Physics does, but that's a change to the engine, and an extra review now and then is all it would add.
+
+**346. The Lessons page has four headings.** Geography and History are under "The world", and Engineering joins the sciences under "Science and engineering". Under Everyday life they'd have made a list of seven. "People and places" says less about History than "The world" does. Nothing folds away, as before.
+
+**347. A map of districts is read out a row at a time.** It was one block of letters, so a screen reader ran five rows into one, and which votes were in a column couldn't be told. Now each row says its number and its letters, and nothing about who wins. These three also keep a table's words whole, by the rule in 340. The other subjects are drawn as they were.
+
+**348. In Geography, places in made questions are made up, and real counts say their year.** Those counts are listed in `docs/geography.md` with where to look again. Religions are told as where people live, with no ranking and nothing on who's right. No border that's being fought over is in it, and the parties in a district map are P and Q.
+
+**349. History asks for no date by heart, no question asks for a number of dead, and none is about the Holocaust.** Slavery, conquest and genocide are said straight, and the Holocaust is told as fact in the lesson on the world wars. A test holds that no question is about it. Nothing after 2010, no party politics, and a quotation only where it's real.
+
+**350. Engineering's famous failures are real, with two pages or more each.** Tacoma Narrows is flutter. Challenger is told as a decision, and its one question is about who had been told. Where sources differ on a number, the lesson says less: "more than 100", "near the corner of an opening".
+
+**351. About credits the World Bank.** Its figures on countries are CC BY 4.0, which asks for a credit. The rest were read to check facts, and none of their text is in the app.
+
+**352. What hasn't been seen.** Nobody has looked at the three on a real phone or heard them with a real screen reader, and their browser tests were written without being run. How they fit is worked out from the markup and from measured lengths (`src/ui/plain/scenes.test.tsx`).

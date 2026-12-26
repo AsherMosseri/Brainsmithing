@@ -4,26 +4,26 @@
 import { DiagramView } from '../../diagram/Diagram.tsx'
 import type { Scene } from '../../gen/plain/kit.ts'
 import { coded } from './coded.tsx'
-import { held, linedUp, lineSaid, treeSaid } from './lines.ts'
+import { held, linedUp, lineSaid, mapSaid, treeSaid } from './lines.ts'
 
-/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. Business, Everyday skills, and Speaking and people keep the words of a wide table whole. */
+/** `label` names the table for a screen reader. A science lesson (`of` is its skill) has drawings and formulas among its lines, and long words in its tables. The subjects about people, and Geography, History and Engineering, keep the words of a wide table whole, and Geography's lines are maps of districts. */
 export function SceneView({ scene, label, of }: { scene: Scene; label: string; of: string }) {
-  const { text, rows, code, chart } = scene, science = of.startsWith('sci.'), people = /^(biz|life)\./.test(of)
+  const { text, rows, code, chart } = scene, science = of.startsWith('sci.'), whole = /^(biz|life|geo|hist|eng)\./.test(of)
   return (
     <>
       {text?.map((x) => <p key={x} className="pn-text">{coded(x)}</p>)}
-      {rows && <Rows rows={rows} label={label} as={science ? ' pn-snug' : people ? ' pn-whole' : ''} />}
-      {code && (science ? <Lines code={code} /> : <pre className="pn-pre">{code.join('\n')}</pre>)}
+      {rows && <Rows rows={rows} label={label} as={science ? ' pn-snug' : whole ? ' pn-whole' : ''} />}
+      {code && (science ? <Lines code={code} /> : of.startsWith('geo.') ? <Lines code={code} says={mapSaid(code)} /> : <pre className="pn-pre">{code.join('\n')}</pre>)}
       {chart && <div className="figure"><DiagramView diagram={chart} /></div>}
     </>
   )
 }
 /** A tree is one picture. Letters and equations are read out in words, and an equation too long for a line goes on under itself. */
-function Lines({ code }: { code: readonly string[] }) {
+function Lines({ code, says = code.map(lineSaid) }: { code: readonly string[]; says?: readonly string[] }) {
   if (code.some((l) => l.includes('┤'))) return <pre className="pn-pre pn-set pn-tree" role="img" aria-label={treeSaid(code)}>{code.join('\n')}</pre>
   return (
     <pre className={linedUp(code) ? 'pn-pre pn-set' : 'pn-pre'}>
-      {code.map((l, i) => { const said = lineSaid(l); return <span key={i} className="pn-line">{said === l ? l : <><span aria-hidden="true">{held(l)}</span><span className="visually-hidden">{said}</span></>}</span> })}
+      {code.map((l, i) => { const said = says[i]; return <span key={i} className="pn-line">{said === l ? l : <><span aria-hidden="true">{held(l)}</span><span className="visually-hidden">{said}</span></>}</span> })}
     </pre>
   )
 }

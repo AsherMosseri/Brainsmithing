@@ -16,7 +16,7 @@
 
 A `word` is as the app shows it when it's met: `word`, `pos` ("verb", "noun", "adjective"), `say`, `meaning` (its first sense) and `example` (its first). A `question` is a trivia fact: `subject` ("Trivia"), `prompt`, 2 to 4 `choices`, `answer` (the right one's place, from 0) and `why`.
 
-It's about 39 KB (12 compressed), and never over 48.
+It's about 40 KB (12 compressed), and never over 48.
 
 ## How the days go
 

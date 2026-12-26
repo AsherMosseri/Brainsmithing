@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { headingOf, scan } from './helpers'
-import { EARLIER, give, giveRight, PEOPLE, questionOf, SCIENCE, sittingOf, SUBJECTS, wrongTo, type Subject } from './lessons-answers'
+import { EARLIER, give, giveRight, PEOPLE, questionOf, SCIENCE, sittingOf, SUBJECTS, WORLD, wrongTo, type Subject } from './lessons-answers'
 
 // The Lessons page, and the plain subjects, Money and the rest, opened
 // from it: a lesson started at phone size with a wrong answer and right ones,
@@ -13,7 +13,7 @@ const check = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
 const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
 /** The list, in its order. */
-const NAMES = ['Java', 'Spanish', 'How computers work', 'Money', 'Business', 'Everyday skills', 'Speaking and people', 'Clear thinking', 'Biology', 'Chemistry', 'Physics']
+const NAMES = ['Java', 'Spanish', 'How computers work', 'Money', 'Business', 'Everyday skills', 'Speaking and people', 'Clear thinking', 'Geography', 'History', 'Biology', 'Chemistry', 'Physics', 'Engineering']
 const subject = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 async function open(page: Page, x: Subject) {
@@ -31,6 +31,7 @@ async function begin(page: Page, x: Subject) {
 }
 
 test('not there on the first day, by address either', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.goto('/')
   await expect(page.locator('.plan-line')).toBeVisible()
   await expect(lessons(page)).toHaveCount(0)
@@ -44,13 +45,14 @@ test('not there on the first day, by address either', async ({ page }) => {
 test.describe('at phone size', () => {
   test.use({ viewport: { width: 375, height: 667 }, hasTouch: true })
 
-  test('Lessons lists the eleven under three headings, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
+  test('Lessons lists the fourteen under four headings, each with what’s next, and opens each; Today has one way in', async ({ page }) => {
+    test.setTimeout(90_000)
     await afterASession(page, MONDAY(17))
     await expect(subject(page, 'Java')).toHaveCount(0)
     await expect(subject(page, 'Spanish')).toHaveCount(0)
     await lessons(page).click()
     await expect(page.locator('.jv-subject')).toHaveText(NAMES)
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Languages and computers', 'Everyday life', 'Science'])
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Languages and computers', 'Everyday life', 'The world', 'Science and engineering'])
     for (const [screen, title] of [['java', 'Making a variable'], ['spanish', 'Hablo, comes, vive'], ...SUBJECTS.map((x) => [x.screen, x.bank.skills[0].title])]) await expect(page.locator(`#ls-${screen}-up`)).toHaveText(`Next: ${title}`)
     for (const name of NAMES) {
       await subject(page, name).click()
@@ -113,8 +115,8 @@ test.describe('at phone size', () => {
   }
 })
 
-test('all nine open with no network, judge an answer there, and carry on after a reload', async ({ page, context }) => {
-  test.setTimeout(360_000)
+test('all twelve open with no network, judge an answer there, and carry on after a reload', async ({ page, context }) => {
+  test.setTimeout(480_000)
   await page.goto('/')
   await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state)).toBe('activated')
   await page.reload()
@@ -198,7 +200,7 @@ for (const c of [
       }
       expect(seen.size).toBeGreaterThanOrEqual(6)
     })
-    for (const x of [...SCIENCE, ...PEOPLE]) test(`${x.name}: a lesson starts, and what it draws fits and passes axe`, async ({ page }) => {
+    for (const x of [...SCIENCE, ...PEOPLE, ...WORLD]) test(`${x.name}: a lesson starts, and what it draws fits and passes axe`, async ({ page }) => {
       test.setTimeout(180_000)
       const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }
       await afterASession(page, MONDAY(17))
