@@ -1,0 +1,380 @@
+{
+  "about": "What each fact in src/gen/italian rests on, in our own words, with the page it was read on. Questions name facts by these ids. Not part of the app, and nothing is copied from these pages. “own” in the lessons is everyday Italian, Spanish and arithmetic.",
+  "read": "2026-12-26",
+  "facts": {
+    "c-g": {
+      "says": "C and g are hard before a, o and u and soft before e and i. An h (ch, gh) keeps them hard before e and i. An i (ci, gi) softens them before a, o and u, and isn’t heard there itself.",
+      "pages": [
+        "https://www.treccani.it/magazine/atlante/lingua-italiana/speciali/i-perche-dell-italiano/16_celata.html"
+      ]
+    },
+    "digraphs": {
+      "says": "Ch and gh are the hard sounds; ci and gi the soft ones; sc before e or i is the sound of “she”; gn is one palatal n; gl before i is one palatal l. In a few words, like glicine, g and l stay apart.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/digramma_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "long-sounds": {
+      "says": "Gn, gl before i, and soft sc are always long between vowels, though they aren’t written double.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/lettere-doppie_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "lj": {
+      "says": "Latin l before a glide turned into the sound of gli in Italian: folia, foglia; familia, famiglia. In Spanish the same sound turned into the j of ajo and hijo.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/fonetica-storica_(Enciclopedia-dell'Italiano)/",
+        "https://www.staff.ncl.ac.uk/i.e.mackenzie/consr.htm"
+      ]
+    },
+    "doubles": {
+      "says": "Double consonants are longer and can make another word: caro and carro, pala and palla, note and notte. In Spanish double letters are mostly spelling, except rr. Speakers in the north tend to shorten them.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/lettere-doppie_(Enciclopedia-dell'Italiano)/",
+        "https://www.treccani.it/enciclopedia/lingue-romanze-e-italiano_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "ct": {
+      "says": "Latin ct and pt turned into tt in Italian: factum, fatto; octo, otto; ruptum, rotto. In Spanish ct often turned into ch.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/fonetica-storica_(Enciclopedia-dell'Italiano)/",
+        "https://www.staff.ncl.ac.uk/i.e.mackenzie/consr.htm"
+      ]
+    },
+    "accents": {
+      "says": "An accent has to be written on the last vowel of a word of two syllables or more when the beat is there, days and ventitré included. A few one-syllable words have one to tell them from a twin: è, sì, là, né, dà, tè.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/polisillabi-ossitoni-accento-grafico-sui-prontuario_(Enciclopedia-dell'Italiano)/",
+        "https://accademiadellacrusca.it/it/consulenza/guida-alluso-di-accenti-e-apostrofi-nellitaliano/100"
+      ]
+    },
+    "stress": {
+      "says": "The beat is on the last, next-to-last or third-from-last syllable. Where it isn’t on the last, it’s generally not marked, unless two words could be mixed up.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/accento-fonico-prontuario_(Enciclopedia-dell'Italiano)/",
+        "https://www.treccani.it/enciclopedia/accentazione-sdrucciola_(La-grammatica-italiana)/"
+      ]
+    },
+    "ancora": {
+      "says": "Ancora with the beat on the o is again or still; with the beat on the first a it’s an anchor. It can be written in to tell them apart, but in general a mark that isn’t on the last vowel is optional.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/ancora-o-ancora_(La-grammatica-italiana)/",
+        "https://www.treccani.it/enciclopedia/accentazione-sdrucciola_(La-grammatica-italiana)/"
+      ]
+    },
+    "endings": {
+      "says": "Italian -zione answers Spanish -ción, and -tà answers -dad: informazione, información; università, universidad.",
+      "pages": [
+        "https://www.lancaster.ac.uk/staff/letchfoa/comparison/comparison2"
+      ]
+    },
+    "f-h": {
+      "says": "Latin f at the start of a word was mostly lost before a vowel in Spanish and is written h: farina, harina; filium, hijo; ferrum, hierro. Italian kept it.",
+      "pages": [
+        "https://www.staff.ncl.ac.uk/i.e.mackenzie/consr.htm",
+        "https://www.lancaster.ac.uk/staff/letchfoa/comparison/comparison2"
+      ]
+    },
+    "cluster-l": {
+      "says": "Latin cl, pl and fl turned into chi, pi and fi in Italian (chiave, piangere, fiore) and often into ll in Spanish (llave, llano, llama), though some words, like flor, kept them.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/fonetica-storica_(Enciclopedia-dell'Italiano)/",
+        "https://www.staff.ncl.ac.uk/i.e.mackenzie/consr.htm"
+      ]
+    },
+    "s-plus": {
+      "says": "Spanish puts an e before s and a consonant at the start of a word: estar, esperar. Italian doesn’t: scrivere, speciale, studente.",
+      "pages": [
+        "https://www.staff.ncl.ac.uk/i.e.mackenzie/consr.htm",
+        "https://www.lancaster.ac.uk/staff/letchfoa/comparison/comparison2"
+      ]
+    },
+    "ue-ie": {
+      "says": "Latin short stressed o and e turned into uo and ie in Italian only where the syllable is open: buono, piede, but otto, tempo. Nove and bene are among the exceptions. Spanish has ue and ie in both.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/fonetica-storica_(Enciclopedia-dell'Italiano)/",
+        "https://www.lancaster.ac.uk/staff/letchfoa/comparison/comparison2"
+      ]
+    },
+    "false": {
+      "says": "Lists of Spanish and Italian words that look alike: burro, aceto, spalla, caldo, imbarazzata, largo, officina, gamba, tovaglia, osso, salire, subire, seta, vaso, tenda, topo, guardare.",
+      "pages": [
+        "https://www.unicas.it/media/4sofnljd/spagnolo-los-falsos-amigos.pdf",
+        "https://www.lancaster.ac.uk/staff/letchfoa/comparison/comparison4"
+      ]
+    },
+    "burro": {
+      "says": "Burro is butter in Italian and a donkey in Spanish.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/burro/",
+        "https://dle.rae.es/burro"
+      ]
+    },
+    "salire": {
+      "says": "Salire is to go up in Italian, stairs, a hill or onto a train. Spanish salir is to go from inside to outside.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/salire/",
+        "https://dle.rae.es/salir"
+      ]
+    },
+    "guardare": {
+      "says": "Guardare is to turn your eyes to something and look at it.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/guardare/"
+      ]
+    },
+    "spalla": {
+      "says": "Spalla is the shoulder. The plural, spalle, can be the back.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/spalla/"
+      ]
+    },
+    "ciao": {
+      "says": "Ciao is an informal greeting for meeting and for leaving, with people you’d call tu. It comes from a Venetian word for “(your) slave”.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/ciao/"
+      ]
+    },
+    "greetings": {
+      "says": "Buongiorno belongs to the earlier part of the day and buonasera to the later part, both for meeting and leaving. Buonanotte and arrivederci are only for leaving.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/formule-di-saluto_(La-grammatica-italiana)/"
+      ]
+    },
+    "sera": {
+      "says": "Buonasera is said in the afternoon or the evening. In Tuscany it can be from very early in the afternoon.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/buonasera/"
+      ]
+    },
+    "lei": {
+      "says": "Lei is the usual polite you, with the verb in the third person singular. Tu is for friends, family and close colleagues. Voi is the plural for everyone, and in the South it’s also polite for one person.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/pronomi-allocutivi_(Enciclopedia-dell'Italiano)/",
+        "https://www.treccani.it/enciclopedia/uso-del-lei_(La-grammatica-italiana)/"
+      ]
+    },
+    "polite": {
+      "says": "Per favore, per piacere, grazie, prego and scusi are the set polite words, and a conditional, like prenderei un tè, softens a request.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/linguaggio-della-cortesia_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "article": {
+      "says": "Lo comes before s and a consonant, z, gn, ps, x and y; l’ before a vowel; il before the rest. Their plurals are gli and i. La, and l’ before a vowel, have le, which keeps its e.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/articoli-determinativi_(La-grammatica-italiana)/"
+      ]
+    },
+    "plural": {
+      "says": "Nouns in -o and -e have a plural in -i, whatever their gender: mano, mani; chiave, chiavi. Feminine nouns in -a have -e, and masculine ones -i: problemi.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/plurale-dei-nomi_(La-grammatica-italiana)/"
+      ]
+    },
+    "unchanging": {
+      "says": "Nouns that end in a stressed vowel don’t change (città, caffè), nor do shortened ones like bici, nouns in -i like crisi, and most foreign words, like film.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/nomi-e-aggettivi-invariabili_(La-grammatica-italiana)/",
+        "https://www.treccani.it/enciclopedia/plurale-dei-nomi_(La-grammatica-italiana)/"
+      ]
+    },
+    "adjectives": {
+      "says": "Adjectives in -o have four forms, like alto, alta, alti, alte. Those in -e have two, like gentile and gentili.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/genere-e-numero-degli-aggettivi_(La-grammatica-italiana)/"
+      ]
+    },
+    "mine": {
+      "says": "Italian puts the article before a possessive: la mia casa. Nouns for one relative usually go without it, and plural ones take it: mio fratello, i miei fratelli. Loro always has it.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/aggettivi-e-pronomi-possessivi_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "kin": {
+      "says": "With padre, madre, figlio and figlia the article is left out. With mamma and papà both ways are heard, and in Tuscany the article is common with other relatives too.",
+      "pages": [
+        "https://accademiadellacrusca.it/it/consulenza/uso-dellarticolo-e-dellaggettivo-possessivo-coi-nomi-di-parentela/182"
+      ]
+    },
+    "be-have": {
+      "says": "Italian uses essere where Spanish often has estar: sono stanco, estoy cansado. Stare is close to estar in sto bene and with a gerund. Avere is to have, and the helper for the past; Spanish has tener and haber.",
+      "pages": [
+        "https://www.lancaster.ac.uk/staff/letchfoa/comparison/comparison14"
+      ]
+    },
+    "there": {
+      "says": "C’è is there is, and ci sono is there are.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/ci_(La-grammatica-italiana)/"
+      ]
+    },
+    "stare": {
+      "says": "In some regions stare is used for places and states where standard Italian has essere: Maria sta a Roma.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/essere-o-stare_(La-grammatica-italiana)/"
+      ]
+    },
+    "isc": {
+      "says": "Many -ire verbs, like capire, finire and preferire, put -isc- before the ending for io, tu, one other and loro, and not for noi and voi.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/terza-coniugazione_(La-grammatica-italiana)/",
+        "https://www.treccani.it/enciclopedia/coniugazione-verbale_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "go-odd": {
+      "says": "The present of andare is vado, vai, va, andiamo, andate, vanno.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/coniugazione-verbale_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "coming": {
+      "says": "Italian venire can go toward the person you’re talking to, where Spanish has ir: domani vengo a casa tua, mañana voy a tu casa.",
+      "pages": [
+        "https://revistas.usal.es/dos/index.php/clina/article/download/27158/28868/114277"
+      ]
+    },
+    "must": {
+      "says": "The present of dovere is devo, devi, deve, dobbiamo, dovete, devono. Debbo and debbono are more formal.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/dovere_(La-grammatica-italiana)/"
+      ]
+    },
+    "modal": {
+      "says": "Dovere, potere and volere take a whole verb directly after them. So does sapere when it means to be able, as in so nuotare.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/verbi-modali_(Enciclopedia-dell'Italiano)/",
+        "https://www.treccani.it/vocabolario/sapere/"
+      ]
+    },
+    "yes-no": {
+      "says": "A yes-or-no question needs no special order and no extra word: only the tune of the voice, and the mark in writing.",
+      "pages": [
+        "https://www.treccani.it/magazine/lingua_italiana/speciali/i-perche-dell-italiano/33_crocco.html"
+      ]
+    },
+    "what": {
+      "says": "Che cosa, cosa and che are all right for asking what. The north leans to cosa, and Rome and the South to che.",
+      "pages": [
+        "https://accademiadellacrusca.it/it/consulenza/che-cosa--cosa--che-ne-pensa-la-crusca/789"
+      ]
+    },
+    "why": {
+      "says": "Perché is both why and because.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/perche/"
+      ]
+    },
+    "numbers": {
+      "says": "11 to 16 end in -dici. 17, 18 and 19 put the ten first. The tens lose their last vowel before uno, as in ventuno, and compounds of tre have an accent, as in ventitré.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/numerali_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "time": {
+      "says": "The hour is told as è l’una or sono le tre, with e for minutes past, meno for minutes to, un quarto, and mezzo or mezza. Hours can be counted to 24: le diciotto.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/ora2/"
+      ]
+    },
+    "quarter": {
+      "says": "A quarter to eight is le otto meno un quarto or, in Tuscany and much of the north, un quarto alle otto. Both are right.",
+      "pages": [
+        "https://accademiadellacrusca.it/it/consulenza/ci-vediamo-a-un-quarto-alle-otto-o-alle-otto-meno-un-quarto/24272"
+      ]
+    },
+    "one": {
+      "says": "At one is all’una, and one o’clock is l’una. Alle una is heard, and less preferred.",
+      "pages": [
+        "https://accademiadellacrusca.it/it/consulenza/alle-una-o-alluna/236"
+      ]
+    },
+    "habit": {
+      "says": "Il sabato, di sabato and al sabato all mean on Saturdays, and il sabato is the most common.",
+      "pages": [
+        "https://accademiadellacrusca.it/it/consulenza/di-sabato-ci-vediamo-di-mattina-la-domenica-alla-sera-e-il-resto-della-settimana-ci-vediamo-nel-pomeriggio/22228"
+      ]
+    },
+    "coffee": {
+      "says": "Caffè espresso is made by a machine under pressure, and a caffè macchiato has a few drops of milk. Caffellatte is coffee with milk.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/caffe/"
+      ]
+    },
+    "milk": {
+      "says": "Latte is milk. Latte macchiato is milk with a few drops of coffee.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/latte/"
+      ]
+    },
+    "cover": {
+      "says": "A coperto, a charge for the place at the table, has to be shown clearly before the customer orders.",
+      "pages": [
+        "https://www.altroconsumo.it/vita-privata-famiglia/viaggi-tempo-libero/consigli/conto-ristorante"
+      ]
+    },
+    "some": {
+      "says": "Di joined with the article can mean some: della pasta is a bit of pasta, and delle attrici is a few actresses.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/articolo-partitivo_(La-grammatica-italiana)/"
+      ]
+    },
+    "joined": {
+      "says": "Italian joins a, di, da, in and su with the article. Spanish joins only a and de, and only with el.",
+      "pages": [
+        "https://www.lancaster.ac.uk/staff/letchfoa/comparison/comparison6"
+      ]
+    },
+    "joined-list": {
+      "says": "Di, a, da, in and su join with the article, as in del and dello. Con mostly stays apart these days: con la, con gli.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/preposizioni_(La-grammatica-italiana)/"
+      ]
+    },
+    "da-uses": {
+      "says": "Da is from, and also the place of a person: andrò da Paolo, mangerò da Giuseppe.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/da-preposizione_(La-grammatica-italiana)/"
+      ]
+    },
+    "piacere": {
+      "says": "The thing that’s liked is the subject of piacere, so it sets the verb: gli piacciono i funghi. The person is mi, ti, gli and so on.",
+      "pages": [
+        "https://www.treccani.it/vocabolario/piacere2/"
+      ]
+    },
+    "a-me": {
+      "says": "A me mi piace belongs to speech, where the first part names the topic. It has a long history, Manzoni included.",
+      "pages": [
+        "https://accademiadellacrusca.it/it/consulenza/a-me-mi-%C3%A8-una-forma-corretta/61"
+      ]
+    },
+    "past": {
+      "says": "The past with avere or essere and a participle is used for recent and for distant events. The simple past is found in formal writing and, in the center and the South, in speech.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/indicativo-passato-prossimo_(La-grammatica-italiana)/"
+      ]
+    },
+    "odd-past": {
+      "says": "Fare, dire, scrivere, leggere, vedere and aprire have the participles fatto, detto, scritto, letto, visto and aperto. Many -ere verbs have a short form, and a few have two, like perso and perduto.",
+      "pages": [
+        "https://openbooks.library.umass.edu/tutt-a-tavola-vol-1/back-matter/irregular-past-participles/",
+        "https://www.treccani.it/enciclopedia/participio_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "helper": {
+      "says": "Verbs with an object take avere. Among those without one, andare, arrivare, nascere, rimanere, uscire and venire take essere, and dormire, camminare, viaggiare and ballare take avere. With essere the participle matches the subject.",
+      "pages": [
+        "https://accademiadellacrusca.it/it/consulenza/la-scelta-degli-ausiliari/130",
+        "https://www.treccani.it/enciclopedia/participio_(Enciclopedia-dell'Italiano)/"
+      ]
+    },
+    "signs": {
+      "says": "Signs give orders with the whole verb, as in spingere and tirare. Guasto is said of a machine that isn’t working.",
+      "pages": [
+        "https://www.treccani.it/enciclopedia/imperativo_(Enciclopedia-dell'Italiano)/",
+        "https://www.treccani.it/vocabolario/guasto1/"
+      ]
+    }
+  }
+}
