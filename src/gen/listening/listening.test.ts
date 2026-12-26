@@ -14,6 +14,7 @@ import { OIDO } from './es/index.ts'
 import { ORECCHIO } from './it/index.ts'
 import { kindsOf, shapes, TALK, type Skill } from './kit.ts'
 import { EARS } from './listening.ts'
+import { apart } from './judge.ts'
 import { bare, TONGUES, toks } from './tongues.ts'
 
 const PAGES = [earPage('spanish-by-ear', OIDO, 'es'), earPage('italian-by-ear', ORECCHIO, 'it')] as const
@@ -87,9 +88,30 @@ describe.each(PAGES.map((p) => [p.course.name, p] as const))('%s', (_, page) => 
     expect(near).toEqual([])
   })
   it('has no two choices that run together into the same sounds: somos tres en, somos trece en', () => {
-    const { sound } = TONGUES[lang], by = (s: string) => sound(s.toLowerCase().replace(/[^\p{L}]/gu, '')).replace(/(.)\1+/g, '$1'), near: string[] = []
+    const { sound } = TONGUES[lang], by = (s: string) => sound(s.toLowerCase().replace(/[^\p{L}]/gu, '')).replace(/n+(?=m)/g, '').replace(/(.)\1+/g, '$1'), near: string[] = []
     for (const s of bank.skills) for (const l of s.lines) for (const w of l.which) if (by(w) === by(l.say) && bare(w) === w && bare(l.say) === l.say) near.push(`${l.say} | ${w}`)
     expect(by('Somos tres en el salón')).toBe(by(lang === 'es' ? 'Somos trece en el salón' : 'Somos tres enel salón')); expect(near).toEqual([])
+    // An n before m can’t be told from the m: hablen más.
+    expect(by('Hablen más')).toBe(by('Hable más'))
+  })
+  it('can’t be answered without listening, by taking the sentence most like the other two, or the one least like them', () => {
+    const words = (s: string) => s.toLowerCase().match(/\p{L}+/gu) ?? []
+    /** How far each sentence is from the others, counted in words or in letters, and how often taking the nearest or the farthest is right. */
+    const guess = (lines: readonly Skill['lines'][number][], by: 'words' | 'letters') => {
+      let near = 0, far = 0
+      for (const l of lines) {
+        const all = [l.say, ...l.which], known = [...new Set(all.flatMap(words))], short = all.map((s) => (by === 'words' ? words(s).map((w) => String.fromCharCode(97 + known.indexOf(w))).join('') : s.toLowerCase()))
+        const off = short.map((x) => short.reduce((n, y) => n + apart(x, y), 0)), least = Math.min(...off), most = Math.max(...off)
+        if (off[0] === least) near += 1 / off.filter((x) => x === least).length
+        if (off[0] === most) far += 1 / off.filter((x) => x === most).length
+      }
+      return { near: near / lines.length, far: far / lines.length }
+    }
+    const asked = (s: Skill) => s.lines.filter((l) => l.which.length), { near, far } = guess(bank.skills.flatMap(asked), 'words')
+    for (const x of [near, far]) { expect(x, `${near} and ${far}`).toBeGreaterThan(0.25); expect(x, `${near} and ${far}`).toBeLessThan(0.45) }
+    expect(guess(bank.skills.flatMap(asked), 'letters').near).toBeLessThan(0.45)
+    // Nor more than half the time in any one lesson.
+    for (const s of bank.skills) if (asked(s).length >= 7) { const g = guess(asked(s), 'words'); expect(Math.max(g.near, g.far), s.id).toBeLessThanOrEqual(0.5) }
   })
   it('takes a talk of a fair length, a sentence at a time, with the point asked first', () => {
     const [least, most] = lang === 'es' ? [40, 90] : [30, 70]

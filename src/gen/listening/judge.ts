@@ -52,6 +52,8 @@ function fit(typed: Tok, said: Tok, T: Tongue): Fit | null {
     // Without its accent it's asked about. With one that isn't there, another word was heard.
     return typed.k === t ? 'ask' : null
   }
+  // Mezza ora is as good as mezz’ora.
+  if (said.cut && s === 'mezz' && t === 'mezza') return 'same'
   if (said.cut && /^[aeiou]$/.test(t.slice(s.length)) && t.startsWith(s)) return 'cut'
   if (T.sound(typed.k) !== T.sound(said.k)) return null
   if (T.lang === 'it') return T.pairs.has(t) ? 'ask' : 'spelling'
@@ -68,6 +70,8 @@ export function apart(a: string, b: string): number {
   }
   return d[a.length][b.length]
 }
+/** Only an h or an i after c or g is off, in Italian: giaccio for ghiaccio. That’s another sound, and no slip of the finger. */
+const hardSoft = (a: string, b: string, T: Tongue): boolean => { const [x, y] = [a, b].map((w) => w.replace(/(?<=[cg])h?(?:i(?=[aeou]))?/g, '')); return T.lang === 'it' && x === y }
 /** One word on another: nothing when they fit, less for two that are alike, so an ending that's off stands beside its own word. */
 const cost = (a: Tok, b: Tok, T: Tongue): number => (fit(a, b, T) ? 0 : Boolean(a.num) !== Boolean(b.num) ? 1.9 : 0.7 + 1.1 * Math.min(1, apart(bare(a.k), bare(b.k)) / Math.max(a.k.length, b.k.length)))
 
@@ -137,7 +141,7 @@ function compare(line: string, said: string, T: Tongue, known: ReadonlySet<strin
       const small = (x: Tok) => T.small.has(bare(x.k)) || T.small.has(x.k)
       const kind: Slip = (t ?? s)!.num || s?.num ? 'number' : !s ? small(t!) ? 'small' : 'word' : small(s) ? 'small' : t && !small(t) && endingOff(t.k, s.k) ? 'ending' : 'word'
       slips.push({ kind, at: s ? at(s) : t!.k })
-      if (t && s && !t.num && !s.num && s.k.length >= 5 && !known.has(bare(t.k)) && apart(bare(t.k), bare(s.k)) === 1 && bare(t.k).slice(-2) === bare(s.k).slice(-2)) { typo ??= t.k; typos++ }
+      if (t && s && !t.num && !s.num && s.k.length >= 5 && !known.has(bare(t.k)) && apart(bare(t.k), bare(s.k)) === 1 && bare(t.k).slice(-2) === bare(s.k).slice(-2) && !hardSoft(bare(t.k), bare(s.k), T)) { typo ??= t.k; typos++ }
     }
   }
   return {

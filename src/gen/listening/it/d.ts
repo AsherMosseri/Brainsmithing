@@ -12,7 +12,7 @@ export const TALKS: Unit = {
       examples: ['Oggi non lavoro. = I’m not working today.', 'Fa freddo, chiudi la porta. = It’s cold. Close the door.'],
       lines: `
         Stasera «resto a casa» perché piove. = I’m staying home tonight because it’s raining. # ‹Resto›, I stay. The o is I.
-        w Stasera resta a casa perché piove. | Stasera resto a casa perché studio.
+        w Stasera resta a casa perché piove. | Stasera resta a casa perché studia.
         m I’m staying home tonight, but it isn’t raining. | He or she is staying home tonight because it’s raining. | I got home tonight in the rain.
         «Posso avere» il conto, per favore? = Can I have the check, please? # ‹Posso›, can I, as ‹puedo› is in Spanish.
         w Può portare il conto, per favore? | Posso pagare il conto, per favore?
@@ -22,18 +22,18 @@ export const TALKS: Unit = {
         «Non mi piace» il caffè amaro. = I don’t like bitter coffee. # ‹Mi piace› works like ‹me gusta›.
         w A me piace il caffè amaro. | Non mi piacciono i dolci amari.
         Il mio telefono «non funziona più». = My phone doesn’t work anymore. # ‹Non … più›, not anymore: a word on each side of the verb.
-        w Il tuo telefono non funziona più. | Il mio telefono non funziona mai.
+        w Il tuo telefono non funziona più. | Il tuo telefono non funziona mai.
         m My phone works better now. | My phone still works. | I don’t use my phone anymore.
         «Ho dimenticato» l’ombrello in treno. = I left my umbrella on the train. # ‹Ho› and ‹-ato›: it’s done, and I did it.
-        w Ha dimenticato l’ombrello in treno. | Ho trovato l’ombrello in treno.
+        w Ha dimenticato l’ombrello in treno. | Ha trovato l’ombrello in treno.
         m I found an umbrella on the train. | I bought an umbrella at the station. | He or she left an umbrella on the train.
         «Andiamo a piedi», è vicino. = Let’s walk. It’s close. # ‹A piedi›, on foot, like ‹a pie›.
-        w Andiamo in bici, è vicino. | Andate a piedi, è vicino.
+        w Andiamo in bici, è vicino. | Andate in bici, è vicino.
         m Let’s drive. It’s far. | We walked, and it was far. | My feet hurt, but it’s close.
         Mia sorella «sta cucinando» la pasta. = My sister is cooking the pasta. # ‹Sta› and ‹-ando›, as ‹está cocinando› in Spanish.
         w Mia sorella sta mangiando la pasta. | Mia sorella ha cucinato la pasta.
         «Puoi aprire» la finestra? = Can you open the window? # ‹Puoi›, can you. ‹Posso›, can I.
-        w Posso aprire la finestra? | Puoi chiudere la finestra?
+        w Posso aprire la finestra? | Posso chiudere la finestra?
         m Can I open the window? | Can you close the window? | Did you open the window?`,
     }),
     skill({
@@ -43,7 +43,7 @@ export const TALKS: Unit = {
       examples: ['Come stai? = How are you?', 'Quando torni? = When are you coming back?'],
       lines: `
         «Dove» hai comprato queste scarpe? = Where did you buy these shoes? # ‹Dove›, where, as ‹dónde›.
-        w Quando hai comprato queste scarpe? | Dove hai messo queste scarpe?
+        w Quando hai comprato queste scarpe? | Quando hai messo queste scarpe?
         m When did you buy these shoes? | Why did you buy these shoes? | Where did you leave these shoes?
         «Quanto» costa questa borsa? = How much is this bag? # ‹Quanto›, how much. ‹Quando›, with a d, is when.
         w Quanto pesa questa borsa? | Quanto costano queste borse?
@@ -51,17 +51,17 @@ export const TALKS: Unit = {
         w Quando vieni con noi? | Perché non viene con noi?
         m When are you coming with us? | Who’s coming with us? | Why isn’t he or she coming with us?
         «A che ora» parte l’autobus? = What time does the bus leave? # ‹A che ora›, at what hour, as ‹a qué hora›.
-        w Da dove parte l’autobus? | A che ora arriva l’autobus?
+        w Da dove parte l’autobus? | Da dove arriva l’autobus?
         m Where does the bus leave from? | What time does the bus get here? | Has the bus left?
         «Come» si chiama tua cugina? = What’s your cousin’s name? # ‹Come›, how: how does she call herself?
-        w Come sta tua cugina? | Come si chiama tuo cugino?
+        w Come sta tua cugina? | Come sta tuo cugino?
         «Di chi» è questa bicicletta? = Whose bike is this? # ‹Di chi›, of whom, as ‹de quién›.
         w Per chi è questa bicicletta? | Dov’è la mia bicicletta?
         m Who is this bike for? | Where did this bike come from? | Who broke this bike?
         «Quale» preferisci, il rosso o il blu? = Which one do you like better, the red one or the blue one? # ‹Quale›, which one, as ‹cuál›.
-        w Quale preferisci, il rosso o il verde? | Quale preferisce, il rosso o il blu?
+        w Quale preferisce, il rosso o il blu? | Quale preferisce, il rosso o il verde?
         «Con chi» parli al telefono? = Who are you talking to on the phone? # ‹Con chi›, with whom, always at the front.
-        w Con chi parla al telefono? | Quando parli al telefono?
+        w Quando parli al telefono? | Quando parla al telefono?
         m Whose phone is this? | When do you talk on the phone? | Why are you on the phone?
         «Cosa» fai dopo la scuola? = What are you doing after school? # ‹Cosa›, ‹che› and ‹che cosa› are all what.
         w Cosa fa dopo la scuola? | Cosa hai fatto dopo la scuola?`,
@@ -73,7 +73,7 @@ export const TALKS: Unit = {
       examples: ['Sono in ritardo, scusa. = I’m late, sorry.', 'Chiamami dopo cena. = Call me after dinner.'],
       lines: `
         «Richiamami» quando puoi. = Call me back when you can. # ‹Ri-chiama-mi›: again, call, me.
-        w Richiamalo quando puoi. | Richiamami quando torni.
+        w Richiamalo quando puoi. | Richiamalo quando torni.
         m I’ll call back when I can. | Call me when you get back. | You can call me again.
         «Ti aspetto» davanti alla scuola. = I’ll wait for you in front of the school. # ‹Ti›, you, before the verb. It sounds like “tiaspetto.”
         w Mi aspetti davanti alla scuola? | Ti aspetto dietro la scuola.
@@ -122,7 +122,7 @@ export const TALKS: Unit = {
         w Gira a sinistra dopo il ponte. | Vai dritto dopo il ponte.
         m Turn left after the bridge. | Turn right before the bridge. | Go straight after the bridge.
         Il prossimo treno «è in ritardo». = The next train is late. # ‹In ritardo›, late. ‹In orario›, on time.
-        w Il prossimo treno è in arrivo. | Il primo treno è in ritardo.
+        w Il primo treno è in ritardo. | Il primo treno è in arrivo.
         m The next train is arriving. | The next train is the last. | The next train is on time.
         «È vietato» toccare i quadri. = Touching the paintings isn’t allowed. # ‹Vietato›, forbidden: the first word on many signs.
         w È vietato fotografare i quadri. | È permesso toccare i quadri.`,
@@ -159,7 +159,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.it.story', title: 'A little story',
-      idea: 'What happened comes in two pieces: ‹ho perso›, I lost; ‹ha detto›, he or she said. Catch the ‹-ato›, ‹-uto›, ‹-so› or ‹-tto› at the end. The words that move it along: ‹allora›, so; ‹poi›, then; ‹alla fine›, in the end. Leave the words you don’t know. If you have who, and what went wrong, you have the story.',
+      idea: 'What happened comes in two pieces: ‹ho perso›, I lost; ‹ha detto›, he or she said. Catch the ‹-ato›, ‹-uto›, ‹-ito›, ‹-so› or ‹-tto› at the end. The words that move it along: ‹allora›, so; ‹poi›, then; ‹alla fine›, in the end. Leave the words you don’t know. If you have who, and what went wrong, you have the story.',
       hint: 'Who, and what went wrong? Leave the rest.',
       examples: ['Poi è arrivato mio zio. = Then my uncle got there.', 'Alla fine abbiamo riso. = In the end we laughed.'],
       lines: `
@@ -167,7 +167,7 @@ export const TALKS: Unit = {
         w All’improvviso si è accesa la luce. | All’improvviso si è chiusa la porta.
         m Suddenly the light came on. | Suddenly the window opened. | Suddenly the door closed.
         «Alla fine» è andato tutto bene. = In the end it all went well. # ‹Alla fine›, in the end.
-        w Alla fine è andato tutto male. | Alla festa è andato tutto bene.
+        w Alla festa è andato tutto bene. | Alla festa è andato tutto male.
         m It went well until the end. | At the party it all went well. | In the end everyone left.
         «Per fortuna» nessuno si è fatto male. = Luckily nobody got hurt. # ‹Per fortuna›, by luck. ‹Farsi male› is to get hurt.
         w Per fortuna nessuno è rimasto male. | Per fortuna nessuno sta male.`,

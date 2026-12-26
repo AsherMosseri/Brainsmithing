@@ -25,7 +25,7 @@ describe('heard, however it’s written', () => {
   ])('%s = %s', (say, typed) => { expect(es(say, typed)).toMatchObject({ v: 'right' }) })
   it.each([
     ['Chi viene a cena?', 'ki viene a cena'], ['L’acqua è fredda.', "l'acqua e fredda"], ['L’acqua è fredda.', 'lacqua è freda'], ['Il bagno è in fondo.', 'il baño è in fondo'], ['Hanno un cane.', 'anno un cane'],
-    ['Mio figlio ha tre anni.', 'mio filio a 3 anni'], ['La città è grande.', "la citta' è grande"], ['Compro i biglietti.', 'compro i bigletti'.replace('gle', 'glie')], ['Perché non vieni?', 'perchè non vieni'],
+    ['Mio figlio ha tre anni.', 'mio filio a 3 anni'], ['La città è grande.', "la citta' è grande"], ['Compro i biglietti.', 'compro i bigletti'.replace('gle', 'glie')], ['Perché non vieni?', 'perchè non vieni'], ['Abbiamo mezz’ora di pausa.', 'abbiamo mezza ora di pausa'], ['Abbiamo mezz’ora di pausa.', 'abbiamo 1/2 ora di pausa'],
   ])('%s = %s', (say, typed) => { expect(it_(say, typed)).toMatchObject({ v: 'right' }) })
   it('shows how it’s written when that’s different, and says nothing when it isn’t', () => {
     expect(es('Hay que pedir permiso.', 'ay que pedir permiso')).toEqual({ v: 'right', printed: ['Heard right. It’s written `Hay`.'] })
@@ -77,6 +77,9 @@ describe('numbers, near what was said', () => {
       ['it', 'Sono ventotto.', 'sono venti otto'], ['it', 'Sono ventotto.', 'sono vent’otto'], ['it', 'Sono sessantadue.', 'sono sessanta due'], ['it', 'Sono centoventi.', 'sono cento venti'], ['it', 'È la stanza duecentododici.', 'è la stanza due cento dodici'], ['it', 'Sono novemila.', 'sono nove mila'],
     ] as const) expect(at(lang, whole(say), typed), typed).toEqual({ v: 'right', printed: [expect.stringMatching(/^Heard right\. It’s written `/) as unknown] })
     for (const x of ['9mila', '9 mila', '9.000']) expect(v('it', 'Sono novemila.', `sono ${x}`), x).toBe('right')
+    // One word for 31 to 99, as some write it.
+    for (const [n, x] of [['ochenta y nueve', 'ochentainueve'], ['sesenta y dos', 'sesentaidós'], ['treinta y un', 'treintaiún'], ['trescientos cuarenta y seis', 'trescientos cuarentaiséis'], ['noventa y nueve', 'nobentaynuebe']]) expect(es(`Leí ${n} libros.`, `leí ${x} libros`), x).toEqual({ v: 'right', printed: [`Heard right. It’s written \`${n}\`.`] })
+    expect(v('es', 'Leí ochenta y nueve libros.', 'leí ochentaiocho libros')).toBe('miss')
     // The hour and its minutes stay two numbers, and cinco cientos isn’t quinientos.
     expect(v('es', 'Es a las diez y seis.', 'es a las 10:06')).toBe('right'); expect(v('es', 'Es a las diez y seis.', 'es a las 16')).toBe('miss'); expect(v('es', 'Son quinientos.', 'son cinco cientos')).toBe('miss'); expect(v('es', 'Son cien.', 'son cien')).toBe('right')
     expect(v('it', 'Sono le sei e venti.', 'sono le sei venti')).toBe('right')
@@ -128,7 +131,7 @@ describe('asked about, and never counted', () => {
     for (const [a, b] of [['Los otros ya se fueron.', 'lo sotros ya se fueron'], ['¿Quién va a ir contigo?', 'quien va ir contigo'], ['Veo a Ana.', 'veo ana'], ['No me he enterado de nada.', 'no me enterado de nada'], ['A lo mejor llueve.', 'alomejor llueve']]) expect(es(a, b), b).toMatchObject({ v: 'slip' })
     for (const x of ['alado del', 'allado del', 'al ladodel']) expect(es('Está al lado del perro.', `está ${x} perro`), x).toMatchObject({ v: 'slip' })
     // Or a vowel said that the apostrophe left out, or meno un quarto without its un.
-    for (const [a, b] of [['Abbiamo mezz’ora.', 'abbiamo mezza ora'], ['Dov’è l’uscita?', 'dov’è la uscita'], ['L’amico di Paolo è qui.', 'lo amico di paolo è qui'], ['Sono le sette meno un quarto.', 'sono le sette meno quarto'], ['Sono le due e un quarto.', 'sono le due e quarto']]) expect(it_(a, b), b).toMatchObject({ v: 'slip' })
+    for (const [a, b] of [['Dov’è l’uscita?', 'dov’è la uscita'], ['L’amico di Paolo è qui.', 'lo amico di paolo è qui'], ['Sono le sette meno un quarto.', 'sono le sette meno quarto'], ['Sono le due e un quarto.', 'sono le due e quarto']]) expect(it_(a, b), b).toMatchObject({ v: 'slip' })
     expect(PAGES.es.beside(whole('¿Quién va a ir contigo?'), 'quien va ir contigo').slips).toMatchObject([{ kind: 'joined' }])
   })
   it('ahí for hay, and the other way: another word, let go once', () => {
@@ -137,6 +140,10 @@ describe('asked about, and never counted', () => {
   })
   it('one letter off in a word that isn’t one', () => {
     expect(es('La biblioteca cierra hoy.', 'la bibloteca cierra hoy')).toEqual({ v: 'slip', say: ['Check the spelling of `bibloteca`.'], diff: expect.anything() as unknown })
+  })
+  it('but a hard c or g made soft, or a soft one hard, is another sound: a miss', () => {
+    for (const [a, b] of [['Il ghiaccio è nel bicchiere.', 'il giaccio è nel bicchiere'], ['La chiave è sul tavolo.', 'la ciave è sul tavolo'], ['Gli spaghetti sono pronti.', 'gli spagetti sono pronti'], ['Mi fa male la schiena.', 'mi fa male la sciena'], ['A giugno finisce la scuola.', 'a gugno finisce la scuola']]) expect(it_(a, b), b).toMatchObject({ v: 'miss', say: ['A word is off or missing.'] })
+    expect(it_('C’è una luce in cucina.', 'c’è una luce in cucna')).toMatchObject({ v: 'slip' })
   })
 })
 

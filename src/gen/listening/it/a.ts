@@ -15,24 +15,24 @@ export const SOUNDS: Unit = {
         w Chi viene a scuola? | Che cosa c’è per cena?
         m What’s for dinner? | When are you coming to dinner? | Are you coming to dinner?
         La «chiave» è sul tavolo. = The key is on the table. # “KYA-ve,” like Spanish ‹llave› with a k in front.
-        w Le chiavi sono sul tavolo. | La chitarra è sul tavolo.
+        w Le chiavi sono sul tavolo. | Le chiavi sono sotto il tavolo.
         m The keys are on the table. | The guitar is on the table. | The key is under the table.
         C’è una luce accesa in «cucina». = There’s a light on in the kitchen. # ‹Cu› is hard, and ‹ci› is soft: ku-CHEE-na.
-        w C’è una luce accesa in cantina. | C’è una donna in cucina.
+        w C’è una luce accesa in cantina. | C’è una donna in cantina.
         «Che» cosa mangi? = What are you eating? # ‹Che› has a k, as ‹que› does in Spanish.
-        w Che cosa mangia? | Con chi mangi?
+        w Con chi mangi? | Con chi mangia?
         Vorrei un «gelato» al pistacchio. = I’d like a pistachio ice cream. # ‹Ge› is soft, as in “gem.” ‹-cchio› is hard, with an h.
         w Vorrei due gelati al pistacchio. | Vorrei un gelato e un pistacchio.
         Gli «spaghetti» sono pronti. = The spaghetti is ready. # ‹Ghe›: the h keeps the g hard.
-        w Gli spinaci sono pronti. | Gli spaghetti sono finiti.
+        w Gli spinaci sono pronti. | Gli spinaci sono finiti.
         m The spinach is ready. | The spaghetti is all gone. | The spaghetti isn’t ready yet.
         Le «amiche» di Sara sono qui. = Sara’s friends are here. # ‹Amiche›, with a k, are women or girls. ‹Amici›, with a soft c, can be anyone.
         w Gli amici di Sara sono qui. | L’amica di Sara è qui.
         Il «ghiaccio» è nel bicchiere. = The ice is in the glass. # ‹Ghia› is hard, and ‹-ccio› is soft: GYA-cho.
-        w L’acqua è nel bicchiere. | Il ghiaccio è nel frigo.
+        w L’acqua è nel bicchiere. | L’acqua è nel frigo.
         m The water is in the glass. | The ice is in the fridge. | The glass is made of ice.
         «Ci» vediamo dopo la scuola. = See you after school. # ‹Ci›, soft, is each other here.
-        w Vi vediamo dopo la scuola. | Ci vediamo prima della scuola.
+        w Vi vediamo dopo la scuola. | Vi vediamo prima della scuola.
         m See you before school. | We’ll see all of you after school. | See you at school.`,
     }),
     skill({
@@ -45,22 +45,22 @@ export const SOUNDS: Unit = {
         w Il banco è in fondo. | Il bar è in fondo.
         m The bank is at the back. | The café is at the back. | The bathroom is upstairs.
         Mio «figlio» ha tre anni. = My son is three. # ‹Figlio›: the f is where Spanish has the h of ‹hijo›.
-        w Mia figlia ha tre anni. | Mio figlio ha sei anni.
+        w Mia figlia ha tre anni. | Mia figlia ha sei anni.
         m My daughter is three. | My son is six. | I have three sons.
         Questa «montagna» è alta. = This mountain is high. # ‹Montagna›, as in ‹montaña›.
-        w Queste montagne sono alte. | Questa montagna non è alta.
+        w Queste montagne sono alte. | Queste montagne non sono alte.
         La «famiglia» di Luca è grande. = Luca’s family is big. # ‹-glia› is one beat: fa-MI-glia.
-        w La maglia di Luca è grande. | La famiglia di Lucia è grande.
+        w La maglia di Luca è grande. | La maglia di Lucia è grande.
         m Luca’s sweater is big. | Luca has grown a lot. | Luca’s family lives far away.
         «Ogni» giorno mangio una mela. = I eat an apple every day. # ‹Ogni›, every, has the ñ sound. ‹Oggi›, today, has a soft g.
-        w Oggi mangio una mela. | Ogni giorno mangia una mela.
+        w Oggi mangio una mela. | Oggi mangia una mela.
         m I’m eating an apple today. | He or she eats an apple every day. | I never eat apples.
         Compro i «biglietti» alla stazione. = I’m buying the tickets at the station. # ‹Bi-glie-tti›.
         w Compro il biglietto alla stazione. | Compro i biscotti alla stazione.
         «Voglio» dormire ancora un po’. = I want to sleep a little longer. # ‹Voglio›, I want.
         w Vuole dormire ancora un po’. | Voglio dormire ancora un’ora.
         A «giugno» finisce la scuola. = School ends in June. # ‹Giugno›, June, has ‹gn›. ‹Luglio›, July, has ‹gli›.
-        w A luglio finisce la scuola. | A giugno comincia la scuola.
+        w A luglio finisce la scuola. | A luglio comincia la scuola.
         m School ends in July. | School starts in June. | School ends at one.
         Parli «spagnolo» a casa? = Do you speak Spanish at home? # ‹Spagnolo› is ‹español›, with ‹gn› for the ñ.
         w Parla spagnolo a casa? | Parli inglese a casa?`,
@@ -94,7 +94,7 @@ export const SOUNDS: Unit = {
         w Non capisci questa parola. | Non capisce questa parola.
         m You don’t understand this word. | He or she doesn’t understand this word. | I don’t like this word.
         «Lascia» la porta aperta. = Leave the door open. # ‹Lascia›, “LA-sha”: leave it.
-        w Lascio la porta aperta. | Lascia la finestra aperta.`,
+        w Lascio la porta aperta. | Lascio la finestra aperta.`,
     }),
     skill({
       id: 'hear.it.z-s', title: 'Piazza, casa',
@@ -103,24 +103,24 @@ export const SOUNDS: Unit = {
       examples: ['La lezione è finita. = The lesson is over.', 'La rosa è rossa. = The rose is red.'],
       lines: `
         Ci vediamo in «piazza». = See you in the square. # “PYAT-tsa.”
-        w Ci vediamo in pizzeria. | Vi vediamo in piazza.
+        w Vi vediamo in piazza. | Vi vediamo in pizzeria.
         La «stazione» è vicina. = The station is close. # ‹-zione›, where Spanish has ‹-ción›.
-        w La stazione è lontana. | La spiaggia è vicina.
+        w La spiaggia è vicina. | La spiaggia è lontana.
         m The station is far away. | The beach is close. | The station is closed.
         Mia «zia» abita a Torino. = My aunt lives in Turin. # ‹Zia› is Spanish ‹tía›. ‹Zio› is ‹tío›.
-        w Mio zio abita a Torino. | Mia zia abitava a Torino.
+        w Mio zio abita a Torino. | Mio zio abitava a Torino.
         m My uncle lives in Turin. | My aunt used to live in Turin. | My aunt is visiting Turin.
         Metti lo «zucchero» nel caffè? = Do you put sugar in your coffee? # ‹Zucchero›: ‹zu›, then a k sound, so “cch.”
-        w Mette lo zucchero nel caffè? | Metti lo zucchero nel tè?
+        w Mette lo zucchero nel caffè? | Mette lo zucchero nel tè?
         Una «ragazza» chiede aiuto. = A girl is asking for help. # “ra-GAT-tsa.” The a’s say it’s a girl.
         w Un ragazzo chiede aiuto. | Una ragazza chiede scusa.
         m A boy is asking for help. | A girl is saying sorry. | A girl is helping.
         Abbiamo «mezz’ora» di pausa. = We have a half-hour break. # ‹Mezza ora›, run together: “med-DZO-ra.”
-        w Abbiamo un’ora di pausa. | Avete mezz’ora di pausa.
+        w Abbiamo un’ora di pausa. | Avete un’ora di pausa.
         m We have an hour’s break. | We have a break at half past. | You have a half-hour break.
         Lo «zaino» è pesante. = The backpack is heavy. # ‹Zaino› often starts with “dz.”
         w Gli zaini sono pesanti. | Lo zaino è pieno.
-        «Grazie» per la colazione. = Thanks for breakfast. # ‹Grazie› has three beats: GRA-tsye, or GRA-tsi-e when it’s said slowly.
+        «Grazie» per la colazione. = Thanks for breakfast. # ‹Grazie› has two beats: GRA-tsye. The e at the end is said.
         w Grazie per la lezione. | Grazie per la correzione.
         Il «prezzo» è giusto. = The price is right. # ‹Prezzo›, price. ‹Pezzo›, with no r, is piece.
         w Il pezzo è giusto. | Il prezzo è alto.
@@ -133,7 +133,7 @@ export const SOUNDS: Unit = {
       examples: ['Il caro nonno guida un carro. = Dear Grandpa drives a cart.', 'La casa è vuota, la cassa è piena. = The house is empty, the crate is full.'],
       lines: `
         Mio «nonno» ha ottant’anni. = My grandfather is eighty. # Someone who’s eighty is a ‹nonno›, not a ninth.
-        w Mia nonna ha ottant’anni. | Mio nonno ha settant’anni.
+        w Mia nonna ha ottant’anni. | Mia nonna ha settant’anni.
         m My grandmother is eighty. | My grandfather is seventy. | My grandfather is ninety.
         Oggi è il «nono» giorno di scuola. = Today is the ninth day of school. # A day has a number: ‹nono›, ninth, with one n.
         w Oggi è il primo giorno di scuola. | Oggi è l’ultimo giorno di scuola.
@@ -143,17 +143,17 @@ export const SOUNDS: Unit = {
         Il cavallo tira un «carro». = The horse is pulling a cart. # It can be pulled, so it’s a ‹carro›.
         m The horse is very expensive. | The horse is behind the cart. | The horse is pushing a car.
         Ho «sete», vorrei dell’acqua. = I’m thirsty. I’d like some water. # Water goes with ‹sete›, thirst. ‹Sette› is seven.
-        w Ho fame, vorrei del pane. | Ha sete, vorrebbe dell’acqua.
+        w Ha sete, vorrebbe dell’acqua. | Ha fame, vorrebbe del pane.
         Torno tra «sette» giorni. = I’ll be back in seven days. # Days are counted: ‹sette›.
         w Torno tra sei giorni. | Torno tra diciassette giorni.
         Ho i «capelli» corti. = I have short hair. # Short goes with hair, ‹capelli›. ‹Cappelli› are hats.
-        w Ho i capelli lunghi. | Ha i capelli corti.
+        w Ha i capelli corti. | Ha i capelli lunghi.
         m I have long hair. | I have small hats. | He or she has short hair.
         D’inverno porto il «cappello». = I wear a hat in winter. # You wear a ‹cappello›. One hair is a ‹capello›.
         w D’inverno porto il cappotto. | D’estate porto il cappello.
         m I wear a coat in winter. | I wear a hat in summer. | I cut my hair in winter.
         Vado a letto, ho «sonno». = I’m going to bed. I’m sleepy. # ‹Sonno› is sleep. ‹Sono› is I am.
-        w Vado a letto, ho freddo. | Resto a letto, ho sonno.`,
+        w Vado a letto, ho freddo. | Resto a letto, ho freddo.`,
     }),
   ],
 }

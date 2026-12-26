@@ -16,7 +16,7 @@ export const TALKS: Unit = {
         «Devuélveme la llamada» cuando puedas. = Call me back when you can. # ‹Devolver› is to give back. Here it’s the call.
         m I’ll call you back when I can. | Give me back my phone when you can. | Thanks for calling me back.
         Deje su mensaje «después del tono». = Leave your message after the tone. # ‹Después del›, after the. ‹Antes del› would be before the.
-        w Deje su mensaje antes del tono. | Dejé mi mensaje después del tono.`,
+        w Deje su mensaje antes del tono. | Dejé mi mensaje antes del tono.`,
       talks: `
         @ A voicemail
         Buenos días. Este mensaje es para la familia Molina.
@@ -107,10 +107,10 @@ export const TALKS: Unit = {
       examples: ['Iba a ir, pero ya no. = I was going to go, but not anymore.', 'Mejor nos vemos el lunes. = Let’s meet on Monday instead.'],
       lines: `
         Al final «no vamos a poder». = We won’t be able to after all. # ‹No vamos a poder›, we aren’t going to be able. ‹Al final›, in the end.
-        w Al final no van a poder. | Al final sí vamos a poder.
+        w Al final sí vamos a poder. | Al final sí van a poder.
         m We’ll be able to in the end. | We can’t find the end. | They won’t be able to after all.
         «En vez de» salir, vemos una película aquí. = Instead of going out, we’ll watch a movie here. # ‹En vez de›, in place of: that’s the plan that’s gone.
-        w Antes de salir, vemos una película aquí. | En vez de salir, vemos una película ahí.
+        w Antes de salir, vemos una película aquí. | Antes de salir, vemos una película ahí.
         m Before we go out, we’ll watch a movie here. | After the movie, we’ll go out. | We’ll go out to see a movie.
         «Quedamos en» vernos a las cinco. = We agreed to meet at five. # ‹Quedar en›, to settle on something together.
         w Quedamos en vernos a las quince. | Quieren vernos a las cinco.`,
@@ -153,7 +153,7 @@ export const TALKS: Unit = {
       examples: ['Estimados clientes, buenas tardes. = Dear customers, good afternoon.', 'Favor de esperar aquí. = Please wait here.'],
       lines: `
         «Se les informa que» el elevador no funciona. = Please note that the elevator isn’t working. # ‹Se les informa que›, you’re informed that. The news comes after it.
-        w Se les informa que el elevador ya funciona. | Se le informa que el elevador no funciona.
+        w Se les informa que el elevador ya funciona. | Se le informa que el elevador ya funciona.
         m The elevator is working again. | Please tell us if the elevator isn’t working. | Only some people may use the elevator.
         «Favor de no tocar» las piezas. = Please don’t touch the pieces. # ‹Favor de no›, and the plain verb: that’s how signs and speakers say don’t.
         w Favor de no sacar las piezas. | Favor de tocar las piezas.
@@ -203,7 +203,7 @@ export const TALKS: Unit = {
         w De repente se calló todo. | De repente apagué todo.
         m Everything went dark little by little. | Someone turned everything back on. | Suddenly everything fell down.
         «Resulta que» era mi propia mochila. = It turns out it was my own backpack. # ‹Resulta que› opens the surprise.
-        w Resulta que era tu propia mochila. | Resulta que no era mi mochila.
+        w Resulta que era tu propia mochila. | Resulta que no era tu mochila.
         «Al final» nadie se enojó. = In the end, nobody got angry. # ‹Al final›, in the end: here’s how it came out.
         w Al final nadie se quedó. | Al final alguien se enojó.
         m In the end, everybody left. | In the end, someone got angry. | Nobody was angry until the end.`,
@@ -228,7 +228,7 @@ export const TALKS: Unit = {
         Las vendimos todas. Ahora las hacemos así cada viernes.
         ? What’s the story about? | A mistake that turned out well | Losing a job on the first day | An old family recipe | Why the bakery closed # The salt was a mistake, and now they make them that way.
         ? Why was the speaker late? | It was the wrong bus | The bus broke down | The alarm didn’t ring | The bakery had moved # ‹Tomé el autobús equivocado.›
-        ? What happens to those cookies now? | They make them every Friday | They give them away | They put sugar in them again | They threw them all out # ‹Ahora las hacemos así cada viernes.›
+        ? What happens to those cookies now? | They make them every Friday | They give them away | They put sugar in them again | They throw them all out # ‹Ahora las hacemos así cada viernes.›
 
         @ A story
         Un verano fuimos a acampar cerca de un lago.

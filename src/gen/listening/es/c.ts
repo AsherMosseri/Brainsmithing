@@ -74,7 +74,7 @@ export const ENDINGS: Unit = {
       examples: ['Tome asiento, por favor. = Have a seat, please.', 'Tomé un taxi. = I took a taxi.'],
       lines: `
         «Hable» más despacio, por favor. = Speak more slowly, please. # HA-ble, to someone you call ‹usted›.
-        w Habla más despacio, por favor. | Hablen más despacio, por favor.
+        w Habla más despacio, por favor. | Hable más fuerte, por favor.
         «Hablé» con la doctora por teléfono. = I talked with the doctor on the phone. # ha-BLÉ: I did.
         w Hable con la doctora por teléfono. | Habló con la doctora por teléfono.
         m Talk with the doctor on the phone. | The doctor talked with me in person. | He or she talked with the doctor on the phone.

@@ -60,6 +60,8 @@ const heard = (all: readonly (readonly [string, number])[]): ReadonlyMap<string,
 /** By their sound, so “nuebe” is a nine too. */
 const ONES_ES = heard([['cero', 0], ['uno', 1], ['dos', 2], ['tres', 3], ['cuatro', 4], ['cinco', 5], ['seis', 6], ['siete', 7], ['ocho', 8], ['nueve', 9], ['diez', 10], ['once', 11], ['doce', 12], ['trece', 13], ['catorce', 14], ['quince', 15], ['dieciseis', 16], ['diecisiete', 17], ['dieciocho', 18], ['diecinueve', 19], ['veintiuno', 21], ['veintiun', 21], ['veintiuna', 21], ['veintidos', 22], ['veintitres', 23], ['veinticuatro', 24], ['veinticinco', 25], ['veintiseis', 26], ['veintisiete', 27], ['veintiocho', 28], ['veintinueve', 29]])
 const TENS_ES = heard([['veinte', 20], ['treinta', 30], ['cuarenta', 40], ['cincuenta', 50], ['sesenta', 60], ['setenta', 70], ['ochenta', 80], ['noventa', 90]])
+/** ochentainueve: one word for ochenta y nueve, rarer and just as good. By sound, from 31 to 99. */
+const JOINED_ES: ReadonlyMap<string, number> = new Map([...TENS_ES].filter(([, n]) => n > 20).flatMap(([t, n]) => [...ONES_ES, ['un', 1] as const, ['una', 1] as const].filter(([, u]) => u > 0 && u < 10).flatMap(([w, u]) => ['i', 'y'].map((and): [string, number] => [t + and + w, n + u]))))
 const HUNDREDS_ES = heard([['ciento', 100], ['doscient', 200], ['trescient', 300], ['cuatrocient', 400], ['quinient', 500], ['seiscient', 600], ['setecient', 700], ['ochocient', 800], ['novecient', 900]])
 function under1000(ws: readonly string[], i: number): readonly [number, number, boolean] | null {
   let n = 0, at = i, odd = false
@@ -71,6 +73,8 @@ function under1000(ws: readonly string[], i: number): readonly [number, number, 
   else if (h) { n = h; at++ }
   const six = ws[at] === 'dies' && ws[at + 1] === 'i' && !/^las?$/.test(ws[at - 1] ?? '') ? unit(ws[at + 2]) : undefined
   if (six && six > 5) return [n + 10 + six, at + 3 - i, true]
+  const whole = JOINED_ES.get(ws[at] ?? '')
+  if (whole) return [n + whole, at + 1 - i, true]
   const t = TENS_ES.get(ws[at] ?? '')
   if (t) {
     n += t; at++
