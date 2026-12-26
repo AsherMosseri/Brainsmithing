@@ -1165,3 +1165,50 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **371. The words simulation takes eleven learners, not five.** With five, its limit on reviews left over fails for one set of learners in three by luck, with three strands or with five, and these five were among them. The limits stay. Three are met with little to spare.
 
 **372. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths.
+
+## Math: functions to matrices
+
+**373. Functions to matrices are on: 60 skills, 263 in all.** The last eight on polynomials (10.13 to 10.20), four on quadratics (11.07, 11.09, 11.10 and 11.12), working with functions (strand 12), exponentials and logs (13), rational and radical expressions (14), sequences and series (15), and complex numbers and matrices (16). Three titles were shortened to fit a phone's list: "Moving, stretching and flipping graphs", "Rational expressions: × and ÷" and "Rational expressions: + and −".
+- **Polar form (16.05) is made and tested, and off.** It needs exact values all around the unit circle, and strand 21, which teaches them, isn't built.
+- **Written by hand, later:** log scales (13.12), such as decibels and pH.
+
+**374. FOLD_VERSION is 16.** The edges among the 203 skills live in versions 14 and 15 stay as they were, kept in `data/math/live-edges.json`, with the older sets beside it. Tests fold the same logs with the graphs of 37, 119, 149, 182 and 203 skills and get the same state as before. A saved session keeps its shape, so its version stays 8.
+
+**375. What they need loads with a session, in three files,** 407 KB (128 compressed). The main file still grew by 40 KB (12 compressed), from skill names, new answer forms and keys. So strand 17's problems moved into geometry's file, and the main file is 7 KB smaller than before all this. Everything still works offline once it's installed.
+
+**376. Gaps and the current class come before anything later.** Many of the new skills build on little: a matrix needs only negative numbers. So a made-up geometry student was taught matrices while 188 nearer skills waited. Now a later class waits until nothing of the current one is left to begin. Then the next one takes its turns. Gaps still get two turns to the current class's one, and statistics still goes alongside. With no class set, everything takes turns, as before.
+
+**377. The check spends its questions on what comes first.** With 60 more skills to ask about, and as many questions as before, it placed fewer of the ones needed now. A skill past the current class now counts 0.4 when the next question is picked. With no class set, that's past geometry. Over 360 made-up learners, a first check of 27 questions places 21.2 skills, against 21.9 before the new strands and 20.8 without this. For one who knows everything it's 109, against 111 and 94. New strands alone still make a short check (decision 241).
+
+**378. More to learn takes longer, and a day doesn't.** Days until the whole map is done, in the middle of a few made-up learners of each sort:
+
+| Learner | 203 skills | 263 skills |
+|---|---|---|
+| 10 minutes, 3% missing, algebra 1 | 299 | 557, one of 8 not done in 760 |
+| 10 minutes, 60% missing, with FTC | 749 | 998 |
+| 20 minutes, 25% missing, geometry, with FTC | 597 | 795 |
+| 30 minutes, all missing | 561 | 708 |
+| 10 minutes, knows it all, geometry | 156 | 261, one of 6 not done in 330 |
+
+- **Nineteen days in twenty** are under 12.4 minutes of 10, 22.7 of 20 and 31.7 of 30. They were under 12.2, 23.0 and 30.8.
+- **The other subjects keep their pace.** Over 240 days with everything on, English lessons, reading days, writing and words are within a few percent of what they were.
+- **"Back to" lessons are no longer than the longest lesson.** Where problems take over a minute each, fewer than five are asked, and never under three.
+
+**379. The keys stay in reach under long answers too.** A matrix, a log, an interval, a long question or a story keeps the keypad at the bottom of the screen, as a picture does (decision 231).
+
+**380. Answers are typed as they're written.** Logs with their base, letters in exponents, intervals with ∞ and ∪, a + bi, a quotient with its remainder, and a matrix box by box. A right value in another form gets the usual line about form, and another go.
+
+**381. An example never finishes itself.** The last line of a worked example is left to do, with its start shown. Two of the new ones showed the answer in that start, and were reworded. A test walks the kinds of problem for it.
+
+**382. Simulated years keep what's counted, and not each day's cards.** They took 2.5 GB at worst and take 0.9 now. How hard the next passage should be was worked out again and again from the whole log, in the app too. It's one pass now, and days with reading in them simulate twice as fast.
+
+**383. What one subject costs the others is measured over more made-up learners, with the same limits.** After the map changed, three limits failed for the few learners they were tried on, and held over 18 or 20:
+- **Reading at 30 minutes:** a day is 47 seconds longer with it, over 18 learners (19 before). The limit is 60.
+- **Spelling at 10 minutes:** English has 1.4 more skills waiting, over 20 learners (0.2 fewer before). The limit is 2. That could be chance, since one learner's luck is worth four.
+- **Spelling's longest days at 10 minutes** are now five learners' days together, as writing's are.
+- **Writing at 10 minutes** takes eight learners, not three. It leaves 0.71 of the grammar lessons, and the limit is 0.6.
+- These tests are in files of their own (`pace*.test.ts`), so that none takes much over a minute and a half here.
+
+**384. Rough guesses has no minus key,** since no answer there is below zero. The lesson on flags with crosses now shows Australia's and New Zealand's, which its text talks about.
+
+**385. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. No second reader has worked through the new problems yet.
