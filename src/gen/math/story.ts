@@ -82,6 +82,6 @@ export const frameKey = (p: Pick<Problem, 'tech' | 'params'>): string | null => 
 /** A story's prompt in two: what happens, and the question it ends with, with any algebra still marked. So is one that's made by code and marked as told. Null for any other prompt. */
 export function storyParts(p: Pick<Problem, 'params' | 'prompt' | 'math'>): { story: string; ask: string } | null {
   if (typeof p.params.frame !== 'string' && !p.params.told) return null
-  const text = p.math ?? p.prompt, cut = text.lastIndexOf('. ') + 1
-  return cut > 0 ? { story: text.slice(0, cut), ask: text.slice(cut + 1) } : null
+  const text = p.math ?? p.prompt, cut = Math.max(text.lastIndexOf('. ') + 1, text.lastIndexOf('.” ') + 2)
+  return cut > 1 ? { story: text.slice(0, cut), ask: text.slice(cut + 1) } : null
 }

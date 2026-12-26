@@ -82,7 +82,7 @@ const work: Checker = (prompt, _, choices) => {
   if (s.startsWith('Four programs')) {
     const N = { 'a million': 1e6, 'a hundred thousand': 1e5, 'ten million': 1e7, 'a billion': 1e9 }[find(s, /The list has (.+?)\./)[0]]!, big = s.includes('takes the most')
     // Their logs, since 2 to the millionth has no room as a number.
-    const size = (t: string): number => { const x = t.replace(/`/g, ''), p = /^(\d*)n(?:\^(\d))?$/.exec(x), e = /^(\d)\^n$/.exec(x); return x === '500' ? Math.log(500) : x === 'log_2(n)' ? Math.log(Math.log2(N)) : x === '5n + 1000' ? Math.log(5 * N + 1000) : e ? N * Math.log(Number(e[1])) : Math.log(Number(p![1] || 1)) + Number(p![2] ?? 1) * Math.log(N) }
+    const size = (t: string): number => { const x = t.replace(/`/g, ''), p = /^(\d*)n(?:\^(\d))?$/.exec(x), e = /^(\d)\^n$/.exec(x); return x === '8' ? Math.log(8) : x === 'log_2(n)' ? Math.log(Math.log2(N)) : x === '5n + 1000' ? Math.log(5 * N + 1000) : e ? N * Math.log(Number(e[1])) : Math.log(Number(p![1] || 1)) + Number(p![2] ?? 1) * Math.log(N) }
     return pickOne(choices, (c) => choices!.every((d) => d === c || (big ? size(c) > size(d) : size(c) < size(d))))
   }
   const race = /^One program takes (\d+)n steps .+ Another takes (\d*)n²\./.exec(s)
