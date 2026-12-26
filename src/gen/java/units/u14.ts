@@ -5,8 +5,14 @@ import { out, type Unit } from '../kit.ts'
 const TICKS = [['560', 560], ['1120', 1120], ['280', 280]] as const
 const MIX = { given: 'double forward, double side, double turn', cases: ['0.5, 0.0, 0.0', '0.0, 0.5, 0.0', '0.0, 0.0, 0.5', '0.5, 0.25, -0.125'], says: ['forward 0.5', 'side 0.5', 'turn 0.5', 'forward 0.5, side 0.25, turn -0.125'] } as const
 const POWERS = ['new double[] {1.5, 0.5, -0.5, 0.75}', 'new double[] {0.5, -2.0, 1.0, 0.25}', 'new double[] {0.5, -0.25, 0.75, 0.0}', 'new double[] {1.0, -1.0, 0.5, 0.5}', 'new double[] {0.0, 0.0, 0.0, 0.0}']
-/** The IMU, found and told how the hub sits. */
-const HUB = 'class Hub {\n  static IMU ready(HardwareMap map) {\n    IMU imu = map.get(IMU.class, "imu");\n    imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(\n        RevHubOrientationOnRobot.LogoFacingDirection.UP,\n        RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)));\n    return imu;\n  }\n}'
+/** How a hub can sit: where its logo points, and where its USB ports do. */
+const SITS = [['UP', 'FORWARD'], ['UP', 'LEFT'], ['UP', 'BACKWARD'], ['LEFT', 'UP'], ['RIGHT', 'UP'], ['BACKWARD', 'UP'], ['LEFT', 'FORWARD'], ['RIGHT', 'BACKWARD']] as const
+const WAY = { UP: 'up', FORWARD: 'forward', BACKWARD: 'backward', LEFT: 'to the left', RIGHT: 'to the right' } as const
+const GYROS = ['imu', 'gyro', 'compass'] as const
+/** How the hub sits, kept by name in a class of its own. */
+const HUB = 'class Hub {\n  static final IMU.Parameters SITS = new IMU.Parameters(new RevHubOrientationOnRobot(\n      RevHubOrientationOnRobot.LogoFacingDirection.UP,\n      RevHubOrientationOnRobot.UsbFacingDirection.FORWARD));\n}'
+/** The lines of runOpMode from its first one on, start included. */
+const ALONE = { level: 'class', robot: true, inside: ['@Autonomous class Go extends LinearOpMode {\npublic void runOpMode() {', 'idle();\n}\n}'] } as const
 const YAW = 'imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES)'
 
 export const U14: Unit = {
@@ -142,10 +148,34 @@ export const U14: Unit = {
       },
     },
     {
+      id: 'cs.java.imu-setup', title: 'Telling the IMU how it sits',
+      idea: 'The IMU is a sensor inside the control hub that feels which way the robot turns. The hub can sit any way up, so say how it does: where its logo points, and where its USB ports point. `initialize` takes that, before start. After start, `resetYaw()` makes the way the robot faces 0.',
+      hint: 'Where the logo points, then where the USB ports point, before start. Then resetYaw().',
+      example: { ...ALONE, code: 'IMU imu = hardwareMap.get(IMU.class, "imu");\nRevHubOrientationOnRobot sits = new RevHubOrientationOnRobot(\n    RevHubOrientationOnRobot.LogoFacingDirection.UP,\n    RevHubOrientationOnRobot.UsbFacingDirection.LEFT);\nimu.initialize(new IMU.Parameters(sits));\nwaitForStart();\nimu.resetYaw();', notes: ['By its name in the configuration, like a motor.', 'An object that holds how this hub sits. It’s handed two values.', 'Look at the hub: here its logo faces the ceiling,', 'and its USB ports face the robot’s own left. Forward would be the way the robot drives.', 'Hands that over. With the wrong two, tipping the robot could look like turning it.', '', 'After start, since someone may set the robot straight first. The count is kept from one OpMode to the next, so without this it can start anywhere.'], run: `Sim.imu(35); ${go(200)}` },
+      make: {
+        blank: [
+          (r) => { const [l, u] = r.pick(SITS), first = r.bool(); return { ask: `On this robot the hub’s logo points ${WAY[l]}, and its USB ports point ${WAY[u]}. Fill in the blank.`, ...ALONE, code: `IMU imu = hardwareMap.get(IMU.class, "imu");\nRevHubOrientationOnRobot sits = new RevHubOrientationOnRobot(\n    RevHubOrientationOnRobot.LogoFacingDirection.${first ? `«${l}»` : l},\n    RevHubOrientationOnRobot.UsbFacingDirection.${first ? u : `«${u}»`});\nimu.initialize(new IMU.Parameters(sits));\nwaitForStart();`, run: `Sim.imu(0); ${go(200)}`, look: `It’s one of UP, DOWN, FORWARD, BACKWARD, LEFT and RIGHT. This line is about the ${first ? 'logo' : 'USB ports'}.` } },
+          (r) => { const n = r.pick(GYROS), y = r.pick([35, -50, 120]); return { ask: 'The way the robot faces at start should count as 0. Fill in the blank with the call.', ...ALONE, code: `IMU ${n} = hardwareMap.get(IMU.class, "imu");\n${n}.initialize(Hub.SITS);\nwaitForStart();\n${n}.«resetYaw()»;`, beside: HUB, run: `Sim.imu(${y}); ${go(200)}`, look: 'Its name says what it does: it sets the yaw back. It’s a method, so it ends in ( ).' } },
+        ],
+        order: [
+          (r) => { const n = r.pick(GYROS), y = r.pick([35, -50, 120]); return { ask: 'Someone sets the robot straight between init and start. Put these in order: get the IMU, tell it how the hub sits, wait, and only then count from 0. Fill in the blank.', ...ALONE, code: `IMU ${n} = hardwareMap.get(IMU.class, "imu");\n${n}.«initialize»(Hub.SITS);\nwaitForStart();\n${n}.resetYaw();`, beside: HUB, run: `Sim.imu(${y}); Sim.nudge(20); ${go(200)}`, look: 'A yaw that’s reset before start still has the last push in it.' } },
+        ],
+        write: [
+          (r) => { const [l, u] = r.pick(SITS), n = r.pick(GYROS); return { ask: `\`sits\` holds how the hub sits. Write the line that hands it to \`${n}\`, wrapped in a new \`IMU.Parameters\`.`, ...ALONE, code: `IMU ${n} = hardwareMap.get(IMU.class, "imu");\nRevHubOrientationOnRobot sits = new RevHubOrientationOnRobot(\n    RevHubOrientationOnRobot.LogoFacingDirection.${l},\n    RevHubOrientationOnRobot.UsbFacingDirection.${u});\n«${n}.initialize(new IMU.Parameters(sits));»\nwaitForStart();`, run: `Sim.imu(0); ${go(200)}`, look: 'The method is called initialize. What it’s handed is made right there, with new.' } },
+          (r) => { const n = r.pick(GYROS), y = r.pick([35, -50, 120]); return { ask: `Write the line that makes the way the robot faces now 0 for \`${n}\`.`, ...ALONE, code: `IMU ${n} = hardwareMap.get(IMU.class, "imu");\n${n}.initialize(Hub.SITS);\nwaitForStart();\n«${n}.resetYaw();»`, beside: HUB, run: `Sim.imu(${y}); ${go(200)}` } },
+          (r) => { const n = r.pick(GYROS), y = r.pick([35, -50, 120]); return { ask: `Write one line that makes an \`IMU\` named \`${n}\`, for the device whose name in the configuration is \`imu\`.`, ...ALONE, code: `«IMU ${n} = hardwareMap.get(IMU.class, "imu");»\n${n}.initialize(Hub.SITS);\nwaitForStart();\n${n}.resetYaw();`, beside: HUB, run: `Sim.imu(${y}); ${go(200)}` } },
+        ],
+        fix: [
+          (r) => { const [l, u] = r.pick(SITS); return { ask: `The hub has been moved. Its logo now points ${WAY[l]}, and its USB ports ${WAY[u]}. One line still says how it sat before. Fix it.`, ...ALONE, code: `IMU imu = hardwareMap.get(IMU.class, "imu");\nRevHubOrientationOnRobot sits = new RevHubOrientationOnRobot(\n    «RevHubOrientationOnRobot.LogoFacingDirection.${l},¦RevHubOrientationOnRobot.LogoFacingDirection.${l !== 'UP' ? (u === 'UP' ? 'FORWARD' : 'UP') : u === 'LEFT' ? 'FORWARD' : 'LEFT'},»\n    RevHubOrientationOnRobot.UsbFacingDirection.${u});\nimu.initialize(new IMU.Parameters(sits));\nwaitForStart();`, run: `Sim.imu(0); ${go(200)}`, why: 'Java can’t see the robot, so it takes any of the six. Only looking at the hub tells you which one is true.' } },
+          (r) => { const n = r.pick(GYROS), y = r.pick([35, -50, 120]); return { ask: `At start the yaw should be 0, and it’s ${y}, left over from the last OpMode. Fix the line that’s wrong.`, ...ALONE, code: `IMU ${n} = hardwareMap.get(IMU.class, "imu");\n${n}.initialize(Hub.SITS);\nwaitForStart();\n«${n}.resetYaw();¦${n}.initialize(Hub.SITS);»`, beside: HUB, run: `Sim.imu(${y}); ${go(200)}`, why: 'initialize says how the hub sits. It doesn’t start the count over: the yaw is kept from one OpMode to the next until something resets it.' } },
+        ],
+      },
+    },
+    {
       id: 'cs.java.heading', title: 'Which way it’s facing',
-      idea: '`getYaw(AngleUnit.DEGREES)` says which way the robot faces, from -180 to 180. It goes up as the robot turns left. `resetYaw()` makes the way it faces now 0. From 170 to -170 is only 20 degrees, but taking one from the other gives 340. So wrap the difference: over 180, take 360 off; under -180, add 360.',
+      idea: 'Ask the IMU for all its angles, and `getYaw(AngleUnit.DEGREES)` picks the way the robot faces, from -180 to 180. It goes up as the robot turns left. From 170 to -170 is only 20 degrees, but taking one from the other gives 340. So wrap the difference: over 180, take 360 off; under -180, add 360.',
       hint: 'Goal minus yaw, then wrapped: over 180 take 360 off, under -180 add 360.',
-      example: { level: 'class', robot: true, inside: ['@Autonomous class Go extends LinearOpMode {\npublic void runOpMode() {', 'idle();\n}\n}'], beside: HUB, code: 'IMU imu = Hub.ready(hardwareMap);\nwaitForStart();\ndouble yaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);\ndouble error = -170 - yaw;\nif (error > 180) { error -= 360; }\nif (error < -180) { error += 360; }\ntelemetry.addData("To turn", "%.0f", error);\ntelemetry.update();', notes: ['The IMU is a sensor inside the control hub. Before start, Hub tells it how the hub sits: which way its logo points, and which way its USB ports do. Look at your own robot for those two.', '', 'All the angles, and then the one around the upright axis.', 'The goal is -170 and it’s at 170, so this is -340.', '', '-340 + 360 is 20: a little to the left, not nearly all the way round to the right.', '', ''], run: `Sim.imu(170); ${go(200)}` },
+      example: { ...rig(['imu'], { end: 'idle();' }), code: 'double yaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);\ndouble error = -170 - yaw;\nif (error > 180) { error -= 360; }\nif (error < -180) { error += 360; }\ntelemetry.addData("To turn", "%.0f", error);\ntelemetry.update();', notes: ['All the angles, and then the one around the upright axis.', 'The goal is -170 and it’s at 170, so this is -340.', '', '-340 + 360 is 20: a little to the left, not nearly all the way round to the right.', '', ''], run: `Sim.imu(170); ${go(200)}` },
       make: {
         blank: [
           (r) => { const g = r.pick([90, 45, -90, 135]); return { ask: 'Read the heading in degrees. Fill in the blank.', ...rig(['imu'], { end: 'telemetry.addData("To turn", "%.0f", error);\ntelemetry.update();\nidle();' }), given: 'int at', cases: ['0', '30', '-60'], says: ['facing 0', 'facing 30', 'facing -60'], code: `double yaw = imu.getRobotYawPitchRollAngles().«getYaw(AngleUnit.DEGREES)»;\ndouble error = ${g} - yaw;`, run: `Sim.imu(at); ${go(200)}`, look: 'The angle around the upright axis has a name of its own. It’s handed the unit.' } },

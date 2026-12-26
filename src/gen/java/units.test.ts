@@ -15,11 +15,11 @@ const wordsIn = (s: Skill): string[] => [s.title, s.idea, s.hint, ...s.example.n
 const OFF = /—|(?<=\w)!(?=\s|$)|\bgreat (job|work)|\bawesome|\bwell done|\bdelve|\bsimply\b|\bjust remember\b| {2}|\p{Extended_Pictographic}/iu
 
 describe('the units', () => {
-  it('has 16 units and 79 skills, each under its own name', () => {
+  it('has 16 units and 80 skills, each under its own name', () => {
     expect(UNITS).toHaveLength(16)
-    expect(SKILLS).toHaveLength(79)
-    expect(new Set(SKILLS.map((s) => s.id)).size).toBe(79)
-    expect(new Set(SKILLS.map((s) => s.title)).size).toBe(79)
+    expect(SKILLS).toHaveLength(80)
+    expect(new Set(SKILLS.map((s) => s.id)).size).toBe(80)
+    expect(new Set(SKILLS.map((s) => s.title)).size).toBe(80)
     for (const s of SKILLS) expect(s.id).toMatch(/^cs\.java\.[a-z-]+$/)
   })
 })

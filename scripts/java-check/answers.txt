@@ -3595,6 +3595,48 @@ form 0.79
 miss SHUT
 miss "OPEN"
 slip Open
+## imu-setup write 0
+right compass.initialize(new IMU.Parameters(sits));
+right IMU.Parameters p = new IMU.Parameters(sits); compass.initialize(p);
+right boolean ok = compass.initialize(new IMU.Parameters(sits));
+miss compass.initialize(sits);
+miss compass.initialize(IMU.Parameters(sits));
+miss compass.initialize();
+miss new IMU.Parameters(sits);
+miss compass.resetYaw();
+slip compass.initialise(new IMU.Parameters(sits));
+slip compass.initialize(new IMU.Parameters(sits))
+## imu-setup write 1
+right gyro.resetYaw();
+right gyro.initialize(Hub.SITS); gyro.resetYaw();
+miss gyro.resetYaw;
+miss gyro.initialize(Hub.SITS);
+miss gyro = 0;
+miss gyro.setYaw(0);
+slip gyro.resetyaw();
+slip gyro.resetYaw()
+## imu-setup write 2
+right IMU imu = hardwareMap.get(IMU.class, "imu");
+right final IMU imu = hardwareMap.get(IMU.class, "imu");
+miss IMU imu = hardwareMap.get(IMU.class, "IMU");
+miss IMU imu = new IMU();
+miss IMU imu = hardwareMap.get(DcMotor.class, "imu");
+slip Imu imu = hardwareMap.get(IMU.class, "imu");
+## imu-setup blank 0
+right RIGHT
+miss LEFT
+miss UP
+slip Right
+slip right
+## imu-setup fix 0
+right RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+miss RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
+miss RevHubOrientationOnRobot.UsbFacingDirection.RIGHT,
+## imu-setup fix 1
+right gyro.resetYaw();
+right gyro.initialize(Hub.SITS); gyro.resetYaw();
+miss Hub.resetYaw();
+miss gyro.resetYaw(0);
 ## heading write 0
 right double yaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
 right YawPitchRollAngles all = imu.getRobotYawPitchRollAngles(); double yaw = all.getYaw(AngleUnit.DEGREES);

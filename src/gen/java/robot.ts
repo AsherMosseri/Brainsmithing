@@ -131,11 +131,13 @@ export const ROBOT: readonly string[] = [
   `public class RevHubOrientationOnRobot {
   public enum LogoFacingDirection { UP, DOWN, FORWARD, BACKWARD, LEFT, RIGHT }
   public enum UsbFacingDirection { UP, DOWN, FORWARD, BACKWARD, LEFT, RIGHT }
-  public RevHubOrientationOnRobot(LogoFacingDirection logo, UsbFacingDirection usb) { }
+  final String said;
+  public RevHubOrientationOnRobot(LogoFacingDirection logo, UsbFacingDirection usb) { said = "logo " + logo + ", USB ports " + usb; }
 }`,
   `public interface IMU {
   static class Parameters {
-    public Parameters(RevHubOrientationOnRobot orientation) { }
+    final RevHubOrientationOnRobot orientation;
+    public Parameters(RevHubOrientationOnRobot orientation) { this.orientation = orientation; }
   }
   boolean initialize(Parameters parameters);
   void resetYaw();
@@ -149,7 +151,7 @@ export const ROBOT: readonly string[] = [
   public double getRoll(AngleUnit unit) { return 0; }
 }`,
   `class SimImu implements IMU {
-  public boolean initialize(IMU.Parameters parameters) { return true; }
+  public boolean initialize(IMU.Parameters parameters) { Sim.sits = parameters.orientation.said; return true; }
   public void resetYaw() { Sim.yaw = 0; }
   public YawPitchRollAngles getRobotYawPitchRollAngles() { Sim.look(); return new YawPitchRollAngles(Sim.yaw); }
 }`,
@@ -288,6 +290,8 @@ export const ROBOT: readonly string[] = [
   static SimImu imu;
   static double yaw, gap;
   static boolean manual, brief, fine;
+  static String sits = "";
+  static double nudge;
 
   /** Devices by the names in the robot's configuration, and what the driver does when: "left_stick_y=-0.5", or "2.a=1" on the second gamepad. */
   public static void motor(String name) { motors.add(new SimMotor(name)); }
@@ -299,6 +303,8 @@ export const ROBOT: readonly string[] = [
   public static void eye(String name, double cm) { eyes.add(new SimDistance(name)); gap = cm; }
   /** For a robot that steers itself, where every trip round the loop has a power of its own: only the most each motor got, and where it ended. */
   public static void brief() { brief = true; }
+  /** Someone turns the robot by this much after init and before start, setting it straight on the field. */
+  public static void nudge(double degrees) { nudge = degrees; }
   /** Times to a hundredth of a second, where one trip round the loop is the point. */
   public static void fine() { fine = true; }
   public static void at(int time, String press) { times.add(time); presses.add(press); }
@@ -327,6 +333,7 @@ export const ROBOT: readonly string[] = [
     String end = state();
     if (brief || !end.equals(last)) say(end + " at the end");
     for (SimMotor m : motors) if (m.counted) say(m.name + " ended near " + near(m.ticks, 100));
+    if (!sits.isEmpty()) say("The IMU was told: " + sits);
     if (imu != null) say("Heading at the end: about " + near(yaw, 5));
     if (!eyes.isEmpty()) say("Distance at the end: about " + near(gap, 5));
     if (!said) System.out.println("Nothing moved.");
@@ -342,6 +349,7 @@ export const ROBOT: readonly string[] = [
     if (moving) say("Before start: " + state());
     else if (!screen.isEmpty()) say("Before start, the screen says " + screen);
     started = true;
+    yaw += nudge;
     fresh = true;
     zero = ms;
     since = ms;
