@@ -2,7 +2,7 @@
 // trade, and what the measures of a country's wealth leave out.
 
 import { good, num, opt, skill, type Unit } from '../../plain/kit.ts'
-import { by, sum, to } from '../help.ts'
+import { sum, to } from '../help.ts'
 
 export const TRADE: Unit = { title: 'Work and trade', skills: [
   skill({
@@ -26,8 +26,8 @@ export const TRADE: Unit = { title: 'Work and trade', skills: [
           why: `${num(km)} ÷ ${kn} ÷ 24 is ${v} days, and the ship burns fuel for each one.` })),
       ],
       predict: [['plant', (r) => {
-        const lose = r.bool(), [what, into] = lose ? r.pick([['copper ore', 'copper'], ['logs', 'boards'], ['sugar cane', 'raw sugar']] as const) : r.pick([['drink syrup', 'bottled soda'], ['paint powder', 'cans of paint'], ['bread mix', 'fresh bread']] as const), b = lose ? r.int(2, 12) : r.int(30, 90), a = lose ? r.int(4, 9) * b : r.int(3, 9), rate = r.int(2, 8)
-        return { scene: { rows: [['Goes in', `${a} tons of ${what}`], ['Comes out', `${b} tons of ${into}`], ['Moving a ton', `$${rate} for each 10 miles, either one`]] }, ask: 'Where should the plant go, to spend the least on moving?', options: [lose ? good(`Next to where the ${what} ${what === 'logs' ? 'are' : 'is'}`) : opt(`Next to where the ${what} is made`, `Then you’d haul all ${b} tons to the buyers.`), lose ? opt('Next to the buyers', `Then you’d haul all ${a} tons there, and most of it isn’t what they want.`) : good('Next to the buyers'), opt('Halfway between', `Then you’d haul both, each for half the way. That’s never the cheapest of the three here.`)], then: `By the supply you move ${b} tons the whole way. By the buyers you move ${a}.`, why: lose ? 'When the job makes a thing lighter, do it before you haul it.' : 'When the job makes a thing heavier, haul the light part and finish it near the buyers.' }
+        const lose = r.bool(), [what, into, where] = lose ? r.pick([['copper ore', 'copper', 'Next to the mine'], ['logs', 'boards', 'Next to the forest'], ['sugar cane', 'raw sugar', 'Next to the cane fields']] as const) : r.pick([['drink syrup', 'bottled soda', 'Next to the syrup works'], ['paint powder', 'cans of paint', 'Next to the powder mill'], ['bread mix', 'fresh bread', 'Next to the flour mill']] as const), b = lose ? r.int(2, 12) : r.int(30, 90), a = lose ? r.int(4, 9) * b : r.int(3, 9), rate = r.int(2, 8)
+        return { scene: { rows: [['Goes in', `${a} tons of ${what}`], ['Comes out', `${b} tons of ${into}`], ['Moving a ton', `$${rate} for each 10 miles, either one`]] }, ask: 'Where should the plant go, to spend the least on moving?', options: [lose ? good(where) : opt(where, `Then you’d haul all ${b} tons to the buyers.`), lose ? opt('Next to the buyers', `Then you’d haul all ${a} tons there, and most of it isn’t what they want.`) : good('Next to the buyers'), opt('Halfway between', `Then you’d haul both, each for half the way. That’s never the cheapest of the three here.`)], then: `By the supply you move ${b} tons the whole way. By the buyers you move ${a}.`, why: lose ? 'When the job makes a thing lighter, do it before you haul it.' : 'When the job makes a thing heavier, haul the light part and finish it near the buyers.' }
       }]],
     },
     items: `
@@ -81,7 +81,7 @@ Many firms that make the same kind of thing set up in one small region, though l
         sum('gives-up', 1, 'tons of rice', (r) => { const cloth = r.int(2, 12); return { cloth, rice: cloth * r.int(1, 4) + r.int(1, cloth), days: r.pick([1, 10]) } }, ({ cloth, rice }) => rice / cloth, ({ cloth, rice, days }, v) => ({
           scene: { text: [`With ${days === 1 ? 'a day’s' : 'ten days’'} work, a country can grow ${rice} tons of rice or weave ${cloth} rolls of cloth.`] }, ask: 'How many tons of rice does each roll of cloth cost it?',
           slips: [[cloth / rice, 'That’s how much cloth a ton of rice costs. Turn it over.'], [rice, 'That’s what all of the cloth costs. How much for one roll?']],
-          why: `${cloth} rolls or ${rice} tons, so one roll costs ${rice} ÷ ${cloth} = ${v} tons of rice. It’s the price you pay in what you didn’t make.`.replace('= about', 'is about') })),
+          why: `${rice} ÷ ${cloth} is ${v}, so that’s how many tons each roll costs. It’s the price you pay in what you didn’t make.` })),
         sum('tariff', 0, '$', (r) => ({ p: r.int(3, 40) * 10, t: r.pick([5, 10, 15, 20, 25]), n: r.pick([100, 200, 500]) }), ({ p, t, n }) => p * t / 100 * n, ({ p, t, n }, v) => ({
           scene: { text: [`A shop owner orders ${n} bikes from abroad, at $${p} each. Their own country charges a ${t}% tariff on bikes brought in.`] }, ask: 'How many dollars does the owner’s firm owe in tariff when the bikes land?',
           slips: [[p * t / 100, 'That’s for one bike.'], [p * n * (1 + t / 100), 'That’s bikes and tariff together.'], [p * n, 'That’s for the bikes. The tariff is on top.']],
@@ -92,7 +92,7 @@ Many firms that make the same kind of thing set up in one small region, though l
         const a1 = r.int(6, 12) * 2, b1 = r.int(2, 5) * 2, f = r.int(2, 4), a2 = a1 * f, b2 = b1, swap = r.bool(), [x, y] = r.pick([['Wool', 'Honey'], ['Tiles', 'Rope'], ['Cheese', 'Lamps']] as const)
         // In a day the first makes a1 of x or a2 of y, the second b1 of x or b2 of y. So x costs the first f of y, and the second only 1.
         const asksX = r.bool(), rows = [['Crates a day', x, y], ['Northland', String(swap ? b1 : a1), String(swap ? b2 : a2)], ['Southland', String(swap ? a1 : b1), String(swap ? a2 : b2)]], weak = swap ? 'Northland' : 'Southland', strong = swap ? 'Southland' : 'Northland'
-        return { scene: { rows }, ask: `If both want to end up with more, which should make the ${(asksX ? x : y).toLowerCase()} and trade for the rest?`, options: [asksX ? good(weak) : opt(weak, `Each crate of it costs ${weak} a whole crate of ${x.toLowerCase()}. It costs ${strong} far less.`), asksX ? opt(strong, `It’s faster at it. But each crate costs it ${f} of ${y.toLowerCase()}, and costs ${weak} only 1.`) : good(strong), opt('Neither: they shouldn’t trade', 'Each gives up something different, so there’s a gain to share.')], then: `A crate of ${x.toLowerCase()} costs ${strong} ${f} crates of ${y.toLowerCase()}. It costs ${weak} 1.`, why: `${strong} is better at both and still gains, by making ${y.toLowerCase()} and trading for ${x.toLowerCase()}.` }
+        return { scene: { rows }, ask: `If both want to end up with more, which should make the ${(asksX ? x : y).toLowerCase()} and trade for the rest?`, options: [asksX ? good(weak) : opt(weak, `Each crate of it costs ${weak} a whole crate of ${x.toLowerCase()}. It costs ${strong} far less.`), asksX ? opt(strong, `It’s faster at it. But each crate costs it ${f} crates of ${y.toLowerCase()}, and costs ${weak} only 1.`) : good(strong), opt('Neither: they shouldn’t trade', 'Each gives up something different, so there’s a gain to share.')], then: `A crate of ${x.toLowerCase()} costs ${strong} ${f} crates of ${y.toLowerCase()}. It costs ${weak} 1.`, why: `${strong} is better at both and still gains, by making ${y.toLowerCase()} and trading for ${x.toLowerCase()}.` }
       }]],
     },
     items: `

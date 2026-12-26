@@ -3,7 +3,7 @@
 
 import { good, num, opt, skill, type Unit } from '../../plain/kit.ts'
 import type { Diagram } from '../../../diagram/types.ts'
-import { by, many, sum, to } from '../help.ts'
+import { by, sum } from '../help.ts'
 
 const AGES = ['0–19', '20–39', '40–59', '60–79', '80+']
 const ages = (values: readonly number[]): Diagram => ({ kind: 'chart', form: 'bars', title: 'Percent of people in each age group', along: AGES, values: [...values], step: 10 })
@@ -37,12 +37,12 @@ export const PEOPLE: Unit = { title: 'People', skills: [
     },
     items: `
 @all shrinks wpp vital
-? A country has more deaths than births this year. Which of these could be going on?
+? A country has more deaths than births this year. Which of these could also be true of it?
 = It has many old people
 = Its total still grows, since people move in
-- Its people must be dying young ~ Japan has more deaths than births, and its people live very long.
+= Its people live long, healthy lives
 - Each woman there has five children, and has for decades ~ Then births would far outnumber deaths.
-> Deaths depend on how many old people there are, as well as on how healthy they are.
+> Japan had twice as many deaths as births in 2022, and some of the longest lives anywhere. Deaths depend on how many old people there are, as well as on how healthy they are.
 @wrong momentum wpp
 On average, a population holds steady in the long run when each woman has about 2.1 children.
 ? A country with many young people drops to 2.1 children this year. Which line is wrong?
@@ -150,7 +150,7 @@ A country’s births fell by half about ten years ago, and have stayed low since
           why: `The gaps are ${gaps.join(', ')}. The widest is in ${from + at * 50}, once deaths had fallen and births hadn’t: ${v}.` } }),
       ],
       choose: [['where', (r) => {
-        const kind = r.int(0, 3), pair = ([[[41, 43], [38, 42], [36, 39], [34, 38]], [[40, 43], [36, 41], [34, 39], [12, 17]], [[38, 43], [17, 23], [13, 17], [7, 9]], [[11, 14], [9, 12], [9, 11], [9, 11]]] as const)[kind].map(([a, b]) => r.int(a, b))
+        const kind = r.int(0, 3), pair = ([[[41, 43], [40, 42], [36, 39], [34, 38]], [[40, 43], [39, 42], [34, 39], [12, 17]], [[38, 43], [17, 23], [13, 17], [7, 9]], [[11, 14], [9, 12], [9, 11], [9, 11]]] as const)[kind].map(([a, b]) => r.int(a, b))
         const text = ['Deaths are still high, and so are births', 'Deaths have dropped, and births haven’t yet', 'Births are dropping, after deaths did', 'Both were low already, and still are'], why = ['Look at the deaths, then and now.', 'Look at whether births stayed up while deaths came down.', 'Look at how far births have come down.', 'Look at the first column. Were both low 50 years ago?']
         return { scene: { rows: [['Per 1,000', '50 years ago', 'Now'], ['Births', String(pair[0]), String(pair[1])], ['Deaths', String(pair[2]), String(pair[3])]] }, ask: 'What’s going on in this country?', options: text.map((t, i) => (i === kind ? good(t) : opt(t, why[i]))), why: `Births went from ${pair[0]} to ${pair[1]}, and deaths from ${pair[2]} to ${pair[3]}. It ${['hardly grows', 'is growing very fast', 'still grows, but more slowly than it did', 'has almost stopped growing'][kind]}.` }
       }]],

@@ -2,7 +2,7 @@
 // Revolution, how big cities get, and how they're laid out.
 
 import { good, num, opt, skill, type Unit } from '../../plain/kit.ts'
-import { by, many, sum, to } from '../help.ts'
+import { by, sum, to } from '../help.ts'
 
 export const LAND: Unit = { title: 'Land and cities', skills: [
   skill({
@@ -87,8 +87,8 @@ You’re picking a spot for a new town, long before engines.
       predict: [['which-crop', (r) => {
         const [near, far] = r.pick([['Strawberries', 'Barley'], ['Lettuce', 'Wheat'], ['Fresh milk', 'Beef cattle'], ['Tomatoes', 'Corn']] as const), close = r.bool(), draw = () => { const pn = r.int(14, 24) * 50, pf = r.int(4, 8) * 50, hn = r.int(8, 15), hf = r.int(1, 3), even = (pn - pf) / (hn - hf); return { pn, pf, hn, hf, d: close ? 5 * r.int(1, Math.floor(even * 0.7 / 5)) : 5 * Math.ceil(even * r.pick([1.25, 1.35]) / 5) } }
         let x = draw(); while (x.pf - x.hf * x.d < 20) x = draw()
-        const { pn, pf, hn, hf, d } = x, a = pn - hn * d, b = pf - hf * d, loss = (x: number) => (x < 0 ? `a loss of $${num(-x)}` : `$${num(x)}`)
-        return { scene: { rows: [['Per acre', near, far], ['Profit by the city', `$${num(pn)}`, `$${num(pf)}`], ['Hauling a mile', `$${hn}`, `$${hf}`]] }, ask: `Which earns more on a farm ${d} miles out?`, options: [close ? good(near) : opt(near, 'It earns far more close to the city. At this distance, hauling has eaten that up.'), close ? opt(far, 'It’s cheap to haul, but this farm is close enough for that not to matter.') : good(far)], then: `${near}: ${loss(a)} an acre. ${far}: ${loss(b)}.`, why: 'Take the hauling off each, then compare. The dearer the haul, the closer to town it’s worth growing.' }
+        const { pn, pf, hn, hf, d } = x, a = pn - hn * d, b = pf - hf * d, loss = (x: number) => (x < 0 ? `a loss of $${num(-x)} an acre` : x === 0 ? 'nothing' : `$${num(x)} an acre`)
+        return { scene: { rows: [['Per acre', near, far], ['Profit by the city', `$${num(pn)}`, `$${num(pf)}`], ['Hauling a mile', `$${hn}`, `$${hf}`]] }, ask: `Which earns more on a farm ${d} miles out?`, options: [close ? good(near) : opt(near, 'It earns far more close to the city. At this distance, hauling has eaten that up.'), close ? opt(far, 'It’s cheap to haul, but this farm is close enough for that not to matter.') : good(far)], then: `${near}: ${loss(a)}. ${far}: ${loss(b)}.`, why: 'Take the hauling off each, then compare. The dearer the haul, the closer to town it’s worth growing.' }
       }]],
     },
     items: `
@@ -150,7 +150,7 @@ On some farms, the family eats most of what it grows. On others, nearly everythi
         sum('less-land', 1, 'million hectares', (r) => ({ need: r.int(20, 90), y0: by(r, 0.8, 1.4, 0.1), y1: by(r, 2, 4, 0.1) }), ({ need, y0, y1 }) => need / y0 - need / y1, ({ need, y0, y1 }, v) => ({
           scene: { rows: [['Wheat needed', `${need} million tons`], ['Old seeds', `${y0.toFixed(1)} tons a hectare`], ['New seeds', `${y1.toFixed(1)} tons a hectare`]] }, ask: 'With the new seeds, how many million hectares less does it take?',
           slips: [[need / y1, 'That’s how much land the new seeds need. How much less is it than before?'], [need / (y1 - y0), 'Find the land each kind needs, then compare the two.']],
-          why: `Old: ${need} ÷ ${y0.toFixed(1)} = ${num(to(need / y0, 1))}. New: ${need} ÷ ${y1.toFixed(1)} = ${num(to(need / y1, 1))}. That’s ${v} million hectares of land that needn’t be plowed.`, look: 'Tons needed ÷ tons a hectare gives you hectares. Do it twice, and round at the end.' })),
+          why: `Old: ${need} ÷ ${y0.toFixed(1)} = ${to(need / y0, 2).toFixed(2)}. New: ${need} ÷ ${y1.toFixed(1)} = ${to(need / y1, 2).toFixed(2)}. That’s ${v} million hectares of land that needn’t be plowed.`, look: 'Tons needed ÷ tons a hectare gives you hectares. Do it twice, and round at the end.' })),
         sum('grain-each', 0, 'kg', (r) => { const p = r.int(10, 60) * 10; return { p, g: Math.round(p * r.int(14, 26) / 100) } }, ({ p, g }) => g * 1000 / p, ({ p, g }, v) => ({
           scene: { text: [`A country has ${p} million people and harvests ${g} million tons of grain. A ton is 1,000 kg.`] }, ask: 'How many kilograms is that for each person in a year?',
           slips: [[p * 1000 / g, 'That’s upside down. Divide the grain by the people.'], [g * 100 / p, 'A ton is 1,000 kilograms, not 100.']],
@@ -217,10 +217,10 @@ A region wants better harvests with fewer of the old costs.
           scene: { text: [`A country’s biggest city has ${top} million people, and its cities follow the rank-size rule.`] }, ask: `About how many million people would the number ${n} city have?`,
           slips: [[top / 2 ** (n - 1), 'That halves it each time. The rule divides the top size by the rank.'], [top - n, 'Divide by the rank. Don’t take it away.']],
           why: `${top} ÷ ${n} is ${v} million.` })),
-        sum('enough', 0, 'towns', (r) => { const each = r.int(2, 12) * 1000, n = r.int(3, 24); return { each, need: each * n - 1000 * r.int(0, 1), n } }, ({ each, need }) => Math.ceil(need / each), ({ each, need }, v) => ({
+        sum('enough', 0, 'towns', (r) => { const each = r.int(2, 12) * 1000, n = r.int(3, 24); return { each, need: each * n - r.pick([500, 1000]), n } }, ({ each, need }) => Math.ceil(need / each), ({ each, need }, v) => ({
           scene: { text: [`A hospital with a heart surgeon needs at least ${num(need)} people near enough to use it. The towns around have ${num(each)} people each.`] }, ask: 'How many of those towns does it take to keep one going?',
-          slips: [[Math.floor(need / each), 'That leaves it a little short. It needs one town more.'], [need - each, 'Divide. How many towns make up that many people?']],
-          why: `${num(need)} ÷ ${num(each)} means ${v} towns. A bakery needs only one. That’s why small towns have bakeries, and big ones have both.` })),
+          slips: [[Math.floor(need / each), 'That leaves it a little short. It needs one town more.'], [need - each, 'Divide. How many towns make up that many people?']], up: true,
+          why: `${num(Math.floor(need / each))} of them have ${num(Math.floor(need / each) * each)} people, which is too few. So it takes ${v}. A bakery needs only one. That’s why small towns have bakeries, and big ones have both.` })),
       ],
       predict: [['which-kind', (r) => {
         const one = r.bool(), top = r.int(40, 120) / 10, f = one ? [r.int(9, 15), r.int(6, 8), r.int(4, 5)].map((x) => x / 100) : [r.int(45, 55), r.int(30, 36), r.int(23, 27)].map((x) => x / 100), rest = f.map((x) => to(top * x, 1)), names = r.shuffle(['Port Elm', 'Tarn', 'Ossa', 'Vell'])
@@ -278,9 +278,9 @@ Two lists of the world’s biggest cities don’t agree.
           scene: { text: [`A lot downtown costs $${num(land)}. Someone builds ${floors} floors on it, with ${each} apartments on each floor.`] }, ask: 'How many dollars of land is that for each apartment?',
           slips: [[land / floors, 'That’s for each floor. A floor is shared too.'], [land / each, 'That’s with one floor. The others share the same land.']],
           why: `${floors} × ${each} = ${floors * each} apartments share it: ${v.replace(/^(about )?/, '$1$')} each. That’s why buildings grow tall where land is dear.` })),
-        sum('bus-lane', 0, 'lanes', (r) => { const bus = r.int(24, 80), seats = r.pick([50, 60]), cars = r.pick([600, 700, 800]), per = r.pick([1.2, 1.5]); return { bus, seats, cars, per } }, ({ bus, seats, cars, per }) => Math.ceil(bus * seats / (cars * per) - 1e-9), ({ bus, seats, cars, per }, v) => ({
+        sum('bus-lane', 0, 'lanes', (r) => { const bus = r.int(30, 80), seats = r.pick([50, 60]), cars = r.pick([600, 700, 800]), per = r.pick([1.2, 1.5]); return { bus, seats, cars, per } }, ({ bus, seats, cars, per }) => Math.ceil(bus * seats / (cars * per) - 1e-9), ({ bus, seats, cars, per }, v) => ({
           scene: { rows: [['Bus lane', `${bus} buses an hour, ${seats} people on each`], ['Car lane', `${cars} cars an hour, ${per} people in each`]] }, ask: 'How many full car lanes would it take to carry as many people as the bus lane does?',
-          slips: [[Math.floor(bus * seats / (cars * per)), 'That many can’t quite carry them all.'], [Math.ceil(bus * seats / cars), `There are ${per} people in a car, on average.`]],
+          slips: [[Math.floor(bus * seats / (cars * per)), 'That many can’t quite carry them all.'], [Math.ceil(bus * seats / cars), `There are ${per} people in a car, on average.`]], up: true,
           why: `The buses carry ${num(bus * seats)} people. A car lane carries ${num(cars * per)}, so it takes ${v} of them.` })),
       ],
     },

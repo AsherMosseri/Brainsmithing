@@ -6,7 +6,7 @@ import { checkBank, spoken, written } from '../plain/check/checks.ts'
 import type { Kind } from '../plain/kit.ts'
 import { kindsOf, rightPicks } from '../plain/problem.ts'
 import { CHECK_GEOGRAPHY } from './check.ts'
-import { ROUND } from './help.ts'
+import { ROUND, WHOLE } from './help.ts'
 import { GEOGRAPHY } from './index.ts'
 
 checkBank(GEOGRAPHY, 'geo.', CHECK_GEOGRAPHY, { choose: 12 })
@@ -17,7 +17,7 @@ const made = (id: string, kind: Kind, maker: string) => { const list = GEOGRAPHY
 
 describe('a number to work out', () => {
   it('says how to round it, and what it’s in', () => {
-    for (const p of some) if (p.num) { expect([...ROUND, 'Give a whole number.'].some((r) => p.ask.endsWith(r)), `${p.skill}/${p.maker}: ${p.ask}`).toBe(true); expect(p.num.unit, `${p.skill}/${p.maker}`).toBeTruthy() }
+    for (const p of some) if (p.num) { expect([...ROUND, WHOLE].some((r) => p.ask.endsWith(r)), `${p.skill}/${p.maker}: ${p.ask}`).toBe(true); expect(p.num.unit, `${p.skill}/${p.maker}`).toBeTruthy() }
   })
   it('is never below zero, or a mile long, and is zero only for districts won', () => {
     for (const p of some) if (p.num) { if (p.maker !== 'rows-win') expect(p.num.value, `${p.skill}/${p.maker} ${p.seed}`).toBeGreaterThan(0); expect(String(p.num.value).replace(/\D/g, '').length, `${p.skill}/${p.maker} ${p.num.value}`).toBeLessThanOrEqual(7) }

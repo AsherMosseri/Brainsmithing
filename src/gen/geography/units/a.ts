@@ -2,7 +2,7 @@
 // longitude with the clock, and three ways to say how crowded a place is.
 
 import { good, num, opt, skill, type Unit } from '../../plain/kit.ts'
-import { by, many, sum, to } from '../help.ts'
+import { by, sum, to } from '../help.ts'
 
 /** How many times too wide, and too tall, Mercator's map draws things at a latitude: 1 over its cosine. */
 const STRETCH = [[30, 1.15], [45, 1.41], [55, 1.74], [60, 2], [65, 2.37], [70, 2.92]] as const
@@ -95,7 +95,7 @@ Many online street maps are drawn with a kind of Mercator projection.
       number: [
         sum('ground', 1, 'km', (r) => ({ s: r.pick([20, 25, 40, 50, 100, 250]), d: by(r, 2, 15, 0.5) }), ({ s, d }) => s * d / 100, ({ s, d }, v) => ({
           scene: { text: [`On a map at 1:${num(s * 1000)}, two towns are ${d} cm apart.`] }, ask: 'How far apart are they on the ground, in kilometers?',
-          slips: [[s * d / 1000, 'A kilometer is 1,000 meters, and a meter is 100 centimeters. That makes 100,000.'], [s * d / 10, 'That divides by 10,000. A kilometer has 100,000 centimeters.'], [s * d, 'That’s thousands of centimeters. Turn them into kilometers.']],
+          slips: [[s * d / 1000, 'That divides by 1,000,000. A kilometer is 1,000 × 100 centimeters.'], [s * d / 10, 'That divides by 10,000. A kilometer has 100,000 centimeters.'], [s * d, 'That’s thousands of centimeters. Turn them into kilometers.']],
           why: `${d} × ${num(s * 1000)} = ${num(d * s * 1000)} cm. Divide by 100,000, and it’s ${v} km.`, look: 'First find it in centimeters. Then remember how many there are in a kilometer.' })),
         sum('bar', 1, 'km', (r) => { const b = r.int(2, 5), k = r.pick([5, 8, 10, 12, 15, 20, 30]); return { b, k, d: by(r, b + 1.5, 16, 0.5) } }, ({ b, k, d }) => k * d / b, ({ b, k, d }, v) => ({
           scene: { text: [`The bar in the corner of a map is ${b} cm long and says ${k} km. A river on that map runs straight for ${d} cm.`] }, ask: 'How long is that stretch, in kilometers?',
@@ -104,7 +104,7 @@ Many online street maps are drawn with a kind of Mercator projection.
       ],
       predict: [['which-map', (r) => {
         const [what, near] = r.pick([['which side of the street a library’s door is on', true], ['how the rivers of a whole country meet', false], ['where a bike path crosses a park', true], ['which countries touch the Black Sea', false]] as const), [a, b] = r.shuffle([r.pick([5, 10]), r.pick([2000, 5000, 10000])]), small = Math.min(a, b), big = Math.max(a, b), name = (n: number) => `The one at 1:${num(n * 1000)}`
-        return { scene: { text: [`You have two maps on sheets of the same size: 1:${num(a * 1000)} and 1:${num(b * 1000)}. You want to know ${what}.`] }, ask: 'Which one do you open?', options: [near ? good(name(small)) : opt(name(small), 'A sheet of it covers a few kilometers. You’d need hundreds of sheets.'), near ? opt(name(big), 'On it, 1 cm covers many kilometers. A street would be thinner than a hair.') : good(name(big))], then: near ? `At 1:${num(small * 1000)}, 1 cm is ${num(small * 10)} meters, so small things show.` : `At 1:${num(big * 1000)}, 1 cm is ${num(big / 100)} km, so it all fits on one sheet.`, why: 'More ground on the page means less of each place, and the other way round.' }
+        return { scene: { text: [`You have two maps on sheets of the same size: 1:${num(a * 1000)} and 1:${num(b * 1000)}. You want to know ${what}.`] }, ask: 'Which one do you open?', options: [near ? good(name(small)) : opt(name(small), 'A sheet of it covers a few kilometers. You’d need a great many of them.'), near ? opt(name(big), 'On it, 1 cm covers many kilometers. A street would be thinner than a hair.') : good(name(big))], then: near ? `At 1:${num(small * 1000)}, 1 cm is ${num(small * 10)} meters, so small things show.` : `At 1:${num(big * 1000)}, 1 cm is ${num(big / 100)} km, so it all fits on one sheet.`, why: 'More ground on the page means less of each place, and the other way round.' }
       }]],
     },
     items: `
@@ -230,7 +230,7 @@ You know only a town’s latitude: 60° north.
           scene: { rows: [['People', `${people} million`], ['Farmers', `${farmers} million`], ['All land', `${num(land)} km²`], ['Farmland', `${num(farm)} km²`]] },
           ask: ['How many people are there for each km² of land?', 'How many people are there for each km² of farmland?', 'How many farmers are there for each km² of farmland?'][which],
           slips: [[(which === 2 ? farmers : people) * 1e6 / (which === 0 ? farm : land), which === 0 ? 'That’s for each km² of farmland. This one asks about all of the land.' : 'That divides by all of the land. This one asks about farmland.'], [(which === 2 ? people : farmers) * 1e6 / (which === 0 ? land : farm), which === 2 ? 'That counts everybody. This one asks about farmers.' : 'That counts only farmers. This one asks about everybody.']],
-          why: `${which === 2 ? farmers : people} million ÷ ${num(which === 0 ? land : farm)} = ${v}.` })),
+          why: `${which === 2 ? farmers : people} million ÷ ${num(which === 0 ? land : farm)} is ${v}.` })),
       ],
       predict: [['harder', (r) => {
         const farmA = r.pick([2, 4, 5]) * 1000, farmB = r.pick([20, 25, 40, 50]) * 1000, pressA = r.int(6, 20) * 100, pressB = r.int(2, 5) * 100, people = (f: number, p: number) => to(f * p / 1e6, 1), land = r.int(2, 5) * 100_000, flat = r.int(6, 9) * 10_000, a = { people: people(farmA, pressA), land, farm: farmA }, b = { people: people(farmB, pressB), land: flat, farm: farmB }, swap = r.bool(), [x, y] = swap ? [b, a] : [a, b]

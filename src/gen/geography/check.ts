@@ -82,7 +82,7 @@ export const CHECK_GEOGRAPHY: Checkers = {
 
   'geo.supply-chain/each-item': ({ nums: [cost, pairs] }) => tenth(solve((x) => x * pairs / 100, cost)),
   'geo.supply-chain/detour': ({ nums: [km, speed] }) => tenth(solve((days) => days * 24 * speed, km)),
-  'geo.supply-chain/plant': (q) => { const a = q.row('Goes in')[0], b = q.row('Comes out')[0], bill = [b, a, (a + b) / 2], low = Math.min(...bill); return one(q, [/^Next to where/, /buyers/, /Halfway/][bill.indexOf(low)]) },
+  'geo.supply-chain/plant': (q) => { const a = q.row('Goes in')[0], b = q.row('Comes out')[0], bill = [b, a, (a + b) / 2], low = Math.min(...bill); return one(q, [/^Next to the (?!buyers)/, /buyers/, /Halfway/][bill.indexOf(low)]) },
   'geo.trade/gives-up': (q) => { const [, rice, cloth] = /grow (\d+) tons of rice or weave (\d+)/.exec(q.all)!.map(Number); return tenth(solve((x) => x * cloth, rice)) },
   'geo.trade/tariff': ({ nums: [n, price, t] }) => { let owed = 0; for (let i = 0; i < n; i++) owed += price * t; return owed / 100 },
   'geo.trade/who-makes': (q) => { const what = /make the (\w+)/.exec(q.all)![1], c = q.rows[0].findIndex((h) => h.toLowerCase() === what), gives = [1, 2].map((r) => cell(q, r, 3 - c) / cell(q, r, c)); if (gives[0] === gives[1]) throw new Error('no gain'); return one(q, q.rows[gives[0] < gives[1] ? 1 : 2][0]) },

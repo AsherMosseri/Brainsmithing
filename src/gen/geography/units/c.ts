@@ -2,7 +2,7 @@
 // geographers describe them, borders, and how the same votes can be cut up.
 
 import { good, num, opt, skill, type Unit } from '../../plain/kit.ts'
-import { by, sum, to } from '../help.ts'
+import { sum } from '../help.ts'
 
 /** The word for "three", in one big family and outside it. */
 const FAMILY = [['Spanish', 'tres'], ['Italian', 'tre'], ['French', 'trois'], ['Dutch', 'drie'], ['German', 'drei'], ['Russian', 'tri'], ['Welsh', 'tri'], ['Swedish', 'tre'], ['Lithuanian', 'trys'], ['Greek', 'tría'], ['Irish', 'trí']] as const
@@ -250,7 +250,7 @@ Hindus are a large part of the people of Mauritius, Fiji and Trinidad, three isl
 > Rivers look like natural borders. They’re also where people on both banks trade, farm and marry.`,
     make: {
       number: [
-        sum('sea-mine', 0, 'miles', (r) => ({ d: r.bool(0.7) ? r.int(6, 39) * 10 : r.int(41, 70) * 10 }), ({ d }) => Math.min(200, d / 2), ({ d }, v) => ({
+        sum('sea-mine', 0, 'nautical miles', (r) => ({ d: r.bool(0.7) ? r.int(6, 39) * 10 : r.int(41, 70) * 10 }), ({ d }) => Math.min(200, d / 2), ({ d }, v) => ({
           scene: { text: [`Two countries face each other across ${d} nautical miles of open sea. Each may claim the fish and oil out to 200 nautical miles, and where the claims overlap, they split it down the middle.`] }, ask: 'How many nautical miles out does each one’s zone reach?',
           slips: [[200, 'That would reach past the middle, into what the other can claim.'], [d < 400 ? d - 200 : 0, 'That gives one of them the full 200 and the other what’s left.'], [d / 2, 'That’s past 200, and no claim goes farther than that.']],
           why: d < 400 ? `Two times 200 is more than ${d}, so they meet in the middle: ${d} ÷ 2 = ${v}.` : `The middle is ${d / 2} out, but a zone stops at ${v}. The ${d - 400} in between belong to nobody’s zone.` })),
