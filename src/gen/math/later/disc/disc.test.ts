@@ -16,15 +16,18 @@ import { hasMath, WORD_ANSWERS } from '../../alg/expr.ts'
 import { judge, sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
 import { falseNumbers } from '../../check/lines.ts'
-import { CHECK_JUDGING } from '../../check/judging.ts'
+import { CHECK_JUDGING, STORY_2215 } from '../../check/judging.ts'
 import { CHECK_S24 } from '../../check/s24.ts'
 import { CHECK_S26 } from '../../check/s26.ts'
+import type { Checker } from '../../check/read.ts'
 import { keysFor } from '../../check/typing.ts'
-import { JUDGING } from '../../judging.ts'
+import { JUDGING, MARGIN } from '../../judging.ts'
 import { bringMakers } from '../../late.ts'
 import { S24 } from '../../s24.ts'
 import { S26 } from '../../s26.ts'
 import { loadStories, NUMBERED, storyParts } from '../../story.ts'
+import { FRAMES } from '../../stories/index.ts'
+import { S2215 } from '../../stories/s22-margin.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
 import { DISC_MAKERS, NET_PICTURES } from './index.ts'
@@ -32,10 +35,12 @@ import { DISC_MAKERS, NET_PICTURES } from './index.ts'
 await loadStories()
 bringMakers(DISC_MAKERS)
 bringNets(NET_PICTURES)
+// The margin of error's stories stand apart from the rest until it's switched on.
+Object.assign(FRAMES, { 'ma.s22.15': S2215 })
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 const TIERS: Tier[] = [1, 2, 3], ONLY = env.DISC?.split(','), SEEDS = Number(env.SEEDS ?? 500)
-const ALL = [...S24, ...S26, ...JUDGING].filter((g) => !ONLY || ONLY.some((x) => g.id.includes(x))), CHECKS = { ...CHECK_S24, ...CHECK_S26, ...CHECK_JUDGING }
+const ALL = [...S24, ...S26, ...JUDGING, MARGIN].filter((g) => !ONLY || ONLY.some((x) => g.id.includes(x))), CHECKS: Readonly<Record<string, Checker>> = { ...CHECK_S24, ...CHECK_S26, ...CHECK_JUDGING, 'ma.s22.15': STORY_2215.check }
 const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
 const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
 
@@ -132,6 +137,28 @@ describe('discrete math, contest problems and judging data', () => {
       }
     }
     expect([...new Set(errs)].slice(0, 20)).toEqual([])
+  })
+
+  it('has stories for the margin of error that keep to the rules for stories', () => {
+    if (ONLY && !ONLY.some((x) => MARGIN.id.includes(x))) return
+    expect(S2215.length).toBeGreaterThanOrEqual(30)
+    expect(new Set(S2215.map((f) => f.key)).size).toBe(S2215.length)
+    for (const t of TIERS) expect(S2215.filter((f) => f.tiers.includes(t)).length, `T${t}`).toBeGreaterThanOrEqual(15)
+    expect(S2215.filter((f) => f.extra).length).toBeGreaterThanOrEqual(5)
+    for (const f of S2215) if (f.extra) expect(f.tiers, f.key).toContain(3)
+    const line = new Map<string, string>()
+    for (const tier of TIERS) for (let seed = 0; seed < 1200; seed++) {
+      const p = make(MARGIN, seed, tier), hits = STORY_2215.matching(p.prompt), key = String(p.params.frame)
+      expect(hits, p.prompt).toHaveLength(1)
+      expect(line.get(key) ?? hits[0], key).toBe(hits[0])
+      line.set(key, hits[0])
+      expect(p.prompt).not.toMatch(/\b(beer|wine|bet|gambl\w*|lottery|gun|war|kill\w*|die|died|dead|sick|ill|disease|medicine|drug|calorie\w*|diet\w*|weigh\w*|weight|church)\b/i)
+      expect([p.prompt, ...MARGIN.steps(p).map((s) => s.text)].join(' ')).not.toMatch(/\bjust\b/)
+      const v = valueOf(p)!
+      expect(v.p > 0n && v.q === 1n && !(/percent of/.test(p.prompt.split('. ').at(-1)!) && v.p > 100n), p.prompt).toBe(true)
+    }
+    expect(new Set(line.values()).size).toBe(S2215.length)
+    expect(STORY_2215.lines).toBe(S2215.length)
   })
 
   it('starts no sentence with a digit, and asks one question', () => {

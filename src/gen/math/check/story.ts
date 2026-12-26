@@ -24,7 +24,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** "#" reads a number, ".." skips anything. After ")/" the number is the bottom of a fraction with a letter on top. */
 const pattern = (words: string) => new RegExp(words.split('..').map((x) => x.split('#').map(escape).reduce((s, next) => `${s}${s.endsWith('\\)/') ? '(\\d+)' : NUM}${next}`)).join('.*?'))
 
-const reader = (lines: readonly Line[]) => {
+export const reader = (lines: readonly Line[]) => {
   const rules = lines.map(([words, solution]) => ({ words, re: pattern(words), solution }))
   return {
     lines: rules.length,
