@@ -91,7 +91,7 @@ One group is told, “Design a better jar opener.” Another is told, “Help so
     id: 'eng.choose', title: 'A table for choosing', facts: 'matrix own',
     idea: 'Nearly every choice gives something up. A thicker arm bends less and weighs more. So list what matters, give each thing a weight, score every option, multiply and add. The total isn’t the truth. It’s your judgment, written down where others can argue with it. Anything that breaks a limit is out before you score. And when two totals come out close, that’s what the table is telling you: they’re close. Test them both.',
     hint: 'Score × weight, then add down the column.',
-    example: `| What matters | Weight | Wheels | Tracks
+    example: `| Goal | Weight | Wheels | Tracks
 | Speed | 3 | 5 | 2
 | Climbing | 2 | 2 | 5
 | Low cost | 1 | 4 | 2

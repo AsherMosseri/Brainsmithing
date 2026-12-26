@@ -112,7 +112,7 @@ A letter from Columbus was printed in Barcelona in April 1493. About a month lat
 = false
 > Educated people had known for well over a thousand years that it’s round. They argued about how big it is, and Columbus was the one who had that wrong.
 @predict fleets zheng
-From 1405, a Chinese admiral, born to a Muslim family, leads huge fleets as far as East Africa. The first has 255 ships. Columbus would have three.
+From 1405, a Chinese admiral named Zheng He leads huge fleets as far as East Africa. The first has 255 ships. Columbus would have three.
 ? What does China do with this lead?
 = It stops the voyages in 1433
 - It settles the coast of Africa ~ The fleets traded and showed China’s power. Then they went home.

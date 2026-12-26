@@ -20,6 +20,7 @@
 .pn-headed td { font-variant-numeric: tabular-nums; }
 /* A column is never narrower than its longest word, so a short name isn't split to make room for a long heading. */
 .pn-whole :is(th, td) { overflow-wrap: break-word; }
+@media (max-width: 360px) { .pn-whole :is(th, td) { padding-inline: 7px; } }
 /* On the narrowest phones, room for four heads as long as “Electrons”. */
 @media (max-width: 359px) { .pn-snug :is(th, td) { padding: 7px 4px; font-size: .95em; } }
 
