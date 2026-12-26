@@ -153,7 +153,7 @@ The person measuring the plants knows which ones got the food, and hopes it work
     make: {
       all: [['what-why', sorted(CLAIMS, WHAT_WHY)]],
       word: [['name', (r) => { const [scene, word, why] = r.pick(NAMED); return { scene: { text: [scene] }, ask: 'What would a scientist call this: a law, a theory or a hypothesis?', words: [word], slips: ['law', 'theory', 'hypothesis'].filter((w) => w !== word).map((w) => [w, NOT[w]] as const), why } }]],
-      number: [['foretell', (r) => { const n = r.int(3, 40) * 20; return { scene: { text: ['A pattern from the 1860s: cross purebred smooth peas with wrinkled ones, then cross their offspring with each other, and about 1 pea in 4 is wrinkled.'] }, ask: `Out of ${num(n)} such peas, about how many would you expect to be wrinkled?`, num: count(n / 4, 'peas'), slips: [[n * 3 / 4, 'That’s how many you’d expect to be smooth.'], [Math.round(n / 3), 'It’s 1 in 4 of them all: 3 smooth for each wrinkled one.']], why: `${num(n)} ÷ 4 = ${num(n / 4)}. You got there with no idea why it’s 1 in 4. That’s what a law can do, and why people wanted more.` } }]],
+      number: [['foretell', (r) => { const n = r.int(3, 40) * 20; return { scene: { text: ['A pattern from the 1860s: cross purebred smooth peas with wrinkled ones, then cross their offspring with each other, and about 1 pea in 4 is wrinkled.'] }, ask: `Out of ${num(n)} such peas, about how many would you expect to be wrinkled?`, num: count(n / 4, 'peas'), slips: [[n * 3 / 4, 'That’s how many you’d expect to be smooth.'], [Math.round(n / 3), 'It’s 1 in 4 of them all: 3 smooth for each wrinkled one.']], why: `${num(n)} ÷ 4 = ${num(n / 4)}. You didn’t need to know why it’s 1 in 4. That’s what a law can do, and why people wanted more.` } }]],
     },
     items: `
 @wrong ladder theory
@@ -260,7 +260,7 @@ An enzyme called lactase cuts the sugar in milk, so your gut can take it in. In 
 ? Which of these fit with that?
 = Babies can live on milk
 = Many adults feel sick after a big glass of milk
-- Adults who drink milk easily taught their bodies to make the enzyme ~ It’s in their DNA: a change near the gene keeps it switched on.
+- Adults who have no trouble with milk trained their bodies to make the enzyme ~ It’s in their DNA: a change near the gene keeps it switched on.
 - Milk sugar gets into the blood whole ~ It’s too big. It has to be cut first.
 > With too little lactase the sugar stays in the gut, and that’s where the trouble starts.
 @sure used-up enzyme

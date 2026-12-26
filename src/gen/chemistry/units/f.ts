@@ -274,12 +274,12 @@ Someone explains frying an egg.
     items: `
 @all grease grease
 Oil in a pan catches fire on the stove.
-? What puts it out safely?
-= Sliding a lid over it
-= Turning the burner off and leaving the lid on until it’s cool
+? What helps put it out safely?
+= Sliding a lid over the pan
+= Turning off the burner
 - Pouring water on it ~ Water sinks under the oil and turns to steam at once, which throws burning oil around.
 - Carrying the pan outside ~ It can spill, and moving air feeds the fire.
-> A fire needs fuel, heat and oxygen. The lid takes the oxygen away. If it spreads or you’re in doubt, get out and call 911 from outside.
+> A fire needs fuel, heat and oxygen. The lid takes the oxygen away, so leave it on until the pan is cool. If it spreads or you’re in doubt, get out and call 911 from outside.
 @all monoxide co
 ? Why do people put a carbon monoxide alarm near the bedrooms?
 = You can’t see or smell it

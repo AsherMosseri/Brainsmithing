@@ -56,8 +56,8 @@ const AGES: Asks = {
 export const CHANGE: Unit = { title: 'How life changes', skills: [
   skill({
     id: 'sci.bio.selection', title: 'Natural selection', facts: 'selection evo-myths finches resistance mustard',
-    idea: 'It takes three things. Living things of one kind differ. Some of the differences are inherited. And some of them leave more young than others because of it. Then, generation after generation, whatever helped gets more common. Nobody tries, and no single animal changes: the mix in the population does. “The fittest” are the ones that leave the most young, in this place, right now. They needn’t be the strongest. When the place changes, so does what helps.',
-    hint: 'Ask three things. Do they differ? Is it inherited? Do some leave more young because of it?',
+    idea: 'It takes three things. Living things of one kind differ. Some of the differences are inherited. And because of those, some leave more young than others. Then, generation after generation, whatever helped gets more common. Nobody tries, and no single animal changes: the mix in the population does. “The fittest” are the ones that leave the most young, in this place, right now. They needn’t be the strongest. When the place changes, so does what helps.',
+    hint: 'Ask three things. Do they differ? Is it inherited? Do some leave more young because of the difference?',
     example: `| Before 1977 | Finches on one small island have beaks of many sizes
 | 1977 | A drought. Small seeds run out, and big hard ones are left
 | Who lived | Mostly the bigger birds, with deep, strong beaks
