@@ -3,7 +3,7 @@
 // up, and checked again from what’s printed.
 
 import { cent, good, num, opt, skill, type Option, type Unit } from '../../plain/kit.ts'
-import { n, plus, until, whole } from '../help.ts'
+import { n, NO_MINUS, plus, until, whole } from '../help.ts'
 
 const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [6, 8, 10], [9, 12, 15], [12, 16, 20], [10, 24, 26]] as const
 /** Two groups sorted two ways: what the rows are, and what the columns are. */
@@ -49,7 +49,9 @@ export const DATA: Unit = { title: 'Ratios, data and shapes', skills: [
       ],
       choose: [
         ['set-up', (r) => {
-          const { p, m } = until(r, (q) => { const p = q.int(5, 40), m = q.int(3, 12); return p !== m && p !== 5 * m && m !== 12 ? { p, m } : null }), [who, does, what] = r.pick([['A pump', 'moves', 'gallons'], ['A press', 'stamps', 'coins'], ['A cyclist', 'rides', 'miles']] as const), slow = who === 'A cyclist', M = slow ? m * 5 : m
+          const [who, does, what] = r.pick([['A pump', 'moves', 'gallons'], ['A press', 'stamps', 'coins'], ['A cyclist', 'rides', 'miles']] as const), rides = who === 'A cyclist'
+          // Nobody rides faster than 20 miles an hour here.
+          const { p, M } = until(r, (q) => { const M = q.int(3, 11) * (rides ? 5 : 1), p = q.int(rides ? 3 : 5, rides ? 18 : 40); return p !== M && (!rides || (p * 3 <= M && p * 8 >= M)) ? { p, M } : null })
           return { scene: { text: [`${who} ${does} ${p} ${what} in ${M} minutes.`] }, ask: `Which gives the ${what} in one hour?`, options: [good(`60 ÷ ${M} × ${p}`), opt(`60 ÷ ${p} × ${M}`, `The ${p} is ${what}, so 60 ÷ ${p} isn’t a number of anything you want. That’s upside down.`), opt(`${M} ÷ 60 × ${p}`, `That takes ${p} to be the count for an hour. It’s the count for ${M} minutes.`), opt(`${p} ÷ ${M}`, 'That’s for one minute.')], why: `60 ÷ ${M} is how many times ${M} minutes goes into an hour. Each time, it’s ${p} ${what}.` }
         }],
       ],
@@ -93,7 +95,7 @@ A mix is 2 parts blue to 3 parts white. Someone wants 20 cups of it.
         whole('one-after-another', '%', (r) => {
           const { a, b, net } = until(r, (q) => { const a = q.pick([10, 20, 25, 30, 40, 50, 60]) * (q.bool() ? 1 : -1), b = q.pick([10, 20, 25, 30, 40, 50, 60]) * (q.bool() ? 1 : -1), net = (100 + a) * (100 + b) / 100 - 100; return Number.isInteger(net) && net !== 0 && Math.sign(net) === Math.sign(a + b || net) ? { a, b, net } : null })
           const say = (p: number) => `${p > 0 ? 'goes up' : 'goes down'} ${Math.abs(p)}%`, M = (p: number) => ((100 + p) / 100).toFixed(2)
-          return { scene: { text: [`A price ${say(a)}. Then it ${say(b)}.`] }, ask: `By what percent is it ${net > 0 ? 'higher' : 'lower'} than at the start?`, value: Math.abs(net), slips: [[Math.abs(a + b), 'That adds the two percents. But they aren’t of the same amount.'], [Math.abs(net) + 100, 'That counts the starting price too.'], ...(net < 0 ? [[100 + net, 'That’s how much of it is left.'] as const] : [])], why: `${M(a)} × ${M(b)} = ${((100 + net) / 100).toFixed(2)}. That’s ${Math.abs(net)}% ${net > 0 ? 'more' : 'less'} than you began with.`, look: 'Start from $100 and follow the price.' }
+          return { scene: { text: [`A price ${say(a)}. Then it ${say(b)}.`] }, ask: `By what percent is it ${net > 0 ? 'higher' : 'lower'} than at the start?${net > 0 ? '' : NO_MINUS}`, value: Math.abs(net), slips: [[Math.abs(a + b), 'That adds the two percents. But they aren’t of the same amount.'], [Math.abs(net) + 100, 'That counts the starting price too.'], ...(net < 0 ? [[100 + net, 'That’s how much of it is left.'] as const] : [])], why: `${M(a)} × ${M(b)} = ${((100 + net) / 100).toFixed(2)}. That’s ${Math.abs(net)}% ${net > 0 ? 'more' : 'less'} than you began with.`, look: 'Start from $100 and follow the price.' }
         }),
         whole('before', '$', (r) => {
           const p = r.pick([10, 20, 25, 30, 40, 50, 60]), off = r.bool(), f = off ? 100 - p : 100 + p, { was, now } = until(r, (q) => { const was = q.int(4, 60) * 5, now = was * f / 100; return Number.isInteger(now) ? { was, now } : null })
@@ -101,7 +103,7 @@ A mix is 2 parts blue to 3 parts white. Someone wants 20 cups of it.
         }),
         whole('change', '%', (r) => {
           const { a, b, p } = until(r, (q) => { const a = q.int(4, 50) * 5, b = q.int(4, 50) * 5, p = Math.abs(b - a) / a * 100; return a !== b && Number.isInteger(p) && p <= 100 && !Number.isInteger(Math.abs(b - a) / b * 100 - p) ? { a, b, p } : null }), up = b > a
-          return { scene: { text: [`A club had ${a} members last year. It has ${b} now.`] }, ask: `By what percent did it ${up ? 'grow' : 'shrink'}?`, value: p, slips: [[cent(Math.abs(b - a) / b * 100), `That’s out of ${b}, the new number. It changed from ${a}.`], [Math.abs(b - a), `That’s how many members. As a percent, it’s out of ${a}.`], [b / a * 100, `That’s ${b} as a percent of ${a}. How much of it is the change?`]], why: `It changed by ${Math.abs(b - a)}, and ${Math.abs(b - a)} ÷ ${a} = ${num(p / 100)}, or ${num(p)}%.` }
+          return { scene: { text: [`A club had ${a} members last year. It has ${b} now.`] }, ask: `By what percent did it ${up ? 'grow' : 'shrink'}?${up ? '' : NO_MINUS}`, value: p, slips: [[cent(Math.abs(b - a) / b * 100), `That’s out of ${b}, the new number. It changed from ${a}.`], [Math.abs(b - a), `That’s how many members. As a percent, it’s out of ${a}.`], [b / a * 100, `That’s ${b} as a percent of ${a}. How much of it is the change?`]], why: `It changed by ${Math.abs(b - a)}, and ${Math.abs(b - a)} ÷ ${a} = ${num(p / 100)}, or ${num(p)}%.` }
         }),
         whole('of-of', '', (r) => {
           const { p, q, all } = until(r, (x) => { const p = x.pick([20, 25, 30, 40, 50, 60, 75, 80]), q = x.pick([10, 20, 25, 30, 40, 50, 60]), all = x.int(2, 20) * 100; return p !== q && Number.isInteger(all * p * q / 10000) ? { p, q, all } : null })
@@ -124,10 +126,10 @@ An $80 jacket is 25% off. The next week the store puts the price back.
 - It has to go up by $20. ~ It does, from $60 to $80.
 > $20 is a third of $60, so it goes up by about 33%. The $20 is the same, and what it’s a part of has changed.
 @wrong points own
-In a class, 40% rode the bus last year, and 50% ride it now.
+In a class of 30, 40% rode the bus last year, and 50% ride it now. It’s still 30 students.
 ? Which line is wrong?
 - That’s up by 10 percentage points. ~ It is: 50 − 40.
-- For every 4 riders last year, there are 5 now. ~ There are, if the class is the same size.
+- For every 4 riders last year, there are 5 now. ~ There were 12 and there are 15, and that’s 4 to 5.
 - Half the class rides now. ~ That’s what 50% says.
 = The share that rides went up by 10%.
 > From 40 to 50 is 10 out of 40, so the share grew by 25%. “Points” and “percent” aren’t the same thing.
@@ -142,7 +144,7 @@ In a class, 40% rode the bus last year, and 50% ride it now.
   }),
   skill({
     id: 'sat.data', title: 'Middles, spreads and chances', facts: 'own',
-    idea: 'An average is pulled by every number, so one huge one can drag it far. A median is the middle one, and hardly moves. A spread says how far apart the numbers are. For a chance from a table, find the “of”. “Of those who walk” means that only the walkers go on the bottom.',
+    idea: 'An average is pulled by every number, so one huge one can drag it far. A median is the middle one, and moves less. Standard deviation measures spread: the farther apart the numbers, the bigger it is. For a chance from a table, find the “of”. “Of those who walk” means that only the walkers go on the bottom.',
     hint: 'Is one number far from the rest? And for a chance: out of which group?',
     example: `| | Tea | No tea
 | Walk | 12 | 18
@@ -216,22 +218,25 @@ For 30 houses in one town, the line of best fit is: price = 50,000 + 200 × size
 > A line of best fit runs through the middle of the dots. Most of them aren’t on it.`,
   }),
   skill({
-    id: 'sat.shapes', title: 'Find the right length', facts: 'calculator own',
-    idea: 'The test gives you a sheet of formulas, so the work is in the lengths. Mark what you know. Look for a right triangle, even one that you have to draw. Is that the radius, or the diameter? And if each length doubles, an area is 4 times as big, and a volume 8 times.',
+    id: 'sat.shapes', title: 'Find the right length', facts: 'sheet own',
+    idea: 'You get a sheet of area and volume formulas. The work is in the lengths. Radius, or diameter? Is there a right triangle? Double each length, and an area is 4 times as big. A volume is 8 times. A circle around (3, 2) with radius 5 is (x − 3)² + (y − 2)² = 25.',
     hint: 'Mark the lengths you know. Is there a right triangle in it? Is it a radius or a diameter?',
     example: `A 13-foot ladder leans on a wall. Its foot is 5 feet out from the wall. How high up does it reach?
 \` 13² − 5² = 169 − 25
 \` = 144
 \` √144 = 12 feet
 > The ladder, the wall and the ground make a right triangle.
-> The ladder is across from the square corner. So it’s the longest side, and the 13 comes first.
-> Adding the squares would give a wall taller than the ladder is long.`,
+> The ladder is across from the square corner. So it’s the longest side, the hypotenuse, and the 13 comes first.
+> Now take the angle at the ladder’s foot. Its sine is 12/13: the side across from it, over the hypotenuse.
+> Its cosine is 5/13: the side next to it, over the hypotenuse.
+> Its tangent is 12/5: the side across, over the side next to it.`,
     make: {
       number: [
         whole('leg', 'feet', (r) => {
-          const [a, b, c] = r.pick(TRIPLES), k = r.int(1, 2), [x, y] = r.bool() ? [a * k, b * k] : [b * k, a * k], h = c * k, what = r.int(0, 2)
-          const say = [`A ${h}-foot rope runs tight from the top of a pole to the ground, ${x} feet from its foot. How tall is the pole?`, `A gate is ${x} feet wide. A straight board from corner to corner is ${h} feet long. How tall is the gate?`, `A ramp is ${h} feet long. It covers ${x} feet along the ground. How high does it rise?`][what], cutAt = say.lastIndexOf('. ') + 2
-          return { scene: { text: [say.slice(0, cutAt - 1)] }, ask: say.slice(cutAt), value: y, slips: [[h - x, 'Square them first, then take away, then find the root.'], [h * h - x * x, `That’s the square of it. Now the root.`], [h + x, 'That adds them. The long side is the longest there is.']], why: `The ${h} is across from the square corner. ${h}² − ${x}² = ${h * h} − ${x * x} = ${y * y}, and √${y * y} = ${y}.` }
+          // Every one of these has its longer leg second. A banner and a slide lie along it.
+          const [a, b, c] = r.pick(TRIPLES), k = r.int(1, 2), what = r.int(0, 2), [x, y] = what === 0 && r.bool() ? [a * k, b * k] : [b * k, a * k], h = c * k
+          const say = [`A ${h}-foot rope runs tight from the top of a pole to the ground, ${x} feet from its foot. How tall is the pole?`, `A banner is ${x} feet wide. From corner to corner it’s ${h} feet. How tall is it?`, `A straight slide is ${h} feet long. It covers ${x} feet along the ground. How high is its top?`][what], cutAt = say.lastIndexOf('. ') + 2
+          return { scene: { text: [say.slice(0, cutAt - 1)] }, ask: say.slice(cutAt), value: y, slips: [[h - x, 'Square them first, then take away, then find the root.'], [h * h - x * x, 'That’s the square of it. Now find the root.'], [h + x, `That adds them. It can’t come out longer than ${h}, the longest side.`]], why: `The ${h} is across from the square corner. ${h}² − ${x}² = ${h * h} − ${x * x} = ${y * y}, and √${y * y} = ${y}.` }
         }),
         whole('circle-equation', '', (r) => {
           const h = r.int(1, 9) * (r.bool() ? 1 : -1), k = r.int(1, 9) * (r.bool() ? 1 : -1), R = r.int(2, 12), ask = r.int(0, 2)
@@ -247,14 +252,14 @@ For 30 houses in one town, the line of best fit is: price = 50,000 + 200 × size
         }),
         whole('sin-cos', '', (r) => {
           const a = r.int(5, 85), sin = r.bool()
-          return { scene: { text: [sin ? `sin x° = cos ${a}°, and x is between 0 and 90.` : `cos x° = sin ${a}°, and x is between 0 and 90.`] }, ask: 'What is x?', value: 90 - a, slips: [[a, `Sine and cosine of the same angle match only at 45°.`], [180 - a, 'The two sharp angles of a right triangle add up to 90, not 180.']], why: `In a right triangle, what’s across from one sharp angle is next to the other. So the two add up to 90: ${90 - a} + ${a}.`, look: 'Draw a right triangle. How do its two sharp angles go together?' }
+          return { scene: { text: [sin ? `sin x° = cos ${a}°, and x is between 0 and 90.` : `cos x° = sin ${a}°, and x is between 0 and 90.`] }, ask: 'What is x?', value: 90 - a, slips: [[a, 'Sine and cosine of the same angle match only at 45°.'], [180 - a, 'The two acute angles of a right triangle add up to 90, not 180.']], why: `In a right triangle, what’s across from one acute angle is next to the other. So the two add up to 90: ${90 - a} + ${a}.`, look: 'Draw a right triangle. What do its two acute angles add up to?' }
         }),
       ],
       choose: [
         ['ratio', (r) => {
           const [a, b, c] = r.pick(TRIPLES.slice(0, 5)), [x, y] = r.bool() ? [a, b] : [b, a], f = r.int(0, 2), name = ['sine', 'cosine', 'tangent'][f], S = `${x}/${c}`, C = `${y}/${c}`, T = `${x}/${y}`, U = `${y}/${x}`, right = [S, C, T][f]
-          const notes: Record<string, string> = { [S]: 'That’s the sine: the side across, over the long side.', [C]: 'That’s the cosine: the side next to it, over the long side.', [T]: 'That’s the tangent: the side across, over the side next to it.', [U]: 'That’s the tangent of the other sharp angle.' }
-          return { scene: { text: ['A right triangle has a sharp angle A.'], rows: [['Across from A', String(x)], ['Next to A', String(y)], ['The long side', String(c)]] }, ask: `What’s the ${name} of A?`, options: [S, C, T, U].map((t): Option => (t === right ? good(t) : opt(t, notes[t]))), why: ['Sine is across over long.', 'Cosine is next-to over long.', 'Tangent is across over next-to.'][f] + ` Here that’s ${right}.` }
+          const notes: Record<string, string> = { [S]: 'That’s the sine: the side across, over the hypotenuse.', [C]: 'That’s the cosine: the side next to it, over the hypotenuse.', [T]: 'That’s the tangent: the side across, over the side next to it.', [U]: 'That’s the tangent of the triangle’s other acute angle.' }
+          return { scene: { text: ['A right triangle has an acute angle A, one under 90°.'], rows: [['Across from A', String(x)], ['Next to A', String(y)], ['Hypotenuse', String(c)]] }, ask: `What’s the ${name} of A?`, options: [S, C, T, U].map((t): Option => (t === right ? good(t) : opt(t, notes[t]))), why: ['Sine is the side across over the hypotenuse.', 'Cosine is the side next to it over the hypotenuse.', 'Tangent is the side across over the side next to it.'][f] + ` Here that’s ${right}.` }
         }],
       ],
     },
@@ -278,9 +283,9 @@ A tank is a cylinder, 6 feet across and 10 feet tall. Someone works out its volu
 ? A circle that’s twice as wide has twice the area.
 = false
 > It’s twice as wide and twice as tall, so it’s four times the area. One 16-inch pizza is as much as four 8-inch ones.
-@sure given calculator
+@sure given sheet
 ? You can open a sheet of common formulas during the Math half of the test.
 = true
-> So there’s no need to fear forgetting one. What takes practice is seeing which lengths go in.`,
+> It has areas, volumes and a² + b² = c². Sine, cosine and the equation of a circle aren’t on it, so learn those.`,
   }),
 ] }

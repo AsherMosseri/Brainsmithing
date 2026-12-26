@@ -74,6 +74,13 @@ describe('its made questions', () => {
       expect(longest / 300, `${s.id}/${name}`).toBeLessThan(0.55)
     }
   })
+  it('tell a story that could be so: nobody pedals past 20 miles an hour, and a slide leans back', () => {
+    for (const p of all('sat.ratios', 'choose', 'set-up')) { const m = /rides (\d+) miles in (\d+) minutes/.exec(p.scene.text![0]); if (m) expect(Number(m[1]) / Number(m[2]) * 60, p.scene.text![0]).toBeLessThanOrEqual(20) }
+    for (const p of all('sat.shapes', 'number', 'leg')) if (!/rope/.test(p.scene.text![0])) expect(p.num!.value, p.scene.text![0]).toBeLessThan(Math.min(...p.scene.text![0].match(/\d+/g)!.map(Number)))
+  })
+  it('say to leave the minus sign off wherever something shrinks', () => {
+    for (const [id, maker] of [['sat.growth', 'read-off'], ['sat.percents', 'one-after-another'], ['sat.percents', 'change']] as const) for (const p of all(id, 'number', maker)) expect(/minus sign/.test(p.ask), p.ask).toBe(/shrink|lower/.test(p.ask))
+  })
   it('are checked by a reader of expressions that knows its order', () => {
     expect(value('−3(x − 4)² + 7', { x: 6 })).toBe(-5); expect(value('2x² − 5x', { x: 3 })).toBe(3); expect(value('800 × 0.50ˣ', { x: 2 })).toBe(200); expect(value('12/4 ÷ 3', {})).toBe(1); expect(value('−x² − 2', { x: 3 })).toBe(-11)
   })

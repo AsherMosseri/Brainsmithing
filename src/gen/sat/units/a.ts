@@ -71,7 +71,7 @@ Someone lists ways to type three and a half as a Math answer.
 You worked out 2/3 and want to type it as a decimal instead.
 ? Which one is close enough?
 = \`0.667\`
-- \`0.6\` ~ That’s well short of 2/3. Fill the space there is.
+- \`0.67\` ~ That’s cut too short. There’s room for one more digit, and the test wants it.
 - \`66.7%\` ~ Percent signs aren’t allowed in the box.
 - \`0,667\` ~ That’s how much of Europe writes it, but commas aren’t allowed here.
 > There’s room for 5 characters, and the point is one of them. 2/3 itself would be fine too.

@@ -48,7 +48,7 @@ const VERBS_IN = /\b(whistled|went|barked|fell|was late|got|laughed|swung|was co
 const JOINED = /^(?:When|Because|After|Although) .+, .+\.$|^[^,;]+, and .+\.$|^[^,;]+; [^,;]+\.$|^(?!When|Because|After|Although)[^,;]+\.$/
 const TURNS = ['Even so', 'However', 'Nevertheless'], SO = ['As a result', 'Therefore', 'For this reason'], CASES = ['For example', 'For instance'], MORE = ['In addition', 'What’s more', 'Besides that']
 const LINK_FOR: readonly (readonly [RegExp, readonly string[]])[] = [
-  [/violin|bread looked|hundred years old|never practiced/, TURNS], [/closed for repairs|ten minutes fast|baking powder|watered the plants/, SO],
+  [/violin|bread looked|out of date|never practiced/, TURNS], [/closed for repairs|ten minutes fast|baking powder|watered the plants/, SO],
   [/berry|odd places|save a cook|strange ways/, CASES], [/new lamp|closed to cars|no heat|seats in the hall/, MORE],
 ]
 /** Bars from the words that stand in for the chart: how many spaces up each one goes. */
@@ -80,7 +80,7 @@ export const CHECK_SAT: Checkers = {
   'sat.numbers/chart-gap': (q) => { const [, a, b] = said(q, /lent in (\w+) than in (\w+)/); return bar(q, MONTH[a]) - bar(q, MONTH[b]) },
   'sat.numbers/backs': (q) => {
     // Right is the one that gives each row's saving, and gives them to the right rows.
-    const who = (s: string): string => (/near|easy|kim/i.test(s) ? q.rows[1][0] : /between|medium|leo/i.test(s) ? q.rows[2][0] : q.rows[3][0])
+    const who = (s: string): string => (/Hill|Puzzle A|Kim/.test(s) ? q.rows[1][0] : /Mill|Puzzle B|Leo/.test(s) ? q.rows[2][0] : q.rows[3][0])
     const saved = (row: string): number => { const r = q.rows.find((x) => x[0] === row)!; return N(r[1]) - N(r[2]) }, most = who(said(q, /helps (.+?) the most/)[1])
     return pick(q, (o) => { const m = /^(.+) saved (\d+) minutes, and the others saved (\d+) and (\d+)\.$/.exec(o); if (!m) return false; const rest = q.rows.slice(1).map((r) => r[0]).filter((r) => r !== who(m[1])).map(saved).sort((a, b) => a - b); return who(m[1]) === most && saved(most) === Number(m[2]) && rest.join() === `${m[3]},${m[4]}` && rest[1] < Number(m[2]) })
   },
@@ -165,7 +165,7 @@ export const CHECK_SAT: Checkers = {
   'sat.data/median-table': (q) => { const homes: number[] = []; for (const [pets, k] of q.rows.slice(1)) for (let i = 0; i < Number(k); i++) homes.push(Number(pets)); return median(homes) },
   'sat.data/chance': (q) => { const [, of, also] = said(q, /out of (.+?)\. What’s the chance that it’s one of (.+?)\?/), [some, group] = share(q, place(of), place(also)); return pick(q, (o) => o === `${some}/${group}`) },
   'sat.data/one-changes': (q) => { const v = said(q, /numbers: ([\d, ]+)\./)[1].split(', ').map(Number), [, was, to] = said(q, /The (\d+) was a mistake, and it’s changed to (\d+)/).map(Number), w = [...v]; w[w.indexOf(was)] = to; if (total(w) <= total(v)) throw new Error('not up'); return pick(q, (o) => (median(w) > median(v) ? /both go up/ : /^Only the average/).test(o)) },
-  'sat.shapes/leg': (q) => { const long = N((/(\d+)-foot rope/.exec(q.all) ?? /corner to corner is (\d+) feet/.exec(q.all) ?? said(q, /ramp is (\d+) feet/))[1]), short = q.nums.find((x) => x !== long)!; return only((x) => x * x + short * short === long * long, 1, 100) },
+  'sat.shapes/leg': (q) => { const long = N((/(\d+)-foot rope/.exec(q.all) ?? /corner to corner it’s (\d+) feet/.exec(q.all) ?? said(q, /slide is (\d+) feet/))[1]), short = q.nums.find((x) => x !== long)!; return only((x) => x * x + short * short === long * long, 1, 100) },
   'sat.shapes/circle-equation': (q) => {
     const on = (x: number, y: number): boolean => zero(gap(q.code[0], { x, y })), left = gap(q.code[0].replace(/ = \d+$/, ' = 0'), { x: 0, y: 0 })
     if (left < 0) throw new Error('no')
@@ -176,5 +176,5 @@ export const CHECK_SAT: Checkers = {
   'sat.shapes/bigger-copy': (q) => { const [, size] = said(q, /(?:holds|takes) (\d+)/), k = N(said(q, /each side (\d+) times/)[1]); let n = 0; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) for (let h = 0; h < (/box/.test(q.all) ? k : 1); h++) n += N(size); return n },
   'sat.shapes/slice': (q) => { const [, all] = said(q, /area of (\d+)/), deg = N(said(q, /angle of (\d+)°/)[1]); return only((x) => x * 360 === N(all) * deg, 0, 400) },
   'sat.shapes/sin-cos': (q) => { const [, f, , g, a] = said(q, /(sin|cos) (x)° = (sin|cos) (\d+)°/), F = (n: string, d: number): number => Math[n as 'sin' | 'cos'](d * Math.PI / 180); return only((x) => Math.abs(F(f, x) - F(g, Number(a))) < 1e-9, 1, 89) },
-  'sat.shapes/ratio': (q) => { const [a] = q.row('Across'), [b] = q.row('Next'), c = Math.hypot(a, b), A = Math.atan2(a, b), f = said(q, /What’s the (sine|cosine|tangent)/)[1], v = f === 'sine' ? Math.sin(A) : f === 'cosine' ? Math.cos(A) : Math.tan(A); if (c !== q.row('The long')[0]) throw new Error('not square'); return pick(q, (o) => { const [x, y] = o.split('/').map(Number); return Math.abs(x / y - v) < 1e-9 }) },
+  'sat.shapes/ratio': (q) => { const [a] = q.row('Across'), [b] = q.row('Next'), c = Math.hypot(a, b), A = Math.atan2(a, b), f = said(q, /What’s the (sine|cosine|tangent)/)[1], v = f === 'sine' ? Math.sin(A) : f === 'cosine' ? Math.cos(A) : Math.tan(A); if (c !== q.row('Hypotenuse')[0]) throw new Error('not square'); return pick(q, (o) => { const [x, y] = o.split('/').map(Number); return Math.abs(x / y - v) < 1e-9 }) },
 }

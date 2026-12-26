@@ -27,6 +27,9 @@ export function until<T>(r: Rng, make: (r: Rng) => T | null): T {
   throw new Error('nothing fits')
 }
 
+/** After “By what percent did it shrink?”: −20 would be fair to type, and the box counts only 20. */
+export const NO_MINUS = ' Leave off any minus sign.'
+
 /** "−3" with a real minus sign. */
 export const n = (x: number): string => (x < 0 ? `−${-x}` : String(x))
 /** " + 5" or " − 5", and nothing for 0. */

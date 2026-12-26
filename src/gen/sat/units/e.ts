@@ -3,7 +3,7 @@
 // multiplies. All made up, and checked again from what’s printed.
 
 import { cent, count, good, num, opt, skill, type Option, type Unit } from '../../plain/kit.ts'
-import { apart, four, line, n, pairs, plus, square, times, until, whole } from '../help.ts'
+import { apart, four, line, n, NO_MINUS, pairs, plus, square, times, until, whole } from '../help.ts'
 
 /** Something you pay once, then something you pay each time. */
 const COSTS = [
@@ -170,7 +170,7 @@ Pens cost $2 and pads cost $5. Someone buys 9 things for $30.
         whole('go-on', '', (r) => {
           const { a, b, xs, to } = until(r, (q) => { const a = q.pick([-4, -3, -2, 2, 3, 4, 5, 6]), b = q.int(-9, 20), x0 = q.int(1, 4), d1 = q.int(2, 4), d2 = q.int(2, 5), xs = [x0, x0 + d1, x0 + d1 + d2], to = q.bool() ? 0 : xs[2] + q.int(2, 5); return b !== 0 ? { a, b, xs, to } : null })
           const f = (x: number) => a * x + b, d = f(xs[1]) - f(xs[0]), last = to === 0 ? xs[0] : xs[2]
-          return { scene: { text: ['f is a line.'], rows: pairs(['x', 'f(x)'], xs.map((x) => [x, f(x)])) }, ask: `What is f(${to})?`, value: f(to), slips: [[f(last) + d * (to - last), `f(x) moves ${n(d)} while x moves ${xs[1] - xs[0]}. So for one step of x it’s ${n(a)}.`], [f(last) + d * Math.sign(to - last), 'That goes one row on, as if x had moved by the same amount as before.']], why: `The step is ${n(d)} ÷ ${xs[1] - xs[0]} = ${n(a)}. From ${last} to ${to} is ${Math.abs(to - last)} step${Math.abs(to - last) === 1 ? '' : 's'}${to < last ? ' back' : ''}: ${n(f(last))} ${a * (to - last) < 0 ? '−' : '+'} ${Math.abs(a * (to - last))} = ${n(f(to))}.` }
+          return { scene: { text: ['f is a line.'], rows: pairs(['x', 'f(x)'], xs.map((x) => [x, f(x)])) }, ask: `What is f(${to})?`, value: f(to), slips: [[f(last) + d * (to - last), `f(x) moves ${n(d)} while x moves ${xs[1] - xs[0]}. So for one step of x it’s ${n(a)}.`], [f(last) + d * Math.sign(to - last), `f(x) moves ${n(d)} when x moves ${xs[1] - xs[0]}. From ${last} to ${to}, x moves ${Math.abs(to - last)}.`]], why: `The step is ${n(d)} ÷ ${xs[1] - xs[0]} = ${n(a)}. From ${last} to ${to} is ${Math.abs(to - last)} step${Math.abs(to - last) === 1 ? '' : 's'}${to < last ? ' back' : ''}: ${n(f(last))} ${a * (to - last) < 0 ? '−' : '+'} ${Math.abs(a * (to - last))} = ${n(f(to))}.` }
         }),
         whole('inside-first', '', (r) => {
           const a = r.int(2, 5), b = r.int(-6, 9) || 1, c = r.int(1, 8), x = r.int(2, 5), g = x * x - c, f = (v: number) => a * v + b
@@ -293,26 +293,26 @@ Pens cost $2 and pads cost $5. Someone buys 9 things for $30.
 | 2 | $220 | $220.50
 | 10 | $300 | $325.78
 > The first year they’re the same.
-> In the second, the 5% is taken from $210, so it’s $10.50.
+> In the second, the 5% is of $210, so it’s $10.50.
 > After ten years the gap is more than $25, and it keeps getting wider.`,
     make: {
       number: [
         whole('doubling', '', (r) => {
           const start = r.int(2, 12) * 10, d = r.int(2, 6), k = r.int(2, 5), by = r.pick([2, 2, 3] as const), word = by === 2 ? 'doubles' : 'triples'
-          return { scene: { text: [`A dish starts with ${start} cells. The number ${word} every ${d} hours.`] }, ask: `How many cells are there after ${d * k} hours?`, value: start * by ** k, slips: [[start * by * k, `That multiplies by ${by} once, and then by ${k}. It ${word} ${k} times.`], [start * by, `That’s after ${d} hours.`], [start * (1 + k), 'That adds the same amount each time.']], why: `${d * k} ÷ ${d} = ${k}, so it ${word} ${k} times: ${start}${` × ${by}`.repeat(k)} = ${num(start * by ** k)}.` }
+          return { scene: { text: [`A dish starts with ${start} cells. The number ${word} every ${d} hours.`] }, ask: `How many cells are there after ${d * k} hours?`, value: start * by ** k, slips: [[start * by * k, `That multiplies by ${by} once, and then by ${k}. It ${word} ${k} times.`], [start * by, `That’s after ${d} hours.`], [start * (1 + k), `That adds ${start} each time. It ${word} what’s there.`]], why: `${d * k} ÷ ${d} = ${k}, so it ${word} ${k} times: ${start}${` × ${by}`.repeat(k)} = ${num(start * by ** k)}.` }
         }),
         ['two-years', (r) => {
           const p = r.pick([10, 20, 30, 40, 50]), dir = r.bool() ? 1 : -1, start = r.int(2, 12) * 100, m = 1 + dir * p / 100, v = cent(start * m * m)
-          return { scene: { text: [`A club’s fund has $${num(start)}. It ${dir > 0 ? 'grows' : 'shrinks'} by ${p}% a year.`] }, ask: 'How many dollars does it have after two years?', num: count(v, '$'), slips: apart(v, [[start * (1 + dir * 2 * p / 100), `The second year’s ${p}% is taken from a new amount, not from $${num(start)}.`], [cent(start * m), 'That’s after one year.']]), why: `Times ${m.toFixed(2)}, twice: ${num(start)} × ${m.toFixed(2)} = ${num(cent(start * m))}, and ${num(cent(start * m))} × ${m.toFixed(2)} = ${num(v)}.` }
+          return { scene: { text: [`A club’s fund has $${num(start)}. It ${dir > 0 ? 'grows' : 'shrinks'} by ${p}% a year.`] }, ask: 'How many dollars does it have after two years?', num: count(v, '$'), slips: apart(v, [[start * (1 + dir * 2 * p / 100), `The second year’s ${p}% is of the new amount, not of $${num(start)}.`], [cent(start * m), 'That’s after one year.']]), why: `Times ${m.toFixed(2)}, twice: ${num(start)} × ${m.toFixed(2)} = ${num(cent(start * m))}, and ${num(cent(start * m))} × ${m.toFixed(2)} = ${num(v)}.` }
         }],
         whole('read-off', '%', (r) => {
           const p = r.pick([3, 4, 6, 8, 12, 15, 24, 35]), up = r.bool(), start = r.int(2, 30) * 50, m = up ? 1 + p / 100 : 1 - p / 100
-          return { scene: { text: [`The number of ${r.pick(['fish in a lake', 'riders on a bus line', 'books in a store'])} after x years is ${num(start)} × ${m.toFixed(2)}ˣ.`] }, ask: `By what percent does it ${up ? 'grow' : 'shrink'} each year?`, value: p, slips: [[Math.round(m * 100), up ? 'That’s what you have after a year, next to the year before. How much of it is new?' : 'That’s what’s left after a year. How much is gone?'], [Math.round(m * 100) / 100, 'That’s what it multiplies by.']], why: `Each year ${up ? 'comes to' : 'leaves'} ${Math.round(m * 100)}% of the year before. That’s ${p}% ${up ? 'more' : 'less'}.` }
+          return { scene: { text: [`The number of ${r.pick(['fish in a lake', 'riders on a bus line', 'books in a store'])} after x years is ${num(start)} × ${m.toFixed(2)}ˣ.`] }, ask: `By what percent does it ${up ? 'grow' : 'shrink'} each year?${up ? '' : NO_MINUS}`, value: p, slips: [[Math.round(m * 100), up ? 'That’s what you have after a year, next to the year before. How much of it is new?' : 'That’s what’s left after a year. How much is gone?'], [Math.round(m * 100) / 100, 'That’s what it multiplies by.']], why: `Each year ${up ? 'comes to' : 'leaves'} ${Math.round(m * 100)}% of the year before. That’s ${p}% ${up ? 'more' : 'less'}.` }
         }),
       ],
       choose: [
         ['which-rule', (r) => {
-          const p = r.pick([5, 10, 15, 20, 30, 40]), up = r.bool(), start = r.int(2, 18) * 50, f = p / 100, R = (m: number) => `${num(start)} × ${m.toFixed(2)}ˣ`
+          const p = r.pick([5, 10, 15, 20, 30, 40]), up = r.bool(), start = r.int(1, 12) * 100, f = p / 100, R = (m: number) => `${num(start)} × ${m.toFixed(2)}ˣ`
           return { scene: { text: [`A pond starts with ${num(start)} frogs. Each year there are ${p}% ${up ? 'more' : 'fewer'} than the year before.`] }, ask: 'How many are there after x years?', options: [good(R(up ? 1 + f : 1 - f)), opt(R(up ? 1 - f : 1 + f), up ? 'That one shrinks.' : 'That one grows.'), opt(R(f), `That keeps only ${p}% each year.`), opt(`${num(start)} ${up ? '+' : '−'} ${num(start * f)}x`, `That’s ${num(start * f)} ${up ? 'more' : 'fewer'} each year, the same number every time. Here it’s a share of what’s there.`)], why: `${p}% ${up ? 'more' : 'fewer'} means ${up ? 100 + p : 100 - p}% of the year before, so each year multiplies by ${(up ? 1 + f : 1 - f).toFixed(2)}.` }
         }],
       ],

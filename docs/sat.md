@@ -24,7 +24,11 @@
 | "For most people a guess beats a blank", and never that a wrong guess can't matter | The makers' page says most students should guess. It also says that scoring looks at how likely a set of answers is to be guesses |
 | A text is 60 words at most, though the test's go up to 150 | A longer one is a wall on a phone, and the shared checks hold every scene to 62 words |
 | 86 signs in Sequoyah's system | The Park Service's page. Others say 85 |
-| The first book wagon was in 1904 | Two library and archive pages. Others say 1905 |
+| The first book wagon went out in 1905 | The county’s own history pages: April 1905, two horses. Two others give 1904 for buying it, or for its coming to be |
+| 0.667 will do for 2/3, and 0.67 won’t | The makers’ directions. A decimal has to fill the space |
+| Sine, cosine and the equation of a circle aren’t on the formula sheet | The makers’ directions, which print the sheet |
+| “One spin”, not “one day”, for a planet | NASA’s hours are for one full turn. On Venus, one sunrise to the next is another number |
+| “Leave off any minus sign”, where something shrinks | −20% would be fair to type for “by what percent did it shrink?”, and the box counts only 20 |
 | "The benefits", for street trees | The page counts more than money, such as cleaner air |
 | "Is", "was" and "looks" for a team | American English. British English often has "are" |
 

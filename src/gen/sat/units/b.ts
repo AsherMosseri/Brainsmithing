@@ -28,7 +28,7 @@ In winter a wood frog’s heart stops, and it doesn’t breathe. It looks dead. 
 The first crossword ran in the Fun section of a New York paper in 1913. It was one small diamond of squares, and it hardly looked ____. Yet it took off, and soon papers across the country had one.
 ? Which word fits the blank best?
 = momentous
-- amusing ~ It ran in the Fun section, so it may well have looked amusing.
+- simple ~ One small diamond of squares does look simple.
 - difficult ~ Nothing here is about how hard it was.
 - handmade ~ “Yet it took off” needs a word about how much it would matter.
 > “Hardly” and “yet” work together. It didn’t look like a big moment, and it turned out to be one.
@@ -152,7 +152,7 @@ The Pony Express could carry a letter from Missouri to California in about ten d
 - To show that mail got cheaper later ~ Both prices are from the same years.
 - To explain what the riders earned ~ Their pay isn’t in the text.
 - To argue that stamps cost too much ~ Next to $5, they look cheap.
-> A number often needs another beside it. Five dollars says little until you know that a stamp was a dime.
+> A number often needs another beside it. Five dollars says little until you know that a stamp was a dime at most.
 @order dust-build dust
 Wind lifts millions of tons of dust out of the Sahara each year. Some of it falls on the Amazon, across 1,600 miles of ocean. Why does that matter? The dust brings phosphorus, which plants need. Why some years bring far more than others isn’t yet clear.
 ? Put what the text does in order.
@@ -290,9 +290,9 @@ Text 2. The architect wanted a color that went with the warm hills and stood out
 ? What would both writers accept?
 = The color can help ships see the bridge
 = The bridge is orange
-- Safety was the first reason for the color ~ That’s only Text 1’s view.
-- Beauty was the first reason for the color ~ That’s only Text 2’s view.
-> They agree on what the color does. They part on which reason came first.
+- Safety was the first reason for the color ~ Text 2 says the hills and the water came first.
+- Beauty was the first reason for the color ~ Text 1 speaks only of safety, so you can’t tell.
+> They agree on what the color does. Only Text 2 says which reason came first.
 @all path own
 Text 1. Bikes belong on the river path. It’s the only way to school without cars.
 Text 2. The river path is four feet wide. A bike and a walker can’t pass unless one steps off.
@@ -301,7 +301,7 @@ Text 2. The river path is four feet wide. A bike and a walker can’t pass unles
 = The path has no cars on it
 = A wider path might work for both
 - There’s room for both as it is ~ That’s just what Text 2 says there isn’t.
-- The road is safer than the path ~ Neither text says that.
+- If bikes go slowly, nobody has to step off ~ Text 2 says that one of them does. It makes no exception for slow bikes.
 > Text 2 has one point: the path is too narrow. Anything that leaves that standing is open.
 @all sign vineyard
 Text 1. For many years, deaf and hearing people on part of Martha’s Vineyard used sign language with each other.
@@ -349,7 +349,7 @@ A saguaro takes its time. After eight years it may be an inch and a half tall. I
 - It has stopped growing taller ~ The text never says that it stops.
 > 45 is past 35 and short of 50. Put your finger on the two numbers it falls between.
 @choose wagon-main wagon
-In 1904, a county library in Maryland sent out a horse and a wagon with shelves in its sides. Mary Titcomb, the librarian, thought that people far from town found it hard to get to the books. So the books went to them.
+In 1905, a county library in Maryland sent out a wagon with shelves in its sides, pulled by two horses. Mary Titcomb, the librarian, thought that people far from town found it hard to get to the books. So the books went to them.
 ? What is the text mostly about?
 = How a library reached people far away
 - Why people in the country didn’t read ~ It says the library was hard to get to. That’s a detail, and not the same thing.

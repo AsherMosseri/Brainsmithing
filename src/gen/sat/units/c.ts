@@ -5,11 +5,11 @@ import { count, good, opt, skill, type Unit } from '../../plain/kit.ts'
 import { apart, until } from '../help.ts'
 import type { Diagram } from '../../../diagram/types.ts'
 
-/** Two ways to do a thing, tried by three groups, in minutes. */
+/** Two ways to do a thing, tried by three groups, in minutes. The numbers are dealt, so a name says nothing of who’s quick. */
 const TRIALS = [
-  { thing: 'to get to school', old: 'Bus', fresh: 'Bike', groups: ['Near', 'Middle', 'Far'], who: (g: string) => ({ Near: 'students who live near', Middle: 'students who live in between', Far: 'students who live far off' })[g]! },
+  { thing: 'to get to school', old: 'Bus', fresh: 'Bike', groups: ['Hill Street', 'Mill Lane', 'Park Road'], who: (g: string) => `students on ${g}` },
   { thing: 'to fold 50 boxes', old: 'By hand', fresh: 'With a jig', groups: ['Kim', 'Leo', 'Ana'], who: (g: string) => g },
-  { thing: 'to solve a puzzle', old: 'Alone', fresh: 'In pairs', groups: ['Easy', 'Medium', 'Hard'], who: (g: string) => ({ Easy: 'people with an easy puzzle', Medium: 'people with a medium one', Hard: 'people with a hard one' })[g]! },
+  { thing: 'to solve a puzzle', old: 'Alone', fresh: 'In pairs', groups: ['Puzzle A', 'Puzzle B', 'Puzzle C'], who: (g: string) => `people with ${g}` },
 ] as const
 
 export const SHOWS: Unit = { title: 'What a text shows', skills: [
@@ -102,7 +102,7 @@ The claim: this tape holds in the rain.
 + The box says that it holds in the rain
 + It once held in a light rain
 + It held in heavy rain ten times out of ten
-+ It held ten times out of ten, and the old tape fell off each time
++ In heavy rain it held ten times out of ten, and the old tape fell off each time
 > A promise, then one try, then many tries, then many tries with something to compare.
 @order bowl own
 The claim: the cat likes the blue bowl better than the red one.
@@ -174,7 +174,7 @@ The claim: the cat likes the blue bowl better than the red one.
     items: `
 @all giants days
 The claim: the biggest planets spin faster than Earth does.
-| Planet | One day, in hours
+| Planet | One spin, in hours
 | Jupiter | 10
 | Saturn | 11
 | Earth | 24
@@ -184,7 +184,7 @@ The claim: the biggest planets spin faster than Earth does.
 = Saturn
 = Earth
 - Mars ~ It’s a small planet, so the claim isn’t about it.
-> A shorter day means a faster spin. Earth has to be there too, since the claim compares the others with it.
+> Fewer hours for one spin means a faster spin. Earth has to be there too, since the claim compares the others with it.
 @wrong table-wait geyser
 The wait after an eruption of Old Faithful:
 | The eruption | Next one in about
@@ -231,7 +231,7 @@ Most of Sequoyah’s 86 signs stand for a whole syllable. People who speak Chero
 - has no more use for speaking slowly ~ Hearing the syllables is how it works.
 > They know the words by ear, and the signs match what they hear. That’s all it takes, and all the text gives you.
 @choose small-shell own
-In a tide pool, someone put down one big empty shell. Ten crabs in a line each moved up a shell, and the smallest shell was left over. If the new shell had been tiny, then, ____
+In a tide pool, someone put down one big empty shell. Ten crabs in a line each moved up to a bigger shell, and the smallest shell was left over. If the new shell had been tiny, then, ____
 ? Which ending follows best?
 = few or none of the ten would have wanted it
 - each crab in the line would have moved up one ~ They’d be moving down. A tiny shell is no use to a bigger crab.
@@ -267,7 +267,7 @@ The bakery sells out by 9 on Saturdays. On weekdays there’s still bread at noo
 ? Which conclusion goes too far?
 - On Saturdays it’s best to come early. ~ It is, if you want bread.
 - On weekdays you can take your time. ~ Until noon, at least.
-- Either more people come on Saturday, or less is baked, or both. ~ One of those has to be so.
+- On Saturdays the bread sells faster, or there’s less of it, or both. ~ It’s gone sooner, so one of those has to be so.
 = The Saturday bread is better.
 > People may come because it’s Saturday, and they’re free. Nobody has said a word about taste.
 @sure team own

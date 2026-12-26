@@ -21,7 +21,7 @@ const VERBS = [['is', 'are', 'new'], ['was', 'were', 'a surprise'], ['has', 'hav
 const THINGS = [
   ['The jar of pickles is full, so hold ____ with both hands.', 'it', 'jar'], ['The keys to the shed were gone until Mia found ____.', 'them', 'keys'], ['The bag of apples has a hole, so don’t put sand in ____.', 'it', 'bag'],
   ['The wheels of the cart wobbled, so we tightened ____ one by one.', 'them', 'wheels'], ['The box of crayons was open, so I closed ____.', 'it', 'box'], ['The strings on the guitar are old, so I’ll change ____ one at a time.', 'them', 'strings'],
-  ['The stack of plates was ten high until Omar split ____ in two.', 'it', 'stack'], ['The pages of the book were loose, so I glued ____ back in.', 'them', 'pages'], ['The list of songs was too long, so we cut ____ in half.', 'it', 'list'], ['The doors of the van stuck, so we took ____ off one by one.', 'them', 'doors'],
+  ['The stack of plates is ten high, so don’t make ____ any taller.', 'it', 'stack'], ['The pages of the book were loose, so I glued ____ back in.', 'them', 'pages'], ['The list of songs is one long page, so fold ____ in half.', 'it', 'list'], ['The doors of the van stuck, so we took ____ off one by one.', 'them', 'doors'],
 ] as const
 
 type Tie = 'against' | 'result' | 'example' | 'adding'
@@ -29,7 +29,7 @@ type Tie = 'against' | 'result' | 'example' | 'adding'
 const TIES: readonly (readonly [first: string, second: string, tie: Tie, why: string])[] = [
   ['The violin cost more than the car.', 'nobody locked the room it was kept in.', 'against', 'You’d expect a lock on something so costly.'],
   ['The bread looked burnt.', 'it was the best we’d had all week.', 'against', 'Burnt bread isn’t what you’d expect to like.'],
-  ['The map was a hundred years old.', 'it got us to the lake.', 'against', 'You’d expect so old a map to let you down.'],
+  ['The map was torn and out of date.', 'it got us to the lake.', 'against', 'You’d expect a map like that to let you down.'],
   ['The team had never practiced together.', 'they played as if they’d known each other for years.', 'against', 'You’d expect strangers to play like strangers.'],
   ['The bridge was closed for repairs.', 'the bus had to go the long way around.', 'result', 'The bus went around because the bridge was closed.'],
   ['The clock in the hall ran ten minutes fast.', 'the whole class got to lunch early.', 'result', 'They were early because the clock was fast.'],
@@ -39,8 +39,8 @@ const TIES: readonly (readonly [first: string, second: string, tie: Tie, why: st
   ['Birds nest in odd places.', 'one pair raised its chicks in a traffic light.', 'example', 'A traffic light is one odd place.'],
   ['Small habits save a cook a lot of time.', 'hanging the knives in one spot means never hunting for them.', 'example', 'Hanging up the knives is one small habit.'],
   ['People measure things in strange ways.', 'my uncle gives every distance in songs.', 'example', 'Counting in songs is one strange way.'],
-  ['The new lamp uses half the power of the old one.', 'it gives a better light to read by.', 'adding', 'They’re two good things about one lamp, and neither explains the other.'],
-  ['The trail is closed to cars.', 'dogs have to be on a leash.', 'adding', 'They’re two rules, one after the other.'],
+  ['The new lamp is easy on the eyes.', 'it folds flat.', 'adding', 'They’re two good things about one lamp, and neither explains the other.'],
+  ['The trail is closed to cars.', 'it’s closed to bikes.', 'adding', 'They’re two rules, one after the other.'],
   ['The cabin has no heat.', 'the nearest shop is an hour away.', 'adding', 'They’re two drawbacks of one cabin.'],
   ['The seats in the hall are hard.', 'the screen is too small.', 'adding', 'They’re two complaints about one hall.'],
 ]
@@ -94,7 +94,7 @@ The first boat leaked ____ however, nobody wanted to say so.
 - A comma and “and” ~ “And however” is one linking word too many.
 > Take “however” out: “The first boat leaked. Nobody wanted to say so.” There are two sentences, so they need a strong join.
 @choose although saguaro
-Although a saguaro can live for 150 years ____ it may be an inch and a half tall when it’s eight.
+Although a saguaro can live for 150 years ____ it may be only an inch and a half tall when it’s eight.
 ? What goes in the blank?
 = A comma
 - A period ~ “Although a saguaro can live for 150 years” would be left hanging.
@@ -125,7 +125,7 @@ The bus was late ____ we walked.
   }),
   skill({
     id: 'sat.inside', title: 'Marks inside a sentence', facts: 'hokulea own',
-    idea: 'Some words can be lifted out, and the sentence still stands. Put a mark on each side of them: two commas, two dashes or two parentheses. A mixed pair won’t do. A colon points to what comes next, and it needs a whole sentence in front. Between a doer and its verb, put nothing.',
+    idea: 'Some words can be lifted out, and the sentence still stands. Put a matching mark on each side: two commas, two dashes or two parentheses. A colon points to what comes next. It needs a whole sentence in front. Never put just one comma between a doer and its verb.',
     hint: 'Lift the words out. If the rest still stands, they need a matching mark on each side.',
     example: `The clock, which the whole town set its watches by was eleven minutes slow.
 > Lift out the middle: “The clock was eleven minutes slow.” That stands.
@@ -213,7 +213,7 @@ The bell ____ cracked since 1840 ____ still rings.
 - The hole was small. ~ It’s short, and it needs nothing.
 - It was, my aunt said, the size of a pea. ~ “My aunt said” can be lifted out, and it’s marked on both sides.
 - Small holes win: water has all day. ~ The front is whole, and the colon points to why.
-> “The reason that the boat sank” is the doer, and “was” is its verb. Nothing goes between them.
+> “The reason that the boat sank” is the doer, and “was” is its verb. A single comma can’t come between them.
 @sure breath own
 ? A comma goes wherever you’d take a breath.
 = false
@@ -221,7 +221,7 @@ The bell ____ cracked since 1840 ____ still rings.
   }),
   skill({
     id: 'sat.verbs', title: 'A verb and its owner', facts: 'wagon pony own',
-    idea: 'A verb goes with its owner, not with the word beside it. In “the box of keys is heavy”, it’s the box that’s heavy. So cross out what stands between them, and read it again. Time has to hold as well. A story told in the past stays there, unless the time really changes.',
+    idea: 'A verb goes with its owner, not with the word beside it. In “the box of keys is heavy”, it’s the box that’s heavy. So cross out what stands between them, and read it again. Time has to hold as well. A story told in the past stays in the past. Change only where the time really changes.',
     hint: 'Cross out what stands between the verb and its owner. Then read the two together.',
     example: `The speed of the winds that cross these deserts ____ every spring.
 | rises | One thing does it
@@ -239,7 +239,7 @@ The bell ____ cracked since 1840 ____ still rings.
     },
     items: `
 @choose reached wagon
-The first book wagon, pulled by a horse and lined with shelves, ____ readers who lived far from town.
+The first book wagon, pulled by horses and lined with shelves, ____ readers who lived far from town.
 ? Which fits the blank?
 = reached
 - reaching ~ Then the wagon has no verb, and the sentence never gets going.
@@ -293,7 +293,7 @@ The team of climbers ____ tired.
 = Everyone in the building
 - The door and the key ~ With “and”, that’s two things.
 - Both of the keys ~ Both is two.
-> “Each” and “everyone” think of people or things one at a time, so they take “is”.
+> “Each” and “everyone” think of people or things one at a time, so they take “is”. And it’s one key, whatever it opens.
 @sure nails own
 ? In “A box of nails was on the stairs”, the verb goes with “nails”.
 = false
@@ -502,15 +502,15 @@ We’d saved seats for six. ____ nine people came.
 - Of all the dogs of the 1890s, Owney had the most tags. ~ The notes don’t say that.
 > To introduce something, say what it is first. The tags can wait.
 @choose likeness days
-| A day on Mars: about 25 hours
-| A day on Earth: 24 hours
-| A day on Jupiter: about 10 hours
-| A day on Venus: about 5,832 hours
+| One spin of Mars: about 25 hours
+| One spin of Earth: about 24 hours
+| One spin of Jupiter: about 10 hours
+| One spin of Venus: about 5,832 hours
 ? The goal: stress a likeness between two planets. Which sentence does that?
-= Mars and Earth have days of about the same length.
-- Jupiter’s day is less than half as long as Earth’s. ~ That’s a difference.
-- Venus takes about 5,832 hours for a single day. ~ That’s one planet.
-- Mars turns more slowly than Jupiter, by about 15 hours a day. ~ That’s a difference too.
+= Mars and Earth take about the same time to spin once.
+- Jupiter takes less than half as long as Earth to spin once. ~ That’s a difference.
+- Venus takes about 5,832 hours to spin around once. ~ That’s one planet, and a likeness needs two.
+- Mars turns more slowly than Jupiter, by about 15 hours a spin. ~ “More slowly” is a difference, not a likeness.
 > A likeness needs two things and something they share. Only Mars and Earth are close.
 @all cost-notes pony
 The goal: show that the Pony Express cost far more than ordinary mail.
@@ -541,7 +541,7 @@ The goal: show that a lichen is two living things working together.
 The goal: talk a town into planting trees along its streets.
 ? Which sentence doesn’t serve the goal?
 = Many street trees lose their leaves in the fall.
-- Shade can keep a surface 20 to 45 degrees cooler. ~ On a hot day, that’s a good reason.
+- Shade can keep a surface 20 to 45 degrees Fahrenheit cooler. ~ On a hot day, that’s a good reason.
 - Pavement in the shade wears out more slowly. ~ That saves the town money.
 - In five cities, the trees brought more in benefits than they cost. ~ A town would want to know that.
 > It’s true, and if anything it’s a reason not to: someone has to rake.
