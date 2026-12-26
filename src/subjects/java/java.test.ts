@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { studyDay } from '../../engine/day.ts'
 import { empty, FOLD_VERSION, fold, type Derived } from '../../engine/fold.ts'
-import { createSchedulers, type Schedulers } from '../../engine/fsrs.ts'
+import { createSchedulers, newCard, type Schedulers } from '../../engine/fsrs.ts'
 import { groupOf } from '../../engine/subjects.ts'
 import type { NewEv, Stored } from '../../sync/events.ts'
 import { eventId, nextTime } from '../../sync/ids.ts'
@@ -66,6 +66,24 @@ describe('the skills in the log', () => {
     expect(titleOf('cs.java.int-division')).toBe('Java: int division')
     expect(titleJava('mm.a1')).toBeUndefined()
     expect(SKILLS.every((s) => s.id.startsWith(JAVA))).toBe(true)
+  })
+})
+
+describe('someone partway through when units 12 to 16 came', () => {
+  // The 50 skills there were, in their order. One added later goes after them.
+  const FIRST = ('variable types update order int-division remainder cast shorthand join letters equals compare logic if else-if while for off-by-one break method parameter return scope array array-loop list for-each '
+    + 'class constructor private static final null enum switch extends override abstract interface linear-opmode iterative-opmode hardware-map motor sticks buttons telemetry timer clamp toggle states').split(' ').map((x) => JAVA + x)
+  it('finds every skill where it was, and the next lesson the same one', () => {
+    expect(FIRST).toHaveLength(50)
+    expect(SKILLS.slice(0, 50).map((s) => s.id)).toEqual(FIRST)
+    const d = empty()
+    for (const id of FIRST) {
+      expect(nextLesson(d)?.id).toBe(id)
+      d.cards[id] = newCard(sch, id, 'core', new Date(T0))
+    }
+    // With all 50 learned, the first of the whole methods, and what's due is what was.
+    expect(nextLesson(d)?.id).toBe('cs.java.whole-decide')
+    expect(dueJava(d, studyDay(new Date(T0 + 30 * DAY))).every((id) => FIRST.includes(id))).toBe(true)
   })
 })
 

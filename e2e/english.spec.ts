@@ -14,6 +14,8 @@ const skills = (file: string) => (JSON.parse(readFileSync(new URL(file, import.m
 const MATH = skills('../src/gen/math/skills.gen.json'), ENGLISH = skills('../src/gen/english/skills.gen.json')
 /** Comma splices: some of the wrong choices belong to other skills. */
 const LESSON = ENGLISH.find((s) => s.id === 'en.g.b06')!
+/** One each from the parts of a sentence, building sentences (its choices are the longest) and tone, none of them in the app at first. */
+const LATER = ['en.g.a05', 'en.g.j09', 'en.g.k09'].map((id) => ENGLISH.find((s) => s.id === id)!)
 
 const CELLS = [
   { name: 'phone', viewport: { width: 390, height: 844 }, colorScheme: 'light' },
@@ -37,9 +39,9 @@ function backup(more: Record<string, unknown>[] = []): Buffer {
   return gzipSync(JSON.stringify({ format: 'brainsmithing-backup', version: 1, events }))
 }
 /** The check done, every English skill known but one, and that one missed in it. */
-const onlyLesson = [
-  { k: 'at', skill: LESSON.id, gen: `${LESSON.id}@1`, seed: 1, tier: 2, prompt: 'x', ans: 'a', resp: 'b', ok: false, ms: 9000, b: -0.5, c: 0.25, g: null, blk: 'placement' },
-  ...placed([...new Set(ENGLISH.map((s) => `en.${s.cluster}`)), ...ENGLISH.map((s) => s.id).filter((id) => id !== LESSON.id)]),
+const onlyLesson = (id = LESSON.id) => [
+  { k: 'at', skill: id, gen: `${id}@1`, seed: 1, tier: 2, prompt: 'x', ans: 'a', resp: 'b', ok: false, ms: 9000, b: -0.5, c: 0.25, g: null, blk: 'placement' },
+  ...placed([...new Set(ENGLISH.map((s) => `en.${s.cluster}`)), ...ENGLISH.map((s) => s.id).filter((x) => x !== id)]),
 ]
 
 /** A fresh device on day 1 with the backup restored, on Today. */
@@ -81,7 +83,7 @@ async function toEnglish(page: Page, block: string) {
 }
 
 const choices = (page: Page) => page.getByRole('group', { name: 'Your answer' }).getByRole('button')
-const check = (page: Page) => page.getByRole('button', { name: /^Check/ })
+const check = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)?$/ })
 const next = (page: Page) => page.getByRole('button', { name: /^Next/ })
 const notLearned = (page: Page) => page.getByRole('button', { name: 'I haven’t learned this' })
 
@@ -189,7 +191,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     test.setTimeout(180_000)
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await start(page, onlyLesson)
+    await start(page, onlyLesson())
     await expect(page.locator('.plan-line')).toContainText(`English: ${LESSON.title.toLowerCase()}`, { ignoreCase: true })
     await toEnglish(page, 'English lesson')
 
@@ -237,6 +239,45 @@ for (const c of CELLS) test.describe(c.name, () => {
     await page.getByRole('radio', { name: 'Same' }).click()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { name: 'English lesson done.' })).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+})
+
+for (const c of [CELLS[1], { ...CELLS[0], name: 'phone, dark', colorScheme: 'dark' }] as const) test.describe(c.name, () => {
+  test.use({ viewport: c.viewport, colorScheme: c.colorScheme, hasTouch: true })
+
+  for (const skill of LATER) test(`${skill.title}: the explanation, a question, a right answer and a miss all fit`, async ({ page }) => {
+    test.setTimeout(120_000)
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await start(page, onlyLesson(skill.id))
+    await toEnglish(page, 'English lesson')
+    await expect(headingOf(page)).toHaveText(skill.title)
+    await expect(page.locator('.compare li')).toHaveCount(2)
+    await look(page, 'the explanation')
+    await page.getByRole('button', { name: /^Try one/ }).click()
+
+    await expect(page.locator('h1.prompt')).toBeFocused()
+    await roomy(page)
+    await look(page, 'a question')
+    const first = await promptOf(page), kept = (await keptFor(page))!
+    await choices(page).nth(kept.options!.indexOf(kept.text!)).click()
+    await check(page).click()
+    await expect(page.locator('.verdict'), first).toHaveText('Right.')
+    await expect(page.locator('.feedback .slip')).toHaveCount(1)
+    await look(page, 'a right answer')
+    await next(page).click()
+    await expect(page.locator('.verdict')).toHaveCount(0)
+
+    await expect.poll(() => promptOf(page)).not.toBe(first)
+    await roomy(page)
+    const again = (await keptFor(page))!
+    await choices(page).nth(again.options!.findIndex((o) => o !== again.text)).click()
+    await check(page).click()
+    await expect(page.locator('.verdict')).toHaveText('Not quite. The answer is:')
+    await expect(page.locator('.feedback .slip')).toHaveCount(2)
+    await expect(next(page)).toBeInViewport({ ratio: 1 })
+    await look(page, 'a missed question')
     expect(errors).toEqual([])
   })
 })

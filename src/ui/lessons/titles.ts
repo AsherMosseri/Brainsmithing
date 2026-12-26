@@ -72,6 +72,7 @@ run-to-position|Running to a place
 mecanum|Four powers from three numbers
 scale-powers|Scaling powers together
 servo-constants|Servo positions with names
+imu-setup|Telling the IMU how it sits
 heading|Which way it’s facing
 proportional|Slower as it gets close
 distance|A distance you can trust

@@ -17,7 +17,7 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
   },
   {
     title: 'Computers', of: [
-      { screen: 'java', name: 'Java', line: 'Writing Java from the first line, with robot code at the end.' },
+      { screen: 'java', name: 'Java', line: 'Writing Java, from the first line to whole methods and robot code.' },
       { screen: 'computers', name: 'How computers work', line: 'From ones and zeros to web pages, passwords and AI.' },
     ],
   },

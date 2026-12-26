@@ -1,6 +1,6 @@
 # Java
 
-A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed: a word or a line at first, and whole methods from unit 12 on. 79 skills in 16 units, each with a lesson, five kinds of problem and spaced review. No Java from a course or a book is in it: every idea, example and problem was written for this app.
+A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed: a word or a line at first, and whole methods from unit 12 on. 80 skills in 16 units, each with a lesson, five kinds of problem and spaced review. No Java from a course or a book is in it: every idea, example and problem was written for this app.
 
 It never touches the day's session: no plan reads its cards, and no setting turns it on.
 

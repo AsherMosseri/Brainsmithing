@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { headingOf, scan } from './helpers'
+import { isLong, keyAnswer } from '../src/gen/java/program.ts'
 import { answerRight, enterKey, questionOf, sittingOf } from './java-answers'
 
 // The Java page: found through Lessons on Today after a first session, a lesson's problems done
@@ -11,7 +12,7 @@ import { answerRight, enterKey, questionOf, sittingOf } from './java-answers'
 
 const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
 const verdict = (page: Page) => page.locator('.verdict')
-const check = (page: Page) => page.getByRole('button', { name: /^Check/ })
+const check = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)?$/ })
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
 const signs = (page: Page) => page.getByRole('toolbar', { name: 'Signs to type' })
 
@@ -248,6 +249,123 @@ test.describe('on a phone', () => {
       await expect(box).toBeInViewport({ ratio: 1 })
       await expect(check(page)).toBeInViewport({ ratio: 1 })
     }
+  })
+})
+
+/** A lesson by its title in the list, and on to its problems. */
+async function beginAt(page: Page, title: string) {
+  await openJava(page)
+  await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
+  await expect(headingOf(page)).toHaveText(title)
+  await page.getByRole('button', { name: /^Start the problems/ }).click()
+  await expect(check(page)).toBeVisible()
+}
+const long = (page: Page) => page.getByRole('textbox', { name: /^Your lines, from line \d+ on$/ })
+/** On to the first question that wants a whole method's lines. */
+async function toLines(page: Page) {
+  await beginAt(page, 'Counting and adding up')
+  for (let i = 0; !isLong((await questionOf(page)).p); i++) { expect(i, 'no question with several lines').toBeLessThan(6); await through(page) }
+  await expect(long(page)).toBeVisible()
+}
+/** How far the line with the cursor is from being under the top or the bottom of the room the code has: neither is below zero when it's in view. */
+const cursorRoom = (page: Page) => long(page).evaluate((el: HTMLTextAreaElement) => {
+  const css = getComputedStyle(el), line = parseFloat(css.lineHeight), n = el.value.slice(0, el.selectionEnd).split('\n').length
+  const bottom = el.getBoundingClientRect().top + parseFloat(css.borderTopWidth) + parseFloat(css.paddingTop) + n * line, room = el.closest('.jv-scroll')!.getBoundingClientRect()
+  return { above: bottom - line - room.top, below: room.bottom - bottom, inside: window.innerHeight - bottom }
+})
+
+test.describe('several lines on a Mac', () => {
+  test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false })
+  test('Enter keeps the indent, a } steps back, Tab leaves the box, and ⌘ or Ctrl with Enter checks', async ({ page }) => {
+    test.setTimeout(90_000)
+    await afterASession(page, MONDAY(17))
+    await toLines(page)
+    const box = long(page)
+    await box.focus()
+    await page.keyboard.type('for (int i = 0; i < 3; i++) {')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('if (i > 1) {')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('i++;')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('}')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('}')
+    await expect(box).toHaveValue('for (int i = 0; i < 3; i++) {\n  if (i > 1) {\n    i++;\n  }\n}')
+    // Nothing's been checked by any of that.
+    await expect(verdict(page)).toHaveCount(0)
+    await page.keyboard.press('Tab')
+    await expect(box).not.toBeFocused()
+    await expect(box).toHaveValue(/\}$/)
+    await page.keyboard.press('Shift+Tab')
+    await expect(box).toBeFocused()
+    await page.keyboard.press('Meta+Enter')
+    await expect(verdict(page)).toBeVisible()
+    await expect(verdict(page)).not.toHaveText('Right.')
+    await expect(box).toBeFocused()
+    await box.fill(keyAnswer((await questionOf(page)).p).typed[0])
+    await page.keyboard.press('Control+Enter')
+    await expect(verdict(page)).toHaveText('Right.')
+    await scan(page, 'several lines, right')
+  })
+})
+
+for (const colorScheme of ['light', 'dark'] as const) test.describe(`several lines on a small phone, ${colorScheme}`, () => {
+  test.use({ viewport: { width: 320, height: 568 }, colorScheme, hasTouch: true })
+  test('they fit, the signs go in as typed ones do, and the keyboard never hides the line being typed', async ({ page }) => {
+    test.setTimeout(90_000)
+    const look = async (where: string) => { await fits(page, where); await targets(page, where); await scan(page, where) }
+    await afterASession(page, MONDAY(17))
+    await toLines(page)
+    await look('a question for several lines')
+    const box = long(page), sign = (name: string) => signs(page).getByRole('button', { name, exact: true })
+    await box.focus()
+    await page.keyboard.type('while (true) ')
+    await sign('open brace').click()
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('n++')
+    await sign('semicolon').click()
+    await page.keyboard.press('Enter')
+    await sign('close brace').click()
+    await expect(box).toHaveValue('while (true) {\n  n++;\n}')
+    await expect(box).toBeFocused()
+
+    // The keyboard comes up: the screen that's left is about this tall.
+    await page.setViewportSize({ width: 320, height: 330 })
+    for (let i = 0; i < 9; i++) {
+      await page.keyboard.press('Enter')
+      await page.keyboard.type(`n += ${i};`)
+      const at = await cursorRoom(page)
+      expect(Math.min(at.above, at.below, at.inside), `line ${i + 4}: ${JSON.stringify(at)}`).toBeGreaterThanOrEqual(0)
+      await expect(check(page)).toBeInViewport({ ratio: 1 })
+    }
+    await fits(page, 'nine more lines')
+    await page.setViewportSize({ width: 320, height: 568 })
+
+    // Stuck: the way through, one run, then a line at a time.
+    await page.getByRole('button', { name: 'Show a hint' }).click()
+    await expect(page.locator('.jv-hint .skill')).toHaveText('One way to go about it')
+    await enterKey(page)
+    await look('several lines, filled in')
+    await check(page).click()
+    await expect(verdict(page)).toHaveText('Right.')
+    await look('several lines, right')
+  })
+
+  test('a bigger program is shown in parts, each under its name', async ({ page }) => {
+    await afterASession(page, MONDAY(17))
+    await beginAt(page, 'What calls what')
+    const { p } = await questionOf(page), parts = p.draft.parts!
+    expect(parts.length).toBeGreaterThan(1)
+    for (const x of parts) {
+      await expect(page.locator('.jv-beside > .skill').filter({ hasText: x.title }).first()).toBeAttached()
+      await expect(page.getByRole('list', { name: x.title, exact: true }).getByRole('listitem')).toHaveCount(x.code.split('\n').length)
+    }
+    await fits(page, 'a program in parts')
+    await targets(page, 'a program in parts')
+    await scan(page, 'a program in parts')
+    await answerRight(page)
+    await expect(verdict(page)).toHaveText('Right.')
   })
 })
 

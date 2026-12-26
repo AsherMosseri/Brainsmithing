@@ -21,13 +21,13 @@ import { TITLES } from '../ui/lessons/titles.ts'
 export interface SubjectLine { name: string; count: number; unit: string; line: string; screen: Screen }
 
 /** A shorter line for a lesson subject whose own is over LINE. */
-const SHORTER: Partial<Record<Screen, string>> = { java: 'Writing Java from the first line, ending with robot code.' }
+const SHORTER: Partial<Record<Screen, string>> = { java: 'Writing Java, from one line to methods and robot code.' }
 
 /** Those the daily session brings open Today; the rest open their own page. */
 export const subjectLines = (): SubjectLine[] => [
   { name: 'Mental math', count: TECHNIQUES.length, unit: 'skills', line: 'Tricks for working it out in your head.', screen: 'home' },
   { name: 'Math', count: MATH_SKILLS.length, unit: 'skills', line: 'From arithmetic to logs, matrices, geometry and statistics.', screen: 'home' },
-  { name: 'English', count: ENGLISH_SKILLS.length, unit: 'skills', line: 'Grammar, punctuation and joining sentences.', screen: 'home' },
+  { name: 'English', count: ENGLISH_SKILLS.length, unit: 'skills', line: 'Grammar, punctuation, word choice and longer sentences.', screen: 'home' },
   { name: 'Words', count: allWords().length, unit: 'words', line: 'One new word a day, and reviews that bring it back.', screen: 'home' },
   { name: 'Reading', count: allPassages().length, unit: 'passages', line: 'Short passages, longer reads, and questions on them.', screen: 'home' },
   { name: 'Writing', count: allTasks().length, unit: 'tasks', line: 'From one good sentence to about a page.', screen: 'home' },
