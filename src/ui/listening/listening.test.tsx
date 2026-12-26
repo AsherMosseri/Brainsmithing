@@ -107,7 +107,7 @@ describe('after it', () => {
     sound(over, 'over')
   })
   it('a wrong pick stands beside what it said, with what differs marked', () => {
-    const p = ES.bank.problem('hear.es.lo-le', 'which', 0), html = ask(ES, put(ES, on(ES, 'hear.es.lo-le', ['which'], 0), { pick: p.options.findIndex((o) => o.text.startsWith('La llamé')) }))
+    const p = ES.bank.problem('hear.es.lo-le', 'which', 0), html = ask(ES, put(ES, on(ES, 'hear.es.lo-le', ['which'], 0), { pick: p.options.findIndex((o) => o.text.startsWith('La llamó')) }))
     expect(html).toContain('<del class="hr-off">La</del>'); expect(html).toContain('<ins class="hr-fix">Lo</ins>'); expect(words(html)).toContain('This one was right'); expect(words(html)).toContain('You chose this')
   })
   it('keeps the words of a talk back while there’s more to ask about it, and shows them after the last', () => {
