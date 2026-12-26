@@ -211,7 +211,7 @@ const S2416 = skill('ma.s24.16',
     {
       kind: 'slowest in the end', at: [0, 0, 6], told: true, same: (_, p) => ['slow', p.prompt, p.answer.kind === 'choice' ? p.answer.options.map((o) => o.text).sort().join() : ''],
       make: (r) => until(() => { const four_ = r.shuffle(FAST).slice(0, 4), rank = (t: string) => ORDER.indexOf(t), group = (t: string) => ({ '100n': 'n', '5n + 1000': 'n', '10n^2': 'n^2' })[t] ?? t, up = r.bool(0.6), best = [...four_].sort((a, b) => (up ? rank(b[0]) - rank(a[0]) : rank(a[0]) - rank(b[0])))[0], n = r.pick(['a million', 'a hundred thousand', 'ten million', 'a billion']); return four_.some((x) => x !== best && group(x[0]) === group(best[0])) || (up && best[0] === '8') ? null : { q: `Four programs take these many steps for a list of n things. The list has ${n}. Which takes the ${up ? 'most' : 'fewest'}?`, v: { up: Number(up) }, ...four([m(best[0]), best[2]], ...four_.filter((x) => x !== best).map((x) => [m(x[0]), `${x[2]} Another one ends up ${up ? 'bigger' : 'smaller'}.`] as const)) } }),
-      steps: (_, p) => ['For a long list, only the kind of growth matters, not the numbers in front.', 'From slowest growing to fastest: a fixed number, a log, n, n squared, n cubed, and then powers like 2 to the n.', `So it’s: ${choice(p)}`],
+      steps: (_, p) => ['For a long list, only the kind of growth matters, not the numbers in front.', 'From slowest growing to fastest: a fixed number, a log, n, n squared, n cubed, n to the fourth, and then powers like 2 to the n.', `So it’s: ${choice(p)}`],
     },
     {
       kind: 'when one overtakes', at: [0, 0, 5], told: true, same: (v) => ['over', v.a, v.b],

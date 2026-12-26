@@ -1634,3 +1634,4 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D416: Tests that counted skills count the new ones, and simulated limits that turned on luck take more learners and stay what they were.
 - D417: The last 71 math skills were solved fresh, 355 problems, and no key was wrong.
 - D418: Nobody has seen the new math on a real phone, and its browser tests were written without being run.
+- D419: A lesson page shows the unit you're on and folds the rest, and nothing says what hasn't been started.

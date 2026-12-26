@@ -51,7 +51,7 @@ for (const c of [SMALL, PHONE]) test.describe(c.name, () => {
       if ((await page.locator('svg#picture').count()) && drawn++ === 0) {
         expect(await pictureOf(page)).toMatch(/\bA\b.*\bB\b/)
         await readable(page)
-        await docked(page, true)
+        await docked(page, true, c !== SMALL)
         await look(page, 'a network and a pad')
       }
       await give(page, prompt)
@@ -88,7 +88,7 @@ test.describe(SMALL.name, () => {
       if (await page.locator('.choices.graphs').count()) await legible(page)
       else if ((await page.locator('svg#picture').count()) && drawn++ === 0) {
         await readable(page)
-        await docked(page, true)
+        await docked(page, true, false)
         await look(page, 'a graph and a pad')
       }
       await give(page, prompt)

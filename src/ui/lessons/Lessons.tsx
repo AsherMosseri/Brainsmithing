@@ -41,7 +41,10 @@ export interface Lessons<K extends string, S extends Skilled, P, A> {
 }
 
 type Open<K extends string, A> = { k: 'page' } | { k: 'skill'; id: string } | { k: 'sit'; s: Sitting<K, A>; again: boolean } | { k: 'end'; s: Sitting<K, A> }
-const SAYS: Record<Standing, string> = { new: 'not started', learning: 'learning', known: 'known' }
+/** A lesson not started says nothing: a column of "not started" down the page is what it felt like to be behind. */
+const SAYS: Record<Standing, string> = { new: '', learning: 'learning', known: 'known' }
+/** The units folded or unfolded by hand on each page, until the app is closed. */
+const folds = new Map<string, boolean>()
 const some = (n: number, of: number) => (n === of ? `All ${of}` : `${n} of ${of}`)
 
 export function LessonsPage<K extends string, S extends Skilled, P, A>({ on: x }: { on: Lessons<K, S, P, A> }) {
@@ -131,16 +134,27 @@ function Page<K extends string, S extends Skilled, P, A>({ x, unkept, onSkill, o
         {any && <div className="jv-go"><button type="button" className="secondary" onClick={onPractice}>{half.has('practice') ? 'Go on with practice' : 'Practice'}</button></div>}
         {x.Extra && <x.Extra />}
       </section>
-      {x.units.map((u, i) => (
-        <section key={u.title} className="section" aria-labelledby={`jv-unit-${i}`}>
-          <h2 id={`jv-unit-${i}`}>{u.title}</h2>
-          <ul className="jv-list">
-            {u.skills.map((s) => <li key={s.id}><button type="button" onClick={() => onSkill(s.id)}><span className="k">{s.title}</span> <span className="v">{half.has(s.id) ? 'half done' : SAYS[standing(d, s.id)]}</span></button></li>)}
-          </ul>
-        </section>
-      ))}
+      <section className="section jv-units" aria-labelledby="jv-all">
+        <h2 id="jv-all">All the lessons</h2>
+        {x.units.map((u) => <Unit key={u.title} page={x.name} unit={u} up={up?.id} half={half} onSkill={onSkill} />)}
+      </section>
       <div className="spacer" />
     </div>
+  )
+}
+
+/** A unit's lessons, folded away but for the one the next lesson is in and any left half done. */
+function Unit<S extends Skilled>({ page, unit: u, up, half, onSkill }: { page: string; unit: { title: string; skills: readonly S[] }; up: string | undefined; half: ReadonlySet<string>; onSkill: (id: string) => void }) {
+  const d = useDerived(), key = `${page}/${u.title}`
+  const [open] = useState(() => folds.get(key) ?? u.skills.some((s) => s.id === up || half.has(s.id)))
+  const says = u.skills.every((s) => d.cards[s.id]) ? 'done' : u.skills.some((s) => half.has(s.id) || standing(d, s.id) !== 'new') ? 'started' : ''
+  return (
+    <details className="jv-unit" open={open} onToggle={(e) => { if (e.currentTarget.open !== (folds.get(key) ?? open)) folds.set(key, e.currentTarget.open) }}>
+      <summary><h3>{u.title}</h3>{says && <span className="v">{says}</span>}</summary>
+      <ul className="jv-list">
+        {u.skills.map((s) => { const how = half.has(s.id) ? 'half done' : SAYS[standing(d, s.id)]; return <li key={s.id}><button type="button" onClick={() => onSkill(s.id)}><span className="k">{s.title}</span>{how && <> <span className="v">{how}</span></>}</button></li> })}
+      </ul>
+    </details>
   )
 }
 

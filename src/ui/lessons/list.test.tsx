@@ -57,10 +57,11 @@ it('names every lesson as its subject does, in the same order', () => {
   for (const k of Object.keys(real) as (keyof typeof real)[]) expect(TITLES[k], k).toEqual(real[k].map(({ id, title }) => ({ id, title })))
   for (const p of [...PLAIN, ...EARS]) expect(SUBJECTS.find((s) => s.screen === p.screen)?.name).toBe(p.name)
 })
-it('lists the twenty subjects, a line each and what’s next, and nothing that counts or cheers', () => {
+it('lists the twenty subjects, a line each, and nothing that counts or cheers', () => {
   const html = draw(), text = html.replace(/<[^>]+>/g, ' ')
   expect([...html.matchAll(/<li>/g)]).toHaveLength(20)
-  for (const s of SUBJECTS) { expect(text).toContain(s.name); expect(text).toContain(s.line); expect(text).toContain(`Next: ${TITLES[s.screen][0].title}`) }
+  for (const s of SUBJECTS) { expect(text).toContain(s.name); expect(text).toContain(s.line) }
+  expect(text).not.toMatch(/Next:|Started:/)
   expect(text).not.toMatch(/\d|points|streak|level|locked|great/i)
   expect([...html.matchAll(/<h1/g)]).toHaveLength(1)
 })
@@ -91,5 +92,7 @@ it('says a lesson was started, and moves on once it’s done', async () => {
   expect(saysNext(store.derived, 'money')).toBe(`Started: ${one.title}`)
   await store.record({ k: 'at', skill: one.id, gen: `${one.id}@1`, seed: 1, tier: 8, prompt: 'q', ans: '1', resp: '1', ok: true, ms: 1000, b: 0, g: 3, vis: true, blk: 'lesson', inp: 'kbd' })
   expect(saysNext(store.derived, 'money')).toBe(`Next: ${two.title}`)
-  expect(saysNext(store.derived, 'java')).toBe(`Next: ${TITLES.java[0].title}`)
+  expect(draw()).toContain(`Next: ${two.title}`)
+  // One that hasn't been started says nothing about it.
+  expect(saysNext(store.derived, 'java')).toBeNull()
 })

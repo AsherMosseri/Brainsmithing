@@ -10,6 +10,16 @@
 .jv-list li { border-bottom: 1px solid var(--line); }
 .jv-list button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 0; background: none; border: 0; color: inherit; text-align: left; }
 .jv-list .v { flex: none; color: var(--mute); font-size: .92rem; }
+/* A unit folds, and its line says whether it's open with a small arrow. */
+.jv-unit { border-bottom: 1px solid var(--line); }
+.jv-unit summary { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 2px 10px 0; cursor: pointer; list-style: none; }
+.jv-unit summary::-webkit-details-marker { display: none; }
+.jv-unit summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid var(--mute); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.jv-unit[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.jv-units .jv-unit h3 { flex: 1; min-width: 0; margin: 0; color: inherit; font-size: 1.12rem; font-style: normal; }
+.jv-unit .v { flex: none; color: var(--mute); font-size: .92rem; }
+.jv-unit .jv-list { padding: 0 0 12px 14px; }
+.jv-unit .jv-list li:last-child { border-bottom: 0; }
 @media (min-width: 600px) { .jv-page .primary { max-width: 320px; } }
 
 /* Boxes to type in, at 16px so a phone doesn't zoom in on them. */
@@ -50,7 +60,7 @@
   .session.jv-lesson .item { padding-top: 12px; }
 }
 
-/* The Lessons page: under each heading a subject, what it is, and what's next in it. */
+/* The Lessons page: under each heading a subject, what it is, and what's next in it once it's started. */
 /* The button is the subject's name, and its press reaches over the whole row. */
 .jv-subjects li { position: relative; padding: 4px 0 14px; line-height: 1.4; }
 .jv-subjects button { min-height: 44px; padding: 8px 0 2px; }

@@ -1582,7 +1582,7 @@ exports[`every math problem > is the same every time for a fixed seed, and stays
     "A gym wants to know how often people in town exercise, so it asks its members. Who is most likely to be missed, and matters for the answer? = People who don’t belong to a gym",
     "A shop asks shoppers on their way out whether the prices are too high. Who is most likely to be missed, and matters for the answer? = People who stopped going there because of the prices",
     "Of 300 members, 120 are under 20, 132 are from 20 to 60 and 48 are over 60. A sample of 50 should have the same shares. How many in it should be under 20? = 20",
-    "Out of 40 students drawn by lottery, 10 walk to school. The school has 2,400 students. What’s the best guess for how many walk? = 600",
+    "Out of 40 students drawn by lottery, 25 walk to school. The school has 760 students. What’s the best guess for how many walk? = 475",
     "A radio show invites listeners to call in if they’re angry about the new stadium. It’s used to tell the share who are against the stadium. How is the result likely to come out? = Too high",
     "A teacher asks everyone who didn’t do the reading to raise a hand. (1) Use an online form that doesn’t record who answered. (2) Round the result to the nearest ten percent. (3) Do the same thing again next week. Which of these would make it fairer? List every one. = 1",
   ],

@@ -1361,4 +1361,8 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 
 **417. All 71 were solved fresh before they went live.** Three readers who hadn't seen them answered 355 problems, and no key was wrong. About 120 lines were changed after: steps that did two things at once, a formula the lesson used and never gave, reasons that weren't true, and story numbers that couldn't happen, like a spring that would hang 80 feet. Proving identities now waits for the double-angle formulas it uses.
 
-**418. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths.
+**418. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. On the smallest phone, a limit's graph and a network don't fit whole above the tallest keypads: once a key is pressed, the answer line and more than half the picture show, and the rest is a scroll away.
+
+## Calmer lists
+
+**419. A lesson page shows the part you're on, and the rest is folded.** Java has 80 lessons in 16 units, and each one said "not started" down the side, which read as 80 things left undone. Now only the unit with the next lesson is open, and any with a lesson left half done. The others are one line each, and one press opens them. What's opened by hand stays open until the app is closed. A lesson that hasn't been started says nothing, and a unit says "started" or "done", never how many. On the Lessons page, "Next" shows only for subjects that have been started, so a new subject is its name and a line.

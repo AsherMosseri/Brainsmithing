@@ -4,14 +4,32 @@
 
 import { fcmp, frac } from '../../frac.ts'
 import { bare, parse, tryParse, WORD_ANSWERS, type Ex } from './expr.ts'
-import { numberOf, radicalFix, sumFix } from './form.ts'
-import { equal } from './norm.ts'
+import { gcd, numberOf, radicalFix, size, sumFix } from './form.ts'
+import { asSum, equal } from './norm.ts'
 import type { MathAnswer, MathFix, MathForm } from './types.ts'
 
 type Verdict = 'right' | 'wrong' | MathFix
 export const TURN_FORMS: ReadonlySet<MathForm> = new Set<MathForm>(['exact-value', 'vector', 'polar'])
 
 const same = (a: Ex, b: Ex) => equal(a, b) === true
+const squared = (x: Ex): Ex => ({ k: 'pow', x: { k: 'par', x }, e: { k: 'num', s: '2' } })
+/** With a root inside a root, norm.ts can't match (√6 − √2)/4 and √(2 − √3)/2. They're the same number when their squares are and neither is the other's opposite. */
+const sameNumber = (a: Ex, b: Ex): boolean => same(a, b) || (Math.abs(size(a) - size(b)) < 1e-9 && same(squared(a), squared(b)))
+/** What's left to do in an exact value. A root over a finished sum with a root in it, like √(2 − √3), counts as one number. */
+function exactFix(x: Ex): MathFix | null {
+  let inside: MathFix | null = null
+  const go = (y: Ex): Ex => {
+    if (y.k === 'root' && y.n === 2 && (asSum(y.x)?.size ?? 0) > 1) {
+      const f = radicalFix(y.x), cs = [...asSum(y.x)!.values()].map((t) => t.c), all = cs.reduce((g, c) => gcd(g, c.p), 0n)
+      if (cs.every((c) => c.q === 1n)) for (let k = 2n; k * k <= all; k++) if (all % (k * k) === 0n) inside ??= 'radical'
+      if (f && f !== 'rationalize') inside ??= f === 'radical' ? f : 'evaluate'
+      return { ...y, x: { k: 'num', s: '2' } }
+    }
+    return y.k === 'sum' ? { ...y, xs: y.xs.map((t) => ({ ...t, x: go(t.x) })) } : y.k === 'prod' ? { ...y, xs: y.xs.map(go) } : y.k === 'frac' ? { ...y, a: go(y.a), b: go(y.b) } : y.k === 'par' ? { ...y, x: go(y.x) } : y
+  }
+  const plain = go(x)
+  return inside ?? radicalFix(plain)
+}
 /** "x = 3" typed for "3". */
 const after = (x: Ex): Ex => (x.k === 'rel' && x.ops.length === 1 && x.ops[0] === '=' && bare(x.xs[0]).k === 'sym' ? x.xs[1] : x)
 /** What's in ⟨ ⟩, or in the ( ) of a point. */
@@ -31,9 +49,9 @@ export function judgeTurn(a: MathAnswer, resp: string): Verdict {
   const x = tryParse(resp)
   if (!x) return 'wrong'
   if (a.form === 'exact-value') {
-    if (!same(after(x), parse(a.text))) return 'wrong'
+    if (!sameNumber(after(x), parse(a.text))) return 'wrong'
     // 1/√2 is as exact as √2/2, and 5(e^2 − 1) as 5e^2 − 5.
-    const f = radicalFix(after(x))
+    const f = exactFix(after(x))
     return f === null || f === 'rationalize' || (f === 'expand' && !numberOf(parse(a.text))) ? 'right' : f
   }
   const got = partsOf(x), want = partsOf(parse(a.text))!
@@ -47,7 +65,7 @@ export function sameTurn(a: MathAnswer, resp: string, other: string): boolean {
   if (WORD_ANSWERS.has(resp) || WORD_ANSWERS.has(other)) return resp === other
   const x = tryParse(resp), y = tryParse(other)
   if (!x || !y) return false
-  if (a.form === 'exact-value') return same(after(x), after(y))
+  if (a.form === 'exact-value') return sameNumber(after(x), after(y))
   const p = partsOf(x), q = partsOf(y)
   return !!p && !!q && (a.form === 'polar' ? samePlace(p, q) : p.length === q.length && p.every((u, i) => same(u, q[i])))
 }

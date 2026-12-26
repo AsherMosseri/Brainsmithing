@@ -70,7 +70,7 @@ const S2115 = skill('ma.s21.15',
     {
       kind: 'from a length and a direction', at: [0, 0, 5], told: true, apart: true,
       make(r) { const deg = r.pick([30, 45, 60, 120, 135, 150, 210, 225, 240, 300, 315, 330]), n = r.int(1, 10) * 2, [x, y] = parts(n, deg); return { q: `A vector is ${n} long. It points ${deg}° counterclockwise from straight right. What vector is it, with exact numbers?`, v: { n, deg }, text: V(x, y), ...VECTOR, exact: true } },
-      steps({ n, deg }) { const [x, y] = parts(n, deg); return ['On a circle with radius 1, the cosine is how far across, and the sine is how far up. This one is as many times as long.', `Across: ${n} times ${m(`cos ${deg}° = ${said('cos', deg)}`)}, which is ${m(x)}.`, `Up: ${n} times ${m(`sin ${deg}° = ${said('sin', deg)}`)}, which is ${m(y)}.`, `So it’s ${m(V(x, y))}`] },
+      steps({ n, deg }) { const [x, y] = parts(n, deg); return [`On a circle with radius 1, the cosine is how far across, and the sine is how far up. This one is ${n} times as long.`, `Across: ${m(`cos ${deg}° = ${said('cos', deg)}`)}, and ${n} times that is ${m(x)}.`, `Up: ${m(`sin ${deg}° = ${said('sin', deg)}`)}, and ${n} times that is ${m(y)}.`, `So it’s ${m(V(x, y))}`] },
       slips({ n, deg }): Wrong[] { const [x, y] = parts(n, deg), flip = (s: string) => (s.startsWith('−') ? s.slice(1) : `−${s}`); return [[V(y, x), 'Cosine goes with across, and sine with up.'], [V(said('cos', deg), said('sin', deg)), `That’s only 1 long. Multiply both by ${n}.`], [V(flip(x), y), 'Check the signs, from the quadrant it points into.'], [V(x, flip(y)), 'Check the signs, from the quadrant it points into.']] },
     },
     {

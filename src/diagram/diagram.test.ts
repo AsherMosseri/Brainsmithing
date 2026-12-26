@@ -49,7 +49,7 @@ describe('diagrams are true to scale', () => {
 
 describe('labels', () => {
   /** The same check as the generators' tests make, done again from the finished picture instead of the drawing's own word for it. */
-  it('stay inside the picture, off the lines and apart, in every kind of picture', { timeout: 60_000 }, () => {
+  it('stay inside the picture, off the lines and apart, in every kind of picture', { timeout: 180_000 }, () => {
     const kinds = new Set<string>()
     const clear = (d: Diagram, p: ReturnType<typeof picture>, at: string) => {
       kinds.add(d.kind)

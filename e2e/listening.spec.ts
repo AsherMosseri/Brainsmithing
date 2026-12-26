@@ -4,7 +4,7 @@ import { ORECCHIO } from '../src/gen/listening/it/index.ts'
 import type { Bank, Problem } from '../src/gen/listening/kit.ts'
 import type { Sitting } from '../src/subjects/listening/course.ts'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan } from './helpers'
+import { headingOf, scan, unfold } from './helpers'
 
 // Spanish by ear and Italian by ear, with a made-up voice that remembers what it
 // was asked to say and how fast: a lesson by the keyboard alone, a wrong answer
@@ -56,6 +56,7 @@ async function open(page: Page, x: Ear) {
 }
 async function begin(page: Page, x: Ear, title = x.bank.skills[0].title) {
   await open(page, x)
+  await unfold(page)
   await page.getByRole('button', { name: new RegExp(`^${title.replace(/[?.]/g, '\\$&')}`) }).first().click()
   await expect(headingOf(page)).toHaveText(title)
   await page.getByRole('button', { name: /^Start the problems/ }).click()

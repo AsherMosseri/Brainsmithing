@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan } from './helpers'
+import { headingOf, scan, unfold } from './helpers'
 import { answerRight, enterKey, questionOf, sittingOf } from './spanish-answers'
 import { judge } from '../src/gen/spanish/judge.ts'
 import type { Problem } from '../src/gen/spanish/make.ts'
@@ -23,6 +23,7 @@ const box = (page: Page) => page.locator('.jv-blank')
 async function begin(page: Page, lesson?: string) {
   await openSpanish(page)
   await expect(headingOf(page)).toHaveText('Spanish')
+  if (lesson) await unfold(page)
   await (lesson ? page.getByRole('button', { name: new RegExp(`^${lesson}`) }) : page.getByRole('button', { name: 'Open the lesson' })).click()
   await page.getByRole('button', { name: /^Start the problems/ }).click()
   await expect(check(page)).toBeDisabled()
@@ -211,6 +212,7 @@ test('left half-way, it comes back with what was typed, after a reload too', asy
 test('“I know this” asks three, and marks it known', async ({ page }) => {
   await afterASession(page, MONDAY(17))
   await openSpanish(page)
+  await unfold(page)
   const row = page.getByRole('button', { name: /^Quiero, puedo, pido/ })
   await row.click()
   await page.getByRole('button', { name: 'I know this' }).click()
@@ -226,6 +228,7 @@ test('“I know this” asks three, and marks it known', async ({ page }) => {
 test('“I know this” shows no model for one it can’t tell about, and asks another in its place', async ({ page }) => {
   await afterASession(page, MONDAY(17))
   await openSpanish(page)
+  await unfold(page)
   const row = page.getByRole('button', { name: /^Quiero, puedo, pido/ })
   await row.click()
   await page.getByRole('button', { name: 'I know this' }).click()

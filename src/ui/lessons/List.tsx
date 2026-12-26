@@ -1,5 +1,5 @@
 // The Lessons page: each subject under its heading, a line on what it is, and
-// what's next in it.
+// what's next in the ones that have been started.
 // Nothing here starts a lesson or counts anything. The subjects are fetched when
 // they're opened, not for this.
 
@@ -26,14 +26,17 @@ export default function LessonsList() {
         <section key={title} className="section" aria-labelledby={`ls-group-${i}`}>
           <h2 id={`ls-group-${i}`}>{title}</h2>
           <ul className="jv-list jv-subjects">
-            {of.map(({ screen, name, line }) => (
+            {of.map(({ screen, name, line }) => {
+              const next = saysNext(d, screen)
               // The button is its name, and takes a press anywhere in its row (lessons.css).
-              <li key={screen}>
-                <button type="button" className="jv-subject" aria-disabled={late || undefined} onClick={() => { if (!late) router.go(screen) }} aria-describedby={`ls-${screen}-is ls-${screen}-up`}>{name}</button>
-                <p id={`ls-${screen}-is`}>{line}</p>
-                <p className="v" id={`ls-${screen}-up`}>{saysNext(d, screen)}</p>
-              </li>
-            ))}
+              return (
+                <li key={screen}>
+                  <button type="button" className="jv-subject" aria-disabled={late || undefined} onClick={() => { if (!late) router.go(screen) }} aria-describedby={`ls-${screen}-is${next ? ` ls-${screen}-up` : ''}`}>{name}</button>
+                  <p id={`ls-${screen}-is`}>{line}</p>
+                  {next && <p className="v" id={`ls-${screen}-up`}>{next}</p>}
+                </li>
+              )
+            })}
           </ul>
         </section>
       ))}
