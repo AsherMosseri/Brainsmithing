@@ -58,10 +58,11 @@ export const CHECK_EARTH: Checkers = {
 
   'earth.inside/small-earth': (q) => { const [across, ball] = q.nums, km = q.nums.at(-1)!; return cut(solve((mm) => mm / (ball * 10) * across, km), 2) },
   'earth.inside/heavy-core': (q) => { const [all] = q.row('Average'), [rock, part] = q.row('Its rock'); return tenth(solve((x) => rock * part / 100 + x * (1 - part / 100), all)) },
-  'earth.edges/slab': (q) => { const step = cell(q, 1, 0), deep = cell(q, 1, 1), km = Number(/lies|stands/.test(q.all) ? /(\d+) km from the trench\. How/.exec(q.all)![1] : NaN); let x = 0, d = 0; while (x < km) { x += step; d += deep } if (x !== km) throw new Error('not a step'); return d },
-  'earth.edges/parting': ({ nums: [km, my, cm] }) => tenth(2 * km * cm / (my * 1e6)),
+  'earth.edges/slab': (q) => { const step = cell(q, 1, 0), deep = cell(q, 1, 1), km = Number(/A city lies (\d+) km from the trench\. How/.exec(q.all)![1]); let x = 0, d = 0; while (x < km) { x += step; d += deep } if (x !== km) throw new Error('not a step'); if (d > 600 || deep >= step) throw new Error(`no plate is at ${d} km there`); return d },
+  'earth.edges/parting': ({ nums: [km, my, cm] }) => { const v = 2 * km * cm / (my * 1e6); if (v < 0.99 || v > 15.01) throw new Error(`no ridge opens ${v} cm a year`); return tenth(v) },
   'earth.edges/which-edge': (q) => one(q, q.row('Deepest')[0] > 100 ? /dives under/ : /none/.test(q.rows[1][1]) ? /slide past/ : /pull apart/),
-  'earth.quakes/how-far': (q) => whole(farOff(q.row('P waves')[0], q.row('S waves')[0], q.row('Time')[0])),
+  // Nor may a wait times a speed, the likely mistake, come to it.
+  'earth.quakes/how-far': (q) => { const p = q.row('P waves')[0], s = q.row('S waves')[0], wait = q.row('Time')[0], km = whole(farOff(p, s, wait)); if ([p, s, p - s].some((v) => Math.abs(v * wait - km) < 1)) throw new Error('a wrong way comes out right'); return km },
   'earth.quakes/energy': (q) => { const [low, high] = [...q.all.matchAll(/(\d\.\d)/g)].map((m) => Number(m[1])), by = /energy came out/.test(q.all) ? 32 : 10; let x = 1; for (let m = low; m < high - 0.01; m++) x *= by; return x },
   'earth.quakes/head-start': (q) => { const [near, speed, km] = q.nums; let t = 0; while (t * speed < km) t++; return t - near },
   // The spot whose three distances, in squares, are the three waits.
@@ -82,15 +83,18 @@ export const CHECK_EARTH: Checkers = {
   'earth.dew/how-full': (q) => { const t = /air is at (\d+)°C/.exec(q.all)![1], g = Number(/has ([\d.]+) grams/.exec(q.all)![1]); return whole(solve((x) => x / 100 * q.row(`${t}°C`)[0], g)) },
   'earth.dew/dew-point': (q) => { const [, t, full] = /air is at (\d+)°C, and the relative humidity is (\d+)%/.exec(q.all)!, g = q.row(`${t}°C`)[0] * Number(full) / 100, off = q.rows.slice(1).map((r, i) => [Math.abs(cell(q, i + 1, 1) - g), Number(/\d+/.exec(r[0])![0])]).sort((a, b) => a[0] - b[0]); if (off[1][0] < 3 * off[0][0]) throw new Error('between two lines'); return off[0][1] },
   'earth.dew/comes-out': (q) => { const [, room, t, full] = /room of (\d+) cubic meters is at (\d+)°C and (\d+)%/.exec(q.all)!.map(Number), cold = Number(/cools to (\d+)°C/.exec(q.all)![1]), had = q.row(`${t}°C`)[0] * full * room, stays = q.row(`${cold}°C`)[0] * 100 * room; return whole((had - stays) / 100) },
-  'earth.storms/coming': (q) => { const [a, m, b, five] = q.nums; return whole(solve((v) => v / 60 * m * five, a - b)) },
+  'earth.storms/coming': (q) => { const [a, m, b, five] = q.nums; if (a > 10 * five) throw new Error('too far to hear'); return whole(solve((v) => v / 60 * m * five, a - b)) },
   'earth.storms/wait-more': (q) => { const t = times(q.all), last = Math.max(...t.slice(0, 3)); let now = t[3], n = 0; while (now < last + 30) { now++; n++ } return n },
   'earth.storms/damage': (q) => { const [a] = q.row('Storm P'), [b] = q.row('Storm Q'); return tenth(again(8, (x) => x * b, 1) / again(8, (x) => x * a, 1)) },
-  'earth.tides/under-keel': (q) => { const [deep, draft] = q.nums, ask = times(q.all).at(-1)!, row = q.rows.findIndex((r) => times(r[1])[0] === ask); return tenth(deep + cell(q, row, 2) - draft) },
+  'earth.tides/under-keel': (q) => { const [deep, draft] = q.nums, ask = times(q.all).at(-1)!, row = q.rows.findIndex((r) => times(r[1])[0] === ask); const left = tenth(deep + cell(q, row, 2) - draft); if ([deep, draft, cell(q, row, 2)].includes(left)) throw new Error('can be copied off the page'); return left },
   'earth.tides/later': (q) => { const days = Number(/In (\d+) days/.exec(q.all)![1]); let t = 0; for (let i = 0; i < days; i++) t += 24 * 60 + 50; return t - days * 1440 },
   'earth.tides/which-day': (q) => { const swing = [1, 2, 3].map((r) => cell(q, r, 1) - cell(q, r, 2)), want = /full or a new/.test(q.all) ? Math.max(...swing) : Math.min(...swing); return one(q, `The ${q.rows[swing.indexOf(want) + 1][0]}`) },
 
   'earth.trend/decades': (q) => { const add = (c: number) => [1, 2, 3, 4].reduce((n, r) => n + Math.round(cell(q, r, c) * 10), 0); return tenth((add(3) - add(1)) / 40) },
-  'earth.trend/whole-line': (q) => { const v = heights(q).map(([, y]) => y), half = (xs: number[]) => xs.reduce((a, b) => a + b, 0), gap = (half(v.slice(4)) - half(v.slice(0, 4))) / 4; if (Math.abs(gap) > 0.25 && Math.abs(gap) < 1.25) throw new Error('could be either'); return one(q, gap > 1 ? /has warmed/ : gap < -1 ? /has cooled/ : /stayed about/) },
+  'earth.trend/whole-line': (q) => { const v = heights(q).map(([, y]) => y), half = (xs: number[]) => xs.reduce((a, b) => a + b, 0), gap = (half(v.slice(4)) - half(v.slice(0, 4))) / 4; if (Math.abs(gap) > 0.25 && Math.abs(gap) < 1.25) throw new Error('could be either')
+    // They have to have started at a peak if they say it cooled, and at a dip if they say it warmed.
+    const [, year, says] = /Since \d\d(\d\d) it’s (cooled|warmed)/.exec(q.all)!, i = heights(q).findIndex(([n]) => n.endsWith(year)), up = says === 'cooled' ? 1 : -1; if (![i - 1, i + 1].every((x) => up * (v[i] - v[x]) >= 0) || up * (v[i] - half(v) / 8) < 0.7 || up * (v[i] - v[7]) <= 0) throw new Error('not a high or a low point')
+    return one(q, gap > 1 ? /has warmed/ : gap < -1 ? /has cooled/ : /stayed about/) },
   'earth.trend/picker': (q) => {
     const at = Object.fromEntries(q.rows.slice(1).flatMap((r) => [[r[0], Number(r[1])], [r[2], Number(r[3])]])) as Record<string, number>, avg = (ys: number[]) => ys.reduce((n, y) => n + at[y], 0) / ys.length
     const fair = q.options.filter((o) => {
@@ -126,7 +130,7 @@ export const CHECK_EARTH: Checkers = {
 
   'earth.planets/earths-in': (q) => { const w = Number(/about ([\d.]+) times as wide/.exec(q.all)![1]), ball = (r: number) => 4 / 3 * Math.PI * r * r * r; return whole(ball(w / 2) / ball(0.5)) },
   'earth.planets/mars-clock': (q) => { const day = q.nums[0], n = q.nums.at(-1)!; let t = 0; for (let i = 0; i < n; i++) t += Math.round((day - 24) * 10); return t / 10 },
-  'earth.planets/rock-or-gas': (q) => one(q, q.row('Density')[0] > 3000 ? /^Rock/ : /^Gas/),
+  'earth.planets/rock-or-gas': (q) => { const w = q.row('Width')[0], d = q.row('Density')[0]; if (w > 1 && d > 3000 && d < 5400) throw new Error('too light to be all rock'); return one(q, d > 3000 ? /^Rock/ : /^Gas/) },
   'earth.orbits/its-year': ({ all }) => { const a = Number(/at ([\d.]+) times/.exec(all)![1]); return tenth(solve((t) => t * t, a * a * a, 1e5)) },
   'earth.orbits/its-distance': ({ all }) => { const t = Number(/every ([\d.]+) years/.exec(all)![1]); return tenth(solve((a) => a * a * a, t * t, 1e4)) },
   'earth.orbits/the-trip': ({ all }) => { const far = Number(/, ([\d.]+) times as far/.exec(all)![1]), mid = (1 + far) / 2; return whole(solve((t) => t * t, mid * mid * mid, 1e4) * 6) },
@@ -139,7 +143,7 @@ export const CHECK_EARTH: Checkers = {
   'earth.starlight/speed-away': ({ nums: [each, d] }) => { let v = 0; for (let i = 0; i < d; i++) v += each; return v },
   'earth.starlight/candle': ({ all }) => { const near = Number(/One is ([\d,]+) light/.exec(all)![1].replace(/,/g, '')), dim = Number(/looks ([\d,]+) times/.exec(all)![1].replace(/,/g, '')); return whole(solve((d) => (d / near) ** 2, dim, 1e6)) },
   'earth.starlight/what-elements': (q) => { const gone = /missing: ([\d, ]+)\./.exec(q.all)![1].split(', '), all = q.rows.slice(1), has = all.filter((r) => r[1].split(', ').every((l) => gone.includes(l))); if (new Set(has.flatMap((r) => r[1].split(', '))).size !== gone.length) throw new Error('a line left over'); return has.map((r) => r[0]) },
-  'earth.worlds/how-wide': ({ all }) => { const w = Number(/star is ([\d,]+) thousand/.exec(all)![1].replace(/,/g, '')), dim = Number(/drops by ([\d.]+)%/.exec(all)![1]); return whole(solve((d) => d * d / (w * w) * 100, dim, 1e5)) },
+  'earth.worlds/how-wide': ({ all }) => { const w = Number(/star is ([\d,]+) thousand/.exec(all)![1].replace(/,/g, '')), dim = Number(/drops by ([\d.]+)%/.exec(all)![1]), km = whole(solve((d) => d * d / (w * w) * 100, dim, 1e5)); if (km > 280) throw new Error('wider than any planet known'); return km },
   // The longest year that lands on every dip that was seen, and misses only one.
   'earth.worlds/next-dip': (q) => { const days = /on days ([\d, ]+ and \d+)/.exec(q.all)![1].match(/\d+/g)!.map(Number), end = days.at(-1)!; for (let y = end; y > 0; y--) { const due: number[] = []; for (let d = days[0]; d <= end; d += y) due.push(d); if (days.every((d) => due.includes(d))) { if (due.length !== days.length + 1) throw new Error('more than one missed'); return y } } throw new Error('none') },
   'earth.worlds/read-dips': (q) => { const low = heights(q).filter(([, y]) => y < 100).map(([d]) => Number(d)); if (low.length !== 2) throw new Error('not two'); return sorted(low)[1] - sorted(low)[0] },

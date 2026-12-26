@@ -9,6 +9,8 @@ import { by, sum, to, until } from '../help.ts'
 const YEARS = ['1990', '1995', '2000', '2005', '2010', '2015', '2020', '2025']
 const line = (values: readonly number[]): Diagram => ({ kind: 'chart', form: 'trend', title: 'A lake in July, in °C', along: YEARS.map((y) => `’${y.slice(2)}`), values: [...values], step: 1, base: 16 })
 const mean = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length
+/** Where someone out to mislead would start: the highest of the middle years, or the lowest. */
+const started = (v: readonly number[], low: boolean): number => v.indexOf(low ? Math.min(...v.slice(3, 6)) : Math.max(...v.slice(3, 6)), 3)
 
 /** Whether it adds to the change, how it's told, and what happens. */
 const LOOPS: readonly (readonly [boolean, string, string])[] = [
@@ -38,20 +40,22 @@ export const CLIMATE: Unit = { title: 'Climate, straight', skills: [
       number: [
         sum('decades', 1, '°C', (r) => until(r, (x) => { const base = by(x, 14, 22, 0.1), step = by(x, 0.3, 1.2, 0.1), four = (up: number) => Array.from({ length: 4 }, () => to(base + up + by(x, -0.8, 0.8, 0.1), 1)); return { a: four(0), b: four(step) } }, ({ a, b }) => mean(b) - mean(a) >= 0.2), ({ a, b }) => mean(b) - mean(a), ({ a, b }, v) => ({
           scene: { text: ['July averages for a made-up lake, in °C.'], rows: [['Year', '°C', 'Year', '°C'], ...a.map((x, i) => [`${1996 + i}`, x.toFixed(1), `${2016 + i}`, b[i].toFixed(1)])] }, ask: 'How many degrees warmer are the later four years than the earlier four, on average?',
-          slips: [[b[3] - a[0], 'That’s only the two ends. Any one year can be odd.'], [Math.max(...b) - Math.max(...a), 'That’s only the warmest years.'], [b.reduce((x, y) => x + y, 0) - a.reduce((x, y) => x + y, 0), 'Those are the totals. Divide by 4.']],
+          slips: [[b[3] - a[0], 'That’s only the two ends. Any one year can be odd.'], [Math.max(...b) - Math.max(...a), 'That’s only the warmest years.'], [b.reduce((x, y) => x + y, 0) - a.reduce((x, y) => x + y, 0), 'That’s the gap between the totals. Divide by 4.']],
           why: `The averages are ${num(to(mean(a), 3))} and ${num(to(mean(b), 3))}, so the difference is ${v}.` })),
       ],
       predict: [
         ['whole-line', (r): Draft => {
           const kind = r.pick(['up', 'flat', 'down'] as const), v = until(r, (x) => Array.from({ length: 8 }, (_, i) => Math.max(17, Math.min(23, Math.round(2 * (20 + (kind === 'up' ? 1 : kind === 'down' ? -1 : 0) * (i - 3.5) * 0.45 + x.int(-3, 3) * 0.5)) / 2))), (x) => {
-            const gap = mean(x.slice(4)) - mean(x.slice(0, 4)), late = x[7] - Math.max(...x.slice(3, 6))
-            return (kind === 'up' ? gap >= 1.25 && late < 0 : kind === 'down' ? gap <= -1.25 && x[7] - Math.min(...x.slice(3, 6)) > 0 : Math.abs(gap) <= 0.25 && late <= -1)
+            const gap = mean(x.slice(4)) - mean(x.slice(0, 4)), way = kind === 'down' ? -1 : 1, i = started(x, kind === 'down'), late = x[7] - x[i]
+            // Where they start has to be a peak, or a dip, that anyone can see: past both its neighbors, and well off the average.
+            if (way * (x[i] - x[i - 1]) <= 0 || way * (x[i] - x[i + 1]) < 0 || way * (x[i] - mean(x)) < 0.75) return false
+            return (kind === 'up' ? gap >= 1.25 && late < 0 : kind === 'down' ? gap <= -1.25 && late > 0 : Math.abs(gap) <= 0.25 && late <= -1)
           })
-          const at = kind === 'down' ? v.indexOf(Math.min(...v.slice(3, 6)), 3) : v.indexOf(Math.max(...v.slice(3, 6)), 3), since = v[7] - v[at], half = (xs: readonly number[]) => num(to(mean(xs), 2))
+          const at = started(v, kind === 'down'), since = v[7] - v[at], half = (xs: readonly number[]) => num(to(mean(xs), 2))
           const say = (k: string, text: string, why: string) => (k === kind ? good(text) : opt(text, why))
           return { scene: { text: [`Someone says of this made-up lake: “Since ${YEARS[at]} it’s ${since > 0 ? 'warmed' : since < 0 ? 'cooled' : 'stayed the same'}.”`], chart: line(v) }, ask: 'What does the whole line say?',
             options: [say('up', 'It has warmed', kind === 'down' ? 'Compare the left half with the right half. The right half is lower.' : 'The two halves are about as high as each other.'), say('flat', 'It has gone up and down, and stayed about where it was', `The right half is clearly ${kind === 'up' ? 'higher' : 'lower'} than the left half.`), say('down', 'It has cooled', kind === 'up' ? 'Compare the left half with the right half. The right half is higher.' : 'The two halves are about as high as each other.')],
-            then: `The left half averages ${half(v.slice(0, 4))}°C, and the right half ${half(v.slice(4))}°C.`, why: `${YEARS[at]} was an odd year to start from. Cover it with your thumb, and look at the rest.`, look: 'Compare the left half of the line with the right half.' }
+            then: `The left half averages ${half(v.slice(0, 4))}°C, and the right half ${half(v.slice(4))}°C.`, why: `They started at a ${kind === 'down' ? 'low' : 'high'} point. Look at what’s to the left of it too.`, look: 'Compare the left half of the line with the right half.' }
         }],
       ],
       wrong: [['picker', (r): Draft => {
@@ -75,7 +79,7 @@ export const CLIMATE: Unit = { title: 'Climate, straight', skills: [
 2025 was a little cooler than 2024, by NASA’s numbers.
 ? So by then the planet had begun to cool.
 = false
-> 2024 was the hottest on record, and 2025 came close behind. The ten hottest years on record are the last ten. One step down isn’t a trend.
+> 2024 was the hottest on record, and 2025 came close behind. Counting up to 2025, the ten hottest years were the last ten. One step down isn’t a trend.
 @choose above-what baseline
 NASA says that 2025 was 1.19°C warmer than “the 1951 to 1980 average”.
 ? Why compare with an average like that?
@@ -105,7 +109,7 @@ You see a graph of temperature in a post.
 | The Sun would be brighter | no rise since 1978
 | All of the air would warm | low air warms, high air cools
 > Satellites have watched the Sun since 1978. It goes up and down a little every 11 years, with no climb.
-> Gases that hold heat in near the ground leave less for the air high above. That’s the mark they’d leave, and it’s there.`,
+> Near the ground, extra carbon dioxide holds heat in. High up, where the air is thin, it sends more heat out to space. So warm below and cool above is its mark, and it’s there.`,
     make: {
       number: [
         sum('more-than', 0, '%', (r) => ({ old: r.int(180, 300) }), ({ old }) => (427 / old - 1) * 100, ({ old }, v) => ({
@@ -131,14 +135,14 @@ You see a graph of temperature in a post.
 - Volcanoes give off carbon dioxide. ~ Right: 0.1 to 0.4 billion tons in a year.
 = They give off more of it than people do.
 - A big eruption can cool the planet for a few years. ~ Right. Pinatubo did in 1991, with a haze that dimmed the Sun.
-- Plants and the sea take up nearly half of what’s added. ~ Right. The rest stays in the air.
-> People give off about 35 billion tons a year. That’s around a hundred times as much as all the volcanoes, on land and under the sea.
+- Plants and the sea take up about half of what’s added. ~ Right. The rest stays in the air.
+> People added over 40 billion tons in 2024, by burning and by clearing land. That’s about a hundred times what all the volcanoes give off, on land and under the sea, or even more.
 @predict high-air sunflat
 Satellites and balloons have measured the air above 15 km for decades.
-? If gases near the ground are holding heat in, what should that high air be doing?
+? If extra carbon dioxide is doing the warming, what should that high air be doing?
 - Warming, like the air below it ~ It would if the Sun were the cause. Then all of it would warm.
 = Cooling, while the ground warms
-- Neither one ~ Less heat gets up there, so it can’t stay the same.
+- Neither one ~ Up there, extra carbon dioxide sends more heat out to space, so it can’t stay the same.
 < It has cooled.
 > That was worked out before it was measured. It’s one of the clearest signs that the Sun isn’t behind this.
 @sure no-blanket blanket
@@ -150,8 +154,8 @@ Satellites and balloons have measured the air above 15 km for decades.
 + Sunlight passes through the air
 + The ground soaks it up and warms
 + The ground gives off heat you can’t see
-+ Some gases soak up part of that heat
-+ They send some of it back down
++ Some gases soak up part of the ground’s heat
++ The gases send some of their heat back down
 > The gases don’t make any heat. They slow it down on its way out to space.
 @sure ice-high icecore rise
 ? In 800,000 years of ice, no air bubble has shown as much carbon dioxide as there is now.
@@ -168,7 +172,7 @@ Water with heavy oxygen in it falls as rain or snow a little sooner than the res
   }),
   skill({
     id: 'earth.sure', title: 'What feeds on itself, and what’s a range', facts: 'vaporloop icecloud certain doubling words venus own',
-    idea: 'Warming sets off more. Bright ice melts, and dark sea under it soaks up more sunlight. Warmer air holds more water vapor, which holds in more heat. Other things push back: a warmer planet sends more heat to space. That people have warmed the planet isn’t in doubt. How much more to expect is a range, mostly because of clouds.',
+    idea: 'Warming sets off more. Bright ice melts, and dark sea soaks up more sunlight. Warmer air holds more water vapor, which holds in more heat. But a warmer planet also sends more heat to space. That people have warmed it isn’t in doubt. What a doubling of carbon dioxide brings is a range, mostly because of clouds.',
     hint: 'Does it add to the push that started it, or work against it?',
     example: `| Carbon dioxide doubles | The planet warms by
 | Best estimate | 3°C
@@ -194,7 +198,7 @@ Water with heavy oxygen in it falls as rain or snow a little sooner than the res
     },
     items: `
 @order how-sure words
-? Reports on climate use set words for how likely something is. Order these, surest first.
+? Reports on climate use set words for how likely something is. Order these, most likely first.
 + Virtually certain
 + Very likely
 + Likely
@@ -204,15 +208,15 @@ Water with heavy oxygen in it falls as rain or snow a little sooner than the res
 @wrong what-known certain icecloud doubling
 ? Which line gets it wrong?
 - People have warmed the planet. The climate panel calls that “unequivocal”. ~ Right. That’s their word for beyond doubt.
-- Clouds are the hardest part to work out. ~ Right. They shade the ground, and they also hold heat in.
+- Clouds are the hardest part of the science to work out. ~ Right. They shade the ground, and they also hold heat in.
 = Since the forecast is a range, warming might turn out to be zero.
-- How much gets burned from here on matters as much as the science. ~ Right. NASA calls it the biggest unknown of all.
+- The biggest unknown is how much gets burned from here on. ~ Right, says NASA. That’s up to people, so no study of the air can settle it.
 > For a doubling, even the very likely range starts at 2°C. A range says how much, not whether.
 @sure vapor-boss vaporloop
 Water vapor holds in more heat than carbon dioxide does.
 ? So water vapor must be what set off the warming.
 = false
-> It rains out in about nine days, so it can’t pile up by itself. How much of it stays up depends on how warm the air is. It follows, and makes it stronger.
+> It rains out in about nine days, so it can’t pile up by itself. How much of it stays up depends on how warm the air is. So vapor follows the warming, and adds to it.
 @predict cloudy-ways icecloud own
 Two layers of cloud. One is low, thick and bright white. The other is high, thin and icy.
 ? Which one helps to cool the ground?
@@ -225,8 +229,8 @@ Two layers of cloud. One is low, thick and bright white. The other is high, thin
 ? Warming brings more vapor, and vapor brings more warming. Why doesn’t it run away without end?
 = Each time around adds less than the time before
 = A hotter planet sends off more heat to space
-- The water in the sea runs out ~ There’s far more than the air could ever hold.
+- The water in the sea runs out ~ The air holds only a thin film of it: about 2.5 cm, if it all rained out.
 - Vapor stops holding heat once it’s warm ~ It holds heat at any temperature.
-> With 0.5 back for each degree, it adds a half, a quarter, an eighth. Those come to one, and no more. Venus is where it did run away.`,
+> With 0.5 back for each degree, it adds a half, a quarter, an eighth. Those come to one, and no more. Venus is probably where it did run away.`,
   }),
 ] }

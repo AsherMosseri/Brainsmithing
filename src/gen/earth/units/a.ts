@@ -10,7 +10,7 @@ const LEFT = ['100%', '50%', '25%', '12.5%', '6.25%', '3.125%']
 const CLOCKS = [['Uranium-235', 704, 'million years'], ['Potassium-40', 1250, 'million years'], ['Carbon-14', 5730, 'years']] as const
 /** What happened, how it's told, and how many million years ago. */
 export const EVENTS = [
-  ['The oldest rocks found so far', 'formed', 4030], ['The first clear mats of microbes', 'grew', 3500], ['Oxygen from microbes', 'began to build up in the air', 2400], ['The first animals', 'evolved, by the clues in DNA,', 800],
+  ['The oldest rocks that everyone agrees on', 'formed', 4030], ['The first clear mats of microbes', 'grew', 3500], ['Oxygen from microbes', 'began to build up in the air', 2400], ['The first animals', 'evolved, by the clues in DNA,', 800],
   ['The first dinosaurs', 'appeared', 230], ['Most dinosaurs', 'died out', 66], ['India', 'ran into Asia', 50],
 ] as const
 const MODELS = [
@@ -210,7 +210,7 @@ A rock has gone through two half-lives.
 = The half-life, measured in a lab
 = To know how much of the second kind was there at the start
 = Nothing leaking in or out since then
-- A fossil nearby, to check the date by ~ It’s a clock of its own. Fossils were dated by it, not the other way.
+- A fossil nearby, to check the date by ~ It’s a clock of its own. Fossils get their age in years from clocks like this, not the other way.
 > That’s why labs test several crystals, and more than one kind of atom. If two different clocks agree, it’s hard to be wrong.
 @wrong sandstone crystals bracket own
 Someone wants to date a layer of sandstone. Its sand has crystals of zircon in it.
@@ -231,12 +231,12 @@ A fossil lies between two layers of volcanic ash. The one below is 76 million ye
 @sure recent decay own
 ? A clock with a half-life of a billion years is a poor choice for ash that’s 500 years old.
 = true
-> In 500 years, almost nothing would have changed, and there’d be too little to measure. A good clock has a half-life near the age you’re after.
+> In 500 years, almost nothing would have changed, and that’s very hard to measure. A good clock has changed enough to count, and hasn’t run out.
 @order lava-clock crystals decay
 ? Put the life of a clock in lava in order.
 + The rock is melted, and its atoms mix
 + Crystals form, and shut uranium in
-+ Uranium in them slowly turns into lead
++ Uranium in the crystals slowly turns into lead
 + A lab counts the uranium and the lead
 > Until crystals form, lead can wander off. Once they shut, it’s trapped, and each lead atom counts as time.`,
   }),
@@ -283,7 +283,7 @@ Your arms, spread wide, are all of the Earth’s time. The tip of one middle fin
 - A thin strip at the edge ~ A strip of half a millimeter would still be more than a million years.
 = Less than you could see
 < It’s about two thousandths of a millimeter.
-> One swipe of a nail file would take off all of it, and a lot of the ice ages with it.
+> One swipe of a nail file would take off all of it, and the last ice age with it.
 @wrong shares age life span own
 ? Someone sums up the Earth’s history. Which line is off?
 - There were microbes for most of it. ~ Right. They go back 3.5 billion years or more, out of 4.54.

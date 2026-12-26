@@ -98,17 +98,19 @@ Waves from a quake speed up as they go deeper into the mantle.
 > It’s cold, so it stays brittle and cracks far below where the rock around it only creeps.`,
     make: {
       number: [
-        sum('slab', 0, 'km', (r) => ({ step: r.int(4, 12) * 10, deep: r.int(2, 14) * 10, n: r.int(3, 6), hill: r.bool() }), ({ deep, n }) => deep * n, ({ step, deep, n, hill }, v) => ({
-          scene: { text: ['A plate dives under a coast in a straight slope. Quakes mark where it is.'], rows: [['From the trench', 'Quakes'], [`${step} km`, `${deep} km deep`], [`${2 * step} km`, `${2 * deep} km deep`]] }, ask: `${hill ? 'A volcano stands' : 'A city lies'} ${step * n} km from the trench. How many kilometers below it is the plate?`, whole: true,
-          slips: [[step * n, 'That’s how far away the trench is.'], [2 * deep + (step * n - 2 * step), 'It doesn’t go down as much as it goes across. Use the slope in the table.']],
+        // No plate goes down more than it goes across here, and none past 600 km: real quakes stop at about 700.
+        sum('slab', 0, 'km', (r) => until(r, (x) => ({ step: x.int(4, 12) * 10, deep: x.int(2, 11) * 10, n: x.int(3, 6) }), ({ step, deep, n }) => deep < step && deep * n <= 600), ({ deep, n }) => deep * n, ({ step, deep, n }, v) => ({
+          scene: { text: ['A plate dives under a coast in a straight slope. Quakes mark where it is.'], rows: [['From the trench', 'Quakes'], [`${step} km`, `${deep} km deep`], [`${2 * step} km`, `${2 * deep} km deep`]] }, ask: `A city lies ${step * n} km from the trench. How many kilometers below it is the plate?`, whole: true,
+          slips: [[step * n, 'That’s how far away the trench is.'], [2 * deep + (step * n - 2 * step), 'That goes down as far as it goes across, past the end of the table. Use the slope in the table.']],
           why: `It goes down ${deep} km for each ${step} km across. ${step * n} km is ${n} of those, so ${v} km.` })),
-        sum('parting', 1, 'cm', (r) => ({ d: r.int(6, 90) * 10, a: r.int(4, 60) }), ({ d, a }) => 2 * d / a / 10, ({ d, a }, v) => ({
+        // Real ridges open by about 1 to 16 cm a year.
+        sum('parting', 1, 'cm', (r) => until(r, (x) => ({ d: x.int(6, 90) * 10, a: x.int(4, 60) }), ({ d, a }) => d / a / 5 >= 1 && d / a / 5 <= 15), ({ d, a }) => 2 * d / a / 10, ({ d, a }, v) => ({
           scene: { text: [`Two plates pull apart at a ridge under the sea, both at the same speed. Rock on the sea floor ${d} km east of the ridge is ${a} million years old. A kilometer is 100,000 cm.`] }, ask: 'How many centimeters farther apart are the two plates each year?',
           slips: [[d / a / 10, 'That’s one plate’s speed. The other one goes the opposite way just as fast.'], [2 * d / a, 'A kilometer in a million years is a tenth of a centimeter a year.'], [d / a, 'A kilometer in a million years is a tenth of a centimeter a year. And there are two plates.']],
           why: `${d} km in ${a} million years is ${num(to(d / a / 10, 2))} cm a year. Both sides move, so together it’s ${v}.`, look: 'The rock was made at the ridge, and it has moved ever since.' })),
       ],
       predict: [['which-edge', (r): Draft => {
-        const k = r.pick(['dive', 'part', 'slide'] as const), quakes = k === 'dive' ? r.int(20, 65) * 10 : r.int(5, 18), say = (x: keyof typeof EDGE) => (x === k ? good(EDGE[x][0]) : opt(EDGE[x][0], x === 'dive' ? 'Then some of the quakes would be hundreds of kilometers down.' : x === 'part' ? (k === 'dive' ? 'Where plates part, the quakes are shallow.' : 'Then melted rock would come up, and the sea floor would be new.') : 'Nothing dives or opens there, so no melted rock comes up.'))
+        const k = r.pick(['dive', 'part', 'slide'] as const), quakes = k === 'dive' ? r.int(20, 65) * 10 : r.int(5, 18), say = (x: keyof typeof EDGE) => (x === k ? good(EDGE[x][0]) : opt(EDGE[x][0], x === 'dive' ? 'Then some of the quakes would be hundreds of kilometers down.' : x === 'part' ? (k === 'dive' ? 'Where plates part, the quakes are shallow.' : 'Then melted rock would come up, and the sea floor would be new.') : 'Where plates slide past each other, nothing dives or opens, so no melted rock comes up.'))
         return { scene: { text: ['Someone has measured these along one edge of a plate.'], rows: [['Deepest quakes', `${quakes} km down`], ['Volcanoes', k === 'slide' ? 'none' : 'many'], ['The land or sea floor right there', k === 'dive' ? `${r.int(40, 140)} million years old` : k === 'part' ? 'less than 1 million years old' : `${r.int(20, 140)} million years old`]] },
           ask: 'What’s going on there?', options: [say('dive'), say('part'), say('slide')], then: EDGE[k][1], why: 'Deep quakes mean that something cold and brittle is going down. New sea floor means it’s opening. Neither one, with shallow quakes, means sliding.' }
       }]],
@@ -131,7 +133,7 @@ Waves from a quake speed up as they go deeper into the mantle.
 - The rock of a continent is too light to sink far. ~ Right. So it piled up.
 - It has strong earthquakes. ~ Right. The push hasn’t stopped.
 = It’s a row of volcanoes, like the Andes.
-> Volcanoes grow above an ocean plate that dives. Here two continents met, and neither went down. The land crumpled.
+> Volcanoes grow above an ocean plate that dives. Here two continents met, and neither could sink far. The land crumpled.
 @all stripes ridge own
 On both sides of a ridge, the sea floor is magnetized in stripes. Each stripe points north or south, and the pattern on one side is the mirror of the other.
 ? What does that show?
@@ -165,14 +167,15 @@ An ocean plate starts to dive under a coast. Millions of years later there’s a
 > That gives a circle around the station. Three stations give three circles, and one place where they meet.`,
     make: {
       number: [
-        sum('how-far', 0, 'km', (r) => r.pick([[6, 4, 12], [6, 3, 6], [8, 4, 8], [6, 3.6, 9], [7, 4.2, 10.5], [5, 3, 7.5]].flatMap(([p, s, k]) => Array.from({ length: 28 }, (_, i) => [p, s, k, (i + 2) * 2]))), ([, , k, wait]) => k * wait, ([p, s, k, wait], v) => ({
+        // None where a wait times one of the speeds comes to the answer too, as 6 and 3 km each second would.
+        sum('how-far', 0, 'km', (r) => r.pick([[6, 4, 12], [8, 4.8, 12], [6, 3.6, 9], [7, 4.2, 10.5], [5, 3, 7.5]].flatMap(([p, s, k]) => Array.from({ length: 28 }, (_, i) => [p, s, k, (i + 2) * 2]))), ([, , k, wait]) => k * wait, ([p, s, k, wait], v) => ({
           scene: { rows: [['P waves', `${num(p)} km each second`], ['S waves', `${num(s)} km each second`], ['Time from the first P to the first S', `${wait} seconds`]] }, ask: 'How many kilometers from the station did the quake begin?', whole: true,
           slips: [[s * wait, 'That’s how far S goes in that time. But both have been on their way for longer.'], [p * wait, 'That’s how far P goes in that time. But both have been on their way for longer.'], [(p - s) * wait, 'That’s how far P pulls ahead in that time. Try a distance, and see what the wait comes to.']],
           why: `Try ${num(k * 2)} km: P takes ${num(to(k * 2 / p, 2))} seconds and S takes ${num(to(k * 2 / s, 2))}, so the wait is 2. A wait of ${wait} is ${wait / 2} times that: ${v} km.`, look: 'Pick a distance and work out the wait. Then scale it up.' })),
         sum('energy', 0, 'times', (r) => { const up = r.int(2, 3); return { low: by(r, 3, 8.9 - up, 0.1), up, what: r.bool() } }, ({ up, what }) => (what ? 32 : 10) ** up, ({ low, up, what }, v) => ({
-          scene: { text: [`One quake has magnitude ${low.toFixed(1)}, and another ${(low + up).toFixed(1)}. For each whole step, the ground swings 10 times as far on the same instrument, and about 32 times as much energy comes out.`] }, ask: what ? 'About how many times as much energy came out of the bigger one?' : 'How many times as far did the bigger one swing the instrument?', whole: true,
+          scene: { text: [`One quake has magnitude ${low.toFixed(1)}, and another ${(low + up).toFixed(1)}. For each whole step, the ground swings 10 times as far on the same instrument, and about 32 times as much energy comes out.`] }, ask: what ? 'Using 32 for each step, about how many times as much energy came out of the bigger one?' : 'How many times as far did the bigger one swing the instrument?', whole: true,
           slips: [[(what ? 10 : 32) ** up, what ? 'That’s the swing. Energy goes up faster.' : 'That’s the energy. The swing goes up more slowly.'], [(what ? 32 : 10) * up, 'Multiply again for each step. Don’t add.']],
-          why: `It’s ${up} steps, so multiply ${up} times: ${Array.from({ length: up }, () => (what ? 32 : 10)).join(' × ')} = ${v}.` })),
+          why: `It’s ${up} steps, so multiply ${up} times: ${Array.from({ length: up }, () => (what ? 32 : 10)).join(' × ')} = ${v}.${what ? ` The exact step is nearer 31.6, so it’s really about ${up === 2 ? '1,000' : '31,600'} times.` : ''}` })),
         sum('head-start', 0, 'seconds', (r) => until(r, (x) => ({ km: x.int(10, 60) * 4, near: x.int(3, 12) }), ({ km, near }) => km / 4 - near >= 3), ({ km, near }) => km / 4 - near, ({ km, near }, v) => ({
           scene: { text: [`A quake starts. Sensors close by feel its P waves, and ${near} seconds after the quake began, phones get an alert. The strong S waves go 4 km each second. A town is ${km} km from where it began.`] }, ask: 'How many seconds of warning does the town get?', whole: true,
           slips: [[km / 4, 'That’s when the shaking comes. The alert took some of that time.'], [km / 4 + near, 'The alert came after the quake began, so take its time off.'], [km / 6 - near, 'That’s for P waves. The strong shaking comes with S.']],
@@ -208,7 +211,7 @@ Two towns are the same distance from the same quake. One shakes much harder.
 @wrong foretell noforecast warning
 ? Which line about foretelling quakes is wrong?
 - Nobody has ever foretold a big one, with its day, place and size. ~ Right, says the U.S. Geological Survey.
-- Scientists can give the odds for the next 30 years. ~ Right. That’s a forecast, like climate.
+- Scientists can give the odds for the next 30 years. ~ Right. That’s a forecast, like a chance of rain.
 = The alert on a phone foretells a quake that hasn’t started.
 - An alert can beat the shaking to you. ~ Right. Signals go far faster than waves in rock.
 > The quake has begun by then. Sensors near it feel the P waves and send word ahead.
@@ -258,9 +261,9 @@ Two towns are the same distance from the same quake. One shakes much harder.
 @order going-off magma helens
 ? Put an explosive eruption in order.
 + Thick magma with water in it starts to rise
-+ The pressure on it drops
-+ Bubbles form in it, and can’t get out
-+ They swell until the magma bursts into ash
++ The pressure on the magma drops
++ Bubbles form, and can’t get out
++ The bubbles swell until the magma bursts into ash
 > Shake a bottle of soda and open it. It’s the same thing, with rock.
 @sure ash-soft ash
 ? Volcanic ash is soft, like the ash of burnt wood.
@@ -268,7 +271,7 @@ Two towns are the same distance from the same quake. One shakes much harder.
 > Nothing has burned. It’s magma torn to bits, so it’s tiny splinters of rock and glass. It grinds away at machines and can stop a jet’s engines.
 @wrong kilauea helens magma
 ? Which line about Kilauea, in Hawaii, is wrong?
-- Its lava is runny. ~ Right. It has little silica.
+- Its lava is runny. ~ Right. It’s low in silica, as lava goes.
 - Its bubbles get out easily. ~ Right. So most of its eruptions are quiet.
 = With magma like that, it can’t ever explode.
 - Its lava can go faster than you walk. ~ Right: up to 10 km an hour, and more in a steep channel.
@@ -277,7 +280,7 @@ Two towns are the same distance from the same quake. One shakes much harder.
 A volcano is wide and low, like a shield lying on the ground. You’ve seen no eruption.
 ? What would you guess about it?
 = Its lava was runny and spread far
-= Its magma had little silica
+= Its magma was low in silica
 - Its magma was thick and full of gas ~ Thick lava piles up close by, or blows to bits.
 - Its eruptions were mostly explosions ~ Then you’d find ash and broken rock, not sheets of lava.
 > A volcano is a heap of its own eruptions, so its shape is its diary.

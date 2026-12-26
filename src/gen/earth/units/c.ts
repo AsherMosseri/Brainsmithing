@@ -15,8 +15,8 @@ const SIDES = ['north', 'east', 'south', 'west'] as const
 export const AIR: Unit = { title: 'Air and water', skills: [
   skill({
     id: 'earth.wind', title: 'Why wind blows, and which way', facts: 'pressure spin fronts breeze own',
-    idea: 'Air pushes from high pressure toward low, and the faster the pressure changes along the way, the harder it blows. But the Earth turns underneath. So in its northern half, wind circles counterclockwise around a low, and clockwise around a high. In a low, air rises and makes clouds. In a high it sinks, and the sky clears.',
-    hint: 'Northern half: counterclockwise around a low, clockwise around a high.',
+    idea: 'Air pushes from high pressure toward low, hardest where the pressure changes fastest. But the Earth turns. So in its northern half, wind circles counterclockwise around a low and clockwise around a high. The southern half does the reverse. Air rises in a low and makes clouds. In a high it sinks, and the sky clears.',
+    hint: 'Northern half: counterclockwise around a low, clockwise around a high. Southern half: the reverse.',
     example: `\` 1016  1012  1010
 \` 1012  1002  1008
 \` 1014  1010  1012
@@ -69,7 +69,7 @@ A hot day at the beach. The wind comes in off the water by the afternoon.
 + The sun heats the sand faster than the sea
 + Air over the land warms up and rises
 + The pressure over the land drops a little
-+ Cooler air from the sea flows in under it
++ Cooler air from the sea flows in under the warm air
 > At night the land cools faster than the water, and it all runs the other way.
 @sure still-high pressure own
 ? If the pressure is the same everywhere for hundreds of kilometers, there’ll be hardly any wind.
@@ -118,7 +118,7 @@ Say it’s like this one afternoon in two cities.
 | Air | 86°F | 106°F
 | Dew point | 76°F | 40°F
 ? In which city does sweat dry faster?
-- Miami, since it’s 20 degrees cooler ~ The air there is nearly full of water, so little more can go in.
+- Miami, since it’s 20 degrees cooler ~ The air there is over 70% full of water already, so sweat goes into it slowly.
 = Phoenix, though it’s 20 degrees hotter
 - It’s the same, since sweat is just water ~ How fast water dries depends on the air it goes into.
 < In Phoenix it’s gone almost before you notice. In Miami it sits on you.
@@ -161,7 +161,7 @@ On a cold day the air outside is at 0°C and full of water: 100%. It comes indoo
   }),
   skill({
     id: 'earth.storms', title: 'Storms, and what to do', facts: 'recipe-storm florida rumble watch tornado surge hurricane eighth flood own',
-    idea: 'A thunderstorm needs damp air, warm air under cold, and something to lift it. A hurricane runs on warm sea water, so it weakens over land. A watch means that it could happen: get ready. A warning means that it’s happening or about to: act now. And if you can hear thunder, lightning is close enough to hit you.',
+    idea: 'A thunderstorm needs damp air, warm air under cold, and something to lift it. A hurricane runs on warm sea water, so it weakens over land. A watch means it could happen: get ready. A warning means it’s here or close: act now. If you hear thunder, lightning can hit you. Stay in until 30 minutes after the last thunder.',
     hint: 'Watch: be ready. Warning: act now.',
     example: `| Flash, then thunder | 20 seconds: about 4 miles
 | Ten minutes later | 10 seconds: about 2 miles
@@ -170,7 +170,8 @@ On a cold day the air outside is at 0°C and full of water: 100%. It comes indoo
 > You should have been indoors at the first rumble. Lightning can strike more than 10 miles from the rain.`,
     make: {
       number: [
-        sum('coming', 0, 'miles an hour', (r) => until(r, (x) => ({ a: x.int(5, 12), b: x.int(1, 7), m: x.pick([5, 6, 10, 12, 15, 20]) }), ({ a, b, m }) => a > b && (a - b) * 60 / m <= 60 && (a - b) * 60 / m >= 10 && Number.isInteger((a - b) * 60 / m)), ({ a, b, m }) => (a - b) * 60 / m, ({ a, b, m }, v) => ({
+        // Thunder carries about 10 miles, so nobody counts from farther off.
+        sum('coming', 0, 'miles an hour', (r) => until(r, (x) => ({ a: x.int(5, 10), b: x.int(1, 7), m: x.pick([5, 6, 10, 12, 15, 20]) }), ({ a, b, m }) => a > b && (a - b) * 60 / m <= 60 && (a - b) * 60 / m >= 10 && Number.isInteger((a - b) * 60 / m)), ({ a, b, m }) => (a - b) * 60 / m, ({ a, b, m }, v) => ({
           scene: { text: [`From indoors, you count ${a * 5} seconds between a flash and its thunder. ${m} minutes later it’s ${b * 5} seconds. Sound takes about 5 seconds for each mile, and the storm is heading straight for you.`] }, ask: 'About how many miles an hour is it going?', whole: true,
           slips: [[a - b, `That’s how many miles it came, in ${m} minutes.`], [(a - b) * 5 * 60 / m, 'Turn the seconds into miles first.'], [a * 60 / m, 'It hasn’t reached you. It only got closer.']],
           why: `It went from ${some(a, 'mile')} away to ${b}: ${some(a - b, 'mile')} in ${m} minutes, or ${v} in an hour.` })),
@@ -179,7 +180,7 @@ On a cold day the air outside is at 0°C and full of water: 100%. It comes indoo
           slips: [[30 - now - (rolls[2] - rolls[1]), 'The wait starts over each time it thunders.'], [30, `${some(now, 'minute')} of it ${now === 1 ? 'has' : 'have'} gone by already.`], [now, 'That’s how long it’s been. How much is left?']],
           why: `Wait 30 minutes after the last thunder. That was at ${clock(start + rolls[2])}, ${some(now, 'minute')} ago, so ${v} more. It doesn’t matter if the rain has stopped.` })),
         sum('damage', 1, 'times', (r) => r.pick([[80, 100], [100, 110], [90, 100], [75, 90], [100, 120], [120, 130], [110, 130], [130, 150], [85, 95], [95, 110], [75, 85], [115, 130], [140, 155], [80, 95], [105, 120], [125, 140]] as const), ([a, b]) => (b / a) ** 8, ([a, b], v) => ({
-          scene: { text: ['From what past hurricanes cost, NOAA finds that the damage grows with about the 8th power of the wind’s speed: multiply the speed by itself, eight times over.'], rows: [['Storm P', `winds of ${a} mph`], ['Storm Q', `winds of ${b} mph`]] }, ask: 'How many times as much damage would you expect from Q, if all else is alike?',
+          scene: { text: ['From what past hurricanes cost, NOAA finds that the damage grows with about the 8th power of the wind’s speed. That’s eight of the speed multiplied together. So twice the wind does 256 times the damage.'], rows: [['Storm P', `winds of ${a} mph`], ['Storm Q', `winds of ${b} mph`]] }, ask: 'How many times as much damage would you expect from Q, if all else is alike?',
           slips: [[b / a, 'That’s how many times as fast. Now raise it to the 8th power.'], [8 * b / a, 'It’s eight factors, not times 8.'], [(b / a) ** 2, 'That’s the 2nd power.']],
           why: `${b} ÷ ${a} is ${num(to(b / a, 3))}, and that to the 8th power is ${v}. A little more wind is a lot more harm.` })),
       ],
@@ -199,7 +200,7 @@ A tornado warning comes to your phone, and you’re in a house.
 - A car with a metal roof and its windows up is a fair second choice. ~ Right. The metal carries the current around you.
 - Stay off corded phones and out of the shower. ~ Right. Wires and pipes can carry it in.
 = Once the rain stops, it’s safe to go back out.
-- A picnic shelter or a dugout doesn’t count as indoors. ~ Right. It needs walls, wires and pipes.
+- A picnic shelter or a dugout doesn’t count as indoors. ~ Right. Indoors means a closed building. Its wires and pipes lead the current into the ground, which is why you don’t touch them.
 > Wait 30 minutes after the last thunder. Lightning can hit miles from the rain.
 @predict flooded-road flood
 At night a street is under fast-moving water, about a foot deep. A small car drives into it.
@@ -245,12 +246,13 @@ At night a street is under fast-moving water, about a foot deep. A small car dri
 > The Sun pulls too. At new and full moon they line up, and the highs are higher and the lows lower.`,
     make: {
       number: [
-        sum('under-keel', 1, 'feet', (r) => until(r, (r) => ({ deep: by(r, 3, 9, 0.5), draft: by(r, 2, 5, 0.5), hi: by(r, 4, 9, 0.1), lo: by(r, 0.1, 1.2, 0.1), hi2: by(r, 4, 9, 0.1), start: r.int(300, 420), low: r.bool() }), ({ deep, draft, hi, lo, hi2 }) => deep + lo - draft >= 1 && hi !== hi2), ({ deep, draft, hi2, lo, low }) => deep + (low ? lo : hi2) - draft, ({ deep, draft, hi, lo, hi2, start, low }, v) => ({
+        // Never one where the answer is a number that could be copied off the page.
+        sum('under-keel', 1, 'feet', (r) => until(r, (r) => ({ deep: by(r, 3, 9, 0.5), draft: by(r, 2, 5, 0.5), hi: by(r, 4, 9, 0.1), lo: by(r, 0.1, 1.2, 0.1), hi2: by(r, 4, 9, 0.1), start: r.int(300, 420), low: r.bool() }), ({ deep, draft, hi, lo, hi2, low }) => { const tide = low ? lo : hi2; return deep + lo - draft >= 1 && hi !== hi2 && deep !== draft && tide !== draft && to(deep + tide, 1) !== 2 * draft }), ({ deep, draft, hi2, lo, low }) => deep + (low ? lo : hi2) - draft, ({ deep, draft, hi, lo, hi2, start, low }, v) => ({
           scene: { text: [`On the chart a channel is marked ${num(deep)} feet deep. Tides are added to that. A boat reaches ${num(draft)} feet below the water.`], rows: [['Tide', 'Time', 'Height'], ['High', clock(start), `${num(hi)} ft`], ['Low', clock(start + 372), `${num(lo)} ft`], ['High', clock(start + 745), `${num(hi2)} ft`]] }, ask: `How much water is under the boat at ${clock(start + (low ? 372 : 745))}, in feet?`,
           slips: [[deep + (low ? lo : hi2), 'That’s how deep the water is. Take off what the boat fills.'], [deep + hi - draft, 'Look at the time. That’s the morning’s high.'], [deep - draft, 'Add the tide to what’s on the chart.']],
           why: `The water is ${num(deep)} + ${num(low ? lo : hi2)} = ${num(to(deep + (low ? lo : hi2), 1))} feet deep. Less ${num(draft)}, that’s ${v}.` })),
         sum('later', 0, 'minutes', (r) => ({ d: r.int(2, 9), start: r.int(300, 660) }), ({ d }) => 50 * d, ({ d, start }, v) => ({
-          scene: { text: [`High tide this morning was at ${clock(start)}. A day by the Moon is about 24 hours and 50 minutes long.`] }, ask: `In ${d} days, about how many minutes later will that same tide come?`, whole: true,
+          scene: { text: [`High tide this morning was at ${clock(start)}. A day by the Moon is about 24 hours and 50 minutes long.`] }, ask: `In ${d} days, about how many minutes later on the clock will that same tide come?`, whole: true,
           slips: [[50, 'That’s for one day.'], [25 * d, 'That’s from one high to the next, which is half a Moon day.']],
           why: `50 minutes a day, for ${d} days, is ${v}. So it comes at about ${clock(start + 50 * d)}.` })),
       ],
@@ -279,7 +281,7 @@ You’re swimming, and a rip current is pulling you away from the beach.
 = Swim along the shore, then in at an angle
 = If you can’t get out of it, float and wave for help
 - Swim straight for the beach, as hard as you can ~ It can flow faster than anyone swims. That’s how people wear out.
-> It pulls you out, not under, and most are less than 25 meters wide. A few strokes sideways can be enough.
+> It pulls you out, not under, and most are less than 25 meters wide. A short swim along the shore is often enough.
 @predict west-coast winds own
 Los Angeles and Charleston are about as far north as each other. In August, one of them has much colder sea water.
 ? Which one?

@@ -16,7 +16,7 @@ const trip = (a: number): number => ((1 + a) / 2) ** 1.5 / 2 * 12
 export const OUT: Unit = { title: 'Out there', skills: [
   skill({
     id: 'earth.planets', title: 'What makes a planet what it is', facts: 'sheet venus mars jupiter own',
-    idea: 'Near the Sun the planets are small and rocky. Far out they’re huge, and mostly gas or ices. But distance isn’t all of it. Venus is hotter than Mercury, though it’s farther from the Sun, because its thick air holds the heat in. Mars has hardly any air, so it’s cold, and liquid water can’t last there.',
+    idea: 'Near the Sun the planets are small and rocky. Far out they’re huge, and mostly gas or ices. But distance isn’t all of it. Venus is hotter than Mercury, though it’s farther out, because its thick air holds the heat in. Mars is farther out still, with hardly any air, so it’s cold, and liquid water can’t last there.',
     hint: 'How far from the Sun, how big, and how much air?',
     example: `| | Venus | Earth | Mars
 | From Sun, million km | 108 | 150 | 228
@@ -28,14 +28,15 @@ export const OUT: Unit = { title: 'Out there', skills: [
       number: [
         sum('earths-in', 0, 'Earths', (r) => { const known = [['Jupiter', 11], ['Saturn', 9.1], ['Uranus', 4], ['Neptune', 3.9]] as const, k = r.int(0, 9); return k < 4 ? known[k] : ([null, by(r, 1.4, 9, 0.1)] as const) }, ([, w]) => w ** 3, ([name, w], v) => ({
           scene: { text: [`${name ?? 'A planet of another star'} is about ${num(w)} times as wide as the Earth.`] }, ask: 'About how many Earths would fill it, if they were melted down to leave no gaps?',
-          slips: [[w, 'That’s how many fit in a row across it.'], [w * w, 'That’s how many times the Earth’s surface it has. A ball has depth too.'], [3 * w, 'Multiply it by itself three times over. Don’t add.']],
+          slips: [[w, 'That’s how many fit in a row across it.'], [w * w, 'That’s how many times the Earth’s surface it has. A ball has depth too.'], [3 * w, 'Multiply three of them together. Don’t add.']],
           why: `Wide, deep and high: ${num(w)} × ${num(w)} × ${num(w)} is ${v}.` })),
         sum('mars-clock', 1, 'hours', (r) => r.int(3, 32), (n) => 0.7 * n, (n, v) => ({
           scene: { text: ['A day on Mars is 24.7 hours long, from noon to noon. A team on Earth starts work each day at the same time by the rover’s clock.'] }, ask: `After ${n} of the rover’s days, how many hours later in all has their start slid?`,
-          slips: [[24.7 * n, 'That’s all the hours that went by. Compare with days of 24 hours.'], [0.7, 'That’s for one day.']], why: `0.7 hours a day, for ${n} days: ${v}. In about 34 days it goes all the way around the clock.` })),
+          slips: [[24.7 * n, 'That’s all the hours that went by. Compare with days of 24 hours.'], [0.7, 'That’s for one day.']], why: `0.7 hours a day, for ${n} days: ${v}. In about five weeks it goes all the way around the clock.` })),
       ],
       predict: [['rock-or-gas', (r): Draft => {
-        const rock = r.bool(), wide = rock ? by(r, 0.4, 1.6, 0.1) : by(r, 3.5, 12, 0.5), dense = rock ? r.int(38, 65) * 100 : r.int(6, 17) * 100
+        // Rock is squeezed harder the bigger the planet. The line is Weiss and Marcy’s, 2014, for planets up to 1.5 Earths wide.
+        const rock = r.bool(), wide = rock ? by(r, 0.4, 1.5, 0.1) : by(r, 3.5, 12, 0.5), dense = rock ? Math.round((2.43 + 3.39 * wide) * r.int(92, 108) / 10) * 100 : r.int(6, 17) * 100
         return { scene: { text: ['A made-up planet of another star. Water is 1,000 kg for each cubic meter, and ordinary rock is about 3,000.'], rows: [['Width', `${num(wide)} times the Earth’s`], ['Density', `${num(dense)} kg for each cubic meter`]] }, ask: 'What’s it mostly made of?', options: [rock ? good('Rock and metal') : opt('Rock and metal', 'Then it would be denser than rock, squeezed as it is.'), rock ? opt('Gas, or ices, or both', 'They’re far lighter than that, even when they’re squeezed.') : good('Gas, or ices, or both')],
           then: rock ? 'You could stand on it, at least in a good suit.' : 'There’s no ground on it to stand on.', why: 'How heavy it is for its size gives it away. The Earth has 5,500 kg for each cubic meter, and Saturn under 700, less than water.' }
       }]],
@@ -46,12 +47,12 @@ A probe drops into Jupiter with no parachute.
 ? What does it hit?
 - A crust of rock, under the clouds ~ There isn’t one. It’s hydrogen and helium nearly all the way.
 - An ocean of water ~ There may be water in the clouds, but no sea.
-= Nothing, until it’s crushed and melted
+= Nothing. It’s crushed and melted first
 < It falls through thicker and thicker gas until the pressure and the heat destroy it.
 > Deep down the hydrogen is squeezed into a liquid, bit by bit. There’s no line where the sky ends and the ground begins.
 @wrong four-planets venus mars sheet jupiter
 ? Which line is wrong?
-- A day on Venus is longer than its year. ~ Right: it takes 243 Earth days to turn and 225 to go around.
+- Venus takes longer to turn once than to go around the Sun. ~ Right: it takes 243 Earth days to turn and 225 to go around.
 - The tallest volcano known in the solar system is on Mars. ~ Right: Olympus Mons, over twice as high as Everest.
 - Jupiter turns once in about 10 hours. ~ Right. The biggest planet has the shortest day.
 = The planets get steadily colder with distance, with no exceptions.
@@ -63,7 +64,7 @@ A probe drops into Jupiter with no parachute.
 - It’s the planet nearest to the Sun ~ That’s Mercury, and it’s cooler.
 - It’s much bigger than the Earth ~ It’s a little smaller.
 - Its day is short, so it never cools off ~ Its day is one of the longest there are.
-> Mars has the same kind of gas and is freezing, since it has hardly any. So how much there is matters as much as what it is.
+> Mars has the same kind of gas and is freezing. It’s farther out, and it has hardly any. So how much there is matters as much as what it is.
 @sure mars-water mars
 ? You could pour a glass of water on a warm spot on Mars, and it would stay a puddle.
 = false
@@ -93,7 +94,7 @@ A probe drops into Jupiter with no parachute.
 | Venus | 0.72 | 0.62
 | Mars | 1.52 | 1.88
 | Jupiter | 5.20 | 11.9
-> Jupiter: 5.2 × 5.2 × 5.2 is about 141, and 11.9 × 11.9 is about 141 too.
+> Jupiter: 5.2 × 5.2 × 5.2 is about 141, and 11.9 × 11.9 is about 142. The gap is only from rounding.
 > It has 5.2 times as far to go around, but it takes nearly 12 times as long. So it’s also going slower.`,
     make: {
       number: [
@@ -103,7 +104,7 @@ A probe drops into Jupiter with no parachute.
           why: `${num(a)} × ${num(a)} × ${num(a)} is ${num(to(a ** 3, 3))}, and the square root of that is ${v}.` })),
         sum('its-distance', 1, 'times', (r) => by(r, 1.5, 90, 0.5), (t) => Math.cbrt(t * t), (t, v) => ({
           scene: { text: [`A comet comes back every ${num(t)} years. For its average distance from the Sun, counted in Earths: the distance, cubed, is the time in years, squared.`] }, ask: 'How many times the Earth’s distance is that?',
-          slips: [[t * t, 'That’s the distance, cubed. What number times itself three times over gives that?'], [t ** 1.5, 'That’s for finding the time from the distance.'], [t, 'It would be the same only for the Earth itself.']],
+          slips: [[t * t, 'That’s the distance, cubed. What number gives that when it’s cubed?'], [t ** 1.5, 'That’s for finding the time from the distance.'], [t, 'It would be the same only for the Earth itself.']],
           why: `${num(t)} × ${num(t)} = ${num(t * t)}. The number that gives that when it’s cubed is ${v}.`, look: 'Try whole numbers first: cube 5, cube 10, and close in.' })),
         sum('the-trip', 0, 'months', (r) => r.pick([1.52, 5.2, 9.5, 19.2, 30.1, ...Array.from({ length: 40 }, (_, i) => to(1.3 + i * 0.1, 1))]), (a) => trip(a), (a, v) => ({
           scene: { text: [`A spacecraft leaves the Earth for ${a === 1.52 ? 'Mars' : a === 5.2 ? 'Jupiter' : a === 9.5 ? 'Saturn' : a === 19.2 ? 'Uranus' : a === 30.1 ? 'Neptune' : 'a made-up planet'}, ${num(a)} times as far from the Sun. The cheapest way is half of a long orbit that touches both. Its average distance is halfway between 1 and ${num(a)}. A full orbit’s time in years, squared, is its average distance, cubed.`] }, ask: 'How many months does the trip take?',
@@ -133,7 +134,7 @@ You’re in orbit, 10 km behind a space station on the very same path. You fire 
 - Satellites far out go around more slowly than ones close in. ~ Right. At about 36,000 km up it takes a whole day.
 > Once it’s going sideways fast enough, it falls around the Earth with no push at all, just as the Moon does.
 @sure still-dish height own
-? A TV dish can point at one spot in the sky for years, because its satellite hangs still.
+? A TV dish can point at one spot in the sky for years, because its satellite isn’t moving through space.
 = false
 > It goes around once a day, about 36,000 km up over the equator, and the Earth turns once a day beneath it. Both move, so it only looks still.
 @order go-mars hohmann
@@ -152,7 +153,8 @@ A 1-ton satellite and a 100-ton station are on the same round orbit.
 - How hard the Earth pulls on them ~ It pulls 100 times harder on the heavy one, which is also 100 times harder to turn.
 > That’s why a dropped wrench floats along beside an astronaut. It’s in orbit too.
 @choose inward hohmann own
-? A probe in the Earth’s orbit is to go in toward Venus. Which way should it fire?
+A probe goes around the Sun on the same path as the Earth. It’s to go in toward Venus.
+? Which way should it fire?
 = Against the way the Earth goes, to slow down
 - Along the way the Earth goes, to speed up ~ That would carry it outward, toward Mars.
 - Straight at the Sun, so as to fall right in ~ It would keep all of its sideways speed, and miss by a lot.
@@ -160,7 +162,7 @@ A 1-ton satellite and a 100-ton station are on the same round orbit.
 > With less speed it falls inward. To fall all the way into the Sun, it would have to lose nearly all of it.`,
   }),
   skill({
-    id: 'earth.stars', title: 'How stars live and end', facts: 'lifestar kinds sunlife ironend own',
+    id: 'earth.stars', title: 'How stars live and end', facts: 'lifestar kinds sunlife ironend rigel own',
     idea: 'A star is gas that gravity is trying to crush. The heat from turning hydrogen into helium holds it up. Big stars have more fuel, but burn it so fast that they die young. The Sun will end as a white dwarf, small and slowly cooling. The heaviest collapse and explode, and scatter what rock and people are made of.',
     hint: 'How much fuel, and how fast is it burned?',
     example: `| Star | Fuel, in Suns | Burns
@@ -168,12 +170,12 @@ A 1-ton satellite and a 100-ton station are on the same round orbit.
 | A big blue one | 20 | 50,000 times as fast
 > The Sun has enough for about 10 billion years, and it’s nearly halfway.
 > 20 times the fuel, burned 50,000 times as fast, lasts 2,500 times less long.
-> That’s about 4 million years. No dinosaur ever saw the same bright blue stars that we do.`,
+> That’s about 4 million years. Rigel, a big blue star in Orion, wasn’t there yet when the last T. rex died.`,
     make: {
       number: [
         sum('lasts', 0, 'million years', (r) => { const [m, l] = r.pick([[2, 11], [3, 47], [2, 20], [5, 500], [10, 5000], [8, 2000], [15, 20_000], [1.5, 5], [4, 200], [20, 50_000], [6, 1000], [0.5, 0.05], [0.8, 0.4], [12, 10_000], [25, 80_000]] as const); return { m, l } }, ({ m, l }) => 10_000 * m / l, ({ m, l }, v) => ({
           scene: { text: ['The Sun has fuel for about 10,000 million years.'], rows: [['Another star has', `${num(m)} times the Sun’s fuel`], ['It burns it', `${num(l)} times as fast`]] }, ask: 'For about how many million years will it last?',
-          slips: [[10_000 * m, 'It has that much more or less fuel, but it burns at another speed too.'], [10_000 / l, 'It has another amount of fuel, too.'], [10_000 * l / m, 'Burning faster makes it shorter, so divide by that.']],
+          slips: [[10_000 * m, 'That counts the fuel, but not how fast it burns.'], [10_000 / l, 'That counts how fast it burns, but not how much fuel it has.'], [10_000 * l / m, 'Burning faster makes it shorter, so divide by that.']],
           why: `10,000 × ${num(m)} ÷ ${num(l)} is ${v} million years.` })),
       ],
       predict: [
@@ -184,7 +186,7 @@ A 1-ton satellite and a 100-ton station are on the same round orbit.
         }],
         ['goes-first', (r): Draft => {
           const names = r.shuffle(['Star P', 'Star Q', 'Star R']), stars = until(r, (x) => names.map((n) => ({ n, fuel: x.pick([1, 2, 3, 4, 6, 8, 10, 12]), burn: x.pick([2, 5, 10, 20, 50, 100, 300, 1000]) })), (s) => { const t = s.map(({ fuel, burn }) => fuel / burn).sort((a, b) => a - b); return t[1] / t[0] >= 1.5 && new Set(s.map(({ fuel }) => fuel)).size === 3 && s.every(({ fuel, burn }) => burn >= fuel) }), life = (s: typeof stars[number]) => s.fuel / s.burn, first = stars.reduce((a, b) => (life(b) < life(a) ? b : a)), shown = [...stars].sort((a, b) => a.n.localeCompare(b.n))
-          return { scene: { rows: [['', 'Fuel, in Suns', 'Burns it'], ...shown.map(({ n, fuel, burn }) => [n, `${fuel}`, `${num(burn)} times as fast`])] }, ask: 'Which one burns out first?', options: shown.map((s) => (s === first ? good(s.n) : opt(s.n, `${num(s.fuel)} ÷ ${num(s.burn)} is ${num(to(life(s), 4))}. For ${first.n} it’s only ${num(to(life(first), 4))}.`))), then: `${first.n} does.`, why: 'Divide the fuel by how fast it’s burned. More fuel alone doesn’t mean a longer life.' }
+          return { scene: { rows: [['', 'Fuel, in Suns', 'Burns it, next to the Sun'], ...shown.map(({ n, fuel, burn }) => [n, `${fuel}`, `${num(burn)} times as fast`])] }, ask: 'Which one burns out first?', options: shown.map((s) => (s === first ? good(s.n) : opt(s.n, `${num(s.fuel)} ÷ ${num(s.burn)} is ${num(to(life(s), 4))}. For ${first.n} it’s only ${num(to(life(first), 4))}.`))), then: `${first.n} does.`, why: 'Divide the fuel by how fast it’s burned. More fuel alone doesn’t mean a longer life.' }
         }],
       ],
     },
@@ -234,7 +236,7 @@ Suppose the Sun were swapped for a black hole of just the same mass. (It won’t
   }),
   skill({
     id: 'earth.starlight', title: 'Reading starlight', facts: 'lines payne redder candle center rate started own',
-    idea: 'Spread starlight into its colors, and thin dark lines are missing. Each element takes out its own set, so the lines say what a star is made of. If all of them sit too far to the red, the light was stretched on its way. For nearly every far galaxy it was: the farther, the more. Space itself is growing.',
+    idea: 'Spread starlight into its colors, and thin dark lines show missing light. Each element takes out its own set, so they say what a star is made of. If all of them sit too far to the red, the light was stretched on its way. For nearly every far galaxy it was: the farther, the more. Space itself is growing.',
     hint: 'Which lines are missing, and how far have they moved?',
     example: `| Element | Lines it takes out, in nanometers
 | Hydrogen | 434, 486, 656
@@ -251,7 +253,7 @@ Suppose the Sun were swapped for a black hole of just the same mass. (It won’t
           why: `It grew by ${seen - l}, and ${seen - l} ÷ ${l} is ${v}%. The universe grew by just as much while that light was on its way.` })),
         sum('speed-away', 0, 'km each second', (r) => ({ d: r.int(3, 90) * 10 }), ({ d }) => 21 * d, ({ d }, v) => ({
           scene: { text: ['Say that space grows so that a galaxy recedes 21 km each second faster for each million light-years between us.'] }, ask: `How fast does one ${d} million light-years off move away?`, whole: true,
-          slips: [[d / 21, 'It’s 21 for each million light-years. Multiply.'], [21 + d, 'It’s 21 for each of them. Multiply.']], why: `21 × ${d} = ${v} km each second. The two best ways of measuring this rate give between about 21 and 23, and nobody knows yet why they don’t agree.` })),
+          slips: [[d / 21, 'It’s 21 for each million light-years. Multiply.'], [21 + d, 'It’s 21 for each of them. Multiply.']], why: `21 × ${d} = ${v} km each second. The two best ways of measuring this rate give between about 21 and 23, and in 2026 nobody knew why they don’t agree.` })),
         sum('candle', 0, 'light-years', (r) => ({ near: r.pick([10, 20, 25, 50, 100, 200, 300, 1000]), k: r.int(2, 30) }), ({ near, k }) => near * k, ({ near, k }, v) => ({
           scene: { text: [`Two stars of the same kind give off the same light. One is ${num(near)} light-years away. The other looks ${num(k * k)} times fainter.`] }, ask: 'How many light-years away is the other one?', whole: true,
           slips: [[near * k * k, 'Twice as far looks four times as faint. So take the square root.'], [near * k * k / 2, 'Twice as far looks four times as faint. So take the square root, not half.']],
@@ -278,9 +280,9 @@ Nearly every far galaxy is moving away from us.
 @order ladder candle rate own
 ? How are far distances found? Put the steps in order, from the nearest things to the farthest.
 + Watch a near star shift as we go around the Sun
-+ Use those to learn how bright a pulsing star really is
++ Use near stars’ distances to learn how bright a pulsing star really is
 + Find pulsing stars in other galaxies, and see how faint they look
-+ Use those galaxies to learn how bright one kind of exploding star is
++ Use galaxies with pulsing stars to learn how bright one kind of exploding star is
 > Each step sets the scale for the next. So a slip on the first one runs through them all.
 @wrong four-light redder started center lines
 ? Which line is wrong?
@@ -314,7 +316,8 @@ In 1912 Henrietta Leavitt found that the slower a certain kind of star pulses, t
 > Three dips, evenly spaced, and you’ve probably got a planet.`,
     make: {
       number: [
-        sum('how-wide', 0, 'thousand km', (r) => ({ p: r.int(4, 18), w: r.int(3, 30) * 100 }), ({ p, w }) => p * w / 100, ({ p, w }, v) => ({
+        // The widest planets known are about two Jupiters across, or 280 thousand km.
+        sum('how-wide', 0, 'thousand km', (r) => until(r, (x) => ({ p: x.int(4, 18), w: x.int(3, 30) * 100 }), ({ p, w }) => p * w / 100 <= 280), ({ p, w }) => p * w / 100, ({ p, w }, v) => ({
           scene: { text: [`A star is ${num(w)} thousand km across. When a planet crosses it, its light drops by ${num(to(p * p / 100, 2))}%.`] }, ask: 'How many thousand km across is the planet?', whole: true,
           slips: [[w * p * p / 10_000, 'It covers that share of the star’s face. Its width goes with the square root.'], [w * p * p / 100, `${num(to(p * p / 100, 2))}% is ${num(p * p / 10_000)}. And the width goes with its square root.`]],
           why: `${num(to(p * p / 100, 2))}% is ${num(p * p / 10_000)}, and the square root of that is ${num(p / 100)}. So it’s ${num(p / 100)} times as wide as its star: ${v} thousand km.`, look: 'A face has a width and a height.' })),

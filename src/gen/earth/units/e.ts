@@ -83,11 +83,11 @@ Suppose the Earth stood up straight, with no lean at all.
 @predict uranus tilts own
 Uranus lies on its side as it goes around the Sun, once in 84 years.
 ? What’s that like at one of its poles?
-= About 21 years of summer Sun, and 21 of winter dark
+= About 42 years of light, then about 42 of dark
 - Day and night, about 12 hours each ~ That’s near the equator of a planet that stands up.
 - Always dark, since poles never see the Sun ~ Lying down, each pole gets its turn to face it.
-< One winter there lasts about 21 years.
-> Our poles do a gentler version, with about half a year of light and half a year of dark.
+< The Sun stays up there for about 42 years, then stays down for 42.
+> Our poles do the same, with about half a year of light and half a year of dark. On Uranus, half a year is 42 years.
 @sure warm-equator lean own
 ? A town on the equator has four seasons, like a town in Ohio, only hotter.
 = false
@@ -117,7 +117,7 @@ Uranus lies on its side as it goes around the Sun, once in 84 years.
     items: `
 @wrong what-phases phases shadow
 ? Which line about the Moon is wrong?
-- Half of it is lit, but for an eclipse now and then. ~ Right. The Sun shines on it as it does on us.
+- Half of it is always lit, except in an eclipse. ~ Right. The Sun shines on it as it does on us.
 = A crescent is what’s left when the Earth’s shadow covers the rest.
 - It turns once for each time it goes around us. ~ Right. So we see the same side of it.
 - You can often see it in the daytime. ~ Right. Around the quarters it’s up for half of the day.
@@ -134,7 +134,7 @@ You’re standing on the Moon, looking back. On Earth it’s a full moon tonight
 ? What has to be so for you to see a total eclipse of the Sun?
 = It’s a new moon
 = The Moon passes right across the line from us to the Sun
-= You stand on the strip that its shadow crosses
+= You stand on the strip that the Moon’s shadow crosses
 - It’s a full moon ~ Then the Moon is on the other side of us, and can’t block the Sun.
 > The dark part of the shadow is only a few hundred kilometers wide. That’s why few people ever see a total one at home.
 @sure every-month shadow
@@ -144,7 +144,7 @@ You’re standing on the Moon, looking back. On Earth it’s a full moon tonight
 @choose red-moon shadow
 ? In a total eclipse of the Moon, it turns a dull red. Where does that light come from?
 = It’s sunlight that has bent through our air
-- It’s heat that the Moon gives off as it cools ~ The Moon is far too cool to glow.
+- It’s heat that the Moon gives off as it cools ~ The Moon is far too cool to glow in light that you can see.
 - It’s light from cities on the night side ~ That’s far too faint to see from here.
 - It’s starlight, once the Sun is out of the way ~ Starlight is much too faint, and it isn’t red.
 > The air scatters the blue away and lets red through. You’re seeing all the sunrises and sunsets on Earth at once.
@@ -155,7 +155,7 @@ An eclipse of the Sun is coming, and most of the Sun will be covered.
 = The shape of the Sun on the ground, through a pinhole, with your back to it
 - Two pairs of dark sunglasses ~ However dark they are, they let through far too much.
 - Eclipse glasses, looking through binoculars ~ Binoculars focus the light and burn right through the film.
-> Never look at the bright Sun itself, on any day. That’s NASA’s rule.
+> NASA’s rule: never look at the bright Sun without a proper solar filter, on any day. The pinhole is for the ground, never for looking through.
 @order month-of-moons phases
 ? Put these in order, starting with the new moon.
 + New moon
@@ -174,7 +174,7 @@ An eclipse of the Sun is coming, and most of the Sun will be covered.
 | January 1 | 5:00 PM
 | June 1 | 7:00 AM, in daylight
 > 31 days × 4 minutes is about 2 hours.
-> By June it comes up with the Sun already in the sky, so you can’t see it. That’s why there are winter stars and summer stars.`,
+> By June it comes up with the Sun already in the sky, so you can’t see it. That’s why winter and summer have different stars.`,
     make: {
       number: [
         sum('star-days', 0, 'days', (r) => ({ from: r.int(80, 95) * 15, d: r.int(1, 13) * 15 }), ({ d }) => d / 4, ({ from, d }, v) => ({
@@ -187,12 +187,12 @@ An eclipse of the Sun is coming, and most of the Sun will be covered.
             why: `4 divides ${fours} of those years. ${skip ? `${skip === 1 ? '1 of them ends' : `${skip} of them end`} in 00 and can’t be divided by 400, so ${v} are left.` : `None of them has to be skipped, so it’s ${v}.`}` }
         }),
         sum('slide', 1, 'days', (r) => ({ n: r.int(4, 90) * 10, j: r.bool() }), ({ n, j }) => n * (j ? 0.0078 : 0.2422), ({ n, j }, v) => ({
-          scene: { text: [j ? 'The old Roman calendar had a leap year every fourth year with no exception, so its year was 365.25 days on average.' : 'Suppose a calendar had 365 days each year, and no leap years.', 'The real year, from spring to spring, is 365.2422 days.'] }, ask: `After ${n} years, by how many days would it be off?`,
+          scene: { text: [j ? 'Julius Caesar’s calendar had a leap year every fourth year with no exception, so its year was 365.25 days on average.' : 'Suppose a calendar had 365 days each year, and no leap years.', 'The real year, from spring to spring, is 365.2422 days.'] }, ask: `After ${n} years, by how many days would it be off?`,
           slips: [[n * (j ? 0.2422 : 0.25), j ? 'It already has leap years. It’s off only by the small bit too much.' : 'The extra bit is 0.2422, a little less than a quarter.'], [n / 4, j ? 'That’s how many leap days it has.' : 'That’s with a quarter of a day a year. The real bit is a little less.']],
           why: `It’s off by ${j ? '365.25 − 365.2422 = 0.0078' : '0.2422'} days each year. Times ${n}, that’s ${v}.${j ? ' By the 1500s the first day of spring had slid from March 23 to March 11, so the rule about 00 was added.' : ''}` })),
       ],
       predict: [['is-leap', (r): Draft => {
-        const y = r.pick([1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400, 1600, 2024, 2026, 2028, 2030, 1996, 2018, 2034, 2044, 2050]), yes = leaps(y) > leaps(y - 1), h = y % 100 === 0
+        const y = r.bool() ? r.pick([1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300, 2400]) : r.bool() ? 4 * r.int(501, 520) : 2 * r.int(1001, 1040), yes = leaps(y) > leaps(y - 1), h = y % 100 === 0
         const no = opt('No', h ? '400 divides it, so it stays a leap year.' : '4 divides it, and it doesn’t end in 00.'), wrong = opt('Yes', h ? '4 divides it, but it ends in 00, and 400 doesn’t divide it.' : '4 doesn’t divide it.')
         return { scene: { text: ['Go by the rule we have today.'] }, ask: `Does the year ${y} have a February 29?`, options: yes ? [good('Yes'), no] : [wrong, good('No')], then: yes ? 'It has 366 days.' : 'It has 365 days.', why: `The rule: 4 divides it, but a year ending in 00 counts only if 400 divides it. That gives 97 leap years in 400, and a year of 365.2425 days on average.` }
       }]],
@@ -221,15 +221,15 @@ You see Orion high in the south at 10 PM in late January.
 ? Put the story of the calendar in order.
 + Years of 365 days slip against the seasons
 + Julius Caesar’s calendar gets a leap year every fourth year
-+ That turns out to be a little too many
++ A leap year every fourth year turns out to be a little too many
 + Three leap years in every 400 are dropped
 > The last fix, from the 1500s, is still the one on your phone. It’ll be off by a day in about 3,300 years.
 @choose summer-sky starday own
-? Why can’t you see Orion on a summer night?
+? Why can’t you see Orion on a June night?
 = It’s up in the daytime then, behind the glare
-- It’s below the horizon day and night, all summer ~ It rises and sets as ever, only at another time of day.
+- It’s below the horizon day and night, all of June ~ It rises and sets as ever, only at another time of day.
 - It has moved farther away from the Earth by then ~ Stars are so far off that our trip around the Sun changes nothing you’d notice.
-- It’s hidden by the haze that summer air has near the ground ~ Haze dims stars low down. It can’t hide the brightest part of the sky for months.
+- It’s hidden by the haze that warm air has near the ground ~ Haze dims stars low down. It can’t hide some of the brightest ones for a whole month.
 > At night you look away from the Sun. Half a year later you’re on the other side of it, so “away” points at other stars.
 @all other-planet starday own
 A made-up planet turns once in 10 hours, and takes only 5 of those turns to go around its star. It turns the same way as it goes around.
@@ -263,7 +263,7 @@ A made-up planet turns once in 10 hours, and takes only 5 of those turns to go a
           why: `${num(FAR[k][1])} ÷ ${num(FAR[k][2])} is about ${num(to(FAR[k][1] / FAR[k][2], 1))} balls, side by side. At ${ball} cm each, that’s ${v} meters.` })),
         sum('back-then', 0, 'years', (r) => { const born = r.int(1950, 1990); return { born, ly: r.int(5, 2026 - born - 4) } }, ({ born, ly }) => 2026 - ly - born, ({ born, ly }, v) => ({
           scene: { text: [`Someone born in ${born} looks up in 2026 at a star ${ly} light-years away.`] }, ask: 'How old were they, in years, when that light left the star? Count by the year alone.', whole: true,
-          slips: [[ly, 'That’s how long the light took.'], [2026 - born, 'That’s how old they are now.'], [2026 - ly - born + 2 * ly, 'Go back in time, not forward.']],
+          slips: [[ly, 'That’s how long the light took.'], [2026 - born, 'That’s how old they were in 2026.'], [2026 - ly - born + 2 * ly, 'Go back in time, not forward.']],
           why: `The light left in ${2026 - ly}, and ${2026 - ly} − ${born} = ${v}.` })),
       ],
     },
