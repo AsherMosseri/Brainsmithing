@@ -93,7 +93,7 @@ A burger chain opens in a country where few people eat beef.
   skill({
     id: 'geo.language', title: 'Families of languages', facts: 'family three uralic english swahili count schooled png own',
     idea: 'Languages have relatives. Spanish, Italian and French all grew out of Latin, as people in different places slowly changed it. Go back further and Latin itself has cousins: English, Russian, Greek, Hindi and Persian all come from one lost language, spoken thousands of years ago. You can still hear it in small words, like three, tres, drei and tri. Borrowed words don’t make a relative. The oldest and plainest words tell you more.',
-    hint: 'Look at small, old words: numbers, mother, water. Fancy ones get borrowed.',
+    hint: 'Look at small, old words: numbers, water, hand. Fancy ones get borrowed.',
     example: `| Language | Three | Branch
 | English | three | Germanic
 | Italian | tre | from Latin
@@ -129,7 +129,7 @@ After 1066, French-speaking nobles ruled England, and English-speaking farmers k
 > They never stopped. Each generation changed it a little, and in time it had turned into Spanish, French, Italian and others. No parent and child ever failed to understand each other.
 @wrong loan-look english swahili own
 ? Which is weak evidence that two languages are related?
-- Their words for “mother”, “two” and “water” are alike. ~ That’s strong. Such words are seldom borrowed.
+- Their words for “three”, “two” and “water” are alike. ~ That’s strong. Such words are seldom borrowed.
 - Their verbs change in the same odd ways. ~ That’s strong too. Grammar is rarely borrowed.
 = Both say something like “pizza” and “computer”.
 - Many sounds differ by the same rule: p in one is f in the other. ~ That’s the strongest kind, as in Latin pater and English father.

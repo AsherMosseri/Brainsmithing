@@ -224,7 +224,7 @@ The 15th Amendment says that no one can be refused a vote because of race. Soon 
           for (;;) {
             const five = r.shuffle(VOTED).slice(0, 5).sort((a, b) => a[0].localeCompare(b[0])), at = r.pick([1910, 1919, 1930, 1940, 1946, 1955]), n = five.filter(([, y]) => y <= at).length
             if (n < 1 || n > 4) continue
-            return { scene: { text: ['The year the law opened voting for the national parliament to women in general. Some were still kept away.'], rows: five.map(([c, y]) => [c, String(y)]) }, ask: `It’s the end of ${at}. In which of these do women have the vote?`, options: five.map(([c, y]) => (y <= at ? good(c) : opt(c, `Not until ${y}.`))), why: 'Rich countries and old democracies weren’t always early. Switzerland took until 1971.' }
+            return { scene: { text: ['The year the law opened voting for the national parliament to women in general. Some were still kept away.'], rows: five.map(([c, y]) => [c, String(y)]) }, ask: `It’s the end of ${at}. In which of these has the law already opened voting to women?`, options: five.map(([c, y]) => (y <= at ? good(c) : opt(c, `Not until ${y}.`))), why: 'Rich countries and old democracies weren’t always early. Switzerland took until 1971.' }
           }
         }],
       ],

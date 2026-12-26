@@ -27,7 +27,7 @@ export const LAND: Unit = { title: 'Land and cities', skills: [
 Richmond, Philadelphia and Trenton each grew up where a river has its first falls or rapids above the sea.
 ? Why there?
 = Ships had to stop and unload, so a town grew
-- The falls gave the best drinking water ~ Any of that river’s water, up or down, was much the same.
+- The falls gave the best drinking water ~ The water a few miles upstream was just as fresh. What changed at the falls was how far a ship could go.
 - Settlers liked the view ~ Three times, on three rivers? Look for something they all needed.
 < Goods changed from ship to wagon there, which takes storehouses, workers and inns. Falling water turned the mills, too.
 > Cities often grow where a load has to change from one kind of transport to another. Look for it: a port, a pass, a railhead.
@@ -137,12 +137,12 @@ On some farms, the family eats most of what it grows. On others, nearly everythi
   }),
   skill({
     id: 'geo.green-revolution', title: 'The Green Revolution', facts: 'borlaug india pingali rice-loss own',
-    idea: 'In the 1960s the world had more and more people, and many feared famine. Plant scientists found a way out by making wheat shorter. Give tall wheat plenty of fertilizer, and its head gets so heavy that it falls over. Short, stiff wheat stays up. With new seeds, fertilizer and watering, wheat harvests in India and Pakistan nearly doubled in five years. It fed a great many people, and it had costs that are still being paid.',
+    idea: 'In the 1960s the world had more and more people, and many feared famine. Plant scientists found a way out by making wheat shorter. Give tall wheat plenty of fertilizer, and its head gets so heavy that it falls over. Short, stiff wheat stays up. With new seeds, fertilizer and watering, wheat harvests in India and Pakistan grew by about two-thirds in five years. It fed a great many people, and it had costs that are still being paid.',
     hint: 'Three things came together: new seeds, fertilizer and water.',
     example: `| World, over about 50 years | Change
 | People | more than doubled
 | Grain harvested | tripled
-| Land under grain | up 30%
+| Land under grain | up only a little
 > Most of the extra food came from more on each field, not from more fields.
 > Without it, by one estimate, another 20 to 25 million hectares would have been farmed, about the size of the United Kingdom.`,
     make: {

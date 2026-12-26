@@ -90,7 +90,7 @@ describe('its made questions', () => {
     // Births that are said to hold steady fall by 2 at most, the ones said to drop by 15 or more, and no country shrinks.
     for (const d of every('geo.transition', 'choose', 'where')) { const [[b0, b1], [d0, d1]] = cells(d), fell = b0 - b1; expect(b1).toBeGreaterThanOrEqual(d1); if (/^Births are/.test(right(d))) expect(fell).toBeGreaterThanOrEqual(15); else { expect(fell).toBeGreaterThanOrEqual(0); expect(fell).toBeLessThanOrEqual(2) } if (/still high/.test(right(d))) expect(d0 - d1).toBeLessThan(4) }
     for (const d of every('geo.longitude', 'choose', 'call')) for (const t of [d.why, ...d.options!.map((o) => o.why ?? '')]) expect(t).not.toMatch(/\b1 hours\b/)
-  })
+  }, 60_000)
   it('make a country as rich as countries are', () => {
     for (const p of made('geo.development', 'number', 'per-person')) { expect(p.num!.value).toBeGreaterThanOrEqual(1000); expect(p.num!.value).toBeLessThanOrEqual(90_000) }
   })

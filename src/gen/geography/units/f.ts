@@ -40,7 +40,7 @@ export const EARTH: Unit = { title: 'Weather, water and rock', skills: [
 - “Pack a coat for Oslo in January” leans on climate. ~ Right. You haven’t seen the forecast, and you still know.
 > One week is one roll of the dice. Climate is how the dice are loaded, and it takes about 30 years to tell.
 @all deserts cells shadow own
-? What can make a place a desert?
+? What can leave a place with so little rain that it’s a desert?
 = It lies where air sinks, near 30° north or south
 = It’s behind a mountain range that takes the rain
 = It’s deep inside a continent, far from any sea
@@ -72,7 +72,7 @@ Quito, in Ecuador, is about 25 km from the equator and about 2,800 meters up.
 = A jacket
 - Heavy winter coats ~ It’s cool, not frozen. It hardly ever freezes there.
 < Evenings are cool all year, and nights go down to about 7°C.
-> 2.8 km × 6.5 is about 18 degrees colder than the coast. That’s one reason many cities in the tropics are up high.`,
+> 2.8 km × 6.5 is about 18°C (33°F) colder than the coast. That’s one reason many cities in the tropics are up high.`,
   }),
   skill({
     id: 'geo.rivers', title: 'Rivers and water', facts: 'basin supply use ogallala paved hundred delta own',

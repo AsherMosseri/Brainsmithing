@@ -69,7 +69,7 @@ A crack is growing in a flat metal panel.
   skill({
     id: 'eng.wear', title: 'Buckling, rust and wear', facts: 'buckle liberty oil chain own',
     idea: 'Things don’t only break by being too weak. Squeeze a long thin post and it bows out and folds, well before its material gives way. That’s buckling, and a post twice as long holds a quarter as much. Rust eats steel where water and air reach it, and faster where wet steel touches copper. And anything that rubs gets worn away. So brace what’s squeezed, keep different metals apart, and keep a film of oil between things that slide.',
-    hint: 'Twice as long holds a quarter as much. Wet metals that touch eat each other. What rubs, wears.',
+    hint: 'Twice as long holds a quarter as much. When two different metals touch in the wet, one eats away faster. What rubs, wears.',
     example: `| A thin post | Holds before it buckles
 | 1 m tall | 800 N
 | 2 m tall | 200 N
