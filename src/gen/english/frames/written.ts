@@ -22,8 +22,9 @@ import { J2 } from './j-building.ts'
 import { J } from './j-combining.ts'
 import { J3 } from './j-weight.ts'
 import { K } from './k-concise.ts'
+import { K2 } from './k-words.ts'
 import type { EnglishSkill } from './kit.ts'
 import { L } from './l-lookalikes.ts'
 import { L2 } from './l-lookalikes-2.ts'
 
-export const WRITTEN: readonly EnglishSkill[] = [...A, ...B, ...B2, ...C, ...C2, ...D, ...D2, ...E, ...E2, ...F, ...F2, ...G, ...G2, ...G3, ...H, ...H2, ...I, ...I2, ...J, ...J2, ...J3, ...K, ...L, ...L2]
+export const WRITTEN: readonly EnglishSkill[] = [...A, ...B, ...B2, ...C, ...C2, ...D, ...D2, ...E, ...E2, ...F, ...F2, ...G, ...G2, ...G3, ...H, ...H2, ...I, ...I2, ...J, ...J2, ...J3, ...K, ...K2, ...L, ...L2]

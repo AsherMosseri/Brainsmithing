@@ -67,4 +67,14 @@ export const FAULTS_2 = {
   'mark-loud': ["Dashes make readers look, and this one can be skipped.", 'j14'],
   'mark-quiet': ["Parentheses say that readers can skip it.", 'j14'],
   'mark-odd': ["What opens an aside has to close it: a dash with a dash, a comma with a comma.", 'j14'],
+  // Words
+  'noun-verb': ["The action is shut up in a noun, and a weak verb has to carry it.", 'k03'],
+  'word-vague': ["Another word says it more exactly.", 'k04'],
+  'word-hint': ["That word hints at a feeling you don’t mean.", 'k05'],
+  'word-near': ["It’s close in meaning, and it isn’t the same.", 'k06'],
+  cliche: ["It’s been said so often that nobody sees it any more.", 'k10'],
+  filler: ["Take it out, and nothing is missing.", 'k10'],
+  jargon: ["It’s office talk that hides a plain idea.", 'k10'],
+  'claim-off': ["That’s stronger or weaker than what you know.", 'k11'],
+  'word-respect': ["It’s less exact, and it says something about people that you may not mean.", 'k12'],
 } as const satisfies Record<string, readonly [why: string, skill: string | null]>
