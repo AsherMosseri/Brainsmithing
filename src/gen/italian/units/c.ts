@@ -6,15 +6,15 @@ import { lesson, say } from '../kit.ts'
 /** To a friend, to a stranger, what it means, and other fair ways to ask a stranger. */
 const POLITE: readonly (readonly [string, string, string, readonly string[]])[] = [
   ['Come stai?', 'Come sta?', 'How are you?', ['come sta Lei', 'Lei come sta']],
-  ['Scusa!', 'Scusi!', 'Excuse me!', ['mi scusi']],
-  ['Come ti chiami?', 'Come si chiama?', 'What’s your name?', ['come si chiama Lei', 'Lei come si chiama']],
-  ['Parli inglese?', 'Parla inglese?', 'Do you speak English?', ['Lei parla inglese', 'parla l’inglese']],
-  ['Dove abiti?', 'Dove abita?', 'Where do you live?', ['dove abita Lei', 'Lei dove abita']],
+  ['Scusa!', 'Scusi!', 'Excuse me!', ['mi scusi', 'scusi Lei']],
+  ['Come ti chiami?', 'Come si chiama?', 'What’s your name?', ['come si chiama Lei', 'Lei come si chiama', 'Lei si chiama come']],
+  ['Parli inglese?', 'Parla inglese?', 'Do you speak English?', ['Lei parla inglese', 'parla l’inglese', 'parla inglese Lei']],
+  ['Dove abiti?', 'Dove abita?', 'Where do you live?', ['dove abita Lei', 'Lei dove abita', 'dov’abita']],
   ['Cosa prendi?', 'Cosa prende?', 'What will you have?', ['che cosa prende', 'che prende', 'Lei cosa prende', 'Lei che cosa prende', 'cosa prende Lei']],
-  ['Hai un minuto?', 'Ha un minuto?', 'Do you have a minute?', ['Lei ha un minuto']],
+  ['Hai un minuto?', 'Ha un minuto?', 'Do you have a minute?', ['Lei ha un minuto', 'avrebbe un minuto']],
   ['E tu?', 'E Lei?', 'And you?', []],
-  ['Vuoi un caffè?', 'Vuole un caffè?', 'Do you want a coffee?', ['Lei vuole un caffè']],
-  ['Aspetta!', 'Aspetti!', 'Wait!', []],
+  ['Vuoi un caffè?', 'Vuole un caffè?', 'Do you want a coffee?', ['Lei vuole un caffè', 'vuole Lei un caffè', 'vorrebbe un caffè']],
+  ['Aspetta!', 'Aspetti!', 'Wait!', ['mi aspetti', 'aspetti Lei']],
 ]
 
 type Gender = 'masculine' | 'feminine'
@@ -59,20 +59,21 @@ const KIN = [['il padre', 'mia madre', 'mio', 'nonno', 'grandfather'], ['la madr
 export const THINGS: Unit = { title: 'People and things', skills: [
   lesson({
     id: 'it.hello', title: 'Hello, please, thanks', facts: 'ciao greetings sera lei polite own',
-    idea: 'Say «ciao» to people you know well, both when you meet and when you leave. With a stranger, say «buongiorno», or «buonasera» later in the day. Italian has two words for you, like «tú» and «usted». «Tu» is for friends and family. «Lei» is for strangers, and its verb is the one you’d use with «usted»: «Come sta?»',
+    idea: 'Say «ciao» to people you know well, when you meet and when you leave. To a stranger, say «buongiorno», or «buonasera» later in the day. Italian has two words for you, like «tú» and «usted». «Tu» is for friends and family, and «Lei» is for strangers: «Come sta?»',
     hint: 'Do you know this person well? «Tu» and «ciao» if so, «Lei» and «buongiorno» if not.',
     example: `| | To a friend | To a stranger
 | How are you? | «Come stai?» | «Come sta?»
 | Excuse me! | «Scusa!» | «Scusi!»
 | And you? | «E tu?» | «E Lei?»
 | Goodbye | «Ciao!» | «Arrivederci!»
+> The verb with «Lei» is the one you’d use with «usted».
 > «Per favore» is please, «grazie» is thanks, and «prego» is you’re welcome.
 > To two people or more it’s «voi», friends or strangers.
 > When «buonasera» starts depends on the place. In Tuscany it can be right after lunch.`,
     make: {
       word: [say('switch', (r) => {
         const [tu, lei, en, also] = r.pick(POLITE)
-        return { scene: { rows: [['It means', en], ['To a friend', `«${tu}»`]] }, ask: 'How would you say it to a stranger?', words: [lei, ...also], near: [[tu, 'That’s for a friend. The stranger is «Lei».'], ...(tu === 'Scusa!' ? [['mi scusa', 'With a stranger it ends in an i.'] as const] : tu === 'Come ti chiami?' ? [['come ti chiama', 'The verb is right. The «ti» turns into «si».'] as const, ['come si chiami', 'The «si» is right. The verb changes too.'] as const] : [])], why: `«${lei}» ${tu === 'E tu?' ? 'It has a capital L in many letters and messages, though not in all.' : tu === 'Scusa!' || tu === 'Aspetta!' ? 'When you ask someone to do something, «Lei» turns the a at the end into an i.' : 'With «Lei» the verb is the one you’d use with «usted» in Spanish.'}` }
+        return { scene: { rows: [['It means', en], ['To a friend', `«${tu}»`]] }, ask: tu === 'E tu?' ? 'How would you ask a stranger?' : 'Change it for one stranger: use «Lei».', words: [lei, ...also], near: [[tu, 'That’s for a friend. The stranger is «Lei».'], ...(tu === 'Scusa!' ? [['mi scusa', 'With a stranger it ends in an i.'] as const] : tu === 'Come ti chiami?' ? [['come ti chiama', 'The verb is right. The «ti» turns into «si».'] as const, ['come si chiami', 'The «si» is right. The verb changes too.'] as const] : [])], why: `«${lei}» ${tu === 'E tu?' ? 'It has a capital L in many letters and messages, though not in all.' : tu === 'Scusa!' || tu === 'Aspetta!' ? 'When you ask someone to do something with an «-are» verb, «Lei» turns the a at the end into an i.' : 'With «Lei» the verb is the one you’d use with «usted» in Spanish.'}` }
       })],
     },
     items: `
@@ -127,7 +128,7 @@ You’re talking with a neighbor of 80 whom you’ve just met.
   }),
   lesson({
     id: 'it.article', title: 'Il, lo, la', facts: 'article own',
-    idea: 'With feminine words it’s «la», as in Spanish: «la casa». With masculine ones it’s usually «il»: «il libro». Look at how the word starts. Before s and a consonant, or before z, gn or ps, «il» turns into «lo»: «lo studente», «lo zaino». Before a vowel, «lo» and «la» both shrink to «l’»: «l’amico», «l’isola».',
+    idea: 'Feminine words take «la», as in Spanish: «la casa». Masculine ones usually take «il»: «il libro». Then look at how the word starts. Before s and a consonant, it’s «lo»: «lo studente». It’s «lo» before z, gn and ps too: «lo zaino». Before a vowel, «lo» and «la» both shrink to «l’»: «l’amico», «l’isola».',
     hint: 'Feminine or masculine? Then look at the first two letters.',
     example: `| The word starts | Masculine | Feminine
 | most letters | «il treno» | «la torre»
@@ -135,12 +136,12 @@ You’re talking with a neighbor of 80 whom you’ve just met.
 | z, gn, ps | «lo zio» | «la zia»
 | a vowel | «l’albero» | «l’ora»
 > Say “il studente” fast, and three consonants pile up. «Lo» makes it easier to say.
-> “A” splits the same way: «un treno», but «uno sport» and «uno zio».
+> “A” is «un»: «un treno», «un amico». Where “the” is «lo», it’s «uno»: «uno sport», «uno zio».
 > The feminine “a” is «una torre», or «un’ora» before a vowel.`,
     make: {
       word: [
-        say('the', (r) => { const [a, w, g, en] = r.pick(THE); return { scene: { rows: [['The word', `«${w}», ${en}`], ['It’s', g]] }, ask: 'Which word for “the” goes in front of it?', words: [a], near: [['il', a === 'lo' ? `Look at how it starts: ${BEGINS(w)}.` : a === 'l’' ? 'It starts with a vowel.' : 'That’s for masculine words.'], ['lo', a === 'l’' ? 'It has to shrink before a vowel.' : a === 'il' ? 'Nothing about how it starts asks for «lo».' : '«Lo» is only for masculine words.'], ['la', a === 'l’' ? 'It has to shrink before a vowel.' : 'That’s for feminine words.'], ['el', 'That’s the Spanish.'], ['i', 'That’s for more than one.'], ['gli', 'That’s for more than one.'], ['le', 'That’s for more than one.']], why: whyThe(a, w, g) } }),
-        say('a-an', (r) => { const [a, w, , en] = r.pick(THE.filter(([, , g]) => g === 'masculine')), uno = a === 'lo'; return { scene: { rows: [['The word', `«${w}», ${en}`], ['It’s', 'masculine']] }, ask: 'Is it «un» or «uno»?', words: [uno ? 'uno' : 'un'], near: [['un', `Look at how it starts: ${BEGINS(w)}.`], ['uno', '«Uno» is only for words that would take «lo» in front of a consonant.'], ['una', 'That’s for feminine words.']], why: uno ? `«Uno ${w}». It starts with ${BEGINS(w)}, the same words that take «lo».` : a === 'l’' ? `«Un ${w}». A masculine word that starts with a vowel has a plain «un».` : `«Un ${w}», as in «il ${w}».` } }),
+        say('the', (r) => { const [a, w, g, en] = r.pick(THE); return { scene: { rows: [['The word', `«${w}», ${en}`], ['It’s', g]] }, ask: 'Which word for “the” goes in front of it?', words: [a, a === 'l’' ? `l’${w}` : `${a} ${w}`], near: [['il', a === 'lo' ? `Look at how it starts: ${BEGINS(w)}.` : a === 'l’' ? 'It starts with a vowel.' : 'That’s for masculine words.'], ['lo', a === 'l’' ? 'It has to shrink before a vowel.' : a === 'il' ? 'Nothing about how it starts asks for «lo».' : '«Lo» is only for masculine words.'], ['la', a === 'l’' ? 'It has to shrink before a vowel.' : 'That’s for feminine words.'], ['el', 'That’s the Spanish.'], ['i', 'That’s for more than one.'], ['gli', 'That’s for more than one.'], ['le', 'That’s for more than one.']], why: whyThe(a, w, g) } }),
+        say('a-an', (r) => { const [a, w, , en] = r.pick(THE.filter(([, , g]) => g === 'masculine')), uno = a === 'lo'; return { scene: { rows: [['The word', `«${w}», ${en}`], ['It’s', 'masculine']] }, ask: 'Is it «un» or «uno»?', words: [uno ? 'uno' : 'un', `${uno ? 'uno' : 'un'} ${w}`], near: [['un', `Look at how it starts: ${BEGINS(w)}.`], ['uno', '«Uno» is only for words that would take «lo» in front of a consonant.'], ['una', 'That’s for feminine words.']], why: uno ? `«Uno ${w}». It starts with ${BEGINS(w)}, the same words that take «lo».` : a === 'l’' ? `«Un ${w}». A masculine word that starts with a vowel has a plain «un».` : `«Un ${w}», as in «il ${w}».` } }),
       ],
     },
     items: `
@@ -151,7 +152,7 @@ In Spanish it’s «el agua», though the word is feminine. In Italian the word 
 - la acqua ~ Two a’s in a row: the first one goes.
 - il acqua ~ It’s feminine, and it starts with a vowel.
 - lo acqua ~ It’s feminine, and it starts with a vowel.
-> «L’acqua». Spanish and Italian both avoid “la a-”, each in its own way.
+> «L’acqua». Before a vowel, «la» loses its a.
 @wrong student article
 ? Which line is off?
 - «lo zucchero», the sugar ~ Right. It starts with a z.
@@ -188,7 +189,7 @@ All of these are masculine.
   }),
   lesson({
     id: 'it.plural', title: 'One and more', facts: 'plural unchanging adjectives own',
-    idea: 'Spanish adds an s. Italian changes the last vowel. O and e turn into i: «libro», «libri», and «notte», «notti». A feminine a turns into e: «casa», «case». The article changes too. «Il» turns into «i», «la» into «le», and «lo» into «gli». An «l’» turns into «gli» or «le».',
+    idea: 'Spanish adds an s. Italian changes the last vowel. O and e turn into i: «libro», «libri», and «notte», «notti». A feminine a turns into e: «casa», «case». The article changes too. «Il» turns into «i», «la» into «le», and «lo» into «gli».',
     hint: 'O and e give i. A feminine a gives e. Then change the article to match.',
     example: `| il gatto nero | «i gatti neri»
 | lo zaino nero | «gli zaini neri»
@@ -197,6 +198,7 @@ All of these are masculine.
 | la notte lunga | «le notti lunghe»
 | la città | «le città»
 > The word that describes changes with it: «nuova», «nuove».
+> «L’» turns into «gli» for masculine words, and into «le» for feminine ones: «le isole».
 > A word that ends in an accent stays as it is. Only its article shows how many.
 > «Lunghe» gets an h so that its g stays hard.`,
     make: {
@@ -260,7 +262,7 @@ A note from the friend you’re staying with: «Piove! Prendi l’ombrello e le 
   }),
   lesson({
     id: 'it.family', title: 'Family, and what’s yours', facts: 'mine kin own',
-    idea: 'Italian says “the my cat”: «il mio gatto», «la mia casa». But one close relative goes without the article: «mia madre», «mio fratello». With two or more, it’s back: «i miei fratelli». «Mio» matches the thing you have, as Spanish «nuestro» does, so it can be «mio», «mia», «miei» or «mie».',
+    idea: 'Italian says “the my cat”: «il mio gatto». One close relative goes without the article: «mio fratello». With two or more, it’s back: «i miei fratelli». The word for “my” matches what you have, as Spanish «nuestro» does. So it can be «mio», «mia», «miei» or «mie».',
     hint: 'One relative: no article. Anything else, or more than one: article.',
     example: `| mi gato | «il mio gatto»
 | mi casa | «la mia casa»
@@ -270,12 +272,13 @@ A note from the friend you’re staying with: «Piove! Prendi l’ombrello e le 
 | mis hermanas | «le mie sorelle»
 > «Fratello» goes with “fraternity”, and «sorella» with “sorority”.
 > «Mamma» and «papà» go either way: «mia mamma», or «la mia mamma».
-> «Loro», their, never changes, and always has its article: «il loro padre».`,
+> «Loro», their, never changes, and always has its article: «il loro padre».
+> For “my house”, people also say «casa mia», with no article.`,
     make: {
       word: [
         say('mine', (r) => {
           const who = r.pick(WHOSE), [w, en, form, kin] = r.pick(HAVE), full = who[form], short = full.split(' ')[1], right = kin ? `${short} ${w}` : `${full} ${w}`
-          return { scene: { rows: [['The word', `«${w}»`], ['It means', en]] }, ask: `How does most of Italy say “${who[0]} ${en}”${who[0] === 'your' ? ', to a friend' : ''}?`, words: [right], near: [[kin ? `${full} ${w}` : `${short} ${w}`, kin ? 'You may hear that in Tuscany with some of these. Most of Italy leaves the article out with one close relative.' : 'This one needs its article in front.'], ...([1, 2, 3, 4] as const).filter((f) => f !== form).flatMap((f): [string, string][] => [[`${who[f]} ${w}`, `It has to match «${w}»: ${form % 2 ? 'masculine' : 'feminine'}, and ${form > 2 ? 'more than one' : 'just one'}.`]])], why: `«${right[0].toUpperCase()}${right.slice(1)}». ${kin ? 'One close relative goes without the article.' : /^(fratelli|sorelle|cugini|nonni)$/.test(w) ? 'They’re family, but there’s more than one, so the article is back.' : 'It isn’t a relative, so the article stays.'}` }
+          return { scene: { rows: [['The word', `«${w}»`], ['It means', en]] }, ask: `How does most of Italy say “${who[0]} ${en}”${who[0] === 'your' ? ', to a friend' : ''}?`, words: [right, ...(kin ? [] : [`${w === 'amici' ? 'gli' : full.split(' ')[0]} ${w} ${short}`]), ...(w === 'casa' ? [`casa ${short}`] : [])], near: [...(w === 'casa' ? [] : [[`${w} ${short}`, kin ? `You may hear that in the South, or when someone’s being spoken to. Most of Italy puts «${short}» in front.` : `That’s for speaking to ${form > 2 ? 'them' : 'one'}. To speak about ${form > 2 ? 'them' : 'one'}, add the article.`] as [string, string]]), [kin ? `${full} ${w}` : `${short} ${w}`, kin ? 'You may hear that in Tuscany with some of these. Most of Italy leaves the article out with one close relative.' : 'This one needs its article in front.'], ...([1, 2, 3, 4] as const).filter((f) => f !== form).flatMap((f): [string, string][] => [[`${who[f]} ${w}`, `It has to match «${w}»: ${form % 2 ? 'masculine' : 'feminine'}, and ${form > 2 ? 'more than one' : 'just one'}.`]])], why: `«${right[0].toUpperCase()}${right.slice(1)}». ${kin ? 'One close relative goes without the article.' : /^(fratelli|sorelle|cugini|nonni)$/.test(w) ? 'They’re family, but there’s more than one, so the article is back.' : w === 'casa' ? `It isn’t a relative, so the article stays. People also say «casa ${short}», with no article.` : 'It isn’t a relative, so the article stays.'}` }
         }),
         say('who', (r) => {
           const [rel, of, my, who, en] = r.pick(KIN), from = of.startsWith('mia') ? `di ${of}` : `di ${of}`

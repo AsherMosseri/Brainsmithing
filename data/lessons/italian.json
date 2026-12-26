@@ -62,6 +62,13 @@
         "https://www.treccani.it/enciclopedia/accentazione-sdrucciola_(La-grammatica-italiana)/"
       ]
     },
+    "bis": {
+      "says": "Bis is what an audience shouts when it wants a piece again. The word is Latin for twice.",
+      "pages": [
+        "https://www.unife.it/letterefilosofia/comunicazione/insegnamenti/fondamenti_regia/materiale-didattico/gergo-teatrale",
+        "https://www.merriam-webster.com/dictionary/bis"
+      ]
+    },
     "endings": {
       "says": "Italian -zione answers Spanish -ción, and -tà answers -dad: informazione, información; università, universidad.",
       "pages": [
@@ -80,6 +87,13 @@
       "pages": [
         "https://www.treccani.it/enciclopedia/fonetica-storica_(Enciclopedia-dell'Italiano)/",
         "https://www.staff.ncl.ac.uk/i.e.mackenzie/consr.htm"
+      ]
+    },
+    "llegar": {
+      "says": "Spanish llegar, to arrive, and Italian piegare, to bend or fold, both come from Latin plicare, to fold.",
+      "pages": [
+        "https://dle.rae.es/llegar",
+        "https://www.treccani.it/vocabolario/piegare/"
       ]
     },
     "s-plus": {
@@ -186,7 +200,7 @@
       ]
     },
     "mine": {
-      "says": "Italian puts the article before a possessive: la mia casa. Nouns for one relative usually go without it, and plural ones take it: mio fratello, i miei fratelli. Loro always has it.",
+      "says": "Italian puts the article before a possessive: la mia casa. Nouns for one relative usually go without it, and plural ones take it: mio fratello, i miei fratelli. Loro always has it. A possessive can follow the noun, for stress, when calling someone, or anywhere in the center and South. A casa mia is set.",
       "pages": [
         "https://www.treccani.it/enciclopedia/aggettivi-e-pronomi-possessivi_(Enciclopedia-dell'Italiano)/"
       ]
@@ -272,9 +286,10 @@
       ]
     },
     "time": {
-      "says": "The hour is told as è l’una or sono le tre, with e for minutes past, meno for minutes to, un quarto, and mezzo or mezza. Hours can be counted to 24: le diciotto.",
+      "says": "The hour is told as è l’una or sono le tre, with e for minutes past, meno for minutes to, un quarto, and mezzo or mezza. Noon and midnight take è too. Hours can be counted to 24: le diciotto.",
       "pages": [
-        "https://www.treccani.it/vocabolario/ora2/"
+        "https://www.treccani.it/vocabolario/ora2/",
+        "https://utexas.pressbooks.pub/le-giornate-italiane/?p=361"
       ]
     },
     "quarter": {
@@ -308,9 +323,10 @@
       ]
     },
     "cover": {
-      "says": "A coperto, a charge for the place at the table, has to be shown clearly before the customer orders.",
+      "says": "A coperto, a charge for the place at the table, has to be shown clearly on the menu before the customer orders. Around Rome, a regional law of 2006 bans a separate charge for it.",
       "pages": [
-        "https://www.altroconsumo.it/vita-privata-famiglia/viaggi-tempo-libero/consigli/conto-ristorante"
+        "https://www.altroconsumo.it/vita-privata-famiglia/viaggi-tempo-libero/consigli/conto-ristorante",
+        "https://www.altroconsumo.it/vita-privata-famiglia/viaggi-tempo-libero/speciali/coperto-al-ristorante"
       ]
     },
     "some": {
@@ -335,6 +351,12 @@
       "says": "Da is from, and also the place of a person: andrò da Paolo, mangerò da Giuseppe.",
       "pages": [
         "https://www.treccani.it/enciclopedia/da-preposizione_(La-grammatica-italiana)/"
+      ]
+    },
+    "countries": {
+      "says": "In goes with a country and a with a city: in Italia, a Roma. A plural country keeps its article, joined to in: negli Stati Uniti.",
+      "pages": [
+        "https://www.uvm.edu/~cmazzoni/3grammatica/grammatica/prepositions.html"
       ]
     },
     "piacere": {

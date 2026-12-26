@@ -2,7 +2,7 @@
 // that are held, then where the beat falls.
 
 import { count, type Unit } from '../../plain/kit.ts'
-import { lesson, say } from '../kit.ts'
+import { lesson, named, say } from '../kit.ts'
 
 const SOUND = { k: 'k, as in “key”', ch: 'ch, as in “church”', g: 'a hard g, as in “go”', j: 'j, as in “jam”', sk: 'sk, as in “sky”', sh: 'sh, as in “shop”' } as const
 type Sound = keyof typeof SOUND
@@ -34,7 +34,7 @@ const NTH = ['', 'first', 'second', 'third', 'fourth']
 export const SOUNDS: Unit = { title: 'How it sounds', skills: [
   lesson({
     id: 'it.c-g', title: 'C, g and sc', facts: 'c-g digraphs own',
-    idea: 'Before a, o and u, c and g are hard, as in Spanish: «casa», «gatto». Before e and i, soft c is the ch of “church”, and soft g is the j of “jam”. An h makes them hard again: «chi» sounds like “key”. An i softens them before a, o and u: «ciao». Sc goes from “sk” to “sh”.',
+    idea: 'C and g have two sounds each. Before a, o and u they’re hard, as in Spanish: «casa», «gatto». Before e and i they’re soft. C is the ch of “church”, and g is the j of “jam”. An h keeps them hard: «chi» sounds like “key”. An i softens them: «ciao».',
     hint: 'Look at the letter after it. E and i make it soft, and an h keeps it hard.',
     example: `| Written | Said like | Word
 | ca, co, cu | k | «amica»
@@ -43,16 +43,16 @@ export const SOUNDS: Unit = { title: 'How it sounds', skills: [
 | cia, cio | ch in church | «ciao»
 | sche, schi | sk | «maschera»
 | sce, sci | sh | «pesce»
-> Spanish has the first two rows already. Only the sound of the second is new.
 > «Ch» fools everyone at first. In Italian it’s a k.
-> G follows along: «gelato» is soft, and «spaghetti» is hard.`,
+> G follows along: «gelato» is soft, and «spaghetti» is hard.
+> So does sc. It’s “sk” in «scuola», and “sh” in «pesce».`,
     make: {
       word: [
         say('gap', (r) => {
           const [sound, key, rest, en] = r.pick(FIRST), soft = /^[ei]/.test(rest), hard = HARD.includes(sound), base = key.startsWith('sc') ? 'sc' : key[0]
-          const near: [string, string][] = [[base, soft ? 'With an e or an i after it, that alone would be soft.' : 'With an a, o or u after it, that alone would be hard.'], [`${base}h`, hard ? 'The h is only needed before e and i.' : 'An h would make it hard.'], [`${base}i`, soft ? 'An e or an i is there already, and it’s enough to soften the sound.' : 'An i would make it soft.'], ...(hard ? [['k', 'K is only in words from other languages. Italian spells this sound another way.']] as [string, string][] : [])]
+          const near: [string, string][] = [[base, soft ? 'With an e or an i after it, that alone would be soft.' : 'With an a, o or u after it, that alone would be hard.'], [`${base}h`, hard ? 'The h is only needed before e and i.' : 'An h would make it hard.'], [`${base}i`, soft ? 'An e or an i is there already, and it’s enough to soften the sound.' : 'An i would make it soft.'], ...(hard ? [['k', 'K is only in words from other languages. Italian spells this sound another way.'], ...(rest.startsWith('uo') ? [['q', 'Some words do have a q there, like «quando». This one has a c.']] : [])] as [string, string][] : [])]
           return {
-            scene: { rows: [['It means', en], ['First sound', SOUND[sound]], ['Then comes', `«-${rest}»`]] }, ask: 'Which letters spell the first sound? Type one, two or three.', words: [key], near,
+            scene: { rows: [['It means', en], ['First sound', SOUND[sound]], ['Then comes', `«-${rest}»`]] }, ask: 'Which letters spell the first sound? Type one, two or three.', words: [key, `${key}${rest}`], near,
             why: `«${key}${rest}». ${hard ? (soft ? `Before ${rest[0]} the sound would go soft, so an h keeps it hard.` : `Before ${rest[0]} it’s hard with no help.`) : soft ? `Before ${rest[0]} it goes soft with no help.` : `Before ${rest[0]} it needs an i to go soft.`}`,
             look: 'Is the next letter an e or an i? Then ask whether the sound is hard or soft.',
           }
@@ -109,7 +109,7 @@ At a café in Rome, a visitor orders toasted bread with tomato. It’s on the me
   }),
   lesson({
     id: 'it.gn-gli', title: 'Gn and gli', facts: 'digraphs long-sounds lj own',
-    idea: 'Two sounds you know from Spanish are spelled in a new way. The ñ of «montaña» is gn: «montagna». Then there’s gli, close to the “lli” of “million”. It often stands where Spanish has a j or an ll. «Ajo» is «aglio», and «medalla» is «medaglia». Before other letters gl is plain g and l: «inglese».',
+    idea: 'Two sounds get a spelling of their own. The ñ of «montaña» is gn: «montagna». The other one is gli, close to the “lli” of “million”: «famiglia». It often stands where Spanish has a j or an ll. So «ajo» is «aglio», and «medalla» is «medaglia».',
     hint: 'Read gn as ñ. Where Italian has gli, try a Spanish j or ll.',
     example: `| Spanish | Italian | English
 | montaña | «montagna» | mountain
@@ -119,11 +119,12 @@ At a café in Rome, a visitor orders toasted bread with tomato. It’s on the me
 | medalla | «medaglia» | medal
 > You don’t hear a g in any of them.
 > «Hoja» has two changes: j to gli, and a silent h to f. There’s a lesson on that h soon.
-> Now and then an ñ turned into two n’s: «año» is «anno».`,
+> In a few words Italian has two n’s where Spanish has ñ: «año» is «anno».
+> Before other letters, gl is a plain g and l: «inglese».`,
     make: {
       word: [
-        say('n-tilde', (r) => { const [es, it, en] = r.pick(TILDE); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian? Only the ñ changes.', words: [it], near: [[es, 'That’s the Spanish. Italian has no ñ.'], [es.replace('ñ', 'n'), 'That’s a plain n. The sound of ñ takes two letters.'], [es.replace('ñ', 'ni'), 'It sounds close. Italian spells it with a g.'], [es.replace('ñ', 'nn'), 'That happens in a few words, like «anno». Here it’s the usual spelling.']], why: `«${it}». It sounds like the Spanish. Italian writes the ñ as gn.` } }),
-        say('jota', (r) => { const [es, it, en] = r.pick(JOTA), h = es.startsWith('h'); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: `What is it in Italian? ${es.includes('j') ? 'The j' : 'The ll'} turns into gli${h ? ', and the h into f' : ''}.`, words: [it], near: [[es, 'That’s the Spanish.'], [it.replace('gli', 'li'), 'Nearly. A g goes in front of the l.'], [it.replace('gli', 'gl'), 'The i is part of the spelling: gli.'], ...(h ? [[it.replace('f', 'h'), 'The h turned into something too.']] as [string, string][] : [])], why: `«${it}». The gli is one sound, close to the “lli” of “million”.` } }),
+        say('n-tilde', (r) => { const [es, it, en] = r.pick(TILDE); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian? Only the ñ changes.', words: named(it), near: [[es, 'That’s the Spanish. Italian has no ñ.'], [es.replace('ñ', 'n'), 'That’s a plain n. The sound of ñ takes two letters.'], [es.replace('ñ', 'ni'), 'It sounds close. Italian spells it with a g.'], [es.replace('ñ', 'nn'), 'That happens in a few words, like «anno». Here it’s the usual spelling.']], why: `«${it}». It sounds like the Spanish. Italian writes the ñ as gn.` } }),
+        say('jota', (r) => { const [es, it, en] = r.pick(JOTA), h = es.startsWith('h'); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: `What is it in Italian? ${es.includes('j') ? 'The j' : 'The ll'} turns into gli${h ? ', and the h into f' : ''}.`, words: named(it), near: [[es, 'That’s the Spanish.'], [it.replace('gli', 'li'), 'Nearly. A g goes in front of the l.'], [it.replace('gli', 'gl'), 'The i is part of the spelling: gli.'], ...(h ? [[it.replace('f', 'h'), 'The h turned into something too.']] as [string, string][] : [])], why: `«${it}». The gli is one sound, close to the “lli” of “million”.` } }),
       ],
     },
     items: `
@@ -131,6 +132,8 @@ At a café in Rome, a visitor orders toasted bread with tomato. It’s on the me
 Spanish «sueño» is a dream. Italian has an o in place of the ue, and its own spelling for the ñ.
 ? What’s a dream in Italian?
 = sogno
+& un sogno
+& il sogno
 - suegno ~ The ñ is right. The ue turns into a plain o.
 - sonno ~ That’s a word too, and it means sleep. A dream has the ñ sound.
 > «Sogno». And «sonno» is sleep. Spanish has «sueño» for both.
@@ -164,7 +167,7 @@ You know Spanish, and no Italian yet. In a café you see a door with «bagno» o
   }),
   lesson({
     id: 'it.double', title: 'Double letters', facts: 'doubles ct own',
-    idea: 'A double letter is held longer, and it can make another word. «Nono» is ninth. «Nonno» is grandfather. Stop on the sound for a moment, then go on: “non-no”. Spanish does this with r alone, in «caro» and «carro». Where Spanish has ct, Italian often has tt: «perfecto» is «perfetto».',
+    idea: 'A double letter is held longer. It can make another word: «nono» is ninth, and «nonno» is grandfather. Stop on the sound for a moment, then go on: “non-no”. Spanish does this with r alone, in «caro» and «carro». And where Spanish has ct, Italian often has tt: «perfecto» is «perfetto».',
     hint: 'Two letters, a longer sound. And look for a tt where Spanish has ct.',
     example: `| sete, thirst | «sette», seven
 | pala, a shovel | «palla», a ball
@@ -174,7 +177,7 @@ You know Spanish, and no Italian yet. In a café you see a door with «bagno» o
 > English does it between words. Say “hot tea”, and listen to the t.
 > If you don’t hold it, people often still understand you from the rest of the sentence.`,
     make: {
-      word: [say('ct', (r) => { const [es, it, en] = r.pick(CT); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian?', words: [it], near: [[es, 'That’s the Spanish. Italian doesn’t put a c before a t.'], [it.replace('tt', 't'), 'The c is gone, but the t is held to make up for it.']], why: `«${it}». The c gave way to the t, so there are two of them.` } })],
+      word: [say('ct', (r) => { const [es, it, en] = r.pick(CT); return { scene: { rows: [['Spanish', `«${es}»`], ['English', en]] }, ask: 'What is it in Italian?', words: /^(perfetto|diretto|corretto|attivo|intatto)$/.test(it) ? [it] : named(it), near: [[es, 'That’s the Spanish. Italian doesn’t put a c before a t.'], [it.replace('tt', 't'), 'The c is gone, but the t is held to make up for it.']], why: `«${it}». The c gave way to the t, so there are two of them.` } })],
     },
     items: `
 @predict seven own
@@ -197,6 +200,8 @@ A sign in a supermarket says «cassa».
 «Nono» is ninth, as in the ninth floor.
 ? Type the word for grandfather. It differs by one letter.
 = nonno
+& il nonno
+& un nonno
 - nono ~ That’s still ninth. Hold the second n.
 - nonna ~ That’s a grandmother.
 > «Nonno», “non-no”. And a grandmother is «nonna».
@@ -223,8 +228,8 @@ Take one letter away from a double one.
 > It’s the other way around. «Casa» is home.`,
   }),
   lesson({
-    id: 'it.stress', title: 'Where the beat falls', facts: 'accents stress ancora own',
-    idea: 'Most words lean on the next-to-last syllable, as in Spanish: «amico», «lavoro». Some lean earlier: «telefono», «zucchero». Spanish would mark that with an accent. Italian almost never does. It writes one only when the beat is on the last vowel: «città», «caffè», «lunedì». For the other words, you learn the beat by hearing them.',
+    id: 'it.stress', title: 'Where the beat falls', facts: 'accents stress ancora bis own',
+    idea: 'Most words lean on the next-to-last syllable, as in Spanish: «amico». Some lean earlier: «telefono». Spanish would mark that with an accent. Italian almost never does. It writes one when the beat is on the last vowel: «città», «caffè», «lunedì». For the other words, you learn the beat by hearing them.',
     hint: 'An accent is written on the last vowel, and only when that vowel is the loud one.',
     example: `| Spanish | Italian | The beat
 | teléfono | «telefono» | te-LE-fo-no
@@ -271,20 +276,20 @@ Take the accent away.
 - «caffè», coffee ~ Without its accent it’s only a slip.
 > Spanish has the same trick with «sí» and «si», and with «té» and «te».
 @sure no-mark accents
-? If a word of three syllables has no accent mark, its beat isn’t on the last one.
+? If an Italian word of three syllables ends in a vowel with no accent mark, its beat isn’t on the last one.
 = true
-> A beat at the very end has to be written, as in «lunedì». So a bare word tells you something too: the beat is earlier.
+> A beat at the very end has to be written, as in «lunedì». So a bare vowel at the end tells you something too: the beat is earlier.
 @sure lean stress
 ? Italian writes an accent wherever Spanish would.
 = false
 > Spanish writes «música». Italian writes «musica» and leaves the beat for you to know. It marks only the last vowel.
-@predict encore ancora
+@predict encore ancora bis
 A band has played its last song. People in the crowd call out “an-CO-ra!”
 ? What do they want?
 = One more song
 - Their money back ~ Nobody is unhappy here.
 - An anchor ~ That’s written the same, and the beat is on the front: “AN-co-ra”.
 < The band comes back and plays another.
-> “An-CO-ra” is again, or still. “AN-co-ra” is an anchor. Both are written «ancora», and the sentence tells you which.`,
+> “An-CO-ra” is again, or still. “AN-co-ra” is an anchor. Both are written «ancora», and the sentence tells you which. At a concert you’ll also hear «Bis!», Latin for “twice”.`,
   }),
 ] }

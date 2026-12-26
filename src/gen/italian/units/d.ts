@@ -34,7 +34,7 @@ const BE_HAVE: readonly (readonly [string, string, 'essere' | 'avere'])[] = [
 const REGULAR: readonly (readonly [Verb, string, string])[] = [['parlare', 'to speak', ''], ['lavorare', 'to work', ''], ['abitare', 'to live somewhere', ''], ['ascoltare', 'to listen', ''], ['prendere', 'to take', ''], ['scrivere', 'to write', ''], ['vedere', 'to see', ''], ['leggere', 'to read', ''], ['dormire', 'to sleep', ''], ['partire', 'to leave', ''], ['aprire', 'to open', ''], ['capire', 'to understand', ', with «-isc-»'], ['finire', 'to finish', ', with «-isc-»'], ['preferire', 'to prefer', ', with «-isc-»']]
 const ODD: readonly (readonly [Verb, string, string])[] = [['andare', 'a scuola', 'to go to school'], ['andare', 'al cinema', 'to go to the movies'], ['fare', 'colazione', 'to have breakfast'], ['fare', 'una foto', 'to take a picture'], ['fare', 'una domanda', 'to ask a question'], ['venire', 'dalla Spagna', 'to come from Spain'], ['venire', 'alla festa', 'to come to the party']]
 const WANT: readonly (readonly [Verb, string, string])[] = [['volere', 'un gelato', 'to want an ice cream'], ['volere', 'dormire', 'to want to sleep'], ['potere', 'entrare', 'can go in, or may'], ['potere', 'aspettare', 'can wait'], ['dovere', 'studiare', 'to have to study'], ['dovere', 'partire', 'to have to leave'], ['sapere', 'nuotare', 'to know how to swim'], ['sapere', 'cucinare', 'to know how to cook']]
-const KNOW: readonly (readonly [string, string, 'so' | 'conosco'])[] = [['Non ___ dove abita.', 'where someone lives', 'so'], ['Non ___ che ore sono.', 'what time it is', 'so'], ['___ suonare la chitarra.', 'how to play the guitar', 'so'], ['___ che il museo è chiuso.', 'that the museum is closed', 'so'], ['___ bene tua sorella.', 'your sister', 'conosco'], ['___ un buon ristorante.', 'a good restaurant', 'conosco'], ['Non ___ Napoli.', 'Naples', 'conosco'], ['___ questa canzone.', 'this song', 'conosco'], ['Non ___ nessuno qui.', 'anyone here', 'conosco']]
+const KNOW: readonly (readonly [string, string, 'so' | 'conosco'])[] = [['Non ___ dove abita.', 'where someone lives', 'so'], ['Non ___ che ore sono.', 'what time it is', 'so'], ['___ suonare la chitarra.', 'how to play the guitar', 'so'], ['___ che il museo è chiuso.', 'that the museum is closed', 'so'], ['___ bene tua sorella.', 'your sister', 'conosco'], ['___ un buon ristorante.', 'a good restaurant', 'conosco'], ['Non ___ Napoli.', 'Naples', 'conosco'], ['___ questo quartiere.', 'this neighborhood', 'conosco'], ['Non ___ nessuno qui.', 'anyone here', 'conosco']]
 
 const WHO_IS = [['io', 0], ['tu', 1], ['noi', 3], ['voi', 4], ['loro', 5]] as const
 
@@ -56,7 +56,7 @@ export const VERBS: Unit = { title: 'Verbs for every day', skills: [
     make: {
       word: [say('which', (r) => {
         const [who, whoEn, i] = people(r), [rest, en, v] = r.pick(BE_HAVE), key = V[v][i], wrong: Verb = v === 'essere' ? 'avere' : 'essere'
-        return { scene: { rows: [['Who', `«${who}», ${whoEn}`], ['Sentence', `«___ ${rest}»`], ['It means', en]] }, ask: 'Which form of «essere» or «avere» goes in the gap?', words: [key], near: [[V[wrong][i], v === 'avere' ? 'The person is right. But Spanish says this with «tener», and Italian with «avere».' : 'The person is right. But Spanish says this with «ser» or «estar», and Italian with «essere».'], [V.stare[i], v === 'essere' ? 'That’s «stare», which is mostly for how you’re doing. Here it’s «essere».' : 'That’s «stare», which is mostly for how you’re doing. Here it’s «avere».'], ...others(v, i)], why: `«${said(who, key)} ${rest}». ${v === 'avere' ? 'Spanish says it with «tener», and Italian with «avere».' : 'Whether Spanish has «ser» or «estar», Italian has «essere».'}` }
+        return { scene: { rows: [['Who', `«${who}», ${whoEn}`], ['Sentence', `«___ ${rest}»`], ['It means', en]] }, ask: 'Which form of «essere» or «avere» goes in the gap?', words: [key, `${who} ${key}`], near: [[V[wrong][i], v === 'avere' ? 'The person is right. But Spanish says this with «tener», and Italian with «avere».' : 'The person is right. But Spanish says this with «ser» or «estar», and Italian with «essere».'], [V.stare[i], v === 'essere' ? 'That’s «stare», which is mostly for how you’re doing. Here it’s «essere».' : 'That’s «stare», which is mostly for how you’re doing. Here it’s «avere».'], ...others(v, i)], why: `«${said(who, key)} ${rest}». ${v === 'avere' ? 'Spanish says it with «tener», and Italian with «avere».' : 'Whether Spanish has «ser» or «estar», Italian has «essere».'}` }
       })],
     },
     items: `
@@ -64,6 +64,7 @@ export const VERBS: Unit = { title: 'Verbs for every day', skills: [
 Spanish says «Hay dos gatos en el jardín». In Italian, “there is” and “there are” aren’t the same.
 ? What goes in the gap? «___ due gatti in giardino.»
 = ci sono
+& vi sono
 - c’è ~ That’s for one thing. There are two cats.
 - hanno ~ That’s “they have”. Spanish «hay» comes from «haber», and Italian goes with «essere».
 - sono ~ Nearly. There’s a little word in front.
@@ -95,8 +96,8 @@ You’ve just met someone at a party in Turin, and the first question is «Quant
   }),
   lesson({
     id: 'it.regular', title: 'Parlo, prendo, dormo', facts: 'isc own',
-    idea: 'There are three families, as in Spanish: «-are», «-ere» and «-ire». In all three, I is «-o», you is «-i», and we is «-iamo». Some «-ire» verbs put «-isc-» before the ending: «capisco», I understand. They don’t do it with «noi» and «voi». The ending says who, so «io» and «tu» can stay out.',
-    hint: '«-o» is I, «-i» is you, «-iamo» is we. Then look at the family for the rest.',
+    idea: 'There are three families, as in Spanish: «-are», «-ere» and «-ire». In all three, the form for I ends in «-o», for you in «-i», and for we in «-iamo». Some «-ire» verbs put «-isc-» before the ending: «capisco», I understand. With «noi» and «voi» they don’t.',
+    hint: 'For I it’s «-o», for you «-i», and for we «-iamo». Then look at the family for the rest.',
     example: `| Who | parlare | prendere
 | io | «parlo» | «prendo»
 | tu | «parli» | «prendi»
@@ -104,6 +105,7 @@ You’ve just met someone at a party in Turin, and the first question is «Quant
 | noi | «parliamo» | «prendiamo»
 | voi | «parlate» | «prendete»
 | loro | «parlano» | «prendono»
+> The ending says who, so «io» and «tu» can stay out.
 > «Dormire» goes like «prendere», except that voi is «dormite».
 > With «-isc-»: «capisco, capisci, capisce, capiamo, capite, capiscono».
 > For they, the beat stays early: “PAR-la-no”, “PREN-do-no”.`,
@@ -116,10 +118,11 @@ You’ve just met someone at a party in Turin, and the first question is «Quant
     items: `
 @word understand isc own
 The verb is «capire», to understand, one of those with «-isc-». You’re asking a friend.
-? “Do you understand?” is one word in Italian. Type it.
+? “Do you understand?” is one word in Italian. Type it in the present.
 = capisci
 & tu capisci
 - capisce ~ That’s for «Lei», a stranger. English borrowed it as “capeesh”.
+- capito ~ You’ll hear that a lot. It’s “Got it?”, short for «Hai capito?», and it’s the past.
 - capi ~ The ending is right. This verb puts «-isc-» in front of it.
 - capisco ~ That’s “I understand”, which would be the answer.
 > «Capisci?» There’s no word for “do”, and no «tu» needed.
@@ -171,7 +174,7 @@ A note on a neighbor’s door: «I ragazzi dormono».
 > «Venire»: «vengo, vieni, viene, veniamo, venite, vengono».
 > «Fare» turns up where English has take, have or ask: «fare una foto», «fare colazione», «fare una domanda».`,
     make: {
-      word: [say('form', (r) => { const [v, rest, en] = r.pick(ODD), [who, whoEn, i] = people(r), key = V[v][i]; return { scene: { rows: [['Who', `«${who}», ${whoEn}`], ['Sentence', `«___ ${rest}»`], ['It means', en]] }, ask: `Which form of «${v}» goes in the gap?`, words: [key], near: [...others(v, i), ...(v === 'andare' ? [[`${['ando', 'andi', 'anda', '', '', 'andano'][i]}`, 'That would be right for a regular verb. This one has another root here.'] as [string, string]] : v === 'fare' ? [[`${['fo', '', '', 'famo', 'facete', 'faccono'][i]}`, 'That would be too regular, or too local. It’s an odd verb.'] as [string, string]] : [[`${['veno', 'veni', 'vene', '', '', 'venono'][i]}`, 'The ending is right. The middle changes, as in Spanish.'] as [string, string]])].filter((x): x is [string, string] => x[0] !== ''), why: `«${said(who, key)} ${rest}». ${v === 'andare' ? (i === 3 || i === 4 ? 'With «noi» and «voi» the «and-» is back.' : 'The root is «va-» here, as in Spanish.') : v === 'fare' ? 'It goes back to Latin «facere», and with «io» and «noi» you can still see the c.' : i === 0 || i === 5 ? 'It has a g, like «vengo» in Spanish.' : 'It’s close to Spanish «venir».'}` } })],
+      word: [say('form', (r) => { const [v, rest, en] = r.pick(ODD), [who, whoEn, i] = people(r), key = V[v][i]; return { scene: { rows: [['Who', `«${who}», ${whoEn}`], ['Sentence', `«___ ${rest}»`], ['It means', en]] }, ask: `Which form of «${v}» goes in the gap?`, words: [key, `${who} ${key}`], near: [...others(v, i), ...(v === 'andare' ? [[`${['ando', 'andi', 'anda', '', '', 'andano'][i]}`, 'That would be right for a regular verb. This one has another root here.'] as [string, string]] : v === 'fare' ? [[`${['fo', '', '', 'famo', 'facete', 'faccono'][i]}`, 'That would be too regular, or too local. It’s an odd verb.'] as [string, string]] : [[`${['veno', 'veni', 'vene', '', '', 'venono'][i]}`, 'The ending is right. The middle changes, as in Spanish.'] as [string, string]])].filter((x): x is [string, string] => x[0] !== ''), why: `«${said(who, key)} ${rest}». ${v === 'andare' ? (i === 3 || i === 4 ? 'With «noi» and «voi» the «and-» is back.' : 'The root is «va-» here, as in Spanish.') : v === 'fare' ? 'It goes back to Latin «facere», and with «io» and «noi» you can still see the c.' : i === 0 || i === 5 ? 'It has a g, like «vengo» in Spanish.' : 'It’s close to Spanish «venir».'}` } })],
     },
     items: `
 @word coming coming own
@@ -179,10 +182,14 @@ Dinner’s ready, and somebody calls you from the kitchen. Spanish would have «
 ? Type one Italian word for “Coming!”
 = vengo
 & arrivo
+& eccomi
 & vengo subito
 & arrivo subito
+& sto arrivando
+& eccomi qua
 - vado ~ That’s “I’m off”, away from the person who called. They’d wonder where you were going.
 - voy ~ That’s the Spanish.
+- subito ~ That’s “right away”, and people do answer so. Here, say that you’re coming.
 - venendo ~ Nearly. Italian just says “I come”.
 > «Vengo!» or «Arrivo!» Like English, Italian comes toward the one who’s calling.
 @sure plan own
@@ -234,7 +241,7 @@ On the phone, a friend says: «Domani vengo a casa tua».
 > «Voglio» can sound blunt in a store. «Vorrei», I’d like, is kinder.`,
     make: {
       word: [
-        say('form', (r) => { const [v, rest, en] = r.pick(WANT), [who, whoEn, i] = people(r), key = V[v][i]; return { scene: { rows: [['Who', `«${who}», ${whoEn}`], ['Sentence', `«___ ${rest}»`], ['It means', en]] }, ask: `Which form of «${v}» goes in the gap?`, words: [key, ...(v === 'dovere' && i === 0 ? ['debbo'] : v === 'dovere' && i === 5 ? ['debbono'] : [])], near: [...others(v, i), [v, 'That’s the whole verb. It has to change.']], why: `«${said(who, key)} ${rest}». ${/are$|ire$/.test(rest) ? 'The second verb stays whole, with nothing in between.' : 'What’s wanted can be a thing too.'}` } }),
+        say('form', (r) => { const [v, rest, en] = r.pick(WANT), [who, whoEn, i] = people(r), key = V[v][i]; return { scene: { rows: [['Who', `«${who}», ${whoEn}`], ['Sentence', `«___ ${rest}»`], ['It means', en]] }, ask: `Which form of «${v}» goes in the gap?`, words: [key, `${who} ${key}`, ...(v === 'dovere' && i === 0 ? ['debbo'] : v === 'dovere' && i === 5 ? ['debbono'] : [])], near: [...others(v, i), [v, 'That’s the whole verb. It has to change.']], why: `«${said(who, key)} ${rest}». ${/are$|ire$/.test(rest) ? 'The second verb stays whole, with nothing in between.' : 'What’s wanted can be a thing too.'}` } }),
         say('know', (r) => { const [line, en, key] = r.pick(KNOW), fact = key === 'so'; return { scene: { text: [`«${line}»`], rows: [['What’s known', en]] }, ask: 'You’re talking about yourself. Is it «so» or «conosco»?', words: [key], near: [[fact ? 'conosco' : 'so', fact ? 'That’s for people and places, and things you’ve met. This is a fact or a skill.' : 'That’s for facts and skills. This is somebody or something you’ve met.'], ['sé', 'That’s the Spanish.']], why: fact ? `«${line.replace('___', line.startsWith('___') ? 'So' : 'so')}» A fact or a skill, so «sapere», as with «saber».` : `«${line.replace('___', line.startsWith('___') ? 'Conosco' : 'conosco')}» It’s a person, a place or a thing you’ve met, so «conoscere», as with «conocer».` } }),
       ],
     },

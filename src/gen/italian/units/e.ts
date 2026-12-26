@@ -2,7 +2,7 @@
 // and the way to the station.
 
 import { count, type Unit } from '../../plain/kit.ts'
-import { lesson, say } from '../kit.ts'
+import { lesson, say, timed } from '../kit.ts'
 
 /** The question with its gap, the answer, the English, the word, and others that fit as well. */
 const ASK: readonly (readonly [string, string, string, string, readonly string[]])[] = [
@@ -30,7 +30,8 @@ const clock = (h: number, m: number): string => `${h}:${String(m).padStart(2, '0
 const DAYS = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica']
 const WHEN = [['Domani è', 1, 'tomorrow is'], ['Ieri era', -1, 'yesterday was'], ['Dopodomani è', 2, 'the day after tomorrow is']] as const
 
-const BAR = [['caffè', 'caffè', 'm'], ['cappuccino', 'cappuccini', 'm'], ['cornetto', 'cornetti', 'm'], ['tè', 'tè', 'm'], ['panino', 'panini', 'm'], ['spremuta', 'spremute', 'f'], ['pizzetta', 'pizzette', 'f']] as const
+/** One, more, its gender, and the least and most it costs here, in tens of cents. */
+const BAR = [['caffè', 'caffè', 'm', 11, 15], ['cappuccino', 'cappuccini', 'm', 15, 19], ['cornetto', 'cornetti', 'm', 13, 17], ['tè', 'tè', 'm', 18, 25], ['panino', 'panini', 'm', 35, 50], ['spremuta', 'spremute', 'f', 30, 40], ['pizzetta', 'pizzette', 'f', 25, 35]] as const
 const DISHES = [['Spaghetti al pomodoro', 8], ['Pizza margherita', 7], ['Risotto ai funghi', 11], ['Pollo con patate', 12], ['Lasagne', 10], ['Insalata mista', 5]] as const
 const euro = (cents: number): string => `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')} €`
 const HOW_MANY = ['', '', 'due', 'tre', 'quattro']
@@ -57,7 +58,7 @@ const TURNS = [['gira a destra', 1], ['gira a sinistra', 3], ['vai dritto', 0], 
 export const OUT: Unit = { title: 'Out and about', skills: [
   lesson({
     id: 'it.ask', title: 'Asking', facts: 'yes-no what why own',
-    idea: 'To ask a yes-or-no question, you keep the words of the plain sentence. Only the voice changes, and the mark at the end. The question words look a lot like Spanish: «dove», «quando», «come», «quanto». Two of them can trip you. «Chi» is who, and «che» is what. And «perché» is both why and because.',
+    idea: 'To ask a yes-or-no question, keep the words as they are. Only the voice changes, and the mark at the end. The question words look a lot like Spanish: «dove», «quando», «come», «quanto». Two of them can trip you: «chi» is who, and «che» is what. «Perché» is both why and because.',
     hint: 'Say the Spanish question word, and look for the Italian one that sounds like it. «Chi» is a person.',
     example: `| Spanish | Italian | English
 | quién | «chi» | who
@@ -116,7 +117,7 @@ Four questions, each with its answer.
   }),
   lesson({
     id: 'it.clock', title: 'Numbers, time and days', facts: 'numbers time quarter one habit accents own',
-    idea: 'Hours are plural, as in Spanish: «sono le tre». Only one o’clock is «è l’una». Minutes go on with «e»: «le tre e venti». Before the hour, take them off with «meno»: «le quattro meno dieci». Half past is «e mezza» or «e mezzo». Trains and stores count to 24, so «le diciotto» is six in the evening.',
+    idea: 'Hours are plural, as in Spanish: «sono le tre». One o’clock is «è l’una». Add minutes with «e»: «le tre e venti». Take them off the next hour with «meno»: «le quattro meno dieci».',
     hint: '«E» adds minutes, and «meno» takes them away. Past twelve, take twelve off.',
     example: `| 3:15 | «le tre e un quarto»
 | 3:30 | «le tre e mezza»
@@ -125,6 +126,9 @@ Four questions, each with its answer.
 | 21 | «ventuno»
 | 28 | «ventotto»
 | 33 | «trentatré»
+> Half past is «e mezza» or «e mezzo».
+> Noon is «è mezzogiorno», and midnight is «è mezzanotte».
+> Trains and stores count to 24, so «le diciotto» is six in the evening.
 > «Venti» and the other tens drop their last vowel before «uno» and «otto».
 > The week is «lunedì», «martedì», «mercoledì», «giovedì», «venerdì», «sabato», «domenica». It starts on Monday.`,
     make: {
@@ -134,15 +138,15 @@ Four questions, each with its answer.
           const h = r.int(1, 12), m = r.pick([5, 10, 15, 20, 25, 30, 40, 45, 50, 55]), less = m > 30, name = less ? (h % 12) + 1 : h, off = less ? 60 - m : m
           const part = ` ${less ? 'meno' : 'e'} ${off === 15 ? 'un quarto' : off === 30 ? 'mezza' : numeral(off)}`, t = clock(h, m), alt = clock(name, off), lower = clock(h === 1 ? 12 : h - 1, 60 - off)
           const near: [string, string][] = less ? [[alt, '«Meno» takes minutes away from the hour.'], [clock(name, m), 'The minutes are right. It’s the hour before that one.']] : [[lower, '«E» adds minutes to the hour.']]
-          return { scene: { text: [`«${name === 1 ? 'È' : 'Sono'} ${hours(name)}${part}.»`] }, ask: 'What time is it? Type it like 4:05.', words: [t, ...typedTime(t)], near: near.flatMap(([x, why]) => [x, ...typedTime(x)].map((y): [string, string] => [y, why])), why: `It’s ${t}. ${less ? `«Meno» takes ${off} minutes away from ${name}.` : off === 15 ? '«Un quarto» is a quarter of an hour.' : off === 30 ? '«Mezza» is half, as in «media».' : `«E» adds the ${off} minutes.`}`.trim() }
+          return { scene: { text: [`«${name === 1 ? 'È' : 'Sono'} ${hours(name)}${part}.»`] }, ask: 'What time is it? Type it like 4:05.', words: timed(t, ['am', 'pm'], true), near: near.flatMap(([x, why]) => timed(x, ['am', 'pm'], true).map((y): [string, string] => [y, why])), why: `It’s ${t}. ${less ? `«Meno» takes ${off} minutes away from ${name}.` : off === 15 ? '«Un quarto» is a quarter of an hour.' : off === 30 ? '«Mezza» is half, as in «media».' : `«E» adds the ${off} minutes.`}`.trim() }
         }),
         say('evening', (r) => {
           const h = r.int(1, 11), m = r.pick([0, 5, 10, 20, 25, 35, 40, 50]), t = clock(h, m), full = clock(h + 12, m)
-          return { scene: { text: [`«Il treno parte alle ${numeral(h + 12)}${m ? ` e ${numeral(m)}` : ''}.»`] }, ask: 'When does it leave, on a clock that goes to 12? Type it like 4:05.', words: [t, ...typedTime(t)], near: [[full, 'That’s right on a clock that goes to 24. Take 12 off.'], [clock((h + 2) % 12 || 12, m), 'Take off 12, not 10.']].flatMap(([x, why]) => [x, ...typedTime(x)].map((y): [string, string] => [y, why])), why: `${full} is ${t} ${h < 6 ? 'in the afternoon' : 'in the evening'}: ${h + 12} − 12 = ${h}.` }
+          return { scene: { text: [`«Il treno parte alle ${numeral(h + 12)}${m ? ` e ${numeral(m)}` : ''}.»`] }, ask: 'When does it leave, on a clock that goes to 12? Type it like 4:05.', words: timed(t, ['pm']), near: [[full, 'That’s right on a clock that goes to 24. Take 12 off.'], [clock((h + 2) % 12 || 12, m), 'Take off 12, not 10.'], [`${t} am`, `The numbers are right. But ${h + 12} comes after noon, so it’s pm.`]].flatMap(([x, why]) => (x.endsWith('am') ? [x, x.replace(' am', 'am')] : timed(x)).map((y): [string, string] => [y, why])), why: `${full} is ${t} ${h < 6 ? 'in the afternoon' : 'in the evening'}: ${h + 12} − 12 = ${h}.` }
         }),
         say('day', (r) => {
           const today = r.int(0, 6), [it, by, en] = r.pick(WHEN), day = (n: number) => DAYS[(n + 14) % 7], key = day(today)
-          return { scene: { text: [`«${it} ${day(today + by)}.»`] }, ask: 'What day is it today? Type it in Italian.', words: [key], near: [[day(today + by), 'That’s the day in the sentence. Today is another one.'], [day(today + 2 * by), 'That’s the wrong direction.'], ...(Math.abs(by) === 2 ? [[day(today + 1), 'That’s tomorrow. «Dopodomani» is one day more.'] as [string, string]] : [])], why: `«${it}» is “${en}”, so today is «${key}».` }
+          return { scene: { text: [`«${it} ${day(today + by)}.»`] }, ask: 'What day is it today? Type it in Italian.', words: [key, `è ${key}`, `oggi è ${key}`], near: [[day(today + by), 'That’s the day in the sentence. Today is another one.'], [day(today + 2 * by), 'That’s the wrong direction.'], ...(Math.abs(by) === 2 ? [[day(today + 1), 'That’s tomorrow. «Dopodomani» is one day more.'] as [string, string]] : [])], why: `«${it}» is “${en}”, so today is «${key}».` }
         }),
       ],
       number: [['read', (r) => { const n = r.int(11, 99), u = n % 10, ten = Math.floor(n / 10); return { scene: { rows: [['The number', `«${numeral(n)}»`]] }, ask: 'What number is that? Type it in digits.', num: count(n), slips: [...(u && n > 20 && u !== ten ? [[u * 10 + ten, 'The ten comes first, as in English.'] as const] : []), ...(ten === 6 || ten === 7 ? [[(13 - ten) * 10 + u, '«Sessanta» is sixty, and «settanta» is seventy.'] as const] : [])], why: n < 20 ? `${n}: ${n < 17 ? 'the one and then the ten, «-dici».' : 'the ten, «dici-», and then the one.'}` : `«${TENS[ten][0].toUpperCase()}${TENS[ten].slice(1)}» is ${ten * 10}${u ? `, and «${UNITS[u]}» is ${u}` : ''}.` } }]],
@@ -187,12 +191,12 @@ A friend writes: «Pranzo all’una meno un quarto. Vieni?»
 | il conto | the bill
 | il coperto | a charge for your place at the table
 > Prices have a comma where English has a point: «1,30 €» is one euro thirty.
-> The «coperto» is per person. It has to be on the menu, so you can look before you sit.
+> The «coperto» is per person, and it has to be shown before you order. Not every place has one.
 > A dinner goes «antipasto», «primo», «secondo», «dolce». Nobody has to order all four.`,
     make: {
       number: [
         ['bar', (r) => {
-          const [a, b, c] = r.shuffle(BAR), pa = r.int(11, 38) * 10, pb = r.int(11, 38) * 10, pc = r.int(11, 38) * 10, n = r.int(2, 4)
+          const [a, b, c] = r.shuffle(BAR), pa = r.int(a[3], a[4]) * 10, pb = r.int(b[3], b[4]) * 10, pc = r.int(c[3], c[4]) * 10, n = r.int(2, 4)
           return { scene: { rows: [[a[0], euro(pa)], [b[0], euro(pb)], [c[0], euro(pc)]], text: [`You say: «Vorrei ${HOW_MANY[n]} ${a[1]} e ${b[2] === 'f' ? 'una' : 'un'} ${b[0]}, per favore.»`] }, ask: 'What will it cost? Type it with a point, like 4.50.', num: count((n * pa + pb) / 100, 'euros', 2), slips: [[(pa + pb) / 100, `That’s one of each. «${HOW_MANY[n][0].toUpperCase()}${HOW_MANY[n].slice(1)}» is ${n}.`], [(n * pa + pb + pc) / 100, `Nobody asked for «${c[0]}».`], [(n * pb + pa) / 100, `It’s ${n} of the first one, and one of the other.`]], why: `«${HOW_MANY[n][0].toUpperCase()}${HOW_MANY[n].slice(1)} ${a[1]}» come to ${euro(n * pa)}, and «${b[2] === 'f' ? 'una' : 'un'} ${b[0]}» is ${euro(pb)}. That’s ${euro(n * pa + pb)}.` }
         }],
         ['table', (r) => {
@@ -246,8 +250,8 @@ Under «Primi» on a menu, one thing is in the wrong place.
 > Fresh orange juice, sparkling water, iced tea and apple juice.`,
   }),
   lesson({
-    id: 'it.way', title: 'Asking the way', facts: 'joined joined-list da-uses own',
-    idea: 'Small words join up with the article after them. Spanish does it twice, in «al» and «del». Italian does it with five: «al», «dal», «del», «nel», «sul». When you’ve asked the way, listen for three things. «Dritto» is straight on. «A destra» is right, and «a sinistra» is left.',
+    id: 'it.way', title: 'Asking the way', facts: 'joined joined-list da-uses countries own',
+    idea: 'Small words join up with the article after them. Spanish does it in «al» and «del». Italian does it with five of them: «al», «dal», «del», «nel», «sul». When you’ve asked the way, listen for three things. «Dritto» is straight on. «A destra» is right, and «a sinistra» is left.',
     hint: 'Write the small word, then the article, and double the l. «In» turns into «ne-».',
     example: `| | il museo | la piazza
 | a, to | «al» | «alla»
@@ -258,7 +262,7 @@ Under «Primi» on a menu, one thing is in the wrong place.
 > To ask: «Scusi, dov’è la stazione?»
 > The rest go the same way: «allo stadio», «nell’acqua», «dai monti», «sugli alberi», «delle case».
 > «Da» with a person is their place: «Vado da Marco», «Vado dal dentista».
-> It’s «a» for a city and «in» for a country: «a Roma», «in Italia».`,
+> It’s «a» for a city and «in» for a country: «a Roma», «in Italia». The United States keeps its article: «negli Stati Uniti».`,
     make: {
       word: [
         say('join', (r) => {
@@ -280,7 +284,7 @@ Spanish says «Voy al dentista». In Italian, going to a person has a small word
 - da ~ Right word. It’s «il dentista», so join them.
 - a ~ That’s for a place, and it would need the article too.
 > «Dal dentista», and with a name, «da Paolo». It’s “at Paul’s” in one small word.
-@word country own
+@word country countries own
 It’s «a» for a city, and another small word for a country.
 ? What goes in the gap? «Abito a Parigi, ___ Francia.»
 = in
@@ -318,6 +322,3 @@ You ask where Giulia is, and somebody says «È dal medico».
 > «Da» with a person is that person’s place, whether you’re there or on your way.`,
   }),
 ] }
-
-/** Other ways to type a time: "3 15", "3:15 pm". */
-function typedTime(t: string): string[] { return [t.replace(':', ' '), `${t} am`, `${t} pm`, `${t}am`, `${t}pm`] }

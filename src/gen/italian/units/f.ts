@@ -2,7 +2,7 @@
 // phone or a door.
 
 import { good, opt, type Unit } from '../../plain/kit.ts'
-import { lesson, say } from '../kit.ts'
+import { lesson, say, timed } from '../kit.ts'
 
 /** What someone likes, what it means, and whether it's more than one thing. */
 const LIKES: readonly (readonly [string, string, boolean])[] = [
@@ -40,13 +40,14 @@ const LATE = [[10, 'dieci'], [15, 'quindici'], [20, 'venti'], [25, 'venticinque'
 export const TELLING: Unit = { title: 'Telling and reading', skills: [
   lesson({
     id: 'it.like', title: 'Mi piace, mi piacciono', facts: 'piacere a-me own',
-    idea: '«Mi piace» works like «me gusta». The thing you like does the work, so it sets the verb. One thing: «mi piace il mare». More than one: «mi piacciono i gatti». A whole verb counts as one: «mi piace leggere». With a name, put «a» in front: «a Marco piace il calcio». There’s no extra word like Spanish «le».',
+    idea: '«Mi piace» works like «me gusta». The thing you like sets the verb. One thing: «mi piace il mare». More than one: «mi piacciono i gatti». A whole verb counts as one: «mi piace leggere». With a name, put «a» in front: «a Marco piace il calcio».',
     hint: 'How many things are liked? One, or a verb: «piace». More: «piacciono».',
     example: `| me gusta el mar | «mi piace il mare»
 | te gusta | «ti piace»
 | nos gusta | «ci piace»
 | me gustan los gatos | «mi piacciono i gatti»
 | a Marco le gusta leer | «a Marco piace leggere»
+> Look at the last row. Spanish has an extra «le», and Italian has nothing there.
 > «Non mi piace» is “I don’t like it”. «Mi dispiace» is “I’m sorry”.
 > People do say «a me mi piace», as in Spanish. In writing it’s «a me piace», or just «mi piace».`,
     make: {
@@ -93,7 +94,7 @@ In a store you ask for stamps. The clerk smiles and says: «Mi dispiace!»
   }),
   lesson({
     id: 'it.past-have', title: 'Ho mangiato', facts: 'past odd-past own',
-    idea: 'To say what happened, take «ho», «hai», «ha» and add a second form: «ho mangiato», I ate. It’s built like «he comido». The second form goes by family: «-are» gives «-ato», «-ere» gives «-uto», and «-ire» gives «-ito». Some everyday verbs have a form of their own. Spanish often helps: «visto», «scritto», «aperto».',
+    idea: 'To say what happened, take «ho», «hai», «ha» and add a second form: «ho mangiato», I ate. It’s built like «he comido». The second form goes by family. «-are» gives «-ato», «-ere» gives «-uto», and «-ire» gives «-ito». Some everyday verbs have a form of their own, like «visto», seen, and «scritto», written.',
     hint: '«-ato», «-uto» or «-ito». If the verb is an odd one, think of Spanish or of English.',
     example: `| Verb | Second form | Spanish
 | parlare | «parlato» | hablado
@@ -117,14 +118,15 @@ The verb is «mangiare», to eat.
 ? Type “I ate” in Italian, in two words.
 = ho mangiato
 & io ho mangiato
+- mangiai ~ That’s the past of novels, and of many people in the South. This one takes two words.
 - mangiato ~ That’s the second half. It needs its helper in front.
 - sono mangiato ~ Careful: that’s nearly “I’ve been eaten”. The helper here is «avere».
 - ho mangiare ~ The helper is right. Now the second form.
 > «Ho mangiato». It’s “I ate” and “I’ve eaten” in one.
 @sure yesterday past
-? «Ieri ho dormito male» is a normal way to say that you slept badly last night.
+? «Ieri ho lavorato molto» is a normal way to say that you worked a lot yesterday.
 = true
-> Italian uses this past for what’s just happened and for long ago. You don’t have to choose as you do in Spanish between «he dormido» and «dormí».
+> Italian uses this past for what’s just happened and for long ago. You don’t have to choose as you do in Spanish between «he trabajado» and «trabajé».
 @wrong window odd-past
 ? Which line is off?
 - «Ho perso le chiavi.» ~ Right. «Perdere» has its own form, «perso», and also «perduto».
@@ -158,7 +160,7 @@ You’re staying with a family in Bologna. In the morning, someone asks «Hai fa
 | mia madre | «è arrivata» | «ha dormito»
 | i ragazzi | «sono arrivati» | «hanno dormito»
 | le ragazze | «sono arrivate» | «hanno dormito»
-> Look down the last column. With «avere», the second form doesn’t move.
+> Look down the last column. Here, with «avere», the second form doesn’t move.
 > Not every verb of moving is in the club: «ho camminato», «ho viaggiato».
 > «Mi sono alzato», I got up. Verbs with «mi», «ti», «si» take «essere» too.`,
     make: {
@@ -181,7 +183,7 @@ A postcard ends: «Siamo andate al mare tutti i giorni!»
 = «Mia sorella è uscito.»
 - «Il treno è partito.» ~ Right. One train, and masculine.
 - «Le mie zie sono arrivate.» ~ Right. More than one, and all feminine.
-- «Mia sorella ha dormito.» ~ Right. With «avere», the form stays the same for everybody.
+- «Mia sorella ha dormito.» ~ Right. With «avere», who did it doesn’t change the form.
 > «È uscita». With «essere» it has to match «mia sorella».
 @sure walked helper
 ? Walking is moving, so “I walked” is «sono camminato».
@@ -216,7 +218,7 @@ The verb is «nascere», to be born. Its second form is an odd one, close to “
 | Guasto | out of order
 | Affittasi | for rent
 | Saldi | sale: lower prices
-> «Uscita» comes from «uscire», to go out. A false friend you’ve met leads you to the exit.
+> «Uscita» comes from «uscire», to go out. In Spanish it’s «salida».
 > «Tirare» is a friend too: Spanish «tirar» can be to pull.`,
     make: {
       predict: [['open', (r) => {
@@ -230,7 +232,7 @@ The verb is «nascere», to be born. Its second form is an odd one, close to “
           then: open ? 'The door opens, and a bell rings.' : 'The door is locked, and the lights are off.', why, look: day === 6 ? '«Domenica» is Sunday.' : 'Find the day first, then see if the time falls inside.',
         }
       }]],
-      word: [say('late', (r) => { const [n, it] = r.pick(LATE), due = r.int(9, 20) * 60 + r.pick([5, 10, 25, 30, 40, 50]), t = at(due + n), more = (x: number) => [at(x), at(x).replace(':', ' ')]; return { scene: { text: [`A message: «Sono sul treno. Dovevo arrivare alle ${at(due)}, ma siamo in ritardo di ${it} minuti. Mi aspetti alla stazione?»`] }, ask: 'When will the train get in? Type it like 14:05.', words: more(due + n), near: [...more(due).map((x): [string, string] => [x, 'That’s when it was due. «In ritardo» is late.']), ...more(due - n).map((x): [string, string] => [x, 'That would be early. «In ritardo» is late.'])], why: `It was due at ${at(due)}, and it’s ${n} minutes late: ${t}. «Mi aspetti» is “will you wait for me?”` } })],
+      word: [say('late', (r) => { const [n, it] = r.pick(LATE), due = r.int(9, 20) * 60 + r.pick([5, 10, 25, 30, 40, 50]), t = at(due + n), more = (x: number) => [...timed(at(x), [x < 720 ? 'am' : 'pm']), ...(x < 780 ? [] : timed(at(x - 720), ['pm']))]; return { scene: { text: [`A message: «Sono sul treno. Dovevo arrivare alle ${at(due)}, ma siamo in ritardo di ${it} minuti. Mi aspetti alla stazione?»`] }, ask: 'When will the train get in? Type it like 14:05.', words: more(due + n), near: [...more(due).map((x): [string, string] => [x, 'That’s when it was due. «In ritardo» is late.']), ...more(due - n).map((x): [string, string] => [x, 'That would be early. «In ritardo» is late.'])], why: `It was due at ${at(due)}, and it’s ${n} minutes late: ${t}. «Mi aspetti» is “will you wait for me?”` } })],
     },
     items: `
 @predict elevator own

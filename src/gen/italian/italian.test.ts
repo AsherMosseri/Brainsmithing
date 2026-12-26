@@ -49,6 +49,29 @@ describe('a typed answer', () => {
     for (const p of all('it.clock', 'word', 'time')) for (const t of [p.words[0], p.words[0].replace(':', '.'), p.words[0].replace(':', ' '), `${p.words[0]} pm`]) expect(type(p, t).v, t).toBe('right')
     for (const p of all('it.hello', 'word', 'switch')) expect(type(p, p.words[0].replace(/[?!]/, '')).v).toBe('right')
   })
+  it('is right in its line too, with the words around the gap, and a wrong ending there is still told why', () => {
+    for (const [id, maker, list] of [['it.going', 'coming', ['Eccomi!']], ['it.be-have', 'there-are', ['Vi sono', 'ci sono due gatti in giardino']], ['it.way', 'dentist', ['vado dal dentista', 'dal dentista.']], ['it.past-be', 'born', ['è nata', 'Mia nonna è nata a Palermo.']], ['it.double', 'grandpa', ['il nonno']], ['it.insides', 'milk', ['il latte']]] as const) for (const t of list) expect(say(t, id, maker).v, `${id} ${t}`).toBe('right')
+    for (const p of all('it.past-be', 'word', 'ending')) for (const e of 'aoie') { const t = `${p.scene.rows![2][1].includes(' sono ') ? 'sono' : 'è'} ${p.words[0].slice(0, -1)}${e}`, v = type(p, t); if (p.words[0].endsWith(e)) expect(v.v, t).toBe('right'); else expect(v.v === 'miss' && v.say[0], t).toContain('It has to match') }
+    for (const p of all('it.cafe', 'word', 'some')) { const line = /`(.*)`/.exec(p.scene.rows![0][1])![1]; expect(type(p, line.replace('___ ', p.words[0].endsWith('’') ? p.words[0] : `${p.words[0]} `)).v, line).toBe('right') }
+    for (const p of all('it.family', 'word', 'who')) expect(type(p, p.scene.text![0].replace(/`/g, '').replace('___', p.words[0])).v).toBe('right')
+  })
+  it('may have the right article in front, and not a wrong one', () => {
+    for (const [id, maker, good, bad] of [['it.endings', 'zione', ['la ', 'l’', 'una ', 'un’'], 'il '], ['it.gn-gli', 'jota', ['la ', 'il ', 'l’'], 'lo '], ['it.starts', 'front', ['la ', 'il ', 'lo '], 'gli ']] as const) for (const p of all(id, 'word', maker)) { expect(good.some((a) => type(p, a + p.words[0]).v === 'right'), p.words[0]).toBe(true); expect(type(p, bad + p.words[0]).v, bad + p.words[0]).not.toBe('right') }
+  })
+  it('takes “casa mia”, and a thing with its “my” behind it, and says of a relative that the other way round is more usual', () => {
+    for (const p of all('it.family', 'word', 'mine', 2000)) {
+      const words = p.words[0].split(' '), [own, w] = words.slice(-2), kin = words.length === 2
+      if (kin) expect(type(p, `${w} ${own}`).v).toBe('miss')
+      else expect(type(p, `${w === 'amici' ? 'gli' : words[0]} ${w} ${own}`).v, p.words[0]).toBe('right')
+      if (w === 'casa') { expect(type(p, `casa ${own}`).v).toBe('right'); expect(p.why).toContain(`casa ${own}`) }
+    }
+  })
+  it('that’s a time is taken on either clock where the question leaves that open', () => {
+    const add = (t: string, h: number) => `${(Number(t.split(':')[0]) + h) % 24}:${t.split(':')[1]}`
+    for (const p of all('it.clock', 'word', 'time')) for (const t of [add(p.words[0], 12), `0${p.words[0]}`.slice(-5)]) expect(type(p, t).v, `${p.words[0]} ${t}`).toBe('right')
+    for (const p of all('it.clock', 'word', 'evening')) { expect(type(p, `${p.words[0]} pm`).v).toBe('right'); for (const t of [`${p.words[0]} am`, add(p.words[0], 12)]) expect(type(p, t).v, t).toBe('miss') }
+    for (const p of all('it.read', 'word', 'late')) { const h = Number(p.words[0].split(':')[0]); if (h > 12) { expect(type(p, `${add(p.words[0], 12)} pm`).v).toBe('right'); expect(type(p, `${add(p.words[0], 12)} am`).v).not.toBe('right') } }
+  })
   it('isn’t taken when it’s another word: chi for che, sono for ho, the wrong ending', () => {
     for (const p of all('it.past-be', 'word', 'ending')) for (const e of 'aoie') expect(type(p, p.words[0].slice(0, -1) + e).v === 'right').toBe(p.words[0].endsWith(e))
     // The page takes an English “a” off the front, so «a me» can't be told from «me».
@@ -110,6 +133,14 @@ describe('its made questions', () => {
   })
   it('have a wrong answer to tell apart from the right one', () => {
     for (const [id, maker, n] of [['it.cafe', 'bar', 2], ['it.cafe', 'table', 2], ['it.stress', 'count', 1]] as const) for (const p of all(id, 'number', maker)) expect(p.slips.length, `${id}/${maker} ${p.seed}`).toBeGreaterThanOrEqual(n)
+  })
+})
+
+describe('the prices in a bar', () => {
+  it('are in the order they’d be in: a coffee costs less than a cappuccino, and both less than a sandwich', () => {
+    const most: Record<string, number[]> = {}
+    for (const p of all('it.cafe', 'number', 'bar', 1000)) for (const [name, price] of p.scene.rows!) (most[name] ??= []).push(Number(price.replace(',', '.').replace(' €', '')))
+    expect(Math.max(...most.caffè)).toBeLessThanOrEqual(1.5); expect(Math.min(...most.cappuccino)).toBeGreaterThanOrEqual(1.5); expect(Math.min(...most.panino)).toBeGreaterThan(Math.max(...most.cappuccino, ...most.tè))
   })
 })
 

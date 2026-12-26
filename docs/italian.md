@@ -21,8 +21,11 @@ In `src/gen/italian/units/`, Italian and Spanish stand between « and ». `lesso
 |---|---|
 | With its accent, with none, with the other one (`perchè`), or with an apostrophe for it (`citta'`) | Right. The reason always shows the word with its accent, and a test holds that |
 | `l'acqua`, `l acqua` | Right |
-| With `io` or `tu` in front, where that's natural | Right |
-| Another right way to say it: `che`, `cosa` or `che cosa`; `vengo` or `arrivo`; `devo` or `debbo` | Right. Each is listed |
+| With `io`, `tu` or whoever it's about in front | Right |
+| A gap filled in along with the words around it: `ho mangiato`, `dell'acqua`, the whole line | Right. `filled()` in `kit.ts` does it for every question with one `___` |
+| A thing with its right "the" or "a" in front: `la nazione` | Right. `named()` lists them |
+| A time as `4:05`, `04:05` or `4 05`, with am or pm, or on the other clock | Right where the question leaves it open. `timed()` lists them. The train at «le sedici» is pm, so am is a miss |
+| Another right way to say it: `che`, `cosa` or `che cosa`; `vengo`, `arrivo` or `eccomi`; `ci sono` or `vi sono`; `la mia casa`, `casa mia` or `la casa mia`; `devo` or `debbo` | Right. Each is listed |
 | A likely wrong one: another person of the verb, the Spanish word, the wrong article | A miss, with what's wrong said |
 | One letter off, in a word of five letters or more | "Check the spelling", not counted the first time |
 
@@ -47,9 +50,17 @@ Two limits of the plain judge to know when adding a question:
 | The weather isn't asked with a past helper | «È piovuto» and «ha piovuto» are both right |
 | «Voglio un caffè» is good grammar, and blunt | Nobody should think that «volere» is wrong |
 
+| «Il gatto mio» is taken for “my cat” | It's said for stress, and any time in the center and South (Treccani). With one relative, «fratello mio» is mostly for speaking to them, so it's a miss that says so |
+| «Educazione» isn't in the list of «-ción» words | It's more often manners and upbringing than school |
+| «Conosco questa canzone» isn't asked | «So questa canzone» is fine too, for knowing it by heart |
+| «Ieri ho dormito male» isn't used for last night | That's «stanotte» |
+| «Llegar» and «piegare» are cousins | Both are from Latin plicare. So that question asks which pair differs in meaning |
+| The «coperto» isn't everywhere | Around Rome a law of 2006 bans it as a separate charge |
+| Prices in the bar are made up | Each thing has its own range, so a coffee is never dearer than a sandwich |
+
 ## Where the facts are from
 
-`data/lessons/italian.json`: Treccani's encyclopedia of Italian, its grammar and its dictionary, the Accademia della Crusca, the Real Academia Española, and pages from Lancaster, Newcastle, Cassino, Salamanca and Massachusetts for how Spanish and Italian compare. Everyday words and forms rest on `own`: nobody but the writer has checked those yet. Someone who grew up with Italian should read the page.
+`data/lessons/italian.json`: Treccani's encyclopedia of Italian, its grammar and its dictionary, the Accademia della Crusca, the Real Academia Española, Altroconsumo on the «coperto», and pages from universities (Lancaster, Newcastle, Cassino, Salamanca, Massachusetts, Vermont, Texas, Ferrara) for grammar and how Spanish and Italian compare. Everyday words and forms rest on `own`: nobody but the writer has checked those yet. Someone who grew up with Italian should read the page.
 
 ## What it leaves out
 
