@@ -1,0 +1,495 @@
+{
+  "licence": "CC-BY-SA-4.0",
+  "attribution": "Written for Brainsmithing; checked by code.",
+  "items": [
+    {
+      "id": "mm.d1",
+      "v": 1,
+      "steps": [
+        "Take off the 5 at the end. What’s left is the front.",
+        "Multiply the front by the next number up.",
+        "Write 25 after that."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "85²",
+          "seed": 6
+        },
+        {
+          "tier": 2,
+          "prompt": "165²",
+          "seed": 54
+        }
+      ],
+      "notes": [
+        "Use the next number up, not the front times itself. For 85 that’s 8 × 9.",
+        "Why it works: a square 85 wide has the same area as 80 by 90, plus a 5 by 5 corner.",
+        "With a decimal, like 3.5, leave the point out and put it back at the end."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d2",
+      "v": 1,
+      "steps": [
+        "Check that the fronts match and the last digits add to 10.",
+        "Multiply the front by the next number up. That’s the start of the answer.",
+        "Multiply the last digits, and write that after it as two digits."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "41 × 49",
+          "seed": 114
+        },
+        {
+          "tier": 2,
+          "prompt": "123 × 127",
+          "seed": 42
+        }
+      ],
+      "notes": [
+        "1 × 9 = 9 goes in as 09. Without its zero, 2,009 turns into 209.",
+        "If the last digits add to 9 or 11, this doesn’t work at all.",
+        "Squares ending in 5 are the same trick, because 5 + 5 = 10."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d3",
+      "v": 1,
+      "steps": [
+        "Near 50, start from 2,500. Near 100, start from your number times 100.",
+        "Add a hundred for each 1 you’re above, or take one away for each 1 below.",
+        "Square the distance, and add it. It fills the last two digits."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "47²",
+          "seed": 14
+        },
+        {
+          "tier": 2,
+          "prompt": "112²",
+          "seed": 152
+        }
+      ],
+      "notes": [
+        "Add the distance squared even when you’re below.",
+        "9 goes in as 09, and 144 carries its 1 into the hundreds.",
+        "Near 500 or 1,000, count in thousands, and the end is three digits."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d4",
+      "v": 1,
+      "steps": [
+        "Find the easy square next door, one ending in 0 or 5.",
+        "Going up, add the number you know, then your own number.",
+        "Going down, take both away instead."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "34²",
+          "seed": 42
+        },
+        {
+          "tier": 3,
+          "prompt": "251²",
+          "seed": 71
+        }
+      ],
+      "notes": [
+        "Why it works: a 41 by 41 square is 40 by 40 with an extra row of 40 and an extra column of 41.",
+        "The two numbers are never the same. From 40 to 41 it’s 40 and 41."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d5",
+      "v": 1,
+      "steps": [
+        "See how far it is to the nearest ten.",
+        "Go just as far the other way. Now you have two numbers, and one is round.",
+        "Multiply them.",
+        "Add the distance squared."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "64²",
+          "seed": 64
+        },
+        {
+          "tier": 3,
+          "prompt": "77²",
+          "seed": 8
+        }
+      ],
+      "notes": [
+        "The distance squared is always added, whichever way the ten is.",
+        "Why it works: moving 3 from one side of a square to the other loses a 3 by 3 corner.",
+        "If it ends in 5, its own trick is quicker."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d6",
+      "v": 1,
+      "steps": [
+        "Find the number halfway between them.",
+        "Square it.",
+        "Square the distance to the middle, and take that away."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "47 × 53",
+          "seed": 45
+        },
+        {
+          "tier": 2,
+          "prompt": "28 × 42",
+          "seed": 13
+        }
+      ],
+      "notes": [
+        "Always take away. A square is the biggest product you can make with that middle.",
+        "If halfway isn’t easy to square, use another way."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d7",
+      "v": 1,
+      "steps": [
+        "Multiply one number by 100.",
+        "See how far the other is from 100. Add that many hundreds, or take them away if it’s below.",
+        "Multiply the two distances.",
+        "Both on the same side: add that. One on each side: take it away."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "97 × 94",
+          "seed": 8
+        },
+        {
+          "tier": 3,
+          "prompt": "103 × 98",
+          "seed": 233
+        }
+      ],
+      "notes": [
+        "The distances fill the last two digits: 6 goes in as 06, and 156 carries its 1.",
+        "Near 1,000, count in thousands, and the end is three digits."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d8",
+      "v": 1,
+      "steps": [
+        "Take the last digit off one number and add it to the other.",
+        "Multiply that by the ten you’re left with.",
+        "Multiply the two last digits, and add that."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "43 × 48",
+          "seed": 98
+        },
+        {
+          "tier": 3,
+          "prompt": "86 × 83",
+          "seed": 436
+        }
+      ],
+      "notes": [
+        "The last digits are easy to forget once the big part is done.",
+        "If they add to 10, as in 43 × 47, there’s a shorter way."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d9",
+      "v": 1,
+      "steps": [
+        "Look for a shortcut first. This is for when none fits.",
+        "Take the number with the smaller last digit, and split it into tens and ones.",
+        "Multiply the other number by the tens, then by the ones.",
+        "Add the two."
+      ],
+      "examples": [
+        {
+          "tier": 3,
+          "prompt": "74 × 53",
+          "seed": 432
+        }
+      ],
+      "notes": [
+        "Say the first product to yourself, so it’s still there when you need it.",
+        "If one of them ends in 8 or 9, rounding it up is easier."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d10",
+      "v": 1,
+      "steps": [
+        "Round the number ending in 7, 8 or 9 up to the next ten.",
+        "Multiply the other number by that ten.",
+        "See how many extra you took, and multiply that by the other number too.",
+        "Take it away."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "64 × 38",
+          "seed": 1360
+        },
+        {
+          "tier": 3,
+          "prompt": "73 × 58",
+          "seed": 959
+        }
+      ],
+      "notes": [
+        "In 64 × 38 you took two extra 64s, so take back 128, not 2.",
+        "If both last digits are small, split and add instead."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d11",
+      "v": 1,
+      "steps": [
+        "Break one number into two from the times tables. 42 is 7 × 6.",
+        "Multiply the other number by one of them.",
+        "Multiply that by the second one."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "37 × 42",
+          "seed": 111
+        },
+        {
+          "tier": 3,
+          "prompt": "73 × 56",
+          "seed": 256
+        }
+      ],
+      "notes": [
+        "Start with the bigger one, unless the other gives you a round number.",
+        "Don’t stop after the first. That’s the usual slip.",
+        "Numbers like 43 and 37 don’t break up, so split those."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d12",
+      "v": 1,
+      "steps": [
+        "Multiply the last digits. Write one digit, and carry the rest.",
+        "Multiply crosswise: each front by the other’s last digit. Add those two and the carry. Write one digit, and carry again.",
+        "Multiply the fronts, add the carry, and write that in front.",
+        "Compare it with the answer you had."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "Is 28 × 24 equal to 472?",
+          "seed": 2
+        }
+      ],
+      "notes": [
+        "This one is optional. Nothing later needs it.",
+        "Digits come out from right to left, which is why it’s good for checking."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d13",
+      "v": 1,
+      "steps": [
+        "See how far it is to the nearest hundred.",
+        "Go just as far the other way. One of the two numbers is now round.",
+        "Multiply them.",
+        "Add the distance squared."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "313²",
+          "seed": 242
+        },
+        {
+          "tier": 3,
+          "prompt": "368²",
+          "seed": 528
+        }
+      ],
+      "notes": [
+        "The distance may be a 2-digit square itself. Do that one the way you know.",
+        "If it ends in 0, like 340, square 34 and put two zeros back."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d14",
+      "v": 1,
+      "steps": [
+        "Split the 2-digit number into tens and ones.",
+        "Multiply the 3-digit number by the tens. That’s one digit and a zero.",
+        "Multiply it by the ones.",
+        "Add the two."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "347 × 26",
+          "seed": 4664
+        },
+        {
+          "tier": 3,
+          "prompt": "853 × 74",
+          "seed": 21833
+        }
+      ],
+      "notes": [
+        "Start with the tens. Then you know the size of the answer early.",
+        "298 is nearly 300, so for numbers like that, round up and take back."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d15",
+      "v": 1,
+      "steps": [
+        "Go to the nearest ten, and just as far the other way.",
+        "Multiply your number by the one that isn’t round, then by the ten.",
+        "Square the distance, and multiply that by your number.",
+        "Add it on."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "13³",
+          "seed": 6
+        },
+        {
+          "tier": 2,
+          "prompt": "42³",
+          "seed": 54
+        }
+      ],
+      "notes": [
+        "Up to 12, just multiply twice: 7 × 7 = 49, and 49 × 7 = 343.",
+        "Get to know the cubes of 1 to 9 by heart. Cube roots use them."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d16",
+      "v": 1,
+      "steps": [
+        "Find the two round squares it’s between. That’s the tens digit.",
+        "Its last digit leaves two choices for the root’s last digit, or only 5.",
+        "Between the two choices is a number ending in 5. Square it. If yours is more, take the bigger choice. If not, the smaller."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "Square root of 1,369",
+          "seed": 30
+        },
+        {
+          "tier": 2,
+          "prompt": "Square root of 7,569",
+          "seed": 54
+        }
+      ],
+      "notes": [
+        "The pairs are 1 and 9, 2 and 8, 3 and 7, 4 and 6. Squares of a pair end the same way.",
+        "This is only for perfect squares. Most numbers don’t have a whole root."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d17",
+      "v": 1,
+      "steps": [
+        "Look at the thousands. The biggest cube that fits gives the tens digit.",
+        "Look at the last digit. It gives the root’s last digit.",
+        "1, 4, 5, 6 and 9 stay as they are. 2 swaps with 8, and 3 swaps with 7."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "Cube root of 74,088",
+          "seed": 138
+        },
+        {
+          "tier": 2,
+          "prompt": "Cube root of 636,056",
+          "seed": 41
+        }
+      ],
+      "notes": [
+        "The cubes you need are 1, 8, 27, 64, 125, 216, 343, 512 and 729.",
+        "The digits in the middle don’t matter.",
+        "This is only for perfect cubes."
+      ],
+      "origin": null
+    },
+    {
+      "id": "mm.d18",
+      "v": 1,
+      "steps": [
+        "A 4-digit square: go up and down by the same amount to reach a thousand, multiply, and add that amount squared.",
+        "Two 3-digit numbers: split the one with a zero in it, or the one with smaller digits.",
+        "Multiply the other by its hundreds, then its tens, then its ones. Add as you go."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "4,988²",
+          "seed": 913
+        },
+        {
+          "tier": 2,
+          "prompt": "367 × 204",
+          "seed": 104473
+        }
+      ],
+      "notes": [
+        "This one is optional. Nothing later needs it.",
+        "Say each running total to yourself before you go on."
+      ],
+      "rules": true,
+      "origin": null
+    },
+    {
+      "id": "mm.d19",
+      "v": 1,
+      "steps": [
+        "This round mixes all the squaring and 2-digit multiplying methods you know.",
+        "Look at both numbers before you start, and pick a method that fits, or none.",
+        "When two methods fit, either is fine."
+      ],
+      "examples": [],
+      "notes": [
+        "For the same number twice, check for a 5 at the end, or 50 or 100 nearby.",
+        "For two numbers, check for the same ten, 100 nearby, or something round halfway.",
+        "If nothing fits, split one, round one up, or break one into factors."
+      ],
+      "origin": null
+    }
+  ]
+}

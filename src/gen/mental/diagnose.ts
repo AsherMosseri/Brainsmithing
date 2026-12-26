@@ -10,10 +10,13 @@
 // unmarked, and so does an answer off by a power of ten above its last place
 // (10 on a whole number, 0.1 on cents), which a dropped carry explains just as
 // well. Lines that work out separate parts (pair sums, one place doubled)
-// carry no running value, so they are never blamed.
+// carry no running value, so they are never blamed. A line can also carry the
+// wrong answer that leaving it out gives (Step.slip): an end written with a
+// digit too few, or a carry lost. That is only looked at when the running
+// values say nothing.
 
 import { abs, add, cmp, eq, neg, sub, type Dec } from '../dec.ts'
-import { feq, type Frac } from '../frac.ts'
+import { feq, fromDec, type Frac } from '../frac.ts'
 import type { Step } from './types.ts'
 
 export interface Misstep {
@@ -23,8 +26,12 @@ export interface Misstep {
 }
 
 export function firstWrongStep(steps: readonly Step[], answer: Dec, resp: Dec, places = 0): Misstep | null {
+  if (eq(resp, answer)) return null
+  return offByStep(steps, answer, resp, places) ?? wrongFractionStep(steps, fromDec(resp))
+}
+
+function offByStep(steps: readonly Step[], answer: Dec, resp: Dec, places: number): Misstep | null {
   const off = sub(resp, answer)
-  if (off.n === 0n) return null
   if (powerOfTen(abs(off)) && cmp(abs(off), { n: 1n, s: places }) > 0) return null
   let prev: Dec | undefined
   for (let i = 0; i < steps.length; i++) {
@@ -53,9 +60,9 @@ function powerOfTen(d: Dec): boolean {
 }
 
 /**
- * The same for a fraction answer. Its lines don't add up to a running total,
- * so a line says itself what leaving it out gives (Step.slip): dividing
- * without the flip, or adding tops and bottoms straight across.
+ * A line that says itself what leaving it out gives (Step.slip). For a
+ * fraction answer it's the only way, since its lines don't add up to a running
+ * total: dividing without the flip, or adding tops and bottoms straight across.
  */
 export function wrongFractionStep(steps: readonly Step[], resp: Frac): Misstep | null {
   const step = steps.findIndex((s) => s.slip && feq(s.slip, resp))
