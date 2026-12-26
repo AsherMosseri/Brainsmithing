@@ -18,7 +18,7 @@ export const I2: readonly EnglishSkill[] = [
     low: [
       'to put one out/putting one out/that you put one out/put one out|It’s easier to start a fire than |.',
       'fixing it/to fix it/it is fixed/when you fix it|Breaking the vase took less time than |.',
-      'climbing them/to climb them/when they climb them/they climb them|My aunts like painting mountains more than |.',
+      'climbing them/to climb them/when they climb them/that they climb them|My aunts like painting mountains more than |.',
       'to ask twice/asking twice/you ask twice/that you ask twice|It’s better to ask once than |.',
       'fun to listen to/fun listening to/fun when listening to/fun if you listen to|The tuba is as hard to carry as it is |.',
       'from a bowl/a bowl is/if a bowl is used/to use a bowl|The soup tastes better from a mug than |.',

@@ -213,7 +213,7 @@ export const G2: readonly EnglishSkill[] = [
       'fact|floats/floated/had floated/was floating|The divers were amazed at how light the ice felt. That’s how it is with ice: it | because it’s less dense than water.',
       'fact|bends/bent/had bent/was bending|An old experiment with a straw still works: water | light, so the straw looks broken.',
       'fact|makes/made/had made/was making|Merchants once paid for saffron in gold, and it still isn’t cheap, since one flower | only three threads of it.',
-      'life|burned/burns/has burned/will burn|Dickens cared about privacy, and in 1860 he | thousands of old letters in a field behind the house.',
+      'life|burned/burns/has burned/will burn|Charles Dickens | thousands of old letters in a field behind the house in 1860.',
       'life|kept/keeps/has kept/will keep|Emily Dickinson | hundreds of poems in a locked chest, and only about ten were printed in the poet’s lifetime.',
       'life|sailed/sails/has sailed/will sail|Herman Melville | on a whaling ship at twenty-one, and ten years later the hero of Moby-Dick goes looking for one.',
     ],

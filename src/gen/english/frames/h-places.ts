@@ -83,7 +83,7 @@ export const H2: readonly EnglishSkill[] = [
       'The museum bought two |beautiful:o old:a Japanese:n| fans.',
       'A family of owls lives in that |big:s old:a red:c| barn.',
       'The thief took only the |small:s French:n wooden:m| clock.',
-      'My uncle still drives his |tiny:s white:c Italian:n| car.',
+      'My uncle still drives that |tiny:s white:c Italian:n| car.',
       'We ate off those |awful:o green:c plastic:m| plates for a year.',
       'The attic held three |long:s black:c wool:m| coats.',
       'You can hear the |lovely:o ancient:a bronze:m| bell for miles.',

@@ -8,7 +8,7 @@ English has 150 skills of grammar, usage and mechanics in 12 strands. `data/engl
 |---|---|
 | `data/english/skills.json` | The whole map: title, strand, kind, school level, cluster, direct prerequisites, what each skill also practices, Common Core codes where sure |
 | `src/gen/english/skills.gen.json` | The enabled skills as the app loads them. Written by `node scripts/english-map.ts`, never by hand |
-| `src/gen/english/frames/` | The sentences, lessons and choices, one file a strand, in a chunk of their own that loads when a session opens. `kit.ts` has the shared pieces and the table of mistakes |
+| `src/gen/english/frames/` | The sentences, lessons and choices, one file a strand, in a chunk of their own that loads when a session opens. `kit.ts` has the shared pieces and the table of mistakes, and `hand.ts` reads the frames whose every choice and reason is written by hand |
 | `src/gen/english/frames/written.ts` | Every skill that has frames, enabled or not. `index.ts` gives the app only the enabled ones |
 | `src/gen/english/ahead-*` | Holds skills written ahead of the map to the live checks: 3,000 seeds a tier, 20 frames, an idea of 60 words at most |
 | `src/gen/english/english.ts` | Turns a frame into a question from a seed |
@@ -34,13 +34,13 @@ A frame is one line of text with bars between its parts, and the skill's `make` 
 ## Rules the tests hold you to
 
 - **At least 20 frames a skill, and 10 at every tier.** A sentence isn't asked twice in a session, whatever its choices.
-- **One right choice.** The check reads the printed words, shares no code or data with the frames, and works out which choices follow the rule. It has to find exactly the right one, and find each wrong one wrong for the reason it's marked with. Some skills (`g07`, `k01`, `k02` and most H skills) turn on meaning, so a second, separately written key in `second-key.ts` names the right choice, and a reader has to confirm the reasons.
+- **One right choice.** The check reads the printed words, shares no code or data with the frames, and works out which choices follow the rule. It has to find exactly the right one, and find each wrong one wrong for the reason it's marked with. Some skills (`g07`, `k01`, `k02` and most H skills) turn on meaning, so a second, separately written key in `second-key.ts` and `second-2.ts` names the right choice, and a reader has to confirm the reasons.
 - **Nothing disputed decides a question.** "None is" or "none are", split infinitives, a preposition at the end, a sentence that opens with "and", "but" or "because", "they" for one person, and "who" where some would want "whom" are never marked wrong and never the difference between two choices.
 - **No clue in the choices.** The right one isn't always the longest or the shortest, and it's in each of the four places about as often.
 - **It fits.** A sentence is at most 170 characters, a choice 120, a reason 130, and all of them use characters the fonts have. No exclamation marks.
 - **American style:** the serial comma, American spelling, and periods and commas inside closing quotation marks.
 - **Bump the version** in `map.ts` when a fixed seed's question changes after the skill has shipped. A test pins them.
-- **Where good writers differ, the question doesn't.** `l07` never offers "further" for a distance, `l08` never offers "insure" or "assure" for "ensure", and `e02` never offers both "I" and "me" after "it's". `l09` asks for the words every reader takes the same way, so the disputed word isn't called wrong, only risky.
+- **Where good writers differ, the question doesn't.** `l07` never offers "further" for a distance, `l08` never offers "insure" or "assure" for "ensure", and `e02` never offers both "I" and "me" after "it's". `l09` asks for the words every reader takes the same way, so the disputed word isn't called wrong, only risky. `k15` turns the question around: one of four sentences has a slip nobody defends, and the other three hold usages good writers differ on, each with a reason that says it's fine.
 
 ## Rules only you can hold to
 

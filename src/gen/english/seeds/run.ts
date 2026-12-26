@@ -3,6 +3,7 @@
 // because each file runs on its own worker. A strand in none of them fails.
 
 import { describe, expect, it } from 'vitest'
+import { SECOND_2 } from '../check/second-2.ts'
 import { verifyEnglish } from '../check/verify.ts'
 import { makeEnglish } from '../english.ts'
 import '../load-now.ts'
@@ -14,7 +15,7 @@ export const SEEDS = 3000
 export const SPLIT = [['b', 'k'], ['c', 'l'], ['a', 'd', 'e', 'f', 'i'], ['g', 'h', 'j']] as const
 
 /** Wrong choices the check can only call wrong in meaning, not in form: an extra word, a lost one, or a tense that doesn't fit the time. Every one is in these skills. */
-const BY_MEANING = new Set(['en.g.g07', 'en.g.k01', 'en.g.k02'])
+const BY_MEANING = new Set(['en.g.g07', 'en.g.k01', 'en.g.k02', ...Object.keys(SECOND_2)])
 
 export function runSeeds(part: number): void {
   describe('every English question', () => {
