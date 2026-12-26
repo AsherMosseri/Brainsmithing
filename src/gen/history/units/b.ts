@@ -35,7 +35,7 @@ export const FIRST: Unit = { title: 'Farms, cities and roads', skills: [
 @predict bones height
 Someone compares skeletons from before and after people in a place took up farming.
 ? What do the farmers’ bones tend to show?
-= Shorter people, with more signs of illness
+= Shorter people, in worse health
 - Taller people, in better health ~ You’d think so. A few crops don’t make as good a diet as many wild foods.
 - No difference at all ~ There is one, in many parts of the world.
 < In study after study, people got shorter and less healthy when they began to farm.
@@ -97,7 +97,7 @@ A village now keeps a whole year’s grain in one place.
 @predict oldest writing
 Thousands of the oldest clay tablets come from the city of Uruk.
 ? What are most of them about?
-= Grain, animals and workers’ food
+= Grain, animals and rations
 - Stories of gods and heroes ~ Those come later, once signs can carry sounds.
 - Letters between kings ~ Those come later too.
 < Mostly lists and totals. The first thing anyone needed to write down was who got what.
@@ -121,8 +121,8 @@ From Hammurabi’s laws, on hurting someone’s eye.
 | Hurt a slave | You pay half the price of a slave
 ? What do these lines show?
 = A person’s rank set the penalty
-= The law was the king’s, and not only each family’s, business
-- Everyone was equal before the law ~ Look at who you hurt in each line.
+= Harm to someone lower down could be paid off
+- The law treated people as equals ~ Look at who you hurt in each line.
 - Harm to a slave cost nothing ~ It cost something. It was counted like damage to property.
 > “An eye for an eye” is the famous line. It only held between equals.
 @wrong stone code scribes
@@ -220,7 +220,7 @@ On the Indian Ocean the wind blows one way for part of the year, and back the ot
     idea: 'Trade roads carry everything. In 1347 ships from the Black Sea brought plague to the Mediterranean, and within a few years it had killed a huge share of Europe’s people. The fields were still there, with far fewer hands to work them. So workers could ask for more, and England passed a law to stop them. Port cities learned to make ships wait before anyone landed. Our word quarantine comes from “forty days”.',
     hint: 'Same fields, fewer workers. Who can ask for more now?',
     example: `| Before | Many workers for each field. Pay is low
-| 1348 | Plague reaches England
+| 1347 | Plague reaches Europe
 | After | Few workers for each field. Pay goes up
 | 1351 | A law orders everyone back to the old pay
 > You don’t need a law against something that isn’t happening.
@@ -241,7 +241,7 @@ On the Indian Ocean the wind blows one way for part of the year, and back the ot
 @predict pay statute
 After the plague, England has far fewer workers and just as many fields.
 ? What do workers do?
-= Ask for more, and move if they don’t get it
+= Ask for more, or move on
 - Take less, since times are hard ~ There’s more work than there are people. That’s the time to ask.
 - Go on as before, at the old pay ~ A few may have. The records are full of the others.
 < By 1351 landlords had got a law passed to hold pay down.

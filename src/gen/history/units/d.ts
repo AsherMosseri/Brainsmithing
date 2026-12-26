@@ -1,7 +1,7 @@
 // Freedom on paper and in fact: three revolutions, the U.S. Constitution as a
 // machine, ending slavery and what came after, and votes for women.
 
-import { good, num, opt, skill, usd, type Unit } from '../../plain/kit.ts'
+import { good, opt, skill, usd, type Unit } from '../../plain/kit.ts'
 import { whole } from '../help.ts'
 
 /** The first year women could vote for the national parliament on the same terms as men, from the Inter-Parliamentary Union's list. */
@@ -66,7 +66,7 @@ In 1825 France said it would accept Haiti’s independence, for 150 million fran
 - The money was meant for people who had lost their plantations. ~ Yes, for French colonists and their families.
 - It was at least ten times what Haiti took in in a year. ~ Yes. Haiti had to borrow to pay.
 = Haiti owed it for help that France had given.
-- Loans for it were still being paid off a hundred years later, almost. ~ Yes, into the 1920s.
+- Loans for it were still being paid off almost a hundred years later. ~ Yes, into the 1920s.
 > Winning the war wasn’t the end of it. A new country with a huge debt starts far behind.
 @sure welcome haiti
 ? The United States was quick to welcome Haiti as another free country.
@@ -124,7 +124,7 @@ The president wants to put a new judge on the Supreme Court.
 @choose strike marbury checks
 Congress passes a law and the president signs it. Someone it hurts says that it breaks the Constitution.
 ? Who can strike the law down?
-= The courts, once there’s a case
+= The courts, in a case
 - A governor who won’t obey it ~ A governor can take it to court, like others.
 - The president, by a veto now ~ The time for that was before signing.
 - The people, by a national vote ~ There’s no such vote. They can elect others to repeal it.
@@ -151,7 +151,7 @@ Congress passes a law and the president signs it. Someone it hurts says that it 
   }),
   skill({
     id: 'hist.abolition', title: 'Ending slavery, and after', facts: 'abolish33 comp amend13 brazil share vra haiti own',
-    idea: 'Slavery is very old, and people fought it wherever it was. What ended it was pressure from many sides: revolts like Haiti’s, people who escaped and told what they’d seen, campaigners, and in the United States a civil war. Britain’s colonies ended it in the 1830s, the U.S. in 1865, Brazil in 1888. Then came the next question: free, and with what? For most, no land, no pay for the stolen years, and new rules to keep them where they were.',
+    idea: 'Slavery is very old, and people fought it wherever it was. What ended it was pressure from many sides: revolts like Haiti’s, people who escaped and told what they’d seen, campaigners, and in the United States a civil war. Britain’s colonies ended it in the 1830s, the U.S. in 1865, Brazil in 1888. Then came the next question: free, and with what? Mostly no land, no pay for the stolen years, and new rules to hold them where they were.',
     hint: 'Ask what freed people had the day after, and who still held the land.',
     example: `| Britain, 1833 | £20 million, for the owners
 | The U.S., 1865 | The 13th Amendment ends slavery
@@ -188,7 +188,7 @@ In 1833 Britain passed a law to end slavery in its colonies.
 @order us amend13 vra
 ? Put this chain in order.
 + An amendment ends slavery in the United States
-+ Another makes everyone born there a citizen
++ Another makes freed people citizens
 + A third says no one can lose the vote over race
 + Southern states bring in voting taxes and tests
 + The Voting Rights Act bans the tests
@@ -214,7 +214,7 @@ The 15th Amendment says that no one can be refused a vote because of race. Soon 
 | By 1912 | Women can vote in nine western states
 | 1920 | Tennessee is the 36th state to say yes
 | 1965 | The Voting Rights Act
-> Of the people who met in 1848, hardly any lived to vote in 1920.
+> From the first big meeting to a yes took 72 years.
 > Thirty-six was three-fourths of the 48 states of the time.`,
     make: {
       all: [
@@ -228,8 +228,8 @@ The 15th Amendment says that no one can be refused a vote because of race. Soon 
       ],
       number: [
         whole('wait', 'years', (r) => {
-          const [a, b] = r.shuffle(VOTED).slice(0, 2).sort((x, y) => x[1] - y[1])
-          return { scene: { text: ['The year women won the right to vote for the national parliament, on the same terms as men.'], rows: [[a[0], String(a[1])], [b[0], String(b[1])]] }, ask: `A girl is born in ${b[0]} the year women win the vote in ${a[0]}. How old does the girl turn the year ${b[0]} follows?`, value: b[1] - a[1], slips: [], why: `${b[1]} − ${a[1]} = ${b[1] - a[1]}. ${b[1] - a[1] > 40 ? 'That’s most of a working life.' : 'A border can decide what you’re allowed to do.'}` }
+          const [a, b] = r.shuffle(VOTED).slice(0, 2).sort((x, y) => x[1] - y[1]), the = (c: string) => (/^(United|Philip)/.test(c) ? `the ${c}` : c)
+          return { scene: { text: ['The year women won the right to vote for the national parliament, on the same terms as men.'], rows: [[a[0], String(a[1])], [b[0], String(b[1])]] }, ask: `A girl is born in ${the(b[0])} the year women win the vote in ${the(a[0])}. How old does the girl turn the year they win it in ${the(b[0])}?`, value: b[1] - a[1], slips: [], why: `${b[1]} − ${a[1]} = ${b[1] - a[1]}. ${b[1] - a[1] > 40 ? 'That’s most of a working life.' : 'A border can decide what you’re allowed to do.'}` }
         }),
       ],
     },
@@ -257,9 +257,9 @@ It’s 1959. In Switzerland only men can vote, and big changes go to a vote of a
 - Counting women’s votes was too hard ~ It’s the same as counting anyone’s.
 > It’s a riddle with no quick answer: how do you change a rule that you have no vote on?
 @sure rich suffrage own
-? The richest countries, with the oldest parliaments, were the first to let women vote.
+? The countries with the oldest parliaments were the first to let women vote.
 = false
-> New Zealand and Finland were well ahead of Britain and the United States. France took until 1944.
+> New Zealand and Finland were well ahead of Britain, whose Parliament is centuries older. France took until 1944.
 @order amendment us19 states12
 ? Put the American story in order.
 + A few western states let women vote

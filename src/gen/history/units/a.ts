@@ -50,12 +50,12 @@ You want to know what school was like in 1920.
 = A teacher’s attendance book
 - A history of old schools, printed in 2015 ~ It was put together later, from things like the others.
 - A film set in 1920, made in 1995 ~ The film shows what people in 1995 thought it was like.
-= A math book with a student’s notes in it
+= A 1919 math book with a student’s notes in it
 > A later book can be very good. It stands on things like these, so you can go and look at them too.
 @choose wall kadesh
 More than 3,000 years ago, a king of Egypt had a battle carved on temple walls. It shows the king beating a whole army almost alone.
 ? What is it the best evidence of?
-= How the king wanted to be remembered
+= How the king hoped to look
 - How many soldiers the enemy had ~ Someone who wants to look brave has a reason to make that number big.
 - What the ordinary soldiers thought ~ They weren’t the ones who ordered the carving.
 - Who won the battle ~ The other side’s records say something else.
@@ -120,7 +120,7 @@ A storm hit a town in 1906.
 @choose against own
 Two captains each write about the same sea fight.
 ? Which claim do you have the most reason to believe?
-= The winner says that luck with the wind decided it
+= The winner says that the wind decided it
 - The winner says that no crew ever fought harder ~ That makes the winner look good, so it’s cheap to say.
 - The loser says that the enemy had twice the ships ~ It’s an excuse. It may be true, so check it.
 - The loser says that the powder was wet ~ That may be so. It also takes the blame off the loser.
@@ -256,10 +256,12 @@ A town builds a bridge where there was only a ferry.
           const bc = r.bool(0.3), c = bc ? r.int(1, 9) : r.int(2, 20), y = (c - 1) * 100 + r.int(2, 98)
           return { ask: `Which century is ${bc ? `${y} BC` : y < 1000 ? `AD ${y}` : y} in? Type just its number.`, value: c, slips: [[c - 1, `The years 1 to 100 were the 1st century, so it’s one more than that.`], [c + 1, 'That’s one too many.']], why: `The ${nth(c)} century ${bc ? 'BC ' : ''}runs from ${bc ? `${c * 100} BC to ${(c - 1) * 100 + 1} BC` : `${(c - 1) * 100 + 1} to ${c * 100}`}.` }
         }),
-        whole('scale', '', (r) => {
+      ],
+      word: [
+        ['scale', (r) => {
           const bc = r.bool(0.35), per = r.pick([20, 25, 50, 100]), k = r.int(3, 9), start = bc ? per * r.int(k + 2, k + 6) : r.pick([1000, 1200, 1400, 1500, 1600]), at = bc ? start - per * k : start + per * k
-          return { scene: { text: [`A timeline starts at ${bc ? `${num(start)} BC` : start}. Each centimeter is ${per} years. A dot sits ${k} centimeters along.`] }, ask: `Which year is the dot at${bc ? '? It’s a BC year. Type just its number.' : '?'}`, value: at, slips: [[bc ? start + per * k : start - per * k, bc ? 'BC years get smaller as you go along.' : 'That goes backward. Later is further along.'], [per * k, 'That’s how far it is from the start. Now count from there.'], [bc ? start - k : start + k, `Each centimeter is ${per} years, not 1.`]], why: `${k} × ${per} = ${num(per * k)} years after ${bc ? `${num(start)} BC, which is ${num(at)} BC` : `${start}, which is ${at}`}.` }
-        }),
+          return { scene: { text: [`A timeline starts at ${bc ? `${start} BC` : start}. Each centimeter is ${per} years. A dot sits ${k} centimeters along.`] }, ask: `Which year is the dot at${bc ? '? It’s a BC year. Type just its number.' : '?'}`, words: [String(at)], slips: ([[bc ? start + per * k : start - per * k, bc ? 'BC years get smaller as you go along.' : 'That goes backward. Later is further along.'], [per * k, 'That’s how far it is from the start. Now count from there.'], [bc ? start - k : start + k, `Each centimeter is ${per} years, not 1.`]] as const).filter(([x]) => x !== at).map(([x, w]) => [String(x), w] as const), why: `${k} × ${per} = ${num(per * k)} years after ${bc ? `${start} BC, which is ${at} BC` : `${start}, which is ${at}`}.` }
+        }],
       ],
       choose: [
         ['earliest', (r) => {
@@ -288,7 +290,7 @@ A town builds a bridge where there was only a ferry.
 @wrong four zero
 ? Which of these lines is wrong?
 - The year 1492 is in the 15th century. ~ Right: 14, and one more.
-- The day after the last of 1 BC was the first of AD 1. ~ Yes. There’s nothing between them.
+- The year 1 BC runs straight into AD 1. ~ Yes. There’s nothing between them.
 = The year 300 BC is later than 200 BC.
 - AD 80 is in the 1st century. ~ Yes, along with everything up to AD 100.
 > BC years count down, so 300 BC is a hundred years earlier.

@@ -35,7 +35,7 @@ export const CHECK_HISTORY: Checkers = {
   'hist.time/across': (q) => { const [a, b] = stamps(q.all); let y = a, n = 0; while (y !== b) { y = next(y); n++ } return n },
   'hist.time/one-side': (q) => { const [a, b] = stamps(q.all); let y = a, n = 0; while (y !== b) { y = next(y); n++ } return n },
   'hist.time/century': (q) => { const y = Math.abs(stamps(q.all)[0] ?? q.nums[0]); let c = 1, last = 100; while (y > last) { c++; last += 100 } return c },
-  'hist.time/scale': (q) => { const bc = / BC\./.test(q.all), [start, per, cm] = [...q.all.matchAll(/([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, ''))); let y = start; for (let i = 0; i < cm; i++) y += bc ? -per : per; return y },
+  'hist.time/scale': (q) => { const bc = / BC\./.test(q.all), [start, per, cm] = [...q.all.matchAll(/([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, ''))); let y = start; for (let i = 0; i < cm; i++) y += bc ? -per : per; return String(y) },
   'hist.time/earliest': (q) => [...q.options].sort((a, b) => stamps(a)[0] - stamps(b)[0])[0],
 
   'hist.farming/spare': (q) => { const farms = q.row('Farm')[0], food = times(q.row('Each')[0] - q.row('Kept')[0], farms); let fed = 0, left = food; const eat = q.row('Any')[0]; while (left >= eat) { left -= eat; fed++ } if (left) throw new Error('some left'); return fed - farms },

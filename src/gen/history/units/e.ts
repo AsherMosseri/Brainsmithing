@@ -1,7 +1,7 @@
 // Machines, empires and war: factories and the towns around them, railways and
 // what they did to noon, empires and their ends, and the two world wars.
 
-import { good, num, opt, skill, type Unit } from '../../plain/kit.ts'
+import { good, opt, skill, type Unit } from '../../plain/kit.ts'
 import { whole } from '../help.ts'
 
 /** Members of the United Nations at the end of the year, from the UN's own list. */
@@ -16,7 +16,7 @@ export const MACHINES: Unit = { title: 'Machines, empires and war', skills: [
     id: 'hist.factories', title: 'Why factories, and why there', facts: 'coal watt morecoal manchester factoryact own',
     idea: 'Why did factories start in Britain, and not somewhere else? Partly because workers there were paid well and coal was cheap. So a machine that burned coal and saved work was worth buying. Where work was cheap, it wasn’t. Watt’s engine of 1769 burned about two-thirds less coal, so it paid in more places. People followed the work. Manchester more than tripled in fifty years. Cloth got cheap, the days were long, and the drains came later.',
     hint: 'Would the machine save more than it costs, with that town’s pay and that town’s coal?',
-    example: `| | Dear work, cheap coal | Cheap work, dear coal
+    example: `| | Costly work, cheap coal | Cheap work, costly coal
 | Work it saves | 40 pence a day | 15 pence a day
 | Coal it burns | 10 pence a day | 30 pence a day
 | So it | Saves 30 a day | Loses 15 a day
@@ -27,7 +27,7 @@ export const MACHINES: Unit = { title: 'Machines, empires and war', skills: [
         ['pays-here', (r) => {
           const w = r.int(2, 8), pay = r.int(3, 14), saves = w * pay, coal = r.int(5, 30), gap = r.pick([-1, 1]) * r.int(3, 15), rest = saves - coal - gap
           const fee = rest > 0 ? rest : r.int(2, 9), pays = saves > coal + fee, tie = saves === coal + fee, f = tie ? fee + 2 : fee, ok = tie ? false : pays
-          return { scene: { rows: [['It does the work of', `${w} people`], ['Each one’s pay', `${pence(pay)} a day`], ['Coal for it', `${pence(coal)} a day`], ['Renting it', `${pence(f)} a day`]] }, ask: 'A mill can rent a machine. Does it save money here?', options: [ok ? good('Yes') : opt('Yes', `It saves ${w} × ${pay} in pay. Now add up what it costs.`), ok ? opt('No', `It saves ${w} × ${pay} in pay. Now add up what it costs.`) : good('No')], then: `It saves ${saves} pence a day and costs ${coal + f}.`, why: ok ? 'A machine spreads where the work it saves costs more than the coal it burns.' : 'With pay this low, or coal this dear, people stay cheaper than the machine. So it doesn’t catch on here.' }
+          return { scene: { rows: [['It does the work of', `${w} people`], ['Each one’s pay', `${pence(pay)} a day`], ['Coal for it', `${pence(coal)} a day`], ['Renting it', `${pence(f)} a day`]] }, ask: 'A mill can rent a machine. Does it save money here?', options: [ok ? good('Yes') : opt('Yes', `It saves ${w} × ${pay} in pay. Now add up what it costs.`), ok ? opt('No', `It saves ${w} × ${pay} in pay. Now add up what it costs.`) : good('No')], then: `It saves ${saves} pence a day and costs ${coal + f}.`, why: ok ? 'A machine spreads where the work it saves costs more than the coal it burns.' : 'Here people cost less than the machine, its coal and its rent. So it doesn’t catch on here.' }
         }],
       ],
       number: [
@@ -54,13 +54,13 @@ Britain’s Factory Act of 1833: nobody under nine may work in a textile mill. N
 - Mill owners had wanted this law ~ If they had, they wouldn’t have needed inspectors.
 = Children had been working through the night
 - From then on, every mill obeyed ~ A law tells you what was wanted. The fines tell you what went on.
-> Nobody bans what isn’t being done. Laws are good evidence for what they forbid.
+> People seldom ban what isn’t being done. Laws are good evidence for what they forbid.
 @wrong unhealthy manchester
 Early factory towns were unhealthy places to live.
 ? Which reason is wrong?
 - People came faster than clean water did. ~ Yes. Pipes and drains take years, and money.
 - Whole families shared damp cellars. ~ They did, and Manchester was known for it.
-= Factory work was so easy that people grew weak.
+= Builders had put up more houses than people needed.
 - Sewage ran near the houses. ~ It did, and it got into the water.
 > Nobody planned those towns. They filled up first and got fixed later.
 @order pumps coal watt manchester
@@ -129,7 +129,7 @@ In 1869 a railroad joined the two sides of the United States. The trip had taken
 @choose crash own
 One track, with trains running both ways. The clocks in the stations at each end are six minutes apart.
 ? What’s the worst that can come of it?
-= Two trains on the same stretch at once
+= Two trains on one stretch at once
 - Riders who miss their dinner in town ~ That would happen. It isn’t the worst.
 - Tickets that cost more than they did ~ Not because of the clocks.
 - A station that opens a little late ~ That’s a bother. Think about the track.
@@ -227,7 +227,7 @@ Many borders in Africa run in straight lines.
           const lands = r.shuffle(LANDS).slice(0, 6), [a, b, ...rest] = lands, chain = r.int(1, 4), rows: [string, string][] = [], inside = [a, b]
           rest.forEach((land, i) => { const out = i >= chain, spare = rest.slice(chain); const on = out ? (spare.length > 1 ? spare[(i - chain + 1) % spare.length] : null) : i === 0 ? r.pick([a, b]) : inside[r.int(1, inside.length - 1)]; if (!out) inside.push(land); rows.push([land, on ? `Will join if ${on} is at war` : 'Has made no promises']) })
           const first = rows.filter(([, t]) => t.includes(` ${a} `) || t.includes(` ${b} `)).length
-          return { scene: { text: [`${a} attacks ${b}. All the others keep their promises.`], rows: r.shuffle(rows) }, ask: `How many countries end up at war, with ${a} and ${b}?`, value: inside.length, slips: [[2 + first, 'Follow it further. The ones who join pull in others.'], [inside.length - 2, `Count ${a} and ${b} too.`], [6, 'Not everyone here has a promise that reaches the war.']], why: `Start with two and go around until nobody new joins: ${inside.join(', ')}. In 1914, promises like these turned one quarrel into a war of continents.`, look: 'Each time a country joins, go through the list again.' }
+          return { scene: { text: [`${a} attacks ${b}. All the others keep their promises.`], rows: r.shuffle(rows) }, ask: `How many countries end up at war, counting ${a} and ${b}?`, value: inside.length, slips: [[2 + first, 'Follow it further. The ones who join pull in others.'], [inside.length - 2, `Count ${a} and ${b} too.`], [6, 'Not everyone here has a promise that reaches the war.']], why: `Start with two and go around until nobody new joins: ${inside.join(', ')}. In 1914, promises like these turned one quarrel into a war of continents.`, look: 'Each time a country joins, go through the list again.' }
         }),
       ],
     },

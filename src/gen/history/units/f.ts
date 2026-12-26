@@ -18,7 +18,7 @@ export const SINCE: Unit = { title: 'The last hundred years', skills: [
 | The shoe factory | Lets a third of its workers go
 | Those families | Now they buy nothing either
 > Each of them did the careful thing. Together they made what they were afraid of.
-> That’s why it took someone outside the circle, in the end the government, to spend when nobody else would.`,
+> Many economists say that’s when a government has to spend, since nobody else will. Not all of them agree.`,
     make: {
       number: [
         whole('bank-run', 'people', (r) => {
@@ -79,7 +79,7 @@ A bank shuts during the Depression.
   }),
   skill({
     id: 'hist.cold-war', title: 'A war both sides avoided', facts: 'proxy cuba wall sputnik nasa own',
-    idea: 'After 1945 the United States and the Soviet Union each wanted the world to run their way, and each soon had bombs that could end it. So they never fought each other head-on. They raced, they spied, and they backed opposite sides in other people’s wars, from Korea to Angola. In 1957 the Soviets put up Sputnik. In 1969 Americans walked on the Moon. The closest call came over Cuba in 1962, and a deal, part of it secret, ended it.',
+    idea: 'After 1945 the United States and the Soviet Union each wanted the world to run their way, and each soon had bombs that could end it. So they never fought each other head-on. They raced, they spied, and they backed opposite sides in other people’s wars, from Korea to Angola. In 1957 the Soviets put up Sputnik. In 1969 Americans walked on the Moon. The closest call was over Cuba, in 1962. A deal, partly secret, ended it.',
     hint: 'Ask what each side feared the other would do.',
     example: `| Points for you | They hold back | They build
 | You hold back | 8 | 2
@@ -107,7 +107,7 @@ In October 1962 the Soviets are building missile sites in Cuba. After two tense 
 ? What did the public not hear?
 = That American missiles would leave Turkey
 - That the missiles had been fakes ~ They were real, and photos from planes showed the sites.
-- That Cuba had asked them to go ~ Cuba’s leaders were angry that they hadn’t been asked.
+- That Cuba had asked them to go ~ Cuba wasn’t part of the deal.
 < An American official told the Soviet ambassador in private. The missiles in Turkey were gone by April 1963.
 > Each side needed something to show at home. It worked because one part of the deal stayed quiet.
 @all beep sputnik nasa
@@ -135,7 +135,7 @@ In October 1962 the Soviets are building missile sites in Cuba. After two tense 
 @choose hotline cuba
 After Cuba, the two governments set up a direct line between their capitals.
 ? Why would enemies want that?
-= To clear up a mix-up before it became a war
+= To clear up a mix-up before a war
 - Because they had decided to be friends ~ They stayed rivals for almost thirty years more.
 - To make it easier to spy on each other ~ They had better ways to do that.
 - Because ordinary mail had stopped running ~ It ran. It was too slow for a crisis.
@@ -183,7 +183,7 @@ The boycott has gone on for months. The bus company is losing money.
 ? What ends separate seating on the buses?
 = A ruling in court
 - The company changes its rule on its own ~ It might have, for the money. City leaders wouldn’t have it.
-- A vote in the city ~ Most Black citizens there weren’t allowed to vote.
+- A vote in the city ~ Most Black citizens there were kept from voting.
 < A federal court ruled against the city in June 1956, and in November the Supreme Court agreed.
 > The boycott kept the pressure on, and the case made it law. Either one alone could have failed.
 @all pressure bus
@@ -215,7 +215,7 @@ The boycott has gone on for months. The bus company is losing money.
   }),
   skill({
     id: 'hist.computers', title: 'From punched cards to the web', facts: 'census chips apollo intel sputnik lo web moore own',
-    idea: 'Nobody invented the internet in one go. In 1890 the U.S. census had more people than clerks could count, so cards with holes were read by machine. The transistor came in 1947, and by 1960 or so there were ways to put many on one chip. Early chips cost so much that spacecraft and missiles were the main buyers, and big orders helped them get cheap. The Pentagon linked its first two computers in 1969. In 1993 a lab in Switzerland gave the web away.',
+    idea: 'Nobody invented the internet in one go. By 1890 the U.S. census was too big to count by hand, so machines read cards with holes. The transistor came in 1947, and about 1960 people learned to put many on one chip. Early chips cost so much that spacecraft and missiles were the main buyers. Those orders helped them get cheap. The Pentagon linked its first two computers in 1969. In 1993 a lab in Switzerland gave the web away.',
     hint: 'Ask who needed it first, and who paid for it.',
     example: `| 1890 | A census needs counting: punched cards
 | 1947 | Phone lines need better switches: the transistor
@@ -227,7 +227,7 @@ The boycott has gone on for months. The bus company is losing money.
       number: [
         whole('doubling', 'transistors', (r) => {
           const start = r.pick([1000, 2000, 2300, 3000, 5000]), y0 = r.pick([1970, 1971, 1972, 1974]), k = r.int(2, 7), v = start * 2 ** k
-          return { scene: { text: [`A chip from ${y0} has ${num(start)} transistors. Say the number doubles every two years.`] }, ask: `How many would a chip have in ${y0 + 2 * k}?`, value: v, slips: [[start * 2 * k, `That adds the same each time. Doubling grows on what’s there.`], [start * 2 ** (2 * k), 'It doubles every two years, not every year.'], [start * k, `That’s ${k} times. It should double ${k} times.`]], why: `${2 * k} years is ${k} doublings: ${num(start)} × ${2 ** k} = ${num(v)}. Intel’s first processor, in 1971, had 2,300. Real chips kept close to this for about forty years.` }
+          return { scene: { text: [`A chip from ${y0} has ${num(start)} transistors. Say the number doubles every two years.`] }, ask: `How many would a chip have in ${y0 + 2 * k}?`, value: v, slips: [[start * 2 * k, `That adds the same each time. Doubling grows on what’s there.`], [start * 2 ** (2 * k), 'It doubles every two years, not every year.'], [start * k, `That’s ${k} times. It should double ${k} times.`]], why: `${2 * k} years is ${k} doublings: ${num(start)} × ${2 ** k} = ${num(v)}. Intel’s first processor, in 1971, had 2,300. Real chips went on doubling for decades.` }
         }),
       ],
     },
@@ -277,7 +277,7 @@ In 1993 CERN, a physics lab in Switzerland, said that anyone could use the web�
   }),
   skill({
     id: 'hist.long-life', title: 'Why people live longer', facts: 'childhood e0 variol onesimus snow smallpox own',
-    idea: 'For most of history, about half of all children didn’t live to grow up. Today it’s around 4 in 100 worldwide. So an old “life expectancy of 40” misleads: people who got through childhood often lived well past it. What changed? Cleaner water, better food, and vaccines. The first vaccine, in 1796, grew out of something older. In parts of Africa and Asia, people had long given a small dose of smallpox to prevent a bad case. By 1980 smallpox was gone.',
+    idea: 'For most of history, about half of all children didn’t live to grow up. Today it’s around 4 in 100 worldwide. So an old “life expectancy of 40” misleads: people who got through childhood often lived well past it. What changed? Cleaner water, better food, and vaccines. The first vaccine, in 1796, grew out of something older: in parts of Africa and Asia, people gave a small dose of smallpox to prevent a bad case. By 1980 smallpox was gone.',
     hint: 'An average mixes the very young with the old. Then ask what stopped the germs.',
     example: `| England, 1841 | Expected length of life
 | At birth | About 40

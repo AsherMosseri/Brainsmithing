@@ -48,7 +48,7 @@ export const CROSSING: Unit = { title: 'Books, ships and tools', skills: [
 @predict luther luther
 In 1517 Martin Luther writes 95 points against the way the Church sells pardons. They’re in Latin, for scholars to argue about. Printers get hold of them.
 ? What happens next?
-= They come out in German, again and again
+= They come out in German, many times
 - They stay in one town, as was planned ~ That’s how it would have gone a hundred years sooner.
 - The Church buys up every copy ~ With presses in so many cities, there’s no “every copy”.
 < A German version came out in 1518. Within two years there were about two dozen printings.
@@ -70,7 +70,7 @@ In 1517 Martin Luther writes 95 points against the way the Church sells pardons.
 @choose news letter
 A letter from Columbus was printed in Barcelona in April 1493. About a month later, printers in Rome had it out in Latin.
 ? What does that show?
-= News could now cross borders in weeks
+= News could cross borders in weeks
 - Most people in Rome could read Latin ~ Those who could then told the others.
 - Columbus owned a printing house ~ Others printed it, since it was sure to sell.
 - Nobody copied by hand by then ~ Many still did, for years.
@@ -175,7 +175,7 @@ From 1405, a Chinese admiral named Zheng leads huge fleets as far as East Africa
 @predict jupiter jupiter
 It’s 1610. Night after night, small lights near Jupiter change places. They never get left behind.
 ? What are they?
-= Moons, going around Jupiter
+= Moons of Jupiter
 - Stars, far behind it ~ Jupiter moves past the stars. They’d drop back after a night or two.
 - Scratches on the lens ~ Turn the telescope a little, and scratches turn with it.
 < Galileo worked it out within about a week, and had it in print by March.
