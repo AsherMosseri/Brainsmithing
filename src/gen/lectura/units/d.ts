@@ -223,7 +223,7 @@ const CLIMA = `| Mañana amanecerá con niebla en la costa. Maneje con cuidado a
 | Al mediodía saldrá el sol, y llegaremos a 27 grados.
 | Por la noche entrará un frente frío, con viento fuerte y lluvia. Guarde lo que tenga en el balcón.
 | El jueves seguirá lloviendo, aunque menos.`
-const UYUNI = `| En Bolivia hay un desierto blanco, el salar de Uyuni. Es la planicie de sal más grande del mundo: mide unos 10,000 kilómetros cuadrados.
+const UYUNI = `| En Bolivia hay un desierto blanco, el salar de Uyuni. Es la planicie de sal más grande del mundo: mide unos 10 mil kilómetros cuadrados.
 | En la época de lluvias, una parte se cubre de agua. Cuando no hay viento, el agua refleja el cielo como un espejo.
 | En las fotos, la gente parece caminar sobre las nubes.`
 const EMPLEO = `| HELADERÍA LA NUBE BUSCA AYUDANTE
@@ -496,11 +496,11 @@ ${WIFI}
 @wrong trap own
 ${ESTAFA}
 ? This came by email. Which line asks for something that a real bank never asks for by email?
-- It says someone strange got in. ~ It’s there to worry you. It tells you something, and asks for nothing.
-= It wants you to type in your password.
-- It says you could lose your photos. ~ That’s a threat, and it asks for nothing. A bank doesn’t even have your photos.
-- It’s signed by “the Bank.” ~ That’s odd, since a real one gives its name. But it asks for nothing.
-> No bank needs you to send it your password. Don’t press the link. Go to the bank’s own site.
+- \`Hemos visto un acceso raro\` ~ It’s there to worry you. It tells you something, and asks for nothing.
+= \`Escriba su contraseña en los próximos diez minutos\`
+- \`Perderá todas sus fotos\` ~ That’s a threat, and it asks for nothing. A bank doesn’t even have your photos.
+- \`Atentamente: el Banco\` ~ That’s odd, since a real one gives its name. But it asks for nothing.
+> \`Contraseña\` is password, and no bank needs you to send it yours. Don’t press the link. Go to the bank’s own site.
 @choose hurry own
 ${ESTAFA}
 ? What is \`en los próximos diez minutos\` there for?

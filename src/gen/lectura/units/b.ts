@@ -380,7 +380,7 @@ ${VUELO}
 | No incluye libros nuevos.
 > \`Todo a mitad de precio\` sounds like everything is half off.
 > The next lines take some of it back: until Saturday, in cash.
-> \`No incluye\` leaves out the new books. So “everything” is the used ones, this week.`,
+> \`No incluye\` leaves out the new books. So “everything” is all the rest, until Saturday.`,
     make: drill(MONEY, { ask: ['Which of these could you wear?', 'Which of these have to do with paying?'], in: pairs('zapatos, shoes; camisa, shirt; pantalón, pants; chamarra, jacket; bufanda, scarf; gorra, cap; vestido, dress'), out: pairs('moneda, coin; recibo, receipt; billete, bill; efectivo, cash; cuenta, check; descuento, discount; precio, price') }),
     items: `
 @number two-pairs own

@@ -134,7 +134,7 @@ ${RESENA}
 ? You’re reading a review to decide where to go. Put these in a good order.
 + Underline what you could check
 + Look at what’s left: the opinions
-+ Ask if you want the same thing
++ Ask if you want what the writer wanted
 > A review tells you about the place, and about the one who wrote it.`,
   }),
   skill({

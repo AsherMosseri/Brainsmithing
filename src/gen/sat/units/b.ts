@@ -25,11 +25,11 @@ In winter a wood frog’s heart stops, and it doesn’t breathe. It looks dead. 
 - familiar ~ Nothing here says how well anyone knows it.
 > The part after the colon explains the word: it stops, and then it’s over. So it’s something that doesn’t last.
 @choose crossword crossword
-The first crossword ran in the Fun section of a New York paper in 1913. It was one small diamond of squares, and it hardly looked ____. Yet it took off, and soon papers across the country had one.
+The first crossword ran in the Fun section of a New York paper in 1913. It was one small diamond of squares, and it hardly looked ____. Yet it took off, and in time papers across the country had one.
 ? Which word fits the blank best?
 = momentous
 - simple ~ One small diamond of squares does look simple.
-- difficult ~ Nothing here is about how hard it was.
+- accidental ~ Nothing here is about whether it came by chance.
 - handmade ~ “Yet it took off” needs a word about how much it would matter.
 > “Hardly” and “yet” work together. It didn’t look like a big moment, and it turned out to be one.
 @choose offset dust
@@ -286,7 +286,7 @@ Text 2. Cook a dish once from memory, and you’ll learn more than from reading 
 > Reading it first isn’t the same as sticking to it. Don’t give a writer a stronger view than the one on the page.
 @all color bridge
 Text 1. The bridge’s color keeps ships safe. Orange stands out in fog.
-Text 2. The architect wanted a color that went with the warm hills and stood out from the cool water. If it helps the ships, so much the better.
+Text 2. The architect wanted a color that went with the warm hills and stood out from the cool water. It helps the ships too, and so much the better.
 ? What would both writers accept?
 = The color can help ships see the bridge
 = The bridge is orange

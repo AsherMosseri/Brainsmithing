@@ -390,7 +390,7 @@ ${MUDANZA}
 ? ¿Qué muestra que le cuesta irse?
 = Toca una mesa que ya no está
 - Las cajas llegan al techo ~ That shows how much there is to move. It says nothing of a feeling.
-- Las plantas van en el carro ~ That’s how they travel. It names no feeling.
+- Va a viajar en carro ~ Anyone glad to go would travel the same way.
 - Había un calendario en la pared ~ That’s a thing in the room.
 = Dice “bueno”, y habla de otra cosa
 > The hand on a table that’s gone says the most. \`Bueno\` is what people say when they’d rather not say it.

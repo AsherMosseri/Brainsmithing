@@ -259,7 +259,7 @@ On a garden gate it says «Attenti al cane».
 = You’d meet outside the movie theater ~ «Davanti al cinema» is in front of it.
 - You’d meet on Sunday ~ «Sabato» is Saturday, as in Spanish.
 = It may rain ~ «Dicono che piove», and you’re asked to bring an umbrella.
-> «Ancora», «davanti» and «ombrello» may be new. The rest was there from Spanish, and it was enough.
+> «Ancora» is still, «davanti a» is in front of, and «ombrello» is an umbrella. If those were new, the words around them help: «studiare», «cinema», «piove».
 @wrong apartment signs own
 «Affittasi appartamento luminoso, terzo piano, due camere, vicino al mercato. No ascensore.»
 ? Someone sums it up in English. Which line is wrong?

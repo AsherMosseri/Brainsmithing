@@ -228,7 +228,7 @@ For 30 houses in one town, the line of best fit is: price = 50,000 + 200 × size
 > The ladder, the wall and the ground make a right triangle.
 > The ladder is across from the square corner. So it’s the longest side, the hypotenuse, and the 13 comes first.
 > Now take the angle at the ladder’s foot. Its sine is 12/13: the side across from it, over the hypotenuse.
-> Its cosine is 5/13: the side next to it, over the hypotenuse.
+> Its cosine is 5/13: the side next to it, over the hypotenuse. For the angle at the top, those two swap. And the two angles add up to 90°.
 > Its tangent is 12/5: the side across, over the side next to it.`,
     make: {
       number: [

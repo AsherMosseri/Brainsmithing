@@ -263,7 +263,7 @@ In one park, a saguaro’s first arm comes at 50 to 70 years. In drier places it
 - One with an arm is likely to be 50 or more. ~ That’s what the text would lead you to expect.
 > In a dry place it could be 90 and have none. “Has to” is a strong word, so look for one case that breaks it.
 @wrong bakery own
-The bakery sells out by 9 on Saturdays. On weekdays there’s still bread at noon.
+The bakery opens at 7 every day. On Saturdays it sells out by 9. On weekdays there’s still bread at noon.
 ? Which conclusion goes too far?
 - On Saturdays it’s best to come early. ~ It is, if you want bread.
 - On weekdays you can take your time. ~ Until noon, at least.

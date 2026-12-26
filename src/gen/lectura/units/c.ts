@@ -303,7 +303,7 @@ ${PANADERIA}
 = Eighty-nine and a half pesos
 - Eight thousand nine hundred and fifty pesos ~ In Uruguay the comma goes where the United States puts the point.
 < Two kilos come to 179 pesos.
-> Argentina, Chile, Colombia, Peru and Uruguay write decimals with a comma. Mexico writes them with a point.`,
+> Argentina, Chile, Colombia and Uruguay write decimals with a comma. Mexico writes them with a point.`,
   }),
   skill({
     id: 'es.r.little-words', title: 'Words that turn it around', facts: 'fase aunque embargo sino casi own',
@@ -313,7 +313,7 @@ ${PANADERIA}
 | Aunque está viejo, casi lo vende dos veces.
 | Las dos veces dijo: “Todavía no”.
 > \`Ya no maneja\`: the driving has stopped. \`Todavía tiene\`: the car is still there.
-> \`Casi lo vende\` is “almost sells it.” So it never got sold.
+> \`Casi lo vende\` is “almost sold it,” though the verb is in the present. So it never got sold.
 > \`Todavía no\` is “not yet.” It leaves the door open.`,
     make: {
       choose: [['phase', (r) => {

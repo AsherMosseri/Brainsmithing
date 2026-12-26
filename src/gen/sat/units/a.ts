@@ -61,12 +61,12 @@ Someone explains the two parts of a half.
 - You can’t go back to the first part from the second. ~ That’s so. Look over your answers before you move on.
 > If the first part goes well, the second is harder. So a hard second part can be a good sign.
 @wrong typed-line typed
-Someone lists ways to type three and a half as a Math answer.
+Someone lists ways to type four and a half as a Math answer.
 ? Which one won’t do?
-- \`3.5\` ~ A decimal is fine.
-- \`7/2\` ~ A fraction is fine.
-= \`3 1/2\`
-> A whole number with a fraction beside it has to be typed another way: 7/2 or 3.5.
+- \`4.5\` ~ A decimal is fine.
+- \`9/2\` ~ A fraction is fine.
+= \`4 1/2\`
+> A whole number with a fraction beside it has to be typed another way: 9/2 or 4.5.
 @choose typed-long typed
 You worked out 2/3 and want to type it as a decimal instead.
 ? Which one is close enough?

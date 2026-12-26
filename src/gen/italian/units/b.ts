@@ -19,7 +19,7 @@ const FALSE: readonly { it: string; line: string; en: string; also: readonly str
   { it: 'topo', line: 'Il gatto ha preso un topo.', en: 'mouse', also: ['rat', 'mice'], not: ['mole'], has: 'A mole is a «talpa».' },
   { it: 'aceto', line: 'Olio e aceto per l’insalata?', en: 'vinegar', also: ['balsamic vinegar'], not: ['oil', 'olive oil'], has: 'Oil is «olio».' },
   { it: 'gamba', line: 'Mi fa male la gamba.', en: 'leg', also: ['legs', 'my leg', 'your leg'], not: ['shrimp', 'prawn'], has: 'A shrimp is a «gambero».' },
-  { it: 'spalla', line: 'Porta la borsa sulla spalla.', en: 'shoulder', also: ['shoulders', 'my shoulder', 'your shoulder', 'their shoulder', 'one shoulder'], not: ['back'], has: 'One «spalla» is a shoulder. The back is the «schiena».' },
+  { it: 'spalla', line: 'Porta la borsa sulla spalla.', en: 'shoulder', also: ['shoulders', 'my shoulder', 'your shoulder', 'their shoulder', 'one shoulder'], not: ['back'], has: 'The back is the «schiena».' },
   { it: 'tovaglia', line: 'La tovaglia è già sul tavolo.', en: 'tablecloth', also: ['table cloth', 'cloth', 'table cover'], not: ['towel'], has: 'A towel is an «asciugamano».' },
   { it: 'officina', line: 'La macchina è in officina.', en: 'garage', also: ['workshop', 'repair shop', 'auto shop', 'mechanic', 'the mechanic’s', 'body shop', 'shop', 'car shop', 'auto repair shop', 'mechanics', 'auto repair', 'repairs', 'car repair shop', 'repair garage', 'mechanic’s shop', 'at the mechanic’s', 'in the shop'], not: ['office'], has: 'An office is an «ufficio».' },
   { it: 'caldo', line: 'Oggi fa molto caldo.', en: 'hot', also: ['warm', 'heat', 'warmth', 'hot weather', 'it’s hot', 'very hot'], not: ['broth', 'soup', 'cold'], has: 'Broth is «brodo», and cold is «freddo».' },
@@ -217,8 +217,8 @@ A sign at a farm stand says «Uova fresche».
     make: {
       word: [say('means', (r) => { const w = r.pick(FALSE); return { scene: { text: [`«${w.line}»`] }, ask: `What does «${w.it}» mean here? Answer in English.`, words: [w.en, ...w.also], near: w.not.map((x) => [x, `That’s not it. ${w.has}`] as const), why: `Here it’s “${w.en}”. ${w.has}` } })],
       all: [['same', (r) => {
-        const n = r.int(1, 3), yes = r.shuffle(ALIKE).slice(0, n), no = r.shuffle(FALSE.filter((w) => w.it !== 'tenda' && w.it !== 'aceto')).slice(0, 5 - n)
-        return { ask: 'Which of these mean the same as the Spanish word they look like?', options: [...yes.map((x) => good(`«${x}»`)), ...no.map((w) => opt(`«${w.it}»`, w.it === 'osso' ? 'It looks like Spanish «oso», a bear, but it means “bone”.' : `It means “${w.en}”. ${w.has}`))], why: `You can trust ${listed(yes)}. Most words that look alike do mean the same. The others are the few to watch for.` }
+        const n = r.int(1, 3), yes = r.shuffle(ALIKE).slice(0, n), no = r.shuffle(FALSE.filter((w) => w.it !== 'tenda' && w.it !== 'aceto' && w.it !== 'osso')).slice(0, 5 - n)
+        return { ask: 'Which of these mean the same as the Spanish word they look like?', options: [...yes.map((x) => good(`«${x}»`)), ...no.map((w) => opt(`«${w.it}»`, `It means “${w.en}”. ${w.has}`))], why: `You can trust ${listed(yes)}. Most words that look alike do mean the same. The others are the few to watch for.` }
       }]],
     },
     items: `
@@ -254,6 +254,7 @@ A traveler who speaks Spanish turns four Italian lines into English.
 Italian «salire» is to go up.
 ? What’s the Spanish verb for that?
 = subir
+& ascender
 - salir ~ That’s to go out, which is «uscire» in Italian.
 - subire ~ That’s Italian too, and it means to go through something bad, or to put up with it.
 > «Subir» in Spanish, «salire» in Italian. And Spanish «salir» is «uscire».`,
