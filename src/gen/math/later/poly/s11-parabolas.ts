@@ -18,7 +18,7 @@ const across = (h: number, a: number, k: number, s: string) => ({ graph: bowl(a,
 const AXIS = 'A parabola is the same on both sides of its axis, so points at the same height are the same distance from it.'
 const S1107 = skill('ma.s11.07',
   'Drawing a parabola from its equation, and reading one back.',
-  'A parabola is the same on both sides of a line through its vertex, where it turns. In `y = 2(x − 3)^2 + 1` the square can’t go below 0, so the lowest point is (3, 1). For `y = ax^2 + bx + c`, the turn is where x is −b over 2a. If `a` is negative, it opens down.',
+  'A parabola is the same on both sides of its vertex, where it turns. In `y = 2(x − 3)^2 + 1` the square can’t go below 0, so the lowest point is (3, 1). For `y = ax^2 + bx + c`, the turn is where x is −b over 2a. If `a` is negative, it opens down.',
   [
     {
       kind: 'mark the vertex', at: [5, 0, 0],
@@ -43,7 +43,7 @@ const S1107 = skill('ma.s11.07',
       make: (r) => until(() => { const [a, b] = r.pick(WIDTHS), h = r.int(-3, 3), k = r.int(-4, 4); return shows(a, b, h, k) && (h || k) ? { q: 'What is the equation of this parabola?', v: { a, b, h, k }, fig: bowl(a, b, h, k), text: `y = ${vertexForm(a, b, h, k)}`, form: 'curve', letters: 'xy' } : null }),
       steps(v) {
         const d = v.b === 1 ? 1 : 2, up = (v.a * d * d) / v.b, base = vertexForm(1, 1, v.h, v.k)
-        return [`Its vertex is ${pt(v.h, v.k)}. With nothing in front of the square, that’s ${m(`${base}`)}.`, `From the vertex, go ${d === 1 ? '1 square' : '2 squares'} across: the graph is ${Math.abs(up)} ${up > 0 ? 'up' : 'down'}. ${m('x^2')} would be ${d * d} up.`, `So the number in front is ${m(`${N(up)} ÷ ${d * d} = ${N(frac(v.a, v.b))}`)}.`, `All of it: ${m(`y = ${vertexForm(v.a, v.b, v.h, v.k)}`)}`]
+        return [`Its vertex is ${pt(v.h, v.k)}. With nothing in front of the square, that’s ${m(`${base}`)}.`, ...(d === 1 ? [`From the vertex, go 1 square across: the graph is ${Math.abs(up)} ${up > 0 ? 'up' : 'down'}. ${m('x^2')} would be 1 up.`, `If that isn’t on a corner, go 2 across, where ${m('x^2')} would be 4 up.`] : [`From the vertex, 1 square across isn’t on a corner, so go 2.`, `The graph is ${Math.abs(up)} ${up > 0 ? 'up' : 'down'} there. ${m('x^2')} would be 4 up.`]), `So the number in front is ${m(`${N(up)} ÷ ${d * d} = ${N(frac(v.a, v.b))}`)}.`, `All of it: ${m(`y = ${vertexForm(v.a, v.b, v.h, v.k)}`)}`]
       },
       slips: (v): Wrong[] => [...(v.h ? [[`y = ${vertexForm(v.a, v.b, -v.h, v.k)}`, `The square has to be 0 when x is ${N(v.h)}, so it’s ${m(poly([1, -v.h]))}.`] as Wrong] : []), ...(v.a === 1 && v.b === 1 ? [] : [[`y = ${vertexForm(1, 1, v.h, v.k)}`, 'The vertex is right. Check how fast it rises or falls from there, and which way.'] as Wrong]), [`y = ${vertexForm(-v.a, v.b, v.h, v.k)}`, 'Check which way it opens.'], ...(v.k ? [[`y = ${vertexForm(v.a, v.b, v.h, -v.k)}`, 'The number at the end is the vertex’s height, with its own sign.'] as Wrong] : [])],
     },
@@ -67,7 +67,7 @@ const S1107 = skill('ma.s11.07',
     {
       kind: 'from where it crosses', at: [0, 0, 5], told: true,
       make: (r) => until(() => { const p = r.int(-6, 4), q = p + 2 * r.int(1, 4), a = r.pick([1, 2, -1, -2, 3]), h = (p + q) / 2, k = -a * (q - h) ** 2; return p * q && Math.abs(k) <= 50 ? { q: `A parabola crosses the x-axis at ${N(p)} and ${N(q)}. Its ${a > 0 ? 'lowest' : 'highest'} point is at a height of ${N(k)}. What is its equation?`, v: { p, q, a, h, k }, text: `y = ${v0(a)}${facs([p, q])}`, form: 'curve', letters: 'xy' } : null }),
-      steps: (v) => [`Each crossing gives a factor: ${m(facs([v.p, v.q]))}, times some number.`, `The turn is halfway between ${N(v.p)} and ${N(v.q)}, where x is ${N(v.h)}. The factors come to ${N(v.h - v.p)} × ${neg(v.h - v.q)} = ${N((v.h - v.p) * (v.h - v.q))} there.`, `The height there is ${N(v.k)}, so the number in front is ${N(v.k)} ÷ ${neg((v.h - v.p) * (v.h - v.q))} = ${N(v.a)}.`, `So it’s ${m(`y = ${v0(v.a)}${facs([v.p, v.q])}`)}`],
+      steps: (v) => [`Each crossing gives a factor: ${m(facs([v.p, v.q]))}, times some number.`, `The turn is halfway between ${N(v.p)} and ${N(v.q)}, where x is ${N(v.h)}.`, `The factors come to ${N(v.h - v.p)} × ${neg(v.h - v.q)} = ${N((v.h - v.p) * (v.h - v.q))} there.`, `The height there is ${N(v.k)}, so the number in front is ${N(v.k)} ÷ ${neg((v.h - v.p) * (v.h - v.q))} = ${N(v.a)}.`, `So it’s ${m(`y = ${v0(v.a)}${facs([v.p, v.q])}`)}`],
       slips: (v): Wrong[] => [...(v.a === 1 ? [] : [[`y = ${facs([v.p, v.q])}`, `That crosses in the right places, but at the turn it’s ${N((v.h - v.p) * (v.h - v.q))}, not ${N(v.k)}.`] as Wrong]), [`y = ${v0(v.a)}${facs([-v.p, -v.q])}`, 'Crossing at 2 gives the factor x − 2: the sign is the opposite.'], [`y = ${v0(-v.a)}${facs([v.p, v.q])}`, `A ${v.a > 0 ? 'lowest' : 'highest'} point means it opens ${v.a > 0 ? 'up' : 'down'}.`]],
     },
     {
@@ -96,7 +96,7 @@ const COUNTS = (o: Op): string => (strict(o) ? `The ${o} sign leaves out the pla
 /** From where it's 0 to the answer: which part is below the axis, which counts, and what it comes to. */
 const readOff = (a: number, p: Frac | number, q: Frac | number, o: Op): string[] => {
   const [x, y] = sizes(p, q), mid = less(o) === a > 0
-  return [`It’s 0 at ${m(N(x))} and ${m(N(y))}. The graph is a U ${a > 0 ? 'opening up, so it’s below 0 between them and above 0 outside' : 'opening down, so it’s above 0 between them and below 0 outside'}.`, `This asks where it’s ${less(o) ? 'below' : 'above'} 0, so that’s ${mid ? 'between them' : 'outside them'}. ${COUNTS(o)}: ${m(answerOf(a, p, q, o))}`]
+  return [`It’s 0 at ${m(N(x))} and ${m(N(y))}.`, `The graph is a U ${a > 0 ? 'opening up, so it’s below 0 between them and above 0 outside' : 'opening down, so it’s above 0 between them and below 0 outside'}.`, `This asks where it’s ${less(o) ? 'below' : 'above'} 0, so that’s ${mid ? 'between them' : 'outside them'}.`, `${COUNTS(o)}: ${m(answerOf(a, p, q, o))}`]
 }
 const wrongEnds = (a: number, p: Frac | number, q: Frac | number, o: Op): Wrong[] => {
   const other = answerOf(a, p, q, TURN[o]), flip: Op = ({ '<': '≤', '≤': '<', '>': '≥', '≥': '>' } as const)[o], minus = (x: Frac | number) => (typeof x === 'number' ? -x : frac(-x.p, x.q))
@@ -129,7 +129,7 @@ const S1110 = skill('ma.s11.10',
     {
       kind: 'get 0 on one side', at: [0, 5, 0],
       make: (r) => until(() => { const [p, q] = distinct(r, 2, () => r.int(-8, 8)), o = r.pick(OPS), [, b, c] = fromRoots([p, q]), d = r.bool(0.5) ? nz(r, 1, 6) : 0, e = d && r.bool() ? 0 : -c; return (d || e) && [1, b + d, c + e].some((x, i) => i && x) ? { q: askFor(poly([1, b + d, c + e]), o, poly([d, e])), v: { p, q, d, e, o }, text: answerOf(1, p, q, o), form: 'interval-any' } : null }),
-      steps: (v) => { const cs = fromRoots([v.p, v.q]); return [`Take ${m(poly([v.d, v.e]))} from both sides, so there’s 0 on the right: ${m(`${poly(cs)} ${opOf(v)} 0`)}.`, `Factor: ${m(`${facs([v.p, v.q])} ${opOf(v)} 0`)}.`, ...readOff(1, v.p, v.q, opOf(v))] },
+      steps: (v) => { const cs = fromRoots([v.p, v.q]); return [`${v.d < 0 || (!v.d && v.e < 0) ? `Add ${m(poly([-v.d, -v.e]))} to` : `Take ${m(poly([v.d, v.e]))} from`} both sides, so there’s 0 on the right: ${m(`${poly(cs)} ${opOf(v)} 0`)}.`, `Factor: ${m(`${facs([v.p, v.q])} ${opOf(v)} 0`)}.`, ...readOff(1, v.p, v.q, opOf(v))] },
       slips: (v) => wrongEnds(1, v.p, v.q, opOf(v)),
     },
     {
@@ -147,7 +147,7 @@ const S1110 = skill('ma.s11.10',
     {
       kind: 'always or never', at: [0, 0, 3],
       make: (r) => until(() => { const h = r.int(-5, 5), k = r.int(1, 9), o = r.pick(OPS), a = r.pick([1, 1, -1]), cs = [a, -2 * a * h, a * (h * h + k)]; return { q: askFor(poly(cs), o, '0'), v: { h, k, a, o }, text: less(o) === a > 0 ? NO_SOLUTION : ALL_REALS, form: 'interval-any' } }),
-      steps: (v) => { const cs = [v.a, -2 * v.a * v.h, v.a * (v.h * v.h + v.k)]; return ['This doesn’t factor, so complete the square to see how low or high it goes.', `${m(`${poly(cs)} = ${sum([[v.a, v.h ? `${bin(1, -v.h)}^2` : 'x^2'], [v.a * v.k, '']])}`)}.`, `The square is never below 0, so the whole thing is ${v.a > 0 ? `at least ${v.k}` : `at most ${N(-v.k)}`}.`, `It’s always ${v.a > 0 ? 'above' : 'below'} 0: ${less(opOf(v)) === v.a > 0 ? NO_SOLUTION : ALL_REALS}`] },
+      steps: (v) => { const cs = [v.a, -2 * v.a * v.h, v.a * (v.h * v.h + v.k)]; return [...(v.h ? ['This doesn’t factor, so complete the square to see how low or high it goes.', `${m(`${poly(cs)} = ${sum([[v.a, `${bin(1, -v.h)}^2`], [v.a * v.k, '']])}`)}.`] : [`This doesn’t factor, so see how ${v.a > 0 ? 'low' : 'high'} it goes.`]), `The square is never below 0, so the whole thing is ${v.a > 0 ? `at least ${v.k}` : `at most ${N(-v.k)}`}.`, `It’s always ${v.a > 0 ? 'above' : 'below'} 0: ${less(opOf(v)) === v.a > 0 ? NO_SOLUTION : ALL_REALS}`] },
       slips: (v): Wrong[] => [[less(opOf(v)) === v.a > 0 ? ALL_REALS : NO_SOLUTION, 'Put 0 in for x, and compare the two sides.'], [`x ${opOf(v)} ${N(v.h)}`, 'Try a number on the other side of that. It works out the same.']],
     },
     {

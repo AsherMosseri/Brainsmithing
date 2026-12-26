@@ -180,10 +180,10 @@ describe('months of sessions with math', () => {
   })
 
   it('settles into light upkeep for a learner who knows it all', { timeout: 120_000 }, async () => {
-    // How much the check leaves open is luck, from two months of light days to five. So five learners are taken together, and the middle one is through.
+    // How much the check leaves open is luck, from five and a half months of light days to a year, over nine of them. So five learners are taken together, and the middle one is through. Its time grows with the skills there are: 200 days when there were 203, and 260 for 263.
     const lessons: string[] = [], left: number[] = []
     for (const who of ['', 'b', 'c', 'd', 'e']) {
-      const { days } = await simulateMath({ sch, days: 200, seed: `knows${who}`, len: 10, light: (d) => d > 0 && LATE(d), paused: PAUSED, course: 'geo', knows: new Set(MATH_ORDER) })
+      const { days } = await simulateMath({ sch, days: 260, seed: `knows${who}`, len: 10, light: (d) => d > 0 && LATE(d), paused: PAUSED, course: 'geo', knows: new Set(MATH_ORDER) })
       promises(days, 10)
       left.push(days.at(-1)!.freshMath)
       lessons.push(...days.flatMap((x) => x.startedMath))

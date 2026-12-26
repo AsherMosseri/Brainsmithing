@@ -26,7 +26,7 @@ const flipOne = (xs: readonly number[]): number[] => sorted(xs.map((x) => -x))
 const elsewhere = (xs: readonly number[]): number[] => { const at = [...new Set(xs)], [d] = doubles(xs), to = at.find((x) => x !== d)!; return sorted([...at, to]) }
 const S1018 = skill('ma.s10.18',
   'Knowing the shape of a polynomial’s graph from its equation, and back.',
-  'Far out, only the highest power matters. An odd one goes opposite ways at the two ends, and an even one goes the same way. A negative number in front turns it upside down. Each factor gives a zero. The graph goes through the x-axis there, but if the factor is squared, it touches and turns back.',
+  'Far out, only the highest power matters. An odd one goes opposite ways at the two ends, and an even one the same way. A minus in front turns it upside down. A factor like `x − 3` gives a zero: the graph goes through the x-axis there. If the factor is squared, it touches and turns back.',
   [
     {
       kind: 'the ends', at: [5, 0, 0], same: (v) => ['ends', textOf(v, 'p')],
@@ -45,8 +45,8 @@ const S1018 = skill('ma.s10.18',
     {
       kind: 'the lowest degree', at: [0, 5, 0], tight: true,
       make: (r) => until(() => { const xs = zeros(r, r.bool(0.75)), two = r.bool(0.25) ? sorted([...xs, xs.find((x) => !doubles(xs).includes(x)) ?? xs[0]]) : xs, a = r.pick([1, -1]), fig = fitted(fromRoots(two, a)); return fig && two.length > 2 && Math.max(...two.map((x) => two.filter((y) => y === x).length)) < 3 ? { q: 'All the zeros of a polynomial show in this graph. What is the lowest degree it could have?', v: { xs: keep(two) }, fig, num: two.length } : null }),
-      steps(v) { const xs = numbersOf(v, 'xs'), d = doubles(xs), through = [...new Set(xs)].filter((x) => !d.includes(x)); return [...(through.length ? [`It goes through the axis at ${words(through.map(N))}. Each of those needs one factor.`] : []), ...(d.length ? [`It touches the axis and turns back at ${words(d.map(N))}. ${d.length > 1 ? 'Each of those needs' : 'That needs'} a squared factor, which counts as 2.`] : []), `Add them up: ${[...through.map(() => 1), ...d.map(() => 2)].join(' + ')} = ${xs.length}`] },
-      slips(v) { const xs = numbersOf(v, 'xs'), n = new Set(xs).size; return [[n, 'Where it only touches the axis, the factor is squared, so it counts twice.'], [2 * n, 'Where it goes straight through, one factor is enough.'], [xs.length - 1, 'That’s how many times it turns. The degree is one more.']] },
+      steps(v) { const xs = numbersOf(v, 'xs'), d = doubles(xs), through = [...new Set(xs)].filter((x) => !d.includes(x)); return [...(through.length ? [`It goes through the axis at ${words(through.map(N))}. ${through.length > 1 ? 'Each of those needs' : 'That needs'} one factor.`] : []), ...(d.length ? [`It touches the axis and turns back at ${words(d.map(N))}. ${d.length > 1 ? 'Each of those needs' : 'That needs'} a squared factor, which counts as 2.`] : []), `Add them up: ${[...through.map(() => 1), ...d.map(() => 2)].join(' + ')} = ${xs.length}`] },
+      slips(v) { const xs = numbersOf(v, 'xs'), n = new Set(xs).size; return [[n, 'Where it only touches the axis, the factor is squared, so it counts twice.'], [2 * n, 'Where it goes straight through, one factor is enough.'], [xs.length - 1, 'That’s how many times it turns. The degree is at least one more.']] },
     },
     {
       kind: 'its equation', at: [0, 6, 0], tight: true,
@@ -57,8 +57,8 @@ const S1018 = skill('ma.s10.18',
     {
       kind: 'how many turns', at: [0, 3, 0],
       make: (r) => until(() => { const n = r.int(3, 8), a = nz(r, 1, 5), k = r.int(1, n - 1), ts = [[nz(r, 1, 9), k === 1 ? 'x' : `x^${k}`], [a, `x^${n}`], [nz(r, 1, 9), '']] as const; return { q: `Going by its degree alone, what is the most times the graph of ${m(sum(r.bool() ? ts : [ts[1], ts[0], ts[2]]))} could turn?`, v: { n, k }, num: n - 1 } }),
-      steps: (v) => ['Between each zero and the next, a graph has to turn around.', `Its degree is ${v.n}, so it has at most ${v.n} zeros, with ${v.n - 1} gaps between them.`, `One less than the degree: ${v.n} − 1 = ${v.n - 1}`],
-      slips: (v): Wrong[] => [[v.n, 'That’s the most zeros it can have. Turns come between them, so there’s one fewer.'], [v.k, 'Look for the highest power, wherever it’s written.'], [v.n + 1, 'It’s one less than the degree, not one more.']],
+      steps: (v) => ['A polynomial’s graph turns at most one time fewer than its degree.', `The highest power is ${m(`x^${v.n}`)}, so the degree is ${v.n}.`, `One less than that: ${v.n} − 1 = ${v.n - 1}`],
+      slips: (v): Wrong[] => [[v.n, 'That’s the degree. The graph turns at most one time fewer than that.'], [v.k, 'Look for the highest power, wherever it’s written.'], [v.n + 1, 'It’s one less than the degree, not one more.']],
     },
     {
       kind: 'a number in front', at: [0, 0, 5], tight: true,
@@ -98,12 +98,12 @@ const CLAIMS: readonly ((a: number) => readonly [left: string, is: P, not: P])[]
 const HOW: Readonly<Record<string, readonly [is: string, name: string]>> = { diff: ['a^2 − b^2 = (a + b)(a − b)', 'a difference of two squares'], sum: ['(a + b)(a − b) = a^2 − b^2', 'a sum times a difference'] }
 const S1019 = skill('ma.s10.19',
   'Telling what’s true for every number, and putting it to use.',
-  'An identity is an equation that’s true whatever number you put in. To show one, multiply out one side until it matches the other. One number that fails is enough to show it isn’t an identity. Once you have one, it can save work: `(a + b)(a − b) = a^2 − b^2` turns 103 × 97 into 10,000 − 9.',
+  'An identity is an equation that’s true whatever number you put in. To show one, multiply out one side until it matches the other. One number that fails is enough to show it isn’t one. An identity can save work: `(a + b)(a − b) = a^2 − b^2` turns 103 × 97 into 10,000 − 9.',
   [
     {
       kind: 'is it always true', at: [5, 0, 0],
       make(r) { const i = r.int(0, CLAIMS.length - 1), a = r.int(2, 9), yes = r.bool(), [left, is, not] = CLAIMS[i](a); return { q: `Is ${m(`${left} = ${poly(yes ? is : not)}`)} true for every x?`, v: { i, a, left }, yes } },
-      steps(v, p) { const [left, is] = CLAIMS[v.i](v.a), yes = p.answer.kind === 'yesno' && p.answer.value; return [`Multiply out the left side: ${m(`${left} = ${poly(is)}`)}.`, yes ? 'That’s the right side exactly, so it’s true for every x: yes' : `The right side is something else. Try 1: the left side is ${N(valueOf(is, 1))}, and the right is ${N(valueOf(CLAIMS[v.i](v.a)[2], 1))}. So: no`] },
+      steps(v, p) { const [left, is, not] = CLAIMS[v.i](v.a), x = [1, 2].find((t) => valueOf(is, t) !== valueOf(not, t))!, yes = p.answer.kind === 'yesno' && p.answer.value; return [`Multiply out the left side: ${m(`${left} = ${poly(is)}`)}.`, ...(yes ? ['That’s the right side exactly, so it’s true for every x: yes'] : [`The right side is something else. Try ${x} for x: the left side is ${N(valueOf(is, x))}, and the right is ${N(valueOf(not, x))}.`, 'One number that fails is enough: no'])] },
     },
     {
       kind: 'the missing number', at: [5, 0, 0],
@@ -139,7 +139,7 @@ const S1019 = skill('ma.s10.19',
     {
       kind: 'match the two sides', at: [0, 5, 0],
       make: (r) => until(() => { const [p, q] = distinct(r, 2, () => nz(r, 1, 5)), a = nz(r, 1, 6), b = nz(r, 1, 6), first = r.bool(), one = [a + b, a * p + b * q]; return a + b && one[1] && Math.abs(a) !== Math.abs(b) ? { q: `${m(`${poly(one)} = a${bin(1, p)} + b${bin(1, q)}`)} is true for every x. What is ${m(first ? 'a' : 'b')}?`, v: { p, q, a, b, first: Number(first) }, num: first ? a : b } : null }),
-      steps(v) { const [p, q, want, l] = v.first ? [v.p, v.q, v.a, 'a'] : [v.q, v.p, v.b, 'b'], x = -q, left = (v.a + v.b) * x + v.a * v.p + v.b * v.q; return ['It’s true for every x, so pick the one that helps most.', `When x is ${N(x)}, ${m(poly([1, q]))} is 0, and the other letter is gone.`, `The left side comes to ${N(left)}, and ${m(poly([1, p]))} comes to ${N(x + p)}. So ${m(`${sum([[x + p, l]])} = ${N(left)}`)}${Math.abs(x + p) === 1 && x + p === 1 ? '' : `, and ${m(`${l} = ${N(want)}`)}`}`] },
+      steps(v) { const [p, q, want, l] = v.first ? [v.p, v.q, v.a, 'a'] : [v.q, v.p, v.b, 'b'], x = -q, left = (v.a + v.b) * x + v.a * v.p + v.b * v.q; return ['It’s true for every x, so pick the one that helps most.', `When x is ${N(x)}, ${m(poly([1, q]))} is 0, and the other letter is gone.`, `The left side comes to ${N(left)}, and ${m(poly([1, p]))} comes to ${N(x + p)}.`, ...(x + p === 1 ? [] : [`So ${m(`${sum([[x + p, l]])} = ${N(left)}`)}.`]), `${x + p === 1 ? 'So' : `Divide by ${N(x + p)}:`} ${m(`${l} = ${N(want)}`)}`] },
       slips: (v): Wrong[] => { const [mine, other] = v.first ? [v.a, v.b] : [v.b, v.a]; return [[other, 'That’s the other letter.'], [-mine, 'Check the signs when you put the number in.'], [v.a + v.b, 'That’s what the two letters add up to.']] },
     },
     {

@@ -1211,4 +1211,6 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 
 **384. Rough guesses has no minus key,** since no answer there is below zero. The lesson on flags with crosses now shows Australia's and New Zealand's, which its text talks about.
 
-**385. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. No second reader has worked through the new problems yet.
+**385. All of it was solved fresh twice, by readers who hadn't seen it.** 490 problems, and no key was wrong. What changed was the wording: lines that did two things at once were split, a few reasons that weren't true were put right, and story numbers that couldn't happen were changed. Two more simulated limits were then too close to luck. English beside math at ten minutes is now tried on 20 made-up learners, with the same limit, and someone who knows it all gets 260 light days to show it, since there are 60 more skills to check.
+
+**386. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. No second reader has worked through the new problems yet.

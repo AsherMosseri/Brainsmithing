@@ -13,7 +13,7 @@ import { trueOfMatrices } from './matrix.ts'
 import type { Problem } from '../types.ts'
 import { valueOf } from '../build.ts'
 
-const solving = (p: Problem) => /^Solve|^For what|has no solution|^What number makes|^Complete the square|solutions? of/.test(p.prompt)
+const solving = (p: Problem) => /^Solve|^For what|has no solution|^What number makes|^Complete the square|solutions? of|so that every term is the same/.test(p.prompt)
 
 export function falseAlgebra(line: string, p: Problem, all: readonly string[] = []): string[] {
   const out: string[] = [], found = p.params.frame ? foundIn(all) : null

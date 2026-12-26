@@ -140,7 +140,7 @@ export const CHECK_S12: Readonly<Record<string, Checker>> = {
     [/^The picture shows the graphs of f and g\. What is \(f ([+−·]) g\)\((−?\d+)\)\?$/, ([o, x], s) => { const ls = edges(s), as = (name: string): Fn => { const l = ls.find((e) => e.name === name)!; return (u) => l.a.y + ((l.b.y - l.a.y) / (l.b.x - l.a.x)) * (u - l.a.x) }; return num(both(as('f'), as('g'), o)(n(x))) }],
     [/^If f\(x\) = .+ and g\(x\) = (.+), what x-values? (?:isn’t|aren’t) in the domain of \(f\/g\)\(x\)\?( List every one\.)?$/, ([g, all]) => { const z = zerosOf(rule(g)); return all ? listOf(z) : z.length === 1 ? num(z[0]) : (() => { throw new Error('not one') })() }],
     [/ f\(x\) = (.+?) dollars from .+? g\(x\) = (.+?) dollars .+gives the profit\?$/, ([f, g]) => same((x) => rule(f)(x) - rule(g)(x))],
-    [/ f\(x\) = (.+?) gallons and .+? g\(x\) = (.+?) gallons\. .+gives the water gained\?$/, ([f, g]) => same((x) => rule(f)(x) - rule(g)(x))],
+    [/^A tank had leaked (\d+) gallons before a hose went on\. After x more minutes, the hose has put in f\(x\) = (.+?) gallons, and in all the leak has let out g\(x\) = (.+?) gallons\. .+gives the water gained since the leak began\?$/, ([lost, f, g]) => { if (rule(g)(0) !== n(lost)) throw new Error('the leak starts somewhere else'); return same((x) => rule(f)(x) - rule(g)(x)) }],
   ]),
   'ma.s12.06': reader([
     [/^If f\(x\) = (.+) and g\(x\) = (.+), what is ([fg]\([fg]\(−?\d+\)\))\?$/, ([f, g, ask]) => num(valueAt(ask, { f: rule(f), g: rule(g) }))],

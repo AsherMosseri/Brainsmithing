@@ -64,7 +64,7 @@ export const storySkill = (meta: StoryMeta): MathGenerator => ({
     return p
   },
   steps(p) {
-    const f = frameIn(p), v = told(p), spare = f.extra?.spare, x = v.more || v.x, lines = [...f.solve(v).steps]
+    const f = frameIn(p), v = told(p), spare = f.extra?.spare, x = 'more' in v ? v.more : v.x, lines = [...f.solve(v).steps]
     if (spare && x) lines[0] = `You don’t need ${spare.startsWith('the ') ? spare : `the ${x} ${spare}`}. ${lines[0]}`
     return lines.map((text, i) => (i === lines.length - 1 ? end(text, p) : say(text)))
   },

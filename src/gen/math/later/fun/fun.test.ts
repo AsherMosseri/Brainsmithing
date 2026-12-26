@@ -113,6 +113,36 @@ describe('functions, exponentials and logs', () => {
     expect([...new Set(errs)].slice(0, 20)).toEqual([])
   })
 
+  it('asks for an inverse on a graph nobody can read the wrong way and be right', () => {
+    const g = S12.find((x) => x.id === 'ma.s12.07')!
+    let seen = 0
+    for (let seed = 0; seed < 5000; seed++) {
+      const p = make(g, seed, 1), d = p.diagram
+      if (d?.kind !== 'grid') continue
+      seen++
+      const at = d.runs![0].at as readonly (readonly [number, number])[], { x, y } = p.params as unknown as { x: number; y: number }
+      expect(at.find(([, b]) => b === y)![0], p.prompt).toBe(x)
+      // f(y) isn't the answer too, and no corner of the graph lies on a straight run.
+      expect(at.find(([a]) => a === y)?.[1], p.prompt).not.toBe(x)
+      for (let i = 2; i < at.length; i++) { const [[a, b], [c, e], [h, k]] = at.slice(i - 2, i + 1); expect((e - b) * (h - c), p.prompt).not.toBe((k - e) * (c - a)) }
+    }
+    expect(seen).toBeGreaterThan(500)
+  })
+
+  it.runIf(ALL.some((g) => g.id === 'ma.s13.07'))('gives two logs that one base has', () => {
+    const g = ALL.find((x) => x.id === 'ma.s13.07')!
+    let seen = 0
+    for (const tier of [2, 3] as Tier[]) for (let seed = 0; seed < 3000; seed++) {
+      const p = make(g, seed, tier), got = /^If `?log_b\((\d+)\) = ([\d.]+)`? and `?log_b\((\d+)\) = ([\d.]+)/.exec(p.prompt)?.slice(1).map(Number)
+      if (!got) continue
+      seen++
+      // What ln b can be, going by each log before it was rounded.
+      const [[lo, hi], [low, high]] = [got.slice(0, 2), got.slice(2)].map(([x, y]) => [Math.log(x) / (y + 0.005), Math.log(x) / (y - 0.005)])
+      expect(Math.max(lo, low), p.prompt).toBeLessThan(Math.min(hi, high))
+    }
+    expect(seen).toBeGreaterThan(500)
+  })
+
   it('tells stories that start no sentence with a digit', () => {
     for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 200; seed++) { const s = storyParts(make(g, seed, tier)); if (s) expect(s.story + s.ask).not.toMatch(/(^|[.?] )\d/) }
   })

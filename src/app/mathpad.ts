@@ -366,7 +366,7 @@ export const inFraction = (e: Entry): boolean => boxesOf(e) !== null || e.path.s
 
 /** One key as the pad shows it: what it types, its name, and how many columns it takes. */
 export interface PadKey { key: MathKey; name: string; wide?: true }
-const NAMES: Record<string, string> = { ',': 'Comma', '±': 'Plus or minus', '×': 'Times', '<': 'Less than', '>': 'Greater than', '≤': 'Less than or equal to', '≥': 'Greater than or equal to', 'π': 'Pi', '[': 'Open square bracket', ']': 'Close square bracket', '∞': 'Infinity', '∪': 'Union', log: 'Log', ln: 'Natural log' }
+const NAMES: Record<string, string> = { ',': 'Comma', '±': 'Plus or minus', '×': 'Times', '<': 'Less than', '>': 'Greater than', '≤': 'Less than or equal to', '≥': 'Greater than or equal to', 'π': 'Pi', '[': 'Open square bracket', ']': 'Close square bracket', '∞': 'Infinity', '∪': 'Union', log: 'Log', ln: 'ln, the natural log' }
 const keyOf = (key: MathKey): PadKey => ({ key, name: NAMES[key] ?? key })
 /** Keys an answer's form needs beyond its letters. */
 const SIGNS: readonly MathKey[] = ['<', '>', '≤', '≥'], LOGS: readonly MathKey[] = ['log', 'ln']

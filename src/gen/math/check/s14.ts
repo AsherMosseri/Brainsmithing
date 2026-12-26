@@ -49,7 +49,7 @@ export const CHECK_S14: Readonly<Record<string, Checker>> = {
     }],
     [/^Someone works out ((?:\d+|\(.+?\))\/\(.+?\)) − (\(.+?\)\/\(.+?\))\. They get (.+)\. What went wrong, if anything\?$/, (a, b, theirs) => {
       const right = `${a} − ${b}`, second = /^\((.+) ([+−]) (\d+)\)\/(.+)$/.exec(b)!, half = `${a} − (${second[1]} ${second[2] === '+' ? '−' : '+'} ${second[3]})/${second[4]}`
-      return pick(choices, agree(theirs, right) ? /^Nothing/ : agree(theirs, half) ? /minus/ : agree(`(${theirs})/${second[4]}`, right) ? /bottoms/ : /canceled/)
+      return pick(choices, agree(theirs, right) ? /^Nothing/ : agree(theirs, half) ? /minus/ : agree(`(${theirs})/${second[4]}`, right) ? /left off/ : /canceled/)
     }],
   ]),
   'ma.s14.04': (p) => read(p, [simplify, [/^A trip out goes (\d+) miles per hour, and the same way back goes (\d+)\. The average speed for both is .+\. What is that, in miles per hour\?$/, (a, b) => {

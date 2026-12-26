@@ -28,6 +28,8 @@ export const LINES_1508: readonly Line[] = [
   ['In a stadium, the front row of one section has # seats. Each row behind it has # more seats than the row in front. How many seats are in the #.. row', (a, d, n) => adds(a, d, n).last],
   ['The first bus of the afternoon leaves # minutes after noon. Then a bus leaves every # minutes. How many minutes after noon does the #.. bus leave', (a, d, n) => adds(a, d, n).last],
   ['A new candle is # centimeters tall. While it’s lit, it gets # centimeters shorter every hour. How tall is it after # hours', (a, d, n) => { let x = a; for (let i = 0; i < n; i++) x -= d; return x }],
+  ['A rain barrel has # gallons in it when a gardener opens its tap. Every minute, # gallons run out. How many gallons are in the barrel after # minutes', (a, d, n) => { let x = a; for (let i = 0; i < n; i++) x -= d; return x }],
+  ['There are # centimeters of snow on the ground when a storm begins. Every hour of the storm adds # more. How deep is the snow # hours into the storm', (a, d, n) => { let x = a; for (let i = 0; i < n; i++) x += d; return x }],
   ['School is closed for snow. .. calls # people, each of them calls # others, and so on.. how many people have been called after # rounds', (a, r, n) => times(a, r, n).all],
   ...fold('A video gets # views on its first day. Every day after that, it gets TIMES as many views as the day before... How many views does it have after # days', (r) => (a, n) => times(a, r, n).all),
   ...fold('drops a single coin into an empty jar on the first day of the month. Each day after that, .. drops in TIMES as many coins as the day before. How many coins are in the jar after # days', (r) => (n) => times(1, r, n).all),

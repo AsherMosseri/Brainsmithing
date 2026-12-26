@@ -27,7 +27,7 @@ export const CHECK_S10_LATER: Readonly<Record<string, Checker>> = {
   'ma.s10.13': (p, _, choices) => read(p, [
     DIVIDE,
     [/^Something divided by (.+) is (.+), with a remainder of (.+)\. What was divided\?/, (d, q, e) => worth(`(${d})(${q}) + (${e})`)],
-    [/^Someone is dividing (.+) by (.+)\. They write (.+?), and take away (.+?)\. (?:They get (.+?)\. )?What went wrong\?$/, (a, d, t, back, left) => pick(choices, !agree(t, 'x^2') ? /first term/ : !agree(back, `x^2(${d})`) ? /multiplied/ : !agree(left, `${a} − (${back})`) ? /sign/ : /^Nothing/)],
+    [/^Someone is dividing (.+) by (.+)\. They write (.+?), and take away (.+?)\. (?:They get (.+?)\. )?What went wrong, if anything\?$/, (a, d, t, back, left) => pick(choices, !agree(t, 'x^2') ? /first term/ : !agree(back, `x^2(${d})`) ? /multiplied/ : !agree(left, `${a} − (${back})`) ? /sign/ : /^Nothing/)],
   ]),
   'ma.s10.14': (p, picture, choices) => read(p, [
     DIVIDE,

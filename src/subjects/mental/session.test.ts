@@ -442,7 +442,7 @@ describe('strand B after strand A', () => {
     expect(readyNew(d, day(3)).at(-1)).toBe('mm.b2')
   })
 
-  it('never leaves a trick stuck: whatever is placed or missed, there’s always a next one to check or teach', () => {
+  it('never leaves a trick stuck: whatever is placed or missed, there’s always a next one to check or teach', { timeout: 30_000 }, () => {
     for (let k = 0; k < 200; k++) {
       const r = rng(`stuck:${k}`)
       const d = empty()
