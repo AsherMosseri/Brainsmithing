@@ -31,7 +31,7 @@ import { showFrac, showMixed } from '../gen/frac.ts'
 import { answerOf, cueOf, formToFix, SELF_RATINGS, stepsOf, type SelfRating, type Served } from '../subjects/items.ts'
 import { NOT_LEARNED, type Input } from '../sync/events.ts'
 import { mathById, skillById } from '../gen/math/index.ts'
-import { loadStories, storyParts } from '../gen/math/story.ts'
+import { loadStories, NUMBERED, storyParts } from '../gen/math/story.ts'
 import { englishLesson, loadEnglish, sentenceParts } from '../gen/english/english.ts'
 import { englishSkill } from '../gen/english/map.ts'
 import { BLANK } from '../gen/english/blank.ts'
@@ -234,12 +234,12 @@ function ShortcutSheet() {
 
 type Prompted = Parameters<typeof storyParts>[0] & { math?: string }
 const promptClass = (p: Prompted) => `prompt${storyParts(p) || sentenceParts(p) ? ' long story' : p.prompt.length > 18 ? ' long' : ''}${p.math ? ' algebra' : ''}`
-/** A prompt's words. A story's question gets a line of its own; the text, and what a screen reader says, stays one piece. */
+/** A prompt's words. A story's question gets a line of its own, and so does each numbered line in it; the text, and what a screen reader says, stays one piece. */
 function PromptText({ problem, filled }: { problem: Prompted; filled?: string }) {
   const sentence = sentenceParts(problem)
   if (sentence) return <>{sentence.text && <><Sentence text={sentence.text} filled={filled} /> </>}<span className="ask">{sentence.ask}</span></>
   const parts = storyParts(problem)
-  return parts ? <><MathText>{parts.story}</MathText> <span className="ask"><MathText>{parts.ask}</MathText></span></> : <MathText>{problem.math ?? problem.prompt}</MathText>
+  return parts ? <>{parts.story.split(NUMBERED).map((x, i) => (i ? <span key={i} className="numbered"> <MathText>{x}</MathText></span> : <MathText key={i}>{x}</MathText>))} <span className="ask"><MathText>{parts.ask}</MathText></span></> : <MathText>{problem.math ?? problem.prompt}</MathText>
 }
 
 /** A sentence with its blank drawn as one, and said as one; or with the right words in it, once it's been answered. */

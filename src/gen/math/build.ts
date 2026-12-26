@@ -60,9 +60,14 @@ export function pick(r: Rng, id: string, tier: Tier, params: Params, prompt: Mar
   const options = r.shuffle([right, ...wrong]).map((o, i) => ({ ...o, text: o.text ?? `Graph ${'ABCD'[i]}`, right: o === right }))
   return problem(id, tier, params, prompt, { kind: 'choice', text: options.find((o) => o.right)!.text, options: options.map(({ text, why, graph }) => ({ text, why, ...(graph ? { graph } : {}) })) })
 }
-/** The answer's exact value. A yes/no, an algebra answer, a choice and a point on a grid have none. */
+/** Two figures of a number, down or up: 10,512,000 is from 10,000,000 to 11,000,000. */
+const two = (x: number, up: boolean): number => { const k = 10 ** Math.max(0, Math.floor(Math.log10(x)) - 1); return (up ? Math.ceil(x / k) : Math.floor(x / k)) * k }
+/** An estimate: anything within 3 times the figure either way is right, as on the Games page's rough guesses. Whole numbers of 3 or more. */
+export const nearly = (id: string, tier: Tier, params: Params, prompt: string, value: number): Problem =>
+  problem(id, tier, params, prompt, { kind: 'near', value: dec(value), places: 0, lo: dec(two(value / 3, false)), hi: dec(two(value * 3, true)), close: 'Anything within 3 times either way counts.', ...(params.exact ? { exact: true as const } : {}) })
+/** The answer's exact value. A yes/no, an algebra answer, a choice, an estimate and a point on a grid have none. */
 export const valueOf = (p: Problem): Frac | null =>
-  p.answer.kind === 'yesno' || p.answer.kind === 'math' || p.answer.kind === 'choice' || (p.answer.kind === 'spot' && p.answer.up) ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value
+  p.answer.kind === 'yesno' || p.answer.kind === 'near' || p.answer.kind === 'math' || p.answer.kind === 'choice' || (p.answer.kind === 'spot' && p.answer.up) ? null : p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value
 
 // ---------- params ----------
 
@@ -90,7 +95,7 @@ export const list = (p: Problem, k: string): string[] => {
 export const say = (text: string): Step => ({ text })
 /** The last line: the one that gives the answer. */
 export const end = (text: string, p: Problem): Step =>
-  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' || p.answer.kind === 'math' || p.answer.kind === 'choice' || p.answer.kind === 'spot' ? { text } : { text, frac: p.answer.value }
+  p.answer.kind === 'num' ? { text, value: p.answer.value } : p.answer.kind === 'yesno' || p.answer.kind === 'math' || p.answer.kind === 'choice' || p.answer.kind === 'spot' || p.answer.kind === 'near' ? { text } : { text, frac: p.answer.value }
 export const slip = (value: Value, note: string): Slip => ({ value: F(value), note })
 /** A mistake whose answer is algebra. */
 export const mistake = (text: string, note: string): Mistake => ({ text, note })

@@ -24,7 +24,7 @@ import type { ChoiceAnswer } from '../mental/types.ts'
 import { falseAlgebra } from './check/lines.ts'
 import { isPoint, spell, tidy, type Checker } from './check/read.ts'
 import { keysFor } from './check/typing.ts'
-import { STORY_MAX, storyParts } from './story.ts'
+import { LINES_MAX, NUMBERED, STORY_MAX, storyParts } from './story.ts'
 import type { MathGenerator, Problem } from './types.ts'
 
 /** What the app's fonts can show, beyond letters and digits. */
@@ -46,13 +46,14 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   }
   text(p.prompt, 'the prompt')
   if (p.math !== undefined && plainText(p.math) !== p.prompt) err('the prompt and its display don’t match')
-  const story = storyParts(p), max = story ? STORY_MAX : 110
+  const story = storyParts(p), lines = story ? story.story.split(NUMBERED) : [], max = lines.length > 1 ? LINES_MAX : story ? STORY_MAX : 110
   if (p.prompt.length > max) err(`prompt is ${p.prompt.length} characters`)
   if (story) {
     // One to three sentences, one more when it has a number that isn't needed, then one question.
-    const before = story.story.split(/(?<=\.) (?=[A-Z0-9])/).length
+    const before = lines[0] ? lines[0].split(/(?<=\.) (?=[A-Z0-9])/).length : 0
     if (before > ((p.params.more ?? p.params.x) ? 4 : 3)) err(`${before} sentences before the question`)
-    if (!/^[A-Z][^?]*\?$/.test(story.ask) || story.story.includes('?')) err('doesn’t end in one question')
+    if (!/^[A-Z][^?]*\?$/.test(story.ask.replace(/ List every one\.$/, '')) || story.story.includes('?')) err('doesn’t end in one question')
+    if (lines.slice(1).some((x, i) => !x.startsWith(`(${i + 1}) `))) err('has lines out of order')
   }
   if (!truth) { err('has no checker'); return errs }
 
@@ -70,6 +71,11 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
     if (a.kind !== 'yesno' || right !== a.value) err('the yes/no answer is wrong')
   } else if (isPoint(right)) {
     if (a.kind !== 'spot' || !a.up || !feq(right.value, a.value) || !feq(right.up, a.up)) err('the point is wrong')
+  } else if (a.kind === 'near') {
+    if (!feq(right, fromDec(a.value))) err(`about ${plain(a.value)}, but the prompt gives ${plainFrac(right)}`)
+    if (Number(plain(a.lo)) * 3 > Number(plain(a.value)) || Number(plain(a.hi)) < Number(plain(a.value)) * 3) err('turns down a guess within 3 times')
+    if (!/^About how many|\babout how many/i.test(p.prompt)) err('doesn’t ask for an estimate')
+    if (plain(a.hi).length > MAX_DIGITS) err('too long to type')
   } else if (a.kind === 'num' && a.cut) {
     if (!feq(fromDec(cutOff(right, a.places)), fromDec(a.value))) err(`answer ${plain(a.value)} but it's ${showFrac(right)}`)
     if (!p.prompt.includes(`cut off after ${a.places} places`)) err('doesn’t say where to cut off')
@@ -108,6 +114,7 @@ export function verify(g: MathGenerator, p: Problem, truth: Checker | undefined,
   }
   if (last && a.kind === 'num' && !(last.value && feq(fromDec(last.value), fromDec(a.value)))) err('the last step doesn’t carry the answer')
   if (last && (a.kind === 'frac' || a.kind === 'mixed') && !(last.frac && feq(last.frac, a.value))) err('the last step doesn’t carry the answer')
+  if (last && a.kind === 'near') { const at = Number(/([\d,]+)\D*$/.exec(last.text)?.[1].replace(/,/g, '')); if (!(at >= Number(plain(a.lo)) && at <= Number(plain(a.hi)))) err('the working’s estimate isn’t close enough') }
   if (last && a.kind === 'choice' && !last.text.includes(a.text)) err(`the last step doesn’t name ${a.text}: ${last.text}`)
   if (last && a.kind === 'math' && !givesAnswer(last.text, a)) err(`the last step doesn’t give the answer ${a.text}: ${last.text}`)
   for (const x of g.mistakes?.(p) ?? []) {

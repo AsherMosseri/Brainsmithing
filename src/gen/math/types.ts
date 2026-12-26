@@ -5,12 +5,12 @@
 
 import type { Rng } from '../../engine/rng.ts'
 import type { Frac } from '../frac.ts'
-import type { Answer, ChoiceAnswer, Problem as Item, Step, Tier } from '../mental/types.ts'
+import type { Answer, ChoiceAnswer, NearAnswer, Problem as Item, Step, Tier } from '../mental/types.ts'
 import type { MathAnswer } from './alg/types.ts'
 
 export type { Step, Tier }
-/** A math problem: mental math's shape, with algebra and a choice of four as two more kinds of answer. */
-export interface Problem extends Omit<Item, 'answer'> { answer: Answer | MathAnswer | ChoiceAnswer }
+/** A math problem: mental math's shape, with algebra and a choice of four as two more kinds of answer, and a number close enough for an estimate. */
+export interface Problem extends Omit<Item, 'answer'> { answer: Answer | MathAnswer | ChoiceAnswer | NearAnswer }
 
 /** A common mistake, worked out for one item: the answer it gives, and what to say about it. */
 export interface Slip {

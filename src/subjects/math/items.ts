@@ -80,7 +80,7 @@ export function slipOf(p: Problem, resp: string): string | null {
     return mathById.get(p.tech)?.slips?.(p).find((x) => sameSpot(at, x))?.note ?? null
   }
   const v = typedValue(resp)
-  if (!v || p.answer.kind === 'yesno' || p.answer.kind === 'choice') return null
+  if (!v || p.answer.kind === 'yesno' || p.answer.kind === 'choice' || p.answer.kind === 'near') return null
   const right = p.answer.kind === 'num' ? fromDec(p.answer.value) : p.answer.value
   if (feq(v, right)) return null
   return mathById.get(p.tech)?.slips?.(p).find((x) => feq(x.value, v))?.note ?? null
