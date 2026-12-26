@@ -248,9 +248,9 @@ There’s a knock, the door opens a crack, and somebody asks «Posso?»
 < You say «Prego!», and the door opens.
 > “May I?” One word does it. You’ll hear it on trains too, from someone who wants the seat beside you.
 @sure swim modal own
-? «Non posso nuotare» is what you’d say if you never learned to swim.
-= false
-> It’s that you can’t right now: the pool’s closed, or your arm is in a cast. For never having learned, it’s «non so nuotare».
+? If you never learned to swim, it’s «non so nuotare», and not «non posso».
+= true
+> «Non posso nuotare» is that you can’t right now: the pool’s closed, or your arm is in a cast. Spanish «no sé nadar» works the same way.
 @wrong between modal own
 ? Which line is off?
 - «Voglio un gelato.» ~ Right. It can be a thing and not only a verb.

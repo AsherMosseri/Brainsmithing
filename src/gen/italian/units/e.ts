@@ -78,9 +78,9 @@ export const OUT: Unit = { title: 'Out and about', skills: [
     },
     items: `
 @sure order yes-no
-? To ask “Is Marta home?”, Italian has to put the verb first.
-= false
-> «Marta è a casa?» is fine, with the words where they always are. The voice does the asking. «È a casa Marta?» works as well.
+? «Marta è a casa» can be “Marta is home”. Said with another tune, it’s “Is Marta home?”
+= true
+> The words stay where they are, and the voice does the asking. «È a casa Marta?» works as well.
 @predict who-what own
 Somebody has just learned some Italian. They want to ask a friend “What do you want?” and say «Chi vuoi?»
 ? What did they ask?

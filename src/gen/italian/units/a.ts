@@ -68,11 +68,11 @@ One friend is «amica». For two of them, the last a turns into e, and the k sou
 - amici ~ That’s a group with a man or a boy in it. Here the a turns into an e.
 > «Amiche». Without the h, the c would go soft before the e. Spelling follows the sound.
 @sure church digraphs
-? In Italian, «ch» sounds like the ch of “church”.
-= false
-> It’s a k. «Chiesa», a church, starts like “key”. The sound of “church” is a plain c before e or i, as in «cento».
+? «Chiesa» is a church, and it starts with the sound of “key”.
+= true
+> In Italian, ch is always a k. The sound that starts “church” is a plain c before e or i, as in «cento».
 @sure i-said own
-? In «giacca», a jacket, you say the first i.
+? In «giacca», a jacket, you can hear the i.
 = false
 > It’s there to soften the g, and that’s all: “JAK-ka”. The same goes for the i of «ciao».
 @predict toast digraphs own
@@ -135,9 +135,9 @@ Spanish «sueño» is a dream. Italian has an o in place of the ue, and its own 
 - sonno ~ That’s a word too, and it means sleep. A dream has the ñ sound.
 > «Sogno». And «sonno» is sleep. Spanish has «sueño» for both.
 @sure lasagna digraphs
-? In «lasagna», you say the g and then the n.
-= false
-> Gn is one sound, the ñ of «año». It’s only two letters on paper.
+? The gn of «lasagna» is one sound, the ñ of «año».
+= true
+> It’s two letters only on paper. English says this word that way too.
 @predict door own
 You know Spanish, and no Italian yet. In a café you see a door with «bagno» on it.
 ? What’s behind the door?
@@ -160,7 +160,7 @@ You know Spanish, and no Italian yet. In a café you see a door with «bagno» o
 - «giugno», June, ends like «otoño» ~ It does, with an ñ sound.
 - «moglie», a wife, is a cousin of «mujer» ~ It is: gli where Spanish has j.
 - «Spagna» is «España» ~ It is, with gn for ñ.
-> “A-NYEL-lo”. It starts like «añejo», with no g to hear.`,
+> “A-NYEL-lo”. The gn is the ñ of «año», with no g to hear.`,
   }),
   lesson({
     id: 'it.double', title: 'Double letters', facts: 'doubles ct own',
@@ -201,8 +201,8 @@ A sign in a supermarket says «cassa».
 - nonna ~ That’s a grandmother.
 > «Nonno», “non-no”. And a grandmother is «nonna».
 @all still-a-word own
-Take one of the double letters away.
-? Which of these turn into another Italian word?
+Take one letter away from a double one.
+? Which of these can turn into another Italian word?
 = «palla», a ball ~ «Pala» is a shovel.
 = «rossa», red ~ «Rosa» is pink, or a rose.
 - «gatto», a cat ~ «Gato» is Spanish.
@@ -271,11 +271,11 @@ Take the accent away.
 - «caffè», coffee ~ Without its accent it’s only a slip.
 > Spanish has the same trick with «sí» and «si», and with «té» and «te».
 @sure no-mark accents
-? An Italian word of three syllables with no accent mark could still have its beat on the last one.
-= false
-> Then the accent would have to be there, as in «lunedì» and «università». No mark on a long word means the beat is earlier.
+? If a word of three syllables has no accent mark, its beat isn’t on the last one.
+= true
+> A beat at the very end has to be written, as in «lunedì». So a bare word tells you something too: the beat is earlier.
 @sure lean stress
-? Italian marks the beat on every word that isn’t stressed next to last, just as Spanish does.
+? Italian writes an accent wherever Spanish would.
 = false
 > Spanish writes «música». Italian writes «musica» and leaves the beat for you to know. It marks only the last vowel.
 @predict encore ancora

@@ -89,9 +89,9 @@ It’s nine at night. You walk up to the desk of a small hotel, and you’ve nev
 = true
 > It does both jobs. It came from Venice, where it began as “I’m your servant”, more or less.
 @sure lei-verb lei
-? With «Lei», you use the same verb form as with «tu».
-= false
-> «Tu parli», and «Lei parla». It’s the same split as «tú hablas» and «usted habla».
+? «Parla italiano?» can be a question to a stranger. It can also be a question about your sister.
+= true
+> «Lei» takes the verb for one other person, as «usted» does: «¿Habla italiano?» Who’s in front of you tells which it is.
 @order meet lei own
 Two people meet for the first time, at a neighbor’s door.
 ? Put the talk in order.
@@ -160,9 +160,9 @@ In Spanish it’s «el agua», though the word is feminine. In Italian the word 
 - «il sale», the salt ~ Right. The s has a vowel after it.
 > «Lo studente»: it starts with s and a consonant.
 @sure feminine-s article
-? Before s and a consonant, «la» turns into «lo».
-= false
-> Only «il» does. «La scuola», «la spiaggia» and «la strada» stay as they are.
+? «La» stays «la» in front of s and a consonant.
+= true
+> «La scuola», «la spiaggia», «la strada». Only «il» gives way there.
 @sure apostrophe article
 ? «Amico» is a friend who’s a man, and «amica» a friend who’s a woman. Both are written with «un’» and an apostrophe.
 = false
@@ -292,9 +292,9 @@ A note from the friend you’re staying with: «Piove! Prendi l’ombrello e le 
 - «Il mio amico dorme.» ~ Right. A friend isn’t a relative.
 > «Il mio gatto dorme.» A cat may be family to you. Grammar doesn’t see it that way.
 @sure whose mine
-? A man says «la mia macchina», and a woman says «il mio macchina».
-= false
-> Both say «la mia macchina». It matches the car, which is feminine, and not the person who owns it.
+? A man and a woman both say «la mia macchina» for “my car”.
+= true
+> «Mia» matches the car, which is feminine, and not the person who owns it.
 @all article-back mine kin
 ? Which of these need an article where the gap is?
 = «___ mio libro»

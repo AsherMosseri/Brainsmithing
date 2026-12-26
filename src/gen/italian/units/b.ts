@@ -117,7 +117,7 @@ A headline in an Italian paper: «Manifestazione per la libertà».
 ? Any Spanish word that starts with h starts with f in Italian.
 = false
 > Some h’s never were an f. «Hora» is «ora», and «historia» is «storia». In those Italian has dropped the h.
-@all f-words f-h own
+@all with-f f-h own
 ? Which of these start with an f in Italian?
 = «hambre», hunger ~ «Fame», like “famished”.
 - «hospital» ~ It’s «ospedale». The h was never an f.

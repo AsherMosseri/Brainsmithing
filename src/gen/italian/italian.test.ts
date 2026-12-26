@@ -90,6 +90,13 @@ describe('its Italian', () => {
   })
 })
 
+describe('true or false', () => {
+  it('is true about as often as it’s false', () => {
+    const all = written(ITALIAN).filter((p) => p.kind === 'sure'), n = all.filter((p) => p.options[0].right).length
+    expect(n / all.length).toBeGreaterThan(0.4); expect(n / all.length).toBeLessThan(0.6)
+  })
+})
+
 describe('its made questions', () => {
   it('go every way there is', () => {
     const answers = (id: string, kind: Kind, maker: string) => new Set(all(id, kind, maker).map((p) => p.words[0] ?? (p.num ? String(p.num.value) : p.options.filter((o) => o.right).map((o) => o.text).join()))).size
