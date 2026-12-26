@@ -3,7 +3,7 @@
 // and shortened, as solids usually are.
 
 import { between, fit, FONT, heading, plus, Sketch, SMALL, textWidth, toward, WIDTH, type Picture, type XY } from './sketch.ts'
-import { chanceKit, figures } from './late.ts'
+import { chanceKit, figures, plotKit } from './late.ts'
 import { across, curved, runPath, shaded } from './plane.ts'
 import { TICKS_PER_LABEL, tickText, whole } from './say.ts'
 import type { Angles, Chart, Circle, Combined, Diagram, Flat, Grid, NumberLine, Parallels, Protractor, Solid, Table, Tape, Triangle } from './types.ts'
@@ -35,7 +35,7 @@ function line(s: Sketch, d: NumberLine) {
 }
 
 /** Whether a grid has graphs on it. Then its numbers go along its left and bottom edges, where no graph runs through them. */
-const graphed = (d: Grid) => !!(d.frame || d.lines || d.runs || d.curve || d.shapes)
+const graphed = (d: Grid) => !!(d.frame || d.lines || d.runs || d.curve || d.shapes || d.plots)
 /** A grid with graphs: axes through the origin, numbers along the edges, and everything clipped to it. */
 function plane(s: Sketch, d: Grid) {
   const [x0, x1] = d.x, [y0, y1] = d.y, small = s.full < WIDTH, k = Math.min(s.w / (x1 - x0), s.h / (y1 - y0)), at = (x: number, y: number): XY => [(x - x0) * k, (y1 - y) * k]
@@ -72,6 +72,7 @@ function plane(s: Sketch, d: Grid) {
       if (e === 'on') s.arrow(tip, heading(back, tip), 'mark'); else s.dot(tip, small ? 4 : 5, e === 'open')
     })
   }
+  if (d.plots) plotKit().draw(s, d, to, small)
   for (const p of d.points ?? []) {
     s.dot(at(p.x, p.y))
     if (p.name) s.label(p.name, at(p.x, p.y), [45, 135, -45, -135, 90, 0, 180, -90], { gap: 6, italic: true, reach: 18 })
@@ -417,6 +418,7 @@ function draw(s: Sketch, d: Diagram) {
     case 'chart': return chart(s, d)
     case 'table': return table(s, d)
     case 'figure': return figures().figure(s, d)
+    case 'synthetic': return plotKit().layout(s, d)
     default: return chanceKit().draw(s, d)
   }
 }

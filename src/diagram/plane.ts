@@ -94,6 +94,6 @@ export function lookOf(g: Grid): string {
   return JSON.stringify([
     sorted((g.lines ?? []).map((l) => `${across(g, l.a, l.b).map(at).join(' ')}${l.dash ? ' dashed' : ''}`)), g.shade ? sorted(shaded(g).map(at)) : [],
     sorted((g.runs ?? []).map((r) => { const path = runPath(g, r).map(at), ends = [...r.ends]; return [`${path.join(' ')} ${ends.join()}`, `${path.reverse().join(' ')} ${ends.reverse().join()}`].sort()[0] })),
-    g.curve ?? null, ...(g.shapes ? [sorted(g.shapes.map((x) => `${sorted(x.at.map(at)).join(' ')}${x.dash ? ' dashed' : ''}`))] : []), sorted((g.points ?? []).map((p) => at([p.x, p.y]))), g.x, g.y,
+    g.curve ?? null, ...(g.plots ? [g.plots] : []), ...(g.shapes ? [sorted(g.shapes.map((x) => `${sorted(x.at.map(at)).join(' ')}${x.dash ? ' dashed' : ''}`))] : []), sorted((g.points ?? []).map((p) => at([p.x, p.y]))), g.x, g.y,
   ])
 }

@@ -51,9 +51,25 @@ export interface Grid {
   runs?: Run[]
   /** The curve y = a(x − h)² + k. */
   curve?: { a: number; h: number; k: number }
+  /** Other curves, all in squares from the origin (plots.ts). */
+  plots?: Plot[]
   /** Shapes by their corners, in order around each. A name for each corner, or none. A dashed one isn't filled. */
   shapes?: { at: At[]; names?: string; dash?: true }[]
 }
+
+/**
+ * A curve by its rule, in squares: a polynomial from its coefficients (highest power first, all over one number);
+ * one polynomial over another in lowest terms, with any holes; a·√(x − h) + k, or with a cube root
+ * (`left`: √(h − x)); a·b^(x − h) + k; a·log base b of (x − h), + k. Its asymptotes are dashed `lines`.
+ */
+export type Plot =
+  | { f: 'poly'; top: number[]; over?: number }
+  | { f: 'ratio'; top: number[]; bottom: number[]; holes?: At[] }
+  | { f: 'root'; n: 2 | 3; a: number; h: number; k: number; left?: true }
+  | { f: 'exp' | 'log'; a: number; b: number; h: number; k: number }
+
+/** A synthetic division's three rows, the number outside, and "" for an empty place. */
+export interface Synthetic { kind: 'synthetic'; by: string; top: string[]; mid: string[]; low: string[] }
 
 /** A line between two named places, "AB"; its label ('' for none); and its marks: | for each tick, > for each arrow, - for dashed, n when the label is a number to call the part by, not its size. */
 export type FigureSide = [on: string, text?: string, marks?: string]
@@ -231,6 +247,6 @@ export interface Pascal { kind: 'pascal'; from: number; rows: string[][] }
 /** The pictures of chance and data that load with their problems (chance.ts). */
 export type ChanceDiagram = Scatter | Counts | Tree | Bell | Venn | Spinner | Target | Pascal
 
-export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | ChanceDiagram
+export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | Synthetic | ChanceDiagram
 /** The ones an answer can be marked on. */
 export type Markable = NumberLine | Grid

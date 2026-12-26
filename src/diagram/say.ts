@@ -7,7 +7,7 @@
 
 import { dec, show } from '../gen/dec.ts'
 import { frac, showFrac, toDec } from '../gen/frac.ts'
-import { chanceKit, figures } from './late.ts'
+import { chanceKit, figures, plotKit } from './late.ts'
 import { curveCrossings, meetings, pointsOn } from './plane.ts'
 import type { At, Chart, Circle, Combined, Diagram, Grid, NumberLine, PlaneLine, Run, Solid, Tape } from './types.ts'
 
@@ -54,7 +54,7 @@ function grid(d: Grid): string {
   out.push(`It runs from ${whole(d.x[0] * wx)} to ${whole(d.x[1] * wx)} across and from ${whole(d.y[0] * wy)} to ${whole(d.y[1] * wy)} up.`)
   if (d.through) out.push('A straight line starts at the origin.')
   for (const p of d.points ?? []) out.push(`${named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
-  return [...out, ...(d.shapes ? figures().shapeWords(d) : []), ...graphs(d)].join(' ')
+  return [...out, ...(d.shapes ? figures().shapeWords(d) : []), ...graphs(d), ...(d.plots ? plotKit().words(d, place) : [])].join(' ')
 }
 
 const place = ([x, y]: At) => where(x, y)
@@ -187,6 +187,7 @@ export function say(d: Diagram): string {
     case 'chart': return chart(d)
     case 'table': return `A table. ${d.rows.map((r) => `The ${r.name} row: ${r.cells.join(', ')}.`).join(' ')}`
     case 'figure': return figures().figureWords(d)
+    case 'synthetic': return plotKit().layoutWords(d)
     default: return chanceKit().words(d)
   }
 }
