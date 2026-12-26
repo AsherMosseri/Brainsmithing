@@ -41,7 +41,7 @@ const S2119 = skill('ma.s21.19',
     {
       kind: 'when it gets there', at: [4, 0, 0], told: true, apart: true,
       make: (r) => { const a = signed(r, 1, 5, 0.3), b = signed(r, 1, 9, 0.5), c = signed(r, 1, 5, 0.4), d = signed(r, 1, 9, 0.5), t = r.int(1, 9); return { q: `A dot moves so that ${m(`x = ${line(a, b)}`)} and ${m(`y = ${line(c, d)}`)}. At what t is it at ${m(pt(a * t + b, c * t + d))}?`, v: { a, b, c, d, t }, num: t } },
-      steps: ({ a, b, c, d, t }) => [`Use the rule for x: ${m(line(a, b))} has to be ${N(a * t + b)}.`, `So ${m(line(a, 0))} is ${m(`${N(a * t + b)} − ${neg(b)} = ${N(a * t)}`)}, and t is ${t}.`, `Check it in the rule for y: ${m(`${times(c, t)} ${plus(d)} = ${N(c * t + d)}`)}. That fits, so t is ${t}`],
+      steps: ({ a, b, c, d, t }) => [`Use the rule for x: ${m(line(a, b))} has to be ${N(a * t + b)}.`, `So ${m(line(a, 0))} is ${m(`${N(a * t + b)} − ${neg(b)} = ${N(a * t)}`)}. That gives t. Then check that it fits the rule for y.`, `${m(`${times(c, t)} ${plus(d)} = ${N(c * t + d)}`)}, and that fits. So t is ${t}`],
       slips: ({ a, b, c, d, t }): Wrong[] => [[a * t + b, 'That’s x. Find the t that gives it.'], [c * t + d, 'That’s y. Find the t that gives it.'], ...((a * t + 2 * b) % a === 0 ? [[(a * t + 2 * b) / a, 'Check the sign when you move the plain number over.'] as Wrong] : []), [a * t, `Divide by ${N(a)} too.`]],
     },
     {
@@ -70,7 +70,7 @@ const S2119 = skill('ma.s21.19',
     {
       kind: 'when they meet', at: [0, 0, 4], told: true, apart: true,
       make: (r) => until(() => { const i = r.int(0, MEET.length - 1), t = r.int(1, 9), [a, c, e, g] = [signed(r, 1, 5, 0.3), signed(r, 1, 5, 0.3), signed(r, 1, 5, 0.3), signed(r, 1, 5, 0.3)], x = r.int(1, 30), y = r.int(1, 30), [b, d, f, h] = [x - a * t, y - c * t, x - e * t, y - g * t]; return a === e || c === g || [b, d, f, h].some((n) => Math.abs(n) > 25) ? null : { q: MEET[i](line(a, b), line(c, d), line(e, f), line(g, h)), v: { i, a, b, c, d, e, f, g, h, t }, num: t } }),
-      steps: ({ a, b, c, d, e, f, g, h, t }) => [`They need the same x at the same time. So ${m(line(a, b))} and ${m(line(e, f))} have to be equal.`, `That’s when ${m(line(a - e, 0))} is ${N(f - b)}, so t is ${t}.`, `Check y at that time. One gives ${m(`${times(c, t)} ${plus(d)} = ${N(c * t + d)}`.replace(' + 0', ''))}, and the other ${m(`${times(g, t)} ${plus(h)} = ${N(g * t + h)}`.replace(' + 0', ''))}. So it’s ${t}`],
+      steps: ({ a, b, c, d, e, f, g, h, t }) => ['They need the same x and the same y at the same time. Start with x.', `${m(line(a, b))} and ${m(line(e, f))} have to be equal. That’s when ${m(line(a - e, 0))} is ${N(f - b)}.`, `Find t from that. Then check that their y’s match too.`, `One y is ${m(`${times(c, t)} ${plus(d)} = ${N(c * t + d)}`.replace(' + 0', ''))}, and the other is ${m(`${times(g, t)} ${plus(h)} = ${N(g * t + h)}`.replace(' + 0', ''))}. So it’s ${t}`],
       slips: ({ a, b, e, f, t }): Wrong[] => [[a * t + b, 'That’s x where they meet. The question asks when.'], ...((f + b) % (a - e) === 0 ? [[(f + b) / (a - e), 'Check the signs when you bring the plain numbers together.'] as Wrong] : []), [f - b, `Divide by ${N(a - e)} too.`], [Math.abs(f - b), 'That’s how far apart their x’s are at the start.']],
     },
   ])
@@ -129,7 +129,7 @@ const S2120 = skill('ma.s21.20',
     {
       kind: 'the lines it closes in on', at: [0, 0, 4], told: true, apart: true,
       make: (r) => until(() => { const a = r.int(1, 9), b = r.int(1, 9), up = r.bool(0.45); return a === b ? null : { q: `Far from its center, the curve ${m(eq({ h: 0, k: 0, a, b, open: up ? 'up' : 'across' }))} gets closer and closer to two lines. What is the exact value of the rising one’s slope?`, v: { a, b, up: Number(up) }, ...exactly(N(frac(b, a))) } }),
-      steps: ({ a, b, up }) => [`Far out, the 1 hardly matters. So ${m(over('y', 0, b * b))} and ${m(over('x', 0, a * a))} are nearly equal.`, `Take roots: y over ${b} is nearly x over ${a}.${up ? ' It’s the same whichever comes first.' : ''}`, `So y is x times ${m(N(frac(b, a)))}. The slope is ${m(N(frac(b, a)))}`],
+      steps: ({ a, b, up }) => [`Far out, the 1 hardly matters. So ${m(over('y', 0, b * b))} and ${m(over('x', 0, a * a))} are nearly equal.`, `Take roots: y over ${b} is nearly x over ${a}.${up ? ' It doesn’t matter which square has the minus.' : ''}`, `So y is x times ${m(N(frac(b, a)))}. The slope is ${m(N(frac(b, a)))}`],
       slips: ({ a, b }): Wrong[] => [[N(frac(a, b)), 'That’s upside down. Slope is up over across, so the root under y goes on top.'], [N(frac(b * b, a * a)), 'Take the roots first.'], [N(frac(-b, a)), 'That’s the line that falls.']],
     },
     {

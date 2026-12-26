@@ -124,7 +124,7 @@ export const CHECK_S21_PLANES: Readonly<Record<string, Checker>> = {
     [/(\d+) newtons, .* makes (\d+)° .* (\d+) meters\. Work is the dot product of .* How many joules of work is that\?$/, (f, t, m) => whole(Math.round(onto([+f * Math.cos(+t * RAD), +f * Math.sin(+t * RAD)], [+m, 0]) * 1e6) / 1e6)],
   ]),
   'ma.s21.17': (p, d) => read(p, [
-    [/^What are the polar coordinates of point P\?$/, () => { const [n, k] = find(d, /Point P is (\d+) rings? out on spoke (\d+)\./).map(Number); return named(n, k * 15 * RAD) }],
+    [/^What are the polar coordinates of point P, with r above 0 and the angle from 0 up to 2π\?$/, () => { const [n, k] = find(d, /Point P is (\d+) rings? out on spoke (\d+)\./).map(Number); return named(n, k * 15 * RAD) }],
     [/^The polar coordinates of a point are \((\S+), (\S+)\)\. What point \(x, y\) is it, with exact numbers\?$/, (r, t) => (a) => { const [x, y] = pairOf(a); return close(x, valueAt(r) * Math.cos(valueAt(t))) && close(y, valueAt(r) * Math.sin(valueAt(t))) }],
     [/^A point is at \((\S+), (\S+)\)\. What are its polar coordinates, with r above 0 and the angle from 0 up to 2π\?$/, (x, y) => named(size([valueAt(x), valueAt(y)]), Math.atan2(valueAt(y), valueAt(x)))],
     [/^The point \((\S+), (\S+)\) is in polar coordinates\. It can also be written with r = (\S+)\. What is the angle then, from 0 up to 2π and in terms of π\?$/, (r, t, s) => (a) => valueAt(a) >= 0 && valueAt(a) < 2 * Math.PI && samePoint([valueAt(r), valueAt(t)], [valueAt(s), valueAt(a)])],

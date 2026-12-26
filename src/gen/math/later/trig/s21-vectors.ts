@@ -24,7 +24,7 @@ const sq = (n: number): string => (n < 0 ? `(${N(n)})^2` : `${n}^2`)
 
 const PUSHES: readonly ((u: string, v: string) => string)[] = [
   (u, v) => `Two robots push the same box. One pushes with ${u} newtons, and the other with ${v}. How many newtons is the push of both together?`,
-  (u, v) => `A plane’s engines move it at ${u} miles an hour, and the wind moves it at ${v} as well. How many miles an hour does it really go?`,
+  (u, v) => `A drone’s motors move it at ${u} miles an hour, and the wind moves it at ${v} as well. How many miles an hour does it really go?`,
   (u, v) => `A swimmer moves at ${u} meters a minute through a river. The water moves at ${v} meters a minute. How many meters does the swimmer go in a minute, seen from the bank?`,
   (u, v) => `A drone flies ${u} meters from its base. From there it flies ${v} meters more. How many meters from its base is it then, in a straight line?`,
 ]
@@ -109,7 +109,7 @@ const added = ({ a, b, c, d }: Vals): string => m(`${N(a)} · ${neg(c)} + ${neg(
 const PULLS: readonly ((f: number, d: number, t: number) => string)[] = [
   (f, d, t) => `You pull a sled with a force of ${f} newtons, along a rope that makes ${t}° with the ground. The sled goes ${d} meters. Work is the dot product of the force and the way it goes. How many joules of work is that?`,
   (f, d, t) => `Someone pushes a lawn mower with ${f} newtons, along a handle that makes ${t}° with the ground. It rolls ${d} meters. Work is the dot product of the push and the way it rolls. How many joules of work is that?`,
-  (f, d, t) => `In a tank, a model tugboat pulls a barge with ${f} newtons, on a line that makes ${t}° with the way the barge goes. It goes ${d} meters. Work is the dot product of the two. How many joules of work is that?`,
+  (f, d, t) => `A winch pulls a cart along a track with ${f} newtons, on a cable that makes ${t}° with the track. The cart goes ${d} meters. Work is the dot product of the pull and the way it goes. How many joules of work is that?`,
 ]
 const S2116 = skill('ma.s21.16',
   'Finding the angle between two vectors, or telling if they make a right angle.',
@@ -156,8 +156,8 @@ const S2116 = skill('ma.s21.16',
     },
     {
       kind: 'work done', at: [0, 0, 4], told: true,
-      make(r) { const i = r.int(0, PULLS.length - 1), f = r.int(5, 40) * 10, d = r.int(3, 30); return { q: `${PULLS[i](f, d, 60)}`, v: { i, f, d }, num: (f * d) / 2 } },
-      steps: ({ f, d }) => ['The dot product is the two lengths times the cosine of the angle between them.', `The cosine of 60° is ${m('1/2')}, so only half of the force counts: ${f} ÷ 2 = ${f / 2} newtons.`, `Times the distance: ${f / 2} × ${d} = ${(f * d) / 2}`],
+      make(r) { const i = r.int(0, PULLS.length - 1), f = r.int(5, 20) * 10, d = r.int(3, 30); return { q: `${PULLS[i](f, d, 60)}`, v: { i, f, d }, num: (f * d) / 2 } },
+      steps: ({ f, d }) => ['The dot product is the two lengths times the cosine of the angle between them.', `The cosine of 60° is ${m('1/2')}, so only half of the force counts: ${f} ÷ 2 = ${f / 2} newtons.`, `Times the distance: ${f / 2} × ${d} = ${N((f * d) / 2)}`],
       slips: ({ f, d }): Wrong[] => [[f * d, 'That’s for a pull straight along the way it goes. Multiply by the cosine of 60°.'], [f * d * 60, 'Multiply by the cosine of 60°, not by 60.'], [f / 2, 'That’s the part of the force that counts. Multiply by the distance.'], [Math.round(f * d * Math.sin(60 * RAD)), 'That uses the sine. The part along the way is the cosine.']],
     },
   ])

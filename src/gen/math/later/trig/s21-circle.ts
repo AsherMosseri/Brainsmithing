@@ -104,25 +104,25 @@ const S2102 = skill('ma.s21.02', 'Turning any angle, however big, into one from 
       kind: 'the same place', at: [6, 0, 0], told: true,
       make: (r) => until(() => { const deg = r.bool() ? r.int(75, 230) * 5 : -r.int(3, 140) * 5; return deg % 90 === 0 || (deg >= 0 && deg < 360) ? null : { q: `An angle is ${N(deg)}°. What angle from 0° up to 360° ends in the same place, in degrees?`, v: { deg }, num: lap(deg) } }),
       steps: (v) => lapsOff(v.deg, 0),
-      slips: (v): Wrong[] => [[360 - lap(v.deg), 'That turns the other way, so it ends on the other side of the x-axis.'], [near(v.deg), 'That’s the angle to the x-axis. Here only whole turns are taken off.'], [v.deg < 0 ? v.deg + 180 : v.deg - 180, 'That’s half a turn, so it ends on the opposite side.'], [v.deg < 0 ? v.deg + 360 : v.deg - 360, 'One more turn is needed.']],
+      slips: (v): Wrong[] => [[360 - lap(v.deg), 'That turns the other way, so it ends on the other side of the x-axis.'], [near(v.deg), 'That’s the angle to the x-axis. Here only whole turns are taken off.'], [v.deg < 0 ? v.deg + 180 : v.deg - 180, 'That’s half a turn, so it ends on the opposite side.'], [v.deg < 0 ? v.deg + 360 : v.deg - 360, v.deg < 0 ? 'That’s still below 0°. Add another whole turn.' : 'That’s still more than 360°. Take off another whole turn.']],
     },
     {
       kind: 'to the x-axis', at: [5, 0, 0],
       make: (r) => until(() => { const deg = r.int(91, 359), n = near(deg); return n < 12 || n > 80 ? null : { q: `What is the reference angle of ${deg}°, in degrees?`, v: { deg }, ...(r.bool() ? { fig: { kind: 'turn', deg, text: `${deg}°`, near: '?' } as const } : {}), num: n } }),
       steps: (v) => [`${v.deg}° ends in the ${PART[quadrant(v.deg)]} quadrant. The nearest part of the x-axis is at ${v.deg < 270 ? '180°' : '360°'}.`, `Find how far it is from there: ${toAxis(v.deg, 0).replace(/°/g, '')}`],
-      slips: (v): Wrong[] => [[v.deg < 180 ? v.deg - 90 : v.deg < 270 ? 270 - v.deg : v.deg - 270, 'That’s the angle to the y-axis. A reference angle always goes to the x-axis.'], [360 - v.deg, 'That goes back to 0°. The other half of the x-axis is nearer.'], [v.deg - 180, 'Count from the nearest part of the x-axis, at 360°.']],
+      slips: (v): Wrong[] => [[v.deg < 180 ? v.deg - 90 : v.deg < 270 ? 270 - v.deg : v.deg - 270, 'That’s the angle to the y-axis. A reference angle always goes to the x-axis.'], [360 - v.deg, 'That goes on to 360°. The x-axis at 180° is nearer.'], [v.deg - 180, v.deg < 180 ? `A reference angle is never below 0. Take ${v.deg} from 180 instead.` : 'Count from the nearest part of the x-axis, at 360°.']],
     },
     {
       kind: 'in radians', at: [0, 5, 0], told: true,
       make: (r) => until(() => { const q = r.pick([3, 4, 5, 6, 8]), p = r.bool() ? r.int(2 * q + 1, 7 * q) : -r.int(1, 4 * q), f = frac(p, q), up = frac(((p % (2 * q)) + 2 * q) % (2 * q), q); return Number(f.q) !== q ? null : { q: `An angle is ${m(piOf(f))} radians. What angle from 0 up to 2π ends in the same place${PI}?`, v: { p, q }, ...inPi(piOf(up)) } }),
       steps({ p, q }) { const n = Math.abs(Math.floor(p / (2 * q))), up = p < 0 ? p + 2 * q * n : p - 2 * q * n; return [`A whole turn is 2π, and that’s ${m(piOf(frac(2 * q, q)) === '2π' ? `(${2 * q}π)/${q}` : '2π')}. So whole turns can be ${p < 0 ? 'added' : 'taken off'} without moving the end.`, `${n === 1 ? 'Once is enough' : `It takes ${n} of them, ${m(`(${2 * q * n}π)/${q}`)} in all`}: ${m(`${piOf(frac(p, q))} ${p < 0 ? '+' : '−'} (${2 * q * n}π)/${q} = ${piOf(frac(up, q))}`)}`] },
-      slips({ p, q }) { const T = 2 * q, up = ((p % T) + T) % T; return [[piOf(frac(T - up, q)), 'That turns the other way.'], [piOf(frac((up + q) % T, q)), 'That’s half a turn off. A whole turn is 2π, not π.'], [piOf(frac(p < 0 ? p + T : p - T, q)), 'One more whole turn is needed.']] },
+      slips({ p, q }) { const T = 2 * q, up = ((p % T) + T) % T; return [[piOf(frac(T - up, q)), 'That turns the other way.'], [piOf(frac((up + q) % T, q)), 'That’s half a turn off. A whole turn is 2π, not π.'], [piOf(frac(p < 0 ? p + T : p - T, q)), p < 0 ? 'That’s still below 0. Add another whole turn.' : 'That’s still more than `2π`. Take off another whole turn.']] },
     },
     {
       kind: 'to the x-axis, in radians', at: [0, 5, 0],
       make: (r) => until(() => { const q = r.pick([3, 4, 5, 6, 7, 8, 9, 10, 12]), p = r.int(1, 2 * q - 1), f = frac(p, q), n = Math.min(p, Math.abs(q - p), 2 * q - p); return Number(f.q) !== q || 2 * p < q || !n ? null : { q: `What is the reference angle of ${m(piOf(f))} radians${PI}?`, v: { p, q, n }, ...inPi(piOf(frac(n, q))) } }),
       steps: ({ p, q, n }) => [`${m(`${piOf(frac(p, q))}`)} is ${p < q ? `less than a half turn, ${m('π')}, but more than a quarter` : 2 * p < 3 * q ? `past a half turn, ${m('π')}, and short of three quarters` : 'in the last quarter of the way around'}. So the nearest part of the x-axis is at ${m(2 * p < 3 * q ? 'π' : '2π')}.`, `Find how far it is from there: ${m(`${p < q ? `π − ${piOf(frac(p, q))}` : 2 * p < 3 * q ? `${piOf(frac(p, q))} − π` : `2π − ${piOf(frac(p, q))}`} = ${piOf(frac(n, q))}`)}`],
-      slips: ({ p, q, n }) => [[piOf(frac(Math.abs(q - 2 * n), 2 * q)), 'That’s the angle to the y-axis. A reference angle always goes to the x-axis.'], [piOf(frac(2 * q - p, q)), 'That goes back to 0. The other half of the x-axis is nearer.'], [piOf(frac(Math.abs(p - q), q)), 'Count from the nearest part of the x-axis, at 2π.']],
+      slips: ({ p, q, n }) => [[piOf(frac(Math.abs(q - 2 * n), 2 * q)), 'That’s the angle to the y-axis. A reference angle always goes to the x-axis.'], [piOf(frac(2 * q - p, q)), 'That goes on to `2π`. The x-axis at `π` is nearer.'], [piOf(frac(Math.abs(p - q), q)), 'Count from the nearest part of the x-axis, at 2π.']],
     },
     {
       kind: 'an exact value', at: [0, 0, 6],
@@ -232,7 +232,9 @@ type Arc = 'arcsin' | 'arccos' | 'arctan'
 const ARCS = ['arcsin', 'arccos', 'arctan'] as const
 const of = (a: Arc): Fn => a.slice(3) as Fn
 const RANGE: Readonly<Record<Arc, readonly [number, number]>> = { arcsin: [-90, 90], arccos: [0, 180], arctan: [-90, 90] }
-const from = (a: Arc, u: number | boolean): string => `from ${a === 'arccos' ? '0' : m(angle(-90, u))} to ${m(angle(RANGE[a][1], u))}`
+/** Where its answers are. A tangent has no value at a quarter turn, so arctan never gets there. */
+const from = (a: Arc, u: number | boolean): string => a === 'arctan' ? `between ${m(angle(-90, u))} and ${m(angle(90, u))}` : `from ${a === 'arccos' ? '0' : m(angle(-90, u))} to ${m(angle(RANGE[a][1], u))}`
+const half = (a: Arc): string => `${Say(a)} answers ${a === 'arccos' ? 'in the top half, so up is positive' : 'in the right half, so across is positive'}.`
 const OPEN: Readonly<Record<Arc, readonly number[]>> = { arcsin: [0, 30, 45, 60, 90], arccos: [0, 30, 45, 60, 90], arctan: [0, 30, 45, 60] }
 const BACK: Readonly<Record<Arc, readonly number[]>> = { arcsin: [-30, -45, -60, -90], arccos: [120, 135, 150, 180], arctan: [-30, -45, -60] }
 const asked = (u: number): string => (u ? ', in radians and in terms of π' : ', in degrees? Give just the number.')
@@ -240,10 +242,10 @@ const arcAsk = (a: Arc, deg: number, u: number) => ({ q: `What is ${m(`${a}(${sa
 const out = (deg: number, u: number): string | number => (u ? rad(deg) : deg)
 const arcSlips = (a: Arc, deg: number, u: number): Wrong[] => [
   ...(a !== 'arctan' && deg % 90 && deg !== 45 && deg !== 135 ? [[out(90 - deg, u), `That’s the angle with this ${a === 'arcsin' ? 'cosine' : 'sine'}. The question is about the ${NAME[of(a)]}.`] as Wrong] : a === 'arctan' && deg % 45 ? [[out(Math.sign(deg) * 90 - deg, u), 'There, across and up are the other way around.'] as Wrong] : []),
-  ...(deg < 0 ? [[out(360 + deg, u), `That angle works too, but ${a} always answers ${from(a, u)}.`] as Wrong, [out(180 - deg, u), `That angle works too, but ${a} always answers ${from(a, u)}.`] as Wrong, [out(-deg, u), 'Check the sign.'] as Wrong] : deg > 90 ? [[out(180 - deg, u), 'That one has a positive cosine. This one is negative.'] as Wrong, [out(deg - 180, u), `Going below the x-axis isn’t in range: arccos always answers ${from('arccos', u)}.`] as Wrong] : [[out(180 - deg, u), a === 'arccos' ? 'That one has a negative cosine.' : `${a === 'arcsin' ? 'That angle works too, but' : 'Check the sign, and'} ${a} always answers ${from(a, u)}.`] as Wrong]),
+  ...(deg < 0 ? [[out(360 + deg, u), `That angle works too, but ${a} always answers ${from(a, u)}.`] as Wrong, [out(a === 'arctan' ? 180 + deg : 180 - deg, u), `That angle works too, but ${a} always answers ${from(a, u)}.`] as Wrong, [out(-deg, u), 'Check the sign.'] as Wrong] : deg > 90 ? [[out(180 - deg, u), 'That one has a positive cosine. This one is negative.'] as Wrong, [out(deg - 180, u), `Going below the x-axis isn’t in range: arccos always answers ${from('arccos', u)}.`] as Wrong] : [...(a === 'arctan' ? [[out(180 + deg, u), `That angle works too, but arctan always answers ${from(a, u)}.`] as Wrong] : []), [out(180 - deg, u), a === 'arccos' ? 'That one has a negative cosine.' : `${a === 'arcsin' ? 'That angle works too, but' : 'Check the sign, and'} ${a} always answers ${from(a, u)}.`] as Wrong]),
 ]
 const S2106 = skill('ma.s21.06', 'Going from a sine, cosine or tangent back to the angle.',
-  '`arcsin(1/2)` asks: which angle has a sine of 1/2? Many do, so one stretch is agreed on. Arcsine and arctangent answer from −90° to 90°. Arccosine answers from 0° to 180°. On a calculator it’s the key with a small −1. That −1 means “go back”, not “1 over”.', [
+  '`arcsin(1/2)` asks: which angle has a sine of 1/2? Many do, so one stretch is agreed on. Arcsine answers from −90° to 90°. Arctangent answers between those two, and never reaches them. Arccosine answers from 0° to 180°. On a calculator it’s the key with a small −1. That −1 means “go back”, not “1 over”.', [
     {
       kind: 'in degrees', at: [5, 0, 0],
       make(r) { const a = r.pick(ARCS); return arcAsk(a, r.pick(OPEN[a]), 0) },
@@ -267,7 +269,7 @@ const S2106 = skill('ma.s21.06', 'Going from a sine, cosine or tangent back to t
     {
       kind: 'then another function', at: [0, 6, 0], told: true, apart: true,
       make: (r) => until(() => { const a = r.pick(ARCS), g = r.pick(THREE), s = r.bool(0.35) ? -1 : 1, [x, y, c] = neat(r, 25), [px, py] = a === 'arccos' ? [s * x, y] : [x, s * y]; return of(a) === g ? null : { q: `Say that ${m(`t = ${a}(${N(ratio(of(a), px, py, c))})`)}. What is the exact value of ${m(`${g} t`)}?`, v: { a, g, x: px, y: py, c }, ...exactly(N(ratio(g, px, py, c))) } }),
-      steps(v) { const a = word(v, 'a') as Arc, g = fOf(v, 'g'), f = of(a), [x, y, c] = [Math.abs(v.x), Math.abs(v.y), v.c]; return [`So t is an angle, and its ${NAME[f]} is ${m(N(ratio(f, v.x, v.y, v.c)))}, and that’s ${OVER[f]}.`, f === 'tan' ? `So it’s ${x} across and ${y} ${v.y < 0 ? 'down' : 'up'}, and the distance out is ${m(`√(${x * x} + ${y * y}) = √${c * c}`)}, which is ${c}.` : `The other side comes from ${m(`${c * c} − ${f === 'sin' ? y * y : x * x} = ${f === 'sin' ? x * x : y * y}`)}: it’s ${f === 'sin' ? x : y}.`, `${Say(a)} answers ${a === 'arccos' ? 'in the top half, so up is positive' : 'in the right half, so across is positive'}.`, `The ${NAME[g]} is ${OVER[g]}: ${m(quotient(g, v.x, v.y, v.c))}`] },
+      steps(v) { const a = word(v, 'a') as Arc, g = fOf(v, 'g'), f = of(a), [x, y, c] = [Math.abs(v.x), Math.abs(v.y), v.c]; return [`So t is an angle, and its ${NAME[f]} is ${m(N(ratio(f, v.x, v.y, v.c)))}, and that’s ${OVER[f]}.`, f === 'tan' ? `So it’s ${x} across and ${y} ${v.y < 0 ? 'down' : 'up'}, and the distance out is ${m(`√(${x * x} + ${y * y}) = √${c * c}`)}, which is ${c}.` : `The other side comes from ${m(`${c * c} − ${f === 'sin' ? y * y : x * x} = ${f === 'sin' ? x * x : y * y}`)}: it’s ${f === 'sin' ? x : y}.`, half(a), `The ${NAME[g]} is ${OVER[g]}: ${m(quotient(g, v.x, v.y, v.c))}`] },
       slips: (v) => ratioSlips(fOf(v, 'g'), v.x, v.y, v.c),
     },
     {
@@ -279,7 +281,7 @@ const S2106 = skill('ma.s21.06', 'Going from a sine, cosine or tangent back to t
     {
       kind: 'with x inside', at: [0, 0, 5],
       make: (r) => until(() => { const a = r.pick(ARCS), g = r.pick(THREE), k = r.pick([1, 1, 2, 3, 4, 5, 6]); return g === of(a) || (a === 'arcsin' && g === 'tan') || (a === 'arccos' && g === 'tan') ? null : { q: `What expression in x is the same as ${m(`${g}(${a}(${k === 1 ? 'x' : `x/${k}`}))`)}, with no trig in it?`, v: { a, g, k }, text: withX(a, g, k), form: 'any', letters: 'x' } }),
-      steps(v) { const a = word(v, 'a') as Arc, g = fOf(v, 'g'), f = of(a), r2 = `√(${v.k * v.k} ${f === 'tan' ? '+' : '−'} x^2)`; return [`Call the angle t. Its ${NAME[f]} is ${m(v.k === 1 ? 'x' : `x/${v.k}`)}. So draw a right triangle where ${f === 'tan' ? `up is x and across is ${v.k}` : `${f === 'sin' ? 'up' : 'across'} is x and the longest side is ${v.k}`}.`, `The third side is ${m(r2)}, from the squares.`, `The ${NAME[g]} is ${OVER[g]}: ${m(withX(a, g, v.k))}`] },
+      steps(v) { const a = word(v, 'a') as Arc, g = fOf(v, 'g'), f = of(a), r2 = `√(${v.k * v.k} ${f === 'tan' ? '+' : '−'} x^2)`; return [`Call the angle t. Its ${NAME[f]} is ${m(v.k === 1 ? 'x' : `x/${v.k}`)}. So draw a right triangle where ${f === 'tan' ? `up is x and across is ${v.k}` : `${f === 'sin' ? 'up' : 'across'} is x and the longest side is ${v.k}`}.`, `The third side is ${m(r2)}, from the squares.`, half(a), `The ${NAME[g]} is ${OVER[g]}: ${m(withX(a, g, v.k))}`] },
       slips(v) { const a = word(v, 'a') as Arc, g = fOf(v, 'g'), k = v.k; return a === 'arctan' ? [[g === 'sin' ? `${k}/√(${k * k} + x^2)` : `x/√(${k * k} + x^2)`, `That’s the ${NAME[swap(g)]}.`], [g === 'sin' ? `x/√(${k * k} − x^2)` : `${k}/√(${k * k} − x^2)`, 'The third side is the longest one here, so the squares add.']] : [[k === 1 ? 'x' : `x/${k}`, `That’s the ${NAME[of(a)]} again. Find the third side first.`], [`√(${k * k} + x^2)${k === 1 ? '' : `/${k}`}`, `The side ${k} is the longest, so take one square from the other.`], [k === 1 ? '1 − x' : `(${k} − x)/${k}`, 'A root of a difference isn’t the difference of the roots.'], ...(k > 1 ? [[`√(${k * k} − x^2)`, `That’s the side. Divide it by the longest one, ${k}.`] as Wrong] : [])] },
     },
   ])

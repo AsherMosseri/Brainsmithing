@@ -33,8 +33,8 @@ const top = (v: Vals | Rule) => v.k + Math.abs(v.a), low = (v: Vals | Rule) => v
 const ruleOf = (v: Vals, f: Fn = fOf(v)): Rule => ({ f, a: v.a, p: v.p, q: v.q, k: v.k })
 /** "Divide 2π by what multiplies x". */
 const longSteps = (v: Vals, whole = '2π'): string[] => {
-  const b = N(frac(v.p, v.q)), done = whole === 'π' ? half(ruleOf(v, 'tan')) : long(ruleOf(v, 'sin'))
-  return [v.p === 1 && v.q === 1 ? `Nothing multiplies x, so it’s the plain length: ${m(whole)}` : `x is ${v.q > 1 && v.p === 1 ? `divided by ${v.q}, so it’s multiplied by ${m(b)}` : `multiplied by ${m(b)}`}. ${v.p > v.q ? 'x gets there sooner, so each wave is shorter.' : 'x gets there later, so each wave is longer.'}`,
+  const wavy = fOf(v) === 'sin' || fOf(v) === 'cos', b = N(frac(v.p, v.q)), done = whole === 'π' ? half(ruleOf(v, 'tan')) : long(ruleOf(v, 'sin'))
+  return [v.p === 1 && v.q === 1 ? `Nothing multiplies x, so it’s the plain length: ${m(whole)}` : `x is ${v.q > 1 && v.p === 1 ? `divided by ${v.q}, so it’s multiplied by ${m(b)}` : `multiplied by ${m(b)}`}. x gets there ${v.p > v.q ? 'sooner' : 'later'}, so ${wavy ? `each wave is ${v.p > v.q ? 'shorter' : 'longer'}` : `it repeats ${v.p > v.q ? 'sooner' : 'later'}`}.`,
     ...(v.p === 1 && v.q === 1 ? [] : [`Divide ${m(whole)} by ${m(b)}: ${m(piOf(done))}`])]
 }
 
@@ -44,7 +44,7 @@ const longSteps = (v: Vals, whole = '2π'): string[] => {
 const LENGTHS: readonly (readonly [readonly [number, number], readonly [number, number], number])[] = [[[1, 1], [2, 1], 4], [[2, 1], [1, 1], 4], [[1, 2], [1, 1], 2], [[1, 1], [1, 2], 2]]
 
 const S2104 = skill('ma.s21.04', 'Reading how tall and how long a wave is, from its graph or its rule.',
-  'Go around the circle and plot how high the point is: that’s a sine wave. In `y = a sin(bx) + k`, the middle is at `k`. The wave goes `a` above and below that. A plain wave is `2π` long. A bigger `b` fits more waves in, so divide: `2π/b`.', [
+  'Go around the circle and plot how high the point is: that’s a sine wave. In `y = a sin(bx) + k`, the middle is at `k`. It goes the size of `a` above and below that. A minus in front turns it upside down. One wave is `2π/b` long, so a bigger `b` fits more in.', [
     {
       kind: 'how tall', at: [5, 0, 0],
       make: (r) => until(() => { const s = scale(r), x: Rule = { f: r.pick(['sin', 'cos'] as const), a: signed(r, 1, 3, 0.3), p: s.p, q: s.q, k: r.pick([0, 0, 1, -1, 2, -2]) }, up = r.pick([1, 1, 2, 5, 10]); if (!fits(x)) return null; x.a *= up; x.k *= up; return { q: 'What is the amplitude of this wave?', v: { ...x }, fig: graph(x, s.pi, WIDE, up), num: Math.abs(x.a) } }),
@@ -67,11 +67,11 @@ const S2104 = skill('ma.s21.04', 'Reading how tall and how long a wave is, from 
       kind: 'highest and lowest', at: [0, 4, 0], apart: true,
       make: (r) => { const s = r.pick(SCALES), x: Rule = { f: r.pick(['sin', 'cos'] as const), a: signed(r, 2, 9), p: s.p, q: s.q, k: signed(r, 1, 12) }, up = flag(r.bool()); return { q: `What is the ${up ? 'greatest' : 'least'} value of ${m(`y = ${rule(x)}`)}?`, v: { ...x, up }, num: up ? top(x) : low(x) } },
       steps: (v) => [`A ${NAME[fOf(v)]} only goes from −1 to 1.`, `Times ${N(v.a)}, that’s from ${N(-Math.abs(v.a))} to ${Math.abs(v.a)}.${v.a < 0 ? ' The minus flips it over, and the ends stay the same.' : ''}`, `Then ${v.k < 0 ? `take away ${-v.k}` : `add ${v.k}`}. The ${v.up ? 'greatest' : 'least'} is ${N(v.up ? Math.abs(v.a) : -Math.abs(v.a))} ${v.k < 0 ? '−' : '+'} ${Math.abs(v.k)} = ${N(v.up ? top(v) : low(v))}`],
-      slips: (v): Wrong[] => [[v.up ? low(v) : top(v), `That’s the ${v.up ? 'least' : 'greatest'}. A minus in front flips the wave, but it still goes just as far both ways.`], [v.up ? Math.abs(v.a) : -Math.abs(v.a), `The ${N(v.k)} at the end moves the whole wave.`], [v.a * v.p + v.k, 'What multiplies x changes how long the wave is, not how tall.'], [v.k, 'That’s the middle of the wave.']],
+      slips: (v): Wrong[] => [[v.up ? low(v) : top(v), `That’s the ${v.up ? 'least' : 'greatest'}.${v.a < 0 ? ' A minus in front flips the wave, but it still goes just as far both ways.' : ''}`], [v.up ? Math.abs(v.a) : -Math.abs(v.a), `The ${N(v.k)} at the end moves the whole wave.`], ...(v.p > 1 ? [[v.a * v.p + v.k, 'What multiplies x changes how long the wave is, not how tall.'] as Wrong] : []), [v.k, 'That’s the middle of the wave.']],
     },
     {
       kind: 'write its rule', at: [0, 5, 0],
-      make: (r) => until(() => { const s = scale(r), up = r.pick([1, 1, 2, 5]), x: Rule = { f: r.pick(['sin', 'cos'] as const), a: up * r.int(1, 3), p: s.p, q: s.q, k: 0 }; return x.a === 1 && s.p === s.q ? null : { q: 'What equation, starting with y =, has this graph?', v: { ...x, pi: s.pi }, fig: graph(x, s.pi, WIDE, up), text: `y = ${rule(x)}`, form: 'wave', letters: 'xyπ∿' } }),
+      make: (r) => until(() => { const s = scale(r), up = r.pick([1, 1, 2, 5]), x: Rule = { f: r.pick(['sin', 'cos'] as const), a: up * r.int(1, 3), p: s.p, q: s.q, k: 0 }; return s.p === s.q ? null : { q: 'What equation, starting with y =, has this graph?', v: { ...x, pi: s.pi }, fig: graph(x, s.pi, WIDE, up), text: `y = ${rule(x)}`, form: 'wave', letters: 'xyπ∿' } }),
       steps: (v) => writeSteps(v), slips: (v) => writeSlips(v),
     },
     {
@@ -100,7 +100,7 @@ const S2104 = skill('ma.s21.04', 'Reading how tall and how long a wave is, from 
         const good = wrong.filter(([y]) => fits(y) && lookOf(g(y)) !== lookOf(right) && !(y.p === x.p && y.q === x.q && y.a === x.a && y.k === x.k && y.f === x.f)), three = good.slice(0, 1).concat(r.shuffle(good.slice(1))).slice(0, 3)
         return three.length < 3 ? null : { q: `Which is the graph of ${m(`y = ${rule(x)}`)}?`, v: { ...x }, right: { graph: right, why: `Right. Its middle is at ${N(x.k)}, it goes ${Math.abs(x.a)} above and below that, and one wave is ${m(piOf(long(x)))} long.` }, wrong: three.map(([y, why]) => ({ graph: g(y), why })) }
       }),
-      steps: (v, p) => [`The middle is at ${N(v.k)}, and it goes ${Math.abs(v.a)} above and below that: up to ${N(top(v))} and down to ${N(low(v))}.`, `One wave is ${m(piOf(long(ruleOf(v))))} long.`, `At x = 0, ${fOf(v) === 'sin' ? `a sine is at its middle, and this one goes ${v.a > 0 ? 'up' : 'down'} from there` : `a cosine is at its ${v.a > 0 ? 'top' : 'bottom, since the minus flips it'}`}: ${choice(p)}`],
+      steps: (v, p) => [`The middle is at ${N(v.k)}, and it goes ${Math.abs(v.a)} above and below that: up to ${N(top(v))} and down to ${N(low(v))}.`, `One wave is ${m(piOf(long(ruleOf(v))))} long.`, `At x = 0, a ${fOf(v) === 'sin' ? `sine is at its middle, going up.${v.a < 0 ? ' The minus flips this one, so it goes down.' : ''}` : `cosine is at its top.${v.a < 0 ? ' The minus flips this one, so it starts at its bottom.' : ''}`}`, `So it’s ${choice(p)}`],
     },
   ])
 const PI_ = ', in terms of π'
@@ -108,7 +108,7 @@ function writeSteps(v: Vals): string[] {
   const x = ruleOf(v), sine = x.f === 'sin', b = N(frac(v.p, v.q))
   return [
     `It goes from ${N(low(v))} up to ${N(top(v))}. So its middle is at ${N(v.k)}, and it goes ${Math.abs(v.a)} each way from there.`,
-    `One wave is ${m(piOf(long(x)))} long. The number beside x is ${m('2π')} divided by that: ${m(b)}.`,
+    `One wave is ${m(piOf(long(x)))} long. The number beside x is ${m('2π')} divided by that: ${m(b)}${b === '1' ? ', which isn’t written' : ''}.`,
     `At x = 0 it’s ${sine ? `at its middle and going ${v.a > 0 ? 'up, as a sine does' : 'down, so it’s a sine flipped over'}` : `at its ${v.a > 0 ? 'top, as a cosine is' : 'lowest, so it’s a cosine flipped over'}`}: ${m(`y = ${rule(x)}`)}`,
   ]
 }
@@ -131,9 +131,11 @@ const OTHERS = ['tan', 'cot', 'sec', 'csc'] as const
 /** What's on the bottom of each, and where that's first 0 above 0, in quarter turns. */
 const UNDER: Readonly<Record<Other, readonly ['sin' | 'cos', string]>> = { tan: ['cos', 'sine over cosine'], cot: ['sin', 'cosine over sine'], sec: ['cos', '1 over cosine'], csc: ['sin', '1 over sine'] }
 const first = (f: Other, p: number, q: number): Frac => (UNDER[f][0] === 'cos' ? frac(q, 2 * p) : frac(q, p))
+/** Which way a secant's or cosecant's first cup opens. */
+const cup = (f: Other, a: number): string => `${f === 'sec' ? 'At x = 0 a cosine is positive' : 'Just past x = 0 a sine is positive'}, and the cup there opens ${a > 0 ? 'up' : 'down'}.`
 const flat = (f: Other) => f === 'tan' || f === 'cot'
 const S2105 = skill('ma.s21.05', 'Working with tangent, and with 1 over sine, cosine and tangent.',
-  'Secant is `1/(cos x)`, cosecant is `1/(sin x)` and cotangent is `1/(tan x)`. Where the bottom is 0, there’s no value. The graph shoots up or down beside an upright line there. Tangent and cotangent repeat every `π`. Secant and cosecant repeat every `2π`, and never go between −1 and 1.', [
+  'Secant is `1/(cos x)` and cosecant is `1/(sin x)`. Cotangent is `(cos x)/(sin x)`, which is tangent upside down. Where the bottom is 0, there’s no value. The graph shoots up or down beside an upright line there. Tangent and cotangent repeat every `π`. Secant and cosecant repeat every `2π`, and never go between −1 and 1.', [
     {
       kind: 'one over', at: [5, 0, 0],
       make(r) { const f = r.pick(['sec', 'csc', 'cot'] as const), deg = r.pick(FIRST), u = flag(r.bool()); return { q: `What is the exact value of ${m(at(f, deg, u))}?`, v: { f, deg, u }, ...exactly(said(f, deg)) } },
@@ -176,7 +178,7 @@ const S2105 = skill('ma.s21.05', 'Working with tangent, and with 1 over sine, co
         const wrong: [Rule, string][] = [[{ ...x, f: kin[f] }, `It breaks where ${NAME[UNDER[kin[f]][0]]} is 0. ${Say(NAME[f])} breaks where ${NAME[UNDER[f][0]]} is 0.`], [{ ...x, a: -x.a }, 'That one is upside down.'], [{ ...x, f: cups }, flat(f) ? `Cups that open up and down are 1 over a wave. ${Say(NAME[f])} goes the same way in every piece.` : `Pieces that all go the same way are a ${NAME[cups]}. 1 over a wave makes cups.`]]
         return { q: `Which is the graph of ${m(`y = ${rule(x)}`)}?`, v: { ...x, pi: s.pi }, right: { graph: g(x), why: `Right. It breaks where ${m(inside(x.p, x.q))} makes the ${NAME[UNDER[f][0]]} 0.` }, wrong: wrong.map(([y, why]) => ({ graph: g(y), why })) }
       }),
-      steps(v, p) { const f = word(v, 'f') as Other; return [`${Say(NAME[f])} is ${UNDER[f][1]}, so it breaks wherever that ${NAME[UNDER[f][0]]} is 0. The first is at ${m(piOf(first(f, v.p, v.q)))}${UNDER[f][0] === 'sin' ? ', and there’s one at 0 too' : ''}.`, flat(f) ? `${f === 'tan' ? 'A tangent rises' : 'A cotangent falls'} from left to right in every piece.${v.a < 0 ? ' The minus turns that around.' : ''}` : `It makes cups that turn at ${Math.abs(v.a)} and ${N(-Math.abs(v.a))}.`, `The one that does both is ${choice(p)}`] },
+      steps(v, p) { const f = word(v, 'f') as Other; return [`${Say(NAME[f])} is ${UNDER[f][1]}, so it breaks wherever that ${NAME[UNDER[f][0]]} is 0. The first is at ${m(piOf(first(f, v.p, v.q)))}${UNDER[f][0] === 'sin' ? ', and there’s one at 0 too' : ''}.`, flat(f) ? `${f === 'tan' ? 'A tangent rises' : 'A cotangent falls'} from left to right in every piece.${v.a < 0 ? ' The minus turns that around.' : ''}` : `It makes cups that turn at ${Math.abs(v.a)} and ${N(-Math.abs(v.a))}. ${cup(f, v.a)}`, `The one that does both is ${choice(p)}`] },
     },
     {
       kind: 'pick the rule', at: [0, 0, 5],
@@ -187,7 +189,7 @@ const S2105 = skill('ma.s21.05', 'Working with tangent, and with 1 over sine, co
         const wrong: [Rule, string][] = [[{ ...x, f: swap[f] }, `That one breaks where ${NAME[UNDER[swap[f]][0]]} is 0, so its dashed lines are in other places.`], [{ ...x, ...wide }, `Its dashed lines would be ${wide.p / wide.q > x.p / x.q ? 'closer together' : 'farther apart'}.`], [{ ...x, a: -x.a }, 'That one is upside down.']]
         return { q: 'Which equation has this graph?', v: { ...x, pi: s.pi }, fig: graph(x, s.pi, WIDE), right: { text: m(`y = ${rule(x)}`), why: 'Right. It breaks in the right places, and turns the right way.' }, wrong: texts(wrong.map(([y, why]) => [m(`y = ${rule(y)}`), why] as const)) }
       }),
-      steps(v, p) { const f = word(v, 'f') as Other; return [flat(f) ? `Every piece goes the same way, so it’s a tangent or a cotangent.` : 'It’s made of cups, so it’s a secant or a cosecant.', `${UNDER[f][0] === 'sin' ? 'It breaks at 0, where the sine is 0.' : 'It doesn’t break at 0. It breaks where the cosine is 0.'} So it’s a ${NAME[f]}.`, `The first break above 0 is at ${m(piOf(first(f, v.p, v.q)))}, where ${m(inside(v.p, v.q))} is ${m(UNDER[f][0] === 'sin' ? 'π' : 'π/2')}. So it’s ${choice(p)}`] },
+      steps(v, p) { const f = word(v, 'f') as Other; return [flat(f) ? `Every piece goes the same way, so it’s a tangent or a cotangent.` : 'It’s made of cups, so it’s a secant or a cosecant.', `${UNDER[f][0] === 'sin' ? 'It breaks at 0, where the sine is 0.' : 'It doesn’t break at 0. It breaks where the cosine is 0.'} So it’s a ${NAME[f]}.`, flat(f) ? `A ${NAME[f]} ${f === 'tan' ? 'rises' : 'falls'} from left to right. This one ${v.a > 0 ? 'does too, so there’s no minus' : 'does the opposite, so there’s a minus'} in front.` : `${cup(f, v.a)} So there’s ${v.a > 0 ? 'no' : 'a'} minus in front.`, `The first break above 0 is at ${m(piOf(first(f, v.p, v.q)))}, where ${m(inside(v.p, v.q))} is ${m(UNDER[f][0] === 'sin' ? 'π' : 'π/2')}. So it’s ${choice(p)}`] },
     },
   ])
 const FLIP: Readonly<Record<Fn, Fn>> = { sin: 'csc', csc: 'sin', cos: 'sec', sec: 'cos', tan: 'cot', cot: 'tan' }
@@ -199,7 +201,7 @@ function overText(g: Fn, deg: number): string {
 function overSlips(f: Fn, deg: number): Wrong[] {
   const g = FLIP[f], v = value(f, deg), w = value(g, deg), other: Fn = f === 'sec' ? 'csc' : f === 'csc' ? 'sec' : 'tan', o = value(other, deg)
   return [
-    ...(w ? [[text(w), `That’s the ${NAME[g]}. Turn it upside down.`] as Wrong] : []), ...(o && f !== 'cot' ? [[text(o), `That’s the ${NAME[other]}. ${Say(NAME[f])} is 1 over ${NAME[g]}, even though their first letters don’t match.`] as Wrong] : []),
+    ...(w && w[0].p !== 0n ? [[text(w), `That’s the ${NAME[g]}. Turn it upside down.`] as Wrong] : []), ...(f === 'cot' && !w ? [['undefined', 'The tangent has no value there. But cotangent is cosine over sine, and that’s 0 over 1.'] as Wrong] : []), ...(o && f !== 'cot' ? [[text(o), `That’s the ${NAME[other]}. ${Say(NAME[f])} is 1 over ${NAME[g]}, even though their first letters don’t match.`] as Wrong] : []),
     ...(v && v[0].p !== 0n ? [[text([frac(-v[0].p, v[0].q), v[1]]), 'Turning a number upside down keeps its sign.'] as Wrong] : [['0', '1 over 0 isn’t 0. It has no value.'] as Wrong]),
   ]
 }

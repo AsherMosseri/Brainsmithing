@@ -37,7 +37,7 @@ function pairItem(f: Fn, g: Fn, over: boolean): Item | null {
   const top = `${s > 0 ? 'sine' : t > 0 ? 'cosine' : ''}`, low = `${s < 0 ? 'sine' : t < 0 ? 'cosine' : ''}`
   return {
     e, a: a_,
-    how: [`Write it all with sine and cosine: ${swaps.map((h) => m(`${h} x = ${PLAIN[h]}`)).join(' and ')}.`, `${over ? 'Dividing by a fraction turns it upside down. Then whatever' : 'Whatever'} is on both the top and the bottom cancels.`, ...(hit === '1' ? ['Everything cancels, and that leaves 1.'] : [`That leaves ${top || '1'}${low ? ` over ${low}` : ''}.`])],
+    how: [`Write it all with sine and cosine: ${swaps.map((h) => m(`${h} x = ${PLAIN[h]}`)).join(' and ')}.`, `${over ? `${PLAIN[g] ? 'Dividing by a fraction turns it upside down' : `Dividing by ${NAME[g]} puts it on the bottom`}. Then whatever` : 'Whatever'} is on both the top and the bottom cancels.`, ...(hit === '1' ? ['Everything cancels, and that leaves 1.'] : [`That leaves ${top || '1'}${low ? ` over ${low}` : ''}.`])],
     not: [...(hit === '1' ? [['0', 'Things that cancel leave 1, not 0.'] as const] : [[`${({ sin: 'cos', cos: 'sin', tan: 'cot', cot: 'tan', sec: 'csc', csc: 'sec' } as const)[hit]} x`, 'Check which one is left, and whether it’s on the top or the bottom.'] as const]), ...(over ? [] : [[`(${f} x)/(${g} x)`, 'That divides. These are multiplied.'] as const])],
   }
 }
@@ -54,7 +54,7 @@ const SQUARES: readonly Item[] = [
   { e: '(sec^2 x − 1)/(tan x)', a: 'tan x', how: [`Divide ${ONE} by ${m('cos^2 x')}, and it reads ${SEC}.`, `So the top is ${m('tan^2 x')}. One tangent cancels the one below.`], not: [['1', 'The top is a square, so one tangent is left.'], ['cot x', 'The tangent left over is on top.'], ['sec x', `${m('sec^2 x − 1')} is ${m('tan^2 x')}.`]] },
   { e: '(csc^2 x − 1) tan x', a: 'cot x', how: [`Divide ${ONE} by ${m('sin^2 x')}, and it reads ${CSC}.`, `So the part in parentheses is ${m('cot^2 x')}. Tangent is 1 over cotangent, so it cancels one of the two.`], not: [['tan x', 'It’s a cotangent that’s left.'], ['1', 'There are two cotangents, and only one cancels.']] },
   { e: '(1 + tan^2 x) cos^2 x', a: '1', how: [`Divide ${ONE} by ${m('cos^2 x')}, and it reads ${SEC}.`, `So it’s ${m('sec^2 x cos^2 x')}, and those are 1 over each other.`], not: [['cos^2 x', 'The tangent squared doesn’t go away by itself.'], ['sin^2 x', 'Multiply the 1 by the cosine squared too.']] },
-  { e: '(1 + tan^2 x) cos x', a: 'sec x', how: [`Divide ${ONE} by ${m('cos^2 x')}, and it reads ${SEC}.`, `So it’s ${m('sec^2 x cos x')}. The cosine cancels one of the two secants.`], not: [['1', 'There are two secants, and only one cancels.'], ['cos x', 'That would need two cosines below, less one.']] },
+  { e: '(1 + tan^2 x) cos x', a: 'sec x', how: [`Divide ${ONE} by ${m('cos^2 x')}, and it reads ${SEC}.`, `So it’s ${m('sec^2 x cos x')}. The cosine cancels one of the two secants.`], not: [['1', 'There are two secants, and only one cancels.'], ['cos x', 'That’s upside down. A secant is left, and it’s 1 over cosine.']] },
   { e: '(1 + cot^2 x) sin x', a: 'csc x', how: [`Divide ${ONE} by ${m('sin^2 x')}, and it reads ${CSC}.`, `So it’s ${m('csc^2 x sin x')}. The sine cancels one of the two cosecants.`], not: [['1', 'There are two cosecants, and only one cancels.'], ['sec x', `${m('1 + cot^2 x')} is ${m('csc^2 x')}.`]] },
   { e: '(sec^2 x − 1) cos^2 x', a: 'sin^2 x', how: [`From ${SEC}, the part in parentheses is ${m('tan^2 x')}.`, `${m('tan^2 x = (sin^2 x)/(cos^2 x)')}, so the cosines cancel.`], not: [['cos^2 x', 'It’s the cosines that cancel.'], ['1', `${m('sec^2 x − 1')} is ${m('tan^2 x')}, not ${m('sec^2 x')}.`]] },
   { e: '(csc^2 x − 1) sin^2 x', a: 'cos^2 x', how: [`From ${CSC}, the part in parentheses is ${m('cot^2 x')}.`, `${m('cot^2 x = (cos^2 x)/(sin^2 x)')}, so the sines cancel.`], not: [['sin^2 x', 'It’s the sines that cancel.'], ['1', `${m('csc^2 x − 1')} is ${m('cot^2 x')}, not ${m('csc^2 x')}.`]] },
@@ -75,7 +75,7 @@ const HARDER: readonly Item[] = [
   { e: '(sin x + cos x)^2 + (sin x − cos x)^2', a: '2', how: [`Multiply out both: ${m('sin^2 x + 2 sin x cos x + cos^2 x')}, and the same with a minus in the middle.`, 'The middle parts cancel.', `That leaves ${m('2 sin^2 x + 2 cos^2 x')}, and the two squares make 1.`], not: [['1', 'The two squares come twice.'], ['0', 'Only the middle parts cancel.'], ['4 sin x cos x', 'One middle part is added and one is taken away, so they cancel.']] },
 ]
 const S2107 = skill('ma.s21.07', 'Writing a trig expression in a shorter way that’s always equal.',
-  'Tangent is sine over cosine. Secant is 1 over cosine, cosecant is 1 over sine, and cotangent is 1 over tangent. On a circle with radius 1, across and up are the legs of a right triangle. So `sin^2 x + cos^2 x = 1`, for every angle. Divide that by a square, and you get two more.', [
+  'Tangent is sine over cosine, and cotangent is cosine over sine. Secant is 1 over cosine, and cosecant is 1 over sine. From the Pythagorean theorem, `sin^2 x + cos^2 x = 1`. Divide that by `cos^2 x`: `1 + tan^2 x = sec^2 x`. Divide it by `sin^2 x`: `1 + cot^2 x = csc^2 x`.', [
     simplify('two of them', [6, 0, 0], PAIRS, 4),
     {
       kind: 'squares that add to 1', at: [5, 0, 0], apart: true,
@@ -226,8 +226,9 @@ const halvedSteps = (v: Vals): string[] => {
   const g = fOf(v, 'g'), C = frac(v.b * v.b - v.a * v.a, v.c * v.c), up = frac(v.a * v.a, v.c * v.c), right = frac(v.b * v.b, v.c * v.c), s = m('sin^2(x/2) = (1 − cos x)/2'), c = m('cos^2(x/2) = (1 + cos x)/2'), b = N(frac(v.b, v.c)), a = N(frac(v.a, v.c))
   return [
     `Half of x is between ${v.far ? '90° and 180°, so its sine is positive and its cosine is negative' : '0° and 90°, so its sine and cosine are both positive'}.`,
-    ...(g === 'cos' ? [] : [`${s}. Put in ${m(N(C))}: that’s ${m(N(up))}, so the sine is ${m(a)}${g === 'sin' ? '' : '.'}`]),
-    ...(g === 'sin' ? [] : [`${c}. Put in ${m(N(C))}: that’s ${m(N(right))}, so the cosine is ${m(b)}${g === 'cos' ? '' : '.'}`]), ...(g === 'tan' ? [`Tangent is sine over cosine: ${m(N(frac(v.a, v.b)))}`] : []),
+    ...(g === 'cos' ? [] : [`Use ${s}.`, `Put in ${m(N(C))}: that’s ${m(N(up))}${g === 'sin' ? '' : `, so the sine is ${m(a)}`}.`]),
+    ...(g === 'sin' ? [] : [`Use ${c}.`, `Put in ${m(N(C))}: that’s ${m(N(right))}${g === 'cos' ? '' : `, so the cosine is ${m(b)}`}.`]),
+    g === 'sin' ? `Take the positive root: ${m(a)}` : g === 'cos' ? `Take the ${v.far ? 'negative' : 'positive'} root: ${m(b)}` : `Tangent is sine over cosine: ${m(N(frac(v.a, v.b)))}`,
   ]
 }
 const halvedSlips = (v: Vals): Wrong[] => { const g = fOf(v, 'g'), C = frac(v.b * v.b - v.a * v.a, v.c * v.c), mine = g === 'sin' ? frac(v.a, v.c) : g === 'cos' ? frac(v.b, v.c) : frac(v.a, v.b); return [[N(frac(-mine.p, mine.q)), `Check the sign. Half of x is in the ${v.far ? 'second' : 'first'} quadrant.`], ...(g === 'tan' ? [[N(frac(v.b, v.a)), 'That’s upside down. Tangent is sine over cosine.'] as Wrong] : [[N(frac(C.p, 2n * C.q)), 'Halving the angle doesn’t halve the cosine.'] as Wrong, [N(frac(mine.p * mine.p, mine.q * mine.q)), 'That’s the square. Take its root.'] as Wrong, [N(g === 'sin' ? frac(Math.abs(v.b), v.c) : frac(Math.sign(v.b) * v.a, v.c)), `That’s the size of the ${g === 'sin' ? 'cosine: it has 1 plus cos x' : 'sine: it has 1 less cos x'}.`] as Wrong])] }
@@ -236,7 +237,7 @@ const FOLDS: readonly (readonly [e: (a: string) => string, f: Fn, k: number, how
   [(a) => `cos^2 ${a} − sin^2 ${a}`, 'cos', 1, DOUBLE.cos], [(a) => `1 − 2 sin^2 ${a}`, 'cos', 1, '`cos 2x = 1 − 2 sin^2 x`, one of its other forms'], [(a) => `2 cos^2 ${a} − 1`, 'cos', 1, '`cos 2x = 2 cos^2 x − 1`, one of its other forms'],
 ]
 const S2110 = skill('ma.s21.10', 'Going from an angle’s sine and cosine to those of its double or its half.',
-  'Put the same angle in twice, and the sum formulas give the double. `sin 2x = 2 sin x cos x`. `cos 2x = cos^2 x − sin^2 x`. That one can also be written `1 − 2 sin^2 x` or `2 cos^2 x − 1`. Read those backward for half an angle. Its quadrant gives the sign.', [
+  'Put x in the sum formulas twice. `sin 2x = 2 sin x cos x`. `cos 2x = cos^2 x − sin^2 x`. It’s also `1 − 2 sin^2 x` or `2 cos^2 x − 1`. Turned around, they halve x: `sin^2(x/2) = (1 − cos x)/2` and `cos^2(x/2) = (1 + cos x)/2`. Its quadrant gives the sign.', [
     { kind: 'double it', at: [5, 0, 0], told: true, apart: true, make: (r) => doubled(r, false), steps: doubledSteps, slips: doubledSlips },
     {
       kind: 'spot the double', at: [5, 0, 0],
@@ -296,7 +297,7 @@ const IDENTITY: readonly (readonly [eq: string, use: string, turns: string, fact
 const bothOf = (f: Fn, roots: readonly string[]): number[] => roots.flatMap((v) => where(f, v))
 const factorSteps = (f: Fn, factors: string, roots: readonly string[]): string[] => [
   `Factor it, as if ${m(`${f} x`)} were one letter: ${m(`${factors} = 0`)}.`,
-  ...roots.map((v) => { const ds = where(f, v); return ds.length ? `One is 0 when ${m(`${f} x = ${v}`)}: ${xs(ds)}.` : `The other would need ${f === 'sin' ? 'sin x' : 'cos x'} to be ${N(Number(v.replace('−', '-')))}, and that never happens.` }),
+  ...roots.map((v, i) => { const ds = where(f, v); return ds.length ? `${i ? 'The other' : 'One'} is 0 when ${m(`${f} x = ${v}`)}: ${xs(ds)}.` : `The other would need ${f === 'sin' ? 'sin x' : 'cos x'} to be ${N(Number(v.replace('−', '-')))}, and that never happens.` }),
 ]
 const DOUBLED: readonly (readonly [Fn, string, string])[] = [['sin', '1/2', '2 sin 2x = 1'], ['cos', '1/2', '2 cos 2x − 1 = 0'], ['sin', '−1/2', '2 sin 2x + 1 = 0'], ['cos', '−1/2', '2 cos 2x = −1'], ['sin', '√3/2', '2 sin 2x = √3'], ['cos', '√3/2', '2 cos 2x − √3 = 0'], ['sin', '√2/2', '2 sin 2x = √2'], ['cos', '−√2/2', '2 cos 2x + √2 = 0'], ['tan', '1', 'tan 2x = 1'], ['tan', '√3', 'tan 2x = √3'], ['sin', '1', 'sin 2x = 1'], ['cos', '−1', 'cos 2x + 1 = 0'], ['sin', '−√3/2', '2 sin 2x + √3 = 0'], ['cos', '−√3/2', '2 cos 2x = −√3'], ['sin', '0', '3 sin 2x = 0']]
 const halves = (f: Fn, v: string): number[] => where(f, v).flatMap((d) => [d / 2, d / 2 + 180]).sort((a, b) => a - b)

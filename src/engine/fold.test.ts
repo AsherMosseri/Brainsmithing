@@ -283,7 +283,7 @@ describe('fold inputs', () => {
     // The edges among the 37 math skills of version 9 are what they were then, and so are those among the 119 of version 11, the 149 of version 12, the 182 of version 13, the 203 of versions 14 and 15 and the 263 of versions 16 and 17.
     // The edges among the 56 English skills of versions 11 to 16 are what they were, too.
     expect({ FOLD_VERSION, mental: pin((id) => /^mm\.[abc]/.test(id)), five: pin((id) => id.startsWith('mm.')), first: pin((id) => id in first), second: pin((id) => id in second), third: pin((id) => id in third), fourth: pin((id) => id in fourth), fifth: pin((id) => id in fifth), live: pin((id) => id in live), math: pin((id) => id.startsWith('ma.')), grammar: pin((id) => id in english), english: pin((id) => id.startsWith('en.')) })
-      .toEqual({ FOLD_VERSION: 18, mental: '5a319e0e', five: '584c6a63', first: '41b332a5', second: 'd8a07548', third: '156dddcc', fourth: '77883bda', fifth: '5636303', live: 'bfa5f79a', math: 'a0e84b68', grammar: 'bfa7eda6', english: 'b9434b9a' })
+      .toEqual({ FOLD_VERSION: 18, mental: '5a319e0e', five: '584c6a63', first: '41b332a5', second: 'd8a07548', third: '156dddcc', fourth: '77883bda', fifth: '5636303', live: 'bfa5f79a', math: 'a3e65839', grammar: 'bfa7eda6', english: 'b9434b9a' })
   })
 })
 

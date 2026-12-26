@@ -29,7 +29,7 @@ const S2117 = skill('ma.s21.17',
   'Polar coordinates `(r, θ)` say how far a point is from the origin, and at what angle. It’s on a circle with radius r. So `x = r cos θ` and `y = r sin θ`. Going back, r comes from the Pythagorean theorem, and the angle comes from the quadrant and the tangent.', [
     {
       kind: 'read the point', at: [5, 0, 0], tight: true,
-      make(r) { const n = r.int(1, RINGS), deg = r.pick(ALL); return { q: 'What are the polar coordinates of point P?', v: { n, deg }, fig: { kind: 'polar', rings: RINGS, points: [[n, deg / 15, 'P']] }, text: spot(n, deg), ...POLAR } },
+      make(r) { const n = r.int(1, RINGS), deg = r.pick(ALL); return { q: 'What are the polar coordinates of point P, with r above 0 and the angle from 0 up to 2π?', v: { n, deg }, fig: { kind: 'polar', rings: RINGS, points: [[n, deg / 15, 'P']] }, text: spot(n, deg), ...POLAR } },
       steps: ({ n, deg }) => [`Count the rings from the middle: ${n}. That’s r.`, `Each spoke is 15° on from the last, counting from the right and counterclockwise. P is on spoke ${deg / 15}.`, `That’s ${deg}°, which is ${m(rad(deg))}. So it’s ${m(spot(n, deg))}`],
       slips: ({ n, deg }): Wrong[] => [[spot(n, 360 - deg), 'Angles go counterclockwise from the right.'], [spot(n, lap(90 - deg)), 'The angle starts from the right, not from the top.'], [spot(n, lap(deg + 180)), 'That’s straight across from it.']],
     },
@@ -48,7 +48,7 @@ const S2117 = skill('ma.s21.17',
       make(r) { const n = r.int(1, 8), deg = r.pick(ALL), k = deg % 90 === 45 ? 2 : 1, long = k === 2 ? times([frac(n), 2], whole(1)) : whole(2 * n), x = text(times(long, value('cos', deg)!)), y = text(times(long, value('sin', deg)!)); return { q: `A point is at ${m(`(${x}, ${y})`)}. What are its polar coordinates, with r above 0 and the angle from 0 up to 2π?`, v: { n, deg }, text: `(${text(long)}, ${rad(deg)})`, ...POLAR } },
       steps({ n, deg }) {
         const half = deg % 90 === 45, [x, y] = half ? [Math.sign(Math.cos((deg * Math.PI) / 180)) * n, Math.sign(Math.sin((deg * Math.PI) / 180)) * n].map(N) : [across(2 * n, deg), up(2 * n, deg)], long = half ? surd(n, 2) : String(2 * n)
-        if (deg % 90 === 0) return ['It’s right on an axis, so its distance is easy to read off.'.replace('easy to read off', 'plain to see'), `It’s ${2 * n} from the origin, ${['', 'straight up', 'straight left', 'straight down'][deg / 90]}. That’s the angle ${m(rad(deg))}.`, `So it’s ${m(`(${long}, ${rad(deg)})`)}`]
+        if (deg % 90 === 0) return ['It’s right on an axis, so its distance is plain to see.', `It’s ${2 * n} from the origin, ${['', 'straight up', 'straight left', 'straight down'][deg / 90]}. That’s the angle ${m(rad(deg))}.`, `So it’s ${m(`(${long}, ${rad(deg)})`)}`]
         const t = said('tan', deg)
         return [`Its distance from the origin: the squares of ${m(x)} and ${m(y)} add to ${half ? 2 * n * n : 4 * n * n}, so r is ${m(long)}.`, `Up over across is ${m(t)}. That’s a tangent for two angles, half a turn apart.`, `The point is in the ${PART[quadrant(deg)]} quadrant, so the angle is ${m(rad(deg))}.`, `So it’s ${m(`(${long}, ${rad(deg)})`)}`]
       },
@@ -110,7 +110,7 @@ function four(r: R): { it: Curve; not: [Curve, string][] } {
 }
 const S2118 = skill('ma.s21.18',
   'Knowing what a polar equation draws before you draw it.',
-  'At each angle, r says how far out. `r = 4 cos θ` is a circle. `r = 4 cos 3θ` is a flower with 3 petals, and an even number gives double. `r = a + b cos θ` is a heart when a and b are equal. When b is bigger, there’s a loop inside.', [
+  'At each angle, r says how far out. `r = 4 cos θ` is a circle. `r = 4 cos 3θ` is a flower with 3 petals, and an even number gives double. `r = a + b cos θ` is a heart when a and b are the same size. When b is bigger, there’s a loop inside.', [
     {
       kind: 'how far out', at: [5, 0, 0], told: true, apart: true,
       make: (r) => until(() => { const f = r.pick(['sin', 'cos'] as const), b = signed(r, 1, 4, 0.4) * 2, a = Math.abs(b) + r.int(0, 6), deg = r.pick(f === 'cos' ? [0, 60, 90, 120, 180, 240, 270, 300] : [0, 30, 90, 150, 180, 210, 270, 330]); return { q: `A curve has the equation ${m(rule(a, b, f))}. How far from the origin is it at the angle ${m(rad(deg))}?`, v: { f, a, b, deg }, num: frac(2 * a + b * half(f, deg), 2) } }),
@@ -138,7 +138,7 @@ const S2118 = skill('ma.s21.18',
     {
       kind: 'where it gets to the origin', at: [0, 5, 0], told: true, apart: true,
       make(r) { const f = r.pick(['sin', 'cos'] as const), k = r.int(1, 6), i = r.int(0, 3), [a, b] = ([[k, 2 * k], [k, -2 * k], [k, k], [k, -k]] as const)[i]; return { q: `A curve has the equation ${m(rule(a, b, f))}. What is the first angle, from 0 up and in terms of π, where it goes through the origin?`, v: { f, a, b }, ...inPi(rad(zero(f, a, b))) } },
-      steps: ({ f, a, b }) => { const g = String(f) as F, v = N(frac(-a, b)); return [`At the origin, r is 0. So ${m(`${N(b)} ${g} θ`)} has to be ${N(-a)}.`, `That makes the ${NAME[g]} ${m(v)}.`, `Going up from 0, that first happens at ${m(rad(zero(g, a, b)))}`] },
+      steps: ({ f, a, b }) => { const g = String(f) as F, v = N(frac(-a, b)); return [`At the origin, r is 0. So ${m(`${b === 1 ? '' : b === -1 ? '−' : `${N(b)} `}${g} θ`)} has to be ${N(-a)}.`, `That makes the ${NAME[g]} ${m(v)}.`, `Going up from 0, that first happens at ${m(rad(zero(g, a, b)))}`] },
       slips: ({ f, a, b }): Wrong[] => { const g = String(f) as F, at = zero(g, a, b), twice = [...ALL, 0].find((d) => d !== at && d > at && said(g, d) === said(g, at)), off = zero(g, a, -b); return [[rad(off), `Check the sign. The ${NAME[g]} has to be ${N(frac(-a, b))}.`], ...(twice === undefined ? [] : [[rad(twice), 'It gets there earlier too.'] as Wrong]), [rad(zero(g === 'sin' ? 'cos' : 'sin', a, b)), `That’s for the ${NAME[g === 'sin' ? 'cos' : 'sin']}.`]] },
     },
     {
@@ -149,7 +149,7 @@ const S2118 = skill('ma.s21.18',
     {
       kind: 'pick the rule', at: [0, 0, 4],
       make(r) { const { it, not } = four(r); return { q: 'Which equation draws this curve?', v: { t: rule(...it) }, fig: curve(...it), right: { text: m(rule(...it)), why: 'At each angle, it says how far out the curve is.' }, wrong: not.map(([c]) => ({ text: m(rule(...c)), why: telling(it, c) })) } },
-      steps: (_, p) => ['Look at how far out the curve is to the right, straight up, to the left and straight down.', 'Those are the angles 0, a quarter turn, half a turn and three quarters. Try them in the equations.', `The one that fits is ${choice(p)}`],
+      steps: (_, p) => ['Look at how far out the curve is to the right, straight up, to the left and straight down.', 'Those are the angles 0, a quarter turn, half a turn and three quarters. Try them in the equations. A negative r lands on the opposite side.', `The one that fits is ${choice(p)}`],
     },
     {
       kind: 'what shape', at: [0, 0, 4],
