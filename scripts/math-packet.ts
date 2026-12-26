@@ -46,13 +46,13 @@ for (const g of GENERATORS) {
     const a = p.answer, no = `${strand.slice(1)}-${file.key.length + 1}`
     const kind = a.kind === 'choice' ? a.options.map((o) => `   ${plainText(o.text)}${o.graph ? `: ${say(o.graph)}` : ''}`).join('\n') : a.kind === 'yesno' ? '   (yes or no)' : a.kind === 'spot' ? '   (mark a place on the picture)' : a.kind === 'math' && wordsFor(a).length ? `   (or a button: ${wordsFor(a).join(', ')})` : ''
     file.packet.push(`${no}. ${plainText(p.prompt)}${p.diagram ? `\n   Picture: ${say(p.diagram)}` : ''}${kind ? `\n${kind}` : ''}`)
-    file.key.push(`${no}\t${answerText(p)}\t${g.id} tier ${tier} seed ${seed}`)
+    file.key.push(`${no}\t${plainText(answerText(p))}\t${g.id} tier ${tier} seed ${seed}`)
   }
   file.lessons.push([`== ${g.id} ${skillById.get(g.id)!.title} ==`, plainText(g.when), plainText(g.idea), ...examples.flatMap(({ ex, tier, n }) => {
     const a = ex.answer, steps = g.steps(ex), end = steps.length - 1, cue = cueOf(steps[end])
     const graphs = a.kind === 'choice' ? a.options.map((o) => `${plainText(o.text)}${o.graph ? `: ${say(o.graph)}` : ''}`) : []
     return ['', `${n ? `Before the first problem like it (tier ${tier}), an example` : 'Worked example'}: ${plainText(ex.prompt)}`, ...(ex.diagram ? [`Picture: ${say(ex.diagram)}`] : []), ...graphs,
-      ...steps.map((s, i) => `${i + 1}. ${n && i === end ? `${cue ? `${plainText(cue)} ` : ''}[Your turn: finish it.] (${answerText(ex).replaceAll('-', '−')})` : plainText(s.text)}`)]
+      ...steps.map((s, i) => `${i + 1}. ${n && i === end ? `${cue ? `${plainText(cue)} ` : ''}[Your turn: finish it.] (${plainText(answerText(ex)).replaceAll('-', '−')})` : plainText(s.text)}`)]
   })].join('\n'))
 }
 mkdirSync(folder, { recursive: true })
