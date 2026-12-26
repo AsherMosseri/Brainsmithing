@@ -48,7 +48,7 @@ Most languages call tea something like “tea” or something like “cha”. Bo
 = Places that got tea over land often got a word like “chai”
 - One word means black tea, the other green ~ Each language uses its one word for the drink, whatever its color.
 - “Tea” was made up in England ~ It came to English by way of the Dutch, from a port in China.
-> So you can guess from the word how tea first came to a country: by ship with the Dutch, or by caravan.
+> So the word is a good clue to how tea first came: by ship with the Dutch, or by caravan. Portugal is the odd one. Its ships bought tea at another port, so it says “chá”.
 @wrong before foods
 ? Someone lists old national dishes. Which line can’t be older than about 500 years?
 - Bread in Egypt ~ Wheat was grown along the Nile thousands of years ago.
