@@ -38,6 +38,7 @@ function wave(s: Sketch, d: Grid, w: Wave, to: (p: At) => XY, small: boolean) {
   for (const x of walls) s.line(to([x, y0]), to([x, y1]), 'markdash')
   const edge = (a: number, b: number): At => { let lo = a, hi = b; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (on(waveAt(w, m))) lo = m; else hi = m } const y = waveAt(w, lo); return [lo, Math.abs(y - y1) < Math.abs(y - y0) ? y1 : y0] }
   let path: At[] = []
+  const add = (p: At) => { const q = path.at(-1); if (!q || Math.abs(q[0] - p[0]) > 1e-6) path.push(p) }
   const stop = () => {
     if (path.length > 2) {
       const pts = path.map(to)
@@ -46,12 +47,13 @@ function wave(s: Sketch, d: Grid, w: Wave, to: (p: At) => XY, small: boolean) {
     }
     path = []
   }
-  for (let i = 0; i <= (x1 - x0) * FINE; i++) {
+  // It stops just short of the sides, so that its arrows stay on the grid.
+  for (let i = 3; i <= (x1 - x0) * FINE - 3; i++) {
     const x = x0 + i / FINE, y = waveAt(w, x), last = x - 1 / FINE
     if (walls.some((b) => b > last + 1e-9 && b <= x + 1e-9)) stop()
-    if (!on(y)) { if (path.length) { path.push(edge(last, x)); stop() } continue }
-    if (!path.length && i && !walls.some((b) => Math.abs(b - last) < 1e-6)) path.push(edge(x, last))
-    path.push([x, y])
+    if (!on(y)) { if (path.length) { add(edge(last, x)); stop() } continue }
+    if (!path.length && i > 3 && !walls.some((b) => Math.abs(b - last) < 1e-6)) path.push(edge(x, last))
+    add([x, y])
   }
   stop()
 }
@@ -63,13 +65,13 @@ function waveWords(d: Grid, w: Wave, name: string, place: (p: At) => string): st
     return `${name} is a wave that goes on past both sides.${has('Highest', every(d, w, start + top, 360))}${has('Lowest', every(d, w, start + 180 - top, 360))}${has('Halfway between', every(d, w, start + 90, 180))}`
   }
   const near = spread(breaks(d, w)), walls = near.map((x) => (x ? `${whole(x) ? count(Math.abs(Math.round(x)), 'square') : `${Math.abs(x)} squares`} ${x > 0 ? 'right' : 'left'} of the origin` : 'through the origin')).join(' and ')
-  const head = `${name} comes in pieces, with upright dashed lines between them that it never touches. Two of the lines are ${walls}.`
+  const head = `${name} is in pieces, with an upright dashed line between each two. Two of those are ${walls}.`
   if (w.f === 'tan' || w.f === 'cot') {
     const zero = w.f === 'tan' ? 0 : 90
-    return `${head} Each piece ${(w.f === 'tan') === w.a > 0 ? 'rises' : 'falls'} from left to right.${has('Halfway along, it goes through', every(d, w, zero, 180))}${has('It also goes through', every(d, w, zero + 45, 180))}`
+    return `${head} Each piece ${(w.f === 'tan') === w.a > 0 ? 'rises' : 'falls'} to the right.${has('Halfway, it goes through', every(d, w, zero, 180))}${has('It also goes through', every(d, w, zero + 45, 180))}`
   }
   const start = w.f === 'csc' ? 90 : 0
-  return `${head} The pieces are cups, one opening up and the next one down.${has('The ones that open up are lowest', every(d, w, start + top, 360))}${has('The ones that open down are highest', every(d, w, start + 180 - top, 360))}`
+  return `${head} The pieces are cups.${has('Ones that open up are lowest', every(d, w, start + top, 360))}${has('Ones that open down are highest', every(d, w, start + 180 - top, 360))}`
 }
 
 // ---------- ovals and hyperbolas ----------

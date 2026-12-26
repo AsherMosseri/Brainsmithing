@@ -27,7 +27,7 @@ describe('waves', () => {
     expect(breaks({ x: [-1, 8] }, { f: 'tan', a: 1, turn: 8, h: 0, k: 0 })).toEqual([2, 6])
     expect(breaks({ x: [-1, 8] }, { f: 'csc', a: 1, turn: 8, h: 0, k: 0 })).toEqual([0, 4, 8])
     expect(breaks({ x: [-1, 8] }, { f: 'sin', a: 1, turn: 8, h: 0, k: 0 })).toEqual([])
-    for (const f of ['tan', 'cot', 'sec', 'csc'] as const) { const d = on({ f, a: 1, turn: 8, h: 0, k: 0 }); clear(d); expect(say(d)).toContain('dashed lines') }
+    for (const f of ['tan', 'cot', 'sec', 'csc'] as const) { const d = on({ f, a: 1, turn: 8, h: 0, k: 0 }); clear(d); expect(say(d)).toContain('dashed line between') }
     // Nothing drawn crosses a break.
     const p = picture(on({ f: 'tan', a: 1, turn: 8, h: 0, k: 0 })), walls = p.marks.flatMap((m) => (m.t === 'path' && m.ink === 'markdash' ? [m.pts[0][0]] : []))
     for (const m of p.marks) if (m.t === 'path' && m.ink === 'mark' && m.pts.length > 4) for (const x of walls) expect(m.pts[0][0] < x - 0.01 && m.pts.at(-1)![0] > x + 0.01).toBe(false)

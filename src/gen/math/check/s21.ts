@@ -3,6 +3,8 @@
 // every angle. An exact answer is right when it comes to the same number.
 
 import { angleAt, type P } from './figure.ts'
+import { choices, theOne } from './plane.ts'
+import { draws, drawnRule, extreme, repeats, SHARES } from './turns.ts'
 import { frac, read, whole, type Checker, type Truth } from './read.ts'
 import { agree, close, exact, valueAt } from './value.ts'
 
@@ -70,4 +72,26 @@ export const CHECK_S21_CIRCLE: Readonly<Record<string, Checker>> = {
     [/^What expression in x is the same as (.+), with no trig in it\?$/, (e) => (a) => !/sin|cos|tan/.test(a) && agree(e, a, {}, [0.12, 0.37, 0.71, 0.93, 0.55])],
   ]),
 }
-export const CHECK_S21: Readonly<Record<string, Checker>> = { ...CHECK_S21_CIRCLE }
+const theRule = (e: string) => (x: number) => valueAt(e, { x })
+const CHECK_S21_GRAPHS: Readonly<Record<string, Checker>> = {
+  'ma.s21.04': (p, d) => read(p, [
+    [/^What is the amplitude of this wave\?$/, () => number((extreme(drawnRule(d), true) - extreme(drawnRule(d), false)) / 2)],
+    [/^What is the period of this wave, in terms of π\?$/, () => (a) => close(valueAt(a), repeats(drawnRule(d), SHARES), 1e-8)],
+    [/^What is the period of y = (.+), in terms of π\?$/, (e) => (a) => close(valueAt(a), repeats(theRule(e), SHARES), 1e-8)],
+    [/^What is the (greatest|least) value of y = (.+)\?$/, (w, e) => whole(Math.round(extreme(theRule(e), w === 'greatest') * 1e4) / 1e4)],
+    [/^What equation, starting with y =, has this graph\?$/, () => (a) => draws(theRule(a.replace(/^y = /, '')), d)],
+    [/^What is the smallest x above 0 where y = (.+) is as high as it goes, in terms of π\?$/, (e) => { const f = theRule(e), best = extreme(f, true), at = Array.from({ length: 48 * 8 }, (_, i) => (i + 1) * Math.PI / 48).find((x) => Math.abs(f(x) - best) < 1e-4)!; return (a) => close(valueAt(a), at) }],
+    [/^Which is the graph of y = (.+)\?$/, (e) => theOne(choices(d), (w) => draws(theRule(e), w))],
+  ]),
+  'ma.s21.05': (p, d, given) => read(p, [
+    [/^What is the exact value of (.+)\?$/, (e) => comesTo(worthOf(e))],
+    [/^Give the exact value of (.+)\. If it has none, say undefined\.$/, (e) => comesTo(worthOf(e))],
+    [/^What is the smallest x above 0 where y = (.+) has no value, in terms of π\?$/, (e) => { const at = [...SHARES].sort((x, y) => x - y).find((x) => worthOf(e.replace(/x/g, `(${x.toFixed(15)})`)) === Infinity || Math.abs(valueOr(theRule(e), x)) > 1e8)!; return (a) => close(valueAt(a), at, 1e-8) }],
+    [/^What is the period of y = (.+), in terms of π\?$/, (e) => (a) => close(valueAt(a), repeats(theRule(e), SHARES), 1e-8)],
+    [/^The graph of y = (.+) never goes between two heights\. Which y are between them, as an inequality\?$/, (e) => { const ys = Array.from({ length: 24_001 }, (_, i) => valueOr(theRule(e), i * Math.PI / 960)); return (a) => { const [l, h] = /^(\S+) < y < (\S+)$/.exec(a)!.slice(1).map((x) => valueAt(x)); return !ys.some((y) => y > l + 1e-9 && y < h - 1e-9) && [l, h].every((v) => ys.some((y) => close(y, v))) } }],
+    [/^Which is the graph of y = (.+)\?$/, (e) => theOne(choices(d), (w) => draws(theRule(e), w))],
+    [/^Which equation has this graph\?$/, () => { const ok = given!.filter((c) => draws(theRule(c.replace(/`|y = /g, '')), d)); if (ok.length !== 1) throw new Error(`${ok.length} fit`); return ok[0] }],
+  ]),
+}
+const valueOr = (f: (x: number) => number, x: number): number => { try { return f(x) } catch (e) { if (e instanceof RangeError) return Infinity; throw e } }
+export const CHECK_S21: Readonly<Record<string, Checker>> = { ...CHECK_S21_CIRCLE, ...CHECK_S21_GRAPHS }
