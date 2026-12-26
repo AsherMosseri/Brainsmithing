@@ -36,6 +36,10 @@ describe('the rough guesses screen', () => {
     expect(plainOf(html)).toContain('Within 3 times is a good guess. Within 10 times is the right size.')
     expect(html).not.toMatch(/6,514|6514|Empire State Building, facts/)
     expect(html).toContain('disabled')
+    // Nothing here is below 0.
+    expect(html).not.toContain('aria-label="Minus"')
+    expect(html).toContain('aria-label="Point"')
+    expect(html.match(/<button[^>]*tabindex="-1"/g)).toHaveLength(12)
   })
   it('then says how near it was, one way there, and where the figure is from', () => {
     const text = (x: string) => plainOf(renderToStaticMarkup(<OneGuess guess={g} single onNext={no} onStop={no} answered={x} />))

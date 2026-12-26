@@ -197,7 +197,7 @@ h2.skill { font-weight: 400; }
 .keypad button { min-height: 56px; font-size: 1.3rem; display: grid; place-items: center; touch-action: manipulation; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 .keypad .zero { grid-column: span 3; }
 .keypad.fraction .zero { grid-column: span 2; }
-.keypad.span .zero { grid-column: span 4; }
+.keypad.span .zero, .keypad.count .zero { grid-column: span 4; }
 .keypad .gap { font-size: 1rem; }
 .keypad svg { width: 26px; height: 26px; }
 .keypad .log svg { width: 12px; height: 14px; vertical-align: sub; }

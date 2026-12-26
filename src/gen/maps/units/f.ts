@@ -5,7 +5,7 @@ import { flagSkill } from '../flags.ts'
 
 export const FLAGS: Unit = { title: 'Flags', skills: [
   flagSkill({
-    id: 'map.flag-crosses', title: 'Crosses', ids: 'dk se no fi is gb au nz ch gr ge jm to'.split(' '), show: 'dk no is gb'.split(' '), facts: 'flagset dannebrog nordiccross unionflag southern swiss jamaica own',
+    id: 'map.flag-crosses', title: 'Crosses', ids: 'dk se no fi is gb au nz ch gr ge jm to'.split(' '), show: 'dk no is gb au nz'.split(' '), facts: 'flagset dannebrog nordiccross unionflag southern swiss jamaica own',
     idea: 'Denmark’s flag, one of the oldest still in use, is where one family starts. Its cross sits nearer the pole. Sweden, Norway, Finland and Iceland all took the shape and changed the colors. The British flag is another family. It stacks three crosses in one, and Australia and New Zealand still have it in a corner.',
     hint: 'A cross that sits nearer the pole is Nordic.',
     notes: ['Norway is Denmark with a blue cross laid on top. Iceland is Norway with its red and blue changed over.', 'The British flag has England’s cross upright, and Scotland’s and Ireland’s on the diagonal.', 'Australia’s stars are white. New Zealand’s are red.'],
