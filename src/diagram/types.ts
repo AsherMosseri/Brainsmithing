@@ -249,6 +249,9 @@ export interface Pascal { kind: 'pascal'; from: number; rows: string[][] }
 /** The pictures of chance and data that load with their problems (chance.ts). */
 export type ChanceDiagram = Scatter | Counts | Tree | Bell | Venn | Spinner | Target | Pascal
 
-export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | Synthetic | ChanceDiagram
+/** A network: named places, wherever they're drawn, and the lines between them. Each line is its two ends, "AB", then its number ('' for none), then whether it's drawn thick. */
+export interface Net { kind: 'net'; at: Record<string, At>; lines: [on: string, text?: string, bold?: true][] }
+
+export type Diagram = NumberLine | Grid | Tape | Angles | Protractor | Parallels | Triangle | Flat | Combined | Circle | Solid | Chart | Table | Figure | Synthetic | Net | ChanceDiagram
 /** The ones an answer can be marked on. */
 export type Markable = NumberLine | Grid

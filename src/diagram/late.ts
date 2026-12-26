@@ -5,7 +5,7 @@
 // those problems are here.
 
 import type { Sketch, XY } from './sketch.ts'
-import type { At, ChanceDiagram, Figure, Grid, Synthetic } from './types.ts'
+import type { At, ChanceDiagram, Figure, Grid, Net, Synthetic } from './types.ts'
 
 export interface Kit {
   figure(s: Sketch, d: Figure): void
@@ -26,6 +26,15 @@ export const bringChance = (k: ChanceKit): void => { chance = k }
 export function chanceKit(): ChanceKit {
   if (!chance) throw new Error('the pictures of chance and data aren’t loaded yet')
   return chance
+}
+
+/** Networks (nets.ts). */
+export interface NetKit { draw(s: Sketch, d: Net): void; words(d: Net): string }
+let nets: NetKit | null = null
+export const bringNets = (k: NetKit): void => { nets = k }
+export function netKit(): NetKit {
+  if (!nets) throw new Error('the networks aren’t loaded yet')
+  return nets
 }
 
 /** Curves by their rules, and synthetic division's rows (plots.ts). */

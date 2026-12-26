@@ -3,7 +3,7 @@
 // and shortened, as solids usually are.
 
 import { between, fit, FONT, heading, plus, Sketch, SMALL, textWidth, toward, WIDTH, type Picture, type XY } from './sketch.ts'
-import { chanceKit, figures, plotKit } from './late.ts'
+import { chanceKit, figures, netKit, plotKit } from './late.ts'
 import { across, curved, runPath, shaded } from './plane.ts'
 import { TICKS_PER_LABEL, tickText, whole } from './say.ts'
 import type { Angles, Chart, Circle, Combined, Diagram, Flat, Grid, NumberLine, Parallels, Protractor, Solid, Table, Tape, Triangle } from './types.ts'
@@ -419,6 +419,7 @@ function draw(s: Sketch, d: Diagram) {
     case 'table': return table(s, d)
     case 'figure': return figures().figure(s, d)
     case 'synthetic': return plotKit().layout(s, d)
+    case 'net': return netKit().draw(s, d)
     default: return chanceKit().draw(s, d)
   }
 }
