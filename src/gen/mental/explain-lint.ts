@@ -25,8 +25,8 @@ export interface Explanation {
 
 const HYPE = /\b(simply|obviously|of course|magic(al)?|amazing|genius|hack|instantly|effortless(ly)?)\b/i
 const NUM = String.raw`\$?\d[\d,]*(?:\.\d+)?`
-/** What an expression is made of; "of" counts only after a percent or a number ("15% of 80", "3/4 of 48"). */
-const EXPR = String.raw`(?:[\d$,.()+\-−×÷/%\s]|(?<=[%\d]\s)of(?=\s))*`
+/** What an expression is made of, powers written small ("40²") included; "of" counts only after a percent or a number ("15% of 80", "3/4 of 48"). */
+const EXPR = String.raw`(?:[\d$,.()+\-−×÷/%\s⁻⁰¹²³⁴-⁹]|(?<=[%\d]\s)of(?=\s))*`
 const TAIL = new RegExp(EXPR + '$'), HEAD = new RegExp('^' + EXPR)
 
 /** Every "a op b = c" (and chains like "a = b = c") in the text, as [left, right] expression strings. */
