@@ -9,7 +9,7 @@ import { EARLIER, give, giveRight, PEOPLE, questionOf, SCIENCE, sittingOf, SUBJE
 // light and dark. What counts as right is for the unit tests.
 
 const verdict = (page: Page) => page.locator('.verdict')
-const check = (page: Page) => page.getByRole('button', { name: /^Check/ })
+const check = (page: Page) => page.getByRole('button', { name: /^Check(\s*Enter)?$/ })
 const next = (page: Page) => page.getByRole('button', { name: /^(Next|Finish)/ })
 const lessons = (page: Page) => page.getByRole('button', { name: 'Lessons', exact: true })
 /** The list, in its order. */
