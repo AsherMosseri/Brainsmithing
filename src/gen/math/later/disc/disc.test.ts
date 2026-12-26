@@ -153,6 +153,66 @@ describe('discrete math, contest problems and judging data', () => {
     expect(STORIES['ma.s22.15'].lines).toBe(S2215.length)
   })
 
+  it('tells stories that could happen, whatever the numbers', { timeout: 110_000 }, () => {
+    const errs = new Set<string>(), n = (s: string) => Number(s.replace(/,/g, ''))
+    const could: readonly (readonly [skill: string, tier: Tier, story: RegExp, ok: (m: number[], answer: number) => boolean])[] = [
+      ['ma.s26.01', 1, /At the first stop (\d+) get off, and at the next (\d+) get on\. Now there are (\d+)/, ([off, on, now], x) => x >= off && now >= on],
+      ['ma.s26.05', 3, /A clock .+ it shows (\d+):(\d\d)\./, ([h]) => h < 12],
+      ['ma.s26.09', 1, / as old as .+ add up to (\d+) years/, ([sum], gap) => (sum + gap) / 2 >= 20],
+      ['ma.s26.09', 2, /A truck goes up a hill at (\d+) miles/, ([up]) => up >= 8],
+      ['ma.s26.09', 3, /A truck leaves town at (\d+) .+ at (\d+) miles an hour/, ([, b], miles) => miles / b <= 12],
+      ['ma.s26.10', 2, /each numbered 1 to (\d+)/, ([sides]) => sides <= 6],
+      ['ma.s22.12', 2, /The school has ([\d,]+) students/, ([all]) => all <= 4000],
+      ['ma.s22.15', 2, /A school asked (\d+) students/, ([asked]) => asked <= 500],
+      ['ma.s24.10', 2, /A floor is (\d+) inches by (\d+) inches/, (sides) => Math.min(...sides) >= 48],
+      ['ma.s24.14', 3, /A network has (\d+) \w+ and (\d+)/, ([places, lines]) => lines <= (places * (places - 1)) / 2],
+      ['ma.s24.16', 1, /looks through (\d+) (?:names|words) in/, ([many]) => many >= 200],
+      ['ma.s24.16', 2, /There are ([\d,]+) (?:names|words) in/, ([many]) => many >= 500],
+      ['ma.s24.16', 2, /There are ([\d,]+) (?:books|house)/, ([many]) => many <= 1024],
+    ]
+    for (const [id, tier, story, ok] of could) {
+      const g = [...S24, ...S26, ...JUDGING, MARGIN].find((x) => x.id === id)!
+      let met = 0
+      for (let seed = 0; seed < Math.max(SEEDS, 2000); seed++) { const p = make(g, seed, tier), m = story.exec(p.prompt), v = valueOf(p); if (!m) continue; met++; if (!ok(m.slice(1).map(n), v ? Number(v.p) / Number(v.q) : NaN)) errs.add(p.prompt) }
+      expect(met, String(story)).toBeGreaterThan(10)
+    }
+    expect([...errs].slice(0, 8)).toEqual([])
+  })
+
+  it('names a color in its working only where every coloring has it', () => {
+    const g = S24.find((x) => x.id === 'ma.s24.15')!, HUES = ['red', 'blue', 'green'], tally = { settled: 0, open: 0 }
+    for (let seed = 0; seed < 1500; seed++) {
+      const p = make(g, seed, 3), asks = /(\w) is red and (\w) is blue\. What color is (\w)/.exec(p.prompt)
+      if (!asks || p.answer.kind !== 'choice') continue
+      const said = g.steps(p).flatMap((s) => { const m = /^([A-Z]) is joined to .+\. So it’s (red|blue|green)\.$/.exec(s.text); return m ? [[m[1], m[2]] as const] : [] })
+      if (p.answer.text.startsWith('It could')) { tally.open++; expect(said).toEqual([]); continue }
+      tally.settled++
+      const names = p.params.names as unknown as string[], on = p.params.on as unknown as string[]
+      const all = Array.from({ length: 3 ** names.length }, (_, i) => Object.fromEntries(names.map((a, j) => [a, HUES[Math.floor(i / 3 ** j) % 3]]))).filter((c) => c[asks[1]] === 'red' && c[asks[2]] === 'blue' && on.every((e) => c[e[0]] !== c[e[1]]))
+      expect(said.at(-1), p.prompt).toEqual([asks[3], p.answer.text.toLowerCase()])
+      for (const [a, hue] of said) expect(new Set(all.map((c) => c[a])), `${p.prompt} ${a}`).toEqual(new Set([hue]))
+    }
+    expect(tally.settled).toBeGreaterThan(200)
+    expect(tally.open).toBeGreaterThan(50)
+  })
+
+  it('sorts out two islanders by steps that follow', () => {
+    const g = S26.find((x) => x.id === 'ma.s26.08')!, seen = new Set<string>()
+    for (let seed = 0; seed < 1500; seed++) {
+      const p = make(g, seed, 1)
+      if (seen.has(p.prompt)) continue
+      seen.add(p.prompt)
+      const t = g.steps(p).map((s) => s.text), wrong = /^Suppose the (first|second) one is a (knight|knave)\./.exec(t[0]), so = t.map((x) => /^So the (first|second) one is a (knight|knave), and what they said is (true|false)\.$/.exec(x)).find(Boolean), other = /(?:makes the (first|second) one a|Now only a) (knight|knave)/.exec(t.at(-2)!)
+      expect(wrong && so && other, t.join(' ')).toBeTruthy()
+      expect(so![1]).toBe(wrong![1])
+      expect(so![2]).not.toBe(wrong![2])
+      expect(so![3]).toBe(so![2] === 'knight' ? 'true' : 'false')
+      const kinds = so![1] === 'first' ? [so![2], other![2]] : [other![2], so![2]], a = p.answer.kind === 'choice' ? p.answer.text : ''
+      expect(a).toBe(kinds[0] === kinds[1] ? `Both are ${kinds[0]}s` : `Only the ${kinds[0] === 'knight' ? 'first' : 'second'} is a knight`)
+    }
+    expect(seen.size).toBeGreaterThan(20)
+  })
+
   it('starts no sentence with a digit, and asks one question', () => {
     for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 200; seed++) {
       const p = make(g, seed, tier), s = storyParts(p)

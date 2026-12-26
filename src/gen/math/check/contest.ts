@@ -88,7 +88,7 @@ const firstSet = by([
   rule(/^An open book shows two pages, and their numbers add up to (\d+)\. The next leaf is turned/, (t) => { const x = upTo(t).find((y) => y + y + 1 === t)!; return whole(x + 2 + x + 3) }),
   rule(/gets (\d+) grapes, (\d+) (?:is|are) left over\. To give everyone (\d+), (\d+) more/, (a, l, b, s) => only((n) => a * n + l === b * n - s)),
   rule(/^One hose fills a pool in (\d+) hours\. Another one takes (\d+) hours/, (a, b) => { const x = frac(a * b, a + b), t = Number(x.p) / Number(x.q); if (!near(t / a + t / b, 1)) throw new Error('not full'); return x }),
-  rule(/^A cart goes up a hill at (\d+) miles an hour .+ at (\d+)\./, (a, b) => frac(2 * a * b, b + a)),
+  rule(/^A truck goes up a hill at (\d+) miles an hour .+ at (\d+)\./, (a, b) => frac(2 * a * b, b + a)),
   rule(/^A train (\d+) feet long goes (\d+) feet a second\. .+ bridge (\d+) feet long/, (L, v, B) => only((t) => v * t - L === B)),
   rule(/go into (\d+) with nothing left over/, (n) => whole(divides(n).length)),
   rule(/^Multiply (\d+) by some whole number/, (n) => whole(upTo(6000).find((x) => Number.isInteger(Math.sqrt(n * x)))!)),

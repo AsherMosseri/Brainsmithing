@@ -64,7 +64,8 @@ const S2407 = skill('ma.s24.07',
       kind: 'a check digit', at: [0, 0, 5], told: true, same: (_, p) => ['check', p.prompt],
       make: (r) => until(() => {
         const ds = range(5).map(() => r.int(0, 9)), n = r.pick([10, 10, 9]), three = r.bool(0.6), t = total(ds.map((d, i) => d * (three && i % 2 === 0 ? 3 : 1))), c = mod(-t, n)
-        if (new Set(ds).size < 4 || ds[0] === 0) return null
+        // Adding 0 or 9 comes to the same mod 9, so there would be two right digits.
+        if (new Set(ds).size < 4 || ds[0] === 0 || (n === 9 && c === 0)) return null
         return { q: `A ticket’s number is ${ds.join(' ')} and then a check digit. ${three ? 'Count the 1st, 3rd and 5th digits three times each, and the others once.' : 'Add up all the digits.'} With the check digit added on, the total has to be 0 mod ${n}. What is the check digit?`, v: text({ ds: keep(ds), n, three: Number(three), t }), num: c }
       }),
       steps(v) { const ds = nums(v, 'ds'), r = v.t % v.n; return [`The total so far: ${ds.map((d, i) => (v.three && i % 2 === 0 ? `3 × ${d}` : String(d))).join(' + ')} = ${v.t}.`, `${v.t} mod ${v.n} is ${r}.`, r ? `It needs ${v.n} − ${r} more: ${v.n - r}` : 'It’s 0 already, so nothing has to be added: 0'] },
@@ -79,6 +80,8 @@ const inBase = (x: number, b: number): string => x.toString(b).toUpperCase()
 const worth = (d: string): number => parseInt(d, 36)
 /** What each place is worth, biggest first. */
 const places = (n: number, b: number): number[] => range(n).map((i) => b ** (n - 1 - i))
+/** What each column comes to in base 2, its carry counted in, from the right. */
+const columns = (a: number, b: number): string[] => { const out: string[] = []; for (let x = a, y = b, up = 0; x || y; x >>= 1, y >>= 1) { const s = (x & 1) + (y & 1) + up; out.push(inBase(s, 2)); up = s >> 1 } return out }
 const readIt = (d: string, b: number): string[] => { const ps = places(d.length, b), parts = [...d].map((c, i) => [worth(c), ps[i]]).filter(([c]) => c); return [`From the right, the places are worth ${places(d.length, b).reverse().map((x) => S(x)).join(', ')}.`, `${b === 2 ? 'Add the ones with a 1' : 'Multiply each digit by its place, and add'}: ${parts.map(([c, q]) => (b === 2 ? S(q) : `${c} × ${S(q)}`)).join(' + ')} = ${S(total(parts.map(([c, q]) => c * q)))}`] }
 const S2409 = skill('ma.s24.09',
   'Reading and writing numbers the way computers do.',
@@ -123,7 +126,7 @@ const S2409 = skill('ma.s24.09',
     {
       kind: 'add in base 2', at: [0, 0, 5], same: (v) => ['sum', v.a, v.b],
       make: (r) => until(() => { const a = r.int(5, 60), b = r.int(3, 60); return (a & b) === 0 ? null : { q: `These are in base 2. What is ${inBase(a, 2)} + ${inBase(b, 2)}, in base 2?`, v: { a, b }, num: Number(inBase(a + b, 2)) } }),
-      steps: (v) => ['Add from the right. In base 2, 1 and 1 make 10: write 0 and carry 1.', `To check, use base 10: ${v.a} + ${v.b} = ${v.a + v.b}.`, `That’s ${v.a + v.b} in base 2: ${inBase(v.a + v.b, 2)}`],
+      steps: (v) => { const cols = columns(v.a, v.b), over = cols.at(-1)!.length > 1; return ['Add from the right. In base 2, 1 and 1 make 10: write 0 and carry 1.', `With what’s carried counted in, the columns come to ${words(cols)}, from right to left.`, `Write the last digit of each${over ? ', and the last carry in front' : ''}: ${inBase(v.a + v.b, 2)}`] },
       slips: (v): Wrong[] => [[Number(inBase(v.a, 2)) + Number(inBase(v.b, 2)), 'There’s no digit 2 in base 2. Two 1s make a 0, and carry a 1.'], [Number(inBase(v.a ^ v.b, 2)), 'Two 1s make a 0, and there’s also a 1 to carry.'], [v.a + v.b, 'That’s the sum in base 10. Write it in base 2.']],
     },
     {
@@ -167,7 +170,7 @@ const S2410 = skill('ma.s24.10',
     },
     {
       kind: 'the biggest square tile', at: [0, 4, 0], told: true, same: (v) => ['tile', v.a, v.b],
-      make: (r) => { const [a, b, g] = pairOf(r, [4, 24], 26, [2, 5]); return { q: `A floor is ${a} inches by ${b} inches. It gets covered with square tiles, all the same size, with no cuts and no gaps. How many inches wide is the biggest tile that works?`, v: { a, b, g }, num: g } },
+      make: (r) => { const [a, b, g] = until(() => { const x = pairOf(r, [4, 24], 26, [2, 5]); return x[1] < 48 ? null : x }); return { q: `A floor is ${a} inches by ${b} inches. It gets covered with square tiles, all the same size, with no cuts and no gaps. How many inches wide is the biggest tile that works?`, v: { a, b, g }, num: g } },
       steps: (v) => ['The tile’s side has to divide both lengths, so it’s their greatest common factor.', ...down(v.a, v.b), `The last number divided by: ${v.g}`],
       slips: (v): Wrong[] => gcfSlips(v),
     },
@@ -241,7 +244,7 @@ const S2412 = skill('ma.s24.12',
     },
     {
       kind: 'where it settles', at: [0, 0, 4], told: true, same: (v) => ['settle', v.p, v.q, v.c],
-      make: (r) => until(() => { const q = r.int(2, 5), p = r.int(1, q - 1), k = r.int(3, 20), L = k * q, c = k * (q - p), i = r.int(0, 2); return gcd(p, q) > 1 || 100 % q ? null : { q: `${[`A tank loses part of its water each day, so only ${(100 * p) / q}% is left. Then ${c} liters are poured in.`, `Each spring ${(100 * p) / q}% of a pond’s fish are still there, and ${c} new ones are added.`, `Each month a club keeps ${(100 * p) / q}% of its members, and ${c} new ones join.`][i]} At one size, the count stays the same from one time to the next. What size is that?`, v: { p, q, k, c, L, i }, num: L } }),
+      make: (r) => until(() => { const q = r.int(2, 5), p = r.int(1, q - 1), k = r.int(3, 20), L = k * q, c = k * (q - p), i = r.int(0, 2); return gcd(p, q) > 1 || 100 % q ? null : { q: `${[`A tank loses part of its water each day, so only ${(100 * p) / q}% is left. Then ${c} liters are poured in. At one amount, it’s the same after every pouring. What amount is that, in liters?`, `Each spring ${(100 * p) / q}% of a pond’s fish are still there, and ${c} new ones are added. At one size, the count is the same after every spring. What size is that?`, `Each month a club keeps ${(100 * p) / q}% of its members, and ${c} new ones join. At one size, the count is the same after every month. What size is that?`][i]}`, v: { p, q, k, c, L, i }, num: L } }),
       steps: (v) => { const gone = 100 - (100 * v.p) / v.q; return ['It stays the same when what’s added makes up for what’s lost.', `Each time, ${gone}% goes and ${v.c} comes in, so ${v.c} is ${gone}% of it.`, `Divide by that part: ${v.c} ÷ ${gone / 100} = ${v.L}`] },
       slips: (v): Wrong[] => { const kept = v.p / v.q; return [[frac(v.c * v.q, v.p), `That makes ${v.c} the part that stays. It makes up for the part that goes.`], [v.c, 'That’s only what’s added.'], ...(kept === 0.5 ? [] : [[frac(v.c * (v.q - v.p), v.q), 'Divide by the part that goes. Don’t multiply.'] as Wrong])] },
     },

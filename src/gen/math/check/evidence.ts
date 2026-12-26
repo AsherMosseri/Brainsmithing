@@ -11,7 +11,7 @@ const num = (s: string): number => Number(s.replace(/[$,]/g, '').replace('−', 
 const nums = (s: string, re: RegExp): number[] => find(s, re).map(num)
 const add = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0)
 /** Whether chance, not a person, does the picking. */
-const LUCK = /\bcoin\b|\bdraws?\b|\bdrawn\b|\bdrew\b|lottery|\bdie\b|\bdice\b|spinner|by chance|at random|computer picks?\b|computer pick who|picked by the computer|from a hat|by lot\b|moments picked/i
+const LUCK = /\bcoin\b|\bdraws?\b|\bdrawn\b|\bdrew\b|lottery|\bdie\b|\bdice\b|spinner|by chance|at random|from a hat|goes in a drum|by lot\b|chance picked/i
 const has = (list: readonly RegExp[], s: string): boolean => list.some((re) => re.test(s))
 /** One of two lists has to know every line, so nothing is judged by leaving it out. */
 const sort = (yes: readonly RegExp[], no: readonly RegExp[]) => (s: string): boolean => { const a = has(yes, s), b = has(no, s); if (a === b) throw new Error(`${a ? 'both ways' : 'not judged'}: ${s}`); return a }
@@ -20,8 +20,8 @@ const sort = (yes: readonly RegExp[], no: readonly RegExp[]) => (s: string): boo
 
 /** What moves both things in a story, and what moves only one. */
 const moves = sort(
-  [/^Some days are hot and sunny/, /bring far more visitors/, /children are older/, /in higher grades have grown/, /^Some cities are much bigger/, /more people and traffic/, /homes have more people in them/, /homes are larger/, /^It rains/, /^Storms are/, /beach is much more crowded/, /^Holidays fill/, /hotels have more (rooms|guests)/, /people go skiing/, /steep, snowy/, /cars are (bigger|made to carry)/, /on the court much more/, /practice for more hours/, /more people come in/, /are holidays/, /buildings are taller/, /many more apartments/, /books are longer/, /much more to tell/, /in bigger groups/, /much longer trips/, /classes have more students/, /used for larger groups/, /weeks are colder/, /middle of winter/, /trees are (bigger|older)/, /towns have more (people|families)/, /^Nights are longer/, /darkest, coldest/, /in school for more years/, /write much more/, /farms have (more land|far more fields)/, /play for many hours/, /stay up studying/],
-  [/cuts its prices/, /^Sunscreen/, /shoe brands/, /reads aloud/, /pay officers/, /icier roads/, /shelves on sale/, /faucets/, /gives umbrellas/, /bridge on the route/, /being trained/, /strong current/, /in bulk/, /light bulbs/, /^Boots were/, /slippery stairs/, /drivers like cup/, /speed up too hard/, /badly made/, /players are taller/, /extra plate/, /put up a poster/, /tall lobby/, /mail-order/, /short chapters/, /thick paper/, /bags for free/, /snack stand/, /spare chairs/, /busy road/, /movie star/, /heating oil/, /far from any cats/, /keep their leaves/, /builder gives/, /complain by phone/, /^A timer/, /air is dry/, /pencils break/, /in two languages/, /scarecrows for fun/, /big market/, /lamps are too dim/, /good first teacher/, /^The first one causes the second/],
+  [/^Some days are hot and sunny/, /bring far more visitors/, /children are older/, /in higher grades have grown/, /^Some cities are much bigger/, /more people and traffic/, /homes have more people in them/, /homes are larger/, /^It rains/, /^Storms are/, /beach is much more crowded/, /^Holidays fill/, /hotels have more (rooms|guests)/, /more people go skiing/, /steep, snowy/, /cars are (bigger|made to carry)/, /on the court much more/, /practice for more hours/, /more people come in/, /are holidays/, /buildings are taller/, /many more apartments/, /books are longer/, /much more to tell/, /in bigger groups/, /much longer trips/, /classes have more students/, /used for larger groups/, /weeks are colder/, /middle of winter/, /trees are (bigger|older)/, /towns have more (people|families)/, /^Nights are longer/, /darkest, coldest/, /in school for more years/, /write much more/, /farms have (more land|far more fields)/, /play for many hours/, /stay up studying/],
+  [/machine breaks down/, /^Sunscreen/, /run in some families/, /reads aloud/, /pay officers/, /icier roads/, /shelves on sale/, /faucets/, /gives umbrellas/, /bridge on the route/, /being trained/, /never took lessons/, /in bulk/, /light bulbs/, /^Boots were/, /slippery stairs/, /drivers like cup/, /speed up too hard/, /badly made/, /players are taller/, /extra plate/, /put up a poster/, /tall lobby/, /mail-order/, /short chapters/, /thick paper/, /bags for free/, /snack stand/, /spare chairs/, /busy road/, /movie star/, /heating oil/, /far from any cats/, /^Wind blows/, /builder gives/, /complain by phone/, /^A timer/, /air is dry/, /pencils break/, /in two languages/, /scarecrows for fun/, /big market/, /lamps are too dim/, /good first teacher/, /^The first one causes the second/],
 )
 const follows = sort([/^Where one is higher, the other tends/, /could be behind both/, /helps you guess/, /can’t say which one causes/], [/^Raising the number/, /every single time/, /prove that one causes/, /you’d know the cause/])
 const links: Checker = (prompt, _pic, choices) => {
@@ -47,7 +47,7 @@ const sampling: Checker = (prompt, _pic, choices) => {
   if (s.includes('Who is most likely to be missed')) return pickOne(choices, (c) => poll()[1].test(c))
   if (s.includes('How is the result likely')) return pickOne(choices, (c) => c === (poll()[2] ? 'Too high' : 'Too low'))
   if (s.includes('make it fairer')) return every(which(s, mends))
-  const fair = (c: string): boolean => LUCK.test(c) || /^Every hundredth bulb is tested, all day/.test(c)
+  const fair = (c: string): boolean => LUCK.test(c) 
   if (s.includes('Which way of choosing')) return pickOne(choices, fair)
   if (s.includes('ways are fair')) return every(which(s, fair))
   if (s.includes('have the same shares')) { const [all, a, , , n] = nums(s, /^Of (\d+) \w+, (\d+) are .+?, (\d+) are .+? and (\d+) are .+? A sample of (\d+)/); return frac(a * n, all) }
@@ -72,19 +72,21 @@ const studies: Checker = (prompt, _pic, choices) => {
   if (s.includes('percentage points higher')) { const n = (s.match(/\d+/g) ?? []).map(Number), m = n.length === 5 ? n.slice(0, 4) : n; if (m.length !== 4) throw new Error(s); return frac(100 * (m[1] * m[2] - m[3] * m[0]), m[0] * m[2]) }
   if (s.includes('the main trouble')) { const x = WRONG.filter(([re]) => re.test(s)); if (x.length !== 1) throw new Error(`${x.length} flaws: ${s}`); return pickOne(choices, (c) => x[0][1].test(c)) }
   if (s.includes('mixed up the group labels')) {
+    // Without chance picking the groups, a rare gap would only be good evidence of a link.
+    if (!luck) throw new Error(`nobody says that chance picked: ${s}`)
     const [k] = nums(s, /came up (\d+) times/), rare = k < 50
     if (k >= 50 && k < 150) throw new Error('too near the line')
     return every(which(s, (x) => (/seldom|good evidence/.test(x) ? rare : /could well have/.test(x) ? !rare : sort([/acts as if/], [/certain/, /does nothing/])(x))))
   }
-  return every(which(s, (x) => (/^It’s an experiment|show that one thing causes|^Chance decided/.test(x) ? luck : /may well have differed|without anyone being told/.test(x) ? !luck : sort([/go together/], [/settles the question/])(x))))
+  return every(which(s, (x) => (/^It’s an experiment|show that one thing causes|^Chance decided/.test(x) ? luck : /^Something other than chance|without changing or handing/.test(x) ? !luck : sort([/go together/], [/settles the question/])(x))))
 }
 
 // ---------- 22.16 ----------
 
 const FOOLS: readonly (readonly [RegExp, RegExp])[] = [[/brands of battery/, /start at 0/], [/kills twice/, /twice as many as what/], [/average pay/, /one very high/], [/keeps getting hotter/, /only the part/], [/pictures of bags/, /4 times the area/], [/^A headline says/, /how small/], [/new schedule/, /planning meeting/], [/^Two graphs/, /same scale/], [/11 subjects/, /leaves out/], [/phone sales adds/, /running total/], [/pie chart/, /more than 100/], [/less sugar/, /less snack/]]
 const honest = sort(
-  [/side starts at 0/, /^A line graph of body/, /^A story gives a percent and/, /median house price/, /all ten years/, /says how the ten/, /for every 100 people/, /one bike for every 100/, /next to last December/, /share one scale/],
-  [/starts at 95, so/, /leaves out that/, /^A report uses the mean/, /right after the worst/, /doesn’t say who/, /by the number of cars/, /drawn twice as tall/, /next to November/, /scale of its own/],
+  [/side starts at 0/, /^A line graph of body/, /^A story gives a percent and/, /median house price/, /all ten years/, /the ten were drawn at random/, /for every 100 people/, /one bike for every 100/, /next to last December/, /share one scale/],
+  [/starts at 95, so/, /leaves out that/, /^A report uses the mean/, /at the worst year/, /doesn’t say who/, /by the number of cars/, /drawn twice as tall/, /next to November/, /scale of its own/],
 )
 const graphs: Checker = (prompt, pic, choices) => {
   const s = tidy(prompt)

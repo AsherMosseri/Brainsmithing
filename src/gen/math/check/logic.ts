@@ -115,7 +115,7 @@ const some: Checker = (prompt, _, choices) => {
   const hi = Number(/from 1 to (\d+), and they can be the same/.exec(s)?.[1] ?? 5), ds = upTo(hi)
   if (s.includes('For how many values of x')) { const f = relation(find(s, /is there a y with (.+)\?$/)[0]); return whole(ds.filter((x) => ds.some((y) => f(x, y))).length) }
   return every(which(s, (c) => {
-    const each = /^For every x there’s a y with (.+)\.$/.exec(c), one = /^There’s one y that has (.+) for every x\.$/.exec(c), all = /^Every x and every y have (.+)\.$/.exec(c), any = /^There’s an x and a y with (.+)\.$/.exec(c), f = relation((each ?? one ?? all ?? any)![1])
+    const each = /^For every x there’s a y with (.+)\.$/.exec(c), one = /^At least one y has (.+) with every x\.$/.exec(c), all = /^Every x and every y have (.+)\.$/.exec(c), any = /^There’s an x and a y with (.+)\.$/.exec(c), f = relation((each ?? one ?? all ?? any)![1])
     if (each) return ds.every((x) => ds.some((y) => f(x, y)))
     if (one) return ds.some((y) => ds.every((x) => f(x, y)))
     return all ? ds.every((x) => ds.every((y) => f(x, y))) : ds.some((x) => ds.some((y) => f(x, y)))
@@ -130,7 +130,7 @@ const shared = (a: bigint, b: bigint): bigint => (b ? shared(b, a % b) : a)
 /** What shows that each puzzle can't be done, by a few words of the puzzle. */
 const SHOWS: readonly (readonly [string, string])[] = [
   ['light switches', 'The number that’s on is always even'], ['checkerboard. Dominoes', 'Each domino covers one square of each color'], ['plus or a minus', 'Changing a sign never changes odd to even'], ['shake hands', 'The handshakes counted by everyone add up to an even number'], ['A path on square paper', 'Each move switches the color of the square, as on a checkerboard'],
-  ['Three whole numbers', 'One even number makes the whole product even'], ['A machine shows the number', 'Both buttons keep an even number even'], ['coins are heads', 'The number of tails always stays odd'],
+  ['Three whole numbers', 'At least one of the three has to be even'], ['A machine shows the number', 'Both buttons keep an even number even'], ['coins are heads', 'The number of tails always stays odd'],
 ]
 const parity: Checker = (prompt, _, choices) => {
   const s = tidy(prompt), one = /^The number n is (odd|even) and k is (odd|even)\. Is (.+) always even\?$/.exec(s)

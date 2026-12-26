@@ -94,7 +94,7 @@ const enough = (at: readonly string[], es: readonly Edge[]): number => { for (le
 const HUES = ['red', 'blue', 'green', 'yellow']
 export const coloring: Checker = (prompt, pic, choices) => {
   const s = tidy(prompt)
-  if (s.startsWith('There are')) { const list = find(s, /The pairs that do are (.+?)\. What/)[0].match(/\b[A-Z]{2}\b/g)!, [from, to] = find(s, /, (\w) to (\w)\. Two/), at = [...'ABCDEFGHI'].filter((x) => x >= from && x <= to); return whole(enough(at, list.map((p) => [p[0], p[1], 1] as const))) }
+  if (s.startsWith('There are')) { const list = find(s, /The pairs that [a-z ]+? are ((?:[A-Z]{2}\b(?:, | and |, and )?)+)\. What/)[0].match(/\b[A-Z]{2}\b/g)!, [from, to] = find(s, /, (\w) to (\w)\. Two/), at = [...'ABCDEFGHI'].filter((x) => x >= from && x <= to); return whole(enough(at, list.map((p) => [p[0], p[1], 1] as const))) }
   const at = names(pic), es = edges(pic)
   if (s.startsWith('Color it with')) { const of: Record<string, string> = {}; for (const m of s.matchAll(/(red|blue|green) for ((?:[A-Z](?:, | and )?)+)/g)) for (const x of m[2].match(/[A-Z]/g)!) of[x] = m[1]; if (Object.keys(of).length !== at.length) throw new Error('not all colored'); return whole(es.filter(([a, b]) => of[a] === of[b]).length) }
   const k = /^You have (\w+) colors/.exec(s)

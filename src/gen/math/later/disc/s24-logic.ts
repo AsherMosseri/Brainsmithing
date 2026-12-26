@@ -3,7 +3,7 @@
 // divides what (24.08). A statement is put together from kinds of numbers, so
 // that a checker can try it on every number up to a few hundred.
 
-import { Cap, choice, four, frac, judged, judgedSlips, judgedSteps, m, mixOf, range, S, skill, until, wd, words, type Claim, type FullMaker, type Wrong } from './kit.ts'
+import { Cap, choice, four, frac, judged, judgedSlips, judgedSteps, m, mixOf, pl, range, S, skill, until, wd, words, type Claim, type FullMaker, type Wrong } from './kit.ts'
 
 // ---------- kinds of numbers ----------
 
@@ -79,7 +79,7 @@ const S2404 = skill('ma.s24.04',
         ]
         return until(() => { const j = judged(`Here is a statement about whole numbers. ${sayIf(n_(a), n_(b))}`, mixOf(r, all, 4), 'Which of these say the same thing?', { i }); return j.q.length > 370 ? null : j })
       },
-      steps: (v) => ['Ask of each one: does it rule out a number that’s the first kind and not the second, and nothing else?', ...judgedSteps(v, 'the same', 'not the same')], slips: judgedSlips,
+      steps: (v) => [`The statement forbids just one thing: a number that ${does(ONE_WAY[v.i][0])} and ${does(ONE_WAY[v.i][1], false)}. Which ones forbid exactly that?`, ...judgedSteps(v, 'the same', 'not the same')], slips: judgedSlips,
     },
     {
       kind: 'what follows', at: [0, 0, 6], told: true, same: (v) => ['follows', v.i, v.c],
@@ -133,14 +133,14 @@ const REL: readonly (readonly [string, (x: number, y: number) => boolean])[] = [
 const FIVE = [1, 2, 3, 4, 5] as const
 const QUANT: readonly (readonly [(rel: string) => string, (f: (x: number, y: number) => boolean) => boolean, (f: (x: number, y: number) => boolean, rel: string) => string])[] = [
   [(t) => `For every x there’s a y with ${t}.`, (f) => FIVE.every((x) => FIVE.some((y) => f(x, y))), (f) => { const x = FIVE.find((a) => !FIVE.some((y) => f(a, y))); return x ? `When x is ${x}, no y works.` : `Each x has a y that works: ${FIVE.map((a) => `${FIVE.find((y) => f(a, y))} for ${a}`).join(', ')}.` }],
-  [(t) => `There’s one y that has ${t} for every x.`, (f) => FIVE.some((y) => FIVE.every((x) => f(x, y))), (f) => { const y = FIVE.find((b) => FIVE.every((x) => f(x, b))); return y ? `The number ${y} works for every x.` : `No single y does it: ${FIVE.slice(0, 2).map((b) => `y = ${b} fails when x is ${FIVE.find((x) => !f(x, b))}`).join(', ')}, and so on.` }],
+  [(t) => `At least one y has ${t} with every x.`, (f) => FIVE.some((y) => FIVE.every((x) => f(x, y))), (f) => { const y = FIVE.find((b) => FIVE.every((x) => f(x, b))); return y ? `The number ${y} works for every x.` : `No single y does it: ${FIVE.slice(0, 2).map((b) => `y = ${b} fails when x is ${FIVE.find((x) => !f(x, b))}`).join(', ')}, and so on.` }],
   [(t) => `Every x and every y have ${t}.`, (f) => FIVE.every((x) => FIVE.every((y) => f(x, y))), (f) => { const bad = FIVE.flatMap((x) => FIVE.map((y) => [x, y])).find(([x, y]) => !f(x, y)); return bad ? `Not when x is ${bad[0]} and y is ${bad[1]}.` : 'Even the most awkward pair fits.' }],
   [(t) => `There’s an x and a y with ${t}.`, (f) => FIVE.some((x) => FIVE.some((y) => f(x, y))), (f) => { const ok = FIVE.flatMap((x) => FIVE.map((y) => [x, y])).find(([x, y]) => f(x, y)); return ok ? `Take x as ${ok[0]} and y as ${ok[1]}.` : 'No pair fits.' }],
 ]
 const LIST_KINDS: readonly Kind[] = [EVEN, ODD, of(3), of(4), of(5), over(10), over(20), SQUARE, ['under 30', 'numbers under 30', (x) => x < 30], ['prime', 'prime numbers', prime]]
 const S2405 = skill('ma.s24.05',
   'Saying exactly when “every” and “some” are wrong.',
-  'One exception makes an “every” false. So the opposite of “every one is” isn’t “none is”. It’s “at least one isn’t”. The opposite of “at least one is” is “none is”. With two of them, order matters: “everyone has a key” isn’t “one key fits everyone”.',
+  'One exception makes an “every” false. So the opposite of “every one is” isn’t “none is”. It’s “at least one isn’t”. The opposite of “at least one is” is “none is”. With two of them, order matters: “every door has a key” isn’t “one key opens every door”.',
   [
     {
       kind: 'the opposite', at: [6, 0, 0], told: true, same: (v) => ['opp', v.i, v.f],
@@ -168,7 +168,7 @@ const S2405 = skill('ma.s24.05',
         return x < 3 || x > 20 ? null : { q: `Someone claims that ${m(f ? `n^2 + n + ${b}` : `${a}n + ${b}`)} is prime for every whole number n from 1 up. What is the smallest n that proves them wrong?`, v: { f, a, b, x }, num: x }
       }),
       steps(v) { const at = (n: number) => (v.f ? n * n + n + v.b : v.a * n + v.b), y = at(v.x), d = range(y, 2).find((k) => y % k === 0)!; return [`Try n = 1, 2, 3 and so on. ${v.x > 6 ? `It gives ${range(4, 1).map(at).join(', ')}, and more primes` : `It gives ${range(v.x - 1, 1).map(at).join(', ')}, all prime`}.`, `At n = ${v.x} it’s ${y}, and ${d} × ${y / d} = ${y}.`, `One exception is enough, and this is the first: ${v.x}`] },
-      slips(v): Wrong[] { const at = (n: number) => (v.f ? n * n + n + v.b : v.a * n + v.b), next = range(80, v.x + 1).find((n) => !prime(at(n)))!; return [[next, 'That one breaks it too, but a smaller n does already.'], [at(v.x), 'That’s what the expression comes to. The question asks for n.'], [v.b, `That does break it, since ${v.b} divides everything. Look for a smaller one.`]] },
+      slips(v): Wrong[] { const at = (n: number) => (v.f ? n * n + n + v.b : v.a * n + v.b), next = range(80, v.x + 1).find((n) => !prime(at(n)))!; return [[next, 'That one breaks it too, but a smaller n does already.'], [at(v.x), 'That’s what the expression comes to. The question asks for n.'], ...(v.b > 1 ? [[v.b, `That does break it, since ${v.b} divides everything. Look for a smaller one.`] as Wrong] : [])] },
     },
     {
       kind: 'how many have a partner', at: [0, 5, 0], told: true, same: (v) => ['partner', v.i, v.hi],
@@ -188,34 +188,35 @@ const S2405 = skill('ma.s24.05',
       kind: 'the opposite of two', at: [0, 0, 5], told: true, same: (v) => ['two', v.i, v.f],
       make(r) {
         const i = r.int(0, KEYS.length - 1), f = r.int(0, 1), [who, does, what] = KEYS[i], t = [`Every ${who} ${does} at least one ${what}.`, `At least one ${who} ${does} every ${what}.`, `At least one ${who} ${does} no ${what}.`, `Every ${who} ${does} no ${what}.`, `For every ${who}, there’s a ${what} the ${who} ${not_(does)}.`, `At least one ${who} ${does} at least one ${what}.`]
-        const right = f ? 4 : 2, wrong = f ? [3, 0, 2] : [3, 1, 4], why: Record<number, string> = { 0: 'Both of those could be true at once.', 1: 'Both of those could be true at once.', 2: f ? `It takes more than one ${who} to settle it. None of them can have every ${what}.` : '', 3: 'That goes too far. The first statement can be false without it.', 4: `Each ${who} could miss one ${what} and still have another.` }
+        const right = f ? 4 : 2, wrong = f ? [3, 0, 2] : [3, 1, 4], why: Record<number, string> = { 0: 'Both of those could be true at once.', 1: 'Both of those could be true at once.', 2: f ? `It takes more than one ${who} to settle it. Not a single one can manage every ${what}.` : '', 3: 'That goes too far. The first statement can be false without it.', 4: `Each ${who} could miss one ${what} and not the others.` }
         return { q: `Someone says: “${t[f]}” Which is true exactly when that’s false?`, v: { i, f }, ...four([t[right], 'Whatever happens, one of the two is true and the other is false.'], ...wrong.map((k) => [t[k], why[k]] as const)) }
       },
-      steps: (v, p) => { const [who, , what] = KEYS[v.i]; return [v.f ? `To make it false, no ${who} can do that. Each one has to miss some ${what}.` : `To make it false, find one ${who} who misses out completely.`, '“Every” turns into “at least one”, and “at least one” into “none”, from the outside in.', `So: ${choice(p)}`] },
+      steps: (v, p) => { const [who, verb, what] = KEYS[v.i]; return [v.f ? `To make it false, no ${who} can do that. Each one has to miss some ${what}.` : `To make it false, find one ${who} that misses out completely.`.replace('that', PEOPLE.has(who) ? 'who' : 'that'), `“At least one” turns into “every”, “every” into “at least one”, and “${verb}” into “${not_(verb)}”.`, `So: ${choice(p)}`] },
     },
   ])
 const KEYS = [['student', 'has read', 'book'], ['player', 'has beaten', 'team'], ['key', 'opens', 'door'], ['cook', 'can make', 'soup'], ['robot', 'finished', 'course'], ['singer', 'knows', 'song'], ['guide', 'speaks', 'language'], ['store', 'sells', 'brand'], ['bus', 'stops at', 'station'], ['editor', 'checked', 'page']] as const
+const PEOPLE = new Set(['student', 'player', 'cook', 'singer', 'guide', 'editor'])
 function not_(does: string): string { return ({ 'has read': 'hasn’t read', 'has beaten': 'hasn’t beaten', opens: 'doesn’t open', 'can make': 'can’t make', finished: 'didn’t finish', knows: 'doesn’t know', speaks: 'doesn’t speak', sells: 'doesn’t sell', 'stops at': 'doesn’t stop at', checked: 'didn’t check' } as Record<string, string>)[does] }
 
 // ---------- 24.08 Parity and divisibility arguments ----------
 
 /** Expressions in n, how each is worth, and the biggest number that always divides it, with why. */
-const ALWAYS: readonly { t: string; f: (n: number) => number; d: number; why: string }[] = [
+const ALWAYS: readonly { t: string; f: (n: number) => number; d: number; why: string; so?: string }[] = [
   { t: 'n(n + 1)', f: (n) => n * (n + 1), d: 2, why: 'Of two numbers in a row, one is even.' },
-  { t: 'n(n + 1)(n + 2)', f: (n) => n * (n + 1) * (n + 2), d: 6, why: 'Of three in a row, at least one is even and one is a multiple of 3.' },
-  { t: 'n(n + 1)(n + 2)(n + 3)', f: (n) => n * (n + 1) * (n + 2) * (n + 3), d: 24, why: 'Of four in a row, two are even, one of those is a multiple of 4, and one of the four is a multiple of 3.' },
-  { t: 'n^3 − n', f: (n) => n ** 3 - n, d: 6, why: 'It factors as (n − 1)n(n + 1): three numbers in a row.' },
-  { t: 'n^3 + 5n', f: (n) => n ** 3 + 5 * n, d: 6, why: 'It’s three numbers in a row multiplied, plus 6n.' },
+  { t: 'n(n + 1)(n + 2)', f: (n) => n * (n + 1) * (n + 2), d: 6, why: 'Of three in a row, at least one is even and one is a multiple of 3.', so: 'A 2 and a 3 make 6.' },
+  { t: 'n(n + 1)(n + 2)(n + 3)', f: (n) => n * (n + 1) * (n + 2) * (n + 3), d: 24, why: 'Of four in a row, two are even, one of those is a multiple of 4, and one of the four is a multiple of 3.', so: 'A 2, a 4 and a 3 make 24.' },
+  { t: 'n^3 − n', f: (n) => n ** 3 - n, d: 6, why: 'It factors as (n − 1)n(n + 1): three numbers in a row.', so: 'One of the three is even and one is a multiple of 3, so 6 always divides it.' },
+  { t: 'n^3 + 5n', f: (n) => n ** 3 + 5 * n, d: 6, why: 'It’s (n − 1)n(n + 1), three numbers in a row, plus 6n.', so: 'One of the three is even and one is a multiple of 3, so 6 divides both parts.' },
   { t: 'n^2 + n', f: (n) => n * n + n, d: 2, why: 'It factors as n(n + 1), and one of those is even.' },
   { t: 'n + (n + 1) + (n + 2)', f: (n) => 3 * n + 3, d: 3, why: 'It comes to 3n + 3, which is 3(n + 1).' },
   { t: 'n + (n + 1) + (n + 2) + (n + 3) + (n + 4)', f: (n) => 5 * n + 10, d: 5, why: 'It comes to 5n + 10, which is 5(n + 2).' },
-  { t: '(2n + 1)^2 − 1', f: (n) => (2 * n + 1) ** 2 - 1, d: 8, why: 'It comes to 4n(n + 1), and one of n and n + 1 is even.' },
+  { t: '(2n + 1)^2 − 1', f: (n) => (2 * n + 1) ** 2 - 1, d: 8, why: 'It comes to 4n(n + 1), and one of n and n + 1 is even.', so: 'A 4 and a 2 make 8.' },
   { t: '(n + 1)^2 − (n − 1)^2', f: (n) => 4 * n, d: 4, why: 'Multiplied out, it comes to 4n.' },
   { t: '(n + 5)^2 − n^2', f: (n) => 10 * n + 25, d: 5, why: 'It comes to 10n + 25, which is 5(2n + 5).' },
   { t: '(n + 3)^2 − n^2', f: (n) => 6 * n + 9, d: 3, why: 'It comes to 6n + 9, which is 3(2n + 3).' },
   { t: '10n − n', f: (n) => 9 * n, d: 9, why: 'It comes to 9n.' },
-  { t: '2n(2n + 2)', f: (n) => 2 * n * (2 * n + 2), d: 8, why: 'It’s 4n(n + 1), and one of n and n + 1 is even.' },
-  { t: '3n(n + 1)', f: (n) => 3 * n * (n + 1), d: 6, why: 'There’s a 3 in front, and one of n and n + 1 is even.' },
+  { t: '2n(2n + 2)', f: (n) => 2 * n * (2 * n + 2), d: 8, why: 'It’s 4n(n + 1), and one of n and n + 1 is even.', so: 'A 4 and a 2 make 8.' },
+  { t: '3n(n + 1)', f: (n) => 3 * n * (n + 1), d: 6, why: 'There’s a 3 in front, and one of n and n + 1 is even.', so: 'A 3 and a 2 make 6.' },
   { t: 'n^2 + 3n', f: (n) => n * n + 3 * n, d: 2, why: 'It factors as n(n + 3). One of those is odd and the other is even.' },
 ]
 /** A number times an expression: 3n(n + 1), 3(n^2 + n). */
@@ -232,9 +233,9 @@ const CANT: readonly { tell: string; right: string; wrong: readonly (readonly [s
   { tell: 'Seven light switches are all off. Each move flips exactly two of them. You can never have all seven on.', right: 'The number that’s on is always even', wrong: [['There aren’t enough moves', 'You can make as many moves as you like.'], ['Seven is a prime number', 'It wouldn’t work with nine either, and 9 isn’t prime.'], ['Each switch has to be flipped twice', 'Nothing says that. Some can be flipped once.']], steps: ['Each move changes how many are on by 2, by 0, or by −2.', 'It starts at 0, so it stays even, and 7 is odd.'] },
   { tell: 'Two opposite corners are cut off an 8 by 8 checkerboard. Dominoes that each cover two squares side by side can’t cover what’s left.', right: 'Each domino covers one square of each color', wrong: [['31 is odd', 'That many dominoes cover 62 squares, which is how many are left.'], ['There are too many squares', '62 squares and 31 dominoes match exactly.'], ['The corners are too far apart', 'How far doesn’t matter. Their color does.']], steps: ['Opposite corners have the same color, so 32 squares of one color are left and 30 of the other.', 'Dominoes always cover as many of one color as of the other.'] },
   { tell: 'Someone writes a plus or a minus sign in front of each of the numbers from 1 to 10 and works it out. The result can’t be 0.', right: 'Changing a sign never changes odd to even', wrong: [['There are more pluses than minuses', 'There can be as many of each as you like.'], ['The bigger numbers can’t be canceled', '10 can be canceled by 4 and 6.'], ['Ten numbers can’t be split into two groups', 'They can be split in many ways. The two sides never match.']], steps: ['With all pluses it’s 55, which is odd.', 'Changing a sign changes the result by an even number, so it stays odd.'] },
-  { tell: 'At a party, some people shake hands. Exactly five of them can’t each have shaken an odd number of hands.', right: 'The handshakes counted by everyone add up to an even number', wrong: [['Five people can’t all shake hands', 'They can. The total is what goes wrong.'], ['Nobody shakes their own hand', 'That’s true, but it doesn’t settle it.'], ['Some people shook no hands', 'They could, and it wouldn’t change this.']], steps: ['Each handshake is counted twice, once by each person, so the total is even.', 'Five odd numbers add up to an odd number.'] },
+  { tell: 'At a party, some people shake hands. The number of people who shook an odd number of hands can’t be five.', right: 'The handshakes counted by everyone add up to an even number', wrong: [['Five people can’t all shake hands', 'They can. The total is what goes wrong.'], ['Nobody shakes their own hand', 'That’s true, but it doesn’t settle it.'], ['Some people shook no hands', 'They could, and it wouldn’t change this.']], steps: ['Each handshake is counted twice, once by each person, so the total is even.', 'Five odd numbers add up to an odd number. Everyone else’s counts are even, so the total would be odd.'] },
   { tell: 'A path on square paper moves one square at a time, up, down, left or right. It can’t come back to where it started after 15 moves.', right: 'Each move switches the color of the square, as on a checkerboard', wrong: [['15 moves are too few', 'Four moves are enough to come back. The count is what matters.'], ['It can’t cross itself', 'Nothing says that it can’t.'], ['15 is a multiple of 3', 'It wouldn’t work with 11 either.']], steps: ['Color the squares like a checkerboard. Each move changes the color.', 'After 15 moves you’re on the other color, and the start isn’t.'] },
-  { tell: 'Three whole numbers add up to an odd number. If exactly one of them is even, their product can’t be odd.', right: 'One even number makes the whole product even', wrong: [['Three numbers can’t add up to an odd number', 'They can: 1 + 1 + 1 = 3.'], ['The numbers have to be different', 'They don’t, and it wouldn’t matter.'], ['An odd product needs a prime', 'Any odd numbers have an odd product, such as 9 × 15.']], steps: ['A product with an even number in it has a 2 in it.', 'So a product is odd only when every number in it is odd.'] },
+  { tell: 'Three whole numbers add up to an even number. Their product can’t be odd.', right: 'At least one of the three has to be even', wrong: [['Three numbers can’t add up to an even number', 'They can: 1 + 1 + 2 = 4.'], ['The numbers have to be different', 'They don’t, and it wouldn’t matter.'], ['An odd product needs a prime', 'Any odd numbers have an odd product, such as 9 × 15.']], steps: ['Three odd numbers add up to an odd number, so they can’t all be odd.', 'One even number makes the whole product even.'] },
   { tell: 'A machine shows the number 12. One button doubles its number, and the other takes away 6. It can never show 25.', right: 'Both buttons keep an even number even', wrong: [['25 is a square number', 'It can’t reach 21 either.'], ['Doubling 12 goes past 25', 'You can take away 6 first. That isn’t what stops it.'], ['Taking away 6 makes the number too small', 'You can double it again.']], steps: ['Twice any number is even, and an even number minus 6 is even.', 'It starts even, so it stays even, and 25 is odd.'] },
   { tell: 'Four coins are heads up and one is tails up. Each move turns over exactly two coins. They can’t all end up heads.', right: 'The number of tails always stays odd', wrong: [['There are more heads than tails', 'That can change with each move.'], ['Two moves cancel each other', 'Only if they turn over the same two coins.'], ['Five coins can’t be paired', 'It’s about what each move does to the number of tails.']], steps: ['Turning over two coins changes the number of tails by 2, 0 or −2.', 'It starts at 1, so it’s never 0.'] },
 ]
@@ -255,7 +256,7 @@ const S2408 = skill('ma.s24.08',
     {
       kind: 'what always divides it', at: [0, 7, 0], told: true, same: (v) => ['div', v.i, v.k],
       make(r) { const i = r.int(0, ALWAYS.length - 1), a = ALWAYS[i], k = /^\d+n\(/.test(a.t) ? 1 : r.pick([1, 1, 2, 3]); return { q: `Put any whole number from 1 up in for n. What is the biggest number that always divides ${m(times(k, a.t))}?`, v: { i, k }, num: a.d * k } },
-      steps(v) { const a = ALWAYS[v.i], xs = range(3, 2).map((n) => a.f(n) * v.k); return [`Try a few: n = 2, 3 and 4 give ${words(xs.map((x) => S(x)))}.`, marked(a.why), ...(v.k > 1 ? [`There’s a ${v.k} in front too: ${v.k} × ${a.d} = ${v.k * a.d}.`] : []), `Nothing bigger divides them all: ${a.d * v.k}`] },
+      steps(v) { const a = ALWAYS[v.i], xs = range(3, 2).map((n) => a.f(n) * v.k); return [`Try a few: n = 2, 3 and 4 give ${words(xs.map((x) => S(x)))}.`, marked(a.why), ...(a.so ? [marked(a.so)] : []), ...(v.k > 1 ? [`There’s a ${v.k} in front too: ${v.k} × ${a.d} = ${v.k * a.d}.`] : []), `Nothing bigger divides them all: ${a.d * v.k}`] },
       slips(v): Wrong[] { const a = ALWAYS[v.i], d = a.d * v.k, small = range(d - 1, 1).filter((x) => d % x === 0 && x > 1).at(-1); return [...(small ? [[small, 'That always divides it, but something bigger does too.'] as Wrong] : []), [a.f(2) * v.k, 'That’s what it comes to for one n. Check it against another.'], [2 * d, `Try a few more numbers. That doesn’t divide all of them.`], [1, 'Something bigger always divides it. Try a few numbers and see what they share.']] },
     },
     {
@@ -263,13 +264,13 @@ const S2408 = skill('ma.s24.08',
       make: (r) => until(() => {
         const i = r.int(0, 1)
         if (i) { const a = r.int(4, 11), b = r.int(15, 104); return b < a + 6 ? null : { q: `Someone picks ${wd(a)} odd numbers, and any of them can be the same. Can they add up to ${b}?`, v: { i, a, b, up: 0 }, yes: a % 2 === b % 2 } }
-        const a = r.int(5, 12), b = r.int(2, 4), up = r.int(1, 3)
-        return a <= b + 1 || (b % 2 === 0 && (a - up) % 2 === 0 && r.bool(0.4)) ? null : { q: `There are ${wd(a)} cards on a table, and ${wd(up)} of them ${up === 1 ? 'is' : 'are'} face up. Each move turns over exactly ${wd(b)} cards. Can you get all of them face up?`, v: { i, a, b, up }, yes: flips(a, b, up) }
+        const a = r.int(5, 12), b = r.int(2, 4), up = r.int(1, 3), can = flips(a, b, up) !== null
+        return a <= b + 1 || (b % 2 === 0 && (a - up) % 2 === 0 && r.bool(0.4)) ? null : { q: `There are ${wd(a)} cards on a table, and ${wd(up)} of them ${up === 1 ? 'is' : 'are'} face up. Each move turns over exactly ${wd(b)} cards. Can you get all of them face up?`, v: { i, a, b, up }, yes: can }
       }),
       steps(v) {
-        if (v.i === 1) return [v.a % 2 ? `An odd number of odd numbers adds up to something odd.` : 'Odd numbers pair off into even sums, so an even number of them adds up to something even.', `The total, ${v.b}, is ${v.b % 2 ? 'odd' : 'even'}: ${v.a % 2 === v.b % 2 ? 'yes' : 'no'}`]
-        const down = v.a - v.up, ok = flips(v.a, v.b, v.up)
-        return [`At the start, ${down} ${down === 1 ? 'is' : 'are'} face down.`, v.b % 2 ? `Turning over ${wd(v.b)}, an odd number, changes that between odd and even, so nothing is ruled out.` : `Turning over ${wd(v.b)}, an even number, never changes whether that’s odd or even.`, ok ? `${v.b % 2 ? 'Try it with a few moves, and it works' : `It’s even, and 0 is even. Overlapping moves get it there`}: yes` : 'It’s odd and has to get to 0, which is even: no']
+        if (v.i === 1) return [v.a % 2 ? `An odd number of odd numbers adds up to something odd.` : 'Odd numbers pair off into even sums, so an even number of them adds up to something even.', ...(v.a % 2 === v.b % 2 ? [`The total, ${v.b}, is ${v.b % 2 ? 'odd' : 'even'} too, so nothing rules it out.`, `And here’s a way: ${wd(v.a - 1)} 1s and one ${v.b - v.a + 1} make ${v.b}. So: yes`] : [`The total, ${v.b}, is ${v.b % 2 ? 'odd' : 'even'}: no`])]
+        const down = v.a - v.up, way = flips(v.a, v.b, v.up)
+        return [`At the start, ${down} ${down === 1 ? 'is' : 'are'} face down.`, v.b % 2 ? `Turning over ${wd(v.b)}, an odd number, changes that between odd and even, so nothing is ruled out.` : `Turning over ${wd(v.b)}, an even number, never changes whether that’s odd or even.${way ? ' It’s even, and so is 0.' : ''}`, ...(!way ? ['It’s odd and has to get to 0, which is even: no'] : down % v.b === 0 ? [`Turn over ${wd(v.b)} that are face down each time. That takes ${pl(down / v.b, 'move')}: yes`] : ['A move can turn some back down as well as some up.', `So the number face down can go ${way.join(', ')}: yes`])]
       },
     },
     {
@@ -284,10 +285,10 @@ const S2408 = skill('ma.s24.08',
       slips: (v): Wrong[] => [[v.t / v.b, 'That’s how many more went right than left. Some jumps canceled out.'], [v.n - v.right, 'Those are the jumps to the left.'], [frac(v.n, 2), 'Then it would be back at 0.']],
     },
   ])
-/** Whether turning over b of a cards at a time can get them all face up, by trying every number that could be face down. */
-function flips(a: number, b: number, up: number): boolean {
-  const seen = new Set([a - up]), todo = [a - up]
-  for (const d of todo) for (let k = Math.max(0, b - (a - d)); k <= Math.min(b, d); k++) { const next = d - k + (b - k); if (!seen.has(next)) { seen.add(next); todo.push(next) } }
-  return seen.has(0)
+/** The fewest moves that turn b of a cards at a time until all are face up, as how many are face down after each. Null when nothing does it. */
+function flips(a: number, b: number, up: number): number[] | null {
+  const seen = new Set([a - up]), todo = [[a - up]]
+  for (const way of todo) { const d = way.at(-1)!; if (d === 0) return way; for (let k = Math.min(b, d); k >= Math.max(0, b - (a - d)); k--) { const next = d - k + (b - k); if (!seen.has(next)) { seen.add(next); todo.push([...way, next]) } } }
+  return null
 }
 export const LOGIC_MAKERS: Readonly<Record<string, FullMaker>> = { 'ma.s24.04': S2404, 'ma.s24.05': S2405, 'ma.s24.08': S2408 }

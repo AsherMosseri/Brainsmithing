@@ -20,16 +20,16 @@ const FAILS: readonly (readonly [string, number])[] = [
 /** What carries each argument. */
 const RESTS: readonly (readonly [string, string])[] = [
   ['Let n be odd.', 'An odd number is one more than an even one'], ['n(n + 1) is always even', 'One of any two numbers in a row is even'], ['a biggest whole number, N', 'There’s no biggest whole number'], ['Suppose √2 is a/b', 'In lowest terms, a and b can’t share a factor of 2'], ['Why is it true for 3', 'It’s true for 1, so for 2, and so for 3'],
-  ['Take the numbers 2k and 2j', 'Any two even numbers add up to an even number'], ['supposes that n is odd and shows', 'The contrapositive says the same as the claim'], ['gives a single number that breaks it', 'Yes: “every” is false if one number breaks it'], ['prove that x ≤ y', 'If they differed, one of the two would be false'], ['finitely many primes', 'Dividing by any of them leaves 1'],
+  ['Take 2k and 2j, where', 'Any two even numbers add up to an even number'], ['supposes that n is odd and shows', 'The contrapositive says the same as the claim'], ['gives a single number that breaks it', 'Yes: “every” is false if one number breaks it'], ['prove that x ≤ y', 'If they differed, one of the two would be false'], ['finitely many primes', 'Dividing by any of them leaves 1'],
 ]
 const only = <T,>(xs: readonly T[], what: string): T => { if (xs.length !== 1) throw new Error(`${xs.length} readings of ${what}`); return xs[0] }
 
 /** The opposite of a part, as it can be said. */
 const NOT: Readonly<Record<string, string>> = {
-  'n is even': 'n is odd', 'n is odd': 'n is even', 'a and b are both odd': 'at least one of a and b is even', 'x or y is over 5': 'x and y are both 5 or less', 'x isn’t 3': 'x is 3', 'n is a multiple of 3': 'n isn’t a multiple of 3', 'x or y is 0': 'neither x nor y is 0', 'one of a and b is even': 'a and b are both odd',
+  'n is even': 'n is odd', 'n is odd': 'n is even', 'a and b are both odd': 'at least one of a and b is even', 'x or y is over 5': 'x and y are both 5 or less', 'x isn’t 3': 'x is 3', 'n is a multiple of 3': 'n isn’t a multiple of 3', 'x or y is 0': 'neither x nor y is 0', 'at least one of a and b is even': 'a and b are both odd',
 }
 const proofs: Checker = (prompt, _, choices) => {
-  const s = tidy(prompt), claim = /^The claim is this\. If (.+), then (.+?)\. To prove it (.+), what do you write first\?$/.exec(s)
+  const s = tidy(prompt), claim = /^Here the letters are whole numbers\. The claim is this\. If (.+), then (.+?)\. To prove it (.+), what do you write first\?$/.exec(s)
   if (claim) { const [, p, q, how] = claim, want = how === 'directly' ? `Suppose ${p}.` : how === 'by its contrapositive' ? `Suppose ${NOT[q]}.` : `Suppose ${p}, and ${NOT[q]}.`; return pickOne(choices, (c) => plain(c) === want) }
   const chain = /^Someone shows that a claim is true for (\d+)\. .+ it’s true for k \+ (\d+)\. Which of (.+) does that prove/.exec(s)
   if (chain) { const known = new Set([Number(chain[1])]); for (let k = 0; k < 200; k++) if (known.has(k)) known.add(k + Number(chain[2])); return every(chain[3].match(/\d+/g)!.map(Number).filter((x) => known.has(x))) }
@@ -63,7 +63,7 @@ const holes: Checker = (prompt) => {
   const bag = /^A bag has (\d+) (\w+), (\d+) (\w+) and (\d+) (\w+) tiles/.exec(s)
   if (bag) { const has = [bag[1], bag[3], bag[5]].map(Number), one = /certain of a (\w+) one\?/.exec(s)?.[1], k = /certain of (\w+) of one color/.exec(s)?.[1]; if (one) { const i = [bag[2], bag[4], bag[6]].indexOf(one); let n = 0; has.forEach((h, j) => { if (j !== i) n += h }); return whole(n + 1) } return whole(most(has, SAID.indexOf(k!)) + 1) }
   // The digit tickets are told by their digits, 0 to 9.
-  const n = s.includes('last digit') ? 10 : kinds(s), room = Array.from({ length: n }, () => (s.includes('13 cards in each') ? 13 : 10_000)), there = /There are (\d+) \w+\. (Is it certain|At least how many)/.exec(s)
+  const n = s.includes('last digit') ? 10 : kinds(s), room = Array.from({ length: n }, () => (s.includes('13 cards in each') ? 13 : 10_000)), there = /(?:There are|You pull out|You make|You get) (\d+) \w+\. (Is it certain|At least how many)/.exec(s)
   if (there?.[2] === 'Is it certain') return Number(there[1]) > most(room, 2)
   if (there) { let k = 1; while (most(room, k + 1) < Number(there[1])) k++; return whole(k) }
   const k = /(?:certain that|sure of) (\w+)(?: of them| that)/.exec(s)![1]

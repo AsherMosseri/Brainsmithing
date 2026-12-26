@@ -92,6 +92,7 @@ const mods: Checker = (prompt) => {
   if (s.startsWith('Which of')) { const [k, b] = [n.at(-1)!, n.at(-2)!]; return every(n.slice(0, -2).filter((x) => (x - b) % k === 0)) }
   const ds = find(s, /^A ticket’s number is ([\d ]+) and then/)[0].split(' ').map(Number), k = Number(find(s, /has to be 0 mod (\d+)/)[0]), three = s.includes('three times each')
   const so = ds.flatMap((d, i) => (three && [0, 2, 4].includes(i) ? [d, d, d] : [d])).reduce((x, y) => x + y, 0), ok = upTo(9, 0).filter((c) => Number.isInteger((so + c) / k))
+  if (ok.length !== 1) throw new Error(`${ok.length} digits fit: ${s}`)
   return whole(ok[0])
 }
 
@@ -145,7 +146,7 @@ const again: Checker = (prompt) => {
   if (same) { const xs = ints(same[1]), k = same[2] === 'twice' ? 2 : SAID.indexOf(same[2]), gaps = xs.slice(1).map((x, i) => x - k * xs[i]); if (new Set(gaps).size !== 1) throw new Error('not the same amount'); return whole(gaps[0]) }
   const up = /^You go up (\d+) stairs, taking (.+?) at a time/.exec(s)
   if (up) return whole(ways(Number(up[1]), up[2].match(/[a-z]+/g)!.filter((x) => x !== 'or').map((x) => SAID.indexOf(x))))
-  if (/stays the same from one time to the next/.test(s)) { const [kept, more] = ints(s); for (let x = 1; ; x++) if ((x * kept) / 100 + more === x) return whole(x) }
+  if (/is the same after every|it’s the same after every/.test(s)) { const [kept, more] = ints(s); for (let x = 1; ; x++) if ((x * kept) / 100 + more === x) return whole(x) }
   const seq = /^A sequence goes ([\d, ]+) and so on\. .+ What expression in n/.exec(s)
   if (seq) { const xs = ints(seq[1]); return (answer) => xs.every((x, i) => near(valueAt(answer.replace(/n/g, `(${i + 1})`)), valueAt(String(x)))) }
   const n = ints(s).at(-1)!, lines_ = /^(?:Straight lines|A sheet of paper that goes on forever)/.test(s)

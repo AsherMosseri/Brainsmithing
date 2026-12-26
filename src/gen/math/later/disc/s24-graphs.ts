@@ -33,7 +33,7 @@ const drawnAlike = (_: Vals, p: { prompt: string; diagram?: unknown }) => [p.pro
 const JOINTS = [['islands', 'bridges'], ['towns', 'roads'], ['rooms', 'doorways'], ['stations', 'tracks']] as const
 const S2413 = skill('ma.s24.13',
   'Telling when a figure can be drawn without lifting the pencil.',
-  'Count the lines at each place. A path that uses every line once has to leave each place it enters. So lines pair up everywhere, except where the path starts and ends. That means it works when no place has an odd number of lines, or when exactly two do.',
+  'Count the lines at each place. A path that uses every line once has to leave each place it enters. So lines pair up everywhere, except where the path starts and ends. Say the figure is in one piece. Then it works when no place has an odd number of lines, or when exactly two do.',
   [
     {
       kind: 'lines at a place', at: [5, 0, 0], same: drawnAlike,
@@ -179,7 +179,7 @@ const S2414 = skill('ma.s24.14',
     },
     {
       kind: 'lines to take out', at: [0, 0, 4], told: true, same: (v) => ['cut', v.n, v.e, v.i],
-      make(r) { const i = r.int(0, LINKS.length - 1), [what, by] = LINKS[i], n = r.int(6, 30), e = n - 1 + r.int(2, 20); return { q: `A network has ${n} ${what} and ${e} ${by}, and each can be reached from every other. Some of the ${by} are taken out, one at a time, and everything stays joined. What’s the greatest number that can go?`, v: { n, e, i }, num: e - n + 1 } },
+      make(r) { const i = r.int(0, LINKS.length - 1), [what, by] = LINKS[i], n = r.int(6, 30), e = n - 1 + r.int(2, Math.min(20, ((n - 1) * (n - 2)) / 2)); return { q: `A network has ${n} ${what} and ${e} ${by}, and each can be reached from every other. Some of the ${by} are taken out, one at a time, and everything stays joined. What’s the greatest number that can go?`, v: { n, e, i }, num: e - n + 1 } },
       steps: (v) => ['When no more can go, there are no loops left. That’s a tree.', `A tree with ${v.n} places has ${v.n} − 1 = ${v.n - 1} lines.`, `The rest can go: ${v.e} − ${v.n - 1} = ${v.e - v.n + 1}`],
       slips: (v): Wrong[] => [[v.e - v.n, `A tree has one fewer line than places, so ${v.n - 1} stay, not ${v.n}.`], [v.n - 1, 'That’s how many have to stay.'], [v.e, 'Then nothing would be joined.']],
     },
@@ -240,7 +240,7 @@ const S2415 = skill('ma.s24.15',
     },
     {
       kind: 'sort out a schedule', at: [0, 5, 0], told: true, same: (_, p) => ['schedule', p.prompt],
-      make: (r) => until(() => { const g = web(r, [5, 6], [5, 8]), names = namesOf(g), k = fewest(names, g.on), [what, why, rule, slots] = r.pick(CLASHES), on = g.on.map((e) => [...e].sort().join('')).sort(); return k < 3 && r.bool(0.7) ? null : { q: `There are ${wd(names.length)} ${what}, ${names[0]} to ${names.at(-1)}. Two that ${why} ${rule}. The pairs that do are ${words(on)}. What’s the fewest ${slots} needed?`, v: text({ names, on, k, slots }), num: k } }),
+      make: (r) => until(() => { const g = web(r, [5, 6], [5, 8]), names = namesOf(g), k = fewest(names, g.on), [what, why, rule, slots] = r.pick(CLASHES), on = g.on.map((e) => [...e].sort().join('')).sort(); return k < 3 && r.bool(0.7) ? null : { q: `There are ${wd(names.length)} ${what}, ${names[0]} to ${names.at(-1)}. Two that ${why} ${rule}. The pairs that ${why} are ${words(on)}. What’s the fewest ${slots} needed?`, v: text({ names, on, k, slots }), num: k } }),
       steps: (v) => { const names = txts(v, 'names'), on = txts(v, 'on'), c = colorings(names, on, v.k)[0]; return ['Draw a line for each pair that clashes, and color the network.', reason(names, on, v.k), `One way that works puts these together: ${range(v.k).map((k) => names.filter((_, i) => c[i] === k).join('')).join(', ')}.`, `So the fewest is: ${v.k}`] },
       slips: (v): Wrong[] => [[v.k + 1, 'That’s enough, but you can do with fewer.'], [v.k - 1, 'Then two that clash would be put together.'], [txts(v, 'names').length, 'The ones that don’t clash can go together.'], [txts(v, 'on').length, 'That’s how many pairs clash.']],
     },
@@ -254,15 +254,31 @@ const S2415 = skill('ma.s24.15',
       kind: 'does it have to be', at: [0, 0, 5], same: drawnAlike,
       make: (r) => until(() => {
         const g = web(r, [5, 6], [7, 9]), names = namesOf(g), link = (a: string, b: string) => g.on.some((e) => e.includes(a) && e.includes(b)), [a, b, c] = r.shuffle(names)
-        if (!link(a, b) || link(a, c) || !link(b, c) && r.bool(0.5)) return null
+        if (!link(a, b) || (link(a, c) || !link(b, c)) && r.bool(0.4)) return null
         const ways = colorings(names, g.on, 3).filter((x) => x[names.indexOf(a)] === 0 && x[names.indexOf(b)] === 1), can = [...new Set(ways.map((x) => x[names.indexOf(c)]))].sort()
-        if (!can.length || can.length === 2 || (can.length === 3 && r.bool(0.4))) return null
+        if (!can.length || (can.length > 1 && r.bool(0.35))) return null
+        // Where the color is settled, it has to follow by the rule in the working, and not next to both at once every time.
+        const tale = can.length === 1 ? settled(g.on, names, a, b, c) : null
+        if (can.length === 1 && (!tale || (tale.length < 2 && r.bool(0.7)))) return null
         const right = can.length === 1 ? COLORS[can[0]] : 'open', word = (x: string) => (x === 'open' ? 'It could be more than one of them' : Cap(x))
-        return { q: `You have red, blue and green, and joined places differ. ${a} is red and ${b} is blue. What color is ${c}?`, v: kept(g, { a, b, c, right, two: ways[0].map(String), other: (ways.find((x) => x[names.indexOf(c)] !== ways[0][names.indexOf(c)]) ?? ways[0]).map(String) }), fig: plain(g), ...four([word(right), right === 'open' ? 'There are colorings with different colors there.' : 'Every coloring that works has this color there.'], ...['red', 'blue', 'green', 'open'].filter((x) => x !== right).map((x) => [word(x), x === 'open' ? 'Try the others there, and two joined places end up the same.' : right === 'open' ? 'That works, and so does another color.' : 'Then two joined places end up the same.'] as const)) }
+        return { q: `You have red, blue and green, and joined places differ. ${a} is red and ${b} is blue. What color is ${c}?`, v: kept(g, { a, b, c, right, tale: tale ?? [], two: ways[0].map(String), other: (ways.find((x) => x[names.indexOf(c)] !== ways[0][names.indexOf(c)]) ?? ways[0]).map(String) }), fig: plain(g), ...four([word(right), right === 'open' ? 'There are colorings with different colors there.' : 'Every coloring that works has this color there.'], ...['red', 'blue', 'green', 'open'].filter((x) => x !== right).map((x) => [word(x), x === 'open' ? 'Try the others there, and two joined places end up the same.' : right === 'open' && can.some((k) => COLORS[k] === x) ? 'That works, and so does another color.' : 'Then two joined places end up the same.'] as const)) }
       }),
-      steps(v, p) { const names = txts(v, 'names'), a = nums(v, 'two'), b = nums(v, 'other'), c = names.indexOf(txt(v, 'c')); return txt(v, 'right') === 'open' ? ['Try to finish the coloring in different ways.', `One way: ${inColors(names, a)}.`, `Another way: ${inColors(names, b)}.`, `${names[c]} differs, so the answer is: ${choice(p)}`] : ['Go from place to place. One that’s joined to two different colors has to be the third.', `Followed all the way, that gives ${inColors(names, a)}.`, `So ${names[c]} is: ${choice(p)}`] },
+      steps(v, p) { const names = txts(v, 'names'), a = nums(v, 'two'), b = nums(v, 'other'), c = names.indexOf(txt(v, 'c')); return txt(v, 'right') === 'open' ? ['Try to finish the coloring in different ways.', `One way: ${inColors(names, a)}.`, `Another way: ${inColors(names, b)}.`, `${names[c]} differs, so the answer is: ${choice(p)}`] : ['Go from place to place. One that’s joined to two different colors has to be the third.', ...txts(v, 'tale'), `So ${names[c]} is: ${choice(p)}`] },
     },
   ])
+/** How the color of one place follows from two that are given, a line for each place on the way that matters. Null when "joined to two colors, so it's the third" never reaches it. */
+function settled(on: readonly string[], names: readonly string[], a: string, b: string, goal: string): string[] | null {
+  const at = new Map<string, { k: number; from: string[] }>([[a, { k: 0, from: [] }], [b, { k: 1, from: [] }]])
+  while (!at.has(goal)) {
+    const next = names.filter((n) => !at.has(n)).map((n) => ({ n, from: [0, 1, 2].flatMap((k) => on.filter((e) => e.includes(n)).map((e) => e.replace(n, '')).filter((x) => at.get(x)?.k === k).slice(0, 1)) })).filter((x) => x.from.length === 2)
+    if (!next.length) return null
+    const { n, from } = next.find((x) => x.n === goal) ?? next[0]
+    at.set(n, { k: 3 - from.reduce((s, x) => s + at.get(x)!.k, 0), from })
+  }
+  const need = new Set([goal]), all = [...at.keys()].reverse()
+  for (const n of all) if (need.has(n)) at.get(n)!.from.forEach((x) => need.add(x))
+  return [...at.keys()].filter((n) => need.has(n) && at.get(n)!.from.length).map((n) => { const { k, from } = at.get(n)!; return `${n} is joined to ${words([...from].sort().map((x) => `${x}, which is ${COLORS[at.get(x)!.k]}`)).replace(' and ', ', and to ')}. So it’s ${COLORS[k]}.` })
+}
 /** An order for coloring where the joined places already done are joined to each other too, so the choices multiply. Null when there's none. */
 function peel(names: readonly string[], on: readonly string[]): [string, string[]][] | null {
   const link = (a: string, b: string) => on.some((e) => e.includes(a) && e.includes(b)), go = (done: [string, string[]][]): [string, string[]][] | null => {

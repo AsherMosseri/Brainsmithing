@@ -95,7 +95,7 @@ const unwanted: Checker = (prompt) => cases(tidy(prompt), [
   [/^A number cube is rolled (\d+) times.+ at least one 6\?/, (k) => tally(`6${k}`, () => lists(6, Number(k)), (x) => x.includes(6))],
   [/^A test has (\d+) true-or-false/, (k) => tally(`h${k}`, () => lists(2, Number(k)), (x) => x.includes(1))],
   [/^A number cube is rolled (\d+) times.+ at least one even/, (k) => tally(`e${k}`, () => lists(6, Number(k)), (x) => x.some((y) => y % 2 === 0))],
-  [/^A [a-z ]+ of (\d+) is chosen from (\d+) .+ and (\d+) .+ at least one of the/, (k, a, b) => tally(`g${k},${a},${b}`, () => groups(Number(a) + Number(b), Number(k)), (x) => x.some((y) => y <= Number(a)))],
+  [/^A [a-z ]+ of (\d+)(?: pieces of fruit)? is chosen from (\d+) .+ and (\d+) .+ at least one of the/, (k, a, b) => tally(`g${k},${a},${b}`, () => groups(Number(a) + Number(b), Number(k)), (x) => x.some((y) => y <= Number(a)))],
   [/^A list is (\w+) (?:digits|letters|rolls).+ more than once\?$/, (k) => { const s = tidy(prompt), n = s.includes('number cube') ? 6 : s.includes('A to E') ? 5 : (([a, b]) => b - a + 1)(ints(s)); return tally(`t${k}${n}`, () => lists(n, num(k)), (x) => new Set(x).size < x.length) }],
   [/(?:row of|line of|has) (\d+) (?:different|friends|cousins)/, (n) => tally(`o${n}`, () => orderings(Number(n)), (x) => Math.abs(x.indexOf(1) - x.indexOf(2)) > 1)],
   [/^A walk goes (\d+) blocks east and (\d+) blocks north.+ corner (\d+) east and (\d+) north/, (...m) => { const [a, b, x, y] = m.map(Number); return whole(walks(a, b, x, y)) }],

@@ -184,6 +184,14 @@ const RULE: Record<string, string> = { and: '“And” is true only when both si
 const outer = (x: St): string => (x.k === 'not' && x.x.k !== 'v' ? `${RULE[x.x.k]} Then “not” swaps it.` : RULE[x.k])
 /** The two sides of a statement where they aren't plain letters, worked out row by row. */
 const inside = (x: St, rows = ROWS): string[] => { const ys = x.k === 'v' || x.k === 'not' ? (x.k === 'not' && x.x.k !== 'v' ? [x.x] : []) : [x.a, x.b].filter((y) => y.k !== 'v'); return ys.map((y) => { const t = trueIn(y, rows); return `${quote(y)} is true in ${t.length === 0 ? 'no row' : t.length === rows.length ? 'every row' : `row${t.length > 1 ? 's' : ''} ${words(t.map(String))}`}.` }) }
+/** A statement with one letter on its own, by whether that letter is true: how many of each four rows it holds in, and why. */
+function halves(x: St): { say: string; n: number }[] {
+  const top = x.k === 'not' ? x.x : x, sides = top.k === 'v' || top.k === 'not' ? [] : [top.a, top.b], alone = (y: St): string => (y.k === 'v' ? y.s : y.k === 'not' && y.x.k === 'v' ? y.x.s : ''), l = alone(sides.find(alone)!), part = sides.find((y) => !alone(y))!
+  return [true, false].map((on) => {
+    const rows = EIGHT.filter((w) => w[l] === on), n = trueIn(x, rows).length, like = rows.every((w) => holds(x, w) === holds(part, w)), four = `When ${l} is ${tf(on)}, that’s ${on ? '4' : 'the other 4'} rows.`
+    return { n, say: `${four} ${n === 4 ? 'It’s true in all of them.' : n === 0 ? 'It’s false in all of them.' : `There it’s true when ${quote(part)} is ${tf(like)}, and that’s ${n}.`}` }
+  })
+}
 const find = (pool: readonly St[], i: number): St => pool[i]
 const tf = (b: boolean): string => (b ? 'true' : 'false')
 
@@ -208,7 +216,7 @@ const S2403 = skill('ma.s24.03',
     {
       kind: 'how many rows', at: [0, 5, 0], told: true, same: (v) => ['eight', v.i],
       make(r) { const i = r.int(0, THREE.length - 1), x = THREE[i]; return { q: `Each of p, q and r can be true or false, so a table has 8 rows. In how many rows is ${quote(x)} true?`, v: { i }, num: trueIn(x, EIGHT).length } },
-      steps(v) { const x = THREE[v.i], n = trueIn(x, EIGHT).length, sides = x.k === 'and' || x.k === 'or' || x.k === 'if' ? [x.a, x.b] : x.k === 'not' ? [x.x] : [], part = sides.find((y) => y.k !== 'v' && !(y.k === 'not' && y.x.k === 'v'))!, half = trueIn(part, EIGHT).length; return [`Start inside: ${quote(part)} is true in ${half} of the 8 rows.`, outer(x), `Go through the 8 rows with that. It’s true in ${n} of them${n === half ? ' too' : ''}: ${n}`] },
+      steps(v) { const x = THREE[v.i], [first, second] = halves(x); return [outer(x), first.say, second.say, `${first.n} + ${second.n} = ${first.n + second.n}`] },
       slips(v): Wrong[] { const x = THREE[v.i], n = trueIn(x, EIGHT).length; return [[8 - n, 'That’s how many rows make it false.'], ...(x.k === 'if' ? [[EIGHT.filter((w) => holds(x.a, w) && holds(x.b, w)).length, 'Whenever its first part is false, “if … then” is true.'] as Wrong] : []), [4, 'Count row by row. It isn’t half.']] },
     },
     {

@@ -39,7 +39,7 @@ const S2601 = skill('ma.s26.01',
       kind: 'how many at first', at: [6, 0, 0], told: true, same: (v) => ['first', v.i, v.a, v.b, v.c],
       make: (r) => until(() => {
         const i = r.int(0, 3), a = r.int(3, 14), b = r.int(3, 14), c = r.int(4, 25), x = [c - b + a, 2 * (c + a), 2 * c + a, (c - a) * 3][i]
-        return a === b || x < 6 || (i === 3 && c <= a) ? null : { q: [`Some people are on a bus. At the first stop ${a} get off, and at the next ${b} get on. Now there are ${c}. How many were on the bus at first?`, `Half of the books on a cart go back on the shelves. Then ${a} more go back, and ${c} are left. How many books were on the cart at first?`, `From a roll of stamps, ${a} are used. Then half of the rest are used, and ${c} are left. How many stamps were on the roll at first?`, `A third of the runners in a race finish in the sun, with ${a} volunteers cheering beside them. That makes ${c} people in the sun. How many runners are in the race?`][i], v: { i, a, b, c, x }, num: x }
+        return a === b || x < 6 || (i === 0 && c < b) || (i === 3 && c <= a) ? null : { q: [`Some people are on a bus. At the first stop ${a} get off, and at the next ${b} get on. Now there are ${c}. How many were on the bus at first?`, `Half of the books on a cart go back on the shelves. Then ${a} more go back, and ${c} are left. How many books were on the cart at first?`, `From a roll of stamps, ${a} are used. Then half of the rest are used, and ${c} are left. How many stamps were on the roll at first?`, `A third of the runners in a race finish in the sun, with ${a} volunteers cheering beside them. That makes ${c} people in the sun. How many runners are in the race?`][i], v: { i, a, b, c, x }, num: x }
       }),
       steps: (v) => [[`Go back from ${v.c}. Before the ${v.b} got on, there were ${v.c} − ${v.b} = ${v.c - v.b}.`, `Before the ${v.a} got off: ${v.c - v.b} + ${v.a} = ${v.x}`], [`Before the last ${v.a} went back, there were ${v.c} + ${v.a} = ${v.c + v.a}.`, `That was half of them: ${v.c + v.a} × 2 = ${v.x}`], [`The ${v.c} left are the other half, so there were ${v.c} × 2 = ${2 * v.c} before that.`, `Put back the first ${v.a}: ${2 * v.c} + ${v.a} = ${v.x}`], [`Take away the volunteers: ${v.c} − ${v.a} = ${v.c - v.a} runners.`, `That’s a third of them: ${v.c - v.a} × 3 = ${v.x}`]][v.i],
       slips: (v): Wrong[] => [[[v.c + v.b - v.a, 2 * v.c + v.a, 2 * (v.c + v.a), v.c * 3 - v.a][v.i], ['Undo each step: take off the ones who got on, and put back the ones who got off.', `Put the ${v.a} back before you double. They went after the half.`, `Double first here. The ${v.a} went before the half.`, `Take the ${v.a} volunteers away first, and then multiply.`][v.i]], [v.c, 'That’s how it ended.']],
@@ -47,12 +47,12 @@ const S2601 = skill('ma.s26.01',
     {
       kind: 'half, and one more', at: [0, 6, 0], told: true, same: (v) => ['trail', v.k, v.e],
       make: (r) => until(() => { const i = r.int(0, TRAILS.length - 1), [who, where, each, what, ask] = TRAILS[i], k = r.int(2, 4), e = r.int(0, 6); let x = e; for (let j = 0; j < k; j++) x = 2 * (x + 1); return x > 200 ? null : { q: `${who} ${wd(k)} ${where}. ${each} After the last one, ${e === 0 ? `no ${what} are` : `${e} ${e === 1 ? what.replace(/ves$/, 'f').replace(/xes$/, 'x').replace(/s$/, '') : what} ${e === 1 ? 'is' : 'are'}`} left. ${ask}`, v: { i, k, e, x }, num: x } }),
-      steps(v) { const out = [`Go back one stop at a time. Put the 1 back, and then double.`]; let x = v.e; for (let j = 0; j < v.k; j++) { out.push(`Before ${j ? 'the one before that' : 'the last one'}: (${x} + 1) × 2 = ${2 * (x + 1)}${j === v.k - 1 ? '' : '.'}`); x = 2 * (x + 1) } return out },
+      steps(v) { const out = [`Go back one stop at a time. Put the 1 back, and then double.`]; let x = v.e; for (let j = 0; j < v.k; j++) { out.push(`Before the ${j ? ['first', 'second', 'third'][v.k - 1 - j] : 'last'} one: (${x} + 1) × 2 = ${2 * (x + 1)}${j === v.k - 1 ? '' : '.'}`); x = 2 * (x + 1) } return out },
       slips(v): Wrong[] { let a = v.e, b = v.e; for (let j = 0; j < v.k; j++) { a = 2 * a + 1; b = 2 * b } return [[a, 'Put the 1 back before you double. It went after the half.'], ...(b ? [[b, 'That forgets the 1 more each time.'] as Wrong] : []), [frac(v.x - 2, 2), 'That goes back one stop too few.']] },
     },
     {
       kind: 'parts of what’s left', at: [0, 6, 0], told: true, same: (v) => ['parts', v.i, v.a, v.b, v.c],
-      make: (r) => until(() => { const i = r.int(0, 3), a = r.int(3, 5), b = r.int(2, 5), c = r.int(4, 30), left = (c * b) / (b - 1), x = (left * a) / (a - 1), P: Record<number, string> = { 2: 'half', 3: 'a third', 4: 'a quarter', 5: 'a fifth' }; return !Number.isInteger(left) || !Number.isInteger(x) || x > 400 || a === b ? null : { q: [`On Monday someone reads ${P[a]} of a book. On Tuesday they read ${P[b]} of what’s left, and ${c} pages are still to go. How many pages does the book have?`, `A cook uses ${P[a]} of a bag of rice, and then ${P[b]} of the rest. There are ${c} cups left. How many cups were in the bag?`, `In a park, ${P[a]} of the trees are oaks. Of the others, ${P[b]} are pines, and the remaining ${c} are maples. How many trees are in the park?`, `A phone uses ${P[a]} of its charge by noon and ${P[b]} of the rest by six. Then it has ${c} minutes left. How many minutes did it have when full?`][i], v: { i, a, b, c, x, left }, num: x } }),
+      make: (r) => until(() => { const i = r.int(0, 3), a = r.int(3, 5), b = r.int(2, 5), c = r.int(4, 30), left = (c * b) / (b - 1), x = (left * a) / (a - 1), P: Record<number, string> = { 2: 'half', 3: 'a third', 4: 'a quarter', 5: 'a fifth' }; return !Number.isInteger(left) || !Number.isInteger(x) || x > 400 || a === b ? null : { q: [`On Monday someone reads ${P[a]} of a book. On Tuesday they read ${P[b]} of what’s left, and ${c} pages are still to go. How many pages does the book have?`, `A cook uses ${P[a]} of a bag of rice, and then ${P[b]} of the rest. There are ${c} cups left. How many cups were in the bag?`, `In a park, ${P[a]} of the trees are oaks. Of the others, ${P[b]} are pines, and the remaining ${c} are maples. How many trees are in the park?`, `A farm’s water tank loses ${P[a]} of its water by noon and ${P[b]} of the rest by six. Then it has ${c} gallons left. How many gallons did it hold when full?`][i], v: { i, a, b, c, x, left }, num: x } }),
       steps: (v) => [...(v.b === 2 ? [`The ${v.c} is half of what was there before the last step, so there were ${v.c} × 2 = ${v.left}.`] : [`The ${v.c} is ${v.b - 1} parts of ${v.b} of what was there before the last step.`, `One part is ${v.c} ÷ ${v.b - 1} = ${v.c / (v.b - 1)}, so there were ${v.c / (v.b - 1)} × ${v.b} = ${v.left}.`]), `Those are ${v.a - 1} parts of ${v.a} of it all: ${v.left} ÷ ${v.a - 1} × ${v.a} = ${v.x}`],
       slips: (v): Wrong[] => { const f = frac(v.c * v.a * v.b, v.a * v.b - v.a - v.b); return [...(v.a * v.b > v.a + v.b ? [[f, 'The second part is of what’s left, not of the whole.'] as Wrong] : []), [v.c * v.a * v.b, `The ${v.c} left aren’t one part. Think of how many parts they are.`], [v.left, 'That’s what was there after the first step. Go back one more.']] },
     },
@@ -121,8 +121,8 @@ const S2602 = skill('ma.s26.02',
     {
       kind: 'count every size', at: [0, 0, 6], told: true, same: (v) => ['sizes', v.i, v.n],
       make(r) { const i = r.int(0, SIZED.length - 1), n = r.int(...SIZED[i].span), g = SIZED[i]; return { q: g.tell(n), v: { i, n }, num: g.of(n) } },
-      steps: (v) => { const g = SIZED[v.i]; return [g.why, `Small ones first: ${range(4, 1).map((k) => g.of(k)).join(', ')} for 1, 2, 3 and 4.`, `${g.work(v.n)} = ${g.of(v.n)}`] },
-      slips: (v): Wrong[] => { const g = SIZED[v.i]; return [g.off(v.n), [g.of(v.n - 1), `That’s for ${v.n - 1}.`]] },
+      steps: (v) => { const g = SIZED[v.i]; return [g.why, `Small ones first: ${range(4, 1).map((k) => g.of(k)).join(', ')} for ${g.small}.`, `${g.work(v.n)} = ${g.of(v.n)}`] },
+      slips: (v): Wrong[] => { const g = SIZED[v.i]; return [g.off(v.n), [g.of(v.n - 1), `That’s for ${g.less(v.n)}.`]] },
     },
   ])
 /** Counts whose steps go up evenly. */
@@ -134,10 +134,10 @@ const GROWN: readonly { tell: string; ask: (n: number) => string; from: number; 
 ]
 /** Where a number lands when the rows turn back and forth. */
 function place(n: number, k: number): number { const row = Math.floor((n - 1) / k), i = (n - 1) % k; return row % 2 ? k - i : i + 1 }
-const SIZED: readonly { span: [number, number]; tell: (n: number) => string; of: (n: number) => number; why: string; work: (n: number) => string; off: (n: number) => Wrong }[] = [
-  { span: [5, 12], tell: (n) => `A square grid is ${n} small squares wide and ${n} tall. How many squares of every size can you find in it, along the lines?`, of: (n) => (n * (n + 1) * (2 * n + 1)) / 6, why: 'Squares 1 wide fit in n places across and n down. Squares 2 wide fit in one fewer each way, and so on.', work: (n) => range(n, 1).reverse().map((k) => `${k * k}`).join(' + '), off: (n) => [n * n, 'Those are only the smallest ones. Count the bigger ones too.'] },
-  { span: [6, 30], tell: (n) => `A line is marked with ${n + 1} points, one at each end and the rest in between. How many different pieces of the line go from one point to another?`, of: (n) => (n * (n + 1)) / 2, why: 'A piece is any two of the points. Short ones and long ones all count.', work: (n) => `${n + 1} × ${n} ÷ 2`, off: (n) => [n, 'Those are only the shortest pieces. Longer ones count too.'] },
-  { span: [4, 14], tell: (n) => `A grid is 2 small squares tall and ${n} long. How many rectangles of every size can you find in it, squares included?`, of: (n) => (3 * n * (n + 1)) / 2, why: 'Choose how it runs along the strip, and then which rows it covers: top, bottom or both.', work: (n) => `${n} × ${n + 1} ÷ 2 × 3`, off: (n) => [(n * (n + 1)) / 2, 'That’s for one row. A rectangle can be in the top row, the bottom row, or both.'] },
+const SIZED: readonly { span: [number, number]; tell: (n: number) => string; of: (n: number) => number; why: string; work: (n: number) => string; small: string; less: (n: number) => string; off: (n: number) => Wrong }[] = [
+  { span: [5, 12], tell: (n) => `A square grid is ${n} small squares wide and ${n} tall. How many squares of every size can you find in it, along the lines?`, of: (n) => (n * (n + 1) * (2 * n + 1)) / 6, why: 'Squares 1 wide fit in n places across and n down. Squares 2 wide fit in one fewer each way, and so on.', work: (n) => range(n, 1).reverse().map((k) => `${k * k}`).join(' + '), small: 'grids 1, 2, 3 and 4 wide', less: (n) => `a grid ${n - 1} wide`, off: (n) => [n * n, 'Those are only the smallest ones. Count the bigger ones too.'] },
+  { span: [6, 30], tell: (n) => `A line is marked with ${n + 1} points, one at each end and the rest in between. How many different pieces of the line go from one point to another?`, of: (n) => (n * (n + 1)) / 2, why: 'A piece is any two of the points. Short ones and long ones all count.', work: (n) => `${n + 1} × ${n} ÷ 2`, small: '2, 3, 4 and 5 points', less: (n) => `${n} points`, off: (n) => [n, 'Those are only the shortest pieces. Longer ones count too.'] },
+  { span: [4, 14], tell: (n) => `A grid is 2 small squares tall and ${n} long. How many rectangles of every size can you find in it, squares included?`, of: (n) => (3 * n * (n + 1)) / 2, why: 'Choose how it runs along the strip, and then which rows it covers: top, bottom or both.', work: (n) => `${n} × ${n + 1} ÷ 2 × 3`, small: 'grids 1, 2, 3 and 4 long', less: (n) => `a grid ${n - 1} long`, off: (n) => [(n * (n + 1)) / 2, 'That’s for one row. A rectangle can be in the top row, the bottom row, or both.'] },
 ]
 
 // ---------- 26.03 Counting what you don't want ----------
@@ -160,7 +160,7 @@ const S2603 = skill('ma.s26.03',
     },
     {
       kind: 'a group with at least one', at: [0, 7, 0], told: true, same: (v) => ['group', v.a, v.b, v.k],
-      make: (r) => until(() => { const a = r.int(3, 8), b = r.int(3, 8), k = r.int(2, 4), i = r.int(0, 3), [x, y, g] = [['ninth graders', 'tenth graders', 'team'], ['guitar players', 'singers', 'band'], ['oranges', 'apples', 'bag of fruit'], ['comics', 'novels', 'stack']][i], t = choose(a + b, k) - choose(b, k); return a === b || b < k ? null : { q: `A ${g} of ${k} is chosen from ${a} ${x} and ${b} ${y}, all different. How many of the possible choices have at least one of the ${x}?`, v: text({ a, b, k, x, y }), num: t } }),
+      make: (r) => until(() => { const a = r.int(3, 8), b = r.int(3, 8), k = r.int(2, 4), i = r.int(0, 3), [x, y, g] = [['ninth graders', 'tenth graders', 'team'], ['guitar players', 'singers', 'band'], ['oranges', 'apples', 'bag'], ['comics', 'novels', 'stack']][i], t = choose(a + b, k) - choose(b, k); return a === b || b < k ? null : { q: `A ${g} of ${k}${i === 2 ? ' pieces of fruit' : ''} is chosen from ${a} ${x} and ${b} ${y}, all different. How many of the possible choices have at least one of the ${x}?`, v: text({ a, b, k, x, y }), num: t } }),
       steps: (v) => [`Choose any ${v.k} of the ${v.a + v.b}: ${choose(v.a + v.b, v.k)} ways.`, `With none of the ${txt(v, 'x')}, all ${v.k} come from the ${v.b} ${txt(v, 'y')}: ${pl(choose(v.b, v.k), 'way')}.`, `${choose(v.a + v.b, v.k)} − ${choose(v.b, v.k)} = ${choose(v.a + v.b, v.k) - choose(v.b, v.k)}`],
       slips: (v): Wrong[] => [[v.a * choose(v.a + v.b - 1, v.k - 1), 'That picks one first and then the rest, so a group with two of them is counted twice.'], [choose(v.b, v.k), `Those are the choices with none of the ${txt(v, 'x')}.`], [v.a * choose(v.b, v.k - 1), 'That’s for exactly one of them.'], [choose(v.a + v.b, v.k), 'That’s every choice. Take away the ones with none.']],
     },
@@ -324,7 +324,7 @@ const S2605 = skill('ma.s26.05',
     },
     {
       kind: 'a clock that’s off', at: [0, 0, 6], told: true, same: (v) => ['slow', v.k, v.h, v.fast],
-      make: (r) => until(() => { const k = r.pick([2, 3, 4, 5, 6, 10, 12]), fast = r.bool(), h = r.int(3, 11), shown = h * (60 + (fast ? k : -k)); return shown % 60 < 10 ? null : { q: `A clock ${fast ? 'gains' : 'loses'} ${k} minutes every hour. It’s set right at noon. Later that day it shows ${Math.floor(shown / 60)}:${two(shown % 60)}. How many hours have really gone by since noon?`, v: { k, fast: Number(fast), h, shown }, num: h } }),
+      make: (r) => until(() => { const k = r.pick([2, 3, 4, 5, 6, 10, 12]), fast = r.bool(), h = r.int(3, 11), shown = h * (60 + (fast ? k : -k)); return shown % 60 < 10 || shown >= 720 ? null : { q: `A clock ${fast ? 'gains' : 'loses'} ${k} minutes every hour. It’s set right at noon. Later that day it shows ${Math.floor(shown / 60)}:${two(shown % 60)}. How many hours have really gone by since noon?`, v: { k, fast: Number(fast), h, shown }, num: h } }),
       steps: (v) => { const each = 60 + (v.fast ? v.k : -v.k); return [`In a real hour, its hands move ${each} minutes.`, `Since noon they’ve moved ${Math.floor(v.shown / 60)} × 60 + ${v.shown % 60} = ${v.shown} minutes.`, `So the real hours are ${v.shown} ÷ ${each} = ${v.h}`] },
       slips: (v): Wrong[] => [[frac(v.shown, 60), 'That’s what the clock says. It isn’t right.'], [Math.floor(v.shown / 60), 'The clock is off by more than its minutes. Work out how far its hands have moved.'], [frac(v.shown, 60 + (v.fast ? -v.k : v.k)), v.fast ? 'A clock that gains moves more than 60 minutes in an hour.' : 'A clock that loses moves less than 60 minutes in an hour.']],
     },
@@ -371,7 +371,7 @@ const S2606 = skill('ma.s26.06',
     {
       kind: 'zeros at the end', at: [0, 6, 0], told: true, same: (v) => ['zeros', v.n, v.i],
       make: (r) => { const n = r.int(10, 130), i = r.int(0, 1); return { q: i ? `Multiply all the whole numbers from 1 to ${n} together. How many zeros are at the end of the result?` : `The number ${n}! is 1 × 2 × 3 and so on, up to ${n}. How many zeros does it end with?`, v: { n, i }, num: fives(n) } },
-      steps: (v) => { const [a, b, c] = [5, 25, 125].map((k) => Math.floor(v.n / k)); return ['Each zero at the end is a 10, and that takes a 2 and a 5. There are plenty of 2s, so count the 5s.', `There ${a === 1 ? 'is' : 'are'} ${pl(a, 'multiple')} of 5 up to ${v.n}.`, b ? `Multiples of 25 have a second 5${c ? ', and 125 has a third' : ''}: ${a} + ${b}${c ? ` + ${c}` : ''} = ${fives(v.n)}` : `None of them has a second 5: ${a}`] },
+      steps: (v) => { const [a, b, c] = [5, 25, 125].map((k) => Math.floor(v.n / k)); return ['Each zero at the end is a 10, and that takes a 2 and a 5. There are plenty of 2s, so count the 5s.', `There ${a === 1 ? 'is' : 'are'} ${pl(a, 'multiple')} of 5 up to ${v.n}, and each has a 5 in it.`, ...(b ? [`But 25 is 5 × 5, so every multiple of 25 brings a second 5. There ${b === 1 ? 'is' : 'are'} ${b} of those.`, ...(c ? ['And 125 is 5 × 5 × 5, so it brings a third.'] : []), `${a} + ${b}${c ? ` + ${c}` : ''} = ${fives(v.n)}`] : [`None of them has a second 5: ${a}`])] },
       slips: (v): Wrong[] => [[Math.floor(v.n / 10), 'That counts only the multiples of 10. A 5 and a 2 make one too.'], [Math.floor(v.n / 5), 'Numbers like 25 have two 5s in them, so they give one more.'], [Math.floor(v.n / 2), 'There are more 2s than 5s. The 5s run out first.']],
     },
     {
@@ -422,7 +422,7 @@ const S2608 = skill('ma.s26.08',
         const w = all.indexOf(ok[0]), why = ([a, b]: readonly [boolean, boolean]) => (TWO[x][1](a, b) !== a ? `Then the first one, ${kn(a)}, ${a ? 'would be lying' : 'would be telling the truth'}.` : `Then the second one, ${kn(b)}, ${b ? 'would be lying' : 'would be telling the truth'}.`)
         return { q: `Knights always tell the truth and knaves always lie. Two of them meet you. The first says: “${TWO[x][0]}” ${y < 0 ? 'The second says nothing.' : `The second says: “${TWO[y][0]}”`} What are they?`, v: { x, y, w }, ...four([PAIR[w], 'Everyone who tells the truth here is a knight, and everyone who lies is a knave.'], ...all.map((k, i) => [PAIR[i], why(k)] as const).filter((_, i) => i !== w)) }
       }),
-      steps(v, p) { const x = TWO[v.x], a = v.w < 2, both = [[true, true], [true, false], [false, true], [false, false]] as const, can = (k: boolean) => both.filter(([c, d]) => c === k && x[1](c, d) === c).length; return [can(!a) ? 'Try each kind for the first one, and check what both of them say.' : `Suppose the first one is ${kn(!a)}. Then “${x[0].slice(0, -1)}” would have to be ${a ? 'false' : 'true'}, and it can’t be.`, `So the first one is ${kn(a)}, and what they said is ${a ? 'true' : 'false'}.`, `That settles the second one too: ${choice(p)}`] },
+      steps: (v, p) => [...pairUp(v.x, v.y, [v.w < 2, v.w % 2 === 0]), `So the answer is: ${choice(p)}`],
     },
     {
       kind: 'three of them', at: [0, 8, 0], told: true, same: (_, p) => ['three', p.prompt],
@@ -437,6 +437,27 @@ const S2608 = skill('ma.s26.08',
       make: (r) => island(r, 3, true), steps: (v) => unmask(v), slips: (v) => guesses(v),
     },
   ])
+/** How two of them are sorted out: one can't be the other kind, and their real kind, or what the other one says, settles the rest. */
+function pairUp(x: number, y: number, real: readonly [boolean, boolean]): string[] {
+  const NAME = ['the first one', 'the second one'], TOLD = (i: number): string | null => (i ? (y < 0 ? null : TWO[y][0]) : TWO[x][0]), is = (i: number, w: readonly boolean[]): boolean => (i ? (y < 0 ? w[1] : TWO[y][1](w[1], w[0])) : TWO[x][1](w[0], w[1]))
+  const quote = (i: number) => `“${TOLD(i)!.slice(0, -1)}”`, both = (i: number, k: boolean): boolean[][] => [true, false].map((o) => (i ? [o, k] : [k, o])), tell = (k: boolean) => (k ? 'true' : 'false')
+  /** Supposing one is this kind: the lines up to where it breaks, or null when it doesn't. */
+  const no = (i: number): string[] | null => {
+    if (TOLD(i) === null) return null
+    const j = 1 - i, k = !real[i], left = both(i, k).filter((w) => is(i, w) === k), open = `Suppose ${NAME[i]} is ${kn(k)}. Then ${quote(i)}`
+    if (!left.length) return [`${open} would have to be ${tell(k)}, and it can’t be.`]
+    if (TOLD(j) === null || left.some((w) => is(j, w) === w[j])) return null
+    return left.length === 1 ? [`${open} is ${tell(k)}, so ${NAME[j]} is ${kn(left[0][j])}.`, `But then ${quote(j)} would be ${tell(is(j, left[0]))}, and ${kn(left[0][j])} can’t say that.`] : [`${open} is ${tell(k)}, whatever ${NAME[j]} is.`, `But then neither kind could say ${quote(j)}.`]
+  }
+  const ways = [0, 1].flatMap((i): string[][] => {
+    const start = no(i), j = 1 - i, k = real[i]
+    if (!start) return []
+    const left = both(i, k).filter((w) => is(i, w) === k), so = `So ${NAME[i]} is ${kn(k)}, and what they said is ${tell(k)}.`
+    return [[...start, so, left.length === 1 ? `That makes ${NAME[j]} ${kn(real[j])}.` : `Now only ${kn(real[j])} could say ${quote(j)}, so that’s what ${NAME[j]} is.`]]
+  })
+  if (!ways.length) throw new Error(`no way in: ${x}, ${y}`)
+  return ways.sort((a, b) => a.length - b.length)[0]
+}
 /** What follows about the others once one of them is taken to be a knight or a knave, one person's words at a time. */
 function follow(says: readonly Said[], who: number, knight: boolean): { lines: string[]; k: (boolean | null)[]; stuck: boolean; broke: boolean } {
   const n = says.length, k: (boolean | null)[] = range(n).map((i) => (i === who ? knight : null)), out: string[] = []

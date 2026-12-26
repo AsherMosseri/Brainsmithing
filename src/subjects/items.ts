@@ -103,7 +103,7 @@ export function check(p: ServedProblem, resp: string): boolean {
     return r === 'yes' ? p.answer.value : r === 'no' ? !p.answer.value : false
   }
   if (p.answer.kind === 'frac') {
-    const f = parseFraction(resp)
+    const f = parseMixed(resp) ? null : parseFraction(resp)
     return f !== null && f.lowest && feq(f.value, p.answer.value)
   }
   if (p.answer.kind === 'mixed') {
@@ -128,7 +128,7 @@ export function check(p: ServedProblem, resp: string): boolean {
 /**
  * The right value in the wrong form, for an item that asks for a fraction in
  * lowest terms: 6/8 for 3/4 wants simplifying, 0.75 wants writing as a
- * fraction. The screen says so and lets the learner fix it; nothing is scored
+ * fraction, and 5 5/6 for 35/6 as one with no whole number beside it. The screen says so and lets the learner fix it; nothing is scored
  * until the form is right or the value is wrong. Algebra has its own list of
  * things left to do (math/alg/judge.ts). A typed word that means nearly the
  * same as the one asked for isn't scored either, nor is one built from it, nor a
@@ -150,6 +150,9 @@ export function formToFix(p: ServedProblem, resp: string): FormFix | null {
   if (p.answer.kind === 'span') { const x = parseSpan(resp); return x && !x.carried && x.min === p.answer.value ? 'carry-hour' : null }
   if (p.answer.kind === 'num' && p.answer.raw) return roundingLeft(p.answer.value, p.answer.places, p.answer.raw, parseTyped(resp))
   if (p.answer.kind !== 'frac') return null
+  // First as a mixed number: without its space, 5 5/6 would read as 55/6.
+  const m = parseMixed(resp)
+  if (m) return feq(m.value, p.answer.value) ? 'improper' : null
   const f = parseFraction(resp)
   if (f) return feq(f.value, p.answer.value) && !f.lowest ? 'simplify' : null
   const x = parseTyped(resp)

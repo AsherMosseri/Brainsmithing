@@ -16,7 +16,7 @@ const text = (o: Record<string, unknown>): Vals => o as unknown as Vals
 const CLAIMS: readonly { p: string; q: string; notP: string; notQ: string }[] = [
   { p: '`n^2` is even', q: '`n` is even', notP: '`n^2` is odd', notQ: '`n` is odd' }, { p: '`3n + 2` is odd', q: '`n` is odd', notP: '`3n + 2` is even', notQ: '`n` is even' }, { p: '`ab` is odd', q: '`a` and `b` are both odd', notP: '`ab` is even', notQ: 'at least one of `a` and `b` is even' },
   { p: '`x + y > 10`', q: '`x` or `y` is over 5', notP: '`x + y ≤ 10`', notQ: '`x` and `y` are both 5 or less' }, { p: '`x^2` isn’t 9', q: '`x` isn’t 3', notP: '`x^2` is 9', notQ: '`x` is 3' }, { p: '`n^2` is a multiple of 3', q: '`n` is a multiple of 3', notP: '`n^2` isn’t a multiple of 3', notQ: '`n` isn’t a multiple of 3' },
-  { p: '`xy = 0`', q: '`x` or `y` is 0', notP: '`xy` isn’t 0', notQ: 'neither `x` nor `y` is 0' }, { p: '`5n` is even', q: '`n` is even', notP: '`5n` is odd', notQ: '`n` is odd' }, { p: '`a + b` is odd', q: 'one of `a` and `b` is even', notP: '`a + b` is even', notQ: '`a` and `b` are both odd' },
+  { p: '`xy = 0`', q: '`x` or `y` is 0', notP: '`xy` isn’t 0', notQ: 'neither `x` nor `y` is 0' }, { p: '`5n` is even', q: '`n` is even', notP: '`5n` is odd', notQ: '`n` is odd' }, { p: '`a + b` is odd', q: 'at least one of `a` and `b` is even', notP: '`a + b` is even', notQ: '`a` and `b` are both odd' },
 ]
 const WAYS_IN = ['directly', 'by its contrapositive', 'by contradiction'] as const
 /** Sums whose totals have a rule: the term, the total for n, and the first few as printed. */
@@ -49,7 +49,7 @@ const REASONS: readonly { tell: string; ask: string; right: string; wrong: reado
   { tell: 'Suppose there’s a biggest whole number, N. Then N + 1 is a whole number, and it’s bigger than N.', ask: 'What does that show?', right: 'There’s no biggest whole number', wrong: [['N + 1 is the biggest whole number', 'The same step works on N + 1, so it isn’t either.'], ['N isn’t a whole number', 'N was picked as one. What’s false is that it’s the biggest.'], ['Nothing, since N isn’t known', 'It works whatever N is, and that’s why it proves something.']], steps: 'Supposing it leads to something that can’t be: a number bigger than the biggest.' },
   { tell: 'Suppose √2 is a/b in lowest terms. A few lines later, a and b both turn out to be even.', ask: 'Why does that finish the proof?', right: 'In lowest terms, a and b can’t share a factor of 2', wrong: [['Then √2 would be even', '√2 isn’t a whole number, so it’s neither odd nor even.'], ['An even number can’t be on the bottom', 'It can, as in 3/4.'], ['Two even numbers can’t be divided', '6 ÷ 2 is fine.']], steps: 'Two even numbers can both be halved, so the fraction wasn’t in lowest terms after all.' },
   { tell: 'To prove something for every whole number from 1 up, someone shows two things. It’s true for 1. And if it’s true for k, it’s true for k + 1.', ask: 'Why is it true for 3?', right: 'It’s true for 1, so for 2, and so for 3', wrong: [['They checked it for 3', 'They only checked 1. The rest follows step by step.'], ['3 is a small number', 'It works the same way for 3,000.'], ['It’s true for k, and k can be 3', 'They showed what follows if it’s true for k, not that it is.']], steps: 'Start at 1. Each step carries it to the next number.' },
-  { tell: 'Take the numbers `2k` and `2j`. They add up to `2k + 2j = 2(k + j)`.', ask: 'What has been shown?', right: 'Any two even numbers add up to an even number', wrong: [['An even number is twice an even number', '6 is twice 3.'], ['Two equal numbers add up to an even number', 'That’s true, but k and j can be different here.'], ['It’s true only when k and j are even', 'They can be any whole numbers.']], steps: 'k and j can be any whole numbers, so 2k and 2j are any two even ones, and the sum is 2 times something.' },
+  { tell: 'Take `2k` and `2j`, where k and j are whole numbers. They add up to `2k + 2j = 2(k + j)`.', ask: 'What has been shown?', right: 'Any two even numbers add up to an even number', wrong: [['An even number is twice an even number', '6 is twice 3.'], ['Two equal numbers add up to an even number', 'That’s true, but k and j can be different here.'], ['It’s true only when k and j are even', 'They can be any whole numbers.']], steps: 'k and j can be any whole numbers, so 2k and 2j are any two even ones, and the sum is 2 times something.' },
   { tell: 'To prove “if `n^2` is even, then n is even”, someone supposes that n is odd and shows that `n^2` is odd.', ask: 'Why is that enough?', right: 'The contrapositive says the same as the claim', wrong: [['The converse says the same as the claim', 'It doesn’t, and this isn’t the converse either.'], ['Odd numbers are the only ones that matter', 'Both kinds matter. This rules out the one bad case.'], ['It was true for every n they tried', 'They showed it for every odd n, not by trying.']], steps: 'They went from “not q” to “not p”. That’s the contrapositive.' },
   { tell: 'To show that a claim about every whole number is false, someone gives a single number that breaks it.', ask: 'Is that enough, and why?', right: 'Yes: “every” is false if one number breaks it', wrong: [['No: one example never settles anything', 'One example can’t prove an “every”, but it can break one.'], ['No: at least half of the numbers have to break it', 'One is enough to make “every” false.'], ['Yes: then the claim is false for all numbers', 'It can still be true for many of them.']], steps: 'The opposite of “every one does” is “at least one doesn’t”.' },
   { tell: 'Someone wants to show that x and y are equal. They prove that `x ≤ y`, and then that `y ≤ x`.', ask: 'Why does that do it?', right: 'If they differed, one of the two would be false', wrong: [['Both of them have an equals sign', 'Either one alone could be true with x and y different.'], ['They have shown that x is less than y', 'They showed “at most”, both ways round.'], ['It’s true only when x and y are 0', 'It works for any numbers.']], steps: 'If x were bigger, the first would fail. If y were bigger, the second would.' },
@@ -68,7 +68,7 @@ const S2406 = skill('ma.s24.06',
       kind: 'how it starts', at: [7, 0, 0], told: true, same: (v) => ['start', v.i, v.w],
       make(r) {
         const i = r.int(0, CLAIMS.length - 1), c = CLAIMS[i], w = r.int(0, 2), all: readonly (readonly [string, string])[] = [[`Suppose ${c.p}.`, 'That starts a direct proof.'], [`Suppose ${c.notQ}.`, 'That starts a proof of the contrapositive.'], [`Suppose ${c.p}, and ${c.notQ}.`, 'That starts a proof by contradiction.'], [`Suppose ${c.q}.`, 'That supposes the very thing to be proved. It would prove the converse.']]
-        return { q: `The claim is this. If ${c.p}, then ${c.q}. To prove it ${WAYS_IN[w]}, what do you write first?`, v: { i, w }, ...four(all[w], ...all.filter((_, k) => k !== w)) }
+        return { q: `Here the letters are whole numbers. The claim is this. If ${c.p}, then ${c.q}. To prove it ${WAYS_IN[w]}, what do you write first?`, v: { i, w }, ...four(all[w], ...all.filter((_, k) => k !== w)) }
       },
       steps: (v, p) => [['A direct proof starts from the first part and works its way to the second.', 'The contrapositive is “if not the second, then not the first”. So start from the second part being false.', 'The claim fails only when the first part is true and the second is false. Suppose exactly that.'][v.w], `So write: ${choice(p)}`],
     },
@@ -97,7 +97,7 @@ const S2406 = skill('ma.s24.06',
       kind: 'where it goes wrong', at: [0, 0, 8], told: true, same: (v) => ['broken', v.i],
       make(r) { const i = r.int(0, BROKEN.length - 1), x = BROKEN[i]; return { q: `${x.tell} ${x.lines.map((l, k) => `(${k + 1}) ${l}`).join(' ')} Which line goes wrong first?`, v: { i }, num: x.at } },
       steps: (v) => { const x = BROKEN[v.i]; return [x.at > 1 ? `Take the lines one at a time. ${x.at === 2 ? 'The first one is' : `The first ${wd(x.at - 1)} are`} fine.` : 'Take the lines one at a time, starting with the first.', x.why, `So the line that goes wrong first is: ${x.at}`] },
-      slips: (v): Wrong[] => { const x = BROKEN[v.i]; return x.lines.map((_, k): Wrong => [k + 1, k + 1 < x.at ? 'That line is true, or it’s only a start. Look further down.' : 'That line only fails because one before it does. Look further up.']).filter(([k]) => k !== x.at) },
+      slips: (v): Wrong[] => { const x = BROKEN[v.i]; return x.lines.map((_, k): Wrong => [k + 1, k + 1 < x.at ? 'That line is true, or it’s only a start. Look further down.' : 'Something goes wrong before that line. Look further up.']).filter(([k]) => k !== x.at) },
     },
     {
       kind: 'the reason', at: [0, 0, 6], told: true, same: (v) => ['reason', v.i],
@@ -109,11 +109,13 @@ const S2406 = skill('ma.s24.06',
 // ---------- 24.11 The pigeonhole principle ----------
 
 /** Things sorted into so many boxes: how it's told, and what one box is called. */
-const BOXES: readonly { n: number; tell: (k: string) => string; what: string; same: string }[] = [
+const BOXES: readonly { n: number; tell: (k: string) => string; what: string; same: string; there?: (n: number) => string }[] = [
   { n: 12, tell: (k) => `Everyone in a room was born in one of the 12 months. ${k}`, what: 'people', same: 'share a birth month' }, { n: 7, tell: (k) => `Each student in a class picks a day of the week. ${k}`, what: 'students', same: 'pick the same day' }, { n: 26, tell: (k) => `Everyone in a group has a first name that starts with one of the 26 letters. ${k}`, what: 'people', same: 'share a first letter' },
-  { n: 10, tell: (k) => `Everyone in a line has a ticket, and you look at its last digit, from 0 to 9. ${k}`, what: 'people', same: 'share a last digit' }, { n: 50, tell: (k) => `Everyone at a camp comes from one of the 50 states. ${k}`, what: 'campers', same: 'come from the same state' }, { n: 5, tell: (k) => `A drawer has socks in 5 colors, plenty of each, and you pull them out in the dark. ${k}`, what: 'socks', same: 'match' },
-  { n: 6, tell: (k) => `A number cube has 6 sides, and you keep rolling it. ${k}`, what: 'rolls', same: 'show the same number' }, { n: 8, tell: (k) => `Every robot in a hall is painted one of 8 colors. ${k}`, what: 'robots', same: 'match' }, { n: 4, tell: (k) => `Cards are dealt from a deck with 4 suits, 13 cards in each. ${k}`, what: 'cards', same: 'share a suit' }, { n: 24, tell: (k) => `Each message on a phone came in during one of the 24 hours of the day. ${k}`, what: 'messages', same: 'came in the same hour' },
+  { n: 10, tell: (k) => `Everyone in a line has a ticket, and you look at its last digit, from 0 to 9. ${k}`, what: 'people', same: 'share a last digit' }, { n: 50, tell: (k) => `Everyone at a camp comes from one of the 50 states. ${k}`, what: 'campers', same: 'come from the same state' }, { n: 5, tell: (k) => `A drawer has socks in 5 colors, plenty of each, and you pull some out in the dark. ${k}`, what: 'socks', same: 'match', there: (n) => `You pull out ${n} socks.` },
+  { n: 6, tell: (k) => `A number cube has 6 sides, and you roll it again and again. ${k}`, what: 'rolls', same: 'show the same number', there: (n) => `You make ${n} rolls.` }, { n: 8, tell: (k) => `Every robot in a hall is painted one of 8 colors. ${k}`, what: 'robots', same: 'match' }, { n: 4, tell: (k) => `Cards are dealt from a deck with 4 suits, 13 cards in each. ${k}`, what: 'cards', same: 'share a suit', there: (n) => `You get ${n} cards.` }, { n: 24, tell: (k) => `Each message on a phone came in during one of the 24 hours of the day. ${k}`, what: 'messages', same: 'came in the same hour' },
 ]
+/** How many there are, as its story would say it. */
+const count = (b: (typeof BOXES)[number], n: number): string => b.there?.(n) ?? `There are ${n} ${b.what}.`
 const S2411 = skill('ma.s24.11',
   'Showing that two things must match, without finding them.',
   'Put more things than boxes into the boxes, and some box gets two. To be sure of 3 in one box, first fill every box with 2. One more has to make a third. So picture the worst luck: spread things as evenly as you can, and then add one.',
@@ -126,7 +128,7 @@ const S2411 = skill('ma.s24.11',
     },
     {
       kind: 'must some share', at: [5, 0, 0], told: true, same: (v) => ['must', v.i, v.k],
-      make: (r) => { const i = r.int(0, BOXES.length - 1), b = BOXES[i], k = b.n + r.pick([-2, -1, 0, 1, 2, 3]), yes = k > b.n; return k < 3 ? { q: BOXES[1].tell('There are 7 students. Is it certain that two of them pick the same day?'), v: { i: 1, k: 7 }, yes: false } : { q: b.tell(`There are ${k} ${b.what}. Is it certain that two of them ${b.same}?`), v: { i, k }, yes } },
+      make: (r) => { const i = r.int(0, BOXES.length - 1), b = BOXES[i], k = b.n + r.pick([-2, -1, 0, 1, 2, 3]), yes = k > b.n; return k < 3 ? { q: BOXES[1].tell('There are 7 students. Is it certain that two of them pick the same day?'), v: { i: 1, k: 7 }, yes: false } : { q: b.tell(`${count(b, k)} Is it certain that two of them ${b.same}?`), v: { i, k }, yes } },
       steps: (v) => { const b = BOXES[v.i]; return [`There are ${b.n} kinds, and ${v.k} ${b.what}.`, v.k > b.n ? `That’s more ${b.what} than kinds, so some kind comes up twice: yes` : `They could all be of different kinds, so it isn’t certain: no`] },
     },
     {
@@ -137,7 +139,7 @@ const S2411 = skill('ma.s24.11',
     },
     {
       kind: 'how many must share', at: [0, 6, 0], told: true, same: (v) => ['share', v.i, v.t],
-      make: (r) => until(() => { const i = r.int(0, BOXES.length - 1), b = BOXES[i], t = r.int(2 * b.n, Math.min(9 * b.n, 400)); return b.n === 4 && t > 52 ? null : { q: b.tell(`There are ${t} ${b.what}. At least how many of them must ${b.same}?`), v: { i, t }, num: Math.ceil(t / b.n) } }),
+      make: (r) => until(() => { const i = r.int(0, BOXES.length - 1), b = BOXES[i], t = r.int(2 * b.n, Math.min(9 * b.n, 400)); return b.n === 4 && t > 52 ? null : { q: b.tell(`${count(b, t)} At least how many of them must ${b.same}?`), v: { i, t }, num: Math.ceil(t / b.n) } }),
       steps: (v) => { const b = BOXES[v.i], q = Math.floor(v.t / b.n), left = v.t % b.n; return [`Spread them out as evenly as you can over the ${b.n} kinds.`, `${v.t} ÷ ${b.n} is ${q}${left ? `, with ${left} left over` : ' exactly'}.`, left ? `The ones left over have to go somewhere, so some kind has at least ${q + 1}` : `So no kind can be kept under ${q}`] },
       slips: (v): Wrong[] => { const n = BOXES[v.i].n; return [[Math.floor(v.t / n), 'Some are left over, and each has to join a kind. Round up.'], [Math.floor(v.t / n) + 1, 'Nothing is left over here, so it can come out even.'], [v.t % n, 'That’s how many are left over.'], [2, 'More than two have to share. Spread them out evenly and count.']] },
     },
@@ -169,6 +171,8 @@ const FAST: readonly (readonly [string, (n: number) => number, string])[] = [
 ]
 const ORDER = ['8', 'log_2(n)', '100n', '5n + 1000', 'n^2', '10n^2', 'n^3', 'n^4', '2^n', '3^n']
 const SEARCH = [['names in a phone book', 'name'], ['words in a dictionary', 'word'], ['books on a shelf, in order', 'title'], ['house numbers on a street, in order', 'number'], ['photos sorted by date', 'date']] as const
+/** The fewest and the most there can be of each, as powers of 2: a phone book is long, and a street isn't endless. */
+const HOLDS: readonly (readonly [number, number])[] = [[9, 16], [10, 16], [4, 10], [4, 10], [4, 16]]
 const PAIRWORK = [['compares every player with every other one', 'players', 'comparisons'], ['checks each photo against each of the others', 'photos', 'checks'], ['measures the distance between every two towns', 'towns', 'distances'], ['tests every two wires for a short', 'wires', 'tests']] as const
 const S2416 = skill('ma.s24.16',
   'Telling which program will still be quick when the list gets long.',
@@ -176,7 +180,7 @@ const S2416 = skill('ma.s24.16',
   [
     {
       kind: 'one by one', at: [5, 0, 0], told: true, same: (v) => ['each', v.i, v.n, v.w],
-      make(r) { const i = r.int(0, SEARCH.length - 1), w = r.int(0, 1), n = w ? r.int(3, 60) * 10 : 2 * r.int(5, 60) + 1; return { q: `A program looks through ${n} ${SEARCH[i][0]}, one after another from the start, until it finds the right ${SEARCH[i][1]}. ${w ? 'If it’s as unlucky as it can be, how many does it look at?' : `The right one is as likely to be in any place as in any other. How many does it look at on average?`}`, v: { i, n, w }, num: w ? n : (n + 1) / 2 } },
+      make(r) { const i = r.int(0, SEARCH.length - 1), w = r.int(0, 1), big = i < 2, n = w ? r.int(big ? 20 : 3, big ? 90 : 60) * 10 : 2 * r.int(big ? 100 : 5, big ? 400 : 60) + 1; return { q: `A program looks through ${n} ${SEARCH[i][0]}, one after another from the start, until it finds the right ${SEARCH[i][1]}. ${w ? 'If it’s as unlucky as it can be, how many does it look at?' : `The right one is as likely to be in any place as in any other. How many does it look at on average?`}`, v: { i, n, w }, num: w ? n : (n + 1) / 2 } },
       steps: (v) => (v.w ? ['The worst luck is that the right one comes last.', `So it looks at all of them: ${v.n}`] : [`It could take 1 look, or 2, or any number up to ${v.n}, all just as likely.`, 'The average of a run of numbers is halfway between its ends.', `(1 + ${v.n}) ÷ 2 = ${(v.n + 1) / 2}`]),
       slips: (v): Wrong[] => [v.w ? [v.n / 2, 'That’s about average luck. The worst is that it comes last.'] : [v.n, 'That’s the worst luck. This asks for the average.'], ...(v.w ? [] : [[(v.n - 1) / 2, 'The look that finds it counts too.'] as Wrong]), [Math.ceil(Math.log2(v.n)), 'That’s for halving the list each time. This one goes one by one.']],
     },
@@ -188,7 +192,7 @@ const S2416 = skill('ma.s24.16',
     },
     {
       kind: 'halve what’s left', at: [0, 6, 0], told: true, same: (v) => ['halve', v.k, v.d],
-      make(r) { const k = r.int(4, 16), d = r.pick([0, 0, 1]), i = r.int(0, SEARCH.length - 1), n = 2 ** k; return { q: `There are ${S(n)} ${SEARCH[i][0]}. Each look at the middle one tells a program which half to keep${d ? ', but it takes two looks to be sure of the half' : ''}. How many looks does it take to get down to one?`, v: { k, d, i }, num: k * (d + 1) } },
+      make(r) { const i = r.int(0, SEARCH.length - 1), k = r.int(...HOLDS[i]), d = r.pick([0, 0, 1]), n = 2 ** k; return { q: `There are ${S(n)} ${SEARCH[i][0]}. Each look at the middle one tells a program which half to keep${d ? ', but it takes two looks to be sure of the half' : ''}. How many looks does it take to get down to one?`, v: { k, d, i }, num: k * (d + 1) } },
       steps: (v) => [`Halve until 1 is left: ${range(4).map((j) => S(2 ** (v.k - j))).join(', ')} and so on.`, `${S(2 ** v.k)} is 2 multiplied ${v.k} times, so that’s ${v.k} halvings.`, ...(v.d ? [`Two looks each: ${v.k} × 2 = ${v.k * 2}`] : [`One look each: ${v.k}`])],
       slips: (v): Wrong[] => [[2 ** (v.k - 1), 'Half of them go with the first look, half of the rest with the next, and so on.'], [v.k + 1, 'Start counting at the first halving, not before it.'], [v.d ? v.k : 2 * v.k, v.d ? 'Each halving takes two looks.' : 'One look is enough for each halving.']],
     },

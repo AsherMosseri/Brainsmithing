@@ -43,6 +43,15 @@ describe('checking a fraction', () => {
     for (const resp of ['3/4', '2/3', '4/6', '0.7', '3', '3/']) expect(formToFix(threeQuarters, resp), resp).toBeNull()
   })
 
+  it('asks for one fraction when a mixed number has the right value', () => {
+    const p: ServedProblem = { ...threeQuarters, answer: { kind: 'frac', value: frac(35, 6) } }
+    expect(check(p, '5 5/6')).toBe(false)
+    expect(check({ ...p, answer: { kind: 'frac', value: frac(11, 6) } }, '1 1/6')).toBe(false)
+    for (const resp of ['5 5/6', '5 10/12', '4 11/6']) expect(formToFix(p, resp), resp).toBe('improper')
+    for (const resp of ['5 1/6', '6 5/6', '5 5']) expect(formToFix(p, resp), resp).toBeNull()
+    expect(formToFix({ ...p, answer: { kind: 'frac', value: frac(-35, 6) } }, '−5 5/6')).toBe('improper')
+  })
+
   it('has no form to fix on an item answered with a number', () => {
     const p: ServedProblem = { ...threeQuarters, answer: { kind: 'num', value: { n: 75n, s: 2 }, places: 2 } }
     expect(formToFix(p, '0.750')).toBeNull()
