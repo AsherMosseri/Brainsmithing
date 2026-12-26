@@ -4,134 +4,521 @@
   "items": [
     {
       "id": "mm.c1",
-      "v": 1,
-      "explanation": "In your head, look first for the biggest round chunk you can take out. For 252 ÷ 7, ask which multiple of ten times 7 fits: 30 × 7 = 210 does, and 40 × 7 = 280 is too big. So the answer is 30 and something. Take the 210 away, 252 − 210 = 42, and divide what is left: 42 ÷ 7 = 6. Then 30 + 6 = 36, so 252 ÷ 7 = 36. Bigger numbers work the same way, starting with hundreds. If the number is a times-table fact with zeros on the end, like 420 ÷ 7, there is nothing to split.",
+      "v": 2,
+      "steps": [
+        "Find the biggest round multiple that fits. For 7, count in 70s: 70, 140, 210.",
+        "Divide it, and take it away.",
+        "Divide what is left, then add the two answers."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "252 ÷ 7",
+          "seed": 32
+        }
+      ],
+      "notes": [
+        "Bigger numbers work the same way, starting with hundreds.",
+        "A times-table fact with zeros, like 420 ÷ 7, needs no splitting."
+      ],
       "origin": null
     },
     {
       "id": "mm.c2",
-      "v": 1,
-      "explanation": "Each small number has a quick test. For 2, 5 and 10, look at the last digit. For 3 and 9, add the digits: the number divides evenly if the sum does. For 4, look at the last two digits, and for 8 the last three. For 6, the number must pass the tests for both 2 and 3. For 11, go through the digits taking away and adding in turn, and look for 0 or a multiple of 11. Take 534 and 6. It ends in 4, so it is even. The digits give 5 + 3 + 4 = 12, which is a multiple of 3. It passes both, so 534 divides evenly by 6.",
+      "v": 2,
+      "steps": [
+        "2: the last digit is even. 5: it’s 0 or 5. 10: it’s 0.",
+        "4: the last two digits make a multiple of 4. 8: the last three make a multiple of 8.",
+        "3 or 9: the digits add to a multiple of it.",
+        "6: it passes for both 2 and 3.",
+        "11: take away and add the digits in turn, like 5 − 2 + 8. You get 0 or a multiple of 11."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "Is 534 divisible by 6?",
+          "seed": 1419
+        }
+      ],
+      "notes": [],
+      "rules": true,
       "origin": null
     },
     {
       "id": "mm.c3",
-      "v": 1,
-      "explanation": "Five is half of ten, so dividing by 5 is the same as doubling and then dividing by 10. For 135 ÷ 5, double 135 to get 270, then 270 ÷ 10 = 27. So 135 ÷ 5 = 27. When the doubled number doesn't end in zero, the answer has a decimal: for 37, double to 74, and 74 ÷ 10 = 7.4. For 25, use a hundred, which is four 25s: double twice, then divide by 100. So 325 becomes 650, then 1,300, and 1,300 ÷ 100 = 13. The usual slip is to stop after doubling, so check that your answer is smaller than the number you began with.",
+      "v": 2,
+      "steps": [
+        "Double the number.",
+        "For 5, divide that by 10.",
+        "For 25, double again, then divide by 100."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "37 ÷ 5 as a decimal",
+          "seed": 10
+        },
+        {
+          "tier": 3,
+          "prompt": "325 ÷ 25",
+          "seed": 43
+        }
+      ],
+      "notes": [
+        "Your answer should be smaller than the number you began with. If it isn’t, the last step is missing."
+      ],
       "origin": null
     },
     {
       "id": "mm.c4",
-      "v": 1,
-      "explanation": "Halving is the easiest division there is, and halving twice divides by 4. Halve a third time and you have divided by 8. For 296 ÷ 8, half of 296 is 148, half of 148 is 74, and half of 74 is 37. So 296 ÷ 8 = 37. Count the halvings as you go, because stopping one short is the usual slip: 74 is only 296 ÷ 4. When a number is awkward to halve, split it: half of 148 is half of 140 and half of 8, and 70 + 4 = 74. For times-table facts such as 32 ÷ 8, or 320 ÷ 8, go straight to the answer.",
+      "v": 2,
+      "steps": [
+        "Halve the number.",
+        "Halve again. That’s dividing by 4.",
+        "For 8, halve once more."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "296 ÷ 8",
+          "seed": 5
+        }
+      ],
+      "notes": [
+        "Count the halvings. Stopping one short is the usual slip.",
+        "If a number is awkward to halve, split it: half of 148 is 70 and 4, which is 74."
+      ],
       "origin": null
     },
     {
       "id": "mm.c5",
-      "v": 1,
-      "explanation": "If you change both numbers in a division the same way, the answer stays the same. Use that to make the second number small. When both end in zero, drop a zero from each: 840 ÷ 60 is 84 ÷ 6 = 14. When both are even, halve both: 216 ÷ 18 is 108 ÷ 9 = 12. When the second number ends in 5, double both. For 315 ÷ 35, doubling gives 630 ÷ 70, and dropping the zeros leaves 63 ÷ 7 = 9, so 315 ÷ 35 = 9. Some numbers, like 13 or 19, have nothing to take out. For those, start from ten of them and work on what is left.",
+      "v": 2,
+      "steps": [
+        "Both end in 0: drop a zero from each.",
+        "Both are even: halve both.",
+        "The second one ends in 5: double both, then drop the zeros.",
+        "Do it again if it helps. Then divide what you have."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "216 ÷ 18",
+          "seed": 440
+        },
+        {
+          "tier": 3,
+          "prompt": "840 ÷ 35",
+          "seed": 1
+        }
+      ],
+      "notes": [
+        "Changing both numbers the same way keeps the answer the same.",
+        "Some numbers, like 13 or 19, have nothing to take out. Start from ten of them and work on what is left."
+      ],
+      "rules": true,
       "origin": null
     },
     {
       "id": "mm.c6",
-      "v": 1,
-      "explanation": "Ten is just one more than 9, so dividing by 9 has a pattern. Keep a running sum of the digits, stopping before the last. For 234 ÷ 9, the first digit is 2, and 2 + 3 = 5, so write 2 then 5: 25. Now add all the digits: 2 + 3 + 4 = 9, which is one more 9, so 25 + 1 = 26. So 234 ÷ 9 = 26. If a running sum reaches 10 or more, carry the 1 to the place before it. If all the digits add to 18, that is two more 9s. For 63 or 630, the times-table fact is quicker.",
+      "v": 2,
+      "steps": [
+        "Write the first digit.",
+        "After it, write the sum of the digits so far. Stop before the last digit.",
+        "Add all the digits, and see how many 9s that makes.",
+        "Add that many to what you wrote."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "234 ÷ 9",
+          "seed": 62
+        },
+        {
+          "tier": 2,
+          "prompt": "486 ÷ 9",
+          "seed": 1
+        }
+      ],
+      "notes": [
+        "If a running sum is 10 or more, carry its tens digit to the place before it.",
+        "If the digits don’t add to a multiple of 9, what is left over is the remainder.",
+        "For 63 or 630, the times-table fact is quicker."
+      ],
       "origin": null
     },
     {
       "id": "mm.c7",
-      "v": 1,
-      "explanation": "The bottom of a fraction says how many equal parts to make, and the top says how many of them to take. So divide by the bottom, then multiply by the top. For 3/4 of 48, a quarter is 48 ÷ 4 = 12, and three of those make 12 × 3 = 36. Dividing first keeps the numbers small. A quick check: 3/4 is less than 1, so the answer must be less than 48. When the bottom doesn't go in evenly, multiply first instead. For 3/4 of 10, take 10 × 3 = 30, then 30 ÷ 4 = 7.5.",
+      "v": 2,
+      "steps": [
+        "Divide by the bottom. That gives you one part.",
+        "Multiply by the top, because that’s how many parts you want."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "3/5 of 135",
+          "seed": 3
+        }
+      ],
+      "notes": [
+        "When the bottom doesn’t go in evenly, multiply first. For 3/4 of 10, take 30, then 30 ÷ 4 = 7.5.",
+        "When the top is smaller than the bottom, the answer must be smaller than the number you began with."
+      ],
       "origin": null
     },
     {
       "id": "mm.c8",
-      "v": 1,
-      "explanation": "A decimal is a fraction with 10, 100 or 1,000 on the bottom. So ask what turns the bottom into one of those, and multiply the top by the same number. For 7/20, 20 × 5 = 100, so multiply the top by 5 as well: 7/20 = 35/100 = 0.35. An eighth needs 1,000, because 8 × 125 = 1,000, which makes 1/8 = 0.125. If the top is bigger than the bottom, take the whole numbers out first: 11/4 is 2 and 3/4, or 2.75. Keep the zeros in small ones: 7 out of 125 is 56 out of 1,000, which is 0.056. If the bottom won't scale, as in 9/12, simplify first.",
+      "v": 2,
+      "steps": [
+        "Ask what turns the bottom into 10, 100 or 1,000.",
+        "Multiply the top by the same number.",
+        "Write that as a decimal."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "7/20 as a decimal",
+          "seed": 404
+        },
+        {
+          "tier": 2,
+          "prompt": "23/8 as a decimal",
+          "seed": 2
+        }
+      ],
+      "notes": [
+        "When the top is bigger than the bottom, take the whole numbers out first.",
+        "Keep the zeros in small ones: 56 out of 1,000 is 0.056.",
+        "If the bottom won’t scale, as in 9/12, simplify first."
+      ],
       "origin": null
     },
     {
       "id": "mm.c9",
-      "v": 1,
-      "explanation": "You can divide the top and the bottom of a fraction by the same number without changing its value. Keep going until nothing bigger than 1 goes into both; then it is in lowest terms. For 18/24, both numbers divide by 6: 18 ÷ 6 = 3 and 24 ÷ 6 = 4, so 18/24 = 3/4. You don't need the biggest number at once. Halving gives 9/12, then dividing by 3 gives 3/4, the same result. The digit tests help you spot what goes into both: even numbers, digit sums for 3 and 9, and endings of 0 or 5. Sometimes nothing works, as with 8/15. Then it is in lowest terms already, so leave it as it is.",
+      "v": 2,
+      "steps": [
+        "Find a number that goes into both the top and the bottom.",
+        "Divide both by it.",
+        "Keep going until nothing bigger than 1 goes into both."
+      ],
+      "examples": [
+        {
+          "tier": 3,
+          "prompt": "84/105 in lowest terms",
+          "seed": 1
+        }
+      ],
+      "notes": [
+        "You don’t need the biggest number at once. Small steps end in the same place.",
+        "Digit tests help: even numbers, digit sums for 3 and 9, endings of 0 or 5.",
+        "Sometimes nothing works, as with 8/15. Then it’s in lowest terms already."
+      ],
       "origin": null
     },
     {
       "id": "mm.c10",
-      "v": 1,
-      "explanation": "Some fractions make decimals that repeat forever. With 9 on the bottom, the top repeats: 5/9 starts 0.5555. With 11, multiply the top by 9 to get a pair of digits, and that pair repeats. For 4/11, 4 × 9 = 36, so it starts 0.3636. The pair always has two digits, so for 1/11, where 1 × 9 = 9, write 09: it starts 0.0909, not 0.9999. With 99 on the bottom the top is the pair, so 7/99 starts 0.0707. For 33, multiply the top by 3 first. If the top is bigger than the bottom, take the whole numbers out and put them back at the end. Cut the decimal off after 4 places, without rounding.",
+      "v": 2,
+      "steps": [
+        "With 9 on the bottom, the top repeats.",
+        "With 11, multiply the top by 9. That gives a pair of digits, and the pair repeats.",
+        "With 99, the top is the pair.",
+        "With 33, multiply the top by 3 to get the pair."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "23/9 as a decimal, cut off after 4 places",
+          "seed": 81
+        },
+        {
+          "tier": 2,
+          "prompt": "4/11 as a decimal, cut off after 4 places",
+          "seed": 15
+        }
+      ],
+      "notes": [
+        "A pair always has two digits. 1/11 gives 09, so it starts 0.0909.",
+        "When the top is bigger than the bottom, take the whole numbers out and put them back at the end."
+      ],
+      "rules": true,
       "origin": null
     },
     {
       "id": "mm.c11",
-      "v": 1,
-      "explanation": "You can only add pieces of the same size, so give both fractions the same bottom first. Look for a number that both bottoms go into. For 1/6 + 3/8, that is 24. A sixth is four 24ths, so 1/6 = 4/24, and 3/8 = 9/24. Now add the tops: 4 + 9 = 13, so 1/6 + 3/8 = 13/24. Subtracting works the same way. Never add the bottoms, because they only name the size of the pieces. If one bottom goes into the other, only one fraction has to change, and if the bottoms match already, go straight to the tops. At the end, see whether the answer can be simplified.",
+      "v": 2,
+      "steps": [
+        "Find a number that both bottoms go into.",
+        "Change the fractions so they both have that bottom.",
+        "Add or subtract the tops. The bottom stays."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "2/5 − 1/6 as a fraction",
+          "seed": 3
+        },
+        {
+          "tier": 3,
+          "prompt": "7/12 + 3/8 as a fraction",
+          "seed": 1
+        }
+      ],
+      "notes": [
+        "Never add the bottoms. They only name the size of the pieces.",
+        "If one bottom goes into the other, only one fraction has to change.",
+        "At the end, see whether the answer can be simplified."
+      ],
       "origin": null
     },
     {
       "id": "mm.c12",
-      "v": 1,
-      "explanation": "To see which of two fractions is bigger, multiply each top by the other bottom and compare. The bigger result belongs to the bigger fraction. For 5/8 and 3/5, the 5 on top goes with the other bottom: 5 × 5 = 25. The 3 on top goes with the 8: 3 × 8 = 24. Since 25 is more than 24, 5/8 is bigger. It works because 25 and 24 are the tops you would get if both fractions had a bottom of 40. Keep each result with its own top, or you will pick the wrong one. If the tops match, the smaller bottom means bigger pieces. If the bottoms match, the bigger top wins.",
+      "v": 2,
+      "steps": [
+        "Multiply the first top by the second bottom.",
+        "Multiply the second top by the first bottom.",
+        "The bigger result belongs to the bigger fraction."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "Which is bigger, 5/8 or 4/7?",
+          "seed": 3
+        }
+      ],
+      "notes": [
+        "Keep each result with its own top, or you’ll pick the wrong one.",
+        "If the tops match, the smaller bottom means bigger pieces.",
+        "If the bottoms match, the bigger top wins."
+      ],
       "origin": null
     },
     {
       "id": "mm.c13",
-      "v": 1,
-      "explanation": "To multiply fractions, multiply the tops together and the bottoms together. Before that, make the numbers smaller: any top and any bottom can be divided by the same number. For 4/9 × 3/8, the 4 on top and the 8 below both divide by 4, leaving 1 and 2. The 3 on top and the 9 below both divide by 3, leaving 1 and 3. What is left is 1/3 × 1/2 = 1/6, so 4/9 × 3/8 = 1/6. If you cancel everything you can, the answer is already in lowest terms. Cancel only a top with a bottom, never two tops. When nothing cancels, as in 2/3 × 4/5, multiply straight across.",
+      "v": 2,
+      "steps": [
+        "Find a top and a bottom that divide by the same number, and divide both.",
+        "Do it again if you can.",
+        "Multiply the tops together, then the bottoms."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "4/9 × 3/8 as a fraction",
+          "seed": 140
+        }
+      ],
+      "notes": [
+        "Cancel a top with a bottom, never two tops.",
+        "When nothing cancels, as in 2/3 × 4/5, multiply straight across."
+      ],
       "origin": null
     },
     {
       "id": "mm.c14",
-      "v": 1,
-      "explanation": "Dividing by a fraction is the same as multiplying by it upside down. Dividing by 1/2, for example, asks how many halves fit, and there are twice as many halves as wholes. So flip the second fraction, change the sign to times, and multiply. For 3/4 ÷ 2/5, flip 2/5 to get 5/2, and then 3/4 × 5/2 = 15/8. An answer bigger than 1 is fine here, so leave it as one fraction. Only the second fraction flips, and you cancel after the flip, not before. If the two bottoms already match, there is a shorter way: 5/7 ÷ 2/7 is just 5 ÷ 2, or 5/2.",
+      "v": 2,
+      "steps": [
+        "Flip the second fraction.",
+        "Change the sign to times.",
+        "Cancel if you can, then multiply."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "8/9 ÷ 5/6 as a fraction",
+          "seed": 3
+        }
+      ],
+      "notes": [
+        "Only the second fraction flips, and you cancel after the flip, not before.",
+        "If the bottoms already match, just divide the tops: 5/7 ÷ 2/7 = 5/2."
+      ],
       "origin": null
     },
     {
       "id": "mm.c15",
-      "v": 1,
-      "explanation": "Percent means out of 100, so 35% is 35/100. To write a percent as a fraction, put it over 100 and simplify: 35 and 100 both divide by 5, so 35/100 = 7/20. To go back, find what one part is worth. For 7/20, one twentieth is 100 ÷ 20 = 5 percent, and seven of them make 7 × 5 = 35 percent. With a half percent such as 37.5%, double both numbers first to get 75/200, then simplify to 3/8. Some are worth knowing by heart: a quarter is 25%, a fifth is 20%, and an eighth is 12.5%. A percent like 37% has nothing to simplify, so it stays 37/100.",
+      "v": 2,
+      "steps": [
+        "Percent to fraction: put it over 100, then simplify.",
+        "Fraction to percent: divide 100 by the bottom, then multiply by the top."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "56% as a fraction",
+          "seed": 3
+        },
+        {
+          "tier": 1,
+          "prompt": "7/20 as a percent",
+          "seed": 100
+        }
+      ],
+      "notes": [
+        "With a half percent, double both numbers first. 37.5% is 75/200, which is 3/8.",
+        "Worth knowing by heart: a quarter is 25%, a fifth is 20%, an eighth is 12.5%."
+      ],
+      "rules": true,
       "origin": null
     },
     {
       "id": "mm.c16",
-      "v": 1,
-      "explanation": "Almost any percent can be built from three easy ones. Ten percent moves every digit one place right, so 10% of 80 = 8. Five percent is half of that, and one percent moves every digit two places. For 35% of 80, three lots of 10% make 3 × 8 = 24. Half of 8 is 4, which is 5%. Then 24 + 4 = 28, so 35% of 80 = 28. For 12% of 300, 10% is 30 and 1% is 3, so 2% is 6, and 30 + 6 = 36. If the percent is 25, 50 or 75, think of a quarter, a half or three quarters instead; it is quicker.",
+      "v": 2,
+      "steps": [
+        "Find 10%: move every digit one place right.",
+        "Build your percent from it. Half of 10% is 5%, and a tenth of 10% is 1%.",
+        "Add the pieces."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "45% of 320",
+          "seed": 3
+        },
+        {
+          "tier": 3,
+          "prompt": "12% of 300",
+          "seed": 68
+        }
+      ],
+      "notes": [
+        "For 25%, 50% or 75%, it’s quicker to think of a quarter, a half or three quarters."
+      ],
       "origin": null
     },
     {
       "id": "mm.c17",
-      "v": 1,
-      "explanation": "Start with 10% of the bill, which is just the bill with its point moved one place left. From there, double it for 20%, or add half of it for 15%. For a 15% tip on $24.60, 10% is 2.46 and half of that is 1.23. Then 2.46 + 1.23 = 3.69, so the tip is $3.69. For 18%, find 20% and take away a tenth of it, because a tenth of 20% is 2%. On $30, 20% is 6 and a tenth of that is 0.60, so the tip is 6 − 0.60 = 5.40. A 25% tip is a quarter of the bill, so halve twice.",
+      "v": 2,
+      "steps": [
+        "Find 10%: move the point one place left.",
+        "For 20%, double it. For 15%, add half of it.",
+        "For 18%, find 20%, then take away a tenth of that."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "15% tip on $24.60",
+          "seed": 373
+        },
+        {
+          "tier": 3,
+          "prompt": "18% tip on $45",
+          "seed": 1
+        }
+      ],
+      "notes": [
+        "A 25% tip is a quarter of the bill, so halve twice."
+      ],
       "origin": null
     },
     {
       "id": "mm.c18",
-      "v": 1,
-      "explanation": "A percent of a number is a multiplication, so the two numbers can trade places: 16% of 25 = 25% of 16. The second one is easy, because 25% is a quarter: 16 ÷ 4 = 4. So 16% of 25 = 4. Look for this whenever the number, not the percent, is an easy one such as 20, 25, 50 or 75. It even works above 100: 36% of 250 becomes 250% of 36, which is two and a half 36s, and 72 + 18 = 90. If the percent is already the easy one, as in 25% of 36, leave it as it is.",
+      "v": 2,
+      "steps": [
+        "Swap the percent and the number.",
+        "Work out the easier one."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "16% of 25",
+          "seed": 24
+        },
+        {
+          "tier": 3,
+          "prompt": "36% of 250",
+          "seed": 177
+        }
+      ],
+      "notes": [
+        "Look for this when the number is an easy one, like 20, 25, 50 or 75.",
+        "If the percent is already the easy one, as in 25% of 36, leave it as it is."
+      ],
       "origin": null
     },
     {
       "id": "mm.c19",
-      "v": 1,
-      "explanation": "If 30% comes off a price, 70% is left to pay. So take the percent off from 100 first, and find what is left in one go. For $45 with 30% off, 100 − 30 = 70, so find 70% of 45. Ten percent is 4.50, and 7 × 4.50 = 31.50. The price is $31.50. This saves a subtraction at the end, which is where slips happen. Check that your answer is the price and not the discount: with 30% off, you should still be paying more than half. When only a little comes off, like 5% or 10%, it is quicker to find that part and take it away.",
+      "v": 2,
+      "steps": [
+        "Subtract the discount from 100%. That’s the percent you still pay.",
+        "Find that percent of the price."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "$45 after 30% off",
+          "seed": 330
+        }
+      ],
+      "notes": [
+        "Check that your answer is the price and not the discount.",
+        "When only 5% or 10% comes off, it’s quicker to find that part and take it away."
+      ],
       "origin": null
     },
     {
       "id": "mm.c20",
-      "v": 1,
-      "explanation": "When something goes up by a percent, find the percent and add it on. For $60 plus 15%, 10% is 6 and 5% is 3, so 15% is 6 + 3 = 9. Then 60 + 9 = 69, so the total is $69. The usual slip is to stop at the 9, which is only the extra. For a tax like 7%, use 1%: on $50, 1% is 0.50, so 7% is 7 × 0.50 = 3.50 and the total is $53.50. Some percents have shortcuts. For 50% more, add half. For 25% more, add a quarter. And 100% more is double.",
+      "v": 2,
+      "steps": [
+        "Find the percent, starting from 10% or 1%.",
+        "Add it to the price."
+      ],
+      "examples": [
+        {
+          "tier": 2,
+          "prompt": "$340 plus 15%",
+          "seed": 1
+        },
+        {
+          "tier": 3,
+          "prompt": "$50 plus 7%",
+          "seed": 19
+        }
+      ],
+      "notes": [
+        "Don’t stop at the extra. The answer is the whole new price.",
+        "For 50% more, add half. For 25% more, add a quarter."
+      ],
       "origin": null
     },
     {
       "id": "mm.c21",
-      "v": 1,
-      "explanation": "When one percent change follows another, the second works on the new amount, not on the first one. So do them in order. For $80 with 20% off and then 10% off, 80% is left after the first: 80% of 80 = 64. The second takes 10% of that 64, leaving 90%: 90% of 64 = 57.60. So you pay $57.60, not the $56 you would get by adding the percents to make 30%. Up 20% and then down 20% doesn't bring you back, either: 100 goes to 120, and then to 96. If both percents are taken off the same first price, you can add them.",
+      "v": 2,
+      "steps": [
+        "Work out the first change.",
+        "Work out the second one on the new amount, not on the first price."
+      ],
+      "examples": [
+        {
+          "tier": 1,
+          "prompt": "$80 after 20% off, then 10% off",
+          "seed": 85
+        },
+        {
+          "tier": 2,
+          "prompt": "$160 after 30% off, then 5% tax",
+          "seed": 2
+        }
+      ],
+      "notes": [
+        "Don’t add the percents. 20% off and then 10% off is less than 30% off.",
+        "Up 20% and then down 20% doesn’t bring you back: 100 goes to 120, then to 96."
+      ],
       "origin": null
     },
     {
       "id": "mm.c22",
-      "v": 1,
-      "explanation": "This round mixes all the division, fraction and percent methods you know, and some items need no method at all. Before you work each one, take a moment to look at the numbers and at the form it asks for. Dividing by 5 or 25 might call for doubling, by 4 or 8 for halving, and 420 ÷ 7 is a times-table fact with a zero. Fractions may simplify before you do anything else. With a percent, check whether swapping the numbers, or a quarter or a half, makes it easy. When two methods fit, either is fine.",
+      "v": 2,
+      "steps": [
+        "This round mixes all the division, fraction and percent methods you know.",
+        "Look at the numbers and the form it asks for, then pick a method that fits, or none.",
+        "When two methods fit, either is fine."
+      ],
+      "examples": [],
+      "notes": [
+        "Dividing by 5 or 25 might call for doubling, and by 4 or 8 for halving.",
+        "Fractions may simplify before you do anything else.",
+        "With a percent, see whether swapping the numbers makes it easy."
+      ],
       "origin": null
     }
   ]

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { EXPLANATIONS, equations, lintExplanation } from './content.ts'
-import { MIXES, TECHNIQUES } from './index.ts'
+import { EXPLANATIONS, equations, lintExplanation, type Explanation } from './content.ts'
+import { exampleOf } from './examples.ts'
+import { byId, MIXES, TECHNIQUES } from './index.ts'
 
-const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ')
+const page = (...notes: string[]): Explanation => ({ id: 'x', v: 1, steps: ['Do one thing.', 'Then the next.'], examples: [], notes })
 
 describe('explanation checks', () => {
   it('finds equations and chains', () => {
@@ -11,22 +12,27 @@ describe('explanation checks', () => {
     expect(tidy(equations('Here 1,000 − 617 = 383 = 400 − 17.'))).toEqual([['1,000 − 617', '383'], ['383', '400 − 17']])
   })
   it('passes a good explanation and catches the usual mistakes', () => {
-    const ok = { id: 'x', v: 1, explanation: `${words(30)} Take 100 − 37 = 63, then $4.99 + $3 = $7.99, and 2 × 1,250 = 2,500.` }
-    expect(lintExplanation(ok)).toEqual([])
-    const bad = (text: string) => lintExplanation({ id: 'x', v: 1, explanation: `${words(30)} ${text}` })
+    expect(lintExplanation(page('Take 100 − 37 = 63, then $4.99 + $3 = $7.99, and 2 × 1,250 = 2,500.'))).toEqual([])
+    const bad = (text: string) => lintExplanation(page(text))
     expect(bad('Then 100 − 37 = 73.')[0]).toMatch(/false equation/)
     expect(bad('Then 100 - 37 is 63.')[0]).toMatch(/hyphen/)
     expect(bad('Then 4 x 25 is 100.')[0]).toMatch(/×/)
     expect(bad('It is simply done.')[0]).toMatch(/hype/)
-    expect(bad('Great work!')[0]).toMatch(/exclamation/)
-    expect(lintExplanation({ id: 'x', v: 1, explanation: words(121) })[0]).toMatch(/121 words/)
+    expect(bad('Great work!').join()).toMatch(/exclamation/)
+  })
+  it('catches a wall of text, and examples that are all too easy', () => {
+    const line = (n: number) => `Word${' word'.repeat(n - 1)}.`
+    expect(lintExplanation(page(line(25)))[0]).toMatch(/25 words in one line/)
+    expect(lintExplanation({ ...page(), steps: Array.from({ length: 5 }, () => line(20)) }).join()).toMatch(/5 steps.*100 words/)
+    expect(lintExplanation({ ...page(), examples: [{ tier: 1, seed: 1, prompt: 'Double 15' }] })[0]).toMatch(/easiest tier/)
   })
 })
 
 describe('fractions and percents in explanations', () => {
   it('reads them as numbers, and catches a false one', () => {
-    const ok = (text: string) => lintExplanation({ id: 'x', v: 1, explanation: `${words(30)} ${text}` })
-    expect(ok('For 7/20, 20 × 5 = 100, so 7/20 = 35/100 = 0.35, and 15% of 80 = 12. Then 3/4 ÷ 2/5 = 15/8.')).toEqual([])
+    const ok = (text: string) => lintExplanation(page(text))
+    expect(ok('For 7/20, 20 × 5 = 100, so 7/20 = 35/100 = 0.35, and 15% of 80 = 12.')).toEqual([])
+    expect(ok('Then 3/4 ÷ 2/5 = 15/8.')).toEqual([])
     expect(ok('So 1/6 + 3/8 = 4/14.')).toHaveLength(1)
     expect(ok('So 15% of 80 = 8.')).toHaveLength(1)
     expect(ok('The pair 36 repeats, so 4/11 = 0.3636.')).toHaveLength(1) // it goes on, so it isn't equal
@@ -43,24 +49,46 @@ describe('technique explanations', () => {
     expect(errs).toEqual([])
   })
 
+  it('shows every trick with examples its own generator makes, that need the trick', () => {
+    for (const t of TECHNIQUES) {
+      const { examples } = EXPLANATIONS.get(t.id)!
+      expect(examples.length, t.id).toBeGreaterThan(0)
+      for (const e of examples) {
+        const p = exampleOf(t, e)
+        // A changed generator moves the seeds: run `node scripts/trick-examples.ts`.
+        expect(p.prompt, t.id).toBe(e.prompt)
+        expect(p.decoy, `${t.id}: ${e.prompt}`).toBe(false)
+        expect(t.applies(p), `${t.id}: ${e.prompt}`).toBe(true)
+      }
+      expect(Math.max(...examples.map((e) => t.steps(exampleOf(t, e)).length)), t.id).toBeGreaterThan(1)
+    }
+    for (const m of MIXES) expect(EXPLANATIONS.get(m.intro)!.examples).toEqual([])
+  })
+
+  it('shows doubling and halving both, each with more than two places', () => {
+    const { examples } = EXPLANATIONS.get('mm.a3')!
+    expect(examples.map((e) => e.prompt)).toEqual(['Double 367', 'Half of 476'])
+    expect(byId.get('mm.a3')!.steps(exampleOf(byId.get('mm.a3')!, examples[1])).at(-1)!.text).toBe('200 + 35 + 3 = 238')
+  })
+
   it('mixes every trick of its strand in a pick-your-method round, as its introduction says', () => {
     const of = (strand: string) => TECHNIQUES.filter((t) => t.strand === strand).map((t) => t.id)
     const [a, b, c] = MIXES
     expect(MIXES).toHaveLength(3)
     // The digit-sum check (A14) checks a sum; it isn't a way to work one out.
     expect([...a.techs]).toEqual(of('A').filter((id) => id !== 'mm.a14'))
-    expect(EXPLANATIONS.get(a.intro)?.explanation).toMatch(/^This round mixes all the addition and subtraction methods you know/)
+    expect(EXPLANATIONS.get(a.intro)?.steps[0]).toMatch(/^This round mixes all the addition and subtraction methods you know/)
     expect([...b.techs]).toEqual(of('B'))
-    expect(EXPLANATIONS.get(b.intro)?.explanation).toMatch(/^This round mixes all the multiplication methods you know/)
+    expect(EXPLANATIONS.get(b.intro)?.steps[0]).toMatch(/^This round mixes all the multiplication methods you know/)
     // The divisibility check (C2) answers yes or no, like A14; it isn't a way to work something out.
     expect([...c.techs]).toEqual(of('C').filter((id) => id !== 'mm.c2'))
-    expect(EXPLANATIONS.get(c.intro)?.explanation).toMatch(/^This round mixes all the division, fraction and percent methods you know/)
+    expect(EXPLANATIONS.get(c.intro)?.steps[0]).toMatch(/^This round mixes all the division, fraction and percent methods you know/)
     for (const m of MIXES) expect(TECHNIQUES.some((t) => t.id === m.intro)).toBe(false) // a round type, not a card (decision 38)
   })
 
   it('names Trachtenberg only for times 11 and times 12', () => {
     for (const e of EXPLANATIONS.values()) {
-      if (/Trachtenberg/.test(`${e.explanation} ${e.origin ?? ''}`)) expect(['mm.b6', 'mm.b7'], e.id).toContain(e.id)
+      if (/Trachtenberg/.test(`${e.steps.join(' ')} ${e.notes.join(' ')} ${e.origin ?? ''}`)) expect(['mm.b6', 'mm.b7'], e.id).toContain(e.id)
     }
   })
 

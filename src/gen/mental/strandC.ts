@@ -265,7 +265,7 @@ const C5: Technique = {
 
 const C6: Technique = {
   id: 'mm.c6', v: 1, strand: 'C', title: 'Dividing by 9', prereqs: ['mm.a5', 'mm.c1'],
-  when: 'Dividing a number by 9: keep a running sum of its digits, and that sum is nearly the answer.',
+  when: 'Dividing a number by 9: running sums of its digits, written side by side, are nearly the answer.',
   softTime: [7, 10, 13],
   ranges: ['3-digit numbers whose digits add to 9', '3-digit numbers whose digits add to 18', '4-digit numbers whose digits add to 9 or 18'],
   gen(r, tier) {

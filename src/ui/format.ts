@@ -78,3 +78,15 @@ export const RATING_LABEL: Record<SelfRating, string> = { got: 'Got it', close: 
 export const FAMILY_NOTE = 'A few words like this come next. Spell one right and it’s done for good; the ones you miss come back in reviews.'
 /** A typed word nothing like the spelling word asked for. */
 export const MISHEARD = 'That’s a different word from this one, so it isn’t counted. Go by the sentence and the meaning, then try again.'
+
+/** A short explanation as its sentences, to set one to a line. A stop inside backticks is part of the math. */
+export function sentences(text: string): string[] {
+  const out: string[] = []
+  let from = 0
+  for (const m of text.matchAll(/(?<=[.?]) (?=[A-Z`$(\d])/g)) {
+    if ((text.slice(0, m.index).split('`').length - 1) % 2) continue
+    out.push(text.slice(from, m.index))
+    from = m.index + 1
+  }
+  return [...out, text.slice(from)]
+}

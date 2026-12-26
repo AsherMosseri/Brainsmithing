@@ -18,6 +18,7 @@ import { copyTexts } from '../engine/copy.ts'
 import { rng } from '../engine/rng.ts'
 import { isLight, isWindDown } from '../engine/settings.ts'
 import { EXPLANATIONS } from '../gen/mental/content.ts'
+import { exampleOf } from '../gen/mental/examples.ts'
 import { byId } from '../gen/mental/index.ts'
 import type { ItemAnswer, Step } from '../gen/mental/types.ts'
 import { plain } from '../gen/dec.ts'
@@ -25,7 +26,7 @@ import { WORD_ANSWERS } from '../gen/math/alg/expr.ts'
 import { FIX_NOTES } from '../gen/math/alg/judge.ts'
 import type { MathAnswer as AlgebraAnswer } from '../gen/math/alg/types.ts'
 import { showFrac, showMixed } from '../gen/frac.ts'
-import { answerOf, cueOf, formToFix, SELF_RATINGS, stepsOf, type SelfRating } from '../subjects/items.ts'
+import { answerOf, cueOf, formToFix, SELF_RATINGS, stepsOf, type SelfRating, type Served } from '../subjects/items.ts'
 import { NOT_LEARNED, type Input } from '../sync/events.ts'
 import { mathById, skillById } from '../gen/math/index.ts'
 import { loadStories, storyParts } from '../gen/math/story.ts'
@@ -50,7 +51,7 @@ import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts
 import { likelyInput, useApp, useDerived, useNow, useSettings } from './ctx.tsx'
 import { clearOfPad } from './dock.ts'
 import { arrive, focusIsFree } from './focus.ts'
-import { blockLabel, FAMILY_NOTE, marksAloud, MISHEARD, missText, RATING_LABEL, shown, titleOf, yoursText } from './format.ts'
+import { blockLabel, FAMILY_NOTE, marksAloud, MISHEARD, missText, RATING_LABEL, sentences, shown, titleOf, yoursText } from './format.ts'
 import { HearWord } from './Hear.tsx'
 import { useHearing } from './hearing.ts'
 import { Arrow, Backspace, Miss, Right } from './icons.tsx'
@@ -661,40 +662,59 @@ function FtcExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'ex
 
 function TrickExplain({ view, onNext, onPause }: { view: Extract<View, { type: 'explain' }>; onNext: () => void; onPause: () => void }) {
   const s = useSettings()
-  const { problem, slot } = view.served
+  const { served } = view
+  const { slot } = served
   // A trick, or a math skill (its title is in the map, its explanation with its generator).
   const math = mathById.get(slot.tech)
-  const tech = math ? { title: skillById.get(slot.tech)!.title, when: math.when } : byId.get(slot.tech)!
-  const ex = math ? { explanation: math.idea, origin: undefined } : EXPLANATIONS.get(slot.tech)
+  const trick = byId.get(slot.tech)
+  const tech = math ? { title: skillById.get(slot.tech)!.title, when: math.when } : trick!
+  const ex = EXPLANATIONS.get(slot.tech)
+  // A trick's own examples need the trick; the one served could be as easy as double 15.
+  const examples: Served[] = trick && ex?.examples.length ? ex.examples.map((e) => ({ ...served, lines: undefined, problem: exampleOf(trick, e) })) : [served]
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => { arrive(heading.current) }, [])
   useKeys({ single: s.shortcuts, input: null }, (a) => {
     if (a.do === 'check' || a.do === 'reveal') onNext()
     else if (a.do === 'pause') onPause()
   })
+  const List = ex?.rules ? 'ul' : 'ol'
   return (
     <div className="screen session">
       <SessHead label={math ? blockLabel(view.block, slot.tech, MATH) : view.block === 'rebuild' ? `Refresher: ${tech.title}` : 'New trick'} onPause={onPause} />
       <div className="item">
         <h1 ref={heading} tabIndex={-1} className="page-title">{tech.title}</h1>
         <p className="lead"><MathText>{tech.when}</MathText></p>
-        {ex && <p className="explain-text"><MathText>{ex.explanation}</MathText></p>}
+        {math && <div className="explain-text lines">{sentences(math.idea).map((x) => <p key={x}><MathText>{x}</MathText></p>)}</div>}
+        {ex && <List className="how-to">{ex.steps.map((x) => <li key={x}><MathText>{x}</MathText></li>)}</List>}
+        {examples.map((e, i) => <WorkedExample key={i} served={e} label={examples.length > 1 ? `Example ${i + 1}` : 'Worked example'} />)}
+        {ex && ex.notes.length > 0 && (
+          <div className="worked">
+            <h2 className="skill">Good to know</h2>
+            <ul className="how-to notes">{ex.notes.map((x) => <li key={x}><MathText>{x}</MathText></li>)}</ul>
+          </div>
+        )}
         {ex?.origin && <p className="origin">{ex.origin}</p>}
-        <div className="worked">
-          <p className="skill">Worked example</p>
-          <p className={promptClass(problem)}><PromptText problem={problem} /></p>
-          {problem.diagram && (
-            <div className="figure">
-              {problem.answer.kind === 'spot' && markable(problem.diagram) ? <MarkView diagram={problem.diagram} mark={spotAt(problem.diagram, answerOf(problem.answer))} /> : <DiagramView diagram={problem.diagram} />}
-            </div>
-          )}
-          <StepList steps={stepsOf(view.served)} />
-          <p className="yours">Answer: {answerShown(problem.answer)}</p>
-        </div>
       </div>
       <div className="actionbar">
         <button type="button" className="primary" onClick={onNext}>Try one<Hint k="Enter" /></button>
       </div>
+    </div>
+  )
+}
+
+function WorkedExample({ served, label }: { served: Served; label: string }) {
+  const { problem } = served
+  return (
+    <div className="worked">
+      <h2 className="skill">{label}</h2>
+      <p className={promptClass(problem)}><PromptText problem={problem} /></p>
+      {problem.diagram && (
+        <div className="figure">
+          {problem.answer.kind === 'spot' && markable(problem.diagram) ? <MarkView diagram={problem.diagram} mark={spotAt(problem.diagram, answerOf(problem.answer))} /> : <DiagramView diagram={problem.diagram} />}
+        </div>
+      )}
+      <StepList steps={stepsOf(served)} />
+      <p className="yours">Answer: {answerShown(problem.answer)}</p>
     </div>
   )
 }
@@ -911,7 +931,7 @@ function BlockEnd({ run, view, busy, onNext, onPause }: {
             {alts.map((a) => (
               <button key={a.label} type="button" role="radio" aria-checked={swap === a} onClick={() => { setSwap(a); chose() }}>{a.label}</button>
             ))}
-            {swap?.intro && <p className="prose">{swap.intro}</p>}
+            {swap?.intro && <div className="prose">{swap.intro.map((x) => <p key={x}>{x}</p>)}</div>}
           </div>
         )}
       </div>

@@ -1097,3 +1097,9 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 **340. In these three, a table's columns are never narrower than their longest word, and a row of one cell goes right across.** By the rules a browser follows, a 320 px phone could split a short name to make room for a long heading, and a line between two meter readings sat in the left column with a hole beside it. The other subjects are drawn as they were. Theirs could take the first of these too, once someone has looked at each.
 
 **341. No second reader's notes were in when they were joined.** The packets are made (`scripts/lessons-blind.ts`). Nobody has seen the pages on a real phone or heard them with a real screen reader, and the browser tests were written without being run.
+
+**342. A trick's page is short steps, never one paragraph.** The learner found the page for doubling and halving hard to read on a phone: one long paragraph held doubling, halving, odd digits and the one-digit case, and the example under it was double 15. Every mental-math trick now has 2 to 4 steps with one idea each, one or two worked examples, then up to three short notes on slips and on when to leave the trick alone. `explain-lint.ts` holds the limits: 24 words to a line and 85 to a page, not counting examples.
+
+**343. A trick's examples need the trick.** They used to be a random problem from the easiest tier. Now each is named in `content/mental/*.json` with its tier, and at least one comes from a harder tier. The trick's own generator still makes it, from a seed kept beside it, so the working is the app's. `scripts/trick-examples.ts` finds the seeds, and a test fails if a generator change moves one. The problem served with the page is still drawn and logged as before; it just isn't shown.
+
+**344. A math skill's idea is set one sentence to a line.** Those were already 65 words or fewer, so the words stay and only the setting changes.
