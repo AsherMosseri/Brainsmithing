@@ -3,6 +3,7 @@
 // session. One skill is stories, with its frames in stories/.
 
 import { lateAll } from './late.ts'
+import { storySkill } from './story.ts'
 import type { MathGenerator } from './types.ts'
 
 export const S15: readonly MathGenerator[] = [
@@ -13,4 +14,10 @@ export const S15: readonly MathGenerator[] = [
   lateAll('ma.s15.05', 1, [25, 45, 60], [['what cancels', 'to a last term'], ['so many terms', 'from the sign'], ['ratio under 1', 'signs that switch', 'how many terms']]),
   lateAll('ma.s15.06', 1, [22, 35, 50], [['all of them', 'does it settle'], ['as a fraction', 'a repeating decimal', 'from the sign'], ['find the ratio', 'how much is missing', 'a bouncing ball']]),
   lateAll('ma.s15.07', 1, [20, 35, 45], [['follow the rule', 'which rule'], ['straight there, adding', 'straight there, multiplying', 'from the last two'], ['the number that stays', 'back to the start', 'find the rule']]),
+  storySkill({
+    id: 'ma.s15.08', v: 1, softTime: [35, 50, 70],
+    when: 'Telling what a situation asks for: one term, or all of them together.',
+    idea: 'First ask how it changes. If the same amount is added each time, it’s arithmetic. If it’s multiplied by the same number, it’s geometric. Then ask what’s wanted: one term, or all of them added up. Count the steps with care. The first term takes none, so term 10 is 9 steps along.',
+    kinds: [['one of them', 'add them up'], ['it multiplies'], ['how many does it take', 'back to the first']],
+  }),
 ]

@@ -16,12 +16,15 @@ import { valueOf } from '../../build.ts'
 import { falseNumbers } from '../../check/lines.ts'
 import { CHECK_S15 } from '../../check/s15.ts'
 import { CHECK_S16 } from '../../check/s16.ts'
+import { LINES_1508 } from '../../check/s15-stories.ts'
+import { reader } from '../../check/story.ts'
 import { keysFor } from '../../check/typing.ts'
 import { S15 } from '../../s15.ts'
 import { S16 } from '../../s16.ts'
 import { loadStories, storyParts } from '../../story.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
 import { falseEquations, verify, verifyPicture } from '../../verify.ts'
+import { SEQ_FRAMES } from './index.ts'
 
 vi.mock('../index.ts', async (old) => { const was = await old<typeof import('../index.ts')>(), { SEQ_MAKERS } = await import('./index.ts'); return { ...was, MAKERS: { ...was.MAKERS, ...SEQ_MAKERS } } })
 vi.mock('../../stories/index.ts', async (old) => { const was = await old<typeof import('../../stories/index.ts')>(), { SEQ_FRAMES } = await import('./index.ts'); return { ...was, FRAMES: { ...was.FRAMES, ...SEQ_FRAMES } } })
@@ -112,6 +115,42 @@ describe('sequences, complex numbers and matrices', () => {
       }
     }
     expect([...new Set(errs)].slice(0, 20)).toEqual([])
+  })
+
+  it('has stories enough for each tier, each read by one line of its own, in plain words and with sensible numbers', () => {
+    const g = S15.find((x) => x.id === 'ma.s15.08')!, all = SEQ_FRAMES[g.id], lines = reader(LINES_1508), used = new Map<string, Set<string>>()
+    expect(all.length).toBeGreaterThanOrEqual(30)
+    expect(new Set(all.map((f) => f.key)).size).toBe(all.length)
+    expect(all.filter((f) => f.extra).length).toBeGreaterThanOrEqual(5)
+    let two = 0, many = 0
+    for (const tier of TIERS) {
+      const here = all.filter((f) => f.tiers.includes(tier)), left = new Map(here.map((f) => [f.key, 40]))
+      expect(here.length).toBeGreaterThanOrEqual(15)
+      for (let seed = 50_000; left.size && seed < 80_000; seed++) {
+        const p = make(g, seed, tier), key = String(p.params.frame), k = left.get(key)
+        if (!k) continue
+        if (k === 1) left.delete(key); else left.set(key, k - 1)
+        const read = lines.matching(p.prompt), x = storyParts(p)!, v = valueOf(p)!
+        expect(read, p.prompt).toHaveLength(1)
+        used.set(read[0], (used.get(read[0]) ?? new Set()).add(key))
+        expect(x.ask, p.prompt).toMatch(/^[A-Z].*\?$/)
+        expect(x.ask.length, p.prompt).toBeLessThanOrEqual(130)
+        expect(v.q === 1n && v.p > 0n, p.prompt).toBe(true)
+        expect(p.prompt).not.toMatch(/\b(beer|wine|alcohol|bets?|gambl\w*|casino|lottery|guns?|weapon|knife|war|kill\w*|die[ds]?|dead|sick|ill|disease|medicine|drugs?|calorie\w*|diet\w*|weigh\w*|church|christmas)\b/i)
+        const wrong = new Set(g.slips!(p).filter((s) => !feq(s.value, v)).map((s) => `${s.value.p}/${s.value.q}`))
+        many++
+        if (wrong.size >= 2) two++
+        for (const t of [p.prompt, ...g.steps(p).map((s) => s.text), ...g.slips!(p).map((s) => s.note)]) {
+          expect(t, key).not.toMatch(/\b(he|she|him|her|his|hers)\b|!|—|\b(simply|obviously|easy|easily|just)\b(?! \d)/i)
+          expect(t, key).not.toMatch(/\ba \$?(8|11|18|8\d|8\d\d|8,\d+)\b/)
+          expect(t, `${key}: ${t}`).not.toMatch(/(?<![\d/.,\u00a0−] ?)(?<!\d[.,])\b1 (?!is|means|has|was|of|and|to|on|−|\+|×|÷|=|in|at|for|the)[a-z]{2,}s\b/)
+        }
+      }
+      expect([...left.keys()]).toEqual([])
+    }
+    for (const [line, keys] of used) expect([...keys], line).toHaveLength(1)
+    expect([...used.keys()].sort()).toEqual(LINES_1508.map(([w]) => w).sort())
+    expect(two / many).toBeGreaterThan(0.85)
   })
 
   it('tells stories that start no sentence with a digit', () => {

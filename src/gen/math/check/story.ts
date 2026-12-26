@@ -19,7 +19,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** "#" reads a number, ".." skips anything. */
 const pattern = (words: string) => new RegExp(words.split('..').map((x) => x.split('#').map(escape).join(NUM)).join('.*?'))
 
-const reader = (lines: readonly Line[]) => {
+export const reader = (lines: readonly Line[]) => {
   const rules = lines.map(([words, solution]) => ({ words, re: pattern(words), solution }))
   return {
     lines: rules.length,
