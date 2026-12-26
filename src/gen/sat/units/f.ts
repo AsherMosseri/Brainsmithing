@@ -32,7 +32,7 @@ export const DATA: Unit = { title: 'Ratios, data and shapes', skills: [
       number: [
         whole('share', '', (r) => {
           const { a, b } = until(r, (q) => { const a = q.int(2, 9), b = q.int(1, 9); return a !== b && gcd(a, b) === 1 ? { a, b } : null }), k = r.int(3, 12), all = (a + b) * k, [x, y, what] = r.pick([['red', 'white', 'cups of paint'], ['oak', 'pine', 'trees'], ['small', 'large', 'shirts']] as const)
-          return { scene: { text: [`${all} ${what} are ${x} or ${y}. The ratio of ${x} to ${y} is ${a} to ${b}.`] }, ask: `How many are ${x}?`, value: a * k, slips: [[b * k, `Those are the ${y} ones.`], [all * a / b, `That’s ${a}/${b} of them all. But ${b} parts isn’t the whole. It’s ${a} + ${b} parts.`], [all / a, `Cut it into ${a + b} parts, not ${a}.`], [k, 'That’s one part.']], why: `There are ${a} + ${b} = ${a + b} parts, and ${all} ÷ ${a + b} = ${k} in each. ${a} × ${k} = ${a * k}.` }
+          return { scene: { text: [`${all} ${what} are ${x} or ${y}. The ratio of ${x} to ${y} is ${a} to ${b}.`] }, ask: `How many are ${x}?`, value: a * k, slips: [[b * k, `Those are the ${y} ones.`], [all * a / b, `That’s ${a}/${b} of them all. But the whole is ${a} + ${b} parts, not ${b}.`], [all / a, `Cut it into ${a + b} parts, not ${a}.`], [k, 'That’s one part.']], why: `There are ${a} + ${b} = ${a + b} parts, and ${all} ÷ ${a + b} = ${k} in each. ${a} × ${k} = ${a * k}.` }
         }),
         whole('per-hour', '', (r) => {
           const m = r.pick([4, 5, 6, 10, 12, 15, 20]), k = r.int(3, 18), [who, does, what] = r.pick([['A printer', 'prints', 'pages'], ['A baker', 'shapes', 'rolls'], ['A machine', 'fills', 'jars']] as const), h = r.int(1, 3)
@@ -59,9 +59,9 @@ export const DATA: Unit = { title: 'Ratios, data and shapes', skills: [
 A snail goes 3 feet in 4 minutes. Someone works out how far it goes in an hour.
 ? Which line goes wrong?
 - An hour is 60 minutes. ~ It is.
-- 60 ÷ 4 = 15, so that’s 15 lots of 4 minutes. ~ It is.
+- 60 ÷ 4 = 15, so 4 minutes goes into an hour 15 times. ~ It does.
 = 15 ÷ 3 = 5, so it’s 5 feet.
-> It goes 3 feet in each of the 15 lots, so it’s 15 × 3 = 45 feet. After all, it does 3 feet in only 4 minutes.
+> It goes 3 feet each of those 15 times, so it’s 15 × 3 = 45 feet. After all, it does 3 feet in only 4 minutes.
 @wrong blue own
 A mix is 2 parts blue to 3 parts white. Someone wants 20 cups of it.
 ? Which line goes wrong?
@@ -93,7 +93,7 @@ A mix is 2 parts blue to 3 parts white. Someone wants 20 cups of it.
         whole('one-after-another', '%', (r) => {
           const { a, b, net } = until(r, (q) => { const a = q.pick([10, 20, 25, 30, 40, 50, 60]) * (q.bool() ? 1 : -1), b = q.pick([10, 20, 25, 30, 40, 50, 60]) * (q.bool() ? 1 : -1), net = (100 + a) * (100 + b) / 100 - 100; return Number.isInteger(net) && net !== 0 && Math.sign(net) === Math.sign(a + b || net) ? { a, b, net } : null })
           const say = (p: number) => `${p > 0 ? 'goes up' : 'goes down'} ${Math.abs(p)}%`, M = (p: number) => ((100 + p) / 100).toFixed(2)
-          return { scene: { text: [`A price ${say(a)}. Then it ${say(b)}.`] }, ask: `By what percent is it ${net > 0 ? 'higher' : 'lower'} than at the start?`, value: Math.abs(net), slips: [[Math.abs(a + b), 'That adds the two percents. But they aren’t of the same amount.'], [Math.abs(net) + 100, 'That counts the starting price too.'], [100 - Math.abs(net), 'That’s how much of it is left.']], why: `${M(a)} × ${M(b)} = ${((100 + net) / 100).toFixed(2)}. That’s ${Math.abs(net)}% ${net > 0 ? 'more' : 'less'} than you began with.`, look: 'Start from $100 and follow the price.' }
+          return { scene: { text: [`A price ${say(a)}. Then it ${say(b)}.`] }, ask: `By what percent is it ${net > 0 ? 'higher' : 'lower'} than at the start?`, value: Math.abs(net), slips: [[Math.abs(a + b), 'That adds the two percents. But they aren’t of the same amount.'], [Math.abs(net) + 100, 'That counts the starting price too.'], ...(net < 0 ? [[100 + net, 'That’s how much of it is left.'] as const] : [])], why: `${M(a)} × ${M(b)} = ${((100 + net) / 100).toFixed(2)}. That’s ${Math.abs(net)}% ${net > 0 ? 'more' : 'less'} than you began with.`, look: 'Start from $100 and follow the price.' }
         }),
         whole('before', '$', (r) => {
           const p = r.pick([10, 20, 25, 30, 40, 50, 60]), off = r.bool(), f = off ? 100 - p : 100 + p, { was, now } = until(r, (q) => { const was = q.int(4, 60) * 5, now = was * f / 100; return Number.isInteger(now) ? { was, now } : null })
@@ -127,7 +127,7 @@ An $80 jacket is 25% off. The next week the store puts the price back.
 In a class, 40% rode the bus last year, and 50% ride it now.
 ? Which line is wrong?
 - That’s up by 10 percentage points. ~ It is: 50 − 40.
-- For every 4 who rode in 40%, there are 5 in 50%. ~ There are, if the class is the same size.
+- For every 4 riders last year, there are 5 now. ~ There are, if the class is the same size.
 - Half the class rides now. ~ That’s what 50% says.
 = The share that rides went up by 10%.
 > From 40 to 50 is 10 out of 40, so the share grew by 25%. “Points” and “percent” aren’t the same thing.
@@ -155,7 +155,7 @@ In a class, 40% rode the bus last year, and 50% ride it now.
         whole('of-those', '%', (r) => {
           const t = r.pick(TABLES), byRow = r.bool(), i = r.int(0, 1), j = r.int(0, 1), { v, ans } = until(r, (q) => { const v = [[q.int(3, 45), q.int(3, 45)], [q.int(3, 45), q.int(3, 45)]], under = byRow ? v[i][0] + v[i][1] : v[0][j] + v[1][j], ans = v[i][j] / under * 100; return Number.isInteger(ans) ? { v, ans } : null })
           const all = v[0][0] + v[0][1] + v[1][0] + v[1][1], row = v[i][0] + v[i][1], col = v[0][j] + v[1][j], under = byRow ? row : col
-          return { scene: { text: [`Some ${t.many}, counted:`], rows: [['', ...t.cols], ...t.rows.map((x, k) => [x, String(v[k][0]), String(v[k][1])])] }, ask: byRow ? `Of ${t.ofRow[i]}, what percent ${t.isCol[j]}?` : `Of ${t.ofCol[j]}, what percent ${t.isRow[i]}?`, value: ans, slips: [[cent(v[i][j] / all * 100), `That’s out of all ${all}. The question is only about ${byRow ? t.ofRow[i] : t.ofCol[j]}.`], [cent(v[i][j] / (byRow ? col : row) * 100), `That’s out of ${byRow ? t.ofCol[j] : t.ofRow[i]}. Look at what comes after “of”.`], [v[i][j], 'That’s how many. Turn it into a percent of the group.']], why: `${byRow ? t.ofRow[i][0].toUpperCase() + t.ofRow[i].slice(1) : t.ofCol[j][0].toUpperCase() + t.ofCol[j].slice(1)} come to ${under}. ${v[i][j]} ÷ ${under} = ${num(ans / 100)}, or ${ans}%.` }
+          return { scene: { text: [`Some ${t.many}, counted:`], rows: [['', ...t.cols], ...t.rows.map((x, k) => [x, String(v[k][0]), String(v[k][1])])] }, ask: byRow ? `Of ${t.ofRow[i]}, what percent ${t.isCol[j]}?` : `Of ${t.ofCol[j]}, what percent ${t.isRow[i]}?`, value: ans, slips: [[cent(v[i][j] / all * 100), `That’s out of all ${all}. The question is only about ${byRow ? t.ofRow[i] : t.ofCol[j]}.`], [cent(v[i][j] / (byRow ? col : row) * 100), `That’s out of ${byRow ? t.ofCol[j] : t.ofRow[i]}. Look at what comes after “of”.`], [v[i][j], 'That’s how many. Turn it into a percent of the group.']], why: `Add up ${byRow ? t.ofRow[i] : t.ofCol[j]}: ${under}. ${v[i][j]} ÷ ${under} = ${num(ans / 100)}, or ${ans}%.` }
         }),
         whole('fifth-score', '', (r) => {
           const { v, m, x } = until(r, (q) => { const v = [q.int(62, 95), q.int(62, 95), q.int(62, 95), q.int(62, 95)], m = q.int(75, 90), x = 5 * m - v[0] - v[1] - v[2] - v[3]; return x >= 60 && x <= 100 && x !== m ? { v, m, x } : null })
@@ -170,7 +170,7 @@ In a class, 40% rode the bus last year, and 50% ride it now.
         ['chance', (r) => {
           const t = r.pick(TABLES), i = r.int(0, 1), j = r.int(0, 1), { v } = until(r, (q) => { const v = [[q.int(3, 30), q.int(3, 30)], [q.int(3, 30), q.int(3, 30)]], a = v[i][0] + v[i][1], b = v[0][j] + v[1][j], all = v[0][0] + v[0][1] + v[1][0] + v[1][1]; return new Set([a, b, all, v[i][1 - j]]).size === 4 && a !== b ? { v } : null })
           const row = v[i][0] + v[i][1], col = v[0][j] + v[1][j], all = v[0][0] + v[0][1] + v[1][0] + v[1][1], x = v[i][j]
-          return { scene: { text: [`Some ${t.many}, counted:`], rows: [['', ...t.cols], ...t.rows.map((s, k) => [s, String(v[k][0]), String(v[k][1])])] }, ask: `One is picked by chance out of ${t.ofRow[i]}. What’s the chance that it’s one of ${t.ofCol[j]}?`, options: [good(`${x}/${row}`), opt(`${x}/${all}`, `That’s a pick out of all ${all}. Here it’s out of ${t.ofRow[i]} only.`), opt(`${x}/${col}`, `That’s a pick out of ${t.ofCol[j]}. It’s the other way around.`), opt(`${row}/${all}`, `That’s the chance of picking one of ${t.ofRow[i]} in the first place.`)], why: `The pick is out of ${t.ofRow[i]}, so ${v[i][0]} + ${v[i][1]} = ${row} goes on the bottom. ${x} of those fit.` }
+          return { scene: { text: [`Some ${t.many}, counted:`], rows: [['', ...t.cols], ...t.rows.map((s, k) => [s, String(v[k][0]), String(v[k][1])])] }, ask: `One is picked by chance out of ${t.ofRow[i]}. What’s the chance that it’s one of ${t.ofCol[j]}?`, options: [good(`${x}/${row}`), opt(`${x}/${all}`, `That’s a pick out of all ${all}. Here it’s only out of ${t.ofRow[i]}.`), opt(`${x}/${col}`, `That’s a pick out of ${t.ofCol[j]}. It’s the other way around.`), opt(`${row}/${all}`, `That’s the chance of picking one of ${t.ofRow[i]} in the first place.`)], why: `The pick is out of ${t.ofRow[i]}, so ${v[i][0]} + ${v[i][1]} = ${row} goes on the bottom. ${x} of those fit.` }
         }],
       ],
       predict: [
@@ -239,7 +239,7 @@ For 30 houses in one town, the line of best fit is: price = 50,000 + 200 × size
         }),
         whole('bigger-copy', '', (r) => {
           const k = r.int(2, 5), solid = r.bool(), size = r.int(2, 15), to = solid ? size * k ** 3 : size * k * k
-          return { scene: { text: [solid ? `A box holds ${size} cups. A bigger box has the same shape, with each side ${k} times as long.` : `It takes ${size} ounces of paint to cover a sign. A bigger sign has the same shape, with each side ${k} times as long.`] }, ask: solid ? 'How many cups does it hold?' : 'How many ounces does it take?', value: to, slips: [[size * k, `It’s ${k} times as long, and ${k} times as wide${solid ? ', and as tall' : ''}, too.`], [solid ? size * k * k : size * k ** 3, solid ? 'That’s how an area grows. A box has a third direction.' : 'That’s how a volume grows. Paint covers a flat side.']], why: `${solid ? `${k} × ${k} × ${k} = ${k ** 3}` : `${k} × ${k} = ${k * k}`}, and ${size} × ${solid ? k ** 3 : k * k} = ${num(to)}.` }
+          return { scene: { text: [solid ? `A box holds ${size} cups. A bigger box has the same shape, with each side ${k} times as long.` : `It takes ${size} ounces of paint to cover a sign. A bigger sign has the same shape, with each side ${k} times as long.`] }, ask: solid ? 'How many cups does it hold?' : 'How many ounces does it take?', value: to, slips: [[size * k, solid ? `It’s ${k} times as long, ${k} times as wide, and ${k} times as tall.` : `It’s ${k} times as long, and ${k} times as wide too.`], [solid ? size * k * k : size * k ** 3, solid ? 'That’s how an area grows. A box has a third direction.' : 'That’s how a volume grows. Paint covers a flat side.']], why: `${solid ? `${k} × ${k} × ${k} = ${k ** 3}` : `${k} × ${k} = ${k * k}`}, and ${size} × ${solid ? k ** 3 : k * k} = ${num(to)}.` }
         }),
         whole('slice', '', (r) => {
           const deg = r.pick([30, 40, 45, 60, 72, 90, 120, 150]), all = until(r, (q) => { const a = q.int(4, 40) * 3; return Number.isInteger(a * deg / 360) ? a : null })
@@ -247,7 +247,7 @@ For 30 houses in one town, the line of best fit is: price = 50,000 + 200 × size
         }),
         whole('sin-cos', '', (r) => {
           const a = r.int(5, 85), sin = r.bool()
-          return { scene: { text: [sin ? `sin x° = cos ${a}°, and x is less than 90.` : `cos x° = sin ${a}°, and x is less than 90.`] }, ask: 'What is x?', value: 90 - a, slips: [[a, `Sine and cosine of the same angle match only at 45°.`], [180 - a, 'The two sharp angles of a right triangle add up to 90, not 180.']], why: `In a right triangle, what’s across from one sharp angle is next to the other. So the two add up to 90: ${90 - a} + ${a}.`, look: 'Draw a right triangle. How do its two sharp angles go together?' }
+          return { scene: { text: [sin ? `sin x° = cos ${a}°, and x is between 0 and 90.` : `cos x° = sin ${a}°, and x is between 0 and 90.`] }, ask: 'What is x?', value: 90 - a, slips: [[a, `Sine and cosine of the same angle match only at 45°.`], [180 - a, 'The two sharp angles of a right triangle add up to 90, not 180.']], why: `In a right triangle, what’s across from one sharp angle is next to the other. So the two add up to 90: ${90 - a} + ${a}.`, look: 'Draw a right triangle. How do its two sharp angles go together?' }
         }),
       ],
       choose: [

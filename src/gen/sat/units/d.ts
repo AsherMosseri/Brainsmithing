@@ -7,7 +7,7 @@ import { apart } from '../help.ts'
 
 /** Whole sentences that can’t take in the words after them. */
 const CLAUSES = ['the kettle whistled', 'the lights went out', 'a dog barked twice', 'rain fell all night', 'the bus was late', 'my shoes got wet', 'nobody laughed', 'the door swung open', 'the soup was cold', 'our tent fell down', 'the crowd cheered', 'the last train left'] as const
-const LEANING = ['when the bell rang', 'because the road was icy', 'after the show ended', 'although it was June'] as const
+const LEANING = ['when the bell rang', 'because the wind was strong', 'after the show ended', 'although it was June'] as const
 
 const up = (s: string): string => s[0].toUpperCase() + s.slice(1)
 
@@ -486,7 +486,7 @@ We’d saved seats for six. ____ nine people came.
 | Labs use it to check vaccines
 ? The goal: tell someone why the animal matters to people’s health. Which sentence does that?
 = Their blood shows labs whether a vaccine is clean.
-- Their blood is blue, unlike that of people or true crabs. ~ It’s striking, but it doesn’t help anyone’s health.
+- Their blood is blue, where the blood of people is red. ~ It’s striking, but it doesn’t help anyone’s health.
 - They’re closer to spiders than to the crabs they’re named for. ~ That’s about their family.
 - They have blood that clots when it meets some bacteria’s poisons. ~ Close. It stops before it says what use that is.
 > Health is the goal, so the sentence has to get as far as the vaccine.

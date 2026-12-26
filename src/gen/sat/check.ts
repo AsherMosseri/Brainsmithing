@@ -45,7 +45,7 @@ const at = (q: Printed, row: string, head: string): number => { const r = q.rows
 // ---------- words, typed a second time ----------
 
 const VERBS_IN = /\b(whistled|went|barked|fell|was late|got|laughed|swung|was cold|cheered|left)\b/g
-const JOINED = /^(When|Because|After|Although) .+, .+\.$|^[^,;]+, and .+\.$|^[^,;]+; [^,;]+\.$|^(?!When|Because|After|Although)[^,;]+\.$/
+const JOINED = /^(?:When|Because|After|Although) .+, .+\.$|^[^,;]+, and .+\.$|^[^,;]+; [^,;]+\.$|^(?!When|Because|After|Although)[^,;]+\.$/
 const TURNS = ['Even so', 'However', 'Nevertheless'], SO = ['As a result', 'Therefore', 'For this reason'], CASES = ['For example', 'For instance'], MORE = ['In addition', 'What’s more', 'Besides that']
 const LINK_FOR: readonly (readonly [RegExp, readonly string[]])[] = [
   [/violin|bread looked|hundred years old|never practiced/, TURNS], [/closed for repairs|ten minutes fast|baking powder|watered the plants/, SO],
@@ -80,7 +80,7 @@ export const CHECK_SAT: Checkers = {
   'sat.numbers/chart-gap': (q) => { const [, a, b] = said(q, /lent in (\w+) than in (\w+)/); return bar(q, MONTH[a]) - bar(q, MONTH[b]) },
   'sat.numbers/backs': (q) => {
     // Right is the one that gives each row's saving, and gives them to the right rows.
-    const who = (s: string): string => (/near|easy|kim/i.test(s) ? q.rows[1][0] : /middle|medium|leo/i.test(s) ? q.rows[2][0] : q.rows[3][0])
+    const who = (s: string): string => (/near|easy|kim/i.test(s) ? q.rows[1][0] : /between|medium|leo/i.test(s) ? q.rows[2][0] : q.rows[3][0])
     const saved = (row: string): number => { const r = q.rows.find((x) => x[0] === row)!; return N(r[1]) - N(r[2]) }, most = who(said(q, /helps (.+?) the most/)[1])
     return pick(q, (o) => { const m = /^(.+) saved (\d+) minutes, and the others saved (\d+) and (\d+)\.$/.exec(o); if (!m) return false; const rest = q.rows.slice(1).map((r) => r[0]).filter((r) => r !== who(m[1])).map(saved).sort((a, b) => a - b); return who(m[1]) === most && saved(most) === Number(m[2]) && rest.join() === `${m[3]},${m[4]}` && rest[1] < Number(m[2]) })
   },
@@ -105,7 +105,7 @@ export const CHECK_SAT: Checkers = {
   'sat.linear/straight-to-it': (q) => { const [eq, ask] = q.all.split('\n'), x = only((v) => zero(gap(eq, { x: v }))); return value(said({ ...q, all: ask }, /^What is (.+)\?$/)[1], { x }) },
   'sat.linear/never': (q) => only((k) => { const g = (x: number) => gap(q.code[0], { x, k }); return zero(g(0) - g(7)) && !zero(g(0)) }),
   'sat.linear/meaning': (q) => {
-    const [, unit, f, asked] = said(q, /for x (\w+), is (.+?)\.\nWhat does the (\d+) tell you/), p = (x: number): number => value(f, { x }), one = unit.slice(0, -1)
+    const [, unit, f, asked] = said(q, /^For x (\w+), .* costs (.+?) dollars\.\nWhat does the (\d+) tell you/), p = (x: number): number => value(f, { x }), one = unit.slice(0, -1)
     return pick(q, (o) => (o === `Each ${one} adds $${asked}` ? p(5) - p(4) === Number(asked) : /^You pay \$\d+ once/.test(o) ? p(0) === Number(asked) : /^For one/.test(o) ? p(1) === N(/\$(\d+)/.exec(o)![1]) : /^For \d+/.test(o) ? p(N(/^For (\d+)/.exec(o)![1])) === N(/\$(\d+)/.exec(o)![1]) : false))
   },
   'sat.linear/follows': (q) => {

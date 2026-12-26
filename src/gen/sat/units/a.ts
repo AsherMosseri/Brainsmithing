@@ -107,11 +107,11 @@ You worked out 2/3 and want to type it as a decimal instead.
         ['seconds-left', (r) => {
           const [q, m, name] = r.pick([[22, 35, 'A Math part'], [27, 32, 'A Reading and Writing part']] as const)
           const { d, t, s } = until(r, (x) => { const d = x.int(3, q - 6), t = x.int(5, m - 6), s = (m - t) * 60 / (q - d); return Number.isInteger(s) && s >= 45 && s <= 150 ? { d, t, s } : null })
-          return { scene: { text: [`${name} has ${q} questions and ${m} minutes. After ${t} minutes, ${d} are done.`] }, ask: 'How many seconds are there for each one that’s left?', num: count(s, 'seconds'), slips: apart(s, [[m * 60 / q, 'That’s the pace for the whole part. Start from what’s left.'], [(m - t) * 60 / q, `Only ${q - d} are left, not all ${q}.`], [(m - t) * 60, 'That’s all the time left. Share it out.']]), why: `${m - t} minutes is ${(m - t) * 60} seconds. Shared by ${q - d} questions, that’s ${s} each.` }
+          return { scene: { text: [`${name} has ${q} questions and ${m} minutes. After ${t} minutes, ${d} are done.`] }, ask: 'How many seconds are there for each one that’s left?', num: count(s, 'seconds'), slips: apart(s, [[m * 60 / q, 'That’s the pace for the whole part. Start from what’s left.'], [(m - t) * 60 / q, `Only ${q - d} are left, not all ${q}.`], [(m - t) * 60, 'That’s all the time left. Share it out.']]), why: `${m - t} minutes is ${((m - t) * 60).toLocaleString('en-US')} seconds. Shared by ${q - d} questions, that’s ${s} each.` }
         }],
         whole('guesses', 'questions', (r) => {
           const out = r.int(1, 2), left = 4 - out, right = r.int(2, 5), all = left * right
-          return { scene: { text: [`On ${all} questions, you rule out ${out === 1 ? 'one choice' : 'two choices'} of the four, and you’re right about that. Then you guess.`] }, ask: 'On average, how many of these would you get right?', value: right, slips: [[all / 4, `That’s for guessing among all four. You’re down to ${left === 3 ? 'three' : 'two'}.`], [all * out / 4, 'That’s the share of choices you ruled out.']], why: `One in ${left} guesses comes good, and ${all} ÷ ${left} = ${right}. Leave them blank and it’s none.` }
+          return { scene: { text: [`On ${all} questions, you rule out ${out === 1 ? 'one choice' : 'two choices'} of the four, and you’re right about that. Then you guess.`] }, ask: 'On average, how many of these would you get right?', value: right, slips: [[all / 4, `That’s for guessing among all four. You’re down to ${left === 3 ? 'three' : 'two'}.`], [all * out / 4, 'That’s the share of choices you ruled out.']], why: `One guess in ${left} is right on average, and ${all} ÷ ${left} = ${right}. Leave them blank and it’s none.` }
         }),
       ],
       choose: [

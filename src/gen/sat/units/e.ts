@@ -55,7 +55,7 @@ export const LINES: Unit = { title: 'Lines and curves', skills: [
         ['meaning', (r) => {
           const c = r.pick(COSTS), once = r.int(3, 9) * 10 + 5, step = r.int(4, 9) * 4, of = r.bool(), one = c.unit.replace(/s$/, '')
           return {
-            scene: { text: [`The price of ${c.what.toLowerCase()} in dollars, for x ${c.unit}, is ${once} + ${step}x.`] }, ask: `What does the ${of ? step : once} tell you?`,
+            scene: { text: [`For x ${c.unit}, ${c.what.toLowerCase()} costs ${once} + ${step}x dollars.`] }, ask: `What does the ${of ? step : once} tell you?`,
             options: of ? [good(`Each ${one} adds $${step}`), opt(`You pay $${step} once, whatever x is`, `That’s the ${once}. The ${step} is multiplied by x.`), opt(`You can’t have more than ${step} ${c.unit}`, 'Nothing in it sets a limit.'), opt(`For ${step} ${c.unit} you pay $${once}`, `Put ${step} in for x. It comes to far more.`)]
               : [good(`You pay $${once} once, whatever x is`), opt(`Each ${one} adds $${once}`, `That’s the ${step}, the number beside x.`), opt(`For one ${one} you pay $${once}`, `For one ${one}, it’s ${once} + ${step}.`), opt(`You never pay more than $${once}`, `It starts at ${once} and goes up.`)],
             why: `With x at 0, the price is $${once}. Each step of 1 in x adds $${step}.`,
@@ -229,7 +229,7 @@ Pens cost $2 and pads cost $5. Someone buys 9 things for $30.
         }),
         whole('top', '', (r) => {
           const a = r.int(2, 5), t = r.int(1, 5), top = a * t * t + r.int(1, 30), ask = r.int(0, 2), start = top - a * t * t
-          return { scene: { text: ['A rocket’s height in meters, t seconds after it leaves a platform (it’s a small one, on a small planet):'], code: [`h = −${a}(t − ${t})² + ${top}`] }, ask: ['How high does it get, in meters?', 'After how many seconds is it highest?', 'How high is the platform, in meters?'][ask], value: [top, t, start][ask], slips: ask === 0 ? [[t, 'That’s when. The question asks how high.'], [start, 'That’s the height at the start.']] : ask === 1 ? [[top, 'That’s how high. The question asks when.'], [2 * t, 'By then it’s back down to where it started.']] : [[top, 'That’s the highest it gets.'], [0, 'It starts from a platform. Put 0 in for t.'], [top - a * t, `Square the ${t} before you multiply.`]], why: `The square is 0 at t = ${t}, and that’s where h is highest: ${top}. At t = 0, it’s ${top} − ${a} × ${t * t} = ${start}.` }
+          return { scene: { text: ['A toy rocket’s height in meters, t seconds after it leaves its platform on a made-up planet:'], code: [`h = −${a}(t − ${t})² + ${top}`] }, ask: ['How high does it get, in meters?', 'After how many seconds is it highest?', 'How high is the platform, in meters?'][ask], value: [top, t, start][ask], slips: ask === 0 ? [[t, 'That’s when. The question asks how high.'], [start, 'That’s the height at the start.']] : ask === 1 ? [[top, 'That’s how high. The question asks when.'], [2 * t, 'By then it’s back down to where it started.']] : [[top, 'That’s the highest it gets.'], [0, 'It starts from a platform. Put 0 in for t.'], [top - a * t, `Square the ${t} before you multiply.`]], why: `The square is 0 at t = ${t}, and that’s where h is highest: ${top}. At t = 0, it’s ${top} − ${a} × ${t * t} = ${start}.` }
         }),
         whole('larger-root', '', (r) => {
           const { p, q } = until(r, (x) => { const p = x.int(-9, 9), q = x.int(-9, 9); return p > q && p !== 0 && q !== 0 && p !== -q ? { p, q } : null }), F = (v: number) => `(x${plus(-v)})`
@@ -303,7 +303,7 @@ Pens cost $2 and pads cost $5. Someone buys 9 things for $30.
         }),
         ['two-years', (r) => {
           const p = r.pick([10, 20, 30, 40, 50]), dir = r.bool() ? 1 : -1, start = r.int(2, 12) * 100, m = 1 + dir * p / 100, v = cent(start * m * m)
-          return { scene: { text: [`A savings club has $${num(start)}. It ${dir > 0 ? 'grows' : 'shrinks'} by ${p}% a year.`] }, ask: 'How many dollars does it have after two years?', num: count(v, '$'), slips: apart(v, [[start * (1 + dir * 2 * p / 100), `The second year’s ${p}% is taken from a new amount, not from $${num(start)}.`], [cent(start * m), 'That’s after one year.']]), why: `Times ${m.toFixed(2)}, twice: ${num(start)} × ${m.toFixed(2)} = ${num(cent(start * m))}, and ${num(cent(start * m))} × ${m.toFixed(2)} = ${num(v)}.` }
+          return { scene: { text: [`A club’s fund has $${num(start)}. It ${dir > 0 ? 'grows' : 'shrinks'} by ${p}% a year.`] }, ask: 'How many dollars does it have after two years?', num: count(v, '$'), slips: apart(v, [[start * (1 + dir * 2 * p / 100), `The second year’s ${p}% is taken from a new amount, not from $${num(start)}.`], [cent(start * m), 'That’s after one year.']]), why: `Times ${m.toFixed(2)}, twice: ${num(start)} × ${m.toFixed(2)} = ${num(cent(start * m))}, and ${num(cent(start * m))} × ${m.toFixed(2)} = ${num(v)}.` }
         }],
         whole('read-off', '%', (r) => {
           const p = r.pick([3, 4, 6, 8, 12, 15, 24, 35]), up = r.bool(), start = r.int(2, 30) * 50, m = up ? 1 + p / 100 : 1 - p / 100

@@ -7,7 +7,7 @@ import type { Diagram } from '../../../diagram/types.ts'
 
 /** Two ways to do a thing, tried by three groups, in minutes. */
 const TRIALS = [
-  { thing: 'to get to school', old: 'Bus', fresh: 'Bike', groups: ['Near', 'Middle', 'Far'], who: (g: string) => ({ Near: 'students who live near', Middle: 'students in the middle', Far: 'students who live far off' })[g]! },
+  { thing: 'to get to school', old: 'Bus', fresh: 'Bike', groups: ['Near', 'Middle', 'Far'], who: (g: string) => ({ Near: 'students who live near', Middle: 'students who live in between', Far: 'students who live far off' })[g]! },
   { thing: 'to fold 50 boxes', old: 'By hand', fresh: 'With a jig', groups: ['Kim', 'Leo', 'Ana'], who: (g: string) => g },
   { thing: 'to solve a puzzle', old: 'Alone', fresh: 'In pairs', groups: ['Easy', 'Medium', 'Hard'], who: (g: string) => ({ Easy: 'people with an easy puzzle', Medium: 'people with a medium one', Hard: 'people with a hard one' })[g]! },
 ] as const
@@ -67,7 +67,7 @@ A historian claims that the Pony Express failed as a business.
 @sure on-topic own
 ? If a finding is true and it’s on the topic, then it supports the claim.
 = false
-> “Shade is cool” is true and it’s about trees. It says nothing about how far people walk.
+> “Trees give shade” is true. It’s about trees, and it still doesn’t back the claim that people walk farther under them.
 @sure either-way own
 ? If you’d have seen the same thing even with the claim being false, then seeing it doesn’t support the claim.
 = true
