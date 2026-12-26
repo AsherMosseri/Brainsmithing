@@ -7,7 +7,7 @@ export const TOGETHER: Unit = {
   skills: [
     skill({
       id: 'hear.es.slide', title: 'Los otros, un amigo',
-      idea: 'Spanish doesn’t stop between words.\nWhen a word ends in a consonant and the next starts with a vowel, the consonant slides over. ‹Los otros› sounds like “lo-so-tros,” and ‹un amigo› like “u-na-mi-go.”\nSo a word you know can seem to start with the wrong letter. Give that first sound back to the word before.',
+      idea: 'Spanish doesn’t stop between words. When a word ends in a consonant and the next starts with a vowel, the consonant slides over. ‹Los otros› sounds like “lo-so-tros,” and ‹un amigo› like “u-na-mi-go.” So a word you know can seem to start with the wrong letter. Give that first sound back to the word before.',
       hint: 'If a word seems new, give its first sound back to the word before it.',
       examples: ['Los amigos de Ana llegan hoy. = Ana’s friends get here today.', 'Un árbol se cayó en el patio. = A tree fell down in the yard.'],
       lines: `
@@ -35,9 +35,9 @@ export const TOGETHER: Unit = {
     }),
     skill({
       id: 'hear.es.same-vowel', title: 'Va a ir, la abuela',
-      idea: 'When a word ends in the vowel that starts the next one, the two become one, a little longer. ‹La abuela› sounds like “labuela.”\nA whole word can hide that way. ‹Va a ir› sounds like “va ir,” and the ‹a› is still there.\nIf a sentence needs an ‹a› and you didn’t hear one, it’s probably inside its neighbor.',
+      idea: 'When a word ends in the vowel that starts the next one, the two become one, a little longer. ‹La abuela› sounds like “labuela.” A whole word can hide that way. ‹Va a ir› sounds like “va ir,” and the ‹a› is still there. If a sentence needs an ‹a› and you didn’t hear one, it’s probably inside its neighbor.',
       hint: 'Look for a small ‹a› hiding between two other vowels.',
-      examples: ['Va a haber mucha gente. = There are going to be a lot of people.', 'La amiga de Leo es de Chile. = Leo’s friend is from Chile.'],
+      examples: ['Va a haber lluvia el lunes. = There’s going to be rain on Monday.', 'La amiga de Leo es de Chile. = Leo’s friend is from Chile.'],
       lines: `
         Mi mamá «va a hacer» sopa. = My mom is going to make soup. # Three a’s in a row, ‹va a ha-›, and you hear one long one.
         w Mi mamá iba a hacer sopa. | Mi mamá va a cenar sopa.
@@ -62,7 +62,7 @@ export const TOGETHER: Unit = {
     }),
     skill({
       id: 'hear.es.glide', title: 'Lo he hablado, me imagino',
-      idea: 'Two different vowels that meet glide into one beat. ‹Me imagino› sounds like “meimagino,” and ‹lo hice› like “loice.”\nAn h is never heard, so it won’t warn you.\nThe small word before the verb is the one that gets lost. Say the verb to yourself, then ask what stood in front of it.',
+      idea: 'Two different vowels that meet glide into one beat. ‹Me imagino› sounds like “meimagino,” and ‹lo hice› like “loice.” An h is never heard, so it won’t warn you. The small word before the verb is the one that gets lost. Say the verb to yourself, then ask what stood in front of it.',
       hint: 'Find the verb, then ask what small word is stuck to its front.',
       examples: ['Te invito a mi casa. = I’m inviting you to my house.', 'No he oído nada. = I haven’t heard anything.'],
       lines: `
@@ -90,7 +90,7 @@ export const TOGETHER: Unit = {
     }),
     skill({
       id: 'hear.es.al-del', title: 'El, al, del',
-      idea: '‹A› and ‹el› make ‹al›. ‹De› and ‹el› make ‹del›.\nThe three differ by one sound at the front, and nobody leans on it. But ‹del vecino› is the neighbor’s, and ‹al vecino› is to the neighbor.\nListen for the very start: a vowel, or a soft d. With a woman or a thing that takes ‹la›, both words stay whole: ‹a la›, ‹de la›.',
+      idea: '‹A› and ‹el› make ‹al›. ‹De› and ‹el› make ‹del›. They differ by one sound at the front. But ‹del vecino› is the neighbor’s, and ‹al vecino› is to the neighbor. Listen for the very start: a vowel, or a soft d. With ‹la›, both words stay whole: ‹a la›, ‹de la›.',
       hint: 'Listen to the first sound: a soft d says from or of, and a plain ‹al› says to.',
       examples: ['Le escribo al profesor. = I’m writing to the teacher.', 'Es la oficina del profesor. = It’s the teacher’s office.'],
       lines: `
@@ -119,7 +119,7 @@ export const TOGETHER: Unit = {
     }),
     skill({
       id: 'hear.es.chunks', title: '¿Qué vas a hacer?',
-      idea: 'Some strings of words come up so often that people say them as one. ‹¿Qué vas a hacer?› is nearly “kevasaser.”\nYou won’t catch these a word at a time, and you don’t have to. Learn how the whole string sounds, with what it means.\n‹A ver si› is “let’s see if.” ‹A lo mejor› is “maybe.”',
+      idea: 'Some strings of words come up so often that people say them as one. ‹¿Qué vas a hacer?› is nearly “kevasaser.” You won’t catch these a word at a time, and you don’t have to. Learn how the whole string sounds, with what it means. ‹A ver si› is “let’s see if.” ‹A lo mejor› is “maybe.”',
       hint: 'Take the string as one word with one meaning.',
       examples: ['¿Qué te pasa? = What’s wrong?', 'No me di cuenta. = I didn’t notice.'],
       lines: `

@@ -7,9 +7,9 @@ export const ENDINGS: Unit = {
   skills: [
     skill({
       id: 'hear.es.weight', title: 'Hablo or habló',
-      idea: 'Here only the weight moves.\n‹Hablo›, with the weight on HA, is I speak. ‹Habló›, with the weight on the end, is he or she spoke.\nThere’s no new sound to listen for. Ask which part is stronger and a little longer: the middle, or the very end.\nType the accent when the end is strong.',
+      idea: 'Here only the weight moves. ‹Hablo›, with the weight on HA, is I speak. ‹Habló›, with the weight on the end, is he or she spoke. There’s no new sound to listen for. Ask which part is stronger and a little longer: the middle, or the very end. Type the accent when the end is strong.',
       hint: 'Which part of the verb is stronger, the middle or the end?',
-      examples: ['Camino a la escuela. = I walk to school.', 'Caminó a la escuela. = He or she walked to school.'],
+      examples: ['Viajo en tren. = I travel by train.', 'Viajó en tren. = He or she traveled by train.'],
       lines: `
         «Trabajo» en una panadería. = I work at a bakery. # tra-BA-jo: the weight is in the middle, so it’s I, and now.
         w Trabajó en una panadería. | Trabaja en una panadería.
@@ -38,7 +38,7 @@ export const ENDINGS: Unit = {
     }),
     skill({
       id: 'hear.es.aba-ara', title: 'Hablaba or hablará',
-      idea: '‹-aba› is used to, or was doing. The b is soft, and the end is weak: ha-BLA-ba.\n‹-ará› is will. The end is the strongest part: ha-bla-RÁ.\nWith other verbs it’s ‹comía› and ‹comerá›. The rule holds: a strong last beat means it hasn’t happened yet.',
+      idea: '‹-aba› is used to, or was doing. The b is soft, and the end is weak: ha-BLA-ba. ‹-ará› is will. The end is the strongest part: ha-bla-RÁ. With other verbs it’s ‹comía› and ‹comerá›. The rule holds: a strong last beat means it hasn’t happened yet.',
       hint: 'If the last beat is the strong one, it hasn’t happened yet.',
       examples: ['Antes tomaba el autobús. = I used to take the bus.', 'Mañana tomará el autobús. = Tomorrow he or she will take the bus.'],
       lines: `
@@ -69,7 +69,7 @@ export const ENDINGS: Unit = {
     }),
     skill({
       id: 'hear.es.hable', title: 'Hable or hablé',
-      idea: '‹Hablé›, strong at the end, is I spoke.\n‹Hable›, strong in the middle, is a polite “speak,” said to ‹usted›. It’s also what follows ‹quiero que›: I want someone to speak.\nSo listen for the weight, and then for what stands in front. A ‹que› just before it is a good clue.',
+      idea: '‹Hablé›, strong at the end, is I spoke. ‹Hable›, strong in the middle, is a polite “speak,” said to ‹usted›. It’s also what follows ‹quiero que›: I want someone to speak. So listen for the weight, and then for what stands in front. A ‹que› just before it is a good clue.',
       hint: 'Strong at the end is I did it. Strong in the middle asks for it.',
       examples: ['Tome asiento, por favor. = Have a seat, please.', 'Tomé un taxi. = I took a taxi.'],
       lines: `
@@ -91,7 +91,7 @@ export const ENDINGS: Unit = {
         «Doble» a la derecha en la gasolinera. = Turn right at the gas station. # DO-ble, on the way somewhere.
         w Doblé a la derecha en la gasolinera. | Dobló a la derecha en la gasolinera.
         No «deje» nada en el asiento. = Don’t leave anything on the seat. # DE-je. With ‹no› in front, it says not to.
-        w No dejé nada en el asiento. | No dejen nada en el asiento.
+        w No dejé nada en el asiento. | No dejes nada en el asiento.
         m I didn’t leave anything on the seat. | They left nothing on the seat. | I don’t see anything on the seat.
         «Cerré» la ventana por el frío. = I closed the window because of the cold. # ce-RRÉ.
         w Cierre la ventana por el frío. | Cerró la ventana por el frío.
@@ -99,7 +99,7 @@ export const ENDINGS: Unit = {
     }),
     skill({
       id: 'hear.es.who', title: 'Come, comes, comen',
-      idea: 'Spanish leaves out who, because the end of the verb says it. Nothing: he or she. An s: you. An n: they, or all of you. ‹-mos›: we.\nThose last letters are quiet, and before a vowel they slide away: ‹comen arroz› is “come-narroz.”\nSo listen to the seam between the verb and the next word.',
+      idea: 'Spanish leaves out who, because the end of the verb says it. Nothing: he or she. An s: you. An n: they, or all of you. ‹-mos›: we. Those last letters are quiet, and before a vowel they slide away: ‹comen arroz› is “come-narroz.” So listen to the seam between the verb and the next word.',
       hint: 'Listen to the seam after the verb: nothing, an s or an n?',
       examples: ['Bebe agua. = He or she drinks water.', 'Beben agua. = They drink water.'],
       lines: `
@@ -124,15 +124,15 @@ export const ENDINGS: Unit = {
         m He or she writes very fast. | They write very fast. | Write very fast.
         «Estudian» inglés por la noche. = They study English at night. # “Estudia-ninglés.”
         w Estudia inglés por la noche. | Estudias inglés por la noche.
-        No «saben» nada de esto. = They don’t know anything about this. # Two n’s meet in ‹saben nada›, so it’s one long n.
-        w No sabe nada de esto. | No sabes nada de esto.
-        m He or she doesn’t know anything about this. | You don’t know anything about this. | They didn’t say anything about this.`,
+        No «saben» a quién llamar. = They don’t know who to call. # “Sabe-na-quién.” The n lands on the ‹a›.
+        w No sabe a quién llamar. | No sabes a quién llamar.
+        m He or she doesn’t know who to call. | You don’t know who to call. | They know who to call.`,
     }),
     skill({
       id: 'hear.es.two-pasts', title: 'Comía or comió',
-      idea: '‹-ía› is two beats, ee-a, and the first is strong. It sets a scene, or tells what used to be.\n‹-ió› is one beat, with a strong o. It’s done, and the story moves on.\n‹Dormía› was sleeping. ‹Durmió› slept.\nCount the beats after the last consonant: two, or one.',
+      idea: '‹-ía› is two beats, ee-a, and the first is strong. It sets a scene, or tells what used to be. ‹-ió› is one beat, with a strong o. It’s done, and the story moves on. ‹Dormía› was sleeping. ‹Durmió› slept. Count the beats after the last consonant: two, or one.',
       hint: 'Count the beats at the end: two for ‹-ía›, one for ‹-ió›.',
-      examples: ['Leía en la cama. = I was reading in bed.', 'Leyó el mensaje. = He or she read the message.'],
+      examples: ['Leía en la cama. = I was reading in bed.', 'Leyó la carta en voz alta. = He or she read the letter out loud.'],
       lines: `
         El bebé «dormía» tranquilo. = The baby was sleeping peacefully. # dor-MÍ-a: three beats, and the scene goes on.
         w El bebé durmió tranquilo. | El bebé duerme tranquilo.
@@ -161,7 +161,7 @@ export const ENDINGS: Unit = {
     }),
     skill({
       id: 'hear.es.will-would', title: 'Comeré or comería',
-      idea: '‹-ré› is one strong beat at the end: I will. ‹-ría› is two: I would.\nBoth are stuck on the whole verb, so you hear an r before them: ‹come-r-ía›. ‹Comía›, with no r, is I used to eat.\nAn if or a but nearby often goes with would: ‹iría, pero no puedo›.',
+      idea: '‹-ré› is one strong beat at the end: I will. ‹-ría› is two: I would. Both are stuck on the whole verb, so you hear an r before them: ‹come-r-ía›. ‹Comía›, with no r, is I used to eat. An if or a but nearby often goes with would: ‹iría, pero no puedo›.',
       hint: 'After the r, count: one strong beat is will, and two are would.',
       examples: ['Te ayudaré mañana. = I’ll help you tomorrow.', 'Te ayudaría, pero no puedo. = I’d help you, but I can’t.'],
       lines: `
@@ -183,9 +183,9 @@ export const ENDINGS: Unit = {
         w Compraríamos los boletos en la entrada. | Compramos los boletos en la entrada.
         Me «gustaría» ver ese museo. = I’d like to see that museum. # gus-ta-RÍ-a.
         w Me gustará ver ese museo. | Me gustaba ver ese museo.
-        ¿Qué «harías» tú? = What would you do? # ‹Harías›, would do. ‹Hacías›, with an s sound in the middle, is were doing.
-        w ¿Qué harás tú? | ¿Qué hacías tú?
-        m What will you do? | What were you doing? | What did you do?
+        ¿Qué «harías» con mil dólares? = What would you do with a thousand dollars? # ‹Harías›, would do. ‹Hacías›, with an s sound in the middle, is were doing.
+        w ¿Qué harás con mil dólares? | ¿Qué hacías con mil dólares?
+        m What will you do with a thousand dollars? | What did you do with a thousand dollars? | What were you doing with a thousand dollars?
         Nos «llamará» al llegar. = He or she will call us on arriving. # lla-ma-RÁ.
         w Nos llamaría al llegar. | Nos llamaba al llegar.
         m He or she would call us on arriving. | He or she used to call us on arriving. | We’ll call when we arrive.`,

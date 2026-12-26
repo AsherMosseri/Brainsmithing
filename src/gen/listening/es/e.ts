@@ -7,7 +7,7 @@ export const SENTENCES: Unit = {
   skills: [
     skill({
       id: 'hear.es.questions', title: 'Which question was it?',
-      idea: 'The first word tells you what kind of answer to have ready. ‹¿Quién?› wants a person, and ‹¿cuándo?› a time.\n‹¿Cuándo?› and ‹¿cuánto?› differ by one sound: when, and how much.\nA small word can stand first and change it: ‹¿de quién?› is whose, and ‹¿con quién?› is who with.\nWith no such word, it’s a yes or a no.',
+      idea: 'The first word tells you what kind of answer to have ready. ‹¿Quién?› wants a person, and ‹¿cuándo?› a time. ‹¿Cuándo?› and ‹¿cuánto?› differ by one sound: when, and how much. A small word can stand first and change it: ‹¿de quién?› is whose, and ‹¿con quién?› is who with. With no such word, it’s a yes or a no.',
       hint: 'Hold on to the very first word. It says what’s wanted.',
       examples: ['¿Adónde vas? = Where are you going?', '¿De dónde vienes? = Where are you coming from?'],
       lines: `
@@ -38,7 +38,7 @@ export const SENTENCES: Unit = {
     }),
     skill({
       id: 'hear.es.not-yet', title: 'Ya no, todavía no',
-      idea: 'One short word can turn a sentence around.\n‹Ya› is already. ‹Ya no› is not anymore. ‹Todavía› is still. ‹Todavía no› is not yet.\n‹Casi me caigo› means you didn’t fall. ‹Apenas› means only just.\nThey come early, before the verb, so they’re over before you’re ready. Catch the first two beats.',
+      idea: 'One short word can turn a sentence around. ‹Ya› is already. ‹Ya no› is not anymore. ‹Todavía› is still. ‹Todavía no› is not yet. ‹Casi me caigo› means you didn’t fall. ‹Apenas› means only just. They come early, before the verb, so they’re over before you’re ready. Catch the first two beats.',
       hint: 'Catch the little words before the verb. Did it happen, or not?',
       examples: ['Ya no tengo hambre. = I’m not hungry anymore.', 'Todavía no es hora. = It isn’t time yet.'],
       lines: `
@@ -59,8 +59,8 @@ export const SENTENCES: Unit = {
         «Tampoco» me gusta el café. = I don’t like coffee either. # ‹Tampoco› is ‹también› turned to no.
         w También me gusta el café. | Tampoco me gusta el té.
         m I like coffee too. | I like coffee a little. | I like coffee, but not much.
-        «Nunca» he visto la nieve. = I’ve never seen snow. # ‹Nunca› at the front needs no other ‹no›.
-        w Nunca ha visto la nieve. | Nunca he tocado la nieve.
+        «Nunca» he visto un oso. = I’ve never seen a bear. # ‹Nunca› at the front needs no other ‹no›.
+        w Nunca ha visto un oso. | Nunca he oído un oso.
         «Ya casi» terminamos. = We’re almost done. # ‹Ya casi›, nearly there: not done yet.
         w Ya terminamos. | Ya casi terminan.
         m We’re finally done. | We’ve barely started. | We’ll never finish.
@@ -70,7 +70,7 @@ export const SENTENCES: Unit = {
     }),
     skill({
       id: 'hear.es.halves', title: 'Two halves and a hinge',
-      idea: 'A long sentence is mostly two short ones with a hinge between them: ‹porque›, ‹pero›, ‹así que›, ‹aunque›, ‹si›, ‹cuando›.\nThe hinge says how the halves fit. After ‹pero› comes a surprise, and after ‹así que› what came of it.\nLet the first half go by, catch the hinge, and the second half is easier to guess.',
+      idea: 'A long sentence is mostly two short ones with a hinge between them: ‹porque›, ‹pero›, ‹así que›, ‹aunque›, ‹si›, ‹cuando›. The hinge says how the halves fit. After ‹pero› comes a surprise, and after ‹así que› what came of it. Let the first half go by, catch the hinge, and the second half is easier to guess.',
       hint: 'Find the word in the middle that joins the two halves.',
       examples: ['Es caro, pero dura mucho. = It’s expensive, but it lasts a long time.', 'Si llueve, nos quedamos. = If it rains, we’ll stay.'],
       lines: `
@@ -101,7 +101,7 @@ export const SENTENCES: Unit = {
     }),
     skill({
       id: 'hear.es.requests', title: 'Someone asks you to',
-      idea: 'Few people say “I request that you.” They ask: ‹¿me pasas…?›, ‹¿me ayudas…?›. Or they use a short command: ‹baja›, ‹dile›, ‹quédate›.\nThe small word says who it’s for. ‹¿Me ayudas?› is help me, and ‹¿te ayudo?› is an offer.\nCatch the verb first, since that’s the job. Then ask who does it for whom.',
+      idea: 'Few people say “I request that you.” They ask: ‹¿me pasas…?›, ‹¿me ayudas…?›. Or they use a short command: ‹baja›, ‹dile›, ‹quédate›. The small word says who it’s for. ‹¿Me ayudas?› is help me, and ‹¿te ayudo?› is an offer. Catch the verb first, since that’s the job. Then ask who does it for whom.',
       hint: 'What’s the job, and who does it for whom?',
       examples: ['¿Me abres la puerta? = Will you open the door for me?', 'Dime la verdad. = Tell me the truth.'],
       lines: `

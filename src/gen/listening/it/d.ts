@@ -7,7 +7,7 @@ export const TALKS: Unit = {
   skills: [
     skill({
       id: 'hear.it.sentences', title: 'A whole sentence',
-      idea: 'Nothing new here, only longer.\nCatch the verb first: it says who and when. Then hang the rest on it.\nMuch of it is Spanish with another ending, so let that work for you: ‹perché piove›, ‹porque llueve›.\nIf a piece goes by, write what you have and play it again. The second time you’ll know where the hole is.',
+      idea: 'Nothing new here, only longer. Catch the verb first: it says who and when. Then hang the rest on it. Much of it is Spanish with another ending, so let that work for you: ‹perché piove›, ‹porque llueve›. If a piece goes by, write what you have and play it again. The second time you’ll know where the hole is.',
       hint: 'Catch the verb, then fill in on either side of it.',
       examples: ['Oggi non lavoro. = I’m not working today.', 'Fa freddo, chiudi la porta. = It’s cold. Close the door.'],
       lines: `
@@ -38,7 +38,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.it.questions', title: 'Which question was it?',
-      idea: '‹Chi› is who, with a k. ‹Che› and ‹cosa› are what. ‹Dove› is where, and ‹quando› when.\nTwo can fool you after Spanish. ‹Come› is how, and not eats. ‹Perché› is both why and because.\nA yes-or-no question has the same words as a statement. Only the voice goes up at the end.',
+      idea: '‹Chi› is who, with a k. ‹Che› and ‹cosa› are what. ‹Dove› is where, and ‹quando› when. Two can fool you after Spanish. ‹Come› is how, and not eats. ‹Perché› is both why and because. A yes-or-no question has the same words as a statement. Only the voice goes up at the end.',
       hint: 'The first word says what’s wanted.',
       examples: ['Come stai? = How are you?', 'Quando torni? = When are you coming back?'],
       lines: `
@@ -68,7 +68,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.it.message', title: 'A message',
-      idea: 'A message says who it is, ‹sono Marta›, then what’s happened, then what you should do.\nThe first time, listen only for what’s happened. ‹Non posso›, I can’t, and ‹purtroppo›, unfortunately, tell you it’s coming.\nGo back for the names and the times.\nThe things to do are short verbs: ‹chiama›, ‹porta›, ‹metti›.',
+      idea: 'A message says who it is, ‹sono Marta›, then what’s happened, then what you should do. The first time, listen only for what’s happened. ‹Non posso›, I can’t, and ‹purtroppo›, unfortunately, tell you it’s coming. Go back for the names and the times. The things to do are short verbs: ‹chiama›, ‹porta›, ‹metti›.',
       hint: 'First time through: what’s happened? Leave the rest for the second.',
       examples: ['Sono in ritardo, scusa. = I’m late, sorry.', 'Chiamami dopo cena. = Call me after dinner.'],
       lines: `
@@ -87,9 +87,9 @@ export const TALKS: Unit = {
         Andate voi. Il film comincia alle nove.
         Ho già comprato il mio biglietto: lo può usare Paolo, se vuole.
         Ci sentiamo domani. Buona serata!
-        ? Why did Marta call? | To say she isn’t coming | To invite everyone to a movie | To ask what time the movie starts | To say the movie is sold out # ‹Stasera non posso venire al cinema.›
-        ? What’s the reason? | A sick brother | A lot of homework | No ticket | A movie she has seen already # ‹Mio fratello sta male e resto con lui.›
-        ? What about Marta’s ticket? | Paolo can have it | She wants to sell it | She never bought one | It’s good for tomorrow too # ‹Lo può usare Paolo, se vuole.›
+        ? Why did Marta call? | To say Marta isn’t coming | To invite everyone to a movie | To ask what time the movie starts | To say the movie is sold out # ‹Stasera non posso venire al cinema.›
+        ? What’s the reason? | A sick brother | A lot of homework | No ticket | A movie Marta has seen already # ‹Mio fratello sta male e resto con lui.›
+        ? What about Marta’s ticket? | Paolo can have it | Marta wants to sell it | Marta never bought one | It’s good for tomorrow too # ‹Lo può usare Paolo, se vuole.›
 
         @ A voicemail
         Buongiorno, chiamo dal ristorante Da Nino.
@@ -114,7 +114,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.it.out', title: 'Out and about',
-      idea: 'A loudspeaker says who it’s for, what’s changed, and the new number.\nAt a station, listen for ‹binario›, the track, and ‹in ritardo›, late. The new one often comes with ‹e non›: ‹dal cinque, e non dal tre›.\nDirections are verbs and landmarks: ‹gira a destra›, ‹sempre dritto›, ‹fino alla chiesa›.',
+      idea: 'A loudspeaker says who it’s for, what’s changed, and the new number. At a station, listen for ‹binario›, the track, and ‹in ritardo›, late. The new one often comes with ‹e non›: ‹dal cinque, e non dal tre›. Directions are verbs and landmarks: ‹gira a destra›, ‹sempre dritto›, ‹fino alla chiesa›.',
       hint: 'What’s changed? Listen for ‹e non›, and take the other one.',
       examples: ['Sempre dritto, poi a sinistra. = Straight ahead, then left.', 'Il treno è in orario. = The train is on time.'],
       lines: `
@@ -159,7 +159,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.it.story', title: 'A little story',
-      idea: 'What happened comes in two pieces: ‹ho perso›, I lost; ‹ha detto›, he or she said. Catch the ‹-ato›, ‹-uto› or ‹-so› at the end.\nThe words that move it along: ‹allora›, so; ‹poi›, then; ‹alla fine›, in the end.\nLeave the words you don’t know. If you have who, and what went wrong, you have the story.',
+      idea: 'What happened comes in two pieces: ‹ho perso›, I lost; ‹ha detto›, he or she said. Catch the ‹-ato›, ‹-uto› or ‹-so› at the end. The words that move it along: ‹allora›, so; ‹poi›, then; ‹alla fine›, in the end. Leave the words you don’t know. If you have who, and what went wrong, you have the story.',
       hint: 'Who, and what went wrong? Leave the rest.',
       examples: ['Poi è arrivato mio zio. = Then my uncle got there.', 'Alla fine abbiamo riso. = In the end we laughed.'],
       lines: `

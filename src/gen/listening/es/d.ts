@@ -7,7 +7,7 @@ export const NUMBERS: Unit = {
   skills: [
     skill({
       id: 'hear.es.numbers', title: 'Sesenta or setenta',
-      idea: 'A few numbers are easy to mix up. ‹Sesenta›, with two s sounds, is 60. ‹Setenta›, with a t, is 70. ‹Dos› and ‹doce›, ‹tres› and ‹trece› differ at the end.\nIn ‹sesenta y dos› the ten comes first, and the one after the ‹y›.\nWrite the ten down as you hear it, then add the rest. Digits are fine.',
+      idea: 'A few numbers are easy to mix up. ‹Sesenta›, with two s sounds, is 60. ‹Setenta›, with a t, is 70. ‹Dos› and ‹doce›, ‹tres› and ‹trece› differ at the end. In ‹sesenta y dos› the ten comes first, and the one after the ‹y›. Write the ten down as you hear it, then add the rest. Digits are fine.',
       hint: 'Get the ten first. Then listen for what comes after the ‹y›.',
       examples: ['Tengo cuarenta y seis fotos. = I have 46 photos.', 'Hay catorce sillas. = There are 14 chairs.'],
       lines: `
@@ -37,7 +37,7 @@ export const NUMBERS: Unit = {
     }),
     skill({
       id: 'hear.es.prices', title: 'How much is it?',
-      idea: 'In a price, ‹con› joins the coins to the bills: ‹cuarenta con cincuenta› is 40.50.\nThe word ‹pesos› is often left out, so a bare number is a price.\n‹Mil› is a thousand, and hundreds are one word: ‹setecientos›.\nPrices come fast, but sellers are used to saying them twice.',
+      idea: 'In a price, ‹con› joins the coins to the bills: ‹cuarenta con cincuenta› is 40.50. The word ‹pesos› is often left out, so a bare number is a price. ‹Mil› is a thousand, and hundreds are one word: ‹setecientos›. Prices come fast, but sellers are used to saying them twice.',
       hint: 'Listen for ‹con›: what comes after it is the coins.',
       examples: ['Son treinta con cincuenta. = That’s 30.50.', 'Cuesta mil pesos. = It costs 1,000 pesos.'],
       lines: `
@@ -67,7 +67,7 @@ export const NUMBERS: Unit = {
     }),
     skill({
       id: 'hear.es.times', title: 'What time?',
-      idea: 'After the hour, ‹y› adds minutes: ‹las seis y diez›. ‹Y cuarto› is 15, and ‹y media› is 30.\nBefore the hour there are two ways. ‹Las siete menos cuarto› takes away. ‹Un cuarto para las siete›, common in Latin America, is a quarter to seven. Both are 6:45.\n‹La una› is the only hour with ‹la›.',
+      idea: 'After the hour, ‹y› adds minutes: ‹las seis y diez›. ‹Y cuarto› is 15, and ‹y media› is 30. Before the hour there are two ways. ‹Las siete menos cuarto› takes away. ‹Un cuarto para las siete›, common in Latin America, is a quarter to seven. Both are 6:45. ‹La una› is the only hour with ‹la›.',
       hint: 'Catch the hour, then whether it’s ‹y›, ‹menos› or ‹para›.',
       examples: ['Son las tres y media. = It’s 3:30.', 'Falta un cuarto para las tres. = It’s 2:45.'],
       lines: `
@@ -99,7 +99,7 @@ export const NUMBERS: Unit = {
     }),
     skill({
       id: 'hear.es.dates', title: 'What day?',
-      idea: 'A date is ‹el›, the number, ‹de› and the month: ‹el cinco de marzo›. The day comes before the month, even in digits: 5/3 is March 5.\nThe first is ‹el primero›.\n‹Junio› and ‹julio› are one letter apart, June with an n. ‹Martes› and ‹miércoles› both start with m, but only one has three beats.',
+      idea: 'A date is ‹el›, the number, ‹de› and the month: ‹el cinco de marzo›. The day comes before the month, even in digits: 5/3 is March 5. The first is ‹el primero›. ‹Junio› and ‹julio› are one letter apart, June with an n. ‹Martes› and ‹miércoles› both start with m, but only one has three beats.',
       hint: 'Number first, then the month. Listen for an n or an l in ‹junio› and ‹julio›.',
       examples: ['Hoy es jueves. = Today is Thursday.', 'Nos vemos el diez de abril. = See you on April 10.'],
       lines: `
@@ -129,7 +129,7 @@ export const NUMBERS: Unit = {
     }),
     skill({
       id: 'hear.es.phone', title: 'A phone number',
-      idea: 'A phone number comes in groups, with a small stop after each. Hold one group, write it, and take the next.\nSome people say it digit by digit: ‹dos, tres›. Others say it in pairs: ‹veintitrés›. Both are 23.\nWrite digits. Dashes and spaces don’t matter. ‹Cero› is zero.',
+      idea: 'A phone number comes in groups, with a small stop after each. Hold one group, write it, and take the next. Some people say it digit by digit: ‹dos, tres›. Others say it in pairs: ‹veintitrés›. Both are 23. Write digits. Dashes and spaces don’t matter. ‹Cero› is zero.',
       hint: 'Write each group in its pause, and don’t look back until the end.',
       examples: ['Es el cinco cinco cinco, cero uno, doce. = It’s 555-0112.', 'La clave es siete, cero, tres. = The code is 703.'],
       lines: `

@@ -75,7 +75,8 @@ function endingOff(a: string, b: string): boolean {
   const x = bare(a), y = bare(b)
   let same = 0
   while (same < x.length && x[same] === y[same]) same++
-  return same >= 2 && same >= Math.max(x.length, y.length) - 5 && same * 2 >= Math.min(x.length, y.length) - 1
+  const rest = [x.length - same, y.length - same]
+  return same >= 2 && Math.max(...rest) <= 5 && (same > Math.max(...rest) || Math.min(...rest) <= 1)
 }
 
 /** What was typed, beside one way of writing what was said. */
@@ -99,7 +100,9 @@ function compare(line: string, said: string, T: Tongue, known: ReadonlySet<strin
     if (heard && T.lang === 'it' && ss.some((x) => x && /['’]/.test(saidWords[x.from]))) { written.push(...new Set(ss.filter((x) => x !== null).map(at))); continue }
     for (const x of ts) mark(typedOff, x)
     for (const x of ss) mark(saidOff, x)
-    if (heard || once(run(wide.map((x) => x[0]), T)) === once(run(wide.map((x) => x[1]), T))) { slips.push({ kind: 'joined', at: [...new Set((heard ? ss : wide.map((x) => x[1])).filter((x) => x !== null).map(at))].join(' ') }); continue }
+    // Only the letters matter here: a number, or the same word with its weight moved, is another matter.
+    const runs = !block.some(([t, s]) => t?.num || s?.num || (t && s && bare(t.k) === bare(s.k))) && once(run(wide.map((x) => x[0]), T)) === once(run(wide.map((x) => x[1]), T))
+    if (runs) { slips.push({ kind: 'joined', at: [...new Set((heard ? ss : wide.map((x) => x[1])).filter((x) => x !== null).map(at))].join(' ') }); continue }
     split = false
     for (const [t, s] of block) {
       const small = (x: Tok) => T.small.has(bare(x.k)) || T.small.has(x.k)
@@ -145,7 +148,7 @@ export function judge(p: Problem, a: { typed: string; pick?: number }, lang: Lan
     if (h.ask) return { v: 'form', say: [ASKED[lang](h.ask)] }
     return { v: 'right', printed: h.written.length ? [`Heard right. It’s written ${h.written.map((w) => `\`${w}\``).join(', ')}.`] : [] }
   }
-  if (h.split) return { v: 'slip', say: ['All the sounds are there. A word ends somewhere else, or a small one is hiding between two others.'], diff: h.diff }
+  if (h.split) return { v: 'slip', say: ['All the sounds are there. A word ends somewhere else, or a small one is hiding where two others meet.'], diff: h.diff }
   if (h.typo) return { v: 'slip', say: [`Check the spelling of \`${h.typo}\`.`], diff: h.diff }
   return { v: 'miss', say: [...new Set(h.slips.map((x) => SAYS[x.kind]))], diff: h.diff }
 }

@@ -12,7 +12,9 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
     title: 'Languages', of: [
       { screen: 'spanish', name: 'Spanish', line: 'Grammar you use: whole sentences to type.' },
       { screen: 'spanish-reading', name: 'Spanish reading', line: 'Short texts in Spanish, and the words they’re made of.' },
+      { screen: 'spanish-by-ear', name: 'Spanish by ear', line: 'Hear it, then write it: small words, numbers, short talks.' },
       { screen: 'italian', name: 'Italian', line: 'From hello to a menu, leaning on the Spanish you know.' },
+      { screen: 'italian-by-ear', name: 'Italian by ear', line: 'How it sounds and how that’s spelled, then short talks.' },
     ],
   },
   {

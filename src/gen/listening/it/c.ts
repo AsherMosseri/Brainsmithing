@@ -7,7 +7,7 @@ export const NUMBERS: Unit = {
   skills: [
     skill({
       id: 'hear.it.numbers', title: 'Sessanta or settanta',
-      idea: 'A number is one long word: ‹trentadue›, with no “and” inside.\nTens end in ‹-anta›, as in Spanish. ‹Sessanta› is 60, and ‹settanta› is 70: s sounds, or a t.\nTeens are the other way round. Up to 16 they end in ‹-dici›: ‹quindici›. From 17 on they start with ‹dici-›: ‹diciotto›.\nDigits are fine.',
+      idea: 'A number is one long word: ‹trentadue›, with no “and” inside. Tens end in ‹-anta›, as in Spanish. ‹Sessanta› is 60, and ‹settanta› is 70: s sounds, or a t. Teens are the other way round. Up to 16 they end in ‹-dici›: ‹quindici›. From 17 on they start with ‹dici-›: ‹diciotto›. Digits are fine.',
       hint: 'Is ‹dici› at the end, or at the start? Then get the other half.',
       examples: ['Ho quaranta euro. = I have 40 euros.', 'Siamo in undici. = There are 11 of us.'],
       lines: `
@@ -37,7 +37,7 @@ export const NUMBERS: Unit = {
     }),
     skill({
       id: 'hear.it.times', title: 'At what time?',
-      idea: 'It works as in Spanish. ‹Alle otto› is at eight, and ‹all’una› at one.\n‹E mezza› is 30, ‹e un quarto› is 15, and ‹meno un quarto› takes 15 away.\nStations and posters count to 24, so ‹le venti› is 8 in the evening. Take away twelve.\n‹Verso le cinque› is around five.',
+      idea: 'It works as in Spanish. ‹Alle otto› is at eight, and ‹all’una› at one. ‹E mezza› is 30, ‹e un quarto› is 15, and ‹meno un quarto› takes 15 away. Stations and posters count to 24, so ‹le venti› is 8 in the evening. Take away twelve. ‹Verso le cinque› is around five.',
       hint: 'Get the hour, then ‹e› for past it or ‹meno› for before it.',
       examples: ['Sono le quattro. = It’s four o’clock.', 'È l’una e mezza. = It’s 1:30.'],
       lines: `
@@ -68,7 +68,7 @@ export const NUMBERS: Unit = {
     }),
     skill({
       id: 'hear.it.prices', title: 'What price, what day?',
-      idea: '‹Tre euro e cinquanta› is 3.50. ‹Euro› never changes, even for a hundred.\nThe days ‹lunedì› to ‹venerdì› end strong, on the ì. ‹Sabato› and ‹domenica› don’t.\nA date is ‹il›, the number and the month, with no “of”: ‹il tre maggio›. Only the first is ‹il primo›.\nOn a sign, 3/5 is May 3.',
+      idea: '‹Tre euro e cinquanta› is 3.50. ‹Euro› never changes, even for a hundred. The days ‹lunedì› to ‹venerdì› end strong, on the ì. ‹Sabato› and ‹domenica› don’t. A date is ‹il›, the number and the month, with no “of”: ‹il tre maggio›. Only the first is ‹il primo›. On a sign, 3/5 is May 3.',
       hint: 'Number first. Then ask what it counts: euros, or days of a month.',
       examples: ['Sono dieci euro. = That’s 10 euros.', 'Oggi è il due giugno. = Today is June 2.'],
       lines: `

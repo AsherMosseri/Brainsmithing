@@ -7,7 +7,7 @@ export const SOUNDS: Unit = {
   skills: [
     skill({
       id: 'hear.it.ci-chi', title: 'Chi, ci, che, ce',
-      idea: 'Before i or e, a plain c is the sound that starts “cheese”: ‹cena›, ‹ciao›.\nAn h makes it hard, like a k: ‹chi›, ‹che›. That’s the reverse of Spanish, where “ch” is the soft one.\nG works the same way: ‹gelato› is soft, and ‹spaghetti› is hard.\nSo if you hear a k before i or e, write “ch.”',
+      idea: 'Before i or e, a plain c is the sound that starts “cheese”: ‹cena›, ‹ciao›. An h makes it hard, like a k: ‹chi›, ‹che›. That’s the reverse of Spanish, where “ch” is the soft one. G works the same way: ‹gelato› is soft, and ‹spaghetti› is hard. So if you hear a k before i or e, write “ch.”',
       hint: 'A k sound before i or e is written “ch.”',
       examples: ['Chi è? = Who is it?', 'La cena è pronta. = Dinner is ready.'],
       lines: `
@@ -37,7 +37,7 @@ export const SOUNDS: Unit = {
     }),
     skill({
       id: 'hear.it.gn-gli', title: 'Bagno, figlio',
-      idea: '‹Gn› is one sound, the ñ of Spanish: ‹bagno› is “BA-ño.”\n‹Gli› is one sound too, near the “lli” in “million,” with the tongue pressed flat: ‹figlio›.\nNeither has a hard g in it, so don’t wait for one.\nIf you hear ñ, write ‹gn›. If you hear a wide, wet l, write ‹gli›.',
+      idea: '‹Gn› is one sound, the ñ of Spanish: ‹bagno› is “BA-ño.” ‹Gli› is one sound too, near the “lli” in “million,” with the tongue pressed flat: ‹figlio›. Neither has a hard g in it, so don’t wait for one. If you hear ñ, write ‹gn›. If you hear a wide, wet l, write ‹gli›.',
       hint: 'An ñ sound is ‹gn›. A wide, wet l is ‹gli›.',
       examples: ['La signora è inglese. = The lady is English.', 'Mia moglie è in Italia. = My wife is in Italy.'],
       lines: `
@@ -67,7 +67,7 @@ export const SOUNDS: Unit = {
     }),
     skill({
       id: 'hear.it.sc', title: 'Pesce, pesche',
-      idea: 'Before i or e, ‹sc› is “sh”: ‹pesce›, ‹uscita›.\nWith an h it’s “sk”: ‹pesche›, ‹schiena›. Before a, o and u it’s “sk” too: ‹scuola›.\nOne letter changes lunch: ‹pesce› is fish, and ‹pesche› are peaches.\nTo write “sh” before a, o or u, put in an i that isn’t heard: ‹sciarpa›.',
+      idea: 'Before i or e, ‹sc› is “sh”: ‹pesce›, ‹uscita›. With an h it’s “sk”: ‹pesche›, ‹schiena›. Before a, o and u it’s “sk” too: ‹scuola›. One letter changes lunch: ‹pesce› is fish, and ‹pesche› are peaches. To write “sh” before a, o or u, put in an i that isn’t heard: ‹sciarpa›.',
       hint: '“Sh” is ‹sc› before i or e. “Sk” there needs an h.',
       examples: ['Lo sci mi piace. = I like skiing.', 'La scuola è aperta. = The school is open.'],
       lines: `
@@ -98,7 +98,7 @@ export const SOUNDS: Unit = {
     }),
     skill({
       id: 'hear.it.z-s', title: 'Piazza, casa',
-      idea: 'Z is “ts,” as in “pizza,” and sometimes “dz,” as in ‹zaino›. It’s never the plain s of Spanish ‹zapato›.\nAn s between two vowels may buzz, like the s in “rose.” That changes from place to place, and both are right.\nA word that ends in ‹-ción› in Spanish mostly ends in ‹-zione› here: ‹stazione›.',
+      idea: 'Z is “ts,” as in “pizza,” and sometimes “dz,” as in ‹zaino›. It’s never the plain s of Spanish ‹zapato›. An s between two vowels may buzz, like the s in “rose.” That changes from place to place, and both are right. A word that ends in ‹-ción› in Spanish mostly ends in ‹-zione› here: ‹stazione›.',
       hint: 'If you hear a t or a d on the front of an s, write z.',
       examples: ['La lezione è finita. = The lesson is over.', 'La rosa è rossa. = The rose is red.'],
       lines: `
@@ -128,7 +128,7 @@ export const SOUNDS: Unit = {
     }),
     skill({
       id: 'hear.it.double', title: 'Nono or nonno',
-      idea: 'A double letter is held longer, and the vowel before it is cut short. ‹Nonno› is grandfather, and ‹nono› is ninth.\nThis device’s voice may not make that plain. So don’t trust your ear alone here.\nLet the rest of the sentence settle it: in these, only one of the two makes sense.',
+      idea: 'A double letter is held longer, and the vowel before it is cut short. ‹Nonno› is grandfather, and ‹nono› is ninth. This device’s voice may not make that plain. So don’t trust your ear alone here. Let the rest of the sentence settle it: in these, only one of the two makes sense.',
       hint: 'Which of the two words makes sense in this sentence?',
       examples: ['Il caro nonno guida un carro. = Dear Grandpa drives a cart.', 'La casa è vuota, la cassa è piena. = The house is empty, the crate is full.'],
       lines: `

@@ -7,7 +7,7 @@ export const WORDS: Unit = {
   skills: [
     skill({
       id: 'hear.it.articles', title: 'Il, lo, la, l’',
-      idea: 'Spanish has ‹el› and ‹la›. Italian has ‹il›, and ‹lo› before z or s with a consonant: ‹lo studente›. It has ‹la› too.\nBefore a vowel, both turn into ‹l’› and stick: ‹l’amico› is one word to the ear.\nFor more than one: ‹i›, ‹gli›, ‹le›.\nThey’re short and come first, so be ready before the sentence starts.',
+      idea: 'Spanish has ‹el› and ‹la›. Italian has ‹il›, and ‹lo› before z or s with a consonant: ‹lo studente›. It has ‹la› too. Before a vowel, both turn into ‹l’› and stick: ‹l’amico› is one word to the ear. For more than one: ‹i›, ‹gli›, ‹le›. They’re short and come first, so be ready before the sentence starts.',
       hint: 'If a word seems to start with l, that l may be a “the.”',
       examples: ['L’albero è verde. = The tree is green.', 'Lo sport mi piace. = I like sports.'],
       lines: `
@@ -37,7 +37,7 @@ export const WORDS: Unit = {
     }),
     skill({
       id: 'hear.it.joined', title: 'Nel, al, del, dal',
-      idea: 'Spanish joins ‹al› and ‹del›. Italian joins nearly all of them: ‹in› and ‹il› make ‹nel›, ‹su› and ‹la› make ‹sulla›.\nThe front says which small word it is, and the rest is “the.”\n‹Al› is to or at. ‹Dal› is from. ‹Del› is of, or some. ‹Nel› is in, and ‹sul› is on.\nOne letter sends you the other way.',
+      idea: 'Spanish joins ‹al› and ‹del›. Italian joins nearly all of them: ‹in› and ‹il› make ‹nel›, ‹su› and ‹la› make ‹sulla›. The rest of the word is “the.” ‹Al› is to or at. ‹Dal› is from. ‹Del› is of, or some. ‹Nel› is in, and ‹sul› is on. One letter sends you the other way.',
       hint: 'Listen to the first letter: n is in, s is on, d is of or from.',
       examples: ['Vado al mare. = I’m going to the sea.', 'Vengo dal mare. = I’m coming from the sea.'],
       lines: `
@@ -67,7 +67,7 @@ export const WORDS: Unit = {
     }),
     skill({
       id: 'hear.it.be-have', title: 'È, ho, hai, ha',
-      idea: 'The two verbs you hear most are one beat long.\n‹Ho›, I have. ‹Hai›, you have. ‹Ha›, he or she has. The h is never heard.\n‹È› is is, and ‹sei› is you are.\n‹È›, is, and ‹e›, and, sound nearly alike. What comes next settles it: after ‹è› there’s something being said about someone.',
+      idea: 'The two verbs you hear most are one beat long. ‹Ho›, I have. ‹Hai›, you have. ‹Ha›, he or she has. The h is never heard. ‹È› is is, and ‹sei› is you are. ‹È›, is, and ‹e›, and, sound nearly alike. What comes next settles it: after ‹è› there’s something being said about someone.',
       hint: 'A thing after it means having. A description means being.',
       examples: ['Ha un cane. = He or she has a dog.', 'È un cane. = It’s a dog.'],
       lines: `
@@ -97,7 +97,7 @@ export const WORDS: Unit = {
     }),
     skill({
       id: 'hear.it.plural', title: 'Libro, libri',
-      idea: 'Spanish adds an s for more than one. Italian changes the last vowel: ‹libro›, ‹libri›; ‹casa›, ‹case›; ‹notte›, ‹notti›.\nSo the number is in one short vowel at the very end.\nYou get more than one chance. The “the” changes too, and so does the verb: ‹il libro è›, ‹i libri sono›.',
+      idea: 'Spanish adds an s for more than one. Italian changes the last vowel: ‹libro›, ‹libri›; ‹casa›, ‹case›; ‹notte›, ‹notti›. So the number is in one short vowel at the very end. You get more than one chance. The “the” changes too, and so does the verb: ‹il libro è›, ‹i libri sono›.',
       hint: 'If you missed the ending, listen to the “the” and the verb.',
       examples: ['La porta è aperta. = The door is open.', 'Le porte sono aperte. = The doors are open.'],
       lines: `
@@ -127,7 +127,7 @@ export const WORDS: Unit = {
     }),
     skill({
       id: 'hear.it.who', title: 'Parlo, parli, parla',
-      idea: 'As in Spanish, the ending says who, and nobody says it twice.\n‹-o› is I. ‹-i› is you, where Spanish has an s. ‹-a› or ‹-e› is he or she. ‹-iamo› is we, and ‹-ano› or ‹-ono› is they.\nIn ‹parlano› the weight stays at the front: PAR-la-no. So its ending is the quietest of all.',
+      idea: 'As in Spanish, the ending says who, and nobody says it twice. ‹-o› is I. ‹-i› is you, where Spanish has an s. ‹-a› or ‹-e› is he or she. ‹-iamo› is we, and ‹-ano› or ‹-ono› is they. In ‹parlano› the weight stays at the front: PAR-la-no. So its ending is the quietest of all.',
       hint: 'Listen for the last vowel: o is I, and i is you.',
       examples: ['Canti bene. = You sing well.', 'Cantano bene. = They sing well.'],
       lines: `

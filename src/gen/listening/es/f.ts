@@ -7,7 +7,7 @@ export const TALKS: Unit = {
   skills: [
     skill({
       id: 'hear.es.voicemail', title: 'A voicemail',
-      idea: 'Most voicemails go the same way: who it is, why they’re calling, and what you should do.\nThe first time through, listen only for why. Let the names and numbers go by.\nThen play it again for the detail you need.\nThe thing to do often comes near the end, after ‹por favor› or ‹si puedes›.',
+      idea: 'Most voicemails go the same way: who it is, why they’re calling, and what you should do. The first time through, listen only for why. Let the names and numbers go by. Then play it again for the detail you need. The thing to do often comes near the end, after ‹por favor› or ‹si puedes›.',
       hint: 'First time through, listen only for why they’re calling.',
       examples: ['Soy Marta, de la escuela. = This is Marta, from the school.', 'Llámeme cuando pueda. = Call me when you can.'],
       lines: `
@@ -54,7 +54,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.es.directions', title: 'Getting there',
-      idea: 'Directions are a list, so take them one stop at a time.\nThe verbs come first in each step: ‹sigue›, ‹dobla›, ‹cruza›, ‹sube›. Then a landmark.\n‹Derecho› is straight ahead. ‹A la derecha› is to the right. One vowel sends you another way.\nDraw it with a finger while you listen.',
+      idea: 'Directions are a list, so take them one stop at a time. The verbs come first in each step: ‹sigue›, ‹dobla›, ‹cruza›, ‹sube›. Then a landmark. ‹Derecho› is straight ahead. ‹A la derecha› is to the right. One vowel sends you another way. Draw it with a finger while you listen.',
       hint: 'One step at a time: a verb, then a landmark.',
       examples: ['Cruza el puente. = Cross the bridge.', 'Está a dos cuadras. = It’s two blocks away.'],
       lines: `
@@ -102,7 +102,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.es.change', title: 'A change of plans',
-      idea: 'When plans change, you hear the old one first and then the new one.\nThe old plan comes in the past: ‹íbamos a›, ‹era el viernes›. Then a ‹pero›, or a ‹mejor›, and the plan that counts.\nSo don’t write down the first time you hear. Wait for the turn.\nThen ask what stays as it was.',
+      idea: 'When plans change, you hear the old one first and then the new one. The old plan comes in the past: ‹íbamos a›, ‹era el viernes›. Then a ‹pero›, or a ‹mejor›, and the plan that counts. So don’t write down the first time you hear. Wait for the turn. Then ask what stays as it was.',
       hint: 'Wait for ‹pero› or ‹mejor›. What comes after it is the plan now.',
       examples: ['Iba a ir, pero ya no. = I was going to go, but not anymore.', 'Mejor nos vemos el lunes. = Let’s meet on Monday instead.'],
       lines: `
@@ -148,7 +148,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.es.announcement', title: 'An announcement',
-      idea: 'Announcements are stiff and formal, and they come once, with an echo.\nThey say who it’s for, ‹atención, pasajeros›, then the news, then what you may do.\nYou don’t need all of it. Is it for you? What’s changed? Is there a number to catch?\n‹Favor de› and ‹se les informa› are only polite ways in.',
+      idea: 'Announcements are stiff and formal, and they come once, with an echo. They say who it’s for, ‹atención, pasajeros›, then the news, then what you may do. You don’t need all of it. Is it for you? What’s changed? Is there a number to catch? ‹Favor de› and ‹se les informa› are only polite ways in.',
       hint: 'Is it for you, and what’s different from usual?',
       examples: ['Estimados clientes, buenas tardes. = Dear customers, good afternoon.', 'Favor de esperar aquí. = Please wait here.'],
       lines: `
@@ -195,7 +195,7 @@ export const TALKS: Unit = {
     }),
     skill({
       id: 'hear.es.story', title: 'A story',
-      idea: 'A story has a scene and then a turn.\nThe scene is in ‹-aba› and ‹-ía›: it was dark, we were asleep. The turn comes with a verb that ends strong: ‹oyó›, ‹abrió›.\n‹De repente›, ‹por fin› and ‹resulta que› tell you something’s coming.\nIf you lose the thread, wait for the next one of those.',
+      idea: 'A story has a scene and then a turn. The scene is in ‹-aba› and ‹-ía›: it was dark, we were asleep. The turn comes with a verb that ends strong: ‹oyó›, ‹abrió›. ‹De repente›, ‹por fin› and ‹resulta que› tell you something’s coming. If you lose the thread, wait for the next one of those.',
       hint: 'Wait for the turn: ‹una noche›, ‹de repente›, ‹por fin›.',
       examples: ['Era de noche y nevaba. = It was night, and it was snowing.', 'De pronto, alguien tocó. = Suddenly someone knocked.'],
       lines: `
@@ -204,9 +204,9 @@ export const TALKS: Unit = {
         m Everything went dark little by little. | Someone turned everything back on. | Suddenly everything fell down.
         «Resulta que» era mi propia mochila. = It turns out it was my own backpack. # ‹Resulta que› opens the surprise.
         w Resulta que era tu propia mochila. | Resulta que no era mi mochila.
-        «Al final» todo salió bien. = In the end, everything turned out fine. # ‹Salir bien›, to come out well.
-        w Al final todos salieron bien. | Al final todo sabía bien.
-        m In the end, everybody left. | Everything was fine until the end. | In the end, nothing came out.`,
+        «Al final» nadie se enojó. = In the end, nobody got angry. # ‹Al final›, in the end: here’s how it came out.
+        w Al final nadie se quedó. | Al final alguien se enojó.
+        m In the end, everybody left. | In the end, someone got angry. | Nobody was angry until the end.`,
       talks: `
         @ A story
         El mes pasado se perdió la gata de mi vecina.

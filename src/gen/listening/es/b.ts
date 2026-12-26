@@ -7,9 +7,9 @@ export const SMALL: Unit = {
   skills: [
     skill({
       id: 'hear.es.lo-le', title: 'Lo vi, le di',
-      idea: '‹Lo› and ‹le› are one short vowel apart, and nobody leans on them.\n‹Lo› is what the verb happens to: ‹lo vi›, I saw it. ‹Le› is who gets something: ‹le di las llaves›, I gave someone the keys.\nThey stand just before the verb. An s after them says there’s more than one.',
+      idea: '‹Lo› and ‹le› are one short vowel apart, and nobody leans on them. ‹Lo› is what the verb happens to: ‹lo vi›, I saw it. ‹Le› is who gets something: ‹le di las llaves›, I gave someone the keys. They stand just before the verb. An s after them says there’s more than one.',
       hint: 'Go to the beat just before the verb: is it an o, an a or an e?',
-      examples: ['No lo sé. = I don’t know.', 'Le escribí a mi tía. = I wrote to my aunt.'],
+      examples: ['No lo tengo aquí. = I don’t have it here.', 'Le escribí a mi tía. = I wrote to my aunt.'],
       lines: `
         «Lo llamé» anoche, pero no contestó. = I called him last night, but he didn’t answer. # ‹Lo› is him here. The é at the end of ‹llamé› says I did it.
         w La llamé anoche, pero no contestó. | Lo llamó anoche, pero no contestó.
@@ -36,7 +36,7 @@ export const SMALL: Unit = {
     }),
     skill({
       id: 'hear.es.se', title: 'Se fue, se rompió',
-      idea: '‹Se› is one quick beat, and it changes the verb behind it.\n‹Fue› is went or was. ‹Se fue› is left. ‹Rompió la taza› says somebody broke the cup. ‹Se rompió la taza› says it broke, and blames nobody.\nOn a sign it means people in general: ‹se vende›, for sale.',
+      idea: '‹Se› is one quick beat, and it changes the verb behind it. ‹Fue› is went or was. ‹Se fue› is left. ‹Rompió la taza› says somebody broke the cup. ‹Se rompió la taza› says it broke, and blames nobody. On a sign it means people in general: ‹se vende›, for sale.',
       hint: 'Is there an s sound right before the verb?',
       examples: ['Se cayó mi teléfono. = My phone fell.', 'Se venden bicicletas. = Bikes for sale.'],
       lines: `
@@ -66,9 +66,9 @@ export const SMALL: Unit = {
     }),
     skill({
       id: 'hear.es.a', title: 'Voy a ver, veo a Ana',
-      idea: '‹A› is the smallest word there is, and next to another a it’s gone.\nIt comes in three places. After ‹ir› and before what you’ll do: ‹voy a ver›. Before a person you see, call or help: ‹veo a mi tía›. And before the place you’re going.\nIf you’re in one of those, write it, even if you didn’t hear it.',
+      idea: '‹A› is the smallest word there is, and next to another a it’s gone. It comes in three places. After ‹ir›, before what you’ll do: ‹voy a ver›. Before a person you see, call or help: ‹veo a mi tía›. And before the place you’re going. In those, write it even if you didn’t hear it.',
       hint: 'Is there a person, a place or another verb coming next?',
-      examples: ['Conozco a tu hermano. = I know your brother.', 'Vamos a comer. = Let’s eat.'],
+      examples: ['Conozco a tu hermano. = I know your brother.', 'Vamos a ver a Rita. = We’re going to see Rita.'],
       lines: `
         «Voy a ver» si hay lugar. = I’m going to see if there’s room. # ‹Voy a ver›: “voyaver,” one long run of vowels.
         w Voy a ver si hay luz. | Fui a ver si había lugar.
@@ -96,7 +96,7 @@ export const SMALL: Unit = {
     }),
     skill({
       id: 'hear.es.que', title: 'Creo que sí, el que quiero',
-      idea: '‹Que› is a quick, weak “ke,” and it holds two halves together.\nEnglish often drops it: I think it’s late. Spanish never does: ‹creo que es tarde›.\nIt can also be than, ‹más que›, or part of have to, ‹tengo que›. Wherever two halves meet, listen for the k.',
+      idea: '‹Que› is a quick, weak “ke,” and it holds two halves together. English often drops it: I think it’s late. Spanish never does: ‹creo que es tarde›. It can also be than, ‹más que›, or part of have to, ‹tengo que›. Wherever two halves meet, listen for the k.',
       hint: 'Where one half ends and the next begins, listen for a k.',
       examples: ['Creo que es tarde. = I think it’s late.', 'El libro que me diste es bueno. = The book you gave me is good.'],
       lines: `
@@ -110,9 +110,9 @@ export const SMALL: Unit = {
         m He’s standing behind my cousin. | My cousin has gone back. | The one in front is my cousin.
         Mi hermano es «más alto que» la puerta. = My brother is taller than the door. # Here ‹que› is than.
         w Mi hermano es tan alto como la puerta. | Mi hermana es más alta que la puerta.
-        «Espero que» te guste. = I hope you like it. # ‹Espero que› is I hope that. Then comes ‹guste›, with an e.
-        w Espero que les guste. | Espero que te ajuste.
-        m I know you like it. | I hope it fits you. | I’m waiting for you.
+        «Espero que» te sirva esto. = I hope this helps you. # ‹Espero que› is I hope that. ‹Servir› is to be of use.
+        w Espero que les sirva esto. | Espero que te guste esto.
+        m I know this helped you. | I hope you like this. | I’m waiting for you to help.
         La película «que vimos» era muy larga. = The movie we saw was very long. # English leaves out “that.” Spanish can’t.
         w La película que vi era muy larga. | La película que vimos no era muy larga.
         «Tengo que» terminar esto hoy. = I have to finish this today. # ‹Tengo que›, have to. Without the ‹que› it would only be I have.
@@ -126,7 +126,7 @@ export const SMALL: Unit = {
     }),
     skill({
       id: 'hear.es.de-en', title: 'De, en, con',
-      idea: 'These little words are never leaned on. Between vowels the d of ‹de› is so soft that ‹vaso de agua› sounds almost like “vaso’e agua.”\n‹En› loses its e after another e: ‹estoy en casa›, but ‹vive en casa› is “viven casa.”\nThey change where, whose and with whom, so it’s worth going back for them.',
+      idea: 'These little words are never leaned on. Between vowels the d of ‹de› is so soft that ‹vaso de agua› sounds almost like “vaso’e agua.” ‹En› loses its e after another e: ‹estoy en casa›, but ‹vive en casa› is “viven casa.” They change where, whose and with whom, so it’s worth going back for them.',
       hint: 'Ask whose, where or with whom, then listen again for the word that says so.',
       examples: ['Es el cuarto de Elena. = It’s Elena’s room.', 'Vive en el campo. = He or she lives in the country.'],
       lines: `
