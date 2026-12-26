@@ -3,11 +3,12 @@
 // others. It reads what the learner reads and shares no code or data with the
 // frames (frames/), so a slip in a frame, its key or a stated reason shows up.
 
+import { RULES_1 } from './rules-1.ts'
 import { clause, complete, joinFaults, words } from './joins.ts'
 import { DOERS, REASON, RESULT, SECOND, SURPRISE, TRIGGER, TURN } from './second-key.ts'
 import { BE, FINITE, LEADS, MANY, ONE_S } from './words.ts'
 
-type Rule = (before: string, choice: string, after: string, all: readonly string[], text: string) => string[]
+export type Rule = (before: string, choice: string, after: string, all: readonly string[], text: string) => string[]
 /** Stands for "wrong, for a reason of meaning that only a reader can name". */
 export const MEANING = '*'
 
@@ -297,6 +298,7 @@ export const RULES: Readonly<Record<string, Rule>> = {
     if (helper === 'had') return ['have-had']
     return /ed$/.test(part) || /^(known|flown|seen|written|taken|left|begun|been)$/.test(part) ? [] : ['have-form']
   },
+  ...RULES_1,
 }
 
 /** What's wrong with each choice; an empty list is a choice that follows the rule. */
