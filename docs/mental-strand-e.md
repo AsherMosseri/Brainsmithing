@@ -24,7 +24,7 @@ E14 and E17 are optional: `when` begins "Optional.", and nothing needs them.
 
 ## This year
 
-No generator asks the clock. E12's question gives the year and its anchor day ("The anchor day for 2027 is Sunday"), which is just what the learner would know, so the same seed makes the same item for ever. Years run from 2025 to 2036. The page names the anchor days for 2026 to 2028, and says that 4 goes into every leap year, since tier 3 asks about January and February.
+No generator asks the clock. E12's question gives the year and its anchor day ("The anchor day for 2027 is Sunday"), which is just what the learner would know, so the same seed makes the same item for ever. Years run from 2025 to 2036. The page names the anchor days for 2026 to 2028, and says which years are leap years until 2099, since tier 3 asks about January and February.
 
 ## What counts as close
 

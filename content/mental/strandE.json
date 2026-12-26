@@ -214,10 +214,10 @@
       "v": 1,
       "rules": true,
       "steps": [
-        "Miles to kilometers: add half the miles and a tenth of the miles. Back again: half plus a tenth of the kilometers.",
+        "Miles to kilometers: add half the miles and a tenth of them. Back again: half plus a tenth of the kilometers.",
         "Kilograms to pounds: double, then add a tenth of that. Back again: halve, then take a tenth off that.",
-        "Inches to centimeters: 2 and a half times. Back again: 4 inches for every 10.",
-        "Celsius to Fahrenheit: double, take off a tenth, add 32. Back again: take off 32, halve, add a tenth."
+        "Inches to centimeters: times 2.5. Back again: 4 inches for every 10 centimeters.",
+        "Celsius to Fahrenheit: double, take a tenth off that, add 32. Back again: take off 32, halve, add a tenth of that."
       ],
       "examples": [
         {
@@ -313,8 +313,8 @@
         }
       ],
       "notes": [
-        "The anchor day is Saturday in 2026, Sunday in 2027 and Tuesday in 2028.",
-        "4 goes into every leap year."
+        "2026’s anchor day is Saturday, 2027’s Sunday and 2028’s Tuesday.",
+        "Until 2099, leap years are the ones 4 goes into."
       ],
       "origin": "John Conway worked this out in 1973, and called the anchor day the Doomsday."
     },

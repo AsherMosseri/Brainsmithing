@@ -110,7 +110,7 @@ describe('strand D', () => {
     within(1, 1, 15, 125); within(1, 3, 255, 995); within(2, 2, 101, 199); within(2, 3, 211, 499)
     within(5, 1, 11, 39); within(5, 2, 41, 69); within(5, 3, 71, 99); within(8, 1, 13, 38); within(8, 2, 41, 58); within(8, 3, 61, 88)
     within(9, 1, 13, 49); within(9, 3, 51, 97); within(10, 1, 13, 49); within(10, 3, 51, 97); within(12, 1, 11, 44); within(12, 2, 21, 69); within(12, 3, 61, 99)
-    within(15, 2, 21, 49); within(15, 3, 51, 99); within(3, 2, 34, 119); within(11, 3, 42, 97); within(16, 1, 11, 59); within(16, 2, 51, 99); within(17, 1, 11, 59); within(17, 2, 51, 99)
+    within(15, 2, 21, 49); within(15, 3, 51, 99); within(3, 2, 34, 116); within(11, 3, 42, 95); within(16, 1, 11, 59); within(16, 2, 51, 99); within(17, 1, 11, 59); within(17, 2, 51, 99)
   })
 
   it('leaves out numbers another way is plainly quicker for', () => {
@@ -123,9 +123,14 @@ describe('strand D', () => {
       of(13, tier, (a, _, p) => { expect([1, 49], p.prompt).not.toContain(a % 50) })
       of(14, tier, (a, b, p) => { const big = Math.max(a, b); expect(big % 100, p.prompt).not.toBe(1); expect(big % 50, p.prompt).not.toBe(0) })
     }
+    // By 96 or 97, it's a hundred of the other number, less a few.
+    of(9, 2, (a, b, p) => { if (!p.decoy) expect(Math.max(a, b), p.prompt).toBeLessThan(96) })
+    of(9, 3, (a, b, p) => { if (!p.decoy) expect(Math.max(a, b), p.prompt).toBeLessThan(96) })
+    of(11, 3, (a, b, p) => { expect(Math.max(a, b), p.prompt).toBeLessThan(96) })
+    of(14, 3, (a, b, p) => { expect(Math.min(a, b), p.prompt).toBeLessThan(95) })
     // Both in one ten (D8), or two or three from a ten and far from 100 (D5).
     of(7, 2, (a, b, p) => { expect(Math.max(a, b), p.prompt).toBeGreaterThan(91) })
-    of(3, 2, (a, _, p) => { expect(a > 80 && a < 85, p.prompt).toBe(false) })
+    of(3, 2, (a, _, p) => { expect((a > 80 && a < 85) || a > 116, p.prompt).toBe(false) })
   })
 
   it('makes a pair for one way that no shortcut before it does better', () => {
