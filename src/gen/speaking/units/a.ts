@@ -24,7 +24,7 @@ You run the film club and need the school’s projector. You’ve got one minute
 @wrong news own
 Linh’s group is waiting to hear if their project got into the fair.
 ? Which message would drive them up the wall?
-- “We’re in!! I’ll tell you all about it tonight, I’m at work.” ~ The thing they’re waiting for comes in the first two words.
+- “We’re in!! I’ll tell you all about it tonight, I’m at work.” ~ They can cheer before they’ve read the rest.
 - “We got in. Set-up’s at 8 on Saturday.” ~ The news, then what to do about it.
 - “It’s a no this year. I’ll send what they said.” ~ It’s bad news, and nobody has to dig for it.
 = “OK so I just opened the email and there’s a lot in it.”
