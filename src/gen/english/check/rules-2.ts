@@ -151,7 +151,7 @@ export const RULES_2: Readonly<Record<string, Rule>> = {
     return at.includes(-1) || at.some((x, i) => i > 0 && x <= at[i - 1]) ? ['word-order'] : []
   },
   'en.g.h06': (_b, c, _a, _all, text) => {
-    const want = /^Nobody but/.test(text) ? /^Only / : /nothing else\.$/.test(text) ? /^\S.* only the / : /just one/.test(text) ? / the only / : /at no other time|nowhere else/.test(text) ? / only (?!the )/ : /^$/
+    const want = /^Nobody but/.test(text) ? /^Only / : /nothing else\.$/.test(text) ? /^\S.* only the / : /just one/.test(text) ? / the only / : /at no other time|nowhere else/.test(text) ? /^(?!.* the only ).* only (?!the )/ : /^$/
     return want.test(c) ? [] : ['only-place']
   },
   'en.g.h08': (_b, c, _a, _all, text) => {
@@ -159,6 +159,25 @@ export const RULES_2: Readonly<Record<string, Rule>> = {
       [/eclipse/, /^the twins/], [/former sailor/, /^the judge /], [/small boat/, /^the scientists/], [/castle/, /^the oak/], [/cool place/, /^the cheese/], [/years at sea/, /^the explorer /], [/Once painted/, /^the boat/], [/exact/, /^the baker /], [/Full of holes/, /^the boat/], [/losing the mural/, /^the students/]]
     const hit = WHO.filter(([o]) => o.test(text))
     return hit.length !== 1 ? ['no line for this opener'] : hit[0][1].test(c) ? [] : ['dangler']
+  },
+  'en.g.i05': (_b, c, a) => {
+    const leads = /^(By|When|If|Because|Since|With|From|In|According|Even though|Due|About|As for|While|After|Although|For)\b/.test(c)
+    return a.startsWith(',') ? (leads ? [] : ['plan-opener']) : leads ? ['plan-subject'] : []
+  },
+  'en.g.i06': (b, c, a) => {
+    const PARTNER: Record<string, string> = { capable: 'of', depends: 'on', afraid: 'of', belongs: 'to', famous: 'for', interested: 'in', full: 'of', similar: 'to', proud: 'of', waiting: 'for', responsible: 'for', consists: 'of', insisted: 'on', familiar: 'with', drawer: 'from', accused: 'of', exception: 'to', comply: 'with', specializes: 'in', succeeded: 'in', apologized: 'for' }
+    void a
+    return c === (PARTNER[low(b).at(-1)!] ?? '?') ? [] : ['wrong-partner']
+  },
+  'en.g.i07': (b, c, a) => {
+    const n = low(`${b} ${c} ${a}`).filter((x) => /n’t$|^(not|no|nobody|nothing|never|none|nowhere|neither|nor|hardly|barely|scarcely|without)$/.test(x)).length
+    return n === 1 ? [] : n > 1 ? ['double-no'] : ['no negative at all']
+  },
+  'en.g.i08': (_b, c, _a, _all, text) => {
+    const tail = low(text).slice(-1).join(' ')
+    if (/, and /.test(c)) return ['point-level']
+    const main = /^(Although|Even though|Though) /.test(c) ? c.slice(c.indexOf(', ') + 2) : c.split(', even though')[0]
+    return low(main).join(' ').endsWith(tail) ? [] : ['point-buried']
   },
   ...Object.fromEntries(Object.keys(SECOND_2).map((id) => [id, second(id)])),
 }

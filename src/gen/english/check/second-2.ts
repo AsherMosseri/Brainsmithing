@@ -88,5 +88,47 @@ export const SECOND_2: Readonly<Record<string, readonly [string, string][]>> = {
     The boxes are => brought some lamps
     One person has => The painter, who
     You’d like the => singer to come,`),
+  'en.g.i03': lines(`
+    It’s easier to => to put one out
+    Breaking the vase => fixing it
+    My aunts like => climbing them
+    It’s better to => to ask twice
+    The tuba is => fun to listen to
+    The soup tastes => from a bowl
+    The beach is => in the summer
+    The guitarist plays => with two
+    A magic trick => what it hides
+    Playing chess teaches => watching it
+    A map can => by what it
+    It took more => to admit it afterward
+    The inn is => because of its cook
+    What the divers => how it was found
+    You can learn => from working
+    The speech mattered => who listened
+    The clockmaker prefers => to repairing old ones
+    For a beekeeper, => to be quick
+    The taste of => on the soil
+    It wasn’t so => that nobody noticed`),
+  'en.g.i04': lines(`
+    The purpose of => was to choose
+    The color of => surprised everyone
+    The age of => is a hundred
+    The sound of => reached us in
+    The length of => kept some people away
+    My first impression => was wrong
+    The invention of => changed how clothes
+    The weight of => bent the shelf
+    The idea for => came from a
+    The fear of => kept my uncle
+    The reason for => was a sheep
+    The difference between => is a single brushstroke
+    The captain’s decision => saved the crew
+    The arrival of => doubled the size
+    The secret behind => is an old
+    One advantage of => is that it
+    The popularity of => has surprised the
+    The solution to => turned out to
+    The history of => goes back to
+    The success of => depended on a`),
 }
 export { lines }

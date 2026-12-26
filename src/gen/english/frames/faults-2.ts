@@ -44,4 +44,13 @@ export const FAULTS_2 = {
   'phrase-far': ["The phrase is beside the wrong word.", 'h05'],
   'only-place': ["“Only” limits the word right after it.", 'h06'],
   'two-ways': ["The phrase could belong to the words on either side of it.", 'h09'],
+  // Parts that fit together
+  'compare-uneven': ["It has a different form from the other side of the comparison.", 'i03'],
+  'subject-cant': ["The subject can’t do that, or be that.", 'i04'],
+  'plan-subject': ["That can’t be a subject, so the verb after it has nothing to belong to.", 'i05'],
+  'plan-opener': ["That starts a sentence of its own, and then another one starts after the comma.", 'i05'],
+  'wrong-partner': ["That isn’t the word it goes with.", 'i06'],
+  'double-no': ["That puts more than one “no” in the sentence.", 'i07'],
+  'point-buried': ["The point is in the part that leans, so readers take it as background.", 'i08'],
+  'point-level': ["“And” gives both facts the same weight, so neither one is the point.", 'i08'],
 } as const satisfies Record<string, readonly [why: string, skill: string | null]>
