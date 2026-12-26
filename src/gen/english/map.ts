@@ -18,5 +18,6 @@ const VERSIONS: Readonly<Record<string, number>> = {}
 export const englishVersion = (id: string): number => VERSIONS[id] ?? 1
 
 /** Seconds a question takes someone who knows the skill, by tier: more where every choice is a whole sentence. */
-const WHOLE = new Set(['en.g.a03', 'en.g.b01', 'en.g.b07', 'en.g.c18', 'en.g.e07', 'en.g.b12', 'en.g.h07', 'en.g.j01', 'en.g.j03', 'en.g.j04', 'en.g.j05', 'en.g.j06'])
+const WHOLE = new Set(['en.g.a03', 'en.g.b01', 'en.g.b07', 'en.g.c18', 'en.g.e07', 'en.g.b12', 'en.g.h07', 'en.g.j01', 'en.g.j03', 'en.g.j04', 'en.g.j05', 'en.g.j06',
+  'en.g.g11', 'en.g.g12', 'en.g.g15', 'en.g.h05', 'en.g.h06', 'en.g.h08', 'en.g.h09', 'en.g.i08', 'en.g.j02', 'en.g.j07', 'en.g.j08', 'en.g.j09', 'en.g.j10', 'en.g.j11', 'en.g.j13', 'en.g.j14', 'en.g.k09', 'en.g.k11', 'en.g.k14', 'en.g.k15', 'en.g.k16'])
 export const englishSoftTime = (id: string, tier: Tier): number => (WHOLE.has(id) ? [16, 20, 24] : [10, 13, 16])[tier - 1]
