@@ -22,6 +22,8 @@ const british = (s: string) => { const m = BRITISH.exec(s); return m && !/^(colo
 
 /** Skills where capital letters are the choice. */
 const CASED = new Set(['en.g.c16', 'en.g.c17', 'en.g.c20'])
+/** Skills whose choices quote words from the middle of the sentence. */
+const QUOTES = new Set(['en.g.a03', 'en.g.a05', 'en.g.a06'])
 /** Words that open sentences and aren't part of any name here: a capital on one in the middle of a sentence is a slip in the code that joined the pieces. */
 const OPENERS = new Set('a an the this that these those my our your his her its their some any every each all both many most few several no nobody everyone somebody someone anyone one two three four five six seven eight nine ten twelve it they we you he she there here who which what whose when while where why how because although though if unless until since after before as and but or nor so yet in on at by for from with without under behind between inside during not only either neither'.split(' '))
 /** Capitals the code got wrong: one on an ordinary word in mid-sentence, or none where a sentence starts. */
@@ -77,7 +79,7 @@ export function verifyEnglish(p: EnglishProblem, loose?: Set<string>): string[] 
 
   if (!CASED.has(id)) for (const o of options) {
     const fill = holes > 1 ? o.text.split(' … ') : [o.text]
-    for (const s of holes ? [parts.text.split(BLANK).reduce((a, b, i) => a + fill[i - 1] + b)] : [parts.text, o.text]) if (s) for (const m of capitals(s)) say(m)
+    for (const s of holes ? [parts.text.split(BLANK).reduce((a, b, i) => a + fill[i - 1] + b)] : [parts.text, QUOTES.has(id) ? '' : o.text]) if (s) for (const m of capitals(s)) say(m)
   }
 
   // Which choices follow the rule, worked out again from those words.

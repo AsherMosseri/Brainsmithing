@@ -1,5 +1,6 @@
 // Every English skill that has frames, enabled on the map or not.
 
+import { A } from './a-parts.ts'
 import { B } from './b-sentences.ts'
 import { B2 } from './b-sentences-2.ts'
 import { C } from './c-punctuation.ts'
@@ -25,4 +26,4 @@ import type { EnglishSkill } from './kit.ts'
 import { L } from './l-lookalikes.ts'
 import { L2 } from './l-lookalikes-2.ts'
 
-export const WRITTEN: readonly EnglishSkill[] = [...B, ...B2, ...C, ...C2, ...D, ...D2, ...E, ...E2, ...F, ...F2, ...G, ...G2, ...G3, ...H, ...H2, ...I, ...I2, ...J, ...J2, ...J3, ...K, ...L, ...L2]
+export const WRITTEN: readonly EnglishSkill[] = [...A, ...B, ...B2, ...C, ...C2, ...D, ...D2, ...E, ...E2, ...F, ...F2, ...G, ...G2, ...G3, ...H, ...H2, ...I, ...I2, ...J, ...J2, ...J3, ...K, ...L, ...L2]

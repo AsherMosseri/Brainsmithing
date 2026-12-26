@@ -1,6 +1,17 @@
 // More mistakes a wrong choice can make, for the rest of strands a to f and l.
 
 export const FAULTS_1 = {
+  // Parts of a sentence
+  job: ["It does a different job here.", null],
+  'prep-verb': ["“To” with a verb after it isn’t a prepositional phrase.", 'a06'],
+  'prep-clause': ["It has a subject and a verb of its own, so it’s a clause.", 'a07'],
+  'prep-none': ["No preposition starts it.", 'a03'],
+  'prep-short': ["It stops before the noun that the preposition leads to.", 'a03'],
+  'center-near': ["That noun isn’t what the main verb goes with.", 'a05'],
+  'center-inner': ["That verb belongs to a clause inside the sentence.", 'a07'],
+  'center-form': ["The second word isn’t a verb with a tense here. It names or describes.", 'a06'],
+  verbal: ["It comes from a verb, but here it names or describes, and it wouldn’t change with time.", 'a06'],
+  'not-verb': ["It names something here. It isn’t what happens.", 'a01'],
   // Sentences
   'frag-leans': ["Its first word makes it lean on a main sentence that isn’t there.", 'b02'],
   'frag-phrase': ["It has no subject of its own, so nobody and nothing is doing it.", 'b03'],
@@ -62,4 +73,17 @@ export const FAULTS_1 = {
   'own-name': ["The name beside “my” or “your” has to show owning too.", 'f05'],
   'own-no-word': ["“I’s” and “you’s” aren’t words. “My” and “your” already show owning.", 'f05'],
   'own-alone': ["Words like “mine”, “ours”, and “theirs” stand alone. They can’t come before the thing owned.", 'f05'],
+  // Look-alike words
+  'far-more': ["“Farther” is about distance. This means “more” or “additional”.", 'l07'],
+  'far-most': ["That form is for the most of all, and nothing here is being ranked.", 'l07'],
+  'far-two': ["That form compares two, and this is the most of them all.", 'l07'],
+  'far-double': ["The word already compares, so “more” or “most” says it twice.", 'l07'],
+  'sure-who': ["“Assure” and “reassure” need a person who’s being told not to worry.", 'l08'],
+  'sure-tell': ["“Ensure” means “make certain”. Here a person is being told something.", 'l08'],
+  'sure-money': ["“Insure” is about a policy that pays for a loss, and nobody is buying one here.", 'l08'],
+  'sure-policy': ["“Ensure” means “make certain”. This is about a policy that pays for a loss.", 'l08'],
+  'sure-verb': ["“Sure” isn’t a verb. You can be sure, or make sure.", 'l08'],
+  shifting: ["Careful readers take this word in different ways.", 'l09'],
+  'no-fit': ["That doesn’t fit what the rest of the sentence says.", 'l09'],
+  misheard: ["It sounds close, but those words aren’t the ones in the phrase.", 'l10'],
 } as const satisfies Record<string, readonly [why: string, skill: string | null]>

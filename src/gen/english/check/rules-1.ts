@@ -56,6 +56,37 @@ const TRUE: readonly (readonly [string, string])[] = [
   ['The old stove', 'the old stove still'], ['Nadia speaks', 'Nadia speaks'],
 ]
 
+/** Things that give hints, and people who catch them, by the word before the blank. */
+const HINTERS = set('footprints note it beak grin title pause scraps sign map only this can careful wobble ad smile contract may speaker'), CATCHERS = set('we reader guest readers room detectives you geologists listeners family astronomers buyers builders critics i')
+const SHIFTING = set('biweekly disinterested nonplussed momentarily decimated perused “inflammable” literally sanctioned ironic enormity fulsome presently bemused penultimate moot scan'), SHIFTS = ['next Friday', 'begs the question', 'is comprised of', 'data was']
+const PLAIN_WORDS: readonly (readonly [string, string])[] = [
+  ['26 times a year', 'every two weeks'], ['no stake', 'impartial'], ['riddle', 'puzzled'], ['plane', 'in a few minutes'], ['hail', 'destroyed most of'], ['contract', 'read every line of'], ['truck', '“flammable”'], ['goalie', 'almost'], ['the 4th', 'Friday the 8th'], ['night market', 'approved'],
+  ['rained', 'unlucky'], ['circle', 'assumes its own answer'], ['five states', 'great size'], ['stood up', 'warm and honest'], ['second floor', 'now'], ['programmers', 'is made up of'], ['table twice', 'numbers were'], ['raisin', 'confused'], ['encore', 'next-to-last'], ['historians', 'still open'], ['page two', 'read'],
+]
+const PHRASES = new Set(['intents and purposes', 'nip it in the bud', 'one and the same', 'free rein', 'whet your appetite', 'nick of time', 'sneak peek', 'beck and call', 'piqued my curiosity', 'wreaked havoc', 'By and large', 'deep-seated', 'bated breath', 'shoo-in', 'toe the line', 'tide us over', 'pored over', 'stock-in-trade', 'dog-eat-dog world', 'case in point', 'first-come, first-served', 'moot point', 'on tenterhooks'])
+
+/** Each word's job, by the start of its sentence. Written from the printed sentences. */
+const WORD_JOBS: readonly (readonly [start: string, job: string])[] = [
+  ['The light over', 'names'], ['At dusk', 'happens'], ['Pack a', 'describes'], ['Please close', 'happens'], ['The close finish', 'describes'], ['Stand close', 'tells'], ['Nobody on', 'describes'], ['The train moved', 'tells'], ['The water in', 'names'], ['They water', 'happens'], ['One bird', 'tells'],
+  ['A long wait', 'names'], ['The last page', 'describes'], ['These batteries', 'happens'], ['The tired', 'tells'], ['Paint is', 'describes'], ['The crew will', 'happens'], ['Come back', 'tells'], ['Someone taped', 'names'], ['Experts', 'happens'], ['The detective', 'names'], ['The deep', 'describes'], ['Two divers', 'tells'],
+]
+const SAYS_JOB: Record<string, string> = { names: 'It names', happens: 'It’s what', describes: 'It describes', tells: 'It tells' }
+/** What a question asks about, between the quotation marks. */
+const asked = (text: string) => /What (?:does|is|kind of phrase is) “(.*?)”/.exec(text)![1]
+const PREPOSITION = set('after to under until with at from since between along on behind by beyond except during for before as')
+const CENTER: readonly (readonly [string, string])[] = [
+  ['The drawer', 'drawer sticks'], ['The cat that', 'cat lives'], ['Behind the', 'actors stood'], ['The smell', 'smell fills'], ['My favorite', 'part is'], ['The keys', 'keys open'], ['A clown', 'clown waved'], ['When the', 'dancers freeze'], ['There are', 'boats are'], ['The child', 'child leads'],
+  ['The scientist', 'scientist visits'], ['The tiles', 'tiles crack'], ['Near the', 'crow sits'], ['The letters', 'letters fill'], ['Painting', 'painting took'], ['The bridge', 'bridge crosses'], ['Because', 'twins stayed'], ['Not one', 'one shows'], ['The river', 'river reached'], ['Only a', 'few heard'],
+]
+const MAIN: readonly (readonly [string, string])[] = [
+  ['The cracked bell', 'rings'], ['Running water', 'cuts'], ['The boat', 'leaks'], ['To win', 'needs'], ['Dancing', 'woke'], ['The frozen', 'cracked'], ['A singing', 'danced'], ['The broken', 'stopped'], ['The plan', 'failed'], ['Fallen', 'covered'],
+  ['The song', 'woke'], ['The ship', 'reached'], ['Anyone', 'needs'], ['The clerk', 'drew'], ['Climbing', 'takes'], ['The recipe', 'fills'], ['Left alone', 'chewed'], ['The statue', 'smiles'], ['The rule', 'stands'], ['A door', 'hides'], ['Having', 'followed'],
+]
+const INNER = set('feed stops found chose mailed was sell met calls remembers'), FROM_VERB = set('cracked built win frozen broken move fallen parked written calm battered see dried left found buried painted look lost')
+const only = (list: readonly (readonly [string, string])[], text: string) => { const hit = list.filter(([x]) => text.startsWith(x)); return hit.length === 1 ? hit[0][1] : `${hit.length} lines` }
+/** Which kind each choice says it is, by its first letters, against what the words work out to. */
+const kind = (want: RegExp, c: string) => (want.test(c) ? [] : ['job'])
+
 export const RULES_1: Readonly<Record<string, Rule>> = {
   'en.g.b01': (_b, c) => {
     const w = words(c)
@@ -214,5 +245,87 @@ export const RULES_1: Readonly<Record<string, Rule>> = {
     if (!/’s$/.test(y)) return [/’s$/.test(x) ? 'own-half' : 'no-owner']
     const things = words(a).slice(0, 2), apart = things.some((t) => /^(handwritings|shoes|soups|dogs|portraits|reports|fences|styles)$/.test(t))
     return /’s$/.test(x) === apart ? [] : [apart ? 'own-together' : 'own-apart']
+  },
+  'en.g.l06': (_b, c, _a, _all, text) => {
+    const [b, m] = text.split('____'), said = c.split(' … ')
+    const right = [b, m].every((before, i) => {
+      const w = words(before), x = w.at(-1) === 'to' ? w.at(-2)! : w.at(-1) === 'can' && w.at(-2) !== 'pitch' ? w.at(-2)! : w.at(-1)!
+      return /^impl/.test(said[i]) ? HINTERS.has(x) && !CATCHERS.has(x) : CATCHERS.has(x)
+    })
+    return right ? [] : ['mixup']
+  },
+  'en.g.l07': (b, c, a) => {
+    if (/^(more|most) /.test(c)) return ['far-double']
+    if (/^far(er|est)$/.test(c)) return ['no-word']
+    const more = /^ (notice|to say|questions|work|confused|doubts|round|details)\b/.test(a) || /repairs $/.test(b), most = /\b(the|The|seats) $/.test(b)
+    const want = more ? 'further' : most ? 'farthest' : 'farther'
+    return c === want ? [] : [/est$/.test(c) ? 'far-most' : most ? 'far-two' : more ? 'far-more' : '?']
+  },
+  'en.g.l08': (_b, c, a) => {
+    const root = /^(ensure|assure|reassure|insure|sure)/.exec(c)![1]
+    const want = /^ (us|you|the (twins|group|passengers)) that /.test(a) ? 'assure' : / (against|for two million) |^ a (house|hotel) /.test(a) ? 'insure' : 'ensure'
+    return root === want ? [] : root === 'sure' ? ['sure-verb'] : root === 'insure' ? ['sure-money'] : root === 'ensure' ? [want === 'assure' ? 'sure-tell' : 'sure-policy'] : ['sure-who']
+  },
+  'en.g.l09': (_b, c, _a, _all, text) => {
+    if (SHIFTING.has(c) || SHIFTS.includes(c)) return ['shifting']
+    const hit = PLAIN_WORDS.filter(([x]) => text.includes(x))
+    return hit.length !== 1 ? [`no single line (${hit.length})`] : hit[0][1] === c ? [] : ['no-fit']
+  },
+  'en.g.l10': (_b, c) => (PHRASES.has(c) ? [] : ['misheard']),
+  'en.g.a01': (_b, c, _a, _all, text) => (c.startsWith(SAYS_JOB[only(WORD_JOBS, text)] ?? '#') ? [] : ['job']),
+  'en.g.a02': (_b, c, _a, _all, text) => {
+    const x = asked(text), low = x.toLowerCase(), before = text.slice(0, text.indexOf(x)).trim(), says = text.split(' What does ')[0]
+    if (/sel(f|ves)$/.test(low)) return kind(/^It points back/, c)
+    if (/^(somebody|everything|few|anyone)$/.test(low)) return kind(/^It leaves out/, c)
+    if (/^(they|them|us)$/.test(low)) return kind(/^It stands for/, c)
+    if (/^(who|which|what|whom)$/.test(low) && !before && says.endsWith('?')) return kind(/^It asks/, c)
+    return kind(/^(this|these|that)$/.test(low) && (!before || /\b(Is|like)$/.test(before)) ? /^It points something/ : /^It ties/, c)
+  },
+  'en.g.a03': (_b, c) => {
+    const w = words(c)
+    if (!PREPOSITION.has(w[0])) return ['prep-none']
+    if (w[0] === 'to' && !/^(the|a|an)$/.test(w[1])) return ['prep-verb']
+    if (/^(the|a|white|old|second)$/.test(w.at(-1)!)) return ['prep-short']
+    return w.some((x) => /^(came|rang|ended|open|closed|lifted|leaves)$/.test(x)) ? ['prep-clause'] : []
+  },
+  'en.g.a04': (_b, c, _a, _all, text) => {
+    const x = asked(text), i = text.search(new RegExp(`\\b${x}\\b`)), low = x.toLowerCase(), after = text.slice(i + x.length).split(/[,.]/)[0]
+    if (/^(both|either|neither|nor|not only)$/.test(low)) return kind(/half of a matched pair/, c)
+    if (/^(but|or)$/.test(low)) return kind(/two equal parts/, c)
+    if (/^(so|yet|for)$/.test(low)) return kind(text.slice(0, i).endsWith(', ') ? /two equal parts/ : /isn’t a joining/, c)
+    return kind(low === 'while' || low === 'because' || words(after).some((w) => FINITE.has(w)) ? /lean on another/ : /isn’t a joining/, c)
+  },
+  'en.g.a05': (_b, c, _a, _all, text) => {
+    const [x, y] = words(c.replace('…', ' ')), [s, v] = only(CENTER, text).split(' ')
+    return x === s && y === v ? [] : [y === v ? 'center-near' : INNER.has(y) ? 'center-inner' : 'center-form']
+  },
+  'en.g.a06': (_b, c, _a, _all, text) => {
+    const x = words(c)[0]
+    return x === only(MAIN, text) ? [] : [INNER.has(x) && !/found buried/.test(text) ? 'center-inner' : /ing$/.test(x) || FROM_VERB.has(x) ? 'verbal' : 'not-verb']
+  },
+  'en.g.a07': (_b, c, _a, _all, text) => {
+    const x = asked(text), w = words(x)
+    if (/^(covered|walking)$/.test(w[0]) || !w.some((y) => FINITE.has(y))) return kind(/^A phrase/, c)
+    if (SUB.has(w[0]) || REL.has(w[0])) return kind(/^A clause that leans/, c)
+    return kind(/; |, (and|but) /.test(x) ? /^Two clauses/ : /^One clause/, c)
+  },
+  'en.g.a08': (_b, c, _a, _all, text) => {
+    const s = text.replace(/ What kind .*$/, ''), two = [...s.matchAll(/(; |, (?:and|but|so|yet) (?:then )?)/g)].some((m) => clause(s.slice(m.index + m[0].length)))
+    const w = s.toLowerCase().split(' '), lean = w.some((x, i) => (SUB.has(x) || REL.has(x)) && words(w.slice(i + 1).join(' ').split(',')[0]).some((y) => FINITE.has(y)))
+    return kind(two && lean ? /^Compound-complex/ : two ? /^Compound:/ : lean ? /^Complex/ : /^Simple/, c)
+  },
+  'en.g.a09': (_b, c, _a, _all, text) => {
+    const x = asked(text), s = text.toLowerCase(), w = words(x), first = s.indexOf(x) === 0
+    if (w[0] === 'to' && w[1] !== 'the') return kind(/^Infinitive/, c)
+    if (PREPOSITION.has(w[0])) return kind(/^Prepositional/, c)
+    if (w[0] === 'a') return kind(/^Appositive/, c)
+    if (/ing$/.test(w[0])) return kind(first && s.startsWith(`${x},`) ? /^Participial/ : /^Gerund/, c)
+    return kind(/^(frightened|tied)$/.test(w[0]) ? /^Participial/ : /^Absolute/, c)
+  },
+  'en.g.a10': (_b, c, _a, _all, text) => {
+    const x = asked(text), low = text.toLowerCase(), i = low.indexOf(x), prev = low.slice(0, i).trim().split(' ').at(-1)!, w = words(x)[0]
+    if (!/^(what|that|because|who|whoever|when|if|where|which)$/.test(w)) return kind(/main clause/, c)
+    if (/^(because|if)$/.test(w) || (i === 0 && low[x.length] === ',')) return kind(/^It tells/, c)
+    return kind(i === 0 || /^(knows|heard|asked|is)$/.test(prev) ? /^It stands/ : /^It describes/, c)
   },
 }
