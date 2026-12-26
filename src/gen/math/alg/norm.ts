@@ -51,6 +51,8 @@ function mulTerm(a: Term, b: Term): Term {
     // i times i is −1, so its power is 0 or 1.
     if (k === 'i') { if (!isWhole(s)) throw new TooMuch(); const n = ((s.p % 4n) + 4n) % 4n; if (n > 1n) c = fneg(c); s = frac(n % 2n) }
     // A prime's power stays between 0 and 1; whole ones join the number in front.
+    // (−1)^n times itself is 1: a letter in the exponent of a negative number stands for a whole one.
+    if (k.startsWith('±')) s = frac(((s.p % 2n) + 2n) % 2n)
     if (isPrimeKey(k) && s.p >= s.q) { c = fmul(c, frac(BigInt(k.slice(1)))); s = fadd(s, frac(-1)) }
     if (isZero(s)) m.delete(k)
     else m.set(k, s)
@@ -189,8 +191,22 @@ function exp(v: Value): Value {
   }
   return ofPoly(poly(opened(out)))
 }
+const num = (p: bigint, q: bigint): Ex => ({ k: 'frac', a: { k: 'num', s: `${p}` }, b: { k: 'num', s: `${q}` } })
+/** −1 to a power with letters in it: (−1)^(n − 1) is −(−1)^n. */
+function signs(e: Value): Value {
+  const d = only(e.den)
+  let out: Term = { c: ONE, m: new Map() }
+  for (const raw of e.num.values()) {
+    const { c, m } = d ? mulTerm(raw, termPow(d, frac(-1))) : raw
+    if (!d || !isWhole(c)) throw new TooMuch()
+    if (c.p % 2n !== 0n) out = mulTerm(out, m.size ? { c: ONE, m: one(`±${keyOf(m)}`) } : { c: frac(-1), m: new Map() })
+  }
+  return ofPoly(poly([out]))
+}
 /** A number or a letter to a power with letters or logs in it. */
 function raised(x: Ex, e: Value): Value {
+  const below = asNumber(work(x))
+  if (below && below.p < 0n) return vmul(signs(e), raised(num(-below.p, below.q), e))
   const l = lnOf(x), k = l.den.size === 1 ? multiple(e.den, l.num) : null
   // 2^(log_2(7)): the log's bottom is the log of what's raised.
   return exp(k ? { num: e.num, den: pmul(constant(k), l.den) } : vmul(e, l))

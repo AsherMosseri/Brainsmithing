@@ -22,7 +22,7 @@ export function falseAlgebra(line: string, p: Problem, all: readonly string[] = 
     if (FORMULAS.has(piece.math) || (/ = /.test(piece.math) && mathOf(p).includes(piece.math))) continue
     const ways = ruled(piece.math, p).map(tryParse)
     if (ways.some((x) => !x)) { out.push(`can't read \`${piece.math}\``); continue }
-    if (!ways.some((x) => (x!.k === 'list' ? x!.xs : [x!]).every((y) => y.k !== 'rel' || trueOfMatrices(y, p.math ?? '') || holds(y, p) || fits(y, p, x!) || (found !== null && truthAt(y, found))))) out.push(`a false line: \`${piece.math}\``)
+    if (!ways.some((x) => (x!.k === 'list' ? x!.xs : [x!]).every((y) => y.k !== 'rel' || trueOfMatrices(y, `${p.math ?? ''}${p.answer.kind === 'math' && p.answer.form === 'matrix' ? ` \`X = ${p.answer.text}\`` : ''}`) || holds(y, p) || fits(y, p, x!) || (found !== null && truthAt(y, found))))) out.push(`a false line: \`${piece.math}\``)
   }
   return out
 }
@@ -59,7 +59,7 @@ function holds(x: Ex & { k: 'rel' }, p: Problem): boolean {
   const eq = x.ops.every((o) => o === '=')
   if (eq && x.xs.slice(1).every((s, i) => equal(x.xs[i], s) === true)) return true
   // The numbers the prompt gives its letters: "x = 4".
-  const given = p.prompt.match(/\b[a-z] = −?[\d./]+/g) ?? []
+  const given = p.prompt.match(/(?<![/√^])\b[a-z] = −?\d+(?:[./]\d+)?(?![\d/(^])/g) ?? []
   if (x.ops.length === 1 && eq && given.some((g) => { const y = parse(g.replace(/[.]$/, '')) as Ex & { k: 'rel' }; return equal(y.xs[1], x.xs[1]) && JSON.stringify(y.xs[0]) === JSON.stringify(x.xs[0]) })) return true
   // With those numbers put in.
   if (eq && given.length) {

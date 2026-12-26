@@ -54,7 +54,7 @@ function grid(d: Grid): string {
   out.push(`It runs from ${whole(d.x[0] * wx)} to ${whole(d.x[1] * wx)} across and from ${whole(d.y[0] * wy)} to ${whole(d.y[1] * wy)} up.`)
   if (d.axes) out.push(`The axis across is named ${d.axes[0]} and the axis up is named ${d.axes[1]}.`)
   if (d.through) out.push('A straight line starts at the origin.')
-  for (const p of d.points ?? []) out.push(`${!p.name && d.points!.length > 1 ? 'A point' : named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
+  for (const p of d.points ?? []) out.push(`${!p.name && d.axes && d.points!.length > 1 ? 'A point' : named(p.name)} is ${d.through ? 'on the line, ' : ''}${where(p.x, p.y)}.`)
   return [...out, ...(d.shapes ? figures().shapeWords(d) : []), ...graphs(d), ...(d.plots ? plotKit().words(d, place) : [])].join(' ')
 }
 
@@ -83,7 +83,7 @@ function runWords(r: Run, name: string): string {
 }
 /** What's graphed on a grid. Where two graphs meet isn't said, since that's what a question asks: each one's list has the point in it, to be found. */
 function graphs(d: Grid): string[] {
-  const { lines = [], shade = [], runs = [], curve } = d, meet = shade.length ? [] : meetings(d), out = lines.map((l) => lineWords(l, d, meet))
+  const { lines = [], shade = [], runs = [], curve } = d, meet = shade.length || d.plots ? [] : meetings(d), out = lines.map((l) => lineWords(l, d, meet))
   if (shade.length) {
     const side = { above: 'above', below: 'below', left: 'to the left of', right: 'to the right of' } as const
     out.push(`The part ${shade.map(([i, s]) => `${side[s]} ${lines[i].name ? `line ${lines[i].name}` : 'the line'}`).join(' and ')} is shaded.`)
