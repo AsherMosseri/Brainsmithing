@@ -1614,7 +1614,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D395: Left out of Java for now: lambdas, parsed text, two-dimensional arrays, recursion, `try` and `catch`, maps and cameras.
 - D396: Someone partway through Java sees nothing move.
 - D397: Simulated limits that turned on luck take more learners, and stay what they were.
-- D398: Nobody has seen any of this on a real phone, its browser tests were written without being run, and the new grammar waits for a blind solver.
+- D398: Nobody has seen any of this on a real phone, and its browser tests were written without being run. Fresh readers answered 710 of its questions.
 - D399: Spanish by ear and Italian by ear have a page each, 30 and 18 skills, outside the daily session.
 - D400: Their skills are `hear.es.*` and `hear.it.*`, and FOLD_VERSION doesn't change for them.
 - D401: Slower counts the same as full speed, which always comes first.

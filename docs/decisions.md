@@ -1270,7 +1270,7 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 - **What the check places** is now also held to a number for every question asked. As a share of what's known, its limit went from 0.45 to 0.4, since each question speaks for more skills.
 - **Quicker and smaller tests.** A simulated year folds into one state and not a copy a day, with the same results to the byte. Spelling's pace is two files, and so are English's beside math and the words', so that none takes over two minutes here.
 
-**398. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar questions haven't been solved blind yet: `scripts/english-blind.ts` writes them out for someone who hasn't seen them.
+**398. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar and the listening questions were answered fresh, 710 of them, by five readers who hadn't seen them. No key was wrong. About a hundred lines were changed after, mostly wrong choices that could be defended, right ones that stood out, and reasons that weren't true.
 
 ## Spanish and Italian by ear
 
