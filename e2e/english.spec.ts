@@ -168,7 +168,7 @@ for (const c of CELLS) test.describe(c.name, () => {
 
     let asked = 2
     for (; !(await page.getByRole('heading', { name: /English check done\.$/ }).count()); asked++) {
-      if (asked > 10) throw new Error('the part never ended')
+      if (asked > 12) throw new Error('the part never ended')
       await answerRight(page)
       await goOn(page)
     }

@@ -15,7 +15,7 @@ import { alternatives, planDay, type DayInput } from '../mental/plan.ts'
 import { ENGLISH, ENGLISH_GRAPH, ENGLISH_ORDER, isEnglish, levelOf, strandOf } from './catalog.ts'
 import { CHECKED, checkBegun, checkIsLater, clusterMark, PER_PART } from './check.ts'
 import { LATE, LEARNERS, months, PAUSED } from './months.ts'
-import { alternate, chooseEnglish, ENGLISH_STUCK, MAX_LEARNING_ENGLISH, newEnglish, PARTS, PARTS_IN } from './plan.ts'
+import { alternate, chooseEnglish, ENGLISH_STUCK, englishTurn, MAX_LEARNING_ENGLISH, newEnglish, PARTS, PARTS_IN } from './plan.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -48,7 +48,7 @@ describe('what English asks of a day', () => {
     expect(plan(checked(), { english: false })).toEqual(plan(checked(), { english: undefined }))
   })
 
-  it('starts with its check, in parts of ten at most, with nothing else placed that day', () => {
+  it('starts with its check, in parts of twelve at most, with nothing else placed that day', () => {
     const d = checked([], { english: false })
     d.marks[ORDER.at(-1)!] = {} as Marks
     delete d.skills[ORDER.at(-1)!]
@@ -77,6 +77,19 @@ describe('what English asks of a day', () => {
     const d = checked()
     d.marks[ENGLISH] = { dives: [today - 4] } as Marks
     expect(plan(d).blocks.some((b) => b.subject === ENGLISH)).toBe(true)
+  })
+
+  it('takes a day in three at ten minutes while its check is open, and comes a day sooner after word parts', () => {
+    const turn = (ago: number, parts: boolean, every: 2 | 3 | 4) => { const d = checked(); d.marks[ENGLISH] = { dives: [today - ago] } as Marks; if (parts) d.marks.vo = { dives: [today - ago] } as Marks; return englishTurn(d, today, every) }
+    expect([1, 2, 3, 4].map((n) => turn(n, false, 4))).toEqual([false, false, false, true])
+    expect([1, 2, 3, 4].map((n) => turn(n, true, 4))).toEqual([false, false, true, true])
+    expect([1, 2, 3].map((n) => turn(n, false, 3))).toEqual([false, false, true])
+    expect([1, 2].map((n) => turn(n, true, 2))).toEqual([false, true])
+    const d = checked([], { english: false })
+    d.marks[ENGLISH] = { dives: [today - 2] } as Marks
+    expect(has(d)).toBe(false)
+    d.marks[ENGLISH] = { dives: [today - 3] } as Marks
+    expect(plan(d).blocks.find((b) => b.kind === 'check')).toMatchObject({ subject: ENGLISH })
   })
 
   it('starts nothing new on Pause or in catch-up', () => {
@@ -251,7 +264,8 @@ describe('months of sessions with English beside math, mental math and FTC', () 
   }
 
   it('settles into light upkeep for a learner who knows it all, and asks placed skills again now and then', { timeout: 120_000 }, async () => {
-    const { days } = await simulateMath({ sch, days: 120, seed: 'knows', len: 10, english: true, light: (d) => d > 0 && LATE(d), paused: PAUSED, knows: new Set(MATH_ORDER), knowsEnglish: new Set(ENGLISH_ORDER) })
+    // 120 days while there were 56 skills to show, and there are 150.
+    const { days } = await simulateMath({ sch, days: 160, seed: 'knows', len: 10, english: true, light: (d) => d > 0 && LATE(d), paused: PAUSED, knows: new Set(MATH_ORDER), knowsEnglish: new Set(ENGLISH_ORDER) })
     promises(days, 10)
     expect(days.at(-1)!.freshEnglish).toBeLessThanOrEqual(2)
     // Lessons a slip in the opening questions brought on: 12 at most while there were 56 skills, and there are 150.

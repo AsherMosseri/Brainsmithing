@@ -425,7 +425,7 @@ export class MentalSession {
       b.slots = lessonSlots(pick.tech)
       delete b.defer
     }
-    if (b.defer === 'parts') { b.slots = partsSlots(this.d, this.r); delete b.defer }
+    if (b.defer === 'parts') { b.slots = partsSlots(this.d, this.today(), this.r); delete b.defer }
     if (b.defer === 'word') {
       const id = nextWord(this.d)
       b.slots = id ? meetSlots(id) : []

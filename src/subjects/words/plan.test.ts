@@ -13,6 +13,8 @@ import { ORDER } from '../mental/catalog.ts'
 import { planDay, type DayInput, type Length } from '../mental/plan.ts'
 import { isVocab } from './catalog.ts'
 import { yearWith } from './pace.ts'
+import { partsSlots } from './plan.ts'
+import '../../gen/words/load-now.ts'
 
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
@@ -53,6 +55,10 @@ describe('words in a day’s plan', () => {
     expect(plan(state(some(4)), { light: true })).toMatchObject({ planned: 4, line: 'Light review: 4 words, then done for today.' })
     expect(plan(state(some(4)), { light: true, words: false }).blocks).toEqual([])
     expect(JSON.stringify(plan(state(some(4)), { words: false }))).not.toContain('vo.')
+  })
+  it('teach three parts at a time, and four when the last turn was four weeks ago, as at ten minutes', () => {
+    const at = (ago?: number) => { const d = state({}); if (ago !== undefined) d.marks.vo = { dives: [TODAY - ago, TODAY] }; return partsSlots(d, TODAY, rng('parts')).filter((x) => x.role === 'explain').length }
+    expect([at(), at(10), at(27), at(28), at(40)]).toEqual([3, 3, 3, 4, 4])
   })
   it('take a third of the review at most while others are waiting for it', () => {
     const d = state(some(20))

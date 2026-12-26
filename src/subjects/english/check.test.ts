@@ -3,18 +3,18 @@ import { empty, type CheckAnswer, type Derived } from '../../engine/fold.ts'
 import { rng } from '../../engine/rng.ts'
 import { knowingEnglish } from '../math/sim-learner.ts'
 import { ENGLISH_GRAPH, ENGLISH_ORDER, clusterOf } from './catalog.ts'
-import { CHECKED, checkBegun, checkedCluster, checkOpen, clusterMark, isGap, nextQuestion, outcome, PER_CLUSTER, questionsLeft, unsure, type Question } from './check.ts'
+import { CHECKED, checkBegun, checkedCluster, checkOpen, clusterMark, isGap, nextQuestion, outcome, PER_CLUSTER, PER_PART, questionsLeft, unsure, type Question } from './check.ts'
 
 const answer = (d: Derived, q: Question, ok: boolean, day = 1) => { d.checks.en = [...(d.checks.en ?? []), { skill: q.skill, ok, ms: 5000, tier: q.tier, day } satisfies CheckAnswer] }
 /** Marks what the finished clusters say, as a part's end does. */
 const settle = (d: Derived) => { const o = outcome(d); for (const id of [...(o?.known ?? []), ...(o?.clusters ?? [])]) d.marks[id] = { ...d.marks[id], placed: 1 } }
-/** The whole check for a learner, ten questions a part. */
+/** The whole check for a learner, a part at a time. */
 function run(right: (q: Question) => boolean): { d: Derived; asked: Question[] } {
   const d = empty(), asked: Question[] = []
   for (let q = nextQuestion(d); q; q = nextQuestion(d)) {
     asked.push(q)
     answer(d, q, right(q))
-    if (asked.length % 10 === 0) settle(d)
+    if (asked.length % PER_PART === 0) settle(d)
     if (asked.length > 100) throw new Error('never ends')
   }
   settle(d)

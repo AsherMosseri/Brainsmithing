@@ -690,7 +690,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - **Sentence combining** runs in 2 of every 5 English sessions.
   - Disputed usages (singular they, split infinitives) are explained choices and never auto-graded errors.
   - House style: US English, serial comma.
-- **Grammar placement:** 24 clusters × 2 items at most, ten a session (D389).
+- **Grammar placement:** 24 clusters × 2 items at most, twelve a session (D389).
 - **Vocabulary:**
   - 1,200 tier-2 words chosen from NGSL 1.2 and NAWL 1.2 (CC BY-SA, kept isolated in `data/third_party/` with their LICENSE files).
   - Glosses checked against Open English WordNet (CC BY), wordfreq Zipf values at build time, syllables from CMUdict. No AVL and no AWL.
@@ -1607,10 +1607,11 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D388: FOLD_VERSION goes to 17, and an old log folds to the same state.
 - D389: The grammar check is 24 clusters, two questions each at most, and "I haven't learned this" ends a cluster.
 - D390: Someone checked before is asked only about the nine new clusters, once the lesson they're in is done.
-- D391: All of the grammar takes one to two years at these shares, and a day takes as long as it did.
+- D391: All of the grammar takes one to two years at these shares, and a day takes as long as it did. At ten minutes the check comes every third day, and word parts every four weeks.
 - D392: The new grammar is 1,957 sentences by hand. What good writers differ on is taught as a choice.
 - D393: Java from unit 12 on is written several lines at a time: Enter is a new line, and ⌘ or Ctrl with Enter checks.
 - D394: The made-up robot has encoders, an IMU, a distance sensor and bulk reads, and nothing that lifts runs unguarded.
 - D395: Left out of Java for now: lambdas, parsed text, two-dimensional arrays, recursion, `try` and `catch`, maps and cameras.
 - D396: Someone partway through Java sees nothing move.
-- D397: Nobody has seen any of this on a real phone, its browser tests were written without being run, and the new grammar waits for a blind solver.
+- D397: Simulated limits that turned on luck take more learners, and stay what they were.
+- D398: Nobody has seen any of this on a real phone, its browser tests were written without being run, and the new grammar waits for a blind solver.

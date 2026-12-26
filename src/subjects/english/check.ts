@@ -17,8 +17,8 @@ import type { Tier } from '../../gen/mental/types.ts'
 import { CLUSTERS } from '../../gen/english/map.ts'
 import { clusterOf, ENGLISH, ENGLISH_GRAPH, ENGLISH_ORDER, levelOf } from './catalog.ts'
 
-/** Questions in one part, and in a whole cluster. */
-export const PER_PART = 10, PER_CLUSTER = 2
+/** Questions in one part, and in a whole cluster. Twelve, so that the whole check is four parts. */
+export const PER_PART = 12, PER_CLUSTER = 2
 
 /** Everything a skill builds on, or only what's in its own cluster. */
 function under(id: string, own: boolean): string[] {

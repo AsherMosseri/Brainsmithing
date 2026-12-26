@@ -13,7 +13,8 @@ import { FTC } from '../ftc/catalog.ts'
 import { MATH } from '../math/catalog.ts'
 import { mathBeingLearned as beingLearned, MIN_CHECK, RECHECK_DAYS } from '../math/plan.ts'
 import { MASTER_PREF, statusOf } from '../mental/catalog.ts'
-import { checkBegun, checkedCluster, checkedOn, checkOpen, isGap, PER_PART, questionsLeft, unsure } from './check.ts'
+import { VOCAB } from '../words/catalog.ts'
+import { checkBegun, CHECKED, checkedCluster, checkedOn, checkOpen, isGap, PER_PART, questionsLeft, unsure } from './check.ts'
 import { clusterOf, ENGLISH, ENGLISH_GRAPH, ENGLISH_ORDER, englishSeconds, levelOf, strandOf } from './catalog.ts'
 
 /** Skills being learned at once. */
@@ -49,9 +50,10 @@ export function newEnglish(d: Derived, today: number): string[] {
   const last = new Map<string, number>()
   for (const id of ENGLISH_ORDER) last.set(strandOf(id), Math.max(last.get(strandOf(id)) ?? 0, d.marks[id]?.started ?? 0))
   const lastIn = (strand: string) => last.get(strand)!
+  const gaps = new Map(CHECKED.map((c) => [c.id, isGap(d, c.first)])), gap = (id: string) => Number(gaps.get(clusterOf(id)))
   const wait = enoughParts(d) ? (id: string) => Number(strandOf(id) === PARTS) : () => 0
   return ENGLISH_ORDER.filter((id) => checkedCluster(d, clusterOf(id)) && statusOf(d, id, today) === 'new' && (ENGLISH_GRAPH.prereqs.get(id) ?? []).every((e) => inUse(d, e.id, today)))
-    .sort((a, b) => wait(a) - wait(b) || Number(isGap(d, b)) - Number(isGap(d, a)) || levelOf(a) - levelOf(b) || lastIn(strandOf(a)) - lastIn(strandOf(b)))
+    .sort((a, b) => wait(a) - wait(b) || gap(b) - gap(a) || levelOf(a) - levelOf(b) || lastIn(strandOf(a)) - lastIn(strandOf(b)))
 }
 
 export interface EnglishLesson { skill: string; continuing: boolean }
@@ -137,20 +139,22 @@ export function englishWants(d: Derived, today: number, opts: { paused: boolean;
 }
 
 /** Study days on or before yesterday with a deep part, newest first. An FTC dive's day is nobody's turn. */
-function turns(d: Derived, today: number): { day: number; math: boolean; english: boolean }[] {
+function turns(d: Derived, today: number): { day: number; math: boolean; english: boolean; parts: boolean }[] {
   const of = (subject: string) => new Set(d.marks[subject]?.dives ?? [])
-  const mine = of(ENGLISH), math = of(MATH), ftc = of(FTC)
+  const mine = of(ENGLISH), math = of(MATH), ftc = of(FTC), parts = of(VOCAB)
   return Object.entries(d.days).map(([k, v]) => [Number(k), v.ms] as const)
     .filter(([day, ms]) => day < today && ms > 0 && (mine.has(day) || math.has(day) || !ftc.has(day)))
-    .map(([day]) => ({ day, math: math.has(day), english: mine.has(day) })).sort((a, b) => b.day - a.day)
+    .map(([day]) => ({ day, math: math.has(day), english: mine.has(day), parts: parts.has(day) })).sort((a, b) => b.day - a.day)
 }
 
 /**
  * Whether it's English's turn: every fourth day with a deep part in a
- * ten-minute session. While its check is open, when there's no math, and in
- * longer sessions, which have room for more than one deep part, every other day.
+ * ten-minute session, and every third while its check is open. When there's no
+ * math, and in longer sessions, which have room for more than one deep part,
+ * every other day. After a turn that went to word parts, the next comes a day
+ * sooner in a ten-minute session, so that grammar gives up less for them.
  */
-export const englishTurn = (d: Derived, today: number, every: 2 | 4): boolean => !turns(d, today).slice(0, every - 1).some((x) => x.english)
+export const englishTurn = (d: Derived, today: number, every: 2 | 3 | 4): boolean => !turns(d, today).slice(0, every - 1).some((x, i) => x.english && !(every === 4 && i === 2 && x.parts))
 
 /** Ten minutes with English on: math goes every other day, so mental math and English share the rest. */
 export const mathAfter = (d: Derived, today: number): boolean => { const last = turns(d, today)[0]; return last === undefined || !last.math }

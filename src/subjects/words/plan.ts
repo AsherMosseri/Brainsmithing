@@ -10,9 +10,10 @@ import { metWords, newParts, taughtParts, VOCAB } from './catalog.ts'
 
 /** Words' share of the review before the other subjects', by count and by time. Room the others leave goes to more words. */
 export const REVIEW_SHARE = 1 / 3
-/** Word parts take one of English's turns this many days after the last time: about one turn in five. */
-export const PARTS_EVERY = { short: 20, long: 10 } as const
-export const PARTS_A_TURN = 3
+/** Word parts take one of English's turns this many days after the last time: about one turn in six at ten minutes, and in five in longer sessions. */
+export const PARTS_EVERY = { short: 28, long: 10 } as const
+/** New ones at a time, and at ten minutes, where a turn is four weeks after the last. */
+export const PARTS_A_TURN = 3, PARTS_A_MONTH = 4
 
 /** Whether English's turn today goes to word parts: not before its first lesson. */
 export function partsToday(d: Derived, today: number, short: boolean): boolean {
@@ -28,13 +29,13 @@ export const meetSlots = (id: string): Slot[] => [{ tech: id, role: 'meet' }, { 
 export const partsBlock = (seconds: number): Block => ({ kind: 'dive', subject: VOCAB, slots: [], budgetS: seconds, defer: 'parts' })
 
 /**
- * A word-parts turn: up to three new ones, each explained and asked about
+ * A word-parts turn: up to three new ones, or four after a month, each explained and asked about
  * twice, then a mix of the older ones, the weakest first, and words met
  * lately. The block's time says where it stops.
  */
-export function partsSlots(d: Derived, r: Rng): Slot[] {
+export function partsSlots(d: Derived, today: number, r: Rng): Slot[] {
   if (!wordsLoaded()) return []
-  const fresh = newParts(d).slice(0, PARTS_A_TURN), weak = (id: string) => d.skills[id]?.v ?? 0
+  const last = d.marks[VOCAB]?.dives?.filter((x) => x < today).at(-1), fresh = newParts(d).slice(0, last !== undefined && today - last >= PARTS_EVERY.short ? PARTS_A_MONTH : PARTS_A_TURN), weak = (id: string) => d.skills[id]?.v ?? 0
   const old = taughtParts(d).sort((a, b) => weak(a) - weak(b) || (d.skills[a]?.lastT ?? 0) - (d.skills[b]?.lastT ?? 0)).slice(0, 6)
   const order = new Map(allWords().map((w, i) => [w.id, i])), lately = metWords(d).filter((id) => order.has(id)).sort((a, b) => order.get(b)! - order.get(a)!).slice(0, 12)
   const words = r.shuffle(lately).slice(0, 4), ask = (tech: string): Slot => ({ tech, role: 'practice' })

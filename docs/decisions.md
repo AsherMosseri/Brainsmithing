@@ -1224,7 +1224,7 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 
 **388. FOLD_VERSION is 17.** The edges among the 56 skills live in versions 11 to 16 stay as they were, kept in `data/english/live-edges.json`. A test folds three made-up months of answers on those skills with the old graph and the new one, and gets the same state. No question on them changed either: the seeds a test pins give what they gave. A wrong choice can now name one of the new skills as the one it belongs to.
 
-**389. The check is two questions a cluster at most, 48 over 24 clusters,** ten at a time, so five parts on different days.
+**389. The check is two questions a cluster at most, 48 over 24 clusters,** twelve at a time, so four parts on different days. Three parts of ten was the check of 56 skills.
 - **"I haven't learned this" to a cluster's first question ends it there,** as a gap. That's no guess, so it needs no second question. Made-up learners who say so now and then are asked 40 to 44.
 - **Two right answers speak for everything the two skills build on,** in other clusters too, once those have been asked and weren't missed. Before, it stopped at the cluster's edge.
 - **What it places.** With everything right, 99 of 150, and the other 51 open their lessons with two questions. For someone who knows 63% of the map and slips one time in twelve, it finds about four in ten of the skills they know, where it found half of 56. That's more for each question asked, since a cluster's two now speak for six skills and not four. It places 9% of the skills they don't know, and someone guessing at everything gets 5% placed. Pooling the answers across clusters, and picking other questions to ask, were tried and changed this by a point or two.
@@ -1233,15 +1233,19 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 
 **391. More grammar takes longer, and a day doesn't.** English's share of a session is what it was (decision 159), gaps still come first, then earlier school years. Simulated until every skill is placed or taught, one made-up learner of each sort:
 
-| Learner | Half of the 150, by day | All of them, by day | Session, average minutes | 19 days in 20 under | Longest |
+| Learner | Half of the 150, by day | All of them, by day | Session, average minutes | 19 days in 20 are under | Longest |
 |---|---|---|---|---|---|
-| 10 minutes, 15% missing, FTC | 250 | 646 | 8.2 | 11.6 | 15.9 |
-| 10 minutes, 50% missing | 262 | 591 | 9.2 | 12.2 | 15.3 |
+| 10 minutes, 15% missing, FTC | 236 | 634 | 8.3 | 11.9 | 15.1 |
+| 10 minutes, 50% missing | 284 | 605 | 9.1 | 12.0 | 14.9 |
 | 20 minutes, 20% missing, FTC | 218 | 449 | 15.1 | 21.9 | 26.0 |
-| 30 minutes, 30% missing, FTC | 186 | 381 | 17.4 | 26.0 | 37.3 |
-| 10, 20 or 30 minutes, knows it all | 15 to 19 | 116 to 129 | 8.0, 13.2, 12.1 | 11.7, 20.7, 21.9 | 30.2 |
+| 30 minutes, 30% missing, FTC | 126 | 333 | 17.3 | 25.7 | 36.1 |
+| 10 minutes, knows it all | 15 | 186 | 8.4 | 11.6 | 14.6 |
+| 20 minutes, knows it all | 15 | 120 | 12.8 | 20.5 | 25.3 |
+| 30 minutes, knows it all | 23 | 161 | 12.6 | 23.8 | 32.4 |
 
-  "Missing" is the share of what they could learn next that they don't know, so with a map this deep the first of them has about 95 of the 150.
+  "Missing" is the share of what they could learn next that they don't know, so with a map this deep the first of them has about 95 of the 150. Two shares had to be put right at ten minutes, where a turn more or less counts:
+- **The check comes every third day that has a deep part,** where it was every other day. A longer check at the old pace left math 0.746 of what it has alone, under the three quarters it's promised. Now it's 0.77 over 24 made-up learners of each of two sorts, and it was 0.76 with 56 skills.
+- **Word parts come every four weeks, four at a time,** where it was three every twenty days, and grammar's next turn after them is a day sooner. While there were few skills to teach, a year with words in it got to nearly all of them anyway. Now every turn given to word parts is a lesson less, and they were taking a quarter of the lessons. They leave 0.83 of them now, over 23 learners, and 43 parts are still met in a year.
 
 **392. What the new skills are made of.** 1,957 sentences written by hand, 20 to 30 a skill, for 3,151 in all. 33 of the skills turn on judgment (tone, order, emphasis, which word is exact), and there the question names a purpose or a reader, one choice is plainly best for it, and the note says why the others are worse here.
 - **Where good writers differ, it's taught as a choice.** Nothing disputed is marked wrong, and one skill is about just that.
@@ -1259,4 +1263,11 @@ The longest days are ones where a lesson took longer than usual. Over eight 10-m
 
 **396. Someone partway through Java sees nothing move.** The first 50 skills are where they were, a test holds them there, and the next lesson is the one it was going to be. The list on the Lessons page was missing one of the new ones, "Telling the IMU how it sits", and has it now.
 
-**397. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar questions haven't been solved blind yet: `scripts/english-blind.ts` writes them out for someone who hasn't seen them.
+**397. Simulated limits that were luck are measured over more learners, and stay what they were.**
+- **Words, on the worst day of a year:** 13 other reviews at most. The eleven learners it was tried on come to 13.3 now, and 35 of them to 12.8. That day is mostly the FTC cards' doing, in the seventh week, so one learner has 9 and another 20. It's tried on 24 others, at 12.6.
+- **Reading at ten minutes** takes eight learners, not three. It leaves 0.44 of the grammar lessons, and the limit is 0.4.
+- **Someone who knows all the grammar** gets 160 light days to show it, not 120, since there are 94 more skills to check.
+- **What the check places** is now also held to a number for every question asked. As a share of what's known, its limit went from 0.45 to 0.4, since each question speaks for more skills.
+- **Quicker and smaller tests.** A simulated year folds into one state and not a copy a day, with the same results to the byte. Spelling's pace is two files, and so are English's beside math and the words', so that none takes over two minutes here.
+
+**398. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. How it fits at 320 px is worked out from the markup and from measured lengths. The new grammar questions haven't been solved blind yet: `scripts/english-blind.ts` writes them out for someone who hasn't seen them.
