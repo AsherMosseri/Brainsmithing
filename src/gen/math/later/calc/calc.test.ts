@@ -34,9 +34,9 @@ await loadStories()
 bringMakers(CALC_MAKERS)
 for (const [id, own] of [['ma.s25.11', S2511], ['ma.s25.12', S2512]] as const) (FRAMES as Record<string, typeof S2511>)[id] ??= own
 
-// CALC=s25.03 looks at some skills, and SEEDS=10000 at more of each.
+// CALC=s25.03 looks at some skills, SEEDS=10000 at more of each, and FROM=5000 starts further on.
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
-const TIERS: Tier[] = [1, 2, 3], ONLY = env.CALC?.split(','), SEEDS = Number(env.SEEDS ?? 500)
+const TIERS: Tier[] = [1, 2, 3], ONLY = env.CALC?.split(','), SEEDS = Number(env.SEEDS ?? 500), FROM = Number(env.FROM ?? 0)
 const ALL = S25.filter((g) => !ONLY || ONLY.some((x) => g.id.includes(x)))
 const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
 const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
@@ -48,13 +48,13 @@ describe('calculus', () => {
       let named = 0, all = 0
       for (const tier of TIERS) {
         const seen = new Set<string>(), asks = new Map<string, Set<string>>()
-        for (let seed = 0; seed < SEEDS && errs.length < 8; seed++) {
+        for (let seed = FROM; seed < FROM + SEEDS && errs.length < 8; seed++) {
           const p = make(g, seed, tier), same = JSON.stringify([p.prompt, p.answer, p.params, p.diagram], keyed), kind = g.kindOf!(p)
           asks.set(kind, (asks.get(kind) ?? new Set()).add(askedAs(p)))
           if (seen.has(same)) continue
           seen.add(same)
-          errs.push(...verify(g, p, CHECK_S25[g.id], { steps: seed < 1500 }))
-          if ((p.diagram || p.answer.kind === 'choice') && seed < 1500) errs.push(...verifyPicture(p))
+          errs.push(...verify(g, p, CHECK_S25[g.id], { steps: true }))
+          if ((p.diagram || p.answer.kind === 'choice') && seed < 5000) errs.push(...verifyPicture(p))
           if (tier === 2 && ['yesno', 'spot', 'choice'].includes(p.answer.kind)) errs.push(`${g.id}: a guess at tier 2`)
           const v = valueOf(p), a = p.answer
           if (v || a.kind === 'math') {

@@ -51,8 +51,9 @@ export function area(f: Fn, a: number, b: number, n = 400): number {
 /** Every place from lo to hi where a function is 0, to a millionth. */
 export function zeros(f_: Fn, lo = -30, hi = 30, step = 1 / 48): number[] {
   const f = tried(f_), out: number[] = [], add = (x: number) => { if (!out.some((y) => Math.abs(x - y) < 1e-4)) out.push(Math.round(x * 1e9) / 1e9 + 0) }
-  for (let a = lo; a < hi; a += step) {
-    const b = a + step, m = (a + b) / 2, [p, q, t] = [f(a), f(b), f(m)]
+  for (let a = lo, last = f(lo); a < hi; a += step) {
+    const b = a + step, m = (a + b) / 2, [p, q, t] = [last, f(b), f(m)]
+    last = q
     if (Math.abs(p) < 1e-11) { add(a); continue }
     if (p * q < 0 && Math.abs(p) < 1e6 && Math.abs(q) < 1e6) { let [l, r] = [a, b]; for (let i = 0; i < 60; i++) { const c = (l + r) / 2; if (f(l) * f(c) <= 0) r = c; else l = c } add((l + r) / 2) }
     // A touch: closest to 0 in the middle.

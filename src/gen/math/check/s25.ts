@@ -134,7 +134,7 @@ const CHECK_S25_SLOPES: Readonly<Record<string, Checker>> = {
     [/^What is the derivative of (.+)\?$/, (f) => sameRule(D(cubed(f)))],
     [/^f\(x\) = (.+)\. What is f’\(x\)\?$/, (f) => sameRule(D(rule(f)))],
     [/^f\(x\) = (.+)\. What is f’\((\S+)\)\?$/, (f, c) => number(slope(rule(f), num(c)))],
-    [/^For what x is the slope of y = (.+) equal to (\S+)\?$/, (f, s) => number(single(zeros((x) => slope(rule(f), x) - num(s))))],
+    [/^For what x is the slope of y = (.+) equal to (\S+)\?$/, (f, s) => { const y = rule(f), k = num(s); return number(single(zeros((x) => slope(y, x) - k))) }],
     [/^f\(x\) = (.+), and f’\((\S+)\) = (\S+)\. What is a\?$/, (f, x, s) => closes((a) => slope((t) => valueAt(f, { x: t, a }), num(x)) - num(s))],
   ]),
   'ma.s25.09': (p, d) => read(p, [
@@ -143,7 +143,7 @@ const CHECK_S25_SLOPES: Readonly<Record<string, Checker>> = {
     [/^What is the equation of the line tangent to y = (.+) at x = (\S+)\?$/, (f, c) => lineIs(num(c), rule(f)(num(c)), slope(rule(f), num(c)))],
     [/^f\((\S+)\) = (\S+) and f’\(\1\) = (\S+)\. Use the tangent line to estimate f\((\S+)\), as a decimal\.$/, (c, y, k, x) => number(num(y) + num(k) * (num(x) - num(c)), 1000)],
     [/^What is the equation of the line at a right angle to y = (.+) at x = (\S+)\?$/, (f, c) => lineIs(num(c), rule(f)(num(c)), -1 / slope(rule(f), num(c)))],
-    [/^For what x is the line tangent to y = (.+) parallel to y = (.+)\?$/, (f, l) => number(single(zeros((x) => slope(rule(f), x) - slope(rule(l), 0))))],
+    [/^For what x is the line tangent to y = (.+) parallel to y = (.+)\?$/, (f, l) => { const y = rule(f), k = slope(rule(l), 0); return number(single(zeros((x) => slope(y, x) - k))) }],
     [/^The line tangent to y = (.+) at x = (\S+) crosses the x-axis\. For what x\?$/, (f, c) => { const x = num(c), y = rule(f)(x), k = slope(rule(f), x); return number(single(zeros((t) => y + k * (t - x), -60, 60))) }],
   ]),
   'ma.s25.10': (p, d) => read(p, [
@@ -187,7 +187,7 @@ const total = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0)
 /** The space between two functions, split wherever they cross. */
 function apart(f: Fn, g: Fn, a: number, b: number): number { const gap_: Fn = (x) => f(x) - g(x), at = [a, ...zeros(gap_, a - 0.013, b + 0.013).filter((x) => x > a + 1e-6 && x < b - 1e-6), b]; return total(at.slice(1).map((x, i) => Math.abs(area(gap_, at[i], x)))) }
 /** Between the first place and the last where they cross. */
-const enclosed = (f: string, g: string): number => { const at = zeros((x) => rule(f)(x) - rule(g)(x), -12.013, 12.013); if (at.length < 2) throw new Error('they don’t close off a space'); return apart(rule(f), rule(g), at[0], at.at(-1)!) }
+const enclosed = (f: string, g: string): number => { const y = rule(f), z = rule(g), at = zeros((x) => y(x) - z(x), -12.013, 12.013); if (at.length < 2) throw new Error('they don’t close off a space'); return apart(y, z, at[0], at.at(-1)!) }
 const shadedFrom = (d: string): [number, number] => { const [a, b] = find(d, /between the two graphs is shaded, from (.+?) to ([^.]+)\./).map((w) => (w === 'the origin' ? 0 : placeIn(w).x)); return [a, b] }
 const CHECK_S25_AREAS: Readonly<Record<string, Checker>> = {
   'ma.s25.13': (p) => read(p, [

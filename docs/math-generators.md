@@ -20,6 +20,7 @@ Math has 342 skills in 26 strands. `data/math/skills.json` lists them all, and t
 | `src/gen/math/later/seq/` | Strands 15 and 16: sequences, series, complex numbers and matrices. `s16.ts` holds polar form (16.05) apart in `S16_WAITING`: it's made and tested, and off until strand 21 teaches the unit circle |
 | `src/gen/math/later/trig/` | Strand 21: trigonometry past the right triangle, triangles without a right angle, vectors, polar coordinates and conics, in a file of their own that loads the same way. `kit.ts` there has the exact values around the circle, each a fraction times a root, and angles written either way. `s21-proofs.ts` is all written by hand |
 | `src/gen/math/later/disc/` | Strands 24 and 26, log scales (13.12) and the statistics about judging (22.11, 22.12, 22.13, 22.16), in a file of their own that loads the same way. `kit.ts` there has numbered claims to judge (`judged`, `mixOf`), words to pick from (`four`) and small networks; `ideas.ts` makes a skill from a bank of contest ideas (`bank`). The map's side of them is `s24.ts`, `s26.ts` and `judging.ts` |
+| `src/gen/math/later/calc/` | Strand 25: limits, derivatives and integrals, in a file of their own that loads the same way. `kit.ts` there has polynomials with their slopes and areas, and the notation. The stories of 25.11 and 25.12 are in `stories/s25-best.ts` and `s25-rates.ts`. Checkers use no rule of calculus: `check/calculus.ts` goes closer and closer, measures between two near places, or adds up thin strips |
 | `data/math/sources.json` | The page behind each figure from the world in the problems |
 | `src/gen/math/pictures.ts` | The skills of strands 1 to 4 that need a picture, with `check/pictures.ts` |
 | `src/diagram/` | Diagrams: `types.ts` is the data, `draw.ts` the drawing, `say.ts` the words, `mark.ts` answers marked on one. `figure.ts` draws geometry’s figures and shapes on a grid, and `chance.ts` scatter plots, two-way tables, trees, bell curves, Venn diagrams, spinners, a shape in a shape and Pascal’s triangle. `plots.ts` draws curves by their rules (polynomials, roots, exponentials, one line over another) and the rows of a synthetic division. Each loads with its makers |
@@ -143,6 +144,16 @@ A slip whose answer happens to be right is ignored when it's looked up, so you d
 
 `sin^2 x`, `sin 2x`, `sin(x + π)`, `arcsin(1/2)` and `sin 30°` are all read. An `ƒ` in an answer's `letters` puts the six functions on the pad, and `∿` only sine and cosine. θ, ⟨ and ⟩ are drawn only inside backticks: the reading font has none of them.
 
+### Calculus
+
+| Form | Takes | Asks for |
+|---|---|---|
+| `limit` | a number, ∞ or −∞ (a key), or "does not exist" (always a button). That button gets another go when the limit is ∞ or −∞ | "What is the limit…" |
+| `rule` | any equal function, however it's put together, once its arithmetic is done | "What is the derivative…" |
+| `antiderivative` | anything that differs from the kept one by a constant and has its + C. Without the C it gets another go. `letters` needs a `C` | "End with + C." |
+
+In backticks: `limit as x goes to 3 of (x^2 − 1)`, `limit from the left as x goes to 0 of (1/x)`, `integral from 0 to 3 of (x^2) dx`, `integral of (2x) dx`, `d/dx (x^3)` and `f'(x)`. They're drawn with lim, ∫ and ′, and read as those words in plain text. An `ℓ` in an answer's `letters` puts ln on the pad.
+
 In the notation, `log_2(8)` has its base after a low dash, `log(100)` is base 10, and `infinity` is ∞. The pad's log key opens a box for the base, and leaving it empty means 10.
 
 **Room at 320 px.** `needsRoom` in `src/ui/dock.ts` says which questions keep the keypad docked at the bottom of a phone: ones with a picture, a story, a matrix, one of the forms above, or drawn algebra longer than two lines. A new form with a tall question or a tall answer goes in its list.
@@ -212,6 +223,9 @@ Wrap the problem: `drawn(num(...), { kind: 'triangle', angles: [50, 60, 70], tex
 
 - **Waves, ovals, hyperbolas and arrows** are `waves`, `conics` and `arrows` on a `grid` (`turns.ts`). `pi` on a grid counts its x-axis in parts of π, so many squares to one. A wave's `turn` is in squares too.
 - **An angle in a circle** is a `turn`, and **a polar grid** is a `polar`, with points by ring and spoke, or a curve r = a + b·f(nθ).
+
+- **Shading under a curve** is on a `grid` with `plots`: `bars` stand side by side on the axis across, and `fill` shades from one x to another, between the first plot and the next one, a line, or the axis. The words say where it starts and stops and how tall each bar is, never the area.
+- **`brief`** on a `grid` says its `runs` in fewer words, for a graph with several holes and jumps.
 
 - **A network** is a `net` (`nets.ts`): places by letter, and lines as `['AB', '7']`, with `true` after it for one drawn thick. Keep lines from crossing and from passing close to a place (`net()` in the disc kit).
 - **An axis whose spaces multiply** is a `line` with `names`: what's written under each tick in `show`.
