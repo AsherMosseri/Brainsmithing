@@ -53,4 +53,18 @@ export const FAULTS_2 = {
   'double-no': ["That puts more than one “no” in the sentence.", 'i07'],
   'point-buried': ["The point is in the part that leans, so readers take it as background.", 'i08'],
   'point-level': ["“And” gives both facts the same weight, so neither one is the point.", 'i08'],
+  // Building sentences
+  'detail-moved': ["The detail is beside the wrong noun, so it says something else.", 'h05'],
+  'detail-late': ["A single describing word goes before its noun.", 'j02'],
+  'and-half': ["“And” joins two sentences here, and what follows it has lost its “was” or “were”.", 'j07'],
+  'noun-extra': ["The idea goes straight into its place, with no extra “it” or second joining word.", 'j08'],
+  'noun-cut': ["A comma can’t come between a verb and the idea that belongs to it.", 'c06'],
+  'fact-lost': ["It loses one of the facts, or changes it.", 'j09'],
+  'purpose-off': ["It’s a real sentence, but it doesn’t do this job.", 'j10'],
+  'same-start': ["It opens the same way as the sentences before it.", 'j11'],
+  'bad-split': ["One of the two parts couldn’t stand alone.", 'j12'],
+  'weight-off': ["Something else gets the end of the sentence.", 'j13'],
+  'mark-loud': ["Dashes make readers look, and this one can be skipped.", 'j14'],
+  'mark-quiet': ["Parentheses say that readers can skip it.", 'j14'],
+  'mark-odd': ["What opens an aside has to close it: a dash with a dash, a comma with a comma.", 'j14'],
 } as const satisfies Record<string, readonly [why: string, skill: string | null]>

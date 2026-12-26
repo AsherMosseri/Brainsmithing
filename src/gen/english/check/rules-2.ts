@@ -81,14 +81,14 @@ export const RULES_2: Readonly<Record<string, Rule>> = {
     if (w.length === 1 && /s$/.test(c)) return []
     return [w[0] === 'will' ? 'time-next' : book ? 'book-past' : 'fact-past']
   },
-  'en.g.g10': (b, c, a) => {
+  'en.g.g10': (_b, c, a) => {
     const w = c.split(' '), last = w.at(-1)!, passive = /^ (on the way )?by /.test(a) || /^ from a kite/.test(a)
     if (w[0] === 'has' && w[1] !== 'been') return ['passive-bare']
     if (w.length === 1) return passive ? ['passive-bare'] : PASTS.has(c) ? [] : ['no-verb']
     if (!passive) return ['active-be']
     return /ing$/.test(last) ? ['passive-ing'] : PARTS.has(last) ? [] : ['passive-form']
   },
-  'en.g.g12': (_b, c, _a, all, _text, ask) => {
+  'en.g.g12': (_b, c, _a, all, _text, ask = '') => {
     const mood = (s: string) => (/\?$/.test(s) ? 'asks' : /\bwould\b|\bwish\b/.test(s) ? 'pictures' : /^((?:Before|At|When|For|On|In|If|After|Near|Unless)\b[^,]*, )?(always )?(Close|Fold|Let|Play|Run|Pull|Turn|Keep|Hold|Tell|test|wind|clear|leave|point|keep|drop|loosen|reply)\b/.test(s) ? 'tells' : 'states')
     if (new Set(all.map(mood)).size !== 4) return [`two in one mood: ${all.join(' / ')}`]
     const want = /indicative|states/.test(ask) ? 'states' : /imperative|tells/.test(ask) ? 'tells' : /interrogative|asks/.test(ask) ? 'asks' : /subjunctive|pictures/.test(ask) ? 'pictures' : '?'
@@ -174,10 +174,39 @@ export const RULES_2: Readonly<Record<string, Rule>> = {
     return n === 1 ? [] : n > 1 ? ['double-no'] : ['no negative at all']
   },
   'en.g.i08': (_b, c, _a, _all, text) => {
-    const tail = low(text).slice(-1).join(' ')
+    const tail = low(text.split('. ')[0]).at(-1)!
     if (/, and /.test(c)) return ['point-level']
     const main = /^(Although|Even though|Though) /.test(c) ? c.slice(c.indexOf(', ') + 2) : c.split(', even though')[0]
     return low(main).join(' ').endsWith(tail) ? [] : ['point-buried']
+  },
+  'en.g.j02': (_b, c, _a, _all, text) => {
+    // "The key was old. It was under the mat. It opens nothing.": the detail has to come right before its noun, and the phrase right after.
+    const m = /^The ([a-z]+) (?:was|is|are) ([a-z]+)\. \S+ (?:was|is|are) (.+?)\. (?:It|They) (.+)\.$/.exec(text)
+    if (!m) return ['can’t read the sentences']
+    if (/, (it|they) /.test(c)) return ['double-subject']
+    if (c === `The ${m[2]} ${m[1]} ${m[3]} ${m[4]}.`) return []
+    return c.startsWith(`The ${m[1]} ${m[3]} ${m[2]} `) ? ['detail-late'] : ['detail-moved']
+  },
+  'en.g.j07': (_b, c) => (/\. /.test(c) ? ['cut-after'] : /, and /.test(c) ? ['and-half'] : / (was|were) /.test(c.slice(c.indexOf(', '))) ? ['splice'] : []),
+  'en.g.j08': (_b, c) => {
+    if (/ it, /.test(c)) return ['splice']
+    if (/, /.test(c)) return ['noun-cut']
+    if (/\bit (that|what|how|why)\b|\bthat (why|where|when|whose|how|which|whether|because)\b|whether if|\b(wrong|found|return|weighs) it\b|\bit down why\b/.test(c)) return ['noun-extra']
+    if (/\b(why|what|where|when|how|deep|much|road|hat|ask|proved|suspects|say|realize|that) (does|did|do|is|was|had|are|will) (the|that|they|eels|a)\b/i.test(c)) return ['asked-order']
+    return []
+  },
+  'en.g.j12': (_b, c, _a, _all, text) => {
+    // The one spot where a comma and a joining word stand between two sentences.
+    const word = /“(.+)”/.exec(c)![1], at = text.indexOf(`${word}, `), next = at < 0 ? '' : text.slice(at + word.length + 2)
+    return at >= 0 && /^(and|but|so) /.test(next) && !/^so that/.test(next) ? [] : ['bad-split']
+  },
+  'en.g.j14': (_b, c, _a, _all, text) => {
+    const want = /skip/.test(text) ? 'quiet' : /sit up/.test(text) ? 'loud' : 'promise', dashes = c.split('—').length - 1
+    if (/; /.test(c)) return ['half-semi']
+    if (/: .*: /.test(c) || /\b(needs|said|are|is|to|asked|by): /.test(c)) return ['bad-colon']
+    if (dashes === 1) return ['mark-odd']
+    const is = dashes === 2 ? 'loud' : c.includes('(') ? 'quiet' : 'promise'
+    return is === want ? [] : [is === 'loud' ? 'mark-loud' : 'mark-quiet']
   },
   ...Object.fromEntries(Object.keys(SECOND_2).map((id) => [id, second(id)])),
 }

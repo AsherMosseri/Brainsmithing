@@ -9,7 +9,7 @@ import { clause, complete, joinFaults, words } from './joins.ts'
 import { DOERS, REASON, RESULT, SECOND, SURPRISE, TRIGGER, TURN } from './second-key.ts'
 import { BE, FINITE, LEADS, MANY, ONE_S } from './words.ts'
 
-export type Rule = (before: string, choice: string, after: string, all: readonly string[], text: string, ask: string) => string[]
+export type Rule = (before: string, choice: string, after: string, all: readonly string[], text: string, ask?: string) => string[]
 /** Stands for "wrong, for a reason of meaning that only a reader can name". */
 export const MEANING = '*'
 

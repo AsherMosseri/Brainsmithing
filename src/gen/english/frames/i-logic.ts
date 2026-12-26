@@ -63,7 +63,7 @@ export const I2: readonly EnglishSkill[] = [
       'The invention of the zipper ____.|changed how clothes were made~An invention can change things.|got stuck on my coat~One zipper got stuck, not the inventing of it.|was made of brass~The zipper was brass. The inventing wasn’t made of anything.|broke last winter~A zipper can break. The event of inventing it can’t.',
       'The weight of the pumpkins ____.|bent the shelf~Weight can bend a shelf.|tasted like squash~The pumpkins had a taste.|rolled down the hill~The pumpkins rolled. Their weight can’t.|were carved on Friday~The pumpkins were carved, and “weight” isn’t plural.',
       'The idea for the song ____.|came from a squeaky door~An idea can come from somewhere.|has three verses~The song has verses.|was sung by a choir~A song is sung. An idea isn’t.|plays on the radio all day~The song plays, not the idea for it.',
-      'The fear of flying ____.|kept my uncle on the ground~A fear can keep someone from doing something.|bought a train ticket~Your uncle bought it, not the fear.|landed safely in Denver~A plane lands. A fear doesn’t.|sat by the window~People sit by windows.',
+      'Fear of flying ____.|kept my uncle on the ground~A fear can keep someone from doing something.|bought a train ticket~Your uncle bought it, not the fear.|landed safely in Denver~A plane lands. A fear doesn’t.|sat by the window~People sit by windows.',
     ],
     high: [
       'The reason for the long delay ____.|was a sheep on the track~A reason can be a sheep on the track.|waited for two hours~The passengers waited. A reason can’t.|apologized to the passengers~Someone from the railroad did that.|happened near Boise~The delay happened there, not the reason for it.',
@@ -73,7 +73,7 @@ export const I2: readonly EnglishSkill[] = [
       'The secret behind the bakery’s bread ____.|is an old wooden bowl~A secret can be a thing that explains it.|rises for two days~The bread rises.|costs four dollars~The bread has a price.|smells of rosemary~The bread smells, and not the secret behind it.',
       'One advantage of the smaller boat ____.|is that it fits under the bridge~An advantage can be a fact, and this is one.|fits under the bridge~The boat fits. An advantage is a fact about it.|sails faster in light wind~The boat sails.|weighs less than a piano~The boat weighs less.',
       'The popularity of the old arcade games ____.|has surprised the people who made them~Popularity can surprise someone.|costs a quarter to play~The games cost a quarter.|sits in a museum in Rochester~The games sit there.|beeped until closing time~The games beeped.',
-      'The solution to the town’s traffic problem ____.|turned out to be a ferry~A solution can turn out to be something.|got stuck behind a truck~Cars get stuck. A solution doesn’t.|honked for an hour~Drivers honk.|drove across the bridge~People drove, and that was the problem.',
+      'Our solution to the town’s traffic problem ____.|turned out to be a ferry~A solution can turn out to be something.|got stuck behind a truck~Cars get stuck. A solution doesn’t.|honked for an hour~Drivers honk.|drove across the bridge~People drove, and that was the problem.',
       'The history of the two rival bakeries ____.|goes back to a stolen recipe~A history can go back to an event.|opens at six in the morning~The bakeries open. Their history doesn’t.|sells the same rye bread~The bakeries sell it.|refuses to share a street~The bakeries refuse.',
       'The success of the experiment ____.|depended on a borrowed fan~Success can depend on something.|measured the wind with a fan~The scientists measured it.|wrote down every number~People write things down.|was plugged into the wall~The fan was plugged in.',
     ],
@@ -220,7 +220,7 @@ export const I2: readonly EnglishSkill[] = [
       const [back, back2, point, point2] = r.pick([0, 1]) ? [a, a2, b, b2] : [b, b2, a, a2], opens = r.pick([true, false]), link = tier === 1 ? 'Although' : r.pick(['Although', 'Even though', 'Though'])
       const leans = (x: string, y: string) => `${link} ${x}, ${y}.`, trails = (x: string, y: string) => `${cap(x)}, even though ${y}.`
       return {
-        text: `The point is that ${point}.`, ask: 'Which sentence makes that the point?', key: opens ? leans(back, point2) : trails(point, back2), why: 'The point is in the main clause, and the other fact leans on it.',
+        text: `${cap(point)}. That’s the point.`, ask: 'Which sentence says so?', key: opens ? leans(back, point2) : trails(point, back2), why: 'The point is in the main clause, and the other fact leans on it.',
         wrong: [
           w(opens ? leans(point, back2) : trails(back, point2), 'point-buried'),
           w(opens ? trails(back, point2) : leans(point, back2), 'point-buried'),
