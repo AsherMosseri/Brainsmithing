@@ -60,7 +60,7 @@ export const U16: Unit = {
   skills: [
     {
       id: 'cs.java.who-calls', title: 'What calls what',
-      idea: 'Don’t read a bigger program from top to bottom. Begin where it begins: `runOpMode`, or the line that sets it all off. At each call:\n- Ask which object it’s on.\n- Go to that method in that object’s class, and read it.\n- Come back to the line after the call.\nA method’s name says what it should do. The lines inside are what happens.',
+      idea: 'Don’t read a bigger program from top to bottom. Begin where it begins: `runOpMode`, or the line that starts it. At each call:\n- Ask which object it’s on.\n- Go to that method in its class, and read it.\n- Come back to the line after the call.\nA method’s name says what it should do. The lines inside say what happens.',
       hint: 'Which object is it called on? Go to that class, find the method, and come back.',
       example: { ...race({ pen: 2, laps: [[31, 0], [28, 2]] }, 'Day', 'class Day', 'class Day'), notes: ['', 'It begins here.', 'An empty race.', 'Into Race.add, which makes a Lap and puts it in the list.', 'And again: 28 seconds, with 2 cones knocked over.', 'The board is handed the same race.', 'Into Board.line. That calls race.best, which calls lap.total for each lap: 31, and 28 + 2 * 2.', '', ''] },
       make: {
