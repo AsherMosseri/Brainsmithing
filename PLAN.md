@@ -802,7 +802,8 @@ Speed is an item parameter on a ladder of 4.5, 5.5, 6.5 and 7.5 syllables per se
   - In WebKit bug 321436 (open and unassigned), every recognition session after the first goes deaf, in Safari tabs, Home Screen apps and Chrome on iOS. It's reported on 27.0 through 27.3 beta 1. The Mac isn't affected.
   - An older Apple statement says recognition isn't available in Home Screen apps at all.
   - Check C4 decides, device by device.
-- **In the app now, in English:** the page Out loud, with recordings and no recognition (D450; `docs/aloud.md`). Its recorder is one take at a time by the device rules below, for Spanish and Italian to use later.
+- **In the app now, in English:** the page Out loud, with recordings and no recognition (D450; `docs/aloud.md`). Its recorder is one take at a time by the device rules below.
+- **In the app now, in Spanish and Italian:** Say it, opened from each language's page (D545 to D549; `docs/say-it.md`): lines to say back, questions and small errands, recorded, heard beside the device's voice, and self-rated. It uses no recognition, so what follows about recognition and scoring is a plan and not what's there. Its ratings don't feed the ability model.
 - **What always works:** record with MediaRecorder, play it back next to the model, and self-rate Got it / Close / Missed. Self-ratings feed the ability model at half weight.
 - **Where recognition works,** each answer gets one fresh recognizer:
   1. Play the prompt.
@@ -1738,3 +1739,8 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D540: The FTC part is checked against the Competition Manual at Team Update 15, from FIRST's own pages. No number changed. Nine items that rest on what counts as a PARK were held back, read again and let go.
 - D541: The Team Update script now reads headings, and items cite the sections and tables they rest on. What cites no rule (the talks, the callouts, Java) it names, to be read by hand.
 - D542: Match lengths, ranking point thresholds and what a drive coach may do were checked whatever changed. The coach card now says that AUTO allows only start and stop, and a wrong line on when PARK is judged is fixed.
+- D545: Say it, in Spanish and Italian: hear a line, say it, hear yourself beside it, say how it went. Record only, no recognition and no score, said once. 124 lines, 60 questions, 20 errands, opened from a line under Practice on each language's page.
+- D546: Its recordings are in the page's memory, one at a time, and gone when you go on. Out loud still keeps six.
+- D547: Got it, Close and Missed use marks the log had already. FOLD_VERSION stays 19. A missed one comes back on another day, three at most in a sitting. No skill or review moves.
+- D548: One note a turn on one word of the line, each kind read in two places and held to the word's spelling. What the device's voice may not show is left out.
+- D549: No fluent reader has read the lines, and nobody has used it on a real phone. Its browser tests were written without being run.

@@ -12,7 +12,7 @@
 | `src/app/pause.ts` | The longest pause, where it can be told |
 | `src/app/clip.ts` | Playing one back |
 | `src/sync/takes.ts` | The recordings on this device |
-| `src/ui/aloud/` | The page, the task, looking back (`Say.tsx`), a sitting's own rules (`sitting.ts`), the words about recordings (`words.ts`) |
+| `src/ui/aloud/` | The page, the task, looking back (`Say.tsx`), a sitting's own rules (`sitting.ts`), the words about recordings (`words.ts`). The bar while it records (`Bar.tsx`, `take.ts`) and the player are shared with Say it, in Spanish and Italian (`docs/say-it.md`) |
 
 It's a file of its own, 52 KB (18 compressed) with 2 KB of styles, fetched when the page first opens and kept for offline use. The main file grew by 0.5 KB (0.1 compressed).
 
