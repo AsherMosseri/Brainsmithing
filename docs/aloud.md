@@ -14,7 +14,7 @@
 | `src/sync/takes.ts` | The recordings on this device |
 | `src/ui/aloud/` | The page, the task, looking back (`Say.tsx`), a sitting's own rules (`sitting.ts`), the words about recordings (`words.ts`) |
 
-It's a file of its own, 51 KB (18 compressed) with 2 KB of styles, fetched when the page first opens and kept for offline use. The main file grew by 0.4 KB.
+It's a file of its own, 52 KB (18 compressed) with 2 KB of styles, fetched when the page first opens and kept for offline use. The main file grew by 0.5 KB (0.1 compressed).
 
 ## Where a recording goes
 
