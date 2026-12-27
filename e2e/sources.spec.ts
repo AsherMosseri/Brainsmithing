@@ -13,8 +13,8 @@ const button = (page: Page, name: string | RegExp) => page.getByRole('button', t
 const box = (page: Page, i: number) => page.locator('.ex-parts .ex-part').nth(i).getByRole('textbox').first()
 async function look(page: Page, where: string) { await fits(page, where); await targets(page, where); await scan(page, where) }
 /** The questions in parts, the afternoon after a session, by way of Lessons. */
-async function open(page: Page) {
-  await afterASession(page, MONDAY(17))
+async function open(page: Page, settings: Record<string, unknown> = {}) {
+  await afterASession(page, MONDAY(17), settings)
   await button(page, 'Lessons').click()
   await button(page, 'Sources and short answers').click()
   await expect(headingOf(page)).toHaveText('Sources and short answers')
@@ -78,9 +78,11 @@ for (const width of [320, 1100]) {
     await open(page)
     await look(page, 'the page')
     for (const t of PART_TASKS) {
-      const unit = page.locator('details.jv-unit', { has: page.getByRole('button', { name: new RegExp(t.title.replace(/[?.]/g, '\\$&')) }) })
+      // Its button is hidden while its part of the list is folded.
+      const named = { name: new RegExp(t.title.replace(/[?.]/g, '\\$&')) }
+      const unit = page.locator('details.jv-unit', { has: page.getByRole('button', { ...named, includeHidden: true }) })
       if (!(await unit.evaluate((el: HTMLDetailsElement) => el.open))) await unit.locator('summary').click()
-      await unit.getByRole('button', { name: new RegExp(t.title.replace(/[?.]/g, '\\$&')) }).click()
+      await unit.getByRole('button', named).click()
       await expect(headingOf(page)).toHaveText(t.title)
       if (t.scene.atlas?.t === 'map') await expect(page.locator('.mp-map svg .mp-label')).toHaveCount(t.scene.atlas.tags!.length)
       await fits(page, t.id)
@@ -96,7 +98,7 @@ for (const width of [320, 1100]) {
 
 test('in the evening it can be read, and nothing new opens', async ({ page }) => {
   expect(taskOf(first.id)).toBe(first)
-  await open(page)
+  await open(page, { bedtime: { school: '22:00', weekend: '23:00' }, wake: { school: '06:30', weekend: '08:30' } })
   await page.clock.setSystemTime(MONDAY(23, 30))
   await page.clock.runFor(61_000)
   await expect(page.getByText('It’s late enough that this is done for today.')).toBeVisible()
