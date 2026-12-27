@@ -42,7 +42,7 @@ function proof(prompt: string, picture: string, choices?: readonly string[]): Re
     if (!ls.every((_, i) => stands(i))) throw new Error('a line doesn’t stand')
     return pickOne(choices, (c) => { const f = read(w, c); if (!f) return false; if (ls.some((_, i) => bare(c) === /^(.+?)(?: \([^()]+\))?\.$/.exec(lines[i])![1])) throw new Error(`"${c}" is there already`); return reasonsFor(known(facts, true), f, given).length > 0 })
   }
-  if (ask.startsWith('Which lines does line')) {
+  if (/^Which (?:lines )?does line/.test(ask)) {
     if (!ls.every((_, i) => stands(i))) throw new Error('a line doesn’t stand')
     // Every smallest set of lines above that's enough by itself, with nothing else known.
     const enough: number[][] = []
@@ -98,7 +98,8 @@ const matching: Checker = (prompt, picture, choices) => {
   }
   const round = /distance around ([A-Z]{3}) is (\d+)/.exec(tell)
   if (round) facts.push(...must(w, `${round[1][0]}${round[1][1]} + ${round[1][1]}${round[1][2]} + ${round[1][2]}${round[1][0]} = ${round[2]}`), ...[...tell.matchAll(/\b([A-Z]{2}) = (\d+)/g)].flatMap((x) => must(w, x[0])))
-  if (/angle at ([A-Z]) is a right angle/.test(tell)) { const v = /angle at ([A-Z]) is a right angle/.exec(tell)![1]; facts.push(...must(w, `angle ${[...names[1]].find((c) => c !== v)}${v}${[...names[1]].reverse().find((c) => c !== v)} = 90°`)) }
+  const square = /\bAngle ([A-Z]{3}) is a right angle/.exec(tell)
+  if (square) facts.push(...must(w, `angle ${square[1]} = 90°`))
   if ((m = /^(?:How long is|How many degrees is) (?:angle )?([A-Z]{2,3})\?$/.exec(ask)) || ask === 'What is x?') {
     const got = models(w, facts, seen.x).map((k) => (m ? (m[1].length === 2 ? worth(k, seg(m[1])) : size(k, m[1])) : k.get('x')![0])), v = Math.round(got[0])
     if (!got.every((x) => Math.abs(x - v) < 1e-4)) throw new Error(`it could be ${got.join(', ')}`)
@@ -178,7 +179,7 @@ const add = (a: V, b: V, k = 1): V => [a[0] + k * b[0], a[1] + k * b[1], a[2] + 
 interface Tile { at: V; u: V; v: V; out: V }
 const NEG = (a: V): V => [-a[0] + 0, -a[1] + 0, -a[2] + 0]
 /** Every square as a tile in space, with each fold a quarter turn down from its neighbor. */
-function folded(sq: readonly (readonly [number, number])[]): Tile[] {
+export function folded(sq: readonly (readonly [number, number])[]): Tile[] {
   const out = new Map<number, Tile>([[0, { at: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0], out: [0, 0, 1] }]])
   for (let grew = true; grew;) {
     grew = false
@@ -288,10 +289,10 @@ function profile(words: string): { tall: number; from: (y: number) => number; to
   const s = tidy(words), n = (re: RegExp) => { const m = re.exec(s); if (!m) throw new Error(`${re} isn't in "${s}"`); return m.slice(1).map(Number) }, zero = () => 0
   if (/quarter of a circle.+straight side on the line/.test(s)) { const [w, h, r] = n(/rectangle (\d+) wide and (\d+) tall .+ radius of (\d+)/); return { tall: h + r, from: zero, to: (y) => (y < h ? w : Math.sqrt(Math.max(0, r * r - (y - h) ** 2))) } }
   if (/right side leans in/.test(s)) { const [h, a, b] = n(/left side on it, (\d+) tall\. Its bottom is (\d+) wide, its top is (\d+) wide/); return { tall: h, from: zero, to: (y) => a + ((b - a) * y) / h } }
-  if (/empty space by the line/.test(s)) { const [w, f, k, h] = n(/floor is (\d+) wide and (\d+) tall\. A wall (\d+) wide .+ up to (\d+) tall/); return { tall: h, from: (y) => (y < f ? 0 : w - k), to: () => w } }
+  if (/empty space by the line/.test(s)) { const [w, f, k, h] = n(/floor starts at the line, and is (\d+) wide and (\d+) tall\. A wall (\d+) wide .+ up to (\d+) tall/); return { tall: h, from: (y) => (y < f ? 0 : w - k), to: () => w } }
   if (/rectangle (\d+) wide and (\d+) tall has its left side/.test(s)) { const [w, h] = n(/rectangle (\d+) wide and (\d+) tall/); return { tall: h, from: zero, to: () => w } }
   if (/stands beside it/.test(s)) { const [w, h, g] = n(/rectangle (\d+) wide and (\d+) tall stands beside it, with its near side (\d+) away/); return { tall: h, from: () => g, to: () => g + w } }
-  if (/touches it with only its lowest corner/.test(s)) { const [w, h] = n(/triangle (\d+) wide and (\d+) tall/); return { tall: h, from: (y) => (w * y) / h, to: () => w } }
+  if (/touches it at one corner only, at the bottom/.test(s)) { const [w, h] = n(/triangle (\d+) wide and (\d+) tall/); return { tall: h, from: (y) => (w * y) / h, to: () => w } }
   if (/right triangle/.test(s)) { const [w, h] = n(/triangle (\d+) wide and (\d+) tall/); return { tall: h, from: zero, to: (y) => w * (1 - y / h) } }
   if (/half circle/.test(s)) { const [r] = n(/radius of (\d+)/); return { tall: 2 * r, from: zero, to: (y) => Math.sqrt(Math.max(0, r * r - (y - r) ** 2)) } }
   if (/quarter of a circle/.test(s)) { const [r] = n(/radius of (\d+)/); return { tall: r, from: zero, to: (y) => Math.sqrt(Math.max(0, r * r - y * y)) } }
@@ -303,7 +304,7 @@ function swept(p: ReturnType<typeof profile>): number { const N = 200000; let v 
 /** What each shape beside a line makes, read again from its words. */
 const TURNS: readonly (readonly [RegExp, string])[] = [
   [/rectangle has one side on it/, 'A cylinder'], [/right triangle has one of its two short sides on it/, 'A cone'], [/half circle/, 'A ball'], [/rectangle stands off to one side/, 'A tube, open all the way through'], [/right side leans in/, 'A cone with its tip cut off level'], [/quarter of a circle/, 'Half of a ball'],
-  [/third corner is out to the right/, 'Two cones, base to base'], [/A circle stands off/, 'A ring like a doughnut'], [/shape like an L/, 'A cylinder standing on a wider one'], [/touches it with only its lowest corner/, 'A cylinder with a cone-shaped hollow'],
+  [/third corner is out to the right/, 'Two cones, base to base'], [/A circle stands off/, 'A ring like a doughnut'], [/shape like an L/, 'A cylinder standing on a wider one'], [/touches it at one corner only, at the bottom/, 'A cylinder with a cone-shaped hollow'],
 ]
 const makes = (words: string): string => { const hit = TURNS.filter(([re]) => re.test(words)); if (hit.length !== 1) throw new Error(`${hit.length} solids from "${words}"`); return hit[0][1] }
 /** What one flat cut can leave of each solid, worked out again. */
@@ -324,8 +325,7 @@ const cuts: Checker = (prompt, picture, choices) => {
   if (m === 'cylinder' && s.includes('through its middle')) { const [r, h] = n(/radius of (\d+) inches and is (\d+) inches tall/); return num(2 * r * h) }
   if (m === 'cylinder') { const [r, h, d] = n(/radius of (\d+) cm and is (\d+) cm tall\. An upright cut passes (\d+) cm/); return num(2 * Math.sqrt(r * r - d * d) * h) }
   if (m === 'cone' && s.includes('through its tip')) { const [r, h] = n(/radius of (\d+) cm and is (\d+) cm tall/); return num(r * h) }
-  if (m === 'cone' && s.includes('halfway up')) { const [, r] = n(/(\d+) inches tall, and its base has a radius of (\d+)/); return num(r / 2) }
-  if (m === 'cone' && s.includes('above the base')) { const [h, r, up] = n(/(\d+) cm tall, and its base has a radius of (\d+) cm\. .+ (\d+) cm above/); return num(r * (1 - up / h)) }
+  if (m === 'cone' && s.includes('above the base')) { const [h, r, up] = n(/(\d+) (?:cm|inches) tall, and its base has a radius of (\d+) (?:cm|inches)\. .+ (\d+) (?:cm|inches) above/); return num(r * (1 - up / h)) }
   if (m === 'cone-shaped' || s.startsWith('A cone-shaped')) return num(1 / 0.5 ** 3)
   if (m === 'ball' && s.includes('Another passes') === false && /passes 3 cm from its middle/.test(s)) { const [r, d] = n(/radius of (\d+) cm\. .+ passes (\d+) cm/); return num(Math.sqrt(r * r - d * d)) }
   if (/is a circle with a radius of/.test(s)) { const [r, c] = n(/^A ball has a radius of (\d+) inches\. .+ radius of (\d+) inches/); return num(Math.sqrt(r * r - c * c)) }
@@ -348,7 +348,9 @@ const placesIn = (pic: string): Map<string, number> => { const m = /^([A-Z](?:, 
 function stretch(at: ReadonlyMap<string, number>, name: string): [number, number] {
   const m = /^(Ray|Line|Segment|ray|line|segment) ([A-Z])([A-Z])$/.exec(name)
   if (!m) throw new Error(`no name in "${name}"`)
-  const [a, b] = [at.get(m[2])!, at.get(m[3])!], kind = m[1].toLowerCase()
+  const [a, b] = [at.get(m[2]) ?? NaN, at.get(m[3]) ?? NaN], kind = m[1].toLowerCase()
+  // A place off the line: whatever it's part of, it isn't a stretch of this line.
+  if (Number.isNaN(a + b)) return [NaN, NaN]
   return kind === 'line' ? [-99, 99] : kind === 'segment' ? [Math.min(a, b), Math.max(a, b)] : a < b ? [a, 99] : [-99, a]
 }
 const eqS = (a: readonly number[], b: readonly number[]) => a[0] === b[0] && a[1] === b[1]
@@ -436,7 +438,7 @@ function shapeOf(s: string): Shape {
   if ((m = /^A rectangle, (\d+) (?:by|across and) (\d+)/.exec(s))) return rect(Number(m[1]), Number(m[2]))
   if (s === 'A square') return rect(1, 1)
   if ((m = /^A trapezoid with equal slanted sides, (\d+) and (\d+) across/.exec(s))) return trap(Number(m[1]), Number(m[2]), 3)
-  if (/^A trapezoid with one side square/.test(s)) return trap(7, 3, 4, 0)
+  if ((m = /^A trapezoid, (\d+) and (\d+) across, with one side square to both of those/.exec(s))) return trap(Number(m[2]), Number(m[1]), 3, 0)
   if (/^A kite whose two equal angles are 90°, with one of 60°/.test(s)) return [[0, 0], [Math.sqrt(3), 1], [2 * Math.sqrt(3) * (2 / 3) * 1, 0], [Math.sqrt(3), -1]]
   if ((m = /^A kite with sides (\d+), \d+, (\d+) and \d+/.exec(s))) { const [a, b] = [Number(m[1]), Number(m[2])], h = a * 0.8; return kite(Math.sqrt(a * a - h * h), Math.sqrt(b * b - h * h), h) }
   throw new Error(`what is "${s}"?`)

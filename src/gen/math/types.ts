@@ -48,6 +48,8 @@ export interface MathGenerator {
   alike?(p: Problem): string | null
   /** Whether every problem of its kind has the same answer. */
   tells?(p: Problem): boolean
+  /** Whether it can be the worked example beside the lesson's words: false for one that doesn't need the idea. Left out, any can. */
+  leads?(p: Problem): boolean
   gen(r: Rng, tier: Tier): Problem
   /** The worked solution, with the problem's own numbers. The last line gives the answer. */
   steps(p: Problem): Step[]

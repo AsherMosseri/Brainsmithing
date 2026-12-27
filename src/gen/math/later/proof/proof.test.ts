@@ -10,7 +10,7 @@ import { rng } from '../../../../engine/rng.ts'
 import { feq } from '../../../frac.ts'
 import { sameAnswer } from '../../alg/judge.ts'
 import { valueOf } from '../../build.ts'
-import { CHECK_HAND } from '../../check/handmade.ts'
+import { CHECK_HAND, folded as foldedUp } from '../../check/handmade.ts'
 import { HAND } from '../../hand.ts'
 import { loadStories, NUMBERED, storyParts } from '../../story.ts'
 import type { MathGenerator, Problem, Tier } from '../../types.ts'
@@ -23,6 +23,9 @@ const TIERS: Tier[] = [1, 2, 3], ONLY = env.HAND?.split(','), SEEDS = Number(env
 const ALL = HAND.filter((g) => !ONLY || ONLY.some((x) => g.id.includes(x)))
 const make = (g: MathGenerator, seed: number, tier: Tier): Problem => g.gen(rng(`${g.id}@${g.v}:${tier}:${seed}`), tier)
 const keyed = (_: string, v: unknown) => (typeof v === 'bigint' ? `${v}` : v)
+
+/** Where a square lands when the first of a list stands on the table, by the way it faces. */
+const FACES: Readonly<Record<string, string>> = { '0,0,1': 'table', '0,0,-1': 'top', '1,0,0': 'right', '-1,0,0': 'left', '0,1,0': 'front', '0,-1,0': 'back' }
 
 describe('geometry written by hand', () => {
   for (const g of ALL) it(`${g.id}: ${SEEDS} seeds a tier match an independent answer`, { timeout: 110_000 }, () => {
@@ -90,6 +93,40 @@ describe('geometry written by hand', () => {
     expect([...errs].slice(0, 30)).toEqual([])
   })
 
+  it('folds a pattern the way its working says', () => {
+    const g = HAND.find((x) => x.id === 'ma.s17.11')!, cells = (s: string) => [...s.matchAll(/row (\d), column (\d)/gi)].map((m): [number, number] => [Number(m[2]) - 1, Number(m[1]) - 1]), seen = new Set<string>()
+    for (const tier of [1, 3] as Tier[]) for (let seed = 0; seed < 700; seed++) {
+      const p = make(g, seed, tier), it = String(p.params.it), says = g.steps(p).map((x) => x.text).join(' '), base = /Put (row \d, column \d) on the table/.exec(says)
+      if (seen.has(it) || !base) continue
+      seen.add(it)
+      const words = wordsOf(p), all = cells(words.split('Marked edges')[0].split('Dashed places')[0]), [b] = cells(base[1]), same = (q: readonly number[]) => (x: readonly number[]) => x[0] === q[0] && x[1] === q[1]
+      const sq = [b, ...all.filter((q) => !same(b)(q))], tiles = foldedUp(sq), lands = (q: readonly number[]) => FACES[tiles[sq.findIndex(same(q))].out.join()]
+      expect(tiles, it).toHaveLength(all.length)
+      if (it.startsWith('sixth')) { const open = /every side but the (\w+)/.exec(says)![1]; expect([...new Set(sq.map(lands)), open].sort(), it).toEqual(Object.values(FACES).sort()); continue }
+      // "Row 1, column 1 wraps around to the left": the first side named after a square is where it lands, or the next one's when two share it.
+      const bits = says.slice(base.index + base[0].length).split(/(?=row \d, column \d)/i).slice(1)
+      expect(bits.length, it).toBeGreaterThan(0)
+      for (const [i, x] of bits.entries()) { const side = /\b(back|right|front|left|top)\b/.exec(bits.slice(i).join(''))![1]; expect(lands(cells(x)[0]), `${it}: ${x}`).toBe(side) }
+      const joined = /(?:where|corner where) the (\w+) meets the (\w+)\./.exec(says)
+      if (it.startsWith('edge')) {
+        // The two edges are one once it's folded, so it's where those two squares meet.
+        const edges = [...words.matchAll(/(\w) is the \w+ edge at (row \d, column \d)/g)], at = (mark: string) => lands(cells(edges.find((m) => m[1] === mark)![2])[0])
+        expect([at('x'), at(String(valueOf(p)!.p))].sort(), it).toEqual([joined![1], joined![2]].sort())
+      }
+    }
+    expect([...seen].filter((x) => x.startsWith('edge'))).toHaveLength(9); expect([...seen].filter((x) => x.startsWith('sixth'))).toHaveLength(8); expect([...seen].filter((x) => x.startsWith('close'))).toHaveLength(6)
+  })
+
+  it('opens a lesson with a problem that needs its idea, and has several that do', () => {
+    for (const g of ALL) {
+      const first = new Map<string, boolean>()
+      for (let seed = 0; seed < 600; seed++) { const p = make(g, seed, 1); if (g.kindOf!(p) === g.kinds![0][0]) first.set(String(p.params.it), g.leads!(p)) }
+      expect([...first.values()].filter(Boolean).length, g.id).toBeGreaterThanOrEqual(5)
+    }
+    const lead = (id: string) => { const g = HAND.find((x) => x.id === id)!; return new Map(Array.from({ length: 600 }, (_, seed) => make(g, seed, 1)).map((p) => [String(p.params.it), g.leads!(p)])) }
+    expect(lead('ma.s17.01').get('angle-name')).toBe(false); expect(lead('ma.s18.14').get('halve-why4')).toBe(false); expect(lead('ma.s17.15').get('cut-cylinder-level')).toBe(false)
+  })
+
   it('names lines of a proof by the numbers on the page', () => {
     const errs = new Set<string>()
     for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 300; seed++) {
@@ -122,6 +159,23 @@ describe('geometry written by hand', () => {
       if (lines.length) most = Math.max(most, rows * 21.6 + (d ? d.h * WIDTH / d.w : 0))
     }
     expect(most).toBeGreaterThan(400); expect(most).toBeLessThanOrEqual(568 - 64 + 21.6)
+  })
+
+  it('never has one line number, the last line or the next one down for an answer in more than about a third of a kind’s items', () => {
+    const kinds = new Map<string, Map<string, [n: number, lines: number, out: number]>>()
+    for (const g of ALL) for (const tier of TIERS) for (let seed = 0; seed < 400; seed++) {
+      const p = make(g, seed, tier), a = p.answer, lines = p.prompt.split(/ (?=\(\d\) )/).length - 1
+      if (a.kind !== 'num' || !lines) continue
+      const kind = `${g.id} ${g.kindOf!(p)}`
+      kinds.set(kind, (kinds.get(kind) ?? new Map()).set(String(p.params.it), [Number(valueOf(p)!.p), lines, Number(/Without line (\d)/.exec(p.prompt)?.[1] ?? NaN)]))
+    }
+    if (!ONLY) expect(kinds.size).toBe(5)
+    const errs: string[] = []
+    for (const [kind, items] of kinds) {
+      const all = [...items.values()], most = (what: string, xs: readonly (number | boolean)[]) => { const n = Math.max(...[...new Set(xs)].filter((x) => x !== false).map((x) => xs.filter((y) => y === x).length), 0); if (n / all.length > 0.38) errs.push(`${kind}: ${what} is the answer to ${n} of ${all.length}`) }
+      most('one line', all.map(([n]) => n)); most('the last line', all.map(([n, l]) => n === l)); most('the next line', all.map(([n, , out]) => n === out + 1))
+    }
+    expect(errs).toEqual([])
   })
 
   it('doesn’t give the right choice away by its length or its place', () => {

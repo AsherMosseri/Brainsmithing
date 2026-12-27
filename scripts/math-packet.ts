@@ -35,7 +35,7 @@ for (const g of GENERATORS) {
   file.packet.push(`== ${g.id} ${skillById.get(g.id)!.title} ==`)
   // The lesson's examples: one of each kind of problem, at the tier it starts. None of them is also asked, nor one with the same numbers.
   const kinds = g.kinds?.flatMap((names, i) => names.map((kind) => ({ kind, tier: (i + 1) as 1 | 2 | 3 }))) ?? [{ kind: '', tier: 1 as const }]
-  const examples = kinds.map(({ kind, tier }, n) => { let ex = makeMath(g, 1, tier); for (let seed = 2; g.kindOf && g.kindOf(ex) !== kind; seed++) ex = makeMath(g, seed, tier); return { ex, tier, n } })
+  const examples = kinds.map(({ kind, tier }, n) => { let ex = makeMath(g, 1, tier); for (let seed = 2; (g.kindOf && g.kindOf(ex) !== kind) || (!n && g.leads?.(ex) === false); seed++) ex = makeMath(g, seed, tier); return { ex, tier, n } })
   const keys = (p: typeof examples[number]['ex']) => [String(p.params.frame ?? askedAs(p)), alikeKey(p) ?? ''].filter(Boolean)
   for (const { ex } of examples) for (const k of keys(ex)) seen.add(k)
   for (let i = 0, asked = 0; asked < Number(per) && i < 500; i++) {

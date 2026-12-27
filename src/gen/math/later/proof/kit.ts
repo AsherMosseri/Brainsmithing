@@ -37,8 +37,16 @@ export interface Item {
   off?: readonly (readonly [number | string, string])[]
   /** Its letters stay as they are. */
   fixed?: true
+  /** Never a lesson's first worked example: it's seen at a glance, or it needs something other than the lesson's idea. */
+  plain?: true
   /** Its figure isn't turned over: its words say left, right, up or down. */
   still?: true
+}
+
+/** Only these of a kind can be its lesson's first worked example. */
+export const led = (items: readonly Item[], kind: string, by: readonly string[]): Item[] => {
+  for (const id of by) if (!items.some((x) => x.id === id && x.kind === kind)) throw new Error(`no "${id}" to lead with`)
+  return items.map((x) => (x.kind === kind && !by.includes(x.id) ? { ...x, plain: true as const } : x))
 }
 
 // ---------- other letters ----------
@@ -69,7 +77,7 @@ export function handmade(id: string, when: string, idea: string, all: readonly I
   if (by.size !== all.length) throw new Error(`${id} has two items with one name`)
   const of = (v: Vals): Item => by.get(txt(v, 'it'))!, say = (v: Vals) => (s: string) => (txt(v, 'to') ? swap(s, txt(v, 'to')) : s)
   const kinds = [...new Set(all.map((x) => x.kind))]
-  return skill(id, when, idea, kinds.map((kind): Way => {
+  const made = skill(id, when, idea, kinds.map((kind): Way => {
     const here = all.filter((x) => x.kind === kind)
     return {
       // The more items a kind has, the more often it comes.
@@ -96,4 +104,5 @@ export function handmade(id: string, when: string, idea: string, all: readonly I
       slips(v): Wrong[] { const x = of(v), f = say(v); return x.judge ? judgedSlips(v) : (x.off ?? []).map(([a, note]): Wrong => [a, f(note)]) },
     }
   }))
+  return { ...made, leads: (p) => !of(p.params as unknown as Vals).plain }
 }

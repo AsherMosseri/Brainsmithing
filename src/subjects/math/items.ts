@@ -38,9 +38,9 @@ export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: Rea
   if (!g) throw new Error(`unknown math skill ${slot.tech}`)
   const draw = (tier: Tier) => { const seed = r.int(0, SEED_MAX); return { tier, seed, problem: makeMath(g, seed, tier) } }
   const seen = (p: Problem) => askedKeys(p).some((k) => asked.has(k)), like = (p: Problem) => { const k = alikeKey(p); return k !== null && asked.has(k) }
-  // An explanation shows its skill's first kind of problem; a lesson says which kinds its others may be.
+  // An explanation shows its skill's first kind of problem, and one that needs the lesson's idea; a lesson says which kinds its others may be.
   const kinds = slot.kinds ?? (slot.role === 'explain' && g.kinds ? [g.kinds[0][0]] : null)
-  const fits = (p: Problem) => !kinds || kinds.includes(g.kindOf?.(p) ?? '')
+  const fits = (p: Problem) => (!kinds || kinds.includes(g.kindOf?.(p) ?? '')) && (slot.role !== 'explain' || (g.leads?.(p) ?? true))
   // One that fits and is new, numbers too; with none in reach, one that fits, and then a new one of any kind.
   const good = (p: Problem) => !seen(p) && fits(p) && !like(p)
   const fresh = (tier: Tier) => {

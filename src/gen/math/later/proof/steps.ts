@@ -1,5 +1,5 @@
 // A proof, and the ways it's asked about: the reason for a line, what follows
-// in one step, which lines a step rests on, the line that doesn't hold up, the
+// in one step, which lines a step uses, the line that doesn't hold up, the
 // one that's missing, and what falls when a line is taken away. A question
 // shows only the lines it needs, numbered from 1. One that rests on a line that
 // isn't there says that it was shown earlier, unless that line was given.
@@ -34,12 +34,12 @@ export const why = (p: Proof, shown: Shown, good: string, how: readonly string[]
 /** Which of these follows from the lines shown, in one step? */
 export const next = (p: Proof, shown: Shown, to: number, good: string, how: readonly string[], ...wrong: Three): Item =>
   item(p, `next${to}`, { at: 1, kind: 'the next line', lines: pick(p, shown).map(line), ask: 'Which of these follows in one step?', how, four: quad([`${p.lines[to - 1][0]}.`, good], wrong.map(([a, b]) => [`${a}.`, b])) })
-/** Which lines does the last one rest on? */
+/** Which lines does the last one use, by its own reason? The ones that only led up to those don't count, so the question says "directly". */
 export const uses = (p: Proof, shown: Shown, from: Shown, how: readonly string[]): Item => {
-  const ls = pick(p, shown), n = ls.length, at = from.map((k) => shown.indexOf(k) + 1).sort((a, b) => a - b), extra = ls.slice(0, -1).map((_, i) => i + 1).filter((i) => !at.includes(i))
+  const ls = pick(p, shown), n = ls.length, room = told(p).length + ls.reduce((k, l) => k + line(l).length + 5, 0) <= 326, at = from.map((k) => shown.indexOf(k) + 1).sort((a, b) => a - b), extra = ls.slice(0, -1).map((_, i) => i + 1).filter((i) => !at.includes(i))
   return item(p, `uses${shown.at(-1)}`, {
-    at: 2, kind: 'what a line rests on', lines: ls.map(line), ask: `Which lines does line ${n} rest on?`, how, set: at,
-    off: [...extra.map((i) => [[...at, i].sort((a, b) => a - b).join(', '), `Line ${i} is true, but this step works without it.`] as const), ...(at.length > 1 ? at.map((i) => [at.filter((j) => j !== i).join(', '), `The step needs line ${i} too: ${low(ls[i - 1][0])}.`] as const) : []), ...(extra.length > 1 ? [[ls.slice(0, -1).map((_, i) => i + 1).join(', '), 'Some of those are true, but this step works without them.'] as const] : [])],
+    at: 2, kind: 'what a line rests on', lines: ls.map(line), ask: `Which ${room ? 'lines ' : ''}does line ${n} use directly?`, how, set: at,
+    off: [...extra.map((i) => [[...at, i].sort((a, b) => a - b).join(', '), `Line ${i} is true, but line ${n} doesn’t use it directly.`] as const), ...(at.length > 1 ? at.map((i) => [at.filter((j) => j !== i).join(', '), `Line ${n} needs line ${i} too: ${low(ls[i - 1][0])}.`] as const) : []), ...(extra.length > 1 ? [[ls.slice(0, -1).map((_, i) => i + 1).join(', '), `All of those are true, but line ${n} uses only some of them directly.`] as const] : [])],
   })
 }
 /** One line is changed so that it doesn't hold up. Which one? */

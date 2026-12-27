@@ -6,7 +6,7 @@
 
 import type { Kinds, MathGenerator, Problem, Tier } from './types.ts'
 
-export type Maker = Pick<MathGenerator, 'gen' | 'steps' | 'slips' | 'mistakes'> & { kindOf(p: Problem): string; alike?(p: Problem): string; tells?(p: Problem): boolean }
+export type Maker = Pick<MathGenerator, 'gen' | 'steps' | 'slips' | 'mistakes'> & { kindOf(p: Problem): string; alike?(p: Problem): string; tells?(p: Problem): boolean; leads?(p: Problem): boolean }
 /** A maker that brings its lesson's words with it too. */
 export type FullMaker = Maker & Pick<MathGenerator, 'when' | 'idea'>
 /** One written before problems had kinds: strand 17's. */
@@ -29,6 +29,7 @@ export const late = (meta: LateMeta): MathGenerator => ({
   ...(meta.kinds ? { kindOf: (p: Problem) => (makerOf(meta.id) as Maker).kindOf(p) } : {}),
   alike: (p: Problem) => makerOf(meta.id).alike?.(p) ?? null,
   tells: (p: Problem) => makerOf(meta.id).tells?.(p) ?? false,
+  leads: (p: Problem) => makerOf(meta.id).leads?.(p) ?? true,
   steps: (p: Problem) => makerOf(meta.id).steps(p),
   slips: (p: Problem) => makerOf(meta.id).slips?.(p) ?? [],
   mistakes: (p: Problem) => makerOf(meta.id).mistakes?.(p) ?? [],

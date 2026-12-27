@@ -544,10 +544,12 @@ export function planDay(input: DayInput, r: Rng): Plan {
     blocks.push({ kind: 'new', slots: fresh.map((c): Slot => ({ tech: c.id, role: 'explain' })), budgetS: null })
     deepS -= fresh.length * (TEACH_S + CARD_S)
   }
+  let refreshed = false
   if (rebuild) {
     const b: Block = { kind: 'rebuild', tech: rebuild, ...(isMath(rebuild) ? { subject: MATH } : isEnglish(rebuild) ? { subject: ENGLISH } : {}), slots: rebuildSlots(rebuild, deepS), budgetS: null }
-    blocks.push(b)
-    deepS -= rebuildSeconds(b)
+    // Ten minutes with a full review and a long math lesson that goes on: a refresher as well would be three minutes over, so it waits a day.
+    refreshed = !(one && mathGoes && want?.kind === 'lesson' && want.lesson.continuing && Math.round((blocks.reduce((t, x) => t + blockSeconds(x, secs), 0) + rebuildSeconds(b) + lessonSeconds(want.lesson.skill)) / 60) > len + 2)
+    if (refreshed) { blocks.push(b); deepS -= rebuildSeconds(b) }
   }
   const deep: string[] = [], deepFrom = blocks.length
   // Beside math, English's share is set aside first, so math's lesson is held to the time that's really left.
@@ -637,7 +639,7 @@ export function planDay(input: DayInput, r: Rng): Plan {
     parts.push(again.length === 1 ? (what === ' English' ? 'an English question you likely know' : 'a math question you likely know') : `${again.length}${what} questions you likely know`)
   }
   if (fresh.length) parts.push(plural(fresh.length, 'new FTC card', 'new FTC cards'))
-  if (rebuild) parts.push(`a refresher on ${isMath(rebuild) ? mathTitle(rebuild) : isEnglish(rebuild) ? englishTitle(rebuild) : byId.get(rebuild)!.title.toLowerCase()}`)
+  if (rebuild && refreshed) parts.push(`a refresher on ${isMath(rebuild) ? mathTitle(rebuild) : isEnglish(rebuild) ? englishTitle(rebuild) : byId.get(rebuild)!.title.toLowerCase()}`)
   const all = [...parts, ...deep]
   if (closing || fact) all.push(closing && fact ? 'a new word and a quick fact' : closing ? 'a new word' : 'a quick fact')
   let line = (deep.length || closing || fact) && all.length > 1 ? `${all.slice(0, -1).join(', ')}, then ${all.at(-1)}` : all.join(', ')

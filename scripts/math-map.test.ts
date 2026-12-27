@@ -57,6 +57,14 @@ describe('the math skill map', () => {
     for (const s of map.skills) walk(s.id)
   })
 
+  it('starts with first steps only: anything else that waits for nothing would turn up in a first lesson, whoever it is', () => {
+    // Place value, times tables, kinds of angles, sets, truth tables, and graphs. Two of geometry's last eight stood here at first, and came second and third (decision 427).
+    expect(map.skills.filter((s) => !s.prereqs.length).map((s) => s.id)).toEqual(['ma.s1.01', 'ma.s1.04', 'ma.s17.02', 'ma.s24.01', 'ma.s24.03', 'ma.s24.13'])
+    expect(byId.get('ma.s17.01')!.prereqs).toEqual(['ma.s17.04']); expect(byId.get('ma.s18.17')!.prereqs).toEqual(['ma.s18.13'])
+    // Logic doesn't wait for geometry.
+    expect(byId.get('ma.s24.04')!.prereqs).toEqual(['ma.s24.03'])
+  })
+
   it('keeps a story skill off until it has 30 frames, and has every skill on', () => {
     for (const s of map.skills) if (s.enabled && s.tag === 'M') expect(FRAMES[s.id]?.length ?? 0, s.id).toBeGreaterThanOrEqual(30)
     // The map is whole.

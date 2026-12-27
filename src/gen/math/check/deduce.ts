@@ -279,6 +279,8 @@ export const RULES: Readonly<Record<string, Rule>> = {
   'one pair of sides is equal and parallel': (k, g) => g.t === 'quad' && g.is === 'parallelogram' && facing(g.of).some(([a, b]) => tools(k).par(a, b) && tools(k).eq(seg(a), seg(b))),
   'a parallelogram with a right angle': (k, g) => g.t === 'quad' && g.is === 'rectangle' && quadOf(k, LEANING).includes(g.of) && [0, 1, 2, 3].some((i) => tools(k).is90(ang(k.w, g.of[i] + g.of[(i + 1) % 4] + g.of[(i + 2) % 4]))),
   'they lie along parallel lines': (k, g) => g.t === 'par' && tools(k).par(g.a, g.b),
+  // The goal's own angle, another equal to it, and the two of them at 180°, each in a line of its own.
+  'two equal angles that make 180°': (k, g) => { if (g.t !== 'lin' || g.l.size !== 2 || !spanned(g.l, [plus([[[...g.l.keys()].find(Boolean) ?? '', 1], ['', -90]])])) return false; const t = tools(k), a = [...g.l.keys()].find(Boolean)!; return isAng(a) && t.said.some((l) => { const b = [...l.keys()].find((x) => x && x !== a); return !!b && isAng(b) && t.said.some((x) => equalLin(x, plus([[a, 1], [b, -1]]))) && t.said.some((x) => equalLin(x, plus([[a, 1], [b, 1], ['', -180]]))) }) },
   substitution: linear((t) => t.base), subtraction: linear((t) => t.base), addition: linear((t) => t.base), 'the parts make the whole': linear((t) => [...t.base, ...t.parts]),
 }
 /** Places past q on the line from p. */

@@ -45,21 +45,58 @@ const DUDS: readonly At[][] = [
   from('######'), from('#....', '#####'), from('..#..', '#####'), from('##..', '####'), from('.##.', '####'), from('###', '###'), from('###', '#..', '##.'), from('#..#', '####'), from('##.', '.#.', '###'), from('###.', '..##', '..#.'), from('##.', '###', '.#.'),
 ]
 const LAST = 'Six squares for six sides, with nothing doubled.'
+/** How each pattern folds up: the four in a row make a tube, or it's told from one square on the table. */
+const UP: readonly (readonly string[])[] = [
+  ...[[2, 2], [1, 1], [1, 2], [1, 3], [1, 4], [2, 3]].map(([a, b]) => ['The four squares in row 2 wrap around into a tube.', `Row 1, column ${a} closes one end of it, and row 3, column ${b} the other.`]),
+  ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, row 2, column 3 at the right, and row 3, column 2 at the front.', 'Row 1, column 1 wraps around to the left, and row 2, column 4 folds over the top.'],
+  ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, and row 2, column 3 at the right.', 'Row 1, column 1 wraps around to the left, row 3, column 3 to the front, and row 2, column 4 folds over the top.'],
+  ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, and row 2, column 3 at the right.', 'Row 1, column 1 wraps around to the left, row 2, column 4 folds over the top, and row 3, column 4 hangs down the front.'],
+  ['Put row 1, column 2 on the table. Row 1, column 1 stands up at the left, and row 1, column 3 at the right.', 'Row 2, column 3 wraps around to the front, row 2, column 4 folds over the top, and row 2, column 5 hangs down the back.'],
+  ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, and row 2, column 3 at the right.', 'Row 1, column 1 wraps around to the left, row 3, column 3 to the front, and row 3, column 4 folds over the top.'],
+]
+/** The same for the two where nothing in a straight row gives it away. */
+const NOT_UP: Readonly<Record<number, readonly string[]>> = {
+  7: ['The four squares in row 2 wrap around into a tube.', 'Row 1, column 1 and row 1, column 4 both fold over the same end of it, so the other end stays open.'],
+  8: ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, and row 3, column 2 at the front.', 'Row 1, column 1 and row 3, column 1 both wrap around to the left, so another side stays open.'],
+}
+/** Two squares with one between them, in a straight row that's all there. */
+const apart = (sq: readonly At[], i: number, j: number): boolean => { const [a, b] = [sq[i], sq[j]]; return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 2 && (a[0] === b[0] || a[1] === b[1]) && sq.some(([x, y]) => 2 * x === a[0] + b[0] && 2 * y === a[1] + b[1]) }
+/** Why a pattern doesn't close up, shown: four around a corner, or two squares that are both across from a third. */
+function shown(sq: readonly At[], own?: readonly string[]): readonly string[] {
+  if (own) return own
+  const at = sq.find(([x, y]) => block([[x, y], ...sq.filter(([a, b]) => a >= x && a <= x + 1 && b >= y && b <= y + 1)]) && [[1, 0], [0, 1], [1, 1]].every(([a, b]) => sq.some(([p, q]) => p === x + a && q === y + b)))
+  if (at) return [`The squares in rows ${at[1] + 1} and ${at[1] + 2}, columns ${at[0] + 1} and ${at[0] + 2}, all share one corner.`, 'Four around a corner lie flat, and a corner of a cube has only three.']
+  for (const [m, q] of sq.entries()) { const far = sq.flatMap((_, i) => (apart(sq, m, i) ? [i] : [])); if (far.length > 1) { const [one, two] = far.map((i) => `${place(q)} and ${place(sq[i])}`); return [`R${one.slice(1)} have one square between them in a straight row, so they face each other. So do ${two}.`, 'That puts two squares on one side, so another side stays open.'] } }
+  throw new Error('nothing shows why it stays open')
+}
 const squares = (sq: readonly At[], more: Partial<Unfold> = {}): Unfold => ({ kind: 'unfold', squares: [...sq], ...more })
 const CLOSE: Item[] = [...NETS, ...DUDS].map((sq, i) => ({
   id: `close-${i}`, at: 1, kind: 'does it close up', fixed: true, fig: squares(sq), tell: 'These squares are one flat piece. Fold along every line.', ask: 'Does it make a closed cube?', yes: folds(sq),
-  how: folds(sq) ? ['Keep one square on the table and fold the others up around it.', `Every square lands on a side of its own. ${LAST}`] : ['Keep one square on the table and fold the others up around it.', trouble(sq)],
+  how: folds(sq) ? [...UP[i], LAST] : shown(sq, NOT_UP[i - NETS.length]), ...(sq.every(([, y]) => y === 0) ? { plain: true as const } : {}),
 }))
 
 /** A pattern, its numbers by square, and the one asked about. */
 const ACROSS: readonly (readonly [net: number, names: string, ask: number])[] = [[0, '612345', 2], [1, '412356', 3], [2, '361245', 1], [3, '523416', 5], [4, '265314', 2], [5, '143265', 1], [6, '625134', 6], [7, '354216', 4], [8, '416523', 6], [9, '123456', 3], [10, '531642', 5], [9, '624153', 6], [10, '214365', 1]]
+/** Which way one square is from the next one to it. */
+const wayTo = (a: At, b: At): Way | undefined => WAYS.find((w) => b[0] === a[0] + STEP[w][0] && b[1] === a[1] + STEP[w][1])
+const SIDE: Readonly<Record<Way, string>> = { top: 'at the back', right: 'at the right', bottom: 'at the front', left: 'at the left' }
+/** The working when the square across from this one isn't in a straight row with it: the other four pair off, or it's folded around two corners. */
+function left(sq: readonly At[], names: string, i: number, j: number): string[] {
+  const others = [0, 1, 2, 3, 4, 5].filter((k) => k !== i && k !== j), pairs = others.flatMap((a) => others.filter((b) => b > a && apart(sq, a, b)).map((b) => [names[a], names[b]]))
+  if (pairs.length === 2) return [`${pairs[0].join(' and ')} are in a straight row with one square between them, so they face each other. So do ${pairs[1].join(' and ')}.`, `That leaves ${names[j]} for ${names[i]}.`]
+  for (const [b, q] of sq.entries()) for (const [c, r] of sq.entries()) {
+    const back = wayTo(q, sq[i]), side = wayTo(q, r), on = wayTo(r, sq[j])
+    if (back && side && on && on === BACK[back] && side !== on && side !== back) return [`Put ${names[b]} on the table. ${names[i]} stands up ${SIDE[back]}, and ${names[c]} ${SIDE[side]}.`, `${names[j]} is joined to ${names[c]}’s ${on} edge, so it wraps around ${SIDE[on].replace('at', 'to')}, facing ${names[i]}.`]
+  }
+  throw new Error(`nothing shows what's across from ${names[i]}`)
+}
 const OPPOSITE: Item[] = ACROSS.map(([n, names, ask], k) => {
   const sq = NETS[n], st = roll(sq), i = names.indexOf(String(ask)), j = st.findIndex((s) => s.down === st[i].up), num = Number(names[j]), [a, b] = [sq[i], sq[j]]
   const near = [...names].filter((_, m) => m !== i && m !== j).sort(), line = (a[0] === b[0] && Math.abs(a[1] - b[1]) === 2) || (a[1] === b[1] && Math.abs(a[0] - b[0]) === 2)
   const next = sq.findIndex((q) => Math.abs(q[0] - a[0]) + Math.abs(q[1] - a[1]) === 1)
   return {
     id: `across-${k}`, at: 2, kind: 'across from it', fixed: true, fig: squares(sq, { names: [...names] }), tell: 'This folds into a cube with the numbers on the outside.', ask: `Which number is on the side across from ${ask}?`, num,
-    how: line ? [`Look along a straight row from ${ask}. The next square folds up beside it, and the one after that ends up facing it.`, `Two along from ${ask} is ${num}.`] : [`A side of a cube touches four others and faces the fifth.`, `Folded up, ${ask} touches ${near.slice(0, 3).join(', ')} and ${near[3]}.`],
+    how: line ? [`Look along a straight row from ${ask}. The next square folds up beside it, and the one after that ends up facing it.`, `Two along from ${ask} is ${num}.`] : left(sq, names, i, j),
     off: near.map((x) => [Number(x), x === names[next] ? `That one shares an edge with ${ask}, so it ends up beside it.` : `Folded up, ${x} touches ${ask} along an edge.`] as const),
   }
 })
@@ -70,14 +107,25 @@ const MEET: readonly (readonly [net: number, x: Edge, all: readonly Edge[]])[] =
   [0, [0, 'right'], [[3, 'top'], [4, 'top'], [4, 'right'], [1, 'top'], [5, 'right']]], [0, [0, 'top'], [[4, 'top'], [3, 'top'], [1, 'left'], [5, 'bottom'], [1, 'top']]], [1, [1, 'left'], [[4, 'right'], [0, 'top'], [3, 'top'], [5, 'bottom'], [2, 'top']]], [2, [5, 'right'], [[3, 'bottom'], [4, 'bottom'], [0, 'right'], [4, 'right'], [1, 'bottom']]],
   [6, [0, 'top'], [[4, 'top'], [3, 'top'], [4, 'right'], [5, 'bottom'], [5, 'left']]], [9, [0, 'top'], [[5, 'right'], [5, 'bottom'], [3, 'left'], [4, 'bottom'], [1, 'bottom']]], [10, [0, 'top'], [[3, 'top'], [5, 'right'], [5, 'bottom'], [4, 'left'], [2, 'left']]], [7, [5, 'bottom'], [[0, 'left'], [0, 'top'], [4, 'right'], [2, 'bottom'], [1, 'top']]], [4, [0, 'left'], [[5, 'right'], [4, 'right'], [4, 'top'], [3, 'top'], [1, 'left']]],
 ]
+/** How each one folds up, as far as the two marked edges. */
+const FOLDED: readonly (readonly string[])[] = [
+  ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, and row 2, column 3 at the right.', 'Both marked edges are upright now, at the corner where the back meets the right.'],
+  ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, so its marked edge is at its top.', 'Row 2, column 3 goes up the right side, and row 2, column 4 folds over the top.', 'So both marked edges are where the back meets the top.'],
+  ['Put row 2, column 1 on the table. Row 2, column 2 goes up the right side, row 2, column 3 over the top, and row 2, column 4 down the left.', 'So both marked edges are at the bottom, where the left meets the table.'],
+  ['Put row 2, column 2 on the table. Row 3, column 2 stands up at the front, and row 2, column 3 at the right.', 'Both marked edges are upright now, at the corner where the front meets the right.'],
+  ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, and row 1, column 1 wraps around from it to the left.', 'Row 2, column 3 goes up the right side, and row 2, column 4 folds over the top, as far as the left side.', 'So both marked edges are where the left meets the top.'],
+  ['Put row 1, column 3 on the table. Row 1, column 2 stands up at the left, and row 1, column 1 folds over the top.', 'Row 2, column 3 stands up at the front, row 2, column 4 wraps around to the right, and row 2, column 5 to the back.', 'So both marked edges are where the top meets the back.'],
+  ['Put row 2, column 2 on the table. Row 1, column 2 stands up at the back, and row 1, column 1 wraps around from it to the left.', 'Row 2, column 3 stands up at the right, row 3, column 3 wraps around to the front, and row 3, column 4 folds over the top.', 'So both marked edges are where the left meets the top.'],
+  ['Put row 2, column 2 on the table. Row 1, column 1 wraps around to the left, and row 3, column 3 to the front.', 'Each one’s marked edge is the one away from its fold. Both are upright, at the corner where the left meets the front.'],
+  ['Put row 2, column 1 on the table. Row 1, column 1 stands up at the back.', 'Row 2, column 2 goes up the right side, row 2, column 3 over the top, and row 2, column 4 down the left.', 'Both marked edges are upright now, at the corner where the back meets the left.'],
+]
 const pairAt = (st: readonly Stand[], [i, w]: Edge): string => [st[i].down, st[i][w]].sort().join()
 const EDGES: Item[] = MEET.map(([n, x, all], k) => {
   const sq = NETS[n], st = roll(sq), hits = all.flatMap((e, i) => (pairAt(st, e) === pairAt(st, x) ? [i + 1] : []))
   if (hits.length !== 1) throw new Error(`edge item ${k} has ${hits.length} answers`)
-  const other = all[hits[0] - 1], a = place(sq[x[0]]), b = place(sq[other[0]])
   return {
     id: `edge-${k}`, at: 3, kind: 'edges that meet', fixed: true, fig: squares(sq, { edges: [[x[0], x[1], 'x'], ...all.map(([i, w], j): [number, Way, string] => [i, w, String(j + 1)])] }), tell: 'This folds into a cube.', ask: 'Which numbered edge meets the edge marked x?', num: hits[0],
-    how: ['Hold one of the two squares still and fold the rest around it.', `The square in ${a} and the square in ${b} end up side by side, and those two edges are where they join.`],
+    how: FOLDED[k],
     off: all.flatMap((e, j) => (j + 1 === hits[0] ? [] : [[j + 1, `Fold it up: that edge meets ${st[e[0]][e[1]] === st[x[0]].down ? 'a different edge of the square marked x' : 'another square, not the one marked x'}.`] as const])),
   }
 })
@@ -87,12 +135,15 @@ const FIVE: readonly (readonly [five: At[], spare: At[]])[] = [
   [from('####', '.#..'), [[0, 1], [4, 0], [2, -1], [3, 1], [1, 2]]], [from('.#..', '####'), [[0, 0], [3, 2], [0, 2], [4, 1], [2, 0]]], [from('###.', '..##'), [[4, 1], [3, 0], [3, 2], [1, 1], [0, -1]]], [from('##.', '.##', '..#'), [[3, 2], [0, 1], [2, 3], [2, 0], [3, 1]]],
   [from('.#.', '###', '.#.'), [[3, 1], [0, 0], [1, 3], [2, 2]]], [from('#..', '###', '..#'), [[3, 1], [1, 0], [3, 2], [0, 2], [2, 0]]], [from('##.', '.##', '.#.'), [[3, 1], [1, 3], [2, 2], [0, 1], [2, 0]]], [from('#..', '###', '.#.'), [[3, 1], [1, 0], [0, 2], [2, 0], [-1, 1]]],
 ].map(([five, spare]) => { const lift = Math.max(0, ...spare.map(([, y]) => -y)), over = Math.max(0, ...spare.map(([x]) => -x)), up = ([x, y]: number[]): At => [x + over, y + lift]; return [five.map(up), spare.map(up)] })
+/** The sides by number, as roll() has them from the square on the table. */
+const OPEN = ['the table', 'the back', 'the right', 'the front', 'the left', 'the top']
 const SIXTH: Item[] = FIVE.map(([five, spare], k) => {
   const ok = spare.flatMap((q, i) => (folds([...five, q]) ? [i + 1] : [])), gap = [0, 1, 2, 3, 4, 5].filter((s) => !roll(five).some((x) => x.down === s))
   if (gap.length !== 1 || !ok.length) throw new Error(`the five squares ${k} aren't a cube with one side open`)
+  const base = five.map((q, i) => [five.filter((p) => wayTo(q, p)).length, -i]).sort((a, b) => b[0] - a[0] || b[1] - a[1])[0][1] * -1, open = [0, 1, 2, 3, 4, 5].find((s) => !roll([five[base], ...five.filter((_, i) => i !== base)]).some((x) => x.down === s))!
   return {
     id: `sixth-${k}`, at: 3, kind: 'where the sixth goes', fixed: true, fig: squares(five, { spare }), tell: 'The five solid squares fold into a cube with one side open. Each dashed place is somewhere to join a sixth.', ask: 'Which places close the cube?', set: ok,
-    how: ['Fold up the five, and see which side is open.', `A sixth square works wherever it folds over onto that side: ${ok.length === 1 ? `only at ${ok[0]}` : `at ${ok.slice(0, -1).join(', ')} and ${ok.at(-1)}`}.`, 'Anywhere else, it lands on a side that’s covered.'],
+    how: [`Put ${place(five[base])} on the table and fold up the other four. They cover every side but ${OPEN[open]}.`, `A sixth square works wherever it folds over onto that side: ${ok.length === 1 ? `only at ${ok[0]}` : `at ${ok.slice(0, -1).join(', ')} and ${ok.at(-1)}`}.`, 'Anywhere else, it lands on a side that’s covered.'],
     off: [[spare.map((_, i) => i + 1).join(', '), 'Some of those fold onto a side that has a square already.'], ...(ok.length > 1 ? ok.map((x) => [ok.filter((y) => y !== x).join(', '), `Place ${x} folds onto the open side too.`] as const) : spare.flatMap((_, i) => (ok.includes(i + 1) ? [] : [[String(i + 1), 'That one folds onto a side that has a square already.'] as const])))],
   }
 })
@@ -147,7 +198,7 @@ const COUNTS: Item[] = ([
   ['snip-corners', 'A small piece is cut off every corner of a cube. Each cut leaves a triangle, and none of them touch.', 'How many corners does the solid have now?', 24, ['Each cut takes one corner away and leaves the three corners of a triangle.', 'A cube has 8 corners: 8 × 3 = 24.'], [[32, 'The old corners are gone.'], [16, 'Each cut leaves three corners, not two.'], [8, 'Each of the old corners is now three.']]],
   ['eight', 'A closed solid has 8 faces, and all of them are triangles.', 'How many edges does it have?', 12, ['Eight triangles have 8 × 3 = 24 sides.', 'Two sides join at every edge: 24 ÷ 2 = 12.'], [[24, 'Each edge belongs to two faces, so that counts them all twice.'], [6, 'That’s how many corners it has.']]],
   ['ball', 'The usual soccer ball is sewn from 12 pieces with five sides and 20 pieces with six sides.', 'How many seams join two pieces?', 90, ['The pieces have 12 × 5 = 60 and 20 × 6 = 120 sides, 180 in all.', 'Each seam uses two of them: 180 ÷ 2 = 90.'], [[180, 'Each seam joins two sides, so that counts them all twice.'], [32, 'That’s the number of pieces.'], [60, 'That’s its corners.']]],
-  ['euler', 'A solid with flat faces and no holes has 9 faces and 9 corners.', 'How many edges does it have?', 16, ['Faces plus corners is always 2 more than edges.', 'So there are 9 + 9 − 2 = 16.'], [[18, 'Take 2 away. A cube shows it: 6 + 8 = 14, and it has 12 edges.'], [20, 'The 2 is taken away, not added. A cube shows it: 6 + 8 = 14, and it has 12 edges.']]],
+  ['euler', 'A solid with flat faces and no holes has 9 faces and 9 corners.', 'How many edges does it have?', 16, ['A cube has 6 faces and 8 corners, 14 in all, and 12 edges: 2 fewer. That’s so for every solid with flat faces and no holes.', 'So there are 9 + 9 − 2 = 16.'], [[18, 'Take 2 away. A cube shows it: 6 + 8 = 14, and it has 12 edges.'], [20, 'The 2 is taken away, not added. A cube shows it: 6 + 8 = 14, and it has 12 edges.']]],
   ['pyr-corners', 'A pyramid has 10 faces, counting its base.', 'How many corners does it have?', 10, ['One face is the base, so 9 are triangles, and the base has 9 sides.', 'Its corners are 9 around the base and the tip: 9 + 1 = 10.'], [[9, 'The tip is a corner too.'], [11, 'The base is one of the 10 faces.'], [18, 'That’s its edges.']]],
   ['glue', 'A pyramid with a square base is glued onto a cube, so that the squares match exactly.', 'How many faces does the new solid have?', 9, ['The cube has 6 faces and the pyramid has 5, so 11 in all.', 'The two that are glued together are inside now: 11 − 2 = 9.'], [[11, 'The two glued faces are hidden inside.'], [10, 'Both of the glued faces are gone, not just one.']]],
 ] as readonly (readonly [string, string, string, number, readonly string[], readonly (readonly [number, string])[]])[]).map(([id, tell, ask, num, how, off]) => ({ id: `count-${id}`, at: 2, kind: 'faces, edges and corners', fixed: true, tell, ask, num, how, off }))

@@ -1376,7 +1376,7 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 
 **421. The math map is whole: 342 of 342.** The last eight are geometry written by hand: points, lines and planes (17.01), nets (17.11), cross-sections and spins (17.15), matching parts (18.06), proofs (18.08 and 18.14), constructions (18.16), and claims and their converses (18.17). They had waited since decision 232, because code that asks for the next line of a few proofs teaches the proofs and not how to prove.
 - **A proof is asked about, never recited:** why a line holds, what follows, which lines it rests on, what doesn't hold up, what's missing.
-- **Learning 24.04 (converse, inverse and contrapositive) now comes after 18.17,** and counts as most of a review of it.
+- **24.04 (converse, inverse and contrapositive) waited for 18.17 at first.** It doesn't now (decision 427).
 - **One title was shortened** to fit a phone's list: "Conditionals and their converses".
 - **A net's picture is part of its problem,** so the count of 30 different problems for a hand-written skill goes by the question with its picture.
 
@@ -1396,3 +1396,14 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 - **The proofs' figures are drawn to scale too,** by the tests every other figure had. A kite with two right angles was drawn with 116° there, and now isn't.
 
 **426. What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run. On the smallest phone a proof answered with keys is read by scrolling: the keys stay, and above them there's room for the figure or for the lines, not both.
+
+**427. Geometry by hand after two solvers, and when it comes.** They answered 96 of its questions and read all 483. No key was wrong, though one question had a second right answer. What changed is the words around them.
+- **"Which lines does line 6 use directly?"** It asked what a line rests on, and since each rests on the one before, "all of them" was a fair answer. The lesson says what counts: what the line's own reason needs.
+- **An answer isn't guessable by its place.** "Without line 2, which later line is the first to lose its support?" had the answer 4 every time in quadrilateral proofs. Now no line number, nor the last line or the next one down, is right in more than about a third of a kind's items, and a test counts.
+- **Nets show the fold.** The working says which square is on the table and where the others land. A test folds each one again and checks every place that's named.
+- **A lesson's first example has to need its idea** (`leads` in `types.ts`). Some items of these eight are too plain for it, or turn on something else, like a level cut through a cylinder. They're still asked. The examples that come later in a lesson are whichever problem is drawn.
+- **Two came far too soon.** With no class set, 17.01 was the second math lesson and 18.17 the third, only because neither waited for anything. Now 17.01 comes after parallel lines (17.04), since it asks what's parallel and what's skew, and 18.17 after quadrilaterals (18.13), since many of its claims are about their diagonals and angles. That puts it right before the first proofs, which use it. A test lists the six skills that may wait for nothing.
+- **24.04 no longer waits for 18.17.** It would have moved from about the 50th lesson to the 280th, and its claims are about numbers and everyday things. It's back to needing truth tables only, as in version 18, and gives no review credit to 18.17.
+- **A refresher waits a day when it would make ten minutes thirteen.** A new order of skills brought up one day in 24,000 with a full review, a refresher and a long calculus lesson that goes on. The plan's own limit is two minutes over.
+- **What spelling costs the other subjects is measured over twenty learners, not ten.** The new order made ten of them fail a limit by luck. Over 130 it's 1.8 more tricks not started, give or take 0.9, and it was 0.6 fewer before. The limit is still 2. Writing's is taken over sixteen, not eight: one eight in ten was over by luck, and over 80 it costs nothing.
+- **FOLD_VERSION stays 19,** which had never been live. The edges of version 18 are untouched.
