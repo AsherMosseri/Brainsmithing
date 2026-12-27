@@ -66,7 +66,7 @@ inception|n|in-SEP-shun|the beginning of something, such as a group or project
 reprimand|v|REP-ruh-mand|to tell someone officially that they did something wrong
 <re-:back + prim:press + -and:to be done
 +reprimand a player, be reprimanded for, severely reprimanded
-=scold, rebuke, criticize, lecture, warn
+=scold, rebuke, criticize, lecture, warn, admonish
 .The officer was {reprimanded} for leaving the gate unlocked.
 .The librarian {reprimanded} us for shouting.
 ?The referee {reprimanded} the player for arguing and warned that next time would mean a penalty.|commended,emulated,revered
@@ -254,7 +254,7 @@ proliferate|v|pruh-LIF-uh-rayt|to increase quickly in number
 shrewd|adj|shrood|clever at judging people and situations to your own advantage
 +a shrewd investor, a shrewd guess, shrewd advice
 ~It once meant “wicked”, from the shrew, an animal people thought was nasty. Now it’s mostly a compliment.
-=clever, sharp, astute, smart, canny, prudent
+=clever, sharp, astute, smart, canny, prudent, perceptive
 .A {shrewd} shopper knows when prices will drop.
 .That was a {shrewd} guess; how did you know?
 ?The {shrewd} trader bought umbrellas in July and sold them in the November rains.|gullible,apathetic,benevolent
@@ -279,7 +279,7 @@ aftermath|n|AF-tur-math|the time after a disaster or big event, and its results
 blatant|adj|BLAY-tunt|so obvious that nobody could miss it, usually of something bad
 +a blatant lie, a blatant foul, blatant disregard
 ~The poet Edmund Spenser seems to have made it up in 1596, for a monster called the Blatant Beast.
-=obvious, glaring, open, shameless, conspicuous, overt
+=obvious, glaring, open, shameless, conspicuous, overt, brazen, flagrant
 .That was a {blatant} lie; I saw you eat the cookie.
 .The referee somehow missed a {blatant} foul.
 ?It was a {blatant} copy, with even the spelling mistakes left in.|subtle,latent,implicit
@@ -365,7 +365,7 @@ mediate|v|MEE-dee-ayt|to help two sides settle a disagreement
 <medi:middle + -ate:verb ending
 +mediate a dispute, mediate between, agree to mediate
 ~A mediator stands in the middle. A judge decides; a mediator helps the two sides decide.
-=settle, negotiate, step in, arbitrate, reconcile
+=settle, negotiate, step in, arbitrate, reconcile, intervene
 .A teacher {mediated} between the two angry students.
 .The town asked a retired judge to {mediate} the dispute.
 ?Both sides trusted Noor, so they asked Noor to {mediate} their argument.|instigate,exacerbate,perpetuate

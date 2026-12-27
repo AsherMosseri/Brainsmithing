@@ -4,7 +4,7 @@ augment|v|awg-MENT|to make something larger or stronger by adding to it
 <aug:increase + -ment:result
 +augment your income, augment the team, augmented by
 ~“Augmented reality” adds pictures to what you already see.
-=increase, add to, enlarge, expand, boost, bolster, amplify
+=increase, add to, enlarge, expand, boost, bolster, amplify, enhance
 .The library {augmented} its collection with four hundred new books.
 .I {augment} my allowance by walking dogs.
 ?The choir of thirty was {augmented} by six singers from another school, making thirty-six.|depleted,constrained,supplanted
@@ -55,7 +55,7 @@ tenacious|adj|tuh-NAY-shus|holding on firmly and refusing to give up
 <ten:hold + -acious:tending to
 +a tenacious grip, a tenacious defender, tenacious about
 ~Admiring. A person you find annoying for the same quality is obstinate.
-=persistent, determined, stubborn, resolute, obstinate, resilient, diligent
+=persistent, determined, stubborn, resolute, obstinate, resilient, diligent, steadfast
 .The {tenacious} reporter called forty times before anyone picked up.
 .Ivy has a {tenacious} grip on the old brick wall.
 ?The {tenacious} puppy wouldn’t let go of the rope, even when lifted off the ground.|docile,apathetic,lethargic
@@ -119,7 +119,7 @@ prudent|adj|PROO-dunt|careful and sensible, with an eye to what might happen
 <prud:foreseeing + -ent:being
 +a prudent decision, it would be prudent to, financially prudent
 ~The word is a squeezed form of “provident”, looking ahead.
-=wise, sensible, careful, cautious, pragmatic, shrewd, judicious
+=wise, sensible, careful, cautious, pragmatic, shrewd, judicious, discreet
 .It’s {prudent} to save some money for emergencies.
 .A {prudent} hiker checks the forecast.
 ?With dark clouds building, the {prudent} choice was to head for shore.|impetuous,audacious,capricious
@@ -334,7 +334,7 @@ perpetual|adj|pur-PECH-oo-ul|continuing without stopping, or seeming to
 <per-:through + pet:seek, go + -ual:relating to
 +perpetual motion, in a perpetual hurry, perpetual darkness
 ~Often an exaggeration: “perpetual complaints” stop sometimes, but not enough.
-=constant, endless, continual, unending, everlasting, permanent, eternal
+=constant, endless, continual, unending, everlasting, permanent, eternal, incessant
 .The cave is a place of {perpetual} darkness.
 .My desk is in a state of {perpetual} mess.
 ?No machine can run forever by itself, so {perpetual} motion is impossible.|sporadic,ephemeral,tentative
@@ -358,7 +358,7 @@ deteriorate|v|dih-TEER-ee-uh-rayt|to become worse over time
 rapport|nm|ra-POR|a friendly connection in which people understand each other
 +build a rapport, have a good rapport with, establish rapport
 ~The final t is silent. It’s a French word.
-=understanding, bond, connection, harmony, camaraderie
+=understanding, bond, connection, harmony, camaraderie, affinity
 .The new teacher quickly built a {rapport} with the class.
 .The two actors have a natural {rapport} on stage.
 ?A good interviewer builds {rapport} with a few easy questions before asking the hard ones.|animosity,turmoil,scrutiny
@@ -407,7 +407,7 @@ intrinsic|adj|in-TRIN-zik|belonging to something as part of its nature
 fortitude|nm|FOR-tuh-tood|strength of mind that lets you face trouble with courage
 <fort:strong + -itude:state, quality
 +show great fortitude, mental fortitude, bear it with fortitude
-=courage, strength, endurance, bravery, resilience
+=courage, strength, endurance, bravery, resilience, stamina
 .The crew faced the long winter with {fortitude}.
 .It takes {fortitude} to start over at sixty.
 ?The explorers showed great {fortitude}, never complaining through months of ice and dark.|animosity,serendipity,complacency

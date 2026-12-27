@@ -56,7 +56,7 @@ hostile|adj|HOSS-tul|very unfriendly, or acting like an enemy
 <host:enemy, stranger + -ile:relating to
 +a hostile crowd, hostile territory, openly hostile
 ~“Hostile” and “host” share a distant root: a stranger could be an enemy or a guest.
-=unfriendly, aggressive, antagonistic, unwelcoming, adverse
+=unfriendly, aggressive, antagonistic, unwelcoming, adverse, belligerent
 .The questions grew {hostile}, and the speaker left early.
 .The desert is a {hostile} place for most plants.
 ?The visiting team faced a {hostile} crowd that booed every move.|amicable,docile,benevolent
@@ -68,7 +68,7 @@ hostile|adj|HOSS-tul|very unfriendly, or acting like an enemy
 impeccable|adj|im-PEK-uh-bul|having no faults or mistakes at all
 <im-:not + pecc:do wrong + -able:able to
 +impeccable manners, impeccable timing, impeccable taste
-=perfect, flawless, faultless, spotless, exemplary
+=perfect, flawless, faultless, spotless, exemplary, pristine
 .The waiter’s manners were {impeccable}.
 .With {impeccable} timing, the cake came out as the guests came in.
 ?The pianist gave an {impeccable} performance, without a single wrong note.|erratic,mediocre,haphazard
@@ -93,7 +93,7 @@ tangential|adj|tan-JEN-shul|only slightly connected to the main subject
 <tang:touch + -ential:relating to
 +a tangential remark, tangential to, only tangential
 ~A tangent touches a circle at one point and moves on. To “go off on a tangent” is to do that in talk.
-=indirect, minor, incidental, unrelated, extraneous
+=indirect, minor, incidental, unrelated, extraneous, peripheral
 .That’s an interesting point, but it’s {tangential}.
 .The memoir is full of {tangential} stories about dogs.
 ?The question about lunch was {tangential} to the meeting’s real subject, the budget.|integral,pertinent,indispensable
@@ -166,7 +166,7 @@ venerable|adj|VEN-ur-uh-bul|respected because of age, wisdom, or long history
 amplify|v|AM-pluh-fy|to make something louder, stronger, or more detailed
 <ampl:large + -ify:to make
 +amplify a sound, amplify the effect, amplify a point
-=increase, strengthen, boost, magnify, intensify, augment, escalate
+=increase, strengthen, boost, magnify, intensify, augment, escalate, accentuate
 .The canyon walls {amplified} our voices.
 .Social media can {amplify} a small mistake into a big story.
 ?A megaphone {amplified} the coach’s voice so the back row could hear.|concealed,emulated,depleted
@@ -256,7 +256,7 @@ homogeneous|adj|hoh-muh-JEE-nee-us|made up of parts or people that are all alike
 sardonic|adj|sar-DON-ik|making fun of someone or something in a bitter, scornful way
 >The ancient Greeks told of a Sardinian plant that twisted a person’s face into a grin.
 +a sardonic smile, sardonic humor, a sardonic remark
-=mocking, sarcastic, scornful, cynical, bitter, ironic
+=mocking, sarcastic, scornful, cynical, bitter, ironic, wry
 .With a {sardonic} smile, the critic called the play “brave”.
 .The column is known for its {sardonic} humor.
 ?“Well, that went perfectly,” came the {sardonic} remark as the tent collapsed.|benevolent,jubilant,serene
@@ -268,7 +268,7 @@ sardonic|adj|sar-DON-ik|making fun of someone or something in a bitter, scornful
 revive|v|rih-VYV|to bring something back to life, health, or use
 <re-:again + viv:live
 +revive a tradition, revive interest in, revive the economy
-=restore, bring back, renew, refresh, replenish
+=restore, bring back, renew, refresh, replenish, renovate, rekindle
 .A little water {revived} the drooping fern.
 .The theater is {reviving} a musical from the 1950s.
 ?The new owners hope to {revive} the old hotel, which has been closed for years.|refute,deplete,infer

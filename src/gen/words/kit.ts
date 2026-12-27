@@ -113,10 +113,10 @@ export const readParts = (file: string): Part[] => entries(file).map(([head, ...
 // ---------- the forms of a word ----------
 
 export type Form = 'base' | 's' | 'ed' | 'ing'
-const PAST: Readonly<Record<string, string>> = { withstand: 'withstood' }
+const PAST: Readonly<Record<string, string>> = { withstand: 'withstood', uphold: 'upheld' }
 const PLURAL: Readonly<Record<string, string>> = { criterion: 'criteria', hypothesis: 'hypotheses', epoch: 'epochs' }
 /** Verbs that double their last letter: the stress is on it. */
-const DOUBLES = new Set(['infer', 'compel', 'deter', 'defer'])
+const DOUBLES = new Set(['infer', 'compel', 'deter', 'defer', 'dispel', 'repel', 'omit'])
 
 export function inflect(word: string, form: Form): string {
   const y = /[^aeiou]y$/.test(word), es = /(s|x|z|ch|sh)$/.test(word)

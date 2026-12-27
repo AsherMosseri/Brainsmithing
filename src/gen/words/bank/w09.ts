@@ -105,7 +105,7 @@ ardent|adj|AR-dunt|having very strong feelings of enthusiasm or love
 <ard:burn + -ent:being
 +an ardent supporter, an ardent fan, ardent belief
 ~The root is “burn”. Ardent fans burn for their team.
-=passionate, eager, enthusiastic, devoted, fervent, zealous
+=passionate, eager, enthusiastic, devoted, fervent, zealous, avid
 .An {ardent} fan, Lou hasn’t missed a home game in thirty years.
 .The letters are full of {ardent} promises.
 ?The {ardent} birdwatcher gets up at four every morning, whatever the weather.|apathetic,lethargic,ambivalent
@@ -142,7 +142,7 @@ insidious|adj|in-SID-ee-us|causing harm slowly and in ways that are easy to miss
 hoard|v|hord|to collect and store large amounts of something, often in secret
 +hoard food, hoard supplies, a hoarded treasure
 ~A “horde”, said the same way, is a large crowd.
-=stockpile, store, save, gather, stash, collect
+=stockpile, store, save, gather, stash, collect, amass
 .Squirrels {hoard} nuts for the winter.
 .When storms were forecast, people {hoarded} batteries.
 ?The dragon in the tale {hoards} gold and never spends a coin.|squanders,refutes,relinquishes
@@ -401,7 +401,7 @@ impediment|n|im-PED-uh-ment|something that makes it hard to move or make progres
 <im-:in + ped:foot + -iment:result, means
 +an impediment to, a major impediment, remove an impediment
 ~The noun that goes with impede.
-=obstacle, barrier, hindrance, block, deterrent
+=obstacle, barrier, hindrance, block, deterrent, setback
 .The language barrier was an {impediment} at first.
 .A fallen log was the only {impediment} on the trail.
 ?Lack of money is the main {impediment} to the project; the plans have been ready for years.|incentive,impetus,archetype
@@ -426,7 +426,7 @@ delineate|v|dih-LIN-ee-ayt|to describe or mark out something exactly
 provisional|adj|pruh-VIZH-uh-nul|used for now, and likely to change later
 <pro-:ahead + vis:see + -ional:relating to
 +a provisional license, a provisional plan, provisional results
-=temporary, tentative, interim, conditional
+=temporary, tentative, interim, conditional, preliminary
 .New drivers get a {provisional} license for the first year.
 .These are {provisional} results; the final count comes tomorrow.
 ?The schedule is {provisional} and will be replaced by a final one in June.|definitive,perpetual,irrevocable

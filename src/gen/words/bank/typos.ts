@@ -265,5 +265,212 @@ nascent: ascent
 optimal: optical optima
 scour: sour scout score scouted scored scoring scourer scourged scourging scourings scouting scouts soured souring sours
 stipulation: simulation stimulation simulations stipulating
+evoke: revoke revoked revoking
+asset: assent asses basset
+coax: coated coating hoaxes
+stance: seance stanch
+dispel: dispensing dispersing distilling misspelling spelling
+endure: endued ensure ensured ensures ensuring
+vague: ague vaguer value vogue
+counterpart: counteract
+distort: distorter distortion distortions disturbing
+fickle: nickle pickle sickle tickle
+inkling: tinkling
+heed: deeded deeds feeding feeds headed heading heads heeled heeling heels herded herding herds needed needing needs reeds seeded seeding seeds weeded weeding weeds
+perspective: perspectively prospective respective
+gauge: gagged ganging gauger gauze gouge gouged gouging
+trait: strait straits tract tracts trail trails train trains
+linger: binger clinger finger fingered fingering fingers ginger liner liners lingerer linker longer lunger ringer ringers singer singers slinger winger wingers zinger
+vulnerable: invulnerable vulnerably
+niche: inches nice riches
+convene: convent convents
+amass: amasser amiss mass massed masses massing
+plummet: pummeling
+manipulate: manipulation manipulations manipulative manipulator manipulators
+exert: evert expert experts
+compatible: comparable compatibles compatibly incompatible
+debunk: debunker
+adept: adapt adepts adopt
+premonition: precondition preconditions preignition
+condense: condemning condenser condoning confessing consenting conversing
+backlash: backaches backslash backslashes backwash
+inhibit: exhibiting inhabit inhabited inhabiting inhabits inheriting inhibition inhibitions inhibitive
+prerequisite: perquisite perquisites
+instill: distilling initialing install installed installing installs instiller
+grueling: gruelings
+designate: denigrated denigrating desiccated desiccates designation designations designative designator designators designed designing
+deliberate: deliberated deliberately deliberates deliberative deliberator liberate
+retaliate: retaliation retaliations retaliative retaliator retaliators
+hypocritical: hypercritical hypocritically
+confiscate: confiscation confiscations confiscator confiscators
+contradict: contract contracted contracting contracts contradicter contradiction contradictions contradictor
+falter: alter altered altering alters faller falterer faster fatter filter filtered filtering filters halter halters salter
+omit: emits emitted emitting obits
+flourish: flourisher nourished nourishes nourishing
+exonerate: exoneration exonerative exonerator
+skewed: sewed skewer spewed stewed
+obscure: obscured obscures
+accentuate: accentuation
+brazen: brazens
+inertia: inertial
+evolve: devolve devolved revolve revolved revolves revolving
+hyperbole: hyperbola hyperbolic hyperbolism
+impose: impost
+boisterous: boisterously
+jargon: argon
+lament: ament lamenter
+nonchalant: nonchalance nonchalantly
+ensue: endued ensure ensured ensures ensuring
+scapegoat: scapegoated scapegoater scapegoatism
+venture: denture dentures
+lofty: lefty loft lofts
+salvage: salvager salvagers savage savaged savages savaging selvage
+consecutive: connective consecutively convective
+cumbersome: cumbersomely
+intuition: intentions intuitional intuitionism intuitionist
+flagrant: fragrant
+compensate: compensable compensation compensations compensator condensate condensates uncompensated
+retort: report reports resort resorts
+desolate: desolates
+hamper: camper campers damper dampers hammer hammered hammering hammers hamperer harper harpers pamper pampered pampering pampers tamper tampered tampering
+renovate: innovating relocating renovation renovations resonating
+plight: alight blight flight flights light lights slight slights
+imperceptible: imperceptibly perceptible
+affinity: affinitive
+cursory: cursor cursors
+vindicate: indicate indicated indicates indicating indicted indicting syndicated syndicates syndicating vindication vindications vindicator vindicators
+rift: drifts gifts lifts rafts riffs riots sifts
+languish: anguish anguished anguishing languisher vanquished
+pompous: pompoms
+contentious: contention contentions contentiously conventions
+poise: noise poised poises pose posse
+abolish: abolisher polishing
+concoct: concocter concoction concoctions conducting connecting consorting contacting convicting
+susceptible: susceptibly
+rekindle: kindling reminding
+adorn: acorn acorns adore adored adores adoring adorner
+repertoire: repertory
+warrant: arranging arrant warranter warranties warranty
+exploit: explaining exploding exploiter exploitive exploring exporting
+erode: rode
+intermittent: intermittence intermittency intermittently
+aspire: aspirin spire spires
+folly: collies colly dolly fillies filly fully golly hollies holly jollies jolly lolly molly tolly
+suppress: oppressed oppresses oppressing suppressant suppression suppressive suppressor suppressors
+quaint: quant quint
+barrage: barraged
+reminisce: refinished refinishing reminiscent
+inquisitive: acquisitive inquisition inquisitively
+divert: diver divers diverter divest divested divesting divests
+preposterous: preposterously
+refuge: refugee refugees refuse refuses
+callous: callus
+subsequent: subsequence subsequently
+gusto: gust gusts gusty
+reinforce: enforced enforces enforcing
+omen: opens ovens
+assess: asses
+exorbitant: exorbitance exorbitantly
+revert: evert reverb revers reversed reversing reverter
+platitude: altitudes latitude latitudes
+entice: entire
+caustic: caustics
+futile: rutile
+discretion: discretional indiscretion
+jarring: barring earring marring tarring warring
+naive: native nave waive
+sustain: abstaining staining sustainer
+impromptu: impromptus
+simultaneous: simultaneously
+belligerent: belligerence belligerency belligerently belligerents
+improvise: improved improves improving
+peripheral: peripherally peripherals periphery
+oscillate: oscillation oscillations oscillator oscillators vacillated vacillates vacillating
+forthright: birthright forthrightly fortnight
+juncture: puncture punctures
+condescending: condescendingly
+dissipate: dissipation dissipative dissipator
+methodical: methodic methodically
+commemorate: commemoration commemorations commemorative commemorator commemorators
+inadvertent: inadvertence inadvertency inadvertently
+deride: decide decided decides deciding derive derived derives deriving
+complementary: complementarily complementarity complimentary
+forfeit: forfeiter forgetting
+trite: rite tribe trice trine tripe write
+captivate: activated activates activating captivation captivator captivators captives castigated castigates castigating
+decorum: decorums
+malleable: malleably
+relegate: elevating relating releasing relegation relenting relocating repeating
+preliminary: preliminarily
+savor: favor favored favoring favors saver savers savior saviors savorer savory savoy
+perceptive: deceptive perceive percentile perceptible perception perceptively receptive
+excerpt: except
+negate: legate legates
+yield: field fielded fielding fields wield wielded wielding wields
+flamboyant: flamboyance flamboyancy flamboyantly
+delegate: defeating delegation delegations deleting delighting elevating
+thorough: through
+clout: clot cloud clouts flout lout
+eclectic: eclectics
+stifle: stiffed stile stiles stilled
+gratuitous: gratuities gratuitously
+recluse: recuse
+tarnish: banishing furnishing garnish garnished garnishes vanishing varnish varnished varnishes
+precarious: precariously precious precocious
+indignation: indication indigestion
+wane: awning banes caned canes caning lanes maned manes panes vanes waded wades wading waged wages waging wakes waking wales wand wands wanted wanting wants wares waring warned warning waved waves waving waxed waxes waxing weaned weaning wined wines wining
+restrain: restrainer restrainers restraint restraints retained retaining retrain retrained retraining strained straining unrestrained
+exhaustive: exhausting exhaustion exhaustively
+breach: beach beaches bleach brach breached breath breathes breech breeches broach broaches preach preaches reach reaches
+unravel: raveling traveling unwavering
+painstaking: painstakingly
+discreet: discrete
+ploy: plays plots plows
+illuminate: illumination illuminations illuminative illuminator illumine illumined
+genre: gene genes genie
+intervene: interceded interceding interfered interferes interfering interned internees intervenor interviewed interviewing
+etiquette: netiquette
+aggravate: aggravation aggravations aggravator aggregated aggregates
+diverse: divers
+conviction: concoction concoctions condition conditions conduction confection confections connection connections conniption convection convention conventions convicting convocation nonfiction
+meander: maundering meaner pandering slandering tendering wandering
+enhance: enhancer
+abridge: bridge bridged bridges bridging
+surmount: surmounter surrounded surrounding
+spontaneous: spontaneously
+implore: implode imploded implodes imploding
+contrite: contrive
+morale: moral morals
+justify: mystifying testifying
+refine: define defined defines defining refile refiled refiner refiners reined reining
+elaborate: elaborated elaborates
+resent: present presented presenting presents recent regent regents relent relented relenting repent repented repenting repents resend reset resets
+query: queried
+indigenous: endogenous indigenously indigents
+assert: assent asserter assort assorted
+marginal: marginals
+respite: despite
+faction: action actions fiction fictions fraction fractions
+exaggerate: exaggeration exaggerations exaggerative exaggerator exaggerators exasperate exasperated exasperating
+detract: attracting destructing detecting detraction detractive distracting extracting retracing retract retracted retracting retracts
+accommodate: accommodation accommodations accommodative
+trepidation: trepidations
+colloquial: colloquially colloquium
+simulate: simulation simulations simulative stimulate stimulated stimulates stimulating stipulating
+cordial: cordials
+admonish: admonisher admonishers astonished astonishing
+vicinity: divinities
+unruly: unduly
+render: bender benders fender fenders gender gendered genders lender lenders reader readers redder renderer renderings renter renters sender senders tender tendered tendering tenders
+ostentatious: ostentation ostentatiously
+probe: prob prone prose prove proved proves proving robe robed robes
+tenet: genet tent tents
+hectic: pectic
+entail: entrails
+solace: solaces
+bleak: beak break leak
+eclipse: ellipse
+scope: cope copes scape scone scones score scores slope slopes
+radical: radial radicals
 `
 export const TYPOS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(LIST.trim().split('\n').map((l) => { const [word, rest] = l.split(': '); return [word, rest.split(' ')] }))

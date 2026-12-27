@@ -69,7 +69,7 @@ negligible|adj|NEG-lih-juh-bul|so small that it can safely be ignored
 <neg-:not + lig:pick up, choose + -ible:able to be
 +a negligible difference, a negligible amount, a negligible effect
 ~It’s what you can neglect: too small to matter.
-=tiny, insignificant, slight, minor, trivial, superficial
+=tiny, insignificant, slight, minor, trivial, superficial, imperceptible, marginal
 .The difference in price was {negligible}, so we bought the better one.
 .The storm caused {negligible} damage: one bent sign.
 ?The error was {negligible}, less than a thousandth of an inch.|profound,formidable,immense
@@ -381,7 +381,7 @@ tedious|adj|TEE-dee-us|boring because it is long, slow, or repetitive
 <tedi:weariness + -ous:full of
 +a tedious task, tedious work, long and tedious
 ~Say “TEE-dee-us”. The noun is tedium.
-=boring, dull, tiresome, monotonous, mundane, onerous
+=boring, dull, tiresome, monotonous, mundane, onerous, laborious
 .Copying the list by hand was {tedious} work.
 .The speech was long and {tedious}, and two people fell asleep.
 ?Counting every grain of rice in the jar would be {tedious}.|audacious,poignant,exhilarating

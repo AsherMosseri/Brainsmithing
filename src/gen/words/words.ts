@@ -107,7 +107,7 @@ export function makeWord(id: string, ask: Ask, seed: number): WordProblem {
 
 /** "a ____" before choices that take "a" and "an" would give the answer away: "a(n) ____". */
 const eitherArticle = (text: string, options: readonly string[]) => (options.some((o) => vowelFirst(o) !== vowelFirst(options[0])) ? text.replace(new RegExp(`\\b([Aa])n? (?=${BLANK})`), '$1(n) ') : text)
-const vowelFirst = (w: string) => /^[aeiou]/i.test(w) && !/^(u[bns]i|eu)/i.test(w)
+const vowelFirst = (w: string) => /^[aeiou]/i.test(w) && !/^(u[bns]i|unani|uto|eu)/i.test(w)
 
 const FORM_ASK = 'Which form fits?'
 export function makePart(id: string, ask: Ask, seed: number): WordProblem {
@@ -118,10 +118,12 @@ export function makePart(id: string, ask: Ask, seed: number): WordProblem {
   return problem(id, 200, '', `What does “${p.shown}” mean in ${some[0]}, ${some[1]}, and ${some[2]}?`, choices(p.means, plainWrong(otherMeanings(p, salt)), salt), B.m)
 }
 const said = (s: string) => new Set(s.split(/[ ,]+/))
+/** The first parts written. Their questions draw on each other alone, so adding parts didn't change them. */
+const FIRST_PARTS = 60
 /** Three other parts' meanings, of the same kind, none sharing a word with this one or with each other. */
 function otherMeanings(p: Part, salt: string): string[] {
-  const out: string[] = []
-  for (const x of rng(`${salt}:others`).shuffle(allParts().filter((q) => q.kind === p.kind && q.id !== p.id))) {
+  const out: string[] = [], from = allParts().indexOf(p) < FIRST_PARTS ? allParts().slice(0, FIRST_PARTS) : allParts()
+  for (const x of rng(`${salt}:others`).shuffle(from.filter((q) => q.kind === p.kind && q.id !== p.id))) {
     if (out.length === 3) break
     if ([p.means, ...out].every((m) => ![...said(m)].some((w) => w.length > 2 && !SMALL.has(w) && said(x.means).has(w)))) out.push(x.means)
   }
@@ -180,7 +182,7 @@ export function judgeWord(a: WordAnswer, typed: string): WordVerdict {
 }
 /** The endings a word's relatives differ by, and look-alikes that differ by one and aren't relatives in meaning. */
 const ENDINGS = new Set(['', 'e', 't', 'y', 'al', 'ally', 'ance', 'ant', 'ate', 'ately', 'ation', 'ations', 'ative', 'ator', 'ators', 'ce', 'ces', 'cy', 'cies', 'ence', 'ent', 'er', 'ers', 'ic', 'ically', 'ily', 'iness', 'ion', 'ions', 'ism', 'ist', 'ists', 'ity', 'ive', 'ly', 'ment', 'ness', 'or', 'ors', 'ous', 'ously', 's'])
-const STRANGERS = new Set(['vigilante', 'subsidy', 'rational', 'rationals', 'rationally', 'rationalism', 'rationalist', 'transit', 'expedition', 'expeditions', 'relict', 'relicts', 'monotones', 'revert', 'reverts', 'revers', 'definite', 'pragmatics', 'induct', 'inducts', 'advocation', 'benefaction', 'contender', 'provision', 'provisions', 'integrals'])
+const STRANGERS = new Set(['vigilante', 'subsidy', 'rational', 'rationals', 'rationally', 'rationalism', 'rationalist', 'transit', 'expedition', 'expeditions', 'relict', 'relicts', 'monotones', 'revert', 'reverts', 'revers', 'definite', 'pragmatics', 'induct', 'inducts', 'advocation', 'benefaction', 'contender', 'provision', 'provisions', 'integrals', 'convent', 'impost', 'warranty', 'asses', 'diver', 'divers', 'moral', 'morals', 'cursor', 'cursors', 'revers'])
 function isKin(t: string, key: string): boolean {
   let i = 0
   while (i < t.length && t[i] === key[i]) i++

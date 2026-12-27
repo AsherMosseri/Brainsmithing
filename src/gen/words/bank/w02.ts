@@ -123,7 +123,7 @@ superficial|adj|soo-pur-FISH-ul|dealing only with the surface or the obvious par
 <super-:above + fic:face, form + -ial:relating to
 +a superficial understanding, superficial changes, a superficial resemblance
 ~It can describe a scratch, a book, or a person who cares only about looks.
-=shallow, surface, slight, cosmetic, trivial, negligible, tenuous
+=shallow, surface, slight, cosmetic, trivial, negligible, tenuous, cursory
 .The damage to the car was {superficial}: a scratch in the paint.
 .A quick skim gives you only a {superficial} understanding.
 ?The scratch is {superficial} and hasn’t gone through to the wood.|profound,indispensable,rigorous
@@ -136,7 +136,7 @@ volatile|adj|VOL-uh-tul|likely to change suddenly, often for the worse
 <vol:fly + -atile:able to
 +a volatile situation, volatile prices, a volatile temper
 ~In chemistry, a volatile liquid turns to vapor easily. It almost flies away, which is what the root means.
-=unstable, unpredictable, explosive, erratic, changeable, capricious, tumultuous
+=unstable, unpredictable, explosive, erratic, changeable, capricious, tumultuous, fickle
 .Prices were so {volatile} that the menu left them out.
 .Tempers were short, and the meeting grew {volatile}.
 ?The market is {volatile} this week: up five percent on Monday, down seven on Tuesday.|serene,homogeneous,dormant
@@ -149,7 +149,7 @@ compile|v|kum-PYL|to gather information from many places into one collection
 >Probably from a Latin word for “plunder”. In later Latin, a compiler could be a plagiarist, a thief of other people’s words.
 +compile a list, compile data, compile a report
 ~A programmer uses it another way: to compile code is to turn it into a form the computer can run.
-=gather, assemble, collect, put together, accumulate
+=gather, assemble, collect, put together, accumulate, amass
 .The class {compiled} a list of every bird seen in the park.
 .It took ten years to {compile} the dictionary.
 ?Volunteers {compiled} a guide to every trail in the county.|evaded,alienated,succumbed
@@ -213,7 +213,7 @@ diminish|v|dih-MIN-ish|to become or make smaller, weaker, or less important
 <di-:completely + min:small, less + -ish:verb ending
 +diminish in size, diminish the value, diminishing returns
 ~The root is the one in “minus” and “minor”.
-=lessen, shrink, decrease, reduce, dwindle, subside, mitigate, deplete, curtail
+=lessen, shrink, decrease, reduce, dwindle, subside, mitigate, deplete, curtail, erode, wane, detract
 .The sound of the train {diminished} as it crossed the valley.
 .One mistake doesn’t {diminish} all the good work you’ve done.
 ?As the candle burned down, its light slowly {diminished}.|amplified,escalated,converged
@@ -433,7 +433,7 @@ erratic|adj|ih-RAT-ik|not regular or steady, and so hard to predict
 <err:wander + -atic:relating to
 +erratic behavior, an erratic schedule, erratic driving
 ~The root means “to wander”, as in “error”.
-=irregular, unpredictable, inconsistent, volatile, sporadic, haphazard, capricious
+=irregular, unpredictable, inconsistent, volatile, sporadic, haphazard, capricious, fickle
 .The bus service is {erratic}: three at once, and then none for an hour.
 .A bat’s flight looks {erratic} as it chases insects.
 ?The clock’s {erratic} ticking, now fast and now slow, kept me awake.|monotonous,perpetual,impeccable

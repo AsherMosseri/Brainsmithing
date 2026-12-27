@@ -30,7 +30,7 @@ tenuous|adj|TEN-yoo-us|weak, slight, and easily broken
 <tenu:thin + -ous:having, full of
 +a tenuous link, a tenuous connection, a tenuous grasp of the rules
 ~The Latin root is a distant cousin of the English word “thin”. A tenuous connection exists, but only just.
-=weak, slight, flimsy, shaky, superficial, negligible, dubious
+=weak, slight, flimsy, shaky, superficial, negligible, dubious, precarious
 .The link between the two events is {tenuous} at best.
 .After one lesson, my grasp of the rules was still {tenuous}.
 ?The team kept a {tenuous} one-point lead into the final minute.|benevolent,meticulous,lucid
@@ -68,7 +68,7 @@ infer|v|in-FUR|to work something out from clues instead of being told
 refute|v|rih-FYOOT|to prove that a claim is wrong
 +refute a claim, refute an argument, easily refuted
 ~Stronger than deny. Anyone can deny a claim, but refuting it takes evidence.
-=disprove, rebut, deny, dispute, repudiate, denounce
+=disprove, rebut, deny, dispute, repudiate, denounce, debunk, contradict
 .One photograph was enough to {refute} the claim that the bridge had never been finished.
 .The lawyer {refuted} each point with a dated receipt.
 ?The new measurements {refuted} the old theory once and for all.|orchestrated,cultivated,replenished
@@ -81,7 +81,7 @@ candid|adj|KAN-did|honest and direct, even when the truth is awkward
 <cand:white, shining + -id:being
 +a candid conversation, a candid photo, candid about the problems
 ~A compliment more often than not. “Blunt” says the honesty was rough.
-=honest, frank, open, blunt, sincere, direct, objective
+=honest, frank, open, blunt, sincere, direct, objective, forthright
 .The coach was {candid} about what the team had done badly.
 .In a {candid} interview, the singer talked about the songs that failed.
 ?Thank you for being {candid} with me instead of just saying what I wanted to hear.|opaque,cryptic,obsolete
@@ -95,7 +95,7 @@ undermine|v|un-der-MYN|to weaken something little by little, often without being
 <under-:below + mine:dig
 +undermine confidence, undermine an argument, undermine someone’s authority
 ~The picture is of digging under a wall until it falls.
-=weaken, erode, sabotage, damage, subvert
+=weaken, erode, sabotage, damage, subvert, jeopardize, discredit
 .Constant interruptions {undermined} the speaker’s confidence.
 .One made-up statistic can {undermine} an entire report.
 ?Arriving late every day {undermined} the trust the group had placed in me.|elucidated,compiled,bolstered
@@ -134,7 +134,7 @@ meticulous|adj|muh-TIK-yuh-lus|extremely careful about every small detail
 >From a Latin word for “fearful”. The old sense, careful out of fear, has worn away.
 +meticulous notes, meticulous planning, meticulous about cleanliness
 ~Praise, usually. “Fussy” describes the same care in someone who annoys you with it.
-=careful, thorough, precise, painstaking, diligent, conscientious, rigorous
+=careful, thorough, precise, painstaking, diligent, conscientious, rigorous, methodical
 .The baker kept {meticulous} records of every batch.
 .Restoring the old map took months of {meticulous} work with a tiny brush.
 ?The model ship was the work of a {meticulous} builder: every rope was in place.|capricious,haphazard,superficial
@@ -238,7 +238,7 @@ paradox|n|PAIR-uh-doks|something that seems to contradict itself but may still b
 <para-:against, beside + dox:opinion
 +a strange paradox, the paradox of choice, resolve the paradox
 ~A plain contradiction is just wrong. A paradox makes you look again.
-=contradiction, puzzle, riddle
+=contradiction, puzzle, riddle, enigma
 .It’s a {paradox}: the more choices there are, the harder it is to be happy with one.
 .“Less is more” is a familiar {paradox}.
 ?“The only constant is change” sounds impossible, but the {paradox} makes a true point.|incentive,artifact,hierarchy
@@ -275,7 +275,7 @@ arbitrary|adj|AR-buh-trair-ee|based on chance or whim instead of a reason
 hinder|v|HIN-dur|to slow something down or make it harder
 +hinder progress, hinder the investigation, hindered by the weather
 ~To hinder is to get in the way. To prevent is to stop it altogether.
-=impede, obstruct, delay, hamper, thwart, constrain, curtail, undermine
+=impede, obstruct, delay, hamper, thwart, constrain, curtail, undermine, inhibit
 .Heavy fog {hindered} the search.
 .A cluttered desk can {hinder} good work.
 ?Missing pages {hindered} our efforts to follow the recipe.|bolstered,commended,elucidated
@@ -340,7 +340,7 @@ scrutinize|v|SKROO-tuh-nyz|to examine something very closely
 <scrutin:search, examine + -ize:to do
 +scrutinize the details, scrutinize a contract, closely scrutinized
 ~You glance at a menu. You scrutinize a contract.
-=examine, inspect, study, analyze, discern
+=examine, inspect, study, analyze, discern, probe
 .Asha {scrutinized} the coin under a magnifying glass.
 .Always {scrutinize} a contract before you sign it.
 ?The expert {scrutinized} every brushstroke to decide whether the painting was real.|fabricated,replenished,instigated
@@ -366,7 +366,7 @@ diligent|adj|DIL-uh-junt|working hard with steady, careful effort
 <di-:apart + lig:choose + -ent:being
 +a diligent student, diligent research, diligent about practice
 ~Meticulous is about detail. Diligent is about effort that keeps going.
-=hardworking, industrious, conscientious, meticulous, persistent, tenacious, rigorous
+=hardworking, industrious, conscientious, meticulous, persistent, tenacious, rigorous, painstaking
 .After weeks of {diligent} practice, the piece finally sounded easy.
 .A {diligent} volunteer had sorted every photograph by year.
 ?Learning a language takes {diligent} practice, a little every day.|sporadic,lethargic,superficial
@@ -472,7 +472,7 @@ resilient|adj|rih-ZIL-yunt|able to recover quickly from trouble or damage
 <re-:back + sil:leap, jump + -ient:being
 +resilient plants, a resilient community, emotionally resilient
 ~The root means “to leap”, so resilient things spring back.
-=tough, hardy, adaptable, strong, tenacious
+=tough, hardy, adaptable, strong, tenacious, robust
 .The town proved {resilient} and rebuilt within a year.
 .Grass is {resilient}: walk on it today and it stands up again tomorrow.
 ?Rubber is a {resilient} material that returns to its shape after being stretched.|tenuous,capricious,verbose

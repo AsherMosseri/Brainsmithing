@@ -105,7 +105,7 @@ impede|v|im-PEED|to slow or block someone or something’s movement or progress
 <im-:in + ped:foot
 +impede progress, impede traffic, impeded by
 ~The root is “foot”: the Latin word meant to tangle someone’s feet.
-=hinder, block, obstruct, slow, hamper, thwart, constrain
+=hinder, block, obstruct, slow, hamper, thwart, constrain, inhibit
 .A fallen tree {impeded} traffic for hours.
 .Don’t let one bad grade {impede} your progress.
 ?Deep snow {impeded} the rescue team, which moved only a mile an hour.|galvanized,expedited,elucidated
@@ -142,7 +142,7 @@ implication|n|im-plih-KAY-shun|something suggested without being said, or a like
 
 serene|adj|suh-REEN|calm, peaceful, and untroubled
 +a serene lake, a serene smile, a serene mood
-=calm, peaceful, tranquil, quiet, placid, still
+=calm, peaceful, tranquil, quiet, placid, still, idyllic
 .At dawn the lake was {serene}, without a ripple.
 .In all the noise, the baby slept with a {serene} smile.
 ?The garden is a {serene} place, with no sound but water and birds.|tumultuous,volatile,hostile
@@ -167,7 +167,7 @@ correlation|n|kor-uh-LAY-shun|a connection between two things that change togeth
 devise|v|dih-VYZ|to think up a new plan, method, or tool
 +devise a plan, devise a method, cleverly devised
 ~The verb has an s and rhymes with “wise”. The noun “device” has a c and rhymes with “nice”.
-=invent, create, design, think up, work out, formulate, fabricate
+=invent, create, design, think up, work out, formulate, fabricate, concoct
 .We {devised} a system of pulleys to lift the piano.
 .The class had to {devise} its own experiment.
 ?The prisoners in the film {devise} a clever plan of escape using a spoon and a mop.|relinquish,repudiate,deplete
@@ -204,7 +204,7 @@ milestone|n|MYL-stohn|an important event that marks progress
 permeate|v|PUR-mee-ayt|to spread through every part of something
 <per-:through + me:pass, go + -ate:verb ending
 +permeate the air, permeate the culture, permeated by
-=spread through, fill, saturate, soak through, pass through
+=spread through, fill, saturate, soak through, pass through, infuse
 .The smell of fresh bread {permeated} the house.
 .Water slowly {permeates} the soil after a rain.
 ?A sense of hope {permeates} the book from the first page to the last.|procures,rectifies,placates
@@ -240,7 +240,7 @@ testimony|n|TES-tuh-moh-nee|a formal statement about what someone saw or knows, 
 surpass|v|sur-PASS|to be better or greater than something else
 <sur-:over, beyond + pass:pass
 +surpass expectations, surpass a record, far surpassed
-=exceed, outdo, beat, top, transcend, outperform
+=exceed, outdo, beat, top, transcend, outperform, eclipse
 .The sequel {surpassed} the first film in every way.
 .Donations {surpassed} our goal by two thousand dollars.
 ?At chess, the student {surpassed} the teacher within a year and now wins every game.|conceded,compiled,implored
@@ -481,7 +481,7 @@ hindsight|nm|HYND-syt|understanding of an event that comes only after it has hap
 subtle|adj|SUT-ul|so slight or delicate that it’s hard to notice
 +a subtle difference, a subtle hint, subtle colors
 ~The b is silent.
-=slight, delicate, faint, understated, implicit
+=slight, delicate, faint, understated, implicit, imperceptible, discreet
 .There’s a {subtle} difference between the two shades of blue.
 .My hints were too {subtle}, so I finally just asked.
 ?The change was so {subtle} that only the painter’s sister noticed it.|blatant,conspicuous,formidable

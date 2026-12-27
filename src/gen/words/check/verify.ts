@@ -39,7 +39,7 @@ export interface Lexicon { words: ReadonlyMap<string, Word>; pos: (word: string)
 export function isForm(printed: string, word: string): 'base' | 's' | 'ed' | 'ing' | null {
   const p = printed.toLowerCase()
   if (p === word) return 'base'
-  const odd: Record<string, [string, 's' | 'ed']> = { withstood: ['withstand', 'ed'], criteria: ['criterion', 's'], hypotheses: ['hypothesis', 's'] }
+  const odd: Record<string, [string, 's' | 'ed']> = { withstood: ['withstand', 'ed'], upheld: ['uphold', 'ed'], criteria: ['criterion', 's'], hypotheses: ['hypothesis', 's'] }
   if (odd[p]) return odd[p][0] === word ? odd[p][1] : null
   for (const [end, form] of [['s', 's'], ['ed', 'ed'], ['ing', 'ing']] as const) {
     if (!p.endsWith(end)) continue
@@ -56,11 +56,11 @@ function wellMade(p: string, word: string, form: 's' | 'ed' | 'ing'): boolean {
   if (form === 'ed' && /[^aeiou]y$/.test(word)) return p.endsWith('ied')
   // The last consonant doubles after a short stressed vowel.
   const doubled = p.length === word.length + 1 + form.length
-  return doubled === /^(infer|defer|refer|confer|compel|deter|abet)$/.test(word)
+  return doubled === /^(infer|defer|refer|confer|compel|dispel|repel|deter|omit|abet)$/.test(word)
 }
 const lemmas = (lex: Lexicon, printed: string): { word: string; form: string }[] => {
   const out: { word: string; form: string }[] = [], p = printed.toLowerCase()
-  for (let n = 2; n <= p.length + 1; n++) for (const word of [p.slice(0, n), `${p.slice(0, n)}e`, `${p.slice(0, n)}y`, `${p.slice(0, n)}ion`, `${p.slice(0, n)}is`, p.replace('oo', 'a') + 'd', 'withstand', 'criterion']) {
+  for (let n = 2; n <= p.length + 1; n++) for (const word of [p.slice(0, n), `${p.slice(0, n)}e`, `${p.slice(0, n)}y`, `${p.slice(0, n)}ion`, `${p.slice(0, n)}is`, p.replace('oo', 'a') + 'd', 'withstand', 'uphold', 'criterion']) {
     if (!lex.pos(word).length || out.some((x) => x.word === word)) continue
     const form = isForm(printed, word)
     if (form) out.push({ word, form })
@@ -69,7 +69,7 @@ const lemmas = (lex: Lexicon, printed: string): { word: string; form: string }[]
 }
 
 /** Words that end in "-ing" or "-ed" beside "a": what a sound starts with decides a or an. */
-const startsWithVowelSound = (w: string) => /^[aeiou]/i.test(w) && !/^(u[bns]i|eu|one$|once)/i.test(w)
+const startsWithVowelSound = (w: string) => /^[aeiou]/i.test(w) && !/^(u[bns]i|unani|uto|eu|one$|once)/i.test(w)
 /** Nouns that can be counted or not: "a consensus" and "consensus", "a warm rapport" and "rapport". */
 const BOTH = new Set('consensus testimony conjecture animosity rapport camaraderie dissent bias nuance impetus proficiency aptitude precedent surplus hiatus discourse critique correlation implication'.split(' '))
 /** What kind of noun the gap wants, from the words just before it: one of something, some of something, or either. */

@@ -342,7 +342,7 @@ astute|adj|uh-STOOT|quick to see what matters and how to use it
 >From a Latin word for cleverness.
 +an astute observation, an astute businessperson, financially astute
 ~Shrewd leans toward money and advantage. Astute is wider: an astute reader, an astute question.
-=clever, sharp, shrewd, perceptive, smart, insightful
+=clever, sharp, shrewd, perceptive, smart, insightful, judicious
 .An {astute} reader will notice the clue on page nine.
 .It was an {astute} move to buy the land before the railroad came.
 ?With one {astute} question, the reporter found the weak spot in the story.|gullible,apathetic,obtuse
@@ -355,7 +355,7 @@ relinquish|v|rih-LING-kwish|to give up something you hold, often unwillingly
 <re-:back + linqu:leave + -ish:verb ending
 +relinquish control, relinquish the title, relinquish a claim
 ~More formal than “give up”, and usually about power, rights, or control.
-=give up, surrender, yield, let go, abandon, concede, repudiate
+=give up, surrender, yield, let go, abandon, concede, repudiate, forfeit
 .The founder found it hard to {relinquish} control of the company.
 .The champion {relinquished} the title after an injury.
 ?After forty years, the king agreed to {relinquish} the throne to a younger relative.|procure,bolster,infer

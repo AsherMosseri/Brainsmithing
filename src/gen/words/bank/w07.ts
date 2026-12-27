@@ -91,7 +91,7 @@ foresight|nm|FOR-syt|the ability to plan well by seeing what may happen
 constrain|v|kun-STRAYN|to limit or hold something back
 <con-:together + strain:draw tight
 +constrained by, constrain spending, feel constrained
-=limit, restrict, hold back, confine, curtail, restrain, compel, impede
+=limit, restrict, hold back, confine, curtail, restrain, compel, impede, inhibit, hamper
 .The designers were {constrained} by a tiny budget.
 .A strict form can {constrain} a poet or set one free.
 ?The narrow lot {constrained} the size of the house.|commended,replenished,galvanized
@@ -167,7 +167,7 @@ anecdote|n|AN-ik-doht|a short, interesting story about a real event
 waver|v|WAY-vur|to be unsure and go back and forth, or to become unsteady
 +waver between, never waver, a wavering voice
 ~A “waiver”, said the same way, is a paper that gives up a right.
-=hesitate, falter, vacillate, fluctuate, sway
+=hesitate, falter, vacillate, fluctuate, sway, oscillate
 .I {wavered} between the soup and the salad.
 .The singer’s voice {wavered} on the high note.
 ?The candle flame {wavered} in the draft.|converged,adhered,procrastinated
@@ -180,7 +180,7 @@ superfluous|adj|soo-PUR-floo-us|more than is needed, and so unnecessary
 <super-:over + flu:flow + -ous:having
 +superfluous details, a superfluous remark, seem superfluous
 ~The root is “overflowing”. Stress the second part: soo-PUR-floo-us.
-=unnecessary, extra, needless, redundant, extraneous
+=unnecessary, extra, needless, redundant, extraneous, gratuitous
 .With the sun out, the flashlight was {superfluous}.
 .The editor cut every {superfluous} word.
 ?The scarf is {superfluous} in this heat; leave it at home.|indispensable,pertinent,integral
@@ -205,7 +205,7 @@ proponent|n|pruh-POH-nunt|a person who speaks in favor of an idea or plan
 disparage|v|dih-SPAIR-ij|to speak of someone or something as if it has little worth
 <dis-:not, apart + par:equal + -age:verb or noun ending
 +disparage someone’s work, disparaging remarks, disparage a rival
-=belittle, criticize, put down, mock, denounce, run down
+=belittle, criticize, put down, mock, denounce, run down, deride
 .It’s rude to {disparage} a meal someone cooked for you.
 .The review {disparaged} the acting but liked the costumes.
 ?Instead of praising the winner, the sore loser {disparaged} the whole contest.|commended,revered,emulated
@@ -253,7 +253,7 @@ integrate|v|IN-tuh-grayt|to combine parts so that they work as one whole
 tumultuous|adj|too-MUL-choo-us|full of noise, confusion, or sudden change
 <tumult:uproar, swelling + -uous:full of
 +tumultuous applause, a tumultuous year, a tumultuous relationship
-=turbulent, stormy, chaotic, noisy, volatile
+=turbulent, stormy, chaotic, noisy, volatile, boisterous
 .The band came on to {tumultuous} applause.
 .It was a {tumultuous} year of moves, storms, and new jobs.
 ?The {tumultuous} crowd shouted so loudly that nobody heard the final whistle.|serene,lethargic,docile
@@ -277,7 +277,7 @@ mentor|n|MEN-tor|an experienced person who guides and advises someone newer
 conceal|v|kun-SEEL|to hide something or keep it secret
 <con-:completely + ceal:hide
 +conceal the truth, conceal evidence, carefully concealed
-=hide, cover, disguise, mask, bury
+=hide, cover, disguise, mask, bury, suppress
 .A bookcase {concealed} the door to the secret room.
 .I couldn’t {conceal} my surprise.
 ?The hunter’s coat was colored like dry leaves to {conceal} the wearer in the forest.|divulge,elucidate,reiterate
@@ -515,7 +515,7 @@ propensity|n|pruh-PEN-sih-tee|a natural tendency to behave in a certain way
 <pro-:forward + pens:hang + -ity:state, quality
 +a propensity for, a propensity to, a natural propensity
 ~The root is “hang”: you lean that way.
-=tendency, inclination, habit, leaning, disposition, bias
+=tendency, inclination, habit, leaning, disposition, bias, affinity
 .My brother has a {propensity} for losing keys.
 .The machine has a {propensity} to jam in damp weather.
 ?The puppy’s {propensity} for chewing shoes cost us three pairs.|repercussion,threshold,milestone
@@ -540,7 +540,7 @@ preclude|v|prih-KLOOD|to make something impossible ahead of time
 jubilant|adj|JOO-buh-lunt|feeling or showing great joy, especially after a success
 <jubil:shout for joy + -ant:being
 +a jubilant crowd, jubilant celebrations, feel jubilant
-=joyful, overjoyed, thrilled, triumphant, elated, exultant
+=joyful, overjoyed, thrilled, triumphant, elated, exultant, buoyant
 .The {jubilant} fans sang all the way home.
 .We were {jubilant} when the test came back with an A.
 ?After winning in the last second, the {jubilant} players piled on top of each other.|somber,apathetic,stoic
