@@ -34,7 +34,7 @@ post|prefix|post-|after|Latin
 *postpone:put off until later;postscript:words added after a letter;posttest:a test taken after a lesson;postgraduate:a student who already has a degree
 ~The mail kind of “post” has another origin.
 ?In the [postgame] interview, the tired pitcher talked about the last inning.|after the game;on the radio;private;very short
-?I [postdated] the check, so the bank wouldn’t take it until June.|put a later date on;signed in pencil;forgot to sign;lost
+?It was only May, but I [postdated] the check, writing “June 1” at the top.|put a later date on;signed in pencil;forgot to sign;lost
 ?The letters were saved for [posterity], and we’re glad to read them now.|people who come after;a small fee;safety from fire;the writer’s boss
 !Heavy rain led to the {postponement} of the match.|postpone,postponed,postponing
 

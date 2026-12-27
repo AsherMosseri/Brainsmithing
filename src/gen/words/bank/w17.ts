@@ -6,10 +6,10 @@ uphold|v|up-HOHLD|to support a law, a decision, or a standard and keep it strong
 =support, defend, maintain, back, confirm, sustain, vindicate
 .The higher court {upheld} the decision.
 .Every member promises to {uphold} the rules of the club.
-?A judge must {uphold} the law, even when it’s unpopular.|evade,subvert,deplete
-?The league {upheld} the referee’s call, so the final score didn’t change.|repudiated,refuted,deciphered
-?The new owners {uphold} the bakery’s tradition of giving away bread at closing time.|abolish,denounce,evade
-?The committee {upheld} the ban, saying the reasons for it hadn’t changed.|abolished,repudiated,relinquished
+?A judge must {uphold} the law, even when it’s unpopular.|exploit,subvert,amass
+?The league {upheld} the referee’s call, so the final score didn’t change.|repudiated,coaxed,deciphered
+?The new owners {uphold} the bakery’s tradition of giving away bread at closing time.|abolish,denounce,resent
+?The committee {upheld} the ban, saying the reasons for it hadn’t changed.|abolished,resented,condensed
 #support|update,lift,question
 
 preliminary|adj|prih-LIM-uh-nair-ee|coming before the main part, to prepare or introduce
@@ -21,7 +21,7 @@ preliminary|adj|prih-LIM-uh-nair-ee|coming before the main part, to prepare or i
 .The painter makes six {preliminary} sketches before touching the canvas.
 ?The two sides held {preliminary} talks to agree on what the real talks would cover.|subsequent,retroactive,definitive
 ?After the {preliminary} rounds, only eight of the sixty runners were left for the final.|retroactive,subsequent,peripheral
-?This is just a {preliminary} drawing; the finished plan will show every door and window.|definitive,subsequent,meticulous
+?This is just a {preliminary} drawing; the finished plan will show every door and window.|definitive,subsequent,exhaustive
 ?{Preliminary} tests are promising, but it’s too soon to say that the glue works.|definitive,conclusive,retroactive
 #introductory|unnecessary,private,yearly
 
@@ -31,10 +31,10 @@ savor|v|SAY-vur|to enjoy something slowly and fully
 =relish, enjoy, delight in, appreciate, cherish
 .I {savored} the last square of chocolate for ten minutes.
 .After the win, the team stayed on the field to {savor} the moment.
-?Don’t gulp the soup; {savor} it.|deplete,evade,impede
+?Don’t gulp the soup; {savor} it.|forfeit,appease,impede
 ?On the first warm day of spring, we sat outside and {savored} the sunshine.|endured,deprived,impeded
-?The reader {savored} each page and was sorry when the book ended.|resented,evaded,confounded
-?The old singer {savored} the applause, bowing again and again.|deplored,evaded,refuted
+?The reader {savored} each page and was sorry when the book ended.|resented,lamented,confounded
+?The old singer {savored} the applause, bowing again and again.|deplored,dissipated,prohibited
 #relish|save,refuse,swallow
 
 perceptive|adj|pur-SEP-tiv|good at noticing and understanding things that others miss
@@ -43,10 +43,10 @@ perceptive|adj|pur-SEP-tiv|good at noticing and understanding things that others
 =observant, insightful, sharp, discerning, astute, shrewd
 .A {perceptive} friend can tell that you’re upset before you say a word.
 .The review was short but {perceptive}.
-?Only the most {perceptive} readers noticed that the narrator never gives a name.|oblivious,obtuse,gullible
-?That’s a {perceptive} question; nobody else saw the hole in the argument.|trite,obtuse,superficial
+?Only the most {perceptive} readers noticed that the narrator never gives a name.|oblivious,obtuse,careless
+?That’s a {perceptive} question; nobody else saw the hole in the argument.|trite,obtuse,simplistic
 ?A {perceptive} waiter noticed the birthday card on the table and brought a candle.|callous,oblivious,obtuse
-?Drew’s {perceptive} comments picked up on things that the rest of us had overlooked.|superficial,trite,oblivious
+?Drew’s {perceptive} comments picked up on things that the rest of us had overlooked.|erroneous,trite,oblivious
 #observant|obedient,expensive,forgetful
 
 turbulent|adj|TUR-byuh-lunt|moving violently, or full of confusion and sudden change
@@ -55,10 +55,10 @@ turbulent|adj|TUR-byuh-lunt|moving violently, or full of confusion and sudden ch
 =stormy, rough, choppy, wild, tumultuous, chaotic
 .The plane shook as it passed through {turbulent} air.
 .It was a {turbulent} time in the company, with three bosses in one year.
-?The raft bounced through the {turbulent} water below the falls.|serene,stagnant,dormant
-?The two had a {turbulent} friendship, best friends on Monday and not speaking by Thursday.|monotonous,amicable,serene
-?After a {turbulent} decade of strikes and floods, the town enjoyed some peace.|monotonous,serene,mundane
-?Fasten your seat belts; the air ahead is {turbulent}.|stagnant,serene,arid
+?The raft bounced through the {turbulent} water below the falls.|serene,stagnant,leisurely
+?The two had a {turbulent} friendship, best friends on Monday and not speaking by Thursday.|monotonous,amicable,seamless
+?After a {turbulent} decade of strikes and floods, the town enjoyed some peace.|monotonous,leisurely,uniform
+?Fasten your seat belts; the air ahead is {turbulent}.|stagnant,soothing,arid
 #stormy|sturdy,shallow,peaceful
 
 excerpt|n|EK-surpt|a short piece taken from a longer text, a film, or a piece of music
@@ -67,10 +67,10 @@ excerpt|n|EK-surpt|a short piece taken from a longer text, a film, or a piece of
 =passage, extract, selection, quotation, section, clip
 .The magazine printed an {excerpt} from the new novel.
 .We listened to a two-minute {excerpt} of a four-hour opera.
-?Read the {excerpt} from the diary and answer the questions below.|surplus,predicament,epilogue
-?The author read an {excerpt} from chapter one, and then everyone wanted the whole book.|affinity,artifact,itinerary
-?The {excerpt} is only a page long, but it gives you the flavor of the whole book.|hierarchy,affinity,rapport
-?The test includes an {excerpt} from a famous speech.|artifact,impasse,outcry
+?Read the {excerpt} from the diary and answer the questions below.|influx,predicament,epilogue
+?The author read an {excerpt} from chapter one, and then everyone wanted the whole book.|affinity,obligation,itinerary
+?The {excerpt} is only a page long, but it gives you the flavor of the whole book.|hierarchy,affinity,truce
+?The test includes an {excerpt} from a famous speech.|ordeal,impasse,outcry
 #passage|explanation,exception,title
 
 negate|v|nih-GAYT|to cancel the effect of something, or to show that it isn’t true
@@ -80,9 +80,9 @@ negate|v|nih-GAYT|to cancel the effect of something, or to show that it isn’t 
 .One bad night’s sleep can {negate} a week of good habits.
 .The penalty {negated} the goal, and the score went back to zero.
 ?Driving forty miles for a cheaper loaf of bread {negates} the savings.|bolsters,amplifies,exemplifies
-?The word “not” {negates} a whole sentence.|cultivates,bolsters,emulates
+?The word “not” {negates} a whole sentence.|cultivates,bolsters,captivates
 ?The higher rent {negated} my raise, so I was no better off than before.|amplified,augmented,bolstered
-?A strong wind at the runners’ backs {negates} the record; it won’t count.|corroborates,validates,substantiates
+?A strong wind at the runners’ backs {negates} the record; it won’t count.|savors,validates,substantiates
 #cancel out|add up,point out,write down
 
 pristine|adj|PRISS-teen|perfectly clean, fresh, and unspoiled
@@ -91,7 +91,7 @@ pristine|adj|PRISS-teen|perfectly clean, fresh, and unspoiled
 .Our boots made the first marks in the {pristine} snow.
 .The car is forty years old and in {pristine} condition.
 ?The beach is still {pristine}, with no trash, no hotels, and no roads.|desolate,threadbare,turbulent
-?The comic had never been opened, and its pages were {pristine}.|obsolete,threadbare,ambiguous
+?The comic had never been opened, and its pages were {pristine}.|erroneous,threadbare,ambiguous
 ?I set my muddy bag down on the {pristine} white carpet and then wished I hadn’t.|threadbare,tepid,nondescript
 ?Few forests are truly {pristine}, but no one has ever cut a tree in this one.|desolate,barren,innocuous
 #unspoiled|unlucky,ancient,expensive
@@ -101,10 +101,10 @@ yield|v|yeeld|to give way, or to produce something
 =give way, surrender, submit, give in, produce, provide, supply, bear, concede, relinquish, succumb
 .Drivers must {yield} to people in the crosswalk.
 .The old tree still {yields} a hundred pounds of apples a year.
-?The search {yielded} nothing but an old boot and a spoon.|evaded,commended,harnessed
-?After an hour of begging, my parents finally {yielded} and let us stay up.|persevered,prevailed,amassed
+?The search {yielded} nothing but an old boot and a spoon.|dissuaded,nominated,harnessed
+?After an hour of our begging, my parents finally {yielded} and let us stay up.|persevered,prevailed,amassed
 ?The rusty lock wouldn’t {yield}, no matter how hard we pushed.|speculate,wane,aspire
-?A small field can {yield} enough corn for the whole village.|evoke,persevere,adhere
+?A small field can {yield} enough corn for the whole village.|evoke,dissuade,venture
 #give way|take over,hold back,shut down
 @The experiment [yielded] a surprise.|produced|surrendered to;prevented;waited for
 
@@ -114,8 +114,8 @@ rebuttal|n|rih-BUT-ul|an answer that argues against what someone has said
 =reply, counterargument, refutation, response, answer
 .In a debate, each side gets two minutes for a {rebuttal}.
 .The company’s {rebuttal} answered every point in the article.
-?After the first speaker sat down, the other team rose to give its {rebuttal}.|anecdote,itinerary,synopsis
-?A strong {rebuttal} takes the other side’s best point and shows what’s wrong with it.|hyperbole,precedent,synopsis
+?After the first speaker sat down, the other team rose to give its {rebuttal}.|souvenir,itinerary,amenity
+?A strong {rebuttal} takes the other side’s best point and shows what’s wrong with it.|hyperbole,satire,synopsis
 ?The scientist wrote a {rebuttal} to the article that had called the study worthless.|prelude,prerequisite,legacy
 ?Your essay should include the other side’s view and your {rebuttal} of it.|affinity,semblance,synopsis
 #counterargument|compliment,introduction,refund
@@ -128,9 +128,9 @@ flamboyant|adj|flam-BOY-unt|bold, showy, and made to be noticed
 .The {flamboyant} pianist wore a cape of peacock feathers.
 .My aunt signs every letter with a {flamboyant} swirl.
 ?The {flamboyant} host arrived on a white horse, in a gold suit, to the sound of trumpets.|nondescript,frugal,austere
-?Next to that {flamboyant} purple hat, everyone else’s looked gray.|nondescript,austere,threadbare
-?The quiet songwriter let the {flamboyant} singer have the spotlight.|reticent,nondescript,lethargic
-?Few birds are as {flamboyant} as the peacock, with that huge fan of blue and green.|nondescript,docile,frugal
+?Next to that {flamboyant} purple hat, everyone else’s looked gray.|nondescript,spartan,threadbare
+?The quiet songwriter let the {flamboyant} singer have the spotlight.|reticent,nondescript,timid
+?Few birds are as {flamboyant} as the peacock, with that huge fan of blue and green.|nondescript,inconspicuous,frugal
 #showy|flat,secretive,careful
 
 paramount|adj|PAIR-uh-mownt|more important than anything else
@@ -139,10 +139,10 @@ paramount|adj|PAIR-uh-mownt|more important than anything else
 =supreme, chief, main, foremost, principal, most important
 .When you’re working on a roof, safety is {paramount}.
 .For a watchmaker, patience is of {paramount} importance.
-?In a kitchen, clean hands are {paramount}; nothing matters more.|superfluous,negligible,trivial
-?The {paramount} concern of the rescue team was getting the children out first.|peripheral,tangential,negligible
-?Taste matters, but in food for a long hike, weight is {paramount}, since you carry every ounce.|trivial,peripheral,arbitrary
-?Privacy is {paramount} at the bank, ahead of speed and ahead of profit.|negligible,superfluous,provisional
+?In a kitchen, clean hands are {paramount}; nothing matters more.|superfluous,erroneous,voluntary
+?The {paramount} concern of the rescue team was getting the children out first.|peripheral,tangential,imaginary
+?Taste matters, but in food for a long hike, weight is {paramount}, since you carry every ounce.|inconsequential,peripheral,arbitrary
+?Privacy is {paramount} at the bank, ahead of speed and ahead of profit.|preventable,superfluous,provisional
 #most important|least expensive,quite common,hardly noticed
 
 delegate|v|DEL-uh-gayt|to give a job or some of your power to someone else
@@ -152,10 +152,10 @@ delegate|v|DEL-uh-gayt|to give a job or some of your power to someone else
 =assign, hand over, entrust, pass on, transfer
 .A good manager knows how to {delegate}.
 .The captain {delegated} the cooking to whoever complained about it last.
-?You can’t do everything yourself; {delegate} some of the work.|hoard,plagiarize,circumvent
-?The director {delegated} the lighting to an assistant and worked only with the actors.|commended,disparaged,evaded
-?The mayor {delegates} small decisions to the staff so there’s time for the big ones.|denounces,evades,hoards
-?Unable to {delegate}, the boss answered every email personally and never slept.|procrastinate,persevere,deduce
+?You can’t do everything yourself; {delegate} some of the work.|hoard,plagiarize,exaggerate
+?The director {delegated} the lighting to an assistant and worked only with the actors.|impersonated,eroded,resented
+?The mayor {delegates} small decisions to the staff so there’s time for the big ones.|denounces,entices,hoards
+?Unable to {delegate}, the boss answered every email personally and never slept.|meander,persevere,deduce
 #hand over to someone|take from someone,hide from someone,share with everyone
 
 thorough|adj|THUR-oh|complete and careful, with nothing left out
@@ -164,10 +164,10 @@ thorough|adj|THUR-oh|complete and careful, with nothing left out
 =complete, full, careful, detailed, exhaustive, meticulous, comprehensive, rigorous, conscientious, painstaking
 .A {thorough} cleaning turned up nine pens under the couch.
 .The doctor gave me a {thorough} checkup.
-?The police made a {thorough} search and opened every box and drawer.|cursory,superficial,sporadic
-?Your research is {thorough}; I can’t think of a source you missed.|haphazard,cursory,tenuous
-?A quick wipe won’t do. The kitchen needs a {thorough} scrubbing.|cursory,superficial,tentative
-?The inspector was so {thorough} that even the batteries in the flashlight got checked.|negligent,careless,superficial
+?The police made a {thorough} search and opened every box and drawer.|cursory,feeble,sporadic
+?Your research is {thorough}; I can’t think of a source you missed.|erroneous,cursory,tenuous
+?A quick wipe won’t do. The kitchen needs a {thorough} scrubbing.|cursory,marginal,tentative
+?The inspector was so {thorough} that even the batteries in the flashlight got checked.|negligent,careless,reckless
 #complete|rough,straight,quick
 
 clout|nm|klowt|power and influence, especially over decisions
@@ -176,10 +176,10 @@ clout|nm|klowt|power and influence, especially over decisions
 =influence, power, pull, weight, authority, leverage
 .The parents’ group has enough {clout} to change the menu.
 .A letter signed by a thousand customers carries {clout}.
-?The big donors have {clout} at the museum: when they object, plans change.|remorse,hindsight,empathy
-?One student complaining has little {clout}, but four hundred can get a meeting.|serendipity,inertia,remorse
-?The author’s name has so much {clout} that any book with it on the cover sells.|decorum,reciprocity,remorse
-?The small countries joined together to gain {clout} in the talks.|remorse,hindsight,inertia
+?The big donors have {clout} at the museum: when they object, plans change.|nostalgia,brevity,empathy
+?One student complaining has little {clout}, but four hundred can get a meeting.|debris,inertia,longevity
+?The author’s name has so much {clout} that any book with it on the cover sells.|decorum,reciprocity,stamina
+?The small countries joined together to gain {clout} in the talks.|nostalgia,frugality,inertia
 #influence|friendship,noise,money
 
 eclectic|adj|ih-KLEK-tik|made up of things chosen from many different sources or styles
@@ -189,7 +189,7 @@ eclectic|adj|ih-KLEK-tik|made up of things chosen from many different sources or
 .My playlist is {eclectic}: opera, country, and the sound of whales.
 .The {eclectic} menu has tacos, dumplings, and pie.
 ?The house has an {eclectic} style, with a steel table, a Persian rug, and a barn door.|homogeneous,monotonous,uniform
-?An {eclectic} reader, Cam goes from poetry to car manuals to detective stories.|apathetic,illiterate,uniform
+?An {eclectic} reader, Cam goes from poetry to car manuals to detective stories.|reluctant,illiterate,uniform
 ?The market is wonderfully {eclectic}; one stall sells honey, and the next sells tubas.|homogeneous,uniform,austere
 ?The festival’s {eclectic} program put a jazz trio between a puppet show and a choir.|uniform,monotonous,homogeneous
 #varied|electric,modern,costly
@@ -202,7 +202,7 @@ stifle|v|STY-ful|to hold back or smother something, such as a yawn, a laugh, or 
 ?The students {stifled} their laughter when the principal walked in with a sock stuck to one shoe.|amplified,elicited,articulated
 ?A boss who mocks every suggestion will {stifle} the team’s creativity.|cultivate,foster,elicit
 ?Pat {stifled} a scream when the spider dropped onto the page.|amplified,evoked,fabricated
-?Bury the coals in sand to {stifle} the fire before you leave the camp.|replenish,commemorate,amplify
+?Thick curtains {stifle} the noise from the street.|entice,commemorate,intensify
 #hold back|hand out,call out,show off
 
 gratuitous|adj|gruh-TOO-ih-tus|not needed or asked for, and done for no good reason
@@ -212,9 +212,9 @@ gratuitous|adj|gruh-TOO-ih-tus|not needed or asked for, and done for no good rea
 =unnecessary, uncalled-for, unjustified, needless, pointless, superfluous
 .The review ended with a {gratuitous} insult about the author’s hat.
 .The film’s {gratuitous} car chase has nothing to do with the plot.
-?The joke about the waiter’s shoes was {gratuitous}; the waiter had done nothing wrong.|warranted,judicious,indispensable
-?Cut the {gratuitous} details, since the reader doesn’t need to know the color of the spoon.|pertinent,salient,indispensable
-?The scene with the explosion is {gratuitous}: take it out, and the story is the same.|integral,pivotal,indispensable
+?The joke about the waiter’s shoes was {gratuitous}; the waiter had done nothing wrong.|warranted,judicious,inaudible
+?Cut the {gratuitous} details, since the reader doesn’t need to know the color of the spoon.|pertinent,salient,substantial
+?The scene with the explosion is {gratuitous}: take it out, and the story is the same.|integral,pivotal,fundamental
 ?It was a {gratuitous} remark, unkind and unasked for.|judicious,pertinent,benevolent
 #uncalled-for|unheard-of,well-earned,much-needed
 
@@ -224,9 +224,9 @@ recluse|n|REK-looss|a person who lives alone and avoids other people
 =hermit, loner, solitary person
 .The writer became a {recluse} and spoke to no one but the mail carrier.
 .The mansion belonged to a {recluse} whom nobody in town had seen for years.
-?A {recluse}, the painter lived alone on the mountain and sent visitors away.|mediator,mentor,proponent
-?After the show closed, the star became a {recluse}, never leaving the house or answering the phone.|bystander,mentor,mediator
-?The villagers called their neighbor a {recluse}, but the poor man had never been invited anywhere.|prodigy,novice,benefactor
+?A {recluse}, the painter lived alone on the mountain and sent visitors away.|mediator,beneficiary,proponent
+?After the show closed, the star became a {recluse}, never leaving the house or answering the phone.|bystander,protagonist,mediator
+?The villagers called their neighbor a {recluse}, but the poor man had never been invited anywhere.|prodigy,curator,benefactor
 ?You’d never guess that the {recluse} at the end of the lane once danced for crowds of thousands.|catalyst,proponent,archetype
 #hermit|guest,captain,criminal
 
@@ -236,7 +236,7 @@ tarnish|v|TAR-nish|to lose or take away shine, or to spoil a good name
 =stain, dull, spoil, damage, discolor, blacken, sully
 .Silver {tarnishes} if you leave it out in the air.
 .One dishonest act can {tarnish} a good name.
-?The cheating scandal {tarnished} the team’s reputation for years.|augmented,bolstered,replenished
+?The cheating scandal {tarnished} the team’s reputation for years.|augmented,bolstered,upheld
 ?Old brass will {tarnish} and turn a dull brown unless you polish it.|flourish,illuminate,amass
 ?The singer’s rude behavior {tarnished} an otherwise perfect career.|embellished,galvanized,enhanced
 ?We didn’t let one rainy day {tarnish} our memory of the trip.|embellish,evoke,commemorate
@@ -249,10 +249,10 @@ precarious|adj|prih-KAIR-ee-us|not safe or steady, and likely to fall or fail
 =unsafe, unstable, shaky, risky, insecure, uncertain, tenuous
 .The {precarious} stack of plates swayed with every step.
 .The theater’s future is {precarious}: one bad month could close it.
-?The climber stood on a {precarious} ledge no wider than a shoe.|resilient,opulent,steadfast
+?The climber stood on a {precarious} ledge no wider than a shoe.|resilient,secure,steadfast
 ?Our lead was {precarious}, a single point with a minute to go.|formidable,invincible,robust
 ?The vase sat in a {precarious} spot at the very edge of the shelf.|secure,ample,impeccable
-?The family earned a {precarious} living, never sure of next month’s rent.|opulent,secure,lavish
+?The family earned a {precarious} living, never sure of next month’s rent.|abundant,secure,lavish
 #unsteady|careful,previous,precious
 
 indignation|nm|in-dig-NAY-shun|anger at something that seems unfair or wrong
@@ -262,9 +262,9 @@ indignation|nm|in-dig-NAY-shun|anger at something that seems unfair or wrong
 =outrage, anger, resentment, fury, displeasure
 .“I paid for this seat,” said the passenger with {indignation}.
 .The unfair ruling filled the fans with {indignation}.
-?To the clerk’s {indignation}, the customer called the handmade scarf “a rag”.|serenity,camaraderie,hindsight
+?To the clerk’s {indignation}, the customer called the handmade scarf “a rag”.|serenity,longevity,hindsight
 ?The news that the mill had poisoned the stream was met with {indignation} by the whole town.|rapport,gusto,serenity
-?Accused of a theft I hadn’t done, I answered with {indignation}.|remorse,nostalgia,complacency
+?Accused of a theft I hadn’t done, I answered with {indignation}.|frugality,nostalgia,complacency
 ?There was {indignation} in the hall when the prize went to the judge’s own cousin.|composure,serenity,solidarity
 #righteous anger|quiet pride,sudden fear,deep sadness
 
@@ -287,20 +287,20 @@ fraught|adj|frawt|full of something bad, or full of worry and tension
 .The journey was {fraught} with danger from the first mile.
 .There was a {fraught} silence while we waited for the results.
 ?The crossing was {fraught} with problems: a torn sail, a leak, and no wind.|devoid,immune,contingent
-?The talks between the two rivals were {fraught}, and more than one person walked out.|serene,jubilant,amicable
+?The talks between the two rivals were {fraught}, and more than one person walked out.|serene,soothing,amicable
 ?Any plan to change the school colors is {fraught} with difficulty.|immune,devoid,contingent
-?It was a {fraught} hour: the phone didn’t ring, and nobody could sit still.|leisurely,serene,festive
+?It was a {fraught} hour: the phone didn’t ring, and nobody could sit still.|leisurely,melodious,festive
 #full of trouble|short of money,free of charge,proud of heart
 
 endeavor|n|en-DEV-ur|a serious effort to do something, especially something new or hard
-+a worthwhile endeavor, a joint endeavor, best endeavors
++a worthwhile endeavor, a joint endeavor, a creative endeavor
 =effort, attempt, undertaking, venture, project, enterprise
 .Writing a dictionary is a huge {endeavor}.
 .We wish you luck in your next {endeavor}, whatever it is.
 ?Climbing the highest mountain on every continent is an {endeavor} that takes years.|anomaly,affinity,outcry
 ?Building the bridge was a joint {endeavor} by the two towns, which split the cost.|grievance,qualm,impasse
 ?The science fair began as one teacher’s small {endeavor} and now fills a stadium.|culprit,impediment,premonition
-?Not every {endeavor} succeeds, but you learn something from each one you try.|relic,virtue,trait
+?Not every {endeavor} succeeds, but you learn something from each one you try.|vicinity,virtue,trait
 #undertaking|disaster,behavior,accident
 
 restrain|v|rih-STRAYN|to hold back or keep under control
@@ -310,8 +310,8 @@ restrain|v|rih-STRAYN|to hold back or keep under control
 .It took two people to {restrain} the excited dog.
 .I couldn’t {restrain} my curiosity and opened the box.
 ?The guards {restrained} the crowd as the band ran for the bus.|exonerated,replicated,commemorated
-?I wanted to shout, but I {restrained} myself and counted to ten.|reprimanded,contradicted,commended
-?A strong leash will {restrain} a dog that loves to chase squirrels.|provoke,commend,emulate
+?I wanted to shout, but I {restrained} myself and counted to ten.|dispersed,contradicted,condensed
+?A strong leash will {restrain} a dog that loves to chase squirrels.|provoke,imitate,nominate
 ?It was hard to {restrain} a laugh when the wig fell off.|elicit,evoke,amplify
 #hold back|look back,let go,send off
 
@@ -322,9 +322,9 @@ exhaustive|adj|ig-ZAW-stiv|covering absolutely everything, with nothing left out
 =complete, thorough, comprehensive, full, all-inclusive, detailed
 .This isn’t an {exhaustive} list, only the ten most common birds.
 .After an {exhaustive} search of the house, the hamster was found in a boot.
-?The {exhaustive} index lists every name that appears in the book, even the dogs.|cursory,superficial,sparse
+?The {exhaustive} index lists every name that appears in the book, even the dogs.|cursory,feeble,sparse
 ?The report is {exhaustive}: nine hundred pages on one small lake.|cursory,concise,succinct
-?The team ran {exhaustive} tests and tried every possible setting.|cursory,superficial,sporadic
+?The team ran {exhaustive} tests and tried every possible setting.|cursory,negligent,sporadic
 ?The guide doesn’t claim to be {exhaustive}; it leaves out most of the smaller towns.|concise,succinct,selective
 #complete|tired,expensive,endless
 
@@ -335,9 +335,9 @@ breach|n|breech|a gap broken through something, or the breaking of a rule or pro
 .Water poured through a {breach} in the dam.
 .Reading someone’s diary is a {breach} of trust.
 ?Selling the secret recipe was a {breach} of the contract, and the baker went to court.|rationale,legacy,stipulation
-?The flood came through a {breach} in the wall about ten feet wide.|premise,consensus,qualm
+?The flood came through a {breach} in the wall about ten feet wide.|satire,consensus,qualm
 ?Sharing a friend’s secret is a serious {breach} of trust.|semblance,virtue,vestige
-?After the security {breach}, everyone had to change their passwords.|milestone,amenity,obligation
+?After the security {breach}, everyone had to change their passwords.|synopsis,amenity,obligation
 #break|beach,bridge,promise
 
 unravel|v|un-RAV-ul|to come apart or undo, thread by thread or bit by bit
@@ -347,9 +347,9 @@ unravel|v|un-RAV-ul|to come apart or undo, thread by thread or bit by bit
 =undo, untangle, come apart, disentangle, solve, fray, fall apart
 .Pull that loose thread, and the whole sleeve will {unravel}.
 .The detective slowly {unravels} the mystery of the missing key.
-?The plan began to {unravel} when the first of the three buses broke down.|converge,flourish,proliferate
+?The plan began to {unravel} when the first of the three buses broke down.|congregate,flourish,recover
 ?It took years to {unravel} the secret of how the old clock worked.|embellish,perpetuate,compile
-?My scarf caught on a nail and {unraveled} from one end to the other.|flourished,converged,oscillated
+?My scarf caught on a nail and {unraveled} from one end to the other.|flourished,commenced,oscillated
 ?The suspect’s story {unraveled} once the police checked the dates.|flourished,culminated,evolved
 #come apart|come across,come along,come true
 
@@ -363,7 +363,7 @@ painstaking|adj|PAYNZ-tay-king|done with great care and effort
 ?Restoring the broken vase, chip by chip, was {painstaking} work.|haphazard,cursory,effortless
 ?The model ship is accurate in {painstaking} detail, down to the ropes.|cursory,haphazard,vague
 ?{Painstaking} research, letter by letter, uncovered the poet’s real name.|cursory,haphazard,impetuous
-?It took {painstaking} packing, each plate in its own box, to get the dishes there whole.|haphazard,careless,cursory
+?It took {painstaking} packing, each plate in its own box, to get the dishes there whole.|reckless,careless,cursory
 #very careful|very painful,quite sudden,rather dull
 
 discreet|adj|dih-SKREET|careful not to attract attention or give away secrets
@@ -384,8 +384,8 @@ ploy|n|ploy|a clever trick or plan used to get what you want
 .Pretending to be asleep was a {ploy} to avoid washing the dishes.
 .The “going out of business” sale was a {ploy}; the shop is still open.
 ?The free toy is a {ploy} to make children ask for that cereal.|qualm,virtue,vestige
-?Limping was only a {ploy}, and as soon as the other team relaxed, the striker sprinted past them.|testimony,trait,milestone
-?The spy saw through the {ploy} and refused to follow the stranger into the alley.|impasse,surplus,deficit
+?Limping was only a {ploy}, and as soon as the other team relaxed, the striker sprinted past them.|testimony,trait,amenity
+?The spy saw through the {ploy} and refused to follow the stranger into the alley.|impasse,souvenir,shortage
 ?“I’ve lost my homework” was a {ploy} to win one more day.|virtue,trait,dilemma
 #trick|toy,gift,mistake
 
@@ -395,8 +395,8 @@ illuminate|v|ih-LOO-muh-nayt|to light something up, or to make it clear
 =light up, brighten, clarify, explain, elucidate, shed light on
 .Lanterns {illuminated} the path to the lake.
 .The author’s letters {illuminate} the meaning of the poems.
-?A single candle {illuminated} the tiny room.|coerced,refuted,compiled
-?The diagram {illuminates} an idea that three pages of text had left dark.|conceals,confounds,evades
+?A single candle {illuminated} the tiny room.|coerced,consented,compiled
+?The diagram {illuminates} an idea that three pages of text had left dark.|forfeits,confounds,resents
 ?At night, floodlights {illuminate} the old castle so that you can see it for miles.|conceal,dismantle,replicate
 ?The guide’s stories {illuminated} the history of the town.|suppressed,confounded,distorted
 #light up|speed up,cover up,dry up
@@ -407,10 +407,10 @@ uncanny|adj|un-KAN-ee|strange in a way that’s hard to explain, and a little ee
 =eerie, strange, weird, mysterious, remarkable, unnatural
 .The new teacher bears an {uncanny} resemblance to our old mail carrier.
 .My dog has an {uncanny} sense of when I’m about to leave.
-?The robot’s smile was {uncanny}, almost human but not quite.|mundane,conventional,pragmatic
-?Rae has an {uncanny} ability to guess what you’re thinking.|mediocre,mundane,negligible
-?It was {uncanny}: the stranger knew my name, my street, and the color of my bike.|mundane,conventional,tedious
-?The two houses, a thousand miles apart, show an {uncanny} likeness, down to the crooked chimney.|negligible,superfluous,mundane
+?The robot’s smile was {uncanny}, almost human but not quite.|punctual,conventional,pragmatic
+?Rae has an {uncanny} ability to guess what you’re thinking.|erroneous,illiterate,inaudible
+?It was {uncanny}: the stranger knew my name, my street, and the color of my bike.|elementary,conventional,tedious
+?The two houses, a thousand miles apart, show an {uncanny} likeness, down to the crooked chimney.|imaginary,superfluous,irate
 #eerie|clumsy,uncooked,unfair
 
 genre|n|ZHAHN-ruh|a kind or category of art, music, film, or writing
@@ -419,9 +419,9 @@ genre|n|ZHAHN-ruh|a kind or category of art, music, film, or writing
 =type, kind, category, style, class, form, sort
 .Mystery is my favorite {genre}.
 .The film mixes two {genres}, the Western and the ghost story.
-?Science fiction is a {genre} with fans of every age.|premise,milestone,rationale
+?Science fiction is a {genre} with fans of every age.|premise,truce,rationale
 ?The bookstore shelves its novels by {genre}: romance in one corner, horror in another.|proximity,stamina,testimony
-?The singer began in folk and then switched to a new {genre}, hip-hop.|threshold,artifact,paradigm
-?What {genre} would you call a funny film about a haunted spaceship?|precedent,motive,legacy
+?The singer began in folk and then switched to a new {genre}, hip-hop.|nuisance,synopsis,paradigm
+?What {genre} would you call a funny film about a haunted spaceship?|souvenir,motive,legacy
 #category|general,story,painting
 `

@@ -52,6 +52,8 @@ re|prefix|re-|back, again|Latin
 - **No sentence twice,** in words or parts, and no word asked about that its part's family already explains.
 - **People are "they",** and sentences keep off bodies, dieting, illness, alcohol, gambling, weapons, religion and politics.
 - **It fits.** A sentence is at most 130 characters, a meaning 100, a note 170.
+- **Spread the wrong choices.** After the first 393 words, none is used in more than twenty sentences. One that keeps turning up is soon known as the choice that's never right.
+- **A partner never says what the note warns against:** no “revert back” beside a note that it says “back” twice.
 - **Keep the order.** Words are met in file order, so add new ones at the end, and change `WORD_COUNT` in `src/subjects/words/catalog.ts`. Someone who has met all the older ones goes straight on to them.
 - **The widget has an order of its own** (`docs/widget.md`), and new words change it. Keep the days a phone has been given, as `wordOrder` in `src/widget/make.ts` does.
 - **A verb that doubles its last letter** (omitted, dispelled) goes in `DOUBLES` in `kit.ts` and in `wellMade` in `check/verify.ts`. An odd past or plural goes in `PAST` or `PLURAL`, and in `isForm`.

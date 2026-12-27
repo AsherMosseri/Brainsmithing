@@ -6,10 +6,10 @@ elaborate|adj|ih-LAB-uh-rut|having many careful details or parts
 ~As a verb (ih-LAB-uh-rayt), it means to give more detail: “Could you elaborate?”
 =detailed, complex, complicated, intricate, fancy, ornate
 .The twins had an {elaborate} plan, with maps, disguises, and a whistle code.
-.An {elaborate} cake, five floors high, stood in the window.
-?The costume was {elaborate}, with six layers, forty buttons, and a tail that moved.|austere,nondescript,cursory
+.An {elaborate} cake, five tiers high, stood in the window.
+?The costume was {elaborate}, with six layers, forty buttons, and a tail that moved.|spartan,nondescript,cursory
 ?It was an {elaborate} joke that took a week and eleven people to set up.|spontaneous,cursory,impromptu
-?Why build such an {elaborate} machine when a simple hook would do?|austere,succinct,negligible
+?Why build such an {elaborate} machine when a simple hook would do?|austere,succinct,inept
 ?The dance is {elaborate}, and learning all its steps can take years.|nondescript,cursory,succinct
 #detailed|delayed,plain,cheerful
 
@@ -22,7 +22,7 @@ resent|v|rih-ZENT|to feel bitter about something that seems unfair
 .The older players {resent} the attention that the new star gets.
 ?Zoe {resented} being called “the little one” long after growing taller than all the rest.|savored,cherished,advocated
 ?It’s normal to {resent} a rule that seems to apply only to you.|savor,solicit,commemorate
-?The workers {resented} the new boss, who took credit for their ideas.|revered,replenished,commended
+?The workers {resented} the new boss, who took credit for their ideas.|revered,renovated,cherished
 ?My brother {resents} having to share a room while I have my own.|savors,anticipates,cherishes
 #feel bitter about|feel proud of,look forward to,make fun of
 
@@ -32,8 +32,8 @@ vehement|adj|VEE-uh-munt|showing very strong feeling, often in saying no
 .The mayor issued a {vehement} denial, pounding the desk.
 .There was {vehement} opposition to closing the park.
 ?The {vehement} speech left the speaker red in the face and out of breath.|tentative,tepid,nonchalant
-?“Never” was the {vehement} reply, loud enough to hear in the street.|tentative,nonchalant,inaudible
-?My aunt is {vehement} about recycling and will take a can out of your trash to make the point.|indifferent,ambivalent,apathetic
+?“Never” was the {vehement} reply, loud enough to hear in the street.|leisurely,nonchalant,inaudible
+?My aunt is {vehement} about recycling and will take a can out of your trash to make the point.|indifferent,ambivalent,timid
 ?Two members nodded quietly, but the third was {vehement} and banged the table.|tepid,indifferent,lethargic
 #forceful|speedy,polite,hopeful
 
@@ -43,9 +43,9 @@ hubris|nm|HYOO-briss|so much pride and confidence that it leads to a fall
 =arrogance, overconfidence, excessive pride, conceit
 .It was {hubris} to call the ship unsinkable.
 .The champion’s {hubris} was skipping practice before the final.
-?The myth warns against {hubris}: a boy sure of being able to drive the sun’s chariot crashes it.|reciprocity,frugality,camaraderie
-?Out of {hubris}, the general ignored every warning and lost everything.|remorse,empathy,foresight
-?With typical {hubris}, the star announced the victory party before the match.|remorse,altruism,prudence
+?The myth warns against {hubris}: a boy sure of being able to drive the sun’s chariot crashes it.|reciprocity,frugality,brevity
+?Out of {hubris}, the general ignored every warning and lost everything.|tact,empathy,foresight
+?With typical {hubris}, the star announced the victory party before the match.|stamina,altruism,prudence
 ?Thinking that the rules of nature don’t apply to you is {hubris}, and nature always wins.|foresight,altruism,prudence
 #too much pride|too little sleep,hard luck,good sense
 
@@ -56,7 +56,7 @@ recoil|v|rih-KOYL|to jump or pull back suddenly, from fear, disgust, or surprise
 =flinch, shrink back, draw back, spring back, wince
 .I {recoiled} when something cold touched my foot.
 .The cat {recoils} from the spray bottle.
-?The camper {recoiled} at the sight of a snake in the sleeping bag.|flourished,reminisced,persevered
+?The camper {recoiled} at the sight of a snake in the sleeping bag.|flourished,reminisced,catered
 ?One sniff of the old milk made everyone {recoil}.|reminisce,convene,flourish
 ?The hikers {recoiled} from the edge when a stone gave way.|emanated,benefited,evolved
 ?Most people {recoil} from a hot stove without thinking.|benefit,emanate,evolve
@@ -71,7 +71,7 @@ query|n|KWEER-ee|a question, often one that needs an official answer
 ?If you have a {query} about your order, call the number on the box.|hunch,remedy,legacy
 ?The librarian can answer almost any {query}, from “What do owls eat?” to “Who built this town?”|remedy,premonition,mandate
 ?My {query} about the late train got a one-word answer: “Snow.”|mandate,legacy,premonition
-?Please send your {queries} to the front desk, and someone will write back.|virtues,vestiges,anomalies
+?Please send your {queries} to the front desk, and someone will write back.|virtues,heirlooms,anomalies
 #question|answer,quarrel,quantity
 
 indigenous|adj|in-DIJ-uh-nus|living or growing in a place from the earliest times, and not brought from elsewhere
@@ -94,10 +94,10 @@ assert|v|uh-SURT|to say something firmly, as a fact, or to stand up for your rig
 =claim, declare, state, insist, maintain, affirm, contend
 .The ad {asserts} that the soap works in cold water.
 .Speak up and {assert} yourself, or they’ll keep skipping your turn.
-?The guide {asserted} that the cave was safe, but offered no proof.|reminisced,refuted,wondered
-?The essay {asserts} that homework is useless, and then backs it up with three studies.|wonders,refutes,laments
-?It’s easy to {assert} that you’re right; now show us the evidence.|refute,wonder,decipher
-?The smaller country {asserted} its right to fish in those waters.|relinquished,forfeited,squandered
+?The guide {asserted} that the cave was safe, but offered no proof.|reminisced,dissuaded,wondered
+?The essay {asserts} that homework is useless, and then backs it up with three studies.|wonders,forbids,laments
+?It’s easy to {assert} that you’re right; now show us the evidence.|entice,wonder,decipher
+?The smaller country {asserted} its right to fish in those waters.|deplored,forfeited,omitted
 #declare|avoid,wonder,promise
 
 marginal|adj|MAR-jih-nul|very small or slight, and hardly important
@@ -132,7 +132,7 @@ respite|n|RESS-pit|a short time of rest from something hard or unpleasant
 .The shade of one tree gave us a {respite} from the sun.
 .The phones rang all day without {respite}.
 ?After three days of storms, one calm morning was a welcome {respite}.|predicament,deterrent,obligation
-?Lunch is a brief {respite} in a long day of lifting boxes.|setback,predicament,mandate
+?Lunch is a brief {respite} in a long day of lifting boxes.|setback,scapegoat,mandate
 ?The island gives travelers a {respite} from traffic: it has no cars.|grievance,mandate,testimony
 ?The puppy finally fell asleep, and we enjoyed a short {respite} from the chewing.|premonition,grievance,obligation
 #break|gift,reply,danger
@@ -155,10 +155,10 @@ faction|n|FAK-shun|a small group inside a larger one that disagrees with the res
 =group, side, camp, splinter group, bloc
 .The club split into two {factions}: those who wanted a pool and those who wanted a gym.
 .One {faction} of the band wants to play only its own songs.
-?A small {faction} within the team refused to follow the new captain.|catalyst,criterion,premise
-?The village is divided into {factions} over the plan for a dam.|remedies,itineraries,criteria
-?The leader tried to bring the two warring {factions} together for one meal.|criteria,excerpts,misconceptions
-?An angry {faction} walked out of the meeting and started a club of its own.|prelude,legacy,remnant
+?A small {faction} within the team refused to follow the new captain.|catalyst,euphemism,premise
+?The village is divided into {factions} over the plan for a dam.|remedies,itineraries,omens
+?The leader tried to bring the two warring {factions} together for one meal.|genres,excerpts,misconceptions
+?An angry {faction} walked out of the meeting and started a club of its own.|prelude,legacy,adage
 #group in disagreement|part of a number,story that’s made up,place of business
 
 exaggerate|v|ig-ZAJ-uh-rayt|to make something seem bigger, better, or worse than it really is
@@ -168,10 +168,10 @@ exaggerate|v|ig-ZAJ-uh-rayt|to make something seem bigger, better, or worse than
 =overstate, stretch, inflate, blow up, overdo, embellish
 .Don’t {exaggerate}: it was a big fish, not a whale.
 .The poster {exaggerates} the size of the burger.
-?“I’ve told you a billion times,” said my uncle, who likes to {exaggerate}.|acquiesce,falter,converge
-?The film {exaggerates} the danger; the real rescue took ten quiet minutes.|mitigates,resolves,alleviates
-?The seller {exaggerated} when calling the closet “a second bedroom”.|abstained,acquiesced,conceded
-?I’m not {exaggerating} when I say that the line went around the block twice.|converging,faltering,complying
+?“I’ve told you a billion times,” said my uncle, who likes to {exaggerate}.|acquiesce,falter,commence
+?The film {exaggerates} the danger; the real rescue took ten quiet minutes.|mitigates,resolves,reconciles
+?The seller {exaggerated} when calling the closet “a second bedroom”.|abstained,acquiesced,consented
+?I’m not {exaggerating} when I say that the line went around the block twice.|languishing,faltering,complying
 #overstate|understand,entertain,explain
 
 nomadic|adj|noh-MAD-ik|moving from place to place instead of living in one spot
@@ -180,8 +180,8 @@ nomadic|adj|noh-MAD-ik|moving from place to place instead of living in one spot
 =wandering, roaming, traveling, roving, migratory
 .The {nomadic} herders follow their sheep to fresh grass each season.
 .After two years of a {nomadic} life in a van, they bought a house.
-?A {nomadic} family carries its home along, in the form of a tent that packs up in an hour.|dormant,sedentary,stagnant
-?As a touring musician, I had a {nomadic} life, with a new city every night.|sedentary,dormant,stagnant
+?A {nomadic} family carries its home along, in the form of a tent that packs up in an hour.|inert,sedentary,stagnant
+?As a touring musician, I had a {nomadic} life, with a new city every night.|sedentary,subterranean,stagnant
 ?Once people learned to farm, many gave up their {nomadic} ways and built villages.|innate,sedentary,contemporary
 ?The {nomadic} tribe stayed only until the grass was gone and then moved on.|sedentary,imaginary,dormant
 #wandering|warlike,wealthy,farming
@@ -205,10 +205,10 @@ euphemism|n|YOO-fuh-miz-um|a mild or polite word used in place of one that seems
 =polite term, mild word, nice way of saying
 .“Restroom” is a {euphemism}; hardly anyone goes there to rest.
 .“Between jobs” is a {euphemism} for “out of work”.
-?The ad calls the car “pre-owned”, a {euphemism} for “used”.|hyperbole,precedent,rebuttal
+?The ad calls the car “pre-owned”, a {euphemism} for “used”.|hyperbole,retort,rebuttal
 ?“Let go” is a gentle {euphemism} for “fired”.|motive,rebuttal,remedy
-?Instead of using a {euphemism}, the vet told us plainly what was wrong.|artifact,itinerary,prodigy
-?The teacher’s {euphemism} for a noisy class was “a lively group”.|itinerary,artifact,vestige
+?Instead of using a {euphemism}, the vet told us plainly what was wrong.|inkling,itinerary,prodigy
+?The teacher’s {euphemism} for a noisy class was “a lively group”.|itinerary,endeavor,vestige
 #polite word|happy ending,silly rhyme,angry reply
 
 accommodate|v|uh-KOM-uh-dayt|to have enough room for, or to change plans to suit someone’s needs
@@ -219,8 +219,8 @@ accommodate|v|uh-KOM-uh-dayt|to have enough room for, or to change plans to suit
 .The van {accommodates} twelve people and one very small dog.
 .We moved the meeting to {accommodate} the people who work nights.
 ?The hotel can {accommodate} three hundred guests.|elicit,compile,deduce
-?The cook will {accommodate} your request for a dish without nuts.|fabricate,infer,provoke
-?The old theater {accommodates} four hundred, with standing room for fifty more.|emulates,deduces,exemplifies
+?The cook will {accommodate} your request for a dish without nuts.|fabricate,exaggerate,provoke
+?The old theater {accommodates} four hundred, with standing room for fifty more.|persuades,deduces,exemplifies
 ?The school widened the doors to {accommodate} students in wheelchairs.|exonerate,provoke,denounce
 #make room for|make fun of,make use of,make sense of
 
@@ -231,8 +231,8 @@ wry|adj|ry|funny in a dry, slightly bitter or twisted way
 .With a {wry} smile, the loser said, “At least it’s over.”
 .The book’s {wry} humor sneaks up on you.
 ?“Lovely weather,” said the guide with a {wry} grin, as hail bounced off the bus.|frantic,vehement,somber
-?The column is known for its {wry} remarks about small-town life.|inaudible,dormant,adverse
-?“I’ve always wanted a hole in my roof,” was the owner’s {wry} comment.|jubilant,literal,frantic
+?The column is known for its {wry} remarks about small-town life.|inaudible,luminous,adverse
+?“I’ve always wanted a hole in my roof,” was the owner’s {wry} comment.|identical,literal,frantic
 ?A {wry} note at the bottom of the bill read, “Thank you for surviving our stairs.”|vehement,ardent,literal
 #dryly funny|terribly sad,brightly lit,slightly wet
 
@@ -244,9 +244,9 @@ trepidation|nm|trep-ih-DAY-shun|nervous fear about something that’s going to h
 .With some {trepidation}, I opened the envelope.
 .The new kid walked into the cafeteria with {trepidation}.
 ?Full of {trepidation}, the climber looked down, swallowed hard, and took the first step.|complacency,serenity,nostalgia
-?My {trepidation} about the flight vanished once we were above the clouds.|proficiency,hindsight,prowess
-?The band waited backstage with {trepidation}, hands shaking, while the crowd got louder.|composure,indifference,hindsight
-?We ate the strange purple soup with {trepidation}, and then we asked for more.|proficiency,hindsight,serendipity
+?My {trepidation} about the flight vanished once we were above the clouds.|proficiency,frugality,prowess
+?The band waited backstage with {trepidation}, hands shaking, while the crowd got louder.|composure,indifference,longevity
+?We ate the strange purple soup with {trepidation}, and then we asked for more.|proficiency,hindsight,acumen
 #nervousness|eagerness,laziness,politeness
 
 discredit|v|dis-KRED-it|to make people stop believing or respecting someone or something
@@ -256,9 +256,9 @@ discredit|v|dis-KRED-it|to make people stop believing or respecting someone or s
 .The lawyer tried to {discredit} the witness by bringing up an old lie.
 .The theory was {discredited} when no one could repeat the test.
 ?New measurements {discredited} the idea that the lake had no bottom.|corroborated,validated,substantiated
-?The rival company spread rumors to {discredit} the inventor.|commend,endorse,accommodate
+?The rival company spread rumors to {discredit} the inventor.|captivate,endorse,accommodate
 ?One faked photo was enough to {discredit} the whole magazine.|validate,commemorate,substantiate
-?The diary, once thought to be real, was {discredited} when the ink proved to be new.|corroborated,authenticated,commemorated
+?The diary, once thought to be real, was {discredited} when the ink proved to be new.|adorned,authenticated,commemorated
 #damage trust in|pay back,place trust in,borrow from
 
 colloquial|adj|kuh-LOH-kwee-ul|used in everyday talk, but not in formal writing
@@ -269,9 +269,9 @@ colloquial|adj|kuh-LOH-kwee-ul|used in everyday talk, but not in formal writing
 .“Gonna” is {colloquial}; write “going to” in your essay.
 .The {colloquial} style makes the book feel like a chat with a friend.
 ?In a job letter, avoid {colloquial} phrases such as “super cool”.|eloquent,meticulous,archaic
-?The textbook taught formal Spanish, but on the street I needed {colloquial} Spanish.|archaic,obsolete,esoteric
-?“Y’all” is a {colloquial} word, common in speech and rare in legal papers.|technical,archaic,esoteric
-?The author writes in a {colloquial} voice, full of slang and half-finished sentences.|scholarly,ornate,archaic
+?The textbook taught formal Spanish, but on the street I needed {colloquial} Spanish.|archaic,scholarly,esoteric
+?“Y’all” is a {colloquial} word, common in speech and rare in legal papers.|technical,scholarly,esoteric
+?The author writes in a {colloquial} voice, full of slang and half-finished sentences.|scholarly,ornate,technical
 #informal|foreign,incorrect,local
 
 emphatic|adj|em-FAT-ik|said or done with force, to leave no doubt
@@ -280,8 +280,8 @@ emphatic|adj|em-FAT-ik|said or done with force, to leave no doubt
 =forceful, firm, strong, definite, insistent, vehement
 .The answer was an {emphatic} no.
 .With an {emphatic} thump of the gavel, the judge ended the debate.
-?The team sealed an {emphatic} win, nine goals to nothing.|ambiguous,tentative,marginal
-?“Do you want to try again?” I asked, and got an {emphatic} “Yes”.|vague,inaudible,tentative
+?The team sealed an {emphatic} win, nine goals to nothing.|ambiguous,inaudible,marginal
+?“Do you want to try again?” I asked, and the {emphatic} “Yes” shook the windows.|vague,inaudible,sheepish
 ?The doctor was {emphatic}: no running for six weeks, not even once.|ambivalent,evasive,vague
 ?My little sister gave an {emphatic} shake of the head when I offered spinach.|ambivalent,imperceptible,tentative
 #forceful|frequent,doubtful,friendly
@@ -293,8 +293,8 @@ pitfall|n|PIT-fawl|a hidden danger or a mistake that’s easy to make
 =trap, danger, snag, hazard, drawback, difficulty
 .The guide lists the common {pitfalls} of buying a used car.
 .One {pitfall} of working from home is never leaving work.
-?A common {pitfall} for new cooks is putting too much in the pan at once.|remedy,virtue,milestone
-?The older students warned us about the {pitfalls} of leaving everything to the last week.|virtues,milestones,benefactors
+?A common {pitfall} for new cooks is putting too much in the pan at once.|remedy,virtue,compliment
+?The older students warned us about the {pitfalls} of leaving everything to the last week.|virtues,amenities,benefactors
 ?Reading the contract with care will help you avoid the {pitfalls}.|incentives,virtues,amenities
 ?Trusting the first answer you find is a {pitfall} of quick research.|legacy,prerequisite,remedy
 #trap|trip,waterfall,advantage
@@ -306,10 +306,10 @@ simulate|v|SIM-yuh-layt|to copy the look, feel, or behavior of something real
 =imitate, mimic, copy, reproduce, model, replicate, feign
 .The machine {simulates} an earthquake so engineers can test a model house.
 .Pilots practice emergencies on a screen that {simulates} the real sky.
-?The pool can {simulate} ocean waves with a giant paddle.|solicit,commend,evade
-?The lamp {simulates} sunrise, growing slowly brighter at six in the morning.|disparages,deters,solicits
-?To {simulate} floating in space, astronauts train underwater in a giant pool.|circumvent,exonerate,disparage
-?The program {simulated} a year of traffic in four seconds.|deterred,commended,denounced
+?The pool can {simulate} ocean waves with a giant paddle.|solicit,dissuade,persuade
+?The lamp {simulates} sunrise, growing slowly brighter at six in the morning.|admonishes,deters,solicits
+?To {simulate} floating in space, astronauts train underwater in a giant pool.|debunk,exonerate,disparage
+?The program {simulated} a year of traffic in four seconds.|deterred,nominated,denounced
 #imitate|excite,begin,simplify
 
 cordial|adj|KOR-jul|warm, friendly, and polite
@@ -321,7 +321,7 @@ cordial|adj|KOR-jul|warm, friendly, and polite
 .The two rivals are {cordial} in public.
 ?The meeting was {cordial}: handshakes, tea, and thanks on both sides.|contentious,belligerent,caustic
 ?A {cordial} note thanked us for coming and invited us back.|callous,belligerent,vindictive
-?Though they disagreed about nearly everything, the two judges stayed {cordial}.|belligerent,hostile,vindictive
+?Though they disagreed about nearly everything, the two judges stayed {cordial}.|belligerent,irate,vindictive
 ?We got a {cordial} greeting at the door and were shown to the best seats.|callous,condescending,hostile
 #friendly|cautious,bitter,festive
 
@@ -332,10 +332,10 @@ admonish|v|ad-MON-ish|to tell someone firmly but kindly that they did wrong, or 
 =scold, warn, caution, reprimand, lecture, chide, rebuke
 .The librarian gently {admonished} us for whispering.
 .“Look both ways,” my grandmother {admonished}.
-?The coach {admonished} the players for arriving late but let them play.|commended,emulated,revered
-?The guard {admonished} a tourist for leaning on the statue.|commended,revered,solicited
-?My dentist {admonishes} me every year for not flossing.|commends,emulates,vindicates
-?The referee {admonished} both captains and told them to calm their teams.|exonerated,impersonated,commended
+?The coach {admonished} the players for arriving late but let them play.|imitated,cherished,revered
+?The guard {admonished} a tourist for leaning on the statue.|envisioned,revered,solicited
+?My dentist {admonishes} me every year for not flossing.|rewards,imitates,vindicates
+?The referee {admonished} both captains and told them to calm their teams.|exonerated,impersonated,dissuaded
 #scold gently|praise loudly,follow closely,help quickly
 
 vicinity|n|vih-SIN-ih-tee|the area around a place
@@ -344,10 +344,10 @@ vicinity|n|vih-SIN-ih-tee|the area around a place
 =area, neighborhood, surroundings, region, proximity
 .There are three good bakeries in the {vicinity} of the station.
 .Police asked everyone in the {vicinity} to stay indoors.
-?The storm knocked out the power in the {vicinity} of the harbor.|dearth,prelude,rationale
+?The storm knocked out the power in the {vicinity} of the harbor.|dearth,prelude,satire
 ?No one was in the {vicinity} when the old tree came down.|aftermath,semblance,premise
-?The hotel is in the immediate {vicinity} of the airport, five minutes by bus.|preamble,premise,dearth
-?Is there a gas station in the {vicinity}, or do we need to drive to the next town?|rationale,aftermath,repertoire
+?The hotel is in the immediate {vicinity} of the airport, five minutes by bus.|preamble,rivalry,dearth
+?Is there a gas station in the {vicinity}, or do we need to drive to the next town?|synopsis,aftermath,repertoire
 #surrounding area|city center,highest point,opposite direction
 
 unruly|adj|un-ROO-lee|hard to control or keep in order
@@ -356,10 +356,10 @@ unruly|adj|un-ROO-lee|hard to control or keep in order
 =wild, disorderly, rowdy, disobedient, uncontrollable, boisterous
 .An {unruly} goat ate the prize ribbon.
 .I wet my {unruly} hair, and it stood right back up.
-?The {unruly} crowd pushed over the fence and ran onto the field.|docile,serene,methodical
-?The substitute couldn’t control the {unruly} class.|docile,conscientious,reticent
-?After months of training, the once {unruly} puppy sits, stays, and waits for its dinner.|docile,dormant,lethargic
-?An {unruly} vine had climbed through the window and across the piano.|dormant,sedentary,docile
+?The {unruly} crowd pushed over the fence and ran onto the field.|timid,sedentary,methodical
+?The substitute couldn’t control the {unruly} class.|diligent,conscientious,reticent
+?After months of training, the once {unruly} puppy sits, stays, and waits for its dinner.|systematic,dormant,lethargic
+?An {unruly} vine had climbed through the window and across the piano.|punctual,sedentary,inert
 #hard to control|easy to amuse,quick to learn,slow to wake
 
 longevity|nm|lon-JEV-ih-tee|long life, or the length of time that something lasts
@@ -368,8 +368,8 @@ longevity|nm|lon-JEV-ih-tee|long life, or the length of time that something last
 =long life, durability, endurance, lasting power
 .The tortoise is famous for its {longevity}.
 .The singer’s {longevity} is amazing: a hit in each of six decades.
-?The oldest woman in the village said that the secret of {longevity} was a daily walk.|remorse,etiquette,hindsight
-?A battery’s {longevity} depends on how you charge it.|remorse,camaraderie,rhetoric
+?The oldest woman in the village said that the secret of {longevity} was a daily walk.|jargon,etiquette,hindsight
+?A battery’s {longevity} depends on how you charge it.|prudence,gusto,rhetoric
 ?The {longevity} of the show, forty years on the air, surprised even its creators.|brevity,inertia,etiquette
 ?Oil the hinges to add to the {longevity} of the gate.|candor,nostalgia,scrutiny
 #long life|great height,deep sleep,high speed
@@ -379,7 +379,7 @@ render|v|REN-dur|to cause to be a certain way, or to give or provide
 =make, cause to be, provide, give, deliver, supply
 .One drop of water can {render} the powder useless.
 .The jury {rendered} its verdict after nine hours.
-?The news {rendered} me speechless, and I just stood there.|inferred,deduced,solicited
+?The news {rendered} me speechless, and I just stood there.|omitted,deduced,solicited
 ?The flood {rendered} the road impassable for a week.|coaxed,enumerated,deduced
 ?A dead battery {renders} the most expensive flashlight useless.|proclaims,solicits,deduces
 ?The club gave a medal to a member who had {rendered} fifty years of service.|elicited,forfeited,deduced
@@ -392,7 +392,7 @@ ostentatious|adj|oss-ten-TAY-shus|showing off wealth or importance in order to i
 =showy, flashy, flaunting, pretentious, extravagant, flamboyant
 .The {ostentatious} fountain in the driveway had gold swans.
 .They gave quietly, with no {ostentatious} display.
-?A solid gold bathtub is about as {ostentatious} as a house can get.|frugal,austere,nondescript
+?A solid gold bathtub is about as {ostentatious} as a house can get.|frugal,spartan,nondescript
 ?The family is rich but not {ostentatious}: they drive an old car and wear plain clothes.|frugal,altruistic,unassuming
 ?The winner’s {ostentatious} diamond watch had to be shown to everyone in the room.|inconspicuous,threadbare,nondescript
 ?Instead of an {ostentatious} party with ice statues, they had a picnic.|austere,frugal,impromptu
@@ -405,9 +405,9 @@ probe|v|prohb|to search into something carefully, or explore it with a tool or q
 .The reporter {probed} for the real reason behind the sale.
 .The dentist {probes} each tooth with a tiny hook.
 ?The detective {probed} deeper and found that the two suspects were cousins.|dwindled,faltered,refrained
-?The submarine will {probe} the deepest part of the ocean.|coerce,placate,commend
+?The submarine will {probe} the deepest part of the ocean.|nominate,persuade,forfeit
 ?A good interviewer {probes} gently until the true story comes out.|falters,refrains,dwindles
-?The heron {probes} the mud with its long bill, hunting for food.|coerces,commends,embodies
+?The heron {probes} the mud with its long bill, hunting for food.|coerces,nominates,embodies
 #investigate|protect,guess,decorate
 
 tenet|n|TEN-it|one of the main beliefs or principles of a group or a system
@@ -418,8 +418,8 @@ tenet|n|TEN-it|one of the main beliefs or principles of a group or a system
 .A central {tenet} of science is that a claim must be testable.
 .The first {tenet} of the club is that nobody eats alone.
 ?One {tenet} of good design is that a thing should be easy to use.|outcry,setback,aftermath
-?The group’s main {tenet}, that all food should be shared, is painted over the door.|anecdote,artifact,itinerary
-?It’s a basic {tenet} of the sport that you never argue with the referee.|artifact,outcry,surplus
+?The group’s main {tenet}, that all food should be shared, is painted over the door.|heirloom,souvenir,itinerary
+?It’s a basic {tenet} of the sport that you never argue with the referee.|mirage,outcry,rift
 ?The two schools of painting share a few {tenets} but disagree about color.|grievances,setbacks,excerpts
 #principle|renter,argument,tent
 
@@ -428,9 +428,9 @@ hectic|adj|HEK-tik|full of rushed activity
 =busy, frantic, chaotic, rushed, frenzied
 .Mornings at our house are {hectic}: one bathroom, five people.
 .After a {hectic} week, I slept until noon.
-?The kitchen was {hectic}, with six cooks shouting and every burner lit.|serene,leisurely,dormant
+?The kitchen was {hectic}, with six cooks shouting and every burner lit.|idyllic,leisurely,sedentary
 ?With three games and two tests, it was a {hectic} week.|leisurely,dormant,serene
-?The airport is {hectic} the day before a holiday, with crowds running for every gate.|serene,desolate,dormant
+?The airport is {hectic} the day before a holiday, with crowds running for every gate.|soothing,desolate,dormant
 ?It was a {hectic} hour: the phone, the doorbell, and the oven timer all rang at once.|tedious,leisurely,serene
 #frantic|healthy,peaceful,electric
 
@@ -439,9 +439,9 @@ entail|v|en-TAYL|to involve something as a necessary part
 =involve, require, mean, include, call for
 .Before you say yes, find out what the job {entails}.
 .Moving a piano {entails} more than strong arms.
-?Being captain {entails} running practice, not just wearing a badge.|evades,forbids,contradicts
+?Being captain {entails} running practice, not just wearing a badge.|omits,forbids,contradicts
 ?The repair will {entail} taking the whole engine apart.|forbid,circumvent,contradict
-?Every adventure {entails} some risk; you can’t have one without the other.|precludes,negates,evades
+?Every adventure {entails} some risk; you can’t have one without the other.|precludes,negates,resents
 ?The plan {entailed} closing the road for a month, since there was no other way to lay the pipe.|precluded,contradicted,prohibited
 #involve|forbid,follow,finish
 
@@ -451,10 +451,10 @@ solace|nm|SOL-iss|comfort when you’re sad or worried
 =comfort, consolation, relief, support
 .After the loss, the team took {solace} in a very large pizza.
 .I find {solace} in long walks when I’m worried.
-?Music brought {solace} to the sailor during the lonely months at sea.|remorse,turmoil,scrutiny
+?Music brought {solace} to the sailor during the lonely months at sea.|jargon,indignation,scrutiny
 ?A kind letter brought some {solace} to the friend who had lost the race.|indignation,contempt,scrutiny
-?In the hardest week of the year, the dog’s warm head on my knee was my only {solace}.|animosity,turmoil,indignation
-?The poet finds {solace} in the thought that spring always comes back.|contempt,turmoil,animosity
+?In the hardest week of the year, the dog’s warm head on my knee was my only {solace}.|hubris,turmoil,indignation
+?The poet finds {solace} in the thought that spring always comes back.|contempt,debris,proximity
 #comfort|sorrow,silence,sunlight
 
 bleak|adj|bleek|cold, bare, and gloomy, or giving no reason for hope
@@ -463,23 +463,23 @@ bleak|adj|bleek|cold, bare, and gloomy, or giving no reason for hope
 .The moor is {bleak} in winter, all wind and gray stone.
 .With no money and no plan, the club’s future looked {bleak}.
 ?The {bleak} forecast promised another month without sun.|auspicious,buoyant,festive
-?The novel opens on a {bleak} hillside where nothing grows and nobody comes.|verdant,opulent,festive
-?Down by six goals at the half, our chances looked {bleak}.|robust,buoyant,auspicious
-?With new lamps and yellow paint, the once {bleak} waiting room became cheerful.|festive,vivid,opulent
+?The novel opens on a {bleak} hillside where nothing grows and nobody comes.|verdant,cordial,festive
+?We were down by six goals at the half, and our chances looked {bleak}.|robust,buoyant,auspicious
+?With new lamps and yellow paint, the once {bleak} waiting room became cheerful.|festive,vivid,lavish
 #gloomy|blank,sunny,narrow
 
 eclipse|v|ih-KLIPS|to be so much better or more important that something else goes unnoticed
 <ec-:out + lips:leave, leave behind + -e:verb ending
 +eclipse the competition, eclipsed by, eclipse the record
-~When the Moon passes in front of the Sun, it hides it. A star performer can do the same to a rival.
+~When the moon passes in front of the sun, it hides it. A star performer can do the same to a rival.
 =outshine, overshadow, surpass, outdo, dwarf
 .The sequel {eclipsed} the first film and won every prize.
 .The younger brother’s fame soon {eclipsed} the older one’s.
-?The second novel was so good that it {eclipsed} the first, and nobody mentions the first anymore.|emulated,corroborated,commemorated
+?The second novel was so good that it {eclipsed} the first, and nobody mentions the first anymore.|imitated,condensed,commemorated
 ?The news of the rescue {eclipsed} every other story that day.|elicited,corroborated,solicited
-?No one expected the student to {eclipse} the teacher, but by the final concert, only one name was on everyone’s lips.|emulate,placate,solicit
-?The new tower {eclipses} the old one, which now looks like a toy beside it.|replicates,emulates,entices
-#outshine|darken,explain,escape
+?No one expected the student to {eclipse} the teacher, but by the final concert, only one name was on everyone’s lips.|imitate,implore,solicit
+?The new tower {eclipses} the old one, which now looks like a toy beside it.|replicates,imitates,entices
+#outshine|predict,explain,escape
 
 scope|n|skohp|the range of things that something covers or deals with
 <scop:look, aim + -e:noun ending
@@ -501,10 +501,10 @@ sullen|adj|SUL-un|silent and in a bad mood, refusing to cheer up
 =sulky, moody, grumpy, gloomy, surly, glum
 .My brother sat in {sullen} silence all the way home.
 .The {sullen} clerk pushed the change across the counter without a word.
-?After losing the argument, Drew turned {sullen} and wouldn’t speak to anyone.|jubilant,exuberant,gregarious
-?The {sullen} guest stared at the plate and answered every question with a grunt.|gregarious,cordial,exuberant
-?No amount of joking could cheer up the {sullen} child in the corner.|exuberant,jubilant,buoyant
-?A {sullen} mood hung over the team bus after the loss.|festive,jubilant,buoyant
+?After losing the argument, Drew turned {sullen} and wouldn’t speak to anyone.|animated,exuberant,gregarious
+?The {sullen} guest stared at the plate and answered every question with a grunt.|animated,cordial,exuberant
+?No amount of joking could cheer up the {sullen} child in the corner.|exuberant,elated,buoyant
+?A {sullen} mood hung over the team bus after the loss.|festive,melodious,buoyant
 #sulky|silly,sunny,sleepy
 
 bestow|v|bih-STOH|to give something as an honor or a gift
@@ -516,7 +516,7 @@ bestow|v|bih-STOH|to give something as an honor or a gift
 ?The university {bestowed} an honorary degree on the retired janitor.|confiscated,forfeited,solicited
 ?In the tale, the fairies {bestow} three gifts on the sleeping baby.|confiscate,forfeit,solicit
 ?The coach rarely {bestows} praise, so a simple “good” means a lot.|conceals,forfeits,denounces
-?The medal is {bestowed} on those who have risked their lives for others.|dispelled,coerced,conceded
+?The medal is {bestowed} on those who have risked their lives for others.|dispelled,imitated,tarnished
 #give as an honor|take by force,hide from view,sell at a loss
 
 equilibrium|nm|ee-kwuh-LIB-ree-um|a state of balance, when opposite forces or feelings are equal
@@ -525,9 +525,9 @@ equilibrium|nm|ee-kwuh-LIB-ree-um|a state of balance, when opposite forces or fe
 =balance, stability, steadiness, calm, evenness
 .The scale came to rest in {equilibrium}, with neither side higher.
 .After a week of bad news, a day at the lake restored my {equilibrium}.
-?The skater wobbled and then regained {equilibrium}.|testimony,hindsight,etiquette
-?When as many people move in as move out, the town’s population is in {equilibrium}.|turmoil,solidarity,etiquette
-?The two teams pulled equally hard, and the rope stayed still, in {equilibrium}.|dissent,remorse,turmoil
+?The skater wobbled and then regained {equilibrium}.|testimony,brevity,etiquette
+?When as many people move in as move out, the town’s population is in {equilibrium}.|frugality,solidarity,etiquette
+?The two teams pulled equally hard, and the rope stayed still, in {equilibrium}.|dissent,jargon,trepidation
 ?A small nudge upset the {equilibrium} of the stack of stones, and down it came.|rhetoric,jargon,empathy
 #balance|equality,movement,exercise
 
@@ -538,10 +538,10 @@ radical|adj|RAD-ih-kul|very different from what is usual, and affecting the whol
 =extreme, sweeping, drastic, complete, fundamental, revolutionary
 .The new owner made {radical} changes, and even the name is gone.
 .In its day, a car without a horse was a {radical} idea.
-?They didn’t just repaint the diner; it was a {radical} redesign, from floor to ceiling.|marginal,superficial,tentative
-?Teaching every class outdoors was a {radical} idea, and it shocked the town.|mundane,conventional,trivial
-?A small fix won’t do. We need a {radical} change in how we use water.|negligible,marginal,superficial
-?The painter’s {radical} style broke every rule that the old masters had set.|conventional,mundane,nostalgic
+?They didn’t just repaint the diner; it was a {radical} redesign, from floor to ceiling.|marginal,imperceptible,tentative
+?Teaching every class outdoors was a {radical} idea, and it shocked the town.|modest,conventional,trivial
+?A small fix won’t do. We need a {radical} change in how we use water.|inconsequential,marginal,cursory
+?The painter’s {radical} style broke every rule that the old masters had set.|conventional,timid,nostalgic
 #extreme|broken,cheerful,careful
 
 idyllic|adj|eye-DIL-ik|perfectly peaceful, happy, and beautiful

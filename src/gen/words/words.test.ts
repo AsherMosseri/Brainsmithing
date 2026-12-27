@@ -36,6 +36,13 @@ describe('the word bank', () => {
     expect([...words, ...parts, ...sources.facts.flatMap((f) => f.entries)].filter((x) => !known.has(x))).toEqual([])
   })
 
+  // The first 393 went out before anyone counted: a few of theirs come up forty times and more.
+  it('gives no wrong choice more than twenty of the later words’ sentences, so none is learned as never right', () => {
+    const words = new Map([...allWords(), ...EXTRA].flatMap((w) => formsOf(w.word, w.pos, w.mass).map((f) => [`${f} ${w.pos}`, `${w.word}, ${w.pos}`] as const))), n = new Map<string, number>()
+    for (const w of allWords().slice(393)) for (const c of w.clozes) for (const x of c.wrong) { const k = words.get(`${x} ${w.pos}`) ?? x; n.set(k, (n.get(k) ?? 0) + 1) }
+    expect([...n].filter(([, uses]) => uses > 20)).toEqual([])
+  })
+
   it('never uses a sentence twice', () => {
     const at = new Map<string, string>(), twice: string[] = []
     const add = (s: string, who: string) => { const k = bare(s); if (at.has(k)) twice.push(`${who}, ${at.get(k)}: ${s}`); at.set(k, who) }
