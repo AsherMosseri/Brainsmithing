@@ -17,7 +17,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/ui/lessons/Door.tsx`, `src/ui/java/` | The door in the main file, and the page's own parts |
 | `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the other lesson pages (`docs/lessons.md`): standings, sittings, tries and grades, and the screens around a question |
 | `src/ui/java/CodeBox.tsx` | The box for several lines |
-| `src/gen/java/whole.ts`, `wide.ts`, `limits.ts` | Whole programs, for the Small programs page (`docs/programs.md`): what they may use beside, and how they're run and checked |
+| `src/gen/java/whole.ts`, `wide.ts`, `limits.ts`, `says.ts`, `ends.ts` | Whole programs, for the Small programs page (`docs/programs.md`): what they may use beside, how they're run and checked, and what's said about them |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
 The content, reader and page are one file of 771 KB (214 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
@@ -103,7 +103,7 @@ write: [
 
 `scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 4,638 of them at 603 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
 
-The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences. With whole programs, one run put 20,676 through both, 570 of them whole and 7,500 with a slip: 0 differences.
+The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences. With whole programs, one run put 20,775 through both, 666 of them whole and 7,500 with a slip: 0 differences.
 
 ### What the reader doesn't know
 
@@ -115,14 +115,16 @@ Of what came with units 17 to 24 it knows `HashMap`, `HashSet`, `Map`, `Set`, `C
 
 The Small programs page (`docs/programs.md`) reads with the same reader, told to read wide: `read(src, robot, true)`. Then it knows more. A lesson still doesn't, so every answer there is judged as it was.
 
-- **Text:** `StringBuilder`; `split`, `replaceAll`, `replaceFirst` and `matches` with the patterns Java and the browser read alike; `compareToIgnoreCase`; `String.join`; `new String` from chars.
+- **Text:** `StringBuilder`; `split`, `replaceAll`, `replaceFirst` and `matches` with the patterns Java and the browser read alike: signs, sets, `.`, groups, `|`, `{2,3}`, `\\d` and its like, `\\p{Punct}` and its like, and for `matches` also `^`, `$`, `(?=` and `(?!`; `compareToIgnoreCase`; `String.join`; `new String` from chars. `Locale.US`, `ENGLISH`, `ROOT` and `UK` in `printf`, `String.format` and the two that change capitals.
 - **Numbers and letters:** `Integer.parseInt` in a base, `toBinaryString`, `toHexString`, `toOctalString`, `bitCount`, `signum`; `isWhitespace` and `isAlphabetic`.
-- **Collections:** `entrySet` and `Map.Entry`, `forEach`, `merge` and `putAll` on a map; `swap`, `frequency`, and `shuffle` with a `Random`.
+- **Collections:** `entrySet` and `Map.Entry`, `forEach`, `merge` and `putAll` on a map; `swap`, `frequency`, `nCopies`, and `shuffle` with a `Random`; `TreeMap` by its keys' own order, with `firstKey`, `floorKey` and the others like them, for keys that are text, numbers or enums; `clone()` on an array.
+- **Method references,** wherever a lambda can go: `Task::getDay`, `Main::show`, `this::show`, `System.out::println`, `ArrayList::new`, `int[]::new`. The checker finds the method as Java does, in two looks, and puts the lambda it stands for in its place.
+- **Whole names** of classes in `java.util`, `java.util.function` and `java.lang`, which need no import: `java.util.List`.
 - **`Random`, only with a number to start from.** It's Java's own arithmetic, so the numbers are the very same. Without one it couldn't be checked, and the page says so. `Math.random` the same.
 - **Enums that carry something:** a constructor, fields, and arguments after each name.
 - **`import` and `package` as real Java wants them.** A lesson leaves imports out. Here a list with no import is an error with its line, as it is for `javac`.
 
-It still doesn't know `Scanner` (there's nothing to type into), method references, classes with type parameters of their own, classes without a name, errors of your own, `byte` and `short`, labels, `...` parameters, `TreeMap`, `LinkedList`, `ArrayDeque`, iterators, streams, `subList`, `computeIfAbsent`, `System.exit`, `System.err`, clocks, or `%x` in a format. Each is said to be the app's lack, on its line. What came after Java 8 (`repeat`, `isBlank`, records, text between `"""`) is said to be that.
+It still doesn't know `Scanner` (there's nothing to type into), streams, classes with type parameters of their own, classes without a name, errors of your own, `byte` and `short`, labels, `...` parameters, `TreeSet`, `LinkedList`, `ArrayDeque`, iterators, streams, `subList`, `computeIfAbsent`, `System.exit`, `System.err`, clocks, or `%x` in a format. Each is said to be the app's lack, on its line, with what does the same (`says.ts`): `subList` would have to change with its list, so a loop takes its place. What came after Java 8 (`repeat`, `List.of`, `addFirst` on a list, `var`, a `switch` that gives a value, records, text between `"""`) is said to be that, and what to use.
 
 `run` takes limits: steps, printed lines, and a time to be done by, which it looks at every few thousand steps.
 

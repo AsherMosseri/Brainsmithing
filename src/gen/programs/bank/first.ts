@@ -388,7 +388,7 @@ double rate = 7;` },
     {
       title: 'One line',
       add: 'Write `line(name, price)`. It gives back text: the name in 10 places, lined up left, then the price in 8 places, lined up right, with two decimals.',
-      like: ['A number after the % is how wide it is. With a minus in front, it stands on the left.', J`String row = String.format("%-6s|%5.1f", "wheel", 9.62);
+      like: ['A number after the % is how wide it is. With a minus in front, it’s lined up left.', J`String row = String.format("%-6s|%5.1f", "wheel", 9.62);
 System.out.println(row);`],
       idea: '`String.format` makes the text and gives it back, and prints nothing. It needs a code for the name and one for the price.',
       trace: ['The name is "Tape": 4 letters, then 6 spaces to fill 10 places.', 'The price is 4.25: 4 signs, so 4 spaces go before it.'],
