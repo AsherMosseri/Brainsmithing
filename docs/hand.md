@@ -23,7 +23,7 @@ Letters to watch, trace and write, at `/hand`, on the Lessons page right after O
 | `src/ui/hand/layer.ts` | The ink on its canvas |
 | `scripts/hand-sheet.ts` | Draws letters to a PNG, to look at |
 
-It's a file of its own, 84 KB (27 compressed) with 4 KB of styles, fetched when the page first opens and kept for offline use. The main file grew by 0.5 KB.
+It's a file of its own, 87 KB (27 compressed) with 4 KB of styles, fetched when the page first opens and kept for offline use. The main file grew by 0.5 KB.
 
 ## How to change a letter
 
