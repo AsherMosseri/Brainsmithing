@@ -46,8 +46,11 @@
 .hw-says .try { padding-left: 12px; border-left: 3px solid var(--ochre); }
 .hw-says + .lead { margin-top: 8px; }
 .hw-again { margin-top: 4px; }
+.hw-ways { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; }
+.hw-ways button { text-align: left; }
 
-/* The page. */
+/* The page. With very large text on a small phone its name is still one word, on one line. */
+.hw .page-title { font-size: min(1.85rem, 16vw); }
 .hw-phone { display: none; }
 @media (max-width: 699px) and (pointer: coarse) { .hw-phone { display: block; } }
 /* For whoever goes by the keyboard. A screen reader has the same words on every paper. */

@@ -38,7 +38,7 @@ export function ModelText({ text, hand, size }: { text: string; hand: Hand; size
 
 export function Copying({ sheet, hand, pad, prefs, after, onDone, onNext, onOut }: { sheet: Sheet; hand: Hand; pad: InkPad; prefs: PenPrefs; after: Sheet; onDone: () => void; onNext: () => void; onOut: () => void }) {
   const [looked, setLooked] = useState<Over | null>(null), told = useRef(false)
-  const look = () => { setLooked(lookOver(pad.strokes, hand)); if (!told.current) { told.current = true; onDone() } }
+  const look = () => { setLooked(lookOver(pad.strokes, hand, sheet.text)); if (!told.current) { told.current = true; onDone() } }
   return <CopyingView sheet={sheet} hand={hand} pad={pad} prefs={prefs} looked={looked} after={after} onLook={look} onAgain={() => { pad.fresh(); setLooked(null) }} onNext={onNext} onOut={onOut} />
 }
 export function CopyingView({ sheet, hand, pad, prefs, looked, after, onLook, onAgain, onNext, onOut }: {
@@ -53,7 +53,7 @@ export function CopyingView({ sheet, hand, pad, prefs, looked, after, onLook, on
       <SessHead label="Handwriting" out="Back" onPause={onOut} />
       <div className="item">
         <Ask on={sheet.id}>{pair ? `Join ${sheet.text[0]} and ${sheet.text[1]}` : 'Copy it'}</Ask>
-        {sheet.tip && <p className="lead">{sheet.tip}</p>}
+        {sheet.tip && <p className="lead">{sheet.tip}{pair && ' Write the pair twice, as the model does.'}</p>}
         <ModelText text={pair ? `${sheet.text} ${sheet.text}` : sheet.text} hand={hand} size={prefs.size} />
         <Sheets pad={pad} prefs={prefs} start={pair ? 1 : 2} name={`Paper to write “${sheet.text}” on`} still={looked !== null} at={looked?.at ?? null} />
         {!looked && <Tools pad={pad} pen={prefs.pen} finger={prefs.finger} onFinger={prefs.onFinger} />}
@@ -124,7 +124,7 @@ export function FastView({ sheet, at, pad, prefs, neat, quick, long, onUnits, on
         )}
         {at.k === 'both' && neat && quick && (
           <>
-            <p className="lead">Look at them side by side. Which one would you hand to a friend, and what slipped in the other?</p>
+            <p className="lead">Look at them side by side. Which do you like better?</p>
             <div className="hw-both">{([['Neat', neat], ['Fast', quick]] as const).map(([name, c]) => <Copied key={name} name={name} c={c} />)}</div>
           </>
         )}

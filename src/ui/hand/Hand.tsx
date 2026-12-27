@@ -92,9 +92,9 @@ export function Page({ prefs, ink, up, onSet, onLetter, onSheet, onFast }: { pre
         {HANDS.map(([v, name]) => <button key={v} type="button" role="radio" aria-checked={prefs.hand === v} onClick={() => onSet({ hand: v })}>{name}</button>)}
       </div>
       <section className="section" aria-labelledby="hw-next">
-        <h2 id="hw-next">Here’s one</h2>
+        <h2 id="hw-next">Start with this {/[0-9]/.test(up.ch) ? 'numeral' : 'letter'}</h2>
         <div className="hw-up"><Picture shape={shape} name={`The ${/[0-9]/.test(up.ch) ? 'numeral' : 'letter'} ${nameOf(up)}`} /></div>
-        <div className="jv-go"><button type="button" className="primary" aria-disabled={off} onClick={press(() => onLetter(up))}>Open it</button></div>
+        <div className="jv-go"><button type="button" className="primary" aria-disabled={off} onClick={press(() => onLetter(up))}>Write it</button></div>
       </section>
       <section className="section jv-units" aria-labelledby="hw-all">
         <h2 id="hw-all">Or pick your own</h2>
@@ -164,7 +164,7 @@ function Kept({ store }: { store: InkStore }) {
       )}
       {ids.size > 0 && (sure ? (
         <div className="sure" role="group" aria-label="Delete all your writing?">
-          <p ref={ask} tabIndex={-1}><b>Delete all your writing?</b> It goes for good, and the app has no other copy. Which letters you’ve done stays.</p>
+          <p ref={ask} tabIndex={-1}><b>Delete all your writing?</b> It goes for good, and the app has no other copy. The list of letters you’ve done stays.</p>
           <div className="fb-actions">
             <button type="button" className="secondary" onClick={() => void clear()}>Delete it all</button>
             <button type="button" className="quiet" onClick={() => setSure(false)}>Keep it</button>

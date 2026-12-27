@@ -2,8 +2,8 @@
 
 Letters to watch, trace and write, at `/hand`, on the Lessons page right after Out loud. There are two hands: print, unjoined and quick, and cursive, slanted, looped and joined, the kind most US schools teach. Nothing is scored, due or compared with anyone. It isn't part of a session, and it closes in the evening when lessons do.
 
-- **Letters:** 26 small and 26 capital in each hand, and ten numerals. Watch it drawn, trace it, copy it beside the model, write it with the model gone, and see yours over the model. Any step can be passed over.
-- **Joins, words and sentences,** in cursive: 24 pairs where the line between is the hard part, 20 words and 8 sentences of our own.
+- **Letters:** 26 small and 26 capital in each hand, and ten numerals. Watch it drawn, trace it, copy it beside the model, write it with the model gone, and see yours over the model. Any step can be passed over, and from any of them there's a way back to watching it, and on again to the same step.
+- **Joins, words and sentences,** in cursive: 24 pairs where the line between is the hard part, each written twice, 20 words and 8 sentences of our own.
 - **Neat, then fast:** the same lines copied twice, about a minute each, then both side by side. It says about how many letters a minute each was, and nothing about which is better.
 
 ## The files
@@ -20,6 +20,7 @@ Letters to watch, trace and write, at `/hand`, on the Lessons page right after O
 | `src/app/ink.ts` | Who draws, what a stroke holds, undo, and how ink looks |
 | `src/sync/ink.ts` | What's kept on this device |
 | `src/ui/hand/` | The page, the paper, a letter, a sheet, and the words |
+| `src/ui/hand/layer.ts` | The ink on its canvas |
 | `scripts/hand-sheet.ts` | Draws letters to a PNG, to look at |
 
 It's a file of its own, 84 KB (27 compressed) with 4 KB of styles, fetched when the page first opens and kept for offline use. The main file grew by 0.5 KB.
@@ -43,10 +44,12 @@ The strokes are our own: no font, and nothing traced from one. Each is a line of
 
 1. Change it in `print.ts` or `cursive.ts`. It's drawn upright there; `write.ts` leans it (5 degrees for print, 19 for cursive).
 2. Look at it, alone and in words, small and big: `node scripts/hand-sheet.ts cursive /tmp/a.png 0.8 "a" "banana rain oar"`. `--guide` adds the numbers and arrows. It needs ImageMagick.
-3. Run the tests in `src/gen/hand` and `src/subjects/hand`. They hold every letter inside its lines, smooth but for its corners, and passing its own judge.
-4. If the way it's made has changed, change its steps too. They're what a screen reader has.
+3. Run the tests in `src/gen/hand`, `src/subjects/hand` and `src/ui/hand`. They hold every letter inside its lines, smooth but for its corners, and passing its own judge, and no sentence against its steps.
+4. If the way it's made has changed, change its steps too. They're what a screen reader has, and what's said of a letter goes by them: "Go left first" is said only where they say "left" and "around".
 
 A cursive small letter leaves out the lines that lead in and out. It says how it's come to (`in`) and how it's left (`out`), and a table in `write.ts` says how far apart two stand. `b`, `o`, `v` and `w` are left high, and have a `dip` for an `e` that follows.
+
+After a capital, a tall letter moves along until nothing above the middle line touches (`room` in `write.ts`). A stop or a comma stands clear of the last letter's tail as it leans.
 
 **Never rename an id** (`hand.c.a`) once it's been live: it's in people's logs.
 
@@ -60,12 +63,14 @@ One thing that's right, then at most one to try, in a short sentence, with a rin
 | An oval left open, an `e` with no room in its eye | How far off it is, in any number |
 | A cross or a dot that isn't there | That a letter is wrong because it's made another way |
 | A stem made after what hangs on it | Which letter it thinks yours is |
-| Off the line, much too small or too tall, leaning back | Anything, when it can't match the two: it shows both |
+| Off the line, much too small or too tall, leaning back or, in cursive, too far | Anything, when it can't match the two: it shows both |
 | A letter that faces the other way | |
 
 - **It's generous.** 15% bigger or smaller, a little lean, a shaky line and a small gap all pass, and so do three made-up clumsy hands, for every letter. A cross may come first and from either side. A `k` in one line or two, a `1` with a flag, a `7` with a bar are all fine.
+- **What it says fits the letter.** Which line it reaches, whether it has a tail and where a stroke starts are read off the model (`words.ts`). `says.test.ts` writes every letter turned over, leaned both ways, too high, too low, too tall, too short and backward, and no sentence may go against its steps or its lines.
+- **Backward** is told by going along your line and the model's together, from start to end, so an `n` begun at its end is seen, though most of an `n` goes over itself.
 - **With several on the paper,** it looks at the last one.
-- **For words and sentences** it looks only at the line, the size and, in cursive, the lean. It says nothing of a word with too few turns to go by.
+- **For words and sentences** it looks only at the line, the size and, in cursive, the lean. It says nothing of a word with too few turns to go by. A pair is written twice so that there are enough, on one row or on two.
 - **A fast copy isn't judged.** Letters a minute goes by the word you say you ended on, and by the time from the first stroke to the last.
 
 ## The pen
@@ -75,6 +80,7 @@ One thing that's right, then at most one to try, in a short sentence, with a rin
 - **Every point the browser has is used** (coalesced events). In Safari those can lack a pointer's id, so the event they came in is what's looked up. None that's only predicted is drawn or kept.
 - **A line that's cut off** by a call or a gesture stays as far as it got, if a pen or a mouse drew it. A finger's goes, since it was likely a palm or a pinch.
 - **The middle line is 5.5 mm up on an iPad,** or 8.8 or 4 mm if you pick Big or Small under Your paper. A phone starts on Big.
+- **A line is laid on the canvas once.** Finished lines are kept on a canvas out of sight, and what shows is a copy with the live one on top. Laid twice, a line's edges are darker, and it would look thinner after an Undo.
 - **A narrower window makes the writing smaller,** and it comes back when there's room.
 
 **With no pointer** each letter can still be looked at and its steps read, and the page says so in a line. The drawing itself can't be done from a keyboard.
@@ -90,9 +96,10 @@ One thing that's right, then at most one to try, in a short sentence, with a rin
 
 ## What only a real device can show
 
-Nobody has written with this on a real iPad, and its browser tests were written without being run. Try these with a Pencil, in Safari and from the Home Screen:
+Nobody has written with this on a real iPad. Try these with a Pencil, in Safari and from the Home Screen:
 
 - Whether ink keeps up with the tip, and whether fast curves are round. That says if the coalesced points really come.
+- Whether the ink changes at all as the pen lifts, when the line is laid afresh. It should only sharpen a little at its edges.
 - Resting a hand on the glass before the pen, with it and after it. Nothing should be drawn, and no line should break.
 - That nothing scrolls, zooms, selects, or opens the magnifier or Scribble on the paper, and that a finger beside it scrolls the page.
 - Double tapping the paper with a finger, and double tapping the Pencil's side.

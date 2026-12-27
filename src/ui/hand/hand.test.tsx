@@ -15,7 +15,7 @@ import { COPIES, LETTERS, PAIRS, SENTENCES, SETS, SHEETS, ways, WORDS, type Lett
 import { trail } from '../../gen/hand/curve.ts'
 import { write } from '../../gen/hand/write.ts'
 import { doneEvent, nextLetter } from '../../subjects/hand/catalog.ts'
-import { L, model, written } from '../../subjects/hand/hands.ts'
+import { CLUMSY, L, model, written } from '../../subjects/hand/hands.ts'
 import type { Good, Try } from '../../subjects/hand/judge.ts'
 import type { LineGood, LineTry } from '../../subjects/hand/line.ts'
 import { GRAPH } from '../../subjects/graph.ts'
@@ -69,8 +69,8 @@ const PREFS: Prefs = { hand: 'print', size: 'big', pen: false, finger: false, to
 const dabs = (lines: { x: number; y: number }[][], dx = 0): Dab[][] => lines.map((l) => l.map((p) => [p.x + dx, p.y, 0.5]))
 const padOf = (lines: Dab[][] = []) => new InkPad({ strokes: lines })
 const page = (x: Partial<Prefs> = {}, s: InkStore | null = ink) => draw(<Page prefs={{ ...PREFS, ...x }} ink={s} up={nextLetter(store.derived, x.hand ?? 'print')} onSet={nothing} onLetter={nothing} onSheet={nothing} onFast={nothing} />)
-const practice = (letter: Letter, stage: Stage, x: { looked?: Looked | null; pad?: InkPad; pen?: Partial<PenPrefs>; plenty?: boolean; last?: Parameters<typeof PracticeView>[0]['last'] } = {}) =>
-  draw(<PracticeView letter={letter} stage={stage} looked={x.looked ?? null} wide={null} pad={x.pad ?? padOf()} prefs={{ ...PEN, ...x.pen }} last={x.last ?? null} after={afterLetter(letter)} plenty={x.plenty ?? false} onWide={nothing} onStage={nothing} onLook={nothing} onNext={nothing} onOut={nothing} onForget={nothing} />)
+const practice = (letter: Letter, stage: Stage, x: { looked?: Looked | null; pad?: InkPad; pen?: Partial<PenPrefs>; plenty?: boolean; last?: Parameters<typeof PracticeView>[0]['last']; from?: Stage | null } = {}) =>
+  draw(<PracticeView letter={letter} stage={stage} from={x.from} looked={x.looked ?? null} wide={null} pad={x.pad ?? padOf()} prefs={{ ...PEN, ...x.pen }} last={x.last ?? null} after={afterLetter(letter)} plenty={x.plenty ?? false} onWide={nothing} onStage={nothing} onLook={nothing} onNext={nothing} onOut={nothing} onForget={nothing} />)
 
 describe('the page', () => {
   it('has one letter to open, every other under its fold, and one line on where writing goes', () => {
@@ -79,12 +79,12 @@ describe('the page', () => {
       sound(html, hand)
       expect([...html.matchAll(/<details class="jv-unit">/g)]).toHaveLength(mine.length + (hand === 'cursive' ? 3 : 0))
       for (const s of mine) { expect(text).toContain(s.title); for (const g of s.groups) { expect(text).toContain(g.title); for (const l of g.of) expect(button(html, `${/[0-9]/.test(l.ch) ? l.ch : l.ch === l.ch.toLowerCase() ? `lowercase ${l.ch}, ${hand}` : `capital ${l.ch}, ${hand}`}`), l.id).toBeDefined() } }
-      expect(text).toContain(PRIVATE); expect(button(html, 'Open it')).toMatch(/class="primary"/); expect(button(html, 'Copy some lines')).toBeDefined()
+      expect(text).toContain(PRIVATE); expect(button(html, 'Write it')).toMatch(/class="primary"/); expect(button(html, 'Copy some lines')).toBeDefined()
       expect(text.replace('Nothing is scored', '')).not.toMatch(CALM)
     }
     const text = plain(page({ hand: 'cursive' }))
     for (const s of [...PAIRS, ...WORDS, ...SENTENCES]) expect(text).toContain(s.text)
-    expect(plain(page())).not.toContain('Joins')
+    expect(plain(page())).not.toContain('Joins'); expect(plain(page())).toContain('Start with this letter')
   })
   it('says once that a tablet is nicer, and what can be done without a pointer', () => {
     expect(plain(page())).toContain(TABLET); expect(plain(page({ told: true }))).not.toContain(TABLET)
@@ -143,6 +143,11 @@ describe('a letter', () => {
       expect(spoken(html)).toEqual([]); expect(html).not.toContain('Draw with a finger'); expect(plain(html)).not.toMatch(CALM)
       expect(button(html, 'Go right to writing it from memory') !== undefined).toBe(stage !== 'alone')
     }
+  })
+  it('from every step there’s a way back to watching it, and on again to where they were', () => {
+    const pad = padOf(dabs(model('p.a'))), looked = lookAt(pad, L('p.a'))
+    for (const stage of ['trace', 'copy', 'alone'] as const) { expect(button(practice(L('p.a'), stage), 'Watch it again'), stage).toBeDefined(); expect(button(practice(L('p.a'), stage, { looked, pad }), 'Watch it again'), stage).toBeDefined() }
+    for (const [from, to] of [[null, 'Trace it'], ['trace', 'Trace it'], ['copy', 'Copy it'], ['alone', 'Write it from memory']] as const) { const html = practice(L('p.a'), 'watch', { from }); expect(button(html, to), String(from)).toMatch(/class="primary"/); expect(button(html, 'Watch it again')).toBeUndefined() }
   })
   it('there’s nothing to look at until something is written', () => {
     expect(button(practice(L('p.a'), 'copy'), 'Write it first')).toContain('aria-disabled="true"')
@@ -210,7 +215,19 @@ describe('joins, words and sentences', () => {
       sound(html, s.id); if (s.tip) expect(plain(html)).toContain(s.tip)
       expect(html).toMatch(/aria-label="The model: /); expect(button(html, 'Write it first')).toContain('aria-disabled="true"'); expect(plain(html), s.id).not.toMatch(CALM)
     }
-    expect(copying(PAIRS[0])).toMatch(/<h1[^>]*>Join b and r</)
+    expect(copying(PAIRS[0])).toMatch(/<h1[^>]*>Join b and r</); expect(plain(copying(PAIRS[0]))).toContain('Write the pair twice, as the model does.'); expect(plain(copying(WORDS[0]))).not.toContain('twice')
+  })
+  it('every pair written twice gets an answer, on one row or on two, and written small a tt hears nothing of the middle line', () => {
+    const ink = (text: string) => write(text, 'cursive').strokes.map((s) => trail(s.of, 5)), row = (text: string, r: number) => dabs(ink(text).map((s) => s.map((p) => ({ x: p.x, y: p.y + baseOf(r) }))))
+    for (const p of PAIRS) {
+      expect(lookOver(row(`${p.text} ${p.text}`, 0), 'cursive', p.text), p.text).toEqual({ says: ['It stays on the line.'], at: null })
+      expect(lookOver([...row(p.text, 0), ...row(p.text, 1)], 'cursive', p.text).says, `${p.text} on two rows`).toEqual(['It stays on the line.'])
+      for (const h of CLUMSY) expect(lookOver(dabs(written(ink(`${p.text} ${p.text}`), { ...h, seed: `${h.seed} ${p.text}` })), 'cursive', p.text), `${p.text} ${h.seed}`).toMatchObject({ at: null })
+    }
+    for (const size of [0.8, 0.88, 0.95]) expect(lookOver(dabs(written(ink('tt tt'), { size })), 'cursive', 'tt').says.join(' ')).not.toContain('small letters')
+    // The ring is on the row, and where on it, that the sentence speaks of.
+    const high = lookOver([...row('br', 0), ...row('br', 1)].map((s) => s.map(([x, y, p]): Dab => [x, y + 34, p])), 'cursive', 'br')
+    expect(high.says.at(-1)).toBe('Bring it down to the base line. Yours sits a little above.'); expect(high.at!.y).toBeGreaterThan(0); expect(high.at!.y).toBeLessThan(60); expect(high.at!.x).toBeLessThan(write('br', 'cursive').width)
   })
   it('looked at: what it says, again, and the next', () => {
     const html = copying(WORDS[0], { looked: { says: ['It stays on the line.'], at: null }, pad: padOf(dabs(model('p.a'))) })
@@ -240,7 +257,7 @@ describe('neat, then fast', () => {
   it('both beside each other, each with its plain fact, and nothing that compares them', () => {
     const html = fast({ k: 'both' }), text = plain(html)
     sound(html, 'both'); expect(text).toMatch(/Neat About 58 letters a minute\./); expect(text).toMatch(/Fast About 87 letters a minute\./)
-    expect(text).not.toMatch(/faster than|slower|more than|improve|target|goal|\+\d/i); expect(text).not.toMatch(CALM); expect(button(html, 'Done')).toMatch(/class="primary"/)
+    expect(text).toContain('Which do you like better?'); expect(text).not.toMatch(/faster than|slower|more than|improve|target|goal|slipped|\+\d/i); expect(text).not.toMatch(CALM); expect(button(html, 'Done')).toMatch(/class="primary"/)
   })
   it('counts letters, and how many a minute', () => {
     expect(letterCount('My bike, 2 of them.')).toBe(13); expect(pace(60, 60_000)).toBe(60); expect(pace(30, 30_000)).toBe(60); expect(paceSays(1, 60_000)).toBe('About 1 letter a minute'); expect(Number.isFinite(pace(5, 0))).toBe(true)
@@ -248,10 +265,10 @@ describe('neat, then fast', () => {
 })
 
 describe('what it says', () => {
-  const TRIES: Try[] = ['cross', 'dot', 'flipped', 'way', 'stem', 'order', 'open', 'eye', 'floats', 'sinks', 'small', 'tall', 'lean'], GOODS: Good[] = ['closed', 'way', 'line', 'height', 'lean', 'dot']
+  const TRIES: Try[] = ['cross', 'dot', 'flipped', 'way', 'stem', 'order', 'open', 'eye', 'floats', 'sinks', 'small', 'tall', 'lean', 'over'], GOODS: Good[] = ['closed', 'way', 'line', 'height', 'lean', 'dot']
   it('is a short sentence or two for every letter, kind, and never a number', () => {
-    for (const l of LETTERS) for (const what of TRIES) { const s = trySays(what, l); expect(s, `${l.id} ${what}`).toMatch(/^[A-Z].*\.$/); expect(s.length, s).toBeLessThan(75); expect(s.replace(/where the 1 is/, '')).not.toMatch(/\d/); expect(s).not.toMatch(CALM) }
-    for (const g of GOODS) { expect(goodSays(g)).toMatch(/^[A-Z].*\.$/); expect(goodSays(g)).not.toMatch(CALM) }
+    for (const l of LETTERS) for (const what of TRIES) { const s = trySays(what, l); expect(s, `${l.id} ${what}`).toMatch(/^[A-Z].*\.$/); expect(s.length, s).toBeLessThan(75); expect(s).not.toMatch(/\d/); expect(s).not.toMatch(/arrow|where the 1/); expect(s).not.toMatch(CALM) }
+    for (const g of GOODS) for (const l of [undefined, L('p.a'), L('p.B')]) { expect(goodSays(g, l)).toMatch(/^[A-Z].*\.$/); expect(goodSays(g, l)).not.toMatch(CALM) }
     const at = { x: 0, y: 0 }
     for (const what of ['climbs', 'drops', 'floats', 'sinks', 'small', 'tall', 'shrinks', 'grows', 'lean'] as LineTry[]) for (const good of ['line', 'height', 'lean', null] as (LineGood | null)[]) { const s = lineSays({ good, look: { what, at } }); expect(s).toHaveLength(good ? 2 : 1); for (const x of s) { expect(x.length).toBeLessThan(75); expect(x).not.toMatch(CALM) } }
   })
