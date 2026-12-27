@@ -28,4 +28,4 @@ Where steps could change places, they're joined, or the question says what goes 
 
 ## What it leaves out
 
-Speaking out loud: recording, pace measured from a voice, and drafts read by the writing helper. Those need a microphone or a reader, and a lesson page has neither. Negotiation, pitches and sales are in Business; résumés and interviews are in Everyday skills.
+Speaking out loud, which has a page of its own beside this one: 44 things to say, with recordings that stay on the device (`docs/aloud.md`). Each has a tip that leans on one of these lessons, so a lesson's title here is also in `src/gen/aloud/kit.ts`. Pace measured from a voice and drafts read by the writing helper aren't in either. Negotiation, pitches and sales are in Business; résumés and interviews are in Everyday skills.

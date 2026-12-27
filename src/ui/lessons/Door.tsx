@@ -38,7 +38,7 @@ export function Door({ name, load }: { name: string; load: () => Promise<{ defau
 const java = () => import('../java/Java.tsx'), spanish = () => import('../spanish/Spanish.tsx'), lessons = () => import('./List.tsx')
 const money = () => import('../money/Money.tsx'), thinking = () => import('../thinking/Thinking.tsx'), computers = () => import('../computers/Computers.tsx')
 const biology = () => import('../biology/Biology.tsx'), chemistry = () => import('../chemistry/Chemistry.tsx'), physics = () => import('../physics/Physics.tsx')
-const business = () => import('../business/Business.tsx'), skills = () => import('../skills/Skills.tsx'), speaking = () => import('../speaking/Speaking.tsx')
+const business = () => import('../business/Business.tsx'), skills = () => import('../skills/Skills.tsx'), speaking = () => import('../speaking/Speaking.tsx'), aloud = () => import('../aloud/Aloud.tsx')
 const geography = () => import('../geography/Geography.tsx'), history = () => import('../history/History.tsx'), engineering = () => import('../engineering/Engineering.tsx')
 const sat = () => import('../sat/Sat.tsx'), italian = () => import('../italian/Italian.tsx'), lectura = () => import('../lectura/Lectura.tsx')
 const spanishEar = () => import('../listening/SpanishEar.tsx'), italianEar = () => import('../listening/ItalianEar.tsx')
@@ -55,6 +55,8 @@ export const PhysicsScreen = () => <Door name="Physics" load={physics} />
 export const BusinessScreen = () => <Door name="Business" load={business} />
 export const SkillsScreen = () => <Door name="Everyday skills" load={skills} />
 export const SpeakingScreen = () => <Door name="Speaking and people" load={speaking} />
+/** Not a lesson: tasks to say, beside Speaking and people. */
+export const AloudScreen = () => <Door name="Out loud" load={aloud} />
 export const GeographyScreen = () => <Door name="Geography" load={geography} />
 export const HistoryScreen = () => <Door name="History" load={history} />
 export const EarthScreen = () => <Door name="Earth and space" load={earth} />

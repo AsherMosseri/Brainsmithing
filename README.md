@@ -8,7 +8,8 @@ fact. Java, from a first line to whole methods and robot code, Spanish, reading 
 Spanish, Italian, both languages by ear, how computers work, money, business, everyday skills, speaking and
 people, clear thinking, geography, maps and flags, history, biology, chemistry,
 physics, earth and space, engineering and the SAT each have a page of lessons, opened from Today and
-never part of the daily session.
+never part of the daily session. Beside them are things to say out loud, recorded on the
+device if you like and never sent anywhere.
 
 - Vite + React + TypeScript, installable as a web app
 - Firebase (Google sign-in, Firestore) for sync across devices
