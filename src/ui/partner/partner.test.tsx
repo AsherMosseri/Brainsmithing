@@ -141,7 +141,7 @@ describe('on the Coach page', () => {
     sound(html, 'after, one', 0)
     expect(summary(html)).toBe('After the match 1 match')
     expect(plain(html)).toContain('Plan: Three tips'); expect(plain(html)).not.toContain('Why: ')
-    expect(html).toContain('aria-label="Copy the match from Jan 5, 2030 to the evidence log"')
+    expect(html).toContain('aria-label="Copy to the evidence log: the match from Jan 5, 2030"')
   })
   it('the evidence log starts empty when nothing’s been handed to it', () => {
     const html = draw(<EvidenceLog />)

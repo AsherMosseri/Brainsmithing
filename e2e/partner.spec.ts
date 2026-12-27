@@ -171,7 +171,7 @@ test('after the match: one answer is enough, it’s there after a reload, and co
   await expect(after).toContainText('1 match')
   // The evidence log is still folded: copying opens it.
   await after.locator('summary').click()
-  await after.getByRole('button', { name: /^Copy the match from Jan 8, 2030/ }).click()
+  await after.getByRole('button', { name: /^Copy to the evidence log: the match from Jan 8, 2030/ }).click()
   await expect(log.getByLabel('What happened')).toBeFocused()
   await expect(log.getByLabel('What happened')).toHaveValue('Plan: Three tips and a park. What happened: Two tips. We ran out of time to park.')
   // Nothing is in the log until Add.

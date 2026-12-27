@@ -100,7 +100,7 @@ export function AfterMatch({ head, onPractice, onCopy }: { head?: RefObject<HTML
                 <p className="ev-meta">{dayText(x.day)}</p>
                 {QUESTIONS.map((q) => x[q.key] && <p key={q.key}><b>{q.copied}:</b> {x[q.key]}</p>)}
                 <div className="af-does">
-                  <button type="button" className="linkish" aria-label={`Copy the match from ${dayText(x.day)} to the evidence log`} onClick={() => onCopy(x.day, forEvidence(x))}>Copy to the evidence log</button>
+                  <button type="button" className="linkish" aria-label={`Copy to the evidence log: the match from ${dayText(x.day)}`} onClick={() => onCopy(x.day, forEvidence(x))}>Copy to the evidence log</button>
                   <button type="button" className="linkish" aria-label={`Delete the match from ${dayText(x.day)}`} onClick={() => void deletes(() => remove(x))}>Delete</button>
                 </div>
               </li>
