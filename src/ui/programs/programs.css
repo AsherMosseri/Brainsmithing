@@ -1,0 +1,48 @@
+/* Small programs. What's shared with the lesson pages is in lessons.css and
+   java.css; this is the editor, what a program printed, and what its checks
+   found. Colors come from field-notes.css. */
+
+.pg-page { --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+.pg .item > .lead { margin-top: 12px; }
+.pg-shows { margin-top: 24px; }
+.pg-steps { margin-top: 16px; text-wrap: pretty; }
+.pg-kept { margin-top: 28px; }
+
+/* ---------- the editor ---------- */
+.pg-editor { margin-top: 16px; }
+.pg-box { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 1px solid var(--mute); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.pg-box:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* The numbers and the lines have to be as tall as each other, so they share this. 16px or more: a phone zooms in on less. */
+.pg-nums, .pg-text { font-family: var(--mono); font-size: max(16px, .89rem); line-height: 1.5; padding-top: 10px; padding-bottom: 10px; }
+.pg-nums { display: grid; align-content: start; min-width: 2.4em; padding-left: 6px; padding-right: 6px; border-right: 1px solid var(--line); color: var(--mute); text-align: right; user-select: none; -webkit-user-select: none; }
+.pg-nums .bad { color: var(--ochre); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 3px; }
+.pg-text { display: block; width: 100%; min-height: 44px; margin: 0; padding-left: 8px; padding-right: 8px; border: 0; border-radius: 0; background: none; color: inherit; resize: none; white-space: pre; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; tab-size: 2; }
+.pg-text:focus { outline: none; }
+.pg-tab { margin-top: 6px; color: var(--mute); font-size: .92rem; }
+/* On a screen with no keyboard it's only in the way. It still describes the box. */
+@media not ((hover: hover) and (pointer: fine)) { .pg-tab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+/* ---------- what to do ---------- */
+.pg .explain-text { margin-top: 10px; }
+.pg-want { margin-top: 10px; }
+.pg-says { margin-top: 4px; max-width: 34em; text-wrap: pretty; }
+.pg details > summary { min-height: 44px; padding: 10px 0; color: var(--mute); cursor: pointer; }
+.pg-like { margin-top: 8px; }
+.pg-name { border-bottom: 0; padding-bottom: 0; }
+.pg-name input { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); max-width: 24em; }
+.pg-around { margin-top: 12px; border-top: 1px solid var(--line); }
+
+/* ---------- what came of it ---------- */
+.pg-said { margin-top: 18px; }
+.pg-out { margin: 4px 0 0; padding: 10px 12px; max-height: 24em; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-family: var(--mono); font-size: max(16px, .89rem); line-height: 1.5; white-space: pre; overflow: auto; }
+.pg-told { margin-top: 6px; max-width: 36em; overflow-wrap: anywhere; text-wrap: pretty; }
+.pg-checks { margin-top: 6px; }
+.pg-checks > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 0 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.pg-checks p { overflow-wrap: anywhere; }
+.pg-ok { padding-top: 3px; color: var(--right); }
+.pg-off { padding-top: 3px; color: var(--wrong); }
+.pg-failed dt { color: var(--mute); font-size: .92rem; }
+.pg-failed dt:not(:first-child) { margin-top: 8px; }
+.pg-failed dd { overflow-wrap: anywhere; }
+.pg-ran .pg-out { font-size: 16px; }
+@media (min-width: 900px) { .session.pg { max-width: 860px; } }

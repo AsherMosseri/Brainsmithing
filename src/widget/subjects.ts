@@ -9,6 +9,7 @@ import { SAY_TASKS } from '../gen/aloud/bank.ts'
 import { ENGLISH_SKILLS } from '../gen/english/map.ts'
 import { MATH_SKILLS } from '../gen/math/map.ts'
 import { TECHNIQUES } from '../gen/mental/index.ts'
+import { PROGRAMS } from '../gen/programs/bank.ts'
 import { allPassages } from '../gen/reading/reading.ts'
 import { allRiddles } from '../gen/riddles/riddles.ts'
 import { allFamilies } from '../gen/spelling/spelling.ts'
@@ -33,6 +34,7 @@ export const subjectLines = (): SubjectLine[] => [
   { name: 'Reading', count: allPassages().length, unit: 'passages', line: 'Short passages, longer reads, and questions on them.', screen: 'home' },
   { name: 'Writing', count: allTasks().length, unit: 'tasks', line: 'From one good sentence to about a page.', screen: 'home' },
   { name: 'Out loud', count: SAY_TASKS.length, unit: 'tasks', line: 'Something to say, and to hear back if you like.', screen: 'aloud' },
+  { name: 'Small programs', count: PROGRAMS.length, unit: 'programs', line: 'Whole Java programs to write, run and make yours.', screen: 'programs' },
   { name: 'Spelling', count: allFamilies().reduce((n, f) => n + f.words.length, 0), unit: 'words', line: 'Patterns that trip people up, spelled by ear.', screen: 'home' },
   { name: 'Trivia', count: allFacts().length, unit: 'facts', line: 'A fact to guess at, and why it’s so.', screen: 'home' },
   { name: 'Riddles', count: allRiddles().length, unit: 'riddles', line: 'Five at a sitting, with a hint if you want one.', screen: 'games' },

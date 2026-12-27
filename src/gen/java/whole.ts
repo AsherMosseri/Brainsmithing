@@ -4,15 +4,12 @@
 
 import { MEANS } from './judge.ts'
 import { JavaError, lex, nearest, straighten, type Tok } from './lex.ts'
+import { LONGEST, MOST, tooLong } from './limits.ts'
 import { ELSEWHERE, EXCEPTIONS, FACES, IN_UTIL, WIDE } from './lib.ts'
 import { read } from './read.ts'
 import { run, type Limits, type Ran } from './run.ts'
 import type { Typed } from './typed.ts'
 
-/** How long a run may go on, in steps and in milliseconds, and how many lines it may print. */
-export const MOST = { steps: 200_000_000, ms: 2000, lines: 400 } as const
-/** Longer than any program here, and still read in a moment. */
-export const LONGEST = 20_000
 
 /** What Java said before the program could start, or what stopped it. `line` counts from 1; null where it isn't about one line. */
 export interface Trouble { line: number | null; say: string; /** More than this page's Java knows, and no fault of the program. */ beyond?: true }
@@ -149,7 +146,7 @@ function ended(src: string, r: Ran, ms: number): Ended {
   return { k: 'stopped', why: r.why ?? 'steps', t: { line: at, say: STOPS[r.why ?? 'steps'](ms) } }
 }
 const STOPS = {
-  time: (ms: number) => `Stopped after ${ms === 1000 ? '1 second' : `${ms / 1000} seconds`}. Is there a loop that never ends?`,
+  time: tooLong,
   steps: () => 'Stopped after 200 million steps. Is there a loop that never ends?',
   lines: () => `Stopped after a lot of printing: ${MOST.lines} lines is the most here. Is there a loop that never ends?`,
 } as const
