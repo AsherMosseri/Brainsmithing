@@ -127,3 +127,9 @@
 
 /* a line a Team Update changed */
 .check small.changed, .timing small.changed { color: var(--wrong); }
+
+/* talks with a made-up partner, and after the match */
+.talks button { align-items: center; }
+.talks small { display: block; color: var(--mute); font-size: .9rem; }
+.coach .field textarea.short { min-height: 64px; }
+.af-does { display: flex; flex-wrap: wrap; column-gap: 20px; }

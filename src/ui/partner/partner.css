@@ -1,0 +1,31 @@
+/* A talk with a made-up partner, and a made-up match to look back on. The
+   buttons are a session's own; this is what's said, and what's under it. */
+
+.pt .item > p { max-width: 34em; margin-top: 12px; text-wrap: pretty; }
+.pt-you { color: var(--mute); overflow-wrap: anywhere; }
+.pt-you b, .pt-far b { font-weight: 600; }
+.pt-they { max-width: 26em; overflow-wrap: anywhere; }
+.pt-they span { color: var(--ochre); }
+@media (max-width: 599px) { .pt-they { font-size: 1.35rem; } }
+.pt-ask { color: var(--mute); }
+.pt .pad .choices { margin-top: 8px; }
+.pt .pad > .choices:last-child { margin-bottom: max(20px, env(safe-area-inset-bottom)); }
+.pt-back { min-height: 3em; max-width: 34em; margin-top: 14px; text-wrap: pretty; }
+.pt .primary[aria-disabled='true'] { opacity: .55; }
+
+/* What was said before, folded. */
+.pt-far { max-width: 34em; margin-top: 20px; }
+.pt-far > summary { color: var(--mute); }
+.pt-far ol { list-style: none; padding: 0; display: grid; gap: 8px; }
+.pt-far p + p { margin-top: 8px; }
+
+/* How it stands. */
+.pt-list { padding-left: 1.2em; list-style: disc; display: grid; gap: 6px; max-width: 34em; text-wrap: pretty; }
+.pt-try { font-family: var(--font-read); font-size: 1.25rem; line-height: 1.35; max-width: 26em; text-wrap: balance; }
+.pt-reads { margin-top: 12px; max-width: 34em; }
+.pt-reads div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pt-reads dt { color: var(--mute); font-size: .92rem; }
+.pt-reads dd { margin: 2px 0 0; text-wrap: pretty; }
+@media (min-width: 900px) {
+  .pt .actionbar { align-self: end; }
+}

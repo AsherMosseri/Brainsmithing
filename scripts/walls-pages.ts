@@ -228,6 +228,17 @@ export async function screenPages(load: Load): Promise<Page[]> {
   const cfg = (await load('/src/subjects/ftc/team.ts')).coachSettings(settingsOf(used) ? {} : {})
   page('Coach', 'Presentation', (await ui('CoachJudging.tsx')).Presentation); page('Coach', 'Evidence log', (await ui('CoachJudging.tsx')).EvidenceLog)
   page('Coach', 'Real matches', (await ui('CoachMatches.tsx')).RealMatches, { cfg }); page('Coach', 'Mock selection', (await ui('CoachSelection.tsx')).MockSelection, { cfg })
+  const partner = await ui('partner/Partner.tsx'), { TALKS } = await load('/src/gen/partner/bank.ts'), talks = await load('/src/gen/partner/kit.ts'), { MATCHES } = await load('/src/gen/partner/matches.ts')
+  page('Coach', 'After the match', (await ui('CoachAfter.tsx')).AfterMatch, { onPractice: nothing, onCopy: nothing })
+  for (const talk of TALKS) {
+    // The first line each time, as far as it goes.
+    let walk = talks.begin()
+    page('Coach', `a talk with ${talk.name}`, partner.Meet, { talk, onStart: nothing, onOut: nothing })
+    page('Coach', `${talk.name}, the first line`, partner.TalkView, { talk, walk, lines: talks.linesAt(talk, walk), onPick: nothing, onShow: nothing, onOut: nothing })
+    while (!talks.isOver(walk)) walk = talks.say(talk, walk, talks.linesAt(talk, walk)[0])
+    page('Coach', `${talk.name}, how it stands`, partner.End, { talk, walk, onAgain: nothing, onOut: nothing })
+  }
+  for (const m of MATCHES) { page('Coach', m.title, partner.Story, { m, onStart: nothing, onOut: nothing }); page('Coach', `${m.title}, a question`, partner.QuestionView, { m, at: 1, order: ['plain', 'blame', 'vague'], picked: null, onPick: nothing, onNext: nothing, onOut: nothing }) }
   page('Reading', 'A longer read', (await ui('Longer.tsx')).LongerScreen); page('Writing', 'Write something', (await ui('WriteSomething.tsx')).WriteScreen)
 
   const games = await ui('play/Games.tsx'), { GAMES, PUZZLES, WORDY } = await load('/src/games/catalog.ts')

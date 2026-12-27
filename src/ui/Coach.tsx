@@ -1,8 +1,9 @@
 // Coach: the drive coach's screen. For the queue, the pre-match checklist and
-// the timing card (plain data, so they work in airplane mode). For practice,
-// the timed-calls drill (skill C2), calling real matches (S4) and a mock
-// alliance selection (S10), both on live FTCScout data. For judging, a presentation timer (J4) and the evidence
-// log. Then the team settings. The team number, event code and evidence live
+// the timing card (plain data, so they work in airplane mode), and four
+// questions for after the match. For practice, the timed-calls drill (skill C2),
+// talks with a made-up partner, calling real matches (S4) and a mock alliance
+// selection (S10), both on live FTCScout data. For judging, a presentation timer
+// (J4) and the evidence log. Then the team settings. The team number, event code and evidence live
 // only in `st` settings events, never in the code.
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type RefObject } from 'react'
@@ -10,12 +11,15 @@ import { CHECKLIST, TIMING } from '../subjects/ftc/checklist.ts'
 import { cleanCycle, cleanDate, cleanEvent, cleanTeam, coachSettings, CYCLE, KEYS, SEASON, type CoachSettings } from '../subjects/ftc/team.ts'
 import { STALE, STALE_SINCE } from '../subjects/ftc/stale.ts'
 import { checkCount, loadTicks, saveTicks, tickKey } from '../subjects/ftc/ticks.ts'
+import { AfterMatch } from './CoachAfter.tsx'
 import { Drill, type DrillMode } from './CoachDrill.tsx'
-import { EvidenceLog, Presentation } from './CoachJudging.tsx'
+import { EvidenceLog, Presentation, type Handed } from './CoachJudging.tsx'
 import { RealMatches } from './CoachMatches.tsx'
+import { PartnerDoor, Talks } from './CoachPartner.tsx'
 import { MockSelection } from './CoachSelection.tsx'
 import { useApp, useDerived } from './ctx.tsx'
 import { arrive } from './focus.ts'
+import type { Open } from './partner/Partner.tsx'
 import { Fold } from './Fold.tsx'
 import { Header } from './Header.tsx'
 import { Status } from './Status.tsx'
@@ -26,21 +30,26 @@ export function CoachScreen() {
   const cfg = coachSettings(d.settings)
   const [drill, setDrill] = useState<{ mode: DrillMode; run: number } | null>(null)
   const [mode, setMode] = useState<DrillMode>('tap')
-  const back = useRef(false)
-  const drillHead = useRef<HTMLHeadingElement>(null)
+  const [open, setOpen] = useState<Open | null>(null)
+  const [handed, setHanded] = useState<Handed | null>(null)
+  const drillHead = useRef<HTMLHeadingElement>(null), talkHead = useRef<HTMLHeadingElement>(null), afterHead = useRef<HTMLHeadingElement>(null)
+  /** The part a drill, a talk or a made-up match was opened from. */
+  const back = useRef<RefObject<HTMLHeadingElement | null> | null>(null)
 
-  // Back from a drill: to the drill's section, with focus on its heading.
+  // Back from one of them: to its part, with focus on the heading.
   useEffect(() => {
-    if (drill || !back.current) return
-    back.current = false
-    drillHead.current?.scrollIntoView({ block: 'start' })
-    arrive(drillHead.current)
-  }, [drill])
+    if (drill || open || !back.current) return
+    const head = back.current.current
+    back.current = null
+    head?.scrollIntoView({ block: 'start' })
+    arrive(head)
+  }, [drill, open])
 
-  const start = (m: DrillMode) => { primeTones(); setDrill((d0) => ({ mode: m, run: (d0?.run ?? 0) + 1 })) }
+  const start = (m: DrillMode) => { primeTones(); setHanded(null); setDrill((d0) => ({ mode: m, run: (d0?.run ?? 0) + 1 })) }
   if (drill) {
-    return <Drill key={drill.run} mode={drill.mode} cycle={cfg.cycle} onAgain={() => start(drill.mode)} onExit={() => { back.current = true; setDrill(null) }} />
+    return <Drill key={drill.run} mode={drill.mode} cycle={cfg.cycle} onAgain={() => start(drill.mode)} onExit={() => { back.current = drillHead; setDrill(null) }} />
   }
+  if (open) return <PartnerDoor open={open} onOut={() => { back.current = open.k === 'talk' ? talkHead : afterHead; setOpen(null) }} />
   return (
     <div className="screen coach">
       <Header at="coach" />
@@ -49,13 +58,15 @@ export function CoachScreen() {
         <div className="coach-col">
           <Checklist />
           <TimingCard />
+          <AfterMatch head={afterHead} onPractice={() => { setHanded(null); setOpen({ k: 'match' }) }} onCopy={(day, text) => setHanded((h) => ({ n: (h?.n ?? 0) + 1, day, text }))} />
         </div>
         <div className="coach-col">
           <DrillSetup cfg={cfg} mode={mode} setMode={setMode} onStart={() => start(mode)} head={drillHead} />
+          <Talks head={talkHead} onOpen={(id) => { setHanded(null); setOpen({ k: 'talk', id }) }} />
           <RealMatches cfg={cfg} />
           <MockSelection cfg={cfg} />
           <Presentation />
-          <EvidenceLog />
+          <EvidenceLog handed={handed} />
           <TeamForm cfg={cfg} />
         </div>
       </div>

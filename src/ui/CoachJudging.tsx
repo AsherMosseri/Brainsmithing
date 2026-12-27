@@ -159,7 +159,10 @@ const todayIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).pad
 const listWords = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
 const SHOWN = 5
 
-export function EvidenceLog() {
+/** Words from After the match, for the box here. `n` tells one asking from the next. */
+export interface Handed { n: number; day: string; text: string }
+
+export function EvidenceLog({ handed = null }: { handed?: Handed | null }) {
   const { booted } = useApp()
   const d = useDerived()
   const now = useNow()
@@ -174,6 +177,24 @@ export function EvidenceLog() {
   const [all, setAll] = useState(false)
   const textBox = useRef<HTMLTextAreaElement>(null)
   const dayBox = useRef<HTMLInputElement>(null)
+  // Handed over from After the match: into the box, after whatever is in it, and saved only by Add.
+  const [had, setHad] = useState(handed?.n ?? 0)
+  if (handed && handed.n !== had) {
+    setHad(handed.n)
+    setText(text.trim() ? `${text.trim()}\n${handed.text}` : handed.text)
+    if (!text.trim()) setDay(handed.day)
+    setErr(null)
+    setUndo(null)
+    setMsg('Copied here. Tag it if you like, then press Add.')
+  }
+  useEffect(() => {
+    const box = textBox.current
+    if (!handed || !box) return
+    const part = box.closest('details')
+    if (part) part.open = true
+    box.scrollIntoView({ block: 'center' })
+    box.focus({ preventScroll: true })
+  }, [handed])
 
   const put = (id: string, val: unknown) => booted.store.record({ k: 'st', key: PREFIX + id, val })
   const add = async (e: FormEvent) => {
