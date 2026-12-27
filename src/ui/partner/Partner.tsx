@@ -3,7 +3,7 @@
 // the first one opens. Nothing is kept of either but that a talk was finished:
 // leaving halfway leaves nothing behind, and says nothing.
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { rng } from '../../engine/rng.ts'
 import { TALKS } from '../../gen/partner/bank.ts'
 import { begin, ending, isOver, linesAt, say, YOURS, type Line, type Talk, type Walk } from '../../gen/partner/kit.ts'
@@ -161,8 +161,9 @@ export function End({ talk, walk, onAgain, onOut }: { talk: Talk; walk: Walk; on
 let upNext = 0
 
 function Matches({ onOut }: { onOut: () => void }) {
-  const [n, setN] = useState(() => upNext++ % MATCHES.length)
-  return <LookBack key={n} m={MATCHES[n]} onNext={() => { setN((n + 1) % MATCHES.length); upNext = n + 2 }} onOut={onOut} />
+  const [n, setN] = useState(() => upNext % MATCHES.length)
+  useEffect(() => { upNext = n + 1 }, [n])
+  return <LookBack key={n} m={MATCHES[n]} onNext={() => setN((n + 1) % MATCHES.length)} onOut={onOut} />
 }
 
 function LookBack({ m, onNext, onOut }: { m: PastMatch; onNext: () => void; onOut: () => void }) {

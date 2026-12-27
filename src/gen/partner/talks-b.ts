@@ -75,7 +75,7 @@ export const MARCUS: Talk = {
 
 export const INES: Talk = {
   id: 'ines', name: 'Ines', who: 'Their robot is better than yours',
-  scene: 'Ines’s team hasn’t lost all day. You’ve watched their robot, and it’s better than yours.',
+  scene: 'Ines drives for your partner’s team, and they haven’t lost all day. You’ve watched their robot, and it’s better than yours.',
   start: 'Hi! I saw your last match. So, what are you thinking for this one?',
   own: ['six', 'three', 'two', 'fifteen'],
   beats: {

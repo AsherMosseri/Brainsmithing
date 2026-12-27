@@ -42,7 +42,7 @@ function full(t: Talk, n: number): string {
   }
   return [
     `# Talk ${n}: ${t.name}. ${t.who}.`,
-    `A drive coach at a robotics meet talks with the coach of the team they're about to play a match with. "You" is the learner, who picks one of three or four lines each time (on the page they're shuffled). Everyone in it is made up.`,
+    `A drive coach at a robotics meet talks with someone from the team they're about to play a match with. "You" is the learner, who picks one of three or four lines each time (on the page they're shuffled). Everyone in it is made up.`,
     `**What the page says first.** ${t.scene} ${YOURS}`,
     `**${t.name} starts:** “${t.start}”`,
     ...Object.entries(t.beats).map(([k, x]) => `## Section ${names.get(k)}${from(k).length ? ` (from ${from(k).join(', ')})` : ''}\n\n${x.map(line).join('\n\n')}`),

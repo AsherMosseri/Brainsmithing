@@ -212,7 +212,7 @@ export const BLAIR: Talk = {
     ],
     share: [
       l('What if we take turns at the hive? We go while you load.', 'Take turns. Okay. But you have to be gone when we get back.', 'auto', { mid: ['The robots take turns at the hive. Yours goes while Blair’s loads, and is gone by the time it’s back.', 'We go to the hive while you load, and we’re gone when you get back.'] }),
-      l('We can help with that. What gets in your way out there?', 'Other robots. Our last partner hit us and bent our arm.', 'auto', { own: 'Blair’s last partner ran into their robot and bent its arm.' }, 'Partners, mostly. You know what happened with the last one.'),
+      l('Good enough to help out. What gets in your way out there?', 'Other robots. Our last partner hit us and bent our arm.', 'auto', { own: 'Blair’s last partner ran into their robot and bent its arm.' }, 'Partners, mostly. You know what happened with the last one.'),
       l('We’re not bad at this. You could’ve asked us first.', 'Okay, well, I’m asking now. Just stay clear of us.', 'auto'),
     ],
     auto: [

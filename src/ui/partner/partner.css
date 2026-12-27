@@ -6,7 +6,7 @@
 .pt-you b, .pt-far b { font-weight: 600; }
 .pt-they { max-width: 26em; overflow-wrap: anywhere; }
 .pt-they span { color: var(--ochre); }
-@media (max-width: 599px) { .pt-they { font-size: 1.35rem; } }
+@media (max-width: 599px) { .prompt.pt-they { font-size: 1.35rem; } }
 .pt-ask { color: var(--mute); }
 .pt .pad .choices { margin-top: 8px; }
 .pt .pad > .choices:last-child { margin-bottom: max(20px, env(safe-area-inset-bottom)); }
