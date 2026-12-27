@@ -104,8 +104,8 @@ The question: “How did the drought affect the farmers?”
     make: {
       wrong: [['misquotes', (r) => {
         const [a, b, c] = r.shuffle(TOWNS), v = until(r, (x) => { const u = Array.from({ length: 6 }, () => x.int(12, 95)); return new Set(u).size === 6 && [0, 1, 2].every((i) => Math.abs(u[i * 2] - u[i * 2 + 1]) > 4) ? u : null }), at = r.int(0, 2), other = (at + r.int(1, 2)) % 3
-        const line = (i: number, from = i) => `${[a, b, c][i]} went from ${v[from * 2]} to ${v[from * 2 + 1]}.`
-        return { scene: { text: ['Shops open in three towns:'], rows: [['', '2000', '2020'], ...[a, b, c].map((x, i) => [x, String(v[i * 2]), String(v[i * 2 + 1])])] }, ask: 'Which line misquotes the table?', options: [0, 1, 2].map((i) => (i === at ? good(line(i, other)) : opt(line(i), 'Both numbers are in its row.'))), why: `Those are the numbers for ${[a, b, c][other]}. In ${[a, b, c][at]} it went from ${v[at * 2]} to ${v[at * 2 + 1]}. A right-looking number from the wrong row loses the point.` }
+        const line = (i: number, from = i) => `${[a, b, c][i]} went from ${v[i * 2]} to ${v[from * 2 + 1]}.`
+        return { scene: { text: ['Shops open in three towns:'], rows: [['', '2000', '2020'], ...[a, b, c].map((x, i) => [x, String(v[i * 2]), String(v[i * 2 + 1])])] }, ask: 'Which line misquotes the table?', options: [0, 1, 2].map((i) => (i === at ? good(line(i, other)) : opt(line(i), 'Both numbers are in its row.'))), why: `The ${v[other * 2 + 1]} is from the row for ${[a, b, c][other]}. In ${[a, b, c][at]} it went from ${v[at * 2]} to ${v[at * 2 + 1]}. A number from the wrong row can cost you the point.` }
       }]],
     },
     items: `

@@ -195,7 +195,7 @@ A servant and a guest both write about the same dinner.
 > A third thing helps. Some years later the two made peace as equals. That fits a draw better than a win.`,
     make: {
       number: [whole('would-fit', 'people', (r) => {
-        const long = r.pick([40, 50, 60, 80, 100]), wide = r.pick([20, 25, 30, 40, 50]), n = long * wide * 2
+        const long = r.pick([50, 60, 80, 100]), wide = r.pick([20, 25, 30, 40, 50]), n = long * wide * 2
         return { scene: { text: [`One paper says that 20,000 people filled the square. Another says 2,000. The square is ${long} meters by ${wide}. In a packed crowd, 2 people stand on each square meter.`] }, ask: 'How many people could the square hold at most?', value: n, slips: [[long * wide, 'That’s the square meters. Each one holds 2 people.'], [(long + wide) * 2, 'That adds the sides. For the ground inside, multiply them.'], [long + wide, 'That adds the two sides. For the ground inside, multiply them.']], why: `${long} × ${wide} = ${big(long * wide)} square meters, and 2 on each is ${big(n)}. So 20,000 couldn’t be right.` }
       })],
       predict: [['which-can', (r) => {
