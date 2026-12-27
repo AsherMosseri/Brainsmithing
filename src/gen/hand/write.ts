@@ -26,6 +26,17 @@ const draw = (kind: Kind, at: readonly Knot[], dx = 0): Stroke => {
   if (moved.length === 1) { const p = { x: moved[0].x, y: moved[0].y }; return { kind, of: [[p, p, p, p]] } }
   return { kind, of: cubics(moved) }
 }
+/** How far right it reaches near the lines, once it's leaned. */
+const edge = (strokes: readonly Stroke[]) => Math.max(...strokes.flatMap((s) => trail(s.of)).filter((p) => p.y <= 100).map((p) => p.x + LEAN.cursive * p.y))
+/** Two tall lines this near each other run together. */
+const CLEAR = 28
+/** How much further along `next` has to stand so that nothing above the middle line touches what stands before it. */
+function room(before: readonly Stroke[], next: readonly Stroke[]): number {
+  const high = (strokes: readonly Stroke[]) => strokes.filter((s) => s.kind !== 'dot').flatMap((s) => trail(s.of)).filter((p) => p.y > 100), a = high(before), b = high(next)
+  let more = 0
+  for (const p of a) for (const q of b) { const up = Math.abs(p.y - q.y); if (up < CLEAR) more = Math.max(more, p.x + Math.sqrt(CLEAR ** 2 - up ** 2) - q.x) }
+  return more
+}
 const xs = (strokes: readonly Stroke[], upto = Infinity) => strokes.flatMap((s) => trail(s.of)).filter((p) => p.y <= upto).map((p) => p.x)
 /** Leaned, and moved so that its left edge is at 0. */
 function settle(strokes: readonly Stroke[], by: number): Shape {
@@ -58,7 +69,7 @@ function joined(word: string): Stroke[] {
   const finish = () => { if (pen) { const [dx, dy, d] = END[pen.out]; line.push({ x: pen.x + dx, y: pen.out === 'high' ? pen.y + dy : dy, in: d, out: d, tight: 1 }) } if (line.length) before.push(draw('stroke', line.splice(0))); pen = null }
   const chars = [...word]
   chars.forEach((ch, i) => {
-    if (MARKS[ch]) { finish(); const ink = MARKS[ch].map((s) => { const r = readStroke(s); return draw(r.kind, r.at, Math.max(right, ...xs([...before, ...after], 100)) + (ch === ',' ? 20 : 12)) }); (ch === '.' ? after : before).push(...ink); return }
+    if (MARKS[ch]) { finish(); const ink = MARKS[ch].map((s) => { const r = readStroke(s); return draw(r.kind, r.at, edge([...before, ...after]) + (ch === ',' ? 20 : 14)) }); (ch === '.' ? after : before).push(...ink); return }
     const cap = CAPITALS[ch]
     if (cap) {
       from = 0
@@ -83,6 +94,8 @@ function joined(word: string): Stroke[] {
       pen = { ...pen, x: dip.x + from }
     }
     from = pen.x + APART[pen.out][l.in] + (l.room ?? 0) - ks[0].x
+    // A tall letter stands clear of the top of its capital.
+    if (i === 1 && CAPITALS[chars[0]]) from += room([...before, ...after, ...(line.length > 1 ? [draw('stroke', line)] : [])], [draw('stroke', ks, from), ...(l.after ?? []).map((a) => { const r = readStroke(a); return draw(r.kind, r.at, from) })])
     for (const k of ks) line.push({ ...k, x: k.x + from })
     for (const a of l.after ?? []) { const r = readStroke(a); after.push(draw(r.kind, r.at, from)) }
     const end = ks.at(-1)!

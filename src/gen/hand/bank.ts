@@ -52,7 +52,7 @@ export const PAIRS: readonly Sheet[] = ([
   ['os', 'Go across from the top of the o to the point of the s.'],
   ['oe', 'Dip about halfway down before the eye of the e.'],
   ['ve', 'Dip after the v, or the e has no room for its eye.'],
-  ['we', 'Same dip as v and e.'],
+  ['we', 'Dip after the w, so the e has room.'],
   ['wr', 'Stay high from the w to the r.'],
   ['ow', 'Close the o, then stay high.'],
   ['bo', 'Stay high, and go over the top of the o.'],
@@ -66,11 +66,11 @@ export const PAIRS: readonly Sheet[] = ([
   ['gh', 'Bring the loop up, and keep going into the tall one.'],
   ['ju', 'The loop comes up, crosses, and goes to a point.'],
   ['qu', 'The loop of the q turns right, and closes at the base line.'],
-  ['fe', 'Close the loop of the f first, then swing out low.'],
-  ['ss', 'Touch the upstroke before you swing out.'],
+  ['fe', 'Close the loop of the f first, then swing low into the e.'],
+  ['ss', 'Touch the upstroke before you swing up to the next one.'],
   ['tt', 'Write both, then cross them.'],
   ['mm', 'Count the humps: three, then three.'],
-  ['ck', 'Swing out wide from the c, so the loop has room.'],
+  ['ck', 'Swing wide from the c, so the loop has room.'],
 ] as const).map(([text, tip]) => ({ id: `hand.j.${text}`, text, tip }))
 export const WORDS: readonly Sheet[] = [
   'nine', 'little', 'summer', 'cocoa', 'bread', 'over', 'boss', 'wrist', 'above', 'question', 'jumping', 'laugh', 'puzzle', 'fifty', 'blue whale', 'rowboat', 'explore', 'yellow kite', 'quick fox', 'because',

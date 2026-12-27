@@ -95,6 +95,12 @@ describe('the letters', () => {
       expect(each.length, l.id).toBeGreaterThanOrEqual(1); expect(each.length, l.id).toBeLessThanOrEqual(5)
       expect(l.steps.split(' ').length, l.id).toBeLessThanOrEqual(44); for (const e of each) expect(e.split(' ').length, `${l.id}: ${e}`).toBeLessThanOrEqual(22)
     }
+    const all = LETTERS.map((l) => l.steps).join(' ')
+    expect(all).not.toMatch(/swing out/i)
+    for (const s of SETS.filter((x) => x.hand === 'cursive')) expect(s.groups.flatMap((g) => g.of).filter((l) => /wing up to the right/.test(l.steps)).length, s.title).toBeGreaterThan(8)
+    // Off a stem it's said which way around, and a slant that starts elsewhere says where.
+    for (const id of ['p.B', 'p.D', 'p.P', 'p.R', 'p.3', 'p.5', 'c.B', 'c.P', 'c.R']) expect(letterById(`hand.${id}`)!.steps, id).toMatch(/[Gg]o around to the right/)
+    for (const id of ['p.x', 'p.X', 'c.x', 'c.X']) expect(letterById(`hand.${id}`)!.steps, id).toContain('from the top right')
     expect(new Set(LETTERS.filter((l) => l.hand === 'cursive' && l.ch === l.ch.toLowerCase()).map((l) => l.steps)).size).toBe(26)
   })
 })
@@ -138,6 +144,29 @@ describe('joined', () => {
       expect(word, ch).toBe(c.out ? alone : alone + 1)
     }
     expect(Object.keys(CAPITALS).filter((c) => CAPITALS[c].out).sort().join('')).toBe('ACEHJKMNRUXYZ')
+  })
+  it('nothing tall runs into the capital before it, unless it’s joined to it there', () => {
+    for (const C of Object.keys(CAPITALS)) for (const c of 'bdfhklt') {
+      const s = write(C + c, 'cursive').strokes, n = ways(letterById(`hand.c.${C}`)!)[0].strokes.length
+      // Above the middle line, the capital's own strokes and the letter's: apart by index where the word starts afresh, and by the line's own pieces where it doesn't.
+      const fresh = CAPITALS[C].out === null, cap = readStroke(CAPITALS[C].strokes.filter((x) => !x.startsWith('cross')).at(-1)!).at.length - 1
+      const high = (ps: Pt[]) => ps.filter((p) => p.y > 105), main = s.findIndex((x, i) => x.kind === 'stroke' && (fresh ? i === n : x.of.length > cap + 2))
+      const mine = high([...s[main].of.slice(fresh ? 0 : cap + 1).flatMap((x) => trail([x], 5)), ...(c === 't' ? trail(s.at(-1)!.of, 5) : [])])
+      const its = high([...s.filter((_, i) => i !== main && !(c === 't' && i === s.length - 1)).flatMap((x) => trail(x.of, 5)), ...(fresh ? [] : trail(s[main].of.slice(0, cap), 5))])
+      expect(mine.length, C + c).toBeGreaterThan(5)
+      for (const p of mine) for (const q of its) if (Math.hypot(p.x - q.x, p.y - q.y) < 15) throw new Error(`${C}${c}: ${Math.round(Math.hypot(p.x - q.x, p.y - q.y))} apart at ${Math.round(p.x)}, ${Math.round(p.y)}`)
+    }
+  })
+  it('a stop stands clear, to the right of the last letter’s tail', () => {
+    for (const s of SENTENCES) {
+      const of = write(s.text, 'cursive').strokes, dot = of.findLast((x) => x.kind === 'dot')!.of[0][0], rest = of.filter((x) => x.kind !== 'dot').flatMap((x) => trail(x.of)).filter((p) => p.y < 100)
+      const tail = Math.max(...rest.map((p) => p.x))
+      expect(dot.y, s.id).toBe(3); expect(dot.x - tail, s.id).toBeGreaterThan(8); expect(dot.x - tail, s.id).toBeLessThan(30)
+    }
+  })
+  it('the H leaves its second stem near the middle line, and not like a small h', () => {
+    const line = trail(ways(letterById('hand.c.H')!)[0].strokes[1].of, 4), foot = line.findIndex((p) => p.y < 1), stem = (p: Pt) => p.x - LEAN.cursive * p.y, away = line.slice(foot).find((p) => Math.abs(stem(p) - stem(line[foot])) > 6)!
+    expect(away.y).toBeGreaterThan(70); expect(away.y).toBeLessThan(105)
   })
   it('the two leads of a letter alone are soft, and nothing else is', () => {
     expect(ways(letterById('hand.c.a')!)[0].strokes[0].soft).toEqual([1, 1]); expect(ways(letterById('hand.p.a')!)[0].strokes[0].soft).toEqual([0, 0])
