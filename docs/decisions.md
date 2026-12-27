@@ -1649,4 +1649,8 @@ Seven of those were read again and tightened. A power comes to 130 at most, and 
 
 **516. A skill here comes back at the pace of words and facts,** as Business and Geography do. The engine's own list wasn't touched.
 
-**517. What hasn't been seen.** Nobody has used this on a real phone or with a real screen reader, and its browser tests were written without being run. The questions were written and checked by the same hand, so packets for fresh readers come next. What to try is at the end of `docs/exam.md`.
+**517. What hasn't been seen.** Nobody has used this on a real phone or with a real screen reader, and its browser tests were written without being run. The questions were written and checked by the same hand, so packets went to three fresh readers after: every key held, and what they found unclear was changed. What to try is at the end of `docs/exam.md`.
+
+**518. A lesson doesn't print what a longer question asks.** Fresh readers found the answers about gold, cholera, the reindeer and Kadesh sitting in the lessons as examples. They're out, and no two parts of one question want the same idea.
+
+**519. Where the people who study it differ, a source says so or leaves the number out.** That goes for the weight of Mansa Musa's gold, who won at Kadesh, and what killed the reindeer. A made-up source says it's made up.
