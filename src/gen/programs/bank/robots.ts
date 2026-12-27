@@ -1,7 +1,7 @@
 // Six on robots, in plain classes: no SDK, no season's rules, and numbers made
 // up for the page. Each runs on lists that stand in for a driver and a match.
 
-import { call, J, lines, runs, type Program } from '../kit.ts'
+import { call, given, J, lines, runs, type Program } from '../kit.ts'
 
 const DRIVE: Program = {
   id: 'drive', name: 'DriveTest', title: 'A drivetrain that mixes',
@@ -16,7 +16,7 @@ double[] turn = {0.0, 0.0, 0.4, 0.5, 0.0};` },
   steps: [
     {
       title: 'No more than full',
-      add: 'Write `clamp(x)`. Motor power goes from -1 to 1. It gives back x when that’s in between, and the nearer end when it isn’t.',
+      add: 'Write `clamp(x)`, for a double, with `static` in front. Motor power goes from -1 to 1. It gives back x when that’s in between, and the nearer end when it isn’t.',
       like: ['An early `return` deals with one case, and the rest of the method can forget about it.', J`static int ticket(int age) {
   if (age < 6) {
     return 0;
@@ -63,7 +63,7 @@ System.out.println(Math.abs(off) > 2);`],
     },
     {
       title: 'Mix them',
-      add: 'Below the class, write a class `Drive` with two double fields, `left` and `right`. `set(forward, turn)` makes left the two together, and right forward without turn. Quiet both sticks first, with `DriveTest.quiet`.',
+      add: 'Below the class, write a class `Drive` with two double fields, `left` and `right`. `set(forward, turn)` works them out: left is forward plus turn, right is forward minus turn. Quiet both sticks first, with `DriveTest.quiet`.',
       like: ['A static method of another class is called with that class’s name in front.', J`class Tools {
   static double cm(double inches) {
     return inches * 2.54;
@@ -108,14 +108,14 @@ class Shelf {
     },
     {
       title: 'Full speed, and still turning',
-      add: 'Forward 1 with turn 0.5 gives 1.5 and 0.5. Cut to 1, the turn gets weaker. So when either is past 1 in size, divide both by the bigger size. Then `clamp` both, to be safe.',
+      add: 'Forward 1 with turn 0.5 gives 1.5 and 0.5. Cut to 1, the turn gets weaker. So when either is further than 1 from 0, divide both by the bigger distance. Then `clamp` both, to be safe.',
       like: ['Dividing two numbers by the same amount keeps how they compare.', J`double tall = 30;
 double wide = 20;
 double most = Math.max(tall, wide);
 System.out.println(tall / most);
 System.out.println(wide / most);`],
-      idea: 'The bigger size is `Math.max` of the two, each without its sign. Under 1 there’s nothing to do, and dividing would even make it faster.',
-      trace: ['left is 1.5 and right is 0.5. The bigger size is 1.5.', '1.5 over 1.5 is 1. 0.5 over 1.5 is 0.333.', 'Left is still three times right, as it was.'],
+      idea: 'The bigger distance is `Math.max` of the two, each without its sign. Under 1 there’s nothing to do, and dividing would even make it faster.',
+      trace: ['left is 1.5 and right is 0.5. The bigger distance is 1.5.', '1.5 over 1.5 is 1. 0.5 over 1.5 is 0.333.', 'Left is still three times right, as it was.'],
       other: ['Two recipes’ sugar, shrunk to fit a bowl of 500 grams:', J`static double[] fit(double a, double b) {
   double both = a + b;
   if (both > 500) {
@@ -241,15 +241,9 @@ static String group(int day) {
     {
       title: 'How long it has left',
       add: 'Write `left(second)`. It gives back how many seconds the part that’s on still has. When the match is over, that’s 0.',
-      like: ['The same loop that finds a thing can also tell how far off it is.', J`static int toNextStop(int at) {
-  int[] stops = {4, 9, 15};
-  for (int stop : stops) {
-    if (at < stop) {
-      return stop - at;
-    }
-  }
-  return 0;
-}`],
+      like: ['How long until something: the time it comes, minus the time it is now.', J`int bus = 45;
+int now = 38;
+System.out.println(bus - now + " minutes");`],
       idea: 'You’re looking for the same end as before. This time, give back how far away it is.',
       trace: ['The second is 95. The first end that’s still ahead is 100.', 'It’s 5 away, so 5 is given back.'],
       other: ['How many more pages to the end of the chapter:', J`static int pagesLeft(int[] chapters, int page) {
@@ -311,7 +305,7 @@ for (int day = 0; day < heights.length; day++) {
   }
   was = heights[day];
 }`],
-      checks: [lines('0:00 auto, 20 left', '0:20 change, 5 left', '0:25 drive, 75 left', '1:40 finish, 20 left', '2:00 over'), runs('main(new String[0]);', '0:00 auto, 20 left\n0:20 change, 5 left\n0:25 drive, 75 left\n1:40 finish, 20 left\n2:00 over', 'The whole program')],
+      checks: [lines('0:00 auto, 20 left', '0:20 change, 5 left', '0:25 drive, 75 left', '1:40 finish, 20 left', '2:00 over'), runs('main(new String[0]);', '0:00 auto, 20 left\n0:20 change, 5 left\n0:25 drive, 75 left\n1:40 finish, 20 left\n2:00 over', 'The whole program'), given({ last: '25' }, 'The whole program, when last is 25', ['0:20 change, 5 left', '0:25 drive, 75 left'], ['1:40 finish, 20 left', '2:00 over'])],
       code: { main: J`int last = 125;
 String before = "";
 for (int second = 0; second <= last; second++) {
@@ -322,7 +316,7 @@ for (int second = 0; second <= last; second++) {
   }
   before = now;
 }` },
-      slips: [['  before = now;\n', ''], ['now.equals("over") ? "" : ", " + left(second) + " left"', '", " + left(second) + " left"'], ['second = 0;', 'second = 1;']],
+      slips: [['  before = now;\n', ''], ['now.equals("over") ? "" : ", " + left(second) + " left"', '", " + left(second) + " left"'], ['second = 0;', 'second = 1;'], ['second <= last', 'second <= 125']],
     },
   ],
   yours: ['Call out when 10 seconds are left in the finish.', 'Read the lengths of the parts, not their ends.', 'Say if a trip of 12 seconds still fits before the end.'],
@@ -344,7 +338,7 @@ int[] speed = {0, 0, 1500, 3100, 2400, 3050, 2500};` },
   steps: [
     {
       title: 'Three states',
-      add: 'Below the class, write an enum `State` with OFF, SPIN and FIRE. Beside `main`, write `next(now, held, speed)`: a State, a boolean and an int. For now: from OFF it goes to SPIN when the button is held, else it stays as it was.',
+      add: 'Below the class, write an enum `State` with OFF, SPIN and FIRE. Beside `main`, write `next(now, held, speed)`: a State, a boolean and an int. For now: from OFF it goes to SPIN when the button is held. If not, it stays as it was.',
       like: ['An enum is a type with a few named values. == compares them.', J`enum Light { RED, GREEN }
 
 class Crossing {
@@ -442,7 +436,7 @@ class Camera {
     return now;
   }
 }`],
-      checks: [call('next(State.FIRE, true, 3100)', 'SPIN'), call('next(State.FIRE, true, 2400)', 'SPIN'), call('next(State.FIRE, false, 2400)', 'OFF'), call('next(State.SPIN, true, 3100)', 'FIRE')],
+      checks: [call('next(State.FIRE, true, 3100)', 'SPIN'), call('next(State.FIRE, true, 2400)', 'SPIN'), call('next(State.FIRE, false, 2400)', 'OFF'), call('next(State.SPIN, true, 3000)', 'FIRE'), call('next(State.SPIN, true, 2999)', 'SPIN'), call('next(State.OFF, true, 3100)', 'SPIN')],
       code: { next: J`static State next(State now, boolean held, int speed) {
   if (!held) {
     return State.OFF;
@@ -457,7 +451,7 @@ class Camera {
     },
     {
       title: 'Run it',
-      add: 'In `main`, start with OFF and go through the two arrays. Print each step like `true  1500 -> SPIN`: the button in 5 places on the left, the speed in 5, then the new state. Last, print `Shots: 2`.',
+      add: 'In `main`, start with OFF and go through the two arrays. Print each step like `true  1500 -> SPIN`: the button takes 5 places, lined up left; the speed 5, lined up right; then the new state. Last, print `Shots: 2`.',
       like: ['`%s` also takes a boolean or an enum, and `%-7s` gives it 7 places.', J`boolean open = true;
 System.out.printf("%-7s%3d%n", open, 9);
 System.out.printf("%-7s%3d%n", !open, 12);`],
@@ -475,7 +469,7 @@ for (boolean push : new boolean[]{true, false, true, true}) {
   System.out.printf("%-6s%s%n", push, open ? "open" : "shut");
 }
 System.out.println("Opened " + times);`],
-      checks: [lines('false    0 -> OFF', 'true     0 -> SPIN', 'true  1500 -> SPIN', 'true  3100 -> FIRE', 'true  2400 -> SPIN', 'true  3050 -> FIRE', 'false 2500 -> OFF', 'Shots: 2')],
+      checks: [lines('false    0 -> OFF', 'true     0 -> SPIN', 'true  1500 -> SPIN', 'true  3100 -> FIRE', 'true  2400 -> SPIN', 'true  3050 -> FIRE', 'false 2500 -> OFF', 'Shots: 2'), given({ held: '{true, true, true, true}', speed: '{3100, 3100, 3100, 2000}' }, 'The whole program, when the button is held for four steps at 3100, 3100, 3100 and 2000', ['true  3100 -> SPIN', 'true  3100 -> FIRE', 'true  3100 -> SPIN', 'true  2000 -> SPIN', 'Shots: 1'])],
       code: { main: J`boolean[] held = {false, true, true, true, true, true, false};
 int[] speed = {0, 0, 1500, 3100, 2400, 3050, 2500};
 State state = State.OFF;
@@ -488,7 +482,7 @@ for (int i = 0; i < held.length; i++) {
   System.out.printf("%-5s%5d -> %s%n", held[i], speed[i], state);
 }
 System.out.println("Shots: " + shots);` },
-      slips: [['state = next(state, held[i], speed[i])', 'state = next(State.OFF, held[i], speed[i])'], ['state == State.FIRE', 'state == State.SPIN']],
+      slips: [['state = next(state, held[i], speed[i])', 'state = next(State.OFF, held[i], speed[i])'], ['state == State.FIRE', 'state == State.SPIN'], ['state == State.FIRE', 'speed[i] > 3000']],
     },
   ],
   yours: ['Stop after three shots until the button is let go.', 'Give up when it’s been spinning for ten steps and isn’t fast enough.', 'Work out the speed yourself: up by 700 each step, down by 800 after a shot.'],
@@ -508,7 +502,7 @@ double[] stick = {0.8, 0.8, 0.8, 0.5, 0.5, 0.5};` },
   steps: [
     {
       title: 'On and off',
-      add: 'Below the class, write a class `Toggle`. It starts off. `update(down)` is told if the button is down. If it is, the toggle switches over. `isOn()` says how it stands.',
+      add: 'Below the class, write a class `Toggle`. It starts off. `update(down)` is told if the button is down. If it is, the toggle switches over. `isOn()` says if it’s on.',
       like: ['`!` turns true into false and back. A field can be set to the opposite of itself.', J`class Coin {
   boolean heads = true;
 
@@ -516,7 +510,7 @@ double[] stick = {0.8, 0.8, 0.8, 0.5, 0.5, 0.5};` },
     heads = !heads;
   }
 }`],
-      idea: 'One boolean field holds how it stands. Being told that the button is up changes nothing.',
+      idea: 'One boolean field remembers if it’s on. When the button is up, nothing changes.',
       trace: ['It starts off. update(false): still off.', 'update(true): it switches, so it’s on.', 'update(false): still on. update(true): off again.'],
       other: ['A tap that turns the other way with each quarter turn:', J`class Tap {
   private boolean running;
@@ -707,7 +701,7 @@ System.out.println(now / full);`],
   }
   return hours / 8;
 }`],
-      checks: [call('power(80.0)', '1.0'), call('power(50.0)', '1.0'), call('power(25.0)', '0.5'), call('power(40.0)', '0.8')],
+      checks: [call('power(80.0)', '1.0'), call('power(50.0)', '1.0'), call('power(25.0)', '0.5'), call('power(40.0)', '0.8'), call('power(49.0)', '0.98')],
       code: { power: J`static double power(double distance) {
   if (distance >= 50) {
     return 1;
@@ -760,7 +754,7 @@ System.out.println(3 * Math.signum(-8.5));`],
   double size = Math.min(10, Math.abs(off) / 2);
   return off < 0 ? -size : size;
 }`],
-      checks: [call('power(-25.0)', '-0.5'), call('power(-80.0)', '-1.0'), call('power(-5.0)', '-0.2'), call('power(-0.5) == 0', 'true'), call('power(25.0)', '0.5')],
+      checks: [call('power(-25.0)', '-0.5'), call('power(-80.0)', '-1.0'), call('power(-5.0)', '-0.2'), call('power(-1.0)', '-0.2'), call('power(-0.5) == 0', 'true'), call('power(25.0)', '0.5')],
       code: { power: J`static double power(double distance) {
   double away = Math.abs(distance);
   if (away < 1) {
@@ -773,7 +767,7 @@ System.out.println(3 * Math.signum(-8.5));`],
     },
     {
       title: 'Drive there',
-      add: 'In `main`, each step moves it by 20 cm at full power, and less with less. Print where it is and the power, like ` 40.0 cm, power 0.80`, until the power is 0. Then print `There, in 7 steps`. Never go past 50 steps.',
+      add: 'In `main`, each step moves it 20 cm at full power. At power 0.5 it moves 10 cm. Print where it is and the power until that’s 0, then `There, in 7 steps`. Count the moves, not the lines. Never go past 50 steps.',
       like: ['A `for` can have a limit and still end earlier with `break`.', J`double water = 100;
 int days;
 for (days = 0; days < 30; days++) {
@@ -793,7 +787,10 @@ while (saved < 90 && week < 52) {
   System.out.printf("Week %2d: %6.2f%n", week, saved);
 }
 System.out.println("Done in week " + week);`],
-      checks: [lines('  0.0 cm, power 1.00', ' 40.0 cm, power 0.80', ' 56.0 cm, power 0.48', ' 79.4 cm, power 0.00', 'There, in 7 steps')],
+      checks: [
+        { main: ['  0.0 cm, power 1.00', ' 20.0 cm, power 1.00', ' 40.0 cm, power 0.80', ' 56.0 cm, power 0.48', ' 65.6 cm, power 0.29', ' 71.4 cm, power 0.20', ' 75.4 cm, power 0.20', ' 79.4 cm, power 0.00', 'There, in 7 steps'], never: ['There, in 8 steps'] },
+        given({ target: '100000' }, 'The whole program, when the target is 100,000 cm away: too far for 50 steps', ['  0.0 cm, power 1.00', '980.0 cm, power 1.00'], ['1020.0 cm, power 1.00']),
+      ],
       code: { main: J`double target = 80;
 double at = 0;
 for (int step = 0; step <= 50; step++) {
@@ -805,7 +802,7 @@ for (int step = 0; step <= 50; step++) {
   }
   at += 20 * p;
 }` },
-      slips: [['power(target - at)', 'power(at - target)'], ['at += 20 * p', 'at += 20'], ['%5.1f', '%.1f']],
+      slips: [['power(target - at)', 'power(at - target)'], ['at += 20 * p', 'at += 20'], ['%5.1f', '%.1f'], ['step <= 50', 'step <= 500']],
     },
   ],
   yours: ['Start at 100, and drive back to 80.', 'Limit how fast the power may go up, so it starts gently too.', 'Let each step slip by a few percent, with new Random(7), and see if it still arrives.'],

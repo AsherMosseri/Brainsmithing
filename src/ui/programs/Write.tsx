@@ -41,7 +41,7 @@ export function Write(props: WriteProps) {
 export function WriteView({ p, kept, unkept, onKeep, onOut, bench, onRun, onCheck, onStep }: Omit<WriteProps, 'onDone'> & { bench: Pick<Bench_, 'came' | 'busy' | 'slow' | 'out' | 'stop'>; onRun: () => void; onCheck: () => void; onStep: (n: number) => void }) {
   const n = kept.step, step = p.steps[n] as Step | undefined, { came } = bench, editing = useRef<Editing | null>(null)
   const passes = came !== null && came.src === kept.text && came.r.k === 'checked' && !came.r.checks.unread && came.r.checks.checks.every((c) => c.ok)
-  const last = n === p.steps.length - 1, prints = step?.checks.flatMap((c) => ('main' in c ? c.main : [])) ?? []
+  const last = n === p.steps.length - 1, prints = step?.checks.flatMap((c) => ('main' in c && !c.given ? c.main : [])) ?? []
   const main = !step ? null : passes ? { label: last ? 'Finish' : 'Next step', go: () => onStep(n + 1) } : { label: 'Check', go: onCheck }
   return (
     <Bench title={p.title} place={step ? `Step ${n + 1} of ${p.steps.length}` : 'Done'} heading={step ? step.title : 'Make it yours'} on={`${p.id} ${n}`}

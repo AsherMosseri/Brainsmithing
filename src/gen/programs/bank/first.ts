@@ -1,7 +1,7 @@
 // The first ones: methods that take values and give one back, a question or two,
 // and one loop.
 
-import { call, J, lines, runs, type Program } from '../kit.ts'
+import { call, given, J, lines, runs, type Program } from '../kit.ts'
 
 const TIP: Program = {
   id: 'tip', name: 'TipSplitter', title: 'Tip splitter',
@@ -15,7 +15,7 @@ int percent = 20;` },
   steps: [
     {
       title: 'The tip',
-      add: 'Write a method `tip(bill, percent)`. The bill is a double and the percent is an int. It gives back the tip, as a double.',
+      add: 'Write a method `tip(bill, percent)`, with `static` in front, so `main` can call it. The bill is a double and the percent is an int. It gives back the tip, as a double.',
       like: ['A method takes values in its ( ) and gives one back with `return`.', J`static double half(double n) {
   return n / 2;
 }`],
@@ -214,7 +214,7 @@ if (at >= 0) {
       other: ['A search that may find nothing:', J`int seat = "xxoxx".indexOf("o");
 String says = seat < 0 ? "No seat is free." : "Seat " + (seat + 1) + " is free.";
 System.out.println(says);`],
-      checks: [lines('31: right', 'It took 4 guesses.')],
+      checks: [lines('31: right', 'It took 4 guesses.'), given({ guesses: '{50, 25}' }, 'The whole program, when the guesses are 50 and 25', ['25: higher', 'Not this time.'], ['It took -1 guesses.'])],
       code: { main: J`int secret = 31;
 int[] guesses = {50, 25, 37, 31, 90};
 int count = play(secret, guesses);
@@ -223,7 +223,7 @@ if (count < 0) {
 } else {
   System.out.println("It took " + count + " guesses.");
 }` },
-      slips: [['count < 0', 'count > 0'], ['" guesses."', '" guesses"']],
+      slips: [['count < 0', 'count > 0'], ['" guesses."', '" guesses"'], ['System.out.println("Not this time.");', '']],
     },
   ],
   yours: ['Say “warm” when a guess is within 5.', 'Give at most five guesses, then say what the secret was.', 'Let the program guess by itself, halving what’s left each time.'],
@@ -254,13 +254,13 @@ String[] theirs = {"scissors", "scissors", "rock", "paper"};` },
       || (now.equals("yellow") && next.equals("red"))
       || (now.equals("red") && next.equals("green"));
 }`],
-      checks: [call('beats("rock", "scissors")', 'true'), call('beats("scissors", "rock")', 'false'), call('beats("paper", "rock")', 'true'), call('beats("scissors", "paper")', 'true'), call('beats("rock", "rock")', 'false'), call('beats("paper", "scissors")', 'false')],
+      checks: [call('beats("rock", "scissors")', 'true'), call('beats("scissors", "rock")', 'false'), call('beats("paper", "rock")', 'true'), call('beats("scissors", "paper")', 'true'), call('beats("rock", "rock")', 'false'), call('beats("paper", "scissors")', 'false'), runs('String mine = new String("rock"); System.out.println(beats(mine, "scissors"));', 'true', 'The same words, in text made while it runs')],
       code: { beats: J`static boolean beats(String a, String b) {
   return (a.equals("rock") && b.equals("scissors"))
       || (a.equals("scissors") && b.equals("paper"))
       || (a.equals("paper") && b.equals("rock"));
 }` },
-      slips: [['a.equals("paper") && b.equals("rock")', 'a.equals("rock") && b.equals("paper")'], ['      || (a.equals("scissors") && b.equals("paper"))\n', ''], ['return (', 'return !b.equals("rock") || (']],
+      slips: [['a.equals("paper") && b.equals("rock")', 'a.equals("rock") && b.equals("paper")'], ['      || (a.equals("scissors") && b.equals("paper"))\n', ''], ['a.equals("rock") && b.equals("scissors")', 'a == "rock" && b == "scissors"'], ['return (', 'return !b.equals("rock") || (']],
     },
     {
       title: 'One round',
@@ -387,7 +387,7 @@ double rate = 7;` },
   steps: [
     {
       title: 'One line',
-      add: 'Write `line(name, price)`. It gives back text: the name in 10 places on the left, then the price in 8 places with two decimals.',
+      add: 'Write `line(name, price)`. It gives back text: the name in 10 places, lined up left, then the price in 8 places, lined up right, with two decimals.',
       like: ['A number after the % is how wide it is. With a minus in front, it stands on the left.', J`String row = String.format("%-6s|%5.1f", "wheel", 9.62);
 System.out.println(row);`],
       idea: '`String.format` makes the text and gives it back, and prints nothing. It needs a code for the name and one for the price.',
@@ -449,7 +449,7 @@ double detour = road * 5 / 100;
 System.out.println("Road " + road);
 System.out.println("Detour " + detour);
 System.out.println("Both " + (road + detour));`],
-      checks: [lines('Pencils       3.49', 'Notebook     12.00', 'Tape          4.25'), lines('Before tax   19.74', 'Tax           1.38', 'Total        21.12')],
+      checks: [lines('Pencils       3.49', 'Notebook     12.00', 'Tape          4.25'), lines('Before tax   19.74', 'Tax           1.38', 'Total        21.12'), given({ rate: '10' }, 'The whole program, when the rate is 10', ['Before tax   19.74', 'Tax           1.97', 'Total        21.71'])],
       code: { main: J`String[] names = {"Pencils", "Notebook", "Tape"};
 double[] prices = {3.49, 12.0, 4.25};
 double rate = 7;
@@ -461,7 +461,7 @@ double tax = sum * rate / 100;
 System.out.println(line("Before tax", sum));
 System.out.println(line("Tax", tax));
 System.out.println(line("Total", sum + tax));` },
-      slips: [['sum + tax', 'sum'], ['sum * rate / 100', 'sum * rate'], ['i < names.length', 'i < 2']],
+      slips: [['sum + tax', 'sum'], ['sum * rate / 100', 'sum * rate'], ['sum * rate / 100', 'sum * 7 / 100'], ['i < names.length', 'i < 2']],
     },
   ],
   yours: ['Add a list of how many of each were bought.', 'Take 10 percent off when the sum is over 15.', 'Say what change to give back from 25 dollars.'],
@@ -471,7 +471,7 @@ const PASSWORD: Program = {
   id: 'password', name: 'PasswordCheck', title: 'Password checker',
   does: 'Looks at made-up passwords and says what each one is missing.',
   prints: J`sunshine: a digit, a capital
-Sun5: 8 letters or more
+Sun5: 8 characters or more
 river7Tango: nothing missing
 12345678: a capital`,
   imports: ['java.util.ArrayList', 'java.util.List'],
@@ -507,13 +507,14 @@ System.out.println(Character.isLetter(c));`],
     {
       title: 'Is there a capital?',
       add: 'Write `hasCapital(s)`, for a capital letter. `Character.isUpperCase` knows one when it sees one.',
-      like: ['The same loop with another question in it does another job.', J`static boolean hasDash(String s) {
+      like: ['This counts the spaces. With `\',\'` in place of `\' \'` it would count commas, and nothing else in it would change.', J`static int spaces(String s) {
+  int count = 0;
   for (char c : s.toCharArray()) {
-    if (c == '-') {
-      return true;
+    if (c == ' ') {
+      count++;
     }
   }
-  return false;
+  return count;
 }`],
       idea: 'It’s the method you just wrote, with one thing changed: what’s asked about each letter.',
       trace: ['The text is "river7Tango".', 'r, i, v, e, r and 7 aren’t capitals.', 'T is, so the answer is true.'],
@@ -538,7 +539,7 @@ System.out.println(Character.isLetter(c));`],
     },
     {
       title: 'What’s missing',
-      add: 'Write `missing(s)`. It gives back a list of Strings, with `8 letters or more`, `a digit` and `a capital`, in that order, for each one that isn’t there.',
+      add: 'Write `missing(s)`. It gives back a list of Strings, with `8 characters or more`, `a digit` and `a capital`, in that order, for each one that isn’t there.',
       like: ['A list starts empty and grows with `add`.', J`import java.util.ArrayList;
 import java.util.List;
 
@@ -553,7 +554,7 @@ class Bag {
   }
 }`],
       idea: 'Three questions, one after the other, and each can add to the list. None of them is an else of another, since several can be missing at once.',
-      trace: ['The text is "sunshine".', 'It has 8 letters, so nothing is added.', 'It has no digit, and no capital, so both go in.'],
+      trace: ['The text is "sunshine".', 'It has 8 characters, so nothing is added.', 'It has no digit, and no capital, so both go in.'],
       other: ['What a bike still needs, which can be more than one thing:', J`import java.util.ArrayList;
 import java.util.List;
 
@@ -569,11 +570,11 @@ class Bike {
     return list;
   }
 }`],
-      checks: [call('missing("sunshine")', '[a digit, a capital]'), call('missing("Sun5")', '[8 letters or more]'), call('missing("river7Tango")', '[]'), call('missing("")', '[8 letters or more, a digit, a capital]')],
+      checks: [call('missing("sunshine")', '[a digit, a capital]'), call('missing("Sun5")', '[8 characters or more]'), call('missing("river7Tango")', '[]'), call('missing("12345678")', '[a capital]'), call('missing("Seven77")', '[8 characters or more]'), call('missing("")', '[8 characters or more, a digit, a capital]')],
       code: { missing: J`static List<String> missing(String s) {
   List<String> out = new ArrayList<>();
   if (s.length() < 8) {
-    out.add("8 letters or more");
+    out.add("8 characters or more");
   }
   if (!hasDigit(s)) {
     out.add("a digit");
@@ -583,7 +584,7 @@ class Bike {
   }
   return out;
 }` },
-      slips: [['s.length() < 8', 's.length() <= 8'], ['if (!hasDigit(s))', 'if (hasDigit(s))'], ['  }\n  if (!hasDigit(s)) {', '  } else if (!hasDigit(s)) {']],
+      slips: [['s.length() < 8', 's.length() <= 8'], ['s.length() < 8', 's.replaceAll("[0-9]", "").length() < 8'], ['if (!hasDigit(s))', 'if (hasDigit(s))'], ['  }\n  if (!hasDigit(s)) {', '  } else if (!hasDigit(s)) {']],
     },
     {
       title: 'Every try',
@@ -595,7 +596,7 @@ System.out.println(String.join(" to ", stops));`],
       other: ['Who’s on each bus, when a bus can be empty:', J`String[] none = {};
 String who = none.length == 0 ? "nobody" : String.join(" and ", none);
 System.out.println("Bus 2: " + who);`],
-      checks: [lines('sunshine: a digit, a capital', 'Sun5: 8 letters or more', 'river7Tango: nothing missing', '12345678: a capital')],
+      checks: [lines('sunshine: a digit, a capital', 'Sun5: 8 characters or more', 'river7Tango: nothing missing', '12345678: a capital')],
       code: { main: J`String[] tries = {"sunshine", "Sun5", "river7Tango", "12345678"};
 for (String t : tries) {
   List<String> gaps = missing(t);

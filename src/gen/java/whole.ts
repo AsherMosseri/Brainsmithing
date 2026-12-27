@@ -36,8 +36,8 @@ export type Check =
   | { call: string; gives: string }
   /** Lines to run, and what they print. `about` says it in words, where the lines would take reading. */
   | { run: string; prints: string; about?: string }
-  /** Lines the whole program prints, in this order, whatever stands between them. */
-  | { main: readonly string[] }
+  /** Lines the whole program prints, in this order, whatever stands between them. `given`: with other values in some of main's variables, by name, and then `about` says so. `never`: lines that have no place there. */
+  | { main: readonly string[]; given?: Readonly<Record<string, string>>; never?: readonly string[]; about?: string }
 export interface Checked {
   ok: boolean
   /** What went in: the call, the lines, or null for the program itself. */
@@ -46,6 +46,8 @@ export interface Checked {
   /** What came out, and what was expected. */
   came: string
   wanted: string
+  /** A line that was printed and has no place there. */
+  stray?: string
   /** Why it came to nothing, where it did, or a fact about how the two differ. */
   note?: Trouble
 }
@@ -159,6 +161,27 @@ const CHECKER = 'Checks__'
 /** A program with one check after it, ready to run. */
 export const withCheck = (src: string, main: string, c: Check): string => `${src}\nclass ${CHECKER} extends ${main} { static void check() throws Exception { ${'call' in c ? `System.out.println(${c.call});` : 'run' in c ? c.run : `${main}.main(new String[0]);`} } }`
 
+/** A program with other values in some of main's own variables: what's between the = and the ; where each is made. `gone` is one that isn't made there any more. */
+export function refilled(src: string, given: Readonly<Record<string, string>>): { src: string; gone: string | null } {
+  for (const [name, value] of Object.entries(given)) {
+    const toks = lex(src), main = toks.findIndex((t, i) => t.v === 'main' && t.k === 'id' && toks[i - 1]?.v === 'void')
+    let at = -1, deep = 0, held = 0
+    for (let i = main + 1; main >= 0 && toks[i].k !== 'end'; i++) {
+      const { v, k } = toks[i]
+      if (k === 'op' && v === '{') deep++; else if (k === 'op' && v === '}' && --deep === 0) break
+      if (k === 'op' && v === '(') held++; else if (k === 'op' && v === ')') held--
+      if (deep > 0 && k === 'id' && v === name && (['id', 'kw'].includes(toks[i - 1].k) || [']', '>'].includes(toks[i - 1].v) || (toks[i - 1].v === ',' && !held))) { while (toks[i + 1].v === '[' || toks[i + 1].v === ']') i++; if (toks[i + 1].v === '=') { at = i + 2; break } }
+    }
+    if (at < 0) return { src, gone: name }
+    let to = at
+    for (deep = 0; toks[to].k !== 'end' && (deep > 0 || (toks[to].v !== ';' && toks[to].v !== ',')); to++) if (toks[to].k === 'op') { if ('([{'.includes(toks[to].v)) deep++; else if (')]}'.includes(toks[to].v)) deep-- }
+    const was = src.slice(toks[at].pos, toks[to].pos)
+    // As many lines as before, so an error is still on its own.
+    src = src.slice(0, toks[at].pos) + value + '\n'.repeat(was.split('\n').length - 1) + src.slice(toks[to].pos)
+  }
+  return { src, gone: null }
+}
+
 const tidy = (s: string): string => s.split('\n').map((l) => l.trimEnd()).join('\n').replace(/^\n+|\n+$/g, '')
 const NUMBER = /-?\d+(?:\.\d+)?(?:E-?\d+)?/g
 /** Two doubles that are the same but for their last digits, which depend on how a sum was put. */
@@ -207,9 +230,11 @@ function why(src: string, t: Typed, main: string, c: Check, came: string, wanted
   return undefined
 }
 /** One check. `t` is the program by itself, already read. */
-function one(src: string, t: Typed, main: string, c: Check, clock: Clock): { c: Checked; endless: boolean } {
-  const went = 'call' in c ? c.call : 'run' in c ? c.run : null, about = 'run' in c && c.about ? { about: c.about } : {}
+function one(own: string, t: Typed, main: string, c: Check, clock: Clock): { c: Checked; endless: boolean } {
+  const { src, gone: lost } = 'main' in c && c.given ? refilled(own, c.given) : { src: own, gone: null }
+  const went = 'call' in c ? c.call : 'run' in c ? c.run : null, about = !('call' in c) && c.about ? { about: c.about } : {}
   const wanted = 'call' in c ? c.gives : 'run' in c ? tidy(c.prints) : c.main.join('\n'), base = { went, ...about, wanted }, text = withCheck(src, main, c)
+  if (lost !== null) return { c: { ...base, ok: false, came: '', note: { line: null, say: `This check gives \`${lost}\` something else to start with, and nothing in \`main\` makes \`${lost}\` any more. Put its line back as it was at first.` } }, endless: false }
   let r: Ran, whole: Typed
   try { whole = read(text, false, true, CHECKER); r = run(whole, CHECKER, 'check', undefined, limits(clock)) } catch (e) {
     if (!(e instanceof JavaError)) return { c: { ...base, ok: false, came: '', note: LOST }, endless: false }
@@ -225,6 +250,8 @@ function one(src: string, t: Typed, main: string, c: Check, clock: Clock): { c: 
     const say = gone === null ? undefined : printed.some((l) => alike(l, gone.trimEnd())) ? 'That line is printed, but not in this place. The order counts.'
       : /[a-z]{3}/i.test(gone) ? apart(printed.find((l) => apart(l, gone)) ?? '', gone) : undefined
     const note = say ? { line: null, say } : gone === null ? undefined : why(src, t, main, c, came, c.main.join('\n'))
+    const stray = gone === null ? c.never?.find((x) => printed.some((l) => alike(l, x))) : undefined
+    if (stray !== undefined) return { c: { ...base, ok: false, came, stray }, endless: false }
     return { c: { ...base, ok: gone === null, came, wanted: gone ?? wanted, ...(note ? { note } : {}) }, endless: false }
   }
   const ok = alike(came, tidy(wanted)), say = ok ? undefined : apart(came, wanted), note = ok ? undefined : say ? { line: null, say } : why(src, t, main, c, came, tidy(wanted))

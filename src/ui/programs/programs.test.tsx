@@ -20,7 +20,8 @@ import { KEYS } from './box.ts'
 import { BLANK } from './own.ts'
 import { OwnView } from './Own.tsx'
 import { About, Page } from './Programs.tsx'
-import { KEPT, NO_TYPING, NOT_KEPT } from './words.ts'
+import { Found } from './Said.tsx'
+import { announce, KEPT, NO_TYPING, NOT_KEPT } from './words.ts'
 import { TRIES, WriteView, type WriteProps } from './Write.tsx'
 
 // Drawn once, as things stand: a store is read, not watched.
@@ -150,6 +151,19 @@ describe('writing one', () => {
   it('shows every check, and for the first that doesn’t pass what went in, came out and was expected', () => {
     const src = programAt(tip, 0), html = write(kept({ text: src }), checked(src, 0)), text = plain(html)
     sound(html, 'checks'); expect(text).not.toMatch(CALM); expect(text).toContain('What was expected'); expect(button(html, 'Check')).toBeDefined(); expect(html.match(/pg-failed/g)).toHaveLength(1)
+  })
+  it('says what a check gave the program to start with, and shows a line that has no place there', () => {
+    const guess = programOf('guess')!, src = programAt(guess, 4).replace('System.out.println("Not this time.");', 'System.out.println("Not this time.");\n      System.out.println("It took -1 guesses.");')
+    const html = draw(<Found checks={check(src, guess.steps[3].checks, { now })} stale={false} onLine={nothing} />), text = plain(html)
+    expect(text).toContain('The whole program, when the guesses are 50 and 25'); expect(text).toMatch(/A line with no place there It took -1 guesses\./); expect(text).not.toContain('A line that isn’t there yet')
+    // What it's given then isn't one of the lines to print.
+    expect(plain(write(kept({ id: 'the.guess', text: src, step: 3 }), {}, { p: guess }))).not.toContain('25: higher')
+  })
+  it('sets the code words of a message apart, and reads them out without their marks', () => {
+    const r: Result = { k: 'checked', checks: check(programAt(tip, 1).replace('static double tip', 'double tip'), tip.steps[0].checks, { now }) }, html = write(kept(), { came: { src: '', r } })
+    expect(html).toContain('Write <code class="jv-in">static</code> in front of <code class="jv-in">tip</code>.'); expect(announce(r)).toContain('Line 2: Write static in front of tip.')
+    // A stray mark of the learner's own is left as it is.
+    expect(plain(write(kept(), ran('class A { ` }')))).toContain('the character ` here')
   })
   it('passes to the next step only for the text that was checked', () => {
     const src = programAt(tip, 1), html = write(kept({ text: src }), checked(src, 0))

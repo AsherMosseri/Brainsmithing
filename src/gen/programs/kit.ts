@@ -46,6 +46,8 @@ export interface Group { title: string; of: readonly Program[] }
 export const J = String.raw
 export const call = (call: string, gives: string): Check => ({ call, gives })
 export const lines = (...main: string[]): Check => ({ main })
+/** The whole program again, with other values where main makes them: what it has to print then, and what it can't. */
+export const given = (values: Readonly<Record<string, string>>, about: string, main: readonly string[], never: readonly string[] = []): Check => ({ main, given: values, about, never })
 export const runs = (run: string, prints: string, about?: string): Check => ({ run, prints, ...(about ? { about } : {}) })
 
 const indent = (code: string, by: string): string => code.split('\n').map((l) => (l ? by + l : l)).join('\n')

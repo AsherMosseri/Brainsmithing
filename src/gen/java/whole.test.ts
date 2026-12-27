@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { JavaError } from './lex.ts'
 import { LONGEST, MOST, tooLong } from './limits.ts'
 import { read } from './read.ts'
-import { alike, check, start, type Ended } from './whole.ts'
+import { alike, check, refilled, start, type Ended } from './whole.ts'
 
 const now = () => performance.now(), UTIL = 'import java.util.*;\n'
 /** A program around these lines of main, which start on line 3 when nothing's above them. */
@@ -204,6 +204,18 @@ describe('a check', () => {
     expect(one({ main: ['Total: 12.50', 'Good night'] })).toEqual({ ok: false, went: null, came: 'Total: 12.50\nBye', wanted: 'Good night' })
     expect(one({ main: ['Bye', 'Total: 12.50'] })).toMatchObject({ ok: false, wanted: 'Total: 12.50', note: { say: 'That line is printed, but not in this place. The order counts.' } })
     expect(one({ main: ['total: 12.50'] }).note?.say).toBe('Only the capitals are off.'); expect(one({ main: ['Total:12.50'] }).note?.say).toBe('The letters are right. Only the spaces or line breaks are off.')
+  })
+  it('can run it again with other values where main makes them, and tell a line with no place there', () => {
+    const p = M('    int[] xs = {1,\n      2};\n    int top = 5, low = 1;\n    int sum = low;\n    for (int x : xs) {\n      sum += x;\n    }\n    System.out.println("Sum " + sum);\n    if (sum > top) {\n      System.out.println("Too much");\n    }')
+    expect(one({ main: ['Sum 4'], never: ['Too much'] }, p).ok).toBe(true)
+    expect(one({ main: ['Sum 10', 'Too much'], given: { xs: '{4, 5}' }, about: 'With 4 and 5' }, p)).toMatchObject({ ok: true, went: null, about: 'With 4 and 5' })
+    expect(one({ main: ['Sum 5'], given: { low: '2', top: '4' }, never: ['Too much'] }, p)).toEqual({ ok: false, went: null, came: 'Sum 5\nToo much', wanted: 'Sum 5', stray: 'Too much' })
+    // As many lines as before, so what goes wrong in it is on its own line.
+    expect(one({ main: ['Sum 1'], given: { xs: 'null' } }, p).note?.line).toBe(7)
+    expect(one({ main: ['Sum 1'], given: { ys: '{1}' } }, p)).toMatchObject({ ok: false, note: { line: null, say: expect.stringMatching(/^This check gives `ys` something else .* Put its line back/) } })
+    // Only main's own, and only where it's made.
+    expect(refilled('class A {\n  static int n = 1;\n  static void f() {\n    int n = 2;\n  }\n  public static void main(String[] args) {\n    n = 3;\n    int k = n, n2 = 4;\n  }\n}', { n: '9' }).gone).toBe('n')
+    expect(refilled('void main() { ArrayList<int[]> n = new ArrayList<>(f(1, 2)), m; }', { n: '9' }).src).toBe('void main() { ArrayList<int[]> n = 9, m; }')
   })
   it('minds neither the last digits of a double nor a space at the end of a line', () => {
     expect(alike('0.30000000000000004', '0.3')).toBe(true); expect(alike('a 1.5 b', 'a 1.6 b')).toBe(false); expect(alike('3', '3.0')).toBe(false); expect(alike('12.5', '12.50')).toBe(true)

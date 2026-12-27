@@ -1,7 +1,7 @@
 // Programs that remember: an account, a quiz, a place to walk around in, and
 // dice with every outcome counted.
 
-import { call, J, lines, runs, type Program } from '../kit.ts'
+import { call, given, J, lines, runs, type Program } from '../kit.ts'
 
 const BANK: Program = {
   id: 'bank', name: 'Bank', title: 'A bank that says no',
@@ -119,7 +119,7 @@ Moved 40: Ana has 5, Bo has 40`,
   }
   return side * side;
 }`],
-      idea: 'Saying no with false is for someone who asked for too much. An error is for a call that can’t be meant.',
+      idea: 'Saying no with false is for someone who asked for too much. An error is for a call that makes no sense.',
       trace: ['withdraw(-10): it’s below 1, so the error is thrown.', 'Nothing after the throw runs, so the balance is as it was.'],
       other: ['A thermostat that won’t be set to nonsense:', J`class Thermostat {
   private int degrees = 20;
@@ -134,7 +134,7 @@ Moved 40: Ana has 5, Bo has 40`,
       checks: [
         runs('Account a = new Account(); a.deposit(50); try { a.withdraw(-10); System.out.println("it went through"); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); } System.out.println(a.getBalance());', 'above 0 only\n50', '50 in, then -10 out'),
         runs('Account a = new Account(); try { a.deposit(0); System.out.println("it went through"); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }', 'above 0 only', '0 in'),
-        runs('Account a = new Account(); a.deposit(1); System.out.println(a.withdraw(1) + " " + a.getBalance());', 'true 0', '1 in, then 1 out'),
+        runs('Account a = new Account(); a.deposit(1); System.out.println(a.withdraw(2) + " " + a.getBalance()); System.out.println(a.withdraw(1) + " " + a.getBalance());', 'false 1\ntrue 0', '1 in, then 2 out, then 1 out'),
       ],
       code: { '+Account': J`class Account {
   private int balance;
@@ -167,7 +167,7 @@ Moved 40: Ana has 5, Bo has 40`,
     },
     {
       title: 'From one to the other',
-      add: 'Write `transfer(from, to, amount)` beside `main`, for two accounts. It moves the money and gives back true, or changes nothing and gives back false.',
+      add: 'Write `transfer(from, to, amount)` beside `main`, for two accounts, with `static` in front. It moves the money and gives back true, or changes nothing and gives back false.',
       like: ['What a method gives back can be the question of an `if`.', J`static String find(String text, String word) {
   if (text.contains(word)) {
     return "there it is";
@@ -275,7 +275,7 @@ String[] second = {"jupiter", "Ice"};`,
 System.out.println("[" + typed.trim() + "]");
 System.out.println("RED".equalsIgnoreCase("red"));`],
       idea: 'Clean up what was given, then compare it in the way that doesn’t mind capitals.',
-      trace: ['What’s given is " lima ", and the answer is "Lima".', 'Without the spaces it’s "lima".', 'But for the capital they’re the same, so it’s true.'],
+      trace: ['What’s given is " lima ", and the answer is "Lima".', 'Without the spaces it’s "lima".', 'Only the capital differs, so it’s true.'],
       other: ['Whether two teams chose the same name:', J`static boolean taken(String wish, String team) {
   String clean = wish.trim().toLowerCase();
   return clean.equals(team.toLowerCase());
@@ -288,7 +288,7 @@ System.out.println("RED".equalsIgnoreCase("red"));`],
     },
     {
       title: 'Ask one',
-      add: 'Write `ask(number, given)`: the number of a question, and what was answered. It prints `Capital of Peru? Lima. Yes.`, or `… It is Lima.` in place of `Yes.`, and gives back whether it was right.',
+      add: 'Write `ask(number, given)`: the number of a question, and what was answered. It prints `Capital of Peru? Lima. Yes.` If it isn’t right, it ends with `It is Lima.` in place of `Yes.` It gives back whether it was right.',
       like: ['A method can print something and give something back too.', J`static final String[] DOORS = {"red", "blue"};
 
 static boolean knock(int number, boolean home) {
@@ -400,7 +400,7 @@ class Dishes {
     System.out.println(left.size() + " left");
   }
 }`],
-      checks: [lines('Capital of Peru? Lima. Yes.', 'Largest planet? Saturn. It is Jupiter.', 'Again: 2', 'Largest planet? jupiter. Yes.', 'Frozen water? Ice. Yes.', 'All of them now.')],
+      checks: [lines('Capital of Peru? Lima. Yes.', 'Largest planet? Saturn. It is Jupiter.', 'Again: 2', 'Largest planet? jupiter. Yes.', 'Frozen water? Ice. Yes.', 'All of them now.'), given({ second: '{"Mars", "Ice"}' }, 'The whole program, when the second answers are Mars and Ice', ['Again: 2', 'Largest planet? Mars. It is Jupiter.', 'Frozen water? Ice. Yes.'], ['All of them now.'])],
       code: { main: J`String[] first = {"Lima", "Saturn", "8", "snow"};
 String[] second = {"jupiter", "Ice"};
 List<Integer> all = new ArrayList<>();
@@ -413,16 +413,14 @@ missed = round(missed, second);
 if (missed.isEmpty()) {
   System.out.println("All of them now.");
 }` },
-      slips: [['"Again: " + missed.size()', '"Again: " + all.size()'], ['missed.isEmpty()', '!missed.isEmpty()']],
+      slips: [['"Again: " + missed.size()', '"Again: " + all.size()'], ['missed.isEmpty()', '!missed.isEmpty()'], ['missed.isEmpty()', 'missed.size() < 9']],
     },
   ],
   yours: ['Put in questions of your own.', 'Take two answers for a question, like 8 and eight.', 'Mix the questions with Collections.shuffle and new Random(7).'],
 }
 
-const ADVENTURE: Program = {
-  id: 'adventure', name: 'Adventure', title: 'Text adventure',
-  does: 'Walks through a small house by a list of commands. The garden door is locked until you’ve found the key.',
-  prints: J`You are in the hall. Ways: north, east.
+/** The whole walk, printed. */
+const WALK = J`You are in the hall. Ways: north, east.
 > go east
 The door is locked.
 > go north
@@ -434,7 +432,11 @@ You have the key.
 > go south
 You are in the hall. Ways: north, east.
 > go east
-You are in the garden. Out, in 6 commands.`,
+You are in the garden. Out, in 6 commands.`
+const ADVENTURE: Program = {
+  id: 'adventure', name: 'Adventure', title: 'Text adventure',
+  does: 'Walks through a small house by a list of commands. The garden door is locked until you’ve found the key.',
+  prints: WALK,
   imports: ['java.util.HashMap', 'java.util.Map'],
   start: {
     doors: J`static Map<String, String> doors() {
@@ -482,15 +484,13 @@ class Paint {
     {
       title: 'Look around',
       add: 'Write `look(room)`. It gives back `You are in the hall. Ways: north, east.` Try the four ways in this order: north, east, south, west.',
-      like: ['Putting commas between, and not after: add one only when there’s something already.', J`String out = "";
-for (String s : new String[]{"tea", "milk"}) {
-  if (!out.isEmpty()) {
-    out += " + ";
-  }
-  out += s;
+      like: ['Something between two, and nothing after the last: put it in front of each one but the first.', J`String[] teams = {"red", "blue", "green"};
+String line = teams[0];
+for (int i = 1; i < teams.length; i++) {
+  line += " against " + teams[i];
 }
-System.out.println(out);`],
-      idea: 'Go through the four ways, and keep those the map has a door for. `containsKey` answers that.',
+System.out.println(line);`],
+      idea: 'Go through the four ways, and keep those the map has a door for: `containsKey` answers that. The first one kept may not be north, so look at whether there’s any text yet.',
       trace: ['The room is the hall.', 'north: "hall north" is there. east: it’s there too, after a comma.', 'south and west aren’t there.'],
       other: ['Which days a shop is open, out of the week’s:', J`import java.util.Map;
 
@@ -522,7 +522,7 @@ class Shop {
     },
     {
       title: 'One command after another',
-      add: 'Write `play(commands)`. It starts in the hall, and prints `look`. For each command it prints `> go north`, does it, and looks again. What it doesn’t know gets `No idea how to dance.`',
+      add: 'Write `play(commands)`. It starts in the hall, and prints `look`. For each command it prints `> go north`, and does it. After a `go`, it looks again. What it doesn’t know gets `No idea how to dance.` The garden comes in the next step.',
       like: ['`startsWith` tells what kind of text it is, and `substring` gives the rest.', J`String typed = "say hello";
 if (typed.startsWith("say ")) {
   System.out.println(typed.substring(4));
@@ -563,7 +563,7 @@ if (typed.startsWith("say ")) {
     },
     {
       title: 'The key',
-      add: 'In the kitchen, `take key` prints `You have the key.` From the hall, `go east` without it prints `The door is locked.` With it, you’re out, and the game ends: `You are in the garden. Out, in 6 commands.`',
+      add: 'In the kitchen, `take key` prints `You have the key.` Elsewhere it’s `No idea how to take key.` From the hall, `go east` without it prints `The door is locked.` With it, the game ends: `You are in the garden. Out, in 6 commands.`',
       like: ['A boolean outside the loop remembers what happened in an earlier round.', J`boolean rang = false;
 for (String s : new String[]{"wait", "ring", "wait"}) {
   if (s.equals("ring")) {
@@ -589,6 +589,8 @@ for (String s : new String[]{"wait", "ring", "wait"}) {
       checks: [
         runs('play(new String[]{"go east", "go north", "take key", "go south", "go east", "dance"});', 'You are in the hall. Ways: north, east.\n> go east\nThe door is locked.\n> go north\nYou are in the kitchen. Ways: south.\n> take key\nYou have the key.\n> go south\nYou are in the hall. Ways: north, east.\n> go east\nYou are in the garden. Out, in 5 commands.'),
         runs('play(new String[]{"take key", "go east"});', 'You are in the hall. Ways: north, east.\n> take key\nNo idea how to take key.\n> go east\nThe door is locked.', 'take key in the hall, where there’s none, then go east'),
+        runs('play(new String[]{"go north", "go east"});', 'You are in the hall. Ways: north, east.\n> go north\nYou are in the kitchen. Ways: south.\n> go east\nYou are in the kitchen. Ways: south.', 'go east in the kitchen, where there’s no door that way'),
+        runs('play(new String[]{"go north", new String("take key")});', 'You are in the hall. Ways: north, east.\n> go north\nYou are in the kitchen. Ways: south.\n> take key\nYou have the key.', 'take key in the kitchen, in text made while it runs'),
       ],
       code: { play: J`static void play(String[] commands) {
   String room = "hall";
@@ -615,7 +617,7 @@ for (String s : new String[]{"wait", "ring", "wait"}) {
     }
   }
 }` },
-      slips: [[' && room.equals("kitchen")', ''], ['        return;\n', ''], ['room.equals("hall") && !key', 'room.equals("hall") && key']],
+      slips: [[' && room.equals("kitchen")', ''], ['        return;\n', ''], ['room.equals("hall") && !key', '!key'], ['command.equals("take key")', 'command == "take key"']],
     },
     {
       title: 'The whole walk',
@@ -641,10 +643,10 @@ static void show() {
 static void show() {
   System.out.println(most(new int[]{3, 9, 4}));
 }`],
-      checks: [lines('The door is locked.', 'No idea how to dance.', 'You have the key.', 'You are in the garden. Out, in 6 commands.')],
+      checks: [lines('The door is locked.', 'No idea how to dance.', 'You have the key.', 'You are in the garden. Out, in 6 commands.'), runs('main(new String[0]);', WALK, 'The whole program, and nothing twice')],
       code: { main: J`String[] commands = {"go east", "go north", "dance", "take key", "go south", "go east"};
 play(commands);` },
-      slips: [['play(commands)', 'play(new String[]{commands[0]})'], ['play(commands)', 'System.out.println(commands.length)']],
+      slips: [['play(commands)', 'play(new String[]{commands[0]})'], ['play(commands)', 'play(commands);\nplay(commands)'], ['play(commands)', 'System.out.println(commands.length)']],
     },
   ],
   yours: ['Add a room, with doors both ways.', 'Add something else to find, and something to do with it.', 'Let “look” tell you about the room again.'],
@@ -669,7 +671,7 @@ Likeliest: 7`,
   steps: [
     {
       title: 'Every way to land',
-      add: 'Write `ways(sides)`, for two dice with that many sides. It gives back an array of ints: at place 7 stands how many ways there are to make 7. The last place is the highest sum.',
+      add: 'Write `ways(sides)`, for two dice with that many sides. It gives back an array of ints: place 7 holds how many ways there are to make 7. The last place is the highest sum.',
       like: ['A loop inside a loop goes through every pair.', J`for (int row = 1; row <= 2; row++) {
   for (int seat = 1; seat <= 3; seat++) {
     System.out.println(row + "-" + seat);
@@ -700,7 +702,7 @@ Likeliest: 7`,
     },
     {
       title: 'How likely',
-      add: 'Write `chance(ways, sum)`. It gives back how many percent of all the ways make that sum, as a double.',
+      add: 'Write `chance(ways, sum)`. It gives back what percent of the ways make that sum, as a double.',
       like: ['An int divided by an int loses its decimals. Start with a double, and it keeps them.', J`int hits = 3;
 int shots = 8;
 System.out.println(100 * hits / shots);
@@ -735,7 +737,7 @@ for (int i = 0; i < names.length; i++) {
   }
 }
 System.out.println(at);`],
-      idea: 'Keep the place of the biggest so far. Compare what stands at the two places, and give back the place.',
+      idea: 'Keep the place of the biggest so far. Compare what’s at the two places, and give back the place.',
       trace: ['The ways are [0, 0, 1, 2, 1], and the best place is 0.', 'Place 2 has more than place 0. Place 3 has more than place 2.', 'Place 4 doesn’t have more, so it’s 3.'],
       other: ['The day with the least rain:', J`static int driest(double[] rain) {
   int day = 0;
@@ -773,7 +775,7 @@ for (int m = 0; m < sun.length; m++) {
   }
   System.out.printf("%2d %s %.2f%n", m + 1, rays, sun[m] / 24.0);
 }`],
-      checks: [lines(' 2 * 2.8%', ' 7 ****** 16.7%', '10 *** 8.3%', '12 * 2.8%', 'Likeliest: 7')],
+      checks: [{ main: [' 2 * 2.8%', ' 7 ****** 16.7%', '10 *** 8.3%', '12 * 2.8%', 'Likeliest: 7'], never: [' 1  0.0%'] }, given({ sides: '4' }, 'The whole program, when the dice have 4 sides', [' 2 * 6.3%', ' 5 **** 25.0%', ' 8 * 6.3%', 'Likeliest: 5'])],
       code: { main: J`int sides = 6;
 int[] ways = ways(sides);
 for (int sum = 2; sum < ways.length; sum++) {
@@ -784,7 +786,7 @@ for (int sum = 2; sum < ways.length; sum++) {
   System.out.printf("%2d %s %.1f%%%n", sum, stars, chance(ways, sum));
 }
 System.out.println("Likeliest: " + likeliest(ways));` },
-      slips: [['sum < ways.length', 'sum < ways.length - 1'], ['%2d %s', '%d %s']],
+      slips: [['sum < ways.length', 'sum < ways.length - 1'], ['%2d %s', '%d %s'], ['likeliest(ways)', '7']],
     },
   ],
   yours: ['Do it for three dice.', 'Roll 3,600 times with new Random(7), and put what came up beside the odds.', 'How likely is it to roll higher than someone else’s 8?'],

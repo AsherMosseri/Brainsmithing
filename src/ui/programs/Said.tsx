@@ -72,7 +72,7 @@ function Failed({ x, onLine }: { x: Checked; onLine: (n: number) => void }) {
     <dl className="pg-failed">
       <dt>What went in</dt><dd>{x.about ?? (x.went ? <Code label="What went in">{x.went}</Code> : wentIn(x))}{x.about && x.went && <details className="pg-ran"><summary>The lines it ran</summary><Code label="The lines it ran">{x.went.replace(/; (?=\S)/g, ';\n')}</Code></details>}</dd>
       <dt>{x.went ? 'What came out' : 'What it printed'}</dt><dd><Code label="What came out">{x.came}</Code></dd>
-      <dt>{x.went ? 'What was expected' : 'A line that isn’t there yet'}</dt><dd><Code label="What was expected">{x.wanted}</Code></dd>
+      {x.stray === undefined ? <><dt>{x.went ? 'What was expected' : 'A line that isn’t there yet'}</dt><dd><Code label="What was expected">{x.wanted}</Code></dd></> : <><dt>A line with no place there</dt><dd><Code label="What has no place there">{x.stray}</Code></dd></>}
       {x.note && <><dt>Why</dt><dd><Told t={x.note} onLine={onLine} /></dd></>}
     </dl>
   )

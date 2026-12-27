@@ -15,7 +15,7 @@ String found = "aol rlf pz bukly aol tha";` },
   steps: [
     {
       title: 'One letter',
-      add: 'Write `shift(c, by)`, with a char and an int. A small letter moves that many places on, and after z comes a again. Any other sign stays as it is.',
+      add: 'Write `shift(c, by)`, with a char and an int, and `static` in front of it. A small letter moves that many places on, and after z comes a again. Anything else stays as it is, a capital too.',
       like: ['A char is a number underneath. Taking away `\'a\'` gives its place, and % goes around.', J`int place = 'd' - 'a';
 int day = (5 + 4) % 7;
 char third = (char) ('a' + 2);
@@ -28,7 +28,7 @@ System.out.println(place + " " + day + " " + third);`],
   }
   return (hour + by) % 24;
 }`],
-      checks: [call("shift('a', 3)", 'd'), call("shift('y', 3)", 'b'), call("shift('z', 1)", 'a'), call("shift('?', 5)", '?'), call("shift('m', 0)", 'm')],
+      checks: [call("shift('a', 3)", 'd'), call("shift('y', 3)", 'b'), call("shift('z', 1)", 'a'), call("shift('?', 5)", '?'), call("shift('M', 3)", 'M'), call("shift('m', 0)", 'm')],
       code: { shift: J`static char shift(char c, int by) {
   if (c < 'a' || c > 'z') {
     return c;
@@ -36,7 +36,7 @@ System.out.println(place + " " + day + " " + third);`],
   int place = (c - 'a' + by) % 26;
   return (char) ('a' + place);
 }` },
-      slips: [['(c - \'a\' + by) % 26', 'c - \'a\' + by'], ['% 26', '% 25'], ['  if (c < \'a\' || c > \'z\') {\n    return c;\n  }\n', '']],
+      slips: [['(c - \'a\' + by) % 26', 'c - \'a\' + by'], ['% 26', '% 25'], ['c < \'a\' || c > \'z\'', '!Character.isLetter(c)'], ['  if (c < \'a\' || c > \'z\') {\n    return c;\n  }\n', '']],
     },
     {
       title: 'A whole message',
@@ -161,13 +161,12 @@ Most: the, 4 times`,
     {
       title: 'Only the words',
       add: 'Write `tidy(text)`. It gives the text back in small letters, with everything but letters and spaces left out.',
-      like: ['`Character.isLetter` says if a char is a letter. Text can be built from only the ones you want.', J`StringBuilder digits = new StringBuilder();
-for (char c : "room 12b".toCharArray()) {
-  if (Character.isDigit(c)) {
-    digits.append(c);
-  }
-}
-System.out.println(digits);`],
+      like: ['A `StringBuilder` grows a char at a time. `Character.isLetter` says if a char is a letter.', J`StringBuilder sign = new StringBuilder();
+sign.append('O');
+sign.append('K');
+System.out.println(sign);
+System.out.println(Character.isLetter('7'));
+System.out.println("LOUD".toLowerCase());`],
       idea: 'Make it all small first. Then go through it and keep a sign only if it’s a letter or a space.',
       trace: ['The text is "Hi, You!"', 'In small letters it’s "hi, you!"', 'The comma and the ! are left out: "hi you".'],
       other: ['A phone number with only its digits and its plus:', J`static String number(String typed) {
@@ -193,7 +192,7 @@ System.out.println(digits);`],
     },
     {
       title: 'Count them',
-      add: 'Write `count(text)`. It gives back a map from each word to how often it comes: `Map<String, Integer>`. Tidy the text first, then `split(" ")` it.',
+      add: 'Write `count(text)`. It gives back a map from each word to how often it comes: `Map<String, Integer>`. Tidy the text first, then `split(" ")` it. Two spaces in a row leave an empty word between them. Skip empty ones.',
       like: ['A map keeps a value under a key. `getOrDefault` has an answer ready for a key that isn’t there yet.', J`import java.util.HashMap;
 import java.util.Map;
 
@@ -220,15 +219,17 @@ class Game {
     return all;
   }
 }`],
-      checks: [call('count("the cat the dog").get("the")', '2'), call('count("The cat. The dog!").get("the")', '2'), call('count("the cat the dog").size()', '3'), call('count("so so so").get("so")', '3')],
+      checks: [call('count("the cat the dog").get("the")', '2'), call('count("The cat. The dog!").get("the")', '2'), call('count("the cat the dog").size()', '3'), call('count("so so so").get("so")', '3'), call('count("one  two 3 four")', '{four=1, one=1, two=1}')],
       code: { count: J`static Map<String, Integer> count(String text) {
   Map<String, Integer> counts = new HashMap<>();
   for (String word : tidy(text).split(" ")) {
-    counts.put(word, counts.getOrDefault(word, 0) + 1);
+    if (!word.isEmpty()) {
+      counts.put(word, counts.getOrDefault(word, 0) + 1);
+    }
   }
   return counts;
 }` },
-      slips: [['counts.getOrDefault(word, 0) + 1', '1'], ['tidy(text)', 'text'], ['getOrDefault(word, 0)', 'getOrDefault(word, 1)']],
+      slips: [['counts.getOrDefault(word, 0) + 1', '1'], ['tidy(text)', 'text'], ['getOrDefault(word, 0)', 'getOrDefault(word, 1)'], ['!word.isEmpty()', 'word != null']],
     },
     {
       title: 'The one used most',
@@ -375,35 +376,35 @@ System.out.println(b);`],
   }
   return least;
 }`],
-      checks: [call('biggest(new int[]{3, 8, 5})', '8'), call('biggest(new int[]{7})', '7'), call('biggest(new int[]{-4, -2, -9})', '-2')],
+      checks: [call('biggest(new int[]{3, 8, 5})', '8'), call('biggest(new int[]{2, 9})', '9'), call('biggest(new int[]{7})', '7'), call('biggest(new int[]{-4, -2, -9})', '-2')],
       code: { biggest: J`static int biggest(int[] values) {
   int most = values[0];
-  for (int v : values) {
-    most = Math.max(most, v);
+  for (int i = 1; i < values.length; i++) {
+    most = Math.max(most, values[i]);
   }
   return most;
 }` },
-      slips: [['int most = values[0]', 'int most = 0'], ['Math.max(most, v)', 'v']],
+      slips: [['int most = values[0]', 'int most = 0'], ['Math.max(most, values[i])', 'values[i]'], ['i < values.length', 'i < values.length - 1']],
     },
     {
       title: 'One row',
-      add: 'Write `row(name, value, most)`. It gives back the name in 5 places, the bar, a space and the value. A value as big as `most` gets 20 stars, half of it gets 10.',
+      add: 'Write `row(name, value, most)`. It gives back the name in 5 places, the bar, a space and the value. A value as big as `most` gets 20 stars, half of it gets 10. Drop any part of a star.',
       like: ['To shrink a number to a smaller scale: multiply first, then divide.', J`int points = 45;
 int outOf = 60;
 int percent = points * 100 / outOf;
 System.out.println(percent);`],
-      idea: 'The stars are to 20 what the value is to `most`. With ints, dividing first would throw nearly everything away.',
+      idea: '20 stars stand for `most`. So take 20 for the value too, and divide by `most` last: with ints, dividing first throws nearly everything away.',
       trace: ['The value is 4200 and most is 10000.', '4200 times 20 is 84000.', 'Divided by 10000 that’s 8, since the rest is cut off.'],
       other: ['How far along a 40-step bar a download is:', J`static String loaded(String file, int done, int size) {
   int marks = done * 40 / size;
   return String.format("%-8s%d of 40", file, marks);
 }`],
-      checks: [call('row("Mon", 4200, 10000)', 'Mon  ******** 4200'), call('row("Thu", 50, 50)', 'Thu  ******************** 50'), call('row("Fri", 25, 50)', 'Fri  ********** 25')],
+      checks: [call('row("Mon", 4200, 10000)', 'Mon  ******** 4200'), call('row("Thu", 50, 50)', 'Thu  ******************** 50'), call('row("Fri", 25, 50)', 'Fri  ********** 25'), call('row("Fri", 3900, 10000)', 'Fri  ******* 3900')],
       code: { row: J`static String row(String name, int value, int most) {
   int stars = value * 20 / most;
   return String.format("%-5s%s %d", name, bar(stars), value);
 }` },
-      slips: [['value * 20 / most', 'value / most * 20'], ['value * 20 / most', 'value / 20'], ['%-5s', '%s ']],
+      slips: [['value * 20 / most', 'value / most * 20'], ['value * 20 / most', 'value / 20'], ['value * 20 / most', '(int) Math.round(value * 20.0 / most)'], ['%-5s', '%s ']],
     },
     {
       title: 'The chart',
@@ -444,7 +445,7 @@ const BINARY: Program = {
   steps: [
     {
       title: 'Into ones and zeros',
-      add: 'Write `toBinary(n)`. It gives back an int as ones and zeros, in a String. For 0 it’s `"0"`. Do it with % and /, not with one of Java’s own methods.',
+      add: 'Write `toBinary(n)`. It turns an int into a String of ones and zeros. For 0 it’s `"0"`. Do it with % and /, not with one of Java’s own methods.',
       like: ['% 10 gives the last digit of a number, and / 10 drops it.', J`int n = 472;
 System.out.println(n % 10);
 n = n / 10;
@@ -476,11 +477,10 @@ System.out.println(n);`],
     {
       title: 'Back again',
       add: 'Write `fromBinary(bits)`. It takes a String of ones and zeros and gives back the int, with a loop of your own.',
-      like: ['Reading a number from the left: what you have so far, times ten, and the next digit.', J`int value = 0;
-for (char c : "472".toCharArray()) {
-  value = value * 10 + (c - '0');
-}
-System.out.println(value);`],
+      like: ['Hours into seconds: each step multiplies what there is so far, then adds the new part.', J`int hours = 2;
+int minutes = hours * 60 + 35;
+int seconds = minutes * 60 + 10;
+System.out.println(seconds);`],
       idea: 'Every new digit doubles what came before it. A 1 then adds one more.',
       trace: ['The bits are "110", and the value is 0.', '1: twice 0, and 1, is 1.', '1: twice 1, and 1, is 3. Then 0: twice 3 is 6.'],
       other: ['Reading a number in base five:', J`static int fromFive(String digits) {
@@ -632,7 +632,7 @@ class Words {
     System.out.println(words);
   }
 }`],
-      idea: 'Compare the days first. Only when they’re equal do the minutes have a say.',
+      idea: 'Compare the days first. Only when they’re equal do the minutes count.',
       trace: ['Two tasks: day 3, and day 1. 3 minus 1 is above 0, so the second goes first.', 'Two on day 1, with 15 and 5 minutes. The days are equal.', '15 minus 5 is above 0, so the one with 5 goes first.'],
       other: ['Runners by laps, and by name where the laps are equal:', J`import java.util.List;
 
@@ -727,7 +727,7 @@ class Doors {
     },
     {
       title: 'The list',
-      add: 'In `main`, make a task from each place in the arrays, and sort them. Finish `Email the coach`. Print each with `[x]` or `[ ]` in front, then the minutes to go.',
+      add: 'In `main`, make a task from each place in the arrays, and sort them. Finish `Email the coach`. Print each with `[x]` or `[ ]` in front. Last, `85 minutes to go`: the minutes of everything not done.',
       like: ['An array of parts becomes a list of objects in one loop.', J`import java.util.ArrayList;
 import java.util.List;
 

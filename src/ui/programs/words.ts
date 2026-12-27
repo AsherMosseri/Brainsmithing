@@ -47,6 +47,7 @@ export const NOTHING = 'nothing'
 export const wentIn = (c: Checked): string => c.about ?? c.went ?? 'The whole program'
 export function failSays(c: Checked): string {
   const note = c.note ? ` ${troubleSays(c.note)}` : ''
+  if (c.stray !== undefined) return `${wentIn(c)}. It printed ${c.stray}, which has no place there.`
   return `${wentIn(c)}. Came out: ${cut(c.came || NOTHING, 160)}. Expected: ${cut(c.wanted || NOTHING, 160)}.${note}`
 }
 /** Which line to mark in the box, for a run or a check of this very text. */

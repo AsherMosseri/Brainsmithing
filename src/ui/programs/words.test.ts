@@ -30,6 +30,7 @@ describe('the words', () => {
   it('say what a check tried in words where it has them, and “nothing” for nothing', () => {
     expect(failSays({ ...off, about: 'Twice two', came: '', note: { line: 3, say: 'It stopped.' } })).toBe('Twice two. Came out: nothing. Expected: 4. Line 3: It stopped.')
     expect(failSays({ ...off, went: null })).toMatch(/^The whole program\./)
+    expect(failSays({ ...off, went: null, about: 'The whole program, when last is 25', stray: '2:00 over' })).toBe('The whole program, when last is 25. It printed 2:00 over, which has no place there.')
   })
   it('keep what this app can’t do apart from what doesn’t run yet', () => { expect(heading(T)).toBe('It doesn’t run yet'); expect(heading({ ...T, beyond: true })).toBe('This app can’t run that') })
   it('mark the line that was named, and none when it ran', () => {

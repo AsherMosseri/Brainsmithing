@@ -1,7 +1,7 @@
 // Grids: a maze to walk, the Game of Life, a referee for tic-tac-toe, and a
 // snake played by a list of moves.
 
-import { call, J, lines, runs, type Program } from '../kit.ts'
+import { call, given, J, lines, runs, type Program } from '../kit.ts'
 
 const MAZE: Program = {
   id: 'maze', name: 'Maze', title: 'Walk a maze',
@@ -25,7 +25,7 @@ Out!`,
   steps: [
     {
       title: 'Where is it?',
-      add: 'Write `find(map, sign)`, with an array of Strings and a char. It gives back an `int[]` with the row and the column where that sign stands, or `null` if it’s nowhere.',
+      add: 'Write `find(map, sign)`, with an array of Strings and a char, and `static` in front of it. It gives back an `int[]` with the row and the column where that sign is, or `null` if it’s nowhere.',
       like: ['A map in Strings is read row by row, and each row letter by letter.', J`String[] rows = {"ab", "cd"};
 for (int r = 0; r < rows.length; r++) {
   for (int c = 0; c < rows[r].length(); c++) {
@@ -75,7 +75,7 @@ for (int r = 0; r < rows.length; r++) {
   }
   return !taken[seat];
 }`],
-      checks: [call('open(MAP, 1, 2)', 'true'), call('open(MAP, 0, 0)', 'false'), call('open(MAP, -1, 3)', 'false'), call('open(MAP, 3, 7)', 'false'), call('open(MAP, 5, 1)', 'false'), call('open(MAP, 3, 5)', 'true')],
+      checks: [call('open(MAP, 1, 2)', 'true'), call('open(MAP, 0, 0)', 'false'), call('open(MAP, -1, 3)', 'false'), call('open(MAP, 3, 7)', 'false'), call('open(MAP, 5, 1)', 'false'), call('open(MAP, 3, 5)', 'true'), call('open(MAP, 1, -1)', 'false'), call('open(new String[]{"..", ".."}, 0, 0)', 'true')],
       code: { open: J`static boolean open(String[] map, int row, int col) {
   if (row < 0 || row >= map.length || col < 0 || col >= map[row].length()) {
     return false;
@@ -190,7 +190,11 @@ System.out.println(there);`],
 int[] dart = {1, 1};
 char hit = board[dart[0]].charAt(dart[1]);
 System.out.println(hit == 'o' ? "Middle" : "Close");`],
-      checks: [lines('#S*#..#', '##*#.##', '#.***E#', 'Out!')],
+      checks: [
+        lines('#S*#..#', '##*#.##', '#.***E#', 'Out!'),
+        given({ moves: '"RDDDRR"' }, 'The whole program, when the moves are RDDDRR, one short of E', ['#.***E#', 'Still inside.'], ['Out!']),
+        given({ moves: '"RDDRRUUR"' }, 'The whole program, when the moves are RDDRRUUR, in E’s column', ['#S*#**#', 'Still inside.'], ['Out!']),
+      ],
       code: { main: J`String moves = "RDDDRRR";
 draw(MAP, moves);
 int[] end = walk(MAP, moves);
@@ -199,7 +203,7 @@ if (MAP[end[0]].charAt(end[1]) == 'E') {
 } else {
   System.out.println("Still inside.");
 }` },
-      slips: [["== 'E'", "== 'S'"], ['draw(MAP, moves);\n', '']],
+      slips: [["== 'E'", "== 'S'"], ['draw(MAP, moves);\n', ''], ["MAP[end[0]].charAt(end[1]) == 'E'", "end[1] == find(MAP, 'E')[1]"], ["== 'E'", "!= '#'"]],
     },
   ],
   yours: ['Draw a bigger maze, and find the moves for it.', 'Count the bumps.', 'Let it find the way itself: keep a wall on your right.'],
@@ -318,6 +322,7 @@ System.out.println(sum);`],
       checks: [
         call('neighbors(read(new String[]{"###", "###", "###"}), 1, 1)', '8'), call('neighbors(read(new String[]{"###", "###", "###"}), 0, 0)', '3'),
         call('neighbors(read(new String[]{"...", ".#.", "..."}), 1, 1)', '0'), call('neighbors(read(new String[]{"#..", "...", "..#"}), 1, 1)', '2'), call('neighbors(read(new String[]{"##", "##"}), 1, 1)', '3'),
+        call('neighbors(read(new String[]{"#.#.#", ".....", "#.#.#", ".....", "#.#.#"}), 2, 2)', '0'),
       ],
       code: { neighbors: J`static int neighbors(boolean[][] grid, int row, int col) {
   int count = 0;
@@ -378,7 +383,7 @@ System.out.println(fresh[2]);`],
     },
     {
       title: 'Let it run',
-      add: 'In `main`, show the first grid under `Turn 0`, then two more turns, each under its own number.',
+      add: 'In `main`, show three turns, each under a line like `Turn 0`. Turn 0 is the first grid, unchanged.',
       like: ['A variable can be given what a method makes out of it.', J`static int twice(int n) {
   return n * 2;
 }
@@ -397,7 +402,7 @@ for (int fold = 0; fold <= 3; fold++) {
   System.out.println("Fold " + fold + ": " + wide);
   wide = wide / 2;
 }`],
-      checks: [lines('Turn 0', '.#...', '..#..', '###..', 'Turn 1', '#.#..', '.##..', '.#...', 'Turn 2', '..#..', '#.#..', '.##..')],
+      checks: [{ main: ['Turn 0', '.#...', '..#..', '###..', 'Turn 1', '#.#..', '.##..', '.#...', 'Turn 2', '..#..', '#.#..', '.##..'], never: ['Turn 3'] }],
       code: { main: J`String[] first = {".#...", "..#..", "###..", "....."};
 boolean[][] grid = read(first);
 for (int turn = 0; turn <= 2; turn++) {
@@ -463,7 +468,7 @@ static void show() {
       checks: [
         runs('char[] b = ".........".toCharArray(); System.out.println(place(b, 5, \'X\')); System.out.println(new String(b));', 'true\n....X....', 'X on spot 5 of an empty board'),
         runs('char[] b = "O........".toCharArray(); System.out.println(place(b, 1, \'X\')); System.out.println(new String(b));', 'false\nO........', 'X on spot 1, where O is'),
-        runs('char[] b = ".........".toCharArray(); System.out.println(place(b, 0, \'X\') + " " + place(b, 10, \'X\') + " " + place(b, 9, \'O\')); System.out.println(new String(b));', 'false false true\n........O', 'Spots 0, 10 and 9'),
+        runs('char[] b = ".........".toCharArray(); System.out.println(place(b, 0, \'X\') + " " + place(b, 10, \'X\') + " " + place(b, 9, \'O\') + " " + place(b, 1, \'X\')); System.out.println(new String(b));', 'false false true true\nX.......O', 'Spots 0, 10, 9 and 1'),
       ],
       code: { place: J`static boolean place(char[] board, int spot, char who) {
   if (spot < 1 || spot > 9 || board[spot - 1] != '.') {
@@ -484,7 +489,7 @@ for (int[] p : pairs) {
   }
 }`],
       idea: 'For each line, look at the board in its three places. One line that fits is enough. If none did, it’s a no.',
-      trace: ['The board is XXX in the top row, and who is X.', 'The first line is 0, 1, 2, and X stands in all three: true.', 'For O no line fits, so after all eight it’s false.'],
+      trace: ['The board is XXX in the top row, and who is X.', 'The first line is 0, 1, 2, and X is in all three: true.', 'For O no line fits, so after all eight it’s false.'],
       other: ['Whether any recipe can be made from what’s in the house:', J`static boolean dinner(boolean[] have, int[][] recipes) {
   for (int[] needs : recipes) {
     if (have[needs[0]] && have[needs[1]]) {
@@ -493,7 +498,8 @@ for (int[] p : pairs) {
   }
   return false;
 }`],
-      checks: [call("wins(\"XXXOO....\".toCharArray(), 'X')", 'true'), call("wins(\"XXXOO....\".toCharArray(), 'O')", 'false'), call("wins(\"O..XO.X.O\".toCharArray(), 'O')", 'true'), call("wins(\".........\".toCharArray(), 'X')", 'false'), call("wins(\"X.OXO.X..\".toCharArray(), 'X')", 'true')],
+      checks: [call("wins(\"XXXOO....\".toCharArray(), 'X')", 'true'), call("wins(\"XXXOO....\".toCharArray(), 'O')", 'false'), call("wins(\"O..XO.X.O\".toCharArray(), 'O')", 'true'), call("wins(\".........\".toCharArray(), 'X')", 'false'), call("wins(\"X.OXO.X..\".toCharArray(), 'X')", 'true'),
+        runs('System.out.println(wins("XX.......".toCharArray(), \'X\') + " " + wins("X.X......".toCharArray(), \'X\') + " " + wins(".XX......".toCharArray(), \'X\'));', 'false false false', 'Boards with only two in a line: 1 and 2, 1 and 3, 2 and 3')],
       code: { wins: J`static boolean wins(char[] board, char who) {
   for (int[] line : LINES) {
     if (board[line[0]] == who && board[line[1]] == who && board[line[2]] == who) {
@@ -538,7 +544,7 @@ for (int[] p : pairs) {
     },
     {
       title: 'Whose turn',
-      add: 'Write `play(board, moves)`. X begins. A good move prints `X on 5`, and then it’s the other’s turn. A bad one prints `X: 1 is taken`, and X goes again. It stops and gives back `X wins`, `O wins`, `A draw` or `Not over`.',
+      add: 'Write `play(board, moves)`. X begins, and they take turns. A good move prints `X on 5`, a bad one `X: 1 is taken` or `X: 12 isn\'t a spot`, and X goes again. It gives back `X wins`, `O wins`, `A draw` or `Not over`.',
       like: ['Two that take turns can swap in one line.', J`char now = 'A';
 for (int i = 0; i < 4; i++) {
   System.out.print(now);
@@ -567,13 +573,16 @@ System.out.println();`],
         runs('System.out.println(play(".........".toCharArray(), new int[]{5, 5, 1}));', 'X on 5\nO: 5 is taken\nO on 1\nNot over'),
         runs('System.out.println(play(".........".toCharArray(), new int[]{9, 1, 8, 2, 5, 3}));', 'X on 9\nO on 1\nX on 8\nO on 2\nX on 5\nO on 3\nO wins'),
         runs('System.out.println(play(".........".toCharArray(), new int[]{5, 1, 3, 7, 4, 6, 2, 8, 9}));', 'X on 5\nO on 1\nX on 3\nO on 7\nX on 4\nO on 6\nX on 2\nO on 8\nX on 9\nA draw'),
+        runs('System.out.println(play(".........".toCharArray(), new int[]{1, 5, 2, 6, 4, 7, 8, 9, 3}));', 'X on 1\nO on 5\nX on 2\nO on 6\nX on 4\nO on 7\nX on 8\nO on 9\nX on 3\nX wins', 'A full board, and X gets a line with the ninth move'),
+        runs('System.out.println(play(".........".toCharArray(), new int[]{12, 1, 1, 9, 9, 10, 0}));', "X: 12 isn't a spot\nX on 1\nO: 1 is taken\nO on 9\nX: 9 is taken\nX: 10 isn't a spot\nX: 0 isn't a spot\nNot over", 'The moves 12, 1, 1, 9, 9, 10 and 0'),
       ],
       code: { play: J`static String play(char[] board, int[] moves) {
   char who = 'X';
   int good = 0;
   for (int spot : moves) {
     if (!place(board, spot, who)) {
-      System.out.println(who + ": " + spot + " is taken");
+      String why = spot < 1 || spot > 9 ? "isn't a spot" : "is taken";
+      System.out.println(who + ": " + spot + " " + why);
       continue;
     }
     System.out.println(who + " on " + spot);
@@ -588,7 +597,7 @@ System.out.println();`],
   }
   return "Not over";
 }` },
-      slips: [['is taken");\n      continue;', 'is taken");\n      who = who == \'X\' ? \'O\' : \'X\';\n      continue;'], ['good == 9', 'good == 8'], ["    who = who == 'X' ? 'O' : 'X';\n  }", '  }']],
+      slips: [['+ why);\n      continue;', '+ why);\n      who = who == \'X\' ? \'O\' : \'X\';\n      continue;'], ['    if (wins(board, who)) {\n      return who + " wins";\n    }\n    if (good == 9) {\n      return "A draw";\n    }', '    if (good == 9) {\n      return "A draw";\n    }\n    if (wins(board, who)) {\n      return who + " wins";\n    }'], ['spot < 1 || spot > 9', 'spot < 0'], ["    who = who == 'X' ? 'O' : 'X';\n  }", '  }']],
     },
     {
       title: 'The game',
@@ -609,13 +618,13 @@ static void show() {
   System.out.println(flour[0] + " cups left");
   System.out.println(verdict);
 }`],
-      checks: [lines('X: 1 is taken', 'X on 9', 'OXX', 'XXO', 'OOX', 'A draw')],
+      checks: [lines('X: 1 is taken', 'X on 9', 'OXX', 'XXO', 'OOX', 'A draw'), given({ moves: '{1, 4, 2, 5, 3}' }, 'The whole program, when the moves are 1, 4, 2, 5 and 3', ['X on 3', 'XXX', 'OO.', '...', 'X wins'], ['A draw'])],
       code: { main: J`int[] moves = {5, 1, 1, 3, 7, 4, 6, 2, 8, 9};
 char[] board = ".........".toCharArray();
 String result = play(board, moves);
 show(board);
 System.out.println(result);` },
-      slips: [['String result = play(board, moves);\nshow(board);', 'show(board);\nString result = play(board, moves);'], ['System.out.println(result)', 'System.out.println("Not over")']],
+      slips: [['String result = play(board, moves);\nshow(board);', 'show(board);\nString result = play(board, moves);'], ['System.out.println(result)', 'System.out.println("Not over")'], ['System.out.println(result)', 'System.out.println("A draw")']],
     },
   ],
   yours: ['Say which line won.', 'Say no to more moves once the game is over.', 'Write a player: it wins if it can, blocks if it has to, and else takes the middle.'],
@@ -684,8 +693,8 @@ class Cafe {
       slips: [['piece[0] == row && piece[1] == col', 'piece[0] == row || piece[1] == col'], ['piece[0] == row && piece[1] == col', 'piece[0] == col && piece[1] == row']],
     },
     {
-      title: 'One place on',
-      add: 'Write `ahead(head, way)`, for an `int[]` and a char: U, D, L or R. It gives back a new `int[]`, one place on in that way.',
+      title: 'One step',
+      add: 'Write `ahead(head, way)`, for an `int[]` and a char: U, D, L or R. It gives back a new `int[]`, one step that way. Row 0 is at the top.',
       like: ['A `switch` picks by a value. `break` ends a case.', J`char size = 'M';
 int inches = 0;
 switch (size) {
@@ -703,8 +712,8 @@ System.out.println(inches);`],
   return new int[]{from[0] + 2, from[1] + 1};
 }`],
       checks: [
-        runs("int[] h = {3, 3}; int[] u = ahead(h, 'U'); int[] d = ahead(h, 'D'); System.out.println(u[0] + \",\" + u[1] + \" \" + d[0] + \",\" + d[1]);", '2,3 4,3', 'From 3,3 up, and from 3,3 down'),
-        runs("int[] h = {3, 3}; int[] l = ahead(h, 'L'); int[] r = ahead(h, 'R'); System.out.println(l[0] + \",\" + l[1] + \" \" + r[0] + \",\" + r[1]);", '3,2 3,4', 'From 3,3 left, and from 3,3 right'),
+        runs("int[] h = {2, 4}; int[] u = ahead(h, 'U'); int[] d = ahead(h, 'D'); System.out.println(u[0] + \",\" + u[1] + \" \" + d[0] + \",\" + d[1]);", '1,4 3,4', 'From 2,4 up, and from 2,4 down'),
+        runs("int[] h = {2, 4}; int[] l = ahead(h, 'L'); int[] r = ahead(h, 'R'); System.out.println(l[0] + \",\" + l[1] + \" \" + r[0] + \",\" + r[1]);", '2,3 2,5', 'From 2,4 left, and from 2,4 right'),
         runs("int[] h = {3, 3}; ahead(h, 'U'); System.out.println(h[0] + \",\" + h[1]);", '3,3', 'The head itself, after ahead'),
       ],
       code: { ahead: J`static int[] ahead(int[] head, char way) {
@@ -722,7 +731,7 @@ System.out.println(inches);`],
     },
     {
       title: 'Move and eat',
-      add: 'Write `move(body, way, food)`. A new head goes on the front. If it’s on the food, the snake stays one longer, and it gives back true. If not, the last piece goes, and it’s false.',
+      add: 'Write `move(body, way, food)`, where the food is an `int[]`, row then column. A new head goes on the front. If it’s on the food, the snake stays one longer, and it gives back true. If not, the last piece goes, and it’s false.',
       like: ['`add(0, x)` puts something at the front of a list, and `remove(i)` takes out what’s at a place.', J`import java.util.ArrayList;
 import java.util.List;
 
@@ -751,7 +760,8 @@ class Inbox {
 }`],
       checks: [
         runs("List<int[]> b = new ArrayList<>(); b.add(new int[]{0, 1}); b.add(new int[]{0, 0}); System.out.println(move(b, 'R', new int[]{0, 2})); for (int[] p : b) System.out.println(p[0] + \",\" + p[1]);", 'true\n0,2\n0,1\n0,0', 'A snake on 0,1 and 0,0 goes right, onto food'),
-        runs("List<int[]> b = new ArrayList<>(); b.add(new int[]{0, 1}); b.add(new int[]{0, 0}); System.out.println(move(b, 'D', new int[]{0, 2})); for (int[] p : b) System.out.println(p[0] + \",\" + p[1]);", 'false\n1,1\n0,1', 'The same snake goes down, with no food there'),
+        runs("List<int[]> b = new ArrayList<>(); b.add(new int[]{0, 1}); b.add(new int[]{0, 0}); System.out.println(move(b, 'D', new int[]{1, 3})); for (int[] p : b) System.out.println(p[0] + \",\" + p[1]);", 'false\n1,1\n0,1', 'The same snake goes down, and the food is in that row, further on'),
+        runs("List<int[]> b = new ArrayList<>(); b.add(new int[]{0, 1}); b.add(new int[]{0, 0}); System.out.println(move(b, 'D', new int[]{4, 1}) + \" \" + b.size());", 'false 2', 'It goes down again, and the food is in that column, further on'),
       ],
       code: { move: J`static boolean move(List<int[]> body, char way, int[] food) {
   int[] head = ahead(body.get(0), way);
@@ -791,6 +801,8 @@ class Chain {
       checks: [
         runs('List<int[]> b = new ArrayList<>(); b.add(new int[]{0, 0}); b.add(new int[]{0, 1}); System.out.println(crashed(b, 6));', 'false', 'A snake on 0,0 and 0,1'),
         runs('List<int[]> b = new ArrayList<>(); b.add(new int[]{0, 6}); b.add(new int[]{0, 5}); System.out.println(crashed(b, 6)); b.set(0, new int[]{-1, 5}); System.out.println(crashed(b, 6));', 'true\ntrue', 'A head on 0,6, then one on -1,5, on a grid of 6'),
+        runs('List<int[]> b = new ArrayList<>(); b.add(new int[]{6, 0}); b.add(new int[]{5, 0}); System.out.println(crashed(b, 6)); b.set(0, new int[]{0, -1}); System.out.println(crashed(b, 6));', 'true\ntrue', 'A head on 6,0, then one on 0,-1, on a grid of 6'),
+        runs('List<int[]> b = new ArrayList<>(); b.add(new int[]{5, 5}); b.add(new int[]{5, 4}); b.add(new int[]{4, 4}); b.add(new int[]{4, 5}); System.out.println(crashed(b, 6));', 'false', 'A head on 5,5, the last place of a grid of 6, with pieces beside and above it'),
         runs('List<int[]> b = new ArrayList<>(); b.add(new int[]{1, 1}); b.add(new int[]{1, 2}); b.add(new int[]{0, 2}); b.add(new int[]{0, 1}); b.add(new int[]{1, 1}); System.out.println(crashed(b, 6));', 'true', 'A snake that bites its tail'),
       ],
       code: { crashed: J`static boolean crashed(List<int[]> body, int size) {
@@ -806,7 +818,7 @@ class Chain {
   }
   return false;
 }` },
-      slips: [['col >= size', 'col > size'], ['int i = 1', 'int i = 0'], ['i < body.size()', 'i < 1']],
+      slips: [['col >= size', 'col > size'], ['row >= size', 'row > size'], ['col < 0 || ', ''], ['i < body.size()', 'i < 1']],
     },
     {
       title: 'Draw it',
@@ -872,7 +884,7 @@ for (int km = 1; km <= 10; km++) {
   }
 }
 System.out.println(next + " drinks");`],
-      checks: [lines('...*..', 'o.....', 'oo....', '.oO...', '......', 'Length 5 after 10 moves')],
+      checks: [lines('...*..', 'o.....', 'oo....', '.oO...', '......', 'Length 5 after 10 moves'), given({ moves: '"RRUR"' }, 'The whole program, when the moves are RRUR, off the top', ['Crashed on move 3'], ['Length 2 after 4 moves', 'Crashed on move 4'])],
       code: { main: J`String moves = "RRDDLLDRDR";
 int[][] foods = {{0, 1}, {1, 2}, {2, 1}, {4, 2}, {1, 3}};
 int size = 6;
@@ -890,7 +902,7 @@ for (int i = 0; i < moves.length(); i++) {
 }
 draw(body, foods[next], size);
 System.out.println("Length " + body.size() + " after " + moves.length() + " moves");` },
-      slips: [['    next++;', '    next = 0;'], ['draw(body, foods[next], size);\n', '']],
+      slips: [['    next++;', '    next = 0;'], ['draw(body, foods[next], size);\n', ''], ['(i + 1)', 'i'], ['  if (crashed(body, size)) {\n    System.out.println("Crashed on move " + (i + 1));\n    return;\n  }\n', '']],
     },
   ],
   yours: ['Let it come back on the other side in place of crashing.', 'Put the food in places from new Random(7).', 'Keep it from turning straight back into itself.'],

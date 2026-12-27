@@ -458,3 +458,5 @@ System.out.println("Sun5".matches(".*[0-9].*") + " " + "Sun".matches(".*\\d.*") 
 System.out.println("a1b22".replaceAll("[a-z]", "#") + "x.y".replaceAll(".", "!") + "cat dog bird".replaceAll("cat|dog", "pet") + "aXXb".replaceAll("(X)+", "-") + "one, two; 3".replaceAll("[,;] ", "/") + "Hi, You!".replaceAll("\\p{Punct}", "") + "a-b".replaceAll("[a-z-]", "q") + "aaaa".replaceAll("a{2}", "b") + "abcabc".replaceFirst("b(c|x)", "_") + "to  be".replaceAll("\\s{2,}", " ")); System.out.println(Arrays.toString("a, b;c".split("[,;]\\s*")) + Arrays.toString("1 and 2 or 3".split(" (and|or) ")) + Arrays.toString("a.b".split(".")) + Arrays.toString("x1y22z".split("\\d{1,2}")));
 ---
 System.out.println(Arrays.toString("a, b;c".split("[,;]\\s*")) + Arrays.toString("1 and 2 or 3".split(" (and|or) ")) + Arrays.toString("x1y22z".split("\\d{1,2}")) + Arrays.toString("a--b-c".split("-|--")) + Arrays.toString("a--b-c".split("--|-")) + Arrays.toString("aXbxc".split("[Xx]"))); System.out.println("a.b".split(".").length);
+---
+IntPredicate p = (ab ,) -> true;
