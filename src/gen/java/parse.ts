@@ -4,6 +4,7 @@
 
 import type { Class, Expr, Field, Method, Program, Stmt, Vis } from './ast.ts'
 import { JavaError, KEYWORDS, lex, near, type Tok } from './lex.ts'
+import { ELSEWHERE, EXCEPTIONS, FACES, packageOf, WIDE } from './lib.ts'
 
 export const PRIMITIVES: ReadonlySet<string> = new Set(['int', 'double', 'boolean', 'char', 'long', 'float'])
 const SMALL = new Set(['byte', 'short'])
@@ -16,10 +17,34 @@ const later = (what: string) => `This page’s Java reader doesn’t know ${what
 /** The name of a class as it's written inside its own: "State" for "Arm.State". */
 export const lastName = (name: string): string => name.slice(name.lastIndexOf('.') + 1)
 
+/** Java's own classes by their whole names, java.util.List, read as the last part alone: they need no import that way. */
+function shortened(toks: readonly Tok[]): Tok[] {
+  const out: Tok[] = []
+  let importing = false
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i]
+    if (t.k === 'kw' && (t.v === 'import' || t.v === 'package')) importing = true
+    if (t.v === ';') importing = false
+    if (!importing && t.k === 'id' && t.v === 'java' && toks[i - 1]?.v !== '.') {
+      const pack: string[] = []
+      let j = i
+      while (toks[j].k === 'id' && /^[a-z]/.test(toks[j].v) && toks[j + 1]?.v === '.') { pack.push(toks[j].v); j += 2 }
+      const last = toks[j], from = pack.join('.')
+      if (pack.length && last.k === 'id' && /^[A-Z]/.test(last.v)) {
+        const has = packageOf(last.v) ?? (last.v in WIDE || last.v in EXCEPTIONS || last.v in FACES ? 'java.lang' : null)
+        if (has !== from) throw new JavaError(t.pos, later(ELSEWHERE.has(last.v) ? last.v : `${from}.${last.v}`), 'beyond')
+        i = j
+      }
+    }
+    out.push(toks[i])
+  }
+  return out
+}
+
 interface Mods { vis: Vis; has: Set<string>; notes: string[]; p: number }
 
 export function parse(src: string, lib = false, wide = false): Program {
-  const toks = lex(src)
+  const toks = wide ? shortened(lex(src)) : lex(src)
   let i = 0, switches = 0, inCase = false
   const classes: Class[] = []
 
@@ -601,6 +626,7 @@ export function parse(src: string, lib = false, wide = false): Program {
         if (params.length && (params[0].t === null) !== (t === null)) fail('In a lambda, either every parameter has its type or none has.', 'error', q)
         params.push({ t, name: ident('a parameter’s name'), p: q })
         if (!eat(',')) break
+        if (is(')')) fail('After the comma, Java expected another parameter.')
       }
       need(')', 'after the lambda’s parameters')
     }
@@ -658,8 +684,16 @@ export function parse(src: string, lib = false, wide = false): Program {
     }
   }
 
+  /** What comes after ::, the method that's handed over. */
+  function handed(on: Expr | null, p: number, of?: string): Expr {
+    i++
+    const idp = at().pos, id = eat('new') ? 'new' : ident('a method’s name')
+    return { k: 'ref', p, idp, t: '', on, id, ...(of === undefined ? {} : { of }) }
+  }
   function primary(): Expr {
     const t = at(), p = t.pos
+    // int[]::new, and ArrayList<String>::new
+    if (wide && (t.k === 'id' || PRIMITIVES.has(t.v))) { const j = typeEnd(i); if (j > 0 && toks[j]?.v === '::' && [']', '>'].includes(toks[j - 1].v)) { const of = type(); return handed(null, p, of) } }
     if (t.k === 'num') {
       i++
       if (t.t === 'int' || t.t === 'long') {
@@ -693,6 +727,7 @@ export function parse(src: string, lib = false, wide = false): Program {
         case 'super': {
           i++
           if (is('(')) return { k: 'call', p, idp: p, t: '', on: null, id: 'super', args: args() }
+          if (is('::')) fail(later('super before ::'), 'beyond', p)
           need('.', 'after super')
           const idp = at().pos, id = ident('a method’s name')
           if (!is('(')) fail(later('super with a field'), 'beyond', p)
@@ -771,7 +806,8 @@ export function parse(src: string, lib = false, wide = false): Program {
         if (x.k !== 'name' && x.k !== 'field' && x.k !== 'index') fail(`${v} only works on a variable.`)
         i++
         x = { k: 'step', p: x.p, t: '', op: v, pre: false, x }
-      } else return x
+      } else if (wide && is('::')) return handed(x, x.p)
+      else return x
     }
   }
 

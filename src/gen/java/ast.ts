@@ -31,7 +31,9 @@ export type Expr =
   | (ENode & { k: 'this' })
   | (ENode & { k: 'class'; of: string })
   /** x -> x + 1. `fn` is the one method it stands for, and `held` the variables from outside that it uses. */
-  | (ENode & { k: 'lambda'; params: { name: string; t: string | null; p: number; v?: Local }[]; body: Expr | Extract<Stmt, { k: 'block' }>; fn?: Method; held?: { v: Local; p: number }[] })
+  | (ENode & { k: 'lambda'; params: { name: string; t: string | null; p: number; v?: Local }[]; body: Expr | Extract<Stmt, { k: 'block' }>; fn?: Method; held?: { v: Local; p: number }[]; /** What its method is called on, worked out once, when it's made: the part before :: */ first?: { x: Expr; v?: Local } })
+  /** Task::getName, or with "new" ArrayList::new. The checker puts the lambda it stands for in its place. `of` is a type that isn't a name alone, like int[]. */
+  | (ENode & { k: 'ref'; on: Expr | null; of?: string; id: string; idp: number })
 
 /** What a name turned out to be. */
 export type Ref =

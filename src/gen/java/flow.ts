@@ -84,7 +84,8 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
       case 'cast': case 'is': return val(e.x, s)
       case 'lambda': {
         held.push(...e.held ?? [])
-        const inner = e.params.reduce((x, p) => { depth.set(p.v!.id, 0); return plus(x, p.v!.id) }, s), keep = { outs, agains, loops, inside }
+        if (e.first) { s = val(e.first.x, s); depth.set(e.first.v!.id, 0) }
+        const inner = e.params.reduce((x, p) => { depth.set(p.v!.id, 0); return plus(x, p.v!.id) }, e.first ? plus(s, e.first.v!.id) : s), keep = { outs, agains, loops, inside }
         if (e.body.k !== 'block') { val(e.body, inner); return s }
         outs = []; agains = []; loops = 0; inside = []; deep++
         const end = block(e.body.body, inner)
@@ -93,6 +94,7 @@ function one(m: Method, c: Class, blanks: readonly Field[]): void {
         if (end.on && e.fn!.ret !== 'void') fail(e.body.end, `This lambda has to give back ${article(e.fn!.ret)} every way through, and it can get to its last } without a return.`)
         return s
       }
+      case 'ref': return s // Read as a lambda by now.
       case 'set': {
         if (e.op !== '=') { const o = val(e.x, val(e.to, s)); return e.to.k === 'name' && e.to.ref?.k === 'local' ? gives(e.to, o) : o }
         const before = e.to.k === 'index' ? val(e.to.i, val(e.to.on, s)) : e.to.k === 'field' && e.to.on.t !== 'type' ? val(e.to.on, s) : s

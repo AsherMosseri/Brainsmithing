@@ -72,10 +72,15 @@ export const LIB: Readonly<Record<string, Sigs>> = table<Sigs>({
  * see it, so what they say about an answer stays as it was.
  */
 const ALSO: Readonly<Record<string, Sigs>> = {
-  String: { own: 'split(String)String[] replaceAll(String,String)String replaceFirst(String,String)String matches(String)boolean compareToIgnoreCase(String)int' },
+  String: { own: 'split(String)String[] replaceAll(String,String)String replaceFirst(String,String)String matches(String)boolean compareToIgnoreCase(String)int toUpperCase(Locale)String toLowerCase(Locale)String' },
   Integer: { static: 'parseInt(String,int)int toBinaryString(int)String toHexString(int)String toOctalString(int)String bitCount(int)int signum(int)int' },
   Character: { static: 'isWhitespace(char)boolean isWhitespace(int)boolean isUpperCase(int)boolean isLowerCase(int)boolean isLetterOrDigit(int)boolean isAlphabetic(int)boolean' },
   HashMap: { own: 'entrySet()Set<Map.Entry<K,V>> forEach(BiConsumer<K,V>)void merge(K,V,BiFunction<V,V,V>)V putAll(Map<K,V>)void' },
+  TreeMap: {
+    own: 'firstKey()K lastKey()K floorKey(K)K ceilingKey(K)K lowerKey(K)K higherKey(K)K firstEntry()Map.Entry<K,V> lastEntry()Map.Entry<K,V>',
+    more: 'headMap tailMap subMap descendingMap descendingKeySet navigableKeySet pollFirstEntry pollLastEntry floorEntry ceilingEntry lowerEntry higherEntry comparator',
+  },
+  Locale: { fields: { US: 'Locale', ENGLISH: 'Locale', ROOT: 'Locale', UK: 'Locale' }, more: 'getDefault setDefault forLanguageTag getLanguage getCountry getDisplayName getDisplayLanguage getDisplayCountry toLanguageTag toString equals getAvailableLocales GERMANY FRANCE ITALY CANADA CANADA_FRENCH JAPAN CHINA KOREA GERMAN FRENCH ITALIAN JAPANESE CHINESE KOREAN' },
   'Map.Entry': { own: 'getKey()K getValue()V toString()String', more: 'setValue equals hashCode comparingByKey comparingByValue' },
   StringBuilder: {
     own: `append(*)StringBuilder insert(int,*)StringBuilder reverse()StringBuilder length()int charAt(int)char setCharAt(int,char)void deleteCharAt(int)StringBuilder delete(int,int)StringBuilder
@@ -88,6 +93,8 @@ const joined = (a = '', b = ''): string => `${a} ${b}`.trim()
 /** Both together. */
 export const WIDE: typeof LIB = table<Sigs>({
   ...LIB, ...Object.fromEntries(Object.entries(ALSO).map(([k, x]) => { const y = LIB[k]; return [k, y ? { ...y, own: joined(y.own, x.own), static: joined(y.static, x.static) } : x] })),
+  // Whatever a HashMap does, and what its order adds.
+  TreeMap: { own: joined(joined(LIB.HashMap.own, ALSO.HashMap.own), ALSO.TreeMap.own), more: joined(LIB.HashMap.more, ALSO.TreeMap.more) },
 })
 
 /** What String.format stops with. */
@@ -116,15 +123,22 @@ export const FACES: Readonly<Record<string, readonly [types: string, method: str
 export const FACES_MORE: ReadonlySet<string> = new Set('and or negate not isEqual andThen compose identity thenComparing thenComparingInt thenComparingDouble thenComparingLong comparingLong nullsFirst nullsLast'.split(' '))
 /** The kinds that hold others, and how many types each takes. */
 export const HOLDS: Readonly<Record<string, number>> = table({ ArrayList: 1, List: 1, HashSet: 1, Set: 1, Collection: 1, HashMap: 2, Map: 2 })
+export const WIDE_HOLDS: typeof HOLDS = table({ ...HOLDS, TreeMap: 2 })
 
 /** Ones a method has to say it may throw. */
 export const CHECKED: ReadonlySet<string> = new Set(['Exception', 'InterruptedException'])
 
 /** Real names this reader doesn't know: using one is never counted as a mistake. */
 export const ELSEWHERE: ReadonlySet<string> = new Set(('StringBuilder StringBuffer LinkedList Scanner Random Thread Iterator Iterable Number Void Byte Short BigDecimal BigInteger '
-  + 'Optional Queue Deque ArrayDeque Stack TreeMap Collection Class CharSequence Throwable Error StackOverflowError OutOfMemoryError AssertionError IOException UncheckedIOException FileNotFoundException TimeoutException CloneNotSupportedException ClassNotFoundException ArrayStoreException NoSuchElementException InputMismatchException EmptyStackException DateTimeException SecurityException Enum Record Objects StrictMath TimeUnit UnaryOperator BinaryOperator IntFunction DoubleFunction LongFunction LongSupplier LongPredicate LongUnaryOperator LongBinaryOperator ToLongFunction IntToDoubleFunction DoubleToIntFunction ToIntBiFunction ToDoubleBiFunction ObjIntConsumer Callable FunctionalInterface Date Locale DecimalFormat Runtime Process LocalDate LocalTime Duration Instant IntStream Stream Collectors Entry Vector Hashtable LinkedHashMap LinkedHashSet TreeSet PriorityQueue EnumMap EnumSet StringJoiner Pattern Matcher '
+  + 'Optional Queue Deque ArrayDeque Stack TreeMap Collection Class CharSequence Throwable Error StackOverflowError OutOfMemoryError AssertionError IOException UncheckedIOException FileNotFoundException TimeoutException CloneNotSupportedException ClassNotFoundException ArrayStoreException NoSuchElementException InputMismatchException EmptyStackException DateTimeException SecurityException Enum Record Objects StrictMath TimeUnit UnaryOperator BinaryOperator IntFunction DoubleFunction LongFunction LongSupplier LongPredicate LongUnaryOperator LongBinaryOperator ToLongFunction IntToDoubleFunction DoubleToIntFunction ToIntBiFunction ToDoubleBiFunction ObjIntConsumer Callable FunctionalInterface Date Locale DecimalFormat Runtime Process LocalDate LocalTime Duration Instant IntStream Stream Collectors Entry Vector Hashtable LinkedHashMap LinkedHashSet TreeSet PriorityQueue SortedMap NavigableMap SortedSet NavigableSet ListIterator BitSet UUID OptionalInt OptionalDouble DoubleStream LongStream IntSummaryStatistics EnumMap EnumSet StringJoiner Pattern Matcher '
   + 'Range ElapsedTime OpMode LinearOpMode DcMotor DcMotorEx DcMotorSimple Servo Gamepad Telemetry HardwareMap HardwareDevice IMU ColorSensor NormalizedColorSensor DistanceSensor TouchSensor DigitalChannel CRServo AnalogInput VoltageSensor LynxModule VisionPortal AprilTagProcessor RevHubOrientationOnRobot '
   + 'YawPitchRollAngles AngleUnit DistanceUnit Pose2D Limelight3A PIDFCoefficients MovingStatistics Line Item SerialNumber').split(' '))
+const UTIL: ReadonlySet<string> = new Set(['ArrayList', 'List', 'HashMap', 'Map', 'TreeMap', 'HashSet', 'Set', 'Collection', 'Collections', 'Arrays', 'Comparator', 'Random', 'Locale', ...IN_UTIL])
+const FUNCTION: ReadonlySet<string> = new Set(Object.keys(FACES).filter((x) => !['Runnable', 'Comparable', 'Comparator'].includes(x)))
+/** Which package a class of Java's own has to be imported from; undefined for one that's always there. */
+export const packageOf = (name: string): string | undefined => (UTIL.has(name) ? 'java.util' : FUNCTION.has(name) ? 'java.util.function' : undefined)
+/** Every name one of those packages has here, for the nearest one to a slip. */
+export const IN_JAVA_UTIL: Iterable<string> = UTIL
 /** What else there is on System. */
 export const SYSTEM_MORE: ReadonlySet<string> = new Set('err in exit currentTimeMillis nanoTime arraycopy gc getProperty setProperty getProperties lineSeparator identityHashCode getenv console setOut setErr setIn runFinalization load loadLibrary'.split(' '))
 /** Real methods of the robot's classes that the made-up robot hasn't got. */

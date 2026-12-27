@@ -23,7 +23,8 @@ const LOOK = 2000
 class Str { readonly s: string; constructor(s: string) { this.s = s } }
 class Box { readonly t: string; readonly v: Const; constructor(t: string, v: Const) { this.t = t; this.v = v } }
 class Arr { readonly t: string; readonly a: V[]; constructor(t: string, a: V[]) { this.t = t; this.a = a } }
-class List { a: V[] = []; mod = 0; fixed = false }
+/** `fixed`: it can't grow or shrink. `same`: what's in it can't change either, as nCopies gives it. */
+class List { a: V[] = []; mod = 0; fixed = false; same = false }
 class Obj { readonly c: Class; readonly f = new Map<string, V>(); readonly name: string | null; readonly ord: number; constructor(c: Class, name: string | null = null, ord = -1) { this.c = c; this.name = name; this.ord = ord } }
 /** `own`: Java made it, so where it has no message here, a newer Java may write one. */
 class Exc { readonly t: string; readonly msg: string | null; readonly own: boolean; constructor(t: string, msg: string | null, own = false) { this.t = t; this.msg = msg; this.own = own } }
@@ -32,6 +33,8 @@ class Hash {
   readonly at = new Map<Const | object, { k: V; v: V; h: number | null; n: number; pair?: Pair }>()
   /** How many places its table has, and how often something was put in or taken out. */
   size = 0; mod = 0; n = 0
+  /** A TreeMap's: in the order of its keys. */
+  tree = false
   find: (k: V) => [Const | object, number | null] = () => ['', null]
   get(k: V) { return this.at.get(this.find(k)[0]) }
   /** `front`: merge puts a new key ahead of the ones that share its place, where put adds it after them. */
@@ -66,7 +69,7 @@ type V = number | bigint | boolean | Str | Box | Arr | List | Hash | Keys | Vals
 
 /** Java stopped with an error. */
 class Thrown extends Error { readonly x: Exc; p: number; placed = false; constructor(x: Exc, p: number) { super(x.t); this.x = x; this.p = p } }
-class Endless extends Error { readonly p: number; readonly big: boolean; readonly deep: boolean; readonly why: Ran['why']; constructor(p: number, big = false, deep = false, why?: Ran['why']) { super('endless'); this.p = p; this.big = big; this.deep = deep; this.why = why } }
+class Endless extends Error { /** The calls it was in, the nearest first. */ readonly via: number[] = []; readonly p: number; readonly big: boolean; readonly deep: boolean; readonly why: Ran['why']; constructor(p: number, big = false, deep = false, why?: Ran['why']) { super('endless'); this.p = p; this.big = big; this.deep = deep; this.why = why } }
 
 export interface Ran {
   out: string
@@ -78,6 +81,8 @@ export interface Ran {
   deep?: true
   /** Where it made something bigger than this holds. */
   big?: number
+  /** The calls it was in when it was stopped, the nearest first. */
+  via?: readonly number[]
   /** With limits of its own: which one it came to. */
   why?: 'steps' | 'time' | 'lines'
 }
@@ -201,6 +206,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
   function along(m: Hash, p: number) {
     const all = [...m.at.values()]
     tick(p, all.length >> 3)
+    if (m.tree) { tick(p, all.length); return all.sort((a, b) => natural(a.k, b.k, p)) }
     if (all.length > 1 && all.some((e) => e.h === null)) varies(p, 'The order things come out of this map or set changes from run to run.')
     const place = (h: number) => (h ^ (h >>> 16)) & (m.size - 1)
     return all.sort((a, b) => place(a.h ?? 0) - place(b.h ?? 0) || a.n - b.n)
@@ -318,6 +324,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
   /** An error inside the made-up robot is placed at the call that led there: the last line that's the learner's. */
   function placed<T>(owner: string, p: number, f: () => T): T {
     try { return f() } catch (x) {
+      if (x instanceof Endless && x.via.length < 50) x.via.push(p)
       if (x instanceof Thrown && !x.placed) { if (prog.classes.get(owner)?.lib) x.p = p; else x.placed = true }
       throw x
     }
@@ -479,7 +486,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
         if (r.k === 'length') { const a = ev(e.on, fr) as Arr | null; return a ? a.a.length : oops('NullPointerException', null, e.idp) }
         if (r.k === 'lib') {
           if (r.key.startsWith('enum ')) { if (e.on.t !== 'type') ev(e.on, fr); return enumOf(e.t).find((o) => o.name === e.id)! }
-          return { 'Double.POSITIVE_INFINITY': Infinity, 'Double.NEGATIVE_INFINITY': -Infinity, 'Double.NaN': NaN, 'Long.MAX_VALUE': 2n ** 63n - 1n, 'Long.MIN_VALUE': -(2n ** 63n) }[r.key]!
+          return { 'Double.POSITIVE_INFINITY': Infinity, 'Double.NEGATIVE_INFINITY': -Infinity, 'Double.NaN': NaN, 'Long.MAX_VALUE': 2n ** 63n - 1n, 'Long.MIN_VALUE': -(2n ** 63n), 'Locale.US': word('en_US'), 'Locale.UK': word('en_GB'), 'Locale.ENGLISH': word('en'), 'Locale.ROOT': word('') }[r.key]!
         }
         return place(e, fr).get()
       }
@@ -514,6 +521,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
       case 'lambda': {
         // It keeps the variables around it as they are now. They never change, or Java wouldn't have it.
         const kept = [...fr.v], m = e.fn!, b = e.body, self = fr.self
+        if (e.first) { const on = ev(e.first.x, fr); if (on === null || on === undefined) oops('NullPointerException', null, e.p); kept[e.first.v!.id] = on }
         return new Fn(e.t, (args, p) => {
           enter(p)
           const own: Frame = { v: [...kept], self, ret: m.ret }
@@ -552,6 +560,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
         tick(e.p)
         if (e.of.startsWith('ArrayList<')) { const l = new List(); if (e.args.length) { l.a = [...items(args[0], e.p)]; weigh(e.p, l.a.length) } return l }
         if (e.of.startsWith('HashSet<')) { const h = hash(); if (e.args.length) { const xs = items(args[0], e.p); h.room(Math.max(Math.trunc(xs.length / 0.75) + 1, 16)); for (const x of xs) { tick(e.p); h.put(x, true) } } return new Keys(h) }
+        if (e.of.startsWith('TreeMap<')) { const h = hash(); h.tree = true; if (e.args.length) mapped('putAll', h, args, e.p); return h }
         if (e.of.startsWith('HashMap<')) { const h = hash(); if (e.args.length) { if (args[0] === null) oops('NullPointerException', null, e.p); const from = along(args[0] as Hash, e.p); if (from.length) { h.room(Math.trunc(from.length / 0.75 + 1)); for (const x of from) { tick(e.p); h.put(x.k, x.v) } } } return h }
         if (e.of === 'String') return args[0] === null ? oops('NullPointerException', null, e.p) : args[0] instanceof Arr ? new Str(args[0].a.map((c) => String.fromCharCode(c as number)).join('')) : new Str((args[0] as Str).s)
         if (e.of in EXCEPTIONS) return new Exc(e.of, args[0] ? (args[0] as Str).s : null)
@@ -571,8 +580,8 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
     if (v instanceof Str) return t === 'String'
     if (v instanceof Box) return v.t === t
     if (v instanceof Arr) return v.t === t
-    if (v instanceof List) return /^(?:(?:Array)?List|Collection)</.test(t)
-    if (v instanceof Hash) return /^(Hash)?Map</.test(t)
+    if (v instanceof List) return (v.fixed ? /^(?:List|Collection)</ : /^(?:(?:Array)?List|Collection)</).test(t)
+    if (v instanceof Hash) return (v.tree ? /^(?:Tree)?Map</ : /^(?:Hash)?Map</).test(t)
     if (v instanceof Keys) return (v.part ? /^(?:Set|Collection)</ : /^(?:(?:Hash)?Set|Collection)</).test(t)
     if (v instanceof Vals) return t.startsWith('Collection<')
     if (v instanceof Pairs) return /^(?:Set|Collection)</.test(t)
@@ -623,6 +632,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
     }
     const on = e.on && e.on.t !== 'type' && key !== 'printf' ? ev(e.on, fr) : null
     const args = e.args.map((a, i) => (to.params[i] === '*' ? new Str(a.t === 'char[]' ? (ev(a, fr) as Arr).a.map((c) => String.fromCharCode(c as number)).join('') : show(ev(a, fr), a.t, a.p)) : conv(ev(a, fr), a.t, to.params[i], a.p)))
+    if (to.params[0] === 'Locale' && (key === 'printf' || key === 'String.format')) { if (args.shift() === null) varies(e.p, 'This page’s Java reader doesn’t know a format with no Locale in its place.') }
     if (key === 'printf') { format(args, e.p, (s) => say(s, e.p)); return undefined }
     if (key === 'String.format') return new Str(format(args, e.p))
     if (on === null && e.on && e.on.t !== 'type') oops('NullPointerException', null, e.idp)
@@ -714,37 +724,42 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
       case 'String': return string(name, on as Str, a, p)
       case 'Math': return mathOf(name, m, a, p)
       case 'ArrayList': return list(name, m, on as List, a, p)
-      case 'HashMap': return mapped(name, on as Hash, a, p)
+      case 'HashMap': case 'TreeMap': return mapped(name, on as Hash, a, p)
       case 'HashSet': case 'Collection': return grouped(name, on, a, p)
       case 'Comparator': return ruled(name, on, a, p)
       case 'Map.Entry': return name === 'getKey' ? (on as Pair).e.k : name === 'getValue' ? (on as Pair).e.v : new Str(text(on, p))
       case 'StringBuilder': return edited(name, on as Text, a, p)
       case 'Random': return name === 'nextInt' ? (a.length ? (on as Dice).below(a[0] as number) ?? oops('IllegalArgumentException', 'bound must be positive', p) : (on as Dice).int()) : name === 'nextDouble' ? (on as Dice).double() : name === 'nextLong' ? (on as Dice).long() : (on as Dice).bit()
       case 'Collections': {
+        if (name === 'nCopies') { const n = a[0] as number, l = new List(); if (n < 0) oops('IllegalArgumentException', `List length = ${n}`, p); weigh(p, n); l.a = Array.from({ length: n }, () => a[1]); l.fixed = l.same = true; return l }
         if (name === 'swap') {
           const l = a[0] as List | null, n = l?.a.length ?? 0
           if (l === null) return oops('NullPointerException', null, p)
           const bad = (i: number) => { if (i < 0 || i >= n) oops('IndexOutOfBoundsException', `Index ${i} out of bounds for length ${n}`, p) }, [i, j] = [a[1] as number, a[2] as number]
-          bad(i); bad(j);
+          bad(i)
+          if (l.same) oops('UnsupportedOperationException', null, p)
+          bad(j);
           [l.a[i], l.a[j]] = [l.a[j], l.a[i]]
           return undefined
         }
         if (name === 'shuffle') {
           const l = a[0] as List | null, r = a[1] as Dice | null
           if (l === null || (r === null && l.a.length > 1)) return oops('NullPointerException', null, p)
+          if (l.same && l.a.length > 1) return oops('UnsupportedOperationException', null, p)
           for (let i = l.a.length; i > 1; i--) { tick(p); const j = r!.below(i)!; [l.a[i - 1], l.a[j]] = [l.a[j], l.a[i - 1]] }
           return undefined
         }
         if (name === 'frequency') { const xs = items(a[0], p); weigh(p, xs.length); return xs.filter((x) => same(a[1], x, p) || (a[1] === null && x === null)).length }
         const l = a[0]
-        if (name === 'reverse') { if (l === null) oops('NullPointerException', null, p); tick(p, (l as List).a.length); (l as List).a.reverse(); return undefined }
+        if (name === 'reverse') { if (l === null) oops('NullPointerException', null, p); tick(p, (l as List).a.length); if ((l as List).same && (l as List).a.length > 1) oops('UnsupportedOperationException', null, p); (l as List).a.reverse(); return undefined }
         const xs = items(l, p), rule = a.length > 1 ? a[1] : null
-        if (name === 'sort') { if (!(l as List).fixed) (l as List).mod++; sort(xs, byRule(rule, p), p); return undefined }
+        if (name === 'sort') { if ((l as List).same && xs.length) oops('UnsupportedOperationException', null, p); if (!(l as List).fixed) (l as List).mod++; sort(xs, byRule(rule, p), p); return undefined }
         if (!xs.length) return oops('NoSuchElementException', null, p)
         return xs.reduce((x, y) => { tick(p); const c = natural(y, x, p); return (name === 'max' ? c > 0 : c < 0) ? y : x })
       }
       case 'Arrays': {
         if (name === 'asList') { const l = new List(); l.a = a; l.fixed = true; return l }
+        if (name === 'clone') { const from = on as Arr; weigh(p, from.a.length); tick(p, from.a.length); return new Arr(from.t, [...from.a]) }
         const arr = a[0] as Arr | null
         if (name === 'asList of') { if (arr === null) return oops('NullPointerException', null, p); const l = new List(); l.a = arr.a; l.fixed = true; return l }
         if (arr) { weigh(p, arr.a.length); tick(p, arr.a.length) }
@@ -800,8 +815,9 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
       case 'concat': { const t = arg(0); return t === '' ? on : made(s + t, p) }
       case 'compareToIgnoreCase': return order(s.toUpperCase().toLowerCase(), arg(0).toUpperCase().toLowerCase())
       case 'split': case 'matches': case 'replaceAll': case 'replaceFirst': {
-        const re = pattern(arg(0))
-        if (!re || (name.startsWith('replace') && /[$\\]/.test(arg(1)))) throw new JavaError(p, `This page’s Java reader doesn’t know patterns like this one in ${name} yet. It may be fine in real Java, so it isn’t counted. Try it another way.`, 'beyond')
+        const re = pattern(arg(0), name === 'matches')
+        // Java goes by whole signs, and the browser by halves of the ones outside the first 65,536.
+        if (!re || /[\ud800-\udfff]/.test(s) || (name.startsWith('replace') && /[$\\]/.test(arg(1)))) throw new JavaError(p, `This page’s Java reader doesn’t know patterns like this one in ${name} yet. It may be fine in real Java, so it isn’t counted. Try it another way.`, 'beyond')
         if (name === 'matches') return new RegExp(`^(?:${re.source})$`).test(s)
         if (name === 'split') return new Arr('String[]', pieces(s, re).map((x) => new Str(x)))
         const to = arg(1)
@@ -814,7 +830,8 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
 
   function list(name: string, m: string, on: List, a: V[], p: number): V {
     const n = on.a.length, at = (i: number, top: number): number => (i < 0 || i >= top ? oops('IndexOutOfBoundsException', `Index ${i} out of bounds for length ${n}`, p) : i)
-    if (on.fixed && ['add', 'remove', 'clear'].includes(name)) oops('UnsupportedOperationException', null, p)
+    // One that can't shrink has nothing against taking out what isn't there.
+    if (on.fixed && (name === 'add' || m === 'remove(int)' || (name === 'remove' && on.a.some((x) => same(a[0], x, p))) || (name === 'clear' && n > 0) || (on.same && (name === 'set' || (name === 'sort' && n > 0))))) oops('UnsupportedOperationException', null, p)
     switch (name) {
       case 'size': return n
       case 'isEmpty': return n === 0
@@ -842,7 +859,29 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
     }
   }
 
+  /** What a TreeMap wants of a key: something, of the kind it has. */
+  function ranked(on: Hash, k: V, p: number): void {
+    if (k === null || k === undefined) oops('NullPointerException', null, p)
+    if (!(k instanceof Str || k instanceof Box || (k instanceof Obj && k.c.kind === 'enum'))) varies(p, 'This page’s Java reader’s TreeMap looks things up by text, numbers and enums alone.')
+    const [had] = on.at.values(), kind = (x: V) => (x instanceof Box ? x.t : x instanceof Obj ? x.c.name : 'String')
+    if (had && kind(had.k) !== kind(k)) oops('ClassCastException', null, p)
+  }
   function mapped(name: string, on: Hash, a: V[], p: number): V {
+    if (on.tree) {
+      if (['put', 'putIfAbsent', 'get', 'getOrDefault', 'containsKey', 'remove', 'merge', 'floorKey', 'ceilingKey', 'lowerKey', 'higherKey'].includes(name)) ranked(on, a[0], p)
+      const all = /^(first|last|floor|ceiling|lower|higher)/.test(name) ? along(on, p) : [], end = name.startsWith('first') ? all[0] : all.at(-1), by = (e: { k: V }) => natural(e.k, a[0], p)
+      switch (name) {
+        case 'putAll': if (a[0] === null) oops('NullPointerException', null, p); for (const e of [...(a[0] as Hash).at.values()]) { tick(p); weigh(p, on.at.size + 1); ranked(on, e.k, p); on.put(e.k, e.v) } return undefined
+        case 'firstKey': case 'lastKey': return end ? end.k : oops('NoSuchElementException', null, p)
+        // These stay as they are when the map changes.
+        case 'firstEntry': case 'lastEntry': return end ? new Pair({ k: end.k, v: end.v }) : null
+        case 'floorKey': return all.findLast((e) => by(e) <= 0)?.k ?? null
+        case 'lowerKey': return all.findLast((e) => by(e) < 0)?.k ?? null
+        case 'ceilingKey': return all.find((e) => by(e) >= 0)?.k ?? null
+        case 'higherKey': return all.find((e) => by(e) > 0)?.k ?? null
+        case 'forEach': { if (a[0] === null) oops('NullPointerException', null, p); const was = on.mod; for (const e of along(on, p)) { tick(p); ask(a[0], 'accept', [e.k, e.v], p); if (on.mod !== was) oops('ConcurrentModificationException', null, p) } return undefined }
+      }
+    }
     switch (name) {
       case 'put': weigh(p, on.at.size + 1); return on.put(a[0], a[1])
       case 'putIfAbsent': { const old = on.get(a[0]); if (old && old.v !== null) return old.v; return on.put(a[0], a[1]) }
@@ -875,6 +914,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
   }
   /** What a set can do, and what a list can that's only known as a Collection. */
   function grouped(name: string, on: V, a: V[], p: number): V {
+    if (on instanceof Keys && on.m.tree && (name === 'contains' || name === 'remove')) ranked(on.m, a[0], p)
     const set = on instanceof Keys ? on : null, many = on instanceof List ? on.a.length : (on as Keys | Vals | Pairs).m.at.size
     switch (name) {
       case 'size': return many
@@ -1007,7 +1047,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
     return { out }
   } catch (x) {
     if (x instanceof Thrown) return { out, err: { name: x.x.t, msg: x.x.msg, p: x.p } }
-    if (x instanceof Endless) return x.big ? { out, big: x.p } : { out, endless: x.p, ...(x.deep ? { deep: true as const } : {}), ...(x.why ? { why: x.why } : {}) }
+    if (x instanceof Endless) return x.big ? { out, big: x.p, via: x.via } : { out, endless: x.p, via: x.via, ...(x.deep ? { deep: true as const } : {}), ...(x.why ? { why: x.why } : {}) }
     // The browser's own stack ran out first: the same thing as far as the program goes.
     if (x instanceof RangeError) return { out, endless: 0, deep: true }
     throw x

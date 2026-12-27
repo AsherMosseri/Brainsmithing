@@ -13,8 +13,8 @@ export const NO_TYPING = 'A program here can’t ask you anything while it runs.
 export const KEPT = 'Your code is saved on this device as you type. It isn’t sent anywhere, and it isn’t on your other devices.'
 export const NOT_KEPT = 'This device isn’t saving right now. You can go on, and copy your code before you leave.'
 
-/** "Line 6: There’s no semicolon at the end." */
-export const troubleSays = (t: Trouble): string => (t.line === null ? t.say : `Line ${t.line}: ${t.say}`)
+/** "Line 6: There’s no semicolon at the end." As it's read out, so the marks around code words are left out. */
+export const troubleSays = (t: Trouble): string => { const say = t.say.split('`').length % 2 ? t.say.replaceAll('`', '') : t.say; return t.line === null ? say : `Line ${t.line}: ${say}` }
 /** What stands over it. */
 export function heading(t: Trouble): string { return t.beyond ? 'This app can’t run that' : 'It doesn’t run yet' }
 

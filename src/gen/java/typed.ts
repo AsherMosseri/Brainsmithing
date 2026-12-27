@@ -4,7 +4,7 @@
 
 import type { Class, Const, Expr, Field, Local, Method, Program, Stmt, Target } from './ast.ts'
 import { JavaError, KEYWORDS, near, nearest, type Fault } from './lex.ts'
-import { CHECKED, ELSEWHERE, EXCEPTIONS, FACES, FACES_MORE, HOLDS, isReal, LIB as NARROW, ROBOT_MORE, sigs as sigsOf, SYSTEM_MORE, WIDE, type Sig } from './lib.ts'
+import { CHECKED, ELSEWHERE, EXCEPTIONS, FACES, FACES_MORE, HOLDS as NARROW_HOLDS, isReal, LIB as NARROW, ROBOT_MORE, sigs as sigsOf, SYSTEM_MORE, WIDE, WIDE_HOLDS, type Sig } from './lib.ts'
 import { lastName, PRIMITIVES } from './parse.ts'
 
 const bare = <T,>(x: Record<string, T>): Readonly<Record<string, T>> => Object.assign(Object.create(null) as Record<string, T>, x)
@@ -24,7 +24,7 @@ const widens = (from: string, to: string): boolean => from === to || (from in RA
 const both = (a: string, b: string): string => (['double', 'float', 'long'].find((t) => a === t || b === t) ?? 'int')
 /** What a loop takes out of an array, a list or a set. */
 export const elementOf = (t: string): string | null => (t.endsWith('[]') ? t.slice(0, -2) : /^(?:(?:Array)?List|(?:Hash)?Set|Collection)<(.*)>$/.exec(t)?.[1] ?? null)
-const isList = (t: string) => /^(Array)?List</.test(t), isSet = (t: string) => /^(Hash)?Set</.test(t), isMap = (t: string) => /^(Hash)?Map</.test(t), isPair = (t: string) => t.startsWith('Map.Entry<')
+const isList = (t: string) => /^(Array)?List</.test(t), isSet = (t: string) => /^(Hash)?Set</.test(t), isMap = (t: string) => /^(?:Hash|Tree)?Map</.test(t), isPair = (t: string) => t.startsWith('Map.Entry<')
 /** The name before the <. */
 const headOf = (t: string): string => t.split('<')[0]
 /** The types between < and >, one by one. */
@@ -35,9 +35,9 @@ export function typesIn(t: string): string[] {
   for (const c of t.slice(t.indexOf('<') + 1, t.lastIndexOf('>'))) { if (c === '<') depth++; else if (c === '>') depth--; if (c === ',' && !depth) { out.push(cur); cur = '' } else cur += c }
   return [...out, cur]
 }
-const ABOVE = bare<readonly string[]>({ ArrayList: ['List', 'Collection'], List: ['Collection'], HashSet: ['Set', 'Collection'], Set: ['Collection'], HashMap: ['Map'] })
+const ABOVE = bare<readonly string[]>({ ArrayList: ['List', 'Collection'], List: ['Collection'], HashSet: ['Set', 'Collection'], Set: ['Collection'], HashMap: ['Map'], TreeMap: ['Map'] })
 /** Which of Java's classes in lib.ts has this type's methods. */
-const kindOf = (t: string): string => (isList(t) ? 'ArrayList' : isSet(t) ? 'HashSet' : isMap(t) ? 'HashMap' : t.startsWith('Collection<') ? 'Collection' : isPair(t) ? 'Map.Entry' : t in EXCEPTIONS ? 'RuntimeException' : t)
+const kindOf = (t: string): string => (isList(t) ? 'ArrayList' : isSet(t) ? 'HashSet' : t.startsWith('TreeMap<') ? 'TreeMap' : isMap(t) ? 'HashMap' : t.startsWith('Collection<') ? 'Collection' : isPair(t) ? 'Map.Entry' : t in EXCEPTIONS ? 'RuntimeException' : t)
 /** The type of a lambda until it's known what it's for. */
 const LAMBDA = '->'
 
@@ -50,8 +50,9 @@ interface Scope { names: Map<string, Local>; up: Scope | null }
 /** `locals`: every variable the program's own methods declare. */
 export interface Typed { classes: Map<string, Class>; order: Class[]; locals: Local[] }
 
-export function typed(prog: Program, robot: readonly Class[] = [], wide = false): Typed {
-  const LIB = wide ? WIDE : NARROW, sigs = (c: string, which: 'static' | 'own') => sigsOf(c, which, wide)
+/** `sees`: a class of the checks' own, which may use what's private (whole.ts). */
+export function typed(prog: Program, robot: readonly Class[] = [], wide = false, sees?: string): Typed {
+  const LIB = wide ? WIDE : NARROW, HOLDS = wide ? WIDE_HOLDS : NARROW_HOLDS, sigs = (c: string, which: 'static' | 'own') => sigsOf(c, which, wide)
   const classes = new Map<string, Class>([...robot, ...prog.classes].map((c) => [c.name, c]))
   const locals: Local[] = []
   let cls: Class = prog.classes[0] ?? { name: '' } as Class
@@ -155,7 +156,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
   /** Whether an argument can go there: a lambda by how many values it takes, anything else by its type. */
   const goes = (e: Expr, to: string, loose: boolean): boolean => (e.t === LAMBDA ? aims(e, to) : passes(e.t, to, loose))
   function aims(e: Expr, to: string): boolean {
-    if (e.k === 'cond') return fnOf(to) !== null
+    if (e.k === 'cond' || e.k === 'ref') return fnOf(to) !== null
     if (e.k !== 'lambda') return to.startsWith('Comparator<')
     return fnOf(to)?.params.length === e.params.length
   }
@@ -173,15 +174,22 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
       if (isPrim(t) && !isPrim(to) && u !== v) fail(e.p, `${cap(A(t))} doesn’t turn into ${A(to)} by itself. Java only does that for ${boxOf(u)}.`)
       fail(e.p, v === 'int' || v === 'long' || v === 'char' ? `This is ${A(t)}, and ${where} ${A(to)}. Java won’t do that by itself, because part of the number could be lost.` : `This is ${A(t)}, and ${where} ${A(to)}. Java won’t do that by itself, because it could lose digits.`)
     }
+    // ':' + ' ' is a number, and it's text that was meant.
+    if (wide && to === 'String' && e.k === 'bin' && e.op === '+' && t === 'int') { const sign = (x: Expr): Expr | undefined => (x.k === 'lit' && x.of === 'char' ? x : x.k === 'bin' && x.op === '+' ? sign(x.a) ?? sign(x.b) : undefined), c = sign(e); if (c && e.a.t !== 'String') fail(e.p, `A char added to a number, or to another char, makes a number. Text goes in double quotes: "${String.fromCharCode(Number(c.c))}".`) }
     if (t === 'String' && v === 'char') fail(e.p, `Double quotes make a String, and ${where} a char. A char goes in single quotes.`)
     fail(e.p, `This is ${A(t)}, and ${where} ${A(to)}.`)
   }
 
   // ---------- members ----------
 
+  /** In the class a program starts in, what static code asks for is nearly always a method or a field whose static was left out: said where that goes. */
+  function unstatic(x: Method | Field, pos: number): void {
+    const c = classes.get(x.owner)
+    if (wide && c && !c.outer && c.methods.some((m) => m.name === 'main' && m.static)) fail(x.p > 0 ? x.p : pos, `Write \`static\` in front of \`${x.name}\`.`)
+  }
   const topOf = (name: string): string => name.split('.')[0]
   function canSee(vis: string, owner: string): boolean {
-    if (cls.lib) return true
+    if (cls.lib || cls.name === sees) return true
     if (vis === 'private') return topOf(owner) === topOf(cls.name)
     if (classes.get(owner)?.lib) return vis === 'public' || (vis === 'protected' && [...outers(cls)].some((c) => sub(c.name, owner)))
     return true
@@ -269,6 +277,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
 
   function fieldRef(e: Extract<Expr, { k: 'name' | 'field' }>, f: Field, self: boolean, pos: number): string {
     if (!canSee(f.vis, f.owner)) fail(pos, f.vis === 'private' ? `${f.name} is private to ${lastName(f.owner)}, so nothing outside that class can use it.` : `${f.name} can’t be used from here.`, 'private')
+    if (self && !f.static && still) unstatic(f, pos)
     if (self && !f.static && still) fail(pos, `${f.name} belongs to an object, and static code has no object of its own.`)
     if (f.final && fieldState.get(f) === undefined) settle(f)
     if (self && initOf && initOf.owner === f.owner && initOf.static === f.static && f.p >= initOf.p && e.k === 'name') fail(pos, `${f.name} is used before the line that makes it.`)
@@ -388,6 +397,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
       }
       case 'set': return store(e)
       case 'lambda': return lambda(e, want)
+      case 'ref': return refer(e, want)
     }
   }
 
@@ -399,7 +409,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
     const ms = [...new Set(allMethodsRaw(t))].flatMap((n) => methodsIn(t, n)).filter((m) => m.abstract && !(m.name === 'toString' && !m.params.length) && !(m.name === 'equals' && m.params[0]?.t === 'Object'))
     return ms.length === 1 ? ms[0] : null
   }
-  function lambda(e: Extract<Expr, { k: 'lambda' }>, want?: string): string {
+  function lambda(e: Extract<Expr, { k: 'lambda' }>, want?: string, has = 'the lambda has to give back'): string {
     const f = fnOf(want)
     if (!want) return fail(e.p, 'A lambda stands for an interface’s one method, and nothing here says which interface.')
     if (!f) return fail(e.p, classes.get(want)?.kind === 'interface' ? `A lambda can only stand for an interface with one method, and ${say(want)} has ${allMethodsRaw(want).length ? 'more' : 'none'}.` : `This is a lambda, and ${A(want)} is needed here.`)
@@ -408,6 +418,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
     method = { ...f, name: 'this lambda', params: [], static: still, abstract: false, owner: cls.name, override: false }
     loops = 0; breaks = 0; tries = []; held = []; deep++
     within(() => {
+      if (e.first) e.first.v = declare(ON, e.first.x.t, e.p)
       e.params.forEach((q, i) => {
         const t = q.t === null ? f.params[i].t : real(q.t, q.p)
         if (t !== f.params[i].t) fail(q.p, `${q.name} is ${A(f.params[i].t)} here, and the lambda says it’s ${A(t)}.`)
@@ -421,7 +432,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
       } else {
         value(b, f.ret)
         if (b.t === 'void') fail(b.p, `${f.name} in ${say(want)} gives back ${A(f.ret)}, and this gives nothing.`)
-        fit(b, f.ret, 'the lambda has to give back')
+        fit(b, f.ret, has)
       }
     })
     e.fn = f; e.held = held
@@ -429,9 +440,73 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
     ;({ method, loops, breaks, tries, held } = keep)
     return want
   }
+  // ---------- Task::getName ----------
+
+  /** What a method that's handed over is asked of: a type, or a value. */
+  function heldBy(e: Ref): { type: string } | { value: string } {
+    if (!e.on) return { type: real(e.of!, e.p) }
+    if (e.on.k === 'field' && e.on.id === 'Entry' && e.on.on.k === 'name' && e.on.on.id === 'Map') return { type: 'Map.Entry' }
+    const type = asType(e.on)
+    return type === null ? { value: value(e.on) } : { type }
+  }
+  /** Every version of it there is, each with whether it's static. */
+  function versions(t: string, id: string): { params: string[]; static: boolean }[] {
+    if (classes.has(t)) {
+      const ms = methodsIn(t, id).map((m) => ({ params: m.params.map((p) => p.t), static: m.static }))
+      if (ms.length) return ms
+    }
+    const all = classes.has(t) ? sigs('Object', 'own').map((s) => ({ ...s, static: false })) : [...sigs(t, 'static').map((s) => ({ ...s, static: true })), ...sigs(kindOf(t), 'own').map((s) => ({ ...s, static: false }))]
+    return all.filter((s) => s.name === id)
+  }
+  /** How many values it could be handed. */
+  function takes(e: Ref): Set<number> {
+    const h = heldBy(e)
+    return new Set('value' in h ? versions(h.value, e.id).map((m) => m.params.length) : versions(h.type, e.id).map((m) => m.params.length + (m.static ? 0 : 1)))
+  }
+  /** It's the lambda that calls it with whatever it's handed: found the way Java finds it, and put in its place. */
+  function refer(e: Ref, want?: string): string {
+    const name = `${e.on?.k === 'name' ? e.on.id : e.on?.k === 'this' ? 'this' : e.of ?? ''}::${e.id}`, f = fnOf(want)
+    if (!want) return fail(e.p, `${name} stands for an interface’s one method, and nothing here says which interface.`)
+    if (!f) return fail(e.p, classes.get(want)?.kind === 'interface' ? `${name} can only stand for an interface with one method, and ${say(want)} has ${allMethodsRaw(want).length ? 'more' : 'none'}.` : `${name} hands over a method, and ${A(want)} is needed here.`)
+    const given = f.params.map((p) => p.t), at = { p: e.p, t: '' }, xs = given.map((_, i): Expr => ({ k: 'name', p: e.p, t: '', id: ` ${i}` }))
+    const none = (why: string): never => fail(e.idp, `${name} doesn’t fit here. ${why}`)
+    const hands = given.length ? given.map(say).join(' and ') : 'nothing'
+    const put = (body: Expr, first?: Expr): string => { Object.assign(e, { k: 'lambda', params: given.map((_, i) => ({ name: ` ${i}`, t: null, p: e.p })), body, first: first && { x: first } }); return lambda(e as unknown as Extract<Expr, { k: 'lambda' }>, want, `${say(want)} has to give back`) }
+    const h = heldBy(e)
+    if (e.id === 'new') {
+      if ('value' in h) return fail(e.p, 'Before ::new goes the name of a class.')
+      if (h.type.endsWith('[]')) return given.length === 1 ? put({ ...at, k: 'array', of: h.type, dims: xs, init: null }) : none(`An array is made from its size, and it’s handed ${hands}.`)
+      return put({ ...at, k: 'new', of: h.type in HOLDS ? `${h.type}<>` : h.type, args: xs })
+    }
+    const all = versions('value' in h ? h.value : h.type, e.id)
+    /** The one of these Java would pick for values of these types. */
+    const pick = (cands: typeof all, ts: readonly string[]) => { try { return choose(cands, ts.map((t): Expr => ({ k: 'this', p: e.p, t })), e.p, e.id) } catch (x) { if (x instanceof JavaError && x.fault !== 'beyond') return null; throw x } }
+    const call = (on: Expr | null, args: Expr[]): Expr => ({ ...at, k: 'call', idp: e.idp, on, id: e.id, args })
+    if ('value' in h) {
+      const t = h.value
+      if (t === 'PrintStream') return put(call(e.on, xs))
+      if (isPrim(t) || t === 'void') fail(e.p, `${t === 'void' ? 'This gives nothing back' : `${cap(A(t))} is a plain value`}, so it has no methods.`)
+      if (t.endsWith('[]')) beyond(e.p, 'an array before ::')
+      if (all.length && pick(all, given)?.static) return none(`${e.id} is static, so it goes with its class’s name.`)
+      return put(call(e.on!.k === 'this' ? e.on : { k: 'name', p: e.p, t: '', id: ON }, xs), e.on!.k === 'this' ? undefined : e.on!)
+    }
+    const t = h.type, [one, ...rest] = given, own = classes.get(t)
+    if (t.endsWith('[]') || (own?.lib && !e.of)) beyond(e.p, `${say(t)} before ::`)
+    if (['Math', 'Collections', 'Arrays'].includes(t)) return put(call(e.on, xs))
+    // List::size: what's between < and > follows from what it's handed.
+    const raw = t in HOLDS || t === 'Map.Entry', ofIt = one !== undefined && !isPrim(one) && (raw ? headOf(one) === t || (ABOVE[headOf(one)] ?? []).includes(t) : sub(one, t))
+    if (raw || e.of) return raw && ofIt ? put(call(xs[0], xs.slice(1))) : raw && one !== undefined && !isPrim(one) && headOf(one) in HOLDS ? none(`It’s handed ${hands}.`) : beyond(e.p, `${name} here`)
+    if (!all.length) { if (own ? ['hashCode', 'getClass', 'compareTo'].includes(e.id) : isReal(kindOf(t), e.id)) beyond(e.idp, e.id); const n = nearest(e.id, own ? allMethods(t) : [...sigs(t, 'static'), ...sigs(kindOf(t), 'own')].map((s) => s.name)); return fail(e.idp, `${cap(A(t))} has no method named ${e.id}.${n ? ` It has ${n}.` : ''}`, n ? 'name' : 'error') }
+    // Java looks twice: for one that's handed everything, and for one that's called on the first thing. Only one of the two may be there.
+    const fixed = all.filter((m) => m.static), loose = all.filter((m) => !m.static), byAll = pick(all, given), byFirst = ofIt ? pick(all, rest) : null
+    if (byAll?.static && !(ofIt && pick(loose, rest))) return put(call(e.on, xs))
+    if (byFirst && !byFirst.static && !pick(fixed, given)) return put(call(xs[0], xs.slice(1)))
+    return none(byAll?.static ? `${lastName(t)} has two of them that would, one static and one not, and Java can’t tell which is meant.` : `It’s handed ${hands}, and ${e.id} takes ${all.length > 1 ? 'something else' : !all[0].static && !ofIt ? `${A(t)} to be called on` : all[0].params.length ? all[0].params.map(say).join(' and ') : 'nothing'}.`)
+  }
+
   /** Whether what it is depends on where it goes. */
-  const waits = (e: Expr): boolean => e.k === 'lambda' || (e.k === 'cond' && (waits(e.a) || waits(e.b))) || (e.k === 'call' && e.on?.k === 'name' && !lookup(e.on.id) && !classes.has(e.on.id)
-    && ((e.on.id === 'Comparator' && (['reverseOrder', 'naturalOrder'].includes(e.id) || (/^comparing/.test(e.id) && e.args[0]?.k === 'lambda' && !e.args[0].params[0]?.t))) || (e.on.id === 'Collections' && e.id === 'reverseOrder' && !e.args.length)))
+  const waits = (e: Expr): boolean => e.k === 'lambda' || e.k === 'ref' || (e.k === 'cond' && (waits(e.a) || waits(e.b))) || (e.k === 'call' && e.on?.k === 'name' && !lookup(e.on.id) && !classes.has(e.on.id)
+    && ((e.on.id === 'Comparator' && (['reverseOrder', 'naturalOrder'].includes(e.id) || (/^comparing/.test(e.id) && (e.args[0]?.k === 'ref' || (e.args[0]?.k === 'lambda' && !e.args[0].params[0]?.t))))) || (e.on.id === 'Collections' && e.id === 'reverseOrder' && !e.args.length)))
   /** What a call is handed, each worked out by itself, except where it depends on which method it's for. */
   function early(args: readonly Expr[], want?: string): void { for (const a of args) if (waits(a)) a.t = LAMBDA; else value(a, want) }
   /** Those, once the method is known. */
@@ -444,9 +519,10 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
   /** What a rule goes by: comparingInt(lap -> lap.cones). */
   function key(a: Expr, t: string, as: string): void {
     if (as) { const f = faceOf(as === 'Int' ? 'ToIntFunction' : 'ToDoubleFunction', [t]); value(a, f); fit(a, f, 'this needs'); return }
-    if (a.k !== 'lambda' || a.body.k === 'block') return beyond(a.p, 'comparing with this in its ( )')
+    if (a.k !== 'ref' && (a.k !== 'lambda' || a.body.k === 'block')) return beyond(a.p, 'comparing with this in its ( )')
     value(a, faceOf('Function', [t, 'Object']))
-    if (!sortable(boxOf(a.body.t))) fail(a.body.p, `Java has no order of its own for ${A(a.body.t)}, so it can’t compare by it.`)
+    const { body } = a as Extract<Expr, { k: 'lambda' }> & { body: Expr }
+    if (!sortable(boxOf(body.t))) fail(body.p, `Java has no order of its own for ${A(body.t)}, so it can’t compare by it.`)
   }
   function comparator(e: Extract<Expr, { k: 'call' }>, want?: string): string {
     const to = want?.startsWith('Comparator<') ? typesIn(want)[0] : null, [a] = e.args
@@ -458,7 +534,9 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
     }
     if (!['comparing', 'comparingInt', 'comparingDouble'].includes(e.id)) { if (FACES_MORE.has(e.id)) beyond(e.idp, `Comparator.${e.id}`); const n = nearest(e.id, ['comparing', 'comparingInt', 'comparingDouble', 'reverseOrder', 'naturalOrder']); return fail(e.idp, `Comparator has no method named ${e.id}.${n ? ` It has ${n}.` : ''}`, n ? 'name' : 'error') }
     if (e.args.length !== 1) return e.args.length ? beyond(e.p, `${e.id} with this many values`) : fail(e.p, `${e.id} needs to be told what to compare by.`)
-    const t = a.k === 'lambda' && a.params[0]?.t ? real(a.params[0].t, a.p) : to ?? 'Object'
+    // With nothing to go by but Task::getDay, that says it's about a Task, where there's only one getDay.
+    const alone = (r: Ref): string => { const h = heldBy(r), all = 'type' in h && (classes.has(h.type) || ALONE.has(`${h.type}::${r.id}`)) ? versions(h.type, r.id) : []; return all.length === 1 && 'type' in h && all[0].params.length === (all[0].static ? 1 : 0) ? (all[0].static ? all[0].params[0] : h.type) : beyond(r.p, `${e.id} with this before a dot`) }
+    const t = a.k === 'lambda' && a.params[0]?.t ? real(a.params[0].t, a.p) : to ?? (a.k === 'ref' ? alone(a) : 'Object')
     key(a, t, e.id.slice(9))
     e.to = { k: 'lib', key: `Comparator.${e.id}`, params: [a.t] }
     return faceOf('Comparator', [t])
@@ -469,11 +547,24 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
     if (e.id === 'reversed') { if (a) fail(e.p, 'reversed takes nothing in its ( ).'); e.to = { k: 'lib', key: 'Comparator.reversed', params: [] }; return t }
     if (!['thenComparing', 'thenComparingInt', 'thenComparingDouble'].includes(e.id) || e.args.length !== 1) return null
     const as = e.id.slice(13)
-    if (as || (a.k === 'lambda' && a.params.length === 1)) { key(a, of, as); e.to = { k: 'lib', key: 'Comparator.then key', params: [a.t] } } else { if (a.t === LAMBDA) value(a, t); fit(a, t, 'this needs'); e.to = { k: 'lib', key: 'Comparator.then', params: [t] } }
+    const n = a.k === 'ref' && !as ? takes(a) : null
+    if (n?.has(1) && n.has(2)) beyond(a.p, `${e.id} with this in its ( )`)
+    if (as || (a.k === 'lambda' && a.params.length === 1) || n?.has(1)) { key(a, of, as); e.to = { k: 'lib', key: 'Comparator.then key', params: [a.t] } } else { if (a.t === LAMBDA) value(a, t); fit(a, t, 'this needs'); e.to = { k: 'lib', key: 'Comparator.then', params: [t] } }
     return t
   }
   /** Collections.sort and the others that work on a whole list. */
   function collections(e: Extract<Expr, { k: 'call' }>, want?: string): string {
+    if (wide && e.id === 'nCopies') {
+      const [n, x] = e.args
+      plain(e.args)
+      if (e.args.length !== 2) return fail(e.p, 'nCopies takes how many, and what to have so many of.')
+      if (!passes(n.t, 'int', true)) fail(n.p, `How many is an int, and this is ${A(n.t)}.`)
+      if (x.t === 'void') fail(x.p, 'This method gives nothing back, so there’s nothing to copy.')
+      const to = want && isList(want) ? elementOf(want)! : null, el = to && !isPrim(x.t) && sub(x.t, to) ? to : boxOf(x.t)
+      if (el === 'null') return beyond(x.p, 'null here')
+      e.to = { k: 'lib', key: 'Collections.nCopies', params: ['int', el] }
+      return `List<${el}>`
+    }
     const also = wide && Object.hasOwn(WHOLE, e.id) ? WHOLE[e.id] : undefined
     if (also) {
       const [l, ...more] = e.args
@@ -667,6 +758,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
         const ms = methodsIn(c.name, e.id)
         if (!ms.length) continue
         const m = choose(ms.map((x) => ({ params: x.params.map((p) => p.t), m: x })), args, e.p, e.id).m
+        if (!m.static && (still || c !== cls)) unstatic(m, e.p)
         if (!m.static && (still || c !== cls)) fail(e.p, `${e.id} belongs to an object, and static code has no object of its own.`)
         return own(e, m, !m.static, true)
       }
@@ -727,7 +819,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
     if (t === 'PrintStream') return print(e)
     if (t === 'void') fail(e.on.p, 'This method gives nothing back, so nothing can follow it with a dot.')
     if (isPrim(t)) fail(e.idp, `${cap(A(t))} is a plain value, so it has no methods.${e.id === 'equals' ? ' Compare it with ==.' : ''}`)
-    if (t.endsWith('[]')) { if (e.id === 'length') fail(e.idp, 'An array’s length has no ( ) after it.'); if (e.id === 'equals' || e.id === 'toString') return lib(e, choose(sigs('Object', 'own').filter((s) => s.name === e.id), args, e.p, e.id)); if (['clone', 'hashCode', 'getClass'].includes(e.id)) beyond(e.idp, e.id); return fail(e.idp, `An array has no method named ${e.id}.`) }
+    if (t.endsWith('[]')) { if (e.id === 'length') fail(e.idp, 'An array’s length has no ( ) after it.'); if (e.id === 'equals' || e.id === 'toString') return lib(e, choose(sigs('Object', 'own').filter((s) => s.name === e.id), args, e.p, e.id)); if (wide && e.id === 'clone') { if (args.length) fail(e.p, 'clone takes nothing in its ( ).'); e.to = { k: 'lib', key: 'Arrays.clone', params: [] }; return t } if (['clone', 'hashCode', 'getClass'].includes(e.id)) beyond(e.idp, e.id); return fail(e.idp, `An array has no method named ${e.id}.`) }
     if (classes.has(t)) {
       // hardwareMap.get(DcMotor.class, "left") gives a DcMotor: its one type follows from what it's handed.
       if (t === 'HardwareMap' && e.id === 'get' && !cls.lib) {
@@ -779,6 +871,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
   function lib(e: Extract<Expr, { k: 'call' }>, s: Sig): string { aim(e.args, s.params); e.to = { k: 'lib', key: s.key, params: s.params }; return s.ret }
   function own(e: Extract<Expr, { k: 'call' }>, m: Method, virtual: boolean, self: boolean): string {
     if (!canSee(m.vis, m.owner)) fail(e.idp, m.vis === 'private' ? `${m.name} is private to ${lastName(m.owner)}, so nothing outside that class can call it.` : `${m.name} can’t be called from here.`, 'private')
+    if (!m.static && self && still) unstatic(m, e.p)
     if (!m.static && self && still) fail(e.p, `${m.name} belongs to an object, and static code has no object of its own.`)
     aim(e.args, m.params.map((p) => p.t))
     throwsOut(m.throws, e.p, m.name)
@@ -820,14 +913,14 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
   }
   /** String.format and printf: the first value says how to write the rest. */
   function format(e: Extract<Expr, { k: 'call' }>, key: string): string {
-    const [f, ...rest] = e.args
+    const far = wide && e.args[0]?.t === 'Locale' ? ['Locale'] : [], [f, ...rest] = e.args.slice(far.length)
     plain(e.args)
     if (f?.t === 'null') return beyond(f.p, 'null here')
     if (!f || f.t !== 'String') return fail(e.p, `${e.id} needs its pattern first, in quotes.`)
     if (rest.length === 1 && rest[0].t === 'null') beyond(rest[0].p, 'null here')
     const v = rest.find((x) => x.t === 'void')
     if (v) fail(v.p, 'This method gives nothing back, so there’s nothing to show.')
-    e.to = { k: 'lib', key, params: ['String', ...rest.map(() => 'Object')] }
+    e.to = { k: 'lib', key, params: [...far, 'String', ...rest.map(() => 'Object')] }
     return key === 'printf' ? 'PrintStream' : 'String'
   }
   function arrays(e: Extract<Expr, { k: 'call' }>, all: Sig[]): string {
@@ -866,6 +959,7 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
     if (t === `${head}<>`) t = holds && want && (head === headOf(want) || ABOVE[head].includes(headOf(want))) ? `${head}<${typesIn(want).join(',')}>` : HOLDS[head] === 2 ? `${head}<*,*>` : `${head}<*>`
     e.of = t
     early(e.args)
+    if (holds && head === 'TreeMap' && typesIn(t)[0] !== '*' && typesIn(t)[0] !== 'String' && !UNBOX[typesIn(t)[0]] && classes.get(typesIn(t)[0])?.kind !== 'enum') beyond(e.p, `a TreeMap that looks things up by ${A(typesIn(t)[0])}`)
     if (holds && head !== 'ArrayList') {
       const [a] = e.args
       if (!a) return t
@@ -1124,6 +1218,11 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false)
   return { classes, order: [...robot, ...mine], locals }
 }
 
+/** The name, one nobody can type, of what's before a :: */
+const ON = ' on'
+/** Java's own methods with only one version, so that naming one is enough to say what it's about. */
+const ALONE: ReadonlySet<string> = new Set(['String::length', 'String::isEmpty', 'String::trim', 'Integer::intValue', 'Double::doubleValue'])
+type Ref = Extract<Expr, { k: 'ref' }>
 /** What Collections has beside sorting, for whole programs: what each takes after the list. */
 const WHOLE: Readonly<Record<string, readonly string[]>> = { swap: ['int', 'int'], shuffle: ['Random'], frequency: ['Object'] }
 const REST: Readonly<Record<string, number>> = { 'String.split': 2, 'StringBuilder.append': 3, 'StringBuilder.insert': 4 }

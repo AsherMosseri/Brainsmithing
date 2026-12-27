@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react'
 import type { Checked, Checks, Trouble } from '../../gen/java/whole.ts'
 import { Miss, Right } from '../icons.tsx'
+import { Marked } from '../java/Code.tsx'
 import { DONE, HALTED, heading, LOST, NOTHING, passed, SILENT, wentIn } from './words.ts'
 import type { Came } from './useBench.ts'
 
@@ -11,11 +12,13 @@ import type { Came } from './useBench.ts'
 export const Out = ({ text, label }: { text: string; label: string }) => <pre className="pg-out" tabIndex={0} role="group" aria-label={label}>{text.replace(/\n$/, '')}</pre>
 const Code = ({ children, label }: { children: string; label: string }) => (children.includes('\n') ? <Out text={children} label={label} /> : <code className="jv-in">{children || NOTHING}</code>)
 
+/** Code words stand between backticks, unless the only one there is a stray one it's about. */
+const words = (s: string) => (s.split('`').length % 2 ? <Marked>{s}</Marked> : s)
 /** An error, on its line. */
 export function Told({ t, onLine }: { t: Trouble; onLine: (n: number) => void }) {
   return (
     <>
-      <p className="pg-told">{t.line !== null && <b>Line {t.line}: </b>}{t.say}</p>
+      <p className="pg-told">{t.line !== null && <b>Line {t.line}: </b>}{words(t.say)}</p>
       {t.line !== null && <button type="button" className="linkish" onClick={() => onLine(t.line!)}>Go to line {t.line}</button>}
     </>
   )

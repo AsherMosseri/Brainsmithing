@@ -71,6 +71,12 @@ class Dog {
   it('a Random with a seed gives the very numbers Java’s gives', () => {
     expect(prints(M('    Random r = new Random(7);\n    System.out.println(r.nextInt(6) + " " + r.nextInt(6) + " " + r.nextBoolean() + " " + r.nextInt(100));', '', UTIL))).toBe('4 2 true 44\n')
   })
+  it('what people also write: a copy of an array, nCopies, a TreeMap, Task::name, whole names, a pattern, a Locale', () => {
+    expect(prints(M('    int[] a = {1, 2};\n    int[] b = a.clone();\n    b[0] = 9;\n    System.out.println(a[0] + String.join("", Collections.nCopies(3, "*")));\n    Map<String, Integer> m = new TreeMap<>();\n    for (String w : "b a b".split(" ")) {\n      m.merge(w, 1, Integer::sum);\n    }\n    new ArrayList<>(m.keySet()).forEach(System.out::println);\n    System.out.println(m);', '', UTIL))).toBe('1***\na\nb\n{a=1, b=2}\n')
+    expect(prints(M('    java.util.List<String> xs = new java.util.ArrayList<>();\n    xs.add("bb");\n    xs.add("a");\n    java.util.Collections.sort(xs);\n    xs.sort(java.util.Comparator.comparing(String::length).reversed());\n    System.out.println(xs + " " + "Sun5".matches(".*[0-9].*"));\n    System.out.printf(java.util.Locale.US, "%.1f%n", 2.25);'))).toBe('[bb, a] true\n2.3\n')
+    expect(unread(M('    Runnable r = Main::go;'))).toEqual([3, 'A Main has no method named go.', false])
+    for (const x of ['    int[] b = new int[1].clone();', '    Runnable r = Main::go;']) try { read(M(x)); expect(x).toBe('unread') } catch (e) { expect((e as JavaError).fault, x).toBe('beyond') }
+  })
   it('quotation marks a phone made curly', () => { expect(prints(M('    System.out.println(“hi”);'))).toBe('hi\n') })
   it('and all of this is for whole programs: a lesson still reads as it did', () => {
     const src = M('    StringBuilder b = new StringBuilder();')
@@ -114,13 +120,26 @@ describe('one that doesn’t start', () => {
     expect(unread(M('    System.out.println("a".repeat(3));'))).toEqual([3, 'repeat came to Java after version 8, and this app’s Java is version 8, as on an FTC robot. A loop does the same.', true])
     expect(unread(M('    Thread.sleep(3);'))).toEqual([3, 'This app’s Java doesn’t know Thread yet. It may be fine in real Java. Here, it needs another way.', true])
   })
+  it('has a way round for what people do write, and names it', () => {
+    const above = UTIL, all: [string, RegExp][] = [
+      ['List<Integer> x = new ArrayList<>();\n    x.stream();', /stream\. A loop does the same\.$/], ['List<Integer> x = new ArrayList<>();\n    x.subList(0, 1);', /subList\. A loop with get/], ['Deque<Integer> x = null;', /Deque\. An ArrayList can do the same/], ['Set<String> x = new TreeSet<>();', /TreeSet\. A TreeMap/],
+      ['byte b = 1;', /the type byte\. An int does the same\.$/], ['System.exit(0);', /System\.exit\. A return in main/], ['System.err.println(1);', /System\.err\. System\.out/], ['boolean b = "a".matches("(?i)a");', /patterns like this one in matches\. charAt/], ['java.util.Scanner s = null;', /know Scanner\. A program here can’t ask/],
+    ]
+    for (const [body, re] of all) { const [, say, beyond] = unread(M(`    ${body}`, '', above)); expect(say).toMatch(/^This app’s Java doesn’t know /); expect(say).toMatch(re); expect(beyond, body).toBe(true) }
+    expect(unread(M('', '  static class Odd extends Exception {\n  }\n'))[1]).toMatch(/Throw an IllegalStateException/)
+  })
+  it('says what’s newer than its Java in one way, and what does the same', () => {
+    for (const x of ['List<Integer> x = List.of(1);', 'new ArrayList<Integer>().addFirst(1);', 'int x = switch (3) {\n      default -> 1;\n    };', 'switch (3) {\n      case 1 -> System.out.println();\n    }', 'switch (3) {\n      case 1, 2:\n    }', 'var x = 1;', 'int x = Math.clamp(1, 2, 3);', 'Object o = "a";\n    if (o instanceof String s) {\n    }']) {
+      const [, say, beyond] = unread(M(`    ${x}`, '', UTIL)); expect(say).toMatch(/^[\w .>()-]+ came to Java after version 8, and this app’s Java is version 8, as on an FTC robot\. [A-Za-z].*\.$/); expect(beyond, x).toBe(true)
+    }
+  })
   it('takes newer Java for that, and not for a slip', () => {
     expect(unread(M('    String s = """\n      a""";'))).toEqual([3, expect.stringMatching(/^Text between """ came to Java after version 8/), true])
     expect(unread(M('', '  record P(int x) {}\n'))).toEqual([2, expect.stringMatching(/^record came to Java after version 8/), true])
     expect(unread(M('    String s = "a;'))[2]).toBe(false)
   })
   it('never speaks of a page, or of counting', () => {
-    for (const s of [M('    Thread.sleep(3);'), M('    System.out.printf("%x", 3);'), M('    long t = System.nanoTime();'), M('    int x = 1;', '', 'import java.io.File;\n'), M('    Runnable r = Main::go;')]) {
+    for (const s of [M('    Thread.sleep(3);'), M('    System.out.printf("%x", 3);'), M('    long t = System.nanoTime();'), M('    int x = 1;', '', 'import java.io.File;\n'), M('    Runnable r = super::toString;')]) {
       const [, say, beyond] = unread(s)
       expect(say).not.toMatch(/This page|counted|wrong/); expect(beyond, say).toBe(true)
     }
@@ -143,8 +162,17 @@ describe('one that’s stopped', () => {
     expect(start(M('    while (true) {\n    }'), { now: () => (t += 50) }).ended).toMatchObject({ k: 'stopped', why: 'time' })
   })
   it('by the steps, on a machine quick enough to take them in time', () => {
-    const e = start(M('    int n = 0;\n    while (n < 5) {\n    }'), { now: () => 0, steps: 100_000 }).ended
+    const e = start(M('    int n = 0;\n    while (n < 5) {\n      n = 0;\n    }'), { now: () => 0, steps: 100_000 }).ended
     expect(e).toMatchObject({ k: 'stopped', why: 'steps', t: { say: 'Stopped after 200 million steps. Is there a loop that never ends?' } })
+  })
+  it('and a loop that nothing in it can end is said to be one, with what it asks about', () => {
+    const says = (body: string, above = '') => { const { t } = stops(M(`    ${body}`, above), 150); return [t.line, t.say.replace(/^Stopped[^.]*(?:0\.\d+ seconds)?\. /, '')] }, ends = (x: string) => `This loop never ends. Does anything in it change ${x}?`
+    expect(says('int i = 0;\n    while (i < 3) {\n      int y = i;\n    }')).toEqual([4, ends('`i`')])
+    expect(says('int[] a = {1};\n    for (int i = 0; i < a.length; ) {\n      System.out.println(a[i]);\n    }')).toEqual([4, ends('`i`')])
+    expect(says('f(3);', '  static void f(int n) {\n    int i = 0;\n    while (i < n) {\n      g(i);\n    }\n  }\n  static void g(int n) {\n    for (int k = 0; k < 90; k++) {\n    }\n  }\n')).toEqual([4, ends('`i`')])
+    expect(says('String s = "";\n    int i = 0;\n    while (i < 3) {\n      s += "*";\n    }')).toEqual([5, ends('`i`')])
+    // Where it isn't sure, it asks: the variable does change, a break could end it, or it's a list that something else may fill.
+    for (const x of ['for (int i = 0; i < 3; i--) {\n    }', 'int i = 0;\n    while (i < 3) {\n      if (i > 5) {\n        break;\n      }\n    }', 'int n = 0;\n    while (true) {\n    }', 'int[] a = {0};\n    while (a[0] < 3) {\n    }']) expect(says(x)[1], x).toBe('Is there a loop that never ends?')
   })
   it('by the lines it prints, with those kept', () => {
     const r = go(M('    while (true) {\n      System.out.println("x");\n    }'))
@@ -175,7 +203,7 @@ describe('a check', () => {
     expect(one({ main: ['Total: 12.50', 'Bye'] }).ok).toBe(true); expect(one({ main: ['Bye'] }).ok).toBe(true)
     expect(one({ main: ['Total: 12.50', 'Good night'] })).toEqual({ ok: false, went: null, came: 'Total: 12.50\nBye', wanted: 'Good night' })
     expect(one({ main: ['Bye', 'Total: 12.50'] })).toMatchObject({ ok: false, wanted: 'Total: 12.50', note: { say: 'That line is printed, but not in this place. The order counts.' } })
-    expect(one({ main: ['total: 12.50'] }).note?.say).toBe('Only the capitals are off.'); expect(one({ main: ['Total:12.50'] }).note?.say).toMatch(/^The signs are right/)
+    expect(one({ main: ['total: 12.50'] }).note?.say).toBe('Only the capitals are off.'); expect(one({ main: ['Total:12.50'] }).note?.say).toBe('The letters are right. Only the spaces or line breaks are off.')
   })
   it('minds neither the last digits of a double nor a space at the end of a line', () => {
     expect(alike('0.30000000000000004', '0.3')).toBe(true); expect(alike('a 1.5 b', 'a 1.6 b')).toBe(false); expect(alike('3', '3.0')).toBe(false); expect(alike('12.5', '12.50')).toBe(true)
@@ -184,7 +212,24 @@ describe('a check', () => {
   })
   it('that can’t call what it needs says why, and names no line of the learner’s for a line of its own', () => {
     expect(one({ call: 'thrice(2)', gives: '6' }).note).toEqual({ line: null, say: 'There’s no method named thrice here.' })
-    expect(one({ call: 'hid()', gives: '1' }).note).toEqual({ line: null, say: expect.stringMatching(/Take the word private off\.$/) })
+  })
+  it('sees what’s private, as the class itself does', () => {
+    expect(one({ call: 'hid()', gives: '1' }).ok).toBe(true)
+    expect(one({ run: 'System.out.println(new Box().n);', prints: '4' }, `${M('')}class Box {\n  private int n = 4;\n}\n`).ok).toBe(true)
+    expect(unread(`${M('    System.out.println(new Box().n);')}class Box {\n  private int n = 4;\n}\n`)[1]).toMatch(/private to Box/)
+  })
+  it('says what’s left out where the program shows it: static, return, or the quotes around a sign', () => {
+    const f = (code: string, c: Parameters<typeof check>[1][number]) => one(c, M('', `  ${code}\n`)).note, call = { call: 'total(3)', gives: '3' }
+    expect(f('int total(int a) { return a; }', call)).toEqual({ line: 2, say: 'Write `static` in front of `total`.' })
+    for (const x of ['void total(int a) { System.out.println(a); }', 'int total(int a) { System.out.println(a); return 0; }']) expect(f(`static ${x}`, call), x).toEqual({ line: 2, say: '`total` prints the answer. Give it back with `return`.' })
+    expect(f('static int total(int a) { System.out.println(a); return a; }', call)?.say).toMatch(/^The answer is right\. `total` also prints/)
+    expect(f('static void total(int a) { }', call)?.say).toMatch(/^`total` is `void`/); expect(f('static int total(int a) { return 4; }', call)).toBeUndefined()
+    expect(f('static void play(int a) { System.out.println(a); }', { run: 'System.out.println(play(3));', prints: '3' })?.say).toMatch(/^`play` is `void`/)
+    expect(f('static String s(String a) { return \':\' + \' \' + a; }', { call: 's("a")', gives: ': a' })).toEqual({ line: 2, say: 'Two chars added make a number. Use ":".' })
+    expect(f('static String s(int a) { return a + \':\' + "" + a; }', { call: 's(5)', gives: '5:5' })?.say).toBe('A char added to a number makes a number. Use ":".')
+    // The same sum where it isn't what's off.
+    expect(f('static String s(int a) { return (\'a\' + 1) + "" + a; }', { call: 's(5)', gives: '986' })).toBeUndefined()
+    expect(unread(M('', '  static String s(int a) {\n    return a + \':\' + a;\n  }\n'))).toEqual([3, 'A char added to a number, or to another char, makes a number. Text goes in double quotes: ":".', false])
   })
   it('that runs into an error in the program names its line', () => {
     expect(one({ call: 'f(0)', gives: '1' }, M('', '  static int f(int n) {\n    return 1 / n;\n  }\n'))).toMatchObject({ ok: false, came: '', note: { line: 3, say: expect.stringContaining('ArithmeticException') } })
