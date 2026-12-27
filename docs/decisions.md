@@ -1621,6 +1621,12 @@ Seven of those were read again and tightened. A power comes to 130 at most, and 
 - **Six noted questions stayed.** “Refrain from”, “contend that” and “ascertain that” are how those words are used, and another choice takes the same little word. “A fraught hour” is the word's second sense, and it's there to be learned.
 - **The changed ones have been read again only by whoever changed them.**
 
+**506. Another fresh reader answered 114 of the changed questions, and 13 changed again.** Every key held and no second choice was defended. 12 words and word parts go up a version (`REREAD_AGAIN` in `words.ts`), with the same ids.
+- **Two pairs were nearly one question.** “Incessant” had two machines that never stopped, and “refrain” asked for “refrain from” each time. Each keeps one, and the others have a scene and choices of their own. The note on “refrain” no longer says it always takes “from”.
+- **The clue and the right choice agree.** The secluded cottage is out of sight, not only far off, and “sensory” covers all five senses.
+- **“Fraught” and “ascertain”, left alone in decision 505, changed after all:** the hour has a reason to be tense, and every choice beside “ascertain” can go before “that”.
+- **These 13 have been read again only by whoever changed them.**
+
 ## Sources and short answers
 
 **510. How to read a source and answer on paper has a page, Sources and short answers, at `/sources`.** The plan had practice in the form of one course's exam. This is for any class: 24 lessons on verbs, tables, graphs, maps, old texts and pictures, a claim with its evidence and reasoning, and time and marks, and 16 longer questions in lettered parts. It stands under Tests, after SAT. How it works is in `docs/exam.md`.

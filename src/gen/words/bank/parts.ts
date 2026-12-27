@@ -345,7 +345,7 @@ sequ|root|sequ, secut|follow|Latin sequi
 clud|root|clud, clus|shut, close|Latin claudere
 *include:shut in with the rest;exclude:shut out;conclude:close, finish;preclude:shut out ahead of time
 ?The writer became a [recluse], seeing no one and leaving the house once a year.|person who lives shut away;traveler who writes about far places;celebrity;teacher
-?The cottage stands in a [secluded] corner of the woods where nobody goes.|shut off from view;noisy;damp and muddy;famous
+?The cottage stands in a [secluded] corner of the woods, and hikers pass by without ever seeing it.|shut off from view;noisy;damp and muddy;famous
 ?The windows are [occluded] by ivy, and no light gets in.|blocked;decorated;broken;opened
 !We reached the {conclusion} that the map was wrong.|conclude,conclusive,conclusively
 
@@ -373,7 +373,7 @@ log|root|log, logy|word, reason, study of|Greek logos
 tele|root|tele|far, distant|Greek tele
 *telescope:a tool for seeing far things;telephone:a tool for hearing far voices;television:pictures sent from far away;telegraph:a machine for writing from far away
 ?With a [telephoto] lens, the photographer got a close shot of the lion from a safe distance.|made for faraway subjects;made for taking pictures in the dark;very light;broken
-?The weather balloon sends back its readings by [telemetry].|measuring and reporting from far away;letters sent by mail;flashes of bright light;a cable that hangs to the ground
+?From miles up, the weather balloon uses [telemetry] to send back its readings by radio.|measuring and reporting from far away;measuring and saving for later;flashes of bright light;a cable that hangs to the ground
 ?Some people claim to be [telepathic], but no test has ever shown it.|able to send thoughts over a distance;able to live forever;able to remember everything;able to see in the dark
 !Galileo improved the {telescope} and aimed it at Jupiter.|telescopic,telescopically,telescoped
 

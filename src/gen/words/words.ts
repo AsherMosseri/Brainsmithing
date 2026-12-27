@@ -47,7 +47,9 @@ const KEPT = new Set('lucid mundane negligible analogy stringent comply spurious
 const CHANGED_PARTS = new Set('able ize ence duc pos ced mot tend clud bio log tele phon path circum contra mal syn uni multi semi micro ten serv sens gen cur plic flu val equ nym hydr ist ism'.split(' '))
 /** Words and parts with a question changed after people answered them all fresh (decision 505): one more again. */
 const REREAD = new Set('abridge absurd abundant adhere advocate alleviate allude ample apt astute attribute authentic avid belligerent benefactor benign buoyant composure contend contradict covert criterion cryptic culprit curator deliberate desolate deviate dichotomy diminish discredit discreet dissipate dissuade diverse divert eclectic elaborate elucidate empathy emphatic expedite exploit extraneous facilitate feasible finite forthright frugal gullible homogeneous inadvertent inception incessant indignation judicious latent lethargic malleable meager mediate mediocre methodical objective obscure obsolete obtuse p.clud p.ist p.ize p.micro p.path p.sens p.tele p.tend p.uni painstaking qualm query ramification refrain reiterate reluctant replenish resent robust salient salvage sardonic scour scrutinize speculate subordinate subtle sustain tangential tenet threshold turmoil wary yearn'.split(' '))
-export const wordVersion = (id: string): number => VERSIONS[id] ?? ((id.startsWith('vo.p.') ? CHANGED_PARTS.has(id.slice(5)) : !KEPT.has(id.slice(3))) ? 2 : 1) + (REREAD.has(id.slice(3)) ? 1 : 0)
+/** The few changed once more after another fresh reader answered those (decision 506). */
+const REREAD_AGAIN = new Set('ascertain avid contend fraught inadvertent incessant obscure p.clud p.sens p.tele refrain subtle'.split(' '))
+export const wordVersion = (id: string): number => VERSIONS[id] ?? ((id.startsWith('vo.p.') ? CHANGED_PARTS.has(id.slice(5)) : !KEPT.has(id.slice(3))) ? 2 : 1) + (REREAD.has(id.slice(3)) ? 1 : 0) + (REREAD_AGAIN.has(id.slice(3)) ? 1 : 0)
 
 /**
  * The questions a word or part can ask, by the end of their item id

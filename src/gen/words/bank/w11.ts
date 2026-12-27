@@ -388,7 +388,7 @@ avid|adj|AV-id|very eager and enthusiastic about something
 .The magazine is written for {avid} gardeners.
 ?My uncle is an {avid} birdwatcher who gets up at four to see an owl.|reluctant,indifferent,uninformed
 ?Only an {avid} fan would stand in line overnight for a ticket.|aloof,impartial,indifferent
-?The {avid} skiers were on the mountain before the lifts had opened.|lethargic,imminent,adjacent
+?The {avid} skiers couldn’t wait: they were on the mountain before the lifts had opened.|lethargic,reluctant,wary
 ?An {avid} collector of maps, I couldn’t walk past the shop without going in.|ambivalent,erroneous,impartial
 #eager|bored,former,undecided
 

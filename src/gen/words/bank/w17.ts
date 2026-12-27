@@ -289,7 +289,7 @@ fraught|adj|frawt|full of something bad, or full of worry and tension
 ?The crossing was {fraught} with problems: a torn sail, a leak, and no wind.|devoid,immune,contingent
 ?The talks between the two rivals were {fraught}, and more than one person walked out.|serene,soothing,amicable
 ?Any plan to change the school colors is {fraught} with difficulty.|immune,devoid,contingent
-?It was a {fraught} hour: the phone didn’t ring, and nobody could sit still.|compatible,melodious,concise
+?It was a {fraught} hour: the cat was missing, a storm was close, and nobody could sit still.|idyllic,comical,timeless
 #full of trouble|short of money,free of charge,proud of heart
 
 endeavor|n|en-DEV-ur|a serious effort to do something, especially something new or hard

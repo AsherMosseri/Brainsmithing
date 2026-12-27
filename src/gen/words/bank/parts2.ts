@@ -119,7 +119,7 @@ serv|root|serv|keep, save|Latin servare
 
 sens|root|sens, sent|feel|Latin sentire
 *sensitive:quick to feel;sensation:a feeling in the body;consent:agree, feel the same way;resent:feel bitter about
-?Cooking is a [sensory] pleasure: the sizzle, the smell, the first hot bite.|felt through hearing, smell, and taste;costly and rare;done alone and in silence;learned from an old book
+?Cooking is a [sensory] pleasure: the colors, the sizzle, the smell, the first hot bite.|felt through sight, sound, smell, taste, or touch;costly and rare;done alone and in silence;learned from an old book
 ?My old watch hardly works, but its [sentimental] value is huge: my grandfather wore it.|based on feelings;based on gold;measured by experts;printed on the back
 ?In the film, the ship’s computer becomes [sentient] and is afraid of being turned off.|able to feel;cheap to run;badly damaged;larger
 !The {sensitivity} of the scale lets it weigh a single feather.|sensitive,sensitively,sensible

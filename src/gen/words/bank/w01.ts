@@ -463,7 +463,7 @@ contend|v|kun-TEND|to argue that something is true
 ?Critics {contend} that the new design is less safe than the old one.|conceal,persevere,refrain
 ?The lawyer {contended} that the contract had never been signed.|exaggerated,stagnated,persevered
 ?Several scientists {contend} that the lake was once part of the sea.|meander,recoil,lament
-?Though the meter showed otherwise, the owners {contended} that the noise came from next door.|exaggerated,wavered,ascertained
+?Though the sound meter pointed to the bakery’s own fan, the owner {contended} that the noise came from next door.|exaggerated,concurred,ascertained
 #argue|agree,apologize,wonder
 @The sailors had to [contend] with high waves and a broken mast.|struggle against|argue that something is true;agree;make a list of
 @Four teams will [contend] for the trophy.|compete|claim;suffer;explain
