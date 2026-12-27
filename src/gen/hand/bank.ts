@@ -73,7 +73,7 @@ export const PAIRS: readonly Sheet[] = ([
   ['ck', 'Swing out wide from the c, so the loop has room.'],
 ] as const).map(([text, tip]) => ({ id: `hand.j.${text}`, text, tip }))
 export const WORDS: readonly Sheet[] = [
-  'nine', 'little', 'summer', 'cocoa', 'bread', 'over', 'boss', 'wrong', 'above', 'question', 'jumping', 'laugh', 'puzzle', 'fifty', 'blue whale', 'rowboat', 'explore', 'yellow kite', 'quick fox', 'because',
+  'nine', 'little', 'summer', 'cocoa', 'bread', 'over', 'boss', 'wrist', 'above', 'question', 'jumping', 'laugh', 'puzzle', 'fifty', 'blue whale', 'rowboat', 'explore', 'yellow kite', 'quick fox', 'because',
 ].map((text) => ({ id: `hand.w.${text.replace(' ', '-')}`, text }))
 export const SENTENCES: readonly Sheet[] = [
   ['kite', 'The kite got stuck in our tree.'],

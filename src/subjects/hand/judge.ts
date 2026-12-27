@@ -44,8 +44,9 @@ export function even(ps: readonly Pt[], step = STEP): Pt[] {
   return out
 }
 
-interface Model { parts: { kind: 'stroke' | 'dot' | 'cross'; bits: Bit[]; /** Without the leads. */ body: Bit[] }[]; all: Bit[]; body: Bit[]; close: Hole | null }
-const mirror = (w: Model): Model => { const f = (b: Bit): Bit => ({ ...b, x: -b.x, dx: -b.dx }); return { parts: w.parts.map((p) => ({ ...p, bits: p.bits.map(f), body: p.body.map(f) })), all: w.all.map(f), body: w.body.map(f), close: w.close } }
+interface Model { parts: { kind: 'stroke' | 'dot' | 'cross'; bits: Bit[]; /** Without the leads. */ body: Bit[] }[]; all: Bit[]; body: Bit[]; /** Where the body's points are, to tell them from the leads'. */ hard: ReadonlySet<number>; close: Hole | null }
+const keys = (ps: readonly Pt[]) => new Set(ps.map((p) => p.x * 1e4 + p.y))
+const mirror = (w: Model): Model => { const f = (b: Bit): Bit => ({ ...b, x: -b.x, dx: -b.dx }); return { parts: w.parts.map((p) => ({ ...p, bits: p.bits.map(f), body: p.body.map(f) })), all: w.all.map(f), body: w.body.map(f), hard: keys(w.body.map(f)), close: w.close } }
 const made = new Map<string, Model[]>()
 function models(l: Letter): Model[] {
   const had = made.get(l.id)
@@ -56,7 +57,7 @@ function models(l: Letter): Model[] {
       return { kind: s.kind, bits: bits(trail(s.of, STEP), i), body: bits(trail(s.of.slice(s.soft[0], s.of.length - s.soft[1]), STEP), i) }
     })
     const body = parts.flatMap((p) => p.body)
-    return { parts, all: parts.flatMap((p) => p.bits), body, close: holes(parts.filter((p) => p.kind === 'stroke').map((p) => p.body), PEN)[0] ?? null }
+    return { parts, all: parts.flatMap((p) => p.bits), body, hard: keys(body), close: holes(parts.filter((p) => p.kind === 'stroke').map((p) => p.body), PEN)[0] ?? null }
   })
   made.set(l.id, all)
   return all
@@ -106,12 +107,14 @@ function fitFrom(m: Model, ink: readonly Bit[], start: Fit): Fit {
   let f = start
   for (let round = 0; round < 9; round++) {
     const moved = m.all.map((b) => { const p = move(f, b), dx = f.wide * b.dx + f.lean * b.dy, dy = f.tall * b.dy, n = Math.hypot(dx, dy) || 1; return { ...p, dx: dx / n, dy: dy / n, of: b.of } })
-    const body = new Set(m.body.map((b) => `${b.x},${b.y}`)), xs: [number, number, number, number][] = [], ys: [number, number, number, number][] = []
+    const xs: [number, number, number, number][] = [], ys: [number, number, number, number][] = []
     const pair = (b: Bit, q: Pt, d: number) => { const w = 1 / (1 + (d / 18) ** 2); xs.push([b.x, b.y, q.x, w]); ys.push([0, b.y, q.y, w]) }
-    m.all.forEach((b, i) => { if (!body.has(`${b.x},${b.y}`)) return; const p = moved[i], q = ink[nearest(ink, p, p)]; pair(b, q, Math.hypot(p.x - q.x, p.y - q.y)) })
+    m.all.forEach((b, i) => { if (!m.hard.has(b.x * 1e4 + b.y)) return; const p = moved[i], q = ink[nearest(ink, p, p)]; pair(b, q, Math.hypot(p.x - q.x, p.y - q.y)) })
     for (const q of ink) { const i = nearest(moved, q, q); pair(m.all[i], q, Math.hypot(moved[i].x - q.x, moved[i].y - q.y)) }
     const [wide, slant, right] = solve(xs, [f.wide, f.lean, f.right], 2), [, tall, up] = solve(ys, [0, f.tall, f.up], 1)
+    const was = f
     f = { wide: Math.min(2, Math.max(0.4, wide)), lean: Math.min(0.9, Math.max(-0.9, slant)), right, tall: Math.min(2, Math.max(0.4, tall)), up, left: 0 }
+    if (Math.abs(f.wide - was.wide) + Math.abs(f.lean - was.lean) + Math.abs(f.tall - was.tall) < 0.004 && Math.abs(f.right - was.right) + Math.abs(f.up - was.up) < 0.4) break
   }
   return { ...f, left: leftOver(m, ink, f) }
 }
@@ -221,8 +224,8 @@ export function judge(drawn: readonly Ink[], letter: Letter): Verdict | null {
     return { ...whole, shape: { ...shape, all: shape.all.filter((b) => b.of !== lacks), body: shape.body.filter((b) => b.of !== lacks) }, lacks }
   }).sort((a, b) => a.f.left + (a.lacks === null ? 0 : 4) - b.f.left - (b.lacks === null ? 0 : 4))
   const { shape, f } = tried[0]
-  const back = fit(mirror(shape), ink)
-  if (back.left < SURE && back.left < f.left * FLIP && f.left > 4.5 && Math.abs(back.lean) < 0.6) return { good: Math.abs(back.up) < 10 ? 'line' : null, look: { what: 'flipped', at: middle(ink) } }
+  const back = f.left > 4.5 ? fit(mirror(shape), ink) : null
+  if (back && back.left < SURE && back.left < f.left * FLIP && Math.abs(back.lean) < 0.6) return { good: Math.abs(back.up) < 10 ? 'line' : null, look: { what: 'flipped', at: middle(ink) } }
   const can = tried.filter((x) => likely(x, ink) || (letter.ch === 'e' && !roomy(long) && x.f.left < SURE + 2 && stray(x.shape, ink, x.f) < 0.3))
   // Where it could be more than one of the usual ways, it's the one that has nothing to say of it.
   const all = can.filter((x) => x.f.left <= can[0].f.left + 3).map((x) => look(x, letter, lines, long, small))

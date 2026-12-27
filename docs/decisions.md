@@ -1487,3 +1487,34 @@ Someone new, on a phone, met three things: the lessons were the last of four sma
 **457. One browser project has a made-up microphone** (`chromium-mic`, for `aloud-mic.spec.ts` alone). Chromium has flags for one and WebKit doesn't. They're set on a project of their own because they also say yes to every permission, which other tests count on being refused.
 
 **458. What hasn't been heard.** Nobody has recorded with this on a real phone, or used it with a real screen reader, and its browser tests were written without being run. What to try on an iPhone is listed at the end of `docs/aloud.md`.
+
+## Handwriting
+
+**460. Handwriting has a page, at `/hand`.** 114 letters and numerals in two hands, 24 joins, 20 words, 8 sentences, and four longer texts to copy neatly and then fast. A letter goes from watching to tracing to copying to memory, and each step can be passed over. It's the part of PLAN.md's handwriting section that needs no paid reader. How it works is in `docs/hand.md`.
+- **Nothing is scored, due or counted.** The learner asked for a faded skill back, and a number beside each letter would make every one a test. After five letters in one go it says that's plenty.
+- **From memory comes last,** with yours then shown under the model, since looking for yourself is the part that carries over to paper.
+
+**461. The letters are our own strokes, and no font was used.** The plan had them thinned from a font's outlines, with order and direction put in by hand. Drawn as strokes from the start, they have an order and a direction already, there's no license to carry, and all 114 are a few KB. A stroke is a few points with the pen's direction at each, and John Hobby's formula makes the curve between, so pieces meet smoothly unless a corner is asked for. They were drawn by looking: sheets of letters and words, redone until they read as a school's model.
+- **Cursive is the looped, slanted kind.** Where schools differ, it takes the commonest: `r` with a shoulder, `z` with a tail, `Q` like an O with a wave, `H` in two strokes with a loop across. `H` in three strokes and `Q` like a 2 pass as well.
+- **The everyday hand is print with small tails,** leaned about 5 degrees, with plain capitals.
+
+**462. The judge says one thing that's right, then at most one to try.** It lays the writing over each usual way to make the letter and lets it stretch, lean and move. What that takes says where it sits, how tall it is and how it leans; what's left over says whether it's this letter at all. White space closed in by the lines says whether an oval closed.
+- **It says nothing when it can't tell,** and shows both. Saying the wrong thing to someone writing well costs more than missing something.
+- **What's generous was set by made-up hands:** every letter is written shaky, wide, narrow, leaned and by three clumsy hands, and all of it has to pass. None of it was set by a real hand yet.
+- **What it can't tell:** a `u` that's nearly an `n`, whether a word can be read, or whether it looks nice. The plan's paid reader was for the second.
+
+**463. Cursive is joined by rule.** Each small letter says how it's come to (a point, a hump, an oval, a tall loop, an eye) and how it's left (at the base line, high, or as a tail), and a table of 15 says how far apart two stand. The line between is one curve. Only an `e` after a high letter needs more: the line dips first, so its eye has room. That's all 676 pairs from 26 letters, and a test looks at each.
+- **Capitals join where most schools join them:** A, C, E, H, J, K, M, N, R, U, X, Y and Z. After the rest the word starts afresh.
+
+**464. Once a pen has been seen, only the pen draws,** and a switch lets a finger in. A palm that came down just before the first pen is taken back. Ink is drawn as our own outline, each piece as wide as the pen was pressed, and filled in one color, so a sharp turn can't leave a hole. While a line is being drawn only what's new goes on the canvas.
+- **Lines have a real size:** 5.5 mm to the middle line on an iPad, by its 132 px to an inch. A browser doesn't say how big its screen is, so other tablets are a little off. The plan's credit card held to the screen would fix that, for one more thing to do first.
+- **Points are kept in the paper's own units,** so a turned iPad makes the writing smaller and loses none.
+
+**465. What's written stays on the device,** in a database of its own, for the reasons in 451 and 452: the newest try of each letter and the newest two copies. Older tries go as new ones come, so there's no pile of them to go back over. Pairs, words and sentences aren't kept.
+
+**466. Letters a minute is a plain fact.** It stands by each of the two copies, and nothing says which is better, how it was last time or what to aim for. The app can't read, so the learner says which word they ended on. No clock shows while writing; after about a minute a line says so, and nothing stops. The plan's +25% in 12 weeks isn't here: chasing a number is how neat goes.
+
+**467. It's a row on the Lessons page, and not a subject there,** as Out loud is. On the widget's list it has 114 letters.
+- **FOLD_VERSION stays 19.** The marks are ones the fold already had, and a waiting session leaves out those that start with `hand.`.
+
+**468. What hasn't been seen.** Nobody has written with this on a real iPad or phone, or used it with a real screen reader, and its browser tests were written without being run. The letters were looked at as pictures; the page's layout was worked out from its markup and styles. What to try is at the end of `docs/hand.md`.
