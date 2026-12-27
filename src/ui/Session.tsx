@@ -53,7 +53,7 @@ import { checkIsLater } from '../subjects/math/check.ts'
 import type { Alternative } from '../subjects/mental/plan.ts'
 import type { Feedback, MentalSession, View } from '../subjects/mental/runner.ts'
 import { likelyInput, useApp, useDerived, useNow, useSettings } from './ctx.tsx'
-import { clearOfPad, needsRoom } from './dock.ts'
+import { clearOfPad, needsRoom, onKeypad } from './dock.ts'
 import { arrive, focusIsFree } from './focus.ts'
 import { blockLabel, FAMILY_NOTE, marksAloud, MISHEARD, missText, RATING_LABEL, sentences, shown, titleOf, yoursText } from './format.ts'
 import { HearWord } from './Hear.tsx'
@@ -65,11 +65,12 @@ import { MathPad } from './MathPad.tsx'
 import { WordDetails } from './WordCard.tsx'
 import { MathAnswer, MathText } from './MathText.tsx'
 import { ReadingScreen } from './Reading.tsx'
+import { useScratch } from './scratch/Scratch.tsx'
 import { Hint, SessHead } from './SessHead.tsx'
 import { useKeys } from './useKeys.ts'
 import { openSession, resumable } from './session.ts'
 import { WritePiece } from './Write.tsx'
-import { baselineInput, countdownShown, mostUsed, watchAway } from './timing.ts'
+import { baselineInput, countdownShown, mostUsed, scratchOffered, watchAway } from './timing.ts'
 import { medianMs } from '../engine/timing.ts'
 import { Paragraphs } from './Paragraphs.tsx'
 
@@ -382,6 +383,9 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
     return () => clearInterval(id)
   }, [timed, median, fb])
 
+  // Paper to work it out on, for math and mental math. Not against a clock: the countdown, or the first check, which sets the times that later ones are held to.
+  const scratch = useScratch(`${slot.tech}:${served.seed}:${view.n}`, { offered: scratchOffered({ worked: math || byId.has(slot.tech), timed, block: view.block }), keys: onKeypad(problem.answer) })
+
   // Feedback that shows the answer: "I haven’t learned this" doesn't.
   const seen = fb?.never ? null : fb
   const steps = stepsOf(served)
@@ -408,7 +412,7 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   useEffect(() => { if (revealed) arrive(revealBox.current) }, [revealed])
   const check = async (resp = algebra && raw === '' ? textOf(entry) : raw) => {
     if (inflight.current) return
-    if (fb) { onNext(); return }
+    if (fb) { scratch?.done(); onNext(); return }
     if (self && !revealed) { reveal(); return }
     const valid = resp === NOT_LEARNED ? view.canSkip === true : self ? (SELF_RATINGS as readonly string[]).includes(resp) : yesno ? resp === 'yes' || resp === 'no' : options ? options.includes(resp) : word ? true : ready
     if (!valid) return
@@ -459,10 +463,24 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
   // A card's topic always shows: cards have no decoys to give away.
   const showSkill = (served.card !== undefined && !isPart(served.card) && !fact && view.subject !== SPELLING) || view.block === 'lesson' || view.block === 'rebuild' || ((view.block === 'practice' || view.block === 'dive') && slot.blocked === true)
   // A picture or a long question and a keypad together don’t fit on a phone: the keypad stays in reach at the bottom until there's an answer.
-  const docked = !fb && needsRoom(problem)
+  // With the scratch pad open there, too, however long its paper gets.
+  const docked = !fb && (needsRoom(problem) || (scratch?.open === true && onKeypad(problem.answer)))
+  const answering = (
+    <div className="pad">
+      {board && <Arrows line={board.kind === 'line'} disabled={!!fb || busy} onMove={(dx, dy) => move(dx, dy, 'pad')} />}
+      {algebra ? <MathPad answer={algebra} word={raw} disabled={!!fb || busy} onKey={(k) => typeMath(k, 'pad')} onWord={chooseWord} /> : !yesno && !options && !self && !word && !board && !day && <Keypad disabled={!!fb || busy} kind={pad} onKey={(k) => type(k, 'pad')} />}
+      {!(self && revealed && !fb) && (
+        <div className="actionbar">
+          <button ref={checkBtn} type="button" className="primary" disabled={busy || (!fb && !ready && !(self && !revealed))} onClick={() => void check()}>
+            {fb ? 'Next' : self ? 'Show answer' : 'Check'}<Hint k="Enter" />
+          </button>
+        </div>
+      )}
+    </div>
+  )
   return (
-    <div ref={screen} className={`screen session${fb ? ' answered-pad' : docked ? ' docked' : ''}`}>
-      <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} />
+    <div ref={screen} className={`screen session${fb ? ' answered-pad' : docked ? ' docked' : ''}${scratch?.open ? ' padded' : ''}`}>
+      <SessHead label={blockLabel(view.block, slot.tech, view.subject)} onPause={onPause} right={left !== null && !fb && timed ? `${left} s` : undefined} tool={scratch?.tool} />
       <div className={`item${fb ? ' answered' : ''}${problem.diagram ? ' pictured' : ''}`}>
         {showSkill && !slot.decoy && <p className="skill">{titleOf(served.card !== undefined ? served.skill : slot.tech)}</p>}
         <h1 ref={prompt} tabIndex={-1} className={promptClass(problem)} data-prompt={problem.prompt} aria-describedby={[...(problem.diagram ? ['picture'] : []), ...(slot.fresh ? ['new-kind'] : []), ...(near ? ['close'] : [])].join(' ') || undefined}><PromptText problem={problem} filled={(options || word) && seen ? seen.answer : undefined} /></h1>
@@ -602,17 +620,8 @@ function ItemScreen({ run, view, onNext, onSkip, onPause }: { run: MentalSession
           )}
         </div>
       </div>
-      <div className="pad">
-        {board && <Arrows line={board.kind === 'line'} disabled={!!fb || busy} onMove={(dx, dy) => move(dx, dy, 'pad')} />}
-        {algebra ? <MathPad answer={algebra} word={raw} disabled={!!fb || busy} onKey={(k) => typeMath(k, 'pad')} onWord={chooseWord} /> : !yesno && !options && !self && !word && !board && !day && <Keypad disabled={!!fb || busy} kind={pad} onKey={(k) => type(k, 'pad')} />}
-        {!(self && revealed && !fb) && (
-          <div className="actionbar">
-            <button ref={checkBtn} type="button" className="primary" disabled={busy || (!fb && !ready && !(self && !revealed))} onClick={() => void check()}>
-              {fb ? 'Next' : self ? 'Show answer' : 'Check'}<Hint k="Enter" />
-            </button>
-          </div>
-        )}
-      </div>
+      {/* On a wide screen the paper and the keys are one column that stays put (scratch.css). Anywhere else the box isn't there at all. */}
+      {scratch ? <div className="beside">{scratch.paper}{answering}</div> : answering}
     </div>
   )
 }

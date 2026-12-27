@@ -6,6 +6,8 @@
 // Once a pen has been seen, only the pen draws, since the rest is a hand resting
 // on the glass, until "Draw with a finger" is switched on. Without a pen, one
 // finger or a mouse draws.
+//
+// Handwriting (ui/hand) and the scratch pad (ui/scratch) both write with it.
 
 /** x, y, and how hard: 0 to 1, and a half where the device can't tell. */
 export type Dab = readonly [x: number, y: number, press: number]
@@ -20,6 +22,8 @@ export type Place = (clientX: number, clientY: number) => { x: number; y: number
 
 /** A hand comes down a moment before its pen does. */
 const PALM_MS = 700
+/** A touch this many px across is the side of a hand, and no fingertip. */
+const PALM_PX = 34
 /** Nearer than this to the last point, in units, and it adds nothing. */
 const NEAR = 0.7
 
@@ -33,6 +37,12 @@ export class InkPad {
   /** When the first stroke began and the last one ended, by the events' own clock. */
   began: number | null = null
   ended: number | null = null
+  /** How far the eraser reaches, in units. With 0 it's a pen. */
+  eraser = 0
+  /** What's being rubbed out: whose touch, where it was last, and what there was before. */
+  private rub: { id: number; type: string; at: Dab; was: readonly InkStroke[] } | null = null
+  /** When a pen last left the paper. */
+  private penUp = -Infinity
   private past: (readonly InkStroke[])[] = []
   private lastTouch: { at: number; stroke: InkStroke } | null = null
   private readonly listeners = new Set<() => void>()
@@ -57,10 +67,17 @@ export class InkPad {
       this.tell()
     }
     if (!this.draws(e)) return false
-    if (this.live) {
+    const busy = this.live ?? this.rub
+    if (busy) {
       // A second finger is no second pen. But a pen always goes before a hand.
-      if (e.pointerType !== 'pen' || this.live.type === 'pen') return false
-      this.live = null
+      if (e.pointerType !== 'pen' || busy.type === 'pen') return false
+      this.live = null; this.unrub()
+    }
+    if (this.eraser) {
+      const { x, y } = place(e.clientX, e.clientY)
+      this.rub = { id: e.pointerId, type: e.pointerType, at: [x, y, 0], was: this.strokes }
+      this.wipe(e, place)
+      return true
     }
     this.live = { id: e.pointerId, type: e.pointerType, dabs: [], since: e.timeStamp }
     this.began ??= e.timeStamp
@@ -69,6 +86,7 @@ export class InkPad {
   }
   /** True when there's more to draw. */
   move(e: PenEvent, place: Place): boolean {
+    if (this.rub?.id === e.pointerId) { this.wipe(e, place); return false }
     if (this.live?.id !== e.pointerId) return false
     const n = this.live.dabs.length
     let all: readonly { clientX: number; clientY: number; pressure: number }[] = []
@@ -87,6 +105,7 @@ export class InkPad {
     live.dabs.push([x, y, press])
   }
   up(e: PenEvent, place: Place): boolean {
+    if (this.rub?.id === e.pointerId) { this.wipe(e, place); return this.rubbed(e.timeStamp) }
     if (this.live?.id !== e.pointerId) return false
     // Lifted with no pressure, which says nothing of how hard the end of the line was.
     this.add({ clientX: e.clientX, clientY: e.clientY, pressure: this.live.dabs.at(-1)?.[2] ?? 0.5 }, place)
@@ -94,6 +113,7 @@ export class InkPad {
   }
   /** The system took the pointer: a call, a gesture, a resting hand let go. What a pen or a mouse wrote stays; a finger's is likely a palm or a pinch, and goes. */
   cancel(e: Pick<PenEvent, 'pointerId' | 'timeStamp'>): boolean {
+    if (this.rub?.id === e.pointerId) { if (this.rub.type === 'touch') { this.unrub(); return true } return this.rubbed(e.timeStamp) }
     if (this.live?.id !== e.pointerId) return false
     if (this.live.type === 'touch') { this.live = null; if (!this.strokes.length) this.began = null; this.tell(); return true }
     return this.end(e.timeStamp)
@@ -101,19 +121,68 @@ export class InkPad {
   private end(at: number): boolean {
     const { dabs, type, since } = this.live!
     this.live = null
+    if (type === 'pen') this.penUp = at
     if (!dabs.length) return true
     this.past.push(this.strokes); this.strokes = [...this.strokes, dabs]; this.ended = at
     if (type === 'touch') this.lastTouch = { at: since, stroke: dabs }
     this.tell()
     return true
   }
+  /** Every line that the eraser touches on its way from where it was, whole. A quick rub has gaps between its points, so it's the way that counts. */
+  private wipe(e: { clientX: number; clientY: number }, place: Place) {
+    const { x, y } = place(e.clientX, e.clientY), rub = this.rub!
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
+    const to: Dab = [x, y, 0], left = this.strokes.filter((s) => !near(s, rub.at, to, this.eraser))
+    rub.at = to
+    if (left.length < this.strokes.length) { this.strokes = left; this.tell() }
+  }
+  /** One rub is one thing to undo, however much went. */
+  private rubbed(at: number): boolean {
+    const { was, type } = this.rub!
+    this.rub = null
+    if (type === 'pen') this.penUp = at
+    if (was !== this.strokes) { this.past.push(was); this.tell() }
+    return true
+  }
+  /** A palm's rub is put back. */
+  private unrub() { if (!this.rub) return; const { was } = this.rub; this.rub = null; if (was !== this.strokes) { this.strokes = was; this.tell() } }
+  /** The page is going away in the middle of a line, and no "up" will come for it. */
+  letGo(at: number): void { const id = (this.live ?? this.rub)?.id; if (id !== undefined) this.cancel({ pointerId: id, timeStamp: at }) }
+  setEraser(reach: number): void { this.eraser = reach; this.tell() }
+  /**
+   * Whether these touches may scroll the page: fingertips, where only the pen
+   * draws, and not while it's drawing or has only just lifted, since that's the
+   * hand that holds it.
+   */
+  scrolls(touches: readonly { stylus: boolean; radius: number }[], at: number): boolean {
+    return this.pen && !this.finger && !this.live && !this.rub && at - this.penUp > PALM_MS && touches.length > 0 && touches.every((t) => !t.stylus && t.radius < PALM_PX)
+  }
   get canUndo(): boolean { return this.past.length > 0 }
   /** The last stroke, or a clearing, taken back. */
-  undo(): void { const was = this.past.pop(); if (!was) return; this.live = null; this.strokes = was; if (!was.length) this.began = null; this.tell() }
-  clear(): void { if (!this.strokes.length && !this.live) return; this.live = null; this.past.push(this.strokes); this.strokes = []; this.began = null; this.ended = null; this.tell() }
+  undo(): void { const was = this.past.pop(); if (!was) return; this.live = null; this.rub = null; this.strokes = was; if (!was.length) this.began = null; this.tell() }
+  clear(): void { if (!this.strokes.length && !this.live) return; this.live = null; this.rub = null; this.past.push(this.strokes); this.strokes = []; this.began = null; this.ended = null; this.tell() }
   /** A new sheet: nothing on it, and nothing to take back. */
-  fresh(strokes: readonly InkStroke[] = []): void { this.live = null; this.past = []; this.strokes = strokes; this.began = null; this.ended = null; this.tell() }
+  fresh(strokes: readonly InkStroke[] = []): void { this.live = null; this.rub = null; this.past = []; this.strokes = strokes; this.began = null; this.ended = null; this.tell() }
   setFinger(on: boolean): void { this.finger = on; this.tell() }
+}
+
+// ---- what the eraser touches
+
+type Spot = readonly [x: number, y: number, ...unknown[]]
+/** From a point to the line between two others. */
+const off = ([x, y]: Spot, [ax, ay]: Spot, [bx, by]: Spot): number => {
+  const dx = bx - ax, dy = by - ay, n = dx * dx + dy * dy, t = n ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / n)) : 0
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy)
+}
+const side = (a: Spot, b: Spot, c: Spot) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+/** Whether a stroke comes within `reach` of the way from `a` to `b`. */
+export function near(s: InkStroke, a: Spot, b: Spot, reach: number): boolean {
+  if (s.length === 1) return off(s[0], a, b) <= reach
+  for (let i = 1; i < s.length; i++) {
+    const c = s[i - 1], d = s[i]
+    if (off(c, a, b) <= reach || off(d, a, b) <= reach || off(a, c, d) <= reach || off(b, c, d) <= reach || (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0)) return true
+  }
+  return false
 }
 
 // ---- how a stroke looks

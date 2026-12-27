@@ -8,14 +8,14 @@ import { Hint } from '../Session.tsx'
 import { step, useKeys } from './keys.ts'
 
 /** The top of a game: a way out, and its name. The name is the page's heading unless the screen has its own. */
-export function Head({ title, onStop, heading, right }: { title: string; onStop: () => void; heading?: boolean; right?: string }) {
+export function Head({ title, onStop, heading, right, tool }: { title: string; onStop: () => void; heading?: boolean; right?: string; /** A button after what's on the right. */ tool?: ReactNode }) {
   const h = useRef<HTMLHeadingElement>(null)
   useEffect(() => { arrive(h.current, document.activeElement) }, [])
   return (
     <header className="sess-head">
       <button type="button" className="quiet" onClick={onStop}>Stop<Hint k="Esc" /></button>
       {heading ? <h1 ref={h} tabIndex={-1} className="block pl-title">{title}</h1> : <p className="block">{title}</p>}
-      <p className="count">{right ?? ''}</p>
+      {tool ? <div className="sess-right"><p className="count">{right ?? ''}</p>{tool}</div> : <p className="count">{right ?? ''}</p>}
     </header>
   )
 }

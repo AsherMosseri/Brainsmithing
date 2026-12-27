@@ -56,3 +56,9 @@ it('a line that’s half drawn when the paper changes is on top, and once', () =
   layer.show(canvas(paper), { strokes: [line(10)], live }, AT)
   expect(paper.ink).toEqual(fresh(line(10), line(90)))
 })
+it('one rubbed out from the middle leaves the others as they were drawn', () => {
+  const pad = new InkPad(), [a, b, c] = [line(10), line(90), line(170)]
+  for (const x of [a, b, c]) write(pad, x)
+  pad.strokes = [a, c]; layer.show(canvas(paper), pad, AT)
+  expect(paper.ink).toEqual(fresh(a, c))
+})

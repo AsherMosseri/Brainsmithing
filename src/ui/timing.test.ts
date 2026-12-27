@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { empty } from '../engine/fold.ts'
-import { baselineInput, countdownShown, mostUsed, watchAway } from './timing.ts'
+import { baselineInput, countdownShown, mostUsed, scratchOffered, watchAway } from './timing.ts'
 
 const withCopies = (writer: string, inp: 'pad' | 'kbd', n: number) => {
   const d = empty()
@@ -49,5 +49,12 @@ describe('session timing rules', () => {
     expect(countdownShown({ timer: false, block: 'review', calm: false })).toBe(false)
     expect(countdownShown({ timer: true, block: 'review', calm: true })).toBe(false)
     for (const block of ['lesson', 'rebuild', 'baseline'] as const) expect(countdownShown({ timer: true, block, calm: false })).toBe(false)
+  })
+
+  it('offers the scratch pad where a problem is worked out, and never against a clock', () => {
+    for (const block of ['warmup', 'review', 'lesson', 'practice', 'rebuild', 'check', 'close'] as const) expect(scratchOffered({ worked: true, timed: false, block })).toBe(true)
+    expect(scratchOffered({ worked: true, timed: true, block: 'warmup' })).toBe(false)
+    expect(scratchOffered({ worked: true, timed: false, block: 'baseline' })).toBe(false)
+    expect(scratchOffered({ worked: false, timed: false, block: 'practice' })).toBe(false)
   })
 })

@@ -10,6 +10,7 @@ import { Miss, Right } from '../icons.tsx'
 import { Blank } from '../lessons/box.tsx'
 import { QuestionFrame, RightNow, type Fill, type QuestionProps } from '../lessons/Question.tsx'
 import { ENTER_CHECKS } from '../play/keys.ts'
+import { useScratch } from '../scratch/Scratch.tsx'
 import { coded } from './coded.tsx'
 import { SceneView } from './Scene.tsx'
 import { ORDINAL, toldOf } from './told.ts'
@@ -18,10 +19,11 @@ import { useTongue, type Lang } from './tongue.ts'
 const HINTS = ['The idea', 'Where to look']
 const DO: Partial<Record<Kind, string>> = { wrong: 'Choose the line.', all: 'Choose every one that fits.', order: 'Press them in order. Press one again to take it back.', sure: 'True or false, and how sure are you?' }
 
-export function Question({ page, ...props }: QuestionProps<Kind, Answer> & { page: PlainPage }) {
+export function Question({ page, scratch: worked, ...props }: QuestionProps<Kind, Answer> & { page: PlainPage; /** Whether a skill's questions are worked out, so that there's a scratch pad beside them. */ scratch?: (skill: string) => boolean }) {
   const { s } = props, p = page.sit.problemNow(s), tongue = useTongue(), { ask, ...said } = tongue?.whole(p) ?? {}, words = (x: string) => coded(x, tongue)
+  const scratch = useScratch(`${s.name}:${s.at}:${p.skill}:${p.seed}`, { offered: worked?.(p.skill) === true, keys: false })
   return (
-    <QuestionFrame {...props} sit={page.sit} ask={ask ? <span lang={ask}>{coded(p.ask, tongue, ask)}</span> : words(p.ask)} strange="" text={words} keys={null} hintName={(i) => HINTS[i]}
+    <QuestionFrame {...props} sit={page.sit} ask={ask ? <span lang={ask}>{coded(p.ask, tongue, ask)}</span> : words(p.ask)} strange="" text={words} keys={null} scratch={scratch} hintName={(i) => HINTS[i]}
       onKey={(key, f) => pressed(p, key, f)} end={<Over p={p} s={s} said={said} words={words} />}
       body={(f) => (
         <div className="pn">

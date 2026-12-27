@@ -51,3 +51,12 @@ export function watchAway(win: Listens, doc: Listens & { visibilityState: string
  */
 export const countdownShown = (o: { timer: boolean; block: BlockKind; calm: boolean }) =>
   o.timer && !o.calm && o.block !== 'lesson' && o.block !== 'rebuild' && o.block !== 'baseline'
+
+/**
+ * Whether a question has a scratch pad: one that's worked out, in math or mental
+ * math, and never against a clock. That's the countdown, and the first check,
+ * whose silent times are what later ones are held to. Everywhere else opening it
+ * is thinking time like any other: the answer's time goes on, and nothing
+ * records that it was open.
+ */
+export const scratchOffered = (o: { worked: boolean; timed: boolean; block: BlockKind }) => o.worked && !o.timed && o.block !== 'baseline'

@@ -16,6 +16,9 @@ const LONG = 52
 /** A matrix in the question's algebra: two rows or more, with a semicolon between them. */
 const MATRIX = /`[^`]*\[[^`\]]*;[^`]*`/
 
+/** Answered on the app's own keypad. */
+export const onKeypad = (a: ServedProblem['answer']): boolean => ['num', 'frac', 'mixed', 'math', 'span', 'near'].includes(a.kind)
+
 /**
  * Whether a question asked on a keypad leaves it too little room at 320 px,
  * where the last row of keys would fall below the bar. A picture does, and a
@@ -24,7 +27,7 @@ const MATRIX = /`[^`]*\[[^`\]]*;[^`]*`/
  */
 export function needsRoom(p: Pick<ServedProblem, 'answer' | 'diagram' | 'params' | 'prompt' | 'math'>): boolean {
   const a = p.answer
-  if (!['num', 'frac', 'mixed', 'math', 'span', 'near'].includes(a.kind)) return false
+  if (!onKeypad(a)) return false
   return p.diagram !== undefined || a.kind === 'span' || a.kind === 'near' || (a.kind === 'math' && TALL.has(a.form)) || (p.math !== undefined && (p.prompt.length > LONG || MATRIX.test(p.math))) || storyParts(p) !== null
 }
 
