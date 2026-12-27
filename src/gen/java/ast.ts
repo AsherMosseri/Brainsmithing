@@ -119,4 +119,4 @@ export interface Class {
   lib: boolean
   p: number
 }
-export interface Program { classes: Class[] }
+export interface Program { classes: Class[]; /** Every name in it. */ names: ReadonlySet<string> }

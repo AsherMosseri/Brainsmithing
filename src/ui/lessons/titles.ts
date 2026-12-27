@@ -112,7 +112,23 @@ count-steps|Counting the steps
 nested-cost|A loop in a loop
 pick-structure|Picking what holds it
 catching-case|The case that catches it
-own-tests|Testing your own method`),
+own-tests|Testing your own method
+one-press|One press, one action
+ask-once|Ask once a trip
+velocity|A wheel that holds its speed
+rpm|Turns a minute, ticks a second
+at-speed|Is it at speed?
+feed-gate|Feed only at speed
+pick-row|A table from practice
+between-rows|Between two rows
+past-ends|Past the ends of the table
+nothing-seen|When nothing’s seen
+launch-steps|A launch, a step at a time
+launch-stops|Every way out turns it off
+time-left|How long is left
+will-it-fit|Start only what you can finish
+face-it|Turn to face it
+short-way|The shortest way round`),
   spanish: read('es.g.', `present|Hablo, comes, vive
 stems|Quiero, puedo, pido
 yo|Hago, salgo, conozco

@@ -1,6 +1,7 @@
 // Every key on the robot with one of its safeguards left out: the question
 // about stop, the time limit, the power of 0 at the end, the clip that holds a
-// target or a power. On a real robot each could break something or hurt a hand,
+// target or a power, and for a flywheel the 0 that turns it off and the question
+// whether it’s at speed. On a real robot each could break something or hurt a hand,
 // so none may pass, wherever the learner is the one who types it.
 
 import { kindsOf, problem, SKILLS } from '../../src/gen/java/index.ts'
@@ -21,6 +22,9 @@ function without(code: string): [string, string][] {
   each('the time limit, ten times as long', /(waitUntil\(.*, )([\d.]+)\)/g, (m) => `${m[1]}${Number(m[2]) * 10})`)
   each('starting the timer over', /timer\.reset\(\);\n?/g, () => '')
   each('power 0', /(?:\w+\.setPower|drive)\(0\);\n?/g, () => '')
+  each('velocity 0', /\w+\.setVelocity\(0\);\n?/g, () => '')
+  each('turning everything off', /\brest\(\);\n?/g, () => '')
+  each('asking whether it’s at speed', /atSpeed\(\)/g, () => 'true')
   each('the clip', /Range\.clip\((\w+(?: \* [\d.]+)?), [^()]*\)/g, (m) => m[1])
   each('the lowest', /Range\.clip\((\w+(?: \* [\d.]+)?), [^(),]*, ([^()]*)\)/g, (m) => `Math.min(${m[1]}, ${m[2]})`)
   each('the highest', /Range\.clip\((\w+(?: \* [\d.]+)?), ([^(),]*), [^()]*\)/g, (m) => `Math.max(${m[1]}, ${m[2]})`)

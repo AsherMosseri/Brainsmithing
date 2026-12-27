@@ -1676,3 +1676,20 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 
 **524. Stats says how the lesson subjects are going, and About names FIRST.** One folded part has each subject that's been started, with "3 of 24 lessons finished", and nothing on how well or on what's due. It shows before a first session too, since lessons are open from the first day. About had no word on FIRST, though the plan said it did. It now says that the app isn't connected with FIRST, and whose trademark FIRST Tech Challenge is.
 - **What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run.
+
+## Java for a robot that throws
+
+**525. Java has 16 more skills in three units, 125 in 27.** One press for one action, a flywheel that holds a speed and a feeder that waits for it; a table from distance to speed; a launch in steps, the time that's left, and turning to face a tag. They come after unit 24, so nobody's next lesson moves. They go in the order a program needs them, which is nearly the order of what they're worth. Aiming comes last, since the rest works without it.
+- **The toggle and the way round 180 were taught already.** The new lessons don't repeat them: one is about asking for a press only once, the other about keeping a heading when the tag is gone.
+- **FOLD_VERSION stays 19.** The new skills add names to the log and change nothing in it. The Java page is 105 KB bigger (27 compressed), and the main file is the same size.
+
+**526. A flywheel's dangers are said once, first thing in its first lesson, and after that the programs show it.** Goggles, hands and hair, never at anyone, off at stop. A test runs every key and example with a wheel, and each has to end with it off. An answer that leaves out the 0 at the end, a time limit, or the question about speed never passes.
+- **The first lesson gives those rules before it says what a flywheel is for.** Someone who stops reading there has read the part that counts.
+
+**527. The made-up robot has a wheel with some weight, a battery that can be low, and balls that slow the wheel down.** Without those, a power and a speed come to the same, feeding too soon costs nothing, and a wait for a speed always ends. Its numbers are made up and simple: a second and a half to 1500 ticks a second, and a quarter of the speed gone with each ball.
+- **`setVelocity` works whatever mode the motor is in,** since the SDK's documents don't say what happens in the others. The lessons always set `RUN_USING_ENCODER`.
+- **It has no camera.** A tag is two numbers or null, handed over by a method the lesson calls the app's own.
+
+**528. What the lessons say about a match is one number that was looked up: autonomous is 30 seconds.** The length of the rest is left to the manual, since it can change each season, and no lesson speaks of points, places or pieces of a season's game. All tables, speeds and times are said to be made up.
+
+**529. No new small programs, and what hasn't been seen.** Small programs has a ball launcher, a toggle, a match timer and one that slows down near its target, so a flywheel gate would be the launcher again. A lookup would be new, and can come later. Nobody but their writer has answered the new questions yet, and nobody has seen the longer ones on a real phone. None of it has run on a real robot: how much to allow around a speed, how long a wheel takes and how strong a turn should be are for each robot to find out, and the lessons say so.

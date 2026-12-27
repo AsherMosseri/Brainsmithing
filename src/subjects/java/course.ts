@@ -2,14 +2,14 @@
 // what each kind is worth. The rules it shares with Spanish are in subjects/lessons.
 
 import { hints, judge } from '../../gen/java/judge.ts'
-import { answerText, kindsOf, problem, SKILLS, skillOf } from '../../gen/java/index.ts'
+import { answerText, drawn, kindsOf, problem, SKILLS, skillOf } from '../../gen/java/index.ts'
 import { javaVersion } from '../../gen/java/java.ts'
 import type { Kind, Skill } from '../../gen/java/kit.ts'
 import { filled, type Answer, type Problem } from '../../gen/java/program.ts'
 import type { Course } from '../lessons/catalog.ts'
 
 export const JAVA_COURSE: Course<Kind, Skill, Problem, Answer> = {
-  name: 'java', skills: SKILLS, skillOf, kindsOf, shapes: (s, kind) => s.make[kind]!.length, version: javaVersion, problem, judge, hints,
+  name: 'java', skills: SKILLS, skillOf, kindsOf, shapes: (s, kind) => s.make[kind]!.length, version: javaVersion, problem, drawn, judge, hints,
   blank: (p) => ({ typed: p.kind === 'says' ? [''] : p.key.map(() => ''), ...(p.kind === 'order' ? { order: p.start } : {}) }),
   fits: (p, a) => a.typed.length === (p.kind === 'says' ? 1 : p.key.length) && (p.kind !== 'order' || a.order?.length === p.lines.length),
   /** Something to check has been typed. */

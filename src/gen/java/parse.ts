@@ -833,5 +833,5 @@ export function parse(src: string, lib = false, wide = false): Program {
     if (is('}')) fail('There’s a } with nothing to close.', 'pair')
     fail(is('void') || typeEnd(i) > 0 ? 'A method or a variable has to be inside a class. There may be one } too many above.' : `Java expected a class here, and found ${seen(at())}.`)
   }
-  return { classes }
+  return { classes, names: new Set(toks.flatMap((t) => (t.k === 'id' ? [t.v] : []))) }
 }

@@ -9,6 +9,7 @@ export interface NewsLine { date: string; title: string; detail: string; screen:
 
 export const NEWS_LINES: readonly NewsLine[] = [
   { date: '2026-12-27', title: 'Go over a few', detail: 'A short mix from lessons you’ve finished, when some are due', screen: 'home', about: [] },
+  { date: '2026-12-27', title: 'Robots that throw', detail: '16 Java lessons: a flywheel, a table, a launch, an aim', screen: 'java', about: [] },
   { date: '2026-12-27', title: 'Shorter pages', detail: 'Fewer words in lessons, Stats, Coach and About', screen: 'home', about: [] },
   { date: '2026-12-27', title: 'Sources, short answers', detail: 'Tables, maps and old texts, and answers part by part', screen: 'sources', about: ['Sources and short answers'] },
   { date: '2026-12-27', title: 'Small programs', detail: 'Write a whole one in Java, run it, and make it yours', screen: 'programs', about: ['Small programs'] },

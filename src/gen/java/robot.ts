@@ -28,7 +28,11 @@ export const ROBOT: readonly string[] = [
   int getTargetPosition();
   boolean isBusy();
 }`,
-  'public interface DcMotorEx extends DcMotor {\n}',
+  `public interface DcMotorEx extends DcMotor {
+  /** In ticks a second. */
+  void setVelocity(double angularRate);
+  double getVelocity();
+}`,
   `public interface Servo {
   enum Direction { FORWARD, REVERSE }
   void setPosition(double position);
@@ -46,15 +50,32 @@ export const ROBOT: readonly string[] = [
   int target, kept;
   boolean aimed, counted, stuck, fresh = true;
   double most;
+  // A flywheel is heavy: it takes time to get to a speed, and longer to lose it. Speeds are in ticks a second.
+  boolean heavy, paced;
+  double rate, speed, top;
   SimMotor(String name) { this.name = name; }
-  public void setPower(double p) { power = Range.clip(p, -1.0, 1.0); most = Math.max(most, Math.abs(power)); Sim.changed = true; }
+  public void setPower(double p) { power = Range.clip(p, -1.0, 1.0); paced = false; most = Math.max(most, Math.abs(power)); Sim.changed = true; }
   public double getPower() { return power; }
+  public void setVelocity(double angularRate) {
+    setPower(angularRate / 2000);
+    rate = angularRate;
+    paced = angularRate != 0;
+    if (mode == DcMotor.RunMode.RUN_WITHOUT_ENCODER || mode == DcMotor.RunMode.STOP_AND_RESET_ENCODER) mode = DcMotor.RunMode.RUN_USING_ENCODER;
+  }
+  public double getVelocity() { Sim.look(); return heavy ? Math.rint(speed) : stuck ? 0 : pace(); }
+  /** What it's told to turn at, as far as the battery can. By power alone it gets a share of what the battery has; by its encoder, the speed itself. */
+  double pace() {
+    if (power == 0 || mode == DcMotor.RunMode.STOP_AND_RESET_ENCODER) return 0;
+    double most = 2000 * Sim.battery;
+    if (paced) return Range.clip(rate, -most, most);
+    return mode == DcMotor.RunMode.RUN_WITHOUT_ENCODER ? power * most : Range.clip(power * 2000, -most, most);
+  }
   public void setDirection(DcMotorSimple.Direction d) { direction = d; Sim.changed = true; }
   public DcMotorSimple.Direction getDirection() { return direction; }
   public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior b) { behavior = b; Sim.changed = true; }
   public void setMode(DcMotor.RunMode m) {
     if (m == DcMotor.RunMode.RUN_TO_POSITION && !aimed) throw new IllegalStateException("TargetPositionNotSetException: set a target before RUN_TO_POSITION");
-    if (m == DcMotor.RunMode.STOP_AND_RESET_ENCODER) { ticks = 0; power = 0; }
+    if (m == DcMotor.RunMode.STOP_AND_RESET_ENCODER) { ticks = 0; power = 0; paced = false; }
     mode = m;
     counted = true;
     Sim.changed = true;
@@ -73,14 +94,20 @@ export const ROBOT: readonly string[] = [
   boolean toPlace() { return mode == DcMotor.RunMode.RUN_TO_POSITION; }
   /** 2000 ticks a second at full power. */
   void turn(int time) {
+    if (heavy) {
+      double want = stuck ? 0 : pace();
+      speed = speed < want ? Math.min(want, speed + time) : Math.max(want, speed - 0.4 * time);
+      top = Math.max(top, Math.abs(speed));
+      return;
+    }
     if (power == 0 || stuck || mode == DcMotor.RunMode.STOP_AND_RESET_ENCODER) return;
-    double by = power * 2 * time;
+    double by = paced || Sim.battery != 1 ? pace() * time / 1000 : power * 2 * time;
     if (!toPlace()) { ticks += by; return; }
     by = Math.abs(by);
     ticks = Math.abs(target - ticks) <= by ? target : target > ticks ? ticks + by : ticks - by;
   }
   public String toString() {
-    String s = name + " " + Sim.shown(power);
+    String s = paced ? name + " at " + (rate == (int) rate ? "" + (int) rate : Sim.shown(rate)) + " ticks/s" : name + " " + Sim.shown(power);
     if (toPlace()) s = s + " to " + target;
     if (direction == DcMotorSimple.Direction.REVERSE) s = s + " (reversed)";
     if (behavior == DcMotor.ZeroPowerBehavior.BRAKE) s = s + " (brakes)";
@@ -292,12 +319,25 @@ export const ROBOT: readonly string[] = [
   static boolean manual, brief, fine;
   static String sits = "";
   static double nudge;
+  /** How much of a full battery there is. */
+  static double battery = 1;
+  /** The motor that feeds, how many balls it still has, and how fast the wheel was as each one left. */
+  static SimMotor feeder;
+  static int balls;
+  static double fed;
+  static ArrayList<Integer> thrown = new ArrayList<>();
 
   /** Devices by the names in the robot's configuration, and what the driver does when: "left_stick_y=-0.5", or "2.a=1" on the second gamepad. */
   public static void motor(String name) { motors.add(new SimMotor(name)); }
   public static void servo(String name) { servos.add(new SimServo(name)); }
   /** A motor that can't turn, whatever it's told. */
   public static void stuck(String name) { SimMotor m = new SimMotor(name); m.stuck = true; motors.add(m); }
+  /** A flywheel. */
+  public static void wheel(String name) { SimMotor m = new SimMotor(name); m.heavy = true; motors.add(m); }
+  /** A battery with only this much of its strength left: 0.7 turns a motor at 0.7 of its speed at most. */
+  public static void battery(double left) { battery = left; }
+  /** A motor made before feeds this many balls into the flywheel. Each takes 240 ticks to get there, and a quarter of the wheel's speed with it, which is back a third of a second later. */
+  public static void balls(String name, int count) { for (SimMotor m : motors) if (m.name.equals(name)) feeder = m; balls = count; }
   /** An IMU named "imu" that starts at this heading, in degrees, and a distance sensor this many centimeters from a wall. */
   public static void imu(double heading) { imu = new SimImu(); yaw = heading; }
   public static void eye(String name, double cm) { eyes.add(new SimDistance(name)); gap = cm; }
@@ -329,10 +369,11 @@ export const ROBOT: readonly string[] = [
       op.stop();
     }
     note();
-    if (brief) for (SimMotor m : motors) say(m.name + " had up to " + shown(m.most));
+    if (brief) for (SimMotor m : motors) say(m.heavy ? m.name + " got up to " + near(m.top, 50) + " ticks/s" : m.name + " had up to " + shown(m.most));
     String end = state();
     if (brief || !end.equals(last)) say(end + " at the end");
-    for (SimMotor m : motors) if (m.counted) say(m.name + " ended near " + near(m.ticks, 100));
+    if (feeder != null) say(thrown.isEmpty() ? "No ball left." : "Balls left with the wheel near " + thrown.toString().substring(1, thrown.toString().length() - 1));
+    for (SimMotor m : motors) if (m.counted && !m.heavy) say(m.name + " ended near " + near(m.ticks, 100));
     if (!sits.isEmpty()) say("The IMU was told: " + sits);
     if (imu != null) say("Heading at the end: about " + near(yaw, 5));
     if (!eyes.isEmpty()) say("Distance at the end: about " + near(gap, 5));
@@ -396,6 +437,7 @@ export const ROBOT: readonly string[] = [
       m.turn(time);
       if (m.name.equals("left_drive")) left = m.ticks - was;
       if (m.name.equals("right_drive")) right = m.ticks - was;
+      if (m == feeder) feed(m.ticks - was);
     }
     if (left == 0 && right == 0) return;
     // At full power, 180 degrees or 100 cm in a second.
@@ -403,6 +445,14 @@ export const ROBOT: readonly string[] = [
     if (yaw > 180) yaw -= 360;
     if (yaw < -180) yaw += 360;
     gap = Math.max(0, gap - (left + right) * 0.025);
+  }
+  /** The feeder turned this far. Backward, the ball that's next goes back as well. */
+  static void feed(double by) {
+    fed = Math.max(0, fed + by);
+    if (fed < 240 || balls == 0) return;
+    fed = 0;
+    balls--;
+    for (SimMotor m : motors) if (m.heavy) { thrown.add(near(m.speed, 50)); m.speed *= 0.75; }
   }
   static void press() {
     while (at < times.size() && times.get(at) <= ms - zero) {

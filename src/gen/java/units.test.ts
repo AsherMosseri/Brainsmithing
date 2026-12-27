@@ -18,11 +18,11 @@ const wordsIn = (s: Skill): string[] => [s.title, s.idea, s.hint, ...s.example.n
 const OFF = /—|(?<=\w)!(?=\s|$)|\bgreat (job|work)|\bawesome|\bwell done|\bdelve|\bsimply\b|\bjust remember\b| {2}|\p{Extended_Pictographic}/iu
 
 describe('the units', () => {
-  it('has 24 units and 109 skills, each under its own name', () => {
-    expect(UNITS).toHaveLength(24)
-    expect(SKILLS).toHaveLength(109)
-    expect(new Set(SKILLS.map((s) => s.id)).size).toBe(109)
-    expect(new Set(SKILLS.map((s) => s.title)).size).toBe(109)
+  it('has 27 units and 125 skills, each under its own name', () => {
+    expect(UNITS).toHaveLength(27)
+    expect(SKILLS).toHaveLength(125)
+    expect(new Set(SKILLS.map((s) => s.id)).size).toBe(125)
+    expect(new Set(SKILLS.map((s) => s.title)).size).toBe(125)
     for (const s of SKILLS) expect(s.id).toMatch(/^cs\.java\.[a-z-]+$/)
   })
 })
@@ -50,6 +50,7 @@ describe('nothing is used before it’s taught', () => {
     ['private', /\bprivate\b/, 'private'], ['static on a field', /\bstatic \w+ \w+ =/, 'static'], ['final', /\bfinal\b/, 'final'], ['an enum', /\benum\b/, 'enum'], ['switch', /\bswitch\b/, 'switch'], ['extends', /\bextends\b/, 'extends'], ['@Override', /@Override/, 'override'], ['a gamepad', /gamepad1/, 'sticks'], ['telemetry', /telemetry/, 'telemetry'], ['a timer', /ElapsedTime/, 'timer'], ['Range', /\bRange\b/, 'clamp'], ['? :', / \? .* : /, 'toggle'],
     ['a grid', /\]\[|\[\]\[\]/, 'grid'], ['a map', /\bHashMap\b/, 'map'], ['getOrDefault', /getOrDefault/, 'map-missing'], ['keySet', /keySet/, 'map-count'], ['a set', /\bHashSet\b/, 'set'], ['a sort', /\.sort\(/, 'sort'], ['try', /\btry\b/, 'try'], ['throw', /\bthrow\b/, 'throw'], ['finally', /\bfinally\b/, 'catch-which'],
     ['a lambda', /->/, 'lambda'], ['Runnable', /\bRunnable\b/, 'runnable'], ['a rule to sort by', /\bComparator\b|\.sort\([^)]*->/, 'sort-by'], ['BooleanSupplier', /BooleanSupplier/, 'wait-until'],
+    ['a press that counts once', /Was(Pressed|Released)\(/, 'one-press'], ['a motor with a speed', /DcMotorEx|[sg]etVelocity/, 'velocity'], ['atSpeed()', /atSpeed\(/, 'at-speed'], ['a table in arrays', /\bSPEED\b/, 'pick-row'], ['a tag', /\bTag\b/, 'nothing-seen'], ['normalizeDegrees', /normalizeDegrees/, 'short-way'],
   ]
   for (const [what, like, by, also = []] of FIRST) it(`${what}: not before “${by}”`, () => {
     expect(order).toContain(by)
@@ -71,6 +72,23 @@ describe('nothing is used before it’s taught', () => {
       for (const [, p] of whole.matchAll(/lift\.setPower\(([\d.]+)\)/g)) expect(Number(p)).toBeLessThanOrEqual(0.5)
     }
     expect(lifts).toBeGreaterThan(80)
+  }, 60_000)
+  it('a flywheel is off when each program ends, wherever stop comes, and the first lesson with one says how to stay safe', () => {
+    const first = SKILLS.find((s) => s.id === 'cs.java.velocity')!
+    for (const w of [/hurt/, /[Gg]oggles/, /hair/, /never pointed at anyone/, /off at stop/]) expect(first.idea).toMatch(w)
+    let wheels = 0
+    for (const u of UNITS.slice(24)) for (const s of u.skills) {
+      const outs = [...shows(s.example).map((x) => x.lines), ...all(s).flatMap((p) => wanted(p).map((r) => r.out.split('\n')))]
+      for (const lines of outs) {
+        const wheel = lines.filter((l) => /\bflywheel (at )?[\d.]/.test(l))
+        if (!wheel.length) continue
+        wheels++
+        expect(wheel.at(-1), `${s.id}: ${lines.join(' | ')}`).toMatch(/\bflywheel 0\.0/)
+        // Nor is it ever told to turn faster than a low battery can manage, or by a share of the battery.
+        for (const l of wheel) { expect(l, s.id).not.toMatch(/flywheel (?!0\.0)[\d.]/); expect(Number(/flywheel at ([\d.]+)/.exec(l)?.[1] ?? 0), s.id).toBeLessThanOrEqual(1700) }
+      }
+    }
+    expect(wheels).toBeGreaterThan(500)
   }, 60_000)
   it('says what the first printing line does, where it first shows', () => {
     expect(wordsIn(SKILLS[0]).join(' ')).toMatch(/println/)

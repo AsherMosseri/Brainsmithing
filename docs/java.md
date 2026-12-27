@@ -1,6 +1,6 @@
 # Java
 
-A page of its own, opened from Lessons, on Today (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed: a word or a line at first, and whole methods from unit 12 on. 109 skills in 24 units, each with a lesson, five kinds of problem and spaced review. No Java from a course or a book is in it: every idea, example and problem was written for this app.
+A page of its own, opened from Lessons, on Today (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed: a word or a line at first, and whole methods from unit 12 on. 125 skills in 27 units, each with a lesson, five kinds of problem and spaced review. No Java from a course or a book is in it: every idea, example and problem was written for this app.
 
 It never touches the day's session: no plan reads its cards, and no setting turns it on.
 
@@ -12,7 +12,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/gen/java/run.ts`, `text.ts` | Runs what was read, one step at a time, and prints numbers as Java does |
 | `src/gen/java/robot.ts` | A small made-up robot, written in Java |
 | `src/gen/java/kit.ts`, `program.ts`, `judge.ts` | How a problem is written, how it becomes a whole program, and what's said about an answer |
-| `src/gen/java/units/` | The lessons and problems, a file a unit; `long.ts` and `rig.ts` are what units 12 to 24 share |
+| `src/gen/java/units/` | The lessons and problems, a file a unit; `long.ts` and `rig.ts` are what units 12 to 27 share |
 | `src/subjects/java/` | What's next, what's due, what a try costs, and what the log keeps |
 | `src/ui/lessons/Door.tsx`, `src/ui/java/` | The door in the main file, and the page's own parts |
 | `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the other lesson pages (`docs/lessons.md`): standings, sittings, tries and grades, and the screens around a question |
@@ -20,7 +20,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/gen/java/whole.ts`, `wide.ts`, `limits.ts`, `says.ts`, `ends.ts` | Whole programs, for the Small programs page (`docs/programs.md`): what they may use beside, how they're run and checked, and what's said about them |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
-The content, reader and page are one file of 783 KB (219 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
+The content, reader and page are one file of 889 KB (246 compressed), 105 of it (27) for units 25 to 27, with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
 
 ## A lesson
 
@@ -42,6 +42,16 @@ Grids; looking things up (`HashMap`, `HashSet`); sorting and searching; methods 
 - **A method that has to call itself** is asked for as "with no loop", and a loop that works gets "it works, and here's what was asked for", which costs nothing.
 - **In the testing unit the answer is a case,** and what's checked is whether it tells the right method from the broken one. Any case that does is right.
 - **`wait-until` is a method of the page's own.** The lesson says so, since `LinearOpMode` has none like it. Its loop ends for stop, for a yes, or when time is up, and `scripts/java-check/safety.test.ts` takes out stop, the limit, the timer's start and the power of 0 at the end, one at a time.
+
+## Units 25 to 27
+
+What a robot that throws things needs, in the order a program needs it: one press for one action, a flywheel that holds its speed and a feeder that waits for it; a table from distance to speed, the line between two rows, past its ends, and a camera that sees nothing; then a launch that never blocks, every way out of it, how long is left, whether another one fits, and turning to face a tag.
+
+- **A flywheel is dangerous, and its first lesson says so first:** goggles on, hands and hair clear, never pointed at anyone, off at stop. After that every program just does it. `units.test.ts` runs every key and every example with a wheel, and each has to end with it off, wherever stop comes. It's told a speed and never a power, 1700 ticks a second at most of the made-up motor's 2000. `scripts/java-check/unsafe.ts` leaves out the 0 that turns it off, the call that turns everything off, and the question about speed, and none of those may pass.
+- **No number here is from a season's game.** The tables, speeds and times are made up, and the lessons say so. The one number of a real match is that autonomous is 30 seconds, and the lesson says to look up the other part's length each season. It's tried out on a period of 5 seconds.
+- **There's no camera.** `look()` is a method of the page's own that hands over a `Tag` with a range and a bearing, or `null`. The lesson says that the SDK gives a list of detections, each with an `ftcPose`. A range is in cm here. `timeLeft()`, `atSpeed()`, `next()` and `rest()` are the page's own as well, each written out in a lesson.
+- **A plain `DcMotor` asked for `setVelocity`** is told that the method is `DcMotorEx`'s own. It's a miss only where the program names `DcMotorEx`. Someone in the lesson on motor power who has read about it elsewhere loses nothing.
+- **The shortest way round** was taught by hand in unit 14. Here it's the SDK's `normalizeDegrees`, for a heading that's kept when the tag is out of view.
 
 ## Several lines at once
 
@@ -76,8 +86,8 @@ In reviews: right the first time is Good, right on the second try or with a hint
 ## How to add a skill
 
 1. Pick an id, `cs.java.` and a short name. It goes in the log, so it's never renamed.
-2. In its unit's file, write the `idea` (80 words), the `hint` (one sentence), the `example` with one note a line ("" for none), and makers under `make`.
-3. Give `write` and `fix` at least one maker each, and at least three kinds in all. Two or more makers a kind keep a lesson from asking the same thing twice.
+2. In its unit's file, write the `idea` (80 words), the `hint` (one sentence), the `example` with one note a line ("" for none), and makers under `make`. Its title goes in `src/ui/lessons/titles.ts` too, in the same place.
+3. Give `write` and `fix` at least one maker each, and at least three kinds in all. Two or more makers a kind keep a lesson from asking the same thing twice. Give each maker a name or a number that changes: after a miss the page looks through dozens of seeds for one that reads otherwise, and on the robot running each key takes a while, so it compares them unrun (`drawn` in `index.ts`).
 4. Say every number, name and unit the answer needs in the question, not only in a hint, and where a fix could go two ways, say which is wanted. The same goes for each thing the cases can tell apart: what’s printed and on which line, what two equal ones do, whether one that’s there twice counts twice, and what a number below zero stands for.
 5. Put code words in `idea` and `ask` between backticks (`\`` inside a template). They show in the code font; the judge, the log and the word count never see the marks. Mark the answer in the code: `«score * 2»` is a place to fill in, and `«right¦wrong»` is a line to fix. `given` names what's already there, `cases` gives its values, and `run` is code out of sight that prints what came of it.
 6. Choose cases that tell the likely wrong answers apart: a comparison needs its own cutoff and the numbers on both sides of it (`around(18)` makes them), a list needs several lengths, and a loop needs zero rounds or one. On a robot, a loop to write needs a run where stop comes in the middle, one where it's jammed or nothing's in sight, and a second or so gone by before a timer that has to be started over. `scripts/java-edges.test.ts` turns every sign in every key, `<` for `<=` and so on, and fails where the judge takes one that isn't the same.
@@ -96,15 +106,15 @@ write: [
 ],
 ```
 
-`node scripts/java-blind.ts <packets folder> <keys folder> [seed]` writes every lesson with three problems each, and the key apart, for someone who didn't write them to work through.
+`node scripts/java-blind.ts <packets folder> <keys folder> [seed] [first unit]` writes every lesson from that unit on with three problems each, and the key apart, for someone who didn't write them to work through. A keys path that ends in `.json` makes the key one file.
 
 ## The check against real Java
 
 `npm run check:java` puts every program of the Small programs page after each step, with its checks and its likely mistakes, every worked example, every kind of problem over 24 seeds, small programs from Java's corners (`corpus.ts`, `later.txt` for what came with units 17 to 24, and `wide.txt` for what only whole programs may use), thousands of answers typed by hand, every key with a sign turned, and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. So does a compiler's message or a trace that a question quotes, where the broken program gets another, or gets it on another line (`scripts/java-check/told.ts`). It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
 
-`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 4,638 of them at 603 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
+`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 5,093 of them at 696 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
 
-The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences. With whole programs, one run put 20,775 through both, 666 of them whole and 7,500 with a slip: 0 differences.
+The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences. With whole programs, one run put 20,775 through both, 666 of them whole and 7,500 with a slip: 0 differences. With units 25 to 27, one run put 22,230 through both: 0 differences.
 
 ### What the reader doesn't know
 
@@ -140,13 +150,20 @@ It still doesn't know `Scanner` (there's nothing to type into), streams, classes
 
 ## The robot
 
-The FTC lessons run on a made-up robot that prints what each motor and servo did, and for how long. Its clock moves a little whenever it's asked something, so a loop that waits for a timer or for stop comes to an end. A device fetched after start is said, and so is a servo sent anywhere before it. Its motors count 2000 ticks a second at full power, and can be told to go to a place, or be jammed. With `left_drive` and `right_drive` it turns, for its IMU, and moves nearer to a wall, for its distance sensor. Where it ended is printed to the nearest 100 ticks, 5 degrees or 5 cm. Its names and signatures follow the FTC SDK. The facts came from these, and no code was copied:
+The FTC lessons run on a made-up robot that prints what each motor and servo did, and for how long. Its clock moves a little whenever it's asked something, so a loop that waits for a timer or for stop comes to an end. A device fetched after start is said, and so is a servo sent anywhere before it. Its motors count 2000 ticks a second at full power, and can be told to go to a place, or be jammed. A flywheel (`Sim.wheel`) is heavy: it gains 1000 ticks a second in a second, loses 400 when it's off, and a ball takes a quarter of its speed (`Sim.balls`). `setVelocity` holds a speed as far as the battery can (`Sim.battery`), and a power in `RUN_WITHOUT_ENCODER` is a share of what the battery has. `aWasPressed()` and its like are true once for a press, for whoever asks first, and a press waits until it's asked about. With `left_drive` and `right_drive` it turns, for its IMU, and moves nearer to a wall, for its distance sensor. Where it ended is printed to the nearest 100 ticks, 5 degrees or 5 cm. Its names and signatures follow the FTC SDK. The facts came from these, and no code was copied:
 
 - The SDK's Javadoc, `ftctechnh.github.io/ftc_app`: `OpMode`, `HardwareMap`, `DcMotor`, `DcMotorSimple`, `Servo`, `Gamepad`, `ElapsedTime`, `Range`.
 - The samples in `FIRST-Tech-Challenge/FtcRobotController`: `BasicOpMode_Linear`, `BasicOpMode_Iterative`, `RobotTeleopPOV_Linear`, `RobotTeleopTank_Iterative`, `RobotAutoDriveByTime_Linear`, `ConceptScanServo`, `ConceptGamepadEdgeDetection`.
 - The RobotCore 12 Javadoc, for `aWasPressed()` and the others like it.
 - The Javadoc of `DcMotor.RunMode` and `DistanceSensor`, and the samples `RobotAutoDriveByEncoder_Linear`, `RobotAutoDriveByGyro_Linear`, `BasicOmniOpMode_Linear`, `ConceptMotorBulkRead`, `SensorREV2mDistance`, `SensorIMUOrthogonal` and `RobotHardware`, for units 14 and 15.
 - The Javadoc of `LinearOpMode` for what it has to wait with (`idle`, `sleep`, `opModeIsActive`), the SDK's `build.common.gradle` for Java 8, and Java's own for `BooleanSupplier`, for `wait-until`.
+- For units 25 to 27, read in December 2026:
+  - The RobotCore 12.0.0 Javadoc on `javadoc.io`: `DcMotorEx` (`setVelocity(double)` and `getVelocity()`, in ticks a second) and `Gamepad` (`aWasPressed()`: whether it was pressed since the last call of the method).
+  - The SDK's Javadoc for `AngleUnit`: `normalizeDegrees(double)` is static, and gives -180 up to, and not, 180.
+  - The FTC docs: “Motor Modes and Encoders” (`RUN_WITHOUT_ENCODER` is a share of the battery's power), “Understanding AprilTag Detection Values” (range, and a bearing in degrees, counterclockwise above 0), “AprilTag Pose” (`ftcPose.range` and `ftcPose.bearing`, each a double, and that a detection may have no pose).
+  - REV's docs, `docs.revrobotics.com`: “Encoder Basics” (`RUN_USING_ENCODER` makes up for a low battery, so pick a speed that a low one can reach), “Setting Velocity” (rpm to ticks a second), and “Programming Intake and Flywheel” (feed only when the wheel is near its speed).
+  - The sample `RobotAutoDriveToAprilTagTank`: a bearing above 0 turns the robot counterclockwise.
+  - The competition manual's section 10, version TU14: autonomous is 30 seconds. FIRST's safety manual: goggles, and hair and loose clothing kept away.
 - The FTC docs, `ftc-docs.firstinspires.org`, on OpModes and configuration, motor modes, and the IMU.
 
 What the lessons rely on: a stick pushed up reads -1; a button is true for as long as it's held; motor power runs from -1 to 1 and holds until it's changed; a servo's position runs from 0 to 1; `init()` runs once and `loop()` over and over; an unknown device name stops the OpMode; and a `LinearOpMode` has to call `telemetry.update()` itself. From unit 14 on: a target has to be set before `RUN_TO_POSITION`, or the OpMode stops; `isBusy()` is true while the motor is on its way; after `STOP_AND_RESET_ENCODER` a motor stays off until it's given a mode that runs; yaw runs from -180 to 180 and goes up to the left; a REV 2m distance sensor with nothing in reach reads about 819 cm, and never `distanceOutOfRange`, as the SDK's own source has it; the yaw is kept from one OpMode to the next until `resetYaw()`; and on `MANUAL` a hub gives the same numbers until its cache is cleared.
