@@ -20,10 +20,10 @@ Letters to watch, trace and write, at `/hand`, on the Lessons page right after O
 | `src/app/ink.ts` | Who draws, what a stroke holds, undo, and how ink looks |
 | `src/sync/ink.ts` | What's kept on this device |
 | `src/ui/hand/` | The page, the paper, a letter, a sheet, and the words |
-| `src/ui/hand/layer.ts` | The ink on its canvas |
+| `src/ui/pen/` | The ink on its canvas, shared with the scratch pad (`docs/scratch.md`) |
 | `scripts/hand-sheet.ts` | Draws letters to a PNG, to look at |
 
-It's a file of its own, 87 KB (27 compressed) with 4 KB of styles, fetched when the page first opens and kept for offline use. The main file grew by 0.5 KB.
+It's a file of its own, 83 KB (26 compressed) with 4 KB of styles, and the 9 KB of ink that the scratch pad uses too, fetched when the page first opens and kept for offline use. The main file grew by 0.5 KB.
 
 ## How to change a letter
 

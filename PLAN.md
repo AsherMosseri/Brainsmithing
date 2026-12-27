@@ -672,7 +672,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - A custom keypad with 0–9, minus, decimal, fraction and mixed-number templates, √, π, ⌫ and Enter, keys ≥44 pt. The answer shows in a non-input element, so the iOS keyboard never opens.
   - MathLive for expressions, with one compact custom layout.
   - Tap or drag only for recognition and graph answers.
-  - An optional Pencil scratch pad that's never graded.
+  - An optional scratch pad that's never graded, for a finger, a Pencil or a mouse. In the app now, on math, mental math and SAT math (D550 to D553; `docs/scratch.md`).
 - **Checking:**
   - Exact fractions, with "right value, now simplify" when an answer isn't in lowest terms.
   - Expressions: our LaTeX-to-AST translator, then random-point equivalence over the item's own domain, then form checks (factored, expanded, simplified radical, rationalized, no negative exponents).
@@ -1744,3 +1744,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D547: Got it, Close and Missed use marks the log had already. FOLD_VERSION stays 19. A missed one comes back on another day, three at most in a sitting. The ten errands go two at a time, so the sixth sitting starts over. No skill or review moves.
 - D548: One note a turn on one word of the line, each kind read in two places and held to the word's spelling. A word written out by its beats goes by English sounds alone ("ow-toh-BOOS"), and a test reads it back. What the device's voice may not show is left out.
 - D549: Two fresh readers went over every line, and what they found is fixed. Nobody who grew up with either language has read them, and nobody has used it on a real phone. Its browser tests were written without being run.
+- D550: A scratch pad on math questions, mental math's and SAT's math half: under the question on a phone, beside it on a wide screen, closed until it's opened. The keys stay in reach. Not under a countdown, in the first check, in Sprint or in games. Its button is in the head, where it takes no room.
+- D551: What's drawn is in the page's memory, one question at a time, and goes when the question is gone on from. After a miss it's still there beside the steps. Only the choices (open, grid, pen, finger) stay on the device.
+- D552: Opening it is thinking time like any other. The answer's clock goes on, nothing records that it was open, and FOLD_VERSION stays 19.
+- D553: Handwriting and the pad share one ink, now in `src/ui/pen`. It gained an eraser that takes whole lines, and a finger that scrolls once a pen draws. Nobody has used the pad on a real device. Its browser tests were written without being run.
