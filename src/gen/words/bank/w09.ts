@@ -36,7 +36,7 @@ covert|adj|KOH-vurt|secret and hidden
 ?They passed {covert} notes under the desk while the teacher wrote on the board.|overt,exhaustive,arduous
 ?A {covert} camera hidden in the clock filmed the thief.|buoyant,overt,tenacious
 ?What began as a {covert} plan became public when someone left the papers on a bus.|prevalent,overt,notorious
-#secret|open,friendly,warm
+#secret|open,forgotten,warm
 
 transcend|v|tran-SEND|to go beyond the usual limits of something
 <tran-:across, beyond + scend:climb
@@ -149,7 +149,7 @@ hoard|v|hord|to collect and store large amounts of something, often in secret
 ?Afraid of a shortage, shoppers {hoarded} paper towels until the shelves were bare.|compelled,galvanized,suppressed
 ?There’s plenty for everyone, so please don’t {hoard} the good markers.|discern,sustain,compensate
 ?The old man {hoarded} newspapers until there was barely room to walk.|synthesized,distorted,eclipsed
-#stockpile|share,distribute,borrow
+#stockpile|share,recognize,borrow
 
 opulent|adj|OP-yuh-lunt|rich, showy, and expensive
 <op:wealth, power + -ulent:full of

@@ -52,12 +52,15 @@ re|prefix|re-|back, again|Latin
 - **No sentence twice,** in words or parts, and no word asked about that its part's family already explains.
 - **People are "they",** and sentences keep off bodies, dieting, illness, alcohol, gambling, weapons, religion and politics.
 - **It fits.** A sentence is at most 130 characters, a meaning 100, a note 170.
-- **Spread the wrong choices.** After the first 393 words, none is used in more than twenty sentences. One that keeps turning up is soon known as the choice that's never right.
+- **Spread the wrong choices.** A taught word is a wrong choice in twelve sentences at most, and one from `extra.ts`, which is never right, in six. A meaning is wrong in three questions at most. The bank is close to those limits, so a new word needs its own share of new choices: give it words that few sentences use.
+- **No two that mean the same.** If two of the three wrong ones are near each other, both can be crossed out. The check catches two that list each other or share two near words.
+- **Grammar never settles it.** Before “the noise”, no wrong choice is a verb without an object (“procrastinate the noise”), and where a verb stands alone, none needs one. The check has both lists (`NO_OBJECT` and `EITHER_WAY`), so a new verb of either kind goes there. Where “that” follows, one wrong choice can take it too.
+- **Length doesn't give it away.** In each kind of question the right choice is the longest less than one time in four.
 - **A partner never says what the note warns against:** no “revert back” beside a note that it says “back” twice.
 - **Keep the order.** Words are met in file order, so add new ones at the end, and change `WORD_COUNT` in `src/subjects/words/catalog.ts`. Someone who has met all the older ones goes straight on to them.
 - **The widget has an order of its own** (`docs/widget.md`), and new words change it. Keep the days a phone has been given, as `wordOrder` in `src/widget/make.ts` does.
 - **A verb that doubles its last letter** (omitted, dispelled) goes in `DOUBLES` in `kit.ts` and in `wellMade` in `check/verify.ts`. An odd past or plural goes in `PAST` or `PLURAL`, and in `isForm`.
 - **Look-alikes** in `typos.ts` that aren't relatives in meaning (moral for morale, diver for divert) also go in `STRANGERS` in `words.ts`.
 - **Adding parts** leaves the first sixty's questions alone: their choices come from those sixty (`FIRST_PARTS` in `words.ts`).
-- **Bump the version** in `words.ts` when an entry's questions change after it has shipped. A test pins them.
+- **Bump the version** in `words.ts` when an entry's questions change after it has shipped. A test pins them. A word added now starts at 2. Which sentences someone has already met carries over from older versions, so change a sentence only when it's wrong.
 - **Then have it read blind:** `node scripts/words-blind.ts folder`, and `--score` what comes back.

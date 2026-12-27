@@ -75,7 +75,7 @@ impeccable|adj|im-PEK-uh-bul|having no faults or mistakes at all
 ?The pilot’s record is {impeccable}: forty years on the job and not one complaint.|dubious,notorious,mediocre
 ?The white suit was {impeccable}, with not a spot or a wrinkle on it.|plausible,contentious,rudimentary
 ?The spy spoke {impeccable} French, and nobody guessed it wasn’t a first language.|rudimentary,mediocre,erratic
-#flawless|harmless,irritable,impatient
+#flawless|harmless,available,impatient
 
 integral|adj|IN-tuh-grul|necessary to make something whole
 <integr:whole + -al:relating to

@@ -1547,3 +1547,34 @@ Someone new, on a phone, met three things: the lessons were the last of four sma
 **483. Small programs is a row on the Lessons page, and not a subject there,** as Out loud is: nothing in it is due or next. The Java page has a line that leads to it. On the widget's list it's a subject with 24 programs.
 
 **484. What hasn't been seen.** Nobody has written a program with this on a real phone or with a real screen reader, and its browser tests were written without being run. What to try on an iPhone is listed at the end of `docs/programs.md`.
+
+
+## Words: wrong choices that aren't always the same ones
+
+**500. No taught word is a wrong choice in more than twelve sentences, and no untaught one in more than six.** Readers who answered every question about the first 393 words could cross some words out on sight. “Squander” was wrong in 64 sentences and right in 4, “evade” in 56, “emulate” in 54. 233 taught words were over twelve.
+- **Why twelve:** a word is the right choice in four sentences. Twelve wrong ones make it right one time in four where it stands, which is what any of four choices is, so knowing which words turn up often gains nothing. An untaught word is never right, so it gets half.
+- **A meaning is a wrong choice three times at most,** in “closest in meaning” and in the questions about parts, for the same reason: it's the right one about once. “Careful” was at 13.
+- **1,532 of 3,970 questions have new wrong choices,** in 593 words and 35 word parts. No sentence, right choice, meaning or example changed. Nearly every new one is a word the bank teaches, so the reason after a wrong pick says what it means. This tightens the limit in decision 432, which was twenty and only for the later words.
+
+**501. Three other ways to cross a choice out are gone, and the check looks for each.**
+
+| | Before | Now |
+|---|---|---|
+| Two wrong choices that mean the same (“sparse” and “meager”) | 538 of 2,772 sentences | 0 |
+| A verb told apart by whether it takes an object | 48 | 0 |
+| Only the answer can go before “that” | 9 | 0 |
+| The right choice is the longest: closest in meaning | 32% | 22% |
+| The same, for an unfamiliar word | 30% | 17% |
+| The same, for a second sense (18 questions) | 61% | 28% |
+
+- **“A” and “an” gave nothing away before,** and still don't: the sentence shows “a(n)” when the choices differ.
+- **What stays:** a sentence that needs “to” or “with” after the word can rule out a verb that never takes it. That's part of knowing the word.
+
+**502. A new version changes no card, due date or history.** All 628 changed entries went up by one. The fold never reads a word's version for anything but the count of each question, and a test plays the same answers at both versions and gets the same state.
+- **The sentences already used still count.** That count was kept by version, so a bump would have started the six sentences over and shown one again early. It now adds up every version.
+- **As with every bump,** a flagged question from before leaves “Questions to check”, and a session left open with one of these questions on screen doesn't resume: a new one starts, and the answers already given are kept.
+- **The 100 words that kept their questions are the ones listed,** since they're fewer. So a word added from now on starts at version 2, which means nothing by itself.
+
+**503. FOLD_VERSION stays 19.** The fold and the graph are the same files.
+
+**504. What hasn't been seen.** Whoever wrote the new choices also read each finished question through, and nobody else has answered them yet. Code can't tell whether a second choice could be defended, so they need fresh readers.
