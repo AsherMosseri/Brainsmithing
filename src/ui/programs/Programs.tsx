@@ -77,10 +77,10 @@ export function Page({ all, failing, onOpen, onGo, onOwn, onBlank }: { all: Read
       <p className="jv-under jv-note">{NO_TYPING}</p>
       {up && (
         <section className="section" aria-labelledby="pg-next">
-          <h2 id="pg-next">{up.begun ? 'Go on with' : 'Here’s one'}</h2>
+          <h2 id="pg-next">{up.begun ? 'Go on with' : 'Start with this program'}</h2>
           <p className="jv-up">{up.p.title}</p>
           <p className="lead">{up.begun ? `You’re at ${stepSays(up.p, all.get(keptAs(up.p))!)}.` : up.p.does}</p>
-          <div className="jv-go"><button type="button" className="primary" aria-disabled={off} onClick={() => { if (!late) { if (up.begun) onGo(up.p); else onOpen(up.p) } }}>{up.begun ? 'Go on' : 'Open it'}</button></div>
+          <div className="jv-go"><button type="button" className="primary" aria-disabled={off} onClick={() => { if (!late) { if (up.begun) onGo(up.p); else onOpen(up.p) } }}>{up.begun ? 'Go on' : 'Write it'}</button></div>
         </section>
       )}
       <section className="section jv-units" aria-labelledby="pg-all">

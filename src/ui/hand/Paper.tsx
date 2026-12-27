@@ -3,7 +3,7 @@
 // file is where they meet a page. Only the paper takes touches for itself, so
 // the page still scrolls everywhere else.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import type { InkPad, InkStroke, PenEvent } from '../../app/ink.ts'
 import type { Pt } from '../../gen/hand/curve.ts'
 import { begin, clean, InkLayer, lay } from './layer.ts'
@@ -30,8 +30,10 @@ function useScreen(box: RefObject<HTMLDivElement | null>) {
   return { px, ratio, theme }
 }
 
-export function Paper({ pad, rows, size, wide, onWide, onPen, name, under, over, still = false }: {
+export function Paper({ pad, rows, size, across, wide, onWide, onPen, name, under, over, still = false }: {
   pad: InkPad; rows: number; size: Size
+  /** For a letter or three by themselves: how many units should fit across, so that Big can be as big as there's room for. */
+  across?: number
   /** How wide the paper was when it was first written on, in units; null while it's clean. */
   wide: number | null
   /** How wide it is now, in units, whenever that changes. */
@@ -46,7 +48,10 @@ export function Paper({ pad, rows, size, wide, onWide, onPen, name, under, over,
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null)
   const { px, ratio, theme } = useScreen(box)
   const strokes = useSyncExternalStore(pad.subscribe, pad.read, pad.read)
-  const unit = px ? unitFor(size, px, wide) : 0, units = unit ? px / unit : 0, height = Math.ceil(heightOf(rows) * unit)
+  // Looked up when the paper's width changes, not as a phone's address bar comes and goes.
+  // oxlint-disable-next-line react/exhaustive-deps
+  const tall = useMemo(() => window.innerHeight / 2, [px])
+  const unit = px ? unitFor(size, px, wide, across ? { across, tall } : undefined) : 0, units = unit ? px / unit : 0, height = Math.ceil(heightOf(rows) * unit)
 
   useEffect(() => { if (units) onWide?.(units) }, [units, onWide])
 

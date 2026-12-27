@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { letterById, ways } from '../src/gen/hand/bank.ts'
 import { trail, type Pt } from '../src/gen/hand/curve.ts'
-import { ABOVE, SIZES } from '../src/ui/hand/paper.ts'
+import { ABOVE } from '../src/ui/hand/paper.ts'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { headingOf, scan } from './helpers'
 
@@ -31,11 +31,12 @@ async function openLetter(page: Page, set: string, name: string) {
 }
 /** The letter's strokes as its model has them, a point every so often. */
 const strokesOf = (id: string): Pt[][] => ways(letterById(id)!)[0].strokes.map((s) => trail(s.of, 9))
-const UNIT = SIZES.big / 100
+/** How many px a unit is on the paper there now: Big grows to fill the page. */
+const unitOf = (page: Page) => page.locator('.hw-paper svg').first().evaluate((v: SVGSVGElement) => v.getBoundingClientRect().width / v.viewBox.baseVal.width)
 /** Writes them on the paper, `dx` units from its left edge, up being up. */
 async function write(page: Page, strokes: readonly (readonly Pt[])[], dx: number, dy = 0) {
   await canvas(page).scrollIntoViewIfNeeded()
-  const r = (await canvas(page).boundingBox())!, at = (p: Pt) => [r.x + (p.x + dx) * UNIT, r.y + (ABOVE - p.y - dy) * UNIT] as const
+  const r = (await canvas(page).boundingBox())!, unit = await unitOf(page), at = (p: Pt) => [r.x + (p.x + dx) * unit, r.y + (ABOVE - p.y - dy) * unit] as const
   for (const s of strokes) {
     await page.mouse.move(...at(s[0])); await page.mouse.down()
     for (const p of s.slice(1)) await page.mouse.move(...at(p))
@@ -146,7 +147,7 @@ test('a window made narrow in the middle of a line, and wide again: nothing is l
   await openLetter(page, 'Lowercase', 'lowercase l, print')
   await button(page, /^Trace it/).click()
   await button(page, 'Go right to writing it from memory').click()
-  await write(page, strokesOf('hand.p.l'), 1100)
+  await write(page, strokesOf('hand.p.l'), 400)
   const before = await inked(page)
   const r = (await canvas(page).boundingBox())!
   await page.mouse.move(r.x + 100, r.y + 40); await page.mouse.down(); await page.mouse.move(r.x + 100, r.y + 70)

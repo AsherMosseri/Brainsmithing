@@ -25,7 +25,7 @@ import { EventStore } from '../../sync/store.ts'
 import { Ctx } from '../ctx.tsx'
 import Handwriting, { Mine, Page } from './Hand.tsx'
 import { afterLetter, afterSheet, lookAt, lookOver, rowsFor, type Looked } from './look.ts'
-import { Glyph, Picture } from './Model.tsx'
+import { Glyph, Large, Picture } from './Model.tsx'
 import { baseOf, type Prefs } from './paper.ts'
 import { PracticeView, type PenPrefs, type Stage } from './Practice.tsx'
 import { CopyingView, FastView, ModelText, type Copy, type FastAt } from './Sheets.tsx'
@@ -287,4 +287,16 @@ it('a model’s picture holds all of it, right way up, with four lines', () => {
   }
   // The i's dot is over its stem on the screen, where down is more.
   expect(renderToStaticMarkup(<svg><Glyph shape={ways(L('p.i'))[0]} /></svg>)).toMatch(/cy="-1[34]\d/)
+})
+
+it('to watch, each letter is large: all of it shows, with its numbers, and it’s 200 to 300 px tall on a tablet', () => {
+  for (const l of LETTERS) {
+    const [shape] = ways(l), html = renderToStaticMarkup(<Large shape={shape} name="x" />), [, y, w, h] = /viewBox="0 (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(html)!.map(Number)
+    const ys = shape.strokes.flatMap((s) => trail(s.of)).map((p) => -p.y), top = Math.min(...ys), bottom = Math.max(...ys)
+    expect(top, l.id).toBeGreaterThan(y); expect(bottom, l.id).toBeLessThan(y + h)
+    for (const [, x1, y1] of html.matchAll(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"/g)) { expect(Number(x1) + 46, l.id).toBeGreaterThan(0); expect(Number(x1) + 46, l.id).toBeLessThan(w); expect(Number(y1), l.id).toBeGreaterThan(y); expect(Number(y1), l.id).toBeLessThan(y + h) }
+    // The page is 648 px across there, and the picture 360 at its tallest (hand.css).
+    const px = Math.min(648 / w, 360 / h), tall = (bottom - top) * px
+    expect(tall, l.id).toBeLessThanOrEqual(305); expect(tall, l.id).toBeGreaterThan(170)
+  }
 })

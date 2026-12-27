@@ -79,7 +79,8 @@ One thing that's right, then at most one to try, in a short sentence, with a rin
 - **Only the paper keeps touches to itself.** The page scrolls everywhere else.
 - **Every point the browser has is used** (coalesced events). In Safari those can lack a pointer's id, so the event they came in is what's looked up. None that's only predicted is drawn or kept.
 - **A line that's cut off** by a call or a gesture stays as far as it got, if a pen or a mouse drew it. A finger's goes, since it was likely a palm or a pinch.
-- **The middle line is 5.5 mm up on an iPad,** or 8.8 or 4 mm if you pick Big or Small under Your paper. A phone starts on Big.
+- **The middle line is 5.5 mm up on an iPad,** or 4 mm if you pick Small under Your paper. Those two are real sizes. Big isn't: for a letter by itself the paper grows with the page, up to a tall letter of 300 px and a row half the window high, with room for three. For joins, words and lines it's 8.8 mm. A phone starts on Big.
+- **To watch, a letter is drawn as large as the page allows,** about 180 to 300 px tall on a tablet, on lines that run right across. Its picture is only as high as the letter goes (`Large` in `Model.tsx`).
 - **A line is laid on the canvas once.** Finished lines are kept on a canvas out of sight, and what shows is a copy with the live one on top. Laid twice, a line's edges are darker, and it would look thinner after an Undo.
 - **A narrower window makes the writing smaller,** and it comes back when there's room.
 

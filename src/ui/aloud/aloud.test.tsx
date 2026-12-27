@@ -189,7 +189,7 @@ describe('the page', () => {
   it('has one to try, every task under its heading, folded, and one line on where recordings go', () => {
     const html = draw(<Page takes={takes} onOpen={nothing} />), text = plain(html), up = nextSay(store.derived)
     sound(html, 'page')
-    expect(text).toContain(PRIVATE); expect(text).toContain(`Here’s one ${up.title} ${timesOf(up)}.`)
+    expect(text).toContain(PRIVATE); expect(text).toContain(`Something to say ${up.title} ${timesOf(up)}.`)
     expect([...html.matchAll(/<details class="jv-unit">/g)]).toHaveLength(SAY_UNITS.length)
     for (const u of SAY_UNITS) for (const t of [u, ...u.tasks]) expect(text).toContain(t.title)
     expect(text).not.toContain('done'); expect(text).toContain('Nothing here. The newest six you make are kept on this device.'); expect(button(html, 'Delete')).toBeUndefined()
@@ -198,7 +198,7 @@ describe('the page', () => {
     const was = nextSay(store.derived)
     await store.record(saidEvent(store.derived, was.id))
     const html = draw(<Page takes={null} onOpen={nothing} />)
-    expect(plain(html)).toContain(`${was.title} ${timesOf(was)}. done`); expect(plain(html)).toContain(`Here’s one ${nextSay(store.derived).title}`); expect(nextSay(store.derived)).not.toBe(was)
+    expect(plain(html)).toContain(`${was.title} ${timesOf(was)}. done`); expect(plain(html)).toContain(`Something to say ${nextSay(store.derived).title}`); expect(nextSay(store.derived)).not.toBe(was)
     // With nowhere to keep them, nothing is said of recordings kept.
     expect(plain(html)).not.toContain('Your recordings')
   })

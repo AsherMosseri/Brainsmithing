@@ -74,7 +74,7 @@ describe('the page', () => {
   it('has one to begin with, every other under its heading, and a blank page', () => {
     const html = page(), text = plain(html)
     sound(html, 'the page'); expect(text).not.toMatch(CALM)
-    expect(text).toContain(`Here’s one ${OFFERED[0].title}`); expect(button(html, 'Open it')).toMatch(/class="primary"/); expect(button(html, 'Start a blank page')).toBeDefined()
+    expect(text).toContain(`Start with this program ${OFFERED[0].title}`); expect(button(html, 'Write it')).toMatch(/class="primary"/); expect(button(html, 'Start a blank page')).toBeDefined()
     for (const g of GROUPS) expect(html).toContain(`<h3>${g.title}</h3>`)
     for (const p of PROGRAMS) expect(button(html, p.title), p.id).toBeDefined()
     // Said once, and where the code is kept.
@@ -94,7 +94,7 @@ describe('the page', () => {
   it('offers none to go on with once all are done, and all of them still', async () => {
     for (const p of PROGRAMS) await store.record(doneEvent(store.derived, p))
     const html = page()
-    sound(html, 'all done'); expect(plain(html)).toContain('All of them'); expect(plain(html)).not.toMatch(/Here’s one|Or pick/)
+    sound(html, 'all done'); expect(plain(html)).toContain('All of them'); expect(plain(html)).not.toMatch(/Start with this|Or pick/)
   })
   it('says when the device isn’t saving', () => { const text = plain(page(none, true)); expect(text).toContain(NOT_KEPT); expect(text).not.toContain(KEPT) })
   it('is over for the night when lessons are: it says so, and nothing opens', () => {

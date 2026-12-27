@@ -38,8 +38,18 @@ export function loadPrefs(s: Kept | null, tablet: boolean): Prefs {
 }
 export function savePrefs(s: Kept | null, p: Prefs): void { try { s?.setItem(KEY, JSON.stringify(p)) } catch { /* It isn't remembered, and that's all. */ } }
 
-/** How big a unit is, in px: the size that was picked, or smaller, so that what was written on wider paper still fits. */
-export const unitFor = (size: Size, width: number, written: number | null): number => Math.min(SIZES[size] / 100, written ? width / written : Infinity)
+/** A tall letter at its biggest is this many px. */
+const TALLEST = 300
+/**
+ * How big a unit is, in px: the size that was picked, or smaller, so that what
+ * was written on wider paper still fits. Everyday and Small are real sizes. Big
+ * isn't, so with `room` for a few letters by themselves it grows to fill it, up
+ * to a tall letter of 300 px and a row that's half the window.
+ */
+export function unitFor(size: Size, width: number, written: number | null, room?: { across: number; tall: number }): number {
+  const set = SIZES[size] / 100, most = size === 'big' && room ? Math.max(set, Math.min(TALLEST / 200, width / room.across, room.tall / ROW)) : set
+  return Math.min(most, written ? width / written : Infinity)
+}
 /** Where on the paper a press is, `x` and `y` being px from its top left. The base line of the first row is 0, and up is up. */
 export const placeOn = (x: number, y: number, unit: number): Pt => ({ x: x / unit, y: ABOVE - y / unit })
 export const heightOf = (rows: number): number => rows * ROW

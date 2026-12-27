@@ -25,7 +25,7 @@ async function open(page: Page) {
 }
 async function startTip(page: Page) {
   await open(page)
-  await button(page, 'Open it').click()
+  await button(page, 'Write it').click()
   await expect(headingOf(page)).toHaveText(tip.title)
   await button(page, /^Start/).click()
   await expect(headingOf(page)).toHaveText(tip.steps[0].title)
@@ -274,7 +274,7 @@ for (const c of [
     await look(page, 'the page')
     for (const fold of await page.locator('details.jv-unit > summary').all()) await fold.click()
     await look(page, 'the page, unfolded')
-    await button(page, 'Open it').click()
+    await button(page, 'Write it').click()
     await look(page, 'before a program')
     await button(page, /^Start/).click()
     await look(page, 'a step')
@@ -311,7 +311,7 @@ for (const c of [
     await open(page)
     await page.addStyleTag({ content: 'html { font-size: 200% } body { font-size: 36px !important }' })
     await look(page, 'the page, large')
-    await button(page, 'Open it').click()
+    await button(page, 'Write it').click()
     await look(page, 'before a program, large')
     await button(page, /^Start/).click()
     await button(page, 'Check').click()

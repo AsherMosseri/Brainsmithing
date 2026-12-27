@@ -23,10 +23,13 @@
 @keyframes hw-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
 @keyframes hw-dot { from { opacity: 0; } }
 .hw-marks path { fill: none; stroke: var(--ochre); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.hw-marks text { fill: var(--ochre); font-family: var(--font-ui); font-size: 27px; font-weight: 700; }
+.hw-marks text { fill: var(--ochre); font-family: var(--font-ui); font-weight: 700; }
 .hw-here { fill: none; stroke: var(--ochre); stroke-width: 2.5px; vector-effect: non-scaling-stroke; }
 
 .hw-picture { display: block; width: auto; max-width: 100%; height: 230px; margin-top: 8px; }
+/* To watch: as wide as the page, with the letter as big as fits. */
+.hw-picture.large { width: 100%; height: auto; max-height: min(360px, 50vh); }
+.hw-picture.large .hw-glyph { stroke-width: 6.5; }
 .hw-up .hw-picture { height: 150px; }
 .hw-text svg { display: block; width: 100%; height: auto; }
 .hw-text { margin-top: 16px; }
@@ -85,4 +88,4 @@ body.kb .hw-keys { display: block; }
 .hw-both .hw-paper { margin-top: 8px; }
 @media (min-width: 600px) { .hw-both { grid-template-columns: 1fr 1fr; } }
 /* A phone on its side: the paper is what there's room for. */
-@media (max-height: 480px) { .hw-picture { height: 170px; } }
+@media (max-height: 480px) { .hw-picture:not(.large) { height: 170px; } }

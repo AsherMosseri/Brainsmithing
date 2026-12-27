@@ -44,7 +44,7 @@ test('told no: it says how to allow it, and the task goes on without', async ({ 
 test('no microphone, or one that’s busy, is said as that', async ({ page }) => {
   await mic(page, 'NotFoundError')
   await openAloud(page)
-  await button(page, 'Open it').click()
+  await button(page, 'Say it').click()
   await button(page, RECORD).click()
   await expect(page.getByRole('alert')).toContainText('no microphone that the browser can find')
   await page.evaluate(() => { Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: () => Promise.reject(new DOMException('no', 'NotReadableError')) }, configurable: true }) })

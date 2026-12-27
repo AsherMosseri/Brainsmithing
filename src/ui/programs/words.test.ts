@@ -19,13 +19,13 @@ describe('what’s read out, once', () => {
   })
   it('says how many checks pass, and all there is to say about the first that doesn’t', () => {
     expect(announce({ k: 'checked', checks: { checks: [ok, ok] } })).toBe('Every check passes.')
-    expect(announce({ k: 'checked', checks: { checks: [ok, off, off] } })).toBe('1 of 3 checks passes. f(2). Came out: 3. Expected: 4.')
+    expect(announce({ k: 'checked', checks: { checks: [ok, off, off] } })).toBe('1 of 3 checks passed. f(2). Came out: 3. Expected: 4.')
     expect(announce({ k: 'checked', checks: { unread: T, checks: [] } })).toBe(troubleSays(T))
   })
 })
 describe('the words', () => {
   it('count checks as a person would', () => {
-    expect(passed([ok, ok, off])).toBe('2 of 3 checks pass.'); expect(passed([ok, off])).toBe('1 of 2 checks passes.'); expect(passed([off])).toBe('The check doesn’t pass yet.'); expect(passed([off, off])).toBe('The checks don’t pass yet.')
+    expect(passed([ok, ok, off])).toBe('2 of 3 checks passed.'); expect(passed([ok, off])).toBe('1 of 2 checks passed.'); expect(passed([off])).toBe('The check doesn’t pass yet.'); expect(passed([off, off])).toBe('The checks don’t pass yet.')
   })
   it('say what a check tried in words where it has them, and “nothing” for nothing', () => {
     expect(failSays({ ...off, about: 'Twice two', came: '', note: { line: 3, say: 'It stopped.' } })).toBe('Twice two. Came out: nothing. Expected: 4. Line 3: It stopped.')

@@ -12,6 +12,14 @@ describe('sizes', () => {
     expect(unitFor('real', 700, null)).toBe(0.29); const wide = 700 / 0.29
     expect(unitFor('real', 350, wide)).toBeCloseTo(0.145, 6); expect(unitFor('real', 1000, wide)).toBe(0.29)
   })
+  it('Big fills the room there is for a few letters, and the real sizes stay as they are', () => {
+    const room = { across: 34 + 3 * 190 - 60, tall: 590 }
+    for (const size of ['real', 'small'] as const) expect(unitFor(size, 680, null, room)).toBe(SIZES[size] / 100)
+    // On a tablet a tall letter is well over 200 px, and never past 300. On a narrow phone or in a low window it's never smaller than it was.
+    expect(200 * unitFor('big', 680, null, room)).toBeGreaterThan(240); expect(200 * unitFor('big', 2000, null, { ...room, tall: 2000 })).toBe(300)
+    expect(unitFor('big', 220, null, room)).toBe(SIZES.big / 100); expect(unitFor('big', 680, null, { ...room, tall: 100 })).toBe(SIZES.big / 100)
+    expect(unitFor('big', 680, 1000, room)).toBe(0.68)
+  })
   it('a press on the paper is a place on it, and the same place at any size', () => {
     expect(placeOn(0, ABOVE * 0.46, 0.46).y).toBeCloseTo(0, 6); expect(placeOn(46, 0, 0.46)).toEqual({ x: 100, y: ABOVE })
     expect(heightOf(3)).toBe(3 * ROW); expect(placeOn(10, (ABOVE + ROW) * 0.29, 0.29).y).toBeCloseTo(baseOf(1), 6)

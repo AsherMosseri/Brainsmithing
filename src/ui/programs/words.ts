@@ -37,10 +37,10 @@ export function announce(r: Result | null): string {
   return ended.k === 'done' ? said || SILENT : [said, troubleSays(ended.t)].filter(Boolean).join(' ')
 }
 
-/** "2 of 3 checks pass." */
+/** "2 of 3 checks passed." */
 export function passed(checks: readonly Checked[]): string {
   const ok = checks.filter((c) => c.ok).length
-  return ok ? `${ok} of ${checks.length} checks ${ok === 1 ? 'passes' : 'pass'}.` : checks.length === 1 ? 'The check doesn’t pass yet.' : 'The checks don’t pass yet.'
+  return ok ? `${ok} of ${checks.length} checks passed.` : checks.length === 1 ? 'The check doesn’t pass yet.' : 'The checks don’t pass yet.'
 }
 export const NOTHING = 'nothing'
 /** What was tried, in words or in code. */

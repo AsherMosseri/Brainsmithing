@@ -9,7 +9,7 @@ import type { InkStore, KeptInk } from '../../sync/ink.ts'
 import { useKeys } from '../play/keys.ts'
 import { Ask } from '../play/kit.tsx'
 import { Hint, SessHead } from '../SessHead.tsx'
-import { Glyph, Picture } from './Model.tsx'
+import { Glyph, Large } from './Model.tsx'
 import { lookAt, type Looked } from './look.ts'
 import { LEFT, once, type Size } from './paper.ts'
 import { Here, Paper, Tools, Written } from './Paper.tsx'
@@ -78,7 +78,7 @@ export function PracticeView({ letter, stage, from = null, looked, wide, pad, pr
         <Ask on={`${letter.id} ${stage}`}>{HEAD[stage]}<span className="visually-hidden">: {name}</span></Ask>
         {stage === 'watch' && (
           <>
-            <Picture shape={shape} name={`The ${/[0-9]/.test(letter.ch) ? 'numeral' : 'letter'} ${name}, with its strokes numbered`} marks moving again={again} />
+            <Large shape={shape} name={`The ${/[0-9]/.test(letter.ch) ? 'numeral' : 'letter'} ${name}, with its strokes numbered`} again={again} />
             <p className="explain-text">{letter.steps}</p>
             <button type="button" className="linkish hw-again" onClick={() => setAgain((x) => x + 1)}>Draw it again</button>
             {last && (
@@ -93,7 +93,7 @@ export function PracticeView({ letter, stage, from = null, looked, wide, pad, pr
         {stage !== 'watch' && (
           <>
             <p className="lead">{stage === 'trace' ? 'Go over the gray letters, a little faster each time.' : stage === 'copy' ? 'Write it beside the model, two or three times.' : 'The model is put away. Write it two or three times.'}</p>
-            <Paper key={stage} pad={pad} rows={1} size={prefs.size} wide={wide} onWide={onWide} onPen={prefs.onPen} still={looked !== null}
+            <Paper key={stage} pad={pad} rows={1} size={prefs.size} across={LEFT + TIMES * step - 60} wide={wide} onWide={onWide} onPen={prefs.onPen} still={looked !== null}
               name={stage === 'trace' ? `Paper with ${name} to trace` : `Paper to write ${name} on`}
               under={(units) => (stage === 'trace' ? row(units, TIMES).map((x) => <Glyph key={x} shape={shape} x={x} className="faint" />) : stage === 'copy' ? <Glyph shape={shape} x={LEFT} className="beside" /> : null)}
               over={looked && <><Glyph shape={shape} x={looked.x} row={looked.group.row} className="lay" />{looked.at && <Here at={looked.at} />}</>} />
