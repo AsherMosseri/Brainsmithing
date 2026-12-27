@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { rng } from '../../engine/rng.ts'
-import { PUZZLES } from '../../games/catalog.ts'
+import { isClued, PUZZLES } from '../../games/catalog.ts'
 import { makeNow } from '../../games/logic/index.ts'
 import { answerOf, newPlay, note, put } from '../../games/logic/play.ts'
 import { spokenClues, type SquarePuzzle } from '../../games/logic/squares.ts'
@@ -18,6 +18,8 @@ function named(html: string): { name: string; seen: string[] }[] {
 
 describe('the boards', () => {
   for (const { id, sizes } of PUZZLES) for (const { size } of sizes) {
+    // The two with a file of their own have their boards tested beside it: clued.test.tsx.
+    if (isClued(id)) continue
     it(`${id} ${size}: every control says where it is and whatever can be seen in it`, () => {
       const p = makeNow({ id, size, grade: 1 }, rng(`board:${id}:${size}`)), want = answerOf(p)
       let g = newPlay(p, 0)

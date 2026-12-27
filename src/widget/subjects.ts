@@ -41,7 +41,7 @@ export const subjectLines = (): SubjectLine[] => [
   { name: 'Trivia', count: allFacts().length, unit: 'facts', line: 'A fact to guess at, and why it’s so.', screen: 'home' },
   { name: 'Riddles', count: allRiddles().length, unit: 'riddles', line: 'Five at a sitting, with a hint if you want one.', screen: 'games' },
   { name: 'Brain games', count: GAMES.length, unit: 'games', line: 'Memory, patterns, focus and numbers.', screen: 'games' },
-  { name: 'Logic puzzles', count: PUZZLES.length, unit: 'kinds', line: 'Sudoku and others like it, from gentle to tough.', screen: 'games' },
+  { name: 'Logic puzzles', count: PUZZLES.length, unit: 'kinds', line: 'Sudoku, logic grids and more, from gentle to tough.', screen: 'games' },
   { name: 'FTC drive coaching', count: CARDS.length, unit: 'cards', line: 'Match-day cards, drills and judging for a robotics team.', screen: 'coach' },
   ...SUBJECTS.map(({ screen, name, line }) => ({ name, count: TITLES[screen].length, unit: 'skills', line: SHORTER[screen] ?? line, screen })),
 ]

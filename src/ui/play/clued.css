@@ -1,0 +1,60 @@
+/* Logic grids and cryptarithms. The squares' colors and outlines are the other
+   boards' (play.css); a mark is a shape as well as a color. */
+
+/* ---------- logic grids ---------- */
+.lg-clues { margin-top: 8px; border-top: 1px solid var(--line); }
+.lg-clues li { border-bottom: 1px solid var(--line); }
+.lg-clues button { display: flex; gap: 10px; width: 100%; min-height: 44px; padding: 8px 0; align-items: baseline; text-align: left; color: var(--ink); background: none; border: 0; font-family: var(--font-read); font-size: 1.05rem; line-height: 1.35; touch-action: manipulation; }
+.lg-clues b { flex: 0 0 1.3em; color: var(--mute); font-family: var(--font-ui); font-weight: 600; font-size: .92rem; text-align: right; }
+.lg-clues span { min-width: 0; text-wrap: pretty; }
+.lg-clues button[aria-pressed='true'] span { color: var(--mute); text-decoration: line-through; }
+.lg-clues li.look { padding-left: 8px; border-left: 4px solid var(--ochre); }
+
+.lg-work { margin-top: 12px; min-width: 0; }
+.lg-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 480px; margin-bottom: 10px; }
+.lg-pick button { display: grid; align-content: center; min-height: 48px; padding: 4px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: .85rem; line-height: 1.2; overflow-wrap: anywhere; touch-action: manipulation; }
+.lg-pick button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
+.lg-pick small { color: var(--mute); font-size: .8rem; font-weight: 400; }
+
+.lg-block { max-width: 480px; }
+.lg-name { display: none; margin-bottom: 4px; color: var(--mute); font-size: .92rem; }
+.lg-row { display: flex; }
+.lg-side { flex: 0 0 76px; display: flex; align-items: center; padding-right: 6px; font-size: .95rem; line-height: 1.15; overflow-wrap: anywhere; }
+.lg-top { flex: 1 1 0; min-width: 0; display: grid; place-items: end center; min-height: 28px; padding-bottom: 4px; container-type: inline-size; text-align: center; }
+/* Seven letters fit across a 48 px square. */
+.lg-top span { font-size: min(.95rem, 25cqi); line-height: 1.15; overflow-wrap: anywhere; }
+.lg-cell { position: relative; flex: 1 1 0; min-width: 0; min-height: 46px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--mute); margin: 0 -1px -1px 0; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.lg-cell svg { width: 24px; height: 24px; fill: none; stroke: var(--mute); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lg-cell svg .yes { stroke: var(--accent); stroke-width: 3.2; }
+.lg-cell.yes { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.lg-cell.look { background: color-mix(in srgb, var(--ochre) 12%, var(--surface)); outline: 2px dashed var(--ochre); outline-offset: -4px; }
+.lg-cell.at, .lg-cell:focus-visible { z-index: 1; outline: 3px solid var(--accent); outline-offset: -3px; }
+.lg-found { margin-top: 12px; font-family: var(--font-read); font-size: 1.02rem; line-height: 1.4; }
+
+@media (max-width: 899px) { .lg-block:not(.on) { display: none; } }
+@media (min-width: 900px) {
+  .session.lg-play { display: block; max-width: 1120px; }
+  .session.lg-play .item { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 48px; }
+  .lg-play .pad { margin-left: 448px; }
+  .lg-work { margin-top: 0; }
+  .lg-pick { display: none; }
+  .lg-name { display: block; }
+  .lg-blocks { display: flex; flex-wrap: wrap; gap: 20px 32px; }
+  .lg-block { flex: 0 1 300px; }
+}
+
+/* ---------- cryptarithms ---------- */
+.sm-board { max-width: calc(var(--w) * 68px + 28px); margin-top: 4px; }
+.sm-row { display: flex; }
+.sm-row.sum { margin-top: 6px; padding-top: 6px; border-top: 2px solid var(--ink); }
+.sm-sign, .sm-gap { display: grid; place-items: center; font-family: var(--font-read); font-size: 1.7rem; }
+.sm-sign { flex: 0 0 24px; }
+.sm-gap { flex: 1 1 0; min-width: 0; }
+.sm-board .sq { border: 1px solid var(--mute); margin: 0 -1px -1px 0; }
+.sm-letter { font-family: var(--font-read); font-size: 50cqi; line-height: 1; }
+.sm-board .has .sm-letter { position: absolute; top: 3px; left: 5px; font-family: var(--font-ui); font-size: max(12px, 24cqi); font-weight: 600; }
+.sm-board .has .v { margin-top: 16cqi; font-size: 56cqi; }
+.sm-board .noted .sm-letter { align-self: end; font-size: 40cqi; }
+.sm-notes { max-width: 94cqi; align-self: start; color: var(--accent); font-size: max(10px, 19cqi); line-height: 1; text-align: center; }
+.sm-pad { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sm-pad .wide { grid-column: span 2; }

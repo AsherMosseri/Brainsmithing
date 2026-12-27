@@ -4,14 +4,14 @@
 
 import { GRADES, puzzleById, type PuzzleId } from '../catalog.ts'
 import { bit, finished, list, nextStep, onlyNumber, onlyPlace, place, stateOf, take, topoOf, type State, type Step } from './grid.ts'
-import type { Puzzle } from './index.ts'
+import type { AnyPuzzle, Puzzle } from './index.ts'
 import { fromOne, isTrue, nextPerson, type Known } from './knights.ts'
 import { BLANK, FULL, linesFor, linesOf, nextLine, OPEN, runsOf, type Mark } from './nonogram.ts'
 import { cageHolds, cageLabel, looks, rulesOf, seen, type SquarePuzzle } from './squares.ts'
 
-interface Board { vals: number[]; notes: number[] }
-export interface Play extends Board {
-  p: Puzzle
+export interface Board { vals: number[]; notes: number[] }
+export interface Play<P extends AnyPuzzle = Puzzle> extends Board {
+  p: P
   /** Earlier boards, oldest first. */
   past: Board[]
   /** A line or a few under the heading, read out when it changes. */
@@ -35,13 +35,18 @@ const IDLE_MS = 60_000
  * What a square holds: a number, or for a nonogram a mark (1 filled, 2
  * empty), or for a person 1 for a knight and 2 for a knave. 0 is nothing yet.
  */
-export function newPlay(p: Puzzle, now: number): Play {
-  const size = p.kind === 'knights' ? p.n : p.n * p.n
+export function newPlay(p: Puzzle, now: number): Play
+export function newPlay<P extends AnyPuzzle>(p: P, now: number): Play<P>
+export function newPlay<P extends AnyPuzzle>(p: P, now: number): Play<P> {
+  const size = placesIn(p)
   const vals = 'givens' in p ? [...p.givens] : Array<number>(size).fill(0)
   return { p, vals, notes: Array<number>(size).fill(0), past: [], say: [], look: [], helped: false, ms: 0, at: now, seed: 0 }
 }
 
-export const isGiven = (p: Puzzle, i: number) => 'givens' in p && p.givens[i] !== 0
+/** How many squares, people or letters there are to fill in. */
+const placesIn = (p: AnyPuzzle) => (p.kind === 'knights' ? p.n : p.kind === 'grids' || p.kind === 'sums' ? p.solution.length : p.n ** 2)
+
+export const isGiven = (p: AnyPuzzle, i: number) => 'givens' in p && p.givens[i] !== 0
 
 /** What each square holds in the answer. */
 export function answerOf(p: Puzzle): number[] {
@@ -54,9 +59,13 @@ export function isDone(g: Play): boolean {
 }
 const isFull = (g: Play) => g.p.kind !== 'nonogram' && !g.vals.includes(0)
 
-const spent = (g: Play, now: number) => ({ ms: g.ms + Math.min(IDLE_MS, Math.max(0, now - g.at)), at: now })
+const spent = (g: Pick<Play, 'ms' | 'at'>, now: number) => ({ ms: g.ms + Math.min(IDLE_MS, Math.max(0, now - g.at)), at: now })
+/** The board after a move, with the one before it kept for Undo. */
+export const moved = <P extends AnyPuzzle>(g: Play<P>, next: Board, now: number): Play<P> => ({ ...g, ...next, past: [...g.past, { vals: g.vals, notes: g.notes }].slice(-UNDO_KEPT), ...said(g, now) })
+/** Something to say of the board, and what it's about. */
+export const said = (g: Pick<Play, 'ms' | 'at'>, now: number, say: string[] = [], look: number[] = []) => ({ say, look, ...spent(g, now) })
 function move(g: Play, next: Board, now: number): Play {
-  const to = { ...g, ...next, past: [...g.past, { vals: g.vals, notes: g.notes }].slice(-UNDO_KEPT), say: [], look: [], ...spent(g, now) }
+  const to = moved(g, next, now)
   if (!isFull(to) || isDone(to)) return to
   // Everything's in, but it isn't right: say so now, or it looks as if nothing happened.
   const c = check(to, now)
@@ -80,7 +89,7 @@ export function note(g: Play, i: number, v: number, now: number): Play {
   notes[i] ^= bit(v)
   return move(g, { vals: g.vals, notes }, now)
 }
-export function undo(g: Play): Play {
+export function undo<P extends AnyPuzzle>(g: Play<P>): Play<P> {
   const last = g.past.at(-1)
   return last ? { ...g, ...last, past: g.past.slice(0, -1), say: [], look: [] } : { ...g, say: ['Nothing to undo yet.'], look: [] }
 }
@@ -200,13 +209,13 @@ export function hint(g: Play): Hint | null {
   const s = nextNumber(p, vals)
   return s && { say: sayAll(s.steps), look: [...s.steps.at(-1)!.cells], at: s.cell }
 }
-export function withHint(g: Play, h: Hint, now: number): Play { return { ...g, say: h.say, look: h.look, helped: true, ...spent(g, now) } }
+export function withHint<P extends AnyPuzzle>(g: Play<P>, h: Hint, now: number): Play<P> { return { ...g, say: h.say, look: h.look, helped: true, ...spent(g, now) } }
 
 /** Whether a nonogram's line has all its runs, so its clue can be dimmed. */
 export const lineDone = (clue: readonly number[], marks: readonly number[]) => String(runsOf(marks)) === String(clue)
 
 /** "Sudoku, 9 by 9, steady" */
-export function nameOf(p: Puzzle): string {
+export function nameOf(p: AnyPuzzle): string {
   const info = puzzleById.get(p.kind)!
   return `${info.title}, ${info.sizes.find((x) => x.size === p.n)?.label ?? p.n}, ${GRADES[p.grade].toLowerCase()}`
 }
@@ -217,18 +226,18 @@ const SAVE_V = 1
 export const saveKey = (id: PuzzleId) => `puzzle.${id}`
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
-export function savePlay(store: Store | null, g: Play | null, id: PuzzleId): void {
+export function savePlay(store: Store | null, g: Play<AnyPuzzle> | null, id: PuzzleId): void {
   try {
     if (!g) store?.removeItem(saveKey(id))
     else store?.setItem(saveKey(id), JSON.stringify({ v: SAVE_V, g: { ...g, say: [], look: [] } }))
   } catch { /* Private mode or full storage: it isn't kept, and that's all. */ }
 }
 /** The puzzle left half done, or null when there's none (or what's there can't be read). `now` is when it's taken up again. */
-export function loadPlay(store: Store | null, id: PuzzleId, now = 0): Play | null {
+export function loadPlay(store: Store | null, id: PuzzleId, now = 0): Play<AnyPuzzle> | null {
   try {
-    const x = JSON.parse(store?.getItem(saveKey(id)) ?? 'null') as { v: number; g: Play } | null
+    const x = JSON.parse(store?.getItem(saveKey(id)) ?? 'null') as { v: number; g: Play<AnyPuzzle> } | null
     if (x?.v !== SAVE_V || x.g.p.kind !== id) return null
-    const size = x.g.p.kind === 'knights' ? x.g.p.n : x.g.p.n ** 2
+    const size = placesIn(x.g.p)
     const whole = [x.g.vals, x.g.notes, x.g.p.solution].every((a) => Array.isArray(a) && a.length === size) && Array.isArray(x.g.past)
     return whole ? { ...x.g, say: [], look: [], at: now } : null
   } catch { return null }

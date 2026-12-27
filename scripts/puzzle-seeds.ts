@@ -5,7 +5,7 @@
 
 import { writeFileSync } from 'node:fs'
 import { rng } from '../src/engine/rng.ts'
-import { PUZZLES } from '../src/games/catalog.ts'
+import { isClued, PUZZLES } from '../src/games/catalog.ts'
 import { attempt, seedName, type Making } from '../src/games/logic/index.ts'
 
 /** Seeds kept for each, and how often a first try has to fail before it's worth keeping any. */
@@ -15,6 +15,8 @@ const QUICK = 100
 
 const out: string[] = []
 for (const p of PUZZLES) for (const { size, grades } of p.sizes) for (const grade of grades) {
+  // Logic grids and cryptarithms are made another way (grids/make.ts, scripts/sum-trios.ts).
+  if (isClued(p.id)) continue
   const m: Making = { id: p.id, size, grade }, good: number[] = []
   let k = 0
   const more = () => {

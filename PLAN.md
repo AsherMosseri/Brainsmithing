@@ -679,7 +679,7 @@ Each subject's full detail (skill maps, item types, sources, licences) comes fro
   - Line and circle equations by sampling points.
   - Solution sets as multisets, with *no solution* and *all reals* buttons.
 - The 24 game ships with phase 1.
-- **Puzzles and logic** (Calcudoku, Futoshiki, Skyscrapers, Sudoku and nonograms, ported from Simon Tatham's MIT-licensed collection with its notice kept; logic grids with a uniqueness solver; knights and knaves; cryptarithms) arrive with brain games in phase 2.
+- **Puzzles and logic:** Sudoku, Futoshiki, Calcudoku, Skyscrapers, nonograms, and knights and knaves came with the brain games in phase 2 (D173). Logic grids and cryptarithms came later (D530). All of them are made, solved and graded by the app's own code, written from scratch. Nothing is ported from Simon Tatham's collection, as this plan first meant to do, so there's no notice to keep.
 - **Contest problems:** originals only. Never MATHCOUNTS, AMC or AoPS text, which can be linked to but not copied. No OpenStax in any LLM prompt.
 
 ### English (phase 2)
@@ -1725,6 +1725,11 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D527: The made-up robot has a heavy wheel, a battery that can be low, and balls that slow the wheel. It has no camera.
 - D528: The only number of a real match is that autonomous is 30 seconds. Everything else is made up, and said to be.
 - D529: No new small programs. A fresh reader answered 48 of the new questions, all right. None has run on a real robot.
+- D530: Logic grids (3 by 3, 4 by 3, 4 by 4) and cryptarithms join the logic puzzles. Our own code makes each one, with one answer and no clue to spare.
+- D531: A grid's grade is the kind of reasoning it takes: yes or no, one or the other, an order, two people at once. A second solver, which only takes steps a person would, sets it.
+- D532: A phone shows one block of a grid at a time under the clues. A tap goes no, yes, empty, and a yes fills in its noes only if that's asked for. Check never says where.
+- D533: Cryptarithms add everyday words the app already uses. Which three words can add up is worked out beforehand, and the digits and the letters given are chosen in the app.
+- D534: They share the other puzzles' saved shape, log and Stats. Only the choice to fill in noes is new, kept on the device. FOLD_VERSION stays 19. Nobody has solved one yet, or seen one on a real phone.
 - D535: Coach has eight branching talks with a made-up partner, six to ten picks each. A test walks every way through all of them.
 - D536: A talk ends with what's settled, what's still open and one line to try. No score. Saying the plan back shows what's missing.
 - D537: Numbers in the talks are the made-up teams' own. The game's come from the dated config, and a test finds any other.

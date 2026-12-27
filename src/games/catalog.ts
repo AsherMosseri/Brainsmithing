@@ -12,7 +12,9 @@ import { gameTime } from './game24.ts'
 
 export type Group = 'Memory' | 'Patterns' | 'Focus and numbers' | 'Logic puzzles'
 export type GameId = 'recall' | 'path' | 'back' | 'missing' | 'trios' | 'turned' | 'rule' | 'line'
-export type PuzzleId = 'sudoku' | 'futoshiki' | 'calcudoku' | 'skyscrapers' | 'nonogram' | 'knights'
+/** Logic grids and cryptarithms: made and played by a file of their own, fetched when one opens. */
+export type CluedId = 'grids' | 'sums'
+export type PuzzleId = 'sudoku' | 'futoshiki' | 'calcudoku' | 'skyscrapers' | 'nonogram' | 'knights' | CluedId
 
 /** One thing a game adapts by itself: Number recall has two, in order and backward. */
 export interface Track {
@@ -77,7 +79,11 @@ export const PUZZLES: readonly PuzzleInfo[] = [
   { id: 'skyscrapers', title: 'Skyscrapers', sizes: [{ size: 4, label: by(4), grades: [1, 2] }, { size: 5, label: by(5), grades: [1, 2, 3] }] },
   { id: 'nonogram', title: 'Nonograms', sizes: [{ size: 5, label: by(5), grades: [1, 2] }, { size: 8, label: by(8), grades: [1, 2] }] },
   { id: 'knights', title: 'Knights and knaves', sizes: [{ size: 3, label: '3 people', grades: [1, 2, 3] }, { size: 4, label: '4 people', grades: [1, 2, 3] }, { size: 5, label: '5 people', grades: [1, 2, 3] }] },
+  // People, then lists counting theirs: 43 is 4 people and 3 lists.
+  { id: 'grids', title: 'Logic grids', sizes: [{ size: 33, label: '3 by 3', grades: [1, 2, 3, 4] }, { size: 43, label: '4 by 3', grades: [1, 2, 3, 4] }, { size: 44, label: by(4), grades: [1, 2, 3, 4] }] },
+  { id: 'sums', title: 'Cryptarithms', sizes: [3, 4, 5].map((size) => ({ size, label: `${size}-letter words`, grades: [1, 2, 3] as const })) },
 ]
+export const isClued = (id: PuzzleId): id is CluedId => id === 'grids' || id === 'sums'
 export const puzzleById: ReadonlyMap<PuzzleId, PuzzleInfo> = new Map(PUZZLES.map((p) => [p.id, p]))
 
 /** The sets that aren't games: facts, riddles and spelling words. */

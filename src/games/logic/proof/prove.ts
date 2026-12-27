@@ -5,7 +5,7 @@
 
 import { expect, it } from 'vitest'
 import { rng } from '../../../engine/rng.ts'
-import { puzzleById, type PuzzleId } from '../../catalog.ts'
+import { puzzleById } from '../../catalog.ts'
 import { run } from '../count.ts'
 import { bit, finished, nextStep, solve, stateOf, take } from '../grid.ts'
 import { attempt, makeNow, seedName, seedsFor, twist, type Making, type Puzzle } from '../index.ts'
@@ -63,7 +63,7 @@ export function followHints(p: Puzzle, name: string) {
 }
 
 /** Every size and grade of a kind: fresh ones, and each seed the app starts from. */
-export function proveKind(id: PuzzleId, fresh: number) {
+export function proveKind(id: Making['id'], fresh: number) {
   for (const { size, grades } of puzzleById.get(id)!.sizes) for (const grade of grades) {
     const m: Making = { id, size, grade }, label = `${id} ${size}, grade ${grade}`
     it(label, { timeout: 120_000 }, () => {

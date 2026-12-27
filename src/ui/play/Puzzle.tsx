@@ -2,11 +2,11 @@
 // device after every move, so leaving at any point costs nothing: the next
 // visit offers to carry on. Only a finished puzzle goes in the log.
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { rng } from '../../engine/rng.ts'
-import { GRADES, puzzleById, puzzleSkill, type PuzzleId } from '../../games/catalog.ts'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { rng, type Rng } from '../../engine/rng.ts'
+import { GRADES, puzzleById, puzzleSkill, type CluedId, type PuzzleId } from '../../games/catalog.ts'
 import { gameTime } from '../../games/game24.ts'
-import { makeSoon, MAKER_V, seedOf } from '../../games/logic/index.ts'
+import { makeSoon, MAKER_V, seedOf, type AnyPuzzle } from '../../games/logic/index.ts'
 import type { Grade } from '../../games/logic/grid.ts'
 import { BLANK, FULL } from '../../games/logic/nonogram.ts'
 import { answerOf, check, hint, isDone, loadPlay, nameOf, newPlay, note, put, savePlay, undo, withHint, type Play } from '../../games/logic/play.ts'
@@ -18,7 +18,8 @@ import { storage, useKeys } from './keys.ts'
 import { Ask, Ending, Head } from './kit.tsx'
 import { Digits } from './rounds.tsx'
 
-const RULES: Record<PuzzleId, ReactNode> = {
+type OwnId = Exclude<PuzzleId, CluedId>
+const RULES: Record<OwnId, ReactNode> = {
   sudoku: <p>Every row, every column and every box has each number once.</p>,
   futoshiki: <p>Every row and column has each number once. Each sign between two squares points at the smaller number.</p>,
   calcudoku: <ul className="bullets"><li>Every row and column has each number once.</li><li>The numbers in an outlined cage make its target. A cage marked 6× could hold 2 and 3, in any order.</li><li>A cage can hold a number twice, if not in one row or column.</li></ul>,
@@ -26,6 +27,28 @@ const RULES: Record<PuzzleId, ReactNode> = {
   nonogram: <p>The numbers by a row or column are its runs of filled squares, in order. There’s at least one empty square between two runs.</p>,
   knights: <p>Everyone is a knight or a knave. A knight always tells the truth, and a knave always lies. Work out who is which from what they say.</p>,
 }
+
+export interface PlayingProps { g: Play<AnyPuzzle>; title: string; onChange: (g: Play<AnyPuzzle>) => void; onStop: () => void }
+/** What a kind of puzzle brings to the screen they share: its rules, how one is made, and its board. */
+export interface Kit {
+  /** Goes in the log with each one finished. */
+  v: number
+  rules: ReactNode
+  sizes: string
+  /** What a grade is like, when there's more to say than its name. */
+  gradeNote?: (g: Grade) => string
+  make: (size: number, grade: Grade, r: Rng) => Promise<AnyPuzzle>
+  /** Whether one kept on the device can still be played. */
+  canRead?: (p: AnyPuzzle) => boolean
+  isDone: (g: Play<AnyPuzzle>) => boolean
+  /** The answer, for the log. */
+  answer: (p: AnyPuzzle) => string
+  Playing: ComponentType<PlayingProps>
+}
+const kitOf = (id: OwnId): Kit => ({
+  v: MAKER_V, rules: RULES[id], sizes: id === 'knights' ? 'How many people' : 'How big', make: (size, grade, r) => makeSoon({ id, size, grade }, r),
+  isDone: (g) => isDone(g as Play), answer: (p) => answerOf(p as Play['p']).join(''), Playing: Playing as Kit['Playing'],
+})
 
 const pickKey = (id: PuzzleId) => `puzzle.pick.${id}`
 /** The size and difficulty last chosen here, or the gentlest. */
@@ -37,9 +60,10 @@ function lastPick(id: PuzzleId): { size: number; grade: Grade } {
   return sizes.some((s) => s.size === size && s.grades.includes(grade as Grade)) ? { size, grade: grade as Grade } : { size: sizes[0].size, grade: 1 }
 }
 
-type St = { k: 'setup' } | { k: 'making' } | { k: 'play'; g: Play } | { k: 'done'; g: Play }
+type St = { k: 'setup' } | { k: 'making' } | { k: 'play' | 'done'; g: Play<AnyPuzzle> }
 
-export function PuzzleScreen({ id, onList }: { id: PuzzleId; onList: () => void }) {
+/** `kit` comes with the kinds that have a file of their own. */
+export function PuzzleScreen({ id, onList, kit = kitOf(id as OwnId) }: { id: PuzzleId; onList: () => void; kit?: Kit }) {
   const { booted, router } = useApp()
   const s = useSettings()
   const calm = !gameTime(useNow(), s)
@@ -54,24 +78,24 @@ export function PuzzleScreen({ id, onList }: { id: PuzzleId; onList: () => void 
     try { storage()?.setItem(pickKey(id), `${size}:${grade}`) } catch { /* It isn't remembered, and that's all. */ }
     setSt({ k: 'making' })
     const seed = seedOf(`${booted.store.writer}:${id}:${Date.now()}`)
-    const p = await makeSoon({ id, size, grade }, rng(seed))
+    const p = await kit.make(size, grade, rng(seed))
     if (!live.current) return
     const g = { ...newPlay(p, Date.now()), seed }
     savePlay(storage(), g, id)
     setSt({ k: 'play', g })
   }
-  const change = (g: Play) => {
-    if (!isDone(g)) { savePlay(storage(), g, id); setSt({ k: 'play', g }); return }
+  const change = (g: Play<AnyPuzzle>) => {
+    if (!kit.isDone(g)) { savePlay(storage(), g, id); setSt({ k: 'play', g }); return }
     savePlay(storage(), null, id)
-    const { p } = g, ans = answerOf(p).join('')
+    const { p } = g, ans = kit.answer(p)
     void booted.store.record({
-      k: 'at', skill: puzzleSkill(id, p.n, p.grade), gen: `lp-${id}@${MAKER_V}`, seed: g.seed, tier: p.grade, prompt: nameOf(g.p), ans, resp: ans, ok: true,
+      k: 'at', skill: puzzleSkill(id, p.n, p.grade), gen: `lp-${id}@${kit.v}`, seed: g.seed, tier: p.grade, prompt: nameOf(g.p), ans, resp: ans, ok: true,
       ms: g.ms, b: p.grade - 2.5, g: null, ...(g.helped ? { hint: true } : {}), blk: 'puzzle',
     })
     setSt({ k: 'done', g })
   }
 
-  if (st.k === 'setup') return <Setup id={id} saved={loadPlay(storage(), id)} onStart={(size, grade) => void start(size, grade)} onCarryOn={(g) => setSt({ k: 'play', g: { ...g, at: Date.now() } })} onList={onList} />
+  if (st.k === 'setup') return <Setup id={id} kit={kit} saved={left(id, kit)} onStart={(size, grade) => void start(size, grade)} onCarryOn={(g) => setSt({ k: 'play', g: { ...g, at: Date.now() } })} onList={onList} />
   if (st.k === 'making') {
     return (
       <div className="screen session" aria-busy="true">
@@ -93,10 +117,16 @@ export function PuzzleScreen({ id, onList }: { id: PuzzleId; onList: () => void 
       </Ending>
     )
   }
-  return <Playing g={st.g} title={info.title} onChange={change} onStop={onList} />
+  return <kit.Playing g={st.g} title={info.title} onChange={change} onStop={onList} />
 }
 
-function Setup({ id, saved, onStart, onCarryOn, onList }: { id: PuzzleId; saved: Play | null; onStart: (size: number, grade: Grade) => void; onCarryOn: (g: Play) => void; onList: () => void }) {
+/** The one left half done, if it can still be played. */
+function left(id: PuzzleId, kit: Kit): Play<AnyPuzzle> | null {
+  const g = loadPlay(storage(), id)
+  return g && (kit.canRead?.(g.p) ?? true) ? g : null
+}
+
+function Setup({ id, kit, saved, onStart, onCarryOn, onList }: { id: PuzzleId; kit: Kit; saved: Play<AnyPuzzle> | null; onStart: (size: number, grade: Grade) => void; onCarryOn: (g: Play<AnyPuzzle>) => void; onList: () => void }) {
   const info = puzzleById.get(id)!
   const [pick, setPick] = useState(() => lastPick(id))
   const grades = info.sizes.find((s) => s.size === pick.size)!.grades
@@ -106,10 +136,11 @@ function Setup({ id, saved, onStart, onCarryOn, onList }: { id: PuzzleId; saved:
     <div className="screen session">
       <div className="item">
         <Ask on={id}>{info.title}</Ask>
-        <div className="prose">{RULES[id]}<p>No guessing is needed, and there’s no clock. It’s kept as you go.</p></div>
-        <Radios label={id === 'knights' ? 'How many people' : 'How big'} options={info.sizes.map((s) => ({ v: s.size, text: s.label }))} value={pick.size}
+        <div className="prose">{kit.rules}<p>No guessing is needed, and there’s no clock. It’s kept as you go.</p></div>
+        <Radios label={kit.sizes} options={info.sizes.map((s) => ({ v: s.size, text: s.label }))} value={pick.size}
           onPick={(size) => setPick((p) => { const gs = info.sizes.find((s) => s.size === size)!.grades; return { size, grade: gs.includes(p.grade) ? p.grade : gs.at(-1)! } })} />
         {grades.length > 1 && <Radios label="How hard" options={grades.map((g) => ({ v: g as number, text: GRADES[g] }))} value={pick.grade} onPick={(g) => setPick((p) => ({ ...p, grade: g as Grade }))} />}
+        {kit.gradeNote && <p className="lead pl-under" aria-live="polite">{kit.gradeNote(pick.grade)}</p>}
       </div>
       <div className="actionbar">
         {saved && <button type="button" className="primary" onClick={() => onCarryOn(saved)}>Carry on where you left off<Hint k="Enter" /></button>}

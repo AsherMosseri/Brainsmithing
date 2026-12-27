@@ -243,9 +243,9 @@ export async function screenPages(load: Load): Promise<Page[]> {
 
   const games = await ui('play/Games.tsx'), { GAMES, PUZZLES, WORDY } = await load('/src/games/catalog.ts')
   page('Games', 'the list', games.default)
-  const { Sitting } = await ui('play/Sitting.tsx'), { PuzzleScreen } = await ui('play/Puzzle.tsx'), { WordySitting } = await ui('play/Wordy.tsx')
+  const { Sitting } = await ui('play/Sitting.tsx'), { PuzzleScreen } = await ui('play/Puzzle.tsx'), { WordySitting } = await ui('play/Wordy.tsx'), { KITS } = await ui('play/Clued.tsx')
   for (const g of GAMES) page('Games', `${g.title}, the rules`, Sitting, { id: g.id, onList: nothing })
-  for (const g of PUZZLES) page('Games', `${g.title}, the rules`, PuzzleScreen, { id: g.id, onList: nothing })
+  for (const g of PUZZLES) page('Games', `${g.title}, the rules`, PuzzleScreen, { id: g.id, kit: KITS[g.id], onList: nothing })
   for (const g of WORDY) page('Games', `${g.title}, the rules`, WordySitting, { id: g.id, onList: nothing })
   page('Games', '24 game', (await ui('Game24.tsx')).Game24Screen); page('Games', '60-second sprint', (await ui('Sprint.tsx')).SprintScreen); page('Games', 'Rough guesses', (await ui('Guesses.tsx')).default)
 
