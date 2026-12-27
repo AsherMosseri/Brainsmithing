@@ -181,7 +181,8 @@ export function EvidenceLog({ handed = null }: { handed?: Handed | null }) {
   const [had, setHad] = useState(handed?.n ?? 0)
   if (handed && handed.n !== had) {
     setHad(handed.n)
-    setText(text.trim() ? `${text.trim()}\n${handed.text}` : handed.text)
+    // Pressed twice, it's there once.
+    if (!text.includes(handed.text)) setText(text.trim() ? `${text.trim()}\n${handed.text}` : handed.text)
     if (!text.trim()) setDay(handed.day)
     setErr(null)
     setUndo(null)
