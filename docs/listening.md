@@ -110,4 +110,4 @@ Every Spanish verb comes out of the conjugator (`docs/spanish.md`), and every ot
 
 ## Left out
 
-Speaking and recording, real people's voices, Spain's Spanish, songs and noise, two people talking (one voice can't be two), and the speed ladder and placement in `PLAN.md`.
+Real people's voices, Spain's Spanish, songs and noise, two people talking (one voice can't be two), and the speed ladder and placement in `PLAN.md`. Speaking has pages of its own (`docs/say-it.md`), and their "I can't talk now" comes here.

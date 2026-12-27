@@ -802,7 +802,8 @@ Speed is an item parameter on a ladder of 4.5, 5.5, 6.5 and 7.5 syllables per se
   - In WebKit bug 321436 (open and unassigned), every recognition session after the first goes deaf, in Safari tabs, Home Screen apps and Chrome on iOS. It's reported on 27.0 through 27.3 beta 1. The Mac isn't affected.
   - An older Apple statement says recognition isn't available in Home Screen apps at all.
   - Check C4 decides, device by device.
-- **In the app now, in English:** the page Out loud, with recordings and no recognition (D450; `docs/aloud.md`). Its recorder is one take at a time by the device rules below, for Spanish and Italian to use later.
+- **In the app now, in English:** the page Out loud, with recordings and no recognition (D450; `docs/aloud.md`). Its recorder is one take at a time by the device rules below.
+- **In the app now, in Spanish and Italian:** Say it, opened from each language's page (D545 to D549; `docs/say-it.md`): lines to say back, questions and small errands, recorded, heard beside the device's voice, and self-rated. It uses no recognition, so what follows about recognition and scoring is a plan and not what's there. Its ratings don't feed the ability model.
 - **What always works:** record with MediaRecorder, play it back next to the model, and self-rate Got it / Close / Missed. Self-ratings feed the ability model at half weight.
 - **Where recognition works,** each answer gets one fresh recognizer:
   1. Play the prompt.
@@ -1735,3 +1736,8 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D537: Numbers in the talks are the made-up teams' own. The game's come from the dated config, and a test finds any other. The manual gives no count that tips the hive, so a second robot in auto adds its four and isn't promised a tip.
 - D538: After the match is four questions, kept the way the evidence log is and copied into it with one press. The day stays with what's typed, and a double tap logs one. Four made-up matches to practice on.
 - D539: The log hears only that a talk was finished. FOLD_VERSION stays 19. A fresh reader's notes are in the talks. Nobody has read them since.
+- D545: Say it, in Spanish and Italian: hear a line, say it, hear yourself beside it, say how it went. Record only, no recognition and no score, said once. 124 lines, 60 questions, 20 errands, opened from a line under Practice on each language's page.
+- D546: Its recordings are in the page's memory, one at a time, and gone when you go on. Out loud still keeps six.
+- D547: Got it, Close and Missed use marks the log had already. FOLD_VERSION stays 19. A missed one comes back on another day, three at most in a sitting. No skill or review moves.
+- D548: One note a turn on one word of the line, each kind read in two places and held to the word's spelling. What the device's voice may not show is left out.
+- D549: No fluent reader has read the lines, and nobody has used it on a real phone. Its browser tests were written without being run.

@@ -1751,3 +1751,23 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 **539. A finished talk is a mark in the log, as a finished piece of writing is, and nothing of what was picked is kept.** All it does is put "done" in the list. Leaving halfway keeps nothing and says nothing. FOLD_VERSION stays 19, and a waiting session leaves out marks that start with `talk.`. The talks are a file of 77 KB (23 compressed) with 1 KB of styles, fetched when the first one opens and there offline after that. The main file is 7.6 KB bigger (2.0).
 - **`node scripts/partner-packets.ts folder`** writes every talk out in full for a fresh reader.
 - **What hasn't been seen.** Nobody has used this on a real phone or with a real screen reader, and its browser tests were written without being run. One fresh reader has read the talks and most of what they caught is changed, but nobody has read them since. Whether these sound like the people at a real meet is for someone who's been to one.
+
+## Say it, in Spanish and Italian
+
+**545. Speaking Spanish and Italian is practiced by recording, and nothing listens.** Two pages, `/say-spanish` and `/say-italian`: hear a line in the device's own voice, say it, hear yourself beside it, and say how it went. No speech recognition at all, not even where the plan's check C4 might pass, and no score for pronunciation. A browser's recognition can send sound to a server, and a transcript can't say how a word sounded, so a number would be made up. The page says so once: "You're the judge." How it works is in `docs/say-it.md`.
+- **Three kinds, in sittings of six:** 124 lines to say back, 60 questions to answer in your own words with two or three answers to hear after, and 20 errands of two or three turns, two at a time.
+- **It's a line under Practice on each language's page,** as Small programs is on Java's, and not another row on Lessons. On the widget's list each is a subject, since each has a page of its own.
+- **The words stay hidden until they're asked for.** What's repeated from a page is read, with English sounds, and the ear is what this is for.
+
+**546. A recording is gone when you go on.** It's in the page's memory, one at a time, and never on the device. Out loud keeps the newest six, because a talk is worth hearing tomorrow. A line of five words isn't, and a sitting of six would push every talk out. A test reads the files for any way out and any store.
+
+**547. Got it, Close or Missed is a mark in the log that was there already, and FOLD_VERSION stays 19.** `placed` the first time and `rebuilt` after that, as for Out loud's tasks, and `setback` for a miss. Nothing new is stored on the device.
+- **A missed one comes back on another day,** three at most in a sitting, and it's done with as soon as it's Got it or Close. The two are the same to the log: the difference is for the learner's ear, and keeping it would only be a finer way to be hard on yourself.
+- **It feeds no skill and no review,** though the plan has self-ratings count half. Six quick judgments a sitting would say more about the day than about the Spanish.
+- **What's next starts with lessons that are done,** short lines first. With none done, it starts at the top of the course. Nothing is locked, because a line you can say is a fine way to meet a lesson.
+
+**548. One thing to listen for, in that very line.** Each turn has one note, on one word: the rolled rr, the double letters of *penna* beside *pena*, where the weight falls, a vowel that isn't an English one. Each kind of note was read in at least two places, which `docs/say-it.md` names. A test holds each to its word's spelling, and each Spanish word drawn in beats to the rule for its stress.
+- **Left out because the device's voice may not show it, or the books don't agree:** a question's tune, doubling across words in Italian, open and closed e and o, an s between vowels, and which z a word has.
+- **Every line stands under the latest lesson it takes,** and a test looks for the grammar of later ones. It knows the forms it looks for and no others, so a reader is still needed.
+
+**549. What hasn't been seen or heard.** Nobody who grew up with either language has read the lines (`scripts/sayit-packets.ts` writes them out), nobody has used this on a real phone, and its browser tests were written without being run. What to try on an iPhone is at the end of `docs/say-it.md`: above all, whether the voice is as loud after a recording as before one, and whether the notes are true of what that voice does.

@@ -6,8 +6,8 @@ Two pages, at `/say-spanish` and `/say-italian`, each opened from a line under P
 
 | | Lines to say back | Questions | Errands | Lines in all |
 |---|---|---|---|---|
-| Spanish | SPB | 30 | 10 | SPL |
-| Italian | ITB | 30 | 10 | ITL |
+| Spanish | 65 | 30 | 10 | 238 |
+| Italian | 59 | 30 | 10 | 232 |
 
 ## Where things are
 
@@ -20,7 +20,7 @@ Two pages, at `/say-spanish` and `/say-italian`, each opened from a line under P
 | `src/app/recorder.ts`, `src/ui/aloud/Bar.tsx`, `take.ts`, `Player.tsx` | One take and its bar, shared with Out loud (`docs/aloud.md`) |
 | `src/ui/listening/voice.ts` | The voice, shared with listening (`docs/listening.md`) |
 
-SIZES
+Each language's lines are a file of their own (Spanish 31 KB, 11 compressed; Italian 26 KB, 9), beside a page of 14 KB (5) that the two share and the recorder that Out loud has too. They're fetched when a page first opens and kept for offline use. The main file grew by 1 KB (0.3).
 
 ## The three kinds
 

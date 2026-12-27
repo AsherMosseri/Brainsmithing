@@ -32,7 +32,7 @@ const BACK = `
 [ritardo] Scusa, sono in ritardo. = Sorry, I’m late. # roll: The r that starts ‹ritardo› is rolled.
 [sonno] Ho ancora sonno. = I’m still sleepy. # double: Hold the nn of ‹sonno›. With one n, ‹sono› is another word: I am.
 [sorella] Questa è mia sorella. = This is my sister. # double: Hold the ll of ‹sorella›. The r before it is only a tap.
-[rumore] C’è troppo rumore. = There’s too much noise. # link: ‹C’è› is a single beat, “cheh.”
+[rumore] C’è troppo rumore. = There’s too much noise. # link: ‹C’è› is a single beat, “cheh,” with the ch of “church.”
 @ it.regular Parlo, prendo, dormo
 [abito] Abito qui vicino. = I live near here. # beat: The weight is at the front of ‹Abito›: “A-bi-to.”
 [stasera] Studiamo insieme stasera? = Shall we study together tonight? # tap: The r of ‹stasera› is one quick tap or two, like the t in “water.”
@@ -297,7 +297,7 @@ a No, in contanti. = No, in cash. # puff: Neither t of ‹contanti› comes with
 a Scusi, ho ordinato il risotto. = Excuse me, I ordered the risotto. # double: Hold the tt of ‹risotto›: stop for a moment, and then let it go.
 > Mi scusi! Lo porto subito. = I’m sorry! I’ll bring it right away.
 ? Say it’s no problem, and thank them. | non c’è problema | grazie
-a Non c’è problema, grazie. = No problem, thanks. # link: ‹c’è› is a single beat, “cheh.”
+a Non c’è problema, grazie. = No problem, thanks. # link: ‹c’è› is a single beat, “cheh,” with the ch of “church.”
 [troppo-veloce] Too fast | You’re paying at a store, and the cashier asks you something.
 > Ha la tessera o paga il prezzo intero? = Do you have the store’s card, or are you paying full price?
 ? Say you didn’t catch it, and ask them to say it more slowly. | scusi | non ho capito | più piano
@@ -311,7 +311,7 @@ a No, non ce l’ho. = No, I don’t have one. # h: The h of ‹l’ho› is sil
 a Buongiorno. Ieri ho perso lo zaino. = Good morning. I lost my backpack yesterday. # mute: ‹Buongiorno› has three beats, “bwon-JOR-no.” Its i is only there to soften the g.
 > Com’è? = What does it look like?
 ? Say what color it is, and one thing that’s in it. | è blu | dentro c’è… | un quaderno
-a È blu, e dentro c’è un quaderno rosso. = It’s blue, and there’s a red notebook in it. # double: Hold the ss of ‹rosso›. The r before it is rolled.
+a È blu, e dentro c’è un quaderno rosso. = It’s blue, and there’s a red notebook in it. # double: Hold the ss of ‹rosso›. The r that starts it is rolled.
 > Vediamo. È questo? = Let’s see. Is it this one?
 ? It is! Say so, and thank them. | sì, è quello | grazie
 a Sì, è proprio quello! Grazie mille. = Yes, that’s the one! Thank you so much. # kw: The qu of ‹quello› is “kw”: “KWEL-lo.”
