@@ -58,11 +58,11 @@ it('names every lesson as its subject does, in the same order', () => {
   for (const k of Object.keys(real) as (keyof typeof real)[]) expect(TITLES[k], k).toEqual(real[k].map(({ id, title }) => ({ id, title })))
   for (const p of [...PLAIN, ...EARS]) expect(SUBJECTS.find((s) => s.screen === p.screen)?.name).toBe(p.name)
 })
-/** Every row there is: the subjects, and Out loud. */
+/** Every row there is: the subjects, Out loud and Handwriting. */
 const ROWS = GROUPS.flatMap((g) => g.of)
-it('lists the twenty-one subjects and Out loud, a line each, and nothing that counts or cheers', () => {
+it('lists the twenty-one subjects Out loud and Handwriting, a line each, and nothing that counts or cheers', () => {
   const html = draw(), text = html.replace(/<[^>]+>/g, ' ')
-  expect([...html.matchAll(/<li>/g)]).toHaveLength(22); expect(SUBJECTS).toHaveLength(21)
+  expect([...html.matchAll(/<li>/g)]).toHaveLength(23); expect(SUBJECTS).toHaveLength(21)
   for (const s of ROWS) { expect(text).toContain(s.name); expect(text).toContain(s.line) }
   expect(text).not.toMatch(/Next:|Started:/)
   expect(text).not.toMatch(/\d|points|streak|level|locked|great/i)
@@ -78,10 +78,10 @@ it('puts each under one of six headings, which name their lists', () => {
     expect([...part.matchAll(/class="jv-subject"[^>]*>(.*?)<\/button>/g)].map((m) => m[1])).toEqual(GROUPS[i].of.map((s) => s.name))
   })
 })
-it('Out loud stands right after Speaking and people, and never says that something’s next', () => {
+it('Out loud and Handwriting stand right after Speaking and people, and never say that something’s next', () => {
   const { of } = GROUPS.find((g) => g.of.some((s) => s.screen === 'aloud'))!, names = of.map((s) => s.name)
-  expect(names[names.indexOf('Speaking and people') + 1]).toBe('Out loud'); expect(ROWS.filter((s) => !SUBJECTS.some((x) => x.screen === s.screen)).map((s) => s.screen)).toEqual(['aloud'])
-  expect(new Set(ROWS.map((s) => s.screen)).size).toBe(ROWS.length); expect(saysNext(store.derived, 'aloud')).toBeNull()
+  const at = names.indexOf('Speaking and people'); expect(names.slice(at + 1, at + 3)).toEqual(['Out loud', 'Handwriting']); expect(ROWS.filter((s) => !SUBJECTS.some((x) => x.screen === s.screen)).map((s) => s.screen)).toEqual(['aloud', 'hand'])
+  expect(new Set(ROWS.map((s) => s.screen)).size).toBe(ROWS.length); expect(saysNext(store.derived, 'aloud')).toBeNull(); expect(saysNext(store.derived, 'hand')).toBeNull()
 })
 it('each button is the subject’s name, with the rest beside it, and what’s described is there', () => {
   const html = draw(), buttons = [...html.matchAll(/<button[^>]*class="jv-subject"[^>]*>(.*?)<\/button>/g)]
@@ -91,7 +91,7 @@ it('each button is the subject’s name, with the rest beside it, and what’s d
 it('left open into the evening, it says lessons are done for today', () => {
   const d = store.derived, was = d.lastEnd
   d.lastEnd = { day: 1, left: 0 }; offered = false
-  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(22) } finally { d.lastEnd = was; offered = true }
+  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(23) } finally { d.lastEnd = was; offered = true }
   expect(draw()).not.toContain('aria-disabled')
 })
 it('says a lesson was started, and moves on once it’s done', async () => {

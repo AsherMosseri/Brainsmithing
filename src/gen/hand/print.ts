@@ -3,7 +3,8 @@
 // written is in curve.ts; what to look at after a change is in docs/hand.md.
 //
 // Each letter is its strokes in the usual order, then how to write it in words.
-// A stroke that starts with "dot" or "cross" is one that may come at any time.
+// A stroke that starts with "dot" or "cross" may come at any time, and a cross may
+// go either way.
 // `or` holds other common ways to make it, which are as right.
 
 export interface Written { strokes: readonly string[]; steps: string; or?: readonly (readonly string[])[] }
@@ -40,16 +41,16 @@ export const PRINT: Readonly<Record<string, Written>> = {
 }
 
 export const PRINT_CAPITALS: Readonly<Record<string, Written>> = {
-  A: { strokes: ['54,200 0,0', '54,200 108,0', '19,70 89,70'], steps: 'From the top line, slant down to the left. From the same point, slant down to the right. Cross it a little below the middle line.', or: [['0,0 54,200 108,0', '19,70 89,70']] },
+  A: { strokes: ['54,200 0,0', '54,200 108,0', 'cross 19,70 89,70'], steps: 'From the top line, slant down to the left. From the same point, slant down to the right. Cross it a little below the middle line.', or: [['0,0 54,200 108,0', 'cross 19,70 89,70']] },
   B: { strokes: ['0,200 0,0', '0,200 44,200:0 82,153:270 44,106:180 2,106:180/0 48,106:0 94,53:270 46,0:180 0,0'], steps: 'Come straight down from the top line. From the top, go around to the middle line, then around again to the base line.' },
   C: { strokes: ['104,160:118 60,200:180 0,100:270 62,0:0 108,36:55'], steps: 'Start just under the top line. Go left and around, and stop just above the base line.' },
   D: { strokes: ['0,200 0,0', '0,200 34,200:0 108,100:270 34,0:180 0,0'], steps: 'Come straight down from the top line. From the top, go all the way around to the bottom.' },
-  E: { strokes: ['0,200 0,0 84,0', '0,200 82,200', '0,104 68,104'], steps: 'Come straight down from the top line, then right along the base line. Add the top, then the middle.', or: [['82,200 0,200 0,0 84,0', '0,104 68,104']] },
-  F: { strokes: ['0,200 0,0', '0,200 82,200', '0,104 66,104'], steps: 'Come straight down from the top line. Add the top, then the middle.', or: [['82,200 0,200 0,0', '0,104 66,104']] },
+  E: { strokes: ['0,200 0,0 84,0', 'cross 0,200 82,200', 'cross 0,104 68,104'], steps: 'Come straight down from the top line, then right along the base line. Add the top, then the middle.', or: [['82,200 0,200 0,0 84,0', 'cross 0,104 68,104']] },
+  F: { strokes: ['0,200 0,0', 'cross 0,200 82,200', 'cross 0,104 66,104'], steps: 'Come straight down from the top line. Add the top, then the middle.', or: [['82,200 0,200 0,0', 'cross 0,104 66,104']] },
   G: { strokes: ['106,162:118 62,200:180 0,100:270 60,0:0 110,46:90 110,88 64,88'], steps: 'Start just under the top line. Go left and around to the base line, up to just under the middle line, and in to the left.', or: [['106,162:118 62,200:180 0,100:270 60,0:0 110,46:90/180 110,88 64,88', '110,88 110,0']] },
-  H: { strokes: ['0,200 0,0', '96,200 96,0', '0,104 96,104'], steps: 'Come straight down from the top line, twice. Join them at the middle line.' },
-  I: { strokes: ['32,200 32,0', '0,200 64,200', '0,0 64,0'], steps: 'Come straight down from the top line. Add the top, then the bottom.', or: [['0,200 0,0']] },
-  J: { strokes: ['62,200 62,52:270 30,0:180 0,40:98'], steps: 'Start at the top line. Come down to the base line, and hook up to the left.', or: [['62,200 62,52:270 30,0:180 0,40:98', '26,200 98,200']] },
+  H: { strokes: ['0,200 0,0', '96,200 96,0', 'cross 0,104 96,104'], steps: 'Come straight down from the top line, twice. Join them at the middle line.' },
+  I: { strokes: ['32,200 32,0', 'cross 0,200 64,200', 'cross 0,0 64,0'], steps: 'Come straight down from the top line. Add the top, then the bottom.', or: [['0,200 0,0']] },
+  J: { strokes: ['62,200 62,52:270 30,0:180 0,40:98'], steps: 'Start at the top line. Come down to the base line, and hook up to the left.', or: [['62,200 62,52:270 30,0:180 0,40:98', 'cross 26,200 98,200']] },
   K: { strokes: ['0,200 0,0', '90,200 2,88 96,0'], steps: 'Come straight down from the top line. Then slant in to the stem from the top line, and slant out to the base line.' },
   L: { strokes: ['0,200 0,0 84,0'], steps: 'Come straight down from the top line, then go right along the base line.' },
   M: { strokes: ['0,200 0,0', '0,200 58,54 116,200 116,0'], steps: 'Come straight down from the top line. From the top, slant down, slant up, and come straight down.', or: [['0,0 0,200 58,54 116,200 116,0']] },
@@ -59,7 +60,7 @@ export const PRINT_CAPITALS: Readonly<Record<string, Written>> = {
   Q: { strokes: ['60,200:180 0,100:270 60,0:0 120,100:90 60,200:180', '74,48 124,-6'], steps: 'Start at the top line. Go left, all the way around, and close it. Add a short slant through the lower right.' },
   R: { strokes: ['0,200 0,0', '0,200 44,200:0 88,151:270 44,102:180 2,102:180/0 36,102 94,0'], steps: 'Come straight down from the top line. From the top, go around to the middle line, then slant down to the base line.' },
   S: { strokes: ['94,160:115 52,200:180 6,151:270 50,103:-16 100,50:270 50,0:180 0,38:115'], steps: 'Start just under the top line. Curve left, back to the right through the middle line, and left again along the base line.' },
-  T: { strokes: ['52,200 52,0', '0,200 104,200'], steps: 'Come straight down from the top line. Cross it at the top.' },
+  T: { strokes: ['52,200 52,0', 'cross 0,200 104,200'], steps: 'Come straight down from the top line. Cross it at the top.' },
   U: { strokes: ['0,200 0,58:270 48,0:0 96,58:90 96,200'], steps: 'Start at the top line. Come down, around along the base line, and back up.' },
   V: { strokes: ['0,200 50,0 100,200'], steps: 'Start at the top line. Slant down to the base line, then slant up.' },
   W: { strokes: ['0,200 38,0 76,180 114,0 152,200'], steps: 'Start at the top line. Slant down, up, down and up.' },
@@ -70,13 +71,13 @@ export const PRINT_CAPITALS: Readonly<Record<string, Written>> = {
 
 export const NUMERALS: Readonly<Record<string, Written>> = {
   0: { strokes: ['46,200:180 0,100:270 46,0:0 92,100:90 46,200:180'], steps: 'Start at the top line. Go left, all the way around, and close it where you began.' },
-  1: { strokes: ['0,200 0,0'], steps: 'Start at the top line and come straight down.', or: [['-30,164 0,200 0,0'], ['-30,164 0,200 0,0', '-32,0 32,0']] },
+  1: { strokes: ['0,200 0,0'], steps: 'Start at the top line and come straight down.', or: [['-30,164 0,200 0,0'], ['-30,164 0,200 0,0', 'cross -32,0 32,0']] },
   2: { strokes: ['4,152:75 46,200:0 86,150:270 0,0:228/0 90,0'], steps: 'Start just under the top line. Go up, around to the right, and slant down to the base line. Then go right.' },
   3: { strokes: ['6,176:50 42,200:0 78,154:270 34,108:180/0 86,55:270 40,0:180 0,30:125'], steps: 'Start just under the top line. Go around to the middle line, then around again to the base line.' },
   4: { strokes: ['22,200 0,72 92,72', '66,200 66,0'], steps: 'Slant down from the top line, then go right. Come straight down from the top line, through it.', or: [['66,200 0,72 92,72', '66,200 66,0'], ['66,0 66,200 0,72 92,72']] },
-  5: { strokes: ['14,200 7,112:267/40 44,128:0 88,65:270 40,0:180 0,28:128', '14,200 82,200'], steps: 'Come down a little way from the top line, then around to the base line. Add the top.', or: [['82,200 14,200 7,112:267/40 44,128:0 88,65:270 40,0:180 0,28:128']] },
+  5: { strokes: ['14,200 7,112:267/40 44,128:0 88,65:270 40,0:180 0,28:128', 'cross 14,200 82,200'], steps: 'Come down a little way from the top line, then around to the base line. Add the top.', or: [['82,200 14,200 7,112:267/40 44,128:0 88,65:270 40,0:180 0,28:128']] },
   6: { strokes: ['70,200:208 0,66:270 44,0:0 88,58:90 46,114:180 2,62:255'], steps: 'Start at the top line. Curve down to the left and around the base line, up to the middle, and close it.' },
   7: { strokes: ['0,200 88,200 28,0'], steps: 'Start at the top line. Go right, then slant down to the base line.', or: [['0,200 88,200 28,0', '26,100 80,100']] },
-  8: { strokes: ['76,183:140 46,200:180 10,155:270 46,107:-28 90,52:270 45,0:180 0,52:90 44,107:28 83,155:90 76,183:140'], steps: 'Start just under the top line. Curve left, right and around the base line. Then go up through the middle, and close it.', or: [['46,200:180 10,155:270 46,107:-28 90,52:270 45,0:180 0,52:90 44,107:28 80,155:90 46,200:180']] },
-  9: { strokes: ['82,172:115 43,200:180 0,144:270 40,88:0 84,150:85 84,194:90/270 84,0'], steps: 'Start just under the top line. Go left and around, and up to close it. Come straight down to the base line.', or: [['84,160:95 43,200:180 0,144:270 40,88:0 84,150:85/265 40,0:225']] },
+  8: { strokes: ['46,200:180 9,155:270 46,106:-28 90,52:270 45,0:180 0,52:90 44,106:28 83,155:90 46,200:180'], steps: 'Start at the top line. Curve left, right and around the base line. Then go up through the middle, and close it.' },
+  9: { strokes: ['82,172:115 43,200:180 0,144:270 40,88:0 84,150:85 84,194:90/270 84,0'], steps: 'Start just under the top line. Go left and around, and up to close it. Come straight down to the base line.', or: [['84,150:95 43,200:180 0,144:270 40,88:0 84,150:85/265 40,0:225']] },
 }

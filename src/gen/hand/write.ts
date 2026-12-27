@@ -34,7 +34,7 @@ function settle(strokes: readonly Stroke[], by: number): Shape {
 }
 
 const PRINTED: Readonly<Record<string, Written>> = { ...PRINT, ...PRINT_CAPITALS, ...NUMERALS }
-const MARKS: Readonly<Record<string, readonly string[]>> = { '.': ['dot 0,3'], ',': ['0,4 -8,-24'], '’': ['0,200 -8,166'] }
+const MARKS: Readonly<Record<string, readonly string[]>> = { '.': ['dot 0,3'], ',': ['0,4 -8,-24'] }
 /** Between two print letters, and between two words of either hand. */
 const GAP = 27, SPACE = 78
 
@@ -44,7 +44,7 @@ export const printed = (ch: string): Shape[] => { const w = PRINTED[ch]; return 
 /** From where one is left to where the next is begun, along the line. */
 const APART: Readonly<Record<Out, Readonly<Record<In, number>>>> = {
   base: { point: 46, hump: 64, oval: 77, loop: 72, eye: 62 },
-  high: { point: 36, hump: 42, oval: 60, loop: 60, eye: 48 },
+  high: { point: 36, hump: 42, oval: 60, loop: 60, eye: 46 },
   tail: { point: 42, hump: 60, oval: 72, loop: 62, eye: 58 },
 }
 /** How a word, or a letter alone, is left: on up toward the letter that isn't there. */
@@ -63,7 +63,7 @@ function joined(word: string): Stroke[] {
     if (cap) {
       from = 0
       const parts = cap.strokes.map(readStroke), last = parts.findLastIndex((p) => p.kind === 'stroke')
-      parts.forEach((p, n) => { if (n === last && cap.out) line.push(...p.at); else (p.kind === 'stroke' ? before : after).push(draw(p.kind, p.at)) })
+      parts.forEach((p, n) => { if (n === last && cap.out) line.push(...p.at); else (p.kind === 'stroke' || !cap.out ? before : after).push(draw(p.kind, p.at)) })
       const end = parts[last].at.at(-1)!
       if (cap.out) pen = { x: end.x, y: end.y, out: cap.out }
       else right = Math.max(...xs([...before, ...after], 90))
@@ -80,6 +80,7 @@ function joined(word: string): Stroke[] {
       const [dip] = knots((LOWER[chars[i - 1]] ?? CAPITALS[chars[i - 1]]).dip!)
       line[line.length - 1] = { ...dip, x: dip.x + from }
       ks[0] = { ...ks[0], y: 81, in: 95, out: 95 }
+      pen = { ...pen, x: dip.x + from }
     }
     from = pen.x + APART[pen.out][l.in] + (l.room ?? 0) - ks[0].x
     for (const k of ks) line.push({ ...k, x: k.x + from })
