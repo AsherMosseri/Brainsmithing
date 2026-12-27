@@ -3,6 +3,8 @@
    found. Colors come from field-notes.css. */
 
 .pg-page { --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
+/* A long word in a title breaks where the text is very large, and the page stays as wide as the screen. */
+.pg .item .prompt, .pg-page .prompt { overflow-wrap: break-word; }
 .pg .item > .lead { margin-top: 12px; }
 .pg-shows { margin-top: 24px; }
 .pg-steps { margin-top: 16px; text-wrap: pretty; }

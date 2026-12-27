@@ -143,7 +143,8 @@ test('a loop that never ends is stopped by itself, or by Stop, and the page goes
   // Typing goes on while it runs.
   await box(page).focus()
   await expect(button(page, 'Stop')).toBeVisible()
-  await expect(page.locator('.pg-told')).toContainText('Stopped after 2 seconds. Is there a loop that never ends?', { timeout: 15_000 })
+  // Nothing was printed, which is said first, and then what ended it, with its line.
+  await expect(page.locator('.pg-told')).toHaveText(['Nothing yet.', /^Line [45]: Stopped after 2 seconds\. Is there a loop that never ends\?$/], { timeout: 15_000 })
   await button(page, /^Run/).click()
   await button(page, 'Stop').click()
   await expect(page.getByRole('heading', { name: 'Stopped' })).toBeVisible()
