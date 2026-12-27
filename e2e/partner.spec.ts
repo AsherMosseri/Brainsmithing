@@ -72,6 +72,8 @@ test('a whole talk by tap: one exchange at a time, the plan said back, and how i
       await expect(page.locator('.pt-far li').first()).toHaveText(`Wren: “${WREN.start}”`)
       await scan(page, 'a talk')
     }
+    // What was opened folds up again with the next exchange.
+    if (w.turns.length === 4) await expect(page.locator('.pt-far')).not.toHaveAttribute('open')
   }
   await page.waitForTimeout(SETTLE)
   await page.getByRole('button', { name: /^See how it stands/ }).click()
@@ -114,6 +116,41 @@ test('a double tap picks one line, not two', async ({ page }) => {
   await expect(page.locator('.pt-you')).toBeVisible()
   await page.getByText('The talk so far').click()
   await expect(page.locator('.pt-far li')).toHaveCount(1)
+})
+
+test('a double tap on the way out goes back to Coach, and opens nothing there', async ({ page }) => {
+  await meet(page, WREN)
+  let w = begin()
+  while (!isOver(w)) w = await pick(page, WREN, w, 0)
+  await page.waitForTimeout(SETTLE)
+  await page.getByRole('button', { name: /^See how it stands/ }).click()
+  await page.waitForTimeout(SETTLE)
+  await page.getByRole('button', { name: /^Back to Coach/ }).dblclick()
+  await page.waitForTimeout(SETTLE)
+  await expect(page.getByRole('heading', { level: 1, name: 'Drive coach' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: 'Talk with a partner' })).toBeFocused()
+})
+
+test('after the match: the day stays with what’s typed, a double tap logs one, and focus follows Delete and Undo', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2030-01-08T16:05:00'))
+  await openCoach(page)
+  const after = page.getByRole('region', { name: 'After the match' })
+  await after.getByLabel('Day of the match').fill('2030-01-05')
+  await after.getByLabel(QUESTIONS[0].ask).fill('Three tips and a park')
+  await after.getByRole('button', { name: 'Practice on a made-up match' }).click()
+  await expect(headingOf(page)).toHaveText(MATCHES[0].title)
+  await page.keyboard.press('Escape')
+  await expect(after.getByLabel('Day of the match')).toHaveValue('2030-01-05')
+  await page.waitForTimeout(SETTLE)
+  await after.getByRole('button', { name: 'Log this match' }).dblclick()
+  await expect(after.getByRole('status')).toHaveText('Logged.')
+  await expect(after.getByText('Answer at least one of these.')).toHaveCount(0)
+  await expect(after.locator('.evidence li')).toHaveCount(1)
+  await expect(after.locator('.evidence li')).toContainText('Jan 5, 2030')
+  await after.getByRole('button', { name: /^Delete the match/ }).click()
+  await expect(after.getByRole('button', { name: 'Undo' })).toBeFocused()
+  await after.getByRole('button', { name: 'Undo' }).click()
+  await expect(after.getByRole('heading', { name: 'After the match' })).toBeFocused()
 })
 
 test('after the match: one answer is enough, it’s there after a reload, and copies into the evidence log', async ({ page }) => {
@@ -178,6 +215,8 @@ test('a made-up match: a pick says what it gives you and can be changed, and not
 test.describe('on the smallest phone', () => {
   test.use({ viewport: { width: 320, height: 568 } })
   test('nothing scrolls sideways, and everything to press is 44 px', async ({ page }) => {
+    // Two whole talks, with a wait before each pick.
+    test.setTimeout(60_000)
     // The longest thing anybody says is in one of these.
     for (const t of [WREN, TALKS[7]]) {
       await meet(page, t)

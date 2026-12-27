@@ -161,6 +161,46 @@ describe('the eight talks', () => {
   })
 })
 
+describe('what a fresh reader caught', () => {
+  const ends = (id: string) => linesOf(TALKS.find((t) => t.id === id)!).flatMap((x) => (x.sets?.end ? [noteOf(x.sets.end)] : []))
+  const breaks = (id: string) => linesOf(TALKS.find((t) => t.id === id)!).flatMap((x) => (x.sets?.broke ? [noteOf(x.sets.broke)] : []))
+  it('whoever’s second to the hive in auto adds what a robot may hold, and isn’t promised a tip', () => {
+    expect(G.controlLimit).toBe(4)
+    const waits = TALKS.flatMap(notesOf).filter((x) => /\bauto\b/i.test(x) && /\b(?:tips?|goes) (?:first|twice)\b|\bgo first\b/.test(x))
+    expect(waits.length).toBeGreaterThan(8)
+    for (const x of waits) expect(x).not.toMatch(/(?:then|after|seconds).*\b(?:tips?|tipping)\b/)
+    for (const x of TALKS.flatMap((t) => [...wordsOf(t), ...notesOf(t)])) expect(x).not.toMatch(/then tip ours/)
+    expect(TALKS.flatMap(notesOf).filter((x) => /\badds? (?:its|our|your) four\b/.test(x)).length).toBeGreaterThan(8)
+  })
+  it('two robots that both park have a side each, where the talk is about room', () => {
+    for (const id of ['wren', 'blair', 'theo']) {
+      expect(ends(id).some((x) => /\b(?:left|right|off to one side)\b/.test(x)), id).toBe(true)
+      for (const x of ends(id)) if (/\bcomes in after\b|\bparks first\b/.test(x)) expect(x).toMatch(/\b(?:left|right|off to one side)\b/)
+    }
+  })
+  it('a robot that’s broken down doesn’t go park, and one that can’t launch still has a job the config pays for', () => {
+    for (const t of TALKS) for (const x of breaks(t.id)) expect(x).not.toMatch(/both robots/)
+    expect(G.points.garden).toBeGreaterThan(0)
+    expect(linesOf(TALKS.find((t) => t.id === 'theo')!).some((x) => x.sets?.mid && /garden/.test(noteOf(x.sets.mid)))).toBe(true)
+  })
+  it('the tips Jett’s partner is counting on are the config’s', () => {
+    expect(G.rp.pollinator1).toBe(4)
+    expect(TALKS.find((t) => t.id === 'jett')!.beats.open.some((x) => /four between us for the ranking point/.test(x.say))).toBe(true)
+  })
+  it('asking isn’t always the good pick, nor saying the weak one, and “fine”, “sure” and “I guess” don’t mark it', () => {
+    for (const t of TALKS) {
+      const lines = beatsOf(t).filter(([at]) => at !== 'close').flatMap(([, x]) => x), asks = (x: Line) => x.say.endsWith('?')
+      expect(lines.filter((x) => !x.sets && asks(x)).length, `${t.id}, clumsy questions`).toBeGreaterThan(2)
+      expect(lines.filter((x) => x.sets && !asks(x)).length, `${t.id}, good statements`).toBeGreaterThan(2)
+      expect(lines.filter((x) => !x.sets && /\b(?:fine|sure|I guess)\b/i.test(x.say)).length, t.id).toBeLessThanOrEqual(1)
+    }
+  })
+  it('nobody asks about your auto as if they’d heard it, and saying it back ends on what was agreed', () => {
+    for (const t of TALKS) expect(t.gaps.auto[0], t.id).not.toMatch(/\b(?:we|you) both\b/)
+    for (const x of TALKS.flatMap(notesOf)) expect(x).not.toMatch(/and so do we|and we park, too/)
+  })
+})
+
 describe('the game in them', () => {
   it('what they lean on is what the config and the checklist say', () => {
     // "At the whistle", "auto", "park", and pressing stop in auto.
