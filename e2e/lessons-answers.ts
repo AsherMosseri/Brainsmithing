@@ -5,6 +5,7 @@ import { CHEMISTRY } from '../src/gen/chemistry/index.ts'
 import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { EARTH_SPACE } from '../src/gen/earth/index.ts'
 import { ENGINEERING } from '../src/gen/engineering/index.ts'
+import { EXAM } from '../src/gen/exam/index.ts'
 import { GEOGRAPHY } from '../src/gen/geography/index.ts'
 import { HISTORY } from '../src/gen/history/index.ts'
 import { ITALIAN } from '../src/gen/italian/index.ts'
@@ -47,6 +48,7 @@ export const WORLD = [
 /** `drawn` has a long word in two columns, lines of math, the widest tables of three, and texts to read. */
 export const LANGS = [
   { screen: 'sat', name: 'SAT', bank: SAT, drawn: ['The word that fits', 'The number that backs the claim', 'Let the units steer'] },
+  { screen: 'sources', name: 'Sources and short answers', bank: EXAM, drawn: ['Before you read a number', 'Saying what a graph does', 'The sentence that joins them'] },
   { screen: 'italian', name: 'Italian', bank: ITALIAN, drawn: ['Il, lo, la', 'Gn and gli', 'Hello, please, thanks'] },
   { screen: 'spanish-reading', name: 'Spanish reading', bank: LECTURA, drawn: ['Signs that tell you what to do', 'Numbers, times and prices', 'A longer text, start to end'] },
 ] as const satisfies readonly { screen: string; name: string; bank: Bank; drawn: readonly string[] }[]

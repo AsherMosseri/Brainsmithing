@@ -1,0 +1,31 @@
+/* The longer questions in parts (src/ui/exam). What's shared with the lesson
+   pages is in lessons.css and plain.css. Colors come from field-notes.css. */
+
+.ex .prompt, .ex .page-title { overflow-wrap: break-word; }
+.ex > .lead { max-width: 36em; }
+.ex-source { margin-top: 12px; }
+.ex-source h2, .ex-part h2 { font-size: 1.12rem; font-weight: 600; outline: none; scroll-margin-top: 12px; }
+.ex-from { margin-top: 10px; }
+.ex-part { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+.ex-part h3 { margin-top: 16px; color: var(--mute); font-size: .95rem; font-weight: 600; }
+.ex-ask, .ex-earns { max-width: 34em; margin-top: 4px; font-family: var(--font-read); font-size: 1.12rem; line-height: 1.5; text-wrap: pretty; overflow-wrap: break-word; }
+.ex-part > .own-text { margin-top: 4px; }
+/* 16px or more, so a phone doesn't zoom in on it. */
+.ex-box { display: block; width: 100%; max-width: 38em; min-height: 74px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--mute); border-radius: 8px; background: var(--surface); font-family: var(--font-read); font-size: max(17px, 1.08rem); line-height: 1.5; resize: none; overflow: hidden; scroll-margin: 80px 0 120px; }
+.ex-near li { padding: 8px 0; }
+.ex-near q { font-size: 1.02rem; }
+.ex-choice { flex-wrap: wrap; margin-top: 14px; }
+.ex-choice button { min-height: 48px; padding: 6px 18px; font-size: 1.05rem; }
+.ex-again { margin-top: 12px; }
+.ex-mark { margin-top: 14px; }
+.ex-count { margin-top: 28px; font-family: var(--font-read); font-size: 1.35rem; font-weight: 500; }
+.ex-told { margin-top: 12px; max-width: 34em; }
+.ex-kept { margin-top: 28px; }
+/* With room for both, the source stays beside the parts. A tall one scrolls in its own column. */
+@media (min-width: 900px) {
+  .session.ex { display: flex; max-width: 1080px; }
+  .ex-cols { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+  .ex-source { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .ex-parts > .ex-part:first-child { margin-top: 0; padding-top: 12px; border-top: 0; }
+  .ex-up { display: none; }
+}

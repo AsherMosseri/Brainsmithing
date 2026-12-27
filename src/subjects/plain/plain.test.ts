@@ -15,6 +15,7 @@ import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
 import { EARTH_SPACE } from '../../gen/earth/index.ts'
 import { ENGINEERING } from '../../gen/engineering/index.ts'
+import { EXAM } from '../../gen/exam/index.ts'
 import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
 import { ITALIAN } from '../../gen/italian/index.ts'
@@ -44,7 +45,7 @@ import { ENOUGH, sureLines, sureness } from './sure.ts'
 let sch: Schedulers
 beforeAll(async () => { sch = await createSchedulers() })
 const DAY = 86_400_000, T0 = new Date(2027, 0, 11, 17).getTime(), TOOK: Took = { ms: 20_000, vis: true, inp: 'pad' }
-const PAGES = { money: plainPage('money', MONEY), thinking: plainPage('thinking', THINKING), computers: plainPage('computers', COMPUTERS), biology: plainPage('biology', BIOLOGY), chemistry: plainPage('chemistry', CHEMISTRY), physics: plainPage('physics', PHYSICS), business: plainPage('business', BUSINESS), skills: plainPage('skills', SKILLS), speaking: plainPage('speaking', SPEAKING), geography: plainPage('geography', GEOGRAPHY), history: plainPage('history', HISTORY), engineering: plainPage('engineering', ENGINEERING), sat: plainPage('sat', SAT), italian: plainPage('italian', ITALIAN), 'spanish-reading': plainPage('spanish-reading', LECTURA), maps: plainPage('maps', MAPS), earth: plainPage('earth', EARTH_SPACE) }
+const PAGES = { money: plainPage('money', MONEY), thinking: plainPage('thinking', THINKING), computers: plainPage('computers', COMPUTERS), biology: plainPage('biology', BIOLOGY), chemistry: plainPage('chemistry', CHEMISTRY), physics: plainPage('physics', PHYSICS), business: plainPage('business', BUSINESS), skills: plainPage('skills', SKILLS), speaking: plainPage('speaking', SPEAKING), geography: plainPage('geography', GEOGRAPHY), history: plainPage('history', HISTORY), engineering: plainPage('engineering', ENGINEERING), sat: plainPage('sat', SAT), sources: plainPage('sources', EXAM), italian: plainPage('italian', ITALIAN), 'spanish-reading': plainPage('spanish-reading', LECTURA), maps: plainPage('maps', MAPS), earth: plainPage('earth', EARTH_SPACE) }
 const EVERY = Object.values(PAGES)
 
 /** Plainly wrong, in the shape of the question. */

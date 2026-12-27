@@ -6,6 +6,8 @@ import { CHEMISTRY } from '../src/gen/chemistry/index.ts'
 import { COMPUTERS } from '../src/gen/computers/index.ts'
 import { EARTH_SPACE } from '../src/gen/earth/index.ts'
 import { ENGINEERING } from '../src/gen/engineering/index.ts'
+import { EXAM } from '../src/gen/exam/index.ts'
+import { PART_TASKS } from '../src/gen/exam/tasks/index.ts'
 import { GEOGRAPHY } from '../src/gen/geography/index.ts'
 import { HISTORY } from '../src/gen/history/index.ts'
 import { ITALIAN } from '../src/gen/italian/index.ts'
@@ -21,7 +23,7 @@ import { THINKING } from '../src/gen/thinking/index.ts'
 interface Facts { read: string; facts: Record<string, { says: string; pages: string[] }> }
 const factsOf = (name: string) => JSON.parse(readFileSync(new URL(`../data/lessons/${name}.json`, import.meta.url), 'utf8')) as Facts
 
-describe.each([['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS], ['biology', BIOLOGY], ['chemistry', CHEMISTRY], ['physics', PHYSICS], ['business', BUSINESS], ['skills', SKILLS], ['speaking', SPEAKING], ['geography', GEOGRAPHY], ['history', HISTORY], ['engineering', ENGINEERING], ['sat', SAT], ['italian', ITALIAN], ['lectura', LECTURA], ['maps', MAPS], ['earth', EARTH_SPACE]] as const)('%s', (name, bank) => {
+describe.each([['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS], ['biology', BIOLOGY], ['chemistry', CHEMISTRY], ['physics', PHYSICS], ['business', BUSINESS], ['skills', SKILLS], ['speaking', SPEAKING], ['geography', GEOGRAPHY], ['history', HISTORY], ['engineering', ENGINEERING], ['sat', SAT], ['exam', EXAM], ['italian', ITALIAN], ['lectura', LECTURA], ['maps', MAPS], ['earth', EARTH_SPACE]] as const)('%s', (name, bank) => {
   const { read, facts } = factsOf(name)
   it('has a source for every fact a lesson or a question names, and none that nothing names', () => {
     const named = new Set<string>()
@@ -33,6 +35,8 @@ describe.each([['money', MONEY], ['thinking', THINKING], ['computers', COMPUTERS
         for (const f of cites) { named.add(f); if (f !== 'own') expect(s.facts, `${s.id}/${q}: ${f}`).toContain(f) }
       }
     }
+    // Its longer questions in parts name facts of their own.
+    if (name === 'exam') for (const t of PART_TASKS) for (const f of t.facts) named.add(f)
     named.delete('own')
     expect(Object.keys(facts).sort()).toEqual([...named].sort())
   })

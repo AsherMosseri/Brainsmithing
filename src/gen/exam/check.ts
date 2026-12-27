@@ -48,7 +48,7 @@ export const CHECK_EXAM: Checkers = {
   'src.sides/compares': (q) => {
     const [, a, b] = q.rows[0], rows = q.rows.slice(1).map((r) => r.slice(1))
     // Both towns, both numbers of one row, and the word for more or less that those numbers bear out.
-    return q.options.filter((o) => o.includes(a) && o.includes(b) && (o.match(/people/g) ? 1 : 0) + (/inches|rain/.test(o) ? 1 : 0) === 1 && rows.some((r) => r.every((x) => (o.match(/\d+(?:,\d{3})?/g) ?? []).includes(x))))
+    return q.options.filter((o) => o.includes(a) && o.includes(b) && (o.match(/people/g) ? 1 : 0) + (/inches|rain/.test(o) ? 1 : 0) === 1 && rows.some((r) => r.every((x) => [...o.matchAll(/\d+(?:,\d{3})?/g)].some(([n]) => n === x))))
   },
 
   'src.heads/in-thousands': (q) => { const [, town, year] = said(q, /people did (\w+) have in (\d+)/); return add(1000, cell(q, town, year)) },
@@ -63,7 +63,7 @@ export const CHECK_EXAM: Checkers = {
     const v = new Map(q.rows.map((r) => [r[0], N(r[1])]))
     return q.options.filter((o) => {
       if (/because|far away/.test(o)) return false
-      const years = o.match(/\b20\d\d\b/g) ?? []; if (years.some((y) => !v.has(y))) return false
+      const years: string[] = o.match(/\b20\d\d\b/g) ?? []; if (years.some((y) => !v.has(y))) return false
       const m = /More people came in (\d+) than in (\d+)/.exec(o); if (m) return v.get(m[1])! > v.get(m[2])!
       const top = /, (\d+) had the most/.exec(o); if (top) return [...v.values()].every((x) => x <= v.get(top[1])!)
       const by = /(rose|fell) by (\d+)/.exec(o)!; return (v.get('2020')! - v.get('2000')!) * (by[1] === 'rose' ? 1 : -1) === Number(by[2])

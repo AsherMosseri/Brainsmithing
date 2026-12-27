@@ -11,6 +11,7 @@ import { ORECCHIO } from '../gen/listening/it/index.ts'
 import { MAPS } from '../gen/maps/index.ts'
 import { MONEY } from '../gen/money/index.ts'
 import { PHYSICS } from '../gen/physics/index.ts'
+import { EXAM } from '../gen/exam/index.ts'
 import { SAT } from '../gen/sat/index.ts'
 import { paragraphs, sentences } from './format.ts'
 
@@ -32,7 +33,7 @@ it('splits every math idea into lines short enough to read at a glance', async (
 
 it('keeps a paragraph to a few lines, with every sentence whole and in order', () => {
   expect(sentences('Read the U.S. Constitution. Ask Dr. Lee. “It fell.” Why? (See 2.) Then go.')).toEqual(['Read the U.S. Constitution.', 'Ask Dr. Lee.', '“It fell.”', 'Why?', '(See 2.)', 'Then go.'])
-  for (const s of [MONEY, HISTORY, PHYSICS, ENGINEERING, SAT, ITALIAN, LECTURA, MAPS, EARTH_SPACE, OIDO, ORECCHIO].flatMap((b): { id: string; idea: string }[] => b.units.flatMap((u): { id: string; idea: string }[] => [...u.skills]))) {
+  for (const s of [MONEY, HISTORY, PHYSICS, ENGINEERING, SAT, EXAM, ITALIAN, LECTURA, MAPS, EARTH_SPACE, OIDO, ORECCHIO].flatMap((b): { id: string; idea: string }[] => b.units.flatMap((u): { id: string; idea: string }[] => [...u.skills]))) {
     const ps = paragraphs(s.idea)
     expect(ps.join(' '), s.id).toBe(s.idea)
     for (const p of ps) expect(p.split(' ').length, `${s.id}: ${p}`).toBeLessThanOrEqual(36)

@@ -14,6 +14,7 @@ import { CHEMISTRY } from '../../gen/chemistry/index.ts'
 import { COMPUTERS } from '../../gen/computers/index.ts'
 import { EARTH_SPACE } from '../../gen/earth/index.ts'
 import { ENGINEERING } from '../../gen/engineering/index.ts'
+import { EXAM } from '../../gen/exam/index.ts'
 import { GEOGRAPHY } from '../../gen/geography/index.ts'
 import { HISTORY } from '../../gen/history/index.ts'
 import { ITALIAN } from '../../gen/italian/index.ts'
@@ -53,16 +54,16 @@ vi.mock('../../games/catalog.ts', async (load) => ({ ...await load<typeof import
 const draw = () => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'lessons', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}><LessonsList /></Ctx.Provider>)
 
 it('names every lesson as its subject does, in the same order', () => {
-  const real = { java: JAVA, spanish: SPANISH, money: MONEY.skills, thinking: THINKING.skills, computers: COMPUTERS.skills, biology: BIOLOGY.skills, chemistry: CHEMISTRY.skills, physics: PHYSICS.skills, business: BUSINESS.skills, skills: EVERYDAY.skills, speaking: SPEAKING.skills, geography: GEOGRAPHY.skills, history: HISTORY.skills, engineering: ENGINEERING.skills, sat: SAT.skills, italian: ITALIAN.skills, 'spanish-reading': LECTURA.skills, 'spanish-by-ear': OIDO.skills, 'italian-by-ear': ORECCHIO.skills, maps: MAPS.skills, earth: EARTH_SPACE.skills }
+  const real = { java: JAVA, spanish: SPANISH, money: MONEY.skills, thinking: THINKING.skills, computers: COMPUTERS.skills, biology: BIOLOGY.skills, chemistry: CHEMISTRY.skills, physics: PHYSICS.skills, business: BUSINESS.skills, skills: EVERYDAY.skills, speaking: SPEAKING.skills, geography: GEOGRAPHY.skills, history: HISTORY.skills, engineering: ENGINEERING.skills, sat: SAT.skills, sources: EXAM.skills, italian: ITALIAN.skills, 'spanish-reading': LECTURA.skills, 'spanish-by-ear': OIDO.skills, 'italian-by-ear': ORECCHIO.skills, maps: MAPS.skills, earth: EARTH_SPACE.skills }
   expect(Object.keys(TITLES).sort()).toEqual(Object.keys(real).sort())
   for (const k of Object.keys(real) as (keyof typeof real)[]) expect(TITLES[k], k).toEqual(real[k].map(({ id, title }) => ({ id, title })))
   for (const p of [...PLAIN, ...EARS]) expect(SUBJECTS.find((s) => s.screen === p.screen)?.name).toBe(p.name)
 })
 /** Every row there is: the subjects, Small programs, Out loud and Handwriting. */
 const ROWS = GROUPS.flatMap((g) => g.of)
-it('lists the twenty-one subjects, Small programs, Out loud and Handwriting, a line each, and nothing that counts or cheers', () => {
+it('lists the twenty-two subjects, Small programs, Out loud and Handwriting, a line each, and nothing that counts or cheers', () => {
   const html = draw(), text = html.replace(/<[^>]+>/g, ' ')
-  expect([...html.matchAll(/<li>/g)]).toHaveLength(24); expect(SUBJECTS).toHaveLength(21)
+  expect([...html.matchAll(/<li>/g)]).toHaveLength(25); expect(SUBJECTS).toHaveLength(22)
   for (const s of ROWS) { expect(text).toContain(s.name); expect(text).toContain(s.line) }
   expect(text).not.toMatch(/Next:|Started:/)
   expect(text).not.toMatch(/\d|points|streak|level|locked|great/i)
@@ -95,7 +96,7 @@ it('each button is the subject’s name, with the rest beside it, and what’s d
 it('left open into the evening, it says lessons are done for today', () => {
   const d = store.derived, was = d.lastEnd
   d.lastEnd = { day: 1, left: 0 }; offered = false
-  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(24) } finally { d.lastEnd = was; offered = true }
+  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(25) } finally { d.lastEnd = was; offered = true }
   expect(draw()).not.toContain('aria-disabled')
 })
 it('says a lesson was started, and moves on once it’s done', async () => {
