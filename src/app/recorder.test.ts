@@ -2,7 +2,7 @@
 // out of sight, loses the microphone, runs too long, or is left in the middle.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EVERY_MS, LONGEST_MS, loudness, Recorder, SETTLE_MS, troubleOf, typeFor, type Gear, type Take } from './recorder.ts'
+import { BEGINS_MS, EVERY_MS, LONGEST_MS, loudness, Recorder, SETTLE_MS, troubleOf, typeFor, type Gear, type Take } from './recorder.ts'
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'] }) })
 afterEach(() => { vi.useRealTimers() })
@@ -28,7 +28,9 @@ class FakeMediaRecorder {
   gives = 'some sound'
   prompt = true
   stops = 0
-  start() { this.state = 'recording' }
+  /** Whether it says that it has begun as soon as it's told to. */
+  quick = true
+  start() { this.state = 'recording'; if (this.quick) this.onstart?.() }
   stop() { if (this.state === 'inactive') throw err('InvalidStateError'); this.stops++; this.state = 'inactive'; if (this.prompt) queueMicrotask(() => this.handOver()) }
   handOver() { this.ondataavailable?.({ data: new Blob([this.gives]) }); this.onstop?.() }
 }
@@ -90,13 +92,35 @@ describe('a take', () => {
     expect(x.takes.map((t) => t.ms)).toEqual([2000, 3000])
     clean(x)
   })
-  it('counts from when the browser says it began', async () => {
-    const x = await begun()
+  /** A browser that takes its time to begin. */
+  const slow = async () => { const x = browser(); x.b.make = (r) => { r.quick = false }; x.rec.press(); await settle(); expect(x.rec.state.at).toBe('asking'); return x }
+  it('says it’s recording once the browser has begun, and counts from there', async () => {
+    const x = await slow()
     vi.advanceTimersByTime(400)
-    x.b.recorders[0].onstart!()
+    x.rec.press()
+    expect(x.b.recorders[0].stops).toBe(0)
+    x.b.recorders[0].onstart!(); await settle()
+    expect(x.rec.state.at).toBe('recording')
     vi.advanceTimersByTime(5000)
     x.rec.press(); await settle()
     expect(x.takes[0].ms).toBe(5000)
+    clean(x)
+  })
+  it('a browser that never says it has begun is taken at its word that it’s recording', async () => {
+    const x = await slow()
+    vi.advanceTimersByTime(BEGINS_MS); await settle()
+    expect(x.rec.state.at).toBe('recording')
+    vi.advanceTimersByTime(SETTLE_MS); x.rec.press(); await settle()
+    expect(x.takes).toHaveLength(1)
+    clean(x)
+  })
+  it('left, out of sight, or without its microphone before it has begun: nothing is kept, and all is put back', async () => {
+    const left = await slow(); left.rec.leave(); await settle()
+    expect(left.rec.state.at).toBe('idle'); expect(left.takes).toEqual([]); clean(left)
+    const hidden = await slow(); hidden.b.hide(); hidden.b.recorders[0].onstart!(); await settle()
+    expect(hidden.rec.state.at).toBe('idle'); expect(hidden.takes).toEqual([]); clean(hidden)
+    const cut = await slow(); cut.b.recorders[0].gives = ''; cut.b.recorders[0].stop(); await settle()
+    expect(cut.rec.state).toEqual({ at: 'trouble', what: 'empty' }); clean(cut)
   })
   it('two presses: the second while it’s asking does nothing, and a double tap doesn’t end what it began', async () => {
     const x = browser()
