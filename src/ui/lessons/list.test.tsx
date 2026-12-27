@@ -95,7 +95,7 @@ it('each button is the subject’s name, with the rest beside it, and what’s d
 it('left open into the evening, it says lessons are done for today', () => {
   const d = store.derived, was = d.lastEnd
   d.lastEnd = { day: 1, left: 0 }; offered = false
-  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(23) } finally { d.lastEnd = was; offered = true }
+  try { const html = draw(); expect(html).toContain('lessons are done for today'); expect(html.match(/aria-disabled="true"/g)).toHaveLength(24) } finally { d.lastEnd = was; offered = true }
   expect(draw()).not.toContain('aria-disabled')
 })
 it('says a lesson was started, and moves on once it’s done', async () => {
