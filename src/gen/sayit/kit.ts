@@ -26,6 +26,8 @@ export interface Turn {
   hint: readonly string[]
   /** Ways to say it, the plainest first. */
   models: readonly [Model, ...Model[]]
+  /** What they say back, before anything else happens. Only where the errand needs it to make sense. */
+  reply?: Line
 }
 export interface Item {
   /** "sayit.es.back.vivo". It's in the log once it's been said, so it never changes. */
@@ -54,9 +56,10 @@ function lineOf(src: string): Model {
  * `@ es.g.ordering Ordering food` starts the lines of a lesson.
  * `[key]` starts an item: with a line to say back, with a question, or with a goal's name and where you are.
  * `a` is a way to say it, `>` what the other person says, `?` what to get said, and after bars the words to use.
+ * With two `>` in a row, the first answers the turn before it.
  */
 export function read(lang: Lang, kind: Kind, src: string): Item[] {
-  type Draft = { them: Line | null; ask: string; hint: string[]; models: Model[] }
+  type Draft = { them: Line | null; ask: string; hint: string[]; models: Model[]; reply?: Line }
   const out: (Omit<Item, 'turns'> & { turns: Draft[] })[] = []
   let lesson = '', from = '', them: Line | null = null
   const turn = (t: Partial<Draft>) => { out.at(-1)!.turns.push({ them: null, ask: '', hint: [], models: [], ...t }) }
@@ -68,7 +71,7 @@ export function read(lang: Lang, kind: Kind, src: string): Item[] {
       out.push({ id: `${prefixOf(lang)}${kind}.${key[1]}`, kind, lesson, from, title, scene, turns: [] })
       if (kind === 'back') turn({ models: [lineOf(key[2])] })
       if (kind === 'answer') turn({ them: lineOf(key[2]) })
-    } else if (l.startsWith('> ')) them = lineOf(rest)
+    } else if (l.startsWith('> ')) { if (them) out.at(-1)!.turns.at(-1)!.reply = them; them = lineOf(rest) }
     else if (l.startsWith('? ')) { const [ask, ...hint] = cells(rest); turn({ them, ask, hint }); them = null }
     else if (l.startsWith('a ')) out.at(-1)!.turns.at(-1)!.models.push(lineOf(rest))
     else throw new Error(`What's this line? ${l}`)
@@ -80,6 +83,13 @@ export function bankOf(lang: Lang, src: Readonly<Record<Kind, string>>): Bank {
   return { lang, items: KINDS.flatMap((k) => of[k]), of }
 }
 /** Everything a voice says in it, in order. */
-export const linesOf = (x: Item): Line[] => x.turns.flatMap((t) => [...(t.them ? [t.them] : []), ...t.models])
+export const linesOf = (x: Item): Line[] => x.turns.flatMap((t) => [...(t.them ? [t.them] : []), ...t.models, ...(t.reply ? [t.reply] : [])])
 /** The longest thing to say in it, in words. */
 export const lengthOf = (x: Item): number => Math.max(...x.turns.map((t) => t.models[0].say.split(/\s+/).length))
+/** Whether a note writes a word out by its beats, “peh-LEE-koo-lah,” with the strong one in capitals. */
+export const hasCapitals = (m: Model): boolean => /“[^”]*\p{Lu}{2}[^”]*”/u.test(m.note?.text ?? '')
+/** The first turn in these that shows one, which is where the capitals are explained: [which item, which turn], or null. */
+export function firstCapitals(items: readonly Item[]): readonly [number, number] | null {
+  for (const [i, x] of items.entries()) { const t = x.turns.findIndex((y) => y.models.some(hasCapitals)); if (t >= 0) return [i, t] }
+  return null
+}

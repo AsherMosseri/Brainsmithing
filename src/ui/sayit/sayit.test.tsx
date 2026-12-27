@@ -4,7 +4,7 @@
 
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactElement, ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Booted } from '../../app/boot.ts'
@@ -13,7 +13,7 @@ import { createSchedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import { DILO } from '../../gen/sayit/es.ts'
 import { DICO } from '../../gen/sayit/it.ts'
-import { KINDS, type Bank, type Item } from '../../gen/sayit/kit.ts'
+import { hasCapitals, KINDS, type Bank, type Item } from '../../gen/sayit/kit.ts'
 import { GRAPH } from '../../subjects/graph.ts'
 import { openLocal } from '../../sync/local.ts'
 import { EventStore } from '../../sync/store.ts'
@@ -23,21 +23,26 @@ import ItalianPage from '../italian/Italian.tsx'
 import SpanishPage from '../spanish/Spanish.tsx'
 import SayItalian from './Italian.tsx'
 import { End, Page } from './Page.tsx'
-import { LookView, SayView } from './Say.tsx'
+import { LookView, SayView, Sitting } from './Say.tsx'
 import { SayItSitting, type Look } from './sitting.ts'
 import SaySpanish from './Spanish.tsx'
-import { JUDGE, NAMES, NO_SOUND, PRIVATE } from './words.ts'
+import { CAPITALS, JUDGE, NAMES, NO_SOUND, PRIVATE } from './words.ts'
 
-vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read() }))
+/** What the screens ask React to do after drawing. Nothing does it here, unless a test runs one itself. */
+const effects: { fn: () => unknown; deps?: readonly unknown[]; layout: boolean }[] = []
+vi.mock('react', async (load) => ({
+  ...await load<typeof import('react')>(), useSyncExternalStore: <T,>(_: unknown, read: () => T) => read(),
+  useEffect: (fn: () => unknown, deps?: readonly unknown[]) => { effects.push({ fn, deps, layout: false }) }, useLayoutEffect: (fn: () => unknown, deps?: readonly unknown[]) => { effects.push({ fn, deps, layout: true }) },
+}))
 let offered = true
 vi.mock('../../games/catalog.ts', async (load) => ({ ...await load<typeof import('../../games/catalog.ts')>(), gamesOffered: () => offered }))
 
 let store: EventStore
 beforeAll(async () => {
-  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) }); vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) }); vi.stubGlobal('matchMedia', () => ({ matches: false })); vi.stubGlobal('navigator', { vendor: '' })
   store = await EventStore.open({ local: await openLocal('a', new IDBFactory()), sch: await createSchedulers(), graph: GRAPH, random: rng('ui').next })
 })
-beforeEach(() => { offered = true })
+beforeEach(() => { offered = true; effects.length = 0 })
 const nothing = () => undefined
 const draw = (what: ReactNode) => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store } as unknown as Booted, router: { current: () => 'say-spanish', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}>{what}</Ctx.Provider>)
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').replace(/ ([.,?!…])/g, '$1')
@@ -61,7 +66,7 @@ const VOICE = { there: true, failed: false, play: nothing }
 type SayProps = Parameters<typeof SayView>[0]
 type LookProps = Parameters<typeof LookView>[0]
 const say = (b: Bank, item: Item, look: Partial<Look> = {}, x: Partial<SayProps> = {}) => draw(<SayView lang={b.lang} item={item} now={item.turns[look.turn ?? 0]} look={{ ...LOOK, ...look }} of={6} voice={VOICE} state={IDLE} able ms={0} homeScreen={false} onOut={nothing} onHeard={nothing} onShow={nothing} onTalk={nothing} onPress={nothing} onSaid={nothing} {...x} />)
-const after = (b: Bank, item: Item, look: Partial<Look> = {}, x: Partial<LookProps> = {}) => draw(<LookView lang={b.lang} item={item} now={item.turns[look.turn ?? 0]} look={{ ...LOOK, stage: 'look', take: take(), ...look }} of={6} voice={VOICE} last={(look.turn ?? 0) === item.turns.length - 1} onOut={nothing} onHush={nothing} onAgain={nothing} onNext={nothing} onRate={nothing} {...x} />)
+const after = (b: Bank, item: Item, look: Partial<Look> = {}, x: Partial<LookProps> = {}) => draw(<LookView lang={b.lang} item={item} now={item.turns[look.turn ?? 0]} look={{ ...LOOK, stage: 'look', take: take(), ...look }} of={6} voice={VOICE} last={(look.turn ?? 0) === item.turns.length - 1} capitals={false} onOut={nothing} onHush={nothing} onAgain={nothing} onNext={nothing} onRate={nothing} {...x} />)
 const every = [DILO, DICO].flatMap((b) => b.items.flatMap((x) => x.turns.map((now, turn) => ({ b, x, now, turn }))))
 const [line] = DILO.of.back, [question] = DILO.of.answer, goal = DILO.of.goal.find((x) => x.turns[0].them === null)!
 
@@ -98,6 +103,20 @@ describe('before it’s said', () => {
     const html = say(DILO, line, { heard: true }, { voice: { ...VOICE, failed: true } })
     expect(spoken(html)).toEqual([NO_SOUND]); expect(plain(html)).toContain(line.turns[0].models[0].say); expect(button(html, 'Hear it again')).toBeDefined()
   })
+  it('the place where that’s said is there from the start, and empty, before and after', () => {
+    for (const draw of [say, after]) {
+      expect(draw(DILO, line).match(/<p role="status" class="visually-hidden"><\/p>/g), draw.name).not.toBeNull(); expect(plain(draw(DILO, line))).not.toContain(NO_SOUND)
+      expect(draw(DILO, line, {}, { voice: { ...VOICE, failed: true } })).toContain(`<p role="status" class="hr-note">${NO_SOUND}</p>`)
+      const places = (html: string) => [...html.matchAll(/role="status"/g)].length
+      expect(places(draw(DILO, line))).toBe(places(draw(DILO, line, {}, { voice: { ...VOICE, failed: true } })))
+    }
+  })
+  it('a voice that failed gets another try on the next line, and not only on the next page', () => {
+    draw(<Sitting lang="es" items={DILO.of.goal.slice(0, 2)} there onRate={nothing} onTalk={nothing} onOut={nothing} onOver={nothing} />)
+    // It runs as the item or the turn changes, and not when it goes from saying to looking.
+    const clears = effects.filter((x) => !x.layout && x.deps?.length === 3 && x.deps[0] === 0 && x.deps[1] === 0 && typeof x.deps[2] === 'function')
+    expect(clears).toHaveLength(1); expect(clears[0].fn()).toBe(clears[0].deps![2])
+  })
   it.each(['refused', 'missing', 'busy', 'empty'] as Trouble[])('no microphone (%s): it says so, and goes on without', (what) => {
     const html = say(DILO, line, {}, { state: { at: 'trouble', what } })
     expect(spoken(html)).toEqual([troubleSays(what, false)]); expect(button(html, 'I’ve said it, no recording')).toBeDefined()
@@ -119,6 +138,19 @@ describe('after it', () => {
       for (const r of ['Got it', 'Close', 'Missed']) expect(Boolean(button(html, r)), x.id).toBe(last)
       expect(Boolean(button(html, 'Go on'))).toBe(!last); expect(own(html)).not.toMatch(CALM)
     }
+  })
+  it('says what the capitals are where they’re first seen, and nowhere else', () => {
+    const drawn = DILO.of.back.find((x) => hasCapitals(x.turns[0].models[0]))!, spelled = DILO.of.back.find((x) => !hasCapitals(x.turns[0].models[0]))!
+    expect(plain(after(DILO, drawn, {}, { capitals: true })).split(CAPITALS)).toHaveLength(2); expect(plain(after(DILO, drawn))).not.toContain(CAPITALS); expect(plain(after(DILO, spelled, {}, { capitals: true }))).not.toContain(CAPITALS)
+  })
+  it('has what they say back, where an errand needs it, only once your turn is over', () => {
+    const with_ = every.filter(({ now }) => now.reply)
+    expect(with_.length).toBeGreaterThan(0)
+    for (const { b, x, now, turn } of with_) {
+      const html = after(b, x, { turn }); sound(html, x.id); expect(plain(html)).toContain('Then they say'); expect(button(html, `Hear it : ${now.reply!.say}`)).toBeDefined()
+      expect(plain(say(b, x, { turn, heard: true, words: true, hint: true }))).not.toContain(now.reply!.say)
+    }
+    expect(plain(after(DILO, line))).not.toContain('Then they say')
   })
   it('said without a recording, there’s nothing to play, and all the rest', () => {
     const html = after(DILO, line, { take: null })
@@ -148,6 +180,8 @@ describe('the page', () => {
     await store.record({ k: 'ss', phase: 'start', len: 10 }); await store.record({ k: 'ss', phase: 'end', left: 0 })
     offered = false
     expect(plain(page())).toContain('It’s late enough that this is done for today.'); expect([...page().matchAll(/aria-disabled="true"/g)]).toHaveLength(3)
+    // The listening page is shut by then too.
+    expect(button(page(), 'I can’t talk now')).toBeUndefined()
     expect(button(draw(<End lang="es" missed={0} taped onMore={nothing} onPage={nothing} onHome={nothing} />), 'Another')).toBeUndefined()
   })
   it('ends without a count of what went well', () => {
@@ -157,6 +191,34 @@ describe('the page', () => {
   it('is a line under Practice on the Spanish and Italian pages, and draws there and by itself', () => {
     for (const [P, name] of [[SpanishPage, 'Say it in Spanish'], [ItalianPage, 'Say it in Italian']] as const) { const html = draw(<P />); expect(button(html, name)).toMatch(/class="linkish"/); expect(html.indexOf('Practice')).toBeLessThan(html.indexOf(name)) }
     for (const [P, name] of [[SaySpanish, 'Say it in Spanish'], [SayItalian, 'Say it in Italian']] as const) expect(draw(<P />)).toMatch(new RegExp(`<h1[^>]*>${name}`))
+  })
+})
+
+describe('a double tap', () => {
+  const props = { lang: 'es', item: goal, now: goal.turns[0], look: LOOK, of: 6, voice: VOICE, onOut: nothing } as const
+  const saying = (look: Look) => SayView({ ...props, look, state: IDLE, able: true, ms: 0, homeScreen: false, onHeard: nothing, onShow: nothing, onTalk: nothing, onPress: nothing, onSaid: nothing })
+  const looking = (look: Look) => LookView({ ...props, look, last: true, capitals: false, onHush: nothing, onAgain: nothing, onNext: nothing, onRate: nothing })
+  const page = () => Page({ lang: 'es', there: true, onOpen: nothing, onTalk: nothing, onOut: nothing }), end = () => End({ lang: 'es', missed: 0, taped: false, onMore: nothing, onPage: nothing, onHome: nothing })
+  /** Draws a screen, and hands back what's at its top and what it watches for changes. */
+  function top(screen: () => ReactNode) {
+    let el = null as unknown as ReactElement<Record<'onMouseDownCapture' | 'onClickCapture', (e: MouseEvent) => void>>
+    effects.length = 0
+    draw(<Probe />)
+    function Probe() { el = screen() as typeof el; return null }
+    const arrived = effects.filter((x) => x.layout && x.deps?.length === 1 && typeof x.deps[0] === 'string').at(-1)!
+    return { el, arrived }
+  }
+  afterEach(() => { vi.restoreAllMocks() })
+  it.each([['saying', () => saying(LOOK)], ['looking', () => looking({ ...LOOK, stage: 'look' })], ['the page, where Back lands on Back', page], ['the end', end]] as const)('%s: its second half does nothing, the press as well as the click, and the next tap works', (_, screen) => {
+    const { el, arrived } = top(screen), now = vi.spyOn(performance, 'now'), at = (t: number, on: 'onMouseDownCapture' | 'onClickCapture', detail: number) => { now.mockReturnValue(t); let did = 0; el.props[on]({ detail, preventDefault: () => { did++ }, stopPropagation: () => { did++ } } as MouseEvent); return did }
+    now.mockReturnValue(1000); arrived.fn()
+    for (const on of ['onMouseDownCapture', 'onClickCapture'] as const) { expect(at(1120, on, 1)).toBe(2); expect(at(1500, on, 2)).toBe(2); expect(at(1500, on, 1)).toBe(0) }
+    // Enter on a button that has the focus.
+    expect(at(1010, 'onClickCapture', 0)).toBe(0)
+  })
+  it('counts from whatever a tap changes: the item, the turn, the time through, and what’s been asked for', () => {
+    const of = (x: Partial<Look>) => top(() => saying({ ...LOOK, ...x })).arrived.deps![0], all = [{}, { at: 1 }, { turn: 1 }, { tries: 1 }, { heard: true }, { words: true }, { hint: true }, { stage: 'look' as const }].map(of)
+    expect(new Set(all).size).toBe(all.length); expect(of({ taped: true })).toBe(all[0])
   })
 })
 

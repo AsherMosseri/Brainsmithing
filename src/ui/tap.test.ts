@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isSecondHalf, oneAtATime, TWICE_MS } from './tap.ts'
+import { dropSecondHalf, isSecondHalf, oneAtATime, TWICE_MS } from './tap.ts'
 
 describe('the second half of a double tap', () => {
   it('is one that comes right after, or a slower one the system still counts as a pair', () => {
@@ -10,6 +10,16 @@ describe('the second half of a double tap', () => {
     // A quick pair long after has nothing to do with it.
     expect(isSecondHalf(1000, 9000, 2)).toBe(false)
   })
+})
+
+describe('dropping the second half', () => {
+  const press = (last: number | null, now: number, detail: number) => { const did: string[] = []; dropSecondHalf(last, { detail, preventDefault: () => { did.push('prevent') }, stopPropagation: () => { did.push('stop') } }, now); return did }
+  it('keeps it from what has just come up, with its focus, and lets every other press through', () => {
+    // Two fingers' taps in different places each say 1, and a double click says 2.
+    expect(press(1000, 1100, 1)).toEqual(['prevent', 'stop']); expect(press(1000, 1600, 2)).toEqual(['prevent', 'stop'])
+    expect(press(1000, 1000 + TWICE_MS, 1)).toEqual([]); expect(press(null, 1100, 1)).toEqual([]); expect(press(1000, 9000, 2)).toEqual([])
+  })
+  it('never drops a key’s click, however soon', () => { expect(press(1000, 1001, 0)).toEqual([]) })
 })
 
 describe('one at a time', () => {

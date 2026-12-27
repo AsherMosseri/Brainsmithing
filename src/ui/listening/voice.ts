@@ -1,6 +1,6 @@
 // The device's voice for a page that's heard (app/speech.ts does the talking).
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { currentVoice, onVoices, speaker, type Tongue } from '../../app/speech.ts'
 
 /** What the voice's own speed is, and Slower's. */
@@ -24,7 +24,7 @@ export function useVoice(tongue: Tongue): { there: boolean | null; name: string;
 export interface Player { play: (say: readonly string[], rate?: number) => void; hush: () => void; failed: boolean; clear: () => void }
 /** Says things when asked, and stops when what asked goes away or the page is hidden. `failed` is a voice that made no sound. */
 export function usePlayer(tongue: Tongue): Player {
-  const [failed, setFailed] = useState(false), [voiced] = useState(() => speaker(tongue)), live = useRef(true)
+  const [failed, setFailed] = useState(false), [voiced] = useState(() => speaker(tongue)), live = useRef(true), clear = useCallback(() => setFailed(false), [setFailed])
   useEffect(() => {
     live.current = true
     const hidden = () => { if (document.visibilityState === 'hidden') voiced.hush() }
@@ -35,6 +35,6 @@ export function usePlayer(tongue: Tongue): Player {
   return {
     // A curly apostrophe is a straight one to a voice.
     play: (say, rate = USUAL) => { setFailed(false); voiced.hear(say.map((x) => x.replaceAll('’', "'")), () => { if (live.current) setFailed(true) }, rate) },
-    hush: voiced.hush, failed, clear: () => setFailed(false),
+    hush: voiced.hush, failed, clear,
   }
 }

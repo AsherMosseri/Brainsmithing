@@ -96,6 +96,22 @@ describe('saying something', () => {
     expect(b.mock.calls).toEqual([['stopped']])
     expect(cancels).toBe(2)
   })
+  it('one that fails late, by an error or by never starting, leaves what’s being said since alone', () => {
+    const a = vi.fn(), b = vi.fn(), c = vi.fn()
+    say(['x'], a); const first = queue[0]
+    say(['y'], b)
+    const before = cancels
+    first.onerror?.({ error: 'synthesis-failed' })
+    expect(a.mock.calls).toEqual([['stopped']]); expect(cancels).toBe(before); expect(queue.map((u) => u.text)).toEqual(['y'])
+    // The second never hears that it was cut off, and its wait runs out while the third is talking.
+    vi.advanceTimersByTime(START_MS - 1); say(['z'], c); queue[0].onstart?.()
+    const then = cancels
+    vi.advanceTimersByTime(START_MS)
+    expect(b.mock.calls).toEqual([['stopped']]); expect(cancels).toBe(then); expect(queue.map((u) => u.text)).toEqual(['z'])
+    // Its own failure still stops it.
+    queue[0].onerror?.({ error: 'synthesis-failed' })
+    expect(c.mock.calls).toEqual([['failed']]); expect(cancels).toBe(then + 1); expect(queue).toEqual([])
+  })
   it('takes its speed and several sentences from whoever asks, and its own speed otherwise', () => {
     voices = [voice('Alice', 'it-IT')]
     speaker('it').hear(['Uno.', 'Due.'], () => undefined, 0.7)

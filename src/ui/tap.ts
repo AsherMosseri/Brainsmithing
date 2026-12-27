@@ -10,6 +10,16 @@ const SLOWEST_MS = 1000
 export const isSecondHalf = (last: number | null, now: number, detail = 1): boolean =>
   last !== null && (now - last < TWICE_MS || (detail > 1 && now - last < SLOWEST_MS))
 
+/**
+ * Drops a press that's the second half of the tap that changed the screen at
+ * `last`. It's for the press as well as the click, since the press alone would
+ * take the focus off what has just come up. A key's click counts no taps
+ * (`detail` is 0), and is never dropped.
+ */
+export function dropSecondHalf(last: number | null, e: { detail: number; preventDefault: () => void; stopPropagation: () => void }, now: number = performance.now()): void {
+  if (e.detail > 0 && isSecondHalf(last, now, e.detail)) { e.preventDefault(); e.stopPropagation() }
+}
+
 /** Runs one thing at a time: a tap while it's still going, or right after it worked, is dropped. `what` says whether it worked. */
 export function oneAtATime(clock: () => number = () => performance.now()): (what: () => Promise<boolean>) => Promise<void> {
   let busy = false, worked: number | null = null
