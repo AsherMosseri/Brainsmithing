@@ -17,9 +17,10 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/ui/lessons/Door.tsx`, `src/ui/java/` | The door in the main file, and the page's own parts |
 | `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the other lesson pages (`docs/lessons.md`): standings, sittings, tries and grades, and the screens around a question |
 | `src/ui/java/CodeBox.tsx` | The box for several lines |
+| `src/gen/java/whole.ts`, `wide.ts`, `limits.ts` | Whole programs, for the Small programs page (`docs/programs.md`): what they may use beside, and how they're run and checked |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
-The content, reader and page are one file of 763 KB (212 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
+The content, reader and page are one file of 775 KB (216 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
 
 ## A lesson
 
@@ -98,17 +99,32 @@ write: [
 
 ## The check against real Java
 
-`npm run check:java` puts every worked example, every kind of problem over 24 seeds, small programs from Java's corners (`corpus.ts`, and `later.txt` for what came with units 17 to 24), thousands of answers typed by hand, every key with a sign turned, and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. So does a compiler's message or a trace that a question quotes, where the broken program gets another, or gets it on another line (`scripts/java-check/told.ts`). It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
+`npm run check:java` puts every program of the Small programs page after each step, with its checks and its likely mistakes, every worked example, every kind of problem over 24 seeds, small programs from Java's corners (`corpus.ts`, `later.txt` for what came with units 17 to 24, and `wide.txt` for what only whole programs may use), thousands of answers typed by hand, every key with a sign turned, and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. So does a compiler's message or a trace that a question quotes, where the broken program gets another, or gets it on another line (`scripts/java-check/told.ts`). It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
 
 `scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 4,638 of them at 603 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
 
-The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences.
+The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences. With whole programs, one run put 20,676 through both, 570 of them whole and 7,500 with a slip: 0 differences.
 
 ### What the reader doesn't know
 
 It says so, and doesn't count the try: `byte` and `short`, method references, `String.split`, labels, classes with type parameters of their own, classes inside methods and classes without a name, `StringBuilder`, `Random`, `Scanner`, `Objects`, `System.exit`, a class written with its whole name, `Direction.inverted()`, `hardwareMap.get` with a name alone, and most of the rest of the library and the FTC SDK past what the lessons use. Those names are listed in `lib.ts`, and looked up before the nearest name is suggested, so real Java is never said not to exist.
 
 Of what came with units 17 to 24 it knows `HashMap`, `HashSet`, `Map`, `Set`, `Collection`, `Collections`, `Comparator`, the interfaces of `java.util.function` the lessons use and some beside them, lambdas, `try` with `catch` and `finally`, and `throw` for the errors in `EXCEPTIONS`. Not `entrySet`, `merge` or `compute`, `TreeMap`, streams, `clone()`, a `try` that opens something in ( ), errors of your own, or a class with its own `hashCode` as a key.
+
+### What whole programs may use beside
+
+The Small programs page (`docs/programs.md`) reads with the same reader, told to read wide: `read(src, robot, true)`. Then it knows more. A lesson still doesn't, so every answer there is judged as it was.
+
+- **Text:** `StringBuilder`; `split`, `replaceAll`, `replaceFirst` and `matches` with the patterns Java and the browser read alike; `compareToIgnoreCase`; `String.join`; `new String` from chars.
+- **Numbers and letters:** `Integer.parseInt` in a base, `toBinaryString`, `toHexString`, `toOctalString`, `bitCount`, `signum`; `isWhitespace` and `isAlphabetic`.
+- **Collections:** `entrySet` and `Map.Entry`, `forEach`, `merge` and `putAll` on a map; `swap`, `frequency`, and `shuffle` with a `Random`.
+- **`Random`, only with a number to start from.** It's Java's own arithmetic, so the numbers are the very same. Without one it couldn't be checked, and the page says so. `Math.random` the same.
+- **Enums that carry something:** a constructor, fields, and arguments after each name.
+- **`import` and `package` as real Java wants them.** A lesson leaves imports out. Here a list with no import is an error with its line, as it is for `javac`.
+
+It still doesn't know `Scanner` (there's nothing to type into), method references, classes with type parameters of their own, classes without a name, errors of your own, `byte` and `short`, labels, `...` parameters, `TreeMap`, `LinkedList`, `ArrayDeque`, iterators, streams, `subList`, `computeIfAbsent`, `System.exit`, `System.err`, clocks, or `%x` in a format. Each is said to be the app's lack, on its line. What came after Java 8 (`repeat`, `isBlank`, records, text between `"""`) is said to be that.
+
+`run` takes limits: steps, printed lines, and a time to be done by, which it looks at every few thousand steps.
 
 ### Where it's known to differ
 

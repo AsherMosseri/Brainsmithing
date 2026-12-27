@@ -1487,3 +1487,31 @@ Someone new, on a phone, met three things: the lessons were the last of four sma
 **457. One browser project has a made-up microphone** (`chromium-mic`, for `aloud-mic.spec.ts` alone). Chromium has flags for one and WebKit doesn't. They're set on a project of their own because they also say yes to every permission, which other tests count on being refused.
 
 **458. What hasn't been heard.** Nobody has recorded with this on a real phone, or used it with a real screen reader, and its browser tests were written without being run. What to try on an iPhone is listed at the end of `docs/aloud.md`.
+
+## Small programs
+
+**475. Whole programs have a page, Small programs, at `/programs`.** 24 to write in three to six steps each, from a tip splitter to a snake, six of them on robots, and a blank page for any other. The lessons teach one thing at a time, and nowhere could someone write a whole program and see it run. How it works is in `docs/programs.md`.
+- **All are original.** The robots are plain classes with made-up numbers: no SDK, no season, no team, and nothing from a course, whose solutions the app must never show.
+- **Nothing is counted.** A check says what went in, what came out and what was expected. There's no score, and "Make it yours" has no checks at all.
+
+**476. They run in the app's own reader, not in CheerpJ.** The plan had whole programs waiting for a real compiler in the browser: a runtime from someone else's server, about ten seconds for a first run, and nothing known about it on an iPhone. The reader was here, works offline and starts at once. What it costs is that it knows only a part of Java, so it says which part it doesn't, on the line, as its own lack.
+- **It's held to real Java.** Every program after every step, each check and every likely mistake print the same in both, and so do thousands of made slips.
+
+**477. Whole programs may use more of Java than a lesson may.** `StringBuilder`, `split`, a map's entries, enums with fields and a few more are read only when the reader is told to read wide. In a lesson they're still "more than this page knows", so no answer there is judged another way than it was. A whole program also has to have its imports, which a lesson leaves out.
+
+**478. A program is stopped after 2 seconds, 200 million steps or 400 printed lines,** in a worker of its own. Time is the limit that's met. The steps are there for a device with an odd clock, and the lines because a loop that prints can fill a phone's memory well within 2 seconds. If the worker itself doesn't answer, the page ends it 1.5 seconds later, and Stop does so at once.
+
+**479. The code stays on the device.** It's saved at every change, in a database of its own as recordings and writing have, and it isn't synced. The sync there is for writing keeps finished pieces and sends each once. A program changes at every letter, and two devices would need someone to say which one is right, along with new rules on the server. "Copy the code" is the way to another device, and the page says all this in two lines.
+- **The log hears that one was finished,** with the marks a piece of writing has. FOLD_VERSION is the same, and a waiting session leaves out marks that start with `prog.`.
+
+**480. An example is never the answer, and one way to write it comes late.** Each step shows its idea on something else. The hints go from the idea, to one run looked at closely, to another problem of the same shape. One way to write it is offered after all three and three different tries that didn't pass, or once the step has passed, to compare. The app never puts it in the box. A test looks for lines of the answer in everything said before that.
+
+**481. Random needs a number to start from, and nothing can be typed in.** With a seed the reader's `Random` gives the very numbers Java's gives. Without one no check could say what's expected, so it's said to be missing, along with `Math.random` and `Scanner`, and with what to do instead.
+
+**482. The editor is a plain text box with numbers beside its lines.** Colored code would be a second copy laid under the first, and on phones the two drift apart. An editor from elsewhere would be a new dependency, larger than the page.
+- **Tab steps in,** since it's a whole program and not an answer box, so Esc and then Tab leaves the box. The lessons' box keeps Tab for leaving, as it was.
+- **Undo is the page's own,** because the browser's forgets when the page changes the text, and a phone's keyboard has no undo key.
+
+**483. Small programs is a row on the Lessons page, and not a subject there,** as Out loud is: nothing in it is due or next. The Java page has a line that leads to it. On the widget's list it's a subject with 24 programs.
+
+**484. What hasn't been seen.** Nobody has written a program with this on a real phone or with a real screen reader, and its browser tests were written without being run. What to try on an iPhone is listed at the end of `docs/programs.md`.

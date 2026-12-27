@@ -126,7 +126,14 @@ export function open(src: string): { t: Typed; main: string } {
   return { t, main: at.name }
 }
 
-const trouble = (src: string, e: JavaError): Trouble => ({ line: e.pos >= src.length && e.fault !== 'pair' ? null : lineAt(src, e.pos), say: here(e.message), ...(e.fault === 'beyond' ? { beyond: true as const } : {}) })
+/** Two things of newer Java that read as slips to a reader of version 8. */
+const newer = (src: string, e: JavaError): string | null =>
+  e.message.startsWith('A quotation mark opens') && src.slice(e.pos - 2, e.pos + 1) === '"""' ? NEWER('Text between """', 'Join the lines with + and \\n.')
+    : e.message.endsWith('a type named record.') ? NEWER('record', 'A class with fields and a constructor does the same.') : null
+const trouble = (src: string, e: JavaError): Trouble => {
+  const new_ = newer(src, e)
+  return { line: e.pos >= src.length && e.fault !== 'pair' ? null : lineAt(src, e.pos), say: new_ ?? here(e.message), ...(new_ || e.fault === 'beyond' ? { beyond: true as const } : {}) }
+}
 const LOST: Trouble = { line: null, say: 'This app’s Java couldn’t make sense of that. The program may be fine.', beyond: true }
 
 // ---------- running ----------

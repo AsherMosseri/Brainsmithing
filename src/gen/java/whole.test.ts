@@ -114,6 +114,11 @@ describe('one that doesn’t start', () => {
     expect(unread(M('    System.out.println("a".repeat(3));'))).toEqual([3, 'repeat came to Java after version 8, and this app’s Java is version 8, as on an FTC robot. A loop does the same.', true])
     expect(unread(M('    Thread.sleep(3);'))).toEqual([3, 'This app’s Java doesn’t know Thread yet. It may be fine in real Java. Here, it needs another way.', true])
   })
+  it('takes newer Java for that, and not for a slip', () => {
+    expect(unread(M('    String s = """\n      a""";'))).toEqual([3, expect.stringMatching(/^Text between """ came to Java after version 8/), true])
+    expect(unread(M('', '  record P(int x) {}\n'))).toEqual([2, expect.stringMatching(/^record came to Java after version 8/), true])
+    expect(unread(M('    String s = "a;'))[2]).toBe(false)
+  })
   it('never speaks of a page, or of counting', () => {
     for (const s of [M('    Thread.sleep(3);'), M('    System.out.printf("%x", 3);'), M('    long t = System.nanoTime();'), M('    int x = 1;', '', 'import java.io.File;\n'), M('    Runnable r = Main::go;')]) {
       const [, say, beyond] = unread(s)

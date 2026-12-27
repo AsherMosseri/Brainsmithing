@@ -123,7 +123,9 @@ What follows from these:
 - The learner has finished the first four exercises of Unit 0, so the track starts at **Unit 0 #05**.
 - The team's robot code is a fork of FTC SDK v12.0, which still compiles at Java 8.
 
-**In the app now (D254 to D270, D393 to D396, D428):** 109 skills in 24 units on a page of their own, from one line to whole methods of up to ten and a match program read in parts, then grids, maps, sorting, recursion, errors, lambdas, counting steps and testing, judged by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. What follows is still the plan for whole programs.
+**In the app now (D254 to D270, D393 to D396, D428):** 109 skills in 24 units on a page of their own, from one line to whole methods of up to ten and a match program read in parts, then grids, maps, sorting, recursion, errors, lambdas, counting steps and testing, judged by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. 
+
+**Whole programs, in the app now (D475 to D484):** 24 small ones, six of them on robots, to write in three to six steps each, and a blank page for any other. They run offline in a worker, in the app's own reader, stopped after 2 seconds. How it works is in `docs/programs.md`. What follows is still the plan for the course's own exercises, and for programs that use more of Java than the reader knows.
 
 **Running Java: CheerpJ 5.0 in the browser, $0.**
 - A real JDK 8 javac (tools.jar) plus the OpenJDK 8 class library, the same setup as JavaFiddle and BrowserCode.
@@ -1257,7 +1259,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 **Phase 5:** writing practice with Haiku (evaluation first), speaking feedback, and handwriting and cursive on iPad. Needs the account owner's Anthropic key.
 
 **Phase 6:**
-- Java/FTC coding with CheerpJ. A first part, up to recursion, lambdas and testing your own methods and without CheerpJ, is in the app already (D254, D393, D428).
+- Java/FTC coding with CheerpJ. A first part, up to recursion, lambdas and testing your own methods and without CheerpJ, is in the app already (D254, D393, D428), and so are 24 whole programs with a blank page (D475).
 - The optional contest and research tracks the learner picks.
 - Money and all taxes. A first part, a page of 24 lessons with federal income tax for one adult filing alone, is in the app already (D299).
 - Critical thinking has a page of 46 lessons in the app already (D299, D431). Business and persuasion, everyday skills with first aid, and speaking and people, with respect and precise speech, have one of 24 each (D333). Speaking out loud has a page too: 44 things to say, recorded on the device and never sent, with questions to check yourself by (D450). Still to come: feedback on a recording, and pace, which needs a transcript.
@@ -1670,3 +1672,13 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D456: Out loud is a row on the Lessons page and not a subject: nothing in it is next.
 - D457: One browser project has a made-up microphone.
 - D458: Nobody has recorded with this on a real phone, and its browser tests were written without being run.
+- D475: Small programs has 24 whole ones to write in Java, in 3 to 6 steps each, and a blank page.
+- D476: They run in the app's own reader and not in CheerpJ: offline, at once, and honest about what it doesn't know.
+- D477: Whole programs may use more of Java than a lesson may, so lessons are judged as they were.
+- D478: A program is stopped after 2 seconds, 200 million steps or 400 lines, in a worker of its own.
+- D479: The code stays on the device, saved at every change, and isn't synced. The log hears only that one was finished.
+- D480: An example is on something else, hints come in order, and one way to write it comes after three real tries.
+- D481: Random only with a number to start from, and lists in the program in place of typing.
+- D482: The editor is plain text with line numbers. Tab steps in, and Esc then Tab leaves.
+- D483: Small programs is a row on the Lessons page and not a subject there.
+- D484: Nobody has written a program with it on a real phone, and its browser tests were written without being run.
