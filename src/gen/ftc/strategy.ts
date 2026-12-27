@@ -105,7 +105,7 @@ function s5(r: Rng, tier: Tier): FtcProblem {
     answer: { kind: 'num', value: dec(need), places: 0 },
     steps: [`SWARM needs ${G.rp.swarm} from LEAVE and PARK (AUTO and the end together).`, `You: ${pts(ours)}. Partner: ${pts(partner)}. Together ${have}.`,
       need === 0 ? 'Already there: protect it (park on time).' : `${G.rp.swarm} − ${have} = ${need}: ${need <= P.park ? `one more PARK (${P.park}) does it` : need <= P.park + P.leave ? `a partner LEAVE (${P.leave}) and a PARK (${P.park})` : 'more than one extra achievement'}; agree who does it before the match.`],
-    src: { tables: ['10-2', '10-3'] },
+    src: { tables: ['10-2', '10-3'], sections: ['10.5.4'] },
   }
 }
 

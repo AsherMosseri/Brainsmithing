@@ -38,6 +38,8 @@ console.log(`Named in the update (${doc}): ${named.join(', ') || 'nothing'}`)
 const found = citing(refs, doc)
 if (!found.length) console.log('Nothing in the app cites those.')
 for (const f of found) console.log(`  ${f.id}  ${f.what}`)
+// These cite no rule numbers, so only a reader can check them.
+console.log('Not searched, so read them against the change: the talks and made-up matches (src/gen/partner), the callouts and drill (calls.ts), selection.ts, scoring.ts, and Java units 25 to 27.')
 if (write) {
   const ids = [...STALE, ...found.map((f) => f.id)]
   writeFileSync(new URL('../src/subjects/ftc/stale.ts', import.meta.url), staleFile(ids, ver))

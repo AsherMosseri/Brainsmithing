@@ -91,11 +91,11 @@ function r1(r: Rng, tier: Tier): FtcProblem {
     steps: phase === 'auto'
       ? ['During AUTO the drive team may not control the robot or touch the driver station (G401).', 'Pressing stop on the Driver Station is allowed at any time (and for safety); steering is not.']
       : phase === 'transition'
-      ? ['The 8-second transition between AUTO and TELEOP allows no powered movement (G403).', 'Drivers may pick up their controllers, but wait for TELEOP to start.']
+      ? [`The ${G.timing.transition}-second transition between AUTO and TELEOP allows no powered movement (G403).`, 'Drivers may pick up their controllers, but wait for TELEOP to start.']
       : phase === 'after'
-        ? ['At 0:00 robots must stop and stay still (G404).', 'PARK is judged where the robot is when everything comes to rest; half in already counts ("at least partly").']
-        : ['The final 20 seconds are still TELEOP: driving and PARKING are allowed until 0:00 (G404).'],
-    src: { rules: phase === 'auto' ? ['G401'] : phase === 'transition' ? ['G403'] : ['G404'] },
+        ? ['At 0:00 robots must stop and stay still (G404).', 'PARK is judged at the end of the match, and half in already counts ("at least partly").']
+        : [`The final ${G.timing.endgameWhistle} seconds are still TELEOP: driving and PARKING are allowed until 0:00 (G404).`],
+    src: phase === 'auto' ? { rules: ['G401'] } : phase === 'transition' ? { rules: ['G403'] } : { rules: ['G404'], sections: ['10.5.4'] },
   }
 }
 
@@ -164,7 +164,7 @@ function r3(r: Rng, tier: Tier): FtcProblem {
   if (tier > 1) steps.push(`Total: ${s.total}.`)
   return {
     gen: 'ftc.r3', tier, b: B[tier], prompt: `${lines.join('\n')}\n${ask}`,
-    answer: num(tier === 1 ? s.auto : s.total), steps, params: { color, m }, src: { tables: ['10-2', '10-4'] },
+    answer: num(tier === 1 ? s.auto : s.total), steps, params: { color, m }, src: { tables: ['10-2', '10-4'], sections: ['10.5.4'] },
   }
 }
 
@@ -199,7 +199,7 @@ function r4(r: Rng, tier: Tier): FtcProblem {
   if (flowers.length > 1) steps.push(`Together: ${total}.`)
   return {
     gen: 'ftc.r4', tier, b: B[tier], prompt: `${desc.join('\n')}\nHow many FLOWER points does ${ask} get?`,
-    answer: num(total), steps, params: { ask, flowers }, src: { tables: ['10-2'] },
+    answer: num(total), steps, params: { ask, flowers }, src: { tables: ['10-2'], sections: ['10.5.2'] },
   }
 }
 
@@ -220,7 +220,7 @@ function r5(r: Rng, tier: Tier): FtcProblem {
   steps.push(`Total: ${total}.`)
   return {
     gen: 'ftc.r5', tier, b: B[tier], prompt: `${lines.join('\n')}\nHow many points do these give ${c}?`,
-    answer: num(total), steps, params: { cell, garden: garden + foreign, parks }, src: { tables: ['10-2'], rules: ['10.5.3'] },
+    answer: num(total), steps, params: { cell, garden: garden + foreign, parks }, src: { tables: ['10-2'], sections: ['10.5.3', '10.5.4'] },
   }
 }
 
@@ -245,7 +245,7 @@ function r6(r: Rng, tier: Tier): FtcProblem {
     `POLLINATOR needs ${G.rp.pollinator1} tips for one RP and ${G.rp.pollinator2} for a second: ${pl(tips, 'tip')}, so ${pol ? `+${pol}` : 'none'}.`,
     `Total: ${rp.total}.`,
   ]
-  return { gen: 'ftc.r6', tier, b: B[tier], prompt, answer: num(rp.total), steps, params: { c, m }, src: { tables: ['10-2', '10-3'] } }
+  return { gen: 'ftc.r6', tier, b: B[tier], prompt, answer: num(rp.total), steps, params: { c, m }, src: { tables: ['10-2', '10-3'], sections: ['10.5.4'] } }
 }
 
 // ---------- R7: ranking score and tiebreakers ----------
@@ -266,7 +266,7 @@ function r7(r: Rng, tier: Tier): FtcProblem {
       prompt: `A team’s ranking points in its qualification matches: ${shown}.\nWhat is its ranking score?`,
       answer: num(value, 2),
       steps: [`Ranking score is the average ranking points per match${sur >= 0 ? ', leaving out surrogate matches' : ''} (Table 13-1).`, `${counted.join(' + ')} = ${sum}; ${sum} ÷ ${counted.length} = ${(sum / counted.length).toString()}.`],
-      params: { rps, sur }, src: { tables: ['13-1'], rules: ['13.6.3'] },
+      params: { rps, sur }, src: { tables: ['13-1'], sections: ['13.6.3'] },
     }
   }
   // Tier 3: equal ranking scores; the tiebreakers decide.

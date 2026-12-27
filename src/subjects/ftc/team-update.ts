@@ -17,13 +17,13 @@ export interface Refs {
   sections: Set<string>
 }
 
-/** Rule numbers (G410, T302, A201…), tables ("Table 10-2") and sections ("Section 11.4.3") named in a Team Update's text. */
+/** Rule numbers (G410, T302, A201…), tables ("Table 10-2") and sections named in a Team Update's text: "Section 11.4.3", or a heading, the bare number before a capital ("11.4.3 Some Heading"). */
 export function refsIn(text: string): Refs {
   const flat = text.replace(/\s+/g, ' ')
   return {
     rules: new Set([...flat.matchAll(/\b([A-Z]\d{3})\b/g)].map((m) => m[1])),
     tables: new Set([...flat.matchAll(/\bTable (\d+-\d+)\b/g)].map((m) => m[1])),
-    sections: new Set([...flat.matchAll(/\bSection (\d+(?:\.\d+)*)\b/g)].map((m) => m[1])),
+    sections: new Set([...flat.matchAll(/\bSection (\d+(?:\.\d+)*)\b|(?<![\w.$-])([1-9]\d?(?:\.\d{1,2}){1,3}) (?=[A-Z])/g)].map((m) => m[1] ?? m[2])),
   }
 }
 
@@ -77,8 +77,8 @@ export function citing(refs: Refs, doc: Doc = 'CM', gens: Map<string, Src[]> = g
   for (const c of CARDS) if (hits(c.src, refs, doc)) out.push({ id: c.id, what: `card: ${c.q}` })
   for (const g of GENERATORS) if ((gens.get(g.id) ?? []).some((s) => hits(s, refs, doc))) out.push({ id: g.id, what: `generator: ${g.title}` })
   if (doc === 'CM') {
-    for (const grp of CHECKLIST) for (const c of grp.checks) if (hits({ rules: c.rules }, refs, doc)) out.push({ id: `check.${c.id}`, what: `checklist: ${c.text}` })
-    for (const t of TIMING) if (hits({ rules: t.rules }, refs, doc)) out.push({ id: `timing.${t.label}`, what: `timing: ${t.label}` })
+    for (const grp of CHECKLIST) for (const c of grp.checks) if (hits(c, refs, doc)) out.push({ id: `check.${c.id}`, what: `checklist: ${c.text}` })
+    for (const t of TIMING) if (hits(t, refs, doc)) out.push({ id: `timing.${t.label}`, what: `timing: ${t.label}` })
   }
   return out
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { empty } from '../../engine/fold.ts'
 import { rng } from '../../engine/rng.ts'
+import { U27 } from '../../gen/java/units/u27.ts'
+import { BIOBUZZ as G } from './biobuzz.ts'
 import { CARDS } from './cards.ts'
 import { cardById, diveSlots, dueCards, GENERATORS, genById, INTRO_ORDER, newCards } from './catalog.ts'
 import { CHECKLIST, TIMING } from './checklist.ts'
@@ -20,6 +22,11 @@ describe('Team Updates', () => {
     expect([...r.rules]).toEqual(['G403'])
     expect([...r.tables]).toEqual(['10-2'])
     expect([...r.sections].sort()).toEqual(['11.4.3', '6.1'])
+  })
+
+  it('takes a heading’s bare number as a section, and not a size, a price or a score', () => {
+    expect([...refsIn('10.5.4 ROBOT Scoring Things\nsome words\n13.4 General Things').sections].sort()).toEqual(['10.5.4', '13.4'])
+    expect(refsIn('about 0.5 In all, 6.5 in. wide, $2.50 Each, a 1.2.3-4 Thing, Table 10-2 Values').sections.size).toBe(0)
   })
 
   it('reads refs typed on the command line, and refuses anything else', () => {
@@ -50,6 +57,26 @@ describe('Team Updates', () => {
     const jpg = [...CARDS.filter((c) => c.src.doc === 'JPG').map((c) => c.id), ...GENERATORS.filter((g) => gens.get(g.id)!.some((x) => x.doc === 'JPG')).map((g) => g.id)]
     expect(jpg.length).toBeGreaterThan(0)
     expect(citing(refsFrom(['section:3']), 'JPG', gens).map((f) => f.id).sort()).toEqual(jpg.sort())
+  })
+
+  it('keeps rules, tables and sections in their own lists, so a change to one finds it', () => {
+    const all = [...CARDS.map((c) => c.src), ...[...gens.values()].flat(), ...CHECKLIST.flatMap((g) => g.checks), ...TIMING]
+    for (const x of all) {
+      for (const r of x.rules ?? []) expect(r).toMatch(/^[A-Z]\d{3}$/)
+      for (const t of x.tables ?? []) expect(t).toMatch(/^\d+-\d+$/)
+    }
+  })
+
+  it('a change to what counts as a PARK, or to the match clock, finds everything resting on it', () => {
+    const park = citing(refsFrom(['section:10.5.4']), 'CM', gens).map((f) => f.id)
+    for (const id of ['ftc.c.leave', 'ftc.c.autopark', 'ftc.c.park', 'ftc.c.swarm', 'ftc.r1', 'ftc.r3', 'ftc.r5', 'ftc.r6', 'ftc.s5']) expect(park).toContain(id)
+    const clock = citing(refsFrom(['table:9-1']), 'CM', gens).map((f) => f.id)
+    for (const id of ['ftc.c.autolen', 'ftc.c.transition', 'ftc.c.whistle', 'check.opmode', 'check.transition', 'check.whistle', 'timing.AUTO', 'timing.Transition', 'timing.TELEOP', 'timing.Train whistle']) expect(clock).toContain(id)
+  })
+
+  it('the Java lesson on time left gives AUTO the length the config does', () => {
+    const left = U27.skills.find((x) => x.id === 'cs.java.time-left')!
+    expect(left.idea).toContain(`Autonomous is ${G.timing.auto} seconds`)
   })
 
   it('writes stale.ts sorted and without repeats', () => {

@@ -8,6 +8,8 @@ export interface Check {
   id: string
   text: string
   rules?: readonly string[]
+  /** A table it rests on, for Team Update checks; the screen shows only the rules. */
+  tables?: readonly string[]
   /** Specific to this season's game. */
   season: boolean
 }
@@ -37,7 +39,7 @@ export const CHECKLIST: readonly CheckGroup[] = [
     checks: [
       { id: 'spot', text: 'Robot on our side, touching the wall, out of the LOADING ZONE, clear of the FLOWERS, in its starting size.', rules: ['G304'], season: true },
       { id: 'alone', text: 'Nothing of ours left on the field but the robot.', rules: ['G303'], season: false },
-      { id: 'opmode', text: `AUTO OpMode selected, ${G.timing.auto}-second timer on, INIT pressed.`, rules: ['G305'], season: false },
+      { id: 'opmode', text: `AUTO OpMode selected, ${G.timing.auto}-second timer on, INIT pressed.`, rules: ['G305'], tables: ['9-1'], season: false },
       { id: 'still', text: 'Robot completely still after INIT.', rules: ['G304'], season: false },
     ],
   },
@@ -46,8 +48,8 @@ export const CHECKLIST: readonly CheckGroup[] = [
     checks: [
       { id: 'start', text: 'Press start right as the match starts, not before.', rules: ['G401'], season: false },
       { id: 'auto', text: 'In AUTO, hands off everything but stop.', rules: ['G401'], season: false },
-      { id: 'transition', text: `Transition (${G.timing.transition} s): stop AUTO, select TeleOp, INIT, start. No powered movement until TELEOP.`, rules: ['G403'], season: true },
-      { id: 'whistle', text: `Train whistle at ${mmss(G.timing.endgameWhistle)}: last cycle or park.`, season: true },
+      { id: 'transition', text: `Transition (${G.timing.transition} s): stop AUTO, select TeleOp, INIT, start. No powered movement until TELEOP.`, rules: ['G403'], tables: ['9-1'], season: true },
+      { id: 'whistle', text: `Train whistle at ${mmss(G.timing.endgameWhistle)}: last cycle or park.`, tables: ['9-1'], season: true },
       { id: 'stop', text: 'At 0:00, press stop.', rules: ['G404'], season: false },
     ],
   },
@@ -65,15 +67,17 @@ export interface TimingLine {
   label: string
   value: string
   rules?: readonly string[]
+  /** As a check's. */
+  tables?: readonly string[]
 }
 
 /** The timing card: the match clock and the queue clock. */
 export const TIMING: readonly TimingLine[] = [
-  { label: 'AUTO', value: `${G.timing.auto} s` },
-  { label: 'Transition', value: `${G.timing.transition} s`, rules: ['G403'] },
-  { label: 'TELEOP', value: mmss(G.timing.teleop) },
+  { label: 'AUTO', value: `${G.timing.auto} s`, tables: ['9-1'] },
+  { label: 'Transition', value: `${G.timing.transition} s`, rules: ['G403'], tables: ['9-1'] },
+  { label: 'TELEOP', value: mmss(G.timing.teleop), tables: ['9-1'] },
   { label: 'NECTAR into FLOWERS', value: `from ${mmss(G.timing.nectarOpens)} left`, rules: ['G410', 'G426'] },
-  { label: 'Train whistle', value: `${mmss(G.timing.endgameWhistle)} left` },
+  { label: 'Train whistle', value: `${mmss(G.timing.endgameWhistle)} left`, tables: ['9-1'] },
   { label: 'Next qualification match starts', value: 'its scheduled time, or about 3 minutes after the last match on that field, whichever is later', rules: ['G301'] },
   { label: 'Back-to-back qualification matches', value: 'at least 5 minutes from posted results', rules: ['T406'] },
   { label: 'Back-to-back playoff matches', value: 'at least 8 minutes from posted results', rules: ['T406'] },
