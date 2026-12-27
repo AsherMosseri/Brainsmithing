@@ -54,7 +54,7 @@ export const ROBOT: readonly string[] = [
   boolean heavy, paced;
   double rate, speed, top;
   SimMotor(String name) { this.name = name; }
-  public void setPower(double p) { power = Range.clip(p, -1.0, 1.0); paced = false; most = Math.max(most, Math.abs(power)); Sim.changed = true; }
+  public void setPower(double p) { power = Range.clip(p, -1.0, 1.0); paced = false; if (Math.abs(power) > Math.abs(most)) most = power; Sim.changed = true; }
   public double getPower() { return power; }
   public void setVelocity(double angularRate) {
     setPower(angularRate / 2000);
@@ -341,7 +341,7 @@ export const ROBOT: readonly string[] = [
   /** An IMU named "imu" that starts at this heading, in degrees, and a distance sensor this many centimeters from a wall. */
   public static void imu(double heading) { imu = new SimImu(); yaw = heading; }
   public static void eye(String name, double cm) { eyes.add(new SimDistance(name)); gap = cm; }
-  /** For a robot that steers itself, where every trip round the loop has a power of its own: only the most each motor got, and where it ended. */
+  /** For a robot that steers itself, where every trip round the loop has a power of its own: only the most each motor got, with its sign, and where it ended. */
   public static void brief() { brief = true; }
   /** Someone turns the robot by this much after init and before start, setting it straight on the field. */
   public static void nudge(double degrees) { nudge = degrees; }

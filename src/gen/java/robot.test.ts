@@ -3,7 +3,8 @@
 // whether it behaves as docs/java.md says.
 
 import { describe, expect, it } from 'vitest'
-import { makeProblem, keyAnswer, programOf } from './program.ts'
+import { makeProblem, keyAnswer, programOf, textOf } from './program.ts'
+import { problem, shows, UNITS, kindsOf } from './index.ts'
 import { judge } from './judge.ts'
 import type { Draft } from './kit.ts'
 import { read } from './read.ts'
@@ -58,6 +59,62 @@ describe('a press', () => {
   })
   it('waits until somebody asks, and so does a release', () => {
     expect(ran('waitForStart();\nsleep(1000);\nSystem.out.println(gamepad1.a + " " + gamepad1.aWasPressed() + " " + gamepad1.aWasReleased() + " " + gamepad1.aWasReleased());', 'Sim.at(100, "a=1"); Sim.at(200, "a=0");')).toContain('false true true false')
+  })
+})
+
+describe('a launch', () => {
+  it('asks about its button on every trip, never inside a step, where a press would wait and start another one', () => {
+    let asked = 0
+    for (const s of UNITS.slice(24).flatMap((u) => u.skills)) for (const c of [s.example, ...kindsOf(s).flatMap((k) => Array.from({ length: 24 }, (_, i) => problem(s.id, k, i))).map((p) => ({ ...p.draft, code: programOf(p, keyAnswer(p)).src }))]) {
+      const all = `${c.inside?.[0] ?? ''}\n${c.code}\n${c.inside?.[1] ?? ''}`
+      if (!/\bStep\.REST\b/.test(all) || !all.includes('WasPressed()')) continue
+      asked++
+      expect(all, s.id).not.toMatch(/case \w+:(?:(?!break;)[^])*WasPressed\(\)|&& gamepad1\.\w+WasPressed\(\)/)
+    }
+    expect(asked).toBeGreaterThan(100)
+  }, 60_000)
+  it('starts once in the example, though the button is pressed again on the way', () => {
+    const [{ given, lines }] = shows(UNITS[26].skills[0].example)
+    expect(given).toContain('again at 0.9 s'); expect(lines.filter((l) => l.includes('feeder 0.6'))).toHaveLength(1); expect(lines.at(-1)).toBe('Balls left with the wheel near 1300')
+  })
+  it('that asks only at rest, or by the field, starts a second one, and that’s a miss', () => {
+    let tried = 0
+    for (let i = 0; i < 24; i++) {
+      const p = problem('cs.java.launch-steps', 'write', i), m = /^(boolean \w+ = )(gamepad1\.\w+)WasPressed\(\);$/.exec(p.key[0])
+      if (!m) continue
+      tried++
+      expect(judge(p, { typed: [`${m[1]}step == Step.REST && ${m[2]}WasPressed();`] }).v).toBe('miss')
+      expect(judge(p, { typed: [`${m[1]}${m[2].replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)};`] }).v).toBe('miss')
+    }
+    expect(tried).toBeGreaterThan(3)
+  })
+})
+
+describe('lines whose order makes no difference', () => {
+  // Each lesson's lines to put in order, and which of them can trade places.
+  const FREE: [string, RegExp[]][] = [
+    ['at-speed', [/^wheel\.setVelocity\([1-9]/, /^timer\.reset/]],
+    ['launch-steps', [/^feeder\.setPower\(0\)/, /^wheel\.setVelocity\(/, /^next\(/]],
+    ['time-left', [/^roller\.setPower/, /^next\(/]],
+    ['face-it', [/^left\.setPower/, /^right\.setPower/]],
+  ]
+  const ways = (xs: number[]): number[][] => (xs.length < 2 ? [xs] : xs.flatMap((x) => ways(xs.filter((y) => y !== x)).map((r) => [x, ...r])))
+  for (const [id, free] of FREE) it(`${id}: any order of those is right`, () => {
+    for (let i = 0; i < 24; i++) {
+      const p = problem(`cs.java.${id}`, 'order', i), at = free.map((re) => p.lines.findIndex((row) => re.test(textOf(row).trim())))
+      expect(at).not.toContain(-1)
+      for (const w of ways(at)) {
+        const order = p.lines.map((_, k) => (at.includes(k) ? w[at.indexOf(k)] : k))
+        expect(judge(p, { typed: p.key, order }).v, `${i}: ${order}`).toBe('right')
+      }
+    }
+  })
+})
+
+describe('a robot that steers itself', () => {
+  it('is said with the sign of the most each side got', () => {
+    const drive = (l: number, r: number) => ran(`DcMotor left = hardwareMap.get(DcMotor.class, "left_drive");\nDcMotor right = hardwareMap.get(DcMotor.class, "right_drive");\nwaitForStart();\nleft.setPower(${l});\nright.setPower(${r});\nsleep(100);\nleft.setPower(0.1);\nright.setPower(0);`, 'Sim.motor("left_drive"); Sim.motor("right_drive"); Sim.brief();').slice(0, 2)
+    expect(drive(-0.3, 0.2)).toEqual(['left_drive had up to -0.3', 'right_drive had up to 0.2'])
   })
 })
 
