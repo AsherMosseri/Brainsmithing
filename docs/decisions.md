@@ -1553,6 +1553,7 @@ Someone new, on a phone, met three things: the lessons were the last of four sma
 
 **500. No taught word is a wrong choice in more than twelve sentences, and no untaught one in more than six.** Readers who answered every question about the first 393 words could cross some words out on sight. “Squander” was wrong in 64 sentences and right in 4, “evade” in 56, “emulate” in 54. 233 taught words were over twelve.
 - **Why twelve:** a word is the right choice in four sentences. Twelve wrong ones make it right one time in four where it stands, which is what any of four choices is, so knowing which words turn up often gains nothing. An untaught word is never right, so it gets half.
+- **What it did:** always picking the word that's rarest as a wrong choice, knowing none of them, was right 58% of the time over the whole bank. Now it's 22%, where chance is 25%. For someone who has met only the first 393 words it was 50% and is 36%, since the limit counts the whole bank.
 - **A meaning is a wrong choice three times at most,** in “closest in meaning” and in the questions about parts, for the same reason: it's the right one about once. “Careful” was at 13.
 - **1,532 of 3,970 questions have new wrong choices,** in 593 words and 35 word parts. No sentence, right choice, meaning or example changed. Nearly every new one is a word the bank teaches, so the reason after a wrong pick says what it means. This tightens the limit in decision 432, which was twenty and only for the later words.
 
