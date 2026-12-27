@@ -20,11 +20,11 @@ const put = <T,>(all: readonly T[], i: number, v: T): T[] => all.map((y, n) => (
 
 /** What to read first. On a wide screen it's a column that scrolls, so it takes focus. */
 function Source({ task }: { task: Task }) {
-  const { scene, from } = task, real = scene.rows ?? scene.atlas ?? scene.chart ?? from
+  const { scene, after, from } = task, real = scene.rows ?? scene.atlas ?? scene.chart ?? from
   return (
     <section id="ex-box" className="ex-source" aria-labelledby="ex-source" tabIndex={0}>
       <h2 id="ex-source">{real ? 'The source' : 'What it’s about'}</h2>
-      <div className="pn"><SceneView scene={scene} label="The source" of={`src.${task.id}`} /></div>
+      <div className="pn"><SceneView scene={scene} label="The source" of={`src.${task.id}`} />{after.map((t) => <p key={t} className="pn-text">{t}</p>)}</div>
       {from && <p className="jv-under ex-from">From: {from}</p>}
     </section>
   )

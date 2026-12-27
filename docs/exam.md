@@ -38,7 +38,7 @@ from: World Bank figures for 2022, rounded.
 ~ 47%. :: That’s the share. The part asks which country it belongs to.
 ```
 
-`?` is a part, `=` what earns its point, `.` one answer that would, and `~` a near miss with what it lacks. `|` is a row, `from:` is where a real source is from, and a map or a chart is given beside the text. Four to seven parts, a point each. Two have no source: they work with whatever someone knows.
+`?` is a part, `=` what earns its point, `.` one answer that would, and `~` a near miss with what it lacks. `|` is a row, `from:` is where a real source is from, and a map is given beside the text. What's written after the table, or after the first line where there's a map, is shown under it. Four to seven parts, a point each. Two have no source: they work with whatever someone knows.
 
 The learner writes, then sees all that for each part next to their own words, and marks it: "It's there" or "Not yet". A part that's marked "Not yet" has a box to write it again. When every part has a mark, it says "5 of 7 parts", and nothing else: no percent, no grade, no comparison with last time.
 

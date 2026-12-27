@@ -15,6 +15,8 @@ export interface Task {
   facts: readonly string[]
   /** What to read first. With no source, only what the question is about. */
   scene: Scene
+  /** More to read, under the table or the map. */
+  after: readonly string[]
   /** Where a real source's numbers or words come from, in a line. */
   from?: string
   parts: readonly Part[]
@@ -27,7 +29,8 @@ export const letter = (i: number): string => 'ABCDEFG'[i]
 export const logName = (t: Pick<Task, 'id'>): string => `part.${t.id}`
 
 /**
- *   What's happening. A line starting | is a row of a table.
+ *   What's happening. A line starting | is a row of a table. What comes after
+ *   the table stands under it, and so does all but the first line where there's a map.
  *   from: where it's from
  *   ? a part
  *   = what earns its point
@@ -43,6 +46,10 @@ export function task(w: { id: string; title: string; facts: string; chart?: Diag
     else if (sign === '. ' && now) now.one = says
     else if (sign === '~ ' && now) { const [said, lacks] = says.split(' :: '); now.near.push({ said, lacks }) } else throw new Error(`can’t read in ${w.id}: ${l}`)
   }
-  const from = top.find((l) => l.startsWith('from: '))?.slice(6), rows = top.filter((l) => l.startsWith('|')).map((l) => l.replace(/^\|/, '').split('|').map((c) => c.trim())), text = top.filter((l) => !l.startsWith('|') && !l.startsWith('from: '))
-  return { id: w.id, title: w.title, facts: w.facts.split(' '), parts, ...(from ? { from } : {}), scene: { text, ...(rows.length ? { rows } : {}), ...(w.chart ? { chart: w.chart } : {}), ...(w.atlas ? { atlas: w.atlas } : {}) } }
+  const from = top.find((l) => l.startsWith('from: '))?.slice(6), told = top.filter((l) => !l.startsWith('from: ')), isRow = (l: string) => l.startsWith('|')
+  const rows = told.filter(isRow).map((l) => l.replace(/^\|/, '').split('|').map((c) => c.trim())), under = w.atlas ? 1 : rows.length ? told.findIndex(isRow) : told.length
+  return {
+    id: w.id, title: w.title, facts: w.facts.split(' '), parts, ...(from ? { from } : {}), after: told.slice(under).filter((l) => !isRow(l)),
+    scene: { text: told.slice(0, under), ...(rows.length ? { rows } : {}), ...(w.chart ? { chart: w.chart } : {}), ...(w.atlas ? { atlas: w.atlas } : {}) },
+  }
 }

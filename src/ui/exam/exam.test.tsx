@@ -76,6 +76,7 @@ it('every question has its source, a box for each part, and none of its answers'
     const html = write(t), text = plain(html)
     sound(html, t.id); expect(text, t.id).not.toMatch(CALM); expect(html.match(/<textarea/g), t.id).toHaveLength(t.parts.length)
     for (const p of t.parts) { expect(text).toContain(p.ask); expect(text, t.id).not.toContain(p.earns); expect(text).not.toContain(p.near[0].lacks) }
+    for (const x of t.after) expect(text).toContain(x)
     if (t.scene.rows) expect(html).toContain('<table class="pn-rows'); if (t.from) expect(text).toContain(`From: ${t.from}`)
     if (t.scene.atlas) expect(html).toContain(`aria-label="${t.scene.atlas.said.slice(0, 30)}`)
     expect(html.includes('Look at the source again'), t.id).toBe(!!(t.scene.rows ?? t.scene.atlas))

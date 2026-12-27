@@ -47,7 +47,7 @@ let parts = 0
 TASK_GROUPS.forEach((g, at) => {
   const packet = [`# Longer questions: ${g.title}`, 'For each: write an answer to every part, as you would on paper, a few words to three sentences. Say how long it took. Say where a part could be answered two ways, needs something it doesn’t give, or leans on the part before it.']
   for (const t of g.of) {
-    packet.push(`## ${t.title}`, ...shown(t.scene), ...(t.from ? [`From: ${t.from}`] : []), t.parts.map((p, i) => `${letter(i)}. ${p.ask}`).join('\n\n'))
+    packet.push(`## ${t.title}`, ...shown(t.scene), ...t.after, ...(t.from ? [`From: ${t.from}`] : []), t.parts.map((p, i) => `${letter(i)}. ${p.ask}`).join('\n\n'))
     parts += t.parts.length
     key[t.id] = { title: t.title, facts: t.facts, parts: Object.fromEntries(t.parts.map((p, i) => [letter(i), { ask: p.ask, earns: p.earns, one: p.one, near: p.near }])) }
   }

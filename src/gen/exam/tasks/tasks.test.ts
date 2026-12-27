@@ -8,10 +8,12 @@ import { EXAM } from '../index.ts'
 import { PART_TASKS, TASK_GROUPS, taskOf } from './index.ts'
 import { letter, logName, task, type Task } from './kit.ts'
 
+/** All that's told of it, over its table or map and under. */
+const about = (t: Task): string => [...(t.scene.text ?? []), ...t.after].join(' ')
 const words = (s: string): number => s.split(/\s+/).filter(Boolean).length
 /** Everything a question says, and where. */
 const said = PART_TASKS.flatMap((t) => [
-  ...[t.title, t.from ?? '', ...(t.scene.text ?? []), ...(t.scene.rows ?? []).flat()].map((text) => ({ where: t.id, text })),
+  ...[t.title, t.from ?? '', ...(t.scene.text ?? []), ...t.after, ...(t.scene.rows ?? []).flat()].map((text) => ({ where: t.id, text })),
   ...t.parts.flatMap((p, i) => [p.ask, p.earns, p.one, ...p.near.flatMap((n) => [n.said, n.lacks])].map((text) => ({ where: `${t.id} ${letter(i)}`, text }))),
 ]).filter((x) => x.text)
 const part = (id: string, at: string) => taskOf(id)!.parts['ABCDEFG'.indexOf(at)]
@@ -22,7 +24,7 @@ describe('the longer questions', () => {
     expect(TASK_GROUPS.map((g) => g.title)).toEqual(['Geography', 'History', 'Economics', 'Science']); expect(PART_TASKS).toHaveLength(16)
     expect(new Set(PART_TASKS.map((t) => t.id)).size).toBe(16)
     for (const t of PART_TASKS) { expect(t.id).toMatch(/^[a-z]+$/); expect(logName(t)).toBe(`part.${t.id}`); expect(t.parts.length, t.id).toBeGreaterThanOrEqual(3); expect(t.parts.length, t.id).toBeLessThanOrEqual(7) }
-    expect(PART_TASKS.filter((t) => t.scene.text?.some((x) => x.includes('There’s no source here'))).map((t) => t.id).sort()).toEqual(['invention', 'moving'])
+    expect(PART_TASKS.filter((t) => about(t).includes('There’s no source here')).map((t) => t.id).sort()).toEqual(['invention', 'moving'])
     // Some are short and some use every letter.
     expect(new Set(PART_TASKS.map((t) => t.parts.length)).size).toBeGreaterThanOrEqual(3)
   })
@@ -43,7 +45,7 @@ describe('the longer questions', () => {
   it('fit a phone, and are never a wall', () => {
     const long: string[] = []
     for (const t of PART_TASKS) {
-      const text = (t.scene.text ?? []).join(' '); if (words(text) > 70) long.push(`${t.id}: a source of ${words(text)}`)
+      const text = about(t); if (words(text) > 70) long.push(`${t.id}: a source of ${words(text)}`)
       for (const [i, p] of t.parts.entries()) { const w = `${t.id} ${letter(i)}`; if (words(p.ask) > 30) long.push(`${w}: asks in ${words(p.ask)}`); if (words(p.earns) > 30) long.push(`${w}: earns in ${words(p.earns)}`); if (words(p.one) > 42) long.push(`${w}: answers in ${words(p.one)}`); for (const n of p.near) if (words(n.lacks) > 30) long.push(`${w}: lacks in ${words(n.lacks)}`) }
       const longest = (c: number) => Math.max(...t.scene.rows!.flatMap((r) => r[c].split(/[\s-]+/)).map((x) => x.length)), rows = t.scene.rows
       if (!rows) continue
@@ -61,6 +63,9 @@ describe('the longer questions', () => {
     }
     expect(off).toEqual([])
   })
+  it('what’s told after a table stands under it, and what a map’s numbers are stands over the map', () => {
+    expect(taskOf('bicycles')!.after[0]).toMatch(/^Now Orland/); expect(taskOf('ages')!.after).toEqual([]); expect(taskOf('votes')!.scene.text).toHaveLength(1); expect(taskOf('votes')!.after).toHaveLength(1); expect(taskOf('moving')!.after).toEqual([])
+  })
   it('a line that can’t be read is an error, and not a part gone missing', () => { expect(() => task({ id: 'x', title: 'X', facts: 'own', text: 'About.\n? One\n= Two\nthree' })).toThrow('can’t read in x: three') })
 })
 
@@ -71,7 +76,7 @@ describe('what they rest on', () => {
     expect(Object.keys(facts).sort()).toEqual([...named].sort())
   })
   it('a real one says where it’s from, on the page', () => {
-    for (const t of PART_TASKS) { const made = t.facts.includes('own') || (t.scene.text ?? []).some((x) => x.includes('There’s no source here')); expect(t.from !== undefined, t.id).toBe(!made); if (t.facts.includes('own')) expect(t.scene.text!.join(' '), t.id).toMatch(/made-up/i) }
+    for (const t of PART_TASKS) { const made = t.facts.includes('own') || about(t).includes('There’s no source here'); expect(t.from !== undefined, t.id).toBe(!made); if (t.facts.includes('own')) expect(about(t), t.id).toMatch(/made-up/i) }
   })
 })
 
@@ -111,7 +116,7 @@ describe('the numbers in the answers, worked out again', () => {
     for (const [i, r] of rows.entries()) if (i) { expect(r[1]).toBeLessThan(rows[i - 1][1]); expect(r[2]).toBeGreaterThan(rows[i - 1][2]) }
   })
   it('a tax at the border, and two islands', () => {
-    const b = taskOf('bicycles')!, teval = cell(b, 'Made in Teval', 1), orland = cell(b, 'Made in Orland', 1), tax = Number(/tax of \$(\d+)/.exec(b.scene.text!.join(' '))![1])
+    const b = taskOf('bicycles')!, teval = cell(b, 'Made in Teval', 1), orland = cell(b, 'Made in Orland', 1), tax = Number(/tax of \$(\d+)/.exec(about(b))![1])
     expect(part('bicycles', 'A').one).toBe(`$${teval + tax}.`); expect(part('bicycles', 'B').one).toContain(`by $${orland - teval}.`); expect(part('bicycles', 'B').one).toContain(`by $${teval + tax - orland}.`)
     const i = taskOf('islands')!, north = cell(i, 'North', 1) / cell(i, 'North', 2), south = cell(i, 'South', 1) / cell(i, 'South', 2)
     expect(part('islands', 'B').one).toBe(`${north}.`); expect(part('islands', 'C').one).toBe(`${south}.`)
