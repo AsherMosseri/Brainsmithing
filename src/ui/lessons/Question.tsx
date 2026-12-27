@@ -26,6 +26,19 @@ export interface QuestionProps<K extends string, A> {
   /** The device isn't saving. */
   unkept: boolean
   onChange: (s: Sitting<K, A>) => void; onStop: () => void; onNext: () => void
+  /** Asked among other subjects' questions (Over.tsx). */
+  among?: Among
+}
+export interface Among {
+  /** The subject it's from. */
+  from: string
+  /** Which question this is, and of how many, and whether anything comes after it. */
+  place: readonly [number, number]
+  last: boolean
+  /** Opens the lesson it's from, once it's been missed. */
+  onLesson: () => void
+  /** Goes on without the ones that have to be heard. */
+  onSkip: () => void
 }
 /** What a page's answer area is handed. */
 export interface Fill<A> { a: A; over: boolean; type: (a: Partial<A>) => void; onEnter: () => void }
@@ -53,8 +66,8 @@ interface Parts<K extends string, S extends Skilled, P, A extends object> extend
   shut?: boolean
 }
 
-export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, checks = 'Enter', onKey, shut = false }: Parts<K, S, P, A>) {
-  const p = sit.problemNow(s), { now } = s, over = now.done !== null, waiting = isWaiting(s), aside = now.done === 'aside', [place, of] = placeOf(s)
+export function QuestionFrame<K extends string, S extends Skilled, P, A extends object>({ s, title, again, unkept, among, onChange, onStop, onNext, sit, ask, body, before, after, strange, end, text = (x) => x, hintName, keys, checks = 'Enter', onKey, shut = false }: Parts<K, S, P, A>) {
+  const p = sit.problemNow(s), { now } = s, over = now.done !== null, waiting = isWaiting(s), aside = now.done === 'aside', [place, of] = among?.place ?? placeOf(s), last = among ? among.last : sit.lastOne(s)
   const screen = useRef<HTMLDivElement>(null), scroll = useRef<HTMLElement>(null), head = useRef<HTMLHeadingElement>(null), go = useRef<HTMLButtonElement>(null), said = useRef<HTMLDivElement>(null), hinted = useRef<HTMLDivElement>(null), same = useRef<HTMLParagraphElement>(null)
   const room = useRoom(screen)
   const { into, onFocus } = useField(scroll)
@@ -108,17 +121,19 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
       <Head title={title} onStop={onStop} right={`${place} of ${of}`} />
       <Unkept on={unkept} />
       <section ref={scroll} className="jv-scroll" tabIndex={0} aria-label="The question">
-        <h1 ref={head} tabIndex={-1} className="prompt long story jv-ask">{ask}</h1>
+        {among && <p id="jv-from" className="skill">{among.from}</p>}
+        <h1 ref={head} tabIndex={-1} className="prompt long story jv-ask" aria-describedby={among && 'jv-from'}>{ask}</h1>
         {body(fill) /* oxlint-disable-line react/refs -- nothing in it is called while drawing, only by a key or a press */}
         <div ref={said} className={now.said || over ? 'feedback shown' : undefined}>
           <div aria-live="polite">
-            {aside && <Aside last={sit.lastOne(s)} />}
+            {aside && <Aside last={last} />}
             {now.said && now.own !== 'yes' && <Said said={now.said} over={over} strange={strange} text={text} once={over && now.misses === 1} before={before} after={after} />}
             {waiting && <p ref={same} id="jv-same" tabIndex={-1} className="jv-same">Did you say the same thing?</p>}
             {over && !aside && end}
           </div>
           {over && !aside && (
             <div className="fb-actions">
+              {among && (now.misses > 0 || now.done === 'shown') && <button type="button" className="quiet" onClick={among.onLesson}>See the lesson</button>}
               {((now.misses > 0 && now.own === undefined) || now.fix === 'right') && <button type="button" className="quiet" disabled={!!now.fix} onClick={() => mark('right')}>{now.fix === 'right' ? 'Counted as right' : 'I was right'}</button>}
               <button type="button" className="quiet" disabled={!!now.fix} onClick={() => mark('report')}>{now.fix === 'report' ? 'Reported' : 'Report a problem'}</button>
             </div>
@@ -151,7 +166,7 @@ export function QuestionFrame<K extends string, S extends Skilled, P, A extends 
           <button type="button" className="secondary" onClick={() => settle(sit.own(s, false, took()))}>No, I missed it</button>
         </div>
       ) : <div className="actionbar jv-bar">
-        <button ref={go} type="button" className="primary" disabled={!over && !can} onMouseDown={(e) => { if (!over) e.preventDefault() }} onClick={(e) => { if (!over) tryIt(); else if (e.detail < 2) onNext() }}>{over ? (sit.lastOne(s) ? 'Finish' : 'Next') : 'Check'}<Hint k={over ? 'Enter' : checks} /></button>
+        <button ref={go} type="button" className="primary" disabled={!over && !can} onMouseDown={(e) => { if (!over) e.preventDefault() }} onClick={(e) => { if (!over) tryIt(); else if (e.detail < 2) onNext() }}>{over ? (last ? 'Finish' : 'Next') : 'Check'}<Hint k={over ? 'Enter' : checks} /></button>
       </div>}
     </div>
   )

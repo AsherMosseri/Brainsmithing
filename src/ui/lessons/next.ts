@@ -29,6 +29,19 @@ let titles: typeof TITLES | null = null
 export const titlesLoaded = (): boolean => titles !== null
 export const loadTitles = async (): Promise<void> => { titles = (await import('./titles.ts')).TITLES }
 
+/** Whether "Go over a few" has anything to ask: a finished lesson that's due, in a subject that can be asked on this device. */
+export const fewReady = (d: Derived, today: number, pages: readonly LessonPage[]): boolean =>
+  Object.entries(d.cards).some(([id, c]) => isDue(c, today) && !reviewedToday(c, today) && pages.some((p) => id.startsWith(p.prefix)))
+
+/** A subject that's been started, for Stats. */
+export interface Going { screen: LessonPage['screen']; name: string; done: number; /** Null until the names are here. */ of: number | null }
+/** How many lessons are finished in each subject that's been started. */
+export function going(d: Derived): Going[] {
+  const cards = Object.keys(d.cards), marks = Object.keys(d.marks)
+  return PAGES.filter((p) => [...cards, ...marks].some((id) => id.startsWith(p.prefix)))
+    .map(({ screen, name, prefix }) => ({ screen, name, done: cards.filter((id) => id.startsWith(prefix)).length, of: titles?.[screen].length ?? null }))
+}
+
 export type To = 'lesson' | 'practice'
 export interface GoOn {
   screen: LessonPage['screen']
@@ -62,10 +75,11 @@ export function goOn(d: Derived, today: number): GoOn | null {
   return { screen, label: `Go on with ${spoken(name)}`, to, line: to === 'practice' ? 'Practice' : up ? up.title : null }
 }
 
-/** What Today asked a page to open with, until the page takes it. */
-let asked: { screen: Screen; to: To } | null = null
-export const askOn = (x: { screen: Screen; to: To } | null): void => { asked = x }
-export function takeOn(screen: Screen): To | null {
+/** What another screen asked a page to open with, until the page takes it: as Today's row does, or at one lesson. */
+type Asked = To | { skill: string }
+let asked: { screen: Screen; to: Asked } | null = null
+export const askOn = (x: { screen: Screen; to: Asked } | null): void => { asked = x }
+export function takeOn(screen: Screen): Asked | null {
   if (asked?.screen !== screen) return null
   const { to } = asked
   asked = null

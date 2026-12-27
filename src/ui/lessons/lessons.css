@@ -28,6 +28,8 @@
 .jv-told { margin-top: 6px; max-width: 36em; white-space: pre-wrap; overflow-wrap: anywhere; }
 .verdict.jv-slip { color: var(--ochre); }
 .jv-hint { margin-top: 16px; padding-left: 12px; border-left: 2px solid var(--line); max-width: 36em; outline: none; overflow-wrap: anywhere; }
+/* Three of them don't fit in a row on a phone, nor two with bigger text. */
+.jv .fb-actions { flex-wrap: wrap; gap: 0 20px; }
 .jv-same { margin-top: 14px; font-weight: 600; outline: none; }
 /* Two answers to one question, neither of them the one to press. */
 .jv-two { grid-template-columns: 1fr 1fr; }

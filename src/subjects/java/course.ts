@@ -26,3 +26,7 @@ export const JAVA_COURSE: Course<Kind, Skill, Problem, Answer> = {
   check: () => [['write', 0], ['fix', 0], ['write', 1]],
   whole: 'write', sitting: 8, tries: 2,
 }
+
+/** What's asked among other subjects: a gap, lines to order, what it prints. Whole lines to write or fix are for the Java page, which has the time and the keys for them. */
+const SHORT: readonly Kind[] = ['blank', 'order', 'says']
+export const JAVA_SHORT: typeof JAVA_COURSE = { ...JAVA_COURSE, kindsOf: (s) => kindsOf(s).filter((k) => SHORT.includes(k)) }

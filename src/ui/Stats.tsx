@@ -22,8 +22,10 @@ import { hasWriting, writingStats } from '../subjects/writing/stats.ts'
 import { hasSpelling, spellingStats } from '../subjects/spelling/stats.ts'
 import { wordyRows } from '../subjects/wordy.ts'
 import { settingsOf } from '../engine/settings.ts'
+import { going } from './lessons/next.ts'
+import { LessonSection } from './LessonStats.tsx'
 import { likelyInput, useApp, useDerived, useNow, usePieces } from './ctx.tsx'
-import { useTricks } from './useWords.ts'
+import { useTitles, useTricks } from './useWords.ts'
 import { pct, titleOf } from './format.ts'
 import { Fold } from './Fold.tsx'
 import { Header } from './Header.tsx'
@@ -60,6 +62,10 @@ export function Stats() {
   const ftcSeries = useMemo(() => prefSeries(d, FTC, today, 60), [d, today])
   const facts = factFluency(d, booted.store.writer, baselineInput(d, booted.store.writer, likelyInput()))
   const games = played(d), wordy = wordyRows(d)
+  // How many lessons a subject has comes with their names, a moment later.
+  const some = going(d).length > 0
+  useTitles(some)
+  const lessons = going(d)
   const started = st.tricks.filter((t) => t.status !== 'new')
   const seenNote = d.settings['seen.mixedNote']?.val === true
   // FTC shows while it's on, or while there's anything of it to show.
@@ -78,7 +84,8 @@ export function Stats() {
       <Header at="stats" />
       <h1 className="page-title">Stats</h1>
       {st.pref === null ? (
-        <p className="prose">Nothing to show yet. Stats start after your first session.</p>
+        some ? <><LessonSection x={lessons} /><p className="prose">The rest starts after your first session.</p></>
+          : <p className="prose">Nothing to show yet. Stats start after your first session.</p>
       ) : (
         <>
           {!seenNote && (
@@ -206,6 +213,7 @@ export function Stats() {
               )}
             </Fold>
           )}
+          {some && <LessonSection x={lessons} />}
           {games.length > 0 && (
             <Fold id="st-games" title="Games and puzzles" line={`${games.length} played`}>
               <section className="section">

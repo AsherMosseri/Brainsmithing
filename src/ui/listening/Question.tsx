@@ -24,7 +24,7 @@ const KEYS: Readonly<Record<Lang, readonly Key[]>> = {
 }
 
 export function Question({ page, ...props }: QuestionProps<Kind, Answer> & { page: EarPage }) {
-  const { s, onStop, onChange } = props, p = page.sit.problemNow(s), { lang } = page, text = mixed(lang), over = s.now.done !== null
+  const { s, onStop, onChange, among } = props, leave = among?.onSkip ?? onStop, p = page.sit.problemNow(s), { lang } = page, text = mixed(lang), over = s.now.done !== null
   const player = usePlayer(lang), typed = p.options.length === 0, heard = s.now.answer.heard === true
   // What was playing isn't needed once it's answered.
   const { hush } = player
@@ -50,7 +50,7 @@ export function Question({ page, ...props }: QuestionProps<Kind, Answer> & { pag
       }}
       end={<Over page={page} p={p} s={s} player={player} />}
       body={(f) => {
-        if (silent) return <Silent lang={lang} onAgain={() => { player.clear(); play(f) }} onStop={onStop} />
+        if (silent) return <Silent lang={lang} onAgain={() => { player.clear(); play(f) }} onStop={leave} />
         const enter = () => { if (!heard || empty(f.a)) play(f); else f.onEnter() }
         const box = { value: f.a.typed, readOnly: f.over, onChange: (x: string) => f.type({ typed: x }), onEnter: enter, lang, most: LONGEST }
         return (
@@ -60,7 +60,7 @@ export function Question({ page, ...props }: QuestionProps<Kind, Answer> & { pag
               <div className="hr-hear">
                 <button type="button" className={heard ? 'secondary' : 'primary'} onClick={() => play(f)}>{heard ? 'Hear it again' : 'Hear it'}{!heard ? <Hint k="Enter" /> : !typed && <Hint k="H" />}</button>
                 {heard && <button type="button" className="secondary" onClick={() => play(f, SLOWER)}>Slower{!typed && <Hint k="S" />}</button>}
-                <button type="button" className="linkish" onClick={() => { player.hush(); onStop() }}>I can’t listen now</button>
+                <button type="button" className="linkish" onClick={() => { player.hush(); leave() }}>I can’t listen now</button>
               </div>
             )}
             {p.kind === 'gap' ? <p lang={lang} className="hr-line hr-gap">{p.cut[0]}<Blank label="The missing words" {...box} />{p.cut[2]}</p>

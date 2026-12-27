@@ -4,8 +4,8 @@ import { masteredLog } from '../src/subjects/mental/sprint-fixture.ts'
 
 export const MONDAY = (h: number, m = 0) => new Date(2027, 0, 4, h, m)
 
-/** Opens the app at `now`, on a clock the test controls, with a backup in which a session ended yesterday; ends on Today. */
-export async function afterASession(page: Page, now: Date, settings: Record<string, unknown> = {}) {
+/** Opens the app at `now`, on a clock the test controls, with a backup in which a session ended yesterday; ends on Today. `also` is anything else that's in the backup. */
+export async function afterASession(page: Page, now: Date, settings: Record<string, unknown> = {}, also: readonly Record<string, unknown>[] = []) {
   await page.clock.install({ time: now })
   await page.goto('/settings')
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
@@ -14,6 +14,7 @@ export async function afterASession(page: Page, now: Date, settings: Record<stri
     { k: 'ss', t, phase: 'start', len: 10 },
     { k: 'ss', t: t + 60_000, phase: 'end', left: 0 },
     ...Object.entries({ 'asked.bedtime': true, ...settings }).map(([key, val], i) => ({ k: 'st', t: t + 120_000 + i, key, val })),
+    ...also,
   ]
   // One trick known, so Stats has something to show.
   const backup = { format: 'brainsmithing-backup', version: 1, events: masteredLog(['mm.a1'], now.getTime(), more) }

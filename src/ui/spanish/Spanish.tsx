@@ -7,6 +7,7 @@ import type { Kind, Skill } from '../../gen/spanish/kit.ts'
 import type { Answer, Problem } from '../../gen/spanish/make.ts'
 import { SPANISH_COURSE, spanishCatalog, spanishSittings } from '../../subjects/spanish/course.ts'
 import { LessonsPage, type Lessons } from '../lessons/Lessons.tsx'
+import { pageOf } from '../lessons/page.ts'
 import { Question } from './Question.tsx'
 import { mixed } from './mixed.tsx'
 import { Sentence } from './Text.tsx'
@@ -17,7 +18,8 @@ const SPANISH_PAGE: Lessons<Kind, Skill, Problem, Answer> = {
   lead: 'Short lessons, then sentences you write yourself. They come back in practice here.',
   idea: mixed,
 }
-export default function Spanish() { return <LessonsPage on={SPANISH_PAGE} /> }
+const Spanish = pageOf(function SpanishLessons() { return <LessonsPage on={SPANISH_PAGE} /> }, SPANISH_PAGE)
+export default Spanish
 
 function Example({ skill }: { skill: Skill }) {
   return (

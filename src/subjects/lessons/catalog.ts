@@ -1,7 +1,7 @@
 // What the lesson pages (Java, Spanish, Money and the others) share: where each skill stands, which
 // lesson is next, what's due, what's asked, and what an answer leaves in the
-// log. Reviews are scheduled like every other subject's and asked only on the
-// skill's own page: no plan reads them.
+// log. Reviews are scheduled like every other subject's and asked on the skill's
+// own page, or a few at a time across subjects (over.ts): no plan reads them.
 //
 // A skill's life: its lesson, or "I know this" and three typed questions. Either
 // one makes its card. A lesson that went badly makes it with a miss, so it's
@@ -179,6 +179,11 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
     const more = once.slice(0, c.sitting - once.length).map((a): Mine => ({ skill: a.skill, how: 'practice', kind: drawKind(r, skillOf(a.skill)!, a.kind), seed: drawSeed(r) }))
     return [...once, ...more]
   }
+  /** One question on each of these due skills, for a sitting across subjects (over.ts), never two about the same thing. */
+  function reviewAsks(ids: readonly string[], name: string): Mine[] {
+    const r = rng(`${c.name}:over:${name}`), had = new Set<string>()
+    return ids.map((skill) => { const kind = drawKind(r, skillOf(skill)!); return { skill, kind, seed: apart(skill, kind, drawSeed(r), had), how: 'review' } })
+  }
   /**
    * One missed, asked again: the same kind in a lesson, and whichever kind comes
    * up in practice. Never one that `asked` has already; where a kind has no
@@ -237,5 +242,5 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
   const wentWell = (asks: readonly Mine[], went: readonly (Went | undefined)[]): boolean =>
     asks.filter((a, i) => a.how === 'lesson' && went[i] && !clean(went[i])).length <= 2 && asks.some((a, i) => wholes.includes(a.kind) && went[i] !== undefined && clean(went[i]) && !went[i].hinted)
 
-  return { nextLesson, due, shaky, lessonAsks, checkAsks, practiceAsks, anotherOf, insteadOf, answerEvents, wentWell }
+  return { nextLesson, due, shaky, lessonAsks, checkAsks, practiceAsks, reviewAsks, anotherOf, insteadOf, answerEvents, wentWell }
 }

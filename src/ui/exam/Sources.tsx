@@ -7,6 +7,7 @@ import { createContext, useContext, useState } from 'react'
 import '../maps/Atlas.tsx'
 import { EXAM } from '../../gen/exam/index.ts'
 import { plainPage } from '../../subjects/plain/course.ts'
+import { pageOf } from '../lessons/page.ts'
 import { plainScreen } from '../plain/screen.tsx'
 import { Parts } from './Parts.tsx'
 
@@ -23,7 +24,8 @@ function InParts() {
 }
 const Lessons = plainScreen('sources', 'How to read a table, a graph, a map or an old text, and how to answer on paper so that it counts. It works for any class. Every question was written here.', plainPage('sources', EXAM), { Extra: InParts })
 
-export default function Sources() {
+const Sources = pageOf(function SourcesPage() {
   const [parts, setParts] = useState(false)
   return parts ? <Parts onOut={() => setParts(false)} /> : <ToParts.Provider value={() => setParts(true)}><Lessons /></ToParts.Provider>
-}
+}, Lessons.on)
+export default Sources

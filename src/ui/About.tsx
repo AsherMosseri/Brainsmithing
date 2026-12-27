@@ -54,6 +54,7 @@ export function About() {
           <li><span className="k">English and words<small>Written by hand. Code checks that each has one right choice.</small></span></li>
           <li><span className="k">Money, Business, and health in Biology<small>For learning. It isn’t advice about your own money, business or health.</small></span></li>
           <li><span className="k">First aid, in Everyday skills<small>Checked against the American Heart Association’s and the Red Cross’s guidelines. It’s practice, not certification.</small></span></li>
+          <li><span className="k">Robotics and robot code<small>This app isn’t connected with FIRST. FIRST Tech Challenge is FIRST’s trademark.</small></span></li>
         </ul>
       </section>
       <Fold id="credits" title="Credits" line="Who and what each part comes from">

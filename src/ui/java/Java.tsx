@@ -9,10 +9,11 @@ import type { Kind, Skill } from '../../gen/java/kit.ts'
 import type { Answer, Problem } from '../../gen/java/program.ts'
 import { SITTING } from '../../subjects/java/catalog.ts'
 import { JAVA_COURSE } from '../../subjects/java/course.ts'
-import { javaSittings } from '../../subjects/java/sitting.ts'
+import { javaShort, javaSittings } from '../../subjects/java/sitting.ts'
 import { catalogOf } from '../../subjects/lessons/catalog.ts'
 import { useApp } from '../ctx.tsx'
 import { LessonsPage, type Lessons } from '../lessons/Lessons.tsx'
+import { pageOf } from '../lessons/page.ts'
 import { Lines, Marked, Plain, Printed } from './Code.tsx'
 import { Question } from './Question.tsx'
 import './java.css'
@@ -32,7 +33,8 @@ function Whole() {
     </>
   )
 }
-export default function Java() { return <LessonsPage on={JAVA_PAGE} /> }
+const Java = pageOf(function JavaLessons() { return <LessonsPage on={JAVA_PAGE} /> }, { ...JAVA_PAGE, sit: javaShort })
+export default Java
 
 function Example({ skill }: { skill: Skill }) {
   const x = skill.example, [runs] = useState(() => shows(x))

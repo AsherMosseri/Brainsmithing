@@ -243,6 +243,9 @@ export async function screenPages(load: Load): Promise<Page[]> {
     ['Business', 'business/Business'], ['Everyday skills', 'skills/Skills'], ['Speaking and people', 'speaking/Speaking'], ['Geography', 'geography/Geography'], ['History', 'history/History'], ['Earth and space', 'earth/Earth'], ['Engineering', 'engineering/Engineering'], ['SAT', 'sat/Sat'], ['Italian', 'italian/Italian'],
     ['Spanish reading', 'lectura/Lectura'], ['Spanish by ear', 'listening/SpanishEar'], ['Italian by ear', 'listening/ItalianEar'], ['Maps and flags', 'maps/Maps']] as const) page('Lessons', `${name}, the page`, (await ui(`${path}.tsx`)).default)
 
+  const over = await ui('lessons/Over.tsx'), money = (await ui('money/Money.tsx')).default.on, first = (await load('/src/gen/money/index.ts')).MONEY.skills[0]
+  page('Go over a few', 'a lesson to look at', over.Look, { x: money, skill: first, onBack: nothing }); page('Go over a few', 'the end', over.End, { missed: [{ screen: 'money', from: 'Money', id: first.id, title: first.title }], unkept: false, onLesson: nothing, onHome: nothing })
+
   const aloud = await ui('aloud/Aloud.tsx'), say = await ui('aloud/Say.tsx'), tasks = (await load('/src/gen/aloud/bank.ts')).SAY_TASKS, take = { bytes: new ArrayBuffer(0), type: 'audio/mp4', ms: 62_000, why: 'pressed', silent: false, levels: [], rate: 1 }
   page('Out loud', 'the page', aloud.Page, { takes: null, onOpen: nothing })
   page('Out loud', 'a task', say.SayView, { task: tasks[0], turn: 0, state: { at: 'idle' }, able: true, ms: 0, dealt: null, homeScreen: false, onDeal: nothing, onPress: nothing, onSaid: nothing, onOut: nothing })

@@ -77,6 +77,9 @@ export function sittingsOf<K extends string, S extends Skilled, P, A>(c: Course<
     return asks.length ? begin('practice', null, name, asks) : null
   }
 
+  /** This subject's part of a sitting across subjects: these skills, one question each. It's never kept for later. */
+  const startReview = (ids: readonly string[], name: string): Mine => begin('practice', null, name, cat.reviewAsks(ids, name))
+
   let last: { key: string; p: P } | null = null
   /** The question on screen. Made once, however often it's drawn. */
   function problemNow(s: Mine): P {
@@ -175,5 +178,5 @@ export function sittingsOf<K extends string, S extends Skilled, P, A>(c: Course<
   }
   const halfDone = (store: Store): string[] => Object.keys(readAll(store)).filter((slot) => resume(store, slot) !== null)
 
-  return { KEY, startLesson, startCheck, startPractice, problemNow, hintsNow, typing, check, hint, showMe, fixed, own, comesBack, lastOne, next, keep, resume, halfDone, ready: c.ready }
+  return { KEY, startLesson, startCheck, startPractice, startReview, problemNow, hintsNow, typing, check, hint, showMe, fixed, own, comesBack, lastOne, next, keep, resume, halfDone, ready: c.ready }
 }

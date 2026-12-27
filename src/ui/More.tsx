@@ -1,5 +1,6 @@
 // What there is besides the plan, under it on Today: the lesson subject used
-// last, all the lessons, the games, and two quiet links. Never part of a plan.
+// last, a few questions to go over once some are due, all the lessons, the games,
+// and two quiet links. Never part of a plan.
 // The rows are there from the first day and while a session is paused. All of it
 // is gone in wind-down and after bedtime, as each one's own rule says.
 
@@ -11,7 +12,8 @@ import type { Settings } from '../engine/settings.ts'
 import { gamesOffered } from '../games/catalog.ts'
 import { longerOffered } from '../subjects/reading/stats.ts'
 import { writeOffered } from '../subjects/writing/stats.ts'
-import { goOn, LESSONS_LINE, type GoOn } from './lessons/next.ts'
+import { useAskable } from './lessons/askable.ts'
+import { fewReady, goOn, LESSONS_LINE, type GoOn } from './lessons/next.ts'
 import { useTitles } from './useWords.ts'
 
 const LINKS: { screen: Screen; label: string; offered: (d: Derived, now: Date, s: Settings) => boolean }[] = [
@@ -30,6 +32,7 @@ export function More({ d, now, s, paused = false, go, onGoOn }: { d: Derived; no
   const titles = useTitles(any)
   // oxlint-disable-next-line react/exhaustive-deps
   const on = useMemo(() => goOn(d, today), [d, today, titles])
+  const askable = useAskable(), few = useMemo(() => fewReady(d, today, askable), [d, today, askable])
   if (!gamesOffered(d, now, s)) return null
   const links = paused ? [] : LINKS.filter((x) => x.offered(d, now, s))
   return (
@@ -37,6 +40,7 @@ export function More({ d, now, s, paused = false, go, onGoOn }: { d: Derived; no
       <h2 id="more-label" className="more-label">Whenever you like</h2>
       <ul className="jv-list jv-subjects">
         {on && <Row id="on" name={on.label} line={on.line ?? (titles === 'failed' ? 'The next lesson' : '\u00a0')} onPress={() => onGoOn(on)} />}
+        {few && <Row id="over" name="Go over a few" line="A short mix from lessons you’ve finished" onPress={() => go('over')} />}
         <Row id="lessons" name="Lessons" line={LESSONS_LINE} onPress={() => go('lessons')} />
         <Row id="games" name="Games and puzzles" line="Sudoku, memory games, trivia and riddles" onPress={() => go('games')} />
       </ul>
