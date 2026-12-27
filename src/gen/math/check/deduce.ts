@@ -76,7 +76,7 @@ function term(w: World, s: string): [string, number] {
 /** A statement as facts, or null when it isn't one. Several joined by "and" give several. */
 export function read(w: World, raw: string): Fact[] | null {
   const s = tidy(raw).replace(/\.$/, '').replace(/^(Angles?|Triangles?) /, (x) => x.toLowerCase()).trim()
-  let m = /^triangles ([A-Z]{3}) and ([A-Z]{3}) are congruent$/.exec(s)
+  let m = /^triangles ([A-Z]{3}) and ([A-Z]{3}) are congruent(?:, with their letters in matching order)?$/.exec(s)
   if (m) return [{ t: 'cong', one: m[1], two: m[2] }]
   if ((m = /^([A-Z]{2}) is (parallel|perpendicular) to ([A-Z]{2})$/.exec(s))) return [{ t: m[2] === 'parallel' ? 'par' : 'perp', a: m[1], b: m[3] }]
   if ((m = /^([A-Z]{2}) and ([A-Z]{2}) are perpendicular to ([A-Z]{2})$/.exec(s))) return [{ t: 'perp', a: m[1], b: m[3] }, { t: 'perp', a: m[2], b: m[3] }]
