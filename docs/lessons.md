@@ -28,12 +28,14 @@ The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects
 
 ## Go over a few
 
-A row on Today, under "Go on with", when a finished lesson is due (decisions 520 to 523). It asks about eight questions from lessons that are done, mixed so that two from one subject don't come in a row where that can be helped.
+A row on Today, under "Go on with", when a finished lesson is due (decisions 520 to 523), unless that row already offers practice in the only subject with any. It asks eight questions, or as many as are due, from lessons that are done, mixed so that two from one subject don't come in a row where that can be helped.
 
 - **What's due** is what each page's Practice would ask first. The subject that has waited longest has the first turn, then each of the others, then round again.
 - **Each subject keeps a sitting of its own inside it** (`sitting.ts`), so tries, hints, "I was right" and the log are as on its page. `over.ts` only says whose turn it is.
+- **Eleven questions at most.** The first three that are missed come back another way. `comesBack` in `over.ts` says whether one will, and the question's screen goes by that.
+- **Lessons this version doesn't have are left out:** by their names (`hasLesson` in `next.ts`) once those are here, and again once the subjects are (`onlyKnown`).
 - **It isn't kept on the device.** Each answer is in the log when it's gone on from, or when the sitting is left. The rest is still due.
-- **After a miss,** "See the lesson" opens its idea and example over the question. The end lists the lessons that were missed, each a way to its own page.
+- **After a miss,** "See the lesson" opens its idea and example over the question. The end lists the lessons that were missed, each a way to its own page, but none in wind-down or after bedtime, when the lessons are closed.
 - **Java** asks a gap, lines to order or what it prints (`JAVA_SHORT`), and never a whole line to write or fix.
 - **By ear** only where the device has a voice. "I can't listen now" goes on without those.
 

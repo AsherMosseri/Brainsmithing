@@ -1659,11 +1659,13 @@ Seven of those were read again and tightened. A power comes to 130 at most, and 
 
 A finished lesson came back only if its own page was opened again. With twenty-two pages, most weren't, so what was learned there faded without a word.
 
-**520. "Go over a few" is one row on Today, and a sitting of about eight questions,** from finished lessons that are due, mixed across the lesson subjects. The row is there only when something is ready, under "Go on with". It says "A short mix from lessons you've finished", and never how many or for how long (decision 438). It isn't part of the day's session, and no plan reads it (decision 254). Wind-down and bedtime hide it with the lessons.
+**520. "Go over a few" is one row on Today, and a sitting of eight questions, eleven at most,** from finished lessons that are due, mixed across the lesson subjects. The row is there only when something is ready, under "Go on with". It says "A short mix from lessons you've finished", and never how many or for how long (decision 438). It isn't part of the day's session, and no plan reads it (decision 254). Wind-down and bedtime hide it with the lessons.
 - **Only what's due by the memory model already running.** A card is made by finishing a lesson, so nothing new can be in it. With more than eight due, each subject gets a turn, the one waiting longest first.
 - **Two from one subject don't come in a row** unless there's no other way, and no skill is picked twice. Each question has its subject's name over it.
-- **A missed one is asked again another way, once,** as on its own page, so a sitting can pass eight.
-- **There's no score at the end.** It names the lessons that were missed, each a way in, or says only that they come back.
+- **A missed one is asked again another way, once,** as on its own page, for the first three. Eight missed used to make sixteen questions, which isn't a few. After three, a miss shows its answer and its lesson and promises no other. It's still down as missed, so it's back soon.
+- **It's not there when "Go on with" already offers practice in the only subject that's due.** Those would be two rows for one thing. With something due elsewhere it's back, and the sitting has every subject in it.
+- **A lesson that only a newer version of the app has is left out.** One can be finished on another device and come here by sync, and asking it would stop the page. With nothing else due, it's back to Today. Stats leaves it out of its count too.
+- **There's no score at the end.** It names the lessons that were missed, each a way in, or says only that they come back. In wind-down and after bedtime the lessons are closed, so there it names none.
 
 **521. Each subject's own rules run its part of the sitting.** `over.ts` decides which skills and whose turn it is. The question, its tries, hints and help, and what goes in the log are the subject's own code, so its page, Stats and sync can't disagree with it. FOLD_VERSION stays 19.
 - **Nothing new is saved, on the device either.** An answer is in the log once it's gone on from, or once the sitting is left with the answer showing. A sitting that's left isn't picked up again: what wasn't asked is still due, so the row is still there. If the app is closed with an answer showing, that one answer is lost, and is asked again.

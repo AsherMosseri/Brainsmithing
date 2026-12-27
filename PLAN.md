@@ -1714,7 +1714,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D513: the answers stay on the device, in a database of their own, and the log hears only that one was finished. FOLD_VERSION stays 19.
 - D518: Its lessons no longer print the answers about gold, cholera, the reindeer and Kadesh, and no two parts of a longer question want the same idea.
 - D519: Where historians or scientists differ, a source says so or leaves the number out: the weight of Mansa Musa's gold, who won at Kadesh, what killed the reindeer.
-- D520: "Go over a few" is a row on Today, there only when a finished lesson is due: about eight questions mixed across the lesson subjects, outside the daily session, with no count and no score.
+- D520: "Go over a few" is a row on Today, there only when a finished lesson is due: eight questions, eleven at most with misses asked again, mixed across the lesson subjects, outside the daily session, with no count and no score.
 - D521: each subject's own code asks, helps and logs, so its page, Stats and sync agree. Nothing new is saved. FOLD_VERSION stays 19.
 - D522: Java asks only its shorter kinds there, and the two subjects by ear come only where the device has a voice.
 - D523: only the subjects in the sitting are fetched. It works offline.
