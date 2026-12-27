@@ -20,7 +20,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/gen/java/whole.ts`, `wide.ts`, `limits.ts` | Whole programs, for the Small programs page (`docs/programs.md`): what they may use beside, and how they're run and checked |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
-The content, reader and page are one file of 775 KB (216 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
+The content, reader and page are one file of 771 KB (214 compressed), with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
 
 ## A lesson
 
