@@ -1,8 +1,8 @@
 // The list of games and logic puzzles, and whichever one is open. This file and
 // everything only it needs is fetched when the list is first opened.
 
-import { useLayoutEffect, useState } from 'react'
-import { GAMES, PUZZLES, puzzleById, WORDY, type GameId, type Group, type PuzzleId, type WordyId } from '../../games/catalog.ts'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { GAMES, isClued, PUZZLES, puzzleById, WORDY, type CluedId, type GameId, type Group, type PuzzleId, type WordyId } from '../../games/catalog.ts'
 import { game24Offered } from '../../games/game24.ts'
 import { loadPlay, nameOf } from '../../games/logic/play.ts'
 import { sprintOffered } from '../../subjects/mental/sprint.ts'
@@ -10,7 +10,7 @@ import { useApp, useDerived, useNow, useSettings } from '../ctx.tsx'
 import { Hint } from '../Session.tsx'
 import { storage, useKeys } from './keys.ts'
 import { Ask } from './kit.tsx'
-import { PuzzleScreen } from './Puzzle.tsx'
+import { PuzzleScreen, type Kit } from './Puzzle.tsx'
 import { Sitting } from './Sitting.tsx'
 import { WordySitting } from './Wordy.tsx'
 import './play.css'
@@ -25,8 +25,35 @@ export default function Games() {
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [open])
   if (open && 'game' in open) return <Sitting id={open.game} onList={list} />
   if (open && 'wordy' in open) return <WordySitting id={open.wordy} onList={list} />
+  if (open && isClued(open.puzzle)) return <Clued id={open.puzzle} onList={list} />
   if (open) return <PuzzleScreen id={open.puzzle} onList={list} />
   return <List onOpen={setOpen} />
+}
+
+/** Not written with its .then: the build would leave the styles' failing out of it (loading.test.ts). */
+const clued = () => import('./Clued.tsx')
+/** The logic grids and cryptarithms: a file of their own, fetched the first time one opens. */
+function Clued({ id, onList }: { id: CluedId; onList: () => void }) {
+  const [kit, setKit] = useState<Kit | 'failed' | null>(null)
+  useEffect(() => {
+    let live = true
+    clued().then((m) => { if (live) setKit(m.KITS[id]) }, () => { if (live) setKit('failed') })
+    return () => { live = false }
+  }, [id])
+  if (!kit) return <div className="screen session" aria-busy="true" />
+  if (kit !== 'failed') return <PuzzleScreen id={id} kit={kit} onList={onList} />
+  return (
+    <div className="screen session">
+      <div className="item">
+        <Ask on="failed">This puzzle didn’t load</Ask>
+        <p className="lead">Check the connection, then try again. After the first time, it works without one.</p>
+      </div>
+      <div className="actionbar">
+        <button type="button" className="primary" onClick={() => location.reload()}>Try again</button>
+        <button type="button" className="quiet" onClick={onList}>All games</button>
+      </div>
+    </div>
+  )
 }
 
 const GROUPS: readonly Group[] = ['Memory', 'Patterns', 'Focus and numbers']

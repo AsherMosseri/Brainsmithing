@@ -7,17 +7,21 @@
 
 import type { Rng } from '../../engine/rng.ts'
 import { hash32, rng } from '../../engine/rng.ts'
-import type { PuzzleId } from '../catalog.ts'
+import type { CluedId, PuzzleId } from '../catalog.ts'
 import { run } from './count.ts'
 import type { Grade } from './grid.ts'
+import type { GridPuzzle } from './grids/clue.ts'
 import { tryKnights, type KnightsPuzzle } from './knights.ts'
+import type { SumPuzzle } from './letters/sum.ts'
 import { tryNonogram, type NonogramPuzzle } from './nonogram.ts'
 import { SEEDS } from './seeds.ts'
 import { trySquare, type SquareKind, type SquarePuzzle } from './squares.ts'
 
 export type Puzzle = SquarePuzzle | NonogramPuzzle | KnightsPuzzle
+/** With the two that have a file of their own (clued.ts). Only their shapes are known here. */
+export type AnyPuzzle = Puzzle | GridPuzzle | SumPuzzle
 
-export interface Making { id: PuzzleId; size: number; grade: Grade }
+export interface Making { id: Exclude<PuzzleId, CluedId>; size: number; grade: Grade }
 
 export const attempt = (m: Making, r: Rng): Generator<void, Puzzle | null> =>
   m.id === 'nonogram' ? tryNonogram(m.size, m.grade, r) : m.id === 'knights' ? tryKnights(m.size, m.grade, r) : trySquare(m.id as SquareKind, m.size, m.grade, r)
@@ -46,8 +50,8 @@ export const makeNow = (m: Making, r: Rng): Puzzle => run(making(m, r))
 
 const SLICE_MS = 8
 /** Makes one without holding up the page: a few milliseconds of work, then the browser gets its turn. */
-export async function makeSoon(m: Making, r: Rng, now: () => number = () => performance.now()): Promise<Puzzle> {
-  const it = making(m, r)
+export const makeSoon = (m: Making, r: Rng, now?: () => number): Promise<Puzzle> => inSlices(making(m, r), now)
+export async function inSlices<T>(it: Generator<void, T>, now: () => number = () => performance.now()): Promise<T> {
   for (;;) {
     const until = now() + SLICE_MS
     while (now() < until) { const x = it.next(); if (x.done) return x.value }
