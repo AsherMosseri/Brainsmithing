@@ -71,8 +71,10 @@ describe('questions to check', () => {
     expect(markedRow(e)!.graphs!.map((x) => x.name)).toEqual([text, other.text])
   })
   it('asks a word’s question again from the bank, by its item id', () => {
-    const e = { k: 'rv', id: 'waaaaa_000004', t: 4, card: 'vo.mitigate', item: 'vo.mitigate#t2', skill: 'vo.words', b: 0, cv: 1, g: 1, ok: false, ms: 900, resp: 'fix' } as Stored
-    expect(markedRow(e)).toMatchObject({ ans: 'mitigated', resp: 'fix', from: 'vo.mitigate#t2, version 1', prompt: expect.stringMatching(/^Nothing could undo the spill/) })
+    const e = { k: 'rv', id: 'waaaaa_000004', t: 4, card: 'vo.mitigate', item: 'vo.mitigate#t2', skill: 'vo.words', b: 0, cv: 2, g: 1, ok: false, ms: 900, resp: 'fix' } as Stored
+    expect(markedRow(e)).toMatchObject({ ans: 'mitigated', resp: 'fix', from: 'vo.mitigate#t2, version 2', prompt: expect.stringMatching(/^Nothing could undo the spill/) })
+    // From before its wrong choices changed.
+    expect(markedRow({ ...e, cv: 1 } as Stored)).toBeNull()
     expect(markedRow({ ...e, item: 'vo.zyzzyva#t2', card: 'vo.zyzzyva' } as Stored)).toBeNull()
     expect(flaggedRow('vo.p.re#q0@1', { n: 4, wrong: 3, p: 3.6 })).toMatchObject({ title: expect.stringContaining('recede'), detail: 'Missed 3 of 4 though expected right. From vo.p.re#q0, version 1.' })
     expect(flaggedRow('vo.mitigate#t2@0', { n: 4, wrong: 3, p: 3.6 })).toBeNull()

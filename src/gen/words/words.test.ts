@@ -36,11 +36,19 @@ describe('the word bank', () => {
     expect([...words, ...parts, ...sources.facts.flatMap((f) => f.entries)].filter((x) => !known.has(x))).toEqual([])
   })
 
-  // The first 393 went out before anyone counted: a few of theirs come up forty times and more.
-  it('gives no wrong choice more than twenty of the later words’ sentences, so none is learned as never right', () => {
+  // A word stands as the right choice in four sentences. Twelve as a wrong one is three for each,
+  // which is what any choice among four faces, so crossing out the familiar ones gains nothing.
+  it('gives no taught word more than twelve sentences as a wrong choice, and no untaught one more than six', () => {
+    const taught = new Set(allWords().map((w) => `${w.word}, ${w.pos}`))
     const words = new Map([...allWords(), ...EXTRA].flatMap((w) => formsOf(w.word, w.pos, w.mass).map((f) => [`${f} ${w.pos}`, `${w.word}, ${w.pos}`] as const))), n = new Map<string, number>()
-    for (const w of allWords().slice(393)) for (const c of w.clozes) for (const x of c.wrong) { const k = words.get(`${x} ${w.pos}`) ?? x; n.set(k, (n.get(k) ?? 0) + 1) }
-    expect([...n].filter(([, uses]) => uses > 20)).toEqual([])
+    for (const w of allWords()) for (const c of w.clozes) for (const x of c.wrong) { const k = words.get(`${x} ${w.pos}`) ?? x; n.set(k, (n.get(k) ?? 0) + 1) }
+    expect([...n].filter(([k, uses]) => uses > (taught.has(k) ? 12 : 6))).toEqual([])
+  })
+
+  it('gives no meaning more than three questions as a wrong choice, for words or for word parts', () => {
+    const over = (wrong: readonly string[]) => { const n = new Map<string, number>(); for (const x of wrong) n.set(x, (n.get(x) ?? 0) + 1); return [...n].filter(([, uses]) => uses > 3) }
+    expect(over(allWords().flatMap((w) => w.closest.wrong))).toEqual([])
+    expect(over([...allParts().flatMap((p) => p.infer), ...allWords().flatMap((w) => w.senses)].flatMap((q) => q.wrong))).toEqual([])
   })
 
   it('never uses a sentence twice', () => {
@@ -72,6 +80,22 @@ describe('the word bank', () => {
     }
     for (const x of at) expect(x / n).toBeGreaterThan(0.22)
     expect(longest / n).toBeLessThan(0.3)
+  })
+
+  it('doesn’t give the answer away by its length, in any kind of question: not the longest or the shortest more than one time in four', () => {
+    const n: Record<string, [number, number, number]> = {}
+    const add = (kind: string, p: WordProblem) => {
+      if (p.answer.kind !== 'choice') return
+      const key = p.answer.text, others = p.answer.options.filter((o) => o.text !== key).map((o) => o.text.length), x = (n[kind] ??= [0, 0, 0])
+      x[0]++
+      if (key.length > Math.max(...others)) x[1]++
+      if (key.length < Math.min(...others)) x[2]++
+    }
+    for (const w of allWords()) for (const a of wordAsks(w.id)) add(a[0], makeWord(w.id, a, 1))
+    // What a part means ("m") draws on other parts' meanings, which are what they are.
+    for (const p of allParts()) for (const a of partAsks(p.id)) if (a[0] !== 'm') add(a[0], makePart(p.id, a, 1))
+    // Eighteen questions about a second sense are too few for a quarter to mean much.
+    for (const [kind, [all, longest, shortest]] of Object.entries(n)) { expect(longest / all, `${kind}: longest`).toBeLessThan(kind === 's' ? 0.34 : 0.25); expect(shortest / all, `${kind}: shortest`).toBeLessThan(0.25) }
   })
 
   it('asks a word’s sentences under different keys, so none comes back the same day', () => {

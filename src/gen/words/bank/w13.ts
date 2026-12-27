@@ -7,9 +7,9 @@ decipher|v|dih-SY-fur|to work out the meaning of something hard to read or under
 .It took me ten minutes to {decipher} my own notes.
 .The spies {deciphered} the message and learned the time of the meeting.
 ?The doctor’s handwriting was so bad that nobody could {decipher} the note.|relegate,deploy,thwart
-?Experts worked for years to {decipher} the symbols carved on the stone.|deter,compel,postpone
-?With a mirror and some patience, we {deciphered} the backward writing.|imposed,deterred,enticed
-?Can you {decipher} this text? It’s nothing but numbers and tiny pictures.|expedite,hoard,deter
+?Experts worked for years to {decipher} the symbols carved on the stone.|inhibit,compel,postpone
+?With a mirror and some patience, we {deciphered} the backward writing.|imposed,subverted,enticed
+?Can you {decipher} this text? It’s nothing but numbers and tiny pictures.|expedite,hoard,dissipate
 #decode|describe,depend,destroy
 
 obscure|adj|ub-SKYOOR|not well known, or hard to see or understand
@@ -21,7 +21,7 @@ obscure|adj|ub-SKYOOR|not well known, or hard to see or understand
 ?Everyone knows the hit song, but only true fans know the {obscure} ones.|notorious,ubiquitous,prominent
 ?The answer turned up in an {obscure} journal that only six libraries keep.|ubiquitous,prominent,contemporary
 ?For some {obscure} reason that nobody can explain, the clock runs only on Mondays.|blatant,explicit,tangible
-?An {obscure} painter in those days, the artist is now known around the world.|eminent,prominent,notorious
+?An {obscure} painter in those days, the artist is now known around the world.|eminent,imminent,notorious
 #little known|badly made,often used,widely loved
 
 panacea|n|pan-uh-SEE-uh|something said to be the answer to every problem
@@ -57,10 +57,10 @@ brazen|adj|BRAY-zun|bold and without any shame
 .A {brazen} raccoon walked into the kitchen and helped itself to dinner.
 .It was a {brazen} lie, told with crumbs still on both cheeks.
 ?In a {brazen} theft, someone carried the statue out the front door at noon.|cordial,benevolent,covert
-?The {brazen} gull stole a sandwich right out of my hand.|timid,apprehensive,reticent
+?The {brazen} gull stole a sandwich right out of my hand.|concise,apprehensive,reticent
 ?With {brazen} disregard for the sign, they swam where swimming was forbidden.|scrupulous,sheepish,sentimental
 ?Copying a whole page word for word and signing it was a {brazen} act.|conscientious,timid,altruistic
-#shameless|spotless,sleepless,careless
+#shameless|spotless,sleepless,brainless
 
 inertia|nm|ih-NUR-shuh|the tendency to stay the same, whether still, moving, or doing nothing
 <in-:not + ert:skill + -ia:state
@@ -70,9 +70,9 @@ inertia|nm|ih-NUR-shuh|the tendency to stay the same, whether still, moving, or 
 .Out of pure {inertia}, I watched two more shows I didn’t like.
 .The hardest part of any project is getting past the {inertia} at the start.
 ?For years, {inertia} kept me in the same boring job; staying was easier than leaving.|decorum,acumen,proficiency
-?The old rule survives through {inertia}: nobody likes it, but nobody bothers to change it.|ingenuity,debris,jargon
-?Because of {inertia}, a shopping cart keeps rolling after you stop pushing.|nostalgia,etiquette,rhetoric
-?It takes a push to overcome the {inertia} of a Sunday afternoon on the couch.|proficiency,ingenuity,testimony
+?The old rule survives through {inertia}: nobody likes it, but nobody bothers to change it.|ingenuity,fortitude,jargon
+?Because of {inertia}, a shopping cart keeps rolling after you stop pushing.|discourse,etiquette,tact
+?It takes a push to overcome the {inertia} of a Sunday afternoon on the couch.|proficiency,ingenuity,intuition
 #tendency to stay the same|love of adventure,wish for revenge,skill with numbers
 
 debris|nm|duh-BREE|the broken pieces left after something is destroyed, or scattered trash
@@ -98,7 +98,7 @@ evolve|v|ih-VOLV|to change and develop slowly over time
 ?Our plan is still {evolving}, so expect a few more changes.|reminiscing,complying,retaliating
 ?The small market slowly {evolved} into a town with streets and a school.|collaborated,complied,contended
 ?Slang {evolves} so quickly that last year’s words already sound old.|coerces,complies,empathizes
-#develop|vanish,argue,repeat
+#develop|vanish,argue,exchange
 
 pivotal|adj|PIV-uh-tul|so important that everything after depends on it
 <pivot:a point something turns on + -al:relating to
@@ -110,7 +110,7 @@ pivotal|adj|PIV-uh-tul|so important that everything after depends on it
 ?The third game was {pivotal}: whoever won it would go on to the finals.|leisurely,melodious,inconsequential
 ?Meeting that teacher was a {pivotal} event that set me on a whole new path.|tangential,monotonous,simplistic
 ?The cook plays a {pivotal} role in the story, since the plot turns on one missing spoon.|concurrent,superfluous,tangential
-#crucial|circular,cheerful,annual
+#crucial|circular,portable,annual
 
 hyperbole|n|hy-PUR-buh-lee|wild exaggeration used for effect, not meant to be believed
 <hyper-:over, beyond + bol:throw
@@ -119,10 +119,10 @@ hyperbole|n|hy-PUR-buh-lee|wild exaggeration used for effect, not meant to be be
 =exaggeration, overstatement, stretching the truth
 .“I’ve told you a million times” is {hyperbole}.
 .Ads run on {hyperbole}: the best, the biggest, the only one you’ll ever need.
-?It’s no {hyperbole} to say that the bridge changed the city.|truce,heirloom,refuge
-?The poem is full of {hyperbole}, such as a river of tears and a heart as big as the moon.|frugality,scrutiny,reciprocity
+?It’s no {hyperbole} to say that the bridge changed the city.|grievance,allegory,refuge
+?The poem is full of {hyperbole}, such as a river of tears and a heart as big as the moon.|fallacy,scope,reciprocity
 ?“This backpack weighs a ton” is a common {hyperbole}.|rationale,preamble,deterrent
-?The review uses {hyperbole}, calling the soup “the greatest event in human history”.|tact,foresight,discretion
+?The review uses {hyperbole}, calling the soup “the greatest event in human history”.|poise,foresight,discretion
 #exaggeration|explanation,imitation,conversation
 
 tepid|adj|TEP-id|only slightly warm, or showing little enthusiasm
@@ -135,7 +135,7 @@ tepid|adj|TEP-id|only slightly warm, or showing little enthusiasm
 ?The {tepid} applause told the comedian that the jokes weren’t landing.|exuberant,avid,tumultuous
 ?Fill the bowl with {tepid} water, neither hot nor cold, and add the yeast.|volatile,ardent,frigid
 ?“It was fine, I guess” is pretty {tepid} praise.|ardent,copious,rampant
-#lukewarm|lonely,boiling,muddy
+#lukewarm|transparent,boiling,muddy
 @The reviews were [tepid], so few people bought tickets.|showing little enthusiasm|slightly warm to touch;late to arrive;full of praise
 
 impose|v|im-POHZ|to force a rule, a cost, or an idea on people
@@ -157,10 +157,10 @@ boisterous|adj|BOY-stur-us|noisy, lively, and a little wild
 =rowdy, noisy, loud, lively, unruly, exuberant, tumultuous
 .The {boisterous} puppies knocked over the water bowl twice.
 .Dinner at my cousins’ house is always {boisterous}.
-?The {boisterous} fans sang and stamped until the stands shook.|serene,reticent,sedentary
+?The {boisterous} fans sang and stamped until the stands shook.|serene,reticent,tepid
 ?A {boisterous} game of tag isn’t a good idea in a museum.|solitary,sedentary,serene
 ?The bus was quiet on the way there and {boisterous} on the way home, after we’d won.|dormant,serene,stagnant
-?The neighbors complained about the {boisterous} party, which had drums and a tuba.|serene,austere,inaudible
+?The neighbors complained about the {boisterous} party, which had drums and a tuba.|serene,austere,laborious
 #rowdy|brave,boring,muscular
 
 jargon|nm|JAR-gun|the special words of a job or group, hard for outsiders to understand
@@ -205,9 +205,9 @@ ensue|v|en-SOO|to happen after something, often because of it
 =follow, result, develop, come next, arise
 .Someone let a goat into the library, and chaos {ensued}.
 .The referee changed the call, and a long argument {ensued}.
-?The lights went out, and a mad rush for the candles {ensued}.|acquiesced,consented,deserved
-?If you put out only one slice of cake for two brothers, an argument will {ensue}.|concur,adorn,comply
-?The two companies joined, and years of confusion {ensued}.|resented,refrained,nominated
+?The lights went out, and a mad rush for the candles {ensued}.|deviated,consented,yearned
+?If you put out only one slice of cake for two brothers, an argument will {ensue}.|concur,wane,comply
+?The two companies joined, and years of confusion {ensued}.|aspired,refrained,speculated
 ?The bell rang by mistake, and in the scramble that {ensued}, I lost a shoe.|abstained,consented,alluded
 #follow|freeze,agree,return
 
@@ -230,10 +230,10 @@ obtuse|adj|ahb-TOOS|slow to understand something that should be plain
 =slow, dense, dull, thick, dim
 .I must be {obtuse}, because I still don’t get the joke.
 .The detective’s {obtuse} partner missed every clue, even the footprints.
-?Stop being {obtuse}; you know perfectly well what I’m asking.|perceptive,astute,prolific
-?Even the most {obtuse} reader could guess who the thief was by page ten.|perceptive,shrewd,astute
-?I dropped hints for a month, but my {obtuse} brother never realized what I wanted for my birthday.|astute,perceptive,shrewd
-?Was the guard {obtuse}, or only pretending not to understand the question?|perceptive,shrewd,lucid
+?Stop being {obtuse}; you know perfectly well what I’m asking.|perceptive,viable,prolific
+?Even the most {obtuse} reader could guess who the thief was by page ten.|perceptive,luminous,durable
+?I dropped hints for a month, but my {obtuse} brother never realized what I wanted for my birthday.|articulate,perceptive,brittle
+?Was the guard {obtuse}, or only pretending not to understand the question?|perceptive,forthright,lucid
 #slow to understand|slow to anger,quick to forgive,eager to help
 
 venture|v|VEN-chur|to go somewhere or say something though there’s some risk
@@ -243,7 +243,7 @@ venture|v|VEN-chur|to go somewhere or say something though there’s some risk
 =dare, risk, go, travel, hazard
 .Few tourists {venture} beyond the main street.
 .May I {venture} a guess? I’d say there are nine hundred beans in the jar.
-?The kitten slowly {ventured} out from under the bed.|capitulated,emanated,derived
+?The kitten slowly {ventured} out from under the bed.|dissipated,emanated,derived
 ?Nobody {ventured} into the old mine without a lamp and a rope.|evoked,articulated,contended
 ?I wouldn’t {venture} a guess about who will win; it’s too close.|embody,circumvent,dismantle
 ?The explorers {ventured} farther south than anyone had gone before.|yielded,articulated,refrained
@@ -258,7 +258,7 @@ lofty|adj|LAWF-tee|very high, or noble and full of high ideals
 ?From the {lofty} tower you could see three counties.|subterranean,voluntary,latent
 ?Ending hunger everywhere is a {lofty} goal, but the club starts with one kitchen.|trivial,sullen,illiterate
 ?The eagles nest on {lofty} cliffs, far out of anyone’s reach.|subterranean,eager,verbose
-?The founders had {lofty} ideals, yet they argued about the coffee bill.|peripheral,defective,inaudible
+?The founders had {lofty} ideals, yet they argued about the coffee bill.|peripheral,defective,threadbare
 #high|soft,early,heavy
 
 contempt|nm|kun-TEMPT|the feeling that someone or something deserves no respect at all
@@ -267,8 +267,8 @@ contempt|nm|kun-TEMPT|the feeling that someone or something deserves no respect 
 =scorn, disdain, disrespect, disgust, derision
 .The villain looks at the villagers with open {contempt}.
 .The critic’s {contempt} for the film was plain from the first line.
-?Tearing up the letter unread showed {contempt} for the person who wrote it.|empathy,nostalgia,solidarity
-?The champion never treats weaker players with {contempt}, and shakes every hand.|integrity,candor,ingenuity
+?Tearing up the letter unread showed {contempt} for the person who wrote it.|empathy,proficiency,solidarity
+?The champion never treats weaker players with {contempt}, and shakes every hand.|integrity,fortitude,ingenuity
 ?My aunt has nothing but {contempt} for instant coffee and won’t have it in the house.|empathy,altruism,frugality
 ?“You people know nothing,” said the duke, in a voice full of {contempt}.|empathy,solace,tact
 #scorn|pride,fear,surprise
@@ -281,8 +281,8 @@ salvage|v|SAL-vij|to save something useful from a wreck, a loss, or a failure
 .We couldn’t save the cake, but we {salvaged} the frosting.
 ?After the flood, the family {salvaged} a few photographs from the mud.|exaggerated,inhibited,admonished
 ?The builder {salvaged} old bricks from the ruined mill to make a garden wall.|scrutinized,fabricated,convened
-?The day started badly, but a sunny afternoon helped {salvage} the trip.|thwart,sabotage,undermine
-?Is there any way to {salvage} a sweater that has shrunk in the wash?|hasten,imitate,coerce
+?The day started badly, but a sunny afternoon helped {salvage} the trip.|thwart,sabotage,ascertain
+?Is there any way to {salvage} a sweater that has shrunk in the wash?|hasten,convey,coerce
 #rescue|damage,polish,replace
 
 consecutive|adj|kun-SEK-yuh-tiv|one right after another, with no gaps
@@ -291,10 +291,10 @@ consecutive|adj|kun-SEK-yuh-tiv|one right after another, with no gaps
 =successive, in a row, back-to-back, straight, continuous
 .It rained for nine {consecutive} days.
 .Four, five, and six are {consecutive} numbers.
-?The team won five {consecutive} games before it finally lost one.|sporadic,intermittent,hypothetical
-?Quinn has read a poem at breakfast on four hundred {consecutive} mornings, never missing one.|sporadic,intermittent,imaginary
+?The team won five {consecutive} games before it finally lost one.|intrinsic,intermittent,hypothetical
+?Quinn has read a poem at breakfast on four hundred {consecutive} mornings, never missing one.|imperceptible,intermittent,dense
 ?We need two {consecutive} dry days, one to paint and the next to let it set.|disparate,concurrent,intermittent
-?This is my third {consecutive} year at the camp; I haven’t missed one since I was twelve.|intermittent,provisional,sporadic
+?This is my third {consecutive} year at the camp; I haven’t missed one since I was twelve.|intermittent,provisional,disparate
 #in a row|at random,in secret,by accident
 
 infuse|v|in-FYOOZ|to fill something with a quality, a flavor, or a feeling
@@ -304,10 +304,10 @@ infuse|v|in-FYOOZ|to fill something with a quality, a flavor, or a feeling
 =fill, instill, steep, soak, inspire, permeate, saturate
 .The new drummer {infused} the band with energy.
 .Garlic and rosemary {infuse} the oil with flavor.
-?A little humor {infused} the serious speech with warmth.|dismantled,reprimanded,deterred
+?A little humor {infused} the serious speech with warmth.|dismantled,reprimanded,isolated
 ?Leave the vanilla bean in the sugar for a week to {infuse} it with flavor.|exhaust,denounce,debunk
 ?The author’s love of the sea {infuses} every page of the book.|impedes,postpones,forfeits
-?The cook {infused} the broth with ginger and lime.|extrapolated,repudiated,persuaded
+?The cook {infused} the broth with ginger and lime.|extrapolated,repudiated,delineated
 #fill|empty,shrink,cover
 
 cumbersome|adj|KUM-bur-sum|heavy, large, or complicated, and so hard to carry or use
@@ -317,7 +317,7 @@ cumbersome|adj|KUM-bur-sum|heavy, large, or complicated, and so hard to carry or
 .The first portable computers were {cumbersome}, as heavy as a sewing machine.
 .Signing up means filling out a {cumbersome} form with sixty boxes.
 ?The old tent was so {cumbersome} that it took three people to carry it.|nimble,subtle,ephemeral
-?The process is {cumbersome}: five signatures, two stamps, and a week’s wait for one key.|expedient,succinct,concise
+?The process is {cumbersome}: five signatures, two stamps, and a week’s wait for one key.|expedient,sincere,concise
 ?Swap that {cumbersome} suitcase for a small bag you can lift with one hand.|nimble,sleek,ephemeral
 ?In a {cumbersome} winter coat and thick mittens, I couldn’t tie my boots.|sheer,nimble,sleek
 #bulky|bumpy,simple,worthless
@@ -330,7 +330,7 @@ intuition|n|in-too-ISH-un|a feeling that you know something without having reaso
 .Good mechanics combine testing with {intuition} built over years.
 ?I couldn’t give a reason; it was just an {intuition} that the box was empty.|amenity,endeavor,heirloom
 ?Sometimes the numbers say one thing and your {intuition} says another.|sequel,clout,scapegoat
-?The chess player moved by {intuition}, too quickly to have worked it all out.|reciprocity,testimony,debris
+?The chess player moved by {intuition}, too quickly to have worked it all out.|reciprocity,tact,stamina
 ?Check your {intuition}: the answer that feels right isn’t always the one that is.|souvenir,refuge,backlash
 #gut feeling|long study,firm promise,good manners
 
@@ -342,7 +342,7 @@ dissuade|v|dih-SWAYD|to talk someone out of doing something
 .We couldn’t {dissuade} Max from swimming in the icy lake.
 .The price {dissuaded} me from buying the bigger one.
 ?The warden tried to {dissuade} the hikers from starting up the mountain in the fog.|elicit,infuse,exonerate
-?Nothing could {dissuade} my sister from keeping a pig in the backyard.|depict,elucidate,convey
+?Nothing could {dissuade} my sister from keeping a pig in the backyard.|accentuate,elucidate,convey
 ?A growling dog behind the gate {dissuaded} us from taking the shortcut.|distorted,replicated,evoked
 ?We tried to {dissuade} Ari from quitting the team, but it was too late.|enumerate,deduce,attribute
 #talk out of|talk about,talk over,talk back to
@@ -358,7 +358,7 @@ flagrant|adj|FLAY-grunt|so clearly wrong that nobody could miss it
 ?Dumping paint in the river, in daylight, was a {flagrant} crime.|covert,subtle,innocuous
 ?With {flagrant} disregard for the sign, the driver parked right in front of the fire station.|tacit,subtle,scrupulous
 ?It wasn’t a small error. It was a {flagrant} lie, printed on page one.|benign,subtle,sincere
-#glaring|sweet,broken,minor
+#glaring|sweet,broken,accidental
 
 threadbare|adj|THRED-bair|worn thin by long use, or repeated so often that it no longer works
 +a threadbare coat, threadbare carpet, a threadbare excuse
@@ -379,7 +379,7 @@ compensate|v|KOM-pun-sayt|to make up for something lost or lacking, or to pay so
 .Long arms {compensate} for the climber’s short legs.
 .The airline {compensated} the passengers for the lost bags.
 ?The shop {compensated} me for the broken lamp with a new one and an apology.|derided,omitted,admonished
-?What the team lacks in height, it {compensates} for with speed.|procrastinates,capitulates,deviates
+?What the team lacks in height, it {compensates} for with speed.|procrastinates,improvises,deviates
 ?Careful planning can {compensate} for a small budget.|allude,deviate,procrastinate
 ?Volunteers aren’t {compensated} for their time, but they do get lunch.|exonerated,coerced,debunked
 #make up for|give up on,look down on,get away with
@@ -391,11 +391,11 @@ retort|n|rih-TORT|a quick, sharp, or clever reply
 =comeback, reply, answer, response, rejoinder
 .“So are you,” was the only {retort} I could think of.
 .The perfect {retort} always comes to me an hour too late.
-?When the heckler shouted, the comedian had a quick {retort} that made the whole room laugh.|mirage,truce,refuge
+?When the heckler shouted, the comedian had a quick {retort} that made the whole room laugh.|mirage,zenith,refuge
 ?“You’re late.” “You’re early” was the {retort}.|vicinity,longevity,prototype
 ?The mayor ignored the insult instead of firing back a {retort}.|benchmark,souvenir,mirage
 ?With a sharp {retort}, the witness made the lawyer sorry to have asked.|refuge,paradigm,niche
-#comeback|question,joke,secret
+#comeback|reunion,discovery,report
 
 desolate|adj|DESS-uh-lut|empty and lonely, with no people or life
 <de-:completely + sol:alone + -ate:being
@@ -406,9 +406,9 @@ desolate|adj|DESS-uh-lut|empty and lonely, with no people or life
 .The road crosses forty miles of {desolate} salt flats.
 ?The mining town has been {desolate} since the last family moved away.|boisterous,opulent,avid
 ?Not a tree, not a house, not a light: it was the most {desolate} place I’d ever seen.|exuberant,lavish,verdant
-?The station felt {desolate} at midnight, with one lamp and no passengers.|festive,boisterous,populous
+?The station felt {desolate} at midnight, with one lamp and no passengers.|elaborate,boisterous,populous
 ?The moon’s surface is {desolate}, a wide gray plain of dust and rock.|verdant,populous,gregarious
-#deserted|delicious,dangerous,crowded
+#deserted|delicious,decorated,crowded
 
 hamper|v|HAM-pur|to make it hard for someone to move or for work to go forward
 +hamper progress, hamper the search, hampered by bad weather
@@ -418,7 +418,7 @@ hamper|v|HAM-pur|to make it hard for someone to move or for work to go forward
 .The heavy costume {hampers} the dancer’s movements.
 ?Heavy snow {hampered} the rescue team, which could move only a mile an hour.|expedited,galvanized,enticed
 ?A broken wrist {hampered} my piano practice for six weeks.|facilitated,cultivated,embodied
-?Missing records {hampered} the investigation from the start.|expedited,facilitated,divulged
-?Will the strong wind {hamper} the firefighters?|embody,expedite,exemplify
+?Missing records {hampered} the investigation from the start.|amassed,facilitated,divulged
+?Will the strong wind {hamper} the firefighters?|embody,expedite,depict
 #hinder|handle,hurry,scatter
 `

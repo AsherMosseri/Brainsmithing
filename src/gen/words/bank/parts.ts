@@ -123,7 +123,7 @@ able|suffix|-able, -ible|able to be, deserving|Latin
 *portable:able to be carried;legible:able to be read;edible:fit to be eaten;commendable:deserving praise;flexible:able to bend
 ~Use -able after most whole words (“breakable”) and often -ible after a root that can’t stand alone (“visible”).
 ?The stains turned out to be [indelible], and the shirt was ruined.|not able to be removed;easy to cover up with paint;caused by grass;hard to see
-?Is the damage [reparable], or do we need a new window?|able to be fixed;very old;covered by insurance;hidden
+?Is the damage [reparable], or do we need a new window?|able to be fixed;made by hand;covered by insurance;hidden
 ?The snow made the road [impassable] until the plow came.|not able to be crossed;shorter;more beautiful;easy to follow after dark
 !A tent is {portable}, so you can take your shelter with you.|port,portably,portability
 
@@ -169,7 +169,7 @@ ize|suffix|-ize|to make, to do|Greek, through Latin
 ~American spelling uses z where British spelling often uses s.
 ?The town plans to [modernize] the old train station, adding elevators and wider doors.|bring up to date;close;paint gray;take a photograph of
 ?The editor asked me to [italicize] every book title.|put in slanted letters;put quotation marks around;spell out;remove
-?To [neutralize] the acid, the student added a little baking soda.|cancel the effect of;heat;pour out;color
+?To [neutralize] the acid, the student added a little baking soda.|cancel the effect of;raise the temperature of;pour out;color
 !At the end of the chapter, write a short {summary}.|summarize,summarized,summarizing
 
 ence|suffix|-ence, -ance|the state, quality, or act of|Latin
@@ -177,7 +177,7 @@ ence|suffix|-ence, -ance|the state, quality, or act of|Latin
 ~It pairs with -ent and -ant: persistent, persistence; reliant, reliance.
 ?Thanks to the dog’s [vigilance], no fox came near the chickens.|watchfulness;friendliness;size;love of food
 ?Our [reliance] on one bridge became clear the day it closed.|state of depending;fee for crossing;pride;view
-?The [emergence] of the new island surprised sailors who knew those waters well.|act of rising into view;slow sinking into the sea;shape;name
+?The [emergence] of the new island surprised sailors who knew those waters well.|act of rising into view;slow sinking into the sea;shape;position
 !It took great {persistence} to finish the thousand-piece puzzle.|persist,persistent,persistently
 
 ment|suffix|-ment|the act, state, or result of|Latin, through French
@@ -233,7 +233,7 @@ dict|root|dict|say, speak|Latin dicere
 duc|root|duc, duct|lead|Latin ducere
 *reduce:bring down;introduce:lead in;conduct:lead, as an orchestra;produce:bring forth
 ?The Romans built an [aqueduct] forty miles long to serve the city.|channel for leading water;wall to keep out enemies;road through the hills;market
-?The quiet library was more [conducive] to study than the noisy cafe.|leading toward, helpful to;too expensive for;closed to;opposed to
+?The quiet library was more [conducive] to study than the noisy cafe.|leading toward, helpful to;too expensive for;closed to;in the same neighborhood as
 ?From the muddy boots, the detective [deduced] that the visitor had come through the garden.|reasoned out;hoped;denied;forgot to mention
 !The {reduction} of noise made the street more pleasant.|reduce,reduced,reducible
 
@@ -261,7 +261,7 @@ mit|root|mit, miss|send|Latin mittere
 pos|root|pos, pon|put, place|Latin ponere
 *compose:put together;expose:put out in view;component:a part put with others;opponent:person set against you
 ?The river [deposits] rich mud on the fields each spring.|puts down;washes away;dries;hides
-?The statue was [repositioned] so that it faced the sea.|placed again in a new way;broken;cleaned;copied
+?The statue was [repositioned] so that it faced the sea.|placed again in a new way;broken;cleaned;covered with a coat of paint
 ?Rain forced us to [postpone] the picnic until Sunday.|put off;enjoy;cancel for good;move indoors
 !The {composition} of the photo draws your eye to the boat.|compose,composed,composing
 
@@ -310,7 +310,7 @@ cept|root|cap, cept, ceiv|take, seize|Latin capere
 ced|root|ced, ceed, cess|go, yield|Latin cedere
 *recede:go back;proceed:go forward;concede:give way;access:a way in
 ?A short speech will [precede] the film, so come early if you want to hear it.|come before;be much longer than;follow;ruin
-?The guests entered in a slow [procession], two by two.|group moving forward;dance;argument;room
+?The guests entered in a slow [procession], two by two.|group moving forward;dance;argument;row of seats near the stage
 ?Please keep the costs from [exceeding] our budget.|going beyond;exactly matching;reaching;changing
 !As a {concession} to the tired hikers, the guide cut a mile off the route.|concede,conceded,concedes
 
@@ -318,12 +318,12 @@ mot|root|mot, mov, mob|move|Latin movere
 *motion:movement;promote:move up or forward;motor:machine that makes things move;remove:move away
 ?With the cast off, the bird was [mobile] again and hopped around the kitchen.|able to move;asleep;loud;hungry after a long rest
 ?The cabin is [remote], forty miles from the nearest store.|far away;warm;for sale;built of logs
-?What was the thief’s [motive]? There was no need for the money.|reason that moves someone to act;punishment decided by a judge;name;method
+?What was the thief’s [motive]? There was no need for the money.|reason that moves someone to act;punishment decided by a judge;hiding place;method
 !The {promotion} came with a new desk and longer hours.|promote,promoted,promotional
 
 tend|root|tend, tens, tent|stretch|Latin tendere
 *contend:strain or struggle against;tendency:a leaning toward;attend:stretch your mind toward;intense:stretched tight, very strong
-?The rope was under such [tension] that it hummed in the wind.|tightness from stretching;water;age;shade from the trees
+?The rope was under such [tension] that it hummed in the wind.|tightness from stretching;water;weight of the passengers;shade from the trees
 ?The snake had swallowed a whole egg, and its body was [distended].|stretched and swollen;striped in green and gold;cold;still
 ?The librarian [extended] my loan by a week.|made longer;wrote down the date of;recorded;canceled
 !The {extension} of the deadline gave everyone two more days.|extend,extended,extensive
@@ -345,14 +345,14 @@ sequ|root|sequ, secut|follow|Latin sequi
 clud|root|clud, clus|shut, close|Latin claudere
 *include:shut in with the rest;exclude:shut out;conclude:close, finish;preclude:shut out ahead of time
 ?The writer became a [recluse], seeing no one and leaving the house once a year.|person who lives shut away;traveler who writes about far places;celebrity;teacher
-?The cottage stands in a [secluded] corner of the woods where nobody goes.|shut off from view;noisy;sunny;famous
+?The cottage stands in a [secluded] corner of the woods where nobody goes.|shut off from view;noisy;filled with tall flowers;famous
 ?The windows are [occluded] by ivy, and no light gets in.|blocked;decorated;broken;opened
 !We reached the {conclusion} that the map was wrong.|conclude,conclusive,conclusively
 
 bio|root|bio|life|Greek bios
 *biology:study of living things;biography:written life story;antibiotic:medicine that acts against living germs;biosphere:all the places on Earth with life
-?The cups are [biodegradable] and will rot away in a few months.|able to be broken down by living things;sold only in very large packs;very cheap;waterproof
-?Bees and flowers have a kind of [symbiotic] bond: each needs the other.|between living things that help each other;that ends as soon as the summer does;brief;violent
+?The cups are [biodegradable] and will rot away in a few months.|able to be broken down by living things;sold only in very large packs;very cheap;able to hold both hot and cold drinks safely
+?Bees and flowers have a kind of [symbiotic] bond: each needs the other.|between living things that help each other;that ends as soon as the summer does;brief;between two people who used to be close friends
 ?The rain forest is one of the richest [biomes] on Earth.|large communities of living things;farms;mines;places to dig for gold and silver
 !The library has a new {biography} of the inventor of the telephone.|biographical,biographically,biographer
 
@@ -367,21 +367,21 @@ log|root|log, logy|word, reason, study of|Greek logos
 *geology:the study of the earth;dialogue:words between people;logical:following reason;zoology:the study of animals
 ?The actor’s [monologue] lasted ten minutes, and nobody else on stage said a word.|long speech by one person;fight between two characters;silence;dance
 ?A student of [ornithology], my aunt can name any bird by its song.|the study of birds;the study of music;the study of names;the study of weather
-?The article’s [terminology] was so technical that I needed a dictionary.|set of special words;artwork;length;number of pages
+?The article’s [terminology] was so technical that I needed a dictionary.|set of special words;artwork;list of the writer’s sources;number of pages
 !The argument is clear, {logical}, and easy to follow.|logic,logically,logician
 
 tele|root|tele|far, distant|Greek tele
 *telescope:a tool for seeing far things;telephone:a tool for hearing far voices;television:pictures sent from far away;telegraph:a machine for writing from far away
 ?With a [telephoto] lens, the photographer got a close shot of the lion from a safe distance.|made for faraway subjects;made for taking pictures in the dark;very light;broken
-?The weather balloon sends back its readings by [telemetry].|measuring and reporting from far away;letters sent by mail;hand;accident
-?Some people claim to be [telepathic], but no test has ever shown it.|able to send thoughts over a distance;able to live forever;able to fly;able to see in the dark
+?The weather balloon sends back its readings by [telemetry].|measuring and reporting from far away;letters sent by mail;a crew of two who ride inside the balloon;accident
+?Some people claim to be [telepathic], but no test has ever shown it.|able to send thoughts over a distance;able to live forever;able to remember every single word they read;able to see in the dark
 !Galileo improved the {telescope} and aimed it at Jupiter.|telescopic,telescopically,telescoped
 
 phon|root|phon|sound, voice|Greek phone
 *telephone:a tool for hearing far voices;symphony:sounds played together;microphone:a tool that picks up small sounds;phonics:reading by the sounds of letters
 ?A [cacophony] of car horns woke the whole street.|harsh mix of sounds;pleasant tune played over and over;sudden stop;long line
 ?The words “pair” and “pear” are [homophones].|words that sound the same;words with opposite meanings;names of fruit;words from French
-?The old [phonograph] played records with a needle and a horn.|machine that plays recorded sound;camera;piano;clock that chimes every hour
+?The old [phonograph] played records with a needle and a horn.|machine that plays recorded sound;camera;piano;clock that chimes at the start of every hour
 !The orchestra’s {symphonic} works fill the first half of the program.|symphony,symphonically,symphonies
 
 chron|root|chron|time|Greek chronos
@@ -423,7 +423,7 @@ path|root|path|feeling, suffering|Greek pathos
 *sympathy:feeling with someone;apathy:lack of feeling;telepathy:feeling another’s thoughts from afar;pathos:power to stir pity
 ?The two cats have a deep [antipathy] and hiss whenever they meet.|strong dislike;close and lasting friendship;resemblance;hunger
 ?The hungry dog’s [pathetic] whine got it half my sandwich.|causing pity;angry;faint;musical, like a song
-?The new nurse was so [empathetic] that patients asked for that nurse by name.|good at sharing others’ feelings;strict about the rules;well paid;forgetful
+?The new nurse was so [empathetic] that patients asked for that nurse by name.|good at sharing others’ feelings;strict about the rules;well paid;quick to finish every job on the list
 !The crowd was {sympathetic} and cheered when the singer began again.|sympathy,sympathize,sympathetically
 
 phil|root|phil|love, friend of|Greek philos

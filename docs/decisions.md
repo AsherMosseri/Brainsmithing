@@ -1550,7 +1550,7 @@ Someone new, on a phone, met three things: the lessons were the last of four sma
 
 ## Fewer words
 
-**490. A script reads every page for walls of text.** The learner's one complaint about how the app reads was a page that was "a wall of text". `scripts/walls.ts` measures every screen, lesson, trick, question, reason and hint: the words before anything can be pressed, the longest paragraph and the longest sentence, worst first. The limits are 45 words or three sentences to a paragraph. 286 pages were past them, and one is left: a puzzle about two people that code words. `scripts/walls.test.ts` keeps the banks there. What the script can't see is in `docs/walls.md`.
+**490. A script reads every page for walls of text.** One page had turned out to be a wall of text. `scripts/walls.ts` measures every screen, lesson, trick, question, reason and hint: the words before anything can be pressed, the longest paragraph and the longest sentence, worst first. The limits are 45 words or three sentences to a paragraph. 286 pages were past them, and one is left: a puzzle about two people that code words. `scripts/walls.test.ts` keeps the banks there. What the script can't see is in `docs/walls.md`.
 
 **491. A paragraph is about 28 words and three sentences at most, and a list is a list.** Decision 353's short paragraphs could still hold five short sentences in a row, which reads like a drumroll. Now three is the most. A line that starts with `- ` is drawn as one of a list, in a lesson's idea, a situation, a Java question and a program's step. What a text to read says (SAT and Spanish reading) stays as its author set it, since its shape is part of the question.
 
@@ -1573,3 +1573,34 @@ The 31, worst first: times tables (1.04), adding decimals (2.14), a percent of a
 **496. A letter to watch is drawn large.** On a tablet, "Watch it" drew a letter about 130 px tall in the corner of a page. To watch it, it's now up to 300 px tall and as wide as the page allows. Tracing and copying on Big paper grow the same way. Everyday and Small keep their real size, because the size is what they're for. Out loud and Small programs now open on what to do ("Something to say", "Start with this program"), where they said "Here's one".
 
 **497. What hasn't been seen.** None of this has been looked at on a real phone or tablet, or heard with a real screen reader, and its browser tests were changed without being run. The large letter's size is worked out, not measured on glass. Still long, by the count: the first pages of the weekday tricks (mm.e12 to e14, about 200 words with their examples), and Settings, which has 270 words with something to press all the way down.
+
+## Words: wrong choices that aren't always the same ones
+
+**500. No taught word is a wrong choice in more than twelve sentences, and no untaught one in more than six.** Readers who answered every question about the first 393 words could cross some words out on sight. “Squander” was wrong in 64 sentences and right in 4, “evade” in 56, “emulate” in 54. 233 taught words were over twelve.
+- **Why twelve:** a word is the right choice in four sentences. Twelve wrong ones make it right one time in four where it stands, which is what any of four choices is, so knowing which words turn up often gains nothing. An untaught word is never right, so it gets half.
+- **What it did:** always picking the word that's rarest as a wrong choice, knowing none of them, was right 58% of the time over the whole bank. Now it's 22%, where chance is 25%. For someone who has met only the first 393 words it was 50% and is 36%, since the limit counts the whole bank.
+- **A meaning is a wrong choice three times at most,** in “closest in meaning” and in the questions about parts, for the same reason: it's the right one about once. “Careful” was at 13.
+- **1,532 of 3,970 questions have new wrong choices,** in 593 words and 35 word parts. No sentence, right choice, meaning or example changed. Nearly every new one is a word the bank teaches, so the reason after a wrong pick says what it means. This tightens the limit in decision 432, which was twenty and only for the later words. The bank's file is as long as before, 686 KB (275 compressed, where it was 271).
+
+**501. Three other ways to cross a choice out are gone, and the check looks for each.**
+
+| | Before | Now |
+|---|---|---|
+| Two wrong choices that mean the same (“sparse” and “meager”) | 538 of 2,772 sentences | 0 |
+| A verb told apart by whether it takes an object | 48 | 0 |
+| Only the answer can go before “that” | 9 | 0 |
+| The right choice is the longest: closest in meaning | 32% | 22% |
+| The same, for an unfamiliar word | 30% | 17% |
+| The same, for a second sense (18 questions) | 61% | 28% |
+
+- **“A” and “an” gave nothing away before,** and still don't: the sentence shows “a(n)” when the choices differ.
+- **What stays:** a sentence that needs “to” or “with” after the word can rule out a verb that never takes it. That's part of knowing the word.
+
+**502. A new version changes no card, due date or history.** All 628 changed entries went up by one. The fold never reads a word's version for anything but the count of each question, and a test plays the same answers at both versions and gets the same state.
+- **The sentences already used still count.** That count was kept by version, so a bump would have started the six sentences over and shown one again early. It now adds up every version.
+- **As with every bump,** a flagged question from before leaves “Questions to check”, and a session left open with one of these questions on screen doesn't resume: a new one starts, and the answers already given are kept.
+- **The 100 words that kept their questions are the ones listed,** since they're fewer. So a word added from now on starts at version 2, which means nothing by itself.
+
+**503. FOLD_VERSION stays 19.** The fold and the graph are the same files.
+
+**504. What hasn't been seen.** Whoever wrote the new choices also read each finished question through, and nobody else has answered them yet. Code can't tell whether a second choice could be defended, so they need fresh readers.

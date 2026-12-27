@@ -10,7 +10,7 @@ debunk|v|dee-BUNK|to show that a popular belief or claim is false
 ?The show takes a famous rumor each week and {debunks} it with an experiment.|perpetuates,embellishes,endorses
 ?Scientists {debunked} the photo of the lake monster: it was a toy boat with a wooden neck.|revered,validated,endorsed
 ?It takes a minute to spread a false story and a week to {debunk} it.|perpetuate,embellish,fabricate
-?The magician {debunked} the mind reader’s act by showing how the trick was done.|endorsed,upheld,substantiated
+?The magician {debunked} the mind reader’s act by showing how the trick was done.|endorsed,rekindled,substantiated
 #prove false|make public,write down,keep secret
 
 adept|adj|uh-DEPT|very good at doing something
@@ -23,7 +23,7 @@ adept|adj|uh-DEPT|very good at doing something
 ?Growing up with six brothers, Lee became {adept} at settling arguments.|averse,contingent,oblivious
 ?Octopuses are {adept} at squeezing through tiny gaps.|averse,oblivious,inept
 ?You don’t have to be {adept} at drawing to enjoy it.|averse,oblivious,eclectic
-#skillful|adult,eager,careful
+#skillful|adult,eager,additional
 
 premonition|n|prem-uh-NISH-un|a feeling that something is about to happen, usually something bad
 <pre-:before + mon:warn + -ition:act of
@@ -45,11 +45,11 @@ condense|v|kun-DENSS|to make something shorter or smaller while keeping what mat
 =shorten, compress, shrink, summarize, abridge, cut down
 .The reporter {condensed} a two-hour speech into three sentences.
 .{Condense} your notes onto one card before the test.
-?The four-hour play was {condensed} into ninety minutes for the school stage.|enumerated,perpetuated,subscribed
-?Can you {condense} this chapter into a paragraph I can read before class?|embellish,erode,proliferate
+?The four-hour play was {condensed} into ninety minutes for the school stage.|enumerated,perpetuated,attributed
+?Can you {condense} this chapter into a paragraph I can read before class?|designate,erode,permeate
 ?The coach {condensed} the long rule book to a single page of drawings.|embellished,admonished,captivated
 ?To fit the poster, we had to {condense} our whole project into fifty words.|exaggerate,ostracize,denounce
-#shorten|copy,explain,soften
+#shorten|copy,preserve,soften
 
 authentic|adj|aw-THEN-tik|real, and exactly what it claims to be
 +authentic food, an authentic signature, an authentic document
@@ -58,10 +58,10 @@ authentic|adj|aw-THEN-tik|real, and exactly what it claims to be
 .An expert said the signature was {authentic}.
 .The restaurant serves {authentic} Thai food, cooked the way the owner’s family cooks at home.
 ?Tests on the paper showed that the old map was {authentic} and not a clever copy.|spurious,flippant,hypothetical
-?The museum has an {authentic} suit from the first moon landing, not a costume from a film.|analogous,imaginary,spurious
+?The museum has an {authentic} suit from the first moon landing, not a costume from a film.|analogous,inquisitive,spurious
 ?The accent sounded {authentic}, but the actor had learned it in a week.|nascent,gradual,homogeneous
-?How can you tell an {authentic} antique from one made last year?|absurd,spurious,imaginary
-#genuine|expensive,polite,famous
+?How can you tell an {authentic} antique from one made last year?|absurd,spurious,agile
+#genuine|athletic,artificial,famous
 
 isolate|v|EYE-suh-layt|to separate something or someone from everything around it
 <isol:island + -ate:verb ending
@@ -70,10 +70,10 @@ isolate|v|EYE-suh-layt|to separate something or someone from everything around i
 =separate, set apart, cut off, detach, single out
 .A landslide {isolated} the village for nine days.
 .To find the fault, {isolate} each part of the circuit and test it alone.
-?The snow closed the only road and {isolated} the farm for a week.|exonerated,persuaded,omitted
-?Unplug the lamps one at a time to {isolate} the one that’s causing the buzz.|nominate,replicate,admonish
-?Living on the top floor with no neighbors, I felt {isolated}.|integrated,assimilated,vindicated
-?The scientists {isolated} one gene and studied it apart from the others.|captivated,alluded,convened
+?The snow closed the only road and {isolated} the farm for a week.|attributed,gauged,reinforced
+?Unplug the lamps one at a time to {isolate} the one that’s causing the buzz.|convey,deride,admonish
+?Living on the top floor with no neighbors, I felt {isolated}.|encompassed,assimilated,vindicated
+?The scientists {isolated} one gene and studied it apart from the others.|captivated,mediated,convened
 #set apart|set free,set fire to,set on edge
 
 backlash|n|BAK-lash|a strong, angry reaction against a change or an idea
@@ -81,9 +81,9 @@ backlash|n|BAK-lash|a strong, angry reaction against a change or an idea
 =reaction, outcry, hostility, resistance, protest
 .The new uniform rule met with a {backlash} from students and parents.
 .After years of plain white kitchens, there’s been a {backlash}: people want color.
-?The company changed its famous recipe and faced a {backlash} from angry customers.|benefactor,truce,sequel
+?The company changed its famous recipe and faced a {backlash} from angry customers.|benefactor,curator,disparity
 ?Fearing a {backlash}, the bakery owners dropped their plan to charge for water.|legacy,consensus,metaphor
-?The ban on bikes led to a {backlash}, and it was lifted within a month.|premise,adage,synopsis
+?The ban on bikes led to a {backlash}, and it was lifted within a month.|premise,adage,juncture
 ?The app’s redesign caused such a {backlash} that the old look came back.|euphemism,consensus,hunch
 #angry reaction|long delay,warm welcome,careful repair
 
@@ -95,7 +95,7 @@ inhibit|v|in-HIB-it|to hold back or slow down an action, a process, or a growth
 .Fear of looking silly can {inhibit} people from asking questions.
 ?Cold weather {inhibits} the growth of most plants.|expedites,cultivates,divulges
 ?Too much criticism at the start can {inhibit} a new writer’s ideas.|cultivate,hasten,galvanize
-?Heavy boots {inhibited} the dancer’s movements, so off they came.|delegated,divulged,replicated
+?Heavy boots {inhibited} the dancer’s movements, so off they came.|delegated,divulged,orchestrated
 ?The noise {inhibited} conversation, so we went outside to talk.|elicited,facilitated,cultivated
 #hold back|hand over,reach out,live in
 
@@ -105,11 +105,11 @@ absurd|adj|ub-SURD|so unreasonable or silly that it’s laughable
 =ridiculous, silly, foolish, nonsensical, preposterous, ludicrous, laughable
 .Forty dollars for a sandwich is {absurd}.
 .The play’s plot is {absurd}: a farmer argues with a hat for an hour.
-?It would be {absurd} to wear a snowsuit to the beach in July.|prudent,judicious,pragmatic
-?The excuse was so {absurd} that even the person telling it began to laugh.|plausible,credible,tedious
+?It would be {absurd} to wear a snowsuit to the beach in July.|intact,judicious,concurrent
+?The excuse was so {absurd} that even the person telling it began to laugh.|brisk,credible,tedious
 ?The rule led to {absurd} results, such as a fine for whistling.|equitable,optimal,plausible
 ?To say that a mouse stole the piano is {absurd}.|plausible,shrewd,pertinent
-#ridiculous|rough,dangerous,hidden
+#ridiculous|rough,absorbent,mathematical
 
 prerequisite|n|pree-REK-wuh-zit|something you must have or do before something else is possible
 <pre-:before + requisit:needed
@@ -117,11 +117,11 @@ prerequisite|n|pree-REK-wuh-zit|something you must have or do before something e
 =requirement, condition, necessity, precondition, qualification
 .Algebra is a {prerequisite} for the physics class.
 .Trust is a {prerequisite} for any real friendship.
-?Being able to swim is a {prerequisite} for the sailing course.|souvenir,repercussion,vestige
+?Being able to swim is a {prerequisite} for the sailing course.|refuge,repercussion,vestige
 ?Check the {prerequisites} before you sign up: you may need two years of Spanish first.|aftermaths,motives,rivalries
 ?A driver’s license is a {prerequisite} for the delivery job.|repercussion,synopsis,mirage
 ?Drawing skill isn’t a {prerequisite}; the class starts from the beginning.|repercussion,dilemma,fiasco
-#requirement|reward,result,replacement
+#requirement|prediction,result,replacement
 
 instill|v|in-STIL|to put an idea or feeling into someone’s mind little by little
 <in-:in + still:drip, drop
@@ -141,9 +141,9 @@ grueling|adj|GROO-uh-ling|extremely tiring and hard to get through
 =exhausting, punishing, arduous, demanding, tough, strenuous, draining
 .The {grueling} climb took eleven hours, most of them in the rain.
 .After a {grueling} week of tryouts, only twelve names were on the list.
-?The race is {grueling}: a hundred miles across the desert in August.|sentimental,serene,nominal
-?Dancers keep a {grueling} schedule of practice, eight hours a day, six days a week.|leisurely,lenient,comical
-?After the {grueling} hike, nobody had the energy to cook.|leisurely,soothing,trivial
+?The race is {grueling}: a hundred miles across the desert in August.|sentimental,serene,coherent
+?Dancers keep a {grueling} schedule of practice, eight hours a day, six days a week.|tacit,lenient,comical
+?After the {grueling} hike, nobody had the energy to cook.|naive,soothing,trivial
 ?What looked like an easy job turned out to be {grueling}, and every muscle ached.|dormant,seamless,nominal
 #exhausting|exciting,frightening,confusing
 
@@ -153,11 +153,11 @@ designate|v|DEZ-ig-nayt|to choose or name someone or something for a special pur
 =appoint, name, choose, assign, select, mark
 .The city {designated} the old mill a landmark.
 .Please {designate} one person to take notes.
-?Each group must {designate} a speaker to report back to the class.|deter,dissuade,plagiarize
+?Each group must {designate} a speaker to report back to the class.|gauge,dissipate,unravel
 ?The field behind the gym is {designated} as a parking area on game days.|coaxed,pondered,lamented
 ?The blue bins are {designated} for paper only.|implored,impeded,provoked
-?The mayor {designated} the first Friday in May as Bike to Work Day.|speculated,exonerated,deduced
-#name|describe,decorate,prevent
+?The mayor {designated} the first Friday in May as Bike to Work Day.|diminished,infused,surpassed
+#name|dismiss,deliver,deceive
 
 composure|nm|kum-POH-zhur|calm control of your feelings, especially under pressure
 <com-:together + pos:put, place + -ure:state
@@ -167,8 +167,8 @@ composure|nm|kum-POH-zhur|calm control of your feelings, especially under pressu
 .The goalkeeper kept perfect {composure} through the whole shootout.
 .When the microphone died, the singer smiled and never lost {composure}.
 ?The speaker lost {composure} for a moment, took a breath, and started again.|proximity,ingenuity,longevity
-?It takes {composure} to answer a rude question politely.|jargon,nostalgia,debris
-?Even with smoke in the hall, the teacher’s {composure} kept the class calm.|longevity,complacency,frugality
+?It takes {composure} to answer a rude question politely.|impetus,trepidation,gusto
+?Even with smoke in the hall, the teacher’s {composure} kept the class calm.|longevity,complacency,disparity
 ?I managed to keep my {composure} until I was out of the room, and then I burst out laughing.|brevity,scrutiny,reciprocity
 #calmness|courage,kindness,wealth
 
@@ -183,7 +183,7 @@ deliberate|adj|dih-LIB-uh-rut|done on purpose, or done slowly and with care
 ?The author’s choice to leave out the names is {deliberate}: it makes the story feel like anyone’s.|inadvertent,arbitrary,erroneous
 ?The painter works in slow, {deliberate} strokes, thinking before each one.|haphazard,frantic,impetuous
 ?The delay was {deliberate}. They wanted the news to come out after the vacation.|inevitable,inadvertent,imaginary
-#intentional|dangerous,generous,secret
+#intentional|devastating,gradual,unsuccessful
 
 tact|nm|takt|skill at saying or doing the right thing without hurting feelings
 >From the Latin word for “touch”: the light touch it takes with people.
@@ -194,9 +194,9 @@ tact|nm|takt|skill at saying or doing the right thing without hurting feelings
 .It takes {tact} to tell a friend that the haircut didn’t work.
 ?“That’s awful” is honest, but it lacks {tact}.|candor,scrutiny,brevity
 ?The manager handled the complaint with {tact}, and the customer left smiling.|indifference,jargon,complacency
-?Turning down an invitation without hurting anyone takes {tact}.|nostalgia,longevity,debris
+?Turning down an invitation without hurting anyone takes {tact}.|hubris,longevity,discourse
 ?Blurting out the price of the gift showed a total lack of {tact}.|stamina,turmoil,momentum
-#sensitivity|strength,speed,humor
+#sensitivity|determination,speed,humor
 
 retaliate|v|rih-TAL-ee-ayt|to do something harmful to someone because they harmed you
 <re-:back + tali:payment in kind + -ate:verb ending
@@ -204,8 +204,8 @@ retaliate|v|rih-TAL-ee-ayt|to do something harmful to someone because they harme
 =strike back, get even, hit back, pay back, take revenge
 .When one store cut its prices, its rival {retaliated} with an even bigger sale.
 .It’s tempting to {retaliate} when someone is rude, but it rarely ends the argument.
-?My brother hid my shoes, so I {retaliated} by hiding the car keys.|empathized,capitulated,acquiesced
-?If you tease a goose, don’t be surprised when it {retaliates}.|procrastinates,fluctuates,capitulates
+?My brother hid my shoes, so I {retaliated} by hiding the car keys.|empathized,wavered,acquiesced
+?If you tease a goose, don’t be surprised when it {retaliates}.|procrastinates,fluctuates,meanders
 ?The country put a tax on its neighbor’s wheat, and the neighbor {retaliated} with a tax on steel.|elapsed,diverged,subsided
 ?Instead of trying to {retaliate}, the younger player walked away.|elapse,wane,culminate
 #hit back|look back,hold back,fall back
@@ -228,7 +228,7 @@ confiscate|v|KON-fih-skayt|to take something away from someone because a rule or
 =seize, take away, impound
 .The guards {confiscated} two water bottles and a jar of jam at the airport gate.
 .Any phone that rings in the theater will be {confiscated} until the show ends.
-?The teacher {confiscated} the water balloons and gave them back on the last day.|improvised,disseminated,fabricated
+?The teacher {confiscated} the water balloons and gave them back on the last day.|implicated,disseminated,fabricated
 ?At the border, officers {confiscate} fruit that could carry insects.|fabricate,adorn,cultivate
 ?The park ranger {confiscated} the net, since fishing there was against the law.|endorsed,renovated,commenced
 ?If you ride a scooter inside the mall, security will {confiscate} it.|condone,simulate,validate
@@ -244,7 +244,7 @@ finite|adj|FY-nyt|having an end or a limit
 ?Oil is a {finite} resource: once it’s used up, there’s no more.|timeless,superfluous,homogeneous
 ?A deck has a {finite} number of cards, but the ways to shuffle it seem endless.|humid,ambivalent,sincere
 ?My patience is {finite}, and you’ve nearly reached the end of it.|invincible,immense,resilient
-?With a {finite} budget, we had to pick either the lights or the costumes.|copious,lavish,ample
+?With a {finite} budget, we had to pick either the lights or the costumes.|robust,contrite,ample
 #limited|perfect,final,delicate
 
 influx|n|IN-fluks|the arrival of many people or things at once
@@ -253,10 +253,10 @@ influx|n|IN-fluks|the arrival of many people or things at once
 =flood, rush, inflow, wave, arrival, stream
 .Every June the town braces for an {influx} of tourists.
 .An {influx} of new players meant we could finally field two teams.
-?The bakery hired extra help to handle the {influx} of customers on holidays.|dearth,truce,epilogue
+?The bakery hired extra help to handle the {influx} of customers on holidays.|dearth,juncture,paradox
 ?After the show aired, the shelter had an {influx} of people wanting to adopt a dog.|epilogue,impasse,dearth
-?The school added three classrooms because of an {influx} of new students.|dearth,absence,adage
-?A sudden {influx} of cold water into the bay sent the fish south.|testimony,dearth,premonition
+?The school added three classrooms because of an {influx} of new students.|analogy,absence,adage
+?A sudden {influx} of cold water into the bay sent the fish south.|scope,dearth,premonition
 #flood|leak,mixture,shortage
 
 contradict|v|kon-truh-DIKT|to say the opposite of, or to disagree with
@@ -266,7 +266,7 @@ contradict|v|kon-truh-DIKT|to say the opposite of, or to disagree with
 =deny, oppose, dispute, disagree with, conflict with, refute, negate
 .The two witnesses {contradicted} each other about the color of the car.
 .You {contradicted} yourself: first it was Tuesday, and then it was Friday.
-?The new evidence {contradicts} the suspect’s story that nobody was home.|corroborates,substantiates,exemplifies
+?The new evidence {contradicts} the suspect’s story that nobody was home.|mediates,substantiates,exemplifies
 ?The two weather reports {contradict} each other: one says sun, and the other says snow.|resent,corroborate,captivate
 ?Nobody dared to {contradict} the king, even when the king said that fish could fly.|entice,renovate,adorn
 ?The last chapter {contradicts} the first, where the same character had never seen the sea.|implores,replicates,anticipates
@@ -289,7 +289,7 @@ falter|v|FAWL-tur|to lose strength or confidence, and hesitate or slow down
 =hesitate, stumble, waver, weaken, pause, flag
 .The singer’s voice {faltered} on the high note and then came back.
 .Sales grew for ten years and then began to {falter}.
-?The guide never {faltered}, even on the narrowest part of the ridge.|elapsed,derived,emanated
+?The guide never {faltered}, even on the narrowest part of the ridge.|ensued,contended,emanated
 ?Halfway through the poem, the reader {faltered}, looked down at the page, and went on.|proliferated,emanated,elapsed
 ?The team led by ten points, but in the last quarter its defense began to {falter}.|flourish,intensify,prevail
 ?My courage {faltered} when I saw how high the diving board really was.|escalated,flourished,prevailed
@@ -302,9 +302,9 @@ incessant|adj|in-SESS-unt|going on without stopping, usually in an annoying way
 =constant, nonstop, ceaseless, endless, unending, continual, perpetual, relentless
 .The {incessant} barking next door kept us up all night.
 .After three weeks of {incessant} rain, even the ducks looked tired of it.
-?The {incessant} beeping of the smoke alarm drove everyone out of the house.|intermittent,sporadic,inaudible
-?A five-year-old’s {incessant} questions can wear out even a patient aunt.|reticent,sparse,inaudible
-?The {incessant} hum of the refrigerator is something you notice only when it stops.|sporadic,intermittent,vivid
+?The {incessant} beeping of the smoke alarm drove everyone out of the house.|intermittent,judicious,porous
+?A five-year-old’s {incessant} questions can wear out even a patient aunt.|reticent,sparse,barren
+?The {incessant} hum of the refrigerator is something you notice only when it stops.|radical,intermittent,vivid
 ?We couldn’t hear the film over the {incessant} chatter of the row behind us.|sporadic,latent,tacit
 #nonstop|loud,pleasant,sudden
 
@@ -327,7 +327,7 @@ omit|v|oh-MIT|to leave something out, on purpose or by accident
 .The recipe {omitted} the baking powder, and the cake came out flat.
 .You can {omit} the last step if you’re in a hurry.
 ?My name was {omitted} from the list, so the guard wouldn’t let me in.|commemorated,assessed,derived
-?To save space, the editor {omitted} the photo and kept the text.|adorned,replicated,embellished
+?To save space, the editor {omitted} the photo and kept the text.|adorned,conveyed,reinforced
 ?If you {omit} the return address, a lost letter can’t find its way back to you.|exaggerate,reiterate,validate
 ?The short version of the story {omits} two characters who appear in the original.|coaxes,reiterates,anticipates
 #leave out|look over,point out,put in
@@ -338,10 +338,10 @@ ornate|adj|or-NAYT|covered with a lot of fancy decoration
 =fancy, elaborate, decorated, showy, lavish, fussy
 .The mirror’s {ornate} gold frame weighed more than the mirror.
 .The palace is so {ornate} that even the doorknobs have faces.
-?The {ornate} ceiling was carved with hundreds of leaves, birds, and stars.|spartan,sullen,nondescript
-?I prefer a plain clock to that {ornate} one with golden angels on it.|austere,nondescript,frugal
-?The first page of the old book has an {ornate} letter, painted with vines and tiny animals.|inaudible,nondescript,austere
-?The writing is {ornate}, with three fancy words where one plain one would do.|austere,succinct,lucid
+?The {ornate} ceiling was carved with hundreds of leaves, birds, and stars.|spartan,sullen,nimble
+?I prefer a plain clock to that {ornate} one with golden angels on it.|contrite,humid,frugal
+?The first page of the old book has an {ornate} letter, painted with vines and tiny animals.|uneasy,inept,austere
+?The writing is {ornate}, with three fancy words where one plain one would do.|austere,humid,lucid
 #heavily decorated|badly damaged,highly polished,freshly painted
 
 flourish|v|FLUR-ish|to grow or develop very well
@@ -352,8 +352,8 @@ flourish|v|FLUR-ish|to grow or develop very well
 .Tomatoes {flourish} in full sun.
 .The arts {flourished} in the city once the new theater opened.
 ?With regular water and plenty of light, the plant {flourished} and soon needed a bigger pot.|stagnated,faltered,succumbed
-?Trade {flourished} when the new harbor opened, and the town doubled in size.|stagnated,dwindled,deteriorated
-?Some students {flourish} in small classes, where they can speak up.|stagnate,succumb,deteriorate
+?Trade {flourished} when the new harbor opened, and the town doubled in size.|floundered,dwindled,deteriorated
+?Some students {flourish} in small classes, where they can speak up.|recoil,succumb,deteriorate
 ?The bakery {flourished} from its first day, with a line out the door each morning.|floundered,stagnated,dwindled
 #thrive|decorate,wander,fade
 
@@ -363,8 +363,8 @@ judicious|adj|joo-DISH-us|showing good judgment and careful thought
 =wise, sensible, careful, prudent, thoughtful, sound, astute
 .With {judicious} planning, the money lasted all year.
 .A {judicious} pinch of salt improves almost any soup.
-?It would be {judicious} to read the whole contract before you sign it.|impetuous,superfluous,reckless
-?The {judicious} coach rested the best players early and had them fresh for the final.|reckless,impetuous,capricious
+?It would be {judicious} to read the whole contract before you sign it.|flagrant,superfluous,reckless
+?The {judicious} coach rested the best players early and had them fresh for the final.|reckless,sheepish,capricious
 ?Spending every dollar in the first week was not a {judicious} use of the prize.|seamless,contingent,meager
 ?Make {judicious} use of quotations: two good ones beat ten dull ones.|copious,remorseful,indiscriminate
 #wise|legal,quick,strict
@@ -375,9 +375,9 @@ enigma|n|uh-NIG-muh|a person or thing that is mysterious and hard to understand
 .How the birds find their way home was an {enigma} for centuries.
 .Even to close friends, the quiet poet was an {enigma}.
 ?The new neighbor is an {enigma}: no name on the door, no visitors, and the lights on all night.|archetype,proponent,mediator
-?What the strange carvings mean remains an {enigma} that no expert has solved.|sequel,souvenir,impediment
+?What the strange carvings mean remains an {enigma} that no expert has solved.|asset,inkling,impediment
 ?My cat is an {enigma}, and I’ve stopped trying to explain anything it does.|proponent,prerequisite,mediator
-?For years the missing page was an {enigma}, until someone found it inside another book.|incentive,truce,proponent
+?For years the missing page was an {enigma}, until someone found it inside another book.|incentive,upheaval,proponent
 #mystery|enemy,machine,answer
 
 exonerate|v|ig-ZON-uh-rayt|to show officially that someone isn’t guilty or to blame
@@ -388,9 +388,9 @@ exonerate|v|ig-ZON-uh-rayt|to show officially that someone isn’t guilty or to 
 .The video {exonerated} the driver: the light had been green.
 .New evidence {exonerated} the prisoner after nine years.
 ?A receipt with the time on it {exonerated} the waiter, who had been across town that night.|denounced,reprimanded,implicated
-?The report {exonerates} the dog; it was the cat that broke the lamp.|disparages,reprimands,denounces
+?The report {exonerates} the dog; it was the cat that broke the lamp.|improvises,reprimands,denounces
 ?The lawyer hoped that the fingerprints would {exonerate} the accused gardener.|entice,denounce,ostracize
-?When the real thief confessed, the clerk was {exonerated} and got an apology.|imitated,ostracized,deployed
+?When the real thief confessed, the clerk was {exonerated} and got an apology.|extrapolated,ostracized,deployed
 #clear of blame|fill with pride,tell off in public,send to prison
 
 brevity|nm|BREV-ih-tee|the quality of being short, especially in speech or writing
@@ -403,17 +403,17 @@ brevity|nm|BREV-ih-tee|the quality of being short, especially in speech or writi
 ?The poem’s {brevity} is part of its power; it has only eleven words.|indifference,decorum,longevity
 ?Known for {brevity}, the judge never used ten words when four would do.|gusto,reciprocity,stamina
 ?We were surprised by the {brevity} of the meeting, which ended before our coffee had cooled.|hierarchy,longevity,solidarity
-?A telegram cost money by the word, so {brevity} paid.|indignation,nostalgia,empathy
-#shortness|bravery,honesty,beauty
+?A telegram cost money by the word, so {brevity} paid.|poise,integrity,morale
+#shortness|bravery,honesty,helpfulness
 
 skewed|adj|skyood|not balanced or accurate because it leans to one side
 +skewed results, a skewed view, skewed toward
 =biased, distorted, slanted, lopsided, unbalanced, misleading
 .Asking only dog owners gave the survey {skewed} results.
 .The news left us with a {skewed} picture of what the city is like.
-?The poll was {skewed} because it reached only people with landline phones.|equitable,impartial,optimal
+?The poll was {skewed} because it reached only people with landline phones.|equitable,vehement,optimal
 ?Counting cars at midnight gives a {skewed} idea of how busy the road is.|definitive,lucid,exemplary
-?One player scored ninety points, so the average is {skewed} and tells you little about the team.|steadfast,tenacious,impeccable
+?One player scored ninety points, so the average is {skewed} and tells you little about the team.|steadfast,palpable,impeccable
 ?From reading only bad reviews, I had a {skewed} view of the restaurant.|voluntary,definitive,innate
 #slanted|skilled,hidden,finished
 `

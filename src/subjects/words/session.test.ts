@@ -179,6 +179,22 @@ describe('a word’s typed review', () => {
     }
     expect(new Set(seen).size).toBe(6)
   })
+  it('keeps its card, its due day and the sentences already used when its questions get a new version', async () => {
+    const w = new World()
+    await play(w, w.run([closeBlock()]))
+    for (let i = 0; i < 3; i++) { w.clock += (i + 1) * 40 * DAY; await play(w, w.run([review([FIRST])])) }
+    const now = w.d
+    // The same log as an app from before the change wrote it: every answer at version 1.
+    w.events = w.events.map((e) => (e.k === 'rv' ? { ...e, cv: 1 } : e))
+    const before = w.d, state = (d: Derived) => ({ cards: d.cards, skills: d.skills, due: dueVocab(d, w.today), next: nextWord(d), stats: wordStats(d, sch, new Date(w.clock)), list: wordList(d) })
+    expect(w.reviews().map((e) => e.cv)).toEqual([1, 1, 1, 1])
+    expect(state(before)).toEqual(state(now))
+    w.clock += 200 * DAY
+    const { items } = await play(w, w.run([review([FIRST])])), last = items[0].served
+    expect(last.cv).toBe(2)
+    expect(w.reviews().slice(0, 4).map((e) => e.item.split('#')[1].slice(1))).not.toContain(last.item!.split('#')[1].slice(1))
+  })
+
   it('counts in Stats and the list', async () => {
     const w = new World()
     await due(w)

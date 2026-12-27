@@ -11,9 +11,9 @@ import { isPart, WORDS_SKILL } from './catalog.ts'
 
 const SEED_MAX = 2 ** 31 - 1
 
-/** How often a word's question has been answered, and its sentence, typed or chosen. */
+/** How often a word's question has been answered, and its sentence, typed or chosen. An older version counts too: its choices were others, but its sentence was the same. */
 function used(d: Derived, id: string, ask: Ask): number {
-  const n = (a: string) => d.items[`${id}#${a}@${wordVersion(id)}`]?.n ?? 0
+  const n = (a: string) => Array.from({ length: wordVersion(id) }, (_, i) => d.items[`${id}#${a}@${i + 1}`]?.n ?? 0).reduce((x, y) => x + y)
   return ask[0] === 't' ? n(ask) + n(`c${ask.slice(1)}`) : ask[0] === 'c' ? n(ask) + n(`t${ask.slice(1)}`) : n(ask)
 }
 

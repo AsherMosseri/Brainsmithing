@@ -7,10 +7,10 @@ articulate|v|ar-TIK-yuh-layt|to put an idea or a feeling into clear words
 =express, state, voice, say, convey, elucidate, explain, enumerate
 .I knew something was wrong but couldn’t {articulate} what it was.
 .The speech {articulated} what many people had been feeling.
-?Try to {articulate} your question in one sentence before you ask it.|deplete,withstand,squander
-?The poet {articulates} feelings that most of us can’t put into words.|procures,hoards,deviates
-?Although the plan was clear in Sol’s mind, it was hard to {articulate} to the others.|coerce,evade,withstand
-?The coach {articulated} the goal so clearly that every player could repeat it.|squandered,evaded,depleted
+?Try to {articulate} your question in one sentence before you ask it.|scour,withstand,encompass
+?The poet {articulates} feelings that most of us can’t put into words.|confiscates,relegates,abolishes
+?Although the plan was clear in Sol’s mind, it was hard to {articulate} to the others.|divert,bestow,withstand
+?The coach {articulated} the goal so clearly that every player could repeat it.|confounded,deplored,upheld
 #express clearly|arrive suddenly,argue loudly,listen closely
 
 austere|adj|aw-STEER|very plain and simple, with no comfort or decoration
@@ -21,8 +21,8 @@ austere|adj|aw-STEER|very plain and simple, with no comfort or decoration
 .The sailor’s cabin was {austere}: a bed, a chair, and one window.
 .The designer is known for {austere} gray buildings.
 ?Their {austere} cabin had a table, two chairs, and nothing on the walls.|opulent,whimsical,copious
-?The room was {austere}, with white walls, a hard bench, and no pictures.|opulent,vivid,lavish
-?During the lean years, the family led an {austere} life with few comforts.|opulent,jubilant,elaborate
+?The room was {austere}, with white walls, a hard bench, and no pictures.|ostentatious,vivid,preposterous
+?During the lean years, the family led an {austere} life with few comforts.|uncanny,inquisitive,elaborate
 ?After the gold and mirrors of the palace, the {austere} little cottage felt like another world.|opulent,ubiquitous,ornate
 #plain and severe|rich and showy,soft and warm,loud and busy
 
@@ -33,10 +33,10 @@ candor|nm|KAN-dur|the quality of being honest and direct
 =honesty, frankness, openness, sincerity, integrity
 .I appreciated the {candor} of the mechanic, who said the car wasn’t worth fixing.
 .The memoir is loved for its {candor}.
-?The manager’s {candor} was a surprise: “I was wrong,” came the answer.|animosity,serendipity,conformity
-?With unusual {candor}, the company admitted that the product didn’t work.|remorse,hindsight,conformity
-?A good friend offers {candor} when flattery would be easier.|turmoil,animosity,conformity
-?The interview is worth reading for its {candor}; nothing was dodged.|scrutiny,serendipity,turmoil
+?The manager’s {candor} was a surprise: “I was wrong,” came the answer.|proximity,clout,momentum
+?With unusual {candor}, the company admitted that the product didn’t work.|solace,equilibrium,hubris
+?A good friend offers {candor} when flattery would be easier.|proximity,trepidation,discourse
+?The interview is worth reading for its {candor}; nothing was dodged.|discretion,breach,folly
 #honesty|kindness,courage,secrecy
 
 deterrent|n|dih-TUR-unt|something that discourages people from doing a thing
@@ -46,11 +46,11 @@ deterrent|n|dih-TUR-unt|something that discourages people from doing a thing
 =discouragement, obstacle, warning, impediment
 .A barking dog is a good {deterrent} to burglars.
 .The high price is a {deterrent} for many buyers.
-?Bright lights in the parking lot act as a {deterrent} to thieves.|benefactor,prelude,catalyst
+?Bright lights in the parking lot act as a {deterrent} to thieves.|stance,conviction,counterpart
 ?The fine is small, so it isn’t much of a {deterrent}; people park there anyway.|relic,proponent,milestone
 ?The scarecrow was meant as a {deterrent}, but the crows sat on it.|motif,mentor,novice
-?A camera by the door is a {deterrent} even when it isn’t switched on.|catalyst,criterion,proponent
-#discouragement|agreement,invitation,improvement
+?A camera by the door is a {deterrent} even when it isn’t switched on.|critique,recluse,breach
+#discouragement|transportation,invitation,improvement
 
 exacerbate|v|ig-ZASS-ur-bayt|to make a bad situation even worse
 <ex-:thoroughly + acerb:harsh, bitter + -ate:verb ending
@@ -59,10 +59,10 @@ exacerbate|v|ig-ZASS-ur-bayt|to make a bad situation even worse
 =worsen, aggravate, inflame, intensify, compound, escalate, amplify
 .Shouting only {exacerbated} the argument.
 .The roadwork {exacerbated} the usual morning traffic.
-?Ignoring the leak only {exacerbated} the damage to the ceiling.|alleviated,rectified,elucidated
-?The drought was bad enough, and the hot wind {exacerbated} it.|mitigated,placated,alleviated
+?Ignoring the leak only {exacerbated} the damage to the ceiling.|lamented,authenticated,designated
+?The drought was bad enough, and the hot wind {exacerbated} it.|mitigated,convened,delegated
 ?Copying the whole office on the email will only {exacerbate} the disagreement.|reconcile,alleviate,rectify
-?Cutting the bus service will put more cars on the road and {exacerbate} the parking problem.|alleviate,mitigate,rectify
+?Cutting the bus service will put more cars on the road and {exacerbate} the parking problem.|ascertain,mitigate,ponder
 #make worse|make clear,make fair,make smaller
 
 esoteric|adj|es-uh-TAIR-ik|understood by only a small group with special knowledge
@@ -72,9 +72,9 @@ esoteric|adj|es-uh-TAIR-ik|understood by only a small group with special knowled
 =obscure, specialized, cryptic, abstract
 .The lecture was on an {esoteric} branch of math that few people study.
 .Chess books can seem {esoteric} until you learn the notation.
-?The article was full of {esoteric} terms known only to people who repair pipe organs.|ubiquitous,mundane,conventional
-?My aunt collects books on {esoteric} subjects that perhaps thirty people in the world can follow.|prevalent,ubiquitous,mundane
-?The jokes were so {esoteric} that only the three beekeepers in the audience laughed.|conventional,mundane,trivial
+?The article was full of {esoteric} terms known only to people who repair pipe organs.|naive,mutual,unruly
+?My aunt collects books on {esoteric} subjects that perhaps thirty people in the world can follow.|prevalent,gratuitous,vulnerable
+?The jokes were so {esoteric} that only the three beekeepers in the audience laughed.|exorbitant,intact,spontaneous
 ?Writing for the general public means leaving out {esoteric} details that only experts follow.|pertinent,explicit,ubiquitous
 #known to only a few|known to be false,known for its beauty,known by everyone
 
@@ -85,10 +85,10 @@ persevere|v|pur-suh-VEER|to keep trying in spite of difficulty
 =persist, continue, keep going, endure
 .Learning the violin is hard at first, but {persevere}.
 .The climbers {persevered} through snow and wind to reach the hut.
-?The first ten tries failed, but the inventor {persevered} until the eleventh one flew.|procrastinated,capitulated,succumbed
-?The trail is steep, but if you {persevere}, the view from the top is worth it.|procrastinate,succumb,stagnate
-?The runners {persevered} through the last painful miles.|succumbed,converged,capitulated
-?It’s tempting to quit when a puzzle gets hard, but I decided to {persevere}.|capitulate,succumb,acquiesce
+?The first ten tries failed, but the inventor {persevered} until the eleventh one flew.|subsided,reverted,concurred
+?The trail is steep, but if you {persevere}, the view from the top is worth it.|retaliate,succumb,stagnate
+?The runners {persevered} through the last painful miles.|speculated,differed,ensued
+?It’s tempting to quit when a puzzle gets hard, but I decided to {persevere}.|detract,fluctuate,acquiesce
 #keep going|give in,start over,look back
 
 compel|v|kum-PEL|to force someone to do something, or to make them feel they must
@@ -98,10 +98,10 @@ compel|v|kum-PEL|to force someone to do something, or to make them feel they mus
 =force, oblige, drive, coerce, require, induce, constrain
 .I felt {compelled} to say something when nobody else did.
 .The law {compels} drivers to stop for a school bus.
-?The storm {compelled} the boats to return to the harbor.|yearned,persevered,refrained
-?No one can {compel} you to sign; the choice is yours.|embellish,replenish,emulate
-?A sense of duty {compelled} the witness to come forward.|squandered,depleted,compiled
-?The rules {compel} every member to speak, even on small matters.|replenish,embellish,revere
+?The storm {compelled} the boats to return to the harbor.|warranted,salvaged,condensed
+?No one can {compel} you to sign; the choice is yours.|assimilate,erode,convene
+?A sense of duty {compelled} the witness to come forward.|dismantled,concocted,derided
+?The rules {compel} every member to speak, even on small matters.|abridge,evoke,conserve
 #force|invite,forbid,forgive
 
 latent|adj|LAY-tunt|present but hidden or not yet active
@@ -111,10 +111,10 @@ latent|adj|LAY-tunt|present but hidden or not yet active
 =hidden, dormant, undeveloped, concealed, implicit
 .The art class brought out a {latent} talent for drawing.
 .Dusting with powder made the {latent} fingerprints show up.
-?Nobody guessed at Omar’s {latent} gift for singing until the school play.|blatant,conspicuous,notorious
-?The defect was {latent} and didn’t show itself until the machine was a year old.|conspicuous,blatant,overt
-?The old rivalry had been {latent} for years, but one careless remark brought it out into the open.|overt,conspicuous,palpable
-?A good teacher can spot {latent} ability in a student who has never shown it.|blatant,overt,notorious
+?Nobody guessed at Omar’s {latent} gift for singing until the school play.|blatant,jarring,hypocritical
+?The defect was {latent} and didn’t show itself until the machine was a year old.|forthright,ostentatious,overt
+?The old rivalry had been {latent} for years, but one careless remark brought it out into the open.|overt,flamboyant,radical
+?A good teacher can spot {latent} ability in a student who has never shown it.|skewed,overt,exorbitant
 #hidden|recent,borrowed,obvious
 
 analogous|adj|uh-NAL-uh-gus|similar in a way that lets you compare two things
@@ -125,8 +125,8 @@ analogous|adj|uh-NAL-uh-gus|similar in a way that lets you compare two things
 .A heart is {analogous} to a pump.
 .The two court cases were {analogous}, so the judge ruled the same way.
 ?The way the brain stores memories is loosely {analogous} to filing papers in a cabinet.|extraneous,adverse,oblivious
-?A bird’s wing is {analogous} to a fin, since each pushes against what surrounds it.|detrimental,hostile,impartial
-?A computer’s memory is {analogous} to a desk: the bigger it is, the more you can spread out.|adverse,superfluous,detrimental
+?A bird’s wing is {analogous} to a fin, since each pushes against what surrounds it.|detrimental,indigenous,hypocritical
+?A computer’s memory is {analogous} to a desk: the bigger it is, the more you can spread out.|susceptible,subordinate,detrimental
 ?To explain electric current, the teacher used an {analogous} case: water moving through a pipe.|anomalous,arbitrary,extraneous
 #comparable|opposite,annoying,unrelated
 
@@ -137,10 +137,10 @@ lenient|adj|LEEN-yunt|not strict, and kind about punishing mistakes
 =mild, forgiving, tolerant, merciful, easygoing, benign, benevolent
 .The new teacher is {lenient} about late homework, within reason.
 .Because it was a first offense, the penalty was {lenient}.
-?The referee was {lenient} and let several small fouls go.|stringent,rigorous,vigilant
-?My grandparents were more {lenient} than my parents, and bedtime was only a suggestion.|stringent,meticulous,austere
+?The referee was {lenient} and let several small fouls go.|stringent,pompous,intact
+?My grandparents were more {lenient} than my parents, and bedtime was only a suggestion.|stringent,meticulous,avid
 ?The judge could have closed the shop but chose a {lenient} penalty, a small fine.|harsh,stringent,profound
-?Is a grader who forgives every spelling error too {lenient}?|stringent,rigorous,meticulous
+?Is a grader who forgives every spelling error too {lenient}?|stringent,laborious,ostentatious
 #not strict|not honest,not simple,not patient
 
 scrutiny|nm|SKROO-tuh-nee|very close and careful examination
@@ -150,10 +150,10 @@ scrutiny|nm|SKROO-tuh-nee|very close and careful examination
 =examination, inspection, study, analysis
 .The company’s accounts are under {scrutiny}.
 .The excuse didn’t stand up to {scrutiny}.
-?The painting looked genuine, but under {scrutiny} the signature turned out to be fake.|camaraderie,serendipity,solidarity
-?After the accident, the bridge came under close {scrutiny} from engineers.|solidarity,remorse,rapport
-?A theory has to survive the {scrutiny} of other scientists before it is accepted.|conformity,camaraderie,remorse
-?Every word of the contract received careful {scrutiny}.|animosity,serendipity,rapport
+?The painting looked genuine, but under {scrutiny} the signature turned out to be fake.|poise,decorum,solace
+?After the accident, the bridge came under close {scrutiny} from engineers.|proximity,discourse,clout
+?A theory has to survive the {scrutiny} of other scientists before it is accepted.|intuition,scope,counterpart
+?Every word of the contract received careful {scrutiny}.|trepidation,equilibrium,morale
 #close examination|sudden luck,strong dislike,shared effort
 
 mundane|adj|mun-DAYN|ordinary, everyday, and not very interesting
@@ -176,10 +176,10 @@ cultivate|v|KUL-tuh-vayt|to develop something over time with care
 =develop, nurture, grow, foster, encourage, improve
 .Good writers {cultivate} the habit of rereading their work.
 .Farmers in the valley {cultivate} grapes and olives.
-?It takes years to {cultivate} a reputation for fairness.|infer,thwart,speculate
-?The gardener {cultivates} forty kinds of roses.|refutes,evades,emulates
-?Over many lunches, the two rivals {cultivated} a real friendship.|circumvented,depleted,refuted
-?You can {cultivate} patience by practicing it in small ways every day.|procure,refute,enumerate
+?It takes years to {cultivate} a reputation for fairness.|surmount,transcribe,isolate
+?The gardener {cultivates} forty kinds of roses.|exerts,negates,concocts
+?Over many lunches, the two rivals {cultivated} a real friendship.|deplored,transcribed,deployed
+?You can {cultivate} patience by practicing it in small ways every day.|exhaust,publicize,entail
 #develop with care|borrow for a while,look at quickly,throw together
 
 disparity|n|dih-SPAIR-uh-tee|a big difference between things, often an unfair one
@@ -189,11 +189,11 @@ disparity|n|dih-SPAIR-uh-tee|a big difference between things, often an unfair on
 =inequality, gap, difference, imbalance, discrepancy, dichotomy
 .The report shows a {disparity} in pay between the two groups.
 .The {disparity} in size between the two dogs made people smile.
-?The study found a {disparity} between schools: some had new labs and others had no books.|consensus,camaraderie,precedent
-?There’s a clear {disparity} in experience between a rookie and a ten-year veteran.|premise,hiatus,motif
-?The {disparity} between the richest and poorest towns has grown wider.|anecdote,consensus,rapport
-?Because of the {disparity} in their heights, the two friends could never share a bicycle.|solidarity,consensus,criterion
-#inequality|agreement,honesty,rivalry
+?The study found a {disparity} between schools: some had new labs and others had no books.|perspective,camaraderie,conviction
+?There’s a clear {disparity} in experience between a rookie and a ten-year veteran.|stance,ploy,motif
+?The {disparity} between the richest and poorest towns has grown wider.|critique,analogy,predecessor
+?Because of the {disparity} in their heights, the two friends could never share a bicycle.|equilibrium,discourse,bias
+#inequality|disappearance,honesty,rivalry
 
 reticent|adj|RET-ih-sunt|not willing to share your thoughts or feelings
 <re-:thoroughly + tic:be silent + -ent:being
@@ -202,10 +202,10 @@ reticent|adj|RET-ih-sunt|not willing to share your thoughts or feelings
 =reserved, quiet, silent, private, aloof, taciturn, restrained
 .My uncle is {reticent} about those years at sea.
 .The usually {reticent} author agreed to one short interview.
-?Marta was {reticent} about the prize and only mentioned it when asked twice.|verbose,candid,gregarious
+?Marta was {reticent} about the prize and only mentioned it when asked twice.|pompous,candid,unruly
 ?The witness was {reticent}, answering each question with as few words as possible.|verbose,eloquent,candid
-?By nature {reticent}, Jun rarely shares an opinion unless someone asks.|gregarious,verbose,audacious
-?The actor will talk about the film all day but is {reticent} about life at home.|candid,verbose,jubilant
+?By nature {reticent}, Jun rarely shares an opinion unless someone asks.|brazen,inquisitive,radical
+?The actor will talk about the film all day but is {reticent} about life at home.|candid,flamboyant,jarring
 #reserved|reckless,talkative,rested
 
 embody|v|em-BOD-ee|to be a perfect example of an idea or quality
@@ -215,10 +215,10 @@ embody|v|em-BOD-ee|to be a perfect example of an idea or quality
 =represent, exemplify, personify, express, encompass
 .The old lighthouse keeper {embodies} patience.
 .The new building {embodies} everything the city hopes to become.
-?With a calm voice and a long memory, the captain {embodied} the spirit of the ship.|circumvented,alleviated,repudiated
-?The two statues {embody} courage and wisdom.|procrastinate,deplete,speculate
+?With a calm voice and a long memory, the captain {embodied} the spirit of the ship.|exerted,juxtaposed,isolated
+?The two statues {embody} courage and wisdom.|probe,compel,entail
 ?To many fans, the goalkeeper {embodies} what is best about the club.|expedites,disparages,squanders
-?The constitution {embodies} the ideas its writers cared about most.|succumbs,evades,procures
+?The constitution {embodies} the ideas its writers cared about most.|relegates,stifles,scours
 #represent perfectly|copy badly,understand slowly,oppose openly
 
 pragmatic|adj|prag-MAT-ik|dealing with problems in a sensible, practical way
@@ -230,7 +230,7 @@ pragmatic|adj|prag-MAT-ik|dealing with problems in a sensible, practical way
 .Tape isn’t pretty, but it’s a {pragmatic} fix.
 ?Instead of arguing over the ideal design, the {pragmatic} engineer built the one that would work.|quixotic,capricious,nostalgic
 ?We took a {pragmatic} approach: fix what we can afford now and leave the rest.|quixotic,impetuous,whimsical
-?Dreamers wanted a palace, but the {pragmatic} mayor asked about the plumbing.|quixotic,idealistic,whimsical
+?Dreamers wanted a palace, but the {pragmatic} mayor asked about the plumbing.|nomadic,idealistic,bleak
 ?Selling the old boat was a {pragmatic} choice, however sad it felt: the repairs would have cost more than the boat.|sentimental,impetuous,quixotic
 #practical|dramatic,hopeful,stubborn
 
@@ -244,7 +244,7 @@ emulate|v|EM-yuh-layt|to try to be as good as someone you admire
 ?The student studied the master’s paintings and tried to {emulate} that light, quick style.|avert,concede,repudiate
 ?I chose the chef as my model and hoped to {emulate} such skill.|squander,avert,refute
 ?Smaller shops {emulated} the bakery’s idea, hoping for lines of their own.|precluded,depleted,constrained
-?A younger child will often {emulate} an older sister or brother.|convene,compile,substantiate
+?A younger child will often {emulate} an older sister or brother.|convene,relegate,substantiate
 #try to match|try to avoid,try to forget,try to sell
 
 eloquent|adj|EL-uh-kwunt|speaking or writing in a clear, moving, and powerful way
@@ -255,9 +255,9 @@ eloquent|adj|EL-uh-kwunt|speaking or writing in a clear, moving, and powerful wa
 .The {eloquent} toast brought half the guests to tears.
 .Few people are {eloquent} without practice.
 ?The {eloquent} speech moved the whole crowd to its feet.|monotonous,mediocre,reticent
-?Known as an {eloquent} speaker, the lawyer could hold a room for an hour without notes.|obscure,inaudible,uneasy
-?I stumbled over my words, but Imani was {eloquent}, and the class listened in silence.|reticent,redundant,cryptic
-?The letter was so {eloquent} that the newspaper printed it on the front page.|monotonous,redundant,mediocre
+?Known as an {eloquent} speaker, the lawyer could hold a room for an hour without notes.|obscure,abrupt,uneasy
+?I stumbled over my words, but Imani was {eloquent}, and the class listened in silence.|sullen,abrupt,cryptic
+?The letter was so {eloquent} that the newspaper printed it on the front page.|complementary,finite,laborious
 #well-spoken|well-dressed,well-fed,well-hidden
 
 hypothesis|n|hy-POTH-uh-sis|a possible explanation that can be tested
@@ -267,9 +267,9 @@ hypothesis|n|hy-POTH-uh-sis|a possible explanation that can be tested
 =theory, proposal, idea, conjecture, premise, supposition
 .Our {hypothesis} was that the plants near the window would grow faster.
 .The results didn’t support the {hypothesis}, which is useful to know.
-?First form a {hypothesis}, and then design an experiment to test it.|remnant,camaraderie,surplus
+?First form a {hypothesis}, and then design an experiment to test it.|pitfall,breach,excerpt
 ?The team’s {hypothesis} is that the birds steer by the stars; next spring they’ll test it.|hiatus,artifact,surplus
-?One failed experiment doesn’t always prove a {hypothesis} wrong.|benefactor,relic,threshold
+?One failed experiment doesn’t always prove a {hypothesis} wrong.|niche,barrage,enigma
 ?The data fit the {hypothesis} that warmer water makes sugar dissolve faster.|milestone,upheaval,novice
 #testable explanation|final proof,careful measurement,lucky accident
 
@@ -282,7 +282,7 @@ pervasive|adj|pur-VAY-siv|spreading through every part of something
 .The {pervasive} influence of the phone shows in how we meet, shop, and argue.
 ?The smell of smoke was {pervasive}, even in rooms with the doors shut.|solitary,negligible,intermittent
 ?A {pervasive} feeling of doubt spread through every department of the company.|solitary,negligible,sporadic
-?The salt in the air is {pervasive} and gets into locks, books, and bread.|solitary,sparse,dormant
+?The salt in the air is {pervasive} and gets into locks, books, and bread.|quaint,discreet,naive
 ?Spelling errors were {pervasive}; there wasn’t a clean page in the book.|sparse,negligible,optimal
 #spreading everywhere|falling apart,standing alone,costing nothing
 
@@ -294,9 +294,9 @@ depict|v|dih-PIKT|to show something in a picture, a story, or a film
 .The mural {depicts} the town as it was in 1890.
 .The film {depicts} the queen as lonely rather than cruel.
 ?The painting {depicts} a storm at sea, with one small boat among the waves.|procures,evades,withstands
-?The novel {depicts} life on a farm through the eyes of a ten-year-old.|circumvents,depletes,adheres
-?Early maps often {depicted} sea monsters in the empty parts of the ocean.|depleted,induced,refrained
-?The artist chose to {depict} the king without a crown.|adhere,procure,preclude
+?The novel {depicts} life on a farm through the eyes of a ten-year-old.|compensates,supplants,imposes
+?Early maps often {depicted} sea monsters in the empty parts of the ocean.|admonished,induced,dispersed
+?The artist chose to {depict} the king without a crown.|amass,reiterate,preclude
 #portray|predict,protect,prevent
 
 replenish|v|rih-PLEN-ish|to fill something up again
@@ -307,9 +307,9 @@ replenish|v|rih-PLEN-ish|to fill something up again
 .Rain {replenished} the lake after a dry summer.
 .Someone has to {replenish} the paper towels.
 ?Workers {replenish} the shelves every night after the store closes.|deplete,scrutinize,evade
-?After the long hike, we stopped at the spring to {replenish} our water.|squander,deplete,commend
-?A week of rain {replenished} the wells, and the garden recovered.|depleted,precluded,circumvented
-?The host kept {replenishing} the bowl of popcorn, and it kept getting emptied.|depleting,concealing,attributing
+?After the long hike, we stopped at the spring to {replenish} our water.|justify,mediate,proclaim
+?A week of rain {replenished} the wells, and the garden recovered.|contradicted,precluded,implicated
+?The host kept {replenishing} the bowl of popcorn, and it kept getting emptied.|depleting,rendering,attributing
 #refill|refuse,relax,repair
 
 cynical|adj|SIN-ih-kul|believing that people act only for selfish reasons
@@ -319,10 +319,10 @@ cynical|adj|SIN-ih-kul|believing that people act only for selfish reasons
 =distrustful, bitter, scornful, skeptical, sardonic
 .Years of broken promises had made the town {cynical}.
 .A {cynical} reader will say the gift was only for the cameras.
-?The {cynical} critic assumed that every act of kindness was done for publicity.|gullible,altruistic,benevolent
-?“They only smile because they want your money” is a {cynical} view of shopkeepers.|jubilant,altruistic,amicable
-?It’s easy to grow {cynical} when leader after leader breaks the same promise.|gullible,jubilant,amicable
-?Don’t be so {cynical}: some people help because they want to help.|altruistic,benevolent,meticulous
+?The {cynical} critic assumed that every act of kindness was done for publicity.|indigenous,naive,simultaneous
+?“They only smile because they want your money” is a {cynical} view of shopkeepers.|complementary,altruistic,lofty
+?It’s easy to grow {cynical} when leader after leader breaks the same promise.|compatible,idyllic,adept
+?Don’t be so {cynical}: some people help because they want to help.|altruistic,flamboyant,nomadic
 #distrustful of people’s motives|careful with money,eager to learn,easy to fool
 
 trajectory|n|truh-JEK-tuh-ree|the path that something follows as it moves or changes
@@ -333,8 +333,8 @@ trajectory|n|truh-JEK-tuh-ree|the path that something follows as it moves or cha
 .The camera followed the {trajectory} of the ball into the stands.
 .One good teacher can change the {trajectory} of a life.
 ?The computer works out the rocket’s {trajectory} from its speed and angle.|anecdote,rapport,motif
-?The {trajectory} of the kicked ball was a high, slow curve.|dilemma,prototype,anecdote
-?One lucky meeting changed the {trajectory} of the singer’s career.|criterion,novice,artifact
+?The {trajectory} of the kicked ball was a high, slow curve.|implication,bias,discourse
+?One lucky meeting changed the {trajectory} of the singer’s career.|correlation,breach,panacea
 ?Bumping another asteroid altered the rock’s {trajectory}, and it missed the planet.|proponent,qualm,archetype
 #path|weight,purpose,distance
 
@@ -347,9 +347,9 @@ astute|adj|uh-STOOT|quick to see what matters and how to use it
 .It was an {astute} move to buy the land before the railroad came.
 ?With one {astute} question, the reporter found the weak spot in the story.|gullible,apathetic,obtuse
 ?Only the most {astute} players saw the trap before it closed.|gullible,docile,complacent
-?Your {astute} comment about the budget saved us from a costly mistake.|superfluous,gullible,obtuse
+?Your {astute} comment about the budget saved us from a costly mistake.|unruly,gratuitous,obtuse
 ?Reading the signs better than anyone, Ravi was an {astute} investor and sold just before the price fell.|gullible,uninformed,impetuous
-#perceptive|patient,polite,forgetful
+#perceptive|absent-minded,stubborn,overcrowded
 
 relinquish|v|rih-LING-kwish|to give up something you hold, often unwillingly
 <re-:back + linqu:leave + -ish:verb ending
@@ -358,9 +358,9 @@ relinquish|v|rih-LING-kwish|to give up something you hold, often unwillingly
 =give up, surrender, yield, let go, abandon, concede, repudiate, forfeit
 .The founder found it hard to {relinquish} control of the company.
 .The champion {relinquished} the title after an injury.
-?After forty years, the king agreed to {relinquish} the throne to a younger relative.|procure,bolster,infer
-?The toddler would not {relinquish} the toy, however nicely we asked.|articulate,infer,substantiate
-?To settle the dispute, one side had to {relinquish} its claim and walk away from the land.|bolster,perpetuate,cultivate
+?After forty years, the king agreed to {relinquish} the throne to a younger relative.|differentiate,juxtapose,scour
+?The toddler would not {relinquish} the toy, however nicely we asked.|accommodate,infer,substantiate
+?To settle the dispute, one side had to {relinquish} its claim and walk away from the land.|bolster,accentuate,manipulate
 ?The driver {relinquished} the wheel at the halfway point and took a nap.|procured,augmented,validated
 #surrender|recognize,replace,remember
 
@@ -371,8 +371,8 @@ dormant|adj|DOR-munt|not active now, but able to become active later
 =inactive, sleeping, latent, resting, idle
 .The volcano has been {dormant} for three hundred years.
 .Many seeds lie {dormant} until the soil warms.
-?The bulbs stay {dormant} all winter and send up shoots in spring.|jubilant,volatile,vigilant
-?My account had been {dormant} so long that I’d forgotten the password.|rampant,vigilant,tumultuous
+?The bulbs stay {dormant} all winter and send up shoots in spring.|brazen,hectic,fraught
+?My account had been {dormant} so long that I’d forgotten the password.|rampant,lofty,pompous
 ?An extinct volcano is finished, but a {dormant} one could wake.|spurious,tumultuous,hypothetical
 ?The project lay {dormant} for two years until a new grant brought it back to life.|rampant,relentless,tumultuous
 #inactive|dangerous,extinct,restless
@@ -386,8 +386,8 @@ ephemeral|adj|ih-FEM-ur-ul|lasting for only a very short time
 .Fame on the internet is {ephemeral}.
 ?A soap bubble is {ephemeral}: it shines for a few seconds and is gone.|perpetual,resilient,tangible
 ?The artist works in sand and snow because the pieces are {ephemeral} and won’t last the day.|perpetual,durable,timeless
-?Mayflies are {ephemeral} creatures; as adults, many live less than a day.|perpetual,meticulous,resilient
-?The rainbow was {ephemeral}, gone before I could find my camera.|perpetual,monotonous,redundant
+?Mayflies are {ephemeral} creatures; as adults, many live less than a day.|pompous,exorbitant,hypocritical
+?The rainbow was {ephemeral}, gone before I could find my camera.|laborious,objective,subjective
 #fleeting|ancient,fragrant,widespread
 
 reiterate|v|ree-IT-uh-rayt|to say something again, usually to make it clear
@@ -397,10 +397,10 @@ reiterate|v|ree-IT-uh-rayt|to say something again, usually to make it clear
 =repeat, restate, say again, emphasize
 .Let me {reiterate}: the test is on Friday, not Thursday.
 .The pilot {reiterated} the instructions in a calmer voice.
-?I’ve said it once, and I’ll {reiterate} it now: lock the gate.|refute,conceal,replenish
-?At the end of the talk, the speaker {reiterated} the three main points.|repudiated,concealed,squandered
-?The sign at the bottom of the trail {reiterates} the warning posted at the top.|repudiates,evades,replenishes
-?We’d heard it all week, and now the coach {reiterated} it word for word: pass first, shoot second.|repudiated,thwarted,concealed
+?I’ve said it once, and I’ll {reiterate} it now: lock the gate.|probe,delineate,unravel
+?At the end of the talk, the speaker {reiterated} the three main points.|dispelled,diminished,diverted
+?The sign at the bottom of the trail {reiterates} the warning posted at the top.|discredits,accommodates,rekindles
+?We’d heard it all week, and now the coach {reiterated} it word for word: pass first, shoot second.|eclipsed,thwarted,surmounted
 #repeat|reply,regret,remove
 
 tangible|adj|TAN-juh-bul|real enough to be touched or clearly seen
@@ -411,9 +411,9 @@ tangible|adj|TAN-juh-bul|real enough to be touched or clearly seen
 .A trophy is a {tangible} reminder of a good season.
 .The program brought {tangible} results: twelve new jobs in a year.
 ?Trust isn’t {tangible}, but a signed contract is.|hypothetical,abstract,implicit
-?The lawyer wanted {tangible} evidence, such as a letter or a photograph.|theoretical,hypothetical,abstract
+?The lawyer wanted {tangible} evidence, such as a letter or a photograph.|subjective,elusive,abstract
 ?We had talked about the treehouse for years, and at last it was {tangible}: boards, nails, a ladder.|hypothetical,abstract,dormant
-?New windows made a {tangible} difference; the heating bill dropped by a third.|negligible,theoretical,superficial
+?New windows made a {tangible} difference; the heating bill dropped by a third.|preposterous,theoretical,quaint
 #concrete|breakable,portable,imaginary
 
 criterion|n|kry-TEER-ee-un|a standard used to judge or decide something
@@ -423,9 +423,9 @@ criterion|n|kry-TEER-ee-un|a standard used to judge or decide something
 =standard, measure, test, requirement, benchmark
 .Price shouldn’t be the only {criterion} when you choose a bike.
 .The judges scored each pie on three {criteria}: crust, filling, and looks.
-?The most important {criterion} for the job is a good sense of direction.|anecdote,remnant,upheaval
-?What {criteria} did the judges use to pick the winner?|remnants,adversaries,hiatuses
-?If speed is your only {criterion}, take the train; if it’s cost, take the bus.|predicament,benefactor,epoch
+?The most important {criterion} for the job is a good sense of direction.|correlation,pitfall,upheaval
+?What {criteria} did the judges use to pick the winner?|predecessors,counterparts,follies
+?If speed is your only {criterion}, take the train; if it’s cost, take the bus.|enigma,excerpt,inkling
 ?Entries that don’t meet every {criterion} on the list will be sent back.|chronicle,vestige,mentor
 #standard|mistake,argument,reward
 
@@ -436,10 +436,10 @@ alienate|v|AY-lee-uh-nayt|to make someone feel unwelcome or stop supporting you
 =estrange, drive away, turn away, ostracize, distance
 .The rude reply {alienated} a loyal customer.
 .New students can feel {alienated} until someone learns their names.
-?Raising the price without warning {alienated} many longtime customers.|placated,emulated,commended
-?If you mock everyone who disagrees, you will {alienate} the very people you hope to persuade.|exemplify,corroborate,emulate
+?Raising the price without warning {alienated} many longtime customers.|synthesized,delineated,warranted
+?If you mock everyone who disagrees, you will {alienate} the very people you hope to persuade.|accentuate,permeate,ascertain
 ?The writer worried that the dark ending might {alienate} young readers.|procure,embody,placate
-?Constant criticism {alienated} the volunteers, and one by one they quit.|galvanized,placated,commended
+?Constant criticism {alienated} the volunteers, and one by one they quit.|galvanized,encompassed,refined
 #drive away|bring together,make famous,pay back
 
 sporadic|adj|spuh-RAD-ik|happening only now and then, with no regular pattern
@@ -450,8 +450,8 @@ sporadic|adj|spuh-RAD-ik|happening only now and then, with no regular pattern
 .We heard {sporadic} laughter from the next room.
 .My attempts to keep a diary have been {sporadic}.
 ?The rain was {sporadic}: ten minutes here, an hour’s break, then a few drops more.|perpetual,rigorous,pervasive
-?Phone service in the mountains is {sporadic}, working one day in three.|perpetual,ubiquitous,impeccable
-?Practice had been {sporadic}, and it showed; nobody knew the songs.|diligent,rigorous,meticulous
+?Phone service in the mountains is {sporadic}, working one day in three.|ostentatious,diverse,compatible
+?Practice had been {sporadic}, and it showed; nobody knew the songs.|simultaneous,rigorous,idyllic
 ?After months of {sporadic} letters, a steady stream began to arrive.|perpetual,prolific,copious
 #happening now and then|happening too soon,happening all day,happening in secret
 
@@ -462,9 +462,9 @@ indispensable|adj|in-dih-SPEN-suh-bul|so useful that you can’t do without it
 =essential, vital, necessary, crucial, integral
 .A good knife is {indispensable} in a kitchen.
 .By the end of the summer, the intern had become {indispensable}.
-?On a long hike, water is {indispensable} and a second hat isn’t.|superfluous,redundant,trivial
-?Nobody else understood the old computer, so Pat was {indispensable} to the office.|superfluous,detrimental,redundant
-?The map proved {indispensable}; without it we’d still be lost.|superfluous,obsolete,extraneous
+?On a long hike, water is {indispensable} and a second hat isn’t.|malleable,gratuitous,quaint
+?Nobody else understood the old computer, so Pat was {indispensable} to the office.|vulnerable,detrimental,indigenous
+?The map proved {indispensable}; without it we’d still be lost.|elusive,fraught,extraneous
 ?The translator reaches for a dictionary all day long; it’s an {indispensable} tool.|extraneous,obsolete,inconsequential
 #essential|expensive,replaceable,unusual
 
@@ -478,7 +478,7 @@ culminate|v|KUL-muh-nayt|to reach the highest or final point after building up
 ?Months of rehearsal {culminated} in a single, perfect performance.|deviated,adhered,fluctuated
 ?The story {culminates} in a chase across the rooftops.|adheres,refrains,deviates
 ?Their long search {culminated} in the discovery of a sunken ship.|stagnated,adhered,wavered
-?The course {culminates} in a final project that uses everything you’ve learned.|procrastinates,adheres,dwindles
+?The course {culminates} in a final project that uses everything you’ve learned.|detracts,adheres,congregates
 #reach a peak|lose interest,change direction,begin quietly
 
 apathetic|adj|ap-uh-THET-ik|showing no interest or concern
@@ -488,9 +488,9 @@ apathetic|adj|ap-uh-THET-ik|showing no interest or concern
 =indifferent, uninterested, unconcerned, lethargic, complacent, aloof
 .The crowd was so {apathetic} that hardly anyone clapped.
 .It’s hard to run a club when the members are {apathetic}.
-?The class was {apathetic} until the teacher let them pick the topic, and then hands shot up.|ardent,vigilant,jubilant
-?Only nine people came to the meeting, a sign of how {apathetic} the town had become.|ardent,audacious,vigilant
-?I used to follow every game, but now I’m {apathetic} and couldn’t tell you the score.|ardent,jubilant,nostalgic
-?An {apathetic} shrug was the only answer: “Whatever. I don’t care.”|ardent,jubilant,exuberant
+?The class was {apathetic} until the teacher let them pick the topic, and then hands shot up.|eclectic,lofty,adept
+?Only nine people came to the meeting, a sign of how {apathetic} the town had become.|ardent,audacious,hectic
+?I used to follow every game, but now I’m {apathetic} and couldn’t tell you the score.|flagrant,jarring,quaint
+?An {apathetic} shrug was the only answer: “Whatever. I don’t care.”|indigenous,exorbitant,intact
 #indifferent|irritated,sympathetic,exhausted
 `
