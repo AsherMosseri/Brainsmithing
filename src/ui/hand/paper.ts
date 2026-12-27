@@ -90,3 +90,6 @@ export function times(strokes: readonly Stroke[]): { at: number; long: number }[
   for (const s of strokes) { const last = out.at(-1); out.push({ at: last ? last.at + last.long + 0.3 : 0.2, long: Math.max(0.15, length(trail(s.of, 12)) / SPEED) }) }
   return out
 }
+
+/** The second half of a double tap lands on whatever has come up in the button's place, and isn't meant for it. */
+export const once = (e: { detail: number; stopPropagation(): void }): void => { if (e.detail > 1) e.stopPropagation() }

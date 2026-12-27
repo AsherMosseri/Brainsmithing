@@ -2,22 +2,34 @@
 // to say of it and where, how many rows are in use, and what comes after it.
 
 import type { InkPad, InkStroke } from '../../app/ink.ts'
-import { PAIRS, SENTENCES, SETS, SHEETS, WORDS, type Letter, type Sheet } from '../../gen/hand/bank.ts'
+import { PAIRS, SENTENCES, SETS, SHEETS, ways, WORDS, type Letter, type Sheet } from '../../gen/hand/bank.ts'
 import type { Hand } from '../../gen/hand/write.ts'
-import { judge } from '../../subjects/hand/judge.ts'
+import { trail } from '../../gen/hand/curve.ts'
+import { even, judge } from '../../subjects/hand/judge.ts'
 import { judgeLine, type LineVerdict } from '../../subjects/hand/line.ts'
 import { baseOf, byRow, groups, points, rowOf, type Group } from './paper.ts'
 import { lineSays, says } from './words.ts'
 
 /** What was found when it was looked at: which one of those on the paper, and what there is to say. */
-export interface Looked { group: Group; says: string[]; at: { x: number; y: number } | null }
+export interface Looked { group: Group; /** Where the model's left edge goes, to lie over it. */ x: number; says: string[]; at: { x: number; y: number } | null }
+
+/** Moved along the line only, to where it lies closest: not up or down, since that's one of the things to see. */
+export function laidOver(group: Group, letter: Letter): number {
+  const [way] = ways(letter), ink = group.strokes.flatMap((s) => even(points(s), 9)), of = way.strokes.flatMap((s) => trail(s.of.slice(s.soft[0], s.of.length - s.soft[1]), 9)), mid = (group.l + group.r - way.width) / 2
+  let best = mid, least = Infinity
+  for (let dx = -60; dx <= 60; dx += 4) {
+    const cost = of.reduce((n, p) => n + Math.min(...ink.map((q) => Math.hypot(p.x + mid + dx - q.x, p.y - q.y))), 0)
+    if (cost < least) { least = cost; best = mid + dx }
+  }
+  return best
+}
 
 /** The last one written, over the model. */
 export function lookAt(pad: Pick<InkPad, 'strokes'>, letter: Letter): Looked | null {
   const group = groups(pad.strokes).at(-1)
   if (!group) return null
   const v = judge(group.strokes.map(points), letter), at = v?.look?.at
-  return { group, says: says(v, letter), at: at ? { x: at.x, y: at.y + baseOf(group.row) } : null }
+  return { group, x: laidOver(group, letter), says: says(v, letter), at: at ? { x: at.x, y: at.y + baseOf(group.row) } : null }
 }
 
 /** The most rows a sheet grows to. */

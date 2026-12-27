@@ -12,6 +12,8 @@ import { InkPad, type Dab } from '../../app/ink.ts'
 import { createSchedulers } from '../../engine/fsrs.ts'
 import { rng } from '../../engine/rng.ts'
 import { COPIES, LETTERS, PAIRS, SENTENCES, SETS, SHEETS, ways, WORDS, type Letter } from '../../gen/hand/bank.ts'
+import { trail } from '../../gen/hand/curve.ts'
+import { write } from '../../gen/hand/write.ts'
 import { doneEvent, nextLetter } from '../../subjects/hand/catalog.ts'
 import { L, model, written } from '../../subjects/hand/hands.ts'
 import type { Good, Try } from '../../subjects/hand/judge.ts'
@@ -180,9 +182,13 @@ describe('looking at the paper', () => {
     expect(lookAt({ strokes: [...high, ...good.map((s) => s.map(([x, y, p]): Dab => [x + 500, y, p]))] }, L('p.a'))!.says).toEqual([goodSays('closed')])
     expect(lookAt({ strokes: [] }, L('p.a'))).toBeNull()
   })
+  it('lays the model over yours along the line, whether or not you led in, and never lifts it', () => {
+    for (const dx of [0, 140]) expect(lookAt({ strokes: dabs(model('c.a'), dx) }, L('c.a'))!.x).toBeCloseTo(dx, -1)
+    const [s] = ways(L('c.n'))[0].strokes, bare = trail(s.of.slice(1, -1), 4)
+    expect(Math.abs(lookAt({ strokes: dabs([bare], 200) }, L('c.n'))!.x - 200)).toBeLessThan(6)
+  })
   it('a letter in pieces is one letter: an H, an i, an E', () => { for (const id of ['p.H', 'p.i', 'p.E', 'p.k', 'c.K']) expect(lookAt({ strokes: dabs([...model(id), ...model(id).map((s) => s.map((p) => ({ x: p.x + 300, y: p.y })))]) }, L(id))!.group.strokes, id).toHaveLength(model(id).length) })
-  it('a sheet: the first row with something to try, marked on that row', async () => {
-    const { write } = await import('../../gen/hand/write.ts'), { trail } = await import('../../gen/hand/curve.ts')
+  it('a sheet: the first row with something to try, marked on that row', () => {
     const row = (r: number, dy = 0) => dabs(write('nine little summer', 'cursive').strokes.map((s) => trail(s.of, 5).map((p) => ({ x: p.x, y: p.y + baseOf(r) + dy }))))
     expect(lookOver([...row(0), ...row(1)], 'cursive')).toEqual({ says: ['It stays on the line.'], at: null })
     const v = lookOver([...row(0), ...row(1, 34)], 'cursive')

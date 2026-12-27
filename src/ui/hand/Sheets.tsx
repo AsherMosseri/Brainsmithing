@@ -13,7 +13,7 @@ import { Ask } from '../play/kit.tsx'
 import { Hint, SessHead } from '../SessHead.tsx'
 import { Glyph, Lines } from './Model.tsx'
 import { lookOver, rowsFor, usedRows, type Over } from './look.ts'
-import { ABOVE, heightOf, LEFT, SIZES, wrap, type Size } from './paper.ts'
+import { ABOVE, heightOf, LEFT, once, SIZES, wrap, type Size } from './paper.ts'
 import { Here, Paper, Tools, Written } from './Paper.tsx'
 import type { PenPrefs } from './Practice.tsx'
 import { letterCount, paceSays } from './words.ts'
@@ -61,7 +61,7 @@ export function CopyingView({ sheet, hand, pad, prefs, looked, after, onLook, on
           {looked?.says.map((x, i) => <p key={x} className={i === looked.says.length - 1 && looked.at ? 'try' : undefined}>{x}{i === looked.says.length - 1 && looked.at && <span className="visually-hidden"> The place is ringed on the drawing.</span>}</p>)}
         </div>
       </div>
-      <div className={`actionbar${looked ? ' two' : ''}`}>
+      <div className={`actionbar${looked ? ' two' : ''}`} onClickCapture={once}>
         {looked && <button type="button" className="secondary" onClick={onAgain}>Try again</button>}
         <button type="button" className="primary" aria-disabled={(!looked && !any) || undefined} onClick={main}>{looked ? `Next: ${after.text.length > 14 ? 'another' : after.text}` : any ? 'Look at it' : 'Write it first'}<Hint k="Enter" /></button>
       </div>
@@ -119,7 +119,7 @@ export function FastView({ sheet, at, pad, prefs, neat, quick, long, onUnits, on
         {at.k === 'far' && (
           <>
             <p className="lead">Press the last word you wrote.</p>
-            <ul className="hw-far">{words.map((w, i) => <li key={i}><button type="button" onClick={() => onFar(letterCount(words.slice(0, i + 1).join(' ')))}>{w}</button></li>)}</ul>
+            <ul className="hw-far" onClickCapture={once}>{words.map((w, i) => <li key={i}><button type="button" onClick={() => onFar(letterCount(words.slice(0, i + 1).join(' ')))}>{w}</button></li>)}</ul>
           </>
         )}
         {at.k === 'both' && neat && quick && (
@@ -130,7 +130,7 @@ export function FastView({ sheet, at, pad, prefs, neat, quick, long, onUnits, on
         )}
       </div>
       {at.k !== 'far' && (
-        <div className="actionbar">
+        <div className="actionbar" onClickCapture={once}>
           {at.k === 'both' ? <button type="button" className="primary" onClick={onOut}>Done<Hint k="Enter" /></button>
             : <button type="button" className="primary" aria-disabled={!any || undefined} onClick={() => { if (any) onStop() }}>{any ? 'Stop here' : 'Write to begin'}<Hint k="Enter" /></button>}
         </div>

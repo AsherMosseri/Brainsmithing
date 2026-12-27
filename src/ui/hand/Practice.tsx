@@ -11,7 +11,7 @@ import { Ask } from '../play/kit.tsx'
 import { Hint, SessHead } from '../SessHead.tsx'
 import { Glyph, Picture } from './Model.tsx'
 import { lookAt, type Looked } from './look.ts'
-import { LEFT, type Size } from './paper.ts'
+import { LEFT, once, type Size } from './paper.ts'
 import { Here, Paper, Tools, Written } from './Paper.tsx'
 import { nameOf } from './words.ts'
 
@@ -90,7 +90,7 @@ export function PracticeView({ letter, stage, looked, wide, pad, prefs, last, af
             <Paper key={stage} pad={pad} rows={1} size={prefs.size} wide={wide} onWide={onWide} onPen={prefs.onPen} still={looked !== null}
               name={stage === 'trace' ? `Paper with ${name} to trace` : `Paper to write ${name} on`}
               under={(units) => (stage === 'trace' ? row(units, TIMES).map((x) => <Glyph key={x} shape={shape} x={x} className="faint" />) : stage === 'copy' ? <Glyph shape={shape} x={LEFT} className="beside" /> : null)}
-              over={looked && <><Glyph shape={shape} x={(looked.group.l + looked.group.r - shape.width) / 2} row={looked.group.row} className="lay" />{looked.at && <Here at={looked.at} />}</>} />
+              over={looked && <><Glyph shape={shape} x={looked.x} row={looked.group.row} className="lay" />{looked.at && <Here at={looked.at} />}</>} />
             {!looked && <Tools pad={pad} pen={prefs.pen} finger={prefs.finger} onFinger={prefs.onFinger} />}
             <div ref={said} role="status" className="hw-says">
               {looked?.says.map((x, i) => <p key={x} className={i === looked.says.length - 1 && looked.at ? 'try' : undefined}>{x}{i === looked.says.length - 1 && looked.at && <span className="visually-hidden"> The place is ringed on the drawing.</span>}</p>)}
@@ -100,7 +100,7 @@ export function PracticeView({ letter, stage, looked, wide, pad, prefs, last, af
           </>
         )}
       </div>
-      <div className={`actionbar${looked ? ' two' : ''}`}>
+      <div className={`actionbar${looked ? ' two' : ''}`} onClickCapture={once}>
         {looked && <button type="button" className="secondary" onClick={() => onStage(stage)}>Try again</button>}
         {stage === 'watch' ? <button type="button" className="primary" onClick={main}>Trace it<Hint k="Enter" /></button>
           : stage === 'trace' ? <button type="button" className="primary" onClick={main}>Now copy it<Hint k="Enter" /></button>
