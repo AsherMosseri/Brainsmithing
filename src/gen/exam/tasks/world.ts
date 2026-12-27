@@ -27,15 +27,15 @@ from: World Bank figures for 2022, rounded.
 . Out of each 1,000 people, 13 died in a year and 6 were born. More left than came, so the total shrinks.
 ~ Because so many people there are old. :: Close. That’s why there are many deaths. Say that there are more of them than births.
 ~ Because the birth rate is 6. :: Low by itself isn’t falling. Set it beside the deaths.
-? Explain one thing that Japan may have to spend more on as its people get older.
+? Explain one thing that Japan may have to spend more on as its people get older. Use what you know.
 = One thing, and how age leads to it.
 . Hospitals and nurses, since old people are sick more often and stay longer.
 ~ Health care. :: It’s a good choice. Add why more old people means more of it.
 ~ Schools, so that children learn to help. :: With only 12% under 15, there are fewer children to teach.
 ? Explain why Niger is likely to go on growing for years, even if families there have fewer children than before.
-= That a great many people are still children, and that they’ll grow up and have children of their own.
+= That so many people are still children, who’ll have children of their own. Or that births are so far above deaths that they could drop and still be higher.
 . Nearly half of the people are under 15. Even with smaller families, that’s a huge number of new parents in the next 20 years.
-~ Because the birth rate is high. :: The part asks what happens if it drops. Look at how many are still young.
+~ Because the birth rate is high. :: The part asks what happens if it drops. How far could it drop and still be above the deaths?
 ~ Because there are many young people. :: Half of it. What will they do in ten or twenty years that adds people?
 ` }),
   task({
@@ -54,11 +54,11 @@ from: Worked out from World Bank figures for 2022. The line on the Nile is from 
 = The country’s name: Egypt.
 . Egypt.
 ~ Bangladesh, since it’s more crowded. :: It is over all its land. The second row counts only farmland.
-? Describe how Egypt’s people are spread over the land.
-= That nearly all of them are in one narrow place, and what that place is.
-. Nearly everyone lives in a strip along the Nile, and most of the country is almost empty.
-~ Unevenly. :: It’s true, and it could be said of any country. Say where they are.
-~ They live by the Nile because they need water. :: The place is right, and the reason is extra. Add that nearly all of them do.
+? Describe what happens to both countries’ numbers when only farmland is counted.
+= That both go up, and that Egypt’s goes up far more.
+. Both go up. Egypt’s goes from 113 to about 3,600, over 30 times as much. Bangladesh’s doesn’t even double.
+~ Egypt’s goes up. :: That’s one of the two. What does the other one do, and which changes more?
+~ Egypt is mostly desert. :: That’s why. The part asks what the numbers do.
 ? Explain why the 113 for Egypt can mislead someone.
 = That it shares the people out over land where hardly anyone lives.
 . It counts the desert too. Most Egyptians live on a small part of the land, so around them it’s far more crowded than 113.
@@ -69,10 +69,11 @@ from: Worked out from World Bank figures for 2022. The line on the Nile is from 
 . Egypt can’t grow enough for everyone, so it has to buy food from abroad and pay whatever it costs.
 ~ There isn’t enough space. :: Space for what? Name something people would go short of.
 ~ Food. :: That’s the right subject. What happens with food, and why?
-? Explain what a map would hide if it gave all of Egypt one color.
-= Something real that one color can’t show, such as the river strip or the empty land.
-. It would hide the Nile. The whole country would look the same, when in fact it’s a crowded line through a desert.
-~ It would hide the details. :: Which ones? Name one that matters here.
+? Explain why people for each square kilometer of farmland doesn’t tell you how much food a country can grow.
+= Something else that changes how much a field gives, and how it does.
+. It counts land, and not harvests. A field with water all year may give two or three crops, and a dry one gives one or none.
+~ Some land is better. :: Better in what way? Name one thing, and say what it does to the harvest.
+~ Some countries buy their food. :: That’s how they get it. The part asks about what they can grow.
 ` }),
   task({
     id: 'joined', title: 'Ten numbers along a coast', facts: 'un-west', atlas: UN_MAP, text: `
@@ -88,7 +89,7 @@ from: The United Nations’ list of its members.
 . Guinea-Bissau, in 1974.
 ~ 1974. :: That’s when. The part asks which country.
 ~ Guinea. :: Guinea joined in 1958. Its neighbor has a longer name.
-? Describe the pattern of the years.
+? Describe when most of them joined, and name one that doesn’t fit.
 = What most of them share, with years, and at least one that doesn’t fit.
 . Seven of the ten joined in just five years, from 1957 through 1961. Liberia was much earlier, and Guinea-Bissau much later.
 ~ Senegal is 1960, The Gambia is 1965, Guinea-Bissau is 1974. :: That reads the map aloud. What do most of the ten have in common?
@@ -132,8 +133,8 @@ export const HISTORY: TaskGroup = { title: 'History', of: [
     id: 'mills', title: 'A law about children', facts: 'factoryact', text: `
 What a British law of 1833 said about work in cloth mills:
 | Under 9 | No work in most mills
-| Ages 9 to 13 | 9 hours a day at most
-| Ages 13 to 18 | 12 hours a day at most
+| Ages 9 to 12 | 9 hours a day at most
+| Ages 13 to 17 | 12 hours a day at most
 | Under 18 | No work at night
 | Checked by | Four inspectors
 from: The Factory Act of 1833, in short, in our own words.
@@ -168,9 +169,9 @@ from: The Factory Act of 1833, in short, in our own words.
 ` }),
   task({
     id: 'kadesh', title: 'Two kings, one battle', facts: 'kadesh', text: `
-Around 1274 BC, the armies of Egypt and of the Hittites met at Kadesh. Each king left a record of the battle. Each record says that its own side won. About fifteen years later, the two kings made a treaty of peace. Copies of it have been found from both sides.
+Around 1274 BC, the armies of Egypt and of the Hittites met at Kadesh. Egypt’s king had the battle carved on temple walls as a great win. Hittite records say that Egypt’s king left in defeat. About fifteen years later, the two sides made a treaty of peace, with much the same terms for both. Copies of it have been found from each side.
 from: What historians know of the two records and the treaty, in our own words.
-? Identify one thing that both records agree on.
+? Identify one thing that both sides’ records agree on.
 = Something that both would have to say: that there was a battle, where, or between whom.
 . That their armies fought each other at Kadesh.
 ~ That they won. :: Each says that its own side won, so there they disagree.
@@ -183,20 +184,21 @@ from: What historians know of the two records and the treaty, in our own words.
 = What the treaty shows, and what that says about who won.
 . A side that had really won would have little reason to make peace as an equal. So the treaty points to a draw.
 ~ It shows that they made peace. :: It does. Now, what does making peace as equals tell you about the battle?
+~ It’s from fifteen years later, so it can’t help. :: It’s weak proof, and that’s worth saying. What does it still make more likely?
 ? Identify one thing about the battle that neither record is likely to tell you.
 = Something a king would leave out, or couldn’t know.
 . How many of its own soldiers each side lost.
 ~ Who won. :: Both tell you that. They only tell you two different things.
-? Make a claim about who won, and back it up with one thing from the source.
-= A side taken, one thing from the text, and how the two fit.
-. Neither side won. Both kings said that they had, and fifteen years later they were still both strong enough to sign a treaty.
-~ I think it was a draw. :: That’s a claim. Which line of the text makes you think so?
-~ Egypt won, because its king said so. :: So did the other one. You’d need something that tells the two apart.
+? Make a claim about how the battle ended. Back it up with one thing from the records, and not the treaty.
+= A side taken, one thing that the records say, and how the two fit.
+. Neither side won clearly. Both sides’ records claim it, and that would be hard to do if one army had been crushed.
+~ I think it was a draw. :: That’s a claim. What in the records makes you think so?
+~ Egypt won, because its king said so. :: The Hittite records say the opposite. You’d need something that tells the two apart.
 ` }),
   task({
-    id: 'votes', title: 'Eleven states, eleven years', facts: 'votes-west us19', atlas: VOTE_MAP, text: `
+    id: 'votes', title: 'Eleven states, and when women could vote', facts: 'votes-west us19', atlas: VOTE_MAP, text: `
 ${VOTE_KEY}
-From 1920 on, no state could keep women from voting because they were women. That was a change to the Constitution. Other laws still kept many people from voting, most of all because of race.
+From 1920 on, no state could turn a voter away for being a woman. That was a change to the Constitution. Other laws still kept many people from voting, most of all because of race.
 from: The National Park Service, and the National Archives.
 ? Identify the state on this map that came first.
 = The state’s name: Wyoming.
@@ -229,8 +231,8 @@ Percent of adults who were registered to vote:
 | Mississippi, white | 69.9 | 80.5
 | Alabama, Black | 19.3 | 68.4
 | Alabama, white | 69.2 | 75.0
-In March 1965, some states still made people pass a test before they could vote. That August, a new law banned the tests, and the government sent people to sign voters up.
-from: Figures from the Department of Justice, and the National Archives on the Voting Rights Act.
+In March 1965, some states made people pass a test before they could sign up to vote. A local official chose the questions and judged the answers. That August, a new law stopped the tests in places like these two states, and sent people to sign voters up. The ban went nationwide in 1970, and was made permanent in 1975.
+from: Figures from the Department of Justice. The National Archives, and a report written for Congress, on the law.
 ? Identify the group with the lowest share in 1965.
 = The state and the group: Black adults in Mississippi.
 . Black adults in Mississippi.
@@ -241,13 +243,13 @@ from: Figures from the Department of Justice, and the National Archives on the V
 ~ More Black adults were registered in 1988. :: True, and that’s one of the two groups. A gap is between them.
 ~ It went from 6.7 to 74.2. :: Those are both for Black adults. Set each beside the white adults of the same year.
 ? Explain how a test before voting could be used to keep out only some people.
-= How it could be made unequal: who chose the questions, who marked it, or who’d been taught.
-. The clerk chose the questions and judged the answers. So one person could get an easy one, and another could get one that nobody could pass.
+= How it could be made unequal: in the questions, in the marking, or in who’d been taught to read.
+. One official did it all. So one person could get an easy question, and another could get one that nobody could pass.
 ~ It was unfair. :: How? Say what the person giving the test could do.
 ~ Some people couldn’t read. :: Close. Why was that truer of one group, or why were some let through anyway?
 ? Explain how the law of August 1965 could have led to the change in the table.
 = Something the law did, and how that puts more people on the list.
-. It banned the tests, so a clerk couldn’t turn people away with one anymore, and those who’d been kept out could sign up.
+. It stopped the tests there, so an official couldn’t turn people away with one anymore, and those who’d been kept out could sign up.
 ~ The law gave people the right to vote. :: They had it on paper already. What did this law stop, or start?
 ? Explain why the table by itself doesn’t prove that the law did it.
 = That something else in those 23 years could have done it, or helped.

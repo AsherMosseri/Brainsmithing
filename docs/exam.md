@@ -23,6 +23,9 @@ The units: what the question asks for; tables and graphs; maps; a text or a pict
 - **No exam, board or course is named,** so there's no trademark line. A test looks for the names.
 - **Nothing claims to know how a certain teacher marks.** "Teachers differ a little. If yours says what a verb means, go by that."
 - **A second key for what's made.** The checker tells an answer's verb by its own words, adds where the maker multiplies, reads the line graph from the words that stand in for it, and counts the numbers on the map.
+- **A question rests on its lesson.** What the idea and the example don't say isn't asked, or gets one line in the example: "account for", 1 to 25,000, where a graph's side starts, what flat maps bend.
+- **"Every one that fits" always has two or more.** One that fits is a pick out of four, or the odd line out.
+- **No sitting asks the same question twice.** The shared rules see to it (`subjects/lessons/catalog.ts`), and a test plays lessons, checks and practice to the end, all right and all missed. The reading packets don't repeat one either.
 
 ## A longer question
 
@@ -48,6 +51,8 @@ The learner writes, then sees all that for each part next to their own words, an
 - What earns the point is something a finger can be put on.
 - A near miss is what someone who nearly knows it would write. What's said of it is the next step, never only "wrong".
 - A number in an answer is worked out again in `tasks.test.ts` from the table it's read off.
+- No two parts want the same idea.
+- What earns a point isn't printed in a lesson. Gold in Cairo and Snow's map are only here, and the reindeer and Kadesh questions ask what no lesson says. Part D on Egypt still comes close to the example under "What a map hides".
 - An id never changes once it's live: it's in logs and on devices.
 
 ## What's kept, and where
@@ -66,6 +71,13 @@ The log hears that a question was finished (`part.ages`, with the marks a piece 
 | "There are at least two versions" of Fenton's valley, and it "looks as if" the cannonballs were moved | The Royal Collection says so. Which came first was argued over for years |
 | About 3,600 and 2,100 people for each km² of farmland | Worked out from the World Bank's rounded percents, so to the nearest hundred |
 | "One thing Snow could look for", and nothing on what stopped the outbreak | Deaths may have been falling before the handle came off |
+| Snow marked the map after the handle came off | It came off on September 8, 1854, and the map was first shown in December. The London Museum tells it the other way around |
+| "Many loads of gold", and no weight | One museum says a ton, and others up to 18. The writer in Cairo gives only loads |
+| The 1965 law "stopped the tests in places like these two states" | It covered places by a rule. The ban was nationwide from 1970, and permanent from 1975 |
+| "Hittite records say that Egypt's king left in defeat" | They're from the Hittite capital. The pages don't say that the king at Kadesh wrote them |
+| Ages 9 to 12, and 13 to 17 | The Act says "under thirteen" and "under eighteen" |
+| Food may have killed the reindeer, and so may the weather | A later study says the winter did most of it |
+| About 4 people on each square meter in a packed crowd | Full Fact. Two is only a dense one |
 | A dot on a dot map doesn't stand exactly on a place | It's put somewhere in its area |
 
 ## What it leaves out

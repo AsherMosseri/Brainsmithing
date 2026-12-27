@@ -18,6 +18,13 @@ describe('its lessons', () => {
   it('say their idea in 62 words or fewer', () => {
     expect(EXAM.skills.filter((s) => count(s.idea) > 62).map((s) => `${s.id}: ${count(s.idea)}`)).toEqual([])
   })
+  it('don’t say true with “can” and false without it, or the other way around', () => {
+    const lines = written(EXAM).filter((p) => p.kind === 'sure'), share = (truth: boolean) => { const of = lines.filter((p) => p.options[0].right === truth); return of.filter((p) => /\bcan\b/.test(p.ask)).length / of.length }
+    expect(Math.abs(share(true) - share(false))).toBeLessThan(0.2)
+  })
+  it('say “every one that fits” only where more than one does', () => {
+    expect(some.filter((p) => p.kind === 'all' && rightPicks(p).length < 2).map((p) => `${p.skill}/${p.maker}`)).toEqual([])
+  })
   it('are 24, four to a unit', () => { expect(EXAM.units.map((u) => u.skills.length)).toEqual([4, 4, 4, 4, 4, 4]) })
   it('name no board and no exam, promise no score, and press nobody', () => {
     const off = spoken(EXAM).filter(({ text }) => /\b(?:AP|SAT|ACT|IB|FRQs?|DBQ|College Board|Advanced Placement|free.response|exam|raise your score|guarantee|top score|perfect score|behind the others|sample question|practice test)\b/.test(text)).map(({ where, text }) => `${where}: ${text}`)
@@ -57,7 +64,7 @@ describe('its made questions', () => {
     expect(small / 300).toBeGreaterThan(0.3); expect(small / 300).toBeLessThan(0.75)
   })
   it('put the line that’s off, and the number of true ones, in more than one place', () => {
-    expect(new Set(all('src.evidence', 'wrong', 'misquotes').map((p) => rightPicks(p)[0])).size).toBe(3)
+    expect(new Set(all('src.evidence', 'wrong', 'numbers-back').map((p) => rightPicks(p)[0])).size).toBe(3)
     expect(new Set(all('src.sides', 'all', 'compares').map((p) => rightPicks(p).length)).size).toBe(2); expect(new Set(all('src.cant', 'all', 'can-say').map((p) => rightPicks(p).length)).size).toBe(3)
   })
   it('don’t name the right kind of choice by its length', () => {

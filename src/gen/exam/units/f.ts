@@ -9,7 +9,7 @@ const LACKS = [
   ['It’s too vague to check', 'It’s clear enough what it says. The trouble is elsewhere.'],
   ['It only says the question again', 'It does add something to the question. It isn’t the right thing.'],
   ['It says what happened, not why', 'What’s missing here isn’t a reason.'],
-  ['It’s turned around, like a gain for a cost', 'Nothing in it is turned around.'],
+  ['It’s turned around: a cause for an effect, or a gain for a cost', 'Nothing in it is turned around.'],
 ] as const
 /** A part, a near miss, and what it lacks. */
 const NEAR = [
@@ -22,7 +22,7 @@ const NEAR = [
 export const MARKS: Unit = { title: 'Time and marks', skills: [
   skill({
     id: 'src.parts', title: 'Parts A to G, a point each', facts: 'own',
-    idea: 'A long question is often several short ones with letters. Each letter has its own point, and no other letter can earn it. So write the letter, answer just that part, leave a line, and go on. Part D is worth as much as part A, even if it’s harder. No introduction, no ending.',
+    idea: 'A long question is often several short ones with letters. Each letter has its own point, and no other letter can earn it. Read them all first. Then write the letter, answer just that part, leave a line, and go on. Part D is worth as much as part A, even if it’s harder. No introduction, no ending.',
     hint: 'One letter, one job, one point. What does this letter ask for, and nothing else?',
     example: `One question about a harbor, in four parts:
 | A. Identify the busiest month | “July.”
@@ -126,7 +126,8 @@ Two people know the same things. One writes an introduction of five lines, then 
 | Writing | 42 minutes
 > 42 ÷ 14 parts is 3 minutes a part.
 > So the second question starts 26 minutes in: 5 to read, and 7 × 3 for the first.
-> “Identify” may take half a minute. That’s where the time for “explain” comes from.`,
+> “Identify” may take half a minute. That’s where the time for “explain” comes from.
+> While you read, mark the parts you’re sure of. Start with those.`,
     make: {
       number: [
         whole('a-part', 'minutes', (r) => {
@@ -195,7 +196,8 @@ You’ve been on part C for six minutes, and its share was three.
 | The reader’s list says | A reason, tied to growth
 | “It was in a good place” | A good place for what?
 | “Boats had to stop there, so inns and shops opened” | There’s the reason, and there’s the growth
-> The second takes nine words. The reader can put a finger on both halves.`,
+> The second takes ten words. The reader can put a finger on both halves.
+> Small slips are usually fine. A misspelled word still counts if it’s clear what you meant. If you change your mind, one line through the old answer is enough.`,
     items: `
 @choose find own
 Part B: “Describe one change in the city’s shape after 1950.”
@@ -204,7 +206,7 @@ Part B: “Describe one change in the city’s shape after 1950.”
 - After 1950, which was a time of many great changes, the city changed too ~ It gets to the end without naming a change.
 - There were a number of factors that had an impact on the city’s urban form ~ Long words, and no change named.
 - The population of the city, which was already large in 1950, went on growing ~ That’s its size. The part asks about its shape.
-> A change, in the city’s shape, in eight words.
+> A change, in the city’s shape, in seven words.
 @choose they own
 “They made them do it, and it caused a lot of problems for them.”
 ? What’s the quickest way to fix this answer?
@@ -256,6 +258,7 @@ Part D: “Explain one way the bridge changed daily life on the island.”
 - How long the bridge is ~ That’s about the bridge, not about life there.
 > Take the part apart, and you can write the list yourself: one way, daily life, and “explain”.
 @order clearer own
+The part: “Explain one effect of the new law.”
 ? Put these answers in order, from the hardest to mark to the easiest.
 + It had an effect on them
 + The new law had an effect on workers
@@ -285,7 +288,8 @@ Part C asks for one reason. An answer has a good reason, then two lines that say
 | It lost half its water by 1990 | What, not why
 | Because of people | A why, and too vague
 | Farms took water from the river that feeds it | There it is
-> The third one was close. “What did people do?” is all that was missing.`,
+> The third one was close. “What did people do?” is all that was missing.
+> Turned around would be: “The lake shrank, so the farms dried up.” That gives what came after. The part asks what came before.`,
     make: {
       choose: [['what-lacks', (r) => {
         const [ask, said, k] = r.pick(NEAR)
@@ -313,7 +317,7 @@ Part B: “Explain one reason the market moved.”
 = false
 > Which technology, and what did it do? “Machines could do the work of ten people” is a reason.
 @sure add own
-? A near miss can often be fixed with a few more words.
+? A near miss often needs only a few more words.
 = true
 > “It’s hot there” becomes “It’s hot there, so crops need water twice a day.” The idea was right all along.
 @all fixes own

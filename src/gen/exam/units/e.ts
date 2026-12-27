@@ -1,7 +1,7 @@
 // Claim, evidence, reasoning: a short answer in three sentences.
 
 import { good, opt, skill, type Unit } from '../../plain/kit.ts'
-import { four, TOWNS, until } from '../help.ts'
+import { four, TOWNS } from '../help.ts'
 
 /** A question, a claim that answers it, and three sentences that don't. */
 const CLAIMS = [
@@ -9,17 +9,30 @@ const CLAIMS = [
   ['Why did the strike fail?', 'It failed because the other mills kept running.', ['The strike began on a Monday and lasted nine weeks.', 'That’s when. The question is why it failed.'], ['There are many reasons why a strike might fail.', 'True of any strike. Which one was it here?'], ['Workers should be paid a fair wage.', 'That’s an opinion on something else.']],
   ['Was the queen a strong ruler?', 'The queen was strong at home and weak abroad.', ['The queen ruled for 31 years, from 1604 to 1635.', 'It could go in as evidence. By itself it takes no side.'], ['Whether the queen was a strong ruler is an interesting question.', 'That’s the question again, with a compliment.'], ['Many countries have had a queen.', 'It’s true, and it says nothing of this one.']],
   ['Should the river be dammed?', 'The dam would cost more than it brings, since the fish would go.', ['A dam is a wall that holds back a river.', 'That’s a definition. The question wants a choice.'], ['Some people are for the dam and some are against it.', 'Which are you?'], ['The river rises in the hills and runs west for 90 miles.', 'That describes the river.']],
-  ['How did the railroad change farming there?', 'Farmers began to grow one crop to sell, in place of many to eat.', ['The railroad reached the valley in 1871.', 'That’s when it came, and not what it changed.'], ['The railroad changed farming in the valley in a number of ways.', 'That’s the question, turned into a statement. Name one of the ways.'], ['Farming is hard work, and always has been.', 'Nothing in it is about the railroad.']],
+  ['How did the railroad change farming there?', 'The railroad led farmers to grow one crop to sell, in place of many to eat.', ['The railroad reached the valley in 1871.', 'That’s when it came, and not what it changed.'], ['The railroad changed farming in the valley in a number of ways.', 'That’s the question, turned into a statement. Name one of the ways.'], ['Farming is hard work, and always has been.', 'Nothing in it is about the railroad.']],
+  ['Was moving the capital a mistake?', 'It was a mistake, since the new city was too far from the ports.', ['The capital was moved in 1840, and it took ten years.', 'That’s when, and how long. It doesn’t say whether it was a mistake.'], ['A capital is the city where a country’s government sits.', 'That’s what the word means. The question wants a judgment.'], ['It’s hard to say now whether it was a mistake or not.', 'That steps around the question. Which way do you lean?']],
+  ['How did the flood change the village?', 'The flood turned a village of farmers into a village of fishers.', ['The flood changed the village in more ways than one.', 'That’s the question, turned into a statement. Name one of the ways.'], ['The water rose nine feet in a single night in April, and stayed for a week.', 'That tells you about the flood, and not about the village after it.'], ['Villages near rivers have to live with floods.', 'It’s about any village. What happened to this one?']],
+  ['Why did the newspaper close?', 'It closed because its readers moved away.', ['The newspaper printed its last page on June 30, 1974.', 'That’s when it closed. The question is why.'], ['A town needs a newspaper, and should help to pay for one.', 'That’s a claim, for another question.'], ['Newspapers close for all sorts of reasons.', 'Which one was it here?']],
 ] as const
 
-/** Three sentences that make one answer. */
+/** Three sentences that make one answer; then a fact and a reason on the same thing that don't help its claim. */
 const TRIPLES = [
-  ['The new road hurt the shops on Mill Street.', 'In the year after it opened, 5 of the 9 shops there closed.', 'The road takes drivers around the town, so those shops lost the people who used to stop.'],
-  ['The village moved because of the water.', 'The old well went dry in 1931, and the new houses stand by the spring.', 'People can’t live long without water nearby, so they followed it.'],
-  ['The museum should stay free.', 'When it charged $5 for a month, visits fell from 900 to 300.', 'A museum is there to be seen, so a price that keeps two of every three people out works against it.'],
-  ['The law was meant to protect children.', 'It set 9 as the youngest age for work in the mills.', 'A rule with an age in it only makes sense if younger ones were being hired, so someone wanted that stopped.'],
-  ['The wolves’ return helped the trees.', 'Ten years on, there were 3 times as many young willows along the stream.', 'Wolves eat the deer, and deer eat young trees, so fewer deer let more of them grow up.'],
+  ['The new road hurt the shops on Mill Street.', 'In the year after it opened, 5 of the 9 shops there closed.', 'The road takes drivers around the town, so those shops lost the people who used to stop.', 'Mill Street is 40 feet wide, and it was paved in 1950.', 'Wide streets are easier to clear of snow, so the plows start there.'],
+  ['The village moved because of the water.', 'The old well went dry in 1931, and the new houses stand by the spring.', 'People can’t live long without water nearby, so they followed it.', 'The village has 60 houses, and a school that was built in 1948.', 'A school brings families together, so people there know each other.'],
+  ['The museum should stay free.', 'When it charged $5 for a month, visits fell from 900 to 300.', 'A museum is there to be seen, so a price that keeps two of every three people out works against it.', 'It has 12 rooms, and its oldest painting is from 1640.', 'Old paintings fade in bright light, so the rooms are kept dim.'],
+  ['The law was meant to protect children.', 'It set 9 as the youngest age for work in the mills.', 'A rule with an age in it only makes sense if younger ones were being hired, so someone wanted that stopped.', 'It was passed on a Thursday, after nine hours of talk.', 'Mills needed a river to turn their wheels, so they were built in valleys.'],
+  ['The wolves’ return helped the trees.', 'Ten years on, there were 3 times as many young willows along the stream.', 'Wolves eat the deer, and deer eat young trees, so fewer deer let more of them grow up.', 'The first 14 wolves were brought in by truck, in January.', 'Wolves hunt in groups, so they can bring down animals bigger than they are.'],
+  ['The town should keep its night bus.', 'On most nights last year, more than 40 people rode it home from work.', 'They finish after the last train, so without it they’d have a long walk in the dark.', 'The bus is 30 feet long, and it was bought in 2016.', 'Big buses use more fuel than small ones, so they cost more to run.'],
+  ['Selling ice made the lake towns rich.', 'In 1880 the ice houses there paid out twice as much in wages as the farms did.', 'Work on the ice came in winter, when farms had none, so families there were paid all year round.', 'The lake is 7 miles long, and it freezes in December.', 'Ice floats, so fish can live in the water under it all winter.'],
+  ['The new lunch hour is worse for the youngest students.', 'Since it moved to 1:15, 30 of them a week have gone to the nurse with a headache.', 'They eat breakfast before seven, so they’re hungry for six hours before they get a meal.', 'The lunch room has 25 tables, and it was painted last summer.', 'Round tables make it easier to talk, so the school bought more of them.'],
 ] as const
+
+/** Claims about a number of shops: the tenths of it that are left where the claim holds, and where it nearly does. */
+const SHOPS: readonly { says: (town: string) => string; fits: readonly number[]; off: readonly number[]; note: (from: number, to: number) => string; why: (from: number, to: number) => string }[] = [
+  { says: (t) => `Most of the shops in ${t} closed`, fits: [2, 3, 4], off: [6, 7, 8], note: (from, to) => `${from - to} of the ${from} are gone, and that’s more than half.`, why: (from, to) => `${from - to} of the ${from} closed. That’s a loss, but it’s under half, so it isn’t “most”.` },
+  { says: (t) => `${t} has more than twice as many shops as before`, fits: [22, 25, 28], off: [15, 17, 19], note: (from, to) => `Twice ${from} is ${from * 2}, and ${to} is more.`, why: (from, to) => `Twice ${from} is ${from * 2}, and it only got to ${to}. It grew, and the claim says more than the numbers do.` },
+  { says: (t) => `The number of shops in ${t} hardly changed`, fits: [9, 11], off: [5, 6, 15, 16], note: (from, to) => `That’s ${Math.abs(from - to)} ${to > from ? 'more' : 'fewer'}, out of ${from}. It’s a small change.`, why: (from, to) => `From ${from} to ${to} is a change of ${Math.abs(from - to)}. That’s a big part of what there was, so “hardly” is wrong.` },
+]
 
 export const THREE: Unit = { title: 'Claim, evidence, reasoning', skills: [
   skill({
@@ -102,10 +115,10 @@ The question: “How did the drought affect the farmers?”
 | It went from 29 in 1944 to about 6,000 in 1963, and 42 were left by 1966 | It fits
 > Three numbers with their years. Someone can check each one, and together they show a rise and a crash.`,
     make: {
-      wrong: [['misquotes', (r) => {
-        const [a, b, c] = r.shuffle(TOWNS), v = until(r, (x) => { const u = Array.from({ length: 6 }, () => x.int(12, 95)); return new Set(u).size === 6 && [0, 1, 2].every((i) => Math.abs(u[i * 2] - u[i * 2 + 1]) > 4) ? u : null }), at = r.int(0, 2), other = (at + r.int(1, 2)) % 3
-        const line = (i: number, from = i) => `${[a, b, c][i]} went from ${v[i * 2]} to ${v[from * 2 + 1]}.`
-        return { scene: { text: ['Shops open in three towns:'], rows: [['', '2000', '2020'], ...[a, b, c].map((x, i) => [x, String(v[i * 2]), String(v[i * 2 + 1])])] }, ask: 'Which line misquotes the table?', options: [0, 1, 2].map((i) => (i === at ? good(line(i, other)) : opt(line(i), 'Both numbers are in its row.'))), why: `The ${v[other * 2 + 1]} is from the row for ${[a, b, c][other]}. In ${[a, b, c][at]} it went from ${v[at * 2]} to ${v[at * 2 + 1]}. A number from the wrong row can cost you the point.` }
+      wrong: [['numbers-back', (r) => {
+        const towns = r.shuffle(TOWNS).slice(0, 3), ways = r.shuffle(SHOPS), at = r.int(0, 2)
+        const lines = ways.map((w, i) => { const from = r.pick([20, 30, 40, 50, 60]), to = r.pick(i === at ? w.off : w.fits) * from / 10; return { w, from, to, text: `${w.says(towns[i])}: the number went from ${from} to ${to}.` } }), off = lines[at]
+        return { scene: { text: ['Claims about the shops in three towns from 2000 to 2020, each with its evidence:'] }, ask: 'In which line do the numbers not back up the claim?', options: lines.map((l, i) => (i === at ? good(l.text) : opt(l.text, l.w.note(l.from, l.to)))), why: off.w.why(off.from, off.to) }
       }]],
     },
     items: `
@@ -113,15 +126,15 @@ The question: “How did the drought affect the farmers?”
 The claim: the library is used more by the young than by the old.
 ? Which evidence fits it best?
 = Of 200 visitors on one day, 140 were under 20 and 22 were over 60
-- Of 200 visitors on one day, 140 were under 20, and most of those had a card ~ Where are the old? The claim compares two groups.
+- On one day, 140 of the visitors were under 20, and most of those had a card ~ Where are the old? The claim compares two groups.
 - The library has a large room for children and a small one for newspapers ~ Rooms aren’t people. They could be empty.
 - Everyone knows that young people go to the library the most ~ That’s the claim again, with “everyone” in front.
 > It has both groups, and a number for each. And it counts what the claim is about: people who came.
 @wrong exact factoryact own
 The claim: the law of 1833 was meant to protect the youngest workers.
 ? Which line isn’t evidence for it?
-- It barred children under nine from most mills. ~ An exact rule, about the youngest.
-- It set nine hours a day for ages 9 to 13, and twelve for those a little older. ~ The younger ones got the shorter day.
+- It barred children under nine from most cloth mills. ~ An exact rule, about the youngest.
+- It set nine hours a day for ages 9 to 12, and twelve for those a little older. ~ The younger ones got the shorter day.
 - It banned night work for everyone under 18. ~ A rule for the young.
 = It was an important law that people still talk about.
 > There’s nothing in it to check, and nothing about the young. The other lines each point to a rule.
@@ -130,7 +143,7 @@ The claim: the law of 1833 was meant to protect the youngest workers.
 = false
 > Each half fit has to be explained away. One that fits lets you get to the reasoning.
 @sure quote own
-? A few words from the source, in quotation marks, can be evidence.
+? A few words from the source, in quotation marks, count as evidence.
 = true
 > Often the best kind. Take only the words that do the work, and say what they show.
 @sure opinion own
@@ -148,6 +161,7 @@ The claim: the law of 1833 was meant to protect the youngest workers.
 The claim: the new crossing made the street safer.
 ? Which support it?
 = Crashes there fell from 14 a year to 5
+= In the year before it, 9 people were hurt there, and in the year after it, 2
 - The crossing cost $30,000 ~ That’s its price.
 - The street has two schools on it ~ That’s why it needed a crossing.
 - Drivers say that they hate it ~ They might hate a safe street too.
@@ -155,10 +169,10 @@ The claim: the new crossing made the street safer.
 @order narrow own
 The claim: winters there are getting shorter.
 ? Put these in order, from the weakest evidence to the strongest.
-+ It doesn’t feel as cold as it used to
-+ Last winter was short
++ Winters seem to go by faster than they used to
++ Last winter the lake was frozen for only 48 days
 + The lake was frozen for 90 days a year in the 1950s, and for 55 in the 2010s
-> A feeling, then one winter, then ten winters set beside another ten.
+> A feeling, then one winter with a number, then ten winters set beside another ten.
 @order use-it own
 You’ve found this in a source: “In May 1840 the mill let 30 people go.”
 ? Put these in order, from the worst use of it to the best.
@@ -168,13 +182,13 @@ You’ve found this in a source: “In May 1840 the mill let 30 people go.”
 > It gets more exact each time. The number and the date were in the source all along.`,
   }),
   skill({
-    id: 'src.reasoning', title: 'The sentence that joins them', facts: 'snow gold own',
+    id: 'src.reasoning', title: 'The sentence that joins them', facts: 'own',
     idea: 'The evidence doesn’t speak for itself. Reasoning is the sentence that says why this fact makes that claim likely. It often starts with “since”, “so” or “that means”. It usually holds a rule of thumb: when something gets scarce, its price goes up. Without it, a reader has to guess what you had in mind.',
     hint: 'Someone has read your evidence and says “so what?” What would you answer?',
-    example: `The claim: Mansa Musa’s visit made gold cheaper in Cairo.
-> The evidence: a coin of gold was worth 25 silver dirhams or more before, and 22 or less after.
-> No reasoning: “This shows that gold got cheaper.” It says the claim twice.
-> Reasoning: “Musa’s people gave away and spent so much gold that there was suddenly plenty of it, and what’s easy to get is worth less.”`,
+    example: `The claim: the storm made fish cost more in Kessel.
+> The evidence: a box of fish was $20 the week before it, and $34 the week after.
+> No reasoning: “This shows that fish cost more.” It says the claim twice.
+> Reasoning: “The boats couldn’t go out, so there were few fish to sell. As many people wanted them as before, and some would pay more to get one.”`,
     items: `
 @choose so-what own
 The claim: the town grew because of the river. The evidence: its first 40 houses all stood by the ferry.
@@ -184,21 +198,21 @@ The claim: the town grew because of the river. The evidence: its first 40 houses
 - The ferry was built in 1790, and it was replaced by a bridge in 1840 ~ That’s one more fact. It still needs joining.
 - Towns are often found by rivers, lakes, roads and railroads ~ It’s a wide truth, and says nothing of houses by a ferry.
 > It gives the reason: a stop makes work, and people live where the work is.
-@choose rule snow own
-In 1854 John Snow marked each death from cholera on a map of London. Most lay close to one water pump. Snow blamed the water.
-? Which sentence makes the map into a reason?
-= People drink from the pump nearest to them, so bad water would strike around it
-- The map had a mark for each death, and there were more marks near the pump ~ That’s the evidence, said once more.
-- Cholera was one of the worst diseases there was in cities at that time ~ True, and it doesn’t lead to the pump.
-- John Snow was a doctor, so a doctor’s map was more likely to be right ~ That trusts the person. The map has a better reason in it.
-> It says what you’d expect to see if the water did it. Then what you do see fits.
+@choose rule own
+Forty people got sick after the fair. Thirty-six of them had eaten at the same stall.
+? Which sentence turns this into a reason to blame the stall?
+= Bad food makes only the people who eat it sick, so they’d be the ones to fall ill
+- Of the forty people who got sick, all but four of them had eaten at that stall ~ That’s the evidence, said once more.
+- Eating at a fair is one of the most common ways for a person to get sick ~ It may be, and it doesn’t lead to this stall.
+- The town’s doctor blamed it, and a doctor is more likely than others to be right ~ That trusts the person. The numbers have a better reason in them.
+> It says what you’d expect to see if the food did it. Then what you do see fits.
 @wrong empty own
 ? Which of these only repeats?
-= This proves that my claim is right.
+= Sales fell, which shows that the shop was selling less.
 - Fewer trees means less shade, so the stream warms up. ~ Two steps, and one leads to the other.
 - A tax makes a thing cost more, so fewer people buy it. ~ There’s a rule in it: price up, buyers down.
 - If the guards were paid by the owner, they’d tell it the owner’s way. ~ It says why who paid matters.
-> Take away the word “proves” and nothing is left. It never says how.
+> “Sales fell” and “selling less” are the same thing. It has the shape of a reason, and never says why.
 @wrong gap own
 The claim: moving the market saved time for farmers. The evidence: it’s now next to the station.
 ? Which reasoning doesn’t lead from one to the other?
@@ -223,15 +237,15 @@ The claim: moving the market saved time for farmers. The evidence: it’s now ne
 - in 1854 ~ That’s when.
 - also ~ That adds one more thing. It doesn’t join two.
 > A word like that makes you finish the thought: since what?
-@all works gold own
-In 1324 a visiting king spent a great deal of gold in Cairo. After that, gold was worth less there.
+@all works own
+A big farm starts to bring 500 melons a day to a small town’s market. After that, melons cost less there.
 ? Which sentences explain the link?
-= There was more gold around, so each piece was easier to get
-= Sellers who already had gold asked for more of it
-- Gold is a yellow metal that doesn’t rust ~ That’s so whatever the price.
-- The king had come from Mali, in West Africa ~ Where the king was from doesn’t move a price.
-- The price of gold went down in Cairo ~ That’s what has to be explained.
-> More of a thing, with as many people wanting it as before, makes it worth less.
+= There were more melons than buyers, so sellers cut their price to get rid of them
+= Buyers could walk on to the next stall, so nobody had to pay a high price
+- Melons are mostly water, and they grow best in the heat ~ That’s so whatever the price.
+- The farm was 20 miles away, on the other side of the river ~ Where it was doesn’t move the price.
+- The price of melons went down in the market ~ That’s what has to be explained.
+> More of a thing, with as many people wanting it as before, makes it cheaper.
 @order chain own
 The claim: the dam hurt the fishing villages.
 ? Put the reasoning in order.
@@ -241,7 +255,7 @@ The claim: the dam hurt the fishing villages.
 + So the villages downstream catch less
 > Each line is the reason for the next. The last one lands on the claim.
 @order bread own
-The claim: the war made bread dear in the cities.
+The claim: the war made bread cost more in the cities.
 ? Put the reasoning in order.
 + Many farmers were sent to fight
 + Fewer fields were planted
@@ -254,7 +268,7 @@ Two answers have the same claim and the same evidence. One of them stops there. 
 = The one with the added sentence at the end
 - Both, since the evidence is the same ~ The question asks for one more thing: how it supports the claim.
 < The added sentence does the “explain how”.
-> Nine words, and it’s the part most often left out.
+> It’s eight words, and it’s the part most often left out.
 @predict upside own
 Claim: “The town was poor.” Evidence: “It had twelve bakeries.”
 ? A reader says that this evidence helps the other side. What would you do?
@@ -273,13 +287,12 @@ Claim: “The town was poor.” Evidence: “It had twelve bakeries.”
 > “People who swim before work can’t come at eight, so for them it’s closed all week.”
 > That’s an answer. A fourth sentence that says “so in conclusion, yes” would add nothing.`,
     make: {
-      order: [['put', (r) => { const t = r.pick(TRIPLES); return { ask: 'Put this answer in order: what they think, what shows it, why it shows it.', steps: t, why: 'The claim could be argued with. The evidence has something in it to check. The reasoning says how one leads to the other.' } }]],
+      order: [['put', (r) => { const t = r.pick(TRIPLES); return { ask: 'Put this answer in order: what they think, what shows it, why it shows it.', steps: t.slice(0, 3), why: 'The claim could be argued with. The evidence has something in it to check. The reasoning says how one leads to the other.' } }]],
       choose: [['which-is', (r) => {
-        const t = r.pick(TRIPLES), others = TRIPLES.filter((x) => x !== t)
-        const want = r.int(1, 2), wrong = r.pick(others)
+        const t = r.pick(TRIPLES), want = r.int(1, 2)
         return { scene: { text: [`The claim: “${t[0]}”`] }, ask: want === 1 ? 'Which sentence is evidence for it?' : 'Which sentence is the reasoning for it?', options: want === 1
-          ? four(t[1], [[t[2], 'That’s the reasoning. It says why something matters, with nothing to check.'], [t[0].replace(/\.$/, ', without any doubt.'), 'That’s the claim, said louder.'], [wrong[1], 'It’s an exact fact, for another claim.']])
-          : four(t[2], [[t[1], 'That’s the evidence. It’s what you can check, and not why it matters.'], [t[0].replace(/\.$/, ', without any doubt.'), 'That’s the claim, said louder.'], [wrong[2], 'It’s reasoning, for another claim.']]), why: want === 1 ? 'It’s exact, someone could check it, and it’s about this claim.' : 'It has a “so” or a “since” in it, and it ends up at this claim.' }
+          ? four(t[1], [[t[2], 'That’s the reasoning. It says why something matters, with nothing to check.'], [t[0].replace(/\.$/, ', without any doubt.'), 'That’s the claim, said louder.'], [t[3], 'It’s an exact fact, and it says nothing for or against the claim.']])
+          : four(t[2], [[t[1], 'That’s the evidence. It’s what you can check, and not why it matters.'], [t[0].replace(/\.$/, ', without any doubt.'), 'That’s the claim, said louder.'], [t[4], 'It gives a reason, for something else. It doesn’t end at this claim.']]), why: want === 1 ? 'It’s exact, someone could check it, and it’s about this claim.' : 'It has a “so” or a “since” in it, and it ends up at this claim.' }
       }]],
     },
     items: `

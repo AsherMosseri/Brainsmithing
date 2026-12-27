@@ -4,8 +4,8 @@ import { task, type TaskGroup } from './kit.ts'
 
 export const ECONOMICS: TaskGroup = { title: 'Economics', of: [
   task({
-    id: 'gold', title: 'A king with a ton of gold', facts: 'gold', text: `
-In 1324 Mansa Musa, the ruler of Mali, came through Cairo with about a ton of gold. The visitors spent it and gave it away. About twelve years later, a writer in Cairo noted what one gold coin was worth in silver ones:
+    id: 'gold', title: 'A king who spent gold in Cairo', facts: 'gold', text: `
+In 1324 Mansa Musa, the ruler of Mali, came through Cairo with many loads of gold. Nobody knows just how much. The visitors spent it and gave it away. About twelve years later, a writer in Cairo noted what one gold coin was worth in silver ones:
 | Before the visit | 25 or more
 | Since the visit | 22 or less
 from: Al-Umari, writing in Cairo, in our own words.
@@ -14,18 +14,18 @@ from: Al-Umari, writing in Cairo, in our own words.
 . A gold coin went from 25 silver coins or more to 22 or less.
 ~ It changed. :: Which way, and by how much?
 ~ It fell because there was more gold. :: The reason is right, and it’s for the next part. This one wants the change.
-? Explain why it happened.
+? Explain how the visit could have done that.
 = That there was suddenly more gold around, and that this makes each piece worth less.
 . There was suddenly a lot of gold in the city. When something is easy to get, people give less for it.
 ~ Because Mansa Musa came to Cairo. :: That started it. What did the visit do to the amount of gold?
 ~ Because there was more gold. :: Nearly. Why does more of a thing make it worth less?
 ? Explain who in Cairo could have been hurt by it.
-= One group, and how cheaper gold costs them something.
+= One group, such as people who saved in gold, sold it or were paid in it, and how cheaper gold costs them something.
 . Someone who had saved in gold. The same coins now bought less than they had the year before.
 ~ Everyone. :: Not quite. Someone who owed gold may have been glad. Pick one group, and say how it lost.
 ~ Rich people. :: Which of them? It’s the ones whose savings were in gold.
 ? Explain one reason to be careful with the writer’s numbers.
-= Something about how or when they were written down, and what it could do to them.
+= Something about how or when they were written down, or how loose they are, and what that could do.
 . They were written about twelve years later. By then people may have remembered the old price as higher than it was.
 ~ They could be wrong. :: Any number could. What about these makes it more likely?
 ` }),
@@ -55,7 +55,7 @@ A made-up town. How many umbrellas people would buy in a day, and how many selle
 . At $12 an umbrella earns more than at $4, so it pays to buy more of them in, or to stay out longer.
 ~ Because the price is higher. :: That’s the question again. What does a higher price do for a seller?
 ? Explain why a price of $4 wouldn’t last.
-= That more people want one than can get one, and that this pushes the price up.
+= That more people want one than can get one, and that this pushes the price up. You don’t need to say how many.
 . 90 people want one and there are 30. Some would pay more so as not to get wet, and sellers would soon ask for it.
 ~ It’s too cheap. :: Cheap isn’t enough. What happens when 90 people want 30 umbrellas?
 ? It rains for a week. Explain what’s likely to happen to the price, and why.
@@ -63,11 +63,11 @@ A made-up town. How many umbrellas people would buy in a day, and how many selle
 . It goes up. At every price more people want one now, and the sellers haven’t got any more than before.
 ~ It goes up. :: Right. Now say why.
 ~ More people buy umbrellas. :: That’s the first half. What does it do to the price?
-? The town sets a top price of $6. Explain one thing that goes wrong because of it.
-= Something that comes from 70 wanting one when there are 50.
-. Twenty people who’d pay $6 can’t get one, since the sellers bring only 50. They’d have to be early, or lucky.
-~ The sellers lose money. :: They may still earn some. Look at the row for $6: how many want one, and how many are there?
-~ It’s unfair to sellers. :: That’s a judgment. What would you see happen at the stall?
+? The week of rain is over. The town now says that nobody may sell one for less than $10. Explain one thing that goes wrong because of it.
+= Something that comes from sellers bringing 75 when people want 45.
+. Thirty umbrellas are left over, since people buy only 45 at that price. Some sellers spent money on umbrellas that nobody will take.
+~ It’s too expensive. :: For whom, and what happens then? Look at the row for $10: how many come, and how many go?
+~ Sellers earn more. :: Some do. What about the ones who are left with theirs?
 ` }),
   task({
     id: 'bicycles', title: 'A tax at the border', facts: 'tariff own', text: `
@@ -84,18 +84,18 @@ Now Orland puts a tax of $60 on every bicycle that comes in. The shops add all o
 . Before the tax, Teval’s was cheaper by $40. Now Orland’s is cheaper by $20.
 ~ Orland’s is cheaper. :: That’s now. A change needs the before as well.
 ? Explain who in Orland gains from the tax.
-= One group in Orland, and how the tax helps it.
+= One group in Orland, and how the tax helps it. The government counts too, since it gets $60 for each one brought in.
 . People who make bicycles in Orland. Theirs is now the cheap one, so they sell more and keep their jobs.
 ~ Orland. :: Who in Orland? Not everyone there gains.
-~ The government, since it gets the tax. :: That counts too, if you say what it does with it, or that it’s $60 for each one brought in.
+~ The government. :: It does gain. Now say how: what does it get, and for what?
 ? Explain who in Orland loses from the tax.
 = One group in Orland, and what it costs them.
 . Anyone who buys a bicycle there. The cheapest one used to be $200, and now it’s $240.
 ~ Teval’s workers. :: They do lose, but they aren’t in Orland.
 ~ People who buy bicycles. :: Right group. How much more do they pay?
-? Teval could answer in kind. Explain how that might hurt someone in Orland who has nothing to do with bicycles.
-= That Teval taxes something Orland sells there, and what that does to whoever makes it.
-. Teval could put a tax on wheat from Orland. Then farmers in Orland would sell less, over a quarrel about bicycles.
+? Teval could answer with a tax on something else, which Orland sells there. Explain how that might hurt someone who has nothing to do with bicycles.
+= Who in Orland makes or grows what Teval taxes, and what the tax does to them.
+. Say that Teval taxes wheat from Orland. It costs more there now, so farmers in Orland sell less, over a quarrel about bicycles.
 ~ There’d be a trade war. :: That’s a name for it. Who in Orland would feel it, and how?
 ` }),
   task({
@@ -104,7 +104,7 @@ Two made-up islands. In one day, one person can make this much of one or the oth
 | | Fish | Baskets
 | North | 12 | 6
 | South | 4 | 4
-? Identify the island that makes more of both.
+? Identify the island where one person can make more of both.
 = North.
 . North.
 ~ North makes 12. :: The island is right, and the part asks for nothing else.
@@ -121,7 +121,7 @@ Two made-up islands. In one day, one person can make this much of one or the oth
 . South. A basket costs South only one fish, and it costs North two.
 ~ North, since it can make more in a day. :: It can, but each one costs it two fish. Look at what’s given up.
 ~ South. :: Yes. The point is in the reason: what does a basket cost each of them?
-? Describe a trade of fish for baskets that would leave both islands better off, and show that it does.
+? Describe a trade of fish for baskets that helps both, and show how. A basket should cost more than South gives up for it, and less than North does.
 = A price between 1 and 2 fish for a basket, and what each side gains by it.
 . Three fish for two baskets. North would have given up four fish to make those two. South would have caught only two fish in that time, and it gets three.
 ~ North gives fish and South gives baskets. :: That’s who gives what. How many for how many?
@@ -132,45 +132,46 @@ Two made-up islands. In one day, one person can make this much of one or the oth
 export const SCIENCE: TaskGroup = { title: 'Science', of: [
   task({
     id: 'reindeer', title: 'Reindeer on an island', facts: 'reindeer', text: `
-In 1944, 29 reindeer were put on an island in the Bering Sea. The ground was thick with lichen, which they eat in winter. Later counts:
+In 1944, 29 reindeer were put on an island in the Bering Sea. The ground was thick with lichen, which they eat in winter, and nothing there hunted them. Later counts:
 | 1944 | 29
 | 1957 | 1,350
 | 1963 | About 6,000
 | 1966 | 42
-By then they had eaten most of the lichen, or trampled it. The winter of 1963 to 1964 was very cold, with a lot of snow.
-from: The University of Alaska on St. Matthew Island.
+By 1963 they had eaten or trampled much of the lichen. The winter of 1963 to 1964 was very cold, with a lot of snow.
+from: The University of Alaska on St. Matthew Island. How much was hunger and how much was weather is still argued over.
 ? Identify the year on the table with the most reindeer.
 = 1963.
 . 1963.
 ~ About 6,000. :: That’s how many. The part asks when.
-? Describe how the number changed from 1944 to 1966.
-= Up and then down, with years and numbers.
-. It grew from 29 in 1944 to about 6,000 in 1963. Then it crashed to 42 by 1966.
-~ It went up and then went down. :: That’s the shape. Put in from what, to what, and when.
-~ They ate all their food. :: That’s a reason. The part asks what the numbers did.
+? Describe how the growth from 1957 to 1963 differs from the growth from 1944 to 1957.
+= That it was much faster, with a number for each stretch.
+. It sped up. The herd gained about 1,300 in the first 13 years, and about 4,650 in the next 6.
+~ It went up both times. :: That’s what’s alike. How much did it gain in each, and in how many years?
+~ There were more of them to have young. :: That’s a good reason. The part asks what the numbers did.
 ? Explain why the herd could grow so fast at first.
-= Something there was plenty of, and how it lets more of them live or be born.
-. There was thick lichen and few animals to share it, so nearly every calf had enough to eat and lived.
+= Something that was good for them there, and how it lets more of them live or be born.
+. There was thick lichen, few animals to share it and nothing that hunted them, so nearly every calf lived.
 ~ Because they had babies. :: All animals do. What let so many of these grow up?
 ? Explain why one hard winter could kill nearly all of them.
-= That their food was mostly gone, so they had nothing to live on in the cold.
-. They had eaten most of the lichen, so they went into the winter thin. With deep snow and little to find, they starved.
+= That there wasn’t enough food left for so many, so they had too little to live on in the cold.
+. They had used up much of the lichen, so they went into the winter thin. With deep snow and little to find, they starved.
 ~ It was very cold. :: Reindeer live through cold every year. What was different by then?
 ~ There were too many of them. :: Go one step on: too many for what?
-? Identify one more thing you’d want counted each year, to show that food was the cause.
+? Identify one more thing you’d want measured each year, to help show whether food was the cause.
 = Something that shows how much food there was, or how well fed they were.
 . How much lichen was left.
 ~ The reindeer. :: They were counted. What else would have had to change first?
 ` }),
   task({
     id: 'beans', title: 'Coffee grounds and beans', facts: 'fair own', text: `
-A made-up class wants to know if coffee grounds help beans to grow. Three pots with grounds in the soil stand by the window. Three pots without stand on a shelf. After four weeks, in centimeters:
+A made-up class wants to know if coffee grounds help beans to grow. Three pots with grounds in the soil stand by the window. Three pots without stand on a shelf. After four weeks, this is how tall the plants are, in centimeters:
 | Grounds, window | 22, 25 and 19
 | No grounds, shelf | 14, 12 and 16
-? Identify what the class measured.
-= How tall the plants were.
-. How tall each plant was after four weeks.
-~ If coffee grounds work. :: That’s what they wanted to find out. What did they put a ruler to?
+? Identify the one thing the class meant to be different between the two groups.
+= The coffee grounds in the soil.
+. The coffee grounds.
+~ How tall they are. :: That’s what came out. What did the class do to one group, on purpose?
+~ If coffee grounds work. :: That’s what they wanted to find out. What did they give to one group and not the other?
 ? Identify the average height of the plants with grounds.
 = 22 + 25 + 19 is 66, and a third of that is 22: 22 centimeters.
 . 22 centimeters.
@@ -184,24 +185,24 @@ A made-up class wants to know if coffee grounds help beans to grow. Three pots w
 . One group also had the window. Plants grow with light, so the light may have made the difference, and not the grounds.
 ~ One group was by the window. :: You’ve found it. Say why that matters to a bean.
 ~ They only did it once. :: Doing it again would help. But it would be just as unfair the second time.
-? Describe one change that would make it fair.
-= Both groups in the same light, or in one place, with only the grounds different.
-. Put all six pots by the window, and change nothing but the grounds.
-~ Use better soil. :: If both get it, nothing is fixed. What was different between the two groups?
+? One of the class hopes that the grounds will win, and holds the ruler. Describe a way to keep that hope out of the numbers.
+= Something that keeps the one who measures from knowing, or from leaning.
+. Someone who doesn’t know which pots have grounds could do the measuring.
+~ Measure carefully. :: Nearly everyone thinks that they do. How could they not know which group a plant is from?
 ? Explain why it would be better to use thirty pots in each group.
 = That any one plant can be odd, and that with many, luck counts for less.
 . One seed can just be weak. With three pots, one bad seed moves the average a lot, and with thirty it hardly does.
 ~ More is better. :: Why? What could go wrong with only three?
-? The class writes: “This proves that coffee grounds make beans grow taller.” Explain whether they can say that.
-= No, or not yet, and what they can say in its place.
-. Not yet. They can say that the plants with grounds and more light were taller. They don’t know which of the two did it.
-~ No, it’s wrong. :: It might be right. The trouble is that this test can’t show it. Why not?
-~ Yes, because 22 is more than 14. :: The numbers are right. But two things were different, and either one could be why.
+? Suppose that a fair test with thirty pots in each group comes out the same way. Explain what the class still couldn’t say about coffee grounds.
+= Something the test didn’t try, such as other plants, more grounds or a longer time, and why that matters.
+. That they help every plant. The class tried only beans, and tomatoes may not like the same soil.
+~ That it’s true. :: For beans it would be well backed by then. What did nobody try?
+~ That it wasn’t fair. :: This time it was. Think of what’s outside the test: other plants, or other amounts.
 ` }),
   task({
     id: 'pump', title: 'A map of a sickness', facts: 'snow', text: `
-In 1854, cholera killed many people in one part of London. Most doctors thought that it came from bad air. John Snow, a doctor, thought that it came from dirty water. Snow marked the deaths on a street map. Most were near one water pump, on Broad Street. The pump’s handle was taken off.
-from: The London Museum, in our own words.
+In 1854, cholera killed many people in one part of London. Most doctors thought that it came from bad air. John Snow, a doctor, thought that it came from dirty water. Snow told local officials that most deaths were near one water pump, on Broad Street, and they took its handle off. Later, Snow marked the deaths on a street map, to show it.
+from: The London Museum, and the University of California’s pages on John Snow, in our own words.
 ? Identify what the marks on Snow’s map stood for.
 = People who had died of cholera, or where they had died.
 . People who had died of cholera.

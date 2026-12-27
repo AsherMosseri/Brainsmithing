@@ -1710,3 +1710,5 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D510: Sources and short answers has a page: 24 lessons and 16 longer questions in lettered parts, for any class, with no exam named.
 - D512: the learner marks their own answers beside what earns each point. All it says is "5 of 7 parts".
 - D513: the answers stay on the device, in a database of their own, and the log hears only that one was finished. FOLD_VERSION stays 19.
+- D518: Its lessons no longer print the answers about gold, cholera, the reindeer and Kadesh, and no two parts of a longer question want the same idea.
+- D519: Where historians or scientists differ, a source says so or leaves the number out: the weight of Mansa Musa's gold, who won at Kadesh, what killed the reindeer.

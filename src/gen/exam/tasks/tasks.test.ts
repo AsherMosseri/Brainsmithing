@@ -92,6 +92,7 @@ describe('the numbers in the answers, worked out again', () => {
     const [eg, bd] = [[112.6e6, 995_450, 3.1], [169.4e6, 130_170, 61.5]].map(([p, km, plow]) => [p / km, p / (km * plow / 100)]), t = taskOf('crowded')!
     expect(cell(t, 'Of all', 1)).toBe(Math.round(eg[0])); expect(cell(t, 'Of all', 2)).toBe(Math.round(bd[0]))
     expect(Math.round(eg[1] / 100) * 100).toBe(cell(t, 'Of farm', 1)); expect(Math.round(bd[1] / 100) * 100).toBe(cell(t, 'Of farm', 2))
+    expect(cell(t, 'Of farm', 1) / cell(t, 'Of all', 1)).toBeGreaterThan(30); expect(cell(t, 'Of farm', 2) / cell(t, 'Of all', 2)).toBeLessThan(2)
   })
   it('the two maps', () => {
     const tally = new Map<number, number>()
@@ -112,7 +113,7 @@ describe('the numbers in the answers, worked out again', () => {
   it('umbrellas', () => {
     const rows = taskOf('umbrellas')!.scene.rows!.slice(1).map((r) => r.map((c) => Number(c.replace('$', ''))))
     expect(part('umbrellas', 'A').one).toBe(`$${rows.find(([, buy, bring]) => buy === bring)![0]}.`)
-    const at = (p: number) => rows.find(([x]) => x === p)!; expect(part('umbrellas', 'B').one).toBe(`${at(4)[1] - at(4)[2]}.`); expect(at(6)[1] - at(6)[2]).toBe(20); expect(part('umbrellas', 'G').one).toContain('Twenty people')
+    const at = (p: number) => rows.find(([x]) => x === p)!; expect(part('umbrellas', 'B').one).toBe(`${at(4)[1] - at(4)[2]}.`); expect(at(10)[2] - at(10)[1]).toBe(30); expect(part('umbrellas', 'G').one).toContain('Thirty umbrellas'); expect(part('umbrellas', 'G').one).toContain(`only ${at(10)[1]} at`); expect(part('umbrellas', 'G').earns).toContain(`${at(10)[2]} when people want ${at(10)[1]}`)
     for (const [i, r] of rows.entries()) if (i) { expect(r[1]).toBeLessThan(rows[i - 1][1]); expect(r[2]).toBeGreaterThan(rows[i - 1][2]) }
   })
   it('a tax at the border, and two islands', () => {
@@ -125,6 +126,7 @@ describe('the numbers in the answers, worked out again', () => {
   })
   it('reindeer, and beans', () => {
     const r = taskOf('reindeer')!.scene.rows!.map(([y, n]) => [y, Number(n.replace(/\D/g, ''))] as const); expect(part('reindeer', 'A').one).toBe(`${[...r].sort((a, b) => b[1] - a[1])[0][0]}.`)
+    const n = (y: string) => r.find(([x]) => x === y)![1], near = (x: number, step: number) => (Math.round(x / step) * step).toLocaleString('en-US'); expect(part('reindeer', 'B').one).toContain(`about ${near(n('1957') - n('1944'), 100)} in the first ${1957 - 1944} years, and about ${near(n('1963') - n('1957'), 50)} in the next ${1963 - 1957}.`)
     const [a, b] = taskOf('beans')!.scene.rows!.map(([, v]) => { const xs = v.match(/\d+/g)!.map(Number); return xs.reduce((x, y) => x + y, 0) / xs.length }); expect(part('beans', 'B').one).toBe(`${a} centimeters.`); expect(part('beans', 'C').one).toContain(`by ${a - b} centimeters`)
   })
 })
