@@ -3,7 +3,7 @@
 // between are only among the device's newest few. Nothing is scored, and nothing
 // about how it went is kept.
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { hushClips } from '../../app/clip.ts'
 import { longestPause } from '../../app/pause.ts'
 import { deviceGear, Recorder, type RecState } from '../../app/recorder.ts'
@@ -14,13 +14,11 @@ import { useKeys } from '../play/keys.ts'
 import { Ask } from '../play/kit.tsx'
 import { Paragraphs } from '../Paragraphs.tsx'
 import { Hint, SessHead } from '../SessHead.tsx'
+import { TakeBar, useTake } from './Bar.tsx'
+import { homeScreen } from './home.ts'
 import { NoSound, Player } from './Player.tsx'
 import { SaySitting, type Look, type Mine } from './sitting.ts'
-import { clock, lengthSays, NOT_KEPT, pauseSays, reach, SILENT, STOPPED, troubleSays } from './words.ts'
-
-const standalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
-const apple = () => navigator.vendor.startsWith('Apple')
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+import { lengthSays, NOT_KEPT, pauseSays, SILENT, STOPPED, troubleSays } from './words.ts'
 
 export function Say({ task, store, onOut, onDone }: { task: SayTask; store: Promise<TakeStore | null>; onOut: () => void; onDone: (recorded: boolean) => void }) {
   const [sit] = useState(() => new SaySitting(task, new Recorder(deviceGear(hushClips)), store))
@@ -37,21 +35,9 @@ const deal = (n: number, now: number | null): number => (now === null ? Math.flo
 const which = (task: SayTask, turn: number): string => (task.turns.length > 1 ? `${turn + 1} of ${task.turns.length}: ${task.turns[turn].name}` : '')
 
 function Saying({ task, turn, rec, dealt, onDeal, onSaid, onOut }: { task: SayTask; turn: number; rec: Recorder; dealt: number | null; onDeal: () => void; onSaid: () => void; onOut: () => void }) {
-  const state = useSyncExternalStore(rec.subscribe, rec.read)
-  const [time, setTime] = useState({ of: 0, ms: 0 }), line = useRef<HTMLSpanElement>(null), on = state.at === 'recording', since = on ? state.since : 0
-  useEffect(() => {
-    if (!on) return
-    const id = setInterval(() => setTime({ of: since, ms: rec.elapsed() }), 250)
-    let frame = 0
-    // With reduced motion asked for, the line stays as it is, and the words beside it say that it hears you.
-    const draw = () => { if (line.current) line.current.style.transform = `scaleX(${reach(rec.level)})`; frame = requestAnimationFrame(draw) }
-    if (!still()) draw()
-    return () => { clearInterval(id); cancelAnimationFrame(frame) }
-  }, [on, since, rec])
-  return <SayView task={task} turn={turn} state={state} able={rec.able()} ms={time.of === since ? time.ms : 0} line={line} dealt={dealt} homeScreen={apple() && standalone()} onDeal={onDeal} onPress={() => rec.press()} onSaid={onSaid} onOut={onOut} />
+  const { state, ms, line } = useTake(rec)
+  return <SayView task={task} turn={turn} state={state} able={rec.able()} ms={ms} line={line} dealt={dealt} homeScreen={homeScreen()} onDeal={onDeal} onPress={() => rec.press()} onSaid={onSaid} onOut={onOut} />
 }
-/** After this long with nothing heard, it says so. */
-const DEAF_MS = 5000
 /** Before and during a take. The page stays the same, so what's on it can be read from; the bar at the bottom changes. */
 export function SayView({ task, turn, state, able, ms, line, dealt, homeScreen, onDeal, onPress, onSaid, onOut }: {
   task: SayTask; turn: number; state: RecState; able: boolean; ms: number; line?: React.Ref<HTMLSpanElement>; dealt: number | null; homeScreen: boolean
@@ -60,7 +46,6 @@ export function SayView({ task, turn, state, able, ms, line, dealt, homeScreen, 
   const now: Turn = task.turns[turn], on = state.at === 'recording', busy = state.at === 'asking' || state.at === 'stopping'
   // Esc in the middle of a take ends the take. Out of the task is a second press.
   useKeys((k) => { if (k === 'Escape') { if (on) onPress(); else onOut(); return true } if (k === 'Enter') { if (!able) onSaid(); else if (!busy) onPress(); return true } })
-  const deaf = on && state.heard === false && ms >= DEAF_MS
   return (
     <div className="screen session jv-lesson al">
       <SessHead label="Out loud" out="Back" onPause={onOut} />
@@ -88,21 +73,7 @@ export function SayView({ task, turn, state, able, ms, line, dealt, homeScreen, 
         <p className="lead al-how">About {lengthOf(now.secs)}. That’s a guide, and nothing stops you there. Think first, for as long as you like.</p>
         {!able && <p className="lead">{troubleSays('cannot', homeScreen)} Say it to the room, then check yourself.</p>}
       </div>
-      <div className="actionbar">
-        {state.at === 'trouble' && able && <p role="alert" className="note">{troubleSays(state.what, homeScreen)}</p>}
-        {/* In the page from the start, so what changes in it is read out. The time isn't: it would talk over the talk. */}
-        <p role="status" className={state.at === 'asking' || deaf ? 'al-says' : 'visually-hidden'}>{state.at === 'asking' ? 'Waiting for the microphone.' : deaf ? 'Nothing heard yet. Is the microphone covered, or muted?' : on ? 'Recording.' : ''}</p>
-        {on && (
-          <div className="al-live">
-            <p className="al-time" role="timer" aria-live="off">{clock(ms)}</p>
-            <div className="al-hears" aria-hidden="true">
-              {state.heard !== null && <><span className="al-line"><span ref={line} /></span><span>{state.heard ? 'It hears you' : 'Listening'}</span></>}
-            </div>
-          </div>
-        )}
-        {able && <button type="button" className="primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) onPress() }}>{on ? 'Stop' : state.at === 'asking' ? 'Waiting' : state.at === 'stopping' ? 'Stopping' : 'Record'}<Hint k="Enter" /></button>}
-        {!on && !busy && <button type="button" className={able ? 'secondary' : 'primary'} onClick={onSaid}>{able ? 'I’ve said it, no recording' : 'I’ve said it'}{!able && <Hint k="Enter" />}</button>}
-      </div>
+      <TakeBar state={state} able={able} ms={ms} line={line} homeScreen={homeScreen} onPress={onPress} onSaid={onSaid} />
     </div>
   )
 }

@@ -1,0 +1,17 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Italian > keeps an item it has once had: the names are in people’s logs 1`] = `
+[
+  "back: abito amici autobus bicchiere bici biglietti caduto caricatore chiavi chitarra ciao citta come-va compiti domani fame fermata finito foglio gelato giacca ginnastica giornata mare metropolitana mettere negozi nonna nonni numero nuotare palestra partita penna perche pesce pioggia piove pizza poco posso presto ritardo rumore scuola serie settimana sonno sorella stasera stazione sveglia telefono treno uscita vengo verifica vinto zaino",
+  "answer: bere che-ore com-e come-stai come-vai compiti da-me dolce dopo dove fame festa film fratelli ieri italiano lezione mangiato materia musica partita perche pranzo qui ritardo sabato strumento tempo uscire vacanza",
+  "goal: assenza biglietto cinema festa museo ordine panino scarpe troppo-veloce zaino",
+]
+`;
+
+exports[`Spanish > keeps an item it has once had: the names are in people’s logs 1`] = `
+[
+  "back: asiento audifonos bicicleta borrosa calculadora cancha cargador cena cenamos cierres cine cocina comparto concierto cuchara despierto devolverlo direccion dormir encantaria enojado entrenador examen gano guitarra hablas helado hora juegos jugador juntos lentes llame llegue llover lluvia mandamelo mochila mudamos nadie nieve papa parada pase pelicula pizza platos practica proximo puedes quedo queso quien quiero regalo salgo segunda senal sofa tele telefono termine vivo volumen zapatos",
+  "answer: acuerdo adonde ayer cancion cenar clase comiste como-te-fue dificil donde espanol finde haciendo hambre hermanos ingles lapiz levantas lonche lugar materia mexico musica paso prefieres proyecto sabados salir tarde viajar",
+  "goal: boleto equivocado falte fiesta mochila parada plan rapido tacos talla",
+]
+`;
