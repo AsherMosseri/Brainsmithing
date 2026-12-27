@@ -36,6 +36,11 @@ describe('moves', () => {
     expect(undo(after)).toMatchObject({ vals: g.vals, notes: g.notes })
     expect(note(after, 1, 3, 0).say[0]).toMatch(/number there already/)
     expect(undo(start()).say).toEqual(['Nothing to undo yet.'])
+    // Past what's kept, there was something to undo once.
+    for (let k = 0; k < 71; k++) g = note(g, 2, 3, 0)
+    expect(g.past.length).toBe(60)
+    while (g.past.length) g = undo(g)
+    expect(undo(g).say).toEqual(['That’s as far back as Undo goes.'])
   })
   it('is done when every number matches, and says so when they’re all in but don’t', () => {
     expect(isDone(fill(start()))).toBe(true)

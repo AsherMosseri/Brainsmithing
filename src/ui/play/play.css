@@ -3,6 +3,8 @@
    shows too. */
 
 .pl-row { display: flex; flex-wrap: wrap; gap: 0 24px; }
+/* "Cryptarithms" is wider than a small phone once the text is twice the size: it breaks with a hyphen where the browser knows how, and without one where it doesn't. */
+.pl-name { hyphens: auto; -webkit-hyphens: auto; }
 .pl-title { font-size: inherit; font-weight: inherit; }
 .pl-pick { margin-top: 24px; }
 .pl-pick > p { margin-bottom: 8px; color: var(--mute); }

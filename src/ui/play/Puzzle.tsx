@@ -3,7 +3,7 @@
 // visit offers to carry on. Only a finished puzzle goes in the log.
 
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
-import { rng, type Rng } from '../../engine/rng.ts'
+import type { Rng } from '../../engine/rng.ts'
 import { GRADES, puzzleById, puzzleSkill, type CluedId, type PuzzleId } from '../../games/catalog.ts'
 import { gameTime } from '../../games/game24.ts'
 import { makeSoon, MAKER_V, seedOf, type AnyPuzzle } from '../../games/logic/index.ts'
@@ -13,6 +13,7 @@ import { answerOf, check, hint, isDone, loadPlay, nameOf, newPlay, note, put, sa
 import { useApp, useNow, useSettings } from '../ctx.tsx'
 import { Backspace } from '../icons.tsx'
 import { Hint } from '../Session.tsx'
+import { another } from './another.ts'
 import { NonogramBoard, People, SquareBoard } from './boards.tsx'
 import { storage, useKeys } from './keys.ts'
 import { Ask, Ending, Head } from './kit.tsx'
@@ -40,6 +41,8 @@ export interface Kit {
   make: (size: number, grade: Grade, r: Rng) => Promise<AnyPuzzle>
   /** Whether one kept on the device can still be played. */
   canRead?: (p: AnyPuzzle) => boolean
+  /** For a kind that could come up the same twice running: what one is known again by, and whether this one is it. */
+  again?: { trace: (p: AnyPuzzle) => string; is: (p: AnyPuzzle, last: string) => boolean }
   isDone: (g: Play<AnyPuzzle>) => boolean
   /** The answer, for the log. */
   answer: (p: AnyPuzzle) => string
@@ -77,8 +80,8 @@ export function PuzzleScreen({ id, onList, kit = kitOf(id as OwnId) }: { id: Puz
     if (!gameTime(new Date(), s)) { router.go('home'); return }
     try { storage()?.setItem(pickKey(id), `${size}:${grade}`) } catch { /* It isn't remembered, and that's all. */ }
     setSt({ k: 'making' })
-    const seed = seedOf(`${booted.store.writer}:${id}:${Date.now()}`)
-    const p = await kit.make(size, grade, rng(seed))
+    const from = `${booted.store.writer}:${id}:${Date.now()}`
+    const { p, seed } = await another(kit, id, size, grade, (k) => seedOf(k ? `${from}:${k}` : from), storage())
     if (!live.current) return
     const g = { ...newPlay(p, Date.now()), seed }
     savePlay(storage(), g, id)
@@ -135,7 +138,7 @@ function Setup({ id, kit, saved, onStart, onCarryOn, onList }: { id: PuzzleId; k
   return (
     <div className="screen session">
       <div className="item">
-        <Ask on={id}>{info.title}</Ask>
+        <Ask on={id} className="page-title pl-name">{info.title}</Ask>
         <div className="prose">{kit.rules}<p>No guessing is needed, and there’s no clock. It’s kept as you go.</p></div>
         <Radios label={kit.sizes} options={info.sizes.map((s) => ({ v: s.size, text: s.label }))} value={pick.size}
           onPick={(size) => setPick((p) => { const gs = info.sizes.find((s) => s.size === size)!.grades; return { size, grade: gs.includes(p.grade) ? p.grade : gs.at(-1)! } })} />

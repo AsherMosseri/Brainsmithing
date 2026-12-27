@@ -12,6 +12,7 @@ import { answerText } from '../src/games/logic/clued.ts'
 import { makingGrid } from '../src/games/logic/grids/make.ts'
 import { sayClue, sayIntro, spokenOf, titleOf } from '../src/games/logic/grids/say.ts'
 import { makingSum } from '../src/games/logic/letters/make.ts'
+import { digitsOf } from '../src/games/logic/letters/sum.ts'
 
 const [folder, keyFile, each = '8', sums = '12', salt = '1'] = process.argv.slice(2)
 if (!folder || !keyFile) { console.error('Usage: node scripts/grid-packets.ts <folder> <key file> [grids a size] [cryptarithms] [seed]'); process.exit(1) }
@@ -47,8 +48,9 @@ const out = ['CRYPTARITHMS', '', HOW, 'Each letter stands for one digit, the sam
 for (let k = 0; k < Number(sums); k++) {
   const { size, grade } = kinds[k % kinds.length]
   let p = run(makingSum(size, grade, r))
-  while (used.has(p.words.join())) p = run(makingSum(size, grade, r))
-  used.add(p.words.join())
+  // Nor any sum twice, whatever its letters.
+  while (used.has(p.words.join()) || used.has(digitsOf(p))) p = run(makingSum(size, grade, r))
+  used.add(p.words.join()).add(digitsOf(p))
   const id = `S${k + 1}`, w = p.words[2].length + 2, [a, b, c] = p.words
   const given = p.givens.flatMap((v, l) => (v ? [`${p.letters[l]} = ${v - 1}`] : []))
   out.push(`---------- ${id} ----------`, '', `  ${a.padStart(w)}`, `  +${b.padStart(w - 1)}`, `  ${'-'.repeat(w)}`, `  ${c.padStart(w)}`, '', given.length ? `  Given: ${given.join(', ')}` : '  Nothing is given.', '', `  ${[...p.letters].map((x) => `${x} = __`).join('   ')}`, '')

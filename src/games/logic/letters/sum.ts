@@ -21,6 +21,17 @@ export interface SumPuzzle {
 
 export const lettersOf = (words: readonly string[]) => [...new Set(words.join(''))].join('')
 
+/** Which places hold the same letter: "012+314+3156" for any two sums that are one with its letters renamed, whichever word comes first. */
+export const shapeOf = ([a, b, c]: readonly [string, string, string]): string => {
+  const one = (words: readonly string[]) => { const all = lettersOf(words); return words.map((w) => [...w].map((x) => all.indexOf(x)).join('')).join('+') }
+  return [one([a, b, c]), one([b, a, c])].sort()[0]
+}
+/** The sum in digits, the smaller number first, so that the same one is known again whatever its letters. */
+export const digitsOf = (p: Pick<SumPuzzle, 'words' | 'letters' | 'solution'>): string => {
+  const [a, b, c] = p.words.map((w) => Number([...w].map((x) => p.solution[p.letters.indexOf(x)] - 1).join('')))
+  return [Math.min(a, b), Math.max(a, b), c].join('+')
+}
+
 /** The digits, by letter, that make the sum right: at most `most` of them. `given` holds some of them, or null. */
 export function solutions(words: readonly [string, string, string], most = 2, given?: readonly (number | null)[]): number[][] {
   const letters = lettersOf(words), [a, b, c] = words.map((w) => [...w].reverse().map((x) => letters.indexOf(x)))

@@ -9,9 +9,11 @@ import { blocksOf, listsIn, peopleIn } from '../../games/logic/grids/clue.ts'
 import { makingGrid } from '../../games/logic/grids/make.ts'
 import { YES } from '../../games/logic/grids/reason.ts'
 import { makingSum } from '../../games/logic/letters/make.ts'
+import type { SumPuzzle } from '../../games/logic/letters/sum.ts'
 import { newPlay, withHint } from '../../games/logic/play.ts'
 import type { Booted } from '../../app/boot.ts'
 import { Ctx } from '../ctx.tsx'
+import { another } from './another.ts'
 import { KITS } from './Clued.tsx'
 import { GridPlaying } from './GridBoard.tsx'
 import { layOut, stepSum } from './places.ts'
@@ -104,6 +106,30 @@ describe('a cryptarithm’s board', () => {
   })
 })
 
+describe('another one', () => {
+  const shelf = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) }, m } }
+  const digits = (p: SumPuzzle) => p.words.map((w) => [...w].map((x) => p.solution[p.letters.indexOf(x)] - 1).join('')).join()
+  it('is never the same sum again, even from the same seed, and its seed is the one it came from', async () => {
+    const store = shelf(), kit = KITS.sums, one = await another(kit, 'sums', 3, 3, () => 5, store)
+    expect([...store.m.keys()]).toEqual(['puzzle.last.sums'])
+    const two = await another(kit, 'sums', 3, 3, (k) => 5 + k, store)
+    expect(digits(two.p as SumPuzzle)).not.toBe(digits(one.p as SumPuzzle))
+    expect(two.seed).not.toBe(5)
+    expect(await kit.make(3, 3, rng(two.seed))).toEqual(two.p)
+    // Only the last one is kept.
+    expect([...store.m.keys()]).toEqual(['puzzle.last.sums'])
+    let last = digits(two.p as SumPuzzle)
+    for (let i = 0; i < 150; i++) { const now = digits((await another(kit, 'sums', 3, 3, (k) => i * 100 + k, store)).p as SumPuzzle); expect(now).not.toBe(last); last = now }
+  })
+  it('is made as before for a grid, and where nothing can be kept', async () => {
+    const store = shelf()
+    expect((await another(KITS.grids, 'grids', 33, 1, () => 5, store)).seed).toBe(5)
+    expect(store.m.size).toBe(0)
+    const shut = { getItem: () => { throw new Error('no') }, setItem: () => { throw new Error('no') } }
+    expect((await another(KITS.sums, 'sums', 3, 1, () => 5, shut)).seed).toBe(5)
+  })
+})
+
 describe('before it starts', () => {
   for (const id of ['grids', 'sums'] as const) {
     it(`${id}: three short lines and a small example, sizes, grades, and nothing kept yet`, () => {
@@ -115,6 +141,8 @@ describe('before it starts', () => {
       for (const s of info.sizes) expect(html).toContain(`>${s.label}</button>`)
       expect(html).toContain('there’s no clock')
       expect(html).not.toContain('Carry on')
+      // Its name can break, with a hyphen, where large text leaves no room for it.
+      expect(html).toMatch(/<h1[^>]*class="page-title pl-name"/)
     })
   }
 })

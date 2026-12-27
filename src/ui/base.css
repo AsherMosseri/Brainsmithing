@@ -63,7 +63,7 @@ a { color: var(--accent); }
 .tabs a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 4px; color: var(--mute); text-decoration: none; }
 /* The open section is underlined as well as darker: colour alone doesn't show it. */
 .tabs a[aria-current] { color: var(--ink); text-decoration: underline 2px; text-underline-offset: 6px; }
-.page-title { font-size: 1.5rem; font-weight: 600; margin: 28px 0 8px; text-wrap: balance; }
+.page-title { font-size: 1.5rem; font-weight: 600; margin: 28px 0 8px; text-wrap: balance; overflow-wrap: break-word; }
 
 /* home */
 .plan { padding: 40px 0 20px; }

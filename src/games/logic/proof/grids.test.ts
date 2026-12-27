@@ -4,8 +4,8 @@ import { puzzleById } from '../../catalog.ts'
 import { hint, isDone, mark, type GridPlay } from '../clued.ts'
 import { run } from '../count.ts'
 import type { Grade } from '../grid.ts'
-import { answers, boardOf, cellOf, cellsIn, familyOf, isTrue, listsIn, peopleIn, refsOf, type Clue, type GridPuzzle, type Ref } from '../grids/clue.ts'
-import { makingGrid } from '../grids/make.ts'
+import { allWorlds, answers, boardOf, cellOf, cellsIn, familyOf, isTrue, listsIn, peopleIn, refsOf, type Clue, type GridPuzzle, type Ref } from '../grids/clue.ts'
+import { makingGrid, nearly } from '../grids/make.ts'
 import { besides, nextStep, solveGrid, withNoes, YES } from '../grids/reason.ts'
 import { fact, sayClue, sayIntro, settingOf } from '../grids/say.ts'
 import { NAMES, SETTINGS } from '../grids/settings.ts'
@@ -31,6 +31,18 @@ function prove(p: GridPuzzle, size: number, grade: Grade, name: string) {
   // Both halves of a double no are needed, and no clue settles an either/or outright.
   for (const c of clues) if (c.k === 'neither') for (const b of [c.b, c.c]) expect(answers(size, [...clues.filter((x) => x !== c), { k: 'not', a: c.a, b, turn: 0 }]).length, `${name}: “${sayClue(p, c)}”`).toBe(2)
   for (const c of clues) if (c.k === 'or' || c.k === 'one') for (const b of [c.b, c.c]) for (const d of clues) if (d.k === 'is' || d.k === 'not') expect([[d.a, d.b].map(String).sort().join()], `${name}: “${sayClue(p, c)}” and “${sayClue(p, d)}”`).not.toEqual([[c.a, b].map(String).sort().join()])
+  // Two either/ors never come to one plain yes between them, which would be one clue said in two.
+  const either = clues.filter((c) => c.k === 'or' || c.k === 'one')
+  for (const [i, c] of either.entries()) for (const d of either.slice(i + 1)) {
+    const both = answers(size, [c, d], Infinity), yes = p.solution.flatMap((v, cell) => (v === YES ? [refsOf(size, cell)] : []))
+    const plain = yes.find(([a, b]) => (c.k === 'one' && d.k === 'one' ? String(c.a) === String(d.a) : both.length === allWorlds(size).length / n) && both.every((w) => w[a[0]][a[1]] === w[b[0]][b[1]]))
+    expect(plain, `${name}: “${sayClue(p, c)}” and “${sayClue(p, d)}”`).toBeUndefined()
+  }
+  // Few of the long ones, and the largest board isn't nearly all noes.
+  const many = (...ks: Clue['k'][]) => clues.filter((c) => ks.includes(c.k)).length
+  expect(many('apart'), name).toBeLessThanOrEqual(2)
+  expect(many('pair'), name).toBeLessThanOrEqual(2)
+  if (size === 44) expect(many('is', 'or', 'one', 'more', 'pair'), name).toBeGreaterThanOrEqual(3)
   const got = solveGrid(p)
   expect(got?.marks, name).toEqual(p.solution)
   expect(got!.grade, `${name}: its grade`).toBe(grade)
@@ -50,6 +62,9 @@ function prove(p: GridPuzzle, size: number, grade: Grade, name: string) {
   const said = clues.map((c) => sayClue(p, c))
   for (const s of said) reads(s, p.people, name)
   expect(new Set(said).size, `${name}: no clue twice`).toBe(said.length)
+  for (const [i, a] of said.entries()) for (const b of said.slice(i + 1)) expect(nearly(a, b), `${name}: “${a}” and “${b}”`).toBe(false)
+  // Nothing that's only kept for older ones.
+  for (const l of p.lists) for (const i of l.items) expect([...settingOf(p).things, settingOf(p).order][l.of].old ?? [], name).not.toContain(i)
   expect(sayIntro(p), name).toMatch(/^(At|On) an? [a-z- ]+, (three|four) people each .+\.$/)
   expect(new Set(p.people.map((x) => x[0])).size, name).toBe(n)
   for (const l of p.lists) expect(new Set(l.items).size, name).toBe(n)
@@ -82,6 +97,17 @@ for (const { size, grades } of puzzleById.get('grids')!.sizes) for (const grade 
     expect(kinds.size).toBeGreaterThanOrEqual([4, 5, 5, 5][grade - 1])
   })
 }
+
+describe('two clues that differ by one word', () => {
+  it('are found, however whoever is said', () => {
+    expect(nearly('Nadia, whoever picked out the bell, and whoever adopted the rabbit are three different people.', 'Nadia, whoever picked out the bell, and whoever adopted the hamster are three different people.')).toBe(true)
+    expect(nearly('The person who had the red table didn’t sell out at 1:00.', 'Whoever had the blue table didn’t sell out at 1:00.')).toBe(true)
+    expect(nearly('Bao went second.', 'Bao went sometime second.')).toBe(true)
+    expect(nearly('Bao didn’t go second.', 'Bao didn’t go second.')).toBe(true)
+    expect(nearly('Bao didn’t go second.', 'Kofi didn’t go third.')).toBe(false)
+    expect(nearly('Bao went right after Kofi.', 'Kofi went right after Bao.')).toBe(false)
+  })
+})
 
 describe('the full solver', () => {
   it('counts every answer there is', () => {
@@ -135,6 +161,13 @@ describe('the settings', () => {
       expect(fact(p, [1, 0], [0, 1], false)).toBe(`Bo ${l.didnt} ${x.say}.`)
       for (const yes of [true, false]) reads(fact(p, [0, 0], [1, 0], yes), p.people, s.id)
     }
+  })
+  it('keep what an older grid half done was made with, in its place', () => {
+    const at = (id: string, of: number) => { const s = SETTINGS.find((x) => x.id === id)!, l = [...s.things, s.order][of]; return l.items.map((x, i) => (l.old?.includes(i) ? `(${x.label})` : x.label)).join(' ') }
+    expect(at('shelter', 1)).toBe('ball rope bell tunnel (ramp) wheel')
+    expect(at('stars', 2)).toBe('(8:00) 9:00 10:00 11:00 12:00')
+    // Enough is left for a new one of four people.
+    for (const s of SETTINGS) for (const l of [...s.things, s.order]) expect(l.items.length - (l.old?.length ?? 0), `${s.id}, ${l.title}`).toBeGreaterThanOrEqual(4)
   })
   it('have names from many places, all different, short, and none that’s also a word on a list', () => {
     expect(new Set(NAMES).size).toBe(NAMES.length)

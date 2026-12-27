@@ -12,7 +12,7 @@ import type { Grade } from './grid.ts'
 import { bit } from './grid.ts'
 import { makingSum } from './letters/make.ts'
 import { nextLetter } from './letters/reason.ts'
-import type { SumPuzzle } from './letters/sum.ts'
+import { digitsOf, type SumPuzzle } from './letters/sum.ts'
 import { isGiven, moved, said, type Hint, type Play } from './play.ts'
 
 export type Clued = GridPuzzle | SumPuzzle
@@ -21,8 +21,12 @@ export type SumPlay = Play<SumPuzzle>
 export const isGrid = (g: Play<Clued>): g is GridPlay => g.p.kind === 'grids'
 
 /** Bump when the same seed would make another puzzle. */
-export const CLUED_V = 1
+export const CLUED_V = 2
 export const makingClued = (id: CluedId, size: number, grade: Grade, r: Rng): Generator<void, Clued> => (id === 'grids' ? makingGrid(size, grade, r) : makingSum(size, grade, r))
+
+/** What a puzzle is known again by when the next one is made: a cryptarithm's sum, whatever its letters, and its words. A grid is never the same twice. */
+export const traceOf = (p: Clued): string => (p.kind === 'sums' ? `${digitsOf(p)} ${[...p.words.slice(0, 2)].sort().join('+')}+${p.words[2]}` : '')
+export const isAgain = (p: Clued, last: string): boolean => traceOf(p).split(' ').some((x) => x && last.split(' ').includes(x))
 
 /** Whether a puzzle kept on the device can still be read, if a setting or a list has changed since. */
 export const canRead = (p: Clued): boolean => p.kind === 'sums' || readable(p)
@@ -40,6 +44,10 @@ export const tick = (g: GridPlay, clue: number, now: number): GridPlay => moved(
  * Marks a square: 0 empty, NO or YES. With `fill`, a yes also marks a no in
  * each empty square of its row and column. Those go again with the yes,
  * unless another yes stands behind them.
+ *
+ * A no in an empty square leaves what's said as it is, when that's a hint or
+ * that something's off: it's as true as before, and on the way to a yes the
+ * board mustn't move under the finger. The yes clears it.
  */
 export function mark(g: GridPlay, i: number, v: number, fill: boolean, now: number): GridPlay {
   if (g.vals[i] === v) return g
@@ -48,7 +56,7 @@ export function mark(g: GridPlay, i: number, v: number, fill: boolean, now: numb
   notes[i] &= ~CAME
   if (was === YES) for (const j of near) if (vals[j] === NO && notes[j] & CAME && !besides(g.p.n, j).some((k) => vals[k] === YES)) { vals[j] = 0; notes[j] &= ~CAME }
   if (v === YES && fill) for (const j of near) if (!vals[j]) { vals[j] = NO; notes[j] |= CAME }
-  const to = moved(g, { vals, notes }, now)
+  const on = moved(g, { vals, notes }, now), to = v === NO && !was && (g.look.length || wrong(g)) ? { ...on, say: g.say, look: g.look } : on
   return isFull(to) && !isDone(to) ? { ...to, say: [`That’s everyone, but not quite there. ${wrong(to)}`] } : to
 }
 /** A tap: empty, no, yes, and empty again. */

@@ -28,7 +28,8 @@ export interface Play<P extends AnyPuzzle = Puzzle> extends Board {
   seed: number
 }
 
-const UNDO_KEPT = 60
+/** How many moves Undo goes back. A grid takes a tap for a no and two for a yes: a 4 by 4 with its noes put in by hand is well over 60. */
+const undoKept = (p: AnyPuzzle) => (p.kind === 'grids' || p.kind === 'sums' ? 200 : 60)
 const IDLE_MS = 60_000
 
 /**
@@ -61,7 +62,7 @@ const isFull = (g: Play) => g.p.kind !== 'nonogram' && !g.vals.includes(0)
 
 const spent = (g: Pick<Play, 'ms' | 'at'>, now: number) => ({ ms: g.ms + Math.min(IDLE_MS, Math.max(0, now - g.at)), at: now })
 /** The board after a move, with the one before it kept for Undo. */
-export const moved = <P extends AnyPuzzle>(g: Play<P>, next: Board, now: number): Play<P> => ({ ...g, ...next, past: [...g.past, { vals: g.vals, notes: g.notes }].slice(-UNDO_KEPT), ...said(g, now) })
+export const moved = <P extends AnyPuzzle>(g: Play<P>, next: Board, now: number): Play<P> => ({ ...g, ...next, past: [...g.past, { vals: g.vals, notes: g.notes }].slice(-undoKept(g.p)), ...said(g, now) })
 /** Something to say of the board, and what it's about. */
 export const said = (g: Pick<Play, 'ms' | 'at'>, now: number, say: string[] = [], look: number[] = []) => ({ say, look, ...spent(g, now) })
 function move(g: Play, next: Board, now: number): Play {
@@ -91,7 +92,9 @@ export function note(g: Play, i: number, v: number, now: number): Play {
 }
 export function undo<P extends AnyPuzzle>(g: Play<P>): Play<P> {
   const last = g.past.at(-1)
-  return last ? { ...g, ...last, past: g.past.slice(0, -1), say: [], look: [] } : { ...g, say: ['Nothing to undo yet.'], look: [] }
+  if (last) return { ...g, ...last, past: g.past.slice(0, -1), say: [], look: [] }
+  const bare = g.notes.every((x) => !x) && g.vals.every((v, i) => !v || isGiven(g.p, i))
+  return { ...g, say: [bare ? 'Nothing to undo yet.' : 'That’s as far back as Undo goes.'], look: [] }
 }
 
 const Cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)

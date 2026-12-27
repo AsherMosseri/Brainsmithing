@@ -17,6 +17,8 @@ export interface Things {
   did: string
   didnt: string
   items: readonly Item[]
+  /** By place: no new grid has these. They stay for one half done from before, which knows its things by their place. */
+  old?: readonly number[]
 }
 /** A list in order, first to last, and evenly spaced. */
 export interface InOrder extends Things {
@@ -60,7 +62,7 @@ export const SETTINGS: readonly Setting[] = [
     id: 'shelter', at: 'At an animal shelter', order: days(),
     things: [
       { title: 'Animals', each: 'adopted a different animal', did: 'adopted', didnt: 'didn’t adopt', items: the('rabbit', 'cat', 'dog', 'turtle', 'parrot', 'hamster') },
-      { title: 'Toys', each: 'picked out a different toy', did: 'picked out', didnt: 'didn’t pick out', items: the('ball', 'rope', 'bell', 'tunnel', 'ramp') },
+      { title: 'Toys', each: 'picked out a different toy', did: 'picked out', didnt: 'didn’t pick out', items: the('ball', 'rope', 'bell', 'tunnel', 'ramp', 'wheel'), old: [4] },
     ],
   },
   {
@@ -106,8 +108,8 @@ export const SETTINGS: readonly Setting[] = [
       { title: 'Seats', each: 'read in a different seat', did: 'read in', didnt: 'didn’t read in', items: the('booth', 'swing', 'hammock', 'rocker', 'nook') },
     ],
     order: {
-      title: 'Floors', each: 'stayed on a different floor', did: 'stayed on', didnt: 'didn’t stay on', items: [1, 2, 3, 4, 5].map((x) => ({ label: String(x), say: `floor ${x}` })),
-      up: 'stayed on a higher floor than', down: 'stayed on a lower floor than', up1: 'stayed exactly one floor above', down1: 'stayed exactly one floor below',
+      title: 'Floors', each: 'read on a different floor', did: 'read on', didnt: 'didn’t read on', items: [1, 2, 3, 4, 5].map((x) => ({ label: String(x), say: `floor ${x}` })),
+      up: 'read on a higher floor than', down: 'read on a lower floor than', up1: 'read exactly one floor above', down1: 'read exactly one floor below',
     },
   },
   {
@@ -157,7 +159,7 @@ export const SETTINGS: readonly Setting[] = [
     },
   },
   {
-    id: 'stars', at: 'On a stargazing night', order: hours('went home', 'go home', '8:00', '9:00', '10:00', '11:00', '12:00'),
+    id: 'stars', at: 'On a stargazing night', order: { ...hours('went home', 'go home', '8:00', '9:00', '10:00', '11:00', '12:00'), old: [0] },
     things: [
       { title: 'Sights', each: 'looked for a different thing in the sky', did: 'looked for', didnt: 'didn’t look for', items: plain('Mars', 'Saturn', 'Venus', 'Jupiter', 'Mercury') },
       { title: 'Extras', each: 'brought a different thing', did: 'brought', didnt: 'didn’t bring', items: the('cocoa', 'blanket', 'chairs', 'chart', 'popcorn') },

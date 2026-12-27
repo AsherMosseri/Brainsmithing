@@ -6,7 +6,7 @@ import { run } from '../count.ts'
 import type { Grade } from '../grid.ts'
 import { makingSum, trySum } from '../letters/make.ts'
 import { nextLetter, solveSum } from '../letters/reason.ts'
-import { lettersOf, solutions, type SumPuzzle } from '../letters/sum.ts'
+import { digitsOf, lettersOf, shapeOf, solutions, type SumPuzzle } from '../letters/sum.ts'
 import { TRIOS } from '../letters/trios.ts'
 import { WORDS } from '../letters/words.ts'
 import { newPlay, withHint } from '../play.ts'
@@ -29,6 +29,8 @@ function prove(p: SumPuzzle, size: number, grade: Grade, name: string) {
   const given = p.givens.filter(Boolean).length
   expect(given, name).toBeLessThanOrEqual(4 - grade)
   if (grade === 1) expect(given, name).toBeGreaterThan(0)
+  // Each one is needed: without it there's another answer, or a step harder than the grade.
+  p.givens.forEach((v, l) => { if (v) expect(solveSum(p, p.givens.map((x, i) => (i === l ? 0 : x)), grade), `${name}: ${letters[l]} is needed`).toBeNull() })
   expect(solveSum(p, p.givens), name).toMatchObject({ digits, grade })
   if (grade > 1) expect(solveSum(p, p.givens, (grade - 1) as Grade), `${name}: needs its grade`).toBeNull()
   // Words of the app's own, all three different.
@@ -63,6 +65,8 @@ for (const { size, grades } of puzzleById.get('sums')!.sizes) for (const grade o
     const all = TRIOS[`${size}:${grade}`].split(' '), r = rng(`each:${label}`)
     expect(all.length).toBeGreaterThanOrEqual(40)
     expect(new Set(all).size).toBe(all.length)
+    // And no two that are one sum with its letters renamed.
+    expect(new Set(all.map((t) => shapeOf(t.split('+') as [string, string, string]))).size, 'shapes').toBe(all.length)
     for (const t of all) {
       const words = t.split('+') as [string, string, string]
       let p: SumPuzzle | null = null
@@ -72,6 +76,18 @@ for (const { size, grades } of puzzleById.get('sums')!.sizes) for (const grade o
     }
   })
 }
+
+describe('the same sum again', () => {
+  const sum = (a: string, b: string, c: string, digits: Record<string, number>) => { const letters = lettersOf([a, b, c]); return { words: [a, b, c] as [string, string, string], letters, solution: [...letters].map((x) => digits[x] + 1) } }
+  it('is known by its digits and its shape, whatever its letters and whichever word is first', () => {
+    const one = sum('PIN', 'SUN', 'SING', { P: 9, I: 0, N: 7, S: 1, U: 6, G: 4 }), two = sum('SON', 'PIN', 'POND', { S: 9, O: 0, N: 7, P: 1, I: 6, D: 4 })
+    expect([digitsOf(one), digitsOf(two)]).toEqual(['167+907+1074', '167+907+1074'])
+    expect(digitsOf(sum('SUN', 'PIN', 'SING', { P: 9, I: 0, N: 7, S: 1, U: 6, G: 4 }))).toBe('167+907+1074')
+    expect(shapeOf(one.words)).toBe(shapeOf(two.words))
+    expect(shapeOf(['SUN', 'PIN', 'SING'])).toBe(shapeOf(one.words))
+    expect(shapeOf(['HAT', 'POT', 'WORK'])).not.toBe(shapeOf(one.words))
+  })
+})
 
 describe('the full solver', () => {
   it('finds SEND + MORE = MONEY its one answer', () => {

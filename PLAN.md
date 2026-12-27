@@ -1725,11 +1725,11 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D527: The made-up robot has a heavy wheel, a battery that can be low, and balls that slow the wheel. It has no camera.
 - D528: The only number of a real match is that autonomous is 30 seconds. Everything else is made up, and said to be.
 - D529: No new small programs. A fresh reader answered 48 of the new questions, all right. None has run on a real robot.
-- D530: Logic grids (3 by 3, 4 by 3, 4 by 4) and cryptarithms join the logic puzzles. Our own code makes each one, with one answer and no clue to spare.
+- D530: Logic grids (3 by 3, 4 by 3, 4 by 4) and cryptarithms join the logic puzzles. Our own code makes each one, with one answer and no clue to spare. A 4 by 4 is never nearly all noes, and few clues are of the long, stiff kinds.
 - D531: A grid's grade is the kind of reasoning it takes: yes or no, one or the other, an order, two people at once. A second solver, which only takes steps a person would, sets it.
-- D532: A phone shows one block of a grid at a time under the clues. A tap goes no, yes, empty, and a yes fills in its noes only if that's asked for. Check never says where.
-- D533: Cryptarithms add everyday words the app already uses. Which three words can add up is worked out beforehand, and the digits and the letters given are chosen in the app.
-- D534: They share the other puzzles' saved shape, log and Stats. Only the choice to fill in noes is new, kept on the device. FOLD_VERSION stays 19. Nobody has solved one yet, or seen one on a real phone.
+- D532: A phone shows one block of a grid at a time under the clues. A tap goes no, yes, empty, and a yes fills in its noes only if that's asked for. Check never says where. A hint stays while a tap makes a no, so the board doesn't move under the finger.
+- D533: Cryptarithms add everyday words the app already uses. Which three words can add up is worked out beforehand, and the digits and the letters given are chosen in the app. Each letter given is needed, and the same sum never comes twice running on a device.
+- D534: They share the other puzzles' saved shape, log and Stats. What's new is kept on the device: the choice to fill in noes, and the last sum. Undo goes back 200 moves. FOLD_VERSION stays 19. 36 were solved on paper, all right and with no guess. Nobody has seen one on a real phone.
 - D535: Coach has eight branching talks with a made-up partner, six to ten picks each. A test walks every way through all of them.
 - D536: A talk ends with what's settled, what's still open and one line to try. No score. Saying the plan back shows what's missing.
 - D537: Numbers in the talks are the made-up teams' own. The game's come from the dated config, and a test finds any other.

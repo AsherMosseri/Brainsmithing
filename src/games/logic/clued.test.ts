@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { rng } from '../../engine/rng.ts'
-import { answerText, canRead, check, hint, isDone, isTicked, mark, noteDigit, putDigit, tap, tick, together, type GridPlay, type SumPlay } from './clued.ts'
+import { answerText, canRead, check, hint, isAgain, isDone, isTicked, mark, noteDigit, putDigit, tap, tick, together, traceOf, type GridPlay, type SumPlay } from './clued.ts'
 import { run } from './count.ts'
 import { boardOf, cellOf, type GridPuzzle } from './grids/clue.ts'
 import { NO, YES } from './grids/reason.ts'
+import { sayClue } from './grids/say.ts'
 import type { SumPuzzle } from './letters/sum.ts'
 import { makingGrid } from './grids/make.ts'
 import { inSlices } from './index.ts'
@@ -82,6 +83,24 @@ describe('a grid', () => {
     expect(next.look).not.toContain(ADA_CAT)
     expect(hint(mark(grid(), ADA_CAT, YES, false, 0))!.say[0]).toMatch(/^A mark in People and animals doesn’t fit\. Put that right first/)
   })
+  it('keeps a hint and its marks when a tap makes a no, so the board stays put for the second tap, and the yes clears them', () => {
+    const g = withHint(grid(), hint(grid())!, 0), once = tap(g, ADA_RABBIT, false, 0)
+    expect(once.vals[ADA_RABBIT]).toBe(NO)
+    // The very same list, so it isn't read out or scrolled to again.
+    expect(once.say).toBe(g.say)
+    expect(once.look).toBe(g.look)
+    expect(tap(once, ADA_RABBIT, false, 0)).toMatchObject({ say: [], look: [], helped: true })
+    // A no is what some hints ask for, in more than one square.
+    expect(mark(once, ADA_CAT, NO, false, 0).say).toBe(g.say)
+    expect(undo(once)).toMatchObject({ say: [], look: [] })
+  })
+  it('keeps that something’s off when a tap makes a no, but not that all is well, which it might not be now', () => {
+    const off = check(mark(grid(), ADA_CAT, YES, false, 0), 0), told = hint(off)!
+    expect(tap(off, BO_RABBIT, false, 0).say).toEqual(['Something’s off: a mark doesn’t fit the clues.'])
+    expect(tap(withHint(off, told, 0), BO_RABBIT, false, 0).say).toEqual(told.say)
+    expect(tap(check(mark(grid(), ADA_CAT, NO, false, 0), 0), ADA_RABBIT, false, 0).say).toEqual([])
+    expect(tap(check(grid(), 0), ADA_RABBIT, false, 0).say).toEqual([])
+  })
   it('has a name, an answer for the log, and words that are still there', () => {
     expect(nameOf(G)).toBe('Logic grids, 3 by 3, gentle')
     expect(answerText(G)).toBe('Ada: rabbit, Mon; Bo: cat, Wed; Cleo: dog, Tue')
@@ -126,6 +145,18 @@ describe('a cryptarithm', () => {
   })
 })
 
+describe('the same sum again', () => {
+  it('is known by its digits, whatever its letters, and by its words', () => {
+    const at = (words: [string, string, string], letters: string, digits: number[]): SumPuzzle => ({ ...S, words, letters, givens: digits.map(() => 0), solution: digits.map((d) => d + 1) })
+    const pin = at(['PIN', 'SUN', 'SING'], 'PINSUG', [9, 0, 7, 1, 6, 4]), son = at(['SON', 'PIN', 'POND'], 'SONPID', [9, 0, 7, 1, 6, 4])
+    expect(isAgain(son, traceOf(pin))).toBe(true)
+    expect(isAgain(at(['SUN', 'PIN', 'SING'], 'SUNPIG', [2, 5, 6, 8, 3, 9]), traceOf(pin))).toBe(true)
+    expect(isAgain(S, traceOf(pin))).toBe(false)
+    expect(isAgain(S, '')).toBe(false)
+    expect(isAgain(G, traceOf(G))).toBe(false)
+  })
+})
+
 describe('kept like the others', () => {
   const shelf = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) }, removeItem: (k: string) => { m.delete(k) }, m } }
   it('comes back with its marks, ticks and undo, in the shape the others have', () => {
@@ -144,9 +175,41 @@ describe('kept like the others', () => {
   })
   it('stays small enough to keep, with the largest board and all of its undo', () => {
     let g: GridPlay = newPlay(run(makingGrid(44, 4, rng('large'))), 0)
-    for (let k = 0; k < 200; k++) g = tap(g, k % 96, true, k)
+    for (let k = 0; k < 60; k++) g = tap(g, k % 96, true, k)
     expect(g.past.length).toBe(60)
     expect(JSON.stringify(g).length).toBeLessThan(40_000)
+    for (let k = 60; k < 260; k++) g = tap(g, k % 96, true, k)
+    expect(g.past.length).toBe(200)
+    expect(JSON.stringify(g).length).toBeLessThan(100_000)
+  })
+  it('undoes 200 moves, all of a 4 by 4 done by hand, and then says that’s as far as it goes', () => {
+    const p = run(makingGrid(44, 1, rng('by hand')))
+    let g: GridPlay = newPlay(p, 0), n = 0
+    // A tap for every no, then two for every yes, until it's done.
+    for (const [i, v] of [...p.solution.entries()].sort((a, b) => a[1] - b[1])) for (let t = 0; t < v && !isDone(g); t++) { g = tap(g, i, false, 0); n++ }
+    expect(n).toBeGreaterThan(80)
+    expect(n).toBeLessThan(200)
+    const back = (x: GridPlay) => { while (x.past.length) x = undo(x); return undo(x) }
+    expect(back(g).vals.every((v) => !v)).toBe(true)
+    expect(back(g).say).toEqual(['Nothing to undo yet.'])
+    g = newPlay(p, 0)
+    for (let k = 0; k < 220; k++) g = tap(g, k % 96, false, 0)
+    expect(back(g).vals.some(Boolean)).toBe(true)
+    expect(back(g).say).toEqual(['That’s as far back as Undo goes.'])
+  })
+  it('opens one half done from before the settings changed, with the words it had', () => {
+    // As it was kept then: a ramp to pick out, home at 8:00, and 60 moves at most.
+    const was = { ...G, lists: [{ of: 0, items: [0, 1, 2] }, { of: 1, items: [4, 0, 1] }], ordered: false, clues: [{ k: 'is', a: [0, 0], b: [2, 0], turn: 0 }, { k: 'neither', a: [0, 1], b: [2, 0], c: [2, 1], turn: 0 }] } as unknown as GridPuzzle
+    const stars = { ...G, setting: 'stars', lists: [{ of: 0, items: [0, 1, 2] }, { of: 2, items: [0, 1, 2] }], clues: [{ k: 'is', a: [0, 0], b: [2, 0], turn: 0 }] } as unknown as GridPuzzle
+    for (const [p, says] of [[was, 'Ada picked out the ramp.'], [stars, 'Ada went home at 8:00.']] as const) {
+      const s = shelf()
+      s.setItem(saveKey('grids'), JSON.stringify({ v: 1, g: { p, vals: p.solution.map((_, i) => (i === ADA_RABBIT ? YES : 0)), notes: p.solution.map(() => 0), past: [{ vals: p.solution.map(() => 0), notes: p.solution.map(() => 0) }], say: [], look: [], helped: false, ms: 5, at: 1, seed: 3 } }))
+      const g = loadPlay(s, 'grids', 9) as GridPlay
+      expect(canRead(g.p)).toBe(true)
+      expect(g.vals[ADA_RABBIT]).toBe(YES)
+      expect(sayClue(g.p, g.p.clues[0])).toBe(says)
+      expect(undo(g).vals.every((v) => !v)).toBe(true)
+    }
   })
   it('is made the same in slices as straight through', async () => {
     let t = 0

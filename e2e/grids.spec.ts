@@ -113,6 +113,23 @@ test.describe('on a phone', () => {
     expect(errors).toEqual([])
   })
 
+  test('a hint stays for the first of two taps, and the board stays under the finger', async ({ page }) => {
+    await games(page)
+    await open(page, 'grids')
+    await start(page, '4 by 3', 'Steady')
+    await tool(page, 'Hint').click()
+    await expect(message(page)).toHaveText(/\S/)
+    const said = await message(page).textContent(), cell = cells(page).nth(0), top = async () => (await cell.boundingBox())!.y + await page.evaluate(() => window.scrollY)
+    const before = await top()
+    await cell.tap()
+    await expect(cell).toHaveAccessibleName(/, no$/)
+    await expect(message(page)).toHaveText(said!)
+    expect(await top()).toBe(before)
+    await cell.tap()
+    await expect(cell).toHaveAccessibleName(/, yes$/)
+    await expect(message(page)).toHaveText('')
+  })
+
   test('a cryptarithm by tapping: a note, a digit, one that’s used, and the end', async ({ page }) => {
     await games(page)
     await open(page, 'sums')
@@ -216,6 +233,20 @@ test('they open offline, though their file was never asked for', async ({ page, 
   await start(page)
   await expect(page.locator('.lg-clues')).toBeVisible()
   await context.setOffline(false)
+})
+
+test.describe('a small phone with the text twice the size', () => {
+  test.use({ viewport: { width: 320, height: 568 } })
+  test('both names fit where one is chosen', async ({ page }) => {
+    await games(page)
+    await page.addStyleTag({ content: 'html { font-size: 200% } body { font-size: 36px !important }' })
+    for (const id of ['grids', 'sums'] as const) {
+      await open(page, id)
+      expect.soft(await headingOf(page).evaluate((h) => h.scrollWidth - h.clientWidth), id).toBeLessThanOrEqual(0)
+      await fits(page, `${id}, large`)
+      await page.keyboard.press('Escape')
+    }
+  })
 })
 
 const LOOKS = [
