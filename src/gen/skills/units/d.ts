@@ -120,7 +120,7 @@ Someone’s hot, sweaty and weak on a hot day, but thinking clearly.
   }),
   skill({
     id: 'life.do.allergy', title: 'A bad allergic reaction', facts: 'anaphylaxis allergy-lie pen pen-hold speaker sting own',
-    idea: 'Some allergic reactions hit the whole body: swollen face or lips, trouble breathing, hives, vomiting, faintness.\n- At the first sign, help with their epinephrine. An auto-injector goes on the outer thigh for 3 seconds (some say 10: follow the label). A spray goes up one nostril.\n- Call 911, even if they improve. Alone? Medicine first, then call.\n- No better in 5 to 10 minutes, no help yet? A second dose.\n- Faint: lying down. Hard to breathe: sitting. Vomiting: on their side.',
+    idea: 'Some allergic reactions hit the whole body: swollen face or lips, trouble breathing, hives, vomiting, faintness.\n- At the first sign, help with their epinephrine. An auto-injector: the outer thigh, 3 seconds (some say 10: follow the label). A spray: up one nostril.\n- Call 911, even if they improve. Alone? Medicine first, then call.\n- No better in 5 to 10 minutes, no help yet? A second dose.\n- Faint: lying down. Hard to breathe: sitting. Vomiting: on their side.',
     hint: 'Epinephrine in the outer thigh at the first sign, and 911 either way. No better in 5 to 10 minutes: a second one.',
     example: `| 12:05 | A cookie with nuts in it
 | 12:09 | Hives, and lips getting bigger

@@ -8,7 +8,7 @@ import { parseSpot, sameSpot } from '../../diagram/mark.ts'
 import { askedAs } from '../../diagram/say.ts'
 import { targetB } from '../../engine/elo.ts'
 import { betaOf, type Derived } from '../../engine/fold.ts'
-import type { Rng } from '../../engine/rng.ts'
+import { rng, type Rng } from '../../engine/rng.ts'
 import type { Slot } from '../../engine/session.ts'
 import { feq, fromDec, parseFraction, parseMixed, type Frac } from '../../gen/frac.ts'
 import { parseTyped } from '../../gen/dec.ts'
@@ -37,11 +37,11 @@ export const alikeKey = (p: Problem): string | null => mathById.get(p.tech)?.ali
 export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: ReadonlySet<string>): Served {
   const g = mathById.get(slot.tech)
   if (!g) throw new Error(`unknown math skill ${slot.tech}`)
-  const draw = (tier: Tier) => { const seed = r.int(0, SEED_MAX); return { tier, seed, problem: makeMath(g, seed, tier) } }
+  const draw = (tier: Tier, from = r) => { const seed = from.int(0, SEED_MAX); return { tier, seed, problem: makeMath(g, seed, tier) } }
   const seen = (p: Problem) => askedKeys(p).some((k) => asked.has(k)), like = (p: Problem) => { const k = alikeKey(p); return k !== null && asked.has(k) }
   // An explanation shows its skill's first kind of problem, and one that needs the lesson's idea; a lesson says which kinds its others may be.
   const kinds = slot.kinds ?? (slot.role === 'explain' && g.kinds ? [g.kinds[0][0]] : null)
-  const fits = (p: Problem) => (!kinds || kinds.includes(g.kindOf?.(p) ?? '')) && (slot.role !== 'explain' || canLead(g, p))
+  const fits = (p: Problem) => (!kinds || kinds.includes(g.kindOf?.(p) ?? '')) && (slot.role !== 'explain' || (g.leads?.(p) ?? true))
   // One that fits and is new, numbers too; with none in reach, one that fits, and then a new one of any kind.
   const good = (p: Problem) => !seen(p) && fits(p) && !like(p)
   const fresh = (tier: Tier) => {
@@ -52,8 +52,15 @@ export function serveMath(slot: Slot, d: Derived, pt: number, r: Rng, asked: Rea
     }
     return good(x.problem) ? x : close ?? spare ?? x
   }
+  // Too easy to stand beside the words? Another in its place, from chances of its own, so the rest of the day is dealt as it would have been.
+  const lead = (x: ReturnType<typeof draw>) => {
+    if (slot.role !== 'explain' || canLead(g, x.problem)) return x
+    const own = rng(`lead:${x.seed}`)
+    for (let i = 0; i < TRIES; i++) { const y = draw(x.tier, own); if (good(y.problem) && canLead(g, y.problem)) return y }
+    return x
+  }
   const served = ({ tier, seed, problem }: { tier: Tier; seed: number; problem: Problem }): Served => ({ slot, skill: g.id, tier, seed, problem, gen: `${g.id}@${g.v}` })
-  if (slot.tier) return served(fresh(slot.tier))
+  if (slot.tier) return served(lead(fresh(slot.tier)))
   const tb = targetB(d.subjects[MATH]?.v ?? 0, betaOf(d, g.id, MATH_GRAPH), pt)
   let best = draw(1)
   for (let i = 1; i < DRAWS; i++) { const x = draw((i % 3 + 1) as Tier); if (Math.abs(x.problem.b - tb) < Math.abs(best.problem.b - tb)) best = x }
