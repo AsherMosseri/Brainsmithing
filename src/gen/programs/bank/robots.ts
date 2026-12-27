@@ -675,7 +675,7 @@ for (int i = 0; i < button.length; i++) {
       slips: [['  slow.update(button[i]);\n  System.out.printf("%.1f -> %.2f%n", stick[i], power(stick[i], slow.isOn()));', '  System.out.printf("%.1f -> %.2f%n", stick[i], power(stick[i], slow.isOn()));\n  slow.update(button[i]);'], ['slow.isOn()', 'button[i]']],
     },
   ],
-  yours: ['Let one button go through three speeds, round and round.', 'Switch when the button is let go, not when it’s pressed.', 'Count how many rounds it was held, and do something else after 20.'],
+  yours: ['Let one button go through three speeds, around and around.', 'Switch when the button is let go, not when it’s pressed.', 'Count how many rounds it was held, and do something else after 20.'],
 }
 
 const SLOW: Program = {
@@ -904,8 +904,8 @@ static int pages(int minutes, int perChapter, int length) {
 int perCar = 4;
 int cars = (people + perCar - 1) / perCar;
 System.out.println(cars);`],
-      idea: 'Turn it round. First, how many trips does the goal take, with a part of a trip counted as a whole one? Then share the time between them.',
-      trace: ['The goal is 58, with 5 points a trip. 11 trips make 55, so it takes 12.', '90 seconds shared by 12 is 7 whole seconds.'],
+      idea: 'Turn it around. First, how many trips does the goal take, with a part of a trip counted as a whole one? Then divide the time between them.',
+      trace: ['The goal is 58, with 5 points a trip. 11 trips make 55, so it takes 12.', '90 seconds divided by 12 is 7 whole seconds.'],
       other: ['How thick a slice may be, when everyone gets one and cakes come whole:', J`static int slices(int guests, int perCake) {
   int cakes = guests / perCake;
   if (guests % perCake > 0) {

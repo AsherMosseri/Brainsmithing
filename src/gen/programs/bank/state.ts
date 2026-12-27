@@ -202,7 +202,7 @@ static boolean pour(Jug a, Jug b, int cups) {
     {
       title: 'A day at the bank',
       add: 'In `main`, go through the moves: above 0 is in, below 0 is out. Print a line for each, like the ones here. Then move 40 to a second account, and print both.',
-      like: ['A minus in front turns a number round.', J`int[] changes = {4, -7};
+      like: ['A minus in front turns a number around.', J`int[] changes = {4, -7};
 for (int c : changes) {
   if (c < 0) {
     System.out.println("down " + -c);
@@ -210,9 +210,9 @@ for (int c : changes) {
     System.out.println("up +" + c);
   }
 }`],
-      idea: 'One account for all the moves. A move below 0 has to be turned round before it goes to `withdraw`.',
+      idea: 'One account for all the moves. A move below 0 has to be turned around before it goes to `withdraw`.',
       trace: ['+50 goes in: 50.', '-80 turns into 80 out, which is too much: it says no.', '-20 turns into 20 out: 30. Then +15 makes 45.'],
-      other: ['A lift with a list of floors up and down, that never goes below 0:', J`int floor = 2;
+      other: ['An elevator with a list of floors up and down, that never goes below 0:', J`int floor = 2;
 int[] rides = {3, -9, -1};
 for (int ride : rides) {
   if (floor + ride < 0) {

@@ -16,12 +16,12 @@ String found = "aol rlf pz bukly aol tha";` },
     {
       title: 'One letter',
       add: 'Write `shift(c, by)`, with a char and an int. A small letter moves that many places on, and after z comes a again. Any other sign stays as it is.',
-      like: ['A char is a number underneath. Taking away `\'a\'` gives its place, and % goes round.', J`int place = 'd' - 'a';
+      like: ['A char is a number underneath. Taking away `\'a\'` gives its place, and % goes around.', J`int place = 'd' - 'a';
 int day = (5 + 4) % 7;
 char third = (char) ('a' + 2);
 System.out.println(place + " " + day + " " + third);`],
       idea: 'Turn the letter into its place, from 0 to 25. Move the place, bring it back under 26, and turn it into a letter again.',
-      trace: ['Say c is y and by is 3.', 'y is at place 24. Three on is 27.', '27 goes round to 1, which is b.'],
+      trace: ['Say c is y and by is 3.', 'y is at place 24. Three on is 27.', '27 goes around to 1, which is b.'],
       other: ['An hour on a clock that goes from 0 to 23, some hours later:', J`static int later(int hour, int by) {
   if (hour < 0 || hour > 23) {
     return hour;
@@ -140,7 +140,7 @@ System.out.println(crack(found, "under"));` },
       slips: [['decode(code, shift)', 'decode(message, shift)'], ['"under"', '"Under"']],
     },
   ],
-  yours: ['Shift the capital letters too.', 'Use a word as the key, so each letter has a shift of its own.', 'Count the letters in a long code, and guess that the commonest one is e.'],
+  yours: ['Shift the capital letters too.', 'Use a word as the key, so each letter has a shift of its own.', 'Count the letters in a long code, and guess that the most common one is e.'],
 }
 
 const WORDS: Program = {
@@ -317,7 +317,7 @@ System.out.println("Most: " + top + ", " + counts.get(top) + " times");` },
       slips: [['Collections.sort(words)', 'Collections.reverse(words)'], ['" times"', '" time"']],
     },
   ],
-  yours: ['Leave out small words, like the and a.', 'List them by count, the commonest first.', 'Draw a bar of stars after each word.'],
+  yours: ['Leave out small words, like the and a.', 'List them by count, the most common first.', 'Draw a bar of stars after each word.'],
 }
 
 const STARS: Program = {
@@ -339,7 +339,7 @@ for (int car = 1; car <= 3; car++) {
   train += "[" + car + "]";
 }
 System.out.println(train);`],
-      idea: 'The loop goes round once for each star. With 0 it never goes round, and the text stays empty.',
+      idea: 'The loop goes around once for each star. With 0 it never goes around, and the text stays empty.',
       trace: ['n is 3, and the text is empty.', 'After each round it’s one star longer.', 'After three rounds it stops.'],
       other: ['A fence with so many posts, and a rail between:', J`static String fence(int posts) {
   String out = "|";
@@ -393,7 +393,7 @@ int outOf = 60;
 int percent = points * 100 / outOf;
 System.out.println(percent);`],
       idea: 'The stars are to 20 what the value is to `most`. With ints, dividing first would throw nearly everything away.',
-      trace: ['The value is 4200 and most is 10000.', '4200 times 20 is 84000.', 'Shared by 10000 that’s 8, since the rest is cut off.'],
+      trace: ['The value is 4200 and most is 10000.', '4200 times 20 is 84000.', 'Divided by 10000 that’s 8, since the rest is cut off.'],
       other: ['How far along a 40-step bar a download is:', J`static String loaded(String file, int done, int size) {
   int marks = done * 40 / size;
   return String.format("%-8s%d of 40", file, marks);
@@ -451,7 +451,7 @@ n = n / 10;
 System.out.println(n);`],
       idea: 'In base two, % 2 gives the last digit and / 2 drops it. The digits come out last one first, so each new one goes in front.',
       trace: ['n is 6. 6 % 2 is 0, and 6 / 2 is 3.', '3 % 2 is 1, in front of the 0: "10". 3 / 2 is 1.', '1 % 2 is 1, in front again: "110". Then n is 0, and it stops.'],
-      other: ['A number’s digits with a dot between each, by the same road:', J`static String dotted(int n) {
+      other: ['A number’s digits with a dot between each, in the same way:', J`static String dotted(int n) {
   String out = "";
   while (n > 0) {
     out = "." + n % 10 + out;
@@ -512,7 +512,7 @@ while (rope.length() < 6) {
   rope = rope + "=";
 }
 System.out.println(rope);`],
-      idea: 'Ask how long it is each time round, since it grows. The zeros go in front, not behind.',
+      idea: 'Ask how long it is each time around, since it grows. The zeros go in front, not behind.',
       trace: ['The bits are "101" and the width is 5.', '3 is less than 5: "0101". 4 is less than 5: "00101".', '5 isn’t less than 5, so it stops.'],
       other: ['A name with dots after it, up to a width:', J`static String dots(String name, int width) {
   while (name.length() < width) {
@@ -557,7 +557,7 @@ for (int n : numbers) {
 
 const TODO: Program = {
   id: 'todo', name: 'ToDo', title: 'To-do list that sorts',
-  does: 'Keeps a list of things to do, puts the ones due first at the top, ticks one off, and says how much time is left.',
+  does: 'Keeps a list of things to do, puts the ones due first at the top, crosses one off, and says how much time is left.',
   prints: J`[x] Email the coach (5 min, day 1)
 [ ] Pack the bag (15 min, day 1)
 [ ] Science poster (40 min, day 3)
@@ -586,7 +586,7 @@ int[] days = {3, 1, 5, 1};` },
 }`],
       idea: 'Three fields, a constructor that fills them, and a method that joins them into text. `this.name` is the field, and `name` is what was handed over.',
       trace: ['`new Task("Nap", 20, 2)` fills the three fields.', 'Printing it asks for its toString.', 'That joins them: Nap (20 min, day 2).'],
-      other: ['A coin with a name and a worth:', J`class Coin {
+      other: ['A coin with a name and a value:', J`class Coin {
   String name;
   int cents;
 
@@ -663,7 +663,7 @@ class Race {
       slips: [['return a.minutes - b.minutes', 'return 0'], ['return a.day - b.day', 'return b.day - a.day'], ['a.minutes - b.minutes', 'b.minutes - a.minutes']],
     },
     {
-      title: 'Tick one off',
+      title: 'Cross one off',
       add: 'Give `Task` a field `boolean done`. Then write `finish(tasks, name)`: it marks the task with that name as done and gives back true, or false if there’s none.',
       like: ['A boolean field starts as false. Other code can change it with a dot.', J`class Lamp {
   boolean lit;

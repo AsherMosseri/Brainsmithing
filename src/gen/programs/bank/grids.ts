@@ -67,7 +67,7 @@ for (int r = 0; r < rows.length; r++) {
       like: ['With &&, what’s on the right is only asked when the left is true.', J`static boolean starts(String s, char c) {
   return s.length() > 0 && s.charAt(0) == c;
 }`],
-      idea: 'Ask if the row and the column are on the map before looking at the sign. The other way round, Java stops with an error at the edge.',
+      idea: 'Ask if the row and the column are on the map before looking at the sign. The other way around, Java stops with an error at the edge.',
       trace: ['Row 1, column 2 is a dot: true.', 'Row 0, column 0 is a wall: false.', 'Row -1 isn’t on the map: false, and nothing is looked up.'],
       other: ['Whether a seat number is real and free:', J`static boolean free(boolean[] taken, int seat) {
   if (seat < 0 || seat >= taken.length) {
@@ -96,7 +96,7 @@ if (way == 'L') {
 System.out.println(row + "," + col);`],
       idea: 'Work out where the step would lead, in two new variables. Only if that place is open does it become where you are.',
       trace: ['You’re at [1, 1]. R would be [1, 2], which is open: there you are.', 'D would be [2, 2], open. D again, [3, 2], open.', 'D once more would be [4, 2], a wall. You stay at [3, 2].'],
-      other: ['A lift that ignores a floor that doesn’t exist:', J`static int ride(String buttons, int top) {
+      other: ['An elevator that ignores a floor that doesn’t exist:', J`static int ride(String buttons, int top) {
   int floor = 0;
   for (char b : buttons.toCharArray()) {
     int next = b == '+' ? floor + 1 : floor - 1;
@@ -477,7 +477,7 @@ static void show() {
     {
       title: 'Three in a row',
       add: '`LINES` has the eight ways to win, as places from 0 to 8. Write `wins(board, who)`: true when one of those lines holds that mark three times.',
-      like: ['An array of arrays gives a small array each time round.', J`int[][] pairs = {{1, 2}, {5, 5}};
+      like: ['An array of arrays gives a small array each time around.', J`int[][] pairs = {{1, 2}, {5, 5}};
 for (int[] p : pairs) {
   if (p[0] == p[1]) {
     System.out.println("a pair of " + p[0]);

@@ -9,7 +9,7 @@ import type { Came } from './useBench.ts'
 
 /** Printed text: a long line scrolls sideways in here, and a long list down. */
 export const Out = ({ text, label }: { text: string; label: string }) => <pre className="pg-out" tabIndex={0} role="group" aria-label={label}>{text.replace(/\n$/, '')}</pre>
-const Code = ({ children }: { children: string }) => (children.includes('\n') ? <pre className="pg-out">{children}</pre> : <code className="jv-in">{children || NOTHING}</code>)
+const Code = ({ children, label }: { children: string; label: string }) => (children.includes('\n') ? <Out text={children} label={label} /> : <code className="jv-in">{children || NOTHING}</code>)
 
 /** An error, on its line. */
 export function Told({ t, onLine }: { t: Trouble; onLine: (n: number) => void }) {
@@ -67,9 +67,9 @@ export function Found({ checks: c, stale, onLine }: { checks: Checks; stale: boo
 function Failed({ x, onLine }: { x: Checked; onLine: (n: number) => void }) {
   return (
     <dl className="pg-failed">
-      <dt>What went in</dt><dd>{x.about ?? (x.went ? <Code>{x.went}</Code> : wentIn(x))}{x.about && x.went && <details className="pg-ran"><summary>The lines it ran</summary><Code>{x.went.replace(/; (?=\S)/g, ';\n')}</Code></details>}</dd>
-      <dt>{x.went ? 'What came out' : 'What it printed'}</dt><dd><Code>{x.came}</Code></dd>
-      <dt>{x.went ? 'What was expected' : 'A line that isn’t there yet'}</dt><dd><Code>{x.wanted}</Code></dd>
+      <dt>What went in</dt><dd>{x.about ?? (x.went ? <Code label="What went in">{x.went}</Code> : wentIn(x))}{x.about && x.went && <details className="pg-ran"><summary>The lines it ran</summary><Code label="The lines it ran">{x.went.replace(/; (?=\S)/g, ';\n')}</Code></details>}</dd>
+      <dt>{x.went ? 'What came out' : 'What it printed'}</dt><dd><Code label="What came out">{x.came}</Code></dd>
+      <dt>{x.went ? 'What was expected' : 'A line that isn’t there yet'}</dt><dd><Code label="What was expected">{x.wanted}</Code></dd>
       {x.note && <><dt>Why</dt><dd><Told t={x.note} onLine={onLine} /></dd></>}
     </dl>
   )

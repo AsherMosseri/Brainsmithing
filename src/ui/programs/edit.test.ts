@@ -31,6 +31,12 @@ describe('the keys that move a line in and out', () => {
     const press = by(brace)
     expect(press('if (x) {\n  y();\n  |')).toBe('if (x) {\n  y();\n}|'); expect(press('int[] a = {1|')).toBeNull(); expect(press('  |a|')).toBeNull()
   })
+  it('} goes past the one that’s there for it already, and never makes one too many', () => {
+    const press = by(brace)
+    expect(press('if (x) {\n  y();\n  |\n}')).toBe('if (x) {\n  y();\n}|'); expect(press('{\n  if (x) {\n    |\n  }\n}')).toBe('{\n  if (x) {\n  }|\n}')
+    // One is missing still, so this is it.
+    expect(press('{\n  if (x) {\n    y();\n    |\n}')).toBe('{\n  if (x) {\n    y();\n  }|\n}')
+  })
   it('Backspace takes a whole step in front of a line, and one sign anywhere else', () => {
     const press = by(backspace)
     expect(press('    |x')).toBe('  |x'); expect(press('a\n  |')).toBe('a\n|'); expect(press('   |x')).toBeNull(); expect(press('a  |')).toBeNull(); expect(press('|x')).toBeNull(); expect(press('  |x|')).toBeNull()

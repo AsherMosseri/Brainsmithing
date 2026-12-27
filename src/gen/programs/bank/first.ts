@@ -19,8 +19,8 @@ int percent = 20;` },
       like: ['A method takes values in its ( ) and gives one back with `return`.', J`static double half(double n) {
   return n / 2;
 }`],
-      idea: 'Percent means “out of 100”. Take that many of the bill, then share the result by 100.',
-      trace: ['Say the bill is 50.0 and the percent is 20.', '20 of them make 1000.0.', 'Shared by 100, that’s 10.0.'],
+      idea: 'Percent means “out of 100”. So multiply first, and then divide by that 100.',
+      trace: ['Say the bill is 50.0 and the percent is 20.', '50.0 times 20 is 1000.0.', 'Divided by 100, that’s 10.0.'],
       other: ['What’s left in a tank, when a gauge says how many eighths:', J`static double left(double tank, int eighths) {
   return tank * eighths / 8;
 }`],
@@ -41,7 +41,7 @@ static double box(double side) {
   return 6 * area(side);
 }`],
       idea: 'The bill and the tip go together first. Only then is it shared. ( ) say what goes first.',
-      trace: ['Say the bill is 50.0, the percent is 20, and there are 4 people.', 'The tip is 10.0, so there’s 60.0 to pay.', 'Shared by 4, that’s 15.0.'],
+      trace: ['Say the bill is 50.0, the percent is 20, and there are 4 people.', 'The tip is 10.0, so there’s 60.0 to pay.', 'Divided by 4, that’s 15.0.'],
       other: ['The weight on each wheel, with a load on the cart:', J`static double onWheel(double cart, double load, int wheels) {
   return (cart + load) / wheels;
 }`],
@@ -271,7 +271,7 @@ String[] theirs = {"scissors", "scissors", "rock", "paper"};` },
   }
   return from + " to " + to;
 }`],
-      idea: 'You have a method that knows who beats whom. Ask it both ways round. If neither wins, it’s a tie.',
+      idea: 'You have a method that knows who beats whom. Ask it both ways. If neither wins, it’s a tie.',
       trace: ['Say me is "paper" and them is "scissors".', 'Paper doesn’t beat scissors, but scissors beats paper.', 'So the line is: paper loses to scissors.'],
       other: ['Which of two boxes is on top:', J`static String stack(int a, int b) {
   if (a < b) {
@@ -404,7 +404,7 @@ System.out.println(row);`],
     {
       title: 'Add them up',
       add: 'Write `total(prices)`, with an array of doubles. It gives back their sum.',
-      like: ['A sum starts at 0 and takes in one value each time round.', J`int[] laps = {31, 29, 30};
+      like: ['A sum starts at 0 and takes in one value each time around.', J`int[] laps = {31, 29, 30};
 int all = 0;
 for (int lap : laps) {
   all += lap;

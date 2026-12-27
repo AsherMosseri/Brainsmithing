@@ -28,8 +28,10 @@ export function enter({ value: v, from, to }: Held): Edit {
   }
   return { at: [from, to], text: brk, sel: [from + brk.length, from + brk.length] }
 }
-/** A } typed at the start of a line steps back out. Null where it's just a }. */
+/** A } typed at the start of a line steps back out. Where every { has its } already, and the next one is just below, it goes past that one, or there'd be one too many. Null where it's just a }. */
 export function brace({ value, from, to }: Held): Edit | null {
+  const start = lineStart(value, from), below = /^[ \t]*\n([ \t]*\})/.exec(value.slice(to))
+  if (from === to && below && !value.slice(start, from).trim() && open(value) === 0) return { at: [start, to + below[0].length], text: below[1], sel: [start + below[1].length, start + below[1].length] }
   const back = from === to ? closing(value, from) : null
   return back && { at: back, text: '}', sel: [back[0] + 1, back[0] + 1] }
 }
