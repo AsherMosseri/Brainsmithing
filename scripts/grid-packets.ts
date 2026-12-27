@@ -43,9 +43,13 @@ for (const { size, label, grades } of puzzleById.get('grids')!.sizes) {
 }
 
 const info = puzzleById.get('sums')!, kinds = info.sizes.flatMap(({ size, grades }) => grades.map((grade) => ({ size, grade }))), r = rng(`packet:${salt}:sums`)
-const out = ['CRYPTARITHMS', '', HOW, 'Each letter stands for one digit, the same one everywhere. No two letters share a digit, and no number starts with 0.', '']
+const out = ['CRYPTARITHMS', '', HOW, 'Each letter stands for one digit, the same one everywhere. No two letters share a digit, and no number starts with 0.', ''], used = new Set<string>()
 for (let k = 0; k < Number(sums); k++) {
-  const { size, grade } = kinds[k % kinds.length], p = run(makingSum(size, grade, r)), id = `S${k + 1}`, w = p.words[2].length + 2, [a, b, c] = p.words
+  const { size, grade } = kinds[k % kinds.length]
+  let p = run(makingSum(size, grade, r))
+  while (used.has(p.words.join())) p = run(makingSum(size, grade, r))
+  used.add(p.words.join())
+  const id = `S${k + 1}`, w = p.words[2].length + 2, [a, b, c] = p.words
   const given = p.givens.flatMap((v, l) => (v ? [`${p.letters[l]} = ${v - 1}`] : []))
   out.push(`---------- ${id} ----------`, '', `  ${a.padStart(w)}`, `  +${b.padStart(w - 1)}`, `  ${'-'.repeat(w)}`, `  ${c.padStart(w)}`, '', given.length ? `  Given: ${given.join(', ')}` : '  Nothing is given.', '', `  ${[...p.letters].map((x) => `${x} = __`).join('   ')}`, '')
   key[id] = { grade, name: GRADES[grade], words: p.words, given: given.join(', '), answer: answerText(p) }
