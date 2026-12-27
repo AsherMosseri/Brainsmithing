@@ -60,7 +60,7 @@ A probe drops into Jupiter with no parachute.
 @all venus-why venus sheet mars
 ? What makes Venus so hot?
 = It has about 92 times as much air pressing down as we do
-= That air is nearly all carbon dioxide
+= Its air is nearly all carbon dioxide
 - It’s the planet nearest to the Sun ~ That’s Mercury, and it’s cooler.
 - It’s much bigger than the Earth ~ It’s a little smaller.
 - Its day is short, so it never cools off ~ Its day is one of the longest there are.

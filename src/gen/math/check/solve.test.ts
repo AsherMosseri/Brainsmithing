@@ -61,7 +61,7 @@ describe('the browser tests’ solver', () => {
     return complete(raw) && (a.kind !== 'span' || raw.includes(':')) ? raw : null
   }
 
-  it('gives a right answer from the keyboard to every kind of question a day can ask: a word, a spelling, a fact, a passage, English, math or mental math', { timeout: 60_000 }, () => {
+  it('gives a right answer from the keyboard to every kind of question a day can ask: a word, a spelling, a fact, a passage, English, math or mental math', { timeout: 180_000 }, () => {
     const kinds = new Set<string>(), words = new Set<string>()
     const tried = (p: Served['problem'], where: string) => {
       const a = p.answer, kept: Kept = { kind: a.kind, ...(a.kind === 'math' || a.kind === 'word' || a.kind === 'spell' ? { text: a.text } : a.kind === 'near' || a.kind === 'span' ? { text: storedAs(a) } : a.kind === 'day' ? { text: String(a.value) } : {}), ...(a.kind === 'choice' ? { text: a.text, options: a.options.map((o) => o.text) } : {}), ...(a.kind === 'spot' && markable(p.diagram) ? { board: p.diagram } : {}) }

@@ -79,7 +79,7 @@ export const CLIMATE: Unit = { title: 'Climate, straight', skills: [
 2025 was a little cooler than 2024, by NASA’s numbers.
 ? So by then the planet had begun to cool.
 = false
-> 2024 was the hottest on record, and 2025 came close behind. Counting up to 2025, the ten hottest years were the last ten. One step down isn’t a trend.
+> 2024 was the hottest on record, and 2025 came close behind. Counting up to 2025, the ten hottest years all came after 2014. One step down isn’t a trend.
 @choose above-what baseline
 NASA says that 2025 was 1.19°C warmer than “the 1951 to 1980 average”.
 ? Why compare with an average like that?
@@ -142,7 +142,7 @@ Satellites and balloons have measured the air above 15 km for decades.
 ? If extra carbon dioxide is doing the warming, what should that high air be doing?
 - Warming, like the air below it ~ It would if the Sun were the cause. Then all of it would warm.
 = Cooling, while the ground warms
-- Neither one ~ Up there, extra carbon dioxide sends more heat out to space, so it can’t stay the same.
+- Staying about the same ~ Up there, extra carbon dioxide sends more heat out to space, so it can’t stay the same.
 < It has cooled.
 > That was worked out before it was measured. It’s one of the clearest signs that the Sun isn’t behind this.
 @sure no-blanket blanket
