@@ -139,7 +139,7 @@ for (const scheme of ['light', 'dark'] as const) test.describe(`a phone, ${schem
     await expect(button(page, TITLES[wrong.x.screen][0].title)).toBeVisible()
     await expect(button(page, TITLES[right.x.screen][0].title)).toHaveCount(0)
     const id = (x: { screen: Screen }) => TITLES[x.screen][0].id
-    expect((await reviews(page)).map((e) => [e.skill, e.blk, e.ok])).toEqual([[id(right.x), 'review', true], [id(wrong.x), 'review', false], [id(wrong.x), 'retry', false]])
+    await expect.poll(async () => (await reviews(page)).map((e) => [e.skill, e.blk, e.ok])).toEqual([[id(right.x), 'review', true], [id(wrong.x), 'review', false], [id(wrong.x), 'retry', false]])
   })
 
   test('one that ends after wind-down starts names no lesson to open', async ({ page }) => {

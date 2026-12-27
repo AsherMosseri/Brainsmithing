@@ -25,9 +25,11 @@ export function SumBoard({ g, at, onAt }: { g: SumPlay; at: number; onAt: (place
     e.preventDefault()
     onAt(to)
   }
+  // What's in the square comes right after its letter, as it's read on the board.
   const label = (i: number, l: number) => {
-    const held = g.vals[l] ? `${g.vals[l] - 1}${isGiven(p, l) ? ', given' : ''}` : g.notes[l] ? `empty, notes ${valuesIn(g.notes[l]).map((v) => v - 1).join(' ')}` : 'empty'
-    return `${p.letters[l]}, ${PLACES[w - 1 - (i % w)]} of ${p.words[Math.floor(i / w)]}, ${held}`
+    const v = g.vals[l], notes = valuesIn(g.notes[l]).map((x) => x - 1).join(' ')
+    const [held, how] = v ? [` ${v - 1}`, isGiven(p, l) ? ', given' : ''] : notes ? [` ${notes}`, ', only notes'] : ['', ', empty']
+    return `${p.letters[l]}${held}, ${PLACES[w - 1 - (i % w)]} of ${p.words[Math.floor(i / w)]}${how}`
   }
   return (
     <div className="sm-board" role="grid" aria-label={`${p.words[0]} + ${p.words[1]} = ${p.words[2]}`} style={{ '--w': w } as CSSProperties} onKeyDown={onKey}>
@@ -42,7 +44,7 @@ export function SumBoard({ g, at, onAt }: { g: SumPlay; at: number; onAt: (place
               <div key={c} ref={(el) => { cells.current[i] = el }} role="gridcell" tabIndex={i === at ? 0 : -1} aria-selected={i === at} aria-readonly={isGiven(p, l) || undefined} aria-label={label(i, l)}
                 className={['sq', isGiven(p, l) ? 'given' : '', v ? 'has' : g.notes[l] ? 'noted' : '', i === at ? 'at' : l === picked ? 'same' : '', g.look.includes(l) ? 'look' : ''].filter(Boolean).join(' ')}
                 onClick={() => onAt(i)} onFocus={() => { if (i !== at) onAt(i) }}>
-                <span className="sm-letter">{p.letters[l]}</span>
+                <span className="sm-letter">{p.letters[l]}</span>{' '}
                 {v ? <span className="v">{v - 1}</span> : g.notes[l] ? <span className="sm-notes">{valuesIn(g.notes[l]).map((x) => x - 1).join(' ')}</span> : null}
               </div>
             )

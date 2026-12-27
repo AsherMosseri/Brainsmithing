@@ -6,7 +6,7 @@
 // (J4) and the evidence log. Then the team settings. The team number, event code and evidence live
 // only in `st` settings events, never in the code.
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type InputHTMLAttributes, type RefObject } from 'react'
 import { CHECKLIST, TIMING } from '../subjects/ftc/checklist.ts'
 import { cleanCycle, cleanDate, cleanEvent, cleanTeam, coachSettings, CYCLE, KEYS, SEASON, type CoachSettings } from '../subjects/ftc/team.ts'
 import { STALE, STALE_SINCE } from '../subjects/ftc/stale.ts'
@@ -53,8 +53,10 @@ export function CoachScreen() {
     return <Drill key={drill.run} mode={drill.mode} cycle={cfg.cycle} onAgain={() => start(drill.mode)} onExit={() => { back.current = drillHead; setDrill(null) }} />
   }
   if (open) return <PartnerDoor open={open} onOut={() => { left.current = performance.now(); back.current = open.k === 'talk' ? talkHead : afterHead; setOpen(null) }} />
+  // The press goes too, and not only the click: it would take the focus off the heading.
+  const drop = (e: MouseEvent) => { if (isSecondHalf(left.current, performance.now(), e.detail)) { e.preventDefault(); e.stopPropagation() } }
   return (
-    <div className="screen coach" onClickCapture={(e) => { if (isSecondHalf(left.current, performance.now(), e.detail)) { e.preventDefault(); e.stopPropagation() } }}>
+    <div className="screen coach" onMouseDownCapture={drop} onClickCapture={drop}>
       <Header at="coach" />
       <h1 className="page-title" tabIndex={-1}>Drive coach</h1>
       <div className="coach-cols">

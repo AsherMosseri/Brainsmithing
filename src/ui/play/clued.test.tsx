@@ -80,7 +80,7 @@ describe('a cryptarithm’s board', () => {
       expect(all.filter((x) => /tabindex="0"/i.test(x.attrs)).length).toBe(1)
       expect(html).toContain(`aria-label="${p.words[0]} + ${p.words[1]} = ${p.words[2]}"`)
       expect(all.some((x) => x.name.endsWith(', given'))).toBe(true)
-      expect(all.some((x) => x.name.endsWith('notes 0 9'))).toBe(true)
+      expect(all.some((x) => /^[A-Z] 0 9, .+, only notes$/.test(x.name))).toBe(true)
       // Ten digits and Clear; one that's used says so.
       const pad = /<div class="pl-pad sm-pad".*?<\/div>/s.exec(html)![0]
       expect((pad.match(/<button/g) ?? []).length).toBe(11)
