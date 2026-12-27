@@ -5250,3 +5250,554 @@ miss got == want
 miss got < want
 miss !got.equals(want)
 miss got =! want
+
+# A press, a flywheel, a table, a launch, a clock and an aim: units 25 to 27.
+
+## one-press blank 0
+right bWasPressed()
+right bWasPressed() == true
+slip bwasPressed()
+miss bWasPressed
+miss b
+miss bWasReleased()
+miss b()
+miss aWasPressed()
+## one-press blank 1
+right aWasReleased()
+miss aWasPressed()
+miss a
+miss aWasReleased
+## one-press write 0
+right if (gamepad1.aWasPressed()) { shots--; }
+right if (gamepad1.aWasPressed()) { shots -= 1; }
+right if (gamepad1.aWasPressed()) shots = shots - 1;
+right if (gamepad1.aWasPressed() == true) { shots--; }
+miss if (gamepad1.a) { shots--; }
+miss if (gamepad1.aWasPressed()) { shots++; }
+miss if (gamepad2.aWasPressed()) { shots--; }
+form while (gamepad1.a) { shots--; }
+## one-press write 1
+right boolean now = gamepad1.right_bumper;⏎if (now && !before) { goal += 50; }⏎before = now;
+right boolean now = gamepad1.right_bumper;⏎if (now && before == false) {⏎  goal = goal + 50;⏎}⏎before = gamepad1.right_bumper;
+right boolean now = gamepad1.right_bumper;⏎if (now != before && now) goal += 50;⏎before = now;
+miss boolean now = gamepad1.right_bumper;⏎if (now) { goal += 50; }⏎before = now;
+miss boolean now = gamepad1.right_bumper;⏎before = now;⏎if (now && !before) { goal += 50; }
+miss boolean now = gamepad1.right_bumper;⏎if (now && !before) { goal += 50; }
+miss boolean now = gamepad1.right_bumper;⏎if (!now && before) { goal += 50; }⏎before = now;
+form if (gamepad1.rightBumperWasPressed()) { goal += 50; }⏎before = gamepad1.right_bumper;
+## one-press write 2
+right if (gamepad1.rightBumperWasPressed() && row < 3) { row++; }⏎if (gamepad1.bWasPressed() && row > 0) { row--; }
+right if (gamepad1.bWasPressed() && row > 0) { row--; }⏎if (gamepad1.rightBumperWasPressed() && row < 3) { row++; }
+right if (gamepad1.rightBumperWasPressed()) { row = Math.min(3, row + 1); }⏎if (gamepad1.bWasPressed()) { row = Math.max(0, row - 1); }
+miss if (row < 3 && gamepad1.rightBumperWasPressed()) { row++; }⏎if (row > 0 && gamepad1.bWasPressed()) { row--; }
+miss if (gamepad1.rightBumperWasPressed()) { row++; }⏎if (gamepad1.bWasPressed()) { row--; }
+miss if (gamepad1.rightBumperWasPressed() && row <= 3) { row++; }⏎if (gamepad1.bWasPressed() && row >= 0) { row--; }
+## one-press fix 0
+right if (gamepad1.dpadDownWasPressed()) {
+miss if (gamepad1.dpad_down) {
+miss if (gamepad1.dpadUpWasPressed()) {
+slip if (gamepad1.dpadDownwasPressed()) {
+## one-press fix 1
+right if (gamepad1.rightBumperWasReleased()) { gate.setPosition(0.2); }
+miss if (gamepad1.right_bumper) { gate.setPosition(0.2); }
+## ask-once blank 0
+right gamepad1.xWasPressed()
+miss gamepad1.x
+miss gamepad1.xWasPressed
+miss xWasPressed()
+## ask-once blank 1
+right pressed
+right pressed == true
+miss on
+miss gamepad1.leftBumperWasPressed()
+## ask-once write 0
+right if (gamepad1.xWasPressed()) { on = !on; }
+right if (gamepad1.xWasPressed()) { on = on ? false : true; }
+right if (gamepad1.xWasPressed()) { on ^= true; }
+miss if (gamepad1.x) { on = !on; }
+miss if (gamepad1.xWasPressed()) { on = true; }
+miss if (gamepad1.xWasReleased()) { on = !on; }
+miss if (gamepad1.xWasPressed()) { !on; }
+## ask-once write 1
+right boolean pressed = gamepad1.leftBumperWasPressed();
+miss boolean pressed = gamepad1.left_bumper;
+miss pressed = gamepad1.leftBumperWasPressed();
+miss boolean pressed = gamepad1.rightBumperWasPressed();
+## ask-once write 2
+right if (gamepad1.dpadDownWasPressed()) { on = !on; }⏎if (gamepad1.xWasPressed()) { on = false; }⏎roller.setPower(on ? 0.5 : 0);
+right if (gamepad1.dpadDownWasPressed()) { on = !on; }⏎if (gamepad1.x) { on = false; }⏎if (on) { roller.setPower(0.5); } else { roller.setPower(0); }
+miss if (gamepad1.dpadDownWasPressed()) { on = !on; }⏎if (gamepad1.xWasPressed()) { on = !on; }⏎roller.setPower(on ? 0.5 : 0);
+miss if (gamepad1.dpadDownWasPressed()) { on = !on; }⏎if (gamepad1.xWasPressed()) { on = false; }⏎if (on) { roller.setPower(0.5); }
+## ask-once fix 0
+right if (pressed) { taps++; }
+right if (pressed) { taps += 1; }
+miss if (on) { taps++; }
+miss if (gamepad1.leftBumperWasPressed()) { taps++; }
+## velocity blank 0
+right setVelocity(1600)
+right setVelocity(1600.0)
+miss setPower(1600)
+miss setPower(0.8)
+miss setVelocity(0.8)
+miss getVelocity()
+slip setvelocity(1600)
+## velocity blank 1
+right DcMotorEx
+miss DcMotor
+miss Servo
+slip DCMotorEx
+## velocity write 0
+right wheel.setVelocity(1700);
+right wheel.setVelocity(1700.0);
+miss wheel.setPower(1);
+miss wheel.setVelocity(170);
+beyond wheel.velocity = 1700;
+slip wheel.setVelocity(1700)
+## velocity write 1
+right double actual = wheel.getVelocity();
+miss int actual = wheel.getVelocity();
+miss double actual = wheel.getPower();
+miss double actual = wheel.getCurrentPosition();
+miss double actual = wheel.getVelocity;
+## velocity write 2
+right wheel.setVelocity(1100);⏎timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  idle();⏎}⏎wheel.setVelocity(0);
+right timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  wheel.setVelocity(1100);⏎}⏎wheel.setPower(0);
+right wheel.setVelocity(1100);⏎timer.reset();⏎while (timer.milliseconds() < 3 * 1000 && opModeIsActive()) { idle(); }⏎wheel.setVelocity(0);
+miss wheel.setVelocity(1100);⏎timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  idle();⏎}
+miss wheel.setVelocity(1100);⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  idle();⏎}⏎wheel.setVelocity(0);
+miss wheel.setVelocity(1100);⏎timer.reset();⏎while (timer.seconds() < 3) {⏎  idle();⏎}⏎wheel.setVelocity(0);
+## velocity fix 0
+right wheel.setVelocity(1600);
+miss wheel.setPower(1);
+miss wheel.setPower(1600);
+## velocity fix 1
+right wheel.setVelocity(0);
+right wheel.setPower(0);
+miss wheel.setVelocity(1);
+## rpm blank 0
+right 60
+right 60.0
+miss 60 * 56
+miss 1000
+## rpm blank 1
+right * 60
+right * 60.0
+right / (1 / 60.0)
+miss / 60
+miss * 56
+## rpm write 0
+right double ticks = rpm / 60 * 560;
+right double ticks = rpm * 560 / 60;
+right double ticks = 560 * (rpm / 60.0);
+miss double ticks = rpm * 60 * 560;
+miss double ticks = rpm / 60 / 560;
+miss double ticks = rpm / 560 * 60;
+miss int ticks = rpm / 60 * 560;
+## rpm write 1
+right return ticks / perTurn * 60;
+right return ticks * 60 / perTurn;
+right return (ticks / perTurn) * 60.0;
+miss return ticks / (perTurn * 60);
+miss return ticks * perTurn * 60;
+miss return ticks / perTurn / 60;
+## rpm write 2
+right double ticks = rpm / 60.0 * 56;⏎wheel.setVelocity(ticks);
+right wheel.setVelocity(rpm * 56 / 60.0);
+right double turns = rpm / 60.0;⏎wheel.setVelocity(turns * 56);
+miss double ticks = rpm / 60 * 56;⏎wheel.setVelocity(ticks);
+miss wheel.setVelocity(rpm);
+## rpm fix 0
+right double turns = rpm / 60.0;
+right double turns = (double) rpm / 60;
+miss double turns = (double) (rpm / 60);
+miss double turns = rpm / 6.0;
+## at-speed blank 0
+right Math.abs(goal - now)
+right Math.abs(now - goal)
+right Math.max(goal - now, now - goal)
+miss goal - now
+miss now - goal
+miss Math.abs(goal + now)
+## at-speed blank 1
+right !atSpeed()
+right atSpeed() == false
+miss atSpeed()
+miss !atSpeed
+## at-speed write 0
+right boolean ready = Math.abs(goal - now) < 40;
+right boolean ready = now > goal - 40 && now < goal + 40;
+right boolean ready = Math.abs(now - goal) < 40.0;
+miss boolean ready = Math.abs(goal - now) <= 40;
+miss boolean ready = goal - now < 40;
+miss boolean ready = now >= goal - 40;
+miss boolean ready = now == goal;
+## at-speed write 1
+right if (goal == 0) { return false; }⏎return Math.abs(goal - now) < 30;
+right return goal != 0 && Math.abs(goal - now) < 30;
+miss return Math.abs(goal - now) < 30;
+miss if (goal <= 0) { return false; }⏎return Math.abs(goal - now) < 30;
+miss if (goal == 0) { return true; }⏎return Math.abs(goal - now) < 30;
+## at-speed write 2
+right wheel.setVelocity(1500);⏎timer.reset();⏎while (opModeIsActive() && !atSpeed() && timer.seconds() < 3) {⏎  idle();⏎}⏎return atSpeed();
+right timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3 && !atSpeed()) {⏎  wheel.setVelocity(1500);⏎  idle();⏎}⏎return atSpeed();
+miss wheel.setVelocity(1500);⏎timer.reset();⏎while (opModeIsActive() && !atSpeed() && timer.seconds() < 3) {⏎  idle();⏎}⏎return true;
+miss wheel.setVelocity(1500);⏎timer.reset();⏎while (opModeIsActive() && atSpeed() && timer.seconds() < 3) {⏎  idle();⏎}⏎return atSpeed();
+miss wheel.setVelocity(1500);⏎timer.reset();⏎while (opModeIsActive() && !atSpeed()) {⏎  idle();⏎}⏎return atSpeed();
+## at-speed fix 0
+right return Math.abs(goal - now) < 30;
+right return goal - now < 30 && now - goal < 30;
+miss return now - goal < 30;
+## feed-gate blank 0
+right atSpeed()
+right atSpeed() == true
+miss !atSpeed()
+miss atSpeed
+miss true
+## feed-gate blank 1
+right 0.5 : 0
+right 0.5 : 0.0
+miss 0 : 0.5
+miss 0.5
+## feed-gate write 0
+right feeder.setPower(atSpeed() ? 0.6 : 0);
+right feeder.setPower(!atSpeed() ? 0 : 0.6);
+right double p = atSpeed() ? 0.6 : 0; feeder.setPower(p);
+right if (atSpeed()) { feeder.setPower(0.6); } else { feeder.setPower(0); }
+miss if (atSpeed()) { feeder.setPower(0.6); }
+miss feeder.setPower(atSpeed() ? 0 : 0.6);
+miss feeder.setPower(0.6);
+miss feeder.setPower(atSpeed());
+## feed-gate write 1
+right if (gamepad1.x && atSpeed()) {⏎  feeder.setPower(0.6);⏎} else {⏎  feeder.setPower(0);⏎}
+right feeder.setPower(gamepad1.x && atSpeed() ? 0.6 : 0);
+right if (!gamepad1.x || !atSpeed()) {⏎  feeder.setPower(0);⏎} else {⏎  feeder.setPower(0.6);⏎}
+miss if (gamepad1.x || atSpeed()) {⏎  feeder.setPower(0.6);⏎} else {⏎  feeder.setPower(0);⏎}
+miss if (gamepad1.x && atSpeed()) {⏎  feeder.setPower(0.6);⏎}
+miss if (gamepad1.x) {⏎  feeder.setPower(0.6);⏎} else {⏎  feeder.setPower(0);⏎}
+miss if (gamepad1.xWasPressed() && atSpeed()) {⏎  feeder.setPower(0.6);⏎} else {⏎  feeder.setPower(0);⏎}
+## feed-gate write 2
+right feeder.setPower(0);⏎wheel.setVelocity(0);
+right wheel.setVelocity(0);⏎feeder.setPower(0);
+right feeder.setPower(0);⏎wheel.setPower(0);
+miss feeder.setPower(0);
+miss wheel.setVelocity(0);
+miss feeder.setPower(0);⏎wheel.setVelocity(1);
+## pick-row blank 0
+right rowFor(cm)
+miss cm
+miss row
+miss SPEED[rowFor(cm)]
+## pick-row blank 1
+right CM[i] <= cm
+right cm >= CM[i]
+right !(CM[i] > cm)
+miss CM[i] < cm
+miss CM[i] >= cm
+miss i <= cm
+miss CM[i] == cm
+## pick-row write 0
+right double ticks = SPEED[rowFor(cm)];
+miss double ticks = CM[rowFor(cm)];
+miss double ticks = rowFor(cm);
+miss double ticks = SPEED[cm];
+miss int ticks = SPEED[rowFor(cm)];
+## pick-row write 1
+right int row = 0;⏎for (int i = 0; i < CM.length; i++) {⏎  if (CM[i] <= cm) { row = i; }⏎}⏎return row;
+right int row = 0;⏎while (row + 1 < CM.length && CM[row + 1] <= cm) {⏎  row++;⏎}⏎return row;
+right for (int i = CM.length - 1; i > 0; i--) {⏎  if (CM[i] <= cm) { return i; }⏎}⏎return 0;
+miss for (int i = 0; i < CM.length; i++) {⏎  if (CM[i] <= cm) { return i; }⏎}⏎return 0;
+miss int row = 0;⏎for (int i = 0; i <= CM.length; i++) {⏎  if (CM[i] <= cm) { row = i; }⏎}⏎return row;
+miss int row = -1;⏎for (int i = 0; i < CM.length; i++) {⏎  if (CM[i] <= cm) { row = i; }⏎}⏎return row;
+## pick-row write 2
+right int best = 0;⏎for (int i = 1; i < CM.length; i++) {⏎  if (Math.abs(CM[i] - cm) < Math.abs(CM[best] - cm)) { best = i; }⏎}⏎return best;
+miss int best = 0;⏎for (int i = 1; i < CM.length; i++) {⏎  if (Math.abs(CM[i] - cm) <= Math.abs(CM[best] - cm)) { best = i; }⏎}⏎return best;
+miss int best = 0;⏎for (int i = 1; i < CM.length; i++) {⏎  if (CM[i] - cm < CM[best] - cm) { best = i; }⏎}⏎return best;
+## between-rows blank 0
+right cm - CM[i]
+miss CM[i] - cm
+miss cm
+miss cm - CM[i + 1]
+## between-rows blank 1
+right SPEED[i + 1] - SPEED[i]
+miss SPEED[i] - SPEED[i + 1]
+miss SPEED[i + 1]
+miss CM[i + 1] - CM[i]
+## between-rows write 0
+right double along = (cm - 200) / (240 - 200);
+right double along = (cm - 200) / 40;
+right double along = 1 - (240 - cm) / 40;
+miss double along = cm - 200 / 240 - 200;
+miss double along = (cm - 200) / 240;
+miss double along = (240 - cm) / 40;
+## between-rows write 1
+right return low + part * (high - low);
+right return low * (1 - part) + high * part;
+right return high - (high - low) * (1 - part);
+miss return low + part * high - low;
+miss return part * (high - low);
+miss return high + part * (low - high);
+## between-rows write 2
+right for (int i = 0; i < CM.length - 1; i++) {⏎  if (cm <= CM[i + 1]) {⏎    double part = (cm - CM[i]) / (CM[i + 1] - CM[i]);⏎    return SPEED[i] + part * (SPEED[i + 1] - SPEED[i]);⏎  }⏎}⏎return SPEED[SPEED.length - 1];
+right for (int i = 1; i < CM.length; i++) {⏎  if (cm <= CM[i]) {⏎    double part = (cm - CM[i - 1]) / (CM[i] - CM[i - 1]);⏎    return SPEED[i - 1] + part * (SPEED[i] - SPEED[i - 1]);⏎  }⏎}⏎return SPEED[SPEED.length - 1];
+miss for (int i = 0; i < CM.length; i++) {⏎  if (cm <= CM[i + 1]) {⏎    double part = (cm - CM[i]) / (CM[i + 1] - CM[i]);⏎    return SPEED[i] + part * (SPEED[i + 1] - SPEED[i]);⏎  }⏎}⏎return SPEED[SPEED.length - 1];
+miss for (int i = 0; i < CM.length - 1; i++) {⏎  if (cm <= CM[i + 1]) {⏎    return SPEED[i];⏎  }⏎}⏎return SPEED[SPEED.length - 1];
+## between-rows fix 0
+right double part = (cm - 80) / (120.0 - 80);
+right double part = (cm - 80.0) / (120 - 80);
+right double part = (double) (cm - 80) / 40;
+miss double part = (double) ((cm - 80) / 40);
+## past-ends blank 0
+right CM[0]
+miss CM[1]
+miss 0
+miss CM
+## past-ends blank 1
+right cm > last
+right last < cm
+miss cm >= last
+miss cm < last
+## past-ends write 0
+right double safe = Range.clip(cm, CM[0], CM[CM.length - 1]);
+right double safe = Math.max(CM[0], Math.min(CM[CM.length - 1], cm));
+miss double safe = Range.clip(cm, CM[0], CM[CM.length]);
+miss double safe = Range.clip(cm, 0, CM[CM.length - 1]);
+miss double safe = Range.clip(CM[0], cm, CM[CM.length - 1]);
+## past-ends write 1
+right boolean fits = cm >= CM[0] && cm <= CM[CM.length - 1];
+right boolean fits = !(cm < CM[0] || cm > CM[CM.length - 1]);
+right boolean fits = cm == Range.clip(cm, CM[0], CM[CM.length - 1]);
+miss boolean fits = cm > CM[0] && cm < CM[CM.length - 1];
+miss boolean fits = cm >= CM[0] || cm <= CM[CM.length - 1];
+miss boolean fits = CM[0] <= cm <= CM[CM.length - 1];
+## past-ends write 2
+right double last = Table.CM[Table.CM.length - 1];⏎if (cm < Table.CM[0] || cm > last) { return 0; }⏎return Table.speedAt(cm);
+right if (cm < Table.CM[0]) return 0;⏎if (cm > Table.CM[3]) return 0;⏎return Table.speedAt(cm);
+miss return Table.speedAt(cm);
+miss double last = Table.CM[Table.CM.length - 1];⏎if (cm < Table.CM[0] && cm > last) { return 0; }⏎return Table.speedAt(cm);
+## nothing-seen blank 0
+right tag != null
+right null != tag
+miss tag == null
+miss tag.range > 0
+miss look() == null
+## nothing-seen blank 1
+right look()
+right this.look()
+miss look
+miss new Tag()
+miss null
+## nothing-seen write 0
+right if (tag == null) { telemetry.addLine("NO TAG"); }
+miss if (tag != null) { telemetry.addLine("NO TAG"); }
+miss if (tag = null) { telemetry.addLine("NO TAG"); }
+miss if (tag.range == 0) { telemetry.addLine("NO TAG"); }
+## nothing-seen write 1
+right if (tag == null) {⏎  return other;⏎}⏎return tag.range;
+right return tag == null ? other : tag.range;
+right if (tag != null) {⏎  return tag.range;⏎}⏎return other;
+miss return tag.range;
+miss if (tag.range == 0) {⏎  return other;⏎}⏎return tag.range;
+## nothing-seen write 2
+right Tag tag = look();⏎if (tag != null) {⏎  cm = tag.range;⏎  seen.reset();⏎}⏎wheel.setVelocity(seen.seconds() < 0.4 ? speedAt(cm) : 0);
+right Tag tag = look();⏎if (tag != null) {⏎  seen.reset();⏎  cm = tag.range;⏎}⏎if (seen.seconds() < 0.4) {⏎  wheel.setVelocity(speedAt(cm));⏎} else {⏎  wheel.setVelocity(0);⏎}
+miss Tag tag = look();⏎cm = tag.range;⏎seen.reset();⏎wheel.setVelocity(seen.seconds() < 0.4 ? speedAt(cm) : 0);
+miss Tag tag = look();⏎if (tag != null) {⏎  cm = tag.range;⏎}⏎wheel.setVelocity(seen.seconds() < 0.4 ? speedAt(cm) : 0);
+miss Tag tag = look();⏎if (tag != null) {⏎  cm = tag.range;⏎  seen.reset();⏎}⏎wheel.setVelocity(speedAt(cm));
+## launch-steps blank 0
+right next(Step.FEED);
+right step = Step.FEED; timer.reset();
+miss step = Step.FEED;
+miss next(FEED);
+miss next(Step.REST);
+## launch-steps blank 1
+right timer.seconds() > 0.8
+right timer.milliseconds() > 800
+right 0.8 < timer.seconds()
+miss timer.seconds() < 0.8
+miss timer.seconds() > 8
+## launch-steps write 0
+right if (gamepad1.xWasPressed()) { next(Step.SPIN); }
+right if (gamepad1.x) { next(Step.SPIN); }
+miss if (gamepad1.xWasPressed()) { step = Step.FEED; }
+miss if (gamepad1.xWasPressed()) { next(Step.FEED); }
+## launch-steps write 1
+right step = to;⏎timer.reset();
+right timer.reset();⏎step = to;
+right this.step = to;⏎timer.reset();
+miss step = to;
+miss to = step;⏎timer.reset();
+miss Step step = to;⏎timer.reset();
+## launch-steps write 2
+right feeder.setPower(0.7);⏎if (timer.seconds() > 0.4) {⏎  feeder.setPower(0);⏎  wheel.setVelocity(0);⏎  next(Step.REST);⏎}
+right if (timer.seconds() > 0.4) {⏎  wheel.setPower(0);⏎  feeder.setPower(0);⏎  next(Step.REST);⏎} else {⏎  feeder.setPower(0.7);⏎}
+miss feeder.setPower(0.7);⏎if (timer.seconds() > 0.4) {⏎  feeder.setPower(0);⏎  next(Step.REST);⏎}
+miss feeder.setPower(0.7);⏎if (timer.seconds() > 0.4) {⏎  wheel.setVelocity(0);⏎  next(Step.REST);⏎}
+## launch-steps fix 0
+right if (timer.seconds() < 0.8) { break; }
+miss if (timer.seconds() > 0.8) { break; }
+miss sleep(80);
+## launch-stops blank 0
+right timer.seconds() > 3
+right timer.milliseconds() > 3000
+miss timer.seconds() < 3
+miss !atSpeed()
+## launch-stops blank 1
+right ||
+right |
+miss &&
+## launch-stops write 0
+right if (gamepad1.bWasPressed()) { rest(); }
+right if (gamepad1.b) { rest(); }
+miss if (gamepad1.bWasPressed()) { next(Step.REST); }
+miss if (gamepad2.bWasPressed()) { rest(); }
+miss if (gamepad1.bWasPressed()) { rest; }
+## launch-stops write 1
+right feeder.setPower(0);⏎wheel.setVelocity(0);⏎next(Step.REST);
+right wheel.setPower(0);⏎feeder.setPower(0);⏎next(Step.REST);
+miss feeder.setPower(0);⏎next(Step.REST);
+miss wheel.setVelocity(0);⏎next(Step.REST);
+miss feeder.setPower(0);⏎wheel.setVelocity(0);
+## launch-stops write 2
+right wheel.setVelocity(1300);⏎if (atSpeed()) {⏎  next(Step.FEED);⏎} else if (timer.seconds() > 2.5) {⏎  rest();⏎}
+right wheel.setVelocity(1300);⏎if (atSpeed()) { next(Step.FEED); return; }⏎if (timer.seconds() > 2.5) { rest(); }
+miss wheel.setVelocity(1300);⏎if (atSpeed()) {⏎  next(Step.FEED);⏎}
+miss wheel.setVelocity(1300);⏎if (atSpeed()) {⏎  next(Step.FEED);⏎} else if (timer.seconds() > 2.5) {⏎  next(Step.REST);⏎}
+miss wheel.setVelocity(1300);⏎if (atSpeed()) {⏎  next(Step.FEED);⏎} else {⏎  rest();⏎}
+## launch-stops fix 0
+right if (!atSpeed() || timer.seconds() > 1) { rest(); }
+miss if (timer.seconds() > 1) { rest(); }
+miss if (!atSpeed()) { rest(); }
+miss if (atSpeed() || timer.seconds() > 1) { rest(); }
+## time-left blank 0
+right LENGTH - clock.seconds()
+right -clock.seconds() + LENGTH
+miss clock.seconds() - LENGTH
+miss clock.seconds()
+miss LENGTH
+## time-left blank 1
+right step != Step.PARK
+right step == Step.WORK
+right !(step == Step.PARK)
+miss step == Step.PARK
+miss step != PARK
+## time-left write 0
+right double remaining = LENGTH - clock.seconds();
+right double remaining = LENGTH - clock.milliseconds() / 1000;
+miss double remaining = clock.seconds() - LENGTH;
+miss double remaining = LENGTH - clock.milliseconds();
+miss int remaining = LENGTH - clock.seconds();
+## time-left write 1
+right if (gone > length) {⏎  return 0;⏎}⏎return length - gone;
+right return Math.max(0, length - gone);
+miss return length - gone;
+miss return Math.min(0, length - gone);
+miss return Math.abs(length - gone);
+## time-left write 2
+right if (timeLeft() < 1.5 && step != Step.PARK) {⏎  roller.setPower(0);⏎  next(Step.PARK);⏎}
+right if (step == Step.WORK && timeLeft() < 1.5) {⏎  next(Step.PARK);⏎  roller.setPower(0);⏎}
+miss if (timeLeft() < 1.5) {⏎  roller.setPower(0);⏎  next(Step.PARK);⏎}
+miss if (timeLeft() < 1.5 && step != Step.PARK) {⏎  next(Step.PARK);⏎}
+miss if (timeLeft() < 1.5 && step != Step.PARK) {⏎  roller.setPower(0);⏎  step = Step.PARK;⏎}
+## will-it-fit blank 0
+right left > TAKES
+right TAKES < left
+miss left >= TAKES
+miss left < TAKES
+miss left > 0
+## will-it-fit blank 1
+right timeLeft() > TAKES
+miss timeLeft() > 0
+miss timeLeft() < TAKES
+miss clock.seconds() < LENGTH
+## will-it-fit write 0
+right boolean go = left > takes + 1;
+right boolean go = left - takes > 1;
+right boolean go = left - 1 > takes;
+miss boolean go = left > takes;
+miss boolean go = left > takes - 1;
+miss boolean go = left >= takes + 1;
+## will-it-fit write 1
+right if (gamepad1.aWasPressed() && timeLeft() > TAKES) { next(Step.SPIN); }
+right if (timeLeft() > TAKES && gamepad1.aWasPressed()) { next(Step.SPIN); }
+right if (gamepad1.aWasPressed()) { if (timeLeft() > TAKES) { next(Step.SPIN); } }
+miss if (gamepad1.aWasPressed()) { next(Step.SPIN); }
+miss if (gamepad1.aWasPressed() || timeLeft() > TAKES) { next(Step.SPIN); }
+## will-it-fit write 2
+right int count = 0;⏎while (left > takes) {⏎  left -= takes;⏎  count++;⏎}⏎return count;
+right int count = 0;⏎for (double t = left; t > takes; t -= takes) {⏎  count++;⏎}⏎return count;
+miss return (int) (left / takes);
+miss int count = 0;⏎while (left > 0) {⏎  left -= takes;⏎  count++;⏎}⏎return count;
+miss int count = 0;⏎while (left > takes) {⏎  count++;⏎}⏎return count;
+## face-it blank 0
+right tag.bearing * KP
+right KP * tag.bearing
+miss tag.range * KP
+miss tag.bearing
+miss bearing * KP
+miss -tag.bearing * KP
+## face-it blank 1
+right tag != null
+miss tag == null
+miss look() != 0
+## face-it blank 2
+right -turn
+right 0 - turn
+right turn * -1
+miss turn
+miss 0
+## face-it write 0
+right if (tag != null && Math.abs(tag.bearing) > 3) {
+right if (tag != null && (tag.bearing > 3 || tag.bearing < -3)) {
+miss if (Math.abs(tag.bearing) > 3 && tag != null) {
+miss if (tag != null && tag.bearing > 3) {
+miss if (tag != null || Math.abs(tag.bearing) > 3) {
+slip if (tag != null && Math.abs(tag.bearing) > 3)
+## face-it write 1
+right if (tag == null || Math.abs(tag.bearing) < 3) {⏎  return 0;⏎}⏎return Range.clip(tag.bearing * 0.02, -0.4, 0.4);
+right if (tag == null) return 0;⏎if (Math.abs(tag.bearing) < 3) return 0;⏎return Math.max(-0.4, Math.min(0.4, tag.bearing * 0.02));
+miss if (Math.abs(tag.bearing) < 3 || tag == null) {⏎  return 0;⏎}⏎return Range.clip(tag.bearing * 0.02, -0.4, 0.4);
+miss if (tag == null || Math.abs(tag.bearing) < 3) {⏎  return 0;⏎}⏎return tag.bearing * 0.02;
+miss if (tag == null || tag.bearing < 3) {⏎  return 0;⏎}⏎return Range.clip(tag.bearing * 0.02, -0.4, 0.4);
+miss if (tag == null || Math.abs(tag.bearing) < 3) {⏎  return 0;⏎}⏎return Range.clip(tag.bearing * 0.02, 0, 0.4);
+## face-it write 2
+right double turn = -gamepad1.right_stick_x;⏎if (gamepad1.b) {⏎  turn = turnTo(look());⏎}⏎left.setPower(-turn);⏎right.setPower(turn);
+right double turn = gamepad1.b ? turnTo(look()) : -gamepad1.right_stick_x;⏎left.setPower(-turn);⏎right.setPower(turn);
+miss double turn = gamepad1.right_stick_x;⏎if (gamepad1.b) {⏎  turn = turnTo(look());⏎}⏎left.setPower(-turn);⏎right.setPower(turn);
+miss double turn = -gamepad1.right_stick_x;⏎if (gamepad1.b) {⏎  turn = turnTo(look());⏎}⏎left.setPower(turn);⏎right.setPower(-turn);
+miss double turn = turnTo(look());⏎left.setPower(-turn);⏎right.setPower(turn);
+## face-it fix 1
+right if (tag != null && Math.abs(tag.bearing) > 3) {
+right if (tag != null && !(Math.abs(tag.bearing) <= 3)) {
+miss if (tag != null && Math.abs(tag.bearing) >= 3) {
+miss if (tag != null && tag.bearing < 3) {
+## short-way blank 0
+right yaw + bearing
+right bearing + yaw
+miss yaw - bearing
+miss bearing
+## short-way blank 1
+right normalizeDegrees
+slip normaliseDegrees
+beyond normalizeRadians
+miss DEGREES
+## short-way write 0
+right double target = AngleUnit.normalizeDegrees(yaw + bearing);
+miss double target = yaw + bearing;
+miss double target = normalizeDegrees(yaw + bearing);
+miss double target = AngleUnit.normalizeDegrees(yaw - bearing);
+## short-way write 1
+right double missing = AngleUnit.normalizeDegrees(goal - yaw);
+right double missing = AngleUnit.normalizeDegrees(-yaw + goal);
+miss double missing = AngleUnit.normalizeDegrees(yaw - goal);
+miss double missing = AngleUnit.normalizeDegrees(goal) - yaw;
+## short-way write 2
+right double error = AngleUnit.normalizeDegrees(goal - yaw);⏎if (Math.abs(error) < 2) {⏎  return 0;⏎}⏎return Range.clip(error * 0.02, -0.3, 0.3);
+right double error = AngleUnit.normalizeDegrees(goal - yaw);⏎return Math.abs(error) < 2 ? 0 : Range.clip(error * 0.02, -0.3, 0.3);
+miss double error = goal - yaw;⏎if (Math.abs(error) < 2) {⏎  return 0;⏎}⏎return Range.clip(error * 0.02, -0.3, 0.3);
+miss double error = AngleUnit.normalizeDegrees(goal - yaw);⏎return Range.clip(error * 0.02, -0.3, 0.3);
+## short-way write 3
+right timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double turn = turnFor(goal, yaw());⏎  if (turn == 0) { break; }⏎  left.setPower(-turn);⏎  right.setPower(turn);⏎}⏎left.setPower(0);⏎right.setPower(0);
+right timer.reset();⏎double turn = turnFor(goal, yaw());⏎while (opModeIsActive() && timer.seconds() < 3 && turn != 0) {⏎  left.setPower(-turn);⏎  right.setPower(turn);⏎  turn = turnFor(goal, yaw());⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double turn = turnFor(goal, yaw());⏎  if (turn == 0) { break; }⏎  left.setPower(-turn);⏎  right.setPower(turn);⏎}
+miss timer.reset();⏎while (opModeIsActive() && timer.seconds() < 3) {⏎  double turn = turnFor(goal, yaw());⏎  if (turn == 0) { break; }⏎  left.setPower(turn);⏎  right.setPower(-turn);⏎}⏎left.setPower(0);⏎right.setPower(0);
+miss double turn = turnFor(goal, yaw());⏎left.setPower(-turn);⏎right.setPower(turn);⏎sleep(3000);⏎left.setPower(0);⏎right.setPower(0);

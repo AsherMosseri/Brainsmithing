@@ -30,9 +30,12 @@ import { U21 } from './units/u21.ts'
 import { U22 } from './units/u22.ts'
 import { U23 } from './units/u23.ts'
 import { U24 } from './units/u24.ts'
+import { U25 } from './units/u25.ts'
+import { U26 } from './units/u26.ts'
+import { U27 } from './units/u27.ts'
 
 export { answerText }
-export const UNITS: readonly Unit[] = [U01, U02, U03, U04, U05, U06, U07, U08, U09, U10, U11, U12, U13, U14, U15, U16, U17, U18, U19, U20, U21, U22, U23, U24]
+export const UNITS: readonly Unit[] = [U01, U02, U03, U04, U05, U06, U07, U08, U09, U10, U11, U12, U13, U14, U15, U16, U17, U18, U19, U20, U21, U22, U23, U24, U25, U26, U27]
 export const SKILLS: readonly Skill[] = UNITS.flatMap((u) => u.skills)
 const byId = new Map(SKILLS.map((s) => [s.id, s]))
 export const skillOf = (id: string): Skill | undefined => byId.get(id)

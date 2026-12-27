@@ -881,6 +881,8 @@ export function typed(prog: Program, robot: readonly Class[] = [], wide = false,
   function noMethod(t: string, e: Extract<Expr, { k: 'call' }>, onType: boolean): never {
     const c = classes.get(t), base = kindOf(t in HOLDS ? `${t}<` : t)
     const names = c ? allMethods(t) : [...new Set([...sigs(base, 'own'), ...sigs(base, 'static')].map((s) => s.name))]
+    // A plain DcMotor can't hold a speed. That's a miss for someone who has met DcMotorEx, and news to anyone else.
+    if (c?.name === 'DcMotor' && allMethods('DcMotorEx').includes(e.id)) fail(e.idp, `A DcMotor has no method named ${e.id}. That one is DcMotorEx’s own.${prog.names.has('DcMotorEx') ? '' : ' It isn’t counted.'}`, prog.names.has('DcMotorEx') ? 'error' : 'beyond')
     if (c ? c.lib && ROBOT_MORE.has(e.id) : isReal(base, e.id)) beyond(e.idp, e.id)
     if (c?.lib && headOf(t) in FACES && FACES_MORE.has(e.id)) beyond(e.idp, e.id)
     if (c && ['hashCode', 'getClass', 'compareTo', 'clone', 'wait', 'notify'].includes(e.id)) beyond(e.idp, e.id)

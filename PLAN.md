@@ -123,7 +123,7 @@ What follows from these:
 - The learner has finished the first four exercises of Unit 0, so the track starts at **Unit 0 #05**.
 - The team's robot code is a fork of FTC SDK v12.0, which still compiles at Java 8.
 
-**In the app now (D254 to D270, D393 to D396, D428):** 109 skills in 24 units on a page of their own, from one line to whole methods of up to ten and a match program read in parts, then grids, maps, sorting, recursion, errors, lambdas, counting steps and testing, judged by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. 
+**In the app now (D254 to D270, D393 to D396, D428, D525 to D529):** 125 skills in 27 units on a page of their own, from one line to whole methods of up to ten and a match program read in parts, then grids, maps, sorting, recursion, errors, lambdas, counting steps and testing, and then what a robot that throws needs: presses, a flywheel, a distance table, a launch, a clock and an aim, judged by the app's own reader, offline, and reviewed with the same scheduler. How it works is in `docs/java.md`. 
 
 **Whole programs, in the app now (D475 to D484):** 24 small ones, six of them on robots, to write in three to six steps each, and a blank page for any other. They run offline in a worker, in the app's own reader, stopped after 2 seconds. How it works is in `docs/programs.md`. What follows is still the plan for the course's own exercises, and for programs that use more of Java than the reader knows.
 
@@ -148,7 +148,7 @@ What follows from these:
 **Content beyond the course.**
 - The real SDK API: `@TeleOp`/`@Autonomous`, `hardwareMap.get(DcMotorEx.class, …)`, run modes, BRAKE, IMU yaw/pitch/roll, `gamepad1.aWasPressed()`, LynxModule bulk caching, the VisionPortal builder, Pinpoint/OTOS, Limelight3A, blackboard.
 - Lambdas and `java.util.function`, default methods, abstract and nested classes, autoboxing traps, builders.
-- A **current-season unit**: flywheel velocity control, an at-speed gate, a distance-to-speed lookup, aim from bearing, ftcPose axes conversion, a launch-and-tip state machine, the match-phase timer.
+- A **current-season unit**: flywheel velocity control, an at-speed gate, a distance-to-speed lookup, aim from bearing, ftcPose axes conversion, a launch-and-tip state machine, the match-phase timer. All but the axes conversion and the tip are in the app now, with no season's rules in them (D525 to D529).
 - Pedro Pathing 3 and SolversLib spellings. FTCLib is dead and Road Runner dormant.
 - Control Award portfolio writing prompts. External feedback on those is its own required item.
 
@@ -1714,3 +1714,8 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D513: the answers stay on the device, in a database of their own, and the log hears only that one was finished. FOLD_VERSION stays 19.
 - D518: Its lessons no longer print the answers about gold, cholera, the reindeer and Kadesh, and no two parts of a longer question want the same idea.
 - D519: Where historians or scientists differ, a source says so or leaves the number out: the weight of Mansa Musa's gold, who won at Kadesh, what killed the reindeer.
+- D525: Java has 16 more skills for a robot that throws, 125 in 27 units: presses, a flywheel, a distance table, a launch, a clock and an aim.
+- D526: A flywheel's dangers come first in its first lesson, and every program ends with it off. A test runs them all.
+- D527: The made-up robot has a heavy wheel, a battery that can be low, and balls that slow the wheel. It has no camera.
+- D528: The only number of a real match is that autonomous is 30 seconds. Everything else is made up, and said to be.
+- D529: No new small programs. Nobody but their writer has answered the new questions yet, and none has run on a real robot.
