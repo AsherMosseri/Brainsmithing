@@ -304,11 +304,11 @@ for (int i = at - 1; i <= at + 1; i++) {
 System.out.println(sum);`],
       idea: 'Go through three rows and three columns. Skip what’s off the grid before you look at it, and skip the middle.',
       trace: ['The place is row 0, column 0.', 'Rows -1 to 1 and columns -1 to 1. Everything with a -1 is off the grid.', '[0, 0] is the cell itself. That leaves three to look at.'],
-      other: ['Bombs around a square of a small beach, with the edge minded:', J`static int near(char[][] sand, int r, int c) {
+      other: ['Bombs around a square of a small beach, with the edge minded:', J`static int near(char[][] m, int r, int c) {
   int bombs = 0;
-  for (int y = Math.max(0, r - 1); y <= Math.min(sand.length - 1, r + 1); y++) {
-    for (int x = Math.max(0, c - 1); x <= Math.min(sand[y].length - 1, c + 1); x++) {
-      if (sand[y][x] == '*') {
+  for (int y = Math.max(0, r - 1); y <= Math.min(m.length - 1, r + 1); y++) {
+    for (int x = Math.max(0, c - 1); x <= Math.min(m[y].length - 1, c + 1); x++) {
+      if (m[y][x] == '*') {
         bombs++;
       }
     }
