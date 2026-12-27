@@ -2,7 +2,7 @@
 // voice, with one thing to listen for, and say how it went. The voice never
 // speaks while the microphone is on. With no voice, the words are there to read.
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { hushClips } from '../../app/clip.ts'
 import { deviceGear, Recorder, type RecState } from '../../app/recorder.ts'
 import type { Item, Line, Model, Turn } from '../../gen/sayit/kit.ts'
@@ -45,6 +45,12 @@ export function Sitting({ lang, items, there, onRate, onTalk, onOut, onOver }: {
 interface Shared { lang: Lang; item: Item; now: Turn; look: Look; of: number; voice: Voiced; onOut: () => void }
 /** A line, and its English under it. */
 const Words = ({ lang, line }: { lang: Lang; line: Line }) => <><p lang={lang} className="hr-line">{line.say}</p><p className="hr-means">{line.en}</p></>
+/** What a button has just been asked to show, in place of the button. It takes the focus that the button had, so a screen reader goes on from there. */
+function Shown({ asked, children }: { asked: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (asked) box.current?.focus({ preventScroll: true }) }, [asked])
+  return <div ref={box} tabIndex={-1} className="sy-words">{children}</div>
+}
 /** The line that's heard first: the one to say back, or what the other person says. */
 const heardOf = (now: Turn, back: boolean): Line | null => (back ? now.models[0] : now.them)
 const Where = ({ item }: { item: Item }) => (item.kind === 'goal' ? <div className="sy-where"><p className="skill">{item.title}</p><p className="lead">{item.scene}</p></div> : null)
@@ -54,6 +60,7 @@ export function SayView({ lang, item, now, look, of, voice, state, able, ms, lin
   onHeard: () => void; onShow: (what: 'words' | 'hint') => void; onTalk: () => void; onPress: () => void; onSaid: () => void
 }) {
   const back = item.kind === 'back', first = heardOf(now, back), mute = !voice.there, on = state.at === 'recording', busy = state.at === 'asking' || state.at === 'stopping'
+  const [asked, setAsked] = useState<'words' | 'hint' | null>(null), show = (x: 'words' | 'hint') => { setAsked(x); onShow(x) }
   // Enter hears it first, and after that it records.
   const toHear = first !== null && !mute && !look.heard && !on && !busy, words = first !== null && (mute || voice.failed || look.words)
   const hear = (rate?: number) => { if (!first || mute || on || busy) return; onHeard(); voice.play(first.say, rate) }
@@ -78,12 +85,12 @@ export function SayView({ lang, item, now, look, of, voice, state, able, ms, lin
             {look.heard && <button type="button" className="secondary" onClick={() => hear(SLOWER)}>Slower<Hint k="S" /></button>}
           </div>
         )}
-        {words && <div className="sy-words"><Words lang={lang} line={first} /></div>}
-        {look.hint && <div className="sy-words"><p className="skill">Words to use</p><ul className="bullets">{now.hint.map((x) => <li key={x} lang={lang}>{x}</li>)}</ul></div>}
+        {words && <Shown asked={asked === 'words'}><Words lang={lang} line={first} /></Shown>}
+        {look.hint && <Shown asked={asked === 'hint'}><p className="skill">Words to use</p><ul className="bullets">{now.hint.map((x) => <li key={x} lang={lang}>{x}</li>)}</ul></Shown>}
         {!on && !busy && (
           <div className="hint-row">
-            {first && !words && <button type="button" className="linkish" onClick={() => onShow('words')}>Show the words</button>}
-            {now.hint.length > 0 && !look.hint && <button type="button" className="linkish" onClick={() => onShow('hint')}>Words to use</button>}
+            {first && !words && <button type="button" className="linkish" onClick={() => show('words')}>Show the words</button>}
+            {now.hint.length > 0 && !look.hint && <button type="button" className="linkish" onClick={() => show('hint')}>Words to use</button>}
             <button type="button" className="linkish" onClick={onTalk}>I can’t talk now</button>
           </div>
         )}

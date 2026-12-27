@@ -39,6 +39,7 @@ describe('a sitting', () => {
     expect(sit.last).toBe(true); sit.said(); sit.next(); expect(sit.look.turn).toBe(2); sit.rate('close')
     expect(x.rated).toEqual([[goal.id, 'close']]); expect(sit.look).toMatchObject({ at: 1, turn: 0, missed: 0 })
   })
+  it('said without a recording, the recorder forgets what was wrong, so the next one doesn’t say it again', () => { const { x, sit } = device([a, b]); sit.said(); expect(x.left).toBe(1); sit.said(); expect(x.left).toBe(1) })
   it('can’t be rated before it’s said', () => { const { x, sit } = device([a]); sit.rate('got'); expect(x.rated).toEqual([]); expect(sit.look.at).toBe(0) })
   it('leaving ends the take and lets go of the last', () => { const { x, rec, sit } = device([a]); rec.onTake(take(1)); sit.leave(); expect(x.left).toBe(1); expect(sit.look.take).toBeNull() })
 })

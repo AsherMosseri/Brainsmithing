@@ -47,8 +47,8 @@ export class SayItSitting {
 
   hear(): void { if (!this.look.heard) this.set({ heard: true }) }
   show(what: 'words' | 'hint'): void { this.set({ [what]: true }) }
-  /** Said, without a recording. */
-  said(): void { if (this.look.stage === 'say') this.set({ stage: 'look', take: null }) }
+  /** Said, without a recording. What was wrong with the microphone has been read by then, and isn't said again on the next one. */
+  said(): void { if (this.look.stage === 'say') { this.recorder.leave(); this.set({ stage: 'look', take: null }) } }
   again(): void { this.set({ stage: 'say', take: null, tries: this.look.tries + 1 }) }
   /** On to the next turn of a goal. */
   next(): void { if (this.look.stage === 'look' && !this.last) this.set({ ...FRESH, turn: this.look.turn + 1 }) }

@@ -2,7 +2,7 @@
 
 .sy-where { margin-bottom: 14px; }
 .sy-where .lead { margin-top: 2px; }
-.sy-words { margin-top: 18px; }
+.sy-words { margin-top: 18px; outline: none; }
 .sy .hint-row { margin-top: 14px; }
 .sy-asked { margin-top: 14px; padding-left: 14px; border-left: 2px solid var(--line); }
 .sy-you { margin-top: 18px; display: grid; gap: 6px; }
