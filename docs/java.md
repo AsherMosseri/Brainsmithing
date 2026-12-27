@@ -105,7 +105,7 @@ write: [
 ],
 ```
 
-`node scripts/java-blind.ts <packets folder> <keys folder> [seed]` writes every lesson with three problems each, and the key apart, for someone who didn't write them to work through.
+`node scripts/java-blind.ts <packets folder> <keys folder> [seed] [first unit]` writes every lesson from that unit on with three problems each, and the key apart, for someone who didn't write them to work through. A keys path that ends in `.json` makes the key one file.
 
 ## The check against real Java
 
@@ -113,7 +113,7 @@ write: [
 
 `scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 5,093 of them at 696 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
 
-The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences. With whole programs, one run put 20,775 through both, 666 of them whole and 7,500 with a slip: 0 differences.
+The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences. With whole programs, one run put 20,775 through both, 666 of them whole and 7,500 with a slip: 0 differences. With units 25 to 27, one run put 22,230 through both: 0 differences.
 
 ### What the reader doesn't know
 
