@@ -302,7 +302,7 @@ incessant|adj|in-SESS-unt|going on without stopping, usually in an annoying way
 =constant, nonstop, ceaseless, endless, unending, continual, perpetual, relentless
 .The {incessant} barking next door kept us up all night.
 .After three weeks of {incessant} rain, even the ducks looked tired of it.
-?The smoke alarm’s {incessant} beeping didn’t pause for a second until someone changed the battery.|intermittent,judicious,porous
+?With {incessant} interruptions, one after another, it took me all morning to read a single page.|simultaneous,imperceptible,covert
 ?A five-year-old’s {incessant} questions can wear out even a patient aunt.|reticent,sparse,barren
 ?The old refrigerator’s {incessant} hum never let up, day or night.|radical,intermittent,vivid
 ?We couldn’t hear the film over the {incessant} chatter of the row behind us.|sporadic,latent,tacit

@@ -191,14 +191,14 @@ remnant|n|REM-nunt|a small part that is left after the rest is gone
 refrain|v|rih-FRAYN|to stop yourself from doing something
 <re-:back + frain:bridle
 +refrain from, please refrain, refrain from comment
-~Always “refrain from”. The root is a horse’s bridle: you rein yourself in. As a noun, a refrain is the repeated part of a song.
+~Before an action, it’s “refrain from”. The root is a horse’s bridle: you rein yourself in. As a noun, a refrain is the repeated part of a song.
 =hold back, abstain, avoid, resist, stop
 .Please {refrain} from feeding the ducks.
 .I wanted to laugh but {refrained}.
 ?Visitors are asked to {refrain} from touching the paintings.|profit,detract,stem
-?It was hard to {refrain} from peeking at the presents.|revert,dissent,diverge
+?Everyone else called out guesses. Having already seen the answer, I {refrained}.|speculated,improvised,floundered
 ?The judge told the witness to {refrain} from guessing and to say only what happened.|benefit,profit,emanate
-?Kindly {refrain} from talking during the film; other people are listening.|profit,recover,languish
+?It’s tempting to read the last page first, but I {refrain}, because I like to be surprised.|yield,hasten,comply
 #hold back|carry on,give back,sing along
 @Everyone joined in on the [refrain], the part that comes after each verse.|repeated part of a song|act of holding back;first line of a poem;loud sound from an audience
 

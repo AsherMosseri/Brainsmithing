@@ -21,7 +21,7 @@ obscure|adj|ub-SKYOOR|not well known, or hard to see or understand
 ?Everyone knows the hit song, but only true fans know the {obscure} ones.|notorious,ubiquitous,prominent
 ?The answer turned up in an {obscure} journal that only six libraries keep.|ubiquitous,prominent,contemporary
 ?For some {obscure} reason that nobody can explain, the clock runs only on Mondays.|blatant,explicit,tangible
-?Once an {obscure} painter whom nobody had heard of, the artist is now known around the world.|eminent,imminent,notorious
+?Once an {obscure} painter who sold nothing, the artist is now known around the world.|eminent,imminent,notorious
 #little known|badly made,often used,widely loved
 
 panacea|n|pan-uh-SEE-uh|something said to be the answer to every problem

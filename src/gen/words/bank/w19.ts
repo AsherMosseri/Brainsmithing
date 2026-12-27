@@ -120,7 +120,7 @@ ascertain|v|ass-ur-TAYN|to find something out for certain
 =find out, determine, establish, discover, confirm, learn, verify
 .Before we blame anyone, let’s {ascertain} the facts.
 .The divers couldn’t {ascertain} how deep the cave went.
-?A few phone calls were enough to {ascertain} that the store was open.|lament,improvise,evolve
+?Nobody knew the store’s holiday hours, but one phone call was enough to {ascertain} that it would be open.|lament,proclaim,reiterate
 ?The police {ascertained} the time of the theft from a stopped clock.|fabricated,forfeited,coaxed
 ?It’s hard to {ascertain} whether the painting is a copy without testing the paint.|commemorate,embellish,relegate
 ?The nurse asked three questions to {ascertain} who needed help first.|embellish,circumvent,forfeit

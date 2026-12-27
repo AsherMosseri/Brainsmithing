@@ -487,7 +487,7 @@ subtle|adj|SUT-ul|so slight or delicate that it’s hard to notice
 ?The change was so {subtle} that only the painter’s sister noticed it.|blatant,emphatic,radical
 ?A {subtle} hint of lemon is hiding in the cookies; most people can’t name it.|steadfast,overt,stark
 ?The actor’s performance was {subtle}, all small looks and quiet pauses.|blatant,verbose,tumultuous
-?Between “I see” and “Oh, I see” there is a {subtle} shift in meaning that many listeners would miss.|blatant,mandatory,arid
+?The shift in meaning from “I see” to “Oh, I see” is so {subtle} that many listeners miss it.|salient,jarring,poignant
 #hard to notice|hard to lift,hard to please,hard to break
 
 relic|n|REL-ik|an object or custom that has survived from the distant past

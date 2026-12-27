@@ -242,7 +242,7 @@ inadvertent|adj|in-ud-VUR-tunt|not done on purpose
 .The painter’s {inadvertent} drip became the best part of the picture.
 ?The insult was {inadvertent}; I had no idea that Lee was from the town I was joking about.|deliberate,malicious,elaborate
 ?No one meant to do it, but an {inadvertent} bump of the elbow sent the whole tower of blocks down.|ample,elaborate,deliberate
-?The leak of the surprise was {inadvertent}: someone had left the invitation on the table and forgotten it.|deliberate,coherent,reluctant
+?Spoiling the surprise was {inadvertent}: someone had left the invitation on the table and forgotten it.|deliberate,laborious,shrewd
 ?A typing slip led to the {inadvertent} order of nine hundred bananas instead of nine.|scrupulous,judicious,deliberate
 #accidental|important,upside-down,advertised
 
