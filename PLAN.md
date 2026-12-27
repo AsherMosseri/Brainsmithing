@@ -1697,6 +1697,10 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D482: The editor is plain text with line numbers. Tab steps in, and Esc then Tab leaves.
 - D483: Small programs is a row on the Lessons page and not a subject there.
 - D484: Nobody has written a program with it on a real phone, and its browser tests were written without being run.
+- D490: A script reads every page for walls of text: past 45 words or three sentences a paragraph. 286 pages were, and one is left.
+- D492: Stats, Coach and About say one line first, and the rest is folded. D493: The bedtime question asks one thing.
+- D495: 31 math lessons no longer open on an example anyone does in their head.
+- D496: A letter to watch is drawn large.
 - D500: No taught word is a wrong choice in more than twelve sentences, and no untaught one in more than six. 1,532 questions have new ones.
 - D501: No two wrong choices mean the same, none is told apart by grammar, and the right one isn't the longest more than one time in four.
 - D502: The new versions change no card, due date or history, and the sentences already used still count.
