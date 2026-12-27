@@ -293,8 +293,8 @@
       "id": "mm.e12",
       "v": 1,
       "steps": [
-        "Each month has an anchor date. They all fall on one weekday, the year’s anchor day.",
-        "For the even months from April: April 4, June 6, August 8, October 10 and December 12.",
+        "Each month has an anchor date, all on one weekday: the year’s anchor day.",
+        "Even months: April 4, June 6, August 8, October 10, December 12.",
         "Count from there to your date, forward or back, taking out 7s."
       ],
       "examples": [
@@ -308,8 +308,7 @@
         {
           "title": "Next, the odd months",
           "lines": [
-            "May 9 and September 5 swap their numbers. So do July 11 and November 7.",
-            "March has March 7."
+            "May 9 and September 5, July 11 and November 7. Then March 7."
           ],
           "example": {
             "tier": 2,
@@ -321,7 +320,7 @@
           "title": "Then January and February",
           "lines": [
             "January 3, and the last day of February.",
-            "In a leap year, January 4, and still the last day of February.",
+            "In a leap year, January 4.",
             "Until 2099, leap years are the ones 4 goes into."
           ],
           "example": {
