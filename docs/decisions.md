@@ -1412,7 +1412,7 @@ Three learners are few, and in the first row they range from 637 to 921 days.
 
 **428. Java has 29 more skills in eight units, 109 in 24.** Grids, looking things up, sorting and searching, methods that call themselves, when things go wrong, code you can hand over, how slow it is, and testing your own method. This is most of what decision 395 left out. The first 80 are where they were, so the next lesson is the one it was going to be.
 
-**429. The Java page stays one file, 762 KB (212 compressed).** The last eight units are 229 KB of it (64 compressed). A second file would save little: the offline copy fetches every file on the first visit either way. And practice, "I know this", and a lesson left half done all make their questions on the spot, so each would have to learn to wait for it.
+**429. The Java page stays one file, 763 KB (212 compressed).** The last eight units, with what the reader needed for them, are 230 KB of it (64 compressed). A second file would save little: the offline copy fetches every file on the first visit either way. And practice, "I know this", and a lesson left half done all make their questions on the spot, so each would have to learn to wait for it.
 
 **430. A grid breaks between its rows on a phone, and never inside one,** in code and in what's printed. At 320 px a line of code has room for 25 characters, so `int[][] g = {{9, 6}, {8, 3}, {5, 1}};` was cut inside its second row, and so were 119 of 159 grids tried.
 
