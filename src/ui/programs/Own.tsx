@@ -2,6 +2,7 @@
 // nothing to check.
 
 import { useEffect, useRef, useState } from 'react'
+import { straighten } from '../../gen/java/lex.ts'
 import type { KeptProgram } from '../../sync/programs.ts'
 import { Bench } from './Bench.tsx'
 import type { Editing } from './box.ts'
@@ -16,7 +17,8 @@ export function Own(props: OwnProps) {
 export function OwnView({ kept, unkept, onKeep, onDelete, onOut, bench, onRun }: OwnProps & { bench: Pick<Bench_, 'came' | 'busy' | 'slow' | 'out' | 'stop'>; onRun: () => void }) {
   const editing = useRef<Editing | null>(null), [sure, setSure] = useState(false), [msg, setMsg] = useState(''), ask = useRef<HTMLParagraphElement>(null)
   useEffect(() => { if (sure) ask.current?.focus() }, [sure])
-  const copy = async () => { try { await navigator.clipboard.writeText(kept.text); setMsg('Copied.') } catch { setMsg('That didn’t copy. Select the text in the box instead.') } }
+  // A phone types curly quotes. They run here, and real Java wants them straight.
+  const copy = async () => { try { await navigator.clipboard.writeText(straighten(kept.text)); setMsg('Copied.') } catch { setMsg('That didn’t copy. Select the text in the box instead.') } }
   return (
     <Bench title={nameOf(kept)} heading="A program of your own" on={kept.id} text={kept.text} onText={(text) => onKeep({ text })} bench={bench} onRun={onRun} main={null} onOut={onOut} unkept={unkept} editing={editing}
       top={<label className="field pg-name"><span>Its name</span><input type="text" value={kept.name ?? ''} maxLength={40} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" onChange={(e) => onKeep({ name: e.target.value })} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); onOut() } }} /></label>}
