@@ -10,8 +10,8 @@ const sum = (v: readonly number[]): number => { let s = 0; for (const x of v) s 
 const numbers = (s: string): number[] => [...s.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, '')))
 /** The option with the most of something, which no other may have. */
 const top = (q: Printed, of: (o: string) => number): string => { const v = q.options.map(of), most = Math.max(...v); if (v.filter((x) => x > most - 1e-9).length !== 1) throw new Error(`a tie: ${v}`); return q.options[v.indexOf(most)] }
-/** To the nearest whole percent, by trying each: the one whose distance is least. */
-const percent = (part: number, all: number): number => { let best = 0; for (let p = 0; p <= 100; p++) if (Math.abs(p * all - part * 100) <= Math.abs(best * all - part * 100)) best = p; return best }
+/** To the nearest whole percent, by trying each: the one whose distance is least. Two as near as each other would be two right answers. */
+const percent = (part: number, all: number): number => { const off = Array.from({ length: 101 }, (_, p) => Math.abs(p * all - part * 100)), least = Math.min(...off); if (off.filter((x) => x === least).length !== 1) throw new Error(`half a percent: ${part} of ${all}`); return off.indexOf(least) }
 
 /** Every world that fits what's said, and whether a thing holds in all of them, in none, or in some. */
 function worlds(fits: (w: readonly boolean[]) => boolean, asks: (w: readonly boolean[]) => boolean, n: number): 0 | 1 | 2 {
@@ -110,7 +110,7 @@ export const CHECK_TWO: Checkers = {
   'logic.late/shorten': (q) => { const now = run(q.rows); return one(q, (o) => run(q.rows, o) < now) },
   'logic.look-back/costly': (q) => {
     // Which reason goes with which fix, in words that both have or that belong together.
-    const goes: readonly (readonly [RegExp, RegExp])[] = [[/rain/i, /tent/], [/change/, /bills/], [/wrong day/, /twice/], [/leaks/, /Test the hose/], [/sees/, /up a sign/], [/soap/, /soap/], [/sound/, /cable/], [/sell/, /early/], [/sick/, /second singer/]]
+    const goes: readonly (readonly [RegExp, RegExp])[] = [[/rain/i, /tent/], [/street/, /street/], [/wrong day/, /twice/], [/hose/, /hose/], [/sees/, /up a sign/], [/lot/, /lot/], [/sound/, /cable/], [/sell/, /early/], [/sick/, /second singer/]]
     return top(q, (fix) => { const why = goes.find(([, f]) => f.test(fix))![0], row = q.rows.slice(1).find((r) => why.test(r[0]))!; return numbers(row[1])[0] * numbers(row[2])[0] })
   },
 

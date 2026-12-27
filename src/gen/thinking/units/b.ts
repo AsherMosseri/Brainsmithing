@@ -100,8 +100,8 @@ You want to know how much sleep students at your school get.
 @choose fix sample
 A poll asked 5,000 people leaving a skate shop whether the town needs a skate park.
 ? What would make it fairer?
-= Ask people picked by chance from the whole town
-- Ask another 5,000 at the same shop ~ Twice as many skaters isn’t the town.
+= Ask people in town, picked by chance
+- Ask another 5,000 people at the same shop ~ Twice as many skaters isn’t the town.
 - Ask people at two skate shops ~ Now it’s skaters from two places.
 - Ask the same 5,000 again next year ~ You’d get the same view, a year older.
 > What was wrong was where they stood. Standing there longer won’t help.`,
@@ -189,7 +189,7 @@ Say the planes that get home have many holes in the wings and few in the engines
 A famous actor says: “I never had a backup plan, and it worked. Don’t have one.”
 ? What would you want to know?
 = What happened to others with no plan
-- How many films the actor has been in ~ It tells you they did well. You knew that.
+- How many movies the actor has been in ~ It tells you they did well. You knew that.
 - Whether the actor is an honest person ~ They can be honest and still be the lucky one.
 - How long ago it was ~ The gap in it would be the same in any year.
 > Actors who had no plan and no luck aren’t asked for advice.
@@ -262,7 +262,7 @@ In a real study of two treatments for kidney stones, A worked for 81 of 87 small
 - A did better on small stones. ~ 93% to 87%. That’s right.
 - A did better on large stones. ~ 73% to 69%. That’s right.
 - B did better in the total. ~ 83% to 78%. That’s right.
-= So B is the better treatment for any stone.
+= So B is better for any stone.
 > A got most of the large, hard ones. The mix pulls its total down, though it did better on each kind.
 @wrong family own
 “The average family here has 1.8 children.”
@@ -311,7 +311,7 @@ Someone gives you an average to settle an argument.
       number: [
         ['false-ones', (r) => {
           const all = 1000, has = r.pick([20, 40, 60, 100]), miss = r.pick([5, 10, 20])
-          return { scene: { text: [`Of ${num(all)} parcels, ${has} hold a battery. A scanner beeps for ${miss}% of the parcels that don’t.`] }, ask: 'How many parcels with no battery set it off?', num: count((all - has) * miss / 100, 'parcels'), slips: [[all * miss / 100, `That’s ${miss}% of all ${num(all)}. Take the ${has} with batteries out first.`], [has * miss / 100, 'That’s a share of the ones that do have a battery.']], why: `${num(all - has)} have no battery, and ${miss}% of ${num(all - has)} is ${num((all - has) * miss / 100)}.` }
+          return { scene: { text: [`Of ${num(all)} packages, ${has} hold a battery. A scanner beeps for ${miss}% of the packages that don’t.`] }, ask: 'How many packages with no battery set it off?', num: count((all - has) * miss / 100, 'packages'), slips: [[all * miss / 100, `That’s ${miss}% of all ${num(all)}. Take the ${has} with batteries out first.`], [has * miss / 100, 'That’s a share of the ones that do have a battery.']], why: `${num(all - has)} have no battery, and ${miss}% of ${num(all - has)} is ${num((all - has) * miss / 100)}.` }
         }],
         ['beeps', (r) => {
           const has = r.pick([10, 20, 40]), hit = r.pick([80, 90, 100]), no = 1000 - has, wrong = r.pick([49, 98, 196]), caught = has * hit / 100

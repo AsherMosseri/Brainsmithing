@@ -5,7 +5,7 @@
 // SIFT, by Mike Caulfield (CC BY 4.0), as in units/d.ts.
 
 import { count, good, num, opt, skill, usd, type Unit } from '../../plain/kit.ts'
-import { whole } from '../slips.ts'
+import { untied, whole } from '../slips.ts'
 
 const CONTESTS = [
   ['A reading contest gives points for each book.', 'Which kind will fill the list of someone who only wants to win?', ['Picture books', 'Comic books', 'Short novels']],
@@ -71,7 +71,7 @@ A team wants its app to have fewer bugs.
 - A prize for each bug you fix ~ Then it pays to have plenty of bugs to fix.
 - A prize for each bug you report ~ Then one bug becomes five reports.
 - A prize for the most lines written ~ More lines are more places for bugs.
-= A prize when users hit fewer of them, two months later
+= A prize if users hit fewer bugs
 > It pays for the thing itself, as the users feel it. It’s slower and harder to count, and it’s worth it.
 @all second-number own
 A shop counts how many boxes each packer fills in an hour.
@@ -92,7 +92,7 @@ A shop counts how many boxes each packer fills in an hour.
 @choose who-harmed own
 A new rule: each student who borrows a book gets a star. Now books go out and come back the same afternoon.
 ? What’s the smallest fix?
-= Give the star for telling someone about it
+= Give the star for talking about a book
 - Stop lending books for a month or two ~ That fixes the stars and ruins the library.
 - Give two stars for each book ~ Now it pays twice as well to do the same thing.
 - Tell everyone to be honest about it ~ It’s kind, and the star still pays for the trip to the desk.
@@ -114,7 +114,7 @@ You’ve thought of a rule with a reward in it.
 > Change the rule, and the same people will do something else.`,
   }),
   skill({
-    id: 'logic.feed', title: 'What a feed is for', facts: 'feed-study false-news own',
+    id: 'logic.feed', title: 'What a feed is for', facts: 'feed-study false-news controls own',
     idea: 'A feed guesses what you’ll stop for, and shows you more of it. It isn’t trying to show what’s common, or true. What stops people is often odd, or makes them angry. So a feed is a fair picture of what gets taps, and a poor picture of the world. To know how things are, go and look.',
     hint: 'Is it here because it’s common, or because people stop for it?',
     example: `| 1,000 posts about the new bus | Taps
@@ -126,7 +126,7 @@ You’ve thought of a rule with a reward in it.
     make: {
       number: [
         ['taps', (r) => {
-          const angry = r.pick([5, 10, 20]), calm = 100 - angry, a = r.int(10, 40) * 10, c = r.int(1, 4) * 5, p = whole(angry * a, angry * a + calm * c)
+          const angry = r.pick([5, 10, 20]), calm = 100 - angry, [a, c] = untied(() => [r.int(10, 40) * 10, r.int(1, 4) * 5] as const, ([x, y]) => [angry * x, angry * x + calm * y]), p = whole(angry * a, angry * a + calm * c)
           return {
             scene: { rows: [['Out of 100 posts', 'Taps on each'], [`${angry} are angry`, String(a)], [`${calm} are calm`, String(c)]] }, ask: 'What percent of all the taps go to the angry ones, to the nearest percent?', num: count(p, '%'),
             slips: [[angry, 'That’s their share of the posts. Count the taps.'], [whole(a, a + c), `There are ${angry} of one and ${calm} of the other. Count all the taps for each.`]],
@@ -165,10 +165,10 @@ Researchers compared the ten posts a big site’s feed chose for each person wit
 @predict false-fast false-news
 Researchers looked at how news stories, some true and some false, were passed on at one site. They followed about 126,000 chains of sharing, over more than ten years.
 ? How did the false ones do?
-= They were about 70% more likely to be passed on
-- They were passed on less often ~ You’d hope so. It went the other way.
+= They were passed on more often
+- They were passed on less often than true ones ~ You’d hope so. It went the other way.
 - They were passed on about as often ~ There was a clear gap.
-< False ones went further and faster.
+< They were about 70% more likely to be passed on, and they went further and faster.
 > They seemed newer and more surprising. That’s easy to manage when it doesn’t have to be true.
 @sure bots false-news
 ? In a study of ten years of sharing, false stories spread faster than true ones, and bots were the main reason.
@@ -186,7 +186,7 @@ Your feed is full of people quitting their jobs to travel.
 ? Which of these help to decide what you see next?
 = How long you looked at the last one
 = What people a bit like you stopped for
-- Whether the last one was true ~ It has no way to know, and it isn’t asked to.
+- Whether the last one was true ~ Mostly it can’t tell. It’s built to guess what you’ll stop for.
 = What you opened yesterday
 - Whether you felt better afterward ~ It sees your thumb. It can’t see that.
 > You vote with your time, even while you’re grumbling at the screen.
@@ -196,23 +196,23 @@ You want to know what people in your town think of the new library.
 - Read the top posts about it ~ Those are the ones that got taps.
 = Look for a survey of people picked by chance
 - Count the hearts on the library’s own page ~ Those are people who follow the library.
-- Wait for it to come up in your feed ~ If it comes up, it’ll be because someone’s cross.
+- Wait for it to come up in your feed ~ If it comes up, it’ll be because someone’s mad.
 > A feed brings you things. For a fair picture you have to go and get it.
-@all take-back own
+@all take-back controls own
 You’d like your feed to show you less of something.
 ? Which of these are likely to help?
 = Scroll past it fast
-= Use its “not interested” button
+= Tell it not to show an account that posts it
 - Write an angry reply under it ~ That’s a stop, a tap and a minute. It counts as “more, please”.
 = Follow a few things you do want
-> It goes by what you do. What you think while you’re doing it doesn’t count.
+> It goes by what you do. Do more than one: on YouTube in 2022, blocking a channel like that stopped fewer than half of the unwanted videos, and “not interested” only about 1 in 9.
 @wrong who-pays own
 An app is free. It makes its money from ads.
 ? Which of these does it have the least reason to show you?
 - A post you’ll argue with ~ An argument’s good for ten minutes, and some ads.
-- A video that ends with “part 2” ~ You’ll stay for part 2.
+- A video that stops right before the best part ~ You’ll stay to find out.
 - A surprise ~ Surprises stop thumbs.
-= A line that says you’ve seen all the new ones
+= A line that says you’re all caught up
 > More time is more ads. So when an app does tell you that you’re done, it’s giving something up.`,
   }),
   skill({
@@ -275,14 +275,14 @@ A chatbot gives you a date for a battle.
 @wrong tone-tells own
 ? Which is a good reason to trust an answer from a chatbot?
 - “It didn’t say ‘maybe’.” ~ It’s just as smooth when it’s wrong.
-- “It was long and well written.” ~ That’s the part it does best, right or wrong.
-= “I opened the page it named, and the page says so.”
+- “It was long, clear and very well written.” ~ That’s the part it does best, right or wrong.
+= “I read the page it named. It’s there.”
 - “It answered at once.” ~ Fast is how it works. Fast isn’t a check.
 > Then you aren’t trusting the chatbot at all. You’re trusting the page, and you’ve read it.
 @wrong summary-miss own
 You ask a chatbot to sum up a long article. The summary says: “The trial was a success.”
 ? Which would show you if that’s so?
-= Reading the part of the article with the results
+= Reading the part with the results
 - Asking for a shorter summary ~ It’ll leave out more, not less.
 - Asking for a longer one ~ More words from the same place.
 - Checking the summary for spelling mistakes ~ A wrong summary can be spelled perfectly.
@@ -332,17 +332,17 @@ You have time to check three things in a chatbot’s answer.
 > The flood’s real. It just isn’t ours, and it isn’t this morning.
 > Either clue would do. The trees took five seconds.`,
     items: `
-@wrong summer-photo own
-| Post | “Snow in our town today!!”
-| Date | August 3
-| In the picture | A street, and a clock on a bank that says 9:10
+@wrong snow-post own
+| Post | “Snow in our town at nine this morning!!”
+| Date | January 12
+| In the picture | A snowy street, and a bank
 | The sun | High up, with very short shadows
 ? Which of these gives it away?
 - There’s a street in it ~ Every town has some.
-- The bank has a clock ~ Plenty of banks do.
-= It’s 9:10, and the shadows are short
+- There’s a bank in it ~ Plenty of towns have one.
+= The shadows are short
 - The post has two exclamation points ~ People do that when it’s true, too.
-> At ten past nine in the morning, the sun’s still low and shadows are long. So something in the picture isn’t what it’s said to be.
+> At nine on a winter morning the sun’s low and shadows are long. So it wasn’t taken when the post says.
 @wrong plates own
 | Post | “Crash on Highway 12 near us, right now”
 | In the picture | Cars on the left side of the road
@@ -394,16 +394,16 @@ You’re trying to find out where a photo was taken.
 ? What in the picture can help?
 = A shop sign
 = The shape of the hills behind the town
-= Whether the weather fits that day’s forecast
+= The weather, if you know which day it was
 - How many people liked it ~ That isn’t in the picture, and it doesn’t say where.
 > Signs, skylines, plants, weather, which side the cars drive on. Any one of them can say “not here”.
 @wrong cut-out own
 A photo shows a mayor alone in a huge empty hall. Caption: “Nobody came.”
 ? Which would change what it means the most?
 - A sharper copy of the same photo ~ You’d see the same empty chairs, better.
-= The full photo, with a clock that says it’s an hour before the start
+= The hall an hour later, full
 - The name of the camera ~ Any camera can take it.
-- A copy in black and white ~ It would look sadder, and show the same.
+- The same photo in black and white ~ It would look sadder, and show the same.
 > Ask what’s just outside the edge, and what happened just before and after.
 @wrong shot own
 Someone sends you a screenshot of a message that a shop is said to have posted.
@@ -429,14 +429,14 @@ One photo, four captions.
 + “Terrible flood in our town today!”
 > First the name goes, then the place and the date. The last copy makes up new ones, and by then nobody can tell.
 @wrong same-pic own
-| Post A | “Our park after the picnic. Shame on the visitors!”
-| Post B | “Our park after the concert. Shame on the fans!”
+| Post A | “Oak Park after the picnic. Shame on the visitors!”
+| Post B | “River Park after the concert. Shame on the fans!”
 | Both | The same photo of a lawn covered in trash
 ? What do you know for sure?
-- The visitors left the trash ~ That’s what post A says. Post B says something else.
-- The fans left it ~ That’s what post B says. Post A says something else.
+- The visitors at the picnic left the trash ~ That’s what post A says. Post B says something else.
+- The fans at the concert left the trash ~ That’s what post B says. Post A says something else.
 = At least one of the captions is wrong
 - The photo is a fake ~ It may be a real lawn, on a real bad day.
-> One picture can’t be after both. It may well be from neither. Look for the oldest copy.`,
+> One lawn can’t be in two parks. It may well be in neither. Look for the oldest copy.`,
   }),
 ] }

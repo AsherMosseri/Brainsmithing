@@ -35,9 +35,9 @@ A homework app says: “Students who used us for a month did better on their nex
 @wrong trail own
 A hiker writes about a trail.
 ? Which line is an opinion dressed up as a fact?
-= “It’s a fact that this is the best trail in the state.”
+= “It’s a fact that it’s the best trail.”
 - “The trail is 6 miles long.” ~ You could measure that.
-- “I counted 14 people on it.” ~ That’s something seen.
+- “I counted 14 people on it before noon.” ~ That’s something seen.
 - “The sign at the top is missing.” ~ Anyone could go and look.
 > Saying “it’s a fact” doesn’t make it one. Ask how you’d check it.
 @wrong robot own
@@ -164,7 +164,7 @@ You think studying with music on helps, and plan a test.
 > Dropping the nights that disagree makes sure you find what you hoped for.
 @wrong ghost own
 ? Which reply shows that nothing could change this person’s mind?
-- “If the noise is there with the heating off, I’ll stop blaming the pipes.” ~ That’s a test they could fail.
+- “If the noise is there with the heat off, I’ll stop blaming the pipes.” ~ That’s a test they could fail.
 - “I’d believe it if two of us heard it at once.” ~ That’s something you could check.
 - “I think it’s a ghost, but I’d like to see the recording.” ~ Still looking.
 = “The recording is empty? It knows when we’re recording.”
@@ -281,21 +281,21 @@ You turn out to be wrong about something you said in front of friends.
 ? Which line, if it were false, would break this argument?
 - Teenagers like sleep ~ Whether they like it isn’t the point.
 = They wouldn’t just go to bed later
-- Some schools start at 9 ~ It might be true or not. The argument stands without it.
+- Some schools already start at 9 or later ~ It might be true or not. The argument stands without it.
 - Teachers would be happy ~ That’s another question.
 > If bedtime slides by the same hour, nobody sleeps more. So that’s the line to check.
 @wrong coach own
 A coach says: “We won every game when it was hot, so heat helps us.”
 ? Which unsaid line matters most?
-- The team likes warm weather ~ It could be so. It isn’t what the argument needs.
+- The team likes playing in warm weather ~ It could be so. It isn’t what the argument needs.
 - It’s often hot here ~ That doesn’t help the argument or hurt it.
-= The teams we played in the heat weren’t just easier ones
+= The hot games weren’t the easy ones
 - Heat makes the ball bounce more ~ That would be a reason why, and nobody claimed one.
 > Two hot games against weak teams would look just like this.
 @wrong sale own
 “This one’s 40% off, so it’s the best deal.”
 ? Which line is it leaning on?
-= The price before was a fair one
+= The old price was fair
 - The sale ends tonight ~ That hurries you. It doesn’t change the price.
 - Lots of people want one ~ That doesn’t make it cheaper.
 - You need two of them ~ It’s about one.
@@ -306,7 +306,7 @@ A coach says: “We won every game when it was hot, so heat helps us.”
 - The team has practiced more than ten times ~ Ten is all the argument uses.
 - The judges will be watching the line ~ They’ll see if it stops. They don’t change it.
 - The other teams’ robots have sensors ~ It’s about this robot.
-= The light in the gym is like the light in the lab
+= The light in the gym is like the lab’s
 > Sensors that look for a line can be fooled by brighter lights. That’s the thing that will be different.
 @order find own
 You want to find what an argument isn’t saying.

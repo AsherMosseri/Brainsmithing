@@ -15,7 +15,7 @@ const JOBS = [
 function plan(r: { int: (a: number, b: number) => number; pick: <T>(x: readonly T[]) => T; bool: (p?: number) => boolean }) {
   const [title, long, two, one] = r.pick(JOBS), main = r.bool(0.65), a = [r.int(2, 5), r.int(2, 5), r.int(1, 3)], sumA = a[0] + a[1] + a[2]
   // The chain of two is either shorter by 2 days or more, or longer by 2 or more.
-  const total = main ? r.int(3, Math.max(3, sumA - 2)) : sumA + r.int(2, 4), first = r.int(1, total - 1), b = [first, total - first], c = r.int(1, 3)
+  const total = main ? r.int(3, Math.max(3, sumA - 2)) : sumA + r.int(2, 4), first = r.int(Math.ceil(total / 3), Math.floor(total * 2 / 3)), b = [first, total - first], c = r.int(1, 3)
   const rows = [['Job', 'Days', 'Waits for'], [long[0], String(a[0]), 'Nothing'], [long[1], String(a[1]), long[0]], [long[2], String(a[2]), long[1]], [two[0], String(b[0]), 'Nothing'], [two[1], String(b[1]), two[0]], [one, String(c), 'Nothing']]
   const end = Math.max(sumA, total), chain = main ? long : two, days = main ? a : b
   return { title, rows, end, chain, days, off: [...(main ? two : long), one], all: sumA + total + c, big: Math.max(...a, ...b) }
@@ -57,7 +57,7 @@ export const ROUGH: Unit = { title: 'Rough numbers and plans', skills: [
           return {
             scene: { text: [`A town has ${num(people)} people, and on a normal day about 1 in ${one} ${does}. Someone says: “That’s ${num(claim)} ${thing} a day.”`] }, ask: 'What do you make of that number?',
             options: all.map((t, i) => (i === right ? good(t) : opt(t, [`Work it out: ${num(people)} ÷ ${one}. The claim isn’t near it.`, `Work it out: ${num(people)} ÷ ${one}. Is the claim many times bigger?`, `Work it out: ${num(people)} ÷ ${one}. Is the claim many times smaller?`][i]))),
-            then: `${num(people)} ÷ ${one} is ${num(real)}.`, why: k ? `The claim’s about ${num(k > 0 ? claim / real : real / claim)} times too ${k > 0 ? 'big' : 'small'}. No rough guess is that far out, so something’s wrong with it.` : 'A rough guess can’t tell those two apart, and it doesn’t need to. The size is right.',
+            then: `${num(people)} ÷ ${one} is ${num(real)}.`, why: k ? `The claim’s about ${num(k > 0 ? claim / real : real / claim)} times too ${k > 0 ? 'big' : 'small'}. Being off by double is fine. Being off by ${num(k > 0 ? claim / real : real / claim)} times isn’t.` : 'A rough guess can’t tell those two apart, and it doesn’t need to. The size is right.',
           }
         }],
       ],
@@ -103,11 +103,11 @@ Your rough answer is 400. The real number turns out to be 650.
 - “Reading’s popular, so why not?” ~ Popular enough for 500 books each?
 = “That’s 500 each. Did they mean 300,000?”
 - “I’d need to visit the library to say anything.” ~ You can say a lot from your chair.
-> 300,000 would be 5 books each. That’s a number you can believe. A slip of a few zeros is the most common kind.
+> 300,000 would be 5 books each. That’s a number you can believe. It’s easy to slip a couple of zeros.
 @choose both-ends own
 How long would it take to walk across your state? You really don’t know.
 ? What’s a good way to start?
-= Name one that’s too small and one that’s too big
+= Name one too small and one too big
 - Say “I have no idea” and leave it at that ~ You know it isn’t an hour, and it isn’t ten years. That’s already something.
 - Guess one exact number, like 211 hours ~ It sounds good. Nobody could say where it came from, or how far off it may be.
 - Ask three friends and use the middle answer ~ They’re guessing too. Give them something to go on.
@@ -297,8 +297,8 @@ The posters are two days behind, and the show can’t happen without them. A fri
   }),
   skill({
     id: 'logic.look-back', title: 'It’s gone wrong. Why?', facts: 'premortem own',
-    idea: 'Before you start, jump ahead. Say that the plan has failed. Now write down why. It’s easier to explain a failure than to imagine one, so more will come to you. Then choose the two likeliest reasons and do something about those today. Two, not twenty. After that, the list has done its job, and you start.',
-    hint: 'It has failed. What happened? Fix the likeliest one or two, and start.',
+    idea: 'Before you start, jump ahead. Say that the plan has failed. Now write down why. More reasons come for a sure thing than for a maybe. Then choose two, by how likely each is and how much it would hurt. Do something about those today. Two, not twenty. After that, the list has done its job, and you start.',
+    hint: 'It has failed. What happened? Fix the one or two that matter most, and start.',
     example: `| The plan | A bake sale, Saturday at noon
 | Now it’s Sunday, and it flopped | It rained. Nobody had change for a $20. All five of us made brownies.
 | Fix today | Ask for the covered walkway. Get $40 in small bills.
@@ -309,35 +309,40 @@ The posters are two days behind, and the show can’t happen without them. A fri
       predict: [
         ['costly', (r) => {
           const [plan, a, b, c, fa, fb, fc] = r.pick([
-            ['A yard sale', 'It rains', 'You run out of change', 'The sign has the wrong day', 'Borrow a tent', 'Get small bills', 'Read the sign twice'],
-            ['A car wash', 'The hose leaks', 'Nobody sees you', 'You run out of soap', 'Test the hose', 'Put up a sign', 'Buy more soap'],
+            ['A yard sale', 'It rains', 'The street’s closed that day', 'The sign has the wrong day', 'Borrow a tent', 'Ask the city about the street', 'Read the sign twice'],
+            ['A car wash', 'The hose splits', 'Nobody sees you', 'The lot’s taken that day', 'Bring a second hose', 'Put up a sign', 'Call about the lot'],
             ['A school concert', 'The sound fails', 'The tickets don’t sell', 'Someone’s sick', 'Bring a spare cable', 'Start selling early', 'Have a second singer'],
-          ] as const), k = r.shuffle([0, 1, 2]), sizes = r.bool(0.6) ? [[r.int(4, 6) * 10, r.int(12, 16) * 10], [r.int(1, 2) * 10, r.int(17, 20) * 10], [r.int(7, 8) * 10, r.int(2, 4) * 10]] : [[r.int(3, 4) * 10, r.int(6, 9) * 10], [r.int(1, 2) * 10, r.int(6, 8) * 100], [r.int(7, 8) * 10, r.int(2, 4) * 10]], v = k.map((i) => sizes[i]), worth = v.map(([p, d]) => p * d / 100), best = worth.indexOf(Math.max(...worth)), names = [a, b, c], fixes = [fa, fb, fc]
+          ] as const), k = r.shuffle([0, 1, 2]), sizes = r.pick([
+            // The one in the middle on both comes out on top, or the rare one that ends the day, or the likeliest.
+            () => [[r.int(4, 6) * 10, r.int(12, 16) * 10], [r.int(1, 2) * 10, r.int(17, 20) * 10], [r.int(7, 8) * 10, r.int(2, 4) * 10]],
+            () => [[r.int(3, 4) * 10, r.int(3, 5) * 10], [r.int(1, 2) * 10, r.int(25, 30) * 10], [r.int(7, 8) * 10, r.int(1, 2) * 10]],
+            () => [[r.int(4, 5) * 10, r.int(3, 5) * 10], [r.int(1, 2) * 10, r.int(17, 20) * 10], [r.int(7, 8) * 10, r.int(9, 12) * 10]],
+          ])(), v = k.map((i) => sizes[i]), worth = v.map(([p, d]) => p * d / 100), best = worth.indexOf(Math.max(...worth)), names = [a, b, c], fixes = [fa, fb, fc]
           return {
             scene: { rows: [[plan, 'Happens', 'Would cost'], ...names.map((n, i) => [n, `${v[i][0]} times in 100`, usd(v[i][1])])], text: ['There’s time for one fix. All three take about as long.'] }, ask: 'Which fix is worth the most?',
-            options: fixes.map((f, i) => (i === best ? good(f) : opt(f, v[i][0] < 30 ? 'It would cost a lot, and it hardly ever happens.' : v[i][1] < 50 ? 'It happens often, and it costs little when it does.' : 'It’s in the middle on both. Multiply, and one of the others comes out higher.'))),
+            options: fixes.map((f, i) => (i === best ? good(f) : opt(f, v[i][0] < 30 ? 'It would cost a lot, but it doesn’t happen often enough. Multiply.' : v[i][0] > 60 ? 'It happens often, but it doesn’t cost enough when it does. Multiply.' : 'Multiply how often by how much. Another one comes out higher.'))),
             then: `Over 100 tries, that one costs ${usd(worth[best] * 100)}. The others cost ${worth.filter((_, i) => i !== best).map((x) => usd(x * 100)).join(' and ')}.`, look: 'Multiply how often by how much.', why: 'How bad and how often are two questions. It’s the two together that you’d pay for.',
           }
         }],
       ],
     },
     items: `
-@predict thirty premortem
-In a study, some people were asked why something might happen. Others were told to picture that it already had, and to say why.
-? What did picturing it as done change?
-= They came up with 30% more reasons
+@predict asked-why premortem
+In a study from 1989, some people were asked why something might happen. Others were told that it had happened, or was sure to, and to say why.
+? What did being told it was certain change?
+= They came up with more reasons
 - They came up with fewer reasons ~ You might think that it closes the mind. It opened it.
-- They came up with three times as many ~ It helps, and not by that much.
-< It was about 30%. The study counted reasons. It didn’t check how good they were.
-> So it’s a cheap way to a longer list. You still have to choose from it.
+- They came up with about as many ~ There was a clear gap, and a second try found it again.
+< More reasons, both times. It made little difference if it was in the past or still to come.
+> So say “it failed”, not “it might fail”. It’s a cheap way to a longer list, and you still have to choose from it.
 @wrong too-long own
 The list of reasons is done. It has 14 lines.
 ? Which next step wastes the most time?
-- Mark the two likeliest ~ That’s the step that comes next.
+- Mark the two that matter most ~ That’s the step that comes next.
 - Do one thing about each of those two ~ That’s what the list is for.
 - Start, and keep the list in a drawer ~ Fine. It has done its work.
 = Go on until nothing could go wrong
-> Something always could. Two fixes catch most of it, and starting teaches you the rest.
+> Something always could. Two fixes are plenty to begin with, and starting teaches you the rest.
 @all useful-reasons own
 A club trip to a cave is over, and it was a mess. That’s the game. Why was it a mess?
 ? Which reasons can you use?
@@ -353,7 +358,7 @@ Your list for a talk: “I ran out of time. The screen didn’t work. A bear cam
 - All three, to be safe ~ What would you do about the bear?
 - The bear, since it’s the worst ~ It’s the worst, and it isn’t coming.
 - Neither the screen nor the time, since it’s a game ~ The screen is real, and a paper copy takes a minute.
-> Likely, and cheap to fix. That’s the whole test.
+> Both could really happen, both would hurt, and both are cheap to fix.
 @order run-it own
 A team is about to start a project.
 ? Put these in order.
@@ -376,7 +381,7 @@ Before a big plan starts, the leader asks, “Any worries?” Nobody speaks.
 ? Which would get the most out of the group?
 - “Come on, one of you has something.” ~ Now the one who speaks looks like the gloomy one.
 - “Good, then that’s settled.” ~ Quiet isn’t the same as agreeing.
-= “It’s a year from now, and it failed. Write down why.”
+= “Say it failed. Write down why.”
 - “Tell me later if you think of any.” ~ Few people will. They’ll think it’s too late, or too small.
 > Now finding a problem is the job, so nobody has to be brave to name one.
 @all when-worth own
@@ -384,7 +389,7 @@ Before a big plan starts, the leader asks, “Any worries?” Nobody speaks.
 = Before a trip for thirty people
 = Before you spend most of the club’s money
 - Before choosing a sandwich ~ If it’s bad, you’ve lost one sandwich.
-- After you’ve already begun fixing the two likeliest things ~ You’ve done it once. Now go.
+- After you’ve already begun on your two fixes ~ You’ve done it once. Now go.
 > Save it for things that are big, or that you can’t take back. For the rest, just start.`,
   }),
 ] }

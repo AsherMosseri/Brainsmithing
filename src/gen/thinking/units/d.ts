@@ -162,7 +162,7 @@ Sometimes there really are two choices.
 = The light is on or it isn’t
 - You’re with us or against us ~ You can be neither, or agree with half.
 = The number of chairs is odd or even
-- Dinner’s pizza or nothing ~ There’s bread in the cupboard.
+- Dinner’s pizza or nothing ~ There’s bread in the cabinet.
 > Two choices is fine when one is just “not” the other.
 @all strong-slide own
 ? Which of these slides has steps that hold?
@@ -238,7 +238,7 @@ Ana says, “I’d like a quiet hour in the library after lunch.”
 ? Which reply answers something Ana didn’t say?
 - “Which hour?” ~ It’s about the idea.
 - “Who’d keep it quiet?” ~ It’s a real worry about the idea.
-= “We can’t have students sitting in silence all day.”
+= “Silence all day is too much.”
 - “Some people work better with noise.” ~ That’s a reason against it.
 > An hour became all day. That’s how a straw man gets built.
 @wrong circle-one fallacies
@@ -288,9 +288,9 @@ A store is asked why the refund is late.
 = “It’s for the map on the second screen.”
 > An answer says what the location is for, or that it isn’t needed.
 @order straw-order own
-“We should read one less book this term.” Watch it change.
+“We should read one fewer book this month.” Watch it change.
 ? Put these in order, from what was said to the flimsiest copy.
-+ You’d like one less book this term
++ You’d like one fewer book this month
 + You’d like fewer books
 + You don’t like books
 + You want to close the library
@@ -365,7 +365,7 @@ You land on a site you’ve never heard of.
 = It makes you furious
 = You want it to be true
 = You’re about to send it to someone
-- It’s a bus timetable ~ Unless it’s an old one! It isn’t trying to work on you.
+- It’s a bus schedule ~ Unless it’s an old one! It isn’t trying to work on you.
 > Strong feelings aren’t a sign that it’s false. They’re a sign that you’re about to skip the check.
 @wrong about-page own
 | Site | “Clear Water Facts” (made up)

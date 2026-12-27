@@ -8,7 +8,7 @@ import { apart } from '../slips.ts'
 export const DECIDING: Unit = { title: 'Deciding', skills: [
   skill({
     id: 'logic.sunk', title: 'What’s spent is spent', facts: 'biases own',
-    idea: 'You’re an hour into a film you don’t like. “I’ve watched this much, so I’ll finish it.” But that hour’s gone whether you stay or leave. The only thing you still have is the next hour. Money, time and work that you can’t get back are called sunk costs, and they shouldn’t get a vote. Ask this instead: if I were starting now, with things as they are, what would I do?',
+    idea: 'You’re an hour into a movie you don’t like. “I’ve watched this much, so I’ll finish it.” But that hour’s gone whether you stay or leave. The only thing you still have is the next hour. Money, time and work that you can’t get back are called sunk costs, and they shouldn’t get a vote. Ask this instead: if I were starting now, with things as they are, what would I do?',
     hint: 'Cross out what’s gone either way. Compare what’s left.',
     example: `| | Finish the old bike | Buy a used one
 | Already spent | $90 | $90
@@ -35,7 +35,7 @@ export const DECIDING: Unit = { title: 'Deciding', skills: [
     },
     items: `
 @wrong movie own
-You paid $12 for a film. It’s terrible, and there’s an hour to go.
+You paid $12 for a movie. It’s terrible, and there’s an hour to go.
 ? Which reason to stay is no reason?
 - “My friend loves it, and I want to be here.” ~ That’s about the next hour. Fair.
 = “I paid $12.”
@@ -68,7 +68,7 @@ You’re deciding whether to go on with a robot arm that keeps breaking.
 @choose question own
 You can’t decide whether to drop a club you joined in the fall.
 ? Which question helps most?
-= “If I weren’t in it, would I join it today?”
+= “Would I join it today?”
 - “How many meetings have I been to?” ~ That’s behind you.
 - “What did the shirt cost?” ~ You own the shirt either way.
 - “What will people say about me?” ~ It may matter a little. It’s not much to choose a club by.
@@ -145,9 +145,9 @@ A friend says, “It’ll take an hour, right?” You were about to say three.
 @choose first own
 You’re selling your old bike.
 ? Why might it help to name a price first?
-= Their offer will start from your number
+= Their offer will start from yours
 - It shows that you’re in a hurry ~ It doesn’t show that, and it wouldn’t help you.
-- The first price is the legal one ~ There’s no such rule.
+- The first price named is the legal one ~ There’s no such rule.
 - They’ll have to say yes ~ They can say no to any price.
 > It works on them just as it works on you. So name a price you could explain.
 @order before own
@@ -279,11 +279,11 @@ A decision has you stuck.
 > For things you can undo, trying is the cheapest way to find out.
 @wrong slow own
 ? Which of these gets too much time?
-= Forty minutes choosing a film
+= Forty minutes choosing a movie
 - A week thinking over a two-year phone contract ~ It’s hard to get out of. A week’s fine.
 - A night’s sleep before an angry email ~ You can’t unsend it.
 - Two visits before renting a room ~ You’ll live there for a year.
-> If the film’s bad, you can turn it off. The others hold on to you.
+> If the movie’s bad, you can turn it off. The others hold on to you.
 @wrong free-app own
 A game is free and you play it two hours a day.
 ? Which line about its cost is wrong?

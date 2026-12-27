@@ -54,6 +54,28 @@ describe('what’s said about an answer', () => {
   })
 })
 
+describe('the right choice', () => {
+  // With three or four to choose from, it's the longest about one time in four by chance. Made ones count as one question each, as often as it happens.
+  const sizes = (parts: typeof PART_ONE) => {
+    const bank = bankOf(parts)
+    return bank.skills.flatMap((s) => (['choose', 'predict', 'wrong'] as const).flatMap((k) => (s.bank[k] ?? []).map(([name], i, all) => {
+      const gaps = Array.from({ length: name in s.cites ? 1 : 60 }, (_, n) => { const p = bank.problem(s.id, k, i + n * all.length), of = (right: boolean) => p.options.filter((o) => o.right === right).map((o) => o.text.length); return of(true)[0] - Math.max(...of(false)) })
+      return { where: `${s.id}/${name}`, written: name in s.cites, longest: gaps.filter((g) => g > 0).length / gaps.length, gap: Math.max(...gaps) }
+    })))
+  }
+  it.each([['one', PART_ONE], ['two', PART_TWO]] as const)('is the longest a third of the time at most in part %s, and never by more than a word', (_, parts) => {
+    const all = sizes(parts); expect(all.length).toBeGreaterThan(100)
+    expect(all.reduce((n, x) => n + x.longest, 0) / all.length).toBeLessThanOrEqual(1 / 3)
+    expect(all.filter((x) => x.written && x.gap > 8).map((x) => `${x.where}: ${x.gap} longer`)).toEqual([])
+  })
+})
+
+describe('its English', () => {
+  /** Words a reader here wouldn't use, that the shared check doesn't look for. "A short film" is fine. */
+  const ABROAD = /\b(?:timetables?|parcels?|cupboards?|keen|cross with|someone’s cross|shall (?:we|I)|the heating|a film (?:you|for)|the film’s|fortnight|queues?|car park|half (?:six|seven|eight)|(?:one|a few) less (?!than)[a-z]+)\b/i
+  it('is American', () => { expect([...new Set(some.flatMap((p) => [p.ask, p.why, p.then ?? '', p.look ?? '', ...(p.scene.text ?? []), ...(p.scene.rows ?? []).flat(), ...p.options.flatMap((o) => [o.text, o.why ?? '']), ...p.words]).concat(BOTH.skills.flatMap((s) => [s.idea, s.hint, ...s.example.notes])).flatMap((t) => (ABROAD.test(t) ? [t] : [])))]).toEqual([]) })
+})
+
 describe('a headline that picked its year', () => {
   const all = Array.from({ length: 300 }, (_, i) => THINKING.problem('logic.cherry', 'word', i))
   it('can have picked any of three', () => { expect(new Set(all.map((p) => p.words[0]))).toEqual(new Set(['2020', '2021', '2022'])) })

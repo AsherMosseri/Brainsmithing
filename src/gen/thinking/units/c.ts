@@ -77,7 +77,7 @@ Students who go to the help room have lower grades than students who don’t.
 = The help room is bringing grades down.
 > Firefighters turn up at fires, too. They didn’t start them.
 @wrong chance own
-Someone lined up 1,000 lists of numbers and found that cheese eaten and films made went up and down together for ten years.
+Someone lined up 1,000 lists of numbers and found that cheese eaten and movies made went up and down together for ten years.
 ? Which reply misses something?
 - With 1,000 lists, some will match by luck. ~ Right. There are nearly half a million pairs.
 = Ten years in a row can’t be luck.
@@ -90,7 +90,7 @@ On days when more people carry umbrellas, more cars have their lights on.
 - Rain is behind both. ~ That’s the simplest story.
 - On a dry day you’d see few of either. ~ Yes, and you could go and check.
 - The two really do go together. ~ They do. That part’s right.
-= If nobody carried one, the lights would go off.
+= No umbrellas would mean no lights.
 > Take away the umbrellas and it’s still raining.
 @choose third cause
 Ice cream sales and sunburns rise in the same weeks.
@@ -160,7 +160,7 @@ You want to test whether a new warm-up makes players faster.
 ? Which make for a fair comparison?
 = Toss a coin for who gets it
 = Time both groups on the same day
-- Give it to whoever asks for it ~ The keen ones may improve more anyway.
+- Give it to whoever asks for it ~ The eager ones may improve more anyway.
 - Give it to the slow ones ~ They’d probably improve anyway, after a bad start.
 > You want the groups to be alike in everything but the warm-up.
 @all toss compare

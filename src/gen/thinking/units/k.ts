@@ -30,9 +30,9 @@ Four arguments between friends.
 ? Which one could be settled by looking something up?
 - Which of two songs is sadder ~ People hear it differently, and no list will say.
 - If a trip should be fun or useful ~ That’s about what matters more to them.
-= If the last bus leaves before the film ends
+= What time the last bus leaves
 - If a cereal bar is “breakfast” ~ That’s about the word.
-> Do these first. It’s a pity to argue about something that’s printed on a sign.
+> Do these first. It’s a shame to argue about something that’s printed on a sign.
 @wrong word-one own
 ? Which of these is an argument about a word?
 - “It’s 5 miles.” “No, 7.” ~ That’s a fact. A map knows.
@@ -45,7 +45,7 @@ Four arguments between friends.
 - “The road’s closed.” “No, it’s open.” ~ One of them has the facts wrong.
 - “That isn’t a lake, it’s a pond.” ~ That’s about where one word stops and the next begins.
 - “The blue tent has more room.” “No, the green one does.” ~ Measure them.
-= “It costs more, and it’s quieter.” “I’d rather have the money.”
+= “It’s quiet, and it costs more.” “I’d rather save.”
 > No fact’s missing here. They could split the difference: quiet on some nights, cheap on others.
 @choose pool own
 Mia wants the pool open later at night. Theo says no. Mia thinks that few people come early. Theo thinks that nobody would come late. Both want it to be used more.
@@ -54,22 +54,22 @@ Mia wants the pool open later at night. Theo says no. Mia thinks that few people
 - Whether pools are a good thing ~ Neither of them doubts it.
 - Whether it should be used more ~ Both want that. It’s what they share.
 - Who knows more about swimming ~ That’s about them. The pool doesn’t care.
-> Open it late for two weeks and count. Then one of them can say, “All right, you had it.”
+> Open it late for two weeks and count. Then one of them can say, “OK, you were right.”
 @all find-it crux
 ? Which questions help to find the crux?
 = “What would make you change your mind?”
 = “If it cost half as much, would you say yes?”
 - “How can you think that?” ~ It sounds like a question. It’s a poke.
-- “Shall we just agree to disagree?” ~ You may, later. First find out about what.
+- “Can we just agree to disagree?” ~ You may, later. First find out about what.
 = “Which part of my reasons do you not buy?”
 > Take out one reason at a time, and see if the answer changes. The one that changes it is the one.
 @all if-not-crux crux
 Lee says the club should meet on Mondays, “because the room’s free”. You find out that it isn’t, and Lee still wants Mondays.
 ? What do you know now?
-= The room wasn’t Lee’s real reason
+= The room wasn’t Lee’s only reason
 = There’s another reason, worth asking for
 - Lee was lying ~ People often give the reason that’s easiest to say. They may not have noticed.
-- Mondays are a bad idea ~ The real reason may be a very good one.
+- Mondays are a bad idea ~ The other reason may be a very good one.
 > “What else do you like about Monday?” gets you further than winning the one about the room.
 @order dig-in own
 You and a friend keep going around in circles.
@@ -94,7 +94,7 @@ Two friends try to say what they disagree about.
 + “We don’t agree about how to get there.”
 + “We don’t agree about taking the bus.”
 + “We don’t agree on whether the bus runs on Sundays.”
-> The first could take all evening. The last takes one look at a timetable.
+> The first could take all evening. The last takes one look at a bus schedule.
 @choose trade own
 Two friends share a room for a week. One wants it dark and quiet at 10. The other wants to talk until midnight. Neither has a fact wrong.
 ? What’s the most useful thing to do?
@@ -163,17 +163,17 @@ Students in a photo class each chose one of their two best prints to keep. Some 
 ? A few days later, who liked their print better?
 = The ones for whom it was final
 - The ones who could swap ~ It sounds better to have a way out. It left them less happy with what they had.
-- Both the same ~ That’s what other students guessed, too.
+- Both groups liked theirs the same ~ That’s what other students guessed, too.
 < The ones who couldn’t swap had come to like theirs more.
-> With the door shut, they got on with liking it. So for small things, shut the door yourself.
+> Once it was settled, they went ahead and liked it. You could try that with something small.
 @predict which-class closed
 In a study like that one, people read about both ways: choose a poster and keep it, or choose one and be free to swap.
 ? Which did most people say they’d rather have?
 = The one where you can swap
-- The one where it’s final ~ That’s the one that made people happier. Few saw it coming.
+- The one where it’s final ~ That’s the one where people liked their pick more. Few saw it coming.
 - Nobody minded which ~ About two in three leaned the same way.
 < About 66% wanted to be able to swap.
-> People ask for the open door, and enjoy the shut one more.
+> In these studies, people asked for the open door and enjoyed the shut one more.
 @wrong reopen own
 You bought a bike last week.
 ? Which is a reason to look at that choice again?
@@ -194,8 +194,8 @@ You’re writing a report. You said it’s done when it answers the question, na
 You want lunch, and you’re in a new town for one day. There are 60 places.
 ? What’s a good way to choose?
 - Read the reviews of all 60 ~ By then they’ve stopped serving lunch.
-- Find the best one and go there ~ Nobody knows which that is. You’d be reading all day.
-= Take the first one that’s open, cheap and smells right
+- Find the best one in town and go there ~ Nobody knows which that is. You’d be reading all day.
+= Take the first cheap one that’s open
 - Skip lunch, since you can’t be sure ~ You don’t need to be sure. You need a sandwich.
 > It isn’t giving up on a good lunch. It’s how you get one.
 @order close-it own
@@ -209,8 +209,8 @@ You have to choose something, and there are lots of them.
 @wrong too-low satisfice
 ? For which of these is “the first one that passes” a poor plan?
 - A pencil case ~ It holds pencils. Nearly any will do.
-- A film for tonight ~ If it’s dull, there’s another one tomorrow.
-= Which of two surgeons will fix your knee
+- A movie for tonight ~ If it’s dull, there’s another one tomorrow.
+= A knee surgeon
 - A place to eat ~ You’ll eat again in a few hours.
 > For a few big things that can’t be undone, it’s worth looking longer. Then you set a higher line, and you still stop when you reach it.
 @all why-stop satisfice
@@ -234,7 +234,7 @@ You have to choose something, and there are lots of them.
 > One question is a lot quicker to answer than “how do toilets work?”`,
     items: `
 @predict draw-bike bikes
-People who don’t ride were asked to draw the pedals, the chain and the frame on a sketch of a bicycle.
+People who never or hardly ever ride were asked to draw the pedals, the chain and the frame on a sketch of a bicycle.
 ? How many put the chain in a place where it couldn’t work?
 = Nearly half
 - Hardly any ~ Everybody has seen a bike. Seeing isn’t the same as noticing.
@@ -259,10 +259,10 @@ This surprise, “I thought I knew that”, is strong for some kinds of knowing 
 > It’s strongest for how and why. There you can have the outside of it and miss the inside.
 @wrong saw-it own
 Four things Ida says about the fire in the old mill.
-? Which one does Ida know at first hand?
+? Which one does Ida know firsthand?
 - “It started in the kitchen.” ~ Who told Ida that? Ida came later.
 - “They say that everyone got out.” ~ “They say” is a name for “I’ve heard”.
-= “When I came by at 8, the roof was gone.”
+= “At 8, I saw it had no roof.”
 - “I bet it was the wires.” ~ That’s a guess, and Ida says so.
 > All four may be true. But if someone asks, only one of them is Ida’s to swear to.
 @all sort-it own
@@ -286,7 +286,7 @@ You think you’ve understood how a rainbow comes about.
 - “I saw smoke over the shed.” ~ They saw it, and they stop there.
 - “The sign on the door says ‘closed’.” ~ That’s what the sign says. They don’t say it’s true.
 - “I think it was about 8.” ~ “I think” and “about” tell you how far to trust it.
-= “The dog next door did it, and everyone knows.”
+= “The dog did it, and everyone knows.”
 > Try “How do you know?” on each one. Only that one has nothing to say back.
 @wrong stuck-reply own
 You’re explaining how a fridge gets cold, and you get stuck at step 3.
@@ -294,8 +294,8 @@ You’re explaining how a fridge gets cold, and you get stuck at step 3.
 - “Step 3 is the one to look up.” ~ Yes. One question, not ten.
 = “So I don’t understand anything.”
 - “I’ve got the first two.” ~ You have, and they’re yours.
-- “I’ll ask someone who has fixed one.” ~ Good. They’ll know that step by hand.
-> You’re missing one step out of five. That’s all it says.
+- “I’ll ask someone who has fixed one.” ~ Good. They’ll know that step by heart.
+> You’re stuck at one step. That’s all it says.
 @order from-heard own
 You’ve heard that bees dance to tell each other where the flowers are. You’d like to really know it.
 ? Put these in order.
@@ -310,7 +310,7 @@ You’ve heard that bees dance to tell each other where the flowers are. You’d
 + Someone said something like that
 + A friend who went last week thinks so
 + The gym’s own page says so, with today’s date
-+ You’re standing at the door, and it’s locked
++ The page says so, and you’ve just found the door locked
 > Each one is a step nearer to the thing itself.
 @choose heard-twice own
 You’re sure that you know a fact. Then someone asks, “Where from?”, and nothing comes.

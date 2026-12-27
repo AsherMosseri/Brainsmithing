@@ -336,7 +336,7 @@ A report says: “Some of the phones in our test got hot.”
 - At least one got hot. ~ That’s just what “some” says.
 - The test had phones in it. ~ It says so.
 = Some of them stayed cool.
-- It doesn’t give a number. ~ It doesn’t, and that’s worth noticing.
+- “None of them got hot” is false. ~ It says so. Some did.
 > If every phone got hot, the sentence would still be true. Ask how many there were, and how many got hot.
 @wrong falls own
 ? Which claim can one dog prove false?

@@ -32,9 +32,11 @@ Most of it is written, not made: two short people talking, a poster, a post, a p
 - **An idea has 60 words at most.** A test counts them.
 - **What's next door stays there.** Math has truth tables, Bayes with symbols and Fermi estimates. Everyday skills has going by how long it took last time, and Business has the tricks of a checkout. Here it's the everyday case: what has to be so, which clue helps, whether a claim's size can be right.
 - **"Good enough, and stop" means stop.** Only a new fact opens a choice again. No question says that going over a decision once more, or doubting yourself, is wise. Finding a gap in what you know is one thing to look up, and changing your mind takes three words.
-- **Looking back from a failure ends after two fixes.** The list isn't for making a plan perfect.
-- **A study that's told as real is told as far as its page goes.** Picturing a failure brought about 30% more reasons, and nobody checked how good they were, so it says so. The cobras of Delhi aren't in here, since nobody has found a record of them. The rats of Hanoi are.
+- **Looking back from a failure ends after two fixes.** They're chosen by how likely a thing is times how much it would hurt, and any of the three kinds can come out on top. The list isn't for making a plan perfect.
+- **A study that's told as real is told as far as its page goes.** In one study, people told that an outcome was certain gave more reasons for it. The lesson says that with no number: the figure that's often passed on couldn't be checked at a second page. The cobras of Delhi aren't in here, since nobody has found a record of them. The rats of Hanoi are.
 - **Made questions don't always come out the same way.** In "which fix saves more", the small cut in the common thing wins most times, and not each time. The same goes for which hospital, which clue, and which chain of jobs.
+- **The right choice isn't often the longest one.** A test holds each part to a third of its one-right questions, and no written right choice is more than 8 characters longer than the longest wrong one.
+- **No answer lands on half a percent.** A share that would is dealt again, since 12 and 13 would both be fair.
 - **The checkers don't use the makers' sums.** They try every world that fits the words, count a hundred cases one by one, run the jobs a day at a time, or add up the odds of a coin for each number of heads.
 
 The two parts are checked one at a time (`thinking.test.ts`), since `checkBank` holds a subject to 24 skills and to a mix of kinds, and each part is as big as a subject.

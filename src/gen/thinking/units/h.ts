@@ -4,7 +4,7 @@
 // have their sources. Every other study in here is made up.
 
 import { count, good, num, opt, skill, type Unit } from '../../plain/kit.ts'
-import { roughly, whole } from '../slips.ts'
+import { roughly, untied, whole } from '../slips.ts'
 
 const PLACES = [
   ['Two cafés sell tea and coffee, and each customer is as likely to buy one as the other.', 'café', 'tea', 'days'],
@@ -54,8 +54,8 @@ export const STUDIES: Unit = { title: 'What a study can say', skills: [
 A big hospital has about 45 births a day, and a small one about 15. Both count the days when more than 60% of the babies are boys.
 ? When people were asked which one counts more such days, what did most say?
 = That they’d be the same
-- The big one ~ About 1 in 5 said so. It has more babies, and each day is closer to half.
-- The small one ~ That’s the right answer to the puzzle! Only about 1 in 5 gave it.
+- The one with 45 births a day ~ About 1 in 5 said so. It has more babies, and each day is closer to half.
+- The one with 15 births a day ~ That’s the right answer to the puzzle! Only about 1 in 5 gave it.
 < 56% said “about the same”. The small one counts more.
 > With 15 babies, a few extra boys are enough. The number per day is the one to look at, and it’s easy to read past.
 @predict schools schools
@@ -89,7 +89,7 @@ Four lists of the towns in one state.
 - Towns by miles of road ~ Big towns have more road.
 - Towns by how many bakeries they have ~ Big towns have more of nearly everything.
 = Towns by dogs per person
-> “Per person” divides by a small number in a small town. A few extra dogs send it to the top, and a few less to the bottom.
+> “Per person” divides by a small number in a small town. A few extra dogs send it to the top, and a few fewer send it to the bottom.
 @order surprise own
 Someone tosses a coin that’s supposed to be fair, and gets 60% heads each time.
 ? From the least surprising to the most, put these in order.
@@ -109,7 +109,7 @@ In the first week of the season, a player makes 5 shots out of 6.
   }),
   skill({
     id: 'logic.luck', title: 'Could luck do that?', facts: 'pvalue own',
-    idea: 'Someone names nine cards out of ten. Skill? First ask how often plain guessing would do as well. One time in 100, and it’s worth a second look. One time in three, and it’s worth nothing. Then count the tries. If 100 people are guessing, somebody’s one-in-a-hundred day is likely to turn up. That proves nothing about them.',
+    idea: 'Someone calls red or black on ten cards and gets nine. Skill? Ask how often plain guessing would do as well. One time in 100, and it’s worth a second look. One time in three, and it’s worth nothing. Then count the tries. If 100 people are guessing, somebody’s one-in-a-hundred day will likely turn up. That proves nothing about them.',
     hint: 'How often would guessing do as well? And how many people were guessing?',
     example: `| The claim | “I can tell the two colas apart.”
 | The test | 5 cups, and they get 4 right
@@ -157,7 +157,7 @@ A report says: “If the vitamin did nothing, a gap this big would turn up 3 tim
 @choose significant pvalue
 A report calls a result “statistically significant”.
 ? What does that tell you?
-= Luck alone would seldom give a result like it
+= Luck alone would seldom do that
 - It’s big enough to matter to you ~ A tiny difference can be “significant” if enough people were in the study.
 - It has been proved, once and for all ~ No single study does that.
 - Experts voted that it’s important ~ Nobody votes. It comes out of a calculation.
@@ -174,7 +174,7 @@ A company tests whether pen color changes test scores. It tries 20 colors. One o
 A test with 12 people finds no clear difference between two pillows.
 ? Which conclusion goes too far?
 - “This test couldn’t tell them apart.” ~ That’s exactly what happened.
-- “If there’s a difference, it isn’t huge.” ~ A huge one would have shown, even with 12.
+- “If there’s a difference, it’s probably not huge.” ~ A huge one would likely have shown, even with 12.
 - “A bigger test might find one.” ~ It might.
 = “So the two are equally good.”
 > “We didn’t find it” and “it isn’t there” are two different sentences. With 12 people, you’d miss a lot.
@@ -210,7 +210,7 @@ A friend says they can tell which of two cups has the expensive tea.
     make: {
       number: [
         ['pool', (r) => {
-          const n = r.pick([20, 25, 40, 50]), big = r.pick([200, 300, 400, 500]), all = n + big, high = r.pick([80, 90, 100]), x = Math.round(n * high / 100), want = r.int(48, 62), y = Math.round(all * want / 100) - x, low = whole(y, big), p = whole(x + y, all), plain = Math.round((x / n * 100 + y / big * 100) / 2)
+          const n = r.pick([20, 25, 40, 50]), big = r.pick([200, 300, 400, 500]), all = n + big, high = r.pick([80, 90, 100]), x = Math.round(n * high / 100), want = untied(() => r.int(48, 62), (w) => [Math.round(all * w / 100), all]), y = Math.round(all * want / 100) - x, low = whole(y, big), p = whole(x + y, all), plain = Math.round((x / n * 100 + y / big * 100) / 2)
           return {
             scene: { rows: [['Study', 'People', 'Got better'], ['A', String(n), String(x)], ['B', String(big), String(y)]] }, ask: 'Put the two together. What percent got better, to the nearest percent?', num: count(p, '%'),
             slips: [[plain, `That counts the ${n} people as much as the ${big}.`], [whole(x, n), 'That’s study A alone, the small one.']],
@@ -218,9 +218,9 @@ A friend says they can tell which of two cups has the expensive tea.
           }
         }],
         ['drawer', (r) => {
-          const all = r.pick([20, 25, 40, 50]), yes = r.int(3, Math.floor(all * 0.4)), shown = yes + r.int(1, 3), p = whole(yes, all)
+          const all = r.pick([20, 25, 40, 50]), yes = all === 40 ? 2 * r.int(2, 8) : r.int(3, Math.floor(all * 0.4)), shown = yes + r.int(1, 3), p = whole(yes, all)
           return {
-            scene: { text: [`${all} studies tested the same memory game. ${shown} were printed, and ${yes} of those say it works. The others found nothing, and were never printed.`] }, ask: `Of all ${all} studies, what percent say it works, to the nearest percent?`, num: count(p, '%'),
+            scene: { text: [`${all} studies tested the same memory game. ${shown} were printed, and ${yes} of those say it works. The others found nothing, and were never printed.`] }, ask: `Of all ${all} studies, what percent say it works?`, num: count(p, '%'),
             slips: [[whole(yes, shown), 'That’s out of the printed ones. It’s what a reader would think.'], [whole(shown, all), 'That’s the share that got printed.']],
             why: `${yes} of ${all} is ${roughly(yes, all)}. A reader sees ${yes} of ${shown}, ${roughly(yes, shown)}, and has no way to know about the rest.`,
           }
@@ -290,7 +290,7 @@ One study says that naps help memory. Another says they don’t.
     example: `| Ad | “Blue helmets cut bee stings by half!”
 | White helmets | 2 stings in 1,000 rides
 | Blue helmets | 1 sting in 1,000 rides
-> “By half” is true. So is “one sting less in 1,000 rides”.
+> “By half” is true. So is “one fewer sting in 1,000 rides”.
 > The ad picked the one that shouts.`,
     make: {
       number: [
@@ -328,7 +328,7 @@ One study says that naps help memory. Another says they don’t.
 With a new brake, bike crashes go from 4 in 1,000 trips to 3 in 1,000.
 ? Which of these say the same thing?
 = Crashes are down 25%
-= One crash less in every 1,000 trips
+= One fewer crash in every 1,000 trips
 = Trips with no crash go from 996 to 997 in 1,000
 - Crashes are down 75% ~ Three quarters of them are left. One quarter is gone.
 > Three true ways to put it, and they don’t feel the same at all. Ask for the one with the counts.
@@ -359,10 +359,10 @@ A headline and a starting number go together.
 @wrong switch own
 An ad for a tooth gadget says: “Cuts stains by 50%! Side effects in only 1 in 100.”
 ? Which reply spots the trick?
-- “50% is more than 1.” ~ They aren’t the same kind of number, so you can’t compare them yet.
+- “50% is a lot more than 1, so that’s good.” ~ They aren’t the same kind of number, so you can’t compare them yet.
 - “Is it hard to clean?” ~ Good to know, and it isn’t what’s odd about the ad.
 - “Half is a lot of stains.” ~ Half of how many, though?
-= “Why is one a percent, and the other a count?”
+= “Why a percent here and a count there?”
 > The good news gets the kind of number that sounds big. The bad news gets the kind that sounds small. Ask for both in the same kind.`,
   }),
   skill({
@@ -406,7 +406,7 @@ A shoe ad says: “Proven to make you faster.”
 - Runners said they felt lighter ~ Feeling light is nice. It isn’t a time.
 - The sole gave back more energy in a machine ~ Machines don’t get tired. Did anyone run?
 - Runners used less oxygen at a slow jog ~ That’s closer. It still isn’t a race.
-= Runners’ times over a mile, with two kinds of shoe
+= Runners’ times over a mile, in both shoes
 > The others measured a stand-in: something easier to get that might go along with speed.
 @all stand-ins own
 You want to know if a study app helps people learn.
@@ -471,7 +471,7 @@ You’re handed a study that a company is proud of.
 ? Put these in order.
 + Find what it set out to measure
 + Find the result for that very thing
-+ See what it was compared with
++ Check what that result was compared with
 + Then read the headline
 > Read the headline first, and you’ll find it everywhere in the text.`,
   }),

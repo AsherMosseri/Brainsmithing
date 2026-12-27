@@ -3,7 +3,7 @@
 // other case in here is made up.
 
 import { count, good, num, opt, skill, type Unit } from '../../plain/kit.ts'
-import { roughly, whole } from '../slips.ts'
+import { roughly, untied, whole } from '../slips.ts'
 
 /** A clue, seen this often in 100 with the thing and this often in 100 without it. */
 const CLUES = [
@@ -35,10 +35,10 @@ export const EXPLAIN: Unit = { title: 'Explaining it', skills: [
 @predict neptune neptune
 In the 1840s the planet Uranus was drifting off the path it should have had. One astronomer’s story: a planet nobody has seen is pulling on it. The math said where that planet must be.
 ? What did people find when they looked there?
-= A planet, on the first night, close to the spot
+= A planet, close to the spot
 - Nothing, for the next hundred years ~ That was a real risk. This story could have failed, and it didn’t.
 - A planet, on the other side of the sky ~ Then the math would have earned no credit at all.
-< Neptune was found in 1846, less than 1 degree from the spot.
+< Neptune was found in 1846, on the first night of looking, less than 1 degree from the spot.
 > The story didn’t only fit what had been seen. It said where to look.
 @predict vulcan neptune
 Mercury was off its path too, by a little. The same astronomer told the same kind of story: a hidden planet near the Sun. It even got a name, Vulcan.
@@ -70,24 +70,24 @@ The cookie jar is empty. A chair stands under the shelf. The lid’s back on the
 - “Then I was wrong about the pot.” ~ That lets the result count.
 - “Was the blue one in the shade?” ~ You can check that. It’s a real reason.
 - “Let’s try ten pots of each color.” ~ That’s a better test.
-= “They’d have been faster if you’d believed it.”
+= “You just didn’t believe in it.”
 > A patch you can check is fine. This one can’t ever be checked, and it would save any story.
 @choose parcel own
-A parcel is two days late.
+A package is two days late.
 ? Which story needs the least made up?
 = It’s held up somewhere on the way
 - The shop never sent it and lied about it ~ It could be. Now you need a shop that lies, and a reason.
 - A neighbor took it and is keeping quiet ~ You’d need a delivery, a neighbor, and a plan.
-- Someone else has the same name and got it ~ It happens. It needs a second person you’ve no sign of.
+- Someone else has the same name and got it ~ It happens. It needs a second person you have no sign of.
 > Start with the story that asks for the fewest extras. Then check it with the tracking number.
 @all tell-apart own
 A lamp keeps flickering. It’s either a loose bulb, or trouble in the whole house.
 ? What would help you tell which?
 = Whether the other lamps flicker too
-= Whether it stops when the bulb’s screwed in tighter
+= Whether it stops with the cooled bulb screwed in tighter
 - How bright the lamp is ~ It would be just as bright in both stories.
 - How long you’ve had it ~ An old lamp fits both.
-> Look for something that one story says you’ll see and the other says you won’t.
+> Look for something that one story says you’ll see and the other says you won’t. Switch the lamp off and let the bulb cool first. If the whole house flickers, tell an adult, who can call an electrician.
 @wrong simplest explain
 “The simplest explanation is the true one.”
 ? Which reply goes wrong?
@@ -100,8 +100,8 @@ A lamp keeps flickering. It’s either a loose bulb, or trouble in the whole hou
 The bread didn’t rise.
 ? Which of these explains nothing?
 - “The yeast was old.” ~ That’s a reason, and you can read the date on the pack.
-- “The kitchen was cold.” ~ That’s a reason. Try a warmer spot.
-= “It’s the kind of bread that doesn’t rise.”
+- “The kitchen was cold that day.” ~ That’s a reason. Try a warmer spot.
+= “It just didn’t want to rise.”
 - “I left out the sugar.” ~ It may not be the cause, but you could test it.
 > It says the same thing again in more words. You know no more than before, and there’s nothing to try.
 @order find-out own
@@ -127,7 +127,7 @@ A 3D print came loose from the bed three times. It happened only near the window
 - “Cold air comes in there after sunset.” ~ It fits the window and the evening.
 = “The plastic’s no good.”
 - “Someone opens that window after school.” ~ It fits both, and you could ask.
-- “The heating goes off at six, and it’s coldest there.” ~ It fits both.
+- “The heat goes off at six, and it’s coldest there.” ~ It fits both.
 > Bad plastic would fail anywhere, at any hour. The pattern is the best clue you have.
 @all good-story explain
 ? What makes one explanation better than another?
@@ -140,7 +140,7 @@ A 3D print came loose from the bed three times. It happened only near the window
   }),
   skill({
     id: 'logic.clue', title: 'What a clue is worth', facts: 'own',
-    idea: 'A clue helps only if you’d see it more often under one story than under the other. Muddy shoes fit “I was gardening”. They fit “I ran in the rain” as well, so they can’t choose. So ask how often you’d see it if it’s so, and how often if it isn’t. The gap is what the clue is worth.',
+    idea: 'A clue helps only if you’d see it more often under one story than under the other. Muddy shoes fit “I was gardening”. They fit “I ran in the rain” as well, so they can’t choose. Ask how often you’d see it if it’s so, and if it isn’t. How many times as often? That’s what the clue is worth.',
     hint: 'How often would you see it if it’s so? And if it isn’t?',
     example: `| The question | Will this used bike hold up?
 | The clue | “It shines!”
@@ -236,7 +236,7 @@ A new helper gives you three names to call. All three say the helper’s great.
 - “Three out of three, so I’m certain.” ~ Who chose the three?
 - “Friends lie, so the helper’s bad.” ~ You’d hear “great” about a good helper too.
 - “Next time I’ll ask for five names.” ~ The helper would choose those as well.
-= “Most people could find three who’d say that.”
+= “A bad helper could find three, too.”
 > It’s a nice thing to hear, and it would sound about the same for a helper who isn’t great.`,
   }),
   skill({
@@ -252,7 +252,7 @@ A new helper gives you three names to call. All three say the helper’s great.
     make: {
       number: [
         ['now', (r) => {
-          const [many, what, yes, no, clue] = r.pick(DAYS), has = r.pick([10, 20, 25, 40, 50]), rest = 100 - has, hit = r.int(Math.ceil(has * 0.6), has), wrong = r.int(Math.max(2, Math.ceil(rest * 0.06)), Math.floor(rest * 0.3)), now = whole(hit, hit + wrong)
+          const [many, what, yes, no, clue] = r.pick(DAYS), has = r.pick([10, 20, 25, 40, 50]), rest = 100 - has, [hit, wrong] = untied(() => [r.int(Math.ceil(has * 0.6), has), r.int(Math.max(2, Math.ceil(rest * 0.06)), Math.floor(rest * 0.3))] as const, ([x, y]) => [x, x + y]), now = whole(hit, hit + wrong)
           return {
             scene: { rows: [[`Of 100 ${many}`, `${has} ${yes}, ${rest} ${no}`], [`Of those ${has}`, `${hit} with the clue: ${clue}`], [`Of the other ${rest}`, `${wrong} with the clue`]] }, ask: `This time ${clue}. What’s the chance that ${what}, to the nearest percent?`, num: count(now, '%'),
             slips: [[has, 'That’s where you were before the clue.'], [whole(hit, has), `That starts from the ${has}. You’re starting from the clue.`], [hit, `Divide by all of the ${hit + wrong} that show the clue.`]],
@@ -260,7 +260,7 @@ A new helper gives you three names to call. All three say the helper’s great.
           }
         }],
         ['without', (r) => {
-          const [many, what, yes, no, clue, none] = r.pick(DAYS), has = r.pick([20, 25, 40, 50]), rest = 100 - has, hit = r.int(Math.ceil(has * 0.6), has - 2), wrong = r.int(Math.ceil(rest * 0.06), Math.floor(rest * 0.3)), left = has - hit, others = rest - wrong, now = whole(left, left + others)
+          const [many, what, yes, no, clue, none] = r.pick(DAYS), has = r.pick([20, 25, 40, 50]), rest = 100 - has, [hit, wrong] = untied(() => [r.int(Math.ceil(has * 0.6), has - 2), r.int(Math.ceil(rest * 0.06), Math.floor(rest * 0.3))] as const, ([x, y]) => [has - x, 100 - x - y]), left = has - hit, others = rest - wrong, now = whole(left, left + others)
           return {
             scene: { rows: [[`Of 100 ${many}`, `${has} ${yes}, ${rest} ${no}`], [`Of those ${has}`, `${hit} with the clue: ${clue}`], [`Of the other ${rest}`, `${wrong} with the clue`]] }, ask: `This time ${none}. What’s the chance that ${what}, to the nearest percent?`, num: count(now, '%'),
             slips: [[has, 'That’s if the missing clue told you nothing. It does tell you something.'], [whole(hit, hit + wrong), 'That’s with the clue. This time it isn’t there.'], [0, 'It can happen without the clue as well. How often?']],
@@ -269,7 +269,7 @@ A new helper gives you three names to call. All three say the helper’s great.
         }],
         ['again', (r) => {
           // After the first clue so many are left on each side. The second clue keeps a share of each.
-          const a = r.pick([10, 20, 30]), b = r.pick([20, 30, 40].filter((x) => x !== a)), p = r.pick([80, 90]), q = r.pick([10, 20]), x = a * p / 100, y = b * q / 100, now = whole(x, x + y)
+          const [a, b, p, q] = untied(() => { const books = r.pick([10, 20, 30]); return [books, r.pick([20, 30, 40].filter((n) => n !== books)), r.pick([80, 90]), r.pick([10, 20])] as const }, ([m, n, s, t]) => [m * s, m * s + n * t]), x = a * p / 100, y = b * q / 100, now = whole(x, x + y)
           return {
             scene: { text: ['Is the package a book? One clue is in already, and this is what fits it.'], rows: [['Books that fit so far', String(a)], ['Others that fit so far', String(b)], ['New clue: it’s flat and heavy', `true of ${p}% of the books and ${q}% of the others`]] }, ask: 'It’s flat and heavy. What’s the chance now that it’s a book, to the nearest percent?', num: count(now, '%'),
             slips: [[whole(a, a + b), 'That’s where the first clue left you. Now use the second.'], [p, 'That’s how many books are flat and heavy. Some of the others are too.']],
@@ -288,7 +288,7 @@ You’re 60% sure the game is on. A friend says, “I heard it’s on.” It tur
 - 99% ~ Nobody has checked anything yet.
 > It has to come from somewhere other than you to move you.
 @choose turned-around own
-You get a good sign first, and then a bad one. A friend gets the same two the other way around.
+You and a friend both start at 50%. You get a good sign first, and then a bad one. Your friend gets the same two the other way around.
 ? Where should the two of you end up?
 = In the same place
 - You higher, since yours began well ~ That’s the first thing you heard still pulling.
