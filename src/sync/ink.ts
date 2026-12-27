@@ -2,8 +2,8 @@
 // each letter, and the newest two fast copies. It isn't synced, isn't in a
 // backup, and the log never hears of it. This file has no way to send any.
 //
-// It has a database of its own, opened when "Handwriting" is, as recordings do
-// (takes.ts), so the log's stays as it was.
+// It has a database of its own, opened when "Handwriting" is, as recordings do,
+// so the log's stays as it was.
 
 import type { InkStroke } from '../app/ink.ts'
 import { done, req } from './local.ts'
