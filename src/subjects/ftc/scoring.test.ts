@@ -89,7 +89,7 @@ describe('match scoring', () => {
           "tie": 1,
           "win": 3,
         },
-        "ver": "TU12",
+        "ver": "TU15",
       }
     `)
   })

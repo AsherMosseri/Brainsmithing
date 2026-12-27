@@ -1735,3 +1735,6 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D537: Numbers in the talks are the made-up teams' own. The game's come from the dated config, and a test finds any other. The manual gives no count that tips the hive, so a second robot in auto adds its four and isn't promised a tip.
 - D538: After the match is four questions, kept the way the evidence log is and copied into it with one press. The day stays with what's typed, and a double tap logs one. Four made-up matches to practice on.
 - D539: The log hears only that a talk was finished. FOLD_VERSION stays 19. A fresh reader's notes are in the talks. Nobody has read them since.
+- D540: The FTC part is checked against the Competition Manual at Team Update 15, from FIRST's own pages. No number changed. Nine items that rest on what counts as a PARK were held back, read again and let go.
+- D541: The Team Update script now reads headings, and items cite the sections and tables they rest on. What cites no rule (the talks, the callouts, Java) it names, to be read by hand.
+- D542: Match lengths, ranking point thresholds and what a drive coach may do were checked whatever changed. The coach card now says that AUTO allows only start and stop, and a wrong line on when PARK is judged is fixed.

@@ -5,8 +5,8 @@
 
 export const BIOBUZZ = {
   /** Competition Manual version these were checked against, and when. */
-  ver: 'TU12',
-  checkedOn: '2026-12-03',
+  ver: 'TU15',
+  checkedOn: '2026-12-27',
   /** Points per achievement (manual Table 10-2). */
   points: {
     leave: 3, // per robot, end of AUTO
@@ -20,7 +20,7 @@ export const BIOBUZZ = {
   },
   /** Points credited to the other alliance (Table 10-4). */
   fouls: { minor: 5, major: 20 },
-  /** Ranking point thresholds (Tables 10-2 and 10-3; kept by TU10). */
+  /** Ranking point thresholds (Tables 10-2 and 10-3; kept by TU10). The FIRST Championship's are still to come, and a Premier event may set its own. */
   rp: { swarm: 16, pollinator1: 4, pollinator2: 7, win: 3, tie: 1 },
   /** Field timer cues, seconds (Table 9-1). AUTO counts 2:30 to 2:00; TELEOP 2:00 to 0:00. */
   timing: { auto: 30, transition: 8, teleop: 120, nectarOpens: 60, endgameWhistle: 20 },
