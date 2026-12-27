@@ -1723,4 +1723,4 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D526: A flywheel's dangers come first in its first lesson, and every program ends with it off. A test runs them all.
 - D527: The made-up robot has a heavy wheel, a battery that can be low, and balls that slow the wheel. It has no camera.
 - D528: The only number of a real match is that autonomous is 30 seconds. Everything else is made up, and said to be.
-- D529: No new small programs. Nobody but their writer has answered the new questions yet, and none has run on a real robot.
+- D529: No new small programs. A fresh reader answered 48 of the new questions, all right. None has run on a real robot.

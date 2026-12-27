@@ -5616,10 +5616,16 @@ right 0.8 < timer.seconds()
 miss timer.seconds() < 0.8
 miss timer.seconds() > 8
 ## launch-steps write 0
-right if (gamepad1.xWasPressed()) { next(Step.SPIN); }
-right if (gamepad1.x) { next(Step.SPIN); }
-miss if (gamepad1.xWasPressed()) { step = Step.FEED; }
-miss if (gamepad1.xWasPressed()) { next(Step.FEED); }
+right boolean pressed = gamepad1.xWasPressed();
+right boolean pressed = gamepad1.xWasPressed() == true;
+right boolean pressed; pressed = gamepad1.xWasPressed();
+right boolean pressed = gamepad1.xWasPressed() && step == Step.REST;
+miss boolean pressed = step == Step.REST && gamepad1.xWasPressed();
+miss boolean pressed = gamepad1.x;
+miss boolean pressed = gamepad1.xWasReleased();
+miss boolean pressed = gamepad1.aWasPressed();
+miss boolean pressed = gamepad1.xWasPressed;
+miss if (gamepad1.xWasPressed()) { next(Step.SPIN); }
 ## launch-steps write 1
 right step = wanted;⏎timer.reset();
 right timer.reset();⏎step = wanted;
@@ -5717,11 +5723,14 @@ miss boolean go = left > takes;
 miss boolean go = left > takes - 1;
 miss boolean go = left >= takes + 1;
 ## will-it-fit write 1
-right if (gamepad1.aWasPressed() && timeLeft() > TAKES) { next(Step.SPIN); }
-right if (timeLeft() > TAKES && gamepad1.aWasPressed()) { next(Step.SPIN); }
-right if (gamepad1.aWasPressed()) { if (timeLeft() > TAKES) { next(Step.SPIN); } }
-miss if (gamepad1.aWasPressed()) { next(Step.SPIN); }
-miss if (gamepad1.aWasPressed() || timeLeft() > TAKES) { next(Step.SPIN); }
+right if (fire && timeLeft() > TAKES) { next(Step.SPIN); }
+right if (timeLeft() > TAKES && fire) { next(Step.SPIN); }
+right if (fire) { if (timeLeft() > TAKES) { next(Step.SPIN); } }
+right if (fire == true && TAKES < timeLeft()) next(Step.SPIN);
+miss if (fire) { next(Step.SPIN); }
+miss if (fire || timeLeft() > TAKES) { next(Step.SPIN); }
+miss if (fire && timeLeft() < TAKES) { next(Step.SPIN); }
+miss if (gamepad1.aWasPressed() && timeLeft() > TAKES) { next(Step.SPIN); }
 ## will-it-fit write 2
 right int count = 0;⏎while (left > takes) {⏎  left -= takes;⏎  count++;⏎}⏎return count;
 right int count = 0;⏎for (double t = left; t > takes; t -= takes) {⏎  count++;⏎}⏎return count;
