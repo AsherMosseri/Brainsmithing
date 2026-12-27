@@ -1654,3 +1654,25 @@ Seven of those were read again and tightened. A power comes to 130 at most, and 
 **518. A lesson doesn't print what a longer question asks.** Fresh readers found the answers about gold, cholera, the reindeer and Kadesh sitting in the lessons as examples. They're out, and no two parts of one question want the same idea.
 
 **519. Where the people who study it differ, a source says so or leaves the number out.** That goes for the weight of Mansa Musa's gold, who won at Kadesh, and what killed the reindeer. A made-up source says it's made up.
+
+## Go over a few
+
+A finished lesson came back only if its own page was opened again. With twenty-two pages, most weren't, so what was learned there faded without a word.
+
+**520. "Go over a few" is one row on Today, and a sitting of about eight questions,** from finished lessons that are due, mixed across the lesson subjects. The row is there only when something is ready, under "Go on with". It says "A short mix from lessons you've finished", and never how many or for how long (decision 438). It isn't part of the day's session, and no plan reads it (decision 254). Wind-down and bedtime hide it with the lessons.
+- **Only what's due by the memory model already running.** A card is made by finishing a lesson, so nothing new can be in it. With more than eight due, each subject gets a turn, the one waiting longest first.
+- **Two from one subject don't come in a row** unless there's no other way, and no skill is picked twice. Each question has its subject's name over it.
+- **A missed one is asked again another way, once,** as on its own page, so a sitting can pass eight.
+- **There's no score at the end.** It names the lessons that were missed, each a way in, or says only that they come back.
+
+**521. Each subject's own rules run its part of the sitting.** `over.ts` decides which skills and whose turn it is. The question, its tries, hints and help, and what goes in the log are the subject's own code, so its page, Stats and sync can't disagree with it. FOLD_VERSION stays 19.
+- **Nothing new is saved, on the device either.** An answer is in the log once it's gone on from, or once the sitting is left with the answer showing. A sitting that's left isn't picked up again: what wasn't asked is still due, so the row is still there. If the app is closed with an answer showing, that one answer is lost, and is asked again.
+- **A miss has "See the lesson",** which opens the idea and the example over the question and comes back to it.
+
+**522. Java's shorter kinds only: a gap, lines to put in order, what it prints.** Writing a line or fixing one needs a phone's keyboard and a row of signs, which is a lot between a question on money and one on history. Leaving Java out would let it fade like before, and it's the subject with the most lessons. The cost: a due skill can be settled here by an easier question than its page might ask. The Java page's practice still asks for whole lines, due or not.
+- **The two by ear are in only where the device has a voice for them.** "I can't listen now" goes on without them, and they stay due.
+
+**523. Only the subjects in the sitting are fetched,** each the same file its page uses, from the offline copy after the first visit. One that doesn't come is left out. The sitting is a file of 5 KB (2 compressed), and the first load is 2.8 KB bigger (0.9).
+
+**524. Stats says how the lesson subjects are going, and About names FIRST.** One folded part has each subject that's been started, with "3 of 24 lessons finished", and nothing on how well or on what's due. It shows before a first session too, since lessons are open from the first day. About had no word on FIRST, though the plan said it did. It now says that the app isn't connected with FIRST, and whose trademark FIRST Tech Challenge is.
+- **What hasn't been seen.** Nobody has looked at any of this on a real phone or heard it with a real screen reader, and its browser tests were written without being run.

@@ -2,7 +2,7 @@
 
 Twenty-two subjects have a page of their own: Spanish (`docs/spanish.md`), Spanish reading (`docs/lectura.md`), Italian (`docs/italian.md`), Spanish by ear and Italian by ear (`docs/listening.md`), Java (`docs/java.md`), How computers work (`docs/computers.md`), Money (`docs/money.md`), Business (`docs/business.md`), Everyday skills (`docs/skills.md`), Speaking and people (`docs/speaking.md`), Clear thinking (`docs/thinking.md`), Geography (`docs/geography.md`), Maps and flags (`docs/maps.md`), History (`docs/history.md`), Biology (`docs/biology.md`), Chemistry (`docs/chemistry.md`), Physics (`docs/physics.md`), Earth and space (`docs/earth.md`), Engineering (`docs/engineering.md`), SAT (`docs/sat.md`) and Sources and short answers (`docs/exam.md`). Each has short lessons, questions and spaced review. They're opened from one quiet list, **Lessons**, which is a row on Today from the first day, under the plan. Above it, once a subject has been started, "Go on with Java" opens what's next in the one used last (decision 438). The list has six headings (Languages with five, Computers with Java, Small programs (`docs/programs.md`) and How computers work, Everyday life with five, Out loud and Handwriting, The world with Geography, Maps and flags and History, Science and engineering with five, Tests with SAT and Sources and short answers), with a line on each subject and what's next in it. `/java` and `/spanish` open as they did. On each page, only the unit with the next lesson is unfolded (decision 419). Three rows aren't lessons, and nothing in them is next: Small programs has programs to write, Out loud has things to say (`docs/aloud.md`), and Handwriting has letters to write (`docs/hand.md`).
 
-None of them touches the day's session. No plan reads their cards, no setting turns them on, nothing is locked, and nothing counts days or points.
+None of them touches the day's session. What's learned comes back in a page's own Practice, and in **Go over a few**, a row on Today when something is due (below). No plan reads their cards, no setting turns them on, nothing is locked, and nothing counts days or points.
 
 ## Where things are
 
@@ -11,7 +11,9 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `src/subjects/lessons/catalog.ts` | The rules every page shares: where a skill stands, what's next, what's due, what a lesson asks, what an answer leaves in the log |
 | `src/subjects/lessons/sitting.ts` | A sitting: tries, hints, leaving and coming back |
 | `src/ui/lessons/Lessons.tsx`, `Question.tsx` | The page and the screen around a question |
-| `src/ui/lessons/Door.tsx` | Fetches a page the first time it opens |
+| `src/ui/lessons/Door.tsx`, `load.ts` | Fetches a page the first time it opens, or when one of its questions comes up in Go over a few |
+| `src/subjects/lessons/over.ts`, `src/ui/lessons/Over.tsx` | Go over a few: what's picked, whose turn it is, and its screens |
+| `src/ui/lessons/page.ts`, `keep.ts`, `askable.ts` | What a page lends to it, what an answer leaves in the log from either, and which subjects can be asked on this device |
 | `src/ui/lessons/List.tsx`, `subjects.ts`, `titles.ts` | The Lessons page, its headings with a line for each subject, and every lesson's name |
 | `src/ui/lessons/next.ts`, `src/ui/More.tsx` | "Go on with", and the rows on Today |
 | `src/gen/plain/`, `src/subjects/plain/`, `src/ui/plain/` | What the eighteen plain subjects, all but Java, Spanish and the two by ear, share: how a question is written, made, judged and drawn |
@@ -23,6 +25,17 @@ None of them touches the day's session. No plan reads their cards, no setting tu
 | `scripts/lessons-blind.ts` | Packets for a reader who didn't write them, a key, and everything written with its source |
 
 The main file grew by 2.3 KB (0.8 compressed) for the first three plain subjects, 1.2 (0.5) for the sciences, 1.5 (0.5) for Business, Everyday skills, and Speaking and people, 1.7 (0.6) for Geography, History and Engineering, and 2.0 (0.7) for SAT, Italian and Spanish reading. Maps and flags came in with 34 mental-math tricks, 1.9 (1.0) for all of it. Money is 103 KB (36 compressed), Clear thinking 287 (104), How computers work 98 (36), Biology 139 (50), Chemistry 122 (44), Physics 121 (41), Business 143 (53), Everyday skills 137 (51), Speaking and people 136 (48), Geography 126 (48), Maps and flags 120 (40), with 5 (2) to draw with, 35 (10) of flags and 21 maps of 5 to 14 each, History 115 (45), Engineering 134 (50), Earth and space 145 (55), SAT 146 (53), Italian 130 (47), and Spanish reading 141 (58), with 22 (9) they share, and the list is 24 (11). Sources and short answers is 183 (65), its longer questions in parts included. Spanish by ear is 95 (32) and Italian by ear 53 (18), with 32 (12) they share. Each subject is a file of its own, fetched when its page first opens and kept with the rest of the app for offline use.
+
+## Go over a few
+
+A row on Today, under "Go on with", when a finished lesson is due (decisions 520 to 523). It asks about eight questions from lessons that are done, mixed so that two from one subject don't come in a row where that can be helped.
+
+- **What's due** is what each page's Practice would ask first. The subject that has waited longest has the first turn, then each of the others, then round again.
+- **Each subject keeps a sitting of its own inside it** (`sitting.ts`), so tries, hints, "I was right" and the log are as on its page. `over.ts` only says whose turn it is.
+- **It isn't kept on the device.** Each answer is in the log when it's gone on from, or when the sitting is left. The rest is still due.
+- **After a miss,** "See the lesson" opens its idea and example over the question. The end lists the lessons that were missed, each a way to its own page.
+- **Java** asks a gap, lines to order or what it prints (`JAVA_SHORT`), and never a whole line to write or fix.
+- **By ear** only where the device has a voice. "I can't listen now" goes on without those.
 
 ## The kinds of question in the plain subjects
 
@@ -141,10 +154,10 @@ Questions with numbers are made by code: a name and a function of the random num
 1. Write its units in `src/gen/<subject>/units/`, with `skill()` from `src/gen/plain/kit.ts`. 20 to 24 skills in five or six units. One that grows past that is checked in parts, as Clear thinking is. An id goes in the log, so it's never renamed.
 2. Join them in `index.ts` with `bankOf`, write `check.ts`, and test both with `checkBank` from `src/gen/plain/check/checks.ts`.
 3. Put each fact in `data/lessons/<subject>.json`, in your own words, with the page you read it on.
-4. Add the subject to `src/gen/plain/subjects.ts`, its page to `src/ui/<subject>/`, a door in `src/ui/lessons/Door.tsx`, a path in `src/app/router.ts`, a case and a title in `src/ui/App.tsx`, and a line of 60 characters or fewer under a heading in `src/ui/lessons/subjects.ts`, with its titles in `titles.ts`. Add its news to `src/widget/news.ts`, and its bank to `scripts/lesson-sources.test.ts`, `scripts/lessons-blind.ts`, `e2e/lessons-answers.ts` and the lists at the top of the tests in `src/ui/plain`, `src/ui/lessons`, `src/subjects/plain` and `src/widget`.
+4. Add the subject to `src/gen/plain/subjects.ts`, its page to `src/ui/<subject>/`, a line in `src/ui/lessons/load.ts` and a door in `Door.tsx`, a path in `src/app/router.ts`, a case and a title in `src/ui/App.tsx`, and a line of 60 characters or fewer under a heading in `src/ui/lessons/subjects.ts`, with its titles in `titles.ts`. Add its news to `src/widget/news.ts`, and its bank to `scripts/lesson-sources.test.ts`, `scripts/lessons-blind.ts`, `e2e/lessons-answers.ts` and the lists at the top of the tests in `src/ui/plain`, `src/ui/lessons`, `src/subjects/plain` and `src/widget`.
 5. When a skill's questions change after it has shipped, raise its version in `src/gen/plain/subjects.ts`.
 
-A subject whose questions need a judge of their own, as Java's, Spanish's and those by ear do, writes its own `Course` (`catalog.ts`) and hands `LessonsPage` its question.
+A subject whose questions need a judge of their own, as Java's, Spanish's and those by ear do, writes its own `Course` (`catalog.ts`) and hands `LessonsPage` its question, and `pageOf` (`page.ts`) what Go over a few needs.
 
 ## What the tests hold every written question to
 

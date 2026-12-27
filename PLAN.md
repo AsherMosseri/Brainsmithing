@@ -912,7 +912,7 @@ The learner is the drive coach for their FTC team in the 2026–27 game, BIOBUZZ
 - Each week the new Team Update is downloaded by hand into a gitignored folder. A script marks items whose rules changed as stale and pulls them from sessions until a subagent re-checks or rewrites them.
 - A weekly regression run checks the engine against new FTCScout breakdowns. The rules in force are pinned per event, as of its drivers' meeting.
 
-**Copyright.** The game manual has no licence, and FIRST's terms forbid modified or republished text. The repo holds original paraphrases with rule numbers and its own field schematics: no manual text, figures, judge-question wording or FIRST audio. The About page carries FIRST's trademark disclaimer.
+**Copyright.** The game manual has no licence, and FIRST's terms forbid modified or republished text. The repo holds original paraphrases with rule numbers and its own field schematics: no manual text, figures, judge-question wording or FIRST audio. The About page says that the app isn't connected with FIRST and that FIRST Tech Challenge is its trademark (D524).
 
 **Time and cards in season** (D35): two deep dives a week, three in the week before an event (a prep window, like a school test), coaching drills in the optional extras block, and up to 1.5 new cards a day until about 30 match-day cards are in. Game-specific cards retire at season end, because the game changes every year; general coaching cards stay.
 
@@ -1545,7 +1545,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D250: The checkers list and count what the makers multiply.
 - D251: A later strand no longer waits for a skill that's built on it, which had kept geometry from ever opening for someone in an early class.
 - D252: Days keep their length and what they leave over; the whole map takes 4 to 14% longer, for 12% more skills.
-- D254: A first part of Java is a page of its own on Today, outside the daily session: 50 skills in 11 units, typed, with reviews asked only there.
+- D254: A first part of Java is a page of its own on Today, outside the daily session: 50 skills in 11 units, typed. Its reviews were asked only there until D520.
 - D255: It judges a line at a time with a reader of its own, on the device and offline. CheerpJ is still the way to whole programs later.
 - D256: Every example, key and thousands of slips are compiled and run by real Java too, and any difference fails CI.
 - D257: Its skills are `cs.java.*` in the same log and scheduler; FOLD_VERSION stays 14.
@@ -1714,3 +1714,8 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D513: the answers stay on the device, in a database of their own, and the log hears only that one was finished. FOLD_VERSION stays 19.
 - D518: Its lessons no longer print the answers about gold, cholera, the reindeer and Kadesh, and no two parts of a longer question want the same idea.
 - D519: Where historians or scientists differ, a source says so or leaves the number out: the weight of Mansa Musa's gold, who won at Kadesh, what killed the reindeer.
+- D520: "Go over a few" is a row on Today, there only when a finished lesson is due: about eight questions mixed across the lesson subjects, outside the daily session, with no count and no score.
+- D521: each subject's own code asks, helps and logs, so its page, Stats and sync agree. Nothing new is saved. FOLD_VERSION stays 19.
+- D522: Java asks only its shorter kinds there, and the two subjects by ear come only where the device has a voice.
+- D523: only the subjects in the sitting are fetched. It works offline.
+- D524: Stats has a folded part on lessons finished in each subject, and About says the app isn't connected with FIRST.

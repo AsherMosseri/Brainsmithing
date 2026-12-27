@@ -31,6 +31,7 @@ Nothing is used before the lesson that teaches it, or it's explained on the spot
 - **"I know this"** asks three typed questions of three shapes, without hints. All three right marks the skill known, on the day its lesson went badly too. A miss ends it there, with nothing held against the skill, and offers the lesson.
 - **Known** means passed that way, or right in practice on a later day than its lesson. A shown answer puts it back to learning until it's right again.
 - **Practice** is up to eight questions: what's due first, then what was shaky last time, then what's still being learned, then the rest, longest ago first. A due skill is graded. One that isn't due changes nothing when it's right, and comes back sooner when its answer had to be shown.
+- **Go over a few,** from Today, asks due skills among other subjects' (`docs/lessons.md`). There it's only a blank, lines to order or what it prints: writing and fixing whole lines is for this page (decision 522).
 
 ## Units 17 to 24
 

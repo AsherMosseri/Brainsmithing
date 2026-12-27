@@ -17,6 +17,7 @@ import { eventId } from '../../sync/ids.ts'
 import { Ctx } from '../ctx.tsx'
 import { LessonSection } from '../LessonStats.tsx'
 import { More } from '../More.tsx'
+import { Stats } from '../Stats.tsx'
 import { fetchPages, LOAD, type Pages } from './load.ts'
 import { askOn, fewReady, going, loadTitles, PAGES, takeOn } from './next.ts'
 import { End, Few, Look } from './Over.tsx'
@@ -35,7 +36,7 @@ beforeAll(async () => {
 const nothing = () => undefined, DAY = 86_400_000, NOW = new Date(2027, 0, 4, 17), TODAY = studyDay(NOW)
 /** These lessons finished, this many days ago. */
 const learned = (ids: readonly string[], days = 40): Derived => fold(sch, ids.map((skill, i) => ({ k: 'at', t: NOW.getTime() - days * DAY + i, id: eventId('waaaaa', i), skill, gen: `${skill}@1`, seed: 1, tier: 8, prompt: 'q', ans: '1', resp: '1', ok: true, ms: 1000, b: 0, g: 3, vis: true, blk: 'lesson', inp: 'kbd' }) as unknown as Stored), empty(), GRAPH)
-const draw = (what: ReactNode, d: Derived = empty()) => renderToStaticMarkup(<Ctx.Provider value={{ booted: { store: { derived: d, writer: 'waaaaa', subscribe: () => nothing } } as unknown as Booted, router: { current: () => 'over', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}>{what}</Ctx.Provider>)
+const draw = (what: ReactNode, d: Derived = empty()) => renderToStaticMarkup(<Ctx.Provider value={{ booted: { sch, store: { derived: d, writer: 'waaaaa', pieces: null, subscribe: () => nothing } } as unknown as Booted, router: { current: () => 'over', go: nothing, subscribe: () => nothing, stop: nothing }, wantNewRef: { current: false }, updateReady: null }}>{what}</Ctx.Provider>)
 const words = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
 const LOUD = /overdue|\bdue\b|streak|points?\b|\blevel|great job|well done|—/i
 const id = (screen: keyof typeof TITLES, i = 0) => TITLES[screen][i].id
@@ -136,6 +137,10 @@ describe('Stats', () => {
     expect(going(d).map((x) => [x.name, x.done])).toEqual([['Money', 2], ['SAT', TITLES.sat.length]])
     await loadTitles()
     expect(says(d)).toContain(`Money 2 of ${TITLES.money.length} lessons finished`); expect(says(d)).toContain(`All ${TITLES.sat.length} lessons finished`)
+    // Lessons are open before a first session, so they show before one too.
+    const page = words(draw(<Stats />, d))
+    expect(page).toContain(`Money 2 of ${TITLES.money.length} lessons finished`); expect(page).toContain('The rest starts after your first session.'); expect(page).not.toContain('Nothing to show yet')
+    expect(words(draw(<Stats />))).toContain('Nothing to show yet')
     const only = fold(sch, [{ k: 'mk', t: NOW.getTime(), id: eventId('waaaaa', 0), skill: id('java'), mark: 'started' } as unknown as Stored], empty(), GRAPH)
     expect(says(only)).toContain('Java First lesson started'); expect(says(only)).not.toMatch(LOUD)
   })
