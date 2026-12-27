@@ -195,7 +195,8 @@ A servant and a guest both write about the same dinner.
     example: `Around 1274 BC, Egypt and the Hittites fought at Kadesh. Each side’s records say that it won.
 > They disagree on who won. They agree that there was a battle, there, between them.
 > Each side had a reason to claim it: a victory looked good at home.
-> A third thing helps: who held the town afterward. The Hittites did. That doesn’t fit a great win for Egypt.`,
+> A third thing helps: who held the town afterward. The Hittites did. That doesn’t fit a great win for Egypt.
+> A number can be held against what would fit. A hall with 200 seats, open for 3 nights, can’t have had 900 people in it.`,
     make: {
       number: [whole('would-fit', 'people', (r) => {
         const long = r.pick([25, 30, 35, 40]), wide = r.pick([10, 15, 20, 25]), n = long * wide * 4
@@ -268,7 +269,8 @@ Two kings each write that they won the same battle.
     example: `In 1855 Roger Fenton photographed a bare valley in the Crimean War, with cannonballs lying in it.
 > There are at least two versions, and one has fewer cannonballs. That makes it look as if they were moved between the two.
 > A publisher paid for the trip, and hoped the pictures would answer bad news in the papers.
-> So it’s good evidence of what the valley looked like, and of how someone wanted the war to look. It’s poor evidence of just where the balls had landed.`,
+> So it’s good evidence of what the valley looked like, and of how someone wanted the war to look. It’s poor evidence of just where the balls had landed.
+> The words under a picture are part of the source too. Someone chose them, and they can be wrong.`,
     items: `
 @choose see-first own
 A photo: six children on a step, no shoes, all looking at the camera.

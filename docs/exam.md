@@ -23,7 +23,9 @@ The units: what the question asks for; tables and graphs; maps; a text or a pict
 - **No exam, board or course is named,** so there's no trademark line. A test looks for the names.
 - **Nothing claims to know how a certain teacher marks.** "Teachers differ a little. If yours says what a verb means, go by that."
 - **A second key for what's made.** The checker tells an answer's verb by its own words, adds where the maker multiplies, reads the line graph from the words that stand in for it, and counts the numbers on the map.
-- **A question rests on its lesson.** What the idea and the example don't say isn't asked, or gets one line in the example: "account for", 1 to 25,000, where a graph's side starts, what flat maps bend.
+- **A question rests on its lesson.** What the idea and the example don't say isn't asked, or gets one line in the example: "account for", 1 to 25,000, where a graph's side starts, what would fit in a hall.
+- **A lesson has two or three ideas, and its questions use each one.** "What a map hides" had five. Where a color's cut-off goes, and how flat maps bend the Earth, are out.
+- **A graph's lesson shows a graph.** `chart` beside `example` draws one there (`src/gen/plain/kit.ts`).
 - **"Every one that fits" always has two or more.** One that fits is a pick out of four, or the odd line out.
 - **No sitting asks the same question twice.** The shared rules see to it (`subjects/lessons/catalog.ts`), and a test plays lessons, checks and practice to the end, all right and all missed. The reading packets don't repeat one either.
 
@@ -47,12 +49,12 @@ The learner writes, then sees all that for each part next to their own words, an
 
 **To write a good one:**
 
-- Each part can be marked by itself. A part never needs the answer to the one before.
+- Each part can be marked by itself. A part never needs the answer to the one before. Where it would, it says what it stands on: on the two islands, which one makes the baskets, and the price.
 - What earns the point is something a finger can be put on.
 - A near miss is what someone who nearly knows it would write. What's said of it is the next step, never only "wrong".
 - A number in an answer is worked out again in `tasks.test.ts` from the table it's read off.
 - No two parts want the same idea.
-- What earns a point isn't printed in a lesson. Gold in Cairo and Snow's map are only here, and the reindeer and Kadesh questions ask what no lesson says. Part D on Egypt still comes close to the example under "What a map hides".
+- What earns a point isn't printed in a lesson. Gold in Cairo and Snow's map are only here, and the reindeer and Kadesh questions ask what no lesson says. Two still come close: part D on Egypt, to the example under "What a map hides", and part E on Kadesh, which tells who kept the town, as the lesson on two that disagree does.
 - An id never changes once it's live: it's in logs and on devices.
 
 ## What's kept, and where
@@ -66,6 +68,8 @@ The log hears that a question was finished (`part.ages`, with the marks a piece 
 | It says | Because |
 |---|---|
 | Women won the vote "for good" in Utah in 1896 and Washington in 1910 | Both had it before, and lost it in 1887. The Park Service's page |
+| Wyoming is "the place" that came first, and not the state | It was a territory in 1869, and a state from 1890. The Park Service and the Senate say so |
+| About 97% of Egypt's people live along the Nile | NASA, and the UN's food agency: 97%, on about 4% of the land. |
 | New Mexico, 1920 | The only one on that map where women waited for the amendment |
 | The year on that map doesn't mean every woman could vote | Laws aimed at people by race, and Native people not counted as citizens |
 | "There are at least two versions" of Fenton's valley, and it "looks as if" the cannonballs were moved | The Royal Collection says so. Which came first was argued over for years |

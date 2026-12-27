@@ -8,7 +8,7 @@ const CLAIMS = [
   ['Did the canal help the town?', 'The canal made the town richer, but only its center.', ['The canal is 14 miles long and was dug by hand.', 'A fact. Nobody could argue with it, and it doesn’t answer the question.'], ['This answer will look at whether the canal helped the town.', 'That says what’s coming. You still haven’t said what you think.'], ['Canals are found in many countries.', 'It’s about canals, and not about this town.']],
   ['Why did the strike fail?', 'It failed because the other mills kept running.', ['The strike began on a Monday and lasted nine weeks.', 'That’s when. The question is why it failed.'], ['There are many reasons why a strike might fail.', 'True of any strike. Which one was it here?'], ['Workers should be paid a fair wage.', 'That’s an opinion on something else.']],
   ['Was the queen a strong ruler?', 'The queen was strong at home and weak abroad.', ['The queen ruled for 31 years, from 1604 to 1635.', 'It could go in as evidence. By itself it takes no side.'], ['Whether the queen was a strong ruler is an interesting question.', 'That’s the question again, with a compliment.'], ['Many countries have had a queen.', 'It’s true, and it says nothing of this one.']],
-  ['Should the river be dammed?', 'The dam would cost more than it brings, since the fish would go.', ['A dam is a wall that holds back a river.', 'That’s a definition. The question wants a choice.'], ['Some people are for the dam and some are against it.', 'Which are you?'], ['The river rises in the hills and runs west for 90 miles.', 'That describes the river.']],
+  ['Should the river be dammed?', 'No: the dam would cost more than it brings, since the fish would go.', ['A dam is a wall that holds back a river.', 'That’s a definition. The question wants a choice.'], ['Some people are for the dam and some are against it.', 'Which are you?'], ['The river rises in the hills and runs west for 90 miles.', 'That describes the river.']],
   ['How did the railroad change farming there?', 'The railroad led farmers to grow one crop to sell, in place of many to eat.', ['The railroad reached the valley in 1871.', 'That’s when it came, and not what it changed.'], ['The railroad changed farming in the valley in a number of ways.', 'That’s the question, turned into a statement. Name one of the ways.'], ['Farming is hard work, and always has been.', 'Nothing in it is about the railroad.']],
   ['Was moving the capital a mistake?', 'It was a mistake, since the new city was too far from the ports.', ['The capital was moved in 1840, and it took ten years.', 'That’s when, and how long. It doesn’t say whether it was a mistake.'], ['A capital is the city where a country’s government sits.', 'That’s what the word means. The question wants a judgment.'], ['It’s hard to say now whether it was a mistake or not.', 'That steps around the question. Which way do you lean?']],
   ['How did the flood change the village?', 'The flood turned a village of farmers into a village of fishers.', ['The flood changed the village in more ways than one.', 'That’s the question, turned into a statement. Name one of the ways.'], ['The water rose nine feet in a single night in April, and stayed for a week.', 'That tells you about the flood, and not about the village after it.'], ['Villages near rivers have to live with floods.', 'It’s about any village. What happened to this one?']],
@@ -24,7 +24,7 @@ const TRIPLES = [
   ['The wolves’ return helped the trees.', 'Ten years on, there were 3 times as many young willows along the stream.', 'Wolves eat the deer, and deer eat young trees, so fewer deer let more of them grow up.', 'The first 14 wolves were brought in by truck, in January.', 'Wolves hunt in groups, so they can bring down animals bigger than they are.'],
   ['The town should keep its night bus.', 'On most nights last year, more than 40 people rode it home from work.', 'They finish after the last train, so without it they’d have a long walk in the dark.', 'The bus is 30 feet long, and it was bought in 2016.', 'Big buses use more fuel than small ones, so they cost more to run.'],
   ['Selling ice made the lake towns rich.', 'In 1880 the ice houses there paid out twice as much in wages as the farms did.', 'Work on the ice came in winter, when farms had none, so families there were paid all year round.', 'The lake is 7 miles long, and it freezes in December.', 'Ice floats, so fish can live in the water under it all winter.'],
-  ['The new lunch hour is worse for the youngest students.', 'Since it moved to 1:15, 30 of them a week have gone to the nurse with a headache.', 'They eat breakfast before seven, so they’re hungry for six hours before they get a meal.', 'The lunch room has 25 tables, and it was painted last summer.', 'Round tables make it easier to talk, so the school bought more of them.'],
+  ['The new lunch hour is worse for the youngest students.', 'After it moved to 1:15, 30 of them a week went to the nurse with a headache.', 'They eat breakfast before seven, so they’re hungry for six hours before they get a meal.', 'The lunch room has 25 tables, and it was painted last summer.', 'Round tables make it easier to talk, so the school bought more of them.'],
 ] as const
 
 /** Claims about a number of shops: the tenths of it that are left where the claim holds, and where it nearly does. */
@@ -43,6 +43,7 @@ export const THREE: Unit = { title: 'Claim, evidence, reasoning', skills: [
 | The bridge opened in 1998 | A fact. No one could disagree
 | The bridge changed the island in many ways | It says yes, and stops
 | The bridge ended the island’s fishing, and gave it tourists | A claim
+> A bare “yes, it did” isn’t enough of a claim. Say what changed.
 > The last one names the change. Someone could say that fishing was ending anyway. That’s what makes it worth backing up.`,
     make: {
       choose: [['answers', (r) => { const [q, right, ...wrong] = r.pick(CLAIMS); return { scene: { text: [`The question: “${q}”`] }, ask: 'Which sentence is a claim that answers it?', options: four(right, wrong), why: 'It takes a side that you could argue with, and it’s about just what was asked.' } }]],
@@ -134,7 +135,7 @@ The claim: the library is used more by the young than by the old.
 The claim: the law of 1833 was meant to protect the youngest workers.
 ? Which line isn’t evidence for it?
 - It barred children under nine from most cloth mills. ~ An exact rule, about the youngest.
-- It set nine hours a day for ages 9 to 12, and twelve for those a little older. ~ The younger ones got the shorter day.
+- It set nine hours a day at most for ages 9 to 12, and twelve for those a little older. ~ The younger ones got the shorter day.
 - It banned night work for everyone under 18. ~ A rule for the young.
 = It was an important law that people still talk about.
 > There’s nothing in it to check, and nothing about the young. The other lines each point to a rule.
@@ -199,13 +200,13 @@ The claim: the town grew because of the river. The evidence: its first 40 houses
 - Towns are often found by rivers, lakes, roads and railroads ~ It’s a wide truth, and says nothing of houses by a ferry.
 > It gives the reason: a stop makes work, and people live where the work is.
 @choose rule own
-Forty people got sick after the fair. Thirty-six of them had eaten at the same stall.
+Forty people got sick after a fair. Of the 50 who ate at one stall, 36 got sick and 14 stayed well. Of the 550 who didn’t, 4 got sick.
 ? Which sentence turns this into a reason to blame the stall?
-= Bad food makes only the people who eat it sick, so they’d be the ones to fall ill
+= If the stall’s food was bad, those who ate it would get sick more than the others
 - Of the forty people who got sick, all but four of them had eaten at that stall ~ That’s the evidence, said once more.
 - Eating at a fair is one of the most common ways for a person to get sick ~ It may be, and it doesn’t lead to this stall.
 - The town’s doctor blamed it, and a doctor is more likely than others to be right ~ That trusts the person. The numbers have a better reason in them.
-> It says what you’d expect to see if the food did it. Then what you do see fits.
+> It says what you’d expect to see if the food did it. Then what you do see fits: 36 of 50, against 4 of 550.
 @wrong empty own
 ? Which of these only repeats?
 = Sales fell, which shows that the shop was selling less.
@@ -241,7 +242,7 @@ The claim: moving the market saved time for farmers. The evidence: it’s now ne
 A big farm starts to bring 500 melons a day to a small town’s market. After that, melons cost less there.
 ? Which sentences explain the link?
 = There were more melons than buyers, so sellers cut their price to get rid of them
-= Buyers could walk on to the next stall, so nobody had to pay a high price
+= The farm had to ask less to sell so many, so the other sellers had to ask less too
 - Melons are mostly water, and they grow best in the heat ~ That’s so whatever the price.
 - The farm was 20 miles away, on the other side of the river ~ Where it was doesn’t move the price.
 - The price of melons went down in the market ~ That’s what has to be explained.

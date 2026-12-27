@@ -197,7 +197,8 @@ You’ve been on part C for six minutes, and its share was three.
 | “It was in a good place” | A good place for what?
 | “Boats had to stop there, so inns and shops opened” | There’s the reason, and there’s the growth
 > The second takes ten words. The reader can put a finger on both halves.
-> Small slips are usually fine. A misspelled word still counts if it’s clear what you meant. If you change your mind, one line through the old answer is enough.`,
+> Small slips are usually fine. A misspelled word still counts if it’s clear what you meant. If you change your mind, one line through the old answer is enough.
+> Don’t leave two answers for the reader to pick from. A second guess can lose the point.`,
     items: `
 @choose find own
 Part B: “Describe one change in the city’s shape after 1950.”
@@ -289,7 +290,8 @@ Part C asks for one reason. An answer has a good reason, then two lines that say
 | Because of people | A why, and too vague
 | Farms took water from the river that feeds it | There it is
 > The third one was close. “What did people do?” is all that was missing.
-> Turned around would be: “The lake shrank, so the farms dried up.” That gives what came after. The part asks what came before.`,
+> Turned around would be: “The lake shrank, so the farms dried up.” That gives what came after. The part asks what came before.
+> A gain is turned around too, if the part asks for a cost.`,
     make: {
       choose: [['what-lacks', (r) => {
         const [ask, said, k] = r.pick(NEAR)
@@ -312,6 +314,14 @@ Part B: “Explain one reason the market moved.”
 = People’s lives were affected negatively.
 - The clinic closed on weekends. ~ That’s exact.
 > Whose lives, and how? Put in one thing that got worse, and it’s an answer.
+@wrong turned own
+Part: “Identify one cost of the new airport.”
+? Which answer is turned around?
+- Moving the airport had its costs. ~ That’s the question again.
+- It was hard on some people nearby. ~ Hard how? That’s too vague to check.
+- The noise wakes two villages every night. ~ That’s a cost, and a clear one. It would earn the point.
+= It brought 3,000 visitors in its first summer.
+> That’s a gain, and the part wants a cost. It’s exact, and it’s the wrong way around.
 @sure half own
 ? “Because of technology” is a full reason why a factory closed.
 = false

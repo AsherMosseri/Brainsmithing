@@ -19,13 +19,13 @@ const NEEDS = [
 ] as const
 
 /** What someone could say of the map of votes: two patterns, one that's wrong, a list and a reason. */
-const COAST = 'The three states on the Pacific came within three years of each other, from 1910 to 1912', SIX = 'Six of the eleven came close together, from 1910 to 1914', WRONG_WAY = 'The states on the Pacific were the earliest, and the ones inland came later', LIST = 'Washington was 1910, California was 1911, and Oregon and Arizona were 1912', REASON = 'Women won the vote there because people in the West liked new ideas'
+const COAST = 'The three states on the Pacific came within two years of each other, from 1910 to 1912', NEXT_TO = 'California and the three states next to it came within three years of each other, from 1911 to 1914', WRONG_WAY = 'The states on the Pacific were the earliest, and the ones inland came later', LIST = 'Washington was 1910, California was 1911, and Oregon and Arizona were 1912', REASON = 'Women won the vote there because people in the West liked new ideas'
 /** What's asked, the right one, three others, and why. */
 const VOTE_ASKS = [
   ['Which sentence gives a pattern that’s on the map?', COAST, WRONG_WAY, LIST, REASON, 'It says what three states share, in place and in time. You could check it with a finger on the map.'],
-  ['Which sentence gives a pattern that’s on the map?', SIX, WRONG_WAY, LIST, REASON, 'It says what more than half of them share. You could count them on the map.'],
-  ['Which sentence is only a list?', LIST, COAST, SIX, REASON, 'It reads the map aloud. All of it is true, and it never says what the states have in common.'],
-  ['Which sentence gives a reason, and so isn’t a pattern?', REASON, COAST, SIX, LIST, 'It has a “because” in it. No map can show what people liked, so you’d need another source.'],
+  ['Which sentence gives a pattern that’s on the map?', NEXT_TO, WRONG_WAY, LIST, REASON, 'It says what four neighbors share, in place and in time. You could check it with a finger on the map.'],
+  ['Which sentence is only a list?', LIST, COAST, NEXT_TO, REASON, 'It reads the map aloud. All of it is true, and it never says what the states have in common.'],
+  ['Which sentence gives a reason, and so isn’t a pattern?', REASON, COAST, NEXT_TO, LIST, 'It has a “because” in it. No map can show what people liked, so you’d need another source.'],
 ] as const
 const NOT_THAT = (s: string, asked: string): string => {
   if (s === WRONG_WAY) return 'Look for the numbers from the 1800s. None of them is on the Pacific.'
@@ -262,15 +262,13 @@ Year each joined the United Nations, along one coast:
 > First where, then where exactly, then what doesn’t fit.`,
   }),
   skill({
-    id: 'src.map-cant', title: 'What a map hides', facts: 'maptypes nile flat own',
+    id: 'src.map-cant', title: 'What a map hides', facts: 'maptypes nile own',
     idea: 'One color for a whole area makes it look the same all over, and it rarely is. A big empty area catches the eye, and a small crowded one gets lost. And a map of “how many” is often only a map of where people live. So ask what’s inside a color, and what’s behind a count.',
     hint: 'Is a whole area one color? Is a big area standing out only because it’s big?',
     example: `Egypt, shaded by people for each square mile, is one even color.
 > On the ground, about 97% of its people live along the Nile, on under 5% of the land. The rest is nearly empty.
 > So the color is right as an average, and wrong for almost any place you’d point to.
-> A map with dots would show the river as a line.
-> Someone also chose where one color stops and the next begins, such as at 10% or at 12%.
-> And the Earth is round, so every flat map of the world bends something: size, shape, distance or direction.`,
+> A map with dots would show the river as a line.`,
     make: {
       predict: [['pale-dark', (r) => {
         const { a, b, x, y } = until(r, (q) => { const a = q.pick([5, 8, 10, 12, 20]), x = q.pick([2000, 3000, 4000, 5000]), b = q.pick([200, 300, 400, 600]), y = q.pick([50, 80, 100, 150]); return Math.abs(a * x - b * y) > 8000 ? { a, b, x, y } : null }), more = a * x > b * y
@@ -298,21 +296,23 @@ Two counties lie side by side. One is dark, for high rents. One is pale.
 - Homes near the line may cost about the same on both sides. ~ They may. The color can’t show it.
 - A finer map would show where the change comes. ~ It would.
 > The line is there because the counties were drawn there. On the ground, prices tend to change bit by bit.
-@wrong mercator flat
-? Which sentence is wrong about flat maps of the whole world?
-- Each of them bends something: size, shape, distance or direction. ~ You can’t flatten a ball without bending it.
-- Which one is best depends on what you want to compare. ~ To compare sizes, take one that keeps sizes.
-= A good enough one shows everything just as it is.
-- Some make lands near the poles look too big. ~ The best-known one does.
-> The Earth is round. Every flat map gives up something, so ask what.
+@wrong dogs own
+A map shades each state by how many dogs it has in all.
+? Which sentence goes further than the map does?
+- There are more dogs in the dark states than in the pale ones. ~ That’s just what the color says.
+- The dark states may only be the ones with the most people. ~ They may. It’s the first thing to check.
+= People in the dark states like dogs more than others do.
+- Dogs for each 1,000 people could make a different map. ~ It could. A state with few people might turn dark.
+> More people have more dogs. Divide by the people before you say who likes them.
 @sure biggest own
 ? On a map shaded by county, the counties that catch your eye first are the ones with the most people.
 = false
 > The big ones and the dark ones do. A city can be a speck.
-@sure newer own
-? Move the line between two colors from 10% to 12%, and some counties may change color with nothing new on the ground.
+@sure pale-most own
+A map shades each county by people per square mile.
+? The palest county on it may have the most people.
 = true
-> A county with 11% goes from dark to pale. Someone chose where that line goes.
+> If it’s big enough. A few people on each of very many square miles can add up to more than a crowded speck.
 @all egypt nile
 About 97% of Egypt’s people live along the Nile, on less than 5% of the land.
 ? Which follow?

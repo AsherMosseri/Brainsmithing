@@ -112,20 +112,23 @@ Two made-up islands. In one day, one person can make this much of one or the oth
 = 12 fish or 6 baskets, so 2 fish for each basket.
 . 2.
 ~ 12. :: That’s for a whole day, when 6 baskets could be made. Share it out.
-? Identify the same thing for South.
+? In the time it takes to make one basket, identify how many fish someone on South could have caught.
 = 4 fish or 4 baskets, so 1 fish for each basket.
 . 1.
 ~ 4. :: That’s the whole day again. One basket takes a quarter of it.
-? Explain which island should make the baskets, if they’re going to trade.
-= South, because it gives up less fish for each one.
-. South. A basket costs South only one fish, and it costs North two.
-~ North, since it can make more in a day. :: It can, but each one costs it two fish. Look at what’s given up.
-~ South. :: Yes. The point is in the reason: what does a basket cost each of them?
-? Describe a trade of fish for baskets that helps both, and show how. A basket should cost more than South gives up for it, and less than North does.
-= A price between 1 and 2 fish for a basket, and what each side gains by it.
-. Three fish for two baskets. North would have given up four fish to make those two. South would have caught only two fish in that time, and it gets three.
-~ North gives fish and South gives baskets. :: That’s who gives what. How many for how many?
-~ Two fish for one basket. :: That only suits South. North could make the basket itself for two fish.
+? If they trade, South should make the baskets. Explain why, going by the table.
+= That South gives up fewer fish for each basket than North does.
+. A basket costs South only one fish, and it costs North two. So it’s South that loses less by making them.
+~ South makes more baskets. :: It makes 4 in a day, and North makes 6. What does each one give up for a basket?
+~ Because North is better at fishing. :: It’s better at both. Set what a basket costs North beside what it costs South.
+? Suppose that North gives South 3 fish for 2 baskets. Explain how North comes out ahead.
+= That making two baskets would cost North four fish, and this way it pays three.
+. If North made those two baskets itself, it would catch four fish fewer. This way they cost it only three.
+~ It gets two baskets. :: It could have made them. How many fish would that have cost?
+? Explain how South comes out ahead in the same trade.
+= That South could catch only two fish in the time two baskets take, and it gets three.
+. In the time those two baskets took, South could have caught two fish. It gets three for them.
+~ It gets three fish. :: It could have gone fishing. How many would it have caught in that time?
 ` }),
 ] }
 
@@ -143,12 +146,12 @@ from: The University of Alaska on St. Matthew Island. How much was hunger and ho
 = 1963.
 . 1963.
 ~ About 6,000. :: That’s how many. The part asks when.
-? Describe how the growth from 1957 to 1963 differs from the growth from 1944 to 1957.
+? Describe how the growth from 1957 to 1963, in reindeer a year, differs from the growth from 1944 to 1957.
 = That it was much faster, with a number for each stretch.
-. It sped up. The herd gained about 1,300 in the first 13 years, and about 4,650 in the next 6.
+. It sped up, from about 100 a year to about 775. The herd gained about 1,300 in the first 13 years, and about 4,650 in the next 6.
 ~ It went up both times. :: That’s what’s alike. How much did it gain in each, and in how many years?
 ~ There were more of them to have young. :: That’s a good reason. The part asks what the numbers did.
-? Explain why the herd could grow so fast at first.
+? Explain why the herd could grow so fast.
 = Something that was good for them there, and how it lets more of them live or be born.
 . There was thick lichen, few animals to share it and nothing that hunted them, so nearly every calf lived.
 ~ Because they had babies. :: All animals do. What let so many of these grow up?

@@ -130,6 +130,8 @@ export interface Written {
   facts: string
   /** A scene, then `> ` lines. */
   example: string
+  /** A graph for the example, under its words and over its notes. */
+  chart?: Diagram
   /** Written questions, one after another. */
   items?: string
   /** Made ones. */
@@ -144,7 +146,7 @@ export function skill(w: Written): Skill {
   }
   return {
     id: w.id, title: w.title, idea: w.idea, hint: w.hint, facts: w.facts.split(' ').filter(Boolean), bank,
-    example: { scene: sceneOf(lines.filter((l) => !l.startsWith('> '))), notes: lines.filter((l) => l.startsWith('> ')).map((l) => l.slice(2)) },
+    example: { scene: { ...sceneOf(lines.filter((l) => !l.startsWith('> '))), ...(w.chart ? { chart: w.chart } : {}) }, notes: lines.filter((l) => l.startsWith('> ')).map((l) => l.slice(2)) },
     cites: Object.fromEntries(read.map((x) => [x.name, x.facts])),
   }
 }

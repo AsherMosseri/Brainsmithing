@@ -122,11 +122,12 @@ describe('the numbers in the answers, worked out again', () => {
     const i = taskOf('islands')!, north = cell(i, 'North', 1) / cell(i, 'North', 2), south = cell(i, 'South', 1) / cell(i, 'South', 2)
     expect(part('islands', 'B').one).toBe(`${north}.`); expect(part('islands', 'C').one).toBe(`${south}.`)
     // Three fish for two baskets: less than North would give up, more than South would.
-    expect(3).toBeLessThan(2 * north); expect(3).toBeGreaterThan(2 * south)
+    expect(3).toBeLessThan(2 * north); expect(3).toBeGreaterThan(2 * south); expect(part('islands', 'E').ask).toContain('3 fish for 2 baskets')
+    const words = ['no', 'one', 'two', 'three', 'four']; expect(part('islands', 'D').one).toContain(`costs South only ${words[south]} fish, and it costs North ${words[north]}`); expect(part('islands', 'E').one).toContain(`catch ${words[2 * north]} fish fewer`); expect(part('islands', 'F').one).toContain(`caught ${words[2 * south]} fish`)
   })
   it('reindeer, and beans', () => {
     const r = taskOf('reindeer')!.scene.rows!.map(([y, n]) => [y, Number(n.replace(/\D/g, ''))] as const); expect(part('reindeer', 'A').one).toBe(`${[...r].sort((a, b) => b[1] - a[1])[0][0]}.`)
-    const n = (y: string) => r.find(([x]) => x === y)![1], near = (x: number, step: number) => (Math.round(x / step) * step).toLocaleString('en-US'); expect(part('reindeer', 'B').one).toContain(`about ${near(n('1957') - n('1944'), 100)} in the first ${1957 - 1944} years, and about ${near(n('1963') - n('1957'), 50)} in the next ${1963 - 1957}.`)
+    const n = (y: string) => r.find(([x]) => x === y)![1], near = (x: number, step: number) => (Math.round(x / step) * step).toLocaleString('en-US'); expect(part('reindeer', 'B').one).toContain(`about ${near(n('1957') - n('1944'), 100)} in the first ${1957 - 1944} years, and about ${near(n('1963') - n('1957'), 50)} in the next ${1963 - 1957}.`); expect(part('reindeer', 'B').one).toContain(`from about ${near((n('1957') - n('1944')) / 13, 100)} a year to about ${near((n('1963') - n('1957')) / 6, 25)}.`)
     const [a, b] = taskOf('beans')!.scene.rows!.map(([, v]) => { const xs = v.match(/\d+/g)!.map(Number); return xs.reduce((x, y) => x + y, 0) / xs.length }); expect(part('beans', 'B').one).toBe(`${a} centimeters.`); expect(part('beans', 'C').one).toContain(`by ${a - b} centimeters`)
   })
 })

@@ -88,13 +88,12 @@ A table is called “Bikes sold in Kessel, by month, 2024”.
     id: 'src.change', title: 'Saying what a graph does', facts: 'reindeer own',
     idea: 'To describe a graph, say the big shape first: up, down, level, up and then down. Then put in two numbers with their years. Then say where it bends or breaks the pattern. “It went up” is a start. “It went up from 20 to 60, mostly after 2010” can be checked.',
     hint: 'Which way does it go overall? From what, to what, between which years? Where does it change?',
-    example: `Reindeer on an island in the Bering Sea:
-| 1944 | 29
-| 1957 | 1,350
-| 1963 | About 6,000
-| 1966 | 42
-> The shape: up for 19 years, then almost all gone in three.
-> With numbers: “It rose from 29 in 1944 to about 6,000 in 1963, and fell to 42 by 1966.”
+    chart: { kind: 'chart', form: 'trend', title: 'Riders on a ferry, in thousands', along: [...YEARS], values: [20, 25, 50, 55, 30], step: 10 },
+    example: `
+> The shape: up for 30 years, then down.
+> With numbers: “It rose from 20,000 riders in 1980 to 55,000 in 2010, and fell to 30,000 by 2020.”
+> Where it bends: “Most of the rise came between 1990 and 2000.”
+> A point halfway between the lines for 50 and 60 is at 55.
 > “It changed a lot” would be true, and it would tell nobody anything.`,
     make: {
       choose: [['steepest', (r) => {
@@ -182,7 +181,7 @@ Sales went up by 100 in the first year, by 60 in the second and by 20 in the thi
         return { scene: { text: ['Students who walk to school:'], rows: [['', 'All', 'Walk'], [a, big(size), big(n)], [b, big(other), big(m)]] }, ask: `What percent of the students in ${a} walk?`, value: part, slips: [[n, 'That’s how many walk. The question is how many out of each 100.'], [100 - part, 'That’s the share of those who don’t walk.']], why: `${big(n)} ÷ ${big(size)} is ${n / size}, which is ${part}%.` }
       })],
       predict: [['fair', (r) => {
-        const [a, b] = r.shuffle(TOWNS), [p, q] = r.pick([[10, 25], [20, 30], [15, 40], [20, 45], [30, 10], [40, 15], [35, 20], [45, 25]]), wide = r.pick([4000, 6000, 8000]), few = r.pick([200, 400, 600]), x = wide * p / 100, y = few * q / 100
+        const [a, b] = r.shuffle(TOWNS), [p, q] = r.pick([[10, 25], [20, 30], [15, 40], [20, 45], [25, 35], [30, 10], [40, 15], [35, 20]]), wide = r.pick([4000, 6000, 8000]), few = r.pick([200, 400, 600]), x = wide * p / 100, y = few * q / 100
         return { scene: { text: ['People who grow some of their own food:'], rows: [['', 'People', 'Growers'], [a, big(wide), big(x)], [b, big(few), big(y)]] }, ask: 'In which town is a person more likely to grow food?', options: [opt(a), opt(b)].map((o, i) => ((p > q) === (i === 0) ? good(o.text) : { ...o, why: i === 0 ? `It has more growers because it has more people. Out of each 100 there it’s ${p}.` : `Being small doesn’t make the share big. Out of each 100 there it’s ${q}.` })), then: `In ${a} it’s ${p} of every 100 people. In ${b} it’s ${q}.`, why: `${big(x)} of ${big(wide)} is ${p}%, and ${big(y)} of ${big(few)} is ${q}%.` }
       }]],
     },
@@ -249,7 +248,7 @@ The city of Vasby has 900,000 people and 1,800 stolen bikes a year. The village 
         const yes = [good(`More people came in ${a > b ? 2000 : 2010} than in ${a > b ? 2010 : 2000}`), good(`Of these years, ${[2000, 2010, 2020][[a, b, c].indexOf(Math.max(a, b, c))]} had the most visitors`), good(`From 2000 to 2020 the number ${up ? 'rose' : 'fell'} by ${Math.abs(c - a)}`), good(`Of these years, ${[2000, 2010, 2020][[a, b, c].indexOf(Math.min(a, b, c))]} had the fewest visitors`)]
         const no = [opt(`About ${Math.round((a + b) / 20) * 10} people came in 2005`, '2005 isn’t in the table. Halfway in years needn’t be halfway in visitors.'), opt(`The number ${up ? 'rose' : 'fell'} because the price changed`, 'There’s no price in the table, and no reason.'), opt(`In 2030 it will be ${up ? 'higher' : 'lower'} still`, 'The table ends in 2020.'), opt('The visitors came from far away', 'It says how many. It doesn’t say from where.')]
         const k = r.int(2, 4)
-        return { scene: { text: [`Visitors a day at the ${t} museum:`], rows: [['2000', String(a)], ['2010', String(b)], ['2020', String(c)]] }, ask: 'Which can you say from the table alone?', options: [...r.shuffle(yes).slice(0, k), ...r.shuffle(no).slice(0, 5 - k)], why: 'Put a finger on the row, or the two rows, that show it. If there’s no such row, the table doesn’t say it.' }
+        return { scene: { text: [`Visitors to a small museum in ${t}, by year:`], rows: [['2000', String(a)], ['2010', String(b)], ['2020', String(c)]] }, ask: 'Which can you say from the table alone?', options: [...r.shuffle(yes).slice(0, k), ...r.shuffle(no).slice(0, 5 - k)], why: 'Put a finger on the row, or the two rows, that show it. If there’s no such row, the table doesn’t say it.' }
       }]],
     },
     items: `

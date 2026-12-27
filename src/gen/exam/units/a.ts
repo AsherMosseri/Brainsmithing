@@ -287,6 +287,7 @@ The question: “Explain why the bridge fell.”
 | The river path is pretty. The road has shops | Two facts, about two different things
 | The river path takes 25 minutes, and the road takes 15 | One measure, both routes
 > “Pretty” against “shops” can’t be weighed. Minutes against minutes can.
+> Being alike counts too: “Both of them end at the front gate.”
 > Evaluate the river path: “It’s the better one on most days. It’s 10 minutes longer, but you never wait at a crossing.” There’s a side, a reason, and the best point against it.`,
     make: { all: [['compares', (r) => { const { rows, options } = sideBySide(r); return { scene: { rows }, ask: 'Which sentences compare the two towns?', options, why: 'A comparison has both towns in it, and the same row of the table for both.' } }]] },
     items: `

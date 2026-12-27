@@ -98,8 +98,8 @@ from: The United Nations’ list of its members.
 = That it was a free country already in 1945, and the others weren’t yet.
 . Liberia ruled itself in 1945, so it could join at the start. The others were still ruled from Europe and couldn’t.
 ~ Because it joined in 1945. :: That’s the year again. Why could it, when its neighbors couldn’t?
-? Explain one thing this map can’t tell you about how these countries became independent.
-= One thing that isn’t on the map, and why a year doesn’t show it.
+? Identify one thing this map can’t tell you about how these countries became independent.
+= One thing about it that isn’t on the map.
 . Whether people had to fight for it. The number looks the same after a war and after a vote.
 ~ It doesn’t tell you everything. :: Name one thing that’s missing.
 ~ How many people live there. :: It’s missing too, but the part asks about how they became independent.
@@ -169,7 +169,7 @@ from: The Factory Act of 1833, in short, in our own words.
 ` }),
   task({
     id: 'kadesh', title: 'Two kings, one battle', facts: 'kadesh', text: `
-Around 1274 BC, the armies of Egypt and of the Hittites met at Kadesh. Egypt’s king had the battle carved on temple walls as a great win. Hittite records say that Egypt’s king left in defeat. About fifteen years later, the two sides made a treaty of peace, with much the same terms for both. Copies of it have been found from each side.
+Around 1274 BC, the armies of Egypt and of the Hittites met at Kadesh. Egypt’s king had the battle carved on temple walls as a great win. Hittite records say that Egypt’s king left in defeat. The Hittites kept the town. About fifteen years later, the two sides made a treaty of peace, with much the same terms for both. Copies of it have been found from each side.
 from: What historians know of the two records and the treaty, in our own words.
 ? Identify one thing that both sides’ records agree on.
 = Something that both would have to say: that there was a battle, where, or between whom.
@@ -189,19 +189,19 @@ from: What historians know of the two records and the treaty, in our own words.
 = Something a king would leave out, or couldn’t know.
 . How many of its own soldiers each side lost.
 ~ Who won. :: Both tell you that. They only tell you two different things.
-? Make a claim about how the battle ended. Back it up with one thing from the records, and not the treaty.
-= A side taken, one thing that the records say, and how the two fit.
+? Make a claim about how the battle ended. Back it up with one thing told here, other than the treaty.
+= A side taken, one thing that’s told here, and how the two fit. Who kept the town would do, or that both sides claim the win.
 . Neither side won clearly. Both sides’ records claim it, and that would be hard to do if one army had been crushed.
-~ I think it was a draw. :: That’s a claim. What in the records makes you think so?
-~ Egypt won, because its king said so. :: The Hittite records say the opposite. You’d need something that tells the two apart.
+~ I think it was a draw. :: That’s a claim. What told here makes you think so?
+~ Egypt won, because its king said so. :: The Hittite records say the opposite. What’s told here that isn’t a boast from either side?
 ` }),
   task({
     id: 'votes', title: 'Eleven states, and when women could vote', facts: 'votes-west us19', atlas: VOTE_MAP, text: `
 ${VOTE_KEY}
 From 1920 on, no state could turn a voter away for being a woman. That was a change to the Constitution. Other laws still kept many people from voting, most of all because of race.
 from: The National Park Service, and the National Archives.
-? Identify the state on this map that came first.
-= The state’s name: Wyoming.
+? Identify the place on this map that came first.
+= Its name: Wyoming. It was still a territory in 1869, and a state from 1890.
 . Wyoming.
 ~ Colorado, in 93. :: That’s 1893. The 69 is earlier still.
 ? Identify the state on this map where women had to wait for the change to the Constitution.
@@ -268,8 +268,8 @@ Pick one thing that changed how people lived: a machine, a medicine, a road, a l
 . Printing with metal type, in Europe around 1450.
 ~ The printing press. :: That’s the thing. Add when.
 ~ A long time ago. :: About when? “In the 1400s” would do.
-? Describe how people did the same job before it.
-= What was done, by whom or with what.
+? Describe how things were before it.
+= What people did, or had to do without, before it came.
 . Books were copied by hand, a page at a time, by people trained to do it.
 ~ It was much harder. :: How was it done? Say what someone would have seen.
 ~ They didn’t have it. :: So what did they do in its place?

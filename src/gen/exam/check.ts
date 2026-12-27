@@ -82,7 +82,7 @@ export const CHECK_EXAM: Checkers = {
   'src.pattern/vote-pattern': (q) => {
     // What a sentence claims, held against the words told in place of the map.
     const years = new Map([...q.atlas!.said.matchAll(/([A-Z][a-z]+(?: [A-Z][a-z]+)?), (\d{4})/g)].map((m) => [m[1], Number(m[2])])), all = [...years.values()], between = (a: number, b: number) => (y: number) => y >= a && y <= b
-    const pattern = (o: string) => (o.startsWith('Six of the eleven') && all.length === 11 && all.filter(between(1910, 1914)).length === 6) || (o.startsWith('The three states on the Pacific') && ['Washington', 'Oregon', 'California'].every((s) => between(1910, 1912)(years.get(s)!)))
+    const pattern = (o: string) => (o.startsWith('California and the three states next to it') && ['California', 'Oregon', 'Nevada', 'Arizona'].every((s) => between(1911, 1914)(years.get(s)!))) || (o.startsWith('The three states on the Pacific') && ['Washington', 'Oregon', 'California'].every((s) => between(1910, 1912)(years.get(s)!)))
     const list = (o: string) => { const says = o.match(/\d{4}/g) ?? []; return says.length > 2 && !/\bfrom\b/.test(o) && says.every((y) => all.includes(Number(y))) }
     return pick(q, /a pattern that’s on/.test(q.all) ? pattern : /only a list/.test(q.all) ? list : (o) => o.includes('because'))
   },
