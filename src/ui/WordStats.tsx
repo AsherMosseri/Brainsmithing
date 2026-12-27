@@ -3,12 +3,12 @@
 
 import type { WordStats } from '../subjects/words/stats.ts'
 import { useApp } from './ctx.tsx'
+import { Fold } from './Fold.tsx'
 
 export function WordSection({ w }: { w: WordStats }) {
   const { router } = useApp()
   return (
-    <>
-      <h2 className="subject-name">Words</h2>
+    <Fold id="st-words" title="Words" line={`${w.known} known, ${w.learning} learning`}>
       <section className="section">
         <ul className="rows">
           <li><span className="k">Learning</span><span className="v">{w.learning}</span></li>
@@ -18,6 +18,6 @@ export function WordSection({ w }: { w: WordStats }) {
         </ul>
         <button type="button" className="linkish" onClick={() => router.go('words')}>See your words</button>
       </section>
-    </>
+    </Fold>
   )
 }

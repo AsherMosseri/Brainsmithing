@@ -5,7 +5,7 @@ import type { Passage } from '../src/gen/reading/kit.ts'
 import { allPassages, loadLonger } from '../src/gen/reading/reading.ts'
 import { fits, logOf, targets } from './after-session'
 import { ENGLISH } from './grammar'
-import { blockOf, enterRight, headingOf, planOf, pressAll as type, promptOf, scan, toQuestion } from './helpers'
+import { blockOf, enterRight, headingOf, planOf, pressAll as type, promptOf, scan, toQuestion, unfold } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Reading: a passage in a session, on a phone (the passage and its question are
@@ -189,6 +189,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     await page.keyboard.press('Escape')
     await page.getByRole('link', { name: 'Stats' }).click()
     await expect(page.getByRole('heading', { name: 'Reading', exact: true })).toBeVisible()
+    await unfold(page)
     await expect(page.getByText('Too few to say').first()).toBeVisible()
     await look(page, 'Stats with reading')
     expect(errors).toEqual([])

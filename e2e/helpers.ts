@@ -22,9 +22,9 @@ export async function pictureOf(page: Page): Promise<string> {
 
 /** The block label in the session header, and the screen's main heading. */
 export const blockOf = (page: Page) => page.locator('.sess-head .block')
-/** Unfolds every unit on a lesson page, so that any lesson can be pressed. */
+/** Unfolds every unit on a lesson page, or every part of Stats, Coach or About, so that anything in them can be pressed. */
 export async function unfold(page: Page) {
-  for (const shut of await page.locator('details.jv-unit:not([open]) > summary').all().then((all) => all.reverse())) await shut.click()
+  for (const shut of await page.locator('details:is(.jv-unit, .fold):not([open]) > summary').all().then((all) => all.reverse())) await shut.click()
 }
 export const headingOf = (page: Page) => page.locator('main h1')
 /** On Today, "What's in it": the plan's parts, folded or not. Its text is the parts one after another, with nothing between them. */

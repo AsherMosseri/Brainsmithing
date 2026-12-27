@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { unfold } from './helpers.ts'
 
 // The plan's matrix: phone, iPad and Mac sizes (390 x 844, 820 x 1180,
 // 1440 x 900), each in light, dark and reduced motion, in both browsers. One
@@ -98,6 +99,7 @@ for (const size of SIZES) {
         for (const tab of ['Stats', 'Coach', 'Settings']) {
           await page.getByRole('link', { name: tab }).click()
           await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+          await unfold(page)
           await fitsWidth(page, tab)
           if (axe && wide) await scan(page, tab)
         }

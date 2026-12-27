@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { unfold } from './helpers.ts'
 
 // Accessibility: an axe scan (WCAG 2.1 A and AA, plus axe's best practices such
 // as one main landmark and a level-one heading) of every screen in light and
@@ -62,9 +63,14 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('link', { name: tab }).click()
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await scan(page, tab)
+      // And with every part open.
+      await unfold(page)
+      await scan(page, `${tab}, unfolded`)
     }
     await page.getByRole('button', { name: /About/ }).click()
     await scan(page, 'about')
+    await unfold(page)
+    await scan(page, 'about, unfolded')
     // Licence texts open beside the app, never in place of it (a Home Screen app has no back button).
     await expect(page.getByRole('link', { name: 'licenses.txt' })).toHaveAttribute('target', '_blank')
     await ctx.close()

@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { allTasks, loadAllWriting } from '../src/gen/writing/writing.ts'
 import { fits, logOf, targets } from './after-session'
 import { ENGLISH } from './grammar'
-import { blockOf, enterRight, headingOf, keptWriting as kept, pieceFor, planOf, pressAll as type, scan, writePiece } from './helpers'
+import { blockOf, enterRight, headingOf, keptWriting as kept, pieceFor, planOf, pressAll as type, scan, writePiece, unfold } from './helpers'
 import { MATH } from './math-map.ts'
 import { day, writingSeed } from './writing-seed'
 
@@ -171,6 +171,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     // One a day: the list says so, and Stats keeps the kind tried.
     await page.getByRole('link', { name: 'Stats' }).click()
     await expect(page.getByRole('heading', { name: 'Writing', exact: true })).toBeVisible()
+    await unfold(page)
     await scan(page, 'Stats with writing')
     await page.getByRole('link', { name: 'Today' }).click()
     await button(page, 'Write something').click()

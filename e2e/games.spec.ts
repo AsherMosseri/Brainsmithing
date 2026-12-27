@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, planOf, scan } from './helpers'
+import { headingOf, planOf, scan, unfold } from './helpers'
 
 // The brain games: found on Today after a first session, each played to its
 // end from the keyboard on a controlled clock, with what it leaves in the log
@@ -113,7 +113,9 @@ for (const names of [['Number recall', 'Lit path', 'Look back'], ['Missing piece
     // What was played changes nothing about the day's plan.
     await expect(planOf(page)).toHaveText(plan!)
     await page.getByRole('link', { name: 'Stats' }).click()
-    const rows = page.locator('section').filter({ hasText: 'What you’ve played' }).locator('.rows .k')
+    await expect(page.getByRole('heading', { name: 'Games and puzzles' })).toBeVisible()
+    await unfold(page)
+    const rows = page.locator('section.section').filter({ hasText: 'What you’ve played' }).locator('.rows .k')
     await expect(rows).toHaveCount(names.length)
     for (const name of names) await expect(rows.filter({ hasText: name })).toHaveCount(1)
     expect(errors).toEqual([])

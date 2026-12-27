@@ -92,11 +92,6 @@
 .mock-ranks summary, .mock-log summary { padding: 10px 0; cursor: pointer; color: var(--accent); }
 .mock-log ol { list-style: decimal; padding-left: 1.4em; display: grid; gap: 4px; }
 
-/* on this page: one column only */
-.coach-toc ul { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; column-gap: 18px; }
-.coach-toc a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--accent); text-underline-offset: 3px; }
-@media (min-width: 900px) { .coach-toc { display: none; } }
-
 /* presentation practice */
 .pres-clock { margin-top: 16px; }
 .pres-time { font-size: 3.4rem; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; margin: 0; }

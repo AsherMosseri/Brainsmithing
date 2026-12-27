@@ -3,34 +3,37 @@
 
 import type { ReactNode } from 'react'
 import type { MathStats } from '../subjects/math/stats.ts'
+import { Fold } from './Fold.tsx'
 import { pct } from './format.ts'
 
-interface Words { name: string; check: Record<Exclude<MathStats['check'], 'done'>, string>; accuracy: string }
+interface Words { id: string; name: string; check: Record<Exclude<MathStats['check'], 'done'>, string>; accuracy: string }
+/** The line on the fold, before there's anything to count. */
+const CHECK: Words['check'] = { 'part-way': 'Its check is part-way through', 'new topics': 'New topics to check', 'not started': 'Starts with a short check' }
 const MATH_WORDS: Words = {
-  name: 'Math',
+  id: 'st-math', name: 'Math',
   check: {
     'part-way': 'The math check is part-way through. Counts by topic show once it’s done.',
     'new topics': 'Math has new topics. A short check of them comes in your next sessions.',
     'not started': 'Math starts with a short check of what you already know.',
   },
-  accuracy: 'Your chance of getting a typical problem right today, across the math here so far.',
+  accuracy: 'Your chance of getting a typical problem right today, across the math here.',
 }
 const ENGLISH_WORDS: Words = {
-  name: 'English',
+  id: 'st-english', name: 'English',
   check: {
     'part-way': 'The English check is part-way through. Counts by topic show as their questions are done.',
     'new topics': 'English has new topics. A short check of them comes in your next sessions.',
     'not started': 'English starts with a short check of what you already know.',
   },
-  accuracy: 'Your chance of knowing the right choice in a typical question today, without a lucky guess.',
+  accuracy: 'Your chance of knowing the right choice in a typical question today, lucky guesses aside.',
 }
 export const MathSection = (p: { m: MathStats; trend: ReactNode }) => <Section {...p} words={MATH_WORDS} />
 export const EnglishSection = (p: { m: MathStats; trend: ReactNode }) => <Section {...p} words={ENGLISH_WORDS} />
 
 function Section({ m, trend, words }: { m: MathStats; trend: ReactNode; words: Words }) {
+  const known = m.strands.reduce((n, s) => n + s.known, 0), learning = m.strands.reduce((n, s) => n + s.learning, 0)
   return (
-    <>
-      <h2 className="subject-name">{words.name}</h2>
+    <Fold id={words.id} title={words.name} line={m.strands.length > 0 ? `${known} known, ${learning} learning` : m.check === 'done' ? undefined : CHECK[m.check]}>
       {m.check !== 'done' && (
         <section className="section">
           <p className="lead">{words.check[m.check]}</p>
@@ -73,6 +76,6 @@ function Section({ m, trend, words }: { m: MathStats; trend: ReactNode; words: W
           <ul className="rows">{m.fading.map((t) => <li key={t}><span className="k">{t}</span></li>)}</ul>
         </section>
       )}
-    </>
+    </Fold>
   )
 }

@@ -12,6 +12,7 @@ import { withLearner, strengthPlace, type LearnerNeed } from '../subjects/ftc/se
 import { asSelectionTeams, parseTeams, scoutGet, strengths, teamsPath, type ScoutTeamStats } from '../subjects/ftc/scout.ts'
 import { SEASON, type CoachSettings } from '../subjects/ftc/team.ts'
 import { arrive } from './focus.ts'
+import { Fold } from './Fold.tsx'
 
 type Load =
   | { k: 'idle' }
@@ -48,8 +49,7 @@ export function MockSelection({ cfg }: { cfg: CoachSettings }) {
   const shown = load.k === 'ready' && load.code !== code ? { k: 'idle' as const } : load
 
   return (
-    <section className="section" aria-labelledby="coach-select">
-      <h2 id="coach-select">Mock alliance selection</h2>
+    <Fold id="coach-select" title="Mock alliance selection" line="Choose and be chosen, on real rankings">
       {!code ? (
         <p className="lead">Add the event code under Team to load that event’s rankings from FTCScout.</p>
       ) : shown.k === 'idle' ? (
@@ -71,7 +71,7 @@ export function MockSelection({ cfg }: { cfg: CoachSettings }) {
       ) : (
         <Ready key={run} stats={shown.stats} code={shown.code} team={cfg.team} onAgain={() => setRun((r) => r + 1)} />
       )}
-    </section>
+    </Fold>
   )
 }
 

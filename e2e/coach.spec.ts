@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { MATCH_MS, planDrill, type DrillPlan } from '../src/subjects/ftc/drill.ts'
+import { unfold } from './helpers.ts'
 
 // The Coach screen: the pre-match checklist (kept on the device, across a
 // reload), the timing card with the network off, the timed-calls drill on a
@@ -60,9 +61,14 @@ const attempts = (page: Page) => page.evaluate(() => new Promise<Attempt[]>((res
   }
 }))
 
+/** Opens every part, once the page is there. After a reload they're folded again. */
+async function openParts(page: Page) {
+  await expect(page.getByRole('heading', { level: 1, name: 'Drive coach' })).toBeVisible()
+  await unfold(page)
+}
 async function openCoach(page: Page) {
   await page.goto('/coach')
-  await expect(page.getByRole('heading', { level: 1, name: 'Drive coach' })).toBeVisible()
+  await openParts(page)
 }
 
 async function saveTeam(page: Page, team = TEAM, event = 'xtest') {
@@ -96,24 +102,26 @@ test.describe('Coach', () => {
 
   test('the checklist keeps its ticks across a reload; New match clears them, with an undo', async ({ page }) => {
     await openCoach(page)
-    await expect(page.getByText('0 of 18 done.')).toBeVisible()
+    await expect(page.getByText('0 of 18 done')).toBeVisible()
     await page.getByRole('checkbox', { name: /Phones in airplane mode/ }).check()
     await page.getByRole('checkbox', { name: /Press start right as the match starts/ }).check()
-    await expect(page.getByText('2 of 18 done.')).toBeVisible()
+    await expect(page.getByText('2 of 18 done')).toBeVisible()
     await page.reload()
+    // With ticks in it, it's open by itself.
     await expect(page.getByRole('checkbox', { name: /Phones in airplane mode/ })).toBeChecked()
     await expect(page.getByRole('checkbox', { name: /Press start right as the match starts/ })).toBeChecked()
     await expect(page.getByRole('checkbox', { name: /Four POLLEN pre-loads/ })).not.toBeChecked()
     // Each check cites its rules.
     await expect(page.locator('.check').filter({ hasText: 'Robot signs show' })).toContainText('Rules G303, R402')
     await page.getByRole('button', { name: 'New match' }).click()
-    await expect(page.getByText('0 of 18 done.')).toBeVisible()
+    await expect(page.getByText('0 of 18 done')).toBeVisible()
     await expect(page.getByRole('status').filter({ hasText: 'Cleared 2 ticks for the next match.' })).toBeVisible()
     await page.getByRole('button', { name: 'Undo' }).click()
-    await expect(page.getByText('2 of 18 done.')).toBeVisible()
+    await expect(page.getByText('2 of 18 done')).toBeVisible()
     await page.getByRole('button', { name: 'New match' }).click()
     await page.reload()
-    await expect(page.getByText('0 of 18 done.')).toBeVisible()
+    await openParts(page)
+    await expect(page.getByText('0 of 18 done')).toBeVisible()
     await expect(page.getByRole('button', { name: 'New match' })).toBeDisabled()
   })
 
@@ -122,9 +130,11 @@ test.describe('Coach', () => {
     await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state)).toBe('activated')
     await page.reload()
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true)
+    await openParts(page)
     await page.getByRole('checkbox', { name: /Fresh robot battery/ }).check()
     await context.setOffline(true)
     await page.reload()
+    await openParts(page)
     const timing = page.getByRole('region', { name: 'Timing' })
     await expect(timing).toBeVisible()
     await expect(timing.getByRole('definition').first()).toHaveText('30 s')
@@ -353,6 +363,7 @@ test.describe('Coach', () => {
     await page.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Saved.' })).toBeVisible()
     await page.reload()
+    await openParts(page)
     await expect(page.getByLabel('Team number')).toHaveValue('900002')
     await expect(page.getByLabel('Event code')).toHaveValue('XTEST')
     await expect(page.getByLabel('Tip cycle, in seconds')).toHaveValue('14')
@@ -441,6 +452,7 @@ test.describe('Coach', () => {
     await expect(log.locator('.evidence li').first()).toContainText('Jan 8, 2030, for Think and Design')
     await scan(page, 'evidence log')
     await page.reload()
+    await openParts(page)
     await expect(log.locator('.evidence li')).toHaveCount(2)
     await log.getByRole('button', { name: /^Delete the entry from Jan 6, 2030/ }).click()
     await expect(log.locator('.evidence li')).toHaveCount(1)
@@ -489,16 +501,17 @@ test.describe('Coach', () => {
     await expect(pres.locator('audio')).toHaveCount(0)
   })
 
-  test('on a phone, the list of parts scrolls to each one without changing the address', async ({ page }) => {
+  test('on a phone it’s a list of parts, each folded until it’s pressed, and open again after a drill', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await openCoach(page)
-    const toc = page.getByRole('navigation', { name: 'On this page' })
-    await toc.getByRole('link', { name: 'Evidence log' }).click()
-    await expect(page.getByRole('heading', { name: 'Evidence log' })).toBeFocused()
-    await expect(page.getByRole('heading', { name: 'Evidence log' })).toBeInViewport()
+    await page.goto('/coach')
+    const parts = page.locator('details.fold')
+    await expect(parts).toHaveCount(8)
+    await expect(page.locator('details.fold[open]')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Team', exact: true })).toBeInViewport()
+    await page.getByRole('heading', { name: 'Evidence log' }).click()
+    await expect(page.getByLabel('What happened')).toBeVisible()
+    await expect(page.locator('details.fold[open]')).toHaveCount(1)
     expect(new URL(page.url()).hash).toBe('')
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await expect(toc).toBeHidden()
   })
 
   test('every target is at least 44 px, and nothing scrolls sideways at 320 px', async ({ page }) => {

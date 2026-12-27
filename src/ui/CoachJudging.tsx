@@ -9,6 +9,7 @@ import { asText, AWARD_NAME, AWARDS, dayText, evidenceOf, gaps, MAX_PROOF, MAX_T
 import { CHIMES, chimesDue, clock, leftText, runText } from '../subjects/ftc/presentation.ts'
 import { cleanDate } from '../subjects/ftc/team.ts'
 import { useApp, useDerived, useNow } from './ctx.tsx'
+import { Fold } from './Fold.tsx'
 import { Status } from './Status.tsx'
 import { primeTones, releaseTones, tone } from './tones.ts'
 
@@ -127,12 +128,8 @@ export function Presentation() {
   const running = start !== null
   const ms = running ? now - start : runs[0] ?? 0
   return (
-    <section className="section" aria-labelledby="coach-present">
-      <h2 id="coach-present">Presentation practice</h2>
-      <p className="lead">
-        The team has up to 5 minutes to present before the judges’ questions (rules A205, A207).
-        Run it out loud. Tones play at 4:00, 4:30 and 5:00.
-      </p>
+    <Fold id="coach-present" title="Presentation practice" line="Up to 5 minutes, out loud">
+      <p className="lead">The team has up to 5 minutes before the judges’ questions (rules A205, A207). Tones play at 4:00, 4:30 and 5:00.</p>
       <label className="toggle">
         <span>Record it to listen back<small>It stays on this screen, never saved or sent. The tones are off while it records.</small></span>
         <input type="checkbox" checked={record} disabled={running} onChange={(e) => setRecord(e.target.checked)} />
@@ -154,7 +151,7 @@ export function Presentation() {
         </div>
       )}
       {runs.length > 1 && <p className="pres-runs">Runs this visit, latest first: {runs.map((r) => clock(r)).join(', ')}.</p>}
-    </section>
+    </Fold>
   )
 }
 
@@ -234,11 +231,8 @@ export function EvidenceLog() {
   const missing = gaps(list).map((a) => AWARD_NAME[a])
   const shown = all ? list : list.slice(0, SHOWN)
   return (
-    <section className="section" aria-labelledby="coach-evidence">
-      <h2 id="coach-evidence">Evidence log</h2>
-      <p className="lead">
-        What the team did, written down while it’s fresh, for the portfolio and the interview. Entries sync with your other settings.
-      </p>
+    <Fold id="coach-evidence" title="Evidence log" line={list.length === 0 ? 'What the team did, for the portfolio' : list.length === 1 ? '1 entry' : `${list.length} entries`}>
+      <p className="lead">Write down what the team did while it’s fresh. It’s for the portfolio and the interview.</p>
       <form onSubmit={(e) => void add(e)} noValidate className="evidence-form">
         <div className="field">
           <label htmlFor="ev-text">What happened</label>
@@ -295,6 +289,6 @@ export function EvidenceLog() {
           </div>
         </>
       )}
-    </section>
+    </Fold>
   )
 }

@@ -4,7 +4,7 @@ import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { WORDS } from '../src/gen/words/bank/index.ts'
 import { fits, targets } from './after-session'
 import { ENGLISH } from './grammar'
-import { blockOf, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan } from './helpers'
+import { blockOf, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan, unfold } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Words, on a controlled clock: a review typed with the device's keyboard (a
@@ -173,6 +173,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     await page.getByRole('button', { name: 'Back to today' }).click()
     await page.getByRole('link', { name: 'Stats' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'Words' })).toBeVisible()
+    await unfold(page)
     await look(page, 'Stats with words')
     await page.getByRole('button', { name: 'See your words' }).click()
     await expect(headingOf(page)).toHaveText('Your words')

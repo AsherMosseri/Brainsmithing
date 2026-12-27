@@ -78,9 +78,9 @@ test('first launch: baseline, first lesson, pause and resume, stats', async ({ p
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('First, what you already know')
   await expect(page.getByText(/^About \d+ minutes: a quick mental-math check, then your first trick\.$/)).toBeVisible()
   await shot(page, '01-home-first')
-  await expect(page.getByText('When do you sleep?')).toBeVisible()
+  await expect(page.getByText('When’s bedtime on school nights?')).toBeVisible()
   await page.getByRole('button', { name: 'Not now' }).first().click()
-  await expect(page.getByText('When do you sleep?')).toHaveCount(0)
+  await expect(page.getByText('When’s bedtime on school nights?')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Begin' }).click()
   await expect(page.getByRole('heading', { name: /timing check/ })).toBeVisible()

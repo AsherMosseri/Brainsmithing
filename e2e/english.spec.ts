@@ -2,7 +2,7 @@ import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { ENGLISH } from './grammar'
-import { blockOf, enter, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan } from './helpers'
+import { blockOf, enter, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan, unfold } from './helpers'
 import { MATH } from './math-map.ts'
 
 // English, on a controlled clock: its check (first screen, "I haven't learned
@@ -175,6 +175,7 @@ for (const c of CELLS) test.describe(c.name, () => {
 
     await page.goto('/stats')
     await expect(page.getByRole('heading', { level: 2, name: 'English', exact: true })).toBeVisible()
+    await unfold(page)
     await expect(page.getByText('The English check is part-way through.')).toBeVisible()
     await look(page, 'Stats with English')
     await page.getByRole('link', { name: 'Settings' }).click()

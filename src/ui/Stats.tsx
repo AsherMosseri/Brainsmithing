@@ -1,7 +1,8 @@
-// Stats, with no streaks and no levels: per subject, predicted accuracy
-// (Pref), review success where it means something, retention, plain counts
-// and what's fading; mental math's number ranges and speeds; then the review
-// load ahead across subjects.
+// Stats, with no streaks and no levels: each subject is one line on where it
+// stands, and the rest of it is folded under that. In the folds: predicted
+// accuracy (Pref), review success where it means something, retention, plain
+// counts and what's fading; mental math's number ranges and speeds; and last the
+// review load ahead across subjects.
 
 import { useMemo } from 'react'
 import { SUBJECT, type Status } from '../subjects/mental/catalog.ts'
@@ -24,6 +25,7 @@ import { settingsOf } from '../engine/settings.ts'
 import { likelyInput, useApp, useDerived, useNow, usePieces } from './ctx.tsx'
 import { useTricks } from './useWords.ts'
 import { pct, titleOf } from './format.ts'
+import { Fold } from './Fold.tsx'
 import { Header } from './Header.tsx'
 import { EnglishSection, MathSection } from './MathStats.tsx'
 import { ReadingSection } from './ReadingStats.tsx'
@@ -81,15 +83,15 @@ export function Stats() {
         <>
           {!seenNote && (
             <div className="banner">
-              <span>Mixed practice feels harder than one kind at a time, and it sticks better. Scoring a little lower in it is expected.</span>
+              <span>Mixed practice feels harder, and it sticks better. Scoring a little lower in it is expected.</span>
               <button type="button" className="linkish" onClick={() => void booted.store.record({ k: 'st', key: 'seen.mixedNote', val: true })}>Got it</button>
             </div>
           )}
-          <h2 className="subject-name">Mental math</h2>
+          <Fold id="st-mental" title="Mental math" line={`${st.counts.known} known, ${st.counts.learning + st.counts.lesson} learning`}>
           <section className="section">
             <h3>Predicted accuracy</h3>
             <p className="big">{pct(st.pref)}</p>
-            <p className="lead">Your chance of getting a typical problem right today. Practice stays near 80% right on purpose, so this number shows progress, not a session’s score.</p>
+            <p className="lead">Your chance of getting a typical problem right today. A session’s own score stays near 80% on purpose.</p>
             {change.last30 !== null && <p className="lead">{changeLine(change.last30, change.prev30)}</p>}
             <Trend series={series} />
           </section>
@@ -145,6 +147,7 @@ export function Stats() {
               </ul>
             </section>
           )}
+          </Fold>
           {showMath && (
             <MathSection m={ma} trend={<>
               {mathChange.last30 !== null && <p className="lead">{changeLine(mathChange.last30, mathChange.prev30)}</p>}
@@ -162,8 +165,7 @@ export function Stats() {
           {hasWriting(d) && <WritingSection x={writingStats(d, pieces)} />}
           {hasSpelling(d) && <SpellingSection x={sp} />}
           {showFtc && (
-            <>
-              <h2 className="subject-name">FTC drive coaching</h2>
+            <Fold id="st-ftc" title="FTC drive coaching" line={`${ft.cards.started} of ${ft.cards.total} cards started, ${ft.cards.due} due today`}>
               {ft.pref !== null && (
                 <section className="section">
                   <h3>Predicted accuracy</h3>
@@ -202,30 +204,28 @@ export function Stats() {
                   </ul>
                 </section>
               )}
-            </>
+            </Fold>
           )}
           {games.length > 0 && (
-            <>
-              <h2 className="subject-name">Games and puzzles</h2>
+            <Fold id="st-games" title="Games and puzzles" line={`${games.length} played`}>
               <section className="section">
-                <p className="lead">What you’ve played, and how hard it is now. Each game keeps to about 4 in 5 right, and being good at one says nothing about anything else.</p>
+                <p className="lead">What you’ve played, and how hard it is now. Each game keeps to about 4 in 5 right.</p>
                 <ul className="rows">
                   {games.map((x) => <li key={x.title}><span className="k">{x.title}<small>{x.detail}</small></span><span className="v">{x.count}</span></li>)}
                 </ul>
               </section>
-            </>
+            </Fold>
           )}
           {wordy.length > 0 && (
-            <>
-              <h2 className="subject-name">Trivia and riddles</h2>
+            <Fold id="st-wordy" title="Trivia and riddles" line={wordy.map((x) => x.count).join(', ')}>
               <section className="section">
                 <ul className="rows">{wordy.map((x) => <li key={x.title}><span className="k">{x.title}<small>{x.detail}</small></span><span className="v">{x.count}</span></li>)}</ul>
               </section>
-            </>
+            </Fold>
           )}
-          <h2 className="subject-name">Review time ahead</h2>
+          <Fold id="st-ahead" title="Review time ahead" line={total === 0 ? 'Nothing due in the next 30 days' : total < 1 ? 'Under a minute in the next 30 days' : `${minutes(total)} in the next 30 days`}>
           <section className="section">
-            <p className="lead">{total > 0 ? `Minutes of review a day for the next 30 days: ${total < 1 ? 'under a minute' : `${Math.round(total * 10) / 10}`} in all.` : 'Nothing comes due in the next 30 days yet.'}</p>
+            <p className="lead">{total > 0 ? 'Minutes of review a day.' : 'Reviews show here once something is due to come back.'}</p>
             {total > 0 && <svg className="forecast" viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label={`Today ${forecast[0]} minutes; most in a day ${maxDay} minutes`}>
               {forecast.map((m, i) => {
                 const h = (m / maxDay) * 60
@@ -234,6 +234,7 @@ export function Stats() {
               <line x1="0" x2="300" y1="63" y2="63" stroke="currentColor" strokeOpacity=".3" />
             </svg>}
           </section>
+          </Fold>
         </>
       )}
       <div className="spacer" />
@@ -241,6 +242,7 @@ export function Stats() {
   )
 }
 
+const minutes = (n: number) => { const m = Math.round(n); return `About ${m} minute${m === 1 ? '' : 's'}` }
 const points = (n: number) => `${Math.abs(n)} point${Math.abs(n) === 1 ? '' : 's'}`
 const moved = (n: number) => (n === 0 ? 'no change' : `${n > 0 ? 'up' : 'down'} ${points(n)}`)
 

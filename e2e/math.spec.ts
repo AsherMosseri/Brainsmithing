@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
-import { blockOf, enterRight, headingOf, planOf, pressAll as type, promptOf, scan, solve } from './helpers'
+import { blockOf, enterRight, headingOf, planOf, pressAll as type, promptOf, scan, solve, unfold } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Math, on a controlled clock: the check (its first screen, "I haven't learned
@@ -173,6 +173,7 @@ for (const c of CELLS) test.describe(c.name, () => {
 
     await page.getByRole('link', { name: 'Stats' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'Math', exact: true })).toBeVisible()
+    await unfold(page)
     await expect(page.locator('.rows li').filter({ hasText: 'Whole numbers' })).toContainText(/\d+ known/)
     await look(page, 'Stats with math')
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { enter, enterRight, scan } from './helpers'
+import { enter, enterRight, scan, unfold } from './helpers'
 
 // FTC in a real session: day 1 is mental math's baseline, then the clock moves
 // a day and the session teaches new FTC cards, runs a dive, and recalls the
@@ -137,6 +137,7 @@ test('day 2: new FTC cards taught, a dive, and the cards recalled at the end', a
   await page.getByRole('button', { name: 'Back to today' }).click()
   await page.getByRole('link', { name: 'Stats' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'FTC drive coaching' })).toBeVisible()
+  await unfold(page)
   await expect(page.locator('.rows li').filter({ hasText: 'Started' })).toContainText(new RegExp(`^Started${seen.teach} of \\d+$`))
   await expect(page.getByRole('heading', { level: 3, name: 'Practice' })).toBeVisible()
   await look(page, 'ftc-07-stats')

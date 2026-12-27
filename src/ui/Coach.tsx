@@ -5,7 +5,7 @@
 // log. Then the team settings. The team number, event code and evidence live
 // only in `st` settings events, never in the code.
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type MouseEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type RefObject } from 'react'
 import { CHECKLIST, TIMING } from '../subjects/ftc/checklist.ts'
 import { cleanCycle, cleanDate, cleanEvent, cleanTeam, coachSettings, CYCLE, KEYS, SEASON, type CoachSettings } from '../subjects/ftc/team.ts'
 import { STALE, STALE_SINCE } from '../subjects/ftc/stale.ts'
@@ -16,6 +16,7 @@ import { RealMatches } from './CoachMatches.tsx'
 import { MockSelection } from './CoachSelection.tsx'
 import { useApp, useDerived } from './ctx.tsx'
 import { arrive } from './focus.ts'
+import { Fold } from './Fold.tsx'
 import { Header } from './Header.tsx'
 import { Status } from './Status.tsx'
 import { primeTones } from './tones.ts'
@@ -44,7 +45,6 @@ export function CoachScreen() {
     <div className="screen coach">
       <Header at="coach" />
       <h1 className="page-title" tabIndex={-1}>Drive coach</h1>
-      <OnThisPage />
       <div className="coach-cols">
         <div className="coach-col">
           <Checklist />
@@ -64,27 +64,6 @@ export function CoachScreen() {
   )
 }
 
-const PARTS: [string, string][] = [
-  ['coach-checks', 'Checklist'], ['coach-timing', 'Timing'], ['coach-drill', 'Timed calls'], ['coach-matches', 'Real matches'], ['coach-select', 'Mock selection'],
-  ['coach-present', 'Presentation'], ['coach-evidence', 'Evidence log'], ['coach-team', 'Team'],
-]
-
-/** In one column the page is long: a list of its parts (hidden in two columns). */
-function OnThisPage() {
-  const jump = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
-    // No hash change: in a Home Screen app that resets the microphone permission.
-    e.preventDefault()
-    const h = document.getElementById(id)
-    h?.scrollIntoView({ block: 'start' })
-    arrive(h, e.currentTarget)
-  }
-  return (
-    <nav className="coach-toc" aria-label="On this page">
-      <ul>{PARTS.map(([id, label]) => <li key={id}><a href={`#${id}`} onClick={jump(id)}>{label}</a></li>)}</ul>
-    </nav>
-  )
-}
-
 const storage = (): Storage | null => { try { return localStorage } catch { return null } }
 
 function Checklist() {
@@ -100,9 +79,8 @@ function Checklist() {
   const newMatch = () => { setUndo(ticks); put(new Set()) }
   const total = checkCount()
   return (
-    <section className="section" aria-labelledby="coach-checks">
-      <h2 id="coach-checks">Pre-match checklist</h2>
-      <p className="lead">{ticks.size} of {total} done. Ticks stay on this device.</p>
+    <Fold id="coach-checks" title="Pre-match checklist" line={`${ticks.size} of ${total} done`} open={ticks.size > 0}>
+      <p className="lead">Ticks stay on this device.</p>
       {CHECKLIST.map((g) => (
         <fieldset key={g.id} className="checks">
           <legend>{g.title}</legend>
@@ -123,7 +101,7 @@ function Checklist() {
       <Status msg={undo ? `Cleared ${undo.size === 1 ? '1 tick' : `${undo.size} ticks`} for the next match.` : null}>
         <button type="button" className="linkish" onClick={() => { const u = undo; setUndo(null); if (u) put(u) }}>Undo</button>
       </Status>
-    </section>
+    </Fold>
   )
 }
 
@@ -132,8 +110,7 @@ const Changed = () => <small className="changed">{STALE_SINCE ?? 'A Team Update'
 
 function TimingCard() {
   return (
-    <section className="section" aria-labelledby="coach-timing">
-      <h2 id="coach-timing">Timing</h2>
+    <Fold id="coach-timing" title="Timing" line="How long each part of a match is">
       <dl className="timing">
         {TIMING.map((l) => (
           <div key={l.label}>
@@ -142,19 +119,15 @@ function TimingCard() {
           </div>
         ))}
       </dl>
-    </section>
+    </Fold>
   )
 }
 
 function DrillSetup({ cfg, mode, setMode, onStart, head }: { cfg: CoachSettings; mode: DrillMode; setMode: (m: DrillMode) => void; onStart: () => void; head: RefObject<HTMLHeadingElement | null> }) {
   const modes: [DrillMode, string][] = [['tap', 'Tap the call'], ['say', 'Say it']]
   return (
-    <section className="section" aria-labelledby="coach-drill">
-      <h2 id="coach-drill" ref={head} tabIndex={-1}>Timed calls</h2>
-      <p className="lead">
-        A whole match in real time. A tone plays, you see what happens, and you have 3 seconds to make the call.
-        It uses a {cfg.cycle}-second tip cycle, which you can change under Team.
-      </p>
+    <Fold id="coach-drill" title="Timed calls" line="A whole match in real time" head={head}>
+      <p className="lead">A tone plays, you see what happens, and you have 3 seconds to make the call. Tips come on a {cfg.cycle}-second tip cycle, set under Team.</p>
       <div className="field">
         <span id="coach-mode">How you answer</span>
         <div className="lengths" role="radiogroup" aria-labelledby="coach-mode">
@@ -162,12 +135,12 @@ function DrillSetup({ cfg, mode, setMode, onStart, head }: { cfg: CoachSettings;
             <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}>{label}</button>
           ))}
         </div>
-        <small>{mode === 'tap' ? 'Tap the right call from four, or press 1 to 4.' : 'Say the call out loud, then rate yourself after each window: called it, late or missed.'}</small>
+        <small>{mode === 'tap' ? 'Tap the right call from four, or press 1 to 4.' : 'Say it out loud, then rate yourself: called it, late or missed.'}</small>
       </div>
       <div className="fb-actions">
         <button type="button" className="secondary" onClick={onStart}>Start a match</button>
       </div>
-    </section>
+    </Fold>
   )
 }
 
@@ -229,9 +202,7 @@ function TeamForm({ cfg }: { cfg: CoachSettings }) {
     </div>
   )
   return (
-    <section className="section" aria-labelledby="coach-team">
-      <h2 id="coach-team">Team</h2>
-      <p className="lead">These save with your other settings and sync the same way.</p>
+    <Fold id="coach-team" title="Team" line={cfg.team ? `Team ${cfg.team}${cfg.event ? `, ${cfg.event}` : ''}` : 'Your number, your event and your tip cycle'}>
       <form onSubmit={submit} noValidate>
         {input('team', 'Team number', 'Your team makes its own choices in the mock selection.', { inputMode: 'numeric', autoComplete: 'off', maxLength: 6 })}
         {input('event', 'Event code', `From the event’s FTCScout address: ftcscout.org/events/${SEASON}/ then the code.`, { autoComplete: 'off', autoCapitalize: 'characters', spellCheck: false, maxLength: 20 })}
@@ -242,6 +213,6 @@ function TeamForm({ cfg }: { cfg: CoachSettings }) {
         </div>
       </form>
       <Status msg={msg} />
-    </section>
+    </Fold>
   )
 }

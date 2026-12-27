@@ -10,6 +10,7 @@ import { SEASON, type CoachSettings } from '../subjects/ftc/team.ts'
 import { useApp } from './ctx.tsx'
 import { arrive } from './focus.ts'
 import { Miss, Right } from './icons.tsx'
+import { Fold } from './Fold.tsx'
 
 type Load =
   | { k: 'idle' }
@@ -39,14 +40,13 @@ export function RealMatches({ cfg }: { cfg: CoachSettings }) {
   const shown = load.k === 'ready' && load.code !== code ? { k: 'idle' as const } : load
 
   return (
-    <section className="section" aria-labelledby="coach-matches">
-      <h2 id="coach-matches">Real matches</h2>
+    <Fold id="coach-matches" title="Real matches" line="Call them, then see how they went">
       {!code ? (
         <p className="lead">Add the event code under Team to call that event’s real matches from FTCScout.</p>
       ) : shown.k === 'idle' ? (
         <>
           <p className="lead">
-            Played matches from {code}, with each team’s OPR, about how many points it adds. Say if a side goes in ahead, behind, or within 15 points (a toss-up), then see the score.
+            You see each team’s OPR, about how many points it adds. Say if a side goes in ahead, behind, or within 15 points (a toss-up). Then you see the score.
           </p>
           <div className="fb-actions"><button type="button" className="secondary" onClick={() => void fetchMatches()}>Load {code} matches</button></div>
         </>
@@ -64,7 +64,7 @@ export function RealMatches({ cfg }: { cfg: CoachSettings }) {
       ) : (
         <Ready key={run} qs={shown.qs} code={shown.code} onAgain={() => void fetchMatches()} />
       )}
-    </section>
+    </Fold>
   )
 }
 

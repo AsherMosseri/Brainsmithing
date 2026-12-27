@@ -67,7 +67,7 @@ describe('Today, as it’s drawn', () => {
     expect(x.says).toHaveLength(1)
     expect(x.says[0]).toMatch(/^About \d+ minutes: a quick mental-math check, then your first trick\.$/)
     // Both the rows and the bedtime question, the rows first.
-    expect(html.indexOf('id="more-label"')).toBeLessThan(html.indexOf('When do you sleep?'))
+    expect(html.indexOf('id="more-label"')).toBeLessThan(html.indexOf('When’s bedtime on school nights?'))
     expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('<h2'))
     expect([...html.matchAll(/class="primary"/g)]).toHaveLength(1)
   })

@@ -2,12 +2,12 @@
 
 import type { WritingStats } from '../subjects/writing/stats.ts'
 import { useApp } from './ctx.tsx'
+import { Fold } from './Fold.tsx'
 
 export function WritingSection({ x }: { x: WritingStats }) {
   const { router } = useApp()
   return (
-    <>
-      <h2 className="subject-name">Writing</h2>
+    <Fold id="st-writing" title="Writing" line={!x.pieces ? `${x.kinds} of ${x.of} kinds tried` : x.pieces === 1 ? '1 piece kept' : `${x.pieces} pieces kept`}>
       <section className="section">
         <h3>What you’ve written</h3>
         <ul className="rows">
@@ -17,6 +17,6 @@ export function WritingSection({ x }: { x: WritingStats }) {
         </ul>
         <button type="button" className="linkish" onClick={() => router.go('mine')}>My writing</button>
       </section>
-    </>
+    </Fold>
   )
 }

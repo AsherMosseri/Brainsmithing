@@ -1,6 +1,7 @@
 // Reading on the Stats screen: passages read, and the kinds of question.
 
 import type { Going, ReadingStats } from '../subjects/reading/stats.ts'
+import { Fold } from './Fold.tsx'
 
 const SAYS: Record<Going, string> = { well: 'Going well', mixed: 'Mixed so far', work: 'Needs work', early: 'Too few to say' }
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
@@ -8,8 +9,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
 export function ReadingSection({ x }: { x: ReadingStats }) {
   const { s, m, l, x: extra } = x.read
   return (
-    <>
-      <h2 className="subject-name">Reading</h2>
+    <Fold id="st-reading" title="Reading" line={`${plural(s + m + l + extra, 'passage')} read`}>
       <section className="section">
         <h3>Passages read</h3>
         <ul className="rows">
@@ -26,6 +26,6 @@ export function ReadingSection({ x }: { x: ReadingStats }) {
           </ul>
         </section>
       )}
-    </>
+    </Fold>
   )
 }

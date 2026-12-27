@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { TECHNIQUES } from '../src/gen/mental/index.ts'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
 import { ENGLISH } from './grammar'
-import { blockOf, enter, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan } from './helpers'
+import { blockOf, enter, enterRight, headingOf, keptFor, planOf, pressAll as type, promptOf, scan, unfold } from './helpers'
 import { MATH } from './math-map.ts'
 
 // Spelling and trivia in a session, and trivia, riddles and spelling from the
@@ -213,6 +213,7 @@ for (const c of CELLS) test.describe(c.name, () => {
     await page.getByRole('link', { name: 'Stats' }).click()
     await expect(page.getByRole('heading', { level: 2, name: 'Spelling' })).toBeVisible()
     await expect(page.getByRole('heading', { level: 2, name: 'Trivia and riddles' })).toBeVisible()
+    await unfold(page)
     await look(page, 'Stats with spelling')
 
     // Each has its own switch.

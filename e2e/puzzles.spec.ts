@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { Puzzle } from '../src/games/logic/index.ts'
 import { afterASession, fits, logOf, MONDAY, targets } from './after-session'
-import { headingOf, scan } from './helpers'
+import { headingOf, scan, unfold } from './helpers'
 
 // The logic puzzles: started, played with the keyboard and by tapping, left
 // and taken up again after a reload, checked, hinted at and finished. The
@@ -80,6 +80,8 @@ test('a Sudoku by keyboard: notes, a wrong number, undo, a reload half way, and 
   await expect.poll(async () => (await logOf(page)).filter((e) => e.blk === 'puzzle').map((e) => [e.skill, e.ok, e.g])).toEqual([['lp-sudoku.6-1', true, null]])
   await page.getByRole('button', { name: 'Back to today' }).click()
   await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByRole('heading', { name: 'Games and puzzles' })).toBeVisible()
+  await unfold(page)
   await expect(page.getByText('Hardest finished: 6 by 6, gentle.')).toBeVisible()
   expect(errors).toEqual([])
 })

@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
 import { masteredLog } from '../src/subjects/mental/sprint-fixture.ts'
-import { headingOf, scan, solve } from './helpers'
+import { headingOf, scan, solve, unfold } from './helpers'
 
 // Sprint: the opt-in minute, on a controlled clock. A made-up backup gives the
 // device its mastered tricks through Settings, the way a learner's own would
@@ -318,6 +318,8 @@ for (const scheme of ['light', 'dark'] as const) {
 test('Stats sets times-table speed beside this device’s own typing time', async ({ page }) => {
   await withMastered(page, MONDAY(17))
   await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByRole('heading', { name: 'Mental math' })).toBeVisible()
+  await unfold(page)
   await expect(page.getByRole('heading', { name: 'Speed' })).toBeVisible()
   // No timing check on this device yet, so nothing to measure against.
   await expect(page.getByText(/Knowing them by heart/)).toHaveCount(0)
@@ -332,5 +334,7 @@ test('Stats sets times-table speed beside this device’s own typing time', asyn
   await expect(page.locator('.sess-head .block')).not.toHaveText('Timing check')
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByRole('heading', { name: 'Mental math' })).toBeVisible()
+  await unfold(page)
   await expect(page.getByText(/Knowing them by heart means about [\d.]+ s on this device: [\d.]+ s to type a number, plus a second to think\./)).toBeVisible()
 })
