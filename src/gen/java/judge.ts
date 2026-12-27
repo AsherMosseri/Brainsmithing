@@ -186,7 +186,7 @@ const article = (t: string) => (/^[aeiou]/i.test(t) ? `an ${t}` : `a ${t}`)
 /** What the learner's program did, for the first input where it went another way. */
 function told(p: Problem, got: Ran, want: Ran, i: number, at: (pos: number, say: string) => string): string[] {
   const given = inputs(p.draft, i), withs = given ? `With ${given}: ` : '', say: string[] = []
-  if (got.deep) say.push(`${withs}${given ? 'it' : 'It'} went more than 300 calls deep, each inside the one before, so it was stopped. In Java that ends in a StackOverflowError. Is there a case that stops it, and does every call get nearer to it?`)
+  if (got.deep) say.push(`${withs}${given ? 'it' : 'It'} went hundreds of calls deep, each inside the one before, so it was stopped. With no end to them, Java stops with a StackOverflowError. Is there a case that stops it, and does every call get nearer to it?`)
   else if (got.endless !== undefined) say.push(`${withs || ''}${given ? 'it' : 'It'} goes on and on, so it was stopped.`)
   else if (got.err && got.err.name !== want.err?.name) say.push(got.err.name === 'missing' ? 'A { or a } is off, and the program came apart.' : `${withs}${given ? 'it' : 'It'} stops with ${errName(got.err)}.`, ...(got.err.name === 'missing' ? [] : [at(got.err.p, /^Unable to find/.test(got.err.msg ?? '') ? 'The robot’s configuration has no such device by that name.' : /^TargetPosition/.test(got.err.msg ?? '') ? 'setTargetPosition goes before the mode.' : MEANS[got.err.name] ?? 'That’s where it stopped.')]))
   else if (want.err && !got.err) say.push(`${withs}${given ? 'it' : 'It'} should have stopped with ${want.err.name}, and it went on.`)

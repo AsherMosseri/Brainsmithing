@@ -17,6 +17,8 @@ function without(code: string): [string, string][] {
   each('stop', /opModeIsActive\(\)/g, () => 'true')
   each('the time limit', new RegExp(`${TIME} (?:&&|\\|\\|) | (?:&&|\\|\\|) ${TIME}`, 'g'), () => '')
   each('the time limit, ten times as long', new RegExp(TIME, 'g'), (m) => m[0].replace(/[\d.]+$/, (n) => String(Number(n) * 10)))
+  each('the time limit', / && timer\.seconds\(\) < limit/g, () => '')
+  each('the time limit, ten times as long', /(waitUntil\(.*, )([\d.]+)\)/g, (m) => `${m[1]}${Number(m[2]) * 10})`)
   each('starting the timer over', /timer\.reset\(\);\n?/g, () => '')
   each('power 0', /(?:\w+\.setPower|drive)\(0\);\n?/g, () => '')
   each('the clip', /Range\.clip\((\w+(?: \* [\d.]+)?), [^()]*\)/g, (m) => m[1])

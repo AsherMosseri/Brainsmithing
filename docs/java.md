@@ -1,6 +1,6 @@
 # Java
 
-A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed: a word or a line at first, and whole methods from unit 12 on. 80 skills in 16 units, each with a lesson, five kinds of problem and spaced review. No Java from a course or a book is in it: every idea, example and problem was written for this app.
+A page of its own, opened from Lessons, on Today under "If you'd like more" (`docs/lessons.md`). It's for someone who can recognize Java and can't yet write it, so nearly everything is typed: a word or a line at first, and whole methods from unit 12 on. 80 skills in 16 units, each with a lesson, five kinds of problem and spaced review. 29 more in 8 units are written and checked, and not on the page yet (below). No Java from a course or a book is in it: every idea, example and problem was written for this app.
 
 It never touches the day's session: no plan reads its cards, and no setting turns it on.
 
@@ -12,7 +12,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/gen/java/run.ts`, `text.ts` | Runs what was read, one step at a time, and prints numbers as Java does |
 | `src/gen/java/robot.ts` | A small made-up robot, written in Java |
 | `src/gen/java/kit.ts`, `program.ts`, `judge.ts` | How a problem is written, how it becomes a whole program, and what's said about an answer |
-| `src/gen/java/units/` | The lessons and problems, a file a unit; `long.ts` and `rig.ts` are what units 12 to 16 share |
+| `src/gen/java/units/` | The lessons and problems, a file a unit; `long.ts` and `rig.ts` are what units 12 to 24 share |
 | `src/subjects/java/` | What's next, what's due, what a try costs, and what the log keeps |
 | `src/ui/lessons/Door.tsx`, `src/ui/java/` | The door in the main file, and the page's own parts |
 | `src/subjects/lessons/`, `src/ui/lessons/` | What it shares with the other lesson pages (`docs/lessons.md`): standings, sittings, tries and grades, and the screens around a question |
@@ -30,6 +30,15 @@ Nothing is used before the lesson that teaches it, or it's explained on the spot
 - **"I know this"** asks three typed questions of three shapes, without hints. All three right marks the skill known, on the day its lesson went badly too. A miss ends it there, with nothing held against the skill, and offers the lesson.
 - **Known** means passed that way, or right in practice on a later day than its lesson. A shown answer puts it back to learning until it's right again.
 - **Practice** is up to eight questions: what's due first, then what was shaky last time, then what's still being learned, then the rest, longest ago first. A due skill is graded. One that isn't due changes nothing when it's right, and comes back sooner when its answer had to be shown.
+
+## Units 17 to 24
+
+Grids; looking things up (`HashMap`, `HashSet`); sorting and searching; methods that call themselves; when things go wrong (`try`, `throw`, checking what comes in); code you can hand over (lambdas, `Runnable`, sorting by a rule, waiting until something's true); how slow it is; and testing your own method. In `src/gen/java/index.ts` they're in `COMING`. The page shows `UNITS`, and the tests and the check against real Java go over `EVERY`, which is both. To put them on the page, move them from `COMING` to `UNITS`. With them in it, the page's file is 762 KB (212 compressed).
+
+- **Counting is by steps, never by time.** A question about speed says what one step is, and the answer is a number the program prints. `halves` and `nested-cost` count the looks or the calls, so a slow answer that gets the right result is still told apart.
+- **A method that has to call itself** is asked for as "with no loop", and a loop that works gets "it works, and here's what was asked for", which costs nothing.
+- **In the testing unit the answer is a case,** and what's checked is whether it tells the right method from the broken one. Any case that does is right.
+- **`wait-until` is a method of the page's own.** The lesson says so, since `LinearOpMode` has none like it. Its loop ends for stop, for a yes, or when time is up, and `scripts/java-check/safety.test.ts` takes out stop, the limit, the timer's start and the power of 0 at the end, one at a time.
 
 ## Several lines at once
 
@@ -55,7 +64,7 @@ The typed line goes into a whole program, the device reads and runs it on each o
 | The same answer is checked again: a double tap, or Enter twice | Nothing new | Nothing |
 | A second miss, or "Show me" | One answer that works | The question; another like it comes at the end |
 
-In reviews: right the first time is Good, right on the second try or with a hint is Hard, and an answer shown is Again. A program is stopped after 200,000 steps, where making or copying something long counts as many, and said to go on and on. One that makes something bigger than 20,000 characters or items is stopped too, and not counted. So no answer holds the page up: the slowest of 4,780 typed by hand took about a tenth of a second.
+In reviews: right the first time is Good, right on the second try or with a hint is Hard, and an answer shown is Again. A program is stopped after 200,000 steps, where making or copying something long counts as many, and said to go on and on. One that makes something bigger than 20,000 characters or items is stopped too, and not counted. So no answer holds the page up: the slowest of 4,780 typed by hand for the first 16 units took about a tenth of a second.
 
 "I was right" gives that answer back. On the last question of a lesson that still went badly it fixes that question and not the lesson's grade.
 
@@ -88,21 +97,26 @@ write: [
 
 ## The check against real Java
 
-`npm run check:java` puts every worked example, every kind of problem over 24 seeds, small programs from Java's corners, thousands of answers typed by hand, every key with a sign turned, and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. So does a compiler's message or a trace that a question quotes, where the broken program gets another, or gets it on another line (`scripts/java-check/told.ts`). It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
+`npm run check:java` puts every worked example, every kind of problem over 24 seeds, small programs from Java's corners (`corpus.ts`, and `later.txt` for what came with units 17 to 24), thousands of answers typed by hand, every key with a sign turned, and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. So does a compiler's message or a trace that a question quotes, where the broken program gets another, or gets it on another line (`scripts/java-check/told.ts`). It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
 
-`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 3,527 of them at 408 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
+`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 4,487 of them at 578 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
 
-The last long runs are in decisions 256 and 265.
+The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences.
 
 ### What the reader doesn't know
 
-It says so, and doesn't count the try: `byte` and `short`, `try` and `catch`, lambdas and method references, `String.split`, labels, classes with type parameters of their own, classes inside methods, `StringBuilder`, `HashMap`, `Random`, `Scanner`, `Objects`, `System.exit`, a class written with its whole name, `Direction.inverted()`, `hardwareMap.get` with a name alone, and most of the rest of the library and the FTC SDK past what the lessons use. Those names are listed in `lib.ts`, and looked up before the nearest name is suggested, so real Java is never said not to exist.
+It says so, and doesn't count the try: `byte` and `short`, method references, `String.split`, labels, classes with type parameters of their own, classes inside methods and classes without a name, `StringBuilder`, `Random`, `Scanner`, `Objects`, `System.exit`, a class written with its whole name, `Direction.inverted()`, `hardwareMap.get` with a name alone, and most of the rest of the library and the FTC SDK past what the lessons use. Those names are listed in `lib.ts`, and looked up before the nearest name is suggested, so real Java is never said not to exist.
+
+Of what came with units 17 to 24 it knows `HashMap`, `HashSet`, `Map`, `Set`, `Collection`, `Collections`, `Comparator`, the interfaces of `java.util.function` the lessons use and some beside them, lambdas, `try` with `catch` and `finally`, and `throw` for the errors in `EXCEPTIONS`. Not `entrySet`, `merge` or `compute`, `TreeMap`, streams, `clone()`, a `try` that opens something in ( ), errors of your own, or a class with its own `hashCode` as a key.
 
 ### Where it's known to differ
 
 - **The last digit of `Math.sin`, `cos`, `tan`, `atan2`, `hypot`, `pow` and `exp`** can differ, since Java and the browser have their own. No problem prints one unrounded.
 - **An object's address,** as in `Drive@1b6d3586`, shows as `Drive@…`. Java's changes from run to run.
 - **A few doubles print with a digit too many** in Java before 19: `2e23` came out as `1.9999999999999998E23`. The app prints what newer Java does.
+
+- **A message that isn't the same in every Java,** like the one for a null that's used, isn't printed. The reader says so and doesn't count the try. Nor does it print a map or a set whose order comes from addresses, which changes from run to run. With text and numbers as keys the order is Java's own.
+- **Calls inside calls** go 300 deep at most, less in a crowded method, where Java has room for thousands: the browser's own stack is in the way. No question needs more than about 30, so an answer that gets there has no end to it. Keep it that way in a new one.
 
 ## The robot
 
@@ -112,6 +126,7 @@ The FTC lessons run on a made-up robot that prints what each motor and servo did
 - The samples in `FIRST-Tech-Challenge/FtcRobotController`: `BasicOpMode_Linear`, `BasicOpMode_Iterative`, `RobotTeleopPOV_Linear`, `RobotTeleopTank_Iterative`, `RobotAutoDriveByTime_Linear`, `ConceptScanServo`, `ConceptGamepadEdgeDetection`.
 - The RobotCore 12 Javadoc, for `aWasPressed()` and the others like it.
 - The Javadoc of `DcMotor.RunMode` and `DistanceSensor`, and the samples `RobotAutoDriveByEncoder_Linear`, `RobotAutoDriveByGyro_Linear`, `BasicOmniOpMode_Linear`, `ConceptMotorBulkRead`, `SensorREV2mDistance`, `SensorIMUOrthogonal` and `RobotHardware`, for units 14 and 15.
+- The Javadoc of `LinearOpMode` for what it has to wait with (`idle`, `sleep`, `opModeIsActive`), the SDK's `build.common.gradle` for Java 8, and Java's own for `BooleanSupplier`, for `wait-until`.
 - The FTC docs, `ftc-docs.firstinspires.org`, on OpModes and configuration, motor modes, and the IMU.
 
 What the lessons rely on: a stick pushed up reads -1; a button is true for as long as it's held; motor power runs from -1 to 1 and holds until it's changed; a servo's position runs from 0 to 1; `init()` runs once and `loop()` over and over; an unknown device name stops the OpMode; and a `LinearOpMode` has to call `telemetry.update()` itself. From unit 14 on: a target has to be set before `RUN_TO_POSITION`, or the OpMode stops; `isBusy()` is true while the motor is on its way; after `STOP_AND_RESET_ENCODER` a motor stays off until it's given a mode that runs; yaw runs from -180 to 180 and goes up to the left; a REV 2m distance sensor with nothing in reach reads about 819 cm, and never `distanceOutOfRange`, as the SDK's own source has it; the yaw is kept from one OpMode to the next until `resetYaw()`; and on `MANUAL` a hub gives the same numbers until its cache is cleared.

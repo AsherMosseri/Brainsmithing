@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest'
 import { CODE, hints, judge, wanted } from './judge.ts'
 import { COMING, EVERY, kindsOf, problem, shows, UNITS } from './index.ts'
 import type { Skill } from './kit.ts'
-import { filled, isLong, keyAnswer, textOf, type Problem } from './program.ts'
+import { filled, isLong, keyAnswer, programOf, textOf, whole, type Problem } from './program.ts'
+import { read } from './read.ts'
+import { run } from './run.ts'
 
 const SEEDS = 24
 /** Those on the page, and those written for it since. */
@@ -86,6 +88,11 @@ for (const u of ALL) {
         expect(s.example.notes).toHaveLength(s.example.code.split('\n').length)
         expect(s.example.notes.filter(Boolean).length).toBeGreaterThan(0)
         expect(shows(s.example).some((r) => r.lines.length > 0)).toBe(true)
+        // Nor is one cut off halfway, for taking too long: what's shown under it is all of it.
+        for (const [x, robot] of [[whole(s.example, s.example.code), s.example.robot], ...all(s).filter((p) => p.kind !== 'says').map((p) => [programOf(p, keyAnswer(p)), p.draft.robot] as const)] as const) {
+          const t = read(x.src, robot)
+          for (let i = 0; i < x.cases; i++) { const r = run(t, 'Main', `case${i}`); expect([r.endless, r.big]).toEqual([undefined, undefined]) }
+        }
         for (const t of wordsIn(s)) expect(t).not.toMatch(OFF)
       })
       it(`${s.id}: 12 problems or more over three formats or more, whose keys work and whose bugs don't`, () => {
