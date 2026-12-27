@@ -119,7 +119,7 @@ export class ProgramStore {
 
   /** Deletes one for good. Rejects, with nothing changed, when the device won't. */
   async remove(id: string): Promise<void> {
-    if (this.connect) { await this.last; await this.tx('readwrite', async (s, tx) => { const ended = done(tx); s.delete(id); await ended }) }
+    if (this.connect) { await this.last; await this.tx('readwrite', async (s, tx) => { const ended = done(tx); ended.catch(() => undefined); s.delete(id); await ended }) }
     this.held.delete(id)
     const all = new Map(this.all)
     all.delete(id)

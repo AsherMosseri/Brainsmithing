@@ -53,7 +53,7 @@ export interface Checks { unread?: Trouble; checks: Checked[]; cut?: true }
 export const here = (msg: string): string => {
   const m = /^This page’s Java reader doesn’t know (.*?) yet\./.exec(msg), what = m?.[1] ?? '', own = Object.hasOwn(SAID, what) ? SAID[what] : null
   if (own) return own
-  return msg.replace(/^This page’s Java reader doesn’t know/, 'This app’s Java doesn’t know').replace(/This page’s Java reader/g, 'This app’s Java')
+  return msg.replace(/^This page’s Java reader doesn’t know/, 'This app’s Java doesn’t know').replace(/This page’s (?:Java )?reader/g, 'This app’s Java')
     .replace(/It may be fine in real Java, so it isn’t counted\. Try it another way\./, 'It may be fine in real Java. Here, it needs another way.')
     .replace(/(It’s|They’re) fine in real Java, so it isn’t counted\. Try it another way\./, '$1 fine in real Java. Here, it needs another way.')
     .replace(/ It isn’t counted\. Try it another way\./, ' So this app can’t show it. Try it another way.')
@@ -112,8 +112,8 @@ export function imports(src: string, own: ReadonlySet<string>): void {
 
 /** A program that compiles, and the class its main is in. Throws JavaError where it doesn't. */
 export function open(src: string): { t: Typed; main: string } {
-  if (src.length > LONGEST) throw new JavaError(0, 'This is longer than this app can read.', 'beyond')
-  if (!lex(src).some((t) => t.k !== 'end')) throw new JavaError(0, 'There’s nothing here yet.')
+  if (src.length > LONGEST) throw new JavaError(src.length, 'This is longer than this app can read.', 'beyond')
+  if (!lex(src).some((t) => t.k !== 'end')) throw new JavaError(src.length, 'There’s nothing here yet.')
   const t = read(src, false, true)
   imports(src, new Set(t.order.map((c) => c.name.slice(c.name.lastIndexOf('.') + 1))))
   const open = t.order.filter((c) => c.outer === null && c.vis === 'public')
@@ -126,13 +126,13 @@ export function open(src: string): { t: Typed; main: string } {
   return { t, main: at.name }
 }
 
-const trouble = (src: string, e: JavaError): Trouble => ({ line: e.pos >= src.length && src.trim() !== '' && e.fault !== 'pair' ? null : lineAt(src, e.pos), say: here(e.message), ...(e.fault === 'beyond' ? { beyond: true as const } : {}) })
+const trouble = (src: string, e: JavaError): Trouble => ({ line: e.pos >= src.length && e.fault !== 'pair' ? null : lineAt(src, e.pos), say: here(e.message), ...(e.fault === 'beyond' ? { beyond: true as const } : {}) })
 const LOST: Trouble = { line: null, say: 'This app’s Java couldn’t make sense of that. The program may be fine.', beyond: true }
 
 // ---------- running ----------
 
-export interface Clock { now: () => number; onOut?: (s: string) => void; ms?: number }
-const limits = ({ now, onOut, ms = MOST.ms }: Clock): Limits => ({ steps: MOST.steps, lines: MOST.lines, now, until: now() + ms, onOut })
+export interface Clock { now: () => number; onOut?: (s: string) => void; ms?: number; /** Fewer than MOST, for a test that can't wait. */ steps?: number }
+const limits = ({ now, onOut, ms = MOST.ms, steps = MOST.steps }: Clock): Limits => ({ steps, lines: MOST.lines, now, until: now() + ms, onOut })
 
 /** An error by its name, and in the learner's words where it has a message. */
 const named = (name: string, msg: string | null) => `${name}${msg ? ` (${msg})` : ''}`
@@ -211,7 +211,9 @@ function one(src: string, main: string, c: Check, clock: Clock): { c: Checked; e
   const end = ended(src, r, clock.ms ?? MOST.ms), came = tidy(r.out)
   if (end.k === 'error' || end.k === 'stopped') return { c: { ...base, ok: false, came, note: end.t }, endless: end.k === 'stopped' }
   if ('main' in c) {
-    const gone = missing(r.out, c.main), say = gone === null || !/[a-z]{3}/i.test(gone) ? undefined : apart(tidy(r.out).split('\n').find((l) => apart(l, gone)) ?? '', gone)
+    const gone = missing(r.out, c.main), printed = tidy(r.out).split('\n')
+    const say = gone === null ? undefined : printed.some((l) => alike(l, gone.trimEnd())) ? 'That line is printed, but not in this place. The order counts.'
+      : /[a-z]{3}/i.test(gone) ? apart(printed.find((l) => apart(l, gone)) ?? '', gone) : undefined
     return { c: { ...base, ok: gone === null, came, wanted: gone ?? wanted, ...(say ? { note: { line: null, say } } : {}) }, endless: false }
   }
   const ok = alike(came, tidy(wanted)), say = ok ? undefined : apart(came, wanted)
