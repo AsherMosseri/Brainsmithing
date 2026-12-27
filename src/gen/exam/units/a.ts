@@ -6,12 +6,12 @@ import type { Rng } from '../../../engine/rng.ts'
 
 /** One subject asked about in four ways, each with an answer that fits it and no other. */
 const TOPICS = [
-  { ask: ['Identify the crop.', 'Describe the field.', 'Explain why the field is flooded.', 'Compare rice with wheat.'], say: ['Rice.', 'It’s flat, ankle-deep in water, with low walls of earth around it.', 'The water is kept there because it drowns the weeds.', 'Rice is mostly grown in standing water, while wheat is grown in dry soil.'] },
-  { ask: ['Identify the animal.', 'Describe the nest.', 'Explain why the nest is so high.', 'Compare this nest with a robin’s.'], say: ['An eagle.', 'It’s a pile of sticks as wide as a bed, near the top of a pine.', 'It’s up there because few hunters can climb that far.', 'This one is as wide as a bed, while a robin’s fits in a hand.'] },
-  { ask: ['Identify the street.', 'Describe the street.', 'Explain why the shops there closed.', 'Compare it with Bridge Street.'], say: ['Mill Street.', 'It has nine shops in a row, five with boards on the windows.', 'They closed because the new road takes drivers around the town.', 'Five of its nine shops are shut, while on Bridge Street all of them are open.'] },
-  { ask: ['Identify the season.', 'Describe the river then.', 'Explain why the river rises then.', 'Compare the river then with the river in fall.'], say: ['Spring.', 'It’s brown and fast, and it covers the lower path.', 'It rises because the snow in the hills is melting.', 'In spring it covers the lower path, while in fall you can wade across.'] },
+  { ask: ['Identify the crop.', 'Describe the field.', 'Explain why the field is flooded.', 'Compare rice with wheat.'], say: ['Rice.', 'The field is flat, ankle-deep in water, with low walls of earth around it.', 'The water is kept there because it drowns the weeds.', 'Rice is mostly grown in standing water, while wheat is grown in dry soil.'] },
+  { ask: ['Identify the animal.', 'Describe the nest.', 'Explain why the nest is so high.', 'Compare this nest with a robin’s.'], say: ['An eagle.', 'The nest is a pile of sticks as wide as a bed, near the top of a pine.', 'The nest is up there because few hunters can climb that far.', 'This nest is as wide as a bed, while a robin’s fits in a hand.'] },
+  { ask: ['Identify the street.', 'Describe the street.', 'Explain why the shops there closed.', 'Compare it with Bridge Street.'], say: ['Mill Street.', 'The street has nine shops in a row, five with boards on the windows.', 'The shops closed because the new road takes drivers around the town.', 'Five of its nine shops are shut, while on Bridge Street all of them are open.'] },
+  { ask: ['Identify the season.', 'Describe the river then.', 'Explain why the river rises then.', 'Compare the river then with the river in fall.'], say: ['Spring.', 'The river is brown and fast, and it covers the lower path.', 'The river rises because the snow in the hills is melting.', 'In spring it covers the lower path, while in fall you can wade across.'] },
   { ask: ['Identify the group.', 'Describe their march.', 'Explain why they marched.', 'Compare this march with last year’s.'], say: ['The dock workers.', 'About 300 people walked from the harbor to the town hall, in the rain.', 'They marched because their pay had been cut in March.', 'About 300 people came, while last year there were 40.'] },
-  { ask: ['Identify the metal.', 'Describe the metal.', 'Explain why roofers like it.', 'Compare it with tin.'], say: ['Copper.', 'It’s orange-brown when it’s new, and green after years in the rain.', 'They like it because it lasts for a century without paint.', 'It lasts for a century, while a tin roof has to be painted every few years.'] },
+  { ask: ['Identify the metal.', 'Describe the metal.', 'Explain why roofers like it.', 'Compare it with tin.'], say: ['Copper.', 'The metal is orange-brown and shiny, and it bends without breaking.', 'Roofers like it because it lasts for a century without paint.', 'Copper lasts for a century, while a tin roof has to be painted every few years.'] },
 ] as const
 const NAMES = ['Identify', 'Describe', 'Explain', 'Compare'] as const
 const WHY_NOT = ['That wants a name. This says more than a name, and never gives one.', 'That wants what it’s like. This answer does another job.', 'That wants a reason, and there’s no reason in this answer.', 'That wants two things side by side. There’s only one here.'] as const
@@ -28,18 +28,18 @@ const WORDS = [
   ['refugee', 'Someone who has fled their country to escape danger', 'Someone who may need a place to live', 'What many people became in the war', 'A person who has refugee status'],
 ] as const
 
-/** Two made-up towns, and lines that do or don't set them side by side. */
+/** Two made-up towns, and lines that do or don't set them side by side. Two or three do. */
 function sideBySide(r: Rng): { rows: string[][]; options: Option[] } {
-  const [a, b] = r.shuffle(TOWNS), [p, q] = until(r, (x) => { const v = [x.int(12, 90), x.int(12, 90)]; return Math.abs(v[0] - v[1]) >= 5 ? v : null }), [w, z] = until(r, (x) => { const v = [x.int(10, 60), x.int(10, 60)]; return Math.abs(v[0] - v[1]) >= 5 ? v : null })
-  const more = (x: string, y: string, m: number, n: number) => (m > n ? [x, y] : [y, x]), [hi, lo] = more(a, b, p, q), [wet, dry] = more(a, b, w, z)
+  const [a, b] = r.shuffle(TOWNS), [p, q] = until(r, (x) => { const v = [x.int(12, 90), x.int(12, 90)]; return Math.abs(v[0] - v[1]) >= 5 ? v : null }), [w, z] = until(r, (x) => { const v = [x.int(10, 60), x.int(10, 60)]; return Math.abs(v[0] - v[1]) >= 5 ? v : null }), [s, t] = until(r, (x) => { const v = [x.int(3, 9), x.int(3, 9)]; return v[0] !== v[1] ? v : null })
+  const more = (x: string, y: string, m: number, n: number) => (m > n ? [x, y] : [y, x]), [hi, lo] = more(a, b, p, q), [wet, dry] = more(a, b, w, z), [many, few] = more(a, b, s, t)
   const yes = [
-    good(`${hi} has more people than ${lo}: ${Math.max(p, q)},000 to ${Math.min(p, q)},000.`), good(`${dry} is drier than ${wet}, with ${Math.min(w, z)} inches of rain to ${Math.max(w, z)}.`),
+    good(`${hi} has more people than ${lo}: ${Math.max(p, q)},000 to ${Math.min(p, q)},000.`), good(`${dry} is drier than ${wet}, with ${Math.min(w, z)} inches of rain to ${Math.max(w, z)}.`), good(`${many} has ${Math.max(s, t)} schools, and ${few} has ${Math.min(s, t)}.`),
   ], no = [
     opt(`${a} has ${p},000 people, and ${b} gets ${z} inches of rain.`, 'Both towns are in it, but it’s people for one and rain for the other. Nothing is set side by side.'),
     opt(`${b} gets ${z} inches of rain in a year.`, 'That’s one town. A comparison needs the other one too.'),
     opt(`${a} has ${p},000 people and gets ${w} inches of rain.`, 'Two facts, and both are about the same town.'),
-  ], k = r.int(1, 2)
-  return { rows: [['', a, b], ['People', `${p},000`, `${q},000`], ['Rain, inches', String(w), String(z)]], options: [...r.shuffle(yes).slice(0, k), ...r.shuffle(no).slice(0, 4 - k)] }
+  ], k = r.int(2, 3)
+  return { rows: [['', a, b], ['People', `${p},000`, `${q},000`], ['Rain, inches', String(w), String(z)], ['Schools', String(s), String(t)]], options: [...r.shuffle(yes).slice(0, k), ...r.shuffle(no).slice(0, 5 - k)] }
 }
 
 export const ASKS: Unit = { title: 'What the question asks for', skills: [
@@ -54,7 +54,9 @@ export const ASKS: Unit = { title: 'What the question asks for', skills: [
 | Compare | It was late, and the 7:40 was on time
 | Evaluate | Better than walking, but not to be counted on, since it’s late twice a week
 > Nobody asked for a reason in the first one, so “The 7:10” is a whole answer.
-> The last one takes a side, and says what it rests on.`,
+> The last one takes a side, and says what it rests on.
+> The table goes from what wants least to what wants most.
+> A few more verbs. “State” wants a name or a fact, and “list” wants a few of them. “Outline” wants the main points. “Account for” wants the reasons. “How far” and “to what extent” want you to judge how much.`,
     make: {
       choose: [['which-asks', (r) => {
         const t = r.pick(TOPICS), at = r.int(0, 3)
@@ -83,21 +85,22 @@ The question: “Explain why the town moved its market.”
 = The market used to be in the old square, and now it’s on the hill.
 > It tells you what changed. You could read it twice and still ask why.
 @sure examples verbs
-? “Describe” can be answered well without giving any reason.
+? “Describe” doesn’t ask for a reason.
 = true
 > It wants what the thing is like. A reason isn’t wrong there, but it isn’t what was asked for.
 @sure long own
-? The question that wants the longest answer is always the most important one.
+Every part of a question is worth one point.
+? The part that wants the longest answer can earn you the most.
 = false
-> Length goes with the verb. When each part is worth one point, a name and an explanation are worth the same.
+> Length goes with the verb. Here a name and an explanation are worth the same.
 @all wants-why own
 ? Which of these want a reason?
-= Explain how the dam changed the fishing.
+= Explain why the dam hurt the fishing.
 = Why did the paper stop printing on Mondays?
 = Account for the fall in visitors after 2010.
 - State the year the dam was finished. ~ “State” wants the fact alone.
 - List three uses of the river. ~ “List” wants names, one after another.
-> Not every question about reasons says “explain”. “Why”, “account for” and “how did it change” want them too.
+> Not every question about reasons says “explain”. “Why” and “account for” want them too.
 @all judge own
 ? Which of these want you to take a side?
 = Evaluate the plan to close the bridge.
@@ -154,32 +157,33 @@ The question: “State the year the canal opened.” The table says 1825.
 = Canals were important to trade. This one opened in 1825 and it helped many towns grow over the years.
 > The year is in there. It took three times as long, and it’s harder to find.
 @sure one-word own
-? One word can be a whole answer.
+The question: “Name the river.”
+? “The Nile” is a whole answer.
 = true
-> “Name the river.” “The Nile.” If the verb wants a name, a name is all there is to give.
+> The verb wants a name, so a name is all there is to give.
 @sure example own
 ? “Like a tiger or a panda” is a definition of “endangered”.
 = false
 > It’s two examples. The meaning is something like “at risk of dying out”.
 @sure own-words own
-? A definition in your own words is worth less than one from the book.
+? Only the book’s own words can earn the point for a definition.
 = false
 > What counts is whether it’s right and complete. Your own words also show that you know what it says.
 @all enough own
 The question: “Identify one cost of moving the factory.”
 ? Which are enough as they stand?
-= The new building
-= Lost work days during the move
+= Paying for the new building
+= Losing five days of work during the move
 - It costs a lot ~ That says there’s a cost. It doesn’t name one.
 - The new site is nearer to the railroad ~ That’s a gain.
 - Moving the factory ~ That’s only the question again.
 > A cost has to be a thing someone pays or loses, and you have to say which.
-@all rent own
-? Which of these say what “rent” means?
+@choose rent own
+? Which of these says what “rent” means?
 = Money you pay to use something that belongs to someone else
-- Something everybody hates paying ~ That’s how it feels.
-- What you pay when you’re renting ~ It uses the word to explain the word.
-- $900 a month for an apartment ~ That’s one person’s rent, not what the word means.
+- Something that people hate having to pay again each month ~ That’s how it feels.
+- What you pay to someone when you’re renting a thing from them ~ It uses the word to explain the word.
+- $900 a month for a two-room apartment near the station ~ That’s one person’s rent, not what the word means.
 > It has the paying, the using, and whose it is. Take one of those away and it’s something else.
 @order build own
 ? Here’s a definition of “lighthouse”, built up a piece at a time. Put it in order, from what’s true of most things to what’s true of only this.
@@ -238,7 +242,7 @@ The question: “Explain how the drought raised the price of bread.”
 = false
 > “It’s cold because the temperature is low” has one. It says the same thing twice.
 @sure numbers own
-? A description gets better with a number in it.
+? A description often gets better with a number in it.
 = true
 > “It fell from 60 to 20” says more than “It fell a lot”, and it can be checked.
 @all chain-two own
@@ -304,7 +308,7 @@ The question: “Compare the two farms.”
 > Acres and sisters don’t line up. To compare them, say who runs both, or how big both are.
 @wrong balance own
 ? Which line would you leave out of an answer that weighs up a new bus route?
-= The bus was invented in the 1800s.
+= The new route is run by the same company as the old one.
 - It cut the ride from 50 minutes to 30. ~ That’s a gain you can measure.
 - Two villages lost their only stop. ~ That’s a loss. An honest answer has it.
 - More people gained than lost, so it was the right change. ~ That’s the side you take, with its reason.
@@ -328,7 +332,7 @@ The question: “Compare the two farms.”
 @all takes-side own
 The question: “How far did the road change the village?”
 ? Which answers take a side?
-= Mostly for the better: the clinic is now an hour closer
+= A good deal: the clinic is now an hour closer
 = Hardly at all, since few people there own a car
 - The road was finished in 1998 and is 12 miles long ~ It describes the road.
 - It’s hard to say, as there are many opinions on it ~ That steps around the question.

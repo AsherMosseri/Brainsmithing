@@ -64,7 +64,7 @@ it('the page has one to begin with, and every other under its heading', () => {
 it('goes on with one that was begun, says which are done, and lists the finished answers', async () => {
   await store.record(doneEvent(store.derived, taskOf('gold')!))
   const x = kept(ages, { text: ['Niger', '', '', '', ''] }), y = kept(taskOf('gold')!, { stage: 'done', at: 5 }), html = page(new Map([[x.id, x], [y.id, y]]))
-  sound(html, 'begun'); expect(plain(html)).toContain(`Go on with ${ages.title}`); expect(plain(button(html, ages.title)!)).toContain('started'); expect(plain(button(html, 'A king with a ton of gold')!)).toContain('done'); expect(html).toContain('<h2 id="ex-mine">Your answers</h2>')
+  sound(html, 'begun'); expect(plain(html)).toContain(`Go on with ${ages.title}`); expect(plain(button(html, ages.title)!)).toContain('started'); expect(plain(button(html, taskOf('gold')!.title)!)).toContain('done'); expect(html).toContain('<h2 id="ex-mine">Your answers</h2>')
 })
 it('says when the device isn’t saving, and when it’s over for the night', () => {
   expect(plain(page(undefined, { failing: true }))).toContain(NOT_KEPT)

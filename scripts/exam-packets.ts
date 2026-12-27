@@ -33,9 +33,12 @@ EXAM.units.forEach((u, at) => {
   for (const s of u.skills) {
     packet.push(`## ${s.title}`, s.idea, '**For instance**', ...shown(s.example.scene), s.example.notes.map((x) => `- ${x}`).join('\n'), `(The hint, if it’s asked for: ${s.hint})`)
     for (const k of kindsOf(s)) s.bank[k]!.forEach(([maker], i) => {
-      const cites = s.cites[maker]
+      const cites = s.cites[maker], had = new Set<string>()
       for (let t = 0; t < (cites ? 1 : MADE); t++) {
-        const p = EXAM.problem(s.id, k, i + s.bank[k]!.length * t * 7), q = `Q${++n}`
+        // A sitting never asks one thing twice (subjects/lessons/catalog.ts), so nor does a packet.
+        const draw = (x: number) => EXAM.problem(s.id, k, i + s.bank[k]!.length * x), face = (x: Problem) => JSON.stringify([x.scene, x.ask, x.options.map((o) => o.text).sort()])
+        let x = t * 7; while (had.has(face(draw(x))) && x < 500) x++
+        const p = draw(x), q = `Q${++n}`; had.add(face(p))
         packet.push(`### ${q}`, asked(p))
         key[q] = { skill: s.id, question: maker, made: !cites, kind: k, answer: keyText(p), why: p.why, ...(p.then ? { then: p.then } : {}), wrong: Object.fromEntries([...p.options.filter((o) => !o.right && o.why).map((o) => [o.text, o.why]), ...p.slips.map(([x, why]) => [String(x), why])]), facts: cites ?? ['own'] }
       }

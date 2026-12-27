@@ -20,6 +20,9 @@ const GOOD_FOR = [
   ['a farmer’s diary from the dry years', 'What was it like to live through them on that farm?', ['How much rain fell across the country?', 'One farm can’t say. Rain gauges can.'], ['What did the government plan to do?', 'The farmer may have wondered about that too.'], ['How did farms in other states get by?', 'It’s one farm, in one place.']],
   ['a town’s tax list from 1790', 'Who owned land there, and how much?', ['How did people feel about paying?', 'A list has names and sums. It has no feelings in it.'], ['How many people lived there in all?', 'Those who owned nothing aren’t on it.'], ['Were the taxes fair?', 'It gives you numbers to argue with. It doesn’t judge.']],
   ['a general’s report to the king after a battle', 'What did the general want the king to believe?', ['How did the soldiers on the other side see it?', 'The general didn’t ask them.'], ['Which side lost more people?', 'It may say so. With a job at stake, it needs a second source.'], ['Was the war worth fighting?', 'One battle, told by one side, can’t settle that.']],
+  ['a shop’s list of what it sold in one week of 1931', 'What were people there buying that week?', ['Why did they choose those things?', 'A list says what and how many. It has no reasons in it.'], ['What did people make at home and never buy?', 'What wasn’t sold isn’t on it.'], ['Were the shop’s workers paid well?', 'It’s about what was sold, not about who sold it.']],
+  ['a letter from a new settler to a friend at home', 'What did the settler want the friend to know?', ['How did most settlers there get on?', 'It’s one person’s news. Others may have had better luck, or worse.'], ['What did the people who lived there before think?', 'The settler didn’t ask them, or didn’t say.'], ['How many ships came that year?', 'A harbor’s records would know. A friend’s letter wouldn’t.']],
+  ['a map of a harbor, drawn for a sea captain in 1760', 'What did a captain need to know to get in safely?', ['What did it look like on land, behind the harbor?', 'It was made for ships, so the land may be left blank.'], ['How rich was the town?', 'Depths and rocks don’t tell you that.'], ['How has the harbor changed since then?', 'It’s from one year. You’d need a later map beside it.']],
   ['a school’s rule book from 1920', 'What did the people in charge want students to do?', ['How well did students behave?', 'A rule says what should happen, not what did.'], ['What did students think of the rules?', 'They didn’t write it.'], ['Did the rules make anyone learn more?', 'You’d need to see what they learned.']],
 ] as const
 
@@ -47,7 +50,7 @@ A mine’s owner tells a newspaper that the mine is safe.
 ? Which note says why the speaker matters?
 = The owner would lose money if the mine were closed, so has a reason to say so
 - The owner is the one who’s speaking in the newspaper, which makes it a source ~ That names the speaker. It doesn’t say what follows from it.
-- The owner is probably lying, because owners of mines are liars ~ You can’t know that. A reason to lean isn’t proof of a lie.
+- The owner is probably lying, since the paper had to ask about it ~ You can’t know that. A reason to lean isn’t proof of a lie.
 - The owner’s words were printed, so somebody must have checked that they’re true ~ The paper printed what was said. That’s all you know.
 > Naming who isn’t enough. Say what it does to what they tell you.
 @wrong primary-1 primary own
@@ -71,17 +74,17 @@ A notice from 1890 says: “Strong boys wanted for the glassworks. Good pay. No 
 = false
 > They saw one part, from one spot, and may have been afraid or proud. Someone later can put twenty of them side by side.
 @sure date own
-? A letter about a battle, written forty years after it, can still be useful.
+? A letter about a battle, written forty years after it, is still useful for some questions.
 = true
 > It’s good for what the writer had come to think of it. For who stood where, take one from that week.
 @all useful-who own
 A report says that a new medicine works.
 ? Which of these would change how you read it?
 = The company that sells it paid for the report
-= The writer had tested it on 12 people
+= It was written for people who might buy the medicine
 - The report is 30 pages long ~ Length isn’t proof of anything.
 - It was printed on good paper ~ That tells you about the printer.
-> Who paid, and how much they looked at: both change how far you’d trust it.
+> Who paid for it, and whom it was meant to win over: both change how far you’d trust it.
 @all aim own
 A mayor gives a speech a week before an election.
 ? Which are likely aims?
@@ -128,7 +131,7 @@ A factory’s own newspaper says that its workers are happy.
 = To show how the factory wanted to be seen
 - To show that the workers really were happy with their jobs ~ They didn’t write it. The factory did.
 - To show nothing at all, because it’s biased from start to end ~ It leans, and which way it leans is itself worth knowing.
-- To show that workers in those days liked reading newspapers ~ It doesn’t say who read it.
+- To show how well the workers in the factory were paid ~ It says that they were happy. It doesn’t say what they earned.
 > Put the maker at the center: what did the factory want people to think? For that, it’s a first-rate source.
 @wrong ad own
 An ad from 1910 shows a family smiling around a new stove.
@@ -150,7 +153,7 @@ An ad from 1910 shows a family smiling around a new stove.
 = true
 > Of what someone wanted others to believe, and maybe of what they were afraid would come out.
 @sure official own
-? A government report doesn’t lean, because it’s official.
+? A government report can’t lean, because it’s official.
 = false
 > Someone wrote it, for someone, with something in mind. Ask the four questions of it too.
 @all strong-on own
@@ -173,7 +176,7 @@ A survey about a new pool asked 200 people, all of them at the old pool.
 Is this ship owner’s diary a good source on life aboard?
 ? Put the answer in order.
 + It’s good on what the owner knew, such as prices and storms
-+ It’s weak on how the crew lived
++ But it’s weak on how the crew lived
 + That’s because the owner slept in a cabin and seldom went below
 + A sailor’s letters would fill the gap
 > What it can do, what it can’t, why, and what would help.
@@ -186,17 +189,17 @@ A servant and a guest both write about the same dinner.
 > Neither one is the better source. Each is better on what they saw.`,
   }),
   skill({
-    id: 'src.disagree', title: 'Two that disagree', facts: 'kadesh own',
+    id: 'src.disagree', title: 'Two that disagree', facts: 'kadesh packed own',
     idea: 'When two sources disagree, don’t just pick the one you like. First say exactly what they disagree about. It’s often less than it seems. Then ask why: different day, different place, different purpose. Then look for a third thing that could settle it. What two enemies both say is worth a lot.',
     hint: 'On what exactly do they differ? What do both of them say? What third thing could settle it?',
-    example: `Around 1274 BC, Egypt and the Hittites fought at Kadesh. Both kings wrote that they’d won.
+    example: `Around 1274 BC, Egypt and the Hittites fought at Kadesh. Each side’s records say that it won.
 > They disagree on who won. They agree that there was a battle, there, between them.
-> Each king had a reason to claim it: a victory looked good at home.
-> A third thing helps. Some years later the two made peace as equals. That fits a draw better than a win.`,
+> Each side had a reason to claim it: a victory looked good at home.
+> A third thing helps: who held the town afterward. The Hittites did. That doesn’t fit a great win for Egypt.`,
     make: {
       number: [whole('would-fit', 'people', (r) => {
-        const long = r.pick([50, 60, 80, 100]), wide = r.pick([20, 25, 30, 40, 50]), n = long * wide * 2
-        return { scene: { text: [`One paper says that 20,000 people filled the square. Another says 2,000. The square is ${long} meters by ${wide}. In a packed crowd, 2 people stand on each square meter.`] }, ask: 'How many people could the square hold at most?', value: n, slips: [[long * wide, 'That’s the square meters. Each one holds 2 people.'], [(long + wide) * 2, 'That adds the sides. For the ground inside, multiply them.'], [long + wide, 'That adds the two sides. For the ground inside, multiply them.']], why: `${long} × ${wide} = ${big(long * wide)} square meters, and 2 on each is ${big(n)}. So 20,000 couldn’t be right.` }
+        const long = r.pick([25, 30, 35, 40]), wide = r.pick([10, 15, 20, 25]), n = long * wide * 4
+        return { scene: { text: [`One paper says that 10,000 people filled the square. Another says 500. The square is ${long} meters by ${wide}. In a packed crowd, about 4 people stand on each square meter.`] }, ask: 'Going by that, how many people fit in the square when it’s packed?', value: n, slips: [[long * wide, 'That’s the square meters. Each one holds about 4 people.'], [(long + wide) * 4, 'That adds the sides. For the ground inside, multiply them.'], [long + wide, 'That adds the two sides. For the ground inside, multiply them.']], why: `${long} × ${wide} = ${big(long * wide)} square meters, and 4 on each is ${big(n)}. So 10,000 couldn’t be right.` }
       })],
       predict: [['which-can', (r) => {
         const seats = r.pick([300, 400, 500, 800]), nights = r.int(3, 6), sold = seats * nights, low = Math.round(sold * r.pick([0.6, 0.7, 0.8]) / 10) * 10, high = Math.round(sold * r.pick([1.5, 2, 2.5]) / 10) * 10, flip = r.bool()
@@ -220,8 +223,8 @@ Two people count the birds on a lake. One says 400, the other says 60.
 - One counted in October, and the other in January. ~ Birds come and go with the seasons.
 - One walked around the lake, and the other stood in one place. ~ You’d see fewer from one place.
 - One counted ducks only. ~ Then they weren’t counting the same thing.
-= Both of them like birds.
-> Ask when, where, and what was counted. Most gaps close there, with nobody lying.
+= Both of them counted in clear weather.
+> What was the same for both can’t make their numbers differ. Ask when, where, and what was counted. Most gaps close there, with nobody lying.
 @sure one-lies own
 ? If two sources say different things, then one of them must be lying.
 = false
@@ -240,7 +243,7 @@ Two neighbors disagree about whether the new bridge brought more trucks.
 = A count of trucks from before and after
 = The toll records
 - A third neighbor who also has a strong opinion ~ That’s one more opinion.
-- Asking both of them again, louder ~ You’d hear the same two things.
+- A long letter from each of the two ~ You’d have the same two opinions, in writing.
 > Look for something that was counted for another reason. It took no side.
 @all said-both kadesh
 Two kings each write that they won the same battle.
@@ -248,7 +251,7 @@ Two kings each write that they won the same battle.
 = There was a battle
 = Both of them wanted to be seen as winners
 - One of them won easily ~ Then why would the other dare to claim it?
-- The kings stayed at home that day ~ Nothing says so.
+- Both of them lost about as many soldiers ~ Neither one says so. A king who claims a win may leave that out.
 > Take what they share, and take what each one’s boast tells you about the one who made it.
 @order method own
 ? Put these in order, for two sources that disagree.
@@ -289,7 +292,7 @@ A painting shows a queen in battle: a white horse, shining armor, the sun behind
 - How the queen wanted to be remembered ~ Whoever pays for a picture has a say in it.
 = What the queen wore on the day of the battle
 - That a white horse stood for something fine ~ The painter chose it for a reason.
-- That the painter could be sure of the sun’s place in the picture ~ In a painting, the sun goes where it’s put.
+- Whom the painter wanted to please ~ The queen paid, and the queen is the one who shines.
 > Nobody stood there with a brush during the battle. It shows a wish, not a day.
 @wrong before-after own
 An ad has two photos of a room, “before” and “after” a coat of paint.
@@ -300,15 +303,15 @@ An ad has two photos of a room, “before” and “after” a coat of paint.
 - Standing farther back for the second one ~ The room looks bigger from there.
 > To show what the paint did, keep everything else the same. The other three slip something in.
 @sure photo own
-? A photo that nobody has altered can still mislead.
+? A photo that nobody has altered may still mislead.
 = true
 > By where it’s taken from, what’s cut off, and which of fifty pictures was chosen.
 @sure caption own
-? The words under a photo are part of the evidence, and can be doubted too.
+? The words under a photo are part of the evidence, and may be wrong.
 = true
 > “A family leaving home” and “A family on vacation” can go under the same picture. Someone chose the words.
 @sure staged fenton own
-? If a photo was set up, it’s of no use as a source.
+? If a photo was set up, it can’t be used as a source.
 = false
 > It still shows what the people in it had, wore and wanted to show. You only have to say what it can’t prove.
 @all outside own
@@ -342,19 +345,20 @@ From a photo of a street market. Put these in order, from the surest to the leas
 + The sellers are hoping for rich buyers
 > You can count the stalls. The coats are a clue. For what anyone hopes, there’s nothing to point to.
 @predict two-frames fenton
-A photographer leaves two pictures of the same road. In one, cannonballs lie all over it. In the other, there are far fewer.
+A photographer leaves two pictures of the same road. In one, cannonballs lie all over it. In the other, there are far fewer. There was no fighting in between.
 ? What does having both tell you?
 = That somebody picked some up, or put some down
-- That there were two battles on the road ~ It could be, but look for the simplest reason first.
+- That there had been two battles on that same road ~ One battle could have left them all. Two pictures don’t show how many there were.
 - That one of the pictures must be of another road ~ The hills and bends would show that. Here they’re the same.
 < It looks that way. People argued for years over which was taken first.
 > One picture by itself would never have made anyone ask.
 @predict edges own
-A photo shows three people cheering at a finish line.
-? The full picture, uncropped, turns up. What’s the least surprising thing it could show?
-= A few dozen people, most of them just standing there
-- The same three people, and an empty road behind them ~ It’s possible. But why would someone have cut that away?
-< The paper had cut it down to the most cheerful corner.
-> Pictures are cut to make a point. The parts cut off are often the dull ones.`,
+A photo in the paper shows three people cheering at a finish line. It was cut out of a bigger photo.
+? What did the cut hide from you?
+= How many people had come to watch
+- That someone was glad about the race ~ You can see three people cheering.
+- That the photo was taken at a finish line ~ The line is in the picture.
+< The whole photo turns up. The same three are cheering, with rows of empty seats behind them.
+> Someone chose where to cut. What’s left is true, and it still makes the crowd look bigger than it was.`,
   }),
 ] }

@@ -9,7 +9,7 @@ const KINDS_OF = [
   ['Shading', 'A color for each area, darker for more', 'It gives one color to a whole area. That suits a rate, area by area, and not this.'],
   ['Dots', 'A dot for every so many of a thing', 'Dots show where things bunch. This isn’t about that.'],
   ['Circles by size', 'A circle at each place, bigger for more', 'A circle shows how much there is at one place. This isn’t that.'],
-  ['Arrows', 'Lines from place to place, thicker for more', 'Arrows are for what moves between places. Nothing moves here.'],
+  ['Arrows', 'Arrows from place to place, thicker for more', 'Arrows are for what moves between places. Nothing moves here.'],
 ] as const
 const NEEDS = [
   ['What percent of each county’s people are over 65', 0], ['The average pay in each state', 0], ['How crowded each district is, in people for each square mile', 0],
@@ -17,6 +17,22 @@ const NEEDS = [
   ['How many tons each of 20 ports handled', 2], ['How many people live in each of 30 cities', 2],
   ['How much oil went from each country to each other one', 3], ['Where the people who left a town went, and how many', 3],
 ] as const
+
+/** What someone could say of the map of votes: two patterns, one that's wrong, a list and a reason. */
+const COAST = 'The three states on the Pacific came within three years of each other, from 1910 to 1912', SIX = 'Six of the eleven came close together, from 1910 to 1914', WRONG_WAY = 'The states on the Pacific were the earliest, and the ones inland came later', LIST = 'Washington was 1910, California was 1911, and Oregon and Arizona were 1912', REASON = 'Women won the vote there because people in the West liked new ideas'
+/** What's asked, the right one, three others, and why. */
+const VOTE_ASKS = [
+  ['Which sentence gives a pattern that’s on the map?', COAST, WRONG_WAY, LIST, REASON, 'It says what three states share, in place and in time. You could check it with a finger on the map.'],
+  ['Which sentence gives a pattern that’s on the map?', SIX, WRONG_WAY, LIST, REASON, 'It says what more than half of them share. You could count them on the map.'],
+  ['Which sentence is only a list?', LIST, COAST, SIX, REASON, 'It reads the map aloud. All of it is true, and it never says what the states have in common.'],
+  ['Which sentence gives a reason, and so isn’t a pattern?', REASON, COAST, SIX, LIST, 'It has a “because” in it. No map can show what people liked, so you’d need another source.'],
+] as const
+const NOT_THAT = (s: string, asked: string): string => {
+  if (s === WRONG_WAY) return 'Look for the numbers from the 1800s. None of them is on the Pacific.'
+  if (s === LIST) return asked.includes('reason') ? 'That’s the map read aloud. There’s no reason in it.' : 'All true, and it’s only the map read aloud. What do they have in common?'
+  if (s === REASON) return asked.includes('list') ? 'That says why. A list says one thing after another.' : 'That’s a reason, and the map doesn’t show it. A pattern is what you can see.'
+  return asked.includes('list') ? 'That says what they share, so it’s more than a list.' : 'That’s what you can see on the map. It doesn’t say why.'
+}
 
 export const MAPS_READ: Unit = { title: 'Maps', skills: [
   skill({
@@ -42,7 +58,7 @@ A map shades each country by how many people live there. China and India are the
 = It shows how many there are, and not how much land they share
 - It uses color, and a map of people should use only dots ~ Shading can show crowding well, once it’s people for each square mile.
 - It leaves out the countries that have few people in them ~ They’re there, in a pale color.
-- It can’t be right, since other countries have more people ~ No other country does.
+- It’s out of date, since these numbers change from year to year ~ They do, by a little. A newer count would have the same trouble.
 > A big country can hold a billion people and still have room. Crowding is people divided by land.
 @wrong dots-say maptypes own
 A dot map of a county’s farms has one dot for every 10 farms.
@@ -53,19 +69,19 @@ A dot map of a county’s farms has one dot for every 10 farms.
 - A part with no dots may still have a few farms. ~ Fewer than 10 might not get a dot.
 > A dot stands for ten farms, so it can’t be on all of them. It’s put somewhere in their area.
 @wrong need-key own
-A map has circles of three sizes on eleven cities, and no key.
+A map has circles of three sizes on eleven cities, and no key. The largest one is on a city in the south.
 ? Which of these can’t you say?
 - Some of the cities have more of something than others. ~ The sizes tell you that much.
 - There are eleven cities on it. ~ You can count them.
-- The largest circle is in the south. ~ You can see where it is.
+- The city with the most of it is in the south. ~ That’s where the largest circle is.
 = The biggest city has 5 million people.
 > Without a key, you don’t know what’s being counted, or what one circle is worth.
 @sure title-first own
-? Two maps with the very same shading can be about different things.
+? Two maps with the very same shading may be about different things.
 = true
 > Dark in the north could be snow, pay or sheep. Only the title and the key say.
 @sure atlas own
-? A map of roads and town names is no use as a source, because it has no numbers.
+? A map of roads and town names can’t be used as a source, because it has no numbers.
 = false
 > It shows what’s near what, which way the roads run, and what’s in between. That can explain a lot.
 @all shade-ok maptypes
@@ -90,7 +106,7 @@ A map has circles of three sizes on eleven cities, and no key.
 + Say the pattern, naming places
 > It’s the same order as for a table. The words tell you what you’re looking at.
 @predict cows own
-A map shades each county by how many cows it has in all. The biggest county is the darkest.
+A map shades each county by how many cows it has in all. The biggest county is the darkest, though its cows are spread far apart.
 ? The map is made again, for cows per square mile. What’s likely to happen to that county?
 = It gets a good deal paler
 - It stays the darkest ~ It has the most land to share them over, too.
@@ -106,15 +122,16 @@ A map shades each county by how many cows it has in all. The biggest county is t
 | Its north | 9%
 | Marden, in the north | 3%
 > All three are right. Each is an average over a bigger or smaller place.
-> “Work is easy to find in the north, because the country has only 5%” goes wrong. It takes a number for one size and uses it at another.`,
+> “Work is easy to find in the north, because the country has only 5%” goes wrong. It takes a number for one size and uses it at another.
+> On paper, a map’s scale is written like this: 1 to 25,000. An inch on the map is 25,000 inches on the ground. At 1 to 1,000,000 it’s a million, so there’s no room for streets.`,
     make: {
       number: [whole('bar', 'miles', (r) => {
         const each = r.pick([2, 4, 5, 8, 10, 20, 25, 50]), far = r.int(2, 9)
         return { scene: { text: [`On this map, 1 inch stands for ${each} miles. Two towns are ${far} inches apart on it.`] }, ask: 'How many miles apart are the towns, in a straight line?', value: each * far, slips: [[each + far, 'Each inch is worth that many miles, so it’s times and not plus.'], [each, 'That’s one inch. They’re farther apart than that.'], [far, 'That’s in inches, on the paper.']], why: `${far} inches, each worth ${each} miles: ${far} × ${each} = ${each * far}. The road may be longer.` }
       })],
       predict: [['closer', (r) => {
-        const [a, b] = until(r, (x) => { const v = [x.pick([10, 12, 24, 25]), x.pick([100, 250, 500, 1000])]; return x.bool() ? v : [v[1], v[0]] }), one = `1 to ${big(a * 1000)}`, two = `1 to ${big(b * 1000)}`, near = Math.min(a, b)
-        return { scene: { text: [`Two maps are the same size on paper. One is at ${one}, the other at ${two}.`] }, ask: 'Which one shows single streets?', options: [[one, a], [two, b]].map(([t, n]) => (n === near ? good(String(t)) : opt(String(t), 'One inch of it covers more ground, so streets are too small to draw.'))), then: `At 1 to ${big(near * 1000)}, an inch covers less ground, so there’s room for the streets.`, why: 'The number says how many times bigger the ground is than the map. The smaller that number, the closer you’re standing.' }
+        const [a, b] = until(r, (x) => { const v = [x.pick([10, 12, 24, 25]), x.pick([100, 250, 500, 1000])]; return x.bool() ? v : [v[1], v[0]] }), one = `1 to ${big(a * 1000)}`, two = `1 to ${big(b * 1000)}`, near = Math.min(a, b), far = Math.max(a, b), streets = r.bool()
+        return { scene: { text: [`Two maps are the same size on paper. One is at ${one}, the other at ${two}.`] }, ask: streets ? 'Which one shows single streets?' : 'Which one covers more ground?', options: [[one, a], [two, b]].map(([t, n]) => (n === (streets ? near : far) ? good(String(t)) : opt(String(t), streets ? 'One inch of it covers more ground, so streets are too small to draw.' : 'One inch of it covers less ground, and the maps are the same size.'))), then: streets ? `At 1 to ${big(near * 1000)}, an inch covers less ground, so there’s room for the streets.` : `At 1 to ${big(far * 1000)}, every inch covers more ground, so the whole map does.`, why: 'The number says how many times bigger the ground is than the map. The smaller that number, the closer you’re standing.' }
       }]],
     },
     items: `
@@ -154,7 +171,7 @@ A map shades states by average income. State A is dark, for rich. State B is pal
 = In one country fewer people can read than 20 years ago
 = In one city hardly anything has changed
 = Most countries have gained
-- Fewer of the world’s people can read than before ~ That goes against it, at the same scale.
+- A smaller share of the world’s people can read than before ~ That goes against it, at the same scale.
 > A sentence about the whole world leaves room for places that go the other way.
 @order scales own
 ? Put these in order, from the map that stands closest to the one that stands farthest off.
@@ -179,17 +196,13 @@ A map shades states by average income. State A is dark, for rich. State B is pal
 > And what breaks it: “Highfield, the farthest inland, is wet again.”`,
     make: {
       number: [whole('un-count', 'countries', (r) => {
-        const kind = r.int(0, 3), yes = [(y: number) => y === 1960, (y: number) => y < 1960, (y: number) => y > 1960, (y: number) => y >= 1957 && y <= 1961][kind], n = UN_YEARS.filter(([, , y]) => yes(y)).length
-        return { scene: { text: [UN_KEY], atlas: UN_MAP }, ask: `Of the ten countries with a number, how many joined ${['in 1960', 'before 1960', 'after 1960', 'from 1957 through 1961'][kind]}?`, value: n, slips: [[10 - n, 'That’s how many didn’t.'], ...(kind === 1 || kind === 2 ? [[n + 4, 'That counts the ones from 1960 too.'] as const] : [])], why: `${UN_YEARS.filter(([, , y]) => yes(y)).map(([, name]) => name).join(', ')}.` }
+        const kind = r.int(0, 7), yes = [(y: number) => y === 1960, (y: number) => y < 1960, (y: number) => y > 1960, (y: number) => y >= 1957 && y <= 1961, (y: number) => y >= 1960 && y <= 1969, (y: number) => y >= 1950 && y <= 1959, (y: number) => y < 1962, (y: number) => y > 1961][kind], n = UN_YEARS.filter(([, , y]) => yes(y)).length
+        return { scene: { text: [UN_KEY], atlas: UN_MAP }, ask: `Of the ten countries with a number, how many joined ${['in 1960', 'before 1960', 'after 1960', 'from 1957 through 1961', 'in the 1960s', 'in the 1950s', 'before 1962', 'after 1961'][kind]}?`, value: n, slips: [[10 - n, 'That’s how many didn’t.'], ...(kind === 1 || kind === 2 ? [[n + 4, 'That counts the ones from 1960 too.'] as const] : []), ...(kind === 4 ? [[4, 'That’s 1960 alone. The 1960s go on to 1969.'] as const] : []), ...(kind === 5 ? [[3, 'That counts Liberia too. Its 45 is in the 1940s.'] as const] : [])], why: `${UN_YEARS.filter(([, , y]) => yes(y)).map(([, name]) => name).join(', ')}.` }
       })],
-      choose: [['vote-pattern', () => ({
-        scene: { text: [VOTE_KEY], atlas: VOTE_MAP }, ask: 'Which sentence gives the pattern?',
-        options: four('The earliest are inland and side by side: Wyoming, Colorado, Utah and Idaho', [
-          ['Wyoming was 1869, Colorado 1893, Utah and Idaho 1896, and Washington 1910', 'All true, and it’s only the map read aloud. What do they have in common?'],
-          ['The states along the Pacific were the earliest, and the ones inland came later', 'It’s the other way around. Washington, Oregon and California have 10, 12 and 11.'],
-          ['Women won the vote there because people in the West liked new ideas', 'That’s a reason, and the map doesn’t show it. A pattern is what you can see.'],
-        ]), why: 'It says what the early ones share, where they lie, and names them. You could check it with a finger on the map.',
-      })]],
+      choose: [['vote-pattern', (r) => {
+        const [ask, fits, x, y, z, why] = r.pick(VOTE_ASKS)
+        return { scene: { text: [VOTE_KEY], atlas: VOTE_MAP }, ask, options: four(fits, [x, y, z].map((s) => [s, NOT_THAT(s, ask)])), why }
+      }]],
     },
     items: `
 @wrong only-list own
@@ -213,11 +226,11 @@ Average summer heat, going inland:
 - 200 miles ~ It’s the hottest and the farthest inland. It fits.
 > It gets hotter inland, and then this one drops to 74. It may be up on a mountain. That would be worth a look.
 @sure exception own
-? If one place breaks it, there’s no pattern.
+? If one place breaks it, you can’t call it a pattern.
 = false
 > “Most” and “in general” leave room for one. Name it yourself, and your answer is stronger for it.
 @sure empty own
-? “There are none in the west” can be a pattern.
+? “There are none in the west” describes a pattern.
 = true
 > Where a thing is missing tells you as much as where it is. Many people only describe the full parts.
 @all place-words own
@@ -255,7 +268,9 @@ Year each joined the United Nations, along one coast:
     example: `Egypt, shaded by people for each square mile, is one even color.
 > On the ground, about 97% of its people live along the Nile, on under 5% of the land. The rest is nearly empty.
 > So the color is right as an average, and wrong for almost any place you’d point to.
-> A map with dots would show the river as a line.`,
+> A map with dots would show the river as a line.
+> Someone also chose where one color stops and the next begins, such as at 10% or at 12%.
+> And the Earth is round, so every flat map of the world bends something: size, shape, distance or direction.`,
     make: {
       predict: [['pale-dark', (r) => {
         const { a, b, x, y } = until(r, (q) => { const a = q.pick([5, 8, 10, 12, 20]), x = q.pick([2000, 3000, 4000, 5000]), b = q.pick([200, 300, 400, 600]), y = q.pick([50, 80, 100, 150]); return Math.abs(a * x - b * y) > 8000 ? { a, b, x, y } : null }), more = a * x > b * y
@@ -273,7 +288,7 @@ A map has a dot for every pizza shop in the country. The dots are thick around t
 = Whether it only shows where the most people live in any case
 - Whether people in big cities like pizza more than others do ~ That’s a step ahead. First see how many shops there are for each person.
 - Whether some of the shops have closed since it was made ~ A few would have. It wouldn’t move the pattern.
-- Whether the dots are the right color for a map of food ~ The color of a dot changes nothing.
+- Whether each of the dots stands for one shop or for ten of them ~ That changes the count, and not where the dots are thick.
 > Big cities have more of almost everything. Count shops per person, and the pattern may be gone.
 @wrong border own
 Two counties lie side by side. One is dark, for high rents. One is pale.
@@ -295,9 +310,9 @@ Two counties lie side by side. One is dark, for high rents. One is pale.
 = false
 > The big ones and the dark ones do. A city can be a speck.
 @sure newer own
-? A shaded map can change just because the limits between its colors are moved.
+? Move the line between two colors from 10% to 12%, and some counties may change color with nothing new on the ground.
 = true
-> Put the limit at 10% or at 12%, and a county with 11% goes from dark to pale. Nothing on the ground has changed.
+> A county with 11% goes from dark to pale. Someone chose where that line goes.
 @all egypt nile
 About 97% of Egypt’s people live along the Nile, on less than 5% of the land.
 ? Which follow?
@@ -307,11 +322,11 @@ About 97% of Egypt’s people live along the Nile, on less than 5% of the land.
 - Nobody lives away from the river ~ 3% do, and that’s millions.
 > Nearly everyone on a small strip means nearly nobody on the rest.
 @order dig own
-A map shows more bike crashes in the north of the city. Put these in order.
-? What would you ask first, before you say that the north is dangerous?
-+ Do more people ride bikes there?
-+ If so, how many crashes is that for each 1,000 riders?
-+ If that’s still high, what’s different about the streets?
+A map shows more bike crashes in the north of the city.
+? Put these in order, to find out whether the north is dangerous, and then why.
++ Are there more riders in the north?
++ How many crashes is that for each 1,000 riders?
++ What’s different about the streets there?
 > First rule out that it’s only a map of riders. Look for a reason after that.`,
   }),
 ] }
