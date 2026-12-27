@@ -97,6 +97,24 @@ describe('right answers', () => {
     expect(at('update', 0, 1, 'batteries = 15;')).toBe('right')
     expect(at('extends', 1, 7, 'Vehicle x = new Vehicle();')).toBe('right')
   })
+  it('a wait whose three questions come in any order, though a count that’s looked at once more is one more line in the report', () => {
+    const p = find('wait-until', 'write', /^timer\.reset/), asks = ['opModeIsActive()', '!done.getAsBoolean()', 'timer.seconds() < limit'], wait = (...qs: string[]) => `while (${qs.join(' && ')}) {\n  idle();\n}`
+    for (const [i, j, k] of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) expect(say(p, `timer.reset();\n${wait(asks[i], asks[j], asks[k])}`)).toBe('right')
+    // One of them left out, or the timer not started over, is still wrong in any order.
+    for (const i of [0, 1, 2]) for (const [x, y] of [[(i + 1) % 3, (i + 2) % 3], [(i + 2) % 3, (i + 1) % 3]]) expect(say(p, `timer.reset();\n${wait(asks[x], asks[y])}`), asks[i]).toMatch(/^miss/)
+    expect(say(p, wait(asks[1], asks[0], asks[2]))).toMatch(/^miss/)
+  })
+  it('a variable that shares its name with a method the question rules out', () => {
+    for (const [like, name, call] of [[/a % b/, 'old', 'return old(a, b);'], [/a % b/, 'gcd', 'return b == 0 ? a : gcd(b, a % b);']] as const) {
+      const p = find('recursion-or-loop', 'write', like)
+      expect(say(p, `while (b != 0) {\n  int ${name} = a;\n  a = b;\n  b = ${name} % b;\n}\nreturn a;`)).toBe('right'); expect(say(p, call)).toMatch(/^form/)
+    }
+  })
+  it('halving with / or with >>, where a search one place at a time isn’t what was asked', () => {
+    const p = find('halves', 'write', /high = mid;/)
+    for (const mid of ['(low + high) / 2', 'low + (high - low) / 2', '(low + high) >> 1', '(low + high) >>> 1']) expect(say(p, p.key[0].replace('(low + high) / 2', mid)), mid).toBe('right')
+    expect(say(p, 'int i = 0;\nwhile (i < xs.length && xs[i] < k) { i++; }\nreturn i;')).toMatch(/^form: That works/)
+  })
   it('any order that comes to the same', () => {
     for (const x of ['toggle', 'states'] as const) {
       const p = problem(`cs.java.${x}`, 'order', 1), key = keyAnswer(p), n = p.lines.length
@@ -229,6 +247,38 @@ describe('messages', () => {
       // About 0.1 s here, with room for a busy machine.
       expect(performance.now() - t, x).toBeLessThan(1000)
     }
+  })
+})
+
+describe('what a question holds an answer to', () => {
+  // Each was judged by something the question didn't say: what to print, where, or what to do with two that are equal.
+  const SAID: [string, Kind, RegExp, RegExp][] = [
+    ['try', 'write', /left out/, /prints a line with left out: and the part, like left out: x/],
+    ['catch-which', 'write', /finally/, /on a line of its own/], ['catch-which', 'write', /nobody there/, /the way ints do.*gives back the text not a number.*gives back the text nobody there/],
+    ['pick-structure', 'write', /all\.contains/, /twice counts twice/], ['map-missing', 'write', /count\+\+/, /twice counts twice/],
+    ['sort-by', 'write', /^list\.sort/, /Leave equal ones in the order they’re in/], ['sort-by', 'fix', /^\s*list\.sort/, /equal ones stay in the order they’re in/],
+    ['whole-best', 'blank', /xs\[at\]/, /the first one if there are several/], ['whole-best', 'fix', /xs\[at\]/, /the first one if there are several/],
+    ['whole-decide', 'write', /days <= 0/, /below 0 when the book isn’t due yet/], ['sort-by-hand', 'blank', /^i \+ 1$/, /no value is compared with itself/], ['sort-by-hand', 'write', /^int keep/, /can be the same place/],
+  ]
+  it('is in its words, every time', () => {
+    for (const [skill, kind, key, ask] of SAID) {
+      const ps = Array.from({ length: 40 }, (_, i) => problem(`cs.java.${skill}`, kind, i)).filter((p) => key.test(p.bug?.right ?? p.key.join('\n')))
+      expect(ps.length, skill).toBeGreaterThan(0)
+      for (const p of ps) expect(p.draft.ask, `${skill} ${kind} ${p.seed}`).toMatch(ask)
+    }
+  })
+  it('never turns on two that are equal where nothing is said of them: sorting by a letter', () => {
+    for (let i = 3; i < 40; i += 4) for (const c of problem('cs.java.sort-by', 'write', i).draft.cases!) {
+      const words = [...c.matchAll(/"(\w+)"/g)].map((m) => m[1]), at = /second/.test(problem('cs.java.sort-by', 'write', i).draft.ask) ? (w: string) => w[1] : (w: string) => w.at(-1)
+      expect(new Set(words.map(at)).size, c).toBe(words.length)
+    }
+  })
+  it('a check handed its two numbers the wrong way around works, and is told so', () => {
+    const p = find('own-tests', 'write', /^check\(/), [, at, want] = /fare\((\d+)\), (\d+)/.exec(p.key[0])!
+    expect(say(p, `check("x", Bus.fare(${at}), ${want});`)).toBe('right'); expect(say(p, `check("x", ${want}, Bus.fare(${at}));`)).toMatch(/^form: .*says it backward/)
+  })
+  it('the four cases around two limits are the two sides of each', () => {
+    for (let i = 0; i < 24; i++) { const p = problem('cs.java.catching-case', 'says', i); const low = /n > /.test(p.draft.code); expect(wanted(p)[0].out.trim()).toBe(low ? 'false false true false' : 'false true false false'); expect(p.draft.why).toContain(low ? 'The second' : 'The third') }
   })
 })
 

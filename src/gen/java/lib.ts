@@ -43,8 +43,8 @@ export const LIB: Readonly<Record<string, Sigs>> = table<Sigs>({
   Boolean: { own: 'booleanValue()boolean equals(Object)boolean toString()String', static: 'parseBoolean(String)boolean valueOf(boolean)Boolean toString(boolean)String', more: 'compareTo compare hashCode logicalAnd logicalOr logicalXor getBoolean TRUE FALSE TYPE' },
   Character: {
     own: 'charValue()char equals(Object)boolean toString()String compareTo(Character)int',
-    static: 'isDigit(char)boolean isLetter(char)boolean isLetterOrDigit(char)boolean isUpperCase(char)boolean isLowerCase(char)boolean toUpperCase(char)char toLowerCase(char)char getNumericValue(char)int valueOf(char)Character toString(char)String isDigit(int)boolean isLetter(int)boolean getNumericValue(int)int toUpperCase(int)int toLowerCase(int)int',
-    more: 'isWhitespace compare hashCode isAlphabetic isSpaceChar isTitleCase toTitleCase digit forDigit isDefined isISOControl isJavaIdentifierStart isJavaIdentifierPart toChars getType getName reverseBytes MIN_VALUE MAX_VALUE SIZE BYTES TYPE',
+    static: 'isDigit(char)boolean isLetter(char)boolean isLetterOrDigit(char)boolean isUpperCase(char)boolean isLowerCase(char)boolean toUpperCase(char)char toLowerCase(char)char getNumericValue(char)int valueOf(char)Character toString(char)String isDigit(int)boolean isLetter(int)boolean getNumericValue(int)int toUpperCase(int)int toLowerCase(int)int compare(char,char)int',
+    more: 'isWhitespace hashCode isAlphabetic isSpaceChar isTitleCase toTitleCase digit forDigit isDefined isISOControl isJavaIdentifierStart isJavaIdentifierPart toChars getType getName reverseBytes MIN_VALUE MAX_VALUE SIZE BYTES TYPE',
   },
   ArrayList: {
     own: `add(E)boolean add(int,E)void get(int)E set(int,E)E remove(int)E remove(Object)boolean size()int isEmpty()boolean clear()void contains(Object)boolean indexOf(Object)int

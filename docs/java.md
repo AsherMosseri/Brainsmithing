@@ -50,7 +50,7 @@ From unit 12 on, "write" can mean everything inside a method: two to ten lines i
 - **What's said names the line by its number and its own words** ("Line 4, “n++”"), since lines in a box have no numbers beside them. A `{` or `}` without its partner, or the method's first line typed again, is said for what it is and let go the first time: Java's own complaint lands somewhere else.
 - **Stuck?** The first hint is the way through, a step to a line (`plan`). The second is one run. Each one after that hands over one more line, all but the last.
 
-It's judged by what it does, like everything else. On a robot, two runs that differ only by a tenth of a second here or there are the same, as long as every number in the key was typed: a loop that asks in another order goes round once more. Nor do brakes nobody asked for count against an answer, or the mode a motor is left in once it's at 0, or a line on the screen before start.
+It's judged by what it does, like everything else. On a robot, two runs that differ only by a tenth of a second here or there are the same, as long as every number in the key was typed: a loop that asks in another order goes round once more. If that has it look at a motor’s count where the key never did, the line about that count is left out. Nor do brakes nobody asked for count against an answer, or the mode a motor is left in once it's at 0, or a line on the screen before start.
 
 ## How an answer is judged
 
@@ -76,14 +76,14 @@ In reviews: right the first time is Good, right on the second try or with a hint
 1. Pick an id, `cs.java.` and a short name. It goes in the log, so it's never renamed.
 2. In its unit's file, write the `idea` (80 words), the `hint` (one sentence), the `example` with one note a line ("" for none), and makers under `make`.
 3. Give `write` and `fix` at least one maker each, and at least three kinds in all. Two or more makers a kind keep a lesson from asking the same thing twice.
-4. Say every number, name and unit the answer needs in the question, not only in a hint, and where a fix could go two ways, say which is wanted.
+4. Say every number, name and unit the answer needs in the question, not only in a hint, and where a fix could go two ways, say which is wanted. The same goes for each thing the cases can tell apart: what’s printed and on which line, what two equal ones do, whether one that’s there twice counts twice, and what a number below zero stands for.
 5. Put code words in `idea` and `ask` between backticks (`\`` inside a template). They show in the code font; the judge, the log and the word count never see the marks. Mark the answer in the code: `«score * 2»` is a place to fill in, and `«right¦wrong»` is a line to fix. `given` names what's already there, `cases` gives its values, and `run` is code out of sight that prints what came of it.
 6. Choose cases that tell the likely wrong answers apart: a comparison needs its own cutoff and the numbers on both sides of it (`around(18)` makes them), a list needs several lengths, and a loop needs zero rounds or one. On a robot, a loop to write needs a run where stop comes in the middle, one where it's jammed or nothing's in sight, and a second or so gone by before a timer that has to be started over. `scripts/java-edges.test.ts` turns every sign in every key, `<` for `<=` and so on, and fails where the judge takes one that isn't the same.
 7. Run `npx vitest run src/gen/java` and `npm run check:java`.
 8. When a skill's problems change after it has shipped, raise its version in `src/gen/java/java.ts`.
 9. If the answers in `scripts/java-check/answers.txt` no longer fit its questions, `scripts/java-answers.test.ts` names each one. Change them to suit.
 
-Where taking the line out is a fair fix, say "or delete it" in the question and set `drop: true`, so an empty line can be checked. A mark over several lines makes one box for them, and needs a `plan`; `method()` in `units/long.ts` writes that kind. `told` is what Java said about the code, or with `toldBy` what a program printed, and `parts` is the rest of a bigger program, each part under its name. `form` asks for signs that have to be there, and `types` for a variable's type; neither ever counts as a miss when the line works.
+Where taking the line out is a fair fix, say "or delete it" in the question and set `drop: true`, so an empty line can be checked. A mark over several lines makes one box for them, and needs a `plan`; `method()` in `units/long.ts` writes that kind. `told` is what Java said about the code, or with `toldBy` what a program printed, and `parts` is the rest of a bigger program, each part under its name. `form` asks for signs that have to be there (a list of signs: any one of them), or that can’t be, and `types` for a variable's type; neither ever counts as a miss when the line works.
 
 ```ts
 write: [
@@ -100,7 +100,7 @@ write: [
 
 `npm run check:java` puts every worked example, every kind of problem over 24 seeds, small programs from Java's corners (`corpus.ts`, and `later.txt` for what came with units 17 to 24), thousands of answers typed by hand, every key with a sign turned, and thousands of made slips through both the app's reader and a real JDK, compiled by Java 8's rules. The two have to agree on what's accepted, on each line printed, and on the error that stops a program. Any difference fails. So does a compiler's message or a trace that a question quotes, where the broken program gets another, or gets it on another line (`scripts/java-check/told.ts`). It needs a JDK, 19 or later, and runs in CI's build job on one the machine already has. The unit tests do a small sample, and skip it with a message where there's no JDK.
 
-`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 4,487 of them at 578 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
+`scripts/java-check/answers.txt` keeps the answers a person might type, right and wrong, each with the verdict it should get: 4,638 of them at 603 questions. `⏎` stands for a new line. A unit test holds the judge to them, and this check runs the same programs in real Java.
 
 The last long runs of the first 16 units are in decisions 256 and 265. With all 24, one run put 18,448 programs through both, with 6,000 slips among them, and one with another seed 13,608: 0 differences.
 

@@ -355,3 +355,9 @@ String[] a = {"x", "b", "x"}; List<String> l = Arrays.asList(a); l.set(0, "q"); 
 int[][] g = {{1, 2}, {3}}; for (int row[] : g) System.out.println(row.length); int[] a = {1, 2}; HashSet<Integer> s = new HashSet<>(); for (int x : a) s.add(x); System.out.println(s);
 ---
 int level = 3; throw new IllegalArgumentException(level);
+---
+System.out.println(Character.compare('b', 'a') + " " + Character.compare('a', 'a') + " " + Character.compare('A', 'z')); char c = 'x'; Character d = 'y'; System.out.println(Character.compare(c, d) < 0); ArrayList<String> xs = new ArrayList<>(Arrays.asList("gear", "bolt", "claw", "arm")); xs.sort((a, b) -> Character.compare(a.charAt(a.length() - 1), b.charAt(b.length() - 1))); System.out.println(xs);
+---
+int n = Character.compare("a", 'b');
+---
+int n = Character.compare(97, 'b');

@@ -155,12 +155,14 @@ function alike(got: Ran, want: Ran): boolean {
 }
 /** A moment with every motor at 0: between two moves, or before the first where one's been sent to a place and the power came a trip round the loop later. Not one at the start with nothing set, which is a wait. */
 const REST = /^(?:\w+ 0\.0(?: to -?\d+)?(?: \(reversed\))?(?: \(brakes\))?(?:, (?=\w+ 0\.0\b)|(?= for a moment$)))+ for a moment\n/gm
-/** Two runs of a robot without what makes no difference to it: those moments; the mode a motor is left in once it's at 0; and, where only the learner's has them, brakes, and a line on the screen before start. */
+/** Two runs of a robot without what makes no difference to it: those moments; where a motor's count ended, where only the learner's asked for it; the mode a motor is left in once it's at 0; and, where only the learner's has them, brakes, and a line on the screen before start. */
 function settled(got: Ran, want: Ran): [Ran, Ran] {
   const moving = (s: string) => s.replace(REST, (m, at: number) => (at > 0 || m.includes(' to ') ? '' : m))
   let mine = moving(got.out), key = moving(want.out)
   if (!key.includes(' (brakes)')) mine = mine.replaceAll(' (brakes)', '')
   if (!/^Before start/m.test(key)) mine = mine.replace(/^Before start, the screen says .*\n/m, '')
+  // Looking at a count moves nothing. Whoever asks a question in another order may look where the key didn't.
+  mine = mine.replace(/^(\w+) ended near -?\d+\n/gm, (l, motor: string) => (new RegExp(`^${motor} ended near `, 'm').test(key) ? l : ''))
   // Sent on to another place, it's another matter, even at 0.
   const sent = (s: string): readonly string[] => s.match(/\b\w+ 0\.0 to -?\d+/g) ?? []
   if (sent(mine).every((x) => sent(key).includes(x))) [mine, key] = [mine, key].map((s) => s.replace(/\b(\w+ 0\.0) to -?\d+/g, '$1'))
@@ -204,10 +206,10 @@ function told(p: Problem, got: Ran, want: Ran, i: number, at: (pos: number, say:
 
 /** Only what the learner typed, for a question about its form. */
 const learners = (p: Problem, a: Answer): string => (p.kind === 'fix' ? a.edit?.text ?? '' : a.typed.join(' '))
-function inForm(text: string, f: { has?: readonly string[]; not?: readonly string[] }): boolean {
+function inForm(text: string, f: { has?: readonly (string | readonly string[])[]; not?: readonly string[] }): boolean {
   let s = ' '
   try { s = ` ${lex(text).map((t) => (t.k === 'end' ? '' : text.slice(t.pos, t.end))).join(' ')} ` } catch { return false }
-  return (f.has ?? []).every((x) => s.includes(` ${x} `)) && !(f.not ?? []).some((x) => s.includes(` ${x} `))
+  return (f.has ?? []).every((x) => [x].flat().some((y) => s.includes(` ${y} `))) && !(f.not ?? []).some((x) => s.includes(` ${x} `))
 }
 
 function judgeSays(p: Problem, typed: string): Verdict {

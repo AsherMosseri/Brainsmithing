@@ -53,8 +53,8 @@ export interface Draft extends Code {
   why?: string
   /** The type each of these variables has to have. */
   types?: Readonly<Record<string, string>>
-  /** The form the question asked for: signs and words that have to be there, or can't be, and what's said when that's all that's off. */
-  form?: { has?: readonly string[]; not?: readonly string[]; say: string }
+  /** The form the question asked for: signs and words that have to be there (a list of them: any one will do), or can't be, and what's said when that's all that's off. */
+  form?: { has?: readonly (string | readonly string[])[]; not?: readonly string[]; say: string }
 }
 export type Maker = (r: Rng) => Draft
 
