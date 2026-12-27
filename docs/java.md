@@ -158,6 +158,7 @@ The FTC lessons run on a made-up robot that prints what each motor and servo did
 - The Javadoc of `LinearOpMode` for what it has to wait with (`idle`, `sleep`, `opModeIsActive`), the SDK's `build.common.gradle` for Java 8, and Java's own for `BooleanSupplier`, for `wait-until`.
 - For units 25 to 27, read in December 2026:
   - The RobotCore 12.0.0 Javadoc on `javadoc.io`: `DcMotorEx` (`setVelocity(double)` and `getVelocity()`, in ticks a second) and `Gamepad` (`aWasPressed()`: whether it was pressed since the last call of the method).
+  - The SDK's Javadoc for `AngleUnit`: `normalizeDegrees(double)` is static, and gives -180 up to, and not, 180.
   - The FTC docs: “Motor Modes and Encoders” (`RUN_WITHOUT_ENCODER` is a share of the battery's power), “Understanding AprilTag Detection Values” (range, and a bearing in degrees, counterclockwise above 0), “AprilTag Pose” (`ftcPose.range` and `ftcPose.bearing`, each a double, and that a detection may have no pose).
   - REV's docs, `docs.revrobotics.com`: “Encoder Basics” (`RUN_USING_ENCODER` makes up for a low battery, so pick a speed that a low one can reach), “Setting Velocity” (rpm to ticks a second), and “Programming Intake and Flywheel” (feed only when the wheel is near its speed).
   - The sample `RobotAutoDriveToAprilTagTank`: a bearing above 0 turns the robot counterclockwise.
