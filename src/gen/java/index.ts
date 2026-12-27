@@ -41,6 +41,8 @@ const byId = new Map(SKILLS.map((s) => [s.id, s]))
 export const skillOf = (id: string): Skill | undefined => byId.get(id)
 export const kindsOf = (s: Skill): Kind[] => KINDS.filter((k) => s.make[k]?.length)
 
+/** A problem as it's written, before its key is run. */
+export const drawn = (id: string, kind: Kind, seed: number): Problem => makeProblem(byId.get(id)!, kind, seed)
 /** The same seed always gives the same problem. */
 export function problem(id: string, kind: Kind, seed: number): Problem {
   const p = makeProblem(byId.get(id)!, kind, seed)

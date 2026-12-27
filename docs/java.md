@@ -20,7 +20,7 @@ It never touches the day's session: no plan reads its cards, and no setting turn
 | `src/gen/java/whole.ts`, `wide.ts`, `limits.ts`, `says.ts`, `ends.ts` | Whole programs, for the Small programs page (`docs/programs.md`): what they may use beside, how they're run and checked, and what's said about them |
 | `scripts/java-truth.ts`, `scripts/java-check/` | The check against real Java |
 
-The content, reader and page are one file of 887 KB (246 compressed), 104 of it (27) for units 25 to 27, with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
+The content, reader and page are one file of 889 KB (246 compressed), 105 of it (27) for units 25 to 27, with 23 KB (8 compressed) it shares with the Spanish page, fetched when the page first opens and kept with the rest of the app for offline use. The main file grew by 1.7 KB (0.3 compressed).
 
 ## A lesson
 
@@ -86,7 +86,7 @@ In reviews: right the first time is Good, right on the second try or with a hint
 
 1. Pick an id, `cs.java.` and a short name. It goes in the log, so it's never renamed.
 2. In its unit's file, write the `idea` (80 words), the `hint` (one sentence), the `example` with one note a line ("" for none), and makers under `make`. Its title goes in `src/ui/lessons/titles.ts` too, in the same place.
-3. Give `write` and `fix` at least one maker each, and at least three kinds in all. Two or more makers a kind keep a lesson from asking the same thing twice.
+3. Give `write` and `fix` at least one maker each, and at least three kinds in all. Two or more makers a kind keep a lesson from asking the same thing twice. Give each maker a name or a number that changes: after a miss the page looks through dozens of seeds for one that reads otherwise, and on the robot running each key takes a while, so it compares them unrun (`drawn` in `index.ts`).
 4. Say every number, name and unit the answer needs in the question, not only in a hint, and where a fix could go two ways, say which is wanted. The same goes for each thing the cases can tell apart: what’s printed and on which line, what two equal ones do, whether one that’s there twice counts twice, and what a number below zero stands for.
 5. Put code words in `idea` and `ask` between backticks (`\`` inside a template). They show in the code font; the judge, the log and the word count never see the marks. Mark the answer in the code: `«score * 2»` is a place to fill in, and `«right¦wrong»` is a line to fix. `given` names what's already there, `cases` gives its values, and `run` is code out of sight that prints what came of it.
 6. Choose cases that tell the likely wrong answers apart: a comparison needs its own cutoff and the numbers on both sides of it (`around(18)` makes them), a list needs several lengths, and a loop needs zero rounds or one. On a robot, a loop to write needs a run where stop comes in the middle, one where it's jammed or nothing's in sight, and a second or so gone by before a timer that has to be started over. `scripts/java-edges.test.ts` turns every sign in every key, `<` for `<=` and so on, and fails where the judge takes one that isn't the same.

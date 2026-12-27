@@ -29,6 +29,8 @@ export interface Course<K extends string, S extends Skilled, P, A> {
   shapes: (s: S, kind: K) => number
   version: (id: string) => number
   problem: (id: string, kind: K, seed: number) => P
+  /** The same question without what takes long to work out: enough for its `face`, where dozens are looked through for one that’s new. */
+  drawn?: (id: string, kind: K, seed: number) => P
   /** An answer with nothing in it yet, and whether something kept on the device fits the question. */
   blank: (p: P) => A
   fits: (p: P, a: A) => boolean
@@ -154,7 +156,7 @@ export function catalogOf<K extends string, S extends Skilled, P, A>(c: Course<K
     had.add(about(n))
     return n
   }
-  const face = (a: Pick<Mine, 'skill' | 'kind' | 'seed'>): string => JSON.stringify([a.kind, c.face(c.problem(a.skill, a.kind, a.seed))])
+  const face = (a: Pick<Mine, 'skill' | 'kind' | 'seed'>): string => JSON.stringify([a.kind, c.face((c.drawn ?? c.problem)(a.skill, a.kind, a.seed))])
 
   /** A lesson's problems, climbing. */
   function lessonAsks(id: string, name: string): Mine[] {

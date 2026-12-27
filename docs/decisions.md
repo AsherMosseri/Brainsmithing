@@ -1659,7 +1659,7 @@ Seven of those were read again and tightened. A power comes to 130 at most, and 
 
 **525. Java has 16 more skills in three units, 125 in 27.** One press for one action, a flywheel that holds a speed and a feeder that waits for it; a table from distance to speed; a launch in steps, the time that's left, and turning to face a tag. They come after unit 24, so nobody's next lesson moves. They go in the order a program needs them, which is nearly the order of what they're worth. Aiming comes last, since the rest works without it.
 - **The toggle and the way round 180 were taught already.** The new lessons don't repeat them: one is about asking for a press only once, the other about keeping a heading when the tag is gone.
-- **FOLD_VERSION stays 19.** The new skills add names to the log and change nothing in it. The Java page is 104 KB bigger (27 compressed), and the main file is the same size.
+- **FOLD_VERSION stays 19.** The new skills add names to the log and change nothing in it. The Java page is 105 KB bigger (27 compressed), and the main file is the same size.
 
 **526. A flywheel's dangers are said once, first thing in its first lesson, and after that the programs show it.** Goggles, hands and hair, never at anyone, off at stop. A test runs every key and example with a wheel, and each has to end with it off. An answer that leaves out the 0 at the end, a time limit, or the question about speed never passes.
 - **The first lesson gives those rules before it says what a flywheel is for.** Someone who stops reading there has read the part that counts.
