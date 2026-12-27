@@ -109,6 +109,8 @@ export interface Class {
   methods: Method[]
   ctors: Method[]
   consts: string[]
+  /** What each constant hands the enum's constructor, where any hands it something. */
+  given?: { args: Expr[]; p: number; to?: Method | null }[]
   /** The class it's written inside, if any. */
   outer: string | null
   /** Part of the made-up robot, not of the learner's program. */

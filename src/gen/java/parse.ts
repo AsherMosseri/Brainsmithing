@@ -18,7 +18,7 @@ export const lastName = (name: string): string => name.slice(name.lastIndexOf('.
 
 interface Mods { vis: Vis; has: Set<string>; notes: string[]; p: number }
 
-export function parse(src: string, lib = false): Program {
+export function parse(src: string, lib = false, wide = false): Program {
   const toks = lex(src)
   let i = 0, switches = 0, inCase = false
   const classes: Class[] = []
@@ -194,9 +194,12 @@ export function parse(src: string, lib = false): Program {
     if (kind === 'enum') {
       while (at().k === 'id' || is('@')) {
         const q = at().pos, id = ident('a constant’s name')
-        if (is('(') || is('{')) fail(later('enum constants that hold more than a name'), 'beyond')
+        if ((is('(') && !wide) || is('{')) fail(later('enum constants that hold more than a name'), 'beyond')
         if (c.consts.includes(id)) fail(`There are two of ${id} in ${simple}.`, 'error', q)
+        const given = is('(') ? args() : []
+        if (is('{')) fail(later('enum constants that hold more than a name'), 'beyond')
         c.consts.push(id)
+        if (wide) (c.given ??= []).push({ args: given, p: q })
         if (!eat(',')) break
       }
       if (!is('}') && !eat(';')) {
