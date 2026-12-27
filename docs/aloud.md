@@ -33,6 +33,7 @@ The log's database is still at version 2. A database apart needs no upgrade, so 
 - **The microphone is asked for when Record is pressed,** each time, and given back when the take ends. Whatever the app was saying or playing stops first, since Safari has muted a recording made while the page talks (WebKit 218815).
 - **It ends by itself** when the page goes out of sight, when a call or another app has the microphone for a second, when the browser gives up, and after three minutes. What was said by then is kept, with a line on why it stopped.
 - **Leaving with Back drops it.** Esc ends a take first, and leaves on a second press.
+- **It says "Recording" once the browser has begun,** and "Waiting" until then, so the first words aren't lost. A browser that hasn't said so after a second and a half is taken to have begun.
 - **A second tap is ignored** for 0.6 seconds, and while it's asking or stopping.
 - **MP4 on Apple's browsers, WebM or Ogg elsewhere,** and only a kind that the same browser says it can play. At 64 kilobits a second, where the browser goes by that, three minutes is about a megabyte and a half.
 - **A line moves with your voice,** and the words "It hears you" say the same. With reduced motion asked for, the line stays still. After five seconds of nothing it asks if the microphone is covered. Where the browser can't tell how loud it is, it says nothing about it.

@@ -14,6 +14,8 @@ import { stop as hushSpeech } from './speech.ts'
 export const LONGEST_MS = 180_000
 /** A press this soon after it starts is the second half of a double tap. */
 export const SETTLE_MS = 600
+/** A browser can take a moment to begin after it's told to, and what's said in it is lost. After this long it's taken to have begun. */
+export const BEGINS_MS = 1500
 /** How often it listens for how loud it is. */
 export const EVERY_MS = 50
 /** The microphone gone quiet for this long isn't coming back: a call has it. */
@@ -34,6 +36,7 @@ export interface Level { t: number; v: number }
 export interface Take { bytes: ArrayBuffer; type: string; ms: number; why: Why; levels: readonly Level[]; silent: boolean }
 export type RecState =
   | { at: 'idle' }
+  /** Until the browser has the microphone and has begun. */
   | { at: 'asking' }
   /** `heard` is null where the browser can't tell how loud it is. */
   | { at: 'recording'; since: number; heard: boolean | null }
@@ -132,7 +135,6 @@ export class Recorder {
     try { r = gear.recorder(stream) } catch { fail('cannot'); return }
     this.undo.push(() => { r.onstart = r.ondataavailable = r.onstop = r.onerror = null; if (r.state !== 'inactive') r.stop() })
 
-    r.onstart = () => { if (!asked && this.state.at === 'recording') { since = gear.now(); this.set({ ...this.state, since }) } }
     r.ondataavailable = (e) => { if (e.data.size) parts.push(e.data) }
     r.onstop = () => {
       // It can stop by itself, when the microphone goes.
@@ -157,7 +159,17 @@ export class Recorder {
       wait(x === 'hidden')
     }
     r.onerror = () => this.finish?.('broke')
-    try { since = gear.now(); r.start() } catch { fail('cannot'); return }
+    // It says "Recording" once it is, so nobody talks to a browser that hasn't begun.
+    let begun: () => void = () => undefined
+    const going = new Promise<void>((ok) => { begun = ok }), late = setTimeout(() => begun(), BEGINS_MS)
+    this.undo.push(() => { clearTimeout(late); begun() })
+    r.onstart = () => begun()
+    try { r.start() } catch { fail('cannot'); return }
+    await going
+    if (over || asked) return
+    clearTimeout(late)
+    if (gear.hidden()) { this.run++; this.end(); this.set(IDLE); return }
+    since = gear.now()
 
     let ears: Ears | null = null
     try { ears = gear.ears(stream) } catch { /* it records all the same */ }
