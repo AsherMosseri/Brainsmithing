@@ -1695,3 +1695,23 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 **528. What the lessons say about a match is one number that was looked up: autonomous is 30 seconds.** The length of the rest is left to the manual, since it can change each season, and no lesson speaks of points, places or pieces of a season's game. All tables, speeds and times are said to be made up.
 
 **529. No new small programs, and what hasn't been seen.** Small programs has a ball launcher, a toggle, a match timer and one that slows down near its target, so a flywheel gate would be the launcher again. A lookup would be new, and can come later. A fresh reader has answered three new questions of each lesson, all 48 right, and nobody has seen the longer ones on a real phone. None of it has run on a real robot: how much to allow around a speed, how long a wheel takes and how strong a turn should be are for each robot to find out, and the lessons say so.
+
+## Talks before a match, and four questions after it
+
+**535. Coach has eight talks with a made-up partner.** Each partner has a trouble of their own: a first event and nerves, a claim that's too good, hardly a word, no wish for a plan, a plan already made for both, a launcher that just broke, no time, and a robot that's better than yours. They say something, you pick one of three or four lines, and they answer that line. A talk is six to ten picks. It's the role-play that PLAN.md lists under communication.
+- **Every way through is written, and none is a dead end.** There are about 127,000 ways through the eight, and a test walks each one with the page's own code: it ends, no line comes twice, and what's settled is what was agreed.
+- **More than one line does the job, and the polite ones that don't are still polite.** "I'm sure you'll do great" is kind, and settles nothing. The lines in a set are about as long as each other, they're shuffled, and the longest is one that settles something about as often as chance has it.
+- **A line that's bossy or cold gets what a person would do.** Wren says "We'll just stay by the wall, I guess". Nobody explains why it was the wrong thing to say, and there's nearly always a way back.
+
+**536. A talk ends with what's settled, what's still open, and one line to try.** No score, no points, no best way through. What's settled is written on the line that settles it, so the end can't claim more than was said. The line to try is for the thing left open that mattered most with that partner.
+- **Saying the plan back is its own line.** The app says the plan as it was settled. When a part is missing the partner asks about the first one, since that's what saying it back is for.
+
+**537. The numbers are the made-up teams' own, and the game's come from the dated config.** "We usually get three" is theirs. How long is left at the whistle and how long a pin may last are read from `biobuzz.ts`, and a test finds any other number. People say "auto" and "hive" out loud, so the talks have no capitals from the manual. There are no team numbers and no team names.
+
+**538. After the match is four questions on Coach, kept the way the evidence log is:** settings of their own (`ftc.debrief.<id>`), so they're on the device, and in the learner's own synced log when they're signed in. One answer is enough. "Copy to the evidence log" puts them in that log's box to tag, and nothing is added until Add.
+- **Four made-up matches to practice on.** Each question has an answer that says what happened, one that blames, and one that says little. Each gets one plain sentence about what it gives the next match, and none is marked right or wrong. One of the four is a win.
+- **What's typed and not logged** stays while a talk or a made-up match is open, and goes when the app is closed.
+
+**539. A finished talk is a mark in the log, as a finished piece of writing is, and nothing of what was picked is kept.** All it does is put "done" in the list. Leaving halfway keeps nothing and says nothing. FOLD_VERSION stays 19, and a waiting session leaves out marks that start with `talk.`. The talks are a file of 77 KB (23 compressed) with 1 KB of styles, fetched when the first one opens and there offline after that. The main file is 7.6 KB bigger (2.0).
+- **`node scripts/partner-packets.ts folder`** writes every talk out in full for a fresh reader.
+- **What hasn't been seen.** Nobody has used this on a real phone or with a real screen reader, nobody but its writer has read the talks, and its browser tests were written without being run. Whether these sound like the people at a real meet is for someone who's been to one.

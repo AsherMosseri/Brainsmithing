@@ -903,6 +903,7 @@ The learner is the drive coach for their FTC team in the 2026–27 game, BIOBUZZ
   - A timed-calls drill: the app plays a generated match timeline with original tones (never FIRST's audio), and the learner makes each call inside a time window. Record-first speaking: keyword spotting where recognition works, self-rating otherwise.
   - Closed-loop calls; branching partner-conversation role-plays (ask first, cover a 6-point agenda); the power-imbalance case; when to override the plan; a calming routine; a 4-question debrief; Question Box phrasing that cites the rule; talking to inspectors; integrity under pressure.
   - Haiku feedback on transcripts joins in phase 5.
+  - **In the app now:** the timed calls, eight branching talks with a made-up partner, and After the match, with four made-up matches to practice on (D535 to D539). The talks are picked from, not spoken.
 - **J. Judging and portfolio (11 skills).** Required vs encouraged award criteria (cards), matching evidence to awards, portfolio rules, an on-device portfolio checker (pdf.js: page count, file size, page size, link annotations, QR-like images, full-name patterns), 5-minute presentation timing, answering paraphrased judge questions (the real question bank is never committed), how Inspire is ranked, what judges can't consider, remote-interview logistics. Haiku feedback against the season's judging feedback form joins in phase 5.
 
 **Live data.** FTCScout needs no key and allows cross-origin calls, so the app reads team and event data directly. The FTC Events API needs a token that can't sit in a public client, so it isn't used. Nothing is scraped.
@@ -1724,3 +1725,8 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D527: The made-up robot has a heavy wheel, a battery that can be low, and balls that slow the wheel. It has no camera.
 - D528: The only number of a real match is that autonomous is 30 seconds. Everything else is made up, and said to be.
 - D529: No new small programs. A fresh reader answered 48 of the new questions, all right. None has run on a real robot.
+- D535: Coach has eight branching talks with a made-up partner, six to ten picks each. A test walks every way through all of them.
+- D536: A talk ends with what's settled, what's still open and one line to try. No score. Saying the plan back shows what's missing.
+- D537: Numbers in the talks are the made-up teams' own. The game's come from the dated config, and a test finds any other.
+- D538: After the match is four questions, kept the way the evidence log is and copied into it with one press. Four made-up matches to practice on.
+- D539: The log hears only that a talk was finished. FOLD_VERSION stays 19. Nobody but their writer has read the talks yet.

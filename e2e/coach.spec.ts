@@ -505,7 +505,7 @@ test.describe('Coach', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/coach')
     const parts = page.locator('details.fold')
-    await expect(parts).toHaveCount(8)
+    await expect(parts).toHaveCount(10)
     await expect(page.locator('details.fold[open]')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: 'Team', exact: true })).toBeInViewport()
     await page.getByRole('heading', { name: 'Evidence log' }).click()
