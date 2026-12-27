@@ -10,5 +10,6 @@
 .sy-note { margin: 2px 0 12px; padding-left: 14px; border-left: 2px solid var(--accent); }
 .sy-note .explain-text { margin-top: 2px; }
 .sy-how { font-weight: 600; }
-.sy-rate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sy-rate .secondary { min-height: 54px; padding: 4px 6px; font-weight: 600; }
+/* Three in a row, and with much larger text two and then one: none is ever narrower than its word. */
+.sy-rate { display: flex; flex-wrap: wrap; gap: 8px; }
+.sy-rate .secondary { flex: 1 1 3.7em; min-height: 54px; padding: 4px 6px; font-weight: 600; }

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { afterASession, MONDAY } from './after-session'
 import { headingOf } from './helpers'
 
@@ -19,6 +19,10 @@ export const speech = (page: Page, how: How) => page.addInitScript((how) => {
   Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true })
   Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: Utterance, configurable: true })
 }, how)
+/** A press this soon after the screen changed is taken for the second half of a double tap (src/ui/tap.ts). Timed by the page's own clock, which is the test's. */
+export const settle = (page: Page) => page.evaluate(() => new Promise<void>((r) => { setTimeout(r, 350) }))
+/** A tap by itself, well after whatever came before it. */
+export const tap = async (what: Locator) => { await settle(what.page()); await what.click() }
 export const said = (page: Page) => page.evaluate(() => (window as unknown as { said: Told[] }).said)
 
 /** "Say it", the afternoon after a session, by way of its language's page. */

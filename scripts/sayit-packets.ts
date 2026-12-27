@@ -14,7 +14,7 @@ const SAYS = { es: ['Spanish', 'Latin American, Mexico and the United States fir
 function packet(b: Bank): string {
   const [name, which] = SAYS[b.lang], out: string[] = [], n = { line: 0 }
   const put = (who: string, l: Model) => { out.push(`${++n.line}. ${who}**${l.say}**`, `   ${l.en}`, ...(l.note ? [`   Listen for (${l.note.on}): ${l.note.text}`] : [])) }
-  out.push(`# Say it in ${name}`, '', `${which} The learner is a teenager. A device's voice says each line, and they say it back or answer in their own words. They see the note after.`, '',
+  out.push(`# Say it in ${name}`, '', `${which} The learner is a teenager. A device's voice says each line, and they say it back or answer in their own words. They see the note after, and in it a word may be written out by its beats, in English sounds, with the strong beat in capitals.`, '',
     'For each line: is the grammar right, and are the accents and marks? Would someone really say it, to that person, in that place? Does the English say the same? Is the note true, for this word in this line? Give the number of any line you would change, what you would write, and why. If a line is only one good way of several, leave it.', '')
   for (const k of KINDS) {
     out.push(`## ${KIND[k]}`, '')
@@ -26,6 +26,7 @@ function packet(b: Bank): string {
         if (t.them) put(k === 'goal' ? 'They say: ' : 'Asked: ', t.them)
         if (t.ask) out.push(`   To get said: ${t.ask} Words to use: ${t.hint.join(', ')}`)
         for (const m of t.models) put(k === 'back' ? '' : 'You: ', m)
+        if (t.reply) put('They answer: ', t.reply)
       }
       out.push('')
     }

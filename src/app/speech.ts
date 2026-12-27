@@ -59,7 +59,8 @@ export function say(parts: readonly string[], done: (how: 'said' | 'stopped' | '
     if (over) return
     over = true
     clearTimeout(late)
-    if (how === 'failed') { speaking = []; s.cancel() }
+    // An old one can fail late, and what's being said by then isn't its to stop.
+    if (how === 'failed' && mine === turn) { speaking = []; s.cancel() }
     done(mine === turn ? how : 'stopped')
   }
   const late = setTimeout(() => end('failed'), START_MS)

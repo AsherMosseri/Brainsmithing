@@ -10,5 +10,7 @@ export const WHAT_IT: Readonly<Record<Kind, string>> = { ...WHAT, goal: 'Two sma
 /** Said once, on the page and nowhere else. */
 export const JUDGE = 'You’re the judge. The app can’t tell how you sound, so it gives no score.'
 export const PRIVATE = 'A recording stays on this device, and it’s gone when you go on or leave.'
+/** After the first word in a sitting that's written out by its beats. */
+export const CAPITALS = 'The capitals are the strong beat.'
 export const noVoice = (lang: Lang): string => `This device has no ${LANGUAGE[lang]} voice, so the lines are here to read.`
 export const NO_SOUND = 'The voice on this device didn’t make a sound, so here are the words. Check the volume, and silent mode.'

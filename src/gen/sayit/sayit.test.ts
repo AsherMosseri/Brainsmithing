@@ -13,7 +13,7 @@ import { SKILLS as SPANISH } from '../spanish/index.ts'
 import { cells, isWord, unjoin } from '../spanish/words.ts'
 import { DILO } from './es.ts'
 import { DICO } from './it.ts'
-import { KINDS, linesOf, prefixOf, read, type Bank, type Item, type Model, type Sound } from './kit.ts'
+import { firstCapitals, hasCapitals, KINDS, linesOf, prefixOf, read, type Bank, type Item, type Model, type Sound } from './kit.ts'
 
 const BANKS = [['Spanish', DILO], ['Italian', DICO]] as const
 const words = (s: string) => s.match(/\p{L}+/gu) ?? []
@@ -77,22 +77,75 @@ describe.each(BANKS)('%s', (_, bank) => {
       expect(text).not.toMatch(/pitch|tune|\bvoice/)
     }
   })
-  it('writes a word by its beats with the same letters, and the loud one where the word has it', () => {
+  it('writes a word out by English sounds alone, with every sound it has and the strong beat where the word has it', () => {
     let n = 0
     for (const { m } of models(bank)) {
-      if (m.note?.on !== 'beat') continue
-      const word = /`([^`]+)`/.exec(m.note.text)![1], drawn = /“([^”]*[A-Z]{1,}[^”]*?)\.?”/.exec(m.note.text)?.[1] ?? /is “([^”]+)\.”/.exec(m.note.text)![1]
-      n++
-      expect(drawn.replace(/-/g, '').toLowerCase(), m.note.text).toBe(bare(word.toLowerCase()))
-      const beats = drawn.split('-'), loud = beats.findIndex((b) => b === b.toUpperCase())
-      expect(beats.filter((b) => b === b.toUpperCase()), drawn).toHaveLength(1)
-      const letter = beats.slice(0, loud).join('').length + beats[loud].search(/[AEIOU](?!.*[AEIO])/)
-      if (bank.lang === 'es') expect(letter, drawn).toBe(loudest(word))
-      // Italian writes an accent on a last beat that's loud, and there only.
-      else expect(loud === beats.length - 1, drawn).toBe(/[àèéìòù]$/.test(word))
+      for (const { 1: quoted, index } of (m.note?.text ?? '').matchAll(/“([^”]*?)[.,]?”/g)) {
+        // Anything between quotes is a plain English sound or word, words of the line, or a respelling.
+        if (ENGLISH.has(quoted) || (m.say.includes(quoted) && quoted.includes(' '))) continue
+        const word = [...m.note!.text.slice(0, index).matchAll(/`([^`]+)`/g)].at(-1)![1], heard = heardIn(quoted), real = soundsOf(bank.lang, word)
+        n++
+        expect(quoted, m.say).not.toMatch(NEVER[bank.lang]); if (/^h/i.test(word)) expect(quoted, m.say).not.toMatch(/^h/i)
+        // A word that runs on from the one before it is written with that one.
+        if (/^(?:h|link)$/.test(m.note!.on) && heard.length > real.length) { expect(heard.toLowerCase().endsWith(real.toLowerCase()), quoted).toBe(true); expect(soundsOf(bank.lang, m.say).toLowerCase(), quoted).toContain(heard.toLowerCase()) }
+        else expect(heard.toLowerCase(), `${word}: ${quoted}`).toBe(real.toLowerCase())
+        if (!/\p{Lu}/u.test(quoted)) continue
+        // One strong beat, and it's the word's own.
+        const beats = quoted.split('-'), loud = beats.findIndex((x) => x === x.toUpperCase())
+        expect(beats.filter((x) => x === x.toUpperCase()), quoted).toHaveLength(1); expect(beats.join('').replace(/\p{Lu}/gu, ''), quoted).toBe(beats.filter((_, i) => i !== loud).join(''))
+        if (bank.lang === 'es') expect(heard, `${word}: ${quoted}`).toBe(heard.slice(0, heard.length - real.length).toLowerCase() + real)
+        // Italian writes an accent on a last beat that's loud, and there only.
+        else if (beats.length > 1) expect(loud === beats.length - 1, quoted).toBe(/[àèéìòù]$/.test(word))
+      }
     }
-    expect(n).toBeGreaterThanOrEqual(15)
+    expect(n).toBeGreaterThanOrEqual(30)
+    // Every note about the beat has one.
+    for (const { m } of models(bank)) if (m.note?.on === 'beat') expect(hasCapitals(m), m.say).toBe(true)
   })
+})
+
+/** What stands between quotes in a note and is plain English: a sound, or a word that has it. */
+const ENGLISH = new Set('o oo uh eh eye the this water onion ni yes jam church million lli go quick kw sk sh w'.split(' '))
+/** Spellings that an English reader would say another way. In Italian a j is the soft g, which is just what an English j is. */
+const NEVER = { es: /j|v|c(?!h)|gl|gn|[qxziu]|a(?!h)/i, it: /c(?!h)|gl|gn|[qxziu]|a(?!h)/i } as const
+/** What an English reader says of a respelling: a letter for each sound, and a capital for the strong vowel. It throws at anything that could be read two ways. */
+function heardIn(quoted: string): string {
+  const VOWEL: Readonly<Record<string, string>> = { ah: 'a', eh: 'e', e: 'e', ee: 'i', oh: 'o', o: 'o', oo: 'u', ow: 'aw' }, OPEN: Readonly<Record<string, string>> = { ch: 'C', sh: 'S', j: 'J' }
+  return quoted.split('-').map((beat) => {
+    const m = /^((?:ch|sh|[bdfghjklmnprstvwy])*?)(ah|eh|ee|oh|oo|ow|e|o)([bdfgklmnprst]*)$/.exec(beat.toLowerCase())
+    // English says “me,” “to” and “do” with other vowels, and “her” too, so an e or o without its h has a consonant after it, and an e no r.
+    if (!m || (/^[eo]$/.test(m[2]) && !m[3]) || (m[2] === 'e' && m[3].startsWith('r'))) throw new Error(`Read two ways: ${quoted}`)
+    const v = VOWEL[m[2]]
+    return m[1].replace(/ch|sh|j/g, (x) => OPEN[x]).replace(/[CSJ]/g, (x) => ({ C: '1', S: '2', J: '3' })[x]!) + (beat === beat.toUpperCase() ? v[0].toUpperCase() + v.slice(1) : v) + m[3]
+  }).join('')
+}
+/** The same, from how the language spells it. 1, 2 and 3 are ch, sh and the j of “jam.” */
+function soundsOf(lang: Bank['lang'], text: string): string {
+  return words(text.replace(/’/g, '')).map((w) => {
+    const low = w.toLowerCase(), i = lang === 'es' ? loudest(low) : -1
+    let s = bare(low)
+    // A strong i or u is a beat of its own, so it's marked before the others turn into y and w.
+    if (i >= 0) s = s.slice(0, i) + s[i].toUpperCase() + s.slice(i + 1)
+    if (lang === 'es') {
+      if (/ñ/.test(low)) throw new Error(`No way to write it: ${w}`)
+      return s.replace(/ch/gi, '1').replace(/h/g, '').replace(/([qg])u(?=[eiEI])/g, '$1').replace(/c(?=[eiEI])|z/g, 's').replace(/[qc]/g, 'k').replace(/j|g(?=[eiEI])(?<!gu)/g, 'h').replace(/ll/g, 'y').replace(/v/g, 'b')
+        .replace(/u(?=[aeioAEIO])/g, 'w').replace(/i(?=[aeouAEOU])/g, 'y').replace(/(?<=[aA])u/g, 'w')
+    }
+    return s.replace(/sc(?=[ei])/g, '2').replace(/ch/g, 'k').replace(/gh/g, 'G').replace(/^h/, '').replace(/ho$/, 'o').replace(/ci(?=[aou])/g, '1').replace(/gi(?=[aou])/g, '3').replace(/c(?=[ei])/g, '1').replace(/g(?=[ei])/g, '3').replace(/G/g, 'g').replace(/q|c/g, 'k')
+      .replace(/u(?=[aeio])/g, 'w').replace(/(?<!r)i(?=[aeou])/g, 'y')
+  }).join('')
+}
+it('hears a respelling the English way, and won’t have one that could be read two ways', () => {
+  for (const [quoted, sound] of [['peh-LEE-koo-lah', 'pelIkula'], ['ow-toh-BOOS', 'awtobUs'], ['cheet-TAH', '1ittA'], ['hoo-GAH-bah-mos', 'hugAbamos'], ['pehr-KEH', 'perkE'], ['JOR-noh', '3Orno'], ['dee-rek-SYON', 'direksyOn']] as const) expect(heardIn(quoted), quoted).toBe(sound)
+  for (const bad of ['au-to-BUS', 'pe-LI-cu-la', 'cit-TA', 'per-KEH', 'me', 'to', 'SU-bi-to', 'mon-TA-gna', 'qui']) expect(() => heardIn(bad), bad).toThrow('Read two ways')
+  // These can be read, and what's read isn't the word.
+  expect(heardIn('pehr-CHEH')).not.toBe(soundsOf('it', 'perché')); expect(heardIn('hah-BEE-ah')).not.toBe(soundsOf('es', 'había')); expect(heardIn('joo-GAH-bah-mos')).not.toBe(soundsOf('es', 'jugábamos'))
+  for (const [w, sound] of [['jugábamos', 'hugAbamos'], ['había', 'abIa'], ['cuéntame', 'kwEntame'], ['autobús', 'awtobUs'], ['izquierda', 'iskyErda'], ['Muchísimas', 'mu1Isimas'], ['dirección', 'direksyOn']] as const) expect(soundsOf('es', w), w).toBe(sound)
+  for (const [w, sound] of [['perché', 'perke'], ['Buongiorno', 'bwon3orno'], ['città', '1itta'], ['l’ho', 'lo'], ['già', '3a'], ['quello', 'kwello']] as const) expect(soundsOf('it', w), w).toBe(sound)
+})
+it('finds where the capitals first show in a sitting', () => {
+  const [plain, drawn] = [DILO.of.back.find((x) => !hasCapitals(x.turns[0].models[0]))!, DILO.of.back.find((x) => hasCapitals(x.turns[0].models[0]))!], late = DILO.of.goal.find((x) => !x.turns[0].models.some(hasCapitals) && x.turns.some((t) => t.models.some(hasCapitals)))!
+  expect(firstCapitals([plain, drawn, drawn])).toEqual([1, 0]); expect(firstCapitals([plain])).toBeNull(); expect(firstCapitals([plain, late])![0]).toBe(1); expect(firstCapitals([plain, late])![1]).toBeGreaterThan(0)
 })
 
 /** Which letter of a Spanish word carries its weight: the one with an accent, or by the rule for what the word ends in. */
@@ -101,10 +154,10 @@ function loudest(word: string): number {
   if (marked >= 0) return marked
   // Each beat has one strong vowel, or one weak one with no strong one beside it.
   const beats = [...w.matchAll(/(?:[iu](?=[aeo]))?([aeo])(?:[iuy](?![aeo]))?|([iu])/g)].map((x) => x.index + x[0].search(/[aeo]|[iu]$/))
-  return beats.at(/[aeiouns]$/.test(w) ? -2 : -1)!
+  return beats.at(beats.length > 1 && /[aeiouns]$/.test(w) ? -2 : -1)!
 }
 it('finds the loud letter of a Spanish word', () => {
-  for (const [w, i] of [['hablo', 1], ['habló', 4], ['ciudad', 4], ['tiene', 2], ['pelicula', 5], ['devolverlo', 6], ['autobús', 5], ['biblioteca', 7]] as const) expect(loudest(w), w).toBe(i)
+  for (const [w, i] of [['hablo', 1], ['habló', 4], ['ciudad', 4], ['tiene', 2], ['pelicula', 5], ['devolverlo', 6], ['autobús', 5], ['biblioteca', 7], ['fue', 2]] as const) expect(loudest(w), w).toBe(i)
 })
 
 /** What the spelling of a word has to have for a note of each kind to be about it. */
@@ -121,7 +174,7 @@ const SPELLED: Readonly<Record<Bank['lang'], Partial<Record<Sound, RegExp>>>> = 
 
 describe('Spanish', () => {
   /** Words the Spanish page hasn't got, read one by one. */
-  const MORE = new Set(`adentro apuntes asiento audífonos ay bolsa borrosa calculadora cancelen cancha cargar comparto correo cuaderno cuchara dirección doscientos enfrente entrenador especial exacto experimentos extra familia favorita gripe hola juegos libre materia mediana montaña montañas muchísimas nevar perfecto pesos pop probadores propio punto quesadilla queso señal sobras talla taquería tipo tráfico volumen zona`.split(' '))
+  const MORE = new Set(`adentro apuntes asiento audífonos ay bolsa borrosa calculadora cancelen cancha cargar comparto correo cuaderno cuchara dirección doscientos enfrente entrenador especial exacto experimentos extra familia favorita gripa hola juegos libre materia mediana montaña montañas muchísimas nevar perfecto pesos pop probadores propio punto quesadilla queso señal sobras talla taquería tipo tráfico volumen zona`.split(' '))
   const lines = DILO.items.flatMap((x) => linesOf(x).map((l) => ({ x, say: l.say })))
   it('has no word that’s misspelled or missing its accent: each is one the Spanish page knows, or on the list here', () => {
     const off = new Set<string>(), used = new Set<string>()
@@ -178,7 +231,7 @@ describe('Spanish', () => {
 describe('Italian', () => {
   const lines = DICO.items.flatMap((x) => linesOf(x).map((l) => ({ x, say: l.say })))
   /** Words that no Italian lesson here has, read one by one. */
-  const MORE = new Set(`aiutarti allenamento altro anch andata andati appunti arte attimo basket basta batteria bella bello benissimo bere buonanotte caduto canto canzoni capito capitolo caricare caricatore carta cerca cerco certo chiedere chitarra chiudono com compiti contanti coreane così cugini dentro dubbio ecco eccole educazione esatto esperimenti fermata finisco finito fisica foglio gentile giacca ginnastica giocato giornata inizia intero invito italiano lago lasagne lente li lingua lungo magari manca mando margherita matematica materia meglio mensa metropolitana mettere moltissimo negozi nere ore paga paio palestra pareggiato partita partito peccato piaciuto piccola piccole pioggia poco posto pranzo preferita proprio prossima punto quaderno qual qualche qualcosa quant quasi quello rap rimasti ripetere risotto rumore sbagliato scienze scrivo seconda sentito serie sole solito speciale spremuta stesso storia strumento studi studiamo studiato studio suona suoni suono sveglia sì tanta tanti tessera tiramisù tornare traffico trovare tutta usciamo vacanza vecchia vedo verifica vinto volentieri volo zero`.split(' '))
+  const MORE = new Set(`aiutarti allenamento altro anch andata andati appunti arte attimo basket basta batteria bella bello benissimo bere buonanotte caduto canto canzoni capito capitolo caricare caricatore carta cerca cerco certo chiedere chitarra chiudono com compiti contanti coreane così cugini dentro dubbio ecco eccole educazione esatto esperimenti fermata finisco finito fisica foglio gentile giacca ginnastica giocato giornata glielo inizia intero invito italiano lago lasagne lentamente lente li lingua lungo magari manca mando margherita matematica materia meglio mensa metropolitana mettermi moltissimo negozi nere ore paga paio palestra pareggiato partita partito peccato piaciuto piccola piccole pioggia poco posto pranzo preferita proprio prossima punto quaderno qual qualche qualcosa quant quasi quello rap rimasti ripetere risotto rumore sbagliato scienze scrivo seconda sentito serie sole solito speciale spremuta stesso storia strumento studi studiamo studiato studio suona suoni suono sveglia sì tanta tanti tessera tiramisù tornare traffico trovare tutta usciamo vacanza vecchia vedo verifica vinto volentieri volo zero`.split(' '))
   it('has no word that isn’t in the app’s other Italian, or on the list here', () => {
     const theirs = new Set(words(JSON.stringify([ITALIAN.skills, ORECCHIO.skills]).toLowerCase())), off = new Set<string>(), used = new Set<string>()
     for (const { say } of lines) for (const w of words(say.toLowerCase())) if (!theirs.has(w)) { if (MORE.has(w)) used.add(w); else off.add(w) }
@@ -195,15 +248,16 @@ describe('Italian', () => {
   const TAKES: readonly (readonly [string, RegExp])[] = [
     ['be-have', /(?<!\p{L})(?:sono|sei(?! e mezza)|è|siamo|siete|ho|hai|ha|abbiamo|hanno)(?!\p{L})/u], ['regular', new RegExp(String.raw`(?<!\p{L})(?:${PRESENT.replace(/ /g, '|')})(?!\p{L})`, 'u')],
     ['going', /(?<!\p{L})(?:vado|vai|andiamo|vanno|faccio|fai|fa|facciamo|vengo|vieni|viene|usciamo)(?!\p{L})/u], ['want', /(?<!\p{L})(?:voglio|vuoi|vuole|posso|puoi|può|devo|deve|dobbiamo|so|sa)(?!\p{L})/u],
-    ['ask', /(?:^|[.?!] )(?:e )?(?:che|chi|dove|dov’è|quando|quanto|quanti|quant’è|com’è|come (?!stai|va)|per quando|qual)(?!\p{L}).*\?/u], ['clock', /(?<!\p{L})(?:alle|ore|mezza|un quarto|venerdì|sabato)(?!\p{L})/u], ['cafe', /(?<!\p{L})vorrei(?!\p{L})/u],
-    ['way', /(?<!\p{L})(?:al|allo|alla|ai|agli|del|dello|della|dei|dal|dallo|dalla|dai|nel|nello|nella|nei|sul|sulla)(?!\p{L})(?!!)/u], ['like', /piace(?!\p{L})|piacciono/u],
+    ['ask', /(?:^|[.?!] )(?:e )?(?:che|chi|dove|dov’è|quando|quanto|quanti|quant’è|com’è|come (?!stai|va)|per quando|qual)(?!\p{L}).*\?/u], ['clock', /(?<!\p{L})(?:alle|ore|mezza|un quarto|venerdì|sabato)(?!\p{L})/u], ['cafe', /(?<!\p{L})(?:vorrei|c’è del(?:l[ao]|l’)?)(?!\p{L})/u],
+    // After «c’è», ‹della› is “some,” which the café lesson has.
+    ['way', /(?<!\p{L}|c’è )(?:al|allo|alla|ai|agli|del|dello|della|dei|dal|dallo|dalla|dai|nel|nello|nella|nei|sul|sulla)(?!\p{L})(?!!)/u], ['like', /piace(?!\p{L})|piacciono/u],
     ['past-have', /(?<!\p{L})(?:ho|hai|ha|abbiamo|hanno) (?:già |ancora )?(?:\p{L}+[aiu]to|fatto|visto|perso|vinto)(?!\p{L})/u], ['past-be', /(?<!\p{L})(?:è|siamo|siete|sono) (?:\p{L}+[aiu]t[oaie]|rimasti)(?!\p{L})/u],
   ]
   /** A piece learned whole, before the lesson that takes it apart. */
   const WHOLE = /^(?:Come stai\?|Ciao, come va\?|E perché no\?|Non c’è male\.)$/
   const takes = (say: string) => TAKES.filter(([, re]) => re.test(say.toLowerCase())).map(([id]) => `it.${id}`)
   it('knows what a line takes', () => {
-    expect(takes('Vorrei un caffè.')).toEqual(['it.cafe']); expect(takes('Ho visto Marta.')).toEqual(['it.be-have', 'it.past-have']); expect(takes('È arrivata Marta.')).toEqual(['it.be-have', 'it.past-be']); expect(takes('Dove vai?')).toEqual(['it.going', 'it.ask'])
+    expect(takes('Vorrei un caffè.')).toEqual(['it.cafe']); expect(takes('Ho visto Marta.')).toEqual(['it.be-have', 'it.past-have']); expect(takes('È arrivata Marta.')).toEqual(['it.be-have', 'it.past-be']); expect(takes('Dove vai?')).toEqual(['it.going', 'it.ask']); expect(takes('C’è della frutta?')).toEqual(['it.be-have', 'it.cafe']); expect(takes('La porta della scuola.')).toEqual(['it.way'])
   })
   it('never takes a lesson that comes after its own', () => {
     const off = lines.filter(({ say }) => !WHOLE.test(say)).flatMap(({ x, say }) => takes(say).filter((id) => { expect(at(DICO, id), id).toBeGreaterThanOrEqual(0); return at(DICO, id) > at(DICO, x.lesson) }).map((id) => `${x.lesson}: ${say} (${id})`))
@@ -213,6 +267,8 @@ describe('Italian', () => {
 
 it('says so when a line is written wrong', () => {
   expect(() => read('es', 'back', '@ es.g.ser Ser\n[x] Sin traducción.')).toThrow('needs its English'); expect(() => read('es', 'back', 'nothing')).toThrow('What')
+  const [y] = read('it', 'goal', '@ it.cafe At the table\n[x] A name | A place.\n? Ask. | uno\na Uno. = One.\n> Sì. = Yes.\n> E poi? = And then?\n? Tell them. | due\na Due. = Two.')
+  expect(y.turns[0].reply).toEqual({ say: 'Sì.', en: 'Yes.' }); expect(y.turns[1].them!.say).toBe('E poi?'); expect(y.turns[1].reply).toBeUndefined(); expect(linesOf(y).map((l) => l.say)).toEqual(['Uno.', 'Sì.', 'E poi?', 'Due.'])
   const [x] = read('it', 'goal', '@ it.cafe At the table\n[x] A name | A place.\n? Ask. | uno | due\na Uno. = One. # puff: The p of ‹uno›.')
   expect(x).toMatchObject({ id: 'sayit.it.goal.x', lesson: 'it.cafe', from: 'At the table', title: 'A name', scene: 'A place.' }); expect(x.turns).toEqual([{ them: null, ask: 'Ask.', hint: ['uno', 'due'], models: [{ say: 'Uno.', en: 'One.', note: { on: 'puff', text: 'The p of `uno`.' } }] }])
 })
