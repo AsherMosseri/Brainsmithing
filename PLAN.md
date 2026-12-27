@@ -799,6 +799,7 @@ Speed is an item parameter on a ladder of 4.5, 5.5, 6.5 and 7.5 syllables per se
   - In WebKit bug 321436 (open and unassigned), every recognition session after the first goes deaf, in Safari tabs, Home Screen apps and Chrome on iOS. It's reported on 27.0 through 27.3 beta 1. The Mac isn't affected.
   - An older Apple statement says recognition isn't available in Home Screen apps at all.
   - Check C4 decides, device by device.
+- **In the app now, in English:** the page Out loud, with recordings and no recognition (D450; `docs/aloud.md`). Its recorder is one take at a time by the device rules below, for Spanish and Italian to use later.
 - **What always works:** record with MediaRecorder, play it back next to the model, and self-rate Got it / Close / Missed. Self-ratings feed the ability model at half weight.
 - **Where recognition works,** each answer gets one fresh recognizer:
   1. Play the prompt.
@@ -1259,7 +1260,7 @@ It ships in three slices, and each one is deployed and usable on its own (D26). 
 - Java/FTC coding with CheerpJ. A first part, up to recursion, lambdas and testing your own methods and without CheerpJ, is in the app already (D254, D393, D428).
 - The optional contest and research tracks the learner picks.
 - Money and all taxes. A first part, a page of 24 lessons with federal income tax for one adult filing alone, is in the app already (D299).
-- Critical thinking has a page of 46 lessons in the app already (D299, D431). Business and persuasion, everyday skills with first aid, and speaking and people, with respect and precise speech, have one of 24 each (D333). Still to come: speaking out loud, with recordings and feedback on them.
+- Critical thinking has a page of 46 lessons in the app already (D299, D431). Business and persuasion, everyday skills with first aid, and speaking and people, with respect and precise speech, have one of 24 each (D333). Speaking out loud has a page too: 44 things to say, recorded on the device and never sent, with questions to check yourself by (D450). Still to come: feedback on a recording, and pace, which needs a transcript.
 
 ## Verification
 
@@ -1660,3 +1661,12 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D443: A switch in Settings says what it does in 90 characters or fewer, and the rest is in a fold.
 - D444: Words that would stop someone new are plainer on the bedtime question, Stats, Coach and Games.
 - D445: Nobody has seen the new Today on a real phone, and its browser tests were written without being run.
+- D450: Out loud has 44 things to say, beside Speaking and people: say it, hear it back, check it yourself, stop.
+- D451: A recording stays on the device. The newest six are kept, and the log hears only that a task was done.
+- D452: Recordings have a database of their own, so the log's stays at version 2.
+- D453: One microphone a take, and every way a take can end keeps what was said, but leaving.
+- D454: How long it was, and the longest pause where it can be told. No words a minute, and no count of "um".
+- D455: The first take plays beside the last, and stopping is the main button.
+- D456: Out loud is a row on the Lessons page and not a subject: nothing in it is next.
+- D457: One browser project has a made-up microphone.
+- D458: Nobody has recorded with this on a real phone, and its browser tests were written without being run.

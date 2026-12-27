@@ -1461,3 +1461,29 @@ Someone new, on a phone, met three things: the lessons were the last of four sma
 **444. Words on the other screens,** changed where they'd stop someone new. The bedtime question says that lessons and games wait until morning, where it had said the app never locks anyone out. Stats says "a typical problem" and "None yet" for "a standard item" and "None carded yet". Coach says what OPR is before it uses it. The introductions to the games, timed calls and presentation practice are shorter.
 
 **445. What hasn't been seen.** Nobody has looked at this Today on a real phone or in a browser, and its browser tests were written without being run. What it says in each state is tested from the markup.
+
+## Out loud
+
+**450. Speaking out loud has a page, Out loud, at `/aloud`.** 44 things to say in eight units: explain it, tell a story, make a case, ask and answer, short and shorter, two listeners, describe it or read it, and what you made. You say it, hear it back, look at it with a few plain questions, and stop. It's the first part of what PLAN.md calls record-first speaking, in English. How it works is in `docs/aloud.md`.
+- **It's all self-checked.** There's no recognition and no reader, so nothing here can say whether a talk was good, and the page doesn't act as if it could.
+- **It works without a microphone,** all of it but the hearing back.
+
+**451. A recording stays on the device, and the newest six are kept.** Not synced, not in the log, not in a backup, never turned into text. Six is enough for the task at hand and a few before it, and few enough that nobody has an archive of their own voice to go through. The first take of the task on screen is spared, so that it can be heard beside the last.
+- **The log hears that a task was done,** as it does for a piece of writing, with the same marks. The page needs it to offer another one. It's no more than that: not the length, not the ticks, not whether it was recorded.
+- **FOLD_VERSION stays 19.** The marks are ones the fold already had. A waiting session leaves out marks that start with `say.`, as it does those of the lesson pages.
+
+**452. Recordings have a database of their own,** as finished writing does (`src/sync/pieces.ts`). A new table in the log's database would have meant version 3: every open tab would have to let go of it first, and an older version of the app couldn't open it again. This one is opened when the page is, so a device that won't open it loses nothing else. The sound is kept as bytes, apart from the list.
+
+**453. One microphone a take, and one button.** Each take asks for its own and gives it back, by the plan's device rules. The recorder is a state machine with the browser behind it, so its tests can be a browser that says no, loses the microphone, goes out of sight or never answers. Whatever ends a take, what was said is kept: a call shouldn't cost someone two minutes of talk. Only leaving with Back drops it.
+- **Two taps are one.** A press in the first 0.6 seconds is the second half of a double tap, and a second tap on Stop can't press the button that comes up in its place.
+- **Apple's browsers record MP4,** by the browser's maker and not by what it says it can do: newer ones say yes to WebM too, and MP4 is what they've always played.
+
+**454. Two facts about a take, and no more.** How long it was, and the longest pause with its place, when it's a second and a half or more and talking stood 18 decibels over the room. Otherwise nothing is said of pauses. Words a minute would need a transcript, so there's no pace, though the plan lists it. Nothing counts "um", because a number there is what someone hard on themself would work on, and it isn't what a listener takes away.
+
+**455. Stopping is the main button.** "Good enough, stop here", and Enter. "Try it again" is beside it and smaller. After three times through, a line says that's plenty. The first take plays beside the last, and the ones between aren't shown, so there's no row of tries to pick through. What worked is asked before anything else.
+
+**456. Out loud is a row on the Lessons page, and not a subject there.** It has no lessons, no cards and nothing due, so the row says what it is and never what's next. On the widget's list it's a subject like Writing, with 44 tasks.
+
+**457. One browser project has a made-up microphone** (`chromium-mic`, for `aloud-mic.spec.ts` alone). Chromium has flags for one and WebKit doesn't. They're set on a project of their own because they also say yes to every permission, which other tests count on being refused.
+
+**458. What hasn't been heard.** Nobody has recorded with this on a real phone, or used it with a real screen reader, and its browser tests were written without being run. What to try on an iPhone is listed at the end of `docs/aloud.md`.

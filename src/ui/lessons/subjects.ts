@@ -5,9 +5,11 @@ import type { Derived } from '../../engine/fold.ts'
 import { nextOf } from '../../subjects/lessons/order.ts'
 import { TITLES } from './titles.ts'
 
-export interface Subject { screen: Screen & keyof typeof TITLES; name: string; line: string }
+/** A row on the page. Nearly all of them are subjects with lessons; Out loud has tasks to say, and nothing that's next. */
+export interface Entry { screen: Screen; name: string; line: string }
+export interface Subject extends Entry { screen: Screen & keyof typeof TITLES }
 /** The list under its headings. A new subject is one more line here, and its titles in titles.ts. */
-export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
+export const GROUPS: readonly { title: string; of: readonly Entry[] }[] = [
   {
     title: 'Languages', of: [
       { screen: 'spanish', name: 'Spanish', line: 'Grammar you use: whole sentences to type.' },
@@ -29,6 +31,7 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
       { screen: 'business', name: 'Business', line: 'Find a problem, price it, pitch it, and make a fair deal.' },
       { screen: 'skills', name: 'Everyday skills', line: 'Cooking, fixing things, first aid, work and plans.' },
       { screen: 'speaking', name: 'Speaking and people', line: 'Say it so it lands: talks, questions, asking, apologizing.' },
+      { screen: 'aloud', name: 'Out loud', line: 'Something to say, with or without recording it, to hear back.' },
       { screen: 'thinking', name: 'Clear thinking', line: 'Weighing claims, numbers, sources and choices.' },
     ],
   },
@@ -54,9 +57,13 @@ export const GROUPS: readonly { title: string; of: readonly Subject[] }[] = [
     ],
   },
 ]
-export const SUBJECTS: readonly Subject[] = GROUPS.flatMap((g) => g.of)
+const isSubject = (s: Screen): s is Subject['screen'] => s in TITLES
+/** The ones with lessons. */
+export const SUBJECTS: readonly Subject[] = GROUPS.flatMap((g) => g.of).filter((e): e is Subject => isSubject(e.screen))
 
-export function saysNext(d: Derived, screen: keyof typeof TITLES): string | null {
+/** What's next in a subject that's been started. The rest say nothing. */
+export function saysNext(d: Derived, screen: Screen): string | null {
+  if (!isSubject(screen)) return null
   if (!TITLES[screen].some(({ id }) => d.marks[id] || d.cards[id])) return null
   const up = nextOf(TITLES[screen], d)
   if (!up) return 'You’ve been through every lesson.'
