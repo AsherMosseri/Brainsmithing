@@ -126,7 +126,7 @@ function TimingCard() {
 function DrillSetup({ cfg, mode, setMode, onStart, head }: { cfg: CoachSettings; mode: DrillMode; setMode: (m: DrillMode) => void; onStart: () => void; head: RefObject<HTMLHeadingElement | null> }) {
   const modes: [DrillMode, string][] = [['tap', 'Tap the call'], ['say', 'Say it']]
   return (
-    <Fold id="coach-drill" title="Timed calls" line="A whole match in real time" head={head}>
+    <Fold id="coach-drill" title="Timed calls" line="Make the calls through a whole match" head={head}>
       <p className="lead">A tone plays, you see what happens, and you have 3 seconds to make the call. Tips come on a {cfg.cycle}-second tip cycle, set under Team.</p>
       <div className="field">
         <span id="coach-mode">How you answer</span>

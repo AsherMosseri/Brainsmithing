@@ -213,7 +213,7 @@ At night a street is under fast-moving water, about a foot deep. A small car dri
 @sure category surge hurricane
 ? A Category 1 hurricane is a small worry, since the number says how dangerous the storm is.
 = false
-> The number says only how fast the wind is. For years the sea pushed ashore and the rain have killed far more people.
+> The number says only how fast the wind is. Water has killed far more people than wind: the sea pushed ashore, and rain.
 @order hurricane-grows hurricane
 ? Put the birth of a hurricane in order.
 + Thunderstorms gather over warm sea

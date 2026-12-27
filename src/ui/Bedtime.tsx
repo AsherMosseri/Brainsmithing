@@ -48,7 +48,7 @@ export function BedtimeForm({ first = false, onDone }: { first?: boolean; onDone
           <div className="field">{box(bed.school, school, 'bedtime-ask')}</div>
           <p className="lead bedtime-rest">Weekends: {twelveHour(bed.weekend)}. Up at {twelveHour(wake.school)}, or {twelveHour(wake.weekend)} on weekends.</p>
           <details className="plan-in">
-            <summary>Change the times</summary>
+            <summary>Change the times, or add a wind-down</summary>
             {others}
           </details>
         </>

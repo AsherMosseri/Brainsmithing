@@ -292,29 +292,47 @@
     {
       "id": "mm.e12",
       "v": 1,
-      "rules": true,
       "steps": [
-        "Each month has an anchor date, all on one weekday: the year’s anchor day.",
-        "Even months: April 4, June 6, August 8, October 10, December 12.",
-        "Odd months: May 9 and September 5, July 11 and November 7. Then March 7.",
-        "January 3, and the last day of February. In a leap year, January 4.",
-        "Count from there, forward or back, taking out 7s."
+        "Each month has an anchor date. They all fall on one weekday, the year’s anchor day.",
+        "For the even months from April: April 4, June 6, August 8, October 10 and December 12.",
+        "Count from there to your date, forward or back, taking out 7s."
       ],
       "examples": [
         {
-          "tier": 2,
-          "prompt": "The anchor day for 2027 is Sunday. What weekday does November 26, 2027 fall on?",
-          "seed": 1741
+          "tier": 1,
+          "prompt": "The anchor day for 2027 is Sunday. What weekday does October 23, 2027 fall on?",
+          "seed": 4548
+        }
+      ],
+      "later": [
+        {
+          "title": "Next, the odd months",
+          "lines": [
+            "May 9 and September 5 swap their numbers. So do July 11 and November 7.",
+            "March has March 7."
+          ],
+          "example": {
+            "tier": 2,
+            "prompt": "The anchor day for 2027 is Sunday. What weekday does November 26, 2027 fall on?",
+            "seed": 1741
+          }
         },
         {
-          "tier": 3,
-          "prompt": "The anchor day for 2028 is Tuesday. What weekday does January 15, 2028 fall on?",
-          "seed": 51
+          "title": "Then January and February",
+          "lines": [
+            "January 3, and the last day of February.",
+            "In a leap year, January 4, and still the last day of February.",
+            "Until 2099, leap years are the ones 4 goes into."
+          ],
+          "example": {
+            "tier": 3,
+            "prompt": "The anchor day for 2028 is Tuesday. What weekday does January 15, 2028 fall on?",
+            "seed": 51
+          }
         }
       ],
       "notes": [
-        "2026’s anchor day is Saturday, 2027’s Sunday and 2028’s Tuesday.",
-        "Until 2099, leap years are the ones 4 goes into."
+        "2026’s anchor day is Saturday, 2027’s Sunday and 2028’s Tuesday."
       ],
       "origin": "John Conway worked this out in 1973, and called the anchor day the Doomsday."
     },
@@ -329,14 +347,27 @@
       ],
       "examples": [
         {
-          "tier": 2,
-          "prompt": "What weekday does July 20, 2043 fall on?",
-          "seed": 8704
+          "tier": 1,
+          "prompt": "What is the anchor day for 2043?",
+          "seed": 1
+        }
+      ],
+      "later": [
+        {
+          "title": "Next, a date in that year",
+          "lines": [
+            "Go to the anchor date in the month, and count from there.",
+            "Leap years are the ones 4 goes into."
+          ],
+          "example": {
+            "tier": 2,
+            "prompt": "What weekday does July 20, 2043 fall on?",
+            "seed": 8704
+          }
         }
       ],
       "notes": [
-        "Nothing left after the 7s? It’s Tuesday itself.",
-        "From there it’s the anchor dates you know. Leap years are the ones 4 goes into."
+        "Nothing left after the 7s? It’s Tuesday itself."
       ],
       "origin": "The “odd + 11” steps are from Chamberlain Fong and Michael Walters, 2010."
     },
@@ -345,25 +376,37 @@
       "v": 1,
       "steps": [
         "Work on the last two digits as before.",
-        "Count on from another day: Friday for the 1800s, Wednesday for the 1900s, Sunday for the 2100s.",
+        "For the 1900s, count on from Wednesday, not Tuesday.",
         "Go to the anchor date in the month, and count."
       ],
       "examples": [
-        {
-          "tier": 2,
-          "prompt": "What weekday does January 1, 1863 fall on?",
-          "seed": 111106
-        },
         {
           "tier": 1,
           "prompt": "What weekday does July 20, 1969 fall on?",
           "seed": 37662
         }
       ],
-      "notes": [
-        "1800, 1900 and 2100 aren’t leap years, though 4 goes into them.",
-        "These are dates on today’s calendar. Some countries still used an older one: Russia until 1918."
+      "later": [
+        {
+          "title": "Next, the 1800s and the 2100s",
+          "lines": [
+            "Count on from Friday for the 1800s, and from Sunday for the 2100s.",
+            "These are dates on today’s calendar. Some countries still used an older one: Russia until 1918."
+          ],
+          "example": {
+            "tier": 2,
+            "prompt": "What weekday does January 1, 1863 fall on?",
+            "seed": 111106
+          }
+        },
+        {
+          "title": "Then years ending in 00",
+          "lines": [
+            "1800, 1900 and 2100 aren’t leap years, though 4 goes into them."
+          ]
+        }
       ],
+      "notes": [],
       "origin": null
     },
     {

@@ -27,6 +27,13 @@ it('says what each switch does in one short line', () => {
   }
 })
 
+it('fits each one on a line of a phone, and keeps what it says about your answers', () => {
+  for (const [name, says] of switches().filter(([name]) => name !== 'Single-key shortcuts')) expect(says.length, name).toBeLessThanOrEqual(42)
+  // Where the answers are and how to get them out, in the open.
+  const open = html.replace(/<details.*?<\/details>/g, '')
+  for (const x of ['answers stay on this device', 'Keep the app and answers offline', 'Save a backup', 'Restore a backup']) expect(open).toContain(x)
+})
+
 it('keeps the rest in a fold: what math covers, and when each one comes', () => {
   const [, fold] = /<details class="plan-in"><summary>What each one covers<\/summary>(.*?)<\/details>/.exec(html)!
   for (const x of ['Arithmetic', 'fractions', 'ratios', 'algebra', 'functions and graphs', 'logs', 'matrices', 'geometry', 'trigonometry', 'statistics and probability', 'logic and networks', 'contest problems', 'calculus']) expect(fold).toContain(x)

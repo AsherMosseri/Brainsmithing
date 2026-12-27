@@ -66,6 +66,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
       page.on('pageerror', (e) => errors.push(e.message))
       await toLesson(page, x.trick, x.title)
       await look(page, `${x.trick}: its page`)
+      // The parts kept for later, opened in place so that Enter still goes on.
+      const later = page.locator('.later')
+      await expect(later).toHaveCount(x.kind === 'day' ? 2 : 0)
+      await later.evaluateAll((all) => { for (const d of all) (d as HTMLDetailsElement).open = true })
+      await look(page, `${x.trick}: its page, all of it`)
       await page.keyboard.press('Enter')
       await expect(blockOf(page)).toHaveText(`New: ${x.title}`)
       await expect(check(page)).toBeDisabled()

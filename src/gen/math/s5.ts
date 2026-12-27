@@ -305,7 +305,7 @@ const S501 = storySkill({
 const S509 = late({
   id: 'ma.s5.09', v: 1, kinds: [['one step', 'read'], ['two steps', 'turned'], ['two steps, turned', 'pick']], softTime: [12, 18, 30],
   when: 'Finding every number that’s big enough, or small enough.',
-  idea: 'Solve it like an equation, and keep the <, >, ≤ or ≥ as it is, until you multiply or divide both sides by a negative number. Then turn it around: < becomes >, ≤ becomes ≥, and the other way too. On a number line, a filled circle counts its number, for ≤ and ≥. An open one doesn’t, for < and >.',
+  idea: 'Solve it like an equation, and keep the <, >, ≤ or ≥ as it is. Turn it around only when you multiply or divide both sides by a negative number. Then < becomes >, ≤ becomes ≥, and the other way too. On a number line, a filled circle counts its number, for ≤ and ≥. An open one doesn’t, for < and >.',
 })
 const S510 = storySkill({
   id: 'ma.s5.10', v: 1, kinds: [['repeats', 'goes down'], ['groups', 'two amounts'], ['around']], softTime: [35, 48, 60],

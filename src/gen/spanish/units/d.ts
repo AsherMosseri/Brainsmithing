@@ -211,7 +211,7 @@ export const NATURAL: Unit = {
     },
     {
       id: 'es.g.directions', title: 'Getting around',
-      idea: 'To ask the way: `disculpe, ¿dónde queda…?` or `¿cómo llego a…?`. The answers use `siga derecho` (go straight), `dé vuelta` or `doble a la derecha` (turn right), `a la izquierda`, `en la esquina`, `a dos cuadras` (two blocks away). Careful with one pair: `derecho` is straight ahead, `a la derecha` is to the right. `Queda` works like `está` for places.',
+      idea: 'To ask the way: `disculpe, ¿dónde queda…?` or `¿cómo llego a…?`. `Queda` works like `está` for places. In the answers:\n- `siga derecho`: go straight\n- `dé vuelta a la derecha` or `doble a la derecha`: turn right\n- `a la izquierda`: to the left\n- `en la esquina`: at the corner\n- `a dos cuadras`: two blocks away\nCareful with one pair: `derecho` is straight ahead, and `a la derecha` is to the right.',
       hint: '`Derecho` is straight. `A la derecha` is right.',
       examples: ['Disculpe, ¿cómo llego al museo? = Excuse me, how do I get to the museum?', 'Queda a tres cuadras, a mano izquierda. = It’s three blocks away, on the left.'],
       lines: [

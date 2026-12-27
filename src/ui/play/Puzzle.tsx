@@ -24,7 +24,7 @@ const RULES: Record<PuzzleId, ReactNode> = {
   calcudoku: <ul className="bullets"><li>Every row and column has each number once.</li><li>The numbers in an outlined cage make its target. A cage marked 6× could hold 2 and 3, in any order.</li><li>A cage can hold a number twice, if not in one row or column.</li></ul>,
   skyscrapers: <ul className="bullets"><li>Each number is a building that many floors high.</li><li>Every row and column has each height once.</li><li>A number at the edge says how many buildings show from there. A tall one hides the shorter ones behind it.</li></ul>,
   nonogram: <p>The numbers by a row or column are its runs of filled squares, in order. There’s at least one empty square between two runs.</p>,
-  knights: <p>A knight always tells the truth. A knave always lies. Work out who is which from what they say.</p>,
+  knights: <p>Everyone is a knight or a knave. A knight always tells the truth, and a knave always lies. Work out who is which from what they say.</p>,
 }
 
 const pickKey = (id: PuzzleId) => `puzzle.pick.${id}`

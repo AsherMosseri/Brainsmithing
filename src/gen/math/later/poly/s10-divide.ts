@@ -284,7 +284,7 @@ function firstRoot(a: P): { root: number; rest: number[]; lines: string[] } {
 const zeroes = (a: P) => `Solve ${m(`${poly(a)} = 0`)}. Give every solution.`
 const S1016 = skill('ma.s10.16',
   'Solving when a cubic doesn’t come apart by looking at it.',
-  'In lowest terms, a fraction can only be a root if its top goes into the last number and its bottom goes into the first. That makes a short list to try. Put each one in until something comes to 0. Then divide by its factor, and what’s left is one power lower. Keep going until it’s a quadratic.',
+  'Some fractions could be roots, and most can’t. In lowest terms, the top has to go into the last number, and the bottom into the first. That makes a short list to try. Put each one in until something comes to 0. Then divide by its factor, and what’s left is one power lower. Keep going until it’s a quadratic.',
   [
     {
       kind: 'which could be', at: [5, 0, 0],

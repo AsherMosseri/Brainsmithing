@@ -46,7 +46,7 @@ export const PAST: Unit = {
     },
     {
       id: 'es.g.preterite-stems', title: 'Pidió, durmió, leyó',
-      idea: 'In the preterite, -ir verbs that change in the present also change here, but only for él and ellos: `pidió`, `pidieron`; `durmió`, `durmieron`; `prefirió`. The rest are plain: `pedí`, `dormiste`, `preferimos`. And when the stem ends in a vowel, the i between vowels turns into y: `leyó`, `oyeron`, `se cayó`, with accents on the others: `leíste`, `oímos`.',
+      idea: 'Some -ir verbs change in the present. They change in the preterite too, but only for él and ellos:\n- `pidió`, `pidieron`\n- `durmió`, `durmieron`\n- `prefirió`, `prefirieron`\nThe rest are plain: `pedí`, `dormiste`, `preferimos`.\nWhen the stem ends in a vowel, an i between vowels turns into y: `leyó`, `oyeron`, `se cayó`. The others get an accent: `leíste`, `oímos`.',
       hint: 'Only él and ellos change: i, u, or a y between vowels.',
       examples: ['Mi hermano durmió doce horas. = My brother slept twelve hours.', '¿Leíste el capítulo? = Did you read the chapter?'],
       lines: [

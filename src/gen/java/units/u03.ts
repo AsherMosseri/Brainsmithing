@@ -14,7 +14,7 @@ export const U03: Unit = {
   skills: [
     {
       id: 'cs.java.join', title: 'Joining text',
-      idea: 'With text on either side, + joins instead of adding, and a number next to text turns into text. Java adds no spaces, so put them inside the quotes: `"Score: " + score`. It works left to right, so `2 + 3 + " wins"` adds first and gives `5 wins`, while `"wins: " + 2 + 3` gives `wins: 23`. Parentheses make the adding happen first.',
+      idea: 'With text on either side, + joins instead of adding. A number next to text turns into text. Java adds no spaces, so put them inside the quotes: `"Score: " + score`.\nIt works from left to right:\n- `2 + 3 + " wins"` adds first, and gives `5 wins`.\n- `"wins: " + 2 + 3` gives `wins: 23`.\nParentheses make the adding happen first.',
       hint: '+ beside text joins. Spaces go inside the quotes, and adding goes in parentheses.',
       example: { given: 'int red, int blue', cases: ['4, 3'], code: 'String line = "Red " + red;\nSystem.out.println(line + ", blue " + blue);\nSystem.out.println("Both: " + (red + blue));', notes: ['Joins the text and the number, with the space from inside the quotes.', 'Joins three pieces and prints: Red 4, blue 3.', 'Parentheses add first: Both: 7.'] },
       make: {
