@@ -85,7 +85,7 @@ In reviews: right the first time is Good, right on the second try or with a hint
 ## How to add a skill
 
 1. Pick an id, `cs.java.` and a short name. It goes in the log, so it's never renamed.
-2. In its unit's file, write the `idea` (80 words), the `hint` (one sentence), the `example` with one note a line ("" for none), and makers under `make`.
+2. In its unit's file, write the `idea` (80 words), the `hint` (one sentence), the `example` with one note a line ("" for none), and makers under `make`. Its title goes in `src/ui/lessons/titles.ts` too, in the same place.
 3. Give `write` and `fix` at least one maker each, and at least three kinds in all. Two or more makers a kind keep a lesson from asking the same thing twice.
 4. Say every number, name and unit the answer needs in the question, not only in a hint, and where a fix could go two ways, say which is wanted. The same goes for each thing the cases can tell apart: what’s printed and on which line, what two equal ones do, whether one that’s there twice counts twice, and what a number below zero stands for.
 5. Put code words in `idea` and `ask` between backticks (`\`` inside a template). They show in the code font; the judge, the log and the word count never see the marks. Mark the answer in the code: `«score * 2»` is a place to fill in, and `«right¦wrong»` is a line to fix. `given` names what's already there, `cases` gives its values, and `run` is code out of sight that prints what came of it.
