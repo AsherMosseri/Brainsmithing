@@ -1740,7 +1740,7 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D541: The Team Update script now reads headings, and items cite the sections and tables they rest on. What cites no rule (the talks, the callouts, Java) it names, to be read by hand.
 - D542: Match lengths, ranking point thresholds and what a drive coach may do were checked whatever changed. The coach card now says that AUTO allows only start and stop, and a wrong line on when PARK is judged is fixed.
 - D545: Say it, in Spanish and Italian: hear a line, say it, hear yourself beside it, say how it went. Record only, no recognition and no score, said once. 124 lines, 60 questions, 20 errands, opened from a line under Practice on each language's page.
-- D546: Its recordings are in the page's memory, one at a time, and gone when you go on. Out loud still keeps six.
-- D547: Got it, Close and Missed use marks the log had already. FOLD_VERSION stays 19. A missed one comes back on another day, three at most in a sitting. No skill or review moves.
-- D548: One note a turn on one word of the line, each kind read in two places and held to the word's spelling. What the device's voice may not show is left out.
-- D549: No fluent reader has read the lines, and nobody has used it on a real phone. Its browser tests were written without being run.
+- D546: Its recordings are in the page's memory, one at a time, and gone when you go on. Out loud still keeps six. The second half of a double tap does nothing, so it can't throw one away.
+- D547: Got it, Close and Missed use marks the log had already. FOLD_VERSION stays 19. A missed one comes back on another day, three at most in a sitting. The ten errands go two at a time, so the sixth sitting starts over. No skill or review moves.
+- D548: One note a turn on one word of the line, each kind read in two places and held to the word's spelling. A word written out by its beats goes by English sounds alone ("ow-toh-BOOS"), and a test reads it back. What the device's voice may not show is left out.
+- D549: Two fresh readers went over every line, and what they found is fixed. Nobody who grew up with either language has read them, and nobody has used it on a real phone. Its browser tests were written without being run.
