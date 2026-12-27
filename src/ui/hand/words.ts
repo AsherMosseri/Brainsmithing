@@ -1,7 +1,8 @@
 // What "Handwriting" says about a letter: one thing that's right, and one to
 // try. Only what the judge measured, in a plain sentence, and never a grade.
 
-import type { Letter } from '../../gen/hand/bank.ts'
+import { ways, type Letter } from '../../gen/hand/bank.ts'
+import { trail } from '../../gen/hand/curve.ts'
 import type { Good, Try, Verdict } from '../../subjects/hand/judge.ts'
 import type { LineGood, LineTry, LineVerdict } from '../../subjects/hand/line.ts'
 
@@ -9,31 +10,46 @@ import type { LineGood, LineTry, LineVerdict } from '../../subjects/hand/line.ts
 export const PRIVATE = 'What you write stays on this device: your newest try of each letter and your newest fast copy. It isn’t synced, and isn’t in the backups you save.'
 export const NO_POINTER = 'Drawing here needs a pen, a finger or a mouse. Without one, you can look at each letter and read how it’s written.'
 export const TABLET = 'A phone works, and a tablet with a pen is nicer: it has room for a whole word.'
-export const BOTH = 'Here are both. Look for yourself: there’s nothing here it can tell for sure.'
+export const BOTH = 'Here are both. The app can’t tell with this one, so look for yourself.'
 
 const GOOD: Readonly<Record<Good, string>> = {
   closed: 'The oval closes.', way: 'The strokes go the usual way.', line: 'It sits right on the line.', height: 'The height is right.', lean: 'The lean is right.', dot: 'The dot is in its place.',
 }
-export const goodSays = (g: Good): string => GOOD[g]
+/** What closes, in a letter that does: around to the left it's an oval, and off a stem or in two rounds it isn't. */
+const ROUND = /[bpBDP689]/
+export const goodSays = (g: Good, l?: Letter): string => (g === 'closed' && l && ROUND.test(l.ch) ? 'The round part closes.' : GOOD[g])
 
-const HIGH = /[bdfhkltA-Z0-9]/
-/** The one thing to try, for this letter. The mark on the drawing is where it is. */
-export function trySays(what: Try, l: Letter): string {
-  const cursive = l.hand === 'cursive', oval = /[acdgoqCGOQ0689e]/.test(l.ch)
+/** How far up and down the model goes, without its dot. What's said of a letter's height and its tail comes from here, so it can't be at odds with it. */
+function reach(l: Letter): { top: number; foot: number } {
+  const ys = ways(l)[0].strokes.filter((s) => s.kind !== 'dot').flatMap((s) => trail(s.of)).map((p) => p.y)
+  return { top: Math.max(...ys), foot: Math.min(...ys) }
+}
+/** Where a stroke that comes down begins, as the letter's own steps have it. */
+const startsAt = (y: number) => (y > 194 ? 'at the top line' : y > 170 ? 'near the top line' : y > 112 ? 'above the middle line' : 'at the middle line')
+/** The one thing to try, for this letter. The mark on the drawing is where it is. Nothing it says may go against the letter's own steps. */
+export function trySays(what: Try, l: Letter, from?: number): string {
+  const cursive = l.hand === 'cursive', { top, foot } = reach(l), tail = foot < -60
   switch (what) {
-    case 'cross': return /[EFHAI5]/.test(l.ch) ? 'One bar isn’t there yet.' : l.ch === 'x' || l.ch === 'X' ? 'It still needs its other slant.' : 'It still needs its cross.'
+    case 'cross':
+      if (l.ch === 'Q') return cursive ? 'It still needs its small wave.' : 'It still needs its short slant.'
+      if (cursive && l.ch === 'T') return 'It still needs the wave along the top.'
+      if (cursive && l.ch === 'F') return 'One part isn’t there yet.'
+      return /[EFHAI5]/.test(l.ch) ? 'One bar isn’t there yet.' : l.ch === 'x' || l.ch === 'X' ? 'It still needs its other slant.' : 'It still needs its cross.'
     case 'dot': return 'It still needs its dot.'
     case 'flipped': return 'This one faces the other way. Look at the model once more.'
-    case 'way': return oval ? 'Go left first, then around. Yours starts to the right.' : 'Yours goes around the other way. Follow the arrows once.'
-    case 'stem': return cursive && l.ch === l.ch.toLowerCase() ? 'Yours goes the other way. Start where the 1 is.' : 'Start at the top and come down. Yours goes up.'
-    case 'order': return 'Make the stem first, then what hangs on it.'
-    case 'open': return 'Close the oval. Yours has a gap here.'
+    case 'way':
+      if (l.ch === 'e') return 'Start across to the right, then go up and around.'
+      return !/\bleft,?( and)?( all the way)? around/.test(l.steps) ? 'Yours goes the other way.' : cursive ? 'From the top, go left and around. Yours goes the other way.' : 'Go left first, then around. Yours goes the other way.'
+    case 'stem': return `Start ${startsAt(from ?? top)} and come down. Yours goes up.`
+    case 'order': return /\bcane\b/.test(l.steps) ? 'Make the cane first, then the rest.' : 'Make the stem first, then what hangs on it.'
+    case 'open': return ROUND.test(l.ch) ? 'Close the round part. Yours has a gap here.' : 'Close the oval. Yours has a gap here.'
     case 'eye': return 'Leave some room in the eye of the e.'
-    case 'floats': return 'Bring it down to the base line. Yours ends a little above.'
-    case 'sinks': return 'Stop at the base line. Yours goes a little below.'
-    case 'small': return HIGH.test(l.ch) ? 'Go all the way up to the top line.' : 'Go all the way up to the middle line.'
-    case 'tall': return HIGH.test(l.ch) ? 'Stop at the top line. Yours goes past it.' : 'Stop at the middle line. Yours goes past it.'
+    case 'floats': return tail ? 'The part above the tail sits a little high. Bring it down to the line.' : 'Bring it down to the base line. Yours sits a little above.'
+    case 'sinks': return tail ? 'The part above the tail sits a little low. Bring it up to the line.' : 'Stop at the base line. Yours goes a little below.'
+    case 'small': return top > 185 ? 'Go all the way up to the top line.' : top > 112 ? 'Go a little higher, partway to the top line.' : 'Go all the way up to the middle line.'
+    case 'tall': return top > 185 ? 'Stop at the top line. Yours goes past it.' : top > 112 ? 'Stop before the top line.' : 'Stop at the middle line. Yours goes past it.'
     case 'lean': return cursive ? 'Lean it to the right, like the model.' : 'Try it a little straighter.'
+    case 'over': return cursive ? 'Lean it a little less.' : 'Try it a little straighter.'
   }
 }
 const LINE_GOOD: Readonly<Record<LineGood, string>> = { line: 'It stays on the line.', height: 'The letters keep their size.', lean: 'The lean stays even.' }
@@ -48,7 +64,7 @@ const LINE_TRY: Readonly<Record<LineTry, string>> = {
   grows: 'The letters grow toward the end. Keep them under the middle line.',
   lean: 'Lean them all the same way. This one stands apart.',
 }
-export function says(v: Verdict | null, l: Letter): string[] { return v?.good || v?.look ? [...(v.good ? [goodSays(v.good)] : []), ...(v.look ? [trySays(v.look.what, l)] : [])] : [BOTH] }
+export function says(v: Verdict | null, l: Letter): string[] { return v?.good || v?.look ? [...(v.good ? [goodSays(v.good, l)] : []), ...(v.look ? [trySays(v.look.what, l, v.look.from)] : [])] : [BOTH] }
 export function lineSays(v: LineVerdict | null): string[] { return v?.good || v?.look ? [...(v.good ? [LINE_GOOD[v.good]] : []), ...(v.look ? [LINE_TRY[v.look.what]] : [])] : [BOTH] }
 
 /** Letters and numerals, without the spaces and the stops. */

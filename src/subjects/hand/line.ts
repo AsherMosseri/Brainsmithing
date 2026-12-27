@@ -35,16 +35,16 @@ export function turns(ps: readonly Pt[], by = 30): { tops: Pt[]; feet: Pt[] } {
   return { tops, feet }
 }
 
-/** One row of writing, its line at 0 and its middle line at 100. */
-export function judgeLine(drawn: readonly Ink[], hand: Hand): LineVerdict | null {
+/** One row of writing, its line at 0 and its middle line at 100. `small` is whether the text has letters that stop at the middle line: "tt" has none to be too big. */
+export function judgeLine(drawn: readonly Ink[], hand: Hand, small = true): LineVerdict | null {
   const lines = drawn.map((s) => even(s)).filter((s) => s.length > 6), all = lines.map((s) => turns(s))
   const feet = all.flatMap((t) => t.feet).filter((p) => p.y > -72 && p.y < 72), base = feet.length ? median(feet.map((p) => p.y)) : 0
   const tops = all.flatMap((t) => t.tops).filter((p) => p.y - base > 45 && p.y - base < 150)
   if (feet.length < 4) return null
   const left = Math.min(...feet.map((p) => p.x)), right = Math.max(...feet.map((p) => p.x)), wide = right - left
   const last = feet.reduce((a, b) => (b.x > a.x ? b : a)), up = wide > 250 ? slope(feet) * wide : 0
-  const high = tops.length >= 4 ? median(tops.map((p) => p.y)) - base : null
-  const grow = tops.length >= 6 && wide > 450 ? (slope(tops) - slope(feet)) * wide : 0
+  const high = small && tops.length >= 4 ? median(tops.map((p) => p.y)) - base : null
+  const grow = small && tops.length >= 6 && wide > 450 ? (slope(tops) - slope(feet)) * wide : 0
 
   // Straight ways down, and how each leans.
   const downs: { lean: number; at: Pt }[] = []

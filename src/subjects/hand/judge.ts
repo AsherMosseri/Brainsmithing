@@ -13,12 +13,12 @@ import { length, trail, type Pt } from '../../gen/hand/curve.ts'
 
 /** One stroke as it was drawn, in a letter's own units: 0 is the base line and 100 the middle line, and up is up. */
 export type Ink = readonly Pt[]
-export type Try = 'cross' | 'dot' | 'flipped' | 'way' | 'stem' | 'order' | 'open' | 'eye' | 'floats' | 'sinks' | 'small' | 'tall' | 'lean'
+export type Try = 'cross' | 'dot' | 'flipped' | 'way' | 'stem' | 'order' | 'open' | 'eye' | 'floats' | 'sinks' | 'small' | 'tall' | /** It leans back, */ 'lean' | /** or further than the hand does. */ 'over'
 export type Good = 'closed' | 'way' | 'line' | 'height' | 'lean' | 'dot'
 export interface Verdict {
   good: Good | null
-  /** One thing to try, and where on what they wrote. */
-  look: { what: Try; at: Pt } | null
+  /** One thing to try, and where on what they wrote. `from` is how high the letter's own stroke starts, where one was made upward that comes down. */
+  look: { what: Try; at: Pt; from?: number } | null
 }
 
 const STEP = 5
@@ -128,7 +128,12 @@ function fit(m: Model, ink: readonly Bit[]): Fit {
   const a = box(m.all), starts = [{ wide: 1, lean: 0, right: (b.l + b.r - a.l - a.r) / 2, tall: 1, up: 0, left: 0 }, stretched(m.all, 0), stretched(m.all, -0.3)]
   // Without its leads, if it has some.
   if (m.body.length < m.all.length) starts.push(stretched(m.body, 0))
-  return starts.map((f) => fitFrom(m, ink, f)).sort((x, y) => x.left - y.left)[0]
+  const best = (all: readonly Fit[]) => all.map((f) => fitFrom(m, ink, f)).sort((x, y) => x.left - y.left)[0], first = best(starts)
+  // A long lean can lay a W's one valley over the next. Where it doesn't lie well yet, begin from leans like that too.
+  if (first.left < 2.5) return first
+  const leaned = (by: number): Fit => { const a = box(m.all), c = box(ink.map((p) => ({ x: p.x - by * p.y, y: p.y }))), tall = held((c.t - c.b) / Math.max(40, a.t - a.b)), wide = a.r - a.l < 40 ? tall : held((c.r - c.l) / (a.r - a.l)); return { wide, lean: by, right: c.l - wide * a.l, tall, up: c.b - tall * a.b, left: 0 } }
+  const more = best([leaned(-0.5), leaned(0.4)])
+  return more.left < first.left ? more : first
 }
 
 // ---- white space inside a letter
@@ -224,12 +229,14 @@ export function judge(drawn: readonly Ink[], letter: Letter): Verdict | null {
     return { ...whole, shape: { ...shape, all: shape.all.filter((b) => b.of !== lacks), body: shape.body.filter((b) => b.of !== lacks) }, lacks }
   }).sort((a, b) => a.f.left + (a.lacks === null ? 0 : 4) - b.f.left - (b.lacks === null ? 0 : 4))
   const { shape, f } = tried[0]
-  const back = f.left > 4.5 ? fit(mirror(shape), ink) : null
-  if (back && back.left < SURE && back.left < f.left * FLIP && Math.abs(back.lean) < 0.6) return { good: Math.abs(back.up) < 10 ? 'line' : null, look: { what: 'flipped', at: middle(ink) } }
+  // The other way around it lies closer, or far closer where even this way isn't far off: an n and an n turned over are nearly the same.
+  const back = f.left > 2 ? fit(mirror(shape), ink) : null
+  if (back && back.left < SURE && back.left < f.left * (f.left > 4.5 ? FLIP : 0.45) && Math.abs(back.lean) < 0.6) return { good: Math.abs(back.up) < 10 ? 'line' : null, look: { what: 'flipped', at: middle(ink) } }
   const can = tried.filter((x) => likely(x, ink) || (letter.ch === 'e' && !roomy(long) && x.f.left < SURE + 2 && stray(x.shape, ink, x.f) < 0.3))
   // Where it could be more than one of the usual ways, it's the one that has nothing to say of it.
-  const all = can.filter((x) => x.f.left <= can[0].f.left + 3).map((x) => look(x, letter, lines, long, small))
-  return all.find((v) => !v.look) ?? all[0] ?? null
+  const all = can.filter((x) => x.f.left <= can[0].f.left + 1.5).map((x) => look(x, letter, lines, long, small))
+  // After that, one that it went the way of.
+  return all.find((v) => !v.look) ?? all.find((v) => !['way', 'stem', 'order', 'cross'].includes(v.look!.what)) ?? all[0] ?? null
 }
 /** The letter laid over what was written, and which cross isn't there, if one isn't. */
 interface Tried { m: Model; shape: Model; f: Fit; lacks: number | null }
@@ -247,7 +254,7 @@ function look({ m, shape, f, lacks }: Tried, letter: Letter, lines: readonly Bit
   let found: Verdict['look'] = null
   if (lacks !== null) found = { what: 'cross', at: here(middle(m.parts[lacks].bits)) }
   else if (dotted === false) found = { what: 'dot', at: dotAt! }
-  else if (way.back) found = { what: way.round ? 'way' : 'stem', at: way.back }
+  else if (way.back) found = way.from === null ? { what: 'way', at: way.back } : { what: 'stem', at: way.back, from: way.from }
   else if (way.first) found = { what: 'order', at: way.first }
   else if (oval && !oval.shut && oval.at) found = { what: 'open', at: oval.at }
   else if (eyeless) found = { what: 'eye', at: here(m.close!.at) }
@@ -255,7 +262,7 @@ function look({ m, shape, f, lacks }: Tried, letter: Letter, lines: readonly Bit
   else if (f.up < -FLOAT) found = { what: 'sinks', at: here(low.y < -40 ? base : low) }
   else if (f.tall < 0.7) found = { what: 'small', at: here(high) }
   else if (f.tall > 1.38) found = { what: 'tall', at: here(high) }
-  else if (leans < -0.32 || leans > (letter.hand === 'cursive' ? 0.42 : 0.6)) found = { what: 'lean', at: here(high) }
+  else if (leans < -0.32 || leans > (letter.hand === 'cursive' ? 0.42 : 0.6)) found = { what: leans < 0 ? 'lean' : 'over', at: here(high) }
 
   const good: Good | null = oval?.shut ? 'closed'
     : !way.back && !way.first && way.sure ? 'way'
@@ -280,8 +287,27 @@ function stray(m: Model, ink: readonly Bit[], f: Fit): number {
   return Math.max(out(m.body.map((b) => move(f, b)), ink), out(ink, all))
 }
 
+/** How far apart two lines stay, on the whole, gone along together from their beginnings to their ends. */
+function together(a: readonly Pt[], b: readonly Pt[]): number {
+  if (!a.length || !b.length) return Infinity
+  let cost = new Float64Array(b.length).fill(Infinity), steps = new Float64Array(b.length)
+  for (let i = 0; i < a.length; i++) {
+    const c = new Float64Array(b.length), n = new Float64Array(b.length)
+    for (let j = 0; j < b.length; j++) {
+      const d = Math.hypot(a[i].x - b[j].x, a[i].y - b[j].y)
+      let best = i || j ? Infinity : 0, k = 0
+      if (i && cost[j] < best) { best = cost[j]; k = steps[j] }
+      if (j && c[j - 1] < best) { best = c[j - 1]; k = n[j - 1] }
+      if (i && j && cost[j - 1] <= best) { best = cost[j - 1]; k = steps[j - 1] }
+      c[j] = best + d; n[j] = k + 1
+    }
+    cost = c; steps = n
+  }
+  return cost[b.length - 1] / steps[b.length - 1]
+}
+interface WayOf { /** Where one begins that goes against the letter. */ back: Pt | null; /** How high the letter's own one starts, if it's one that mostly comes down. */ from: number | null; /** Where the stem begins, if it was made too late. */ first: Pt | null; /** They go the letter's way, all of them. */ sure: boolean }
 /** Which way the pen went, against the letter's own way. Where the letter goes over a line twice, either way is right. A cross may go either way. */
-function wayOf(m: Model, lines: readonly Bit[][], f: Fit): { back: Pt | null; round: boolean; first: Pt | null; sure: boolean } {
+function wayOf(m: Model, lines: readonly Bit[][], f: Fit): WayOf {
   const moved = m.all.map((b) => { const dx = f.wide * b.dx + f.lean * b.dy, dy = f.tall * b.dy, n = Math.hypot(dx, dy) || 1; return { ...b, ...move(f, b), dx: dx / n, dy: dy / n } })
   const wrong: Bit[] = []
   let matched = 0
@@ -295,6 +321,8 @@ function wayOf(m: Model, lines: readonly Bit[][], f: Fit): { back: Pt | null; ro
         const d = Math.hypot(q.x - b.x, q.y - b.y)
         if (d > 22) continue
         const free = m.parts[q.of].kind === 'cross', along = q.dx * b.dx + q.dy * b.dy, as = free ? Math.abs(along) : along
+        // A bar that only crosses this line says nothing of which way it goes.
+        if (free && as < 0.6) continue
         if (as > on) on = as
         if (Math.abs(along) > 0.7 && d < near) { near = d; part = q.of }
       }
@@ -304,21 +332,34 @@ function wayOf(m: Model, lines: readonly Bit[][], f: Fit): { back: Pt | null; ro
     }
     matched += n
     if (own.length > 0.35 * line.length && own.length > 7) wrong.push(...own)
-    return { part: [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? -1, start: line[0] }
+    return { part: [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? -1, start: line[0], line }
   })
-  const total = lines.reduce((a, l) => a + l.length, 0), sure = matched > 0.8 * total
-  if (!sure) return { back: null, round: false, first: null, sure }
-  if (wrong.length > 0.3 * total) {
-    const turns = wrong.reduce((a, b, i) => (i && wrong[i - 1].of === b.of ? a + Math.abs(Math.atan2(wrong[i - 1].dx * b.dy - wrong[i - 1].dy * b.dx, wrong[i - 1].dx * b.dx + wrong[i - 1].dy * b.dy)) : a), 0)
-    return { back: wrong[0], round: turns > 2.4, first: null, sure }
+  const total = lines.reduce((a, l) => a + l.length, 0), near = matched > 0.8 * total
+  if (!near) return { back: null, from: null, first: null, sure: false }
+  /** Its turns come to about half a circle or more: it goes around, and isn't only a stem. */
+  const round = (ps: readonly Bit[]) => ps.reduce((a, b, i) => (i && ps[i - 1].of === b.of ? a + Math.abs(Math.atan2(ps[i - 1].dx * b.dy - ps[i - 1].dy * b.dx, ps[i - 1].dx * b.dx + ps[i - 1].dy * b.dy)) : a), 0) > 2.4
+  const against = (ps: readonly Bit[], part: number): WayOf => {
+    const own = m.parts[part]?.bits, up = ps.reduce((n, b) => n + b.dy, 0) > 0.5 * ps.length, down = up && own !== undefined && own[0].y - own.at(-1)!.y > 60 && !round(ps)
+    return { back: ps[0], from: down ? own[0].y : null, first: null, sure: false }
+  }
+  if (wrong.length > 0.26 * total) return against(wrong, follows.find((x) => x.line.includes(wrong[0]))?.part ?? -1)
+  // Where one line is one of the letter's strokes, the two can be gone along together. That tells an n that was begun at its end, though most of an n goes over itself.
+  let sure = true
+  for (const { part, line } of follows) {
+    if (part < 0 || m.parts[part].kind !== 'stroke' || follows.filter((x) => x.part === part).length > 1) continue
+    const { bits: all, body } = m.parts[part], size = line.length / all.length
+    if (size < 0.6 || size > 1.5) continue
+    const own = [all, body].map((ps) => ps.map((p) => move(f, p))), on = Math.min(...own.map((ps) => together(line, ps))), back = Math.min(...own.map((ps) => together(line, [...ps].reverse())))
+    if (back < 12 && on > 3 * back && on > back + 8) return against(line, part)
+    if (on > 20) sure = false
   }
   // Out of order: only a straight stem that should come first and came after what hangs on it.
   const stem = m.parts[0].body, isStem = m.parts.filter((p) => p.kind === 'stroke').length > 1 && Math.abs(stem.at(-1)!.y - stem[0].y) > 80 && Math.abs(stem.at(-1)!.x - stem[0].x) < Math.abs(stem.at(-1)!.y - stem[0].y) * 0.42
   const order = follows.map((x) => x.part).filter((p) => p >= 0 && m.parts[p].kind === 'stroke'), late = follows.findIndex((x) => x.part === 0)
   const other = m.parts.find((p, i) => i > 0 && p.kind === 'stroke')?.body
   const twins = other !== undefined && length(other) < 1.05 * Math.hypot(other.at(-1)!.x - other[0].x, other.at(-1)!.y - other[0].y)
-  if (isStem && !twins && order.length > 1 && order[0] !== 0 && late > 0) return { back: null, round: false, first: follows[late].start, sure }
-  return { back: null, round: false, first: null, sure }
+  if (isStem && !twins && order.length > 1 && order[0] !== 0 && late > 0) return { back: null, from: null, first: follows[late].start, sure: false }
+  return { back: null, from: null, first: null, sure }
 }
 
 /** Is the space inside there? If it isn't, is there an opening, and where. */
