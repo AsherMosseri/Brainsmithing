@@ -243,7 +243,7 @@ morale|nm|muh-RAL|the confidence and spirits of a group of people
 .A free breakfast did wonders for {morale}.
 .After six losses, the team’s {morale} was low.
 ?The coach told jokes to lift the team’s {morale} before the big game.|jargon,scrutiny,debris
-?{Morale} among the workers sank when the bonus was canceled.|proximity,etiquette,jargon
+?When the bonus was canceled, {morale} among the workers sank.|proximity,etiquette,jargon
 ?Songs around the fire kept up the crew’s {morale} through the long winter.|frugality,indignation,scrutiny
 ?Nothing hurts {morale} like a boss who takes credit for everyone’s work.|contempt,debris,indignation
 #team spirit|good behavior,life lesson,salary

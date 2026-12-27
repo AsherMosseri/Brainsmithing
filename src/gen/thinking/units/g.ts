@@ -38,7 +38,7 @@ In the 1840s the planet Uranus was drifting off the path it should have had. One
 = A planet, close to the spot
 - Nothing, for the next hundred years ~ That was a real risk. This story could have failed, and it didn’t.
 - A planet, on the other side of the sky ~ Then the math would have earned no credit at all.
-< Neptune was found in 1846, on the first night of looking, less than 1 degree from the spot.
+< Neptune was found in 1846, on the first night an observatory in Berlin looked, less than 1 degree from the spot.
 > The story didn’t only fit what had been seen. It said where to look.
 @predict vulcan neptune
 Mercury was off its path too, by a little. The same astronomer told the same kind of story: a hidden planet near the Sun. It even got a name, Vulcan.

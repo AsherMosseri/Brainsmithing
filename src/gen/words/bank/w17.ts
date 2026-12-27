@@ -8,7 +8,7 @@ uphold|v|up-HOHLD|to support a law, a decision, or a standard and keep it strong
 .Every member promises to {uphold} the rules of the club.
 ?A judge must {uphold} the law, even when it’s unpopular.|exploit,subvert,amass
 ?The league {upheld} the referee’s call, so the final score didn’t change.|repudiated,coaxed,deciphered
-?The new owners {uphold} the bakery’s tradition of giving away bread at closing time.|abolish,denounce,resent
+?The new owners {uphold} the bakery’s tradition of giving away bread at closing time, and they haven’t missed a night.|abolish,denounce,resent
 ?The committee {upheld} the ban, saying the reasons for it hadn’t changed.|abolished,resented,condensed
 #support|update,lift,question
 
@@ -22,7 +22,7 @@ preliminary|adj|prih-LIM-uh-nair-ee|coming before the main part, to prepare or i
 ?The two sides held {preliminary} talks to agree on what the real talks would cover.|subsequent,retroactive,definitive
 ?After the {preliminary} rounds, only eight of the sixty runners were left for the final.|retroactive,subsequent,peripheral
 ?This is just a {preliminary} drawing; the finished plan will show every door and window.|definitive,subsequent,exhaustive
-?{Preliminary} tests are promising, but it’s too soon to say that the glue works.|definitive,conclusive,retroactive
+?The {preliminary} tests are promising, but it’s too soon to say that the glue works.|definitive,conclusive,retroactive
 #introductory|unnecessary,private,yearly
 
 savor|v|SAY-vur|to enjoy something slowly and fully
@@ -362,7 +362,7 @@ painstaking|adj|PAYNZ-tay-king|done with great care and effort
 .Years of {painstaking} work went into the map.
 ?Restoring the broken vase, chip by chip, was {painstaking} work.|haphazard,cursory,effortless
 ?The model ship is accurate in {painstaking} detail, down to the ropes.|cursory,haphazard,vague
-?{Painstaking} research, letter by letter, uncovered the poet’s real name.|cursory,haphazard,impetuous
+?It took {painstaking} research, letter by letter, to uncover the poet’s real name.|cursory,haphazard,impetuous
 ?It took {painstaking} packing, each plate in its own box, to get the dishes there whole.|reckless,careless,cursory
 #very careful|very painful,quite sudden,rather dull
 

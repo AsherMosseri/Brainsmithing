@@ -179,7 +179,7 @@ solicit|v|suh-LISS-it|to ask people for something, such as money, help, or opini
 .The club {solicited} donations for the new boat.
 .Before changing the menu, the cook {solicited} opinions from the regulars.
 ?Volunteers went door to door to {solicit} donations for the food bank.|debunk,erode,repudiate
-?The editor {solicited} stories from students at every school in the city.|assimilated,plagiarized,eroded
+?The editor {solicited} stories from students at every school in the city, and two hundred arrived.|assimilated,plagiarized,eroded
 ?A sign on the gate says that no one may {solicit} business here.|elude,dissipate,adorn
 ?I {solicited} advice from three people and got four opinions.|exerted,thwarted,tarnished
 #ask for|look for,pay for,wait for
@@ -229,7 +229,7 @@ reinforce|v|ree-in-FORSS|to make something stronger
 .A quick review the next day {reinforces} what you learned.
 ?The builders {reinforced} the old bridge with steel beams so that trucks could cross it.|undermined,dismantled,eroded
 ?Patches of leather {reinforce} the elbows of the jacket.|undermine,implore,jeopardize
-?The second experiment {reinforced} the results of the first.|negated,contradicted,undermined
+?The second experiment {reinforced} the results of the first, so now we trust them more.|negated,contradicted,undermined
 ?Good examples {reinforce} the main point of your essay.|undermine,contradict,tarnish
 #strengthen|stretch,repeat,replace
 
@@ -340,7 +340,7 @@ caustic|adj|KAW-stik|able to burn by chemical action, or bitterly critical and h
 .The critic’s {caustic} review made the author swear never to read reviews again.
 .Wear gloves with that oven cleaner; it’s {caustic}.
 ?The judge’s {caustic} remarks left two of the singers in tears.|benevolent,supportive,benign
-?{Caustic} chemicals can burn your hands, so handle them with care.|inert,benign,innocuous
+?Some drain cleaners are {caustic} and can burn your hands, so handle them with care.|inert,benign,innocuous
 ?Known for a {caustic} wit, the writer could ruin a rival in one sentence.|benign,timid,magnanimous
 ?The comment was so {caustic} that the room went silent.|innocuous,amicable,benevolent
 #biting|sweet,sticky,foreign

@@ -267,10 +267,10 @@ describe('what a question holds an answer to', () => {
       for (const p of ps) expect(p.draft.ask, `${skill} ${kind} ${p.seed}`).toMatch(ask)
     }
   })
-  it('never turns on two that are equal where nothing is said of them: sorting by a letter', () => {
+  it('turns on two that are equal only where the question says what becomes of them: sorting by a letter', () => {
     for (let i = 3; i < 40; i += 4) for (const c of problem('cs.java.sort-by', 'write', i).draft.cases!) {
       const words = [...c.matchAll(/"(\w+)"/g)].map((m) => m[1]), at = /second/.test(problem('cs.java.sort-by', 'write', i).draft.ask) ? (w: string) => w[1] : (w: string) => w.at(-1)
-      expect(new Set(words.map(at)).size, c).toBe(words.length)
+      if (!/Equal ones stay in the order/.test(problem('cs.java.sort-by', 'write', i).draft.ask)) expect(new Set(words.map(at)).size, c).toBe(words.length)
     }
   })
   it('a check handed its two numbers the wrong way around works, and is told so', () => {

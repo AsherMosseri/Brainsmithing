@@ -199,7 +199,7 @@ dissipate|v|DISS-uh-payt|to break up, spread out, and slowly disappear
 adage|n|AD-ij|an old, short saying that people believe is true
 +a familiar adage, the adage goes, as the adage says
 ~“Old adage” says it twice, since an adage is already old. People say it anyway.
-=saying, proverb, maxim, expression, motto
+=saying, proverb, maxim, expression, motto, aphorism
 .“Measure twice, cut once” is a good {adage} for carpenters.
 .The {adage} about early birds and worms has never convinced me.
 ?My grandmother has an {adage} for everything, from “Haste makes waste” to “Still waters run deep”.|incentive,influx,itinerary
@@ -237,7 +237,7 @@ inadvertent|adj|in-ud-VUR-tunt|not done on purpose
 <in-:not + advert:turn toward, notice + -ent:being
 +an inadvertent mistake, an inadvertent insult, inadvertent damage
 ~In Latin it’s “not turned toward”: your attention was pointing somewhere else.
-=accidental, unintentional, unplanned, unintended, unwitting
+=accidental, unintentional, unplanned, unintended, unwitting, involuntary
 .I sent the message to the whole school with an {inadvertent} tap.
 .The painter’s {inadvertent} drip became the best part of the picture.
 ?The insult was {inadvertent}; I had no idea that Lee was from the town I was joking about.|deliberate,malicious,intentional
@@ -266,7 +266,7 @@ complementary|adj|kom-pluh-MEN-tuh-ree|different, but going together so that eac
 =matching, compatible, reciprocal, harmonizing, corresponding
 .We make a good team because our skills are {complementary}: you draw, and I write.
 .On a painter’s color wheel, blue and orange are {complementary}.
-?The two roles are {complementary}: one person steers, and the other watches for rocks.|identical,disparate,antithetical
+?The two roles are {complementary}: one person steers, and the other watches for rocks.|identical,superfluous,antithetical
 ?The talents of the twins are {complementary}, so what one can’t do, the other can.|identical,superfluous,defective
 ?A sweet sauce and a salty fish can be {complementary}, each bringing out the best in the other.|interchangeable,indiscriminate,antithetical
 ?Books and films tell stories in {complementary} ways, one from the inside and one from the outside.|identical,inaudible,erroneous

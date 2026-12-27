@@ -109,7 +109,7 @@ In the first week of the season, a player makes 5 shots out of 6.
   }),
   skill({
     id: 'logic.luck', title: 'Could luck do that?', facts: 'pvalue own',
-    idea: 'Someone calls red or black on ten cards and gets nine. Skill? Ask how often plain guessing would do as well. One time in 100, and it’s worth a second look. One time in three, and it’s worth nothing. Then count the tries. If 100 people are guessing, somebody’s one-in-a-hundred day will likely turn up. That proves nothing about them.',
+    idea: 'Someone calls red or black on ten cards and gets nine. Skill? Ask how often plain guessing would do as well. One time in 100, and it’s worth a second look. One time in three, and it means little. Then count the tries. If 100 people are guessing, somebody’s one-in-a-hundred day will likely turn up. That proves nothing about them.',
     hint: 'How often would guessing do as well? And how many people were guessing?',
     example: `| The claim | “I can tell the two colas apart.”
 | The test | 5 cups, and they get 4 right

@@ -196,7 +196,7 @@ You want to know what people in your town think of the new library.
 - Read the top posts about it ~ Those are the ones that got taps.
 = Look for a survey of people picked by chance
 - Count the hearts on the library’s own page ~ Those are people who follow the library.
-- Wait for it to come up in your feed ~ If it comes up, it’ll be because someone’s mad.
+- Wait for it to come up in your feed ~ If it comes up, it’ll be because it got taps.
 > A feed brings you things. For a fair picture you have to go and get it.
 @all take-back controls own
 You’d like your feed to show you less of something.

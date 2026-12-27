@@ -97,7 +97,7 @@ assert|v|uh-SURT|to say something firmly, as a fact, or to stand up for your rig
 ?The guide {asserted} that the cave was safe, but offered no proof.|reminisced,dissuaded,wondered
 ?The essay {asserts} that homework is useless, and then backs it up with three studies.|wonders,forbids,laments
 ?It’s easy to {assert} that you’re right; now show us the evidence.|entice,wonder,decipher
-?The smaller country {asserted} its right to fish in those waters.|deplored,forfeited,omitted
+?The smaller country {asserted} its right to fish in those waters and sent out its boats the next day.|deplored,forfeited,omitted
 #declare|avoid,wonder,promise
 
 marginal|adj|MAR-jih-nul|very small or slight, and hardly important
@@ -471,7 +471,7 @@ bleak|adj|bleek|cold, bare, and gloomy, or giving no reason for hope
 eclipse|v|ih-KLIPS|to be so much better or more important that something else goes unnoticed
 <ec-:out + lips:leave, leave behind + -e:verb ending
 +eclipse the competition, eclipsed by, eclipse the record
-~When the moon passes in front of the sun, it hides it. A star performer can do the same to a rival.
+~When the moon passes in front of the sun, the moon hides the sun. A star performer can do the same to a rival.
 =outshine, overshadow, surpass, outdo, dwarf
 .The sequel {eclipsed} the first film and won every prize.
 .The younger brother’s fame soon {eclipsed} the older one’s.

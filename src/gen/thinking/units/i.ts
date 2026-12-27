@@ -357,7 +357,7 @@ Your list for a talk: “I ran out of time. The screen didn’t work. A bear cam
 = The time and the screen
 - All three, to be safe ~ What would you do about the bear?
 - The bear, since it’s the worst ~ It’s the worst, and it isn’t coming.
-- Neither the screen nor the time, since it’s a game ~ The screen is real, and a paper copy takes a minute.
+- Neither the screen nor the time, since it hasn’t happened ~ The screen is real, and a paper copy takes a minute.
 > Both could really happen, both would hurt, and both are cheap to fix.
 @order run-it own
 A team is about to start a project.

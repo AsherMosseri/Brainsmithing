@@ -69,9 +69,9 @@ inertia|nm|ih-NUR-shuh|the tendency to stay the same, whether still, moving, or 
 =inaction, inactivity, sluggishness, idleness, passivity
 .Out of pure {inertia}, I watched two more shows I didn’t like.
 .The hardest part of any project is getting past the {inertia} at the start.
-?{Inertia} kept me in the same boring job for years; staying was easier than leaving.|decorum,acumen,proficiency
+?For years, {inertia} kept me in the same boring job; staying was easier than leaving.|decorum,acumen,proficiency
 ?The old rule survives through {inertia}: nobody likes it, but nobody bothers to change it.|ingenuity,debris,jargon
-?Because of {inertia}, a loaded truck takes much longer to stop than an empty one.|nostalgia,etiquette,rhetoric
+?Because of {inertia}, a shopping cart keeps rolling after you stop pushing.|nostalgia,etiquette,rhetoric
 ?It takes a push to overcome the {inertia} of a Sunday afternoon on the couch.|proficiency,ingenuity,testimony
 #tendency to stay the same|love of adventure,wish for revenge,skill with numbers
 

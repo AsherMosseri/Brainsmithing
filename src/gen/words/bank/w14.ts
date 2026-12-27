@@ -276,7 +276,7 @@ oblivious|adj|uh-BLIV-ee-us|not noticing what is happening around you
 .The driver sang along, {oblivious} to the coffee cup on the roof of the car.
 ?The child built a sandcastle, {oblivious} to the tide creeping closer.|vigilant,susceptible,conducive
 ?With headphones on, the runner was {oblivious} to our shouts.|attuned,susceptible,amenable
-?{Oblivious} to the sign on my back, I wondered all day why people were laughing.|vigilant,averse,indebted
+?All day I was {oblivious} to the sign on my back, and wondered why people were laughing.|vigilant,averse,indebted
 ?How could you be {oblivious} to a marching band in your own kitchen?|contingent,conducive,indebted
 #unaware|unhurt,obedient,certain
 
@@ -336,7 +336,7 @@ reluctant|adj|rih-LUK-tunt|not wanting to do something, and so slow to do it
 .I was {reluctant} to leave the warm bed.
 .The film’s {reluctant} hero wants nothing but a quiet life.
 ?The witness was {reluctant} to speak until the reporter promised to use no names.|eager,amenable,oblivious
-?{Reluctant} to sell the farm, the family turned down four good offers.|oblivious,susceptible,eager
+?The family was {reluctant} to sell the farm, and turned down four good offers.|oblivious,susceptible,eager
 ?The cat gave one {reluctant} hop onto the scale after ten minutes of refusing to budge.|avid,eager,industrious
 ?Most of the class was {reluctant} to go first, so the teacher drew a name from a hat.|eager,impartial,amenable
 #unwilling|unable,relaxed,forgetful
