@@ -1695,3 +1695,31 @@ A finished lesson came back only if its own page was opened again. With twenty-t
 **528. What the lessons say about a match is one number that was looked up: autonomous is 30 seconds.** The length of the rest is left to the manual, since it can change each season, and no lesson speaks of points, places or pieces of a season's game. All tables, speeds and times are said to be made up.
 
 **529. No new small programs, and what hasn't been seen.** Small programs has a ball launcher, a toggle, a match timer and one that slows down near its target, so a flywheel gate would be the launcher again. A lookup would be new, and can come later. A fresh reader has answered three new questions of each lesson, all 48 right, and nobody has seen the longer ones on a real phone. None of it has run on a real robot: how much to allow around a speed, how long a wheel takes and how strong a turn should be are for each robot to find out, and the lessons say so.
+
+## Logic grids and cryptarithms
+
+**530. Two more kinds of logic puzzle, made by code like the rest.** Logic grids: three or four people, and lists of things, places and times that each of them has one of. Cryptarithms: two words that add up to a third, each letter a digit of its own. Both were in the plan from the start.
+- **A grid starts from a true answer.** Clues that are true of it are drawn until only that answer fits, by a solver that goes through every answer there could be (13,824 on the largest board). Then each clue that isn't needed is taken out, and two plain noes about one thing are said as one. A test takes every clue of every grid away in turn and finds a second answer each time.
+- **The sizes are people by lists:** 3 by 3, 4 by 3 and 4 by 4, with the people as one of the lists. The largest has six blocks and at most ten clues.
+- **14 settings,** each with two lists and one in order: an animal shelter, a bake sale, a robot meet, trains, a garden. Names come from many places, and no two in a grid start alike. A clue is one sentence, about someone by name or by what they did ("whoever adopted the rabbit"). Nobody is "she" or "he".
+- **PLAN.md said that the first puzzles were ported from Simon Tatham's collection.** They never were (decision 173), and it now says so.
+
+**531. A grid's grade is the kind of reasoning it takes, not its size.** Gentle: what's said outright, what's left, and what follows from who's who. Steady: one thing or the other. Tricky: before and after. Tough: two people at once ("Of Amara and Bao, one had the map and the other had the rope"). Under "How hard" a line says so.
+- **A second solver sets it,** which only takes steps a person would take, the plainest first, each with its reason. It supposes nothing, so nothing ever needs a guess. A grid is kept when this solver finishes it with its own grade's steps and can't with the grade below.
+- **They get harder the way the other puzzles do:** the learner picks a size and a grade, and the last ones picked are there next time. Nothing moves up by itself.
+
+**532. A phone shows one block at a time, under the clues.** A whole 4 by 4 grid is twelve squares wide, 20 px each on a small phone. So the two lists are picked above the block, a square is 46 px high and at least as wide, and what the yeses have put together so far is said in a line for each person. From 900 px up, all the blocks show, beside the clues.
+- **A tap goes no, yes, empty.** "Fill in noes" is off until it's asked for. Then a yes marks the empty squares of its row and column, and they go again with the yes, or with Undo. The choice is kept on the device.
+- **Check says that something's off, and not where:** there are few enough marks to look through, and the row would often give it away. If two yeses share a row it says that much. A hint is more help and is asked for, so with a mistake on the board it names the two lists to look in.
+- **A hint is one step:** the clue it reads or the marks it rests on, and what follows. The noes a yes brings are taken as read. A clue can be ticked off, and Undo takes a tick back too.
+- **It's done when everyone has something from every list and it's right.** The noes needn't be marked.
+
+**533. Cryptarithms are made of everyday words the app already uses,** 447 of them, three to six letters long, and a test looks each one up in the app's own texts. Only about 1 in 100 picks of three can add up. So `scripts/sum-trios.ts` finds up to 120 threes for each size and grade beforehand (12 KB), and the app picks the digits and which letters to give.
+- **One answer, by a solver that tries every digit.** A second one reasons a column at a time, trying the few digits left in it. The grade goes by how many there are to try: one unknown in a column, then up to a dozen tries, then up to 45, or two letters that share two digits.
+- **Gentle gives one to three letters,** Steady two at most, and Tricky one or none.
+- **Notes, Check and hints** are like the number boards'. A hint is the next letter that can be worked out, with only the steps it rests on.
+
+**534. They share the other puzzles' saved shape, log and Stats.** So "half done", "Hardest finished" and sync work with no new code, and FOLD_VERSION stays 19. A grid keeps a ticked clue, and that a no came with a yes, in the places the other boards use for notes.
+- **What's new on the device is one choice,** `puzzle.fill`, there only while "Fill in noes" is on. It doesn't sync.
+- **Their code is a file of its own,** fetched when one of the two first opens, and in the offline copy from the start: SIZES
+- **What hasn't been seen.** Nobody but the solvers has solved one yet. Nobody has seen either board on a real phone, or heard one with a real screen reader, and the browser tests were written without being run.
