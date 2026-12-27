@@ -1730,8 +1730,8 @@ Calls made during the build, each with its reason in [`docs/decisions.md`](docs/
 - D532: A phone shows one block of a grid at a time under the clues. A tap goes no, yes, empty, and a yes fills in its noes only if that's asked for. Check never says where.
 - D533: Cryptarithms add everyday words the app already uses. Which three words can add up is worked out beforehand, and the digits and the letters given are chosen in the app.
 - D534: They share the other puzzles' saved shape, log and Stats. Only the choice to fill in noes is new, kept on the device. FOLD_VERSION stays 19. Nobody has solved one yet, or seen one on a real phone.
-- D535: Coach has eight branching talks with a made-up partner, six to ten picks each. A test walks every way through all of them.
+- D535: Coach has eight branching talks with a made-up partner, six to ten picks each. The first three don't run the same list, and good picks aren't all questions. A test walks every way through all of them.
 - D536: A talk ends with what's settled, what's still open and one line to try. No score. Saying the plan back shows what's missing.
-- D537: Numbers in the talks are the made-up teams' own. The game's come from the dated config, and a test finds any other.
-- D538: After the match is four questions, kept the way the evidence log is and copied into it with one press. Four made-up matches to practice on.
-- D539: The log hears only that a talk was finished. FOLD_VERSION stays 19. Nobody but their writer has read the talks yet.
+- D537: Numbers in the talks are the made-up teams' own. The game's come from the dated config, and a test finds any other. The manual gives no count that tips the hive, so a second robot in auto adds its four and isn't promised a tip.
+- D538: After the match is four questions, kept the way the evidence log is and copied into it with one press. The day stays with what's typed, and a double tap logs one. Four made-up matches to practice on.
+- D539: The log hears only that a talk was finished. FOLD_VERSION stays 19. A fresh reader's notes are in the talks. Nobody has read them since.

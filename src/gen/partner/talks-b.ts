@@ -186,7 +186,7 @@ export const THEO: Talk = {
     mid: [
       l('While we’re tipping, where would you like to be?', 'Far side. We’ll keep off your way to the hive.', 'end', { mid: ['While yours tips, Theo’s keeps to the far side, off your way to the hive.', 'While we tip, you’ve got the far side.'] }),
       l('Could you get in the other team’s way a little?', 'We could do that. Just driving, though. No holding anybody.', 'end', { mid: ['Theo’s gets in the other robots’ way a little, without holding any of them.', 'While we tip, you get in their way, with no holding.'] }),
-      l('You could push pollen into our garden while we tip.', 'Huh. Yeah. It can still push. A few at a time, all match long.', 'end', { mid: ['While yours tips, Theo’s pushes pollen into your garden, a few at a time.', 'While we tip, you push pollen into our garden.'] }),
+      l('You could push pollen into our garden while we tip.', 'Huh. Yeah. It can still push. Just a few, so nobody says we’re hoarding.', 'end', { mid: ['While yours tips, Theo’s pushes a little pollen into your garden, without hoarding it.', 'While we tip, you push a little pollen into our garden.'] }),
       l('In the middle, you can kind of do whatever.', 'Okay. We’ll, uh, drive around.', 'end'),
     ],
     end: [
@@ -218,7 +218,7 @@ export const THEO: Talk = {
       g('That’s true. It’d be nice if you did that.', 'Yeah. It would.')],
     broke: ['Yeah. What if yours breaks, too?',
       g('Then you go park for both of us.', 'Ha. Deal.', { broke: 'If yours breaks, too, Theo’s still goes and parks.' }),
-      g('Then push pollen into our garden, okay?', 'Look at us, saving the match.', { broke: 'If yours breaks, Theo’s pushes pollen into your garden.' }),
+      g('Then push a little pollen into our garden, okay?', 'Look at us, saving the match.', { broke: 'If yours breaks, Theo’s pushes a little pollen into your garden.' }),
       g('Why would you even say that right now?', 'Sorry. I take it back.')],
   },
   open: {
