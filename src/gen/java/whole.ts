@@ -214,7 +214,7 @@ function one(src: string, main: string, c: Check, clock: Clock): { c: Checked; e
   const end = ended(src, r, clock.ms ?? MOST.ms), came = tidy(r.out)
   if (end.k === 'error' || end.k === 'stopped') return { c: { ...base, ok: false, came, note: end.t }, endless: end.k === 'stopped' }
   if ('main' in c) {
-    const gone = missing(r.out, c.main), say = gone === null ? undefined : apart(tidy(r.out).split('\n').find((l) => apart(l, gone)) ?? '', gone)
+    const gone = missing(r.out, c.main), say = gone === null || !/[a-z]{3}/i.test(gone) ? undefined : apart(tidy(r.out).split('\n').find((l) => apart(l, gone)) ?? '', gone)
     return { c: { ...base, ok: gone === null, came, wanted: gone ?? wanted, ...(say ? { note: { line: null, say } } : {}) }, endless: false }
   }
   const ok = alike(came, tidy(wanted)), say = ok ? undefined : apart(came, wanted)

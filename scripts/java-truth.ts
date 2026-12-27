@@ -8,6 +8,8 @@
 // - small programs from Java's corners (scripts/java-check/corpus.ts);
 // - thousands of answers typed by hand (scripts/java-check/answers.txt), and
 //   every key with one of its signs turned (scripts/java-check/flips.ts);
+// - every program of the Small programs page after every step, its checks and its
+//   likely mistakes, and what only whole programs may use (scripts/java-check/wide.ts);
 // - thousands of slips made in all of those, the kind a hand makes;
 // - every compiler's message and trace that a question quotes (scripts/java-check/told.ts).
 //
@@ -24,12 +26,13 @@ import { flips } from './java-check/flips.ts'
 import { mutate } from './java-check/mutants.ts'
 import { untrue } from './java-check/told.ts'
 import { hasJava, truth, type Prog, type Truth } from './java-check/truth.ts'
+import { bank, mistakes, wide } from './java-check/wide.ts'
 
-export interface Asked { examples: number; keys: number; bugs: number; corners: number; answers: number; signs: number; slips: number }
+export interface Asked { examples: number; keys: number; bugs: number; corners: number; answers: number; signs: number; whole: number; slips: number }
 
 /** Every program to ask real Java about, and how many of each sort. */
 export function programs(slips: number, seed: string, seeds: number): { progs: Prog[]; asked: Asked } {
-  const r = rng(`java-truth:${seed}`), seen = new Set<string>(), progs: Prog[] = [], asked: Asked = { examples: 0, keys: 0, bugs: 0, corners: 0, answers: 0, signs: 0, slips: 0 }
+  const r = rng(`java-truth:${seed}`), seen = new Set<string>(), progs: Prog[] = [], asked: Asked = { examples: 0, keys: 0, bugs: 0, corners: 0, answers: 0, signs: 0, whole: 0, slips: 0 }
   const spots: { p: Prog; from: number; to: number }[] = []
   const add = (sort: keyof Asked, p: Prog, spot?: { from: number; to: number }) => { if (seen.has(p.src)) return; seen.add(p.src); progs.push(p); asked[sort]++; if (spot) spots.push({ p, ...spot }) }
   for (const s of SKILLS) {
@@ -52,12 +55,21 @@ export function programs(slips: number, seed: string, seeds: number): { progs: P
     try { src = mutate(p.src, r, from, to) } catch { /* A slip in a slip can leave nothing to read. */ }
     if (src) add('slips', { ...p, src, from: `${p.from}, with a slip` })
   }
+  // The Small programs page: a quarter as many slips again, in whole programs.
+  const programs = [...bank(), ...mistakes()], all = [...wide(), ...programs]
+  for (const p of all) add('whole', p)
+  for (let i = 0, had = asked.slips; asked.slips < had + slips / 4 && i < slips * 2; i++) {
+    const p = r.pick(all), end = p.src.lastIndexOf('class Main')
+    let src: string | null = null
+    try { src = mutate(p.src, r, p.from.startsWith('wide') ? end : 0, p.from.startsWith('wide') ? p.src.length : end) } catch { /* As above. */ }
+    if (src) add('slips', { ...p, src, from: `${p.from}, with a slip` })
+  }
   return { progs, asked }
 }
 
 export const summary = (t: Truth, a: Asked): string => [
   `Real Java: ${t.java}`,
-  `${t.programs} programs: ${a.examples} examples, ${a.keys} keys, ${a.bugs} with their bug, ${a.corners} from Java's corners, ${a.answers} with an answer typed by hand, ${a.signs} with a sign turned, ${a.slips} with a slip`,
+  `${t.programs} programs: ${a.examples} examples, ${a.keys} keys, ${a.bugs} with their bug, ${a.corners} from Java's corners, ${a.answers} with an answer typed by hand, ${a.signs} with a sign turned, ${a.whole} whole ones, ${a.slips} with a slip`,
   `${t.accepted} accepted and ${t.rejected} turned down by both, and ${t.runs} runs that printed the same; ${t.differences.length} differences`,
   `Not compared: ${t.beyond} that use more than the reader knows, ${t.endless} that never end`,
 ].join('\n')

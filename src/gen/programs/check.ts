@@ -6,7 +6,7 @@ import { partsAt, programAt, type Program, type Shown } from './kit.ts'
 
 export const CLOCK: Clock = { now: () => performance.now(), ms: 5000 }
 /** What any program that builds text, makes a class or goes through letters has in it: how Java is written, and no answer. */
-const USUAL = new Set(['StringBuilder out = new StringBuilder();', 'return out.toString();', 'public String toString() {', 'this.name = name;', 'for (char c : s.toCharArray()) {', 'if (Character.isDigit(c)) {'])
+const USUAL = new Set(['StringBuilder out = new StringBuilder();', 'return out.toString();', 'public String toString() {', 'this.name = name;', 'for (char c : s.toCharArray()) {', 'if (Character.isDigit(c)) {', 'System.out.println();', 'System.out.println(new String(row));'])
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length
 
 /** A program after a step, with one of that step's likely mistakes in it; null where the mistake has no one place to go. */

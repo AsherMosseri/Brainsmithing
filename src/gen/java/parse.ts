@@ -777,6 +777,16 @@ export function parse(src: string, lib = false, wide = false): Program {
 
   while (at().k !== 'end') {
     if (eat(';')) continue
+    // A whole program's own imports, a sign at a time: one left without its ; would take the next line with it.
+    if (wide && (is('import') || is('package'))) {
+      const all = is('import')
+      i++
+      if (all) eat('static')
+      ident('a package')
+      while (eat('.')) { if (all && eat('*')) break; ident('a name after the dot') }
+      semi()
+      continue
+    }
     if (is('import') || is('package')) { while (at().k !== 'end' && !is(';')) i++; semi(); continue }
     const m = mods()
     if (is('class') || is('interface') || is('enum')) {

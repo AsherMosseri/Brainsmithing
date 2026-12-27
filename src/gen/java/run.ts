@@ -971,6 +971,7 @@ export function run(prog: Typed, cls: string, method: string, watch?: Watch, lim
       case 'isDigit': return /\d/.test(c)
       case 'isLetter': return /\p{L}/u.test(c)
       case 'isLetterOrDigit': return /[\p{L}\d]/u.test(c)
+      case 'isAlphabetic': return /\p{Alphabetic}/u.test(c)
       case 'isUpperCase': return /\p{Lu}/u.test(c)
       case 'isLowerCase': return /\p{Ll}/u.test(c)
       case 'toUpperCase': return c.toUpperCase().charCodeAt(0)

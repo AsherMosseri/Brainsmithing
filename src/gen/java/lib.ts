@@ -74,7 +74,7 @@ export const LIB: Readonly<Record<string, Sigs>> = table<Sigs>({
 const ALSO: Readonly<Record<string, Sigs>> = {
   String: { own: 'split(String)String[] replaceAll(String,String)String replaceFirst(String,String)String matches(String)boolean compareToIgnoreCase(String)int' },
   Integer: { static: 'parseInt(String,int)int toBinaryString(int)String toHexString(int)String toOctalString(int)String bitCount(int)int signum(int)int' },
-  Character: { static: 'isWhitespace(char)boolean' },
+  Character: { static: 'isWhitespace(char)boolean isWhitespace(int)boolean isUpperCase(int)boolean isLowerCase(int)boolean isLetterOrDigit(int)boolean isAlphabetic(int)boolean' },
   HashMap: { own: 'entrySet()Set<Map.Entry<K,V>> forEach(BiConsumer<K,V>)void merge(K,V,BiFunction<V,V,V>)V putAll(Map<K,V>)void' },
   'Map.Entry': { own: 'getKey()K getValue()V toString()String', more: 'setValue equals hashCode comparingByKey comparingByValue' },
   StringBuilder: {

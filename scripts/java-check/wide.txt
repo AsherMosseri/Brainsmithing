@@ -233,3 +233,24 @@ public class Main {
   static void case0() { try { withdraw(5, 9); } catch (IllegalArgumentException e) { System.out.println("no: " + e.getMessage()); } finally { System.out.println("end"); } withdraw(1, 2); }
   static int withdraw(int has, int n) { if (n > has) throw new IllegalArgumentException("only " + has); return has - n; }
 }
+---
+import java.util.List
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+---
+import java.util*;
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+---
+import java.util.*.*;
+public class Main {
+  static void case0() { System.out.println(1); }
+}
+---
+import java.util.*;;
+import java.util.List;
+public class Main {
+  static void case0() { System.out.println(1); }
+}
